@@ -19,7 +19,7 @@
 // ═══════════════════════════════════════════════════════════════════
 
 import { Router, type Request, type Response, type NextFunction } from "express";
-import { createHmac, timingSafeEqual } from "crypto";
+import { createHmac, randomBytes, timingSafeEqual } from "crypto";
 import { readChef } from "./fiaon-chef-zugang";
 
 const COOKIE = "fiaon_admin";
@@ -27,8 +27,15 @@ const COOKIE = "fiaon_admin";
 const TTL_MS = 30 * 24 * 60 * 60 * 1000;
 export const CODE_LENGTH = 8;
 
+// E-530 (25.11.2026, Sicherheit): Fehlt SESSION_SECRET oder ADMIN_ACCESS_CODE, griff bisher ein fester Ersatzwert — und der
+// steht im öffentlichen Repo. Im Betrieb (NODE_ENV=production) gilt stattdessen ein beim Start zufällig erzeugter Wert: Die
+// Tür bleibt zu, bis die Variable gesetzt ist, und kein Satz im Quelltext öffnet sie. Außerhalb des Betriebs bleibt der
+// bisherige Wert (lokale Prüfstände und der Entwicklungsserver nutzen ihn). Geprüft: scripts/pruef-e530-a2-technik.ts.
+const ERSATZ_IM_BETRIEB = { secret: randomBytes(32).toString("hex"), code: randomBytes(24).toString("hex") };
+const imBetrieb = () => process.env.NODE_ENV === "production";
+
 function secret(): string {
-  return process.env.SESSION_SECRET || "fiaon-dev-admin-zugang-secret";
+  return process.env.SESSION_SECRET || (imBetrieb() ? ERSATZ_IM_BETRIEB.secret : "fiaon-dev-admin-zugang-secret");
 }
 
 /**
@@ -36,7 +43,7 @@ function secret(): string {
  * Der Vorgabewert hält das System auch ohne gesetzte Variable geschlossen.
  */
 function expectedCode(): string {
-  return String(process.env.ADMIN_ACCESS_CODE || "20032017").trim();
+  return String(process.env.ADMIN_ACCESS_CODE || (imBetrieb() ? ERSATZ_IM_BETRIEB.code : "20032017")).trim();
 }
 
 /**

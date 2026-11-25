@@ -22,8 +22,10 @@ export async function businessArtikelLaden(): Promise<BusinessArtikel[]> {
     try {
       if (!process.env.DATABASE_URL) return;
       const { sqlPool } = await import("./db-pool");
+      // E-530 A6d (25.11.2026): Die Übersicht zeigt jeden Beitrag (keine Kappung bei 80 mehr) — die Grenze hier lag bei 400 und
+      // hätte bei einem Beitrag am Tag nach gut einem Jahr wieder still gekappt (Übersicht, hasPart). 2000 = Schutz gegen Ausreißer.
       const rows = (await sqlPool`SELECT slug, titel, teaser, sprache, published_at, updated_at FROM fiaon_ratgeber
-        WHERE status = 'veroeffentlicht' AND bereich = 'business' ORDER BY published_at DESC LIMIT 400`) as any[];
+        WHERE status = 'veroeffentlicht' AND bereich = 'business' ORDER BY published_at DESC LIMIT 2000`) as any[];
       liste = rows.map((r) => ({
         slug: String(r.slug), titel: String(r.titel ?? ""), teaser: String(r.teaser ?? ""), sprache: r.sprache === "en" ? "en" : "de",
         erschienen: new Date(r.published_at ?? r.updated_at).toISOString().slice(0, 10), geaendert: new Date(r.updated_at).toISOString().slice(0, 10),

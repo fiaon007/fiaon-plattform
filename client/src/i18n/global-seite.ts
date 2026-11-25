@@ -17,6 +17,10 @@
 // kein Baustein hat die Wörter mehr gelesen — der Baustein „finder“ zeigt den Honorarrechner mit eigenen Texten.
 // ═══════════════════════════════════════════════════════════════════════════
 import { handlung } from "@shared/fiaon-global-saetze";
+// E-530 Korb A2 (25.11.2026): die Wörter der Redaktions-Blöcke („Aktuell zum Thema“, „Verwandte Beiträge“, „Verantwortlich“,
+// „Zuletzt geprüft am“) — eine Quelle mit dem Vorrenderer (shared/fiaon-business-artikel.ts), hier eingehängt, damit die
+// Wortprüfungen sie mitlesen.
+import { REDAKTION_WORTE } from "@shared/fiaon-business-artikel";
 
 const de = {
   krumen: "Brotkrumen",
@@ -36,6 +40,7 @@ const de = {
   uebersichtText: "Leistung, Honorar, Vertragspartner",
   rollen: { fiaon: "FIAON übernimmt", partner: "Partner übernehmen", sie: "Sie übernehmen" },
   vermerk: "Vermerk",
+  redaktion: REDAKTION_WORTE.de,
   alleImVergleich: "Alle Leistungen auf einen Blick",
   kapitalrahmen: "Kapitalrahmen",
   festpreisEinmalig: "Honorar · einmalig",
@@ -81,6 +86,7 @@ const en: typeof de = {
   uebersichtText: "Services, fees, contracting party",
   rollen: { fiaon: "What FIAON does", partner: "What partners do", sie: "What you do" },
   vermerk: "Note",
+  redaktion: REDAKTION_WORTE.en,
   alleImVergleich: "All services at a glance",
   kapitalrahmen: "Funding target",
   festpreisEinmalig: "Fee · one-off",

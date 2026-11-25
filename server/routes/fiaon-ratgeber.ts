@@ -20,7 +20,7 @@
 // Alle 30 Minuten, ab 06:00 Berlin: Tagesartikel je Bereich (ratgeberTageslauf, Lauf „ratgeber-tagesartikel“).
 // Sitemap:                   sitemapXml() ergänzt die statische Sitemap.
 // ═══════════════════════════════════════════════════════════════════════════
-import { businessArtikelPfad } from "@shared/fiaon-business-artikel";
+import { businessArtikelPfad, schlagworteLesen, REDAKTION_LISTE_GRENZE } from "@shared/fiaon-business-artikel";
 import { Router, type Request, type Response } from "express";
 import { sqlPool } from "../lib/db-pool";
 import { AUTORIN, BEREICHE, THEMEN, pruefstand, slugify, lesezeitVon, bereichVonKategorie, type Artikel, type Bereich } from "@shared/fiaon-ratgeber";
@@ -49,9 +49,30 @@ router.get("/ratgeber", async (req: Request, res: Response) => {
     // E-379: ?bereich=privat|business — die Privat-Seite zeigt nur Privates, /business/wissen nur Business.
     const bereich = bereichAus(req.query.bereich);
     const sprache = String(req.query.sprache || "").trim();
-    const limit = Math.max(1, Math.min(200, Number(req.query.limit) || 200));
+    // E-530 Korb A2 (Nachprüfung 25.11.2026): ?felder=liste — die schmale Liste für die Blöcke der Business-Welt („Aktuell zum
+    // Thema“, „Verwandte Beiträge“, Übersicht; client/src/pages/site/global-seite.tsx): nur Slug, Titel, Teaser, Land, Lesezeit,
+    // Schlagworte, Sprache und Daten — mit derselben Grenze je Sprache wie der Speicher des Servers (REDAKTION_LISTE_GRENZE).
+    const schmal = req.query.felder === "liste";
+    const limit = Math.max(1, Math.min(schmal ? REDAKTION_LISTE_GRENZE : 200, Number(req.query.limit) || 200));
+    if (schmal) {
+      const zeilen = (await sqlPool`
+        SELECT slug, titel, teaser, land, lesezeit, schlagworte, sprache, published_at, updated_at FROM fiaon_ratgeber
+         WHERE status = 'veroeffentlicht'
+           AND (${kat} = '' OR kategorie = ${kat})
+           AND (${bereich ?? ""} = '' OR bereich = ${bereich ?? ""})
+           AND (${sprache} = '' OR sprache = ${sprache})
+         ORDER BY published_at DESC LIMIT ${limit}`) as any[];
+      res.setHeader("Cache-Control", "public, max-age=120");
+      return res.json({ ok: true, artikel: zeilen.map((r) => ({
+        slug: r.slug, titel: r.titel, teaser: r.teaser || "", land: r.land, lesezeit: Number(r.lesezeit || 6), schlagworte: schlagworteLesen(r.schlagworte),
+        sprache: r.sprache === "en" ? "en" : "de", veroeffentlichtAm: r.published_at ?? null, aktualisiertAm: r.updated_at,
+      })) });
+    }
+    // Ohne Artikeltext und Recherche (die Antwort zeigt beides nie — vorher las SELECT * je Zeile rund 25 KB mit).
     const rows = (await sqlPool`
-      SELECT * FROM fiaon_ratgeber
+      SELECT id, slug, titel, untertitel, teaser, kategorie, land, keyword, schlagworte, faq, meta_titel, meta_beschreibung, lesezeit,
+             status, quelle, modell, pruefung, created_at, updated_at, published_at, bereich, sprache, tagesartikel, anlass
+        FROM fiaon_ratgeber
        WHERE status = 'veroeffentlicht'
          AND (${kat} = '' OR kategorie = ${kat})
          AND (${bereich ?? ""} = '' OR bereich = ${bereich ?? ""})

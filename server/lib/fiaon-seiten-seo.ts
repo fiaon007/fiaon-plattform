@@ -52,6 +52,8 @@ import { ogBusinessBild, istBusinessPfad } from "@shared/fiaon-og-business-regel
 import { BUSINESS_START, PRIVAT_START } from "@shared/fiaon-business-grenze";
 import { businessArtikelPfad } from "@shared/fiaon-business-artikel";
 import { businessArtikel } from "./fiaon-business-artikel-liste";
+// E-530 Korb A2: Datenblock „Aktuell zum Thema“ und „Zuletzt geprüft am“ im Vorab-HTML der Register-Seiten (siehe seitenHtml).
+import { redaktionDatenBlock, pruefZeileEinsetzen } from "./fiaon-global-seo";
 import { begriffStand, begriffeVerlinken } from "@shared/fiaon-global-begriffe";
 // Trägt die Unterseiten von FIAON Global in die SEO-Tabelle ein — VOR jeder Abfrage.
 import "./fiaon-global-seo";
@@ -707,7 +709,14 @@ export function seitenHtml(pfad: string, optionen: { bereich?: "business" } = {}
   // Der Korpus nur für indexierbare Seiten — ein Login-Formular braucht
   // keinen Vorab-Text, und interne Wege sollen nichts preisgeben.
   if (!s.robots?.includes("noindex")) {
-    out = out.replace('<div id="root"></div>', `<div id="root">${korpus(s, optionen.bereich === "business")}</div>`);
+    // E-530 Korb A2 (25.11.2026): Seit „Aktuell zum Thema“ steht auf jeder Register-Seite ein Titel aus der Datenbank im Vorab-Text.
+    // Darum Ersetzen über eine Funktion — ein „$'“, „$`“, „$&“ oder „$$“ in einem Titel (US-Gebühren!) wäre sonst ein
+    // Ersetzungsmuster und verdoppelte <head> oder #root. Dazu „Zuletzt geprüft am“ unter der Überschrift der Ratgeber (A9) und der
+    // Datenblock für den Browser vor </body> (#fiaon-redaktion-daten, wie #fiaon-artikel-daten bei den Beiträgen).
+    const vorab = pruefZeileEinsetzen(korpus(s, optionen.bereich === "business"), s.pfad);
+    out = out.replace('<div id="root"></div>', () => `<div id="root">${vorab}</div>`);
+    const redaktionDaten = redaktionDatenBlock(s.pfad);
+    if (redaktionDaten) out = out.replace("</body>", () => `${redaktionDaten}</body>`);
   }
   return out;
 }

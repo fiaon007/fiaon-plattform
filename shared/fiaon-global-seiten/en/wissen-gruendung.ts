@@ -209,7 +209,7 @@ export const WISSEN_GRUENDUNG_EN: GlobalSeite[] = [
     stand: STAND_A2,
     erschienen: ERSCHIENEN,
     kennung: "FG · 31",
-    auge: "Knowledge · Tax number",
+    auge: "Knowledge · EIN",
     h1: "Apply for your EIN.",
     h1b: "Without a Social Security number.",
     lead: "The EIN is your US company’s tax identification number. It is required for account and card applications and for every filing with the US tax authority, the IRS. The online application requires a US Social Security number (SSN) or an ITIN, the personal US tax number. Without either, you apply for the EIN with Form SS-4 by fax or post; by phone only if the company has no place of business or office in the US.",
@@ -330,7 +330,7 @@ export const WISSEN_GRUENDUNG_EN: GlobalSeite[] = [
     stand: STAND_A2,
     erschienen: ERSCHIENEN,
     kennung: "FG · 32",
-    auge: "Knowledge · Tax number",
+    auge: "Knowledge · ITIN",
     h1: "Apply for your ITIN.",
     h1b: "Only with a tax reason.",
     lead: "The ITIN is your personal tax number in the US. The US tax authority, the IRS, issues it only for tax purposes and only with a stated reason. Creditworthiness alone is not a reason. An application with a sound reason and complete supporting documents avoids queries.",
@@ -478,7 +478,7 @@ export const WISSEN_GRUENDUNG_EN: GlobalSeite[] = [
           "In the US, a lawsuit is handed over in person (“service of process”), not delivered by post. Every state therefore requires a registered agent, including for companies without an office in the state. The agent is a person or business with an address in the state. The agent accepts lawsuits and letters from authorities and passes them on without delay.",
           "Florida requires one in § 605.0113 of the Florida Statutes, Delaware in the Limited Liability Company Act, Wyoming with a physical address in the state. The agent appears with name and address in the public register.",
           "Only someone who lives in the state or has an office there that is staffed during business hours can act as their own agent. For founders from Europe, a commercial agent is the norm.",
-          "When the LLC registers with its state, the formation document already names the registered agent with name and address — in Delaware, the certificate of formation. The Delaware Division of Corporations therefore lists the agent as a step of its own, before the document is filed.",
+          "At LLC registration with the state, the formation document already names the registered agent with name and address — in Delaware, the certificate of formation (§ 18-201 of the Delaware Code). The agent is therefore appointed before the document is filed.",
         ],
       },
       {
@@ -550,7 +550,7 @@ export const WISSEN_GRUENDUNG_EN: GlobalSeite[] = [
     ],
     paket: "global_struktur",
     weiter: ["/en/business/us-company-formation", "/en/business/knowledge/form-a-us-llc", "/en/business/knowledge/us-bank-account-documents", "/en/business/florida"],
-    quellen: [QUELLEN_STAATEN_EN.florida[3], Q.floridaAufloesung, Q.delawareAgent, QUELLEN_STAATEN_EN.wyoming[1], Q.cip, quelleA2("delawareGruendung", "en")],
+    quellen: [QUELLEN_STAATEN_EN.florida[3], Q.floridaAufloesung, Q.delawareAgent, QUELLEN_STAATEN_EN.wyoming[1], Q.cip, quelleA2("delawareLlcGesetz", "en")],
   },
 
   // ─────────────────────────────────────────────────────────────────────────

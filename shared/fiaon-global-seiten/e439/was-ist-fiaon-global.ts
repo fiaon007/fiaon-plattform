@@ -49,7 +49,7 @@ import { EIN_PRODUKT } from "../ein-produkt";
 import { FIAON_FIRMA as F, fiaonVerwechslung } from "../../fiaon-firma";
 // E-530 Korb A Teil 2 (25.11.2026): der Schutzsatz gegen Verwechslung sichtbar im Faktenkasten — wortgleich mit dem Datenblock
 // (disambiguatingDescription), dieselben Namen wie in /llms.txt; eine Quelle: shared/fiaon-firma.ts und der Name des Gründers als Link auf seine Seite.
-import { STAND_A2, gruenderKarte } from "../e530-a2";
+import { GRUENDER_BLOCK_H2, STAND_A2, gruenderKarte } from "../e530-a2";
 import { QUELLEN_WISSEN as Q, QUELLEN_STAATEN, IRS } from "../fakten";
 
 /** Tag der Erstveröffentlichung (E-439). */
@@ -155,17 +155,6 @@ export const SEITE: GlobalSeite = {
       fuss: [`Registerangaben laut Companies House, abgerufen am 27. Oktober 2026. ${beleg("honorarVorab")}`],
     },
     {
-      // E-530 Korb A Teil 2 (25.11.2026): Der Name aus der Zeile „Geschäftsführung“ verlinkt auf die Personenseite (A3) — dazu die
-      // Vertrauens-Seiten wie auf /ist-fiaon-serioes (dieselben Karten, derselbe Wortlaut).
-      typ: "karten", id: "mehr", h2: "Mehr Fakten zu FIAON Global", spalten: 2,
-      karten: [
-        gruenderKarte("de"),
-        { tag: "Erfahrungen", titel: "Das Mandat von innen", text: "Erstgespräch, Vertrag, Rechnung, Portal „Mein Auftrag“ und fester Ansprechpartner.", pfad: "/business/erfahrungen" },
-        { tag: "Mandate", titel: "Für wen wir arbeiten", text: "Das Profil unserer Mandate — und warum wir Namen nur mit Zustimmung nennen.", pfad: "/business/referenzen" },
-        { tag: "Presse", titel: "Presse und Medien", text: "Das Unternehmen in wenigen Sätzen, die Fakten für Redaktionen und der Weg zu uns.", pfad: "/business/presse" },
-      ],
-    },
-    {
       typ: "tabelle", id: "anlaufstellen", h2: "Ein Ansprechpartner statt acht Anlaufstellen",
       lead: "Acht Stellen, mit denen eine US-Gesellschaft aus dem Ausland in der Regel zu tun hat. Die letzte Spalte zeigt, wer was übernimmt, wenn Sie FIAON Global das Mandat erteilen.",
       kopf: ["Anlaufstelle", "Worum es geht", "Ohne FIAON Global", "Mit FIAON Global"],
@@ -265,6 +254,12 @@ export const SEITE: GlobalSeite = {
         "die Grenzen: Was FIAON Global nicht ist, steht auf dieser Seite und in Ihrem Vertrag",
       ],
       nach: "Dieselben Punkte können Sie bei jedem Anbieter prüfen. Eine Zusage zu Rahmen oder Zinsen kann kein Anbieter halten: Darüber entscheidet das jeweilige Institut.",
+    },
+    {
+      // E-530 Korb A Teil 2 (25.11.2026): Der Name des Directors (oben im Faktenkasten und im Punkt „die Geschäftsführung“) verlinkt
+      // auf die Personenseite (A3). Die Vorlage setzt keine Links in Tabellenzellen oder Aufzählungen — darum eine Karte, direkt hier.
+      typ: "karten", id: "geschaeftsfuehrung", h2: GRUENDER_BLOCK_H2.de, spalten: 2,
+      karten: [gruenderKarte("de")],
     },
     {
       typ: "zitat", id: "kurzprofil",

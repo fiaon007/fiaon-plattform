@@ -83,7 +83,7 @@ export const SEITE: GlobalSeite = {
         { tag: "Payment", titel: "By invoice only", text: `${beleg("zahlung", "en")} No subscription, no direct debit.` },
         { tag: "Ownership", titel: "Your company is yours", text: beleg("eigentum", "en") },
         { tag: "Refund", titel: GELD_ZURUECK.en.auge, text: satz("S7", "en") },
-        gruenderKarte("en"),
+        gruenderKarte("en", "verantwortlich"),
       ],
     },
     {

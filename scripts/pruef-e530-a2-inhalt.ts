@@ -12,6 +12,9 @@
 //   A11  amtliche Quellen mit Stand auf den Register-Seiten ohne Quellen; Tochter: Betriebsstätte und Verrechnungspreise
 //   A3   der Name des Gründers verlinkt auf /justin-schwarzott (Seite und Vorab-HTML), je Seite genau einmal im Inhalt
 // Dazu die Wortregeln (globalWortPruefen / globalWortPruefenEn) auf jedem neuen Text.
+// Zweite Runde (Befunde der Prüfer, 25.11.2026): Kopfwort auch nicht in H1/h1b, Marke (Schutz durch Benutzung, bundesweit erst
+// mit Eintragung), Sales Tax nur in Staaten mit Sales Tax, Ankertexte ≠ Menü-Label, Stand der Startseite, Finion und AON World
+// (Business-Welt) bei gleichem /start (Prüfsumme des Vorab-HTML), Tags EIN/ITIN statt „Steuernummer“, jede Quelle stützt einen Satz.
 // Aufruf: sh …/werkzeuge/pruef-mit-sperre.sh <arbeitskopie> scripts/pruef-e530-a2-inhalt.ts
 // Ende: „N Prüfungen, M Fehler.“ — Exit 1 bei Fehlern.
 // ═══════════════════════════════════════════════════════════════════════════
@@ -32,6 +35,9 @@ import { titelPixel, TITEL_MAX_PX } from "../shared/fiaon-pixel";
 import "../server/lib/fiaon-global-seo";
 import { seitenHtml } from "../server/lib/fiaon-seiten-seo";
 import { llmsTxt } from "../server/lib/fiaon-llms";
+import { GLOBAL_MENUE } from "../shared/fiaon-global-menue";
+import { globalEnPfad } from "../shared/fiaon-global-pfade";
+import crypto from "crypto";
 
 const WURZEL = path.resolve(path.dirname(new URL(import.meta.url).pathname), "..");
 let n = 0;
@@ -85,14 +91,18 @@ const titelOk = (s: GlobalSeite) => {
 abschnitt("A5a: US-Steuernummer — eine Zielseite");
 {
   const [d, e] = paar("/business/wissen/us-steuernummer");
-  ok(/^US-Steuernummer/.test(d.seo.titel) && /TIN/.test(d.seo.titel), `FG 57: Titel „${d.seo.titel}“ nennt „US-Steuernummer“ (vorn) und „TIN“ nicht`);
-  ok(/^US tax ID/.test(e.seo.titel) && /TIN/.test(e.seo.titel), `FG 57 EN: Titel „${e.seo.titel}“`);
-  ok(d.seo.beschreibung === "Welche US-Steuernummer brauchen Sie: EIN für die Firma, ITIN für Sie persönlich oder SSN? Vier Fragen, der passende Antrag und die amtlichen Wege.", "FG 57: Beschreibung nicht aus Anhang 5.1.4");
-  ok(e.seo.beschreibung === "Which US tax ID do you need: an EIN for the company, an ITIN for yourself or an SSN? Four questions, the matching application and the official routes.", "FG 57 EN: Beschreibung nicht aus Anhang 5.1.4");
+  // Die Kennung steht im Register (im Plan hieß die Seite „FG 57“; im Zweig ist sie FG · 60).
+  const K = d.kennung ?? "us-steuernummer";
+  ok(/^US-Steuernummer/.test(d.seo.titel) && /TIN/.test(d.seo.titel), `${K}: Titel „${d.seo.titel}“ nennt „US-Steuernummer“ (vorn) und „TIN“ nicht`);
+  ok(/^US tax ID/.test(e.seo.titel) && /TIN/.test(e.seo.titel), `${K} EN: Titel „${e.seo.titel}“`);
+  ok(d.seo.beschreibung === "Welche US-Steuernummer brauchen Sie: EIN für die Firma, ITIN für Sie persönlich oder SSN? Vier Fragen, der passende Antrag und die amtlichen Wege.", `${K}: Beschreibung nicht aus Anhang 5.1.4`);
+  ok(e.seo.beschreibung === "Which US tax ID do you need: an EIN for the company, an ITIN for yourself or an SSN? Four questions, the matching application and the official routes.", `${K} EN: Beschreibung nicht aus Anhang 5.1.4`);
   for (const s of [d, e]) titelOk(s);
   for (const de of ["/business/ein-itin", "/business/wissen/ein-beantragen", "/business/wissen/itin-beantragen"]) {
     for (const s of paar(de)) {
-      ok(!/steuernummer|tax id|\bTIN\b/i.test(s.seo.titel), `${s.pfad}: „Steuernummer/TIN“ im Titel „${s.seo.titel}“ (gehört FG 57)`);
+      ok(!/steuernummer|tax id|\bTIN\b/i.test(s.seo.titel), `${s.pfad}: „Steuernummer/TIN“ im Titel „${s.seo.titel}“ (gehört ${K})`);
+      // Tag und Augenzeile tragen „EIN“/„ITIN“, nicht „Steuernummer“ (die Tag-Zeile steht im Browser im Link des Verzeichnisses).
+      ok(!/steuernummer|tax (id|number)/i.test(s.auge), `${s.pfad}: Augenzeile „${s.auge}“ nennt „Steuernummer“`);
       verweisDa(s, "steuernummer");
       ok(s.stand === STAND_A2, `${s.pfad}: Stand ${s.stand}, erwartet ${STAND_A2}`);
       wortregeln(s);
@@ -113,6 +123,9 @@ abschnitt("A5b: US-Firmengründung — Leistung, Anleitung, deutsche Sicht");
   for (const de of ["/business/ablauf", "/business/fragen", "/business/vergleich"]) {
     for (const s of paar(de)) {
       ok(!(SP(s) === "en" ? KOPF_EN : KOPF_DE).test(s.seo.titel), `${s.pfad}: Kopfwort im Titel „${s.seo.titel}“`);
+      // Auch nicht in H1 und h1b: Daraus werden der Ankertext der „Weiterlesen“-Kacheln, die headline im Datenblock und das Vorschaubild.
+      ok(!(SP(s) === "en" ? KOPF_EN : KOPF_DE).test(`${s.h1} ${s.h1b ?? ""}`) && !/gründung\b/i.test(s.h1), `${s.pfad}: Kopfwort in H1/h1b „${s.h1} ${s.h1b ?? ""}“`);
+      ok(!/in order|in one place/.test(s.seo.titel), `${s.pfad}: Füllwort im Titel „${s.seo.titel}“`);
       verweisDa(s, "leistung");
       ok((s.quellen ?? []).length >= 2, `${s.pfad}: weniger als zwei Quellen`);
       titelOk(s); wortregeln(s);
@@ -136,12 +149,21 @@ abschnitt("A5c: Registered Agent und Tochter — zwei schnelle Gewinne");
   ok(ra.seo.titel === "Registered Agent der LLC: Pflicht und Adresse — FIAON Global", `Registered Agent: Titel „${ra.seo.titel}“`);
   ok(/Registrierung im Bundesstaat/.test(ra.seo.beschreibung), "Registered Agent: Beschreibung ohne „Registrierung im Bundesstaat“");
   ok(raEn.seo.titel === "LLC registration: registered agent — FIAON Global", `Registered Agent EN: Titel „${raEn.seo.titel}“`);
+  // Das Titelwort „LLC registration“ steht auch im Text (sonst schreibt Google den Titel eher um).
+  ok(texteVon(raEn).includes("LLC registration"), "Registered Agent EN: „LLC registration“ steht nur im Titel");
   const absatz = (s: GlobalSeite, muster: RegExp) => s.bloecke.some((b) => b.typ === "text" && b.absaetze.some((a) => muster.test(a)));
   ok(absatz(ra, /Registrierung der LLC im Bundesstaat .*Certificate of Formation/), "Registered Agent: Absatz zur Registrierung fehlt");
-  ok(absatz(raEn, /registers with its state.*certificate of formation/), "Registered Agent EN: Absatz zur Registrierung fehlt");
-  ok((ra.quellen ?? []).some((q) => q.url === "https://corp.delaware.gov/howtoform/"), "Registered Agent: Quelle Delaware „How to Form“ fehlt");
+  ok(absatz(raEn, /^At LLC registration with the state.*certificate of formation \(§ 18-201/), "Registered Agent EN: Absatz zur Registrierung fehlt");
+  ok(absatz(ra, /Certificate of Formation \(§ 18-201 Delaware Code\)/) && !absatz(ra, /deshalb als eigenen Schritt/), "Registered Agent: Absatz ohne Fundstelle § 18-201 oder mit der eigenen Schlussfolgerung „deshalb“");
+  // Quelle: das Gesetz (§ 18-201) — nicht corp.delaware.gov/howtoform, die bei der LLC noch die alte Jahressteuer (300 $) nennt.
+  const DELCODE = "https://delcode.delaware.gov/title6/c018/sc02/index.html";
+  for (const s of [ra, raEn, ...paar("/business/ablauf")]) {
+    ok((s.quellen ?? []).some((q) => q.url === DELCODE), `${s.pfad}: Quelle Delaware Code § 18-201 fehlt`);
+    ok(!(s.quellen ?? []).some((q) => /corp\.delaware\.gov\/howtoform/.test(q.url)), `${s.pfad}: Quelle „How to Form“ (alte Jahressteuer) steht noch drin`);
+  }
   const [to, toEn] = paar("/business/wissen/tochter-oder-zweigniederlassung");
-  ok(/^GmbH in den USA: Tochter oder/.test(to.seo.titel), `Tochter: Titel „${to.seo.titel}“`);
+  ok(to.seo.titel === "GmbH in den USA: Tochter oder Niederlassung — FIAON Global", `Tochter: Titel „${to.seo.titel}“ (Plan-Wort „Niederlassung“, ohne Fragezeichen wegen der Breite)`);
+  ok(!/Zweigstelle/.test(texteVon(to)), "Tochter: „Zweigstelle“ steht im Text (der Rechtsbegriff ist Zweigniederlassung, § 13d HGB)");
   ok(to.seo.beschreibung === "Mit der GmbH in die USA: Zweigniederlassung oder Tochter als LLC bzw. Corporation — Haftung, Steuern, Quellensteuer, Meldungen im Vergleich, mit Quellen.", "Tochter: Beschreibung nicht aus Anhang 5.1.4");
   ok(absatz(to, /^Eine GmbH nach US-Recht gibt es nicht\. Die übliche Form ist die LLC oder die Corporation\./), "Tochter: der Satz „Eine GmbH nach US-Recht gibt es nicht …“ fehlt");
   ok(absatz(toEn, /^There is no GmbH under US law\./), "Tochter EN: der Satz fehlt");
@@ -160,6 +182,18 @@ abschnitt("A5d: Markteintritt USA — Recht hier, Kosten dort");
     ok(!!t && t.zeilen.length >= 10 && t.zeilen.every((z) => z.length === 3 && z.every((c) => c.trim())), `${s.pfad}: Tabelle unvollständig`);
     ok(!!t && html(s.pfad).includes(`<h2>${esc(t.h2)}</h2>`) && html(s.pfad).includes("<table>"), `${s.pfad}: Tabelle nicht im Vorab-HTML`);
     verweisDa(s, "markteintrittKosten");
+    // Rechtlich genau (Prüfung 25.11.): Markenrechte entstehen auch durch Benutzung (örtlich), bundesweit erst mit der Eintragung (USPTO).
+    const alles = texteVon(s);
+    ok(!/Schutz erst mit der Eintragung|schützt erst die Eintragung|schützt die Eintragung|Protection only with registration|only protected once it is registered|is protected by registration/.test(alles), `${s.pfad}: Marke — „Schutz nur mit Eintragung“ steht noch da`);
+    const marke = t?.zeilen.find((z) => z[0] === (en ? "Trademark" : "Marke"));
+    ok(!!marke && (en ? /^Nationwide protection with registration at the USPTO; without it, only local rights through use\./ : /^Bundesweiter Schutz mit der Eintragung beim USPTO; ohne Eintragung nur örtliche Rechte durch Benutzung\./).test(marke[1]), `${s.pfad}: Zeile Marke nicht genau`);
+    ok((s.quellen ?? []).some((q) => q.url === "https://www.uspto.gov/trademarks/basics/why-register-your-trademark"), `${s.pfad}: Quelle USPTO „Why register your trademark“ fehlt`);
+    // Delaware, Montana, New Hampshire und Oregon erheben keine allgemeine Sales Tax — also nicht „jeder Bundesstaat“.
+    ok(!/Jeder (Bundesstaat|Staat) setzt eigene Schwellen|Each state sets its own thresholds/.test(alles), `${s.pfad}: Sales Tax — „jeder Staat setzt Schwellen“ ohne „mit Sales Tax“`);
+    // Diese Seite ist die für „Recht“: „Kosten“ nicht in der Einleitung und nicht in der H2 zusammen mit „Markteintritt“.
+    ok(!/kosten|costs/i.test(s.lead), `${s.pfad}: „Kosten“ in der Einleitung`);
+    const k = s.bloecke.find((b): b is Extract<GlobalBlock, { typ: "tabelle" }> => b.typ === "tabelle" && b.id === "kosten");
+    ok(!!k && !/markteintritt|market entry|kosten|costs/i.test(k.h2), `${s.pfad}: H2 der Gebührentabelle „${k?.h2}“ konkurriert mit der Kostenseite`);
     titelOk(s); wortregeln(s);
   }
   for (const s of paar("/business/wissen/markteintritt-usa-kosten")) { verweisDa(s, "markteintrittRecht"); wortregeln(s); }
@@ -202,7 +236,12 @@ abschnitt("A7a: Startseite — „Nach Thema“");
     for (const l of links) {
       const z = globalSeite(l.pfad);
       ok(!!z && (sp === "en") === l.pfad.startsWith("/en/"), `Nach Thema (${sp}): ${l.pfad} ist keine Register-Seite dieser Sprache`);
-      ok(!!z && l.text !== z.h1, `Nach Thema (${sp}): ${l.pfad} ohne eigenen Ankertext`);
+      // Eigener, beschreibender Ankertext: nicht das Menü-Label (das sagt nichts über das Thema), mindestens drei Wörter.
+      // (Gleich der H1 ohne Punkt ist erlaubt — z. B. „US-Gesellschaft aus Deutschland“ aus Anhang 5.1.5 benennt das Thema genau.)
+      const m = GLOBAL_MENUE.find((x) => (sp === "de" ? x.pfad : globalEnPfad(x.pfad)) === l.pfad);
+      const norm = (t: string) => t.toLowerCase().replace(/[.?!]+$/, "").trim();
+      ok(!m || norm(l.text) !== norm(sp === "de" ? m.titel : m.en.titel), `Nach Thema (${sp}): „${l.text}“ ist das Menü-Label von ${l.pfad}`);
+      ok(l.text.trim().split(/\s+/).length >= 3, `Nach Thema (${sp}): „${l.text}“ ist zu kurz für einen beschreibenden Ankertext`);
     }
     const alles = [t.auge, t.h2, ...t.gruppen.map((g) => g.titel), ...links.map((l) => l.text)].join("\n");
     ok(!/konto|karte|finanzier|account|card|financ/i.test(alles), `Nach Thema (${sp}): Konto, Karte oder Finanzierung im Abschnitt mit Österreich und der Schweiz`);
@@ -211,10 +250,14 @@ abschnitt("A7a: Startseite — „Nach Thema“");
     const e = sp === "de" ? SEO_SEITEN["/"] : SEO_SEITEN["/"]?.en;
     const a = (e?.abschnitte ?? []).find((x) => x.h2 === t.h2);
     ok(!!a && JSON.stringify(a.links) === JSON.stringify(links), `Vorab-Text ${sp === "de" ? "/" : "/en"}: Abschnitt „${t.h2}“ fehlt oder weicht von der Seite ab`);
+    // Was der Besucher über den Links sieht (Augenzeile, zwei Gruppentitel), steht auch im Vorab-Text.
+    ok(!!a && t.gruppen.every((g) => a.text.includes(g.titel)) && a.text.includes(t.auge), `Vorab-Text ${sp === "de" ? "/" : "/en"}: Augenzeile oder Gruppentitel von „${t.h2}“ fehlen`);
     const h = seitenHtml(sp === "de" ? "/" : "/en") ?? "";
     ok(h.includes(`<h2>${esc(t.h2)}</h2>`), `Vorab-HTML ${sp === "de" ? "/" : "/en"}: H2 „${t.h2}“ fehlt`);
     for (const l of links) ok(linkImHtml(h, l.pfad, l.text), `Vorab-HTML ${sp === "de" ? "/" : "/en"}: Link „${l.text}“ → ${l.pfad} fehlt`);
   }
+  // Neuer Inhalt → neuer Stand: lastmod der Sitemap und IndexNow lesen den Stand von „/“.
+  ok((SEO_SEITEN["/"]?.stand ?? "") >= STAND_A2, `SEO-Tabelle „/“: Stand ${SEO_SEITEN["/"]?.stand}, erwartet mindestens ${STAND_A2}`);
   // Abgenommenes nie streichen (E-521): die Abschnitte der Startseite stehen weiter da.
   for (const teil of ["<HeroGlas", "<GlobalPresse", "<VerkaufProdukt", "<GlobalMiami", "<GlobalSchritte", "<VerkaufKonfigurator", "<VerkaufGarantie", "<GlobalJahresbetreuung", "<SozialFenster", "<SternZentrale", "<VerkaufRolle", 'id="bogen"', 'id="gespraech"', 'id="fragen"', "fg-schluss"]) ok(business.includes(teil), `business.tsx: Abschnitt ${teil} fehlt`);
 }
@@ -233,9 +276,16 @@ abschnitt("A7d: Schutzsatz gegen Verwechslung im Faktenkasten");
     wortregeln(s);
   }
   const llms = llmsTxt();
-  ok(llms.includes(fiaonVerwechslungSatz("de")), "/llms.txt: der Schutzsatz fehlt");
-  const namen = fiaonVerwechslung("de");
-  if (!/Finion/.test(namen) || !/AON World/.test(namen)) hinweise.push("A7d: „Finion“ und „AON World“ fehlen noch in shared/fiaon-firma.ts (VERWECHSLUNG_NAMEN) — fremde Datei; sobald dort ergänzt, stehen sie in Seite, Datenblock und /llms.txt zugleich.");
+  ok(llms.includes(fiaonVerwechslungSatz("de")) && llms.includes(fiaonVerwechslungSatz("en")), "/llms.txt: der Schutzsatz fehlt");
+  for (const sp of ["de", "en"] as const) {
+    ok(/Finion/.test(fiaonVerwechslung(sp)) && /AON World/.test(fiaonVerwechslung(sp)) && /Finion/.test(fiaonVerwechslungSatz(sp)) && /AON World/.test(fiaonVerwechslungSatz(sp)), `A7d (${sp}): „Finion“ und „AON World“ fehlen im Schutzsatz`);
+  }
+  ok(!/affiliat/i.test(fiaonVerwechslungSatz("en")) && /neither related to nor connected with/.test(fiaonVerwechslungSatz("en")), "/llms.txt EN: „affiliated“ (Wortregel) statt „connected with“ (Anhang 5.1.7)");
+  ok(globalWortPruefenEn(fiaonVerwechslungSatz("en")).length === 0 && globalWortPruefenEn(fiaonVerwechslung("en")).length === 0, "Schutzsatz EN verletzt die englischen Wortregeln");
+  // /start bleibt Zeichen für Zeichen: Sein Datenblock trägt die Fassung vom 28.10. (e454). Prüfsumme des Vorab-HTML wie vor dieser Runde.
+  const start = seitenHtml("/start") ?? "";
+  ok(crypto.createHash("sha256").update(start).digest("hex") === "67b65d836110f429f94c190fda69b1f38ac581b7cfde22c2ebd90e194e2c1292", "/start: Vorab-HTML hat sich geändert (Prüfsumme) — /start nie anfassen");
+  ok(start.includes(fiaonVerwechslung("de", undefined, "e454")) && !/Finion|AON World/.test(start), "/start: Datenblock trägt nicht mehr die Fassung vom 28.10.");
 }
 
 // ═══ A11 ═══════════════════════════════════════════════════════════════════
@@ -251,6 +301,10 @@ abschnitt("A11: amtliche Quellen mit Stand");
       ok(s.stand >= STAND_A2, `${s.pfad}: Stand ${s.stand} — die Quellen tragen den Stand ${STAND_A2}`);
       const h = html(s.pfad);
       ok(q.every((x) => h.includes(`href="${esc(x.url)}"`)) && h.includes(SP(s) === "en" ? `As of ${s.stand}` : `Stand ${s.stand}`), `${s.pfad}: Quellen oder Stand nicht im Vorab-HTML`);
+      // Jede Quelle stützt einen Satz der Seite (Prüfung 25.11.: eine Quellenliste ohne passende Aussage wirkt dünn).
+      const text = `${texteVon(s)}\n${s.fragen.map((f) => `${f.f} ${f.a}`).join("\n")}`;
+      const STUETZE: [RegExp, RegExp][] = [[/__138\.html$/, /138/], [/__10\.html$/, /Wohnsitzland|Geschäftsleitung|country of residence|management/], [/\/esta$/, /ESTA/], [/visa-waiver-program$/, /Visa Waiver Program/], [/09FAM040202/, /B-1/], [/firpta/, /FIRPTA|Immobilien|property/i], [/iw9$/, /W-9/], [/iw8bene$/, /W-8/]];
+      for (const x of q) for (const [u, satzMuster] of STUETZE) if (u.test(x.url)) ok(satzMuster.test(text), `${s.pfad}: Quelle ${x.url} — kein Satz der Seite nennt ${satzMuster}`);
       wortregeln(s);
     }
   }
@@ -287,6 +341,18 @@ abschnitt("A3 Teil 3: der Name verlinkt auf die Personenseite");
       const funde = sp === "en" ? globalWortPruefenEn(t) : globalWortPruefen(t);
       ok(funde.length === 0, `${s.pfad}: Gründer-Karte verletzt die Wortregeln — ${funde.map((f: { treffer: string }) => f.treffer).join(", ")}`);
     } else wortregeln(s);
+  }
+  // was-ist: nur die Gründer-Karte, in einem eigenen Block direkt nach „selbst prüfen“ (dort steht die Geschäftsführung) —
+  // keine Wiederholung der Karten von /ist-fiaon-serioes. erfahrungen: Augenzeile „Verantwortlich“ (zwischen den Absicherungen).
+  for (const s of paar("/business/was-ist-fiaon-global")) {
+    const i = s.bloecke.findIndex((b) => b.id === "geschaeftsfuehrung");
+    const b = s.bloecke[i];
+    ok(i > 0 && s.bloecke[i - 1].id === "pruefen" && b.typ === "karten" && b.karten.length === 1, `${s.pfad}: Gründer-Block nicht direkt nach „selbst prüfen“ oder mit mehr als einer Karte`);
+    ok(!s.bloecke.some((x) => x.id === "mehr"), `${s.pfad}: der Block „Mehr Fakten“ steht noch da`);
+  }
+  for (const s of paar("/business/erfahrungen")) {
+    const k = s.bloecke.flatMap((b) => (b.typ === "karten" ? b.karten : [])).find((x) => x.pfad === GRUENDER_PFAD[SP(s)]);
+    ok(k?.tag === (SP(s) === "en" ? "Accountable" : "Verantwortlich"), `${s.pfad}: Gründer-Karte mit Augenzeile „${k?.tag}“`);
   }
   // Wo der Name schon steht, steht er weiter (kein neuer Satz, nur der Link dazu).
   ok(JSON.stringify(SERIOES_SEITE.de).includes(`der Gründer ${FIAON_FIRMA.director}`), "/ist-fiaon-serioes: der bisherige Satz mit dem Namen fehlt");

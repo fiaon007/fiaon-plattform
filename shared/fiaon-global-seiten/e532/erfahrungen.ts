@@ -88,7 +88,7 @@ export const SEITE: GlobalSeite = {
         { tag: "Zahlung", titel: "Nur per Rechnung", text: `${beleg("zahlung")} Kein Abo, keine Abbuchung.` },
         { tag: "Eigentum", titel: "Ihre Gesellschaft gehört Ihnen", text: beleg("eigentum") },
         { tag: "Erstattung", titel: GELD_ZURUECK.de.auge, text: satz("S7") },
-        gruenderKarte("de"),
+        gruenderKarte("de", "verantwortlich"),
       ],
     },
     {

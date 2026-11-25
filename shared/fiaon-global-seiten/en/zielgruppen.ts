@@ -64,6 +64,8 @@ const kurzSchritte = (land: SatzLand): { titel: string; text: string }[] =>
 
 /** Responsibility for tax questions — says who is responsible, not what a partner is currently doing (style guide 5.11). */
 const STEUERFRAGEN = "Tax questions rest with partner tax advisers acting in their own professional capacity";
+/** E-530 Korb A Teil 2 (review 25.11.): e-commerce, agencies and construction cite section 138 AO — this is the sentence for it. */
+const MELDUNG_138 = "If you live in Germany, your shareholding in the US company must be reported to the tax office (section 138 of the German Fiscal Code, AO).";
 
 export const ZIELGRUPPEN_EN: GlobalSeite[] = [
   // ─────────────────────────────────────────────────────────────────────────
@@ -195,6 +197,7 @@ export const ZIELGRUPPEN_EN: GlobalSeite[] = [
         typ: "hinweis", id: "steuern", h2: "Obligations when selling in the US",
         punkte: [
           "Sales tax: in the US the states levy their own sales taxes with their own thresholds. Whether and where your company has to register is something you clarify with a US certified public accountant (CPA). It is not part of your engagement.",
+          MELDUNG_138,
           `${GLOBAL_AGENT.en.anschrift} Parcels cannot be accepted there.`,
           GLOBAL_PFLICHTHINWEIS.en[0],
           GLOBAL_PFLICHTHINWEIS.en[1],
@@ -271,6 +274,7 @@ export const ZIELGRUPPEN_EN: GlobalSeite[] = [
         punkte: [
           GLOBAL_PFLICHTHINWEIS.en[0],
           "If you or your employees work in the US, visas and US employment law must be taken into account. Neither is part of your engagement.",
+          MELDUNG_138,
           "Your engagement includes your company’s operating agreement, not your client contracts. Have a US lawyer check those.",
         ],
       },
@@ -336,6 +340,7 @@ export const ZIELGRUPPEN_EN: GlobalSeite[] = [
           `FIAON does not lend and does not broker loans. ${satz("S1", "en")}`,
           satz("S11", "en"),
           "Acquiring property in the US brings its own tax and reporting obligations. You clarify these with a US certified public accountant (CPA) and your tax adviser.",
+          MELDUNG_138,
           GLOBAL_PFLICHTHINWEIS.en[0],
         ],
       },

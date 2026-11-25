@@ -58,7 +58,7 @@ export function fragenSeite(alle: GlobalSeite[]): GlobalSeite {
     stand: STAND,
     kennung: "FG · 17",
     auge: "Honorar und Ablauf · Fragen",
-    h1: "Fragen zur US-LLC-Gründung.",
+    h1: "Fragen zu Ihrer US-LLC.",
     h1b: `${anzahl} Antworten, an einem Ort.`,
     lead: "Die Fragen, die uns Unternehmer vor einer US-Gründung stellen — mit den Antworten, die auch auf den jeweiligen Seiten stehen. Fehlt Ihre Frage, vereinbaren Sie ein Gespräch.",
     blick: [
@@ -110,14 +110,14 @@ export function fragenSeiteEn(alle: GlobalSeite[]): GlobalSeite {
     schwester: "/business/fragen",
     art: "preise",
     seo: {
-      titel: "US LLC: questions and answers in one place — FIAON Global",
+      titel: "US LLC: questions and answers — FIAON Global",
       beschreibung: "Answers on formation, tax identification numbers, fees and obligations of a US company — with sources and a note on who decides in each case.",
     },
     stand: STAND,
     erschienen: "2026-09-24",
     kennung: "FG · 17",
     auge: "Fees and process · Questions",
-    h1: "Questions on forming a US company.",
+    h1: "Questions on your US LLC.",
     h1b: `${anzahl} answers in one place.`,
     lead: "The questions business owners ask us before forming a US company — with the answers that also appear on the individual pages. If your question is missing, arrange a call.",
     blick: [

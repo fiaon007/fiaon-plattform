@@ -202,7 +202,7 @@ export const LEISTUNGEN_EN: GlobalSeite[] = [
     stand: STAND_A2,
     erschienen: ERSCHIENEN,
     kennung: "FG · 02",
-    auge: "Service · US tax identification numbers",
+    auge: "Service · EIN and ITIN",
     h1: "EIN and ITIN.",
     h1b: "Applied for, not promised.",
     lead: "The EIN is the tax identification number of your US company, the ITIN your personal US tax identification number. We prepare both applications and file them; we apply for the ITIN only where the requirements are met. The US tax authority, the IRS, decides on both numbers.",
@@ -627,6 +627,8 @@ export const LEISTUNGEN_EN: GlobalSeite[] = [
         punkte: [
           "We agree the date, the trip and the arrangements in Miami with you beforehand.",
           "FIAON is not a tour operator and does not sell travel.",
+          // E-530 Korb A Teil 2 (review 25.11.): the sentence behind the sources ESTA, Visa Waiver Program and 9 FAM 402.2 — no day count, no country list.
+          "For a business appointment, nationals of Visa Waiver Program countries usually travel with ESTA, others with a visitor visa (B-1). The US border authority, CBP, decides on entry.",
           "Even after an appointment in Miami, the institution concerned alone decides on the account, card, limit and financing.",
         ],
       },

@@ -204,7 +204,7 @@ export const WISSEN_GRUENDUNG: GlobalSeite[] = [
     stand: STAND_A2,
     erschienen: ERSCHIENEN,
     kennung: "FG · 31",
-    auge: "Wissen · Steuernummer",
+    auge: "Wissen · EIN",
     h1: "Die EIN beantragen.",
     h1b: "Ohne Sozialversicherungsnummer.",
     lead: "Die EIN ist die Steuernummer Ihrer US-Gesellschaft. Sie ist Voraussetzung für Kontoantrag, Kartenantrag und jede Meldung an die US-Steuerbehörde IRS. Der Online-Antrag setzt eine US-Sozialversicherungsnummer (SSN) oder eine ITIN voraus, die persönliche US-Steuernummer. Ohne beide beantragen Sie die EIN mit Form SS-4 per Fax oder Post; per Telefon nur, wenn die Gesellschaft in den USA weder Sitz noch Geschäftsstelle hat.",
@@ -323,7 +323,7 @@ export const WISSEN_GRUENDUNG: GlobalSeite[] = [
     stand: STAND_A2,
     erschienen: ERSCHIENEN,
     kennung: "FG · 32",
-    auge: "Wissen · Steuernummer",
+    auge: "Wissen · ITIN",
     h1: "Die ITIN beantragen.",
     h1b: "Nur mit steuerlichem Grund.",
     lead: "Die ITIN ist Ihre persönliche Steuernummer in den USA. Die US-Steuerbehörde IRS vergibt sie nur für steuerliche Zwecke und nur mit Begründung. Die Kreditwürdigkeit allein ist kein Grund. Ein Antrag mit tragfähigem Grund und vollständigen Nachweisen vermeidet Rückfragen.",
@@ -469,7 +469,7 @@ export const WISSEN_GRUENDUNG: GlobalSeite[] = [
           "In den USA wird eine Klage persönlich übergeben („service of process“), nicht per Post zugestellt. Jeder Bundesstaat verlangt deshalb einen Registered Agent, auch für Gesellschaften ohne Büro im Staat. Der Agent ist eine Person oder ein Unternehmen mit Anschrift im Staat. Er nimmt Klagen und Schreiben der Behörden entgegen und gibt sie unverzüglich weiter.",
           "Florida verlangt ihn in § 605.0113 der Florida Statutes, Delaware im Limited Liability Company Act, Wyoming mit physischer Anschrift im Staat. Der Agent steht mit Name und Anschrift im öffentlichen Register.",
           "Selbst Agent sein kann nur, wer im Staat wohnt oder dort ein Büro hat, das zu Geschäftszeiten besetzt ist. Für Gründer aus Europa ist ein gewerblicher Agent der Regelfall.",
-          "Schon bei der Registrierung der LLC im Bundesstaat steht der Registered Agent mit Name und Anschrift in der Gründungsurkunde, in Delaware im Certificate of Formation. Die Division of Corporations in Delaware nennt den Agent deshalb als eigenen Schritt vor der Einreichung der Urkunde.",
+          "Schon bei der Registrierung der LLC im Bundesstaat steht der Registered Agent mit Name und Anschrift in der Gründungsurkunde, in Delaware im Certificate of Formation (§ 18-201 Delaware Code). Der Agent steht also fest, bevor die Urkunde eingereicht wird.",
         ],
       },
       {
@@ -541,7 +541,7 @@ export const WISSEN_GRUENDUNG: GlobalSeite[] = [
     ],
     paket: "global_struktur",
     weiter: ["/business/us-firmengruendung", "/business/wissen/llc-gruenden", "/business/wissen/us-bankkonto-unterlagen", "/business/florida"],
-    quellen: [QUELLEN_STAATEN.florida[3], Q.floridaAufloesung, Q.delawareAgent, QUELLEN_STAATEN.wyoming[1], Q.cip, quelleA2("delawareGruendung", "de")],
+    quellen: [QUELLEN_STAATEN.florida[3], Q.floridaAufloesung, Q.delawareAgent, QUELLEN_STAATEN.wyoming[1], Q.cip, quelleA2("delawareLlcGesetz", "de")],
   },
 
   // ─────────────────────────────────────────────────────────────────────────
@@ -669,7 +669,7 @@ export const WISSEN_GRUENDUNG: GlobalSeite[] = [
     pfad: "/business/wissen/tochter-oder-zweigniederlassung",
     art: "wissen",
     seo: {
-      titel: "GmbH in den USA: Tochter oder Zweigstelle? — FIAON Global",
+      titel: "GmbH in den USA: Tochter oder Niederlassung — FIAON Global",
       beschreibung: "Mit der GmbH in die USA: Zweigniederlassung oder Tochter als LLC bzw. Corporation — Haftung, Steuern, Quellensteuer, Meldungen im Vergleich, mit Quellen.",
     },
     stand: STAND_A2,

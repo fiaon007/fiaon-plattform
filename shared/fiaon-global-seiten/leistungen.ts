@@ -195,7 +195,7 @@ export const LEISTUNGEN: GlobalSeite[] = [
     },
     stand: STAND_A2,
     kennung: "FG · 02",
-    auge: "Leistung · US-Steuernummern",
+    auge: "Leistung · EIN und ITIN",
     h1: "EIN und ITIN.",
     h1b: "Beantragt, nicht zugesagt.",
     lead: "Die EIN ist die Steuernummer Ihrer US-Gesellschaft, die ITIN Ihre persönliche US-Steuernummer. Wir bereiten beide Anträge vor und reichen sie ein; die ITIN beantragen wir nur, wenn die Voraussetzungen vorliegen. Über beide Nummern entscheidet die US-Steuerbehörde IRS.",
@@ -608,6 +608,8 @@ export const LEISTUNGEN: GlobalSeite[] = [
         punkte: [
           "Termin, Reise und Ablauf in Miami stimmen wir vorab mit Ihnen ab.",
           "FIAON ist kein Reiseveranstalter und verkauft keine Reise.",
+          // E-530 Korb A Teil 2 (Prüfung 25.11.): der Satz zu den Quellen ESTA, Visa Waiver Program und 9 FAM 402.2 — ohne Tageszahl, ohne Länderliste.
+          "Für einen Geschäftstermin reisen Staatsangehörige der Teilnehmerländer des Visa Waiver Program in der Regel mit ESTA ein, andere mit einem Besuchervisum (B-1). Über die Einreise entscheidet die US-Grenzbehörde CBP.",
           "Über Konto, Karte, Rahmen und Finanzierung entscheidet auch nach einem Termin in Miami allein das jeweilige Institut.",
         ],
       },

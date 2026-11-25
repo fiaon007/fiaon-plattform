@@ -642,7 +642,10 @@ abschnitt("Österreich-Seite und Verwechslungs-Schutz (E-454)");
   for (const [pfad, sp] of [["/privat", "de"], ["/preise", "de"], ["/", "de"], ["/business/aus-oesterreich", "de"], ["/en", "en"], ["/en/business/from-austria", "en"]] as const) {
     const ld = ldVon(seitenHtml(pfad) ?? "");
     const org = ld.find((l) => l?.["@id"] === "https://fiaon.com/#organisation");
-    ok(org?.disambiguatingDescription === fiaonVerwechslung(sp), `${pfad}: Organisation ohne disambiguatingDescription (${sp}) — „${org?.disambiguatingDescription ?? "fehlt"}“`);
+    // 25.11.2026 (E-530, A7d): Business-Welt mit Finion und AON World; die Privat-Linie (/privat, /preise und /start) trägt die Fassung
+    // vom 28.10. (e454) — /start bleibt Zeichen für Zeichen.
+    const fassung = pfad === "/privat" || pfad === "/preise" ? "e454" : "aktuell";
+    ok(org?.disambiguatingDescription === fiaonVerwechslung(sp, undefined, fassung), `${pfad}: Organisation ohne disambiguatingDescription (${sp}, Fassung ${fassung}) — „${org?.disambiguatingDescription ?? "fehlt"}“`);
     if (pfad.includes("business") || pfad === "/" || pfad === "/en") {
       const glob = ld.find((l) => l?.["@id"] === "https://fiaon.com/#fiaon-global");
       ok(typeof glob?.disambiguatingDescription === "string" && glob.disambiguatingDescription.includes(sp === "en" ? "not related to" : "nicht verwandt mit"), `${pfad}: FIAON Global ohne disambiguatingDescription (${sp})`);

@@ -65,6 +65,8 @@ const kurzSchritte = (land: SatzLand): { titel: string; text: string }[] =>
 
 /** Zuständigkeit für Steuerfragen — sagt, wer verantwortet, nicht, was ein Partner gerade tut (Leitfaden 5.11). */
 const STEUERFRAGEN = "Steuerfragen liegen bei Partner-Steuerberatern, die in eigener Verantwortung arbeiten";
+/** E-530 Korb A Teil 2 (Prüfung 25.11.): Onlinehandel, Agenturen und Bau nennen § 138 AO als Quelle — hier der Satz dazu. */
+const MELDUNG_138 = "Wohnen Sie in Deutschland, ist die Beteiligung an Ihrer US-Gesellschaft dem Finanzamt zu melden (§ 138 AO).";
 
 export const ZIELGRUPPEN: GlobalSeite[] = [
   // ─────────────────────────────────────────────────────────────────────────
@@ -190,6 +192,7 @@ export const ZIELGRUPPEN: GlobalSeite[] = [
         typ: "hinweis", id: "steuern", h2: "Pflichten beim Verkauf in den USA",
         punkte: [
           "Umsatzsteuer (Sales Tax): In den USA erheben die Bundesstaaten eigene Umsatzsteuern mit eigenen Schwellen. Ob und wo Ihre Gesellschaft sich registrieren muss, klären Sie mit einem US-Steuerberater (CPA). Das ist nicht Teil Ihres Mandats.",
+          MELDUNG_138,
           `${GLOBAL_AGENT.de.anschrift} Warensendungen nimmt sie nicht an.`,
           GLOBAL_PFLICHTHINWEIS.de[0],
           GLOBAL_PFLICHTHINWEIS.de[1],
@@ -263,6 +266,7 @@ export const ZIELGRUPPEN: GlobalSeite[] = [
         punkte: [
           GLOBAL_PFLICHTHINWEIS.de[0],
           "Arbeiten Sie selbst oder Ihre Mitarbeiter in den USA, sind Visa und US-Arbeitsrecht zu beachten. Beides ist nicht Teil Ihres Mandats.",
+          MELDUNG_138,
           "Ihr Mandat enthält das Operating Agreement Ihrer Gesellschaft, nicht Ihre Kundenverträge. Diese legen Sie einem US-Anwalt vor.",
         ],
       },
@@ -325,6 +329,7 @@ export const ZIELGRUPPEN: GlobalSeite[] = [
           `FIAON vergibt und vermittelt keine Kredite. ${satz("S1", "de")}`,
           satz("S11", "de"),
           "Der Erwerb von Immobilien in den USA bringt eigene Steuer- und Meldepflichten mit sich. Das klären Sie mit einem US-Steuerberater (CPA) und Ihrem Steuerberater.",
+          MELDUNG_138,
           GLOBAL_PFLICHTHINWEIS.de[0],
         ],
       },

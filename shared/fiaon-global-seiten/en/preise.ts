@@ -54,14 +54,14 @@ export const PREISE_UND_ABLAUF_EN: GlobalSeite[] = [
     schwester: "/business/ablauf",
     art: "preise",
     seo: {
-      titel: "Six steps to your own US LLC, in order — FIAON Global",
+      titel: "Six steps to your own US LLC — FIAON Global",
       beschreibung: "Six steps to your own US LLC: what we do, what you do yourself and who decides. Timings are based on experience; they are not deadlines.",
     },
     stand: STAND_A2,
     erschienen: ERSCHIENEN,
     kennung: "FG · 08",
     auge: "Fees and process · Process",
-    h1: "How a US company is formed.",
+    h1: "The route to your own US LLC.",
     h1b: "Six steps, one sequence.",
     lead: "From formation through to the lender’s decision: at every point you can see who acts, who decides and what follows next. Your portal shows the current status.",
     ziffern: [
@@ -126,7 +126,7 @@ export const PREISE_UND_ABLAUF_EN: GlobalSeite[] = [
       { f: "What do I have to do myself?", a: `You choose the name, upload your passport and sign the documents we present. ${satz("S2", "en")}` },
     ],
     weiter: ["/business/kosten", "/business/vergleich", "/business/us-firmengruendung", "/business/privatpersonen"].map(globalEnPfad),
-    quellen: [Q.ss4, Q.w7, quelleA2("delawareGruendung", "en")],
+    quellen: [Q.ss4, Q.w7, quelleA2("delawareLlcGesetz", "en")],
   },
 
   // E-509 (12.11.2026): /en/business/package-finder is gone — the fee calculator /en/business/start is the new finder;
@@ -146,8 +146,8 @@ export const PREISE_UND_ABLAUF_EN: GlobalSeite[] = [
     erschienen: ERSCHIENEN,
     kennung: "FG · 10",
     auge: "Fees and process · Comparison",
-    h1: "US LLC formation: yourself or a service.",
-    h1b: "Three routes compared.",
+    h1: "Three routes to a US LLC.",
+    h1b: "What each includes, who coordinates.",
     lead: "You can form a US company yourself, through a formation service or with FIAON Global. The difference lies not in the formation itself but in everything that follows: taxes, filings, accounts, cards — and who coordinates it all.",
     ziffern: [
       { wert: "3 routes", label: "yourself, formation service, FIAON Global" },
@@ -210,6 +210,6 @@ export const PREISE_UND_ABLAUF_EN: GlobalSeite[] = [
       { f: "Does FIAON name its competitors?", a: "No. The comparison describes the usual offering on the market, not individual providers." },
     ],
     weiter: ["/business/kosten", "/business/ablauf", "/business/wissen/anbieter-pruefen", "/business/us-firmengruendung"].map(globalEnPfad),
-    quellen: [Q.i5472, Q.delawareAgent, Q.ao138],
+    quellen: [Q.i5472, Q.delawareAgent, quelleA2("ao10", "en")],
   },
 ];

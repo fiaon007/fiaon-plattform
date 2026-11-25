@@ -112,8 +112,8 @@ export const WISSEN: GlobalSeite[] = [
         typ: "verzeichnis", id: "steuernummern", h2: "Steuernummern und US-Präsenz",
         eintraege: [
           { pfad: "/business/wissen/us-steuernummer", tag: "Überblick" },
-          { pfad: "/business/wissen/ein-beantragen", tag: "Steuernummer" },
-          { pfad: "/business/wissen/itin-beantragen", tag: "Steuernummer" },
+          { pfad: "/business/wissen/ein-beantragen", tag: "EIN" },
+          { pfad: "/business/wissen/itin-beantragen", tag: "ITIN" },
           { pfad: "/business/wissen/registered-agent-adresse", tag: "US-Präsenz" },
           { pfad: "/business/wissen/us-adresse-und-telefon", tag: "US-Präsenz" },
         ],

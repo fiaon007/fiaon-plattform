@@ -69,7 +69,7 @@ import { SERIOES_KOPF, SERIOES_PFAD, SERIOES_STAND, COMPANIES_HOUSE_URL } from "
 // E-530 (25.11.2026): die Personenseite des Gründers — hier nur der Kopf; Korpus, FAQ und Datenblock trägt der Server ein.
 import { GRUENDER_KOPF, GRUENDER_PFAD, GRUENDER_STAND, GRUENDER_ERSCHIENEN } from "./fiaon-gruender";
 // E-530 Korb A Teil 2 (25.11.2026): der Abschnitt „Nach Thema“ der Startseite — kleine Datei ohne Importe (lädt jeder Browser).
-import { START_THEMEN, startThemenLinks } from "./fiaon-global-seiten/startseite-themen";
+import { START_THEMEN, startThemenLinks, startThemenZeile } from "./fiaon-global-seiten/startseite-themen";
 
 const AUSK_EINZELN = euroText(AUSKUNFT_PREISE_CENTS.privat.einzeln);
 const AUSK_MIT_PAKET = euroText(AUSKUNFT_PREISE_CENTS.privat.mitAbo);
@@ -469,8 +469,9 @@ function startAbschnitte(sp: SatzSprache): SeoAbschnitt[] {
       ],
     },
     // E-530 Korb A Teil 2 (25.11.2026, A7a): „Nach Thema“ — zwölf Fachseiten mit eigenem Ankertext, wortgleich mit der Seite
-    // (dieselbe Quelle wie client/src/components/site/global/GlobalThemen.tsx; steht dort vor dem Erstgespräch).
-    { h2: START_THEMEN[sp].h2, text: "", links: startThemenLinks(sp) },
+    // (dieselbe Quelle wie client/src/components/site/global/GlobalThemen.tsx; steht dort vor dem Erstgespräch). Der Text nennt
+    // Augenzeile und die beiden Gruppentitel, die der Besucher über den Links sieht (Regel 1: der Korpus zeigt, was die Seite zeigt).
+    { h2: START_THEMEN[sp].h2, text: startThemenZeile(sp), links: startThemenLinks(sp) },
     { h2: W.gespraechH2, text: W.gespraech },
     // Die Fragen selbst hängt der Vorrenderer aus shared/fiaon-seo-fragen.ts an (Regel 2) — hier Überschrift und Verweis der Seite.
     { h2: W.fragenH2, text: "", links: [{ pfad: "/business/fragen", text: W.fragenAlle }] },
@@ -598,8 +599,10 @@ export const SEO_SEITEN: Record<string, SeoSeite> = {
   // Abschnitte, die die Seite nicht mehr zeigt („Ein Mandat. Alles darin.“, „Stellen Sie es selbst zusammen.“,
   // „Ein Ansprechpartner statt acht Anlaufstellen.“, „Was Sie vor dem Auftrag wissen müssen“, „Erst sprechen, dann
   // entscheiden.“). Die Hinweise vom 06.10. oben beschreiben diesen früheren Stand.
+  // 25.11.2026 (E-530 Korb A Teil 2): Stand hoch — der neue Abschnitt „Nach Thema“ (zwölf Fachseiten) ist neuer Inhalt; lastmod
+  // der Sitemap und IndexNow lesen diesen Wert (vorher 2026-11-13).
   "/": {
-    pfad: "/", art: "start", stand: "2026-11-13", prio: 1.0,
+    pfad: "/", art: "start", stand: "2026-11-25", prio: 1.0,
     // 23.09.2026 (E-232): eigenes Vorschaubild — bis heute zeigte jede geteilte Business-Seite „Das Betriebssystem für Bonität“.
     bild: GLOBAL_BILD,
     // Titel und Beschreibung: scripts/pruef-verkaufsmotor.ts und scripts/pruef-global-seiten.ts vergleichen sie mit VERKAUF_TEXTE.seo.

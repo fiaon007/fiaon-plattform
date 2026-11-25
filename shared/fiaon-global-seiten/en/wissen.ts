@@ -117,8 +117,8 @@ export const WISSEN_EN: GlobalSeite[] = [
         typ: "verzeichnis", id: "steuernummern", h2: "Tax numbers and US presence",
         eintraege: [
           { pfad: "/en/business/knowledge/us-tax-id-number", tag: "Overview" },
-          { pfad: "/en/business/knowledge/applying-for-an-ein", tag: "Tax number" },
-          { pfad: "/en/business/knowledge/applying-for-an-itin", tag: "Tax number" },
+          { pfad: "/en/business/knowledge/applying-for-an-ein", tag: "EIN" },
+          { pfad: "/en/business/knowledge/applying-for-an-itin", tag: "ITIN" },
           { pfad: "/en/business/knowledge/registered-agent-address", tag: "US presence" },
           { pfad: "/en/business/knowledge/us-address-and-phone", tag: "US presence" },
         ],

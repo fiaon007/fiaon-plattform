@@ -58,7 +58,7 @@ export const PREISE_UND_ABLAUF: GlobalSeite[] = [
     stand: STAND_A2,
     kennung: "FG · 08",
     auge: "Honorar und Ablauf · Ablauf",
-    h1: "Ablauf der US-Firmengründung.",
+    h1: "Ablauf bis zur eigenen US-LLC.",
     h1b: "Sechs Schritte, eine Reihenfolge.",
     lead: "Von der Gründung bis zur Entscheidung des finanzierenden Instituts: Sie sehen zu jeder Zeit, wer handelt, wer entscheidet und was als Nächstes folgt. Den Stand zeigt Ihr Portal.",
     ziffern: [
@@ -123,7 +123,7 @@ export const PREISE_UND_ABLAUF: GlobalSeite[] = [
       { f: "Was muss ich selbst tun?", a: `Sie wählen den Namen, laden Ihren Reisepass hoch und unterzeichnen die Unterlagen, die wir vorlegen. ${satz("S2")}` },
     ],
     weiter: ["/business/kosten", "/business/vergleich", "/business/us-firmengruendung", "/business/privatpersonen"],
-    quellen: [Q.ss4, Q.w7, quelleA2("delawareGruendung", "de")],
+    quellen: [Q.ss4, Q.w7, quelleA2("delawareLlcGesetz", "de")],
   },
 
   // E-509 (12.11.2026): Die Seite /business/paket-finder (bis E-509: vier Fragen → eines von vier Paketen) gibt es nicht mehr.
@@ -141,8 +141,8 @@ export const PREISE_UND_ABLAUF: GlobalSeite[] = [
     stand: STAND_A2,
     kennung: "FG · 10",
     auge: "Honorar und Ablauf · Vergleich",
-    h1: "US-LLC selbst gründen oder gründen lassen.",
-    h1b: "Drei Wege im Vergleich.",
+    h1: "Drei Wege zur US-LLC.",
+    h1b: "Was enthalten ist, wer koordiniert.",
     lead: "Eine US-Gesellschaft lässt sich selbst gründen, über einen Gründungsdienst oder mit FIAON Global. Der Unterschied liegt nicht in der Gründung selbst, sondern in allem danach: Steuern, Meldungen, Konten, Karten — und wer das koordiniert.",
     ziffern: [
       { wert: "3 Wege", label: "selbst, Gründungsdienst, FIAON Global" },
@@ -205,6 +205,6 @@ export const PREISE_UND_ABLAUF: GlobalSeite[] = [
       { f: "Nennt FIAON Namen von Wettbewerbern?", a: "Nein. Der Vergleich beschreibt das übliche Angebot am Markt, nicht einzelne Anbieter." },
     ],
     weiter: ["/business/kosten", "/business/ablauf", "/business/wissen/anbieter-pruefen", "/business/us-firmengruendung"],
-    quellen: [Q.i5472, Q.delawareAgent, Q.ao138],
+    quellen: [Q.i5472, Q.delawareAgent, quelleA2("ao10", "de")],
   },
 ];

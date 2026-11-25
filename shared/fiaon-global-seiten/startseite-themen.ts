@@ -69,14 +69,18 @@ export const START_THEMEN: Record<"de" | "en", StartThemen> = {
           { pfad: "/en/business/delaware", text: "LLC in Delaware" },
           { pfad: "/en/business/florida", text: "LLC in Florida" },
           { pfad: "/en/business/wyoming", text: "LLC in Wyoming" },
-          { pfad: "/en/business/from-germany", text: "From Germany" },
-          { pfad: "/en/business/from-switzerland", text: "From Switzerland" },
-          { pfad: "/en/business/from-austria", text: "From Austria" },
+          // Prüfung 25.11.: nicht „From Germany“ (= Menü-Label, sagt nichts über das Thema) — gleichwertig zu „US-Gesellschaft aus …“.
+          { pfad: "/en/business/from-germany", text: "A US company from Germany" },
+          { pfad: "/en/business/from-switzerland", text: "A US company from Switzerland" },
+          { pfad: "/en/business/from-austria", text: "A US company from Austria" },
         ],
       },
     ],
   },
 };
+
+/** Augenzeile und Gruppentitel als eine Zeile — der Text des Abschnitts im Vorab-Text (so sieht ihn der Besucher über den Links). */
+export const startThemenZeile = (sp: "de" | "en"): string => `${START_THEMEN[sp].auge}: ${START_THEMEN[sp].gruppen.map((g) => g.titel).join(" · ")}`;
 
 /** Alle Links des Abschnitts in der Reihenfolge der Seite — für den Vorab-Text und den Prüfstand. */
 export const startThemenLinks = (sp: "de" | "en"): StartThemaLink[] => START_THEMEN[sp].gruppen.flatMap((g) => g.links);

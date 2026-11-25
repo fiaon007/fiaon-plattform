@@ -39,7 +39,7 @@ import { EIN_PRODUKT } from "../../ein-produkt";
 import { FIAON_FIRMA as F, fiaonVerwechslung } from "../../../fiaon-firma";
 // E-530 Korb A Teil 2 (25.11.2026): the disambiguation sentence visible in the facts box — word for word as in the structured data
 // (disambiguatingDescription), the same names as in /llms.txt; one source: shared/fiaon-firma.ts and the founder’s name as a link to his page.
-import { STAND_A2, gruenderKarte } from "../../e530-a2";
+import { GRUENDER_BLOCK_H2, STAND_A2, gruenderKarte } from "../../e530-a2";
 import { QUELLEN_WISSEN_EN as Q, QUELLEN_STAATEN_EN, QUELLEN_RECHT_EN as R, IRS_EN } from "../../fakten-en";
 
 /** Day of first publication (E-439). */
@@ -144,17 +144,6 @@ export const SEITE: GlobalSeite = {
       fuss: [`Register details as shown at Companies House, retrieved on 27 October 2026. ${beleg("honorarVorab", "en")}`],
     },
     {
-      // E-530 Korb A Teil 2 (25.11.2026): the name from the “Management” row links to the founder page (A3), plus the trust pages
-      // as on /en/is-fiaon-legit (same cards, same wording).
-      typ: "karten", id: "mehr", h2: "More facts about FIAON Global", spalten: 2,
-      karten: [
-        gruenderKarte("en"),
-        { tag: "Client experience", titel: "The engagement from the inside", text: "Introductory call, contract, invoice, the portal “My engagement” and one dedicated contact.", pfad: "/en/business/client-experience" },
-        { tag: "Engagements", titel: "Who we work for", text: "The profile of our engagements — and why we name clients only with their consent.", pfad: "/en/business/references" },
-        { tag: "Press", titel: "Press and media", text: "The company in a few sentences, the facts for editors and the route to us.", pfad: "/en/business/press" },
-      ],
-    },
-    {
       typ: "tabelle", id: "anlaufstellen", h2: "One dedicated contact instead of eight parties",
       lead: "Eight parties that a US company owned from abroad usually deals with. The last column shows who handles what once you instruct FIAON Global.",
       kopf: ["Party", "What it is about", "Without FIAON Global", "With FIAON Global"],
@@ -254,6 +243,12 @@ export const SEITE: GlobalSeite = {
         "the limits: this page and your agreement state what FIAON Global is not",
       ],
       nach: "You can check the same points with any provider. No provider can honour a commitment on limits or interest: each institution makes its own decision.",
+    },
+    {
+      // E-530 Korb A Teil 2 (25.11.2026): the director’s name (in the facts box and the “management” point above) links to the founder
+      // page (A3). The template sets no links inside table cells or lists — hence a card, right here.
+      typ: "karten", id: "geschaeftsfuehrung", h2: GRUENDER_BLOCK_H2.en, spalten: 2,
+      karten: [gruenderKarte("en")],
     },
     {
       typ: "zitat", id: "kurzprofil",

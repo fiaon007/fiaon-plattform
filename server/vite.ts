@@ -135,7 +135,9 @@ export function serveStatic(app: Express) {
       res.setHeader("Cache-Control", "no-store");
       return res.status(404).type("text/plain").send("Nicht gefunden");
     }
-    if (req.originalUrl.startsWith("/api")) {
+    // Zusammenführung E-530 A2 (25.11.2026): ohne Rücksicht auf Groß/klein wie die Schnittstellen selbst (Express) und die
+    // Ausnahme vor dem Vorrenderer (server/routes.ts) — vorher bekam /API/fiaon/gibt-es-nicht die App-Hülle mit 200.
+    if (/^\/api/i.test(req.originalUrl)) {
       return res.status(404).json({
         ok: false,
         error: "API endpoint not found",

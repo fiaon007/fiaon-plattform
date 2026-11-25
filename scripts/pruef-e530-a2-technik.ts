@@ -155,6 +155,9 @@ abschnitt("A4 · Soft-404 überall beenden");
   { const r = await holen("/akte/FIAON-ABC-1"); const t = await r.text(); ok(r.status === 200 && r.headers.get("x-robots-tag") === "noindex, nofollow" && r.headers.get("cache-control") === "private, no-store" && t.includes("<title>FIAON</title>") && t.includes('<meta name="robots" content="noindex, nofollow" />'), `HTTP persönlicher Link: ${r.status}, „${r.headers.get("x-robots-tag")}“, „${r.headers.get("cache-control")}“ (soll 200, noindex, nofollow, private, no-store, neutraler Titel)`); }
   { const r = await holen("/zahlung/ABC123/danke"); const t = await r.text(); ok(r.status === 200 && r.headers.get("x-robots-tag") === "noindex" && r.headers.get("cache-control") === "no-cache, must-revalidate" && t.includes('<meta name="robots" content="noindex" />'), `HTTP Weg ohne eigenen und ohne vorgesetzten Kopf: ${r.status}, „${r.headers.get("x-robots-tag")}“ (soll 200, noindex)`); }
   for (const p of ["/API/fiaon/x", "/Api/fiaon/x"]) { const r = await holen(p); const t = await r.text(); ok(r.status === 200 && t.includes('"ok":true'), `HTTP ${p}: ${r.status} — gehört den Schnittstellen, nicht dem Vorrenderer`); }
+  // Zusammenführung 25.11.: Auch eine UNBEKANNTE Schnittstelle in Großbuchstaben bekommt in der Hülle (serveStatic) JSON-404, nie die App.
+  { const v = quelle("server/vite.ts"); const i = v.indexOf("if (/^\\/api/i.test(req.originalUrl)) {");
+    ok(i > 0 && /^[^]{0,400}?return res\.status\(404\)\.json\(/.test(v.slice(i)), "server/vite.ts: die Hülle antwortet auf /API/… ohne Rücksicht auf Groß/klein mit JSON-404"); }
   { const r = await holen("/preise"); const t = await r.text(); ok(r.status === 200 && !r.headers.get("x-robots-tag") && !/<meta name="robots" content="noindex/.test(t), "HTTP /preise: ohne noindex"); }
   { const r = await holen("/index.html?utm_source=x"); ok(r.status === 301 && r.headers.get("location") === "/?utm_source=x", `HTTP /index.html → ${r.status} ${r.headers.get("location")}`); }
   console.log(`  HTTP: ${HTTP_ERFUNDEN.length} erfundene → 404, ${HTTP_ECHT.length} echte → 200`);
@@ -455,6 +458,10 @@ if (!/@(127\.0\.0\.1|localhost):(?!9\/)\d+\//.test(String(process.env.DATABASE_U
       datenblockPruefen(pfad, html);
     }
     // Wissens-Übersicht: alle Beiträge (die Liste lädt frisch — ein Lauf aus den Abschnitten oben kann noch unterwegs sein).
+    // Zusammenführung 25.11.: Seit dem Redaktions-Zweig wartet businessArtikelLaden nach einem Fehler eine Minute (Bremse). Die
+    // Abschnitte oben luden schon, als es die Tabelle noch nicht gab — darum hier die Bremse zurücksetzen (nur Prüfstand).
+    await liste.businessArtikelLaden();
+    liste.businessArtikelSetzenFuerPruefung(null);
     await liste.businessArtikelLaden();
     const geladen = (await liste.businessArtikelLaden()).filter((a) => a.slug.startsWith("pruef-e530a2-"));
     ok(geladen.length === 450, `Liste im Speicher: ${geladen.length} von 450 Prüfbeiträgen (Grenze 2000)`);

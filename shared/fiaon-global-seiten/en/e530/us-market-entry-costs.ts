@@ -20,6 +20,7 @@ import { EIN_PRODUKT } from "../../ein-produkt";
 import { SCHRITTE_KOPF, SECHS_SCHRITTE, satz, type Schritt, type SchrittNr } from "../../../fiaon-global-saetze";
 import { ECEC_ANTEIL, ECEC_WEITERE, KALIFORNIEN_BETRAG, KALIFORNIEN_SATZ, KURS_DATUM, LAUFZEIT_WORT, WERKZEUG, futa, futaSatzNetto, medicare, socialSecurity } from "../../werkzeuge/kapitalbedarf-usa";
 import { datumText, prozentText, usdText, zahlText } from "../../werkzeuge/kern";
+import { verweis } from "../../e530-a2";
 import { MKK_GEHAELTER, MKK_KURS_TIEF, MKK_QUELLEN, mkkBeispiel, mkkWege } from "../../e530/markteintritt-usa-kosten";
 
 const S = "2026-11-25";
@@ -192,6 +193,8 @@ export const SEITE: GlobalSeite = {
         `${TEIL.bedingung}: ${satz("S3", "en")}`,
       ],
     },
+    // E-530 Korb A Teil 2 (25.11.2026): fixed anchor text to the page on legal requirements.
+    verweis("markteintrittRecht", "en", "recht"),
     { typ: "paket", id: "mandat", h2: P.karteH2, lead: P.karteLead, paket: "global_struktur" },
     {
       typ: "hinweis", id: "wissen", h2: "What you need to know",

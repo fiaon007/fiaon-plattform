@@ -11,8 +11,13 @@
 import type { GlobalBlock, GlobalSeite, MenueGruppe } from "./typen";
 import { globalMenuePunkt } from "../fiaon-global-menue";
 import { SAETZE_BETRAEGE, SECHS_SCHRITTE, satz } from "../fiaon-global-saetze";
+// E-530 Korb A Teil 2 (25.11.2026): Titel ohne das Kopfwort „US-LLC gründen“ (eine Zielseite je Suchwort: die Leistung),
+// fester Ankertext auf die Leistung, amtliche Quellen.
+import { QUELLEN_WISSEN as Q } from "./fakten";
+import { QUELLEN_WISSEN_EN as QE } from "./fakten-en";
+import { STAND_A2, quelleA2, verweis } from "./e530-a2";
 
-const STAND = "2026-11-13";
+const STAND = STAND_A2;
 /** Das Honorar als eine Zeile für „Auf einen Blick“ — immer alle drei Teile, Beträge aus der Preisquelle. */
 const HONORAR_ZEILE = {
   de: `${SAETZE_BETRAEGE.de.honorarAuftrag} mit Ihrem Auftrag · Erfolgshonorar mit der Eintragung, mindestens ${SAETZE_BETRAEGE.de.erfolgMin} · ab dem zweiten Jahr auf Wunsch ${SAETZE_BETRAEGE.de.jahresbetreuung} im Jahr`,
@@ -42,17 +47,18 @@ export function fragenSeite(alle: GlobalSeite[]): GlobalSeite {
     if (fragen.length) bloecke.push({ typ: "fragen", id: g.id, h2: g.h2, lead: g.lead, fragen });
   }
   const anzahl = bloecke.reduce((n, b) => n + (b.typ === "fragen" ? b.fragen.length : 0), 0);
+  bloecke.push(verweis("leistung", "de", "leistung"));
   return {
     pfad: "/business/fragen",
     art: "preise",
     seo: {
-      titel: "US-LLC gründen: Fragen und Antworten — FIAON Global",
+      titel: "Fragen und Antworten zur US-LLC — FIAON Global",
       beschreibung: "Antworten zu Gründung, Steuernummern, Honorar und Pflichten einer US-Gesellschaft — mit Quellen und der Angabe, wer jeweils entscheidet.",
     },
     stand: STAND,
     kennung: "FG · 17",
     auge: "Honorar und Ablauf · Fragen",
-    h1: "Fragen zur US-LLC-Gründung.",
+    h1: "Fragen zu Ihrer US-LLC.",
     h1b: `${anzahl} Antworten, an einem Ort.`,
     lead: "Die Fragen, die uns Unternehmer vor einer US-Gründung stellen — mit den Antworten, die auch auf den jeweiligen Seiten stehen. Fehlt Ihre Frage, vereinbaren Sie ein Gespräch.",
     blick: [
@@ -69,6 +75,7 @@ export function fragenSeite(alle: GlobalSeite[]): GlobalSeite {
     bloecke,
     fragen: [],
     weiter: ["/business/us-firmengruendung", "/business/kosten", "/business/ablauf", "/business/vergleich"],
+    quellen: [quelleA2("llcIrs", "de"), Q.i5472, Q.ao138],
   };
 }
 
@@ -96,20 +103,21 @@ export function fragenSeiteEn(alle: GlobalSeite[]): GlobalSeite {
     if (fragen.length) bloecke.push({ typ: "fragen", id: g.id, h2: GRUPPEN_EN[g.gruppe].h2, lead: GRUPPEN_EN[g.gruppe].lead, fragen });
   }
   const anzahl = bloecke.reduce((n, b) => n + (b.typ === "fragen" ? b.fragen.length : 0), 0);
+  bloecke.push(verweis("leistung", "en", "leistung"));
   return {
     pfad: "/en/business/faq",
     sprache: "en",
     schwester: "/business/fragen",
     art: "preise",
     seo: {
-      titel: "Forming a US company: questions and answers — FIAON Global",
+      titel: "US LLC: questions and answers — FIAON Global",
       beschreibung: "Answers on formation, tax identification numbers, fees and obligations of a US company — with sources and a note on who decides in each case.",
     },
     stand: STAND,
     erschienen: "2026-09-24",
     kennung: "FG · 17",
     auge: "Fees and process · Questions",
-    h1: "Questions on forming a US company.",
+    h1: "Questions on your US LLC.",
     h1b: `${anzahl} answers in one place.`,
     lead: "The questions business owners ask us before forming a US company — with the answers that also appear on the individual pages. If your question is missing, arrange a call.",
     blick: [
@@ -126,5 +134,6 @@ export function fragenSeiteEn(alle: GlobalSeite[]): GlobalSeite {
     bloecke,
     fragen: [],
     weiter: ["/en/business/us-company-formation", "/en/business/costs", "/en/business/process", "/en/business/comparison"],
+    quellen: [quelleA2("llcIrs", "en"), QE.i5472, QE.ao138],
   };
 }

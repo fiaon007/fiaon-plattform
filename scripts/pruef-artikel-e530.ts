@@ -35,6 +35,8 @@ import { GLOBAL_SEITEN, GLOBAL_SEITEN_EN, globalInhalt } from "../shared/fiaon-g
 import { globalWortPruefen, globalWortPruefenEn } from "../shared/fiaon-global-wortregeln";
 import { titelPixel, beschreibungPixel, TITEL_MAX_PX, BESCHREIBUNG_MAX_PX } from "../shared/fiaon-pixel";
 import { globalEnPfad } from "../shared/fiaon-global-pfade";
+// E-530 Korb A Teil 2 (25.11.2026): Die Personenseite des Gründers ist eine bestehende Seite der Business-Welt — Karten dürfen sie verlinken.
+import { GRUENDER_PFAD } from "../shared/fiaon-gruender";
 import { EIN_PRODUKT } from "../shared/fiaon-global-seiten/ein-produkt";
 import { werkzeug as werkzeugAusVerzeichnis, feldTexte, ergebnisTexte, type Werkzeug } from "../shared/fiaon-global-seiten/werkzeuge";
 import { werkzeugBefund } from "./pruef-werkzeuge";
@@ -166,7 +168,7 @@ async function pruefe(datei: string): Promise<Geprueft> {
   for (const q of s.quellen ?? []) f(/^https:\/\/[^\s]+$/.test(q.url) && q.titel.length > 5, `Quelle ohne https/Titel: ${q.url}`);
   f(s.weiter.length === 4, `weiter: genau vier Ziele (das Raster hat vier Spalten), hat ${s.weiter.length}`);
   const bestehend = new Set([...GLOBAL_SEITEN, ...GLOBAL_SEITEN_EN].map((x) => x.pfad));
-  const erlaubt = new Set([...bestehend, ...(en ? NEU_EN : NEU_DE)]);
+  const erlaubt = new Set([...bestehend, ...(en ? NEU_EN : NEU_DE), GRUENDER_PFAD[en ? "en" : "de"]]);
   for (const w of s.weiter) f(erlaubt.has(w) && w !== s.pfad && (en ? w.startsWith("/en/business/") : !w.startsWith("/en/")), `weiter ${w}: keine bestehende ${en ? "englische" : "deutsche"} Seite (neue Seiten dieser Runde: E530_NEU_${en ? "EN" : "DE"})`);
   for (const b of s.bloecke) {
     const x = b as any;

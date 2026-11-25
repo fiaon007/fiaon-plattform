@@ -42,7 +42,8 @@ export const SEITE: GlobalSeite = {
   art: "wissen",
   seo: {
     titel: "US tax ID number (TIN): EIN, ITIN or SSN? — FIAON Global",
-    beschreibung: "Which US tax ID number (TIN) do you need? EIN, ITIN and SSN compared: who gets which and how to apply — with a checker and EIN prefix check.",
+    // E-530 Korb A Teil 2 (25.11.2026): description from the overall review (appendix 5.1.4); the title keeps “(TIN)”.
+    beschreibung: "Which US tax ID do you need: an EIN for the company, an ITIN for yourself or an SSN? Four questions, the matching application and the official routes.",
   },
   stand: S,
   erschienen: S,

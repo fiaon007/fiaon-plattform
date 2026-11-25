@@ -23,7 +23,9 @@ import { globalEnPfad } from "../../fiaon-global-pfade";
 import {
   GELD_ZURUECK, SAETZE_BETRAEGE, SECHS_SCHRITTE, beleg, satz, vierSchritte, weitererSatz, type SatzLand,
 } from "../../fiaon-global-saetze";
-import { QUELLEN_RECHT_EN } from "../fakten-en";
+import { QUELLEN_RECHT_EN, QUELLEN_WISSEN_EN as Q } from "../fakten-en";
+// E-530 Korb A Teil 2 (25.11.2026): official sources for subsidiary, e-commerce, agencies and construction; /from-germany carries the German tax view.
+import { STAND_A2, quelleA2 } from "../e530-a2";
 import type { GlobalSeite } from "../typen";
 
 // „stand“ = Tag der letzten inhaltlichen Änderung (E-510), „erschienen“ bleibt der Tag der Erstveröffentlichung.
@@ -62,6 +64,8 @@ const kurzSchritte = (land: SatzLand): { titel: string; text: string }[] =>
 
 /** Responsibility for tax questions — says who is responsible, not what a partner is currently doing (style guide 5.11). */
 const STEUERFRAGEN = "Tax questions rest with partner tax advisers acting in their own professional capacity";
+/** E-530 Korb A Teil 2 (review 25.11.): e-commerce, agencies and construction cite section 138 AO — this is the sentence for it. */
+const MELDUNG_138 = "If you live in Germany, your shareholding in the US company must be reported to the tax office (section 138 of the German Fiscal Code, AO).";
 
 export const ZIELGRUPPEN_EN: GlobalSeite[] = [
   // ─────────────────────────────────────────────────────────────────────────
@@ -74,7 +78,7 @@ export const ZIELGRUPPEN_EN: GlobalSeite[] = [
       titel: "Set up a US subsidiary for SMEs — FIAON Global",
       beschreibung: "A US subsidiary for SMEs: when it is appropriate, LLC or corporation, reporting duties at home. Formation and tax numbers under one engagement.",
     },
-    stand: S,
+    stand: STAND_A2,
     erschienen: ERSCHIENEN,
     kennung: "FG · 11",
     auge: "Who it is for · SMEs",
@@ -142,6 +146,7 @@ export const ZIELGRUPPEN_EN: GlobalSeite[] = [
     ],
     paket: "global_banking",
     weiter: ["/business/wissen/tochter-oder-zweigniederlassung", "/business/wissen/markteintritt-usa", "/business/aus-deutschland", "/business/us-pflichten"].map(globalEnPfad),
+    quellen: [Q.ao138, Q.i5472, quelleA2("floridaF1120", "en")],
   },
 
   // ─────────────────────────────────────────────────────────────────────────
@@ -154,7 +159,7 @@ export const ZIELGRUPPEN_EN: GlobalSeite[] = [
       titel: "US company for e-commerce sellers & brands — FIAON Global",
       beschreibung: "A US company for e-commerce sellers and brands: what the EIN and a US address are for, and what sales tax requires. Formation under one engagement.",
     },
-    stand: S,
+    stand: STAND_A2,
     erschienen: ERSCHIENEN,
     kennung: "FG · 12",
     auge: "Who it is for · E-commerce",
@@ -192,6 +197,7 @@ export const ZIELGRUPPEN_EN: GlobalSeite[] = [
         typ: "hinweis", id: "steuern", h2: "Obligations when selling in the US",
         punkte: [
           "Sales tax: in the US the states levy their own sales taxes with their own thresholds. Whether and where your company has to register is something you clarify with a US certified public accountant (CPA). It is not part of your engagement.",
+          MELDUNG_138,
           `${GLOBAL_AGENT.en.anschrift} Parcels cannot be accepted there.`,
           GLOBAL_PFLICHTHINWEIS.en[0],
           GLOBAL_PFLICHTHINWEIS.en[1],
@@ -214,6 +220,7 @@ export const ZIELGRUPPEN_EN: GlobalSeite[] = [
     ],
     paket: "global_banking",
     weiter: ["/business/us-geschaeftskonto", "/business/wissen/sales-tax-usa", "/business/us-pflichten", "/business/wissen/amazon-stripe-paypal-llc"].map(globalEnPfad),
+    quellen: [quelleA2("wayfair", "en"), Q.ein, Q.ao138],
   },
 
   // ─────────────────────────────────────────────────────────────────────────
@@ -226,7 +233,7 @@ export const ZIELGRUPPEN_EN: GlobalSeite[] = [
       titel: "US company for agencies and software firms — FIAON Global",
       beschreibung: "A US company for agencies, software firms and service providers with US clients: tax number, tax form, legal form. Formation under one engagement.",
     },
-    stand: S,
+    stand: STAND_A2,
     erschienen: ERSCHIENEN,
     kennung: "FG · 13",
     auge: "Who it is for · Agencies and software",
@@ -267,6 +274,7 @@ export const ZIELGRUPPEN_EN: GlobalSeite[] = [
         punkte: [
           GLOBAL_PFLICHTHINWEIS.en[0],
           "If you or your employees work in the US, visas and US employment law must be taken into account. Neither is part of your engagement.",
+          MELDUNG_138,
           "Your engagement includes your company’s operating agreement, not your client contracts. Have a US lawyer check those.",
         ],
       },
@@ -279,6 +287,7 @@ export const ZIELGRUPPEN_EN: GlobalSeite[] = [
     ],
     paket: "global_struktur",
     weiter: ["/business/us-firmengruendung", "/business/wissen/llc-oder-corporation", "/business/delaware", "/business/wissen/llc-steuererklaerung"].map(globalEnPfad),
+    quellen: [quelleA2("w9", "en"), quelleA2("w8bene", "en"), Q.ao138],
   },
 
   // ─────────────────────────────────────────────────────────────────────────
@@ -291,7 +300,7 @@ export const ZIELGRUPPEN_EN: GlobalSeite[] = [
       titel: "US company for construction and property — FIAON Global",
       beschreibung: "Projects and properties in the US through a company of your own: formation, tax numbers, prepared applications. The lender decides on any financing.",
     },
-    stand: S,
+    stand: STAND_A2,
     erschienen: ERSCHIENEN,
     kennung: "FG · 14",
     auge: "Who it is for · Construction and property",
@@ -331,6 +340,7 @@ export const ZIELGRUPPEN_EN: GlobalSeite[] = [
           `FIAON does not lend and does not broker loans. ${satz("S1", "en")}`,
           satz("S11", "en"),
           "Acquiring property in the US brings its own tax and reporting obligations. You clarify these with a US certified public accountant (CPA) and your tax adviser.",
+          MELDUNG_138,
           GLOBAL_PFLICHTHINWEIS.en[0],
         ],
       },
@@ -344,6 +354,7 @@ export const ZIELGRUPPEN_EN: GlobalSeite[] = [
     ],
     paket: "global_kapital",
     weiter: ["/business/firmenkarten-kapital", "/business/miami", "/business/wissen/us-immobilie-finanzieren", "/business/wissen/business-credit-usa"].map(globalEnPfad),
+    quellen: [quelleA2("llcIrs", "en"), quelleA2("firpta", "en"), Q.ao138],
   },
 
   // ─────────────────────────────────────────────────────────────────────────
@@ -353,10 +364,10 @@ export const ZIELGRUPPEN_EN: GlobalSeite[] = [
     schwester: "/business/aus-deutschland",
     art: "land",
     seo: {
-      titel: "Forming a US company from Germany — FIAON Global",
+      titel: "A US company from Germany: tax and filings — FIAON Global",
       beschreibung: "A US company from Germany, the tax rules: place of management, the section 138 AO notification, how the LLC is classified — with sources.",
     },
-    stand: S,
+    stand: STAND_A2,
     erschienen: ERSCHIENEN,
     kennung: "FG · 15",
     auge: "Who it is for · From Germany",

@@ -43,6 +43,8 @@ import GlobalMiami from "@/components/site/global/GlobalMiami";
 import SternZentrale from "@/components/site/global/SternZentrale";
 import GlobalBogen from "@/components/site/global/GlobalBogen";
 import GlobalSchlussBild from "@/components/site/global/GlobalSchlussBild";
+// E-530 Korb A Teil 2 (25.11.2026, A7a): „Nach Thema“ — zwölf Fachseiten mit eigenem Ankertext, nur auf / und /en.
+import GlobalThemen from "@/components/site/global/GlobalThemen";
 import GlobalJahresbetreuung from "@/components/site/GlobalJahresbetreuung";
 import { SozialFenster } from "@/components/site/sozial/SozialFenster";
 import GlobalSchritte from "@/components/site/global/GlobalSchritte";
@@ -261,6 +263,9 @@ export function BusinessSeite({ zielgruppe = "unternehmen" }: { zielgruppe?: "un
             <div className="fg-bogen-bild"><GlobalBogen w={buehne} etappen={buehne.bogenEtappenKurz} /></div>
           </div>
         </Sek>
+
+        {/* ── 12a Nach Thema (E-530 Korb A Teil 2): zwölf Fachseiten mit eigenem Ankertext — nur auf der Startseite ── */}
+        {!privat && <GlobalThemen sprache={s} />}
 
         {/* ── 13 Erstgespräch ── */}
         <Sek id="gespraech" className="fg-sek fg-gespraech-sek" titelId="fg-gespraech-titel">

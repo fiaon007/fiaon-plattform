@@ -1,0 +1,47 @@
+/* ═══════════════════════════════════════════════════════════════════════════
+   STARTSEITE: „NACH THEMA“ (25.11.2026, E-530 Korb A Teil 2 · GlobalThemen.tsx) — Präfix gth-
+   Eine helle Glasfläche wie die Presse-Bühne und die Kacheln der Bühne: Überschrift links oben, darunter zwei Spalten mit
+   Haarlinien; jede Zeile ist ein Link mit dünner Schrift und einem Pfeil, der beim Darüberfahren ein Stück wandert.
+   Am Handy eine Spalte. Bewegung einmal beim Hineinscrollen (data-an), bei „weniger Bewegung“ keine.
+   ═══════════════════════════════════════════════════════════════════════════ */
+.gth-sek { --ap: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Inter", system-ui, sans-serif; --kurve: cubic-bezier(.22, 1, .36, 1); }
+html .fg.fg .gth-sek { padding-top: clamp(40px, 6vw, 88px); padding-bottom: clamp(40px, 6vw, 88px); }
+.gth {
+  position: relative; overflow: hidden; padding: clamp(28px, 4.4vw, 60px); border-radius: 36px; color: #0c1a2e;
+  background:
+    radial-gradient(55% 70% at 0% 0%, rgba(40, 141, 250, .10), rgba(40, 141, 250, 0) 70%),
+    rgba(255, 255, 255, .62);
+  border: 1px solid rgba(255, 255, 255, .95);
+  box-shadow: inset 0 1px 0 #fff, 0 40px 90px -52px rgba(18, 40, 74, .5);
+  -webkit-backdrop-filter: blur(26px) saturate(170%); backdrop-filter: blur(26px) saturate(170%);
+}
+.gth-kopf { display: grid; gap: 14px; max-width: 46rem; }
+html .fg.fg .gth-kopf .fg-h2 { margin: 0; }
+.gth-gruppen { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 clamp(28px, 5vw, 72px); margin-top: clamp(26px, 3.4vw, 44px); }
+.gth-gruppe { min-width: 0; }
+html .fg.fg .gth-gruppe-titel { margin: 0 0 6px; font: 500 11.5px/1.3 var(--ap); letter-spacing: .16em; text-transform: uppercase; color: #1d4ed8; }
+.gth-gruppe ul { list-style: none; margin: 0; padding: 0; border-top: 1px solid rgba(18, 40, 74, .08); }
+.gth-gruppe li { border-bottom: 1px solid rgba(18, 40, 74, .08); }
+.gth-gruppe a {
+  display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 52px; padding: 12px 2px;
+  font: 300 clamp(16px, 1.25vw, 18px)/1.4 var(--ap); letter-spacing: -.005em; color: #0c1a2e; text-decoration: none;
+  transition: color .25s ease;
+}
+.gth-gruppe a svg { flex: 0 0 auto; color: #8a94a8; transition: transform .35s var(--kurve), color .25s ease; }
+.gth-gruppe a:hover, .gth-gruppe a:focus-visible { color: #1d4ed8; }
+.gth-gruppe a:hover svg, .gth-gruppe a:focus-visible svg { color: #1d4ed8; transform: translateX(4px); }
+.gth-gruppe a:focus-visible { outline: 2px solid rgba(29, 78, 216, .45); outline-offset: 2px; border-radius: 6px; }
+
+/* Einmal beim Hineinscrollen: die Zeilen erscheinen nacheinander (nur mit JavaScript und erlaubter Bewegung — sonst Endzustand). */
+.gth-sek[data-an="0"] .gth-gruppe li { opacity: 0; transform: translateY(10px); }
+.gth-sek[data-an="1"] .gth-gruppe li { animation: gth-auf .7s var(--kurve) backwards; animation-delay: calc(var(--i, 0) * 45ms); }
+@keyframes gth-auf { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+
+@media (max-width: 720px) {
+  .gth { border-radius: 28px; }
+  .gth-gruppen { grid-template-columns: minmax(0, 1fr); gap: 28px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .gth-sek[data-an] .gth-gruppe li { opacity: 1; transform: none; animation: none; }
+  .gth-gruppe a svg { transition: none; }
+}

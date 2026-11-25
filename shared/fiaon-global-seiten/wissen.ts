@@ -15,7 +15,9 @@ import { EIN_PRODUKT } from "./ein-produkt";
 // E-510 (13.11.2026, Sprachleitfaden): feste Sätze aus der einen Quelle (S2: Anträge, Konto und Karte).
 import { SCHRITTE_KOPF, SECHS_SCHRITTE, beleg, satz } from "../fiaon-global-saetze";
 import { GLOBAL_VERBUNDEN } from "../fiaon-global-partner";
-import { FAKTEN_STAND, IRS, QUELLEN_IRS, QUELLEN_STAATEN } from "./fakten";
+import { FAKTEN_STAND, IRS, QUELLEN_IRS, QUELLEN_STAATEN, QUELLEN_WISSEN } from "./fakten";
+// E-530 Korb A Teil 2 (25.11.2026): die Übersicht nennt ihre Grundlagen mit amtlicher Quelle (IRS, FinCEN).
+import { quelleA2 } from "./e530-a2";
 import type { GlobalSeite } from "./typen";
 import { bundesstaatWahlSeite } from "./bundesstaat-wahl";
 
@@ -110,8 +112,8 @@ export const WISSEN: GlobalSeite[] = [
         typ: "verzeichnis", id: "steuernummern", h2: "Steuernummern und US-Präsenz",
         eintraege: [
           { pfad: "/business/wissen/us-steuernummer", tag: "Überblick" },
-          { pfad: "/business/wissen/ein-beantragen", tag: "Steuernummer" },
-          { pfad: "/business/wissen/itin-beantragen", tag: "Steuernummer" },
+          { pfad: "/business/wissen/ein-beantragen", tag: "EIN" },
+          { pfad: "/business/wissen/itin-beantragen", tag: "ITIN" },
           { pfad: "/business/wissen/registered-agent-adresse", tag: "US-Präsenz" },
           { pfad: "/business/wissen/us-adresse-und-telefon", tag: "US-Präsenz" },
         ],
@@ -184,6 +186,7 @@ export const WISSEN: GlobalSeite[] = [
     ],
     fragen: [],
     weiter: ["/business/us-firmengruendung", "/business/kosten", "/business/fragen", "/business/ablauf"],
+    quellen: [quelleA2("llcIrs", "de"), QUELLEN_WISSEN.i5472, QUELLEN_WISSEN.boiEnde],
   },
 
   // ─────────────────────────────────────────────────────────────────────────

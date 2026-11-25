@@ -26,6 +26,10 @@ import type { GlobalSeite } from "./typen";
 import {
   GELD_ZURUECK, SAETZE_BETRAEGE, SECHS_SCHRITTE, beleg, satz, vierSchritte, weitererSatz, type SatzLand,
 } from "../fiaon-global-saetze";
+// E-530 Korb A Teil 2 (25.11.2026): amtliche Quellen für Tochter, Onlinehandel, Agenturen und Bau; /aus-deutschland trägt die
+// deutsche Steuer- und Rechtssicht im Titel (das Kopfwort „US-Firmengründung“ gehört der Leistung).
+import { QUELLEN_WISSEN as Q } from "./fakten";
+import { STAND_A2, quelleA2 } from "./e530-a2";
 
 const S = "2026-11-13";
 const B = SAETZE_BETRAEGE.de;
@@ -61,6 +65,8 @@ const kurzSchritte = (land: SatzLand): { titel: string; text: string }[] =>
 
 /** Zuständigkeit für Steuerfragen — sagt, wer verantwortet, nicht, was ein Partner gerade tut (Leitfaden 5.11). */
 const STEUERFRAGEN = "Steuerfragen liegen bei Partner-Steuerberatern, die in eigener Verantwortung arbeiten";
+/** E-530 Korb A Teil 2 (Prüfung 25.11.): Onlinehandel, Agenturen und Bau nennen § 138 AO als Quelle — hier der Satz dazu. */
+const MELDUNG_138 = "Wohnen Sie in Deutschland, ist die Beteiligung an Ihrer US-Gesellschaft dem Finanzamt zu melden (§ 138 AO).";
 
 export const ZIELGRUPPEN: GlobalSeite[] = [
   // ─────────────────────────────────────────────────────────────────────────
@@ -71,7 +77,7 @@ export const ZIELGRUPPEN: GlobalSeite[] = [
       titel: "Tochtergesellschaft in den USA gründen — FIAON Global",
       beschreibung: "Tochtergesellschaft in den USA: wann sie passt, LLC oder Corporation, Meldepflichten zu Hause. Gründung und Steuernummern in einem Mandat.",
     },
-    stand: S,
+    stand: STAND_A2,
     kennung: "FG · 11",
     auge: "Für wen · Mittelstand",
     h1: "Tochtergesellschaft in den USA.",
@@ -138,6 +144,7 @@ export const ZIELGRUPPEN: GlobalSeite[] = [
     ],
     paket: "global_banking",
     weiter: ["/business/wissen/tochter-oder-zweigniederlassung", "/business/wissen/markteintritt-usa", "/business/aus-deutschland", "/business/us-pflichten"],
+    quellen: [Q.ao138, Q.i5472, quelleA2("floridaF1120", "de")],
   },
 
   // ─────────────────────────────────────────────────────────────────────────
@@ -148,7 +155,7 @@ export const ZIELGRUPPEN: GlobalSeite[] = [
       titel: "US-Gesellschaft gründen für Onlinehändler — FIAON Global",
       beschreibung: "US-Firma für Onlinehändler und Marken: wozu EIN und US-Adresse dienen, was Sales Tax verlangt. Gründung und Steuernummern in einem Mandat.",
     },
-    stand: S,
+    stand: STAND_A2,
     kennung: "FG · 12",
     auge: "Für wen · Onlinehandel",
     h1: "US-Gesellschaft für Onlinehändler.",
@@ -185,6 +192,7 @@ export const ZIELGRUPPEN: GlobalSeite[] = [
         typ: "hinweis", id: "steuern", h2: "Pflichten beim Verkauf in den USA",
         punkte: [
           "Umsatzsteuer (Sales Tax): In den USA erheben die Bundesstaaten eigene Umsatzsteuern mit eigenen Schwellen. Ob und wo Ihre Gesellschaft sich registrieren muss, klären Sie mit einem US-Steuerberater (CPA). Das ist nicht Teil Ihres Mandats.",
+          MELDUNG_138,
           `${GLOBAL_AGENT.de.anschrift} Warensendungen nimmt sie nicht an.`,
           GLOBAL_PFLICHTHINWEIS.de[0],
           GLOBAL_PFLICHTHINWEIS.de[1],
@@ -207,6 +215,7 @@ export const ZIELGRUPPEN: GlobalSeite[] = [
     ],
     paket: "global_banking",
     weiter: ["/business/us-geschaeftskonto", "/business/wissen/sales-tax-usa", "/business/us-pflichten", "/business/wissen/amazon-stripe-paypal-llc"],
+    quellen: [quelleA2("wayfair", "de"), Q.ein, Q.ao138],
   },
 
   // ─────────────────────────────────────────────────────────────────────────
@@ -217,7 +226,7 @@ export const ZIELGRUPPEN: GlobalSeite[] = [
       titel: "US-Gesellschaft für Agenturen und Software — FIAON Global",
       beschreibung: "US-Firma für Agenturen, Software und Dienstleister mit US-Kunden: Steuernummer, Steuerformular, Rechtsform. Gründung in einem Mandat.",
     },
-    stand: S,
+    stand: STAND_A2,
     kennung: "FG · 13",
     auge: "Für wen · Agenturen und Software",
     h1: "US-Gesellschaft für Agenturen und Software.",
@@ -257,6 +266,7 @@ export const ZIELGRUPPEN: GlobalSeite[] = [
         punkte: [
           GLOBAL_PFLICHTHINWEIS.de[0],
           "Arbeiten Sie selbst oder Ihre Mitarbeiter in den USA, sind Visa und US-Arbeitsrecht zu beachten. Beides ist nicht Teil Ihres Mandats.",
+          MELDUNG_138,
           "Ihr Mandat enthält das Operating Agreement Ihrer Gesellschaft, nicht Ihre Kundenverträge. Diese legen Sie einem US-Anwalt vor.",
         ],
       },
@@ -269,6 +279,7 @@ export const ZIELGRUPPEN: GlobalSeite[] = [
     ],
     paket: "global_struktur",
     weiter: ["/business/us-firmengruendung", "/business/wissen/llc-oder-corporation", "/business/delaware", "/business/wissen/llc-steuererklaerung"],
+    quellen: [quelleA2("w9", "de"), quelleA2("w8bene", "de"), Q.ao138],
   },
 
   // ─────────────────────────────────────────────────────────────────────────
@@ -279,7 +290,7 @@ export const ZIELGRUPPEN: GlobalSeite[] = [
       titel: "US-Gesellschaft für Bau und Immobilien — FIAON Global",
       beschreibung: "Projekte und Objekte in den USA in einer eigenen Gesellschaft: Gründung, Steuernummern und Anträge. Über jede Finanzierung entscheidet das Institut.",
     },
-    stand: S,
+    stand: STAND_A2,
     kennung: "FG · 14",
     auge: "Für wen · Bau und Immobilien",
     h1: "US-Gesellschaft für Bau und Immobilien.",
@@ -318,6 +329,7 @@ export const ZIELGRUPPEN: GlobalSeite[] = [
           `FIAON vergibt und vermittelt keine Kredite. ${satz("S1", "de")}`,
           satz("S11", "de"),
           "Der Erwerb von Immobilien in den USA bringt eigene Steuer- und Meldepflichten mit sich. Das klären Sie mit einem US-Steuerberater (CPA) und Ihrem Steuerberater.",
+          MELDUNG_138,
           GLOBAL_PFLICHTHINWEIS.de[0],
         ],
       },
@@ -331,6 +343,7 @@ export const ZIELGRUPPEN: GlobalSeite[] = [
     ],
     paket: "global_kapital",
     weiter: ["/business/firmenkarten-kapital", "/business/miami", "/business/wissen/us-immobilie-finanzieren", "/business/wissen/business-credit-usa"],
+    quellen: [quelleA2("llcIrs", "de"), quelleA2("firpta", "de"), Q.ao138],
   },
 
   // ─────────────────────────────────────────────────────────────────────────
@@ -338,10 +351,10 @@ export const ZIELGRUPPEN: GlobalSeite[] = [
     pfad: "/business/aus-deutschland",
     art: "land",
     seo: {
-      titel: "US-Gesellschaft gründen aus Deutschland — FIAON Global",
-      beschreibung: "US-Firma aus Deutschland gründen: Ort der Geschäftsleitung, Meldung nach § 138 AO, Typenvergleich — mit Quellen. Gründung in einem Mandat.",
+      titel: "US-Firma aus Deutschland: Steuern und Recht — FIAON Global",
+      beschreibung: "US-Firma aus Deutschland: Ort der Geschäftsleitung, Meldung nach § 138 AO, Typenvergleich und Steuerpflicht — mit Quellen. Gründung in einem Mandat.",
     },
-    stand: S,
+    stand: STAND_A2,
     kennung: "FG · 15",
     auge: "Für wen · Aus Deutschland",
     h1: "US-Gesellschaft aus Deutschland.",

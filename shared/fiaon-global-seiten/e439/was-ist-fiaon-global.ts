@@ -46,13 +46,16 @@ import type { GlobalSeite, GlobalQuelle } from "../typen";
 import { GLOBAL_PFLICHTHINWEIS, GLOBAL_KAPITAL_FREI } from "../../fiaon-global";
 import { GELD_ZURUECK, SAETZE_BETRAEGE, SCHRITTE_KOPF, beleg, satz, sechsSchritte, weitererSatz } from "../../fiaon-global-saetze";
 import { EIN_PRODUKT } from "../ein-produkt";
-import { FIAON_FIRMA as F } from "../../fiaon-firma";
+import { FIAON_FIRMA as F, fiaonVerwechslung } from "../../fiaon-firma";
+// E-530 Korb A Teil 2 (25.11.2026): der Schutzsatz gegen Verwechslung sichtbar im Faktenkasten — wortgleich mit dem Datenblock
+// (disambiguatingDescription), dieselben Namen wie in /llms.txt; eine Quelle: shared/fiaon-firma.ts und der Name des Gründers als Link auf seine Seite.
+import { GRUENDER_BLOCK_H2, STAND_A2, gruenderKarte } from "../e530-a2";
 import { QUELLEN_WISSEN as Q, QUELLEN_STAATEN, IRS } from "../fakten";
 
 /** Tag der Erstveröffentlichung (E-439). */
 const S = "2026-10-27";
 /** Tag der letzten inhaltlichen Änderung (E-510, Sprachleitfaden) — erschienen bleibt der 27.10. */
-const STAND = "2026-11-13";
+const STAND = STAND_A2;
 const P = EIN_PRODUKT.de;
 /** Die Beträge aus der Preisquelle — nie getippt. */
 const B = SAETZE_BETRAEGE.de;
@@ -147,6 +150,7 @@ export const SEITE: GlobalSeite = {
         ["Mandat", `Ein Mandat: ${P.name}`],
         ["Honorar", HONORAR],
         ["Kontakt", `${F.email} · ${F.telefon}`],
+        ["Ähnliche Namen", fiaonVerwechslung("de")],
       ],
       fuss: [`Registerangaben laut Companies House, abgerufen am 27. Oktober 2026. ${beleg("honorarVorab")}`],
     },
@@ -250,6 +254,12 @@ export const SEITE: GlobalSeite = {
         "die Grenzen: Was FIAON Global nicht ist, steht auf dieser Seite und in Ihrem Vertrag",
       ],
       nach: "Dieselben Punkte können Sie bei jedem Anbieter prüfen. Eine Zusage zu Rahmen oder Zinsen kann kein Anbieter halten: Darüber entscheidet das jeweilige Institut.",
+    },
+    {
+      // E-530 Korb A Teil 2 (25.11.2026): Der Name des Directors (oben im Faktenkasten und im Punkt „die Geschäftsführung“) verlinkt
+      // auf die Personenseite (A3). Die Vorlage setzt keine Links in Tabellenzellen oder Aufzählungen — darum eine Karte, direkt hier.
+      typ: "karten", id: "geschaeftsfuehrung", h2: GRUENDER_BLOCK_H2.de, spalten: 2,
+      karten: [gruenderKarte("de")],
     },
     {
       typ: "zitat", id: "kurzprofil",

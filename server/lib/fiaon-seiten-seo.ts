@@ -255,7 +255,8 @@ export function organisationLd(bereich?: "business", optionen: OrganisationOptio
     // das Kundenportal, wie es vor E-510 war (siehe oben). Für das Netz aus Firma und Person reichen die Business-Seiten.
     ...(business && !optionen.portal ? { founder: gruenderVerweis(), foundingDate: FIAON_GRUENDUNG } : {}),
     // 28.10.2026 (E-454): KI-Suchen verwechselten FIAON mit FXON, Fxonet, fiona.com und FIA Global — ein Satz klärt es (shared/fiaon-firma.ts).
-    disambiguatingDescription: fiaonVerwechslung(sp),
+    // 25.11.2026 (E-530, A7d): in der Business-Welt mit Finion und AON World; die Privat-Linie (/start) behält die Fassung vom 28.10.
+    disambiguatingDescription: fiaonVerwechslung(sp, undefined, business && !optionen.portal ? "aktuell" : "e454"),
     address: { "@type": "PostalAddress", streetAddress: "128 City Road", addressLocality: "London", postalCode: "EC1V 2NX", addressCountry: "GB" },
     contactPoint: [{ "@type": "ContactPoint", contactType: "customer support", telephone: "+41442449301", email: "support@fiaon.com", availableLanguage: ["de", "en"], areaServed: ["DE", "AT", "CH"] }],
     areaServed: [{ "@type": "Country", name: "Deutschland" }, { "@type": "Country", name: "Österreich" }, { "@type": "Country", name: "Schweiz" }],

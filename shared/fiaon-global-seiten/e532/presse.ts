@@ -11,6 +11,8 @@
 import type { GlobalSeite } from "../typen";
 import { beleg, satz, weitererSatz } from "../../fiaon-global-saetze";
 import { FIAON_FIRMA as F } from "../../fiaon-firma";
+// E-530 Korb A Teil 2 (25.11.2026): der Name des Gründers als Link auf seine Personenseite (A3) — Karte in „Mehr über FIAON Global“.
+import { gruenderKarte } from "../e530-a2";
 
 const STAND = "2026-11-25";
 const DEFINITION = weitererSatz("DEFINITION");
@@ -91,6 +93,7 @@ export const SEITE: GlobalSeite = {
         { tag: "Profil", titel: "Was ist FIAON Global?", text: "Die Unternehmensberatung, ihre Zuständigkeiten und die Fakten mit Quellen.", pfad: "/business/was-ist-fiaon-global" },
         { tag: "Erfahrungen", titel: "Das Mandat von innen", text: "Erstgespräch, Vertrag, Rechnung, Portal und fester Ansprechpartner.", pfad: "/business/erfahrungen" },
         { tag: "Vertragspartner", titel: "Vertragspartner und Partner", text: `Die ${F.name} in London und wer wofür zuständig ist.`, pfad: "/business/partner" },
+        gruenderKarte("de"),
       ],
     },
   ],

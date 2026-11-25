@@ -64,6 +64,10 @@ import { GLOBAL_STANDORTE } from "../shared/fiaon-global-partner";
 import { GLOBAL_SCHLAGZEILEN } from "../shared/fiaon-global-schlagzeilen";
 import { globalWortPruefen, globalWortPruefenEn } from "../shared/fiaon-global-wortregeln";
 import { titelPixel, beschreibungPixel, TITEL_MAX_PX, BESCHREIBUNG_MAX_PX } from "../shared/fiaon-pixel";
+// E-530 Korb A Teil 2 (25.11.2026): der Abschnitt „Nach Thema“ der Startseite (GlobalThemen.tsx) — seine H2 steht auf der Seite.
+import { START_THEMEN } from "../shared/fiaon-global-seiten/startseite-themen";
+// E-530 Korb A Teil 2: Die Personenseite des Gründers gehört zur Business-Welt (BUSINESS_EIGENE_PFADE) — Register-Seiten dürfen sie verlinken.
+import { GRUENDER_PFAD } from "../shared/fiaon-gruender";
 
 // 23.09.2026 (E-232): der heutige Tag in Berlin statt eines festen Datums — ein Stand von heute ist kein Fehler.
 const HEUTE = new Intl.DateTimeFormat("sv-SE", { timeZone: "Europe/Berlin" }).format(new Date());
@@ -276,7 +280,7 @@ for (const datei of BUSINESS_DATEIEN) {
 }
 for (const s2 of [...GLOBAL_SEITEN, ...LANDINGPAGES] as any[]) {
   const ziele = [...(s2.weiter ?? []), ...((s2.bloecke ?? []) as any[]).flatMap((b: any) => (b.eintraege ?? []).map((e: any) => e.pfad).concat((b.karten ?? []).map((k: any) => k.pfad).filter(Boolean)))];
-  const fremd = ziele.filter((z: string) => !/^\/(business|impressum|datenschutz|cookie-einstellungen)/.test(z));
+  const fremd = ziele.filter((z: string) => !/^\/(business|impressum|datenschutz|cookie-einstellungen)/.test(z) && z !== GRUENDER_PFAD.de);
   ok(fremd.length === 0, `${s2.pfad}: verlinkt außerhalb der Business-Welt: ${fremd.join(", ")}`);
 }
 const glassNav = fs.readFileSync(path.join(WURZEL, "client/src/components/GlassNav.tsx"), "utf8");
@@ -398,7 +402,7 @@ for (const sp of ["de", "en"] as const) {
   // Wörterbuch. (Vorher: paketeH2 und die Überschrift des Bands „Jahresbetreuung“.)
   const v = VERKAUF_TEXTE[sp];
   // E-510: dazu die sechs Schritte, „Auf einen Blick“, „Wenn die Finanzierung ausbleibt“ und „Was FIAON ist — und was nicht“.
-  const gezeigt = [v.blick.titel, `${v.produkt.h2a} ${v.produkt.h2b}`, `${v.ablauf.h2a} ${v.ablauf.h2b}`, `${v.konfig.h2a} ${v.konfig.h2b}`, v.garantie.h2, w.wissenTitel, v.rolle.h2, w.gespraechH2, w.fragenH2].map((x) => x.replace(/\.$/, ""));
+  const gezeigt = [v.blick.titel, `${v.produkt.h2a} ${v.produkt.h2b}`, `${v.ablauf.h2a} ${v.ablauf.h2b}`, `${v.konfig.h2a} ${v.konfig.h2b}`, v.garantie.h2, w.wissenTitel, v.rolle.h2, START_THEMEN[sp].h2, w.gespraechH2, w.fragenH2].map((x) => x.replace(/\.$/, ""));
   for (const a of (e?.abschnitte ?? []) as { h2: string }[]) {
     const h2 = a.h2.replace(/\.$/, "");
     ok(gezeigt.includes(h2), `SEO /business (${sp}): Abschnitt „${a.h2}“ ist keine Überschrift der Seite (Blick, Mandat, Schritte, Honorarrechner, Garantie, wissenTitel, Rolle, gespraechH2, fragenH2)`);
@@ -638,7 +642,10 @@ abschnitt("Österreich-Seite und Verwechslungs-Schutz (E-454)");
   for (const [pfad, sp] of [["/privat", "de"], ["/preise", "de"], ["/", "de"], ["/business/aus-oesterreich", "de"], ["/en", "en"], ["/en/business/from-austria", "en"]] as const) {
     const ld = ldVon(seitenHtml(pfad) ?? "");
     const org = ld.find((l) => l?.["@id"] === "https://fiaon.com/#organisation");
-    ok(org?.disambiguatingDescription === fiaonVerwechslung(sp), `${pfad}: Organisation ohne disambiguatingDescription (${sp}) — „${org?.disambiguatingDescription ?? "fehlt"}“`);
+    // 25.11.2026 (E-530, A7d): Business-Welt mit Finion und AON World; die Privat-Linie (/privat, /preise und /start) trägt die Fassung
+    // vom 28.10. (e454) — /start bleibt Zeichen für Zeichen.
+    const fassung = pfad === "/privat" || pfad === "/preise" ? "e454" : "aktuell";
+    ok(org?.disambiguatingDescription === fiaonVerwechslung(sp, undefined, fassung), `${pfad}: Organisation ohne disambiguatingDescription (${sp}, Fassung ${fassung}) — „${org?.disambiguatingDescription ?? "fehlt"}“`);
     if (pfad.includes("business") || pfad === "/" || pfad === "/en") {
       const glob = ld.find((l) => l?.["@id"] === "https://fiaon.com/#fiaon-global");
       ok(typeof glob?.disambiguatingDescription === "string" && glob.disambiguatingDescription.includes(sp === "en" ? "not related to" : "nicht verwandt mit"), `${pfad}: FIAON Global ohne disambiguatingDescription (${sp})`);

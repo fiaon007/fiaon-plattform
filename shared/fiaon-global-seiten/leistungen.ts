@@ -24,6 +24,9 @@ import {
 } from "../fiaon-global-saetze";
 import type { GlobalSeite } from "./typen";
 import { EIN_PRODUKT } from "./ein-produkt";
+// E-530 Korb A Teil 2 (25.11.2026): fester Ankertext auf die Steuernummer-Seite, amtliche Quellen für Konto, Karten und Miami.
+import { QUELLEN_WISSEN as Q } from "./fakten";
+import { STAND_A2, quelleA2, verweis } from "./e530-a2";
 
 export const STAND_LEISTUNGEN = "2026-11-13";
 const S = STAND_LEISTUNGEN;
@@ -65,10 +68,10 @@ export const LEISTUNGEN: GlobalSeite[] = [
     pfad: "/business/us-firmengruendung",
     art: "leistung",
     seo: {
-      titel: "US-Firma gründen: LLC in den USA — FIAON Global",
-      beschreibung: "US-Firmengründung in einem Mandat: Wir melden Ihre LLC an und beantragen EIN und ITIN. Es entscheiden der Bundesstaat und die US-Steuerbehörde.",
+      titel: "US-Firmengründung: LLC in den USA gründen — FIAON Global",
+      beschreibung: "US-Firmengründung in einem Mandat: Wir melden Ihre LLC im Bundesstaat an und beantragen EIN und ITIN. Es entscheiden der Bundesstaat und die IRS.",
     },
-    stand: S,
+    stand: STAND_A2,
     kennung: "FG · 01",
     auge: "Leistung · US-Firmengründung",
     h1: "US-Firmengründung.",
@@ -190,9 +193,9 @@ export const LEISTUNGEN: GlobalSeite[] = [
       titel: "EIN und ITIN beantragen — FIAON Global",
       beschreibung: "EIN für Ihre US-Gesellschaft, ITIN für Sie persönlich: Wir bereiten beide Anträge vor und reichen sie ein. Über beide Nummern entscheidet die IRS.",
     },
-    stand: S,
+    stand: STAND_A2,
     kennung: "FG · 02",
-    auge: "Leistung · US-Steuernummern",
+    auge: "Leistung · EIN und ITIN",
     h1: "EIN und ITIN.",
     h1b: "Beantragt, nicht zugesagt.",
     lead: "Die EIN ist die Steuernummer Ihrer US-Gesellschaft, die ITIN Ihre persönliche US-Steuernummer. Wir bereiten beide Anträge vor und reichen sie ein; die ITIN beantragen wir nur, wenn die Voraussetzungen vorliegen. Über beide Nummern entscheidet die US-Steuerbehörde IRS.",
@@ -263,6 +266,7 @@ export const LEISTUNGEN: GlobalSeite[] = [
           "Eine ITIN ist keine Kreditkarte und kein Kreditrahmen. Sie ist in der Regel die Voraussetzung dafür, dass ein Herausgeber Ihren Antrag beurteilen kann; über jede Karte entscheidet der Herausgeber.",
         ],
       },
+      verweis("steuernummer", "de", "welche-nummer"),
       { typ: "paket", id: "mandat", h2: KARTE_H2, lead: "Die Anträge für EIN und ITIN sind Teil Ihres Mandats.", paket: "global_struktur" },
     ],
     fragen: [
@@ -291,7 +295,7 @@ export const LEISTUNGEN: GlobalSeite[] = [
       titel: "US-Geschäftskonto eröffnen als Deutscher — FIAON Global",
       beschreibung: "US-Geschäftskonto für Ihre LLC: Wir stellen die Unterlagen zusammen und bereiten den Antrag vor. Sie stellen ihn selbst; es entscheidet das Institut.",
     },
-    stand: S,
+    stand: STAND_A2,
     kennung: "FG · 03",
     auge: "Leistung · US-Geschäftskonto",
     h1: "Das US-Geschäftskonto.",
@@ -363,6 +367,7 @@ export const LEISTUNGEN: GlobalSeite[] = [
     ],
     paket: "global_banking",
     weiter: ["/business/wissen/us-bankkonto-unterlagen", "/business/firmenkarten-kapital", "/business/ein-itin", "/business/wissen/registered-agent-adresse"],
+    quellen: [Q.cip, Q.cdd, Q.ein],
   },
 
   // ─────────────────────────────────────────────────────────────────────────
@@ -376,7 +381,7 @@ export const LEISTUNGEN: GlobalSeite[] = [
       titel: "Finanzierung und Firmenkreditkarten USA — FIAON Global",
       beschreibung: "Finanzierung Ihrer US-Gesellschaft: vollständig vorbereitete Anträge und Begleitung bis zur Entscheidung des Instituts. Firmenkreditkarten auf Wunsch.",
     },
-    stand: S,
+    stand: STAND_A2,
     kennung: "FG · 04",
     auge: "Leistung · Finanzierung und Firmenkreditkarten",
     h1: "Finanzierung und Firmenkreditkarten.",
@@ -468,6 +473,7 @@ export const LEISTUNGEN: GlobalSeite[] = [
     ],
     paket: "global_kapital",
     weiter: ["/business/wissen/us-firmenkarte-beantragen", "/business/wissen/business-credit-usa", "/business/wissen/us-bonitaet-aufbauen", "/business/wissen/us-funding"],
+    quellen: [Q.regZ3, Q.regZ12],
   },
 
   // ─────────────────────────────────────────────────────────────────────────
@@ -560,7 +566,7 @@ export const LEISTUNGEN: GlobalSeite[] = [
       titel: "Persönlich in Miami: ab 1 Mio. US-Dollar — FIAON Global",
       beschreibung: "Ab einem Kapitalrahmen von 1 Mio. US-Dollar begleiten wir Sie persönlich in Miami. Über die Finanzierung entscheidet das finanzierende Institut.",
     },
-    stand: S,
+    stand: STAND_A2,
     kennung: "FG · 06",
     auge: "Leistung · Miami",
     h1: "Persönlich in Miami.",
@@ -602,6 +608,8 @@ export const LEISTUNGEN: GlobalSeite[] = [
         punkte: [
           "Termin, Reise und Ablauf in Miami stimmen wir vorab mit Ihnen ab.",
           "FIAON ist kein Reiseveranstalter und verkauft keine Reise.",
+          // E-530 Korb A Teil 2 (Prüfung 25.11.): der Satz zu den Quellen ESTA, Visa Waiver Program und 9 FAM 402.2 — ohne Tageszahl, ohne Länderliste.
+          "Für einen Geschäftstermin reisen Staatsangehörige der Teilnehmerländer des Visa Waiver Program in der Regel mit ESTA ein, andere mit einem Besuchervisum (B-1). Über die Einreise entscheidet die US-Grenzbehörde CBP.",
           "Über Konto, Karte, Rahmen und Finanzierung entscheidet auch nach einem Termin in Miami allein das jeweilige Institut.",
         ],
       },
@@ -616,5 +624,6 @@ export const LEISTUNGEN: GlobalSeite[] = [
     ],
     paket: "global_vip",
     weiter: ["/business/firmenkarten-kapital", "/business/partner", "/business/florida", "/business/kosten"],
+    quellen: [quelleA2("esta", "de"), quelleA2("vwp", "de"), quelleA2("famB", "de")],
   },
 ];

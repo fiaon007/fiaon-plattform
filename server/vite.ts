@@ -62,6 +62,8 @@ export async function setupVite(app: Express, server: Server) {
         path: url,
       });
     }
+    // E-530 A4: wie im Betrieb — ein Weg mit Dateiendung ohne Datei ist 404, nicht die App-Hülle (siehe serveStatic).
+    if (await dateiFehlt(url)) return res.status(404).type("text/plain").set("Cache-Control", "no-store").send("Nicht gefunden");
 
     try {
       const clientTemplate = path.resolve(
@@ -84,6 +86,21 @@ export async function setupVite(app: Express, server: Server) {
       next(e);
     }
   });
+}
+
+/**
+ * E-530 A4 (25.11.2026): Ist das ein Weg zu einer Datei (Punkt im letzten Teil, versteckter Ordner), den der Server nicht kennt? Dann gibt es
+ * die Datei nicht (express.static hätte sie geliefert) → 404. Routen der App mit Platzhalter zählen als bekannt — ihr Token
+ * darf Punkte tragen (/unterlagen/<Token>). Wege ohne Punkt entscheidet der Vorrenderer in server/routes.ts.
+ */
+export async function dateiFehlt(originalUrl: string): Promise<boolean> {
+  const pfad = String(originalUrl || "").split("?")[0];
+  // Im Entwicklungsbetrieb gehören diese Wege dem Vite-Server (Quelltext, Module).
+  if (pfad.startsWith("/api") || /^\/(@|__|src\/|node_modules\/)/.test(pfad)) return false;
+  try {
+    const { adresseUnbekannt, istDateiWeg } = await import("./lib/fiaon-seiten-seo");
+    return istDateiWeg(pfad) && adresseUnbekannt(pfad);
+  } catch { return false; }
 }
 
 export function serveStatic(app: Express) {
@@ -125,14 +142,33 @@ export function serveStatic(app: Express) {
         path: req.originalUrl,
       });
     }
-    res.setHeader("Cache-Control", "no-cache, must-revalidate");
-    // E-530 (25.11.2026, Prüfung A15): die App-Hülle ohne die Notizen aus dem Quelltext (Entwicklungsgeschichte, E-Nummern,
-    // Konten) — dieselbe bereinigte Fassung, die auch die vorgerenderten Seiten nutzen. Die rohe Datei nur als Rückfall.
+    // E-530 A4 (25.11.2026): Jeder andere Weg mit Dateiendung, den es als Datei nicht gibt (/wp-login.php, /ai.txt,
+    // /sitemap_index.php …), ist 404 mit noindex — vorher kam die App-Hülle mit 200 („index, follow“, Soft-404). Ausnahme:
+    // Routen der App mit Platzhalter, deren Token Punkte trägt (z. B. /unterlagen/<Token>) — die bekommen die App wie bisher.
     try {
-      const { indexHtml } = await import("./lib/fiaon-seiten-seo");
-      const html = indexHtml();
-      if (html) return res.type("html").send(html);
+      const seo = await import("./lib/fiaon-seiten-seo");
+      if (await dateiFehlt(req.originalUrl)) {
+        res.setHeader("Cache-Control", "no-store");
+        res.setHeader("X-Robots-Tag", "noindex");
+        const nf = seo.nichtGefundenHtml(pfadOhneQuery);
+        return nf ? res.status(404).type("html").send(nf) : res.status(404).type("text/plain").send("Nicht gefunden");
+      }
+      res.setHeader("Cache-Control", "no-cache, must-revalidate");
+      // E-530 (25.11.2026, Prüfung A15): die App-Hülle ohne die Notizen aus dem Quelltext (Entwicklungsgeschichte, E-Nummern,
+      // Konten) — dieselbe bereinigte Fassung, die auch die vorgerenderten Seiten nutzen. Die rohe Datei nur als Rückfall.
+      // E-530 A4: Ein Weg OHNE eigenen Kopf (Konto, Formular, Link mit Token) ist intern oder persönlich — die Hülle trägt
+      // dort „noindex“ (Kopfzeile und meta) und den neutralen Titel „FIAON“ statt des Werbesatzes. Seiten mit eigenem Kopf
+      // (SEO-Tabelle, Register, Ratgeber) kommen hier nur bei HEAD vorbei und bleiben unverändert.
+      const html = seo.indexHtml();
+      if (html) {
+        if (seo.hatEigenenKopf(pfadOhneQuery)) return res.type("html").send(html);
+        res.setHeader("X-Robots-Tag", "noindex");
+        return res.type("html").send(html
+          .replace(/<title>[^<]*<\/title>/, "<title>FIAON</title>")
+          .replace(/<meta name="robots" content="[^"]*"\s*\/?>/, '<meta name="robots" content="noindex" />'));
+      }
     } catch (e) { console.error("[STATIC] index.html:", String(e).slice(0, 160)); }
+    res.setHeader("Cache-Control", "no-cache, must-revalidate");
     res.sendFile(path.resolve(distPath, "index.html"));
   });
 }

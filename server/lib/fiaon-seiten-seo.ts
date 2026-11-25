@@ -56,6 +56,8 @@ import { begriffStand, begriffeVerlinken } from "@shared/fiaon-global-begriffe";
 // Trägt die Unterseiten von FIAON Global in die SEO-Tabelle ein — VOR jeder Abfrage.
 import "./fiaon-global-seo";
 import { globalSeite, globalLandingpage } from "@shared/fiaon-global-seiten";
+// E-530 A13: Priorität und Stand der Sitemap (Index + vier Dateien) — eine Quelle.
+import { sitemapPrio, sitemapStand, urlZeile } from "./fiaon-sitemap";
 
 export const BASIS = SEO_BASIS;
 
@@ -196,7 +198,16 @@ export function businessKopf(html: string): string {
  * `portal` — das Kundenportal „Mein Auftrag“ (/business/auftrag, noindex): nicht Teil des Umbaus E-510 (die Portal-Texte folgen
  *            gesammelt, Sprachleitfaden 4.1). Sein Datenblock bleibt Zeichen für Zeichen, wie er vor E-510 war.
  */
-export interface OrganisationOptionen { sprache?: Sprache; oesterreich?: boolean; portal?: boolean }
+export interface OrganisationOptionen {
+  sprache?: Sprache; oesterreich?: boolean; portal?: boolean;
+  /**
+   * E-530 A12 (25.11.2026): Steht der Knoten #fiaon-global (globalOrganisationLd) auf derselben Seite? `false` = nein — dann
+   * fehlt `subOrganization`, denn ein Verweis ohne Knoten zeigt ins Leere (vorher auf 231 Privat-Seiten). Fehlt die Angabe,
+   * bleibt der Block wie vorher (mit Verweis): So ändern sich /start (Byte für Byte), die Seiten mit noindex und die Aufrufer
+   * außerhalb dieser Datei nicht.
+   */
+  globalKnoten?: boolean;
+}
 
 /** Der Satz der Firma auf Business-Seiten bis E-510 — steht nur noch im Kopf des Kundenportals (`portal`), auf keiner öffentlichen Seite. */
 const ORGANISATION_BUSINESS_BIS_E510 = "FIAON LTD (London) mit FIAON Global, der Unternehmensberatung für die US-Gesellschaft aus einer Hand: Gründung, EIN und ITIN, Registered Agent, Vorbereitung von Konto- und Kartenanträgen, US-Pflichten — für Unternehmen und Privatpersonen aus Deutschland, Österreich und der Schweiz.";
@@ -252,7 +263,7 @@ export function organisationLd(bereich?: "business", optionen: OrganisationOptio
     knowsLanguage: ["de", "en"],
     // 29.10.2026 (E-461): FIAON Global ist die Startseite von fiaon.com (vorher /business).
     brand: [{ "@type": "Brand", name: "FIAON Global", url: `${BASIS}/` }],
-    subOrganization: { "@id": `${BASIS}/#fiaon-global` },
+    ...(optionen.globalKnoten === false ? {} : { subOrganization: { "@id": `${BASIS}/#fiaon-global` } }),
     // E-510: Auf Business-Seiten ohne „US-Geschäftskonto“ und „US-Firmenkarten“ — der Block nennt die Länder (siehe oben). Privat-Seiten unverändert.
     knowsAbout: [...(business ? [] : ["Bonität", "SCHUFA", "KSV1870", "CRIF", "Bonitätsauskunft", "Löschfristen", "Inkasso", "Kreditkarte trotz Eintrag"]),
       "US-LLC-Gründung", "US-Firmengründung aus Deutschland", "Employer Identification Number (EIN)", "ITIN", "Form 5472", "Registered Agent",
@@ -342,20 +353,28 @@ function breadcrumbLd(s: SeoSeite): Record<string, unknown> | null {
   return { "@context": "https://schema.org", "@type": "BreadcrumbList", itemListElement: items };
 }
 
-function strukturierteDaten(s: SeoSeite, url: string): unknown[] {
+/**
+ * Der Knoten der Website (#website). 29.10.2026 (E-461): Die Startseite ist FIAON Global — die Website bleibt „FIAON“ (Dach
+ * für beide Welten), mit FIAON Global als zweitem Namen. Herausgeber ist die Firma (#organisation), FIAON Global ihr Unterknoten.
+ * E-530 A12 (25.11.2026): Er steht auf JEDER vorgerenderten Seite — jede Seite sagt „isPartOf → #website“, der Knoten stand
+ * aber nur auf „/“ (der Verweis zeigte auf 244 Seiten ins Leere).
+ */
+export function websiteLd(): Record<string, unknown> {
+  return { "@context": "https://schema.org", "@type": "WebSite", "@id": `${BASIS}/#website`, name: "FIAON", alternateName: ["FIAON Global"], url: `${BASIS}/`, inLanguage: ["de", "en"], publisher: { "@id": `${BASIS}/#organisation` } };
+}
+
+function strukturierteDaten(s: SeoSeite, url: string, bild?: string): unknown[] {
   const sp: Sprache = s.sprache === "en" ? "en" : "de";
   const oesterreich = istOesterreichSeite(s.pfad);
-  const ld: unknown[] = [organisationLd(istBusinessPfad(s.pfad) ? "business" : undefined, { sprache: sp, oesterreich })];
+  const imBusiness = istBusinessPfad(s.pfad);
+  // E-530 A12: subOrganization nur, wo der Knoten #fiaon-global auch steht (Business-Seiten, siehe unten) — sonst ohne.
+  const ld: unknown[] = [organisationLd(imBusiness ? "business" : undefined, { sprache: sp, oesterreich, globalKnoten: imBusiness })];
   const fragen = seoFragen(s.pfad);
-  // 29.10.2026 (E-461): Die Startseite ist FIAON Global — die Website bleibt „FIAON“ (Dach für beide Welten), mit
-  // FIAON Global als zweitem Namen. Herausgeber ist die Firma (#organisation), FIAON Global ihr Unterknoten.
-  if (s.pfad === "/") {
-    ld.push({ "@context": "https://schema.org", "@type": "WebSite", "@id": `${BASIS}/#website`, name: "FIAON", alternateName: ["FIAON Global"], url: `${BASIS}/`, inLanguage: ["de", "en"], publisher: { "@id": `${BASIS}/#organisation` } });
-  } else {
+  ld.push(websiteLd());
+  if (s.pfad !== "/") {
     const krumen = breadcrumbLd(s);
     if (krumen) ld.push(krumen);
   }
-  const imBusiness = istBusinessPfad(s.pfad);
   if (imBusiness) ld.push(globalOrganisationLd(sp, { oesterreich }));
   const herausgeber = { "@id": `${BASIS}/${imBusiness ? "#fiaon-global" : "#organisation"}` };
   // E-530 (25.11.2026): Die Personenseite des Gründers ist eine ProfilePage; ihre Hauptsache (mainEntity) ist die Person mit
@@ -370,8 +389,10 @@ function strukturierteDaten(s: SeoSeite, url: string): unknown[] {
     dateModified: s.stand, isPartOf: { "@id": `${BASIS}/#website` },
     ...(profil ? { dateCreated: s.erschienen ?? s.stand, mainEntity: gruenderPersonLd(sp) } : {}),
     ...(s.art === "pfeiler" ? {
+      // E-530 A12: das Bild des Beitrags ist sein eigenes Vorschaubild (dasselbe wie og:image, auf Business-Seiten je Adresse
+      // aus scripts/og-business-bilder.ts) — vorher das Sammelbild der Tabelle (og-global.jpg?v=2).
       author: herausgeber, publisher: herausgeber, mainEntityOfPage: url,
-      datePublished: s.erschienen ?? s.stand, image: s.bild || `${BASIS}/og-fiaon.jpg?v=2`,
+      datePublished: s.erschienen ?? s.stand, image: bild || s.bild || `${BASIS}/og-fiaon.jpg?v=2`,
       // E-530: In der Business-Welt steht der Director als verantwortliche Person hinter jedem Ratgeber (accountablePerson,
       // die Person auf /justin-schwarzott). Verfasser (author) bleibt die Firma — er schreibt die Beiträge nicht selbst.
       ...(imBusiness ? { accountablePerson: gruenderVerweis() } : {}),
@@ -394,7 +415,8 @@ function strukturierteDaten(s: SeoSeite, url: string): unknown[] {
     const en = s.sprache === "en";
     const teile = [
       ...(s.abschnitte ?? []).flatMap((a) => a.links ?? []).map((l) => ({ url: `${BASIS}${l.pfad}`, name: l.text })),
-      ...businessArtikel(en ? "en" : "de").slice(0, 80).map((a) => ({ url: `${BASIS}${businessArtikelPfad(a.slug, a.sprache)}`, name: a.titel })),
+      // E-530 A6d (25.11.2026): alle Beiträge — vorher nur die neuesten 80; bei einem Beitrag am Tag fielen die ältesten heraus.
+      ...businessArtikel(en ? "en" : "de").map((a) => ({ url: `${BASIS}${businessArtikelPfad(a.slug, a.sprache)}`, name: a.titel })),
     ];
     ld.push({ "@context": "https://schema.org", "@type": "CollectionPage", "@id": `${url}#sammlung`, name: s.h1, url, inLanguage: en ? "en" : "de",
       publisher: { "@id": `${BASIS}/#fiaon-global` },
@@ -508,7 +530,10 @@ export function seoRahmenBusiness(sprache: Sprache): { kopf: string; fuss: strin
   const gruppen = globalMenue(sprache).map((g) => ({ titel: g.titel, eintraege: g.eintraege.map((e) => [e.pfad, e.titel]) }));
   // 29.10.2026 (E-461): Seit fiaon.com/ FIAON Global ist, führt EIN leiser Link im Fuß zur Privat-Startseite (wie im Browser, nach dem Angebot benannt).
   const privat = link(en ? PRIVAT_START.en : PRIVAT_START.de, en ? "Credit file, account and card" : "Bonität, Konto und Karte");
-  const kopf = `<header><nav aria-label="FIAON Global"><a href="${start}" aria-label="FIAON Global"><strong>FIAON Global</strong></a><ul>${gruppen.flatMap((g) => g.eintraege).slice(0, 12).map(([p, t]) => `<li>${link(p, t)}</li>`).join("")}</ul></nav></header>`;
+  // E-530 A7b (25.11.2026): das ganze Menü, nach seinen Gruppen — wie das sichtbare Menü (GlobalNav). Vorher endete die Liste
+  // nach zwölf von 32 Einträgen: Die Hälfte der Fachseiten hatte im Kopf keinen Link. Je Gruppe ihr Name und ihre Einträge in
+  // einer Zeile (die Gestaltung des Kopfs steht in client/index.html: eine Zeile, waagrecht scrollbar — nichts versteckt).
+  const kopf = `<header><nav aria-label="FIAON Global"><a href="${start}" aria-label="FIAON Global"><strong>FIAON Global</strong></a><ul>${gruppen.map((g) => `<li style="display:flex;align-items:baseline;gap:12px"><span>${esc(g.titel)}</span><ul aria-label="${esc(g.titel)}">${g.eintraege.map(([p, t]) => `<li>${link(p, t)}</li>`).join("")}</ul></li>`).join("")}</ul></nav></header>`;
   // 25.11.2026 (E-532): Erfahrungen und Presse stehen wie im sichtbaren Fuß (i18n/global.ts → GlobalFuss) auch im Vorab-HTML.
   // E-530 (25.11.2026): dazu die Personenseite des Gründers — derselbe Link wie im sichtbaren Fuß (i18n/global.ts, recht).
   const recht = en ? [["/impressum?bereich=business", "Legal notice"], ["/datenschutz?bereich=business", "Privacy policy"], ["/en/business/widerrufsbelehrung", "Withdrawal instructions"], ["/en/business/mustervertrag", VERKAUF_TEXTE.en.vertrag.linkName], ["/en/is-fiaon-legit", "Is FIAON legit?"], ["/en/business/client-experience", "Client experience"], ["/en/business/press", "Press"], [GRUENDER_PFAD.en, `Founder: ${GRUENDER_KOPF.en.h1}`]] : [["/impressum?bereich=business", "Impressum"], ["/datenschutz?bereich=business", "Datenschutz"], ["/business/widerrufsbelehrung", "Widerrufsbelehrung"], ["/business/mustervertrag", VERKAUF_TEXTE.de.vertrag.linkName], ["/ist-fiaon-serioes", "Ist FIAON seriös?"], ["/business/erfahrungen", "Erfahrungen"], ["/business/presse", "Presse"], [GRUENDER_PFAD.de, `Gründer: ${GRUENDER_KOPF.de.h1}`]];
@@ -542,10 +567,14 @@ function korpus(s: SeoSeite, businessRahmen = false): string {
     return `<section><h2>${esc(a.h2)}</h2>${a.text ? `<p>${absatz(a.text)}</p>` : ""}${unten}</section>`;
   }).join("");
   // 27.10.2026 (E-439): Die Wissens-Übersicht nennt die Artikel der Redaktion als echte Links (vorher nur per JavaScript).
+  // E-530 A6d (25.11.2026): alle Beiträge (vorher nur die neuesten 80 — bei einem Beitrag am Tag fielen die ältesten ab Ende
+  // Dezember aus der Übersicht und hatten dann keinen Link mehr). Ab REDAKTION_GRUPPIERT_AB Beiträgen nach Thema gruppiert.
   const redaktion = s.global === "hub" ? businessArtikel(en ? "en" : "de") : [];
-  const aktuell = redaktion.length
-    ? `<section><h2>${en ? "Latest from the editorial team" : "Aktuell aus der Redaktion"}</h2><ul>${redaktion.slice(0, 80).map((a) => `<li>${link(businessArtikelPfad(a.slug, a.sprache), a.titel)} – ${esc(a.teaser)}</li>`).join("")}</ul></section>`
-    : "";
+  const eintrag = (a: (typeof redaktion)[number]) => `<li>${link(businessArtikelPfad(a.slug, a.sprache), a.titel)} – ${esc(a.teaser)}</li>`;
+  const aktuell = !redaktion.length ? ""
+    : redaktion.length < REDAKTION_GRUPPIERT_AB
+      ? `<section><h2>${en ? "Latest from the editorial team" : "Aktuell aus der Redaktion"}</h2><ul>${redaktion.map(eintrag).join("")}</ul></section>`
+      : `<section><h2>${en ? "Latest from the editorial team" : "Aktuell aus der Redaktion"}</h2>${redaktionNachThema(redaktion, en ? "en" : "de").map((g) => `<h3>${esc(g.titel)}</h3><ul>${g.artikel.map(eintrag).join("")}</ul>`).join("")}</section>`;
   const quellen = s.quellen?.length
     ? `<section><h2>${en ? "Sources" : "Quellen"}</h2><ol>${s.quellen.map((q) => `<li><a href="${esc(q.url)}" rel="noopener">${esc(q.titel)}</a></li>`).join("")}</ol><p><small>${en ? "As of" : "Stand"} ${esc(s.stand)}</small></p></section>`
     : "";
@@ -561,7 +590,59 @@ function korpus(s: SeoSeite, businessRahmen = false): string {
   const portraet = s.portraet
     ? `<figure><img src="${esc(s.portraet.src)}" alt="${esc(s.portraet.alt)}" width="${s.portraet.breite}" height="${s.portraet.hoehe}" style="max-width:220px;height:auto" decoding="async" /><figcaption>${esc(s.portraet.hinweis)}</figcaption></figure>`
     : "";
-  return `<div class="${hell ? "vorab vorab-hell" : "vorab"}">${nav}<main>${krumen}<article><h1>${esc(s.h1)}</h1><p>${esc(s.lead)}</p>${portraet}${abschnitte}${aktuell}${werkzeuge}${glossar}${faq}${quellen}${weiterlesen(s, business)}</article></main>${fuss}</div>`;
+  return `<div class="${hell ? "vorab vorab-hell" : "vorab"}">${nav}<main>${krumen}<article><h1>${esc(s.h1)}</h1><p>${esc(s.lead)}</p>${vertrauensZeilen(s.pfad)}${portraet}${abschnitte}${aktuell}${werkzeuge}${glossar}${faq}${quellen}${weiterlesen(s, business)}</article></main>${fuss}</div>`;
+}
+
+/**
+ * E-530 A7c (25.11.2026): Presse- und Gründer-Zeile im Vorab-Text. Die Presse-Zeile (S14) stand auf „/“ nur im Datenblock,
+ * sichtbar nur im Browser (Presse-Bühne, Vertrauens-Band) — KI-Crawler führen kein JavaScript aus. Jetzt genau einmal im
+ * Vorab-Text von „/“, „/en“ und der Vertrauensseite (beide Sprachen), immer mit ihrem Link, Wortlaut aus PRESSE_ZEILE.
+ * Auf „/“ und „/en“ dazu der Gründer mit Link auf seine Personenseite (Wortlaut aus GRUENDER_KOPF, nichts neu getextet).
+ */
+export const VERTRAUENS_ZEILEN_PFADE: Record<string, { sp: Sprache; gruender: boolean }> = {
+  "/": { sp: "de", gruender: true },
+  "/en": { sp: "en", gruender: true },
+  "/ist-fiaon-serioes": { sp: "de", gruender: false },
+  "/en/is-fiaon-legit": { sp: "en", gruender: false },
+};
+function vertrauensZeilen(pfad: string): string {
+  const z = VERTRAUENS_ZEILEN_PFADE[pfad];
+  if (!z) return "";
+  const presse = `<a href="${esc(PRESSE_ZEILE.adresse)}" rel="noopener">${esc(PRESSE_ZEILE[z.sp])}</a>`;
+  const gruender = z.gruender ? ` · ${esc(GRUENDER_KOPF[z.sp].h1b)}: ${link(GRUENDER_PFAD[z.sp], FIAON_FIRMA.director)}` : "";
+  return `<p>${presse}${gruender}</p>`;
+}
+
+/** E-530 A6d: Ab so vielen Beiträgen einer Sprache gliedert die Übersicht /business/wissen nach Thema (Plan A6 d). */
+export const REDAKTION_GRUPPIERT_AB = 60;
+
+/**
+ * Die Themen der Übersicht — nach Wörtern in der Adresse (slug) des Beitrags; die Datenbank kennt für alle Business-Beiträge
+ * nur die Kategorie „firmen“. Reihenfolge = Vorrang: Der erste Treffer zählt. Die alten Beiträge zur Firmenbonität (ohne
+ * US-Bezug) stehen in einer eigenen Gruppe (Plan A6 f). Die Gruppe „Banken, Kredit und Zahlungen“ nimmt nie einen Beitrag,
+ * der Österreich oder die Schweiz nennt (Wortregel: die Länder nie neben Konto, Karte oder Finanzierung).
+ */
+const REDAKTION_THEMEN: { de: string; en: string; muster: RegExp; ohne?: RegExp }[] = [
+  { de: "Firmenbonität", en: "Company credit standing",
+    muster: /bonitaet|insolvent|eigentumsvorbehalt|skonto|zahlungsziel|zahlungsverzug|zahlungserfahrung|warenkredit|jahresabschluss|rechtsform|selbststaendig|kunden-pruefen|firmenkonto-gekuendigt|firmenkreditkarte|payment-terms|late-payment|payment-record|credit-index|card-refused/,
+    ohne: /(^|-)us(-|$)|usa|dach/ },
+  { de: "US-Pflichten und Fristen", en: "US compliance and deadlines", muster: /1099|5472|7004|941|(^|-)boi(-|$)|be-13|annual-report|jahressteuer|franchise-tax|iris|frist|deadline|compliance/ },
+  { de: "Steuernummern und Steuern", en: "Tax IDs and taxes", muster: /(^|-)ein-(ohne|beleg|beantrag|nummer|und)|itin|cp575|6166|steuer|(^|-)tax(-|$)|(^|-)irs(-|$)|w-8/ },
+  { de: "Handel, Zoll und Marken", en: "Trade, customs and trademarks", muster: /zoll|zoelle|tariff|cbam|made-in-usa|marke|trademark|polysilizium|import|export/ },
+  { de: "Banken, Kredit und Zahlungen", en: "Banks, credit and payments", muster: /konto|account|kredit|credit|(^|-)sba(-|$)|financ|finanz|payment|zahlung|crypto|karte|card/, ohne: /oesterreich|schweiz|austria|switzerland/ },
+  { de: "Gründung und Bundesstaaten", en: "Formation and states", muster: /llc|gruend|formation|delaware|florida|wyoming|series|corporation|operating-agreement|tochter|subsidiary/ },
+];
+
+/** Die Beiträge nach Thema — Gruppen in fester Reihenfolge, leere fallen weg, der Rest unter „Weitere Beiträge“. */
+export function redaktionNachThema<T extends { slug: string }>(artikel: T[], sp: Sprache): { titel: string; artikel: T[] }[] {
+  const gruppen = REDAKTION_THEMEN.map((t) => ({ titel: t[sp], artikel: [] as T[] }));
+  const weitere: T[] = [];
+  for (const a of artikel) {
+    const slug = String(a.slug).toLowerCase();
+    const i = REDAKTION_THEMEN.findIndex((t) => t.muster.test(slug) && !(t.ohne && t.ohne.test(slug)));
+    if (i < 0) weitere.push(a); else gruppen[i].artikel.push(a);
+  }
+  return [...gruppen, { titel: sp === "en" ? "More articles" : "Weitere Beiträge", artikel: weitere }].filter((g) => g.artikel.length);
 }
 
 /**
@@ -596,9 +677,10 @@ export function seitenHtml(pfad: string, optionen: { bereich?: "business" } = {}
   const beschreibung = beschreibungKuerzen(s.beschreibung);
   // E-510: Das Kundenportal „Mein Auftrag“ behält seinen Kopf Zeichen für Zeichen (nicht Teil des Umbaus).
   const portal = istPortalPfad(s.pfad);
-  const ld = s.robots?.includes("noindex")
+  // Seiten mit noindex (auch /start) tragen nur den Block der Firma — Zeichen für Zeichen wie vor E-530 A12.
+  const ldNoindex = s.robots?.includes("noindex")
     ? [organisationLd(istBusinessPfad(s.pfad) ? "business" : undefined, { sprache: s.sprache === "en" ? "en" : "de", oesterreich: istOesterreichSeite(s.pfad), portal })]
-    : strukturierteDaten(s, url);
+    : null;
   const sprache: Sprache = s.sprache === "en" ? "en" : "de";
   const absolut = (p: string) => `${BASIS}${p === "/" ? "/" : p}`;
   const alternativen = s.schwester
@@ -617,6 +699,7 @@ export function seitenHtml(pfad: string, optionen: { bereich?: "business" } = {}
   const og: Record<string, string> = { type: s.art === "pfeiler" ? "article" : profil ? "profile" : "website" };
   if (s.art === "pfeiler") { og.erschienen = s.erschienen ?? s.stand; og.geaendert = s.stand; }
   if (profil) { const [vor, ...nach] = FIAON_FIRMA.director.split(" "); og.vorname = vor; og.nachname = nach.join(" "); }
+  const ld = ldNoindex ?? strukturierteDaten(s, url, bild);
   let out = kopfEinsetzen(html, { titel: s.titel, beschreibung, url, ld, robots: s.robots, bild, bildAlt, og, sprache, alternativen });
   if (istBusinessPfad(s.pfad)) out = businessKopf(out);
   // Der Korpus nur für indexierbare Seiten — ein Login-Formular braucht
@@ -677,6 +760,106 @@ export function seiteUnbekannt(pfad: string): boolean {
   return !seoSeite(p) && !globalSeite(p) && !globalLandingpage(p);
 }
 
+// ── Unbekannte Adressen ÜBERALL: echtes 404 statt Soft-404 (E-530 A4, 25.11.2026) ─────────────────────────────────────────
+// Befund 25.11.: /xyz-gibt-es-nicht-4711, /gruender, /sitemap_index.xml, /ai.txt, /wp-login.php und jede andere erfundene
+// Adresse außerhalb von /business antworteten mit 200, „index, follow“ und dem Privat-Titel der App-Hülle. Google meldet so
+// etwas als Soft-404 (09.11.: zwei Adressen), Bing zeigte für „FIAON“ /dashboard mit dem alten Kreditkarten-Satz.
+// Jetzt kennt der Server die ganze Website — die gültigen Wege kommen aus vier Quellen:
+//   1. SEO-Tabelle (shared/fiaon-seo-seiten.ts) und Global-Register mit Landingpages (shared/fiaon-global-seiten),
+//   2. die Bereiche hinter einer Anmeldung (INTERNE_BEREICHE — ganzer Unterbaum, dort entscheidet die App),
+//   3. die übrigen Routen aus client/src/App.tsx mit Platzhalter (APP_WEGE),
+//   4. Wege, über die eine eigene Route entscheidet: /ratgeber/<slug> (Datenbank, 404 dort), /business… (seiteUnbekannt).
+// Alles andere: 404 mit noindex (die SPA zeigt ihre Nicht-gefunden-Ansicht wie bisher). scripts/pruef-e530-a2-technik.ts hält
+// JEDE Route aus App.tsx dagegen — eine neue Route ohne Eintrag hier fällt dort auf, nicht erst bei Google.
+// Wege mit Dateiendung (/robots.txt, /favicon.ico …) entscheidet die Auslieferung der Dateien (server/vite.ts): Gibt es die
+// Datei nicht und ist der Weg keine Route mit Platzhalter (z. B. /unterlagen/<Token mit Punkten>), kommt 404.
+
+/** Bereiche hinter einer Anmeldung — gültig mit allem darunter; sie tragen „X-Robots-Tag: noindex“ (server/routes.ts). */
+export const INTERNE_BEREICHE = /^\/(admin|agent|chef|app|dashboard|dashboard-alt|mein-bereich|buchhaltung|auszahlungsplan)(\/|$)/i;
+
+/** Die Routen aus client/src/App.tsx, die weder in der SEO-Tabelle noch im Register stehen (Formulare, persönliche Links). */
+const APP_WEGE: RegExp[] = [
+  /^\/datenraum\/(zugang|raum)$/,
+  /^\/akte\/[^/]+$/,                           // DIE EINE Akte (intern, Kennung in der Adresse)
+  /^\/abmelden\/[^/]+$/,                       // Abmelde-Link aus Mails
+  /^\/auszahlung-ausfuehren\/[^/]+$/,          // Bestätigung der Buchhaltung
+  /^\/termin\/(absagen\/[^/]+|[^/]+)$/,        // Termin: Gründer-Seite (/termin/justin), Absage-Link, persönlicher Link
+  /^\/zustimmung\/[^/]+$/,
+  /^\/unterlagen\/[^/]+$/,                     // Upload-Link ohne Anmeldung (Token mit Punkten)
+  /^\/vorsorge\/[^/]+$/,
+  /^\/mitarbeiter\/abschluss\/[^/]+$/,
+  /^\/zahlung\/[^/]+(\/danke)?$/,
+  /^\/nummer-aktualisieren$/,
+  /^\/zugang\/[^/]+$/,                         // Zugang übergeben (/zugang/uebergabe) und Setz-Link (/zugang/<Ref>)
+  /^\/vertrag-bestaetigen\/[^/]+$/,
+  /^\/partner\/[^/]+$/,                        // Partnerbereich der Kooperation (signierter Link)
+  /^\/(global|business-antrag|terms)$/,        // umgezogen (301 in server/routes.ts) — nie 404
+];
+
+/** Über diese Wege entscheidet eine eigene Route des Servers (sie antwortet selbst mit 404, wenn es den Beitrag nicht gibt). */
+const EIGENE_ROUTE = /^\/ratgeber(\/[a-z0-9][a-z0-9-]*)?$/;
+
+const wegNorm = (pfad: string) => (pfad.split("?")[0].replace(/\/+$/, "") || "/").toLowerCase();
+
+/**
+ * true = die Adresse liegt AUSSERHALB der Bereiche von seiteUnbekannt (/business, AGB-Archiv, /blog) und ist keine Seite → 404.
+ * Unter /business, im AGB-Archiv und unter /blog entscheidet weiter seiteUnbekannt (diese Funktion sagt dort false).
+ */
+export function wegUnbekannt(pfad: string): boolean {
+  const p = wegNorm(pfad);
+  if (BUSINESS.test(p) || AGB_ARCHIV.test(p) || ALTE_WEGE.test(p)) return false;
+  if (seoSeite(p) || globalSeite(p) || globalLandingpage(p)) return false;
+  if (INTERNE_BEREICHE.test(p) || EIGENE_ROUTE.test(p) || APP_WEGE.some((w) => w.test(p))) return false;
+  return true;
+}
+
+/** Ein Weg zu einer Datei: Punkt im letzten Teil (/robots.txt, /wp-login.php) oder ein versteckter Ordner (/.well-known/…). */
+export function istDateiWeg(pfad: string): boolean {
+  const p = String(pfad || "").split("?")[0];
+  const letzter = p.replace(/\/+$/, "").split("/").pop() ?? "";
+  return letzter.includes(".") || /\/\./.test(p);
+}
+
+/** Die ganze Regel: unbekannt unter /business, im AGB-Archiv, unter /blog — oder irgendwo sonst. */
+export function adresseUnbekannt(pfad: string): boolean {
+  return seiteUnbekannt(pfad) || wegUnbekannt(pfad);
+}
+
+/**
+ * E-530 A16 (25.11.2026): die saubere Form einer Adresse — oder null, wenn sie schon sauber ist (dann keine Weiterleitung).
+ *   · Schrägstrich am Ende weg (/business/kosten/ → /business/kosten),
+ *   · Großbuchstaben klein — NUR wenn die kleine Form eine bekannte Seite ist (SEO-Tabelle, Register, Beitrag): Persönliche
+ *     Links tragen Großbuchstaben im Token (/business/auftrag/<Nummer>, /akte/<Kennung>, /partner/<Link>) und bleiben, wie sie sind.
+ * Nie für /api, /assets, Dateien (Punkt im letzten Teil), „//…“ (sonst ein Sprung auf einen fremden Host) und nie für /start
+ * (die Lead-Adresse bleibt Byte für Byte, wie sie ist). Die Abfrage (?…) hängt der Aufrufer wieder an.
+ */
+export function saubereAdresse(pfad: string): string | null {
+  const p = pfad.split("?")[0];
+  if (!p.startsWith("/") || p === "/" || p.startsWith("//")) return null;
+  if (/^\/(api|assets)(\/|$)/i.test(p) || /^\/start\/*$/i.test(p)) return null;
+  const letzter = p.replace(/\/+$/, "").split("/").pop() ?? "";
+  if (letzter.includes(".")) return null;
+  let ziel = p.replace(/\/+$/, "") || "/";
+  const klein = ziel.toLowerCase();
+  if (klein !== ziel) {
+    const beitrag = /^\/(business\/wissen|en\/business\/knowledge|ratgeber)\/[a-z0-9][a-z0-9-]*$/.test(klein);
+    if (beitrag || seoSeite(klein) || globalSeite(klein) || globalLandingpage(klein)) ziel = klein;
+  }
+  return ziel === p ? null : ziel;
+}
+
+/**
+ * Hat die Adresse einen eigenen Kopf (Titel, robots, canonical) aus einem Vorrenderer? SEO-Tabelle, Register, Landingpages,
+ * Ratgeber und Business-Beiträge. Alle anderen gültigen Wege bekommen nur die App-Hülle — sie sind intern oder persönlich
+ * (Konto, Formular, Link mit Token) und tragen darum „X-Robots-Tag: noindex“ (server/vite.ts, Plan A4: Übergang für jede
+ * Seite ohne eigenen Kopf).
+ */
+export function hatEigenenKopf(pfad: string): boolean {
+  const p = wegNorm(pfad);
+  return !!seoSeite(p) || !!globalSeite(p) || !!globalLandingpage(p) || EIGENE_ROUTE.test(p)
+    || /^\/(business\/wissen|en\/business\/knowledge)\/[a-z0-9][a-z0-9-]*$/.test(p);
+}
+
 /** Die Nicht-gefunden-Antwort: die SPA mit eigenem Titel, noindex und ohne canonical. Den Status 404 setzt der Aufrufer. */
 export function nichtGefundenHtml(pfad: string): string | null {
   const html = indexHtml();
@@ -686,7 +869,12 @@ export function nichtGefundenHtml(pfad: string): string | null {
   const en = /^\/en(\/|$)/.test(pfad);
   // E-283 (05.10.2026): Das AGB-Archiv gehört zu FIAON, nicht zu FIAON Global.
   if (!BUSINESS.test(pfad.toLowerCase())) {
-    return kopfEinsetzen(html, {
+    // E-530 A4: Seit jede unbekannte Adresse 404 bekommt, auch unter /en — dort englisch, wie die Ansicht des Clients.
+    return kopfEinsetzen(html, en ? {
+      titel: "Page not found — FIAON",
+      beschreibung: "This address does not exist at FIAON — perhaps a typo or an outdated link.",
+      url: `${BASIS}${pfad}`, robots: "noindex", canonical: false, sprache: "en",
+    } : {
       titel: "Seite nicht gefunden — FIAON",
       beschreibung: "Diese Adresse gibt es bei FIAON nicht – vielleicht ein Tippfehler oder ein veralteter Link.",
       url: `${BASIS}${pfad}`, robots: "noindex", canonical: false, sprache: "de",
@@ -699,11 +887,16 @@ export function nichtGefundenHtml(pfad: string): string | null {
   });
 }
 
-/** Die Sitemap-Einträge aller indexierbaren Seiten (ohne Ratgeber — der hängt sich selbst an). */
+/**
+ * Die Sitemap-Einträge aller indexierbaren Seiten (ohne Ratgeber) als <url>-Zeilen — synchron, für Prüfstände und ältere
+ * Aufrufer. E-530 A13: Priorität und Stand wie in den vier Dateien (server/lib/fiaon-sitemap.ts); der Stand kommt aus dem
+ * letzten Abgleich der Prüfsummen, ohne ihn aus der Tabelle. Die Sitemap selbst baut fiaon-sitemap.ts (Index + vier Dateien).
+ */
 export function sitemapEintraege(): string {
   return seoIndexierbar()
+    .map((s) => ({ pfad: s.pfad, lastmod: sitemapStand(s), prio: sitemapPrio(s) }))
     .sort((a, b) => b.prio - a.prio || a.pfad.localeCompare(b.pfad))
-    .map((s) => `  <url><loc>${esc(`${BASIS}${s.pfad === "/" ? "/" : s.pfad}`)}</loc><lastmod>${s.stand}</lastmod><changefreq>${s.prio >= 0.9 ? "weekly" : "monthly"}</changefreq><priority>${s.prio.toFixed(1)}</priority></url>`)
+    .map(urlZeile)
     .join("\n");
 }
 

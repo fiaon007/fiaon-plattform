@@ -802,12 +802,14 @@ export function gscSpalten(): Promise<boolean> {
   return spalten;
 }
 
-/** Die Adressen der Sitemap, aus denselben Funktionen, die /sitemap.xml baut. */
+/**
+ * Die Adressen der Sitemap, aus denselben Funktionen, die /sitemap.xml baut. E-530 A13 (25.11.2026): /sitemap.xml ist ein
+ * Index aus vier Dateien (server/lib/fiaon-sitemap.ts) — hier alle ihre Adressen in einem urlset, mit denselben Prioritäten
+ * und Ständen (lastmod aus der Prüfsumme des Inhalts). Vorher: die eine Datei aus sitemapEintraege + Ratgeber.
+ */
 export async function sitemapKandidaten(): Promise<Kandidat[]> {
-  const { sitemapEintraege } = await import("./fiaon-seiten-seo");
-  const { sitemapXml } = await import("../routes/fiaon-ratgeber");
-  const statisch = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${sitemapEintraege()}\n</urlset>`;
-  return sitemapAdressen(await sitemapXml(statisch));
+  const { sitemapAlleXml } = await import("./fiaon-sitemap");
+  return sitemapAdressen(await sitemapAlleXml());
 }
 
 /** Wie viele URL-Prüfungen heute (Berliner Tag) schon liefen. */

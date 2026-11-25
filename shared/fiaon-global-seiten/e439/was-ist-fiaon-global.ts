@@ -46,13 +46,16 @@ import type { GlobalSeite, GlobalQuelle } from "../typen";
 import { GLOBAL_PFLICHTHINWEIS, GLOBAL_KAPITAL_FREI } from "../../fiaon-global";
 import { GELD_ZURUECK, SAETZE_BETRAEGE, SCHRITTE_KOPF, beleg, satz, sechsSchritte, weitererSatz } from "../../fiaon-global-saetze";
 import { EIN_PRODUKT } from "../ein-produkt";
-import { FIAON_FIRMA as F } from "../../fiaon-firma";
+import { FIAON_FIRMA as F, fiaonVerwechslung } from "../../fiaon-firma";
+// E-530 Korb A Teil 2 (25.11.2026): der Schutzsatz gegen Verwechslung sichtbar im Faktenkasten — wortgleich mit dem Datenblock
+// (disambiguatingDescription), dieselben Namen wie in /llms.txt; eine Quelle: shared/fiaon-firma.ts und der Name des Gründers als Link auf seine Seite.
+import { STAND_A2, gruenderKarte } from "../e530-a2";
 import { QUELLEN_WISSEN as Q, QUELLEN_STAATEN, IRS } from "../fakten";
 
 /** Tag der Erstveröffentlichung (E-439). */
 const S = "2026-10-27";
 /** Tag der letzten inhaltlichen Änderung (E-510, Sprachleitfaden) — erschienen bleibt der 27.10. */
-const STAND = "2026-11-13";
+const STAND = STAND_A2;
 const P = EIN_PRODUKT.de;
 /** Die Beträge aus der Preisquelle — nie getippt. */
 const B = SAETZE_BETRAEGE.de;
@@ -147,8 +150,20 @@ export const SEITE: GlobalSeite = {
         ["Mandat", `Ein Mandat: ${P.name}`],
         ["Honorar", HONORAR],
         ["Kontakt", `${F.email} · ${F.telefon}`],
+        ["Ähnliche Namen", fiaonVerwechslung("de")],
       ],
       fuss: [`Registerangaben laut Companies House, abgerufen am 27. Oktober 2026. ${beleg("honorarVorab")}`],
+    },
+    {
+      // E-530 Korb A Teil 2 (25.11.2026): Der Name aus der Zeile „Geschäftsführung“ verlinkt auf die Personenseite (A3) — dazu die
+      // Vertrauens-Seiten wie auf /ist-fiaon-serioes (dieselben Karten, derselbe Wortlaut).
+      typ: "karten", id: "mehr", h2: "Mehr Fakten zu FIAON Global", spalten: 2,
+      karten: [
+        gruenderKarte("de"),
+        { tag: "Erfahrungen", titel: "Das Mandat von innen", text: "Erstgespräch, Vertrag, Rechnung, Portal „Mein Auftrag“ und fester Ansprechpartner.", pfad: "/business/erfahrungen" },
+        { tag: "Mandate", titel: "Für wen wir arbeiten", text: "Das Profil unserer Mandate — und warum wir Namen nur mit Zustimmung nennen.", pfad: "/business/referenzen" },
+        { tag: "Presse", titel: "Presse und Medien", text: "Das Unternehmen in wenigen Sätzen, die Fakten für Redaktionen und der Weg zu uns.", pfad: "/business/presse" },
+      ],
     },
     {
       typ: "tabelle", id: "anlaufstellen", h2: "Ein Ansprechpartner statt acht Anlaufstellen",

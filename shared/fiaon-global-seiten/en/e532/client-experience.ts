@@ -8,6 +8,8 @@ import type { GlobalSeite } from "../../typen";
 import { GELD_ZURUECK, beleg, satz, weitererSatz } from "../../../fiaon-global-saetze";
 import { globalEnPfad } from "../../../fiaon-global-pfade";
 import { FIAON_FIRMA as F } from "../../../fiaon-firma";
+// E-530 Korb A Teil 2 (25.11.2026): who is responsible for the engagement — the founder as a link to his page (A3).
+import { gruenderKarte } from "../../e530-a2";
 
 const STAND = "2026-11-25";
 /** Sentence S8 in its three sentences — only the second here: no loans. */
@@ -81,6 +83,7 @@ export const SEITE: GlobalSeite = {
         { tag: "Payment", titel: "By invoice only", text: `${beleg("zahlung", "en")} No subscription, no direct debit.` },
         { tag: "Ownership", titel: "Your company is yours", text: beleg("eigentum", "en") },
         { tag: "Refund", titel: GELD_ZURUECK.en.auge, text: satz("S7", "en") },
+        gruenderKarte("en"),
       ],
     },
     {

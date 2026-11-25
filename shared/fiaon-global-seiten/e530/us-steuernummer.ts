@@ -51,7 +51,9 @@ export const SEITE: GlobalSeite = {
   art: "wissen",
   seo: {
     titel: "US-Steuernummer (TIN): EIN, ITIN oder SSN? — FIAON Global",
-    beschreibung: "Welche US-Steuernummer (TIN) brauchen Sie? EIN, ITIN und SSN im Vergleich: wer welche bekommt und wie Sie sie beantragen — mit Prüfer.",
+    // E-530 Korb A Teil 2 (25.11.2026): Beschreibung aus der Gesamtprüfung (Anhang 5.1.4); der Titel behält „(TIN)“ — diese Seite
+    // ist die eine Zielseite für „US-Steuernummer“ und „TIN“. ein-itin, ein-beantragen und itin-beantragen verlinken sie mit festem Ankertext.
+    beschreibung: "Welche US-Steuernummer brauchen Sie: EIN für die Firma, ITIN für Sie persönlich oder SSN? Vier Fragen, der passende Antrag und die amtlichen Wege.",
   },
   stand: S,
   erschienen: S,

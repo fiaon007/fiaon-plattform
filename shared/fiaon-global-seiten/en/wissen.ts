@@ -14,7 +14,9 @@ import { EIN_PRODUKT } from "../ein-produkt";
 // E-510 (13.11.2026, language guide): fixed sentences from the one source (S2: applications, accounts and cards).
 import { SCHRITTE_KOPF, SECHS_SCHRITTE, beleg, satz } from "../../fiaon-global-saetze";
 import { GLOBAL_VERBUNDEN_EN } from "../../fiaon-global-partner";
-import { FAKTEN_STAND_EN, IRS_EN, QUELLEN_IRS_EN, QUELLEN_RECHT_EN, QUELLEN_STAATEN_EN } from "../fakten-en";
+import { FAKTEN_STAND_EN, IRS_EN, QUELLEN_IRS_EN, QUELLEN_RECHT_EN, QUELLEN_STAATEN_EN, QUELLEN_WISSEN_EN } from "../fakten-en";
+// E-530 Korb A Teil 2 (25.11.2026): the overview names its basis with official sources (IRS, FinCEN).
+import { quelleA2 } from "../e530-a2";
 import type { GlobalSeite } from "../typen";
 import { bundesstaatWahlSeite } from "../bundesstaat-wahl";
 
@@ -189,6 +191,7 @@ export const WISSEN_EN: GlobalSeite[] = [
     ],
     fragen: [],
     weiter: ["/en/business/us-company-formation", "/en/business/costs", "/en/business/faq", "/en/business/process"],
+    quellen: [quelleA2("llcIrs", "en"), QUELLEN_WISSEN_EN.i5472, QUELLEN_WISSEN_EN.boiEnde],
   },
 
   // ─────────────────────────────────────────────────────────────────────────

@@ -68,6 +68,8 @@ import { agbDatumLang } from "./fiaon-antrag-neu";
 import { SERIOES_KOPF, SERIOES_PFAD, SERIOES_STAND, COMPANIES_HOUSE_URL } from "./fiaon-serioes";
 // E-530 (25.11.2026): die Personenseite des Gründers — hier nur der Kopf; Korpus, FAQ und Datenblock trägt der Server ein.
 import { GRUENDER_KOPF, GRUENDER_PFAD, GRUENDER_STAND, GRUENDER_ERSCHIENEN } from "./fiaon-gruender";
+// E-530 Korb A Teil 2 (25.11.2026): der Abschnitt „Nach Thema“ der Startseite — kleine Datei ohne Importe (lädt jeder Browser).
+import { START_THEMEN, startThemenLinks } from "./fiaon-global-seiten/startseite-themen";
 
 const AUSK_EINZELN = euroText(AUSKUNFT_PREISE_CENTS.privat.einzeln);
 const AUSK_MIT_PAKET = euroText(AUSKUNFT_PREISE_CENTS.privat.mitAbo);
@@ -466,6 +468,9 @@ function startAbschnitte(sp: SatzSprache): SeoAbschnitt[] {
         `${W.rolleTitel[3]}: ${weitererSatz("ROLLEN", sp)}`,
       ],
     },
+    // E-530 Korb A Teil 2 (25.11.2026, A7a): „Nach Thema“ — zwölf Fachseiten mit eigenem Ankertext, wortgleich mit der Seite
+    // (dieselbe Quelle wie client/src/components/site/global/GlobalThemen.tsx; steht dort vor dem Erstgespräch).
+    { h2: START_THEMEN[sp].h2, text: "", links: startThemenLinks(sp) },
     { h2: W.gespraechH2, text: W.gespraech },
     // Die Fragen selbst hängt der Vorrenderer aus shared/fiaon-seo-fragen.ts an (Regel 2) — hier Überschrift und Verweis der Seite.
     { h2: W.fragenH2, text: "", links: [{ pfad: "/business/fragen", text: W.fragenAlle }] },

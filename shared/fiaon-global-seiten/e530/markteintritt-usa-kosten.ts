@@ -41,6 +41,7 @@ import { GLOBAL_PFLICHTHINWEIS } from "../../fiaon-global";
 import { EIN_PRODUKT } from "../ein-produkt";
 import { SCHRITTE_KOPF, SECHS_SCHRITTE, satz, type Schritt, type SchrittNr } from "../../fiaon-global-saetze";
 import { QUELLEN_WISSEN } from "../fakten";
+import { verweis } from "../e530-a2";
 import { ECEC_ANTEIL, ECEC_WEITERE, KALIFORNIEN_BETRAG, KALIFORNIEN_SATZ, KURS_DATUM, LAUFZEIT_WORT, WERKZEUG, futa, futaSatzNetto, medicare, socialSecurity } from "../werkzeuge/kapitalbedarf-usa";
 import { datumText, prozentText, usdText, zahlText, type WerkzeugEingabe, type WerkzeugSprache } from "../werkzeuge/kern";
 
@@ -277,6 +278,8 @@ export const SEITE: GlobalSeite = {
         `${TEIL.bedingung}: ${satz("S3", "de")}`,
       ],
     },
+    // E-530 Korb A Teil 2 (25.11.2026): fester Ankertext auf die Seite für Recht und Anforderungen (eine Zielseite je Suchwort).
+    verweis("markteintrittRecht", "de", "recht"),
     { typ: "paket", id: "mandat", h2: P.karteH2, lead: P.karteLead, paket: "global_struktur" },
     {
       typ: "hinweis", id: "wissen", h2: "Was Sie wissen müssen",

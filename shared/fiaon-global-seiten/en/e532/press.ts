@@ -8,6 +8,8 @@ import type { GlobalSeite } from "../../typen";
 import { beleg, satz, weitererSatz } from "../../../fiaon-global-saetze";
 import { globalEnPfad } from "../../../fiaon-global-pfade";
 import { FIAON_FIRMA as F } from "../../../fiaon-firma";
+// E-530 Korb A Teil 2 (25.11.2026): the founder’s name as a link to his page (A3) — card in “More about FIAON Global”.
+import { gruenderKarte } from "../../e530-a2";
 
 const STAND = "2026-11-25";
 const DEFINITION = weitererSatz("DEFINITION", "en");
@@ -90,6 +92,7 @@ export const SEITE: GlobalSeite = {
         { tag: "Profile", titel: "What is FIAON Global?", text: "The business consultancy, its responsibilities and the facts, with sources.", pfad: globalEnPfad("/business/was-ist-fiaon-global") },
         { tag: "Client experience", titel: "The engagement from the inside", text: "Introductory call, contract, invoice, portal and one dedicated contact.", pfad: globalEnPfad("/business/erfahrungen") },
         { tag: "Contracting party", titel: "Contracting party and partners", text: `${F.name} in London and who is responsible for what.`, pfad: globalEnPfad("/business/partner") },
+        gruenderKarte("en"),
       ],
     },
   ],

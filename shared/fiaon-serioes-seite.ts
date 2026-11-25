@@ -33,6 +33,9 @@ import { BANK, BANK_AED } from "./fiaon-bank";
 import { GLOBAL_PFLICHTHINWEIS } from "./fiaon-global";
 import { GELD_ZURUECK, SAETZE_BETRAEGE, beleg, satz, weitererSatz } from "./fiaon-global-saetze";
 import { SERIOES_PFAD, SERIOES_KOPF, SERIOES_STAND, COMPANIES_HOUSE_URL } from "./fiaon-serioes";
+// E-530 Korb A Teil 2 (25.11.2026): Der Name des Gründers, der oben im Abschnitt „Wer hinter FIAON Global steht“ steht, verlinkt
+// in „Mehr Fakten“ auf seine Personenseite (A3) — Name und Zeile aus shared/fiaon-gruender.ts, kein neuer Satz.
+import { gruenderKarte } from "./fiaon-global-seiten/e530-a2";
 
 /** Stand, Beschreibung und Einleitung kommen aus shared/fiaon-serioes.ts — eine Quelle für die Seite und die SEO-Tabelle. */
 const STAND = SERIOES_STAND;
@@ -114,6 +117,7 @@ const de: GlobalSeite = {
         { tag: "Erfahrungen", titel: "Das Mandat von innen", text: "Erstgespräch, Vertrag, Rechnung, Portal „Mein Auftrag“ und fester Ansprechpartner.", pfad: "/business/erfahrungen" },
         { tag: "Mandate", titel: "Für wen wir arbeiten", text: "Das Profil unserer Mandate — und warum wir Namen nur mit Zustimmung nennen.", pfad: "/business/referenzen" },
         { tag: "Presse", titel: "Presse und Medien", text: "Das Unternehmen in wenigen Sätzen, die Fakten für Redaktionen und der Weg zu uns.", pfad: "/business/presse" },
+        gruenderKarte("de"),
       ],
     },
     {
@@ -243,6 +247,7 @@ const en: GlobalSeite = {
         { tag: "Client experience", titel: "The engagement from the inside", text: "Introductory call, contract, invoice, the portal “My engagement” and one dedicated contact.", pfad: "/en/business/client-experience" },
         { tag: "Engagements", titel: "Who we work for", text: "The profile of our engagements — and why we name clients only with their consent.", pfad: "/en/business/references" },
         { tag: "Press", titel: "Press and media", text: "The company in a few sentences, the facts for editors and the route to us.", pfad: "/en/business/press" },
+        gruenderKarte("en"),
       ],
     },
     {

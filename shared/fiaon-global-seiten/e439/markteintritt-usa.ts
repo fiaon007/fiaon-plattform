@@ -46,11 +46,14 @@ import { GLOBAL_KAPITAL_FREI, GLOBAL_PFLICHTHINWEIS } from "../../fiaon-global";
 import { SCHRITTE_KOPF, SECHS_SCHRITTE, satz, weitererSatz } from "../../fiaon-global-saetze";
 import { EIN_PRODUKT } from "../ein-produkt";
 import { FAKTEN_STAND, IRS, MARKT, QUELLEN_IRS, QUELLEN_STAATEN, QUELLEN_WISSEN as Q, SCHWELLEN, STAAT } from "../fakten";
+// E-530 Korb A Teil 2 (25.11.2026): Recht und Anforderungen hier, Kosten auf markteintritt-usa-kosten — beide verlinken sich.
+import { STAND_A2, verweis } from "../e530-a2";
 
 /** Tag der Erstveröffentlichung (E-439). */
 const S = "2026-10-27";
 /** Tag der letzten inhaltlichen Änderung (E-510, Sprachleitfaden). */
-const STAND = "2026-11-13";
+// 25.11.2026 (E-530 Korb A Teil 2): Titel, H1 und die Übersicht der rechtlichen Anforderungen.
+const STAND = STAND_A2;
 const KAPITAL_FREI = `${GLOBAL_KAPITAL_FREI.de.satz} ${GLOBAL_KAPITAL_FREI.de.steuer}`;
 const P = EIN_PRODUKT.de;
 /** Schritt 2 der festen Erzählung (Leitfaden 2.2) — Satz und „Ihr Teil“ wortgleich aus der einen Quelle. */
@@ -87,15 +90,15 @@ export const SEITE: GlobalSeite = {
   pfad: "/business/wissen/markteintritt-usa",
   art: "wissen",
   seo: {
-    titel: "Markteintritt USA: Schritt für Schritt — FIAON Global",
-    beschreibung: "Markteintritt USA für den Mittelstand: Struktur, Bundesstaat, Konto, Steuern in beiden Ländern, Personal, Finanzierung — Schritte, Kosten, Quellen.",
+    titel: "Markteintritt USA: rechtliche Anforderungen — FIAON Global",
+    beschreibung: "Markteintritt USA: die rechtlichen Anforderungen — Gesellschaft, Bundesstaat, Steuernummern, Meldungen, Personal, Visum. Schritt für Schritt, mit Quellen.",
   },
   stand: STAND,
   erschienen: S,
   kennung: "FG · 48",
   auge: "Wissen · Unternehmensberatung USA",
   h1: "Markteintritt USA.",
-  h1b: "Zehn Schritte, mit Kosten und Quellen.",
+  h1b: "Die rechtlichen Anforderungen in zehn Schritten.",
   lead: "Ein Markteintritt USA verläuft in zehn Schritten, vom Vorhaben bis zur Finanzierung. Jeder Schritt steht hier mit seinen Pflichten, Kosten und Quellen. Am Ende steht, was FIAON Global als Unternehmensberatung für Ihre US-Expansion übernimmt.",
   ziffern: [
     { wert: IRS.koerperschaftsteuer, label: "Bundessteuer auf den Gewinn einer US-Corporation" },
@@ -138,6 +141,30 @@ export const SEITE: GlobalSeite = {
       ],
     },
     {
+      // E-530 Korb A Teil 2 (25.11.2026): Diese Seite ist die Zielseite für „Markteintritt USA rechtliche Anforderungen“ (die
+      // größte Suche ohne Marke); die Kosten stehen auf markteintritt-usa-kosten. Jede Zeile fasst zusammen, was unten mit
+      // Quelle steht — keine neue Zahl.
+      typ: "tabelle", id: "recht", h2: "Die rechtlichen Anforderungen im Überblick",
+      lead: "Welche Regeln beim Markteintritt in den USA gelten, auf einen Blick — jede mit ihrer Grundlage. Ob eine Regel in Ihrem Fall greift, ist eine Rechtsfrage für einen Anwalt oder eine Steuerfrage für Ihren Steuerberater.",
+      kopf: ["Anforderung", "Was gilt", "Grundlage"],
+      zeilen: [
+        ["Gesellschaft", "LLC oder Corporation, gegründet beim Bundesstaat; über die Eintragung entscheidet der Bundesstaat", "Gesellschaftsrecht des Bundesstaats"],
+        ["Registered Agent", "Pflicht in jedem Bundesstaat, mit Anschrift im Staat", "Recht des Bundesstaats (Delaware: Title 6, Chapter 18)"],
+        ["Zweiter Bundesstaat", "Zulassung, bevor die Gesellschaft dort Geschäfte macht (Certificate of Authority)", "§ 605.0902 Florida Statutes (Beispiel Florida)"],
+        ["Steuernummern", "EIN der Gesellschaft ohne Gebühr; bei Bedarf die ITIN für Personen (Form W-7)", "IRS"],
+        ["Geschäftskonto", `Das Institut stellt die wirtschaftlich Berechtigten fest: jeden Inhaber ab ${SCHWELLEN.eigentuemer} und eine Person, die die Gesellschaft lenkt`, "31 CFR 1010.230"],
+        ["Jährliche US-Meldung", "Form 5472 mit Pro-forma-Form 1120, auch im Jahr ohne Umsatz", "IRS, Instructions for Form 5472"],
+        ["Meldung an die BEA", "BE-13 bei einer Beteiligung ab 10 Prozent der Stimmrechte, binnen fünfundvierzig Kalendertagen", "15 CFR 801.7"],
+        ["Sales Tax", "Jeder Bundesstaat setzt eigene Schwellen; die Erhebung kann auch ohne Präsenz im Staat Pflicht sein", "South Dakota v. Wayfair (2018)"],
+        ["Marke", "Schutz erst mit der Eintragung beim USPTO; Anmelder aus dem Ausland lassen sich von einem dort zugelassenen US-Anwalt vertreten", "37 CFR 2.11"],
+        ["Personal", "Arbeitserlaubnis jedes Mitarbeiters feststellen (Form I-9), Lohnsteuer abführen, in der Regel vierteljährlich melden", "USCIS; IRS Publication 15"],
+        ["Einreise", "Geschäftsbesuche mit ESTA; wer die Gesellschaft dauerhaft vor Ort führt, braucht ein Visum, etwa E-2", "CBP; USCIS"],
+        ["Investitionskontrolle", "Bestimmte Beteiligungen ausländischer Personen untersucht der Ausschuss CFIUS", "U.S. Department of the Treasury"],
+        ["Meldung in Deutschland", "Mitteilung über die ausländische Beteiligung mit der Steuererklärung", "§ 138 Abs. 2 und 5 AO"],
+      ],
+      fuss: ["Die Einzelheiten stehen in den Abschnitten unten, die Quellen am Ende der Seite. Stand 25. November 2026."],
+    },
+    {
       typ: "text", id: "struktur", h2: "Struktur und Bundesstaat: zwei Entscheidungen",
       absaetze: [
         `Drei Strukturen kommen in Betracht. Die LLC hat ein Operating Agreement statt fester Organe; die Haftung ist auf die Gesellschaft beschränkt. Ohne Wahl nach Form 8832 wird sie in den USA nicht selbst besteuert. Mit einem Gesellschafter gilt sie als „disregarded entity“, mit mehreren als Personengesellschaft. Die Corporation ist ein eigenes Steuersubjekt mit ${IRS.koerperschaftsteuer} Bundessteuer auf den Gewinn (26 U.S.C. § 11). Hinzu kommt die Steuer des Staats, wo er eine erhebt (Florida: ${STAAT.florida.steuer}). Die Corporation gibt Anteile aus und kann so Investoren aufnehmen. Die dritte Struktur: Ihre GmbH, AG oder Holding wird Gesellschafterin einer US-Tochter. Wird sie stattdessen selbst als Zweigniederlassung tätig, haftet sie voll für das US-Geschäft.`,
@@ -171,6 +198,7 @@ export const SEITE: GlobalSeite = {
         "In der Tabelle nicht enthalten: Betriebskosten Ihrer US-Gesellschaft wie Lohnbuchhaltung, Versicherungen, Miete und Registrierungen für die Sales Tax.",
       ],
     },
+    verweis("markteintrittKosten", "de", "budget"),
     {
       typ: "text", id: "steuern", h2: "Steuern und Meldungen in beiden Ländern",
       absaetze: [

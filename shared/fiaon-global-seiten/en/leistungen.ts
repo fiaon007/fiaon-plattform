@@ -24,7 +24,9 @@ import {
   beleg, satz, weitererSatz, type Schritt, type SchrittNr,
 } from "../../fiaon-global-saetze";
 import { EIN_PRODUKT } from "../ein-produkt";
-import { IRS_EN, QUELLEN_RECHT_EN } from "../fakten-en";
+import { IRS_EN, QUELLEN_RECHT_EN, QUELLEN_WISSEN_EN as Q } from "../fakten-en";
+// E-530 Korb A Teil 2 (25.11.2026): fixed anchor text to the tax ID page, official sources for account, cards and Miami.
+import { STAND_A2, quelleA2, verweis } from "../e530-a2";
 import type { GlobalSeite } from "../typen";
 
 const S = "2026-11-13";
@@ -70,9 +72,9 @@ export const LEISTUNGEN_EN: GlobalSeite[] = [
     art: "leistung",
     seo: {
       titel: "US company formation for non-residents — FIAON Global",
-      beschreibung: "US company formation under one engagement: we file your LLC and apply for the EIN and ITIN. The state and the US tax authority make the decisions.",
+      beschreibung: "US company formation under one engagement: we file your LLC with the state and apply for the EIN and ITIN. The state and the IRS decide.",
     },
-    stand: S,
+    stand: STAND_A2,
     erschienen: ERSCHIENEN,
     kennung: "FG · 01",
     auge: "Service · US company formation",
@@ -197,7 +199,7 @@ export const LEISTUNGEN_EN: GlobalSeite[] = [
       titel: "Apply for an EIN and ITIN as a non-resident — FIAON Global",
       beschreibung: "EIN for your US company, ITIN for you personally: we prepare both applications and file them. The IRS decides on both numbers.",
     },
-    stand: S,
+    stand: STAND_A2,
     erschienen: ERSCHIENEN,
     kennung: "FG · 02",
     auge: "Service · US tax identification numbers",
@@ -271,6 +273,7 @@ export const LEISTUNGEN_EN: GlobalSeite[] = [
           "An ITIN is neither a credit card nor a credit limit. It is generally the prerequisite for a card issuer to assess your application; each card issuer makes its own decision.",
         ],
       },
+      verweis("steuernummer", "en", "welche-nummer"),
       { typ: "paket", id: "mandat", h2: KARTE_H2, lead: "The EIN and ITIN applications are part of your engagement.", paket: "global_struktur" },
     ],
     fragen: [
@@ -301,7 +304,7 @@ export const LEISTUNGEN_EN: GlobalSeite[] = [
       titel: "US business bank account from Germany — FIAON Global",
       beschreibung: "US business bank account for your LLC: we assemble the documents and prepare the application. You submit it yourself; the institution decides.",
     },
-    stand: S,
+    stand: STAND_A2,
     erschienen: ERSCHIENEN,
     kennung: "FG · 03",
     auge: "Service · US business bank account",
@@ -374,6 +377,7 @@ export const LEISTUNGEN_EN: GlobalSeite[] = [
     ],
     paket: "global_banking",
     weiter: ["/en/business/knowledge/us-bank-account-documents", "/en/business/us-business-credit-cards", "/en/business/ein-itin", "/en/business/knowledge/registered-agent-address"],
+    quellen: [Q.cip, Q.cdd, Q.ein],
   },
 
   // ─────────────────────────────────────────────────────────────────────────
@@ -389,7 +393,7 @@ export const LEISTUNGEN_EN: GlobalSeite[] = [
       titel: "US financing and business credit cards — FIAON Global",
       beschreibung: "Financing for your US company: fully prepared applications and support through to the lender’s decision. Business credit cards on request.",
     },
-    stand: S,
+    stand: STAND_A2,
     erschienen: ERSCHIENEN,
     kennung: "FG · 04",
     auge: "Service · Financing and business credit cards",
@@ -482,6 +486,7 @@ export const LEISTUNGEN_EN: GlobalSeite[] = [
     ],
     paket: "global_kapital",
     weiter: ["/en/business/knowledge/us-business-credit-card", "/en/business/knowledge/us-business-credit", "/en/business/knowledge/building-us-credit", "/en/business/knowledge/us-funding-for-foreign-owned-companies"],
+    quellen: [Q.regZ3, Q.regZ12],
   },
 
   // ─────────────────────────────────────────────────────────────────────────
@@ -579,7 +584,7 @@ export const LEISTUNGEN_EN: GlobalSeite[] = [
       titel: "In person in Miami: from US$1 million — FIAON Global",
       beschreibung: "From a funding target of US$1 million, we work with you in person in Miami. All financing decisions rest with the lender.",
     },
-    stand: S,
+    stand: STAND_A2,
     erschienen: ERSCHIENEN,
     kennung: "FG · 06",
     auge: "Service · Miami",
@@ -636,5 +641,6 @@ export const LEISTUNGEN_EN: GlobalSeite[] = [
     ],
     paket: "global_vip",
     weiter: ["/en/business/us-business-credit-cards", "/en/business/partners", "/en/business/florida", "/en/business/costs"],
+    quellen: [quelleA2("esta", "en"), quelleA2("vwp", "en"), quelleA2("famB", "en")],
   },
 ];

@@ -31,7 +31,11 @@ import fs from "fs";
 import path from "path";
 import { pathToFileURL } from "url";
 import type { GlobalBlock, GlobalSeite } from "../shared/fiaon-global-seiten/typen";
-import { GLOBAL_EN_PFADE, globalEnPfad } from "../shared/fiaon-global-pfade";
+import { GLOBAL_EN_PFADE, globalEnPfad as registerEnPfad } from "../shared/fiaon-global-pfade";
+// E-530 Korb A Teil 2 (25.11.2026): Register-Seiten verlinken die Personenseite des Gründers (A3) — ihr Sprachpaar steht in
+// shared/fiaon-gruender.ts, nicht im Register. Sonst gilt die Adressliste des Registers.
+import { GRUENDER_PFAD } from "../shared/fiaon-gruender";
+const globalEnPfad = (p: string): string => (p === GRUENDER_PFAD.de ? GRUENDER_PFAD.en : registerEnPfad(p));
 import { GLOBAL_GELD_ZURUECK, GLOBAL_KAPITAL_FREI, globalKapital } from "../shared/fiaon-global";
 import { globalWortPruefenEn, istOesterreichSeite, OESTERREICH_REGEL } from "../shared/fiaon-global-wortregeln";
 import { titelPixel, beschreibungPixel, TITEL_MAX_PX, BESCHREIBUNG_MAX_PX } from "../shared/fiaon-pixel";
@@ -87,7 +91,7 @@ function texte(wert: unknown, pfad: string, aus: [string, string][]) {
   if (wert && typeof wert === "object") for (const [k, v] of Object.entries(wert)) texte(v, `${pfad}.${k}`, aus);
 }
 const OHNE_TEXT = /\.(pfad|art|stand|erschienen|key|kennung|url|paket|typ|id|auftraggeber|sprache|schwester|rechner)$|\.weiter\[|\.eintraege\[\d+\]\.pfad$/;
-const LINK_ERLAUBT = /^\/(en\/business(\/|#|\?|$)|impressum|datenschutz|cookie-einstellungen)/;
+const LINK_ERLAUBT = /^\/(en\/business(\/|#|\?|$)|en\/justin-schwarzott$|impressum|datenschutz|cookie-einstellungen)/;
 // Deutsche Reste. Erlaubt sind deutsche Fachbegriffe, die der Text bewusst in Klammern/kursiv nennt,
 // und Namen (GmbH, Schwarzott, Zefix …) — alles andere mit Umlaut oder deutschem Funktionswort fällt auf.
 // E-439: der Pflichtvermerk für Rechnungen (§ 14a Abs. 5 UStG) und die Feststellungserklärung stehen bewusst deutsch da.

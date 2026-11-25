@@ -35,6 +35,9 @@ import {
   EIN_WEG_EN, FAKTEN_STAND_EN, FRISTEN_EN, IRS_EN, MARKT_EN, QUELLEN_STAATEN_EN, QUELLEN_WISSEN_EN as Q, SCHWELLEN_EN, STAAT_EN,
 } from "../fakten-en";
 import type { GlobalSeite } from "../typen";
+// E-530 Korb A Teil 2 (25.11.2026): titles for “LLC registration”, fixed anchor to the tax ID page, the guide links the service,
+// a permanent establishment section with official sources.
+import { STAND_A2, quelleA2, verweis } from "../e530-a2";
 
 /** Date of first publication (E-234). */
 const ERSCHIENEN = "2026-09-24";
@@ -76,9 +79,9 @@ export const WISSEN_GRUENDUNG_EN: GlobalSeite[] = [
     art: "wissen",
     seo: {
       titel: "Form a US LLC from Germany: 10-step guide — FIAON Global",
-      beschreibung: "Form a US LLC from Germany: ten steps from the tax classification at home to Form 5472 — fees, documents and duties, with sources and dates.",
+      beschreibung: "A do-it-yourself guide: ten steps from the tax classification at home to Form 5472 — fees, documents and duties, with sources and dates.",
     },
-    stand: S,
+    stand: STAND_A2,
     erschienen: ERSCHIENEN,
     kennung: "FG · 30",
     auge: "Knowledge · Formation",
@@ -168,6 +171,7 @@ export const WISSEN_GRUENDUNG_EN: GlobalSeite[] = [
           `${TEIL.bedingung}: ${satz("S3", "en")}`,
         ],
       },
+      verweis("leistung", "en", "leistung"),
       { typ: "paket", id: "mandat", h2: P.karteH2, lead: P.karteLead, paket: "global_struktur" },
       {
         typ: "hinweis", id: "wissen", h2: "What you need to know",
@@ -202,7 +206,7 @@ export const WISSEN_GRUENDUNG_EN: GlobalSeite[] = [
       titel: "Get an EIN without an SSN: Form SS-4 — FIAON Global",
       beschreibung: "Apply for an EIN for your LLC without an SSN: Form SS-4 line by line, the routes by fax, post or phone and typical mistakes — with sources and dates.",
     },
-    stand: S,
+    stand: STAND_A2,
     erschienen: ERSCHIENEN,
     kennung: "FG · 31",
     auge: "Knowledge · Tax number",
@@ -289,6 +293,7 @@ export const WISSEN_GRUENDUNG_EN: GlobalSeite[] = [
           `${TEIL.bedingung}: ${satz("S3", "en")}`,
         ],
       },
+      verweis("steuernummer", "en", "welche-nummer"),
       { typ: "paket", id: "mandat", h2: "The EIN in your engagement", lead: P.karteLead, paket: "global_struktur" },
       {
         typ: "hinweis", id: "wissen", h2: "What you need to know",
@@ -322,7 +327,7 @@ export const WISSEN_GRUENDUNG_EN: GlobalSeite[] = [
       titel: "Apply for an ITIN from Germany: Form W-7 — FIAON Global",
       beschreibung: "Apply for an ITIN with Form W-7: who needs one, which tax reason qualifies, passport and acceptance agent, expiry — with sources and dates.",
     },
-    stand: S,
+    stand: STAND_A2,
     erschienen: ERSCHIENEN,
     kennung: "FG · 32",
     auge: "Knowledge · Tax number",
@@ -410,6 +415,7 @@ export const WISSEN_GRUENDUNG_EN: GlobalSeite[] = [
           `${TEIL.bedingung}: ${UNTERLAGEN.bedingung}`,
         ],
       },
+      verweis("steuernummer", "en", "welche-nummer"),
       { typ: "paket", id: "mandat", h2: "The ITIN in your engagement", lead: P.karteLead, paket: "global_struktur" },
       {
         typ: "hinweis", id: "wissen", h2: "What you need to know",
@@ -440,10 +446,10 @@ export const WISSEN_GRUENDUNG_EN: GlobalSeite[] = [
     schwester: "/business/wissen/registered-agent-adresse",
     art: "wissen",
     seo: {
-      titel: "Registered agent and US address for an LLC — FIAON Global",
-      beschreibung: "Registered agent, business address, phone number: what an LLC needs by law, what institutions require and why a PO box is not enough.",
+      titel: "LLC registration: registered agent — FIAON Global",
+      beschreibung: "Registered agent, business address, phone: what an LLC needs to register in its state, what institutions ask for and why a PO box is not enough.",
     },
-    stand: S,
+    stand: STAND_A2,
     erschienen: ERSCHIENEN,
     kennung: "FG · 33",
     auge: "Knowledge · US presence",
@@ -472,6 +478,7 @@ export const WISSEN_GRUENDUNG_EN: GlobalSeite[] = [
           "In the US, a lawsuit is handed over in person (“service of process”), not delivered by post. Every state therefore requires a registered agent, including for companies without an office in the state. The agent is a person or business with an address in the state. The agent accepts lawsuits and letters from authorities and passes them on without delay.",
           "Florida requires one in § 605.0113 of the Florida Statutes, Delaware in the Limited Liability Company Act, Wyoming with a physical address in the state. The agent appears with name and address in the public register.",
           "Only someone who lives in the state or has an office there that is staffed during business hours can act as their own agent. For founders from Europe, a commercial agent is the norm.",
+          "When the LLC registers with its state, the formation document already names the registered agent with name and address — in Delaware, the certificate of formation. The Delaware Division of Corporations therefore lists the agent as a step of its own, before the document is filed.",
         ],
       },
       {
@@ -543,7 +550,7 @@ export const WISSEN_GRUENDUNG_EN: GlobalSeite[] = [
     ],
     paket: "global_struktur",
     weiter: ["/en/business/us-company-formation", "/en/business/knowledge/form-a-us-llc", "/en/business/knowledge/us-bank-account-documents", "/en/business/florida"],
-    quellen: [QUELLEN_STAATEN_EN.florida[3], Q.floridaAufloesung, Q.delawareAgent, QUELLEN_STAATEN_EN.wyoming[1], Q.cip],
+    quellen: [QUELLEN_STAATEN_EN.florida[3], Q.floridaAufloesung, Q.delawareAgent, QUELLEN_STAATEN_EN.wyoming[1], Q.cip, quelleA2("delawareGruendung", "en")],
   },
 
   // ─────────────────────────────────────────────────────────────────────────
@@ -676,9 +683,9 @@ export const WISSEN_GRUENDUNG_EN: GlobalSeite[] = [
     art: "wissen",
     seo: {
       titel: "US subsidiary vs branch: a guide for GmbHs — FIAON Global",
-      beschreibung: "Taking your GmbH to the US: a branch, or an LLC or corporation as a subsidiary — liability, tax, withholding tax and filings compared.",
+      beschreibung: "Taking your GmbH to the US: a branch, or an LLC or corporation as a subsidiary — liability, tax, withholding tax and filings compared, with sources.",
     },
-    stand: S,
+    stand: STAND_A2,
     erschienen: ERSCHIENEN,
     kennung: "FG · 39",
     auge: "Knowledge · Structure",
@@ -701,6 +708,12 @@ export const WISSEN_GRUENDUNG_EN: GlobalSeite[] = [
     ],
     kurz: `A GmbH (German limited liability company) can do business in the US as a branch or form a subsidiary. The branch is legally the GmbH itself; the GmbH is fully liable. An LLC as a subsidiary separates liability but is tax-transparent without an election on Form 8832. A corporation as a subsidiary is a separate taxable entity (${IRS_EN.koerperschaftsteuer} federal tax). The double taxation agreement limits withholding tax on dividends.`,
     bloecke: [
+      {
+        typ: "text", id: "us-gmbh", h2: "A GmbH in the US: which forms exist",
+        absaetze: [
+          "There is no GmbH under US law. The usual forms are the LLC and the corporation. The LLC comes closest to the GmbH: liability is limited to the company, and there is no minimum capital. Your GmbH can become a member of such a US company or do business itself as a branch in a state.",
+        ],
+      },
       {
         typ: "tabelle", id: "vergleich", h2: "The three routes compared",
         kopf: ["", "Branch", "LLC as a subsidiary", "Corporation as a subsidiary"],
@@ -739,9 +752,18 @@ export const WISSEN_GRUENDUNG_EN: GlobalSeite[] = [
         ],
       },
       {
+        typ: "text", id: "betriebsstaette", h2: "Permanent establishment: when the GmbH itself becomes taxable in the US",
+        absaetze: [
+          "Even without a company of its own, the GmbH can become taxable in the US — through a permanent establishment. The treaty defines it as a fixed place of business through which the GmbH carries on its business wholly or partly, such as a place of management, a branch, an office or a workshop (Art. 5(1) and (2)). A building site or an assembly project counts only if it lasts more than twelve months (Art. 5(3)). A facility used solely to store, display or deliver the company’s own goods does not, on its own, create a permanent establishment (Art. 5(4)).",
+          "An agent can also create a permanent establishment: a person who has, and habitually exercises, authority in the US to conclude contracts in the GmbH’s name (Art. 5(5)). An independent broker or another independent agent acting in the ordinary course of its business does not (Art. 5(6)). A subsidiary is not, by itself, a permanent establishment of the GmbH (Art. 5(7)).",
+          "Where there is a permanent establishment, the US may tax the profits attributable to it (Art. 7(1)). German law describes the concept in section 12 of the German Fiscal Code (AO). Whether a permanent establishment arises in your case depends on the circumstances; your tax adviser and a US certified public accountant (CPA) clarify this before you start.",
+        ],
+      },
+      {
         typ: "text", id: "verrechnung", h2: "Transfer pricing: GmbH and subsidiary",
         absaetze: [
           "If the GmbH supplies goods, software or services to the subsidiary, the transfer pricing must match what unrelated third parties would agree. Both countries check this: the US under its own rules, Germany under the arm’s length principle (section 1 of the German Foreign Tax Act, AStG). The protocol to the agreement refers to the OECD guidelines. The subsidiary also reports each of these payments on Form 5472.",
+          "In the US, section 482 of the Internal Revenue Code allows the IRS to adjust income between related companies. The yardstick is the result unrelated taxpayers would have achieved in the same transaction under the same circumstances. The treaty allows profits to be adjusted that did not accrue because conditions between associated enterprises differed from those between independent enterprises (Art. 9(1)).",
           "Documenting this from the start helps to prevent disputes in both countries.",
         ],
       },
@@ -785,6 +807,6 @@ export const WISSEN_GRUENDUNG_EN: GlobalSeite[] = [
     ],
     paket: "global_kapital",
     weiter: ["/en/business/us-subsidiary", "/en/business/knowledge/llc-vs-corporation", "/en/business/knowledge/boi-report", "/en/business/from-germany"],
-    quellen: [Q.dba, Q.i1120f, Q.i5472, Q.f8832, Q.boi, Q.ao138, Q.astg1, Q.kstg8b],
+    quellen: [Q.dba, Q.i1120f, Q.i5472, Q.f8832, Q.boi, Q.ao138, Q.astg1, Q.kstg8b, quelleA2("abkommenIrs", "en"), quelleA2("ao12", "en"), quelleA2("verrechnungIrs", "en")],
   },
 ];

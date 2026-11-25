@@ -42,11 +42,14 @@ import { EIN_PRODUKT } from "../../ein-produkt";
 import {
   FAKTEN_STAND_EN, IRS_EN, MARKT_EN, QUELLEN_IRS_EN, QUELLEN_RECHT_EN as R, QUELLEN_STAATEN_EN, QUELLEN_WISSEN_EN as Q, SCHWELLEN_EN, STAAT_EN,
 } from "../../fakten-en";
+// E-530 Korb A Teil 2 (25.11.2026): legal requirements here, costs on us-market-entry-costs — the two link to each other.
+import { STAND_A2, verweis } from "../../e530-a2";
 
 /** Date of first publication (E-439). */
 const S = "2026-10-27";
 /** Date of the last change in substance (E-510, language guide). */
-const STAND = "2026-11-13";
+// 25.11.2026 (E-530 Korb A Teil 2): title, H1 and the overview of the legal requirements.
+const STAND = STAND_A2;
 const KAPITAL_FREI = `${GLOBAL_KAPITAL_FREI.en.satz} ${GLOBAL_KAPITAL_FREI.en.steuer}`;
 const P = EIN_PRODUKT.en;
 /** Step 2 of the fixed narrative (language guide 2.3) — sentence and “your part” from the one source. */
@@ -87,15 +90,15 @@ export const SEITE: GlobalSeite = {
   schwester: "/business/wissen/markteintritt-usa",
   art: "wissen",
   seo: {
-    titel: "US market entry: step by step — FIAON Global",
-    beschreibung: "US market entry for mid-sized companies: structure, state, account, tax in both countries, staff and financing — steps, costs and sources.",
+    titel: "US market entry: legal requirements — FIAON Global",
+    beschreibung: "US market entry: the legal requirements — company, state, tax IDs, filings, staff, visa. Step by step, with sources and the date they were checked.",
   },
   stand: STAND,
   erschienen: S,
   kennung: "FG · 48",
   auge: "Knowledge · US business consultancy",
   h1: "US market entry.",
-  h1b: "Ten steps, with costs and sources.",
+  h1b: "The legal requirements in ten steps.",
   lead: "A US market entry runs in ten steps, from the plan to financing. Each step is set out here with its duties, costs and sources. The closing section states what FIAON Global handles as a business consultancy for your US expansion.",
   ziffern: [
     { wert: IRS_EN.koerperschaftsteuer, label: "federal tax on the profit of a US corporation" },
@@ -138,6 +141,28 @@ export const SEITE: GlobalSeite = {
       ],
     },
     {
+      // E-530 Korb A Teil 2 (25.11.2026): the target page for “US market entry legal requirements”; costs are on us-market-entry-costs.
+      typ: "tabelle", id: "recht", h2: "The legal requirements at a glance",
+      lead: "Which rules apply to a US market entry, at a glance — each with its legal basis. Whether a rule applies in your case is a legal question for a lawyer or a tax question for your tax adviser.",
+      kopf: ["Requirement", "What applies", "Legal basis"],
+      zeilen: [
+        ["Company", "LLC or corporation, formed with the state; the state decides on registration", "Company law of the state"],
+        ["Registered agent", "Required in every state, with an address in the state", "State law (Delaware: Title 6, Chapter 18)"],
+        ["Second state", "Authority to do business before the company trades there (certificate of authority)", "Florida Statutes § 605.0902 (Florida as an example)"],
+        ["Tax IDs", "EIN for the company, with no IRS fee; an ITIN for individuals where needed (Form W-7)", "IRS"],
+        ["Business account", `The institution identifies the beneficial owners: every owner of ${SCHWELLEN_EN.eigentuemer} or more and one person who controls the company`, "31 CFR 1010.230"],
+        ["Annual US filing", "Form 5472 with a pro forma Form 1120, even in a year without revenue", "IRS, Instructions for Form 5472"],
+        ["Filing with the BEA", "BE-13 for a holding of 10 per cent or more of the voting rights, within forty-five calendar days", "15 CFR 801.7"],
+        ["Sales tax", "Each state sets its own thresholds; collection can be required without a presence in the state", "South Dakota v. Wayfair (2018)"],
+        ["Trademark", "Protection only with registration at the USPTO; applicants from abroad are represented by a US attorney admitted to practise before it", "37 CFR 2.11"],
+        ["Staff", "Establish each employee’s work authorisation (Form I-9), withhold payroll tax, generally report every quarter", "USCIS; IRS Publication 15"],
+        ["Entry", "Business visits with ESTA; anyone who manages the company on the ground long term needs a visa, such as the E-2", "CBP; USCIS"],
+        ["Investment review", "CFIUS reviews certain investments by foreign persons", "U.S. Department of the Treasury"],
+        ["Notification in Germany", "Notification of the foreign holding with the tax return", "Section 138(2) and (5) AO"],
+      ],
+      fuss: ["Details are in the sections below, sources at the end of the page. As of 25 November 2026."],
+    },
+    {
       typ: "text", id: "struktur", h2: "Structure and state: two decisions",
       absaetze: [
         `Three structures come into consideration. An LLC has an operating agreement rather than mandatory corporate bodies; liability is limited to the company. Unless it elects otherwise on Form 8832, it is not taxed itself for US tax purposes. With one member it counts as a “disregarded entity”, with several as a partnership. A corporation is a taxpayer in its own right, with ${prozent(IRS_EN.koerperschaftsteuer)} federal tax on its profit (26 U.S.C. § 11). The state’s tax is added where the state levies one (Florida: ${prozent(STAAT_EN.florida.steuer)}). A corporation issues shares and can therefore bring in investors. The third structure: your GmbH, AG or holding company becomes the shareholder of a US subsidiary. If it does business itself as a branch instead, it is fully liable for the US business.`,
@@ -171,6 +196,7 @@ export const SEITE: GlobalSeite = {
         "Not shown in the table: operating costs of your US company such as payroll, insurance, rent and sales tax registrations.",
       ],
     },
+    verweis("markteintrittKosten", "en", "budget"),
     {
       typ: "text", id: "steuern", h2: "Tax and filings in both countries",
       absaetze: [

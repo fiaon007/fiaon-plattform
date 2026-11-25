@@ -33,6 +33,7 @@ import { globalMenue, type MenueGruppe } from "@shared/fiaon-global-menue";
 import { globalStartPfad, globalSeitePfad } from "@shared/fiaon-global-wege";
 import { globalSchwester } from "@shared/fiaon-global-pfade";
 import { SERIOES_PFAD } from "@shared/fiaon-serioes";
+import { GRUENDER_PFAD } from "@shared/fiaon-gruender";
 import { BUSINESS_START, istBusinessPfad } from "@shared/fiaon-business-grenze";
 import { FIAON_FIRMA } from "@shared/fiaon-firma";
 // Jeder feste Satz und jeder Betrag kommt aus der einen Quelle — hier wird keiner getippt.
@@ -196,9 +197,10 @@ export default function GlobalNav() {
   const sprachHref = (() => {
     const loc = typeof window !== "undefined" ? window.location : null;
     // 29.10.2026 (E-459): Die Vertrauensseite liegt außerhalb von /business — ihr Paar kommt aus ihrer kleinen Quelle.
+    // E-530 (25.11.2026): ebenso die Personenseite des Gründers (/justin-schwarzott ↔ /en/justin-schwarzott).
     const pn = (pfad.replace(/\/+$/, "") || "/").toLowerCase();
-    const serioes = pn === SERIOES_PFAD.de || pn === SERIOES_PFAD.en ? SERIOES_PFAD[en ? "de" : "en"] : null;
-    const ziel = serioes ?? globalSchwester(pfad, en ? "de" : "en") ?? globalSeitePfad(en ? "de" : "en");
+    const eigenesPaar = [SERIOES_PFAD, GRUENDER_PFAD].find((p) => pn === p.de || pn === p.en);
+    const ziel = (eigenesPaar ? eigenesPaar[en ? "de" : "en"] : null) ?? globalSchwester(pfad, en ? "de" : "en") ?? globalSeitePfad(en ? "de" : "en");
     return ziel + (/\/business\/(start|auftrag)(\/|$)/.test(ziel) ? (loc?.search ?? "") : "") + (loc?.hash ?? "");
   })();
   const gespraechHref = en ? "/en#gespraech" : "/#gespraech";

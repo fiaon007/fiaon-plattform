@@ -41,6 +41,10 @@ import { verkaufKarte, VERKAUF_TEXTE } from "@shared/fiaon-global-verkauf";
 // Honorar in drei Zeilen (S12), wer entscheidet (S1, S2). Geholt, nie getippt.
 import { SAETZE_ERFOLG_MIN_CENTS, satz, satzLand, weitererSatz } from "@shared/fiaon-global-saetze";
 import { FIAON_FIRMA, fiaonVerwechslung } from "@shared/fiaon-firma";
+// E-530 (25.11.2026): der Gründer im Datenblock — eine @id auf jeder Business-Seite (founder, accountablePerson), die Person selbst
+// auf ihrer Seite /justin-schwarzott (ProfilePage). Adressen und Kennung: shared/fiaon-gruender.ts; Person: fiaon-gruender-seite.ts.
+import { FIAON_GRUENDUNG, GRUENDER_KOPF, GRUENDER_PFAD, gruenderVerweis, istGruenderPfad } from "@shared/fiaon-gruender";
+import { gruenderPersonLd } from "@shared/fiaon-gruender-seite";
 import { istOesterreichSeite } from "@shared/fiaon-global-wortregeln";
 import { SOZIALE_PROFILE } from "@shared/fiaon-sozial";
 import { markeSvg, MARKE_NAVY } from "@shared/fiaon-marke";
@@ -118,6 +122,9 @@ export function kopfEinsetzen(html: string, kopf: {
   // 23.09.2026 (E-232): Beiträge tragen Erscheinungs- und Änderungsdatum auch im Open-Graph-Kopf.
   if (kopf.og?.erschienen) setz("article:published_time", "property", kopf.og.erschienen);
   if (kopf.og?.geaendert) setz("article:modified_time", "property", kopf.og.geaendert);
+  // E-530 (25.11.2026): og:type „profile“ (Personenseite) mit Vor- und Nachnamen.
+  if (kopf.og?.vorname) setz("profile:first_name", "property", kopf.og.vorname);
+  if (kopf.og?.nachname) setz("profile:last_name", "property", kopf.og.nachname);
   if (kopf.bild) {
     setz("og:image", "property", kopf.bild);
     setz("og:image:secure_url", "property", kopf.bild);
@@ -231,6 +238,11 @@ export function organisationLd(bereich?: "business", optionen: OrganisationOptio
       : "Das Betriebssystem für Bonität: Einsicht, Aktion, Zugang – in Deutschland, Österreich und der Schweiz. Mit FIAON Global die US-Gesellschaft aus einer Hand: Gründung, EIN und ITIN, Registered Agent, Vorbereitung von Konto- und Kartenanträgen, US-Pflichten.",
     // 23.09.2026 (E-232): die Registernummer als eindeutige Kennung — für Suchmaschinen und KI-Assistenten, die Firmen zuordnen.
     identifier: { "@type": "PropertyValue", propertyID: "Companies House (England and Wales)", value: FIAON_FIRMA.companyNo },
+    // 25.11.2026 (E-530): Gründer und Gründungstag (Companies House) — verbindet Firma und Person im Datenmodell. Die Person
+    // steht vollständig auf /justin-schwarzott (ProfilePage); hier nur der Verweis mit derselben @id. Nur in der Business-Welt:
+    // Die Privat-Linie (/start, /privat, /preise, /ratgeber) bleibt Zeichen für Zeichen, wie sie war (/start nie anfassen), und
+    // das Kundenportal, wie es vor E-510 war (siehe oben). Für das Netz aus Firma und Person reichen die Business-Seiten.
+    ...(business && !optionen.portal ? { founder: gruenderVerweis(), foundingDate: FIAON_GRUENDUNG } : {}),
     // 28.10.2026 (E-454): KI-Suchen verwechselten FIAON mit FXON, Fxonet, fiona.com und FIA Global — ein Satz klärt es (shared/fiaon-firma.ts).
     disambiguatingDescription: fiaonVerwechslung(sp),
     address: { "@type": "PostalAddress", streetAddress: "128 City Road", addressLocality: "London", postalCode: "EC1V 2NX", addressCountry: "GB" },
@@ -298,6 +310,8 @@ export function globalOrganisationLd(sprache: Sprache = "de", optionen: Pick<Org
       : weitererSatz("DEFINITION", sp),
     disambiguatingDescription: fiaonVerwechslung(en ? "en" : "de", `FIAON Global (${FIAON_FIRMA.name}, London, Companies House ${FIAON_FIRMA.companyNo})`),
     parentOrganization: { "@id": `${BASIS}/#organisation` },
+    // E-530 (25.11.2026): der Gründer — derselbe Verweis wie im Block der Firma (#organisation).
+    founder: gruenderVerweis(),
     address: { "@type": "PostalAddress", streetAddress: "128 City Road", addressLocality: "London", postalCode: "EC1V 2NX", addressCountry: "GB" },
     knowsLanguage: ["de", "en"],
     knowsAbout: en
@@ -337,16 +351,23 @@ function strukturierteDaten(s: SeoSeite, url: string): unknown[] {
   const imBusiness = istBusinessPfad(s.pfad);
   if (imBusiness) ld.push(globalOrganisationLd(sp, { oesterreich }));
   const herausgeber = { "@id": `${BASIS}/${imBusiness ? "#fiaon-global" : "#organisation"}` };
+  // E-530 (25.11.2026): Die Personenseite des Gründers ist eine ProfilePage; ihre Hauptsache (mainEntity) ist die Person mit
+  // der festen @id — dieselbe, auf die founder (Firma) und accountablePerson (Ratgeber) auf jeder anderen Seite zeigen.
+  const profil = istGruenderPfad(s.pfad);
   ld.push({
     "@context": "https://schema.org",
-    "@type": s.art === "pfeiler" ? "Article" : "WebPage",
+    "@type": profil ? "ProfilePage" : s.art === "pfeiler" ? "Article" : "WebPage",
     "@id": `${url}#seite`,
     // 23.09.2026 (E-232): Sprache der Seite statt fest „de“ (englische Seiten trugen „de“), Erscheinungsdatum und Bild für Beiträge.
     url, name: s.titel, headline: s.h1, description: s.beschreibung, inLanguage: s.sprache === "en" ? "en" : "de",
     dateModified: s.stand, isPartOf: { "@id": `${BASIS}/#website` },
+    ...(profil ? { dateCreated: s.erschienen ?? s.stand, mainEntity: gruenderPersonLd(sp) } : {}),
     ...(s.art === "pfeiler" ? {
       author: herausgeber, publisher: herausgeber, mainEntityOfPage: url,
       datePublished: s.erschienen ?? s.stand, image: s.bild || `${BASIS}/og-fiaon.jpg?v=2`,
+      // E-530: In der Business-Welt steht der Director als verantwortliche Person hinter jedem Ratgeber (accountablePerson,
+      // die Person auf /justin-schwarzott). Verfasser (author) bleibt die Firma — er schreibt die Beiträge nicht selbst.
+      ...(imBusiness ? { accountablePerson: gruenderVerweis() } : {}),
     } : {}),
     // E-530 (25.11.2026): Die Werkzeuge der Seite sind Teil des Artikels.
     ...(s.werkzeuge?.length ? { hasPart: s.werkzeuge.map((w) => ({ "@id": `${url}#${w.id}` })) } : {}),
@@ -481,7 +502,8 @@ export function seoRahmenBusiness(sprache: Sprache): { kopf: string; fuss: strin
   // 29.10.2026 (E-461): Seit fiaon.com/ FIAON Global ist, führt EIN leiser Link im Fuß zur Privat-Startseite (wie im Browser, nach dem Angebot benannt).
   const privat = link(en ? PRIVAT_START.en : PRIVAT_START.de, en ? "Credit file, account and card" : "Bonität, Konto und Karte");
   const kopf = `<header><nav aria-label="FIAON Global"><a href="${start}" aria-label="FIAON Global"><strong>FIAON Global</strong></a><ul>${gruppen.flatMap((g) => g.eintraege).slice(0, 12).map(([p, t]) => `<li>${link(p, t)}</li>`).join("")}</ul></nav></header>`;
-  const recht = en ? [["/impressum?bereich=business", "Legal notice"], ["/datenschutz?bereich=business", "Privacy policy"], ["/en/business/widerrufsbelehrung", "Withdrawal instructions"], ["/en/business/mustervertrag", VERKAUF_TEXTE.en.vertrag.linkName], ["/en/is-fiaon-legit", "Is FIAON legit?"]] : [["/impressum?bereich=business", "Impressum"], ["/datenschutz?bereich=business", "Datenschutz"], ["/business/widerrufsbelehrung", "Widerrufsbelehrung"], ["/business/mustervertrag", VERKAUF_TEXTE.de.vertrag.linkName], ["/ist-fiaon-serioes", "Ist FIAON seriös?"]];
+  // E-530 (25.11.2026): dazu die Personenseite des Gründers — derselbe Link wie im sichtbaren Fuß (i18n/global.ts, recht).
+  const recht = en ? [["/impressum?bereich=business", "Legal notice"], ["/datenschutz?bereich=business", "Privacy policy"], ["/en/business/widerrufsbelehrung", "Withdrawal instructions"], ["/en/business/mustervertrag", VERKAUF_TEXTE.en.vertrag.linkName], ["/en/is-fiaon-legit", "Is FIAON legit?"], [GRUENDER_PFAD.en, `Founder: ${GRUENDER_KOPF.en.h1}`]] : [["/impressum?bereich=business", "Impressum"], ["/datenschutz?bereich=business", "Datenschutz"], ["/business/widerrufsbelehrung", "Widerrufsbelehrung"], ["/business/mustervertrag", VERKAUF_TEXTE.de.vertrag.linkName], ["/ist-fiaon-serioes", "Ist FIAON seriös?"], [GRUENDER_PFAD.de, `Gründer: ${GRUENDER_KOPF.de.h1}`]];
   const zeile = `FIAON LTD, 128 City Road, London, EC1V 2NX, United Kingdom · Companies House No. 17318250 · ${en ? "Phone" : "Telefon"} ${FIAON_FIRMA.telefon} · ${FIAON_FIRMA.email}`;
   const fuss = `<footer>${gruppen.map((g) => `<nav aria-label="${esc(g.titel)}"><h2>${esc(g.titel)}</h2><ul>${g.eintraege.map(([p, t]) => `<li>${link(p, t)}</li>`).join("")}</ul></nav>`).join("")}<nav aria-label="${en ? "Legal" : "Rechtliches"}"><ul>${recht.map(([p, t]) => `<li>${link(p, t)}</li>`).join("")}<li>${privat}</li></ul></nav><p>${esc(zeile)}</p></footer>`;
   return { kopf, fuss };
@@ -526,7 +548,12 @@ function korpus(s: SeoSeite, businessRahmen = false): string {
   // ihre Farbe. Dunkel wie die Bühne (Standard), hell wo die fertige Seite hell ist: FIAON Global
   // (Kanzlei), die Rechtstexte und die alte Auskunftsseite. Die Gestaltung steht in client/index.html.
   const hell = business || s.art === "recht" || HELLE_SEITEN.has(s.pfad);
-  return `<div class="${hell ? "vorab vorab-hell" : "vorab"}">${nav}<main>${krumen}<article><h1>${esc(s.h1)}</h1><p>${esc(s.lead)}</p>${abschnitte}${aktuell}${werkzeuge}${glossar}${faq}${quellen}${weiterlesen(s, business)}</article></main>${fuss}</div>`;
+  // E-530 (25.11.2026): ein Porträt, das die Seite zeigt (Personenseite), steht auch hier — mit dem Hinweis am Bild
+  // (KI-Kennzeichnung), klein gesetzt, damit der Ladezustand nicht von einem großen Bild gefüllt wird.
+  const portraet = s.portraet
+    ? `<figure><img src="${esc(s.portraet.src)}" alt="${esc(s.portraet.alt)}" width="${s.portraet.breite}" height="${s.portraet.hoehe}" style="max-width:220px;height:auto" decoding="async" /><figcaption>${esc(s.portraet.hinweis)}</figcaption></figure>`
+    : "";
+  return `<div class="${hell ? "vorab vorab-hell" : "vorab"}">${nav}<main>${krumen}<article><h1>${esc(s.h1)}</h1><p>${esc(s.lead)}</p>${portraet}${abschnitte}${aktuell}${werkzeuge}${glossar}${faq}${quellen}${weiterlesen(s, business)}</article></main>${fuss}</div>`;
 }
 
 /**
@@ -577,8 +604,11 @@ export function seitenHtml(pfad: string, optionen: { bereich?: "business" } = {}
   // im Kundenportal bleibt der frühere Wortlaut stehen.
   const bildAlt = eigenesBild?.alt ?? s.bildAlt ?? (s.bild === GLOBAL_BILD ? (portal ? "FIAON Global – Ihre US-Gesellschaft aus einer Hand" : "FIAON Global – Ihre US-Gesellschaft in einem Mandat")
     : s.bild === GLOBAL_BILD_EN ? (portal ? "FIAON Global – your US company from one source" : "FIAON Global – your US company under one engagement") : undefined);
-  const og: Record<string, string> = { type: s.art === "pfeiler" ? "article" : "website" };
+  // E-530 (25.11.2026): Die Personenseite teilt sich als Profil (og:type profile, mit Vor- und Nachnamen).
+  const profil = istGruenderPfad(s.pfad);
+  const og: Record<string, string> = { type: s.art === "pfeiler" ? "article" : profil ? "profile" : "website" };
   if (s.art === "pfeiler") { og.erschienen = s.erschienen ?? s.stand; og.geaendert = s.stand; }
+  if (profil) { const [vor, ...nach] = FIAON_FIRMA.director.split(" "); og.vorname = vor; og.nachname = nach.join(" "); }
   let out = kopfEinsetzen(html, { titel: s.titel, beschreibung, url, ld, robots: s.robots, bild, bildAlt, og, sprache, alternativen });
   if (istBusinessPfad(s.pfad)) out = businessKopf(out);
   // Der Korpus nur für indexierbare Seiten — ein Login-Formular braucht

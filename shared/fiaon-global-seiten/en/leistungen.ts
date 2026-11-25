@@ -282,7 +282,7 @@ export const LEISTUNGEN_EN: GlobalSeite[] = [
       { f: "How long does it take to get an ITIN?", a: "According to the IRS, about seven weeks; between mid-January and the end of April and for applications from abroad, nine to eleven weeks. FIAON cannot shorten this — we make sure the application is complete, because incomplete applications delay processing." },
     ],
     paket: "global_struktur",
-    weiter: ["/en/business/knowledge/applying-for-an-ein", "/en/business/knowledge/applying-for-an-itin", "/en/business/us-company-formation", "/en/business/us-compliance"],
+    weiter: ["/en/business/knowledge/applying-for-an-ein", "/en/business/knowledge/applying-for-an-itin", "/en/business/us-company-formation", "/en/business/knowledge/us-tax-id-number"],
     quellen: [
       { titel: "IRS — Employer Identification Number", url: "https://www.irs.gov/businesses/small-businesses-self-employed/employer-identification-number" },
       { titel: "IRS — Form SS-4", url: "https://www.irs.gov/forms-pubs/about-form-ss-4" },
@@ -561,7 +561,7 @@ export const LEISTUNGEN_EN: GlobalSeite[] = [
       { f: "What does a US company cost from the second year onwards?", a: `The state fee, the registered agent and the annual US filing. With annual administration we handle these on request for ${B.jahresbetreuung} a year, state fee included; annual administration does not renew automatically. The individual amounts per state are on the “Costs” page.` },
     ],
     paket: "global_banking",
-    weiter: ["/en/business/knowledge/llc-tax-returns", "/en/business/knowledge/form-5472", "/en/business/knowledge/registered-agent-address", "/en/business/from-germany"],
+    weiter: ["/en/business/knowledge/llc-tax-returns", "/en/business/knowledge/form-5472", "/en/business/knowledge/registered-agent-address", "/en/business/knowledge/us-llc-deadlines"],
     quellen: [
       { titel: "IRS — Instructions for Form 5472", url: "https://www.irs.gov/instructions/i5472" },
       { titel: "IRS — About Form 7004", url: "https://www.irs.gov/forms-pubs/about-form-7004" },

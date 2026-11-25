@@ -206,7 +206,7 @@ export const ZIELGRUPPEN: GlobalSeite[] = [
       { f: "Spare ich mit einer US-LLC Steuern?", a: `Nein. ${satz("S10", "de")} Wird die Gesellschaft von dort aus geführt, ist sie dort in der Regel steuerpflichtig.` },
     ],
     paket: "global_banking",
-    weiter: ["/business/us-geschaeftskonto", "/business/wissen/us-bankkonto-unterlagen", "/business/us-pflichten", "/business/wissen/amazon-stripe-paypal-llc"],
+    weiter: ["/business/us-geschaeftskonto", "/business/wissen/sales-tax-usa", "/business/us-pflichten", "/business/wissen/amazon-stripe-paypal-llc"],
   },
 
   // ─────────────────────────────────────────────────────────────────────────

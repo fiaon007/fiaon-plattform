@@ -556,6 +556,8 @@ const AT_SCHLUESSEL = /(?:^|[a-z_.\-])AT$|[a-z]At$|[öÖ]sterreich|oesterreich|a
 const CH_SCHLUESSEL = /(?:^|[a-z_.\-])CH$|[a-z]Ch$|schweiz|switzerland/i;
 let LAENDER: { AT: readonly string[]; CH: readonly string[] } = { AT: ["/business/aus-oesterreich", "/en/business/from-austria"], CH: ["/business/aus-der-schweiz", "/en/business/from-switzerland"] };
 const VERTRAUEN_PFADE = ["/ist-fiaon-serioes", "/en/is-fiaon-legit"];
+/** E-530 (25.11.2026): die Personenseite des Gründers — eine Unterseite von FIAON Global außerhalb des Registers. */
+const PERSON_PFADE = ["/justin-schwarzott", "/en/justin-schwarzott"];
 
 /** Sprache und Flächen einer Seite aus ihrer Adresse und Art. */
 function seitenKontext(pfad: string, art?: string): { sprache: Sprache; flaechen: Flaeche[] } {
@@ -976,7 +978,9 @@ async function sammleLlms(): Promise<Einheit[]> {
   return aus;
 }
 
-const LD_KEIN_TEXT = /^(?:@context|@type|@id|url|item|image|logo|sameAs|inLanguage|datePublished|dateModified|priceCurrency|price|lowPrice|highPrice|email|telephone|streetAddress|postalCode|addressCountry|addressLocality|propertyID|value|contactType|availableLanguage|applicationCategory|operatingSystem|position|identifier|width|height|target|urlTemplate|availability|validFrom|offerCount|isPartOf|mainEntityOfPage|publisher|author|provider|contentUrl|thumbnailUrl|foundingDate|legalName|areaServed)$/;
+// E-530 (25.11.2026): givenName/familyName (Vor- und Nachname der Person) und dateCreated sind Namen und Daten, kein Satz —
+// „Schwarzott“ allein ist dort der Nachname des Gründers, keine Gesellschaft (Leitplanke 7 gilt für Sätze).
+const LD_KEIN_TEXT = /^(?:@context|@type|@id|url|item|image|logo|sameAs|inLanguage|datePublished|dateModified|dateCreated|priceCurrency|price|lowPrice|highPrice|email|telephone|streetAddress|postalCode|addressCountry|addressLocality|propertyID|value|contactType|availableLanguage|applicationCategory|operatingSystem|position|identifier|width|height|target|urlTemplate|availability|validFrom|offerCount|isPartOf|mainEntityOfPage|publisher|author|provider|contentUrl|thumbnailUrl|foundingDate|legalName|areaServed|givenName|familyName)$/;
 
 async function sammleDatenbloecke(pfade: string[], extra: Treffer[]): Promise<Einheit[]> {
   await lade("server/lib/fiaon-global-seo.ts");
@@ -1032,7 +1036,7 @@ async function sammleDatenbloecke(pfade: string[], extra: Treffer[]): Promise<Ei
 const NICHT_TEIL = /^shared\/fiaon-global-angebot|^shared\/fiaon-pakete\.ts$|^client\/src\/pages\/business-(?:auftrag|konto|angebot)|GlobalKontoLeiste\.tsx$|^client\/src\/pages\/(?:start|chef|agent|admin)|^scripts\/(?:pruef-|seo-wortverbote)/;
 /** Nur reine Daten-Dateien werden geladen (ausgeführt). Alles andere — Skripte, Server, Bausteine — wird nur als Quelltext gelesen. */
 const LADBAR = (datei: string): boolean => datei.startsWith("shared/") || datei.startsWith("client/src/i18n/");
-const istGlobalSeoPfad = (p: string): boolean => p === "/" || p === "/en" || /^\/(?:en\/)?business(?:\/(?:start|mustervertrag|widerrufsbelehrung|privatpersonen|private-individuals))?$/.test(p) || VERTRAUEN_PFADE.includes(p);
+const istGlobalSeoPfad = (p: string): boolean => p === "/" || p === "/en" || /^\/(?:en\/)?business(?:\/(?:start|mustervertrag|widerrufsbelehrung|privatpersonen|private-individuals))?$/.test(p) || VERTRAUEN_PFADE.includes(p) || PERSON_PFADE.includes(p);
 const FLAECHEN_JE_DATEI: Record<string, Flaeche[]> = {
   "shared/fiaon-global-verkauf.ts": ["startseite"],
   [SAETZE_DATEI]: ["startseite", "saetze"],
@@ -1061,14 +1065,16 @@ function findeDateien(ordner: string, endung: RegExp, tief = true): string[] {
 }
 function alleQuellen(): string[] {
   const seiten = findeDateien("shared/fiaon-global-seiten", /\.ts$/).filter((d) => !/\/typen\.ts$/.test(d));
-  // Die Datei, in der eine Seite geschrieben ist, kommt vor den Sammel-Dateien: erst e439/, dann der Rest, index.ts zuletzt.
-  const rang = (d: string): number => (d === REGISTER_INDEX ? 3 : /wissen-e439\.ts$/.test(d) ? 2 : /\/e439\//.test(d) ? 0 : 1);
+  // Die Datei, in der eine Seite geschrieben ist, kommt vor den Sammel-Dateien: erst e439/ und e530/ (E-530), dann der Rest, index.ts zuletzt.
+  const rang = (d: string): number => (d === REGISTER_INDEX ? 3 : /wissen-e(439|530)\.ts$/.test(d) ? 2 : /\/e(439|530)\//.test(d) ? 0 : 1);
   seiten.sort((a, b) => rang(a) - rang(b) || a.localeCompare(b));
   return [
     SAETZE_DATEI,
     "shared/fiaon-global-verkauf.ts",
     ...seiten,
     "shared/fiaon-global-menue.ts", "shared/fiaon-global-begriffe.ts", "shared/fiaon-global-partner.ts", "shared/fiaon-serioes-seite.ts",
+    // E-530 (25.11.2026): die Personenseite des Gründers — Seitentext und Kopf.
+    "shared/fiaon-gruender-seite.ts", "shared/fiaon-gruender.ts",
     "shared/fiaon-seo-seiten.ts", "shared/fiaon-seo-fragen.ts",
     "client/src/i18n/global.ts", "client/src/i18n/global-seite.ts",
     ...["business.tsx", "global-konfigurator.tsx", "global-seite.tsx", "global-lp.tsx", "global-recht.tsx"].map((d) => `client/src/pages/site/${d}`),
@@ -1520,7 +1526,7 @@ if (textDatei) {
   const alleSeitenPfade = async (): Promise<string[]> => {
     if (seitenPfade) return seitenPfade;
     const reg = await lade("shared/fiaon-global-seiten/index.ts");
-    seitenPfade = ["/", "/en", "/business/start", "/en/business/start", "/business/mustervertrag", "/en/business/mustervertrag", ...VERTRAUEN_PFADE,
+    seitenPfade = ["/", "/en", "/business/start", "/en/business/start", "/business/mustervertrag", "/en/business/mustervertrag", ...VERTRAUEN_PFADE, ...PERSON_PFADE,
       ...(reg.GLOBAL_SEITEN as any[]).map((x) => x.pfad), ...(reg.GLOBAL_SEITEN_EN as any[]).map((x) => x.pfad), ...(reg.LANDINGPAGES as any[]).map((x) => x.pfad)];
     return seitenPfade;
   };

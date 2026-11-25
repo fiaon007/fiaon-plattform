@@ -38,7 +38,7 @@ function Pfeil({ extern }: { extern: boolean }) {
   );
 }
 
-export default function GlobalVertrauen({ sprache, land = "DE", leitsatz = false, eng = false, className = "" }: {
+export default function GlobalVertrauen({ sprache, land = "DE", leitsatz = false, eng = false, ohnePresse = false, className = "" }: {
   sprache: SatzSprache;
   /** „AT“ auf der Österreich-Seite (satzLand(pfad) aus shared/fiaon-global-saetze). */
   land?: SatzLand;
@@ -46,12 +46,14 @@ export default function GlobalVertrauen({ sprache, land = "DE", leitsatz = false
   leitsatz?: boolean;
   /** Ohne eigenen Abstand oben und unten — wenn das Band in einem Abschnitt steht, der schon atmet. */
   eng?: boolean;
+  /** E-530 (25.11.2026): Die Seite nennt die Presse-Zeile schon selbst (Personenseite) — dann steht sie hier nicht ein zweites Mal. */
+  ohnePresse?: boolean;
   className?: string;
 }) {
   const ref = useRef<HTMLElement>(null);
   useEinmalSichtbar(ref, 0, "0px 0px -8% 0px");
   const w = WORT[sprache];
-  const zeilen = vertrauensBand(sprache, land);
+  const zeilen = vertrauensBand(sprache, land).filter((z) => !(ohnePresse && z.art === "presse"));
   const titel = leitsatz ? weitererSatz("LEITSATZ", sprache) : null;
 
   return (

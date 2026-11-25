@@ -16,6 +16,8 @@ import {
 } from "@shared/fiaon-global-seiten";
 import { SERIOES_SEITE } from "@shared/fiaon-serioes-seite";
 import { SERIOES_KOPF } from "@shared/fiaon-serioes";
+import { GRUENDER_SEITE, GRUENDER_PORTRAET } from "@shared/fiaon-gruender-seite";
+import { GRUENDER_KOPF } from "@shared/fiaon-gruender";
 
 const seoArt = (a: GlobalSeitenArt): SeoArt => (a === "wissen" || a === "hub" ? "pfeiler" : a === "werkzeug" ? "werkzeug" : a === "land" ? "land" : "produkt");
 const h1Von = (g: GlobalSeite) => `${g.h1}${g.h1b ? ` ${g.h1b}` : ""}`;
@@ -83,7 +85,17 @@ function serioesEintrag(g: GlobalSeite, krume: string): SeoSeite {
 }
 const SERIOES_EINTRAEGE = [serioesEintrag(SERIOES_SEITE.de, SERIOES_KOPF.de.krume), serioesEintrag(SERIOES_SEITE.en, SERIOES_KOPF.en.krume)];
 
+// 25.11.2026 (E-530): die Personenseite des Gründers (/justin-schwarzott, /en/justin-schwarzott) — dieselbe Bauart wie die
+// Vertrauensseite (außerhalb des Registers, eigene Adresse): „Kurz beantwortet“, „Auf einen Blick“ als Tabelle (der
+// Faktenkasten), jeder Baustein — dazu das Porträt mit seinem Hinweis. Den Datenblock ProfilePage + Person baut
+// server/lib/fiaon-seiten-seo.ts (istGruenderPfad).
+const GRUENDER_EINTRAEGE: SeoSeite[] = (["de", "en"] as const).map((sp) => ({
+  ...serioesEintrag(GRUENDER_SEITE[sp], GRUENDER_KOPF[sp].krume),
+  h1: `${GRUENDER_KOPF[sp].h1} — ${GRUENDER_KOPF[sp].h1b}`,
+  portraet: GRUENDER_PORTRAET[sp],
+}));
+
 seoZusatzEintragen(
-  [...GLOBAL_SEO_EINTRAEGE, ...SERIOES_EINTRAEGE],
-  new Map([...GLOBAL_SEITEN, ...GLOBAL_SEITEN_EN, SERIOES_SEITE.de, SERIOES_SEITE.en].filter((g) => g.fragen.length).map((g) => [g.pfad, g.fragen.map((f) => ({ f: f.f, a: f.a }))])),
+  [...GLOBAL_SEO_EINTRAEGE, ...SERIOES_EINTRAEGE, ...GRUENDER_EINTRAEGE],
+  new Map([...GLOBAL_SEITEN, ...GLOBAL_SEITEN_EN, SERIOES_SEITE.de, SERIOES_SEITE.en, GRUENDER_SEITE.de, GRUENDER_SEITE.en].filter((g) => g.fragen.length).map((g) => [g.pfad, g.fragen.map((f) => ({ f: f.f, a: f.a }))])),
 );

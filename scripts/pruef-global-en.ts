@@ -57,9 +57,11 @@ const { WISSEN_GRUENDUNG } = await import("../shared/fiaon-global-seiten/wissen-
 const { WISSEN_KONTO_KARTEN } = await import("../shared/fiaon-global-seiten/wissen-konto-karten");
 const { WISSEN_FINANZIERUNG } = await import("../shared/fiaon-global-seiten/wissen-finanzierung");
 const { WISSEN_E439, AUS_OESTERREICH_SEITE, WAS_IST_FIAON_GLOBAL_SEITE } = await import("../shared/fiaon-global-seiten/wissen-e439");
+// E-530 (25.11.2026): die zehn Ratgeber mit Werkzeug — sonst ist ihre deutsche Schwester „keine deutsche Registerseite“.
+const { WISSEN_E530 } = await import("../shared/fiaon-global-seiten/wissen-e530");
 const { PARTNER_SEITE } = await import("../shared/fiaon-global-seiten/partner");
 const { PRIVAT_SEITE } = await import("../shared/fiaon-global-seiten/privat");
-const DEUTSCH: GlobalSeite[] = [...LEISTUNGEN, ...KOSTEN, ...PREISE_UND_ABLAUF, ...ZIELGRUPPEN, PRIVAT_SEITE, ...STAATEN, ...WISSEN, ...WISSEN_GRUENDUNG, ...WISSEN_KONTO_KARTEN, ...WISSEN_FINANZIERUNG, ...WISSEN_E439, AUS_OESTERREICH_SEITE, WAS_IST_FIAON_GLOBAL_SEITE, PARTNER_SEITE];
+const DEUTSCH: GlobalSeite[] = [...LEISTUNGEN, ...KOSTEN, ...PREISE_UND_ABLAUF, ...ZIELGRUPPEN, PRIVAT_SEITE, ...STAATEN, ...WISSEN, ...WISSEN_GRUENDUNG, ...WISSEN_KONTO_KARTEN, ...WISSEN_FINANZIERUNG, ...WISSEN_E439, ...WISSEN_E530, AUS_OESTERREICH_SEITE, WAS_IST_FIAON_GLOBAL_SEITE, PARTNER_SEITE];
 const DE = new Map(DEUTSCH.map((s) => [s.pfad, s]));
 
 // Die englischen Seiten: aus den genannten Dateien oder aus allen in en/.
@@ -230,6 +232,64 @@ for (const { datei, s: e } of englisch) {
     }
   }
   console.log(`  Werkzeuge: ${werkzeugKeys().length} Module, ${n} englische Texte (Felder, Optionen, Ergebnisse aller Beispiele) gegen die Wortregeln gehalten`);
+}
+
+// ── Die Personenseite /en/justin-schwarzott (25.11.2026, E-530) — außerhalb des Registers, dieselben Regeln ──────────
+// Paar und Aufbau gegen die deutsche Schwester (dieselbe Datei), Titel und Beschreibung, Wege (nur englische Seiten,
+// die Vertrauensseite, die Terminseite /justin, mailto und fremde https-Adressen) und jedes Wort durch die Wortregeln,
+// die Suche nach deutschen Resten und deutschen Zahlformaten.
+{
+  const { GRUENDER_SEITE, GRUENDER_FACHGEBIETE } = await import("../shared/fiaon-gruender-seite");
+  const { SERIOES_PFAD } = await import("../shared/fiaon-serioes");
+  const d = GRUENDER_SEITE.de; const e = GRUENDER_SEITE.en;
+  const wo = `${e.pfad} (shared/fiaon-gruender-seite.ts)`;
+  ok(e.sprache === "en" && e.schwester === d.pfad && d.schwester === e.pfad, `${wo}: Sprachpaar nicht gegenseitig`);
+  ok(e.art === d.art && (e.prio ?? 0) <= (d.prio ?? 0), `${wo}: art/prio weichen von ${d.pfad} ab`);
+  for (const [feld, wert, wertDe] of [["stand", e.stand, d.stand], ["erschienen", e.erschienen, d.erschienen]] as const) ok(!!wert && /^\d{4}-\d{2}-\d{2}$/.test(wert) && wert <= HEUTE && wert === wertDe, `${wo}: ${feld} „${wert}" fehlt, liegt in der Zukunft oder weicht von DE ab`);
+  ok(e.seo.titel.length <= 60 && titelPixel(e.seo.titel) <= TITEL_MAX_PX, `${wo}: Titel ${e.seo.titel.length} Zeichen / ${titelPixel(e.seo.titel)} px (max 60 / ${TITEL_MAX_PX})`);
+  ok(e.seo.beschreibung.length >= 110 && e.seo.beschreibung.length <= 155 && beschreibungPixel(e.seo.beschreibung) <= BESCHREIBUNG_MAX_PX, `${wo}: Beschreibung ${e.seo.beschreibung.length} Zeichen / ${beschreibungPixel(e.seo.beschreibung)} px`);
+  ok(e.kurz.trim().length >= 120 && !!e.h1.trim() && !!e.h1b && !!e.lead.trim(), `${wo}: H1, Unterzeile, Lead oder „In brief" fehlt/zu kurz`);
+  ok(e.blick.length === d.blick.length && (e.ziffern?.length ?? 0) === (d.ziffern?.length ?? 0) && e.fragen.length === d.fragen.length && e.bloecke.length === d.bloecke.length, `${wo}: Blick/Kennziffern/Fragen/Bausteine weichen in der Zahl ab`);
+  ok(JSON.stringify((e.quellen ?? []).map((q) => q.url)) === JSON.stringify((d.quellen ?? []).map((q) => q.url)), `${wo}: Quellen (Adressen und Reihenfolge) weichen ab`);
+  // Ein Ziel der deutschen Seite → sein englisches Gegenstück (Vertrauensseite und Fachgebiete aus ihren Quellen, sonst das Register).
+  const enZiel = (p: string): string => (p === SERIOES_PFAD.de ? SERIOES_PFAD.en : GRUENDER_FACHGEBIETE.find(([de]) => de === p)?.[1] ?? globalEnPfad(p));
+  d.bloecke.forEach((b, i) => {
+    const x = e.bloecke[i] as any;
+    ok(!!x && x.typ === b.typ && x.id === b.id, `${wo}: Baustein ${b.id}/${b.typ} ↔ ${x?.id}/${x?.typ}`);
+    if (!x || x.typ !== b.typ) return;
+    const gleich = (a?: unknown[], c?: unknown[]) => (a?.length ?? 0) === (c?.length ?? 0);
+    if (b.typ === "text") ok(gleich(b.absaetze, x.absaetze) && gleich(b.punkte, x.punkte) && !!b.nach === !!x.nach, `${wo} [${b.id}]: Absätze/Punkte weichen ab`);
+    if (b.typ === "hinweis") ok(gleich(b.punkte, x.punkte), `${wo} [${b.id}]: Punkte weichen ab`);
+    if (b.typ === "karten") {
+      ok(gleich(b.karten, x.karten) && b.spalten === x.spalten, `${wo} [${b.id}]: Karten weichen ab`);
+      b.karten.forEach((k, j) => ok((k.pfad ? enZiel(k.pfad) : undefined) === x.karten[j]?.pfad || (!!k.pfad && /^mailto:/.test(k.pfad) && /^mailto:/.test(x.karten[j]?.pfad ?? "")), `${wo} [${b.id}]: Karte ${j + 1} pfad ${x.karten[j]?.pfad} ≠ ${k.pfad ? enZiel(k.pfad) : "(keiner)"}`));
+    }
+    if (b.typ === "verzeichnis") {
+      ok(gleich(b.eintraege, x.eintraege), `${wo} [${b.id}]: Einträge weichen ab`);
+      b.eintraege.forEach((v, j) => ok(x.eintraege[j]?.pfad === enZiel(v.pfad), `${wo} [${b.id}]: Eintrag ${j + 1} ${x.eintraege[j]?.pfad} ≠ ${enZiel(v.pfad)}`));
+    }
+  });
+  // Ein Fachgebiet, das schon ein Sprachpaar im Register hat, muss genau dieses Paar tragen.
+  for (const [de, en] of GRUENDER_FACHGEBIETE) ok(!GLOBAL_EN_PFADE[de] || GLOBAL_EN_PFADE[de] === en, `${wo}: Fachgebiet ${de} → ${en}, das Register sagt ${GLOBAL_EN_PFADE[de]}`);
+  ok(JSON.stringify(e.weiter) === JSON.stringify(d.weiter.map(globalEnPfad)), `${wo}: weiter muss ${JSON.stringify(d.weiter.map(globalEnPfad))} sein`);
+  const ziele = [...e.weiter, ...e.bloecke.flatMap((b) => (b.typ === "verzeichnis" ? b.eintraege.map((x) => x.pfad) : b.typ === "karten" ? b.karten.map((k) => k.pfad).filter((p): p is string => !!p) : []))];
+  for (const z of ziele) ok(/^(\/en(\/business(\/|$)|$)|\/en\/is-fiaon-legit$|\/justin$|mailto:|https:\/\/)/.test(z), `${wo}: Ziel ${z} ist keine englische Seite (erlaubt: /en/business/…, /en/is-fiaon-legit, /justin, mailto:, https:)`);
+  const alle: [string, string][] = [];
+  texte({ ...e, quellen: (e.quellen ?? []).map((q) => q.titel) }, e.pfad, alle);
+  let n = 0;
+  for (const [p, t] of alle) {
+    if (OHNE_TEXT.test(p)) continue;
+    n++;
+    for (const f of globalWortPruefenEn(t, VIP)) ok(false, `${p}: ${f.hinweis} — „${f.treffer}" in „${t.slice(0, 90)}"`);
+    const ohneErlaubt = t.replace(DEUTSCH_ERLAUBT, "");
+    const rest = ohneErlaubt.match(/[äöüÄÖÜß]/) ?? ohneErlaubt.match(DEUTSCHE_WOERTER);
+    if (rest && !/\.quellen\[/.test(p)) ok(false, `${p}: deutscher Rest „${rest[0]}" in „${t.slice(0, 90)}"`);
+    const zahl = t.match(DEUTSCHE_ZAHL);
+    if (zahl) ok(false, `${p}: deutsches Zahlen-/Datumsformat „${zahl[0]}" in „${t.slice(0, 90)}"`);
+    const us = t.replace(AMERIKANISCH_ERLAUBT, "").match(AMERIKANISCH);
+    if (us) hinweise.push(`${p}: amerikanische Schreibweise? „${us[0]}"`);
+  }
+  console.log(`  ${e.pfad}: Paar, Aufbau, Wege und ${n} englische Texte gegen die Wortregeln gehalten`);
 }
 
 console.log(`\n── Ergebnis ──────────────────────────────────────────────────────────`);

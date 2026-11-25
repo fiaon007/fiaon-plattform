@@ -213,7 +213,7 @@ export const ZIELGRUPPEN_EN: GlobalSeite[] = [
       { f: "Does a US LLC lower my taxes?", a: `No. ${satz("S10", "en")} If the company is managed from there, it is generally taxable there.` },
     ],
     paket: "global_banking",
-    weiter: ["/business/us-geschaeftskonto", "/business/wissen/us-bankkonto-unterlagen", "/business/us-pflichten", "/business/wissen/amazon-stripe-paypal-llc"].map(globalEnPfad),
+    weiter: ["/business/us-geschaeftskonto", "/business/wissen/sales-tax-usa", "/business/us-pflichten", "/business/wissen/amazon-stripe-paypal-llc"].map(globalEnPfad),
   },
 
   // ─────────────────────────────────────────────────────────────────────────

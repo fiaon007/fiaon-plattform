@@ -66,6 +66,8 @@ import { agbDatumLang } from "./fiaon-antrag-neu";
 // 28.10.2026 (E-445): die Vertrauensseite „Ist FIAON seriös?“ — Abschnitte aus ihrer einen Quelle (sichtbar = Vorab-HTML).
 // 29.10.2026 (E-459): ganz auf FIAON Global — hier nur der Kopf; den Korpus trägt der Server ein (server/lib/fiaon-global-seo.ts).
 import { SERIOES_KOPF, SERIOES_PFAD, SERIOES_STAND, COMPANIES_HOUSE_URL } from "./fiaon-serioes";
+// E-530 (25.11.2026): die Personenseite des Gründers — hier nur der Kopf; Korpus, FAQ und Datenblock trägt der Server ein.
+import { GRUENDER_KOPF, GRUENDER_PFAD, GRUENDER_STAND, GRUENDER_ERSCHIENEN } from "./fiaon-gruender";
 
 const AUSK_EINZELN = euroText(AUSKUNFT_PREISE_CENTS.privat.einzeln);
 const AUSK_MIT_PAKET = euroText(AUSKUNFT_PREISE_CENTS.privat.mitAbo);
@@ -140,6 +142,11 @@ export interface SeoSeite {
   quellen?: { titel: string; url: string }[];
   /** Alternativtext zum Vorschaubild (E-439) — fehlt = Titel der Seite, nie der Werbesatz aus index.html. */
   bildAlt?: string;
+  /**
+   * E-530 (25.11.2026): Ein Porträt, das die Seite sichtbar zeigt (Personenseite) — im Vorab-HTML als <figure> mit dem
+   * Hinweis am Bild (KI-Kennzeichnung), derselbe wie auf der gerenderten Seite.
+   */
+  portraet?: { src: string; alt: string; hinweis: string; breite: number; hoehe: number };
   /** Die Seite hat einen eigenen Vorrenderer (Ratgeber) — Tabelle liefert nur Titel/Beschreibung für den Client. */
   eigenerVorrenderer?: boolean;
   // ── Zweisprachigkeit (02.09.2026, shared/fiaon-sprache.ts) ──────────────
@@ -1019,6 +1026,28 @@ export const SEO_SEITEN: Record<string, SeoSeite> = {
       lead: SERIOES_KOPF.en.lead,
       weiter: ["/en/business/what-is-fiaon-global", "/en/business/costs", "/en/business/process", "/en/business/faq"],
       krumen: [{ name: SERIOES_KOPF.en.krume, pfad: SERIOES_PFAD.en }],
+    },
+  },
+  // 25.11.2026 (E-530): die Personenseite des Gründers — für die Suche nach seinem Namen und für KI-Suchen die eine Heimat
+  // der Person (Entity Home). Ganz im Rahmen von FIAON Global (istBusinessPfad). Hier stehen Kopf, Sprachpaar und Sitemap;
+  // Abschnitte, FAQ, Porträt und den Datenblock (ProfilePage + Person) trägt der Server aus shared/fiaon-gruender-seite.ts ein.
+  [GRUENDER_PFAD.de]: {
+    pfad: GRUENDER_PFAD.de, art: "unternehmen", stand: GRUENDER_STAND, erschienen: GRUENDER_ERSCHIENEN, prio: 0.7, bild: GLOBAL_BILD,
+    titel: GRUENDER_KOPF.de.titel,
+    beschreibung: GRUENDER_KOPF.de.beschreibung,
+    h1: `${GRUENDER_KOPF.de.h1} — ${GRUENDER_KOPF.de.h1b}`,
+    lead: GRUENDER_KOPF.de.lead,
+    quellen: [{ titel: "Companies House (England and Wales): FIAON LTD, Nr. 17318250", url: COMPANIES_HOUSE_URL }],
+    weiter: ["/", "/business/was-ist-fiaon-global", "/business/wissen", "/business/us-firmengruendung"],
+    krumen: [{ name: GRUENDER_KOPF.de.krume, pfad: GRUENDER_PFAD.de }],
+    en: {
+      pfad: GRUENDER_PFAD.en, bild: GLOBAL_BILD_EN,
+      titel: GRUENDER_KOPF.en.titel,
+      beschreibung: GRUENDER_KOPF.en.beschreibung,
+      h1: `${GRUENDER_KOPF.en.h1} — ${GRUENDER_KOPF.en.h1b}`,
+      lead: GRUENDER_KOPF.en.lead,
+      weiter: ["/en", "/en/business/what-is-fiaon-global", "/en/business/knowledge", "/en/business/us-company-formation"],
+      krumen: [{ name: GRUENDER_KOPF.en.krume, pfad: GRUENDER_PFAD.en }],
     },
   },
 

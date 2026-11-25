@@ -1,0 +1,19 @@
+/* ═══════════════════════════════════════════════════════════════════════════
+   DIE PERSONENSEITE DES GRÜNDERS (E-530, 25.11.2026) — /justin-schwarzott, /en/justin-schwarzott
+
+   Das Porträt steht im Kopf über der Karteikarte („Auf einen Blick“ = der Faktenkasten): ein Gegenstand, also eine Karte
+   mit Haarlinie und dem Schatten der Karteikarte — hell, Glasblau-Grund, kein Gold. Darunter der Pflichthinweis am Bild
+   („Porträt mit KI erstellt“, KI-Verordnung Art. 50 Abs. 4) in der kleinsten erlaubten Stufe, immer sichtbar.
+   Nur Werte aus global-tokens.css (--g-…). Bewegung erbt das Porträt von seiner Spalte (Auf).
+   ═══════════════════════════════════════════════════════════════════════════ */
+.fg.fd .fd-portraet { margin: 0 0 var(--g-5); max-width: 300px; }
+.fg.fd .fd-portraet img {
+  display: block; width: 100%; height: auto; aspect-ratio: 1 / 1; object-fit: cover;
+  border-radius: var(--g-r-karte); border: 1px solid var(--g-linie); background: var(--g-papier); box-shadow: var(--g-schatten-2);
+}
+.fg.fd .fd-portraet figcaption { margin-top: var(--g-2); font-size: var(--g-t-fein); font-weight: var(--g-w-text); line-height: 1.5; color: var(--g-leise); }
+@media (max-width: 1020px) { .fg.fd .fd-portraet { max-width: 200px; margin-bottom: var(--g-4); } }
+
+/* Das Vertrauens-Band ohne die Presse-Zeile (sie steht auf dieser Seite im Abschnitt „In der Presse“): drei Tatsachen
+   in drei Spalten statt vier — schmaler bleibt es bei der Regel von global-vertrauen.css. */
+@media (min-width: 1025px) { .gvt.ohne-presse .gvt-liste { grid-template-columns: repeat(3, minmax(0, 1fr)); } }

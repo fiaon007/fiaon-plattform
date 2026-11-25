@@ -167,8 +167,19 @@ function RedaktionsArtikel({ slug, sp }: { slug: string; sp: Sp }) {
 
 // 29.10.2026 (E-459): Die Vorlage zeichnet auch Seiten außerhalb des Registers — die Vertrauensseite „Ist FIAON seriös?“
 // (pages/site/ist-fiaon-serioes.tsx) gibt ihren Datensatz (shared/fiaon-serioes-seite.ts) direkt hinein.
-export function GlobalSeitenAnsicht({ s }: { s: GlobalSeite }) {
-  return <Seite s={s} />;
+export function GlobalSeitenAnsicht({ s, zusatz }: { s: GlobalSeite; zusatz?: SeitenZusatz }) {
+  return <Seite s={s} zusatz={zusatz} />;
+}
+
+/**
+ * E-530 (25.11.2026): Zusätze für Seiten außerhalb des Registers — die Personenseite /justin-schwarzott
+ * (pages/site/justin-schwarzott.tsx). Register-Seiten tragen keine Zusätze.
+ */
+export interface SeitenZusatz {
+  /** Porträt im Kopf über der Karteikarte — der Hinweis steht sichtbar am Bild (KI-Kennzeichnung, Art. 50 Abs. 4 KI-VO). */
+  portraet?: { src: string; alt: string; hinweis: string; breite: number; hoehe: number };
+  /** Die Seite nennt die Presse-Zeile selbst (Abschnitt „In der Presse“) — dann lässt das Vertrauens-Band sie weg (je Seite genau einmal, Leitfaden 6.1). */
+  presseImText?: boolean;
 }
 
 /** Wörter der Vorlage, die keine festen Sätze sind (deutsch und englisch — die Wortwand liest sie hier). */
@@ -177,7 +188,7 @@ const VORLAGE_WORT = {
   en: { lesezeit: (min: number) => `Reading time: ${min} ${min === 1 ? "minute" : "minutes"}`, nachOben: "Back to top", honorar: "Fees" },
 } as const;
 
-function Seite({ s }: { s: GlobalSeite }) {
+function Seite({ s, zusatz }: { s: GlobalSeite; zusatz?: SeitenZusatz }) {
   const sp = globalSprache(s);
   const t = GLOBAL_WOERTER[sp];
   const u = GLOBAL_SEITE_WOERTER[sp];
@@ -318,6 +329,13 @@ function Seite({ s }: { s: GlobalSeite }) {
               <p className="fd-kopf-stand">{stand}</p>
             </Auf>
             <Auf verzoegerung={140}>
+              {/* E-530: das Porträt der Personenseite — über der Karteikarte, der Hinweis am Bild immer sichtbar. */}
+              {zusatz?.portraet && (
+                <figure className="fd-portraet">
+                  <img src={zusatz.portraet.src} alt={zusatz.portraet.alt} width={zusatz.portraet.breite} height={zusatz.portraet.hoehe} decoding="async" />
+                  <figcaption>{zusatz.portraet.hinweis}</figcaption>
+                </figure>
+              )}
               <Merkblatt titel={u.blick} kennung={s.kennung} zeilen={s.blick} alle={u.alleAngaben} punkte={u.blickPunkte(s.blick.length)}
                 stand={stand} firma={`${FIAON_FIRMA.name} · Companies House ${FIAON_FIRMA.companyNo}`} />
             </Auf>
@@ -425,8 +443,9 @@ function Seite({ s }: { s: GlobalSeite }) {
           </WeiterAbschnitt>
         )}
 
-        {/* ── Vertrauens-Band: vier Tatsachen mit Verweis, die Presse-Zeile genau einmal (Leitfaden 6.1) ── */}
-        <GlobalVertrauen sprache={sp} land={land} leitsatz />
+        {/* ── Vertrauens-Band: vier Tatsachen mit Verweis, die Presse-Zeile genau einmal (Leitfaden 6.1) ──
+            E-530: Nennt die Seite die Presse-Zeile selbst (Personenseite), steht sie hier nicht ein zweites Mal. */}
+        <GlobalVertrauen sprache={sp} land={land} leitsatz ohnePresse={!!zusatz?.presseImText} className={zusatz?.presseImText ? "ohne-presse" : ""} />
 
         {/* ── Schlussband — auf den Unterseiten die EINE dunkle Fläche: ruhiges Navy, Schrift, die Handlungen ── */}
         <section className={`fg-schluss ruhig${mitRechner ? " hell" : ""}`}>

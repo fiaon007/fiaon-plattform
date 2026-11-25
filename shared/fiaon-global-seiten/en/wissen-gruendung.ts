@@ -307,7 +307,7 @@ export const WISSEN_GRUENDUNG_EN: GlobalSeite[] = [
       { f: "What if I have lost my EIN confirmation letter?", a: "The IRS confirms the number again on request (Letter 147C). Many institutions accept this confirmation in place of the original letter (CP 575)." },
     ],
     paket: "global_struktur",
-    weiter: ["/en/business/ein-itin", "/en/business/knowledge/applying-for-an-itin", "/en/business/knowledge/form-a-us-llc", "/en/business/knowledge/us-bank-account-documents"],
+    weiter: ["/en/business/ein-itin", "/en/business/knowledge/applying-for-an-itin", "/en/business/knowledge/form-a-us-llc", "/en/business/knowledge/us-tax-id-number"],
     quellen: [Q.ss4, Q.ein, Q.smllc, Q.f8822b],
   },
 
@@ -663,7 +663,7 @@ export const WISSEN_GRUENDUNG_EN: GlobalSeite[] = [
       { f: "Do I need an ITIN to file a US tax return?", a: "Anyone who files their own US return as an individual, Form 1040-NR for example, needs an ITIN or SSN. For Form 5472, the company’s EIN is sufficient; for the shareholder, the IRS permits a reference number." },
     ],
     paket: "global_struktur",
-    weiter: ["/en/business/us-compliance", "/en/business/knowledge/form-5472", "/en/business/knowledge/us-llc-tax", "/en/business/knowledge/subsidiary-or-branch"],
+    weiter: ["/en/business/us-compliance", "/en/business/knowledge/form-5472", "/en/business/knowledge/us-llc-tax", "/en/business/knowledge/us-llc-deadlines"],
     quellen: [Q.i5472, Q.i1120, Q.i1040nr, Q.i1065, Q.i1120f, Q.abzug1446, Q.fbar, Q.dba],
   },
 
@@ -784,7 +784,7 @@ export const WISSEN_GRUENDUNG_EN: GlobalSeite[] = [
       { f: "Must I report a US subsidiary to the German tax office?", a: "Yes. In Germany, the formation or acquisition of an interest in a foreign company must be notified under section 138 of the German Fiscal Code (AO), together with the tax return." },
     ],
     paket: "global_kapital",
-    weiter: ["/en/business/us-subsidiary", "/en/business/knowledge/llc-vs-corporation", "/en/business/knowledge/llc-tax-returns", "/en/business/from-germany"],
+    weiter: ["/en/business/us-subsidiary", "/en/business/knowledge/llc-vs-corporation", "/en/business/knowledge/boi-report", "/en/business/from-germany"],
     quellen: [Q.dba, Q.i1120f, Q.i5472, Q.f8832, Q.boi, Q.ao138, Q.astg1, Q.kstg8b],
   },
 ];

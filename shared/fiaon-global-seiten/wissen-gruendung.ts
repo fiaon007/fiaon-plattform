@@ -302,7 +302,7 @@ export const WISSEN_GRUENDUNG: GlobalSeite[] = [
       { f: "Was mache ich, wenn das EIN-Schreiben verloren ist?", a: "Die IRS bestätigt die Nummer auf Anfrage erneut (Letter 147C). Viele Institute akzeptieren diese Bestätigung anstelle des ursprünglichen Schreibens (CP 575)." },
     ],
     paket: "global_struktur",
-    weiter: ["/business/ein-itin", "/business/wissen/itin-beantragen", "/business/wissen/llc-gruenden", "/business/wissen/us-bankkonto-unterlagen"],
+    weiter: ["/business/ein-itin", "/business/wissen/itin-beantragen", "/business/wissen/llc-gruenden", "/business/wissen/us-steuernummer"],
     quellen: [Q.ss4, Q.ein, Q.smllc, Q.f8822b],
   },
 
@@ -652,7 +652,7 @@ export const WISSEN_GRUENDUNG: GlobalSeite[] = [
       { f: "Brauche ich für die US-Steuererklärung eine ITIN?", a: "Wer als Person eine eigene US-Erklärung abgibt, etwa Form 1040-NR, braucht eine ITIN oder SSN. Für Form 5472 genügt die EIN der Gesellschaft; für den Gesellschafter lässt die IRS eine Referenznummer zu." },
     ],
     paket: "global_struktur",
-    weiter: ["/business/us-pflichten", "/business/wissen/form-5472", "/business/wissen/us-llc-steuern", "/business/wissen/tochter-oder-zweigniederlassung"],
+    weiter: ["/business/us-pflichten", "/business/wissen/form-5472", "/business/wissen/us-llc-steuern", "/business/wissen/us-llc-fristen"],
     quellen: [Q.i5472, Q.i1120, Q.i1040nr, Q.i1065, Q.i1120f, Q.abzug1446, Q.fbar, Q.dba],
   },
 
@@ -771,7 +771,7 @@ export const WISSEN_GRUENDUNG: GlobalSeite[] = [
       { f: "Muss ich die US-Tochter dem Finanzamt melden?", a: "Ja. In Deutschland ist die Gründung oder der Erwerb einer Beteiligung an einer ausländischen Gesellschaft nach § 138 AO anzuzeigen, zusammen mit der Steuererklärung." },
     ],
     paket: "global_kapital",
-    weiter: ["/business/tochtergesellschaft-usa", "/business/wissen/llc-oder-corporation", "/business/wissen/llc-steuererklaerung", "/business/aus-deutschland"],
+    weiter: ["/business/tochtergesellschaft-usa", "/business/wissen/llc-oder-corporation", "/business/wissen/boi-meldung", "/business/aus-deutschland"],
     quellen: [Q.dba, Q.i1120f, Q.i5472, Q.f8832, Q.boi, Q.ao138, Q.astg1, Q.kstg8b],
   },
 ];

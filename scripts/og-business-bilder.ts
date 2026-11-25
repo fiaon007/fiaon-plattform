@@ -24,6 +24,7 @@ import { mkdirSync, writeFileSync, readFileSync, existsSync } from "node:fs";
 import { join } from "node:path";
 import { GLOBAL_SEITEN, GLOBAL_SEITEN_EN, type GlobalSeite } from "../shared/fiaon-global-seiten";
 import { LANDINGPAGES } from "../shared/fiaon-global-seiten/landingpages";
+import { GRUENDER_SEITE } from "../shared/fiaon-gruender-seite";
 // E-509 (12.11.2026): EIN Produkt statt vier Pakete — die Überschrift der Startseite aus der einen Quelle
 // (vorher: „Festpreis ab <Global Struktur>, alles inklusive“ und der Hero-Wortlaut vor E-509 von Hand).
 // E-510 (13.11.2026, Sprachleitfaden 7.9): Im Vorschaubild steht KEIN Betrag mehr (vorher „2.799 € mit Ihrem Auftrag“ —
@@ -168,6 +169,10 @@ h1 i{display:block;font-style:italic;font-weight:300;color:#12284a}
 function alleBilder(): Bild[] {
   const liste: Bild[] = [];
   for (const s of [...GLOBAL_SEITEN, ...GLOBAL_SEITEN_EN]) liste.push(ausRegister(s));
+  // E-530 (25.11.2026): die Personenseite des Gründers (außerhalb des Registers, Rahmen FIAON Global) — dieselbe Bauart:
+  // Augenzeile, Name und Funktion, die ersten drei Zeilen des Faktenkastens (Funktion, Gesellschaft, Register).
+  // Alternativtext mit Komma zwischen Name und Funktion: Die H1 der Registerseiten endet mit einem Satzzeichen, der Name nicht.
+  for (const s of [GRUENDER_SEITE.de, GRUENDER_SEITE.en]) liste.push({ ...ausRegister(s), alt: `${s.h1}, ${s.h1b} — FIAON Global` });
   // Die beiden Übersichten (Startseite / und /en, Schlüssel /business und /en/business) — Wortlaut wie in der Bühne der Startseite:
   // seit E-509 aus VERKAUF_TEXTE.buehne (vorher von Hand: „US-Gesellschaft gründen. Den Weg zum Kapital planen.“).
   for (const sp of ["de", "en"] as const) {

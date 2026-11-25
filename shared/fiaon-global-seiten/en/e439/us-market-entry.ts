@@ -292,7 +292,7 @@ export const SEITE: GlobalSeite = {
     { f: GLOBAL_KAPITAL_FREI.en.frage, a: GLOBAL_KAPITAL_FREI.en.antwort },
   ],
   paket: "global_banking",
-  weiter: ["/en/business/knowledge/subsidiary-or-branch", "/en/business/knowledge/us-llc-german-resident", "/en/business/knowledge/e2-visa-own-us-company", "/en/business/knowledge/us-funding-for-foreign-owned-companies"],
+  weiter: ["/en/business/knowledge/subsidiary-or-branch", "/en/business/knowledge/us-market-entry-costs", "/en/business/knowledge/e2-visa-own-us-company", "/en/business/knowledge/us-funding-for-foreign-owned-companies"],
   quellen: [
     QUELLEN.selectusa,
     QUELLEN.cfius,

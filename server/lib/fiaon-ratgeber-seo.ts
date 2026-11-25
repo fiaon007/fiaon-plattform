@@ -22,6 +22,7 @@ import { titelPixel, TITEL_MAX_PX } from "@shared/fiaon-pixel";
 import { ogBusinessArtikelBild } from "@shared/fiaon-og-business-regeln";
 import { SEO_SEITEN } from "@shared/fiaon-seo-seiten";
 import { globalSeite } from "@shared/fiaon-global-seiten";
+import { gruenderVerweis } from "@shared/fiaon-gruender";
 import { ensureRatgeberTabelle } from "./fiaon-ratgeber-redaktion";
 
 // Titel für die Trefferliste: höchstens 60 Zeichen. Der Report vom 02.09.
@@ -164,6 +165,8 @@ export async function businessArtikelHtml(slug: string, sprache: "de" | "en"): P
     organisationLd(undefined, { sprache: sp }), globalOrganisationLd(sp),
     { "@context": "https://schema.org", "@type": "Article", "@id": `${url}#seite`, headline: a.titel, description: a.teaser, inLanguage: sp, datePublished: a.published_at, dateModified: a.updated_at,
       author: { "@id": `${BASIS}/#fiaon-global` }, publisher: { "@id": `${BASIS}/#fiaon-global` }, mainEntityOfPage: url, image: bild?.url,
+      // E-530 (25.11.2026): verantwortlich ist der Director (die Person auf /justin-schwarzott); Verfasser bleibt die Redaktion.
+      accountablePerson: gruenderVerweis(),
       keywords: schlag.join(", "), articleSection: kat, wordCount: textAusMarkdown(a.inhalt).split(" ").length },
     faq.length ? { "@context": "https://schema.org", "@type": "FAQPage", mainEntity: faq.map((f: any) => ({ "@type": "Question", name: f.frage, acceptedAnswer: { "@type": "Answer", text: f.antwort } })) } : null,
     { "@context": "https://schema.org", "@type": "BreadcrumbList", itemListElement: [

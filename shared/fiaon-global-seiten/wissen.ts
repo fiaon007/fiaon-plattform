@@ -65,18 +65,19 @@ export const WISSEN: GlobalSeite[] = [
     art: "hub",
     seo: {
       titel: "Ratgeber US-Gesellschaft: LLC, EIN, Konto — FIAON Global",
-      beschreibung: "28 Beiträge zur US-Gesellschaft: LLC, EIN und ITIN, Anschrift, Konto, Credit Score, Firmenkreditkarten, Finanzierung, Steuern — mit Quellen und Stand.",
+      beschreibung: "38 Beiträge zur US-Gesellschaft: LLC, EIN und ITIN, Anschrift, Konto, Credit Score, Firmenkreditkarten, Finanzierung, Steuern — mit Quellen und Stand.",
     },
     // 23.09.2026 (E-232): zehn Praxis-Beiträge dazu (wissen-gruendung.ts, wissen-konto-karten.ts), nach Themen geordnet.
     // 13.11.2026 (E-510): Wortlaut nach Sprachleitfaden — „mit Quellen und Stand“ statt Beteuerung, „Finanzierung“ statt Jargon.
-    stand: "2026-11-13",
+    // 25.11.2026 (E-530): zehn Ratgeber mit Werkzeug dazu (wissen-e530.ts) — 38 Beiträge, eingereiht nach Themen.
+    stand: "2026-11-25",
     kennung: "FG · 22",
     auge: "Wissen",
     h1: "Wissen vor der Gründung.",
     h1b: "Mit Quellen und Stand.",
     lead: "Die Beiträge erklären die US-Gesellschaft für Unternehmer aus Deutschland, Österreich und der Schweiz: Gründung, Steuernummern und laufende Pflichten. Jeder Beitrag nennt seine Quellen, seinen Stand und die Grenzen der Rechtsform.",
     ziffern: [
-      { wert: "28 Beiträge", label: "Gründung, Steuernummern, Konto, Karten, Finanzierung, Steuern" },
+      { wert: "38 Beiträge", label: "Gründung, Steuernummern, Konto, Karten, Finanzierung, Steuern" },
       { wert: "3 Staaten", label: "Delaware, Florida, Wyoming" },
       { wert: FAKTEN_STAND, label: "Stand aller Zahlen" },
     ],
@@ -101,12 +102,14 @@ export const WISSEN: GlobalSeite[] = [
           { pfad: "/business/wissen/tochter-oder-zweigniederlassung", tag: "Struktur" },
           { pfad: "/business/wissen/anbieter-pruefen", tag: "Anbieter" },
           { pfad: "/business/wissen/markteintritt-usa", tag: "Markteintritt" },
+          { pfad: "/business/wissen/markteintritt-usa-kosten", tag: "Budget" },
           { pfad: "/business/wissen/nachteile-us-llc", tag: "Abwägung" },
         ],
       },
       {
         typ: "verzeichnis", id: "steuernummern", h2: "Steuernummern und US-Präsenz",
         eintraege: [
+          { pfad: "/business/wissen/us-steuernummer", tag: "Überblick" },
           { pfad: "/business/wissen/ein-beantragen", tag: "Steuernummer" },
           { pfad: "/business/wissen/itin-beantragen", tag: "Steuernummer" },
           { pfad: "/business/wissen/registered-agent-adresse", tag: "US-Präsenz" },
@@ -139,13 +142,21 @@ export const WISSEN: GlobalSeite[] = [
           { pfad: "/business/wissen/llc-steuererklaerung", tag: "Steuererklärung" },
           { pfad: "/business/wissen/form-5472", tag: "Meldepflicht" },
           { pfad: "/business/wissen/us-llc-wohnsitz-deutschland", tag: "Deutschland" },
+          { pfad: "/business/wissen/us-llc-fristen", tag: "Fristen" },
+          { pfad: "/business/wissen/us-llc-laufende-kosten", tag: "Laufende Kosten" },
+          { pfad: "/business/wissen/delaware-franchise-tax", tag: "Delaware" },
+          { pfad: "/business/wissen/boi-meldung", tag: "BOI" },
+          { pfad: "/business/wissen/w-8ben-e-formular", tag: "Quellensteuer" },
         ],
       },
       {
         typ: "verzeichnis", id: "praxis", h2: "Verkaufen, Visum, Bestand",
         eintraege: [
           { pfad: "/business/wissen/amazon-stripe-paypal-llc", tag: "Plattformen" },
+          { pfad: "/business/wissen/sales-tax-usa", tag: "Sales Tax" },
           { pfad: "/business/wissen/e2-visum", tag: "Visum" },
+          { pfad: "/business/wissen/e2-visum-investitionssumme", tag: "Investition" },
+          { pfad: "/business/wissen/esta-geschaeftsreise-usa", tag: "Einreise" },
           { pfad: "/business/wissen/llc-retten-oder-aufloesen", tag: "Bestand" },
         ],
       },
@@ -492,7 +503,7 @@ export const WISSEN: GlobalSeite[] = [
       { f: "Kann ich Form 5472 elektronisch einreichen?", a: "Nein. Die Pro-forma-Form 1120 mit Form 5472 geht per Fax oder Post an die IRS." },
       { f: "Wie hoch ist die Strafe für eine vergessene Form 5472?", a: `Die IRS kann ${IRS.strafe5472} festsetzen. Dauert das Versäumnis nach einer Aufforderung an, kommen weitere Beträge hinzu.` },
     ],
-    weiter: ["/business/us-pflichten", "/business/wissen/llc-steuererklaerung", "/business/wissen/us-llc-steuern", "/business/wissen/ein-beantragen"],
+    weiter: ["/business/us-pflichten", "/business/wissen/llc-steuererklaerung", "/business/wissen/us-llc-steuern", "/business/wissen/us-llc-fristen"],
     quellen: [QUELLEN_IRS[4], QUELLEN_IRS[5], QUELLE_I1120],
   },
 

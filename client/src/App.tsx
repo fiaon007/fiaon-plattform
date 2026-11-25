@@ -324,6 +324,8 @@ const SchufaNeutralAnfragen = lazy(() => import("@/pages/site/schufa-neutral-anf
 const FiaonErfahrungen = lazy(() => import("@/pages/site/fiaon-erfahrungen"));
 // 28.10.2026 (E-445): „Ist FIAON seriös? Die Fakten“ — DE und EN.
 const IstFiaonSerioes = lazy(() => import("@/pages/site/ist-fiaon-serioes"));
+// 25.11.2026 (E-530): die Personenseite des Gründers — DE und EN, im Rahmen von FIAON Global.
+const JustinSchwarzottSeite = lazy(() => import("@/pages/site/justin-schwarzott"));
 const GlossarBonitaet = lazy(() => import("@/pages/site/glossar-bonitaet"));
 const WzKartenCheck = lazy(() => import("@/pages/site/werkzeuge/karten-check"));
 const WzSpielraum = lazy(() => import("@/pages/site/werkzeuge/spielraum"));
@@ -466,6 +468,7 @@ function Router() {
       <Route path="/en/help" component={SiteHilfe} />
       <Route path="/en/how-fiaon-works" component={FiaonErfahrungen} />
       <Route path="/en/is-fiaon-legit" component={IstFiaonSerioes} />
+      <Route path="/en/justin-schwarzott" component={JustinSchwarzottSeite} />
       <Route path="/en/strengthen-your-credit-file" component={BonitaetVerbessern} />
       <Route path="/en/loans-without-schufa" component={KreditOhneSchufa} />
       <Route path="/en/credit-bureaus" component={AuskunfteienSeite} />
@@ -557,6 +560,7 @@ function Router() {
       <Route path="/schufa-neutral-anfragen" component={SchufaNeutralAnfragen} />
       <Route path="/fiaon-erfahrungen" component={FiaonErfahrungen} />
       <Route path="/ist-fiaon-serioes" component={IstFiaonSerioes} />
+      <Route path="/justin-schwarzott" component={JustinSchwarzottSeite} />
       <Route path="/glossar-bonitaet" component={GlossarBonitaet} />
       <Route path="/werkzeuge/karten-check" component={WzKartenCheck} />
       <Route path="/werkzeuge/spielraum" component={WzSpielraum} />

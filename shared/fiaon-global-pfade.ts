@@ -93,6 +93,17 @@ export const GLOBAL_EN_PFADE: Record<string, string> = {
   "/business/wissen/nachteile-us-llc": "/en/business/knowledge/us-llc-disadvantages",
   "/business/aus-oesterreich": "/en/business/from-austria",
   "/business/was-ist-fiaon-global": "/en/business/what-is-fiaon-global",
+  // 25.11.2026 (E-530): zehn Ratgeber mit Werkzeug (FG · 54 bis FG · 63).
+  "/business/wissen/us-llc-fristen": "/en/business/knowledge/us-llc-deadlines",
+  "/business/wissen/delaware-franchise-tax": "/en/business/knowledge/delaware-franchise-tax",
+  "/business/wissen/boi-meldung": "/en/business/knowledge/boi-report",
+  "/business/wissen/us-steuernummer": "/en/business/knowledge/us-tax-id-number",
+  "/business/wissen/w-8ben-e-formular": "/en/business/knowledge/w-8ben-e-form",
+  "/business/wissen/sales-tax-usa": "/en/business/knowledge/us-sales-tax",
+  "/business/wissen/esta-geschaeftsreise-usa": "/en/business/knowledge/esta-business-travel-usa",
+  "/business/wissen/markteintritt-usa-kosten": "/en/business/knowledge/us-market-entry-costs",
+  "/business/wissen/us-llc-laufende-kosten": "/en/business/knowledge/us-llc-annual-costs",
+  "/business/wissen/e2-visum-investitionssumme": "/en/business/knowledge/e2-visa-investment-amount",
   // Standorte
   "/business/partner": "/en/business/partners",
   // Impressum, Datenschutz und Cookie-Einstellungen gibt es nur deutsch — englische Seiten verlinken sie

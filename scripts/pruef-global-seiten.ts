@@ -258,6 +258,8 @@ const BUSINESS_DATEIEN = [
   "client/src/i18n/global.ts", "client/src/i18n/global-start.ts", "client/src/i18n/global-auftrag.ts", "shared/fiaon-global-menue.ts",
   // 24.09.2026 (E-234): die englische Vorlage, die Adresspaare und die englischen Registerdateien.
   "client/src/i18n/global-seite.ts", "shared/fiaon-global-pfade.ts",
+  // 25.11.2026 (E-530): die Personenseite des Gründers.
+  "client/src/pages/site/justin-schwarzott.tsx", "shared/fiaon-gruender-seite.ts", "shared/fiaon-gruender.ts",
 ];
 const PRIVAT_ZIEL = /href=\{?["'`]\/(?:en\/)?(privatkunden|personal|login|antrag|bonitaet|bonitaetsauskunft|kreditkarte|credit-card|ratgeber|guides|dashboard|mein-bereich|agb|termin|werkzeuge|schufa|kredit|preise|pricing|karriere|team)(?:[/"'`?#]|$)/;
 for (const datei of BUSINESS_DATEIEN) {
@@ -305,7 +307,8 @@ for (const [pfad, e] of Object.entries(tabelle) as [string, any][]) {
   const links = (html: string) => [...(html.split(/<div class="vorab[^"]*">/)[1] ?? "").matchAll(/<a href="([^"]+)"/g)].map((m) => m[1]);
   // 29.10.2026 (E-459): Die Vertrauensseite gehört ganz zur Business-Welt (shared/fiaon-business-grenze.ts) — der Business-Fuß verlinkt sie.
   // 29.10.2026 (E-461): dazu die Startseite (/ und /en) und der eine leise Weg zur Privat-Startseite (/privat, /en/private).
-  const erlaubt = /^(\/(en\/)?(business|impressum|datenschutz|cookie-einstellungen|privacy|legal-notice|cookie-settings)([/?#]|$)|\/(en)?([?#]|$)|\/privat$|\/en\/private$|\/ist-fiaon-serioes$|\/en\/is-fiaon-legit$|tel:|mailto:|https?:)/;
+  // 25.11.2026 (E-530): dazu die Personenseite des Gründers (/justin-schwarzott, /en/justin-schwarzott) — der Business-Fuß verlinkt sie.
+  const erlaubt = /^(\/(en\/)?(business|impressum|datenschutz|cookie-einstellungen|privacy|legal-notice|cookie-settings)([/?#]|$)|\/(en)?([?#]|$)|\/privat$|\/en\/private$|\/ist-fiaon-serioes$|\/en\/is-fiaon-legit$|\/(en\/)?justin-schwarzott$|tel:|mailto:|https?:)/;
   for (const pfad of ["/impressum", "/privacy"]) {
     const html = seitenHtml(pfad, { bereich: "business" }) ?? "";
     const fremd = links(html).filter((h) => !erlaubt.test(h));
@@ -891,6 +894,119 @@ abschnitt("Werkzeuge der Ratgeber (E-530)");
   }
   ok(seitenHtml("/business/wissen/form-5472-e530-probe") === null || !seitenHtml("/business/wissen/form-5472-e530-probe")?.includes("e530-probe"), "Probeseite: bleibt nach dem Lauf in der SEO-Tabelle stehen");
   console.log(`  ${module} Werkzeug-Module (${gerueste} Gerüste), ${laeufe} Rechenläufe, ${probenZahl} amtliche Proben, ${mitWz} Seiten mit Werkzeug, 3 Probeseiten im Speicher`);
+}
+
+// ═══ 16: DIE PERSONENSEITE DES GRÜNDERS (25.11.2026, E-530) ══════════════════
+// /justin-schwarzott und /en/justin-schwarzott: die eine Heimat der Person für Google und KI-Suchen. Geprüft werden Route,
+// Server (kein 404, Sitemap, hreflang-Paar), Vorab-HTML (Text, canonical, kein noindex, Rahmen FIAON Global, Porträt mit
+// KI-Hinweis), der Datenblock (ProfilePage → Person mit fester @id, sameAs nur Companies House, founder/foundingDate der
+// Firma auf jeder Business-Seite und auf keiner Privat-Seite, accountablePerson der Ratgeber), die gesperrten Namen und
+// Wörter, /llms.txt und jedes Ziel der Seite. Fachgebiete: Jedes Paar aus GRUENDER_FACHGEBIETE ist eine Registerseite — oder
+// eine neue Seite der Runde, genannt in E530_NEU_DE/E530_NEU_EN. Die Seite selbst zeigt nur Paare aus dem Register (auch im
+// Vorab-HTML) — darum zählt vor dem Push ein Lauf OHNE E530_NEU_*, sonst fehlt ein vergessener Ratgeber still.
+abschnitt("Personenseite des Gründers (E-530)");
+{
+  const { GRUENDER_SEITE, GRUENDER_FACHGEBIETE } = await import("../shared/fiaon-gruender-seite");
+  const { GRUENDER_PFAD, GRUENDER_PERSON_ID, GRUENDER_AMTSTRAEGER_URL, istGruenderPfad } = await import("../shared/fiaon-gruender");
+  const { KI_PORTRAIT_HINWEIS } = await import("../shared/fiaon-portraits");
+  const { GLOBAL_SEITEN_EN } = await import("../shared/fiaon-global-seiten");
+  const { seitenHtml, sitemapEintraege } = await import("../server/lib/fiaon-seiten-seo");
+  const { llmsTxt, llmsFullTxt } = await import("../server/lib/fiaon-llms");
+  const { istBusinessPfad } = await import("../shared/fiaon-business-grenze");
+  const neu = new Set([...(process.env.E530_NEU_DE ?? "").split(","), ...(process.env.E530_NEU_EN ?? "").split(",")].map((x) => x.trim()).filter(Boolean));
+  const registerPfade = new Set([...GLOBAL_SEITEN, ...GLOBAL_SEITEN_EN].map((x) => x.pfad));
+  const ld = (html: string): any[] => [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].flatMap((m) => { try { return [JSON.parse(m[1])]; } catch { return []; } });
+  // Gesperrt auf dieser Seite (Faktenblatt E-530, Ampel ROT): Werbe-Wörter, andere Gesellschaften, Zahlen-Geschichten, LinkedIn.
+  const GESPERRT = /erfolgreich|successful|Schwarzott\s+(?:Capital|Global|Group|AG)|SCP\s?AG|\bARAS\b|aras-ai|30 Jahre|30 years|seit 2008|since 2008|Exited|linkedin|nicht verbunden|not affiliated|not connected/i;
+  // Doppelprüfung 25.11.2026: Das Register zeigt Ämter, Gesellschaft, Gründungstag, Staatsangehörigkeit und Identität — nicht
+  // FIAON Global, Presse oder Fachgebiete. Kein Satz darf versprechen, JEDE Angabe der Seite stehe dort.
+  const ZU_VIEL_VERSPROCHEN = /Jede (?:Angabe|dieser Angaben)|Alle Angaben dieser Seite|Every detail|each of these details|All details on this page/i;
+  for (const sp of ["de", "en"] as const) {
+    const pfad = GRUENDER_PFAD[sp];
+    const g = GRUENDER_SEITE[sp];
+    ok(appTsx.includes(`<Route path="${pfad}" component={JustinSchwarzottSeite} />`), `App.tsx: Route ${pfad} fehlt`);
+    ok(istBusinessPfad(pfad) && istGruenderPfad(pfad) && istBusinessBereich(pfad), `${pfad}: gehört nicht zur Business-Welt (shared/fiaon-business-grenze.ts)`);
+    ok(!seiteUnbekannt(pfad) && !seiteUnbekannt(`${pfad}/`), `${pfad}: der Server hielte die Seite für unbekannt (404)`);
+    const t = tabelle[pfad];
+    ok(!!t && t.schwester === GRUENDER_PFAD[sp === "de" ? "en" : "de"] && seoIndexierbar().some((x: any) => x.pfad === pfad), `${pfad}: SEO-Eintrag fehlt, nicht indexierbar oder ohne Schwester`);
+    ok(!!t && t.titel === g.seo.titel && t.titel.length <= 60 && titelPixel(t.titel) <= TITEL_MAX_PX, `${pfad}: Titel weicht ab oder ist zu lang (${t?.titel?.length} Zeichen / ${titelPixel(t?.titel ?? "")} px)`);
+    ok(!!t && t.beschreibung === g.seo.beschreibung && t.beschreibung.length >= 110 && t.beschreibung.length <= 155 && beschreibungPixel(t.beschreibung) <= BESCHREIBUNG_MAX_PX, `${pfad}: Beschreibung weicht ab oder liegt nicht bei 110–155 Zeichen (${t?.beschreibung?.length})`);
+    ok(seoFragen(pfad).length === g.fragen.length && g.fragen.length >= 4, `${pfad}: FAQ-Daten ${seoFragen(pfad).length}, sichtbar ${g.fragen.length}`);
+    ok(sitemapEintraege().includes(`<loc>https://fiaon.com${pfad}</loc>`), `${pfad}: fehlt in der Sitemap`);
+    const html = seitenHtml(pfad) ?? "";
+    ok(html.includes(`<html lang="${sp}">`) && html.includes(`<link rel="canonical" href="https://fiaon.com${pfad}" />`), `${pfad}: Sprache oder canonical fehlt`);
+    ok(html.includes(`hreflang="de" href="https://fiaon.com${GRUENDER_PFAD.de}"`) && html.includes(`hreflang="en" href="https://fiaon.com${GRUENDER_PFAD.en}"`) && html.includes(`hreflang="x-default" href="https://fiaon.com${GRUENDER_PFAD.de}"`), `${pfad}: hreflang-Trio fehlt`);
+    ok(!/noindex/.test(html.match(/<meta name="robots"[^>]*>/)?.[0] ?? "noindex"), `${pfad}: robots fehlt oder sagt noindex`);
+    ok(html.includes('<nav aria-label="FIAON Global">') && html.includes('<meta property="og:site_name" content="FIAON Global"'), `${pfad}: Vorab-HTML ohne den Rahmen von FIAON Global`);
+    ok(html.includes(`<h1>${g.h1} — ${g.h1b}</h1>`) && html.includes(g.kurz.slice(0, 60)), `${pfad}: H1 oder „Kurz beantwortet“ fehlt im Vorab-HTML`);
+    ok(/<figure><img src="\/portraits\/justin\.jpg[^"]*" alt="[^"]+"/.test(html) && html.includes(sp === "de" ? "Porträt mit KI erstellt" : "Portrait created with AI"), `${pfad}: Porträt oder KI-Hinweis fehlt im Vorab-HTML`);
+    ok(html.includes('<meta property="og:type" content="profile" />'), `${pfad}: og:type ist nicht „profile“`);
+    ok(!GESPERRT.test(html), `${pfad}: gesperrtes Wort im HTML („${html.match(GESPERRT)?.[0]}“)`);
+    ok(!ZU_VIEL_VERSPROCHEN.test(html), `${pfad}: verspricht, jede Angabe stehe im Register („${html.match(ZU_VIEL_VERSPROCHEN)?.[0]}“)`);
+    // Der Satz aus S8 wird über seinen Anfang geholt (fiaon-gruender-seite.ts) — fehlt er, stünde der ganze Wortlaut da.
+    const zustaendig = g.bloecke.find((b) => b.id === "zustaendig");
+    ok(zustaendig?.typ === "hinweis" && zustaendig.punkte.length === 3 && zustaendig.punkte[2].startsWith(sp === "de" ? "Recht und Steuern" : "Legal and tax") && zustaendig.punkte.every((x) => !!x?.trim()), `${pfad}: Randnotiz „${sp === "de" ? "Wer entscheidet" : "Who decides"}“ — dritter Punkt ist nicht der Satz aus S8 über Recht und Steuern`);
+    const bloecke = ld(html);
+    const profil = bloecke.find((x) => x["@type"] === "ProfilePage");
+    const person = profil?.mainEntity;
+    ok(!!profil && profil["@id"] === `https://fiaon.com${pfad}#seite` && person?.["@type"] === "Person" && person["@id"] === GRUENDER_PERSON_ID, `${pfad}: ProfilePage → Person mit der festen @id fehlt`);
+    ok(!!person && JSON.stringify(person.sameAs) === JSON.stringify([GRUENDER_AMTSTRAEGER_URL]) && person.worksFor?.["@id"] === "https://fiaon.com/#organisation" && person.nationality?.name === "Austria", `${pfad}: Person — sameAs nur Companies House, worksFor, nationality`);
+    ok(!!person && !("birthDate" in person) && !("homeLocation" in person) && !("address" in person) && !("memberOf" in person) && !("affiliation" in person) && !("funder" in person), `${pfad}: Person trägt Geburtsdatum, Wohnort oder eine Verbindung zu einer anderen Gesellschaft`);
+    // KI-Kennzeichnung im Datenblock: Hinweis in der Sprache der Seite, auch in der Bildunterschrift, dazu die Herkunft des Bildes.
+    const hinweis = KI_PORTRAIT_HINWEIS[sp];
+    ok(person?.image?.description === hinweis && String(person?.image?.caption ?? "").includes(hinweis) && person?.image?.digitalSourceType === "https://schema.org/TrainedAlgorithmicMediaDigitalSource", `${pfad}: Porträt im Datenblock ohne KI-Hinweis (description/caption „${hinweis}“) oder ohne digitalSourceType`);
+    ok(person?.subjectOf?.["@type"] === "NewsArticle" && person.subjectOf.mentions?.["@id"] === GRUENDER_PERSON_ID, `${pfad}: Presse-Beitrag (subjectOf mit mentions → Person) fehlt`);
+    ok(!/konto|karte|finanzier|account|card|financ/i.test(JSON.stringify(person?.knowsAbout ?? [])), `${pfad}: knowsAbout nennt Konto, Karte oder Finanzierung (der Block nennt Österreich)`);
+    // knowsAbout nur nach der Liste des Faktenblatts (§1 Nr. 11) und Form 5472 — kein Visum, kein Steuerrecht als eigenes Fach.
+    ok(Array.isArray(person?.knowsAbout) && person.knowsAbout.length >= 5 && !/visum|visa|steuerpflicht|tax obligation|einwanderung|immigration/i.test(JSON.stringify(person.knowsAbout)), `${pfad}: knowsAbout geht über die Liste des Faktenblatts hinaus (Visum, Steuerpflichten)`);
+    const org = bloecke.find((x) => x["@id"] === "https://fiaon.com/#organisation");
+    ok(org?.founder?.["@id"] === GRUENDER_PERSON_ID && org?.foundingDate === "2026-07-03", `${pfad}: Firma ohne founder/foundingDate`);
+    // Jedes Fachgebiet ist eine Registerseite (oder eine neue Seite der Runde, E530_NEU_*). Gezeigt werden nur Registerseiten.
+    for (const paar of GRUENDER_FACHGEBIETE) { const z = paar[sp === "de" ? 0 : 1]; ok(registerPfade.has(z) || neu.has(z), `${pfad}: Fachgebiet ${z} ist keine Registerseite (neue Seite der Runde? dann in E530_NEU_${sp.toUpperCase()} nennen)`); }
+    for (const b of g.bloecke) if (b.typ === "verzeichnis") for (const e of b.eintraege) ok(registerPfade.has(e.pfad), `${pfad} [${b.id}]: zeigt ${e.pfad}, das nicht im Register steht`);
+    // Im Vorab-HTML zeigt kein interner Link der Seite ins Leere (Linktext = nackte Adresse hieße: Ziel unbekannt).
+    const artikel = html.match(/<article>[\s\S]*?<\/article>/)?.[0] ?? "";
+    const nackt = [...artikel.matchAll(/<a href="(\/[^"]*)">\1<\/a>/g)].map((m) => m[1]);
+    ok(!nackt.length, `${pfad}: Vorab-HTML verlinkt unbekannte Ziele (${nackt.slice(0, 3).join(", ")})`);
+    for (const w of g.weiter) ok(w === "/" || w === "/en" || registerPfade.has(w), `${pfad}: Weiterlesen ${w} ist keine Seite von FIAON Global`);
+  }
+  // Paare der Fachgebiete: ein Eintrag je Sprache, beide Listen gleich lang.
+  ok(GRUENDER_FACHGEBIETE.every(([de, en]) => de.startsWith("/business/wissen/") && en.startsWith("/en/business/knowledge/")), "Personenseite: ein Fachgebiet zeigt nicht auf einen Ratgeber");
+  // Die Firma nennt ihren Gründer auf jeder Business-Seite (founder → dieselbe @id), Ratgeber der Business-Welt die verantwortliche Person.
+  for (const pfad of ["/", "/en", "/business/kosten", "/business/aus-oesterreich"]) {
+    const org = ld(seitenHtml(pfad) ?? "").find((x) => x["@id"] === "https://fiaon.com/#organisation");
+    ok(org?.founder?.["@id"] === GRUENDER_PERSON_ID && org?.foundingDate === "2026-07-03", `${pfad}: Organisations-Block ohne founder/foundingDate`);
+  }
+  // Die Privat-Linie bleibt, wie sie war (/start nie anfassen): kein founder, kein Wort zur Personenseite im HTML.
+  for (const pfad of ["/start", "/privat", "/preise"]) {
+    const html = seitenHtml(pfad) ?? "";
+    ok(!!html && !html.includes("justin-schwarzott") && !html.includes('"foundingDate"'), `${pfad}: Privat-Seite trägt founder/foundingDate oder einen Verweis auf die Personenseite`);
+  }
+  {
+    const b = ld(seitenHtml("/business/wissen/form-5472") ?? "");
+    const art = b.find((x) => x["@type"] === "Article");
+    ok(art?.accountablePerson?.["@id"] === GRUENDER_PERSON_ID && art?.author?.["@id"] === "https://fiaon.com/#fiaon-global", "/business/wissen/form-5472: Article ohne accountablePerson (oder author ist nicht mehr die Firma)");
+    ok(b.find((x) => x["@id"] === "https://fiaon.com/#fiaon-global")?.founder?.["@id"] === GRUENDER_PERSON_ID, "/business/wissen/form-5472: FIAON Global ohne founder");
+  }
+  // Der Fuß der Business-Welt führt zur Personenseite — sichtbar (i18n/global.ts) und im Vorab-HTML.
+  ok(GLOBAL_FUSS_WOERTER.de.recht.some((r) => r.pfad === GRUENDER_PFAD.de) && GLOBAL_FUSS_WOERTER.en.recht.some((r) => r.pfad === GRUENDER_PFAD.en), "Fuß von FIAON Global: Link zur Personenseite fehlt (i18n/global.ts)");
+  ok((seitenHtml("/business/kosten") ?? "").includes(`href="${GRUENDER_PFAD.de}"`) && (seitenHtml("/en/business/costs") ?? "").includes(`href="${GRUENDER_PFAD.en}"`), "Vorab-HTML: der Business-Fuß verlinkt die Personenseite nicht");
+  const llms = llmsTxt();
+  ok(/^## Wer steht hinter FIAON$/m.test(llms) && llms.includes(`https://fiaon.com${GRUENDER_PFAD.de}`) && /^### Who is behind FIAON$/m.test(llms) && llms.includes(`https://fiaon.com${GRUENDER_PFAD.en}`), "/llms.txt: Abschnitt „Wer steht hinter FIAON“ (DE/EN) mit Link fehlt");
+  // Die Presse-Zeilen des Abschnitts tragen den Namen in derselben Zeile, gleich hinter dem festen Wortlaut mit Link (eine KI
+  // liest die Datei in Stücken; Leitfaden 6.3: „Die Presse“ nur im festen Wortlaut mit Link, kein zweiter Satz damit).
+  const presseZeilen = llms.split("\n").filter((z) => z.includes("diepresse.com") && /^- .*\[(?:Zitiert|Quoted) in Die Presse/.test(z));
+  ok(presseZeilen.length >= 2 && presseZeilen.filter((z) => /^- \[(?:Zitiert|Quoted) in Die Presse [^\]]+\]\(https:\/\/www\.diepresse\.com\/41410319\): Justin Schwarzott /.test(z)).length >= 2, `/llms.txt: Presse-Zeile im Abschnitt „Wer steht hinter FIAON“ ohne den Namen in derselben Zeile (${presseZeilen[0]?.slice(0, 60)})`);
+  // In /llms-full.txt steht die Person gleich nach dem Kopf (DE) bzw. der englischen Überschrift — nicht hinter der Partnerseite.
+  {
+    const voll = llmsFullTxt();
+    const de = voll.indexOf(`URL: https://fiaon.com${GRUENDER_PFAD.de}\n`);
+    const en = voll.indexOf(`URL: https://fiaon.com${GRUENDER_PFAD.en}\n`);
+    const ersteDe = voll.indexOf(`URL: https://fiaon.com${GLOBAL_SEITEN[0].pfad}\n`);
+    const ersteEn = GLOBAL_SEITEN_EN.length ? voll.indexOf(`URL: https://fiaon.com${GLOBAL_SEITEN_EN[0].pfad}\n`) : Infinity;
+    ok(de > 0 && de < ersteDe && en > voll.indexOf("# FIAON Global — full text in English") && en < ersteEn, "/llms-full.txt: die Personenseite steht nicht gleich nach dem Kopf (DE) bzw. der englischen Überschrift");
+  }
+  console.log(`  2 Adressen, ${GRUENDER_FACHGEBIETE.length} Fachgebiete (${GRUENDER_FACHGEBIETE.filter(([de]) => !registerPfade.has(de)).length} davon noch nicht im Register), Datenblock, Fuß und /llms.txt geprüft`);
 }
 
 // ═══ ERGEBNIS ═══════════════════════════════════════════════════════════════

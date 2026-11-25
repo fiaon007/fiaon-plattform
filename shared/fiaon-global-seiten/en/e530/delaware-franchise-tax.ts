@@ -1,5 +1,5 @@
 // ═══════════════════════════════════════════════════════════════════════════
-// FIAON GLOBAL — KNOWLEDGE: DELAWARE FRANCHISE TAX — WITH CALCULATOR (25.11.2026, E-530, FG · 55)
+// FIAON GLOBAL — KNOWLEDGE: DELAWARE FRANCHISE TAX — WITH CALCULATOR (25.11.2026, E-530, FG · 58)
 //
 // Die englische Schwester von ../../e530/delaware-franchise-tax.ts. Hauptsuchwort EN „Delaware franchise tax“ (Titel, H1,
 // Lead, Kurz, mehrere H2); daneben „Delaware franchise tax calculator“, „Delaware franchise tax LLC“, „due date“,
@@ -73,7 +73,7 @@ export const SEITE: GlobalSeite = {
   },
   stand: S,
   erschienen: S,
-  kennung: "FG · 55",
+  kennung: "FG · 58",
   auge: "Knowledge · Delaware taxes",
   h1: "Delaware franchise tax.",
   h1b: "Both methods, due dates and penalties.",

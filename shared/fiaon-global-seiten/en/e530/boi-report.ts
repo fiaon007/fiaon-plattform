@@ -1,5 +1,5 @@
 // ═══════════════════════════════════════════════════════════════════════════
-// FIAON GLOBAL — KNOWLEDGE: BOI REPORT — WHO STILL FILES WITH FINCEN IN 2026 (25.11.2026, E-530, FG · 56)
+// FIAON GLOBAL — KNOWLEDGE: BOI REPORT — WHO STILL FILES WITH FINCEN IN 2026 (25.11.2026, E-530, FG · 59)
 //
 // Die englische Schwester von ../../e530/boi-meldung.ts. Hauptsuchwort EN „BOI report“ (Titel, H1, Lead, Kurz, erste
 // H2); daneben „BOI report deadline“, „BOI reporting requirements 2026“, „BOI report foreign company“, „FinCEN BOI scam“,
@@ -74,7 +74,7 @@ export const SEITE: GlobalSeite = {
   },
   stand: S,
   erschienen: S,
-  kennung: "FG · 56",
+  kennung: "FG · 59",
   auge: "Knowledge · Reporting to FinCEN",
   h1: "The BOI report for your LLC.",
   h1b: "Who still files with FinCEN in 2026.",

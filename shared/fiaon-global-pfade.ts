@@ -93,7 +93,7 @@ export const GLOBAL_EN_PFADE: Record<string, string> = {
   "/business/wissen/nachteile-us-llc": "/en/business/knowledge/us-llc-disadvantages",
   "/business/aus-oesterreich": "/en/business/from-austria",
   "/business/was-ist-fiaon-global": "/en/business/what-is-fiaon-global",
-  // 25.11.2026 (E-530): zehn Ratgeber mit Werkzeug (FG · 54 bis FG · 63).
+  // 25.11.2026 (E-530): zehn Ratgeber mit Werkzeug (FG · 57 bis FG · 66; FG · 54–56 sind die Vertrauens-Seiten aus E-532).
   "/business/wissen/us-llc-fristen": "/en/business/knowledge/us-llc-deadlines",
   "/business/wissen/delaware-franchise-tax": "/en/business/knowledge/delaware-franchise-tax",
   "/business/wissen/boi-meldung": "/en/business/knowledge/boi-report",

@@ -1,5 +1,5 @@
 // ═══════════════════════════════════════════════════════════════════════════
-// WERKZEUG: BOI-PRÜFER — MUSS IHRE GESELLSCHAFT NOCH AN FINCEN MELDEN? (25.11.2026, E-530, FG · 56)
+// WERKZEUG: BOI-PRÜFER — MUSS IHRE GESELLSCHAFT NOCH AN FINCEN MELDEN? (25.11.2026, E-530, FG · 59)
 // Seite: /business/wissen/boi-meldung · /en/business/knowledge/boi-report. Anleitung: ./kern.ts (Kopf), Muster:
 // ./delaware-franchise-tax.ts.
 //

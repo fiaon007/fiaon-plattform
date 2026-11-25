@@ -1,5 +1,5 @@
 // ═══════════════════════════════════════════════════════════════════════════
-// FIAON GLOBAL — WISSEN: BOI REPORT LLC — WER 2026 NOCH AN FINCEN MELDET (25.11.2026, E-530, FG · 56)
+// FIAON GLOBAL — WISSEN: BOI REPORT LLC — WER 2026 NOCH AN FINCEN MELDET (25.11.2026, E-530, FG · 59)
 //
 // Hauptsuchwort „BOI Report LLC“ (Titel, H1, Lead, Kurz, erste H2); daneben „boi report wyoming“, „boi llc deadline“,
 // „boi reporting requirements“, „BOI-Meldung“, „FinCEN Betrug“ (Recherche E-530 themen.md, Nr. 8). Werkzeug: BOI-Prüfer
@@ -89,7 +89,7 @@ export const SEITE: GlobalSeite = {
   },
   stand: S,
   erschienen: S,
-  kennung: "FG · 56",
+  kennung: "FG · 59",
   auge: "Wissen · Meldung an FinCEN",
   h1: "Der BOI Report für die LLC.",
   h1b: "Wer 2026 noch an FinCEN meldet.",

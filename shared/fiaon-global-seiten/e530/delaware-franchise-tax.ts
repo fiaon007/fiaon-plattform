@@ -1,5 +1,5 @@
 // ═══════════════════════════════════════════════════════════════════════════
-// FIAON GLOBAL — WISSEN: DELAWARE FRANCHISE TAX — MIT RECHNER (25.11.2026, E-530, FG · 55)
+// FIAON GLOBAL — WISSEN: DELAWARE FRANCHISE TAX — MIT RECHNER (25.11.2026, E-530, FG · 58)
 //
 // Hauptsuchwort „Delaware Franchise Tax“ (Titel, H1, Lead, Kurz, mehrere H2); daneben „delaware franchise tax rechner“
 // (berechnen), „delaware franchise tax llc“, „assumed par value capital method“, „authorized shares method“, „due date“
@@ -142,7 +142,7 @@ export const SEITE: GlobalSeite = {
   },
   stand: S,
   erschienen: S,
-  kennung: "FG · 55",
+  kennung: "FG · 58",
   auge: "Wissen · Steuern in Delaware",
   h1: "Delaware Franchise Tax.",
   h1b: "Beide Rechenwege, Fälligkeit und Verzug.",

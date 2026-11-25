@@ -1,5 +1,5 @@
 // ═══════════════════════════════════════════════════════════════════════════
-// FIAON GLOBAL — KNOWLEDGE: E-2 VISA INVESTMENT AMOUNT — WITH CALCULATOR (25.11.2026, E-530, FG · 63)
+// FIAON GLOBAL — KNOWLEDGE: E-2 VISA INVESTMENT AMOUNT — WITH CALCULATOR (25.11.2026, E-530, FG · 66)
 //
 // Die englische Schwester von ../../e530/e2-visum-investitionssumme.ts. Hauptsuchwort EN „E-2 visa investment amount“
 // (Titel, Beschreibung, Lead, erste H2, Werkzeug-H2); daneben „E-2 visa minimum investment“, „substantial investment“,
@@ -68,7 +68,7 @@ export const SEITE: GlobalSeite = {
   },
   stand: S,
   erschienen: S,
-  kennung: "FG · 63",
+  kennung: "FG · 66",
   auge: "Knowledge · US investor visa",
   h1: "The E-2 visa investment amount.",
   h1b: "What is enough, what counts and what the consulate checks.",

@@ -76,12 +76,13 @@ import "@/styles/global.css";
 import "@/styles/global-seiten.css";
 import "@/styles/global-grafik.css";
 import "@/styles/global-apple.css";
+import { Pfeil } from "@/components/site/global-seite/Pfeil";
 
 const ROEMISCH = ["I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X", "XI", "XII", "XIII", "XIV", "XV"];
 
-export function Pfeil({ groesse = 15 }: { groesse?: number }) {
-  return <svg width={groesse} height={groesse} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg>;
-}
+// E-530 (25.11.2026): Der Pfeil steht in einer eigenen kleinen Datei — die Anzeigen-Landingpage holt ihn von dort, ohne diesen
+// Chunk (Register + Werkzeuge) zu laden. Hier bleibt er für die Seite selbst und als Weitergabe für ältere Importe.
+export { Pfeil };
 
 type Sp = "de" | "en";
 const datumIn = (iso: string, sp: Sp) => new Date(`${iso}T12:00:00`).toLocaleDateString(sp === "en" ? "en-GB" : "de-DE", { day: "numeric", month: "long", year: "numeric" });
@@ -753,8 +754,10 @@ function Baustein({ b, nr, seite, sp, land, begriffe, onGespraech, randUnten = f
       );
     default: {
       // E-530: Wächter für alle Bausteine — ein neuer Typ ohne Fall hier ist ein Fehler für tsc, nicht still eine leere Stelle.
+      // Zur Laufzeit (etwa ein unbekannter Typ aus der Redaktion) bleibt die Stelle leer, statt dass React an einem Objekt abstürzt.
       const nie: never = b;
-      return nie;
+      void nie;
+      return null;
     }
   }
 }

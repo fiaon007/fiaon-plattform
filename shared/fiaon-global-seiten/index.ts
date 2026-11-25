@@ -2,7 +2,7 @@
 // FIAON GLOBAL — DAS REGISTER DER UNTERSEITEN (19.09.2026, E-191)
 // Eine Liste, aus der Seite, Menü, SEO-Tabelle, FAQ und Prüfstände lesen.
 // ═══════════════════════════════════════════════════════════════════════════
-import type { GlobalBlock, GlobalLandingpage, GlobalSeite } from "./typen";
+import type { GlobalBlock, GlobalSeite } from "./typen";
 import { globalMenuePunkt } from "../fiaon-global-menue";
 import { LEISTUNGEN } from "./leistungen";
 import { PREISE_UND_ABLAUF } from "./preise";
@@ -14,13 +14,13 @@ import { WISSEN_GRUENDUNG } from "./wissen-gruendung";
 import { WISSEN_KONTO_KARTEN } from "./wissen-konto-karten";
 import { WISSEN_FINANZIERUNG } from "./wissen-finanzierung";
 import { WISSEN_E439, AUS_OESTERREICH_SEITE, WAS_IST_FIAON_GLOBAL_SEITE } from "./wissen-e439";
-// 25.11.2026 (E-530): zehn Ratgeber mit Werkzeug (FG · 54 bis FG · 63).
+// 25.11.2026 (E-530): zehn Ratgeber mit Werkzeug (FG · 57 bis FG · 66; FG · 54–56 sind die Vertrauens-Seiten aus E-532).
 import { WISSEN_E530 } from "./wissen-e530";
 import { PARTNER_SEITE } from "./partner";
 // 25.11.2026 (E-532): Erfahrungen, Mandate und Referenzen, Presse — die Vertrauens-Seiten neben /ist-fiaon-serioes.
 import { VERTRAUEN_E532 } from "./vertrauen-e532";
 import { PRIVAT_SEITE } from "./privat";
-import { LANDINGPAGES } from "./landingpages";
+import { LANDINGPAGES, globalLandingpage } from "./landingpages";
 import { fragenSeite, fragenSeiteEn } from "./fragen";
 // E-530 (25.11.2026): der Baustein „werkzeug“ — Klartext des Beispiel-Ergebnisses für Vorrenderer und /llms-full.txt.
 import { werkzeugAlsText } from "./werkzeuge";
@@ -46,7 +46,7 @@ export * from "./typen";
 const OHNE_FRAGEN: GlobalSeite[] = [...LEISTUNGEN, WAS_IST_FIAON_GLOBAL_SEITE, ...KOSTEN, ...PREISE_UND_ABLAUF, ...ZIELGRUPPEN, AUS_OESTERREICH_SEITE, PRIVAT_SEITE, ...STAATEN, ...WISSEN, ...WISSEN_GRUENDUNG, ...WISSEN_KONTO_KARTEN, ...WISSEN_FINANZIERUNG, ...WISSEN_E439, ...WISSEN_E530, PARTNER_SEITE, ...VERTRAUEN_E532];
 
 export const GLOBAL_SEITEN: GlobalSeite[] = [...OHNE_FRAGEN, fragenSeite(OHNE_FRAGEN)];
-export { LANDINGPAGES };
+export { LANDINGPAGES, globalLandingpage };
 
 /**
  * Die englischen Unterseiten (24.09.2026, E-234) — eine EIGENE Liste, in derselben Reihenfolge wie die
@@ -58,15 +58,11 @@ const OHNE_FRAGEN_EN: GlobalSeite[] = [...LEISTUNGEN_EN, WAS_IST_FIAON_GLOBAL_SE
 export const GLOBAL_SEITEN_EN: GlobalSeite[] = OHNE_FRAGEN_EN.length ? [...OHNE_FRAGEN_EN, fragenSeiteEn(OHNE_FRAGEN_EN)] : [];
 
 const NACH_PFAD = new Map([...GLOBAL_SEITEN, ...GLOBAL_SEITEN_EN].map((s) => [s.pfad, s]));
-const LP_NACH_PFAD = new Map(LANDINGPAGES.map((s) => [s.pfad, s]));
 
 const norm = (pfad: string) => (pfad.split("?")[0].split("#")[0].replace(/\/+$/, "") || "/").toLowerCase();
 
 export function globalSeite(pfad: string): GlobalSeite | null {
   return NACH_PFAD.get(norm(pfad)) ?? null;
-}
-export function globalLandingpage(pfad: string): GlobalLandingpage | null {
-  return LP_NACH_PFAD.get(norm(pfad)) ?? null;
 }
 
 export { globalMenue, GLOBAL_MENUE_GRUPPEN, globalMenuePunkt } from "../fiaon-global-menue";

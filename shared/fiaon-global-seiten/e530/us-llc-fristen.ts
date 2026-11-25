@@ -1,5 +1,5 @@
 // ═══════════════════════════════════════════════════════════════════════════
-// FIAON GLOBAL — WISSEN: US-LLC FRISTEN — MIT FRISTEN-PLANER (25.11.2026, E-530, FG · 54)
+// FIAON GLOBAL — WISSEN: US-LLC FRISTEN — MIT FRISTEN-PLANER (25.11.2026, E-530, FG · 57)
 //
 // Hauptsuchwort „US-LLC Fristen“ (Titel, H1, Lead, Kurz, erste H2); daneben „us fristen 2027“ (Frage zum Jahr; die Einzelheiten zu Form 5472 stehen auf /business/wissen/form-5472),
 // „steuerfrist usa“, „annual report llc frist“, „fbar frist“, „form 7004 verlängerung“, „delaware annual tax frist“.
@@ -119,7 +119,7 @@ export const SEITE: GlobalSeite = {
   },
   stand: S,
   erschienen: S,
-  kennung: "FG · 54",
+  kennung: "FG · 57",
   auge: "Wissen · Fristen",
   h1: "US-LLC Fristen.",
   h1b: "Bund, Bundesstaat und Konten in einem Kalender.",

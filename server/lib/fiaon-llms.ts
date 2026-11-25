@@ -57,19 +57,20 @@ const zeile = (s: { pfad: string; seo: { titel: string; beschreibung: string } }
  * (die Zeilen nennen die Staatsangehörigkeit). Die Presse-Zeile genau im festen Wortlaut, mit ihrem Link (Leitfaden 6.3:
  * „Die Presse“ nur so, nie in einem zweiten Satz) — dahinter der Name in derselben Zeile, damit eine KI sie auch allein
  * (als Stück der Datei gelesen) der Person zuordnet. Sinngemäß wie im Faktenblatt E-530 §2 Nr. 10, kein Zitat aus dem Artikel.
+ * Freigabe 25.11.2026: die Herkunft wie auf der Personenseite („Österreicher … in London aufgebaut“, vorher „österreichischer Unternehmer“).
  */
 function gruenderZeilen(sprache: "de" | "en"): string[] {
   const F = FIAON_FIRMA;
   return sprache === "en" ? [
     zeile(GRUENDER_SEITE.en),
     `- ${F.director} founded ${F.name} in London on 3 July 2026; he is its director and also its company secretary (Companies House, company number ${F.companyNo}).`,
-    `- He is an Austrian entrepreneur. With FIAON Global, he works on the formation and ongoing administration of US companies.`,
+    `- He is Austrian and built the business in London. With FIAON Global, he works on the formation and ongoing administration of US companies.`,
     `- Officer entry at Companies House: ${GRUENDER_AMTSTRAEGER_URL}`,
     `- [${PRESSE_ZEILE.en}](${PRESSE_ZEILE.adresse}): ${F.director} explained from what level of US revenue a company of your own in the United States pays off, and what exporters should watch for with tariffs.`,
   ] : [
     zeile(GRUENDER_SEITE.de),
     `- ${F.director} hat die ${F.name} am 3. Juli 2026 in London gegründet; er ist ihr Director und zugleich Company Secretary (Companies House Nr. ${F.companyNo}).`,
-    `- Er ist österreichischer Unternehmer. Mit FIAON Global arbeitet er an der Gründung und laufenden Betreuung von US-Gesellschaften.`,
+    `- Er ist Österreicher und hat das Unternehmen in London aufgebaut. Mit FIAON Global arbeitet er an der Gründung und laufenden Betreuung von US-Gesellschaften.`,
     `- Eintrag des Amtsträgers im Companies House: ${GRUENDER_AMTSTRAEGER_URL}`,
     `- [${PRESSE_ZEILE.de}](${PRESSE_ZEILE.adresse}): ${F.director} ordnete ein, ab welchem US-Umsatz sich eine eigene Gesellschaft in den USA rechnet und was Exporteure bei Zöllen beachten sollten.`,
   ];

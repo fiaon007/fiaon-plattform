@@ -19,6 +19,11 @@
 // Nachbesserung nach der Doppelprüfung (25.11.2026): „Im Register nachprüfen“ verspricht nur noch, was das Register zeigt
 // (Ämter, Gesellschaft, Gründungstag, Staatsangehörigkeit, Identität) — vorher „Jede Angabe dieser Seite steht im Register“.
 // Feste Sätze (S3, S8, S10, PRODUKTNAME, Presse-Zeile) kommen aus shared/fiaon-global-saetze.ts — hier nicht getippt.
+// Freigabe Justin 25.11.2026 (E-530): „Text ja, KI-Porträt erstmal, österreichisch bleibt drin und besser beschrieben“. Darum
+// nach 06_Marketing/2026-11-25_E-530_Gruenderseite_Text_zur_Freigabe.md („Neu nach deiner Antwort“) vier Stellen neu, DE und EN:
+// „Auf einen Blick“ Herkunft (vorher „Staatsangehörigkeit: österreichisch“), „Kurz beantwortet“ (vorher „Er ist österreichischer
+// Unternehmer.“), Kurzprofil Absatz 2 (vorher „… ist österreichischer Unternehmer.“) und die Frage „Woher kommt …?“ (neu).
+// Nur Register-Fakten, kein Wohnort; Österreich nie als Markt von FIAON Global und nie neben Konto, Karte oder Finanzierung.
 // ═══════════════════════════════════════════════════════════════════════════
 import type { GlobalSeite } from "./fiaon-global-seiten/typen";
 import { FIAON_FIRMA as F } from "./fiaon-firma";
@@ -112,15 +117,15 @@ const de: GlobalSeite = {
     ["Register", `Companies House (England und Wales), Nr. ${F.companyNo}`],
     ["Im Amt seit", "3. Juli 2026, dem Tag der Gründung"],
     ["Identität", "vom Companies House bestätigt"],
-    ["Staatsangehörigkeit", "österreichisch"],
+    ["Herkunft", "Österreicher — die österreichische Staatsangehörigkeit steht im Register"],
   ],
-  kurz: `${F.director} ist Gründer und Director der ${F.name} mit Sitz in London, eingetragen im Companies House unter Nr. ${F.companyNo}; zugleich ist er ihr Company Secretary. Er ist österreichischer Unternehmer. Mit FIAON Global gründet die ${F.name} US-Gesellschaften für Unternehmer aus Deutschland und der Schweiz und betreut sie laufend. Seine Ämter und die Angaben zur Gesellschaft können Sie im britischen Register selbst nachprüfen.`,
+  kurz: `${F.director} ist Gründer und Director der ${F.name} mit Sitz in London, eingetragen im Companies House unter Nr. ${F.companyNo}; zugleich ist er ihr Company Secretary. Er ist Österreicher und hat das Unternehmen in London aufgebaut. Mit FIAON Global gründet die ${F.name} US-Gesellschaften für Unternehmer aus Deutschland und der Schweiz und betreut sie laufend. Seine Ämter und die Angaben zur Gesellschaft können Sie im britischen Register selbst nachprüfen.`,
   bloecke: [
     {
       typ: "text", id: "profil", h2: "Kurzprofil",
       absaetze: [
         `${F.director} hat die ${F.name} am 3. Juli 2026 in London gegründet. Seitdem führt er die Gesellschaft als Director; zugleich ist er ihr Company Secretary. Beide Funktionen stehen im öffentlichen Register des Companies House, das auch vermerkt, dass es seine Identität bestätigt hat.`,
-        `${F.director} ist österreichischer Unternehmer. Mit der ${F.name} hat er FIAON Global aufgebaut, die Unternehmensberatung für die eigene Gesellschaft in den USA. Sein Arbeitsgebiet reicht von der Wahl des Bundesstaats über die US-Steuernummern EIN und ITIN bis zur Form 5472 und den übrigen jährlichen Pflichten einer US-LLC.`,
+        `${F.director} ist Österreicher und Unternehmer. Als Österreicher spricht er mit seinen Klienten aus Deutschland und der Schweiz dieselbe Sprache — im Wortsinn und im Geschäftsalltag. Mit der ${F.name} hat er FIAON Global aufgebaut, die Unternehmensberatung für die eigene Gesellschaft in den USA. Sein Arbeitsgebiet reicht von der Wahl des Bundesstaats über die US-Steuernummern EIN und ITIN bis zur Form 5472 und den übrigen jährlichen Pflichten einer US-LLC.`,
       ],
     },
     {
@@ -180,6 +185,7 @@ const de: GlobalSeite = {
   ],
   fragen: [
     { f: `Wer ist ${F.director}?`, a: `${F.director} ist Gründer und Director der ${F.name} in London, eingetragen im Companies House unter Nr. ${F.companyNo}, und zugleich ihr Company Secretary. Er ist österreichischer Unternehmer und arbeitet mit FIAON Global an US-Gesellschaften für Unternehmer aus Deutschland und der Schweiz.` },
+    { f: `Woher kommt ${F.director}?`, a: `${F.director} ist Österreicher; seine österreichische Staatsangehörigkeit vermerkt auch das Companies House. Die ${F.name} hat er in London gegründet; mit FIAON Global arbeitet er für Unternehmer aus Deutschland und der Schweiz.` },
     { f: `Welche Funktion hat ${F.director} bei der ${F.name}?`, a: "Seit der Gründung am 3. Juli 2026 ist er Director und Company Secretary der Gesellschaft. Beide Funktionen stehen im öffentlichen Register des Companies House." },
     { f: `Wo kann ich die Ämter von ${F.director} nachprüfen?`, a: `Im Companies House, dem amtlichen Register für England und Wales: Dort stehen seine Ämter, die Gesellschaft und seine Staatsangehörigkeit. Die Seite der ${F.name} und die Seite des Amtsträgers sind ohne Anmeldung einsehbar; die Verweise stehen oben unter „Im Register nachprüfen“.` },
     { f: `Woran arbeitet ${F.director}?`, a: "An FIAON Global, der Gründung und laufenden Betreuung von US-Gesellschaften: von der Wahl des Bundesstaats über EIN und ITIN bis zur Form 5472 und den jährlichen Meldungen einer US-LLC, dazu am Markteintritt in die USA." },
@@ -206,15 +212,15 @@ const en: GlobalSeite = {
     ["Register", `Companies House (England and Wales), No. ${F.companyNo}`],
     ["In office since", "3 July 2026, the date of incorporation"],
     ["Identity", "verified by Companies House"],
-    ["Nationality", "Austrian"],
+    ["Background", "Austrian — his Austrian nationality is on the register"],
   ],
-  kurz: `${F.director} is the founder and director of ${F.name}, based in London and registered with Companies House under number ${F.companyNo}; he is also its company secretary. He is an Austrian entrepreneur. With FIAON Global, ${F.name} forms US companies for business owners from Germany and Switzerland and administers them on an ongoing basis. You can check his roles and the company details yourself on the UK register.`,
+  kurz: `${F.director} is the founder and director of ${F.name}, based in London and registered with Companies House under number ${F.companyNo}; he is also its company secretary. He is Austrian and built the business in London. With FIAON Global, ${F.name} forms US companies for business owners from Germany and Switzerland and administers them on an ongoing basis. You can check his roles and the company details yourself on the UK register.`,
   bloecke: [
     {
       typ: "text", id: "profil", h2: "Profile",
       absaetze: [
         `${F.director} founded ${F.name} in London on 3 July 2026. He has led the company as its director ever since and is also its company secretary. Both roles are on the public register at Companies House, which also records that it has verified his identity.`,
-        `${F.director} is an Austrian entrepreneur. With ${F.name}, he built FIAON Global, the business consultancy for a company of your own in the United States. His field runs from choosing the state and the US tax numbers EIN and ITIN to Form 5472 and the other annual obligations of a US LLC.`,
+        `${F.director} is an Austrian entrepreneur. As an Austrian, he speaks the same language as his clients from Germany and Switzerland — literally and in day-to-day business. With ${F.name}, he built FIAON Global, the business consultancy for a company of your own in the United States. His field runs from choosing the state and the US tax numbers EIN and ITIN to Form 5472 and the other annual obligations of a US LLC.`,
       ],
     },
     {
@@ -272,6 +278,7 @@ const en: GlobalSeite = {
   ],
   fragen: [
     { f: `Who is ${F.director}?`, a: `${F.director} is the founder and director of ${F.name} in London, registered with Companies House under number ${F.companyNo}, and also its company secretary. He is an Austrian entrepreneur and works with FIAON Global on US companies for business owners from Germany and Switzerland.` },
+    { f: `Where is ${F.director} from?`, a: `${F.director} is Austrian; Companies House also records his Austrian nationality. He founded ${F.name} in London, and with FIAON Global he works for business owners from Germany and Switzerland.` },
     { f: `What is ${F.director}’s role at ${F.name}?`, a: "Since incorporation on 3 July 2026, he has been the company’s director and company secretary. Both roles are on the public register at Companies House." },
     { f: `Where can I check ${F.director}’s roles?`, a: `At Companies House, the official register for England and Wales, which shows his roles, the company and his nationality. The pages of ${F.name} and of the officer are open without signing in; the links are above under “Check the register”.` },
     { f: `What does ${F.director} work on?`, a: "On FIAON Global, the formation and ongoing administration of US companies: from choosing the state and the EIN and ITIN to Form 5472 and the annual filings of a US LLC, as well as market entry into the United States." },
@@ -291,7 +298,7 @@ export const GRUENDER_SEITE = { de, en } as const;
 // Nachbesserung 25.11.2026: knowsAbout genau nach der Liste des Faktenblatts (§1 Nr. 11: Gründung LLC/Corporation, EIN, ITIN,
 // Registered Agent, Markteintritt aus dem deutschsprachigen Raum, US-Tochter für Exporteure) und Form 5472 (Teil jedes
 // Mandats). Vorher auch „E-2-Visum“ und „US-Steuerpflichten einer LLC“ — das las sich wie eigenes Einwanderungs- und
-// Steuerrecht, obwohl Recht und Steuern bei Partnern liegen (S8). Die Liste wartet auf Justins Ja (Faktenblatt §7).
+// Steuerrecht, obwohl Recht und Steuern bei Partnern liegen (S8). Freigegeben von Justin am 25.11.2026 (E-530).
 const [VORNAME, ...NACHNAME] = F.director.split(" ");
 const THEMEN = {
   de: ["Gründung von US-Gesellschaften (LLC und Corporation)", "Employer Identification Number (EIN)",

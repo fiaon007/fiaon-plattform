@@ -1,5 +1,5 @@
 // ═══════════════════════════════════════════════════════════════════════════
-// WERKZEUG: LAUFENDE JAHRESKOSTEN EINER US-LLC, JAHR 1 BIS 3 (25.11.2026, E-530, FG · 62)
+// WERKZEUG: LAUFENDE JAHRESKOSTEN EINER US-LLC, JAHR 1 BIS 3 (25.11.2026, E-530, FG · 65)
 // Anleitung: ./kern.ts · Muster: ./delaware-franchise-tax.ts · Seite: ../e530/us-llc-laufende-kosten.ts (+ EN-Schwester)
 //
 // Was es rechnet: Für einen Bundesstaat (Delaware, Wyoming, Florida, Nevada, Texas, Kalifornien) und den Tag der Gründung

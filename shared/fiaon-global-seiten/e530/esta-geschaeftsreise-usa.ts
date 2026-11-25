@@ -1,5 +1,5 @@
 // ═══════════════════════════════════════════════════════════════════════════
-// FIAON GLOBAL — WISSEN: ESTA GESCHÄFTSREISE — WAS GRÜNDER IN DEN USA DÜRFEN (25.11.2026, E-530, FG · 60)
+// FIAON GLOBAL — WISSEN: ESTA GESCHÄFTSREISE — WAS GRÜNDER IN DEN USA DÜRFEN (25.11.2026, E-530, FG · 63)
 //
 // Hauptsuchwort „ESTA Geschäftsreise“ (Titel, H1, Lead, erste H2); daneben „ESTA arbeiten USA“, „ESTA erlaubte
 // Tätigkeiten“, „B1 Visum USA Voraussetzungen“, „ESTA Kosten 2026“, „ESTA Gültigkeit“, „ESTA Messe“, „Firma in USA
@@ -88,7 +88,7 @@ export const SEITE: GlobalSeite = {
   },
   stand: S,
   erschienen: S,
-  kennung: "FG · 60",
+  kennung: "FG · 63",
   auge: "Wissen · Einreise in die USA",
   h1: "Die ESTA Geschäftsreise in die USA.",
   h1b: "Was Gründer dürfen und wann ein Visum nötig ist.",
@@ -164,7 +164,7 @@ export const SEITE: GlobalSeite = {
     {
       typ: "text", id: "beantragen", h2: "ESTA beantragen: Gebühr, Gültigkeit und Voraussetzungen",
       absaetze: [
-        `Die ESTA beantragen Sie online auf esta.cbp.dhs.gov, der Seite der Grenzbehörde CBP. Seit der Umstellung am ${GEB_SEIT} kostet sie ${GEB}; vorher waren es ${GEB_ALT}. Die Gebühr hat zwei Teile: ${BEARB} für die Bearbeitung zahlt jeder Antragsteller, ${GENEHM} kommen bei Genehmigung dazu, davon ${u(Z.reiseFoerderung.wert)} zur Förderung des Reiseverkehrs und ${u(Z.staatsFonds.wert)} für den allgemeinen Haushalt des US-Finanzministeriums. Wird der Antrag abgelehnt, bleibt es bei ${BEARB}. Bezahlt wird mit Kredit- oder Debitkarte oder über PayPal. Für die Bearbeitung und den Anteil für den Haushalt nennt das Gesetz PL 119-21 Mindestbeträge; spätere Anpassungen sind daher möglich.`,
+        `Die ESTA beantragen Sie online auf esta.cbp.dhs.gov, der Seite der Grenzbehörde CBP. Seit der Umstellung am ${GEB_SEIT} kostet sie ${GEB}; vorher waren es ${GEB_ALT}. Die Gebühr hat zwei Teile: ${BEARB} für die Bearbeitung zahlt jeder Antragsteller, ${GENEHM} kommen bei Genehmigung dazu, davon ${u(Z.reiseFoerderung.wert)} zur Förderung des Reiseverkehrs und ${u(Z.staatsFonds.wert)} für den allgemeinen Haushalt des US-Finanzministeriums. Wird der Antrag abgelehnt, bleibt es bei ${BEARB}. Bezahlt wird online bei der Antragstellung. Für die Bearbeitung und den Anteil für den Haushalt nennt das Gesetz PL 119-21 Mindestbeträge; spätere Anpassungen sind daher möglich.`,
         `Eine genehmigte ESTA gilt ${JAHRE} Jahre ab Genehmigung, höchstens bis zum Ablauf Ihres Reisepasses, und in dieser Zeit für mehrere Reisen. Eine neue ESTA brauchen Sie mit einem neuen Pass, einem neuen Namen, einer neuen Staatsangehörigkeit oder wenn sich eine Antwort auf die Ja-Nein-Fragen des Antrags ändert. Läuft die ESTA während Ihres Aufenthalts ab, berührt das Ihre Ausreise nicht. Ein Abstecher nach Kanada, Mexiko oder auf eine nahe Insel wie die Bahamas beginnt die ${TAGE} Tage nicht neu: Danach lässt CBP Sie nur für den Rest der ersten Zulassung wieder ein (8 CFR 217.3(b)). Das Ausfüllen dauert laut CBP im Schnitt ${w(Z.ausfuellMinuten.wert)} Minuten. Die Behörden raten, den Antrag zu stellen, sobald die Reise geplant ist, möglichst vor dem Kauf der Flugtickets.`,
       ],
       punkte: [

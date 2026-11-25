@@ -1,5 +1,5 @@
 // ═══════════════════════════════════════════════════════════════════════════
-// FIAON GLOBAL — KNOWLEDGE: THE W-8BEN-E FORM (25.11.2026, E-530, FG · 58)
+// FIAON GLOBAL — KNOWLEDGE: THE W-8BEN-E FORM (25.11.2026, E-530, FG · 61)
 //
 // Die englische Schwester von ../../e530/w-8ben-e-formular.ts. Hauptsuchwort EN „W-8BEN-E form“ (Titel vorn, H1, erster
 // Satz des Leads, eine H2); daneben “how to fill out W-8BEN-E”, “W-8BEN vs W-8BEN-E”, “W-8BEN-E line 14b”.
@@ -68,7 +68,7 @@ export const SEITE: GlobalSeite = {
   },
   stand: S,
   erschienen: S,
-  kennung: "FG · 58",
+  kennung: "FG · 61",
   auge: "Knowledge · US tax forms",
   h1: "The W-8BEN-E form.",
   h1b: "Line by line, with a form finder.",

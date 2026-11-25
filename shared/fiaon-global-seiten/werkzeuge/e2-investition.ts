@@ -1,5 +1,5 @@
 // ═══════════════════════════════════════════════════════════════════════════
-// WERKZEUG: E2 VISUM — RECHNER FÜR DIE INVESTITIONSSUMME (25.11.2026, E-530, FG · 63)
+// WERKZEUG: E2 VISUM — RECHNER FÜR DIE INVESTITIONSSUMME (25.11.2026, E-530, FG · 66)
 // Anleitung: ./kern.ts · Muster: ./delaware-franchise-tax.ts · Seite: ../e530/e2-visum-investitionssumme.ts
 //
 // Was es rechnet (Orientierung, nie Zusage — über das Visum entscheidet allein das US-Konsulat):

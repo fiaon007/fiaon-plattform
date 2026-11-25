@@ -1,5 +1,5 @@
 // ═══════════════════════════════════════════════════════════════════════════
-// WERKZEUG: ESTA, B-1 ODER ARBEITSVISUM? DER PRÜFER FÜR GESCHÄFTSREISEN IN DIE USA (25.11.2026, E-530, FG · 60)
+// WERKZEUG: ESTA, B-1 ODER ARBEITSVISUM? DER PRÜFER FÜR GESCHÄFTSREISEN IN DIE USA (25.11.2026, E-530, FG · 63)
 // Seite: /business/wissen/esta-geschaeftsreise-usa · /en/business/knowledge/esta-business-travel-usa.
 // Anleitung: ./kern.ts (Kopf), Muster: ./delaware-franchise-tax.ts.
 //

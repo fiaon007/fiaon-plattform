@@ -1,7 +1,7 @@
 // ═══════════════════════════════════════════════════════════════════════════
 // FIAON GLOBAL — THE TEN GUIDES WITH A TOOL, IN ENGLISH (25.11.2026, E-530)
 // Je Seite eine Datei in en/e530/, gleich gebaut wie die deutsche Schwester (gleiche Bausteine, ids, Werkzeug, Quellen).
-// Reihenfolge wie WISSEN_E530 (FG · 54 bis FG · 63).
+// Reihenfolge wie WISSEN_E530 (FG · 57 bis FG · 66).
 // ═══════════════════════════════════════════════════════════════════════════
 import type { GlobalSeite } from "../typen";
 import { SEITE as US_LLC_FRISTEN_EN } from "./e530/us-llc-deadlines";

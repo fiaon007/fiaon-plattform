@@ -1,5 +1,5 @@
 // ═══════════════════════════════════════════════════════════════════════════
-// FIAON GLOBAL — WISSEN: US-STEUERNUMMER (TIN) — EIN, ITIN ODER SSN (25.11.2026, E-530, FG · 57)
+// FIAON GLOBAL — WISSEN: US-STEUERNUMMER (TIN) — EIN, ITIN ODER SSN (25.11.2026, E-530, FG · 60)
 //
 // Hauptsuchwort „US Steuernummer“ (Titel, H1, Lead, Kurz). Nebensuchwörter aus recherche/themen.md Nr. 4 und der
 // Search Console (bestand.md): „us steuernummer beantragen“, „us tin beantragen“, „amerikanische tin beantragen“,
@@ -55,7 +55,7 @@ export const SEITE: GlobalSeite = {
   },
   stand: S,
   erschienen: S,
-  kennung: "FG · 57",
+  kennung: "FG · 60",
   auge: "Wissen · Steuernummern USA",
   h1: "Die US-Steuernummer.",
   h1b: "EIN, ITIN oder SSN — welche Sie brauchen.",

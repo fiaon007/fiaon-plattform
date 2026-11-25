@@ -1,5 +1,5 @@
 // ═══════════════════════════════════════════════════════════════════════════
-// FIAON GLOBAL — KNOWLEDGE: US LLC ANNUAL COSTS — WITH A CALCULATOR FOR YEARS 1 TO 3 (25.11.2026, E-530, FG · 62)
+// FIAON GLOBAL — KNOWLEDGE: US LLC ANNUAL COSTS — WITH A CALCULATOR FOR YEARS 1 TO 3 (25.11.2026, E-530, FG · 65)
 //
 // Die englische Schwester von ../../e530/us-llc-laufende-kosten.ts. Hauptsuchwort EN „US LLC annual costs“ (Titel, H1, Lead,
 // Kurz, erste H2); daneben „LLC annual fees by state“, „registered agent cost per year“, „Form 5472 cost“, „Delaware/
@@ -77,7 +77,7 @@ export const SEITE: GlobalSeite = {
   },
   stand: S,
   erschienen: S,
-  kennung: "FG · 62",
+  kennung: "FG · 65",
   auge: "Knowledge · Running costs",
   h1: "US LLC annual costs.",
   h1b: "Years 1 to 3, six states compared.",

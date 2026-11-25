@@ -1,5 +1,5 @@
 // ═══════════════════════════════════════════════════════════════════════════
-// FIAON GLOBAL — WISSEN: MARKTEINTRITT USA KOSTEN — MIT RECHNER (25.11.2026, E-530, FG · 61)
+// FIAON GLOBAL — WISSEN: MARKTEINTRITT USA KOSTEN — MIT RECHNER (25.11.2026, E-530, FG · 64)
 //
 // Hauptsuchwort „Markteintritt USA Kosten“ (Titel, H1, Lead, Kurz, mehrere H2); daneben „Kapitalbedarf USA“,
 // „Lohnnebenkosten USA“ / „Lohnnebenkosten USA Arbeitgeber“ (Themenliste Nr. 11 als Baustein), „Tochtergesellschaft USA
@@ -146,7 +146,7 @@ export const SEITE: GlobalSeite = {
   },
   stand: S,
   erschienen: S,
-  kennung: "FG · 61",
+  kennung: "FG · 64",
   auge: "Wissen · Kosten und Kapitalbedarf",
   h1: "Markteintritt USA: Kosten und Kapitalbedarf.",
   h1b: "Budget je Monat, in Dollar und Euro.",

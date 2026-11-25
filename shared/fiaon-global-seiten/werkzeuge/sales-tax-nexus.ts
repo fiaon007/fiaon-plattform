@@ -1,5 +1,5 @@
 // ═══════════════════════════════════════════════════════════════════════════
-// WERKZEUG: SALES-TAX-NEXUS-PRÜFER — AMPEL JE BUNDESSTAAT (25.11.2026, E-530, FG · 59)
+// WERKZEUG: SALES-TAX-NEXUS-PRÜFER — AMPEL JE BUNDESSTAAT (25.11.2026, E-530, FG · 62)
 // Seite: /business/wissen/sales-tax-usa · /en/business/knowledge/us-sales-tax. Anleitung: ./kern.ts (Kopf), Muster:
 // ./delaware-franchise-tax.ts.
 //

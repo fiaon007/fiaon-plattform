@@ -1,5 +1,5 @@
 // ═══════════════════════════════════════════════════════════════════════════
-// FIAON GLOBAL — KNOWLEDGE: US LLC DEADLINES — WITH DEADLINE PLANNER (25.11.2026, E-530, FG · 54)
+// FIAON GLOBAL — KNOWLEDGE: US LLC DEADLINES — WITH DEADLINE PLANNER (25.11.2026, E-530, FG · 57)
 //
 // Die englische Schwester von ../../e530/us-llc-fristen.ts. Hauptsuchwort EN „US LLC deadlines“ (Titel, H1, Lead, Kurz,
 // erste H2), Zielgruppe Eigentümer aus dem Ausland; daneben „US deadlines 2027“, „LLC annual report due date“, „FBAR deadline“, „Form 7004 extension“,
@@ -99,7 +99,7 @@ export const SEITE: GlobalSeite = {
   },
   stand: S,
   erschienen: S,
-  kennung: "FG · 54",
+  kennung: "FG · 57",
   auge: "Knowledge · Deadlines",
   h1: "US LLC deadlines.",
   h1b: "Federal, state and account deadlines in one calendar.",

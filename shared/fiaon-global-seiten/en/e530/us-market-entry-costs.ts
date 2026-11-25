@@ -1,5 +1,5 @@
 // ═══════════════════════════════════════════════════════════════════════════
-// FIAON GLOBAL — KNOWLEDGE: US MARKET ENTRY COSTS — WITH CALCULATOR (25.11.2026, E-530, FG · 61)
+// FIAON GLOBAL — KNOWLEDGE: US MARKET ENTRY COSTS — WITH CALCULATOR (25.11.2026, E-530, FG · 64)
 //
 // Die englische Schwester von ../../e530/markteintritt-usa-kosten.ts. Hauptsuchwort EN „US market entry costs“ (Titel, H1,
 // Lead, Kurz, mehrere H2); daneben „cost of expanding to the US“, „US expansion budget“, „US employer payroll taxes“,
@@ -61,7 +61,7 @@ export const SEITE: GlobalSeite = {
   },
   stand: S,
   erschienen: S,
-  kennung: "FG · 61",
+  kennung: "FG · 64",
   auge: "Knowledge · Costs and capital requirement",
   h1: "US market entry: costs and capital requirement.",
   h1b: "A monthly budget, in dollars and euros.",

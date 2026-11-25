@@ -1,5 +1,5 @@
 // ═══════════════════════════════════════════════════════════════════════════
-// FIAON GLOBAL — KNOWLEDGE: US SALES TAX — WITH NEXUS CHECKER (25.11.2026, E-530, FG · 59)
+// FIAON GLOBAL — KNOWLEDGE: US SALES TAX — WITH NEXUS CHECKER (25.11.2026, E-530, FG · 62)
 //
 // Die englische Schwester von ../../e530/sales-tax-usa.ts. Hauptsuchwort EN „US sales tax“ (Titel, H1, Lead, Kurz,
 // mehrere H2); daneben „sales tax nexus“ / „economic nexus thresholds by state“, „sales tax rates by state“, „Amazon sales
@@ -71,7 +71,7 @@ export const SEITE: GlobalSeite = {
   },
   stand: S,
   erschienen: S,
-  kennung: "FG · 59",
+  kennung: "FG · 62",
   auge: "Knowledge · US taxes",
   h1: "US sales tax.",
   h1b: "Which states require registration, and at what threshold.",

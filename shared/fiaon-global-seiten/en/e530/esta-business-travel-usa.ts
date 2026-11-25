@@ -1,5 +1,5 @@
 // ═══════════════════════════════════════════════════════════════════════════
-// FIAON GLOBAL — KNOWLEDGE: ESTA BUSINESS TRAVEL — WHAT FOUNDERS MAY DO IN THE US (25.11.2026, E-530, FG · 60)
+// FIAON GLOBAL — KNOWLEDGE: ESTA BUSINESS TRAVEL — WHAT FOUNDERS MAY DO IN THE US (25.11.2026, E-530, FG · 63)
 //
 // Die englische Schwester von ../../e530/esta-geschaeftsreise-usa.ts. Hauptsuchwort EN „ESTA business travel“ (Titel,
 // H1, Lead, erste H2); daneben „can I work on ESTA“, „ESTA permitted activities“, „B-1 visa requirements“, „ESTA fee
@@ -83,7 +83,7 @@ export const SEITE: GlobalSeite = {
   },
   stand: S,
   erschienen: S,
-  kennung: "FG · 60",
+  kennung: "FG · 63",
   auge: "Knowledge · Entering the US",
   h1: "ESTA business travel to the US.",
   h1b: "What founders may do, and when a visa is needed.",
@@ -159,7 +159,7 @@ export const SEITE: GlobalSeite = {
     {
       typ: "text", id: "beantragen", h2: "Applying for ESTA: fee, validity and requirements",
       absaetze: [
-        `You apply for the ESTA online at esta.cbp.dhs.gov, the website of the border authority CBP. Since the changeover on ${GEB_SEIT} it has cost ${GEB}; previously it was ${GEB_ALT}. The fee has two parts: every applicant pays ${BEARB} for processing, and ${GENEHM} is added on approval, of which ${u(Z.reiseFoerderung.wert)} goes to travel promotion and ${u(Z.staatsFonds.wert)} to the general fund of the US Treasury. If the application is refused, the charge remains ${BEARB}. Payment is by credit or debit card or via PayPal. Public Law 119-21 sets minimum amounts for the processing part and the general fund part, so later adjustments are possible.`,
+        `You apply for the ESTA online at esta.cbp.dhs.gov, the website of the border authority CBP. Since the changeover on ${GEB_SEIT} it has cost ${GEB}; previously it was ${GEB_ALT}. The fee has two parts: every applicant pays ${BEARB} for processing, and ${GENEHM} is added on approval, of which ${u(Z.reiseFoerderung.wert)} goes to travel promotion and ${u(Z.staatsFonds.wert)} to the general fund of the US Treasury. If the application is refused, the charge remains ${BEARB}. Payment is made online when you apply. Public Law 119-21 sets minimum amounts for the processing part and the general fund part, so later adjustments are possible.`,
         `An approved ESTA is valid for ${JAHRE} years from approval, at most until your passport expires, and for several trips during that time. You need a new ESTA with a new passport, a new name, a new nationality or if an answer to the eligibility questions on the application changes. If the ESTA expires during your stay, this does not affect your departure. A side trip to Canada, Mexico or a nearby island such as the Bahamas does not restart the ${TAGE} days: CBP then readmits you only for the balance of your original admission (8 CFR 217.3(b)). According to CBP, completing the form takes ${w(Z.ausfuellMinuten.wert)} minutes on average. The authorities encourage you to apply as soon as your trip is planned, preferably before purchasing airline tickets.`,
       ],
       punkte: [

@@ -1,5 +1,5 @@
 // ═══════════════════════════════════════════════════════════════════════════
-// FIAON GLOBAL — WISSEN: E2 VISUM INVESTITIONSSUMME — MIT RECHNER (25.11.2026, E-530, FG · 63)
+// FIAON GLOBAL — WISSEN: E2 VISUM INVESTITIONSSUMME — MIT RECHNER (25.11.2026, E-530, FG · 66)
 //
 // Hauptsuchwort „E2 Visum Investitionssumme“ (Titel, Beschreibung, erste H2, Werkzeug-H2; Lead nennt E2 Visum und
 // Investitionssumme im ersten Satz); daneben „e2 visum mindestinvestition“, „e2 visum usa kosten“, „e2 visum
@@ -107,7 +107,7 @@ export const SEITE: GlobalSeite = {
   },
   stand: S,
   erschienen: S,
-  kennung: "FG · 63",
+  kennung: "FG · 66",
   auge: "Wissen · Investorenvisum USA",
   h1: "E2 Visum: die Investitionssumme.",
   h1b: "Was genügt, was zählt und was das Konsulat prüft.",

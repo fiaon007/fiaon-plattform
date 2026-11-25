@@ -1,5 +1,5 @@
 // ═══════════════════════════════════════════════════════════════════════════
-// WERKZEUG: W-8BEN, W-8BEN-E ODER W-9 — FORMULAR-FINDER MIT AUSFÜLLHILFE (25.11.2026, E-530, FG · 58)
+// WERKZEUG: W-8BEN, W-8BEN-E ODER W-9 — FORMULAR-FINDER MIT AUSFÜLLHILFE (25.11.2026, E-530, FG · 61)
 // Anleitung: ./kern.ts · Muster: ./delaware-franchise-tax.ts · Seite: ../e530/w-8ben-e-formular.ts (EN: ../en/e530/w-8ben-e-form.ts)
 //
 // Was es tut:

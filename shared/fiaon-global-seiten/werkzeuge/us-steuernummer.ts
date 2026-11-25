@@ -1,6 +1,6 @@
 // ═══════════════════════════════════════════════════════════════════════════
 // WERKZEUG: WELCHE US-STEUERNUMMER — EIN, ITIN ODER SSN, MIT FORMATPRÜFUNG (25.11.2026, E-530, Themenliste Nr. 4)
-// Seite: shared/fiaon-global-seiten/e530/us-steuernummer.ts (DE) und en/e530/us-tax-id-number.ts (EN), FG · 57.
+// Seite: shared/fiaon-global-seiten/e530/us-steuernummer.ts (DE) und en/e530/us-tax-id-number.ts (EN), FG · 60.
 // Anleitung: ./kern.ts (Kopf) · Muster: ./delaware-franchise-tax.ts
 //
 // Was es tut — zwei Aufgaben in einem Kasten:

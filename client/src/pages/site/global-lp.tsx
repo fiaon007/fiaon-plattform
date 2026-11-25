@@ -22,7 +22,8 @@ import GespraechKarte from "@/components/site/global-seite/GespraechKarte";
 import Merkblatt from "@/components/site/global-seite/Merkblatt";
 import GlobalVertrauen from "@/components/site/global/GlobalVertrauen";
 import NotFound from "@/pages/not-found";
-import { globalLandingpage } from "@shared/fiaon-global-seiten";
+// E-530 (25.11.2026): die Landingpages direkt aus ihrer Datei — nicht über das ganze Register (alle Unterseiten und Werkzeuge).
+import { globalLandingpage } from "@shared/fiaon-global-seiten/landingpages";
 import { GLOBAL_PFLICHTHINWEIS } from "@shared/fiaon-global";
 import { globalStartPfad } from "@shared/fiaon-global-wege";
 import { seoSeite } from "@shared/fiaon-seo-seiten";
@@ -30,7 +31,7 @@ import { FIAON_FIRMA } from "@shared/fiaon-firma";
 import { SCHRITTE_KOPF, beleg, handlung, satz, sechsSchritte, weitererSatz } from "@shared/fiaon-global-saetze";
 import { GLOBAL_SEITE_WOERTER } from "@/i18n/global-seite";
 import { werbeEreignis } from "@/lib/werbung";
-import { Pfeil } from "@/pages/site/global-seite";
+import { Pfeil } from "@/components/site/global-seite/Pfeil";
 import "@/styles/global-tokens.css";
 import "@/styles/global.css";
 import "@/styles/global-seiten.css";

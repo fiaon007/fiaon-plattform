@@ -1,5 +1,5 @@
 // ═══════════════════════════════════════════════════════════════════════════
-// FIAON GLOBAL — KNOWLEDGE: US TAX ID NUMBER (TIN) — EIN, ITIN OR SSN (25.11.2026, E-530, FG · 57)
+// FIAON GLOBAL — KNOWLEDGE: US TAX ID NUMBER (TIN) — EIN, ITIN OR SSN (25.11.2026, E-530, FG · 60)
 //
 // Die englische Schwester von ../../e530/us-steuernummer.ts. Hauptsuchwort EN „US tax ID number“ (Titel, H1, Lead,
 // Kurz); daneben „US TIN“, „which tax ID do I need“, „EIN vs ITIN vs SSN“, „EIN prefix list“, „validate EIN“.
@@ -46,7 +46,7 @@ export const SEITE: GlobalSeite = {
   },
   stand: S,
   erschienen: S,
-  kennung: "FG · 57",
+  kennung: "FG · 60",
   auge: "Knowledge · US tax numbers",
   h1: "The US tax ID number.",
   h1b: "EIN, ITIN or SSN — which one you need.",

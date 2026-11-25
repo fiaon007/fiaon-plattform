@@ -1,5 +1,5 @@
 // ═══════════════════════════════════════════════════════════════════════════
-// FIAON GLOBAL — WISSEN: US LLC JÄHRLICHE KOSTEN — MIT RECHNER JAHR 1 BIS 3 (25.11.2026, E-530, FG · 62)
+// FIAON GLOBAL — WISSEN: US LLC JÄHRLICHE KOSTEN — MIT RECHNER JAHR 1 BIS 3 (25.11.2026, E-530, FG · 65)
 //
 // Hauptsuchwort „US LLC jährliche Kosten“ (Titel, H1, Lead, Kurz, erste H2); daneben „laufende Kosten US-LLC“, „LLC Kosten
 // pro Jahr“, „Registered Agent Kosten“, „Form 5472 Kosten“, „Delaware/Wyoming/Florida LLC Kosten im Jahr“, „Kalifornien
@@ -126,7 +126,7 @@ export const SEITE: GlobalSeite = {
   },
   stand: S,
   erschienen: S,
-  kennung: "FG · 62",
+  kennung: "FG · 65",
   auge: "Wissen · Laufende Kosten",
   h1: "US LLC: jährliche Kosten.",
   h1b: "Jahr 1 bis 3, sechs Staaten im Vergleich.",

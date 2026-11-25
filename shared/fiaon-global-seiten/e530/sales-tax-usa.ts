@@ -1,5 +1,5 @@
 // ═══════════════════════════════════════════════════════════════════════════
-// FIAON GLOBAL — WISSEN: SALES TAX USA — MIT NEXUS-PRÜFER (25.11.2026, E-530, FG · 59)
+// FIAON GLOBAL — WISSEN: SALES TAX USA — MIT NEXUS-PRÜFER (25.11.2026, E-530, FG · 62)
 //
 // Hauptsuchwort „Sales Tax USA“ (Titel, H1, Lead, Kurz, mehrere H2); daneben „Umsatzsteuer USA“ (Lead, H2, wie GTAI, IHK
 // und die Nachbarseiten), „sales tax usa bundesstaaten“ (Tabelle mit Schwellen und Sätzen), „us sales tax nexus“ /
@@ -205,7 +205,7 @@ export const SEITE: GlobalSeite = {
   },
   stand: S,
   erschienen: S,
-  kennung: "FG · 59",
+  kennung: "FG · 62",
   auge: "Wissen · Steuern in den USA",
   h1: "Sales Tax USA.",
   h1b: "Ab welcher Schwelle welcher Staat die Anmeldung verlangt.",

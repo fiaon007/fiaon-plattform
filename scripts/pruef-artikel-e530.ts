@@ -9,7 +9,7 @@
  * stand 2026-10-27, die Blick-Zeile „Mit FIAON Global“ und die Überschrift „So übernimmt FIAON Global …“ — das gilt nicht mehr).
  * Jede Datei exportiert `SEITE` (eine GlobalSeite, deutsch ODER englisch). Die Seiten müssen NICHT im Register stehen.
  * Geprüft wird ohne DB und ohne Netz, was ein Autor vor der Abgabe selbst bestehen muss:
- *   · Art „wissen“, Adresse, Kennung FG · 54 … FG · 63, stand/erschienen als Datum (ab Beginn der Runde, nicht in der Zukunft).
+ *   · Art „wissen“, Adresse, Kennung FG · 57 … FG · 66 (FG · 54–56 hat E-532), stand/erschienen als Datum (ab Beginn der Runde, nicht in der Zukunft).
  *   · Kopf für Google: Titel ≤ 60 Zeichen / 580 px mit „ — FIAON Global“, Beschreibung 110–155 Zeichen / 1000 px.
  *   · Aufbau: h1 + h1b, Lead 180–520, zwei bis drei Kennziffern, vier bis sieben Blick-Zeilen, „Kurz“ 250–750, mindestens
  *     sieben Bausteine, darunter: text id „fiaon“ mit der Überschrift „Was FIAON Global dabei übernimmt“ / „What FIAON
@@ -43,7 +43,7 @@ const WURZEL = path.resolve(import.meta.dirname, "..");
 const HEUTE = new Intl.DateTimeFormat("sv-SE", { timeZone: "Europe/Berlin" }).format(new Date());
 /** Beginn der Runde E-530 — kein Beitrag dieser Runde trägt einen älteren Stand. */
 const RUNDE_AB = "2026-11-25";
-const KENNUNG = /^FG · (5[4-9]|6[0-3])$/;
+const KENNUNG = /^FG · (5[7-9]|6[0-6])$/;
 const FIAON_H2 = { de: "Was FIAON Global dabei übernimmt", en: "What FIAON Global handles" } as const;
 
 /** Pfade der neuen Beiträge dieser Runde — sie dürfen einander nennen, bevor sie im Register stehen. */
@@ -95,7 +95,7 @@ async function pruefe(datei: string): Promise<Geprueft> {
   // ── Adresse, Art, Kennung, Datum
   f(s.art === "wissen", `art muss "wissen" sein (ist ${s.art})`);
   f(en ? /^\/en\/business\/knowledge\/[a-z0-9-]+$/.test(s.pfad) : /^\/business\/wissen\/[a-z0-9-]+$/.test(s.pfad), `pfad ${s.pfad} passt nicht zu ${en ? "/en/business/knowledge/<slug>" : "/business/wissen/<slug>"}`);
-  f(KENNUNG.test(s.kennung), `kennung „${s.kennung}“ — erwartet FG · 54 … FG · 63`);
+  f(KENNUNG.test(s.kennung), `kennung „${s.kennung}“ — erwartet FG · 57 … FG · 66`);
   const register = [...GLOBAL_SEITEN, ...GLOBAL_SEITEN_EN].find((x) => x.pfad === s.pfad);
   f(!register || JSON.stringify(register) === JSON.stringify(s), `pfad ${s.pfad} gibt es schon im Register (mit anderem Inhalt)`);
   const kennungBelegt = [...GLOBAL_SEITEN, ...GLOBAL_SEITEN_EN].find((x) => x.kennung === s.kennung && x.pfad !== s.pfad && x.pfad !== s.schwester && x.schwester !== s.pfad);

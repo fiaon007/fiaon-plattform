@@ -1,5 +1,5 @@
 // ═══════════════════════════════════════════════════════════════════════════
-// WERKZEUG: FRISTEN-PLANER FÜR US-LLC UND CORPORATION — DREI KALENDERJAHRE MIT KALENDER-DATEI (25.11.2026, E-530, FG · 54)
+// WERKZEUG: FRISTEN-PLANER FÜR US-LLC UND CORPORATION — DREI KALENDERJAHRE MIT KALENDER-DATEI (25.11.2026, E-530, FG · 57)
 // Anleitung: ./kern.ts (Kopf). Muster: ./delaware-franchise-tax.ts. Seiten: ../e530/us-llc-fristen.ts und
 // ../en/e530/us-llc-deadlines.ts.
 //

@@ -1,5 +1,5 @@
 // ═══════════════════════════════════════════════════════════════════════════
-// FIAON GLOBAL — WISSEN: W-8BEN-E AUSFÜLLEN (25.11.2026, E-530, FG · 58)
+// FIAON GLOBAL — WISSEN: W-8BEN-E AUSFÜLLEN (25.11.2026, E-530, FG · 61)
 //
 // Hauptsuchwort „W-8BEN-E ausfüllen“ (Titel vorn, H1, erster Satz des Leads, eine H2); daneben „w-8ben-e ausfüllhilfe
 // deutsch“, „w8ben formular deutsch“, „w-9 formular wer muss“ (Recherche E-530 recherche/themen.md, Thema 5).
@@ -84,7 +84,7 @@ export const SEITE: GlobalSeite = {
   },
   stand: S,
   erschienen: S,
-  kennung: "FG · 58",
+  kennung: "FG · 61",
   auge: "Wissen · US-Steuerformulare",
   h1: "W-8BEN-E ausfüllen.",
   h1b: "Zeile für Zeile, mit Formular-Finder.",

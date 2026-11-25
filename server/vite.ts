@@ -118,6 +118,9 @@ export function serveStatic(app: Express) {
     maxAge: "30d",
     setHeaders: (res, filePath) => {
       if (filePath.endsWith(".html")) res.setHeader("Cache-Control", "no-cache, must-revalidate");
+      // E-530 A2: Datentabellen (/daten/*.csv) ohne Stand-Zusatz in der Adresse — sonst sähen Redaktionen
+      // nach einer Zahlenänderung bis zu 30 Tage die alte Datei.
+      else if (/[\\/]daten[\\/]/.test(filePath)) res.setHeader("Cache-Control", "no-cache, must-revalidate");
       else if (/\/assets\//.test(filePath)) res.setHeader("Cache-Control", "public, max-age=31536000, immutable");
     },
   }));

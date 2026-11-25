@@ -164,7 +164,7 @@ const GEBUEHREN_SEITE_EN: GlobalSeite = {
     {
       typ: "hinweis", id: "wissen", h2: "What you need to know",
       punkte: [
-        "The table shows the amounts and deadlines of the states and the IRS; it is guidance, not a commitment. Fees and taxes are set by the states and the IRS.",
+        "The table shows the amounts and deadlines of the states and the IRS; it is guidance, not a commitment. Fees and taxes are set by the states and US tax law; the IRS sets the forms and deadlines.",
         "Which lines apply to you depends on the legal form, the date of formation and the owners. The deadline planner calculates your own dates, and the annual cost calculator your costs for three years.",
         GLOBAL_PFLICHTHINWEIS.en[0],
         GLOBAL_PFLICHTHINWEIS.en[1],

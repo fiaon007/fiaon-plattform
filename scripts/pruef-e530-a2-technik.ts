@@ -249,6 +249,16 @@ abschnitt("A13 · Sitemap-Index mit vier Dateien");
     { slug: "business-card-refused", bereich: "business", sprache: "en", geaendert: "2026-11-19" },
     { slug: "schufa-score-verstehen-alt", bereich: "privat", sprache: "de", geaendert: "2026-11-18" },
   ];
+  // Schlussprüfung A2: Liste im Speicher noch nicht geladen (direkt nach dem Neustart) → Global-Seiten behalten ihren Stand
+  // und werden nicht gespeichert (sonst spränge lastmod über „Aktuell zum Thema“ auf heute); Privat-Seiten rechnen normal.
+  const listeA13 = await import("../server/lib/fiaon-business-artikel-liste");
+  listeA13.businessArtikelSetzenFuerPruefung(null);
+  sm.sitemapSpeicherLeeren();
+  const vorLaden = await sm.sitemapStaendeAbgleichen(new Date("2026-11-25T09:00:00Z"));
+  ok(vorLaden.get("/business/kosten") === ("2026-10-01" >= seoSeite("/business/kosten")!.stand ? "2026-10-01" : seoSeite("/business/kosten")!.stand) && vorLaden.get("/business/kosten") !== sm.berlinTag() && !geschrieben.some((z) => z.pfad === "/business/kosten"), `Liste nicht geladen: Global-Seite behält ihren Stand (${vorLaden.get("/business/kosten")}) und wird nicht gespeichert`);
+  ok(geschrieben.length > 0 && geschrieben.every((z) => !String(seoSeite(z.pfad)?.global ?? "") || seoSeite(z.pfad)?.global === "hub"), "… nur Seiten ohne „Aktuell zum Thema“ werden gespeichert");
+  geschrieben.length = 0;
+  listeA13.businessArtikelSetzenFuerPruefung([]);
   sm.sitemapSpeicherLeeren();
   const index = await sm.sitemapIndex();
   const locs = [...index.matchAll(/<sitemap><loc>([^<]+)<\/loc>(?:<lastmod>(\d{4}-\d{2}-\d{2})<\/lastmod>)?<\/sitemap>/g)];
@@ -308,6 +318,7 @@ abschnitt("A13 · Sitemap-Index mit vier Dateien");
   ok(!!ohne && ohne.includes(`<loc>https://fiaon.com/business/kosten</loc><lastmod>${seoSeite("/business/kosten")!.stand}</lastmod>`), "Ohne Datenbank: lastmod = Stand der Tabelle");
   Object.assign(sm.sitemapTechnik, echt);
   sm.sitemapSpeicherLeeren();
+  listeA13.businessArtikelSetzenFuerPruefung(null);
   // Quelltext: Wege und robots.txt.
   const routes = quelle("server/routes.ts");
   ok(/app\.get\('\/sitemap\.xml'[\s\S]{0,500}res\.send\(await sitemapIndex\(\)\)/.test(routes) && routes.includes("app.get(['/sitemap-global-de.xml', '/sitemap-global-en.xml', '/sitemap-wissen.xml', '/sitemap-privat.xml']"), "routes.ts: /sitemap.xml (Index) und die vier Dateien");
@@ -351,6 +362,8 @@ abschnitt("A16 · Saubere Adressen und Render-Adressen (301)");
   ok(renderAdresseZiel("fiaon-plattform-eu.onrender.com", "HEAD", "/business/kosten", "/business/kosten") === "https://fiaon.com/business/kosten", "HEAD auf Render-Adresse → fiaon.com");
   ok(renderAdresseZiel("FIAON-PLATTFORM-EU.ONRENDER.COM:443", "GET", "/", "/") === "https://fiaon.com/", "Groß und mit Port");
   ok(renderAdresseZiel("x.onrender.com", "POST", "/api/fiaon/x", "/api/fiaon/x") === null && renderAdresseZiel("x.onrender.com", "GET", "/api/fiaon/x", "/api/fiaon/x") === null, "Schnittstellen bleiben");
+  ok(renderAdresseZiel("x.onrender.com", "GET", "/API/fiaon/x", "/API/fiaon/x") === null && renderAdresseZiel("x.onrender.com", "GET", "/Api", "/Api") === null, "Schnittstellen bleiben auch groß geschrieben (/API)");
+  ok(renderAdresseZiel("x.onrender.com", "GET", "/apix", "/apix") === "https://fiaon.com/apix", "/apix ist keine Schnittstelle");
   ok(renderAdresseZiel("x.onrender.com", "GET", "/healthz", "/healthz") === null, "/healthz bleibt (Render)");
   ok(renderAdresseZiel("fiaon.com", "GET", "/", "/") === null && renderAdresseZiel("www.fiaon.com", "GET", "/", "/") === null && renderAdresseZiel("fiaon.com, x.onrender.com", "GET", "/", "/") === null, "fiaon.com springt nie im Kreis");
   ok(renderAdresseZiel("x.onrender.com", "GET", "//evil.example", "//evil.example")?.startsWith("https://fiaon.com/") === true, "„//fremd“ bleibt auf fiaon.com");

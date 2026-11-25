@@ -172,7 +172,7 @@ export const GEBUEHREN_SEITE: GlobalSeite = {
     {
       typ: "hinweis", id: "wissen", h2: "Was Sie wissen müssen",
       punkte: [
-        "Die Tabelle nennt die Beträge und Fristen der Staaten und der IRS; sie ist eine Orientierung, keine Zusage. Gebühren und Steuern setzen die Staaten und die IRS fest.",
+        "Die Tabelle nennt die Beträge und Fristen der Staaten und der IRS; sie ist eine Orientierung, keine Zusage. Gebühren und Steuern legen die Staaten und das US-Steuerrecht fest; die IRS bestimmt Formulare und Fristen.",
         "Welche Zeilen für Sie gelten, hängt von Rechtsform, Gründungstag und Eigentümern ab. Ihre eigenen Termine rechnet der Fristen-Planer, die Kosten für drei Jahre der Rechner für die Jahreskosten.",
         GLOBAL_PFLICHTHINWEIS.de[0],
         GLOBAL_PFLICHTHINWEIS.de[1],

@@ -24,7 +24,7 @@ export function renderAdresseZiel(host: string, methode: string, pfad: string, o
   const h = String(host || "").split(",")[0].trim().toLowerCase().replace(/:\d+$/, "");
   if (!h.endsWith(".onrender.com")) return null;
   if (methode !== "GET" && methode !== "HEAD") return null;
-  if (pfad === "/healthz" || pfad === "/api" || pfad.startsWith("/api/")) return null;
+  if (pfad === "/healthz" || /^\/api(\/|$)/i.test(pfad)) return null; // /API wie /api (E-530 A2, wie routes.ts/vite.ts)
   const rest = String(originalUrl || "/");
   // „//fremd.example“ hinter fiaon.com bleibt ein Pfad auf fiaon.com — der Host im Ziel steht fest.
   return `https://fiaon.com${rest.startsWith("/") ? rest : `/${rest}`}`;

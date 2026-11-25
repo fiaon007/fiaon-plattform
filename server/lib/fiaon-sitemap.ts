@@ -34,6 +34,7 @@ import { SEO_BASIS, seoIndexierbar, seoFragen, type SeoSeite } from "@shared/fia
 import "./fiaon-global-seo";
 import { istBusinessPfad, BUSINESS_START } from "@shared/fiaon-business-grenze";
 import { businessArtikelPfad } from "@shared/fiaon-business-artikel";
+import { businessArtikelGeladen } from "./fiaon-business-artikel-liste";
 
 export type SitemapTeil = "global-de" | "global-en" | "wissen" | "privat";
 /** Die vier Dateien in der Reihenfolge des Index. */
@@ -224,6 +225,9 @@ export async function sitemapStaendeAbgleichen(jetzt: Date = new Date(), beitrae
     const seiten = seoIndexierbar().flatMap((s) => {
       const liste = beitraegeFuer(s, zeilen);
       if (!liste) { offen.add(s.pfad); return []; }
+      // Schlussprüfung A2: Global-Seiten tragen „Aktuell zum Thema“ (Getter aus fiaon-global-seo, Liste im Speicher). Direkt nach
+      // einem Neustart ist die Liste leer — die Summe wäre falsch und lastmod spränge auf heute. Bis sie geladen ist: Stand behalten.
+      if (s.global && s.global !== "hub" && !businessArtikelGeladen()) { offen.add(s.pfad); return []; }
       return [{ pfad: s.pfad, summe: inhaltPruefsumme(s, liste), stand: s.stand }];
     });
     const stehenLassen = (staende: Map<string, string>, gespeichert: Map<string, { summe: string; geaendert: string }>) => {

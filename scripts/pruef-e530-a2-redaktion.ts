@@ -12,7 +12,11 @@
  *   A6 f  Firmenbonität als eigene Gruppe — nur Darstellung, kein noindex
  *   A9    Kasten „Verantwortlich“ (Anhang 5.1.3) und „Zuletzt geprüft am“ — Vorab-HTML und Browser
  * Dazu: Wortregeln für alle neuen Wörter, Länderregel (AT/CH nie neben Konto/Karte/Finanzierung), /start unverändert.
- * Am Ende: „N Prüfungen, M Fehler.“ (Exit 1 bei Fehlern).
+ * Nachprüfung 25.11.2026 (zwei Prüfer): genaue Treffer je Seite, Staaten-Seiten, Kürzel bei verwandten Beiträgen, Länderregel in
+ * beide Richtungen, „mit Quelle“ nur mit Quellen, „Aktualisiert am“ für Beiträge der Redaktion, Datenblock auch ohne Treffer,
+ * Datenblock und „Zuletzt geprüft am“ in der echten Ausgabe von seitenHtml, Titel mit „$'“/„$`“ zerstören das Dokument nicht.
+ * Am Ende: „N Prüfungen, M Fehler.“ (Exit 1 bei Fehlern) — dazu „K offen“ für Übergaben an andere Bauer (kein Fehler, aber
+ * sichtbar, bis sie eingebaut sind).
  */
 import fs from "node:fs";
 import path from "node:path";
@@ -21,13 +25,13 @@ import { GLOBAL_SEITEN, GLOBAL_SEITEN_EN, globalSeite } from "../shared/fiaon-gl
 import {
   aktuellZumThema, verwandteBeitraege, weiterlesenFuer, redaktionGruppen, redaktionsThema, seitenThemen, istFirmenbonitaet, verantwortlichText,
   verantwortlichTeile, REDAKTION_WORTE, THEMEN_SEITEN, WEITER_STANDARD, AT_SELBSTBEZEICHNUNG, businessArtikelPfad, redaktionDatum, schlagworteLesen,
-  type RedaktionsThema,
+  SEITEN_SCHLUESSEL, istGeldBeitrag, istLaenderBeitrag, redaktionQuellen, REDAKTION_LISTE_GRENZE, type RedaktionsThema,
 } from "../shared/fiaon-business-artikel";
 import { globalEnPfad } from "../shared/fiaon-global-pfade";
 import { globalWortPruefen, globalWortPruefenEn, OESTERREICH_REGEL } from "../shared/fiaon-global-wortregeln";
 import { GRUENDER_PFAD } from "../shared/fiaon-gruender";
 import { GLOBAL_SEITE_WOERTER } from "../client/src/i18n/global-seite";
-import { businessArtikelSetzenFuerPruefung, businessArtikelGruppen, type BusinessArtikel } from "../server/lib/fiaon-business-artikel-liste";
+import { businessArtikelSetzenFuerPruefung, businessArtikelGruppen, businessArtikelGeladen, type BusinessArtikel } from "../server/lib/fiaon-business-artikel-liste";
 import { redaktionDatenBlock, redaktionFuerSeite } from "../server/lib/fiaon-global-seo";
 import { seitenHtml, indexHtml } from "../server/lib/fiaon-seiten-seo";
 import { businessArtikelVorab } from "../server/lib/fiaon-ratgeber-seo";
@@ -35,7 +39,10 @@ import { businessArtikelVorab } from "../server/lib/fiaon-ratgeber-seo";
 const WURZEL = path.resolve(import.meta.dirname, "..");
 let pruefungen = 0;
 const fehler: string[] = [];
+const offen: string[] = [];
 function ok(bed: unknown, text: string) { pruefungen++; if (!bed) { fehler.push(text); console.log(`  ✗ ${text}`); } }
+/** Eine Übergabe an einen anderen Bauer: kein Fehler, aber am Ende als „offen“ gezählt, bis sie eingebaut ist. */
+function wartet(bed: unknown, text: string) { pruefungen++; if (!bed) { offen.push(text); console.log(`  … OFFEN: ${text}`); } }
 function abschnitt(name: string) { console.log(`\n═══ ${name}`); }
 const escHtml = (t: string) => t.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 const ldVon = (html: string) => [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].flatMap((m) => { try { const j = JSON.parse(m[1]); return Array.isArray(j) ? j : [j]; } catch { return []; } });
@@ -170,6 +177,17 @@ abschnitt("A6 a · Aktuell zum Thema");
   const daten = jsonBlock(redaktionDatenBlock("/business/us-pflichten"), "fiaon-redaktion-daten");
   ok(daten?.pfad === "/business/us-pflichten" && daten.art === "thema" && daten.beitraege.map((x: any) => x.slug).join(",") === "p-1099,p-5472,p-annual" && daten.beitraege.every((x: any) => x.titel && x.erschienen && x.sprache === "de"), "redaktionDatenBlock: Daten weichen vom Vorab-HTML ab");
   ok(redaktionDatenBlock("/business/wissen") === "" && redaktionDatenBlock("/gibt-es-nicht") === "", "redaktionDatenBlock: liefert Daten für die Übersicht oder eine fremde Adresse");
+  // Nachprüfung 25.11.: Kein passender Beitrag → trotzdem ein Block (art null, leer) — der Browser fragt dann nicht nach.
+  {
+    businessArtikelSetzenFuerPruefung(LISTE.filter((a) => a.slug !== "en-g-1"));
+    const leer = jsonBlock(redaktionDatenBlock("/en/business/us-compliance"), "fiaon-redaktion-daten");
+    ok(leer && leer.pfad === "/en/business/us-compliance" && leer.art === null && Array.isArray(leer.beitraege) && leer.beitraege.length === 0, "redaktionDatenBlock: ohne passenden Beitrag kein endgültiger Block (art null) — der Browser fragte bei jedem Aufruf nach");
+    businessArtikelSetzenFuerPruefung(null);
+    ok(!businessArtikelGeladen() && redaktionDatenBlock("/business/us-pflichten") === "", "redaktionDatenBlock: Liste nie geladen, trotzdem ein Block (der Browser hielte „nichts“ für endgültig)");
+    businessArtikelSetzenFuerPruefung([]);
+    ok(businessArtikelGeladen() && jsonBlock(redaktionDatenBlock("/business/us-pflichten"), "fiaon-redaktion-daten")?.art === null, "redaktionDatenBlock: leere, aber geladene Liste ergibt keinen leeren Block");
+    businessArtikelSetzenFuerPruefung(LISTE);
+  }
   {
     businessArtikelSetzenFuerPruefung([...LISTE, b("p-boese", "Form 1099 </script><script>x()</script> prüfen", "2026-11-24", ["1099"])]);
     const blk = redaktionDatenBlock("/business/us-pflichten");
@@ -179,19 +197,27 @@ abschnitt("A6 a · Aktuell zum Thema");
   // Browser: derselbe Block, erst aus dem Datenblock, sonst aus der Liste.
   const quelle = fs.readFileSync(path.join(WURZEL, "client/src/pages/site/global-seite.tsx"), "utf8");
   ok(quelle.includes('getElementById("fiaon-redaktion-daten")') && quelle.includes("aktuellZumThema(liste, { pfad: s.pfad, sprache: sp, land })") && quelle.includes('id="redaktion-thema"'), "global-seite.tsx: „Aktuell zum Thema“ fehlt im Browser (Datenblock, Auswahl oder Abschnitt)");
+  ok(quelle.includes("j.art === null ? { art: null, beitraege: [] }") && quelle.includes("art: r?.art ?? null, beitraege: r?.beitraege ?? []"), "global-seite.tsx: Ein leerer Datenblock (art null) gilt nicht als endgültig — der Browser fragte trotzdem nach");
+  ok(quelle.includes("if (!r.ok) throw new Error") && quelle.includes("felder=liste&limit=${REDAKTION_LISTE_GRENZE}"), "global-seite.tsx: Fehlerantwort der Liste würde als leere Liste gemerkt, oder nicht die schmale Liste mit der gemeinsamen Grenze");
   console.log(`  ${mitBlock} deutsche Register-Seiten mit Block in der Auswahl, ${vorab} im Vorab-HTML; Zuordnung ${Object.values(THEMEN_SEITEN).flat().length} Einträge`);
 }
 
 // ═══ A6 b — „VERWANDTE BEITRÄGE“ ══════════════════════════════════════════════════════════════════════════════════════════
 abschnitt("A6 b · Verwandte Beiträge");
 {
+  // Länder- und Geld-Titel der erfundenen Liste — von Hand, unabhängig von der Regel im Code (der Abgleich steht gleich darunter).
+  const LAND = new Set(["f-ch", "fb-de-4"]);
+  const GELD = new Set(["f-sba", "k-cdd", "f-ch", "fb-de-1", "fb-de-2", "fb-de-3", "fb-de-4", "fb-en-1"]);
+  for (const a of LISTE) ok(istLaenderBeitrag(a) === LAND.has(a.slug) && istGeldBeitrag(a) === GELD.has(a.slug), `${a.slug}: Länder-/Geld-Erkennung weicht von der Erwartung ab`);
+  // Länderregel in beide Richtungen: Ist der Beitrag selbst Land + Geld, kein weiterer Geld-Titel; sonst bringt das Paar Land und Geld nie zusammen.
+  const paarOk = (a: BusinessArtikel, x: BusinessArtikel) => (LAND.has(a.slug) && GELD.has(a.slug)) ? !GELD.has(x.slug)
+    : !((LAND.has(a.slug) || LAND.has(x.slug)) && (GELD.has(a.slug) || GELD.has(x.slug)));
   for (const a of LISTE) {
     const v = verwandteBeitraege(a, LISTE, 3);
-    // Erlaubt: gleiche Sprache, gleiche Gruppe, nicht er selbst; der Schweiz-Beitrag mit Geld-Titel nur neben Länder-Beiträgen.
-    const erlaubt = LISTE.filter((x) => x.slug !== a.slug && x.sprache === a.sprache && istFirmenbonitaet(x) === istFirmenbonitaet(a)
-      && (x.slug !== "f-ch" || ["f-ch", "fb-de-4"].includes(a.slug))).length;
+    const erlaubt = LISTE.filter((x) => x.slug !== a.slug && x.sprache === a.sprache && istFirmenbonitaet(x) === istFirmenbonitaet(a) && paarOk(a, x)).length;
     ok(v.length === Math.min(3, erlaubt), `${a.slug}: ${v.length} verwandte Beiträge (erwartet ${Math.min(3, erlaubt)})`);
     ok(v.every((x) => x.slug !== a.slug && x.sprache === a.sprache && istFirmenbonitaet(x) === istFirmenbonitaet(a)), `${a.slug}: verwandter Beitrag aus anderer Sprache, anderer Gruppe oder er selbst`);
+    ok(v.every((x) => paarOk(a, x)), `${a.slug}: Länderregel verletzt — Österreich/Schweiz und Konto/Karte/Finanzierung auf einer Seite (${v.map((x) => x.slug).join(",")})`);
     ok(a.slug === "f-ch" || !v.some((x) => x.slug === "f-ch"), `${a.slug}: Schweiz-Beitrag mit Geld-Titel als verwandt`);
     ok(JSON.stringify(verwandteBeitraege(a, [...LISTE].reverse(), 3).map((x) => x.slug)) === JSON.stringify(v.map((x) => x.slug)), `${a.slug}: Ergebnis hängt von der Reihenfolge der Liste ab`);
   }
@@ -265,7 +291,16 @@ abschnitt("A6 e · Sprachpaar (hreflang) aus schwester_slug");
   const ohneSpalte = zeileVon(nach("fb-de-1")) as Record<string, unknown>; delete ohneSpalte.schwester_slug;
   ok(!/hreflang=/.test(businessArtikelVorab(indexHtml() ?? "", ohneSpalte, DE, LISTE)), "Ohne Spalte schwester_slug: trotzdem hreflang");
   const liste = fs.readFileSync(path.join(WURZEL, "server/lib/fiaon-business-artikel-liste.ts"), "utf8");
-  ok(liste.includes("to_jsonb(fiaon_ratgeber) ->> 'schwester_slug'"), "fiaon-business-artikel-liste.ts: schwester_slug nicht über to_jsonb gelesen (bricht ohne Spalte)");
+  // Nachprüfung 25.11.: Die Spalte wird angelegt (ensure-Muster, hinter der DDL-Wache) und direkt gelesen — nicht mehr über to_jsonb der ganzen Zeile.
+  const ensure = fs.readFileSync(path.join(WURZEL, "server/lib/fiaon-ratgeber-redaktion.ts"), "utf8");
+  ok(ensure.includes("ALTER TABLE fiaon_ratgeber ADD COLUMN IF NOT EXISTS schwester_slug TEXT") && liste.includes("ALTER TABLE fiaon_ratgeber ADD COLUMN IF NOT EXISTS schwester_slug TEXT")
+    && !liste.includes("to_jsonb(fiaon_ratgeber)") && /schwester_slug FROM \(/.test(liste), "schwester_slug: nicht angelegt (ensureRatgeberTabelle + Liste) oder noch über to_jsonb gelesen");
+  ok(liste.includes("PARTITION BY sprache") && liste.includes("nr <= ${REDAKTION_LISTE_GRENZE}") && !/LIMIT 400/.test(liste), "Liste des Servers: nicht dieselbe Grenze je Sprache wie der Browser (REDAKTION_LISTE_GRENZE)");
+  // Das Sprachpaar prüft die Schwester direkt in der Tabelle (nicht in der gekappten Liste).
+  const seo = fs.readFileSync(path.join(WURZEL, "server/lib/fiaon-ratgeber-seo.ts"), "utf8");
+  ok(/SELECT slug, sprache, schwester_slug FROM fiaon_ratgeber\s+WHERE slug = \$\{zeiger\}/.test(seo), "fiaon-ratgeber-seo.ts: Sprachpaar sucht die Schwester nur in der gekappten Liste");
+  // Ohne Schwester in den Kandidaten (aus dem Fenster gefallen): kein halbes Paar.
+  ok(!/hreflang=/.test(businessArtikelVorab(indexHtml() ?? "", zeileVon(nach("fb-de-1")), DE, [])), "Schwester nicht gefunden: trotzdem hreflang");
   ok(JSON.stringify(schlagworteLesen(JSON.stringify(JSON.stringify(["A", "B"])))) === '["A","B"]' && JSON.stringify(schlagworteLesen(["C"])) === '["C"]' && schlagworteLesen("kaputt").length === 0, "schlagworteLesen: doppelt verpackte oder kaputte Schlagworte falsch gelesen");
 }
 
@@ -295,32 +330,144 @@ abschnitt("A9 · Verantwortlich und Zuletzt geprüft am");
   ok(!/korrigier|korrektur|correct/i.test(DE_TEXT + EN_TEXT), "Kasten: Satz zu Korrekturen (den Baustein gibt es noch nicht)");
   ok(!globalSeite("/business/redaktion") && !globalSeite("/en/business/editorial-policy"), "Seite „So arbeitet die Redaktion“ steht schon im Register (kommt später)");
   ok(REDAKTION_WORTE.de.geprueft(redaktionDatum("2026-11-13", "de")) === "Zuletzt geprüft am 13. November 2026" && REDAKTION_WORTE.en.geprueft(redaktionDatum("2026-11-13", "en")) === "Last reviewed on 13 November 2026", "„Zuletzt geprüft am“: Wortlaut oder Datum falsch");
+  ok(REDAKTION_WORTE.de.aktualisiert(redaktionDatum("2026-11-13", "de")) === "Aktualisiert am 13. November 2026" && REDAKTION_WORTE.en.aktualisiert(redaktionDatum("2026-11-13", "en")) === "Updated on 13 November 2026", "„Aktualisiert am“: Wortlaut oder Datum falsch");
+  ok(REDAKTION_WORTE.en.verantwortlich === "Editorial responsibility" && REDAKTION_WORTE.de.verantwortlich === "Verantwortlich", "Überschrift des Kastens: EN nicht „Editorial responsibility“ (oder DE nicht „Verantwortlich“)");
+  // Ohne Quellen kein „mit Quelle“ (Nachprüfung 25.11.: die Beiträge zur Firmenbonität haben keine Quellen).
+  ok(verantwortlichText("de", "2026-11-25", false) === "Verantwortlich für diese Seite: Justin Schwarzott, Gründer und Director der FIAON LTD. Stand 25. November 2026. Diese Seite erklärt Grundlagen und ersetzt keine steuerliche oder rechtliche Prüfung Ihres Falls.", `Kasten DE ohne Quellen: ${verantwortlichText("de", "2026-11-25", false)}`);
+  ok(verantwortlichText("en", "2026-11-25", false) === "Responsible for this page: Justin Schwarzott, founder and director of FIAON LTD. As of 25 November 2026. This page explains the basics and does not replace a tax or legal review of your situation.", `Kasten EN ohne Quellen: ${verantwortlichText("en", "2026-11-25", false)}`);
+  ok(redaktionQuellen("Text.\n\n## Quellen\n\n- [IRS](https://www.irs.gov/a)\n- [FinCEN](https://www.fincen.gov)").length === 2 && redaktionQuellen("Text.\n\n## Sources\n\n- [IRS](https://www.irs.gov)").length === 1
+    && redaktionQuellen("Text mit [Link](https://example.com) ohne Abschnitt.").length === 0 && redaktionQuellen("## Quellen\n\nkeine Links").length === 0 && redaktionQuellen(null).length === 0, "redaktionQuellen: Quellen falsch erkannt");
   // Vorab-HTML: jeder Ratgeber (Art „wissen“) trägt den Kasten mit seinem Stand; andere Seiten nicht.
   let mitKasten = 0;
   for (const g of REGISTER) {
     const sp = g.pfad.startsWith("/en/") ? "en" : "de";
     const h = seitenHtml(g.pfad) ?? "";
-    const da = h.includes(`<h2>${REDAKTION_WORTE[sp].verantwortlich}</h2>`) && h.includes(escHtml(verantwortlichTeile(sp, g.stand).nach)) && h.includes(`href="${GRUENDER_PFAD[sp]}"`);
-    if (g.art === "wissen") { ok(da, `${g.pfad}: Kasten „Verantwortlich“ fehlt im Vorab-HTML (oder Stand/Link falsch)`); if (da) mitKasten++; }
-    else ok(!h.includes(`<h2>${REDAKTION_WORTE[sp].verantwortlich}</h2>`), `${g.pfad}: Kasten „Verantwortlich“ auf einer Seite, die kein Ratgeber ist`);
+    const da = h.includes(`<h2>${REDAKTION_WORTE[sp].verantwortlich}</h2>`) && h.includes(escHtml(verantwortlichTeile(sp, g.stand, !!g.quellen?.length).nach)) && h.includes(`href="${GRUENDER_PFAD[sp]}"`);
+    // „Zuletzt geprüft am“ direkt unter der Überschrift — in der echten Ausgabe von seitenHtml (Nachprüfung 25.11.).
+    const zeile = `</h1><p>${escHtml(REDAKTION_WORTE[sp].geprueft(redaktionDatum(g.stand, sp)))}</p>`;
+    if (g.art === "wissen") {
+      ok(da, `${g.pfad}: Kasten „Verantwortlich“ fehlt im Vorab-HTML (oder Stand/Link falsch)`); if (da) mitKasten++;
+      ok(h.includes(zeile) && h.split(REDAKTION_WORTE[sp].geprueft("")).length === 2, `${g.pfad}: „${REDAKTION_WORTE[sp].geprueft("…")}“ steht nicht (genau einmal) unter der H1 im Vorab-HTML`);
+    } else {
+      ok(!h.includes(`<h2>${REDAKTION_WORTE[sp].verantwortlich}</h2>`), `${g.pfad}: Kasten „Verantwortlich“ auf einer Seite, die kein Ratgeber ist`);
+      ok(!h.includes(REDAKTION_WORTE[sp].geprueft("")), `${g.pfad}: „Zuletzt geprüft am“ auf einer Seite, die kein Ratgeber ist`);
+    }
   }
-  // Beitrag der Redaktion: oben „Zuletzt geprüft am“, unten der Kasten.
+  // Beitrag der Redaktion: oben „Aktualisiert am“ (nicht „Zuletzt geprüft am“ — die Faktenprobe aus B5 läuft noch nicht), unten der Kasten.
   const de = businessArtikelVorab(indexHtml() ?? "", zeileVon(nach("p-5472"), { updated_at: new Date("2026-11-24T09:00:00Z") }), DE, LISTE);
-  ok(de.includes("<p>Zuletzt geprüft am 24. November 2026</p>") && de.indexOf("Zuletzt geprüft am") < de.indexOf(">Abschnitt</h2>"), "Beitrag DE: „Zuletzt geprüft am“ fehlt oben");
+  ok(de.includes("<p>Aktualisiert am 24. November 2026</p>") && de.indexOf("Aktualisiert am") < de.indexOf(">Abschnitt</h2>") && !de.includes("Zuletzt geprüft am"), "Beitrag DE: „Aktualisiert am“ fehlt oben (oder es steht „Zuletzt geprüft am“)");
   ok(teilMit(de, "Verantwortlich").includes(escHtml(verantwortlichTeile("de", "2026-11-24").nach)) && teilMit(de, "Verantwortlich").includes('href="/justin-schwarzott"'), "Beitrag DE: Kasten „Verantwortlich“ fehlt oder ohne Link");
   const en = businessArtikelVorab(indexHtml() ?? "", zeileVon(nach("en-g-1")), EN, LISTE);
-  ok(en.includes("<p>Last reviewed on 20 November 2026</p>") && teilMit(en, "Responsible").includes('href="/en/justin-schwarzott"'), "Beitrag EN: „Last reviewed on“ oder Kasten fehlt");
+  ok(en.includes("<p>Updated on 20 November 2026</p>") && !en.includes("Last reviewed on") && teilMit(en, REDAKTION_WORTE.en.verantwortlich).includes('href="/en/justin-schwarzott"'), "Beitrag EN: „Updated on“ oder Kasten fehlt");
+  // Beitrag ohne Quellen (wie die Firmenbonität): kein „mit Quelle“ / “with sources” — weder im Vorab-HTML noch im Browser.
+  for (const [slug, liste, sp] of [["fb-de-2", DE, "de"], ["fb-en-9", EN, "en"]] as const) {
+    const h = businessArtikelVorab(indexHtml() ?? "", zeileVon(nach(slug), { inhalt: "Einleitung.\n\n## Abschnitt\n\nText ohne Belege.", quelle: "hand" }), liste, LISTE);
+    const kasten = teilMit(h, REDAKTION_WORTE[sp].verantwortlich);
+    ok(!!kasten && !/mit Quelle|with sources/.test(kasten) && kasten.includes(escHtml(verantwortlichTeile(sp, "2026-09-09", false).nach)), `${slug}: Beitrag ohne Quellen verspricht im Kasten „mit Quelle“ / “with sources”`);
+  }
+  ok(teilMit(de, "Verantwortlich").includes("mit Quelle"), "Beitrag mit Quellen: Kasten ohne „mit Quelle“");
   const quelle = fs.readFileSync(path.join(WURZEL, "client/src/pages/site/global-seite.tsx"), "utf8");
-  ok(quelle.includes('s.art === "wissen" && <Verantwortlich') && quelle.includes("rw.geprueft(datumIn(s.stand, sp))") && quelle.includes("verantwortlichTeile(sp, stand)"), "global-seite.tsx: Kasten oder „Zuletzt geprüft am“ fehlt im Browser");
+  ok(quelle.includes('s.art === "wissen" && <Verantwortlich') && quelle.includes("rw.geprueft(datumIn(s.stand, sp))") && quelle.includes("verantwortlichTeile(sp, stand, mitQuellen)"), "global-seite.tsx: Kasten oder „Zuletzt geprüft am“ fehlt im Browser");
+  ok(quelle.includes("redaktion ? rw.aktualisiert(datumIn(s.stand, sp)) : rw.geprueft(datumIn(s.stand, sp))") && quelle.includes("mitQuellen={!!s.quellen?.length}") && quelle.includes("const quellen = redaktionQuellen(a.inhalt)"), "global-seite.tsx: Beitrag der Redaktion sagt „Zuletzt geprüft am“, oder „mit Quelle“ hängt nicht an den Quellen");
   ok(GLOBAL_SEITE_WOERTER.de.redaktion === REDAKTION_WORTE.de && GLOBAL_SEITE_WOERTER.en.redaktion === REDAKTION_WORTE.en, "i18n/global-seite.ts: Redaktions-Wörter nicht aus der einen Quelle");
   console.log(`  ${mitKasten} Ratgeber mit Kasten im Vorab-HTML`);
+}
+
+// ═══ NACHPRÜFUNG 25.11.2026 — ZWEI PRÜFER ═══════════════════════════════════════════════════════════════════════════════════
+abschnitt("Nachprüfung · genaue Treffer, Staaten, Kürzel, $-Muster, echte Ausgabe von seitenHtml");
+{
+  // Genaue Treffer je Seite: jede Adresse ist eine deutsche Register-Seite (die englische erbt über ihre Schwester).
+  for (const p of Object.keys(SEITEN_SCHLUESSEL)) ok(!!globalSeite(p) && !p.startsWith("/en/") && globalSeite(p)!.art !== "hub", `SEITEN_SCHLUESSEL: ${p} ist keine deutsche Register-Seite`);
+  // Erfundene Titel nach dem Muster der echten Fälle (BOI, Delaware, Florida): Das Oberthema darf den genauen Treffer nicht schlagen.
+  const N: BusinessArtikel[] = [
+    b("n-1099", "1099-Meldung 2027: Was Gründer neu einplanen", "2026-11-23", ["1099-NEC", "US-Pflichten", "Form 5472"]),
+    b("n-7004", "Form 7004: Die Verlängerung richtig stellen", "2026-11-21", ["Form 7004", "Form 5472", "US-Pflichten"]),
+    b("n-cdd", "CDD-Regel: Eigentümerdaten fürs US-Konto", "2026-11-17", ["CDD", "US-Pflichten"]),
+    b("n-fl-series", "Florida Series LLC: Was vor der ersten Serie zu klären ist", "2026-11-15", ["Florida", "Series LLC", "US-Firmengründung"]),
+    b("n-de-annual", "Annual Report der Delaware Corporation: Was sich ändert", "2026-11-13", ["Delaware", "Annual Report", "US-Pflichten", "Form 5472"]),
+    b("n-irs", "Steuerzahlungen der US-Firma: Der neue Weg zum IRS", "2026-11-09", ["IRS", "US-Pflichten", "Form 5472"]),
+    b("n-de-tax", "Jahressteuer der Delaware LLC: Was bis Juni einzuplanen ist", "2026-10-21", ["Delaware", "Franchise Tax", "US-Pflichten"]),
+    b("n-fl-date", "Effective Date der Florida LLC: Warum der Januar zählt", "2026-10-20", ["Florida", "Effective Date", "US-Firmengründung"]),
+    b("n-iris", "IRIS statt FIRE: Was vor der 1099-Saison umzustellen ist", "2026-10-19", ["IRIS", "1099", "US-Pflichten", "Form 5472"]),
+    b("n-boi-aus", "Wirtschaftlich Berechtigte beim US-Konto: Was die BOI-Ausnahme ändert", "2026-10-16", ["BOI", "CDD", "US-Pflichten"]),
+    b("n-boi", "BOI Report für US-LLC: Was noch zu melden ist", "2026-10-15", ["BOI Report", "FinCEN", "US-Pflichten"]),
+    b("n-visa", "Visa Business Card für die US-LLC: Was der Antrag verlangt", "2026-11-01", ["Firmenkarte", "Visa"]),
+  ];
+  const slugs = (r: { beitraege: { slug: string }[] } | null) => (r?.beitraege ?? []).map((a) => a.slug);
+  const boi = slugs(aktuellZumThema(N, { pfad: "/business/wissen/boi-meldung", sprache: "de", land: "DE" }));
+  ok(boi[0] === "n-boi-aus" && boi[1] === "n-boi", `/business/wissen/boi-meldung: die beiden BOI-Beiträge stehen nicht vorn — ist ${boi.join(",")}`);
+  const dft = slugs(aktuellZumThema(N, { pfad: "/business/wissen/delaware-franchise-tax", sprache: "de", land: "DE" }));
+  ok(dft[0] === "n-de-annual" && dft[1] === "n-de-tax" && !dft.some((x) => x.startsWith("n-fl")), `/business/wissen/delaware-franchise-tax: Delaware-Beiträge nicht vorn (oder Florida dabei) — ist ${dft.join(",")}`);
+  const del = slugs(aktuellZumThema(N, { pfad: "/business/delaware", sprache: "de", land: "DE" }));
+  ok(del[0] === "n-de-annual" && del[1] === "n-de-tax" && !del.some((x) => x.startsWith("n-fl")), `/business/delaware: ist ${del.join(",")}`);
+  const fl = slugs(aktuellZumThema(N, { pfad: "/business/florida", sprache: "de", land: "DE" }));
+  ok(fl[0] === "n-fl-series" && fl[1] === "n-fl-date" && !fl.some((x) => x.startsWith("n-de-")), `/business/florida: ist ${fl.join(",")}`);
+  const wy = slugs(aktuellZumThema(N, { pfad: "/business/wyoming", sprache: "de", land: "DE" }));
+  ok(wy.length === 3 && !wy.some((x) => /^n-(fl|de)-/.test(x)), `/business/wyoming: Beitrag über einen anderen Bundesstaat — ist ${wy.join(",")}`);
+  const f5472 = slugs(aktuellZumThema(N, { pfad: "/business/wissen/form-5472", sprache: "de", land: "DE" }));
+  ok(f5472[0] === "n-7004", `/business/wissen/form-5472: Form 7004 steht nicht vorn — ist ${f5472.join(",")}`);
+  // Englisch erbt das Stichwort der deutschen Schwester.
+  const enN = N.map((a) => ({ ...a, sprache: "en" as const, slug: `${a.slug}-en` }));
+  ok(slugs(aktuellZumThema(enN, { pfad: globalEnPfad("/business/wissen/boi-meldung"), sprache: "en", land: "DE" }))[0] === "n-boi-aus-en", "Englische BOI-Seite: erbt das Stichwort der deutschen Schwester nicht");
+  // „Visa“ als Kartenmarke ist kein Visum.
+  ok(redaktionsThema(nach("v-e2")).thema === "visum" && redaktionsThema(N.find((a) => a.slug === "n-visa")!).thema !== "visum" && !redaktionsThema(N.find((a) => a.slug === "n-visa")!).stark.includes("visum"), "„Visa Business Card“ gilt als Thema Visum");
+  ok(!redaktionsThema(b("x", "Visa-Karte für Gründer der US-LLC", "2026-11-01", [])).stark.includes("visum"), "„Visa-Karte“ gilt als Thema Visum");
+  ok(redaktionsThema(b("x3", "Visa for E-2 investors: what applies", "2026-11-01", [], { sprache: "en" })).thema === "visum", "Ein echtes Visum („Visa for E-2 investors“) wird nicht mehr erkannt");
+  // Verwandte: Gemeinsame Kürzel schlagen das allgemeine Schlagwort „US-Pflichten“.
+  const vBoi = verwandteBeitraege(N.find((a) => a.slug === "n-boi")!, N, 3).map((a) => a.slug);
+  ok(vBoi[0] === "n-boi-aus", `BOI Report: Der BOI-Ausnahme-Beitrag steht nicht vorn bei den verwandten — ist ${vBoi.join(",")}`);
+  const vDel = verwandteBeitraege(N.find((a) => a.slug === "n-de-tax")!, N, 3).map((a) => a.slug);
+  ok(vDel.includes("n-de-annual"), `Delaware-Jahressteuer: Der Delaware-Annual-Report fehlt bei den verwandten — ist ${vDel.join(",")}`);
+
+  // Titel mit Ersetzungsmustern ($', $`, $&, $$): Das Dokument bleibt EIN Dokument (seitenHtml ersetzt über eine Funktion).
+  for (const muster of ["$'", "$`", "$&", "$$"]) {
+    const titel = `Form 1099: 50 ${muster} je Formular prüfen`;
+    businessArtikelSetzenFuerPruefung([b("p-dollar", titel, "2026-11-24", ["1099"]), ...LISTE]);
+    const h = seitenHtml("/business/us-pflichten") ?? "";
+    const zaehl = (t: string) => h.split(t).length - 1;
+    ok(zaehl("</html>") === 1 && zaehl('id="root"') === 1 && zaehl("<title>") === 1 && zaehl('rel="canonical"') === 1 && teilMit(h, REDAKTION_WORTE.de.aktuellThema).includes(`>${escHtml(titel)}</a>`), `Titel mit „${muster}“: Das Vorab-HTML von /business/us-pflichten ist zerstört (doppelter Kopf, doppeltes #root oder verfälschter Titel)`);
+    ok(jsonBlock(h, "fiaon-redaktion-daten")?.beitraege?.[0]?.titel === titel, `Titel mit „${muster}“: Datenblock verfälscht`);
+  }
+  businessArtikelSetzenFuerPruefung(LISTE);
+
+  // Echte Ausgabe von seitenHtml: Datenblock auf jeder Register-Seite (außer der Übersicht), gleich der Auswahl im Vorab-Text.
+  let mitDaten = 0;
+  for (const g of REGISTER) {
+    const h = seitenHtml(g.pfad) ?? "";
+    const d = jsonBlock(h, "fiaon-redaktion-daten");
+    if (g.art === "hub") { ok(!d, `${g.pfad}: Übersicht trägt einen Datenblock „Aktuell zum Thema“`); continue; }
+    const r = redaktionFuerSeite(g);
+    ok(d && d.pfad === g.pfad && d.art === (r?.art ?? null) && JSON.stringify(d.beitraege.map((x: any) => x.slug)) === JSON.stringify((r?.beitraege ?? []).map((a) => a.slug)), `${g.pfad}: Datenblock fehlt in seitenHtml oder weicht vom Vorab-Text ab`);
+    ok(h.indexOf('id="fiaon-redaktion-daten"') > h.indexOf('<div id="root">') && h.indexOf('id="fiaon-redaktion-daten"') < h.lastIndexOf("</body>"), `${g.pfad}: Datenblock nicht nach #root und vor </body>`);
+    if (d) mitDaten++;
+  }
+  ok(!(seitenHtml("/start") ?? "").includes("fiaon-redaktion-daten") && !(seitenHtml("/") ?? "").includes("fiaon-redaktion-daten"), "/start oder /: trägt einen Datenblock der Redaktion");
+  // Feste Texte ohne Ersetzungsmuster: Dann ist der Ersatz über eine Funktion Byte für Byte gleich dem alten (gilt besonders für /start).
+  for (const pfad of ["/start", "/", ...REGISTER.map((g) => g.pfad)]) { const h = seitenHtml(pfad) ?? ""; ok(!/\$[$&`']/.test(h), `${pfad}: Vorab-HTML enthält ein $-Muster — der Funktions-Ersatz wäre nicht mehr gleich dem bisherigen Text`); }
+
+  // Übersicht /business/wissen (Übergabe an den Technik-Bauer, korpus in fiaon-seiten-seo.ts): Firmenbonität als eigene Gruppe.
+  {
+    const h = seitenHtml("/business/wissen") ?? "";
+    const fbLinks = DE.filter((a) => istFirmenbonitaet(a)).map((a) => `href="${businessArtikelPfad(a.slug, "de")}"`);
+    const aktuellTeil = teilMit(h, REDAKTION_WORTE.de.aktuellRedaktion);
+    const fbTeil = teilMit(h, REDAKTION_WORTE.de.firmenbonitaet);
+    wartet(!!fbTeil && fbLinks.every((l) => fbTeil.includes(l)) && !fbLinks.some((l) => aktuellTeil.includes(l)),
+      "Übersicht /business/wissen (Vorab-HTML): Firmenbonität steht noch unter „Aktuell aus der Redaktion“ — Übergabe an den Technik-Bauer (korpus: businessArtikelGruppen)");
+  }
+
+  // Server: Nach einem Fehler höchstens einmal je Minute neu laden — auch wer direkt lädt; die API kennt die schmale Liste.
+  const liste = fs.readFileSync(path.join(WURZEL, "server/lib/fiaon-business-artikel-liste.ts"), "utf8");
+  ok(/export async function businessArtikelLaden\(\)[\s\S]{0,400}if \(Date\.now\(\) - fehlerUm < 60_000\) return liste;/.test(liste), "businessArtikelLaden: lädt nach einem Fehler bei jedem direkten Aufruf neu");
+  const api = fs.readFileSync(path.join(WURZEL, "server/routes/fiaon-ratgeber.ts"), "utf8");
+  ok(api.includes('req.query.felder === "liste"') && api.includes("schmal ? REDAKTION_LISTE_GRENZE : 200") && !/SELECT \* FROM fiaon_ratgeber\s+WHERE status = 'veroeffentlicht'\s+AND \(\$\{kat\}/.test(api), "API /api/fiaon/ratgeber: keine schmale Liste, andere Grenze oder noch SELECT * (mit Artikeltext)");
+  console.log(`  ${mitDaten} Register-Seiten mit Datenblock in seitenHtml`);
 }
 
 // ═══ WORTREGELN, /start ═══════════════════════════════════════════════════════════════════════════════════════════════════
 abschnitt("Wortregeln und /start");
 {
-  const textDe = [...Object.values(REDAKTION_WORTE.de).filter((x): x is string => typeof x === "string"), REDAKTION_WORTE.de.geprueft("13. November 2026"), verantwortlichText("de", "2026-11-25"), "Wissen · Firmenbonität"].join("\n");
-  const textEn = [...Object.values(REDAKTION_WORTE.en).filter((x): x is string => typeof x === "string"), REDAKTION_WORTE.en.geprueft("13 November 2026"), verantwortlichText("en", "2026-11-25"), "Knowledge · Business credit"].join("\n");
+  const textDe = [...Object.values(REDAKTION_WORTE.de).filter((x): x is string => typeof x === "string"), REDAKTION_WORTE.de.geprueft("13. November 2026"), REDAKTION_WORTE.de.aktualisiert("13. November 2026"), verantwortlichText("de", "2026-11-25"), verantwortlichText("de", "2026-11-25", false), "Wissen · Firmenbonität"].join("\n");
+  const textEn = [...Object.values(REDAKTION_WORTE.en).filter((x): x is string => typeof x === "string"), REDAKTION_WORTE.en.geprueft("13 November 2026"), REDAKTION_WORTE.en.aktualisiert("13 November 2026"), verantwortlichText("en", "2026-11-25"), verantwortlichText("en", "2026-11-25", false), "Knowledge · Business credit"].join("\n");
   const fd = globalWortPruefen(textDe);
   ok(fd.length === 0, `Neue Wörter (DE) verletzen die Wortregeln: ${fd.map((x) => x.treffer).join(", ")}`);
   const fe = globalWortPruefenEn(textEn);
@@ -332,5 +479,5 @@ abschnitt("Wortregeln und /start");
 }
 
 businessArtikelSetzenFuerPruefung([]);
-console.log(`\n${pruefungen} Prüfungen, ${fehler.length} Fehler.`);
+console.log(`\n${pruefungen} Prüfungen, ${fehler.length} Fehler.${offen.length ? ` ${offen.length} offen (Übergabe an andere Bauer, siehe „OFFEN“ oben).` : ""}`);
 process.exit(fehler.length ? 1 : 0);

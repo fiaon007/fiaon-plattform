@@ -66,7 +66,7 @@ import { FIAON_FIRMA } from "@shared/fiaon-firma";
 import { handlung, hauptHandlung, satz, satzLand, weitererSatz, type SatzLand } from "@shared/fiaon-global-saetze";
 import {
   businessArtikelAusPfad, businessArtikelPfad, aktuellZumThema, verwandteBeitraege, weiterlesenFuer, redaktionGruppen, istFirmenbonitaet,
-  verantwortlichTeile, type RedaktionsEintrag,
+  verantwortlichTeile, redaktionQuellen, REDAKTION_LISTE_GRENZE, type RedaktionsEintrag,
 } from "@shared/fiaon-business-artikel";
 import { markdownZuHtml } from "@shared/fiaon-markdown";
 import { begriffStand, begriffeVerlinken, type Textteil } from "@shared/fiaon-global-begriffe";
@@ -127,8 +127,8 @@ function redaktionsSeite(a: RedaktionsDaten, sp: Sp): GlobalSeite {
     const [kopf, ...rest] = t.split("\n");
     return { typ: "html" as const, id: `a${i + 1}`, h2: kopf.trim(), html: markdownZuHtml(rest.join("\n").trim()) };
   }).filter((b) => b.h2 && !/^(Quellen|Sources)$/i.test(b.h2));
-  const quellenTeil = teile.slice(1).find((t) => /^(Quellen|Sources)\s*$/i.test(t.split("\n")[0].trim()));
-  const quellen = quellenTeil ? Array.from(quellenTeil.matchAll(/\[([^\]]+)\]\((https:\/\/[^)\s]+)\)/g)).map((m) => ({ titel: m[1], url: m[2] })) : [];
+  // Dieselbe Regel wie im Vorrenderer (shared/fiaon-business-artikel.ts) — sie entscheidet auch, ob der Kasten „mit Quelle“ sagt.
+  const quellen = redaktionQuellen(a.inhalt);
   const [h1, ...h1rest] = a.titel.split(/:\s+/);
   const stand = (a.aktualisiertAm || a.veroeffentlichtAm || "").slice(0, 10) || new Date().toISOString().slice(0, 10);
   const datum = datumIn(stand, sp);
@@ -179,12 +179,15 @@ function eingebetteterArtikel(slug: string): { a: RedaktionsDaten; verwandt: Red
 // ── Die Liste der Redaktion für den Browser (E-530 Korb A2) ─────────────────────────────────────────────────────────────
 // Einmal je Sprache und Seitenaufruf geholt und geteilt: die Übersicht, „Aktuell zum Thema“ und „Verwandte Beiträge“ nach einem
 // Seitenwechsel ohne Datenblock. Erst lesen die Blöcke den Vorab-Datenblock (#fiaon-redaktion-daten, #fiaon-artikel-daten).
+// Nachprüfung 25.11.: die schmale Liste (felder=liste, ohne Artikeltext) mit derselben Grenze wie der Server; eine Fehlerantwort
+// (z. B. 500) wird nicht als leere Liste gemerkt — der nächste Block fragt neu.
 type ListenBeitrag = RedaktionsBeitrag & RedaktionsEintrag;
 const LISTEN: Partial<Record<Sp, Promise<ListenBeitrag[]>>> = {};
 function redaktionsListe(sp: Sp): Promise<ListenBeitrag[]> {
   const da = LISTEN[sp];
   if (da) return da;
-  const neu = fetch(`/api/fiaon/ratgeber?bereich=business&sprache=${sp}&limit=200`).then((r) => (r.ok ? r.json() : null))
+  const neu = fetch(`/api/fiaon/ratgeber?bereich=business&sprache=${sp}&felder=liste&limit=${REDAKTION_LISTE_GRENZE}`)
+    .then((r) => { if (!r.ok) throw new Error(`Liste ${r.status}`); return r.json(); })
     .then((j) => (Array.isArray(j?.artikel) ? (j.artikel as any[]).map((x): ListenBeitrag => ({
       ...alsEintrag(x, x?.sprache === "en" ? "en" : "de"), teaser: String(x?.teaser ?? ""), lesezeit: Number(x?.lesezeit) || 0, veroeffentlichtAm: x?.veroeffentlichtAm ?? null,
       land: x?.land ?? "",
@@ -194,13 +197,17 @@ function redaktionsListe(sp: Sp): Promise<ListenBeitrag[]> {
   return neu;
 }
 
-/** „Aktuell zum Thema“ aus dem Vorab-HTML (#fiaon-redaktion-daten, server/lib/fiaon-global-seo.ts → redaktionDatenBlock) — oder null. */
-function eingebetteteRedaktion(pfad: string): { art: "thema" | "redaktion"; beitraege: RedaktionsEintrag[] } | null {
+/** „Aktuell zum Thema“ aus dem Vorab-HTML (#fiaon-redaktion-daten, server/lib/fiaon-global-seo.ts → redaktionDatenBlock) — oder null.
+ *  `art: null` mit leerer Liste heißt: Es passt kein Beitrag — endgültig, kein Abruf (Nachprüfung 25.11.). */
+type ThemaArt = "thema" | "redaktion" | null;
+function eingebetteteRedaktion(pfad: string): { art: ThemaArt; beitraege: RedaktionsEintrag[] } | null {
   try {
     const el = typeof document === "undefined" ? null : document.getElementById("fiaon-redaktion-daten");
     if (!el?.textContent) return null;
     const j = JSON.parse(el.textContent);
-    return j?.pfad === pfad && (j.art === "thema" || j.art === "redaktion") && Array.isArray(j.beitraege) ? { art: j.art, beitraege: j.beitraege } : null;
+    if (j?.pfad !== pfad || !Array.isArray(j.beitraege)) return null;
+    if (j.art === "thema" || j.art === "redaktion") return { art: j.art, beitraege: j.beitraege };
+    return j.art === null ? { art: null, beitraege: [] } : null;
   } catch { return null; }
 }
 
@@ -286,7 +293,7 @@ function Seite({ s, zusatz, redaktion }: { s: GlobalSeite; zusatz?: SeitenZusatz
   // E-530 Korb A2 (A6 a): „Aktuell zum Thema“ — auf jeder Register-Seite außer der Übersicht, dieselbe Auswahl wie im Vorab-HTML
   // (server/lib/fiaon-global-seo.ts). Erst aus dem Datenblock der Seite, sonst aus der Liste der Redaktion.
   const mitThema = !zusatz && !redaktion && s.art !== "hub" && globalSeite(s.pfad) === s;
-  const [thema, setThema] = useState<{ pfad: string; art: "thema" | "redaktion"; beitraege: RedaktionsEintrag[] } | null>(() => {
+  const [thema, setThema] = useState<{ pfad: string; art: ThemaArt; beitraege: RedaktionsEintrag[] } | null>(() => {
     const e = mitThema ? eingebetteteRedaktion(s.pfad) : null;
     return e ? { pfad: s.pfad, ...e } : null;
   });
@@ -295,7 +302,7 @@ function Seite({ s, zusatz, redaktion }: { s: GlobalSeite; zusatz?: SeitenZusatz
     let vorbei = false;
     void redaktionsListe(sp).then((liste) => {
       const r = aktuellZumThema(liste, { pfad: s.pfad, sprache: sp, land });
-      if (!vorbei && r) setThema({ pfad: s.pfad, ...r });
+      if (!vorbei) setThema({ pfad: s.pfad, art: r?.art ?? null, beitraege: r?.beitraege ?? [] });
     });
     return () => { vorbei = true; };
   }, [mitThema, s.pfad]);
@@ -429,8 +436,9 @@ function Seite({ s, zusatz, redaktion }: { s: GlobalSeite; zusatz?: SeitenZusatz
                   {s.ziffern.slice(0, 3).map((z) => <div key={z.label}><b>{z.wert}</b><span>{z.label}</span></div>)}
                 </div>
               ) : null}
-              {/* E-530 Korb A2 (A9): Über jedem Ratgeber „Zuletzt geprüft am …“ — das Datum ist der Stand der Seite. */}
-              <p className="fd-kopf-stand">{s.art === "wissen" ? rw.geprueft(datumIn(s.stand, sp)) : stand}</p>
+              {/* E-530 Korb A2 (A9): Über jedem Ratgeber „Zuletzt geprüft am …“ — das Datum ist der Stand der Seite. Beiträge der
+                  Redaktion (redaktion gesetzt) sagen „Aktualisiert am …“, bis die Faktenprobe aus B5 läuft (Nachprüfung 25.11.). */}
+              <p className="fd-kopf-stand">{s.art === "wissen" ? (redaktion ? rw.aktualisiert(datumIn(s.stand, sp)) : rw.geprueft(datumIn(s.stand, sp))) : stand}</p>
             </Auf>
             <Auf verzoegerung={140}>
               {/* E-530: das Porträt der Personenseite — über der Karteikarte, der Hinweis am Bild immer sichtbar. */}
@@ -502,7 +510,7 @@ function Seite({ s, zusatz, redaktion }: { s: GlobalSeite; zusatz?: SeitenZusatz
 
             {themaBlock && <RedaktionListe id="redaktion-thema" nr={nummer.get("redaktion-thema")} h2={themaBlock.art === "thema" ? rw.aktuellThema : rw.aktuellRedaktion} beitraege={themaBlock.beitraege} sp={sp} />}
             {verwandt && <RedaktionListe id="redaktion-verwandt" nr={nummer.get("redaktion-verwandt")} h2={rw.verwandt} beitraege={verwandt} sp={sp} />}
-            {s.art === "wissen" && <Verantwortlich sp={sp} stand={s.stand} titel={rw.verantwortlich} />}
+            {s.art === "wissen" && <Verantwortlich sp={sp} stand={s.stand} titel={rw.verantwortlich} mitQuellen={!!s.quellen?.length} />}
 
             <footer className="fd-vermerk">
               <span><b>{u.vermerkStand}</b> {datumIn(s.stand, sp)} · <b>{u.vermerkRedaktion}</b> FIAON Global · <b>{u.vermerkKennung}</b> {s.kennung}</span>
@@ -671,8 +679,9 @@ function RedaktionListe({ id, nr, h2, beitraege, sp }: { id: string; nr?: string
  * Gesamtprüfung (Anhang 5.1.3), der Name verlinkt die Personenseite, das Datum ist der Stand der Seite. Gestaltet wie die
  * Antwortkarte (Linie links, dünne Schrift), nur kleiner gesetzt.
  */
-function Verantwortlich({ sp, stand, titel }: { sp: Sp; stand: string; titel: string }) {
-  const t = verantwortlichTeile(sp, stand);
+function Verantwortlich({ sp, stand, titel, mitQuellen }: { sp: Sp; stand: string; titel: string; mitQuellen: boolean }) {
+  // „mit Quelle“ nur, wenn die Seite Quellen hat (die Beiträge zur Firmenbonität haben keine — Nachprüfung 25.11.).
+  const t = verantwortlichTeile(sp, stand, mitQuellen);
   return (
     <aside className="fd-antwort fd-verantwortlich" aria-label={titel} style={{ marginTop: 56 }}>
       <span className="fd-marke">{titel}</span>

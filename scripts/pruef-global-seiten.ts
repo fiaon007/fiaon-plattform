@@ -909,7 +909,7 @@ abschnitt("Personenseite des Gründers (E-530)");
   const { GRUENDER_SEITE, GRUENDER_FACHGEBIETE } = await import("../shared/fiaon-gruender-seite");
   const { GRUENDER_PFAD, GRUENDER_PERSON_ID, GRUENDER_AMTSTRAEGER_URL, istGruenderPfad } = await import("../shared/fiaon-gruender");
   const { KI_PORTRAIT_HINWEIS } = await import("../shared/fiaon-portraits");
-  const { GLOBAL_SEITEN_EN } = await import("../shared/fiaon-global-seiten");
+  const { GLOBAL_SEITEN_EN, blockAlsText, globalSeite, globalMenuePunkt, verzeichnisEintragSicht } = await import("../shared/fiaon-global-seiten");
   const { seitenHtml, sitemapEintraege } = await import("../server/lib/fiaon-seiten-seo");
   const { llmsTxt, llmsFullTxt } = await import("../server/lib/fiaon-llms");
   const { istBusinessPfad } = await import("../shared/fiaon-business-grenze");
@@ -969,6 +969,34 @@ abschnitt("Personenseite des Gründers (E-530)");
     const nackt = [...artikel.matchAll(/<a href="(\/[^"]*)">\1<\/a>/g)].map((m) => m[1]);
     ok(!nackt.length, `${pfad}: Vorab-HTML verlinkt unbekannte Ziele (${nackt.slice(0, 3).join(", ")})`);
     for (const w of g.weiter) ok(w === "/" || w === "/en" || registerPfade.has(w), `${pfad}: Weiterlesen ${w} ist keine Seite von FIAON Global`);
+    // Einbau-Runde E-530 (Prüfung vor dem Live-Gang, 25.11.2026): ALLES, was die Seite selbst zeigt — Kopf, Kennziffern,
+    // Faktenkasten, „Kurz beantwortet“, jeder Baustein, das Verzeichnis so, wie der Browser es zeigt (Kopfzeile, Titel, Text:
+    // verzeichnisEintragSicht), Fragen, Quellen und die Kacheln „Weiterlesen“ (Titel und Text wie global-seite.tsx) — nennt weder
+    // Konto noch Karte noch Finanzierung: Die Seite nennt Österreich und die Schweiz (Freigabe-Datei: „nichts zu Konto, Karte
+    // oder Finanzierung“). Das Verzeichnis nennt kein Österreich (dort wäre es Zielgruppe, auf der Seite steht es nur als
+    // Herkunft). Vorher zeigte das Verzeichnis die SEO-Beschreibungen der Ratgeber („… Konto, … Finanzierung“, „DE, AT, CH“).
+    // „accountants“ (CPA im festen Satz S8) ist kein Konto — darum nur das Wort „account(s)“.
+    const KONTO_KARTE_FINANZ = /konto|konten|karte|finanzier|\baccounts?\b|\bcards?\b|financ/i;
+    const OESTERREICH = /[Öö]sterreich|[Aa]ustria|\bAT\b/;
+    const verzeichnis = g.bloecke.flatMap((b) => (b.typ === "verzeichnis" ? b.eintraege : []))
+      .flatMap((e) => { const v = verzeichnisEintragSicht(e); return v ? [v.tag, v.titel, v.text ?? ""] : []; });
+    const kacheln = g.weiter.flatMap((w) => { const z = globalSeite(w); return z ? [z.auge, z.h1, globalMenuePunkt(z.pfad)?.text ?? z.seo.beschreibung.slice(0, 90)] : []; });
+    const sichtbar = [
+      g.auge, g.h1, g.h1b ?? "", g.lead, g.kurz, ...g.blick.flat(), ...(g.ziffern ?? []).flatMap((z) => [z.wert, z.label]),
+      ...g.bloecke.flatMap((b) => { const t = blockAlsText(b, (x) => x, sp); return t ? [t.h2, t.text, ...(t.punkte ?? []), ...(t.links ?? []).map((l) => l.text)] : []; }),
+      ...verzeichnis, ...g.fragen.flatMap((f) => [f.f, f.a]), ...(g.quellen ?? []).map((q) => q.titel), ...kacheln,
+    ];
+    const kkf = sichtbar.find((t) => KONTO_KARTE_FINANZ.test(t));
+    ok(!kkf, `${pfad}: sichtbarer Text nennt Konto, Karte oder Finanzierung („${kkf?.match(KONTO_KARTE_FINANZ)?.[0]}“ in „${kkf?.slice(0, 90)}“)`);
+    const oe = verzeichnis.find((t) => OESTERREICH.test(t));
+    ok(!oe, `${pfad}: Verzeichnis nennt Österreich („${oe?.slice(0, 90)}“) — auf dieser Seite nur als Herkunft`);
+    // Dasselbe im Vorab-HTML: der Artikel ohne Tags (Menü und Fuß sind der Rahmen aller Business-Seiten, nicht diese Seite).
+    const artikelText = artikel.replace(/<[^>]+>/g, " ");
+    ok(artikelText.trim().length > 500 && !KONTO_KARTE_FINANZ.test(artikelText), `${pfad}: Vorab-HTML (Artikel) leer oder nennt Konto, Karte oder Finanzierung („${artikelText.match(KONTO_KARTE_FINANZ)?.[0]}“)`);
+    // Das Verzeichnis zeigt die Namen aus der Freigabe — im Browser und im Vorab-HTML, ohne Textzeile.
+    for (const b of g.bloecke) if (b.typ === "verzeichnis") for (const e of b.eintraege) {
+      ok(!!e.titel && e.text === null && artikel.includes(`>${e.titel}</a>`), `${pfad} [${b.id}]: Eintrag ${e.pfad} ohne eigenen Titel, mit Textzeile oder nicht mit seinem Titel im Vorab-HTML`);
+    }
   }
   // Paare der Fachgebiete: ein Eintrag je Sprache, beide Listen gleich lang.
   ok(GRUENDER_FACHGEBIETE.every(([de, en]) => de.startsWith("/business/wissen/") && en.startsWith("/en/business/knowledge/")), "Personenseite: ein Fachgebiet zeigt nicht auf einen Ratgeber");

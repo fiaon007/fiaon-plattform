@@ -2,7 +2,7 @@
 // FIAON GLOBAL — DAS REGISTER DER UNTERSEITEN (19.09.2026, E-191)
 // Eine Liste, aus der Seite, Menü, SEO-Tabelle, FAQ und Prüfstände lesen.
 // ═══════════════════════════════════════════════════════════════════════════
-import type { GlobalBlock, GlobalSeite } from "./typen";
+import type { GlobalBlock, GlobalSeite, VerzeichnisEintrag } from "./typen";
 import { globalMenuePunkt } from "../fiaon-global-menue";
 import { LEISTUNGEN } from "./leistungen";
 import { PREISE_UND_ABLAUF } from "./preise";
@@ -67,6 +67,17 @@ export function globalSeite(pfad: string): GlobalSeite | null {
 
 export { globalMenue, GLOBAL_MENUE_GRUPPEN, globalMenuePunkt } from "../fiaon-global-menue";
 
+/**
+ * Ein Eintrag des Bausteins „verzeichnis“, wie der Besucher ihn sieht — EINE Ansicht für Browser (global-seite.tsx),
+ * Vorab-HTML (blockAlsText) und Prüfstände: Kopfzeile, Titel, Text. Ohne eigene Angaben die der Zielseite (auge, h1 + h1b,
+ * seo.beschreibung); `text: null` = keine Textzeile. null, wenn das Ziel keine Registerseite ist (dann zeigt ihn niemand).
+ */
+export function verzeichnisEintragSicht(e: VerzeichnisEintrag): { pfad: string; tag: string; titel: string; text: string | null } | null {
+  const z = globalSeite(e.pfad);
+  if (!z) return null;
+  return { pfad: e.pfad, tag: e.tag ?? z.auge, titel: e.titel ?? `${z.h1}${z.h1b ? ` ${z.h1b}` : ""}`, text: e.text === undefined ? z.seo.beschreibung : e.text };
+}
+
 /** Die Sprache einer Registerseite — aus dem Feld, zur Sicherheit auch aus der Adresse. */
 export const globalSprache = (s: GlobalSeite): "de" | "en" => (s.sprache === "en" || s.pfad.startsWith("/en/") ? "en" : "de");
 
@@ -115,7 +126,8 @@ export function blockAlsText(b: GlobalBlock, seitenTitel: (pfad: string) => stri
     case "karten": return { h2: b.h2, text: b.lead ?? "", punkte: b.karten.map((k) => `${k.tag ? `${k.tag} — ` : ""}${k.titel}: ${k.text}`), ...(b.karten.some((k) => k.pfad) ? { links: b.karten.filter((k) => k.pfad).map((k) => ({ pfad: k.pfad!, text: k.titel })) } : {}) };
     case "hinweis": return { h2: b.h2, text: b.lead ?? "", punkte: b.punkte };
     case "fragen": return { h2: b.h2, text: b.lead ?? "", punkte: b.fragen.map((f) => `${f.f} ${f.a}`) };
-    case "verzeichnis": return { h2: b.h2, text: b.lead ?? "", punkte: b.eintraege.map((e) => seitenTitel(e.pfad)), links: b.eintraege.map((e) => ({ pfad: e.pfad, text: seitenTitel(e.pfad) })) };
+    // E-530: Ein eigener Titel des Eintrags (Personenseite) gilt auch hier — der Korpus sagt, was der Besucher sieht.
+    case "verzeichnis": return { h2: b.h2, text: b.lead ?? "", punkte: b.eintraege.map((e) => e.titel ?? seitenTitel(e.pfad)), links: b.eintraege.map((e) => ({ pfad: e.pfad, text: e.titel ?? seitenTitel(e.pfad) })) };
     case "zitat": return null;
     case "html": return { h2: b.h2, text: b.html.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim() };
     case "paket": case "pakete": case "standorte": case "finder": return b.h2 ? { h2: b.h2, text: b.lead ?? "" } : null;

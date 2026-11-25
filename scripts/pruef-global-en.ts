@@ -95,7 +95,11 @@ const DEUTSCH_ERLAUBT = /\b(Steuerschuldnerschaft des Leistungsempfängers|Fests
 const DEUTSCHE_WOERTER = /\b(und|oder|nicht|der|die|das|den|dem|des|ein|eine|einer|eines|Ihr|Ihre|Ihren|Ihrem|Ihrer|Sie|wir|uns|mit|für|auf|von|zur|zum|ist|sind|wird|werden|bei|nach|über|auch|wie|dass|sich|kein|keine|Jahr|Seite|Frist)\b/;
 const DEUTSCHE_ZAHL = /\b\d[\d.]*(,\d+)? ?(\$|€|US-Dollar|Euro)(?![\w])|\b\d{1,3}(\.\d{3})+ ?(\$|€)|\b\d+,\d+ ?%|\b\d{1,2}\. ?(Januar|Februar|März|April|Mai|Juni|Juli|August|September|Oktober|November|Dezember)\b|\b(Januar|Februar|März|Mai|Juni|Juli|Oktober|Dezember)\b/;
 const AMERIKANISCH = /\b(organiz\w*|authoriz\w*|recogniz\w*|realiz\w*|analyz\w*|color\w*|favor\w*|behavior\w*|center\w*|advisor\w*|licensed?|license(?! Tax)|fulfill\b|enrollment)\b/i;
-const AMERIKANISCH_ERLAUBT = /Articles of Organization|Certificate of Organization|Customer Identification Program|License Tax|\bCenter\b(?= for)|articles of organization/g;
+// E-530 Einbau-Runde (25.11.2026): Eigennamen und amtliche Bezeichnungen der USA sind keine Schreibfehler — der Staat Colorado,
+// „Electronic System for Travel Authorization“ (ESTA) und „Authorization Approved“ (Bestätigung der ESTA), das „Taxpayer Assistance
+// Center“ des IRS, die „(State) Business License“ in Nevada; „advisory“ ist auch britisch. Quellentitel prüft der Hinweis nicht
+// (amtliche Titel bleiben wörtlich, wie beim deutschen Rest). Vorher gingen echte Funde unter ~50 solchen Hinweisen unter.
+const AMERIKANISCH_ERLAUBT = /Articles of Organization|Certificate of Organization|Customer Identification Program|License Tax|\bCenter\b(?= for)|articles of organization|\bColorado\b|Electronic System for Travel Authorization|Authorization Approved|Taxpayer Assistance Center|Business License|\badvisory\b/g;
 
 function aufbau(d: GlobalBlock, e: GlobalBlock, wo: string) {
   ok(d.typ === e.typ && d.id === e.id, `${wo}: Baustein ${d.id}/${d.typ} ↔ ${e.id}/${e.typ} (Typ und id müssen gleich sein)`);
@@ -165,7 +169,7 @@ for (const { datei, s: e } of englisch) {
     if (rest && !/\.quellen\[/.test(p)) ok(false, `${p}: deutscher Rest „${rest[0]}" in „${t.slice(0, 90)}"`);
     const zahl = t.match(DEUTSCHE_ZAHL);
     if (zahl) ok(false, `${p}: deutsches Zahlen-/Datumsformat „${zahl[0]}" in „${t.slice(0, 90)}"`);
-    const us = t.replace(AMERIKANISCH_ERLAUBT, "").match(AMERIKANISCH);
+    const us = /\.quellen\[/.test(p) ? null : t.replace(AMERIKANISCH_ERLAUBT, "").match(AMERIKANISCH);
     if (us) hinweise.push(`${p}: amerikanische Schreibweise? „${us[0]}"`);
     if (/\bbusiness cards?\b/i.test(t)) hinweise.push(`${p}: „business card" heißt im britischen Englisch Visitenkarte — „business credit card"`);
   }
@@ -288,7 +292,7 @@ for (const { datei, s: e } of englisch) {
     if (rest && !/\.quellen\[/.test(p)) ok(false, `${p}: deutscher Rest „${rest[0]}" in „${t.slice(0, 90)}"`);
     const zahl = t.match(DEUTSCHE_ZAHL);
     if (zahl) ok(false, `${p}: deutsches Zahlen-/Datumsformat „${zahl[0]}" in „${t.slice(0, 90)}"`);
-    const us = t.replace(AMERIKANISCH_ERLAUBT, "").match(AMERIKANISCH);
+    const us = /\.quellen\[/.test(p) ? null : t.replace(AMERIKANISCH_ERLAUBT, "").match(AMERIKANISCH);
     if (us) hinweise.push(`${p}: amerikanische Schreibweise? „${us[0]}"`);
   }
   console.log(`  ${e.pfad}: Paar, Aufbau, Wege und ${n} englische Texte gegen die Wortregeln gehalten`);

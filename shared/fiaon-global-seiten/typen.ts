@@ -48,6 +48,21 @@ export type { MenueGruppe } from "../fiaon-global-menue";
 
 export interface GlobalQuelle { titel: string; url: string }
 
+/**
+ * Ein Eintrag im Baustein „verzeichnis“. Ohne eigene Angaben zeigt er die der Zielseite: Kopfzeile = auge, Titel = h1 + h1b,
+ * Text = seo.beschreibung (verzeichnisEintragSicht in ./index.ts — dieselbe Ansicht für Browser und Vorab-HTML).
+ * E-530 (25.11.2026): Eine Seite mit freigegebenem Wortlaut (die Personenseite /justin-schwarzott) setzt `titel` und
+ * `text: null` (keine Textzeile) — sonst stünden fremde Sätze der Zielseiten auf ihr, die nie freigegeben wurden.
+ */
+export interface VerzeichnisEintrag {
+  pfad: string;
+  tag?: string;
+  /** Eigener Titel statt h1 + h1b der Zielseite. */
+  titel?: string;
+  /** Eigener Text statt seo.beschreibung der Zielseite; null = keine Textzeile. */
+  text?: string | null;
+}
+
 /** Die Bausteine einer Seite — jeder mit eigener Gestaltung in global-seite.tsx. */
 export type GlobalBlock =
   /** Fließtext mit optionaler Aufzählung. */
@@ -73,7 +88,7 @@ export type GlobalBlock =
   /** Der Paket-Finder (Werkzeug). */
   | { typ: "finder"; id: string; h2: string; lead?: string }
   /** Verzeichnis von Seiten (Wissen, Fragen). */
-  | { typ: "verzeichnis"; id: string; h2: string; lead?: string; eintraege: { pfad: string; tag?: string }[] }
+  | { typ: "verzeichnis"; id: string; h2: string; lead?: string; eintraege: VerzeichnisEintrag[] }
   /** Fragen einer Gruppe — für die Seite „Fragen & Antworten“. */
   | { typ: "fragen"; id: string; h2: string; lead?: string; fragen: { f: string; a: string }[] }
   /**

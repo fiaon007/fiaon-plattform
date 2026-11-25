@@ -24,6 +24,9 @@
 // „Auf einen Blick“ Herkunft (vorher „Staatsangehörigkeit: österreichisch“), „Kurz beantwortet“ (vorher „Er ist österreichischer
 // Unternehmer.“), Kurzprofil Absatz 2 (vorher „… ist österreichischer Unternehmer.“) und die Frage „Woher kommt …?“ (neu).
 // Nur Register-Fakten, kein Wohnort; Österreich nie als Markt von FIAON Global und nie neben Konto, Karte oder Finanzierung.
+// Einbau-Runde (25.11.2026): EN-Kurzprofil wörtlich wie DE „ist Österreicher und Unternehmer“ → „is Austrian and an entrepreneur“
+// (vorher „is an Austrian entrepreneur“, die alte Fassung). Die EN-Zusätze „(booking page in German)“, „(in German)“ und
+// „not quoted“ bleiben bewusst: Sie sagen englischen Lesern, dass Termin und Artikel deutsch sind und nichts wörtlich zitiert ist.
 // ═══════════════════════════════════════════════════════════════════════════
 import type { GlobalSeite } from "./fiaon-global-seiten/typen";
 import { FIAON_FIRMA as F } from "./fiaon-firma";
@@ -44,45 +47,54 @@ const satzMitAnfang = (text: string, anfang: string): string => saetzeVon(text).
 /** Aus S8: Recht und Steuern liegen bei Partnern in eigener Verantwortung. */
 const RECHT_UND_STEUERN = { de: satzMitAnfang(satz("S8"), "Recht und Steuern"), en: satzMitAnfang(satz("S8", "en"), "Legal and tax") };
 
-// ── Fachgebiete: je Eintrag die deutsche und die englische Adresse (eine Liste für beide Sprachen — gleich gebaut) ──
-// Bestehende Ratgeber und die zehn neuen der Runde E-530 (Register-Eintrag macht die Einbau-Runde). Nur Themen der
-// Gründung, der Steuernummern, der Pflichten und des Markteintritts — nichts zu Konto, Karte oder Finanzierung.
+// ── Fachgebiete: je Eintrag die deutsche und die englische Adresse, dazu der Name des Links (eine Liste für beide Sprachen) ──
+// Bestehende Ratgeber und die zehn neuen der Runde E-530. Nur Themen der Gründung, der Steuernummern, der Pflichten und des
+// Markteintritts — nichts zu Konto, Karte oder Finanzierung.
+// Einbau-Runde E-530 (25.11.2026, nach der Prüfung vor dem Live-Gang): Jeder Link trägt den Namen aus der Freigabe-Datei
+// (06_Marketing/2026-11-25_E-530_Gruenderseite_Text_zur_Freigabe.md, „8 Links: LLC gründen · …“), englisch sinngleich, und KEINE
+// Textzeile. Vorher zeigte das Verzeichnis h1 + h1b und die SEO-Beschreibung der Zielseite — Sätze, die Justin nie gesehen hat,
+// darunter „Konto“, „Konten“, „Finanzierung“ (EN „account“, „financing“) und Österreich als Zielgruppe („für Deutsche, Österreicher
+// und Schweizer“, „DE, AT, CH“). Die Wand dafür: pruef-global-seiten §16 (alles Sichtbare der Seite, auch das Verzeichnis).
+type Fachgebiet = readonly [dePfad: string, enPfad: string, deTitel: string, enTitel: string];
 const FACHGEBIETE = {
   gruendung: [
-    ["/business/wissen/llc-gruenden", "/en/business/knowledge/form-a-us-llc"],
-    ["/business/wissen/bundesstaat-waehlen", "/en/business/knowledge/choosing-a-state"],
-    ["/business/wissen/llc-oder-corporation", "/en/business/knowledge/llc-vs-corporation"],
-    ["/business/wissen/tochter-oder-zweigniederlassung", "/en/business/knowledge/subsidiary-or-branch"],
-    ["/business/wissen/us-steuernummer", "/en/business/knowledge/us-tax-id-number"],
-    ["/business/wissen/ein-beantragen", "/en/business/knowledge/applying-for-an-ein"],
-    ["/business/wissen/itin-beantragen", "/en/business/knowledge/applying-for-an-itin"],
-    ["/business/wissen/w-8ben-e-formular", "/en/business/knowledge/w-8ben-e-form"],
+    ["/business/wissen/llc-gruenden", "/en/business/knowledge/form-a-us-llc", "LLC gründen", "Form a US LLC"],
+    ["/business/wissen/bundesstaat-waehlen", "/en/business/knowledge/choosing-a-state", "Bundesstaat wählen", "Choosing a state"],
+    ["/business/wissen/llc-oder-corporation", "/en/business/knowledge/llc-vs-corporation", "LLC oder Corporation", "LLC or corporation"],
+    ["/business/wissen/tochter-oder-zweigniederlassung", "/en/business/knowledge/subsidiary-or-branch", "Tochter oder Zweigniederlassung", "Subsidiary or branch"],
+    ["/business/wissen/us-steuernummer", "/en/business/knowledge/us-tax-id-number", "US-Steuernummer", "US tax ID number"],
+    ["/business/wissen/ein-beantragen", "/en/business/knowledge/applying-for-an-ein", "EIN beantragen", "Applying for an EIN"],
+    ["/business/wissen/itin-beantragen", "/en/business/knowledge/applying-for-an-itin", "ITIN beantragen", "Applying for an ITIN"],
+    ["/business/wissen/w-8ben-e-formular", "/en/business/knowledge/w-8ben-e-form", "W-8BEN-E-Formular", "W-8BEN-E form"],
   ],
   pflichten: [
-    ["/business/wissen/us-llc-fristen", "/en/business/knowledge/us-llc-deadlines"],
-    ["/business/wissen/form-5472", "/en/business/knowledge/form-5472"],
-    ["/business/wissen/boi-meldung", "/en/business/knowledge/boi-report"],
-    ["/business/wissen/delaware-franchise-tax", "/en/business/knowledge/delaware-franchise-tax"],
-    ["/business/wissen/sales-tax-usa", "/en/business/knowledge/us-sales-tax"],
-    ["/business/wissen/us-llc-laufende-kosten", "/en/business/knowledge/us-llc-annual-costs"],
-    ["/business/wissen/us-llc-wohnsitz-deutschland", "/en/business/knowledge/us-llc-german-resident"],
+    ["/business/wissen/us-llc-fristen", "/en/business/knowledge/us-llc-deadlines", "Fristen einer US-LLC", "US LLC deadlines"],
+    ["/business/wissen/form-5472", "/en/business/knowledge/form-5472", "Form 5472", "Form 5472"],
+    ["/business/wissen/boi-meldung", "/en/business/knowledge/boi-report", "BOI-Meldung", "BOI report"],
+    ["/business/wissen/delaware-franchise-tax", "/en/business/knowledge/delaware-franchise-tax", "Delaware Franchise Tax", "Delaware franchise tax"],
+    ["/business/wissen/sales-tax-usa", "/en/business/knowledge/us-sales-tax", "Sales Tax USA", "US sales tax"],
+    ["/business/wissen/us-llc-laufende-kosten", "/en/business/knowledge/us-llc-annual-costs", "Laufende Kosten einer US-LLC", "Running costs of a US LLC"],
+    ["/business/wissen/us-llc-wohnsitz-deutschland", "/en/business/knowledge/us-llc-german-resident", "US-LLC mit Wohnsitz in Deutschland", "US LLC, German resident"],
   ],
   markteintritt: [
-    ["/business/wissen/markteintritt-usa", "/en/business/knowledge/us-market-entry"],
-    ["/business/wissen/markteintritt-usa-kosten", "/en/business/knowledge/us-market-entry-costs"],
-    ["/business/wissen/esta-geschaeftsreise-usa", "/en/business/knowledge/esta-business-travel-usa"],
-    ["/business/wissen/e2-visum", "/en/business/knowledge/e2-visa-own-us-company"],
-    ["/business/wissen/e2-visum-investitionssumme", "/en/business/knowledge/e2-visa-investment-amount"],
+    ["/business/wissen/markteintritt-usa", "/en/business/knowledge/us-market-entry", "Markteintritt USA", "US market entry"],
+    ["/business/wissen/markteintritt-usa-kosten", "/en/business/knowledge/us-market-entry-costs", "Kosten des Markteintritts", "Costs of US market entry"],
+    ["/business/wissen/esta-geschaeftsreise-usa", "/en/business/knowledge/esta-business-travel-usa", "ESTA für Geschäftsreisen", "ESTA for business travel"],
+    ["/business/wissen/e2-visum", "/en/business/knowledge/e2-visa-own-us-company", "E-2-Visum", "E-2 visa"],
+    ["/business/wissen/e2-visum-investitionssumme", "/en/business/knowledge/e2-visa-investment-amount", "E-2-Investitionssumme", "E-2 investment amount"],
   ],
-} as const satisfies Record<string, readonly (readonly [string, string])[]>;
+} as const satisfies Record<string, readonly Fachgebiet[]>;
 
 /** Alle Ziele der Fachgebiete als Paare (deutsch → englisch) — für die Prüfstände. */
-export const GRUENDER_FACHGEBIETE: readonly (readonly [string, string])[] = [...FACHGEBIETE.gruendung, ...FACHGEBIETE.pflichten, ...FACHGEBIETE.markteintritt];
+export const GRUENDER_FACHGEBIETE: readonly (readonly [string, string])[] =
+  [...FACHGEBIETE.gruendung, ...FACHGEBIETE.pflichten, ...FACHGEBIETE.markteintritt].map(([de, en]) => [de, en] as const);
 /** Die Einträge eines Verzeichnisses: nur Paare, deren beide Seiten im Register stehen — wie der Browser (global-seite.tsx zeigt
  *  ein Ziel ohne Registerseite nicht). So zeigt auch das Vorab-HTML nie auf eine 404-Adresse, egal in welcher Reihenfolge die
- *  neuen Ratgeber eingebaut werden; dass jedes Fachgebiet im Register steht, prüft pruef-global-seiten §16 an GRUENDER_FACHGEBIETE. */
-const eintraege = (liste: readonly (readonly [string, string])[], sp: "de" | "en") =>
-  liste.filter(([de, en]) => !!globalSeite(de) && !!globalSeite(en)).map(([de, en]) => ({ pfad: sp === "en" ? en : de }));
+ *  neuen Ratgeber eingebaut werden; dass jedes Fachgebiet im Register steht, prüft pruef-global-seiten §16 an GRUENDER_FACHGEBIETE.
+ *  Je Eintrag der freigegebene Name als Titel und keine Textzeile (text: null) — siehe oben. */
+const eintraege = (liste: readonly Fachgebiet[], sp: "de" | "en") =>
+  liste.filter(([de, en]) => !!globalSeite(de) && !!globalSeite(en))
+    .map(([de, en, titelDe, titelEn]) => ({ pfad: sp === "en" ? en : de, titel: sp === "en" ? titelEn : titelDe, text: null }));
 
 /** Das Porträt im Kopf der Seite — mit sichtbarem Hinweis am Bild (KI-Verordnung Art. 50 Abs. 4, shared/fiaon-portraits.ts). */
 export const GRUENDER_PORTRAET = {
@@ -220,7 +232,7 @@ const en: GlobalSeite = {
       typ: "text", id: "profil", h2: "Profile",
       absaetze: [
         `${F.director} founded ${F.name} in London on 3 July 2026. He has led the company as its director ever since and is also its company secretary. Both roles are on the public register at Companies House, which also records that it has verified his identity.`,
-        `${F.director} is an Austrian entrepreneur. As an Austrian, he speaks the same language as his clients from Germany and Switzerland — literally and in day-to-day business. With ${F.name}, he built FIAON Global, the business consultancy for a company of your own in the United States. His field runs from choosing the state and the US tax numbers EIN and ITIN to Form 5472 and the other annual obligations of a US LLC.`,
+        `${F.director} is Austrian and an entrepreneur. As an Austrian, he speaks the same language as his clients from Germany and Switzerland — literally and in day-to-day business. With ${F.name}, he built FIAON Global, the business consultancy for a company of your own in the United States. His field runs from choosing the state and the US tax numbers EIN and ITIN to Form 5472 and the other annual obligations of a US LLC.`,
       ],
     },
     {

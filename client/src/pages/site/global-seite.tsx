@@ -56,7 +56,7 @@ import NotFound from "@/pages/not-found";
 import { GLOBAL_WOERTER } from "@/i18n/global";
 import { GLOBAL_SEITE_WOERTER } from "@/i18n/global-seite";
 import {
-  globalSeite, globalKrumen, globalInhalt, globalSprache, GLOBAL_SEITE_WORTE, type GlobalBlock, type GlobalSeite,
+  globalSeite, globalKrumen, globalInhalt, globalSprache, verzeichnisEintragSicht, GLOBAL_SEITE_WORTE, type GlobalBlock, type GlobalSeite,
 } from "@shared/fiaon-global-seiten";
 import { globalMenuePunkt } from "@shared/fiaon-global-menue";
 import type { GlobalSchluessel } from "@shared/fiaon-global";
@@ -715,11 +715,12 @@ function Baustein({ b, nr, seite, sp, land, begriffe, onGespraech, randUnten = f
           <Kopf nr={nr} h2={b.h2} lead={b.lead} />
           <ul className="fd-verzeichnis">
             {b.eintraege.map((e) => {
-              const z = globalSeite(e.pfad);
-              if (!z) return null;
+              // E-530: eigene Angaben des Eintrags (Titel, Text oder keine Textzeile) — sonst die der Zielseite.
+              const v = verzeichnisEintragSicht(e);
+              if (!v) return null;
               return (
                 <li key={e.pfad}><a href={e.pfad}>
-                  <span><span className="tag">{e.tag ?? z.auge}</span><span className="titel">{z.h1}{z.h1b ? ` ${z.h1b}` : ""}</span><span className="text">{z.seo.beschreibung}</span></span>
+                  <span><span className="tag">{v.tag}</span><span className="titel">{v.titel}</span>{v.text && <span className="text">{v.text}</span>}</span>
                   <span className="pfeil"><Pfeil groesse={18} /></span>
                 </a></li>
               );

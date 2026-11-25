@@ -403,6 +403,9 @@ const fussDe = {
     { pfad: "/business/widerrufsbelehrung", text: "Widerrufsbelehrung" },
     { pfad: "/business/mustervertrag", text: "Vertrag im Überblick" },
     { pfad: "/ist-fiaon-serioes", text: "Ist FIAON seriös?" },
+    // 25.11.2026 (E-532): die Vertrauens-Seiten im Fuß jeder Global-Seite.
+    { pfad: "/business/erfahrungen", text: "Erfahrungen" },
+    { pfad: "/business/presse", text: "Presse" },
     // E-530 (25.11.2026): die Personenseite des Gründers — der feste Weg dorthin aus jeder Seite von FIAON Global.
     { pfad: "/justin-schwarzott", text: "Gründer: Justin Schwarzott" },
   ],
@@ -431,6 +434,8 @@ const fussEn: typeof fussDe = {
     { pfad: "/en/business/widerrufsbelehrung", text: "Withdrawal instructions" },
     { pfad: "/en/business/mustervertrag", text: "Agreement at a glance" },
     { pfad: "/en/is-fiaon-legit", text: "Is FIAON legit?" },
+    { pfad: "/en/business/client-experience", text: "Client experience" },
+    { pfad: "/en/business/press", text: "Press" },
     { pfad: "/en/justin-schwarzott", text: "Founder: Justin Schwarzott" },
   ],
   registriert: "Registered in England and Wales",

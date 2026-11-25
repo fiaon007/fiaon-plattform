@@ -17,7 +17,11 @@ import {
 import { SERIOES_SEITE } from "@shared/fiaon-serioes-seite";
 import { SERIOES_KOPF } from "@shared/fiaon-serioes";
 import { GRUENDER_SEITE, GRUENDER_PORTRAET } from "@shared/fiaon-gruender-seite";
-import { GRUENDER_KOPF } from "@shared/fiaon-gruender";
+import { GRUENDER_KOPF, GRUENDER_PFAD } from "@shared/fiaon-gruender";
+import { FIAON_FIRMA } from "@shared/fiaon-firma";
+import { satzLand } from "@shared/fiaon-global-saetze";
+import { aktuellZumThema, businessArtikelPfad, REDAKTION_WORTE, verantwortlichText } from "@shared/fiaon-business-artikel";
+import { businessArtikel, type BusinessArtikel } from "./fiaon-business-artikel-liste";
 
 const seoArt = (a: GlobalSeitenArt): SeoArt => (a === "wissen" || a === "hub" ? "pfeiler" : a === "werkzeug" ? "werkzeug" : a === "land" ? "land" : "produkt");
 const h1Von = (g: GlobalSeite) => `${g.h1}${g.h1b ? ` ${g.h1b}` : ""}`;
@@ -29,6 +33,10 @@ const prioVon = (g: GlobalSeite) => g.prio ?? (g.art === "leistung" ? 0.8 : g.ar
 const EN_VON_DE = new Map(GLOBAL_SEITEN_EN.map((e) => [e.schwester ?? "", e]));
 
 function eintrag(g: GlobalSeite): SeoSeite {
+  return mitRedaktion(eintragFest(g), g);
+}
+
+function eintragFest(g: GlobalSeite): SeoSeite {
   const sp = globalSprache(g);
   const en = sp === "en";
   const schwester = en ? g.schwester : EN_VON_DE.get(g.pfad)?.pfad;
@@ -49,6 +57,68 @@ function eintrag(g: GlobalSeite): SeoSeite {
     global: g.art,
     ...(schwester ? { sprache: sp, schwester } : {}),
   };
+}
+
+// ═══════════════════════════════════════════════════════════════════════════
+// E-530 KORB A2 (25.11.2026, Gesamtprüfung A6 a und A9): REDAKTION UND VERANTWORTUNG IM VORAB-TEXT DER REGISTER-SEITEN
+//
+// A6 a — „Aktuell zum Thema“: Jede Register-Seite (außer der Übersicht /business/wissen, die alle Beiträge nennt) verlinkt die
+// drei neuesten passenden Beiträge der Redaktion (Zuordnung: shared/fiaon-business-artikel.ts). Vorher hatte jeder Beitrag genau
+// einen eingehenden Link. Die Beiträge stehen in der Datenbank und kommen über den Speicher (fiaon-business-artikel-liste.ts) —
+// darum ist der Abschnitt ein Getter: Der Vorrenderer (korpus in fiaon-seiten-seo.ts) liest `abschnitte` bei jedem Aufruf und
+// bekommt den Stand von jetzt, ohne dass die SEO-Tabelle neu geschrieben wird. Ohne passenden Beitrag (oder ohne Datenbank, in
+// den Prüfständen) bleibt alles, wie es war. Der Browser zeigt denselben Block (global-seite.tsx, RedaktionListe).
+// A9 — „Verantwortlich“: Unter jedem Ratgeber (Art „wissen“) der Kasten aus dem Anhang 5.1.3 mit Link auf die Personenseite.
+// ═══════════════════════════════════════════════════════════════════════════
+
+/** „Aktuell zum Thema“ einer Register-Seite (Stand jetzt) — null auf der Übersicht oder ohne passenden Beitrag. */
+export function redaktionFuerSeite(g: GlobalSeite): { art: "thema" | "redaktion"; beitraege: BusinessArtikel[] } | null {
+  if (g.art === "hub") return null;
+  const sp = globalSprache(g);
+  return aktuellZumThema(businessArtikel(sp), { pfad: g.pfad, sprache: sp, land: satzLand(g.pfad) });
+}
+
+/** Der Abschnitt „Aktuell zum Thema“ / „Aktuell aus der Redaktion“ als Teil des Korpus — oder null. */
+function redaktionAbschnitt(g: GlobalSeite): SeoAbschnitt | null {
+  const r = redaktionFuerSeite(g);
+  if (!r) return null;
+  const w = REDAKTION_WORTE[globalSprache(g)];
+  return { h2: r.art === "thema" ? w.aktuellThema : w.aktuellRedaktion, text: "", links: r.beitraege.map((a) => ({ pfad: businessArtikelPfad(a.slug, a.sprache), text: a.titel })) };
+}
+
+/** Der Kasten „Verantwortlich“ unter einem Ratgeber (Art „wissen“) als Teil des Korpus — Stand = Stand der Seite. */
+function verantwortlichAbschnitt(g: GlobalSeite): SeoAbschnitt | null {
+  if (g.art !== "wissen") return null;
+  const sp = globalSprache(g);
+  return { h2: REDAKTION_WORTE[sp].verantwortlich, text: verantwortlichText(sp, g.stand), links: [{ pfad: GRUENDER_PFAD[sp], text: FIAON_FIRMA.director }] };
+}
+
+function mitRedaktion(e: SeoSeite, g: GlobalSeite): SeoSeite {
+  const fest = e.abschnitte ?? [];
+  const verantwortlich = verantwortlichAbschnitt(g);
+  Object.defineProperty(e, "abschnitte", {
+    enumerable: true, configurable: true,
+    get: (): SeoAbschnitt[] => {
+      const aktuell = redaktionAbschnitt(g);
+      return [...fest, ...(aktuell ? [aktuell] : []), ...(verantwortlich ? [verantwortlich] : [])];
+    },
+  });
+  return e;
+}
+
+/**
+ * Die Daten von „Aktuell zum Thema“ für den Browser — als <script type="application/json" id="fiaon-redaktion-daten"> vor
+ * </body> (wie #fiaon-artikel-daten bei den Beiträgen). Dann braucht die Register-Seite keinen Abruf von /api/fiaon/ratgeber.
+ * Leer, wenn die Adresse keine Register-Seite ist oder kein Beitrag passt. Einbau in seitenHtml (fiaon-seiten-seo.ts) steht aus;
+ * bis dahin holt der Browser die Liste selbst (global-seite.tsx).
+ */
+export function redaktionDatenBlock(pfad: string): string {
+  const g = globalSeite(pfad);
+  const r = g ? redaktionFuerSeite(g) : null;
+  if (!g || !r) return "";
+  const daten = JSON.stringify({ pfad: g.pfad, art: r.art, beitraege: r.beitraege.map((a) => ({ slug: a.slug, titel: a.titel, sprache: a.sprache, erschienen: a.erschienen })) })
+    .replace(/</g, "\\u003c").replace(/\u2028/g, "\\u2028").replace(/\u2029/g, "\\u2029");
+  return `<script type="application/json" id="fiaon-redaktion-daten">${daten}</script>`;
 }
 
 /** E-530: derselbe Eintrag für eine Seite außerhalb des Registers — nur für die Selbstprobe des Prüfstands (pruef-global-seiten §15). */

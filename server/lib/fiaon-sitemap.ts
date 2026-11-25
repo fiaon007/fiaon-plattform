@@ -34,7 +34,6 @@ import { SEO_BASIS, seoIndexierbar, seoFragen, type SeoSeite } from "@shared/fia
 import "./fiaon-global-seo";
 import { istBusinessPfad, BUSINESS_START } from "@shared/fiaon-business-grenze";
 import { businessArtikelPfad } from "@shared/fiaon-business-artikel";
-import { businessArtikel } from "./fiaon-business-artikel-liste";
 
 export type SitemapTeil = "global-de" | "global-en" | "wissen" | "privat";
 /** Die vier Dateien in der Reihenfolge des Index. */
@@ -130,10 +129,17 @@ export function staendeRechnen(
   return { staende, schreiben };
 }
 
-/** Wissens-Übersichten: Ihre Prüfsumme umfasst die Liste der Beiträge (ein neuer Beitrag ändert die Übersicht). */
-function beitraegeFuer(s: SeoSeite): string[] {
+/**
+ * Wissens-Übersichten: Ihre Prüfsumme umfasst die Liste der Beiträge (ein neuer Beitrag ändert die Übersicht). Die Liste kommt
+ * aus derselben Abfrage wie die Einträge der Sitemap (ohne Zwischenspeicher, ohne Obergrenze) — NICHT aus der Liste im Speicher
+ * (businessArtikel): Die ist direkt nach dem Start leer und lädt erst im Hintergrund; der Stand der Übersicht sprang sonst zweimal
+ * auf „heute“ (leer → voll), ohne dass sich etwas geändert hatte. null = die Beiträge waren nicht lesbar → der Stand bleibt.
+ */
+export function beitraegeFuer(s: Pick<SeoSeite, "global" | "sprache">, zeilen: BeitragZeile[] | null): string[] | null {
   if (s.global !== "hub") return [];
-  return businessArtikel(s.sprache === "en" ? "en" : "de").map((a) => `${a.slug}@${a.geaendert}`);
+  if (!zeilen) return null;
+  const sp = s.sprache === "en" ? "en" : "de";
+  return zeilen.filter((z) => z.bereich === "business" && (z.sprache === "en" ? "en" : "de") === sp).map((z) => `${z.slug}@${z.geaendert}`);
 }
 
 // ── Die Datenbank-Teile (austauschbar für den Prüfstand, wie indexNowTechnik) ──
@@ -203,12 +209,31 @@ export function sitemapStand(s: Pick<SeoSeite, "pfad" | "stand">): string {
 /**
  * Prüfsummen rechnen, mit der Tabelle abgleichen, Änderungen speichern — höchstens alle zehn Minuten (die Sitemap ist
  * ebenso lange im Zwischenspeicher). Wirft nie: Ohne Datenbank gilt der Stand der Tabelle.
+ * `beitraege`: die Zeilen aus sitemapTechnik.beitraege() (null = nicht lesbar; ohne Angabe holt der Abgleich sie selbst).
  */
-export async function sitemapStaendeAbgleichen(jetzt: Date = new Date()): Promise<Map<string, string>> {
+export async function sitemapStaendeAbgleichen(jetzt: Date = new Date(), beitraege?: BeitragZeile[] | null): Promise<Map<string, string>> {
   if (staendeSpeicher && jetzt.getTime() - staendeSpeicher.um < SPEICHER_MS) return staendeSpeicher.staende;
   if (abgleichLaeuft) return abgleichLaeuft;
   abgleichLaeuft = (async () => {
-    const seiten = seoIndexierbar().map((s) => ({ pfad: s.pfad, summe: inhaltPruefsumme(s, beitraegeFuer(s)), stand: s.stand }));
+    let zeilen: BeitragZeile[] | null = beitraege ?? null;
+    if (beitraege === undefined) {
+      try { zeilen = await sitemapTechnik.beitraege(); } catch (e) { console.error("[SITEMAP] Beiträge:", String((e as Error)?.message || e).slice(0, 160)); }
+    }
+    // Eine Übersicht, deren Beiträge nicht lesbar waren, rechnet keine neue Summe — sie behält ihren Stand und wird nicht gespeichert.
+    const offen = new Set<string>();
+    const seiten = seoIndexierbar().flatMap((s) => {
+      const liste = beitraegeFuer(s, zeilen);
+      if (!liste) { offen.add(s.pfad); return []; }
+      return [{ pfad: s.pfad, summe: inhaltPruefsumme(s, liste), stand: s.stand }];
+    });
+    const stehenLassen = (staende: Map<string, string>, gespeichert: Map<string, { summe: string; geaendert: string }>) => {
+      for (const s of seoIndexierbar()) {
+        if (!offen.has(s.pfad)) continue;
+        const g = datum(gespeichert.get(s.pfad)?.geaendert ?? ""), t = datum(s.stand);
+        staende.set(s.pfad, (g && g >= t ? g : t || g) || berlinTag(jetzt));
+      }
+      return staende;
+    };
     let gespeichert = new Map<string, { summe: string; geaendert: string }>();
     let mitDatenbank = false;
     if (sitemapTechnik.aktiv()) {
@@ -216,13 +241,15 @@ export async function sitemapStaendeAbgleichen(jetzt: Date = new Date()): Promis
     }
     if (!mitDatenbank) {
       // Ohne Datenbank: der Stand der Tabelle, wie vor E-530 A13.
-      const staende = new Map(seiten.map((s) => [s.pfad, datum(s.stand) || berlinTag(jetzt)]));
+      const staende = stehenLassen(new Map(seiten.map((s) => [s.pfad, datum(s.stand) || berlinTag(jetzt)])), gespeichert);
       staendeSpeicher = { um: jetzt.getTime(), staende };
       return staende;
     }
     const { staende, schreiben } = staendeRechnen(seiten, gespeichert, berlinTag(jetzt));
+    stehenLassen(staende, gespeichert);
     try { await sitemapTechnik.schreiben(schreiben); } catch (e) { console.error("[SITEMAP] Stand schreiben:", String((e as Error)?.message || e).slice(0, 160)); }
-    staendeSpeicher = { um: jetzt.getTime(), staende };
+    // Waren die Beiträge nicht lesbar, gilt dieser Abgleich nur kurz (eine Minute) — dann versucht er es neu.
+    staendeSpeicher = { um: jetzt.getTime() - (offen.size ? SPEICHER_MS - 60_000 : 0), staende };
     return staende;
   })().finally(() => { abgleichLaeuft = null; });
   return abgleichLaeuft;
@@ -265,11 +292,12 @@ export function beitragEintraege(zeilen: BeitragZeile[]): SitemapEintrag[] {
 
 /** Alle Einträge: Seiten der Tabelle (Stand abgeglichen) und Beiträge (falls die Datenbank antwortet). */
 export async function sitemapAlleEintraege(): Promise<SitemapEintrag[]> {
-  const staende = await sitemapStaendeAbgleichen();
-  let beitraege: BeitragZeile[] = [];
+  // EINE Abfrage der Beiträge: für die Einträge und für die Prüfsumme der Übersichten (sitemapStaendeAbgleichen).
+  let beitraege: BeitragZeile[] | null = null;
   try { beitraege = await sitemapTechnik.beitraege(); } catch (e) { console.error("[SITEMAP] Beiträge:", String((e as Error)?.message || e).slice(0, 160)); }
+  const staende = await sitemapStaendeAbgleichen(new Date(), beitraege);
   const gesehen = new Set<string>();
-  return [...seitenEintraege(staende), ...beitragEintraege(beitraege)].filter((e) => !gesehen.has(e.pfad) && !!gesehen.add(e.pfad)).sort(ordnen);
+  return [...seitenEintraege(staende), ...beitragEintraege(beitraege ?? [])].filter((e) => !gesehen.has(e.pfad) && !!gesehen.add(e.pfad)).sort(ordnen);
 }
 
 const URLSET_KOPF = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">`;

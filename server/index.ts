@@ -6,7 +6,7 @@ import { db, client } from "./db";
 import { subscriptionPlans } from "@shared/schema";
 import { sql } from "drizzle-orm";
 import { kiNetzAbsichern } from "./lib/fiaon-ki-pause";
-import { renderAdresseZiel } from "./lib/fiaon-render-adresse";
+import { renderAdresseWeiche } from "./lib/fiaon-render-adresse";
 
 console.log("[BUILD]", { mailFix: "ae196b1", at: new Date().toISOString() });
 
@@ -28,12 +28,8 @@ app.set("trust proxy", 1);
 
 // E-530 A16 (25.11.2026): Aufrufe über eine Render-Adresse (*.onrender.com) → 301 auf fiaon.com, gleicher Pfad und gleiche
 // Abfrage; /api und /healthz bleiben. Regel und Grenzen: server/lib/fiaon-render-adresse.ts.
-app.use((req, res, next) => {
-  if (!IS_PRODUCTION) return next();
-  const ziel = renderAdresseZiel(String(req.headers["x-forwarded-host"] || req.headers.host || ""), req.method, req.path, req.originalUrl);
-  if (!ziel) return next();
-  res.redirect(301, ziel);
-});
+// Nur der Host-Kopf zählt (nie X-Forwarded-Host — den setzt jeder Aufrufer selbst, sonst Schleife auf fiaon.com).
+app.use(renderAdresseWeiche(() => IS_PRODUCTION));
 
 // `rawBody` für Webhook-Signaturen: Eine Signatur gilt über die Bytes, wie sie ankamen —
 // ein neu serialisiertes JSON wäre ein anderer Text. (Eingebaut für GoCardless, das seit

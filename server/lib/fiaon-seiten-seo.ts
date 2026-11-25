@@ -533,7 +533,8 @@ export function seoRahmenBusiness(sprache: Sprache): { kopf: string; fuss: strin
   // E-530 A7b (25.11.2026): das ganze Menü, nach seinen Gruppen — wie das sichtbare Menü (GlobalNav). Vorher endete die Liste
   // nach zwölf von 32 Einträgen: Die Hälfte der Fachseiten hatte im Kopf keinen Link. Je Gruppe ihr Name und ihre Einträge in
   // einer Zeile (die Gestaltung des Kopfs steht in client/index.html: eine Zeile, waagrecht scrollbar — nichts versteckt).
-  const kopf = `<header><nav aria-label="FIAON Global"><a href="${start}" aria-label="FIAON Global"><strong>FIAON Global</strong></a><ul>${gruppen.map((g) => `<li style="display:flex;align-items:baseline;gap:12px"><span>${esc(g.titel)}</span><ul aria-label="${esc(g.titel)}">${g.eintraege.map(([p, t]) => `<li>${link(p, t)}</li>`).join("")}</ul></li>`).join("")}</ul></nav></header>`;
+  // Die innere Liste je Gruppe scrollt nicht selbst und blendet nichts aus (die Regel „.vorab header ul“ träfe sie sonst mit).
+  const kopf = `<header><nav aria-label="FIAON Global"><a href="${start}" aria-label="FIAON Global"><strong>FIAON Global</strong></a><ul>${gruppen.map((g) => `<li style="display:flex;align-items:baseline;gap:12px"><span>${esc(g.titel)}</span><ul aria-label="${esc(g.titel)}" style="overflow:visible;-webkit-mask-image:none;mask-image:none">${g.eintraege.map(([p, t]) => `<li>${link(p, t)}</li>`).join("")}</ul></li>`).join("")}</ul></nav></header>`;
   // 25.11.2026 (E-532): Erfahrungen und Presse stehen wie im sichtbaren Fuß (i18n/global.ts → GlobalFuss) auch im Vorab-HTML.
   // E-530 (25.11.2026): dazu die Personenseite des Gründers — derselbe Link wie im sichtbaren Fuß (i18n/global.ts, recht).
   const recht = en ? [["/impressum?bereich=business", "Legal notice"], ["/datenschutz?bereich=business", "Privacy policy"], ["/en/business/widerrufsbelehrung", "Withdrawal instructions"], ["/en/business/mustervertrag", VERKAUF_TEXTE.en.vertrag.linkName], ["/en/is-fiaon-legit", "Is FIAON legit?"], ["/en/business/client-experience", "Client experience"], ["/en/business/press", "Press"], [GRUENDER_PFAD.en, `Founder: ${GRUENDER_KOPF.en.h1}`]] : [["/impressum?bereich=business", "Impressum"], ["/datenschutz?bereich=business", "Datenschutz"], ["/business/widerrufsbelehrung", "Widerrufsbelehrung"], ["/business/mustervertrag", VERKAUF_TEXTE.de.vertrag.linkName], ["/ist-fiaon-serioes", "Ist FIAON seriös?"], ["/business/erfahrungen", "Erfahrungen"], ["/business/presse", "Presse"], [GRUENDER_PFAD.de, `Gründer: ${GRUENDER_KOPF.de.h1}`]];
@@ -836,6 +837,8 @@ export function adresseUnbekannt(pfad: string): boolean {
 export function saubereAdresse(pfad: string): string | null {
   const p = pfad.split("?")[0];
   if (!p.startsWith("/") || p === "/" || p.startsWith("//")) return null;
+  // Ein roher Backslash nie in eine Weiterleitung: Browser lesen „/\host/…“ als „//host/…“ (fremder Host).
+  if (p.includes("\\")) return null;
   if (/^\/(api|assets)(\/|$)/i.test(p) || /^\/start\/*$/i.test(p)) return null;
   const letzter = p.replace(/\/+$/, "").split("/").pop() ?? "";
   if (letzter.includes(".")) return null;

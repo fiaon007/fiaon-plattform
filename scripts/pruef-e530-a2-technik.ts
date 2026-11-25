@@ -3,9 +3,14 @@
 //
 // Ohne Datenbank, ohne Netz nach außen (nur ein Mini-Server auf 127.0.0.1). Aufruf (immer über die Sperre):
 //   sh ~/Desktop/FIAON/10_Nacharbeit/werkzeuge/pruef-mit-sperre.sh ~/Developer/fiaon-a2-technik scripts/pruef-e530-a2-technik.ts
+// Zusätzlich mit einer LEEREN lokalen Prüf-Datenbank (nie die Produktion; der Abschnitt „A12b“ läuft nur gegen 127.0.0.1):
+//   createdb -h 127.0.0.1 -p 54329 -U fiaon fiaon_pruef_e530a2   (danach dropdb …)
+//   sh …/pruef-mit-sperre.sh ~/Developer/fiaon-a2-technik DATABASE_URL=postgresql://fiaon@127.0.0.1:54329/fiaon_pruef_e530a2 scripts/pruef-e530-a2-technik.ts
+// Mit E530_A2_SITEMAP_AUSGABE=<Ordner> legt der Abschnitt A13 Index und vier Dateien dort ab (Test des gsc-Werkzeugs).
 // Abschnitte (je „N Prüfungen, M Fehler.“):
 //   A4   Soft-404 überall beenden — Liste der gültigen Wege, App-Routen, Dateien, interne Bereiche, HTTP gegen Mini-Server
-//   A12  Datenblock — WebSite-Knoten, subOrganization, Article.image, jede @id-Referenz löst sich auf (alle vorgerenderten Pfade)
+//   A12  Datenblock — WebSite-Knoten, subOrganization, Article.image, jede @id-Referenz löst sich auf (alle Pfade der SEO-Tabelle)
+//   A12b Dasselbe für Ratgeber, Business-Beiträge und Wissens-Übersicht aus der Datenbank (nur mit lokaler Prüf-Datenbank)
 //   A13  Sitemap-Index — vier Dateien, Prioritäten, Stand aus Prüfsumme, Search-Console-Kandidaten
 //   A16  Saubere Adressen (301) und Render-Adressen (301)
 //   A7   Kopf-Menü gruppiert, Presse- und Gründer-Zeile im Vorab-Text
@@ -98,8 +103,11 @@ abschnitt("A4 · Soft-404 überall beenden");
   ok(/app\.get\(INTERNE_BEREICHE, \(_req, res, next\) => \{\n\s+res\.setHeader\('X-Robots-Tag', 'noindex, nofollow'\);/.test(routes), "routes.ts: interne Bereiche tragen X-Robots-Tag noindex");
   ok(/app\.get\('\/index\.html', \(req, res\) => \{[\s\S]{0,200}res\.redirect\(301, '\/' \+ abfrage\)/.test(routes), "routes.ts: /index.html → 301 /");
   const vite = quelle("server/vite.ts");
-  ok(/if \(await dateiFehlt\(req\.originalUrl\)\) \{[\s\S]{0,200}status\(404\)/.test(vite) && /if \(await dateiFehlt\(url\)\) return res\.status\(404\)/.test(vite), "vite.ts: Datei-Weg ohne Datei → 404 (Betrieb und Entwicklung)");
-  ok(/hatEigenenKopf\(pfadOhneQuery\)[\s\S]{0,120}X-Robots-Tag", "noindex"/.test(vite), "vite.ts: App-Hülle ohne eigenen Kopf trägt noindex");
+  ok(/if \(await dateiFehlt\(req\.originalUrl\)\) \{[\s\S]{0,320}status\(404\)/.test(vite) && /if \(await dateiFehlt\(url\)\) return res\.status\(404\)/.test(vite), "vite.ts: Datei-Weg ohne Datei → 404 (Betrieb und Entwicklung)");
+  ok(/hatEigenenKopf\(pfadOhneQuery\)[\s\S]{0,200}X-Robots-Tag", "noindex"/.test(vite), "vite.ts: App-Hülle ohne eigenen Kopf trägt noindex");
+  ok(zaehle(vite, 'if (!res.getHeader("X-Robots-Tag")) res.setHeader("X-Robots-Tag", "noindex");') === 2 && !/^\s*res\.setHeader\("X-Robots-Tag"/m.test(vite), "vite.ts: die Hülle überschreibt keinen strengeren Kopf aus routes.ts (nur setzen, wo keiner steht)");
+  ok(zaehle(vite, 'if (!res.getHeader("Cache-Control")) res.setHeader("Cache-Control", "no-cache, must-revalidate");') === 2, "vite.ts: „private, no-store“ aus routes.ts bleibt in der Hülle stehen");
+  ok(zaehle(routes, "if (/^\\/api/i.test(req.path)) return next();") === 2 && !/req\.path\.startsWith\('\/api'\)\) return next\(\);\n\s+void import\('\.\/lib\/fiaon-seiten-seo'\)\.then\(\(\{ saubereAdresse/.test(routes), "routes.ts: /api-Ausnahme vor saubere Adresse und Vorrenderer ohne Rücksicht auf Groß/klein");
   const robots = quelle("client/public/robots.txt");
   ok(!/^Disallow: \/dashboard/m.test(robots), "robots.txt: /dashboard nicht gesperrt (sonst liest Bing das noindex nie)");
 
@@ -107,25 +115,32 @@ abschnitt("A4 · Soft-404 überall beenden");
   const express = (await import("express")).default;
   const { dateiFehlt } = await import("../server/vite");
   const app = express();
+  // Wie server/routes.ts: persönliche Links (hier /akte) und die internen Bereiche tragen ihren strengeren Kopf schon vorher.
+  app.get(["/akte", "/akte/*"], (_q, r, nx) => { r.setHeader("X-Robots-Tag", "noindex, nofollow"); r.setHeader("Cache-Control", "private, no-store"); nx(); });
   app.get(seo.INTERNE_BEREICHE, (_q, r, nx) => { r.setHeader("X-Robots-Tag", "noindex, nofollow"); nx(); });
   app.get("/index.html", (q, r) => r.redirect(301, "/" + (q.originalUrl.includes("?") ? q.originalUrl.slice(q.originalUrl.indexOf("?")) : "")));
   app.get("*", (q, r, nx) => { const z = seo.saubereAdresse(q.path); if (!z) return nx(); r.redirect(301, z + (q.originalUrl.includes("?") ? q.originalUrl.slice(q.originalUrl.indexOf("?")) : "")); });
   app.get("*", (q, r, nx) => {
-    if (q.path.startsWith("/api")) return nx();
+    if (/^\/api/i.test(q.path)) return nx();
     const unbekannt = seo.seiteUnbekannt(q.path) || (!seo.istDateiWeg(q.path) && seo.wegUnbekannt(q.path));
     if (!unbekannt && (q.method !== "GET" || q.path.includes("."))) return nx();
     const html = unbekannt ? seo.nichtGefundenHtml(q.path) : seo.seitenHtml(q.path);
     if (!html) return nx();
     r.status(unbekannt ? 404 : 200).type("html").send(html);
   });
+  // Die Schnittstellen hängen im echten Server erst HINTER dem Vorrenderer (Express: ohne Rücksicht auf Groß/klein).
+  app.get("/api/*", (_q, r) => { r.json({ ok: true }); });
   app.use(express.static(path.join(WURZEL, "client/public")));
+  // Die Hülle wie in server/vite.ts (serveStatic): Köpfe nur setzen, wo noch keiner steht.
   app.use("*", async (q, r) => {
     const p = q.originalUrl.split("?")[0];
-    if (await dateiFehlt(q.originalUrl)) { r.setHeader("X-Robots-Tag", "noindex"); return r.status(404).type("html").send(seo.nichtGefundenHtml(p) ?? ""); }
+    if (await dateiFehlt(q.originalUrl)) { if (!r.getHeader("X-Robots-Tag")) r.setHeader("X-Robots-Tag", "noindex"); return r.status(404).type("html").send(seo.nichtGefundenHtml(p) ?? ""); }
+    if (!r.getHeader("Cache-Control")) r.setHeader("Cache-Control", "no-cache, must-revalidate");
     const html = seo.indexHtml() ?? "";
     if (seo.hatEigenenKopf(p)) return r.type("html").send(html);
-    r.setHeader("X-Robots-Tag", "noindex");
-    r.type("html").send(html.replace(/<title>[^<]*<\/title>/, "<title>FIAON</title>"));
+    if (!r.getHeader("X-Robots-Tag")) r.setHeader("X-Robots-Tag", "noindex");
+    const robots = String(r.getHeader("X-Robots-Tag")).replace(/[^a-z, -]/gi, "");
+    r.type("html").send(html.replace(/<title>[^<]*<\/title>/, "<title>FIAON</title>").replace(/<meta name="robots" content="[^"]*"\s*\/?>/, () => `<meta name="robots" content="${robots}" />`));
   });
   const server = app.listen(0, "127.0.0.1");
   await new Promise((fertig) => server.once("listening", fertig));
@@ -135,8 +150,11 @@ abschnitt("A4 · Soft-404 überall beenden");
   const HTTP_ECHT = ECHT.filter((p) => !p.startsWith("/ratgeber/") && !p.startsWith("/business/wissen/irgendein")).concat(["/robots.txt", "/favicon.ico"]);
   for (const p of HTTP_ERFUNDEN) { const r = await holen(p); const t = await r.text(); ok(r.status === 404 && /noindex/.test(t + (r.headers.get("x-robots-tag") ?? "")), `HTTP ${p}: ${r.status} statt 404 mit noindex`); }
   for (const p of HTTP_ECHT) { const r = await holen(p); await r.text(); ok(r.status === 200, `HTTP ${p}: ${r.status} statt 200`); }
-  for (const p of ["/dashboard", "/app/login", "/mein-bereich", "/agent/heute", "/chef"]) { const r = await holen(p); await r.text(); ok(/noindex/.test(r.headers.get("x-robots-tag") ?? ""), `HTTP ${p}: X-Robots-Tag noindex fehlt`); }
-  { const r = await holen("/akte/FIAON-ABC-1"); const t = await r.text(); ok(r.status === 200 && r.headers.get("x-robots-tag") === "noindex" && t.includes("<title>FIAON</title>"), "HTTP persönlicher Link: 200, noindex, neutraler Titel"); }
+  // Der strengere Kopf aus routes.ts bleibt stehen (die Hülle überschrieb ihn mit „noindex“ — Befund der Prüfung).
+  for (const p of ["/dashboard", "/app/login", "/mein-bereich", "/agent/heute", "/chef"]) { const r = await holen(p); await r.text(); ok(r.headers.get("x-robots-tag") === "noindex, nofollow", `HTTP ${p}: X-Robots-Tag „${r.headers.get("x-robots-tag")}“ statt „noindex, nofollow“`); }
+  { const r = await holen("/akte/FIAON-ABC-1"); const t = await r.text(); ok(r.status === 200 && r.headers.get("x-robots-tag") === "noindex, nofollow" && r.headers.get("cache-control") === "private, no-store" && t.includes("<title>FIAON</title>") && t.includes('<meta name="robots" content="noindex, nofollow" />'), `HTTP persönlicher Link: ${r.status}, „${r.headers.get("x-robots-tag")}“, „${r.headers.get("cache-control")}“ (soll 200, noindex, nofollow, private, no-store, neutraler Titel)`); }
+  { const r = await holen("/zahlung/ABC123/danke"); const t = await r.text(); ok(r.status === 200 && r.headers.get("x-robots-tag") === "noindex" && r.headers.get("cache-control") === "no-cache, must-revalidate" && t.includes('<meta name="robots" content="noindex" />'), `HTTP Weg ohne eigenen und ohne vorgesetzten Kopf: ${r.status}, „${r.headers.get("x-robots-tag")}“ (soll 200, noindex)`); }
+  for (const p of ["/API/fiaon/x", "/Api/fiaon/x"]) { const r = await holen(p); const t = await r.text(); ok(r.status === 200 && t.includes('"ok":true'), `HTTP ${p}: ${r.status} — gehört den Schnittstellen, nicht dem Vorrenderer`); }
   { const r = await holen("/preise"); const t = await r.text(); ok(r.status === 200 && !r.headers.get("x-robots-tag") && !/<meta name="robots" content="noindex/.test(t), "HTTP /preise: ohne noindex"); }
   { const r = await holen("/index.html?utm_source=x"); ok(r.status === 301 && r.headers.get("location") === "/?utm_source=x", `HTTP /index.html → ${r.status} ${r.headers.get("location")}`); }
   console.log(`  HTTP: ${HTTP_ERFUNDEN.length} erfundene → 404, ${HTTP_ECHT.length} echte → 200`);
@@ -145,39 +163,44 @@ abschnitt("A4 · Soft-404 überall beenden");
 
 // ═══ A12 ═════════════════════════════════════════════════════════════════════
 abschnitt("A12 · Datenblock: jede @id löst sich auf derselben Seite auf");
+/** Der Auflöser: jede @id-Referenz findet ihren Knoten auf derselben Seite, WebSite-Knoten, subOrganization nur mit #fiaon-global. */
+const datenblockPruefen = (p: string, html: string, artikelBild = true): number => {
+  const bloecke = ld(html);
+  ok(bloecke.length && !bloecke.some((b) => b.kaputt), `${p}: Datenblock fehlt oder ist kein JSON`);
+  const knoten = new Set<string>();
+  const verweise: string[] = [];
+  const laufen = (x: any) => {
+    if (Array.isArray(x)) return x.forEach(laufen);
+    if (!x || typeof x !== "object") return;
+    const schluessel = Object.keys(x);
+    if (typeof x["@id"] === "string") { if (schluessel.length === 1) verweise.push(x["@id"]); else knoten.add(x["@id"]); }
+    for (const k of schluessel) laufen(x[k]);
+  };
+  laufen(bloecke);
+  for (const v of verweise) ok(knoten.has(v), `${p}: @id-Verweis ${v} zeigt ins Leere`);
+  ok(bloecke.some((b) => b["@type"] === "WebSite" && b["@id"] === "https://fiaon.com/#website"), `${p}: WebSite-Knoten #website fehlt`);
+  const org = bloecke.find((b) => b["@id"] === "https://fiaon.com/#organisation");
+  const global = knoten.has("https://fiaon.com/#fiaon-global");
+  ok(!!org && (global ? !!org.subOrganization : !("subOrganization" in org)), `${p}: subOrganization ${org?.subOrganization ? "ohne" : "trotz"} Knoten #fiaon-global`);
+  ok(istBusinessPfad(p) === global, `${p}: Knoten #fiaon-global ${global ? "auf einer Privat-Seite" : "fehlt auf einer Business-Seite"}`);
+  const artikel = bloecke.find((b) => b["@type"] === "Article");
+  if (artikel && artikelBild) {
+    const og = html.match(/<meta property="og:image" content="([^"]*)"/)?.[1]?.replace(/&amp;/g, "&");
+    ok(!!og && artikel.image === og, `${p}: Article.image (${artikel.image}) ist nicht das eigene Vorschaubild (${og})`);
+    if (istBusinessPfad(p) && ogBusinessBild(p)) ok(artikel.image === ogBusinessBild(p)!.url, `${p}: Article.image ist nicht das Business-Bild der Adresse`);
+  }
+  return verweise.length;
+};
 {
   const pfade = seo.vorgerendertePfade();
   let referenzen = 0;
-  for (const p of pfade) {
-    const html = seo.seitenHtml(p) ?? "";
-    const bloecke = ld(html);
-    ok(bloecke.length && !bloecke.some((b) => b.kaputt), `${p}: Datenblock fehlt oder ist kein JSON`);
-    const knoten = new Set<string>();
-    const verweise: string[] = [];
-    const laufen = (x: any) => {
-      if (Array.isArray(x)) return x.forEach(laufen);
-      if (!x || typeof x !== "object") return;
-      const schluessel = Object.keys(x);
-      if (typeof x["@id"] === "string") { if (schluessel.length === 1) verweise.push(x["@id"]); else knoten.add(x["@id"]); }
-      for (const k of schluessel) laufen(x[k]);
-    };
-    laufen(bloecke);
-    referenzen += verweise.length;
-    for (const v of verweise) ok(knoten.has(v), `${p}: @id-Verweis ${v} zeigt ins Leere`);
-    ok(bloecke.some((b) => b["@type"] === "WebSite" && b["@id"] === "https://fiaon.com/#website"), `${p}: WebSite-Knoten #website fehlt`);
-    const org = bloecke.find((b) => b["@id"] === "https://fiaon.com/#organisation");
-    const global = knoten.has("https://fiaon.com/#fiaon-global");
-    ok(!!org && (global ? !!org.subOrganization : !("subOrganization" in org)), `${p}: subOrganization ${org?.subOrganization ? "ohne" : "trotz"} Knoten #fiaon-global`);
-    ok(istBusinessPfad(p) === global, `${p}: Knoten #fiaon-global ${global ? "auf einer Privat-Seite" : "fehlt auf einer Business-Seite"}`);
-    const artikel = bloecke.find((b) => b["@type"] === "Article");
-    if (artikel) {
-      const og = html.match(/<meta property="og:image" content="([^"]*)"/)?.[1]?.replace(/&amp;/g, "&");
-      ok(!!og && artikel.image === og, `${p}: Article.image (${artikel.image}) ist nicht das eigene Vorschaubild (${og})`);
-      if (istBusinessPfad(p) && ogBusinessBild(p)) ok(artikel.image === ogBusinessBild(p)!.url, `${p}: Article.image ist nicht das Business-Bild der Adresse`);
-    }
-  }
+  for (const p of pfade) referenzen += datenblockPruefen(p, seo.seitenHtml(p) ?? "");
   ok(pfade.length >= 250, `${pfade.length} vorgerenderte Pfade geprüft`);
-  console.log(`  ${pfade.length} vorgerenderte Pfade, ${referenzen} @id-Verweise`);
+  console.log(`  ${pfade.length} Pfade der SEO-Tabelle, ${referenzen} @id-Verweise (Ratgeber und Beiträge aus der Datenbank: Abschnitt A12b)`);
+  // Die Vorrenderer mit Datenbank (Ratgeber, Business-Beiträge): kein organisationLd() mehr ohne Angabe — sonst subOrganization
+  // ohne den Knoten #fiaon-global (Befund der Prüfung) — und der WebSite-Knoten in jedem Datenblock.
+  const rs = quelle("server/lib/fiaon-ratgeber-seo.ts");
+  ok(!/organisationLd\(\)/.test(rs) && zaehle(rs, "organisationLd(undefined, { globalKnoten: false }), websiteLd(),") === 2 && rs.includes("organisationLd(\"business\", { sprache: sp }), globalOrganisationLd(sp), websiteLd(),"), "fiaon-ratgeber-seo.ts: Privat ohne subOrganization, überall der WebSite-Knoten");
   // /start bleibt Byte für Byte: Seiten mit noindex tragen nur den Block der Firma wie vorher (mit subOrganization).
   const start = seo.seitenHtml("/start") ?? "";
   const startLd = ld(start);
@@ -230,8 +253,11 @@ abschnitt("A13 · Sitemap-Index mit vier Dateien");
   ok(JSON.stringify(locs.map((m) => m[1])) === JSON.stringify(["https://fiaon.com/sitemap-global-de.xml", "https://fiaon.com/sitemap-global-en.xml", "https://fiaon.com/sitemap-wissen.xml", "https://fiaon.com/sitemap-privat.xml"]), "Index: die vier Adressen in fester Reihenfolge");
   ok(locs.every((m) => !!m[2]), "Index: jede Datei mit lastmod");
   const teile: Record<string, string[]> = {};
+  const ausgabe = process.env.E530_A2_SITEMAP_AUSGABE;
+  if (ausgabe) { fs.mkdirSync(ausgabe, { recursive: true }); fs.writeFileSync(path.join(ausgabe, "sitemap.xml"), index); }
   for (const t of sm.SITEMAP_TEILE) {
     const xml = (await sm.sitemapDatei(t.pfad)) ?? "";
+    if (ausgabe) fs.writeFileSync(path.join(ausgabe, path.basename(t.pfad)), xml);
     ok(xml.startsWith('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">') && xml.endsWith("</urlset>"), `${t.pfad}: kein urlset`);
     teile[t.teil] = [...xml.matchAll(/<loc>https:\/\/fiaon\.com([^<]*)<\/loc>/g)].map((m) => m[1]);
     ok(teile[t.teil].length > 0, `${t.pfad}: leer`);
@@ -256,6 +282,21 @@ abschnitt("A13 · Sitemap-Index mit vier Dateien");
   // Synchroner Weg (ältere Aufrufer, Prüfstände): neue Prioritäten, die Personenseite steht drin.
   const eintraege = seo.sitemapEintraege();
   ok(eintraege.includes(`<loc>https://fiaon.com${GRUENDER_PFAD.de}</loc>`) && eintraege.startsWith("  <url><loc>https://fiaon.com/</loc>") && eintraege.includes("<priority>1.0</priority>"), "sitemapEintraege: Startseite vorn, Personenseite enthalten");
+  // Übersichten: Die Summe kommt aus den Zeilen der Datenbank (nicht aus der Liste im Speicher, die nach dem Start leer ist).
+  const hubDe = seoSeite("/business/wissen")!, hubEn = seoSeite("/en/business/knowledge")!;
+  const zeilen = await sm.sitemapTechnik.beitraege();
+  ok(JSON.stringify(sm.beitraegeFuer(hubDe, zeilen)) === JSON.stringify(["be-13-meldung@2026-11-20"]) && JSON.stringify(sm.beitraegeFuer(hubEn, zeilen)) === JSON.stringify(["business-card-refused@2026-11-19"]), "Übersicht: nur Business-Beiträge ihrer Sprache in der Summe");
+  ok(JSON.stringify(sm.beitraegeFuer(s0, zeilen)) === "[]" && sm.beitraegeFuer(hubDe, null) === null, "Andere Seiten ohne Beiträge; nicht lesbar → null");
+  ok(!quelle("server/lib/fiaon-sitemap.ts").includes("businessArtikel("), "fiaon-sitemap.ts nutzt die Liste im Speicher nicht mehr");
+  // Beiträge nicht lesbar: Die Übersicht behält ihren gespeicherten Stand und wird nicht überschrieben (kein Sprung auf „heute“).
+  sm.sitemapSpeicherLeeren(); geschrieben.length = 0;
+  sm.sitemapTechnik.lesen = async () => new Map([["/business/wissen", { summe: "alt", geaendert: "2026-10-05" }], ["/en/business/knowledge", { summe: "alt", geaendert: "2026-12-31" }]]);
+  sm.sitemapTechnik.beitraege = async () => { throw new Error("Datenbank kurz weg"); };
+  const st = await sm.sitemapStaendeAbgleichen(new Date("2026-11-25T10:00:00Z"));
+  const sollDe = "2026-10-05" >= hubDe.stand ? "2026-10-05" : hubDe.stand;
+  ok(st.get("/business/wissen") === sollDe && st.get("/en/business/knowledge") === "2026-12-31", `Beiträge nicht lesbar: Übersichten behalten ihren Stand (${st.get("/business/wissen")}, ${st.get("/en/business/knowledge")})`);
+  ok(!geschrieben.some((z) => z.pfad === "/business/wissen" || z.pfad === "/en/business/knowledge") && geschrieben.some((z) => z.pfad === "/business/kosten"), "… und werden nicht gespeichert; die übrigen Seiten schon");
+  ok(await sm.sitemapStaendeAbgleichen(new Date("2026-11-25T10:00:30Z")) === st && await sm.sitemapStaendeAbgleichen(new Date("2026-11-25T10:01:30Z")) !== st, "… und der Abgleich versucht es nach einer Minute neu (sonst zehn Minuten)");
   Object.assign(sm.sitemapTechnik, echt);
   sm.sitemapSpeicherLeeren();
   // Ohne Datenbank: Stand der Tabelle, kein Absturz.
@@ -281,6 +322,8 @@ abschnitt("A16 · Saubere Adressen und Render-Adressen (301)");
     ["/akte/FIAON-ABC-1", null], ["/akte/FIAON-ABC-1/", "/akte/FIAON-ABC-1"], ["/business/auftrag/FG-2026-0001", null], ["/partner/AbC.dEf", null],
     ["/START", null], ["/start/", null], ["/api/x/", null], ["/assets/a.JS", null], ["//evil.example/", null], ["/", null],
     ["/business/kosten", null], ["/robots.txt", null], ["/Unbekannt-Gross", null], ["/en/Pricing", "/en/pricing"],
+    // Ein roher Backslash nie in eine Weiterleitung (Browser lesen „/\host“ als „//host“).
+    ["/\\evil.example/x/", null], ["/business\\kosten/", null], ["/%5Cevil.example/x/", "/%5Cevil.example/x"],
   ];
   for (const [ein, soll] of fall) ok(seo.saubereAdresse(ein) === soll, `saubereAdresse(${ein}) = ${seo.saubereAdresse(ein)} statt ${soll}`);
   const routes = quelle("server/routes.ts");
@@ -298,8 +341,28 @@ abschnitt("A16 · Saubere Adressen und Render-Adressen (301)");
   ok(renderAdresseZiel("fiaon.com", "GET", "/", "/") === null && renderAdresseZiel("www.fiaon.com", "GET", "/", "/") === null && renderAdresseZiel("fiaon.com, x.onrender.com", "GET", "/", "/") === null, "fiaon.com springt nie im Kreis");
   ok(renderAdresseZiel("x.onrender.com", "GET", "//evil.example", "//evil.example")?.startsWith("https://fiaon.com/") === true, "„//fremd“ bleibt auf fiaon.com");
   const index = quelle("server/index.ts");
-  const iMw = index.indexOf("const ziel = renderAdresseZiel(");
-  ok(iMw > 0 && iMw < index.indexOf("app.use(express.json(") && /if \(!IS_PRODUCTION\) return next\(\);\n\s+const ziel = renderAdresseZiel\(String\(req\.headers\["x-forwarded-host"\] \|\| req\.headers\.host \|\| ""\)/.test(index) && /res\.redirect\(301, ziel\)/.test(index), "index.ts: Render-Weiterleitung ganz vorn, nur im Betrieb, 301");
+  const iMw = index.indexOf("app.use(renderAdresseWeiche(() => IS_PRODUCTION));");
+  ok(iMw > 0 && iMw < index.indexOf("app.use(express.json(") && !index.includes("x-forwarded-host"), "index.ts: Render-Weiche ganz vorn, nur im Betrieb, ohne X-Forwarded-Host");
+  ok(!/x-forwarded-host/i.test(quelle("server/lib/fiaon-render-adresse.ts").split("export function renderAdresseWeiche")[1] ?? "x-forwarded-host"), "Weiche liest nur den Host-Kopf");
+  // Über HTTP mit der echten Weiche: Host entscheidet, X-Forwarded-Host nie (sonst Schleife auf fiaon.com).
+  const { renderAdresseWeiche } = await import("../server/lib/fiaon-render-adresse");
+  const http = await import("http");
+  const express = (await import("express")).default;
+  let betrieb = true;
+  const app = express(); app.use(renderAdresseWeiche(() => betrieb)); app.use((_q, r) => { r.status(200).send("weiter"); });
+  const server = app.listen(0, "127.0.0.1"); await new Promise((fertig) => server.once("listening", fertig));
+  const port = (server.address() as AddressInfo).port;
+  const anfrage = (pfad: string, kopf: Record<string, string>, methode = "GET") => new Promise<{ status: number; ort: string }>((fertig, fehler) => {
+    const q = http.request({ host: "127.0.0.1", port, path: pfad, method: methode, headers: kopf }, (r) => { r.resume(); r.on("end", () => fertig({ status: r.statusCode ?? 0, ort: String(r.headers.location ?? "") })); });
+    q.on("error", fehler); q.end();
+  });
+  { const r = await anfrage("/assets/index-abc.js", { Host: "fiaon.com", "X-Forwarded-Host": "boese.onrender.com" }); ok(r.status === 200, `Host fiaon.com mit X-Forwarded-Host x.onrender.com → ${r.status} ${r.ort} (soll keine Weiterleitung)`); }
+  { const r = await anfrage("/business/kosten?a=1", { Host: "fiaon-plattform-eu.onrender.com" }); ok(r.status === 301 && r.ort === "https://fiaon.com/business/kosten?a=1", `Host *.onrender.com → ${r.status} ${r.ort}`); }
+  { const r = await anfrage("/business/kosten", { Host: "fiaon-plattform-eu.onrender.com", "X-Forwarded-Host": "fiaon.com" }); ok(r.status === 301, `Host *.onrender.com mit X-Forwarded-Host fiaon.com → ${r.status} (soll 301, der Host-Kopf zählt)`); }
+  { const r = await anfrage("/api/fiaon/x", { Host: "fiaon-plattform-eu.onrender.com" }, "POST"); ok(r.status === 200, `Schnittstelle über Render-Adresse → ${r.status}`); }
+  betrieb = false;
+  { const r = await anfrage("/business/kosten", { Host: "fiaon-plattform-eu.onrender.com" }); ok(r.status === 200, `Außerhalb des Betriebs keine Weiterleitung → ${r.status}`); }
+  server.close();
 }
 
 // ═══ A7 ══════════════════════════════════════════════════════════════════════
@@ -311,7 +374,8 @@ abschnitt("A7b/A7c · Kopf-Menü gruppiert, Presse- und Gründer-Zeile");
     const alleEintraege = menue.flatMap((g) => g.eintraege);
     ok(zaehle(kopf, "<a href=") === alleEintraege.length + 1, `Kopf ${sp}: ${zaehle(kopf, "<a href=") - 1} von ${alleEintraege.length} Menüeinträgen`);
     for (const e of alleEintraege) ok(kopf.includes(`href="${e.pfad}"`), `Kopf ${sp}: ${e.pfad} fehlt`);
-    for (const g of menue) ok(kopf.includes(`<ul aria-label="${g.titel}">`), `Kopf ${sp}: Gruppe „${g.titel}“ fehlt`);
+    // Die innere Liste je Gruppe ist kein eigener Scroll-Kasten und blendet nichts aus (Regel „.vorab header ul“ in client/index.html).
+    for (const g of menue) ok(kopf.includes(`<ul aria-label="${g.titel}" style="overflow:visible;-webkit-mask-image:none;mask-image:none">`), `Kopf ${sp}: Gruppe „${g.titel}“ fehlt oder scrollt/blendet aus`);
   }
   ok(!quelle("server/lib/fiaon-seiten-seo.ts").includes(".slice(0, 12)"), "Kein slice(0, 12) mehr im Kopf");
   for (const [pfad, sp, gruender] of [["/", "de", true], ["/en", "en", true], ["/ist-fiaon-serioes", "de", false], ["/en/is-fiaon-legit", "en", false]] as const) {
@@ -331,6 +395,7 @@ abschnitt("A6d · Wissens-Übersicht ohne Kappung");
   const q = quelle("server/lib/fiaon-seiten-seo.ts");
   ok(!q.includes("slice(0, 80)"), "Kein slice(0, 80) mehr (Übersicht und Datenblock)");
   ok(seo.REDAKTION_GRUPPIERT_AB === 60, "Ab 60 Beiträgen nach Thema");
+  ok(/ORDER BY published_at DESC LIMIT 2000`/.test(quelle("server/lib/fiaon-business-artikel-liste.ts")), "Liste der Business-Beiträge: Grenze 2000 statt 400 (sonst kappte die Übersicht nach gut einem Jahr wieder still)");
   const muster = ["1099-nec-frist", "form-5472-verlaengerung", "boi-report-llc", "ein-ohne-itin", "itin-fuer-partner", "us-zoelle-waren",
     "cdd-regel-beim-us-konto", "sba-kredite", "florida-series-llc", "delaware-corporation-gruenden", "unternehmensbonitaet-oesterreich-schweiz",
     "der-konkursrekord-in-der-schweiz-zeigt-ihre-us-firma-braucht-kredit", "zahlungsziel-und-skonto", "warum-ein-plan-hilft"];
@@ -345,6 +410,62 @@ abschnitt("A6d · Wissens-Übersicht ohne Kappung");
   ok(!gruppen.find((g) => g.titel === "Banken, Kredit und Zahlungen")?.artikel.some((a) => /schweiz|oesterreich/.test(a.slug)), "Österreich/Schweiz nie unter „Banken, Kredit und Zahlungen“ (Wortregel)");
   ok(seo.redaktionNachThema(artikel, "en").every((g) => /^[A-Z]/.test(g.titel) && !/ü|ä|ö/.test(g.titel)), "Themen englisch");
   ok(/redaktion\.length < REDAKTION_GRUPPIERT_AB/.test(q) && /redaktionNachThema\(redaktion,/.test(q), "Übersicht nutzt die Gruppen ab der Schwelle");
+}
+
+// ═══ A12b ════════════════════════════════════════════════════════════════════
+abschnitt("A12b · Ratgeber, Business-Beiträge und Wissens-Übersicht aus der Datenbank");
+if (!/@(127\.0\.0\.1|localhost):(?!9\/)\d+\//.test(String(process.env.DATABASE_URL || ""))) {
+  console.log("  übersprungen: keine lokale Prüf-Datenbank (Aufruf siehe Kopf; nie gegen die Produktion).");
+} else {
+  const { sqlPool } = await import("../server/lib/db-pool");
+  const { ensureRatgeberTabelle } = await import("../server/lib/fiaon-ratgeber-redaktion");
+  const rseo = await import("../server/lib/fiaon-ratgeber-seo");
+  const liste = await import("../server/lib/fiaon-business-artikel-liste");
+  const sm = await import("../server/lib/fiaon-sitemap");
+  await ensureRatgeberTabelle();
+  // Nur erfundene Beiträge mit eigenem Präfix — vorher und nachher wieder weg. 450 Business-Beiträge (jeder zehnte englisch):
+  // mehr als die alte Grenze 400 der Liste im Speicher.
+  await sqlPool`DELETE FROM fiaon_ratgeber WHERE slug LIKE 'pruef-e530a2-%'`;
+  await sqlPool`INSERT INTO fiaon_ratgeber (slug, titel, teaser, inhalt, kategorie, status, bereich, sprache, published_at, updated_at)
+    VALUES ('pruef-e530a2-privat', 'Prüfbeitrag Privat', 'Kurz erklärt', 'Ein Absatz.', 'grundlagen', 'veroeffentlicht', 'privat', 'de', NOW(), NOW())`;
+  await sqlPool`INSERT INTO fiaon_ratgeber (slug, titel, teaser, inhalt, kategorie, status, bereich, sprache, published_at, updated_at)
+    SELECT 'pruef-e530a2-business-' || i, 'Prüfbeitrag ' || i, 'Kurz erklärt', 'Ein Absatz.', 'firmen', 'veroeffentlicht', 'business',
+      CASE WHEN i % 10 = 0 THEN 'en' ELSE 'de' END, NOW() - make_interval(mins => i), NOW()
+    FROM generate_series(1, 450) AS i`;
+  try {
+    const privat = (await rseo.ratgeberSeitenHtml("pruef-e530a2-privat")) ?? "";
+    ok(privat.includes("Prüfbeitrag Privat"), "Privat-Beitrag vorgerendert");
+    datenblockPruefen("/ratgeber/pruef-e530a2-privat", privat, false);
+    datenblockPruefen("/ratgeber", (await rseo.ratgeberSeitenHtml(null)) ?? "", false);
+    for (const [slug, sp, pfad] of [["pruef-e530a2-business-1", "de", "/business/wissen/pruef-e530a2-business-1"], ["pruef-e530a2-business-10", "en", "/en/business/knowledge/pruef-e530a2-business-10"]] as const) {
+      const erg = await rseo.businessArtikelHtml(slug, sp);
+      const html = erg && "html" in erg ? erg.html : "";
+      ok(html.includes(`Prüfbeitrag ${slug.split("-").pop()}`), `${pfad}: vorgerendert`);
+      datenblockPruefen(pfad, html);
+    }
+    // Wissens-Übersicht: alle Beiträge (die Liste lädt frisch — ein Lauf aus den Abschnitten oben kann noch unterwegs sein).
+    await liste.businessArtikelLaden();
+    const geladen = (await liste.businessArtikelLaden()).filter((a) => a.slug.startsWith("pruef-e530a2-"));
+    ok(geladen.length === 450, `Liste im Speicher: ${geladen.length} von 450 Prüfbeiträgen (Grenze 2000)`);
+    for (const [pfad, prefix, soll] of [["/business/wissen", "/business/wissen/", 405], ["/en/business/knowledge", "/en/business/knowledge/", 45]] as const) {
+      const html = seo.seitenHtml(pfad) ?? "";
+      datenblockPruefen(pfad, html);
+      const links = new Set([...wurzelTeil(html).matchAll(new RegExp(`href="${prefix.replace(/\//g, "\\/")}(pruef-e530a2-business-\\d+)"`, "g"))].map((m) => m[1]));
+      ok(links.size === soll, `${pfad}: ${links.size} von ${soll} Prüfbeiträgen verlinkt (keine Kappung)`);
+      const sammlung = ld(html).find((b) => b["@type"] === "CollectionPage");
+      const imBlock = (sammlung?.mainEntity?.itemListElement ?? []).filter((x: any) => String(x.url).includes("pruef-e530a2-business-")).length;
+      ok(imBlock === soll, `${pfad}: ${imBlock} von ${soll} Prüfbeiträgen im Datenblock (ItemList)`);
+    }
+    // Sitemap mit echter (lokaler) Datenbank: dieselbe Zahl Beiträge wie die Übersichten.
+    sm.sitemapSpeicherLeeren();
+    const eintraege = await sm.sitemapAlleEintraege();
+    const inSitemap = eintraege.filter((e) => e.pfad.includes("pruef-e530a2-business-"));
+    ok(inSitemap.length === 450 && inSitemap.every((e) => e.teil === "wissen"), `Sitemap: ${inSitemap.length} von 450 Prüfbeiträgen in sitemap-wissen.xml`);
+    ok(eintraege.some((e) => e.pfad === "/ratgeber/pruef-e530a2-privat" && e.teil === "privat"), "Sitemap: Privat-Beitrag in sitemap-privat.xml");
+  } finally {
+    await sqlPool`DELETE FROM fiaon_ratgeber WHERE slug LIKE 'pruef-e530a2-%'`;
+    sm.sitemapSpeicherLeeren();
+  }
 }
 
 // ═══ SICHERHEIT ═════════════════════════════════════════════════════════════

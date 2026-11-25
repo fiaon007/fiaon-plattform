@@ -1207,8 +1207,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // die saubere Form: Schrägstrich am Ende weg, Großbuchstaben klein (nur bei bekannten Seiten — Links mit Token bleiben, wie
   // sie sind). Die Abfrage reist mit. Nie für /api, /assets, Dateien und /start (Regel: saubereAdresse in fiaon-seiten-seo.ts).
   // Steht HINTER der Tabelle UMGEZOGEN (deren Adressen springen in einem Schritt ans Ziel) und VOR den Vorrenderern.
+  // Express nimmt Wege ohne Rücksicht auf Groß/klein an (/API/fiaon/… trifft die Schnittstellen) — die Ausnahme also auch.
   app.get('*', (req, res, next) => {
-    if (req.path.startsWith('/api')) return next();
+    if (/^\/api/i.test(req.path)) return next();
     void import('./lib/fiaon-seiten-seo').then(({ saubereAdresse }) => {
       const ziel = saubereAdresse(req.path);
       if (!ziel) return next();
@@ -1248,7 +1249,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
     next();
   });
   app.get('*', async (req, res, next) => {
-    if (req.path.startsWith('/api')) return next();
+    // E-530 A4: ohne Rücksicht auf Groß/klein — /API/fiaon/… gehört den Schnittstellen, die erst weiter unten hängen.
+    if (/^\/api/i.test(req.path)) return next();
     try {
       const { seitenHtml, seiteUnbekannt, wegUnbekannt, istDateiWeg, nichtGefundenHtml } = await import('./lib/fiaon-seiten-seo');
       // 19.09.2026: Kein Soft-404 unter /business. Eine unbekannte Adresse dort bekommt 404

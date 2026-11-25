@@ -16,7 +16,7 @@ const esc = (s: string) => String(s ?? "").replace(/&/g, "&amp;").replace(/</g, 
 // 25.08.2026: Hier stand "https://www.fiaon.com". GEMESSEN: www antwortet mit
 // 301 auf die Adresse ohne www — jede Sitemap-Zeile und jedes Canonical
 // schickte Google also erst durch eine Umleitung. Eine Adresse, eine Wahrheit.
-import { BASIS, beschreibungKuerzen, organisationLd, globalOrganisationLd, indexHtml, kopfEinsetzen, seoRahmen, seoRahmenBusiness, businessKopf } from "./fiaon-seiten-seo";
+import { BASIS, beschreibungKuerzen, organisationLd, globalOrganisationLd, websiteLd, indexHtml, kopfEinsetzen, seoRahmen, seoRahmenBusiness, businessKopf } from "./fiaon-seiten-seo";
 import { businessArtikelPfad } from "@shared/fiaon-business-artikel";
 import { titelPixel, TITEL_MAX_PX } from "@shared/fiaon-pixel";
 import { ogBusinessArtikelBild } from "@shared/fiaon-og-business-regeln";
@@ -44,7 +44,9 @@ export async function ratgeberSeitenHtml(slug: string | null): Promise<string | 
     const liste = rows.map((r) => `<li><a href="/ratgeber/${esc(r.slug)}"><h3>${esc(r.titel)}</h3></a><p>${esc(r.teaser)}</p></li>`).join("");
     const inhalt = `<main><article><h1>Ratgeber: Bonität verstehen – SCHUFA, KSV, CRIF</h1><p>Welche Einträge angreifbar sind, wie die kostenlose Auskunft funktioniert, was trotz Eintrag realistisch ist – geprüft, ehrlich, ohne Versprechen. Für Deutschland, Österreich und die Schweiz.</p><section><h2>Alle Artikel</h2><ul>${liste}</ul></section>${pfeilerLinks()}</article></main>`;
     const ld = [
-      organisationLd(),
+      // E-530 A12 (25.11.2026): ohne subOrganization — der Knoten #fiaon-global steht auf Privat-Seiten nicht (Verweis ins Leere);
+      // der WebSite-Knoten steht wie auf jeder vorgerenderten Seite.
+      organisationLd(undefined, { globalKnoten: false }), websiteLd(),
       { "@context": "https://schema.org", "@type": "CollectionPage", name: "FIAON Ratgeber", url: `${BASIS}/ratgeber`, inLanguage: "de",
         hasPart: rows.map((r) => ({ "@type": "Article", headline: r.titel, url: `${BASIS}/ratgeber/${r.slug}`, datePublished: r.published_at })) },
       { "@context": "https://schema.org", "@type": "BreadcrumbList", itemListElement: [{ "@type": "ListItem", position: 1, name: "FIAON", item: `${BASIS}/privat` }, { "@type": "ListItem", position: 2, name: "Ratgeber", item: `${BASIS}/ratgeber` }] },
@@ -67,7 +69,8 @@ export async function ratgeberSeitenHtml(slug: string | null): Promise<string | 
   const faqHtml = faq.length ? `<section><h2>Häufige Fragen</h2>${faq.map((f: any) => `<h3>${esc(f.frage)}</h3><p>${esc(f.antwort)}</p>`).join("")}</section>` : "";
   const inhalt = `<main><article><p><a href="${krume1.pfad}">${krume1.name}</a> › <a href="${krume2.pfad}">${krume2.name}</a> › ${esc(kat)}</p><h1>${esc(a.titel)}</h1>${a.untertitel ? `<p>${esc(a.untertitel)}</p>` : ""}<p>Von ${esc(AUTORIN.name)}, ${esc(AUTORIN.rolle)} · ${new Date(a.published_at || a.updated_at).toLocaleDateString("de-DE")} · ${a.lesezeit} Min. Lesezeit</p>${body}${faqHtml}${pfeilerLinks(a.kategorie)}</article></main>`;
   const ld = [
-    organisationLd(),
+    // E-530 A12: wie oben — ohne Verweis auf #fiaon-global, den es auf dieser Seite nicht gibt; der WebSite-Knoten auf jeder Seite.
+    organisationLd(undefined, { globalKnoten: false }), websiteLd(),
     { "@context": "https://schema.org", "@type": "Article", headline: a.titel, description: a.teaser, inLanguage: "de", datePublished: a.published_at, dateModified: a.updated_at,
       author: { "@type": "Person", name: AUTORIN.name, jobTitle: AUTORIN.rolle }, publisher: { "@id": `${BASIS}/#organisation` },
       mainEntityOfPage: url, keywords: schlag.join(", "), articleSection: kat, wordCount: textAusMarkdown(a.inhalt).split(" ").length },
@@ -164,7 +167,7 @@ export async function businessArtikelHtml(slug: string, sprache: "de" | "en"): P
   const ld = [
     // E-530 (25.11.2026, Prüfung A2): die Business-Fassung des Firmenblocks — vorher trugen alle Global-Beiträge die Privat-Fassung
     // („Betriebssystem für Bonität … Konto- und Kartenanträge … Deutschland, Österreich und die Schweiz“), auf EN-Seiten deutsch.
-    organisationLd("business", { sprache: sp }), globalOrganisationLd(sp),
+    organisationLd("business", { sprache: sp }), globalOrganisationLd(sp), websiteLd(),
     { "@context": "https://schema.org", "@type": "Article", "@id": `${url}#seite`, headline: a.titel, description: a.teaser, inLanguage: sp, datePublished: a.published_at, dateModified: a.updated_at,
       author: { "@id": `${BASIS}/#fiaon-global` }, publisher: { "@id": `${BASIS}/#fiaon-global` }, mainEntityOfPage: url, image: bild?.url,
       // E-530 (25.11.2026): verantwortlich ist der Director (die Person auf /justin-schwarzott); Verfasser bleibt die Redaktion.

@@ -149,26 +149,30 @@ export function serveStatic(app: Express) {
       const seo = await import("./lib/fiaon-seiten-seo");
       if (await dateiFehlt(req.originalUrl)) {
         res.setHeader("Cache-Control", "no-store");
-        res.setHeader("X-Robots-Tag", "noindex");
+        if (!res.getHeader("X-Robots-Tag")) res.setHeader("X-Robots-Tag", "noindex");
         const nf = seo.nichtGefundenHtml(pfadOhneQuery);
         return nf ? res.status(404).type("html").send(nf) : res.status(404).type("text/plain").send("Nicht gefunden");
       }
-      res.setHeader("Cache-Control", "no-cache, must-revalidate");
+      // Ebenso der Zwischenspeicher: „private, no-store“ aus server/routes.ts (Links mit Token) bleibt stehen.
+      if (!res.getHeader("Cache-Control")) res.setHeader("Cache-Control", "no-cache, must-revalidate");
       // E-530 (25.11.2026, Prüfung A15): die App-Hülle ohne die Notizen aus dem Quelltext (Entwicklungsgeschichte, E-Nummern,
       // Konten) — dieselbe bereinigte Fassung, die auch die vorgerenderten Seiten nutzen. Die rohe Datei nur als Rückfall.
       // E-530 A4: Ein Weg OHNE eigenen Kopf (Konto, Formular, Link mit Token) ist intern oder persönlich — die Hülle trägt
       // dort „noindex“ (Kopfzeile und meta) und den neutralen Titel „FIAON“ statt des Werbesatzes. Seiten mit eigenem Kopf
       // (SEO-Tabelle, Register, Ratgeber) kommen hier nur bei HEAD vorbei und bleiben unverändert.
+      // Ein strengerer Kopf, den server/routes.ts vorher gesetzt hat („noindex, nofollow“ für /akte, /partner, /business/login,
+      // die internen Bereiche …), bleibt stehen — die Hülle setzt „noindex“ nur, wo noch keiner steht, und das meta sagt dasselbe.
       const html = seo.indexHtml();
       if (html) {
         if (seo.hatEigenenKopf(pfadOhneQuery)) return res.type("html").send(html);
-        res.setHeader("X-Robots-Tag", "noindex");
+        if (!res.getHeader("X-Robots-Tag")) res.setHeader("X-Robots-Tag", "noindex");
+        const robots = String(res.getHeader("X-Robots-Tag")).replace(/[^a-z, -]/gi, "");
         return res.type("html").send(html
           .replace(/<title>[^<]*<\/title>/, "<title>FIAON</title>")
-          .replace(/<meta name="robots" content="[^"]*"\s*\/?>/, '<meta name="robots" content="noindex" />'));
+          .replace(/<meta name="robots" content="[^"]*"\s*\/?>/, () => `<meta name="robots" content="${robots}" />`));
       }
     } catch (e) { console.error("[STATIC] index.html:", String(e).slice(0, 160)); }
-    res.setHeader("Cache-Control", "no-cache, must-revalidate");
+    if (!res.getHeader("Cache-Control")) res.setHeader("Cache-Control", "no-cache, must-revalidate");
     res.sendFile(path.resolve(distPath, "index.html"));
   });
 }

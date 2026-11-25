@@ -7,7 +7,8 @@
 //   · /business/wissen/us-gebuehren-fristen-2027 (FG · 68): Gebühren und Fristen 2027 in Delaware, Florida und Wyoming und
 //     die Fristen des Bundes — Zeilen, Quellen, Stand und CSV aus werkzeuge/gebuehren-fristen.ts (Zahlen nur aus den Modulen).
 //     Die CSV-Datei liegt unter /daten/… (außerhalb von /business, wo jede unbekannte Adresse 404 bekommt).
-// Englische Schwestern: ./en/e530-a2.ts (gleich gebaut, gleiche ids, gleiche Quellen in gleicher Reihenfolge).
+// Englische Schwestern: ./en/e530-a2-werkzeuge.ts (gleich gebaut, gleiche ids, gleiche Quellen in gleicher Reihenfolge).
+// Dateiname mit „-werkzeuge“: Der Zweig feat/a2-inhalt legt eine andere Datei ./e530-a2.ts an (Ankertexte, Quellen).
 // Wortwand: kein „Preis“, „Paket“, „kostenlos“, „einfach“, „empfohlen“, „bis zu“, keine Ziffer vor Tagen/Wochen/Monaten,
 // keine Zusage; Gebühren setzen die Staaten fest. Bewusst ohne Mandat-Karte: Redaktionen verlinken eine neutrale Stelle.
 // ═══════════════════════════════════════════════════════════════════════════
@@ -15,8 +16,8 @@ import type { GlobalBlock, GlobalQuelle, GlobalSeite, VerzeichnisEintrag } from 
 import { GLOBAL_PFLICHTHINWEIS } from "../fiaon-global";
 import { satz } from "../fiaon-global-saetze";
 import { WISSEN_E530 } from "./wissen-e530";
-import { WERKZEUGE, werkzeugKeys, werkzeugZitat, werkzeugStand, istAnbieterQuelle, zitatDatum, WERKZEUG_ANKER, WERKZEUG_BASIS, WERKZEUGE_UEBERSICHT, datumText, prozentText, usdText } from "./werkzeuge";
-import { GF_CSV_URL, GF_JAHR, GF_KENNZAHLEN, GF_PFAD, GF_STAATEN, gfFuss, gfQuellen, gfStand, gfTabelle, gfZahlwort, type GfStaat } from "./werkzeuge/gebuehren-fristen";
+import { WERKZEUGE, werkzeugKeys, werkzeugZitat, werkzeugStand, werkzeugZahlwort, istAnbieterQuelle, zitatDatum, WERKZEUG_ANKER, WERKZEUG_BASIS, WERKZEUGE_UEBERSICHT, datumText, prozentText, usdText } from "./werkzeuge";
+import { GF_CSV_URL, GF_JAHR, GF_KENNZAHLEN, GF_PFAD, GF_STAATEN, GF_TITEL, gfFuss, gfQuellen, gfStand, gfTabelle, gfZahlwort, type GfStaat } from "./werkzeuge/gebuehren-fristen";
 
 const S = "2026-11-25";
 type WerkzeugBlock = Extract<GlobalBlock, { typ: "werkzeug" }>;
@@ -39,13 +40,16 @@ export const WERKZEUG_AMTLICHE_QUELLEN = new Set(werkzeugKeys().flatMap((k) => W
 export const WERKZEUGE_STAND = werkzeugKeys().map((k) => werkzeugStand(WERKZEUGE[k])).filter(Boolean).sort().pop() ?? S;
 const BEISPIEL = WERKZEUG_SEITEN_DE.find(({ block }) => block.rechner === "delaware-franchise-tax") ?? WERKZEUG_SEITEN_DE[0];
 const BEISPIEL_ZITAT = BEISPIEL ? werkzeugZitat(BEISPIEL.block, "de")?.zitat ?? "" : "";
+/** Wie viele Werkzeuge es gibt, als Zahlwort — Beschreibung und „Kurz beantwortet“ zählen nie von Hand. */
+export const WERKZEUGE_ZAHL = { de: werkzeugZahlwort(EINTRAEGE.length, "de"), en: werkzeugZahlwort(EINTRAEGE.length, "en") };
+const gross = (t: string) => t.charAt(0).toUpperCase() + t.slice(1);
 
 export const WERKZEUGE_SEITE: GlobalSeite = {
   pfad: WERKZEUGE_UEBERSICHT.de,
   art: "wissen",
   seo: {
     titel: "Werkzeuge für Ihre US-Gesellschaft — FIAON Global",
-    beschreibung: "Zehn Rechner und Prüfer für Ihre US-Gesellschaft: Fristen, BOI-Meldung, Steuernummer, Sales Tax, Jahreskosten und E-2 – mit amtlichen Quellen und Stand.",
+    beschreibung: `${gross(WERKZEUGE_ZAHL.de)} Rechner und Prüfer für Ihre US-Gesellschaft: Fristen, BOI-Meldung, Steuernummer, Sales Tax, Jahreskosten und E-2 – mit amtlichen Quellen und Stand.`,
   },
   stand: S,
   erschienen: S,
@@ -66,7 +70,8 @@ export const WERKZEUGE_SEITE: GlobalSeite = {
     ["Zitieren", "Unter jedem Werkzeug: Name, Adresse, Stand und Herausgeber"],
     ["Wer entscheidet", "Behörde, Bundesstaat oder Institut"],
   ],
-  kurz: "FIAON Global stellt zehn Werkzeuge für Unternehmer mit US-Gesellschaft bereit: Fristen-Planer, Delaware Franchise Tax, BOI-Prüfer, US-Steuernummer, W-8BEN-E oder W-9, Sales Tax Nexus, ESTA-Prüfer, Kapitalbedarf für den Markteintritt, Jahreskosten einer LLC und E-2-Investitionssumme. Jedes rechnet mit amtlichen Zahlen, nennt Quelle und Stand und lässt sich mit fester Adresse zitieren. Das Ergebnis ist eine Orientierung; es entscheiden Behörde, Bundesstaat oder Institut.",
+  // Fachbegriffe stehen hier für sich (die Verlinkung im Fließtext setzt sie auf die Werkzeug-Seiten), nie in einen Namen gezwängt.
+  kurz: `FIAON Global stellt ${WERKZEUGE_ZAHL.de} Werkzeuge für Unternehmer mit US-Gesellschaft bereit: den Fristen-Planer, Rechner für die Franchise Tax in Delaware, Prüfer für den BOI Report und die US-Steuernummer, den Formular-Finder für W-8BEN-E oder W-9, den Nexus-Prüfer für die Sales Tax, den Prüfer für ESTA und Visum sowie Rechner für den Kapitalbedarf beim Markteintritt, die Jahreskosten einer LLC und die E-2-Investitionssumme. Jedes rechnet mit amtlichen Zahlen, nennt Quelle und Stand und lässt sich mit fester Adresse zitieren. Das Ergebnis ist eine Orientierung; es entscheiden Behörde, Bundesstaat oder Institut.`,
   bloecke: [
     { typ: "verzeichnis", id: "werkzeuge", h2: "Alle Werkzeuge im Überblick", lead: "Jedes Werkzeug steht auf seiner Ratgeberseite, mit Erklärung, festem Beispiel und Quellen.", eintraege: EINTRAEGE },
     {
@@ -82,7 +87,7 @@ export const WERKZEUGE_SEITE: GlobalSeite = {
       absaetze: [
         `Unter jedem Werkzeug steht der Kasten „Dieses Werkzeug zitieren“: Herausgeber FIAON Global, Name des Werkzeugs, Stand und eine feste Adresse mit dem Anker #${WERKZEUG_ANKER.de}. Redaktionen und Fachautoren verweisen so auf das Werkzeug selbst, nicht nur auf die Seite.`,
         `Ein Beispiel: ${BEISPIEL_ZITAT}.`,
-        "Der Kasten nennt auch die Grundlage, also die amtlichen Stellen, auf die sich das Werkzeug stützt; die vollständige Liste der Quellen steht auf der Seite des Werkzeugs.",
+        "Der Kasten nennt auch die Grundlage, also die amtlichen Quellen, auf die sich das Werkzeug stützt; die vollständige Liste steht auf der Seite des Werkzeugs.",
       ],
     },
     {
@@ -116,7 +121,7 @@ const K = GF_KENNZAHLEN;
 const u = (n: number) => usdText(n, "de");
 const d = (iso: string) => datumText(iso, "de");
 const STAND = gfStand() || S;
-const TITEL_DATEN = "US-Gebühren und Fristen 2027 je Bundesstaat";
+const TITEL_DATEN = GF_TITEL.de;
 const TABELLE: Record<GfStaat, { h2: string; lead: string }> = {
   delaware: { h2: "Delaware: Gebühren und Fristen 2027", lead: "Jahressteuer der LLC, Jahresbericht und Franchise Tax der Corporation, Vorauszahlungen und Verzug." },
   florida: { h2: "Florida: Gebühren und Fristen 2027", lead: "Gründung, Annual Report von LLC und Corporation, Zuschlag, Auflösung und die Steuererklärung F-1120." },
@@ -131,7 +136,8 @@ export const GEBUEHREN_SEITE: GlobalSeite = {
   art: "wissen",
   seo: {
     titel: `${TITEL_DATEN} — FIAON Global`,
-    beschreibung: "Gebühren, Jahressteuern und Fristen für US-Gesellschaften in Delaware, Florida und Wyoming – mit amtlicher Quelle und Stand je Zeile, frei zitierbar.",
+    // Anhang 5.1.11 mit dem Ersatz wie im Englischen (Regel 37): „zitierbar mit Quelle“ statt „frei zitierbar“.
+    beschreibung: "Gebühren, Jahressteuern und Fristen für US-Gesellschaften in Delaware, Florida und Wyoming – mit amtlicher Quelle und Stand je Zeile, zitierbar mit Quelle.",
   },
   stand: STAND,
   erschienen: S,
@@ -159,7 +165,8 @@ export const GEBUEHREN_SEITE: GlobalSeite = {
       typ: "text", id: "zitieren", h2: "Diese Daten zitieren und herunterladen",
       absaetze: [
         `So zitieren Sie die Tabelle: FIAON Global, „${TITEL_DATEN}“, Stand ${zitatDatum(STAND, "de")}, ${WERKZEUG_BASIS}${GF_PFAD.de}.`,
-        `Die CSV-Datei enthält jede Zeile mit Bundesstaat, Rechtsform, Posten und Betrag auf Deutsch und Englisch, dem Betrag in US-Dollar, der Fälligkeit als Datum, der Adresse der amtlichen Quelle und dem Stand (UTF-8, Komma als Trennzeichen): ${GF_CSV_URL}. Der Link steht auch unter „Quellen“.`,
+        `Die CSV-Datei enthält jede Zeile mit Posten, Betrag und Fälligkeit auf Deutsch und Englisch, mit Bundesstaat, Rechtsform und Art als englischen Kennwerten, dem Betrag in US-Dollar, dem Fälligkeitstag im Format JJJJ-MM-TT, der Adresse der amtlichen Quelle und dem Stand (UTF-8, Komma als Trennzeichen): ${GF_CSV_URL}. Der Link steht auch unter „Quellen“.`,
+        "Zu den Spalten: Steht nur amount_min_usd, ist der Betrag nach oben offen. Fristen (kind = deadline) haben keinen eigenen Betrag; eine Strafe nennt dann der Text. due_date ist der Tag aus Gesetz oder Formular; fällt eine Frist der IRS auf ein Wochenende, sagt der Text, dass der nächste Werktag gilt.",
       ],
     },
     {
@@ -177,7 +184,9 @@ export const GEBUEHREN_SEITE: GlobalSeite = {
   fragen: [
     { f: "Wie hoch ist die Jahressteuer einer LLC in Delaware 2027?", a: `Für das Steuerjahr ${GF_JAHR - 1} zahlt jede LLC in Delaware ${u(K.deLlcNeu)}, fällig am ${d(K.deLlcDatum)}. Für das Steuerjahr ${K.deLlcNeuAb - 1} waren es ${u(K.deLlcAlt)}. Einen Jahresbericht verlangt Delaware von der LLC nicht.` },
     { f: "Wann ist der Annual Report in Florida 2027 fällig?", a: `Zwischen ${d(K.flBeginn)} und ${d(K.flEnde)}, erstmals im Jahr nach der Gründung. Eine LLC zahlt ${u(K.flLlc)}, eine Corporation ${u(K.flCorp)}; nach dem ${d(K.flEnde)} kommen ${u(K.flZuschlag)} Zuschlag hinzu.` },
-    { f: "Wann ist der Annual Report in Wyoming fällig?", a: `Jedes Jahr am ersten Tag des Monats, in dem die Gesellschaft gegründet wurde, erstmals im Jahr nach der Gründung. Die License Tax beträgt ${u(K.wyMindest)} oder ${prozentText(K.wyProzent, "de")} des Vermögens in Wyoming, der höhere Betrag; bleibt der Bericht länger als ${gfZahlwort(K.wyAufloesungTage, "de")} Tage aus, löst der Staat die Gesellschaft auf.` },
+    // „2027“ in der Frage: /business/wyoming fragt schon „Wann ist der Annual Report in Wyoming fällig?“ — die Fragen-Seite
+    // nimmt jede Frage nur einmal, und zwei gleiche Fragen mit verschiedenen Antworten verwirren.
+    { f: `Wann ist der Annual Report in Wyoming ${GF_JAHR} fällig?`, a: `Jedes Jahr am ersten Tag des Monats, in dem die Gesellschaft gegründet wurde, erstmals im Jahr nach der Gründung. Die License Tax beträgt ${u(K.wyMindest)} oder ${prozentText(K.wyProzent, "de")} des Vermögens in Wyoming, der höhere Betrag; bleibt der Bericht länger als ${gfZahlwort(K.wyAufloesungTage, "de")} Tage aus, kann der Staat die Gesellschaft auflösen.` },
     { f: "Darf ich die Tabelle verwenden?", a: `Ja, mit Quelle: FIAON Global, „${TITEL_DATEN}“, Stand ${zitatDatum(STAND, "de")}, mit Link auf diese Seite. Die CSV-Datei enthält dieselben Zeilen mit der Adresse jeder amtlichen Quelle.` },
   ],
   paket: "global_struktur",
@@ -186,4 +195,4 @@ export const GEBUEHREN_SEITE: GlobalSeite = {
 };
 
 /** Die zwei Seiten der Runde E-530 Korb A2 (A8) — eingereiht im Register (./index.ts). */
-export const E530_A2: GlobalSeite[] = [WERKZEUGE_SEITE, GEBUEHREN_SEITE];
+export const E530_A2_WERKZEUGE: GlobalSeite[] = [WERKZEUGE_SEITE, GEBUEHREN_SEITE];

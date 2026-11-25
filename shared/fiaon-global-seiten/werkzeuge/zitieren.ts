@@ -7,8 +7,9 @@
 // (client/src/components/site/global-seite/Werkzeug.tsx) und im Vorab-HTML (werkzeugAlsText in ./index.ts) derselbe Text.
 //
 // Der Stand ist der jüngste Tag der Prüfung unter den Zahlen Dritter des Moduls (`zahlen[].stand`) — derselbe Wert, den
-// der Stand-Wächter (B6) liest. Die Grundlage sind die Stellen aus den Quellentiteln des Moduls (Teil vor „ — “), ohne die
-// veröffentlichten Gebühren von Anbietern (Titel mit „published“); die nennt der Kasten als eigenen Halbsatz.
+// der Stand-Wächter (B6) liest. Die Grundlage sind die amtlichen Quellen aus den Quellentiteln des Moduls (Teil vor „ — “,
+// Gesetzessammlungen unter ihrem Namen), ohne die veröffentlichten Gebühren von Anbietern (Titel mit „published“); die nennt
+// der Kasten als eigenen Halbsatz.
 // Diese Datei rechnet beim Import nichts (sie steht im Browser-Bündel jeder Global-Seite).
 // ═══════════════════════════════════════════════════════════════════════════
 import { GLOBAL_EN_PFADE } from "../../fiaon-global-pfade";
@@ -20,8 +21,22 @@ export const WERKZEUG_BASIS = "https://fiaon.com";
 /** Der feste Anker des Werkzeugs auf seiner Seite. */
 export const WERKZEUG_ANKER = { de: "werkzeug", en: "tool" } as const;
 
-/** Die Übersicht aller Werkzeuge von FIAON Global (Register: ../e530-a2.ts). */
+/** Die Übersicht aller Werkzeuge von FIAON Global (Register: ../e530-a2-werkzeuge.ts). */
 export const WERKZEUGE_UEBERSICHT = { de: "/business/werkzeuge", en: "/en/business/tools" } as const;
+
+/**
+ * Die Datenseite „US-Gebühren und Fristen 2027 je Bundesstaat“ (Zeilen: ./gebuehren-fristen.ts, Register:
+ * ../e530-a2-werkzeuge.ts). Adresse, Jahr und Name stehen hier, damit der Kasten der Werkzeuge, deren Zahlen die Tabelle
+ * trägt, auf sie zeigen kann, ohne die Rechnung der Tabelle ins Browser-Bündel zu ziehen. Der Name ist zugleich der Name,
+ * unter dem die Tabelle zitiert wird (Zitierzeile, Datenblock „Dataset“).
+ */
+export const WERKZEUG_DATENSEITE = {
+  jahr: 2027,
+  pfad: { de: "/business/wissen/us-gebuehren-fristen-2027", en: "/en/business/knowledge/us-state-fees-deadlines-2027" },
+  titel: { de: "US-Gebühren und Fristen 2027 je Bundesstaat", en: "US state fees and deadlines 2027" },
+  /** Die Werkzeuge, aus deren Zahlen die Tabelle besteht — ihr Kasten verlinkt die Datenseite. */
+  werkzeuge: ["fristen-planer", "delaware-franchise-tax", "llc-jahreskosten"],
+} as const;
 
 /**
  * Die Heimat-Seite jedes Werkzeugs (deutscher Pfad; der englische kommt aus shared/fiaon-global-pfade.ts). Steht ein
@@ -42,6 +57,13 @@ export const WERKZEUG_HEIMAT = {
   "e2-investition": "/business/wissen/e2-visum-investitionssumme",
 } as const;
 
+/** Kleine Zahlen als Zahlwort (Sprachleitfaden) — größere bleiben Ziffern. */
+const ZAHLWORTE = {
+  de: ["null", "eins", "zwei", "drei", "vier", "fünf", "sechs", "sieben", "acht", "neun", "zehn", "elf", "zwölf"],
+  en: ["zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve"],
+} as const;
+export const werkzeugZahlwort = (n: number, sp: WerkzeugSprache): string => ZAHLWORTE[sp][n] ?? String(n);
+
 /** Die festen Wörter des Kastens (Anhang 5.1.11) — Browser und Vorab-HTML lesen dieselben. */
 export const WERKZEUG_ZITAT_WORTE = {
   de: {
@@ -50,11 +72,12 @@ export const WERKZEUG_ZITAT_WORTE = {
     stand: "Stand",
     grundlage: "Grundlage",
     und: "und",
-    weitere: (n: number | string) => `und ${n} weitere amtliche Stellen`,
+    weitere: (n: number) => `und ${werkzeugZahlwort(n, "de")} weitere amtliche Quellen`,
     anbieter: "dazu veröffentlichte Gebühren von Anbietern",
     hinweis: "Das Ergebnis ist eine Orientierung; es entscheidet die zuständige Behörde. Steuerfragen stimmen Sie mit Ihrem Steuerberater ab.",
     kopieren: "Zitat kopieren",
     kopiert: "Zitat kopiert",
+    markiert: "Zeile markiert – bitte von Hand kopieren",
     alle: "Alle Werkzeuge im Überblick",
   },
   en: {
@@ -63,11 +86,12 @@ export const WERKZEUG_ZITAT_WORTE = {
     stand: "as of",
     grundlage: "Based on",
     und: "and",
-    weitere: (n: number | string) => `and ${n} other official bodies`,
+    weitere: (n: number) => `and ${werkzeugZahlwort(n, "en")} other official sources`,
     anbieter: "plus fees published by providers",
     hinweis: "The result is guidance only; the competent authority decides. Please discuss tax questions with your tax adviser.",
     kopieren: "Copy citation",
     kopiert: "Citation copied",
+    markiert: "Line selected – please copy it manually",
     alle: "All tools at a glance",
   },
 } as const;
@@ -127,8 +151,8 @@ export function werkzeugStellen(w: Pick<Werkzeug, "quellen">): string[] {
 }
 
 /**
- * Höchstens so viele Stellen stehen mit Namen im Kasten; der Rest als Zahl (alle stehen unter „Quellen“ der Seite). Bliebe
- * genau eine übrig, steht sie mit Namen da („und 1 weitere“ läse sich schlecht).
+ * Höchstens so viele Quellen stehen mit Namen im Kasten; der Rest als Zahlwort (alle stehen unter „Quellen“ der Seite).
+ * Bliebe genau eine übrig, steht sie mit Namen da („und eine weitere“ läse sich schlecht).
  */
 const STELLEN_MIT_NAMEN = 4;
 

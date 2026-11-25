@@ -13,8 +13,12 @@
 //      Stichproben gegen die Rechenbausteine und gegen die Seiten FG · 58 und FG · 65), Reihenfolge Delaware → Florida →
 //      Wyoming → Bund, Stand, CSV-Datei bytegleich mit der Quelle, Dataset ohne Preis.
 //
-// Aufruf (über das Sperr-Skript): sh …/pruef-mit-sperre.sh <arbeitskopie> scripts/pruef-e530-a2-werkzeuge.ts [--csv-schreiben]
+// Aufruf (über das Sperr-Skript): sh …/pruef-mit-sperre.sh <arbeitskopie> scripts/pruef-e530-a2-werkzeuge.ts [--csv-schreiben] [--streng]
 //   --csv-schreiben  schreibt client/public/daten/us-gebuehren-fristen-2027.csv neu (danach prüft der Lauf sie).
+//   --streng         was der Vorrenderer (server/lib/fiaon-seiten-seo.ts, anderer Eigentümer) noch einbauen muss, ist ein
+//                    FEHLER statt eines Hinweises: Dataset im Datenblock, fester Anker <section id="werkzeug">, die Wege aus
+//                    dem Kasten neben der Tabelle, Kurzsatz je Werkzeug in der Übersicht. Die Schlussrunde läuft mit --streng;
+//                    steht gfDatensatz schon im Vorrenderer, gilt --streng von selbst (der Block darf nie wieder verschwinden).
 // Exit 1 bei Fehlern.
 // ═══════════════════════════════════════════════════════════════════════════
 import fs from "node:fs";
@@ -26,8 +30,8 @@ const HEUTE = new Intl.DateTimeFormat("sv-SE", { timeZone: "Europe/Berlin" }).fo
 const WZ = await import("../shared/fiaon-global-seiten/werkzeuge");
 const GF = await import("../shared/fiaon-global-seiten/werkzeuge/gebuehren-fristen");
 const REG = await import("../shared/fiaon-global-seiten");
-const { E530_A2 } = await import("../shared/fiaon-global-seiten/e530-a2");
-const { E530_A2_EN } = await import("../shared/fiaon-global-seiten/en/e530-a2");
+const { E530_A2_WERKZEUGE: E530_A2 } = await import("../shared/fiaon-global-seiten/e530-a2-werkzeuge");
+const { E530_A2_WERKZEUGE_EN: E530_A2_EN } = await import("../shared/fiaon-global-seiten/en/e530-a2-werkzeuge");
 const { GLOBAL_EN_PFADE } = await import("../shared/fiaon-global-pfade");
 const { SEO_BASIS, seoSeite, seoIndexierbar } = await import("../shared/fiaon-seo-seiten");
 await import("../server/lib/fiaon-global-seo");
@@ -48,6 +52,14 @@ type WBlock = Extract<Block, { typ: "werkzeug" }>;
 let gesamtP = 0; let gesamtF = 0;
 let p = 0; let f = 0;
 const hinweise: string[] = [];
+const SEO_QUELLTEXT = fs.readFileSync(path.join(WURZEL, "server/lib/fiaon-seiten-seo.ts"), "utf8");
+const STRENG = process.argv.includes("--streng") || SEO_QUELLTEXT.includes("gfDatensatz");
+/** Was der Vorrenderer (fremder Eigentümer) einbauen muss: mit --streng ein Fehler, sonst ein Hinweis je Art (mit Anzahl). */
+const offeneArten = new Map<string, string[]>();
+const offen = (b: boolean, art: string, was: string) => {
+  if (STRENG) ok(b, was);
+  else if (!b) offeneArten.set(art, [...(offeneArten.get(art) ?? []), was]);
+};
 const ok = (b: boolean, was: string) => { p++; if (!b) { f++; console.log(`  FEHLER  ${was}`); } };
 const abschnitt = (t: string) => { p = 0; f = 0; console.log(`\n── ${t} ${"─".repeat(Math.max(3, 74 - t.length))}`); };
 const ende = () => { console.log(`  ${p} Prüfungen, ${f} Fehler.`); gesamtP += p; gesamtF += f; };
@@ -112,6 +124,14 @@ abschnitt("1 · Zitier-Kasten und fester Anker je Werkzeug (A8)");
       ok((text.tabelle?.fuss ?? []).at(-1) === z.satz && text.punkte.at(-1) === z.satz, `${pfad}: Kasten steht nicht am Ende des Werkzeug-Abschnitts (Tabelle/Punkte)`);
       const amtlich = w.quellen.filter((q) => !WZ.istAnbieterQuelle(q.titel));
       ok(amtlich.some((q) => html.includes(`href="${esc(q.url)}"`)), `${pfad}: Vorab-HTML ohne Link auf eine amtliche Quelle des Werkzeugs`);
+      // Die Wege aus dem Kasten (Übersicht; bei den Werkzeugen der Datenseite auch diese) — im Browser und im Klartext dieselben.
+      const wege = WZ.werkzeugWege(k, sp);
+      ok(wege[0]?.pfad === WZ.WERKZEUGE_UEBERSICHT[sp] && wege.length === (WZ.werkzeugMitDaten(k) ? 2 : 1) && (!WZ.werkzeugMitDaten(k) || wege[1].pfad === GF.GF_PFAD[sp]), `${pfad}: Wege aus dem Kasten unvollständig`);
+      ok(JSON.stringify(text.links ?? []) === JSON.stringify(wege), `${pfad}: werkzeugAlsText liefert die Wege aus dem Kasten nicht als links`);
+      ok(/Grundlage: |Based on: /.test(z.grundlage) && !/\b([2-9]|1[0-2]) (weitere|other)\b/.test(z.grundlage) && !/Stellen|bodies/.test(z.grundlage), `${pfad}: Grundlage mit Ziffer oder „Stellen“ statt „Quellen“ („${z.grundlage}“)`);
+      // Im Vorab-HTML (Vorrenderer, fremder Eigentümer): fester Anker am Abschnitt und die Wege neben der Tabelle.
+      offen(html.includes(`<section id="${WZ.WERKZEUG_ANKER[sp]}">`), "fester Anker <section id=\"werkzeug|tool\"> am Werkzeug-Abschnitt (SeoAbschnitt.anker)", `${pfad}: Vorab-HTML ohne festen Anker <section id="${WZ.WERKZEUG_ANKER[sp]}">`);
+      offen(wege.every((x) => html.includes(`href="${x.pfad}"`)), "Wege aus dem Kasten (links) neben der Ergebnistabelle", `${pfad}: Vorab-HTML ohne Link aus dem Kasten auf ${wege.map((x) => x.pfad).join(" und ")}`);
       // Mandat-Karte unter Werkzeug und Kasten.
       const iW = s.bloecke.findIndex((x) => x.typ === "werkzeug");
       const iM = s.bloecke.map((x, i) => (x.typ === "paket" || x.typ === "pakete" ? i : -1)).filter((i) => i >= 0);
@@ -144,7 +164,12 @@ abschnitt("1 · Zitier-Kasten und fester Anker je Werkzeug (A8)");
   ok(/className="fd-werkzeug" id=\{WERKZEUG_ANKER\[sp\]\}/.test(tsx), "Werkzeug.tsx: Anker #werkzeug/#tool fehlt am Kasten");
   ok(tsx.includes("werkzeugZitat(b, sp)") && tsx.includes("{zitat.zitat}") && tsx.includes("{zitat.grundlage} {zitat.hinweis}"), "Werkzeug.tsx: Zitier-Kasten liest nicht werkzeugZitat");
   ok(tsx.indexOf("{zitat.titel}") > tsx.indexOf("fd-werkzeug-ergebnis") && tsx.indexOf("{zitat.titel}") < tsx.indexOf('className="fd-werkzeug-fuss"'), "Werkzeug.tsx: Zitier-Kasten steht nicht zwischen Ergebnis und Fuß");
-  ok(tsx.includes("navigator.clipboard.writeText(zitat.zitat)") && tsx.includes("WERKZEUGE_UEBERSICHT[sp]"), "Werkzeug.tsx: Kopieren oder der Weg zur Übersicht fehlt");
+  ok(tsx.includes("navigator.clipboard.writeText(zitat.zitat)") && tsx.includes("werkzeugWege(b.rechner, sp)") && tsx.includes("wege.map("), "Werkzeug.tsx: Kopieren oder die Wege aus dem Kasten (Übersicht, Datenseite) fehlen");
+  // Die Wege sehen aus wie Links: Der Tailwind-Grundstil nimmt Farbe und Unterstrich, die Klasse fd-begriff wirkt nur in .fd-p.
+  const kastenTsx = tsx.slice(tsx.indexOf("{zitat && ("), tsx.indexOf('className="fd-werkzeug-fuss"'));
+  ok(/<a key=\{x\.pfad\} href=\{x\.pfad\} style=\{\{ color: "var\(--navy\)", textDecoration: "underline"/.test(kastenTsx) && !kastenTsx.includes("fd-begriff"), "Werkzeug.tsx: Wege im Kasten nicht als Link erkennbar (Farbe/Unterstrich)");
+  ok(tsx.includes('setKopiert("markiert")') && tsx.includes("ZW[kopiert]"), "Werkzeug.tsx: ohne Zwischenablage keine Ansage „Zeile markiert“");
+  ok(!kastenTsx.includes("<cite"), "Werkzeug.tsx: <cite> um die ganze Zitierzeile (cite steht für den Titel eines Werks)");
   ok(!/>[^<{}]*[A-Za-zÄÖÜäöü]{4,}[^<{}]*</.test(tsx.slice(tsx.indexOf("{zitat && ("), tsx.indexOf('className="fd-werkzeug-fuss"'))), "Werkzeug.tsx: getippter Text im Zitier-Kasten (Wörter gehören in WERKZEUG_ZITAT_WORTE)");
   const seiteTsx = fs.readFileSync(path.join(WURZEL, "client/src/pages/site/global-seite.tsx"), "utf8");
   ok(seiteTsx.includes("document.querySelector(window.location.hash)?.scrollIntoView()"), "global-seite.tsx: Sprung zum Anker nach dem ersten Bild fehlt (#werkzeug liefe ins Leere)");
@@ -193,6 +218,16 @@ abschnitt("2 · Übersicht aller Werkzeuge /business/werkzeuge + /en/business/to
       ok(html.includes(`href="${e.pfad}"`), `${s.pfad}: Vorab-HTML ohne Link auf ${e.pfad}`);
     }
     ok(s.bloecke.some((b) => b.typ === "karten" && b.karten.some((k) => k.pfad === GF.GF_PFAD[sp])), `${s.pfad}: Link auf die Datenseite fehlt`);
+    // Die Zahl der Werkzeuge zählt nie von Hand: Beschreibung und „Kurz beantwortet“ nennen das Zahlwort der Liste.
+    const zahl = WZ.werkzeugZahlwort(WZ.werkzeugKeys().length, sp);
+    ok(s.seo.beschreibung.startsWith(zahl.charAt(0).toUpperCase() + zahl.slice(1) + " ") && s.kurz.includes(` ${zahl} `), `${s.pfad}: Zahl der Werkzeuge in Beschreibung oder Kurz ≠ ${zahl}`);
+    // Die Verlinkung im Fließtext zerlegt keinen Namen: kein Link direkt vor einem Bindestrich oder vor dem nächsten Link.
+    const kurzHtml = html.slice(html.indexOf("<section><h2>"), html.indexOf("</section>", html.indexOf("<section><h2>")));
+    ok(!/<\/a>-/.test(kurzHtml) && !/<\/a> <a /.test(kurzHtml), `${s.pfad}: „Kurz beantwortet“ zerlegt einen Werkzeugnamen in Links`);
+    // Der Klartext trägt den Kurzsatz schon (links[].zusatz) — der Vorrenderer muss ihn nur hinter den Link schreiben.
+    const vText = v ? REG.blockAlsText(v, (x) => x, sp) : null;
+    ok(!!vText?.links && vText.links.length === (v?.eintraege.length ?? -1) && vText.links.every((l, i) => l.text === v!.eintraege[i].titel && l.zusatz === v!.eintraege[i].text), `${s.pfad}: blockAlsText(verzeichnis) ohne Kurzsatz je Werkzeug (links[].zusatz)`);
+    for (const e of v?.eintraege ?? []) offen(!!e.text && html.includes(esc(e.text)), "Kurzsatz je Werkzeug im Verzeichnis der Übersicht (links[].zusatz)", `${s.pfad}: Vorab-HTML ohne den Kurzsatz von ${e.pfad}`);
     ok(s.weiter.includes(GF.GF_PFAD[sp]), `${s.pfad}: Datenseite nicht im Weiterlesen`);
     ok(!s.bloecke.some((b) => b.typ === "paket" || b.typ === "pakete"), `${s.pfad}: Übersicht trägt eine Mandat-Karte (neutrale Stelle für Redaktionen)`);
   }
@@ -244,6 +279,19 @@ abschnitt("3 · Datenseite „US-Gebühren und Fristen 2027 je Bundesstaat“ + 
   for (const [was, ist, soll] of proben) ok(ist === soll, `Stichprobe ${was}: ${ist} ≠ Modul ${soll}`);
   ok(zeile("de-llc-jahressteuer")?.datum === "2027-06-01" && zeile("de-corp-bericht")?.datum === "2027-03-01" && zeile("fl-llc-bericht")?.datum === "2027-05-01" && zeile("irs-5472")?.datum === "2027-04-15",
     "Stichprobe Fälligkeiten (1. Juni, 1. März, 1. Mai, 15. April 2027) weicht ab");
+  // Das Gesetz hinter der alten und der neuen Jahressteuer der LLC steht an der Zeile (Quelle, CSV), nicht nur in der Fußnote.
+  const hb400 = FP.WERKZEUG.zahlen.deLlcAlt.quelle;
+  ok(!!hb400 && !!zeile("de-llc-jahressteuer")?.quellen.includes(hb400) && FP.WERKZEUG.zahlen.deLlcNeuAb.quelle === hb400, `Zeile de-llc-jahressteuer ohne die Quelle von House Bill 400 (${hb400})`);
+  // Maschinenwerte der CSV einheitlich: Fristen ohne eigenen Betrag; nur ein kleinster Betrag = nach oben offen (nie nur ein größter).
+  for (const z of Z) {
+    ok(z.art !== "frist" || (z.min === null && z.max === null), `Zeile ${z.id}: Frist mit Betrag in min/max (Spaltenregel der Seite)`);
+    ok(z.min !== null || z.max === null, `Zeile ${z.id}: nur ein größter Betrag ohne kleinsten`);
+  }
+  // Die Quellen der Kennzahlen (Kopf, Kurz, Fragen, Fußnoten) stehen in gfQuellen — auch wenn eine Kennzahl in keiner Zeile steht.
+  const gq = new Set(GF.gfQuellen().map((q) => q.url));
+  ok(GF.GF_KENNZAHLEN_QUELLEN.length >= 5 && GF.GF_KENNZAHLEN_QUELLEN.every((u) => gq.has(u)), `Quellen der Kennzahlen fehlen unter „Quellen“: ${GF.GF_KENNZAHLEN_QUELLEN.filter((u) => !gq.has(u)).join(", ")}`);
+  // Titel: Trägt eine Adresse in zwei Modulen verschiedene Titel, gilt der des Fristen-Planers.
+  for (const q of GF.gfQuellen()) { const t = FP.WERKZEUG.quellen.find((x) => x.url === q.url)?.titel; ok(!t || t === q.titel, `Quelle ${q.url}: Titel „${q.titel}“ statt „${t}“ (Fristen-Planer)`); }
   const fg = (pfad: string) => JSON.stringify(REG.globalSeite(pfad) ?? {});
   for (const [pfad, werte] of [["/business/wissen/delaware-franchise-tax", ["400 $", "50 $", "175 $", "200.000 $"]], ["/business/wissen/us-llc-laufende-kosten", ["110 $", "138,75 $", "60 $", "100 $"]]] as const) {
     for (const w of werte) ok(fg(pfad).includes(w) && Z.some((z) => z.betrag.de.includes(w)), `Abgleich ${pfad}: „${w}“ steht nicht auf der Seite und in der Datentabelle`);
@@ -265,12 +313,38 @@ abschnitt("3 · Datenseite „US-Gebühren und Fristen 2027 je Bundesstaat“ + 
     ok(s.quellen?.[0]?.url === GF.GF_CSV_URL && html.includes(`href="${GF.GF_CSV_URL}"`), `${s.pfad}: CSV-Datei nicht als erste Quelle / nicht verlinkt`);
     ok(JSON.stringify((s.quellen ?? []).slice(1).map((q) => q.url)) === JSON.stringify(GF.gfQuellen().map((q) => q.url)), `${s.pfad}: Quellen ≠ Quellen der Zeilen`);
     ok(s.weiter.includes(WZ.WERKZEUGE_UEBERSICHT[sp]), `${s.pfad}: Übersicht der Werkzeuge nicht im Weiterlesen`);
-    // Dataset: fertig gebaut, ohne Preis; eingebaut in den Vorrenderer (fiaon-seiten-seo.ts) oder als Hinweis offen.
-    const ds = GF.gfDatensatz(sp, { name: `${s.h1} ${s.h1b ?? ""}`.trim(), beschreibung: s.seo.beschreibung });
+    // Jeder Dollar-Betrag in Kopf, Kurz, Fragen und Fußnoten, der eine Zahl eines Moduls ist, hat deren Quelle unter „Quellen“.
+    const seitenQuellen = new Set((s.quellen ?? []).map((q) => q.url));
+    const modulZahlen = [FP.WERKZEUG, DFT.WERKZEUG, LJK.WERKZEUG].flatMap((w) => Object.values(w.zahlen));
+    const texte = [s.kurz, ...s.ziffern.map((x) => `${x.wert} ${x.label}`), ...s.fragen.map((x) => `${x.f} ${x.a}`), ...tabellen.flatMap((t) => t.fuss ?? [])];
+    const betraege = texte.flatMap((t) => [...t.matchAll(sp === "en" ? /\$(\d{1,3}(?:,\d{3})*(?:\.\d{2})?)(?!\d)/g : /(?<![\d.,])(\d{1,3}(?:\.\d{3})*(?:,\d{2})?) \$/g)]
+      .map((m) => Number(sp === "en" ? m[1].replace(/,/g, "") : m[1].replace(/\./g, "").replace(",", "."))));
+    let belegt = 0;
+    for (const b of new Set(betraege)) {
+      const kandidaten = modulZahlen.filter((z) => z.wert === b);
+      // Belegt: eine Zahl eines Moduls mit diesem Wert hat ihre Quelle unter „Quellen“ — oder eine Zeile mit diesem Betrag
+      // (Summe wie Annual Report mit Zusatzgebühr) trägt nur Quellen, die dort stehen.
+      const ueberZeile = Z.some((z) => (z.min === b || z.max === b) && z.quellen.every((q) => seitenQuellen.has(q)));
+      if (!kandidaten.length && !ueberZeile) continue; // reine Rechnung ohne eigene Zahl — ihre Teile tragen die Zeilen.
+      belegt++;
+      ok(kandidaten.some((z) => seitenQuellen.has(z.quelle)) || ueberZeile, `${s.pfad}: Betrag ${b} $ ohne seine Modul-Quelle unter „Quellen“ (${kandidaten.map((z) => z.quelle).join(" oder ")})`);
+    }
+    ok(belegt >= 4, `${s.pfad}: nur ${belegt} Beträge gegen die Module abgeglichen`);
+    ok(!texte.some((t) => t.includes("House Bill 400")) || seitenQuellen.has(hb400), `${s.pfad}: nennt House Bill 400 ohne das Gesetz unter „Quellen“`);
+    // Keine Frage, die eine andere Seite wortgleich stellt (die Fragen-Seite nähme nur eine, zwei Antworten verwirrten).
+    for (const q of [...s.fragen, ...E530_A2.concat(E530_A2_EN).filter((x) => x.pfad === WZ.WERKZEUGE_UEBERSICHT[sp]).flatMap((x) => x.fragen)]) {
+      const doppelt = alleSeiten.filter((x) => x.fragen.some((y) => y.f === q.f));
+      ok(doppelt.length === 1, `Frage „${q.f}“ steht auf ${doppelt.map((x) => x.pfad).join(", ")}`);
+    }
+    // Dataset: fertig gebaut, ohne Preis; Name = Name der Zitierzeile; eingebaut in den Vorrenderer (fremder Eigentümer).
+    const ds = GF.gfDatensatz(sp, { beschreibung: s.seo.beschreibung, erschienen: s.erschienen });
     const dsText = JSON.stringify(ds);
     ok(ds["@type"] === "Dataset" && (ds.distribution as any[])?.[0]?.contentUrl === GF.GF_CSV_URL && (ds.distribution as any[])?.[0]?.encodingFormat === "text/csv"
       && String(ds.description).length >= 50 && !dsText.includes('"offers"') && !/"price"/.test(dsText) && !/free/i.test(dsText), `${s.pfad}: Dataset unvollständig oder mit Preis/„free“`);
-    if (!ldVon(html).some((x) => x?.["@type"] === "Dataset")) hinweise.push(`${s.pfad}: Dataset steht noch nicht im Vorab-HTML — Einbau in server/lib/fiaon-seiten-seo.ts (gfDatensatz) gehört dem Bauer dieser Datei`);
+    const zitierText = JSON.stringify(s.bloecke.find((b) => b.id === "zitieren") ?? {});
+    ok(ds.name === GF.GF_TITEL[sp] && s.seo.titel.startsWith(GF.GF_TITEL[sp]) && zitierText.includes(sp === "en" ? `“${GF.GF_TITEL.en}”` : `„${GF.GF_TITEL.de}“`), `${s.pfad}: Dataset-Name „${ds.name}“ ≠ Name der Zitierzeile`);
+    ok(ds.usageInfo === `${SEO_BASIS}${s.pfad}#zitieren` && s.bloecke.some((b) => b.id === "zitieren") && ds.datePublished === s.erschienen && ds.dateModified === GF.gfStand(), `${s.pfad}: Dataset usageInfo/datePublished/dateModified`);
+    offen(ldVon(html).some((x) => x?.["@type"] === "Dataset"), "Dataset im Datenblock der Datenseite (gfDatensatz)", `${s.pfad}: Dataset steht noch nicht im Vorab-HTML (gfDatensatz)`);
   }
   // CSV-Datei: bytegleich mit der Quelle, jede Zeile vollständig.
   ok(fs.existsSync(csvDatei), `${GF.GF_CSV_PFAD} fehlt — mit --csv-schreiben erzeugen`);
@@ -291,5 +365,6 @@ ende();
 
 console.log(`\n── Ergebnis ─────────────────────────────────────────────────────────────────`);
 for (const h of hinweise) console.log(`  Hinweis: ${h}`);
+for (const [art, liste] of offeneArten) console.log(`  Hinweis (${liste.length}×, Einbau in server/lib/fiaon-seiten-seo.ts, mit --streng ein Fehler): ${art} — z. B. ${liste[0]}`);
 console.log(`  ${gesamtP} Prüfungen, ${gesamtF} Fehler.`);
 process.exit(gesamtF ? 1 : 0);

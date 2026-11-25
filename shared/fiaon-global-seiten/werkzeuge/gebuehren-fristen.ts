@@ -17,12 +17,14 @@ import { datumText, prozentText, usdText, type Werkzeug, type WerkzeugSprache, t
 import { WERKZEUG as FRISTEN, fristenPlan, floridaBericht, delawareLlcSteuer, wochentag, type Frist } from "./fristen-planer";
 import { WERKZEUG as DELAWARE } from "./delaware-franchise-tax";
 import { WERKZEUG as JAHRESKOSTEN } from "./llc-jahreskosten";
-import { WERKZEUG_BASIS, werkzeugStand } from "./zitieren";
+import { WERKZEUG_BASIS, WERKZEUG_DATENSEITE, werkzeugStand } from "./zitieren";
 
 /** Das Jahr der Tabelle — Fälligkeiten 2027, meist für das Steuerjahr 2026. */
-export const GF_JAHR = 2027;
+export const GF_JAHR = WERKZEUG_DATENSEITE.jahr;
 /** Die Adressen der Datenseite und der CSV-Datei (eine Datei für beide Sprachen, Spalten zweisprachig). */
-export const GF_PFAD = { de: "/business/wissen/us-gebuehren-fristen-2027", en: "/en/business/knowledge/us-state-fees-deadlines-2027" } as const;
+export const GF_PFAD = WERKZEUG_DATENSEITE.pfad;
+/** Der Name, unter dem die Tabelle zitiert wird — Titel der Seite, Zitierzeile und Name im Datenblock „Dataset“. */
+export const GF_TITEL = WERKZEUG_DATENSEITE.titel;
 export const GF_CSV_PFAD = "/daten/us-gebuehren-fristen-2027.csv";
 export const GF_CSV_URL = `${WERKZEUG_BASIS}${GF_CSV_PFAD}`;
 
@@ -112,7 +114,7 @@ const OHNE: Zweisprachig = { de: GF_WORTE.de.ohne, en: GF_WORTE.en.ohne };
 /** Dauern als Zahlwort (Sprachleitfaden) — die Zahl kommt aus dem Modul, das Wort von hier. */
 const ZAHLWORT: Record<number, Zweisprachig> = { 6: { de: "sechs", en: "six" }, 60: { de: "sechzig", en: "sixty" } };
 const zahlwort = (n: number, sp: WerkzeugSprache) => ZAHLWORT[n]?.[sp] ?? String(n);
-/** Dasselbe Zahlwort für die Seitentexte (../e530-a2.ts). */
+/** Dasselbe Zahlwort für die Seitentexte (../e530-a2-werkzeuge.ts). */
 export const gfZahlwort = zahlwort;
 const WOCHENENDE: Record<number, Zweisprachig> = { 0: { de: "Sonntag", en: "Sunday" }, 6: { de: "Samstag", en: "Saturday" } };
 /** Ein Datum der IRS; fällt es auf ein Wochenende, sagt die Zeile, dass der nächste Werktag gilt (wie der Fristen-Planer). */
@@ -143,6 +145,8 @@ export interface GfKennzahlen {
   wyMindest: number; wyProzent: number; wyAufloesungTage: number;
   irs5472Datum: string;
 }
+/** Die Quellen der Zahlen hinter den Kennzahlen — gfQuellen() nimmt sie mit, auch wenn eine Kennzahl in keiner Zeile steht. */
+export const GF_KENNZAHLEN_QUELLEN: string[] = [];
 export const GF_KENNZAHLEN: GfKennzahlen = {
   deLlcNeu: Number.NaN, deLlcAlt: Number.NaN, deLlcNeuAb: Number.NaN, deLlcDatum: "", deLlcAltDatum: "", deCorpDatum: "", deBericht: Number.NaN,
   flLlc: Number.NaN, flCorp: Number.NaN, flZuschlag: Number.NaN, flBeginn: "", flEnde: "", wyMindest: Number.NaN, wyProzent: Number.NaN, wyAufloesungTage: Number.NaN, irs5472Datum: "",
@@ -172,7 +176,8 @@ function baue(): GfZeile[] {
   neu({ id: "de-llc-jahressteuer", staat: "delaware", form: "llc", art: "steuer",
     posten: zw((sp) => (sp === "en" ? `Annual tax for tax year ${steuerjahr}; no annual report` : `Jahressteuer (Annual Tax) für das Steuerjahr ${steuerjahr}; kein Jahresbericht`)),
     betrag: zw((sp) => u(delawareLlcSteuer(steuerjahr), sp)), min: delawareLlcSteuer(steuerjahr), max: delawareLlcSteuer(steuerjahr),
-    faellig: zw((sp) => d(deLlcFaellig, sp)), datum: deLlcFaellig, zahlen: [F("deLlcNeu"), F("deLlcMonat"), F("deLlcTag")] });
+    // deLlcAlt und deLlcNeuAb: das Gesetz (House Bill 400), das die Steuer anhob — Fußnote und Frage der Seite nennen es.
+    faellig: zw((sp) => d(deLlcFaellig, sp)), datum: deLlcFaellig, zahlen: [F("deLlcNeu"), F("deLlcMonat"), F("deLlcTag"), F("deLlcAlt"), F("deLlcNeuAb")] });
   neu({ id: "de-llc-verzug", staat: "delaware", form: "llc", art: "strafe",
     posten: { de: "Verzug bei der Jahressteuer", en: "Late payment of the annual tax" },
     betrag: zw((sp) => (sp === "en" ? `${u(J("deVerzug").wert, sp)} penalty plus ${p(J("deVerzugProzent").wert, sp)} a month on tax and penalty` : `${u(J("deVerzug").wert, sp)} Strafe plus ${p(J("deVerzugProzent").wert, sp)} je Monat auf Steuer und Strafe`)),
@@ -306,6 +311,12 @@ function baue(): GfZeile[] {
     flLlc: floridaBericht(false), flCorp: floridaBericht(true), flZuschlag: F("flZuschlag").wert, flBeginn: iso(GF_JAHR, 1, 1), flEnde: flFaellig,
     wyMindest: F("wyMindest").wert, wyProzent: F("wyAnteil").wert * 100, wyAufloesungTage: F("wyAufloesungTage").wert, irs5472Datum: f5472,
   } satisfies GfKennzahlen);
+  // Je Kennzahl die Zahlen des Moduls, aus denen sie besteht (Reihenfolge wie oben).
+  GF_KENNZAHLEN_QUELLEN.push(...einmal([
+    F("deLlcNeu"), F("deLlcAlt"), F("deLlcNeuAb"), F("deLlcMonat"), F("deLlcTag"), F("deCorpMonat"), F("deCorpTag"), F("deBericht"),
+    F("flBerichtLlc"), F("flBerichtCorp"), F("flZusatz"), F("flZuschlag"), F("flMonat"), F("flTag"),
+    F("wyMindest"), F("wyAnteil"), F("wyAufloesungTage"), F("f1120Monat"), F("bundTag"),
+  ].map((z) => z.quelle)));
   return zeilen;
 }
 
@@ -317,10 +328,15 @@ export const GEBUEHREN_FRISTEN: GfZeile[] = (() => {
 /** Die Reihenfolge der Tabellen auf der Seite. */
 export const GF_STAATEN: readonly GfStaat[] = ["delaware", "florida", "wyoming", "bund"];
 
-/** Alle amtlichen Quellen der Tabelle mit ihrem Titel aus dem Modul — in der Reihenfolge ihres ersten Auftretens. */
+/**
+ * Alle amtlichen Quellen der Tabelle mit ihrem Titel aus dem Modul — in der Reihenfolge ihres ersten Auftretens, danach die
+ * Quellen der Kennzahlen (Kopf, Kurz, Fragen, Fußnoten), die in keiner Zeile stehen. Trägt eine Adresse in zwei Modulen
+ * verschiedene Titel, gilt der des Fristen-Planers (er nennt den Stand des Formulars und die Rechtsform): er wird zuletzt
+ * eingelesen.
+ */
 export function gfQuellen(): { titel: string; url: string }[] {
-  const titel = new Map([...FRISTEN.quellen, ...DELAWARE.quellen, ...JAHRESKOSTEN.quellen].map((q) => [q.url, q.titel] as const));
-  return einmal(GEBUEHREN_FRISTEN.flatMap((z) => z.quellen)).map((url) => ({ url, titel: titel.get(url) ?? url }));
+  const titel = new Map([...JAHRESKOSTEN.quellen, ...DELAWARE.quellen, ...FRISTEN.quellen].map((q) => [q.url, q.titel] as const));
+  return einmal([...GEBUEHREN_FRISTEN.flatMap((z) => z.quellen), ...GF_KENNZAHLEN_QUELLEN]).map((url) => ({ url, titel: titel.get(url) ?? url }));
 }
 const titelVon = (url: string): string => gfQuellen().find((q) => q.url === url)?.titel ?? url;
 
@@ -384,16 +400,19 @@ export function gfCsv(): string {
 }
 
 /**
- * Der Datenblock „Dataset“ der Datenseite (schema.org, Google Dataset Search) — ohne Angebot, ohne Preis. Eingebaut wird er
- * vom Vorrenderer (server/lib/fiaon-seiten-seo.ts) für GF_PFAD.de und GF_PFAD.en; diese Funktion liefert ihn fertig.
+ * Der Datenblock „Dataset“ der Datenseite (schema.org, Google Dataset Search) — ohne Angebot, ohne Preis, ohne „free“.
+ * Eingebaut wird er vom Vorrenderer (server/lib/fiaon-seiten-seo.ts) für GF_PFAD.de und GF_PFAD.en:
+ *   ld.push(gfDatensatz(sp, { beschreibung: s.beschreibung, erschienen: <erschienen der Registerseite> }))
+ * Name = GF_TITEL (der Name, unter dem die Tabelle zitiert wird); usageInfo zeigt auf den Abschnitt „Diese Daten zitieren
+ * und herunterladen“ (#zitieren) — dort steht, wie die Tabelle mit Quelle verwendet wird.
  */
-export function gfDatensatz(sp: WerkzeugSprache, kopf: { name: string; beschreibung: string }): Record<string, unknown> {
+export function gfDatensatz(sp: WerkzeugSprache, kopf: { beschreibung: string; erschienen: string }): Record<string, unknown> {
   const url = `${WERKZEUG_BASIS}${GF_PFAD[sp]}`;
   const stand = gfStand();
   return {
     "@context": "https://schema.org", "@type": "Dataset", "@id": `${url}#daten`, url,
-    name: kopf.name, description: kopf.beschreibung, inLanguage: sp,
-    dateModified: stand, datePublished: stand, temporalCoverage: String(GF_JAHR),
+    name: GF_TITEL[sp], description: kopf.beschreibung, inLanguage: sp, usageInfo: `${url}#zitieren`,
+    dateModified: stand, datePublished: kopf.erschienen, temporalCoverage: String(GF_JAHR),
     creator: { "@id": `${WERKZEUG_BASIS}/#fiaon-global` }, publisher: { "@id": `${WERKZEUG_BASIS}/#fiaon-global` },
     isPartOf: { "@id": `${url}#seite` },
     spatialCoverage: (["delaware", "florida", "wyoming"] as const).map((s) => ({ "@type": "State", name: gfStaatWort(s, "en") })),

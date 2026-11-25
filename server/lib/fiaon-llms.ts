@@ -95,7 +95,7 @@ function werkzeugZeilen(sprache: "de" | "en", ebene: "##" | "###"): string[] {
   }));
   if (!zeilen.length) return [];
   const titel = sprache === "en" ? "Tools: calculators and checkers, with sources and dates" : "Werkzeuge: Rechner und Prüfer, mit Quelle und Stand";
-  return [`${ebene} ${titel}`, "", `- ${WERKZEUG_ZITAT_WORTE[sprache].alle}: ${SEO_BASIS}${WERKZEUGE_UEBERSICHT[sprache]}`, ...zeilen, ""];
+  return [`${ebene} ${titel}`, "", `- [${WERKZEUG_ZITAT_WORTE[sprache].alle}](${SEO_BASIS}${WERKZEUGE_UEBERSICHT[sprache]})`, ...zeilen, ""];
 }
 
 /** Die Privatkunden-Linie in drei Adressen — nur, was in der SEO-Tabelle steht und indexierbar ist. */

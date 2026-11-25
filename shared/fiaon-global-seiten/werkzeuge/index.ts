@@ -22,7 +22,7 @@ import { WERKZEUG as KAPITALBEDARF_USA } from "./kapitalbedarf-usa";
 import { WERKZEUG as LLC_JAHRESKOSTEN } from "./llc-jahreskosten";
 import { WERKZEUG as E2_INVESTITION } from "./e2-investition";
 // E-530 Korb A2 (A8, 25.11.2026): Zitier-Kasten, fester Anker und Heimat-Seite je Werkzeug.
-import { WERKZEUG_ANKER, WERKZEUG_HEIMAT, WERKZEUG_ZITAT_WORTE, zitatFuer, type WerkzeugZitat } from "./zitieren";
+import { WERKZEUG_ANKER, WERKZEUG_DATENSEITE, WERKZEUG_HEIMAT, WERKZEUG_ZITAT_WORTE, WERKZEUGE_UEBERSICHT, zitatFuer, type WerkzeugZitat } from "./zitieren";
 
 export * from "./kern";
 export * from "./zitieren";
@@ -84,8 +84,23 @@ export function werkzeugTexte(key: string, sp: WerkzeugSprache): string[] {
   // E-530 Korb A2: der Zitier-Kasten gehört zum Werkzeug — Grundlage, Hinweis und die Knöpfe (der Name steht im Register).
   const Z = WERKZEUG_ZITAT_WORTE[sp];
   const zitat = w.entwurf ? null : zitatFuer(w, Z.herausgeber, sp);
-  aus.push(Z.titel, Z.kopieren, Z.kopiert, Z.alle, ...(zitat ? [zitat.grundlage, zitat.hinweis] : []));
+  aus.push(Z.titel, Z.kopieren, Z.kopiert, Z.markiert, Z.alle, ...(zitat ? [zitat.grundlage, zitat.hinweis] : []));
+  if (werkzeugMitDaten(key)) aus.push(WERKZEUG_DATENSEITE.titel[sp]);
   return Array.from(new Set(aus));
+}
+
+/** Trägt die Datenseite „US-Gebühren und Fristen“ Zahlen dieses Werkzeugs? Dann verlinkt sein Kasten sie. */
+export const werkzeugMitDaten = (key: string): boolean => (WERKZEUG_DATENSEITE.werkzeuge as readonly string[]).includes(key);
+
+/**
+ * E-530 Korb A2 (A8): die Wege aus dem Zitier-Kasten — die Übersicht aller Werkzeuge, bei den Werkzeugen der Datenseite
+ * auch diese. Browser (Werkzeug.tsx) und Vorab-HTML (werkzeugAlsText → `links`) lesen dieselbe Liste.
+ */
+export function werkzeugWege(key: string, sp: WerkzeugSprache): { pfad: string; text: string }[] {
+  return [
+    { pfad: WERKZEUGE_UEBERSICHT[sp], text: WERKZEUG_ZITAT_WORTE[sp].alle },
+    ...(werkzeugMitDaten(key) ? [{ pfad: WERKZEUG_DATENSEITE.pfad[sp], text: WERKZEUG_DATENSEITE.titel[sp] }] : []),
+  ];
 }
 
 /**
@@ -93,10 +108,12 @@ export function werkzeugTexte(key: string, sp: WerkzeugSprache): string[] {
  * die Angaben des Beispiels, das Beispiel-Ergebnis als Tabelle — der Rest (Zeilen, Hinweise, Termine) darunter.
  * E-530 Korb A2 (A8): zuletzt der Kasten „Dieses Werkzeug zitieren“ als ein Satz — derselbe Text wie im Browser. Dazu
  * `anker` (#werkzeug / #tool): der feste Anker, den der Vorrenderer an den Abschnitt schreiben kann (im Browser trägt ihn
- * der Kasten des Werkzeugs).
+ * der Kasten des Werkzeugs), und `links`: die Wege aus dem Kasten (Übersicht, Datenseite). `links` gibt es nur neben einer
+ * Tabelle — der Vorrenderer zeigt sonst Links statt der Punkte, und die Punkte tragen Ergebnis und Kasten.
  */
 export function werkzeugAlsText(b: WerkzeugBlock, sp: WerkzeugSprache): {
   h2: string; text: string; punkte: string[]; tabelle?: { kopf: string[]; zeilen: string[][]; fuss?: string[] }; anker?: string;
+  links?: { pfad: string; text: string }[];
 } {
   const w = werkzeug(b.rechner);
   const W = WERKZEUG_WORTE[sp];
@@ -117,5 +134,5 @@ export function werkzeugAlsText(b: WerkzeugBlock, sp: WerkzeugSprache): {
     : r.zeilen?.length
       ? { kopf: [W.bezeichnung, W.wert], zeilen: r.zeilen.map((z) => [z.label, z.hinweis ? `${z.wert} (${z.hinweis})` : z.wert]), fuss: [angabenSatz, ...(r.hinweise ?? []), ...termineText, ...zitatSatz] }
       : undefined;
-  return { h2: b.h2, text, punkte, ...(tabelle ? { tabelle } : {}), anker: WERKZEUG_ANKER[sp] };
+  return { h2: b.h2, text, punkte, ...(tabelle ? { tabelle, ...(zitat ? { links: werkzeugWege(b.rechner, sp) } : {}) } : {}), anker: WERKZEUG_ANKER[sp] };
 }

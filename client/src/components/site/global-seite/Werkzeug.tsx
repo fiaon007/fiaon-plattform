@@ -23,7 +23,7 @@ import { useEffect, useId, useMemo, useRef, useState } from "react";
 import type { GlobalBlock } from "@shared/fiaon-global-seiten";
 import {
   werkzeug as werkzeugVon, normalisiere, feldSichtbar, zahlText, usdGenau, usdText, eurText, datumText, werkzeugIcs, WERKZEUG_WORTE,
-  werkzeugZitat, WERKZEUG_ANKER, WERKZEUG_ZITAT_WORTE, WERKZEUGE_UEBERSICHT,
+  werkzeugZitat, werkzeugWege, WERKZEUG_ANKER, WERKZEUG_ZITAT_WORTE,
   type Werkzeug as WerkzeugModul, type WerkzeugEingabe, type WerkzeugFeld, type WerkzeugWert,
 } from "@shared/fiaon-global-seiten/werkzeuge";
 import { GLOBAL_SEITE_WOERTER } from "@/i18n/global-seite";
@@ -88,11 +88,13 @@ function WerkzeugFlaeche({ w, b, sp, seite }: { w: WerkzeugModul; b: Block; sp: 
   // E-530 Korb A2: Zitier-Kasten (derselbe Text wie im Vorab-HTML).
   const zitat = useMemo(() => werkzeugZitat(b, sp), [b, sp]);
   const ZW = WERKZEUG_ZITAT_WORTE[sp];
-  const zitatRef = useRef<HTMLElement>(null);
-  const [kopiert, setKopiert] = useState(false);
+  const wege = useMemo(() => werkzeugWege(b.rechner, sp), [b.rechner, sp]);
+  const zitatRef = useRef<HTMLSpanElement>(null);
+  // „kopiert“ = in der Zwischenablage; „markiert“ = ohne Zwischenablage nur markiert (Ansage: von Hand kopieren).
+  const [kopiert, setKopiert] = useState<"" | "kopiert" | "markiert">("");
   useEffect(() => {
     if (!kopiert) return;
-    const zeit = window.setTimeout(() => setKopiert(false), 2600);
+    const zeit = window.setTimeout(() => setKopiert(""), kopiert === "markiert" ? 8000 : 2600);
     return () => window.clearTimeout(zeit);
   }, [kopiert]);
 
@@ -135,7 +137,7 @@ function WerkzeugFlaeche({ w, b, sp, seite }: { w: WerkzeugModul; b: Block; sp: 
     if (!zitat) return;
     try {
       await navigator.clipboard.writeText(zitat.zitat);
-      setKopiert(true);
+      setKopiert("kopiert");
       werbeEreignis("global_werkzeug_zitat", { rechner: b.rechner, seite });
     } catch {
       // Ohne Zwischenablage (alter Browser, keine Erlaubnis): die Zeile markieren, damit sie sich von Hand kopieren lässt.
@@ -146,6 +148,7 @@ function WerkzeugFlaeche({ w, b, sp, seite }: { w: WerkzeugModul; b: Block; sp: 
       bereich.selectNodeContents(el);
       auswahl.removeAllRanges();
       auswahl.addRange(bereich);
+      setKopiert("markiert");
     }
   };
 
@@ -325,14 +328,19 @@ function WerkzeugFlaeche({ w, b, sp, seite }: { w: WerkzeugModul; b: Block; sp: 
         <div className="fd-werkzeug-teil" role="group" aria-labelledby={`${basis}-zitat`}>
           <h3 id={`${basis}-zitat`}>{zitat.titel}</h3>
           <p style={{ margin: 0, fontSize: 14.5, lineHeight: 1.6, color: "var(--tinte)", overflowWrap: "anywhere" }}>
-            <cite ref={zitatRef} style={{ fontStyle: "normal" }}>{zitat.zitat}</cite>.
+            <span ref={zitatRef}>{zitat.zitat}</span>.
           </p>
           <p className="fd-werkzeug-hilfe">{zitat.grundlage} {zitat.hinweis}</p>
           <div className="fd-werkzeug-kalender">
-            <button type="button" className="fg-knopf hell" onClick={kopieren}>{kopiert ? ZW.kopiert : ZW.kopieren}</button>
-            <p><a href={WERKZEUGE_UEBERSICHT[sp]} className="fd-begriff">{ZW.alle}</a></p>
+            <button type="button" className="fg-knopf hell" onClick={kopieren}>{kopiert === "kopiert" ? ZW.kopiert : ZW.kopieren}</button>
+            {/* Die Wege sehen aus wie Links (Tailwind-Grundstil nimmt Farbe und Unterstrich): Marineblau, feine Linie. */}
+            <p style={{ display: "flex", flexWrap: "wrap", columnGap: 18, rowGap: 8, fontSize: 13.5 }}>
+              {wege.map((x) => (
+                <a key={x.pfad} href={x.pfad} style={{ color: "var(--navy)", textDecoration: "underline", textUnderlineOffset: 3, textDecorationColor: "rgba(18,40,74,.32)" }}>{x.text}</a>
+              ))}
+            </p>
           </div>
-          <p className="fd-werkzeug-unsichtbar" role="status" aria-live="polite">{kopiert ? ZW.kopiert : ""}</p>
+          <p className="fd-werkzeug-unsichtbar" role="status" aria-live="polite">{kopiert ? ZW[kopiert] : ""}</p>
         </div>
       )}
 

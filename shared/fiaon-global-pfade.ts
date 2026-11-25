@@ -104,6 +104,9 @@ export const GLOBAL_EN_PFADE: Record<string, string> = {
   "/business/wissen/markteintritt-usa-kosten": "/en/business/knowledge/us-market-entry-costs",
   "/business/wissen/us-llc-laufende-kosten": "/en/business/knowledge/us-llc-annual-costs",
   "/business/wissen/e2-visum-investitionssumme": "/en/business/knowledge/e2-visa-investment-amount",
+  // 25.11.2026 (E-530 Korb A2, A8): Übersicht der Werkzeuge (FG · 67) und Datenseite Gebühren und Fristen 2027 (FG · 68).
+  "/business/werkzeuge": "/en/business/tools",
+  "/business/wissen/us-gebuehren-fristen-2027": "/en/business/knowledge/us-state-fees-deadlines-2027",
   // Standorte
   "/business/partner": "/en/business/partners",
   // 25.11.2026 (E-532): die Vertrauens-Seiten

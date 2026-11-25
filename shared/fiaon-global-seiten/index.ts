@@ -16,6 +16,8 @@ import { WISSEN_FINANZIERUNG } from "./wissen-finanzierung";
 import { WISSEN_E439, AUS_OESTERREICH_SEITE, WAS_IST_FIAON_GLOBAL_SEITE } from "./wissen-e439";
 // 25.11.2026 (E-530): zehn Ratgeber mit Werkzeug (FG · 57 bis FG · 66; FG · 54–56 sind die Vertrauens-Seiten aus E-532).
 import { WISSEN_E530 } from "./wissen-e530";
+// 25.11.2026 (E-530 Korb A2, A8): Übersicht aller Werkzeuge (FG · 67) und die Datenseite Gebühren und Fristen 2027 (FG · 68).
+import { E530_A2_WERKZEUGE } from "./e530-a2-werkzeuge";
 import { PARTNER_SEITE } from "./partner";
 // 25.11.2026 (E-532): Erfahrungen, Mandate und Referenzen, Presse — die Vertrauens-Seiten neben /ist-fiaon-serioes.
 import { VERTRAUEN_E532 } from "./vertrauen-e532";
@@ -36,6 +38,7 @@ import { WISSEN_KONTO_KARTEN_EN } from "./en/wissen-konto-karten";
 import { WISSEN_FINANZIERUNG_EN } from "./en/wissen-finanzierung";
 import { WISSEN_E439_EN, AUS_OESTERREICH_SEITE_EN, WAS_IST_FIAON_GLOBAL_SEITE_EN } from "./en/wissen-e439";
 import { WISSEN_E530_EN } from "./en/wissen-e530";
+import { E530_A2_WERKZEUGE_EN } from "./en/e530-a2-werkzeuge";
 import { PARTNER_SEITE_EN } from "./en/partner";
 import { VERTRAUEN_E532_EN } from "./en/vertrauen-e532";
 import { PRIVAT_SEITE_EN } from "./en/privat";
@@ -43,7 +46,7 @@ import { PRIVAT_SEITE_EN } from "./en/privat";
 export * from "./typen";
 
 /** Alle Unterseiten ohne die Fragen-Seite (die sammelt aus allen anderen). */
-const OHNE_FRAGEN: GlobalSeite[] = [...LEISTUNGEN, WAS_IST_FIAON_GLOBAL_SEITE, ...KOSTEN, ...PREISE_UND_ABLAUF, ...ZIELGRUPPEN, AUS_OESTERREICH_SEITE, PRIVAT_SEITE, ...STAATEN, ...WISSEN, ...WISSEN_GRUENDUNG, ...WISSEN_KONTO_KARTEN, ...WISSEN_FINANZIERUNG, ...WISSEN_E439, ...WISSEN_E530, PARTNER_SEITE, ...VERTRAUEN_E532];
+const OHNE_FRAGEN: GlobalSeite[] = [...LEISTUNGEN, WAS_IST_FIAON_GLOBAL_SEITE, ...KOSTEN, ...PREISE_UND_ABLAUF, ...ZIELGRUPPEN, AUS_OESTERREICH_SEITE, PRIVAT_SEITE, ...STAATEN, ...WISSEN, ...WISSEN_GRUENDUNG, ...WISSEN_KONTO_KARTEN, ...WISSEN_FINANZIERUNG, ...WISSEN_E439, ...WISSEN_E530, ...E530_A2_WERKZEUGE, PARTNER_SEITE, ...VERTRAUEN_E532];
 
 export const GLOBAL_SEITEN: GlobalSeite[] = [...OHNE_FRAGEN, fragenSeite(OHNE_FRAGEN)];
 export { LANDINGPAGES, globalLandingpage };
@@ -53,7 +56,7 @@ export { LANDINGPAGES, globalLandingpage };
  * deutsche. GLOBAL_SEITEN bleibt deutsch: die deutsche Wortwand, das Menü, der Firmen-Radar und die
  * deutsche Fragen-Seite lesen es. Nur die Adresssuche (globalSeite) und der Server kennen beide.
  */
-const OHNE_FRAGEN_EN: GlobalSeite[] = [...LEISTUNGEN_EN, WAS_IST_FIAON_GLOBAL_SEITE_EN, ...KOSTEN_EN, ...PREISE_UND_ABLAUF_EN, ...ZIELGRUPPEN_EN, AUS_OESTERREICH_SEITE_EN, PRIVAT_SEITE_EN, ...STAATEN_EN, ...WISSEN_EN, ...WISSEN_GRUENDUNG_EN, ...WISSEN_KONTO_KARTEN_EN, ...WISSEN_FINANZIERUNG_EN, ...WISSEN_E439_EN, ...WISSEN_E530_EN, PARTNER_SEITE_EN, ...VERTRAUEN_E532_EN]
+const OHNE_FRAGEN_EN: GlobalSeite[] = [...LEISTUNGEN_EN, WAS_IST_FIAON_GLOBAL_SEITE_EN, ...KOSTEN_EN, ...PREISE_UND_ABLAUF_EN, ...ZIELGRUPPEN_EN, AUS_OESTERREICH_SEITE_EN, PRIVAT_SEITE_EN, ...STAATEN_EN, ...WISSEN_EN, ...WISSEN_GRUENDUNG_EN, ...WISSEN_KONTO_KARTEN_EN, ...WISSEN_FINANZIERUNG_EN, ...WISSEN_E439_EN, ...WISSEN_E530_EN, ...E530_A2_WERKZEUGE_EN, PARTNER_SEITE_EN, ...VERTRAUEN_E532_EN]
   .filter((s): s is GlobalSeite => !!s);
 export const GLOBAL_SEITEN_EN: GlobalSeite[] = OHNE_FRAGEN_EN.length ? [...OHNE_FRAGEN_EN, fragenSeiteEn(OHNE_FRAGEN_EN)] : [];
 
@@ -114,7 +117,9 @@ export function globalInhalt(s: GlobalSeite): { id: string; titel: string }[] {
 /** Ein Baustein als Klartext — für den Korpus der Suchmaschinen (derselbe Inhalt wie sichtbar). */
 export function blockAlsText(b: GlobalBlock, seitenTitel: (pfad: string) => string, sprache: "de" | "en" = "de"): {
   h2: string; text: string; punkte?: string[];
-  tabelle?: { kopf: string[]; zeilen: string[][]; fuss?: string[] }; links?: { pfad: string; text: string }[];
+  // E-530 Korb A2 (A8): `zusatz` = die Textzeile, die der Besucher unter dem Link sieht (verzeichnisEintragSicht) — der
+  // Vorrenderer kann sie hinter den Link schreiben (<li><a>Name</a> – Zusatz</li>), der Linktext bleibt der Name.
+  tabelle?: { kopf: string[]; zeilen: string[][]; fuss?: string[] }; links?: { pfad: string; text: string; zusatz?: string }[];
 } | null {
   const [rFiaon, rPartner, rSie] = GLOBAL_SEITE_WORTE[sprache].rollen;
   switch (b.typ) {
@@ -127,7 +132,7 @@ export function blockAlsText(b: GlobalBlock, seitenTitel: (pfad: string) => stri
     case "hinweis": return { h2: b.h2, text: b.lead ?? "", punkte: b.punkte };
     case "fragen": return { h2: b.h2, text: b.lead ?? "", punkte: b.fragen.map((f) => `${f.f} ${f.a}`) };
     // E-530: Ein eigener Titel des Eintrags (Personenseite) gilt auch hier — der Korpus sagt, was der Besucher sieht.
-    case "verzeichnis": return { h2: b.h2, text: b.lead ?? "", punkte: b.eintraege.map((e) => e.titel ?? seitenTitel(e.pfad)), links: b.eintraege.map((e) => ({ pfad: e.pfad, text: e.titel ?? seitenTitel(e.pfad) })) };
+    case "verzeichnis": return { h2: b.h2, text: b.lead ?? "", punkte: b.eintraege.map((e) => e.titel ?? seitenTitel(e.pfad)), links: b.eintraege.map((e) => { const zusatz = verzeichnisEintragSicht(e)?.text; return { pfad: e.pfad, text: e.titel ?? seitenTitel(e.pfad), ...(zusatz ? { zusatz } : {}) }; }) };
     case "zitat": return null;
     case "html": return { h2: b.h2, text: b.html.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim() };
     case "paket": case "pakete": case "standorte": case "finder": return b.h2 ? { h2: b.h2, text: b.lead ?? "" } : null;

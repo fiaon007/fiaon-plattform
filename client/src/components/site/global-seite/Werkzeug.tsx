@@ -12,11 +12,18 @@
 // Bedienung: jedes Feld mit <label for>, Gruppen als fieldset/legend, Tastatur überall. Vorleseprogramme hören nach
 // einer Änderung (mit kurzer Ruhepause, nicht bei jeder Ziffer) eine einzige Zeile: Einschätzung bzw. erste
 // Ergebniszeile — nicht jede Tabellenzelle. Fehler eines Felds sagt role="status" an.
+//
+// E-530 Korb A2 (A8, 25.11.2026): Der Kasten trägt den festen Anker #werkzeug (englisch #tool) und als letzten Teil den
+// Kasten „Dieses Werkzeug zitieren“ — Herausgeber, Name, Stand, Adresse mit Anker, Grundlage und Hinweis aus
+// werkzeugZitat (shared/fiaon-global-seiten/werkzeuge/zitieren.ts), wortgleich mit dem Vorab-HTML. „Zitat kopieren“ legt
+// die Zeile in die Zwischenablage (geht das nicht, ist sie markiert); darunter der Weg zur Übersicht aller Werkzeuge.
+// Die Mandat-Karte der Seite folgt erst danach (eigener Baustein „paket“ hinter dem Werkzeug).
 // ═══════════════════════════════════════════════════════════════════════════
 import { useEffect, useId, useMemo, useRef, useState } from "react";
 import type { GlobalBlock } from "@shared/fiaon-global-seiten";
 import {
   werkzeug as werkzeugVon, normalisiere, feldSichtbar, zahlText, usdGenau, usdText, eurText, datumText, werkzeugIcs, WERKZEUG_WORTE,
+  werkzeugZitat, werkzeugWege, WERKZEUG_ANKER, WERKZEUG_ZITAT_WORTE,
   type Werkzeug as WerkzeugModul, type WerkzeugEingabe, type WerkzeugFeld, type WerkzeugWert,
 } from "@shared/fiaon-global-seiten/werkzeuge";
 import { GLOBAL_SEITE_WOERTER } from "@/i18n/global-seite";
@@ -78,6 +85,18 @@ function WerkzeugFlaeche({ w, b, sp, seite }: { w: WerkzeugModul; b: Block; sp: 
   const erstesBild = useRef(true);
   const ersteAnsage = useRef(true);
   const [ansage, setAnsage] = useState("");
+  // E-530 Korb A2: Zitier-Kasten (derselbe Text wie im Vorab-HTML).
+  const zitat = useMemo(() => werkzeugZitat(b, sp), [b, sp]);
+  const ZW = WERKZEUG_ZITAT_WORTE[sp];
+  const wege = useMemo(() => werkzeugWege(b.rechner, sp), [b.rechner, sp]);
+  const zitatRef = useRef<HTMLSpanElement>(null);
+  // „kopiert“ = in der Zwischenablage; „markiert“ = ohne Zwischenablage nur markiert (Ansage: von Hand kopieren).
+  const [kopiert, setKopiert] = useState<"" | "kopiert" | "markiert">("");
+  useEffect(() => {
+    if (!kopiert) return;
+    const zeit = window.setTimeout(() => setKopiert(""), kopiert === "markiert" ? 8000 : 2600);
+    return () => window.clearTimeout(zeit);
+  }, [kopiert]);
 
   // Eine Zeile für Vorleseprogramme, erst nach einer kurzen Tipp-Pause — nie beim Laden.
   useEffect(() => {
@@ -112,6 +131,25 @@ function WerkzeugFlaeche({ w, b, sp, seite }: { w: WerkzeugModul; b: Block; sp: 
     document.body.appendChild(a); a.click(); a.remove();
     setTimeout(() => URL.revokeObjectURL(url), 1500);
     werbeEreignis("global_werkzeug_kalender", { rechner: b.rechner, seite });
+  };
+
+  const kopieren = async () => {
+    if (!zitat) return;
+    try {
+      await navigator.clipboard.writeText(zitat.zitat);
+      setKopiert("kopiert");
+      werbeEreignis("global_werkzeug_zitat", { rechner: b.rechner, seite });
+    } catch {
+      // Ohne Zwischenablage (alter Browser, keine Erlaubnis): die Zeile markieren, damit sie sich von Hand kopieren lässt.
+      const el = zitatRef.current;
+      const auswahl = window.getSelection();
+      if (!el || !auswahl) return;
+      const bereich = document.createRange();
+      bereich.selectNodeContents(el);
+      auswahl.removeAllRanges();
+      auswahl.addRange(bereich);
+      setKopiert("markiert");
+    }
   };
 
   const feld = (f: WerkzeugFeld) => {
@@ -225,7 +263,7 @@ function WerkzeugFlaeche({ w, b, sp, seite }: { w: WerkzeugModul; b: Block; sp: 
   const r = ergebnis;
   const tabelle = r.tabelle;
   return (
-    <div className="fd-werkzeug">
+    <div className="fd-werkzeug" id={WERKZEUG_ANKER[sp]} style={{ scrollMarginTop: 104 }}>
       <div className="fd-werkzeug-kopf">
         <span className="marke">{u.marke}</span>
         <b>{b.name}</b>
@@ -285,6 +323,26 @@ function WerkzeugFlaeche({ w, b, sp, seite }: { w: WerkzeugModul; b: Block; sp: 
           </div>
         ) : null}
       </div>
+
+      {zitat && (
+        <div className="fd-werkzeug-teil" role="group" aria-labelledby={`${basis}-zitat`}>
+          <h3 id={`${basis}-zitat`}>{zitat.titel}</h3>
+          <p style={{ margin: 0, fontSize: 14.5, lineHeight: 1.6, color: "var(--tinte)", overflowWrap: "anywhere" }}>
+            <span ref={zitatRef}>{zitat.zitat}</span>.
+          </p>
+          <p className="fd-werkzeug-hilfe">{zitat.grundlage} {zitat.hinweis}</p>
+          <div className="fd-werkzeug-kalender">
+            <button type="button" className="fg-knopf hell" onClick={kopieren}>{kopiert === "kopiert" ? ZW.kopiert : ZW.kopieren}</button>
+            {/* Die Wege sehen aus wie Links (Tailwind-Grundstil nimmt Farbe und Unterstrich): Marineblau, feine Linie. */}
+            <p style={{ display: "flex", flexWrap: "wrap", columnGap: 18, rowGap: 8, fontSize: 13.5 }}>
+              {wege.map((x) => (
+                <a key={x.pfad} href={x.pfad} style={{ color: "var(--navy)", textDecoration: "underline", textUnderlineOffset: 3, textDecorationColor: "rgba(18,40,74,.32)" }}>{x.text}</a>
+              ))}
+            </p>
+          </div>
+          <p className="fd-werkzeug-unsichtbar" role="status" aria-live="polite">{kopiert ? ZW[kopiert] : ""}</p>
+        </div>
+      )}
 
       <div className="fd-werkzeug-fuss">
         <p>{u.lokal}</p>

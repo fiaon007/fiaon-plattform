@@ -40,10 +40,17 @@ function eintrag(g: GlobalSeite): SeoSeite {
     weiter: g.weiter, krumen: globalKrumen(g), quellen: g.quellen,
     // E-510: sichtbar heißt das Werkzeug „Honorarrechner“ / “fee calculator” (Sprachleitfaden 4.1) — vorher „Konfigurator“.
     werkzeug: g.art === "werkzeug" ? (en ? "FIAON Global fee calculator" : "Honorarrechner FIAON Global") : undefined,
+    // E-530: Werkzeuge in der Seite → je ein WebApplication-Knoten, der Article nennt sie mit hasPart.
+    ...(g.bloecke.some((b) => b.typ === "werkzeug")
+      ? { werkzeuge: g.bloecke.flatMap((b) => (b.typ === "werkzeug" ? [{ id: b.id, name: b.name, beschreibung: b.beschreibung }] : [])) }
+      : {}),
     global: g.art,
     ...(schwester ? { sprache: sp, schwester } : {}),
   };
 }
+
+/** E-530: derselbe Eintrag für eine Seite außerhalb des Registers — nur für die Selbstprobe des Prüfstands (pruef-global-seiten §15). */
+export const globalSeoEintrag = eintrag;
 
 export const GLOBAL_SEO_EINTRAEGE: SeoSeite[] = [
   ...GLOBAL_SEITEN.map(eintrag),

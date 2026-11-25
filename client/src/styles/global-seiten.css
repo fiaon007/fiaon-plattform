@@ -694,3 +694,101 @@ a.fd-karte:hover{border-color:#b9c5d6;box-shadow:0 16px 36px rgba(18,40,74,.08);
 /* E-439: verlinkte Fachbegriffe im Fließtext — ruhig, wie eine Fußnote, nicht wie ein Knopf. */
 .fd-p a.fd-begriff{color:inherit;text-decoration:underline;text-decoration-color:rgba(18,40,74,.32);text-underline-offset:3px;text-decoration-thickness:1px;transition:text-decoration-color .2s}
 .fd-p a.fd-begriff:hover{text-decoration-color:var(--navy)}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   E-530 (25.11.2026): DER BAUSTEIN „WERKZEUG“ (components/site/global-seite/Werkzeug.tsx)
+   Ein heller Glas-Kasten in der Textspalte — ein Werkzeug ist ein Gegenstand (E-510) —, nie eine zweite dunkle Fläche.
+   FIAON-Glasblau, dünne Schrift, Farbe nur als kleiner Punkt der Einschätzung (kein Gold). Felder am Handy untereinander,
+   jede Tippfläche mindestens 44 px. Bewegung nur über opacity/transform (das Ergebnis atmet im Skript einmal kurz;
+   „weniger Bewegung“ lässt es stehen). Am Telefon Milchglas ohne Unschärfe, sonst ruckelt das Scrollen (global-apple.css).
+   ═══════════════════════════════════════════════════════════════════════════ */
+.fd-werkzeug{position:relative;margin-top:30px;border-radius:24px;overflow:hidden;
+  background:var(--glas,rgba(255,255,255,.66));border:1px solid var(--glas-kante,rgba(255,255,255,.92));
+  box-shadow:var(--glas-licht,inset 0 1px 0 rgba(255,255,255,.95)),var(--glas-schatten,0 1px 2px rgba(18,40,74,.04),0 26px 56px -36px rgba(18,40,74,.4));
+  -webkit-backdrop-filter:var(--glas-blur,blur(24px) saturate(170%));backdrop-filter:var(--glas-blur,blur(24px) saturate(170%))}
+@media(max-width:720px){.fd-werkzeug{-webkit-backdrop-filter:none;backdrop-filter:none;background:rgba(255,255,255,.86);border-radius:20px}}
+.fd-werkzeug-kopf{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:6px 16px;padding:18px 24px;border-bottom:1px solid var(--linie)}
+.fd-werkzeug-kopf .marke{font-size:11px;font-weight:500;letter-spacing:.16em;text-transform:uppercase;color:#1d4ed8}
+.fd-werkzeug-kopf b{font-weight:300;font-size:19px;line-height:1.3;letter-spacing:-.012em;color:var(--tinte)}
+.fd-werkzeug-teil{padding:22px 24px 24px}
+.fd-werkzeug-teil+.fd-werkzeug-teil{border-top:1px solid var(--linie)}
+.fd-werkzeug h3{margin:0 0 16px;font-family:var(--ap,inherit);font-size:11px;font-weight:500;letter-spacing:.16em;text-transform:uppercase;color:var(--leise)}
+@media(max-width:520px){.fd-werkzeug-kopf,.fd-werkzeug-teil{padding-left:18px;padding-right:18px}}
+
+/* Felder: zwei Spalten ab 641 px, darunter untereinander; Schalter und Listen über die ganze Breite. */
+.fd-werkzeug-felder{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 22px}
+@media(max-width:640px){.fd-werkzeug-felder{grid-template-columns:minmax(0,1fr)}}
+.fd-werkzeug-feld{min-width:0;margin:0;padding:0;border:0}
+.fd-werkzeug-feld.breit{grid-column:1/-1}
+.fd-werkzeug-feld>label,.fd-werkzeug-feld>legend{display:block;margin:0 0 8px;padding:0;font-size:14px;font-weight:500;line-height:1.4;color:var(--tinte)}
+.fd-werkzeug-eingabe{display:flex;align-items:center;min-height:48px;border:1px solid var(--linie-2,rgba(18,40,74,.16));border-radius:12px;background:rgba(255,255,255,.92);transition:border-color .2s,box-shadow .2s}
+.fd-werkzeug-eingabe:focus-within{border-color:#1d4ed8;box-shadow:0 0 0 3px rgba(40,141,250,.18)}
+.fd-werkzeug-eingabe input{flex:1 1 auto;min-width:0;height:46px;padding:0 14px;border:0;border-radius:12px;background:transparent;font:300 16px/1.2 var(--ap,inherit);letter-spacing:-.004em;color:var(--tinte);font-variant-numeric:lining-nums tabular-nums;outline:0}
+.fd-werkzeug-eingabe .vor,.fd-werkzeug-eingabe .nach{flex:none;font-size:13.5px;color:var(--leise);white-space:nowrap}
+.fd-werkzeug-eingabe .vor{padding-left:14px;margin-right:-8px}
+.fd-werkzeug-eingabe .nach{padding-right:14px}
+.fd-werkzeug-feld[data-fehler] .fd-werkzeug-eingabe{border-color:#b42318;box-shadow:0 0 0 3px rgba(180,35,24,.1)}
+.fd-werkzeug-hilfe{margin:7px 0 0;font-size:13px;line-height:1.5;color:var(--leise)}
+/* Nur für Vorleseprogramme (erlaubter Bereich eines Felds) — sichtbar wird er erst als Fehlermeldung. */
+.fd-werkzeug-unsichtbar{position:absolute!important;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+.fd-werkzeug-fehler{margin:7px 0 0;font-size:13px;line-height:1.5;color:#b42318}
+.fd-werkzeug-liste{width:100%;min-height:48px;padding:0 14px;border:1px solid var(--linie-2,rgba(18,40,74,.16));border-radius:12px;background:rgba(255,255,255,.92);font:300 16px/1.2 var(--ap,inherit);color:var(--tinte)}
+.fd-werkzeug-liste:focus-visible{outline:0;border-color:#1d4ed8;box-shadow:0 0 0 3px rgba(40,141,250,.18)}
+
+/* Schalterleiste (Auswahl bis vier, Ja/Nein) und Haken (Mehrfach): echte Eingaben, unsichtbar, die Beschriftung ist die Fläche. */
+.fd-werkzeug-schalter{display:inline-flex;flex-wrap:wrap;gap:4px;padding:4px;border-radius:999px;background:rgba(18,40,74,.05);border:1px solid var(--linie)}
+.fd-werkzeug-schalter>span,.fd-werkzeug-haken>span{position:relative;display:flex}
+.fd-werkzeug-schalter input,.fd-werkzeug-haken input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+.fd-werkzeug-schalter label{display:inline-flex;align-items:center;justify-content:center;min-height:40px;padding:0 18px;border-radius:999px;font-size:14px;line-height:1.25;color:var(--text);transition:background .2s,color .2s,box-shadow .2s}
+.fd-werkzeug-schalter input:checked+label{background:#fff;color:var(--tinte);box-shadow:0 1px 2px rgba(18,40,74,.08),0 8px 18px -12px rgba(29,78,216,.55)}
+.fd-werkzeug-schalter input:focus-visible+label,.fd-werkzeug-haken input:focus-visible+label{outline:2px solid #1d4ed8;outline-offset:2px}
+@media(max-width:640px){.fd-werkzeug-schalter{display:flex;border-radius:16px}.fd-werkzeug-schalter>span{flex:1 1 auto}.fd-werkzeug-schalter label{flex:1;border-radius:12px;padding:0 12px}}
+.fd-werkzeug-haken{display:flex;flex-wrap:wrap;gap:8px}
+.fd-werkzeug-haken label{display:inline-flex;align-items:center;gap:9px;min-height:44px;padding:0 16px 0 12px;border:1px solid var(--linie-2,rgba(18,40,74,.16));border-radius:999px;background:rgba(255,255,255,.85);font-size:14px;color:var(--text);transition:border-color .2s,background .2s}
+.fd-werkzeug-haken label::before{content:"";width:16px;height:16px;border-radius:5px;border:1px solid var(--linie-2,rgba(18,40,74,.28));background:#fff;transition:background .2s,border-color .2s}
+.fd-werkzeug-haken input:checked+label{border-color:rgba(29,78,216,.45);background:rgba(40,141,250,.07);color:var(--tinte)}
+.fd-werkzeug-haken input:checked+label::before{border-color:#1d4ed8;background:#1d4ed8 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4 8.5l2.5 2.5L12 5.5' fill='none' stroke='%23fff' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/14px no-repeat}
+
+/* Ergebnis: Einschätzung als dezente Marke, Zeilen an Haarlinien, Tabelle wie im Bericht, Termine mit Datum. */
+.fd-werkzeug-ampel{display:flex;gap:11px;align-items:flex-start;margin:0 0 18px;padding:13px 15px;border-radius:14px;background:rgba(255,255,255,.75);border:1px solid var(--linie);font-size:14.5px;line-height:1.6;color:var(--text)}
+.fd-werkzeug-ampel i{flex:none;width:8px;height:8px;margin-top:8px;border-radius:50%;background:#1f9d6b;box-shadow:0 0 0 4px rgba(31,157,107,.12)}
+.fd-werkzeug-ampel.gelb i{background:#d97706;box-shadow:0 0 0 4px rgba(217,119,6,.13)}
+.fd-werkzeug-ampel.rot i{background:#c2410c;box-shadow:0 0 0 4px rgba(194,65,12,.13)}
+.fd-werkzeug-ampel b{font-weight:500;color:var(--tinte);margin-right:3px}
+.fd-werkzeug-zeilen{display:grid;margin:0}
+.fd-werkzeug-zeilen>div{display:grid;grid-template-columns:minmax(0,.95fr) minmax(0,1.05fr);gap:4px 20px;padding:12px 0;border-top:1px solid var(--linie)}
+.fd-werkzeug-zeilen>div:first-child{border-top:0;padding-top:2px}
+.fd-werkzeug-zeilen dt{font-size:14px;line-height:1.5;color:var(--text)}
+.fd-werkzeug-zeilen dd{margin:0;font-size:14.5px;line-height:1.5;color:var(--tinte);font-variant-numeric:lining-nums tabular-nums}
+.fd-werkzeug-zeilen dd b{font-weight:500}
+.fd-werkzeug-zeilen dd span{display:block;margin-top:2px;font-size:12.5px;color:var(--leise)}
+@media(max-width:520px){.fd-werkzeug-zeilen>div{grid-template-columns:minmax(0,1fr)}}
+.fd-werkzeug .fd-werkzeug-tabelle{margin-top:20px}
+.fd-werkzeug .fd-werkzeug-tabelle table{min-width:620px}
+.fd-werkzeug .fd-werkzeug-tabelle td.kurz{white-space:nowrap}
+/* Die hervorgehobene ZEILE (der maßgebliche Rechenweg) trägt den Hauch Glasblau über die ganze Breite und eine Linie links —
+   die Haarlinien-Tabelle der Apple-Schicht nimmt der ersten Spalte sonst Grund und Einzug (global-apple.css). */
+@media(min-width:561px){
+  html .fg.fg.fd .fd-werkzeug .fd-tabelle.neu.fd-werkzeug-tabelle thead th:first-child,html .fg.fg.fd .fd-werkzeug .fd-tabelle.neu.fd-werkzeug-tabelle tbody td:first-child{padding-left:14px}
+  html .fg.fg.fd .fd-werkzeug .fd-werkzeug-tabelle tr.hervor td:first-child{background:rgba(29,78,216,.045);box-shadow:inset 2px 0 0 #288dfa}
+}
+@media(max-width:560px){.fd-werkzeug .fd-werkzeug-tabelle table{min-width:0}}
+.fd-werkzeug-hinweise{list-style:none;margin:18px 0 0;padding:0;display:grid;gap:6px;font-size:13.5px;line-height:1.6;color:var(--leise)}
+.fd-werkzeug-hinweise li{position:relative;padding-left:16px}
+.fd-werkzeug-hinweise li::before{content:"";position:absolute;left:0;top:.8em;width:8px;height:1px;background:var(--linie-2,rgba(18,40,74,.28))}
+.fd-werkzeug-termine{margin-top:22px}
+.fd-werkzeug-termine ol{list-style:none;margin:0;padding:0;display:grid}
+.fd-werkzeug-termine li{display:grid;grid-template-columns:150px minmax(0,1fr);gap:4px 18px;padding:12px 0;border-top:1px solid var(--linie);font-size:14px;line-height:1.5;color:var(--tinte)}
+.fd-werkzeug-termine time{font-weight:500;font-variant-numeric:lining-nums tabular-nums}
+.fd-werkzeug-termine small{display:block;margin-top:2px;font-size:13px;color:var(--leise)}
+@media(max-width:520px){.fd-werkzeug-termine li{grid-template-columns:minmax(0,1fr)}}
+.fd-werkzeug-kalender{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;margin-top:16px}
+.fd-werkzeug-kalender .fg-knopf{min-height:44px;font-size:14px;padding:0 18px}
+.fd-werkzeug-kalender p{flex:1 1 220px;margin:0;font-size:12.5px;line-height:1.5;color:var(--leise)}
+@media(max-width:520px){.fd-werkzeug-kalender .fg-knopf{width:100%}}
+.fd-werkzeug-fuss{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 18px;padding:14px 24px;border-top:1px solid var(--linie);background:rgba(243,247,254,.55)}
+.fd-werkzeug-fuss p{margin:0;font-size:12.5px;line-height:1.5;color:var(--leise)}
+.fd-werkzeug-zurueck{min-height:44px;padding:0;border:0;background:none;cursor:pointer}
+@media(max-width:520px){.fd-werkzeug-fuss{padding-left:18px;padding-right:18px}}
+@media(prefers-reduced-motion:reduce){.fd-werkzeug-eingabe,.fd-werkzeug-schalter label,.fd-werkzeug-haken label,.fd-werkzeug-haken label::before{transition:none}}
+@media print{.fd-werkzeug{backdrop-filter:none;-webkit-backdrop-filter:none;box-shadow:none;border-color:var(--linie)}.fd-werkzeug-kalender,.fd-werkzeug-zurueck{display:none}}

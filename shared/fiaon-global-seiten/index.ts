@@ -18,6 +18,8 @@ import { PARTNER_SEITE } from "./partner";
 import { PRIVAT_SEITE } from "./privat";
 import { LANDINGPAGES } from "./landingpages";
 import { fragenSeite, fragenSeiteEn } from "./fragen";
+// E-530 (25.11.2026): der Baustein „werkzeug“ — Klartext des Beispiel-Ergebnisses für Vorrenderer und /llms-full.txt.
+import { werkzeugAlsText } from "./werkzeuge";
 // 24.09.2026 (E-234): die englischen Schwestern — eine Datei je deutscher Datei, Adressen aus shared/fiaon-global-pfade.ts.
 import { LEISTUNGEN_EN } from "./en/leistungen";
 import { KOSTEN_EN } from "./en/kosten";
@@ -115,5 +117,7 @@ export function blockAlsText(b: GlobalBlock, seitenTitel: (pfad: string) => stri
     case "zitat": return null;
     case "html": return { h2: b.h2, text: b.html.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim() };
     case "paket": case "pakete": case "standorte": case "finder": return b.h2 ? { h2: b.h2, text: b.lead ?? "" } : null;
+    // E-530: Überschrift, Lead, die Angaben des Beispiels und sein Ergebnis als Tabelle — genau das, was der Browser beim Laden zeigt.
+    case "werkzeug": return werkzeugAlsText(b, sprache);
   }
 }

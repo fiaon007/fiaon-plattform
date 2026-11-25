@@ -348,7 +348,18 @@ function strukturierteDaten(s: SeoSeite, url: string): unknown[] {
       author: herausgeber, publisher: herausgeber, mainEntityOfPage: url,
       datePublished: s.erschienen ?? s.stand, image: s.bild || `${BASIS}/og-fiaon.jpg?v=2`,
     } : {}),
+    // E-530 (25.11.2026): Die Werkzeuge der Seite sind Teil des Artikels.
+    ...(s.werkzeuge?.length ? { hasPart: s.werkzeuge.map((w) => ({ "@id": `${url}#${w.id}` })) } : {}),
   });
+  // E-530: je Werkzeug ein WebApplication-Knoten — ohne Angebot (offers) und ohne Bewertungen, auf jeder Seite gleich;
+  // Anbieter ist FIAON Global, Teil der Seite (#seite). Name und Beschreibung stehen im Baustein (Register).
+  for (const w of s.werkzeuge ?? []) {
+    ld.push({
+      "@context": "https://schema.org", "@type": "WebApplication", "@id": `${url}#${w.id}`, url: `${url}#${w.id}`,
+      name: w.name, description: w.beschreibung, applicationCategory: "BusinessApplication", operatingSystem: "Web",
+      inLanguage: sp, isAccessibleForFree: true, provider: { "@id": `${BASIS}/#fiaon-global` }, isPartOf: { "@id": `${url}#seite` },
+    });
+  }
   if (s.global === "hub") {
     const en = s.sprache === "en";
     const teile = [

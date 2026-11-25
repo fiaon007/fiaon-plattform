@@ -535,7 +535,9 @@ function pruefe(einheiten: Einheit[], s: SaetzeWissen): Treffer[] {
 // 6  SAMMLER A — Daten-Dateien: die Zeichenketten der exportierten Objekte, mit Pfad zum Feld
 // ═══════════════════════════════════════════════════════════════════════════
 /** Felder ohne Seitentext: Adressen, Schlüssel, Datumsangaben, Notizen für uns. */
-const KEIN_TEXT_FELD = /^(?:pfad|art|stand|erschienen|robots|key|kennung|url|paket|typ|id|schwester|sprache|auftraggeber|gruppe|bild|bildAlt|icon|href|slug|datei|vorbehalt|wofuer|adresse|extern|status|prio|zeitzone|schluessel|weiter|krumen|canonical|quellen|eigenerVorrenderer|werkzeug|nr)$/;
+// E-530: rechner (Schlüssel des Werkzeugs), rechne und proben (Funktionen der Werkzeug-Module) sind Maschinenwerte — die Ergebnistexte
+// der Werkzeuge liest die Wand aus WERKZEUG_ERGEBNISSE (shared/fiaon-global-seiten/werkzeuge/index.ts), in beiden Sprachen.
+const KEIN_TEXT_FELD = /^(?:pfad|art|stand|erschienen|robots|key|kennung|url|paket|typ|id|schwester|sprache|auftraggeber|gruppe|bild|bildAlt|icon|href|slug|datei|vorbehalt|wofuer|adresse|extern|status|prio|zeitzone|schluessel|weiter|krumen|canonical|quellen|eigenerVorrenderer|werkzeug|nr|rechner|rechne|proben)$/;
 const keinText = (t: string): boolean => {
   const x = t.trim();
   if (x.length < 2 || !/\p{L}{2}/u.test(x)) return true;
@@ -1098,7 +1100,8 @@ const merke = (einheiten: Einheit[]): void => { for (const e of einheiten) merke
 
 async function lese(datei: string, s: SaetzeWissen, alleSeitenPfade: () => Promise<string[]>): Promise<Lese> {
   if (NICHT_TEIL.test(datei)) return { einheiten: [], treffer: [], notiz: "nicht Teil der Wortwand (Vertrag, Angebot, Portal, /start, Privat-Seite oder ein Prüfprogramm)" };
-  const flaechen = FLAECHEN_JE_DATEI[datei] ?? ["unterseite"];
+  // E-530: Werkzeuge stehen auf Ratgeberseiten (art „wissen“) — ihre Texte gelten als Wissens-Text auf einer Unterseite.
+  const flaechen = FLAECHEN_JE_DATEI[datei] ?? (datei.startsWith("shared/fiaon-global-seiten/werkzeuge/") ? ["wissen", "unterseite"] as Flaeche[] : ["unterseite"] as Flaeche[]);
   const vorgabe: Sprache = /\/en\/|-en\.tsx?$/.test(datei) ? "en" : "de";
   const treffer: Treffer[] = [];
   if (datei === LLMS_DATEI) return { einheiten: await sammleLlms(), treffer };

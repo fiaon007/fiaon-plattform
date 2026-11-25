@@ -51,6 +51,7 @@ import GlobalVertrauen from "@/components/site/global/GlobalVertrauen";
 import SeitenWeg from "@/components/site/global-seite/SeitenWeg";
 import GespraechKarte from "@/components/site/global-seite/GespraechKarte";
 import { OrteKarte, RollenDreieck } from "@/components/site/global-seite/SeitenBausteine";
+import Werkzeug from "@/components/site/global-seite/Werkzeug";
 import NotFound from "@/pages/not-found";
 import { GLOBAL_WOERTER } from "@/i18n/global";
 import { GLOBAL_SEITE_WOERTER } from "@/i18n/global-seite";
@@ -699,5 +700,20 @@ function Baustein({ b, nr, seite, sp, land, begriffe, onGespraech, randUnten = f
           <div className="fd-html" dangerouslySetInnerHTML={{ __html: b.html }} />
         </Abschnitt>
       );
+    // E-530 (25.11.2026): ein interaktives Werkzeug — Felder und Rechnung aus shared/fiaon-global-seiten/werkzeuge/<rechner>.ts.
+    // Beim Laden zeigt es das Ergebnis der festen Beispiel-Eingabe (dasselbe steht im Vorab-HTML). Ein heller Kasten in der
+    // Textspalte, nicht breit — die Randnotiz davor darf daneben stehen (randDaneben).
+    case "werkzeug":
+      return (
+        <Abschnitt id={b.id}>
+          <Kopf nr={nr} h2={b.h2} lead={b.lead} />
+          <Werkzeug b={b} sp={sp} seite={seite.pfad} />
+        </Abschnitt>
+      );
+    default: {
+      // E-530: Wächter für alle Bausteine — ein neuer Typ ohne Fall hier ist ein Fehler für tsc, nicht still eine leere Stelle.
+      const nie: never = b;
+      return nie;
+    }
   }
 }

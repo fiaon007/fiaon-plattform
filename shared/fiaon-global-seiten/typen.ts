@@ -29,6 +29,7 @@
 // (Gebühren, Fristen, Strafen) nur mit Quelle und Stand.
 // ═══════════════════════════════════════════════════════════════════════════
 import type { GlobalSchluessel } from "../fiaon-global";
+import type { WerkzeugKey } from "./werkzeuge";
 
 /** Welche Art Seite — steuert Vorlage, Brotkrumen und strukturierte Daten. */
 export type GlobalSeitenArt =
@@ -80,7 +81,14 @@ export type GlobalBlock =
    * NUR zur Laufzeit im Browser (global-seite.tsx → RedaktionsArtikel), nie im Register — dort gilt jeder Satz
    * einzeln geprüft und zweisprachig gleich gebaut.
    */
-  | { typ: "html"; id: string; h2: string; html: string };
+  | { typ: "html"; id: string; h2: string; html: string }
+  /**
+   * E-530 (25.11.2026): ein interaktives Werkzeug (Rechner, Prüfer) auf einer Ratgeberseite. Felder, Rechnung und
+   * Ergebnistexte stehen im Modul shared/fiaon-global-seiten/werkzeuge/<rechner>.ts (DE und EN) — hier nur Überschrift,
+   * Einleitung und Name/Beschreibung für den Datenblock (WebApplication). Beim Laden zeigt die Seite das Ergebnis der
+   * festen Beispiel-Eingabe; dasselbe steht im Vorab-HTML (werkzeugAlsText).
+   */
+  | { typ: "werkzeug"; id: string; h2: string; lead?: string; rechner: WerkzeugKey; name: string; beschreibung: string };
 
 export interface GlobalSeite {
   /** Adresse, z. B. /business/us-firmengruendung (englisch: /en/business/us-company-formation). */

@@ -20,6 +20,9 @@
 //      zurück nur mit Bedingungen.
 //      Österreich-Seite: kein „business consultancy“ (E-454, OESTERREICH_REGEL).
 //   Hinweise (kein Fehler): amerikanische Schreibweisen, „business card".
+//   6. Werkzeuge (E-530, 25.11.2026): Baustein „werkzeug“ mit gleichem `rechner` und gleichem Lead in beiden Sprachen;
+//      jedes englische Wort aus dem Werkzeug-Modul (Felder, Optionen, Ergebnisse von Vorgabe und allen Beispielen)
+//      läuft durch dieselben Wortregeln — auf der Seite, die es trägt, und für jedes Modul im Verzeichnis.
 //
 // Aufruf: npx tsx scripts/pruef-global-en.ts [datei …]   (ohne Datei: alle)
 //         Exit 1 bei Fehlern.
@@ -32,6 +35,8 @@ import { GLOBAL_EN_PFADE, globalEnPfad } from "../shared/fiaon-global-pfade";
 import { GLOBAL_GELD_ZURUECK, GLOBAL_KAPITAL_FREI, globalKapital } from "../shared/fiaon-global";
 import { globalWortPruefenEn, istOesterreichSeite, OESTERREICH_REGEL } from "../shared/fiaon-global-wortregeln";
 import { titelPixel, beschreibungPixel, TITEL_MAX_PX, BESCHREIBUNG_MAX_PX } from "../shared/fiaon-pixel";
+// E-530: die Werkzeuge der Ratgeber — ihre englischen Wörter stehen im Modul, nicht im Register.
+import { werkzeugKeys, werkzeugTexte } from "../shared/fiaon-global-seiten/werkzeuge";
 
 const WURZEL = path.resolve(import.meta.dirname, "..");
 const HEUTE = new Intl.DateTimeFormat("sv-SE", { timeZone: "Europe/Berlin" }).format(new Date());
@@ -77,7 +82,7 @@ function texte(wert: unknown, pfad: string, aus: [string, string][]) {
   if (Array.isArray(wert)) { wert.forEach((x, i) => texte(x, `${pfad}[${i}]`, aus)); return; }
   if (wert && typeof wert === "object") for (const [k, v] of Object.entries(wert)) texte(v, `${pfad}.${k}`, aus);
 }
-const OHNE_TEXT = /\.(pfad|art|stand|erschienen|key|kennung|url|paket|typ|id|auftraggeber|sprache|schwester)$|\.weiter\[|\.eintraege\[\d+\]\.pfad$/;
+const OHNE_TEXT = /\.(pfad|art|stand|erschienen|key|kennung|url|paket|typ|id|auftraggeber|sprache|schwester|rechner)$|\.weiter\[|\.eintraege\[\d+\]\.pfad$/;
 const LINK_ERLAUBT = /^\/(en\/business(\/|#|\?|$)|impressum|datenschutz|cookie-einstellungen)/;
 // Deutsche Reste. Erlaubt sind deutsche Fachbegriffe, die der Text bewusst in Klammern/kursiv nennt,
 // und Namen (GmbH, Schwarzott, Zefix …) — alles andere mit Umlaut oder deutschem Funktionswort fällt auf.
@@ -102,6 +107,8 @@ function aufbau(d: GlobalBlock, e: GlobalBlock, wo: string) {
     case "paket": { const x = e as typeof d; ok(d.paket === x.paket, `${wo} [${d.id}]: Paket ${d.paket} ↔ ${x.paket}`); break; }
     case "verzeichnis": { const x = e as typeof d; gleich(d.eintraege, x.eintraege, "Einträge"); d.eintraege.forEach((v, i) => ok(x.eintraege[i]?.pfad === globalEnPfad(v.pfad), `${wo} [${d.id}]: Eintrag ${i + 1} ${x.eintraege[i]?.pfad} ≠ ${globalEnPfad(v.pfad)}`)); break; }
     case "fragen": { const x = e as typeof d; gleich(d.fragen, x.fragen, "Fragen"); break; }
+    // E-530: dasselbe Werkzeug in beiden Sprachen — Felder, Optionen und Ergebniszeilen kommen aus EINEM Modul, sind also gleich.
+    case "werkzeug": { const x = e as typeof d; ok(d.rechner === x.rechner, `${wo} [${d.id}]: Werkzeug ${d.rechner} ↔ ${x.rechner}`); ok(!!d.lead === !!x.lead, `${wo} [${d.id}]: lead`); ok(!!x.name.trim() && !!x.beschreibung.trim(), `${wo} [${d.id}]: name oder beschreibung fehlt`); break; }
     default: break;
   }
 }
@@ -141,6 +148,8 @@ for (const { datei, s: e } of englisch) {
   // Worte
   const alle: [string, string][] = [];
   texte({ ...e, quellen: (e.quellen ?? []).map((q) => q.titel) }, e.pfad, alle);
+  // E-530: Was das Werkzeug der Seite zeigen kann, gehört zur Seite — Felder, Optionen, alle Ergebnisse.
+  for (const b of e.bloecke) if (b.typ === "werkzeug") werkzeugTexte(b.rechner, "en").forEach((t, i) => alle.push([`${e.pfad}.bloecke(${b.id}).werkzeug(${b.rechner})[${i}]`, t]));
   const volltext = alle.filter(([p]) => !OHNE_TEXT.test(p)).map(([, t]) => t);
   for (const [p, t] of alle) {
     if (OHNE_TEXT.test(p)) continue;
@@ -189,6 +198,26 @@ for (const { datei, s: e } of englisch) {
     for (const f of globalWortPruefenEn(t, VIP)) ok(false, `${p}: ${f.hinweis} — „${f.treffer}" in „${t.slice(0, 90)}"`);
   }
   console.log(`  /en/business: ${startseite.length} englische Texte (Seite, Kalender, Fuß, Band) gegen die Wortregeln gehalten`);
+}
+
+// ── Die Werkzeuge im Verzeichnis (25.11.2026, E-530) — auch die, die noch auf keiner Seite stehen ──────────
+{
+  let n = 0;
+  for (const key of werkzeugKeys()) {
+    for (const [i, t] of werkzeugTexte(key, "en").entries()) {
+      n++;
+      const p = `werkzeug/${key}[${i}]`;
+      for (const f of globalWortPruefenEn(t, VIP)) ok(false, `${p}: ${f.hinweis} — „${f.treffer}" in „${t.slice(0, 90)}"`);
+      const ohneErlaubt = t.replace(DEUTSCH_ERLAUBT, "");
+      const rest = ohneErlaubt.match(/[äöüÄÖÜß]/) ?? ohneErlaubt.match(DEUTSCHE_WOERTER);
+      if (rest) ok(false, `${p}: deutscher Rest „${rest[0]}" in „${t.slice(0, 90)}"`);
+      const zahl = t.match(DEUTSCHE_ZAHL);
+      if (zahl) ok(false, `${p}: deutsches Zahlen-/Datumsformat „${zahl[0]}" in „${t.slice(0, 90)}"`);
+      const us = t.replace(AMERIKANISCH_ERLAUBT, "").match(AMERIKANISCH);
+      if (us) hinweise.push(`${p}: amerikanische Schreibweise? „${us[0]}"`);
+    }
+  }
+  console.log(`  Werkzeuge: ${werkzeugKeys().length} Module, ${n} englische Texte (Felder, Optionen, Ergebnisse aller Beispiele) gegen die Wortregeln gehalten`);
 }
 
 console.log(`\n── Ergebnis ──────────────────────────────────────────────────────────`);

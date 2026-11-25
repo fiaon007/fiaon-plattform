@@ -48,6 +48,17 @@ const de = {
   gespraechKarte: "Erstgespräch: dreißig Minuten, kostenfrei",
   zeitWaehlen: "Zeit wählen",
   quellenZahl: (n: number) => `Quellen (${n})`,
+  // E-530 (25.11.2026): die Rahmenwörter des Bausteins „werkzeug“, die nur der Browser zeigt. Was auch im Vorab-HTML steht
+  // („Ihre Angaben“, „Ergebnis“, Ja/Nein, Einschätzung), kommt aus WERKZEUG_WORTE (shared/fiaon-global-seiten/werkzeuge/kern.ts).
+  werkzeug: {
+    marke: "Werkzeug",
+    zuruecksetzen: "Auf das Beispiel zurücksetzen",
+    kalender: "Termine als Kalender-Datei",
+    kalenderHinweis: "Ganztägige Termine mit Erinnerung eine Woche vorher, für jeden gängigen Kalender.",
+    bereich: (min: string, max: string) => `Erlaubt: ${min} bis ${max}`,
+    ungueltig: (min: string, max: string) => `Bitte eine Zahl von ${min} bis ${max} eingeben. Gerechnet wird mit dem letzten gültigen Wert.`,
+    lokal: "Die Rechnung läuft in Ihrem Browser. Ihre Angaben werden nicht gesendet.",
+  },
 };
 
 const en: typeof de = {
@@ -77,6 +88,15 @@ const en: typeof de = {
   gespraechKarte: "Initial call: thirty minutes, free of charge",
   zeitWaehlen: "Choose a time",
   quellenZahl: (n: number) => `Sources (${n})`,
+  werkzeug: {
+    marke: "Tool",
+    zuruecksetzen: "Reset to the example",
+    kalender: "Dates as a calendar file",
+    kalenderHinweis: "All-day entries with a reminder one week before, for any common calendar.",
+    bereich: (min: string, max: string) => `Allowed: ${min} to ${max}`,
+    ungueltig: (min: string, max: string) => `Please enter a number from ${min} to ${max}. The calculation uses the last valid value.`,
+    lokal: "The calculation runs in your browser. Your details are not sent anywhere.",
+  },
 };
 
 export const GLOBAL_SEITE_WOERTER = { de, en };

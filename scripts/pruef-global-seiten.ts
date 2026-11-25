@@ -32,6 +32,13 @@
 //  14. Leitplanke (12.11.2026, E-509): Keine Seite, kein Menüpunkt und kein Vorab-HTML bewirbt die Bürgschaft der
 //      US-Partnergesellschaft oder nennt ihren Registerstand — beides steht nur im persönlichen Angebot. Wissens-Artikel
 //      dürfen das Wort allgemein erklären (Satz für Satz geprüft).
+//  15. Werkzeuge (25.11.2026, E-530): Jedes Modul in shared/fiaon-global-seiten/werkzeuge ist gültig gebaut (Felder in
+//      beiden Sprachen, Grenzen, Vorgabe in ihren Grenzen, mindestens vier Beispiele), rechnet die Vorgabe zweimal gleich,
+//      liefert für jedes Beispiel ein Ergebnis ohne NaN/undefined/Infinity/„[object“, gleich gebaut in DE und EN, gültige
+//      Termine und Kalender-Dateien, jede Zahl Dritter mit https-Quelle und Stand, amtliche Proben stimmen. Jede Seite mit
+//      Werkzeug: Schlüssel im Verzeichnis, kein Gerüst, Vorab-HTML mit dem Beispiel-Ergebnis, WebApplication + hasPart, nie
+//      ein Angebot (offers) oder eine Bewertung. Eine Probeseite (nur im Speicher) prüft den Weg schon vor der ersten echten.
+//      Die Texte der Werkzeuge laufen außerdem durch §13 und §14 (oben).
 //
 // Die Wortwahl prüft scripts/pruef-wortwand-de.ts (dort stehen seit E-191 auch
 // alle Texte dieser Seiten).
@@ -652,24 +659,33 @@ abschnitt("E-509: ein Produkt, keine Pakete");
   const { llmsTxt } = await import("../server/lib/fiaon-llms");
   const { EIN_PRODUKT } = await import("../shared/fiaon-global-seiten/ein-produkt");
   // Alle Texte einer Seite — ohne die Schlüssel, die nur den Baustein benennen (typ „paket“, id „paket“, paket: global_…).
+  const { werkzeugKeys, werkzeugTexte } = await import("../shared/fiaon-global-seiten/werkzeuge");
+  // E-530: `rechner` ist der Schlüssel eines Werkzeugs (Maschinenwert); dessen Wörter stehen im Modul und kommen hier dazu.
   const texteVon = (x: unknown, aus: string[] = []): string[] => {
     if (typeof x === "string") aus.push(x);
     else if (Array.isArray(x)) for (const y of x) texteVon(y, aus);
-    else if (x && typeof x === "object") for (const [k, v] of Object.entries(x)) if (!["typ", "id", "paket", "pfad", "schwester"].includes(k)) texteVon(v, aus);
+    else if (x && typeof x === "object") for (const [k, v] of Object.entries(x)) if (!["typ", "id", "paket", "pfad", "schwester", "rechner"].includes(k)) texteVon(v, aus);
     return aus;
   };
+  const mitWerkzeug = (s: { pfad: string; bloecke?: GlobalBlock[] }): string[] => (s.bloecke ?? []).flatMap((b) => (b.typ === "werkzeug" ? werkzeugTexte(b.rechner, s.pfad.startsWith("/en/") ? "en" : "de") : []));
   // Die vier Preise aus dem Katalog — nie getippt: „2.499 €“ / „€2,499“ in jeder Schreibweise.
   const altPreise = PAKETE.filter((p) => ["global_struktur", "global_banking", "global_kapital", "global_vip"].includes(p.key)).map((p) => Math.round(p.preisCents / 100));
   ok(altPreise.length === 4 && altPreise.every((e) => e >= 1000), `Katalog: die vier Global-Pakete (Struktur, Banking, Kapital, VIP) stehen nicht mehr mit Preis im Katalog (${altPreise.join(", ")}) — Bestandskunden brauchen sie`);
   const preisMuster = new RegExp(altPreise.map((e) => `(?<![\\d.,])${Math.floor(e / 1000)}[.,\\u202f\\u00a0 ]?${String(e % 1000).padStart(3, "0")}(?!\\d)`).join("|"));
   const PAKET_WORT = /paket|package/i;
   const PAKET_NAME = /Global (Struktur|Banking|Kapital|VIP|Structure|Capital)\b|Paket-?Finder|package finder|vier Pakete|four packages|Paketwahl/i;
-  for (const s of [...GLOBAL_SEITEN, ...GLOBAL_SEITEN_EN, ...LANDINGPAGES] as { pfad: string }[]) {
-    const texte = texteVon(s);
+  for (const s of [...GLOBAL_SEITEN, ...GLOBAL_SEITEN_EN, ...LANDINGPAGES] as { pfad: string; bloecke?: GlobalBlock[] }[]) {
+    const texte = [...texteVon(s), ...mitWerkzeug(s)];
     const wort = texte.find((t) => PAKET_WORT.test(t));
     ok(!wort, `${s.pfad}: spricht noch von einem Paket — „${String(wort).slice(0, 110)}“`);
     const name = texte.find((t) => PAKET_NAME.test(t) || preisMuster.test(t));
     ok(!name, `${s.pfad}: nennt noch einen Paketnamen oder einen alten Paketpreis — „${String(name).slice(0, 110)}“`);
+  }
+  // E-530: jedes Werkzeug im Verzeichnis, beide Sprachen — auch bevor eine Seite es trägt.
+  for (const key of werkzeugKeys()) for (const sp of ["de", "en"] as const) {
+    const texte = werkzeugTexte(key, sp);
+    const fund = texte.find((t) => PAKET_WORT.test(t) || PAKET_NAME.test(t) || preisMuster.test(t));
+    ok(!fund, `Werkzeug ${key} (${sp}): spricht von einem Paket oder nennt einen alten Paketpreis — „${String(fund).slice(0, 110)}“`);
   }
   const menueText = texteVon(GLOBAL_MENUE).join("\n");
   ok(!PAKET_WORT.test(menueText) && !PAKET_NAME.test(menueText) && !preisMuster.test(menueText), `Menü: spricht noch von Paketen („${menueText.match(PAKET_WORT)?.[0] ?? menueText.match(PAKET_NAME)?.[0] ?? menueText.match(preisMuster)?.[0]}“)`);
@@ -743,12 +759,15 @@ abschnitt("Leitplanke: keine Bürgschaft von FIAON auf öffentlichen Seiten");
   const UNSERE = /FIAON|\bwir\b|\buns\b|\bunser\w*|Partnergesellschaft|Erfolgshonorar|\benthalten\b|inklusive|eingeschlossen|schließt[^.]*\bein\b|\bwe\b|\bour\b|partner company|success fee|\bincluded?\b|\bincludes\b/i;
   const REGISTER = /als inaktiv geführt|listed as inactive|im Register[^.]{0,40}inaktiv|inactive in the register/i;
   const saetze = (text: string) => text.split(/(?<=[.!?…])\s+|\s+[—–]\s+|;\s+|\n+/).map((x) => x.trim()).filter(Boolean);
+  const { werkzeugKeys, werkzeugTexte } = await import("../shared/fiaon-global-seiten/werkzeuge");
   const texteVon = (x: unknown, aus: string[] = []): string[] => {
     if (typeof x === "string") aus.push(x);
     else if (Array.isArray(x)) for (const y of x) texteVon(y, aus);
-    else if (x && typeof x === "object") for (const [k, v] of Object.entries(x)) if (!["typ", "id", "paket", "pfad", "schwester", "url"].includes(k)) texteVon(v, aus);
+    else if (x && typeof x === "object") for (const [k, v] of Object.entries(x)) if (!["typ", "id", "paket", "pfad", "schwester", "url", "rechner"].includes(k)) texteVon(v, aus);
     return aus;
   };
+  // E-530: die Wörter des Werkzeugs einer Seite (Felder, Optionen, alle Ergebnisse) gehören zur Seite.
+  const mitWerkzeug = (s: { pfad: string; bloecke?: GlobalBlock[] }): string[] => (s.bloecke ?? []).flatMap((b) => (b.typ === "werkzeug" ? werkzeugTexte(b.rechner, s.pfad.startsWith("/en/") ? "en" : "de") : []));
   let allgemein = 0;
   // Wo das Wort allgemein erklärt werden darf: Wissens-Artikel und die beiden Fragen-Übersichten.
   const erklaert = new Set<string>([...GLOBAL_SEITEN, ...GLOBAL_SEITEN_EN].filter((s) => s.art === "wissen").map((s) => s.pfad).concat(["/business/fragen", "/en/business/faq"]));
@@ -769,7 +788,9 @@ abschnitt("Leitplanke: keine Bürgschaft von FIAON auf öffentlichen Seiten");
     ok(!register, `${ort}: Hinweis zum Registerstand („${register}“) — er gehört zur Bürgschaft und steht nur im Angebot`);
     ok(!fund, `${ort}: ${fund} — die Bürgschaft wird öffentlich nicht beworben`);
   };
-  for (const s of [...GLOBAL_SEITEN, ...GLOBAL_SEITEN_EN, ...LANDINGPAGES] as { pfad: string }[]) pruefe(s.pfad, texteVon(s), !erklaert.has(s.pfad));
+  for (const s of [...GLOBAL_SEITEN, ...GLOBAL_SEITEN_EN, ...LANDINGPAGES] as { pfad: string; bloecke?: GlobalBlock[] }[]) pruefe(s.pfad, [...texteVon(s), ...mitWerkzeug(s)], !erklaert.has(s.pfad));
+  // E-530: Werkzeuge stehen auf Wissens-Artikeln — das Wort darf dort allgemein erklärt werden, nie als unsere Bürgschaft.
+  for (const key of werkzeugKeys()) for (const sp of ["de", "en"] as const) pruefe(`Werkzeug ${key} (${sp})`, werkzeugTexte(key, sp), false);
   pruefe("Menü", texteVon(GLOBAL_MENUE), true);
   pruefe("Fußzeile", texteVon(GLOBAL_FUSS_WOERTER), true);
   // Vorab-HTML mit Datenblock: derselbe Maßstab auf dem, was Suchmaschinen und Assistenten wirklich bekommen (Text je Element).
@@ -791,6 +812,84 @@ abschnitt("Leitplanke: keine Bürgschaft von FIAON auf öffentlichen Seiten");
   ok(!erlaubt.some(schlaegtAn), `Leitplanke: die Probe schlägt bei einer allgemeinen Erklärung an („${erlaubt.find(schlaegtAn)}“)`);
   ok(erklaert.size >= 20 && !erklaert.has("/business/kosten") && !erklaert.has("/business/ablauf"), `Leitplanke: ${erklaert.size} Seiten dürfen das Wort erklären — Kosten und Ablauf gehören nie dazu`);
   console.log(`  ${GLOBAL_SEITEN.length + GLOBAL_SEITEN_EN.length + LANDINGPAGES.length} Seiten, Menü, Fußzeile und Vorab-HTML gelesen (${GLOBAL_SEITEN.length + GLOBAL_SEITEN_EN.length + LANDINGPAGES.length - erklaert.size} streng); ${allgemein} allgemeine Sätze zum Wort bleiben in Wissens-Artikeln`);
+}
+
+// ═══ 15: WERKZEUGE DER RATGEBER (25.11.2026, E-530) ═══════════════════════════════════════════════
+// Ein Werkzeug ist ein reines Modul (shared/fiaon-global-seiten/werkzeuge/<key>.ts). Geprüft wird jedes Modul im Verzeichnis
+// — auch die Gerüste, die Autoren noch füllen —, dann jede Seite, die eines trägt, und eine Probeseite nur im Speicher, damit
+// Vorab-HTML und Datenblock schon vor der ersten echten Seite geprüft sind.
+abschnitt("Werkzeuge der Ratgeber (E-530)");
+{
+  const WZ = await import("../shared/fiaon-global-seiten/werkzeuge");
+  const { GLOBAL_SEITEN_EN } = await import("../shared/fiaon-global-seiten");
+  const { seitenHtml } = await import("../server/lib/fiaon-seiten-seo");
+  const { globalSeoEintrag } = await import("../server/lib/fiaon-global-seo");
+  const { seoZusatzEintragen, SEO_BASIS } = await import("../shared/fiaon-seo-seiten");
+  let module = 0; let gerueste = 0; let laeufe = 0; let probenZahl = 0;
+  // Bau, Rechnen, Termine, Kalender-Datei, Zahlen Dritter und amtliche Proben: dieselbe Prüfung wie scripts/pruef-werkzeuge.ts.
+  const { werkzeugBefund } = await import("./pruef-werkzeuge");
+  for (const key of WZ.werkzeugKeys()) {
+    const w = WZ.WERKZEUGE[key];
+    module++;
+    if (w.entwurf) gerueste++;
+    const b = werkzeugBefund(w, { erwarteterKey: key });
+    geprueft += Math.max(1, b.laeufe);
+    for (const f of b.fehler) ok(false, f);
+    hinweise.push(...b.hinweise);
+    laeufe += b.laeufe; probenZahl += b.proben;
+  }
+  // Muster-Werkzeug: Es muss amtliche Proben tragen (das Muster für alle anderen).
+  ok((WZ.WERKZEUGE["delaware-franchise-tax"].proben?.length ?? 0) >= 5 && !WZ.WERKZEUGE["delaware-franchise-tax"].entwurf, "Werkzeug delaware-franchise-tax: Muster ohne amtliche Proben oder noch ein Gerüst");
+
+  // Seiten mit Werkzeug — und eine Probeseite im Speicher (deutsch, englisch, Österreich), damit der Weg schon jetzt geprüft ist.
+  const ldVon = (html: string) => [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].flatMap((m) => { try { const j = JSON.parse(m[1]); return Array.isArray(j) ? j : [j]; } catch { return []; } });
+  const escHtml = (t: string) => t.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+  const seitePruefen = (s: GlobalSeite, html: string, wo: string) => {
+    const sp = s.pfad.startsWith("/en/") ? "en" : "de";
+    const url = `${SEO_BASIS}${s.pfad}`;
+    const ld = ldVon(html);
+    for (const b of s.bloecke) {
+      if (b.typ !== "werkzeug") continue;
+      const w = WZ.werkzeug(b.rechner);
+      ok(!!w, `${wo} [${b.id}]: Werkzeug ${b.rechner} steht nicht im Verzeichnis`);
+      ok(!w?.entwurf, `${wo} [${b.id}]: Werkzeug ${b.rechner} ist noch ein Gerüst — eine Seite trägt nur fertige Werkzeuge`);
+      ok(b.name.trim().length >= 8 && b.beschreibung.trim().length >= 40, `${wo} [${b.id}]: name (≥ 8 Zeichen) oder beschreibung (≥ 40 Zeichen) für den Datenblock fehlt`);
+      // Regel 1: Das Vorab-HTML zeigt genau das Beispiel-Ergebnis, das der Browser beim Laden zeigt.
+      const text = WZ.werkzeugAlsText(b, sp);
+      const zellen = [...(text.tabelle?.kopf ?? []), ...(text.tabelle?.zeilen.flat() ?? [])];
+      const fehlt = zellen.find((c) => !html.includes(escHtml(c)));
+      ok(zellen.length > 0 && !fehlt, `${wo} [${b.id}]: Vorab-HTML zeigt das Beispiel-Ergebnis nicht („${fehlt ?? "keine Tabelle"}“)`);
+      if (w) ok(JSON.stringify(WZ.werkzeugBeispiel(b, sp)) === JSON.stringify(w.rechne(WZ.normalisiere(w, w.vorgabe), sp)), `${wo} [${b.id}]: Beispiel im Vorab-HTML ≠ Ergebnis beim Laden im Browser`);
+      // Datenblock: WebApplication als Teil des Artikels — ohne Angebot, ohne Bewertung.
+      const app = ld.find((x) => x?.["@type"] === "WebApplication" && x["@id"] === `${url}#${b.id}`);
+      ok(!!app && app.name === b.name && app.description === b.beschreibung && app.applicationCategory === "BusinessApplication" && app.operatingSystem === "Web"
+        && app.isAccessibleForFree === true && app.inLanguage === sp && app.provider?.["@id"] === `${SEO_BASIS}/#fiaon-global` && app.isPartOf?.["@id"] === `${url}#seite`,
+        `${wo} [${b.id}]: WebApplication im Datenblock fehlt oder ist unvollständig`);
+      ok(!!app && !("offers" in app) && !("aggregateRating" in app) && !("review" in app), `${wo} [${b.id}]: WebApplication trägt ein Angebot oder eine Bewertung`);
+      const artikel = ld.find((x) => x?.["@id"] === `${url}#seite`);
+      ok(!!artikel?.hasPart?.some((h: any) => h?.["@id"] === `${url}#${b.id}`), `${wo} [${b.id}]: Article nennt das Werkzeug nicht in hasPart`);
+    }
+    if (/aus-oesterreich|from-austria/.test(s.pfad)) ok(!/"offers"/.test(html), `${wo}: Österreich-Seite mit Werkzeug trägt ein Angebot (offers)`);
+  };
+  let mitWz = 0;
+  for (const s of [...GLOBAL_SEITEN, ...GLOBAL_SEITEN_EN]) if (s.bloecke.some((b) => b.typ === "werkzeug")) { mitWz++; seitePruefen(s, seitenHtml(s.pfad) ?? "", s.pfad); }
+  // Probeseiten: eine bestehende Seite mit dem Muster-Werkzeug — nur in diesem Prozess eingetragen und danach wieder entfernt.
+  const block = (en: boolean): GlobalBlock => ({ typ: "werkzeug", id: "rechner", h2: en ? "Calculate the Delaware franchise tax" : "Delaware Franchise Tax berechnen", lead: en ? "Enter your figures; the example shows a typical start-up corporation." : "Geben Sie Ihre Zahlen ein; das Beispiel zeigt eine typische Start-up-Corporation.", rechner: "delaware-franchise-tax", name: en ? "Delaware franchise tax calculator" : "Rechner Delaware Franchise Tax", beschreibung: en ? "Calculates both methods of the Delaware franchise tax and the due dates." : "Rechnet beide Wege der Delaware Franchise Tax und nennt die Fälligkeiten." });
+  const tabelle = SEO_SEITEN as Record<string, any>;
+  for (const [vorlage, en] of [["/business/wissen/form-5472", false], ["/en/business/knowledge/form-5472", true], ["/business/aus-oesterreich", false]] as const) {
+    const basis = [...GLOBAL_SEITEN, ...GLOBAL_SEITEN_EN].find((x) => x.pfad === vorlage);
+    ok(!!basis, `Probeseite: Vorlage ${vorlage} fehlt im Register`);
+    if (!basis) continue;
+    const at = vorlage === "/business/aus-oesterreich";
+    const pfad = at ? vorlage : `${vorlage}-e530-probe`;
+    const probe: GlobalSeite = { ...basis, pfad, bloecke: [...basis.bloecke, block(en)] };
+    const vorher = tabelle[pfad];
+    seoZusatzEintragen([globalSeoEintrag(probe)], new Map());
+    try { seitePruefen(probe, seitenHtml(pfad) ?? "", `Probeseite ${pfad}`); }
+    finally { if (vorher) tabelle[pfad] = vorher; else delete tabelle[pfad]; }
+  }
+  ok(seitenHtml("/business/wissen/form-5472-e530-probe") === null || !seitenHtml("/business/wissen/form-5472-e530-probe")?.includes("e530-probe"), "Probeseite: bleibt nach dem Lauf in der SEO-Tabelle stehen");
+  console.log(`  ${module} Werkzeug-Module (${gerueste} Gerüste), ${laeufe} Rechenläufe, ${probenZahl} amtliche Proben, ${mitWz} Seiten mit Werkzeug, 3 Probeseiten im Speicher`);
 }
 
 // ═══ ERGEBNIS ═══════════════════════════════════════════════════════════════

@@ -129,6 +129,11 @@ export interface SeoSeite {
   prio: number;
   /** Name des Werkzeugs → WebApplication-Markup. */
   werkzeug?: string;
+  /**
+   * E-530 (25.11.2026): Werkzeuge IN einer Seite (Baustein „werkzeug“ der Global-Ratgeber) — je eines ein
+   * WebApplication-Knoten mit @id <url>#<id>, den der Article über hasPart nennt (server/lib/fiaon-seiten-seo.ts).
+   */
+  werkzeuge?: { id: string; name: string; beschreibung: string }[];
   /** Bild für Open Graph, falls die Seite ein eigenes hat. */
   bild?: string;
   /** 27.10.2026 (E-439): Quellen Dritter — im Vorab-HTML als verlinkte Liste (sonst nur per JavaScript sichtbar). */

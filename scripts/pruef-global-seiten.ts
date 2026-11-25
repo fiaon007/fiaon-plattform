@@ -48,7 +48,7 @@
 import fs from "fs";
 import path from "path";
 import { GLOBAL_SEITEN, LANDINGPAGES, globalInhalt, type GlobalBlock, type GlobalSeite } from "../shared/fiaon-global-seiten";
-import { seiteUnbekannt, nichtGefundenHtml } from "../server/lib/fiaon-seiten-seo";
+import { seiteUnbekannt, adresseUnbekannt, nichtGefundenHtml } from "../server/lib/fiaon-seiten-seo";
 import { GLOBAL_MENUE } from "../shared/fiaon-global-menue";
 import { globalPaket } from "../shared/fiaon-global";
 import { PAKETE } from "../shared/fiaon-pakete";
@@ -153,7 +153,11 @@ for (const p of ["/business/gibt-es-nicht", "/business/wissen/gibt-es-nicht", "/
   "/business/kosten/weiter", "/business/auftrag/FG-2026-0001/weiter", "/business/wp-login.php",
   "/en/business/gibt-es-nicht", "/en/business/us-firmengruendung", "/en/business/wissen/form-5472", "/en/business/knowledge/gibt-es-nicht",
   "/en/business/lp/gruendung", "/business/us-company-formation", "/business/knowledge/form-5472"]) ok(seiteUnbekannt(p), `${p}: Müll-Adresse bekäme 200 (Soft-404)`);
-for (const p of ["/", "/preise", "/gibt-es-nicht", "/business-antrag", "/businessplan", "/en/pricing", "/blogger", "/blogs"]) ok(bekannt(p), `${p}: liegt außerhalb von /business und darf nicht angefasst werden`);
+// E-530 A4 (25.11.2026): seiteUnbekannt prüft nur /business, das AGB-Archiv und /blog. Außerhalb entscheidet adresseUnbekannt —
+// dort antwortet der Server auf erfundene Adressen jetzt ebenfalls mit 404 (vorher hieß es hier „darf nicht angefasst werden“).
+for (const p of ["/", "/preise", "/gibt-es-nicht", "/business-antrag", "/businessplan", "/en/pricing", "/blogger", "/blogs"]) ok(bekannt(p), `${p}: liegt außerhalb von /business — seiteUnbekannt (nur /business, AGB-Archiv, /blog) darf sie nicht melden`);
+for (const p of ["/", "/preise", "/en/pricing", "/business-antrag"]) ok(!adresseUnbekannt(p), `${p}: echte Seite oder Umzug bekäme 404`);
+for (const p of ["/gibt-es-nicht", "/businessplan", "/blogger", "/blogs"]) ok(adresseUnbekannt(p), `${p}: erfundene Adresse bekäme 200 (Soft-404) — der Server antwortet dort seit E-530 A4 mit 404`);
 // 09.11.2026: alte Adressen aus der Zeit vor FIAON (Google: Soft-404) — FIAON hat keinen /blog.
 for (const p of ["/blog", "/blog/", "/blog/hidden-costs-of-operational-inefficiency", "/BLOG/Irgendwas", "/en/blog/x"]) ok(seiteUnbekannt(p), `${p}: alte Adresse bekäme 200 (Soft-404)`);
 ok((nichtGefundenHtml("/blog/hidden-costs-of-operational-inefficiency") ?? "Seite nicht gefunden — FIAON<").includes("Seite nicht gefunden — FIAON<"), "/blog/…: Nicht-gefunden-Ansicht von FIAON (nicht FIAON Global)");

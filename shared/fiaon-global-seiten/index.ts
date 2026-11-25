@@ -120,6 +120,8 @@ export function blockAlsText(b: GlobalBlock, seitenTitel: (pfad: string) => stri
   // E-530 Korb A2 (A8): `zusatz` = die Textzeile, die der Besucher unter dem Link sieht (verzeichnisEintragSicht) — der
   // Vorrenderer kann sie hinter den Link schreiben (<li><a>Name</a> – Zusatz</li>), der Linktext bleibt der Name.
   tabelle?: { kopf: string[]; zeilen: string[][]; fuss?: string[] }; links?: { pfad: string; text: string; zusatz?: string }[];
+  /** Fester Anker des Abschnitts (Werkzeug: #werkzeug / #tool, aus werkzeugAlsText). */
+  anker?: string;
 } | null {
   const [rFiaon, rPartner, rSie] = GLOBAL_SEITE_WORTE[sprache].rollen;
   switch (b.typ) {

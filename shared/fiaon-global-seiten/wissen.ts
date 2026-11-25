@@ -162,6 +162,15 @@ export const WISSEN: GlobalSeite[] = [
           { pfad: "/business/wissen/llc-retten-oder-aufloesen", tag: "Bestand" },
         ],
       },
+      // E-530 Korb A2 (A8, Zusammenführung 25.11.2026): die Übersicht der Werkzeuge und die Datenseite Gebühren und Fristen.
+      // Kein Beitrag im Sinn der Zählung „38“ (die Zahl steht auch im Menü, das auf jeder Seite steht) — eine Tabelle mit Quelle.
+      {
+        typ: "verzeichnis", id: "werkzeuge", h2: "Werkzeuge und Daten",
+        eintraege: [
+          { pfad: "/business/werkzeuge", tag: "Übersicht" },
+          { pfad: "/business/wissen/us-gebuehren-fristen-2027", tag: "Daten" },
+        ],
+      },
       {
         typ: "verzeichnis", id: "staaten", h2: "Die Bundesstaaten",
         eintraege: [

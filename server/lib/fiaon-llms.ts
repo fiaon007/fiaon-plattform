@@ -41,8 +41,8 @@ import { STAATEN_STAND_TEXT, STAATEN_ZUR_WAHL } from "@shared/fiaon-global-bunde
 import { FIAON_FIRMA, fiaonVerwechslungSatz } from "@shared/fiaon-firma";
 import { SEO_BASIS, seoSeite } from "@shared/fiaon-seo-seiten";
 import { blockAlsText, GLOBAL_SEITE_WORTE } from "@shared/fiaon-global-seiten";
-import { businessArtikelPfad } from "@shared/fiaon-business-artikel";
-import { businessArtikel } from "./fiaon-business-artikel-liste";
+import { businessArtikelPfad, REDAKTION_WORTE } from "@shared/fiaon-business-artikel";
+import { businessArtikelGruppen, type BusinessArtikel } from "./fiaon-business-artikel-liste";
 // E-530 (25.11.2026): wer hinter FIAON steht — der Gründer mit Funktion, Registernummer und Link auf seine Personenseite.
 import { GRUENDER_SEITE } from "@shared/fiaon-gruender-seite";
 import { GRUENDER_AMTSTRAEGER_URL } from "@shared/fiaon-gruender";
@@ -85,6 +85,21 @@ const gruppe = (titel: string, seiten: GlobalSeite[]) => (seiten.length ? [`## $
  * Adresse mit festem Anker (#werkzeug / #tool), der Kurzsatz und der Stand der Zahlen. Nur die Heimat-Seite jedes Werkzeugs
  * zählt (ein Werkzeug, eine Zeile). Die Übersicht aller Werkzeuge steht obenan.
  */
+/**
+ * E-530 Korb A2 (A6 f): die Beiträge der Redaktion in zwei Gruppen — „Aktuell aus der Redaktion“ (Deutsch die neuesten 60,
+ * wie bisher) und die früheren Beiträge zur Firmenbonität als eigene Gruppe mit ihrem Satz (REDAKTION_WORTE).
+ */
+function redaktionZeilen(sprache: "de" | "en", ebene: "##" | "###"): string[] {
+  const { aktuell, firmenbonitaet } = businessArtikelGruppen(sprache);
+  const W = REDAKTION_WORTE[sprache];
+  const eintrag = (a: BusinessArtikel) => `- [${a.titel}](${SEO_BASIS}${businessArtikelPfad(a.slug, sprache)}): ${a.teaser}`;
+  const zusatz = sprache === "de" ? " (FIAON Global)" : "";
+  return [
+    ...(aktuell.length ? [`${ebene} ${W.aktuellRedaktion}${zusatz}`, "", ...(sprache === "de" ? aktuell.slice(0, 60) : aktuell).map(eintrag), ""] : []),
+    ...(firmenbonitaet.length ? [`${ebene} ${W.firmenbonitaet}${zusatz}`, "", W.firmenbonitaetLead, "", ...firmenbonitaet.map(eintrag), ""] : []),
+  ];
+}
+
 function werkzeugZeilen(sprache: "de" | "en", ebene: "##" | "###"): string[] {
   const seiten = sprache === "en" ? GLOBAL_SEITEN_EN : GLOBAL_SEITEN;
   const zeilen = seiten.flatMap((s) => s.bloecke.flatMap((b) => {
@@ -177,7 +192,9 @@ export function llmsTxt(): string {
     ...gruppe("Seriosität: Fakten, Erfahrungen, Mandate und Presse", [SERIOES_SEITE.de, ...art("partner").filter((x) => x.pfad !== "/business/partner")]),
     ...gruppe("Vertragspartner und Partner", art("partner").filter((x) => x.pfad === "/business/partner")),
     // 27.10.2026 (E-439): die Tagesartikel der Business-Redaktion (Datenbank, über den Speicher in fiaon-business-artikel-liste.ts).
-    ...(businessArtikel("de").length ? ["## Aktuell aus der Redaktion (FIAON Global)", "", ...businessArtikel("de").slice(0, 60).map((a) => `- [${a.titel}](${SEO_BASIS}${businessArtikelPfad(a.slug, "de")}): ${a.teaser}`), ""] : []),
+    // E-530 Korb A2 (A6 f, 25.11.2026): „Aktuell“ ohne die früheren Beiträge zur Firmenbonität — die stehen als eigene Gruppe
+    // darunter (dieselbe Regel istFirmenbonitaet wie Übersicht und Browser).
+    ...redaktionZeilen("de", "##"),
     // 24.09.2026 (E-234): dieselben Seiten auf Englisch — für Assistenten, die englisch gefragt werden.
     ...(GLOBAL_SEITEN_EN.length ? [
       "## FIAON Global in English",
@@ -200,7 +217,7 @@ export function llmsTxt(): string {
       ...GLOBAL_SEITEN_EN.map(zeile),
       "",
       ...werkzeugZeilen("en", "###"),
-      ...(businessArtikel("en").length ? ["### Latest from the editorial team", "", ...businessArtikel("en").map((a) => `- [${a.titel}](${SEO_BASIS}${businessArtikelPfad(a.slug, "en")}): ${a.teaser}`), ""] : []),
+      ...redaktionZeilen("en", "###"),
     ] : []),
     "## FIAON Bonität (Privatkunden)",
     "",

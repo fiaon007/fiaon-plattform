@@ -101,8 +101,15 @@ export interface SeoAbschnitt {
    * kein JavaScript aus und zitieren Tabellen am liebsten. Gibt es sie, rendert der Korpus sie statt `punkte`.
    */
   tabelle?: { kopf: string[]; zeilen: string[][]; fuss?: string[] };
-  /** 27.10.2026 (E-439): Verlinkte Einträge (Verzeichnisse) — im Vorab-HTML als <a href>, nicht nur als Text. */
-  links?: { pfad: string; text: string }[];
+  /**
+   * 27.10.2026 (E-439): Verlinkte Einträge (Verzeichnisse) — im Vorab-HTML als <a href>, nicht nur als Text.
+   * E-530 Korb A2 (A8): `zusatz` = die Zeile, die der Besucher unter dem Link sieht; der Vorrenderer schreibt sie hinter den
+   * Link („Name – Zusatz“), der Linktext bleibt der Name. Neben einer Tabelle stehen die Links unter ihr (Werkzeug: Wege aus
+   * dem Zitier-Kasten).
+   */
+  links?: { pfad: string; text: string; zusatz?: string }[];
+  /** E-530 Korb A2 (A8): fester Anker des Abschnitts (<section id>) — beim Werkzeug #werkzeug / #tool, wie im Browser. */
+  anker?: string;
 }
 
 export interface SeoSeite {

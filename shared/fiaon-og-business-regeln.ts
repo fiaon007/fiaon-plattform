@@ -12,7 +12,7 @@
 import { OG_BUSINESS } from "./fiaon-og-business";
 
 /** Cache-Bruch: bei neuer Bildfassung hochzählen (Plattformen wie LinkedIn halten Bilder sonst Tage). */
-export const OG_BUSINESS_VERSION = 7;   // 2 = E-466 Anzeigen-Landingpage neu; 3 = E-466 (30.10.2026) „Schwarzott Group“ statt AG/LLC in vier Bildern; 4 = E-509 (12.11.2026) ein Produkt, ein Preis — alle Bilder neu; 5 = E-510 (13.11.2026) Kanzlei-Ton: neue Überschriften, Leiste ohne Betrag und ohne Länderzeile; 6 = E-510 Runde 2 (13.11.2026) neue Überschriften der neu gefassten Wissens-Artikel; 7 = E-530 (25.11.2026) neue Zahl im Fragen-Bild, zehn Ratgeber mit Werkzeug, Personenseite und die Vertrauens-Seiten aus E-532
+export const OG_BUSINESS_VERSION = 8;   // 2 = E-466 Anzeigen-Landingpage neu; 3 = E-466 (30.10.2026) „Schwarzott Group“ statt AG/LLC in vier Bildern; 4 = E-509 (12.11.2026) ein Produkt, ein Preis — alle Bilder neu; 5 = E-510 (13.11.2026) Kanzlei-Ton: neue Überschriften, Leiste ohne Betrag und ohne Länderzeile; 6 = E-510 Runde 2 (13.11.2026) neue Überschriften der neu gefassten Wissens-Artikel; 7 = E-530 (25.11.2026) neue Zahl im Fragen-Bild, zehn Ratgeber mit Werkzeug, Personenseite und die Vertrauens-Seiten aus E-532; 8 = E-530 Korb A Teil 2 (25.11.2026) neue H1 und Augenzeilen auf Ablauf, Vergleich, Fragen, Markteintritt, EIN/ITIN (14 Bilder), dazu Werkzeug-Übersicht und Datenseite
 
 /** Die zwei Pseudo-Pfade des Redaktionsbilds (keine Seite, nur ein Bild). */
 export const OG_BUSINESS_REDAKTION = { de: "/business/wissen/~redaktion", en: "/en/business/knowledge/~redaktion" } as const;

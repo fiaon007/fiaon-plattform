@@ -395,7 +395,13 @@ abschnitt("A6d · Wissens-Übersicht ohne Kappung");
   const q = quelle("server/lib/fiaon-seiten-seo.ts");
   ok(!q.includes("slice(0, 80)"), "Kein slice(0, 80) mehr (Übersicht und Datenblock)");
   ok(seo.REDAKTION_GRUPPIERT_AB === 60, "Ab 60 Beiträgen nach Thema");
-  ok(/ORDER BY published_at DESC LIMIT 2000`/.test(quelle("server/lib/fiaon-business-artikel-liste.ts")), "Liste der Business-Beiträge: Grenze 2000 statt 400 (sonst kappte die Übersicht nach gut einem Jahr wieder still)");
+  // Zusammenführung 25.11.: Die Abfrage kommt aus dem Redaktions-Zweig (Fenster je Sprache) — die Grenze steht als
+  // REDAKTION_LISTE_GRENZE in shared/fiaon-business-artikel.ts und gilt je Sprache, für Server und Browser gleich.
+  {
+    const liste = quelle("server/lib/fiaon-business-artikel-liste.ts");
+    ok(/nr <= \$\{REDAKTION_LISTE_GRENZE\}/.test(liste) && !/LIMIT 400/.test(liste) && /REDAKTION_LISTE_GRENZE = 2000;/.test(quelle("shared/fiaon-business-artikel.ts")),
+      "Liste der Business-Beiträge: Grenze 2000 je Sprache statt 400 (sonst kappte die Übersicht nach gut einem Jahr wieder still)");
+  }
   const muster = ["1099-nec-frist", "form-5472-verlaengerung", "boi-report-llc", "ein-ohne-itin", "itin-fuer-partner", "us-zoelle-waren",
     "cdd-regel-beim-us-konto", "sba-kredite", "florida-series-llc", "delaware-corporation-gruenden", "unternehmensbonitaet-oesterreich-schweiz",
     "der-konkursrekord-in-der-schweiz-zeigt-ihre-us-firma-braucht-kredit", "zahlungsziel-und-skonto", "warum-ein-plan-hilft"];
@@ -405,8 +411,13 @@ abschnitt("A6d · Wissens-Übersicht ohne Kappung");
   ok(verteilt.length === 70 && new Set(verteilt).size === 70, "Jeder Beitrag genau einmal");
   const gruppeVon = (slug: string) => gruppen.find((g) => g.artikel.some((a) => a.slug.startsWith(slug)))?.titel;
   ok(gruppeVon("boi-report-llc") === "US-Pflichten und Fristen" && gruppeVon("ein-ohne-itin") === "Steuernummern und Steuern" && gruppeVon("us-zoelle") === "Handel, Zoll und Marken"
-    && gruppeVon("cdd-regel") === "Banken, Kredit und Zahlungen" && gruppeVon("florida-series") === "Gründung und Bundesstaaten" && gruppeVon("zahlungsziel") === "Firmenbonität"
+    && gruppeVon("cdd-regel") === "Banken, Kredit und Zahlungen" && gruppeVon("florida-series") === "Gründung und Bundesstaaten"
     && gruppeVon("warum-ein-plan") === "Weitere Beiträge", `Themen richtig (${gruppen.map((g) => `${g.titel}:${g.artikel.length}`).join(", ")})`);
+  // Zusammenführung 25.11.: Die Firmenbonität trennt businessArtikelGruppen schon vorher (Regel istFirmenbonitaet nach Datum,
+  // Name aus REDAKTION_WORTE) — die Themen-Liste hat dafür kein eigenes Muster nach Slug mehr (eine Regel, ein Name).
+  ok(!gruppen.some((g) => /Firmenbonität|credit standing/i.test(g.titel)) && !seo.redaktionNachThema(artikel, "en").some((g) => /credit standing/i.test(g.titel)),
+    "Keine Gruppe „Firmenbonität“ in den Themen (die trennt businessArtikelGruppen)");
+  ok(/businessArtikelGruppen\(en \? "en" : "de"\)/.test(q) && /RW\.firmenbonitaetLead/.test(q), "Übersicht teilt zuerst mit businessArtikelGruppen und zeigt die Firmenbonität als eigenen Abschnitt");
   ok(!gruppen.find((g) => g.titel === "Banken, Kredit und Zahlungen")?.artikel.some((a) => /schweiz|oesterreich/.test(a.slug)), "Österreich/Schweiz nie unter „Banken, Kredit und Zahlungen“ (Wortregel)");
   ok(seo.redaktionNachThema(artikel, "en").every((g) => /^[A-Z]/.test(g.titel) && !/ü|ä|ö/.test(g.titel)), "Themen englisch");
   ok(/redaktion\.length < REDAKTION_GRUPPIERT_AB/.test(q) && /redaktionNachThema\(redaktion,/.test(q), "Übersicht nutzt die Gruppen ab der Schwelle");

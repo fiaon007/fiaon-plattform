@@ -50,8 +50,10 @@ import { SOZIALE_PROFILE } from "@shared/fiaon-sozial";
 import { markeSvg, MARKE_NAVY } from "@shared/fiaon-marke";
 import { ogBusinessBild, istBusinessPfad } from "@shared/fiaon-og-business-regeln";
 import { BUSINESS_START, PRIVAT_START } from "@shared/fiaon-business-grenze";
-import { businessArtikelPfad } from "@shared/fiaon-business-artikel";
-import { businessArtikel } from "./fiaon-business-artikel-liste";
+import { businessArtikelPfad, REDAKTION_WORTE } from "@shared/fiaon-business-artikel";
+import { businessArtikel, businessArtikelGruppen } from "./fiaon-business-artikel-liste";
+// E-530 Korb A2 (A8): der Datenblock „Dataset“ der Datenseite US-Gebühren und Fristen (Google Dataset Search).
+import { GF_PFAD, gfDatensatz } from "@shared/fiaon-global-seiten/werkzeuge/gebuehren-fristen";
 // E-530 Korb A2: Datenblock „Aktuell zum Thema“ und „Zuletzt geprüft am“ im Vorab-HTML der Register-Seiten (siehe seitenHtml).
 import { redaktionDatenBlock, pruefZeileEinsetzen } from "./fiaon-global-seo";
 import { begriffStand, begriffeVerlinken } from "@shared/fiaon-global-begriffe";
@@ -414,6 +416,11 @@ function strukturierteDaten(s: SeoSeite, url: string, bild?: string): unknown[] 
       provider: { "@id": `${BASIS}/#fiaon-global` }, isPartOf: { "@id": `${url}#seite` },
     });
   }
+  // E-530 Korb A2 (A8): Die Datenseite „US-Gebühren und Fristen“ trägt ihren Datensatz (Dataset) — ohne Angebot, ohne Preis,
+  // ohne „free“; Name, usageInfo (#zitieren) und Quellen kommen aus dem Baustein (shared/fiaon-global-seiten/werkzeuge).
+  if (s.pfad === GF_PFAD.de || s.pfad === GF_PFAD.en) {
+    ld.push(gfDatensatz(sp, { beschreibung: s.beschreibung, erschienen: globalSeite(s.pfad)?.erschienen ?? s.erschienen ?? s.stand }));
+  }
   if (s.global === "hub") {
     const en = s.sprache === "en";
     const teile = [
@@ -563,22 +570,32 @@ function korpus(s: SeoSeite, businessRahmen = false): string {
   // E-439: Fachbegriffe im Fließtext der Business-Seiten verlinken (dieselbe Regel wie im Browser).
   const begriffe = istBusinessPfad(s.pfad) ? begriffStand(en ? "en" : "de", s.pfad, (p) => !!seoSeite(p) || !!globalSeite(p)) : null;
   const absatz = (text: string) => (begriffe ? begriffeVerlinken(text, begriffe).map((t) => (typeof t === "string" ? esc(t) : link(t.pfad, t.text))).join("") : esc(text));
+  // 29.10.2026 (E-461): auch „/en#…“ (die englische Startseite mit Anker) ist schon englisch — nie über schwesterPfad (verlöre den Anker).
+  // E-530 Korb A2 (A8): Hat ein Eintrag einen Zusatz (die Zeile, die der Besucher unter dem Link sieht), steht er hinter dem Link.
+  const linkListe = (links: NonNullable<SeoAbschnitt["links"]>) =>
+    `<ul>${links.map((l) => `<li>${link(en && !/^\/en([/?#]|$)/.test(l.pfad) ? (schwesterPfad(l.pfad, "en") ?? l.pfad) : l.pfad, l.text)}${l.zusatz ? ` – ${esc(l.zusatz)}` : ""}</li>`).join("")}</ul>`;
   const abschnitte = (s.abschnitte ?? []).map((a) => {
-    const unten = a.tabelle ? tabelleHtml(a.tabelle)
-      // 29.10.2026 (E-461): auch „/en#…“ (die englische Startseite mit Anker) ist schon englisch — nie über schwesterPfad (verlöre den Anker).
-      : a.links?.length ? `<ul>${a.links.map((l) => `<li>${link(en && !/^\/en([/?#]|$)/.test(l.pfad) ? (schwesterPfad(l.pfad, "en") ?? l.pfad) : l.pfad, l.text)}</li>`).join("")}</ul>`
+    // E-530 Korb A2 (A8): Neben einer Tabelle stehen die Links unter ihr (Werkzeug: die Wege aus dem Zitier-Kasten — Übersicht
+    // der Werkzeuge, bei drei Werkzeugen auch die Datenseite). Fester Anker des Abschnitts (#werkzeug / #tool) wie im Browser.
+    const unten = a.tabelle ? tabelleHtml(a.tabelle) + (a.links?.length ? linkListe(a.links) : "")
+      : a.links?.length ? linkListe(a.links)
       : a.punkte?.length ? `<ul>${a.punkte.map((p) => `<li>${esc(p)}</li>`).join("")}</ul>` : "";
-    return `<section><h2>${esc(a.h2)}</h2>${a.text ? `<p>${absatz(a.text)}</p>` : ""}${unten}</section>`;
+    return `<section${a.anker ? ` id="${esc(a.anker)}"` : ""}><h2>${esc(a.h2)}</h2>${a.text ? `<p>${absatz(a.text)}</p>` : ""}${unten}</section>`;
   }).join("");
   // 27.10.2026 (E-439): Die Wissens-Übersicht nennt die Artikel der Redaktion als echte Links (vorher nur per JavaScript).
   // E-530 A6d (25.11.2026): alle Beiträge (vorher nur die neuesten 80 — bei einem Beitrag am Tag fielen die ältesten ab Ende
   // Dezember aus der Übersicht und hatten dann keinen Link mehr). Ab REDAKTION_GRUPPIERT_AB Beiträgen nach Thema gruppiert.
-  const redaktion = s.global === "hub" ? businessArtikel(en ? "en" : "de") : [];
+  // E-530 Korb A2 (A6 f, Zusammenführung 25.11.): Die Liste wird zuerst geteilt (businessArtikelGruppen, Regel istFirmenbonitaet
+  // nach Erscheinungsdatum — dieselbe wie im Browser und in /llms.txt). „Aktuell aus der Redaktion“ = die Global-Beiträge; die
+  // früheren Beiträge zur Firmenbonität stehen IMMER als eigener Abschnitt (auch unter 60 Beiträgen), Wörter aus REDAKTION_WORTE.
+  const RW = REDAKTION_WORTE[en ? "en" : "de"];
+  const { aktuell: redaktion, firmenbonitaet } = s.global === "hub" ? businessArtikelGruppen(en ? "en" : "de") : { aktuell: [], firmenbonitaet: [] };
   const eintrag = (a: (typeof redaktion)[number]) => `<li>${link(businessArtikelPfad(a.slug, a.sprache), a.titel)} – ${esc(a.teaser)}</li>`;
-  const aktuell = !redaktion.length ? ""
+  const aktuell = (!redaktion.length ? ""
     : redaktion.length < REDAKTION_GRUPPIERT_AB
-      ? `<section><h2>${en ? "Latest from the editorial team" : "Aktuell aus der Redaktion"}</h2><ul>${redaktion.map(eintrag).join("")}</ul></section>`
-      : `<section><h2>${en ? "Latest from the editorial team" : "Aktuell aus der Redaktion"}</h2>${redaktionNachThema(redaktion, en ? "en" : "de").map((g) => `<h3>${esc(g.titel)}</h3><ul>${g.artikel.map(eintrag).join("")}</ul>`).join("")}</section>`;
+      ? `<section><h2>${esc(RW.aktuellRedaktion)}</h2><ul>${redaktion.map(eintrag).join("")}</ul></section>`
+      : `<section><h2>${esc(RW.aktuellRedaktion)}</h2>${redaktionNachThema(redaktion, en ? "en" : "de").map((g) => `<h3>${esc(g.titel)}</h3><ul>${g.artikel.map(eintrag).join("")}</ul>`).join("")}</section>`)
+    + (firmenbonitaet.length ? `<section><h2>${esc(RW.firmenbonitaet)}</h2><p>${esc(RW.firmenbonitaetLead)}</p><ul>${firmenbonitaet.map(eintrag).join("")}</ul></section>` : "");
   const quellen = s.quellen?.length
     ? `<section><h2>${en ? "Sources" : "Quellen"}</h2><ol>${s.quellen.map((q) => `<li><a href="${esc(q.url)}" rel="noopener">${esc(q.titel)}</a></li>`).join("")}</ol><p><small>${en ? "As of" : "Stand"} ${esc(s.stand)}</small></p></section>`
     : "";
@@ -622,14 +639,12 @@ export const REDAKTION_GRUPPIERT_AB = 60;
 
 /**
  * Die Themen der Übersicht — nach Wörtern in der Adresse (slug) des Beitrags; die Datenbank kennt für alle Business-Beiträge
- * nur die Kategorie „firmen“. Reihenfolge = Vorrang: Der erste Treffer zählt. Die alten Beiträge zur Firmenbonität (ohne
- * US-Bezug) stehen in einer eigenen Gruppe (Plan A6 f). Die Gruppe „Banken, Kredit und Zahlungen“ nimmt nie einen Beitrag,
- * der Österreich oder die Schweiz nennt (Wortregel: die Länder nie neben Konto, Karte oder Finanzierung).
+ * nur die Kategorie „firmen“. Reihenfolge = Vorrang: Der erste Treffer zählt. Die Gruppe „Banken, Kredit und Zahlungen“ nimmt
+ * nie einen Beitrag, der Österreich oder die Schweiz nennt (Wortregel: die Länder nie neben Konto, Karte oder Finanzierung).
+ * Zusammenführung 25.11.2026: Die früheren Beiträge zur Firmenbonität trennt businessArtikelGruppen schon vorher (eine Regel,
+ * istFirmenbonitaet, und ein Name, REDAKTION_WORTE) — vorher stand hier dafür ein eigenes Muster nach Slug.
  */
 const REDAKTION_THEMEN: { de: string; en: string; muster: RegExp; ohne?: RegExp }[] = [
-  { de: "Firmenbonität", en: "Company credit standing",
-    muster: /bonitaet|insolvent|eigentumsvorbehalt|skonto|zahlungsziel|zahlungsverzug|zahlungserfahrung|warenkredit|jahresabschluss|rechtsform|selbststaendig|kunden-pruefen|firmenkonto-gekuendigt|firmenkreditkarte|payment-terms|late-payment|payment-record|credit-index|card-refused/,
-    ohne: /(^|-)us(-|$)|usa|dach/ },
   { de: "US-Pflichten und Fristen", en: "US compliance and deadlines", muster: /1099|5472|7004|941|(^|-)boi(-|$)|be-13|annual-report|jahressteuer|franchise-tax|iris|frist|deadline|compliance/ },
   { de: "Steuernummern und Steuern", en: "Tax IDs and taxes", muster: /(^|-)ein-(ohne|beleg|beantrag|nummer|und)|itin|cp575|6166|steuer|(^|-)tax(-|$)|(^|-)irs(-|$)|w-8/ },
   { de: "Handel, Zoll und Marken", en: "Trade, customs and trademarks", muster: /zoll|zoelle|tariff|cbam|made-in-usa|marke|trademark|polysilizium|import|export/ },

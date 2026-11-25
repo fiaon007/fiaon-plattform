@@ -9,7 +9,9 @@
 // Gestaltung (styles/global-seiten.css, .fd-werkzeug): ein heller Glas-Kasten — ein Werkzeug ist ein Gegenstand
 // (E-510) —, keine zweite dunkle Fläche, Farbe nur als kleiner Punkt der Einschätzung. Bewegung: das Ergebnis atmet
 // bei einer Änderung einmal kurz (opacity/transform), bei „weniger Bewegung“ nicht.
-// Bedienung: jedes Feld mit <label for>, Gruppen als fieldset/legend, Tastatur überall, Ergebnis mit aria-live.
+// Bedienung: jedes Feld mit <label for>, Gruppen als fieldset/legend, Tastatur überall. Vorleseprogramme hören nach
+// einer Änderung (mit kurzer Ruhepause, nicht bei jeder Ziffer) eine einzige Zeile: Einschätzung bzw. erste
+// Ergebniszeile — nicht jede Tabellenzelle. Fehler eines Felds sagt role="status" an.
 // ═══════════════════════════════════════════════════════════════════════════
 import { useEffect, useId, useMemo, useRef, useState } from "react";
 import type { GlobalBlock } from "@shared/fiaon-global-seiten";
@@ -25,18 +27,25 @@ type Sp = "de" | "en";
 type Block = Extract<GlobalBlock, { typ: "werkzeug" }>;
 type ZahlFeld = Extract<WerkzeugFeld, { typ: "zahl" }>;
 
-/** Eine getippte Zahl lesen — deutsch „1.234,5“, englisch „1,234.5“; ein einzelnes Trennzeichen ohne Dreiergruppe ist das Komma der anderen Sprache. */
-function leseZahl(text: string, sp: Sp): number | null {
+/**
+ * Eine getippte Zahl lesen — deutsch „1.234,5“, englisch „1,234.5“; ein einzelnes Trennzeichen ohne Dreiergruppe ist das
+ * Komma der anderen Sprache. In Feldern mit Nachkommastellen (`dezimalFeld`) ist eine führende „0.“ oder „0,“ immer das
+ * Dezimalzeichen: Ein Nennwert „0.001“ (so steht er in US-Gründungsurkunden) wird auf der deutschen Seite nicht zu 1.
+ */
+function leseZahl(text: string, sp: Sp, dezimalFeld = false): number | null {
   let s = text.trim().replace(/[\s  '$€]/g, "");
   if (!s) return null;
   const [gruppe, dezimal] = sp === "de" ? [".", ","] : [",", "."];
-  if (s.includes(dezimal)) s = s.split(gruppe).join("");
-  else if (s.includes(gruppe)) {
-    const teile = s.split(gruppe);
-    const dreier = teile.slice(1).every((t) => t.length === 3);
-    s = dreier ? teile.join("") : teile.length === 2 ? `${teile[0]}${dezimal}${teile[1]}` : s;
+  if (dezimalFeld && /^-?0[.,]\d+$/.test(s)) s = s.replace(",", ".");
+  else {
+    if (s.includes(dezimal)) s = s.split(gruppe).join("");
+    else if (s.includes(gruppe)) {
+      const teile = s.split(gruppe);
+      const dreier = teile.slice(1).every((t) => t.length === 3);
+      s = dreier ? teile.join("") : teile.length === 2 ? `${teile[0]}${dezimal}${teile[1]}` : s;
+    }
+    s = s.replace(dezimal, ".");
   }
-  s = s.replace(dezimal, ".");
   if (!/^-?(\d+\.?\d*|\.\d+)$/.test(s)) return null;
   const n = Number(s);
   return Number.isFinite(n) ? n : null;
@@ -55,17 +64,29 @@ export default function Werkzeug({ b, sp, seite }: { b: Block; sp: Sp; seite: st
 
 function WerkzeugFlaeche({ w, b, sp, seite }: { w: WerkzeugModul; b: Block; sp: Sp; seite: string }) {
   const W = WERKZEUG_WORTE[sp];
-  const u = GLOBAL_SEITE_WOERTER[sp].werkzeug;
+  const u = GLOBAL_SEITE_WOERTER[sp].rechnerRahmen;
   const basis = useId().replace(/:/g, "");
   const start = useMemo(() => normalisiere(w, w.vorgabe), [w]);
   const [eingabe, setEingabe] = useState<WerkzeugEingabe>(start);
   /** Was in den Zahlenfeldern steht, solange getippt wird (nur die Felder, die von der Eingabe abweichen). */
   const [roh, setRoh] = useState<Record<string, string>>({});
   const [fehler, setFehler] = useState<Record<string, boolean>>({});
-  const ergebnis = useMemo(() => w.rechne(eingabe, sp), [w, eingabe, sp]);
+  // Wirft ein Werkzeug bei einer Eingabe (sollte der Prüfstand verhindern), bleibt die Seite stehen: Es gilt das Beispiel.
+  const ergebnis = useMemo(() => { try { return w.rechne(eingabe, sp); } catch { return w.rechne(start, sp); } }, [w, eingabe, sp, start]);
   const gemeldet = useRef(false);
   const ergebnisRef = useRef<HTMLDivElement>(null);
   const erstesBild = useRef(true);
+  const ersteAnsage = useRef(true);
+  const [ansage, setAnsage] = useState("");
+
+  // Eine Zeile für Vorleseprogramme, erst nach einer kurzen Tipp-Pause — nie beim Laden.
+  useEffect(() => {
+    if (ersteAnsage.current) { ersteAnsage.current = false; return; }
+    const satz = ergebnis.ampel ? u.ansage(`${W.einschaetzung} ${W.stufe[ergebnis.ampel.stufe]}`, ergebnis.ampel.text)
+      : ergebnis.zeilen?.[0] ? u.ansage(ergebnis.zeilen[0].label, ergebnis.zeilen[0].wert) : "";
+    const zeit = window.setTimeout(() => setAnsage(satz), 700);
+    return () => window.clearTimeout(zeit);
+  }, [ergebnis, u, W]);
 
   // Das Ergebnis atmet einmal, wenn es sich ändert — nie beim Laden, nie bei „weniger Bewegung“.
   useEffect(() => {
@@ -84,7 +105,7 @@ function WerkzeugFlaeche({ w, b, sp, seite }: { w: WerkzeugModul; b: Block; sp: 
   const ladeKalender = () => {
     if (!ergebnis.termine?.length) return;
     const stempel = new Date().toISOString().replace(/[-:]/g, "").replace(/\.\d{3}Z$/, "Z");
-    const ics = werkzeugIcs(ergebnis.termine, { rechner: b.rechner, name: b.name, stempel, sp });
+    const ics = werkzeugIcs(ergebnis.termine, { rechner: b.rechner, name: b.name, stempel, sp, eingabe });
     const url = URL.createObjectURL(new Blob([ics], { type: "text/calendar;charset=utf-8" }));
     const a = document.createElement("a");
     a.href = url; a.download = `fiaon-global-${b.rechner}.ics`;
@@ -117,7 +138,7 @@ function WerkzeugFlaeche({ w, b, sp, seite }: { w: WerkzeugModul; b: Block; sp: 
                 onChange={(e) => {
                   const t = e.target.value;
                   setRoh((r) => ({ ...r, [f.key]: t }));
-                  const n = leseZahl(t, sp);
+                  const n = leseZahl(t, sp, f.schritt < 1);
                   const gut = n !== null && n >= f.min && n <= f.max;
                   setFehler((x) => ({ ...x, [f.key]: !gut && t.trim() !== "" }));
                   if (gut) setze(f.key, n);
@@ -127,9 +148,9 @@ function WerkzeugFlaeche({ w, b, sp, seite }: { w: WerkzeugModul; b: Block; sp: 
               {nach && <span className="nach" aria-hidden="true">{nach}</span>}
             </div>
             {hilfe}
-            {falsch
-              ? <p id={fehlerId} className="fd-werkzeug-fehler">{u.ungueltig(grenzeText(f, f.min, sp), grenzeText(f, f.max, sp))}</p>
-              : <p id={bereichId} className="fd-werkzeug-unsichtbar">{u.bereich(grenzeText(f, f.min, sp), grenzeText(f, f.max, sp))}</p>}
+            {/* Die Fehlerzeile steht immer da (role="status"), damit Vorleseprogramme den Fehler ansagen, sobald er erscheint. */}
+            <p id={fehlerId} role="status" className={falsch ? "fd-werkzeug-fehler" : "fd-werkzeug-unsichtbar"}>{falsch ? u.ungueltig(grenzeText(f, f.min, sp), grenzeText(f, f.max, sp)) : ""}</p>
+            {!falsch && <p id={bereichId} className="fd-werkzeug-unsichtbar">{u.bereich(grenzeText(f, f.min, sp), grenzeText(f, f.max, sp))}</p>}
           </div>
         );
       }
@@ -212,10 +233,11 @@ function WerkzeugFlaeche({ w, b, sp, seite }: { w: WerkzeugModul; b: Block; sp: 
 
       <form className="fd-werkzeug-teil" onSubmit={(e) => e.preventDefault()} aria-labelledby={`${basis}-angaben`}>
         <h3 id={`${basis}-angaben`}>{W.angaben}</h3>
-        <div className="fd-werkzeug-felder">{w.felder.filter((f) => feldSichtbar(f, eingabe)).map(feld)}</div>
+        <div className="fd-werkzeug-felder">{w.felder.filter((f) => feldSichtbar(f, eingabe, w.felder)).map(feld)}</div>
       </form>
 
-      <div ref={ergebnisRef} className="fd-werkzeug-teil fd-werkzeug-ergebnis" aria-live="polite" aria-labelledby={`${basis}-ergebnis`}>
+      <p className="fd-werkzeug-unsichtbar" aria-live="polite" aria-atomic="true">{ansage}</p>
+      <div ref={ergebnisRef} className="fd-werkzeug-teil fd-werkzeug-ergebnis" role="region" aria-labelledby={`${basis}-ergebnis`}>
         <h3 id={`${basis}-ergebnis`}>{W.ergebnis}</h3>
         {r.ampel && (
           <p className={`fd-werkzeug-ampel ${r.ampel.stufe}`}>

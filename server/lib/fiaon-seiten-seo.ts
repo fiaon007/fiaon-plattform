@@ -352,12 +352,14 @@ function strukturierteDaten(s: SeoSeite, url: string): unknown[] {
     ...(s.werkzeuge?.length ? { hasPart: s.werkzeuge.map((w) => ({ "@id": `${url}#${w.id}` })) } : {}),
   });
   // E-530: je Werkzeug ein WebApplication-Knoten — ohne Angebot (offers) und ohne Bewertungen, auf jeder Seite gleich;
-  // Anbieter ist FIAON Global, Teil der Seite (#seite). Name und Beschreibung stehen im Baustein (Register).
+  // Anbieter ist FIAON Global, Teil der Seite (#seite). Name und Beschreibung stehen im Baustein (Register). Ohne offers
+  // und Bewertung gibt es bewusst kein Software-Rich-Result: Das Werkzeug ist Teil des Artikels und wird nicht verkauft.
   for (const w of s.werkzeuge ?? []) {
     ld.push({
       "@context": "https://schema.org", "@type": "WebApplication", "@id": `${url}#${w.id}`, url: `${url}#${w.id}`,
       name: w.name, description: w.beschreibung, applicationCategory: "BusinessApplication", operatingSystem: "Web",
-      inLanguage: sp, isAccessibleForFree: true, provider: { "@id": `${BASIS}/#fiaon-global` }, isPartOf: { "@id": `${url}#seite` },
+      inLanguage: sp, isAccessibleForFree: true, browserRequirements: "Requires JavaScript",
+      provider: { "@id": `${BASIS}/#fiaon-global` }, isPartOf: { "@id": `${url}#seite` },
     });
   }
   if (s.global === "hub") {

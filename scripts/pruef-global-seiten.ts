@@ -863,7 +863,8 @@ abschnitt("Werkzeuge der Ratgeber (E-530)");
       // Datenblock: WebApplication als Teil des Artikels — ohne Angebot, ohne Bewertung.
       const app = ld.find((x) => x?.["@type"] === "WebApplication" && x["@id"] === `${url}#${b.id}`);
       ok(!!app && app.name === b.name && app.description === b.beschreibung && app.applicationCategory === "BusinessApplication" && app.operatingSystem === "Web"
-        && app.isAccessibleForFree === true && app.inLanguage === sp && app.provider?.["@id"] === `${SEO_BASIS}/#fiaon-global` && app.isPartOf?.["@id"] === `${url}#seite`,
+        && app.isAccessibleForFree === true && app.inLanguage === sp && app.browserRequirements === "Requires JavaScript"
+        && app.provider?.["@id"] === `${SEO_BASIS}/#fiaon-global` && app.isPartOf?.["@id"] === `${url}#seite`,
         `${wo} [${b.id}]: WebApplication im Datenblock fehlt oder ist unvollständig`);
       ok(!!app && !("offers" in app) && !("aggregateRating" in app) && !("review" in app), `${wo} [${b.id}]: WebApplication trägt ein Angebot oder eine Bewertung`);
       const artikel = ld.find((x) => x?.["@id"] === `${url}#seite`);

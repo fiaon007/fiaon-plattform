@@ -6,8 +6,9 @@
 // „heute“, ohne Netz. Aus demselben Modul lesen:
 //   · der Browser (client/src/components/site/global-seite/Werkzeug.tsx): Felder zeichnen, live rechnen,
 //   · der Vorrenderer und /llms-full.txt (blockAlsText → werkzeugAlsText): das Beispiel-Ergebnis als Tabelle,
-//   · die Prüfstände (pruef-global-seiten §15, pruef-global-en, pruef-wortwand-de, pruef-global-leitfaden,
-//     pruef-artikel-e530): jedes Wort aus Feldern, Vorgabe und allen Beispielen, jede Zahl Dritter mit Quelle.
+//   · die Prüfstände (pruef-werkzeuge, pruef-global-seiten §13–§15, pruef-global-en, pruef-wortwand-de,
+//     pruef-global-leitfaden über werkzeuge/ergebnisse.ts, pruef-artikel-e530): jedes Wort aus Feldern, Vorgabe und
+//     allen Beispielen, jede Zahl Dritter mit Quelle, die Zahlen in DE und EN gleich.
 // Regel 1 der SEO-Tabelle: Der Browser zeigt beim Laden genau das Ergebnis der festen Beispiel-Eingabe `vorgabe` —
 // dasselbe, was Suchmaschinen im Vorab-HTML lesen. Deshalb rechnet nichts hier mit dem Tag von heute.
 //
@@ -15,17 +16,49 @@
 // Eingabe, die Kalender-Datei (.ics) und die festen Rahmenwörter, die auch der Server braucht.
 //
 // ── SO BAUT EIN AUTOR SEIN WERKZEUG (Runde E-530) ─────────────────────────
-//   1. Die Datei werkzeuge/<key>.ts gibt es schon als Gerüst (werkzeugEntwurf). Ganz ersetzen durch
-//      `export const WERKZEUG = definiereWerkzeug({ key, felder, vorgabe, beispiele, rechne, zahlen, quellen, proben })`
-//      — Muster: ./delaware-franchise-tax.ts. Den key nicht ändern; index.ts, React und CSS nicht anfassen.
-//   2. Jede Zahl Dritter in `zahlen` (wert + https-Quelle aus `quellen` + Stand), jedes sichtbare Wort DE und EN.
-//      `vorgabe` ist das Beispiel, das Google liest — fest, nie „heute“. Mindestens vier `beispiele`, auch Randfälle.
-//      Amtliche Rechenbeispiele als `proben` (null = stimmt).
-//   3. Die Seite trägt genau einen Baustein
-//      { typ: "werkzeug", id: "rechner", h2, lead, rechner: "<key>", name, beschreibung } (deutsch und englisch gleich),
-//      und die Quellen des Werkzeugs stehen in ihren `quellen`.
-//   4. Prüfen: npx tsx scripts/pruef-werkzeuge.ts shared/fiaon-global-seiten/werkzeuge/<key>.ts
-//      und  npx tsx scripts/pruef-artikel-e530.ts <seite-de.ts> <seite-en.ts>   (beide ohne Datenbank).
+// Muster für alles: ./delaware-franchise-tax.ts. Index, React, CSS und die Prüfstände fasst der Autor nicht an.
+//   1. DATEI. werkzeuge/<key>.ts gibt es schon als Gerüst (werkzeugEntwurf). Ganz ersetzen durch
+//      `export const WERKZEUG = definiereWerkzeug({ key, felder, vorgabe, beispiele, rechne, zahlen, quellen, proben })`.
+//      Den key nicht ändern (= Dateiname = `rechner` im Baustein).
+//   2. ZAHLEN DRITTER. Jede Gebühr, Steuer, Schwelle, Frist und jeder Prozentsatz steht EINMAL in `zahlen`
+//      ({ wert, quelle: https-Adresse aus `quellen`, stand: Tag der Prüfung }). Auch die TEXTE nehmen ihre Zahlen
+//      von dort — usdText(Z.x.wert, sp), zahlText(…), prozentText(…), usdMio(…), datumText(…) —, nie getippt.
+//      Sonst rechnet das Werkzeug nach einer Änderung neu, und der Satz daneben bleibt alt.
+//   3. FELDER UND WÖRTER. Jedes sichtbare Wort steht DE und EN (Zweisprachig). Feldschlüssel nur a–z, 0–9, „-“.
+//      `zeigeWenn` blendet ein Feld ein ({ feld, ist } oder eine Liste davon, alle müssen gelten; ist das genannte Feld
+//      selbst ausgeblendet, ist es dieses auch). Ein Ja/Nein ist ein eigenes Feld — nie einen Sonderwert wie „0“ als
+//      Signal nehmen (Rundung!).
+//   4. ERGEBNIS. rechne(e, sp) bekommt eine gesäuberte Eingabe und gibt { ampel?, zeilen?, tabelle?, hinweise?,
+//      termine? } zurück — DE und EN GLEICH GEBAUT (gleiche Teile, Anzahlen, Daten, Terminschlüssel, gleiche Zahlen).
+//      Termine mit sprachneutralem `schluessel` („rest“, „voraus-1“): Er hält die Kalender-UID fest.
+//      Fälligkeiten als Datum, nie „in 45 Tagen“. Die Einschätzung ist eine Einschätzung, nie eine Zusage.
+//   5. BEISPIELE. `vorgabe` = das Beispiel, das Google liest (fest, nie „heute“, alle Felder). Dazu mindestens vier
+//      `beispiele` — und zusammen müssen sie JEDEN Textzweig von rechne erreichen (jede Stufe, jede Ampelfarbe, jede
+//      Option, Randfälle wie Grenze, Höchstwert, „nicht berechenbar“, widersprüchliche Angaben). Die Wortwände sehen
+//      nur Texte, die ein Beispiel wirklich erzeugt; pruef-werkzeuge meldet Optionen, die kein Beispiel nutzt.
+//      Amtliche Rechenbeispiele als `proben` (pruefe() → null = stimmt, sonst die Abweichung).
+//   6. WORTREGELN (Rezept E-530 code.md (d), geprüft von den Wänden): kein „Paket/package“, kein „Preis“ (→ Gebühr,
+//      Kosten, Honorar), kein „kostenlos/gratis/free“, kein „einfach/easy/simple“, kein „empfohlen/recommend“ (→ „nach
+//      Ihren Angaben“, „maßgeblich“), keine Ziffer vor Tagen/Wochen/Monaten, kein Zins/Zinssatz als Zahl (auch nicht für
+//      Säumniszuschläge: „1,5 % je Monat“), kein Steuerversprechen („sparen“, „steuerfrei“), keine Superlative,
+//      Österreich/Schweiz nie neben Konto, Karte oder Finanzierung; Englisch britisch, keine deutschen Zahlformate.
+//   7. SEITE (je Sprache eine Datei, gleich gebaut). Genau ein Baustein
+//      { typ: "werkzeug", id: "rechner", h2, lead, rechner: "<key>", name (8–70 Zeichen), beschreibung (40–200) } —
+//      in DE und EN mit gleichem `rechner`, gleicher id an gleicher Stelle und beide mit oder beide ohne `lead`.
+//      Alle `quellen` des Werkzeugs stehen auch in den `quellen` der Seite. Datenblock: Die Seite bekommt von selbst
+//      einen WebApplication-Knoten (#rechner) und Article.hasPart — bewusst OHNE offers und ohne Bewertung (das
+//      Werkzeug wird nicht verkauft; ein Software-Rich-Result gibt es dafür nicht, das ist gewollt).
+//   8. PRÜFEN (beide ohne Datenbank, im Worktree; die Variablen E530_NEU_* stehen INNERHALB von env -i, sonst löscht es sie):
+//        env -i HOME="$HOME" PATH="$PATH" TZ=Europe/Berlin CRONS=aus DOTENV_CONFIG_PATH=/dev/null SESSION_SECRET=pruefstand \
+//          DATABASE_URL=postgresql://pruef@127.0.0.1:9/keine \
+//          node_modules/.bin/tsx scripts/pruef-werkzeuge.ts shared/fiaon-global-seiten/werkzeuge/<key>.ts
+//        env -i HOME="$HOME" PATH="$PATH" TZ=Europe/Berlin CRONS=aus DOTENV_CONFIG_PATH=/dev/null SESSION_SECRET=pruefstand \
+//          DATABASE_URL=postgresql://pruef@127.0.0.1:9/keine \
+//          E530_NEU_DE=/business/wissen/<a>,/business/wissen/<b> E530_NEU_EN=/en/business/knowledge/<a>,… \
+//          node_modules/.bin/tsx scripts/pruef-artikel-e530.ts <seite-de.ts> <seite-en.ts>
+//      E530_NEU_DE/EN nennen die neuen Seiten der Runde, die einander unter „Weiterlesen“ verlinken dürfen, bevor sie
+//      im Register stehen. Beide Läufe müssen „0 Fehler“ melden; „Hinweis … kommt in keinem Beispiel vor“ heißt: ein
+//      Beispiel ergänzen.
 // ═══════════════════════════════════════════════════════════════════════════
 
 export type WerkzeugSprache = "de" | "en";
@@ -36,6 +69,8 @@ export type WerkzeugWert = number | string | boolean | string[];
 export type WerkzeugEingabe = Record<string, WerkzeugWert>;
 
 export interface WerkzeugOption { key: string; label: Zweisprachig }
+/** Bedingung für die Sichtbarkeit eines Felds: Feld `feld` hat einen der Werte in `ist`. */
+export interface WerkzeugBedingung { feld: string; ist: (string | boolean)[] }
 
 interface FeldBasis {
   /** Maschinenwert (kein Text): Schlüssel in der Eingabe. Nur a–z, 0–9 und Bindestrich. */
@@ -43,8 +78,11 @@ interface FeldBasis {
   label: Zweisprachig;
   /** Ein Satz unter dem Feld (was gemeint ist, wo man die Zahl findet). */
   hilfe?: Zweisprachig;
-  /** Das Feld erscheint nur, wenn ein anderes Feld einen dieser Werte hat (z. B. nur bei Rechtsform „Corporation“). */
-  zeigeWenn?: { feld: string; ist: (string | boolean)[] };
+  /**
+   * Das Feld erscheint nur, wenn ein anderes Feld einen dieser Werte hat (z. B. nur bei Rechtsform „Corporation“).
+   * Eine Liste: Alle Bedingungen müssen gelten. Ist das genannte Feld selbst ausgeblendet, ist es dieses auch.
+   */
+  zeigeWenn?: WerkzeugBedingung | WerkzeugBedingung[];
 }
 export type WerkzeugFeld =
   /** Zahl mit Grenzen; `schritt` legt die Genauigkeit fest (1 = ganze Zahl, 0.01 = Cent). Geld: `waehrung`, sonst `einheit`. */
@@ -66,8 +104,11 @@ export interface WerkzeugErgebnis {
   /** Eine Tabelle; `hervor` = Index der hervorgehobenen ZEILE (z. B. der niedrigere Rechenweg). */
   tabelle?: { kopf: string[]; zeilen: string[][]; hervor?: number };
   hinweise?: string[];
-  /** Termine → Kalender-Datei (.ics). `datum` als ISO yyyy-mm-dd. */
-  termine?: { titel: string; datum: string; text: string }[];
+  /**
+   * Termine → Kalender-Datei (.ics). `datum` als ISO yyyy-mm-dd. `schluessel` (Maschinenwert, a–z, 0–9, „-“, in DE und
+   * EN gleich, etwa „rest“ oder „voraus-1“) hält die Kalender-UID fest — ohne ihn zählt die Stelle in der Liste.
+   */
+  termine?: { titel: string; datum: string; text: string; schluessel?: string }[];
 }
 
 /** Eine Zahl Dritter (Gebühr, Steuer, Schwelle, Frist) — immer mit amtlicher Quelle und dem Tag der Prüfung. */
@@ -120,6 +161,11 @@ export function usdText(n: number, sp: WerkzeugSprache): string {
 export function usdGenau(n: number, sp: WerkzeugSprache): string {
   const t = n.toLocaleString(ORT[sp], { minimumFractionDigits: 0, maximumFractionDigits: 6 });
   return sp === "en" ? `$${t}` : `${t} $`;
+}
+/** Große Dollarbeträge in Millionen: „750 Mio. $“ / „$750 million“ (eine Nachkommastelle, wo es sie gibt). */
+export function usdMio(n: number, sp: WerkzeugSprache): string {
+  const t = zahlText(n / 1e6, sp, 1);
+  return sp === "en" ? `$${t} million` : `${t} Mio. $`;
 }
 /** Ein Euro-Betrag: „2.799 €“ / „€2,799“ (Cent nur, wenn es sie gibt). */
 export function eurText(n: number, sp: WerkzeugSprache): string {
@@ -175,11 +221,18 @@ export function zahlInGrenzen(feld: Extract<WerkzeugFeld, { typ: "zahl" }>, n: n
   return Math.min(feld.max, Math.max(feld.min, gerundet));
 }
 
-/** Ist das Feld bei dieser Eingabe sichtbar? */
-export function feldSichtbar(f: WerkzeugFeld, e: WerkzeugEingabe): boolean {
-  if (!f.zeigeWenn) return true;
-  const wert = e[f.zeigeWenn.feld];
-  return f.zeigeWenn.ist.some((x) => x === wert);
+/** Die Bedingungen eines Felds als Liste (eine, mehrere oder keine). */
+export const bedingungenVon = (f: WerkzeugFeld): WerkzeugBedingung[] => (!f.zeigeWenn ? [] : Array.isArray(f.zeigeWenn) ? f.zeigeWenn : [f.zeigeWenn]);
+/**
+ * Ist das Feld bei dieser Eingabe sichtbar? Alle Bedingungen müssen gelten; mit `felder` auch die Sichtbarkeit der
+ * genannten Felder selbst (ein Feld hinter einem ausgeblendeten Feld bleibt ausgeblendet).
+ */
+export function feldSichtbar(f: WerkzeugFeld, e: WerkzeugEingabe, felder?: WerkzeugFeld[], tiefe = 0): boolean {
+  return bedingungenVon(f).every((b) => {
+    if (!b.ist.some((x) => x === e[b.feld])) return false;
+    const ziel = felder?.find((g) => g.key === b.feld);
+    return !ziel || tiefe > 8 || feldSichtbar(ziel, e, felder, tiefe + 1);
+  });
 }
 
 /**
@@ -289,8 +342,8 @@ export function ergebnisTexte(r: WerkzeugErgebnis, sp: WerkzeugSprache): string[
 }
 
 // ── Kalender-Datei (RFC 5545) ────────────────────────────────────────────────
-/** Kurzer, fester Fingerabdruck eines Texts (für eine UID, die bei gleichem Termin gleich bleibt). */
-function fingerabdruck(t: string): string {
+/** Kurzer, fester Fingerabdruck eines Texts (für eine UID, die bei gleichem Fall gleich bleibt). */
+export function fingerabdruck(t: string): string {
   let h = 5381;
   for (let i = 0; i < t.length; i++) h = ((h << 5) + h + t.charCodeAt(i)) >>> 0;
   return h.toString(36);
@@ -312,16 +365,19 @@ function falte(zeile: string): string {
 
 /**
  * Die Termine eines Ergebnisses als Kalender-Datei: ganztägig (DTSTART;VALUE=DATE), mit Erinnerung sieben Tage vorher.
- * Die UID hängt nur an Werkzeug, Datum und Titel — wer die Datei zweimal lädt, bekommt keinen doppelten Termin.
+ * Die UID hängt an Werkzeug, Datum, dem sprachneutralen Terminschlüssel und einem Fingerabdruck der Eingabe — nicht an
+ * der Sprache: Wer dieselbe Rechnung deutsch und englisch lädt, bekommt keinen doppelten Termin; wer zwei Gesellschaften
+ * mit derselben Frist rechnet, behält beide Termine.
  * `stempel` (DTSTAMP, „20261125T120000Z“) gibt der Aufrufer: der Browser die Uhrzeit, der Prüfstand einen festen Wert.
  */
-export function werkzeugIcs(termine: NonNullable<WerkzeugErgebnis["termine"]>, o: { rechner: string; name: string; stempel: string; sp: WerkzeugSprache }): string {
+export function werkzeugIcs(termine: NonNullable<WerkzeugErgebnis["termine"]>, o: { rechner: string; name: string; stempel: string; sp: WerkzeugSprache; eingabe?: WerkzeugEingabe }): string {
+  const fall = fingerabdruck(JSON.stringify(o.eingabe ?? {}));
   const z: string[] = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//FIAON LTD//FIAON Global//" + o.sp.toUpperCase(), "CALSCALE:GREGORIAN", "METHOD:PUBLISH", `X-WR-CALNAME:${icsText(o.name)}`];
-  for (const t of termine) {
+  termine.forEach((t, i) => {
     const tag = t.datum.replace(/-/g, "");
     z.push(
       "BEGIN:VEVENT",
-      `UID:${o.rechner}-${tag}-${fingerabdruck(t.titel)}@fiaon.com`,
+      `UID:${o.rechner}-${tag}-${t.schluessel ?? `t${i + 1}`}-${fall}@fiaon.com`,
       `DTSTAMP:${o.stempel}`,
       `DTSTART;VALUE=DATE:${tag}`,
       `DTEND;VALUE=DATE:${naechsterTag(t.datum).replace(/-/g, "")}`,
@@ -331,7 +387,7 @@ export function werkzeugIcs(termine: NonNullable<WerkzeugErgebnis["termine"]>, o
       "BEGIN:VALARM", "ACTION:DISPLAY", `DESCRIPTION:${icsText(t.titel)}`, "TRIGGER:-P7D", "END:VALARM",
       "END:VEVENT",
     );
-  }
+  });
   z.push("END:VCALENDAR");
   return `${z.map(falte).join("\r\n")}\r\n`;
 }

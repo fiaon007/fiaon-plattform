@@ -178,6 +178,9 @@ for (const { datei, s: e } of englisch) {
 {
   const { GLOBAL_WOERTER, GLOBAL_GESPRAECH_WOERTER, GLOBAL_FUSS_WOERTER, GLOBAL_FILM_WOERTER, GLOBAL_BUEHNE_WOERTER } = await import("../client/src/i18n/global");
   const { GLOBAL_JAHRESBETREUUNG } = await import("../shared/fiaon-global");
+  // E-530 (25.11.2026): die Rahmenwörter der Unterseiten (Krümel, Vermerk, Quellen) und des Bausteins „werkzeug“
+  // (rechnerRahmen: Zurücksetzen, Kalender, Bereich, Fehler, Ansage, „läuft in Ihrem Browser“) — vorher las sie hier niemand.
+  const { GLOBAL_SEITE_WOERTER } = await import("../client/src/i18n/global-seite");
   const sammle = (wert: unknown, pfad: string, aus: [string, string][]) => {
     if (typeof wert === "string") { if (wert.trim()) aus.push([pfad, wert]); return; }
     if (typeof wert === "function") { try { sammle((wert as (...a: unknown[]) => unknown)("Sample", "Sample"), `${pfad}()`, aus); } catch { /* nicht aufrufbar */ } return; }
@@ -191,13 +194,22 @@ for (const { datei, s: e } of englisch) {
   // 09.10.2026: Vorführraum (E-313) und die Bühne (Hero „Your engagement“, Sektion „From Europe to Miami“).
   sammle(GLOBAL_FILM_WOERTER.en, "i18n/global#film.en", startseite);
   sammle(GLOBAL_BUEHNE_WOERTER.en, "i18n/global#buehne.en", startseite);
+  const vorSeite = startseite.length;
+  sammle(GLOBAL_SEITE_WOERTER.en, "i18n/global-seite.en", startseite);
+  const rahmen = startseite.slice(vorSeite).filter(([p]) => p.includes(".rechnerRahmen."));
+  ok(rahmen.length >= 6, `i18n/global-seite.en: Rahmenwörter des Bausteins „werkzeug“ nicht gelesen (${rahmen.length}, erwartet mindestens 6)`);
+  for (const [p, t] of startseite.slice(vorSeite)) {
+    const ohneErlaubt = t.replace(DEUTSCH_ERLAUBT, "");
+    const rest = ohneErlaubt.match(/[äöüÄÖÜß]/) ?? ohneErlaubt.match(DEUTSCHE_WOERTER);
+    if (rest) ok(false, `${p}: deutscher Rest „${rest[0]}" in „${t.slice(0, 90)}"`);
+  }
   const j = GLOBAL_JAHRESBETREUUNG.en;
   sammle({ kurzLeistungen: j.kurzLeistungen, bandSatz: j.bandSatz, zeitleiste: j.zeitleiste, bandBedingung: j.bandBedingung }, "fiaon-global/jahresbetreuung.en", startseite);
   for (const [p, t] of startseite) {
     if (/\.(pfad|zone)$/.test(p)) continue;
     for (const f of globalWortPruefenEn(t, VIP)) ok(false, `${p}: ${f.hinweis} — „${f.treffer}" in „${t.slice(0, 90)}"`);
   }
-  console.log(`  /en/business: ${startseite.length} englische Texte (Seite, Kalender, Fuß, Band) gegen die Wortregeln gehalten`);
+  console.log(`  /en/business: ${startseite.length} englische Texte (Seite, Kalender, Fuß, Band, Rahmen der Unterseiten und des Werkzeugs) gegen die Wortregeln gehalten`);
 }
 
 // ── Die Werkzeuge im Verzeichnis (25.11.2026, E-530) — auch die, die noch auf keiner Seite stehen ──────────

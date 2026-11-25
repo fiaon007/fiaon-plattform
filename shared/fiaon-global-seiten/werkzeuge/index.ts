@@ -5,6 +5,9 @@
 // mit `rechner: "<key>"` — tsc lässt nur Schlüssel aus dieser Liste zu. Die zehn Schlüssel der Runde E-530 stehen schon
 // hier (Gerüste aus werkzeugEntwurf): Ein Autor füllt seine Datei und fasst diese Liste nicht an.
 // Gerüst und Anleitung: ./kern.ts · Muster: ./delaware-franchise-tax.ts
+// Diese Datei rechnet beim Import NICHTS (sie steht im Browser-Bündel jeder Global-Seite und im Vorrenderer): Ein
+// Fehler in einem Werkzeug darf nie den Import von shared/fiaon-global-seiten reißen. Die Texte aller Beispiele für die
+// Wortwand des Leitfadens stehen in ./ergebnisse.ts, die nur Prüfstände laden.
 // ═══════════════════════════════════════════════════════════════════════════
 import type { GlobalBlock } from "../typen";
 import { WERKZEUG_WORTE, datumText, ergebnisTexte, feldSichtbar, feldTexte, feldWertText, type Werkzeug, type WerkzeugErgebnis, type WerkzeugSprache } from "./kern";
@@ -54,26 +57,18 @@ export function werkzeugBeispiel(b: WerkzeugBlock | WerkzeugKey, sp: WerkzeugSpr
   return w ? w.rechne(w.vorgabe, sp) : null;
 }
 
-/** Jedes Wort, das ein Werkzeug je zeigen kann: Felder, Optionen und die Ergebnisse von Vorgabe und allen Beispielen. */
+/**
+ * Jedes Wort, das ein Werkzeug je zeigen kann: Felder, Optionen und die Ergebnisse von Vorgabe und allen Beispielen
+ * (für die Prüfstände). Wirft rechne bei einem Beispiel, fehlen nur dessen Texte — den Fehler meldet pruef-werkzeuge
+ * (auch über pruef-global-seiten §15) mit Werkzeug, Beispiel und Sprache.
+ */
 export function werkzeugTexte(key: string, sp: WerkzeugSprache): string[] {
   const w = werkzeug(key);
   if (!w) return [];
   const aus = [...feldTexte(w, sp)];
-  for (const e of [w.vorgabe, ...w.beispiele]) aus.push(...ergebnisTexte(w.rechne(e, sp), sp));
+  for (const e of [w.vorgabe, ...w.beispiele]) { try { aus.push(...ergebnisTexte(w.rechne(e, sp), sp)); } catch { /* pruef-werkzeuge meldet es */ } }
   return Array.from(new Set(aus));
 }
-
-/**
- * Die Ergebnistexte aller Werkzeuge in beiden Sprachen — für die Wortwand des Leitfadens (pruef-global-leitfaden liest
- * die Exporte jeder Datei in shared/fiaon-global-seiten; Felder liest sie in den Modulen selbst).
- */
-export const WERKZEUG_ERGEBNISSE: Record<string, { de: string[]; en: string[] }> = Object.fromEntries(
-  (Object.keys(ALLE) as WerkzeugKey[]).map((k) => {
-    const w = ALLE[k];
-    const je = (sp: WerkzeugSprache) => Array.from(new Set([w.vorgabe, ...w.beispiele].flatMap((e) => ergebnisTexte(w.rechne(e, sp), sp))));
-    return [k, { de: je("de"), en: je("en") }];
-  }),
-);
 
 /**
  * Der Baustein als Klartext für Vorrenderer und /llms-full.txt (blockAlsText): Überschrift, Lead mit Einschätzung,
@@ -86,7 +81,7 @@ export function werkzeugAlsText(b: WerkzeugBlock, sp: WerkzeugSprache): {
   const W = WERKZEUG_WORTE[sp];
   if (!w) return { h2: b.h2, text: b.lead ?? "", punkte: [] };
   const r = w.rechne(w.vorgabe, sp);
-  const angaben = w.felder.filter((f) => feldSichtbar(f, w.vorgabe)).map((f) => `${f.label[sp]}: ${feldWertText(f, w.vorgabe[f.key], sp)}`);
+  const angaben = w.felder.filter((f) => feldSichtbar(f, w.vorgabe, w.felder)).map((f) => `${f.label[sp]}: ${feldWertText(f, w.vorgabe[f.key], sp)}`);
   const angabenSatz = `${W.beispiel}: ${angaben.join(" · ")}.`;
   const zeilenText = (r.zeilen ?? []).map((z) => `${z.label}: ${z.wert}${z.hinweis ? ` (${z.hinweis})` : ""}`);
   const termineText = (r.termine ?? []).map((t) => `${t.titel}: ${datumText(t.datum, sp)} — ${t.text}`);

@@ -327,8 +327,19 @@ abschnitt("A16 · Saubere Adressen und Render-Adressen (301)");
     ["/business/kosten", null], ["/robots.txt", null], ["/Unbekannt-Gross", null], ["/en/Pricing", "/en/pricing"],
     // Ein roher Backslash nie in eine Weiterleitung (Browser lesen „/\host“ als „//host“).
     ["/\\evil.example/x/", null], ["/business\\kosten/", null], ["/%5Cevil.example/x/", "/%5Cevil.example/x"],
+    // Bereiche hinter einer Anmeldung: dort entscheidet die App — /app/ ist start_url und scope der installierten App.
+    ["/app/", null], ["/APP/", null], ["/app/vorgaenge/", null], ["/chef/", null], ["/dashboard/", null], ["/app", null],
   ];
   for (const [ein, soll] of fall) ok(seo.saubereAdresse(ein) === soll, `saubereAdresse(${ein}) = ${seo.saubereAdresse(ein)} statt ${soll}`);
+  // Die installierte Kundenbereich-App: start_url, scope und id aus dem Manifest springen nie (sonst läuft sie aus ihrem scope).
+  {
+    const manifest = JSON.parse(quelle("client/public/app.webmanifest")) as { start_url?: string; scope?: string; id?: string };
+    for (const [feld, wert] of [["start_url", manifest.start_url], ["scope", manifest.scope], ["id", manifest.id]] as const) {
+      ok(typeof wert === "string" && wert.startsWith("/") && seo.saubereAdresse(wert) === null, `app.webmanifest ${feld} „${wert}“ bekäme eine Weiterleitung (${wert ? seo.saubereAdresse(wert) : "fehlt"})`);
+    }
+    const sw = quelle("client/src/pages/app/Bereich.tsx").match(/scope:\s*"([^"]+)"/)?.[1];
+    ok(!!sw && seo.saubereAdresse(sw) === null, `Service-Worker-scope „${sw}“ bekäme eine Weiterleitung`);
+  }
   const routes = quelle("server/routes.ts");
   const iUmzug = routes.indexOf("app.get(Object.keys(UMGEZOGEN)");
   const iSauber = routes.indexOf("const ziel = saubereAdresse(req.path);");

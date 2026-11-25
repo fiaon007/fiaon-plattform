@@ -1205,7 +1205,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // E-530 A16 (25.11.2026): EINE Form je Adresse. /BUSINESS/KOSTEN antwortete mit 200, /RATGEBER/SCHUFA-… mit 404, und jede
   // Seite gab es auch mit Schrägstrich am Ende — Links (LinkedIn, Mails) verteilten sich auf mehrere Adressen. Jetzt 301 auf
   // die saubere Form: Schrägstrich am Ende weg, Großbuchstaben klein (nur bei bekannten Seiten — Links mit Token bleiben, wie
-  // sie sind). Die Abfrage reist mit. Nie für /api, /assets, Dateien und /start (Regel: saubereAdresse in fiaon-seiten-seo.ts).
+  // sie sind). Die Abfrage reist mit. Nie für /api, /assets, Dateien, /start und die Bereiche hinter einer Anmeldung (/app/ ist
+  // start_url und scope der installierten Kundenbereich-App) — Regel: saubereAdresse in fiaon-seiten-seo.ts.
   // Steht HINTER der Tabelle UMGEZOGEN (deren Adressen springen in einem Schritt ans Ziel) und VOR den Vorrenderern.
   // Express nimmt Wege ohne Rücksicht auf Groß/klein an (/API/fiaon/… trifft die Schnittstellen) — die Ausnahme also auch.
   app.get('*', (req, res, next) => {

@@ -856,8 +856,12 @@ export function adresseUnbekannt(pfad: string): boolean {
  *   · Schrägstrich am Ende weg (/business/kosten/ → /business/kosten),
  *   · Großbuchstaben klein — NUR wenn die kleine Form eine bekannte Seite ist (SEO-Tabelle, Register, Beitrag): Persönliche
  *     Links tragen Großbuchstaben im Token (/business/auftrag/<Nummer>, /akte/<Kennung>, /partner/<Link>) und bleiben, wie sie sind.
- * Nie für /api, /assets, Dateien (Punkt im letzten Teil), „//…“ (sonst ein Sprung auf einen fremden Host) und nie für /start
- * (die Lead-Adresse bleibt Byte für Byte, wie sie ist). Die Abfrage (?…) hängt der Aufrufer wieder an.
+ * Nie für /api, /assets, Dateien (Punkt im letzten Teil), „//…“ (sonst ein Sprung auf einen fremden Host), nie für /start
+ * (die Lead-Adresse bleibt Byte für Byte, wie sie ist) und nie in den Bereichen hinter einer Anmeldung (INTERNE_BEREICHE —
+ * dort entscheidet die App; sie tragen noindex, eine saubere Form bringt dort nichts). Grund dafür: Die installierte
+ * Kundenbereich-App startet über /app/ (client/public/app.webmanifest: start_url und scope „/app/“, der Service Worker hat
+ * denselben scope). Eine 301 von /app/ auf /app führt sie aus ihrem scope — Android zeigt die Browserleiste, iOS eine
+ * eingebettete Safari-Ansicht. Die Abfrage (?…) hängt der Aufrufer wieder an.
  */
 export function saubereAdresse(pfad: string): string | null {
   const p = pfad.split("?")[0];
@@ -865,6 +869,7 @@ export function saubereAdresse(pfad: string): string | null {
   // Ein roher Backslash nie in eine Weiterleitung: Browser lesen „/\host/…“ als „//host/…“ (fremder Host).
   if (p.includes("\\")) return null;
   if (/^\/(api|assets)(\/|$)/i.test(p) || /^\/start\/*$/i.test(p)) return null;
+  if (INTERNE_BEREICHE.test(p)) return null;
   const letzter = p.replace(/\/+$/, "").split("/").pop() ?? "";
   if (letzter.includes(".")) return null;
   let ziel = p.replace(/\/+$/, "") || "/";

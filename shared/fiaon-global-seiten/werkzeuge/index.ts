@@ -21,8 +21,11 @@ import { WERKZEUG as ESTA_B1_E2 } from "./esta-b1-e2";
 import { WERKZEUG as KAPITALBEDARF_USA } from "./kapitalbedarf-usa";
 import { WERKZEUG as LLC_JAHRESKOSTEN } from "./llc-jahreskosten";
 import { WERKZEUG as E2_INVESTITION } from "./e2-investition";
+// E-530 Korb A2 (A8, 25.11.2026): Zitier-Kasten, fester Anker und Heimat-Seite je Werkzeug.
+import { WERKZEUG_ANKER, WERKZEUG_HEIMAT, WERKZEUG_ZITAT_WORTE, zitatFuer, type WerkzeugZitat } from "./zitieren";
 
 export * from "./kern";
+export * from "./zitieren";
 
 // Nicht als `export const`: Die Wortwand des Leitfadens liest jedes Modul in seiner eigenen Datei — hier nur weitergereicht.
 const ALLE = {
@@ -43,6 +46,8 @@ export type WerkzeugKey = keyof typeof ALLE;
 const WERKZEUGE_LISTE: Record<WerkzeugKey, Werkzeug> = ALLE;
 export { WERKZEUGE_LISTE as WERKZEUGE };
 export const werkzeugKeys = (): WerkzeugKey[] => Object.keys(ALLE) as WerkzeugKey[];
+// E-530 Korb A2: jede Heimat-Seite gehört zu genau einem Schlüssel des Verzeichnisses (tsc meldet fehlende und fremde).
+WERKZEUG_HEIMAT satisfies Record<WerkzeugKey, string>;
 
 /** Das Werkzeug zu einem Schlüssel — oder null (unbekannter Schlüssel aus fremder Quelle). */
 export function werkzeug(key: string): Werkzeug | null {
@@ -50,6 +55,15 @@ export function werkzeug(key: string): Werkzeug | null {
 }
 
 type WerkzeugBlock = Extract<GlobalBlock, { typ: "werkzeug" }>;
+
+/**
+ * E-530 Korb A2 (A8): der Kasten „Dieses Werkzeug zitieren“ für einen Baustein — Name aus dem Baustein, Adresse der
+ * Heimat-Seite mit festem Anker, Stand aus den Zahlen des Moduls. null für unbekannte Werkzeuge und Gerüste.
+ */
+export function werkzeugZitat(b: Pick<WerkzeugBlock, "rechner" | "name">, sp: WerkzeugSprache): WerkzeugZitat | null {
+  const w = werkzeug(b.rechner);
+  return w && !w.entwurf ? zitatFuer(w, b.name, sp) : null;
+}
 
 /** Das Ergebnis der festen Beispiel-Eingabe — genau das zeigt der Browser beim Laden (Regel 1). */
 export function werkzeugBeispiel(b: WerkzeugBlock | WerkzeugKey, sp: WerkzeugSprache): WerkzeugErgebnis | null {
@@ -67,15 +81,22 @@ export function werkzeugTexte(key: string, sp: WerkzeugSprache): string[] {
   if (!w) return [];
   const aus = [...feldTexte(w, sp)];
   for (const e of [w.vorgabe, ...w.beispiele]) { try { aus.push(...ergebnisTexte(w.rechne(e, sp), sp)); } catch { /* pruef-werkzeuge meldet es */ } }
+  // E-530 Korb A2: der Zitier-Kasten gehört zum Werkzeug — Grundlage, Hinweis und die Knöpfe (der Name steht im Register).
+  const Z = WERKZEUG_ZITAT_WORTE[sp];
+  const zitat = w.entwurf ? null : zitatFuer(w, Z.herausgeber, sp);
+  aus.push(Z.titel, Z.kopieren, Z.kopiert, Z.alle, ...(zitat ? [zitat.grundlage, zitat.hinweis] : []));
   return Array.from(new Set(aus));
 }
 
 /**
  * Der Baustein als Klartext für Vorrenderer und /llms-full.txt (blockAlsText): Überschrift, Lead mit Einschätzung,
  * die Angaben des Beispiels, das Beispiel-Ergebnis als Tabelle — der Rest (Zeilen, Hinweise, Termine) darunter.
+ * E-530 Korb A2 (A8): zuletzt der Kasten „Dieses Werkzeug zitieren“ als ein Satz — derselbe Text wie im Browser. Dazu
+ * `anker` (#werkzeug / #tool): der feste Anker, den der Vorrenderer an den Abschnitt schreiben kann (im Browser trägt ihn
+ * der Kasten des Werkzeugs).
  */
 export function werkzeugAlsText(b: WerkzeugBlock, sp: WerkzeugSprache): {
-  h2: string; text: string; punkte: string[]; tabelle?: { kopf: string[]; zeilen: string[][]; fuss?: string[] };
+  h2: string; text: string; punkte: string[]; tabelle?: { kopf: string[]; zeilen: string[][]; fuss?: string[] }; anker?: string;
 } {
   const w = werkzeug(b.rechner);
   const W = WERKZEUG_WORTE[sp];
@@ -87,12 +108,14 @@ export function werkzeugAlsText(b: WerkzeugBlock, sp: WerkzeugSprache): {
   const termineText = (r.termine ?? []).map((t) => `${t.titel}: ${datumText(t.datum, sp)} — ${t.text}`);
   const text = [b.lead, r.ampel ? `${W.einschaetzung} (${W.stufe[r.ampel.stufe]}): ${r.ampel.text}` : ""].filter(Boolean).join(" ");
   const tabellenPunkte = r.tabelle ? r.tabelle.zeilen.map((z) => z.map((c, i) => (r.tabelle!.kopf[i] ? `${r.tabelle!.kopf[i]}: ${c}` : c)).join(" · ")) : [];
-  const punkte = [angabenSatz, ...zeilenText, ...tabellenPunkte, ...(r.hinweise ?? []), ...termineText];
+  const zitat = w.entwurf ? null : zitatFuer(w, b.name, sp);
+  const zitatSatz = zitat ? [zitat.satz] : [];
+  const punkte = [angabenSatz, ...zeilenText, ...tabellenPunkte, ...(r.hinweise ?? []), ...termineText, ...zitatSatz];
   // Eine Tabelle je Abschnitt: die Ergebnistabelle des Werkzeugs, sonst die Ergebniszeilen.
   const tabelle = r.tabelle
-    ? { kopf: r.tabelle.kopf, zeilen: r.tabelle.zeilen, fuss: [angabenSatz, ...zeilenText, ...(r.hinweise ?? []), ...termineText] }
+    ? { kopf: r.tabelle.kopf, zeilen: r.tabelle.zeilen, fuss: [angabenSatz, ...zeilenText, ...(r.hinweise ?? []), ...termineText, ...zitatSatz] }
     : r.zeilen?.length
-      ? { kopf: [W.bezeichnung, W.wert], zeilen: r.zeilen.map((z) => [z.label, z.hinweis ? `${z.wert} (${z.hinweis})` : z.wert]), fuss: [angabenSatz, ...(r.hinweise ?? []), ...termineText] }
+      ? { kopf: [W.bezeichnung, W.wert], zeilen: r.zeilen.map((z) => [z.label, z.hinweis ? `${z.wert} (${z.hinweis})` : z.wert]), fuss: [angabenSatz, ...(r.hinweise ?? []), ...termineText, ...zitatSatz] }
       : undefined;
-  return { h2: b.h2, text, punkte, ...(tabelle ? { tabelle } : {}) };
+  return { h2: b.h2, text, punkte, ...(tabelle ? { tabelle } : {}), anker: WERKZEUG_ANKER[sp] };
 }

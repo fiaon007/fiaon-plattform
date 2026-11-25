@@ -14,6 +14,9 @@
  *   npx tsx scripts/og-business-bilder.ts --ziel /tmp/og         → woanders hin (zum Ansehen)
  *   npx tsx scripts/og-business-bilder.ts --artikel datei.json   → auch die Redaktionsartikel
  *        (datei.json = [{ slug, titel, sprache }] aus fiaon_ratgeber, bereich business, nur lesend geholt)
+ *   npx tsx scripts/og-business-bilder.ts --ergaenzen /business/a,/en/business/b
+ *        → nur diese Seiten (neu oder geändert) — ihre Bilder und ihre Einträge in der Liste; alle anderen Einträge und
+ *          Bilder bleiben bytegleich (E-530 Korb A2, 25.11.2026: neue Seiten ohne vollen Lauf samt Redaktionsartikeln)
  *
  * Nur lokal; braucht das Playwright-Chromium (PLAYWRIGHT_BROWSERS_PATH=~/Developer/fiaon-plattform/.playwright)
  * und Netz für Google Fonts (Inter, Newsreader). Neue Seite im Register → Skript laufen lassen,
@@ -39,6 +42,7 @@ const ROOT = process.cwd();
 const ZIEL = arg("--ziel") || join(ROOT, "client/public/og/business");
 const NUR = arg("--nur");
 const ARTIKEL = arg("--artikel");
+const ERGAENZEN = arg("--ergaenzen")?.split(",").map((p) => p.trim()).filter(Boolean);
 mkdirSync(ZIEL, { recursive: true });
 
 const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
@@ -204,7 +208,27 @@ function alleBilder(): Bild[] {
         kennung: "FIAON GLOBAL", kartenTitel: WORT[sp].konzeptKarte, zeilen: WORT[sp].konzeptZeilen.slice(0, 3), alt: `${a.titel} — FIAON Global` });
     }
   }
+  if (ERGAENZEN) {
+    const fehlt = ERGAENZEN.filter((p) => !liste.some((b) => b.pfad === p));
+    if (fehlt.length) throw new Error(`--ergaenzen: keine Seite für ${fehlt.join(", ")}`);
+    return liste.filter((b) => ERGAENZEN.includes(b.pfad));
+  }
   return NUR ? liste.filter((b) => b.pfad === NUR) : liste;
+}
+
+/** Die Liste aller Bilder schreiben (GENERIERT) — sortiert nach Pfad. */
+function listeSchreiben(liste: Record<string, { datei: string; alt: string }>): number {
+  const pfade = Object.keys(liste).sort();
+  writeFileSync(join(ROOT, "shared/fiaon-og-business.ts"), `// ═══════════════════════════════════════════════════════════════════════════
+// GENERIERT von scripts/og-business-bilder.ts (E-439) — NIE von Hand ändern.
+// Eigenes Vorschaubild je Business-Adresse: client/public/og/business/<datei>.jpg
+// Neue Seite im Register → Skript laufen lassen; scripts/pruef-og-business.ts prüft die Abdeckung.
+// ═══════════════════════════════════════════════════════════════════════════
+export const OG_BUSINESS: Record<string, { datei: string; alt: string }> = {
+${pfade.map((p) => `  ${JSON.stringify(p)}: ${JSON.stringify(liste[p])},`).join("\n")}
+};
+`);
+  return pfade.length;
 }
 
 async function main() {
@@ -233,17 +257,9 @@ async function main() {
   await browser.close();
   console.log(`\n${bilder.length} Bilder nach ${ZIEL}`);
   if (NUR || arg("--ziel")) return; // Proben schreiben die Liste nicht.
-  const pfade = Object.keys(liste).sort();
-  writeFileSync(join(ROOT, "shared/fiaon-og-business.ts"), `// ═══════════════════════════════════════════════════════════════════════════
-// GENERIERT von scripts/og-business-bilder.ts (E-439) — NIE von Hand ändern.
-// Eigenes Vorschaubild je Business-Adresse: client/public/og/business/<datei>.jpg
-// Neue Seite im Register → Skript laufen lassen; scripts/pruef-og-business.ts prüft die Abdeckung.
-// ═══════════════════════════════════════════════════════════════════════════
-export const OG_BUSINESS: Record<string, { datei: string; alt: string }> = {
-${pfade.map((p) => `  ${JSON.stringify(p)}: ${JSON.stringify(liste[p])},`).join("\n")}
-};
-`);
-  console.log(`shared/fiaon-og-business.ts: ${pfade.length} Einträge`);
+  // --ergaenzen: die bisherige Liste bleibt, nur die genannten Seiten kommen dazu oder werden ersetzt.
+  const bisher = ERGAENZEN ? (await import("../shared/fiaon-og-business")).OG_BUSINESS : {};
+  console.log(`shared/fiaon-og-business.ts: ${listeSchreiben({ ...bisher, ...liste })} Einträge`);
 }
 
 main().catch((e) => { console.error(e); process.exit(1); });

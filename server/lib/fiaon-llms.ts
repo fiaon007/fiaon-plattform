@@ -47,6 +47,8 @@ import { businessArtikel } from "./fiaon-business-artikel-liste";
 import { GRUENDER_SEITE } from "@shared/fiaon-gruender-seite";
 import { GRUENDER_AMTSTRAEGER_URL } from "@shared/fiaon-gruender";
 import { PRESSE_ZEILE } from "@shared/fiaon-global-saetze";
+// E-530 Korb A2 (A8, 25.11.2026): je Werkzeug eine Zeile — Name, feste Adresse mit Anker, Kurzsatz, Stand.
+import { werkzeugZitat, WERKZEUG_ZITAT_WORTE, WERKZEUGE_UEBERSICHT } from "@shared/fiaon-global-seiten/werkzeuge";
 
 const zeile = (s: { pfad: string; seo: { titel: string; beschreibung: string } }) =>
   `- [${s.seo.titel.replace(/\s+—\s+FIAON Global$/, "")}](${SEO_BASIS}${s.pfad}): ${s.seo.beschreibung}`;
@@ -77,6 +79,24 @@ function gruenderZeilen(sprache: "de" | "en"): string[] {
 }
 
 const gruppe = (titel: string, seiten: GlobalSeite[]) => (seiten.length ? [`## ${titel}`, "", ...seiten.map(zeile), ""] : []);
+
+/**
+ * E-530 Korb A2 (A8): die Werkzeuge von FIAON Global, je eines in einer Zeile — Name aus dem Baustein, die zitierfähige
+ * Adresse mit festem Anker (#werkzeug / #tool), der Kurzsatz und der Stand der Zahlen. Nur die Heimat-Seite jedes Werkzeugs
+ * zählt (ein Werkzeug, eine Zeile). Die Übersicht aller Werkzeuge steht obenan.
+ */
+function werkzeugZeilen(sprache: "de" | "en", ebene: "##" | "###"): string[] {
+  const seiten = sprache === "en" ? GLOBAL_SEITEN_EN : GLOBAL_SEITEN;
+  const zeilen = seiten.flatMap((s) => s.bloecke.flatMap((b) => {
+    if (b.typ !== "werkzeug") return [];
+    const z = werkzeugZitat(b, sprache);
+    if (!z || z.url.split("#")[0] !== `${SEO_BASIS}${s.pfad}`) return [];
+    return [`- [${b.name}](${z.url}): ${b.beschreibung} ${sprache === "en" ? "Figures as of" : "Stand der Zahlen:"} ${z.standText}.`];
+  }));
+  if (!zeilen.length) return [];
+  const titel = sprache === "en" ? "Tools: calculators and checkers, with sources and dates" : "Werkzeuge: Rechner und Prüfer, mit Quelle und Stand";
+  return [`${ebene} ${titel}`, "", `- ${WERKZEUG_ZITAT_WORTE[sprache].alle}: ${SEO_BASIS}${WERKZEUGE_UEBERSICHT[sprache]}`, ...zeilen, ""];
+}
 
 /** Die Privatkunden-Linie in drei Adressen — nur, was in der SEO-Tabelle steht und indexierbar ist. */
 function privatLinks(): string[] {
@@ -151,6 +171,7 @@ export function llmsTxt(): string {
     ...gruppe("Für wen", art("zielgruppe", "land")),
     ...gruppe("Bundesstaaten", art("staat")),
     ...gruppe("Wissen: Ratgeber zur US-Gesellschaft (mit Quellen)", art("hub", "wissen")),
+    ...werkzeugZeilen("de", "##"),
     // 25.11.2026 (E-532): Wer KI-Assistenten fragt „Ist FIAON seriös?“, bekommt die Fakten-Seite und die Vertrauens-Seiten
     // (Erfahrungen, Mandate und Referenzen, Presse) als eigene Gruppe — die Fakten-Seite steht nicht im Register, darum hier von Hand.
     ...gruppe("Seriosität: Fakten, Erfahrungen, Mandate und Presse", [SERIOES_SEITE.de, ...art("partner").filter((x) => x.pfad !== "/business/partner")]),
@@ -178,6 +199,7 @@ export function llmsTxt(): string {
       "",
       ...GLOBAL_SEITEN_EN.map(zeile),
       "",
+      ...werkzeugZeilen("en", "###"),
       ...(businessArtikel("en").length ? ["### Latest from the editorial team", "", ...businessArtikel("en").map((a) => `- [${a.titel}](${SEO_BASIS}${businessArtikelPfad(a.slug, "en")}): ${a.teaser}`), ""] : []),
     ] : []),
     "## FIAON Bonität (Privatkunden)",

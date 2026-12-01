@@ -722,8 +722,9 @@ export async function annahmeMelden(m: { ref: string; name: string; art: "Indivi
 /**
  * Justin 19.10.2026 („ich möchte live wissen, was er wie, wo macht"): Die Annahme-Mail sagt auch, WIE und WO — Gerät und Ort
  * des letzten Aufrufs vor der Annahme, wie oft er Seite und PDFs geöffnet hat, seit wann er liest. Wirft nie; ohne Aufrufe leer.
+ * E-540: exportiert — auch die Mail „Zur Prüfung“ (Prüfvorbehalt, eigener Versand im Kapital-Kern) kann diese Zeilen anhängen.
  */
-async function annahmeLeseweg(ref: string): Promise<string[]> {
+export async function annahmeLeseweg(ref: string): Promise<string[]> {
   try {
     const [t] = (await sqlPool`SELECT to_regclass('public.fiaon_global_angebot_aufrufe') AS tab`) as any[];
     if (!t?.tab) return [];

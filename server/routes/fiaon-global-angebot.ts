@@ -491,6 +491,31 @@ router.post("/admin/global/angebote/:id/kapital-ruhen", requireChef("leitung"), 
   }
 });
 
+// E-540 (01.12.2026): Kapital-Angebot Fassung C mit Prüfvorbehalt — der Kunde hat unterschrieben (Status „eingereicht“), FIAON
+// entscheidet: „Auftrag annehmen“ (erst jetzt gilt der Vertrag), „Ablehnen“ (Body { grund, kundeInformieren }) und „E-Mail
+// korrigieren“ (Body { email }, nur solange eingereicht). Jede Funktion prüft ihre Regeln selbst (lib/fiaon-global-angebot-kapital-c.ts).
+const KAPITAL_PRUEF_STUFE = "inhaber" as const; // Justin 01.12.2026: annehmen, ablehnen und die Adresse korrigieren nur der Inhaber (Chef-Code)
+/** E-540: eine Entscheidung ausführen — Fehler mit dem Status der Funktion, sonst 200 mit Meldung. */
+async function kapitalPruefAntwort(req: ChefRequest, res: Response, was: string, lauf: (id: number, wer: string) => Promise<{ ok: true } | { ok: false; status: number; error: string }>): Promise<void> {
+  try {
+    const id = idAus(req);
+    if (!Number.isInteger(id) || id <= 0) { res.status(404).json({ ok: false, error: "Dieses Kapital-Angebot gibt es nicht." }); return; }
+    const erg = await lauf(id, await chefName(req));
+    if (!erg.ok) { res.status(erg.status).json(erg); return; }
+    res.json(erg);
+  } catch (err) {
+    console.error(`[FIAON-KAPITAL-C] ${was}:`, err);
+    res.status(500).json({ ok: false, error: "Serverfehler — bitte die Seite neu laden und den Stand prüfen, bevor du noch einmal drückst." });
+  }
+}
+const kapitalC = () => import("../lib/fiaon-global-angebot-kapital-c");
+router.post("/admin/global/angebote/:id/kapital-annehmen", requireChef(KAPITAL_PRUEF_STUFE), (req: ChefRequest, res: Response) =>
+  kapitalPruefAntwort(req, res, "Auftrag annehmen", async (id, wer) => (await kapitalC()).kapitalCAuftragAnnehmen(id, wer)));
+router.post("/admin/global/angebote/:id/kapital-ablehnen", requireChef(KAPITAL_PRUEF_STUFE), (req: ChefRequest, res: Response) =>
+  kapitalPruefAntwort(req, res, "Auftrag ablehnen", async (id, wer) => (await kapitalC()).kapitalCAuftragAblehnen(id, req.body ?? {}, wer)));
+router.post("/admin/global/angebote/:id/kapital-email", requireChef(KAPITAL_PRUEF_STUFE), (req: ChefRequest, res: Response) =>
+  kapitalPruefAntwort(req, res, "E-Mail korrigieren", async (id, wer) => (await kapitalC()).kapitalCEmailKorrigieren(id, req.body ?? {}, wer)));
+
 router.post("/admin/global/angebote/:id/hemmung", requireChef("leitung"), async (req: ChefRequest, res: Response) => {
   try {
     const erg = await angebotFristHemmen(idAus(req), req.body ?? {}, await chefName(req));

@@ -345,7 +345,8 @@ export default function BusinessAngebot() {
       if (nr !== anfrage.current) return;
       if (!r.ok || !j?.ok) { setStand("fehler"); setFehler(j?.error || "Das Angebot ließ sich nicht laden. Bitte versuchen Sie es gleich noch einmal."); return; }
       geladen.current = true;
-      if (j.status === "angenommen") { setFertig(j as Fertig); setStand("da"); return; }
+      // E-540: Auftrag mit Prüfvorbehalt eingereicht → die ruhige Eingangsansicht (KapitalCFertig mit privat.eingang), nie wieder das Formular.
+      if (j.status === "angenommen" || j.status === "eingereicht") { setFertig(j as Fertig); setStand("da"); return; }
       setSicht(j as Sicht); setStand("da");
     } catch {
       if (nr !== anfrage.current) return;

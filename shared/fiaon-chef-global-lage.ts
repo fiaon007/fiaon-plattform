@@ -107,10 +107,24 @@ export interface LageAngebot {
   bestand: boolean;
   /** Wie der Knopf heißt, der das Erfolgshonorar in Rechnung stellt (null = unbekannt). */
   meilensteinKnopf: string | null;
+  /**
+   * E-540: Prüfvorbehalt (Kapital-Angebot Fassung C) — Eingang des Auftrags (ISO-Zeit) und letzter Tag der Bindung (Berliner Tag).
+   * Nur, wenn die Liste einen Prüfvermerk schickt; sonst null.
+   */
+  pruefung: { eingereichtAm: string | null; bindungBis: string | null } | null;
 }
 const zahl = (v: unknown) => { const n = Number(v); return Number.isFinite(n) ? n : 0; };
 const text = (v: unknown) => (v == null ? "" : String(v));
 const tagAus = (v: unknown): string | null => { const s = text(v).slice(0, 10); return istTag(s) ? s : null; };
+/** E-540: der Berliner Kalendertag eines Zeitpunkts (ISO) — nur über formatToParts (Hausregel, Zeit-Falle 01.09.2026). */
+export function berlinTagVon(v: unknown): string | null {
+  const d = new Date(text(v));
+  if (!text(v) || Number.isNaN(d.getTime())) return null;
+  const t: Record<string, string> = {};
+  for (const p of new Intl.DateTimeFormat("de-DE", { timeZone: "Europe/Berlin", year: "numeric", month: "2-digit", day: "2-digit" }).formatToParts(d)) t[p.type] = p.value;
+  const tag = `${t.year}-${t.month}-${t.day}`;
+  return istTag(tag) ? tag : null;
+}
 
 /** Macht aus einer Zeile der Angebotsliste (jede Angebotsart liefert etwas andere Felder) EIN Format. Koop → null. */
 export function lageAngebotAus(e: Record<string, any>): LageAngebot | null {
@@ -136,6 +150,8 @@ export function lageAngebotAus(e: Record<string, any>): LageAngebot | null {
   // Kapital-Angebot für Privatpersonen: Solange das Angebot offen ist und der Fast-Track zur Wahl steht, rechnet die Liste ihn
   // mit ein. Die Lage zählt vorsichtig — nur die Gründung; der Fast-Track steht daneben als „wählbar“.
   const ftWahl = art === "kapital" && text(e.status) === "offen" && par.fastTrackWahl === true && zahl(par.gruendungCents) > 0 ? zahl(par.fastTrackCents) : 0;
+  // E-540: Prüfvermerk aus der Liste (kapitalCListenEintrag) — Eingang und Ende der Bindung; ohne Vermerk null.
+  const pr = e.pruefung && typeof e.pruefung === "object" ? (e.pruefung as Record<string, any>) : null;
   return {
     id: zahl(e.id), ref: text(e.ref), art, status: text(e.status), name: text(e.kundeName) || text(e.ref), zeile,
     gesamtCents: ftWahl > 0 ? zahl(par.gruendungCents) : zahl(e.gesamtCents), fastTrackWahlCents: ftWahl, teile, erfolgCents,
@@ -144,6 +160,7 @@ export function lageAngebotAus(e: Record<string, any>): LageAngebot | null {
     gelesen: a ? { aufrufe: zahl(a.kundeAufrufe), besuche: zahl(a.besuche), zuerst: a.kundeErster?.am ? text(a.kundeErster.am) : null, zuletzt: a.kundeZuletzt?.am ? text(a.kundeZuletzt.am) : null } : null,
     bestand: !!par.bestand,
     meilensteinKnopf: e.knopfTexte?.buergschaft?.knopf ? text(e.knopfTexte.buergschaft.knopf) : null,
+    pruefung: pr ? { eingereichtAm: pr.eingereichtAm ? text(pr.eingereichtAm) : null, bindungBis: tagAus(pr.bindungBis) } : null,
   };
 }
 
@@ -174,8 +191,11 @@ export function angebotWert(a: LageAngebot): LageWert {
 }
 
 // ── 2 · Wer am Zug ist ───────────────────────────────────────────────────────
-/** angebot = wartet auf Annahme · abgelaufen · zahlung = angenommen, Start-Betrag offen · arbeit = bezahlt, läuft · fertig */
-export type LagePhase = "angebot" | "abgelaufen" | "zahlung" | "arbeit" | "fertig";
+/**
+ * angebot = wartet auf Annahme · abgelaufen · zahlung = angenommen, Start-Betrag offen · arbeit = bezahlt, läuft · fertig
+ * · pruefen (E-540) = der Kunde hat unterschrieben (Prüfvorbehalt), wir nehmen an oder lehnen ab — binnen sieben Tagen ab Eingang
+ */
+export type LagePhase = "angebot" | "abgelaufen" | "zahlung" | "arbeit" | "fertig" | "pruefen";
 /** uns = wir sind dran · kunde = wartet auf den Kunden · amt = wartet auf Behörde/Institut · ruhe = nichts offen */
 export type LageTon = "uns" | "kunde" | "amt" | "ruhe";
 export interface LageSchritt { ton: LageTon; schritt: string; warum: string; seit: string | null; bis: string | null; ueberfaellig: boolean }
@@ -192,6 +212,8 @@ export interface LageAkte extends ListenZeile {
 export function angebotPhase(a: LageAngebot, w: LageWert = angebotWert(a)): LagePhase | null {
   if (a.status === "offen") return "angebot";
   if (a.status === "abgelaufen") return "abgelaufen";
+  // E-540: eingereicht = unterschrieben, aber noch kein Vertrag — wir sind dran (annehmen oder ablehnen).
+  if (a.status === "eingereicht") return "pruefen";
   if (a.status !== "angenommen") return null; // zurückgezogen: kein Mandant
   if (a.art === "begleit") return "arbeit";   // der Begleitvertrag hat keinen Start-Betrag
   return w.startBezahlt ? "arbeit" : "zahlung";
@@ -213,6 +235,19 @@ export function angebotSchritt(a: LageAngebot, heute: string): LageSchritt | nul
   const erstellt = tagAus(a.erstelltAm) ?? heute;
   if (phase === "abgelaufen") {
     return { ton: "uns", schritt: "Abgelaufen — verlängern oder ruhen lassen", warum: `Gültig bis ${tagKurz(a.gueltigBis)} ${gelesenSatz(a.gelesen, heute)}`, seit: a.gueltigBis, bis: null, ueberfaellig: true };
+  }
+  if (phase === "pruefen") {
+    // E-540: Der Kunde ist bis zum Ende der Bindung gebunden; danach ist er frei (der Stundenlauf schließt den Auftrag dann).
+    const seit = a.pruefung?.eingereichtAm ?? null;
+    const bis = a.pruefung?.bindungBis ?? null;
+    if (!bis) return { ton: "uns", schritt: "Unterschrieben — Prüfvermerk fehlt, bitte der Technik melden", warum: "Annehmen und Ablehnen sind gesperrt, bis der Prüfvermerk lesbar ist.", seit, bis: null, ueberfaellig: true };
+    const rest = tageZwischen(heute, bis);
+    return {
+      ton: "uns",
+      schritt: rest < 0 ? "Bindung abgelaufen — Kunde ist frei" : rest === 0 ? "Unterschrieben — heute letzter Tag: annehmen oder ablehnen" : "Unterschrieben — annehmen oder ablehnen",
+      warum: satz(`Auftrag vom ${tagKurz(berlinTagVon(seit))}, bindend bis ${tagKurz(bis)}`),
+      seit, bis, ueberfaellig: rest <= 1,
+    };
   }
   if (phase === "angebot") {
     const rest = a.gueltigBis ? tageZwischen(heute, a.gueltigBis) : 99;
@@ -273,7 +308,8 @@ export interface LageMandant {
   meilensteinKnopf: string | null;
 }
 
-const PHASE_RANG: Record<LagePhase, number> = { zahlung: 0, angebot: 1, abgelaufen: 2, arbeit: 3, fertig: 4 };
+// E-540: ein unterschriebener Auftrag in Prüfung steht vor allem anderen (die übrigen Ränge bleiben).
+const PHASE_RANG: Record<LagePhase, number> = { pruefen: -1, zahlung: 0, angebot: 1, abgelaufen: 2, arbeit: 3, fertig: 4 };
 const TON_RANG: Record<LageTon, number> = { uns: 0, kunde: 1, amt: 2, ruhe: 3 };
 
 /**
@@ -344,7 +380,8 @@ export function auftragswertRechnen(m: LageMandant[]): LageAuftragswert {
     const w = x.wert;
     if (x.phase === "abgelaufen") continue;
     if (w.erfolgNachErgebnis) aus.nachErgebnis++;
-    if (x.phase === "angebot") { aus.offen.anzahl++; aus.offen.startCents += w.startCents; aus.offen.erfolgCents += w.erfolgCents; continue; }
+    // E-540: ein Auftrag in Prüfung ist noch kein Vertrag — er zählt wie ein offenes Angebot („Wartet auf Annahme“).
+    if (x.phase === "angebot" || x.phase === "pruefen") { aus.offen.anzahl++; aus.offen.startCents += w.startCents; aus.offen.erfolgCents += w.erfolgCents; continue; }
     // Angenommen, noch nicht (ganz) bezahlt: Es zählt der offene Rest — eine Teilzahlung ist schon eingegangenes Geld.
     if (x.phase === "zahlung") { aus.angenommen.anzahl++; aus.angenommen.startCents += w.startOffenCents; aus.angenommen.erfolgCents += w.erfolgCents; continue; }
     aus.bezahlt.anzahl++; aus.bezahlt.startCents += w.startCents;
@@ -440,7 +477,10 @@ export type NachfassArt = "ungelesen" | "still" | "laeuft_ab" | "abgelaufen";
 export const NACHFASS_ART_NAME: Record<NachfassArt, string> = {
   ungelesen: "Angebot angekommen?", still: "Noch Fragen offen?", laeuft_ab: "Angebot läuft ab", abgelaufen: "Angebot neu bereitstellen?",
 };
-/** Für welche Mandanten es einen Nachfass-Entwurf gibt: nur solange das Angebot offen oder gerade abgelaufen ist. */
+/**
+ * Für welche Mandanten es einen Nachfass-Entwurf gibt: nur solange das Angebot offen oder gerade abgelaufen ist.
+ * E-540: „pruefen“ (unterschrieben, Prüfvorbehalt) bekommt keinen — der Kunde hat schon unterschrieben.
+ */
 export function nachfassArt(m: { phase: LagePhase; gelesen: LageGelesen | null; gueltigBis: string | null }, heute: string): NachfassArt | null {
   if (m.phase === "abgelaufen") return "abgelaufen";
   if (m.phase !== "angebot") return null;

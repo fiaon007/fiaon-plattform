@@ -26,8 +26,9 @@ import { globalWiderrufsbelehrung } from "@shared/fiaon-global-widerruf";
 import {
   kapitalCPlan, kapitalCLaufzeiten, kapitalCEurCent, kapitalCUsd, kapitalCProzent, kapitalCLaufzeitZeile, kapitalCLetzteRateAnders,
   kapitalCEur, kapitalCRahmenEuroCents, kapitalCStaffelHonorarCents, kapitalCRahmenGueltig,
-  KAPITAL_C_LAUFZEIT_LABEL, KAPITAL_C_NB, KAPITAL_C_REISEPASS,
+  KAPITAL_C_LAUFZEIT_LABEL, KAPITAL_C_NB, KAPITAL_C_REISEPASS, KAPITAL_C_PRUEFUNG,
   type KapitalCKundenSicht, type KapitalCAnnahmeEingabe, type KapitalCPaketKachel, type KapitalCPlan, type KapitalCBestandBlock,
+  type KapitalCEingangSicht,
 } from "@shared/fiaon-global-angebot-kapital-c";
 import Glueckwunsch from "@/components/angebot-firma/Glueckwunsch";
 import PhasenZeitstrahl from "@/components/angebot-firma/PhasenZeitstrahl";
@@ -54,6 +55,12 @@ const WORTE = {
   vorschauKnopf: "Vorschau der Leitung — annehmen kann nur der Kunde.",
   infoKnopf: "Informationen lesen", infoZu: "Informationen schließen", widerrufZu: "Belehrung schließen",
   zinsenKurz: "Zinsen", restKurz: "Rest",
+};
+// E-540 (Kritik): Mit Prüfvorbehalt heißt „Annahme“ unsere Entscheidung im Chefbüro — die Vorschau der Leitung sagt das so.
+const WORTE_PRUEF = {
+  vorschauSatz: "Den Auftrag erteilt nur der Kunde — angenommen wird im Chefbüro.",
+  vorschauKnopf: "Vorschau der Leitung — den Auftrag erteilt nur der Kunde.",
+  fehlt: "Für den Auftrag fehlt noch:",
 };
 type NamenFeld = keyof BegleitLlcWahl;
 const NAMEN_FELDER: NamenFeld[] = ["wunsch", "alternative1", "alternative2"];
@@ -781,6 +788,8 @@ export default function BusinessAngebotKapitalC({ sicht: sichtVomServer, token, 
   const staat = H.staat;
   const betreff = encodeURIComponent(`${WORTE.angebot} ${sicht.ref}`);
   const gesperrt = !sicht.annahmeBereit || !!sicht.vorschauLeitung;
+  // E-540: Prüfvorbehalt — nur dann heißt der Knopf im Vertragsleser „Zum Auftrag“ (Annahme-Texte des Servers); ohne bleibt alles wie bisher.
+  const mitPruefung = A.leserKnopf === KAPITAL_C_PRUEFUNG.annahme.leserKnopf;
 
   // ── Namen prüfen: „zu kurz“ und „doppelt“ erst nach dem Verlassen des Felds oder beim Absenden; Umlaute und Zeichen sofort ──
   const hinweise: Partial<Record<NamenFeld, NamenHinweis>> = {};
@@ -876,7 +885,7 @@ export default function BusinessAngebotKapitalC({ sicht: sichtVomServer, token, 
       </header>
 
       {sicht.vorschauLeitung && (
-        <div className="gaf-rahmen"><p className="gaf-vorschau" role="note"><b>{WORTE.vorschau}</b> {WORTE.vorschauSatz}{sicht.fehlt && sicht.fehlt.length > 0 && <> {WORTE.fehlt} {sicht.fehlt.join(" · ")}.</>}</p></div>
+        <div className="gaf-rahmen"><p className="gaf-vorschau" role="note"><b>{WORTE.vorschau}</b> {mitPruefung ? WORTE_PRUEF.vorschauSatz : WORTE.vorschauSatz}{sicht.fehlt && sicht.fehlt.length > 0 && <> {mitPruefung ? WORTE_PRUEF.fehlt : WORTE.fehlt} {sicht.fehlt.join(" · ")}.</>}</p></div>
       )}
 
       {/* 1 — Ihre Finanzierung, mit der Monatsrate der gewählten Laufzeit */}
@@ -1216,7 +1225,7 @@ export default function BusinessAngebotKapitalC({ sicht: sichtVomServer, token, 
               ) : (
                 <div className="gaf-knopf-block">
                   <button type="button" className="gaf-knopf-annehmen" disabled aria-describedby="gkc-gesperrt">{A.knopf}</button>
-                  <p className="gaf-gesperrt" id="gkc-gesperrt">{sicht.vorschauLeitung ? WORTE.vorschauKnopf : (sicht.gesperrtGrund || A.gesperrt)}</p>
+                  <p className="gaf-gesperrt" id="gkc-gesperrt">{sicht.vorschauLeitung ? (mitPruefung ? WORTE_PRUEF.vorschauKnopf : WORTE.vorschauKnopf) : (sicht.gesperrtGrund || A.gesperrt)}</p>
                   {AG?.fehlen && !sicht.vorschauLeitung && <button type="button" className="gkc-link gkc-link-links" onClick={() => springen("gkc-angaben", false)}>{AG.texte.titel}</button>}
                 </div>
               )}
@@ -1256,6 +1265,11 @@ export interface KapitalCFertigDaten {
     ansprechTitel: string; ansprechpartner: KapitalCKundenSicht["ansprechpartner"]; marke: string;
     /** E-474: datenVomKunden — der Reisepass direkt nach der Annahme (über die Angebotsseite in die Akte); sonst null. */
     reisepass?: { texte: typeof KAPITAL_C_REISEPASS; hochladen: string; da: boolean } | null;
+    /**
+     * E-540: Auftrag mit Prüfvorbehalt eingereicht (kapitalCEingereichtAntwort) — Daten, „So geht es weiter“, Hinweis. Ohne Schlüssel
+     * ist es die Fertig-Ansicht nach der Annahme wie bisher.
+     */
+    eingang?: KapitalCEingangSicht | null;
   };
 }
 /** E-474: Reisepass hochladen — eine Datei je Klick (PDF/JPG/PNG, 15 MB), danach „angekommen“ und „weitere Seite“. */
@@ -1299,9 +1313,11 @@ export function KapitalCFertig({ f }: { f: KapitalCFertigDaten }) {
   useSeitenRahmen(WORTE.seitenTitel);
   const [ohneBild, setOhneBild] = useState<Record<string, boolean>>({});
   const P = f.privat;
+  // E-540: eingereicht (Prüfvorbehalt) — dieselbe ruhige Ansicht, aber ohne Zahlung, Rechnung, „Mein Auftrag“ und Reisepass.
+  const E = P.eingang ?? null;
   const betreff = encodeURIComponent(`${FERTIG_WORTE.angebot} ${f.ref}`);
   return (
-    <div className="gaf gab gak gkp gkc gkc-fertig" data-fiaon="angebot-fertig" data-variante="privat">
+    <div className="gaf gab gak gkp gkc gkc-fertig" data-fiaon="angebot-fertig" data-variante="privat" data-stand={E ? "eingereicht" : undefined}>
       <header className="gaf-leiste-oben">
         <div className="gaf-rahmen gaf-leiste-oben-innen">
           <MarkeGlobal hoehe={17} className="gaf-marke" />
@@ -1321,13 +1337,25 @@ export function KapitalCFertig({ f }: { f: KapitalCFertigDaten }) {
               <dl className="gkc-fertig-daten">
                 <div><dt>{FERTIG_WORTE.angebot}</dt><dd>{f.ref}</dd></div>
                 {f.llc?.wunsch && <div><dt>{FERTIG_WORTE.gesellschaft}</dt><dd>{f.llc.wunsch}</dd></div>}
+                {E?.daten.map((x) => <div key={x.label}><dt>{x.label}</dt><dd>{x.wert}</dd></div>)}
               </dl>
               {!f.teil1Bezahlt && f.fertigZahlung && <p className="gkc-fertig-zahlung"><OhneTrennung text={f.fertigZahlung} /></p>}
               {!f.teil1Bezahlt && P.zweck && <p className="gkc-fertig-zweck">{P.zweck}</p>}
-              <div className="gkc-fertig-knoepfe">
-                {f.zahlungsseite && !f.teil1Bezahlt && <a className="gkp-knopf" href={f.zahlungsseite}>{P.knopf}<Zeichen art="pfeil" groesse={16} /></a>}
-                {f.meinAuftrag && <a className="gkp-knopf-leise gkc-fertig-leise" href={f.meinAuftrag}>{P.meinAuftragKnopf}</a>}
-              </div>
+              {E && (
+                <div className="gkc-fertig-weiter" data-fiaon="kapital-c-eingang">
+                  <h2 className="gaf-auge">{E.schritteTitel}</h2>
+                  <ol className="gkc-fertig-schritte">
+                    {E.schritte.map((s) => <li key={s.titel}><b>{s.titel}</b>{s.text}</li>)}
+                  </ol>
+                  <p className="gkc-fertig-fuss">{E.hinweis}</p>
+                </div>
+              )}
+              {(!E || f.zahlungsseite || f.meinAuftrag) && (
+                <div className="gkc-fertig-knoepfe">
+                  {f.zahlungsseite && !f.teil1Bezahlt && <a className="gkp-knopf" href={f.zahlungsseite}>{P.knopf}<Zeichen art="pfeil" groesse={16} /></a>}
+                  {f.meinAuftrag && <a className="gkp-knopf-leise gkc-fertig-leise" href={f.meinAuftrag}>{P.meinAuftragKnopf}</a>}
+                </div>
+              )}
               {(f.vertragUrl || f.rechnungUrl) && (
                 <div className="gkc-fertig-dateien">
                   <p className="gaf-auge">{FERTIG_WORTE.dateien}</p>

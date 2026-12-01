@@ -60,7 +60,8 @@ async function senden(pfad: string, body?: unknown): Promise<{ ok: boolean; meld
   } catch { return { ok: false, error: "Keine Verbindung zum Server — nichts gespeichert." }; }
 }
 
-const PHASE_NAME: Record<LagePhase, string> = { angebot: "Angebot offen", abgelaufen: "Angebot abgelaufen", zahlung: "Angenommen · Zahlung offen", arbeit: "Mandat läuft", fertig: "Abgeschlossen" };
+// E-540: „pruefen“ — der Kunde hat mit Prüfvorbehalt unterschrieben, wir nehmen an oder lehnen ab.
+const PHASE_NAME: Record<LagePhase, string> = { angebot: "Angebot offen", abgelaufen: "Angebot abgelaufen", zahlung: "Angenommen · Zahlung offen", arbeit: "Mandat läuft", fertig: "Abgeschlossen", pruefen: "Unterschrieben · bitte prüfen" };
 const WOCHE_WORT: Partial<Record<FeedArt, [string, string]>> = {
   anfrage: ["Anfrage", "Anfragen"], gespraech: ["Gespräch", "Gespräche"], angebot: ["Angebot angelegt", "Angebote angelegt"],
   gelesen: ["Angebot gelesen", "Angebote gelesen"], annahme: ["Annahme", "Annahmen"], zahlung: ["Zahlung", "Zahlungen"], unterlage: ["Unterlage", "Unterlagen"],
@@ -486,7 +487,7 @@ function MandantKarte({ m, heute, darfVerlaengern, neu, markiert }: { m: Mandant
       <header>
         <span className={`cgl-punkt ${m.schritt.ton}`} aria-hidden="true" />
         <h3>{m.name}</h3>
-        <span className="cgl-phase">{PHASE_NAME[m.phase]}{m.phase === "angebot" && m.gueltigBis ? ` · bis ${tagKurz(m.gueltigBis)}` : ""}</span>
+        <span className="cgl-phase">{PHASE_NAME[m.phase]}{m.phase === "angebot" && m.gueltigBis ? ` · bis ${tagKurz(m.gueltigBis)}` : ""}{m.phase === "pruefen" && m.schritt.bis ? ` · bindend bis ${tagKurz(m.schritt.bis)}` : ""}</span>
       </header>
       <p className="cgl-schritt">{m.schritt.schritt}</p>
       <p className="cgl-warum">{m.schritt.warum}</p>
@@ -505,7 +506,9 @@ function MandantKarte({ m, heute, darfVerlaengern, neu, markiert }: { m: Mandant
         {m.kannVerlaengern && darfVerlaengern && <button type="button" className="cgl-knopf" aria-expanded={form === "verlaengern"} onClick={() => setForm(form === "verlaengern" ? null : "verlaengern")}>Verlängern</button>}
         <button type="button" className="cgl-knopf" aria-expanded={form === "notiz"} onClick={() => setForm(form === "notiz" ? null : "notiz")}>Notiz &amp; Wiedervorlage</button>
         {m.ziele.akte && <Link href={m.ziele.akte} className="cgl-knopf">Akte &amp; Unterlagen</Link>}
-        {!m.ziele.akte && m.ziele.angebot && <Link href={m.ziele.angebot} className="cgl-knopf">Angebot verwalten</Link>}
+        {/* E-540: Bei einem unterschriebenen Auftrag in Prüfung sagt der Knopf den einen nächsten Schritt — „Auftrag annehmen“ und
+            „Ablehnen“ stehen im Angebot (Global-Aufträge › Individualangebote). */}
+        {!m.ziele.akte && m.ziele.angebot && <Link href={m.ziele.angebot} className="cgl-knopf" data-cgl={m.phase === "pruefen" ? "pruefen" : undefined}>{m.phase === "pruefen" ? "Annehmen oder ablehnen" : "Angebot verwalten"}</Link>}
       </div>
       {form === "notiz" && <NotizForm bezugArt={bezugArt} bezugId={bezugId} name={m.name} heute={heute} fertig={fertig} abbrechen={() => setForm(null)} />}
       {form === "verlaengern" && <VerlaengernForm m={m} heute={heute} fertig={fertig} abbrechen={() => setForm(null)} />}

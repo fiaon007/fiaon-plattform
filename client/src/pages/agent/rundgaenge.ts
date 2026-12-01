@@ -1743,6 +1743,18 @@ export const RUNDGANG_GLOBAL_AUFTRAEGE: RundgangSchritt[] = [
       + "doppelt an; hing ein Schritt, macht er dort weiter.",
     tipp: "An die Firma geht KEINE automatische Mail. Justin bekommt je Rechnung eine Aufgabe und eine Mail mit dem Zahlungslink und schickt beides persönlich.",
   },
+  // E-540 (01.12.2026) — ohne `ziel`: Der Block steht nur bei einem eingereichten Kapital-Auftrag. Text nach Plan 4.9, mit der Kritik:
+  // die Auftragsbestätigung muss rechtzeitig ankommen (Zugang), und „E-Mail korrigieren“ ist dazugekommen.
+  {
+    titel: "Kapital-Auftrag mit Prüfung: annehmen oder ablehnen.",
+    text: "Ist am Angebot die Prüfung eingeschaltet, schließt die Unterschrift des Kunden den Vertrag noch nicht. Das Angebot steht dann auf "
+      + "„Eingereicht — bitte prüfen“ — mit Laufzeit, Rahmen, Fast-Track, Name der Gesellschaft und dem unterschriebenen Auftrag als PDF. "
+      + "„Auftrag annehmen“ schließt den Vertrag: Akte, Rechnung Teil 1 und die Auftragsbestätigung mit Vertrag und Rechnung an den Kunden "
+      + "entstehen sofort — die Bestätigung muss bis zum Ende der Bindung bei ihm ankommen. „Ablehnen“ verlangt einen Grund (bleibt intern) "
+      + "und schickt dem Kunden auf Wunsch eine kurze, höfliche Nachricht. Kam die Eingangsbestätigung nicht an, korrigiert „E-Mail korrigieren“ "
+      + "die Adresse und schickt sie neu. Bitte binnen sieben Tagen ab Eingang entscheiden — danach ist der Kunde nicht mehr gebunden.",
+    tipp: "Bis zur Annahme gibt es keine Rechnung, keine Start-Mails und keine Geld-zurück-Frist. Das System erinnert zwei Tage vorher und am letzten Tag.",
+  },
   // Angebot-Aufrufe (01.10.2026, E-268) — ohne `ziel`: Der Kasten steht nur, wenn es ein Angebot gibt.
   {
     titel: "Wann, wie oft und wo hat der Kunde geöffnet?",
@@ -2150,7 +2162,8 @@ export const RUNDGANG_CHEF_GLOBAL_LAGE: RundgangSchritt[] = [
   {
     ziel: "[data-cgl='auftragswert']",
     titel: "Auftragswert draußen: alles, was noch nicht bezahlt ist.",
-    text: "Die große Zahl ist die Summe aus drei Spalten. Wartet auf Annahme: offene Angebote. Angenommen, Zahlung offen: der Kunde hat "
+    // E-540: unterschriebene Aufträge mit Prüfvorbehalt zählen bis zu eurer Annahme in der ersten Spalte.
+    text: "Die große Zahl ist die Summe aus drei Spalten. Wartet auf Annahme: offene Angebote und unterschriebene Aufträge, die ihr noch prüft. Angenommen, Zahlung offen: der Kunde hat "
       + "unterschrieben, der Start-Betrag fehlt noch. Mandat läuft: bezahlt, das Erfolgshonorar steht noch aus. "
       + "Start-Betrag und Erfolgshonorar stehen immer getrennt da.",
     tipp: "Steht der Fast-Track zur Wahl, zählt er erst mit, wenn der Kunde ihn gewählt hat. Kooperationen und Test-Akten zählen nie mit.",
@@ -2184,6 +2197,9 @@ export const RUNDGANG_CHEF_GLOBAL_LAGE: RundgangSchritt[] = [
       + "„Verlängern“ (ändert nur das Datum, keine Mail), „Notiz & Wiedervorlage“ und „Akte & Unterlagen“. "
       // E-508 Scheibe 3 (12.11.2026): Nachfassen als Entwurf.
       + "„Nachfassen“ zeigt dir eine kurze persönliche Mail und legt sie auf deinen Klick als Entwurf in js@ ab — gesendet wird nie von hier. "
+      // E-540: Prüfvorbehalt — der unterschriebene Auftrag steht bei „Wir sind dran“, bis ihr entschieden habt.
+      + "Ein unterschriebener Auftrag mit Prüfung („Unterschrieben · bitte prüfen“) steht bei „Wir sind dran“, ab dem vorletzten Tag der Bindung rot; "
+      + "„Annehmen oder ablehnen“ führt zu den Knöpfen im Angebot. "
       + "Die letzte Notiz steht auf der Karte.",
     tipp: "Der Hinweis „Achtung, Rechnung“ zeigt auf den Knopf „Gesellschaft eingetragen“ im Angebot. Er stellt sofort die Rechnung für das "
       + "Erfolgshonorar — deshalb gibt es ihn hier bewusst nicht als schnellen Knopf.",

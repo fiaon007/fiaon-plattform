@@ -47,7 +47,11 @@ import { absoluteUrl } from "../fiaon-base-url";
 import { angebotGeheimFingerabdruck, angebotTokenErzeugen, angebotKundenPfad, verlaufAngebot, ensureAngebotTabellen } from "./fiaon-global-angebot";
 import { BUERGIN_VORGABE } from "@shared/fiaon-global-angebot";
 import { kapitalTeamAus, type KapitalBuergin } from "@shared/fiaon-global-angebot-kapital";
-import { kapitalCEur, kapitalCUsd } from "@shared/fiaon-global-angebot-kapital-c";
+import {
+  kapitalCEur, kapitalCUsd,
+  // E-540: Prüfvorbehalt — ein eingereichter Auftrag zählt in der Doppelsuche, ein abgelehnter oder verfallener sperrt den Selbstabschluss.
+  kapitalCPruefungAus, kapitalCBerlinTag, kapitalCBerlinZeit, kapitalCTagLang, kapitalCAnrede, kapitalCName, KAPITAL_C_PRUEFUNG, type KapitalCPruefung,
+} from "@shared/fiaon-global-angebot-kapital-c";
 import { privatpersonPlatzhalter } from "@shared/fiaon-global-lead";
 import {
   VERKAUF_KURS_VORGABE, VERKAUF_RAHMEN, VERKAUF_GUELTIG_TAGE, VERKAUF_TEXTE, VERKAUF_PREISE,
@@ -225,10 +229,12 @@ export async function verkaufStarten(body: any, kontext: VerkaufKontext, werk: V
 async function verkaufAngebot(e: VerkaufEingabe, est: VerkaufEinstellungServer & { buergin: KapitalBuergin }, kontext: VerkaufKontext): Promise<Antwort> {
   const T = VERKAUF_TEXTE[e.sprache].konfig;
   const heute = berlinToday();
+  // E-540: Ein Auftrag zur Prüfung (eingereicht, Prüfvorbehalt) zählt wie ein offenes Angebot — es entsteht nie ein zweites; er geht vor.
   const [offen] = (await sqlPool`
-    SELECT id, angebot_ref, gueltig_bis FROM fiaon_global_angebote
-     WHERE status = 'offen' AND fassung LIKE 'IA-KAPITAL-%-C' AND gueltig_bis >= ${heute}::date AND lower(kunde->>'email') = ${e.email}
-     ORDER BY id DESC LIMIT 1`) as any[];
+    SELECT id, angebot_ref, gueltig_bis, status, kunde, schalter FROM fiaon_global_angebote
+     WHERE ((status = 'offen' AND gueltig_bis >= ${heute}::date) OR status = 'eingereicht') AND fassung LIKE 'IA-KAPITAL-%-C' AND lower(kunde->>'email') = ${e.email}
+     ORDER BY (status = 'eingereicht') DESC, id DESC LIMIT 1`) as any[];
+  if (offen && String(offen.status) === "eingereicht") return verkaufAuftragLiegtVor(e, offen, kontext);
   if (offen) {
     // Nie auf den Bildschirm: Wer die Adresse eintippt, ist vielleicht nicht ihr Inhaber. Der Link geht per E-Mail an sie.
     const bis = offen.gueltig_bis instanceof Date ? berlinToday(offen.gueltig_bis) : String(offen.gueltig_bis).slice(0, 10);
@@ -236,6 +242,17 @@ async function verkaufAngebot(e: VerkaufEingabe, est: VerkaufEinstellungServer &
     void verkaufKundenMail(e, String(offen.angebot_ref), link, bis, true).catch((x) => console.error(`[FIAON-VERKAUF] ${offen.angebot_ref}: Mail mit Link:`, x));
     await verlaufAngebot(Number(offen.id), VERKAUF_WER, `Konfigurator erneut abgeschickt (${verkaufUsd(e.usd)}) — Link per E-Mail an die Adresse des Angebots`, { ip: kontext.ip });
     return { status: 200, body: { ok: true, art: "mail", titel: T.mailGesendet.titel, text: T.mailGesendet.text } };
+  }
+  // E-540 (Kritik): Wurde zu dieser Adresse ein Prüf-Auftrag abgelehnt oder ist er verfallen, gibt es keinen Selbstabschluss — der
+  // persönliche Weg mit dem Grund für Justin. Der Bildschirm sagt dasselbe wie beim Notschalter (nichts über die Prüfung).
+  const [geprueft] = (await sqlPool`
+    SELECT angebot_ref, schalter FROM fiaon_global_angebote
+     WHERE status = 'zurueckgezogen' AND fassung LIKE 'IA-KAPITAL-%-C' AND lower(kunde->>'email') = ${e.email} AND strpos(schalter::text, 'pruefung') > 0
+     ORDER BY id DESC LIMIT 1`) as any[];
+  if (geprueft) {
+    const verfallen = kapitalCPruefungAus(alsObjekt(geprueft.schalter))?.ergebnis === "verfallen";
+    const r = await verkaufAnfrage(e, "abschluss", est, kontext, `zu dieser Adresse ${verfallen ? `ist der Kapital-Auftrag ${geprueft.angebot_ref} verfallen (nicht rechtzeitig angenommen)` : `wurde der Kapital-Auftrag ${geprueft.angebot_ref} nach Prüfung abgelehnt`} — erst entscheiden, ob es ein neues Angebot gibt`);
+    return { status: 200, body: { ...r.body, titel: T.persoenlich.titel, danke: T.fehler.aus, aus: true } };
   }
   const gueltigBis = new Date(Date.parse(`${heute}T12:00:00Z`) + VERKAUF_GUELTIG_TAGE * 864e5).toISOString().slice(0, 10);
   const { kapitalCAnlegen } = await import("./fiaon-global-angebot-kapital-c");
@@ -258,6 +275,42 @@ async function verkaufAngebot(e: VerkaufEingabe, est: VerkaufEinstellungServer &
   // Der Pfad ist relativ: Die Seite bleibt auf ihrer Adresse (auch lokal und in der Vorschau).
   const pfad = new URL(erg.link).pathname;
   return { status: 200, body: { ok: true, art: "angebot", url: pfad, titel: T.fertig.titel, text: T.fertig.text, knopf: T.fertig.knopf } };
+}
+
+/** E-540: jsonb als Objekt — auch wenn die Zeile es als JSON-Text trägt (Falle E-238). */
+function alsObjekt(v: unknown): Record<string, unknown> {
+  let x = v;
+  for (let i = 0; i < 2 && typeof x === "string"; i++) { try { x = JSON.parse(x); } catch { return {}; } }
+  return x && typeof x === "object" && !Array.isArray(x) ? (x as Record<string, unknown>) : {};
+}
+
+/**
+ * E-540 (Kritik): Zu dieser Adresse liegt ein unterschriebener Auftrag zur Prüfung vor — kein zweites Angebot und kein Link
+ * „unterschreiben“. Der Bildschirm sagt dasselbe wie bei einem offenen Angebot (nie den Stand eines Auftrags: wer tippt, ist vielleicht
+ * nicht der Inhaber). Die Mail an die Adresse des Auftrags sagt, dass er geprüft wird; Justin bekommt einen Satz in die Prüf-Aufgabe.
+ */
+async function verkaufAuftragLiegtVor(e: VerkaufEingabe, a: { id: unknown; angebot_ref: unknown; gueltig_bis: unknown; kunde: unknown; schalter: unknown }, kontext: VerkaufKontext): Promise<Antwort> {
+  const T = VERKAUF_TEXTE[e.sprache].konfig;
+  const ref = String(a.angebot_ref);
+  const pr = kapitalCPruefungAus(alsObjekt(a.schalter));
+  const kunde = alsObjekt(a.kunde) as { anrede?: "Herr" | "Frau" | ""; vorname?: string; nachname?: string };
+  const gueltig = a.gueltig_bis instanceof Date ? berlinToday(a.gueltig_bis) : String(a.gueltig_bis).slice(0, 10);
+  const link = absoluteUrl(angebotKundenPfad(angebotTokenErzeugen(ref, gueltig)));
+  void verkaufAuftragVorhandenMail(e, kunde, ref, link, pr).catch((x) => console.error(`[FIAON-VERKAUF] ${ref}: Mail „Auftrag liegt vor“:`, x));
+  await verlaufAngebot(Number(a.id), VERKAUF_WER, `Konfigurator erneut abgeschickt (${verkaufUsd(e.usd)}) — der Auftrag liegt zur Prüfung vor: kein neues Angebot, Hinweis per E-Mail an die Adresse des Auftrags`, { ip: kontext.ip });
+  void verkaufPruefNotiz(e, kunde, ref, pr, kontext).catch((x) => console.error(`[FIAON-VERKAUF] ${ref}: Satz in der Prüf-Aufgabe:`, x));
+  return { status: 200, body: { ok: true, art: "mail", titel: T.mailGesendet.titel, text: T.mailGesendet.text } };
+}
+/** E-540: ein Satz in die Aufgabe „Kapital-Auftrag … prüfen“ (derselbe Schlüssel — hängt an, legt nie eine zweite an). */
+async function verkaufPruefNotiz(e: VerkaufEingabe, kunde: { vorname?: string; nachname?: string }, ref: string, pr: KapitalCPruefung | null, kontext: VerkaufKontext): Promise<void> {
+  const PI = KAPITAL_C_PRUEFUNG.intern;
+  const { auftragFuerKunden } = await import("../routes/fiaon-betreiber-todo");
+  await auftragFuerKunden({
+    personId: null, ref: null,
+    titel: PI.aufgabeTitel({ ref, name: kapitalCName({ vorname: kunde.vorname ?? "", nachname: kunde.nachname ?? "" }) || ref, bisKurz: pr ? tagDe(pr.bindungBis).slice(0, 6) : "—" }),
+    text: `HONORARRECHNER: Mit der Adresse dieses Auftrags wurde der Honorarrechner am ${kapitalCBerlinZeit(new Date())} erneut abgeschickt (Name im Formular: ${`${e.vorname} ${e.nachname}`.trim()}, Kapitalrahmen ${verkaufUsd(e.usd)}${kontext.leitung ? ", aus einem Chefbüro-Browser" : ""}). Es ist KEIN neues Angebot entstanden; an die Adresse ging der Hinweis, dass der Auftrag geprüft wird. Ein anderer Rahmen geht nur über ein neues Angebot — bitte persönlich klären.`,
+    anBetreiber: true, dringend: true, schluessel: `global:${ref}:kapital-pruefen`, bereich: "konten", quelle: "global", autorName: "FIAON Global", link: PI.link(ref),
+  });
 }
 
 /** Persönlicher Weg: die Anfrage über den bestehenden Eingang (Cockpit, Lead-Dossier, Aufgabe an die zuständige Person). */
@@ -363,6 +416,69 @@ async function verkaufKundenMail(e: VerkaufEingabe, ref: string, link: string, g
     });
   } catch (x) { console.error(`[FIAON-VERKAUF] ${ref}: Mailprotokoll:`, x); }
   if (!r.ok) console.warn(`[FIAON-VERKAUF] ${ref}: Mail mit Link nicht gesendet (${r.grund})`);
+}
+
+const MONATE_EN = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+/**
+ * E-540: die Mail „Ihr Auftrag liegt uns vor“ (Konfigurator erneut abgeschickt, Auftrag in Prüfung) — reine Funktion (Prüfstand,
+ * Wortwand). Anrede aus dem Auftrag, Tage aus dem Prüfvermerk (Berliner Tage); ohne Vermerk ohne Datum.
+ */
+export function verkaufAuftragVorhandenTexte(sprache: VerkaufEingabe["sprache"], kunde: { anrede?: "Herr" | "Frau" | ""; vorname?: string; nachname?: string }, ref: string, pr: Pick<KapitalCPruefung, "eingereichtAm" | "bindungBis"> | null) {
+  const k = { anrede: kunde.anrede ?? "", vorname: String(kunde.vorname ?? ""), nachname: String(kunde.nachname ?? "") } as const;
+  if (sprache === "en") {
+    const tag = (iso: string) => `${Number(iso.slice(8, 10))} ${MONATE_EN[Number(iso.slice(5, 7)) - 1] ?? ""} ${iso.slice(0, 4)}`;
+    const gruss = `Dear ${k.anrede === "Herr" ? "Mr" : k.anrede === "Frau" ? "Ms" : k.vorname} ${k.nachname}`.replace(/\s+/g, " ").trim();
+    return {
+      betreff: `Your order is with us (${ref})`,
+      preheader: "We are reviewing your order personally and will reply to you by email.",
+      titel: "Your order is with us",
+      absaetze: [
+        `${gruss},`,
+        `thank you for your enquiry. Your order${pr ? ` of ${tag(kapitalCBerlinTag(pr.eingereichtAm))}` : ""} is already with us — we are reviewing it personally and will reply to you ${pr ? `by ${tag(pr.bindungBis)} at the latest` : "by email"}.`,
+        "A new offer is therefore not needed. If you would like to change anything, simply reply to this email.",
+      ],
+      knopf: "View your order",
+      fussnote: "This link is personal. Please do not forward it.",
+    };
+  }
+  return {
+    betreff: `Ihr Auftrag liegt uns vor (${ref})`,
+    preheader: "Wir prüfen Ihren Auftrag persönlich und antworten Ihnen per E-Mail.",
+    titel: "Ihr Auftrag liegt uns vor",
+    absaetze: [
+      `${kapitalCAnrede(k)},`,
+      `vielen Dank für Ihre Anfrage. Ihr Auftrag${pr ? ` vom ${tagDe(kapitalCBerlinTag(pr.eingereichtAm))}` : ""} liegt uns bereits vor — wir prüfen ihn persönlich und antworten Ihnen ${pr ? `spätestens am ${kapitalCTagLang(pr.bindungBis)}` : "per E-Mail"}.`,
+      "Ein neues Angebot ist deshalb nicht nötig. Möchten Sie etwas ändern, antworten Sie einfach auf diese E-Mail.",
+    ],
+    knopf: "Ihren Auftrag ansehen",
+    fussnote: "Dieser Link ist persönlich. Bitte leiten Sie ihn nicht weiter.",
+  };
+}
+async function verkaufAuftragVorhandenMail(e: VerkaufEingabe, kunde: Parameters<typeof verkaufAuftragVorhandenTexte>[1], ref: string, link: string, pr: KapitalCPruefung | null): Promise<void> {
+  const T = verkaufAuftragVorhandenTexte(e.sprache, kunde, ref, pr);
+  const { GLOBAL_ROLLEN } = await import("@shared/fiaon-global");
+  const { freitextSenden } = await import("../mail/motor");
+  const r = await freitextSenden({
+    an: e.email, betreff: T.betreff, absender: "welcome",
+    text: [...T.absaetze, `${T.knopf}: ${link}`, T.fussnote].join("\n\n"),
+    antwortAn: { email: "js@fiaon.com", name: "Justin Schwarzott" },
+    baustein: {
+      betreff: T.betreff, preheader: T.preheader, titel: T.titel, persoenlich: true,
+      bereich: "business", kopfSatz: "FIAON Global", rechtsSatz: GLOBAL_ROLLEN[e.sprache].fiaon,
+      absaetze: T.absaetze.map(escape),
+      knopf: { text: T.knopf, url: link },
+      fussnote: escape(T.fussnote),
+    },
+  });
+  try {
+    const { mailProtokoll } = await import("./fiaon-mail-log");
+    await mailProtokoll({
+      event: "global_verkauf_auftrag_liegt_vor", personId: null, empfaenger: e.email,
+      status: r.ok ? "versandt" : "fehlgeschlagen", grund: r.ok ? null : (r.grund ?? "unbekannt"), payload: { angebot: ref },
+      ausgeloestVon: VERKAUF_WER, brevoMessageId: r.messageId ?? null,
+    });
+  } catch (x) { console.error(`[FIAON-VERKAUF] ${ref}: Mailprotokoll:`, x); }
+  if (!r.ok) console.warn(`[FIAON-VERKAUF] ${ref}: Mail „Auftrag liegt vor“ nicht gesendet (${r.grund})`);
 }
 
 /** Mail und Aufgabe an Justin — bei jedem neuen Selbst-Angebot und bei jeder Anfrage aus dem Konfigurator. */

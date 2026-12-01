@@ -36,6 +36,13 @@
 // E-474 (02.11.2026): zwei Schalter in parameter — "datenVomKunden": true (kunde braucht nur anrede, vorname, nachname, email;
 // Geburtsdatum/Anschrift trägt der Kunde selbst ein, den Reisepass lädt er nach der Unterschrift hoch; ein zweiter Lauf überschreibt
 // seine Angaben nie) und "fastTrackWahl": true (der Kunde wählt den Fast-Track auf der Seite). Ohne beide: alles wie bisher.
+// E-540 (01.12.2026): "pruefVorbehalt": true — der Klick des Kunden schließt den Vertrag NICHT, der Auftrag ist „eingereicht“, ihr
+// nehmt im Chefbüro an (sieben Tage ab Eingang). Nur ein echtes true schaltet; false nimmt ihn einem offenen Angebot weg; fehlt der
+// Schlüssel, bleibt der Stand. Reihenfolge (Kritik): ERST den Prüfvorbehalt eintragen („unterschriftFrei“: false), prüfen, DANN
+// freigeben — kommt er neu dazu und die Datei gibt die Unterschrift frei, bricht --schreiben ab. Nach dem Schreiben liest das Skript
+// zurück (fehlt der Vorbehalt, wird die Unterschrift sofort wieder gesperrt). Mit --produktion prüft es vorher, dass die laufende
+// Produktion diesen Stand hat (/api/portal/health → build.gitSha, git merge-base). NUR aus dem Deploy-Arbeitsstand starten: ein
+// älterer Stand kennt pruefVorbehalt nicht und würfe ihn still weg. Ein eingereichter Auftrag derselben Adresse bricht immer ab.
 // ═══════════════════════════════════════════════════════════════════════════
 import fs from "node:fs";
 import path from "node:path";
@@ -129,7 +136,8 @@ async function fassungC(roh: any): Promise<boolean> {
   // und Anschrift trägt der Kunde auf seiner Seite ein, den Reisepass lädt er nach der Unterschrift hoch. Ohne den Parameter: wie bisher.
   const k = SC.kapitalCKundePruefen(roh.kunde, parameter.datenVomKunden ? { nurKontakt: true } : {});
   if (!k.ok) { console.error(`FEHLER Kunde: ${k.error}${parameter.datenVomKunden ? "" : " (Geburtsdatum, Anschrift und Ausweis trägt der Kunde selbst ein: parameter.datenVomKunden = true)"}`); await sqlPool.end(); process.exit(1); }
-  if (parameter.datenVomKunden) console.log("Angaben vom Kunden (E-474): Geburtsdatum und Anschrift trägt der Kunde auf seiner Seite ein, den Reisepass lädt er nach der Unterschrift hoch.");
+  // E-540: mit Prüfvorbehalt kommt der Reisepass erst nach eurer Annahme (Variante a).
+  if (parameter.datenVomKunden) console.log(`Angaben vom Kunden (E-474): Geburtsdatum und Anschrift trägt der Kunde auf seiner Seite ein, den Reisepass lädt er ${parameter.pruefVorbehalt ? "nach eurer Annahme" : "nach der Unterschrift"} hoch.`);
   // E-491: Namensvorschlag — vorausgefüllt auf der Seite; ein ungültiger Vorschlag fällt still weg, darum hier sichtbar machen.
   if ((roh as any)?.parameter?.llcVorschlag !== undefined) console.log(parameter.llcVorschlag
     ? `Namensvorschlag (E-491): ${[parameter.llcVorschlag.wunsch, parameter.llcVorschlag.alternative1, parameter.llcVorschlag.alternative2].filter(Boolean).join(" · ")} — die Seite füllt die Felder vor.`
@@ -143,6 +151,12 @@ async function fassungC(roh: any): Promise<boolean> {
     console.log(`Regler (E-505): der Kunde wählt ${SC.kapitalCUsd(w.minUsd)} bis ${SC.kapitalCUsd(w.maxUsd)} in Schritten von ${SC.kapitalCUsd(w.schrittUsd)}, Stand ${SC.kapitalCUsd(w.gewaehltUsd)} · Erfolgshonorar nach Staffel: ${h(w.minUsd)} (unten) … ${h(w.gewaehltUsd)} (Stand) … ${h(w.maxUsd)} (oben) — Betrag und Honorar der Datei zählen nicht.`);
   } else if ((roh as any)?.parameter?.rahmenWahl !== undefined && (roh as any).parameter.rahmenWahl !== null) console.log("WARNUNG: rahmenWahl in der Datei ist ungültig (Grenzen 10.000 bis 1 Mio. US-$, Schritt geht in der Spanne auf) — das Angebot hat KEINEN Regler.");
   if (parameter.fastTrackWahl) console.log(`Fast-Track nach Wahl (E-474): ohne ${SC.kapitalCEurCent(SC.kapitalCHeuteCents(parameter, false))}, mit ${SC.kapitalCEurCent(SC.kapitalCHeuteCents(parameter, true))} — der Kunde wählt auf der Seite.`);
+  // E-540: Prüfvorbehalt — nur ein echtes true schaltet; false nimmt ihn weg; alles andere bleibt ohne Wirkung (darum hier sichtbar).
+  const prDatei: unknown = (roh as any)?.parameter?.pruefVorbehalt;
+  if (parameter.pruefVorbehalt) console.log("Prüfung vor Annahme: an — der Kunde erteilt den Auftrag, ihr nehmt im Chefbüro an (bis sieben Tage nach Eingang).");
+  else if (prDatei === false) console.log("Prüfung vor Annahme: aus — die Datei nimmt den Schalter weg (auch einem offenen Angebot, das ihn trägt).");
+  else if (prDatei !== undefined) console.log("WARNUNG: pruefVorbehalt in der Datei ist weder true noch false — ohne Wirkung (ein offenes Angebot behält seinen Stand).");
+  if (parameter.pruefVorbehalt && parameter.unterschriftFrei) console.log("Hinweis (E-540): Kommt der Prüfvorbehalt mit diesem Lauf neu dazu, bricht --schreiben ab, solange „unterschriftFrei“ true ist — erst mit false eintragen, prüfen, dann freigeben.");
   console.log(`Bundesstaat: ${parameter.bundesstaat} (E-465: ${SB.staatenAufzaehlung()}; ohne Angabe ${SB.STAAT_VORGABE_NAME}) · Zeiten: ${SB.staatEintragungSatz(parameter.bundesstaat)}`);
   const pf = SC.kapitalCParameterFehler(parameter);
   if (pf) { console.error(`FEHLER Parameter: ${pf}`); await sqlPool.end(); process.exit(1); }
@@ -152,8 +166,15 @@ async function fassungC(roh: any): Promise<boolean> {
   if (complianceDatei) console.log("Hinweis: Fassung C hat keinen Prüfbericht — --compliance wird nicht gelesen.");
   const d = { ref: "FIAON-IA-CVORSCHAU", fassung: SC.KAPITAL_C_FASSUNG, kunde: k.kunde, buergin, parameter, gueltigBis: String(roh.gueltigBis || "2026-12-31") };
   const ziel = vorschauDatei ?? path.join(path.dirname(path.resolve(datei!)), "vertrag-vorschau.html");
-  fs.writeFileSync(ziel, `<!doctype html><meta charset="utf-8"><title>Vorschau</title><body style="max-width:860px;margin:40px auto;font-family:Inter,Arial,sans-serif">${KC.kapitalCVorschauHtml(d)}</body>`);
+  const vorschauHtml = KC.kapitalCVorschauHtml(d);
+  fs.writeFileSync(ziel, `<!doctype html><meta charset="utf-8"><title>Vorschau</title><body style="max-width:860px;margin:40px auto;font-family:Inter,Arial,sans-serif">${vorschauHtml}</body>`);
   console.log(`Vorschau des Vertrags: ${ziel}`);
+  // E-540: Mit Prüfvorbehalt heißt Ziffer 9 „Zustandekommen, Laufzeit und Ende“ — sonst passt der Vertrag nicht zum Schalter.
+  if (parameter.pruefVorbehalt) {
+    const z9 = SC.KAPITAL_C_PRUEFUNG.vertrag.z9titel;
+    if (vorschauHtml.includes(z9)) console.log(`Vertrag: Ziffer 9 „${z9}“ (Prüf-Fassung E-540).`);
+    else { console.error(`ABBRUCH: Prüfvorbehalt an, aber Ziffer 9 heißt nicht „${z9}“ — der Vertrag passt nicht zum Schalter. Nichts geschrieben.`); await sqlPool.end(); process.exit(2); }
+  }
   console.log(`Kunde: ${SC.kapitalCName(k.kunde)} (Privatperson) · Prüfsumme der Vorschau ${KC.kapitalCTextHash(d).slice(0, 16)}…`);
   console.log(`Finanzierung ${SC.kapitalCEurCent(parameter.betragCents)} · Kurs ${parameter.kursUsdJeEur} (${parameter.kursDatum}) · heute ${SC.kapitalCEurCent(SC.kapitalCHeuteCents(parameter))}, bei Eintragung ${SC.kapitalCEurCent(parameter.erfolgCents)}, ab Jahr 2 ${SC.kapitalCEurCent(parameter.jahresCents)}`);
   for (const j of SC.kapitalCLaufzeiten(parameter)) {
@@ -181,12 +202,34 @@ async function fassungC(roh: any): Promise<boolean> {
   if (produktion && !process.env.SESSION_SECRET) { console.error("ABBRUCH: --produktion ohne SESSION_SECRET — der gedruckte Link wäre in der Produktion ungültig. Link sonst aus dem Chefbüro („Link kopieren“)."); await sqlPool.end(); process.exit(2); }
   await A.ensureAngebotTabellen();
   // Runde 2 (Technik): NUR Fassung C — ein offenes Firmen-Kapital-Angebot (A/B) derselben Adresse darf hier nie überschrieben werden.
+  // E-540: Ein eingereichter Auftrag (Prüfvorbehalt) derselben Adresse geht vor — er wartet auf eure Prüfung, ändern geht nicht mehr.
   const [offen] = (await sqlPool`
-    SELECT id, angebot_ref, fassung FROM fiaon_global_angebote
-     WHERE status = 'offen' AND fassung LIKE 'IA-KAPITAL-%-C' AND lower(kunde->>'email') = ${k.kunde.email.toLowerCase()} ORDER BY id DESC LIMIT 1`) as any[];
+    SELECT id, angebot_ref, fassung, status FROM fiaon_global_angebote
+     WHERE status IN ('offen', 'eingereicht') AND fassung LIKE 'IA-KAPITAL-%-C' AND lower(kunde->>'email') = ${k.kunde.email.toLowerCase()}
+     ORDER BY (status = 'eingereicht') DESC, id DESC LIMIT 1`) as any[];
+  if (offen && String(offen.status) === "eingereicht") {
+    console.error(`ABBRUCH: ${offen.angebot_ref} ist unterschrieben und wartet auf eure Prüfung (Chefbüro › Global-Aufträge › Individualangebote: „Auftrag annehmen“ oder „Ablehnen“). Ändern geht nicht mehr — nichts geschrieben.`);
+    await sqlPool.end(); process.exit(2);
+  }
+  // E-540: der Prüfvorbehalt vorher (offenes Angebot) und nachher (Datei: true setzt, false nimmt weg, sonst bleibt der Stand).
+  const vorher = offen ? KC.kapitalCDatenAus((await A.angebotLesen({ id: Number(offen.id) }))!).parameter : null;
+  const prVorher = vorher?.pruefVorbehalt === true;
+  const prNachher = parameter.pruefVorbehalt === true || (prDatei !== false && prVorher);
+  // Kritik: Kommt der Prüfvorbehalt neu dazu, gibt derselbe Lauf die Unterschrift nicht frei — erst eintragen, prüfen, dann freigeben.
+  if (parameter.pruefVorbehalt && !prVorher && parameter.unterschriftFrei && vorher?.unterschriftFrei !== true) {
+    console.error(`ABBRUCH: Der Prüfvorbehalt kommt mit diesem Lauf neu dazu — dann bleibt die Unterschrift in diesem Lauf gesperrt. Bitte in der Datei "unterschriftFrei": false setzen und neu starten; danach prüfen (ro.mjs: parameter->>'pruefVorbehalt' = 'true'; die Kundenseite zeigt „So kommt Ihr Vertrag zustande“) — erst dann "unterschriftFrei": true und noch einmal. Nichts geschrieben.`);
+    await sqlPool.end(); process.exit(2);
+  }
+  // Ein alter Server liest den Schlüssel nicht und nähme beim Klick sofort an — darum muss die Produktion genau diesen Stand haben.
+  if (produktion && prNachher) {
+    const st = await produktionKenntStand();
+    if (!st.ok) { console.error(`ABBRUCH: Nicht belegt, dass die Produktion den Prüfvorbehalt kennt (${st.grund}) — erst committen und deployen (deploy-warten.sh), dann neu starten. Ein alter Server nähme beim Klick sofort an. Nichts geschrieben.`); await sqlPool.end(); process.exit(2); }
+    console.log(`Produktion hat diesen Stand (läuft auf ${st.sha}) — der Prüfvorbehalt wird dort gelesen.`);
+  }
   let id: number;
   if (offen) {
-    const erg = await KC.kapitalCAendern(Number(offen.id), { kunde: k.kunde, buergin, parameter: { ...parameter, bundesstaat: roh.parameter?.bundesstaat ?? undefined } as typeof parameter, ...(roh.gueltigBis ? { gueltigBis: roh.gueltigBis } : {}) }, "Skript angebot-kapital-anlegen");
+    // E-540: false in der Datei nimmt den Prüfvorbehalt ausdrücklich weg (ohne den Schlüssel behielte kapitalCAendern den Stand).
+    const erg = await KC.kapitalCAendern(Number(offen.id), { kunde: k.kunde, buergin, parameter: { ...parameter, bundesstaat: roh.parameter?.bundesstaat ?? undefined, ...(prDatei === false ? { pruefVorbehalt: false } : {}) } as typeof parameter, ...(roh.gueltigBis ? { gueltigBis: roh.gueltigBis } : {}) }, "Skript angebot-kapital-anlegen");
     if (!erg.ok) { console.error(`FEHLER: ${erg.error}`); await sqlPool.end(); process.exit(1); }
     id = Number(offen.id);
     const z = (await A.angebotLesen({ id }))!;
@@ -198,6 +241,20 @@ async function fassungC(roh: any): Promise<boolean> {
     if (!erg.ok) { console.error(`FEHLER: ${erg.error}`); await sqlPool.end(); process.exit(1); }
     id = erg.id;
     console.log(`Angelegt: ${erg.ref} (id ${erg.id}) · Link: ${erg.link}`);
+  }
+  // E-540 (Kritik): zurücklesen — soll der Prüfvorbehalt gelten, fehlt aber in der Datenbank, wird die Unterschrift sofort gesperrt.
+  if (prNachher || prDatei === false) {
+    const p2 = alsObjekt((await A.angebotLesen({ id }))?.parameter);
+    if (prNachher && p2.pruefVorbehalt !== true) {
+      if (p2.unterschriftFrei === true) {
+        const zu = await KC.kapitalCAendern(id, { parameter: { ...p2, unterschriftFrei: false } }, "Skript angebot-kapital-anlegen (E-540: Prüfvorbehalt fehlte nach dem Schreiben)");
+        console.error(zu.ok ? "Die Unterschrift ist wieder gesperrt." : `Die Unterschrift ließ sich NICHT sperren (${zu.error}) — sofort im Chefbüro prüfen!`);
+      }
+      console.error("ABBRUCH: Der Prüfvorbehalt steht nach dem Schreiben NICHT in der Datenbank — bitte der Technik melden.");
+      await sqlPool.end(); process.exit(1);
+    }
+    if (prDatei === false && p2.pruefVorbehalt === true) console.log("WARNUNG: Der Prüfvorbehalt steht noch am Angebot — die Datei wollte ihn wegnehmen.");
+    else console.log(`Zurückgelesen: Prüfvorbehalt ${p2.pruefVorbehalt === true ? "an" : "aus"} · Unterschrift ${p2.unterschriftFrei === true ? "frei" : "gesperrt"}.`);
   }
   // Die Teamfotos ans Angebot (wie A/B: firmaBilderSpeichern, nur hinter dem Link) — und sagen, welches dort noch fehlt.
   let gut = true;
@@ -239,4 +296,43 @@ async function teamBilderLesen(team: { foto?: string | null }[]): Promise<{ name
   }
   console.log(`Teamfotos: ${aus.length} geprüft`);
   return aus;
+}
+
+// ═══════════════════════════════════════════════════════════════════════════
+// E-540: PRÜFVORBEHALT — Rücklesen und „kennt die Produktion diesen Stand?“
+// ═══════════════════════════════════════════════════════════════════════════
+/** jsonb als Objekt — auch wenn die Zeile es als JSON-Text trägt (Falle E-238). */
+function alsObjekt(v: unknown): Record<string, unknown> {
+  let x = v;
+  for (let i = 0; i < 2 && typeof x === "string"; i++) { try { x = JSON.parse(x); } catch { return {}; } }
+  return x && typeof x === "object" && !Array.isArray(x) ? (x as Record<string, unknown>) : {};
+}
+/**
+ * Der Stand dieses Skripts (HEAD, ohne ungespeicherte Änderungen in server/, shared/ und diesem Skript) muss in der laufenden
+ * Produktion stecken: /api/portal/health → build.gitSha, dann git merge-base --is-ancestor HEAD <gitSha> (vorher git fetch).
+ */
+async function produktionKenntStand(): Promise<{ ok: true; sha: string } | { ok: false; grund: string }> {
+  const { spawnSync } = await import("node:child_process");
+  const { fileURLToPath } = await import("node:url");
+  const wurzel = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+  const git = (...a: string[]) => spawnSync("git", a, { cwd: wurzel, encoding: "utf8", timeout: 60_000 });
+  const schmutz = git("status", "--porcelain", "--untracked-files=no", "--", "server", "shared", "scripts/angebot-kapital-anlegen.ts");
+  if (schmutz.status !== 0) return { ok: false, grund: `git status ging nicht: ${String(schmutz.stderr || schmutz.error?.message || "?").trim().slice(0, 120)}` };
+  if (schmutz.stdout.trim()) return { ok: false, grund: "dieser Arbeitsstand hat ungespeicherte Änderungen in server/, shared/ oder diesem Skript" };
+  const head = git("rev-parse", "HEAD").stdout.trim();
+  if (!/^[0-9a-f]{40}$/.test(head)) return { ok: false, grund: "HEAD dieses Arbeitsstands ist nicht lesbar" };
+  const { fiaonBaseUrl } = await import("../server/fiaon-base-url");
+  const adresse = `${fiaonBaseUrl()}/api/portal/health`;
+  let sha = "";
+  try {
+    const r = await fetch(`${adresse}?t=${Date.now()}`, { headers: { "cache-control": "no-cache" }, signal: AbortSignal.timeout(15_000) });
+    const j = (await r.json().catch(() => null)) as { build?: { gitSha?: unknown } } | null;
+    sha = String(j?.build?.gitSha ?? "").trim();
+  } catch (e) { return { ok: false, grund: `${adresse} antwortet nicht: ${e instanceof Error ? e.message : String(e)}` }; }
+  if (!/^[0-9a-f]{7,40}$/i.test(sha)) return { ok: false, grund: `${adresse} meldet keinen Stand (build.gitSha fehlt)` };
+  git("fetch", "--quiet", "origin"); // scheitert es, kann der Stand der Produktion trotzdem schon hier sein
+  const r = git("merge-base", "--is-ancestor", head, sha);
+  if (r.status === 0) return { ok: true, sha };
+  if (r.status === 1) return { ok: false, grund: `sie läuft auf ${sha}, dieser Stand (${head.slice(0, 8)}) steckt dort noch nicht` };
+  return { ok: false, grund: `der Produktionsstand ${sha} ist in diesem Arbeitsstand unbekannt (git fetch?)` };
 }

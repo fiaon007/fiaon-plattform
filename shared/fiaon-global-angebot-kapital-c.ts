@@ -94,7 +94,7 @@ import { GLOBAL_KAPITAL_FREI, globalAgentVertrag } from "./fiaon-global";
 import { angebotStaatFehler, angebotStaatTexte, staatName, staatInfo, neuesAngebotParameter } from "./fiaon-global-bundesstaaten";
 import { BEFUGNISSE_TITEL, befugnisseAbsaetze } from "./fiaon-global-befugnisse";
 import { ANGEBOT_PFLICHTHINWEIS, ANGEBOT_ANSPRECHPARTNER, type AngebotAbsatz, type AngebotZiffer } from "./fiaon-global-angebot";
-import { zahlwort } from "./fiaon-global-angebot-firma";
+import { zahlwort, plusTageIso, tageZwischen } from "./fiaon-global-angebot-firma";
 import { escHtml, BEGLEIT_LLC_TEXTE, llcWahlPruefen, type BegleitLlcWahl } from "./fiaon-global-angebot-begleit";
 import { globalWiderrufsbelehrung } from "./fiaon-global-widerruf";
 import type { FirmaAnnahmeTexte, FirmaPhase, FirmaUnterschriftEingabe } from "./fiaon-global-angebot-firma-typen";
@@ -266,6 +266,12 @@ export interface KapitalCParameter {
    * „buergschaft“, erst nach Übernahme UND Bürgschaft. Fehlt er (Bestand): alles wie bisher.
    */
   bestand?: KapitalCBestand;
+  /**
+   * E-540 (Justin 01.12.2026): Prüfvorbehalt — der Kunde erteilt den Auftrag (Unterschrift und Knopf), der Vertrag kommt erst mit
+   * unserer Annahme zustande (Status „eingereicht“, Annahme im Chefbüro binnen sieben Tagen). Nur ein echtes true schaltet; fehlt der
+   * Schlüssel, bleibt jeder Text wie bisher. Für eingereichte und angenommene Zeilen zählt NUR schalter.pruefung (kapitalCDatenAus).
+   */
+  pruefVorbehalt?: true;
 }
 /**
  * E-506: die bestehende Gesellschaft des Kunden. Name, Bundesstaat, Registernummer und Eintragungstag stehen im Vertrag (Ziffer 2);
@@ -461,7 +467,8 @@ export interface KapitalCDaten {
  * dann nur mit Fast-Track verlangt. Bestand: immer true.
  */
 export interface KapitalCWahl { llc: BegleitLlcWahl; laufzeitJahre: number; sofortBeginn: boolean; fastTrack?: boolean }
-export interface KapitalCAnnahmeVermerk { am: Date; ip: string; userAgent: string; hash: string; wahl: KapitalCWahl; unterschrift: KapitalUnterschriftVermerk }
+/** E-540: `fiaon` = die Annahme durch FIAON (nur mit Prüfvorbehalt) — steht im Vermerk, NICHT in der Prüfsumme. */
+export interface KapitalCAnnahmeVermerk { am: Date; ip: string; userAgent: string; hash: string; wahl: KapitalCWahl; unterschrift: KapitalUnterschriftVermerk; fiaon?: { am: Date } }
 export interface KapitalCAnnahmeEingabe {
   textHash: string;
   llc: BegleitLlcWahl;
@@ -704,8 +711,11 @@ export function kapitalCLaufzeitSatz(par: KapitalCParameter, jahre: number): str
 // Der Prüfstand lässt „Garantie“ nur als Hauptwort an dieser Garantie stehen; „garantiert/garantieren“ bleibt überall rot.
 // ═══════════════════════════════════════════════════════════════════════════
 export const KAPITAL_C_GARANTIE_NAME = "Geld-zurück-Garantie";
-export function kapitalCGarantie(par: Pick<KapitalCParameter, "garantieWochen" | "erstattungTage" | "zielWochen" | "betragCents"> & Partial<Pick<KapitalCParameter, "datenVomKunden" | "fastTrackWahl" | "bestand" | "tempoFassung">>) {
+export function kapitalCGarantie(par: Pick<KapitalCParameter, "garantieWochen" | "erstattungTage" | "zielWochen" | "betragCents"> & Partial<Pick<KapitalCParameter, "datenVomKunden" | "fastTrackWahl" | "bestand" | "tempoFassung" | "pruefVorbehalt">>) {
   const w = zahlwort(par.garantieWochen); const t = zahlwort(par.erstattungTage); const z = zahlwort(par.zielWochen);
+  // E-540: mit Prüfvorbehalt läuft die Frist ab unserer Auftragsbestätigung (Ziffer 9 Absatz 1) — ohne Schalter wortgleich.
+  const ab = par.pruefVorbehalt ? "ab unserer Auftragsbestätigung" : "ab Ihrem Auftrag";
+  const abA = par.pruefVorbehalt ? "ab unserer Auftragsbestätigung" : "ab Auftragserteilung";
   // E-512: erweitertes Ruhen (Mitwirkung auf Bitte, Behörden und Register, höhere Gewalt) — nur ab Tempo-Fassung „E-512“;
   // „E-487“ und leer (so angenommen) bleiben wortgleich.
   const R = kapitalCRuhenErweitert(par);
@@ -720,17 +730,17 @@ export function kapitalCGarantie(par: Pick<KapitalCParameter, "garantieWochen" |
     vertrag: `${KAPITAL_C_GARANTIE_NAME}: Wird der Gesellschaft die Finanzierung nach Absatz 1 und 2 nicht binnen ${w} Wochen ab Auftragserteilung ausgezahlt, erstattet FIAON dem Auftraggeber alles, was er bis dahin an FIAON gezahlt hat (Ziffer 6 Absatz 1 und 2), binnen ${t} Tagen nach Fristende; noch nicht gezahlte Vergütungen entfallen. ${par.bestand ? "Die Gesellschaft bleibt dem Auftraggeber; ihre US-Meldepflichten nach Ziffer 8 bestehen fort." : "Die Gesellschaft bleibt dem Auftraggeber; auf seinen Wunsch löst FIAON sie dann auf und trägt die Kosten dafür; bis dahin bestehen ihre US-Meldepflichten nach Ziffer 8 fort."}`,
     karte: `${KAPITAL_C_GARANTIE_NAME}: Kommt die Auszahlung nicht binnen ${w} Wochen, erhalten Sie alles zurück, was Sie an uns gezahlt haben.${R ? " Wartezeiten bei Behörden und auf Ihre Unterlagen zählen nicht mit." : ""}`,
     ziel: par.fastTrackWahl ? `Mit Fast-Track ist unser Ziel die Auszahlung in Woche ${z}.` : `Unser Ziel ist die Auszahlung in Woche ${z}.`,
-    seite: `Kommt die Auszahlung nicht binnen ${w} Wochen ab Ihrem Auftrag, erstatten wir Ihnen alles, was Sie an uns gezahlt haben — binnen ${t} Tagen.${R ? " Nicht mitgezählt werden die Tage, an denen wir auf eine Behörde oder auf Unterlagen von Ihnen warten (Ziffer 4)." : ""}`,
+    seite: `Kommt die Auszahlung nicht binnen ${w} Wochen ${ab}, erstatten wir Ihnen alles, was Sie an uns gezahlt haben — binnen ${t} Tagen.${R ? " Nicht mitgezählt werden die Tage, an denen wir auf eine Behörde oder auf Unterlagen von Ihnen warten (Ziffer 4)." : ""}`,
     uebersicht: R
-      ? `Kommt die Auszahlung nicht binnen ${w} Wochen ab Auftragserteilung, erhalten Sie alles Gezahlte zurück — binnen ${t} Tagen; Wartezeiten bei Behörden und auf Ihre Unterlagen zählen nicht mit`
-      : `Kommt die Auszahlung nicht binnen ${w} Wochen ab Auftragserteilung, erhalten Sie alles Gezahlte zurück — binnen ${t} Tagen`,
+      ? `Kommt die Auszahlung nicht binnen ${w} Wochen ${abA}, erhalten Sie alles Gezahlte zurück — binnen ${t} Tagen; Wartezeiten bei Behörden und auf Ihre Unterlagen zählen nicht mit`
+      : `Kommt die Auszahlung nicht binnen ${w} Wochen ${abA}, erhalten Sie alles Gezahlte zurück — binnen ${t} Tagen`,
     frage: R
       ? `Dann erstatten wir Ihnen alles, was Sie an uns gezahlt haben — binnen ${t} Tagen nach Ablauf der ${w} Wochen. Nicht mitgezählt werden die Tage, an denen wir auf eine Behörde (etwa die US-Steuerbehörde) oder auf Unterlagen und Antworten von Ihnen warten. So steht es als ${KAPITAL_C_GARANTIE_NAME} in Ziffer 4 Ihres Vertrags.`
       : `Dann erstatten wir Ihnen alles, was Sie an uns gezahlt haben — binnen ${t} Tagen nach Ablauf der ${w} Wochen. So steht es als ${KAPITAL_C_GARANTIE_NAME} in Ziffer 4 Ihres Vertrags.`,
     /** Die Garantie mit ihren Ruhensgründen in einem Satz — für die Informationen vor Vertragsschluss (Art. 246a § 1 EGBGB). */
     info: R
-      ? `Kommt die Auszahlung nicht binnen ${w} Wochen ab Ihrem Auftrag, erstatten wir Ihnen alles Gezahlte binnen ${t} Tagen. Die Frist ruht, solange ${bezahlt}${pass}, solange wir auf Unterlagen, Angaben, Unterschriften oder Antworten warten, um die wir oder die Bank Sie in Textform gebeten haben (bis zum Eingang), solange ein Antrag bei einer Behörde oder einem Register — ${behoerdeBsp} — eingereicht und noch nicht beschieden ist, bei höherer Gewalt und solange Ihrer Gesellschaft ein Angebot zu den Bedingungen nach Ziffer 4 ohne weitere Sicherheiten oder Kosten für Sie zur Annahme vorliegt; lehnt sie ein solches Angebot ab oder lässt sie es verfallen, entfällt die Geld-zurück-Garantie (Ziffer 4).`
-      : `Kommt die Auszahlung nicht binnen ${w} Wochen ab Ihrem Auftrag, erstatten wir Ihnen alles Gezahlte binnen ${t} Tagen. Die Frist ruht nur, solange ${bezahlt}${pass}, für die Tage, um die Sie die Frist für von der Bank angeforderte Unterlagen überschreiten, und solange Ihrer Gesellschaft ein Angebot zu den Bedingungen nach Ziffer 4 ohne weitere Sicherheiten oder Kosten für Sie zur Annahme vorliegt; lehnt sie ein solches Angebot ab oder lässt sie es verfallen, entfällt die Geld-zurück-Garantie (Ziffer 4).`,
+      ? `Kommt die Auszahlung nicht binnen ${w} Wochen ${ab}, erstatten wir Ihnen alles Gezahlte binnen ${t} Tagen. Die Frist ruht, solange ${bezahlt}${pass}, solange wir auf Unterlagen, Angaben, Unterschriften oder Antworten warten, um die wir oder die Bank Sie in Textform gebeten haben (bis zum Eingang), solange ein Antrag bei einer Behörde oder einem Register — ${behoerdeBsp} — eingereicht und noch nicht beschieden ist, bei höherer Gewalt und solange Ihrer Gesellschaft ein Angebot zu den Bedingungen nach Ziffer 4 ohne weitere Sicherheiten oder Kosten für Sie zur Annahme vorliegt; lehnt sie ein solches Angebot ab oder lässt sie es verfallen, entfällt die Geld-zurück-Garantie (Ziffer 4).`
+      : `Kommt die Auszahlung nicht binnen ${w} Wochen ${ab}, erstatten wir Ihnen alles Gezahlte binnen ${t} Tagen. Die Frist ruht nur, solange ${bezahlt}${pass}, für die Tage, um die Sie die Frist für von der Bank angeforderte Unterlagen überschreiten, und solange Ihrer Gesellschaft ein Angebot zu den Bedingungen nach Ziffer 4 ohne weitere Sicherheiten oder Kosten für Sie zur Annahme vorliegt; lehnt sie ein solches Angebot ab oder lässt sie es verfallen, entfällt die Geld-zurück-Garantie (Ziffer 4).`,
   };
 }
 
@@ -1068,7 +1078,7 @@ export function kapitalCZiffern(d: KapitalCDaten, opt: KapitalCDarstellung = {})
   const mitwirkung1 = DK
     ? [p(`${unterlagen.length ? `Bei Vertragsschluss liegen FIAON vor: ${unterlagen.join(", ")}. ` : ""}Seinen gültigen Reisepass lädt der Auftraggeber binnen sieben Tagen nach Vertragsschluss zur Identifizierung hoch — auf seiner Angebotsseite oder in seinem Kundenbereich „Mein Auftrag“. Mit Anmeldungen und Anträgen beginnt FIAON erst, wenn er vorliegt.`)]
     : unterlagen.length ? [liste(unterlagen, "Folgende Unterlagen des Auftraggebers liegen FIAON bei Vertragsschluss vor:")] : [p("Der Auftraggeber stellt FIAON binnen sieben Tagen nach der Annahme eine Farbkopie seines Reisepasses und einen Adressnachweis bereit.")];
-  return [
+  const ziffern: AngebotZiffer[] = [
     { nr: 1, titel: "Vertragsparteien und Gegenstand", absaetze: [
       p(`Vertragsparteien sind die ${FIAON_FIRMA.name}, ${FIAON_FIRMA.strasse}, ${FIAON_FIRMA.ortZeile}, ${FIAON_FIRMA.land}, eingetragen im ${FIAON_FIRMA.register} unter Nr. ${FIAON_FIRMA.companyNo}, vertreten durch ${FIAON_FIRMA.director}, Director (nachfolgend „FIAON“), und ${kapitalCKundeZeile(k, opt)} (nachfolgend „Auftraggeber“).`),
       p(BT ? BT.gegenstand : `Gegenstand sind die Gründung einer US-Gesellschaft (Ziffer 2), ihre Ausstattung mit Konto und Karten (Ziffer 3), die Begleitung bis zur Finanzierung mit ${KAPITAL_C_GARANTIE_NAME} (Ziffer 4) und die Bürgschaft der US-Partnergesellschaft von FIAON (Ziffer 5). Die Gesellschaft gehört allein dem Auftraggeber; FIAON erwirbt an ihr keine Anteile. Der Auftraggeber schließt diesen Vertrag als Verbraucher.`),
@@ -1165,6 +1175,8 @@ export function kapitalCZiffern(d: KapitalCDaten, opt: KapitalCDarstellung = {})
       p("Änderungen und Ergänzungen bedürfen der Textform. Es gilt das Recht der Bundesrepublik Deutschland unter Ausschluss des UN-Kaufrechts; diese Rechtswahl gilt nur, soweit dem Auftraggeber dadurch nicht der Schutz der zwingenden Bestimmungen des Staates seines gewöhnlichen Aufenthalts entzogen wird. FIAON ist weder bereit noch verpflichtet, an Streitbeilegungsverfahren vor einer Verbraucherschlichtungsstelle teilzunehmen. Sollten einzelne Bestimmungen unwirksam sein oder werden, bleibt die Gültigkeit im Übrigen unberührt; an die Stelle der unwirksamen Bestimmung treten die gesetzlichen Vorschriften."),
     ] },
   ];
+  // E-540: mit Prüfvorbehalt läuft das fertige Ergebnis durch die Nachbearbeitung — ohne Schalter bleibt jeder Absatz wortgleich.
+  return par.pruefVorbehalt ? kapitalCPruefZiffern(ziffern) : ziffern;
 }
 
 // ── HTML des Vertrags (dieselbe Gestalt wie Fassung A/B: gv-Klassen aus GLOBAL_VERTRAG_CSS/ANGEBOT_VERTRAG_CSS) ──
@@ -1202,6 +1214,8 @@ function unterschriftHtml(u: KapitalUnterschriftVermerk): string {
   return `${zeichen}<span class="gv-leise" style="font-size:8pt">Unterschrift (${art})</span>`;
 }
 function annahmeBlock(d: KapitalCDaten, a: KapitalCAnnahmeVermerk | null): string {
+  // E-540: mit Prüfvorbehalt ein eigener Block (Auftrags- und Annahmevermerk) — ohne Schalter bleibt dieser Code Zeichen für Zeichen.
+  if (d.parameter.pruefVorbehalt) return annahmeBlockPruef(d, a);
   const name = kapitalCName(d.kunde);
   const fiaon = `<div class="sig-col"><div class="gv-sig-kopf">Für FIAON</div><div class="gv-sig-feld"><span class="gv-leise">Angebot der ${escHtml(FIAON_FIRMA.name)}, vertreten durch ${escHtml(FIAON_FIRMA.director)}, Director</span></div><div class="sig-line">${escHtml(FIAON_FIRMA.name)}</div></div>`;
   const buergin = `<div class="sig-col"><div class="gv-sig-kopf">Für die Bürgin (Ziffer 5)</div><div class="gv-sig-feld"><span class="gv-leise">Beitritt der ${escHtml(d.buergin.name)}, vertreten durch ${escHtml(d.buergin.vertreter)}, ${escHtml(d.buergin.funktion)}</span></div><div class="sig-line">${escHtml(d.buergin.name)}</div></div>`;
@@ -1388,7 +1402,7 @@ export function kapitalCSeite(d: KapitalCDaten, token?: string): KapitalCSeite {
   const ziel = zahlwort(par.zielWochen);
   // E-506: bestehende Gesellschaft — null ohne parameter.bestand (dann bleibt die Seite byte-gleich).
   const BT = kapitalCBestandTexte(d);
-  return {
+  const seite: KapitalCSeite = {
     auftakt: {
       auge: "FIAON Global · Persönlich für Sie",
       gruss: `Willkommen, ${kapitalCGruss(k)}.`,
@@ -1606,6 +1620,8 @@ export function kapitalCSeite(d: KapitalCDaten, token?: string): KapitalCSeite {
     // E-506: nur mit bestehender Gesellschaft.
     ...(BT ? { bestand: BT.block } : {}),
   };
+  // E-540: mit Prüfvorbehalt läuft die fertige Seite durch die Nachbearbeitung — ohne Schalter bleibt jeder Text wortgleich.
+  return par.pruefVorbehalt ? kapitalCPruefSeite(seite, d) : seite;
 }
 
 // ═══════════════════════════════════════════════════════════════════════════
@@ -1634,7 +1650,7 @@ export function kapitalCBestellUebersicht(d: KapitalCDaten, laufzeitJahre: numbe
     : `sofort mit Ihrem Zahlungseingang — auf Ihren ausdrücklichen Wunsch vor Ablauf der Widerrufsfrist${fastTrack === true ? mitFastTrack : fastTrack === false ? `; Ihre Gesellschaft, EIN und ITIN in ${KAPITAL_C_TEMPO.ohne}` : ", mit und ohne Fast-Track"}`;
   // E-474: Solange der Kunde seine Anschrift noch nicht eingetragen hat (datenVomKunden), steht hier nur der Name mit dem Hinweis.
   const auftraggeber = k.strasse ? `${kapitalCName(k)}, ${k.strasse}, ${k.plz}${NB}${k.ort}` : `${kapitalCName(k)} — Geburtsdatum und Anschrift bitte oben eintragen`;
-  return {
+  const u = {
     titel: "Ihr Auftrag im Überblick",
     zeilen: [
       // Postleitzahlen und Orte bleiben zusammen (geschütztes Leerzeichen, Runde 2).
@@ -1655,6 +1671,8 @@ export function kapitalCBestellUebersicht(d: KapitalCDaten, laufzeitJahre: numbe
       { label: "Widerruf", wert: "vierzehn Tage, Belehrung und Muster-Widerrufsformular in der Anlage" },
     ],
   };
+  // E-540: mit Prüfvorbehalt die Zeilen zum Vertragsschluss (§ 312j Abs. 2 BGB) — ohne Schalter wortgleich (auch uebersichtJe).
+  return par.pruefVorbehalt ? kapitalCPruefUebersicht(u) : u;
 }
 /** Die Zeile „Laufzeit der Finanzierung“ der Übersicht — eine Quelle für Server (Vorschlag) und Seite (Wahl des Kunden). */
 export const KAPITAL_C_LAUFZEIT_LABEL = "Laufzeit der Finanzierung";
@@ -1694,7 +1712,7 @@ export function kapitalCAnnahmeTexte(d: KapitalCDaten): KapitalCAnnahmeTexte {
   const FT = par.fastTrackWahl; const DK = par.datenVomKunden;
   const zahlweg = par.zahlungszielTage > 0 ? `per Überweisung ${kapitalCZahlbar(par.zahlungszielTage)}` : "sofort per Überweisung";
   const BT = kapitalCBestandTexte(d);
-  return {
+  const t: KapitalCAnnahmeTexte = {
     auge: "Ihr Auftrag",
     titel: "Auftrag erteilen",
     sub: BT ? BT.annahmeSub : FT || DK ? `${DK ? "Ihre Angaben, " : ""}Laufzeit, Name, ${FT ? "Ihre Wahl zum Fast-Track, ein Haken" : "ein Haken"} und Ihre Unterschrift — dann ist alles auf dem Weg.` : "Laufzeit, Name, ein Haken und Ihre Unterschrift — dann ist alles auf dem Weg.",
@@ -1728,6 +1746,8 @@ export function kapitalCAnnahmeTexte(d: KapitalCDaten): KapitalCAnnahmeTexte {
     } : {}),
     ...(DK ? { angabenFehlen: KAPITAL_C_ANNAHME.angabenFehlen } : {}),
   };
+  // E-540: mit Prüfvorbehalt „Auftrag erteilen“ statt „annehmen“ — ohne Schalter wortgleich.
+  return par.pruefVorbehalt ? kapitalCPruefAnnahmeTexte(t, d) : t;
 }
 export const KAPITAL_C_ANNAHME = {
   fehltLaufzeit: "Bitte wählen Sie Ihre Laufzeit.",
@@ -1801,15 +1821,569 @@ export const KAPITAL_C_BESTAETIGUNG = {
  * Tempo-Fassung aus den Parametern (kapitalCDatenAus), die Reisepass-Bitte nur mit Angaben vom Kunden und fehlendem Pass.
  */
 export function kapitalCBestaetigungAbsaetze(d: { kunde: Pick<KapitalCKunde, "anrede" | "vorname" | "nachname">; parameter: Pick<KapitalCParameter, "fastTrackWahl" | "datenVomKunden" | "tempoFassung"> & Partial<Pick<KapitalCParameter, "bestand">> },
-  ein: { wahl: { fastTrack?: boolean } | null; angenommen: string; llc: string; reisepassFehlt: boolean }): string[] {
+  ein: { wahl: { fastTrack?: boolean } | null; angenommen: string; llc: string; reisepassFehlt: boolean;
+    /** E-540: Prüfvorbehalt — der Tag des Auftrags (TT.MM.JJJJ); dann IST diese Mail unsere Annahme. Fehlt er: wortgleich wie bisher. */
+    pruefEingegangen?: string;
+    /** E-540 (Rückfall): angenommen mit dem unterschriebenen PDF — der Anhang trägt dann keinen Annahmevermerk. */
+    pruefRueckfall?: boolean }): string[] {
   const par = d.parameter;
-  return KAPITAL_C_BESTAETIGUNG.absaetze({
+  const absaetze = KAPITAL_C_BESTAETIGUNG.absaetze({
     anrede: kapitalCAnrede(d.kunde), angenommen: ein.angenommen, llc: ein.llc,
     ...(par.fastTrackWahl ? { fastTrack: kapitalCMitFastTrack(par, ein.wahl) } : {}),
     ...(par.datenVomKunden && ein.reisepassFehlt ? { reisepass: true } : {}),
     tempoFassung: par.tempoFassung,
     ...(par.bestand ? { bestand: true } : {}),
   });
+  if (!ein.pruefEingegangen) return absaetze;
+  // E-540: Absatz 1 ist die Annahme (§ 312f Abs. 2 BGB, Ziffer 9 Absatz 1), Absatz 2 nennt Auftrag und Annahme im Anhang.
+  const B = KAPITAL_C_PRUEFUNG.bestaetigung;
+  return absaetze.map((a, i) => (i === 0 ? B.absatz1({ anrede: kapitalCAnrede(d.kunde), eingegangen: ein.pruefEingegangen!, llc: ein.llc })
+    : i === 1 ? a.split(B.anhangAlt).join(ein.pruefRueckfall ? B.anhangRueckfall : B.anhang) : a));
+}
+
+// ═══════════════════════════════════════════════════════════════════════════
+// E-540 (Justin 01.12.2026): DER PRÜFVORBEHALT — alle Texte und Regeln an EINER Stelle
+// „Ich möchte, dass er seine Höhe, Laufzeit und co wählt, alles fertig macht, unterschreibt — aber der Vertrag wird nicht direkt
+// angenommen, sondern durch uns geprüft; erst wenn wir annehmen, ist er aktiv.“
+//   · Nur mit parameter.pruefVorbehalt — ohne Schalter bleibt jeder Text wortgleich. Muster „Nachbearbeitung“: Der heutige Text-Code
+//     bleibt unberührt, nur das fertige Ergebnis läuft durch kapitalCPruef… (Grundlinien 10a/12a bleiben grün).
+//   · Der Klick des Kunden ist ein verbindliches Angebot (Auftragserteilung, Status „eingereicht“). Der Vertrag kommt mit dem ZUGANG
+//     unserer Auftragsbestätigung zustande (§§ 130, 148 BGB, Ziffer 9 Absatz 1). Bindung: Berliner Eingangstag + sieben Tage.
+//   · Prüftexte nie an Ort und Stelle ändern — eine neue Fassung bekommt einen eigenen Wert (schalter.pruefung.fassung).
+// ═══════════════════════════════════════════════════════════════════════════
+export const KAPITAL_C_BINDUNG_TAGE = 7;
+export const KAPITAL_C_PRUEF_FASSUNG = "E-540";
+/** E-540 (Kritik): ab dieser Berliner Uhrzeit am letzten Tag warnt das Chefbüro — eine Mail am späten Abend geht womöglich erst morgen zu. */
+export const KAPITAL_C_SPAET_AB_MINUTEN = 20 * 60;
+/** Was schalter.pruefung festhält: Eingang, Bindung, Marken der Läufe, Ergebnis — ohne neue Spalte (immer echtes jsonb, E-238). */
+export interface KapitalCPruefung {
+  fassung: string;
+  /** ISO-Zeit des Eingangs (= schalter.unterschrift.am) */
+  eingereichtAm: string;
+  /** Berliner Tag, bis zu dem der Kunde gebunden ist (Eingangstag + sieben, §§ 187 Abs. 1, 188 Abs. 1 BGB) */
+  bindungBis: string;
+  ergebnis?: "angenommen" | "abgelehnt" | "verfallen";
+  am?: string; von?: string; grund?: string;
+  /** Ablehnung: Häkchen „Kunde per E-Mail informieren“, wann die Mitteilung raus ist — oder warum nicht */
+  mitteilen?: boolean; mitgeteiltAm?: string; mitteilungFehler?: string;
+  /** Kritik: angenommen mit dem unterschriebenen PDF (Prüfsumme wich ab oder das PDF mit Annahmevermerk scheiterte) — der Grund */
+  rueckfall?: string;
+  /** Eingangsbestätigung (§ 312i BGB): Marke, Versuche, letzter Fehler, Zustellung laut Brevo */
+  eingangMailAm?: string; eingangVersuche?: number; eingangFehler?: string; eingangZustellung?: string; eingangZustellungGrund?: string;
+  /** Marken der Nacharbeit und des Stundenlaufs (je genau einmal, atomar gesetzt) */
+  aufgabeAm?: string; pruefMailAm?: string; pruefMailVersuche?: number; erinnertZweiTageAm?: string; erinnertLetzterTagAm?: string;
+  /** Nach der Annahme: die Prüfung „kam die Auftragsbestätigung bis zum Ende der Bindung an?“ ist gelaufen — und ggf. die Aufgabe dazu */
+  zugangGeprueftAm?: string; zuSpaetAm?: string;
+  /** Kritik: die E-Mail-Adresse des Auftraggebers wurde im Chefbüro korrigiert (steht nicht im Vertragstext) */
+  emailKorrigiertAm?: string;
+}
+/** Der Prüfvermerk aus schalter (schon entpackt) — oder null. Prüft Eingang (ISO-Zeit) und Bindung (ISO-Tag), sonst nichts. */
+export function kapitalCPruefungAus(schalter: unknown): KapitalCPruefung | null {
+  const s = schalter && typeof schalter === "object" && !Array.isArray(schalter) ? (schalter as Record<string, unknown>) : null;
+  const p = s?.pruefung;
+  if (!p || typeof p !== "object" || Array.isArray(p)) return null;
+  const o = p as Record<string, unknown>;
+  const eingereichtAm = typeof o.eingereichtAm === "string" ? o.eingereichtAm : "";
+  const bindungBis = typeof o.bindungBis === "string" ? o.bindungBis : "";
+  if (!/^\d{4}-\d{2}-\d{2}T/.test(eingereichtAm) || !Number.isFinite(Date.parse(eingereichtAm)) || !/^\d{4}-\d{2}-\d{2}$/.test(bindungBis)) return null;
+  return { ...o, fassung: typeof o.fassung === "string" && o.fassung ? o.fassung : KAPITAL_C_PRUEF_FASSUNG, eingereichtAm, bindungBis } as KapitalCPruefung;
+}
+/** Berliner Zeit nur über formatToParts (Hausregel, Zeit-Falle 01.09.2026). */
+function berlinTeile(zeit: string | Date): Record<string, string> {
+  const teile = new Intl.DateTimeFormat("de-DE", { timeZone: "Europe/Berlin", year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hourCycle: "h23" })
+    .formatToParts(zeit instanceof Date ? zeit : new Date(zeit));
+  const aus: Record<string, string> = {};
+  for (const t of teile) aus[t.type] = t.value;
+  if (aus.hour === "24") aus.hour = "00";
+  return aus;
+}
+/** „2026-12-01“ — der Berliner Kalendertag eines Zeitpunkts. */
+export function kapitalCBerlinTag(zeit: string | Date): string { const t = berlinTeile(zeit); return `${t.year}-${t.month}-${t.day}`; }
+/** Minuten seit Mitternacht in Berlin. */
+export function kapitalCBerlinMinuten(zeit: Date = new Date()): number { const t = berlinTeile(zeit); return Number(t.hour) * 60 + Number(t.minute); }
+/** „01.12.2026“ */
+export function kapitalCBerlinDatum(zeit: string | Date): string { const t = berlinTeile(zeit); return `${t.day}.${t.month}.${t.year}`; }
+/** „01.12.2026 um 14:05 Uhr“ */
+export function kapitalCBerlinZeit(zeit: string | Date): string { const t = berlinTeile(zeit); return `${t.day}.${t.month}.${t.year} um ${t.hour}:${t.minute} Uhr`; }
+/** „01.12.2026 14:05“ (Chefbüro) */
+export function kapitalCBerlinStempel(zeit: string | Date): string { const t = berlinTeile(zeit); return `${t.day}.${t.month}.${t.year} ${t.hour}:${t.minute}`; }
+/** Bis zu diesem Berliner Tag ist der Kunde gebunden: Eingangstag + sieben (§ 187 Abs. 1: der Eingangstag zählt nicht mit). */
+export function kapitalCBindungBis(eingereichtAm: string): string {
+  return plusTageIso(kapitalCBerlinTag(eingereichtAm), KAPITAL_C_BINDUNG_TAGE);
+}
+/** Ganze Tage bis zum Ende der Bindung (0 = heute letzter Tag, negativ = vorbei). */
+export function kapitalCBindungRest(heute: string, bindungBis: string): number { return tageZwischen(heute, bindungBis); }
+/**
+ * Darf das Chefbüro annehmen oder ablehnen? null = frei, sonst der Grund. EINE reine Funktion für Liste, Route und Prüfstand.
+ * Kritik (Prüfsumme): Weicht der Vertragstext von der Unterschrift ab, sperrt das NICHT mehr — angenommen wird dann genau der
+ * unterschriebene Auftrag (PDF unverändert), das Chefbüro bekommt einen Hinweis. `minuten` (Berlin) für die Warnung am letzten Abend.
+ */
+export function kapitalCEntscheidungPruefen(e: { status: string; pruefung: KapitalCPruefung | null; heute: string; hashGleich: boolean; minuten?: number }): { annehmen: string | null; ablehnen: string | null; hinweis: string | null } {
+  const C = KAPITAL_C_PRUEFUNG.chef;
+  if (e.status !== "eingereicht" || !e.pruefung) return { annehmen: C.nurEingereichtAnnehmen, ablehnen: C.nurEingereichtAblehnen, hinweis: null };
+  const bis = e.pruefung.bindungBis;
+  if (e.heute > bis) return { annehmen: C.bindungVorbei(kapitalTag(bis)), ablehnen: null, hinweis: null };
+  const hinweise: string[] = [];
+  if (!e.hashGleich) hinweise.push(C.textGeaendert);
+  if (e.heute === bis) hinweise.push(e.minuten != null && e.minuten >= KAPITAL_C_SPAET_AB_MINUTEN ? C.letzterTagAbend : C.letzterTag);
+  return { annehmen: null, ablehnen: null, hinweis: hinweise.length ? hinweise.join(" ") : null };
+}
+/** Die Eingangsansicht nach dem Klick (Kundenseite, Texte 4.4) — Daten, „So geht es weiter“, Hinweis, Name der Datei. */
+export interface KapitalCEingangSicht { daten: { label: string; wert: string }[]; schritteTitel: string; schritte: { titel: string; text: string }[]; hinweis: string; datei: string }
+export function kapitalCEingangSicht(e: { parameter: KapitalCParameter; wahl: { laufzeitJahre: number; fastTrack?: boolean } | null; eingereichtAm: string | null; bindungBis: string | null }): KapitalCEingangSicht {
+  const E = KAPITAL_C_PRUEFUNG.eingang; const par = e.parameter;
+  const ft = kapitalCMitFastTrack(par, e.wahl);
+  const plan = e.wahl && kapitalCLaufzeitGueltig(e.wahl.laufzeitJahre, par) ? kapitalCPlan(par, e.wahl.laufzeitJahre) : null;
+  return {
+    daten: [
+      ...(e.eingereichtAm ? [{ label: E.labels.eingegangen, wert: kapitalCBerlinZeit(e.eingereichtAm) }] : []),
+      { label: E.labels.finanzierung, wert: `${kapitalCEur(par.betragCents)} · ${kapitalCUngefaehr(kapitalCUsd(kapitalCRahmenUsd(par)))}` },
+      ...(plan ? [{ label: KAPITAL_C_LAUFZEIT_LABEL, wert: `${zahlwort(plan.jahre)} Jahre · Monatsrate ${kapitalCEurCent(plan.monatsrateCents)} (Rechenbeispiel)` }] : []),
+      ...(par.fastTrackWahl ? [{ label: E.labels.fastTrack, wert: ft ? E.fastTrackJa : E.fastTrackNein }] : []),
+      { label: E.labels.faellig, wert: kapitalCEur(kapitalCHeuteCents(par, ft)) },
+    ],
+    schritteTitel: E.schritteTitel,
+    schritte: E.schritte(e.bindungBis ? kapitalCTagLang(e.bindungBis) : "", par.datenVomKunden),
+    hinweis: E.hinweis, datei: E.datei,
+  };
+}
+/** Die Texte des Schritts „Ihre Angaben“ — mit Prüfvorbehalt kommt der Reisepass erst nach unserer Auftragsbestätigung. */
+export type KapitalCAngabenTexte = Omit<typeof KAPITAL_C_ANGABEN, "sub"> & { sub: string };
+export function kapitalCAngabenTexte(par: Pick<KapitalCParameter, "pruefVorbehalt">): KapitalCAngabenTexte {
+  return par.pruefVorbehalt ? { ...KAPITAL_C_ANGABEN, sub: KAPITAL_C_PRUEFUNG.angabenSub } : KAPITAL_C_ANGABEN;
+}
+/** Die Eingangsbestätigung (§ 312i Abs. 1 Nr. 3 BGB, welcome@) — rein, der Server versendet sie (kapitalCEingangsbestaetigung). */
+export function kapitalCEingangMail(e: {
+  ref: string; kunde: Pick<KapitalCKunde, "anrede" | "vorname" | "nachname">; parameter: KapitalCParameter; wahl: { laufzeitJahre: number; fastTrack?: boolean } | null;
+  eingereichtAm: string; bindungBis: string; llc: string; ansprech: { name: string; telefon: string; email: string } | null;
+}): { betreff: string; preheader: string; titel: string; absaetze: string[]; daten: { label: string; wert: string }[]; knopf: string; anhang: string; fussnote: string } {
+  const M = KAPITAL_C_PRUEFUNG.eingangMail; const par = e.parameter;
+  const ft = kapitalCMitFastTrack(par, e.wahl);
+  const plan = e.wahl && kapitalCLaufzeitGueltig(e.wahl.laufzeitJahre, par) ? kapitalCPlan(par, e.wahl.laufzeitJahre) : null;
+  const eingegangen = kapitalCBerlinZeit(e.eingereichtAm);
+  return {
+    betreff: M.betreff(e.ref), preheader: M.preheader, titel: M.titel,
+    absaetze: M.absaetze({ anrede: kapitalCAnrede(e.kunde), eingegangen, llc: e.llc, laufzeit: plan ? `${zahlwort(plan.jahre)} Jahren` : "der gewählten Dauer", bis: kapitalCTagLang(e.bindungBis) }),
+    daten: [
+      { label: "Angebot", wert: e.ref },
+      { label: KAPITAL_C_PRUEFUNG.eingang.labels.eingegangen, wert: eingegangen },
+      { label: "Ihre Gesellschaft", wert: e.llc },
+      ...(plan ? [{ label: KAPITAL_C_LAUFZEIT_LABEL, wert: `${zahlwort(plan.jahre)} Jahre · Monatsrate ${kapitalCEurCent(plan.monatsrateCents)} (Rechenbeispiel)` }] : []),
+      { label: KAPITAL_C_PRUEFUNG.eingang.labels.faellig, wert: kapitalCEur(kapitalCHeuteCents(par, ft)) },
+    ],
+    knopf: M.knopf, anhang: M.anhang(e.ref),
+    fussnote: e.ansprech ? KAPITAL_C_ANNAHME.fertigFussMit(e.ansprech) : KAPITAL_C_ANNAHME.fertigFuss,
+  };
+}
+/** Die kurze, höfliche Mitteilung nach „Ablehnen“ (welcome@, ohne Grund) — rein; auch die Vorschau im Formular des Chefbüros. */
+export function kapitalCAblehnungMail(e: { ref: string; kunde: Pick<KapitalCKunde, "anrede" | "vorname" | "nachname">; eingereichtAm: string; ansprech: { name: string; telefon: string; email: string } | null }): { betreff: string; preheader: string; titel: string; absaetze: string[]; fussnote: string } {
+  const M = KAPITAL_C_PRUEFUNG.ablehnung;
+  return {
+    betreff: M.betreff(e.ref), preheader: M.preheader, titel: M.titel,
+    absaetze: M.absaetze({ anrede: kapitalCAnrede(e.kunde), datum: kapitalCBerlinDatum(e.eingereichtAm) }),
+    fussnote: e.ansprech ? KAPITAL_C_ANNAHME.fertigFussMit(e.ansprech) : KAPITAL_C_ANNAHME.fertigFuss,
+  };
+}
+/** Die kurze, höfliche Mitteilung beim Verfall (welcome@, automatisch, Justin 01.12.2026: der Kunde hört immer von uns) — rein. */
+export function kapitalCVerfallMail(e: { ref: string; kunde: Pick<KapitalCKunde, "anrede" | "vorname" | "nachname">; eingereichtAm: string; ansprech: { name: string; telefon: string; email: string } | null }): { betreff: string; preheader: string; titel: string; absaetze: string[]; fussnote: string } {
+  const M = KAPITAL_C_PRUEFUNG.verfallMail;
+  return {
+    betreff: M.betreff(e.ref), preheader: M.preheader, titel: M.titel,
+    absaetze: M.absaetze({ anrede: kapitalCAnrede(e.kunde), datum: kapitalCBerlinDatum(e.eingereichtAm) }),
+    fussnote: e.ansprech ? KAPITAL_C_ANNAHME.fertigFussMit(e.ansprech) : KAPITAL_C_ANNAHME.fertigFuss,
+  };
+}
+
+/** E-540 — alle neuen Texte (Plan Abschnitt 4, Korrekturen der Kritik vom 01.12.2026). Kunden gesiezt, intern geduzt. */
+export const KAPITAL_C_PRUEFUNG = {
+  fassung: KAPITAL_C_PRUEF_FASSUNG,
+  // ── Vertrag (zählt zur Prüfsumme) ──
+  vertrag: {
+    z9titel: "Zustandekommen, Laufzeit und Ende",
+    // Kritik: Es zählt der ZUGANG der Auftragsbestätigung binnen der Frist (§ 148 BGB) — so steht es jetzt auch im Text.
+    z9absatz1: `Mit seiner Unterschrift und dem Knopf „${KAPITAL_KNOPF}“ gibt der Auftraggeber ein verbindliches Angebot zum Abschluss dieses Vertrags ab (Auftragserteilung). An dieses Angebot ist er ${zahlwort(KAPITAL_C_BINDUNG_TAGE)} Tage ab seinem Eingang bei FIAON gebunden. FIAON bestätigt ihm den Eingang unverzüglich per E-Mail; diese Eingangsbestätigung ist noch keine Annahme. Der Vertrag kommt erst zustande, wenn FIAON das Angebot annimmt und dem Auftraggeber die Annahme per E-Mail mitteilt (Auftragsbestätigung). Fristen, die nach diesem Vertrag mit der Auftragserteilung beginnen, beginnen mit dem Zugang der Auftragsbestätigung. Geht dem Auftraggeber die Auftragsbestätigung nicht binnen ${zahlwort(KAPITAL_C_BINDUNG_TAGE)} Tagen nach Eingang seines Angebots zu oder lehnt FIAON das Angebot ab, ist er nicht mehr gebunden; Kosten entstehen ihm nicht. Sein Widerrufsrecht nach Ziffer 10 bleibt unberührt.`,
+    z9beginnAlt: "Der Vertrag beginnt mit der Annahme.",
+    z9beginnNeu: "Der Vertrag beginnt mit dem Zugang der Auftragsbestätigung.",
+    /** Wortlaut-Tausch im ganzen Vertrag, in dieser Reihenfolge (Plan 4.1). Die Widerrufsbelehrung (Anlage) bleibt wörtlich. */
+    tausch: [
+      ["FIAON stellt die Rechnung bei Annahme dieses Vertrags", "FIAON stellt die Rechnung mit der Auftragsbestätigung (Ziffer 9 Absatz 1)"],
+      ["erhält ihn nach der Annahme als PDF per E-Mail", "erhält ihn mit der Auftragsbestätigung als PDF per E-Mail"],
+      ["ab Auftragserteilung", "ab Zugang der Auftragsbestätigung"],
+      ["bei der Annahme", "bei der Auftragserteilung"],
+      ["vor der Annahme", "vor der Auftragserteilung"],
+      ["nach der Annahme", "nach Vertragsschluss"],
+      ["(Annahmevermerk)", "(Auftragsvermerk)"],
+    ] as readonly (readonly [string, string])[],
+  },
+  // ── Unterschriften und Vermerk (die Spalten ohne Vermerk zählen zur Prüfsumme, der Vermerk nicht) ──
+  vermerk: {
+    fiaonOffen: (director: string) => `Annahme durch die ${FIAON_FIRMA.name}, vertreten durch ${director}, Director — mit der Auftragsbestätigung per E-Mail (Ziffer 9 Absatz 1)`,
+    fiaonAngenommen: (director: string, tag: string) => `Angenommen durch die ${FIAON_FIRMA.name}, vertreten durch ${director}, Director, am ${tag} — Auftragsbestätigung per E-Mail (Ziffer 9 Absatz 1)`,
+    auftraggeberOffen: (mitWahl: boolean) => `Auftrag mit dem Knopf „${KAPITAL_KNOPF}“ — Laufzeit${mitWahl ? ", die Wahl zum Fast-Track" : ""} und Name der Gesellschaft stehen dann hier im Auftragsvermerk.`,
+    titel: "Auftragsvermerk",
+    titelAngenommen: "Auftrags- und Annahmevermerk",
+    erteilt: (zeit: string) => `Auftrag erteilt am ${zeit} mit dem Knopf „${KAPITAL_KNOPF}“.`,
+    ausstehend: "Annahme durch FIAON ausstehend — der Vertrag kommt erst mit der Auftragsbestätigung per E-Mail zustande (Ziffer 9 Absatz 1).",
+    angenommen: (zeit: string) => `Angenommen durch FIAON am ${zeit} — mitgeteilt mit der Auftragsbestätigung per E-Mail (Ziffer 9 Absatz 1).`,
+    // Kritik: der Betrag ist mit Vertragsschluss fällig (Ziffer 6), nicht mit dem Auftrag.
+    faellig: "fällig mit Vertragsschluss",
+    pdfFuss: " · Annahme durch FIAON ausstehend",
+  },
+  // ── Angebotsseite (Seitentexte, nicht in der Prüfsumme) ──
+  seite: {
+    zahlungAlt: " kommt mit der Annahme.", zahlungNeu: " kommt mit unserer Auftragsbestätigung; vorher zahlen Sie nichts.",
+    // Art. 246c Nr. 1 EGBGB; Kritik: Zugang statt „annehmen“.
+    zustande: { titel: "So kommt Ihr Vertrag zustande", text: `Mit Ihrer Unterschrift und dem Knopf „${KAPITAL_KNOPF}“ geben Sie ein verbindliches Angebot ab; den Eingang bestätigen wir Ihnen sofort per E-Mail. Ihr Vertrag kommt zustande, wenn wir Ihren Auftrag annehmen und Ihnen das per E-Mail mitteilen (Auftragsbestätigung). An Ihren Auftrag sind Sie ${zahlwort(KAPITAL_C_BINDUNG_TAGE)} Tage ab seinem Eingang gebunden; geht Ihnen unsere Auftragsbestätigung in dieser Zeit nicht zu oder lehnen wir ab, sind Sie frei, und es entstehen Ihnen keine Kosten.` },
+    // Kritik: Art. 246c Nr. 3 EGBGB (§ 312i Abs. 1 Nr. 2 BGB) — Eingabefehler erkennen und berichtigen.
+    eingaben: { titel: "Eingaben prüfen und korrigieren", text: "Bis zum Klick können Sie jede Eingabe ändern — über „ändern“ oder indem Sie neu wählen; die Übersicht direkt über dem Knopf zeigt alles noch einmal zusammen." },
+    widerruf: "Vierzehn Tage ab Vertragsschluss — also ab dem Zugang unserer Auftragsbestätigung. Belehrung und Muster-Widerrufsformular in der Anlage. Bei einem Widerruf nach Beginn zahlen Sie die bis dahin erbrachten Leistungen anteilig.",
+    vertragstext: "Deutsch. Wir speichern den Vertragstext; Sie erhalten ihn mit unserer Auftragsbestätigung als PDF per E-Mail — Ihren unterschriebenen Auftrag schon mit der Eingangsbestätigung.",
+    frageWann: { frage: "Wann gilt mein Auftrag?", antwort: [
+      "Mit Ihrer Unterschrift erteilen Sie uns Ihren Auftrag verbindlich. Wir prüfen ihn persönlich und antworten innerhalb von sieben Tagen per E-Mail. Mit unserer Auftragsbestätigung kommt Ihr Vertrag zustande; mit ihr erhalten Sie auch die Rechnung.",
+      "Vorher zahlen Sie nichts. Nehmen wir Ihren Auftrag nicht an, sind Sie frei, und es entstehen Ihnen keine Kosten.",
+    ] },
+    widerrufFrageAlt: "Ja, binnen vierzehn Tagen —", widerrufFrageNeu: "Ja, binnen vierzehn Tagen ab Vertragsschluss, also ab unserer Auftragsbestätigung —",
+    annahmeFrageAlt: "Mit Ihrer Annahme verlangen Sie", annahmeFrageNeu: "Mit Ihrem Auftrag verlangen Sie",
+    angabenFrageAlt: "Ihren Reisepass laden Sie erst danach hoch.", angabenFrageNeu: "Ihren Reisepass laden Sie erst nach unserer Auftragsbestätigung hoch.",
+    // Kritik: „Mein Auftrag“ zuerst — der Link der Seite lebt nur bis „gültig bis“ plus sieben Tage.
+    unterlagenSub: "Ihren Reisepass laden Sie nach unserer Auftragsbestätigung hoch — in „Mein Auftrag“ oder hier auf dieser Seite.",
+    wegAlt: "Sie laden ihn direkt nach der Unterschrift hoch.", wegNeu: "Sie laden ihn nach unserer Auftragsbestätigung hoch.",
+    // Kritik: kein „Fällig mit Ihrem Auftrag“ neben „vorher zahlen Sie nichts“ (§ 312j Abs. 2 BGB).
+    mitAlt: "Mit Ihrem Auftrag", mitNeu: "Mit unserer Auftragsbestätigung",
+    faelligAlt: "Fällig mit Ihrem Auftrag", faelligNeu: "Fällig mit unserer Auftragsbestätigung",
+    ansprechAlt: "vor der Annahme bei jeder Frage", ansprechNeu: "vor Ihrem Auftrag bei jeder Frage",
+    bestandFussAlt: "nach Ihrer Annahme gemeinsam", bestandFussNeu: "nach unserer Auftragsbestätigung gemeinsam",
+    llcFussAlt: "nach Ihrer Annahme ein.", llcFussNeu: "nach unserer Auftragsbestätigung ein.",
+  },
+  angabenSub: "Für Ihren Vertrag und die gesetzlich vorgeschriebene Identifizierung. Ihren Reisepass laden Sie erst nach unserer Auftragsbestätigung hoch.",
+  // ── Übersicht über dem Knopf (§ 312j Abs. 2 BGB) ──
+  uebersicht: {
+    rechnungAlt: "Rechnung mit der Annahme,", rechnungNeu: "Rechnung mit unserer Auftragsbestätigung,",
+    vertragsschluss: { label: "Vertragsschluss", wert: "mit unserer Auftragsbestätigung per E-Mail — wir antworten innerhalb von sieben Tagen; vorher zahlen Sie nichts, und nehmen wir Ihren Auftrag nicht an, entstehen Ihnen keine Kosten" },
+    widerruf: "vierzehn Tage ab Vertragsschluss, Belehrung und Muster-Widerrufsformular in der Anlage",
+  },
+  // ── Annahme-Texte der Seite und Meldungen der Annahme ──
+  annahme: {
+    subAlt: "— dann ist alles auf dem Weg.", subNeu: "— dann prüfen wir Ihren Auftrag und antworten innerhalb von sieben Tagen per E-Mail.",
+    sofortAlt: "können Sie das Angebot deshalb nicht annehmen.", sofortNeu: "können Sie den Auftrag deshalb nicht erteilen.",
+    unterKnopf: (betrag: string, zahlbar: string) => `Mit dem Klick erteilen Sie Ihren Auftrag verbindlich. Wir prüfen ihn persönlich und antworten innerhalb von sieben Tagen per E-Mail. Mit unserer Auftragsbestätigung kommt Ihr Vertrag zustande — dann erhalten Sie ihn als PDF und die Rechnung über ${betrag}, zahlbar ${zahlbar} per Überweisung.`,
+    leserKnopf: "Zum Auftrag",
+    leserAlt: "Angenommen wird unten auf der Seite", leserNeu: "Ihren Auftrag erteilen Sie unten auf der Seite",
+    gesperrt: "Dieses Angebot wird gerade vervollständigt. Ihr Ansprechpartner gibt Ihnen Bescheid, sobald Sie Ihren Auftrag erteilen können.",
+    fehltSofortWahl: "Bitte bestätigen Sie, dass wir sofort — vor Ablauf der Widerrufsfrist — beginnen. Ohne diese Bestätigung können Sie den Auftrag nicht erteilen.",
+    pdfFehler: "Ihr Auftrag konnte gerade nicht übermittelt werden — bitte versuchen Sie es in einer Minute noch einmal. Es wurde nichts gespeichert.",
+    nichtMoeglich: "Ihr Auftrag lässt sich gerade nicht erteilen. Bitte laden Sie die Seite neu.",
+  },
+  // ── Nach dem Klick: Eingangsansicht der Kundenseite ──
+  eingang: {
+    titel: (gruss: string) => `Danke, ${gruss}. Ihr Auftrag ist bei uns.`,
+    text: (bis: string, email: string) => `Wir prüfen ihn jetzt persönlich und antworten Ihnen spätestens am ${bis} per E-Mail an ${email}. Mit unserer Auftragsbestätigung kommt Ihr Vertrag zustande; mit ihr erhalten Sie Ihren Vertrag als PDF und die Rechnung.`,
+    zahlung: "Vorher zahlen Sie nichts. Nehmen wir Ihren Auftrag nicht an, entstehen Ihnen keine Kosten.",
+    labels: { eingegangen: "Eingegangen am", finanzierung: "Ihre Finanzierung", fastTrack: "Fast-Track", faellig: "Fällig nach unserer Auftragsbestätigung" },
+    fastTrackJa: "gewählt", fastTrackNein: "nicht gewählt",
+    datei: "Ihr unterschriebener Auftrag (PDF)",
+    schritteTitel: "So geht es weiter",
+    schritte: (bis: string, mitPass: boolean) => [
+      { titel: "Wir prüfen Ihren Auftrag", text: `Persönlich — wir antworten spätestens am ${bis}.` },
+      { titel: "Unsere Auftragsbestätigung", text: "Per E-Mail, mit Ihrem Vertrag als PDF und der Rechnung. Damit ist Ihr Vertrag geschlossen." },
+      { titel: "Ihre Zahlung", text: "Per Überweisung — mit Ihrem Zahlungseingang beginnen wir sofort." },
+      // Kritik: „Mein Auftrag“ zuerst (der Link der Seite kann bei einer späten Annahme schon zu sein).
+      ...(mitPass ? [{ titel: "Ihr Reisepass", text: "Hochladen, sobald Sie unsere Auftragsbestätigung haben — in „Mein Auftrag“ oder auf dieser Seite." }] : []),
+    ],
+    hinweis: "Eine Bestätigung des Eingangs schicken wir Ihnen per E-Mail.",
+  },
+  // ── Eingangsbestätigung per Mail (welcome@, automatisch, § 312i Abs. 1 Nr. 3 BGB) ──
+  eingangMail: {
+    betreff: (ref: string) => `Ihr Auftrag ist bei uns eingegangen (${ref})`,
+    preheader: "Wir prüfen Ihren Auftrag persönlich und antworten innerhalb von sieben Tagen.",
+    titel: "Eingangsbestätigung",
+    absaetze: (e: { anrede: string; eingegangen: string; llc: string; laufzeit: string; bis: string }) => [
+      `${e.anrede}, vielen Dank für Ihren Auftrag. Er ist am ${e.eingegangen} bei uns eingegangen — mit Ihrer Gesellschaft ${e.llc} und einer Laufzeit von ${e.laufzeit}.`,
+      `Wir prüfen Ihren Auftrag jetzt persönlich und antworten Ihnen spätestens am ${e.bis}. Mit unserer Auftragsbestätigung kommt Ihr Vertrag zustande; mit ihr erhalten Sie Ihren Vertrag als PDF und die Rechnung.`,
+      "Vorher zahlen Sie nichts. Nehmen wir Ihren Auftrag nicht an, sind Sie frei, und es entstehen Ihnen keine Kosten.",
+      "Im Anhang finden Sie Ihren unterschriebenen Auftrag als PDF. Diese Nachricht bestätigt den Eingang Ihres Auftrags; sie ist noch keine Annahme.",
+    ],
+    knopf: "Ihren Auftrag ansehen",
+    anhang: (ref: string) => `FIAON_Global_Auftrag_${ref}.pdf`,
+  },
+  // ── Auftragsbestätigung (die bestehende § 312f-Mail; mit Prüfvorbehalt ist sie unsere Annahme) ──
+  bestaetigung: {
+    betreff: (ref: string) => `Ihr Auftrag ist angenommen — Ihr Vertrag mit FIAON Global (${ref})`,
+    preheader: "Wir haben Ihren Auftrag angenommen: Ihr Vertrag als PDF — mit Widerrufsbelehrung, Muster-Widerrufsformular und Ihrer Rechnung.",
+    titel: "Ihre Auftragsbestätigung",
+    absatz1: (e: { anrede: string; eingegangen: string; llc: string }) => `${e.anrede}, vielen Dank für Ihr Vertrauen. Wir haben Ihren Auftrag vom ${e.eingegangen} geprüft und nehmen ihn hiermit an — damit ist Ihr Vertrag mit FIAON Global geschlossen, mit Ihrer Gesellschaft ${e.llc}.`,
+    anhangAlt: "Ihren Vertrag mit Annahmevermerk",
+    anhang: "Ihren Vertrag mit Ihrem Auftrag und unserer Annahme",
+    anhangRueckfall: "Ihren Vertrag mit Ihrem Auftrag",
+    faelligLabelAlt: "Fällig mit Ihrem Auftrag", faelligLabel: "Fällig mit unserer Auftragsbestätigung",
+  },
+  // ── Ablehnung (welcome@, nur mit Häkchen, ohne Grund) ──
+  ablehnung: {
+    betreff: (ref: string) => `Ihr Auftrag bei FIAON Global (${ref})`,
+    preheader: "Wir können Ihren Auftrag leider nicht annehmen — es entstehen Ihnen keine Kosten.",
+    titel: "Ihr Auftrag",
+    absaetze: (e: { anrede: string; datum: string }) => [
+      `${e.anrede}, vielen Dank für Ihr Vertrauen und Ihren Auftrag vom ${e.datum}.`,
+      "Nach sorgfältiger Prüfung können wir ihn leider nicht annehmen. Ein Vertrag ist damit nicht zustande gekommen; Sie sind an Ihren Auftrag nicht mehr gebunden, und es entstehen Ihnen keine Kosten.",
+    ],
+  },
+  // ── Verfall (welcome@, automatisch beim Ende der Bindung — Justin 01.12.2026: der Kunde hört immer von uns) ──
+  verfallMail: {
+    betreff: (ref: string) => `Ihr Auftrag bei FIAON Global (${ref})`,
+    preheader: "Wir konnten Ihren Auftrag nicht rechtzeitig bestätigen — es entstehen Ihnen keine Kosten.",
+    titel: "Ihr Auftrag",
+    absaetze: (e: { anrede: string; datum: string }) => [
+      `${e.anrede}, vielen Dank für Ihr Vertrauen und Ihren Auftrag vom ${e.datum}.`,
+      "Leider konnten wir ihn nicht innerhalb der sieben Tage bestätigen. Ein Vertrag ist damit nicht zustande gekommen; Sie sind an Ihren Auftrag nicht mehr gebunden, und es entstehen Ihnen keine Kosten.",
+      "Möchten Sie weitermachen, senden wir Ihnen gern ein neues Angebot — eine kurze Nachricht an uns genügt.",
+    ],
+  },
+  // ── Meldungen an den Kunden (Link 410, Routen 409 — Code bleibt) ──
+  meldung: {
+    abgelehnt: "Ihren Auftrag konnten wir leider nicht annehmen. Ein Vertrag ist nicht zustande gekommen, und es entstehen Ihnen keine Kosten. Bei Fragen erreichen Sie uns unter support@fiaon.com.",
+    verfallen: "Ihren Auftrag konnten wir nicht innerhalb von sieben Tagen annehmen. Ein Vertrag ist nicht zustande gekommen; Sie sind an Ihren Auftrag nicht mehr gebunden, und es entstehen Ihnen keine Kosten. Bei Fragen erreichen Sie uns unter support@fiaon.com.",
+    angaben: "Ihr Auftrag liegt uns zur Prüfung vor — Ihre Angaben lassen sich hier nicht mehr ändern. Hat sich etwas geändert, schreiben Sie uns bitte kurz.",
+    rahmen: "Ihr Auftrag liegt uns zur Prüfung vor — der Rahmen lässt sich hier nicht mehr ändern. Schreiben Sie uns bitte kurz, wenn Sie ihn anpassen möchten.",
+    reisepass: "Ihren Reisepass laden Sie hoch, sobald wir Ihren Auftrag angenommen haben — den Weg finden Sie dann in unserer E-Mail.",
+  },
+  // ── Intern an Justin (Aufgaben und Mails, du) ──
+  intern: {
+    link: (ref: string) => `/chef/s/global-auftraege?reiter=angebote&angebot=${encodeURIComponent(ref)}`,
+    aufgabeTitel: (e: { ref: string; name: string; bisKurz: string }) => `Kapital-Auftrag ${e.ref} prüfen: ${e.name} (privat) — annehmen oder ablehnen bis ${e.bisKurz}`,
+    aufgabeText: (e: { ref: string; name: string; zeit: string; gewaehlt: string; link: string; bisLang: string; email: string; mitPass: boolean }) => [
+      `${e.name} hat das Kapital-Angebot ${e.ref} am ${e.zeit} unterschrieben und den Auftrag erteilt (Knopf „${KAPITAL_KNOPF}“). Der Vertrag ist NOCH NICHT geschlossen — er kommt erst mit eurer Annahme zustande.`,
+      `GEWÄHLT: ${e.gewaehlt}.`,
+      "PRÜFEN: Angaben des Kunden (im unterschriebenen Auftrag, PDF im Chefbüro), Sanktionslisten (Ziffer 8), Bürgin (Ziffer 5), Rahmen und Laufzeit.",
+      `ENTSCHEIDEN: Chefbüro › Global-Aufträge › Individualangebote › „Auftrag annehmen“ oder „Ablehnen“ — ${e.link}`,
+      `FRIST: Der Kunde ist bis ${e.bisLang} gebunden (sieben Tage ab Eingang). Danach ist er frei, und „Auftrag annehmen“ ist gesperrt.`,
+      `BIS ZUR ANNAHME: keine Rechnung, keine Start-Mails, keine Geld-zurück-Frist. „Auftrag annehmen“ legt Akte und Rechnung Teil 1 an und schickt die Auftragsbestätigung mit Vertrag und Rechnung automatisch an ${e.email}.`,
+      ...(e.mitPass ? ["REISEPASS: lädt der Kunde erst nach eurer Annahme hoch."] : []),
+    ],
+    mailEingangBetreff: (e: { name: string; ref: string }) => `Zur Prüfung: ${e.name} (privat) — Kapital-Angebot ${e.ref}`,
+    mailEingangSatz: (e: { name: string; ref: string; bis: string; betrag: string }) => `${e.name} (privat) hat das Kapital-Angebot ${e.ref} soeben unterschrieben und den Auftrag erteilt. Der Vertrag gilt erst mit eurer Annahme — bitte bis ${e.bis} „Auftrag annehmen“ oder „Ablehnen“ drücken. Erwartet nach der Annahme: ${e.betrag}.`,
+    mailAngenommenBetreff: (e: { wer: string; name: string; ref: string }) => `Angenommen (durch ${e.wer}): ${e.name} — Kapital-Angebot ${e.ref}`,
+    mailAngenommenSatz: (e: { wer: string; name: string; ref: string; betrag: string }) => `${e.wer} hat den Auftrag von ${e.name} (Kapital-Angebot ${e.ref}) angenommen — der Vertrag ist geschlossen. Erwartet: ${e.betrag}.`,
+    // Kritik: robust (Marke statt genauer Tag) — darum sagt der Betreff die echten Tage („noch ein Tag“, wenn der Lauf erst dann kommt).
+    erinnerungZweiBetreff: (e: { ref: string; name: string; rest: number }) => `${e.rest === 1 ? "Noch ein Tag" : "Noch zwei Tage"}: Kapital-Auftrag ${e.ref} von ${e.name} wartet auf deine Entscheidung`,
+    erinnerungLetzterBetreff: (e: { ref: string; name: string }) => `Heute letzter Tag: Kapital-Auftrag ${e.ref} von ${e.name} — annehmen oder ablehnen`,
+    erinnerungText: (e: { name: string; tagKurz: string; bis: string; link: string }) => `${e.name} hat am ${e.tagKurz} unterschrieben. Bis ${e.bis} kann der Auftrag angenommen werden — danach ist der Kunde frei. Chefbüro: ${e.link}`,
+    erinnerungAufgabe: (betreff: string) => `ERINNERUNG: ${betreff}.`,
+    eingangDreimal: "Eingangsbestätigung ging dreimal nicht raus — bitte den Kunden kurz persönlich informieren: Eingang ja, Annahme noch nicht.",
+    verfallGrund: "Nicht binnen sieben Tagen angenommen — Kunde nicht mehr gebunden",
+    verfallTitel: (e: { ref: string; name: string }) => `Kapital-Auftrag ${e.ref} nicht rechtzeitig angenommen — ${e.name} ist frei`,
+    verfallText: (bis: string) => `Die sieben Tage sind am ${bis} abgelaufen, ohne dass der Auftrag angenommen oder abgelehnt wurde. Ein Vertrag ist nicht zustande gekommen; der Kunde zahlt nichts. Das Angebot ist geschlossen, sein Link zeigt einen ruhigen Satz. Wollt ihr ihn trotzdem: neues Angebot mit dem Skript anlegen — der Kunde unterschreibt neu.`,
+    verfallMitgeteilt: (email: string) => `Der Kunde hat automatisch eine kurze, höfliche Mitteilung bekommen (welcome@ an ${email}): nicht rechtzeitig bestätigt, kein Vertrag, keine Kosten, gern ein neues Angebot.`,
+    verfallNichtMitgeteilt: (grund: string) => `Die automatische Mitteilung an den Kunden ging NICHT raus (${grund}) — bitte selbst schreiben.`,
+    verfallEntwurfBetreff: (ref: string) => `Ihr Auftrag bei FIAON Global (${ref})`,
+    verfallEntwurf: (e: { anrede: string; datum: string }) => ({
+      anrede: `${e.anrede},`,
+      absaetze: [`vielen Dank für Ihren Auftrag vom ${e.datum}. Leider konnten wir ihn nicht innerhalb der sieben Tage bestätigen — Sie sind an Ihren Auftrag deshalb nicht mehr gebunden, und es entstehen Ihnen keine Kosten.`],
+      frage: "Möchten Sie weitermachen, schicke ich Ihnen gern ein neues Angebot. Eine kurze Antwort auf diese E-Mail genügt.",
+      gruss: "Viele Grüße",
+    }),
+    verfallEntwurfDa: "Ein Entwurf an den Kunden liegt in js@ unter „Entwürfe“ — lesen, wenn nötig anpassen, selbst senden.",
+    verfallEntwurfNicht: (grund: string, text: string) => `Der Entwurf an den Kunden ließ sich nicht anlegen (${grund}). Text zum Kopieren:\n${text}`,
+    // Kritik: Zustellung der Eingangsbestätigung — die Annahme muss an dieselbe Adresse.
+    eingangNichtZugestelltTitel: (e: { ref: string; name: string }) => `Eingangsbestätigung NICHT zugestellt — ${e.name} (Kapital-Auftrag ${e.ref})`,
+    eingangNichtZugestelltText: (e: { email: string; satz: string }) => [
+      `Die Eingangsbestätigung an ${e.email} kam laut Brevo nicht an: ${e.satz}.`,
+      "Wichtig: Auch eure Annahme geht an diese Adresse — erst ihr Zugang schließt den Vertrag (Ziffer 9 Absatz 1).",
+      "1. Adresse mit dem Kunden klären (Tippfehler, volles Postfach?). 2. Im Chefbüro am Auftrag „E-Mail korrigieren“ — das schickt die Eingangsbestätigung neu.",
+      "Das System hat KEINE Mail neu geschickt.",
+    ],
+    // Kritik: kam die Annahme nicht rechtzeitig an, gibt es keinen Vertrag — kein automatisches Nachholen nach dem Ende der Bindung.
+    zuSpaetGrund: (bis: string) => `Bindung am ${bis} vorbei — die Auftragsbestätigung geht nicht mehr automatisch raus (Aufgabe „Annahme kam nicht rechtzeitig an“)`,
+    zuSpaetTitel: (e: { ref: string; name: string }) => `Annahme kam nicht rechtzeitig an — ${e.name} (Kapital-Auftrag ${e.ref})`,
+    zuSpaetText: (e: { bis: string; grund: string }) => [
+      `Die Auftragsbestätigung (eure Annahme) ist bis zum Ende der Bindung am ${e.bis} nicht nachweislich beim Kunden angekommen (${e.grund}). Damit ist KEIN Vertrag geschlossen (Ziffer 9 Absatz 1, § 150 Abs. 1 BGB) — eine spätere Bestätigung wäre nur ein neues Angebot.`,
+      "Das System schickt sie deshalb NICHT mehr automatisch.",
+      "1. Kunden persönlich anrufen. 2. Will er weiterhin: neues Angebot mit dem Skript anlegen — er unterschreibt neu. 3. Die Rechnung Teil 1 über den bestehenden Storno-Weg zurücknehmen.",
+    ],
+    // Kritik: Rückfall auf das unterschriebene PDF — Hinweis an die Technik.
+    rueckfallHash: "Der Vertragstext hat sich seit der Unterschrift geändert (Prüfsumme weicht ab) — angenommen mit dem unterschriebenen PDF",
+    rueckfallPdf: (grund: string) => `Das PDF mit Annahmevermerk ließ sich nicht erzeugen (${grund}) — angenommen mit dem unterschriebenen PDF`,
+    rueckfallTitel: (ref: string) => `Technik: Kapital-Auftrag ${ref} mit dem unterschriebenen PDF angenommen`,
+    rueckfallText: (grund: string) => [
+      `${grund}.`,
+      "Angenommen ist genau der unterschriebene Auftrag (PDF unverändert); die Auftragsbestätigung nennt die Annahme. Bitte prüfen, warum Vertragstext oder PDF abwichen — Vertragstexte der Fassung C nur mit neuem Schlüssel ändern (Tempo- oder Prüf-Fassung).",
+    ],
+    vermerkFehltTitel: (ref: string) => `Kapital-Auftrag ${ref}: Prüfvermerk fehlt — bitte Technik`,
+    vermerkFehltText: "Das Angebot steht auf „eingereicht“, aber der Prüfvermerk (Eingang, Bindung) ist nicht lesbar. Annehmen und Ablehnen sind gesperrt — bitte der Technik melden.",
+    // Kritik #1 (Einführung): Ein älterer Arbeitsstand des Skripts kennt den Schalter nicht und schreibt die Parameter still ohne ihn.
+    // Darum steht jede Änderung des Schalters als Marke im Verlauf; sagt die letzte Marke „an“, die Parameter aber nicht, ist die
+    // Unterschrift gesperrt, bis jemand ausdrücklich entscheidet (Server: kapitalCPruefVorbehaltVerloren).
+    markeAn: "Prüfvorbehalt eingetragen (E-540) — der Klick des Kunden reicht den Auftrag nur ein, ihr nehmt im Chefbüro an.",
+    markeAus: "Prüfvorbehalt ausdrücklich entfernt (E-540) — der Klick des Kunden schließt den Vertrag wieder sofort.",
+    verlorenFehlt: "Prüfvorbehalt ging verloren (laut Verlauf an, in den Parametern nicht — vermutlich ein älteres Skript): mit dem Skript aus dem Deploy-Stand neu setzen oder ausdrücklich wegnehmen",
+    verlorenTitel: (ref: string) => `Kapital-Angebot ${ref}: Prüfvorbehalt ging verloren — Unterschrift gesperrt`,
+    verlorenText: [
+      "Laut Verlauf trägt das Angebot den Prüfvorbehalt, die gespeicherten Parameter aber nicht mehr — vermutlich hat ein älterer Arbeitsstand des Skripts sie ohne ihn geschrieben.",
+      "Damit der Kunde nicht ohne eure Prüfung abschließt, ist die Unterschrift gesperrt; seine Seite sagt „wird gerade vervollständigt“.",
+      "1. Skript NUR aus dem Deploy-Arbeitsstand (main mit E-540) starten, in der Datei „pruefVorbehalt“: true — das setzt ihn neu, die Sperre ist weg. 2. Soll das Angebot ohne Prüfung gelten: „pruefVorbehalt“: false.",
+    ],
+    verlorenErledigt: (an: boolean) => (an ? "Prüfvorbehalt neu gesetzt — Sperre aufgehoben." : "Prüfvorbehalt ausdrücklich entfernt — Sperre aufgehoben."),
+    // Nach der Annahme (kapitalCNacharbeit mit Prüfvermerk)
+    nacharbeitTitel: (e: { name: string; llc: string }) => `Kapital-Auftrag angenommen: ${e.name} (privat) — LLC „${e.llc}“`,
+    nacharbeitErste: (e: { name: string; am: string; von: string; eingang: string }) => `Auftrag von ${e.name} am ${e.am} durch ${e.von} angenommen (unterschrieben am ${e.eingang}) — der Vertrag ist geschlossen.`,
+    nacharbeitBestaetigung: (bis: string) => `Diese Mail ist zugleich eure Annahme (Ziffer 9 Absatz 1) und muss bis ${bis} beim Kunden ankommen.`,
+    nacharbeitVertrag: (link: string) => `Vertrag (PDF mit Auftrags- und Annahmevermerk) im Chefbüro: ${link}.`,
+    zustellungSatz: (bis: string) => `Prüfvorbehalt: Diese Mail ist eure Annahme — kommt sie nicht bis ${bis} an, ist kein Vertrag geschlossen.`,
+  },
+  // ── Chefbüro (Knöpfe, Formulare, Meldungen) ──
+  chef: {
+    statusEingereicht: "Eingereicht — bitte prüfen", statusAbgelehnt: "Abgelehnt", statusVerfallen: "Nicht angenommen (Frist)",
+    zeile: (e: { unterschriebenAm: string; ip: string; hash: string; bis: string; rest: number; eingangMailAm: string | null; zustellung: string | null }) => {
+      const rest = e.rest < 0 ? "abgelaufen" : e.rest === 0 ? "heute letzter Tag" : e.rest === 1 ? "noch ein Tag" : `noch ${zahlwort(Math.min(e.rest, 99))} Tage`;
+      const zu = e.zustellung ? ` · ${e.zustellung === "zugestellt" ? "zugestellt" : `NICHT zugestellt (${e.zustellung})`}` : "";
+      return `Unterschrieben am ${e.unterschriebenAm} · IP ${e.ip || "—"} · Prüfsumme ${e.hash ? `${e.hash.slice(0, 16)}…` : "—"} · bindend bis ${e.bis} (${rest}) · Eingangsbestätigung ${e.eingangMailAm ? `raus ${e.eingangMailAm}${zu}` : "noch nicht raus"}`;
+    },
+    knopfAnnehmen: "Auftrag annehmen", knopfAblehnen: "Ablehnen", knopfEmail: "E-Mail korrigieren",
+    annehmenHinweis: (email: string) => `Schließt den Vertrag jetzt. Sofort danach legt das System Akte und Rechnung Teil 1 an und schickt automatisch die Auftragsbestätigung mit Vertrag und Rechnung an ${email} (§ 312f BGB) — sie ist eure Annahme und muss bis zum Ende der Bindung ankommen. Die Einladung zum persönlichen Zugang folgt eine Minute später.`,
+    annehmenJa: "Ja, Auftrag annehmen", abbrechen: "Abbrechen",
+    grundLabel: "Grund (intern, mindestens fünf Zeichen)",
+    informieren: "Kunde per E-Mail informieren (Text unten, ohne Grund)",
+    ablehnenHinweis: "Kein Vertrag, keine Rechnung, keine Kosten für den Kunden. Der Grund bleibt intern.",
+    ablehnenJa: "Ja, ablehnen",
+    nurEingereichtAnnehmen: "Nur ein eingereichter Auftrag lässt sich annehmen.",
+    nurEingereichtAblehnen: "Nur ein eingereichter Auftrag lässt sich ablehnen.",
+    bindungVorbei: (bis: string) => `Die sieben Tage sind am ${bis} abgelaufen — der Kunde ist nicht mehr gebunden. Für einen neuen Anlauf bitte ein neues Angebot schicken.`,
+    textGeaendert: "Der Vertragstext hat sich seit der Unterschrift geändert — angenommen wird genau der unterschriebene Auftrag (PDF), unverändert. Bitte der Technik melden.",
+    letzterTag: "Heute letzter Tag — die Auftragsbestätigung muss heute beim Kunden ankommen.",
+    letzterTagAbend: "Heute letzter Tag, und es ist schon nach 20 Uhr — eine Mail am späten Abend gilt womöglich erst morgen als zugegangen, dann ist die Bindung vorbei. Wenn du annimmst, ruf den Kunden bitte zusätzlich an.",
+    abgelehntZeile: (e: { am: string; von: string; grund: string; informiert: boolean }) => `Abgelehnt am ${e.am} von ${e.von}: ${e.grund} · ${e.informiert ? "Kunde per E-Mail informiert" : "Kunde nicht per E-Mail informiert"}`,
+    verfallenZeile: (bis: string) => `Nicht rechtzeitig angenommen — die Bindung endete am ${bis}. Der Kunde ist frei; für einen neuen Anlauf ein neues Angebot anlegen (Skript).`,
+    angenommen: (email: string) => `Angenommen — der Vertrag ist geschlossen. Die Auftragsbestätigung mit Vertrag und Rechnung ist an ${email} raus; Akte und Rechnung Teil 1 stehen. Die Einladung zum persönlichen Zugang folgt in einer Minute.`,
+    angenommenOhneMail: (grund: string, bis: string) => `Angenommen und gespeichert — ABER die Auftragsbestätigung ging NICHT raus (${grund}). Erst wenn sie beim Kunden ankommt, gilt der Vertrag. Bitte sofort im Office „Auftragsmail nachholen“ — spätestens bis ${bis}.`,
+    angenommenHaengt: (grund: string, bis: string) => `Angenommen und gespeichert — aber Akte oder Rechnung hängen (${grund}). Bitte „Nachholen“ drücken; erst danach geht die Auftragsbestätigung raus — spätestens bis ${bis}.`,
+    rueckfallZusatz: (grund: string) => ` Hinweis: ${grund} — die Technik hat eine Aufgabe.`,
+    schon: (am: string) => `Schon angenommen am ${am} — nichts doppelt.`,
+    geaendert: "Der Auftrag hat sich gerade geändert — bitte die Seite neu laden und den Stand prüfen.",
+    unvollstaendig: "Der Auftrag ist unvollständig (Wahl oder Unterschrift fehlt) — so nicht annehmbar. Bitte der Technik melden.",
+    abgelehnt: (teil: string) => `Abgelehnt. Kein Vertrag, keine Rechnung. ${teil}`,
+    mitteilungRaus: (email: string) => `Die kurze Mitteilung ist an ${email} raus.`,
+    mitteilungNicht: (grund: string) => `Die Mitteilung ging NICHT raus (${grund}) — bitte persönlich Bescheid geben.`,
+    ohneMitteilung: "Keine Mail an den Kunden — bitte persönlich Bescheid geben.",
+    schonAbgelehnt: (am: string) => `Schon abgelehnt am ${am} — nichts doppelt.`,
+    grundFehlt: "Bitte einen Grund angeben (intern, mindestens fünf Zeichen).",
+    // Kritik: die E-Mail-Adresse bei „eingereicht“ korrigieren (sie steht nicht im Vertragstext — die Prüfsumme bleibt).
+    emailUngueltig: "Bitte eine gültige E-Mail-Adresse eintragen.",
+    emailGleich: "Das ist schon die Adresse am Auftrag — nichts geändert.",
+    emailNurEingereicht: "Die E-Mail-Adresse lässt sich hier nur korrigieren, solange der Auftrag eingereicht ist.",
+    emailKorrigiert: (email: string) => `E-Mail-Adresse korrigiert — die Eingangsbestätigung ist an ${email} raus.`,
+    emailKorrigiertOhneMail: (email: string, grund: string) => `E-Mail-Adresse auf ${email} korrigiert — ABER die Eingangsbestätigung ging NICHT raus (${grund}). Der Stundenlauf versucht es noch einmal.`,
+  },
+} as const;
+
+// ── E-540: die Nachbearbeitung — nur mit Schalter; jede Funktion nimmt das fertige Ergebnis und tauscht genau die Prüf-Stellen ──
+const tauschen = (t: string, alt: string, neu: string) => t.split(alt).join(neu);
+/** Vertrag: Wortlaut-Tausch in jedem Absatz (auch Einleitung und Listenzeilen), danach Ziffer 9 mit der Klausel zum Zustandekommen. */
+function kapitalCPruefZiffern(ziffern: AngebotZiffer[]): AngebotZiffer[] {
+  const V = KAPITAL_C_PRUEFUNG.vertrag;
+  const satz = (t: string) => V.tausch.reduce((s, [alt, neu]) => tauschen(s, alt, neu), t);
+  const absatz = (a: AngebotAbsatz): AngebotAbsatz => (a.art === "p" ? { ...a, text: satz(a.text) }
+    : { ...a, ...(a.einleitung !== undefined ? { einleitung: satz(a.einleitung) } : {}), zeilen: a.zeilen.map(satz) });
+  return ziffern.map((z) => {
+    const absaetze = z.absaetze.map(absatz);
+    if (z.nr !== 9) return { ...z, absaetze };
+    // Es bleiben vierzehn Ziffern; Ziffer 9 wird nirgends mit Absatz zitiert — der neue Absatz 1 verschiebt keinen Verweis.
+    const [erster, ...rest] = absaetze;
+    const beginn = erster && erster.art === "p" ? { ...erster, text: tauschen(erster.text, V.z9beginnAlt, V.z9beginnNeu) } : erster;
+    return { ...z, titel: V.z9titel, absaetze: [p(V.z9absatz1), ...(beginn ? [beginn] : []), ...rest] };
+  });
+}
+/** Unterschriften und Vermerk mit Prüfvorbehalt: FIAON-Spalte „Annahme durch …“, Auftragsvermerk — nach der Annahme mit FIAON-Zeile. */
+function annahmeBlockPruef(d: KapitalCDaten, a: KapitalCAnnahmeVermerk | null): string {
+  const V = KAPITAL_C_PRUEFUNG.vermerk;
+  const name = kapitalCName(d.kunde);
+  const par = d.parameter;
+  const fiaonText = a?.fiaon ? V.fiaonAngenommen(FIAON_FIRMA.director, kapitalCBerlinDatum(a.fiaon.am)) : V.fiaonOffen(FIAON_FIRMA.director);
+  const fiaon = `<div class="sig-col"><div class="gv-sig-kopf">Für FIAON</div><div class="gv-sig-feld"><span class="gv-leise">${escHtml(fiaonText)}</span></div><div class="sig-line">${escHtml(FIAON_FIRMA.name)}</div></div>`;
+  const buergin = `<div class="sig-col"><div class="gv-sig-kopf">Für die Bürgin (Ziffer 5)</div><div class="gv-sig-feld"><span class="gv-leise">Beitritt der ${escHtml(d.buergin.name)}, vertreten durch ${escHtml(d.buergin.vertreter)}, ${escHtml(d.buergin.funktion)}</span></div><div class="sig-line">${escHtml(d.buergin.name)}</div></div>`;
+  if (!a) {
+    return `
+  <div class="gv-unterschriften">
+    ${fiaon}
+    ${buergin}
+    <div class="sig-col"><div class="gv-sig-kopf">Für den Auftraggeber</div><div class="gv-sig-feld"><span class="gv-leise">${escHtml(V.auftraggeberOffen(par.fastTrackWahl))}</span></div><div class="sig-line">${escHtml(name)}</div></div>
+  </div>`;
+  }
+  const w = a.wahl;
+  const namen = [w.llc.wunsch, w.llc.alternative1, w.llc.alternative2].filter(Boolean);
+  const ftZeile = !par.fastTrackWahl ? "" : kapitalCMitFastTrack(par, w)
+    ? `<li>Fast-Track (Ziffer 2 Absatz 3): <strong>gewählt</strong> — ${escHtml(V.faellig)} ${escHtml(kapitalCEur(kapitalCHeuteCents(par, true)))} (Gründung, Konto und Karten ${escHtml(kapitalCEur(par.gruendungCents))} und Fast-Track ${escHtml(kapitalCEur(par.fastTrackCents))})</li>`
+    : `<li>Fast-Track (Ziffer 2 Absatz 3): <strong>nicht gewählt</strong> — ${escHtml(V.faellig)} ${escHtml(kapitalCEur(kapitalCHeuteCents(par, false)))} (Gründung, Konto und Karten)</li>`;
+  return `
+  <div class="gv-unterschriften">
+    ${fiaon}
+    ${buergin}
+    <div class="sig-col"><div class="gv-sig-kopf">Für den Auftraggeber</div><div class="gv-sig-feld">${unterschriftHtml(a.unterschrift)}</div><div class="sig-line">${escHtml(name)}, ${escHtml(d.kunde.ort)}, ${escHtml(kapitalCBerlinDatum(a.am))}</div></div>
+  </div>
+  <div class="gv-annahme">
+    <h3>${escHtml(a.fiaon ? V.titelAngenommen : V.titel)}</h3>
+    <p>${escHtml(V.erteilt(zeitText(a.am)))}</p>
+    <ul>
+      <li>Laufzeit der Finanzierung (Ziffer 4 Absatz 2): <strong>${escHtml(kapitalCLaufzeitSatz(par, w.laufzeitJahre))}</strong></li>
+      ${par.bestand ? `<li>Gesellschaft (Ziffer 2): <strong>${escHtml(par.bestand.name)}</strong> — bestehende Gesellschaft, der Name bleibt</li>` : `<li>Name der Gesellschaft (Ziffer 2): Wunschname <strong>${escHtml(w.llc.wunsch)}</strong>${namen.length > 1 ? `; Ausweichnamen in dieser Reihenfolge: ${namen.slice(1).map(escHtml).join("; ")}` : "; keine Ausweichnamen"}</li>`}
+      ${ftZeile}${w.sofortBeginn !== false ? `<li>Beginn vor Ablauf der Widerrufsfrist (Ziffer 10 Absatz 2), ausdrücklich verlangt: „${escHtml(par.fastTrackWahl || par.bestand ? KAPITAL_C_SOFORT_TEXT_WAHL : KAPITAL_C_SOFORT_TEXT)}“</li>` : ""}
+      <li>Mit der Unterschrift bestätigt: „${escHtml(KAPITAL_C_GELESEN_TEXT)}“</li>
+    </ul>
+    <p class="gv-leise">IP-Adresse ${escHtml(a.ip)} · Prüfsumme des Vertragstextes (SHA-256): <span class="hash">${escHtml(a.hash)}</span></p>
+    <p>${escHtml(a.fiaon ? V.angenommen(zeitText(a.fiaon.am)) : V.ausstehend)}</p>
+  </div>`;
+}
+/** Seite mit Prüfvorbehalt (Texte 4.3 und Kritik): Informationen, Fragen, Reisepass, Beträge „mit unserer Auftragsbestätigung“. */
+function kapitalCPruefSeite(s: KapitalCSeite, d: KapitalCDaten): KapitalCSeite {
+  const S = KAPITAL_C_PRUEFUNG.seite; const par = d.parameter;
+  const mitBest = (t: string) => tauschen(tauschen(t, S.faelligAlt, S.faelligNeu), S.mitAlt, S.mitNeu);
+  const zeilen = s.informationen.zeilen.flatMap((z) => {
+    if (z.titel === "Die Preise") return [{ ...z, text: mitBest(z.text) }];
+    if (z.titel === "Zahlung") return [{ ...z, text: tauschen(z.text, S.zahlungAlt, S.zahlungNeu) }, { ...S.zustande }, { ...S.eingaben }];
+    if (z.titel === "Widerrufsrecht") return [{ ...z, text: S.widerruf }];
+    if (z.titel === "Vertragstext und Sprache") return [{ ...z, text: S.vertragstext }];
+    return [z];
+  });
+  const fragen = s.fragen.liste.map((f) => {
+    if (f.frage === "Kann ich widerrufen?") return { ...f, antwort: f.antwort.map((x) => tauschen(tauschen(x, S.widerrufFrageAlt, S.widerrufFrageNeu), S.annahmeFrageAlt, S.annahmeFrageNeu)) };
+    if (f.frage === "Wofür brauchen Sie meine Angaben?") return { ...f, antwort: f.antwort.map((x) => tauschen(x, S.angabenFrageAlt, S.angabenFrageNeu)) };
+    return f;
+  });
+  return {
+    ...s,
+    llc: { ...s.llc, vorschauFuss: tauschen(s.llc.vorschauFuss, S.llcFussAlt, S.llcFussNeu) },
+    weg: { ...s.weg, liste: s.weg.liste.map((x, i) => (i === 0 ? { ...x, text: tauschen(x.text, S.wegAlt, S.wegNeu) } : x)) },
+    investition: { ...s.investition, zeile: mitBest(s.investition.zeile), zeilen: s.investition.zeilen.map((z) => ({ ...z, wann: mitBest(z.wann) })) },
+    unterlagen: par.datenVomKunden ? { ...s.unterlagen, sub: S.unterlagenSub } : s.unterlagen,
+    fragen: { ...s.fragen, liste: [{ frage: S.frageWann.frage, antwort: [...S.frageWann.antwort] }, ...fragen] },
+    ansprechpartner: { ...s.ansprechpartner, sub: tauschen(s.ansprechpartner.sub, S.ansprechAlt, S.ansprechNeu) },
+    informationen: { ...s.informationen, zeilen },
+    fastTrack: s.fastTrack ? { ...s.fastTrack, summeLabel: mitBest(s.fastTrack.summeLabel) } : null,
+    ...(s.rahmen ? { rahmen: { ...s.rahmen, heuteLabel: mitBest(s.rahmen.heuteLabel) } } : {}),
+    ...(s.bestand ? { bestand: { ...s.bestand, fuss: tauschen(s.bestand.fuss, S.bestandFussAlt, S.bestandFussNeu) } } : {}),
+  };
+}
+/** Übersicht mit Prüfvorbehalt: „Fällig mit unserer Auftragsbestätigung“, direkt dahinter „Vertragsschluss“, Widerruf ab Vertragsschluss. */
+function kapitalCPruefUebersicht(u: { titel: string; zeilen: { label: string; wert: string }[] }): { titel: string; zeilen: { label: string; wert: string }[] } {
+  const U = KAPITAL_C_PRUEFUNG.uebersicht; const S = KAPITAL_C_PRUEFUNG.seite;
+  return { ...u, zeilen: u.zeilen.flatMap((z) => {
+    if (z.label === S.faelligAlt) return [{ label: S.faelligNeu, wert: tauschen(z.wert, U.rechnungAlt, U.rechnungNeu) }, { ...U.vertragsschluss }];
+    if (z.label === "Widerruf") return [{ ...z, wert: U.widerruf }];
+    return [z];
+  }) };
+}
+/** Annahme-Texte mit Prüfvorbehalt: „Auftrag erteilen“ statt „annehmen“, Satz unter dem Knopf mit Prüfung und Auftragsbestätigung. */
+function kapitalCPruefAnnahmeTexte(t: KapitalCAnnahmeTexte, d: KapitalCDaten): KapitalCAnnahmeTexte {
+  const A = KAPITAL_C_PRUEFUNG.annahme; const par = d.parameter;
+  const zahlbar = kapitalCZahlbar(par.zahlungszielTage);
+  return {
+    ...t,
+    sub: tauschen(t.sub, A.subAlt, A.subNeu),
+    sofortUnter: tauschen(t.sofortUnter, A.sofortAlt, A.sofortNeu),
+    unterKnopf: A.unterKnopf(kapitalCEur(kapitalCHeuteCents(par)), zahlbar),
+    gesperrt: A.gesperrt,
+    leserKnopf: A.leserKnopf,
+    leserSatz: tauschen(t.leserSatz, A.leserAlt, A.leserNeu),
+    ...(t.unterKnopfOhne !== undefined ? { unterKnopfOhne: A.unterKnopf(kapitalCEur(kapitalCHeuteCents(par, false)), zahlbar) } : {}),
+  };
 }
 
 // ═══════════════════════════════════════════════════════════════════════════
@@ -1888,6 +2462,8 @@ function kapitalCParameterRoh(roh: Partial<KapitalCParameter> | null | undefined
     ...(() => { const v = r.rahmenWahl !== undefined ? kapitalCRahmenWahlAus(r.rahmenWahl, basis.rahmenWahl) : (basis.rahmenWahl ?? null); return v ? { rahmenWahl: v } : {}; })(),
     // E-506: nur eine gültige Vorgabe erzeugt den Schlüssel (null in der Datei nimmt ihn weg); ohne ihn wie im Bestand.
     ...(() => { const v = r.bestand !== undefined ? kapitalCBestandAus(r.bestand) : (basis.bestand ?? null); return v ? { bestand: v } : {}; })(),
+    // E-540: nur ein echtes true erzeugt den Schlüssel; false in der Datei nimmt ihn weg; fehlt er: die Basis (zweiter Skriptlauf behält ihn).
+    ...((r.pruefVorbehalt !== undefined ? r.pruefVorbehalt === true : basis.pruefVorbehalt === true) ? { pruefVorbehalt: true as const } : {}),
   };
 }
 /**
@@ -2331,7 +2907,7 @@ export interface KapitalCKundenSicht {
    * Ausweis; `fehlen` = die Unterschrift wartet darauf; `gesperrt` = nach der Annahme oder in der Vorschau der Leitung nicht änderbar.
    */
   angaben?: {
-    fehlen: boolean; texte: typeof KAPITAL_C_ANGABEN;
+    fehlen: boolean; texte: KapitalCAngabenTexte;
     werte: { vorname: string; nachname: string; geburtsdatum: string; geburtsort: string; staatsangehoerigkeit: string; strasse: string; plz: string; ort: string; land: KapitalCLand };
     speichern: string;
   } | null;

@@ -77,7 +77,7 @@ import { istKoopFassung } from "@shared/fiaon-global-angebot-koop";
 // E-399 (19.10.2026): Kapital-Angebot für Firmenkunden (IA-KAPITAL-) — eigener Pfad, Abschluss wie das Firmenangebot.
 import { istKapitalFassung, istKapitalCFassung, KAPITAL_SPERRGRUND, kapitalRechnungsTextNachFassung } from "@shared/fiaon-global-angebot-kapital";
 
-export type AngebotStatus = "offen" | "angenommen" | "zurueckgezogen" | "abgelaufen";
+export type AngebotStatus = "offen" | "angenommen" | "zurueckgezogen" | "abgelaufen" | "eingereicht"; // E-540: eingereicht = Prüfvorbehalt, FIAON entscheidet
 export const ANGEBOT_PAKET_KEY = "global_individuell";
 
 // ── E-301: die CHECKs der Teile für das Firmenangebot (Migration 096) — wiederholbar, nicht still gemerkt ──
@@ -664,8 +664,18 @@ export async function angebotKundenSicht(token: string, s: AngebotSchalter, opts
   if (!z) return { status: 404, body: { ok: false, error: "Zu diesem Link finden wir kein Angebot." } };
   if (angebotLinkAbgelaufen(z)) return { status: 410, body: { ok: false, error: "Dieser Link ist abgelaufen. Schreiben Sie uns bitte an support@fiaon.com — wir melden uns bei Ihnen." } };
   const status = angebotStatusAus(z);
-  if (status === "zurueckgezogen") return { status: 410, body: { ok: false, error: "Dieses Angebot gilt nicht mehr. Bei Fragen erreichen Sie uns unter support@fiaon.com." } };
+  if (status === "zurueckgezogen") {
+    // E-540: nach Ablehnung oder Verfall eines Prüf-Auftrags (Fassung C) der eigene ruhige Satz — sonst wie bisher.
+    const schluss = istKapitalCFassung(z.fassung) ? (await import("./fiaon-global-angebot-kapital-c")).kapitalCSchlussMeldung(z) : null;
+    return { status: 410, body: { ok: false, error: schluss ?? "Dieses Angebot gilt nicht mehr. Bei Fragen erreichen Sie uns unter support@fiaon.com." } };
+  }
   if (status === "abgelaufen") return { status: 410, body: { ok: false, error: `Dieses Angebot galt bis zum ${angebotTag(z.gueltig_bis instanceof Date ? berlinToday(z.gueltig_bis) : String(z.gueltig_bis))}. Möchten Sie es weiter annehmen, schreiben Sie uns an support@fiaon.com.` } };
+  // E-540: eingereicht (Prüfvorbehalt) — der Kunde hat unterschrieben, FIAON entscheidet: die Eingangsansicht, nie wieder das Formular.
+  if (status === "eingereicht") {
+    if (!istKapitalCFassung(z.fassung)) return { status: 409, body: { ok: false, error: "Dieses Angebot lässt sich gerade nicht öffnen. Bitte schreiben Sie uns an support@fiaon.com." } };
+    const KC = await import("./fiaon-global-angebot-kapital-c");
+    return { status: 200, body: { ok: true, status, ...(await KC.kapitalCEingereichtAntwort(z)) } };
+  }
   // E-312: Begleitvertrag — eigene Sicht (offen) bzw. eigene Antwort (angenommen; keine Bestellung zum Nachholen).
   // E-399: Kapital-Angebot — eigene Sicht (offen) bzw. eigene Antwort (angenommen; hängt die Rechnung, holt der Aufruf nach).
   if (istKapitalFassung(z.fassung)) {
@@ -820,7 +830,9 @@ export async function angebotAnnehmen(token: string, body: any, kontext: Annahme
   // ECHTEN neuen Annahme (nicht beim Doppelklick „schon“) und 20 Sekunden hinter der Antwort, damit Vertrag und
   // Bestätigung zuerst ankommen. Ist der Zugang schon eingerichtet, wird nur verknüpft. Wirft nie.
   void lauf.then((erg) => {
-    if (erg.status >= 300 || !(erg.body as any)?.ok || (erg.body as any)?.schon) return;
+    // E-540: Ein eingereichter Auftrag (Prüfvorbehalt) ist noch kein Vertrag — die Einladung kommt erst nach unserer Annahme
+    // (kapitalCAuftragAnnehmen ruft sie selbst).
+    if (erg.status >= 300 || !(erg.body as any)?.ok || (erg.body as any)?.schon || (erg.body as any)?.eingereicht) return;
     setTimeout(() => {
       void import("./fiaon-global-konto").then((K) => K.globalKontoNachAnnahme({ angebotRef: t.ref }))
         .then((z) => { if (z.ergebnis === "fehler") console.error(`[FIAON-ANGEBOT] ${t.ref}: Einladung zum persönlichen Zugang nicht versandt: ${z.grund}`); })
@@ -842,7 +854,18 @@ async function annehmen(t: { ref: string; urteil: "gueltig" | "abgelaufen" }, bo
     await angebotFertigstellen(Number(z.id)).catch((e) => console.error(`[FIAON-ANGEBOT] ${t.ref}: Nachholen:`, e));
     return { status: 200, body: { ok: true, schon: true, ...(await angenommenAntwort((await angebotLesen({ id: Number(z.id) }))!)) } };
   }
-  if (status === "zurueckgezogen") return fehler(410, "Dieses Angebot gilt nicht mehr.");
+  // E-540: eingereicht (Prüfvorbehalt) — Doppelklick oder zweiter Tab: Der Auftrag ist schon da, dieselbe Eingangsantwort
+  // (zählt nicht als Versuch, nichts doppelt).
+  if (status === "eingereicht") {
+    if (!istKapitalCFassung(z.fassung)) return fehler(409, "Dieses Angebot lässt sich gerade nicht annehmen. Bitte schreiben Sie uns an support@fiaon.com.");
+    const KC = await import("./fiaon-global-angebot-kapital-c");
+    return { status: 200, body: { ok: true, schon: true, status, ...(await KC.kapitalCEingereichtAntwort(z)) } };
+  }
+  if (status === "zurueckgezogen") {
+    // E-540: nach Ablehnung oder Verfall eines Prüf-Auftrags der eigene ruhige Satz (wie auf der Seite) — sonst wie bisher.
+    const schluss = istKapitalCFassung(z.fassung) ? (await import("./fiaon-global-angebot-kapital-c")).kapitalCSchlussMeldung(z) : null;
+    return fehler(410, schluss ?? "Dieses Angebot gilt nicht mehr.");
+  }
   if (status === "abgelaufen") return fehler(410, "Dieses Angebot ist abgelaufen. Schreiben Sie uns an support@fiaon.com.");
   if (kontext.leitung) return fehler(403, "Aus dem Chefbüro heraus lässt sich ein Angebot nicht annehmen — die Zustimmung gibt nur der Kunde.");
   if (String(body?.falle ?? "").trim()) return fehler(400, "Ihre Angaben konnten nicht verarbeitet werden. Bitte laden Sie die Seite neu.");

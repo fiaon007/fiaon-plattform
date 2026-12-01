@@ -415,6 +415,12 @@
   .gkc-fertig-karte { padding:24px 20px 20px; border-radius:20px; }
   .gkc-fertig-knoepfe a { width:100%; }
 }
+/* E-540: nach dem Auftrag mit Prüfvorbehalt — „So geht es weiter“ als ruhige Liste mit Zählkreis (Glasblau, dünne Schrift). */
+.gkc-fertig-weiter { margin-top:26px; }
+.gkc-fertig-schritte { margin-top:14px; display:grid; gap:14px; counter-reset:gkc-schritt; }
+.gkc-fertig-schritte li { position:relative; padding-left:40px; counter-increment:gkc-schritt; font-size:15px; line-height:1.6; color:var(--text); overflow-wrap:anywhere; }
+.gkc-fertig-schritte li::before { content:counter(gkc-schritt); position:absolute; left:0; top:0; width:26px; height:26px; display:grid; place-items:center; border-radius:50%; font-size:12.5px; font-weight:500; color:var(--blau); background:#fff; border:1px solid rgba(40,141,250,.35); }
+.gkc-fertig-schritte b { display:block; color:var(--tinte); font-weight:500; }
 
 /* ═══ E-474 (Justin 02.11.2026): „Ihre Angaben für den Vertrag“, Fast-Track ja/nein, Reisepass nach der Annahme ═══════════
    Derselbe Glasblau-Look wie die Annahme: weiße Karten, Haarlinien, Fokus im Blau, Fehler ruhig (ein Rotton nur bei „falsch“).

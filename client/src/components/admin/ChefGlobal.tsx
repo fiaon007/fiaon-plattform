@@ -173,11 +173,12 @@ export default function ChefGlobal() {
               <div className="cgr-liste-kopf zwei"><b>Angebote in Arbeit</b></div>
               {daten.angebote.map((a) => (
                 <div key={a.id} className="cgr-angebot-huelle">
-                  <a className="cgr-angebot" href="/chef/s/global-auftraege?reiter=angebote">
+                  {/* E-540: ein unterschriebener Auftrag in Prüfung springt direkt zu seinem Block (Annehmen/Ablehnen). */}
+                  <a className="cgr-angebot" href={a.status === "eingereicht" ? `/chef/s/global-auftraege?reiter=angebote&angebot=${encodeURIComponent(a.angebotRef)}` : "/chef/s/global-auftraege?reiter=angebote"}>
                     <span className="cgr-angebot-art">{ANGEBOT_ART[a.art] ?? "Angebot"}</span>
                     <b>{a.firma && a.firma !== a.kunde ? `${a.kunde} · ${a.firma}` : a.kunde}</b>
                     <small>
-                      {a.status === "angenommen" ? `angenommen ${a.angenommenAm ? datum(a.angenommenAm) : ""}` : `offen · gültig bis ${datum(a.gueltigBis)}`}
+                      {a.status === "angenommen" ? `angenommen ${a.angenommenAm ? datum(a.angenommenAm) : ""}` : a.status === "eingereicht" ? "unterschrieben · bitte prüfen" : `offen · gültig bis ${datum(a.gueltigBis)}`}
                       {a.art === "begleit" && a.status === "angenommen" ? " · noch ohne Global-Akte" : ""}
                     </small>
                   </a>

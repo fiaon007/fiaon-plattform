@@ -381,7 +381,8 @@ export async function globalMandateListe(): Promise<Record<string, unknown>> {
   const angebote = (await sqlPool`
     SELECT a.id, a.angebot_ref, a.fassung, a.status, a.kunde, a.gueltig_bis, a.angenommen_am, a.person_id, a.created_at
       FROM fiaon_global_angebote a
-     WHERE a.auftrag_ref IS NULL AND a.status IN ('offen', 'angenommen')
+     WHERE a.auftrag_ref IS NULL AND a.status IN ('offen', 'eingereicht', 'angenommen')
+       -- E-540: „eingereicht“ = unterschrieben, wartet auf unsere Prüfung (Prüfvorbehalt) — gehört in die Arbeitsliste.
        -- 22.10.2026: ein Begleitvertrag mit Akte (per Knopf, verbunden über angebot_id) ist kein „Angebot in Arbeit“ mehr.
        AND NOT EXISTS (SELECT 1 FROM fiaon_global_auftraege g WHERE g.angebot_id = a.id)
      ORDER BY a.created_at DESC`) as any[];

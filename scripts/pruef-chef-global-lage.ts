@@ -14,7 +14,7 @@
 //   … DATABASE_URL=postgresql://fiaon@127.0.0.1:54329/<kopie> … scripts/pruef-chef-global-lage.ts --lokal
 // ═══════════════════════════════════════════════════════════════════════════
 import {
-  tagPlus, tageZwischen, wocheMontag, wochenTage, wocheWaehlen, tagName, tagKurz, wocheName, kurzText,
+  tagPlus, tageZwischen, wocheMontag, wochenTage, wocheWaehlen, tagName, tagKurz, wocheName, kurzText, berlinTagVon,
   lageAngebotAus, angebotWert, angebotPhase, angebotSchritt, akteSchritt, mandantenBauen, auftragswertRechnen,
   fixkostenRechnen, fixkostenPruefen, gueltigkeitPruefen, notizPruefen, wartetBauen, feedOrdnen,
   LAGE_FIXKOSTEN_VORGABE_CENTS, LAGE_PARTNER_ZEILEN, nachfassArt, nachfassMail, nachfassAnrede, nachfassText, tagLang, type NachfassArt,
@@ -211,6 +211,46 @@ for (const art of ["ungelesen", "still", "laeuft_ab", "abgelaufen"] as NachfassA
 }
 gleich("Fassung ohne „gültig bis“ bleibt ein ganzer Satz", platzhalterWache(nachfassText(nachfassMail({ art: "laeuft_ab", anrede: "Guten Tag,", link: PRUEF_LINK, gueltigBis: null }))), []);
 rot("Lücke im Text bleibt unbemerkt", platzhalterWache("Guten Tag Herr [NAME], hier ist Ihr Angebot: undefined").length === 0);
+
+// E-540: Prüfvorbehalt — der Kunde hat unterschrieben (Status „eingereicht“), wir nehmen an oder lehnen ab (Fälle E6)
+gleich("E-540: Berliner Tag (Winterzeit, spät abends)", berlinTagVon("2026-12-31T23:30:00.000Z"), "2027-01-01");
+gleich("E-540: Berliner Tag (Sommerzeit)", [berlinTagVon("2026-07-01T21:59:00.000Z"), berlinTagVon("2026-07-01T22:00:00.000Z")], ["2026-07-01", "2026-07-02"]);
+gleich("E-540: Berliner Tag aus Unsinn", [berlinTagVon(null), berlinTagVon(""), berlinTagVon("kein Datum")], [null, null, null]);
+const eingereicht = (bindungBis: string, ein: Partial<Record<string, any>> = {}) => A(kapitalC({
+  id: 201, ref: "FIAON-IA-CPRUEF21", status: "eingereicht", gesamtCents: 329_800, gueltigBis: "2026-11-10",
+  pruefung: { fassung: "E-540", eingereichtAm: "2026-11-10T13:05:00.000Z", bindungBis, tageRest: tageZwischen(HEUTE, bindungBis), ergebnis: null },
+  ...ein,
+}));
+const pv = eingereicht("2026-11-17");
+gleich("E-540: eingereicht → Phase „pruefen“", angebotPhase(pv), "pruefen");
+gleich("E-540: Prüfvermerk gelesen (Eingang, Bindung)", pv.pruefung, { eingereichtAm: "2026-11-10T13:05:00.000Z", bindungBis: "2026-11-17" });
+gleich("E-540: ohne Prüfvermerk null", offen.pruefung, null);
+gleich("E-540: gewählter Fast-Track zählt mit, nichts mehr „wählbar“", [pv.gesamtCents, pv.fastTrackWahlCents, angebotWert(pv).startCents, angebotWert(pv).startBezahlt], [329_800, 0, 329_800, false]);
+const sp = angebotSchritt(pv, HEUTE)!;
+gleich("E-540: wir sind dran — annehmen oder ablehnen, bindend bis", [sp.ton, sp.schritt, sp.warum, sp.seit, sp.bis, sp.ueberfaellig],
+  ["uns", "Unterschrieben — annehmen oder ablehnen", "Auftrag vom 10.11., bindend bis 17.11.", "2026-11-10T13:05:00.000Z", "2026-11-17", false]);
+gleich("E-540: zwei Tage Rest — noch nicht überfällig", angebotSchritt(eingereicht("2026-11-14"), HEUTE)!.ueberfaellig, false);
+gleich("E-540: ein Tag Rest — überfällig", angebotSchritt(eingereicht("2026-11-13"), HEUTE)!.ueberfaellig, true);
+rot("überfällig erst am letzten Tag", angebotSchritt(eingereicht("2026-11-13"), HEUTE)!.ueberfaellig === false);
+const letzterTag = angebotSchritt(eingereicht(HEUTE), HEUTE)!;
+gleich("E-540: heute letzter Tag", [letzterTag.schritt, letzterTag.ueberfaellig], ["Unterschrieben — heute letzter Tag: annehmen oder ablehnen", true]);
+gleich("E-540: Bindung vorbei — der Kunde ist frei", angebotSchritt(eingereicht("2026-11-11"), HEUTE)!.schritt, "Bindung abgelaufen — Kunde ist frei");
+gleich("E-540: Eingang spät abends zählt als Berliner Folgetag", angebotSchritt(eingereicht("2026-11-19", { pruefung: { eingereichtAm: "2026-11-11T23:30:00.000Z", bindungBis: "2026-11-19" } }), HEUTE)!.warum, "Auftrag vom 12.11., bindend bis 19.11.");
+const ohneVermerk = angebotSchritt(A(kapitalC({ id: 202, ref: "FIAON-IA-CPRUEF22", status: "eingereicht" })), HEUTE)!;
+gleich("E-540: eingereicht ohne lesbaren Prüfvermerk — rot, Technik", [ohneVermerk.ton, ohneVermerk.ueberfaellig, ohneVermerk.bis], ["uns", true, null]);
+ok("E-540: kein Satz mit zwei Punkten", !/\.\./.test(sp.warum) && !/\.\./.test(letzterTag.warum) && !/\.\./.test(ohneVermerk.warum));
+gleich("E-540: kein Nachfass-Entwurf an jemanden, der unterschrieben hat", nachfassArt({ phase: "pruefen", gelesen: { aufrufe: 3, besuche: 2, zuerst: null, zuletzt: null }, gueltigBis: "2026-11-13" }, HEUTE), null);
+const pListe = mandantenBauen([offen, pv, eingereicht("2026-11-13", { id: 203, ref: "FIAON-IA-CPRUEF23" }), { ...individuell, akteRef: "FIAON-PRUEF-AKTE2" }],
+  [akte({ ref: "FIAON-PRUEF-AKTE2", llc: "PRUEF ZWEI LLC" })], HEUTE);
+const mPv = pListe.find((m) => m.schluessel === "angebot:201")!;
+gleich("E-540: Mandant „pruefen“ — wir sind dran, nicht verlängerbar, kein Meilenstein", [mPv.phase, mPv.schritt.ton, mPv.kannVerlaengern, mPv.meilensteinOffen, mPv.link], ["pruefen", "uns", false, false, "https://example.invalid/angebot"]);
+gleich("E-540: überfällige Prüfung vor überfälliger Zahlung, Prüfung vor offenem Angebot", pListe.map((m) => m.schluessel), ["angebot:203", "akte:FIAON-PRUEF-AKTE2", "angebot:201", "angebot:101"]);
+const pWert = auftragswertRechnen(pListe);
+gleich("E-540: Auftragswert — Prüfungen zählen bei „Wartet auf Annahme“", pWert.offen, { anzahl: 3, startCents: 279_900 + 329_800 + 329_800, erfolgCents: 3 * 420_000 });
+gleich("E-540: Prüfungen sind nicht zugesagt", [pWert.angenommen.anzahl, pWert.zugesagtCents], [1, 465_000 + 685_000]);
+rot("Prüfung als angenommen gezählt", pWert.angenommen.anzahl === 3);
+gleich("E-540: Prüfungen stehen nicht in „Wir warten auf“", wartetBauen(pListe, [], [], HEUTE, () => null).wartet.filter((x) => String(x.mandant).startsWith("angebot:20")).length, 0);
+rot("Abgelehnter Auftrag (zurückgezogen mit Prüfvermerk) als Mandant", angebotPhase(A(kapitalC({ status: "zurueckgezogen", pruefung: { eingereichtAm: "2026-11-01T10:00:00.000Z", bindungBis: "2026-11-08", ergebnis: "abgelehnt" } }))) !== null);
 
 // Wir warten auf
 const aufgaben: LagePartnerAufgabe[] = [

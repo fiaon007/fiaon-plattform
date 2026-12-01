@@ -1123,7 +1123,8 @@ if (LOKAL) {
     ok((await post(`/api/fiaon/global/angebot/${encodeURIComponent(falsch)}/kapital-angaben`, GUT)).status === 403, `[${ft ? "mit" : "ohne"}] Angaben mit falschem Token: 403`);
     const u1 = await post(`/api/fiaon/global/angebot/${T}/kapital-angaben`, { ...GUT, geburtsdatum: "2012-05-05" });
     ok(u1.status === 400 && u1.j?.feld === "geburtsdatum", `[${ft ? "mit" : "ohne"}] ungültige Angaben: 400 mit Feld`, u1);
-    const anVorher = await post(`/api/fiaon/global/angebot/${T}/annehmen`, { ...annahmeBasis(), fastTrack: ft, sofortBeginn: ft, textHash: g0.j?.textHash });
+    // E-540 (Prüfstand nachgezogen): seit E-475 ist der Haken „sofort“ auch ohne Fast-Track Pflicht (siehe 10h) — wie die Seite immer gesetzt.
+    const anVorher = await post(`/api/fiaon/global/angebot/${T}/annehmen`, { ...annahmeBasis(), fastTrack: ft, sofortBeginn: true, textHash: g0.j?.textHash });
     ok(anVorher.status === 409 && anVorher.j?.code === "PFLICHTFELDER", `[${ft ? "mit" : "ohne"}] Annahme vor den Angaben: 409`, anVorher);
     const s1 = await post(`/api/fiaon/global/angebot/${T}/kapital-angaben`, GUT);
     ok(s1.status === 200 && s1.j?.gespeichert === true && s1.j.annahmeBereit === true && s1.j.angaben?.fehlen === false && s1.j.textHash !== g0.j?.textHash, `[${ft ? "mit" : "ohne"}] Angaben über die Route: gespeichert, Unterschrift frei, neuer Fingerabdruck`, s1.j?.error ?? s1.status);
@@ -1141,19 +1142,19 @@ if (LOKAL) {
     const k2 = typeof db2.kunde === "string" ? JSON.parse(db2.kunde) : db2.kunde;
     ok(nach.ok && k2.geburtsdatum === "1985-03-04" && k2.nachname === "Musterfrau-Probe", `[${ft ? "mit" : "ohne"}] zweiter Skriptlauf überschreibt die Angaben des Kunden nicht`, k2);
     const g1 = await http(`/api/fiaon/global/angebot/${T}`);
-    const annahme = await post(`/api/fiaon/global/angebot/${T}/annehmen`, { ...annahmeBasis("Musterfrau-Probe"), fastTrack: ft, sofortBeginn: ft, textHash: g1.j?.textHash });
+    const annahme = await post(`/api/fiaon/global/angebot/${T}/annehmen`, { ...annahmeBasis("Musterfrau-Probe"), fastTrack: ft, sofortBeginn: true, textHash: g1.j?.textHash });
     ok(annahme.status === 200 && annahme.j?.ok === true, `[${ft ? "mit" : "ohne"}] Annahme ${ft ? "mit" : "ohne"} Fast-Track über die Route`, annahme.j?.error ?? annahme.status);
     const z = (await A.angebotLesen({ id: an.id }))!;
     const sch = typeof z.schalter === "string" ? JSON.parse(z.schalter) : z.schalter;
     const [t1] = (await sqlPool`SELECT betrag_cents, titel, bestell_ref FROM fiaon_global_angebot_teile WHERE angebot_id = ${an.id} AND nr = 1`) as any[];
-    ok(String(z.status) === "angenommen" && sch?.fastTrack === ft && sch?.sofortBeginn === ft, `[${ft ? "mit" : "ohne"}] gespeichert: Wahl und Sofortbeginn im Annahmevermerk`, sch);
+    ok(String(z.status) === "angenommen" && sch?.fastTrack === ft && sch?.sofortBeginn === true, `[${ft ? "mit" : "ohne"}] gespeichert: Wahl und Sofortbeginn im Annahmevermerk`, sch);
     ok(Number(t1?.betrag_cents) === (ft ? 328_900 : 279_000) && t1?.titel === C.kapitalCTeil1Titel(ft), `[${ft ? "mit" : "ohne"}] Teil 1: ${ft ? "3.289 €" : "2.790 €"} mit passendem Titel`, t1);
     if (t1?.bestell_ref) {
       const rz = await A.angebotRechnungsZeile(String(t1.bestell_ref));
       ok(!!rz && /sowie Fast-Track/.test(rz.beschreibung) === ft, `[${ft ? "mit" : "ohne"}] Rechnungstext Teil 1 je Wahl`, rz);
       const [akte] = (await sqlPool`SELECT bestaetigungen FROM fiaon_global_auftraege WHERE ref = ${String(t1.bestell_ref)}`) as any[];
       const be = typeof akte?.bestaetigungen === "string" ? JSON.parse(akte.bestaetigungen) : akte?.bestaetigungen;
-      ok(be?.fastTrack === ft && be?.sofortBeginn === ft, `[${ft ? "mit" : "ohne"}] Akte: Wahl in den Bestätigungen`, be);
+      ok(be?.fastTrack === ft && be?.sofortBeginn === true, `[${ft ? "mit" : "ohne"}] Akte: Wahl in den Bestätigungen`, be);
       const [app] = (await sqlPool`SELECT street, city, zip, first_name, last_name FROM fiaon_applications WHERE ref = ${String(t1.bestell_ref)}`) as any[];
       ok(app?.street === "Musterweg 7" && app?.last_name === "Musterfrau-Probe", `[${ft ? "mit" : "ohne"}] Bestellzeile mit den eingetragenen Angaben (kein alter leerer Kunde)`, app);
     } else ok(false, `[${ft ? "mit" : "ohne"}] Bestellzeile angelegt (Fertigstellen über den lokalen Server)`, z.nacharbeit_fehler);

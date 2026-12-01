@@ -309,7 +309,10 @@ function alsObjekt(v: unknown): Record<string, unknown> {
 }
 /**
  * Der Stand dieses Skripts (HEAD, ohne ungespeicherte Änderungen in server/, shared/ und diesem Skript) muss in der laufenden
- * Produktion stecken: /api/portal/health → build.gitSha, dann git merge-base --is-ancestor HEAD <gitSha> (vorher git fetch).
+ * Produktion stecken. Quelle des Produktionsstands: der Läufer (10_Nacharbeit/werkzeuge/angebot/kapital-anlegen-prod.py) liest den
+ * Commit des Render-Deploys mit Status „live“ und gibt ihn als FIAON_LIVE_GIT_SHA mit — /api/portal/health ist in der Produktion
+ * nicht eingehängt (01.12.2026, erster echter Lauf); ohne die Variable bleibt /api/portal/health → build.gitSha. Danach
+ * git merge-base --is-ancestor HEAD <sha> (vorher git fetch).
  */
 async function produktionKenntStand(): Promise<{ ok: true; sha: string } | { ok: false; grund: string }> {
   const { spawnSync } = await import("node:child_process");
@@ -321,14 +324,19 @@ async function produktionKenntStand(): Promise<{ ok: true; sha: string } | { ok:
   if (schmutz.stdout.trim()) return { ok: false, grund: "dieser Arbeitsstand hat ungespeicherte Änderungen in server/, shared/ oder diesem Skript" };
   const head = git("rev-parse", "HEAD").stdout.trim();
   if (!/^[0-9a-f]{40}$/.test(head)) return { ok: false, grund: "HEAD dieses Arbeitsstands ist nicht lesbar" };
-  const { fiaonBaseUrl } = await import("../server/fiaon-base-url");
-  const adresse = `${fiaonBaseUrl()}/api/portal/health`;
+  const vomLaeufer = String(process.env.FIAON_LIVE_GIT_SHA ?? "").trim();
+  let adresse = "der Render-Deploy (Läufer)";
   let sha = "";
-  try {
-    const r = await fetch(`${adresse}?t=${Date.now()}`, { headers: { "cache-control": "no-cache" }, signal: AbortSignal.timeout(15_000) });
-    const j = (await r.json().catch(() => null)) as { build?: { gitSha?: unknown } } | null;
-    sha = String(j?.build?.gitSha ?? "").trim();
-  } catch (e) { return { ok: false, grund: `${adresse} antwortet nicht: ${e instanceof Error ? e.message : String(e)}` }; }
+  if (/^[0-9a-f]{7,40}$/i.test(vomLaeufer)) sha = vomLaeufer;
+  else {
+    const { fiaonBaseUrl } = await import("../server/fiaon-base-url");
+    adresse = `${fiaonBaseUrl()}/api/portal/health`;
+    try {
+      const r = await fetch(`${adresse}?t=${Date.now()}`, { headers: { "cache-control": "no-cache" }, signal: AbortSignal.timeout(15_000) });
+      const j = (await r.json().catch(() => null)) as { build?: { gitSha?: unknown } } | null;
+      sha = String(j?.build?.gitSha ?? "").trim();
+    } catch (e) { return { ok: false, grund: `${adresse} antwortet nicht: ${e instanceof Error ? e.message : String(e)}` }; }
+  }
   if (!/^[0-9a-f]{7,40}$/i.test(sha)) return { ok: false, grund: `${adresse} meldet keinen Stand (build.gitSha fehlt)` };
   git("fetch", "--quiet", "origin"); // scheitert es, kann der Stand der Produktion trotzdem schon hier sein
   const r = git("merge-base", "--is-ancestor", head, sha);

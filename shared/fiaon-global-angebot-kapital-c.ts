@@ -723,7 +723,11 @@ export function kapitalCGarantie(par: Pick<KapitalCParameter, "garantieWochen" |
   const behoerdeBsp = par.bestand ? "etwa eine Berichtigung bei der US-Steuerbehörde, die ITIN oder ein Eintrag im Register des Bundesstaats" : "etwa die Eintragung Ihrer Gesellschaft, die EIN oder die ITIN";
   // E-474: Ruhen nach der Wahl — „Gründung und Fast-Track“ wird „die Vergütung mit Ihrem Auftrag“, ohne Ausweis vor der Unterschrift
   // ruht die Frist auch, bis der Reisepass vorliegt (Ziffer 4 Absatz 6). Ohne beide Parameter wortgleich wie bisher.
-  const bezahlt = par.fastTrackWahl || par.bestand ? "die Vergütung mit Ihrem Auftrag nicht bezahlt ist" : "Gründung und Fast-Track nicht bezahlt sind";
+  // E-540 (Gegenlese D6): mit Prüfvorbehalt kommt die Rechnung mit unserer Auftragsbestätigung — nur Seitentext (Informationen vor
+  // Vertragsschluss), nicht in der Prüfsumme; ohne Schalter wortgleich.
+  const bezahlt = par.fastTrackWahl || par.bestand
+    ? (par.pruefVorbehalt ? "die Rechnung zu unserer Auftragsbestätigung nicht bezahlt ist" : "die Vergütung mit Ihrem Auftrag nicht bezahlt ist")
+    : "Gründung und Fast-Track nicht bezahlt sind";
   const pass = par.datenVomKunden ? ", bis Ihr Reisepass nach Vertragsschluss vorliegt" : "";
   return {
     name: KAPITAL_C_GARANTIE_NAME,
@@ -757,8 +761,9 @@ export function kapitalCVertragTitel(): string {
  * Runde 2 (Kundensicht): „Vertragsstand 27.10.2026“ statt der internen Kennung „IA-KAPITAL-…-C“ (die bleibt in Prüfsumme und Akte).
  * E-487 (09.11.2026): mit der Tempo-Fassung des Vertrags (kapitalCVertragsstand) — die Unterzeile steht nicht in der Prüfsumme.
  */
-export function kapitalCVertragUnterzeile(d: Pick<KapitalCDaten, "ref" | "fassung" | "gueltigBis"> & { parameter: Pick<KapitalCParameter, "tempoFassung"> }): string {
-  const stand = kapitalCVertragsstand(d.fassung, d.parameter.tempoFassung);
+export function kapitalCVertragUnterzeile(d: Pick<KapitalCDaten, "ref" | "fassung" | "gueltigBis"> & { parameter: Pick<KapitalCParameter, "tempoFassung"> & Partial<Pick<KapitalCParameter, "pruefVorbehalt">> }): string {
+  // E-540 (Gegenlese D5): die Prüf-Fassung trägt ihren eigenen Stand — ohne Schalter wortgleich.
+  const stand = kapitalCVertragsstand(d.fassung, d.parameter.tempoFassung, d.parameter.pruefVorbehalt === true);
   return `${KAPITAL_C_MARKE} · Angebot ${d.ref} · gültig bis ${kapitalTag(d.gueltigBis)}${stand ? ` · Vertragsstand ${stand}` : ""}`;
 }
 /** Der Satz zu den Konditionen — eine Quelle für Vertrag (Ziffer 4 Absatz 2), Seite und Übersicht. */
@@ -897,14 +902,21 @@ export function kapitalCBuerginOrt(b: Pick<KapitalBuergin, "anschrift" | "bundes
  */
 const KAPITAL_C_TEMPO_STAND: ReadonlyMap<string, string> = new Map([[KAPITAL_C_TEMPO_FASSUNG_E487, "2026-11-09"], ["E-512", "2026-11-13"]]);
 /**
+ * E-540 (Gegenlese D5): der Stand der Prüf-Fassung (Ziffer 9 „Zustandekommen, Laufzeit und Ende“ und der Wortlaut-Tausch vom
+ * 01.12.2026) — ein Vertrag mit Prüfvorbehalt hat einen anderen Wortlaut und trägt deshalb mindestens diesen Stand.
+ */
+export const KAPITAL_C_PRUEF_STAND = "2026-12-01";
+/**
  * „27.10.2026“ aus der Fassung „IA-KAPITAL-2026-10-27-C“ — die Kundensicht nennt den Vertragsstand, nie die interne Kennung.
  * E-487: mit Tempo-Fassung der spätere der beiden Stände („09.11.2026“); leere Tempo-Fassung (vor E-487 angenommen) → wortgleich wie bisher.
+ * E-540: mit Prüfvorbehalt mindestens der Stand der Prüf-Fassung („01.12.2026“); ohne Schalter wortgleich wie bisher.
  */
-export function kapitalCVertragsstand(fassung: string, tempoFassung = ""): string {
+export function kapitalCVertragsstand(fassung: string, tempoFassung = "", pruefVorbehalt = false): string {
   const m = String(fassung ?? "").match(/(\d{4})-(\d{2})-(\d{2})/);
   const ausFassung = m ? `${m[1]}-${m[2]}-${m[3]}` : "";
   const ausTempo = KAPITAL_C_TEMPO_STAND.get(String(tempoFassung ?? "")) ?? "";
-  const iso = ausTempo > ausFassung ? ausTempo : ausFassung;
+  const iso0 = ausTempo > ausFassung ? ausTempo : ausFassung;
+  const iso = pruefVorbehalt && KAPITAL_C_PRUEF_STAND > iso0 ? KAPITAL_C_PRUEF_STAND : iso0;
   return iso ? `${iso.slice(8, 10)}.${iso.slice(5, 7)}.${iso.slice(0, 4)}` : "";
 }
 /** Die Absatznummern in Ziffer 5 — der Absatz zur Prüfung entfällt ohne abgeschlossene Due Diligence, die Verweise folgen. */
@@ -1876,6 +1888,23 @@ export interface KapitalCPruefung {
   zugangGeprueftAm?: string; zuSpaetAm?: string;
   /** Kritik: die E-Mail-Adresse des Auftraggebers wurde im Chefbüro korrigiert (steht nicht im Vertragstext) */
   emailKorrigiertAm?: string;
+  /**
+   * Gegenlese D9: Verfall robust — der Statuswechsel setzt verfallMeldungOffen, das Ende der Meldung verfallGemeldetAm. Dazwischen
+   * (Mitteilung, Entwurf, Aufgabe, Mail an js@) holt der nächste Stundenlauf nach; Entwurf und Mail je genau einmal (eigene Marken).
+   */
+  verfallMeldungOffen?: boolean; verfallGemeldetAm?: string; verfallEntwurfAm?: string; verfallEntwurf?: string; verfallJustinMailAm?: string;
+}
+/**
+ * E-540 (Gegenlese M2/M3): Was darf der Kunde zu einem ANGENOMMENEN Prüf-Auftrag sehen? Der Vertrag kommt erst mit dem Zugang unserer
+ * Auftragsbestätigung zustande (Ziffer 9 Absatz 1) — rein (Prüfstand), der Server liest auftrag_mail_am der Akte.
+ *   „frei“    = die Auftragsbestätigung ist raus (und nicht als zu spät gemeldet) → die Fertig-Ansicht mit Zahlung und Rechnung
+ *   „wartet“  = angenommen, die Auftragsbestätigung aber noch nicht raus, die Bindung läuft → weiter die Eingangsansicht
+ *   „zuSpaet“ = die Bindung ist vorbei, ohne dass die Auftragsbestätigung rausging (oder als zu spät gemeldet) → kein Vertrag
+ */
+export function kapitalCPruefKundenStand(e: { pruefung: Pick<KapitalCPruefung, "bindungBis" | "zuSpaetAm">; heute: string; auftragMailAm: string | null }): "frei" | "wartet" | "zuSpaet" {
+  if (e.pruefung.zuSpaetAm) return "zuSpaet";
+  if (e.auftragMailAm) return "frei";
+  return e.heute > e.pruefung.bindungBis ? "zuSpaet" : "wartet";
 }
 /** Der Prüfvermerk aus schalter (schon entpackt) — oder null. Prüft Eingang (ISO-Zeit) und Bindung (ISO-Tag), sonst nichts. */
 export function kapitalCPruefungAus(schalter: unknown): KapitalCPruefung | null {
@@ -2077,14 +2106,15 @@ export const KAPITAL_C_PRUEFUNG = {
   // ── Nach dem Klick: Eingangsansicht der Kundenseite ──
   eingang: {
     titel: (gruss: string) => `Danke, ${gruss}. Ihr Auftrag ist bei uns.`,
-    text: (bis: string, email: string) => `Wir prüfen ihn jetzt persönlich und antworten Ihnen spätestens am ${bis} per E-Mail an ${email}. Mit unserer Auftragsbestätigung kommt Ihr Vertrag zustande; mit ihr erhalten Sie Ihren Vertrag als PDF und die Rechnung.`,
+    // Gegenlese D8: kein Antwort-Datum zusagen (der Verfall meldet sich erst nach dem Ende der Bindung) — die Folge zusagen.
+    text: (bis: string, email: string) => `Wir prüfen ihn jetzt persönlich. Nehmen wir ihn bis zum ${bis} an, erhalten Sie unsere Auftragsbestätigung per E-Mail an ${email} — mit ihr kommt Ihr Vertrag zustande, und Sie erhalten Ihren Vertrag als PDF und die Rechnung. Sonst sind Sie frei.`,
     zahlung: "Vorher zahlen Sie nichts. Nehmen wir Ihren Auftrag nicht an, entstehen Ihnen keine Kosten.",
     labels: { eingegangen: "Eingegangen am", finanzierung: "Ihre Finanzierung", fastTrack: "Fast-Track", faellig: "Fällig nach unserer Auftragsbestätigung" },
     fastTrackJa: "gewählt", fastTrackNein: "nicht gewählt",
     datei: "Ihr unterschriebener Auftrag (PDF)",
     schritteTitel: "So geht es weiter",
     schritte: (bis: string, mitPass: boolean) => [
-      { titel: "Wir prüfen Ihren Auftrag", text: `Persönlich — wir antworten spätestens am ${bis}.` },
+      { titel: "Wir prüfen Ihren Auftrag", text: `Persönlich. Nehmen wir ihn bis zum ${bis} an, erhalten Sie unsere Auftragsbestätigung; sonst sind Sie frei.` },
       { titel: "Unsere Auftragsbestätigung", text: "Per E-Mail, mit Ihrem Vertrag als PDF und der Rechnung. Damit ist Ihr Vertrag geschlossen." },
       { titel: "Ihre Zahlung", text: "Per Überweisung — mit Ihrem Zahlungseingang beginnen wir sofort." },
       // Kritik: „Mein Auftrag“ zuerst (der Link der Seite kann bei einer späten Annahme schon zu sein).
@@ -2099,7 +2129,8 @@ export const KAPITAL_C_PRUEFUNG = {
     titel: "Eingangsbestätigung",
     absaetze: (e: { anrede: string; eingegangen: string; llc: string; laufzeit: string; bis: string }) => [
       `${e.anrede}, vielen Dank für Ihren Auftrag. Er ist am ${e.eingegangen} bei uns eingegangen — mit Ihrer Gesellschaft ${e.llc} und einer Laufzeit von ${e.laufzeit}.`,
-      `Wir prüfen Ihren Auftrag jetzt persönlich und antworten Ihnen spätestens am ${e.bis}. Mit unserer Auftragsbestätigung kommt Ihr Vertrag zustande; mit ihr erhalten Sie Ihren Vertrag als PDF und die Rechnung.`,
+      // Gegenlese D8: die Folge statt eines Antwort-Datums; „sonst frei, keine Kosten“ sagt der nächste Absatz.
+      `Wir prüfen Ihren Auftrag jetzt persönlich. Nehmen wir ihn bis zum ${e.bis} an, erhalten Sie unsere Auftragsbestätigung per E-Mail — mit ihr kommt Ihr Vertrag zustande, und Sie erhalten Ihren Vertrag als PDF und die Rechnung.`,
       "Vorher zahlen Sie nichts. Nehmen wir Ihren Auftrag nicht an, sind Sie frei, und es entstehen Ihnen keine Kosten.",
       "Im Anhang finden Sie Ihren unterschriebenen Auftrag als PDF. Diese Nachricht bestätigt den Eingang Ihres Auftrags; sie ist noch keine Annahme.",
     ],
@@ -2135,7 +2166,8 @@ export const KAPITAL_C_PRUEFUNG = {
     absaetze: (e: { anrede: string; datum: string }) => [
       `${e.anrede}, vielen Dank für Ihr Vertrauen und Ihren Auftrag vom ${e.datum}.`,
       "Leider konnten wir ihn nicht innerhalb der sieben Tage bestätigen. Ein Vertrag ist damit nicht zustande gekommen; Sie sind an Ihren Auftrag nicht mehr gebunden, und es entstehen Ihnen keine Kosten.",
-      "Möchten Sie weitermachen, senden wir Ihnen gern ein neues Angebot — eine kurze Nachricht an uns genügt.",
+      // Gegenlese D7: keine Zusage eines neuen Angebots — darüber ist intern noch nicht entschieden.
+      "Möchten Sie weitermachen, schreiben Sie uns kurz — wir melden uns persönlich bei Ihnen.",
     ],
   },
   // ── Meldungen an den Kunden (Link 410, Routen 409 — Code bleibt) ──
@@ -2145,6 +2177,11 @@ export const KAPITAL_C_PRUEFUNG = {
     angaben: "Ihr Auftrag liegt uns zur Prüfung vor — Ihre Angaben lassen sich hier nicht mehr ändern. Hat sich etwas geändert, schreiben Sie uns bitte kurz.",
     rahmen: "Ihr Auftrag liegt uns zur Prüfung vor — der Rahmen lässt sich hier nicht mehr ändern. Schreiben Sie uns bitte kurz, wenn Sie ihn anpassen möchten.",
     reisepass: "Ihren Reisepass laden Sie hoch, sobald wir Ihren Auftrag angenommen haben — den Weg finden Sie dann in unserer E-Mail.",
+    // Gegenlese M2: angenommen, aber die Auftragsbestätigung kam nicht bis zum Ende der Bindung — kein Vertrag (Kundenseite statt Zahlung).
+    zuSpaetTitel: (gruss: string) => `Vielen Dank für Ihr Vertrauen, ${gruss}.`,
+    zuSpaet: "Ihren Auftrag konnten wir nicht rechtzeitig bestätigen. Ein Vertrag ist nicht zustande gekommen; Sie sind an Ihren Auftrag nicht mehr gebunden, und es entstehen Ihnen keine Kosten. Bei Fragen erreichen Sie uns unter support@fiaon.com.",
+    // Gegenlese 2: Vertrags-PDF über den Kundenlink, solange die Auftragsbestätigung nicht raus ist.
+    vertragFolgt: "Ihr Auftrag liegt uns vor — Ihren Vertrag als PDF erhalten Sie mit unserer Auftragsbestätigung per E-Mail.",
   },
   // ── Intern an Justin (Aufgaben und Mails, du) ──
   intern: {
@@ -2172,13 +2209,14 @@ export const KAPITAL_C_PRUEFUNG = {
     verfallGrund: "Nicht binnen sieben Tagen angenommen — Kunde nicht mehr gebunden",
     verfallTitel: (e: { ref: string; name: string }) => `Kapital-Auftrag ${e.ref} nicht rechtzeitig angenommen — ${e.name} ist frei`,
     verfallText: (bis: string) => `Die sieben Tage sind am ${bis} abgelaufen, ohne dass der Auftrag angenommen oder abgelehnt wurde. Ein Vertrag ist nicht zustande gekommen; der Kunde zahlt nichts. Das Angebot ist geschlossen, sein Link zeigt einen ruhigen Satz. Wollt ihr ihn trotzdem: neues Angebot mit dem Skript anlegen — der Kunde unterschreibt neu.`,
-    verfallMitgeteilt: (email: string) => `Der Kunde hat automatisch eine kurze, höfliche Mitteilung bekommen (welcome@ an ${email}): nicht rechtzeitig bestätigt, kein Vertrag, keine Kosten, gern ein neues Angebot.`,
+    verfallMitgeteilt: (email: string) => `Der Kunde hat automatisch eine kurze, höfliche Mitteilung bekommen (welcome@ an ${email}): nicht rechtzeitig bestätigt, kein Vertrag, keine Kosten — möchte er weitermachen, schreibt er kurz, und ihr meldet euch persönlich.`,
     verfallNichtMitgeteilt: (grund: string) => `Die automatische Mitteilung an den Kunden ging NICHT raus (${grund}) — bitte selbst schreiben.`,
     verfallEntwurfBetreff: (ref: string) => `Ihr Auftrag bei FIAON Global (${ref})`,
     verfallEntwurf: (e: { anrede: string; datum: string }) => ({
       anrede: `${e.anrede},`,
       absaetze: [`vielen Dank für Ihren Auftrag vom ${e.datum}. Leider konnten wir ihn nicht innerhalb der sieben Tage bestätigen — Sie sind an Ihren Auftrag deshalb nicht mehr gebunden, und es entstehen Ihnen keine Kosten.`],
-      frage: "Möchten Sie weitermachen, schicke ich Ihnen gern ein neues Angebot. Eine kurze Antwort auf diese E-Mail genügt.",
+      // Gegenlese D7: ohne Zusage eines neuen Angebots.
+      frage: "Möchten Sie weitermachen, schreiben Sie mir kurz — ich melde mich persönlich bei Ihnen.",
       gruss: "Viele Grüße",
     }),
     verfallEntwurfDa: "Ein Entwurf an den Kunden liegt in js@ unter „Entwürfe“ — lesen, wenn nötig anpassen, selbst senden.",
@@ -2197,7 +2235,8 @@ export const KAPITAL_C_PRUEFUNG = {
     zuSpaetText: (e: { bis: string; grund: string }) => [
       `Die Auftragsbestätigung (eure Annahme) ist bis zum Ende der Bindung am ${e.bis} nicht nachweislich beim Kunden angekommen (${e.grund}). Damit ist KEIN Vertrag geschlossen (Ziffer 9 Absatz 1, § 150 Abs. 1 BGB) — eine spätere Bestätigung wäre nur ein neues Angebot.`,
       "Das System schickt sie deshalb NICHT mehr automatisch.",
-      "1. Kunden persönlich anrufen. 2. Will er weiterhin: neues Angebot mit dem Skript anlegen — er unterschreibt neu. 3. Die Rechnung Teil 1 über den bestehenden Storno-Weg zurücknehmen.",
+      // Gegenlese M2: nach dem Ende der Bindung legt das Fertigstellen keine Bestellung und keine Rechnung mehr an — darum „falls“.
+      "1. Kunden persönlich anrufen. 2. Will er weiterhin: neues Angebot mit dem Skript anlegen — er unterschreibt neu. 3. Steht schon eine Rechnung Teil 1, sie über den bestehenden Storno-Weg zurücknehmen.",
     ],
     // Kritik: Rückfall auf das unterschriebene PDF — Hinweis an die Technik.
     rueckfallHash: "Der Vertragstext hat sich seit der Unterschrift geändert (Prüfsumme weicht ab) — angenommen mit dem unterschriebenen PDF",
@@ -2254,7 +2293,8 @@ export const KAPITAL_C_PRUEFUNG = {
     verfallenZeile: (bis: string) => `Nicht rechtzeitig angenommen — die Bindung endete am ${bis}. Der Kunde ist frei; für einen neuen Anlauf ein neues Angebot anlegen (Skript).`,
     angenommen: (email: string) => `Angenommen — der Vertrag ist geschlossen. Die Auftragsbestätigung mit Vertrag und Rechnung ist an ${email} raus; Akte und Rechnung Teil 1 stehen. Die Einladung zum persönlichen Zugang folgt in einer Minute.`,
     angenommenOhneMail: (grund: string, bis: string) => `Angenommen und gespeichert — ABER die Auftragsbestätigung ging NICHT raus (${grund}). Erst wenn sie beim Kunden ankommt, gilt der Vertrag. Bitte sofort im Office „Auftragsmail nachholen“ — spätestens bis ${bis}.`,
-    angenommenHaengt: (grund: string, bis: string) => `Angenommen und gespeichert — aber Akte oder Rechnung hängen (${grund}). Bitte „Nachholen“ drücken; erst danach geht die Auftragsbestätigung raus — spätestens bis ${bis}.`,
+    // Gegenlese D3: den Knopf „Nachholen“ gibt es jetzt auch am Kapital-Auftrag (dieselbe Route wie am Firmenangebot).
+    angenommenHaengt: (grund: string, bis: string) => `Angenommen und gespeichert — aber Akte oder Rechnung hängen (${grund}). Bitte hier am Auftrag „Nachholen“ drücken (sonst holt der Stundenlauf es nach); erst danach geht die Auftragsbestätigung raus — spätestens bis ${bis}.`,
     rueckfallZusatz: (grund: string) => ` Hinweis: ${grund} — die Technik hat eine Aufgabe.`,
     schon: (am: string) => `Schon angenommen am ${am} — nichts doppelt.`,
     geaendert: "Der Auftrag hat sich gerade geändert — bitte die Seite neu laden und den Stand prüfen.",
@@ -2269,6 +2309,8 @@ export const KAPITAL_C_PRUEFUNG = {
     emailUngueltig: "Bitte eine gültige E-Mail-Adresse eintragen.",
     emailGleich: "Das ist schon die Adresse am Auftrag — nichts geändert.",
     emailNurEingereicht: "Die E-Mail-Adresse lässt sich hier nur korrigieren, solange der Auftrag eingereicht ist.",
+    // Gegenlese D2: nach dem Ende der Bindung käme eine neue Eingangsbestätigung zu spät (Frist in der Vergangenheit).
+    emailBindungVorbei: (bis: string) => `Die sieben Tage sind am ${bis} abgelaufen — die E-Mail-Adresse lässt sich hier nicht mehr korrigieren, eine neue Eingangsbestätigung käme zu spät. Der Kunde ist nicht mehr gebunden; stimmt die alte Adresse nicht, gib ihm bitte persönlich Bescheid.`,
     emailKorrigiert: (email: string) => `E-Mail-Adresse korrigiert — die Eingangsbestätigung ist an ${email} raus.`,
     emailKorrigiertOhneMail: (email: string, grund: string) => `E-Mail-Adresse auf ${email} korrigiert — ABER die Eingangsbestätigung ging NICHT raus (${grund}). Der Stundenlauf versucht es noch einmal.`,
   },

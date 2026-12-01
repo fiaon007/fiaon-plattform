@@ -782,6 +782,11 @@ export async function angebotPdfFuerToken(token: string, art: "vertrag" | "pruef
   if (st === "zurueckgezogen") return { status: 410, error: "Dieses Angebot gilt nicht mehr." };
   // E-301: Anlage 1 als eigenes PDF über den Kundenlink gibt es nur beim Firmenangebot (Individualangebot: im Vertrag).
   if (art === "anlage1" && !istFirmenFassung(z.fassung)) return { status: 404, error: "Dieses Dokument gibt es zu diesem Angebot nicht einzeln." };
+  // E-540 (Gegenlese 2): Prüf-Auftrag ohne Auftragsbestätigung — kein Vertrags-PDF mit Annahmevermerk über den Kundenlink.
+  if (art === "vertrag" && st === "angenommen" && istKapitalFassung(z.fassung)) {
+    const sperre = await (await import("./fiaon-global-angebot-kapital-c")).kapitalCKundenPdfSperre(z);
+    if (sperre) return { status: 409, error: sperre };
+  }
   return angebotPdfErzeugen(z, art, s);
 }
 export async function angebotPdfErzeugen(z: AngebotZeile, art: "vertrag" | "pruefbericht" | "anlage1", s: AngebotSchalter): Promise<{ status: number; pdf?: Buffer; dateiname?: string; error?: string }> {
@@ -1862,9 +1867,13 @@ export async function angebotListe(opts: { betrachterAgentId?: number | null } =
       FROM fiaon_global_angebot_teile t LEFT JOIN fiaon_applications a ON a.ref = t.bestell_ref`) as any[];
   // Gegenprüfung (logik-3): Stand der Akten — nach Kündigung/Widerruf (storniert) gibt es keinen Garantiefall.
   const aktenRefs = zeilen.map((z) => z.auftrag_ref).filter(Boolean).map(String);
-  const aktenStand = new Map<string, string>(aktenRefs.length
-    ? ((await sqlPool`SELECT ref, status FROM fiaon_global_auftraege WHERE ref = ANY(${aktenRefs})`) as any[]).map((r) => [String(r.ref), String(r.status)])
-    : []);
+  // E-540 (Gegenlese M1): dieselbe Abfrage liest auch den Stand der Auftragsmail — beim Kapital-Auftrag mit Prüfvorbehalt ist sie die
+  // Annahme (Kundenmail laut Akte, nicht bestaetigung_mail_am). Nur der Prüfblock der Fassung C liest ihn.
+  const aktenZeilen = aktenRefs.length
+    ? ((await sqlPool`SELECT ref, status, auftrag_mail_am, auftrag_mail_fehler FROM fiaon_global_auftraege WHERE ref = ANY(${aktenRefs})`) as any[])
+    : [];
+  const aktenStand = new Map<string, string>(aktenZeilen.map((r) => [String(r.ref), String(r.status)]));
+  const aktenMail = new Map<string, { am: string | null; fehler: string | null }>(aktenZeilen.map((r) => [String(r.ref), { am: r.auftrag_mail_am ? new Date(r.auftrag_mail_am).toISOString() : null, fehler: r.auftrag_mail_fehler ? String(r.auftrag_mail_fehler) : null }]));
   // E-273 (02.10.2026): das Startgespräch je angenommenem Angebot — gebucht (wann, mit wem) oder warum nicht. Hakt das
   // Lesen, bleibt die Liste lesbar (startgespraech: null).
   const sgStaende = await import("./fiaon-global-angebot-startgespraech")
@@ -1881,7 +1890,7 @@ export async function angebotListe(opts: { betrachterAgentId?: number | null } =
   // E-432: Fassung C (Privatperson) hat einen eigenen Eintrag — der Eintrag der Fassung B liest kunde.firma.
   const KC = zeilen.some((z) => istKapitalCFassung(z.fassung)) ? await import("./fiaon-global-angebot-kapital-c") : null;
   const liste: Record<string, unknown>[] = zeilen.map((z) => {
-    if (KC && istKapitalCFassung(z.fassung)) return KC.kapitalCListenEintrag(z, { heute, aufrufe: aufrufe ? aufrufe.get(Number(z.id)) ?? null : null, teile: alleTeile.filter((t) => Number(t.angebot_id) === Number(z.id)) });
+    if (KC && istKapitalCFassung(z.fassung)) return KC.kapitalCListenEintrag(z, { heute, aufrufe: aufrufe ? aufrufe.get(Number(z.id)) ?? null : null, teile: alleTeile.filter((t) => Number(t.angebot_id) === Number(z.id)), akteMail: z.auftrag_ref ? aktenMail.get(String(z.auftrag_ref)) ?? null : null });
     if (C && istKapitalFassung(z.fassung)) return C.kapitalListenEintrag(z, { heute, aufrufe: aufrufe ? aufrufe.get(Number(z.id)) ?? null : null, teile: alleTeile.filter((t) => Number(t.angebot_id) === Number(z.id)) });
     if (K && istKoopFassung(z.fassung)) return K.koopListenEintrag(z, { heute, aufrufe: aufrufe ? aufrufe.get(Number(z.id)) ?? null : null });
     if (B && istBegleitFassung(z.fassung)) return B.begleitListenEintrag(z, { heute, aufrufe: aufrufe ? aufrufe.get(Number(z.id)) ?? null : null });
@@ -2023,14 +2032,33 @@ export async function globalAngebotLauf(jetzt: Date = new Date()): Promise<{ abg
   // Gegenprüfung 01.10.2026: Hängt nach einer Annahme die Bestellung oder Rechnung, holt der Stundenlauf nach —
   // derselbe wiederholbare Weg wie der Chef-Knopf „Nachholen" und der erneute Aufruf des Kundenlinks.
   let nachgeholt = 0;
+  // E-540 (Gegenlese M2): ein Kapital-Auftrag mit Prüfvorbehalt, dessen Annahme als „zu spät“ gemeldet ist (zuSpaetAm), wird nie mehr
+  // fertiggestellt — er belegte sonst stündlich für immer einen der zwanzig Plätze. „strpos“ trifft auch schalter als JSON-Text (E-238).
   const haengend = (await sqlPool`
     SELECT id, angebot_ref FROM fiaon_global_angebote
-     WHERE status = 'angenommen' AND (nacharbeit_fehler IS NOT NULL OR auftrag_ref IS NULL) AND fassung NOT LIKE 'IA-BEGLEIT-%' AND fassung NOT LIKE 'IA-KOOP-%' LIMIT 20`) as any[];
+     WHERE status = 'angenommen' AND (nacharbeit_fehler IS NOT NULL OR auftrag_ref IS NULL) AND fassung NOT LIKE 'IA-BEGLEIT-%' AND fassung NOT LIKE 'IA-KOOP-%'
+       AND strpos(COALESCE(schalter::text, ''), 'zuSpaetAm') = 0 LIMIT 20`) as any[];
   for (const h of haengend) {
     const erg = await angebotFertigstellen(Number(h.id)).catch((e) => ({ ok: false, grund: String(e) }));
     if (!erg.ok) continue;
     await angebotNacharbeit(Number(h.id)).catch((e) => console.error(`[FIAON-ANGEBOT] ${h.angebot_ref}: Nacharbeit im Stundenlauf:`, e));
     nachgeholt++;
+  }
+  // E-540 (Gegenlese 2): Prüf-Auftrag angenommen, Akte steht, aber die Nacharbeit lief nie (bestaetigung_mail_am setzt sie bei Fassung C
+  // am Ende immer) — z. B. weil Kundenlink oder Vorschau nur die Akte repariert haben. Dann holt der Stundenlauf sie nach (sie schickt
+  // die Auftragsbestätigung genau einmal); nach dem Ende der Bindung greift M2. Nur Zeilen mit echtem Prüfvermerk (Prüfung in JS).
+  const pruefOhneNacharbeit = (await sqlPool`
+    SELECT id, angebot_ref, schalter FROM fiaon_global_angebote
+     WHERE status = 'angenommen' AND fassung LIKE 'IA-KAPITAL-%-C' AND bestaetigung_mail_am IS NULL AND auftrag_ref IS NOT NULL AND nacharbeit_fehler IS NULL
+       AND angenommen_am < ${new Date(jetzt.getTime() - 15 * 60_000)} AND angenommen_am > ${new Date(jetzt.getTime() - 21 * 864e5)}
+       AND strpos(COALESCE(schalter::text, ''), 'pruefung') > 0 AND strpos(COALESCE(schalter::text, ''), 'zuSpaetAm') = 0 ORDER BY id LIMIT 20`) as any[];
+  if (pruefOhneNacharbeit.length) {
+    const { kapitalCPruefungAus } = await import("@shared/fiaon-global-angebot-kapital-c");
+    for (const h of pruefOhneNacharbeit) {
+      if (!kapitalCPruefungAus(h.schalter)) continue;
+      await angebotNacharbeit(Number(h.id)).catch((e) => console.error(`[FIAON-ANGEBOT] ${h.angebot_ref}: Nacharbeit (Prüf-Auftrag) im Stundenlauf:`, e));
+      nachgeholt++;
+    }
   }
   // E-273 (02.10.2026): Startgespräch nachholen — angenommen, Auftrag steht, noch kein Termin, und der letzte Versuch
   // scheiterte TECHNISCH (oder es gab keinen). „kein_platz"/„keine_person" nicht: Dafür hat Justin die Aufgabe, und ein

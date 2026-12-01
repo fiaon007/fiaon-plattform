@@ -352,6 +352,19 @@ async function verlaufLesen(ref: string): Promise<any[]> {
 
 interface VerlaufZeile { am: string; art: string; text: string; sichtbar: boolean; von?: string; id?: number }
 
+/**
+ * Der Zeitpunkt der Zeile „Auftrag erteilt und unterschrieben“. E-540 (Gegenlese D4): beim Kapital-Auftrag mit Prüfvorbehalt der Tag
+ * der Unterschrift (bestaetigungen.eingereichtAm, so stehen es Eingangsbestätigung und Auftragsvermerk) — unterschrieben_am ist dort
+ * der Vertragsschluss (Zugang unserer Annahme, daraus die Widerrufsfrist). Ohne Prüfvermerk unverändert.
+ */
+export function globalAuftragErteiltAm(akte: { unterschrieben_am?: unknown; created_at?: unknown; bestaetigungen?: unknown }): unknown {
+  let best: unknown = json<unknown>(akte.bestaetigungen, {});
+  if (typeof best === "string") { try { best = JSON.parse(best); } catch { best = {}; } }
+  const b = best && typeof best === "object" ? (best as Record<string, unknown>) : {};
+  const eingereicht = b.pruefVorbehalt === true && typeof b.eingereichtAm === "string" && Number.isFinite(Date.parse(b.eingereichtAm)) ? b.eingereichtAm : null;
+  return eingereicht ?? akte.unterschrieben_am ?? akte.created_at;
+}
+
 /** Geschriebene Zeilen plus die aus der Akte abgeleiteten (siehe Kopf) — jüngste zuerst. */
 function verlaufBauen(l: Lage, geschrieben: any[], paketName: string): VerlaufZeile[] {
   const T = GLOBAL_VERLAUF_TEXT[l.sprache];
@@ -359,7 +372,7 @@ function verlaufBauen(l: Lage, geschrieben: any[], paketName: string): VerlaufZe
     id: Number(v.id), am: iso(v.created_at)!, art: String(v.art), text: String(v.text), sichtbar: !!v.sichtbar,
     von: v.von === "kunde" ? "Kunde" : (v.agent_name ? String(v.agent_name) : "System"),
   }));
-  const erteilt = l.akte.unterschrieben_am ?? l.akte.created_at;
+  const erteilt = globalAuftragErteiltAm(l.akte);
   if (erteilt) zeilen.push({ am: iso(erteilt)!, art: "auftrag", text: T.auftrag(paketName), sichtbar: true, von: "System" });
   if (l.akte.bezahlt_am && BEZAHLT.includes(l.status)) zeilen.push({ am: iso(l.akte.bezahlt_am)!, art: "zahlung", text: T.zahlung, sichtbar: true, von: "System" });
   if (l.akte.gestartet_am && !geschrieben.some((v) => v.art === "start")) zeilen.push({ am: iso(l.akte.gestartet_am)!, art: "start", text: T.start, sichtbar: true, von: "System" });

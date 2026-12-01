@@ -1752,7 +1752,10 @@ export const RUNDGANG_GLOBAL_AUFTRAEGE: RundgangSchritt[] = [
       + "„Auftrag annehmen“ schließt den Vertrag: Akte, Rechnung Teil 1 und die Auftragsbestätigung mit Vertrag und Rechnung an den Kunden "
       + "entstehen sofort — die Bestätigung muss bis zum Ende der Bindung bei ihm ankommen. „Ablehnen“ verlangt einen Grund (bleibt intern) "
       + "und schickt dem Kunden auf Wunsch eine kurze, höfliche Nachricht. Kam die Eingangsbestätigung nicht an, korrigiert „E-Mail korrigieren“ "
-      + "die Adresse und schickt sie neu. Bitte binnen sieben Tagen ab Eingang entscheiden — danach ist der Kunde nicht mehr gebunden.",
+      + "die Adresse und schickt sie neu. Bitte binnen sieben Tagen ab Eingang entscheiden — danach ist der Kunde nicht mehr gebunden. "
+      // Gegenlese M1/D3 (01.12.2026): der echte Stand der Auftragsbestätigung und „Nachholen“ am Kapital-Auftrag.
+      + "Nach der Annahme zeigt der Block, ob die Auftragsbestätigung beim Kunden raus ist — rot, solange nicht. Hängen Akte oder Rechnung, "
+      + "holt „Nachholen“ am Auftrag sie nach; die Auftragsbestätigung und die Einladung zum persönlichen Zugang folgen dann von selbst.",
     tipp: "Bis zur Annahme gibt es keine Rechnung, keine Start-Mails und keine Geld-zurück-Frist. Das System erinnert zwei Tage vorher und am letzten Tag.",
   },
   // Angebot-Aufrufe (01.10.2026, E-268) — ohne `ziel`: Der Kasten steht nur, wenn es ein Angebot gibt.

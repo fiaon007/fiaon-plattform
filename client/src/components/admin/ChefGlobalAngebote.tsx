@@ -306,7 +306,8 @@ type KapitalAngebot = {
   kapital: { llc: { wunsch: string; alternative1: string; alternative2: string } | null; zeile: string };
   gebuehren?: { buergschaftCents: number; auszahlungCents: number; vereinbart: boolean; garantieWochen: number };
   /** E-540: annehmen/ablehnen = null (frei) oder der Grund; hinweis = rot über den Knöpfen (letzter Tag, Vertragstext geändert). */
-  teile: KapitalTeil[]; knoepfe: { buergschaft?: string | null; auszahlung?: string | null; annehmen?: string | null; ablehnen?: string | null; hinweis?: string | null };
+  /** E-540 (Gegenlese D2): email = null (frei) oder warum „E-Mail korrigieren“ gesperrt ist (Bindung vorbei). */
+  teile: KapitalTeil[]; knoepfe: { buergschaft?: string | null; auszahlung?: string | null; annehmen?: string | null; ablehnen?: string | null; hinweis?: string | null; email?: string | null };
   /** E-432: Fassung C (Privatperson) — eigene Knopftexte: „Gesellschaft eingetragen“ (Erfolgshonorar) und „Finanzierung ausgezahlt“ (ohne Rechnung). */
   variante?: "privat";
   /** E-540: nur der Schalter wird hier gelesen — „Prüfung vor Annahme: an“ am offenen Angebot. */
@@ -326,6 +327,11 @@ type KapitalPruefung = {
   ergebnis: "angenommen" | "abgelehnt" | "verfallen" | null; am: string | null; von: string | null; grund: string | null;
   mitteilen: boolean | null; mitgeteiltAm: string | null; mitteilungFehler: string | null;
   eingangMailAm: string | null; eingangVersuche: number; eingangZustellung: string | null; rueckfall: string | null;
+  /**
+   * Gegenlese M1: die Auftragsbestätigung (= unsere Annahme) laut Akte — auftrag_mail_am/-fehler; NICHT bestaetigungMailAm (das ist bei
+   * Fassung C nur die Einmal-Marke der Mail an js@). zuSpaetAm: die Bindung ist vorbei, ohne dass sie ankam (Aufgabe liegt bei Justin).
+   */
+  auftragMailAm?: string | null; auftragMailFehler?: string | null; zuSpaetAm?: string | null;
   email: string; llc: { wunsch: string; alternative1: string; alternative2: string } | null;
   statusText: string | null; zeile: string; ergebnisZeile: string | null; annehmenHinweis: string;
   ablehnungBetreff: string; ablehnungVorschau: string[];
@@ -426,7 +432,7 @@ function KapitalAngebotBlock({ a, aktion, busy, kopieren }: {
           <div className="cg-knoepfe cg-knoepfe-reihe">
             <span><button type="button" className="cg-knopf cg-knopf-haupt" data-knopf="kapital-annehmen" disabled={!pr || !!a.knoepfe.annehmen} aria-expanded={entscheid === "annehmen"} onClick={() => setEntscheid("annehmen")}>{PRUEF_WORTE.knopfAnnehmen}</button>{a.knoepfe.annehmen && <span className="cm-fein">{a.knoepfe.annehmen}</span>}</span>
             <span><button type="button" className="cg-knopf cg-knopf-storno" data-knopf="kapital-ablehnen" disabled={!pr || !!a.knoepfe.ablehnen} aria-expanded={entscheid === "ablehnen"} onClick={() => { setEntscheid("ablehnen"); setAbl({ grund: "", informieren: true }); }}>{PRUEF_WORTE.knopfAblehnen}</button>{a.knoepfe.ablehnen && <span className="cm-fein">{a.knoepfe.ablehnen}</span>}</span>
-            <span><button type="button" className="cg-knopf" data-knopf="kapital-email" disabled={!pr} aria-expanded={entscheid === "email"} onClick={() => { setEntscheid("email"); setNeueMail(alteMail); }}>{PRUEF_WORTE.knopfEmail}</button></span>
+            <span><button type="button" className="cg-knopf" data-knopf="kapital-email" disabled={!pr || !!a.knoepfe.email} aria-expanded={entscheid === "email"} onClick={() => { setEntscheid("email"); setNeueMail(alteMail); }}>{PRUEF_WORTE.knopfEmail}</button>{a.knoepfe.email && <span className="cm-fein">{a.knoepfe.email}</span>}</span>
           </div>
           {entscheid === "annehmen" && pr && !a.knoepfe.annehmen && (
             <div className="cg-form" data-form="kapital-annehmen">
@@ -455,7 +461,7 @@ function KapitalAngebotBlock({ a, aktion, busy, kopieren }: {
               {abl.grund.trim().length < 5 && <p className="cm-fein">Noch {5 - abl.grund.trim().length} Zeichen.</p>}
             </div>
           )}
-          {entscheid === "email" && pr && (
+          {entscheid === "email" && pr && !a.knoepfe.email && (
             <div className="cg-form" data-form="kapital-email">
               <label>{PRUEF_WORTE.emailLabel}<input type="email" inputMode="email" autoComplete="off" value={neueMail} onChange={(e) => setNeueMail(e.target.value)} /></label>
               <p className="cm-fein">{PRUEF_WORTE.emailHinweis}</p>
@@ -471,13 +477,25 @@ function KapitalAngebotBlock({ a, aktion, busy, kopieren }: {
         <div className="cg-annahme" data-kapital-teile={a.teile.length}>
           <p className="cm-klartext"><b>Gesellschaft: {llc?.wunsch ?? "—"}</b>{ausweich} · Bürgin {a.buergin.name}</p>
           <p className="cm-klartext">Angenommen am {datumZeit(a.angenommenAm)} · IP {a.ip ?? "—"} · Prüfsumme {a.textHash?.slice(0, 16)}…{g?.garantieWochen ? ` · Garantie (Ziffer 4): Finanzierung binnen ${g.garantieWochen} Wochen ab Auftrag, sonst alles zurück — Frist ruht ohne Zahlung oder Unterlagen` : ""}</p>
-          {/* E-540: angenommen nach Prüfung — die Auftragsbestätigung ist die Annahme und muss bis zum Ende der Bindung ankommen. */}
+          {/* E-540: angenommen nach Prüfung — die Auftragsbestätigung ist die Annahme und muss bis zum Ende der Bindung ankommen.
+              Gegenlese M1: der Stand der KUNDENMAIL laut Akte (pr.auftragMailAm/-Fehler), nicht bestaetigungMailAm (Marke der Mail an js@). */}
           {pr && (
-            <p className={`cm-klartext${!a.bestaetigungMailAm || pr.rueckfall ? " cg-rot" : ""}`} data-kapital-pruefung="angenommen">
-              Mit Prüfung: Auftrag vom {datumZeit(pr.eingereichtAm)}{pr.von ? `, angenommen durch ${pr.von}` : ""} · Auftragsbestätigung {a.bestaetigungMailAm ? `raus ${datumZeit(a.bestaetigungMailAm)}` : `noch nicht raus — sie muss bis ${datum(pr.bindungBis)} beim Kunden ankommen`}{pr.rueckfall ? ` · ${pr.rueckfall}` : ""}
+            <p className={`cm-klartext${!pr.auftragMailAm || pr.zuSpaetAm || pr.rueckfall ? " cg-rot" : ""}`} data-kapital-pruefung="angenommen">
+              Mit Prüfung: Auftrag vom {datumZeit(pr.eingereichtAm)}{pr.von ? `, angenommen durch ${pr.von}` : ""} · Auftragsbestätigung {pr.zuSpaetAm
+                ? `kam NICHT bis ${datum(pr.bindungBis)} an — kein Vertrag; die Aufgabe „Annahme kam nicht rechtzeitig an“ liegt bei dir`
+                : pr.auftragMailAm ? `raus ${datumZeit(pr.auftragMailAm)}`
+                : `NICHT raus${pr.auftragMailFehler ? ` (${pr.auftragMailFehler})` : ""} — sie muss bis ${datum(pr.bindungBis)} beim Kunden ankommen („Auftragsmail nachholen“ im Office)`}{pr.rueckfall ? ` · ${pr.rueckfall}` : ""}
             </p>
           )}
-          {a.nacharbeitFehler && <p className="cm-klartext cg-rot">Nach der Annahme hing etwas: {a.nacharbeitFehler}</p>}
+          {/* Gegenlese D3: „Nachholen“ am Kapital-Auftrag mit Prüfvermerk (dieselbe Route wie am Firmenangebot) — Akte, Rechnung, Auftragsbestätigung.
+              Gegenlese 2: nur mit Prüfvermerk — ohne ihn bleibt die Karte wie vorher (Fassung B und C ohne Schalter). */}
+          {pr && (a.nacharbeitFehler || !a.auftragRef) && !pr.zuSpaetAm && (
+            <p className={`cm-klartext${a.nacharbeitFehler ? " cg-rot" : ""}`}>{a.nacharbeitFehler ? `Nach der Annahme hing etwas: ${a.nacharbeitFehler}` : "Akte und Rechnung stehen noch nicht."} <button type="button" className="cg-knopf" data-knopf="kapital-nachholen" disabled={busy === `nach${a.id}`} onClick={async () => {
+              setErgebnis(null);
+              const r = await aktion(`nach${a.id}`, `/admin/global/angebote/${a.id}/nachholen`, {});
+              setErgebnis(r.ok ? { rot: /nicht raus/i.test(String(r.meldung ?? "")), text: String(r.meldung || "Nachgeholt.") } : { rot: true, text: `Nicht nachgeholt: ${r.error || "unbekannter Fehler"}` });
+            }}>Nachholen</button></p>
+          )}
           <div className="cm-tab-halter"><table className="cm-tab cg-teile">
             <thead><tr><th>Teil</th><th>Posten</th><th>Betrag</th><th>Stand</th><th>Rechnung</th></tr></thead>
             <tbody>

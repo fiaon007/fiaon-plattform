@@ -24,9 +24,15 @@
 //      (Kritik #1: Verlauf „an“, Parameter ohne → gesperrt), Verkauf-Mail „Ihr Auftrag liegt uns vor“ (Kritik #11)
 //   F  Quelltext-Wachen (Regex): Client, Chefbüro, Routen, Rundgang, Firma-Post, Verkauf, Skript, Crons unverändert, Lauf-Haken,
 //      Chefbüro-Beschriftungen wortgleich, Einladung eine Minute später, Leseweg, Sperre im Klick des Kunden
+//   N  Nachtrag der Gegenlese (01.12.2026, rein und Quelltext): M1 Chefbüro liest die Kundenmail aus der Akte, M2 nach dem Ende der
+//      Bindung kein Vertrag (keine Bestellung/Rechnung, ruhiger Satz), M3 der Kunde erfährt die Annahme erst mit der Auftragsbestätigung,
+//      D1–D9 (Bindung vor dem Statuswechsel, E-Mail korrigieren, „Nachholen“, „Mein Auftrag“, Vertragsstand, Garantie-Satz, Verfall-
+//      Texte, kein Antwort-Datum, Verfall robust)
 //   G  nur mit --lokal: derselbe Weg ECHT gegen eine Prüfstand-Kopie (127.0.0.1) und den lokalen Server (PRUEF_BASIS, gleiches
 //      SESSION_SECRET): Einreichen, Eingang, Doppelklick, Eingangsansicht, Sperren, Crons, Annahme, Verfall, Ablehnung, Erinnerung,
-//      E-Mail korrigieren, Annahme zu spät (Kritik), Bestand ohne Schalter, verlorener Schalter (G13)
+//      E-Mail korrigieren, Annahme zu spät (Kritik), Bestand ohne Schalter, verlorener Schalter (G13); Nachtrag: G14 Stand der
+//      Auftragsbestätigung (Liste, Kundenseite, Vertragsschluss, Einladung, „Mein Auftrag“), G15 Bindung vorbei ohne Bestätigung
+//      (keine Bestellung, keine Rechnung, ruhiger Satz), G16 Verfall nach Abbruch nachgeholt
 //
 //   sh 10_Nacharbeit/werkzeuge/pruef-mit-sperre.sh <arbeitskopie> scripts/pruef-kapital-pruefvorbehalt.ts
 //   … --gegen <ausgangsstand>   rechnet A2 zusätzlich im Ausgangsstand und nennt jede abweichende Variante und jeden Teil
@@ -623,11 +629,13 @@ abschnitt("E", "E Zustände und Server — eingefroren, Bindung, Entscheidung, L
   ok(P.bestaetigung.betreff("FIAON-IA-CMUSTER") === "Ihr Auftrag ist angenommen — Ihr Vertrag mit FIAON Global (FIAON-IA-CMUSTER)" && P.bestaetigung.titel === "Ihre Auftragsbestätigung", "E8 Betreff und Titel der Auftragsbestätigung (Plan 4.5)");
   // E9 — Eingangsbestätigung (§ 312i) und Ablehnung
   const M = C.kapitalCEingangMail({ ref: "FIAON-IA-CMUSTER", kunde: dE.kunde, parameter: dE.parameter, wahl, eingereichtAm: UNTERSCHRIFT.am, bindungBis: "2026-12-08", llc: "MUSTER VENTURES LLC", ansprech: { name: "Max Muster", telefon: "+49 000 000", email: "team@beispiel.example" } });
+  // Gegenlese D8: kein Antwort-Datum („spätestens am …“) mehr — die Folge: bis zum Ende der Bindung die Auftragsbestätigung.
   ok(M.betreff === "Ihr Auftrag ist bei uns eingegangen (FIAON-IA-CMUSTER)" && M.titel === "Eingangsbestätigung" && M.preheader === "Wir prüfen Ihren Auftrag persönlich und antworten innerhalb von sieben Tagen."
     && M.absaetze[0] === "Sehr geehrte Frau Musterfrau, vielen Dank für Ihren Auftrag. Er ist am 01.12.2026 um 14:05 Uhr bei uns eingegangen — mit Ihrer Gesellschaft MUSTER VENTURES LLC und einer Laufzeit von zehn Jahren."
-    && M.absaetze[1].includes("spätestens am 8. Dezember 2026") && M.absaetze[2] === "Vorher zahlen Sie nichts. Nehmen wir Ihren Auftrag nicht an, sind Sie frei, und es entstehen Ihnen keine Kosten."
+    && M.absaetze[1] === "Wir prüfen Ihren Auftrag jetzt persönlich. Nehmen wir ihn bis zum 8. Dezember 2026 an, erhalten Sie unsere Auftragsbestätigung per E-Mail — mit ihr kommt Ihr Vertrag zustande, und Sie erhalten Ihren Vertrag als PDF und die Rechnung."
+    && M.absaetze[2] === "Vorher zahlen Sie nichts. Nehmen wir Ihren Auftrag nicht an, sind Sie frei, und es entstehen Ihnen keine Kosten."
     && M.absaetze[3] === "Im Anhang finden Sie Ihren unterschriebenen Auftrag als PDF. Diese Nachricht bestätigt den Eingang Ihres Auftrags; sie ist noch keine Annahme.",
-  "E9 Eingangsbestätigung: Betreff, Absätze, Pflichtsatz „sie ist noch keine Annahme“ (Plan 4.5)", M);
+  "E9 Eingangsbestätigung: Betreff, Absätze (D8: kein Antwort-Datum), Pflichtsatz „sie ist noch keine Annahme“ (Plan 4.5)", M);
   ok(M.anhang === "FIAON_Global_Auftrag_FIAON-IA-CMUSTER.pdf" && M.knopf === "Ihren Auftrag ansehen" && M.daten.map((x) => x.label).join("|") === "Angebot|Eingegangen am|Ihre Gesellschaft|Laufzeit der Finanzierung|Fällig nach unserer Auftragsbestätigung" && /Max Muster/.test(M.fussnote),
     "E9 Eingangsbestätigung: Daten, Knopf, Anhang, Ansprechpartner");
   const AB = C.kapitalCAblehnungMail({ ref: "FIAON-IA-CMUSTER", kunde: dE.kunde, eingereichtAm: UNTERSCHRIFT.am, ansprech: null });
@@ -636,17 +644,18 @@ abschnitt("E", "E Zustände und Server — eingefroren, Bindung, Entscheidung, L
   "E9 Ablehnung: höflich, ohne Grund, keine Kosten (Plan 4.6)", AB);
   const VM = C.kapitalCVerfallMail({ ref: "FIAON-IA-CMUSTER", kunde: dE.kunde, eingereichtAm: UNTERSCHRIFT.am, ansprech: { name: "Max Muster", telefon: "+49 000 000", email: "team@beispiel.example" } });
   ok(VM.betreff === "Ihr Auftrag bei FIAON Global (FIAON-IA-CMUSTER)" && VM.absaetze.length === 3 && VM.absaetze[0] === "Sehr geehrte Frau Musterfrau, vielen Dank für Ihr Vertrauen und Ihren Auftrag vom 01.12.2026."
-    && VM.absaetze[1].startsWith("Leider konnten wir ihn nicht innerhalb der sieben Tage bestätigen.") && VM.absaetze[1].endsWith("es entstehen Ihnen keine Kosten.") && /neues Angebot/.test(VM.absaetze[2]) && /Max Muster/.test(VM.fussnote) && !/Grund/.test(JSON.stringify(VM)),
-  "E9 Verfall: höfliche Mitteilung, kein Vertrag, keine Kosten, neues Angebot (Justin 01.12.2026)", VM);
+    && VM.absaetze[1].startsWith("Leider konnten wir ihn nicht innerhalb der sieben Tage bestätigen.") && VM.absaetze[1].endsWith("es entstehen Ihnen keine Kosten.")
+    && VM.absaetze[2] === "Möchten Sie weitermachen, schreiben Sie uns kurz — wir melden uns persönlich bei Ihnen." && !/neues Angebot/.test(JSON.stringify(VM)) && /Max Muster/.test(VM.fussnote) && !/Grund/.test(JSON.stringify(VM)),
+  "E9 Verfall: höfliche Mitteilung, kein Vertrag, keine Kosten — ohne Zusage eines neuen Angebots (Justin 01.12.2026, Gegenlese D7)", VM);
   ok(wandFunde([...M.absaetze, M.preheader, ...AB.absaetze, AB.preheader, ...VM.absaetze, VM.preheader]).length === 0 && [...M.absaetze, ...AB.absaetze, ...VM.absaetze].every((t) => !WV.kopplungFinden(t)), "E9 Wortwand und Kopplung der drei Mails");
   // B4 — die Antwort für einen eingereichten Auftrag (Eingangsansicht der Kundenseite)
   const ant = await KS.kapitalCEingereichtAntwort(zE) as any;
   ok(ant.eingereicht === true && ant.zahlungsseite === null && ant.rechnungUrl === null && ant.meinAuftrag === null && ant.privat.reisepass === null && ant.angenommenAm === null && ant.auftragRef === null && ant.teil1Bezahlt === false
     && ant.bindungBis === "2026-12-08" && ant.eingereichtAm === UNTERSCHRIFT.am && typeof ant.vertragUrl === "string" && /\/vertrag\.pdf$/.test(ant.vertragUrl),
   "B4 Eingangsantwort: keine Zahlungsseite, keine Rechnung, kein „Mein Auftrag“, kein Reisepass; Eingang, Bindung, PDF des Auftrags", ant);
-  ok(ant.fertigTitel === "Danke, Frau Musterfrau. Ihr Auftrag ist bei uns." && ant.fertigText === "Wir prüfen ihn jetzt persönlich und antworten Ihnen spätestens am 8. Dezember 2026 per E-Mail an erika.musterfrau@beispiel.example. Mit unserer Auftragsbestätigung kommt Ihr Vertrag zustande; mit ihr erhalten Sie Ihren Vertrag als PDF und die Rechnung."
-    && ant.fertigZahlung === "Vorher zahlen Sie nichts. Nehmen wir Ihren Auftrag nicht an, entstehen Ihnen keine Kosten.", "B4 Titel, Text, Zahlsatz (Plan 4.4)");
-  ok(ant.privat.eingang.schritte.length === 4 && ant.privat.eingang.schritteTitel === "So geht es weiter" && ant.privat.eingang.schritte[0].text === "Persönlich — wir antworten spätestens am 8. Dezember 2026." && ant.privat.dateien.vertrag === "Ihr unterschriebener Auftrag (PDF)" && ant.privat.dateien.rechnung === ""
+  ok(ant.fertigTitel === "Danke, Frau Musterfrau. Ihr Auftrag ist bei uns." && ant.fertigText === "Wir prüfen ihn jetzt persönlich. Nehmen wir ihn bis zum 8. Dezember 2026 an, erhalten Sie unsere Auftragsbestätigung per E-Mail an erika.musterfrau@beispiel.example — mit ihr kommt Ihr Vertrag zustande, und Sie erhalten Ihren Vertrag als PDF und die Rechnung. Sonst sind Sie frei."
+    && ant.fertigZahlung === "Vorher zahlen Sie nichts. Nehmen wir Ihren Auftrag nicht an, entstehen Ihnen keine Kosten.", "B4 Titel, Text (D8: kein Antwort-Datum), Zahlsatz (Plan 4.4)", ant.fertigText);
+  ok(ant.privat.eingang.schritte.length === 4 && ant.privat.eingang.schritteTitel === "So geht es weiter" && ant.privat.eingang.schritte[0].text === "Persönlich. Nehmen wir ihn bis zum 8. Dezember 2026 an, erhalten Sie unsere Auftragsbestätigung; sonst sind Sie frei." && ant.privat.dateien.vertrag === "Ihr unterschriebener Auftrag (PDF)" && ant.privat.dateien.rechnung === ""
     && ant.privat.eingang.daten.map((x: any) => x.label).join("|") === "Eingegangen am|Ihre Finanzierung|Laufzeit der Finanzierung|Fast-Track|Fällig nach unserer Auftragsbestätigung" && ant.privat.eingang.hinweis === "Eine Bestätigung des Eingangs schicken wir Ihnen per E-Mail.",
   "B4 Daten und vier Schritte (mit Reisepass, Angaben vom Kunden)", ant.privat?.eingang);
   const antOhnePass = await KS.kapitalCEingereichtAntwort({ ...zE, parameter: { ...roh, datenVomKunden: false }, kunde: KUNDE_ROH }) as any;
@@ -668,9 +677,13 @@ abschnitt("E", "E Zustände und Server — eingefroren, Bindung, Entscheidung, L
   ok((KS.kapitalCListenEintrag(zV, { heute: "2026-12-09", aufrufe: null, teile: [] }) as any).pruefung?.ergebnisZeile === "Nicht rechtzeitig angenommen — die Bindung endete am 08.12.2026. Der Kunde ist frei; für einen neuen Anlauf ein neues Angebot anlegen (Skript)." && LZ.pruefung && (KS.kapitalCListenEintrag(zV, { heute: "2026-12-09", aufrufe: null, teile: [] }) as any).pruefung.statusText === "Nicht angenommen (Frist)",
     "Liste nach dem Verfall: Zeile und Status (Plan 4.8)");
   const zAP = { ...zE, status: "angenommen", angenommen_am: "2026-12-03T10:00:00.000Z", parameter: rohOhne, schalter: { ...sch, pruefung: { ...sch.pruefung, ergebnis: "angenommen", am: "2026-12-03T10:00:00.000Z", von: "Max Muster" } } };
-  const dAP = KS.kapitalCDatenAus(zAP); const antAP = await KS.kapitalCAngenommenAntwort(zAP) as any; const LAP = KS.kapitalCListenEintrag(zAP, { heute: "2026-12-04", aufrufe: null, teile: [] }) as any;
-  ok(dAP.parameter.pruefVorbehalt === true && KS.kapitalCTextHash(dAP) === hO && String(antAP.fertigZahlung).startsWith("Fällig mit unserer Auftragsbestätigung") && LAP.pruefung?.ergebnis === "angenommen" && !("annehmen" in LAP.knoepfe),
-    "angenommen mit Prüfvorbehalt: Vermerk zählt (Prüfsumme = beim Einreichen), Fertig-Ansicht „Fällig mit unserer Auftragsbestätigung“, Liste ohne Knöpfe", antAP.fertigZahlung);
+  // Gegenlese M3: Ohne Akte (also ohne Auftragsbestätigung) zeigt die Kundenseite weiter die Eingangsansicht — die Fertig-Ansicht
+  // „Fällig mit unserer Auftragsbestätigung“ (mit Zahlung und Rechnung) erst nach der Bestätigung: G14 (Datenbank). Bindung hier in
+  // der Zukunft, damit der Fall nicht vom Tag des Laufs abhängt (nach dem Ende der Bindung: der ruhige Satz, Teil N).
+  const zAPw = { ...zAP, schalter: { ...zAP.schalter, pruefung: { ...zAP.schalter.pruefung, bindungBis: "2099-12-31" } } };
+  const dAP = KS.kapitalCDatenAus(zAP); const antAP = await KS.kapitalCAngenommenAntwort(zAPw) as any; const LAP = KS.kapitalCListenEintrag(zAP, { heute: "2026-12-04", aufrufe: null, teile: [] }) as any;
+  ok(dAP.parameter.pruefVorbehalt === true && KS.kapitalCTextHash(dAP) === hO && antAP.eingereicht === true && antAP.zahlungsseite === null && antAP.rechnungUrl === null && antAP.fertigZahlung === P.eingang.zahlung && LAP.pruefung?.ergebnis === "angenommen" && !("annehmen" in LAP.knoepfe),
+    "angenommen mit Prüfvorbehalt: Vermerk zählt (Prüfsumme = beim Einreichen), ohne Auftragsbestätigung weiter die Eingangsansicht (M3), Liste ohne Knöpfe", antAP.fertigZahlung);
   // E10 — Teil 2 rechnet ab der Annahme durch FIAON (angenommen_am)
   const tz = C.kapitalCTeil2Pruefen({ status: "angenommen", parameter: dE.parameter, angenommenAm: "2026-12-03", heute: "2026-12-10", teil1Bezahlt: true, vorhanden: null } as any, { datum: "2026-12-02" }) as any;
   ok(!tz.ok && /vor der Annahme \(03\.12\.2026\)/.test(tz.error), "E10 Teil 2: ein Datum vor der Annahme durch FIAON wird abgewiesen", tz);
@@ -706,10 +719,13 @@ abschnitt("E", "E Zustände und Server — eingefroren, Bindung, Entscheidung, L
     const de = VK.verkaufAuftragVorhandenTexte("de", { anrede: "Herr", vorname: "Max", nachname: "Mustermann" }, "FIAON-IA-CMUSTER", prV);
     const deOhne = VK.verkaufAuftragVorhandenTexte("de", { anrede: "", vorname: "Erika", nachname: "Musterfrau" }, "FIAON-IA-CMUSTER", null);
     const en = VK.verkaufAuftragVorhandenTexte("en", { anrede: "Frau", vorname: "Erika", nachname: "Musterfrau" }, "FIAON-IA-CMUSTER", prV);
+    // Gegenlese D8: die Folge statt eines Antwort-Datums — ohne Prüfvermerk wortgleich wie bisher.
     ok(de.betreff === "Ihr Auftrag liegt uns vor (FIAON-IA-CMUSTER)" && de.absaetze[0] === "Sehr geehrter Herr Mustermann,"
-      && de.absaetze[1] === "vielen Dank für Ihre Anfrage. Ihr Auftrag vom 01.12.2026 liegt uns bereits vor — wir prüfen ihn persönlich und antworten Ihnen spätestens am 8. Dezember 2026."
-      && en.absaetze[0] === "Dear Ms Musterfrau," && en.absaetze[1].includes("of 1 December 2026") && en.absaetze[1].includes("by 8 December 2026 at the latest") && !/Angebot wartet|unterschreiben/.test(JSON.stringify(de)),
-    "E13 Verkauf „Ihr Auftrag liegt uns vor“: Anrede aus dem Auftrag, Eingang und Frist aus dem Prüfvermerk (Berliner Tage), kein Link „unterschreiben“", { de: de.absaetze, en: en.absaetze });
+      && de.absaetze[1] === "vielen Dank für Ihre Anfrage. Ihr Auftrag vom 01.12.2026 liegt uns bereits vor — wir prüfen ihn persönlich. Nehmen wir ihn bis zum 8. Dezember 2026 an, erhalten Sie unsere Auftragsbestätigung per E-Mail; sonst sind Sie frei, und es entstehen Ihnen keine Kosten."
+      && deOhne.absaetze[1] === "vielen Dank für Ihre Anfrage. Ihr Auftrag liegt uns bereits vor — wir prüfen ihn persönlich und antworten Ihnen per E-Mail."
+      && en.absaetze[0] === "Dear Ms Musterfrau," && en.absaetze[1] === "thank you for your enquiry. Your order of 1 December 2026 is already with us — we are reviewing it personally. If we accept it by 8 December 2026, you will receive our order confirmation by email; otherwise you are free, and you will incur no costs."
+      && !/at the latest|spätestens/.test(JSON.stringify([de, en])) && !/Angebot wartet|unterschreiben/.test(JSON.stringify(de)),
+    "E13 Verkauf „Ihr Auftrag liegt uns vor“: Anrede aus dem Auftrag, Eingang und Bindung aus dem Prüfvermerk (Berliner Tage), kein Antwort-Datum (D8), kein Link „unterschreiben“", { de: de.absaetze, en: en.absaetze });
     const deT = [de, deOhne].flatMap((t) => [t.betreff, t.preheader, t.titel, ...t.absaetze, t.knopf, t.fussnote]);
     const enT = [en.betreff, en.preheader, en.titel, ...en.absaetze, en.knopf, en.fussnote];
     const enFunde = enT.flatMap((t) => W.globalWortPruefenEn(t));
@@ -803,6 +819,164 @@ abschnitt("F", "F Quelltext-Wachen — Client, Chefbüro, Routen, Rundgang, Firm
     "F14 Kritik #1: Der Klick des Kunden sperrt bei verlorenem Prüfvorbehalt, bevor irgendetwas gespeichert wird (Aufgabe an Justin)");
   ok(anzahl(kapC, /KAPITAL_C_PRUEFUNG\.intern\.markeAn/) >= 2 && /KAPITAL_C_PRUEFUNG\.intern\.markeAus/.test(kapC) && /const fehlt = kapitalCPruefVorbehaltVerloren\(z, par\)/.test(kapC) && /const verloren = kapitalCPruefVorbehaltVerloren\(z, par\)/.test(kapC),
     "F14 Kritik #1: Marken „an“/„aus“ beim Anlegen und Ändern, Sperre in Seite und Liste");
+}
+
+// ═══ N NACHTRAG DER GEGENLESE (01.12.2026) — rein und Quelltext; die Datenbank-Fälle stehen in G14–G16 ══════════════════════
+abschnitt("N", "N Nachtrag der Gegenlese — Auftragsbestätigung im Chefbüro, Kundenseite vor und nach der Annahme, Bindung, Texte (M1–M3, D1–D9)");
+{
+  const roh = { ...C.KAPITAL_C_VORGABEN, fastTrackWahl: true, datenVomKunden: true, unterschriftFrei: true, rahmenWahl: RAHMEN, pruefVorbehalt: true };
+  const { pruefVorbehalt: _s, ...rohOhne } = roh;
+  const zO = zeileOffen(roh, KUNDE_DK);
+  const dO = KS.kapitalCDatenAus(zO);
+  const wahl = { llc: { wunsch: "MUSTER VENTURES", alternative1: "B VENTURES", alternative2: "" }, laufzeitJahre: 10, sofortBeginn: true, fastTrack: true };
+  const sch = KS.kapitalCSchalterBeiAnnahme(dO, wahl, C.kapitalCPlan(dO.parameter, 10), UNTERSCHRIFT) as any;
+  const zE = { ...zO, status: "eingereicht", fassung: dO.fassung, text_hash: KS.kapitalCTextHash(dO), ip: "203.0.113.7", user_agent: UA, schalter: sch, gueltig_bis: "2026-11-30" };
+  const dE = KS.kapitalCDatenAus(zE);
+  const zA = { ...zE, status: "angenommen", angenommen_am: "2026-12-03T10:00:00.000Z", parameter: rohOhne, schalter: { ...sch, pruefung: { ...sch.pruefung, ergebnis: "angenommen", am: "2026-12-03T10:00:00.000Z", von: "Max Muster" } } };
+  const mitPr = (z: any, extra: Record<string, unknown>) => ({ ...z, schalter: { ...z.schalter, pruefung: { ...z.schalter.pruefung, ...extra } } });
+  const q = (rel: string) => readFileSync(path.join(WURZEL, rel), "utf8");
+  const kapC = q("server/lib/fiaon-global-angebot-kapital-c.ts");
+  const chef = q("client/src/components/admin/ChefGlobalAngebote.tsx");
+  const stueck = (s: string, von: string, bis: string) => { const i = s.indexOf(von); const j = s.indexOf(bis, i + von.length); return i >= 0 && j > i ? s.slice(i, j) : ""; };
+
+  // M1 — die Zeile im Chefbüro liest die Kundenmail aus der Akte (auftrag_mail_am/-fehler), nie bestaetigung_mail_am (Marke der Mail an js@)
+  const L0 = KS.kapitalCListenEintrag({ ...zA, bestaetigung_mail_am: "2026-12-03T10:01:00.000Z" }, { heute: "2026-12-04", aufrufe: null, teile: [], akteMail: { am: null, fehler: "BREVO_API_KEY ist nicht gesetzt." } }) as any;
+  const L1 = KS.kapitalCListenEintrag(zA, { heute: "2026-12-04", aufrufe: null, teile: [], akteMail: { am: "2026-12-03T10:00:30.000Z", fehler: null } }) as any;
+  const L2 = KS.kapitalCListenEintrag(zA, { heute: "2026-12-04", aufrufe: null, teile: [] }) as any;
+  const L3 = KS.kapitalCListenEintrag(mitPr(zA, { zuSpaetAm: "2026-12-09T00:10:00.000Z" }), { heute: "2026-12-09", aufrufe: null, teile: [], akteMail: { am: null, fehler: null } }) as any;
+  ok(L0.bestaetigungMailAm === "2026-12-03T10:01:00.000Z" && L0.pruefung?.auftragMailAm === null && L0.pruefung.auftragMailFehler === "BREVO_API_KEY ist nicht gesetzt."
+    && L1.pruefung?.auftragMailAm === "2026-12-03T10:00:30.000Z" && L1.pruefung.auftragMailFehler === null && L2.pruefung?.auftragMailAm === null && L2.pruefung.zuSpaetAm === null && L3.pruefung?.zuSpaetAm === "2026-12-09T00:10:00.000Z",
+  "M1 Liste: Prüfblock mit auftragMailAm/-Fehler aus der Akte und zuSpaetAm — die js@-Marke bestaetigungMailAm steht daneben, zählt aber nicht", { L0: L0.pruefung, L1: L1.pruefung?.auftragMailAm });
+  const zBestand = { ...zeileOffen(rohOhne, KUNDE_DK), status: "angenommen", angenommen_am: "2026-12-02T09:00:00.000Z", text_hash: "abc", ip: "203.0.113.7", schalter: { llc: wahl.llc, laufzeitJahre: 10, sofortBeginn: true, fastTrack: true, unterschrift: UNTERSCHRIFT, tempoFassung: "E-512" } };
+  ok(JSON.stringify(KS.kapitalCListenEintrag(zBestand, { heute: "2026-12-04", aufrufe: null, teile: [], akteMail: { am: null, fehler: "x" } })) === JSON.stringify(KS.kapitalCListenEintrag(zBestand, { heute: "2026-12-04", aufrufe: null, teile: [] })),
+    "M1 ohne Prüfvermerk: der Stand der Akte ändert die Liste nicht (byte-gleich)");
+  const kBlock = stueck(chef, "function KapitalAngebotBlock", "const STATUS_TEXT");
+  const blockAng = stueck(kBlock, "{a.status === \"angenommen\" && (", "<div className=\"cm-tab-halter\">");
+  ok(/data-kapital-pruefung="angenommen"/.test(blockAng) && /pr\.auftragMailAm/.test(blockAng) && /pr\.zuSpaetAm/.test(blockAng) && !/a\.bestaetigungMailAm/.test(blockAng) && /!pr\.auftragMailAm \|\| pr\.zuSpaetAm \|\| pr\.rueckfall \? " cg-rot"/.test(blockAng),
+    "M1 Chefbüro: die Zeile „Auftragsbestätigung …“ liest pr.auftragMailAm (rot ohne sie, bei „zu spät“ und Rückfall), nie a.bestaetigungMailAm");
+  const angebotQ = q("server/lib/fiaon-global-angebot.ts");
+  ok(/SELECT ref, status, auftrag_mail_am, auftrag_mail_fehler FROM fiaon_global_auftraege WHERE ref = ANY\(\$\{aktenRefs\}\)/.test(angebotQ) && /akteMail: z\.auftrag_ref \? aktenMail\.get\(String\(z\.auftrag_ref\)\) \?\? null : null/.test(angebotQ),
+    "M1 angebotListe: dieselbe Akten-Abfrage liest auftrag_mail_am/-fehler und gibt sie nur dem Kapital-Eintrag der Fassung C");
+
+  // M2/M3 — was der Kunde zu einem angenommenen Prüf-Auftrag sieht (rein; „frei“ mit Akte prüft G14)
+  const PKS = C.kapitalCPruefKundenStand;
+  ok(PKS({ pruefung: { bindungBis: "2026-12-08" }, heute: "2026-12-05", auftragMailAm: null }) === "wartet" && PKS({ pruefung: { bindungBis: "2026-12-08" }, heute: "2026-12-08", auftragMailAm: null }) === "wartet"
+    && PKS({ pruefung: { bindungBis: "2026-12-08" }, heute: "2026-12-09", auftragMailAm: null }) === "zuSpaet" && PKS({ pruefung: { bindungBis: "2026-12-08" }, heute: "2026-12-09", auftragMailAm: "2026-12-08T18:00:00.000Z" }) === "frei"
+    && PKS({ pruefung: { bindungBis: "2026-12-08" }, heute: "2026-12-05", auftragMailAm: "2026-12-04T10:00:00.000Z" }) === "frei" && PKS({ pruefung: { bindungBis: "2026-12-08", zuSpaetAm: "2026-12-09T00:10:00.000Z" }, heute: "2026-12-09", auftragMailAm: "2026-12-08T18:00:00.000Z" }) === "zuSpaet",
+  "M2/M3 Stand für die Kundenseite: „wartet“ (Bindung läuft, Bestätigung nicht raus), „frei“ (Bestätigung raus), „zuSpaet“ (Bindung vorbei ohne Bestätigung oder als zu spät gemeldet)");
+  const antW = await KS.kapitalCAngenommenAntwort(mitPr(zA, { bindungBis: "2099-12-31" })) as any;
+  ok(antW.eingereicht === true && antW.privat?.eingang?.schritte?.length === 4 && antW.zahlungsseite === null && antW.rechnungUrl === null && antW.meinAuftrag === null && antW.vertragUrl === null
+    && antW.privat?.reisepass === null && antW.privat?.zweck === null && antW.angenommenAm === null && antW.fertigTitel === "Danke, Frau Musterfrau. Ihr Auftrag ist bei uns." && !/Willkommen|Ihr Auftrag steht|Angenommen durch/.test(JSON.stringify(antW)),
+  "M3 (1) angenommen, Auftragsbestätigung noch nicht raus: weiter die Eingangsansicht — keine Zahlungsseite, keine Rechnung, kein „Mein Auftrag“, kein Vertrags-PDF mit Vermerk", { zs: antW.zahlungsseite, v: antW.vertragUrl, t: antW.fertigTitel });
+  const antZ = await KS.kapitalCAngenommenAntwort(mitPr(zA, { bindungBis: "2020-01-08" })) as any;
+  const antZm = await KS.kapitalCAngenommenAntwort(mitPr(zA, { bindungBis: "2099-12-31", zuSpaetAm: "2026-12-09T00:10:00.000Z" })) as any;
+  ok(antZ.zuSpaet === true && antZ.fertigText === P.meldung.zuSpaet && antZ.fertigTitel === P.meldung.zuSpaetTitel("Frau Musterfrau") && antZ.zahlungsseite === null && antZ.rechnungUrl === null && antZ.meinAuftrag === null && antZ.vertragUrl === null
+    && !antZ.fertigZahlung && antZ.privat?.eingang === null && antZ.privat?.reisepass === null && antZ.privat?.zweck === null && antZ.llc === null && JSON.stringify(antZm) === JSON.stringify(antZ),
+  "M2 Bindung vorbei ohne Auftragsbestätigung (oder als „zu spät“ gemeldet): der ruhige Satz — keine Zahlung, keine Rechnung, kein PDF, keine Gesellschaft", { t: antZ.fertigText, zs: antZ.zahlungsseite });
+  ok(P.meldung.zuSpaet === "Ihren Auftrag konnten wir nicht rechtzeitig bestätigen. Ein Vertrag ist nicht zustande gekommen; Sie sind an Ihren Auftrag nicht mehr gebunden, und es entstehen Ihnen keine Kosten. Bei Fragen erreichen Sie uns unter support@fiaon.com."
+    && P.meldung.zuSpaetTitel("Frau Musterfrau") === "Vielen Dank für Ihr Vertrauen, Frau Musterfrau." && wandFunde([P.meldung.zuSpaet, P.meldung.zuSpaetTitel("Frau Musterfrau")]).length === 0 && !WV.kopplungFinden(P.meldung.zuSpaet),
+  "M2 der Satz: nicht rechtzeitig bestätigt, kein Vertrag, nicht mehr gebunden, keine Kosten, support@fiaon.com — Wortwand ohne Treffer");
+  const fertigQ = stueck(kapC, "export async function kapitalCFertigstellen", "\n}\n");
+  ok(/const prF = kapitalCPruefungAus\(sch\);/.test(fertigQ) && fertigQ.indexOf("kapitalCZuSpaetMelden(z, prF,") > 0 && fertigQ.indexOf("kapitalCZuSpaetMelden(z, prF,") < fertigQ.indexOf("bestellzeilePrivat(") && fertigQ.indexOf("kapitalCZuSpaetMelden(z, prF,") < fertigQ.indexOf("bestellungFuerAntrag"),
+    "M2 Quelltext: kapitalCFertigstellen prüft Bindung und Bestätigung VOR Bestellzeile und Rechnung und meldet einmal „zu spät“");
+  const passQ = stueck(kapC, "export async function kapitalCReisepassZutritt", "\n}\n");
+  ok(/const pk = await kapitalCPruefKundenStandLesen\(z\);/.test(passQ) && /KAPITAL_C_PRUEFUNG\.meldung\.zuSpaet : KAPITAL_C_PRUEFUNG\.meldung\.reisepass/.test(passQ) && passQ.indexOf("kapitalCPruefKundenStandLesen(z)") < passQ.indexOf("kapitalCFertigstellen("),
+    "M2/M3 Reisepass: vor der Auftragsbestätigung wie „eingereicht“, nach dem Ende der Bindung der ruhige Satz — vor jedem Fertigstellen");
+
+  // M3 (2)/(3) und D1 — Einladung nur nach erfolgreicher Auftragsbestätigung, Vertragsschluss = Versand, Bindung vor dem Statuswechsel
+  const annehmenQ = stueck(kapC, "export async function kapitalCAuftragAnnehmen", "export async function kapitalCAuftragAblehnen");
+  ok(/if \(f\.ok && best\?\.ok\) \{/.test(annehmenQ) && !/if \(f\.ok\) \{/.test(annehmenQ) && /einladungImAufrufer: true/.test(annehmenQ) && /\}, 60_000\)\.unref\?\.\(\)/.test(annehmenQ),
+    "M3 (2) Quelltext: die Zugangs-Einladung (eine Minute später) nur bei Fertigstellen ok UND erfolgreicher Auftragsbestätigung; die Bestätigung lädt dann nicht selbst ein");
+  const iPdf = annehmenQ.indexOf("pdf = await kapitalCVertragPdf("); const iRe = annehmenQ.indexOf("if (berlinToday() > pr.bindungBis) return nein(C.bindungVorbei(kapitalTag(pr.bindungBis)), 409);"); const iUpd = annehmenQ.indexOf("SET status = 'angenommen'");
+  ok(iPdf > 0 && iRe > iPdf && iUpd > iRe, "D1 Quelltext: die Bindung wird nach dem PDF und direkt vor dem Statuswechsel noch einmal geprüft (409 wie bindungVorbei)", { iPdf, iRe, iUpd });
+  const bestQ = stueck(kapC, "export async function kapitalCVertragsbestaetigung", "export async function kapitalCNachAuftragsbestaetigung");
+  const okZweig = stueck(bestQ, "if (erg.ok) {", "} else {");
+  ok(okZweig.includes("if (pr) await kapitalCNachAuftragsbestaetigung(id, ref1, { einladung: !opt.einladungImAufrufer });") && !stueck(bestQ, "} else {", "mailProtokoll").includes("kapitalCNachAuftragsbestaetigung"),
+    "M3 (3) Quelltext: nach ERFOLGREICHER Auftragsbestätigung eines Prüf-Auftrags (auch beim Nachholen) Vertragsschluss und Einladung — außer der Annahme-Weg plant sie; nie nach einem Fehlschlag");
+  const nachQ = stueck(kapC, "export async function kapitalCNachAuftragsbestaetigung", "\n}\n");
+  ok(/SET unterschrieben_am = NOW\(\)/.test(nachQ) && /globalKontoNachAnnahme\(\{ angebotRef: String\(a\.angebot_ref\) \}\)/.test(nachQ) && /if \(!opt\.einladung\) return/.test(nachQ),
+    "M3 (3) Quelltext: unterschrieben_am der Akte = Versand der Auftragsbestätigung (Widerruf ab Zugang), danach globalKontoNachAnnahme");
+
+  // D2 — „E-Mail korrigieren“ nach dem Ende der Bindung gesperrt (Liste, Knopf, Route)
+  const LE5 = KS.kapitalCListenEintrag(zE, { heute: "2026-12-05", aufrufe: null, teile: [] }) as any;
+  const LE9 = KS.kapitalCListenEintrag(zE, { heute: "2026-12-09", aufrufe: null, teile: [] }) as any;
+  ok(LE5.knoepfe.email === null && LE9.knoepfe.email === P.chef.emailBindungVorbei("08.12.2026") && /^Die sieben Tage sind am 08\.12\.2026 abgelaufen — die E-Mail-Adresse lässt sich hier nicht mehr korrigieren/.test(LE9.knoepfe.email),
+    "D2 Liste: „E-Mail korrigieren“ frei, solange die Bindung läuft — danach gesperrt mit Grund", LE9.knoepfe);
+  ok(/disabled=\{!pr \|\| !!a\.knoepfe\.email\}/.test(chef) && /entscheid === "email" && pr && !a\.knoepfe\.email/.test(chef), "D2 Chefbüro: Knopf und Formular „E-Mail korrigieren“ gesperrt, wenn der Server einen Grund schickt");
+  const emailQ = stueck(kapC, "export async function kapitalCEmailKorrigieren", "\n}\n");
+  ok(/if \(prE && berlinToday\(\) > prE\.bindungBis\) return nein\(C\.emailBindungVorbei\(kapitalTag\(prE\.bindungBis\)\), 409\);/.test(emailQ) && emailQ.indexOf("emailBindungVorbei") < emailQ.indexOf("UPDATE fiaon_global_angebote"),
+    "D2 Route: nach dem Ende der Bindung 409, bevor etwas gespeichert oder gesendet wird");
+
+  // D3 — die Meldung „Akte hängt“ verweist auf einen Knopf, den es gibt
+  ok(P.chef.angenommenHaengt("x", "08.12.2026").includes("hier am Auftrag „Nachholen“ drücken") && /data-knopf="kapital-nachholen"/.test(kBlock) && kBlock.includes("/admin/global/angebote/${a.id}/nachholen`")
+    && /„Nachholen“ am Auftrag/.test(q("client/src/pages/agent/rundgaenge.ts")),
+  "D3 „Akte hängt“ verweist auf „Nachholen“ — den Knopf gibt es jetzt am Kapital-Auftrag (dieselbe Route wie am Firmenangebot), der Rundgang sagt es");
+
+  // D4 — „Mein Auftrag“: die Zeile „Auftrag erteilt und unterschrieben“ am Tag der Unterschrift
+  const BER = await import("../server/lib/fiaon-global-bereich");
+  const akteP = { unterschrieben_am: "2026-12-04T09:00:05.000Z", created_at: "2026-12-04T09:00:00.000Z", bestaetigungen: { kapitalangebot: true, kapitalPrivat: true, pruefVorbehalt: true, eingereichtAm: "2026-12-01T13:05:00.000Z" } };
+  const akteO = { ...akteP, bestaetigungen: { kapitalangebot: true, kapitalPrivat: true } };
+  ok(BER.globalAuftragErteiltAm(akteP) === "2026-12-01T13:05:00.000Z" && BER.globalAuftragErteiltAm({ ...akteP, bestaetigungen: JSON.stringify(akteP.bestaetigungen) }) === "2026-12-01T13:05:00.000Z"
+    && BER.globalAuftragErteiltAm({ ...akteP, bestaetigungen: JSON.stringify(JSON.stringify(akteP.bestaetigungen)) }) === "2026-12-01T13:05:00.000Z"
+    && BER.globalAuftragErteiltAm(akteO) === "2026-12-04T09:00:05.000Z" && BER.globalAuftragErteiltAm({ ...akteO, unterschrieben_am: null }) === "2026-12-04T09:00:00.000Z"
+    && BER.globalAuftragErteiltAm({ ...akteP, bestaetigungen: { ...akteP.bestaetigungen, eingereichtAm: "kein Datum" } }) === "2026-12-04T09:00:05.000Z",
+  "D4 „Mein Auftrag“: mit Prüfvermerk der Tag der Unterschrift (eingereichtAm, auch als JSON-Text), ohne wie bisher (unterschrieben_am, sonst created_at)");
+
+  // D5 — der eigene Vertragsstand der Prüf-Fassung (Unterzeile und PDF-Fuß — nicht in der Prüfsumme, C8 bleibt)
+  ok(C.kapitalCVertragsstand(C.KAPITAL_C_FASSUNG, "E-512", true) === "01.12.2026" && C.kapitalCVertragsstand(C.KAPITAL_C_FASSUNG, "E-512") === "13.11.2026" && C.kapitalCVertragsstand(C.KAPITAL_C_FASSUNG, "E-512", false) === "13.11.2026"
+    && C.kapitalCVertragsstand(C.KAPITAL_C_FASSUNG, "") === "27.10.2026" && C.kapitalCVertragsstand("IA-KAPITAL-2027-01-15-C", "E-512", true) === "15.01.2027" && C.KAPITAL_C_PRUEF_STAND === "2026-12-01",
+  "D5 Vertragsstand: Prüf-Fassung mindestens 01.12.2026, ohne Schalter wie bisher (13.11.2026, 27.10.2026), eine spätere Fassung bleibt vorn");
+  const dBestand = KS.kapitalCDatenAus(zeileOffen(rohOhne, KUNDE_DK));
+  ok(C.kapitalCVertragUnterzeile(dE).endsWith(" · Vertragsstand 01.12.2026") && C.kapitalCVertragUnterzeile(dBestand).endsWith(" · Vertragsstand 13.11.2026") && C.kapitalCSeite(dE).vertrag.unterzeile.endsWith("Vertragsstand 01.12.2026")
+    && /const stand = kapitalCVertragsstand\(d\.fassung, d\.parameter\.tempoFassung\);/.test(kapC) && /const standFuss = d\.parameter\.pruefVorbehalt === true \? kapitalCVertragsstand\(d\.fassung, d\.parameter\.tempoFassung, true\) : stand;/.test(kapC) && /Vertragsstand \$\{standFuss\}/.test(kapC),
+  "D5 Unterzeile (Seite, Vorschau, PDF-Titel) und PDF-Fuß: Prüf-Fassung 01.12.2026, ohne Schalter 13.11.2026", C.kapitalCVertragUnterzeile(dE));
+
+  // D6 — Informationen vor Vertragsschluss (Garantie): „solange die Rechnung zu unserer Auftragsbestätigung nicht bezahlt ist“
+  const d6: string[] = [];
+  for (const ft of [false, true]) for (const best of [false, true]) for (const tempo of ["E-512", "E-487"]) {
+    const par = { ...C.KAPITAL_C_VORGABEN, fastTrackWahl: ft, ...(best ? { bestand: BESTAND } : {}), tempoFassung: tempo };
+    const mit = C.kapitalCGarantie({ ...par, pruefVorbehalt: true }); const ohne = C.kapitalCGarantie(par);
+    const erwartet = ft || best ? "die Rechnung zu unserer Auftragsbestätigung nicht bezahlt ist" : "Gründung und Fast-Track nicht bezahlt sind";
+    if (!mit.info.includes(`solange ${erwartet}`) || /mit Ihrem Auftrag/.test(mit.info) || mit.vertrag !== ohne.vertrag) d6.push(`ft${+ft}/best${+best}/${tempo}`);
+    if ((ft || best) && !ohne.info.includes("solange die Vergütung mit Ihrem Auftrag nicht bezahlt ist")) d6.push(`ohne ft${+ft}/best${+best}/${tempo}`);
+  }
+  const infG = C.kapitalCSeite(dE).informationen.zeilen.find((x) => x.titel === "Geld-zurück-Garantie")?.text ?? "";
+  ok(d6.length === 0 && infG.includes("solange die Rechnung zu unserer Auftragsbestätigung nicht bezahlt ist") && !/mit Ihrem Auftrag nicht bezahlt/.test(JSON.stringify(C.kapitalCSeite(dE))),
+    "D6 Garantie-Satz in den Informationen: mit Prüfvorbehalt „die Rechnung zu unserer Auftragsbestätigung“, ohne wie bisher; Vertragstext gleich", d6);
+
+  // D7 — Verfall-Mail und js@-Entwurf ohne Zusage eines neuen Angebots
+  const VM = C.kapitalCVerfallMail({ ref: "FIAON-IA-CMUSTER", kunde: dE.kunde, eingereichtAm: UNTERSCHRIFT.am, ansprech: null });
+  const VE = P.intern.verfallEntwurf({ anrede: "Sehr geehrte Frau Musterfrau", datum: "01.12.2026" });
+  ok(VM.absaetze[2] === "Möchten Sie weitermachen, schreiben Sie uns kurz — wir melden uns persönlich bei Ihnen." && VE.frage === "Möchten Sie weitermachen, schreiben Sie mir kurz — ich melde mich persönlich bei Ihnen."
+    && !/neues Angebot/.test(JSON.stringify([VM, VE, P.intern.verfallMitgeteilt("x@beispiel.example")])) && wandFunde([...VM.absaetze, VE.frage]).length === 0,
+  "D7 Verfall-Mail und js@-Entwurf: „schreiben Sie uns/mir kurz — wir melden uns / ich melde mich persönlich bei Ihnen“, keine Zusage eines neuen Angebots");
+
+  // D8 — kein Antwort-Datum (Eingangsansicht, Schritt „Wir prüfen Ihren Auftrag“, Eingangsbestätigung, Verkauf-Mail DE/EN)
+  const ant = await KS.kapitalCEingereichtAntwort(zE) as any;
+  const M8 = C.kapitalCEingangMail({ ref: "FIAON-IA-CMUSTER", kunde: dE.kunde, parameter: dE.parameter, wahl, eingereichtAm: UNTERSCHRIFT.am, bindungBis: "2026-12-08", llc: "MUSTER VENTURES LLC", ansprech: null });
+  const VK = await import("../server/lib/fiaon-global-verkauf");
+  const prV = { eingereichtAm: UNTERSCHRIFT.am, bindungBis: "2026-12-08" };
+  const de8 = VK.verkaufAuftragVorhandenTexte("de", { anrede: "Frau", vorname: "Erika", nachname: "Musterfrau" }, "FIAON-IA-CMUSTER", prV);
+  const en8 = VK.verkaufAuftragVorhandenTexte("en", { anrede: "Frau", vorname: "Erika", nachname: "Musterfrau" }, "FIAON-IA-CMUSTER", prV);
+  const t8 = [ant.fertigText, ...ant.privat.eingang.schritte.map((x: any) => x.text), ...M8.absaetze, ...de8.absaetze, ...en8.absaetze];
+  ok(!t8.some((t) => /spätestens am|at the latest|antworten Ihnen spätestens/.test(t)) && t8.filter((t) => /bis zum 8\. Dezember 2026 an|by 8 December 2026/.test(t)).length === 5
+    && M8.absaetze[3].endsWith("sie ist noch keine Annahme.") && wandFunde([ant.fertigText, ...ant.privat.eingang.schritte.map((x: any) => x.text), ...M8.absaetze, ...de8.absaetze]).length === 0 && en8.absaetze.flatMap((t) => W.globalWortPruefenEn(t)).length === 0,
+  "D8 kein Antwort-Datum mehr — überall die Folge („Nehmen wir ihn bis zum … an, erhalten Sie unsere Auftragsbestätigung“); „noch keine Annahme“ bleibt; Wortwand DE/EN", t8.filter((t) => /spätestens|latest/.test(t)));
+
+  // D9 — Verfall robust: Marke beim Statuswechsel, Nachholen im Stundenlauf, Entwurf und js@-Mail je einmal (Ablauf: G8, G16)
+  const verfallQ = stueck(kapC, "async function kapitalCVerfallen(", "\n}\n");
+  const meldenQ = stueck(kapC, "export async function kapitalCVerfallMelden", "\n}\n");
+  const laufQ = stueck(kapC, "export async function kapitalCPruefLauf", "\n}\n");
+  ok(/AND strpos\(COALESCE\(schalter::text, ''\), 'zuSpaetAm'\) = 0 LIMIT 20/.test(angebotQ), "M2 Stundenlauf „haengend“: ein als „zu spät“ gemeldeter Prüf-Auftrag belegt keinen der zwanzig Plätze mehr (nie mehr fertigzustellen)");
+  // Gegenlese 2 — Nacharbeit nachholen, Knopf nur mit Prüfvermerk, Vertrags-PDF vor der Auftragsbestätigung gesperrt
+  ok(/const pruefOhneNacharbeit = /.test(angebotQ) && /bestaetigung_mail_am IS NULL AND auftrag_ref IS NOT NULL AND nacharbeit_fehler IS NULL/.test(angebotQ) && /if \(!kapitalCPruefungAus\(h\.schalter\)\) continue;/.test(angebotQ),
+    "N Gegenlese 2: Stundenlauf holt die Nacharbeit eines Prüf-Auftrags nach, wenn nur die Akte repariert wurde (nur mit echtem Prüfvermerk)");
+  ok(/\{pr && \(a\.nacharbeitFehler \|\| !a\.auftragRef\) && !pr\.zuSpaetAm && \(/.test(kBlock), "N Gegenlese 2: „Nachholen“ nur am Prüf-Auftrag — ohne Prüfvermerk bleibt die Kapital-Karte wie vorher");
+  ok(/kapitalCKundenPdfSperre\(z\)/.test(angebotQ) && typeof (P.meldung as any).vertragFolgt === "string" && wandFunde([(P.meldung as any).vertragFolgt]).length === 0,
+    "N Gegenlese 2: Vertrags-PDF über den Kundenlink vor der Auftragsbestätigung gesperrt (ruhiger Satz, Wortwand)");
+  ok(/verfallMeldungOffen: true/.test(verfallQ) && /await kapitalCVerfallMelden\(id\);/.test(verfallQ) && /pruefMarke\(id, "verfallEntwurfAm"/.test(meldenQ) && /pruefMarke\(id, "verfallJustinMailAm"/.test(meldenQ)
+    && /pruefSetzen\(id, \{ verfallGemeldetAm:/.test(meldenQ) && /strpos\(schalter::text, 'verfallMeldungOffen'\) > 0 AND strpos\(schalter::text, 'verfallGemeldetAm'\) = 0/.test(laufQ) && /kapitalCVerfallMelden\(Number\(r\.id\)\)/.test(laufQ),
+  "D9 Quelltext: Statuswechsel mit Marke, die Meldung wiederholbar (Entwurf und js@-Mail je einmal, zuletzt verfallGemeldetAm), der Stundenlauf holt nach");
 }
 
 // ═══ G LOKAL: derselbe Weg ECHT — Prüfstand-DB auf 127.0.0.1 + lokaler Server ═══════════════════════════════
@@ -934,6 +1108,7 @@ if (LOKAL) lokal: {
     ok(pdf4.status === 200 && Buffer.compare(pdf4.roh, Buffer.from(db4.vertrag_pdf)) === 0, "G4 PDF über den Token = Bytes aus vertrag_pdf", pdf4.status);
     ok(/Annahme durch FIAON ausstehend/.test(text4) && /Auftragsvermerk/.test(text4) && !/Angebot\s*[—-]\s*nicht angenommen/.test(text4) && !/Entwurf\s*·\s*Kennung/.test(text4),
       "G4 PDF: Auftragsvermerk „Annahme durch FIAON ausstehend“, kein Wasserzeichen „Angebot — nicht angenommen“, kein Entwurf", text4.slice(0, 200));
+    ok(/Vertragsstand 01\.12\.2026/.test(text4) && !/Vertragsstand 13\.11\.2026/.test(text4), "G4 D5 PDF: Vertragsstand der Prüf-Fassung 01.12.2026 (Unterzeile und Fuß)", (text4.match(/Vertragsstand [0-9.]+/g) ?? []).join(", "));
 
     // G5 — Angaben, Rahmen und Reisepass sind gesperrt, mit den neuen Sätzen
     const g5a = await post(`/api/fiaon/global/angebot/${f1.T}/kapital-angaben`, { ...GUT_L, ort: "Anderswo" }, f1.ip);
@@ -957,9 +1132,15 @@ if (LOKAL) lokal: {
     // G7 — Annahme nach gueltig_bis (zählt nicht), Eingang vor drei Tagen: der Vertrag entsteht erst jetzt
     await eingangVerlegen(f1.id, berlinUm(tagPlus(heute, -3), 10 * 60));
     const vor7 = await zeileDb(f1.id);
-    const a7 = await KS.kapitalCAuftragAnnehmen(f1.id, WER) as any;
+    // Gegenlese M3 (2): Welche Timer plant „Auftrag annehmen“? Die Einladung zum persönlichen Zugang (eine Minute später) darf es nur
+    // nach einer ERFOLGREICHEN Auftragsbestätigung geben — hier geht sie ohne Brevo nicht raus.
+    const geplant7: number[] = []; const echterTimer = globalThis.setTimeout;
+    (globalThis as any).setTimeout = (fn: any, ms?: number, ...rest: any[]) => { if (ms === 60_000 && /globalKontoNachAnnahme/.test(String(fn))) geplant7.push(ms); return (echterTimer as any)(fn, ms, ...rest); };
+    let a7: any;
+    try { a7 = await KS.kapitalCAuftragAnnehmen(f1.id, WER) as any; } finally { globalThis.setTimeout = echterTimer; }
     const z7 = await zeileDb(f1.id); const p7 = z7.schalter?.pruefung ?? {};
     ok(a7.ok === true && /ging NICHT raus/.test(String(a7.meldung)) && /spätestens bis/.test(String(a7.meldung)), "G7 kapitalCAuftragAnnehmen ok — die Meldung sagt ehrlich: Auftragsbestätigung ging NICHT raus (ohne Brevo)", a7);
+    ok(geplant7.length === 0, "G7 M3 (2) Auftragsbestätigung NICHT raus → keine Zugangs-Einladung geplant (vorher kam sie eine Minute später trotzdem)", geplant7);
     ok(z7.status === "angenommen" && Math.abs(new Date(z7.angenommen_am).getTime() - Date.now()) < 5 * 60_000 && z7.text_hash === vor7.text_hash && p7.ergebnis === "angenommen" && p7.von === WER && !p7.rueckfall,
       "G7 angenommen, angenommen_am ≈ jetzt, Prüfsumme unverändert, ergebnis „angenommen“, kein Rückfall", { status: z7.status, am: z7.angenommen_am, p7 });
     const text7 = flach(await pdfText(Buffer.from(z7.vertrag_pdf)).catch(() => ""));
@@ -976,6 +1157,44 @@ if (LOKAL) lokal: {
     const a7b = await KS.kapitalCAuftragAnnehmen(f1.id, WER) as any;
     ok(a7b.ok === true && a7b.schon === true && /^Schon angenommen am /.test(String(a7b.meldung)), "G7 zweiter Klick → „schon“, nichts doppelt", a7b);
 
+    // G14 — Gegenlese M1/M3/D4: der Stand der Auftragsbestätigung nach der Annahme (sie ging ohne Brevo NICHT raus) — Liste, Kundenseite,
+    // Reisepass; danach ihr Erfolg nachgestellt (nur in der Prüfstand-Kopie): Vertragsschluss, Einladung, Fertig-Ansicht, „Mein Auftrag“.
+    if (z7.auftrag_ref) {
+      const ref1 = String(z7.auftrag_ref);
+      const e14 = (await A.angebotListe()).find((x: any) => Number(x.id) === f1.id) as any;
+      ok(!!e14?.bestaetigungMailAm && e14.pruefung?.auftragMailAm === null && !!e14.pruefung?.auftragMailFehler, "G14 M1 Liste: die js@-Marke bestaetigungMailAm steht, pruefung.auftragMailAm aber leer mit Grund — das Chefbüro zeigt „NICHT raus“ (rot)",
+        { b: e14?.bestaetigungMailAm, am: e14?.pruefung?.auftragMailAm, f: e14?.pruefung?.auftragMailFehler });
+      const g14 = await http(`/api/fiaon/global/angebot/${f1.T}`, f1.ip);
+      ok(g14.status === 200 && g14.j?.status === "angenommen" && g14.j?.eingereicht === true && g14.j?.privat?.eingang?.schritte?.length === 4 && g14.j?.zahlungsseite === null && g14.j?.rechnungUrl === null
+        && g14.j?.meinAuftrag === null && g14.j?.vertragUrl === null && g14.j?.privat?.reisepass === null && !/Willkommen|Ihr Auftrag steht/.test(JSON.stringify(g14.j ?? {})),
+      "G14 M3 Kundenlink nach der Annahme, Auftragsbestätigung nicht raus: weiter die Eingangsansicht — keine Zahlungsseite, keine Rechnung, kein „Mein Auftrag“, kein Vertrags-PDF", g14.j?.error ?? { zs: g14.j?.zahlungsseite, r: g14.j?.rechnungUrl, v: g14.j?.vertragUrl });
+      const fd14 = new FormData(); fd14.append("datei", new Blob([png]), "pass.png");
+      const p14 = await http(`/api/fiaon/global/angebot/${f1.T}/reisepass`, f1.ip, { method: "POST", body: fd14 });
+      ok(p14.status === 409 && p14.j?.code === "NICHT_ANGENOMMEN" && p14.j?.error === P.meldung.reisepass, "G14 M3 Reisepass vor der Auftragsbestätigung → 409 wie „eingereicht“", p14.j);
+      const [vor14] = (await sqlPool`SELECT unterschrieben_am FROM fiaon_global_auftraege WHERE ref = ${ref1}`) as any[];
+      await sqlPool`UPDATE fiaon_global_auftraege SET auftrag_mail_am = NOW(), auftrag_mail_fehler = NULL WHERE ref = ${ref1}`;
+      const n14 = await KS.kapitalCNachAuftragsbestaetigung(f1.id, ref1, { einladung: true });
+      const [nach14] = (await sqlPool`SELECT unterschrieben_am FROM fiaon_global_auftraege WHERE ref = ${ref1}`) as any[];
+      const [konto14] = (await sqlPool`SELECT quelle FROM fiaon_global_konten WHERE email = ${f1.mail}`.catch(() => [])) as any[];
+      ok(n14.unterschrieben && new Date(nach14.unterschrieben_am).getTime() > new Date(vor14.unterschrieben_am).getTime() && Math.abs(new Date(nach14.unterschrieben_am).getTime() - Date.now()) < 5 * 60_000
+        && ["eingeladen", "fehler"].includes(n14.einladung) && konto14?.quelle === "annahme_angebot",
+      "G14 M3 (3) nach erfolgreicher Auftragsbestätigung: unterschrieben_am = jetzt (Widerruf ab Zugang), Einladung zum persönlichen Zugang ausgelöst (Konto angelegt; ohne Brevo geht ihre Mail nicht raus)",
+        { n14, vor: vor14?.unterschrieben_am, nach: nach14?.unterschrieben_am, konto14 });
+      const g14b = await http(`/api/fiaon/global/angebot/${f1.T}`, f1.ip);
+      ok(g14b.status === 200 && !g14b.j?.eingereicht && !!g14b.j?.zahlungsseite && !!g14b.j?.rechnungUrl && !!g14b.j?.meinAuftrag && typeof g14b.j?.vertragUrl === "string"
+        && String(g14b.j?.fertigZahlung).startsWith("Fällig mit unserer Auftragsbestätigung") && /^Willkommen bei FIAON Global/.test(String(g14b.j?.fertigTitel)),
+      "G14 M3 nach der Auftragsbestätigung: die Fertig-Ansicht mit Zahlungsseite, Rechnung, „Mein Auftrag“ und Vertrag — „Fällig mit unserer Auftragsbestätigung“", g14b.j?.error ?? { zs: g14b.j?.zahlungsseite, fz: g14b.j?.fertigZahlung });
+      const e14b = (await A.angebotListe()).find((x: any) => Number(x.id) === f1.id) as any;
+      ok(!!e14b?.pruefung?.auftragMailAm && e14b.pruefung.auftragMailFehler === null, "G14 M1 Liste nach der Auftragsbestätigung: pruefung.auftragMailAm gesetzt (grün „raus …“)", e14b?.pruefung);
+      const BER = await import("../server/lib/fiaon-global-bereich");
+      const off14 = await BER.globalBereichOfficeSicht(ref1).catch((e) => ({ fehler: e instanceof Error ? e.message : String(e) })) as any;
+      const zeile14 = ((off14?.intern?.verlaufAlles ?? []) as any[]).find((v) => v.art === "auftrag");
+      ok(!!zeile14 && zeile14.am === new Date(String(p7.eingereichtAm)).toISOString() && zeile14.am !== new Date(nach14.unterschrieben_am).toISOString(),
+        "G14 D4 „Mein Auftrag“ (dieselbe Akte): „Auftrag erteilt und unterschrieben“ am Tag der Unterschrift, nicht am Tag des Vertragsschlusses", { zeile: zeile14?.am, eingang: p7.eingereichtAm, fehler: off14?.fehler });
+      // zurück für G12: die Auftragsbestätigung gilt wieder als nicht raus
+      await sqlPool`UPDATE fiaon_global_auftraege SET auftrag_mail_am = NULL, auftrag_mail_fehler = 'Prüfstand: zurückgesetzt' WHERE ref = ${ref1}`;
+    } else ok(false, "G14 Akte nach der Annahme vorhanden", z7.auftrag_ref);
+
     // G12 — Kritik: Kam die Annahme bis zum Ende der Bindung nicht an, kein automatisches Nachholen, eine dringende Aufgabe
     await eingangVerlegen(f1.id, berlinUm(tagPlus(heute, -9), 10 * 60));
     const b12 = await KS.kapitalCVertragsbestaetigung(f1.id, WER) as any;
@@ -984,6 +1203,12 @@ if (LOKAL) lokal: {
     await KS.kapitalCPruefLauf();
     const z12b = await zeileDb(f1.id);
     ok(!!z12b.schalter?.pruefung?.zugangGeprueftAm && (await aufgabenZahl(`global:${f1.ref}:kapital-annahme-zu-spaet`)) === 1, "G12 Prüflauf: Zugang geprüft, genau eine Aufgabe (keine doppelte)");
+    // Gegenlese M2/M1: Die Rechnung steht schon (G7) — trotzdem zeigt der Kundenlink keine Zahlung mehr, sondern den ruhigen Satz.
+    const g12 = await http(`/api/fiaon/global/angebot/${f1.T}`, f1.ip);
+    ok(g12.status === 200 && g12.j?.zuSpaet === true && g12.j?.fertigText === P.meldung.zuSpaet && g12.j?.zahlungsseite === null && g12.j?.rechnungUrl === null && g12.j?.vertragUrl === null && g12.j?.meinAuftrag === null && !g12.j?.fertigZahlung,
+      "G12 M2 Kundenlink nach dem Ende der Bindung ohne Auftragsbestätigung: der ruhige Satz — keine Zahlung, keine Rechnung (obwohl sie schon steht)", g12.j?.error ?? { t: g12.j?.fertigText, zs: g12.j?.zahlungsseite });
+    const e12 = (await A.angebotListe()).find((x: any) => Number(x.id) === f1.id) as any;
+    ok(!!e12?.pruefung?.zuSpaetAm && e12.pruefung.auftragMailAm === null, "G12 M1 Liste: zuSpaetAm im Prüfblock (rot „kam NICHT bis … an — kein Vertrag“)", e12?.pruefung);
   }
 
   // G8 — Bindefrist vorbei: Annehmen gesperrt, der Prüflauf schließt den Auftrag (Verfall) und schreibt dem Kunden genau einmal
@@ -994,6 +1219,14 @@ if (LOKAL) lokal: {
     const bis8 = await eingangVerlegen(f8.id, berlinUm(tagPlus(heute, -8), 10 * 60));
     const a8 = await KS.kapitalCAuftragAnnehmen(f8.id, WER) as any;
     ok(a8.ok === false && a8.status === 409 && a8.error === P.chef.bindungVorbei(`${bis8.slice(8, 10)}.${bis8.slice(5, 7)}.${bis8.slice(0, 4)}`), "G8 eingereichtAm vor acht Tagen → Annehmen 409 „Die sieben Tage sind am … abgelaufen …“", a8);
+    // Gegenlese D2: der Stundenlauf hat noch nicht geschlossen — „E-Mail korrigieren“ ist trotzdem gesperrt (keine Eingangsbestätigung mit vergangener Frist).
+    const eing8 = (await mails("global_kapital_c_eingang", f8.ref)).length;
+    const e8 = await KS.kapitalCEmailKorrigieren(f8.id, { email: `e540-g8-neu-${stempel}@beispiel.example` }, WER) as any;
+    const z8vor = await zeileDb(f8.id);
+    ok(e8.ok === false && e8.status === 409 && e8.error === P.chef.emailBindungVorbei(`${bis8.slice(8, 10)}.${bis8.slice(5, 7)}.${bis8.slice(0, 4)}`) && z8vor.kunde?.email === f8.mail && !z8vor.schalter?.pruefung?.emailKorrigiertAm
+      && (await mails("global_kapital_c_eingang", f8.ref)).length === eing8, "G8 D2 E-Mail korrigieren nach dem Ende der Bindung → 409, Adresse unverändert, keine neue Eingangsbestätigung", e8);
+    const l8 = (await A.angebotListe()).find((x: any) => Number(x.id) === f8.id) as any;
+    ok(l8?.knoepfe?.email === e8.error, "G8 D2 Liste: Knopf „E-Mail korrigieren“ gesperrt mit demselben Grund", l8?.knoepfe);
     const vorher8 = (await mails("global_kapital_c_eingang", f8.ref)).length;
     await KS.kapitalCPruefLauf();
     const z8 = await zeileDb(f8.id);
@@ -1003,8 +1236,12 @@ if (LOKAL) lokal: {
     const mv8 = await mails("global_kapital_c_verfall", f8.ref);
     ok(!!(await aufgabe(`global:${f8.ref}:kapital-verfallen`)) && (await mails("global_kapital_c_eingang", f8.ref)).length === vorher8 && (await mails("global_kapital_c_ablehnung", f8.ref)).length === 0 && mv8.length === 1,
       "G8 Aufgabe global:<Ref>:kapital-verfallen; genau ein Versuch der Verfall-Mitteilung (Mailprotokoll global_kapital_c_verfall), keine Ablehnungs-Mail", { mv8 });
+    const p8 = z8.schalter?.pruefung ?? {};
+    ok(p8.verfallMeldungOffen === true && !!p8.verfallGemeldetAm && !!p8.verfallJustinMailAm && (p8.mitgeteiltAm ? true : !!p8.verfallEntwurfAm),
+      "G8 D9 Verfall: Marke beim Statuswechsel, Meldung zu Ende (verfallGemeldetAm), Mail an js@ genau einmal beansprucht, ohne Mitteilung der Entwurf versucht", p8);
     await KS.kapitalCPruefLauf();
-    ok((await mails("global_kapital_c_verfall", f8.ref)).length === 1, "G8 zweiter Prüflauf: keine zweite Verfall-Mitteilung");
+    const satz8 = ((await zeileDb(f8.id)).verlauf as any[]).filter((x) => /^Nicht binnen sieben Tagen angenommen/.test(String(x?.was ?? ""))).length;
+    ok((await mails("global_kapital_c_verfall", f8.ref)).length === 1 && satz8 === 1 && (await aufgabenZahl(`global:${f8.ref}:kapital-verfallen`)) === 1, "G8 zweiter Prüflauf: keine zweite Verfall-Mitteilung, ein Verlaufssatz, eine Aufgabe");
   }
 
   // G9 — Ablehnen: Grund Pflicht, Häkchen vorbelegt → kurze Mitteilung (ohne Brevo ehrlich „ging NICHT raus“), Link 410
@@ -1103,6 +1340,78 @@ if (LOKAL) lokal: {
       ok(r13b.status === 200 && r13b.j?.status === "eingereicht", "G13 danach reicht der Klick den Auftrag wieder nur ein (eingereicht)", r13b.j?.error ?? r13b.status);
     }
   }
+  // G15 — Gegenlese M2: „Auftrag annehmen“ hat gespeichert, das Fertigstellen hing, und erst nach dem Ende der Bindung holt es jemand nach
+  // (Stundenlauf, Kundenlink, „Nachholen“, Reisepass): KEINE Bestellung, KEINE Rechnung, EINMAL „zu spät“, die Kundenseite zeigt den
+  // ruhigen Satz — und keiner der Wege stürzt ab.
+  const f15 = await einreichen("g15");
+  if (f15) {
+    ok(f15.r.status === 200 && f15.r.j?.status === "eingereicht", "G15 Auftrag eingereicht", f15.r.j?.error ?? f15.r.status);
+    await eingangAbwarten(f15.id, f15.ref);
+    // nachgestellt (nur in der Prüfstand-Kopie): angenommen und gespeichert, das Fertigstellen hing — dann ist die Bindung vorbei.
+    await sqlPool`UPDATE fiaon_global_angebote SET status = 'angenommen', angenommen_am = NOW(), nacharbeit_fehler = 'Prüfstand: Fertigstellen hing',
+                    schalter = jsonb_set(schalter, '{pruefung}', (schalter->'pruefung') || ${sqlPool.json({ ergebnis: "angenommen", am: new Date().toISOString(), von: WER } as any)}), updated_at = NOW()
+                  WHERE id = ${f15.id} AND status = 'eingereicht'`;
+    const bis15 = await eingangVerlegen(f15.id, berlinUm(tagPlus(heute, -9), 10 * 60));
+    const tag15 = `${bis15.slice(8, 10)}.${bis15.slice(5, 7)}.${bis15.slice(0, 4)}`;
+    const stand15 = async () => {
+      const [t] = (await sqlPool`SELECT bestell_ref FROM fiaon_global_angebot_teile WHERE angebot_id = ${f15.id} AND nr = 1`) as any[];
+      const [app] = (await sqlPool`SELECT count(*)::int AS n FROM fiaon_applications WHERE lower(email) = ${f15.mail} OR lower(contact_email) = ${f15.mail}`) as any[];
+      const [akten] = (await sqlPool`SELECT count(*)::int AS n FROM fiaon_global_auftraege WHERE angebot_id = ${f15.id}`) as any[];
+      const z = await zeileDb(f15.id);
+      return { z, t, app: Number(app?.n), akten: Number(akten?.n), aufgaben: await aufgabenZahl(`global:${f15.ref}:kapital-annahme-zu-spaet`) };
+    };
+    // Zuerst der Stundenlauf „haengend“ (er findet den Auftrag: angenommen, ohne Akte, Fehler vermerkt) — dann jeder Weg einzeln.
+    await A.globalAngebotLauf();
+    const s15 = await stand15();
+    ok(s15.z.status === "angenommen" && s15.z.auftrag_ref === null && s15.t?.bestell_ref === null && s15.app === 0 && s15.akten === 0 && !!s15.z.schalter?.pruefung?.zuSpaetAm && s15.aufgaben === 1,
+      "G15 M2 Stundenlauf „haengend“ nach dem Ende der Bindung: kein Absturz — keine Bestellung, keine Akte, keine Rechnung, EINE Aufgabe „zu spät“", { auftrag: s15.z.auftrag_ref, t: s15.t, app: s15.app, akten: s15.akten, aufgaben: s15.aufgaben });
+    const fs15 = await KS.kapitalCFertigstellen(f15.id) as any;
+    await A.globalAngebotLauf();
+    const s15b = await stand15();
+    ok(fs15.ok === false && fs15.grund === P.intern.zuSpaetGrund(tag15) && s15b.z.auftrag_ref === null && s15b.t?.bestell_ref === null && s15b.app === 0 && s15b.aufgaben === 1,
+      "G15 M2 kapitalCFertigstellen direkt und ein zweiter Stundenlauf: ok:false „zu spät“, weiter nichts angelegt, keine zweite Aufgabe", { fs15, aufgaben: s15b.aufgaben });
+    const nh15 = await A.angebotFertigstellen(f15.id) as any;
+    ok(nh15.ok === false && /nicht mehr automatisch/.test(String(nh15.grund)), "G15 M2 „Nachholen“ (angebotFertigstellen): ok:false mit dem Grund, kein Absturz", nh15);
+    const g15 = await http(`/api/fiaon/global/angebot/${f15.T}`, f15.ip);
+    ok(g15.status === 200 && g15.j?.zuSpaet === true && g15.j?.fertigText === P.meldung.zuSpaet && g15.j?.zahlungsseite === null && g15.j?.rechnungUrl === null && g15.j?.vertragUrl === null && g15.j?.meinAuftrag === null && !g15.j?.fertigZahlung,
+      "G15 M2 Kundenlink: der ruhige Satz (nicht rechtzeitig bestätigt, kein Vertrag, keine Kosten) — keine Zahlung, keine Rechnung", g15.j?.error ?? g15.j?.fertigText);
+    const fd15 = new FormData(); fd15.append("datei", new Blob([Buffer.concat([Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]), Buffer.alloc(200, 7)])]), "pass.png");
+    const p15 = await http(`/api/fiaon/global/angebot/${f15.T}/reisepass`, f15.ip, { method: "POST", body: fd15 });
+    ok(p15.status === 409 && p15.j?.code === "NICHT_ANGENOMMEN" && p15.j?.error === P.meldung.zuSpaet, "G15 M2 Reisepass → 409 mit dem ruhigen Satz (nicht „wird gerade angelegt“)", p15.j);
+    await KS.kapitalCPruefLauf();
+    const e15 = (await A.angebotListe()).find((x: any) => Number(x.id) === f15.id) as any;
+    ok((await aufgabenZahl(`global:${f15.ref}:kapital-annahme-zu-spaet`)) === 1 && !!e15?.pruefung?.zuSpaetAm && e15.pruefung.auftragMailAm === null && (await zeileDb(f15.id)).auftrag_ref === null,
+      "G15 M2 Prüflauf: keine zweite Aufgabe, weiter keine Bestellung; Liste mit zuSpaetAm (rot im Chefbüro)", e15?.pruefung);
+  }
+
+  // G16 — Gegenlese D9: Der Verfall bricht nach dem Statuswechsel ab (nachgestellt) — der nächste Stundenlauf holt Mitteilung, Aufgabe,
+  // Verlauf und Mail an js@ nach, genau einmal.
+  const f16 = await einreichen("g16");
+  if (f16) {
+    ok(f16.r.status === 200 && f16.r.j?.status === "eingereicht", "G16 Auftrag eingereicht", f16.r.j?.error ?? f16.r.status);
+    await eingangAbwarten(f16.id, f16.ref);
+    await eingangVerlegen(f16.id, berlinUm(tagPlus(heute, -8), 10 * 60));
+    // nachgestellt: nur der erste Schritt von kapitalCVerfallen (Statuswechsel mit Marke), dann „Absturz“ — vor zehn Minuten
+    await sqlPool`UPDATE fiaon_global_angebote SET status = 'zurueckgezogen', zurueckgezogen_am = NOW() - interval '10 minutes', zurueckgezogen_von = 'System', zurueckgezogen_grund = ${P.intern.verfallGrund},
+                    schalter = jsonb_set(schalter, '{pruefung}', (schalter->'pruefung') || ${sqlPool.json({ ergebnis: "verfallen", am: new Date(Date.now() - 600_000).toISOString(), von: "System", verfallMeldungOffen: true } as any)}), updated_at = NOW()
+                  WHERE id = ${f16.id} AND status = 'eingereicht'`;
+    const satz16 = (v: any[]) => (Array.isArray(v) ? v : []).filter((x) => /^Nicht binnen sieben Tagen angenommen/.test(String(x?.was ?? ""))).length;
+    const z16a = await zeileDb(f16.id);
+    ok(z16a.status === "zurueckgezogen" && (await mails("global_kapital_c_verfall", f16.ref)).length === 0 && !(await aufgabe(`global:${f16.ref}:kapital-verfallen`)) && satz16(z16a.verlauf) === 0,
+      "G16 Ausgangslage: Status gewechselt, aber keine Mitteilung, keine Aufgabe, kein Verlaufssatz (Lauf abgebrochen)");
+    const r16 = await KS.kapitalCPruefLauf();
+    const z16 = await zeileDb(f16.id); const p16 = z16.schalter?.pruefung ?? {};
+    ok(r16.verfallNachgeholt >= 1 && (await mails("global_kapital_c_verfall", f16.ref)).length === 1 && !!(await aufgabe(`global:${f16.ref}:kapital-verfallen`)) && satz16(z16.verlauf) === 1
+      && !!p16.verfallGemeldetAm && !!p16.verfallJustinMailAm && !!p16.verfallEntwurfAm && /^nicht angelegt/.test(String(p16.verfallEntwurf ?? "")) && (await aufgabe(`global:${f16.ref}:kapital-pruefen`))?.status === "erledigt",
+    "G16 D9 Stundenlauf holt nach: ein Versuch der Mitteilung, Aufgabe, ein Verlaufssatz, Prüf-Aufgabe erledigt, js@-Mail und Entwurf (ohne Gmail nicht angelegt) je beansprucht, verfallGemeldetAm", { r16, p16 });
+    await KS.kapitalCPruefLauf();
+    const z16b = await zeileDb(f16.id);
+    ok((await mails("global_kapital_c_verfall", f16.ref)).length === 1 && satz16(z16b.verlauf) === 1 && (await aufgabenZahl(`global:${f16.ref}:kapital-verfallen`)) === 1 && z16b.schalter?.pruefung?.verfallGemeldetAm === p16.verfallGemeldetAm,
+      "G16 D9 zweiter Lauf: nichts doppelt (Mitteilung, Verlauf, Aufgabe, Marke)");
+    const g16 = await http(`/api/fiaon/global/angebot/${f16.T}`, f16.ip);
+    ok(g16.status === 410 && g16.j?.error === P.meldung.verfallen, "G16 Kundenlink → 410 mit dem Verfall-Satz", g16.j);
+  }
+
   // Die Routen der Leitung gibt es und sie sind geschützt (ohne Anmeldung kein Zutritt, nie 404)
   for (const pfad of ["kapital-annehmen", "kapital-ablehnen", "kapital-email"]) {
     const r = await post(`/api/fiaon/admin/global/angebote/1/${pfad}`, {}, naechsterAnschluss());

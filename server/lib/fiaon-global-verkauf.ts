@@ -434,7 +434,10 @@ export function verkaufAuftragVorhandenTexte(sprache: VerkaufEingabe["sprache"],
       titel: "Your order is with us",
       absaetze: [
         `${gruss},`,
-        `thank you for your enquiry. Your order${pr ? ` of ${tag(kapitalCBerlinTag(pr.eingereichtAm))}` : ""} is already with us — we are reviewing it personally and will reply to you ${pr ? `by ${tag(pr.bindungBis)} at the latest` : "by email"}.`,
+        // E-540 (Gegenlese D8): kein Antwort-Datum zusagen — die Folge (ohne Vermerk wie bisher).
+        pr
+          ? `thank you for your enquiry. Your order of ${tag(kapitalCBerlinTag(pr.eingereichtAm))} is already with us — we are reviewing it personally. If we accept it by ${tag(pr.bindungBis)}, you will receive our order confirmation by email; otherwise you are free, and you will incur no costs.`
+          : "thank you for your enquiry. Your order is already with us — we are reviewing it personally and will reply to you by email.",
         "A new offer is therefore not needed. If you would like to change anything, simply reply to this email.",
       ],
       knopf: "View your order",
@@ -447,7 +450,10 @@ export function verkaufAuftragVorhandenTexte(sprache: VerkaufEingabe["sprache"],
     titel: "Ihr Auftrag liegt uns vor",
     absaetze: [
       `${kapitalCAnrede(k)},`,
-      `vielen Dank für Ihre Anfrage. Ihr Auftrag${pr ? ` vom ${tagDe(kapitalCBerlinTag(pr.eingereichtAm))}` : ""} liegt uns bereits vor — wir prüfen ihn persönlich und antworten Ihnen ${pr ? `spätestens am ${kapitalCTagLang(pr.bindungBis)}` : "per E-Mail"}.`,
+      // E-540 (Gegenlese D8): kein Antwort-Datum zusagen — die Folge (ohne Vermerk wie bisher).
+      pr
+        ? `vielen Dank für Ihre Anfrage. Ihr Auftrag vom ${tagDe(kapitalCBerlinTag(pr.eingereichtAm))} liegt uns bereits vor — wir prüfen ihn persönlich. Nehmen wir ihn bis zum ${kapitalCTagLang(pr.bindungBis)} an, erhalten Sie unsere Auftragsbestätigung per E-Mail; sonst sind Sie frei, und es entstehen Ihnen keine Kosten.`
+        : "vielen Dank für Ihre Anfrage. Ihr Auftrag liegt uns bereits vor — wir prüfen ihn persönlich und antworten Ihnen per E-Mail.",
       "Ein neues Angebot ist deshalb nicht nötig. Möchten Sie etwas ändern, antworten Sie einfach auf diese E-Mail.",
     ],
     knopf: "Ihren Auftrag ansehen",

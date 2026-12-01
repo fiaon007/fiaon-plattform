@@ -656,7 +656,7 @@ export async function kapitalFristLauf(jetzt: Date = new Date()): Promise<{ warn
   // E-540: Prüfvorbehalt der Fassung C — eingereichte Aufträge (Nachholen, Zustellung der Eingangsbestätigung, Erinnerungen, Verfall
   // nach sieben Tagen) und danach der Zugang unserer Annahme. Dem Kunden schreibt der Lauf nur die Pflicht-Eingangsbestätigung.
   await (await fassungC()).kapitalCPruefLauf(jetzt)
-    .then((r) => { if (r.nachgeholt || r.zustellung || r.erinnert || r.verfallen || r.zuSpaet) console.log(`[FIAON-KAPITAL] Prüfvorbehalt: ${r.eingereicht} eingereicht, ${r.nachgeholt} nachgeholt, ${r.zustellung} Eingangsbestätigung nicht zugestellt, ${r.erinnert} erinnert, ${r.verfallen} verfallen, ${r.zuSpaet} Annahme nicht rechtzeitig angekommen`); })
+    .then((r) => { if (r.nachgeholt || r.zustellung || r.erinnert || r.verfallen || r.zuSpaet || r.verfallNachgeholt) console.log(`[FIAON-KAPITAL] Prüfvorbehalt: ${r.eingereicht} eingereicht, ${r.nachgeholt} nachgeholt, ${r.zustellung} Eingangsbestätigung nicht zugestellt, ${r.erinnert} erinnert, ${r.verfallen} verfallen, ${r.verfallNachgeholt} Verfall-Meldung nachgeholt, ${r.zuSpaet} Annahme nicht rechtzeitig angekommen`); })
     .catch((e) => console.error("[FIAON-KAPITAL] Prüfvorbehalt (Fassung C):", e));
   const zeilen = (await sqlPool`
     SELECT a.id, a.angebot_ref, a.status, a.fassung, a.kunde, a.parameter, a.person_id, a.auftrag_ref, a.frist_beginn, a.frist_ende,

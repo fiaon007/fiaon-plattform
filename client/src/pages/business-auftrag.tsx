@@ -433,7 +433,7 @@ export default function BusinessAuftrag() {
                       {a.ansprechpartner.telefon && <a className="ga-kontakt" href={`tel:${a.ansprechpartner.telefon.replace(/\s/g, "")}`}>{a.ansprechpartner.telefon}</a>}
                     </div>
                   </div>
-                ) : <p className="klein" style={{ marginTop: 12 }}>{t.seiteAnsprechLeer}</p>}
+                ) : <p className="klein" style={{ marginTop: 12 }}>{a.status === "offen" ? t.seiteAnsprechLeer : t.seiteAnsprechTeam}</p>}
 
                 <h2 style={{ marginTop: 26 }}>{t.seiteAuftrag}</h2>
                 <p className="name">{a.paketName}</p>

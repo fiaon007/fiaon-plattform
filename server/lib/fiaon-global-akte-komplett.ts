@@ -27,7 +27,7 @@ import { PDFDocument, StandardFonts, rgb, type PDFFont } from "pdf-lib";
 import { sqlPool } from "./db-pool";
 import {
   AKTE_ORDNER, AKTE_STATUS_TEXT, akteDateiname, akteEindeutig, globalAkteRechnungArt, globalAkteRechnungGehoertDazu, globalAkteRechnungStatus,
-  globalAkteRechnungTitel, globalPflichtFuer, globalPflichtStand, globalPflichtUnterlage, begleitAkteAnker, begleitAkteDaten, type AkteSprache,
+  globalAkteRechnungTitel, globalPflichtFuer, globalPflichtFuerKunde, globalPflichtStand, globalPflichtUnterlage, begleitAkteAnker, begleitAkteDaten, type AkteSprache,
   HANDSCHRIFT_WOERTER, istBildInhalt, istPdfInhalt, unterschriftModus, type UnterschriftModus,
 } from "@shared/fiaon-global-akte";
 import { createHash } from "node:crypto";
@@ -190,6 +190,15 @@ export async function globalPflichtSicht(ref: string, fuer: Fuer): Promise<Recor
       unterschrieben: !!d.unterschrieben_am, sichtbar: !!d.sichtbar_fuer_kunde, vonId: d.unterschrift_von_id != null ? Number(d.unterschrift_von_id) : null,
       titel: d.titel ? String(d.titel) : String(d.dateiname ?? ""),
     })));
+  // E-544 (02.12.2026): Der Kunde liest „Wird vorbereitet“ nur, wenn daran gearbeitet wird. Ein Formular, das es in der Akte nicht gibt
+  // (8821, Statement of Organizer — Organizer ist meist der Gründungspartner), steht bei ihm nicht; SS-4 und Operating Agreement nur,
+  // solange ihre Station noch nicht erledigt ist oder entfällt. Das Team sieht weiter die ganze Liste.
+  if (fuer === "kunde") {
+    const fertig = new Set(((await sqlPool`SELECT schluessel FROM fiaon_global_schritte WHERE ref = ${ref} AND status IN ('erledigt', 'entfaellt')`) as any[]).map((x) => String(x.schluessel)));
+    stand.eintraege = globalPflichtFuerKunde(stand.eintraege, fertig);
+    stand.offen = stand.eintraege.filter((e) => e.stand !== "unterschrieben").length;
+    stand.vollstaendig = stand.eintraege.length > 0 && stand.offen === 0;
+  }
   return {
     vollstaendig: stand.vollstaendig, offen: stand.offen, ...(fuer === "team" ? { gegruendet: m.gegruendet } : {}),
     eintraege: stand.eintraege.map((e) => {

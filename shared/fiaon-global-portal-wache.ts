@@ -18,13 +18,27 @@ export interface PortalWacheAkte {
   bestand?: boolean;
   gesellschaft?: { name?: string | null; gegruendetAm?: string | null } | null;
   plus?: { ein?: string | null; aktenzeichen?: string | null; usTelefon?: string | null; usAdresse?: string | null; vorGesellschaft?: string | null } | null;
-  schritte: { schluessel: string; status: string; hinweis?: string | null; datum?: string | null; geaendertAm?: string | null }[];
+  schritte: { schluessel: string; status: string; hinweis?: string | null; datum?: string | null; beantragtAm?: string | null; geaendertAm?: string | null }[];
   nachrichten?: { von: string; am: string; gelesenKunde?: string | null; gelesenFiaon?: string | null }[];
-  dokumente?: { pflichtKey?: string | null; gefordert?: boolean; unterschriebenAm?: string | null }[];
+  dokumente?: { id?: number; pflichtKey?: string | null; gefordert?: boolean; unterschriebenAm?: string | null; titel?: string | null }[];
+  /** Der eigene Satz des Teams unter „Gerade“ (Feld „nächster Schritt“) mit seiner Frist. */
+  naechster?: { text?: string | null; bis?: string | null } | null;
+  /** Steht beim Kunden ein Ansprechpartner? (undefined = nicht geprüft) */
+  ansprechpartner?: boolean;
 }
 
 /** Sätze, die an einer erledigten Station falsch sind: Aufforderungen und Zukunft. */
 export const PORTAL_WACHE_ALT_HINWEIS = /\bbitte\b|liegt[^.]{0,60}bereit|unterschreib|reichen wir|weitergegeben|stoßen wir|bereiten wir|trägt Ihre Gesellschaft ein|zur Einreichung/i;
+const MONATE = ["januar", "februar", "märz", "april", "mai", "juni", "juli", "august", "september", "oktober", "november", "dezember"];
+/** „bis/spätestens … 4. Dezember [2026]“ oder „04.12.2026“ — der versprochene Tag als ISO; ohne Jahr das Jahr von heute. */
+export function versprochenerTag(text: string | null | undefined, heute: string): string | null {
+  const x = String(text ?? "");
+  const m = /(?:\bbis\b|\bspätestens\b)[^.!?]{0,40}?\b(\d{1,2})\.\s?(?:(\d{1,2})\.(\d{4})|([A-Za-zäÄ]{3,9})(?:\s+(\d{4}))?)/i.exec(x);
+  if (!m) return null;
+  const monat = m[2] ? Number(m[2]) : MONATE.indexOf(m[4].toLowerCase()) + 1;
+  if (monat < 1 || monat > 12) return null;
+  return `${m[3] ?? m[5] ?? heute.slice(0, 4)}-${String(monat).padStart(2, "0")}-${m[1].padStart(2, "0")}`;
+}
 const tagDe = (iso: string | null | undefined): string => { const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(iso ?? "")); return m ? `${m[3]}.${m[2]}.${m[1]}` : "?"; };
 const tageSeit = (iso: string | null | undefined, heute: string): number | null => {
   const t = iso ? Date.parse(`${String(iso).slice(0, 10)}T12:00:00Z`) : NaN;
@@ -49,6 +63,13 @@ export function portalWidersprueche(a: PortalWacheAkte, heute: string): string[]
     const t = ["in_arbeit", "beantragt"].includes(s.status) ? tageSeit(s.geaendertAm, heute) : null;
     if (t != null && t > (s.status === "beantragt" ? 60 : 21)) aus.push(`„${titel(s.schluessel)}“ steht seit dem ${tagDe(s.geaendertAm)} unverändert auf „${s.status}“ — stimmt das noch? Wenn ja: frischen Hinweis mit Datum eintragen.`);
   }
+  for (const s of a.schritte) if (s.status === "beantragt" && !s.beantragtAm) aus.push(`„${titel(s.schluessel)}“ steht auf „beantragt“, der Tag der Einreichung fehlt.`);
+  if (a.plus?.usTelefon && a.plus?.usAdresse && !fertig("adresse")) aus.push(`US-Nummer und US-Adresse sind eingetragen, „${titel("adresse")}“ steht aber auf „${st("adresse")}“.`);
+  // Ein versprochener Tag, der vorbei ist — im Hinweis einer offenen Station oder im eigenen Satz unter „Gerade“.
+  for (const s of a.schritte) { const v = s.status === "erledigt" || s.status === "entfaellt" ? null : versprochenerTag(s.hinweis, heute); if (v && v < heute) aus.push(`Der Hinweis an „${titel(s.schluessel)}“ nennt den ${tagDe(v)} — der ist vorbei.`); }
+  const eigen = a.naechster?.text ? (a.naechster.bis || versprochenerTag(a.naechster.text, heute)) : null;
+  if (eigen && String(eigen).slice(0, 10) < heute) aus.push(`Der eigene Satz unter „Gerade“ nennt den ${tagDe(String(eigen))} — der ist vorbei.`);
+  if (a.ansprechpartner === false) aus.push("Kein Ansprechpartner eingetragen — der Kunde sieht keinen Namen.");
   const bedarf = new Set(GLOBAL_FAHRPLAN.filter((v) => v.nurBeiBedarf).map((v) => v.schluessel));
   const liste = GLOBAL_FAHRPLAN.filter((v) => !bedarf.has(v.schluessel) || stand.has(v.schluessel)).map((v) => ({ schluessel: v.schluessel, status: st(v.schluessel) }));
   const jetzt = globalJetztStation(liste);
@@ -59,6 +80,7 @@ export function portalWidersprueche(a: PortalWacheAkte, heute: string): string[]
   const doks = a.dokumente ?? [];
   if (doks.some((d) => d.pflichtKey === "us_operating_agreement" && d.gefordert && d.unterschriebenAm) && !fertig("operating_agreement")) aus.push("Das Operating Agreement ist unterschrieben, die Station ist noch offen.");
   if (doks.some((d) => d.pflichtKey === "irs_ss4" && d.gefordert && d.unterschriebenAm) && ["offen", "in_arbeit"].includes(st("ein"))) aus.push("Das Formular SS-4 ist unterschrieben zurück, die Station EIN steht aber noch auf „zur Unterschrift“.");
+  for (const d of doks) if (d.unterschriebenAm && /unterschreiben\b/i.test(d.titel ?? "")) aus.push(`Dokument #${d.id ?? "?"} ist unterschrieben, sein Titel fordert noch dazu auf: „${String(d.titel).slice(0, 80)}“`);
   // Ob der KUNDE eine Antwort gelesen hat, kann das Team nicht lösen — das ist keine Aufgabe. Eine Kundennachricht, die niemand ansah, schon.
   for (const n of a.nachrichten ?? []) if (n.von === "kunde" && !n.gelesenFiaon && (tageSeit(n.am, heute) ?? 0) > 1) aus.push(`Die Nachricht des Kunden vom ${tagDe(n.am)} ist noch nicht als gesehen markiert.`);
   return aus;

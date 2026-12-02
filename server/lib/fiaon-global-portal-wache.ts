@@ -21,25 +21,26 @@ const obj = (v: unknown): Record<string, any> => { let x: unknown = v; for (let 
 
 export async function portalWacheAkten(): Promise<(PortalWacheAkte & { zustaendig: unknown; firma: string })[]> {
   const akten = (await sqlPool`
-    SELECT g.ref, g.status, g.gestartet_am, g.bezahlt_am, g.gesellschaft, g.gesellschaft_plus, g.zustaendig_agent_id,
+    SELECT g.ref, g.status, g.gestartet_am, g.bezahlt_am, g.gesellschaft, g.gesellschaft_plus, g.zustaendig_agent_id, g.naechster_schritt, g.naechster_schritt_bis,
            EXISTS (SELECT 1 FROM fiaon_global_angebote a WHERE a.auftrag_ref = g.ref AND COALESCE(a.parameter->'bestand'->>'name', '') <> '') AS bestand
       FROM fiaon_global_auftraege g
      WHERE g.status IN ('bezahlt', 'gestartet') AND g.storniert_am IS NULL AND g.ist_test_am IS NULL ORDER BY g.id`) as any[];
   const aus: (PortalWacheAkte & { zustaendig: unknown; firma: string })[] = [];
   for (const g of akten) {
     const [schritte, nachrichten, dokumente] = await Promise.all([
-      sqlPool`SELECT schluessel, status, hinweis, datum, updated_at FROM fiaon_global_schritte WHERE ref = ${g.ref}`,
+      sqlPool`SELECT schluessel, status, hinweis, datum, beantragt_am, updated_at FROM fiaon_global_schritte WHERE ref = ${g.ref}`,
       sqlPool`SELECT von, created_at, gelesen_kunde_am, gelesen_fiaon_am FROM fiaon_global_nachrichten WHERE ref = ${g.ref}`,
-      sqlPool`SELECT pflicht_key, unterschrift_gefordert, unterschrieben_am FROM fiaon_global_dokumente WHERE ref = ${g.ref} AND geloescht_am IS NULL AND pflicht_key IS NOT NULL`,
+      sqlPool`SELECT id, titel, pflicht_key, unterschrift_gefordert, unterschrieben_am FROM fiaon_global_dokumente WHERE ref = ${g.ref} AND geloescht_am IS NULL AND sichtbar_fuer_kunde AND (pflicht_key IS NOT NULL OR unterschrift_gefordert)`,
     ]) as any[][];
     const ges = obj(g.gesellschaft), plus = obj(g.gesellschaft_plus);
     aus.push({
       ref: String(g.ref), status: String(g.status), gestartetAm: iso(g.gestartet_am ?? g.bezahlt_am), bestand: !!g.bestand, zustaendig: g.zustaendig_agent_id, firma: String(ges.name ?? g.ref),
       gesellschaft: { name: ges.name ?? null, gegruendetAm: ges.gegruendetAm ?? null },
       plus: { ein: plus.ein ?? null, aktenzeichen: plus.aktenzeichen ?? null, usTelefon: plus.usTelefon ?? null, usAdresse: plus.usAdresse ?? null, vorGesellschaft: plus.vorGesellschaft ?? null },
-      schritte: schritte.map((s) => ({ schluessel: String(s.schluessel), status: String(s.status), hinweis: s.hinweis ?? null, datum: tag(s.datum), geaendertAm: iso(s.updated_at) })),
+      schritte: schritte.map((s) => ({ schluessel: String(s.schluessel), status: String(s.status), hinweis: s.hinweis ?? null, datum: tag(s.datum), beantragtAm: tag(s.beantragt_am), geaendertAm: iso(s.updated_at) })),
       nachrichten: nachrichten.map((n) => ({ von: String(n.von), am: iso(n.created_at) ?? "", gelesenKunde: iso(n.gelesen_kunde_am), gelesenFiaon: iso(n.gelesen_fiaon_am) })),
-      dokumente: dokumente.map((d) => ({ pflichtKey: d.pflicht_key, gefordert: !!d.unterschrift_gefordert, unterschriebenAm: iso(d.unterschrieben_am) })),
+      dokumente: dokumente.map((d) => ({ id: Number(d.id), titel: d.titel ?? null, pflichtKey: d.pflicht_key, gefordert: !!d.unterschrift_gefordert, unterschriebenAm: iso(d.unterschrieben_am) })),
+      naechster: { text: g.naechster_schritt ?? null, bis: tag(g.naechster_schritt_bis) }, ansprechpartner: g.zustaendig_agent_id != null,
     });
   }
   return aus;

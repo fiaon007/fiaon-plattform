@@ -130,7 +130,7 @@ const TX = {
 
 // Die Stationen in den Worten des Kunden (wie „Ihr Weg" im Portal) — Titel der „Erledigt"/„Beantragt"-Neuigkeiten.
 const ALLTAG: Record<string, Paar> = {
-  name: { de: "Firmenname gesichert", en: "Company name secured" },
+  name: { de: "Firmenname geprüft", en: "Company name checked" },
   articles: { de: "Gründung eingereicht", en: "Formation filed" },
   eingetragen: { de: "Gesellschaft eingetragen", en: "Company registered" },
   agent: { de: "Anschrift für Behördenpost", en: "Address for official mail" },
@@ -227,6 +227,9 @@ export function globalNeuigkeitenBauen(q: NeuigkeitenQuelle, s: BereichSprache, 
   };
 
   // 1 · VERLAUF (nur sichtbare Zeilen)
+  // E-544: Ist die Station inzwischen erledigt, ist „Beantragt: …“ keine Neuigkeit mehr (stand neben „Ihre EIN ist da“).
+  const erledigt = new Set(q.verlauf.filter((v) => v.art === "schritt").map((v) => schrittErkennen(v.text)).filter((e) => e?.stand === "erledigt").map((e) => e!.schluessel));
+  if (p.ein) erledigt.add("ein");
   for (const v of q.verlauf) {
     if (!neu(v.am)) continue;
     if (v.art === "station") {
@@ -246,7 +249,7 @@ export function globalNeuigkeitenBauen(q: NeuigkeitenQuelle, s: BereichSprache, 
         const n = thema ? wertNeuigkeit(thema, v.am) : null;
         if (thema && n) dazu(thema, 20, n);
         else dazu(`schritt:${e.schluessel}`, 10, { art: "schritt", titel: t(TX.erledigt.titel(name), s), satz: kurz(t(GLOBAL_FAHRPLAN.find((x) => x.schluessel === e.schluessel)!.text, s)), ziel: "fahrplan", am: v.am });
-      } else if (e.stand === "beantragt") {
+      } else if (e.stand === "beantragt" && !erledigt.has(e.schluessel)) {
         dazu(`beantragt:${e.schluessel}`, 10, { art: "beantragt", titel: t(TX.beantragt.titel(name), s), satz: t(TX.beantragt.satz, s), ziel: "fahrplan", am: v.am });
       }
       continue;

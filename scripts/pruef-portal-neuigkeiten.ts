@@ -120,7 +120,7 @@ kopf("4  Adresse, Agent, Eintragung, ITIN, D-U-N-S, Konto, Schritte, Weg, Kapita
   ok(!!itin && !itin.gross && !/4321|\d{3}-\d{2}-\d{4}/.test(JSON.stringify(itin)), "ITIN: Neuigkeit ohne Wert und ohne Maske", itin);
   ok(by("duns")?.gross?.wert === PLUS.duns, "D-U-N-S groß", by("duns"));
   ok(by("konto")?.ziel === "kapital" && !by("konto")?.gross, "Konto eröffnet → Banken & Kapital, nie eine Kontonummer", by("konto"));
-  ok(by("schritt")?.titel === "Erledigt: Firmenname gesichert" && by("schritt")?.ziel === "fahrplan", "„Erledigt: Name geprüft.“ → in Kundenworten, Ziel Ihr Weg", by("schritt"));
+  ok(by("schritt")?.titel === "Erledigt: Firmenname geprüft" && by("schritt")?.ziel === "fahrplan", "„Erledigt: Name geprüft.“ → in Kundenworten, Ziel Ihr Weg", by("schritt"));
   ok(by("beantragt")?.titel === "Beantragt: Ihre persönliche Steuernummer", "„Beantragt: ITIN.“ → eigene Zeile", by("beantragt"));
   ok(by("weg")?.satz === "Etappe 2 hat begonnen: Erste Firmenkarte." && by("weg")?.ziel === "fahrplan", "Etappe → „Ihr Weg geht weiter“ mit dem Satz", by("weg"));
   ok(by("kapital")?.ziel === "kapital", "Kapital-Zusage → Banken & Kapital", by("kapital"));

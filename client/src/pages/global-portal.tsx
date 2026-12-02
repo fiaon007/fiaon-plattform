@@ -102,12 +102,14 @@ const W = {
     wegAnsehen: "Ganzen Weg ansehen", laeuft: "läuft", alsNaechstes: "als Nächstes", wegStartet: "Ihr Weg beginnt mit Ihrer Zahlung.",
     // Die Stationen in den Worten des Kunden — das Fachwort steht eine Seite tiefer im Erklärsatz.
     alltag: {
-      name: "Firmenname gesichert", articles: "Gründung eingereicht", eingetragen: "Gesellschaft eingetragen",
+      name: "Firmenname geprüft", articles: "Gründung eingereicht", eingetragen: "Gesellschaft eingetragen",
       agent: "Anschrift für Behördenpost", adresse: "US-Adresse und Telefon", ein: "Steuernummer der Firma",
       operating_agreement: "Gesellschaftsvertrag", vorgesellschaft: "Alte Gesellschaft gelöscht", itin: "Ihre persönliche Steuernummer",
       konto: "US-Bankkonto", duns: "Eintrag im Firmenverzeichnis", karte_1: "Erste Firmenkarte", kartenleiter: "Weitere Firmenkarten",
       kreditrahmen: "Kreditrahmen",
     } as Record<string, string>,
+    // E-544: solange die Station nicht erledigt ist — „Gesellschaft eingetragen · kommt danach“ las sich wie schon geschehen.
+    alltagOffen: { name: "Firmenname prüfen", articles: "Gründung einreichen", eingetragen: "Eintragung der Gesellschaft", vorgesellschaft: "Löschung der früheren Gesellschaft" } as Record<string, string>,
     chip: { seit: (f: string, d: string) => `${f} seit ${d}`, name: "Name geprüft", ein: "EIN erteilt", itin: "ITIN erteilt", duns: "D-U-N-S vorhanden", konto: "Geschäftskonto eröffnet" },
     wegAuge: "Ihr Weg", kopieren: "Kopieren", dokOeffnen: "Öffnen",
     rolle: "Ihr Ansprechpartner", nachricht: "Nachricht",
@@ -188,12 +190,13 @@ const W = {
     jetztAuge: "Right now", fuerSie: "For you", nichtsTun: "There is nothing you need to do right now.",
     wegAnsehen: "See the whole path", laeuft: "under way", alsNaechstes: "next", wegStartet: "Your path begins once your payment arrives.",
     alltag: {
-      name: "Company name secured", articles: "Formation filed", eingetragen: "Company registered",
+      name: "Company name checked", articles: "Formation filed", eingetragen: "Company registered",
       agent: "Address for official mail", adresse: "US address and phone", ein: "Company tax number",
       operating_agreement: "Company agreement", vorgesellschaft: "Previous company closed", itin: "Your personal tax number",
       konto: "US bank account", duns: "Business directory listing", karte_1: "First business card", kartenleiter: "More business cards",
       kreditrahmen: "Credit line",
     } as Record<string, string>,
+    alltagOffen: { name: "Check the company name", articles: "File the formation", eingetragen: "Registration of the company", vorgesellschaft: "Dissolution of the previous company" } as Record<string, string>,
     chip: { seit: (f: string, d: string) => `${f} since ${d}`, name: "Name checked", ein: "EIN issued", itin: "ITIN issued", duns: "D-U-N-S on file", konto: "Business account open" },
     wegAuge: "Your path", kopieren: "Copy", dokOeffnen: "Open",
     rolle: "Your contact", nachricht: "Message",
@@ -615,18 +618,20 @@ export default function GlobalPortal({ a, gref, token, s, t, laden }: {
   // Dieselben Stationen wie im Fahrplan, nur anders gesagt: was zuletzt erledigt ist (mit Datum), was gerade läuft, was danach kommt.
   const reihe = (k: unknown) => { const i = GLOBAL_FAHRPLAN.findIndex((v) => v.schluessel === k); return i < 0 ? GLOBAL_FAHRPLAN.length : i; };
   const wegSchritte = [...sichtbareSchritte].sort((x, y) => (Number(x.etappe ?? 9) - Number(y.etappe ?? 9)) || (reihe(x.schluessel) - reihe(y.schluessel)));
-  const alltag = (x: T) => w.alltag[String(x.schluessel ?? "")] ?? String(x.titel ?? "");
+  const alltag = (x: T) => (x.status === "erledigt" ? undefined : w.alltagOffen[String(x.schluessel ?? "")]) ?? w.alltag[String(x.schluessel ?? "")] ?? String(x.titel ?? "");
   const imPaket = (x: T) => ((a.etappen ?? []) as T[]).find((e) => e.nr === x.etappe)?.imPaket !== false;
   const wegOffen = wegSchritte.filter((x) => x.status !== "erledigt" && imPaket(x));
   // E-544: dieselbe Station wie „Gerade“ (globalJetztStation). „läuft“ nur, wenn wirklich daran gearbeitet wird — sonst „als Nächstes“.
   const jetztStation = globalJetztStation(wegOffen);
-  const wegJetzt: T | null = wegOffen.find((x) => x.schluessel === jetztStation?.vorlage.schluessel) ?? wegOffen[0] ?? null;
+  const wegJetzt: T | null = jetztStation ? wegOffen.find((x) => x.schluessel === jetztStation.vorlage.schluessel) ?? null : null;
+  // Eine nur offene ITIN steht nicht in der kurzen Liste (sie kommt nur bei eigenem US-Steuergrund) — auf „Ihr Weg“ bleibt sie mit ihrem Satz.
+  const nurBeiGrund = (x: T) => x.status === "offen" && !!GLOBAL_FAHRPLAN.find((v) => v.schluessel === x.schluessel)?.nieAlsNaechstes;
   const wegLaeuft = wegJetzt?.status === "in_arbeit" || wegJetzt?.status === "beantragt";
   const wegZuletzt = wegSchritte.filter((x) => x.status === "erledigt").slice(-1);
   const meilensteine: { x: T; stand: "fertig" | "jetzt" | "offen" }[] = [
     ...wegZuletzt.map((x) => ({ x, stand: "fertig" as const })),
     ...(wegJetzt ? [{ x: wegJetzt, stand: "jetzt" as const }] : []),
-    ...wegOffen.filter((x) => x !== wegJetzt).slice(0, 2).map((x) => ({ x, stand: "offen" as const })),
+    ...wegOffen.filter((x) => x !== wegJetzt && !nurBeiGrund(x)).slice(0, 2).map((x) => ({ x, stand: "offen" as const })),
   ];
   const wegKurz = wegJetzt ? alltag(wegJetzt) : erledigt > 0 ? w.allesErledigt : w.vorStart;
   const tagMonat = (iso?: string | null) => iso ? new Date(String(iso).slice(0, 10) + "T12:00:00").toLocaleDateString(loc, { day: "numeric", month: "short" }) : "";
@@ -692,7 +697,7 @@ export default function GlobalPortal({ a, gref, token, s, t, laden }: {
     <DokZeile key={d.id} titel={d.titel || d.artText || d.name} los={w.dokOeffnen}
       unter={[d.abgelehnt?.grund ? w.neuGrund(d.abgelehnt.grund) : "", d.titel ? d.name : (d.artText ? d.name : ""), d.von === "kunde" ? t.vonIhnen : t.vonFiaon, tagKurz(d.am), kb(d.groesse)].filter(Boolean).join(" · ")}
       href={mitToken(`/dokument/${encodeURIComponent(String(d.id))}`)}
-      marke={d.abgelehnt ? { text: w.bitteNeu, ton: "st-abgelehnt" } : d.unterschrift?.gefordert ? (d.unterschrift.unterschrieben ? { text: w.unterschrieben(tagKurz(d.unterschrift.am)), ton: "gruen" } : { text: w.wartet, ton: "blau" }) : (d.von !== "kunde" && !d.gelesen ? { text: w.neu, ton: "blau" } : undefined)}
+      marke={d.abgelehnt ? { text: w.bitteNeu, ton: "st-abgelehnt" } : d.unterschrift?.gefordert ? (d.unterschrift.unterschrieben ? { text: w.unterschrieben(tagKurz(d.unterschrift.am)), ton: "gruen" } : { text: w.wartet, ton: "blau" }) : (d.von !== "kunde" && !d.gelesen && Date.now() - Date.parse(String(d.am ?? "")) < 14 * 864e5 ? { text: w.neu, ton: "blau" } : undefined)}
       aktion={d.unterschrift?.gefordert && !d.unterschrift.unterschrieben ? { text: d.unterschrift.modus === "handschriftlich" ? HANDSCHRIFT_WOERTER[s].knopf : w.unterschreiben, los: () => setDialog(d) } : undefined} />
   ));
 
@@ -1141,7 +1146,7 @@ export default function GlobalPortal({ a, gref, token, s, t, laden }: {
                   {ap.telefon && <a href={`tel:${String(ap.telefon).replace(/\s/g, "")}`}>{ap.telefon}</a>}
                 </div>
               </div>
-            ) : <p className="gp-leise">{t.seiteAnsprechLeer}</p>}
+            ) : <p className="gp-leise">{a.status === "offen" ? t.seiteAnsprechLeer : t.seiteAnsprechTeam}</p>}
             <button type="button" className="gp-knopf leise breit" onClick={() => springeZu("schreiben")}>{w.schreiben}</button>
           </div>
 

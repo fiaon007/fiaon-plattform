@@ -5,8 +5,10 @@
 // nichts lief, und „Neue Antwort“, die nie gelesen war. Jeder Fall hier ist einer dieser Fehler.
 // ═══════════════════════════════════════════════════════════════════════════
 import fs from "node:fs";
-import { GLOBAL_FAHRPLAN, GLOBAL_FAHRPLAN_BEDARF, globalErsterSatz, globalJetztStation, globalNaechsterSchritt } from "../shared/fiaon-global-mandat";
-import { PORTAL_WACHE_ALT_HINWEIS, portalWidersprueche, type PortalWacheAkte } from "../shared/fiaon-global-portal-wache";
+import { GLOBAL_FAHRPLAN, GLOBAL_FAHRPLAN_BEDARF, globalErsterSatz, globalJetztStation, globalNaechsterSchritt, globalSchrittSatz } from "../shared/fiaon-global-mandat";
+import { PORTAL_WACHE_ALT_HINWEIS, portalWidersprueche, versprochenerTag, type PortalWacheAkte } from "../shared/fiaon-global-portal-wache";
+import { globalPflichtFuerKunde } from "../shared/fiaon-global-akte";
+import { globalNeuigkeitenBauen } from "../shared/fiaon-global-neuigkeiten";
 
 let gruen = 0, rot = 0;
 const ok = (b: boolean, was: string) => { if (b) gruen++; else { rot++; console.log("✗ " + was); } };
@@ -63,6 +65,36 @@ ok(portalWidersprueche(akte({ schritte: mitKonto, nachrichten: [{ von: "fiaon", 
 hat(akte({ schritte: mitKonto.map((s) => s.schluessel === "konto" ? { ...s, geaendertAm: "2026-10-01" } : s) }), /unverändert/, "Station steht seit Wochen still");
 ok(portalWidersprueche(akte({ status: "offen" }), HEUTE).length === 0, "unbezahlte Akte → keine Meldung");
 ok(PORTAL_WACHE_ALT_HINWEIS.test("am 10. November zur Einreichung weitergegeben") && !PORTAL_WACHE_ALT_HINWEIS.test("Erteilt am 23. November 2026."), "alte Hinweise erkannt, sachliche bleiben");
+// 3b · Zweite Runde: Termine, Datum, Adresse, Titel, Ansprechpartner
+hat(akte({ schritte: mitKonto.map((s) => s.schluessel === "konto" ? { ...s, hinweis: "Den Stand erhalten Sie spätestens am Freitag, 27. November 2026." } : s) }), /nennt den 27\.11\.2026/, "versprochener Tag im Hinweis vorbei");
+hat(akte({ schritte: mitKonto, naechster: { text: "Den Stand dazu erhalten Sie bis zum 30. November." } }), /eigene Satz unter „Gerade“ nennt den 30\.11\.2026/, "versprochener Tag im eigenen Satz vorbei");
+ok(portalWidersprueche(akte({ schritte: mitKonto, naechster: { text: "Den Stand dazu erhalten Sie spätestens am Freitag, 4. Dezember 2026." } }), HEUTE).length === 0, "kommender Termin ist in Ordnung");
+ok(portalWidersprueche(akte({ schritte: mitKonto.map((s) => s.schluessel === "ein" ? { ...s, hinweis: "Erteilt am 23. November 2026." } : s) }), HEUTE).length === 0, "ein vergangenes Datum ohne „bis/spätestens“ ist kein versprochener Tag");
+ok(versprochenerTag("spätestens am 04.12.2026", HEUTE) === "2026-12-04" && versprochenerTag("bis Freitag, 4. Dezember", HEUTE) === "2026-12-04" && versprochenerTag("Am 4. Dezember eingereicht", HEUTE) === null, "Termin im Satz erkannt");
+hat(akte({ schritte: mitKonto.map((s) => s.schluessel === "konto" ? { ...s, status: "beantragt" } : s) }), /Tag der Einreichung fehlt/, "beantragt ohne Datum");
+hat(akte({ schritte: mitKonto.map((s) => s.schluessel === "adresse" ? { ...s, status: "in_arbeit" } : s), plus: { ein: "12-3456789", aktenzeichen: "1", usTelefon: "+13055550148", usAdresse: "8 The Green" } }), /US-Nummer und US-Adresse sind eingetragen/, "Nummer und Adresse da, Station offen");
+hat(akte({ schritte: mitKonto, dokumente: [{ id: 5, pflichtKey: "irs_ss4", gefordert: true, unterschriebenAm: "2026-11-10", titel: "IRS Form SS-4 (von Hand unterschreiben)" }] }), /Titel fordert noch dazu auf/, "unterschrieben, Titel fordert noch auf");
+hat(akte({ schritte: mitKonto, ansprechpartner: false }), /Kein Ansprechpartner/, "kein Ansprechpartner");
+// 3c · Der Satz unter jeder Station passt zu ihrem Stand — in beiden Sprachen
+for (const v of GLOBAL_FAHRPLAN) for (const s of ["de", "en"] as const) {
+  const offen = globalSchrittSatz(v.schluessel, "offen", s), arbeit = globalSchrittSatz(v.schluessel, "in_arbeit", s), fertig = globalSchrittSatz(v.schluessel, "erledigt", s);
+  ok(!!offen && !/\b(hat .* erteilt|ist erteilt|ist eröffnet|ist unterschrieben|eingetragen und aktiv|sind eingereicht|gelöscht und|has issued|has been issued|is open|is signed|registered and active|have been filed|dissolved and)\b/i.test(offen), `${v.schluessel}/${s}: offen behauptet nichts Fertiges („${offen}“)`);
+  ok(!!arbeit && !!fertig && (offen !== fertig || ["agent", "duns"].includes(v.schluessel)), `${v.schluessel}/${s}: eigener Satz je Stand`);
+}
+ok(globalJetztStation([{ schluessel: "itin", status: "offen" }, { schluessel: "konto", status: "offen" }])?.vorlage.schluessel === "konto", "eine nur offene ITIN ist nie „als Nächstes“");
+ok(globalJetztStation([{ schluessel: "itin", status: "beantragt" }, { schluessel: "konto", status: "offen" }])?.vorlage.schluessel === "itin", "eine beantragte ITIN läuft");
+ok(globalJetztStation([{ schluessel: "itin", status: "offen" }]) === null, "nur die ITIN offen → kein „als Nächstes“");
+// 3d · „Ihre Unterschriften“: nichts „Wird vorbereitet“, woran niemand arbeitet
+{ const e = (key: string, stand: "fehlt" | "vorbereitet" | "wartet" | "unterschrieben") => ({ key, stand });
+  const alle = [e("irs_ss4", "fehlt"), e("irs_8821", "fehlt"), e("us_organizer", "fehlt"), e("us_operating_agreement", "fehlt")];
+  ok(globalPflichtFuerKunde(alle, new Set()).map((x) => x.key).join() === "irs_ss4,us_operating_agreement", "vor EIN und Vertrag: nur SS-4 und Operating Agreement");
+  ok(globalPflichtFuerKunde(alle, new Set(["ein", "operating_agreement"])).length === 0, "nach EIN und Vertrag: nichts mehr");
+  ok(globalPflichtFuerKunde([e("irs_8821", "vorbereitet"), e("us_organizer", "wartet"), e("irs_ss4", "unterschrieben")], new Set(["ein"])).length === 3, "was wirklich in der Akte liegt, bleibt sichtbar"); }
+// 3e · „Neu für Sie“: Beantragt endet mit Erledigt
+{ const q = { grenze: "2026-11-01T00:00:00Z", dokumente: [], nachrichten: [], plus: {} as any, verlauf: [{ id: 1, art: "schritt", text: "Beantragt: Erste Firmenkarte.", am: "2026-11-10T10:00:00Z" }] };
+  const art = (x: typeof q) => globalNeuigkeitenBauen(x, "de").liste.map((n) => n.art);
+  ok(art(q).includes("beantragt"), "beantragt allein ist eine Neuigkeit");
+  ok(!art({ ...q, verlauf: [...q.verlauf, { id: 2, art: "schritt", text: "Erledigt: Erste Firmenkarte.", am: "2026-11-20T10:00:00Z" }] }).includes("beantragt"), "nach „Erledigt“ steht kein „Beantragt“ mehr daneben"); }
 // 4 · Quelltext: die Stellen, an denen der Fehler saß
 const portal = fs.readFileSync("client/src/pages/global-portal.tsx", "utf8");
 ok(/seite !== "anfragen" \|\| ungeleseneAntworten\.length === 0/.test(portal) && /\[seite, ungeleseneAntworten\.length, vorschau\]/.test(portal), "Portal: „gelesen“ hängt an der geöffneten Seite „Nachrichten“");

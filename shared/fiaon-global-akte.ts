@@ -160,6 +160,15 @@ export function globalPflichtStand(liste: PflichtUnterlage[], doks: PflichtDok[]
   const offen = eintraege.filter((e) => e.stand !== "unterschrieben").length;
   return { eintraege, vollstaendig: eintraege.length > 0 && offen === 0, offen };
 }
+/**
+ * E-544: die Liste „Ihre Unterschriften“ beim Kunden. Was in der Akte nicht liegt (Stand „fehlt“), steht dort nur, wenn es wirklich der
+ * nächste Schritt ist: das SS-4 bis zur EIN, das Operating Agreement bis zur Unterschrift. Alles andere Fehlende sieht nur das Team.
+ * `fertig` = Stationen mit Stand erledigt oder entfällt.
+ */
+const PFLICHT_STATION: Record<string, string> = { irs_ss4: "ein", us_operating_agreement: "operating_agreement" };
+export function globalPflichtFuerKunde<T extends { key: string; stand: PflichtStand }>(eintraege: T[], fertig: ReadonlySet<string>): T[] {
+  return eintraege.filter((e) => e.stand !== "fehlt" || (!!PFLICHT_STATION[e.key] && !fertig.has(PFLICHT_STATION[e.key])));
+}
 /** Ein Scan zur Unterschrift ist nur ein PDF — geprüft am Inhalt (Kopf %PDF-), nicht an der Endung. */
 export function istPdfInhalt(kopf: Uint8Array | ArrayLike<number> | null | undefined): boolean {
   if (!kopf || (kopf as ArrayLike<number>).length < 5) return false;

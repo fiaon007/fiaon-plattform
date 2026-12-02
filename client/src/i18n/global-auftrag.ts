@@ -72,6 +72,8 @@ const de = {
 
   seiteAnsprech: "Ihr Ansprechpartner",
   seiteAnsprechLeer: "Ihr Ansprechpartner wird mit dem Start benannt.",
+  // E-544: nach dem Start ohne eingetragenen Namen — der Satz „wird mit dem Start benannt“ war dann falsch.
+  seiteAnsprechTeam: "Für Ihren Auftrag ist das Team von FIAON Global da: support@fiaon.com.",
   seiteAuftrag: "Ihr Auftrag",
   seiteGesellschaft: "Ihre US-Gesellschaft",
   seiteReferenz: "Referenz",
@@ -151,6 +153,7 @@ const en: typeof de = {
 
   seiteAnsprech: "Your contact",
   seiteAnsprechLeer: "Your contact is named when work starts.",
+  seiteAnsprechTeam: "The FIAON Global team looks after your engagement: support@fiaon.com.",
   seiteAuftrag: "Your order",
   seiteGesellschaft: "Your US company",
   seiteReferenz: "Reference",

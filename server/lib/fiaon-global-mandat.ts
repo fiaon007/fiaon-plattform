@@ -43,7 +43,7 @@ import { PORTAL_WACHE_ALT_HINWEIS } from "@shared/fiaon-global-portal-wache";
 import { ablaufHakenErlaubt, ablaufTitel } from "@shared/fiaon-global-arbeitsablauf";
 import {
   GLOBAL_FAHRPLAN, GLOBAL_FAHRPLAN_BEDARF, GLOBAL_GESELLSCHAFT_PLUS_FELDER, globalEinFormat, globalKapitalArt, globalKapitalArtTitel, globalKapitalStatus,
-  globalKapitalStatusTitel, globalKapitalZaehlt, globalSchrittStatus, globalSchrittText, globalSchrittTitel, globalSchrittVorlage,
+  globalKapitalStatusTitel, globalKapitalZaehlt, globalSchrittSatz, globalSchrittStatus, globalSchrittTitel, globalSchrittVorlage,
   globalTresorKategorie, globalAngebotKundeAnzeige, type GlobalGesellschaftPlus,
 } from "@shared/fiaon-global-mandat";
 import {
@@ -199,7 +199,7 @@ async function schritteLesen(ref: string, sprache: BereichSprache, fuer: "kunde"
     const z = nach.get(v.schluessel);
     return {
       schluessel: v.schluessel, etappe: v.etappe,
-      titel: globalSchrittTitel(v.schluessel, sprache), text: globalSchrittText(v.schluessel, sprache),
+      titel: globalSchrittTitel(v.schluessel, sprache), text: globalSchrittSatz(v.schluessel, z?.status, sprache),
       status: z ? String(z.status) : "offen", datum: z ? tag(z.datum) : null, beantragtAm: z ? tag(z.beantragt_am) : null, hinweis: z?.hinweis ? String(z.hinweis) : null,
       ...(fuer === "chef" ? { intern: z?.intern ? String(z.intern) : null, geaendertVon: z?.geaendert_von ?? null, geaendertAm: iso(z?.updated_at) } : {}),
     };

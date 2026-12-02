@@ -56,60 +56,82 @@ export interface GlobalSchrittVorlage {
   beantragt?: Paar;
   /** 27.10.2026: Nur bei Bedarf — der Kunde sieht die Station erst, wenn sie im Mandat angelegt ist (Team oder Abgleich). */
   nurBeiBedarf?: true;
+  /**
+   * E-544 (02.12.2026, zweite Runde): was unter der Station steht, solange sie OFFEN ist — eine Erklärung, keine Behauptung. Vorher
+   * stand dort der Erledigt-Satz: „Die US-Steuerbehörde hat Ihrer Gesellschaft die Steuernummer (EIN) erteilt“ an einer offenen EIN.
+   */
+  offen: Paar;
+  /** E-544: nie „Als Nächstes“, solange sie nur offen ist (ITIN: nur bei eigenem US-Steuergrund, E-538). */
+  nieAlsNaechstes?: true;
 }
 
 export const GLOBAL_FAHRPLAN: GlobalSchrittVorlage[] = [
   { schluessel: "name", etappe: 1, titel: { de: "Name geprüft", en: "Name checked" },
-    text: { de: "Der Name Ihrer Gesellschaft ist im Register des Bundesstaats frei und für Sie vorgesehen.", en: "Your company name is available in the state register and set aside for you." },
+    text: { de: "Der Name Ihrer Gesellschaft ist im Register des Bundesstaats geprüft.", en: "Your company name has been checked in the state register." },
+    offen: { de: "Hier prüfen wir Ihren Wunschnamen im Register des Bundesstaats.", en: "This is where we check your preferred name in the state register." },
     naechster: { de: "Wir prüfen Ihren Wunschnamen im Register des Bundesstaats.", en: "We check your preferred name in the state register." } },
   { schluessel: "articles", etappe: 1, titel: { de: "Gründung eingereicht", en: "Formation filed" },
-    text: { de: "Die Gründungsunterlagen (Articles of Organization) liegen beim Bundesstaat.", en: "The formation documents (Articles of Organization) have been filed with the state." },
+    text: { de: "Die Gründungsunterlagen Ihrer Gesellschaft sind beim Bundesstaat eingereicht.", en: "Your company's formation documents have been filed with the state." },
+    offen: { de: "Hier reichen wir die Gründungsunterlagen beim Bundesstaat ein.", en: "This is where we file the formation documents with the state." },
     naechster: { de: "Wir reichen die Gründung Ihrer Gesellschaft beim Bundesstaat ein.", en: "We file your company's formation with the state." },
     beantragt: { de: "Die Gründungsunterlagen Ihrer Gesellschaft liegen beim Bundesstaat.", en: "Your company's formation documents are with the state." } },
   { schluessel: "eingetragen", etappe: 1, titel: { de: "Gesellschaft eingetragen", en: "Company registered" },
     text: { de: "Ihre Gesellschaft ist im Register eingetragen und aktiv.", en: "Your company is entered in the register and active." },
+    offen: { de: "Hier trägt der Bundesstaat Ihre Gesellschaft in sein Register ein.", en: "This is where the state enters your company in its register." },
     naechster: { de: "Der Bundesstaat trägt Ihre Gesellschaft ein — wir melden uns, sobald sie aktiv ist.", en: "The state registers your company — we will let you know once it is active." }, feld: "aktenzeichen" },
   { schluessel: "agent", etappe: 1, titel: { de: "Registered Agent bestellt", en: "Registered agent appointed" },
     text: { de: "Der Registered Agent nimmt amtliche Post für Ihre Gesellschaft im Bundesstaat entgegen.", en: "The registered agent receives official mail for your company in the state." },
+    offen: { de: "Der Registered Agent nimmt amtliche Post für Ihre Gesellschaft im Bundesstaat entgegen.", en: "The registered agent receives official mail for your company in the state." },
     naechster: { de: "Wir bestellen den Registered Agent Ihrer Gesellschaft.", en: "We appoint your company's registered agent." }, feld: "registeredAgent" },
   { schluessel: "adresse", etappe: 1, titel: { de: "US-Adresse und Telefonnummer", en: "US address and phone number" },
     text: { de: "Ihre Gesellschaft hat eine Geschäftsadresse und eine Telefonnummer in den USA.", en: "Your company has a business address and a phone number in the US." },
+    offen: { de: "Geschäftsadresse und Telefonnummer Ihrer Gesellschaft in den USA.", en: "Your company's business address and phone number in the US." },
     naechster: { de: "Wir richten US-Adresse und Telefonnummer Ihrer Gesellschaft ein.", en: "We set up your company's US address and phone number." }, feld: "usAdresse" },
   { schluessel: "ein", etappe: 1, titel: { de: "EIN der Gesellschaft", en: "Company EIN" },
     text: { de: "Die US-Steuerbehörde hat Ihrer Gesellschaft die Steuernummer (EIN) erteilt.", en: "The US tax authority has issued your company's tax number (EIN)." },
+    offen: { de: "Die Steuernummer Ihrer Gesellschaft. Die US-Steuerbehörde erteilt sie auf Antrag.", en: "Your company's tax number. The US tax authority issues it on application." },
     naechster: { de: "Wir bereiten den Antrag auf die Steuernummer (EIN) Ihrer Gesellschaft vor.", en: "We prepare the application for your company's tax number (EIN)." },
     beantragt: { de: "Der Antrag auf die Steuernummer Ihrer Gesellschaft (EIN) ist gestellt.", en: "The application for your company's tax number (EIN) has been filed." }, feld: "ein" },
   { schluessel: "operating_agreement", etappe: 1, titel: { de: "Operating Agreement unterschrieben", en: "Operating agreement signed" },
     text: { de: "Der Gesellschaftsvertrag Ihrer LLC ist unterschrieben und liegt in Ihrem Tresor.", en: "Your LLC's operating agreement is signed and stored in your vault." },
+    offen: { de: "Der Gesellschaftsvertrag Ihrer LLC. Er kommt zur digitalen Unterschrift in Ihren Tresor.", en: "Your LLC's company agreement. It goes to your vault for your digital signature." },
     naechster: { de: "Wir bereiten das Operating Agreement Ihrer LLC zur Unterschrift vor.", en: "We prepare your LLC's operating agreement for signature." } },
   // 27.10.2026: Eine frühere US-Gesellschaft des Kunden kann den ITIN-Antrag blockieren — dann löschen wir sie. Nur bei Bedarf;
   // legt sich selbst an, sobald die Löschungsrechnung (llc_loeschung) bezahlt ist (begleitNamenAbgleich → vorgesellschaftAbgleich).
   { schluessel: "vorgesellschaft", etappe: 1, nurBeiBedarf: true, titel: { de: "Frühere Gesellschaft gelöscht", en: "Previous company dissolved" },
-    text: { de: "Ihre frühere US-Gesellschaft ist offiziell gelöscht und ihr Steuerkonto geschlossen — nichts blockiert mehr Ihren ITIN-Antrag.", en: "Your previous US company is officially dissolved and its tax account closed — nothing blocks your ITIN application any more." },
-    naechster: { de: "Wir lassen Ihre frühere US-Gesellschaft löschen und ihr Steuerkonto schließen.", en: "We are dissolving your previous US company and closing its tax account." }, feld: "vorGesellschaft" },
-  { schluessel: "itin", etappe: 1, titel: { de: "ITIN", en: "ITIN" },
-    text: { de: "Die persönliche US-Steuernummer, wenn sie gebraucht wird. Die Behörde vergibt sie in eigener Frist.", en: "The personal US tax number, where it is needed. The authority issues it on its own timeline." },
+    text: { de: "Ihre frühere US-Gesellschaft ist offiziell gelöscht und ihr Steuerkonto geschlossen.", en: "Your previous US company is officially dissolved and its tax account closed." },
+    offen: { de: "Das Datum steht hier, sobald die Löschung Ihrer früheren US-Gesellschaft eingereicht ist.", en: "The date appears here once the dissolution of your previous US company has been filed." },
+    naechster: { de: "Wir lassen Ihre frühere US-Gesellschaft löschen und ihr Steuerkonto schließen.", en: "We are dissolving your previous US company and closing its tax account." },
+    beantragt: { de: "Die Löschung Ihrer früheren US-Gesellschaft ist beim Bundesstaat eingereicht.", en: "The dissolution of your previous US company has been filed with the state." }, feld: "vorGesellschaft" },
+  { schluessel: "itin", nieAlsNaechstes: true, etappe: 1, titel: { de: "ITIN", en: "ITIN" },
+    text: { de: "Ihre persönliche US-Steuernummer (ITIN) ist erteilt.", en: "Your personal US tax number (ITIN) has been issued." },
+    offen: { de: "Die persönliche US-Steuernummer. Beantragt wird sie, sobald ein US-Steuergrund dafür vorliegt.", en: "The personal US tax number. It is applied for once there is a US tax reason for it." },
     naechster: { de: "Wir bereiten Ihre persönliche US-Steuernummer (ITIN) vor.", en: "We prepare your personal US tax number (ITIN)." },
     beantragt: { de: "Der Antrag auf Ihre persönliche US-Steuernummer (ITIN) ist gestellt.", en: "The application for your personal US tax number (ITIN) has been filed." } },
   { schluessel: "konto", etappe: 1, titel: { de: "US-Geschäftskonto", en: "US business account" },
-    text: { de: "Das Geschäftskonto Ihrer Gesellschaft — beantragt, geprüft, eröffnet.", en: "Your company's business account — applied for, reviewed, opened." },
+    text: { de: "Das Geschäftskonto Ihrer Gesellschaft ist eröffnet.", en: "Your company's business account is open." },
+    offen: { de: "Das Geschäftskonto Ihrer Gesellschaft: Antrag, Prüfung, Eröffnung.", en: "Your company's business account: application, review, opening." },
     naechster: { de: "Wir bereiten die Eröffnung Ihres US-Geschäftskontos vor.", en: "We prepare the opening of your US business account." },
     beantragt: { de: "Ihr Antrag auf das US-Geschäftskonto ist gestellt.", en: "Your application for the US business account has been filed." } },
   // 22.10.2026 (Stationen-Editor): nach dem Konto, vor den Karten — die Nummer im Firmenverzeichnis.
   { schluessel: "duns", etappe: 1, titel: { de: "D-U-N-S-Nummer", en: "D-U-N-S number" },
     text: { de: "Die Nummer Ihrer Gesellschaft im Firmenverzeichnis — die Grundlage für ein Firmenprofil in den USA.", en: "Your company's number in the business directory — the basis for a company profile in the US." },
+    offen: { de: "Die Nummer Ihrer Gesellschaft im Firmenverzeichnis — die Grundlage für ein Firmenprofil in den USA.", en: "Your company's number in the business directory — the basis for a company profile in the US." },
     naechster: { de: "Wir tragen Ihre Gesellschaft ins Firmenverzeichnis ein (D-U-N-S).", en: "We list your company in the business directory (D-U-N-S)." },
     beantragt: { de: "Der Eintrag Ihrer Gesellschaft ins Firmenverzeichnis (D-U-N-S) ist beantragt.", en: "Your company's entry in the business directory (D-U-N-S) has been requested." }, feld: "duns" },
   { schluessel: "karte_1", etappe: 2, titel: { de: "Erste Firmenkarte", en: "First business card" },
-    text: { de: "Der erste Kartenantrag Ihrer Gesellschaft — vorbereitet, gestellt, entschieden.", en: "Your company's first card application — prepared, submitted, decided." },
+    text: { de: "Der erste Kartenantrag Ihrer Gesellschaft ist entschieden.", en: "Your company's first card application has been decided." },
+    offen: { de: "Der erste Kartenantrag Ihrer Gesellschaft.", en: "Your company's first card application." },
     naechster: { de: "Wir bereiten den ersten Kartenantrag Ihrer Gesellschaft vor.", en: "We prepare your company's first card application." },
     beantragt: { de: "Der erste Kartenantrag Ihrer Gesellschaft ist gestellt.", en: "Your company's first card application has been filed." } },
   { schluessel: "kartenleiter", etappe: 3, titel: { de: "Weitere Firmenkarten", en: "Further business cards" },
-    text: { de: "Die weiteren Kartenanträge in abgestimmter Reihenfolge.", en: "The further card applications in a coordinated order." },
+    text: { de: "Die weiteren Kartenanträge Ihrer Gesellschaft sind entschieden.", en: "Your company's further card applications have been decided." },
+    offen: { de: "Die weiteren Kartenanträge in abgestimmter Reihenfolge.", en: "The further card applications in a coordinated order." },
     naechster: { de: "Wir planen die nächsten Kartenanträge in abgestimmter Reihenfolge.", en: "We plan the next card applications in a coordinated order." },
     beantragt: { de: "Die weiteren Kartenanträge Ihrer Gesellschaft sind gestellt.", en: "Your company's further card applications have been filed." } },
   { schluessel: "kreditrahmen", etappe: 4, titel: { de: "Kreditrahmen und Darlehen", en: "Credit line and loan" },
-    text: { de: "Die Anträge für Kreditrahmen und Darlehen — vorbereitet und begleitet bis zur Entscheidung.", en: "The applications for credit lines and loans — prepared and supported until the decision." },
+    text: { de: "Die Anträge für Kreditrahmen und Darlehen sind entschieden.", en: "The applications for credit lines and loans have been decided." },
+    offen: { de: "Die Anträge für Kreditrahmen und Darlehen Ihrer Gesellschaft.", en: "Your company's applications for credit lines and loans." },
     naechster: { de: "Wir bereiten die Anträge für Kreditrahmen und Darlehen vor.", en: "We prepare the applications for credit lines and loans." },
     beantragt: { de: "Der Finanzierungsantrag Ihrer Gesellschaft ist gestellt.", en: "Your company's financing application has been filed." } },
 ];
@@ -131,10 +153,20 @@ export function globalSchrittText(schluessel: string, s: BereichSprache = "de"):
   const v = SCHRITT_NACH_KEY.get(schluessel);
   return v ? t(v.text, s) : "";
 }
+/** E-544: der Satz unter einer Station, passend zu ihrem Stand — nie „erteilt“ an einer offenen Station. Ein Hinweis des Teams geht vor. */
+export function globalSchrittSatz(schluessel: string, status: unknown, s: BereichSprache = "de"): string {
+  const v = SCHRITT_NACH_KEY.get(schluessel);
+  if (!v) return "";
+  const st = globalSchrittStatus(status) ?? "offen";
+  if (st === "erledigt") return t(v.text, s);
+  if (st === "beantragt") return t(v.beantragt ?? v.naechster ?? v.offen, s);
+  if (st === "in_arbeit") return t(v.naechster ?? v.offen, s);
+  return t(v.offen, s);
+}
 /**
  * E-544 (02.12.2026, Beschwerde eines Kunden): Die EINE Station, von der das Portal spricht („Gerade“ und „Ihr Weg“).
  * Zuerst die Station, an der wirklich gearbeitet wird (in_arbeit/beantragt), sonst die erste offene (laeuft: false → „als
- * Nächstes“, nie „läuft“). Stationen „nur bei Bedarf“ (frühere Gesellschaft löschen) gibt es nur, wenn sie in der Liste stehen —
+ * Nächstes“, nie „läuft“; die ITIN nie, solange sie nur offen ist). Stationen „nur bei Bedarf“ (frühere Gesellschaft löschen) gibt es nur, wenn sie in der Liste stehen —
  * vorher zählte eine fehlende als „offen“, und Kunden ohne frühere Gesellschaft lasen „Wir lassen Ihre frühere
  * US-Gesellschaft löschen“. Alles erledigt → null.
  */
@@ -144,7 +176,7 @@ export function globalJetztStation(schritte: ReadonlyArray<{ schluessel?: unknow
   const offen = GLOBAL_FAHRPLAN.filter((v) => stand.has(v.schluessel))
     .map((vorlage) => ({ vorlage, status: stand.get(vorlage.schluessel) as GlobalSchrittStatus }))
     .filter((x) => x.status !== "erledigt" && x.status !== "entfaellt");
-  const x = offen.find((y) => y.status === "in_arbeit" || y.status === "beantragt") ?? offen[0];
+  const x = offen.find((y) => y.status === "in_arbeit" || y.status === "beantragt") ?? offen.find((y) => !y.vorlage.nieAlsNaechstes);
   return x ? { ...x, laeuft: x.status === "in_arbeit" || x.status === "beantragt" } : null;
 }
 /** Der erste Satz eines Hinweises — „30. November“ ist kein Satzende. Zu lang oder leer → "". */

@@ -52,6 +52,8 @@ export interface GlobalSchrittVorlage {
   feld?: keyof GlobalGesellschaftPlus;
   /** 22.10.2026: Ein Satz für die Bühne des Portals, solange diese Station die nächste offene ist („Als Nächstes“). */
   naechster?: Paar;
+  /** E-544 (02.12.2026): derselbe Satz, wenn der Antrag gestellt ist (Status „beantragt“) — sonst hieß es weiter „Wir bereiten … vor“. */
+  beantragt?: Paar;
   /** 27.10.2026: Nur bei Bedarf — der Kunde sieht die Station erst, wenn sie im Mandat angelegt ist (Team oder Abgleich). */
   nurBeiBedarf?: true;
 }
@@ -62,7 +64,8 @@ export const GLOBAL_FAHRPLAN: GlobalSchrittVorlage[] = [
     naechster: { de: "Wir prüfen Ihren Wunschnamen im Register des Bundesstaats.", en: "We check your preferred name in the state register." } },
   { schluessel: "articles", etappe: 1, titel: { de: "Gründung eingereicht", en: "Formation filed" },
     text: { de: "Die Gründungsunterlagen (Articles of Organization) liegen beim Bundesstaat.", en: "The formation documents (Articles of Organization) have been filed with the state." },
-    naechster: { de: "Wir reichen die Gründung Ihrer Gesellschaft beim Bundesstaat ein.", en: "We file your company's formation with the state." } },
+    naechster: { de: "Wir reichen die Gründung Ihrer Gesellschaft beim Bundesstaat ein.", en: "We file your company's formation with the state." },
+    beantragt: { de: "Die Gründungsunterlagen Ihrer Gesellschaft liegen beim Bundesstaat.", en: "Your company's formation documents are with the state." } },
   { schluessel: "eingetragen", etappe: 1, titel: { de: "Gesellschaft eingetragen", en: "Company registered" },
     text: { de: "Ihre Gesellschaft ist im Register eingetragen und aktiv.", en: "Your company is entered in the register and active." },
     naechster: { de: "Der Bundesstaat trägt Ihre Gesellschaft ein — wir melden uns, sobald sie aktiv ist.", en: "The state registers your company — we will let you know once it is active." }, feld: "aktenzeichen" },
@@ -74,7 +77,8 @@ export const GLOBAL_FAHRPLAN: GlobalSchrittVorlage[] = [
     naechster: { de: "Wir richten US-Adresse und Telefonnummer Ihrer Gesellschaft ein.", en: "We set up your company's US address and phone number." }, feld: "usAdresse" },
   { schluessel: "ein", etappe: 1, titel: { de: "EIN der Gesellschaft", en: "Company EIN" },
     text: { de: "Die US-Steuerbehörde hat Ihrer Gesellschaft die Steuernummer (EIN) erteilt.", en: "The US tax authority has issued your company's tax number (EIN)." },
-    naechster: { de: "Wir bereiten den Antrag auf die Steuernummer (EIN) Ihrer Gesellschaft vor.", en: "We prepare the application for your company's tax number (EIN)." }, feld: "ein" },
+    naechster: { de: "Wir bereiten den Antrag auf die Steuernummer (EIN) Ihrer Gesellschaft vor.", en: "We prepare the application for your company's tax number (EIN)." },
+    beantragt: { de: "Der Antrag auf die Steuernummer Ihrer Gesellschaft (EIN) ist gestellt.", en: "The application for your company's tax number (EIN) has been filed." }, feld: "ein" },
   { schluessel: "operating_agreement", etappe: 1, titel: { de: "Operating Agreement unterschrieben", en: "Operating agreement signed" },
     text: { de: "Der Gesellschaftsvertrag Ihrer LLC ist unterschrieben und liegt in Ihrem Tresor.", en: "Your LLC's operating agreement is signed and stored in your vault." },
     naechster: { de: "Wir bereiten das Operating Agreement Ihrer LLC zur Unterschrift vor.", en: "We prepare your LLC's operating agreement for signature." } },
@@ -85,23 +89,29 @@ export const GLOBAL_FAHRPLAN: GlobalSchrittVorlage[] = [
     naechster: { de: "Wir lassen Ihre frühere US-Gesellschaft löschen und ihr Steuerkonto schließen.", en: "We are dissolving your previous US company and closing its tax account." }, feld: "vorGesellschaft" },
   { schluessel: "itin", etappe: 1, titel: { de: "ITIN", en: "ITIN" },
     text: { de: "Die persönliche US-Steuernummer, wenn sie gebraucht wird. Die Behörde vergibt sie in eigener Frist.", en: "The personal US tax number, where it is needed. The authority issues it on its own timeline." },
-    naechster: { de: "Wir bereiten Ihre persönliche US-Steuernummer (ITIN) vor.", en: "We prepare your personal US tax number (ITIN)." } },
+    naechster: { de: "Wir bereiten Ihre persönliche US-Steuernummer (ITIN) vor.", en: "We prepare your personal US tax number (ITIN)." },
+    beantragt: { de: "Der Antrag auf Ihre persönliche US-Steuernummer (ITIN) ist gestellt.", en: "The application for your personal US tax number (ITIN) has been filed." } },
   { schluessel: "konto", etappe: 1, titel: { de: "US-Geschäftskonto", en: "US business account" },
     text: { de: "Das Geschäftskonto Ihrer Gesellschaft — beantragt, geprüft, eröffnet.", en: "Your company's business account — applied for, reviewed, opened." },
-    naechster: { de: "Wir bereiten die Eröffnung Ihres US-Geschäftskontos vor.", en: "We prepare the opening of your US business account." } },
+    naechster: { de: "Wir bereiten die Eröffnung Ihres US-Geschäftskontos vor.", en: "We prepare the opening of your US business account." },
+    beantragt: { de: "Ihr Antrag auf das US-Geschäftskonto ist gestellt.", en: "Your application for the US business account has been filed." } },
   // 22.10.2026 (Stationen-Editor): nach dem Konto, vor den Karten — die Nummer im Firmenverzeichnis.
   { schluessel: "duns", etappe: 1, titel: { de: "D-U-N-S-Nummer", en: "D-U-N-S number" },
     text: { de: "Die Nummer Ihrer Gesellschaft im Firmenverzeichnis — die Grundlage für ein Firmenprofil in den USA.", en: "Your company's number in the business directory — the basis for a company profile in the US." },
-    naechster: { de: "Wir tragen Ihre Gesellschaft ins Firmenverzeichnis ein (D-U-N-S).", en: "We list your company in the business directory (D-U-N-S)." }, feld: "duns" },
+    naechster: { de: "Wir tragen Ihre Gesellschaft ins Firmenverzeichnis ein (D-U-N-S).", en: "We list your company in the business directory (D-U-N-S)." },
+    beantragt: { de: "Der Eintrag Ihrer Gesellschaft ins Firmenverzeichnis (D-U-N-S) ist beantragt.", en: "Your company's entry in the business directory (D-U-N-S) has been requested." }, feld: "duns" },
   { schluessel: "karte_1", etappe: 2, titel: { de: "Erste Firmenkarte", en: "First business card" },
     text: { de: "Der erste Kartenantrag Ihrer Gesellschaft — vorbereitet, gestellt, entschieden.", en: "Your company's first card application — prepared, submitted, decided." },
-    naechster: { de: "Wir bereiten den ersten Kartenantrag Ihrer Gesellschaft vor.", en: "We prepare your company's first card application." } },
+    naechster: { de: "Wir bereiten den ersten Kartenantrag Ihrer Gesellschaft vor.", en: "We prepare your company's first card application." },
+    beantragt: { de: "Der erste Kartenantrag Ihrer Gesellschaft ist gestellt.", en: "Your company's first card application has been filed." } },
   { schluessel: "kartenleiter", etappe: 3, titel: { de: "Weitere Firmenkarten", en: "Further business cards" },
     text: { de: "Die weiteren Kartenanträge in abgestimmter Reihenfolge.", en: "The further card applications in a coordinated order." },
-    naechster: { de: "Wir planen die nächsten Kartenanträge in abgestimmter Reihenfolge.", en: "We plan the next card applications in a coordinated order." } },
+    naechster: { de: "Wir planen die nächsten Kartenanträge in abgestimmter Reihenfolge.", en: "We plan the next card applications in a coordinated order." },
+    beantragt: { de: "Die weiteren Kartenanträge Ihrer Gesellschaft sind gestellt.", en: "Your company's further card applications have been filed." } },
   { schluessel: "kreditrahmen", etappe: 4, titel: { de: "Kreditrahmen und Darlehen", en: "Credit line and loan" },
     text: { de: "Die Anträge für Kreditrahmen und Darlehen — vorbereitet und begleitet bis zur Entscheidung.", en: "The applications for credit lines and loans — prepared and supported until the decision." },
-    naechster: { de: "Wir bereiten die Anträge für Kreditrahmen und Darlehen vor.", en: "We prepare the applications for credit lines and loans." } },
+    naechster: { de: "Wir bereiten die Anträge für Kreditrahmen und Darlehen vor.", en: "We prepare the applications for credit lines and loans." },
+    beantragt: { de: "Der Finanzierungsantrag Ihrer Gesellschaft ist gestellt.", en: "Your company's financing application has been filed." } },
 ];
 const SCHRITT_NACH_KEY = new Map(GLOBAL_FAHRPLAN.map((s) => [s.schluessel, s]));
 /** Die Stationen, die jeder Kunde hat (ohne die „nur bei Bedarf“). */
@@ -122,13 +132,38 @@ export function globalSchrittText(schluessel: string, s: BereichSprache = "de"):
   return v ? t(v.text, s) : "";
 }
 /**
- * 22.10.2026: „Als Nächstes“ auf der Bühne des Portals, wenn das Team keinen eigenen nächsten Schritt eingetragen hat —
- * der Satz der ersten Station des Fahrplans, die weder erledigt ist noch entfällt. Alles erledigt → null.
+ * E-544 (02.12.2026, Beschwerde eines Kunden): Die EINE Station, von der das Portal spricht („Gerade“ und „Ihr Weg“).
+ * Zuerst die Station, an der wirklich gearbeitet wird (in_arbeit/beantragt), sonst die erste offene (laeuft: false → „als
+ * Nächstes“, nie „läuft“). Stationen „nur bei Bedarf“ (frühere Gesellschaft löschen) gibt es nur, wenn sie in der Liste stehen —
+ * vorher zählte eine fehlende als „offen“, und Kunden ohne frühere Gesellschaft lasen „Wir lassen Ihre frühere
+ * US-Gesellschaft löschen“. Alles erledigt → null.
  */
-export function globalNaechsterSchritt(schritte: ReadonlyArray<{ schluessel?: unknown; status?: unknown }>, s: BereichSprache = "de"): string | null {
-  const stand = new Map(schritte.map((x) => [String(x.schluessel ?? ""), String(x.status ?? "offen")]));
-  const v = GLOBAL_FAHRPLAN.find((x) => { const st = stand.get(x.schluessel) ?? "offen"; return st !== "erledigt" && st !== "entfaellt"; });
-  return v?.naechster ? t(v.naechster, s) : null;
+export function globalJetztStation(schritte: ReadonlyArray<{ schluessel?: unknown; status?: unknown }>): { vorlage: GlobalSchrittVorlage; status: GlobalSchrittStatus; laeuft: boolean } | null {
+  // Nur Stationen aus der Liste zählen: Der Server schickt jede Station, die für diesen Kunden gilt (fehlt sie, gilt sie nicht).
+  const stand = new Map(schritte.map((x) => [String(x.schluessel ?? ""), globalSchrittStatus(x.status) ?? "offen"]));
+  const offen = GLOBAL_FAHRPLAN.filter((v) => stand.has(v.schluessel))
+    .map((vorlage) => ({ vorlage, status: stand.get(vorlage.schluessel) as GlobalSchrittStatus }))
+    .filter((x) => x.status !== "erledigt" && x.status !== "entfaellt");
+  const x = offen.find((y) => y.status === "in_arbeit" || y.status === "beantragt") ?? offen[0];
+  return x ? { ...x, laeuft: x.status === "in_arbeit" || x.status === "beantragt" } : null;
+}
+/** Der erste Satz eines Hinweises — „30. November“ ist kein Satzende. Zu lang oder leer → "". */
+export function globalErsterSatz(text: unknown, max = 170): string {
+  const x = String(text ?? "").replace(/\s+/g, " ").trim();
+  const satz = x.split(/(?<=[^0-9\s][.!?])\s+(?=[A-ZÄÖÜ])/)[0] ?? "";
+  return satz.length > 0 && satz.length <= max ? satz : "";
+}
+/**
+ * „Gerade“ auf der Bühne des Portals, wenn das Team keinen eigenen nächsten Schritt eingetragen hat: läuft eine Station, ihr Hinweis
+ * (erster Satz) oder ihr Satz für den Status; läuft keine, die nächste offene als „Als Nächstes: …“. Alles erledigt → null.
+ */
+export function globalNaechsterSchritt(schritte: ReadonlyArray<{ schluessel?: unknown; status?: unknown; hinweis?: unknown }>, s: BereichSprache = "de"): string | null {
+  const j = globalJetztStation(schritte);
+  if (!j) return null;
+  const satz = (j.status === "beantragt" ? j.vorlage.beantragt : undefined) ?? j.vorlage.naechster;
+  if (!j.laeuft) return satz ? `${s === "en" ? "Next" : "Als Nächstes"}: ${t(satz, s)}` : null;
+  const hinweis = globalErsterSatz(schritte.find((x) => String(x.schluessel ?? "") === j.vorlage.schluessel)?.hinweis);
+  return hinweis || (satz ? t(satz, s) : null);
 }
 
 // ── DIE GESELLSCHAFT, ERWEITERT ──────────────────────────────────────────────

@@ -28,7 +28,7 @@ import { ChevronDown, Loader2 } from "lucide-react";
 import { FiaonWortmarke } from "@/components/marke/FiaonWortmarke";
 import { GLOBAL_AGENT, GLOBAL_JAHRESBETREUUNG, globalAgentKontakt, globalPreisText } from "@shared/fiaon-global";
 import { ANGEBOT_MEIN_AUFTRAG } from "@shared/fiaon-global-angebot";
-import { GLOBAL_FAHRPLAN, GLOBAL_TRESOR, globalNaechsterSchritt, globalUsd, type GlobalTresorKategorie } from "@shared/fiaon-global-mandat";
+import { GLOBAL_FAHRPLAN, GLOBAL_TRESOR, globalJetztStation, globalNaechsterSchritt, globalUsd, type GlobalTresorKategorie } from "@shared/fiaon-global-mandat";
 import { GLOBAL_ETAPPE_FUSSNOTE, usBundesstaatName, istHeimatMeldungSatz } from "@shared/fiaon-global-bereich";
 // 22.10.2026: die Werte der Stationen (EIN, ITIN-Maske, D-U-N-S, Telefon, Adressen, Konto) — eine Quelle mit dem Editor.
 import { stationStatusName, stationTelefonText, stationZeilen, type GlobalPlusKunde, type StationZeile } from "@shared/fiaon-global-stationen";
@@ -99,7 +99,7 @@ const W = {
     // Keine Phasen, Ziffern oder Zähler: EIN Satz, was gerade passiert, EIN Schritt für den Kunden, die Meilensteine in Alltagssprache.
     vorStart: "Vor dem Start", allesErledigt: "Alles erledigt",
     jetztAuge: "Gerade", fuerSie: "Für Sie", nichtsTun: "Sie müssen gerade nichts tun.",
-    wegAnsehen: "Ganzen Weg ansehen", laeuft: "läuft", wegStartet: "Ihr Weg beginnt mit Ihrer Zahlung.",
+    wegAnsehen: "Ganzen Weg ansehen", laeuft: "läuft", alsNaechstes: "als Nächstes", wegStartet: "Ihr Weg beginnt mit Ihrer Zahlung.",
     // Die Stationen in den Worten des Kunden — das Fachwort steht eine Seite tiefer im Erklärsatz.
     alltag: {
       name: "Firmenname gesichert", articles: "Gründung eingereicht", eingetragen: "Gesellschaft eingetragen",
@@ -186,7 +186,7 @@ const W = {
     seiten: { uebersicht: "Overview", fahrplan: "Your path", gesellschaft: "Company details", tresor: "Vault", post: "Mail", adressen: "Number & addresses", anfragen: "Messages", kapital: "Banking & capital", vertrag: "Contract & payment", dienste: ZUSATZ_WOERTER.en.nav, strategie: "Strategy & growth", recht: "Law & contracts", steuern: "Tax & compliance" } as Record<string, string>,
     vorStart: "Before the start", allesErledigt: "All done",
     jetztAuge: "Right now", fuerSie: "For you", nichtsTun: "There is nothing you need to do right now.",
-    wegAnsehen: "See the whole path", laeuft: "under way", wegStartet: "Your path begins once your payment arrives.",
+    wegAnsehen: "See the whole path", laeuft: "under way", alsNaechstes: "next", wegStartet: "Your path begins once your payment arrives.",
     alltag: {
       name: "Company name secured", articles: "Formation filed", eingetragen: "Company registered",
       agent: "Address for official mail", adresse: "US address and phone", ein: "Company tax number",
@@ -480,16 +480,19 @@ export default function GlobalPortal({ a, gref, token, s, t, laden }: {
     } catch { setNMeldung({ gut: false, text: t.nachrichtFehler }); }
     finally { setSendet(false); }
   };
-  // Gelesen: sobald der Faden mit ungelesenen Antworten wirklich im Blick ist (nie in der Vorschau).
+  // Gelesen: sobald die Seite „Nachrichten“ mit ungelesenen Antworten offen ist (nie in der Vorschau).
+  // E-544 (02.12.2026): Seit den Unterseiten (E-341) gibt es den Faden erst auf der Seite „Nachrichten“ — der alte Beobachter lief
+  // beim Laden der Übersicht ins Leere und kam nie wieder. Die Antwort blieb für immer „neu“. Jetzt zählt die geöffnete Seite,
+  // danach lädt das Portal neu: Punkt und „Neue Antwort“ verschwinden sofort.
   useEffect(() => {
-    if (vorschau || ungeleseneAntworten.length === 0 || !fadenRef.current || !("IntersectionObserver" in window)) return;
-    const io = new IntersectionObserver((e) => {
-      if (e.some((x) => x.isIntersecting)) { void fetch(mitToken("/gelesen"), { method: "POST" }); io.disconnect(); }
-    }, { threshold: 0.4 });
-    io.observe(fadenRef.current);
-    return () => io.disconnect();
+    if (vorschau || seite !== "anfragen" || ungeleseneAntworten.length === 0) return;
+    let da = true;
+    const uhr = window.setTimeout(() => {
+      void fetch(mitToken("/gelesen"), { method: "POST" }).then((r) => { if (r.ok && da) void laden(); }).catch(() => {});
+    }, 1200);
+    return () => { da = false; window.clearTimeout(uhr); };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [ungeleseneAntworten.length, vorschau]);
+  }, [seite, ungeleseneAntworten.length, vorschau]);
   useEffect(() => { const f = fadenRef.current; if (f) f.scrollTop = f.scrollHeight; }, [nachrichten.length]);
 
   // ── E-456: „Neu für Sie" ──
@@ -615,7 +618,10 @@ export default function GlobalPortal({ a, gref, token, s, t, laden }: {
   const alltag = (x: T) => w.alltag[String(x.schluessel ?? "")] ?? String(x.titel ?? "");
   const imPaket = (x: T) => ((a.etappen ?? []) as T[]).find((e) => e.nr === x.etappe)?.imPaket !== false;
   const wegOffen = wegSchritte.filter((x) => x.status !== "erledigt" && imPaket(x));
-  const wegJetzt: T | null = wegOffen.find((x) => x.status === "in_arbeit" || x.status === "beantragt") ?? wegOffen[0] ?? null;
+  // E-544: dieselbe Station wie „Gerade“ (globalJetztStation). „läuft“ nur, wenn wirklich daran gearbeitet wird — sonst „als Nächstes“.
+  const jetztStation = globalJetztStation(wegOffen);
+  const wegJetzt: T | null = wegOffen.find((x) => x.schluessel === jetztStation?.vorlage.schluessel) ?? wegOffen[0] ?? null;
+  const wegLaeuft = wegJetzt?.status === "in_arbeit" || wegJetzt?.status === "beantragt";
   const wegZuletzt = wegSchritte.filter((x) => x.status === "erledigt").slice(-1);
   const meilensteine: { x: T; stand: "fertig" | "jetzt" | "offen" }[] = [
     ...wegZuletzt.map((x) => ({ x, stand: "fertig" as const })),
@@ -629,7 +635,7 @@ export default function GlobalPortal({ a, gref, token, s, t, laden }: {
   // E-487 (09.11.2026): Der Finanzamt-Hinweis ist kein „nächster Schritt“ — offene Stationen (Operating Agreement, SS-4,
   // EIN) gehen vor; erst wenn keine mehr offen ist, steht der Hinweis hier.
   const gespeichert = String(a.naechsterSchritt?.text ?? "");
-  const naechsterText = (gespeichert && !istHeimatMeldungSatz(gespeichert) ? gespeichert : "") || globalNaechsterSchritt(schritte, s) || gespeichert || w.naechsterLeer;
+  const naechsterText = (gespeichert && !istHeimatMeldungSatz(gespeichert) ? gespeichert : "") || (wegOffen.length ? globalNaechsterSchritt(wegOffen, s) : "") || gespeichert || w.naechsterLeer;
   const nameGeprueft = schritte.some((x) => x.schluessel === "name" && x.status === "erledigt");
   const chips: string[] = [
     g.gegruendetAm ? w.chip.seit(g.form || "LLC", tagKurz(g.gegruendetAm)) : nameGeprueft ? w.chip.name : "",
@@ -750,10 +756,10 @@ export default function GlobalPortal({ a, gref, token, s, t, laden }: {
                     {meilensteine.length ? (
                       <ol className="gp-meilen" aria-label={t.wegTitel}>
                         {meilensteine.map(({ x, stand }, i) => (
-                          <li key={String(x.schluessel ?? i)} className={`gp-meilen-zeile ${stand}`} style={{ ["--i" as any]: i }} aria-current={stand === "jetzt" ? "step" : undefined}>
+                          <li key={String(x.schluessel ?? i)} className={`gp-meilen-zeile ${stand === "jetzt" && !wegLaeuft ? "offen" : stand}`} style={{ ["--i" as any]: i }} aria-current={stand === "jetzt" ? "step" : undefined}>
                             <span className="gp-meilen-zeichen" aria-hidden="true">{stand === "fertig" ? <i className="gp-hk" /> : null}</span>
-                            <span className="gp-meilen-text">{alltag(x)}<span className="gp-sr"> · {w.etappeStand[stand === "jetzt" ? "jetzt" : stand]}</span></span>
-                            <span className="gp-meilen-wann" aria-hidden={stand === "fertig" ? undefined : true}>{stand === "fertig" ? tagMonat(x.datum) : stand === "jetzt" ? w.laeuft : ""}</span>
+                            <span className="gp-meilen-text">{alltag(x)}<span className="gp-sr"> · {stand === "jetzt" && !wegLaeuft ? w.alsNaechstes : w.etappeStand[stand === "jetzt" ? "jetzt" : stand]}</span></span>
+                            <span className="gp-meilen-wann" aria-hidden={stand === "fertig" ? undefined : true}>{stand === "fertig" ? tagMonat(x.datum) : stand === "jetzt" ? (wegLaeuft ? w.laeuft : w.alsNaechstes) : ""}</span>
                           </li>
                         ))}
                       </ol>

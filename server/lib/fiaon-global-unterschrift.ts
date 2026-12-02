@@ -692,7 +692,7 @@ export async function unterschriftAbschliessen(ref: string, idRoh: unknown, ein:
     await sqlPool`
       INSERT INTO fiaon_global_schritte (ref, schluessel, status, datum, geaendert_von, updated_at)
       VALUES (${ref}, 'operating_agreement', 'erledigt', ${new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Berlin" }).format(new Date())}, 'Portal (digitale Unterschrift)', NOW())
-      ON CONFLICT (ref, schluessel) DO UPDATE SET status = 'erledigt', datum = COALESCE(fiaon_global_schritte.datum, EXCLUDED.datum), geaendert_von = EXCLUDED.geaendert_von, updated_at = NOW()`
+      ON CONFLICT (ref, schluessel) DO UPDATE SET status = 'erledigt', datum = COALESCE(fiaon_global_schritte.datum, EXCLUDED.datum), hinweis = NULL, geaendert_von = EXCLUDED.geaendert_von, updated_at = NOW()`
       .then(() => verlaufSchreiben(ref, { art: "schritt", text: s === "en" ? "Done: operating agreement signed." : "Erledigt: Operating Agreement unterschrieben.", sichtbar: true }))
       .catch((e) => console.error(`[GLOBAL-UNTERSCHRIFT] ${ref}: Station OA:`, e));
   }

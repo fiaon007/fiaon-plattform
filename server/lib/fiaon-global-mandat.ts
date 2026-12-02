@@ -39,6 +39,7 @@ import {
 import { unterschriftModus } from "@shared/fiaon-global-akte";
 // E-455 (29.10.2026): die nächste Station je Akte für die Liste des Raums „Global-Kunden“ — dieselbe Rechnung wie die Karte „Als Nächstes“.
 import { naechsteStation } from "@shared/fiaon-global-als-naechstes";
+import { PORTAL_WACHE_ALT_HINWEIS } from "@shared/fiaon-global-portal-wache";
 import { ablaufHakenErlaubt, ablaufTitel } from "@shared/fiaon-global-arbeitsablauf";
 import {
   GLOBAL_FAHRPLAN, GLOBAL_FAHRPLAN_BEDARF, GLOBAL_GESELLSCHAFT_PLUS_FELDER, globalEinFormat, globalKapitalArt, globalKapitalArtTitel, globalKapitalStatus,
@@ -624,11 +625,13 @@ export async function globalSchrittSetzen(ref: string, ein: Record<string, unkno
   const hinweis = absatz(ein.hinweis, 600) || null;
   if (hinweis) { const f = kundensatz(hinweis); if (f) return nein(400, f); }
   const intern = absatz(ein.intern, 1200) || null;
-  const [vorher] = (await sqlPool`SELECT status FROM fiaon_global_schritte WHERE ref = ${ref} AND schluessel = ${v.schluessel}`) as any[];
+  const [vorher] = (await sqlPool`SELECT status, hinweis FROM fiaon_global_schritte WHERE ref = ${ref} AND schluessel = ${v.schluessel}`) as any[];
   const datumWert = datum ?? (status === "erledigt" && vorher?.status !== "erledigt" ? berlinToday() : null);
+  // E-544: eine unverändert mitgeschickte Aufforderung endet mit „erledigt“ (wie in globalStationSpeichern).
+  const hinweisWert = status === "erledigt" && vorher?.status !== "erledigt" && hinweis && hinweis === (vorher?.hinweis ?? null) && PORTAL_WACHE_ALT_HINWEIS.test(hinweis) ? null : hinweis;
   await sqlPool`
     INSERT INTO fiaon_global_schritte (ref, schluessel, status, datum, hinweis, intern, geaendert_von, updated_at)
-    VALUES (${ref}, ${v.schluessel}, ${status}, ${datumWert}, ${hinweis}, ${intern}, ${agent.name}, NOW())
+    VALUES (${ref}, ${v.schluessel}, ${status}, ${datumWert}, ${hinweisWert}, ${intern}, ${agent.name}, NOW())
     ON CONFLICT (ref, schluessel) DO UPDATE SET status = EXCLUDED.status,
       datum = COALESCE(EXCLUDED.datum, CASE WHEN EXCLUDED.status = fiaon_global_schritte.status THEN fiaon_global_schritte.datum END),
       hinweis = EXCLUDED.hinweis, intern = EXCLUDED.intern, geaendert_von = EXCLUDED.geaendert_von, updated_at = NOW()`;
@@ -841,7 +844,10 @@ export async function globalStationSpeichern(ref: string, ein: Record<string, un
   // „Erledigt am“: gesetzt oder — beim Wechsel auf erledigt ohne Datum — heute; bei einem anderen Wechsel leer.
   const datumWert = datum !== undefined ? datum : wechsel ? (status === "erledigt" ? heute : null) : tag(alt?.datum);
   const beantragtWert = beantragtAm !== undefined ? beantragtAm : (wechsel && status === "beantragt" && !alt?.beantragt_am ? heute : tag(alt?.beantragt_am));
-  const hinweisWert = hinweis !== undefined ? hinweis : (alt?.hinweis ?? null);
+  // E-544: Mit „erledigt“ endet der alte Hinweis („bitte unterschreiben“, „wir reichen ein“) — stehen bleibt nur ein neu eingetragener.
+  // Der Editor im Chefbüro schickt den alten Hinweis mit: Ist es dieselbe Aufforderung wie vorher, endet auch sie mit „erledigt“.
+  const altePflicht = wechsel && status === "erledigt" && !!hinweis && hinweis === (alt?.hinweis ?? null) && PORTAL_WACHE_ALT_HINWEIS.test(hinweis);
+  const hinweisWert = altePflicht ? null : hinweis !== undefined ? hinweis : wechsel && status === "erledigt" ? null : (alt?.hinweis ?? null);
   const internWert = intern !== undefined ? intern : (alt?.intern ?? null);
   const schrittAnders = !alt || wechsel || datumWert !== tag(alt.datum) || beantragtWert !== tag(alt.beantragt_am) || hinweisWert !== (alt.hinweis ?? null) || internWert !== (alt.intern ?? null);
   if (schrittAnders) {

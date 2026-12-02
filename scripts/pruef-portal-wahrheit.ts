@@ -1,0 +1,83 @@
+// ═══════════════════════════════════════════════════════════════════════════
+// PRÜFSTAND: SAGT DAS KUNDENPORTAL DIE WAHRHEIT? (E-544, 02.12.2026) — rein, ohne Datenbank
+// Aufruf: npx tsx scripts/pruef-portal-wahrheit.ts
+// Anlass: „Wir lassen Ihre frühere US-Gesellschaft löschen“ bei Kunden ohne frühere Gesellschaft, „läuft“ an Stationen, an denen
+// nichts lief, und „Neue Antwort“, die nie gelesen war. Jeder Fall hier ist einer dieser Fehler.
+// ═══════════════════════════════════════════════════════════════════════════
+import fs from "node:fs";
+import { GLOBAL_FAHRPLAN, GLOBAL_FAHRPLAN_BEDARF, globalErsterSatz, globalJetztStation, globalNaechsterSchritt } from "../shared/fiaon-global-mandat";
+import { PORTAL_WACHE_ALT_HINWEIS, portalWidersprueche, type PortalWacheAkte } from "../shared/fiaon-global-portal-wache";
+
+let gruen = 0, rot = 0;
+const ok = (b: boolean, was: string) => { if (b) gruen++; else { rot++; console.log("✗ " + was); } };
+const VOR = "frühere US-Gesellschaft";
+/** Die Liste, wie der Server sie dem Kunden schickt (schritteLesen „kunde“). */
+const liste = (stand: Record<string, string | { status: string; hinweis?: string }>) => GLOBAL_FAHRPLAN
+  .filter((v) => !GLOBAL_FAHRPLAN_BEDARF.includes(v.schluessel) || v.schluessel in stand)
+  .map((v) => { const x = stand[v.schluessel]; const o = typeof x === "string" ? { status: x } : x ?? { status: "offen" }; return { schluessel: v.schluessel, status: o.status, hinweis: (o as any).hinweis ?? null }; })
+  .filter((x) => x.status !== "entfaellt");
+const BIS_OA = { name: "erledigt", articles: "erledigt", eingetragen: "erledigt", agent: "erledigt", adresse: "erledigt", ein: "erledigt", operating_agreement: "erledigt" };
+
+// 1 · Frühere Gesellschaft nur, wenn es sie gibt
+for (const s of ["de", "en"] as const) {
+  ok(!(globalNaechsterSchritt(liste(BIS_OA), s) ?? "").match(/frühere|previous/i), `${s}: alles bis zum Gesellschaftsvertrag erledigt, keine frühere Gesellschaft → kein Satz dazu`);
+  for (let i = 0; i < GLOBAL_FAHRPLAN.length; i++) {
+    const st: Record<string, string> = {}; GLOBAL_FAHRPLAN.slice(0, i).forEach((v) => { if (!v.nurBeiBedarf) st[v.schluessel] = "erledigt"; });
+    ok(!(globalNaechsterSchritt(liste(st), s) ?? "").match(/frühere|previous/i), `${s}: Stand ${i} ohne frühere Gesellschaft → kein Satz dazu`);
+  }
+}
+ok((globalNaechsterSchritt(liste({ ...BIS_OA, vorgesellschaft: "in_arbeit" })) ?? "").includes(VOR), "mit angelegter früherer Gesellschaft steht der Satz da");
+ok(!(globalNaechsterSchritt(liste({ ...BIS_OA, vorgesellschaft: "erledigt", konto: "in_arbeit" })) ?? "").includes(VOR), "frühere Gesellschaft erledigt → kein Satz mehr");
+// 2 · „läuft“ nur, wenn wirklich gearbeitet wird
+const nichts = globalJetztStation(liste(BIS_OA));
+ok(nichts?.laeuft === false && (globalNaechsterSchritt(liste(BIS_OA)) ?? "").startsWith("Als Nächstes: "), "nichts in Arbeit → „Als Nächstes: …“, nie „läuft“");
+ok(globalJetztStation(liste({ ...BIS_OA, konto: "in_arbeit" }))?.vorlage.schluessel === "konto", "läuft das Konto, spricht das Portal vom Konto (nicht von der ITIN davor)");
+ok(globalJetztStation(liste({ ...BIS_OA, konto: "in_arbeit" }))?.laeuft === true, "… und sagt „läuft“");
+ok(globalNaechsterSchritt(liste({ ...BIS_OA, konto: "in_arbeit" })) === "Wir bereiten die Eröffnung Ihres US-Geschäftskontos vor.", "Satz des Kontos");
+ok(globalNaechsterSchritt(liste({ name: "erledigt", articles: "erledigt", eingetragen: "erledigt", agent: "erledigt", adresse: "erledigt", ein: "beantragt" })) === "Der Antrag auf die Steuernummer Ihrer Gesellschaft (EIN) ist gestellt.", "EIN beantragt → „ist gestellt“, nicht „wir bereiten vor“");
+ok(globalNaechsterSchritt(liste({ ein: { status: "beantragt", hinweis: "Ihr Antrag ist am 30. November eingereicht. Wir melden uns." } })) === "Ihr Antrag ist am 30. November eingereicht.", "Hinweis der laufenden Station gilt — „30. November“ ist kein Satzende");
+ok(globalNaechsterSchritt([]) === null, "keine Station gilt → kein Satz");
+ok(globalNaechsterSchritt(liste(Object.fromEntries(GLOBAL_FAHRPLAN.filter((v) => !v.nurBeiBedarf).map((v) => [v.schluessel, "erledigt"])))) === null, "alles erledigt → kein Satz");
+for (const v of GLOBAL_FAHRPLAN) ok(!!v.naechster, `Station ${v.schluessel} hat einen Satz`);
+ok(globalErsterSatz("x".repeat(200)) === "", "zu langer Hinweis wird nie abgeschnitten gezeigt");
+// 3 · Portal-Wache
+const HEUTE = "2026-12-02";
+const akte = (x: Partial<PortalWacheAkte>): PortalWacheAkte => ({ ref: "FIAON-TEST", status: "gestartet", gestartetAm: "2026-11-03", schritte: Object.entries(BIS_OA).map(([schluessel, status]) => ({ schluessel, status, geaendertAm: "2026-11-30" })), plus: { ein: "12-3456789", aktenzeichen: "1", usTelefon: "+1 (305) 555-0148" }, gesellschaft: { gegruendetAm: "2026-11-04" }, ...x });
+const mitKonto = akte({}).schritte.concat({ schluessel: "konto", status: "in_arbeit", geaendertAm: "2026-12-01" });
+ok(portalWidersprueche(akte({ schritte: mitKonto }), HEUTE).length === 0, `saubere Akte → kein Befund (${portalWidersprueche(akte({ schritte: mitKonto }), HEUTE).join(" | ")})`);
+const hat = (a: PortalWacheAkte, re: RegExp, was: string) => ok(portalWidersprueche(a, HEUTE).some((x) => re.test(x)), `Wache meldet: ${was}`);
+hat(akte({}), /Keine Station läuft/, "keine Station läuft");
+hat(akte({ schritte: [...mitKonto, { schluessel: "vorgesellschaft", status: "in_arbeit", geaendertAm: HEUTE }] }), /Frühere Gesellschaft/, "frühere Gesellschaft ohne Angabe");
+hat(akte({ schritte: mitKonto.map((s) => s.schluessel === "ein" ? { ...s, status: "beantragt" } : s) }), /EIN ist eingetragen/, "EIN da, Station nicht erledigt");
+hat(akte({ schritte: mitKonto, plus: { aktenzeichen: "1" } }), /keine EIN eingetragen/, "Station erledigt, EIN fehlt");
+hat(akte({ schritte: mitKonto.map((s) => s.schluessel === "operating_agreement" ? { ...s, hinweis: "Ihr Operating Agreement liegt im Tresor bereit – bitte prüfen und digital unterschreiben." } : s) }), /Alter Hinweis/, "alte Aufforderung an erledigter Station");
+hat(akte({ bestand: true, schritte: [{ schluessel: "name", status: "erledigt" }] }), /Übernahme/, "Übernahme mit Gründungs-Stationen");
+hat(akte({ schritte: mitKonto, plus: { ein: "12-3456789", aktenzeichen: "1", usTelefon: "+1 305 555" } }), /unvollständig/, "US-Nummer unvollständig");
+for (const tel of ["+13055550148", "+1 (305) 555-0148"]) ok(portalWidersprueche(akte({ schritte: mitKonto, plus: { ein: "12-3456789", aktenzeichen: "1", usTelefon: tel } }), HEUTE).length === 0, `US-Nummer ${tel} ist in Ordnung (Anzeige formt sie selbst)`);
+hat(akte({ schritte: mitKonto, nachrichten: [{ von: "kunde", am: "2026-11-24T10:00:00Z", gelesenFiaon: null }] }), /vom 24\.11\.2026 ist noch nicht als gesehen/, "Kundennachricht, die niemand angesehen hat");
+ok(portalWidersprueche(akte({ schritte: mitKonto, nachrichten: [{ von: "fiaon", am: "2026-11-06", gelesenKunde: null }] }), HEUTE).length === 0, "vom Kunden ungelesene Antwort ist keine Team-Aufgabe");
+{ // Jeder Befund muss an zwei Tagen gleich lauten — sonst käme dieselbe Meldung jeden Tag neu.
+  const viele = akte({ schritte: [...mitKonto.map((s) => s.schluessel === "konto" ? { ...s, geaendertAm: "2026-10-01" } : s), { schluessel: "vorgesellschaft", status: "in_arbeit", geaendertAm: "2026-10-01" }], plus: { aktenzeichen: "1", usTelefon: "+1 305" }, nachrichten: [{ von: "kunde", am: "2026-11-20", gelesenFiaon: null }] });
+  ok(portalWidersprueche(viele, HEUTE).length >= 5 && JSON.stringify(portalWidersprueche(viele, HEUTE)) === JSON.stringify(portalWidersprueche(viele, "2026-12-09")), "Befunde lauten an zwei Tagen gleich (kein „seit x Tagen“)");
+}
+hat(akte({ schritte: mitKonto.map((s) => s.schluessel === "konto" ? { ...s, geaendertAm: "2026-10-01" } : s) }), /unverändert/, "Station steht seit Wochen still");
+ok(portalWidersprueche(akte({ status: "offen" }), HEUTE).length === 0, "unbezahlte Akte → keine Meldung");
+ok(PORTAL_WACHE_ALT_HINWEIS.test("am 10. November zur Einreichung weitergegeben") && !PORTAL_WACHE_ALT_HINWEIS.test("Erteilt am 23. November 2026."), "alte Hinweise erkannt, sachliche bleiben");
+// 4 · Quelltext: die Stellen, an denen der Fehler saß
+const portal = fs.readFileSync("client/src/pages/global-portal.tsx", "utf8");
+ok(/seite !== "anfragen" \|\| ungeleseneAntworten\.length === 0/.test(portal) && /\[seite, ungeleseneAntworten\.length, vorschau\]/.test(portal), "Portal: „gelesen“ hängt an der geöffneten Seite „Nachrichten“");
+ok(!/new IntersectionObserver\(\(e\) => \{\s*if \(e\.some\(\(x\) => x\.isIntersecting\)\) \{ void fetch\(mitToken\("\/gelesen"\)/.test(portal), "Portal: der alte Beobachter ist weg");
+ok(/stand === "jetzt" \? \(wegLaeuft \? w\.laeuft : w\.alsNaechstes\)/.test(portal), "Portal: „läuft“ nur bei laufender Station");
+ok(/wegOffen\.length \? globalNaechsterSchritt\(wegOffen, s\)/.test(portal), "Portal: „Gerade“ spricht von derselben Station wie „Ihr Weg“");
+const mandat = fs.readFileSync("server/lib/fiaon-global-mandat.ts", "utf8"), unter = fs.readFileSync("server/lib/fiaon-global-unterschrift.ts", "utf8"), routen = fs.readFileSync("server/routes.ts", "utf8");
+ok(/wechsel && status === "erledigt" \? null : \(alt\?\.hinweis \?\? null\)/.test(mandat), "Server: mit „erledigt“ endet der alte Hinweis");
+ok(/const altePflicht = wechsel && status === "erledigt"/.test(mandat) && /const hinweisWert = status === "erledigt" && vorher\?\.status !== "erledigt"/.test(mandat), "Server: auch eine unverändert mitgeschickte Aufforderung endet mit „erledigt“ (beide Wege)");
+ok(/hinweis = NULL, geaendert_von = EXCLUDED\.geaendert_von/.test(unter), "Server: digitale Unterschrift räumt den alten Hinweis weg");
+ok(/tageslauf\('global_portal_wache'/.test(routen), "Server: die Portal-Wache läuft");
+const wache = fs.readFileSync("server/lib/fiaon-global-portal-wache.ts", "utf8");
+ok(!/anBetreiber/.test(wache) && /z\.agentId === Number\(zustaendig\)/.test(wache) && /global_portal_wache_agent_id/.test(wache), "Wache: Aufgaben gehen ans Team, nie aufs Board des Betreibers");
+ok(/if \(bekannt && b\.befunde\.length ===/.test(wache) && !/(kundenMail|mailSenden|sendMail|brevo)\w*\(/i.test(wache), "Wache: gleiche Befunde melden sich nicht noch einmal, keine Kundenmail");
+ok(!/UPDATE fiaon_global|INSERT INTO fiaon_global/.test(wache), "Wache: schreibt nie ins Portal");
+ok(/if \(!tagsueber\) continue;/.test(wache) && wache.indexOf("if (!tagsueber) continue;") > wache.indexOf("geschlossen++"), "Wache: nachts keine neue Aufgabe, schließen darf sie immer");
+ok(/alleXStunden: 5/.test(routen), "Server: ein Neustart verschluckt den Lauf nicht");
+console.log(`\n${gruen} grün, ${rot} rot.`); process.exit(rot ? 1 : 0);

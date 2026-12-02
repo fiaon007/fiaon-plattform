@@ -718,6 +718,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
   import('./lib/fiaon-crons').then(({ tageslauf }) => {
     tageslauf('global_angebot_lauf', async () => await (await import('./lib/fiaon-global-angebot')).globalAngebotLauf(), 60 * 60 * 1000, { beimStartNach: 660_000 });
   });
+  // 🌐 FIAON Global — Portal-Wache (E-544): sagt jedes Kundenportal die Wahrheit? Alle fünf bis sechs Stunden; je Akte höchstens eine
+  //    Aufgabe an die Zuständigkeit, schließt sich selbst. Keine Kundenmail, kein Schreiben ins Portal.
+  import('./lib/fiaon-crons').then(({ tageslauf }) => {
+    tageslauf('global_portal_wache', async () => await (await import('./lib/fiaon-global-portal-wache')).portalWacheLauf(), 60 * 60 * 1000, { beimStartNach: 5_400_000, alleXStunden: 5 });
+  });
   // 🌐 FIAON Global — kein Gespräch geht mehr verloren (E-458 Nr. 11): Erinnerung am Vortag und eine Stunde vorher,
   //    eine halbe Stunde nach dem Ende die Aufgabe „Ergebnis fehlt“, am nächsten Werktag um 9 die Leitung. Alle zehn
   //    Minuten (die Stunden-Mail braucht das Fenster); eine Historienzeile nur, wenn etwas geschah. Atomar über Marken.

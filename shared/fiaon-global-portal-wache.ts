@@ -77,7 +77,7 @@ export function portalWidersprueche(a: PortalWacheAkte, heute: string): string[]
   const gestartet = tageSeit(a.gestartetAm, heute);
   // Ein eigener Satz des Teams unter „Gerade“ (nicht der Finanzamt-Hinweis) geht vor — dann liest der Kunde kein „Als Nächstes“.
   const eigenerSatz = !!a.naechster?.text && !istHeimatMeldungSatz(a.naechster.text);
-  if (jetzt && !jetzt.laeuft && !eigenerSatz && (gestartet ?? 0) > 2) aus.push(`Keine Station läuft — der Kunde liest „Als Nächstes: ${titel(jetzt.vorlage.schluessel)}“. Bitte den echten Stand setzen.`);
+  if (jetzt && !jetzt.laeuft && !eigenerSatz && (gestartet ?? 0) > 2) aus.push(`Keine Station läuft — der Kunde liest „Als Nächstes: ${titel(jetzt.vorlage.schluessel)}“. Daran arbeitet laut Portal niemand. Bitte wirklich beginnen (zum Beispiel: Gründung bestellen) und erst dann „in Arbeit“ setzen — nie nur den Stand ändern.`);
   // Gespeichert wird +1XXXXXXXXXX, das Portal zeigt sie lesbar (stationTelefonText) — gemeldet wird nur eine unvollständige Nummer.
   if (a.plus?.usTelefon && !/^1\d{10}$/.test(a.plus.usTelefon.replace(/\D/g, ""))) aus.push(`US-Telefonnummer unvollständig: ${a.plus.usTelefon}`);
   const doks = a.dokumente ?? [];

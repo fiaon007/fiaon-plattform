@@ -555,7 +555,7 @@ titel("8. Die sieben Mails");
   // Nachtrag (h): Die Unterlagenliste des Individualangebots kennt nur den Reisepass.
   const { globalUnterlagenListe, globalEtappeText } = await import("../shared/fiaon-global-bereich");
   ok(globalUnterlagenListe(true, true).length === 1 && globalUnterlagenListe(true, true)[0].art === "reisepass" && globalUnterlagenListe(true).length === 4, "Unterlagenliste: Individualangebot nur Reisepass, Privatauftrag wie bisher");
-  ok(/laden hier nur Ihren Reisepass hoch/.test(globalEtappeText(1, "de", true).text) && /laden Sie auf dieser Seite hoch/.test(globalEtappeText(1, "de").text), "Etappe 1 beim Individualangebot: nur der Reisepass");
+  ok(/Sie unterschreiben, was wir Ihnen fertig zuschicken/.test(globalEtappeText(1, "de", true).text) && !/Reisepass|ITIN/.test(globalEtappeText(1, "de", true).text) && /laden Sie auf dieser Seite hoch/.test(globalEtappeText(1, "de").text), "Etappe 1 beim Individualangebot: nur der Reisepass");
   nutzlast8 = nutzlast;
 }
 

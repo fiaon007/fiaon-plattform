@@ -83,8 +83,8 @@ export async function portalWacheLauf(jetzt = new Date()): Promise<{ akten: numb
       const offen = !!alt && alt.status !== "erledigt";
       if (!b.befunde.length) {
         if (offen) {
-          await sqlPool`UPDATE fiaon_betreiber_todos SET status = 'erledigt', erledigt_am = COALESCE(erledigt_am, NOW()), ergebnis = COALESCE(ergebnis, 'Das Portal stimmt wieder (Portal-Wache).'), updated_at = NOW() WHERE id = ${alt.id}`;
-          geschlossen++;
+          const { auftragErledigen } = await import("./fiaon-auftraege");
+          if (await auftragErledigen(Number(alt.id), { art: "auto", von: "Portal-Wache", autorArt: "system", ereignis: "Portal-Wache", ergebnis: "Das Portal stimmt wieder." })) geschlossen++;
         }
         continue;
       }

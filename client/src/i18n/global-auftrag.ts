@@ -32,7 +32,7 @@ const de = {
   // 12.10.2026 (Justin, Fall Hildbrand): Wer „sofort starten“ gewählt hat, sieht seine Wahl — nicht die Widerrufsfrist.
   startSofort: "Start: sofort — so haben Sie es bei der Auftragserteilung gewählt.",
   startSofortOffen: "Wir beginnen direkt nach Ihrer Zahlung.",
-  startSofortLaeuft: "Wir haben direkt nach Ihrer Zahlung begonnen.",
+  startSofortLaeuft: "Ihre Zahlung ist eingegangen.",
   startNachFrist: (tag: string) => `Wie gewünscht beginnen wir nach Ablauf der Widerrufsfrist — ab dem ${tag}.`,
 
   unterlagenTitel: "Unterlagen, die wir von Ihnen brauchen",
@@ -113,7 +113,7 @@ const en: typeof de = {
   widerrufBis: "Your right of withdrawal as a consumer runs until",
   startSofort: "Start: immediately — as you chose when placing the order.",
   startSofortOffen: "We start right after your payment.",
-  startSofortLaeuft: "We started right after your payment.",
+  startSofortLaeuft: "Your payment has arrived.",
   startNachFrist: (tag: string) => `As you requested, we start after the withdrawal period has expired — from ${tag}.`,
 
   unterlagenTitel: "Documents we need from you",

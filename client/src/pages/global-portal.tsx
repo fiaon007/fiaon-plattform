@@ -118,7 +118,7 @@ const W = {
     karteFach: { auge: "Fachbereiche", titel: "Antworten für Ihre Gesellschaft", text: "Sparring, Vorlagen und Fristen — jederzeit, auf Ihre Gesellschaft bezogen." },
     zuletzt: "Zuletzt passiert", bueroTitel: "Ihr Büro", bueroLead: "Nummer, Adressen, Post, Konto und Fristen — ein Klick öffnet jedes Detail.",
     kachel: { nummer: "Ihre US-Nummer", konto: "Konto & Karten", adressen: "Adressen & Post", fristen: "Fristen", dokumente: "Dokumente", dienste: "Ihre Dienste" },
-    kontoEroeffnet: (d: string) => `Geschäftskonto eröffnet am ${d}`, kontoFolgt: "Das Geschäftskonto folgt auf Ihrem Weg.", kontoLaeuft: "An Ihrem Geschäftskonto wird gearbeitet.", kontoDa: "Ihr Geschäftskonto besteht.", kartenLeer: "Karten erscheinen hier mit ihrem Stand.",
+    kontoEroeffnet: (d: string) => `Geschäftskonto eröffnet am ${d}`, kontoFolgt: "Das Geschäftskonto folgt auf Ihrem Weg.", kontoLaeuft: "Ihr Geschäftskonto ist in Vorbereitung.", kontoBeantragt: "Ihr Kontoantrag ist gestellt.", kontoDa: "Ihr Geschäftskonto besteht.", postVorher: "Hier finden Sie die Post Ihrer Gesellschaft, sobald sie über uns läuft.", kartenLeer: "Karten erscheinen hier mit ihrem Stand.",
     karte: { firma: "Firmenkarte", privat: "Private Karte" } as Record<string, string>, limit: (b: string) => `Rahmen ${b}`,
     geschaeft: "Geschäftsadresse", privat: "Private Adresse", agentPost: "Anschrift für Behördenpost", adresseFolgt: "folgt", postZahl: (n: number, neu: number) => neu ? `${neu} neu von ${n}` : n === 1 ? "1 Brief" : `${n} Briefe`,
     fristenLeer: "Keine Frist in Sicht.", dokumenteLeer: "Noch keine Dokumente.", diensteLeer: "Was Sie dazunehmen, erscheint hier.", oeffnenPfeil: "Öffnen",
@@ -205,7 +205,7 @@ const W = {
     karteFach: { auge: "Expert areas", titel: "Answers for your company", text: "Sparring, templates and deadlines — any time, tailored to your company." },
     zuletzt: "Recently", bueroTitel: "Your office", bueroLead: "Number, addresses, mail, account and deadlines — one click opens every detail.",
     kachel: { nummer: "Your US number", konto: "Account & cards", adressen: "Addresses & mail", fristen: "Deadlines", dokumente: "Documents", dienste: "Your services" },
-    kontoEroeffnet: (d: string) => `Business account opened on ${d}`, kontoFolgt: "The business account follows on your path.", kontoLaeuft: "Your business account is being worked on.", kontoDa: "Your business account is in place.", kartenLeer: "Cards appear here with their status.",
+    kontoEroeffnet: (d: string) => `Business account opened on ${d}`, kontoFolgt: "The business account follows on your path.", kontoLaeuft: "Your business account is being prepared.", kontoBeantragt: "Your account application has been filed.", kontoDa: "Your business account is in place.", postVorher: "Your company's mail appears here once it runs through us.", kartenLeer: "Cards appear here with their status.",
     karte: { firma: "Business card", privat: "Personal card" } as Record<string, string>, limit: (b: string) => `Limit ${b}`,
     geschaeft: "Business address", privat: "Private address", agentPost: "Address for official mail", adresseFolgt: "to follow", postZahl: (n: number, neu: number) => neu ? `${neu} new of ${n}` : n === 1 ? "1 letter" : `${n} letters`,
     fristenLeer: "No deadline in sight.", dokumenteLeer: "No documents yet.", diensteLeer: "What you add appears here.", oeffnenPfeil: "Open",
@@ -618,7 +618,9 @@ export default function GlobalPortal({ a, gref, token, s, t, laden }: {
   // Dieselben Stationen wie im Fahrplan, nur anders gesagt: was zuletzt erledigt ist (mit Datum), was gerade läuft, was danach kommt.
   const reihe = (k: unknown) => { const i = GLOBAL_FAHRPLAN.findIndex((v) => v.schluessel === k); return i < 0 ? GLOBAL_FAHRPLAN.length : i; };
   const wegSchritte = [...sichtbareSchritte].sort((x, y) => (Number(x.etappe ?? 9) - Number(y.etappe ?? 9)) || (reihe(x.schluessel) - reihe(y.schluessel)));
-  const alltag = (x: T) => (x.status === "erledigt" ? undefined : w.alltagOffen[String(x.schluessel ?? "")]) ?? w.alltag[String(x.schluessel ?? "")] ?? String(x.titel ?? "");
+  // Beim Kapital-Angebot heißt Etappe 4 „Ihre Finanzierung“ (Vertrag: ein Darlehen) — dann heißt auch die Station so, nicht „Kreditrahmen“.
+  const finanzierung = String(((a.etappen ?? []) as T[]).find((e) => e.nr === 4)?.titel ?? "");
+  const alltag = (x: T) => x.schluessel === "kreditrahmen" && /^(Ihre Finanzierung|Your financing)$/i.test(finanzierung) ? finanzierung : (x.status === "erledigt" ? undefined : w.alltagOffen[String(x.schluessel ?? "")]) ?? w.alltag[String(x.schluessel ?? "")] ?? String(x.titel ?? "");
   const imPaket = (x: T) => ((a.etappen ?? []) as T[]).find((e) => e.nr === x.etappe)?.imPaket !== false;
   const wegOffen = wegSchritte.filter((x) => x.status !== "erledigt" && imPaket(x));
   // E-544: dieselbe Station wie „Gerade“ (globalJetztStation). „läuft“ nur, wenn wirklich daran gearbeitet wird — sonst „als Nächstes“.
@@ -644,7 +646,9 @@ export default function GlobalPortal({ a, gref, token, s, t, laden }: {
   const naechsterText = (gespeichert && !istHeimatMeldungSatz(gespeichert) ? gespeichert : "") || (wegOffen.length ? globalNaechsterSchritt(wegOffen, s) : "") || gespeichert || w.naechsterLeer;
   const nameGeprueft = schritte.some((x) => x.schluessel === "name" && x.status === "erledigt");
   // Ohne Gründungstag und mit offener Eintragung: „noch nicht eingetragen“ — der Name steht groß da, die Gesellschaft gibt es noch nicht.
-  const eintragungOffen = !g.gegruendetAm && schritte.some((x) => x.schluessel === "eingetragen" && x.status !== "erledigt");
+  // Nicht bei einer Übernahme (Etappe 1 heißt dort „Ihre Gesellschaft in Ordnung“): Diese Gesellschaft besteht schon.
+  const uebernahme = ((a.etappen ?? []) as T[]).some((e) => e.nr === 1 && /in Ordnung/i.test(String(e.titel ?? "")));
+  const eintragungOffen = !uebernahme && !g.gegruendetAm && schritte.some((x) => x.schluessel === "eingetragen" && x.status !== "erledigt");
   const chips: string[] = [
     g.gegruendetAm ? w.chip.seit(g.form || "LLC", tagKurz(g.gegruendetAm)) : eintragungOffen && a.status !== "offen" ? w.chip.offen : nameGeprueft ? w.chip.name : "",
     gp.ein ? w.chip.ein : "", gp.itinVorhanden ? w.chip.itin : "", gp.duns ? w.chip.duns : "", gp.kontoEroeffnetAm ? w.chip.konto : "",
@@ -656,7 +660,9 @@ export default function GlobalPortal({ a, gref, token, s, t, laden }: {
   const karten = kapital.filter((k) => k.art === "karte");
   // E-544: die Kachel spricht vom selben Stand wie die Station „US-Bankkonto“.
   const kontoStand = String(schritte.find((x) => x.schluessel === "konto")?.status ?? "offen");
-  const kontoSatz = kontoStand === "erledigt" ? w.kontoDa : kontoStand === "in_arbeit" || kontoStand === "beantragt" ? w.kontoLaeuft : w.kontoFolgt;
+  const kontoSatz = kontoStand === "erledigt" ? w.kontoDa : kontoStand === "beantragt" ? w.kontoBeantragt : kontoStand === "in_arbeit" ? w.kontoLaeuft : w.kontoFolgt;
+  // Die Post wird erst eingescannt, wenn der Registered Agent über uns läuft — vorher (und bei einer Übernahme) kein Versprechen in der Gegenwart.
+  const postLaeuft = schritte.some((x) => x.schluessel === "agent" && x.status === "erledigt");
   const naechsteFristen = ((a.fristen ?? []) as T[]).filter((f) => !f.erledigt && f.faelligAm >= heuteIso).slice(0, 2);
   const tageBis = (iso: string) => Math.round((new Date(iso + "T12:00:00").getTime() - new Date(new Date().toDateString()).getTime() - 12 * 3600_000) / 86_400_000);
   const zahlFuer = (k: PortalSeite) => k === "anfragen" ? ungeleseneAntworten.length : k === "post" ? postNeu.length : k === "tresor" ? zuUnterschreiben.length : 0;
@@ -665,7 +671,7 @@ export default function GlobalPortal({ a, gref, token, s, t, laden }: {
     // „Nummer & Adressen“ erscheint, sobald es etwas zu zeigen gibt; die Adresse #adressen geht trotzdem immer.
     eintraege: gr.seiten.filter((k) => k !== "adressen" || hatAdressen || seite === "adressen").map((k) => ({ key: k, titel: w.seiten[k], satz: kachelSatz(k), zahl: zahlFuer(k) })),
     karte: gr.key === "weg" ? { auge: w.karteWeg.auge, titel: wegKurz, text: w.karteWeg.text, ziel: "fahrplan" as PortalSeite, knopf: w.karteWeg.knopf }
-      : gr.key === "buero" ? { auge: w.karteBuero.auge, titel: postNeu.length ? w.karteBuero.neu(postNeu.length) : w.karteBuero.leer, text: w.karteBuero.text, ziel: "post" as PortalSeite, knopf: w.karteBuero.knopf }
+      : gr.key === "buero" ? { auge: w.karteBuero.auge, titel: postNeu.length ? w.karteBuero.neu(postNeu.length) : w.karteBuero.leer, text: postLaeuft ? w.karteBuero.text : w.postVorher, ziel: "post" as PortalSeite, knopf: w.karteBuero.knopf }
       : gr.key === "fach" ? { auge: w.karteFach.auge, titel: w.karteFach.titel, text: w.karteFach.text } : undefined,
   }));
   const gruppeVon = (k: PortalSeite) => GRUPPEN.find((gr) => gr.seiten.includes(k))?.key ?? "uebersicht";
@@ -938,7 +944,8 @@ export default function GlobalPortal({ a, gref, token, s, t, laden }: {
                               );
                             })()}
                             {/* E-424: die Kontaktperson ist der Kunde selbst (bzw. ein Gesellschafter) — der Satz kommt aus GLOBAL_AGENT, mit dem Bundesstaat der Gesellschaft. */}
-                            {x.schluessel === "agent" && <p className="gp-schritt-text">{globalAgentKontakt(s, g.bundesstaat)}</p>}
+                            {/* E-544: nur, wo eine Kontaktperson hinterlegt ist (Wyoming: immer) — in Florida stehen Mitglieder im öffentlichen Register, dort wäre der Satz falsch. */}
+                            {x.schluessel === "agent" && !/^(FL|FLORIDA)$/i.test(String(g.bundesstaat ?? "")) && (/^(WY|WYOMING)?$/i.test(String(g.bundesstaat ?? "")) || !!gp.kontaktperson) && <p className="gp-schritt-text">{globalAgentKontakt(s, g.bundesstaat)}</p>}
                             {x.schluessel === "kreditrahmen" && !a.angebot && stationWerte("kreditrahmen").kapital.length > 0 && <p className="gp-schritt-text">{GLOBAL_ETAPPE_FUSSNOTE[s]}</p>}
                           </div>
                         </li>
@@ -1100,7 +1107,7 @@ export default function GlobalPortal({ a, gref, token, s, t, laden }: {
           {/* ── Post ── */}
           <section id="gp-post" className="gp-abschnitt gp-auftauchen">
             <h2 className="gp-h2">{w.postFachTitel}</h2>
-            <p className="gp-lead">{w.postLead}</p>
+            <p className="gp-lead">{postLaeuft ? w.postLead : w.postVorher}</p>
             {post.length === 0 ? <div className="gp-leer-karte"><p>{w.postLeer}</p></div> : (
               <div className="gp-briefe">
                 {post.map((d) => (

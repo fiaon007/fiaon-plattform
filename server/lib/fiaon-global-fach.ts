@@ -78,7 +78,7 @@ function ensureFach(): Promise<void> {
 export interface FachKontext {
   ref: string; sprache: "de" | "en"; status: string; etappe: number; paket: string;
   llcName: string | null; bundesstaat: string | null; bundesstaatName: string | null; gegruendetAm: string | null;
-  aktenzeichen: string | null; ein: string | null; registeredAgent: string | null; usAdresse: string | null;
+  aktenzeichen: string | null; ein: string | null; registeredAgent: string | null; agentAdresse: string | null; usAdresse: string | null;
   inhaberName: string | null; inhaberAnschrift: string | null; firma: string | null; land: string | null;
 }
 async function kontextLesen(ref: string): Promise<FachKontext | null> {
@@ -95,7 +95,7 @@ async function kontextLesen(ref: string): Promise<FachKontext | null> {
     ref, sprache: l.sprache, status: l.status, etappe: l.etappe, paket: String(l.akte.paket_key || ""),
     llcName: g.name ?? null, bundesstaat: g.bundesstaat ?? null, bundesstaatName: g.bundesstaat ? (usBundesstaatName(g.bundesstaat) ?? g.bundesstaat) : null,
     gegruendetAm: g.gegruendetAm ?? null, aktenzeichen: plus.aktenzeichen ?? null, ein: plus.ein ?? null,
-    registeredAgent: plus.registeredAgent ?? null, usAdresse: plus.usAdresse ?? null,
+    registeredAgent: plus.registeredAgent ?? null, agentAdresse: plus.agentAdresse ?? null, usAdresse: plus.usAdresse ?? null,
     inhaberName: [ap.vorname, ap.nachname].filter(Boolean).join(" ").trim() || (ap.name ? String(ap.name) : null),
     inhaberAnschrift: anschrift || null,
     firma: firma.art === "privat" ? null : (firma.name ? String(firma.name) : null),
@@ -111,7 +111,8 @@ export async function fachVorbelegung(ref: string): Promise<Record<string, strin
   const gegr = k.gegruendetAm ? new Date(`${k.gegruendetAm}T12:00:00`).toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" }) : "";
   return {
     llcName: k.llcName ?? "", bundesstaatName: k.bundesstaatName ?? "", aktenzeichen: k.aktenzeichen ?? "", ein: k.ein ?? "",
-    inhaberName: k.inhaberName ?? "", inhaberAnschrift: k.inhaberAnschrift ?? "", usAdresse: k.usAdresse ?? "", registeredAgent: k.registeredAgent ?? "",
+    inhaberName: k.inhaberName ?? "", inhaberAnschrift: k.inhaberAnschrift ?? "", usAdresse: k.usAdresse ?? "", // E-422/E-544: nie der Name des Anbieters beim Kunden — dieselbe neutrale Formulierung wie im Operating Agreement (oaWerte).
+    registeredAgent: k.registeredAgent ? (k.agentAdresse ? `the registered agent named in the articles of organization, at ${k.agentAdresse.replace(/\s*\n\s*/g, ", ")}` : "the registered agent named in the articles of organization") : "",
     heute, gegruendetAm: gegr,
   };
 }

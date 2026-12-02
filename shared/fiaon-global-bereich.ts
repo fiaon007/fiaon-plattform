@@ -112,12 +112,13 @@ export const GLOBAL_ETAPPEN: { nr: GlobalEtappeNr; de: GlobalEtappeText; en: Glo
 
 /**
  * Individualangebot (01.10.2026), Nachtrag (h) + Gegenprüfung: Beim Individualangebot bereitet FIAON alles vor —
- * Etappe 1 verlangt vom Kunden keine Unterlagen, nur Unterschriften und den Reisepass. (Nur deutsch: die Fassung
+ * Etappe 1 verlangt vom Kunden keine Unterlagen, nur Unterschriften und den Reisepass (fehlt er, steht das unter „Für Sie“ — E-544:
+ * der Etappentext bat auch dann noch darum, wenn er längst da war, und zählte die ITIN als festen Teil auf). (Nur deutsch: die Fassung
  * IA-2026-10-01 gibt es nur auf Deutsch.)
  */
 export const GLOBAL_ETAPPE_1_INDIVIDUELL: GlobalEtappeText = {
   titel: "Gründung und Dokumente",
-  text: "Gesellschaft, EIN, ITIN, Registered Agent, US-Adresse und Telefonnummer, Operating Agreement. Unser Team vor Ort bereitet alles vor, reicht ein und holt ab; Sie unterschreiben, was wir Ihnen fertig zuschicken, und laden hier nur Ihren Reisepass hoch. Die ITIN vergibt die US-Steuerbehörde in eigener Frist.",
+  text: "Gesellschaft, Registered Agent, US-Adresse und Telefonnummer, EIN, Operating Agreement und US-Geschäftskonto. Unser Team vor Ort bereitet alles vor, reicht ein und holt ab; Sie unterschreiben, was wir Ihnen fertig zuschicken.",
 };
 /**
  * E-271 (Kreditgarantie, 01.10.2026 abends): Etappen 2–4 beim Individualangebot — ohne „über einige Monate“,

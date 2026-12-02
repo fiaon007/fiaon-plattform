@@ -847,7 +847,7 @@ export const KAPITAL_MEIN_AUFTRAG = {
  * Titel 1–3 bleiben, wie Office und Mails sie kennen; Etappe 4 heißt, was der Kunde gekauft hat: „Ihre Finanzierung“.
  */
 export const KAPITAL_ETAPPEN: Record<1 | 2 | 3 | 4, { titel: string; text: string }> = {
-  1: { titel: "Gründung und Dokumente", text: "Ihre LLC mit Staatsgebühr und Operating Agreement, Steuernummer (EIN), Registered Agent, US-Adresse und Telefon. Unser Team bereitet alles vor und reicht ein; Sie unterschreiben, was wir Ihnen fertig zuschicken, und laden hier Ihren Reisepass oder Ihre Identitätskarte hoch." },
+  1: { titel: "Gründung und Dokumente", text: "Ihre LLC mit Staatsgebühr und Operating Agreement, Steuernummer (EIN), Registered Agent, US-Adresse und Telefon. Unser Team bereitet alles vor und reicht ein; Sie unterschreiben, was wir Ihnen fertig zuschicken." },
   2: { titel: "Die erste Firmenkarte", text: "Wir bereiten das US-Geschäftskonto und den ersten Antrag für eine Business-Kreditkarte Ihrer Gesellschaft vollständig vor — Sie unterschreiben nur." },
   3: { titel: "Die Kartenleiter", text: "Weitere Business-Kreditkarten bei US-Herausgebern kommen Schritt für Schritt dazu — zusätzlich zu Ihrer Finanzierung (Ziffer 4 Absatz 2)." },
   4: { titel: "Ihre Finanzierung", text: "Wir bereiten jeden Antrag für Ihre Finanzierung vollständig vor und begleiten Sie bis zur Auszahlung — mit der Bürgschaft unserer US-Partnergesellschaft an Ihrer Seite (Ziffer 4 und 5)." },

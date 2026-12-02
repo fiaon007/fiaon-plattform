@@ -628,7 +628,7 @@ export async function globalSchrittSetzen(ref: string, ein: Record<string, unkno
   const [vorher] = (await sqlPool`SELECT status, hinweis FROM fiaon_global_schritte WHERE ref = ${ref} AND schluessel = ${v.schluessel}`) as any[];
   const datumWert = datum ?? (status === "erledigt" && vorher?.status !== "erledigt" ? berlinToday() : null);
   // E-544: eine unverändert mitgeschickte Aufforderung endet mit „erledigt“ (wie in globalStationSpeichern).
-  const hinweisWert = status === "erledigt" && vorher?.status !== "erledigt" && hinweis && hinweis === (vorher?.hinweis ?? null) && PORTAL_WACHE_ALT_HINWEIS.test(hinweis) ? null : hinweis;
+  const hinweisWert = (status === "erledigt" || status === "beantragt") && vorher?.status !== status && hinweis && hinweis === (vorher?.hinweis ?? null) && PORTAL_WACHE_ALT_HINWEIS.test(hinweis) ? null : hinweis;
   await sqlPool`
     INSERT INTO fiaon_global_schritte (ref, schluessel, status, datum, hinweis, intern, geaendert_von, updated_at)
     VALUES (${ref}, ${v.schluessel}, ${status}, ${datumWert}, ${hinweisWert}, ${intern}, ${agent.name}, NOW())
@@ -749,7 +749,11 @@ const FELD_TITEL = new Map(Object.values(GLOBAL_STATION_FELDER).flat().map((f) =
 const GESELLSCHAFT_OBJEKT_SQL = `(CASE WHEN jsonb_typeof(gesellschaft) = 'string' AND (gesellschaft #>> '{}') LIKE '{%' THEN (gesellschaft #>> '{}')::jsonb ELSE gesellschaft END)`;
 const leerWert = (v: unknown) => v == null || String(v).trim() === "";
 
-export async function globalStationSpeichern(ref: string, ein: Record<string, unknown>, agent: BereichAgent, opts: { vorZahlung?: boolean } = {}): Promise<Erg<{ meldung: string; gesellschaftPlus: Record<string, unknown>; hinweise: string[] }>> {
+export async function globalStationSpeichern(ref: string, ein: Record<string, unknown>, agent: BereichAgent, opts: {
+  vorZahlung?: boolean;
+  /** E-544: Berichtigung von etwas, das schon früher geschah (Übernahme, falsches Datum) — keine sichtbare Zeile „Erledigt: …“ mit dem heutigen Tag. */
+  still?: boolean;
+} = {}): Promise<Erg<{ meldung: string; gesellschaftPlus: Record<string, unknown>; hinweise: string[] }>> {
   const l = await lageOder404(ref);
   if ("fehler" in l) return l.fehler;
   if (l.status === "storniert") return nein(409, "Der Auftrag ist storniert.");
@@ -846,8 +850,10 @@ export async function globalStationSpeichern(ref: string, ein: Record<string, un
   const beantragtWert = beantragtAm !== undefined ? beantragtAm : (wechsel && status === "beantragt" && !alt?.beantragt_am ? heute : tag(alt?.beantragt_am));
   // E-544: Mit „erledigt“ endet der alte Hinweis („bitte unterschreiben“, „wir reichen ein“) — stehen bleibt nur ein neu eingetragener.
   // Der Editor im Chefbüro schickt den alten Hinweis mit: Ist es dieselbe Aufforderung wie vorher, endet auch sie mit „erledigt“.
-  const altePflicht = wechsel && status === "erledigt" && !!hinweis && hinweis === (alt?.hinweis ?? null) && PORTAL_WACHE_ALT_HINWEIS.test(hinweis);
-  const hinweisWert = altePflicht ? null : hinweis !== undefined ? hinweis : wechsel && status === "erledigt" ? null : (alt?.hinweis ?? null);
+  // Auch „beantragt“ räumt den Hinweis der Vorbereitung weg (dann steht der Satz „ist gestellt“ da).
+  const weiter = wechsel && (status === "erledigt" || status === "beantragt");
+  const altePflicht = weiter && !!hinweis && hinweis === (alt?.hinweis ?? null) && PORTAL_WACHE_ALT_HINWEIS.test(hinweis);
+  const hinweisWert = altePflicht ? null : hinweis !== undefined ? hinweis : weiter ? null : (alt?.hinweis ?? null);
   const internWert = intern !== undefined ? intern : (alt?.intern ?? null);
   const schrittAnders = !alt || wechsel || datumWert !== tag(alt.datum) || beantragtWert !== tag(alt.beantragt_am) || hinweisWert !== (alt.hinweis ?? null) || internWert !== (alt.intern ?? null);
   if (schrittAnders) {
@@ -871,9 +877,9 @@ export async function globalStationSpeichern(ref: string, ein: Record<string, un
 
   // 5 · VERLAUF — der Kunde liest das Neue, das Team alles
   const titelDe = globalSchrittTitel(v.schluessel, "de");
-  for (const satz of stationVerlaufSaetze(gesetzt, l.sprache)) await verlaufSchreiben(ref, { art: "station", text: satz, sichtbar: true, agentId: agent.id });
+  if (!opts.still) for (const satz of stationVerlaufSaetze(gesetzt, l.sprache)) await verlaufSchreiben(ref, { art: "station", text: satz, sichtbar: true, agentId: agent.id });
   const eigenerName = stationStatusName(v.schluessel, status, l.sprache);
-  if (wechsel && (status === "erledigt" || status === "beantragt" || eigenerName)) {
+  if (!opts.still && wechsel && (status === "erledigt" || status === "beantragt" || eigenerName)) {
     const titel = globalSchrittTitel(v.schluessel, l.sprache);
     // Stationen mit eigenen Status-Namen (EIN per Fax: „SS-4 zur Unterschrift“ → „Eingereicht (Fax)“ → „EIN erteilt“).
     const satz = eigenerName ? (status === "erledigt" ? `${eigenerName}.` : `${titel}: ${eigenerName}.`)
@@ -885,8 +891,8 @@ export async function globalStationSpeichern(ref: string, ein: Record<string, un
   const benenne = (liste: string[], wie: string) => { if (liste.length) teile.push(`${liste.map((k) => FELD_TITEL.get(k) ?? k).join(", ")} ${wie}`); };
   benenne(gesetzt, "eingetragen"); benenne(geaendert, "geändert"); benenne(geleert, "geleert");
   if (!wechsel && schrittAnders && alt) teile.push("Datum/Hinweis angepasst");
-  if (teile.length) await verlaufSchreiben(ref, { art: "station", text: `Station „${titelDe}“: ${teile.join("; ")} (${agent.name}).`, sichtbar: false, agentId: agent.id });
-  const kundeSieht = stationVerlaufSaetze(gesetzt, l.sprache).length > 0 || (wechsel && (status === "erledigt" || status === "beantragt" || !!eigenerName));
+  if (teile.length) await verlaufSchreiben(ref, { art: "station", text: `Station „${titelDe}“: ${teile.join("; ")} (${agent.name}${opts.still ? ", stille Berichtigung" : ""}).`, sichtbar: false, agentId: agent.id });
+  const kundeSieht = !opts.still && (stationVerlaufSaetze(gesetzt, l.sprache).length > 0 || (wechsel && (status === "erledigt" || status === "beantragt" || !!eigenerName)));
   // E-424: Warnungen zur Wohnanschrift der Kontaktperson (Postfach, virtuelles Büro, Agent-Adresse) — gespeichert wird trotzdem.
   const hinweise = v.schluessel === "agent" ? stationKontaktWarnungen(neu.kontaktAdresse, neu.agentAdresse) : [];
   return {

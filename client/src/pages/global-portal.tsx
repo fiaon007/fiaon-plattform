@@ -105,12 +105,12 @@ const W = {
       name: "Firmenname geprüft", articles: "Gründung eingereicht", eingetragen: "Gesellschaft eingetragen",
       agent: "Anschrift für Behördenpost", adresse: "US-Adresse und Telefon", ein: "Steuernummer der Firma",
       operating_agreement: "Gesellschaftsvertrag", vorgesellschaft: "Alte Gesellschaft gelöscht", itin: "Ihre persönliche Steuernummer",
-      konto: "US-Bankkonto", duns: "Eintrag im Firmenverzeichnis", karte_1: "Erste Firmenkarte", kartenleiter: "Weitere Firmenkarten",
+      konto: "US-Bankkonto", duns: "Eintrag im Firmenverzeichnis", karte_1: "Erste Firmenkarte", kartenleiter: "Weitere Karten",
       kreditrahmen: "Kreditrahmen",
     } as Record<string, string>,
     // E-544: solange die Station nicht erledigt ist — „Gesellschaft eingetragen · kommt danach“ las sich wie schon geschehen.
     alltagOffen: { name: "Firmenname prüfen", articles: "Gründung einreichen", eingetragen: "Eintragung der Gesellschaft", vorgesellschaft: "Löschung der früheren Gesellschaft" } as Record<string, string>,
-    chip: { seit: (f: string, d: string) => `${f} seit ${d}`, name: "Name geprüft", ein: "EIN erteilt", itin: "ITIN erteilt", duns: "D-U-N-S vorhanden", konto: "Geschäftskonto eröffnet" },
+    chip: { seit: (f: string, d: string) => `${f} seit ${d}`, offen: "noch nicht eingetragen", name: "Name geprüft", ein: "EIN erteilt", itin: "ITIN erteilt", duns: "D-U-N-S vorhanden", konto: "Geschäftskonto eröffnet" },
     wegAuge: "Ihr Weg", kopieren: "Kopieren", dokOeffnen: "Öffnen",
     rolle: "Ihr Ansprechpartner", nachricht: "Nachricht",
     karteWeg: { auge: "Ihr Weg", text: "Jeder Schritt mit Datum, sobald er erledigt ist.", knopf: "Ihren Weg ansehen" },
@@ -118,7 +118,7 @@ const W = {
     karteFach: { auge: "Fachbereiche", titel: "Antworten für Ihre Gesellschaft", text: "Sparring, Vorlagen und Fristen — jederzeit, auf Ihre Gesellschaft bezogen." },
     zuletzt: "Zuletzt passiert", bueroTitel: "Ihr Büro", bueroLead: "Nummer, Adressen, Post, Konto und Fristen — ein Klick öffnet jedes Detail.",
     kachel: { nummer: "Ihre US-Nummer", konto: "Konto & Karten", adressen: "Adressen & Post", fristen: "Fristen", dokumente: "Dokumente", dienste: "Ihre Dienste" },
-    kontoEroeffnet: (d: string) => `Geschäftskonto eröffnet am ${d}`, kontoFolgt: "Das Geschäftskonto folgt auf Ihrem Weg.", kartenLeer: "Karten erscheinen hier mit ihrem Stand.",
+    kontoEroeffnet: (d: string) => `Geschäftskonto eröffnet am ${d}`, kontoFolgt: "Das Geschäftskonto folgt auf Ihrem Weg.", kontoLaeuft: "An Ihrem Geschäftskonto wird gearbeitet.", kontoDa: "Ihr Geschäftskonto besteht.", kartenLeer: "Karten erscheinen hier mit ihrem Stand.",
     karte: { firma: "Firmenkarte", privat: "Private Karte" } as Record<string, string>, limit: (b: string) => `Rahmen ${b}`,
     geschaeft: "Geschäftsadresse", privat: "Private Adresse", agentPost: "Anschrift für Behördenpost", adresseFolgt: "folgt", postZahl: (n: number, neu: number) => neu ? `${neu} neu von ${n}` : n === 1 ? "1 Brief" : `${n} Briefe`,
     fristenLeer: "Keine Frist in Sicht.", dokumenteLeer: "Noch keine Dokumente.", diensteLeer: "Was Sie dazunehmen, erscheint hier.", oeffnenPfeil: "Öffnen",
@@ -193,11 +193,11 @@ const W = {
       name: "Company name checked", articles: "Formation filed", eingetragen: "Company registered",
       agent: "Address for official mail", adresse: "US address and phone", ein: "Company tax number",
       operating_agreement: "Company agreement", vorgesellschaft: "Previous company closed", itin: "Your personal tax number",
-      konto: "US bank account", duns: "Business directory listing", karte_1: "First business card", kartenleiter: "More business cards",
+      konto: "US bank account", duns: "Business directory listing", karte_1: "First business card", kartenleiter: "More cards",
       kreditrahmen: "Credit line",
     } as Record<string, string>,
     alltagOffen: { name: "Check the company name", articles: "File the formation", eingetragen: "Registration of the company", vorgesellschaft: "Dissolution of the previous company" } as Record<string, string>,
-    chip: { seit: (f: string, d: string) => `${f} since ${d}`, name: "Name checked", ein: "EIN issued", itin: "ITIN issued", duns: "D-U-N-S on file", konto: "Business account open" },
+    chip: { seit: (f: string, d: string) => `${f} since ${d}`, offen: "not yet registered", name: "Name checked", ein: "EIN issued", itin: "ITIN issued", duns: "D-U-N-S on file", konto: "Business account open" },
     wegAuge: "Your path", kopieren: "Copy", dokOeffnen: "Open",
     rolle: "Your contact", nachricht: "Message",
     karteWeg: { auge: "Your path", text: "Every step with its date once it is done.", knopf: "See your path" },
@@ -205,7 +205,7 @@ const W = {
     karteFach: { auge: "Expert areas", titel: "Answers for your company", text: "Sparring, templates and deadlines — any time, tailored to your company." },
     zuletzt: "Recently", bueroTitel: "Your office", bueroLead: "Number, addresses, mail, account and deadlines — one click opens every detail.",
     kachel: { nummer: "Your US number", konto: "Account & cards", adressen: "Addresses & mail", fristen: "Deadlines", dokumente: "Documents", dienste: "Your services" },
-    kontoEroeffnet: (d: string) => `Business account opened on ${d}`, kontoFolgt: "The business account follows on your path.", kartenLeer: "Cards appear here with their status.",
+    kontoEroeffnet: (d: string) => `Business account opened on ${d}`, kontoFolgt: "The business account follows on your path.", kontoLaeuft: "Your business account is being worked on.", kontoDa: "Your business account is in place.", kartenLeer: "Cards appear here with their status.",
     karte: { firma: "Business card", privat: "Personal card" } as Record<string, string>, limit: (b: string) => `Limit ${b}`,
     geschaeft: "Business address", privat: "Private address", agentPost: "Address for official mail", adresseFolgt: "to follow", postZahl: (n: number, neu: number) => neu ? `${neu} new of ${n}` : n === 1 ? "1 letter" : `${n} letters`,
     fristenLeer: "No deadline in sight.", dokumenteLeer: "No documents yet.", diensteLeer: "What you add appears here.", oeffnenPfeil: "Open",
@@ -627,7 +627,8 @@ export default function GlobalPortal({ a, gref, token, s, t, laden }: {
   // Eine nur offene ITIN steht nicht in der kurzen Liste (sie kommt nur bei eigenem US-Steuergrund) — auf „Ihr Weg“ bleibt sie mit ihrem Satz.
   const nurBeiGrund = (x: T) => x.status === "offen" && !!GLOBAL_FAHRPLAN.find((v) => v.schluessel === x.schluessel)?.nieAlsNaechstes;
   const wegLaeuft = wegJetzt?.status === "in_arbeit" || wegJetzt?.status === "beantragt";
-  const wegZuletzt = wegSchritte.filter((x) => x.status === "erledigt").slice(-1);
+  // Zuletzt erledigt = das jüngste Datum (nicht die letzte Station der Reihe) — sonst stand „Gesellschaftsvertrag 9. Nov.“ statt „Steuernummer 23. Nov.“.
+  const wegZuletzt = wegSchritte.filter((x) => x.status === "erledigt").sort((x, y) => String(x.datum ?? "").localeCompare(String(y.datum ?? ""))).slice(-1);
   const meilensteine: { x: T; stand: "fertig" | "jetzt" | "offen" }[] = [
     ...wegZuletzt.map((x) => ({ x, stand: "fertig" as const })),
     ...(wegJetzt ? [{ x: wegJetzt, stand: "jetzt" as const }] : []),
@@ -642,8 +643,10 @@ export default function GlobalPortal({ a, gref, token, s, t, laden }: {
   const gespeichert = String(a.naechsterSchritt?.text ?? "");
   const naechsterText = (gespeichert && !istHeimatMeldungSatz(gespeichert) ? gespeichert : "") || (wegOffen.length ? globalNaechsterSchritt(wegOffen, s) : "") || gespeichert || w.naechsterLeer;
   const nameGeprueft = schritte.some((x) => x.schluessel === "name" && x.status === "erledigt");
+  // Ohne Gründungstag und mit offener Eintragung: „noch nicht eingetragen“ — der Name steht groß da, die Gesellschaft gibt es noch nicht.
+  const eintragungOffen = !g.gegruendetAm && schritte.some((x) => x.schluessel === "eingetragen" && x.status !== "erledigt");
   const chips: string[] = [
-    g.gegruendetAm ? w.chip.seit(g.form || "LLC", tagKurz(g.gegruendetAm)) : nameGeprueft ? w.chip.name : "",
+    g.gegruendetAm ? w.chip.seit(g.form || "LLC", tagKurz(g.gegruendetAm)) : eintragungOffen && a.status !== "offen" ? w.chip.offen : nameGeprueft ? w.chip.name : "",
     gp.ein ? w.chip.ein : "", gp.itinVorhanden ? w.chip.itin : "", gp.duns ? w.chip.duns : "", gp.kontoEroeffnetAm ? w.chip.konto : "",
   ].filter(Boolean);
   const freigabe: string[] = a.dienste?.freigegeben ?? [];
@@ -651,6 +654,9 @@ export default function GlobalPortal({ a, gref, token, s, t, laden }: {
   const gebuchteDienste = ((a.dienste?.gebucht ?? []) as T[]).filter((x) => globalZusatz(x.key));
   const hatAdressen = !!(gp.usTelefon || gp.usAdresse || gp.privatAdresse || gp.agentAdresse);
   const karten = kapital.filter((k) => k.art === "karte");
+  // E-544: die Kachel spricht vom selben Stand wie die Station „US-Bankkonto“.
+  const kontoStand = String(schritte.find((x) => x.schluessel === "konto")?.status ?? "offen");
+  const kontoSatz = kontoStand === "erledigt" ? w.kontoDa : kontoStand === "in_arbeit" || kontoStand === "beantragt" ? w.kontoLaeuft : w.kontoFolgt;
   const naechsteFristen = ((a.fristen ?? []) as T[]).filter((f) => !f.erledigt && f.faelligAm >= heuteIso).slice(0, 2);
   const tageBis = (iso: string) => Math.round((new Date(iso + "T12:00:00").getTime() - new Date(new Date().toDateString()).getTime() - 12 * 3600_000) / 86_400_000);
   const zahlFuer = (k: PortalSeite) => k === "anfragen" ? ungeleseneAntworten.length : k === "post" ? postNeu.length : k === "tresor" ? zuUnterschreiben.length : 0;
@@ -823,7 +829,7 @@ export default function GlobalPortal({ a, gref, token, s, t, laden }: {
                   </button>
                   <button type="button" className="gp-buero-kachel" onClick={() => geh("kapital")} data-fiaon="buero-konto">
                     <span className="gp-auge">{w.kachel.konto}</span>
-                    <span className="gp-buero-zeile">{gp.kontoEroeffnetAm ? w.kontoEroeffnet(tagKurz(gp.kontoEroeffnetAm)) : w.kontoFolgt}</span>
+                    <span className="gp-buero-zeile">{gp.kontoEroeffnetAm ? w.kontoEroeffnet(tagKurz(gp.kontoEroeffnetAm)) : kontoSatz}</span>
                     {karten.length ? <ul className="gp-buero-liste">{karten.slice(0, 3).map((k) => <li key={k.id}>{kapitalZeile(k)}</li>)}</ul> : <span className="gp-leise">{w.kartenLeer}</span>}
                     <span className="gp-buero-fuss">{w.seiten.kapital}</span>
                   </button>
@@ -873,7 +879,8 @@ export default function GlobalPortal({ a, gref, token, s, t, laden }: {
                 {(a.verlauf ?? []).length === 0 ? <p className="gp-leise">{t.verlaufLeer}</p> : (
                   <>
                     <ol className="gp-verlauf kurz">
-                      {(a.verlauf as T[]).slice(0, verlaufAlle ? 200 : 3).map((v, i) => <li key={i}><time dateTime={v.am}>{tagKurz(v.am)}</time><span>{v.text}</span></li>)}
+                      {/* E-544: derselbe Satz am selben Tag steht nur einmal da. */}
+                      {(a.verlauf as T[]).filter((v, i, l) => l.findIndex((x) => x.text === v.text && String(x.am).slice(0, 10) === String(v.am).slice(0, 10)) === i).slice(0, verlaufAlle ? 200 : 3).map((v, i) => <li key={i}><time dateTime={v.am}>{tagKurz(v.am)}</time><span>{v.text}</span></li>)}
                     </ol>
                     {(a.verlauf as T[]).length > 3 && <button type="button" className="gp-link" onClick={() => setVerlaufAlle((x) => !x)}>{verlaufAlle ? w.weniger : w.alleZeigen} <ChevronDown size={14} style={{ transform: verlaufAlle ? "rotate(180deg)" : "none" }} /></button>}
                   </>

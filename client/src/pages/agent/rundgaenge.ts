@@ -2061,7 +2061,7 @@ export const RUNDGANG_GLOBAL_AKTE: RundgangSchritt[] = [
       + "in die Adresse des Agents gehört nur die Anschrift, kein Anbietername.",
   },
   {
-    // Ohne `ziel`: Karten und Rahmen stehen nur in den Stationen „Erste Firmenkarte“, „Weitere Firmenkarten“, „Kreditrahmen“.
+    // Ohne `ziel`: Karten und Rahmen stehen nur in den Stationen „Erste Firmenkarte“, „Weitere Karten“, „Kreditrahmen“.
     titel: "Karten und Kreditrahmen: je Eintrag eine Zeile.",
     text: "In den Karten-Stationen legst du mit „+ Karte“ jede Karte an: Produkt und Institut (beides intern), Firma oder privat, "
       + "Status (beantragt, genehmigt, aktiv …), Limit wenn bekannt, Daten. Der Kunde liest nur „Firmenkarte · Genehmigt · 14.10.2026“ — "

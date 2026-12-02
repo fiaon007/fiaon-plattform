@@ -75,11 +75,12 @@ hat(akte({ schritte: mitKonto.map((s) => s.schluessel === "konto" ? { ...s, stat
 hat(akte({ schritte: mitKonto.map((s) => s.schluessel === "adresse" ? { ...s, status: "in_arbeit" } : s), plus: { ein: "12-3456789", aktenzeichen: "1", usTelefon: "+13055550148", usAdresse: "8 The Green" } }), /US-Nummer und US-Adresse sind eingetragen/, "Nummer und Adresse da, Station offen");
 hat(akte({ schritte: mitKonto, dokumente: [{ id: 5, pflichtKey: "irs_ss4", gefordert: true, unterschriebenAm: "2026-11-10", titel: "IRS Form SS-4 (von Hand unterschreiben)" }] }), /Titel fordert noch dazu auf/, "unterschrieben, Titel fordert noch auf");
 hat(akte({ schritte: mitKonto, ansprechpartner: false }), /Kein Ansprechpartner/, "kein Ansprechpartner");
+ok(!portalWidersprueche(akte({ naechster: { text: "Wir bereiten die berichtigte US-Meldung 2025 vor." } }), HEUTE).some((x) => /Keine Station läuft/.test(x)), "ein eigener Satz unter „Gerade“ geht vor „Keine Station läuft“");
 // 3c · Der Satz unter jeder Station passt zu ihrem Stand — in beiden Sprachen
 for (const v of GLOBAL_FAHRPLAN) for (const s of ["de", "en"] as const) {
   const offen = globalSchrittSatz(v.schluessel, "offen", s), arbeit = globalSchrittSatz(v.schluessel, "in_arbeit", s), fertig = globalSchrittSatz(v.schluessel, "erledigt", s);
   ok(!!offen && !/\b(hat .* erteilt|ist erteilt|ist eröffnet|ist unterschrieben|eingetragen und aktiv|sind eingereicht|gelöscht und|has issued|has been issued|is open|is signed|registered and active|have been filed|dissolved and)\b/i.test(offen), `${v.schluessel}/${s}: offen behauptet nichts Fertiges („${offen}“)`);
-  ok(!!arbeit && !!fertig && (offen !== fertig || ["agent", "duns"].includes(v.schluessel)), `${v.schluessel}/${s}: eigener Satz je Stand`);
+  ok(!!arbeit && !!fertig && (offen !== fertig || v.schluessel === "duns"), `${v.schluessel}/${s}: eigener Satz je Stand`);
 }
 ok(globalJetztStation([{ schluessel: "itin", status: "offen" }, { schluessel: "konto", status: "offen" }])?.vorlage.schluessel === "konto", "eine nur offene ITIN ist nie „als Nächstes“");
 ok(globalJetztStation([{ schluessel: "itin", status: "beantragt" }, { schluessel: "konto", status: "offen" }])?.vorlage.schluessel === "itin", "eine beantragte ITIN läuft");
@@ -95,6 +96,10 @@ ok(globalJetztStation([{ schluessel: "itin", status: "offen" }]) === null, "nur 
   const art = (x: typeof q) => globalNeuigkeitenBauen(x, "de").liste.map((n) => n.art);
   ok(art(q).includes("beantragt"), "beantragt allein ist eine Neuigkeit");
   ok(!art({ ...q, verlauf: [...q.verlauf, { id: 2, art: "schritt", text: "Erledigt: Erste Firmenkarte.", am: "2026-11-20T10:00:00Z" }] }).includes("beantragt"), "nach „Erledigt“ steht kein „Beantragt“ mehr daneben"); }
+{ const q = { grenze: "2026-11-01T00:00:00Z", nachrichten: [], plus: { usTelefon: "+13055550148" } as any, dokumente: [{ id: 1, von: "fiaon" as const, art: "operating_agreement", titel: null, am: "2026-11-05T10:00:00Z", sichtbar: true, gelesen: false }], verlauf: [{ id: 1, art: "schritt", text: "Erledigt: US-Adresse und Telefonnummer.", am: "2026-11-10T10:00:00Z" }, { id: 2, art: "schritt", text: "Erledigt: Operating Agreement unterschrieben.", am: "2026-11-09T10:00:00Z" }] };
+  const l = globalNeuigkeitenBauen(q, "de").liste; const text = JSON.stringify(l);
+  ok(!/ab sofort unter dieser Nummer erreichbar/.test(text) && /Nummer & Adressen/.test(text), "US-Nummer: nichts behauptet, was nur das Handy des Kunden zeigt");
+  ok(/ist unterschrieben/.test(text) && !/Gesellschaftsvertrag liegt bereit/.test(text), "unterschriebener Gesellschaftsvertrag ist keine offene Aufgabe mehr"); }
 // 4 · Quelltext: die Stellen, an denen der Fehler saß
 const portal = fs.readFileSync("client/src/pages/global-portal.tsx", "utf8");
 ok(/seite !== "anfragen" \|\| ungeleseneAntworten\.length === 0/.test(portal) && /\[seite, ungeleseneAntworten\.length, vorschau\]/.test(portal), "Portal: „gelesen“ hängt an der geöffneten Seite „Nachrichten“");
@@ -102,9 +107,12 @@ ok(!/new IntersectionObserver\(\(e\) => \{\s*if \(e\.some\(\(x\) => x\.isInterse
 ok(/stand === "jetzt" \? \(wegLaeuft \? w\.laeuft : w\.alsNaechstes\)/.test(portal), "Portal: „läuft“ nur bei laufender Station");
 ok(/wegOffen\.length \? globalNaechsterSchritt\(wegOffen, s\)/.test(portal), "Portal: „Gerade“ spricht von derselben Station wie „Ihr Weg“");
 const mandat = fs.readFileSync("server/lib/fiaon-global-mandat.ts", "utf8"), unter = fs.readFileSync("server/lib/fiaon-global-unterschrift.ts", "utf8"), routen = fs.readFileSync("server/routes.ts", "utf8");
-ok(/wechsel && status === "erledigt" \? null : \(alt\?\.hinweis \?\? null\)/.test(mandat), "Server: mit „erledigt“ endet der alte Hinweis");
-ok(/const altePflicht = wechsel && status === "erledigt"/.test(mandat) && /const hinweisWert = status === "erledigt" && vorher\?\.status !== "erledigt"/.test(mandat), "Server: auch eine unverändert mitgeschickte Aufforderung endet mit „erledigt“ (beide Wege)");
+ok(/: weiter \? null : \(alt\?\.hinweis \?\? null\)/.test(mandat) && /const weiter = wechsel && \(status === "erledigt" \|\| status === "beantragt"\)/.test(mandat), "Server: mit „beantragt“ und „erledigt“ endet der alte Hinweis");
+ok(/const altePflicht = weiter && !!hinweis/.test(mandat) && /const hinweisWert = \(status === "erledigt" \|\| status === "beantragt"\) && vorher\?\.status !== status/.test(mandat), "Server: auch eine unverändert mitgeschickte Aufforderung endet mit „erledigt“ (beide Wege)");
 ok(/hinweis = NULL, geaendert_von = EXCLUDED\.geaendert_von/.test(unter), "Server: digitale Unterschrift räumt den alten Hinweis weg");
+ok(/schluessel = 'ein' AND status IN \('offen', 'in_arbeit'\)/.test(fs.readFileSync("server/lib/fiaon-global-akte-komplett.ts", "utf8")), "Server: der hochgeladene SS-4-Scan beendet „liegt zur Unterschrift bereit“");
+ok(/if \(!opts\.still\) for \(const satz of stationVerlaufSaetze/.test(mandat) && /if \(!opts\.still && wechsel/.test(mandat) && /stille Berichtigung/.test(mandat), "Server: stille Berichtigung schreibt keine sichtbare Zeile mit dem heutigen Tag, intern steht sie");
+ok(/noch nicht eingetragen/.test(portal) && /localeCompare\(String\(y\.datum/.test(portal), "Portal: „noch nicht eingetragen“ vor der Eintragung, zuletzt erledigt nach Datum");
 ok(/tageslauf\('global_portal_wache'/.test(routen), "Server: die Portal-Wache läuft");
 const wache = fs.readFileSync("server/lib/fiaon-global-portal-wache.ts", "utf8");
 ok(!/anBetreiber/.test(wache) && /z\.agentId === Number\(zustaendig\)/.test(wache) && /global_portal_wache_agent_id/.test(wache), "Wache: Aufgaben gehen ans Team, nie aufs Board des Betreibers");

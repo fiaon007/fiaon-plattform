@@ -9,6 +9,7 @@
 // jeden Tag ein neuer Text und damit jeden Tag eine neue Meldung.
 // ═══════════════════════════════════════════════════════════════════════════
 import { GLOBAL_FAHRPLAN, globalJetztStation, globalSchrittTitel } from "./fiaon-global-mandat";
+import { istHeimatMeldungSatz } from "./fiaon-global-bereich";
 
 export interface PortalWacheAkte {
   ref: string;
@@ -28,7 +29,7 @@ export interface PortalWacheAkte {
 }
 
 /** Sätze, die an einer erledigten Station falsch sind: Aufforderungen und Zukunft. */
-export const PORTAL_WACHE_ALT_HINWEIS = /\bbitte\b|liegt[^.]{0,60}bereit|unterschreib|reichen wir|weitergegeben|stoßen wir|bereiten wir|trägt Ihre Gesellschaft ein|zur Einreichung/i;
+export const PORTAL_WACHE_ALT_HINWEIS = /\bbitte\b|liegt[^.]{0,60}bereit|nächste Schritt ist die Einreichung|unterschreib|reichen wir|weitergegeben|stoßen wir|bereiten wir|trägt Ihre Gesellschaft ein|zur Einreichung/i;
 const MONATE = ["januar", "februar", "märz", "april", "mai", "juni", "juli", "august", "september", "oktober", "november", "dezember"];
 /** „bis/spätestens … 4. Dezember [2026]“ oder „04.12.2026“ — der versprochene Tag als ISO; ohne Jahr das Jahr von heute. */
 export function versprochenerTag(text: string | null | undefined, heute: string): string | null {
@@ -74,7 +75,9 @@ export function portalWidersprueche(a: PortalWacheAkte, heute: string): string[]
   const liste = GLOBAL_FAHRPLAN.filter((v) => !bedarf.has(v.schluessel) || stand.has(v.schluessel)).map((v) => ({ schluessel: v.schluessel, status: st(v.schluessel) }));
   const jetzt = globalJetztStation(liste);
   const gestartet = tageSeit(a.gestartetAm, heute);
-  if (jetzt && !jetzt.laeuft && (gestartet ?? 0) > 2) aus.push(`Keine Station läuft — der Kunde liest „Als Nächstes: ${titel(jetzt.vorlage.schluessel)}“. Bitte den echten Stand setzen.`);
+  // Ein eigener Satz des Teams unter „Gerade“ (nicht der Finanzamt-Hinweis) geht vor — dann liest der Kunde kein „Als Nächstes“.
+  const eigenerSatz = !!a.naechster?.text && !istHeimatMeldungSatz(a.naechster.text);
+  if (jetzt && !jetzt.laeuft && !eigenerSatz && (gestartet ?? 0) > 2) aus.push(`Keine Station läuft — der Kunde liest „Als Nächstes: ${titel(jetzt.vorlage.schluessel)}“. Bitte den echten Stand setzen.`);
   // Gespeichert wird +1XXXXXXXXXX, das Portal zeigt sie lesbar (stationTelefonText) — gemeldet wird nur eine unvollständige Nummer.
   if (a.plus?.usTelefon && !/^1\d{10}$/.test(a.plus.usTelefon.replace(/\D/g, ""))) aus.push(`US-Telefonnummer unvollständig: ${a.plus.usTelefon}`);
   const doks = a.dokumente ?? [];

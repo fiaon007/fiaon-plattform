@@ -599,6 +599,12 @@ export async function globalScanHochladen(ref: string, idRoh: unknown, datei: { 
                        WHERE id = ${id} AND ref = ${ref} AND unterschrieben_am IS NULL RETURNING id`) as any[];
   if (!gesetzt) return nein(409, W.schonUnterschrieben);
   await verlaufSchreiben(ref, { art: "unterschrift", text: kunde ? W.verlauf(titel) : W.verlaufTeam(titel), sichtbar: true, von: kunde ? "kunde" : "fiaon", agentId: kunde ? null : (wer as any).team.id || null });
+  // E-544: Der Hinweis „liegt zur Unterschrift bereit“ endet mit dem Scan. „Eingereicht“ sagt erst das Team (Status „beantragt“ mit Tag).
+  if (d.pflicht_key === "irs_ss4") {
+    const heute = new Intl.DateTimeFormat(s === "en" ? "en-GB" : "de-DE", { timeZone: "Europe/Berlin", day: "numeric", month: "long", year: "numeric" }).format(new Date());
+    await sqlPool`UPDATE fiaon_global_schritte SET hinweis = ${s === "en" ? `Your signed application reached us on ${heute}. The next step is filing it with the US tax authority.` : `Ihr unterschriebener Antrag ist am ${heute} bei uns eingegangen. Der nächste Schritt ist die Einreichung bei der US-Steuerbehörde.`}, updated_at = NOW()
+                   WHERE ref = ${ref} AND schluessel = 'ein' AND status IN ('offen', 'in_arbeit')`.catch((e: unknown) => console.error(`[GLOBAL-AKTE] ${ref}: Hinweis an der Station EIN:`, e));
+  }
   // Die Aufgabe ans Team: beim SS-4 der Weg zurück an das Ablageteam unseres Registered-Agent-Partners.
   try {
     const { auftragFuerKunden } = await import("../routes/fiaon-betreiber-todo");

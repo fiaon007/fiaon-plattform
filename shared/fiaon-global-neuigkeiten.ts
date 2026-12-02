@@ -102,7 +102,7 @@ export function globalNeuigkeitenGrenze(e: { gesehenAm?: string | null; akteSeit
 // ── TEXTE ────────────────────────────────────────────────────────────────────
 // Kurz, gesiezt, ohne Partner- und Anbieternamen. Der Titel sagt WAS da ist, der Satz WO es liegt.
 const TX = {
-  telefon: { titel: { de: "Ihre US-Telefonnummer ist da", en: "Your US phone number is ready" }, satz: { de: "Ihre Gesellschaft ist ab sofort unter dieser Nummer erreichbar.", en: "Your company can now be reached on this number." }, gross: { de: "Ihre US-Nummer", en: "Your US number" } },
+  telefon: { titel: { de: "Ihre US-Telefonnummer ist da", en: "Your US phone number is ready" }, satz: { de: "Sie steht in Ihrem Portal unter „Nummer & Adressen“.", en: "You will find it in your portal under “Number & addresses”." }, gross: { de: "Ihre US-Nummer", en: "Your US number" } },
   adresse: { titel: { de: "Ihre US-Geschäftsadresse steht", en: "Your US business address is in place" }, satz: { de: "Die Anschrift Ihrer Gesellschaft in den USA — zum Kopieren bereit.", en: "Your company's address in the US — ready to copy." }, gross: { de: "US-Geschäftsadresse", en: "US business address" } },
   adresse_privat: { titel: { de: "Ihre private US-Adresse steht", en: "Your private US address is in place" }, satz: { de: "Zum Nachschlagen unter Nummer & Adressen.", en: "Find it under number & addresses." }, gross: { de: "Private US-Adresse", en: "Private US address" } },
   agent: { titel: { de: "Ihre Anschrift für Behördenpost steht", en: "Your address for official mail is in place" }, satz: { de: "Hier nimmt der Registered Agent amtliche Post für Ihre Gesellschaft entgegen.", en: "This is where the registered agent receives official mail for your company." }, gross: { de: "Anschrift des Registered Agent", en: "Registered agent address" } },
@@ -114,6 +114,8 @@ const TX = {
   itinBescheid: { titel: { de: "Ihr ITIN-Bescheid liegt bereit", en: "Your ITIN notice is ready" }, satz: { de: "Der Bescheid der US-Steuerbehörde — sicher in Ihrem Tresor.", en: "The notice from the US tax authority — safely stored in your vault." } },
   duns: { titel: { de: "Ihre D-U-N-S-Nummer ist da", en: "Your D-U-N-S number has arrived" }, satz: { de: "Die Nummer Ihrer Gesellschaft im Firmenverzeichnis.", en: "Your company's number in the business directory." }, gross: { de: "D-U-N-S-Nummer", en: "D-U-N-S number" } },
   konto: { titel: { de: "Ihr US-Geschäftskonto ist eröffnet", en: "Your US business account is open" }, satz: { de: "Den Stand von Konto und Karten sehen Sie unter Banken & Kapital.", en: "See your account and cards under banks & capital." } },
+  // E-544: schon unterschrieben — „liegt bereit“ las sich wie eine offene Aufgabe.
+  operatingFertig: { titel: { de: "Ihr Gesellschaftsvertrag ist unterschrieben", en: "Your operating agreement is signed" }, satz: { de: "Die unterschriebene Fassung liegt in Ihrem Tresor.", en: "The signed version is in your vault." } },
   operating: { titel: { de: "Ihr Gesellschaftsvertrag liegt bereit", en: "Your operating agreement is ready" }, satz: { de: "Das Operating Agreement Ihrer LLC — sicher in Ihrem Tresor.", en: "Your LLC's operating agreement — safely stored in your vault." } },
   erledigt: { titel: (x: string) => ({ de: `Erledigt: ${x}`, en: `Done: ${x}` }) },
   beantragt: { titel: (x: string) => ({ de: `Beantragt: ${x}`, en: `Applied for: ${x}` }), satz: { de: "Die Stelle entscheidet in eigener Frist — Sie sehen jeden Stand auf Ihrem Weg.", en: "The authority decides on its own timeline — you will see every update on your path." } },
@@ -142,7 +144,7 @@ const ALLTAG: Record<string, Paar> = {
   konto: { de: "US-Bankkonto", en: "US bank account" },
   duns: { de: "Eintrag im Firmenverzeichnis", en: "Business directory listing" },
   karte_1: { de: "Erste Firmenkarte", en: "First business card" },
-  kartenleiter: { de: "Weitere Firmenkarten", en: "Further business cards" },
+  kartenleiter: { de: "Weitere Karten", en: "Further cards" },
   kreditrahmen: { de: "Kreditrahmen", en: "Credit line" },
 };
 
@@ -208,6 +210,10 @@ export function globalNeuigkeitenBauen(q: NeuigkeitenQuelle, s: BereichSprache, 
     else alt.n.am = am;
   };
 
+  // E-544: Ist die Station inzwischen erledigt, ist „Beantragt: …“ keine Neuigkeit mehr (stand neben „Ihre EIN ist da“).
+  const erledigt = new Set(q.verlauf.filter((v) => v.art === "schritt").map((v) => schrittErkennen(v.text)).filter((e) => e?.stand === "erledigt").map((e) => e!.schluessel));
+  if (p.ein) erledigt.add("ein");
+
   // Werte-Neuigkeiten: Titel, Satz, Ziel und (wenn vorhanden) der Wert groß.
   const wertNeuigkeit = (thema: string, am: string): Omit<GlobalNeuigkeit, "id"> | null => {
     switch (thema) {
@@ -221,15 +227,12 @@ export function globalNeuigkeitenBauen(q: NeuigkeitenQuelle, s: BereichSprache, 
       case "itin": return { art: "itin", titel: t(TX.itin.titel, s), satz: t(TX.itin.satz, s), ziel: "gesellschaft", am };
       case "duns": return { art: "duns", titel: t(TX.duns.titel, s), satz: t(TX.duns.satz, s), ziel: "gesellschaft", am, ...(p.duns ? { gross: { titel: t(TX.duns.gross, s), wert: p.duns } } : {}) };
       case "konto": return { art: "konto", titel: t(TX.konto.titel, s), satz: t(TX.konto.satz, s), ziel: "kapital", am };
-      case "operating": return { art: "dokument", titel: t(TX.operating.titel, s), satz: t(TX.operating.satz, s), ziel: "tresor", am };
+      case "operating": { const x = erledigt.has("operating_agreement") ? TX.operatingFertig : TX.operating; return { art: "dokument", titel: t(x.titel, s), satz: t(x.satz, s), ziel: "tresor", am }; }
       default: return null;
     }
   };
 
   // 1 · VERLAUF (nur sichtbare Zeilen)
-  // E-544: Ist die Station inzwischen erledigt, ist „Beantragt: …“ keine Neuigkeit mehr (stand neben „Ihre EIN ist da“).
-  const erledigt = new Set(q.verlauf.filter((v) => v.art === "schritt").map((v) => schrittErkennen(v.text)).filter((e) => e?.stand === "erledigt").map((e) => e!.schluessel));
-  if (p.ein) erledigt.add("ein");
   for (const v of q.verlauf) {
     if (!neu(v.am)) continue;
     if (v.art === "station") {
@@ -299,7 +302,7 @@ export function globalNeuigkeitenBauen(q: NeuigkeitenQuelle, s: BereichSprache, 
     if (d.art === "gruendungsurkunde") { dazu("urkunde", 25, { art: "urkunde", titel: t(TX.urkunde.titel, s), satz: t(TX.urkunde.satz, s), ziel: "tresor", am: d.am }); continue; }
     if (d.art === "ein_brief") { dazu("ein", 15, { art: "ein", titel: t(TX.einBrief.titel, s), satz: t(TX.einBrief.satz, s), ziel: "tresor", am: d.am }); continue; }
     if (d.art === "itin_bescheid") { dazu("itin", 15, { art: "itin", titel: t(TX.itinBescheid.titel, s), satz: t(TX.itinBescheid.satz, s), ziel: "tresor", am: d.am }); continue; }
-    if (d.art === "operating_agreement") { dazu("operating", 25, { art: "dokument", titel: t(TX.operating.titel, s), satz: t(TX.operating.satz, s), ziel: "tresor", am: d.am }); continue; }
+    if (d.art === "operating_agreement") { const n = wertNeuigkeit("operating", d.am); if (n) dazu("operating", 25, n); continue; }
     // Sonst: der Titel aus dem Tresor (den sieht der Kunde dort ohnehin), wenn er sauber ist — sonst die Art.
     sonstige.push({ titel: d.titel && globalNeuigkeitSatzSauber(d.titel) ? kurz(d.titel, 80) : globalDokumentArtText(d.art, s), am: d.am });
   }

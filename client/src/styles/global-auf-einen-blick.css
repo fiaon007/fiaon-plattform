@@ -1,0 +1,197 @@
+/* ═══════════════════════════════════════════════════════════════════════════
+   FIAON GLOBAL — „AUF EINEN BLICK“ (E-542, 02.12.2026; Kacheln aus E-442, 27./28.10.2026)
+
+   Stile zu client/src/components/site/global/AufEinenBlick.tsx. Vorher lag das in global-hero-glas.css zusammen mit der
+   Glas-Bühne (Zahl, Tipp-Zeile, Pillen) — die Bühne ist durch den Hero „Die Überfahrt“ ersetzt, ihre Regeln sind hier nicht
+   mehr; alles, was zu den Kacheln gehört, ist umgezogen und veredelt.
+
+   Aufbau: Überschrift in der Mitte (wie beim zweiten Akt darüber) · drei gleich hohe Kacheln aus Milchglas · jede Fußnote unter
+   ihrer Kachel · darunter die vier Antworten als eine Glasfläche, am Rechner zwei mal zwei. Alles auf demselben Raster wie die
+   Abschnitte davor und danach (1136 px). Grundwerte aus global-tokens.css: nichts unter 13 px außer Augenzeilen (12 px).
+   Bewegung: startet einmal beim Hineinscrollen (data-an), Kacheln 0,15 s versetzt; danach nur der Ring um das Foto.
+   Glas-Regel E-346: Deckkraft und backdrop-filter sitzen am selben Element (.hg-widget, .hg-blick-fragen).
+   ═══════════════════════════════════════════════════════════════════════════ */
+.hg-blick {
+  --ap: var(--g-schrift);
+  --kurve: var(--g-kurve-aus);
+  --feder: cubic-bezier(.34, 1.45, .64, 1);
+  position: relative; display: flex; flex-direction: column; align-items: center;
+  padding: clamp(0px, 2vw, 24px) var(--g-rand) clamp(32px, 5vw, 72px);
+  color: var(--g-tinte); font-family: var(--ap); -webkit-font-smoothing: antialiased;
+}
+html .fg.fg .hg-blick .hg-blick-titel {
+  margin: 0 0 clamp(32px, 4vw, 60px); font: var(--g-w-duenn) clamp(36px, 4.3vw, 62px)/1.06 var(--ap); letter-spacing: -.028em;
+  color: var(--g-tinte); text-align: center; text-wrap: balance;
+}
+/* Für Vorleseprogramme und Suchmaschinen: die ruhige Fassung einer Zeile. */
+.hg-sr { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+
+/* ── Die drei Kacheln ─────────────────────────────────────────────────────── */
+.hg-widgets { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 16px; width: 100%; max-width: calc(var(--g-breite) - 2 * var(--g-rand)); margin: 0 auto; text-align: left; }
+.hg-widget {
+  position: relative; display: flex; flex-direction: column; min-width: 0; min-height: 408px; padding: 28px 28px 26px; border-radius: var(--g-r-flaeche); color: var(--g-tinte);
+  background: rgba(255, 255, 255, .64); border: 1px solid rgba(255, 255, 255, .95);
+  box-shadow: inset 0 1px 0 #fff, 0 26px 56px -36px rgba(18, 40, 74, .42);
+  -webkit-backdrop-filter: blur(24px) saturate(170%); backdrop-filter: blur(24px) saturate(170%);
+}
+.hg-w-auge { font: var(--g-w-fest) var(--g-t-auge)/1.3 var(--ap); letter-spacing: .16em; text-transform: uppercase; color: var(--g-handlung); }
+.hg-w-auge sup { font-size: .8em; margin-left: 2px; letter-spacing: 0; }
+.hg-widget small { display: block; font: var(--g-w-text) var(--g-t-klein)/1.5 var(--ap); color: var(--g-leise); }
+/* Der Inhalt steht unten — so schließen die drei Kacheln auf einer Linie ab. */
+.hg-widget .hg-w-unten, .hg-widget .hg-w-zeile { margin-top: auto; }
+.hg-blick .fd-wort { white-space: nowrap; }
+
+/* Ihr Kapitalrahmen: die Spanne groß und dünn, darunter eine feine Skala (Schmuck) */
+.hg-w-kapital b { display: block; font: var(--g-w-duenn) clamp(34px, 3.1vw, 44px)/1.06 var(--ap); letter-spacing: -.034em; color: var(--g-tinte); font-variant-numeric: lining-nums; text-wrap: balance; }
+.hg-w-kapital small { text-wrap: balance; } /* kein einzelnes „Miami.“ in der letzten Zeile (Handy) */
+.hg-w-spanne { position: relative; display: block; height: 9px; margin: 22px 0 18px; }
+.hg-w-spanne::before { content: ""; position: absolute; left: 0; right: 0; top: 4px; height: 1px; background: linear-gradient(90deg, var(--g-licht), rgba(40, 141, 250, .25)); transform-origin: left center; }
+.hg-w-spanne::after {
+  content: ""; position: absolute; inset: 0;
+  background: radial-gradient(circle, var(--g-licht) 0 3px, transparent 3.6px) 0 50% / 9px 9px no-repeat, radial-gradient(circle, #fff 0 2.4px, var(--g-licht) 2.9px 3.6px, transparent 4.2px) 100% 50% / 9px 9px no-repeat;
+}
+.hg-w-chip { display: inline-flex; align-items: center; gap: 8px; width: fit-content; margin-top: 16px; padding: 8px 13px; border-radius: var(--g-r-pille);
+  background: rgba(40, 141, 250, .09); border: 1px solid rgba(40, 141, 250, .16); font: var(--g-w-text) var(--g-t-fein)/1 var(--ap); color: #12284a; }
+.hg-w-chip::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: #22c47a; box-shadow: 0 0 0 3px rgba(34, 196, 122, .16); }
+.hg-w-chip sup { font-size: .75em; margin-left: -4px; }
+
+/* ── „Ihr Team“ (Justin 28.10.): das Foto groß mit feinem Ring, die Zeilen übereinander — wechselt alle 2,4 s ── */
+.hg-w-foto { display: flex; align-items: center; gap: 30px; margin: 20px 0 22px -6px; }
+.hg-w-bild { position: relative; flex: 0 0 auto; width: 176px; height: 176px; }
+/* Die nächsten drei, klein in einer Reihe: Mit jedem Wechsel rücken sie auf, der Erste geht ins große Foto. */
+.hg-w-reihe { --schritt: 62px; position: relative; flex: 0 0 auto; width: 48px; height: 172px; }
+.hg-w-reihe img { position: absolute; left: 0; top: 0; width: 48px; height: 48px; border-radius: 50%; object-fit: cover; border: 2px solid #fff; box-shadow: 0 8px 18px -10px rgba(18, 40, 74, .5);
+  transition: transform .9s var(--kurve), opacity .5s ease; }
+.hg-w-reihe img[data-platz="1"] { transform: translate3d(0, 0, 0); opacity: 1; }
+.hg-w-reihe img[data-platz="2"] { transform: translate3d(0, var(--schritt), 0); opacity: .8; }
+.hg-w-reihe img[data-platz="3"] { transform: translate3d(0, calc(var(--schritt) * 2), 0); opacity: .55; }
+.hg-w-reihe img[data-platz="4"] { transform: translate3d(0, calc(var(--schritt) * 2.7), 0) scale(.7); opacity: 0; }
+.hg-w-reihe img[data-platz="0"] { transform: translate3d(-84px, var(--schritt), 0) scale(1.9); opacity: 0; }
+/* Das Foto ist zugleich der Knopf „Wechsel anhalten / fortsetzen“ (WCAG 2.2.2) — ein kleines Zeichen unten rechts. */
+button.hg-w-bild { display: block; padding: 0; border: 0; border-radius: 50%; background: none; color: inherit; font: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.hg-w-halt { position: absolute; right: 12px; bottom: 12px; z-index: 2; width: 30px; height: 30px; display: grid; place-items: center; border-radius: 50%; color: var(--g-handlung);
+  background: rgba(255, 255, 255, .94); box-shadow: 0 6px 14px -6px rgba(18, 40, 74, .5), inset 0 0 0 1px rgba(40, 141, 250, .18); opacity: 0; transform: scale(.8);
+  transition: opacity .25s ease, transform .35s var(--feder); }
+.hg-w-halt svg { width: 14px; height: 14px; }
+.hg-w-halt path { fill: currentColor; stroke: currentColor; stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round; }
+button.hg-w-bild:hover .hg-w-halt, button.hg-w-bild:focus-visible .hg-w-halt, .hg-w-team[data-angehalten] .hg-w-halt { opacity: 1; transform: none; }
+@media (hover: none) { .hg-w-halt { opacity: 1; transform: none; } }
+.hg-w-team[data-angehalten] .hg-w-ring .lauf { opacity: .5; }
+/* Runder Fokusring für die runden Knöpfe (der allgemeine Ring hat 6 px Ecken). */
+html .fg.fg button.hg-w-bild:focus-visible, html .fg.fg .hg-w-knopf:focus-visible { border-radius: 50%; }
+.hg-w-bild img { position: absolute; inset: 6px; width: calc(100% - 12px); height: calc(100% - 12px); border-radius: 50%; object-fit: cover; border: 3px solid #fff;
+  box-shadow: 0 18px 36px -20px rgba(18, 40, 74, .55); opacity: 0; transform: scale(.94); transition: opacity .45s ease, transform .9s var(--kurve); }
+/* Das neue Foto kommt einen Hauch später als das alte geht — kein Doppelbild in der Mitte. */
+.hg-w-bild img.an { opacity: 1; transform: none; transition-delay: .12s; }
+.hg-w-bild img.weg { opacity: 0; transform: scale(1.05); }
+.hg-w-ring { position: absolute; inset: 0; width: 100%; height: 100%; transform: rotate(-90deg); pointer-events: none; overflow: visible; }
+.hg-w-ring circle { fill: none; stroke-width: 1.6; }
+.hg-w-ring .spur { stroke: rgba(40, 141, 250, .16); }
+.hg-w-ring .lauf { stroke: var(--g-licht); stroke-linecap: round; stroke-dasharray: 100; stroke-dashoffset: 100; filter: drop-shadow(0 0 3px rgba(40, 141, 250, .45));
+  animation: hg-ring var(--takt, 2400ms) linear forwards; }
+.hg-w-team[data-lauf="0"] .hg-w-ring .lauf { animation-play-state: paused; }
+@keyframes hg-ring { to { stroke-dashoffset: 0; } }
+.hg-w-zeile { display: flex; align-items: flex-end; gap: 16px; }
+.hg-w-wer { flex: 1; min-width: 0; }
+.hg-w-stapel { display: grid; }
+.hg-w-eintrag { grid-area: 1 / 1; align-self: end; min-width: 0; opacity: 0; transform: translate3d(0, 10px, 0); filter: blur(3px);
+  transition: opacity .45s ease, transform .8s var(--kurve), filter .45s ease; }
+.hg-w-eintrag.an { opacity: 1; transform: none; filter: none; transition-delay: .1s; }
+.hg-w-eintrag.weg { transform: translate3d(0, -10px, 0); transition-delay: 0s; }
+/* Unsichtbare Einträge und Fotos fangen keine Klicks und keine Markierung (sonst markierte ein Doppelklick „Hermann“). */
+.hg-w-eintrag:not(.an), .hg-w-bild img:not(.an) { pointer-events: none; -webkit-user-select: none; user-select: none; }
+/* Namen dürfen umbrechen (Gegenprüfung 28.10.) — der Stapel hält die Höhe. */
+.hg-w-person b { display: block; margin-bottom: 4px; font: var(--g-w-text) clamp(19px, 1.5vw, 21px)/1.2 var(--ap); letter-spacing: -.012em; color: var(--g-tinte); text-wrap: balance; }
+.hg-widget small.hg-w-ki { margin-top: 3px; font-size: var(--g-t-fein); }
+.hg-w-knopf { flex: 0 0 auto; width: 48px; height: 48px; border-radius: 50%; display: grid; place-items: center; padding: 0;
+  background: linear-gradient(180deg, #3a8bff 0%, #1d5fe6 100%); border: 1px solid transparent; color: #fff; cursor: pointer;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .32), 0 10px 20px -12px rgba(29, 78, 216, .75);
+  transition: transform .5s var(--feder), box-shadow .3s; }
+.hg-w-knopf:hover { transform: scale(1.06); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .32), 0 14px 26px -12px rgba(29, 78, 216, .85); }
+.hg-w-knopf svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+
+/* Ihr Vertrag: drei Tatsachen an Haarlinien */
+.hg-w-vertrag ul { list-style: none; margin-bottom: 0; padding: 0; }
+.hg-w-vertrag li { display: flex; gap: 12px; align-items: flex-start; padding: 18px 0; border-top: 1px solid var(--g-linie); font: var(--g-w-text) 15px/1.5 var(--ap); color: var(--g-text); text-wrap: balance; }
+.hg-w-vertrag li:last-child { padding-bottom: 2px; }
+.hg-w-vertrag li::before { content: ""; flex: 0 0 auto; width: 5px; height: 5px; margin-top: 9px; border-radius: 50%; background: var(--g-licht); }
+.hg-w-vertrag a { color: #12284a; text-decoration: underline; text-underline-offset: 3px; text-decoration-color: rgba(18, 40, 74, .35); }
+.hg-w-vertrag a:hover { text-decoration-color: currentColor; }
+
+/* Jede Fußnote steht unter ihrer Kachel, auf deren Textkante. */
+.hg-blick .hg-fussnote { margin: 0; padding: 16px 28px 0 29px; font: var(--g-w-text) var(--g-t-fein)/1.55 var(--ap); color: var(--g-leise); text-align: left; text-wrap: pretty; }
+.hg-fussnote sup { font-size: .75em; }
+@media (min-width: 921px) {
+  .hg-widget { grid-row: 1; }
+  .hg-w-kapital { grid-column: 1; } .hg-w-person { grid-column: 2; } .hg-w-vertrag { grid-column: 3; }
+  .hg-fussnote { grid-row: 2; }
+  .hg-fussnote-kapital { grid-column: 1; } .hg-fussnote-team { grid-column: 2; }
+}
+/* Ziel des Winkels und der Verweise: bekommt den Fokus (tabIndex -1), zeigt aber keinen Rahmen um den ganzen Abschnitt. */
+html .fg.fg .hg-blick:focus, html .fg.fg .hg-blick:focus-visible, html .dk .hg-blick:focus-visible, .hg-blick:focus { outline: none; }
+
+/* ── Die vier Antworten: eine Glasfläche, am Rechner zwei mal zwei ─────────── */
+.hg-blick-fragen {
+  width: 100%; max-width: calc(var(--g-breite) - 2 * var(--g-rand)); margin: clamp(28px, 3.2vw, 44px) auto 0; padding: clamp(28px, 3.4vw, 48px) clamp(22px, 3.4vw, 48px);
+  border-radius: var(--g-r-flaeche); text-align: left;
+  background: rgba(255, 255, 255, .6); border: 1px solid rgba(255, 255, 255, .95);
+  box-shadow: inset 0 1px 0 #fff, 0 34px 72px -44px rgba(18, 40, 74, .45);
+  -webkit-backdrop-filter: blur(26px) saturate(170%); backdrop-filter: blur(26px) saturate(170%);
+}
+.fg .hg-blick-fragen .vk-blick { display: block; }
+.fg .hg-blick-fragen .vk-blick-liste { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: clamp(32px, 5vw, 72px); }
+.fg .hg-blick-fragen .vk-blick-liste::before { display: none; }
+.fg .hg-blick-fragen .vk-blick-liste > div { display: block; padding: 0 0 clamp(28px, 3vw, 40px); border-bottom: 0; }
+.fg .hg-blick-fragen .vk-blick-liste > div:nth-child(n + 3) { padding: clamp(28px, 3vw, 40px) 0 0; border-top: 1px solid var(--g-linie); }
+.fg .hg-blick-fragen .vk-blick-liste dt { font: var(--g-w-leicht) clamp(20px, 1.7vw, 24px)/1.25 var(--ap); letter-spacing: -.018em; }
+.fg .hg-blick-fragen .vk-blick-liste dd { margin-top: 12px; font: var(--g-w-text) 16px/1.65 var(--ap); }
+
+/* ── Auftritt: wie Apples gestaffelter Auftritt — 30 px tiefer, dann hoch, je Kachel 0,15 s später ── */
+.hg-blick[data-an="0"] :is(.hg-blick-titel, .hg-widget, .hg-fussnote, .hg-blick-fragen) { opacity: 0; transform: translateY(30px); }
+.hg-blick[data-an="1"] .hg-blick-titel { animation: hg-hoch .9s var(--kurve) backwards; }
+.hg-blick[data-an="1"] .hg-widget { animation: hg-hoch .9s var(--kurve) calc(.1s + var(--i, 0) * .15s) backwards; }
+.hg-blick[data-an="1"] .hg-fussnote { animation: hg-hoch .9s var(--kurve) .5s backwards; }
+.hg-blick[data-an="1"] .hg-blick-fragen { animation: hg-hoch 1s var(--kurve) .62s backwards; }
+.hg-blick[data-an="0"] .hg-w-spanne::before { transform: scaleX(0); }
+.hg-blick[data-an="1"] .hg-w-spanne::before { animation: hg-spanne var(--g-dauer-5) var(--g-kurve-weg) .5s backwards; }
+@keyframes hg-hoch { from { opacity: 0; transform: translateY(30px); } to { opacity: 1; transform: none; } }
+@keyframes hg-spanne { from { transform: scaleX(0); } }
+
+/* ── Tablet und Telefon: Kacheln untereinander, jede mit ihrer Fußnote ─────── */
+@media (max-width: 920px) {
+  .hg-widgets { grid-template-columns: minmax(0, 1fr); max-width: 560px; }
+  .hg-widget { min-height: 0; margin-top: 12px; }
+  .hg-widget:first-child { margin-top: 0; }
+  .hg-widget .hg-w-unten { margin-top: 28px; }
+  .hg-widget.hg-w-vertrag .hg-w-unten { margin-top: 18px; }
+  .hg-widget .hg-w-zeile { margin-top: 0; }
+  .hg-blick .hg-fussnote { padding: 12px 8px 12px; }
+  .hg-blick-fragen { max-width: 560px; }
+  .fg .hg-blick-fragen .vk-blick-liste { grid-template-columns: minmax(0, 1fr); }
+  .fg .hg-blick-fragen .vk-blick-liste > div, .fg .hg-blick-fragen .vk-blick-liste > div:nth-child(n + 3) { padding: 24px 0; border-top: 1px solid var(--g-linie); }
+  .fg .hg-blick-fragen .vk-blick-liste > div:first-child { padding-top: 0; border-top: 0; }
+  .fg .hg-blick-fragen .vk-blick-liste > div:last-child { padding-bottom: 0; }
+}
+@media (max-width: 720px) {
+  /* Am Telefon ohne Unschärfe (dichtes Glas) — sonst ruckelt das Scrollen. */
+  .hg-widget { padding: 22px 22px 20px; border-radius: 24px; -webkit-backdrop-filter: none; backdrop-filter: none; background: rgba(255, 255, 255, .84); }
+  .hg-w-foto { margin: 18px 0 18px -6px; gap: 34px; }
+  .hg-w-bild { width: 148px; height: 148px; }
+  .hg-w-reihe { --schritt: 52px; width: 42px; height: 146px; }
+  .hg-w-reihe img { width: 42px; height: 42px; }
+  .hg-w-kapital b { font-size: clamp(34px, 10vw, 40px); }
+  .hg-w-vertrag li { padding: 14px 0; }
+  .hg-blick-fragen { border-radius: 24px; padding: 24px 22px; margin-top: 20px; -webkit-backdrop-filter: none; backdrop-filter: none; background: rgba(255, 255, 255, .84); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hg-blick * { animation: none !important; transition: none !important; }
+  .hg-blick[data-an] :is(.hg-blick-titel, .hg-widget, .hg-fussnote, .hg-blick-fragen) { opacity: 1; transform: none; }
+  .hg-blick[data-an] .hg-w-spanne::before { transform: none; }
+}
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .hg-widget, .hg-blick-fragen { background: rgba(255, 255, 255, .92); }
+}
+/* Drucken: der Abschnitt steht, auch wenn noch nicht gescrollt wurde (Gegenprüfung 28.10.). */
+@media print {
+  .hg-blick[data-an] :is(.hg-blick-titel, .hg-widget, .hg-fussnote, .hg-blick-fragen) { opacity: 1 !important; transform: none !important; animation: none !important; }
+}

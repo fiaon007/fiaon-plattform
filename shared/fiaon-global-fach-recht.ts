@@ -732,7 +732,7 @@ export const FACH_RECHT_KAPITEL: FachKapitel[] = [
         titel: "Warum Banken so genau fragen",
         absaetze: [
           "US-Banken sind gesetzlich verpflichtet, ihre Kunden zu identifizieren (Know Your Customer). Für Gesellschaften verlangt die Customer-Due-Diligence-Regel zusätzlich Angaben zu den wirtschaftlich Berechtigten: zu jeder Person, der ein Viertel oder mehr gehört, und zu einer Person, die die Gesellschaft maßgeblich steuert (31 CFR 1010.230). Bei Ihrer Ein-Personen-LLC sind das in der Regel Sie.",
-          "Über Konto, Karte und Kreditlinie entscheidet allein das jeweilige Institut. Vollständige und stimmige Unterlagen verkürzen aber Rückfragen und vermeiden unnötige Verzögerungen.",
+          "Vollständige und stimmige Unterlagen verkürzen Rückfragen und vermeiden unnötige Verzögerungen.",
         ],
       },
       {

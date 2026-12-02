@@ -169,7 +169,11 @@ for (const { datei, s: e } of englisch) {
 // Business-Seiten GLOBAL_FUSS_WOERTER.en (bis heute JSX in GlobalFuss.tsx) und das Band der Jahresbetreuung
 // GLOBAL_JAHRESBETREUUNG.en — dieselben schärferen Regeln wie die Unterseiten (die VIP-Zahl darf „up to" tragen).
 {
-  const { GLOBAL_WOERTER, GLOBAL_GESPRAECH_WOERTER, GLOBAL_FUSS_WOERTER, GLOBAL_FILM_WOERTER, GLOBAL_BUEHNE_WOERTER } = await import("../client/src/i18n/global");
+  const { GLOBAL_WOERTER, GLOBAL_GESPRAECH_WOERTER, GLOBAL_FUSS_WOERTER, GLOBAL_FILM_WOERTER, GLOBAL_BUEHNE_WOERTER, GLOBAL_START_WOERTER } = await import("../client/src/i18n/global");
+  // E-542 (01.12.2026): der Hero „Die Überfahrt“ und der zweite Akt (VERKAUF_TEXTE.en.buehne/akt), die Wörter der Urkunde und
+  // der Karte — und die Prüflücke: das Startseiten-Wörterbuch (GLOBAL_START_WOERTER.en aus global.ts) las hier bis heute niemand.
+  const { VERKAUF_TEXTE } = await import("../shared/fiaon-global-verkauf");
+  const { URKUNDE_WOERTER, SIEGEL_TEXTE, KARTEN_WOERTER, UEBERFAHRT_STAATEN_REIHE } = await import("../shared/fiaon-global-ueberfahrt");
   const { GLOBAL_JAHRESBETREUUNG } = await import("../shared/fiaon-global");
   const sammle = (wert: unknown, pfad: string, aus: [string, string][]) => {
     if (typeof wert === "string") { if (wert.trim()) aus.push([pfad, wert]); return; }
@@ -184,6 +188,9 @@ for (const { datei, s: e } of englisch) {
   // 09.10.2026: Vorführraum (E-313) und die Bühne (Hero „Your engagement“, Sektion „From Europe to Miami“).
   sammle(GLOBAL_FILM_WOERTER.en, "i18n/global#film.en", startseite);
   sammle(GLOBAL_BUEHNE_WOERTER.en, "i18n/global#buehne.en", startseite);
+  sammle(GLOBAL_START_WOERTER.en, "i18n/global#start.en", startseite);
+  sammle({ buehne: VERKAUF_TEXTE.en.buehne, akt: VERKAUF_TEXTE.en.akt }, "verkauf.en#hero", startseite);
+  sammle({ urkunde: URKUNDE_WOERTER.en, siegel: SIEGEL_TEXTE.en, karte: KARTEN_WOERTER.en, staaten: UEBERFAHRT_STAATEN_REIHE.map((x) => ({ name: x.name, kopf: x.kopf.en, titel: x.titel.en, feld: x.feld.en })) }, "ueberfahrt.en", startseite);
   const j = GLOBAL_JAHRESBETREUUNG.en;
   sammle({ kurzLeistungen: j.kurzLeistungen, bandSatz: j.bandSatz, zeitleiste: j.zeitleiste, bandBedingung: j.bandBedingung }, "fiaon-global/jahresbetreuung.en", startseite);
   for (const [p, t] of startseite) {

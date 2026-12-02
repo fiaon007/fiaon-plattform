@@ -46,7 +46,7 @@ import {
 /** Date of first publication (E-439). */
 const S = "2026-10-27";
 /** Date of the last change in substance (E-510, language guide). */
-const STAND = "2026-11-13";
+const STAND = "2026-12-02";
 const KAPITAL_FREI = `${GLOBAL_KAPITAL_FREI.en.satz} ${GLOBAL_KAPITAL_FREI.en.steuer}`;
 const P = EIN_PRODUKT.en;
 /** Step 2 of the fixed narrative (language guide 2.3) — sentence and “your part” from the one source. */
@@ -107,7 +107,7 @@ export const SEITE: GlobalSeite = {
     ["Structure", "LLC, corporation or a subsidiary of your GmbH, AG or holding company"],
     ["Tax", "The place of management counts; notification under section 138 AO"],
     ["US filings", "Form 5472 every year, BE-13 once on formation"],
-    ["Financing", "In sequence: account, business credit cards, revenue, bank loan. Each institution makes its own decision."],
+    ["Financing", "In sequence: account, business credit cards, revenue, bank loan."],
     ["Costs", "State fees, registered agent, annual US filing and trademark — with source and date"],
   ],
   kurz: "A US market entry runs in ten steps, from the plan through formation to financing. Structure and state are settled before formation: LLC, corporation or a subsidiary of your own GmbH. A US company managed from your country of residence remains taxable there. In the US, annual filings such as Form 5472 apply, plus a one-off BE-13 filing with the statistics agency BEA.",
@@ -117,7 +117,7 @@ export const SEITE: GlobalSeite = {
       absaetze: [
         "The first question before a US market entry: what is to happen in the US? The options include sales from Europe to US customers, purchasing or a warehouse in the US, and projects on American construction sites. A team of your own or bringing in investors may also be part of the plan. Each answer leads to a different structure and to different duties. Anyone who wants to build a business in the US therefore starts with a description of the plan and with figures for the first financial years.",
         "The second question: who manages the company, and from where? Under German law, a corporation is subject to unlimited tax liability if its place of management is in Germany (section 1 of the German Corporate Income Tax Act, KStG). The place of management is the centre of its top-level business management (section 10 of the German Fiscal Code, AO). A US company managed from Munich or Hamburg is therefore taxable in Germany as well. You settle this question before formation. Austria and Switzerland likewise link tax liability to the registered office or the place of management. The provisions are section 1(2) of the Austrian Corporate Income Tax Act 1988 (KStG 1988) and Art. 50 of the Federal Direct Tax Act (DBG).",
-        "The third question: where do the funds come from, and when? A new US company has no credit history. Account, business credit cards and loans therefore come into consideration one after another. Each institution decides on every application. Anyone who plans for this finances the first months from their own funds or from the parent company. In parallel, the company builds its creditworthiness in the US.",
+        "The third question: where do the funds come from, and when? A new US company has no credit history. Account, business credit cards and loans therefore come into consideration one after another. Anyone who plans for this finances the first months from their own funds or from the parent company. In parallel, the company builds its creditworthiness in the US.",
         "The US government’s point of contact for foreign investors is SelectUSA, a programme of the US Department of Commerce. Through SelectUSA you also reach the economic development organisations of the states and regions. The Committee on Foreign Investment in the United States (CFIUS) reviews certain investments in US businesses and certain real estate transactions by foreign persons. It is chaired by the US Department of the Treasury; the test is the effect on national security. Whether a purchase or an investment falls within its scope is a legal question for a lawyer.",
       ],
     },
@@ -128,13 +128,13 @@ export const SEITE: GlobalSeite = {
         { titel: "The plan", dauer: "before formation", text: "You settle what is to happen in the US, who manages the company and what funds it needs — for both countries." },
         { titel: "Structure", dauer: "before formation", text: "The options are an LLC, a corporation or a subsidiary of your GmbH, AG or holding company. The choice determines liability, tax and filings." },
         { titel: "State", dauer: "before formation", text: "What counts is where the business is done, the costs and the law of the state. A company that becomes active in a second state needs authority to do business there." },
-        { titel: "Formation", dauer: "start", text: "You file the formation with the state and appoint a registered agent with an address in the state; the agent receives official post. A lawyer drafts the company agreement: the LLC’s operating agreement or the bylaws. Registration is decided by the state." },
-        { titel: "Tax numbers", dauer: "with formation", text: "The EIN is the company’s tax number; the account and the filings require it. Where needed, the ITIN is added, your personal US tax number (Form W-7). Both are decided by the US tax authority, the IRS." },
-        { titel: "Account and payment routes", dauer: "after the EIN", text: "The company applies for a business account with a US institution and sets up the payment routes for its US customers. The institution decides on the account." },
+        { titel: "Formation", dauer: "start", text: "You file the formation with the state and appoint a registered agent with an address in the state; the agent receives official post. A lawyer drafts the company agreement: the LLC’s operating agreement or the bylaws. The state registers the company." },
+        { titel: "Tax numbers", dauer: "with formation", text: "The EIN is the company’s tax number; the account and the filings require it. Where needed, the ITIN is added, your personal US tax number (Form W-7). Both are issued by the US tax authority, the IRS." },
+        { titel: "Account and payment routes", dauer: "after the EIN", text: "The company applies for a business account with a US institution and sets up the payment routes for its US customers." },
         { titel: "Contracts and trademark", dauer: "before the first sale", text: "Contracts follow US law, including those with your own GmbH. Your trademark is protected by registration with the US trademark office, the USPTO." },
         { titel: "Staff", dauer: "with the first hire", text: "The employer verifies work authorisation, withholds and pays over payroll tax, and generally reports to the IRS every quarter." },
         { titel: "Tax and filings", dauer: "every year", text: "In the US: Form 5472, tax return and state fee, plus the one-off BE-13 filing. In Germany: the notification under section 138 AO and your tax return." },
-        { titel: "Financing", dauer: "ongoing", text: "First the account and business credit cards, then supplier accounts and revenue, later a bank loan with collateral. Every financing decision rests with the lender." },
+        { titel: "Financing", dauer: "ongoing", text: "First the account and business credit cards, then supplier accounts and revenue, later a bank loan with collateral." },
       ],
     },
     {
@@ -149,7 +149,7 @@ export const SEITE: GlobalSeite = {
     {
       typ: "text", id: "konto", h2: "US business account and payment routes",
       absaetze: [
-        `A business account requires the EIN; the IRS issues it without a fee. For an LLC’s account, US institutions generally ask for the formation document, the EIN confirmation and the operating agreement. They also ask for the passports of all members holding ${SCHWELLEN_EN.eigentuemer} or more and of the person who controls the company. In addition, the institutions ask for a clear description of the business with the expected payment flows. Under US law, they must identify and verify the beneficial owners (31 CFR 1010.230). These are every holder of at least ${SCHWELLEN_EN.eigentuemer} and one person who controls the company. Whether an account is opened is for each institution to decide.`,
+        `A business account requires the EIN; the IRS issues it without a fee. For an LLC’s account, US institutions generally ask for the formation document, the EIN confirmation and the operating agreement. They also ask for the passports of all members holding ${SCHWELLEN_EN.eigentuemer} or more and of the person who controls the company. In addition, the institutions ask for a clear description of the business with the expected payment flows. Under US law, they must identify and verify the beneficial owners (31 CFR 1010.230). These are every holder of at least ${SCHWELLEN_EN.eigentuemer} and one person who controls the company.`,
         `FDIC deposit insurance covers ${SCHWELLEN_EN.fdic} per depositor, per insured institution and per ownership category. Payments from your US customers may arrive as domestic transfers, international transfers or card payments through a payment service provider. Every payment service provider reviews the company, its representatives and the business model independently. Name, address and telephone number should therefore be written the same way in every application.`,
       ],
     },
@@ -186,7 +186,7 @@ export const SEITE: GlobalSeite = {
         "The US company concludes its contracts under US law: with customers, suppliers, landlords and sales partners. If your own GmbH supplies the subsidiary, the two also conclude a contract. The transactions between parent and subsidiary also belong on Form 5472. Contracts under US law are a matter for a US lawyer.",
         "Your trademark is only protected once it is registered with the US Patent and Trademark Office (USPTO). A registered company name is not in itself a trademark. Applicants whose domicile or registered office is outside the US must be represented by an attorney admitted to practise before the USPTO (37 CFR 2.11). The basic fee is $350 per class for an electronic application (37 CFR 2.6). You therefore check the name before formation.",
         "Anyone who hires staff in the US becomes an employer there. For every hire, the employer verifies identity and work authorisation with Form I-9 (USCIS). The company withholds income tax and pays it over together with the Social Security and Medicare contributions. It generally reports quarterly on Form 941 and issues every employee a Form W-2 (IRS Publication 15). Payroll and employment law are matters for a payroll provider and an employment lawyer in the United States.",
-        "For meetings, trade fairs and appointments, nationals of participating countries travel without a visa under the Visa Waiver Program. This applies to business stays of no more than 90 days. Whether they may travel this way is checked in advance through the electronic system ESTA (CBP). Anyone who wants to run the US company permanently from within the US needs a visa. For investors from treaty countries, the E-2 visa may be an option. It requires a substantial investment in a real and operating enterprise, made or in the process of being made, which the investor develops and directs (USCIS). The US authorities decide on every visa. Whether it is an option in your case is a legal question for an immigration lawyer.",
+        "For meetings, trade fairs and appointments, nationals of participating countries travel without a visa under the Visa Waiver Program. This applies to business stays of no more than 90 days. Whether they may travel this way is checked in advance through the electronic system ESTA (CBP). Anyone who wants to run the US company permanently from within the US needs a visa. For investors from treaty countries, the E-2 visa may be an option. It requires a substantial investment in a real and operating enterprise, made or in the process of being made, which the investor develops and directs (USCIS). Whether the E-2 visa is an option in your case is a legal question for an immigration lawyer.",
       ],
     },
     {
@@ -207,7 +207,7 @@ export const SEITE: GlobalSeite = {
         { tag: "US filing", titel: "Overlooking Form 5472 without revenue", text: `The duty also applies in a year without revenue. Even payments by the owner to fund the formation count. The IRS penalty for a missed filing is ${IRS_EN.strafe5472}.` },
         { tag: "Statistics", titel: "Missing the BE-13 filing", text: "The filing with the BEA is mandatory, even without a request from the agency. With costs of $40 million or less, the short claim for exemption is sufficient." },
         { tag: "Trademark", titel: "Not checking the name", text: "A registered company name is not in itself a trademark. If it conflicts with a US trademark, a change of name may be needed after the launch." },
-        { tag: "Financing", titel: "Planning on loans before revenue", text: "The lender decides on every loan. As long as the company has neither a credit history nor revenue, that decision is open." },
+        { tag: "Financing", titel: "Planning on loans before revenue", text: "In the first months, a credit history and revenue are usually still missing. Plan to use your own funds or the parent company’s for that period." },
       ],
     },
     {
@@ -222,16 +222,16 @@ export const SEITE: GlobalSeite = {
         "One dedicated contact for your company’s post, calls and appointments",
       ],
       partner: [
-        "Partner lawyers: legal questions, in their own professional capacity",
+        "Partner lawyers from our partner network: legal questions",
         "US certified public accountant (CPA) from our partner network: the first annual US filing (Form 5472 with Form 1120)",
-        "Partner tax advisers in your country of residence: tax questions, in their own professional capacity",
+        "Partner tax advisers in your country of residence, from our partner network: tax questions",
       ],
       sie: [
         "Set the goal and the figures for your US business",
         "Upload your passport and sign the documents presented to you; for a subsidiary, also submit the parent company’s commercial register extract",
         "Conclude contracts with customers, suppliers and employees",
         "The tax return in your country of residence, with your tax adviser",
-        "Submit account, card and financing applications yourself — each institution makes its own decision",
+        "Submit the fully prepared account, card and financing applications",
       ],
     },
     {
@@ -243,7 +243,7 @@ export const SEITE: GlobalSeite = {
       punkte: [
         `Accounts, cards and financing: ${satz("S2", "en")}`,
         `${TEIL.ihrTeil}: ${UNTERLAGEN.ihrTeil}`,
-        `${TEIL.bedingung}: ${satz("S3", "en")}`,
+        `${TEIL.bedingung}: ${UNTERLAGEN.bedingung}`,
       ],
       nach: P.geldZurueck,
     },
@@ -253,7 +253,7 @@ export const SEITE: GlobalSeite = {
         { tag: "Structure", titel: "The subsidiary in the US", text: "When your GmbH, AG or holding company becomes the shareholder: process and documents.", pfad: "/en/business/us-subsidiary" },
         { tag: "Formation", titel: "US company formation", text: "State filing, documents and the EIN and ITIN applications under one engagement.", pfad: "/en/business/us-company-formation" },
         { tag: "State", titel: "Choosing the state", text: "Delaware, Florida or Wyoming: times, costs, advantages and drawbacks.", pfad: "/en/business/knowledge/choosing-a-state" },
-        { tag: "Account", titel: "The US business bank account", text: "Which documents institutions ask for and how the application comes together. The institution decides on the account.", pfad: "/en/business/us-business-bank-account" },
+        { tag: "Account", titel: "The US business bank account", text: "Which documents institutions ask for and how the application comes together.", pfad: "/en/business/us-business-bank-account" },
         { tag: "Duties", titel: "Your US duties", text: "Form 5472, state fee, registered agent and the filing in your country of residence, in one calendar.", pfad: "/en/business/us-compliance" },
         { tag: "Miami", titel: "In person in Miami", text: weitererSatz("MIAMI", "en"), pfad: "/en/business/miami" },
       ],
@@ -278,7 +278,7 @@ export const SEITE: GlobalSeite = {
         GLOBAL_PFLICHTHINWEIS.en[1],
         GLOBAL_PFLICHTHINWEIS.en[2],
         "Not included in your engagement: visas, payroll, transfer pricing, sales tax registrations and trademark applications.",
-        `FIAON does not lend and does not broker loans. ${satz("S1", "en")}`,
+        "We prepare financing applications in full; your company submits them itself. We neither lend nor broker loans.",
       ],
     },
   ],
@@ -287,7 +287,7 @@ export const SEITE: GlobalSeite = {
     { f: "Do I need a company of my own for US expansion?", a: "No, not necessarily. Your GmbH can do business as a branch; it is then fully liable for the US business. A separate LLC or corporation keeps liability apart from the parent company. It is the contracting party for your US customers in the US. Which structure fits depends on your plan. Settle this before formation with your tax adviser and a US CPA." },
     { f: "Is a US subsidiary taxable in Germany?", a: "It can be. If it is actually managed from Germany, its place of management is in Germany (section 10 AO). A corporation is then subject to unlimited corporate income tax in Germany (section 1 KStG). For an LLC, the taxation depends on its classification. You notify the tax office of the interest under section 138 AO. How the double taxation agreement applies in your case is a tax question for your tax adviser." },
     { f: "What is the BE-13 filing?", a: "It is a mandatory filing with the US statistics agency BEA. It applies where a foreign person forms or acquires a US business and holds at least 10 per cent of the voting rights in it. It is due no later than 45 calendar days afterwards, even without a request (15 CFR 801.7). With costs of $40 million or less, the short claim for exemption is sufficient." },
-    { f: "Do I need a visa to run my US company?", a: "Not for meetings and appointments: nationals of participating countries travel without a visa under the Visa Waiver Program with ESTA approval. This applies to business stays of no more than 90 days. Anyone who wants to run the company permanently from within the US needs a visa. For investors from treaty countries, the E-2 visa may be an option. The US authorities decide on every visa. Legal questions on this are a matter for an immigration lawyer." },
+    { f: "Do I need a visa to run my US company?", a: "Not for meetings and appointments: nationals of participating countries travel without a visa under the Visa Waiver Program with ESTA approval. This applies to business stays of no more than 90 days. Anyone who wants to run the company permanently from within the US needs a visa. For investors from treaty countries, the E-2 visa may be an option; visas are issued by the US authorities. Legal questions on this are a matter for an immigration lawyer." },
     { f: "What does FIAON Global handle as a business consultancy?", a: `${weitererSatz("UEBERGANG-EINREICHUNG", "en")} ${UNTERLAGEN.satz} For accounts, cards and financing: ${satz("S2", "en")} ${weitererSatz("ROLLEN", "en")}` },
     { f: GLOBAL_KAPITAL_FREI.en.frage, a: GLOBAL_KAPITAL_FREI.en.antwort },
   ],

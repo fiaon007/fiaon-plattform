@@ -318,7 +318,7 @@ interface StartWort {
   angebotH2: string; angebotLead: string; rahmenTitel: string;
   garantieNicht: string;
   wissenH2: string; wissen: string[];
-  rolleH2: string; rolleTitel: [string, string, string, string]; rolleInstitut: string;
+  rolleH2: string; rolleTitel: [string, string, string, string]; rolleInstitut: string; rolleFinanzierung: string; rolleSteuern: string;
   gespraechH2: string; gespraech: string;
   fragenH2: string; fragenAlle: string;
 }
@@ -327,28 +327,29 @@ const START_WORT: Record<SatzSprache, StartWort> = {
     // VERKAUF_TEXTE.de.seo.titel · .seo.beschreibung
     titel: "US-Gesellschaft (LLC) gründen mit Betreuung — FIAON Global",
     beschreibung: "Unternehmensberatung für Ihre US-Gesellschaft: LLC-Gründung, EIN und ITIN, US-Büro, vorbereitete Anträge. Ihr Honorar sehen Sie vorab und vollständig.",
-    // buehne.h1a + buehne.h1b · buehne.lead
-    h1: "US-Gesellschaft gründen. In einem Mandat.",
-    lead: "Wir gründen Ihre Gesellschaft in den USA, holen jede Unterlage ein und bereiten mit Ihnen die Anträge für Konten und Finanzierung vor. Wir begleiten Ihre Gesellschaft bis zur Entscheidung — über Konto und Finanzierung entscheidet das jeweilige Institut.",
+    // buehne.h1a + „. “ + buehne.h1b + buehne.h1c · buehne.lead (E-542: das Suchwort klein vorn in der Überschrift, dann die
+    // zwei Zeilen der Überfahrt; vorher „US-Gesellschaft gründen. In einem Mandat.“)
+    h1: "US-Gesellschaft gründen · mit aktiver Betreuung. Von hier aus. Ihre Firma in den USA.",
+    lead: "Sie wählen den Bundesstaat. Wir gründen Ihre Gesellschaft – sie gehört allein Ihnen.",
     // blick.titel · blick.punkte (Frage, Antwort) — die vier Antworten der 30-Sekunden-Probe
     blickH2: "Auf einen Blick",
     blick: [
-      ["Was geschieht?", "Wir gründen Ihre US-Gesellschaft, holen jede Unterlage ein und bereiten Ihre Anträge für Konten, auf Wunsch Kreditkarten und Finanzierung vor. Wir begleiten Ihre Gesellschaft bis zur Entscheidung des finanzierenden Instituts."],
+      ["Was geschieht?", "Sie wählen den Bundesstaat. Wir gründen Ihre US-Gesellschaft, holen jede Unterlage ein und bereiten Ihre Anträge für Konten, auf Wunsch Kreditkarten und Finanzierung vor."],
       ["Was kostet es — und wann?", `${B.de.honorarAuftrag} mit Ihrem Auftrag. Mit der Eintragung Ihrer Gesellschaft das Erfolgshonorar nach Ihrem Kapitalrahmen, mindestens ${B.de.erfolgMin}. Ab dem zweiten Jahr auf Wunsch die Jahresbetreuung für ${B.de.jahresbetreuung} im Jahr. Alle Beträge sind Endpreise und stehen in Ihrem Angebot, bevor Sie unterzeichnen.`],
-      ["Was tue ich selbst?", "Sie wählen den Namen, laden Ihren Reisepass hoch und unterzeichnen die Unterlagen, die wir vorlegen. Die Anträge bei Institut und Kartenherausgeber stellen Sie selbst."],
-      ["Was gilt, wenn etwas ausbleibt?", "Über Konto, Karte und Finanzierung entscheidet das jeweilige Institut. Kommt die Auszahlung Ihrer Finanzierung nicht binnen acht Wochen ab Ihrem Auftrag, erstatten wir Ihnen alles, was Sie an uns gezahlt haben. Die Bedingungen stehen in Ziffer 4 Ihres Vertrags. Für Konten und Karten gilt das nicht."],
+      ["Was tue ich selbst?", "Sie wählen Bundesstaat, Namen und Kapitalrahmen, laden Ihren Reisepass hoch und unterzeichnen die Unterlagen, die wir Ihnen unterschriftsreif vorlegen. Die Anträge bei Instituten stellen Sie selbst; wir bereiten sie vollständig vor."],
+      ["Gibt es eine Erstattung?", "Ja, nach Ziffer 4 Ihres Vertrags: Kommt die Auszahlung Ihrer Finanzierung nicht binnen acht Wochen ab Ihrem Auftrag, erstatten wir Ihnen alles, was Sie an uns gezahlt haben. Für Konten und Karten gilt das nicht."],
     ],
     // produkt.h2a + produkt.h2b · produkt.lead · produkt.bereiche (titel, zeile)
     mandatH2: "Ihre US-LLC: ein Mandat, acht Bereiche.",
     mandatLead: "Ein Mandat, ein Vertrag, ein Ansprechpartner. Wir legen Ihnen jede Unterlage unterschriftsreif vor.",
     bereiche: [
-      ["Gründung", "Ihre Gesellschaft (LLC) in Delaware, Florida oder Wyoming: angemeldet und dokumentiert. Über die Eintragung entscheidet der Bundesstaat."],
-      ["Steuernummern", "Wir beantragen die EIN Ihrer Gesellschaft und, nach unserem ITIN-Check, Ihre ITIN. Es entscheidet die US-Steuerbehörde."],
+      ["Gründung", "Sie wählen den Bundesstaat — Delaware, Florida oder Wyoming. Wir gründen Ihre Gesellschaft (LLC), melden sie an und dokumentieren die Gründung."],
+      ["Steuernummern", "Wir beantragen die EIN Ihrer Gesellschaft und, nach unserem ITIN-Check, Ihre ITIN."],
       ["Ihr US-Büro", "Registered Agent, Geschäftsadresse und Telefonnummer in den USA. Im ersten Jahr enthalten."],
-      ["Recht", "Operating Agreement und Gründungsunterlagen Ihrer Gesellschaft. Rechtsfragen liegen bei Partner-Anwälten, die in eigener Verantwortung arbeiten."],
-      ["Steuern", "Die erste jährliche US-Meldung Ihrer Gesellschaft. Steuerfragen liegen bei US-Steuerberatern (CPA) aus unserem Partnernetz, die in eigener Verantwortung arbeiten."],
-      ["Konten und Karten", "Wir bereiten vor, Sie stellen den Antrag, das Institut entscheidet. Kreditkarten auf Wunsch, ohne zusätzliches Honorar von FIAON."],
-      ["Finanzierung", "Wir bereiten jeden Antrag vor und begleiten Ihre Gesellschaft bis zur Entscheidung. Es entscheidet das finanzierende Institut."],
+      ["Recht", "Operating Agreement und Gründungsunterlagen Ihrer Gesellschaft. Rechtsfragen liegen bei Partner-Anwälten aus unserem Partnernetz."],
+      ["Steuern", "Die erste jährliche US-Meldung Ihrer Gesellschaft. Steuerfragen liegen bei US-Steuerberatern (CPA) aus unserem Partnernetz."],
+      ["Konten und Karten", "Wir bereiten jeden Antrag vollständig vor, Sie stellen ihn. Kreditkarten auf Wunsch, ohne zusätzliches Honorar von FIAON."],
+      ["Finanzierung", "Sie wählen den Kapitalrahmen. Wir bereiten jeden Antrag vor und begleiten Ihre Gesellschaft auf dem Weg zur Finanzierung."],
       ["Pflichten und Fristen", "Pflichtenkalender und erste Jahresmeldung beim Bundesstaat. Ab dem zweiten Jahr auf Wunsch: Jahresbetreuung."],
     ],
     // produkt.preisLabel · produkt.preisSatz · produkt.preisFein — das Honorar vollständig: mit Ihrem Auftrag, mit der Eintragung, ab dem zweiten Jahr
@@ -362,16 +363,19 @@ const START_WORT: Record<SatzSprache, StartWort> = {
     // garantie.text, zweiter Satz (der erste ist S7)
     garantieNicht: "Für Konten und Karten gilt das nicht.",
     // GLOBAL_WOERTER.de.wissenTitel (client/src/i18n/global.ts) · GLOBAL_PFLICHTHINWEIS.de (shared/fiaon-global.ts, Wortlaut wie im Vertrag)
-    wissenH2: "Was Sie vor dem Mandat wissen müssen",
+    wissenH2: "Ihre Pflichten als Inhaber",
     wissen: [
       "Eine US-Gesellschaft, die aus Deutschland, Österreich oder der Schweiz geführt wird, bleibt dort steuerpflichtig; die Gründung ist dem Finanzamt zu melden (in Deutschland nach § 138 AO).",
       "In den USA gelten jährliche Meldepflichten, auch ohne Umsatz (Form 5472 mit Form 1120), dazu Staatsgebühren und die Kosten des Registered Agent.",
-      "US-Firmenkarten setzen in der Regel die persönliche Haftung des Inhabers voraus. Über Konto, Karte und Rahmen entscheidet allein das jeweilige Institut.",
+      "US-Firmenkarten setzen in der Regel die persönliche Haftung des Inhabers voraus.",
     ],
     // rolle.h2 · rolle.punkte (titel) · der Schluss-Satz von „Keine Bank“
-    rolleH2: "Was FIAON ist — und was nicht.",
-    rolleTitel: ["Keine Bank", "Kein Kreditvermittler", "Kein Steuermodell", "Keine Kanzlei"],
-    rolleInstitut: "Über Konto, Karte und Finanzierung entscheidet das jeweilige Institut.",
+    rolleH2: "Was FIAON für Sie tut.",
+    rolleTitel: ["Ihr Konto", "Ihre Finanzierung", "Ihre Steuern", "Recht und Steuern"],
+    rolleInstitut: "Wir bereiten jeden Antrag bei Instituten vollständig vor; Sie stellen ihn selbst. Jede Unterlage legen wir Ihnen unterschriftsreif vor.",
+    // rolle.punkte[1], zweiter Satz (der erste ist S8) · rolle.punkte[2], erster Satz (der zweite ist S10)
+    rolleFinanzierung: "Über jedes Finanzierungsangebot entscheidet Ihre Gesellschaft allein.",
+    rolleSteuern: "Die erste jährliche US-Meldung ist im ersten Jahr enthalten.",
     // GLOBAL_WOERTER.de.gespraechH2 · GLOBAL_GESPRAECH_WOERTER.de.mitWemZusatz
     gespraechH2: "Ihr Erstgespräch.",
     gespraech: "Dreißig Minuten am Telefon — wir rufen Sie zur gewählten Zeit an.",
@@ -382,25 +386,25 @@ const START_WORT: Record<SatzSprache, StartWort> = {
   en: {
     titel: "US LLC formation with ongoing administration — FIAON Global",
     beschreibung: "Business consultancy for your US company: LLC formation, EIN and ITIN, US office and prepared applications. Your fees are set out in full before you sign.",
-    h1: "Form your US company. Under one engagement.",
-    lead: "We form your company in the United States, assemble every document and prepare the applications for accounts and financing with you. We support your company through to the decision; decisions on accounts and financing rest with the institution concerned.",
+    h1: "Form your US company · with ongoing administration. From here. Your company in the US.",
+    lead: "You choose the state. We form your company — it belongs to you alone.",
     blickH2: "At a glance",
     blick: [
-      ["What happens?", "We form your US company, assemble every document and prepare your applications for accounts, credit cards on request and financing. We support your company through to the lender’s decision."],
+      ["What happens?", "You choose the state. We form your US company, assemble every document and prepare your applications for accounts, credit cards on request and financing."],
       ["What does it cost — and when?", `${B.en.honorarAuftrag} on engagement. On registration of your company, the success fee set by your funding target — at least ${B.en.erfolgMin}. From the second year, on request, annual administration for ${B.en.jahresbetreuung} a year. All fees are stated in full in your proposal before you sign.`],
-      ["What do I do myself?", "You choose the name, upload your passport and sign the documents we present. You submit the applications to the institution and the card issuer yourself."],
-      ["What applies if something does not come about?", "Decisions on accounts, cards and financing rest with the institution concerned. If the financing has not been disbursed within eight weeks of your engagement, we refund everything you have paid to us. The conditions are set out in clause 4 of your agreement. This does not apply to accounts and cards."],
+      ["What do I do myself?", "You choose the state, the name and your funding target, upload your passport and sign the documents we present ready for your signature. You submit the applications to the institutions yourself; we prepare them in full."],
+      ["Is there a refund?", "Yes, under clause 4 of your agreement: if the financing has not been disbursed within eight weeks of your engagement, we refund everything you have paid to us. This does not apply to accounts and cards."],
     ],
     mandatH2: "Your US LLC: one engagement, eight areas.",
     mandatLead: "One engagement, one agreement, one dedicated contact. We present every document ready for your signature.",
     bereiche: [
-      ["Formation", "Your company (LLC) in Delaware, Florida or Wyoming: filed and documented. Registration is decided by the state."],
-      ["Tax identification numbers", "We apply for your company’s EIN and, following our ITIN check, your ITIN. The US tax authority decides."],
+      ["Formation", "You choose the state — Delaware, Florida or Wyoming. We form your company (LLC), file it with the state and document the formation."],
+      ["Tax identification numbers", "We apply for your company’s EIN and, following our ITIN check, your ITIN."],
       ["Your US office", "Registered agent, business address and telephone number in the United States. Included in the first year."],
-      ["Legal", "Operating agreement and formation documents for your company. Legal questions rest with partner lawyers acting in their own professional capacity."],
-      ["Tax", "The first annual US filing for your company. Tax questions rest with US certified public accountants (CPAs) from our partner network, acting in their own professional capacity."],
-      ["Accounts and cards", "We prepare, you submit the application, the institution decides. Credit cards on request, at no additional fee from FIAON."],
-      ["Financing", "We prepare each application and support your company through to the decision. The lender decides."],
+      ["Legal", "Operating agreement and formation documents for your company. Legal questions rest with partner lawyers from our partner network."],
+      ["Tax", "The first annual US filing for your company. Tax questions rest with US certified public accountants (CPAs) from our partner network."],
+      ["Accounts and cards", "We prepare every application in full; you submit it. Credit cards on request, at no additional fee from FIAON."],
+      ["Financing", "You choose the funding target. We prepare each application and support your company on its way to financing."],
       ["Compliance", "Compliance calendar and the first annual report to the state. From the second year, on request: annual administration."],
     ],
     honorarLabel: "On engagement",
@@ -410,15 +414,17 @@ const START_WORT: Record<SatzSprache, StartWort> = {
     angebotLead: "Choose your priorities and your funding target. The fee calculator sets out your fees in full: on engagement, on registration and from the second year.",
     rahmenTitel: "Your funding target",
     garantieNicht: "This does not apply to accounts and cards.",
-    wissenH2: "What you need to know before you instruct us",
+    wissenH2: "Your duties as the owner",
     wissen: [
       "A US company that is managed from Germany, Austria or Switzerland remains taxable there; its formation must be reported to the tax office (in Germany under section 138 of the German Fiscal Code, AO).",
       "Annual filing duties apply in the United States even without revenue (Form 5472 with Form 1120), along with state fees and the cost of the registered agent.",
-      "US business credit cards generally require a personal guarantee from the owner. The institution alone decides on the account, the card and the limit.",
+      "US business credit cards generally require a personal guarantee from the owner.",
     ],
-    rolleH2: "What FIAON is — and is not.",
-    rolleTitel: ["Not a bank", "Does not broker loans", "Not a tax scheme", "Not a law firm"],
-    rolleInstitut: "Decisions on accounts, cards and financing rest with the institution concerned.",
+    rolleH2: "What FIAON does for you.",
+    rolleTitel: ["Your account", "Your financing", "Your taxes", "Legal and tax"],
+    rolleInstitut: "We prepare every application to an institution in full; you submit it yourself. We present every document ready for your signature.",
+    rolleFinanzierung: "Your company alone decides on any financing offer.",
+    rolleSteuern: "The first annual US filing is included in the first year.",
     gespraechH2: "Your initial call.",
     gespraech: "Thirty minutes by telephone — we call you at the time you choose.",
     fragenH2: "Questions about forming your US company.",
@@ -426,17 +432,21 @@ const START_WORT: Record<SatzSprache, StartWort> = {
   },
 };
 
-/** Die Abschnitte der Startseite in der Reihenfolge der Seite: Blick · Mandat · Schritte · Angebot · Geld zurück · Pflichthinweise · Rolle · Erstgespräch · Fragen. */
+/**
+ * Die Abschnitte der Startseite in der Reihenfolge der Seite: Mandat · Blick · Schritte · Angebot · Geld zurück · Pflichthinweise ·
+ * Rolle · Erstgespräch · Fragen. E-542 (01.12.2026): Seit dem Hero „Die Überfahrt“ ist „Ein Mandat“ der zweite Akt direkt unter
+ * dem Hero, „Auf einen Blick“ folgt darauf (vorher umgekehrt).
+ */
 function startAbschnitte(sp: SatzSprache): SeoAbschnitt[] {
   const W = START_WORT[sp];
   const s7 = saetzeVon(satz("S7", sp));
   return [
-    { h2: W.blickH2, text: "", punkte: W.blick.map(([frage, antwort]) => `${frage} ${antwort}`) },
     {
       h2: W.mandatH2,
       text: `${W.mandatLead} ${W.honorarLabel}: ${B[sp].honorarAuftrag}. ${W.honorarSatz} ${W.honorarFein}`,
       punkte: W.bereiche.map(([titel, zeile]) => `${titel}: ${zeile}`),
     },
+    { h2: W.blickH2, text: "", punkte: W.blick.map(([frage, antwort]) => `${frage} ${antwort}`) },
     // Die sechs Schritte: Satz und Bedingung stehen nie getrennt (Leitfaden 2.1).
     { h2: SCHRITTE_KOPF[sp].h2, text: SCHRITTE_KOPF[sp].lead, punkte: sechsSchritte(sp).schritte.map((x) => `${x.titel}: ${x.satz} ${x.bedingung}`) },
     // Der Honorarrechner: die Spanne des Kapitalrahmens nie ohne S9 und den Miami-Satz, dazu S1 (wie am Regler).
@@ -449,8 +459,8 @@ function startAbschnitte(sp: SatzSprache): SeoAbschnitt[] {
       text: weitererSatz("POSITIONIERUNG", sp),
       punkte: [
         `${W.rolleTitel[0]}: ${beleg("keinZugriff", sp)} ${W.rolleInstitut}`,
-        `${W.rolleTitel[1]}: ${saetzeVon(satz("S8", sp))[1]} ${satz("S9", sp)}`,
-        `${W.rolleTitel[2]}: ${satz("S10", sp)}`,
+        `${W.rolleTitel[1]}: ${saetzeVon(satz("S8", sp))[1]} ${W.rolleFinanzierung}`,
+        `${W.rolleTitel[2]}: ${W.rolleSteuern} ${satz("S10", sp)}`,
         `${W.rolleTitel[3]}: ${weitererSatz("ROLLEN", sp)}`,
       ],
     },
@@ -582,7 +592,7 @@ export const SEO_SEITEN: Record<string, SeoSeite> = {
   // „Ein Ansprechpartner statt acht Anlaufstellen.“, „Was Sie vor dem Auftrag wissen müssen“, „Erst sprechen, dann
   // entscheiden.“). Die Hinweise vom 06.10. oben beschreiben diesen früheren Stand.
   "/": {
-    pfad: "/", art: "start", stand: "2026-11-13", prio: 1.0,
+    pfad: "/", art: "start", stand: "2026-12-02", prio: 1.0,
     // 23.09.2026 (E-232): eigenes Vorschaubild — bis heute zeigte jede geteilte Business-Seite „Das Betriebssystem für Bonität“.
     bild: GLOBAL_BILD,
     // Titel und Beschreibung: scripts/pruef-verkaufsmotor.ts und scripts/pruef-global-seiten.ts vergleichen sie mit VERKAUF_TEXTE.seo.
@@ -634,7 +644,7 @@ export const SEO_SEITEN: Record<string, SeoSeite> = {
       { h2: "Was kostet mein Fall?", text: "Einträge, Auskunfteien und Ziel eingeben – der Rechner nennt das passende Paket, den Gesamtpreis über zwölf Raten und was derselbe Fall in eigener Zeit oder beim Anwalt (Richtwert 190 € je Schreiben) kostet. Bei einem einzigen klaren Eintrag reichen die kostenlosen Werkzeuge oft aus." },
       { h2: "Der Zahlungsweg – Schritt für Schritt.", text: "Antrag und Vertrag, erste Rate per Überweisung (bankbestätigt, dann Startgespräch), ab Monat zwei jede weitere Rate ebenfalls per Überweisung; nach der zwölften Rate jederzeit mit einer Frist von einem Monat kündbar, formlos. Keine Vorkasse für Leistungen, die noch nicht erbracht sind." },
       // 17.09.2026 (E-188): Business-Abos eingestellt, für Unternehmen gibt es FIAON Global (Einmalpreise aus shared/fiaon-pakete.ts, geprüft von scripts/pruef-pakete.ts).
-      { h2: "Für Unternehmen: FIAON Global.", text: `FIAON gründet Ihre US-Gesellschaft und bereitet Steuernummern, Unterlagen sowie Konto- und Kartenanträge vor. Ein Mandat, kein Abo: ${verkaufEur(VERKAUF_PREISE.gruendungCents)} mit Ihrem Auftrag, das Erfolgshonorar mit der Eintragung nach Ihrem Kapitalrahmen. Über Konto, Karte und Rahmen entscheidet allein das jeweilige Institut.` },
+      { h2: "Für Unternehmen: FIAON Global.", text: `FIAON gründet Ihre US-Gesellschaft und bereitet Steuernummern, Unterlagen sowie Konto- und Kartenanträge vor. Ein Mandat, kein Abo: ${verkaufEur(VERKAUF_PREISE.gruendungCents)} mit Ihrem Auftrag, das Erfolgshonorar mit der Eintragung nach Ihrem Kapitalrahmen.` },
       { h2: "Wann Sie FIAON nicht brauchen", text: "Ein einziger, klar erledigter Eintrag: der kostenlose Löschantrag-Generator. Nur wissen, was drinsteht: die kostenlose Datenkopie. FIAON lohnt sich bei mehreren Einträgen, mehreren Ländern, Fristen und Antworten – oder wenn Konto und Karte das Ziel sind." },
     ],
     weiter: ["/privatkunden", "/", "/bonitaetsauskunft-beantragen", "/fiaon-erfahrungen", "/werkzeuge"],
@@ -1026,7 +1036,7 @@ export const SEO_SEITEN: Record<string, SeoSeite> = {
     titel: "Termin mit Justin Schwarzott, Gründer von FIAON",
     beschreibung: "Wählen Sie eine Zeit – Justin Schwarzott ruft Sie an. 30 Minuten, telefonisch, höchstens drei Gespräche am Tag. Für Partner, Investoren, Presse und Kunden.",
     h1: "Sprechen Sie direkt mit dem Gründer.",
-    lead: "Wählen Sie einen Tag und eine Uhrzeit – Justin Schwarzott ruft Sie zur vereinbarten Zeit an. 30 Minuten, telefonisch, kostenlos und unverbindlich.",
+    lead: "Wählen Sie einen Tag und eine Uhrzeit – Justin Schwarzott ruft Sie zur vereinbarten Zeit an. 30 Minuten, telefonisch, kostenfrei.",
     weiter: ["/kontakt", "/team", "/investoren"],
     krumen: [{ name: "Termin mit dem Gründer", pfad: "/justin" }],
   },

@@ -16,7 +16,7 @@ import { FIAON_FIRMA } from "./fiaon-firma";
 
 export const SERIOES_PFAD = { de: "/ist-fiaon-serioes", en: "/en/is-fiaon-legit" } as const;
 /** Stand der Fakten auf der Seite (Sitemap lastmod, Vermerk unter dem Text). */
-export const SERIOES_STAND = "2026-11-25";
+export const SERIOES_STAND = "2026-12-02";
 /** Der amtliche Registereintrag — jeder kann ihn ohne Anmeldung öffnen. */
 export const COMPANIES_HOUSE_URL = `https://find-and-update.company-information.service.gov.uk/company/${FIAON_FIRMA.companyNo}`;
 
@@ -28,7 +28,7 @@ export const SERIOES_KOPF = {
     krume: "Ist FIAON seriös?",
     h1: "Ist FIAON seriös?",
     h1b: "Die Fakten.",
-    lead: "Bevor Sie uns Ihre US-Gesellschaft und Ihre Unterlagen anvertrauen, wollen Sie wissen, mit wem Sie es zu tun haben. Hier steht, was Sie selbst nachprüfen können: wer hinter FIAON Global steht, wohin Sie zahlen und was vor Ihrer Unterschrift feststeht. Dazu: was FIAON ist und was nicht, was mit Ihren Unterlagen geschieht und wie Sie uns erreichen.",
+    lead: "Bevor Sie uns Ihre US-Gesellschaft und Ihre Unterlagen anvertrauen, wollen Sie wissen, mit wem Sie es zu tun haben. Hier steht, was Sie selbst nachprüfen können: wer hinter FIAON Global steht, wohin Sie zahlen und was vor Ihrer Unterschrift feststeht. Dazu: was FIAON für Sie tut, was mit Ihren Unterlagen geschieht und wie Sie uns erreichen.",
   },
   en: {
     titel: "Is FIAON legit? The facts about FIAON Global",
@@ -36,6 +36,6 @@ export const SERIOES_KOPF = {
     krume: "Is FIAON legit?",
     h1: "Is FIAON legit?",
     h1b: "The facts.",
-    lead: "Before you entrust us with your US company and your documents, you want to know who you are dealing with. Here is what you can check for yourself: who is behind FIAON Global, where you pay and what is fixed before you sign. In addition: what FIAON is and what it is not, what happens to your documents and how to reach us.",
+    lead: "Before you entrust us with your US company and your documents, you want to know who you are dealing with. Here is what you can check for yourself: who is behind FIAON Global, where you pay and what is fixed before you sign. In addition: what FIAON does for you, what happens to your documents and how to reach us.",
   },
 } as const;

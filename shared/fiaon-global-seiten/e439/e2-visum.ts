@@ -51,7 +51,7 @@ const UNTERLAGEN = schritt(2);
 /** Die Namen der festen Teile eines Schritts: „Ihr Teil“, „Bedingung“ (Leitfaden 2.1). */
 const TEIL = SCHRITTE_KOPF.de.teile;
 /** Der Rollen-Satz aus dem Fuß jeder Seite, seine ersten beiden Sätze: keine Bank, keine Kanzlei · keine Kredite — importiert, nie getippt. */
-const [KEINE_BANK, KEINE_KREDITE] = satz("S8", "de").split(/(?<=\.)\s+/);
+const [, KEINE_KREDITE] = satz("S8", "de").split(/(?<=\.)\s+/);
 
 /** Quellen dieses Beitrags, selbst abgerufen am 27.10.2026. */
 const QUELLEN: Record<string, GlobalQuelle> = {
@@ -75,15 +75,15 @@ export const SEITE: GlobalSeite = {
   art: "wissen",
   seo: {
     titel: "E2 Visum mit eigener US-Firma — FIAON Global",
-    beschreibung: "E2 Visum für Deutsche, Österreicher und Schweizer: Voraussetzungen, Kosten, Antrag beim Konsulat, Laufzeit und Familie. Es entscheidet das Konsulat.",
+    beschreibung: "E2 Visum für Deutsche, Österreicher und Schweizer: Voraussetzungen, Kosten, Antrag beim Konsulat, Laufzeit und Familie.",
   },
-  stand: "2026-11-13",
+  stand: "2026-12-02",
   erschienen: S,
   kennung: "FG · 51",
   auge: "Wissen · Investorenvisum USA",
   h1: "Das E2 Visum.",
-  h1b: "Voraussetzungen, Antrag und Entscheidung.",
-  lead: "Das E2 Visum (E-2 Treaty Investor) erlaubt Staatsangehörigen bestimmter Vertragsstaaten, in den USA ein Unternehmen aufzubauen und zu lenken. Voraussetzung ist eine erhebliche Investition in dieses Unternehmen. Deutschland, Österreich und die Schweiz gehören zu den Vertragsstaaten. Diese Seite nennt die Voraussetzungen nach dem Handbuch des US-Außenministeriums, den Ablauf des Antrags, Laufzeit und Familie. Über jeden Antrag entscheidet allein die US-Behörde.",
+  h1b: "Voraussetzungen, Antrag und Laufzeit.",
+  lead: "Das E2 Visum (E-2 Treaty Investor) erlaubt Staatsangehörigen bestimmter Vertragsstaaten, in den USA ein Unternehmen aufzubauen und zu lenken. Voraussetzung ist eine erhebliche Investition in dieses Unternehmen. Deutschland, Österreich und die Schweiz gehören zu den Vertragsstaaten. Diese Seite nennt die Voraussetzungen nach dem Handbuch des US-Außenministeriums, den Ablauf des Antrags, Laufzeit und Familie.",
   ziffern: [
     { wert: "50 %", label: "Mindestanteil der Staatsangehörigen des Vertragsstaats am Unternehmen" },
     { wert: "2 Jahre", label: "Höchstdauer des Aufenthalts je Zulassung; die Zahl der Verlängerungen ist nicht begrenzt" },
@@ -96,10 +96,10 @@ export const SEITE: GlobalSeite = {
     ["Unternehmen", "Echt, tätig und mehr als marginal"],
     ["Kontrolle", "In der Regel mindestens 50 % Eigentum oder die operative Leitung"],
     ["Familie", "Ehepartner und ledige Kinder unter 21 Jahren"],
-    ["Wer entscheidet", "Das US-Konsulat über das Visum, die Grenzbehörde CBP über die Einreise"],
+    ["Wer das Visum erteilt", "das US-Konsulat; die Einreise genehmigt die Grenzbehörde CBP"],
     ["FIAON Global übernimmt", "Gründung, Unterlagen und Anträge für EIN und ITIN; der Visumsantrag ist nicht Teil des Mandats"],
   ],
-  kurz: "Das E2 Visum ist ein US-Visum für Investoren aus Vertragsstaaten; Deutschland, Österreich und die Schweiz gehören dazu. Das Handbuch des US-Außenministeriums (9 FAM 402.9) verlangt eine erhebliche Investition eigener Mittel, die im Risiko steht und unwiderruflich gebunden ist. Das Unternehmen muss echt und tätig sein und mehr als einen minimalen Lebensunterhalt der Familie tragen. Mindestens 50 Prozent des Unternehmens gehören Staatsangehörigen des Vertragsstaats; Sie lenken es und erklären Ihre Ausreiseabsicht. Eine feste Mindestsumme gibt es nicht. Es entscheidet allein das US-Konsulat.",
+  kurz: "Das E2 Visum ist ein US-Visum für Investoren aus Vertragsstaaten; Deutschland, Österreich und die Schweiz gehören dazu. Das Handbuch des US-Außenministeriums (9 FAM 402.9) verlangt eine erhebliche Investition eigener Mittel, die im Risiko steht und unwiderruflich gebunden ist. Das Unternehmen muss echt und tätig sein und mehr als einen minimalen Lebensunterhalt der Familie tragen. Mindestens 50 Prozent des Unternehmens gehören Staatsangehörigen des Vertragsstaats; Sie lenken es und erklären Ihre Ausreiseabsicht. Eine feste Mindestsumme gibt es nicht. Das Visum erteilt das US-Konsulat.",
   bloecke: [
     {
       typ: "text", id: "was-es-ist", h2: "Das E2 Visum: Einordnung und Grenzen",
@@ -169,12 +169,12 @@ export const SEITE: GlobalSeite = {
       typ: "etappen", id: "ablauf", h2: "Der Antrag in sechs Schritten",
       lead: "Wer sich außerhalb der USA aufhält, stellt den Antrag beim US-Konsulat oder bei der Botschaft. Der Antrag bei USCIS mit Form I-129 setzt voraus, dass Sie sich bereits rechtmäßig mit einem anderen Nichteinwanderer-Status in den USA aufhalten.",
       etappen: [
-        { titel: "Gesellschaft aufbauen", dauer: "vor dem Antrag", text: "Gründung beim Bundesstaat, Steuernummer der Gesellschaft (EIN) und Operating Agreement, der Gesellschaftsvertrag mit den Eigentumsverhältnissen. Dazu der Antrag auf ein Geschäftskonto; über das Konto entscheidet das jeweilige Institut." },
+        { titel: "Gesellschaft aufbauen", dauer: "vor dem Antrag", text: "Gründung beim Bundesstaat, Steuernummer der Gesellschaft (EIN) und Operating Agreement, der Gesellschaftsvertrag mit den Eigentumsverhältnissen. Dazu der Antrag auf ein Geschäftskonto." },
         { titel: "Investition tätigen", dauer: "vor dem Antrag", text: "Mittel einzahlen und binden: Verträge, Rechnungen, Ausstattung und Warenbestand. Jeder Vorgang ist belegt und der Gesellschaft zugeordnet." },
         { titel: "Akte zusammenstellen", dauer: "vor dem Antrag", text: "Nachweise zu Staatsangehörigkeit, Eigentum, Investition und Herkunft der Mittel, dazu der Geschäftsplan. Das Handbuch nennt eine Liste möglicher Unterlagen (9 FAM 402.9-11(B)). Ungeprüfte Zahlen, die allein auf Ihren eigenen Angaben beruhen, genügen in der Regel nicht (9 FAM 402.9-6(D))." },
         { titel: "Formular DS-160", dauer: "online", text: "Der Investor beantwortet die Fragen des Formulars DS-156-E direkt im DS-160. Mitarbeiter reichen das Formular DS-156-E zusätzlich ein." },
         { titel: "Gespräch beim Konsulat", dauer: "persönlich", text: "Antragsteller zwischen 14 und 79 Jahren sprechen in der Regel persönlich vor (22 CFR 41.102). Das Konsulat kann jede weitere Unterlage verlangen." },
-        { titel: "Entscheidung und Einreise", dauer: "nach dem Gespräch", text: "Über das Visum entscheidet das Konsulat. Mit einem Visum beantragen Sie die Einreise an der Grenze; über die Zulassung entscheidet dort die Grenzbehörde CBP." },
+        { titel: "Ergebnis und Einreise", dauer: "nach dem Gespräch", text: "Das Konsulat teilt Ihnen das Ergebnis mit. Mit einem Visum beantragen Sie die Einreise an der Grenze; zuständig ist dort die Grenzbehörde CBP." },
       ],
     },
     {
@@ -195,14 +195,14 @@ export const SEITE: GlobalSeite = {
     {
       typ: "text", id: "steuern", h2: "Steuern beim Umzug: zwei Staaten",
       absaetze: [
-        "Ein Visum ist kein Steuermodell. Solange Sie Ihre US-Gesellschaft von Deutschland aus führen, liegt dort ihre Geschäftsleitung (§ 10 AO). Gilt sie als Körperschaft, ist sie dort unbeschränkt körperschaftsteuerpflichtig (§ 1 KStG). Die Beteiligung teilen Sie dem Finanzamt mit der Steuererklärung mit (§ 138 AO).",
+        "Solange Sie Ihre US-Gesellschaft von Deutschland aus führen, liegt dort ihre Geschäftsleitung (§ 10 AO). Gilt sie als Körperschaft, ist sie dort unbeschränkt körperschaftsteuerpflichtig (§ 1 KStG). Die Beteiligung teilen Sie dem Finanzamt mit der Steuererklärung mit (§ 138 AO).",
         "Ziehen Sie in die USA, gelten Sie dort in der Regel als steuerlich ansässig, wenn Sie den Substantial Presence Test erfüllen. Der Test verlangt mindestens 31 Tage im laufenden Jahr und 183 Tage über drei Jahre. Die Tage der beiden Vorjahre zählen dabei nur zu einem Drittel und zu einem Sechstel. Die IRS nennt Ausnahmen, etwa bei engerer Verbindung zu einem anderen Land. Ansässige unterliegen mit ihrem Welteinkommen der US-Steuer (IRS).",
         "In Deutschland kann der Wegzug selbst eine Steuer auslösen. Betroffen ist, wer Anteile an einer Kapitalgesellschaft im Sinne des § 17 EStG hält. Weitere Voraussetzung: Er war in den letzten zwölf Jahren mindestens sieben Jahre unbeschränkt steuerpflichtig. Das Gesetz behandelt ihn beim Wegzug, als hätte er die Anteile verkauft (§ 6 AStG). Je nach Einordnung können dazu auch die Anteile an Ihrer US-Gesellschaft gehören. Welcher Staat welche Einkünfte besteuert, regelt das Doppelbesteuerungsabkommen. Österreich und die Schweiz haben eigene Regeln. Steuerfragen gehören vor dem Umzug zu einem Steuerberater.",
       ],
     },
     {
       typ: "rollen", id: "rollen", h2: "E2 Visum: wer was verantwortet",
-      lead: "Gesellschaft, Visumsantrag und Entscheidung haben je eine eigene Zuständigkeit.",
+      lead: "Gesellschaft, Visumsantrag und Einreise haben je eine eigene Zuständigkeit.",
       fiaon: [
         "Anmeldung der US-Gesellschaft beim Bundesstaat, Staatsgebühr enthalten",
         "Operating Agreement und Gründungsunterlagen; Anträge für EIN und ITIN (die ITIN nach unserem ITIN-Check)",
@@ -213,14 +213,14 @@ export const SEITE: GlobalSeite = {
       ],
       partner: [
         weitererSatz("ROLLEN", "de"),
-        "Steuerfragen im Wohnsitzland, auch vor einem geplanten Umzug: Partner-Steuerberater, in eigener Verantwortung",
-        "Visumsantrag und Fragen des Einwanderungsrechts: Partner-Anwälte für Einwanderungsrecht, in eigener Verantwortung; das Honorar dafür vereinbaren Sie mit dem Anwalt selbst",
+        "Steuerfragen im Wohnsitzland, auch vor einem geplanten Umzug: Partner-Steuerberater aus unserem Partnernetz",
       ],
       sie: [
         "Die Investition aus eigenen, belegten Mitteln",
         "Geschäftsplan und Entscheidungen im Unternehmen",
-        "Die Anträge bei den Instituten selbst stellen; über Konto, Karte und Rahmen entscheidet das jeweilige Institut",
-        "Formular DS-160 und das Gespräch beim Konsulat; über das Visum entscheidet das Konsulat",
+        "Die vollständig vorbereiteten Anträge bei den Instituten stellen",
+        "Visumsantrag und Fragen des Einwanderungsrechts: mit einem Anwalt für Einwanderungsrecht Ihrer Wahl; das Honorar vereinbaren Sie mit ihm selbst",
+        "Formular DS-160 und das Gespräch beim Konsulat",
       ],
     },
     {
@@ -231,33 +231,33 @@ export const SEITE: GlobalSeite = {
       ],
       punkte: [
         `${TEIL.ihrTeil}: ${GRUENDUNG.ihrTeil} ${UNTERLAGEN.ihrTeil}`,
-        "Visum: Der Antrag ist nicht Teil Ihres Mandats. Fragen des Einwanderungsrechts liegen bei Partner-Anwälten, in eigener Verantwortung.",
-        `${TEIL.bedingung}: ${satz("S3", "de")} Über das Visum entscheidet allein die US-Behörde.`,
+        "Visum: Der Antrag ist nicht Teil Ihres Mandats. Fragen des Einwanderungsrechts klärt ein Anwalt für Einwanderungsrecht.",
+        `${TEIL.bedingung}: ${UNTERLAGEN.bedingung}`,
       ],
     },
     { typ: "paket", id: "mandat", h2: P.karteH2, lead: `${P.karteLead} ${weitererSatz("MIAMI", "de")}`, paket: "global_vip" },
     {
       typ: "hinweis", id: "wissen", h2: "Was Sie wissen müssen",
       punkte: [
-        "Über jeden Antrag entscheidet allein die US-Behörde: das Konsulat, bei einem Antrag im Inland USCIS. Über die Zulassung bei der Einreise entscheidet die Grenzbehörde. Eine Zusage zu Visum, Laufzeit oder Verlängerung kann niemand geben.",
-        "Der Visumsantrag ist nicht Teil Ihres Mandats. FIAON leistet keine Rechtsdienstleistungen, auch nicht im Einwanderungsrecht. Antrag und Einzelfall liegen bei Partner-Anwälten für Einwanderungsrecht; sie arbeiten in eigener Verantwortung. Das Honorar dafür vereinbaren Sie mit dem Anwalt selbst.",
+        "Für das Visum ist das US-Konsulat zuständig, für einen Statuswechsel innerhalb der USA die Behörde USCIS, für die Einreise die Grenzbehörde CBP.",
+        "Der Visumsantrag ist nicht Teil Ihres Mandats. Antrag und Einzelfall gehören zu einem Anwalt für Einwanderungsrecht. Das Honorar dafür vereinbaren Sie mit dem Anwalt selbst.",
         "Eine US-Gesellschaft gibt kein Recht, in den USA zu wohnen oder zu arbeiten. Auch die ITIN erlaubt keine Arbeit.",
         GLOBAL_PFLICHTHINWEIS.de[0],
         GLOBAL_PFLICHTHINWEIS.de[1],
-        `${KEINE_BANK} ${KEINE_KREDITE} ${satz("S9", "de")} ${satz("S1", "de")}`,
-        "Stand der Vorschriften: Oktober 2026. Regeln und Gebühren können sich ändern. Diese Seite erklärt Grundlagen und ersetzt keine steuerliche oder rechtliche Prüfung Ihres Falls.",
+        `${KEINE_KREDITE} ${satz("S9", "de")} ${satz("S1", "de")}`,
+        "Stand der Vorschriften: Oktober 2026. Regeln und Gebühren können sich ändern.",
       ],
     },
   ],
   fragen: [
     { f: "Welche Voraussetzungen hat das E2 Visum?", a: "Das Handbuch des US-Außenministeriums nennt neun Punkte (9 FAM 402.9-6). Dazu gehören die Staatsangehörigkeit eines Vertragsstaats, eine erhebliche Investition eigener Mittel im Risiko und ein Unternehmen, das echt, tätig und mehr als marginal ist. Mindestens 50 Prozent des Unternehmens gehören Staatsangehörigen des Vertragsstaats. Sie lenken das Unternehmen und erklären die Absicht, die USA am Ende des Status zu verlassen. Die Beweislast liegt beim Antragsteller." },
-    { f: "Können Deutsche, Österreicher und Schweizer ein E2 Visum beantragen?", a: "Ja. Deutschland, Österreich und die Schweiz stehen in der Liste der Vertragsstaaten des US-Außenministeriums, jeweils für E-1 und E-2. Maßgeblich ist die Staatsangehörigkeit, nicht der Wohnsitz. Über jeden Antrag entscheidet das Konsulat." },
+    { f: "Können Deutsche, Österreicher und Schweizer ein E2 Visum beantragen?", a: "Ja. Deutschland, Österreich und die Schweiz stehen in der Liste der Vertragsstaaten des US-Außenministeriums, jeweils für E-1 und E-2. Maßgeblich ist die Staatsangehörigkeit, nicht der Wohnsitz." },
     { f: "Wie viel muss ich für ein E2 Visum investieren?", a: "Eine feste Mindestsumme gibt es nicht. Das Konsulat misst Ihre Investition an den Kosten des Unternehmens: Je geringer diese Kosten, desto höher muss Ihr Anteil daran sein. Bei Startkosten von 100.000 $, die Sie vollständig selbst finanzieren, gilt die Investition nach dem Handbuch in der Regel als erheblich." },
     { f: "Reicht eine US-LLC für das E2 Visum?", a: "Eine LLC kann das Unternehmen im Sinne der Regeln sein; die Gründung allein genügt aber nicht. Hinzu kommen eine gebundene Investition, ein tätiges Geschäft, das mehr als marginal ist, und Ihre Kontrolle. Der Besitz einer Gesellschaft gibt kein Recht, in den USA zu wohnen oder zu arbeiten." },
     { f: "Wie lange gilt das E2 Visum?", a: "Die Zulassung bei der Einreise gilt jeweils für höchstens zwei Jahre. Verlängerungen um jeweils höchstens zwei Jahre sind möglich; ihre Anzahl ist nicht begrenzt. Wie lange das Visum im Pass gilt, richtet sich nach dem Gegenseitigkeitsplan für Ihre Staatsangehörigkeit. Das E-2-Visum ist keine Green Card und wird nicht von selbst zu einer." },
     { f: "Darf mein Ehepartner mit dem E2 Visum arbeiten?", a: "Ja. Der Ehepartner eines E-2-Investors ist mit seinem Status zur Arbeit berechtigt; der Einreisebeleg trägt den Vermerk E-2S. Ledige Kinder unter 21 Jahren können denselben Status erhalten, dürfen aber nicht arbeiten." },
     { f: "Was kostet der Antrag beim Konsulat?", a: "Die Gebührenordnung des Außenministeriums nennt für E-Visa eine Antragsgebühr von 315 $ (22 CFR 22.1, Stand Oktober 2026). Je nach Staatsangehörigkeit kann eine Ausstellungsgebühr nach dem Grundsatz der Gegenseitigkeit hinzukommen. Weitere gesetzliche Gebühren sind möglich. Das Honorar eines Anwalts für Einwanderungsrecht vereinbaren Sie mit ihm selbst." },
-    { f: "Übernimmt FIAON den Visumsantrag?", a: "Nein. Der Visumsantrag ist nicht Teil Ihres Mandats. FIAON Global gründet die US-Gesellschaft und holt ihre Unterlagen ein. Fragen des Einwanderungsrechts liegen bei Partner-Anwälten; sie arbeiten in eigener Verantwortung. Über das Visum entscheidet allein die US-Behörde." },
+    { f: "Übernimmt FIAON den Visumsantrag?", a: "Nein. Der Visumsantrag ist nicht Teil Ihres Mandats. FIAON Global gründet die US-Gesellschaft und holt ihre Unterlagen ein. Fragen des Einwanderungsrechts klärt ein Anwalt für Einwanderungsrecht." },
   ],
   paket: "global_vip",
   weiter: ["/business/miami", "/business/wissen/markteintritt-usa", "/business/wissen/us-llc-wohnsitz-deutschland", "/business/aus-oesterreich"],

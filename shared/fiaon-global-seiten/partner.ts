@@ -37,9 +37,9 @@ export const PARTNER_SEITE: GlobalSeite = {
   art: "partner",
   seo: {
     titel: "Vertragspartner und Partnernetz — FIAON Global",
-    beschreibung: `Ihr Vertragspartner: ${FIRMA}, London, Companies House Nr. ${NR}. Recht und Steuern liegen bei Partnern, die in eigener Verantwortung arbeiten.`,
+    beschreibung: `Ihr Vertragspartner: ${FIRMA}, London, Companies House Nr. ${NR}. Recht und Steuern liegen bei Partnern mit eigener Zulassung.`,
   },
-  stand: "2026-11-13",
+  stand: "2026-12-02",
   kennung: "FG · 18",
   auge: "Wissen · Vertragspartner und Partner",
   h1: "Ein Vertragspartner.",
@@ -53,11 +53,11 @@ export const PARTNER_SEITE: GlobalSeite = {
   blick: [
     ["Vertragspartner", `${FIRMA}, ${FIAON_FIRMA.strasse}, London · Companies House Nr. ${NR}`],
     ["In den USA", EINREICHUNG],
-    ["Recht und Steuern", "Partner-Anwälte und US-Steuerberater (CPA) aus unserem Partnernetz — in eigener Verantwortung"],
+    ["Recht und Steuern", "Partner-Anwälte und US-Steuerberater (CPA) aus unserem Partnernetz — jeweils mit eigener Zulassung"],
     ["Honorare der Partner", "FIAON trägt sie für die Leistungen Ihres Vertrags"],
     ["Verbundene Gesellschaft", "Schwarzott Group — über unseren Gründer Justin Schwarzott"],
-    ["Keine Bank, keine Kanzlei", "FIAON vergibt und vermittelt keine Kredite"],
-    ["Wer entscheidet", "Über die Eintragung der Bundesstaat, über Konto, Karte und Finanzierung das jeweilige Institut"],
+    ["Unsere Rolle", "Wir gründen und bereiten vor; Kredite vergeben und vermitteln wir nicht"],
+    ["Ihre Wahl", "Bundesstaat, Name und Kapitalrahmen"],
   ],
   kurz: `Sie schließen Ihren Vertrag mit der ${FIRMA} in London (Companies House Nr. ${NR}); auch die Rechnung kommt von ihr. ${ROLLEN} ${GLOBAL_VERBUNDEN}`,
   bloecke: [
@@ -66,7 +66,7 @@ export const PARTNER_SEITE: GlobalSeite = {
       karten: [
         { tag: "London", titel: FIRMA, text: `${LONDON.rolle}. ${LONDON.aufgaben.map(gross).join(". ")}.` },
         { tag: "USA", titel: "Unsere Partner in den USA", text: `${EINREICHUNG} ${satz("S3", "de")}` },
-        { tag: "Recht und Steuern", titel: "Partnernetz", text: "Partner-Anwälte und US-Steuerberater (CPA) aus unserem Partnernetz — in eigener Verantwortung." },
+        { tag: "Recht und Steuern", titel: "Partnernetz", text: "Partner-Anwälte und US-Steuerberater (CPA) aus unserem Partnernetz — jeweils mit eigener Zulassung." },
       ],
     },
     {

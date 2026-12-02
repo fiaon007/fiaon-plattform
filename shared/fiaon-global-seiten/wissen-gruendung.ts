@@ -38,7 +38,7 @@ import type { GlobalSeite } from "./typen";
 /** Tag der Erstveröffentlichung (E-232). */
 const ERSCHIENEN = "2026-09-23";
 /** Tag der letzten inhaltlichen Änderung (E-510, Sprachleitfaden). */
-const S = "2026-11-13";
+const S = "2026-12-02";
 const P = EIN_PRODUKT.de;
 const gross = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 
@@ -56,10 +56,8 @@ const DAUERN = `${satz("S15")} Stand: ${FAKTEN_STAND}.`;
 const TELEFON_GRENZE = "Den Telefonweg sieht die IRS nur für Antragsteller vor, die in den USA weder Sitz noch Hauptgeschäftsort noch eine Geschäftsstelle haben. Nennt der Antrag eine Geschäftsadresse in den USA, was bei einer LLC mit US-Adresse der Regelfall ist, bleiben Fax oder Post.";
 /** Bearbeitungszeit per Fax, laut IRS und in der Praxis — der erste Teil von IRS.einDauer. */
 const EIN_FAX = IRS.einDauer.split("; ")[0];
-/** Der Entscheider-Satz aus S2: „Über Konto, Karte und Rahmen entscheidet das jeweilige Institut.“ */
-const INSTITUT = satz("S2").split(/(?<=\.)\s+/)[1];
-/** Haftung bei Firmenkreditkarten (S11) mit dem Entscheider-Satz. */
-const KARTEN_HAFTUNG = `${satz("S11")} ${INSTITUT}`;
+/** Haftung bei Firmenkreditkarten (S11), dazu wer Gebühren und Zinsen festlegt und trägt. */
+const KARTEN_HAFTUNG = `${satz("S11")} Gebühren und Zinsen legt jeder Herausgeber selbst fest; Sie tragen sie.`;
 /** Was ab dem zweiten Jahr anfällt (Vertrag Ziffer 6 Absatz 3) — Betrag aus der Preisquelle. */
 const LAUFEND = `Ab dem zweiten Jahr fallen die laufenden Kosten Ihrer Gesellschaft an: Staatsgebühr, Registered Agent und die jährliche US-Meldung. Mit der Jahresbetreuung übernehmen wir das auf Wunsch für ${SAETZE_BETRAEGE.de.jahresbetreuung} im Jahr, Staatsgebühr enthalten; sie verlängert sich nicht von selbst.`;
 /** Die erste jährliche US-Meldung — Wortlaut des Vertrags (Ziffer 2), Rollenbezeichnung nach Leitplanke 5. */
@@ -114,11 +112,11 @@ export const WISSEN_GRUENDUNG: GlobalSeite[] = [
           { titel: "Bundesstaat wählen", text: "Die Wahl zwischen Delaware, Florida und Wyoming richtet sich nach vier Kriterien. Es sind die Dauer der Eintragung, der Ort des Geschäfts, geplante Investoren und Termine vor Ort. Wer in einem weiteren Staat tätig wird, registriert sich dort zusätzlich." },
           { titel: "Namen prüfen", text: "Jeder Staat vergibt einen Namen nur einmal. Der Name trägt den Zusatz „LLC“ oder „Limited Liability Company“. Prüfen Sie ihn im Register des Staats und halten Sie zwei Ausweichnamen bereit." },
           { titel: "Registered Agent benennen", text: "Jede LLC braucht im Gründungsstaat einen Registered Agent mit physischer Anschrift. Er nimmt amtliche Post und Klagen entgegen. Die Pflicht gilt ab dem ersten Tag und ohne Unterbrechung." },
-          { titel: "Beim Bundesstaat einreichen", dauer: "je nach Staat ein bis zwei Werktage bis rund zwei Wochen", text: `Das Gründungsdokument geht mit der Gebühr an den Staat. In Florida sind es die Articles of Organization (${STAAT.florida.gruendung}), in Delaware das Certificate of Formation (${STAAT.delaware.gruendung}), in Wyoming die Articles of Organization (${STAAT.wyoming.gruendung}). ${GRUENDUNG.bedingung} Mit der Eintragung besteht die Gesellschaft.` },
+          { titel: "Beim Bundesstaat einreichen", dauer: "je nach Staat ein bis zwei Werktage bis rund zwei Wochen", text: `Das Gründungsdokument geht mit der Gebühr an den Staat. In Florida sind es die Articles of Organization (${STAAT.florida.gruendung}), in Delaware das Certificate of Formation (${STAAT.delaware.gruendung}), in Wyoming die Articles of Organization (${STAAT.wyoming.gruendung}). Der Bundesstaat trägt die Gesellschaft ein; mit der Eintragung besteht sie.` },
           { titel: "Operating Agreement aufsetzen", text: "Das Operating Agreement ist der Gesellschaftsvertrag der LLC. Es regelt Beteiligung, Geschäftsführung, Gewinnverteilung und Nachfolge. Sie reichen es nicht beim Staat ein; Institute verlangen es in der Regel. Seit dem 1. Juni 2026 verlangt es auch die US-Steuerbehörde IRS für bestimmte ITIN-Anträge. Das betrifft Anträge, die sich auf die Beteiligung an einer LLC mit mehreren Gesellschaftern stützen." },
-          { titel: "EIN beantragen", dauer: "per Fax oder Post", text: `Die EIN (Employer Identification Number) ist die Steuernummer der Gesellschaft. Sie beantragen sie mit Form SS-4. Ohne US-Sozialversicherungsnummer geht das per Fax oder Post, nicht online. ${TELEFON_GRENZE} Die Bearbeitung dauert ${IRS.einDauer}. Die EIN ist Voraussetzung für Kontoantrag, Kartenantrag und Form 5472, die jährliche Meldung an die IRS. Über die EIN entscheidet die IRS.` },
+          { titel: "EIN beantragen", dauer: "per Fax oder Post", text: `Die EIN (Employer Identification Number) ist die Steuernummer der Gesellschaft. Sie beantragen sie mit Form SS-4. Ohne US-Sozialversicherungsnummer geht das per Fax oder Post, nicht online. ${TELEFON_GRENZE} Die Bearbeitung dauert ${IRS.einDauer}. Die EIN ist Voraussetzung für Kontoantrag, Kartenantrag und Form 5472, die jährliche Meldung an die IRS. Die EIN vergibt die IRS.` },
           { titel: "ITIN, wenn ein Grund vorliegt", text: "Die ITIN ist Ihre persönliche US-Steuernummer. Die IRS vergibt sie nur mit steuerlichem Grund (Form W-7). Für die EIN ist sie nicht nötig. Für eine persönliche Kredithistorie in den USA ist sie es oft." },
-          { titel: "Kontoantrag, Pflichtenkalender, Meldung im Wohnsitzland", text: "Mit Gründungsdokument, EIN und Operating Agreement stellen Sie den Kontoantrag. Über das Konto entscheidet das jeweilige Institut. Danach beginnen die laufenden Pflichten: die Jahresmeldung im Staat, Form 5472 bis zum 15. April und die Meldung ans Finanzamt nach § 138 AO." },
+          { titel: "Kontoantrag, Pflichtenkalender, Meldung im Wohnsitzland", text: "Mit Gründungsdokument, EIN und Operating Agreement stellen Sie den Kontoantrag. Danach beginnen die laufenden Pflichten: die Jahresmeldung im Staat, Form 5472 bis zum 15. April und die Meldung ans Finanzamt nach § 138 AO." },
         ],
       },
       {
@@ -162,7 +160,7 @@ export const WISSEN_GRUENDUNG: GlobalSeite[] = [
         punkte: [
           `${TEIL.ihrTeil}: ${GRUENDUNG.ihrTeil} ${UNTERLAGEN.ihrTeil}`,
           `Konto und Karten: ${satz("S2")}`,
-          `${TEIL.bedingung}: ${satz("S3")}`,
+          `${TEIL.bedingung}: ${UNTERLAGEN.bedingung}`,
         ],
       },
       { typ: "paket", id: "mandat", h2: P.karteH2, lead: P.karteLead, paket: "global_struktur" },
@@ -176,7 +174,7 @@ export const WISSEN_GRUENDUNG: GlobalSeite[] = [
       },
     ],
     fragen: [
-      { f: "Kann ich als Deutscher eine LLC in den USA gründen?", a: `Ja. Die Gründung setzt weder einen US-Wohnsitz noch die US-Staatsbürgerschaft noch ein Mindestkapital voraus. Nötig sind ein Registered Agent im Gründungsstaat und die Gebühr des Staats. ${GRUENDUNG.bedingung}` },
+      { f: "Kann ich als Deutscher eine LLC in den USA gründen?", a: `Ja. Die Gründung setzt weder einen US-Wohnsitz noch die US-Staatsbürgerschaft noch ein Mindestkapital voraus. Nötig sind ein Registered Agent im Gründungsstaat und die Gebühr des Staats. Die Gesellschaft gehört allein Ihnen.` },
       { f: "Was kostet es, eine LLC zu gründen?", a: `Die Gebühr des Staats beträgt in Wyoming ${STAAT.wyoming.gruendung}, in Delaware ${STAAT.delaware.gruendung} und in Florida ${STAAT.florida.gruendung}. Hinzu kommen der Registered Agent und das Operating Agreement. Jedes Jahr fallen die Staatsgebühr und die Meldung mit Form 5472 an.` },
       { f: "Wie lange dauert die Gründung einer LLC?", a: `Die Eintragung dauert derzeit ein bis zwei Werktage in Delaware (mit Express), rund drei Werktage in Wyoming und oft rund zwei Wochen in Florida. EIN, ITIN und Kontoantrag dauern länger. ${satz("S15")}` },
       { f: "Brauche ich für die LLC eine US-Adresse?", a: "Ja. Die LLC braucht einen Registered Agent mit Anschrift im Gründungsstaat. Für Kontoantrag und Verträge braucht sie zusätzlich eine Geschäftsadresse. Die Anschrift des Agent reicht vielen Instituten dafür nicht; welche Adresse genügt, legt jedes Institut selbst fest." },
@@ -216,7 +214,7 @@ export const WISSEN_GRUENDUNG: GlobalSeite[] = [
       ["Wege ohne SSN", "Fax oder Post; Telefon nur ohne Sitz und Geschäftsstelle in den USA; nicht online"],
       ["Bearbeitungszeit der IRS", gross(IRS.einDauer)],
       ["Gebühr", "Die IRS erhebt keine"],
-      ["Mit FIAON Global", "Antrag vorbereitet und eingereicht; es entscheidet die US-Steuerbehörde"],
+      ["Mit FIAON Global", "Antrag vorbereitet und eingereicht"],
     ],
     kurz: `Ohne US-Sozialversicherungsnummer (SSN) beantragen Sie die EIN mit Form SS-4 bei der US-Steuerbehörde IRS: per Fax oder per Post, per Telefon nur ohne Sitz und Geschäftsstelle in den USA. Voraussetzung ist die Eintragung der Gesellschaft. Hat die verantwortliche Person weder SSN noch ITIN, steht in Zeile 7b „foreign“ oder „N/A“. Eine LLC mit einem ausländischen Gesellschafter vermerkt in Zeile 9a „${EIN_WEG.zeile9a}“.`,
     bloecke: [
@@ -281,14 +279,14 @@ export const WISSEN_GRUENDUNG: GlobalSeite[] = [
         ],
         punkte: [
           `${TEIL.ihrTeil}: ${UNTERLAGEN.ihrTeil}`,
-          `${TEIL.bedingung}: ${satz("S3")}`,
+          `${TEIL.bedingung}: Die EIN vergibt die US-Steuerbehörde IRS.`,
         ],
       },
       { typ: "paket", id: "mandat", h2: "Die EIN in Ihrem Mandat", lead: P.karteLead, paket: "global_struktur" },
       {
         typ: "hinweis", id: "wissen", h2: "Was Sie wissen müssen",
         punkte: [
-          "Die EIN ist eine Steuernummer, keine Genehmigung. Ob ein Institut ein Konto eröffnet, entscheidet das Institut.",
+          "Die EIN ist eine Steuernummer, keine Genehmigung.",
           GLOBAL_PFLICHTHINWEIS.de[1],
           "Wer Form SS-4 unterzeichnet, versichert der IRS die Richtigkeit der Angaben. Schreibweisen und Zahlen müssen zum Gründungsdokument passen.",
         ],
@@ -388,7 +386,7 @@ export const WISSEN_GRUENDUNG: GlobalSeite[] = [
         typ: "karten", id: "karten", h2: "ITIN, Konto und Karten", spalten: 2,
         karten: [
           { tag: "Zutreffend", titel: "Manche Herausgeber fragen nach der ITIN", text: "Die US-Auskunfteien führen eine persönliche Kredithistorie in der Praxis über SSN oder ITIN. Manche Kartenherausgeber prüfen Anträge mit ITIN, andere verlangen eine SSN. Das legt jeder Herausgeber selbst fest." },
-          { tag: "Nicht zutreffend", titel: "„Mit ITIN gibt es Karten“", text: "Eine ITIN ist eine Voraussetzung, keine Zusage. Über jeden Antrag entscheidet der Herausgeber nach Historie, Einkommen und Geschäft." },
+          { tag: "Nicht zutreffend", titel: "„Mit ITIN gibt es Karten“", text: "Eine ITIN ist eine Voraussetzung. Herausgeber prüfen jeden Antrag nach Historie, Einkommen und Geschäft." },
         ],
       },
       {
@@ -417,7 +415,7 @@ export const WISSEN_GRUENDUNG: GlobalSeite[] = [
       { f: "Brauche ich eine ITIN für meine LLC?", a: "Für die EIN der Gesellschaft nicht. Eine ITIN brauchen Sie persönlich, wenn Sie in den USA eine Steuererklärung abgeben müssen oder eine der Ausnahmen der IRS greift." },
       { f: "Wie lange dauert es, eine ITIN zu bekommen?", a: `${gross(IRS.itinDauer)}. ${satz("S15")}` },
       { f: "Muss ich für die ITIN meinen Reisepass aus der Hand geben?", a: "Nein, Sie müssen ihn nicht in die USA senden. Statt des Originals genügt eine Kopie, die die ausstellende Behörde beglaubigt hat. Alternativ bestätigt ein von der IRS zugelassener Certifying Acceptance Agent Ihren Reisepass." },
-      { f: "Kann ich eine ITIN nur für eine Kreditkarte beantragen?", a: "Nein. Die IRS vergibt ITINs nur für steuerliche Zwecke; der Antrag braucht eine Steuererklärung oder eine Ausnahme. Manche Kartenherausgeber fragen nach der ITIN. Über die Karte entscheidet der Herausgeber." },
+      { f: "Kann ich eine ITIN nur für eine Kreditkarte beantragen?", a: "Nein. Die IRS vergibt ITINs nur für steuerliche Zwecke; der Antrag braucht eine Steuererklärung oder eine Ausnahme. Manche Kartenherausgeber fragen nach der ITIN." },
       { f: "Verfällt eine ITIN?", a: "Ja, wenn sie drei Steuerjahre in Folge auf keiner US-Steuererklärung steht. Sie verfällt dann zum 31. Dezember des dritten Jahres. Sie erneuern sie mit Form W-7." },
     ],
     paket: "global_struktur",
@@ -486,7 +484,7 @@ export const WISSEN_GRUENDUNG: GlobalSeite[] = [
       {
         typ: "text", id: "telefon", h2: "Die Telefonnummer",
         absaetze: [
-          "Kartenherausgeber und Institute rufen an: zur Bestätigung eines Antrags, bei Rückfragen und bei ungewöhnlichen Zahlungen. Ist die US-Nummer nicht erreichbar oder meldet sich nur eine Bandansage, bleibt die Rückfrage offen. Wie ein Institut damit umgeht, entscheidet es selbst. Die Nummer sollte deshalb zur Gesellschaft gehören, erreichbar sein und in allen Unterlagen gleich lauten.",
+          "Kartenherausgeber und Institute rufen an: zur Bestätigung eines Antrags, bei Rückfragen und bei ungewöhnlichen Zahlungen. Ist die US-Nummer nicht erreichbar oder meldet sich nur eine Bandansage, bleibt die Rückfrage offen. Die Nummer sollte deshalb zur Gesellschaft gehören, erreichbar sein und in allen Unterlagen gleich lauten.",
         ],
       },
       {
@@ -512,7 +510,7 @@ export const WISSEN_GRUENDUNG: GlobalSeite[] = [
         ],
         punkte: [
           `${TEIL.ihrTeil}: ${UNTERLAGEN.ihrTeil}`,
-          `${TEIL.bedingung}: Welche Anschrift für ein Konto genügt, legt jedes Institut selbst fest.`,
+          `${TEIL.bedingung}: Ihre US-Geschäftsadresse ist im ersten Jahr enthalten.`,
         ],
       },
       { typ: "paket", id: "mandat", h2: "Die US-Präsenz in Ihrem Mandat", lead: P.karteLead, paket: "global_struktur" },
@@ -528,7 +526,7 @@ export const WISSEN_GRUENDUNG: GlobalSeite[] = [
     fragen: [
       { f: "Was ist ein Registered Agent?", a: "Der Registered Agent ist die gesetzlich vorgeschriebene Empfangsstelle einer US-Gesellschaft im Gründungsstaat. Er nimmt Klagen und amtliche Schreiben entgegen und gibt sie weiter. Jeder Bundesstaat verlangt ihn." },
       { f: "Kann ich mein eigener Registered Agent sein?", a: "Nur, wenn Sie im Gründungsstaat wohnen oder dort ein Büro haben, das zu Geschäftszeiten besetzt ist. Für Gründer aus Europa ist ein gewerblicher Agent der Regelfall." },
-      { f: "Kann ich die Adresse des Registered Agent als Geschäftsadresse nutzen?", a: "Rechtlich ist sie die Anschrift des Agent, nicht Ihr Geschäftssitz. Viele Institute lehnen Kontoanträge mit dieser Adresse als Geschäftsadresse ab. Welche Adresse genügt, entscheidet jedes Institut selbst." },
+      { f: "Kann ich die Adresse des Registered Agent als Geschäftsadresse nutzen?", a: "Rechtlich ist sie die Anschrift des Agent, nicht Ihr Geschäftssitz. Viele Institute lehnen Kontoanträge mit dieser Adresse als Geschäftsadresse ab. Planen Sie deshalb eine eigene Geschäftsadresse ein." },
       { f: "Was kostet ein Registered Agent?", a: `Gewerbliche Agents berechnen ${MARKT.agent}. Die Angabe ist marktüblich, kein amtlicher Wert (Stand ${FAKTEN_STAND}).` },
       { f: "Was passiert, wenn meine LLC keinen Registered Agent hat?", a: "Sie verliert ihren ordnungsgemäßen Status beim Staat. Bleibt der Mangel bestehen, kann der Staat sie auflösen. Klagen erreichen Sie dann möglicherweise nicht rechtzeitig." },
     ],
@@ -631,7 +629,7 @@ export const WISSEN_GRUENDUNG: GlobalSeite[] = [
         ],
         punkte: [
           `${TEIL.ihrTeil}: Ihre Steuererklärung und die Meldung im Wohnsitzland liegen bei Ihnen und Ihrem Steuerberater.`,
-          `${TEIL.bedingung}: Über die Besteuerung entscheiden die US-Steuerbehörde und das Finanzamt Ihres Wohnsitzlands.`,
+          `${TEIL.bedingung}: Ihre Steuerpflicht im Wohnsitzland bleibt bestehen.`,
         ],
       },
       { typ: "paket", id: "mandat", h2: "Die erste US-Meldung in Ihrem Mandat", lead: P.karteLead, paket: "global_struktur" },
@@ -640,7 +638,7 @@ export const WISSEN_GRUENDUNG: GlobalSeite[] = [
         punkte: [
           GLOBAL_PFLICHTHINWEIS.de[0],
           GLOBAL_PFLICHTHINWEIS.de[1],
-          "Diese Übersicht ersetzt nicht die Prüfung Ihres Falls durch einen US-Steuerberater (CPA) und Ihren Steuerberater im Wohnsitzland.",
+          "Ihren Einzelfall prüfen ein US-Steuerberater (CPA) und Ihr Steuerberater im Wohnsitzland.",
         ],
       },
     ],
@@ -701,7 +699,6 @@ export const WISSEN_GRUENDUNG: GlobalSeite[] = [
         ],
         fuss: [
           "Vereinfachte Übersicht. Die Einordnung in Deutschland folgt dem Typenvergleich und kann von der US-Einordnung abweichen.",
-          "Über Konto und Darlehen entscheidet das jeweilige Institut.",
         ],
       },
       {
@@ -721,7 +718,7 @@ export const WISSEN_GRUENDUNG: GlobalSeite[] = [
       {
         typ: "text", id: "corp", h2: "Corporation als Tochter: eigenes Steuersubjekt",
         absaetze: [
-          `Die Corporation ist ein eigenes Steuersubjekt. Sie versteuert ihren Gewinn mit ${IRS.koerperschaftsteuer} Bundessteuer zuzüglich der Steuer des Staats. Sie gibt Form 1120 ab, mit Form 5472 für die GmbH als Anteilseignerin. US-Instituten und Investoren ist diese Form vertraut. Für Darlehen, Leasing und größere Rahmen ist sie oft die übliche Form. Über jedes Darlehen entscheidet das jeweilige Institut.`,
+          `Die Corporation ist ein eigenes Steuersubjekt. Sie versteuert ihren Gewinn mit ${IRS.koerperschaftsteuer} Bundessteuer zuzüglich der Steuer des Staats. Sie gibt Form 1120 ab, mit Form 5472 für die GmbH als Anteilseignerin. US-Instituten und Investoren ist diese Form vertraut. Für Darlehen, Leasing und größere Rahmen ist sie oft die übliche Form.`,
           "Schüttet die Corporation an die GmbH aus, begrenzt das Abkommen die US-Quellensteuer auf 5 Prozent. Voraussetzung ist, dass die GmbH mindestens 10 Prozent der Stimmrechte hält. Die Quellensteuer entfällt, wenn die GmbH seit zwölf Monaten mindestens 80 Prozent der Stimmrechte hält. Zusätzlich muss sie die Voraussetzungen der Missbrauchsklausel erfüllen (Art. 10 Abs. 3, Art. 28). Die Behandlung der Dividende bei der GmbH in Deutschland regelt § 8b KStG. Die Einzelheiten klärt Ihr Steuerberater.",
         ],
       },
@@ -738,7 +735,7 @@ export const WISSEN_GRUENDUNG: GlobalSeite[] = [
           { titel: "Tätigkeit in den USA", text: "Beispiele sind Vertrieb aus Europa, eigene Mitarbeiter in den USA, Lager, Projekte und Investoren. Je mehr davon in den USA stattfindet, desto eher kommt eine eigene Tochter in Betracht." },
           { titel: "Risiko und Haftung", text: "Verträge und Haftung in den USA gehören in eine eigene Gesellschaft, wenn sie die GmbH gefährden könnten." },
           { titel: "Verwendung der Gewinne", text: "Bleiben die Gewinne in den USA, zählt die Steuer dort. Fließen sie an die GmbH zurück, zählen Quellensteuer und Abkommen." },
-          { titel: "Investoren und Darlehen", text: "US-Investoren setzen meist eine Corporation voraus. Bei größeren Darlehen erwarten Institute sie oft ebenfalls. Über ein Darlehen entscheidet das jeweilige Institut." },
+          { titel: "Investoren und Darlehen", text: "US-Investoren setzen meist eine Corporation voraus. Bei größeren Darlehen erwarten Institute sie oft ebenfalls." },
           { titel: "Steuerliche Einordnung in beiden Ländern", text: "Ihr Steuerberater und ein US-Steuerberater (CPA) prüfen die Struktur gemeinsam vor der Gründung." },
         ],
       },
@@ -750,7 +747,7 @@ export const WISSEN_GRUENDUNG: GlobalSeite[] = [
         ],
         punkte: [
           `${TEIL.ihrTeil}: Die Strukturentscheidung treffen Sie vor der Gründung, mit Ihrem Steuerberater und einem US-Steuerberater (CPA).`,
-          `${TEIL.bedingung}: ${satz("S3")}`,
+          `${TEIL.bedingung}: ${UNTERLAGEN.bedingung}`,
         ],
       },
       { typ: "paket", id: "mandat", h2: "Ein Mandat — auch für Unternehmen", lead: P.karteLead, paket: "global_kapital" },

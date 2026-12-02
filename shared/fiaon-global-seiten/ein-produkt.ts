@@ -80,7 +80,7 @@ export const EIN_PRODUKT = {
      */
     karteH2: "Ein Mandat",
     karteLead: "Ein Mandat, ein Vertrag, ein Ansprechpartner. Ihr Honorar steht fest, bevor Sie unterzeichnen.",
-    /** Was im ersten Jahr enthalten ist (Vertrag, Ziffer 2 und 3) — für Listen. Der letzte Punkt nennt, wer entscheidet. */
+    /** Was im ersten Jahr enthalten ist (Vertrag, Ziffer 2 und 3) — für Listen. */
     enthalten: [
       "Anmeldung beim Bundesstaat, Staatsgebühr enthalten",
       "Operating Agreement und Gründungsunterlagen",
@@ -90,8 +90,8 @@ export const EIN_PRODUKT = {
       "Die erste jährliche US-Meldung Ihrer Gesellschaft",
       "Pflichtenkalender und die erste Jahresmeldung beim Bundesstaat, Staatsgebühr enthalten",
       "Privates US-Konto, Geschäftskonto und, auf Wunsch, Kreditkarten: jeder Antrag vollständig vorbereitet",
-      "Vollständig vorbereitete Finanzierungsanträge und unsere Begleitung bis zur Entscheidung des finanzierenden Instituts",
-      "Über Konto, Karte und Finanzierung entscheidet das jeweilige Institut",
+      "Vollständig vorbereitete Finanzierungsanträge und unsere Begleitung auf dem Weg zur Finanzierung",
+      "Ein fester Ansprechpartner für Ihr gesamtes Mandat",
     ],
     /** Dieselbe Liste für die Schweiz-Seite: ohne Konto und Karten (dort steht im Fließtext nur der eine Satz KONTO-CH). */
     enthaltenCH: [
@@ -102,7 +102,7 @@ export const EIN_PRODUKT = {
       weitererSatz("UEBERGANG-ASSISTENZ", "de"),
       "Die erste jährliche US-Meldung Ihrer Gesellschaft",
       "Pflichtenkalender und die erste Jahresmeldung beim Bundesstaat, Staatsgebühr enthalten",
-      "Vollständig vorbereitete Finanzierungsanträge und unsere Begleitung bis zur Entscheidung des finanzierenden Instituts",
+      "Vollständig vorbereitete Finanzierungsanträge",
       satz("S1", "de"),
     ],
     /** Dieselbe Liste für die Österreich-Seite: nur Gründung, Unterlagen und Pflichten — danach folgt S17. */
@@ -114,7 +114,7 @@ export const EIN_PRODUKT = {
       weitererSatz("UEBERGANG-ASSISTENZ", "de"),
       "Die erste jährliche US-Meldung Ihrer Gesellschaft",
       "Pflichtenkalender und die erste Jahresmeldung beim Bundesstaat, Staatsgebühr enthalten",
-      satz("S3", "de", "AT"),
+      "Ein fester Ansprechpartner für Ihr gesamtes Mandat",
     ],
   },
   en: {
@@ -140,8 +140,8 @@ export const EIN_PRODUKT = {
       "The first annual US filing for your company",
       "Compliance calendar and the first annual report to the state, state fee included",
       "Personal US account, business account and, on request, credit cards: every application prepared in full",
-      "Fully prepared financing applications and our support through to the lender’s decision",
-      "Decisions on accounts, cards and financing rest with the institution concerned",
+      "Fully prepared financing applications and our support on the way to financing",
+      "One dedicated contact for your entire engagement",
     ],
     enthaltenCH: [
       "Filing with the state, state fee included",
@@ -151,7 +151,7 @@ export const EIN_PRODUKT = {
       weitererSatz("UEBERGANG-ASSISTENZ", "en"),
       "The first annual US filing for your company",
       "Compliance calendar and the first annual report to the state, state fee included",
-      "Fully prepared financing applications and our support through to the lender’s decision",
+      "Fully prepared financing applications",
       satz("S1", "en"),
     ],
     enthaltenAT: [
@@ -162,7 +162,7 @@ export const EIN_PRODUKT = {
       weitererSatz("UEBERGANG-ASSISTENZ", "en"),
       "The first annual US filing for your company",
       "Compliance calendar and the first annual report to the state, state fee included",
-      satz("S3", "en", "AT"),
+      "One dedicated contact for your entire engagement",
     ],
   },
 } as const;

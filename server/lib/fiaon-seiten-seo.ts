@@ -183,6 +183,19 @@ export function businessKopf(html: string): string {
 }
 
 /**
+ * E-542 (02.12.2026): Die Ersatzschrift des hellen Vorab-Texts — die Serifenschrift des Geräts, auf die Breite von Newsreader
+ * gebracht (89,75 % bzw. 84 %). So bricht die Überschrift vor und nach dem Schriftwechsel gleich um, nichts rutscht (CLS am Handy).
+ * Das Stilstück steht hier und nicht in client/index.html: Dort ginge es auf JEDE Seite, auch auf /start (dort bleibt jedes Byte,
+ * wie es ist). Es steht hinter dem Stil aus index.html und gewinnt darum gegen die gleich starke Regel dort. Nur für Seiten der
+ * Business-Welt, die einen Vorab-Text tragen (seitenHtml unten, Beiträge in fiaon-ratgeber-seo.ts).
+ */
+export const vorabErsatzschrift = (html: string): string => html.replace("</head>", '    <style>'
+  + '@font-face{font-family:"Newsreader Ersatz";src:local("IowanOldStyle-Roman"),local("Iowan Old Style Roman"),local("Georgia");size-adjust:89.75%}'
+  + '@font-face{font-family:"Newsreader Ersatz Android";src:local("NotoSerif-Regular"),local("Noto Serif Regular"),local("Noto Serif");size-adjust:84%}'
+  + '.vorab-hell main h1,.vorab-hell main h2{font-family:Newsreader,"Newsreader Ersatz","Newsreader Ersatz Android","Iowan Old Style",Georgia,serif}'
+  + '</style>\n  </head>');
+
+/**
  * Optionen für den Datenblock der Organisation (28.10.2026, E-454):
  * `sprache` — Sprache der Seite (der Klärungssatz disambiguatingDescription steht deutsch oder englisch; Standard Deutsch).
  * `oesterreich` — Österreich-Seite: keine Selbstbezeichnung „Unternehmensberatung“/„business consultancy“ (AT § 94 Z 74 GewO, E-439).
@@ -578,6 +591,7 @@ export function seitenHtml(pfad: string, optionen: { bereich?: "business" } = {}
   // keinen Vorab-Text, und interne Wege sollen nichts preisgeben.
   if (!s.robots?.includes("noindex")) {
     out = out.replace('<div id="root"></div>', `<div id="root">${korpus(s, optionen.bereich === "business")}</div>`);
+    if (istBusinessPfad(s.pfad)) out = vorabErsatzschrift(out);
   }
   return out;
 }

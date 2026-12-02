@@ -147,7 +147,14 @@ export default function GlobalGespraech({ paket, thema, punkte = true }: { paket
     return () => clearTimeout(t);
   }, [vorlageFolgt, frei]); // eslint-disable-line react-hooks/exhaustive-deps
   // Der Knopf „Persönliches Angebot besprechen" füllt das Thema vor (überschreibt nichts, was schon getippt ist).
-  useEffect(() => { if (thema) setF((alt) => (alt.thema.trim() ? alt : { ...alt, thema })); }, [thema]);
+  // E-542 (02.12.2026): Wählt der Klient im Hero erst Florida, dann Wyoming, zieht das vorbelegte Thema mit — Getipptes bleibt.
+  const vorbelegt = useRef("");
+  useEffect(() => {
+    if (!thema) return;
+    const vorher = vorbelegt.current;
+    vorbelegt.current = thema;
+    setF((alt) => (!alt.thema.trim() || alt.thema === vorher ? { ...alt, thema } : alt));
+  }, [thema]);
   // Schritt 2 gleitet herein — der Fokus springt ins erste Feld. E-476 Nachbesserung (Gutachten Lead-Sicht, Mangel 12): Über den
   // persönlichen Link ist schon alles ausgefüllt — dann KEIN Fokus (am Handy öffnete er die Tastatur über dem Knopf), sondern
   // der Absende-Knopf rollt in den Blick: Uhrzeit tippen, „vereinbaren“ tippen, fertig.

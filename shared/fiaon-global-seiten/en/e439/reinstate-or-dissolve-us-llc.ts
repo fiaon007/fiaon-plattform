@@ -72,7 +72,7 @@ const TEIL = SCHRITTE_KOPF.en.teile;
 /** The personal route for an existing company (language guide 2.6) — fixed wording. */
 const UNTERLAGEN_ZUERST = weitererSatz("UNTERLAGEN-ZUERST", "en");
 /** Who deals with tax questions — the same wording as on the country pages (en/zielgruppen.ts). */
-const STEUERFRAGEN = "Tax questions rest with partner tax advisers acting in their own professional capacity";
+const STEUERFRAGEN = "Tax questions rest with independently licensed partner tax advisers";
 
 /** Quellen dieses Beitrags mit englischen Titeln — dieselben Adressen wie im Deutschen (geprüft am 27.10.2026). */
 const QUELLEN: Record<string, GlobalQuelle> = {
@@ -100,13 +100,13 @@ export const SEITE: GlobalSeite = {
     titel: "Dissolve or reinstate a non-resident US LLC — FIAON Global",
     beschreibung: "Dissolve or reinstate a US LLC as a non-resident: what applies in Florida, Wyoming and Delaware, the statutory deadlines and the IRS rules on Form 5472.",
   },
-  stand: "2026-11-13",
+  stand: "2026-12-02",
   erschienen: S,
   kennung: "FG · 50",
   auge: "Knowledge · Existing LLC",
   h1: "Dissolve or reinstate a non-resident US LLC.",
-  h1b: "Review first, then decide.",
-  lead: "This page explains how owners from Germany, Austria and Switzerland dissolve or reinstate a US LLC as non-residents. The usual cause is a missing annual report, a missing Form 5472 or the resignation of the registered agent. It sets out what applies in Florida, Wyoming and Delaware, which deadline the statute sets and which authority decides.",
+  h1b: "Review first, then act.",
+  lead: "This page explains how owners from Germany, Austria and Switzerland dissolve or reinstate a US LLC as non-residents. The usual cause is a missing annual report, a missing Form 5472 or the resignation of the registered agent. It sets out what applies in Florida, Wyoming and Delaware, which deadline the statute sets and which routes are open.",
   ziffern: [
     { wert: STRAFE_5472, label: "penalty the IRS may assess for each missing Form 5472, per year" },
     { wert: "2 years", label: "period for reinstatement in Wyoming" },
@@ -114,10 +114,10 @@ export const SEITE: GlobalSeite = {
   ],
   blick: [
     ["First step", "Establish the status in the state register and the position with the IRS"],
-    ["Reinstate", "Reinstatement with all outstanding reports and fees; the state decides"],
+    ["Reinstate", "Reinstatement with all outstanding reports and fees, applied for with the state"],
     ["Hand over", "New registered agent, new address on file with the IRS"],
     ["Dissolve", "Dissolution with the state, final return to the IRS, closure of the EIN account"],
-    ["Open filings", "Missing Forms 5472 remain open after cancellation; the IRS decides on penalties"],
+    ["Open filings", "Missing Forms 5472 remain open after cancellation"],
     ["Country of residence", "Notification under section 138 AO and the tax consequences of dissolution"],
     ["With FIAON Global", UNTERLAGEN_ZUERST],
   ],
@@ -158,7 +158,7 @@ export const SEITE: GlobalSeite = {
     },
     {
       typ: "etappen", id: "reinstatement", h2: "Reactivating an LLC: reinstatement in five steps",
-      lead: "Restoring a dissolved LLC is called reinstatement; in Delaware, revival. The state decides on the application. In Florida, reinstatement takes effect retroactively to the date of dissolution (§ 605.0715). In Delaware, the LLC is then treated as if it had never been cancelled (6 Del. C. § 18-1109).",
+      lead: "Restoring a dissolved LLC is called reinstatement; in Delaware, revival. The application goes to the state in which the LLC was formed. In Florida, reinstatement takes effect retroactively to the date of dissolution (§ 605.0715). In Delaware, the LLC is then treated as if it had never been cancelled (6 Del. C. § 18-1109).",
       etappen: [
         { titel: "Register extract and deadlines", text: "The state register shows the status, the date of and reason for dissolution and the outstanding annual reports. In Wyoming, the date of dissolution determines whether reinstatement is still open: it is possible only in the first two years." },
         { titel: "Designate the registered agent", text: "Reinstatement requires a registered agent. In Florida, the agent co-signs the application. A new agent confirms in writing that it accepts the appointment (§ 605.0114)." },
@@ -181,7 +181,7 @@ export const SEITE: GlobalSeite = {
         `If an LLC has a single foreign owner, it reports its transactions with that owner to the IRS every year. It does so on Form 5472 with a pro forma Form 1120, even without revenue. If the filing is missing, the IRS can assess ${IRS_EN.strafe5472}; the same applies if the required records are missing (26 U.S.C. § 6038A(d)). Under the IRS instructions, a substantially incomplete Form 5472 is treated as not filed. If the filing is still outstanding more than ninety days after a notice from the IRS, a further $25,000 is added for each additional thirty-day period or part of one. Neither the statute nor the IRS instructions set a ceiling.`,
         "These obligations continue after cancellation by the state. The IRS closes the EIN account only once all required returns have been filed and all taxes paid. The period for assessing tax for the year concerned also does not expire while the information is missing: it ends no earlier than three years after the IRS has received the information. If the failure was due to reasonable cause, this applies only to the related items (26 U.S.C. § 6501(c)(8)). A missing Form 5472 therefore remains open until it is filed.",
         "For late filing, the IRS has its own procedure for delinquent international information returns. It is open on three conditions: no examination under way, no criminal investigation and no contact yet from the IRS about these returns. Each return may be accompanied by a reasonable cause statement. According to the IRS, penalties may still be assessed under the normal rules, even without the statement being considered at first. It may then be necessary to respond to IRS notices and submit the statement again.",
-        "Whether a penalty is waived is decided by the IRS case by case. Under the regulations on § 6038A, a failure is excused if the company acted in good faith and for reasonable cause. It sets out the facts in writing, under penalties of perjury. The IRS applies this exception liberally to small companies with gross receipts of no more than US$20 million a year. The conditions: they were unaware of the requirement, have limited contact with the United States and comply promptly and fully with all IRS requirements (26 CFR § 1.6038A-4(b)). Nobody can commit to a particular outcome.",
+        "The IRS considers case by case whether to waive a penalty. Under the regulations on § 6038A, a failure is excused if the company acted in good faith and for reasonable cause. It sets out the facts in writing, under penalties of perjury. The IRS applies this exception liberally to small companies with gross receipts of no more than US$20 million a year. The conditions: they were unaware of the requirement, have limited contact with the United States and comply promptly and fully with all IRS requirements (26 CFR § 1.6038A-4(b)).",
         "The company files on paper or by fax: a foreign-owned LLC cannot file Form 5472 electronically. The pro forma Form 1120 carries the note “Foreign-owned U.S. DE” across the top. Only the name, the address and items B and E are completed. In the final year, the company ticks the “Final return” box in item E.",
       ],
     },
@@ -218,11 +218,11 @@ export const SEITE: GlobalSeite = {
       typ: "text", id: "fiaon", h2: "What FIAON Global handles",
       absaetze: [
         `${UNTERLAGEN_ZUERST} It sets out the open routes, the state fees and your fee before we file anything.`,
-        `With your power of attorney, we file what you instruct. With the state, that is reinstatement, change of registered agent and outstanding annual reports; with the IRS, changes on Form 8822-B. We file a dissolution only on your instruction in text form. Outstanding Forms 5472 rest with a US certified public accountant (CPA) from our partner network. Legal questions rest with partner lawyers acting in their own professional capacity. ${STEUERFRAGEN}; your tax return remains with your own tax adviser.`,
+        `With your power of attorney, we file what you instruct. With the state, that is reinstatement, change of registered agent and outstanding annual reports; with the IRS, changes on Form 8822-B. We file a dissolution only on your instruction in text form. Outstanding Forms 5472 rest with a US certified public accountant (CPA) from our partner network, legal questions with partner lawyers. ${STEUERFRAGEN}; your tax return remains with your own tax adviser.`,
       ],
       punkte: [
         `${TEIL.ihrTeil}: you hand over the formation documents, the EIN letter and official correspondence. You close the company’s accounts yourself.`,
-        `${TEIL.bedingung}: the state decides on reinstatement and dissolution; the IRS on penalties and the EIN account.`,
+        `${TEIL.bedingung}: ${beleg("eigentum", "en")}`,
       ],
     },
     { typ: "paket", id: "mandat", h2: "A new formation in one engagement", lead: `For a new formation after dissolution: ${P.karteLead.charAt(0).toLowerCase()}${P.karteLead.slice(1)}`, paket: "global_struktur" },
@@ -230,10 +230,10 @@ export const SEITE: GlobalSeite = {
       typ: "hinweis", id: "wissen", h2: "What you need to know",
       punkte: [
         "Outstanding obligations with the IRS continue after cancellation by the state. Missing Forms 5472 remain open. The period for an assessment ends no earlier than three years after the information is received.",
-        "The IRS alone decides on a penalty. The company may enclose a reasonable cause statement; nobody can commit to the outcome.",
-        "The state decides on reinstatement. Wyoming rules it out after two years. In Florida, a name that has since been taken may require a new name.",
+        "The company may enclose a reasonable cause statement with a late Form 5472; the IRS reviews it case by case.",
+        "Wyoming rules out reinstatement after two years. In Florida, a name that has since been taken may require a new name.",
         `${beleg("keinZugriff", "en")} You therefore close accounts with institutions and payment service providers yourself.`,
-        `${satz("S8", "en")} This page explains the fundamentals and does not replace a tax or legal review of your case.`,
+        satz("S8", "en"),
         GLOBAL_PFLICHTHINWEIS.en[0],
         GLOBAL_PFLICHTHINWEIS.en[1],
       ],
@@ -242,12 +242,12 @@ export const SEITE: GlobalSeite = {
   fragen: [
     { f: "How do I dissolve a US LLC as a non-resident?", a: "In this sequence. First, you catch up on outstanding annual reports, fees and filings and wind up the company. Second, you file the dissolution with the state: Articles of Dissolution in Florida and Wyoming, a Certificate of Cancellation in Delaware. Third, you file the final return with the IRS and ask by letter for the EIN account to be closed." },
     { f: "What does it cost to dissolve a US LLC?", a: `The state fee is $25 in Florida, $60 in Wyoming and $220 in Delaware. In Delaware, all annual tax owed is added, including that for the current year (as at October 2026). Annual reports and fees from earlier years may also be outstanding. For missing Forms 5472, the IRS can assess ${IRS_EN.strafe5472}.` },
-    { f: "Can I reinstate a dissolved LLC?", a: "In many cases, yes; the state decides. Florida allows reinstatement at any time, for $100 plus all outstanding fees. In Florida, it takes effect retroactively to the date of dissolution. Wyoming allows it only in the first two years. Delaware restores a cancelled LLC with a Certificate of Revival, for $220 plus the outstanding annual tax with penalties and interest." },
-    { f: "I forgot to file Form 5472 — what now?", a: `You file it late, for every open year with a pro forma Form 1120 and a reasonable cause statement. The IRS has a procedure for delinquent international information returns. The conditions: you are not under examination, you are not under criminal investigation and the IRS has not yet contacted you about these returns. The IRS can still assess the penalty of ${IRS_EN.strafe5472}. The IRS decides on the statement.` },
+    { f: "Can I reinstate a dissolved LLC?", a: "In many cases, yes. Florida allows reinstatement at any time, for $100 plus all outstanding fees. In Florida, it takes effect retroactively to the date of dissolution. Wyoming allows it only in the first two years. Delaware restores a cancelled LLC with a Certificate of Revival, for $220 plus the outstanding annual tax with penalties and interest." },
+    { f: "I forgot to file Form 5472 — what now?", a: `You file it late, for every open year with a pro forma Form 1120 and a reasonable cause statement. The IRS has a procedure for delinquent international information returns. The conditions: you are not under examination, you are not under criminal investigation and the IRS has not yet contacted you about these returns. The IRS can still assess the penalty of ${IRS_EN.strafe5472}; it reviews your statement case by case.` },
     { f: "Do I need to have the EIN cancelled when I dissolve the LLC?", a: "The EIN cannot be cancelled: according to the IRS, it remains the company’s permanent tax identification number. On request, the IRS closes the EIN account. The request is a letter to the IRS in Cincinnati with the name, EIN, address and the reason. The IRS closes the account only once all returns have been filed and all taxes paid." },
     { f: "My registered agent has resigned — what now?", a: "You designate a new registered agent before the state’s deadline expires. In Florida, the previous agent’s appointment ends on the thirty-first day after its resignation is filed. Without an agent, Florida may dissolve the company administratively. Delaware cancels the LLC if no successor is designated within thirty days. The new agent accepts the appointment in writing, and the company files the change with the state." },
     { f: "What do I have to report in Germany when I dissolve the LLC?", a: "That depends on how the LLC is classified. Under section 138(2) AO, you report giving up an interest in a foreign partnership. The same applies to the disposal of an interest in a foreign corporation above the statutory thresholds. The notification is made with the tax return, no later than fourteen months after the end of the year. The classification in your case is a matter for a tax adviser." },
-    { f: "Does FIAON Global also take over an LLC that was formed elsewhere?", a: `Yes. ${UNTERLAGEN_ZUERST} It sets out the open routes, the state fees and your fee. After that, we file what you instruct, with your power of attorney; a dissolution only on your instruction in text form. Outstanding filings with the IRS rest with a US certified public accountant (CPA) from our partner network. The state decides on reinstatement and dissolution. If the company is to carry on, you may continue with annual administration from the second year; it does not renew automatically.` },
+    { f: "Does FIAON Global also take over an LLC that was formed elsewhere?", a: `Yes. ${UNTERLAGEN_ZUERST} It sets out the open routes, the state fees and your fee. After that, we file what you instruct, with your power of attorney; a dissolution only on your instruction in text form. Outstanding filings with the IRS rest with a US certified public accountant (CPA) from our partner network. If the company is to carry on, you may continue with annual administration from the second year; it does not renew automatically.` },
   ],
   paket: "global_struktur",
   weiter: ["/en/business/knowledge/form-5472", "/en/business/knowledge/registered-agent-address", "/en/business/knowledge/us-llc-german-resident", "/en/business/knowledge/us-llc-disadvantages"],

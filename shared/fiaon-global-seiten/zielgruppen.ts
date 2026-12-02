@@ -27,7 +27,7 @@ import {
   GELD_ZURUECK, SAETZE_BETRAEGE, SECHS_SCHRITTE, beleg, satz, vierSchritte, weitererSatz, type SatzLand,
 } from "../fiaon-global-saetze";
 
-const S = "2026-11-13";
+const S = "2026-12-02";
 const B = SAETZE_BETRAEGE.de;
 
 // ── „Auf einen Blick“: die Zeilen, die auf mehreren Seiten gleich lauten ──────────────────────────────────────────
@@ -35,20 +35,21 @@ const B = SAETZE_BETRAEGE.de;
 const Z_HONORAR: [string, string] = ["Honorar", `${B.honorarAuftrag} mit Ihrem Auftrag. Mit der Eintragung das Erfolgshonorar nach Ihrem Kapitalrahmen, mindestens ${B.erfolgMin}. Ab dem zweiten Jahr auf Wunsch ${B.jahresbetreuung} im Jahr.`];
 const Z_UEBERNEHMEN: [string, string] = ["Wir übernehmen", "Gründung, Unterlagen, Anträge für EIN und ITIN; vorbereitete Anträge für Konten, auf Wunsch Kreditkarten und Finanzierung"];
 const Z_SELBST: [string, string] = ["Sie selbst", "Namen wählen, Reisepass hochladen, unterzeichnen; die Anträge bei den Instituten selbst stellen"];
-const Z_ENTSCHEIDET: [string, string] = ["Wer entscheidet", "Bundesstaat und US-Steuerbehörde; über Konto, Karte und Finanzierung das jeweilige Institut"];
+const Z_ENTSCHEIDET: [string, string] = ["Ihre Wahl", "Bundesstaat, Name und Kapitalrahmen"];
 /** Was gilt, wenn die Finanzierung ausbleibt — die Zeile aus der Tabelle „Wer macht was“ (Leitfaden 2.4), direkt unter „Wer entscheidet“. */
 const Z_AUSBLEIBT: [string, string] = [GELD_ZURUECK.de.auge, SECHS_SCHRITTE.de.find((x) => x.nr === 5)!.werMachtWas.wennEsAusbleibt];
 /** Schweiz: der Blickfang ohne Konto, Karte und Finanzierung (Leitfaden 1.3, Fassung B). */
 const Z_UEBERNEHMEN_CH: [string, string] = ["Wir übernehmen", "Gründung, Unterlagen, Anträge für EIN und ITIN; im ersten Jahr US-Fristen und US-Meldungen"];
 const Z_SELBST_CH: [string, string] = ["Sie selbst", "Namen wählen, Reisepass hochladen, unterzeichnen"];
-const Z_ENTSCHEIDET_CH: [string, string] = ["Wer entscheidet", "Über die Eintragung der Bundesstaat, über EIN und ITIN die US-Steuerbehörde"];
+const Z_ENTSCHEIDET_CH: [string, string] = ["Ihre Wahl", "Bundesstaat und Name"];
 
 // ── Der Baustein „Ein Mandat“ — Kopf über der Karte ───────────────────────────────────────────────────────────────
 const KARTE_H2 = "Ein Mandat";
 const KARTE_LEAD = `Ein Mandat, ein Vertrag, ein Ansprechpartner. ${beleg("honorarVorab", "de")}`;
 
-/** Die Bedingung von Schritt 6 in einem Satz („Voraussetzung ist die laufende Jahresbetreuung.“) — aus den sechs Schritten gelesen, nicht getippt. */
-const JAHRESBETREUUNG_BEDINGUNG = ((b: string) => b.slice(0, b.indexOf(". ") + 1))(SECHS_SCHRITTE.de.find((x) => x.nr === 6)!.bedingung);
+/** Schritt 6 in einem Satz: Die Jahresbetreuung ist eine eigene Beauftragung (Vertrag, Ziffer 4 Absatz 2 und Ziffer 6 Absatz 3). Bis 02.12.2026 aus der
+ *  Bedingung des Schritts herausgeschnitten — die hat seit E-542 nur noch einen Satz, der Schnitt lieferte eine leere Zeile. */
+const JAHRESBETREUUNG_BEDINGUNG = "Die Jahresbetreuung beauftragen Sie auf Wunsch ab dem zweiten Jahr.";
 
 /**
  * Die Schritte in Kurzfassung (Leitfaden 2.5), nach Land gekürzt (5.12): vier schmale Plätze, deshalb die kurzen Texte.
@@ -60,7 +61,7 @@ const kurzSchritte = (land: SatzLand): { titel: string; text: string }[] =>
   vierSchritte("de", land).schritte.map((x) => ({ titel: x.titel, text: x.nr === 4 ? `${x.text} ${JAHRESBETREUUNG_BEDINGUNG}` : x.text }));
 
 /** Zuständigkeit für Steuerfragen — sagt, wer verantwortet, nicht, was ein Partner gerade tut (Leitfaden 5.11). */
-const STEUERFRAGEN = "Steuerfragen liegen bei Partner-Steuerberatern, die in eigener Verantwortung arbeiten";
+const STEUERFRAGEN = "Steuerfragen liegen bei Partner-Steuerberatern mit eigener Zulassung";
 
 export const ZIELGRUPPEN: GlobalSeite[] = [
   // ─────────────────────────────────────────────────────────────────────────
@@ -76,7 +77,7 @@ export const ZIELGRUPPEN: GlobalSeite[] = [
     auge: "Für wen · Mittelstand",
     h1: "Tochtergesellschaft in den USA.",
     h1b: "Für echtes US-Geschäft.",
-    lead: "Kunden in den USA, ein Lieferant in Texas, ein Projekt in Florida: Für echtes US-Geschäft gründen Unternehmen dort eine eigene Gesellschaft. Wir gründen Ihre US-Tochter, beantragen die Steuernummern und bereiten Ihre Kontoanträge vor; über das Konto entscheidet das jeweilige Institut.",
+    lead: "Kunden in den USA, ein Lieferant in Texas, ein Projekt in Florida: Für echtes US-Geschäft gründen Unternehmen dort eine eigene Gesellschaft. Wir gründen Ihre US-Tochter, beantragen die Steuernummern und bereiten Ihre Kontoanträge mit Ihnen vor.",
     ziffern: [
       { wert: "Haftung", label: "für das US-Geschäft getrennt vom Stammhaus" },
       { wert: "§ 138 AO", label: "Meldung der Beteiligung an das Finanzamt in Deutschland" },
@@ -90,7 +91,7 @@ export const ZIELGRUPPEN: GlobalSeite[] = [
       Z_ENTSCHEIDET,
       Z_AUSBLEIBT,
     ],
-    kurz: "Eine US-Tochtergesellschaft gründet Ihr Unternehmen, wenn es in den USA verkauft, einkauft, Verträge schließt oder Mitarbeiter einsetzt. Gesellschafterin ist meist die GmbH, AG oder Holding im Heimatland. FIAON Global gründet die Gesellschaft, beantragt die EIN und bereitet den Kontoantrag vor. Über Eintragung, Steuernummer und Konto entscheiden Bundesstaat, US-Steuerbehörde und das jeweilige Institut.",
+    kurz: "Eine US-Tochtergesellschaft gründet Ihr Unternehmen, wenn es in den USA verkauft, einkauft, Verträge schließt oder Mitarbeiter einsetzt. Gesellschafterin ist meist die GmbH, AG oder Holding im Heimatland. FIAON Global gründet die Gesellschaft, beantragt die EIN und bereitet den Kontoantrag vor.",
     bloecke: [
       {
         typ: "text", id: "wann", h2: "Anlässe für eine US-Tochter",
@@ -116,8 +117,8 @@ export const ZIELGRUPPEN: GlobalSeite[] = [
         etappen: [
           { titel: "Erstgespräch", text: "Sie schildern Vorhaben, Konzernstruktur und Zeitplan." },
           { titel: "Ihre Unterlagen", text: "Registerauszug der Muttergesellschaft, Pässe der Geschäftsführung, Name und Tätigkeit der Tochter." },
-          { titel: "Gründung und Steuernummer", text: `${weitererSatz("UEBERGANG-EINREICHUNG", "de")} Operating Agreement und EIN-Antrag bereiten wir vor. Es entscheiden Bundesstaat und US-Steuerbehörde.` },
-          { titel: "Konto und Pflichten", text: "Wir bereiten den Kontoantrag vollständig vor. Sie stellen ihn selbst. Es entscheidet das Institut. Ihr Pflichtenkalender nennt US-Meldungen und Staatsgebühren." },
+          { titel: "Gründung und Steuernummer", text: `${weitererSatz("UEBERGANG-EINREICHUNG", "de")} Operating Agreement und EIN-Antrag bereiten wir vor.` },
+          { titel: "Konto und Pflichten", text: "Wir bereiten den Kontoantrag vollständig vor. Sie stellen ihn selbst. Ihr Pflichtenkalender nennt US-Meldungen und Staatsgebühren." },
         ],
       },
       {
@@ -134,7 +135,7 @@ export const ZIELGRUPPEN: GlobalSeite[] = [
       { f: "Kann meine GmbH Gesellschafterin der US-Gesellschaft sein?", a: "Ja. Gesellschafterin einer LLC oder Corporation kann eine GmbH, AG oder Holding ebenso sein wie eine natürliche Person. Wir benötigen dann den Registerauszug der Muttergesellschaft. Wer sein Angebot über den Honorarrechner anfordert, wird persönlich Gesellschafter; soll Ihre GmbH die Anteile halten, stimmen wir das im Gespräch mit Ihnen ab." },
       { f: "Muss die US-Tochter in den USA versteuert werden?", a: `Das hängt von Rechtsform, Tätigkeit und Ort der Leitung ab. ${STEUERFRAGEN}; die laufende Steuererklärung übernimmt Ihr Steuerberater.` },
       { f: "Übernimmt FIAON auch Visa für Mitarbeiter?", a: "Nein. Visa, Lohnbuchhaltung und Verrechnungspreise sind nicht Teil Ihres Mandats." },
-      { f: "Wie lange dauert die Gründung der Tochter?", a: "Das bestimmen die Behörden: Über die Eintragung entscheidet der Bundesstaat, über die EIN die US-Steuerbehörde. Eine Frist sagen wir deshalb nicht zu." },
+      { f: "Wie lange dauert die Gründung der Tochter?", a: "Das hängt vom Bundesstaat und von den Unterlagen der Muttergesellschaft ab. Die üblichen Zeiten je Schritt stehen auf der Seite „Ablauf“." },
     ],
     paket: "global_banking",
     weiter: ["/business/wissen/tochter-oder-zweigniederlassung", "/business/wissen/markteintritt-usa", "/business/aus-deutschland", "/business/us-pflichten"],
@@ -153,9 +154,9 @@ export const ZIELGRUPPEN: GlobalSeite[] = [
     auge: "Für wen · Onlinehandel",
     h1: "US-Gesellschaft für Onlinehändler.",
     h1b: "EIN, US-Adresse, Sales Tax.",
-    lead: "Marktplätze, Zahlungsdienste und Logistiker in den USA erwarten oft eine US-Gesellschaft mit EIN und US-Adresse. Wir gründen Ihre Gesellschaft, beantragen die Steuernummern und bereiten Ihre Kontoanträge und auf Wunsch Ihre Kartenanträge vor; über Konto und Karte entscheidet das jeweilige Institut.",
+    lead: "Marktplätze, Zahlungsdienste und Logistiker in den USA erwarten oft eine US-Gesellschaft mit EIN und US-Adresse. Wir gründen Ihre Gesellschaft, beantragen die Steuernummern und bereiten Ihre Kontoanträge und auf Wunsch Ihre Kartenanträge vor.",
     ziffern: [
-      { wert: "EIN", label: "die US-Steuernummer Ihrer Gesellschaft; es entscheidet die US-Steuerbehörde" },
+      { wert: "EIN", label: "die US-Steuernummer Ihrer Gesellschaft, von uns beantragt" },
       { wert: "Sales Tax", label: "erheben die Bundesstaaten, mit eigenen Schwellen" },
       { wert: "US-Adresse", label: "für die Unterlagen beim Bundesstaat, nicht als Händler- oder Lageradresse" },
     ],
@@ -168,7 +169,7 @@ export const ZIELGRUPPEN: GlobalSeite[] = [
       Z_AUSBLEIBT,
       ["Nicht enthalten", "Buchhaltung, Umsatzsteuer-Registrierungen, Marktplatz-Konten"],
     ],
-    kurz: "Für den Verkauf an Kunden in den USA ist eine eigene US-Gesellschaft kein Muss; viele Marktplätze, Zahlungsdienste und Logistiker erwarten aber EIN und US-Adresse. FIAON Global gründet die Gesellschaft, beantragt die EIN und bereitet Ihre Kontoanträge vor; über das Konto entscheidet das jeweilige Institut. Umsatzsteuern, Buchhaltung und die Steuerpflicht im Wohnsitzland klären Sie mit Ihrem Steuerberater und einem US-Steuerberater (CPA).",
+    kurz: "Für den Verkauf an Kunden in den USA ist eine eigene US-Gesellschaft kein Muss; viele Marktplätze, Zahlungsdienste und Logistiker erwarten aber EIN und US-Adresse. FIAON Global gründet die Gesellschaft, beantragt die EIN und bereitet Ihre Kontoanträge vor. Umsatzsteuern, Buchhaltung und die Steuerpflicht im Wohnsitzland klären Sie mit Ihrem Steuerberater und einem US-Steuerberater (CPA).",
     bloecke: [
       {
         typ: "text", id: "warum", h2: "US-Gesellschaft im Handel: die Gründe",
@@ -179,7 +180,7 @@ export const ZIELGRUPPEN: GlobalSeite[] = [
           "US-Logistiker und Lager verlangen oft einen US-Vertragspartner",
           "Die Haftung für das US-Geschäft liegt bei der US-Gesellschaft",
         ],
-        nach: "Den Antrag für ein US-Konto stellen Sie selbst; es entscheidet das jeweilige Institut.",
+        nach: "Den Antrag für ein US-Konto bereiten wir vollständig vor; Sie stellen ihn selbst.",
       },
       {
         typ: "hinweis", id: "steuern", h2: "Pflichten beim Verkauf in den USA",
@@ -222,7 +223,7 @@ export const ZIELGRUPPEN: GlobalSeite[] = [
     auge: "Für wen · Agenturen und Software",
     h1: "US-Gesellschaft für Agenturen und Software.",
     h1b: "Für Verträge mit US-Kunden.",
-    lead: "Einkaufsabteilungen in den USA fragen bei Lieferanten eine US-Steuernummer und ein Steuerformular ab. Wir gründen Ihre US-Gesellschaft, beantragen die EIN und bereiten Ihren Kontoantrag vor; über das Konto entscheidet das jeweilige Institut.",
+    lead: "Einkaufsabteilungen in den USA fragen bei Lieferanten eine US-Steuernummer und ein Steuerformular ab. Wir gründen Ihre US-Gesellschaft, beantragen die EIN und bereiten Ihren Kontoantrag mit Ihnen vor.",
     ziffern: [
       { wert: "EIN", label: "die US-Steuernummer, die US-Kunden abfragen" },
       { wert: "W-9 oder W-8", label: "das Steuerformular, das US-Kunden von Lieferanten verlangen" },
@@ -236,7 +237,7 @@ export const ZIELGRUPPEN: GlobalSeite[] = [
       Z_ENTSCHEIDET,
       Z_AUSBLEIBT,
     ],
-    kurz: "Mit einer US-Gesellschaft stellen Dienstleister ihren US-Kunden Rechnungen aus den USA und geben bei Vertragsschluss eine US-Steuernummer an. Wer Investoren in den USA ansprechen will, gründet in der Regel eine Corporation. FIAON Global gründet Ihre Gesellschaft (LLC), beantragt die EIN und bereitet den Kontoantrag vor; über das Konto entscheidet das jeweilige Institut.",
+    kurz: "Mit einer US-Gesellschaft stellen Dienstleister ihren US-Kunden Rechnungen aus den USA und geben bei Vertragsschluss eine US-Steuernummer an. Wer Investoren in den USA ansprechen will, gründet in der Regel eine Corporation. FIAON Global gründet Ihre Gesellschaft (LLC), beantragt die EIN und bereitet den Kontoantrag vor.",
     bloecke: [
       {
         typ: "text", id: "warum", h2: "US-Gesellschaft für US-Kunden: die Gründe",
@@ -265,7 +266,7 @@ export const ZIELGRUPPEN: GlobalSeite[] = [
     fragen: [
       { f: "Warum verlangen US-Kunden eine US-Steuernummer?", a: "US-Unternehmen fragen bei Lieferanten eine Steuernummer und ein Steuerformular ab (W-9 oder W-8), weil sie Zahlungen der Steuerbehörde melden. Mit einer eigenen US-Gesellschaft und EIN beantworten Sie diese Abfrage aus den USA. Welches Formular Ihre Gesellschaft ausfüllt, klären Sie mit einem US-Steuerberater (CPA)." },
       { f: "Brauche ich für US-Investoren eine Corporation?", a: "In der Regel ja. Investoren in den USA erwarten meist eine Corporation. In Ihrem Mandat gründen wir eine LLC; ob eine Corporation für Ihr Vorhaben in Frage kommt, besprechen wir im Erstgespräch." },
-      { f: "Prüft FIAON meine Kundenverträge?", a: "Nein. Ihr Mandat enthält das Operating Agreement und die Gründungsunterlagen Ihrer Gesellschaft. Ihre Kundenverträge legen Sie einem US-Anwalt vor; FIAON ist keine Kanzlei." },
+      { f: "Wer prüft meine Kundenverträge?", a: "Ein US-Anwalt, den Sie dafür selbst beauftragen. Ihr Mandat enthält das Operating Agreement und die Gründungsunterlagen Ihrer Gesellschaft." },
     ],
     paket: "global_struktur",
     weiter: ["/business/us-firmengruendung", "/business/wissen/llc-oder-corporation", "/business/delaware", "/business/wissen/llc-steuererklaerung"],
@@ -277,18 +278,18 @@ export const ZIELGRUPPEN: GlobalSeite[] = [
     art: "zielgruppe",
     seo: {
       titel: "US-Gesellschaft für Bau und Immobilien — FIAON Global",
-      beschreibung: "Projekte und Objekte in den USA in einer eigenen Gesellschaft: Gründung, Steuernummern und Anträge. Über jede Finanzierung entscheidet das Institut.",
+      beschreibung: "Projekte und Objekte in den USA in einer eigenen Gesellschaft: Gründung, Steuernummern und vollständig vorbereitete Anträge.",
     },
     stand: S,
     kennung: "FG · 14",
     auge: "Für wen · Bau und Immobilien",
     h1: "US-Gesellschaft für Bau und Immobilien.",
     h1b: "Eine Gesellschaft je Projekt.",
-    lead: "Wer in den USA baut, saniert oder Objekte hält, führt jedes Projekt üblicherweise in einer eigenen Gesellschaft. Wir gründen sie, beantragen die Steuernummern und bereiten jeden Antrag für Konto und Finanzierung vor; es entscheidet das jeweilige Institut.",
+    lead: "Wer in den USA baut, saniert oder Objekte hält, führt jedes Projekt üblicherweise in einer eigenen Gesellschaft. Wir gründen sie, beantragen die Steuernummern und bereiten jeden Antrag für Konto und Finanzierung vollständig vor.",
     ziffern: [
       { wert: "Je Projekt", label: "eine eigene Gesellschaft, meist eine LLC" },
       { wert: "Jeder Antrag", label: "für die Finanzierung vollständig vorbereitet" },
-      { wert: "Das Institut", label: "entscheidet über jede Finanzierung" },
+      { wert: "Ihre Gesellschaft", label: "entscheidet über jedes Finanzierungsangebot" },
     ],
     blick: [
       ["Für", "Bauunternehmen, Projektentwickler, Bestandshalter"],
@@ -299,7 +300,7 @@ export const ZIELGRUPPEN: GlobalSeite[] = [
       ["Kapitalrahmen", `${B.rahmen}. ${satz("S9", "de")} ${weitererSatz("MIAMI", "de")}`],
       Z_AUSBLEIBT,
     ],
-    kurz: "Für Projekte und Objekte in den USA wird üblicherweise je Projekt eine eigene Gesellschaft gegründet, meist eine LLC. FIAON Global gründet sie, beantragt die EIN und bereitet die Anträge für Konto und Finanzierung vollständig vor. Über jede Finanzierung entscheidet das finanzierende Institut; FIAON vergibt und vermittelt keine Kredite.",
+    kurz: "Für Projekte und Objekte in den USA wird üblicherweise je Projekt eine eigene Gesellschaft gegründet, meist eine LLC. FIAON Global gründet sie, beantragt die EIN und bereitet die Anträge für Konto und Finanzierung vollständig vor. Kredite vergibt und vermittelt FIAON nicht.",
     bloecke: [
       {
         typ: "text", id: "warum", h2: "Eine Gesellschaft je Projekt",
@@ -315,7 +316,7 @@ export const ZIELGRUPPEN: GlobalSeite[] = [
       {
         typ: "hinweis", id: "wissen", h2: "Was Sie wissen müssen",
         punkte: [
-          `FIAON vergibt und vermittelt keine Kredite. ${satz("S1", "de")}`,
+          "Über jedes Angebot entscheidet Ihre Gesellschaft; den Darlehensvertrag schließt sie im eigenen Namen.",
           satz("S11", "de"),
           "Der Erwerb von Immobilien in den USA bringt eigene Steuer- und Meldepflichten mit sich. Das klären Sie mit einem US-Steuerberater (CPA) und Ihrem Steuerberater.",
           GLOBAL_PFLICHTHINWEIS.de[0],
@@ -325,9 +326,9 @@ export const ZIELGRUPPEN: GlobalSeite[] = [
     ],
     fragen: [
       { f: "Brauche ich für jedes Projekt eine eigene Gesellschaft?", a: "Vorgeschrieben ist es nicht, üblich schon: Eine Gesellschaft je Projekt trennt Haftung und Zahlen. Ob das zu Ihrem Vorhaben passt, besprechen wir im Erstgespräch." },
-      { f: "Finanziert FIAON mein Projekt?", a: `Nein. FIAON vergibt und vermittelt keine Kredite; wir bereiten die Anträge vollständig vor und begleiten Ihre Gesellschaft bis zur Entscheidung. ${satz("S1", "de")} ${satz("S5-C", "de")}` },
+      { f: "Wie begleitet FIAON die Finanzierung meines Projekts?", a: `Wir bereiten die Anträge vollständig vor. ${satz("S1", "de")} ${satz("S5-C", "de")}` },
       { f: GLOBAL_KAPITAL_FREI.de.frage, a: GLOBAL_KAPITAL_FREI.de.antwort },
-      { f: "Muss ich für Gründung und Anträge in die USA reisen?", a: `Für die Gründung und die Steuernummer Ihrer Gesellschaft nicht. Ob ein Institut für Konto, Karte oder Finanzierung Ihre Anwesenheit verlangt, entscheidet das Institut. ${weitererSatz("MIAMI", "de")}` },
+      { f: "Muss ich für Gründung und Anträge in die USA reisen?", a: `Für die Gründung und die Steuernummer Ihrer Gesellschaft nicht. Ob für ein Konto ein Termin vor Ort sinnvoll ist, besprechen wir mit Ihnen. ${weitererSatz("MIAMI", "de")}` },
     ],
     paket: "global_kapital",
     weiter: ["/business/firmenkarten-kapital", "/business/miami", "/business/wissen/us-immobilie-finanzieren", "/business/wissen/business-credit-usa"],
@@ -367,7 +368,7 @@ export const ZIELGRUPPEN: GlobalSeite[] = [
         typ: "text", id: "geschaeftsleitung", h2: "Ort der Geschäftsleitung — der entscheidende Punkt",
         absaetze: [
           "Nach § 10 AO ist die Geschäftsleitung der Mittelpunkt der geschäftlichen Oberleitung — dort, wo die wichtigen Entscheidungen getroffen werden. Eine Kapitalgesellschaft mit Geschäftsleitung in Deutschland ist hier unbeschränkt körperschaftsteuerpflichtig (§ 1 KStG), auch wenn ihr Sitz in den USA liegt.",
-          "Für die meisten Unternehmer bedeutet das: Wer seine US-Gesellschaft vom Schreibtisch in Deutschland aus führt, versteuert sie in Deutschland. In den USA kommen die jährlichen Meldepflichten hinzu. Das ist kein Nachteil der US-Gesellschaft — es ist nur kein Steuermodell.",
+          "Für die meisten Unternehmer bedeutet das: Wer seine US-Gesellschaft vom Schreibtisch in Deutschland aus führt, versteuert sie in Deutschland. In den USA kommen die jährlichen Meldepflichten hinzu.",
         ],
       },
       {
@@ -439,7 +440,7 @@ export const ZIELGRUPPEN: GlobalSeite[] = [
       Z_ENTSCHEIDET_CH,
       ["Laufend", "Steuererklärung in der Schweiz mit Ihrer Treuhand"],
     ],
-    kurz: "Unternehmen und Unternehmer aus der Schweiz können eine US-Gesellschaft ohne Wohnsitz in den USA gründen. Wird die Gesellschaft tatsächlich von der Schweiz aus verwaltet, ist sie hier nach Art. 50 DBG unbeschränkt steuerpflichtig. FIAON Global gründet die Gesellschaft, holt jede Unterlage ein und beantragt die Steuernummern. Über die Eintragung entscheidet der Bundesstaat, über EIN und ITIN die US-Steuerbehörde.",
+    kurz: "Unternehmen und Unternehmer aus der Schweiz können eine US-Gesellschaft ohne Wohnsitz in den USA gründen. Wird die Gesellschaft tatsächlich von der Schweiz aus verwaltet, ist sie hier nach Art. 50 DBG unbeschränkt steuerpflichtig. FIAON Global gründet die Gesellschaft, holt jede Unterlage ein und beantragt die Steuernummern. Den Bundesstaat wählen Sie.",
     bloecke: [
       {
         typ: "text", id: "verwaltung", h2: "Die tatsächliche Verwaltung",

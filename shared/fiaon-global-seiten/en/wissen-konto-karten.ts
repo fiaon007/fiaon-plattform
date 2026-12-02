@@ -34,7 +34,7 @@ import type { GlobalQuelle, GlobalSeite } from "../typen";
 /** Date of first publication (E-234). */
 const ERSCHIENEN = "2026-09-24";
 /** Date of the last change in substance (E-510, language guide). */
-const S = "2026-11-13";
+const S = "2026-12-02";
 const P = EIN_PRODUKT.en;
 /** One step of the fixed narrative (language guide 2.3) — sentence, condition and “your part” from the one source. */
 const schritt = (nr: SchrittNr): Schritt => SECHS_SCHRITTE.en.find((x) => x.nr === nr)!;
@@ -82,10 +82,10 @@ export const WISSEN_KONTO_KARTEN_EN: GlobalSeite[] = [
       ["Core documents", "Formation document, EIN confirmation, operating agreement, passports"],
       ["Common reasons for refusal", "Unclear business description, differing address"],
       ["Deposit insurance", "$250,000 per depositor, institution and category"],
-      ["Who decides", "The institution concerned"],
+      ["Your choice", "The institution, the currencies and how the account is opened"],
       ["With FIAON Global", "Application prepared in full, support with follow-up questions; you submit it yourself"],
     ],
-    kurz: `For an LLC’s account, US institutions require the formation document, the EIN confirmation from the US tax authority, the IRS, and the operating agreement. They also require the passports of all shareholders holding ${SCHWELLEN_EN.eigentuemer} or more and of the person who controls the company, together with proof of address. The institution further requires a description of the business with the expected payment flows. Institutions collect this information under US law. The decision on the account and its terms rests with the institution concerned.`,
+    kurz: `For an LLC’s account, US institutions require the formation document, the EIN confirmation from the US tax authority, the IRS, and the operating agreement. They also require the passports of all shareholders holding ${SCHWELLEN_EN.eigentuemer} or more and of the person who controls the company, together with proof of address. The institution further requires a description of the business with the expected payment flows. Institutions collect this information under US law.`,
     bloecke: [
       {
         typ: "text", id: "warum", h2: "The institutions’ duty to identify",
@@ -114,7 +114,7 @@ export const WISSEN_KONTO_KARTEN_EN: GlobalSeite[] = [
           { tag: "Reason", titel: "Unclear business description", text: "A vague “services” label with no clients, no website and no contracts is not enough. The institution cannot then assess the risk and declines." },
           { tag: "Reason", titel: "Differing addresses", text: "Residence, business address and the address on the EIN confirmation differ from one another. Or the business address is that of a registered agent, the agent for service of process required in the state." },
           { tag: "Reason", titel: "Gaps in the operating agreement", text: "The signature is missing, the interests do not add up or a shareholder is not named. The institution cannot then verify the information on the owners." },
-          { tag: "Reason", titel: "Higher-risk industries", text: "Institutions scrutinise some activities more strictly and do not accept others. That decision rests with the institution, whatever the documents." },
+          { tag: "Reason", titel: "Higher-risk industries", text: "Institutions scrutinise some activities more strictly and do not accept others." },
           { tag: "Reason", titel: "Links to sanctioned countries", text: "Payments or persons involved with links to sanctioned countries almost always lead to refusal." },
           { tag: "Reason", titel: "Contradictions in the interview", text: "If what you say in the interview differs from the application, the institution treats it as a contradiction. A refusal on this ground is often final." },
         ],
@@ -143,7 +143,7 @@ export const WISSEN_KONTO_KARTEN_EN: GlobalSeite[] = [
           { titel: "Assemble the documents", text: "You assemble all seven documents. Names and addresses match in every one of them." },
           { titel: "Describe the business", text: "Two paragraphs are enough if an outsider can understand them. They state the activity, the customers, the countries, the expected revenue and the payment channels." },
           { titel: "Choose the institution", text: "What matters is your business, the currencies you need and how the account is opened. Check also whether the institution issues cards at a later date." },
-          { titel: "Application and follow-up questions", text: "The institution almost always has follow-up questions. Answer each one in full and consistently with the application. The institution decides on the application." },
+          { titel: "Application and follow-up questions", text: "The institution almost always has follow-up questions. Answer each one in full and consistently with the application." },
           { titel: "Opening and first deposit", text: "Once the institution has approved the account, the first deposit follows, with proof of the source of the funds. For an LLC with a foreign shareholder (member), the deposit is also a reportable transaction for Form 5472." },
         ],
       },
@@ -161,7 +161,6 @@ export const WISSEN_KONTO_KARTEN_EN: GlobalSeite[] = [
       {
         typ: "hinweis", id: "wissen", h2: "What you need to know",
         punkte: [
-          "The institution decides on every account, even when the documents are complete.",
           `If your US company holds accounts outside the US totalling more than ${SCHWELLEN_EN.fbar}, it reports them every year to the US authority FinCEN (FBAR).`,
           GLOBAL_PFLICHTHINWEIS.en[1],
         ],
@@ -169,7 +168,7 @@ export const WISSEN_KONTO_KARTEN_EN: GlobalSeite[] = [
     ],
     fragen: [
       { f: "Can I open a US bank account for my LLC without travelling to the US?", a: "With many institutions, yes. They open accounts online for companies whose shareholders are abroad. Some institutions require an in-person appointment. Each institution sets its own opening process." },
-      { f: "What documents do I need for a US business bank account?", a: "As a rule, seven: the formation document, the EIN confirmation, the operating agreement, passports, proof of address, a business description and proof of the first deposit. Passports are required for all shareholders holding 25 per cent or more and for the controlling person. Each institution decides which further documents it requires." },
+      { f: "What documents do I need for a US business bank account?", a: "As a rule, seven: the formation document, the EIN confirmation, the operating agreement, passports, proof of address, a business description and proof of the first deposit. Passports are required for all shareholders holding 25 per cent or more and for the controlling person. Each institution sets out any further documents it requires." },
       { f: "Do I need an SSN or ITIN for my LLC’s bank account?", a: "The company needs its tax identification number (EIN). For shareholders without a US Social Security number (SSN), many institutions accept the passport. Some institutions ask for the personal tax identification number (ITIN)." },
       { f: "Why was my US bank account application rejected?", a: "Common reasons are an unclear business description, contradictory information or an address the institution does not accept. Institutions often do not give their reasons. A complete first application therefore matters." },
       { f: "Are deposits in a US business bank account insured?", a: `At an FDIC-insured institution, deposit insurance protects ${SCHWELLEN_EN.fdic} per depositor, institution and ownership category. With financial platforms, protection depends on the bank holding the account.` },
@@ -210,7 +209,7 @@ export const WISSEN_KONTO_KARTEN_EN: GlobalSeite[] = [
       ["First score", "One account, at least six months old, reported in the last six months"],
       ["Identifier for the credit file", "SSN or ITIN"],
       ["What counts", "Pay on time, keep utilisation low, plan applications"],
-      ["With FIAON Global", "Sequence planned, applications prepared in full; the issuer decides"],
+      ["With FIAON Global", "Sequence planned, applications prepared in full"],
     ],
     kurz: "You build US credit from scratch: SCHUFA data does not count in the US. A first FICO Score can be generated once an account has existed for at least six months and has been reported in the last six months. The score runs from 300 to 850. Five factors determine it: payment history (35 per cent), utilisation (30), length of history (15), new accounts (10) and credit mix (10). What counts is on-time payment, low utilisation of your limits and a small number of planned applications.",
     bloecke: [
@@ -227,7 +226,7 @@ export const WISSEN_KONTO_KARTEN_EN: GlobalSeite[] = [
         absaetze: [
           "SCHUFA data does not count in the US. Credit data from other countries does not transfer to the US system. This applies to entries held by SCHUFA in Germany, by KSV1870 in Austria and by CRIF in Switzerland. Your US credit file starts at zero. Attaching a SCHUFA report to an application does not change this: FICO calculates the score solely from the data in your US credit file.",
           "There is one limited exception: a service for people who have moved to the US. It allows them to bring their foreign credit history into a US application. The service lists Germany, Austria and Switzerland among the countries whose credit data it reads. According to its technical documentation, it relies on CRIF data in all three countries; the documentation does not name SCHUFA or KSV1870.",
-          "Individual US institutions, including card issuers, use this service. Each issuer decides for itself for which countries it actually offers this route and how it assesses the data. The route does not replace a US credit file. A first FICO Score requires an account that is at least six months old and was reported to a US credit bureau in the last six months. Building your history therefore always begins with your first US account.",
+          "Individual US institutions, including card issuers, use this service. Which countries an issuer takes into account varies from issuer to issuer. The route does not replace a US credit file. A first FICO Score requires an account that is at least six months old and was reported to a US credit bureau in the last six months. Building your history therefore always begins with your first US account.",
         ],
       },
       {
@@ -246,7 +245,7 @@ export const WISSEN_KONTO_KARTEN_EN: GlobalSeite[] = [
         typ: "etappen", id: "aufbau", h2: "The sequence of building credit",
         etappen: [
           { titel: "Number and address", text: "You need an ITIN or SSN, a US address and a telephone number. The details match in every application." },
-          { titel: "The first account", text: "The first account is usually a personal card with a small limit, often against a deposit (a secured card). Each issuer decides for itself whether a business credit card appears in your personal credit file." },
+          { titel: "The first account", text: "The first account is usually a personal card with a small limit, often against a deposit (a secured card). Whether a business credit card appears in your personal credit file varies by issuer." },
           { titel: "Six months of reporting", text: "A first FICO Score can only be generated after six months of reporting. During this time you pay every bill on time and in full." },
           { titel: "Low utilisation", text: "Use only a small part of your limits and pay before the statement date. Issuers usually report the balance on that day." },
           { titel: "Further accounts at intervals", text: "Further accounts follow to a plan, with intervals between applications. The credit bureau records every enquiry, and every new account lowers the average age of your accounts." },
@@ -277,7 +276,7 @@ export const WISSEN_KONTO_KARTEN_EN: GlobalSeite[] = [
       {
         typ: "text", id: "fiaon", h2: FIAON_H2,
         absaetze: [
-          `We apply for your ITIN following our ITIN check; the US tax authority decides on the ITIN. ${KARTEN.satz} We prepare each application individually and in full. We plan the sequence of applications with you.`,
+          `We apply for your ITIN following our ITIN check. ${KARTEN.satz} We prepare each application individually and in full. We plan the sequence of applications with you.`,
         ],
         punkte: [
           `${TEIL.ihrTeil}: ${KARTEN.ihrTeil}`,
@@ -288,7 +287,7 @@ export const WISSEN_KONTO_KARTEN_EN: GlobalSeite[] = [
       {
         typ: "hinweis", id: "wissen", h2: "What you need to know",
         punkte: [
-          "Nobody can promise a particular score or limit. The score follows the data that issuers report.",
+          "The score follows the data that issuers report.",
           GLOBAL_PFLICHTHINWEIS.en[2],
           "The ITIN serves tax purposes. Whoever holds one takes on the obligations that come with it.",
         ],
@@ -297,10 +296,10 @@ export const WISSEN_KONTO_KARTEN_EN: GlobalSeite[] = [
     fragen: [
       { f: "Does my SCHUFA record count in the US?", a: "No. US credit bureaus do not use SCHUFA data. Your US credit history starts at zero: without any benefit from good entries and without any disadvantage from old ones." },
       { f: "How do I get a US credit score without an SSN?", a: "Through the ITIN. In practice, credit bureaus keep personal credit files by SSN or ITIN. A first FICO Score can be generated once an account has existed for at least six months and has been reported in the last six months." },
-      { f: "What does Executive Order 14406 change for applications with an ITIN?", a: "It instructs the US Secretary of the Treasury to describe warning signs to financial institutions. These include the use of an ITIN instead of a Social Security number or a work-authorised visa for account and credit applications where lawful immigration status has not been verified. Such use may be identified as a risk factor requiring enhanced due diligence. Expect follow-up questions. The institution decides on every application." },
+      { f: "What does Executive Order 14406 change for applications with an ITIN?", a: "It instructs the US Secretary of the Treasury to describe warning signs to financial institutions. These include the use of an ITIN instead of a Social Security number or a work-authorised visa for account and credit applications where lawful immigration status has not been verified. Such use may be identified as a risk factor requiring enhanced due diligence. Expect follow-up questions and answer each one in full and consistently with the application." },
       { f: "How long does it take to build a US credit history?", a: "A first score comes after about six months. A credit history on which issuers base higher limits develops over years. It requires on-time payments and a small number of planned applications." },
       { f: "What credit utilisation should I aim for?", a: "As low as possible. Utilisation accounts for around 30 per cent of the FICO Score. Issuers usually report the balance on the statement date." },
-      { f: "Does a business credit card help my personal credit score?", a: "Each issuer decides for itself. Some report business credit cards in the personal credit file, some only when payments are late, some not at all." },
+      { f: "Does a business credit card help my personal credit score?", a: "That varies by issuer. Some report business credit cards in the personal credit file, some only when payments are late, some not at all." },
     ],
     paket: "global_banking",
     weiter: ["/en/business/us-business-credit-cards", "/en/business/knowledge/us-business-credit", "/en/business/knowledge/applying-for-an-itin", "/en/business/knowledge/us-business-credit-card"],
@@ -343,7 +342,7 @@ export const WISSEN_KONTO_KARTEN_EN: GlobalSeite[] = [
       ["What counts", "On-time payments to suppliers and issuers"],
       ["Foundation", "Matching core data in every register and application"],
       ["Limitation", "With young companies, the personal guarantee counts first"],
-      ["With FIAON Global", "Matching core data; applications prepared in full, the institution decides"],
+      ["With FIAON Global", "Matching core data; applications prepared in full"],
     ],
     kurz: "Business credit is your company’s credit history with the US business credit bureaus Dun & Bradstreet, Experian and Equifax. The basis is the D-U-N-S Number, which Dun & Bradstreet issues free of charge. The bureaus assess above all on-time payment to suppliers and issuers. Dun & Bradstreet’s PAYDEX runs from 1 to 100; 80 and above counts as low risk. With young companies, card issuers almost always require the owner’s personal guarantee. The company’s own history develops over years.",
     bloecke: [
@@ -380,7 +379,7 @@ export const WISSEN_KONTO_KARTEN_EN: GlobalSeite[] = [
         etappen: [
           { titel: "Align the core data", text: "Name, address, telephone number, EIN and website match everywhere: in the state register, with the IRS, with the institution, with suppliers and with the credit bureaus." },
           { titel: "Set up a D-U-N-S Number", text: "Dun & Bradstreet issues the number free of charge. Check there whether your company is already listed, and correct any differing details." },
-          { titel: "Business account and first card", text: "The account shows revenue; the first business credit card shows the first on-time payments. Each issuer decides for itself whether it reports to business credit bureaus." },
+          { titel: "Business account and first card", text: "The account shows revenue; the first business credit card shows the first on-time payments. Whether an issuer reports to business credit bureaus varies by issuer." },
           { titel: "Suppliers that report", text: "Genuine business relationships with payment terms are suitable, for example for office supplies, software, logistics or goods. The supplier must report its payment experiences to the credit bureaus." },
           { titel: "Time and key figures", text: "Pay on time, build revenue and reserves, and keep proper accounts. For a later bank loan, what counts is the company’s key figures, not scores alone." },
         ],
@@ -389,7 +388,7 @@ export const WISSEN_KONTO_KARTEN_EN: GlobalSeite[] = [
         typ: "karten", id: "warnung", h2: "Three warning signs in a provider", spalten: 3,
         karten: [
           { tag: "Warning sign", titel: "Supplier accounts without real business", text: "Some providers sell accounts with payment terms that are meant only to serve the score. An account without genuine business does not withstand an institution’s review." },
-          { tag: "Warning sign", titel: "Promised limits", text: "The institution decides on a credit limit. A provider that promises your company a particular amount cannot honour that promise itself." },
+          { tag: "Warning sign", titel: "Promised limits", text: "The institution sets a credit limit. You recognise sound work by fully prepared applications — not by promised amounts." },
           { tag: "Warning sign", titel: "Cards instead of loans", text: "Following action by the US Federal Trade Commission (FTC), a provider has been permanently banned from offering financing since 2025. It had advertised business financing and, for high fees, applied for credit cards." },
         ],
       },
@@ -397,7 +396,7 @@ export const WISSEN_KONTO_KARTEN_EN: GlobalSeite[] = [
         typ: "text", id: "fiaon", h2: FIAON_H2,
         absaetze: [
           "We lay the foundation at formation: we use the same core data in every document and application, apply for the EIN and provide a US business address and a US telephone number. We prepare account and card applications in full; you submit them yourself.",
-          `${FINANZIERUNG.satz} ${satz("S9", "en")}`,
+          FINANZIERUNG.satz,
         ],
         punkte: [
           `${TEIL.bedingung}: ${INSTITUT}`,
@@ -408,7 +407,7 @@ export const WISSEN_KONTO_KARTEN_EN: GlobalSeite[] = [
       {
         typ: "hinweis", id: "wissen", h2: "What you need to know",
         punkte: [
-          "Credit bureaus set the scores, institutions set the limits. Nobody can promise a particular value.",
+          "Credit bureaus set the scores, institutions set the limits.",
           GLOBAL_PFLICHTHINWEIS.en[2],
           "With young companies, the company’s own history does not replace the owner’s personal guarantee.",
         ],
@@ -443,15 +442,15 @@ export const WISSEN_KONTO_KARTEN_EN: GlobalSeite[] = [
     kennung: "FG · 37",
     auge: "Knowledge · Business credit cards",
     h1: "The US business credit card.",
-    h1b: "How issuers decide.",
-    lead: "A US business credit card is the usual first credit for a young company. The issuer decides on every application after its own review; online advertising of “high limits for every LLC” does not change that. This article sets out what the issuer checks, what you sign and how to recognise unsound offers.",
+    h1b: "What issuers review.",
+    lead: "A US business credit card is the usual first credit for a young company. Each issuer reviews the application itself — online advertising of “high limits for every LLC” does not change that. This article sets out what the issuer checks, what you sign and how to recognise unsound offers.",
     ziffern: [
       { wert: "personal", label: "liability of the owner, as a rule, alongside the company" },
       { wert: "Reg Z", label: "consumer protection applies only partly to business credit cards" },
       { wert: "October 2025", label: "permanent ban on a provider (FTC v. Seek Capital)" },
     ],
     blick: [
-      ["Who decides", "The issuer, by its own rules"],
+      ["Who reviews", "the issuer, by its own rules"],
       ["What it checks", "Personal credit history, income, business, documents"],
       ["Liability", "A personal guarantee from the owner is the rule"],
       ["Introductory period", "Ends on a fixed date — then the issuer’s standard interest rate applies"],
@@ -459,7 +458,7 @@ export const WISSEN_KONTO_KARTEN_EN: GlobalSeite[] = [
       ["Warning signs", "Promised limits, a fee per card application, “loans” instead of cards"],
       ["With FIAON Global", "Each application prepared individually — on request, at no additional fee from FIAON"],
     ],
-    kurz: "The issuer decides whether to issue a US business credit card. For a young company it mainly checks the owner’s personal US credit history, income, business and documents, and generally requires the owner’s personal guarantee. An introductory period ends on a fixed date; after that the issuer’s standard interest rate applies to the outstanding balance. Most consumer protection rules do not apply to business credit cards; the card agreement is what counts. No provider can promise a limit.",
+    kurz: "The issuer reviews each application for a US business credit card itself. For a young company it mainly checks the owner’s personal US credit history, income, business and documents, and generally requires the owner’s personal guarantee. An introductory period ends on a fixed date; after that the issuer’s standard interest rate applies to the outstanding balance. Most consumer protection rules do not apply to business credit cards; the card agreement is what counts.",
     bloecke: [
       {
         typ: "text", id: "pruefung", h2: "What an issuer checks",
@@ -509,10 +508,10 @@ export const WISSEN_KONTO_KARTEN_EN: GlobalSeite[] = [
       {
         typ: "karten", id: "warnzeichen", h2: "Six warning signs in a provider", spalten: 3,
         karten: [
-          { tag: "Warning sign", titel: "A limit is promised", text: "The issuer decides on every limit. A provider that promises an amount cannot honour that promise itself." },
+          { tag: "Warning sign", titel: "A limit is promised", text: "The issuer sets the limit. You recognise sound work by fully prepared applications." },
           { tag: "Warning sign", titel: "A fee that grows with every card application", text: "A provider that earns from every further card has an incentive to make further applications, even if they harm your credit file. Ask for the fee and a schedule of services in writing before you sign." },
           { tag: "Warning sign", titel: "A “loan” that is a card", text: "A credit card is not a loan. Anyone who announces a “loan” or a “line of credit” and then makes card applications conceals what you are signing." },
-          { tag: "Warning sign", titel: "Many applications in one day", text: "A series of applications weighs on your credit file and makes every further decision by an issuer harder." },
+          { tag: "Warning sign", titel: "Many applications in one day", text: "A series of applications weighs on your credit file and makes every further application harder." },
           { tag: "Warning sign", titel: "No mention of liability", text: "Anyone who does not mention the personal guarantee conceals an essential obligation under any business credit card." },
           { tag: "Warning sign", titel: "Reviews prohibited", text: "Clauses that prohibit customers from posting negative reviews are not permitted in the US. A contract containing such a clause is a warning sign." },
         ],
@@ -539,7 +538,7 @@ export const WISSEN_KONTO_KARTEN_EN: GlobalSeite[] = [
       },
     ],
     fragen: [
-      { f: "Can my LLC apply for a US business credit card?", a: "Yes. The issuer decides whether to issue a card. With young companies it mainly checks the owner’s personal US credit history and requires the owner’s personal guarantee. Without an SSN or ITIN, only a few issuers come into consideration." },
+      { f: "Can my LLC apply for a US business credit card?", a: "Yes. With young companies, the issuer mainly checks the owner’s personal US credit history and requires the owner’s personal guarantee. Without an SSN or ITIN, only a few issuers come into consideration." },
       { f: "Am I personally liable for my LLC’s business credit card?", a: "As a rule, yes. With young companies, almost all issuers require a personal guarantee from the owner. The LLC’s limited liability does not protect you in that case." },
       { f: "What happens when the introductory period ends?", a: "It ends on a fixed date. After that, the issuer’s standard interest rate applies to the outstanding balance. Each issuer sets the rate and the terms itself." },
       { f: "Does US consumer protection apply to business credit cards?", a: "Only to a limited extent. For cards used for business purposes, the rules of Regulation Z that apply are mainly those on the issuance of the card and on liability for unauthorised use. The protections of the CARD Act, for example on interest rate increases, generally do not apply." },

@@ -41,5 +41,14 @@ export function teamFoto(kuerzel: string): string {
   return `/portraits/klein/${kuerzel}.webp`;
 }
 
+/**
+ * Mittleres Porträt (344 × 344 px, WebP, 8–13 KB; Kopf und Schultern) — für die große Team-Kachel in „Auf einen Blick“
+ * (E-542, 02.12.2026: das Foto steht dort 164 px groß, das kleine von 168 px wäre auf Retina weich). Dieselben Bilder wie klein,
+ * nur weiter gefasst; die Angaben zu echt/KI oben gelten unverändert.
+ */
+export function teamFotoMittel(kuerzel: string): string {
+  return `/portraits/mittel/${kuerzel}.webp`;
+}
+
 /** Wie lange jede Person in der Kachel steht, bevor die nächste kommt (Justin: „2-Sekunden-Takt oder so“). */
 export const GLOBAL_TEAM_TAKT_MS = 2400;

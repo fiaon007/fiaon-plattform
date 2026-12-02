@@ -184,7 +184,7 @@ export default function GruenderTermin() {
             {/* 21.09.2026: „Höchstens 3 Gespräche am Tag …" entfernt — Justin: „das entferne auf meinem Kalender". */}
             <li>
               <Zeichen art="haken" />
-              <span><b>Kostenlos und unverbindlich.</b> Absagen oder verschieben geht jederzeit über den Link in der Bestätigung.</span>
+              <span><b>Kostenfrei.</b> Absagen oder verschieben geht jederzeit über den Link in der Bestätigung.</span>
             </li>
           </ul>
         </aside>

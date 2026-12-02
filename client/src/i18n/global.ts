@@ -61,7 +61,7 @@ const de = {
   festpreis: "Honorar mit Ihrem Auftrag",
   inklusive: "Im ersten Jahr enthalten: acht Bereiche",
   planung: "Kapitalrahmen",
-  planungZusatz: "Ihr Ziel — über die Finanzierung entscheidet das finanzierende Institut",
+  planungZusatz: "Ihr Ziel, von Ihnen gewählt",
   beauftragen: (name: string) => `${name}: ${handlung("angebot", "de")}`,
   beauftragenKurz: handlung("angebot", "de"),
   vipGespraech: (name: string) => `Gespräch zu ${name} vereinbaren`,
@@ -83,7 +83,7 @@ const de = {
   },
 
   // ── Startseite: Überschriften der Abschnitte, die nicht aus VERKAUF_TEXTE kommen ──
-  wissenTitel: "Was Sie vor dem Mandat wissen müssen",
+  wissenTitel: "Ihre Pflichten als Inhaber",
   // Nicht mehr auf der Startseite (der Stern ist seit E-510 weg); scripts/pruef-global-seiten.ts liest das Feld noch.
   vsH2: "Ein Mandat, ein Ansprechpartner.",
   fuerKurz: "Für wen:",
@@ -98,7 +98,7 @@ const de = {
   // ── Erstgespräch ──
   gespraechAuge: "Erstgespräch",
   gespraechH2: "Ihr Erstgespräch.",
-  gespraechLead: "Vorhaben, Wohnsitz, Ziel — in dreißig Minuten, kostenfrei und ohne Verpflichtung.",
+  gespraechLead: "Vorhaben, Wohnsitz, Ziel — in dreißig Minuten, kostenfrei.",
 
   // ── Fragen (Leitfaden 8.5) ──
   fragenAuge: "Fragen",
@@ -109,16 +109,16 @@ const de = {
   // Reine Zeichenketten: scripts/seo-fragen-erzeugen.ts liest sie als Text ins FAQ-Markup. Die festen Sätze darin (S6, S10, S11,
   // der Miami-Satz, „für wen es nicht passt“) vergleicht scripts/pruef-verkaufsmotor.ts mit shared/fiaon-global-saetze.ts.
   fragen: [
-    { f: "Was übernimmt FIAON Global — und was tue ich selbst?", a: "Wir gründen Ihre US-Gesellschaft, holen jede Unterlage ein, beantragen die Steuernummern und bereiten Ihre Anträge für Konten, Karten und Finanzierung vollständig vor. Sie wählen den Namen, laden Ihren Reisepass hoch, unterzeichnen die Unterlagen und stellen die Anträge bei den Instituten selbst. Über Eintragung und Steuernummern entscheiden Bundesstaat und US-Steuerbehörde, über Konto, Karte und Finanzierung das jeweilige Institut." },
+    { f: "Was übernimmt FIAON Global — und was tue ich selbst?", a: "Wir gründen Ihre US-Gesellschaft, holen jede Unterlage ein, beantragen die Steuernummern und bereiten Ihre Anträge für Konten, Karten und Finanzierung vollständig vor. Sie wählen Bundesstaat und Namen, laden Ihren Reisepass hoch, unterzeichnen die Unterlagen und stellen die Anträge bei den Instituten selbst." },
     // Die Beträge kommen aus der Preisquelle (kein Betrag wird getippt) — deshalb keine reine Zeichenkette.
     { f: "Was kostet das Mandat — und wann zahle ich was?", a: `Mit Ihrem Auftrag zahlen Sie ${B.de.honorarAuftrag} für die Gründung und die aktive Betreuung im ersten Jahr. Mit der Eintragung Ihrer Gesellschaft wird das Erfolgshonorar fällig; es richtet sich nach Ihrem Kapitalrahmen und beträgt mindestens ${B.de.erfolgMin}. Ab dem zweiten Jahr können Sie die Jahresbetreuung für ${B.de.jahresbetreuung} im Jahr beauftragen. Alle Beträge sind Endpreise und stehen in Ihrem Angebot, bevor Sie unterzeichnen.` },
-    { f: "Sagt FIAON eine Finanzierung zu?", a: "Nein. Über jede Finanzierung entscheidet allein das finanzierende Institut. FIAON vergibt und vermittelt keine Kredite; wir bereiten die Anträge vollständig vor und begleiten Ihre Gesellschaft bis zur Entscheidung. Der Kapitalrahmen, den Sie wählen, ist ein Ziel, kein Versprechen. Was FIAON für Ihre Finanzierung einbringt, steht verbindlich in Ihrem persönlichen Angebot." },
-    { f: "Was gilt, wenn die Finanzierung ausbleibt?", a: "Dann greift die Geld-zurück-Garantie. Kommt die Auszahlung nicht binnen acht Wochen ab Ihrem Auftrag, erstatten wir Ihnen alles, was Sie an uns gezahlt haben — binnen vierzehn Tagen nach Fristende. Ihre Gesellschaft bleibt Ihnen. Die Bedingungen stehen in Ziffer 4 Ihres Vertrags; für Konto und Karten gilt sie nicht. Über die Finanzierung selbst entscheidet das finanzierende Institut." },
-    { f: "Für wen passt das Mandat nicht?", a: "Für Vorhaben ohne tatsächliche Geschäftstätigkeit und für alle, die keine Gesellschaft mit laufenden Pflichten führen wollen. Sind Sie unsicher, vereinbaren Sie ein Gespräch — wir sagen es Ihnen auch dann, wenn die Antwort ein Nein ist." },
-    { f: "Kosten Kreditkarten zusätzlich?", a: "Bei FIAON nicht. Auf Wunsch bereiten wir Ihre Kreditkartenanträge vor — privat und für Ihre Gesellschaft, ohne zusätzliches Honorar von FIAON. Über jede Karte und ihren Rahmen entscheidet der Herausgeber; seine Gebühren und Zinsen legt er selbst fest, und Sie tragen sie. Firmenkreditkarten setzen in der Regel die persönliche Haftung des Inhabers voraus." },
-    { f: "Wer klärt Rechts- und Steuerfragen?", a: "Partner-Anwälte und US-Steuerberater (CPA) aus unserem Partnernetz — in eigener Verantwortung. Deren Honorar für die Leistungen, die Ihr Vertrag nennt, trägt FIAON. FIAON selbst ist keine Kanzlei. Eine US-Gesellschaft ist kein Steuermodell; Ihre Steuerpflicht im Wohnsitzland bleibt bestehen." },
-    { f: "Was geschieht ab dem achtzehnten Monat?", a: "Ab dem achtzehnten Monat prüfen wir mit Ihnen, ob eine Umschuldung die Finanzierungskosten senken oder eine Aufstockung Ihren Spielraum für Investitionen erweitern kann. Voraussetzung ist die laufende Jahresbetreuung; sie verlängert sich nicht von selbst. Den Antrag stellt Ihre Gesellschaft. Ob und zu welchen Bedingungen, entscheidet das jeweilige Institut." },
-    { f: "Muss ich in die USA reisen?", a: "Für die Gründung und die Steuernummer Ihrer Gesellschaft nicht. Ob ein Institut für Konto, Karte oder Finanzierung Ihre Anwesenheit verlangt, entscheidet das Institut. Ab 1 Mio. US-Dollar begleiten wir Sie persönlich in Miami." },
+    { f: "Wie begleitet FIAON die Finanzierung?", a: "Ihren Kapitalrahmen wählen Sie selbst — als Ziel Ihres Mandats. Wir bereiten jeden Antrag vollständig vor und begleiten Ihre Gesellschaft auf dem Weg zur Finanzierung; Kredite vergeben und vermitteln wir nicht. Was FIAON für Ihre Finanzierung einbringt, steht verbindlich in Ihrem persönlichen Angebot." },
+    { f: "Wann erhalte ich mein Geld zurück?", a: "Kommt die Auszahlung nicht binnen acht Wochen ab Ihrem Auftrag, erstatten wir Ihnen alles, was Sie an uns gezahlt haben — binnen vierzehn Tagen nach Fristende. Ihre Gesellschaft bleibt Ihnen. Die Bedingungen stehen in Ziffer 4 Ihres Vertrags; für Konten und Karten gilt das nicht." },
+    { f: "Für wen ist das Mandat gedacht?", a: "Für Unternehmer und Gründer mit tatsächlicher Geschäftstätigkeit, die eine Gesellschaft mit laufenden Pflichten führen wollen. Ob es zu Ihrem Vorhaben passt, klären wir im Erstgespräch." },
+    { f: "Kosten Kreditkarten zusätzlich?", a: "Bei FIAON nicht. Auf Wunsch bereiten wir Ihre Kreditkartenanträge vor — privat und für Ihre Gesellschaft, ohne zusätzliches Honorar von FIAON. Gebühren und Zinsen legt jeder Herausgeber selbst fest; Sie tragen sie. Firmenkreditkarten setzen in der Regel die persönliche Haftung des Inhabers voraus." },
+    { f: "Wer klärt Rechts- und Steuerfragen?", a: "Partner-Anwälte und US-Steuerberater (CPA) aus unserem Partnernetz, jeweils mit eigener Zulassung. Deren Honorar für die Leistungen, die Ihr Vertrag nennt, trägt FIAON. Ihre Steuerpflicht im Wohnsitzland bleibt bestehen." },
+    { f: "Was geschieht ab dem achtzehnten Monat?", a: "Ab dem achtzehnten Monat prüfen wir mit Ihnen, ob eine Umschuldung die Finanzierungskosten senken oder eine Aufstockung Ihren Spielraum für Investitionen erweitern kann. Das gehört zur Jahresbetreuung, die Sie ab dem zweiten Jahr beauftragen können; sie verlängert sich nicht von selbst. Den Antrag stellt Ihre Gesellschaft." },
+    { f: "Muss ich in die USA reisen?", a: "Für die Gründung und die Steuernummer Ihrer Gesellschaft nicht. Ob für ein Konto ein Termin vor Ort sinnvoll ist, besprechen wir mit Ihnen. Ab 1 Mio. US-Dollar begleiten wir Sie persönlich in Miami." },
     // 19.09.2026 (Justin, „Ändere das ÜBERALL“): wortgleich mit GLOBAL_KAPITAL_FREI.de — scripts/pruef-global-seiten.ts prüft das.
     { f: GLOBAL_KAPITAL_FREI.de.frage, a: GLOBAL_KAPITAL_FREI.de.antwort },
   ],
@@ -145,7 +145,7 @@ const de = {
   presseH2: "Die Lage in den USA. Mit Datum und Quelle.",
   presseStand: (datum: string) => `Stand ${datum}`,
   presseZurQuelle: "Zur Meldung",
-  presseHinweis: "Meldungen Dritter mit Datum und Quelle. Sie beschreiben die allgemeine Lage in den USA — über Konto, Karte und Rahmen entscheidet allein das jeweilige Institut.",
+  presseHinweis: "Meldungen Dritter mit Datum und Quelle. Sie beschreiben die allgemeine Lage in den USA.",
   presseLaufband: "Weitere Schlagzeilen",
   pressePause: "Laufband anhalten",
   presseWeiter: "Laufband fortsetzen",
@@ -176,7 +176,7 @@ const en: typeof de = {
   festpreis: "Fee on engagement",
   inklusive: "Included in the first year: eight areas",
   planung: "Funding target",
-  planungZusatz: "Your goal — all financing decisions rest with the lender",
+  planungZusatz: "Your goal, chosen by you",
   beauftragen: (name: string) => `${name}: ${handlung("angebot", "en")}`,
   beauftragenKurz: handlung("angebot", "en"),
   vipGespraech: (name: string) => `Arrange a call about ${name}`,
@@ -197,7 +197,7 @@ const en: typeof de = {
     fuer: "For", fuerText: "1 person",
   },
 
-  wissenTitel: "What you need to know before you instruct us",
+  wissenTitel: "Your duties as the owner",
   vsH2: "One engagement, one dedicated contact.",
   fuerKurz: "For:",
   fuerChips: [
@@ -210,7 +210,7 @@ const en: typeof de = {
 
   gespraechAuge: "Initial call",
   gespraechH2: "Your initial call.",
-  gespraechLead: "Your plans, your country of residence, your goal — thirty minutes, free of charge and without obligation.",
+  gespraechLead: "Your plans, your country of residence, your goal — thirty minutes, free of charge.",
 
   fragenAuge: "Questions",
   fragenH2: "Questions about forming your US company.",
@@ -218,16 +218,16 @@ const en: typeof de = {
   fragenAlleZahl: (n: number) => `All ${n} questions`,
   // Nine questions in the order of the style guide (8.5) — the same questions as the German list.
   fragen: [
-    { f: "What does FIAON Global do — and what do I do myself?", a: "We form your US company, assemble every document, apply for its tax identification numbers and prepare your applications for accounts, cards and financing in full. You choose the name, upload your passport, sign the documents and submit the applications to the institutions yourself. The state and the US tax authority decide on registration and the numbers; the institution concerned decides on accounts, cards and financing." },
+    { f: "What does FIAON Global do — and what do I do myself?", a: "We form your US company, assemble every document, apply for its tax identification numbers and prepare your applications for accounts, cards and financing in full. You choose the state and the name, upload your passport, sign the documents and submit the applications to the institutions yourself." },
     // The amounts come from the fee source (no amount is typed) — which is why this answer is not a plain string.
     { f: "What does the engagement cost — and when is each fee due?", a: `On engagement you pay ${B.en.honorarAuftrag} for formation and administration in the first year. The success fee falls due on registration of your company; it is set by your funding target and is at least ${B.en.erfolgMin}. From the second year you may continue with annual administration for ${B.en.jahresbetreuung} a year. All fees are stated in full in your proposal before you sign.` },
-    { f: "Does FIAON promise financing?", a: "No. Every financing decision rests with the lender alone. FIAON does not lend and does not broker loans; we prepare the applications in full and support your company through to the decision. The funding target you choose is a goal, not a promise. What FIAON contributes to your financing is set out in your personal proposal and forms part of your agreement." },
-    { f: "What applies if the financing does not arrive?", a: "The money-back commitment then applies. If the financing has not been disbursed within eight weeks of your engagement, we refund everything you have paid to us — within fourteen days of the end of that period. Your company remains yours. The conditions are set out in clause 4 of your agreement; the commitment does not extend to accounts and cards. The financing decision itself rests with the lender." },
-    { f: "Who is the engagement not suited to?", a: "Ventures without genuine business activity, and anyone who does not wish to run a company with ongoing obligations. If you are unsure, arrange a call — we tell you so even where the answer is no." },
-    { f: "Do credit cards cost extra?", a: "Not with FIAON. On request we prepare your personal and business credit card applications, at no additional fee from FIAON. Each card issuer decides on the card and its limit and sets its own charges and interest, which you bear. Business credit cards generally require a personal guarantee from the owner." },
-    { f: "Who deals with legal and tax matters?", a: "Partner lawyers and US certified public accountants (CPAs) from our partner network — in their own professional capacity. FIAON bears their fees for the services named in your agreement. FIAON itself is not a law firm. A US company is not a tax scheme; your tax liability in your country of residence remains." },
-    { f: "What happens from the eighteenth month?", a: "From the eighteenth month, we review with you whether refinancing could reduce your financing costs or an increase could widen your scope for investment. This requires annual administration to be in place; it does not renew automatically. Your company submits the application. Whether, and on what terms, is for the lender concerned to decide." },
-    { f: "Do I have to travel to the United States?", a: "Not for the formation or your company’s tax identification number. Whether an institution requires you to attend in person for an account, a card or financing is for that institution to decide. From US$1 million, we work with you in person in Miami." },
+    { f: "How does FIAON support the financing?", a: "You choose your own funding target. We prepare every application in full and support your company on its way to financing; we neither lend nor broker loans. What FIAON contributes to your financing is set out in your personal proposal and forms part of your agreement." },
+    { f: "When is my money refunded?", a: "If the financing has not been disbursed within eight weeks of your engagement, we refund everything you have paid to us — within fourteen days of the end of that period. Your company remains yours. The conditions are set out in clause 4 of your agreement; the refund does not extend to accounts and cards." },
+    { f: "Who is the engagement designed for?", a: "Business owners and founders with genuine business activity who want to run a company with ongoing obligations. In the initial call, we establish whether it fits your plans." },
+    { f: "Do credit cards cost extra?", a: "Not with FIAON. On request we prepare your personal and business credit card applications, at no additional fee from FIAON. Each card issuer sets its own charges and interest, which you bear. Business credit cards generally require a personal guarantee from the owner." },
+    { f: "Who deals with legal and tax matters?", a: "Partner lawyers and US certified public accountants (CPAs) from our partner network, each independently licensed. FIAON bears their fees for the services named in your agreement. Your tax liability in your country of residence remains." },
+    { f: "What happens from the eighteenth month?", a: "From the eighteenth month, we review with you whether refinancing could reduce your financing costs or an increase could widen your scope for investment. This forms part of annual administration, which is available on request from the second year and does not renew automatically. Your company submits the application." },
+    { f: "Do I have to travel to the United States?", a: "Not for the formation or your company’s tax identification number. We discuss with you whether an in-person appointment makes sense for an account. From US$1 million, we work with you in person in Miami." },
     // 19 September 2026 (Justin): word for word GLOBAL_KAPITAL_FREI.en — checked by scripts/pruef-global-seiten.ts.
     { f: GLOBAL_KAPITAL_FREI.en.frage, a: GLOBAL_KAPITAL_FREI.en.antwort },
   ],
@@ -248,7 +248,7 @@ const en: typeof de = {
   presseH2: "The situation in the US. With date and source.",
   presseStand: (datum: string) => `As at ${datum}`,
   presseZurQuelle: "Read the report",
-  presseHinweis: "Third-party reports with date and source. They describe the general situation in the United States — the institution alone decides on the account, the card and the limit.",
+  presseHinweis: "Third-party reports with date and source. They describe the general situation in the United States.",
   presseLaufband: "More headlines",
   pressePause: "Pause the ticker",
   presseWeiter: "Resume the ticker",
@@ -271,8 +271,8 @@ const gespraechDe = {
   punkte: [
     "Ihr Vorhaben, Ihr Wohnsitz, Ihr Ziel — in dreißig Minuten geordnet.",
     "Welcher Bundesstaat zu Ihrer Lage passt.",
-    "Was Ihr Honorar umfasst und was wir nicht zusagen.",
-    "Ohne Verpflichtung — Sie entscheiden danach in Ruhe.",
+    "Was Ihr Honorar umfasst.",
+    "Danach entscheiden Sie in Ruhe.",
   ],
   mitWemZusatz: "Dreißig Minuten am Telefon — wir rufen Sie zur gewählten Zeit an.",
   direkt: "Lieber direkt anrufen?",
@@ -327,8 +327,8 @@ const gespraechEn: typeof gespraechDe = {
   punkte: [
     "Your plans, your country of residence, your goal — put in order in thirty minutes.",
     "Which state suits your situation.",
-    "What your fees cover and what we do not promise.",
-    "No obligation — you decide afterwards, in your own time.",
+    "What your fees cover.",
+    "You decide afterwards, in your own time.",
   ],
   mitWemZusatz: "Thirty minutes by telephone — we call you at the time you choose.",
   direkt: "Prefer to call us directly?",
@@ -474,7 +474,7 @@ const filmDe = {
   // Mappe
   mappeAuge: "Das Konzept · Oktober 2026",
   mappeTitel: "Das Konzept auf 22 Folien.",
-  mappeText: "Leistung, Ablauf, Honorar — und was wir nicht zusagen. Zum Weitergeben an Ihren Steuerberater oder Mitgesellschafter.",
+  mappeText: "Leistung, Ablauf, Honorar — zum Weitergeben an Ihren Steuerberater oder Mitgesellschafter.",
   laden: "PDF herunterladen",
   ladenZeile: (folien: number, mb: string) => `${folien} Folien · PDF · ${mb} MB`,
   imBrowser: "Im Browser ansehen",
@@ -505,7 +505,7 @@ const filmEn: typeof filmDe = {
   stelle: "Position in the film",
   mappeAuge: "The concept · October 2026",
   mappeTitel: "The concept on 22 slides.",
-  mappeText: "Services, process, fees — and what we do not promise. To pass on to your tax adviser or co-shareholders.",
+  mappeText: "Services, process, fees — to pass on to your tax adviser or co-shareholders.",
   laden: "Download PDF",
   ladenZeile: (folien: number, mb: string) => `${folien} slides · PDF · ${mb} MB · in German`,
   imBrowser: "View in browser",
@@ -522,14 +522,14 @@ const buehneDe = {
   beispiel: "Beispielansicht",
   kapitalAuge: "Ihr Kapitalrahmen",
   kapitalBetrag: "250.000 $",
-  kapitalZeile: "Von Ihnen gewählt · über die Finanzierung entscheidet das finanzierende Institut",
+  kapitalZeile: "Von Ihnen gewählt",
   akteAuge: "Ihre US-Gesellschaft",
   akteName: "Muster Ventures LLC",
   akteOrt: "Florida · mit aktiver Betreuung",
   schritte: [
     { titel: "Gesellschaft angemeldet", zeile: "Florida · Articles of Organization", marke: "Erledigt" },
     { titel: "EIN erteilt", zeile: "Steuernummer der IRS", marke: "Erledigt" },
-    { titel: "ITIN beantragt", zeile: "Es entscheidet die US-Steuerbehörde", marke: "Läuft" },
+    { titel: "ITIN beantragt", zeile: "Bei der US-Steuerbehörde eingereicht", marke: "Läuft" },
     { titel: "Geschäftskonto", zeile: "Antrag vorbereitet", marke: "Als Nächstes" },
     { titel: "Kreditkarten auf Wunsch", zeile: "Antrag vorbereitet", marke: "Danach" },
   ],
@@ -555,14 +555,14 @@ const buehneEn: typeof buehneDe = {
   beispiel: "Sample view",
   kapitalAuge: "Your funding target",
   kapitalBetrag: "$250,000",
-  kapitalZeile: "Chosen by you · all financing decisions rest with the lender",
+  kapitalZeile: "Chosen by you",
   akteAuge: "Your US company",
   akteName: "Sample Ventures LLC",
   akteOrt: "Florida · formed and administered",
   schritte: [
     { titel: "Company filed", zeile: "Florida · Articles of Organization", marke: "Done" },
     { titel: "EIN issued", zeile: "Tax identification number from the IRS", marke: "Done" },
-    { titel: "ITIN applied for", zeile: "The US tax authority decides", marke: "In progress" },
+    { titel: "ITIN applied for", zeile: "Filed with the US tax authority", marke: "In progress" },
     { titel: "Business account", zeile: "Application prepared", marke: "Next" },
     { titel: "Credit cards on request", zeile: "Application prepared", marke: "Then" },
   ],
@@ -609,7 +609,7 @@ export type GlobalStartWoerter = {
 const startDe: GlobalStartWoerter = {
   // Die Tipp-Zeile unter „US-Gesellschaft gründen.“ — jeder Satz steht so schon auf der Seite (Mandat, Ansprechpartner,
   // acht Bereiche in einem Vertrag, Begleitung bis zur Entscheidung des Instituts). Der erste ist die ruhige Fassung der h1.
-  wechsel: ["In einem Mandat.", "Mit einem Ansprechpartner.", "Acht Bereiche, ein Vertrag.", "Begleitet bis zur Entscheidung."],
+  wechsel: ["In einem Mandat.", "Mit einem Ansprechpartner.", "Acht Bereiche, ein Vertrag.", "Ihre Gesellschaft gehört allein Ihnen."],
   personTitel: "Ihr Ansprechpartner",
   teamTitel: "Ihr Team",
   teamHinweis: "Porträt von Justin Schwarzott mit KI aus echten Fotos erstellt. Die übrigen Teamfotos — außer Daniel Stripling und Florentine Lombardi — sind Symbolbilder, mit KI erstellt.",
@@ -633,7 +633,7 @@ const startDe: GlobalStartWoerter = {
   ],
   sternMitte: "Ihr Ansprechpartner",
   sternSie: "Sie",
-  sternLegende: ["Im Mandat enthalten", "Antrag vorbereitet — das Institut entscheidet"],
+  sternLegende: ["Im Mandat enthalten", "Antrag vollständig vorbereitet"],
   ohne: [
     "Gründungsdienst für die Gesellschaft",
     "Registered Agent und US-Adresse",
@@ -655,7 +655,7 @@ const startDe: GlobalStartWoerter = {
     text: "Dasselbe Mandat, dieselben acht Bereiche — und ab einem Kapitalrahmen von 1 Mio. US-Dollar begleiten wir Sie persönlich in Miami. Wie Ablauf und Termine aussehen, besprechen wir im Erstgespräch.",
     kapitalTitel: "Ihr Kapitalrahmen",
     kapitalWert: "ab 1 Mio. US-$",
-    kapitalSatz: "Ein Kapitalrahmen ist ein Ziel, kein Versprechen. Über die Finanzierung entscheidet das jeweilige Institut.",
+    kapitalSatz: "Ihr Ziel, von Ihnen gewählt.",
     punkte: ["Persönliche Begleitung in Miami", "Dasselbe Mandat mit allen acht Bereichen", "Ablauf und Termine klären wir im Erstgespräch"],
     knopf: "Gespräch vereinbaren",
     ticket: { titel: "Ihr Termin in Miami", abflug: "Von", abflugOrte: "Deutschland · Österreich · Schweiz", ziel: "Nach", zielOrt: "Miami, Florida",
@@ -664,10 +664,10 @@ const startDe: GlobalStartWoerter = {
   bogenAuge: "Europa · Miami · Kapital",
   bogenH2a: "Von Europa nach Miami",
   bogenH2b: "— und zurück.",
-  bogenLead: "Sie bleiben, wo Sie sind. Ihre Gesellschaft entsteht in den USA und geht die sechs Schritte bis zur Entscheidung über Ihre Finanzierung — Ihr Ansprechpartner hält die Fäden zusammen.",
+  bogenLead: "Sie bleiben, wo Sie sind. Ihre Gesellschaft entsteht in den USA — Ihr Ansprechpartner behält alle sechs Schritte im Blick.",
   bogenPunkte: [
-    { titel: "Unsere Partner in den USA", text: "Registered Agent, US-Steuerberater und Partner-Anwälte arbeiten in eigener Verantwortung für Ihre Gesellschaft. Ab 1 Mio. US-Dollar Kapitalrahmen begleiten wir Sie persönlich in Miami." },
-    { titel: "Sechs Schritte, jeder mit seiner Bedingung", text: "Gründung, Unterlagen, Konten, Kreditkarten auf Wunsch, Finanzierung, Umschuldung — das Tempo bestimmen Behörden und Institute." },
+    { titel: "Unsere Partner in den USA", text: "Registered Agent, US-Steuerberater und Partner-Anwälte aus unserem Partnernetz, koordiniert von Ihrem Ansprechpartner. Ab 1 Mio. US-Dollar Kapitalrahmen begleiten wir Sie persönlich in Miami." },
+    { titel: "Sechs Schritte, ein Ansprechpartner", text: "Gründung, Unterlagen, Konten, Kreditkarten auf Wunsch, Finanzierung, Umschuldung — mit einem festen Ansprechpartner." },
     { titel: GLOBAL_KAPITAL_FREI.de.kurz, text: GLOBAL_KAPITAL_FREI.de.satz },
   ],
   bogenKnopf: "Gespräch vereinbaren",
@@ -680,7 +680,7 @@ const startDe: GlobalStartWoerter = {
   sozialAuge: "FIAON Global auf Instagram und Facebook",
 };
 const startEn: GlobalStartWoerter = {
-  wechsel: ["Under one engagement.", "With one dedicated contact.", "Eight areas, one agreement.", "Supported through to the decision."],
+  wechsel: ["Under one engagement.", "With one dedicated contact.", "Eight areas, one agreement.", "Your company belongs to you alone."],
   personTitel: "Your contact",
   teamTitel: "Your team",
   teamHinweis: "Portrait of Justin Schwarzott created with AI from real photos. The other team photos — except Daniel Stripling and Florentine Lombardi — are illustrative images created with AI.",
@@ -704,7 +704,7 @@ const startEn: GlobalStartWoerter = {
   ],
   sternMitte: "Your contact",
   sternSie: "You",
-  sternLegende: ["Included in the engagement", "Application prepared — the institution decides"],
+  sternLegende: ["Included in the engagement", "Application prepared in full"],
   ohne: [
     "A formation service for the company",
     "A registered agent and US address",
@@ -726,7 +726,7 @@ const startEn: GlobalStartWoerter = {
     text: "The same engagement, the same eight areas — and from a funding target of US$1 million, we work with you in person in Miami. We discuss the process and dates in your initial call.",
     kapitalTitel: "Your funding target",
     kapitalWert: "from US$1m",
-    kapitalSatz: "A funding target is a goal, not a promise. Decisions on financing rest with the institution concerned.",
+    kapitalSatz: "Your goal, chosen by you.",
     punkte: ["Personal support in Miami", "The same engagement covering all eight areas", "Process and dates agreed in your initial call"],
     knopf: "Arrange a call",
     ticket: { titel: "Your meeting in Miami", abflug: "From", abflugOrte: "Germany · Austria · Switzerland", ziel: "To", zielOrt: "Miami, Florida",
@@ -735,10 +735,10 @@ const startEn: GlobalStartWoerter = {
   bogenAuge: "Europe · Miami · Capital",
   bogenH2a: "From Europe to Miami",
   bogenH2b: "— and back.",
-  bogenLead: "You stay where you are. Your company is formed in the United States and moves through the six steps to the decision on your financing — your contact keeps every thread together.",
+  bogenLead: "You stay where you are. Your company is formed in the United States — your dedicated contact keeps all six steps in view.",
   bogenPunkte: [
-    { titel: "Our partners in the United States", text: "Registered agent, US accountants and partner lawyers act in their own professional capacity for your company. From a funding target of US$1 million, we work with you in person in Miami." },
-    { titel: "Six steps, each with its condition", text: "Formation, documents, accounts, credit cards on request, financing, refinancing — the pace is set by authorities and institutions." },
+    { titel: "Our partners in the United States", text: "Registered agent, US accountants and partner lawyers from our partner network, coordinated by your dedicated contact. From a funding target of US$1 million, we work with you in person in Miami." },
+    { titel: "Six steps, one dedicated contact", text: "Formation, documents, accounts, credit cards on request, financing, refinancing — with one dedicated contact." },
     { titel: GLOBAL_KAPITAL_FREI.en.kurz, text: GLOBAL_KAPITAL_FREI.en.satz },
   ],
   bogenKnopf: "Arrange a call",

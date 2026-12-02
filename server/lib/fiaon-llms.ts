@@ -81,7 +81,7 @@ export function llmsTxt(): string {
     `- Ihre US-Gesellschaft (LLC) in Delaware, Florida oder Wyoming. ${satz("S3", "de")}`,
     // E-465 (29.10.2026): die Zeiten je Bundesstaat aus shared/fiaon-global-bundesstaaten.ts. E-510: als Erfahrungswerte mit Stand,
     // dahinter der feste Satz S15 — vorher der Satz STAAT_WAHL_SATZ („besten Ruf“, „schnell und am günstigsten“).
-    `- Eintragung, Erfahrungswerte (Stand ${STAATEN_STAND_TEXT.de}): ${STAATEN_ZUR_WAHL.map((b) => `${b.name} ${b.eintragungKurz.de}`).join("; ")}. ${satz("S15", "de")}`,
+    `- Eintragung, übliche Dauer (Stand ${STAATEN_STAND_TEXT.de}): ${STAATEN_ZUR_WAHL.map((b) => `${b.name} ${b.eintragungKurz.de}`).join("; ")}. ${satz("S15", "de")}`,
     `- ${V.produkt.lead}`,
     // Der Rollen-Satz (wer Recht und Steuern verantwortet) — „keine Bank, keine Kanzlei, keine Kreditvermittlung“ sagt schon der Definitionssatz.
     `- ${EIN_PRODUKT.de.partner}`,

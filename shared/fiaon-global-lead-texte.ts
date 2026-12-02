@@ -170,7 +170,7 @@ const WOFUER_EN: Readonly<Record<string, string>> = {
 /** Der Folgesatz nach dem Start — er wiederholt den Start nie (kein „bald … bald“). */
 const FOLGE_DE: Readonly<Record<number, string>> = {
   1: "Dann sprechen wir am besten direkt.", 2: "Dann lohnt es sich, früh darüber zu sprechen.",
-  3: "Ein erstes Gespräch ist ganz unverbindlich.", 4: "Ein erstes Gespräch ist ganz unverbindlich.",
+  3: "Das erste Gespräch ist kostenfrei.", 4: "Das erste Gespräch ist kostenfrei.",
 };
 const FOLGE_EN: Readonly<Record<number, string>> = {
   1: "Then it is best that we speak directly.", 2: "Then it is worth talking about it early on.",

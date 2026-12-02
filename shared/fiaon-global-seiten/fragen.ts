@@ -12,7 +12,7 @@ import type { GlobalBlock, GlobalSeite, MenueGruppe } from "./typen";
 import { globalMenuePunkt } from "../fiaon-global-menue";
 import { SAETZE_BETRAEGE, SECHS_SCHRITTE, satz } from "../fiaon-global-saetze";
 
-const STAND = "2026-11-13";
+const STAND = "2026-12-02";
 /** Das Honorar als eine Zeile für „Auf einen Blick“ — immer alle drei Teile, Beträge aus der Preisquelle. */
 const HONORAR_ZEILE = {
   de: `${SAETZE_BETRAEGE.de.honorarAuftrag} mit Ihrem Auftrag · Erfolgshonorar mit der Eintragung, mindestens ${SAETZE_BETRAEGE.de.erfolgMin} · ab dem zweiten Jahr auf Wunsch ${SAETZE_BETRAEGE.de.jahresbetreuung} im Jahr`,
@@ -25,7 +25,7 @@ const ERSTATTUNG = {
 } as const;
 
 const GRUPPEN: { gruppe: MenueGruppe; id: string; h2: string; lead: string }[] = [
-  { gruppe: "leistungen", id: "leistungen", h2: "Gründung, Steuernummern, Konten und Karten", lead: "Was FIAON Global übernimmt — und wo die Entscheidung bei Behörden und Instituten liegt." },
+  { gruppe: "leistungen", id: "leistungen", h2: "Gründung, Steuernummern, Konten und Karten", lead: "Was FIAON Global für Sie übernimmt — und was Sie selbst wählen." },
   { gruppe: "preise", id: "preise", h2: "Honorar und Ablauf", lead: "Wann welches Honorar fällig wird, wie der Ablauf aussieht und wie Sie Ihr Angebot anfordern." },
   { gruppe: "fuerwen", id: "fuerwen", h2: "Für wen", lead: "Mittelstand, Onlinehandel, Dienstleister, Bau — und die Regeln Ihres Wohnsitzlandes." },
   { gruppe: "wissen", id: "wissen", h2: "Steuern, Bundesstaaten und Rechtsformen", lead: "Die Grundlagen, mit Quellen und Stand." },
@@ -47,7 +47,7 @@ export function fragenSeite(alle: GlobalSeite[]): GlobalSeite {
     art: "preise",
     seo: {
       titel: "US-LLC gründen: Fragen und Antworten — FIAON Global",
-      beschreibung: "Antworten zu Gründung, Steuernummern, Honorar und Pflichten einer US-Gesellschaft — mit Quellen und der Angabe, wer jeweils entscheidet.",
+      beschreibung: "Antworten zu Gründung, Steuernummern, Honorar und Pflichten einer US-Gesellschaft — mit Quellen und klar benannten Zuständigkeiten.",
     },
     stand: STAND,
     kennung: "FG · 17",
@@ -57,15 +57,15 @@ export function fragenSeite(alle: GlobalSeite[]): GlobalSeite {
     lead: "Die Fragen, die uns Unternehmer vor einer US-Gründung stellen — mit den Antworten, die auch auf den jeweiligen Seiten stehen. Fehlt Ihre Frage, vereinbaren Sie ein Gespräch.",
     blick: [
       ["Gründung", "LLC in Delaware, Florida oder Wyoming"],
-      ["EIN und ITIN", "Die US-Steuernummern — beantragt, nicht zugesagt"],
-      ["Konten und Karten", "Vorbereitet von uns, entschieden vom Institut"],
-      ["Finanzierung", "Anträge vollständig vorbereitet, begleitet bis zur Entscheidung des finanzierenden Instituts"],
+      ["EIN und ITIN", "Beide Anträge vorbereitet und eingereicht, die ITIN nach unserem ITIN-Check"],
+      ["Konten und Karten", "Vollständig vorbereitet, mit Ihnen"],
+      ["Finanzierung", "Anträge vollständig vorbereitet, begleitet auf dem Weg zur Finanzierung"],
       ["Erstattung", ERSTATTUNG.de],
       ["Honorar", HONORAR_ZEILE.de],
       ["Steuern", satz("S10")],
       ["Ihre Frage fehlt?", "Erstgespräch: dreißig Minuten, kostenfrei"],
     ],
-    kurz: "Wir gründen Ihre US-Gesellschaft, holen jede Unterlage ein, beantragen die Steuernummern und bereiten Ihre Anträge für Konten, Karten und Finanzierung vollständig vor. Sie wählen den Namen, laden Ihren Reisepass hoch, unterzeichnen die Unterlagen und stellen die Anträge bei den Instituten selbst. Über Eintragung und Steuernummern entscheiden Bundesstaat und US-Steuerbehörde, über Konto, Karte und Finanzierung das jeweilige Institut.",
+    kurz: "Wir gründen Ihre US-Gesellschaft, holen jede Unterlage ein, beantragen die Steuernummern und bereiten Ihre Anträge für Konten, Karten und Finanzierung vollständig vor. Sie wählen den Namen, laden Ihren Reisepass hoch, unterzeichnen die Unterlagen und stellen die Anträge bei den Instituten selbst.",
     bloecke,
     fragen: [],
     weiter: ["/business/us-firmengruendung", "/business/kosten", "/business/ablauf", "/business/vergleich"],
@@ -79,7 +79,7 @@ export function fragenSeite(alle: GlobalSeite[]): GlobalSeite {
 // fielen alle Leistungs-, Preis- und Zielgruppen-Fragen aus der englischen Seite.
 // ═══════════════════════════════════════════════════════════════════════════
 const GRUPPEN_EN: Record<MenueGruppe, { h2: string; lead: string }> = {
-  leistungen: { h2: "Formation, tax identification numbers, accounts and cards", lead: "What FIAON Global handles — and where authorities and institutions make the decision." },
+  leistungen: { h2: "Formation, tax identification numbers, accounts and cards", lead: "What FIAON Global handles for you — and what you choose yourself." },
   preise: { h2: "Fees and process", lead: "When each fee falls due, how the process runs and how you request your proposal." },
   fuerwen: { h2: "Who it is for", lead: "SMEs, e-commerce, service providers, construction — and the rules of your country of residence." },
   wissen: { h2: "Tax, states and legal forms", lead: "The fundamentals, with sources and dates." },
@@ -103,7 +103,7 @@ export function fragenSeiteEn(alle: GlobalSeite[]): GlobalSeite {
     art: "preise",
     seo: {
       titel: "Forming a US company: questions and answers — FIAON Global",
-      beschreibung: "Answers on formation, tax identification numbers, fees and obligations of a US company — with sources and a note on who decides in each case.",
+      beschreibung: "Answers on formation, tax identification numbers, fees and obligations of a US company — with sources and clearly named responsibilities.",
     },
     stand: STAND,
     erschienen: "2026-09-24",
@@ -114,15 +114,15 @@ export function fragenSeiteEn(alle: GlobalSeite[]): GlobalSeite {
     lead: "The questions business owners ask us before forming a US company — with the answers that also appear on the individual pages. If your question is missing, arrange a call.",
     blick: [
       ["Formation", "LLC in Delaware, Florida or Wyoming"],
-      ["EIN and ITIN", "The tax identification numbers — applied for, not promised"],
-      ["Accounts and cards", "Prepared by us, decided by the institution"],
-      ["Financing", "Applications prepared in full, supported through to the lender’s decision"],
+      ["EIN and ITIN", "Both applications prepared and filed, the ITIN following our ITIN check"],
+      ["Accounts and cards", "Prepared in full, with you"],
+      ["Financing", "Applications prepared in full, supported on the way to financing"],
       ["Refund", ERSTATTUNG.en],
       ["Fees", HONORAR_ZEILE.en],
       ["Tax", satz("S10", "en")],
       ["Question not listed?", "Initial call: thirty minutes, free of charge"],
     ],
-    kurz: "We form your US company, assemble every document, apply for its tax identification numbers and prepare your applications for accounts, cards and financing in full. You choose the name, upload your passport, sign the documents and submit the applications to the institutions yourself. The state and the US tax authority decide on registration and the numbers; the institution concerned decides on accounts, cards and financing.",
+    kurz: "We form your US company, assemble every document, apply for its tax identification numbers and prepare your applications for accounts, cards and financing in full. You choose the name, upload your passport, sign the documents and submit the applications to the institutions yourself.",
     bloecke,
     fragen: [],
     weiter: ["/en/business/us-company-formation", "/en/business/costs", "/en/business/process", "/en/business/comparison"],

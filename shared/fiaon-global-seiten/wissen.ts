@@ -20,7 +20,7 @@ import type { GlobalSeite } from "./typen";
 import { bundesstaatWahlSeite } from "./bundesstaat-wahl";
 
 /** Tag der letzten inhaltlichen Änderung (E-510, Sprachleitfaden). Erstveröffentlichung dieser Seiten: 19.09.2026 (Standard des Registers, Feld „erschienen“ fehlt). */
-const S = "2026-11-13";
+const S = "2026-12-02";
 // Zweite Runde Sprachleitfaden (Wissens-Artikel): Jeder Beitrag erklärt und stimmt ohne uns. Über uns steht je Beitrag genau
 // ein Absatz am Ende („Was FIAON Global dabei übernimmt“, mit „Ihr Teil“ und „Bedingung“) — gebaut aus den festen Sätzen.
 /** Schritt eins der festen Erzählung (Gründung) und die Namen seiner Teile — wortgleich aus der einen Quelle. */
@@ -29,7 +29,7 @@ const TEIL = SCHRITTE_KOPF.de.teile;
 /** Überschrift des einen Absatzes über uns. */
 const FIAON_TITEL = "Was FIAON Global dabei übernimmt";
 /** Zuständigkeit für Steuerfragen — als Rolle, nie als Tätigkeit eines Partners. */
-const STEUERFRAGEN = "Steuerfragen liegen bei Partner-Steuerberatern, die in eigener Verantwortung arbeiten.";
+const STEUERFRAGEN = "Steuerfragen liegen bei Partner-Steuerberatern mit eigener Zulassung.";
 /** Der zweite Satz des Rollen-Satzes: wer die Honorare der Partner trägt. */
 const [, HONORARE_DER_PARTNER] = EIN_PRODUKT.de.partner.split(/(?<=\.)\s+/);
 /** Der Absatz über uns in den beiden Rechtsform-Beiträgen: Gründung, Ihr Teil, Bedingung, Zuständigkeit für Steuerfragen. */
@@ -69,7 +69,7 @@ export const WISSEN: GlobalSeite[] = [
     },
     // 23.09.2026 (E-232): zehn Praxis-Beiträge dazu (wissen-gruendung.ts, wissen-konto-karten.ts), nach Themen geordnet.
     // 13.11.2026 (E-510): Wortlaut nach Sprachleitfaden — „mit Quellen und Stand“ statt Beteuerung, „Finanzierung“ statt Jargon.
-    stand: "2026-11-13",
+    stand: "2026-12-02",
     kennung: "FG · 22",
     auge: "Wissen",
     h1: "Wissen vor der Gründung.",
@@ -185,7 +185,7 @@ export const WISSEN: GlobalSeite[] = [
     },
     // 27.10.2026: Tabelle „Was wo gilt“ mit Österreich als eigener Spalte (Quellen RIS, Findok, Fedlex).
     // 13.11.2026 (E-510): Wortlaut nach Sprachleitfaden; Steuerfragen klären Partner-Steuerberater in eigener Verantwortung.
-    stand: "2026-11-13",
+    stand: "2026-12-02",
     kennung: "FG · 23",
     auge: "Wissen · Steuern",
     h1: "US-LLC und Steuern.",
@@ -248,7 +248,7 @@ export const WISSEN: GlobalSeite[] = [
       {
         typ: "karten", id: "wofuer", h2: "Wofür eine US-Gesellschaft dient", spalten: 3,
         karten: [
-          { tag: "Geeignet für", titel: "Geschäft in den USA", text: "Verträge mit US-Kunden, Zahlungen in US-Dollar und getrennte Haftung. Hinzu kommen ein US-Konto und eine Zahlungshistorie in den USA. Über das Konto entscheidet das jeweilige Institut." },
+          { tag: "Geeignet für", titel: "Geschäft in den USA", text: "Verträge mit US-Kunden, Zahlungen in US-Dollar und getrennte Haftung. Über ein eigenes US-Geschäftskonto entsteht eine Zahlungshistorie in den USA." },
           { tag: "Geeignet für", titel: "Finanzierung — auch für Europa", text: `${satz("S1")} ${GLOBAL_KAPITAL_FREI.de.satz} ${GLOBAL_KAPITAL_FREI.de.steuer}` },
           { tag: "Nicht geeignet für", titel: "Steuern im Wohnsitzland vermeiden", text: "Wird die Gesellschaft vom Wohnsitzland aus geführt, ist sie dort in der Regel steuerpflichtig. Die Aussage „steuerfrei“ lässt den Ort der Geschäftsleitung außer Acht." },
         ],
@@ -256,10 +256,10 @@ export const WISSEN: GlobalSeite[] = [
       {
         typ: "hinweis", id: "wissen", h2: "Was Sie wissen müssen",
         punkte: [
-          "Dieser Beitrag erklärt Grundlagen und ersetzt keine steuerliche oder rechtliche Prüfung Ihres Falls.",
+          "Ihren Einzelfall klären Sie vor der Gründung mit einem Steuerberater in Ihrem Wohnsitzland.",
           GLOBAL_PFLICHTHINWEIS.de[0],
           GLOBAL_PFLICHTHINWEIS.de[1],
-          `${FIAON_TITEL}: ${STEUERFRAGEN} ${HONORARE_DER_PARTNER} ${TEIL.ihrTeil}: Ihre Steuererklärung und die Meldung im Wohnsitzland liegen bei Ihnen und Ihrem Steuerberater. ${TEIL.bedingung}: Über die Besteuerung entscheiden die US-Steuerbehörde und das Finanzamt Ihres Wohnsitzlands.`,
+          `${FIAON_TITEL}: Die erste jährliche US-Meldung ist im ersten Jahr enthalten. ${STEUERFRAGEN} ${HONORARE_DER_PARTNER} ${TEIL.ihrTeil}: Ihre Steuererklärung und die Meldung im Wohnsitzland liegen bei Ihnen und Ihrem Steuerberater. ${TEIL.bedingung}: Ihre Steuerpflicht im Wohnsitzland bleibt bestehen.`,
         ],
       },
     ],
@@ -267,7 +267,7 @@ export const WISSEN: GlobalSeite[] = [
       { f: "Muss ich meine US-LLC in Deutschland versteuern?", a: "In der Regel ja, wenn Sie die Gesellschaft von Deutschland aus führen. Der Ort der Geschäftsleitung liegt dann in Deutschland (§ 10 AO). Wie das Finanzamt die LLC einordnet, entscheidet ein Typenvergleich." },
       { f: "Ist eine Wyoming-LLC „steuerfrei“?", a: "Wyoming erhebt keine eigene Körperschaftsteuer. Steuerpflichtig ist die Gesellschaft dort, wo sie geführt wird. Für Unternehmer aus Deutschland, Österreich oder der Schweiz ist das in der Regel das Wohnsitzland." },
       { f: "Warum gilt die US-LLC oft als „steuerfrei“?", a: "Eine LLC mit ausländischem Gesellschafter zahlt in den USA oft keine Bundessteuer. Das gilt für die USA. Über die Steuerpflicht im Wohnsitzland entscheidet der Ort der Geschäftsleitung." },
-      { f: "Wofür eignet sich eine US-Gesellschaft?", a: `Für das Geschäft in den USA: Verträge mit US-Kunden, Zahlungen in US-Dollar und getrennte Haftung. Hinzu kommen ein US-Konto, eine Zahlungshistorie in den USA und die Finanzierung Ihres Vorhabens. Über Konto, Karte und Finanzierung entscheidet das jeweilige Institut. ${GLOBAL_KAPITAL_FREI.de.satz} ${GLOBAL_KAPITAL_FREI.de.steuer}` },
+      { f: "Wofür eignet sich eine US-Gesellschaft?", a: `Für das Geschäft in den USA: Verträge mit US-Kunden, Zahlungen in US-Dollar und getrennte Haftung. Die Gesellschaft kann dort ein Konto führen, eine Zahlungshistorie aufbauen und Finanzierung beantragen. ${GLOBAL_KAPITAL_FREI.de.satz} ${GLOBAL_KAPITAL_FREI.de.steuer}` },
     ],
     weiter: ["/business/aus-deutschland", "/business/aus-der-schweiz", "/business/wissen/form-5472", "/business/wissen/llc-steuererklaerung"],
     quellen: [
@@ -398,7 +398,7 @@ export const WISSEN: GlobalSeite[] = [
       {
         typ: "text", id: "struktur", h2: "Die übliche Struktur: GmbH und LLC",
         absaetze: [
-          "Wer in Deutschland ein Unternehmen führt und in den USA Geschäft aufbaut, gründet in der Regel eine LLC unter der GmbH. Die GmbH ist Gesellschafterin. Die LLC schließt Verträge in den USA, führt das US-Konto und baut dort eine Zahlungshistorie auf. Über das Konto entscheidet das jeweilige Institut.",
+          "Wer in Deutschland ein Unternehmen führt und in den USA Geschäft aufbaut, gründet in der Regel eine LLC unter der GmbH. Die GmbH ist Gesellschafterin. Die LLC schließt Verträge in den USA, führt das US-Konto und baut dort eine Zahlungshistorie auf.",
           "So bleiben Haftung und Zahlen des US-Geschäfts getrennt. Steuerlich kommt es darauf an, wo die LLC geführt wird und wie das Finanzamt sie einordnet. Diese Fragen gehören vor der Gründung zu einem Steuerberater. Gehört eine Florida-LLC einer GmbH, gibt die GmbH in Florida zudem eine eigene Steuererklärung ab.",
         ],
       },
@@ -482,7 +482,7 @@ export const WISSEN: GlobalSeite[] = [
         punkte: [
           `Für eine fehlende oder wesentlich unvollständige Meldung kann die IRS ${IRS.strafe5472} festsetzen. Dasselbe gilt, wenn die nötigen Aufzeichnungen fehlen.`,
           "Bleibt die Meldung länger als neunzig Tage nach einer Aufforderung der IRS aus, kommen für jeden weiteren Zeitraum von dreißig Tagen erneut 25.000 $ hinzu.",
-          `${FIAON_TITEL}: Im ersten Jahr Ihres Mandats enthalten ist die erste jährliche US-Meldung durch einen US-Steuerberater (CPA) aus unserem Partnernetz. Kopie und Nachweis der Einreichung legen wir in Ihr Portal. ${TEIL.ihrTeil}: Sie halten Einlagen, Entnahmen und Zahlungen Ihrer Gesellschaft mit Belegen fest. ${TEIL.bedingung}: Über Fristverlängerung und Strafen entscheidet die IRS.`,
+          `${FIAON_TITEL}: Im ersten Jahr Ihres Mandats enthalten ist die erste jährliche US-Meldung durch einen US-Steuerberater (CPA) aus unserem Partnernetz. Kopie und Nachweis der Einreichung legen wir in Ihr Portal. ${TEIL.ihrTeil}: Sie halten Einlagen, Entnahmen und Zahlungen Ihrer Gesellschaft mit Belegen fest. ${TEIL.bedingung}: Ihr Pflichtenkalender nennt jede Frist der IRS.`,
         ],
       },
     ],
@@ -512,7 +512,7 @@ export const WISSEN: GlobalSeite[] = [
       // E-510 (13.11.2026): „Honorar“ statt „Preis“; über uns nur: „Honorar und Leistungen stehen fest, bevor Sie unterzeichnen.“ (Leitfaden 5.6 Nr. 12)
       beschreibung: "Seriöse Begleitung bei der US-Gründung erkennen: Vertragspartner im Register, Honorar vorab, keine Steuer- und Kreditversprechen, Partner mit Zulassung.",
     },
-    stand: "2026-11-13",
+    stand: "2026-12-02",
     kennung: "FG · 28",
     auge: "Wissen · Anbieter",
     h1: "Seriöse LLC-Anbieter erkennen.",
@@ -526,12 +526,12 @@ export const WISSEN: GlobalSeite[] = [
     blick: [
       ["Register", "Vertragspartner mit Registernummer, prüfbar"],
       ["Honorar", "Steht vorab fest, mit Leistungsverzeichnis"],
-      ["Steuern", "Pflichthinweise statt Zusagen"],
-      ["Kredit", "Über Rahmen, Karte und Darlehen entscheidet das Institut"],
-      ["Partner", "Steuerberater und Anwälte mit Zulassung, in eigener Verantwortung"],
+      ["Steuern", "Pflichthinweise offen genannt"],
+      ["Kredit", "jeder Antrag vollständig vorbereitet"],
+      ["Partner", "Steuerberater und Anwälte mit eigener Zulassung"],
       ["Verbindungen", "Verbundene Gesellschaften sind benannt"],
     ],
-    kurz: "Einen seriösen LLC-Anbieter erkennen Sie an Merkmalen, die sich vor der Unterschrift prüfen lassen. Der Vertragspartner hat eine prüfbare Registernummer. Das Honorar steht vorab fest, mit Leistungsverzeichnis. Pflichthinweise zu Steuern und Meldungen stehen offen auf der Seite. Zusagen zu Steuern, Karten und Krediten gibt der Anbieter nicht. Steuer- und Rechtsfragen liegen bei Partnern mit eigener Zulassung; verbundene Gesellschaften sind benannt.",
+    kurz: "Einen seriösen LLC-Anbieter erkennen Sie an Merkmalen, die sich vor der Unterschrift prüfen lassen. Der Vertragspartner hat eine prüfbare Registernummer. Das Honorar steht vorab fest, mit Leistungsverzeichnis. Pflichthinweise zu Steuern und Meldungen stehen offen auf der Seite. Der Anbieter nennt vorab jeden Antrag, den er vorbereitet, und jeden, den Sie selbst stellen. Steuer- und Rechtsfragen liegen bei Partnern mit eigener Zulassung; verbundene Gesellschaften sind benannt.",
     bloecke: [
       {
         typ: "etappen", id: "liste", h2: "Die acht Punkte",
@@ -539,8 +539,8 @@ export const WISSEN: GlobalSeite[] = [
           { titel: "Vertragspartner im Register", text: "Name, Rechtsform, Sitz und Registernummer stehen im Vertrag und sind im Register auffindbar. Ohne prüfbaren Vertragspartner fehlt die Grundlage für einen Vertrag." },
           { titel: "Honorar vorab, mit Leistungsverzeichnis", text: "Der Vertrag nennt schriftlich, was enthalten ist und was ab dem zweiten Jahr anfällt. Laufende Entgelte, die erst nach der Unterschrift auftauchen, sind ein Warnzeichen." },
           { titel: "Aussagen zu Steuern", text: "Die Aussagen „steuerfrei“ oder „ohne Steuern“ lassen den Ort der Geschäftsleitung außer Acht. Ein seriöser Anbieter nennt die Steuerpflicht im Wohnsitzland und die Meldepflichten." },
-          { titel: "Zusagen zu Karten und Krediten", text: "Über Konto, Karte und Rahmen entscheidet das jeweilige Institut. Einen Betrag kann deshalb kein Anbieter zusagen. Ein Ziel, das Sie selbst wählen, ist keine Zusage." },
-          { titel: "Zuständigkeit für Steuer- und Rechtsfragen", text: "Steuer- und Rechtsfragen beantworten nur Steuerberater, US-Steuerberater (CPA) und Anwälte mit Zulassung, in eigener Verantwortung. Ein Gründungsdienst selbst ist dazu nicht befugt." },
+          { titel: "Anträge zu Konto, Karte und Kredit", text: "Das Leistungsverzeichnis nennt jeden Antrag, den der Anbieter vorbereitet, und jeden, den Sie selbst stellen. Ein vorab zugesagter Rahmen ist ein Warnzeichen." },
+          { titel: "Zuständigkeit für Steuer- und Rechtsfragen", text: "Steuer- und Rechtsfragen beantworten nur Steuerberater, US-Steuerberater (CPA) und Anwälte mit eigener Zulassung. Ein Gründungsdienst selbst ist dazu nicht befugt." },
           { titel: "Die US-Pflichten", text: "Ein seriöser Anbieter nennt Form 5472, Staatsgebühr und Registered Agent vor der Unterschrift. Für eine versäumte Meldung kann die IRS eine Strafe festsetzen." },
           { titel: "Zugriff auf Ihr Geld", text: "Kontoinhaberin ist Ihre Gesellschaft. Ein Anbieter braucht keine Vollmacht über Ihr Konto und nimmt kein Geld für Sie entgegen." },
           { titel: "Offene Verbindungen", text: "Gehören Partner zum selben Eigentümer wie der Anbieter, steht das offen auf seiner Seite." },
@@ -565,7 +565,7 @@ export const WISSEN: GlobalSeite[] = [
       },
     ],
     fragen: [
-      { f: "Woran erkenne ich einen seriösen Anbieter für die US-Gründung?", a: "An einem prüfbaren Vertragspartner mit Registernummer und an einem Honorar, das vorab feststeht, mit Leistungsverzeichnis. Hinzu kommen Pflichthinweise zu Steuern und Meldungen. Zusagen zu Steuern, Karten und Krediten gibt ein seriöser Anbieter nicht." },
+      { f: "Woran erkenne ich einen seriösen Anbieter für die US-Gründung?", a: "An einem prüfbaren Vertragspartner mit Registernummer und an einem Honorar, das vorab feststeht, mit Leistungsverzeichnis. Hinzu kommen Pflichthinweise zu Steuern und Meldungen und vollständig vorbereitete Anträge." },
       { f: "Ist eine LLC an sich unseriös?", a: "Nein. Die LLC ist eine gewöhnliche Rechtsform in den USA. Über Seriosität entscheidet die Arbeitsweise eines Anbieters, nicht seine Rechtsform." },
       { f: "Wie prüfe ich die Registernummer von FIAON?", a: "Im Companies House (England und Wales) unter Nr. 17318250." },
     ],

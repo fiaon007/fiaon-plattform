@@ -50,7 +50,7 @@ import { QUELLEN_WISSEN as Q, QUELLEN_STAATEN, IRS, SCHWELLEN, FRISTEN } from ".
 /** Tag der Erstveröffentlichung (E-439). */
 const S = "2026-10-27";
 /** Tag der letzten inhaltlichen Änderung (E-510, Sprachleitfaden). */
-const STAND = "2026-11-13";
+const STAND = "2026-12-02";
 
 /** Österreichische und weitere Primärquellen dieser Seite (gelesen am 27.10.2026). */
 const QUELLEN: Record<string, GlobalQuelle> = {
@@ -85,11 +85,11 @@ const TEIL = SCHRITTE_KOPF.de.teile;
 const WAS_GESCHIEHT = "Wir gründen Ihre US-Gesellschaft, holen jede Unterlage ein, beantragen die Steuernummern und übernehmen im ersten Jahr Fristen und Meldungen.";
 /** 30-Sekunden-Probe, Fassung B: die feste Antwort auf „Was tue ich selbst?“. */
 const SIE_SELBST = "Sie wählen den Namen, laden Ihren Reisepass hoch und unterzeichnen die Unterlagen, die wir vorlegen.";
-/** Wer entscheidet (S3), das Honorar ohne Betrag und der eine Satz zum weiteren Vorhaben (S17) — die Fassungen für Österreich. */
-const BEHOERDEN = satz("S3", "de", "AT");
+/** Die Wahl des Bundesstaats (S3 ganz steht einmal in der Karte „Ein Mandat“), das Honorar ohne Betrag — die Fassungen für Österreich. */
+const BEHOERDEN = "Den Bundesstaat wählen Sie selbst (Delaware, Florida oder Wyoming).";
 const HONORAR_AT = weitererSatz("HONORAR-AT", "de");
 /** Wer Steuerfragen klärt — eine Zuständigkeit, kein Partner bei der Arbeit (Leitfaden 5.11). */
-const STEUERFRAGEN_AT = "Österreichische Steuerfragen klärt Ihr in Österreich befugter Steuerberater, US-Steuerfragen ein US-Steuerberater (CPA) aus unserem Partnernetz — jeweils in eigener Verantwortung.";
+const STEUERFRAGEN_AT = "Österreichische Steuerfragen klärt Ihr in Österreich befugter Steuerberater, US-Steuerfragen ein US-Steuerberater (CPA) aus unserem Partnernetz — jeweils mit eigener Zulassung.";
 
 export const SEITE: GlobalSeite = {
   pfad: "/business/aus-oesterreich",
@@ -119,9 +119,9 @@ export const SEITE: GlobalSeite = {
     ["Wir übernehmen", "Gründung, Unterlagen, Anträge für EIN und ITIN; im ersten Jahr Fristen und Meldungen"],
     ["Honorar", HONORAR_AT],
     ["Sie selbst", "Namen wählen, Reisepass hochladen, unterzeichnen; Steuererklärung in Österreich mit Ihrem Steuerberater"],
-    ["Wer entscheidet", BEHOERDEN],
+    ["Ihre Wahl", "Bundesstaat und Name"],
   ],
-  kurz: "Wer in Österreich lebt, kann eine US-Firma gründen — ohne Wohnsitz und ohne Staatsbürgerschaft in den USA. Wird die Gesellschaft von Österreich aus geleitet, liegt der Mittelpunkt ihrer geschäftlichen Oberleitung hier (§ 27 Abs. 2 BAO), und ihre Gewinne werden in der Regel in Österreich besteuert — bei der Gesellschaft (§ 1 Abs. 2 KStG) oder bei Ihnen. Ob die LLC wie eine GmbH oder transparent behandelt wird, entscheidet ein Typenvergleich im Einzelfall (BMF, EAS 1413). Eine US-Firma aus Österreich ist damit kein Steuermodell, sondern ein Zugang zum US-Markt.",
+  kurz: "Wer in Österreich lebt, kann eine US-Firma gründen — ohne Wohnsitz und ohne Staatsbürgerschaft in den USA. Wird die Gesellschaft von Österreich aus geleitet, liegt der Mittelpunkt ihrer geschäftlichen Oberleitung hier (§ 27 Abs. 2 BAO), und ihre Gewinne werden in der Regel in Österreich besteuert — bei der Gesellschaft (§ 1 Abs. 2 KStG) oder bei Ihnen. Ob die LLC wie eine GmbH oder transparent behandelt wird, entscheidet ein Typenvergleich im Einzelfall (BMF, EAS 1413). Eine US-Firma aus Österreich öffnet den Zugang zum US-Markt; Ihre Steuerpflicht in Österreich bleibt bestehen.",
   bloecke: [
     {
       typ: "text", id: "gruenden", h2: "US-Firma aus Österreich gründen: was vorher feststeht",
@@ -141,7 +141,7 @@ export const SEITE: GlobalSeite = {
       absaetze: [
         "Als Ort der Geschäftsleitung gilt nach § 27 Abs. 2 BAO der Ort, an dem sich der Mittelpunkt der geschäftlichen Oberleitung befindet — dort, wo die wichtigen Entscheidungen fallen. Körperschaften, die im Inland ihre Geschäftsleitung oder ihren Sitz haben, sind unbeschränkt steuerpflichtig, und zwar mit allen in- und ausländischen Einkünften (§ 1 Abs. 2 KStG). Als Körperschaft gelten dabei auch ausländische Rechtsgebilde, die einer inländischen juristischen Person des privaten Rechts vergleichbar sind. Die Körperschaftsteuer beträgt 23 % (§ 22 Abs. 1 KStG); in der Fassung, die ab 1. Januar 2028 gilt, steigt der Satz für Einkommensteile über 1 Million Euro auf 24 %.",
         "Das Doppelbesteuerungsabkommen zwischen Österreich und den USA, unterzeichnet am 31. Mai 1996 und in Kraft seit 1. Februar 1998, ordnet eine Gesellschaft, die in beiden Staaten als ansässig gilt, dem Staat zu, nach dessen Recht sie gegründet wurde (Art. 4 Abs. 3). Für Österreich heißt das nicht, dass es außen vor bleibt: Als Betriebsstätte gilt nach dem Abkommen insbesondere ein Ort der Leitung (Art. 5 Abs. 2), und Gewinne, die einer Betriebsstätte in Österreich zuzurechnen sind, darf Österreich besteuern (Art. 7 Abs. 1). Ist die LLC in den USA steuerlich transparent, bestimmt das Abkommen die Ansässigkeit wie bei einer Personengesellschaft — nach ihren Gesellschaftern (Verständigungsprotokoll zu Art. 4).",
-        "Für die meisten Unternehmer bedeutet das: Wer seine US-Gesellschaft vom Schreibtisch in Wien, Graz oder Linz aus führt, versteuert ihre Gewinne in der Regel in Österreich. Das ist kein Nachteil der US-Gesellschaft — es ist nur kein Steuermodell.",
+        "Für die meisten Unternehmer bedeutet das: Wer seine US-Gesellschaft vom Schreibtisch in Wien, Graz oder Linz aus führt, versteuert ihre Gewinne in der Regel in Österreich.",
       ],
     },
     {
@@ -167,7 +167,7 @@ export const SEITE: GlobalSeite = {
       ],
       fuss: [
         `Stand Oktober 2026. Die Strafe für eine fehlende oder unvollständige Form 5472 beträgt ${IRS.strafe5472}.`,
-        "Ob und wie diese Regeln in Ihrem Fall greifen, klärt vor der Gründung Ihr in Österreich befugter Steuerberater in eigener Verantwortung.",
+        "Ob und wie diese Regeln in Ihrem Fall greifen, klärt vor der Gründung Ihr in Österreich befugter Steuerberater.",
       ],
     },
     {
@@ -181,9 +181,9 @@ export const SEITE: GlobalSeite = {
     {
       typ: "text", id: "gewerbe", h2: "Gewerberecht und Sozialversicherung: zwei Hinweise",
       absaetze: [
-        "Soll die US-Gesellschaft selbst in Österreich tätig werden, gilt die Gewerbeordnung. Ausländische Rechtsträger, die im Inland weder Sitz noch Niederlassung haben, dürfen hier kein Gewerbe ausüben, soweit Staatsverträge nichts anderes vorsehen (§ 14 Abs. 4 GewO). Ob Ihr Vorhaben eine Niederlassung und eine Gewerbeberechtigung in Österreich braucht, klärt im Einzelfall ein in Österreich zugelassener Rechtsanwalt in eigener Verantwortung, bevor die Gesellschaft hier auftritt.",
+        "Soll die US-Gesellschaft selbst in Österreich tätig werden, gilt die Gewerbeordnung. Ausländische Rechtsträger, die im Inland weder Sitz noch Niederlassung haben, dürfen hier kein Gewerbe ausüben, soweit Staatsverträge nichts anderes vorsehen (§ 14 Abs. 4 GewO). Ob Ihr Vorhaben eine Niederlassung und eine Gewerbeberechtigung in Österreich braucht, klärt im Einzelfall ein in Österreich zugelassener Rechtsanwalt, bevor die Gesellschaft hier auftritt.",
         "Zwischen Österreich und den USA gilt seit 1. November 1991 ein Abkommen über Soziale Sicherheit. Es sorgt dafür, dass dieselbe Tätigkeit nur in einem der beiden Systeme versichert ist. Wo Sie als Gesellschafter oder Geschäftsführer versichert sind, hängt von Ihrer Rolle und Ihrer Tätigkeit ab — das gehört vor der Gründung in das Gespräch mit Ihrem Steuerberater.",
-        "Und falls Sie später selbst in den USA am Aufbau mitarbeiten wollen: Österreich ist Vertragsstaat für die E-1- und E-2-Visa, in der Liste des US-Außenministeriums jeweils seit 27. Mai 1931. Ob die Voraussetzungen vorliegen, klären Anwälte für US-Einwanderungsrecht; über jedes Visum entscheidet allein das Konsulat.",
+        "Und falls Sie später selbst in den USA am Aufbau mitarbeiten wollen: Österreich ist Vertragsstaat für die E-1- und E-2-Visa, in der Liste des US-Außenministeriums jeweils seit 27. Mai 1931. Ob die Voraussetzungen vorliegen, klären Anwälte für US-Einwanderungsrecht; das Visum erteilt das US-Konsulat.",
       ],
     },
     {
@@ -198,7 +198,7 @@ export const SEITE: GlobalSeite = {
     },
     {
       typ: "rollen", id: "rollen", h2: "Wer was übernimmt",
-      lead: weitererSatz("ROLLEN", "de"),
+      lead: "Die erste jährliche US-Meldung übernimmt ein US-Steuerberater (CPA) aus unserem Partnernetz; sein Honorar dafür trägt FIAON. Die österreichische Seite bleibt bei Ihrem Steuerberater.",
       fiaon: [...P.enthaltenAT],
       partner: [
         "Partner-Anwälte: Rechtsfragen",
@@ -230,19 +230,19 @@ export const SEITE: GlobalSeite = {
         GLOBAL_PFLICHTHINWEIS.de[1],
         `${STEUERFRAGEN_AT} Die laufende Steuererklärung in Österreich übernimmt Ihr Steuerberater.`,
         satz("S8", "de", "AT"),
-        "Diese Seite erklärt Grundlagen und ersetzt keine steuerliche oder rechtliche Prüfung Ihres Falls.",
+        "Diese Seite erklärt die Grundlagen. Ihren Einzelfall klären ein in Österreich befugter Steuerberater und ein in Österreich zugelassener Rechtsanwalt.",
       ],
     },
     { typ: "paket", id: "mandat", h2: P.karteH2, lead: "Gründung, Unterlagen und Steuernummern; im ersten Jahr Fristen und Meldungen.", paket: "global_struktur" },
   ],
   fragen: [
-    { f: "Kann ich als Österreicher eine US-Firma gründen?", a: `Ja, ohne Wohnsitz und ohne Staatsbürgerschaft in den USA. Sie brauchen einen gültigen Reisepass und einen Adressnachweis; gründet Ihre GmbH mit, zusätzlich deren Firmenbuchauszug. ${BEHOERDEN}` },
+    { f: "Kann ich als Österreicher eine US-Firma gründen?", a: `Ja, ohne Wohnsitz und ohne Staatsbürgerschaft in den USA. Sie brauchen einen gültigen Reisepass und einen Adressnachweis; gründet Ihre GmbH mit, zusätzlich deren Firmenbuchauszug.` },
     { f: "Muss ich meine US-LLC in Österreich versteuern?", a: "In der Regel ja, wenn Sie sie von Österreich aus leiten: Der Ort der Geschäftsleitung liegt dann hier (§ 27 Abs. 2 BAO). Gilt die LLC als Körperschaft, ist sie unbeschränkt steuerpflichtig (§ 1 Abs. 2 KStG); gilt sie als steuerlich transparent, wird ihr Ergebnis Ihnen zugerechnet. Ihren Fall klärt vor der Gründung Ihr in Österreich befugter Steuerberater." },
     { f: "Wie wird eine US-LLC in Österreich besteuert?", a: "Das hängt vom Typenvergleich ab: Entspricht die LLC einer Kapitalgesellschaft und wird sie von Österreich aus geleitet, fällt hier Körperschaftsteuer an; Ausschüttungen an Sie unterliegen dem besonderen Satz von 27,5 %. Ist sie transparent, werden die Gewinne direkt bei Ihnen besteuert. Die Einordnung in den USA ist dafür nicht entscheidend (EAS 1413)." },
     { f: "Brauche ich für die US-LLC einen Wohnsitz in den USA?", a: "Nein. Die Gesellschaft braucht einen Registered Agent mit Anschrift im Gründungsstaat; Sie selbst können in Österreich wohnen bleiben. Registered Agent, US-Geschäftsadresse und US-Telefonnummer sind im ersten Jahr enthalten." },
     { f: "Was übernimmt FIAON Global bei einer US-Firma aus Österreich?", a: `${WAS_GESCHIEHT} ${BEHOERDEN} ${HONORAR_AT}` },
     { f: "Muss ich die US-Gesellschaft dem österreichischen Finanzamt melden?", a: "In der Regel ja. Umstände, die eine Abgabepflicht begründen oder ändern, und den Beginn einer gewerblichen oder selbständigen Tätigkeit zeigen Sie dem Finanzamt an — binnen einem Monat ab dem Ereignis (§§ 120, 121 BAO). Die Einkünfte gehören in Ihre Steuererklärung." },
-    { f: "Darf meine US-Gesellschaft in Österreich tätig werden?", a: "Ausländische Rechtsträger ohne Sitz oder Niederlassung in Österreich dürfen hier kein Gewerbe ausüben, soweit Staatsverträge nichts anderes vorsehen (§ 14 Abs. 4 GewO). Ob Sie eine Niederlassung und eine Gewerbeberechtigung brauchen, klärt im Einzelfall ein in Österreich zugelassener Rechtsanwalt in eigener Verantwortung." },
+    { f: "Darf meine US-Gesellschaft in Österreich tätig werden?", a: "Ausländische Rechtsträger ohne Sitz oder Niederlassung in Österreich dürfen hier kein Gewerbe ausüben, soweit Staatsverträge nichts anderes vorsehen (§ 14 Abs. 4 GewO). Ob Sie eine Niederlassung und eine Gewerbeberechtigung brauchen, klärt im Einzelfall ein in Österreich zugelassener Rechtsanwalt." },
   ],
   paket: "global_struktur",
   weiter: ["/business/aus-deutschland", "/business/aus-der-schweiz", "/business/wissen/us-llc-steuern", "/business/wissen/e2-visum"],

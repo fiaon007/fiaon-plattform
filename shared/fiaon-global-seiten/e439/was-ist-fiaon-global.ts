@@ -52,7 +52,7 @@ import { QUELLEN_WISSEN as Q, QUELLEN_STAATEN, IRS } from "../fakten";
 /** Tag der Erstveröffentlichung (E-439). */
 const S = "2026-10-27";
 /** Tag der letzten inhaltlichen Änderung (E-510, Sprachleitfaden) — erschienen bleibt der 27.10. */
-const STAND = "2026-11-13";
+const STAND = "2026-12-02";
 const P = EIN_PRODUKT.de;
 /** Die Beträge aus der Preisquelle — nie getippt. */
 const B = SAETZE_BETRAEGE.de;
@@ -68,7 +68,7 @@ const DEFINITION = weitererSatz("DEFINITION");
 const ROLLEN = weitererSatz("ROLLEN");
 const HONORARE_DER_PARTNER = ROLLEN.split(/(?<=\.)\s+/)[1];
 /** Satz S8, in seinen drei Sätzen: keine Bank, keine Kanzlei · keine Kredite · Recht und Steuern bei Partnern. */
-const [KEINE_BANK, KEINE_KREDITE, RECHT_UND_STEUERN] = satz("S8").split(/(?<=\.)\s+/);
+const [, KEINE_KREDITE, RECHT_UND_STEUERN] = satz("S8").split(/(?<=\.)\s+/);
 /** Das Honorar in Kurzform (Leitfaden 1.3, Antwort „Was kostet es — und wann?“) — immer alle drei Teile. */
 const HONORAR = `${B.honorarAuftrag} mit Ihrem Auftrag. Mit der Eintragung Ihrer Gesellschaft das Erfolgshonorar nach Ihrem Kapitalrahmen, mindestens ${B.erfolgMin}. Ab dem zweiten Jahr auf Wunsch ${B.jahresbetreuung} im Jahr.`;
 /** Der Reisepass im ITIN-Antrag — der Weg, den die IRS zulässt, ohne einen Partner beim Namen oder Ort zu nennen. */
@@ -76,7 +76,7 @@ const PASS_WEG = "Die IRS lässt zu, dass ein von ihr zugelassener Certifying Ac
 /** Der Miami-Satz mit seinem Bezug (Leitfaden 5.8) — ausgeschrieben, weil er hier ohne die Spanne des Kapitalrahmens steht. */
 const MIAMI = "Ab einem Kapitalrahmen von 1 Mio. US-Dollar begleiten wir Sie persönlich in Miami.";
 /** Wofür die Mittel einer Finanzierung eingesetzt werden dürfen (Justin, 19.09.2026) — mit dem Institut und der Zuständigkeit für Steuerfragen. */
-const MITTEL_IN_EUROPA = "Die Mittel aus einer Finanzierung sind nicht an die USA gebunden. Ihre Gesellschaft kann sie nach Europa überweisen oder dort investieren, im Rahmen der Bedingungen des finanzierenden Instituts. Für die steuerliche Einordnung von Überweisungen und Investitionen sind Partner-Steuerberater zuständig; sie arbeiten in eigener Verantwortung.";
+const MITTEL_IN_EUROPA = "Die Mittel aus einer Finanzierung sind nicht an die USA gebunden. Ihre Gesellschaft kann sie nach Europa überweisen oder dort investieren, im Rahmen der Bedingungen des finanzierenden Instituts. Die steuerliche Einordnung von Überweisungen und Investitionen klären Partner-Steuerberater aus unserem Partnernetz.";
 
 /** Eigene Quellen dieser Seite (geprüft am 27.10.2026). */
 const QUELLEN: Record<string, GlobalQuelle> = {
@@ -105,22 +105,22 @@ export const SEITE: GlobalSeite = {
   auge: "FIAON Global · Wer wir sind",
   h1: "Was ist FIAON Global?",
   h1b: "Die Unternehmensberatung für Ihre US-Gesellschaft.",
-  lead: `${POSITIONIERUNG} Diese Seite nennt Ihren Vertragspartner, die sechs Schritte des Mandats und wer worüber entscheidet.`,
+  lead: `${POSITIONIERUNG} Diese Seite nennt Ihren Vertragspartner, die sechs Schritte des Mandats und was Sie in jedem Schritt erhalten.`,
   ziffern: [
     { wert: "1 Mandat", label: "ein Vertrag, ein fester Ansprechpartner" },
     { wert: F.companyNo, label: `Nr. der ${F.name} im Companies House (England und Wales)` },
-    { wert: "6 Schritte", label: "jeder mit seiner Bedingung" },
+    { wert: "6 Schritte", label: "jeder klar benannt" },
   ],
   blick: [
     ["Was", `Unternehmensberatung der ${F.name} für US-Gesellschaften`],
     ["Vertragspartner", `${F.name}, London · Companies House Nr. ${F.companyNo}`],
     ["Wir übernehmen", "Gründung, Unterlagen und Steuernummern; vollständig vorbereitete Anträge für Konten, Kreditkarten auf Wunsch und Finanzierung"],
     ["Sie selbst", "Namen wählen, Reisepass hochladen, unterzeichnen; die Anträge bei den Instituten stellen Sie selbst"],
-    ["Wer entscheidet", "Der Bundesstaat, die US-Steuerbehörde und das jeweilige Institut"],
+    ["Ihre Wahl", "Bundesstaat, Name und Kapitalrahmen"],
     ["Honorar", HONORAR],
     [GELD_ZURUECK.de.auge, satz("S7")],
   ],
-  kurz: `FIAON Global ist die Unternehmensberatung der ${F.name}, London (Companies House Nr. ${F.companyNo}). Wir gründen Ihre US-Gesellschaft, holen jede Unterlage ein und beantragen die Steuernummern. Ihre Anträge für Konten, auf Wunsch Kreditkarten und Finanzierung bereiten wir vollständig vor; Sie stellen sie selbst. Es entscheiden der Bundesstaat, die US-Steuerbehörde und das jeweilige Institut. ${KEINE_BANK}`,
+  kurz: `FIAON Global ist die Unternehmensberatung der ${F.name}, London (Companies House Nr. ${F.companyNo}). Wir gründen Ihre US-Gesellschaft, holen jede Unterlage ein und beantragen die Steuernummern. Ihre Anträge für Konten, auf Wunsch Kreditkarten und Finanzierung bereiten wir vollständig vor; Sie stellen sie selbst. Kredite vergeben und vermitteln wir nicht.`,
   bloecke: [
     {
       typ: "text", id: "definition", h2: "FIAON Global: der Gedanke dahinter",
@@ -135,7 +135,7 @@ export const SEITE: GlobalSeite = {
       kopf: ["Merkmal", "Angabe"],
       zeilen: [
         ["Name", `FIAON Global — der Geschäftsbereich der ${F.name} für US-Gesellschaften`],
-        ["Was es ist", "Unternehmensberatung für US-Gesellschaften: Gründung, laufende Betreuung und Begleitung bis zur Entscheidung über die Finanzierung"],
+        ["Was es ist", "Unternehmensberatung für US-Gesellschaften: Gründung, laufende Betreuung und Begleitung auf dem Weg zur Finanzierung"],
         ["Vertragspartner", `${F.name}, Private Limited Company, England und Wales`],
         ["Register", `Companies House, Nr. ${F.companyNo}, Eintrag vom 3. Juli 2026`],
         ["Sitz", `${F.strasse}, ${F.ortZeile}, Vereinigtes Königreich`],
@@ -155,14 +155,14 @@ export const SEITE: GlobalSeite = {
       lead: "Acht Stellen, mit denen eine US-Gesellschaft aus dem Ausland in der Regel zu tun hat. Die letzte Spalte zeigt, wer was übernimmt, wenn Sie FIAON Global das Mandat erteilen.",
       kopf: ["Anlaufstelle", "Worum es geht", "Ohne FIAON Global", "Mit FIAON Global"],
       zeilen: [
-        ["Bundesstaat", "Gründung der Gesellschaft, staatliche Gebühr", "Gründungsdienst suchen oder selbst einreichen", "wir melden Ihre Gesellschaft an, Staatsgebühr enthalten; über die Eintragung entscheidet der Bundesstaat"],
+        ["Bundesstaat", "Gründung der Gesellschaft, staatliche Gebühr", "Gründungsdienst suchen oder selbst einreichen", "Sie wählen den Bundesstaat, wir melden Ihre Gesellschaft an, Staatsgebühr enthalten"],
         ["Registered Agent", "vorgeschriebene Zustellanschrift im Bundesstaat, dazu US-Geschäftsadresse und US-Telefonnummer", "eigener Vertrag, eigene Jahresgebühr", "im ersten Jahr enthalten; Post, Anrufe und Termine koordiniert Ihr Ansprechpartner"],
-        ["US-Steuerbehörde (IRS)", "EIN der Gesellschaft (Formular SS-4), ITIN für Sie persönlich (Formular W-7)", "englische Formulare; aus dem Ausland nur per Telefon, Fax oder Post, nicht online", "wir beantragen die EIN und, nach unserem ITIN-Check, die ITIN; es entscheidet die IRS"],
-        ["Anwalt", "Operating Agreement und Gründungsunterlagen", "eigener Auftrag, eigenes Honorar", "Operating Agreement und Gründungsunterlagen sind enthalten; Rechtsfragen liegen bei Partner-Anwälten, in eigener Verantwortung"],
-        ["Steuerberater im Wohnsitzland", "Steuerpflicht im Wohnsitzland, Meldung der Gründung", "eigener Auftrag, eigenes Honorar", "Steuerfragen liegen bei Partner-Steuerberatern, in eigener Verantwortung; Ihre Steuererklärung bleibt bei Ihrem Steuerberater"],
+        ["US-Steuerbehörde (IRS)", "EIN der Gesellschaft (Formular SS-4), ITIN für Sie persönlich (Formular W-7)", "englische Formulare; aus dem Ausland nur per Telefon, Fax oder Post, nicht online", "wir beantragen die EIN und, nach unserem ITIN-Check, die ITIN"],
+        ["Anwalt", "Operating Agreement und Gründungsunterlagen", "eigener Auftrag, eigenes Honorar", "Operating Agreement und Gründungsunterlagen sind enthalten; Rechtsfragen liegen bei Partner-Anwälten aus unserem Partnernetz"],
+        ["Steuerberater im Wohnsitzland", "Steuerpflicht im Wohnsitzland, Meldung der Gründung", "eigener Auftrag, eigenes Honorar", "Steuerfragen liegen bei Partner-Steuerberatern aus unserem Partnernetz; Ihre Steuererklärung bleibt bei Ihrem Steuerberater"],
         ["US-Steuerberater (CPA)", "jährliche US-Meldung (Form 5472 mit Form 1120)", "eigener Auftrag, jedes Jahr neu", "die erste jährliche US-Meldung ist enthalten, danach mit der Jahresbetreuung"],
-        ["Institute", "privates US-Konto und Geschäftskonto", "Institut suchen, Unterlagen sammeln, beantragen", "wir bereiten jeden Antrag vollständig vor; Sie stellen ihn selbst, es entscheidet das jeweilige Institut"],
-        ["Kartenherausgeber", "Kreditkarten, privat und für Ihre Gesellschaft", "jeder Antrag für sich", "auf Wunsch bereiten wir jeden Antrag vor, ohne zusätzliches Honorar von FIAON; es entscheidet der Herausgeber"],
+        ["Institute", "privates US-Konto und Geschäftskonto", "Institut suchen, Unterlagen sammeln, beantragen", "wir bereiten jeden Antrag vollständig vor; Sie stellen ihn selbst"],
+        ["Kartenherausgeber", "Kreditkarten, privat und für Ihre Gesellschaft", "jeder Antrag für sich", "auf Wunsch bereiten wir jeden Antrag vor, ohne zusätzliches Honorar von FIAON"],
       ],
       hervor: 3,
       fuss: [
@@ -188,9 +188,9 @@ export const SEITE: GlobalSeite = {
         "trägt die Honorare der Partner für die Leistungen Ihres Vertrags",
       ],
       partner: [
-        "Partner-Anwälte: Rechtsfragen, in eigener Verantwortung",
+        "Partner-Anwälte aus unserem Partnernetz: Rechtsfragen",
         "US-Steuerberater (CPA) aus unserem Partnernetz: die erste jährliche US-Meldung",
-        "Partner-Steuerberater: Steuerfragen im Wohnsitzland, in eigener Verantwortung",
+        "Partner-Steuerberater aus unserem Partnernetz: Steuerfragen im Wohnsitzland",
       ],
       sie: [
         "wählen den Namen, laden Ihren Reisepass hoch und unterzeichnen die vorgelegten Unterlagen",
@@ -203,7 +203,7 @@ export const SEITE: GlobalSeite = {
       typ: "text", id: "fiaon", h2: "Was FIAON Global übernimmt",
       absaetze: [
         "FIAON Global arbeitet nach einem Grundsatz: ein Mandat, ein Vertrag, ein fester Ansprechpartner. Ihr Ansprechpartner führt Ihr Mandat vom Angebot bis zum letzten Schritt. Jede Unterlage legen wir Ihnen unterschriftsreif vor. Den Stand zeigt Ihr Portal.",
-        `Die EIN Ihrer Gesellschaft beantragen wir mit dem Formular SS-4. ${weitererSatz("UEBERGANG-ITIN")} ${PASS_WEG} ${satz("S3")}`,
+        `Die EIN Ihrer Gesellschaft beantragen wir mit dem Formular SS-4. ${weitererSatz("UEBERGANG-ITIN")} ${PASS_WEG}`,
         `Zu Konten und Karten: ${satz("S2")} Jede Angabe in einem Antrag bleibt Ihre eigene. Name, Anschrift und Telefonnummer stehen in jedem Formular in derselben Schreibweise. ${beleg("keinZugriff")}`,
         `Zur Finanzierung: ${satz("S9")} ${satz("S7")}`,
         `${RECHT_UND_STEUERN} ${HONORARE_DER_PARTNER} Der Grund für diese Trennung ist das Berufsrecht: Hilfe in Steuersachen darf in Deutschland geschäftsmäßig nur leisten, wer dazu befugt ist (§ 5 StBerG). Für außergerichtliche Rechtsdienstleistungen gilt Entsprechendes (§ 3 RDG).`,
@@ -230,7 +230,7 @@ export const SEITE: GlobalSeite = {
       typ: "etappen", id: "auftrag", h2: "Ihr Mandat beginnt",
       lead: "Bevor der erste der sechs Schritte beginnt, liegen vier Dinge vor.",
       etappen: [
-        { titel: "Ihr Angebot", text: "Sie fordern es im Honorarrechner an oder vereinbaren zuerst ein Gespräch: dreißig Minuten, kostenfrei und ohne Verpflichtung." },
+        { titel: "Ihr Angebot", text: "Sie fordern es im Honorarrechner an oder vereinbaren zuerst ein Gespräch: dreißig Minuten, kostenfrei." },
         { titel: "Ihre Unterschrift", text: `Sie lesen Ihren vollständigen Vertrag in Ihrem persönlichen Angebot, wählen den Namen Ihrer Gesellschaft und unterzeichnen online. Vertragspartner ist die ${F.name}, London.` },
         { titel: "Ihre Rechnung", text: `Vertrag und Rechnung erhalten Sie per E-Mail, dazu den Zugang zu Ihrem Portal. ${weitererSatz("ZAHLUNG")}` },
         { titel: "Ihr Reisepass", text: "Sie laden ihn nach der Unterschrift hoch. Nach Eingang Ihrer Zahlung und Ihres Reisepasses beginnen wir." },
@@ -247,25 +247,25 @@ export const SEITE: GlobalSeite = {
         "der Vertrag: Sie lesen ihn vollständig in Ihrem persönlichen Angebot, bevor Sie unterzeichnen — auf Deutsch",
         "das Honorar: Es steht als Betrag in Ihrem Angebot, bevor Sie unterzeichnen",
         `die Zahlung: ${beleg("zahlung")}`,
-        "die Grenzen: Was FIAON Global nicht ist, steht auf dieser Seite und in Ihrem Vertrag",
+        "die Zuständigkeiten: Wer was übernimmt, steht auf dieser Seite und in Ihrem Vertrag",
       ],
-      nach: "Dieselben Punkte können Sie bei jedem Anbieter prüfen. Eine Zusage zu Rahmen oder Zinsen kann kein Anbieter halten: Darüber entscheidet das jeweilige Institut.",
+      nach: "Dieselben Punkte können Sie bei jedem Anbieter prüfen.",
     },
     {
       typ: "zitat", id: "kurzprofil",
       text: DEFINITION,
-      quelle: "Kurzprofil von FIAON Global zum Zitieren · Stand: November 2026",
+      quelle: "Kurzprofil von FIAON Global zum Zitieren · Stand: Dezember 2026",
     },
     { typ: "pakete", id: "mandat", h2: P.karteH2, lead: P.karteLead },
     {
-      typ: "hinweis", id: "nicht", h2: "Was FIAON Global nicht ist",
-      lead: "Diese Grenzen stehen fest, bevor Sie unterzeichnen.",
+      typ: "hinweis", id: "nicht", h2: "Klare Zuständigkeiten",
+      lead: "Das steht fest, bevor Sie unterzeichnen.",
       punkte: [
-        `Keine Bank: FIAON führt keine Konten und gibt keine Karten aus. ${beleg("keinZugriff")} Über Konto, Karte und Finanzierung entscheidet das jeweilige Institut.`,
-        `Kein Kreditvermittler: ${KEINE_KREDITE} ${satz("S9")} ${satz("S1")}`,
-        `Kein Steuermodell: ${satz("S10")} Wird die Gesellschaft aus dem Wohnsitzland geführt, ist auch sie dort steuerpflichtig: in Deutschland nach § 10 AO und § 1 KStG. In Österreich zählt der Ort der Geschäftsleitung (§ 27 Abs. 2 BAO, § 1 KStG 1988), in der Schweiz die tatsächliche Verwaltung (Art. 50 DBG).`,
-        `Keine Kanzlei: FIAON leistet keine Hilfe in Steuersachen und keine Rechtsdienstleistungen. ${RECHT_UND_STEUERN}`,
-        "Keine Zusage zu Zinsen: Gebühren und Zinsen legt jeder Herausgeber und jedes Institut selbst fest.",
+        `Ihr Konto: Die Institute führen die Konten und geben die Karten aus. ${beleg("keinZugriff")}`,
+        `Ihre Finanzierung: ${KEINE_KREDITE} ${satz("S9")} ${satz("S1")}`,
+        `Ihre Steuern: ${satz("S10")} Wird die Gesellschaft aus dem Wohnsitzland geführt, ist auch sie dort steuerpflichtig: in Deutschland nach § 10 AO und § 1 KStG. In Österreich zählt der Ort der Geschäftsleitung (§ 27 Abs. 2 BAO, § 1 KStG 1988), in der Schweiz die tatsächliche Verwaltung (Art. 50 DBG).`,
+        RECHT_UND_STEUERN,
+        "Zinsen und Gebühren: Sie legt jeder Herausgeber und jedes Institut selbst fest.",
         GLOBAL_PFLICHTHINWEIS.de[0],
         GLOBAL_PFLICHTHINWEIS.de[1],
         GLOBAL_PFLICHTHINWEIS.de[2],
@@ -274,12 +274,12 @@ export const SEITE: GlobalSeite = {
   ],
   fragen: [
     { f: "Was ist FIAON Global?", a: DEFINITION },
-    { f: "Ist FIAON Global eine Bank oder ein Kreditvermittler?", a: `Nein. ${KEINE_BANK} ${KEINE_KREDITE} ${satz("S2")} ${satz("S9")} ${satz("S1")}` },
+    { f: "Wie hilft FIAON Global bei Konto, Karten und Finanzierung?", a: `${satz("S2")} ${satz("S9")} ${satz("S1")} Kredite vergeben und vermitteln wir nicht.` },
     { f: "Wer steht hinter FIAON Global?", a: `Vertragspartner ist die ${F.name}, eine Private Limited Company mit Sitz ${F.strasse} in London. Sie ist eingetragen im Companies House unter Nr. ${F.companyNo}, seit dem 3. Juli 2026. Director ist ${F.director}. Den Eintrag können Sie ohne Anmeldung einsehen.` },
     { f: "Was kostet FIAON Global?", a: satz("S12") },
     { f: "Spart man mit einer US-Gesellschaft über FIAON Global Steuern?", a: `Nein. ${satz("S10")} Die Gründung melden Sie dem Finanzamt, in Deutschland nach § 138 AO mit Ihrer Steuererklärung. ${beleg("fuerWenNicht")}` },
-    { f: "Was unterscheidet FIAON Global von einem Gründungsdienst?", a: "Ein Gründungsdienst meldet die Gesellschaft beim Bundesstaat an. FIAON Global arbeitet in einem Mandat: Gründung, Unterlagen und Steuernummern, dazu vollständig vorbereitete Anträge für Konten, Kreditkarten auf Wunsch und Finanzierung. Über jeden Antrag entscheidet das jeweilige Institut. Wer nur die Gründung braucht, zahlt bei einem Gründungsdienst weniger." },
-    { f: "Muss ich für FIAON Global in die USA reisen?", a: `Für die Gründung und die Steuernummer Ihrer Gesellschaft nicht. ${weitererSatz("UEBERGANG-EINREICHUNG")} ${PASS_WEG} Ob Ihre Anwesenheit nötig ist, entscheidet das jeweilige Institut. ${MIAMI}` },
+    { f: "Was unterscheidet FIAON Global von einem Gründungsdienst?", a: "Ein Gründungsdienst meldet die Gesellschaft beim Bundesstaat an. FIAON Global arbeitet in einem Mandat: Gründung, Unterlagen und Steuernummern, dazu vollständig vorbereitete Anträge für Konten, Kreditkarten auf Wunsch und Finanzierung. Wer nur die Gründung braucht, zahlt bei einem Gründungsdienst weniger." },
+    { f: "Muss ich für FIAON Global in die USA reisen?", a: `Für die Gründung und die Steuernummer Ihrer Gesellschaft nicht. ${weitererSatz("UEBERGANG-EINREICHUNG")} ${PASS_WEG} Verlangt ein Institut einen Termin vor Ort, bereiten wir ihn vor. ${MIAMI}` },
     { f: GLOBAL_KAPITAL_FREI.de.frage, a: `Nein. ${MITTEL_IN_EUROPA}` },
   ],
   weiter: ["/business/ablauf", "/business/vergleich", "/business/wissen/us-funding", "/business/wissen/us-llc-steuern"],

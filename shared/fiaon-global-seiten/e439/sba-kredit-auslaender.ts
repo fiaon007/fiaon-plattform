@@ -81,7 +81,7 @@ export const SEITE: GlobalSeite = {
     titel: "SBA-Kredit als Ausländer: die Regel seit 2026 — FIAON Global",
     beschreibung: "SBA-Kredit als Ausländer: Seit 1. März 2026 gibt es 7(a) und 504 nur für US-Eigentümer mit US-Wohnsitz. Regel und Alternativen, mit Quellen und Stand.",
   },
-  stand: "2026-11-13",
+  stand: "2026-12-02",
   erschienen: S,
   kennung: "FG · 44",
   auge: "Wissen · Finanzierung",
@@ -99,10 +99,10 @@ export const SEITE: GlobalSeite = {
     ["Zugelassen", "Nur US-Bürger und US-Staatsangehörige mit Hauptwohnsitz in den USA"],
     ["Ausgeschlossen", "Wohnsitz im Ausland, Green Card, Visum, ausländische Muttergesellschaft"],
     ["Was bleibt", "Firmenbonität, Firmenkarten, Bankkredit gegen Sicherheiten, Eigenkapital, Hausbank"],
-    ["Wer entscheidet", "Über jeden Kredit das jeweilige Institut"],
-    ["Mit FIAON Global", "Jeder Antrag vollständig vorbereitet, Begleitung bis zur Entscheidung des Instituts"],
+    ["Wer prüft", "das jeweilige Institut, jeden Kreditantrag"],
+    ["Mit FIAON Global", "Jeder Antrag vollständig vorbereitet, Begleitung auf dem Weg zur Finanzierung"],
   ],
-  kurz: "Nein. Ein SBA-Kredit als Ausländer ist seit dem 1. März 2026 ausgeschlossen. In 7(a) und 504 müssen 100 Prozent der direkten und indirekten Eigentümer US-Bürger oder US-Staatsangehörige mit Hauptwohnsitz in den USA sein. Quelle: SBA Procedural Notice 5000-876626, seit 1. Oktober 2026 Teil der SOP 50 10 8.1. Offen bleiben Firmenbonität, ein Bankkredit gegen Sicherheiten und Eigenkapital. Über jeden Kredit entscheidet das Institut.",
+  kurz: "Nein. Ein SBA-Kredit als Ausländer ist seit dem 1. März 2026 ausgeschlossen. In 7(a) und 504 müssen 100 Prozent der direkten und indirekten Eigentümer US-Bürger oder US-Staatsangehörige mit Hauptwohnsitz in den USA sein. Quelle: SBA Procedural Notice 5000-876626, seit 1. Oktober 2026 Teil der SOP 50 10 8.1. Offen bleiben Firmenbonität, ein Bankkredit gegen Sicherheiten und Eigenkapital.",
   bloecke: [
     {
       typ: "text", id: "regel", h2: "SBA-Kredit als Ausländer: die Regel",
@@ -162,7 +162,7 @@ export const SEITE: GlobalSeite = {
     },
     {
       typ: "karten", id: "wege", h2: "Finanzierungswege ohne SBA", spalten: 3,
-      lead: "Ein US-Kredit für eine Gesellschaft in ausländischem Besitz bleibt auch nach März 2026 möglich, nur ohne die SBA. Jeder der sechs Wege hat eine eigene Grundlage. Über Karten und Kredite entscheidet das jeweilige Institut.",
+      lead: "Ein US-Kredit für eine Gesellschaft in ausländischem Besitz bleibt auch nach März 2026 möglich, nur ohne die SBA. Jeder der sechs Wege hat eine eigene Grundlage.",
       karten: [
         { tag: "Firmenbonität", titel: "Business Credit: das Kreditprofil der Gesellschaft", text: "Grundlage sind die D-U-N-S-Nummer der Wirtschaftsauskunftei und erste Lieferantenkonten mit Zahlungsziel. Zahlt die Gesellschaft früh, entsteht ein eigenes Kreditprofil, das Kreditgeber prüfen können.", pfad: "/business/wissen/business-credit-usa" },
         { tag: "Firmenkarten", titel: "Karten nach Kontostand der Gesellschaft", text: "Manche Herausgeber richten den Kartenrahmen am Kontostand der Gesellschaft aus. In der Regel verlangen sie die persönliche Haftung des Inhabers. Die Bedingungen legt jeder Herausgeber selbst fest.", pfad: "/business/wissen/us-firmenkarte-beantragen" },
@@ -197,27 +197,27 @@ export const SEITE: GlobalSeite = {
       typ: "text", id: "vorsicht", h2: "Ersatzangebote für den SBA-Kredit",
       absaetze: [
         "Manche Anbieter stellen Kapital ohne Prüfung durch ein Institut in Aussicht, oft mit zugesagten Rahmen und Kartenanträgen in Serie. Die US-Handelsaufsicht FTC hat am 17. November 2025 einen solchen Fall bekannt gemacht. Der Anbieter Seek Capital und sein Geschäftsführer sind zur Beilegung der Vorwürfe der FTC dauerhaft vom Geschäft mit Unternehmensfinanzierung ausgeschlossen. Nach Darstellung der FTC hatte das Unternehmen mit besonderen Beziehungen zu Kreditgebern und vorteilhaften Konditionen geworben. Unternehmern berechnete es dann Tausende Dollar allein dafür, Kreditkarten zu eröffnen. Das kostete die Betroffenen Millionen und schadete ihrer Kreditwürdigkeit.",
-        "Daraus folgen vier Anforderungen an jeden Anbieter. Er nennt Honorar und Leistungen vorab schriftlich. Er behauptet keine Beziehung zu Kreditgebern, die es nicht gibt, und sagt keinen Rahmen zu. Er erklärt, wie jeder Antrag auf die Kreditakte wirkt.",
+        "Daraus folgen vier Anforderungen an jeden Anbieter. Er nennt Honorar und Leistungen vorab schriftlich. Er bereitet jeden Antrag vollständig vor und behauptet keine Beziehung zu Kreditgebern, die es nicht gibt. Er erklärt, wie jeder Antrag auf die Kreditakte wirkt.",
       ],
     },
     {
       typ: "text", id: "fiaon", h2: "Was FIAON Global dabei übernimmt",
       absaetze: [
         "Eigentümer mit Hauptwohnsitz außerhalb der USA sind von SBA-Krediten ausgeschlossen. Wir gründen Ihre US-Gesellschaft, beantragen die EIN und, nach unserem ITIN-Check, die ITIN. Konto- und Kartenanträge bereiten wir vollständig vor; die Anträge stellen Sie selbst.",
-        `${FINANZIERUNG.satz} ${satz("S9")}`,
+        FINANZIERUNG.satz,
       ],
       punkte: [
         `${TEIL.ihrTeil}: ${FINANZIERUNG.ihrTeil}`,
-        "Steuern: Steuerfragen zu Einlage, Gesellschafterdarlehen und Struktur liegen bei Partner-Steuerberatern, die in eigener Verantwortung arbeiten.",
+        "Steuern: Fragen zu Einlage, Gesellschafterdarlehen und Struktur liegen bei Partner-Steuerberatern mit eigener Zulassung.",
         `${TEIL.bedingung}: ${ROLLE}`,
         P.geldZurueck,
       ],
     },
-    { typ: "paket", id: "mandat", h2: P.karteH2, lead: `${P.karteLead} ${satz("S9")}`, paket: "global_kapital" },
+    { typ: "paket", id: "mandat", h2: P.karteH2, lead: P.karteLead, paket: "global_kapital" },
     {
       typ: "hinweis", id: "wissen", h2: "Was Sie wissen müssen",
       punkte: [
-        `${satz("S8")} FIAON sagt keinen Rahmen zu.`,
+        satz("S8"),
         "Ob die SBA-Regel Bestand hat, ist politisch offen. Maßgeblich ist die Fassung, die am Tag Ihres Antrags gilt. Der Kreditgeber prüft sie.",
         "Eine Eigentümerstruktur nur auf dem Papier, etwa ein US-Bürger als vorgeschobener Inhaber, wäre eine Falschangabe. 18 U.S.C. § 1014 stellt wissentlich falsche Angaben in Kreditanträgen unter Strafe, unter anderem gegenüber Instituten mit FDIC-Einlagensicherung.",
         KAPITAL_FREI,
@@ -234,7 +234,7 @@ export const SEITE: GlobalSeite = {
     { f: "Hilft ein E-2-Visum mit Wohnsitz in Miami?", a: "Nein, nicht für den SBA-Kredit. Visuminhaber zählen ausdrücklich zu den ausgeschlossenen Personen, auch mit Wohnsitz in den USA. Das E-2-Visum kann für Ihre Arbeit in den USA wichtig sein. An der Eigentümerregel der SBA ändert es nichts. Ob es für Sie in Frage kommt, beurteilen Einwanderungsanwälte im Einzelfall." },
     { f: "Reicht es, wenn ein US-Partner die Mehrheit hält?", a: "Nein. Die Regel verlangt 100 Prozent; ein einziger nicht berechtigter Eigentümer schließt die Gesellschaft aus. Zulässig wird sie erst, wenn diese Person ihren Anteil vor der Vergabe der SBA-Kreditnummer vollständig abgegeben hat. Ein Inhaber nur auf dem Papier wäre eine Falschangabe." },
     { f: "Hat der GAO-Entscheid die Regel aufgehoben?", a: "Nein. Der US-Rechnungshof GAO hat am 1. Juli 2026 festgestellt: Die Notices sind eine Regel im Sinne des Congressional Review Act. Die SBA hätte sie dem Kongress vorlegen müssen. Eine Aufhebung ist bis zum 27. Oktober 2026 nicht ersichtlich. Seit dem 1. Oktober 2026 steht die Regel in der Fassung SOP 50 10 8.1 der Verfahrensordnung." },
-    { f: "Welche Finanzierung bleibt meiner US-LLC stattdessen?", a: "In den USA bleiben Firmenbonität mit D-U-N-S-Nummer und Lieferantenkonten, Firmenkarten und ein Bankkredit gegen Sicherheiten. Aus Europa kommen Eigenkapital und Kredite Ihrer Hausbank hinzu. Als Sicherheit kommen eine Einlage, die Haftung der Muttergesellschaft oder eine Immobilie in Betracht. Über Karten und Kredite entscheidet das jeweilige Institut." },
+    { f: "Welche Finanzierung bleibt meiner US-LLC stattdessen?", a: "In den USA bleiben Firmenbonität mit D-U-N-S-Nummer und Lieferantenkonten, Firmenkarten und ein Bankkredit gegen Sicherheiten. Aus Europa kommen Eigenkapital und Kredite Ihrer Hausbank hinzu. Als Sicherheit kommen eine Einlage, die Haftung der Muttergesellschaft oder eine Immobilie in Betracht." },
   ],
   paket: "global_kapital",
   weiter: ["/business/wissen/finanzierungswege-usa", "/business/wissen/business-credit-usa", "/business/wissen/us-funding", "/business/wissen/e2-visum"],

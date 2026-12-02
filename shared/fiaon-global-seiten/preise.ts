@@ -18,7 +18,7 @@ import { STAATEN_STAND_TEXT } from "../fiaon-global-bundesstaaten";
 import type { GlobalSeite } from "./typen";
 import { EIN_PRODUKT } from "./ein-produkt";
 
-const S = "2026-11-13";
+const S = "2026-12-02";
 /** Die Beträge aus der Preisquelle — nie getippt. */
 const B = SAETZE_BETRAEGE.de;
 /** Die sechs Schritte, wortgleich aus der Quelle der festen Sätze. */
@@ -49,16 +49,16 @@ export const PREISE_UND_ABLAUF: GlobalSeite[] = [
     art: "preise",
     seo: {
       titel: "Ablauf einer US-Firmengründung — FIAON Global",
-      beschreibung: "Der Ablauf einer US-Firmengründung in sechs Schritten: was wir tun, was Sie selbst tun, wer entscheidet. Dauern sind Erfahrungswerte, keine Fristen.",
+      beschreibung: "Der Ablauf einer US-Firmengründung in sechs Schritten: was wir tun, was Sie wählen und was Sie in jedem Schritt erhalten — mit den üblichen Zeiten.",
     },
     stand: S,
     kennung: "FG · 08",
     auge: "Honorar und Ablauf · Ablauf",
     h1: "Ablauf der US-Firmengründung.",
     h1b: "Sechs Schritte, eine Reihenfolge.",
-    lead: "Von der Gründung bis zur Entscheidung des finanzierenden Instituts: Sie sehen zu jeder Zeit, wer handelt, wer entscheidet und was als Nächstes folgt. Den Stand zeigt Ihr Portal.",
+    lead: "Sechs Schritte, ein Ansprechpartner: Sie sehen jederzeit, was wir tun und was als Nächstes folgt. Den Stand zeigt Ihr Portal.",
     ziffern: [
-      { wert: "6 Schritte", label: "jeder mit seiner Bedingung" },
+      { wert: "6 Schritte", label: "ein Ansprechpartner" },
       { wert: "1 Mandat", label: "ein Vertrag, ein fester Ansprechpartner" },
       { wert: "1 Portal", label: "Stand, Unterlagen und Pflichtenkalender" },
     ],
@@ -67,11 +67,11 @@ export const PREISE_UND_ABLAUF: GlobalSeite[] = [
       ["Vertrag", "Online unterzeichnet; Vertrag und Rechnung per E-Mail"],
       ["Beginn der Arbeit", "Nach Eingang Ihrer Zahlung und Ihres Reisepasses"],
       ["Sie selbst", "Namen wählen, Reisepass hochladen, unterzeichnen; die Anträge bei den Instituten stellen Sie selbst"],
-      ["Wer entscheidet", "Der Bundesstaat, die US-Steuerbehörde und das jeweilige Institut"],
+      ["Ihre Wahl", "Bundesstaat, Name und Kapitalrahmen"],
       ["Stand", "Jederzeit in Ihrem Portal: aktueller Schritt, Unterlagen, Pflichtenkalender"],
-      ["Dauer", "Erfahrungswerte, keine Fristen — es bestimmen Behörden und Institute"],
+      ["Dauer", "Je nach Bundesstaat — den Stand sehen Sie in Ihrem Portal"],
     ],
-    kurz: `Ihr Mandat beginnt mit Ihrem Angebot: Sie fordern es im Honorarrechner an oder vereinbaren zuerst ein Gespräch, und Sie unterzeichnen online. Nach Eingang Ihrer Zahlung und Ihres Reisepasses folgen sechs Schritte: Gründung, Unterlagen, Konten, Kreditkarten auf Wunsch, Finanzierung sowie Umschuldung und Aufstockung. Über die Eintragung entscheidet der Bundesstaat, über EIN und ITIN die US-Steuerbehörde, über Konto, Karte und Finanzierung das jeweilige Institut. ${satz("S15")}`,
+    kurz: `Ihr Mandat beginnt mit Ihrem Angebot: Sie fordern es im Honorarrechner an oder vereinbaren zuerst ein Gespräch, und Sie unterzeichnen online. Nach Eingang Ihrer Zahlung und Ihres Reisepasses folgen sechs Schritte: Gründung, Unterlagen, Konten, Kreditkarten auf Wunsch, Finanzierung sowie Umschuldung und Aufstockung. Sie wählen Bundesstaat, Namen und Kapitalrahmen; wir bereiten jeden Antrag vollständig vor.`,
     bloecke: [
       {
         // Angebot, Unterschrift, Rechnung und Reisepass stehen VOR den sechs Schritten — ohne eigene Schritt-Nummern (Leitfaden 2.1).
@@ -91,8 +91,8 @@ export const PREISE_UND_ABLAUF: GlobalSeite[] = [
       {
         // Die Tabelle „Wer macht was — und was gilt, wenn etwas ausbleibt“ (Leitfaden 2.4), ganz. Die Spalte „Partner“ gibt es
         // öffentlich erst, wenn Justin die Partner bestätigt hat; bis dahin steht ihre Zuständigkeit im Rollen-Satz darunter.
-        typ: "tabelle", id: "wer", h2: "Wer handelt, wer entscheidet",
-        lead: "Je Schritt: was FIAON tut, was Sie selbst tun, wer entscheidet — und was gilt, wenn es ausbleibt.",
+        typ: "tabelle", id: "wer", h2: "Wer macht was",
+        lead: "Je Schritt: was FIAON tut, was Sie selbst tun, was Sie wählen — und was Ihr Vertrag dazu sagt.",
         kopf: [KOPF.spalten.schritt, KOPF.spalten.fiaon, KOPF.spalten.sie, KOPF.spalten.entscheidet, KOPF.spalten.wennEsAusbleibt],
         zeilen: SCHRITTE.map((s) => [`${s.nr} ${s.titel}`, s.werMachtWas.fiaon, s.werMachtWas.sie, s.entscheidet, s.werMachtWas.wennEsAusbleibt]),
         fuss: [weitererSatz("ROLLEN")],
@@ -100,7 +100,7 @@ export const PREISE_UND_ABLAUF: GlobalSeite[] = [
       {
         typ: "tabelle", id: "dauer", h2: "Wie lange es dauert",
         lead: satz("S15"),
-        kopf: ["Schritt", "Erfahrungswert", "Wer entscheidet"],
+        kopf: ["Schritt", "Übliche Dauer", "Das legen Sie vorher fest"],
         zeilen: SCHRITTE.map((s) => [`${s.nr} ${s.titel}`, ERFAHRUNG[s.nr] ?? "", s.entscheidet]),
         hervor: 1,
         fuss: [`Eintragungszeiten: Stand ${STAATEN_STAND_TEXT.de}; die Werte je Bundesstaat stehen auf der Seite „${KOSTEN_SEITE}“.`],
@@ -112,7 +112,7 @@ export const PREISE_UND_ABLAUF: GlobalSeite[] = [
       { typ: "pakete", id: "mandat", h2: KARTE.h2, lead: KARTE.lead },
     ],
     fragen: [
-      { f: "Wie lange dauert die Gründung meiner US-Gesellschaft?", a: `${satz("S15")} Die Erfahrungswerte je Schritt stehen oben in der Tabelle „Wie lange es dauert“ — mit der Angabe, wer jeweils entscheidet.` },
+      { f: "Wie lange dauert die Gründung meiner US-Gesellschaft?", a: "Das hängt vom Bundesstaat ab — Delaware bietet einen Express an. Die üblichen Zeiten je Schritt stehen oben in der Tabelle „Wie lange es dauert“." },
       { f: "Wann beginnt die Arbeit?", a: "Nach Eingang Ihrer Zahlung und Ihres Reisepasses. Den Stand sehen Sie danach jederzeit in Ihrem Portal." },
       { f: "Wo sehe ich den Stand meines Mandats?", a: "In Ihrem Portal: aktueller Schritt, nächste Handlung, Unterlagen und Pflichtenkalender. Den Zugang erhalten Sie mit Vertrag und Rechnung." },
       { f: "Was muss ich selbst tun?", a: `Sie wählen den Namen, laden Ihren Reisepass hoch und unterzeichnen die Unterlagen, die wir vorlegen. ${satz("S2")}` },
@@ -151,7 +151,7 @@ export const PREISE_UND_ABLAUF: GlobalSeite[] = [
       ["Zur Einordnung", "Wer nur die Gründung braucht, zahlt bei einem Gründungsdienst weniger"],
       ["Honorar", HONORAR_ZEILE],
     ],
-    kurz: "Wer eine US-Gesellschaft selbst gründet, zahlt nur die Gebühren. Er spricht mit acht Stellen einzeln: Bundesstaat, Registered Agent, US-Steuerbehörde, Anwalt, Steuerberater, US-Steuerberater (CPA), Banken und Herausgeber. Ein Gründungsdienst übernimmt die Gründung, lässt Steuern, Konten und Karten aber meist bei Ihnen. FIAON Global führt Gründung, Unterlagen und die Vorbereitung Ihrer Anträge in einem Mandat zusammen; die Honorare der Partner für die Leistungen Ihres Vertrags trägt FIAON. Die Anträge stellen Sie selbst; es entscheidet das jeweilige Institut.",
+    kurz: "Wer eine US-Gesellschaft selbst gründet, zahlt nur die Gebühren. Er spricht mit acht Stellen einzeln: Bundesstaat, Registered Agent, US-Steuerbehörde, Anwalt, Steuerberater, US-Steuerberater (CPA), Banken und Herausgeber. Ein Gründungsdienst übernimmt die Gründung, lässt Steuern, Konten und Karten aber meist bei Ihnen. FIAON Global führt Gründung, Unterlagen und die Vorbereitung Ihrer Anträge in einem Mandat zusammen; die Honorare der Partner für die Leistungen Ihres Vertrags trägt FIAON. Die Anträge bei den Instituten stellen Sie selbst.",
     bloecke: [
       {
         typ: "tabelle", id: "vergleich", h2: "Die drei Wege im Vergleich",
@@ -178,7 +178,7 @@ export const PREISE_UND_ABLAUF: GlobalSeite[] = [
         karten: [
           { tag: "Selbst", titel: "Wenn Sie Zeit und Erfahrung haben", text: "Wer die US-Formulare kennt, einen Steuerberater mit US-Erfahrung hat und nur eine Gesellschaft braucht, zahlt auf diesem Weg am wenigsten." },
           { tag: "Gründungsdienst", titel: "Wenn nur die Gründung zählt", text: "Wer nur die Gründung braucht und weder Konten noch Kreditkarten noch eine Finanzierung plant, zahlt bei einem Gründungsdienst weniger." },
-          { tag: "FIAON Global", titel: "Wenn Unterlagen und Anträge zusammenpassen sollen", text: "Für Unternehmer mit einem Vorhaben, das eine eigene US-Gesellschaft trägt. In einem Mandat: Gründung, Unterlagen und vollständig vorbereitete Anträge für Konten, Kreditkarten auf Wunsch und Finanzierung. Über jeden Antrag entscheidet das jeweilige Institut." },
+          { tag: "FIAON Global", titel: "Wenn Unterlagen und Anträge zusammenpassen sollen", text: "Für Unternehmer mit einem Vorhaben, das eine eigene US-Gesellschaft trägt. In einem Mandat: Gründung, Unterlagen und vollständig vorbereitete Anträge für Konten, Kreditkarten auf Wunsch und Finanzierung." },
         ],
       },
       {
@@ -194,7 +194,7 @@ export const PREISE_UND_ABLAUF: GlobalSeite[] = [
     ],
     fragen: [
       { f: "Ist FIAON Global teurer als ein Gründungsdienst?", a: `Ja, wenn Sie nur die Gründung brauchen. Unser Honorar: ${HONORAR_KURZ} Es umfasst im ersten Jahr auch die Unterlagen Ihrer Gesellschaft, Ihr US-Büro, die Anträge für EIN und ITIN und die erste US-Meldung.` },
-      { f: "Kann ich selbst gründen und FIAON nur für Konto und Karten beauftragen?", a: `Haben Sie schon eine US-Gesellschaft, gründen wir nicht neu. ${weitererSatz("UNTERLAGEN-ZUERST")} Konto- und Kartenanträge setzen Unterlagen voraus, die von Anfang an zusammenpassen; über jeden Antrag entscheidet das jeweilige Institut.` },
+      { f: "Kann ich selbst gründen und FIAON nur für Konto und Karten beauftragen?", a: `Haben Sie schon eine US-Gesellschaft, gründen wir nicht neu. ${weitererSatz("UNTERLAGEN-ZUERST")} Konto- und Kartenanträge setzen Unterlagen voraus, die von Anfang an zusammenpassen.` },
       { f: "Nennt FIAON Namen von Wettbewerbern?", a: "Nein. Der Vergleich beschreibt das übliche Angebot am Markt, nicht einzelne Anbieter." },
     ],
     weiter: ["/business/kosten", "/business/ablauf", "/business/wissen/anbieter-pruefen", "/business/us-firmengruendung"],

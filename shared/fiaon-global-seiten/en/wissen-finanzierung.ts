@@ -27,7 +27,7 @@ import type { GlobalQuelle, GlobalSeite } from "../typen";
 /** Date of first publication (E-416). */
 const ERSCHIENEN = "2026-10-20";
 /** Date of the last change in substance (E-510, language guide). */
-const S = "2026-11-13";
+const S = "2026-12-02";
 const P = EIN_PRODUKT.en;
 /** Step 5 of the fixed narrative (language guide 2.3, the version in force today) — verbatim from the one source. */
 const FINANZIERUNG = SECHS_SCHRITTE.en.find((x) => x.nr === 5)!;
@@ -83,10 +83,10 @@ export const WISSEN_FINANZIERUNG_EN: GlobalSeite[] = [
       ["Agent address", "Belongs to the company and appears on the state register"],
       ["Mail receiving agency", "Flagged as a CMRA in postal data; needs PS Form 1583"],
       ["Phone", "Mobile number on a contract, in your name"],
-      ["Who decides", "The institution concerned, on each application"],
+      ["Our part", "The same address and phone number in every application"],
       ["With FIAON Global", "We check the US address before the first application"],
     ],
-    kurz: "US institutions match your US address and phone number against postal data and mobile carrier data. A commercial mail receiving agency (CMRA) is flagged in postal data, and a business address shows as commercial. A suitable phone number is a mobile number on a contract in your name, with the same address as at the institution. Keeping one address in every application avoids a common cause of account freezes. The institution decides on each application.",
+    kurz: "US institutions match your US address and phone number against postal data and mobile carrier data. A commercial mail receiving agency (CMRA) is flagged in postal data, and a business address shows as commercial. A suitable phone number is a mobile number on a contract in your name, with the same address as at the institution. Keeping one address in every application avoids a common cause of account freezes.",
     bloecke: [
       {
         typ: "text", id: "arten", h2: "Three kinds of address",
@@ -139,7 +139,7 @@ export const WISSEN_FINANZIERUNG_EN: GlobalSeite[] = [
         ],
         punkte: [
           `${TEIL.ihrTeil}: You choose the address and submit each application yourself.`,
-          `${TEIL.bedingung}: Whether an address is accepted is for the institution concerned to decide.`,
+          `${TEIL.bedingung}: The same address and phone number in every application avoid follow-up questions.`,
         ],
       },
       { typ: "paket", id: "mandat", h2: "The US presence in your engagement", lead: P.karteLead, paket: "global_banking" },
@@ -155,7 +155,7 @@ export const WISSEN_FINANZIERUNG_EN: GlobalSeite[] = [
     fragen: [
       { f: "Can I give my registered agent's address to the bank?", a: "The registered agent's address appears on the register for the company. It is not an address for you personally. Many institutions decline it for account and card applications." },
       { f: "What is a CMRA?", a: "A CMRA (commercial mail receiving agency) is a service that accepts post for others on a commercial basis. It needs PS Form 1583 from every customer. In postal data it is flagged as a CMRA." },
-      { f: "Why is my US phone number not accepted?", a: "Common reasons are an internet number (VoIP), a prepaid number with no name attached, or an address that differs from the details you gave the institution. A mobile number on a contract in your name usually resolves this. The institution decides." },
+      { f: "Why is my US phone number not accepted?", a: "Common reasons are an internet number (VoIP), a prepaid number with no name attached, or an address that differs from the details you gave the institution. A mobile number on a contract in your name usually resolves this." },
       { f: "May I give a US mailing address although I live in Europe?", a: "Many institutions allow this if you state it as a mailing address and give your residential address truthfully. Presenting a mailing address as your home is a false statement." },
     ],
     paket: "global_banking",
@@ -192,10 +192,10 @@ export const WISSEN_FINANZIERUNG_EN: GlobalSeite[] = [
       ["Reserves", "Several monthly instalments, often also in accounts abroad"],
       ["Closing", "Often by notarised power of attorney or remote online notary"],
       ["Sale", "The buyer withholds part of the sale price for US tax (FIRPTA)"],
-      ["Who decides", "The lender, on the loan, its amount and its rate"],
+      ["Who reviews", "the lender: documents, property and source of funds"],
       ["With FIAON Global", "We form the company and compile its documents"],
     ],
-    kurz: "Foreigners usually finance a US property for letting with rent-coverage financing (DSCR): the lender checks whether the rent covers the instalment. According to 2026 market data, it expects around 20 to 35 per cent equity from your own, documented funds, plus reserves of several monthly instalments. The buyer is usually a US LLC, with a personal guarantee from the owner. On a later sale, the buyer withholds part of the sale price for US tax. The lender decides on the loan.",
+    kurz: "Foreigners usually finance a US property for letting with rent-coverage financing (DSCR): the lender checks whether the rent covers the instalment. According to 2026 market data, it expects around 20 to 35 per cent equity from your own, documented funds, plus reserves of several monthly instalments. The buyer is usually a US LLC, with a personal guarantee from the owner. On a later sale, the buyer withholds part of the sale price for US tax.",
     bloecke: [
       {
         typ: "text", id: "dscr", h2: "Rent coverage instead of income",
@@ -217,7 +217,7 @@ export const WISSEN_FINANZIERUNG_EN: GlobalSeite[] = [
           ["Loan size", "approx. US$100,000 – US$5 million"],
           ["Duration", "21 – 45 days from complete application"],
         ],
-        fuss: ["Market data, not a commitment. The lender alone decides on the loan, its amount and its rate."],
+        fuss: ["Market data, as at October 2026."],
       },
       {
         typ: "etappen", id: "weg", h2: "The process in six steps",
@@ -225,7 +225,7 @@ export const WISSEN_FINANZIERUNG_EN: GlobalSeite[] = [
           { titel: "Company", text: "A US LLC with an EIN, the company's tax identification number, holds the property. As owner, you give a personal guarantee for the loan." },
           { titel: "Document the equity", text: "Deposit, closing costs and reserves are held verifiably in your own accounts. Lenders usually decline third-party loans as the deposit." },
           { titel: "Property and rent appraisal", text: "The appraiser estimates value and market rent. This gives the rent coverage." },
-          { titel: "The lender's decision", text: "The lender checks the documents, the property and the source of funds. It then decides on the loan." },
+          { titel: "With the lender", text: "The lender checks the documents, the property and the source of funds." },
           { titel: "Closing", text: "The closing often takes place by notarised power of attorney or remote online notary. Payment runs through the title company's escrow account." },
           { titel: "Management", text: "A local property manager lets and looks after the property. The rent goes to the company's account." },
         ],
@@ -248,11 +248,11 @@ export const WISSEN_FINANZIERUNG_EN: GlobalSeite[] = [
       {
         typ: "text", id: "fiaon", h2: FIAON_H2,
         absaetze: [
-          "We form the company that holds the property and apply for its EIN. We prepare the account application in full and compile the documents lenders require. Tax questions on structure, rental income and sale rest with partner tax advisers acting in their own professional capacity. They are to be settled before the purchase.",
+          "We form the company that holds the property and apply for its EIN. We prepare the account application in full and compile the documents lenders require. Tax questions on structure, rental income and sale rest with independently licensed partner tax advisers. Settle these questions before the purchase.",
         ],
         punkte: [
           `${TEIL.ihrTeil}: You submit the account application and the loan application yourself; your company enters into the loan agreement in its own name.`,
-          `${TEIL.bedingung}: ${ROLLE} The decision on property financing rests with the lender.`,
+          `${TEIL.bedingung}: ${ROLLE}`,
         ],
       },
       { typ: "paket", id: "mandat", h2: "The company for your property", lead: P.karteLead, paket: "global_kapital" },
@@ -261,7 +261,7 @@ export const WISSEN_FINANZIERUNG_EN: GlobalSeite[] = [
         punkte: [
           "On a sale, the buyer generally withholds 15 per cent of the sale price for US tax under FIRPTA. For owner-occupied property priced at US$1 million or less, it is in some cases less. You reclaim any excess withheld through the US tax return.",
           "If an individual holds the property directly, US estate tax may apply. The tax aspects of the structure need to be clarified before the purchase.",
-          "Market figures are not a commitment. The lender alone decides on the loan, its amount and its rate.",
+          "The market figures reflect the position as at October 2026.",
           GLOBAL_PFLICHTHINWEIS.en[0],
         ],
       },
@@ -298,7 +298,7 @@ export const WISSEN_FINANZIERUNG_EN: GlobalSeite[] = [
     lead: "A US company has six financing routes open to it in the US. Each rests on a different basis: on you personally, on the account balance, on revenue or on collateral. Some routes come into consideration after days, others only after years. This article sets them out by basis and time frame, so that you can plan the sequence.",
     ziffern: [
       { wert: "6 routes", label: "from the card to property financing" },
-      { wert: "1 rule", label: "the institution decides on every loan" },
+      { wert: "4 bases", label: "you personally, account balance, revenue or collateral" },
     ],
     blick: [
       ["Early and small", "Personal cards, supplier accounts"],
@@ -306,16 +306,16 @@ export const WISSEN_FINANZIERUNG_EN: GlobalSeite[] = [
       ["By revenue", "Loans from payment platforms"],
       ["By years in business", "A bank credit line, usually after two years"],
       ["Against collateral", "Deposit, liability of the parent company, property"],
-      ["Who decides", "The institution concerned, on each application"],
+      ["Your choice", "The route, the timing and your funding target"],
       ["With FIAON Global", "Applications and documents prepared in full"],
     ],
-    kurz: "A US company has six financing routes: personal cards, supplier accounts with payment terms, balance-based business credit cards, revenue-based platform loans, a bank credit line and financing against collateral. Cards and supplier accounts cover running expenses. Larger amounts require revenue, years in business or collateral, such as a deposit, liability assumed by the parent company or a property. The institution decides on every loan.",
+    kurz: "A US company has six financing routes: personal cards, supplier accounts with payment terms, balance-based business credit cards, revenue-based platform loans, a bank credit line and financing against collateral. Cards and supplier accounts cover running expenses. Larger amounts require revenue, years in business or collateral, such as a deposit, liability assumed by the parent company or a property.",
     bloecke: [
       {
         typ: "tabelle", id: "uebersicht", h2: "The six routes at a glance",
         kopf: ["Route", "Basis", "Usual time frame", "Size"],
         zeilen: [
-          ["Personal cards", "your personal credit file, held under your tax identification number (ITIN) or Social Security number (SSN)", "days after the card issuer's decision", "small; rises with your payment record"],
+          ["Personal cards", "your personal credit file, held under your tax identification number (ITIN) or Social Security number (SSN)", "days after the card issuer's approval", "small; rises with your payment record"],
           ["Supplier accounts (Net 30)", "company credit file, D-U-N-S number", "weeks", "small to medium"],
           ["Balance-based business credit cards", "the company's account balance", "days", "follows the balance"],
           ["Revenue-based platform loans", "revenue through a payment platform", "days", "follows the revenue"],
@@ -330,8 +330,8 @@ export const WISSEN_FINANZIERUNG_EN: GlobalSeite[] = [
           { titel: "Company and account", text: "The starting point is the LLC, its tax identification number (EIN) and the business account. Business credit cards and payment platforms require an account." },
           { titel: "Core data and D-U-N-S", text: "Name, address and phone number are the same in every document. The business credit bureau assigns the company its identifier, the D-U-N-S number." },
           { titel: "Supplier accounts", text: "The company uses its first accounts with payment terms and pays before the due date. These payments form its business credit record." },
-          { titel: "Business credit cards", text: "The first cards to consider are those whose limit follows the balance. Cards with a personal guarantee from the owner follow later. Each card issuer makes its own decision." },
-          { titel: "Evidence of revenue", text: "US revenue is the requirement for platform loans. It is also the basis of every decision by a bank." },
+          { titel: "Business credit cards", text: "The first cards to consider are those whose limit follows the balance. Cards with a personal guarantee from the owner follow later." },
+          { titel: "Evidence of revenue", text: "US revenue is the requirement for platform loans. Banks take it into account as well." },
           { titel: "Bank and collateral", text: "Three routes come into consideration for large amounts: the bank credit line, liability assumed by the parent company and property financing." },
         ],
       },
@@ -353,7 +353,7 @@ export const WISSEN_FINANZIERUNG_EN: GlobalSeite[] = [
         typ: "text", id: "fiaon", h2: FIAON_H2,
         absaetze: [
           "We form your company, keep its core data consistent and compile its documents in full. We prepare account and card applications in full; you submit them yourself.",
-          `${FINANZIERUNG.satz} ${satz("S9", "en")}`,
+          FINANZIERUNG.satz,
         ],
         punkte: [
           `${TEIL.bedingung}: ${INSTITUT} ${ROLLE}`,
@@ -365,16 +365,15 @@ export const WISSEN_FINANZIERUNG_EN: GlobalSeite[] = [
         typ: "hinweis", id: "wissen", h2: "What you need to know",
         punkte: [
           GLOBAL_PFLICHTHINWEIS.en[2],
-          "No provider can promise a particular limit or rate.",
           GLOBAL_PFLICHTHINWEIS.en[1],
         ],
       },
     ],
     fragen: [
-      { f: "Which financing is open to a new US company first?", a: "The first to consider are business credit cards whose limit follows the balance, and supplier accounts with payment terms. Bank credit lines usually require years in business, revenue or collateral. The institution decides on every application." },
+      { f: "Which financing is open to a new US company first?", a: "The first to consider are business credit cards whose limit follows the balance, and supplier accounts with payment terms. Bank credit lines usually require years in business, revenue or collateral." },
       { f: "Can an LLC from Europe get an SBA loan?", a: "No. Since 1 March 2026, every direct and indirect owner must be a US citizen or US national with a principal residence in the United States (SBA Procedural Notice 5000-876626). A green card is not enough." },
-      { f: "Can a parent company in Europe accept liability for the US company's loan?", a: "Yes, this is a common route to a bank credit line. The bank then mainly assesses the parent company's balance sheet and decides on the application." },
-      { f: "Does FIAON arrange the loan for my US company?", a: `No. ${ROLLE} We prepare the applications in full and support your company through to the decision. Your company submits the application; the lender decides.` },
+      { f: "Can a parent company in Europe accept liability for the US company's loan?", a: "Yes, this is a common route to a bank credit line. The bank then mainly assesses the parent company's balance sheet." },
+      { f: "How does FIAON support the financing?", a: `We prepare the applications in full and support your company on its way to financing. Your company submits the application itself; we neither lend nor broker loans.` },
     ],
     paket: "global_kapital",
     weiter: ["/en/business/knowledge/us-business-credit", "/en/business/knowledge/us-business-credit-card", "/en/business/knowledge/us-funding-for-foreign-owned-companies", "/en/business/us-business-credit-cards"],

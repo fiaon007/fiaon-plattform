@@ -68,7 +68,7 @@ const US_MELDUNG = "the first annual US filing by a US certified public accounta
 const JAHRESBETREUUNG = "From the second year you may continue with annual administration; it does not renew automatically.";
 
 /** Who deals with tax questions — the same wording as on the country pages (en/zielgruppen.ts). */
-const STEUERFRAGEN = "Tax questions rest with partner tax advisers acting in their own professional capacity";
+const STEUERFRAGEN = "Tax questions rest with independently licensed partner tax advisers";
 /** The capital is not tied to the US (Justin, 19.09.2026) — the sentence from the one source, plus who deals with tax questions. */
 // Both sentences belong together (checked by scripts/pruef-global-en.ts): one source, word for word as in the agreement.
 const KAPITAL_FREI = `${GLOBAL_KAPITAL_FREI.en.satz} ${GLOBAL_KAPITAL_FREI.en.steuer}`;
@@ -113,7 +113,7 @@ export const SEITE: GlobalSeite = {
     titel: "US LLC disadvantages for non-residents — FIAON Global",
     beschreibung: "US LLC disadvantages for non-residents: tax in your home country, filings in two countries, annual costs. Plus penalties — and when an LLC makes sense.",
   },
-  stand: "2026-11-13",
+  stand: "2026-12-02",
   erschienen: S,
   kennung: "FG · 52",
   auge: "Knowledge · Before formation",
@@ -130,11 +130,11 @@ export const SEITE: GlobalSeite = {
     ["Filings", "Form 5472 to the IRS; section 138 AO notification to the tax office"],
     ["Running costs", "State fee, registered agent and US certified public accountant (CPA), every year"],
     ["Penalties", `${STRAFE_5472} per missed Form 5472`],
-    ["Accounts and cards", "No credit score at first without a US history; each institution decides"],
+    ["Accounts and cards", "No credit score at first without a US history"],
     ["Not a fit", "Without business in the US, or for tax reasons alone"],
     ["Makes sense", "For business in the US: customers, platforms, market entry"],
   ],
-  kurz: `The US LLC disadvantages for non-residents in brief: if you run the company from Germany, Austria or Switzerland, it generally remains taxable there (section 10 of the German Fiscal Code, AO; section 1(2) of the Austrian KStG 1988; Art. 50 of the Swiss DBG). Filings are required in two countries: in Germany the notification under section 138 AO, in the US Form 5472 to the US tax authority, the IRS. If the form is missing, the IRS can impose a penalty of ${IRS_EN.strafe5472}. Costs arise every year. An LLC makes sense for business in the US, not as a tax scheme.`,
+  kurz: `The US LLC disadvantages for non-residents in brief: if you run the company from Germany, Austria or Switzerland, it generally remains taxable there (section 10 of the German Fiscal Code, AO; section 1(2) of the Austrian KStG 1988; Art. 50 of the Swiss DBG). Filings are required in two countries: in Germany the notification under section 138 AO, in the US Form 5472 to the US tax authority, the IRS. If the form is missing, the IRS can impose a penalty of ${IRS_EN.strafe5472}. Costs arise every year. An LLC makes sense for business in the US.`,
   bloecke: [
     {
       typ: "text", id: "steuerpflicht", h2: "US LLC disadvantages for non-residents: tax liability",
@@ -155,7 +155,7 @@ export const SEITE: GlobalSeite = {
         ["Filings", "No beneficial ownership information (BOI) report any longer for companies formed in the US (FinCEN, August 2026)", "Form 5472 to the IRS as soon as money moves between you and the LLC, even without revenue; plus the notification under section 138 AO to the tax office"],
         ["Classification", "Elective in the US: transparent for tax purposes or taxed as a corporation", "The IRS and the tax office classify independently of each other; the results can differ"],
         ["Liability", "As a rule, the company is liable for its debts, not the member (in Florida, § 605.0304)", "For business credit cards, issuers generally require your personal guarantee"],
-        ["Accounts and cards", "A US account can make it easier to receive payments from US customers in US dollars", "Without a US credit history, no score at first; the government-backed SBA loan programmes are not open; each institution decides for itself"],
+        ["Accounts and cards", "A US account can make it easier to receive payments from US customers in US dollars", "Without a US credit history, no score at first; the government-backed SBA loan programmes are not open"],
         ["Costs", "Manageable state fees, set officially (amounts in the table below)", "Every year: state fee, registered agent and US certified public accountant (CPA); plus your tax adviser in your country of residence"],
         ["Residence", "Can form part of an application for an investor visa if there is a real business with a substantial investment; a US immigration lawyer assesses this", "The company alone confers no right to live or work in the US"],
       ],
@@ -242,7 +242,7 @@ export const SEITE: GlobalSeite = {
         "You are building a team, a warehouse or an office in the US, or your company needs a subsidiary to enter the US market.",
         "You want to build the company’s credit standing and payment record in the United States over several years. That takes time, orderly figures and, as a rule, your personal guarantee on the first cards.",
         "You are planning an investment in a real US business that may later form part of a visa application. Whether that is sufficient in your case is for a US immigration lawyer to assess.",
-        `You want to apply for accounts, cards or financing for the company in the US. The institution concerned decides on each application. ${KAPITAL_FREI}`,
+        `You want to apply for accounts, cards or financing for the company in the US. ${KAPITAL_FREI}`,
       ],
       nach: "One disadvantage found in older descriptions no longer applies: since August 2026, companies formed in the US no longer file a BOI report with FinCEN.",
     },
@@ -256,14 +256,14 @@ export const SEITE: GlobalSeite = {
       punkte: [
         `${TEIL.ihrTeil}: ${GRUENDUNG.ihrTeil} ${UNTERLAGEN.ihrTeil}`,
         `Accounts and cards: ${satz("S2", "en")}`,
-        `${TEIL.bedingung}: ${satz("S3", "en")}`,
+        `${TEIL.bedingung}: ${UNTERLAGEN.bedingung}`,
       ],
     },
     { typ: "paket", id: "mandat", h2: P.karteH2, lead: P.karteLead, paket: "global_struktur" },
     {
       typ: "hinweis", id: "wissen", h2: "What you need to know",
       punkte: [
-        `This page explains the fundamentals (as at October 2026) and does not replace a tax or legal review of your case. ${STEUERFRAGEN}. Questions on visas and residence are for a US immigration lawyer.`,
+        `This page explains the fundamentals (as at October 2026). ${STEUERFRAGEN}. Questions on visas and residence are for a US immigration lawyer.`,
         GLOBAL_PFLICHTHINWEIS.en[0],
         GLOBAL_PFLICHTHINWEIS.en[1],
         `Not included in your engagement: ${NICHT_INKLUSIVE}.`,
@@ -273,12 +273,12 @@ export const SEITE: GlobalSeite = {
     },
   ],
   fragen: [
-    { f: "What are the disadvantages of a US LLC for business owners from Germany?", a: `Five above all. Tax liability stays in Germany if you manage the LLC from there (section 10 AO). Filing duties arise in two countries: Form 5472 to the IRS and the notification under section 138 AO to the tax office. Each year brings costs for the state fee, the registered agent and a US CPA. Without a US history there is no credit score at first; each institution decides on accounts and cards. For a missed filing, the IRS can assess ${STRAFE_5472} for each missing Form 5472.` },
-    { f: "Is a US LLC worth it?", a: "With business in the US, the advantages can outweigh the disadvantages, for example with US customers, US platforms or a market entry with a team. As a tax scheme it is not worth it. If you run it from your country of residence, you remain taxable there and also carry duties and costs in the US. Your tax adviser assesses your individual case." },
+    { f: "What are the disadvantages of a US LLC for business owners from Germany?", a: `Five above all. Tax liability stays in Germany if you manage the LLC from there (section 10 AO). Filing duties arise in two countries: Form 5472 to the IRS and the notification under section 138 AO to the tax office. Each year brings costs for the state fee, the registered agent and a US CPA. Without a US history there is no credit score at first. For a missed filing, the IRS can assess ${STRAFE_5472} for each missing Form 5472.` },
+    { f: "Is a US LLC worth it?", a: "With business in the US, the advantages can outweigh the disadvantages, for example with US customers, US platforms or a market entry with a team. If you run the LLC from your country of residence, you remain taxable there and also carry duties and costs in the US. Your tax adviser assesses your individual case." },
     { f: "Is a US LLC “tax-free”?", a: "No. An LLC with a foreign member often pays no federal tax in the US as long as it has no business there. It is taxable where it is managed. That follows in Germany from section 10 AO, in Austria from section 1(2) KStG 1988, in Switzerland from Art. 50 DBG." },
     { f: "What does a US LLC cost every year?", a: `Three items in the US: the state fee, the registered agent (${MARKT_EN.agent}) and the US CPA for Form 5472 (${MARKT_EN.cpa5472}). The last two figures are market ranges, as at ${FAKTEN_STAND_EN}. The state fee is ${STAAT_EN.florida.jahr} in Florida, ${STAAT_EN.wyoming.jahr} in Wyoming and ${STAAT_EN.delaware.jahr} in Delaware. Your tax adviser in your country of residence is a further cost. These costs arise even without revenue.` },
     { f: "What happens if I do not file Form 5472?", a: `The IRS can impose a penalty of ${IRS_EN.strafe5472}. The same applies if the required records are missing. If the failure continues for more than ninety days after its notice, a further US$25,000 is added for each thirty-day period or part of one. The duty does not depend on revenue: payments at formation, contributions and distributions are already reportable.` },
-    { f: "Can I get a US account and credit cards with a US LLC?", a: "The institution concerned decides. Without a US history there is no FICO Score at first. Issuers generally require your personal guarantee for business credit cards. Under Executive Order 14406, an ITIN instead of a Social Security number may count as a red flag that triggers enhanced review by the institution. Complete documents without contradictions therefore count for more than the number of applications." },
+    { f: "Can I get a US account and credit cards with a US LLC?", a: "Your company can apply for both, and we prepare every application in full. Without a US history there is no FICO Score at first. Issuers generally require your personal guarantee for business credit cards. Under Executive Order 14406, an ITIN instead of a Social Security number may count as a red flag that triggers enhanced review by the institution. Complete documents without contradictions therefore count for more than the number of applications." },
     { f: "Can I live and work in the US with a US LLC?", a: "No, the company alone does not entitle you to do so; you need a visa. The E-2 investor visa, for example, requires the nationality of a treaty country and a substantial investment in a real business. The business must be able to earn more than a minimal living. Whether the visa is an option in your case is for a US immigration lawyer to assess." },
     { f: "When does a US LLC not fit?", a: `When there is no business in the US, or when tax is the only reason. Likewise when the customers are only in Germany, Austria or Switzerland, or when time and budget for the annual duties are lacking. ${EHRLICH}` },
   ],

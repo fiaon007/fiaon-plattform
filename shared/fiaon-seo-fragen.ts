@@ -163,85 +163,85 @@ export const SEO_FRAGEN: Record<string, SeoFrage[]> = {
   "/": [
     {
       "f": "Was übernimmt FIAON Global — und was tue ich selbst?",
-      "a": "Wir gründen Ihre US-Gesellschaft, holen jede Unterlage ein, beantragen die Steuernummern und bereiten Ihre Anträge für Konten, Karten und Finanzierung vollständig vor. Sie wählen den Namen, laden Ihren Reisepass hoch, unterzeichnen die Unterlagen und stellen die Anträge bei den Instituten selbst. Über Eintragung und Steuernummern entscheiden Bundesstaat und US-Steuerbehörde, über Konto, Karte und Finanzierung das jeweilige Institut."
+      "a": "Wir gründen Ihre US-Gesellschaft, holen jede Unterlage ein, beantragen die Steuernummern und bereiten Ihre Anträge für Konten, Karten und Finanzierung vollständig vor. Sie wählen Bundesstaat und Namen, laden Ihren Reisepass hoch, unterzeichnen die Unterlagen und stellen die Anträge bei den Instituten selbst."
     },
     {
       "f": "Was kostet das Mandat — und wann zahle ich was?",
       "a": "Mit Ihrem Auftrag zahlen Sie 2.799 € für die Gründung und die aktive Betreuung im ersten Jahr. Mit der Eintragung Ihrer Gesellschaft wird das Erfolgshonorar fällig; es richtet sich nach Ihrem Kapitalrahmen und beträgt mindestens 2.990 €. Ab dem zweiten Jahr können Sie die Jahresbetreuung für 699 € im Jahr beauftragen. Alle Beträge sind Endpreise und stehen in Ihrem Angebot, bevor Sie unterzeichnen."
     },
     {
-      "f": "Sagt FIAON eine Finanzierung zu?",
-      "a": "Nein. Über jede Finanzierung entscheidet allein das finanzierende Institut. FIAON vergibt und vermittelt keine Kredite; wir bereiten die Anträge vollständig vor und begleiten Ihre Gesellschaft bis zur Entscheidung. Der Kapitalrahmen, den Sie wählen, ist ein Ziel, kein Versprechen. Was FIAON für Ihre Finanzierung einbringt, steht verbindlich in Ihrem persönlichen Angebot."
+      "f": "Wie begleitet FIAON die Finanzierung?",
+      "a": "Ihren Kapitalrahmen wählen Sie selbst — als Ziel Ihres Mandats. Wir bereiten jeden Antrag vollständig vor und begleiten Ihre Gesellschaft auf dem Weg zur Finanzierung; Kredite vergeben und vermitteln wir nicht. Was FIAON für Ihre Finanzierung einbringt, steht verbindlich in Ihrem persönlichen Angebot."
     },
     {
-      "f": "Was gilt, wenn die Finanzierung ausbleibt?",
-      "a": "Dann greift die Geld-zurück-Garantie. Kommt die Auszahlung nicht binnen acht Wochen ab Ihrem Auftrag, erstatten wir Ihnen alles, was Sie an uns gezahlt haben — binnen vierzehn Tagen nach Fristende. Ihre Gesellschaft bleibt Ihnen. Die Bedingungen stehen in Ziffer 4 Ihres Vertrags; für Konto und Karten gilt sie nicht. Über die Finanzierung selbst entscheidet das finanzierende Institut."
+      "f": "Wann erhalte ich mein Geld zurück?",
+      "a": "Kommt die Auszahlung nicht binnen acht Wochen ab Ihrem Auftrag, erstatten wir Ihnen alles, was Sie an uns gezahlt haben — binnen vierzehn Tagen nach Fristende. Ihre Gesellschaft bleibt Ihnen. Die Bedingungen stehen in Ziffer 4 Ihres Vertrags; für Konten und Karten gilt das nicht."
     },
     {
-      "f": "Für wen passt das Mandat nicht?",
-      "a": "Für Vorhaben ohne tatsächliche Geschäftstätigkeit und für alle, die keine Gesellschaft mit laufenden Pflichten führen wollen. Sind Sie unsicher, vereinbaren Sie ein Gespräch — wir sagen es Ihnen auch dann, wenn die Antwort ein Nein ist."
+      "f": "Für wen ist das Mandat gedacht?",
+      "a": "Für Unternehmer und Gründer mit tatsächlicher Geschäftstätigkeit, die eine Gesellschaft mit laufenden Pflichten führen wollen. Ob es zu Ihrem Vorhaben passt, klären wir im Erstgespräch."
     },
     {
       "f": "Kosten Kreditkarten zusätzlich?",
-      "a": "Bei FIAON nicht. Auf Wunsch bereiten wir Ihre Kreditkartenanträge vor — privat und für Ihre Gesellschaft, ohne zusätzliches Honorar von FIAON. Über jede Karte und ihren Rahmen entscheidet der Herausgeber; seine Gebühren und Zinsen legt er selbst fest, und Sie tragen sie. Firmenkreditkarten setzen in der Regel die persönliche Haftung des Inhabers voraus."
+      "a": "Bei FIAON nicht. Auf Wunsch bereiten wir Ihre Kreditkartenanträge vor — privat und für Ihre Gesellschaft, ohne zusätzliches Honorar von FIAON. Gebühren und Zinsen legt jeder Herausgeber selbst fest; Sie tragen sie. Firmenkreditkarten setzen in der Regel die persönliche Haftung des Inhabers voraus."
     },
     {
       "f": "Wer klärt Rechts- und Steuerfragen?",
-      "a": "Partner-Anwälte und US-Steuerberater (CPA) aus unserem Partnernetz — in eigener Verantwortung. Deren Honorar für die Leistungen, die Ihr Vertrag nennt, trägt FIAON. FIAON selbst ist keine Kanzlei. Eine US-Gesellschaft ist kein Steuermodell; Ihre Steuerpflicht im Wohnsitzland bleibt bestehen."
+      "a": "Partner-Anwälte und US-Steuerberater (CPA) aus unserem Partnernetz, jeweils mit eigener Zulassung. Deren Honorar für die Leistungen, die Ihr Vertrag nennt, trägt FIAON. Ihre Steuerpflicht im Wohnsitzland bleibt bestehen."
     },
     {
       "f": "Was geschieht ab dem achtzehnten Monat?",
-      "a": "Ab dem achtzehnten Monat prüfen wir mit Ihnen, ob eine Umschuldung die Finanzierungskosten senken oder eine Aufstockung Ihren Spielraum für Investitionen erweitern kann. Voraussetzung ist die laufende Jahresbetreuung; sie verlängert sich nicht von selbst. Den Antrag stellt Ihre Gesellschaft. Ob und zu welchen Bedingungen, entscheidet das jeweilige Institut."
+      "a": "Ab dem achtzehnten Monat prüfen wir mit Ihnen, ob eine Umschuldung die Finanzierungskosten senken oder eine Aufstockung Ihren Spielraum für Investitionen erweitern kann. Das gehört zur Jahresbetreuung, die Sie ab dem zweiten Jahr beauftragen können; sie verlängert sich nicht von selbst. Den Antrag stellt Ihre Gesellschaft."
     },
     {
       "f": "Muss ich in die USA reisen?",
-      "a": "Für die Gründung und die Steuernummer Ihrer Gesellschaft nicht. Ob ein Institut für Konto, Karte oder Finanzierung Ihre Anwesenheit verlangt, entscheidet das Institut. Ab 1 Mio. US-Dollar begleiten wir Sie persönlich in Miami."
+      "a": "Für die Gründung und die Steuernummer Ihrer Gesellschaft nicht. Ob für ein Konto ein Termin vor Ort sinnvoll ist, besprechen wir mit Ihnen. Ab 1 Mio. US-Dollar begleiten wir Sie persönlich in Miami."
     },
     {
       "f": "Muss das Kapital in den USA ausgegeben werden?",
-      "a": "Nein. Das Kapital ist nicht an die USA gebunden: Ihre Gesellschaft kann Mittel nach Europa überweisen oder damit in Europa investieren, etwa in Ihr bestehendes Unternehmen oder in Projekte hier. Über Rahmen und Bedingungen entscheidet das jeweilige Institut; wie Überweisungen und Investitionen steuerlich zu behandeln sind, klärt unser Partner-Steuerberater vorab mit Ihnen."
+      "a": "Nein. Das Kapital ist nicht an die USA gebunden: Ihre Gesellschaft kann Mittel nach Europa überweisen oder damit in Europa investieren, etwa in Ihr bestehendes Unternehmen oder in Projekte hier — im Rahmen der Bedingungen des jeweiligen Instituts. Wie Überweisungen und Investitionen steuerlich zu behandeln sind, klärt unser Partner-Steuerberater vorab mit Ihnen."
     }
   ],
   "/en": [
     {
       "f": "What does FIAON Global do — and what do I do myself?",
-      "a": "We form your US company, assemble every document, apply for its tax identification numbers and prepare your applications for accounts, cards and financing in full. You choose the name, upload your passport, sign the documents and submit the applications to the institutions yourself. The state and the US tax authority decide on registration and the numbers; the institution concerned decides on accounts, cards and financing."
+      "a": "We form your US company, assemble every document, apply for its tax identification numbers and prepare your applications for accounts, cards and financing in full. You choose the state and the name, upload your passport, sign the documents and submit the applications to the institutions yourself."
     },
     {
       "f": "What does the engagement cost — and when is each fee due?",
       "a": "On engagement you pay €2,799 for formation and administration in the first year. The success fee falls due on registration of your company; it is set by your funding target and is at least €2,990. From the second year you may continue with annual administration for €699 a year. All fees are stated in full in your proposal before you sign."
     },
     {
-      "f": "Does FIAON promise financing?",
-      "a": "No. Every financing decision rests with the lender alone. FIAON does not lend and does not broker loans; we prepare the applications in full and support your company through to the decision. The funding target you choose is a goal, not a promise. What FIAON contributes to your financing is set out in your personal proposal and forms part of your agreement."
+      "f": "How does FIAON support the financing?",
+      "a": "You choose your own funding target. We prepare every application in full and support your company on its way to financing; we neither lend nor broker loans. What FIAON contributes to your financing is set out in your personal proposal and forms part of your agreement."
     },
     {
-      "f": "What applies if the financing does not arrive?",
-      "a": "The money-back commitment then applies. If the financing has not been disbursed within eight weeks of your engagement, we refund everything you have paid to us — within fourteen days of the end of that period. Your company remains yours. The conditions are set out in clause 4 of your agreement; the commitment does not extend to accounts and cards. The financing decision itself rests with the lender."
+      "f": "When is my money refunded?",
+      "a": "If the financing has not been disbursed within eight weeks of your engagement, we refund everything you have paid to us — within fourteen days of the end of that period. Your company remains yours. The conditions are set out in clause 4 of your agreement; the refund does not extend to accounts and cards."
     },
     {
-      "f": "Who is the engagement not suited to?",
-      "a": "Ventures without genuine business activity, and anyone who does not wish to run a company with ongoing obligations. If you are unsure, arrange a call — we tell you so even where the answer is no."
+      "f": "Who is the engagement designed for?",
+      "a": "Business owners and founders with genuine business activity who want to run a company with ongoing obligations. In the initial call, we establish whether it fits your plans."
     },
     {
       "f": "Do credit cards cost extra?",
-      "a": "Not with FIAON. On request we prepare your personal and business credit card applications, at no additional fee from FIAON. Each card issuer decides on the card and its limit and sets its own charges and interest, which you bear. Business credit cards generally require a personal guarantee from the owner."
+      "a": "Not with FIAON. On request we prepare your personal and business credit card applications, at no additional fee from FIAON. Each card issuer sets its own charges and interest, which you bear. Business credit cards generally require a personal guarantee from the owner."
     },
     {
       "f": "Who deals with legal and tax matters?",
-      "a": "Partner lawyers and US certified public accountants (CPAs) from our partner network — in their own professional capacity. FIAON bears their fees for the services named in your agreement. FIAON itself is not a law firm. A US company is not a tax scheme; your tax liability in your country of residence remains."
+      "a": "Partner lawyers and US certified public accountants (CPAs) from our partner network, each independently licensed. FIAON bears their fees for the services named in your agreement. Your tax liability in your country of residence remains."
     },
     {
       "f": "What happens from the eighteenth month?",
-      "a": "From the eighteenth month, we review with you whether refinancing could reduce your financing costs or an increase could widen your scope for investment. This requires annual administration to be in place; it does not renew automatically. Your company submits the application. Whether, and on what terms, is for the lender concerned to decide."
+      "a": "From the eighteenth month, we review with you whether refinancing could reduce your financing costs or an increase could widen your scope for investment. This forms part of annual administration, which is available on request from the second year and does not renew automatically. Your company submits the application."
     },
     {
       "f": "Do I have to travel to the United States?",
-      "a": "Not for the formation or your company’s tax identification number. Whether an institution requires you to attend in person for an account, a card or financing is for that institution to decide. From US$1 million, we work with you in person in Miami."
+      "a": "Not for the formation or your company’s tax identification number. We discuss with you whether an in-person appointment makes sense for an account. From US$1 million, we work with you in person in Miami."
     },
     {
       "f": "Does the capital have to be spent in the US?",
-      "a": "No. The capital is not tied to the US: your company can transfer funds to Europe or invest them in Europe, for example in your existing business or in projects here. The institution concerned decides on the limit and its terms; our partner tax adviser clarifies with you in advance how transfers and investments are treated for tax purposes."
+      "a": "No. The capital is not tied to the US: your company can transfer funds to Europe or invest them in Europe, for example in your existing business or in projects here — within the terms of the institution concerned. Our partner tax adviser clarifies with you in advance how transfers and investments are treated for tax purposes."
     }
   ],
   "/preise": [

@@ -1,5 +1,6 @@
 import { createRoot } from "react-dom/client";
 import App from "./App";
+import { bleibtStehen } from "@/components/site/global/schmuck-laden";
 import "./index.css";
 
 // 19.09.2026 (E-191): Microsoft Clarity lief hier bei jedem Aufruf — ohne
@@ -87,7 +88,12 @@ function frischLaden(): boolean {
   window.setTimeout(() => window.location.reload(), pause);
   return true;
 }
-window.addEventListener("vite:preloadError", (e) => { if (frischLaden()) e.preventDefault(); });
+// E-542 (02.12.2026): Nachgeladener Schmuck der Global-Startseite (Karte, Bühne, Wende) lädt nur in den ersten Sekunden frisch —
+// später bleibt die Seite stehen, statt den Leser hinauszuwerfen (schmuck-laden.ts). Für alle anderen Teile gilt E-291 wie bisher.
+window.addEventListener("vite:preloadError", (e) => {
+  if (bleibtStehen(String((e as Event & { payload?: unknown }).payload ?? ""))) return;
+  if (frischLaden()) e.preventDefault();
+});
 
 function stilblattBereit(): Promise<void> {
   const links = Array.from(document.querySelectorAll<HTMLLinkElement>("link[data-fiaon-stil]"));

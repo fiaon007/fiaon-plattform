@@ -271,12 +271,12 @@ export const GLOBAL_PFLICHTHINWEIS = {
   de: [
     "Eine US-Gesellschaft, die aus Deutschland, Österreich oder der Schweiz geführt wird, bleibt dort steuerpflichtig; die Gründung ist dem Finanzamt zu melden (in Deutschland nach § 138 AO).",
     "In den USA gelten jährliche Meldepflichten, auch ohne Umsatz (Form 5472 mit Form 1120), dazu Staatsgebühren und die Kosten des Registered Agent.",
-    "US-Firmenkarten setzen in der Regel die persönliche Haftung des Inhabers voraus. Über Konto, Karte und Rahmen entscheidet allein das jeweilige Institut.",
+    "US-Firmenkarten setzen in der Regel die persönliche Haftung des Inhabers voraus.",
   ],
   en: [
     "A US company that is managed from Germany, Austria or Switzerland remains taxable there; its formation must be reported to the tax office (in Germany under section 138 of the German Fiscal Code, AO).",
     "Annual filing duties apply in the United States even without revenue (Form 5472 with Form 1120), along with state fees and the cost of the registered agent.",
-    "US business credit cards generally require a personal guarantee from the owner. The institution alone decides on the account, the card and the limit.",
+    "US business credit cards generally require a personal guarantee from the owner.",
   ],
 } as const;
 
@@ -388,14 +388,14 @@ export const GLOBAL_KAPITAL_FREI = {
     satz: "Das Kapital ist nicht an die USA gebunden: Ihre Gesellschaft kann Mittel nach Europa überweisen oder damit in Europa investieren — im Rahmen der Bedingungen des jeweiligen Instituts.",
     steuer: "Wie Überweisungen und Investitionen steuerlich zu behandeln sind, klärt unser Partner-Steuerberater vorab mit Ihnen.",
     frage: "Muss das Kapital in den USA ausgegeben werden?",
-    antwort: "Nein. Das Kapital ist nicht an die USA gebunden: Ihre Gesellschaft kann Mittel nach Europa überweisen oder damit in Europa investieren, etwa in Ihr bestehendes Unternehmen oder in Projekte hier. Über Rahmen und Bedingungen entscheidet das jeweilige Institut; wie Überweisungen und Investitionen steuerlich zu behandeln sind, klärt unser Partner-Steuerberater vorab mit Ihnen.",
+    antwort: "Nein. Das Kapital ist nicht an die USA gebunden: Ihre Gesellschaft kann Mittel nach Europa überweisen oder damit in Europa investieren, etwa in Ihr bestehendes Unternehmen oder in Projekte hier — im Rahmen der Bedingungen des jeweiligen Instituts. Wie Überweisungen und Investitionen steuerlich zu behandeln sind, klärt unser Partner-Steuerberater vorab mit Ihnen.",
   },
   en: {
     kurz: "Can be used in Europe too",
     satz: "The capital is not tied to the US: your company can transfer funds to Europe or invest them in Europe — within the terms of the institution concerned.",
     steuer: "Our partner tax adviser clarifies with you in advance how transfers and investments are treated for tax purposes.",
     frage: "Does the capital have to be spent in the US?",
-    antwort: "No. The capital is not tied to the US: your company can transfer funds to Europe or invest them in Europe, for example in your existing business or in projects here. The institution concerned decides on the limit and its terms; our partner tax adviser clarifies with you in advance how transfers and investments are treated for tax purposes.",
+    antwort: "No. The capital is not tied to the US: your company can transfer funds to Europe or invest them in Europe, for example in your existing business or in projects here — within the terms of the institution concerned. Our partner tax adviser clarifies with you in advance how transfers and investments are treated for tax purposes.",
   },
 } as const;
 

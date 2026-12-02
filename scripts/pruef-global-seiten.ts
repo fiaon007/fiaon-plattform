@@ -40,10 +40,10 @@
 // ═══════════════════════════════════════════════════════════════════════════
 import fs from "fs";
 import path from "path";
-import { GLOBAL_SEITEN, LANDINGPAGES, globalInhalt, type GlobalBlock, type GlobalSeite } from "../shared/fiaon-global-seiten";
+import { GLOBAL_SEITEN, GLOBAL_SEITEN_EN, LANDINGPAGES, globalInhalt, type GlobalBlock, type GlobalSeite } from "../shared/fiaon-global-seiten";
 import { seiteUnbekannt, nichtGefundenHtml } from "../server/lib/fiaon-seiten-seo";
 import { GLOBAL_MENUE } from "../shared/fiaon-global-menue";
-import { globalPaket } from "../shared/fiaon-global";
+import { GLOBAL_PFLICHTHINWEIS, globalPaket } from "../shared/fiaon-global";
 import { PAKETE } from "../shared/fiaon-pakete";
 // E-509 (12.11.2026): ein Produkt statt vier Pakete — Preis und Texte der Startseite aus der einen Quelle.
 import { VERKAUF_TEXTE, VERKAUF_PREISE, verkaufEur } from "../shared/fiaon-global-verkauf";
@@ -230,6 +230,30 @@ for (const l of LANDINGPAGES) {
 // Paketzeile und Leistungsliste sprechen von Karten und Darlehen (Global Banking, Global Kapital).
 const lpQuelle = fs.readFileSync(path.resolve(import.meta.dirname, "../client/src/pages/site/global-lp.tsx"), "utf8");
 ok(!/\bp\.de\.(marke|fuer|leistungen)\b/.test(lpQuelle) && !/paket\.de\.(marke|fuer|leistungen)\b/.test(lpQuelle), "global-lp.tsx: Pakettafel zeigt Überzeile, Paketzeile oder Leistungen (Finanzbegriffe auf der Anzeigenseite)");
+// 02.12.2026 (E-542, Nachtrag): Die Pflichthinweise der Anzeigenseiten laufen durch einen Wortfilter. Er hing am Wortlaut des
+// Hinweises zu Konto und Karte; seit dem Texttausch vom 01.12. stand dort nur noch „US-Firmenkarten“ (klein „karten“) — der Filter
+// griff nicht mehr, und der Karten-Hinweis wäre auf den Google-Landingpages erschienen. Geprüft wird darum das Ergebnis.
+{
+  const filter = lpQuelle.match(/GLOBAL_PFLICHTHINWEIS\.de\.filter\(\(h\) => !\/([^/]+)\/(i?)\.test\(h\)\)/);
+  const bleibt = filter ? GLOBAL_PFLICHTHINWEIS.de.filter((h) => !new RegExp(filter[1], filter[2]).test(h)) : [];
+  ok(!!filter && bleibt.length === GLOBAL_PFLICHTHINWEIS.de.length - 1, `global-lp.tsx: der Filter der Pflichthinweise greift nicht (${bleibt.length} von ${GLOBAL_PFLICHTHINWEIS.de.length} bleiben stehen)`);
+  ok(!bleibt.some((h) => FINANZ.test(h) || /konto|karte/i.test(h)), `global-lp.tsx: Pflichthinweis mit Konto oder Karte auf der Anzeigenseite („${String(bleibt.find((h) => FINANZ.test(h) || /konto|karte/i.test(h))).slice(0, 60)}“)`);
+}
+// 02.12.2026 (E-542, Nachtrag): Kein Seitentext endet im Leeren. Bausteine, die einen festen Satz zerschneiden (split, slice, indexOf),
+// lieferten nach dem Texttausch still eine leere Zeichenkette — zwei Seiten je Sprache trugen einen Absatz mit Leerzeichen am Ende.
+{
+  const texte = (x: unknown, aus: string[] = []): string[] => {
+    if (typeof x === "string") aus.push(x);
+    else if (Array.isArray(x)) for (const y of x) texte(y, aus);
+    // schluss: der erste Teil der zweifarbigen Überschrift endet mit Absicht auf ein Leerzeichen.
+    else if (x && typeof x === "object") for (const [k, v] of Object.entries(x)) if (k !== "schluss") texte(v, aus);
+    return aus;
+  };
+  for (const s of [...GLOBAL_SEITEN, ...GLOBAL_SEITEN_EN, ...LANDINGPAGES] as { pfad: string }[]) {
+    const kaputt = texte(s).find((t) => /undefined|\$\{|\S {2,}\S/.test(t) || t !== t.trim());
+    ok(!kaputt, `${s.pfad}: leerer oder zerschnittener Baustein — „…${String(kaputt).slice(-70)}“`);
+  }
+}
 
 // ═══ 6: PRIVATPERSONEN ═══════════════════════════════════════════════════════
 abschnitt("Privatpersonen");
@@ -304,6 +328,11 @@ for (const [pfad, e] of Object.entries(tabelle) as [string, any][]) {
     const fremd = links(html).filter((h) => !erlaubt.test(h));
     ok(html.includes('<nav aria-label="FIAON Global">') && fremd.length === 0, `Vorab-HTML ${pfad}?bereich=business: Business-Rahmen fehlt oder Links in die Privatwelt (${fremd.slice(0, 4).join(", ")})`);
   }
+  // E-542 (Gesamtprüfung, 02.12.2026): Die Ersatzschrift des hellen Vorab-Texts stand kurz in client/index.html und ging damit auf jede
+  // Seite. Sie gehört nur auf Business-Seiten mit Vorab-Text — /start und die Privat-Seiten bleiben Byte für Byte, wie sie sind.
+  ok(["/", "/en", "/business/delaware"].every((p) => (seitenHtml(p) ?? "").split("Newsreader Ersatz").length === 5)
+    && ["/start", "/privat", "/privatkunden", "/kontakt", "/impressum", "/business/mustervertrag"].every((p) => !(seitenHtml(p) ?? "Newsreader Ersatz").includes("Newsreader Ersatz")),
+    "Vorab-HTML: die Ersatzschrift steht auf einer Privat-Seite oder fehlt auf einer Business-Seite (vorabErsatzschrift in fiaon-seiten-seo.ts)");
   ok((seitenHtml("/impressum") ?? "").includes('aria-label="Hauptnavigation"'), "Vorab-HTML /impressum ohne ?bereich: der Rahmen der Privatkunden fehlt");
   const routen = fs.readFileSync(path.join(WURZEL, "server/routes.ts"), "utf8");
   ok(routen.indexOf("seitenHtml(req.path, { bereich: 'business' })") > -1 && routen.indexOf("seitenHtml(req.path, { bereich: 'business' })") < routen.lastIndexOf("seitenHtml(req.path"), "routes.ts: der Business-Vorrenderer für ?bereich=business fehlt oder steht hinter dem allgemeinen");
@@ -341,7 +370,9 @@ for (const [pfad, sp] of [["/", "de"], ["/en", "en"]] as const) {
     `FAQ-Markup ${pfad}: ${sichtbar.length} sichtbare Fragen, ${markup.length} im Markup oder Wortlaut weicht ab — npx tsx scripts/seo-fragen-erzeugen.ts`);
 }
 ok(GLOBAL_WOERTER.de.fragen.length === GLOBAL_WOERTER.en.fragen.length, "/business: deutsche und englische Fragen verschieden viele");
-// Preis und Kapitalrahmen im ersten Bildschirm, der Titel nennt den Einstiegspreis aus dem Katalog.
+// Preis und Kapitalrahmen im Kopf-Teil der Seite (vor #leistungen), der Titel nennt den Einstiegspreis aus dem Katalog.
+// E-542 (01.12.2026): Seit dem Hero „Die Überfahrt“ steht der Preis nicht mehr im ersten Bild, sondern im zweiten Akt (Rückseite
+// der Urkunde); der Kapitalrahmen steht in „Auf einen Blick“ direkt danach — beide weiter vor #leistungen.
 const hubSeite = fs.readFileSync(path.join(WURZEL, "client/src/pages/site/business.tsx"), "utf8");
 // E-509 (12.11.2026): EIN Produkt — im Kopf stehen der Kapitalrahmen des Reglers und der eine Preis aus der einen Quelle.
 // (Vorher: globalKapitalSpanne(s) und abPreis = Einstiegspreis des Pakets Global Struktur.)
@@ -483,8 +514,9 @@ abschnitt("Kapital auch in Europa (GLOBAL_KAPITAL_FREI)");
   }
   // Die Hauptseite liest die Quelle: am Kapitalrahmen im Kopf (mit Fußnote) und unter den Pakettafeln.
   const kopf = hubSeite.slice(0, hubSeite.indexOf('id="leistungen"'));
-  // 29.10.2026: Seit der Glas-Bühne (E-442, 27.10.) gibt /business den Hinweis als Eigenschaft an HeroGlas weiter
-  // (kapitalFrei: frei.kurz, fussnote: `${frei.satz} ${frei.steuer}`) — beide Schreibweisen zählen.
+  // 29.10.2026: Seit der Glas-Bühne (E-442, 27.10.) gibt /business den Hinweis als Eigenschaft weiter — seit E-542 an
+  // „Auf einen Blick“ (AufEinenBlick, vorher HeroGlas): kapitalFrei: frei.kurz, fussnote: `${frei.satz} ${frei.steuer}`.
+  // Beide Schreibweisen zählen.
   const kurzImKopf = /\{frei\.kurz\}/.test(kopf) || /kapitalFrei: frei\.kurz\b/.test(kopf);
   const fussImKopf = /\{frei\.satz\} \{frei\.steuer\}/.test(kopf) || /fussnote: `\$\{frei\.satz\} \$\{frei\.steuer\}`/.test(kopf);
   ok(/GLOBAL_KAPITAL_FREI\[s\]/.test(hubSeite) && kurzImKopf && fussImKopf, "/business: der Hinweis am Kapitalrahmen oder seine Fußnote (GLOBAL_KAPITAL_FREI) fehlt im Kopf");

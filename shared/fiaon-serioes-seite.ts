@@ -103,7 +103,7 @@ const de: GlobalSeite = {
       karten: [
         { tag: "Register", titel: "Registereintrag prüfen", text: `Companies House · Nr. ${F.companyNo} — öffentlich einsehbar, ohne Anmeldung.`, pfad: COMPANIES_HOUSE_URL },
         { tag: "Pflichtangaben", titel: "Impressum", text: `Alle Pflichtangaben der ${F.name}.`, pfad: "/impressum?bereich=business" },
-        { tag: "Überblick", titel: "Auf einen Blick", text: "Was geschieht, was es kostet, was Sie selbst tun und was gilt, wenn etwas ausbleibt.", pfad: "/#auf-einen-blick" },
+        { tag: "Überblick", titel: "Auf einen Blick", text: "Was geschieht, was es kostet, was Sie selbst tun und ob es eine Erstattung gibt.", pfad: "/#auf-einen-blick" },
         { tag: "Privatkunden", titel: "FIAON für Privatkunden", text: "Bonität, Konto und Karte: Laufzeit, Monatsentgelt und Ablauf stehen auf einer eigenen Seite.", pfad: "/fiaon-erfahrungen" },
       ],
     },
@@ -137,13 +137,13 @@ const de: GlobalSeite = {
       ],
     },
     {
-      typ: "karten", id: "was", h2: "Was FIAON Global ist — und was nicht", spalten: 2,
-      lead: `${weitererSatz("POSITIONIERUNG")} Wir gründen, bereiten vor und begleiten. Die Anträge stellen Sie selbst. Es entscheiden Behörden und Institute.`,
+      typ: "karten", id: "was", h2: "Was FIAON Global für Sie tut", spalten: 2,
+      lead: `${weitererSatz("POSITIONIERUNG")} Wir gründen, bereiten vor und begleiten. Die Anträge bei den Instituten stellen Sie selbst.`,
       karten: [
-        { titel: "Keine Bank", text: `FIAON führt keine Konten und gibt keine Karten aus. ${beleg("keinZugriff")} Über Konto, Karte und Finanzierung entscheidet das jeweilige Institut.` },
-        { titel: "Kein Kreditvermittler", text: `${S8.de[1]} ${satz("S9")} ${satz("S1")}` },
-        { titel: "Kein Steuermodell", text: `${satz("S10")} Die Gründung melden Sie dem Finanzamt Ihres Wohnsitzlandes, in Deutschland nach § 138 AO.` },
-        { titel: "Keine Kanzlei", text: `FIAON koordiniert Ihr Mandat. ${S8.de[2]} ${HONORARE_DER_PARTNER.de}` },
+        { titel: "Ihr Konto", text: `Ihr Konto führt das Institut, Ihre Karte gibt der Herausgeber aus. ${beleg("keinZugriff")}` },
+        { titel: "Ihre Finanzierung", text: `${S8.de[1]} ${satz("S9")} ${satz("S1")}` },
+        { titel: "Ihre Steuern", text: `${satz("S10")} Die Gründung melden Sie dem Finanzamt Ihres Wohnsitzlandes, in Deutschland nach § 138 AO.` },
+        { titel: "Recht und Steuern", text: `FIAON koordiniert Ihr Mandat. ${S8.de[2]} ${HONORARE_DER_PARTNER.de}` },
       ],
     },
     { typ: "hinweis", id: "wissen", h2: "Was Sie wissen müssen", punkte: [...GLOBAL_PFLICHTHINWEIS.de] },
@@ -173,7 +173,7 @@ const de: GlobalSeite = {
     {
       typ: "text", id: "kontakt", h2: "So erreichen Sie uns",
       absaetze: [
-        `Telefonisch werktags unter ${F.telefon} (Deutsch und Englisch) und per E-Mail an ${F.email}. Das Erstgespräch dauert dreißig Minuten, ist kostenfrei und ohne Verpflichtung. Danach begleitet ein fester Ansprechpartner Ihr Mandat.`,
+        `Telefonisch werktags unter ${F.telefon} (Deutsch und Englisch) und per E-Mail an ${F.email}. Das Erstgespräch dauert dreißig Minuten und ist kostenfrei. Danach begleitet ein fester Ansprechpartner Ihr Mandat.`,
         `Als Klient sehen Sie in Ihrem Portal, welcher Schritt läuft und was als Nächstes folgt. Post: ${F.name}, ${F.strasse}, ${F.ortZeile}, ${F.land}.`,
       ],
     },
@@ -191,16 +191,16 @@ const de: GlobalSeite = {
     { f: "Wer steht hinter FIAON Global?", a: `Die ${F.name} mit Sitz in ${F.strasse}, ${F.ortZeile}, eingetragen im Companies House unter Nr. ${F.companyNo}. Geschäftsführer ist der Gründer ${F.director}. Den Eintrag können Sie ohne Anmeldung einsehen; alle Pflichtangaben stehen im Impressum. Ihr Vertragspartner ist in jedem Fall die ${F.name}. ${ROLLEN.de}` },
     { f: "Wohin zahle ich, und woran erkenne ich eine echte Rechnung?", a: `Sie zahlen nur per Überweisung an ${BANK.empfaenger}; die Bankverbindung steht auf dieser Seite und auf jeder Rechnung, zusammen mit Ihrem Verwendungszweck. Für Zahlungen aus den Vereinigten Arabischen Emiraten nennen wir Ihnen auf Wunsch ein zweites Konto der ${BANK_AED.empfaenger} in ${BANK_AED.waehrung} (IBAN ${BANK_AED.ibanDisplay}). Andere Konten gibt es nicht. FIAON verlangt nie eine Zahlung per Gutschein, Kryptowährung, Bargeldtransfer oder auf ein privates Konto. Erhalten Sie eine solche Aufforderung im Namen von FIAON, zahlen Sie bitte nicht. Melden Sie sich bei ${F.email} oder unter ${F.telefon}.` },
     { f: "Was kostet FIAON Global, und verlängert sich etwas von selbst?", a: `${satz("S12")} ${saetzeVon(weitererSatz("ZAHLUNG"))[1]}` },
-    { f: "Ist FIAON eine Bank oder ein Kreditvermittler?", a: `Nein. ${S8.de[0]} ${S8.de[1]} ${satz("S2")} ${satz("S9")} ${satz("S1")}` },
+    { f: "Ist FIAON eine Bank oder ein Kreditvermittler?", a: `Nein. ${S8.de[0]} ${S8.de[1]} ${satz("S1")}` },
     { f: "Spare ich mit einer US-Gesellschaft Steuern?", a: `Nein. ${satz("S10")} Die Gründung melden Sie dem Finanzamt Ihres Wohnsitzlandes, in Deutschland nach § 138 AO. ${S8.de[2]}` },
-    { f: "Was gilt, wenn die Finanzierung ausbleibt?", a: GZ.de.text },
+    { f: "Gibt es eine Erstattung?", a: `Ja. ${GZ.de.text}` },
     { f: "Was passiert mit meinen Unterlagen?", a: `Sie laden sie in Ihrem Portal hoch. ${beleg("daten")} Wir geben sie nur weiter, soweit Ihr Mandat es erfordert. Empfänger sind die US-Behörden, bei denen wir einreichen, der Registered Agent und Partner, deren Leistung Ihr Vertrag vorsieht. An Institute und Kartenherausgeber gehen sie nur, soweit Sie uns damit beauftragen, an Werbenetzwerke nie. Auskunft, Berichtigung und Löschung nach der DSGVO können Sie jederzeit verlangen.` },
     { f: "Wie arbeite ich als Steuerberater, Anwalt oder Finanzierer mit FIAON zusammen?", a: `Über eine schriftliche Vereinbarung, die vor dem Beginn feststeht. Wer als Tippgeber oder Kooperationspartner vergütet wird, erhält eine Gutschrift mit Monatsbericht. Anwälte und Steuerberater erhalten für das Zuführen von Mandanten keine Vergütung und keinen sonstigen Vorteil (§ 49b Abs. 3 BRAO, § 9 StBerG). Wirken sie an den Leistungen eines Vertrags mit, trägt FIAON ihre Honorare dafür. Schreiben Sie uns an ${F.email}.` },
     { f: "Warum finde ich Warnungen oder Erfahrungsberichte, die nicht zu FIAON passen?", a: `Weil es Unternehmen mit ähnlich klingenden Namen gibt. FIAON schreibt sich F-I-A-O-N, die Internetadresse ist fiaon.com, Vertragspartner ist die ${F.name} in London. Warnlisten von Aufsichtsbehörden und Verbraucherportalen nennen Anbieter mit Namen und Anschrift. Prüfen Sie beides genau, und fragen Sie uns direkt, wenn etwas nicht zusammenpasst.` },
   ],
   weiter: ["/business/was-ist-fiaon-global", "/business/erfahrungen", "/business/referenzen", "/business/presse", "/business/kosten", "/business/fragen"],
   quellen: QUELLEN_DE,
-  schluss: { a: "Prüfen Sie uns. ", b: "Dann sprechen wir.", text: "Dreißig Minuten, kostenfrei und ohne Verpflichtung — mit Ihrem festen Ansprechpartner." },
+  schluss: { a: "Prüfen Sie uns. ", b: "Dann sprechen wir.", text: "Dreißig Minuten, kostenfrei — mit Ihrem festen Ansprechpartner." },
   prio: 0.8,
 };
 
@@ -233,7 +233,7 @@ const en: GlobalSeite = {
       karten: [
         { tag: "Register", titel: "Check the register entry", text: `Companies House · company number ${F.companyNo} — open to the public, no account needed.`, pfad: COMPANIES_HOUSE_URL },
         { tag: "Statutory details", titel: "Legal notice", text: `All statutory details of ${F.name}.`, pfad: "/impressum?bereich=business" },
-        { tag: "Overview", titel: "At a glance", text: "What happens, what it costs, what you do yourself and what applies if something does not come about.", pfad: "/en#auf-einen-blick" },
+        { tag: "Overview", titel: "At a glance", text: "What happens, what it costs, what you do yourself and whether there is a refund.", pfad: "/en#auf-einen-blick" },
         { tag: "Personal clients", titel: "FIAON for personal clients", text: "Credit standing, account and card: term, monthly fee and process are set out on a separate page.", pfad: "/en/how-fiaon-works" },
       ],
     },
@@ -266,13 +266,13 @@ const en: GlobalSeite = {
       ],
     },
     {
-      typ: "karten", id: "was", h2: "What FIAON Global is — and what it is not", spalten: 2,
-      lead: `${weitererSatz("POSITIONIERUNG", "en")} We form, prepare and support. You submit the applications yourself. Authorities and institutions decide.`,
+      typ: "karten", id: "was", h2: "What FIAON Global does for you", spalten: 2,
+      lead: `${weitererSatz("POSITIONIERUNG", "en")} We form, prepare and support. You submit the applications to the institutions yourself.`,
       karten: [
-        { titel: "Not a bank", text: `FIAON holds no accounts and issues no cards. ${beleg("keinZugriff", "en")} Decisions on accounts, cards and financing rest with the institution concerned.` },
-        { titel: "Does not broker loans", text: `${S8.en[1]} ${satz("S9", "en")} ${satz("S1", "en")}` },
-        { titel: "Not a tax scheme", text: `${satz("S10", "en")} You report the formation to the tax office in your country of residence, in Germany under section 138 AO.` },
-        { titel: "Not a law firm", text: `FIAON coordinates your engagement. ${S8.en[2]} ${HONORARE_DER_PARTNER.en}` },
+        { titel: "Your account", text: `Accounts are held and cards issued by the institutions. ${beleg("keinZugriff", "en")}` },
+        { titel: "Your financing", text: `${S8.en[1]} ${satz("S9", "en")} ${satz("S1", "en")}` },
+        { titel: "Your taxes", text: `${satz("S10", "en")} You report the formation to the tax office in your country of residence, in Germany under section 138 AO.` },
+        { titel: "Legal and tax", text: `FIAON coordinates your engagement. ${S8.en[2]} ${HONORARE_DER_PARTNER.en}` },
       ],
     },
     { typ: "hinweis", id: "wissen", h2: "What you need to know", punkte: [...GLOBAL_PFLICHTHINWEIS.en] },
@@ -302,7 +302,7 @@ const en: GlobalSeite = {
     {
       typ: "text", id: "kontakt", h2: "How to reach us",
       absaetze: [
-        `By telephone on weekdays on ${F.telefon} (German and English) and by email to ${F.email}. The initial call takes thirty minutes, is free of charge and without obligation. After that, one dedicated contact leads your engagement.`,
+        `By telephone on weekdays on ${F.telefon} (German and English) and by email to ${F.email}. The initial call takes thirty minutes and is free of charge. After that, one dedicated contact leads your engagement.`,
         `As a client, you can see in your portal which step is under way and what follows next. Post: ${F.name}, ${F.strasse}, ${F.ortZeile}, ${F.land}.`,
       ],
     },
@@ -320,9 +320,9 @@ const en: GlobalSeite = {
     { f: "Who is behind FIAON Global?", a: `${F.name}, with its registered office at ${F.strasse}, ${F.ortZeile}, registered in England and Wales under company number ${F.companyNo}. The Director is the founder, ${F.director}. You can view the entry without an account; all statutory details are in the legal notice. Your contracting party is always ${F.name}. ${ROLLEN.en}` },
     { f: "Where do I pay, and how do I recognise a genuine invoice?", a: `You pay by bank transfer only, to ${BANK.empfaenger}; the account details are on this page and on every invoice, together with your payment reference. For payments from the United Arab Emirates, we give you a second account of ${BANK_AED.empfaenger} in ${BANK_AED.waehrung} on request (IBAN ${BANK_AED.ibanDisplay}). There are no other accounts. FIAON never asks for payment by voucher, cryptocurrency, cash transfer or into a private account. If such a request reaches you in FIAON’s name, please do not pay. Contact ${F.email} or ${F.telefon}.` },
     { f: "What does FIAON Global cost, and does anything renew automatically?", a: `${satz("S12", "en")} ${saetzeVon(weitererSatz("ZAHLUNG", "en"))[1]}` },
-    { f: "Is FIAON a bank, or does it broker loans?", a: `No. ${S8.en[0]} ${S8.en[1]} ${satz("S2", "en")} ${satz("S9", "en")} ${satz("S1", "en")}` },
+    { f: "Is FIAON a bank, or does it broker loans?", a: `No. ${S8.en[0]} ${S8.en[1]} ${satz("S1", "en")}` },
     { f: "Does a US company save me tax?", a: `No. ${satz("S10", "en")} You report the formation to the tax office in your country of residence, in Germany under section 138 AO. ${S8.en[2]}` },
-    { f: "What applies if the financing does not arrive?", a: GZ.en.text },
+    { f: "Is there a refund?", a: `Yes. ${GZ.en.text}` },
     { f: "What happens to my documents?", a: `You upload them in your portal. ${beleg("daten", "en")} We pass them on only where your engagement requires it. The recipients are the US authorities with which we file, the registered agent and partners whose services your agreement provides for. They go to institutions and card issuers only where you instruct us to do so, and never to advertising networks. You may request access, correction and erasure under the GDPR at any time.` },
     { f: "How do I work with FIAON as a tax adviser, lawyer or financier?", a: `Through a written agreement that is fixed before we begin. Anyone remunerated as an introducer or cooperation partner receives a credit note with a monthly report. Lawyers and tax advisers receive no fee or other benefit for introducing clients (section 49b(3) BRAO, section 9 StBerG). Where they contribute to the services in an agreement, FIAON bears their fees for those services. Write to us at ${F.email}.` },
     { f: "Why do I find warnings or reviews that do not fit FIAON?", a: `Because there are companies with similar-sounding names. FIAON is spelt F-I-A-O-N, the web address is fiaon.com, and the contracting party is ${F.name} in London. Warning lists from regulators and consumer portals name providers with their name and address. Check both carefully, and ask us directly if something does not add up.` },
@@ -335,7 +335,7 @@ const en: GlobalSeite = {
     { titel: "Section 138 Fiscal Code (AO) — reporting foreign holdings", url: "https://www.gesetze-im-internet.de/ao_1977/__138.html" },
     { titel: "General Data Protection Regulation (GDPR), Articles 15 to 17", url: "https://eur-lex.europa.eu/eli/reg/2016/679/oj" },
   ],
-  schluss: { a: "Check us. ", b: "Then let us talk.", text: "Thirty minutes, free of charge and without obligation — with your dedicated contact." },
+  schluss: { a: "Check us. ", b: "Then let us talk.", text: "Thirty minutes, free of charge — with your dedicated contact." },
   prio: 0.7,
 };
 

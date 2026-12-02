@@ -32,9 +32,9 @@
 //   Seitentexte). Bitte so lassen: hier nie eine Seitendatei, den Vertragsmotor oder fiaon-global-verkauf.ts
 //   einbinden.
 //
-// WORTGRENZEN (Leitfaden, Leitplanken 1 bis 10): keine Zusage zu Konto, Karte oder Finanzierung — darüber
-// entscheidet das jeweilige Institut; nie „garantiert“, kein „bis zu“, keine Zinszahl, kein Bankname, kein
-// Steuerversprechen. FIAON ist keine Kanzlei und vergibt und vermittelt keine Kredite. Österreich: kein Wort zu
+// WORTGRENZEN (Leitfaden, Leitplanken 1 bis 10): Konto, Karte und Finanzierung nie zusagen — seit E-542 (01.12.2026)
+// sagen die Sätze, was wir tun („Wir bereiten jeden Antrag bei Instituten vollständig vor; Sie stellen ihn selbst.“), kein „X entscheidet“;
+// nie „garantiert“, kein „bis zu“, keine Zinszahl, kein Bankname, kein Steuerversprechen. FIAON ist keine Kanzlei und vergibt und vermittelt keine Kredite. Österreich: kein Wort zu
 // Konto, Karte, Finanzierung, kein Honorar-Betrag, nicht das Wort „Unternehmensberatung“.
 // ═══════════════════════════════════════════════════════════════════════════
 import { FIAON_FIRMA } from "./fiaon-firma";
@@ -114,28 +114,28 @@ export interface FesterSatz {
 export const FESTE_SAETZE: Readonly<Record<SatzNr, FesterSatz>> = {
   S1: {
     wofuer: "Institut und Finanzierung — steht in jedem Block, der von Finanzierung handelt",
-    de: "Über die Finanzierung entscheidet das finanzierende Institut.",
-    en: "All financing decisions rest with the lender.",
+    de: "Wir begleiten Ihre Gesellschaft auf dem Weg zur Finanzierung.",
+    en: "We support your company on its way to financing.",
   },
   S2: {
     wofuer: "Anträge, Konto und Karte",
-    de: "Die Anträge stellen Sie selbst; wir bereiten sie vollständig vor. Über Konto, Karte und Rahmen entscheidet das jeweilige Institut.",
-    en: "You submit each application yourself; we prepare it in full. Each institution makes its own decision on accounts, cards and limits.",
+    de: "Wir bereiten jeden Antrag bei Instituten vollständig vor; Sie stellen ihn selbst. Jede Unterlage legen wir Ihnen unterschriftsreif vor.",
+    en: "We prepare every application to an institution in full; you submit it yourself. We present every document ready for your signature.",
   },
   S3: {
     wofuer: "Behörden: Eintragung und Steuernummern",
-    de: "Über die Eintragung entscheidet der Bundesstaat, über EIN und ITIN die US-Steuerbehörde.",
-    en: "Registration is decided by the state; the EIN and the ITIN by the US tax authority.",
+    de: "Sie wählen den Bundesstaat. Wir gründen Ihre Gesellschaft, melden sie an und beantragen die EIN — nach unserem ITIN-Check auch Ihre ITIN.",
+    en: "You choose the state. We form your company, file it with the state and apply for the EIN — and, following our ITIN check, your ITIN.",
   },
   S4: {
     wofuer: "Kreditkarten auf Wunsch",
-    de: "Auf Wunsch bereiten wir auch Ihre Kreditkartenanträge vor — ohne zusätzliches Honorar von FIAON. Über jede Karte entscheidet der Herausgeber.",
-    en: "On request, we also prepare your credit card applications — at no additional fee from FIAON. Each card issuer makes its own decision.",
+    de: "Auf Wunsch bereiten wir auch Ihre Kreditkartenanträge vor — ohne zusätzliches Honorar von FIAON.",
+    en: "On request, we also prepare your credit card applications — at no additional fee from FIAON.",
   },
   "S5-B": {
     wofuer: "Finanzierung — die Fassung, die heute gilt (solange V1 offen ist)",
-    de: "Wir bereiten jeden Antrag für die Finanzierung im gewählten Kapitalrahmen vollständig vor und begleiten Ihre Gesellschaft bis zur Entscheidung des finanzierenden Instituts. Vor Beginn unserer Arbeit stellen wir Ihre Identität fest und gleichen Ihre Angaben mit den Sanktionslisten ab. Was FIAON für Ihre Finanzierung einbringt, steht verbindlich in Ihrem persönlichen Angebot.",
-    en: "We prepare every application for financing within the funding target you have chosen and support your company through to the lender’s decision. Before work begins, we verify your identity and screen your details against the applicable sanctions lists. What FIAON contributes to your financing is set out in your personal proposal and forms part of your agreement.",
+    de: "Wir bereiten jeden Antrag für die Finanzierung im gewählten Kapitalrahmen vollständig vor und begleiten Ihre Gesellschaft auf dem Weg zur Finanzierung. Vor Beginn unserer Arbeit stellen wir Ihre Identität fest und gleichen Ihre Angaben mit den Sanktionslisten ab. Was FIAON für Ihre Finanzierung einbringt, steht verbindlich in Ihrem persönlichen Angebot.",
+    en: "We prepare every application for financing within the funding target you have chosen and support your company on its way to financing. Before work begins, we verify your identity and screen your details against the applicable sanctions lists. What FIAON contributes to your financing is set out in your personal proposal and forms part of your agreement.",
   },
   "S5-C": {
     wofuer: "Zeile im Honorarblatt des Honorarrechners",
@@ -144,33 +144,33 @@ export const FESTE_SAETZE: Readonly<Record<SatzNr, FesterSatz>> = {
   },
   S6: {
     wofuer: "Umschuldung und Aufstockung — ein Vorgehen, kein Ergebnis",
-    de: "Ab dem achtzehnten Monat prüfen wir mit Ihnen, ob eine Umschuldung die Finanzierungskosten senken oder eine Aufstockung Ihren Spielraum für Investitionen erweitern kann. Voraussetzung ist die laufende Jahresbetreuung. Ob und zu welchen Bedingungen, entscheidet das jeweilige Institut.",
-    en: "From the eighteenth month, we review with you whether refinancing could reduce your financing costs or an increase could widen your scope for investment. This requires annual administration to be in place. Whether, and on what terms, is for the lender concerned to decide.",
+    de: "Ab dem achtzehnten Monat prüfen wir mit Ihnen, ob eine Umschuldung die Finanzierungskosten senken oder eine Aufstockung Ihren Spielraum für Investitionen erweitern kann. Das gehört zur Jahresbetreuung, die Sie ab dem zweiten Jahr beauftragen können.",
+    en: "From the eighteenth month, we review with you whether refinancing could reduce your financing costs or an increase could widen your scope for investment. This forms part of annual administration, which is available on request from the second year.",
   },
   S7: {
     wofuer: "Geld zurück, Kurz-Form — auf jeder Seite verwendbar, die von Finanzierung handelt (ohne das Hauptwort)",
-    de: "Kommt die Auszahlung Ihrer Finanzierung nicht binnen acht Wochen ab Ihrem Auftrag, erstatten wir Ihnen alles, was Sie an uns gezahlt haben. Die Bedingungen stehen in Ziffer 4 Ihres Vertrags; über die Finanzierung entscheidet das finanzierende Institut.",
-    en: "If the financing has not been disbursed within eight weeks of your engagement, we refund everything you have paid to us. The conditions are set out in clause 4 of your agreement; all financing decisions rest with the lender.",
+    de: "Kommt die Auszahlung Ihrer Finanzierung nicht binnen acht Wochen ab Ihrem Auftrag, erstatten wir Ihnen alles, was Sie an uns gezahlt haben. Die Bedingungen stehen in Ziffer 4 Ihres Vertrags.",
+    en: "If the financing has not been disbursed within eight weeks of your engagement, we refund everything you have paid to us. The conditions are set out in clause 4 of your agreement.",
   },
   S8: {
     wofuer: "Rolle — der Satz im Fuß jeder Seite",
-    de: "FIAON ist keine Bank und keine Kanzlei. FIAON vergibt und vermittelt keine Kredite. Recht und Steuern liegen bei Partner-Anwälten und US-Steuerberatern (CPA) aus unserem Partnernetz; sie arbeiten in eigener Verantwortung.",
-    en: "FIAON is neither a bank nor a law firm. FIAON does not lend and does not broker loans. Legal and tax matters rest with partner lawyers and US certified public accountants (CPAs) from our partner network, who act in their own professional capacity.",
+    de: `FIAON Global ist die Unternehmensberatung der ${FIRMA}, London — keine Bank und keine Kanzlei. Wir gründen Ihre Gesellschaft und bereiten Ihre Anträge vor; Kredite vergeben und vermitteln wir nicht. Recht und Steuern liegen bei Partner-Anwälten und US-Steuerberatern (CPA) mit eigener Zulassung.`,
+    en: `FIAON Global is the business consultancy of ${FIRMA}, London — neither a bank nor a law firm. We form your company and prepare your applications; we neither lend nor broker loans. Legal and tax matters rest with independently licensed partner lawyers and US certified public accountants (CPAs).`,
   },
   "S8-AT": {
     wofuer: "Rolle — der Satz im Fuß der Österreich-Seite",
-    de: "FIAON ist keine Bank und keine Kanzlei. Recht und Steuern liegen bei Partnern, die in eigener Verantwortung arbeiten.",
-    en: "FIAON is neither a bank nor a law firm. Legal and tax matters rest with partners acting in their own professional capacity.",
+    de: `FIAON Global ist ein Angebot der ${FIRMA}, London — keine Bank und keine Kanzlei. Recht und Steuern liegen bei Partnern mit eigener Zulassung.`,
+    en: `FIAON Global is offered by ${FIRMA}, London — neither a bank nor a law firm. Legal and tax matters rest with independently licensed partners.`,
   },
   S9: {
     wofuer: "Kapitalrahmen — steht immer im selben Blick wie die Zahl",
-    de: "Ein Kapitalrahmen ist ein Ziel, kein Versprechen. Sie wählen ihn selbst.",
-    en: "A funding target is a goal, not a promise. You choose it yourself.",
+    de: "Ihren Kapitalrahmen wählen Sie selbst — als Ziel Ihres Mandats.",
+    en: "You choose your own funding target.",
   },
   S10: {
     wofuer: "Steuern",
-    de: "Eine US-Gesellschaft ist kein Steuermodell. Ihre Steuerpflicht im Wohnsitzland bleibt bestehen.",
-    en: "A US company is not a tax scheme. Your tax liability in your country of residence remains.",
+    de: "Ihre Steuerpflicht im Wohnsitzland bleibt bestehen.",
+    en: "Your tax liability in your country of residence remains.",
   },
   S11: {
     wofuer: "Haftung bei Firmenkreditkarten",
@@ -194,8 +194,8 @@ export const FESTE_SAETZE: Readonly<Record<SatzNr, FesterSatz>> = {
   },
   S15: {
     wofuer: "Dauern — nur in der Tabelle der Ablaufseite und bei Erfahrungswerten",
-    de: "Wie lange ein Schritt dauert, bestimmen Behörden und Institute. Unsere Angaben dazu sind Erfahrungswerte, keine Fristen.",
-    en: "Authorities and institutions determine how long each step takes. Our timings are based on experience; they are not deadlines.",
+    de: "Die Zeiten zeigen, wie lange Behörden und Institute derzeit üblicherweise brauchen.",
+    en: "The timings show how long authorities and institutions typically take at present.",
   },
   S17: {
     wofuer: "Österreich — der eine Satz nach Schritt 1 und 2",
@@ -213,8 +213,8 @@ export const SAETZE_NICHT_FREIGEGEBEN = {
   "S5-A": {
     vorbehalt: "V1",
     wofuer: "Prüfung und Finanzierung — Zielfassung",
-    de: "Fällt unsere Prüfung (Due Diligence) positiv aus, begleiten wir Ihre Gesellschaft bis zur Finanzierung im gewählten Kapitalrahmen. Was FIAON dafür einbringt, steht verbindlich in Ihrem persönlichen Angebot. Über die Finanzierung entscheidet das finanzierende Institut.",
-    en: "Subject to satisfactory due diligence, we support your company through to financing within the funding target you have chosen. What FIAON contributes to that end is set out in your personal proposal and forms part of your agreement. All financing decisions rest with the lender.",
+    de: "Fällt unsere Prüfung (Due Diligence) positiv aus, begleiten wir Ihre Gesellschaft bis zur Finanzierung im gewählten Kapitalrahmen. Was FIAON dafür einbringt, steht verbindlich in Ihrem persönlichen Angebot.",
+    en: "Subject to satisfactory due diligence, we support your company through to financing within the funding target you have chosen. What FIAON contributes to that end is set out in your personal proposal and forms part of your agreement.",
   },
   /** Schritt 5 in der Zielfassung (Leitfaden 2.2 und 2.3) — Titel, Satz, Bedingung. */
   "SCHRITT-5": {
@@ -223,12 +223,12 @@ export const SAETZE_NICHT_FREIGEGEBEN = {
     de: {
       titel: "Prüfung und Finanzierung",
       satz: "Fällt unsere Prüfung (Due Diligence) positiv aus, begleiten wir Ihre Gesellschaft bis zur Finanzierung im gewählten Kapitalrahmen.",
-      bedingung: "Was FIAON dafür einbringt, steht verbindlich in Ihrem persönlichen Angebot. Über die Finanzierung entscheidet das finanzierende Institut; den Darlehensvertrag schließt Ihre Gesellschaft im eigenen Namen.",
+      bedingung: "Was FIAON dafür einbringt, steht verbindlich in Ihrem persönlichen Angebot. Den Darlehensvertrag schließt Ihre Gesellschaft im eigenen Namen.",
     },
     en: {
       titel: "Due diligence and financing",
       satz: "Subject to satisfactory due diligence, we support your company through to financing within the funding target you have chosen.",
-      bedingung: "What FIAON contributes to that end is set out in your personal proposal and forms part of your agreement. All financing decisions rest with the lender; your company enters into the loan agreement in its own name.",
+      bedingung: "What FIAON contributes to that end is set out in your personal proposal and forms part of your agreement. Your company enters into the loan agreement in its own name.",
     },
   },
   /** Platz 3 der Kurzfassung in vier Schritten (Leitfaden 2.5) — Zielfassung. */
@@ -237,11 +237,11 @@ export const SAETZE_NICHT_FREIGEGEBEN = {
     wofuer: "Kurzfassung, Platz 3 — Zielfassung",
     de: {
       titel: "Prüfung und Finanzierung",
-      text: "Fällt unsere Prüfung (Due Diligence) positiv aus, begleiten wir Ihre Gesellschaft bis zur Finanzierung im gewählten Kapitalrahmen. Über die Finanzierung entscheidet das finanzierende Institut.",
+      text: "Fällt unsere Prüfung (Due Diligence) positiv aus, begleiten wir Ihre Gesellschaft bis zur Finanzierung im gewählten Kapitalrahmen.",
     },
     en: {
       titel: "Due diligence and financing",
-      text: "Subject to satisfactory due diligence, we support your company through to financing within the funding target you have chosen. All financing decisions rest with the lender.",
+      text: "Subject to satisfactory due diligence, we support your company through to financing within the funding target you have chosen.",
     },
   },
   /** Die Zeile, die sagt, WAS geprüft wird (Leitfaden 2.6) — erst mit dem Prüfschritt. */
@@ -288,8 +288,8 @@ export const WEITERE_SAETZE: Readonly<Record<WeitererSatzNr, FesterSatz>> = {
   },
   POSITIONIERUNG: {
     wofuer: "Positionierung in einem Satz (1.1) — nicht auf der Österreich-Seite",
-    de: "FIAON Global ist die Unternehmensberatung, die Ihre US-Gesellschaft gründet, betreut und bis zur Entscheidung über ihre Finanzierung begleitet — in einem Mandat, mit klar benannten Zuständigkeiten.",
-    en: "FIAON Global is the business consultancy that forms and administers your US company and supports it through to the lender’s decision on its financing — under one engagement, with clear responsibilities.",
+    de: "FIAON Global ist die Unternehmensberatung, die Ihre US-Gesellschaft gründet, betreut und auf dem Weg zur Finanzierung begleitet — in einem Mandat, mit klar benannten Zuständigkeiten.",
+    en: "FIAON Global is the business consultancy that forms and administers your US company and supports it on its way to financing — under one engagement, with clear responsibilities.",
   },
   "POSITIONIERUNG-AT": {
     wofuer: "Positionierung auf der Österreich-Seite (1.1)",
@@ -298,13 +298,13 @@ export const WEITERE_SAETZE: Readonly<Record<WeitererSatzNr, FesterSatz>> = {
   },
   DEFINITION: {
     wofuer: "Definitionssatz für Datenblock und /llms.txt (9.4) — ohne Länder; Österreich wird getrennt geführt",
-    de: `FIAON Global ist die Unternehmensberatung der ${FIRMA} (London, Companies House Nr. ${REGISTER_NR}). Sie gründet US-Gesellschaften, übernimmt deren laufende Betreuung und begleitet sie bis zur Entscheidung über ihre Finanzierung. Über Konto, Karte und Finanzierung entscheidet das jeweilige Institut. FIAON ist keine Bank und keine Kanzlei und vermittelt keine Kredite.`,
-    en: `FIAON Global is the business consultancy of ${FIRMA} (London, registered in England and Wales, company number ${REGISTER_NR}). It forms US companies, administers them and supports them through to the lender’s decision on their financing. Decisions on accounts, cards and financing rest with the institution concerned. FIAON is neither a bank nor a law firm and does not broker loans.`,
+    de: `FIAON Global ist die Unternehmensberatung der ${FIRMA} (London, Companies House Nr. ${REGISTER_NR}). Sie gründet US-Gesellschaften, übernimmt deren laufende Betreuung und begleitet sie auf dem Weg zur Finanzierung. FIAON ist keine Bank, vergibt und vermittelt keine Kredite; Recht und Steuern liegen bei Partnern mit eigener Zulassung.`,
+    en: `FIAON Global is the business consultancy of ${FIRMA} (London, registered in England and Wales, company number ${REGISTER_NR}). It forms US companies, administers them and supports them on their way to financing. FIAON is not a bank and neither lends nor brokers loans; legal and tax matters rest with independently licensed partners.`,
   },
   ROLLEN: {
     wofuer: "Rollen-Satz zu den Partnern (5.11) — ersetzt „arbeiten auf Ihr Mandat“",
-    de: "Partner-Anwälte und US-Steuerberater (CPA) aus unserem Partnernetz arbeiten in eigener Verantwortung. Deren Honorare für die Leistungen Ihres Vertrags trägt FIAON.",
-    en: "Partner lawyers and US certified public accountants (CPAs) from our partner network act in their own professional capacity. FIAON bears their fees for the services in your agreement.",
+    de: "Partner-Anwälte und US-Steuerberater (CPA) aus unserem Partnernetz sind für Recht und US-Steuern Ihrer Gesellschaft zuständig, jeweils mit eigener Zulassung. Deren Honorare für die Leistungen Ihres Vertrags trägt FIAON.",
+    en: "Partner lawyers and US certified public accountants (CPAs) from our partner network are responsible for your company’s legal and US tax matters, each independently licensed. FIAON bears their fees for the services in your agreement.",
   },
   MIAMI: {
     wofuer: "Der Satz, der immer bei der Spanne des Kapitalrahmens steht (5.8)",
@@ -328,14 +328,14 @@ export const WEITERE_SAETZE: Readonly<Record<WeitererSatzNr, FesterSatz>> = {
   },
   "HONORAR-SCHLUSS": {
     wofuer: "Letzte Zeile der Honorarübersicht im Honorarrechner (8.4)",
-    de: "Alle Beträge sind Endpreise. Kommt es nicht zur Eintragung, entfällt das Erfolgshonorar.",
-    en: "All fees are stated in full; nothing is added. If the company is not registered, no success fee is payable.",
+    de: "Alle Beträge sind Endpreise. Das Erfolgshonorar wird erst mit der Eintragung Ihrer Gesellschaft fällig.",
+    en: "All fees are stated in full; nothing is added. The success fee falls due only on registration of your company.",
   },
   "KONTO-CH": {
     // Der englische Wortlaut steht nicht im Leitfaden; er ist aus dessen Wörtern gebaut (Schritt 2 und S2) und sagt weniger zu als S2.
     wofuer: "Schweiz-Seite: der eine Satz zu Konto und Karte im Fließtext (2.8, 5.12)",
-    de: "Wir stellen die Unterlagen Ihrer Gesellschaft für Ihre eigenen Anträge zusammen; es entscheidet das jeweilige Institut.",
-    en: "We assemble your company’s documents for your own applications; each institution makes its own decision.",
+    de: "Wir stellen die Unterlagen Ihrer Gesellschaft für Ihre eigenen Anträge vollständig zusammen.",
+    en: "We assemble your company’s documents in full for your own applications.",
   },
   "UNTERLAGEN-ZUERST": {
     wofuer: "Persönlicher Weg mit Prüfung der Unterlagen, etwa bei einer bestehenden Gesellschaft (2.6)",
@@ -414,13 +414,13 @@ export interface Schritt {
 const SCHRITT_5_HEUTE: Record<SatzSprache, Pick<Schritt, "titel" | "satz" | "bedingung">> = {
   de: {
     titel: "Finanzierung",
-    satz: "Wir bereiten jeden Antrag für die Finanzierung im gewählten Kapitalrahmen vollständig vor und begleiten Ihre Gesellschaft bis zur Entscheidung des finanzierenden Instituts.",
-    bedingung: "Vor Beginn unserer Arbeit stellen wir Ihre Identität fest und gleichen Ihre Angaben mit den Sanktionslisten ab (Ziffer 8 Ihres Vertrags). Was FIAON für Ihre Finanzierung einbringt, steht verbindlich in Ihrem persönlichen Angebot. Über die Finanzierung entscheidet das finanzierende Institut.",
+    satz: "Sie wählen Ihren Kapitalrahmen. Wir bereiten jeden Antrag für die Finanzierung vollständig vor und begleiten Ihre Gesellschaft auf dem Weg zur Finanzierung.",
+    bedingung: "Vor Beginn unserer Arbeit stellen wir Ihre Identität fest und gleichen Ihre Angaben mit den Sanktionslisten ab (Ziffer 8 Ihres Vertrags). Was FIAON für Ihre Finanzierung einbringt, steht verbindlich in Ihrem persönlichen Angebot.",
   },
   en: {
     titel: "Financing",
-    satz: "We prepare every application for financing within the funding target you have chosen and support your company through to the lender’s decision.",
-    bedingung: "Before work begins, we verify your identity and screen your details against the applicable sanctions lists (clause 8 of your agreement). What FIAON contributes to your financing is set out in your personal proposal and forms part of your agreement. All financing decisions rest with the lender.",
+    satz: "You choose your funding target. We prepare every application for financing in full and support your company on its way to financing.",
+    bedingung: "Before work begins, we verify your identity and screen your details against the applicable sanctions lists (clause 8 of your agreement). What FIAON contributes to your financing is set out in your personal proposal and forms part of your agreement.",
   },
 };
 /** Schritt 5: Titel, Satz und Bedingung in der Fassung, die der Schalter V1 vorgibt — heute immer „heute“. */
@@ -433,15 +433,15 @@ export const SECHS_SCHRITTE: Readonly<Record<SatzSprache, readonly Schritt[]>> =
       nr: 1,
       titel: "Gründung",
       kurz: "Gründung",
-      satz: "Wir gründen Ihre US-Gesellschaft (LLC) in Delaware, Florida oder Wyoming. Sie gehört allein Ihnen.",
-      bedingung: "Über die Eintragung entscheidet der Bundesstaat.",
-      ihrTeil: "Sie wählen den Namen und unterzeichnen online.",
+      satz: "Sie wählen den Bundesstaat: Delaware, Florida oder Wyoming. Wir gründen Ihre US-Gesellschaft (LLC); sie gehört allein Ihnen.",
+      bedingung: "FIAON erwirbt keine Anteile an Ihrer Gesellschaft.",
+      ihrTeil: "Sie wählen Bundesstaat und Namen und unterzeichnen online.",
       ihrErgebnis: "Die Anmeldung beim Bundesstaat, Staatsgebühr enthalten; nach der Eintragung die Gründungsunterlagen in Ihrem Portal.",
-      entscheidet: "der Bundesstaat",
+      entscheidet: "Bundesstaat und Name",
       werMachtWas: {
         fiaon: "meldet die Gesellschaft an, trägt die Staatsgebühr",
-        sie: "wählen den Namen, unterzeichnen online",
-        wennEsAusbleibt: "Kommt es nicht zur Eintragung, entfällt das Erfolgshonorar (Ziffer 6 Absatz 2).",
+        sie: "wählen Bundesstaat und Namen, unterzeichnen online",
+        wennEsAusbleibt: "Das Erfolgshonorar wird erst mit der Eintragung fällig (Ziffer 6 Absatz 2).",
       },
     },
     {
@@ -449,25 +449,25 @@ export const SECHS_SCHRITTE: Readonly<Record<SatzSprache, readonly Schritt[]>> =
       titel: "Unterlagen",
       kurz: "Unterlagen",
       satz: "Wir holen jede Unterlage ein: Gründungsunterlagen, Operating Agreement, Registered Agent, US-Geschäftsadresse und US-Telefonnummer. Die Steuernummer Ihrer Gesellschaft (EIN) beantragen wir, Ihre persönliche Steuernummer (ITIN) nach unserem ITIN-Check.",
-      bedingung: "Über EIN und ITIN entscheidet die US-Steuerbehörde. Die ITIN beantragen wir nur, wenn die Voraussetzungen vorliegen.",
+      bedingung: "Wir verfolgen jeden Antrag bis zum Bescheid der US-Steuerbehörde.",
       ihrTeil: "Sie laden Ihren Reisepass hoch und unterzeichnen die Unterlagen, die wir vorlegen.",
       ihrErgebnis: "Die vollständige Akte Ihrer Gesellschaft und Ihr Pflichtenkalender.",
-      entscheidet: "die US-Steuerbehörde",
+      entscheidet: "ITIN bei Bedarf",
       werMachtWas: {
         fiaon: "holt die Unterlagen ein, beantragt EIN und ITIN",
         sie: "reichen Reisepass und Angaben ein, unterzeichnen",
-        wennEsAusbleibt: "Liegen die Voraussetzungen für eine ITIN nicht vor, zeigen wir Ihnen die Wege ohne ITIN (Ziffer 2).",
+        wennEsAusbleibt: "Auch ohne ITIN zeigen wir Ihnen die Wege, die Ihnen offenstehen (Ziffer 2).",
       },
     },
     {
       nr: 3,
       titel: "Konten",
       kurz: "Konten",
-      satz: "Wir bereiten mit Ihnen die Eröffnung Ihrer privaten und geschäftlichen US-Konten vor und begleiten Sie bis zur Entscheidung des Instituts.",
-      bedingung: "Die Anträge stellen Sie selbst. Über jedes Konto entscheidet das jeweilige Institut. FIAON erhält keine Vollmacht über Ihr Konto.",
+      satz: "Wir bereiten mit Ihnen die Eröffnung Ihrer privaten und geschäftlichen US-Konten vor und begleiten Sie durch jeden Antrag.",
+      bedingung: "Die Anträge stellen Sie selbst. Ihr Konto führen allein Sie; FIAON erhält keine Vollmacht darüber.",
       ihrTeil: "Sie stellen jeden Antrag selbst.",
       ihrErgebnis: "Vollständig vorbereitete Kontoanträge.",
-      entscheidet: "das jeweilige Institut",
+      entscheidet: "Konten privat und für Ihre Gesellschaft",
       werMachtWas: {
         fiaon: "bereitet jeden Antrag vollständig vor, begleitet",
         sie: "stellen den Antrag selbst",
@@ -479,10 +479,10 @@ export const SECHS_SCHRITTE: Readonly<Record<SatzSprache, readonly Schritt[]>> =
       titel: "Kreditkarten auf Wunsch",
       kurz: "Karten",
       satz: "Auf Wunsch bereiten wir auch Ihre Kreditkartenanträge vor — privat und für Ihre Gesellschaft, ohne zusätzliches Honorar von FIAON.",
-      bedingung: "Über jede Karte und ihren Rahmen entscheidet der Herausgeber; seine Gebühren und Zinsen legt er selbst fest, und Sie tragen sie. Firmenkreditkarten setzen in der Regel die persönliche Haftung des Inhabers voraus.",
+      bedingung: "Gebühren und Zinsen legt jeder Herausgeber selbst fest; Sie tragen sie. Firmenkreditkarten setzen in der Regel die persönliche Haftung des Inhabers voraus.",
       ihrTeil: "Sie stellen jeden Antrag selbst.",
       ihrErgebnis: "Vollständig vorbereitete Kartenanträge.",
-      entscheidet: "der Kartenherausgeber",
+      entscheidet: "ob und welche Kreditkarten",
       werMachtWas: {
         fiaon: "bereitet jeden Antrag vor, ohne zusätzliches Honorar",
         sie: "stellen den Antrag selbst, haften in der Regel persönlich",
@@ -494,15 +494,15 @@ export const SECHS_SCHRITTE: Readonly<Record<SatzSprache, readonly Schritt[]>> =
       ...schritt5("de"),
       kurz: "Finanzierung",
       ihrTeil: "Sie wählen den Kapitalrahmen. Ihre Gesellschaft stellt den Antrag und entscheidet über jedes Angebot des Instituts.",
-      ihrErgebnis: "Vollständig vorbereitete Finanzierungsanträge und unsere Begleitung bis zur Entscheidung des Instituts.",
-      entscheidet: "das finanzierende Institut",
+      ihrErgebnis: "Vollständig vorbereitete Finanzierungsanträge und unsere Begleitung auf dem Weg zur Finanzierung.",
+      entscheidet: "Ihr Kapitalrahmen",
       werMachtWas: {
         fiaon: SAETZE_VORBEHALTE.V1 ? "prüft, bereitet die Anträge vor, begleitet" : "bereitet die Anträge vor, begleitet",
         sie: "wählen den Kapitalrahmen; Ihre Gesellschaft stellt den Antrag und entscheidet über jedes Angebot des Instituts",
         wennEsAusbleibt: "Kommt die Auszahlung nicht binnen acht Wochen ab Ihrem Auftrag, erstatten wir alles, was Sie an uns gezahlt haben (Ziffer 4).",
       },
       ausbleiben: {
-        titel: "Wenn die Finanzierung ausbleibt",
+        titel: "Geld zurück nach Ziffer 4",
         text: "Kommt die Auszahlung Ihrer Finanzierung nicht binnen acht Wochen ab Ihrem Auftrag, erstatten wir Ihnen alles, was Sie an uns gezahlt haben. Die Bedingungen stehen in Ziffer 4 Ihres Vertrags.",
       },
     },
@@ -511,14 +511,14 @@ export const SECHS_SCHRITTE: Readonly<Record<SatzSprache, readonly Schritt[]>> =
       titel: "Umschuldung und Aufstockung",
       kurz: "Umschuldung",
       satz: "Ab dem achtzehnten Monat prüfen wir mit Ihnen, ob eine Umschuldung die Finanzierungskosten senken oder eine Aufstockung Ihren Spielraum für Investitionen erweitern kann.",
-      bedingung: "Voraussetzung ist die laufende Jahresbetreuung. Ob und zu welchen Bedingungen, entscheidet das jeweilige Institut.",
+      bedingung: "Die Begleitung dabei gehört zur Jahresbetreuung, die Sie ab dem zweiten Jahr beauftragen können.",
       ihrTeil: "Sie entscheiden, ob Ihre Gesellschaft einen Antrag stellt.",
       ihrErgebnis: "Eine Entscheidungsgrundlage für Sie; auf Ihren Wunsch bereiten wir die Anträge vor.",
-      entscheidet: "das jeweilige Institut",
+      entscheidet: "ob Ihre Gesellschaft einen Antrag stellt",
       werMachtWas: {
         fiaon: "prüft mit Ihnen, bereitet auf Wunsch die Anträge vor",
         sie: "entscheiden; Ihre Gesellschaft stellt den Antrag",
-        wennEsAusbleibt: "Keine Zusage; es bleibt bei Ihrem bestehenden Darlehensvertrag.",
+        wennEsAusbleibt: "Solange Ihre Jahresbetreuung läuft, begleiten wir Ihre Gesellschaft dabei (Ziffer 4 Absatz 2).",
       },
     },
   ],
@@ -527,15 +527,15 @@ export const SECHS_SCHRITTE: Readonly<Record<SatzSprache, readonly Schritt[]>> =
       nr: 1,
       titel: "Formation",
       kurz: "Formation",
-      satz: "We form your US company (LLC) in Delaware, Florida or Wyoming. It belongs to you alone.",
-      bedingung: "Registration is decided by the state.",
-      ihrTeil: "You choose the name and sign online.",
+      satz: "You choose the state: Delaware, Florida or Wyoming. We form your US company (LLC); it belongs to you alone.",
+      bedingung: "FIAON acquires no interest in your company.",
+      ihrTeil: "You choose the state and the name and sign online.",
       ihrErgebnis: "The state filing, state fee included; once registered, the formation documents in your portal.",
-      entscheidet: "the state",
+      entscheidet: "the state and the name",
       werMachtWas: {
         fiaon: "files the company, pays the state fee",
-        sie: "choose the name, sign online",
-        wennEsAusbleibt: "If the company is not registered, no success fee is payable (clause 6(2)).",
+        sie: "choose the state and the name, sign online",
+        wennEsAusbleibt: "The success fee falls due only on registration (clause 6(2)).",
       },
     },
     {
@@ -543,25 +543,25 @@ export const SECHS_SCHRITTE: Readonly<Record<SatzSprache, readonly Schritt[]>> =
       titel: "Documents",
       kurz: "Documents",
       satz: "We assemble every document: formation documents, operating agreement, registered agent, US business address and US telephone number. We apply for your company’s tax identification number (EIN) and, following our ITIN check, for your personal number (ITIN).",
-      bedingung: "The US tax authority decides on both numbers. We apply for the ITIN only where the requirements are met.",
+      bedingung: "We follow each application through until the US tax authority issues its notice.",
       ihrTeil: "You upload your passport and sign the documents we present.",
       ihrErgebnis: "A complete company file and your compliance calendar.",
-      entscheidet: "the US tax authority",
+      entscheidet: "an ITIN where needed",
       werMachtWas: {
         fiaon: "assembles the documents, applies for EIN and ITIN",
         sie: "provide your passport and details, sign",
-        wennEsAusbleibt: "Where the requirements for an ITIN are not met, we show you the routes without an ITIN (clause 2).",
+        wennEsAusbleibt: "Without an ITIN, too, we show you the routes open to you (clause 2).",
       },
     },
     {
       nr: 3,
       titel: "Accounts",
       kurz: "Accounts",
-      satz: "Together with you, we prepare the opening of your personal and business US accounts and support you until each institution has decided.",
-      bedingung: "You submit every application yourself. Each institution makes its own decision. FIAON holds no authority over your account.",
+      satz: "Together with you, we prepare the opening of your personal and business US accounts and support you through each application.",
+      bedingung: "You submit every application yourself. Your account is yours alone; FIAON holds no authority over it.",
       ihrTeil: "You submit every application yourself.",
       ihrErgebnis: "Fully prepared account applications.",
-      entscheidet: "each institution",
+      entscheidet: "personal and business accounts",
       werMachtWas: {
         fiaon: "prepares every application in full, supports you",
         sie: "submit the application yourself",
@@ -573,10 +573,10 @@ export const SECHS_SCHRITTE: Readonly<Record<SatzSprache, readonly Schritt[]>> =
       titel: "Credit cards on request",
       kurz: "Cards",
       satz: "On request, we also prepare your personal and business credit card applications — at no additional fee from FIAON.",
-      bedingung: "Each card issuer decides on the card and its limit and sets its own charges and interest, which you bear. Business credit cards generally require a personal guarantee from the owner.",
+      bedingung: "Each card issuer sets its own charges and interest, which you bear. Business credit cards generally require a personal guarantee from the owner.",
       ihrTeil: "You submit every application yourself.",
       ihrErgebnis: "Fully prepared card applications.",
-      entscheidet: "the card issuer",
+      entscheidet: "whether, and which, credit cards",
       werMachtWas: {
         fiaon: "prepares every application, at no additional fee",
         sie: "submit the application yourself; a personal guarantee is generally required",
@@ -588,15 +588,15 @@ export const SECHS_SCHRITTE: Readonly<Record<SatzSprache, readonly Schritt[]>> =
       ...schritt5("en"),
       kurz: "Financing",
       ihrTeil: "You choose the funding target. Your company submits the application and decides on any financing offer from the lender.",
-      ihrErgebnis: "Fully prepared financing applications and our support through to the lender’s decision.",
-      entscheidet: "the lender",
+      ihrErgebnis: "Fully prepared financing applications and our support on the way to financing.",
+      entscheidet: "your funding target",
       werMachtWas: {
         fiaon: SAETZE_VORBEHALTE.V1 ? "reviews, prepares the applications, supports your company" : "prepares the applications, supports your company",
         sie: "choose the funding target; your company submits the application and decides on any financing offer",
         wennEsAusbleibt: "If the financing has not been disbursed within eight weeks of your engagement, we refund everything you have paid to us (clause 4).",
       },
       ausbleiben: {
-        titel: "If the financing does not arrive",
+        titel: "Money back under clause 4",
         text: "If the financing has not been disbursed within eight weeks of your engagement, we refund everything you have paid to us. The conditions are set out in clause 4 of your agreement.",
       },
     },
@@ -605,14 +605,14 @@ export const SECHS_SCHRITTE: Readonly<Record<SatzSprache, readonly Schritt[]>> =
       titel: "Refinancing and increase",
       kurz: "Refinancing",
       satz: "From the eighteenth month, we review with you whether refinancing could reduce your financing costs or an increase could widen your scope for investment.",
-      bedingung: "This requires annual administration to be in place. Whether, and on what terms, is for the lender concerned to decide.",
+      bedingung: "Our support with this forms part of annual administration, which is available on request from the second year.",
       ihrTeil: "You decide whether your company applies.",
       ihrErgebnis: "A basis for your decision; at your request we prepare the applications.",
-      entscheidet: "the lender concerned",
+      entscheidet: "whether your company applies",
       werMachtWas: {
         fiaon: "reviews with you, prepares the applications at your request",
         sie: "decide; your company submits the application",
-        wennEsAusbleibt: "No commitment; your existing loan agreement continues unchanged.",
+        wennEsAusbleibt: "While annual administration is in place, we support your company with this (clause 4(2)).",
       },
     },
   ],
@@ -629,17 +629,17 @@ export const SCHRITTE_KOPF: Readonly<Record<SatzSprache, {
 }>> = {
   de: {
     auge: "Ablauf",
-    h2: "Sechs Schritte. Jeder mit seiner Bedingung.",
-    lead: "Jeder Schritt hat einen Verantwortlichen, eine Bedingung und ein Ergebnis.",
-    teile: { satz: "Was wir tun", bedingung: "Bedingung", ihrTeil: "Ihr Teil", ihrErgebnis: "Ihr Ergebnis" },
-    spalten: { schritt: "Schritt", fiaon: "FIAON", sie: "Sie", entscheidet: "Es entscheidet", wennEsAusbleibt: "Wenn es ausbleibt" },
+    h2: "Sechs Schritte. Ein Ansprechpartner.",
+    lead: "Wir bereiten jeden Antrag vollständig vor — mit einem Menschen, der Ihr Vorhaben von Anfang an kennt.",
+    teile: { satz: "Was wir tun", bedingung: "Gut zu wissen", ihrTeil: "Ihr Teil", ihrErgebnis: "Ihr Ergebnis" },
+    spalten: { schritt: "Schritt", fiaon: "FIAON", sie: "Sie", entscheidet: "Ihre Wahl", wennEsAusbleibt: "Im Vertrag" },
   },
   en: {
     auge: "Process",
-    h2: "Six steps. Each with its condition.",
-    lead: "Each step has an owner, a condition and an outcome.",
-    teile: { satz: "What we do", bedingung: "Condition", ihrTeil: "Your part", ihrErgebnis: "Your outcome" },
-    spalten: { schritt: "Step", fiaon: "FIAON", sie: "You", entscheidet: "Decided by", wennEsAusbleibt: "If it does not come about" },
+    h2: "Six steps. One dedicated contact.",
+    lead: "We prepare every application in full — with one person who knows your plans from the outset.",
+    teile: { satz: "What we do", bedingung: "Worth knowing", ihrTeil: "Your part", ihrErgebnis: "Your outcome" },
+    spalten: { schritt: "Step", fiaon: "FIAON", sie: "You", entscheidet: "Your choice", wennEsAusbleibt: "In your agreement" },
   },
 };
 
@@ -649,23 +649,23 @@ export const SCHRITTE_KOPF: Readonly<Record<SatzSprache, {
 export interface KurzSchritt { nr: 1 | 2 | 3 | 4; titel: string; kurz: string; text: string }
 
 const KURZ_3_HEUTE: Record<SatzSprache, { titel: string; text: string }> = {
-  de: { titel: "Finanzierung", text: "Wir bereiten jeden Antrag vollständig vor und begleiten Ihre Gesellschaft bis zur Entscheidung des finanzierenden Instituts." },
-  en: { titel: "Financing", text: "We prepare every application in full and support your company through to the lender’s decision." },
+  de: { titel: "Finanzierung", text: "Sie wählen Ihren Kapitalrahmen. Wir bereiten jeden Antrag vollständig vor und begleiten Ihre Gesellschaft auf dem Weg zur Finanzierung." },
+  en: { titel: "Financing", text: "You choose your funding target. We prepare every application in full and support your company on its way to financing." },
 };
 const kurz3 = (s: SatzSprache): { titel: string; text: string } => (SAETZE_VORBEHALTE.V1 ? SAETZE_NICHT_FREIGEGEBEN["KURZ-3"][s] : KURZ_3_HEUTE[s]);
 
 export const VIER_SCHRITTE: Readonly<Record<SatzSprache, readonly KurzSchritt[]>> = {
   de: [
-    { nr: 1, titel: "Gründung und Unterlagen", kurz: "Gründung", text: "Wir gründen Ihre US-Gesellschaft, holen jede Unterlage ein und beantragen die Steuernummern. Über Eintragung und Nummern entscheiden Bundesstaat und US-Steuerbehörde." },
-    { nr: 2, titel: "Konten — Karten auf Wunsch", kurz: "Konten", text: "Wir bereiten Ihre Kontoanträge mit Ihnen vor, privat und für Ihre Gesellschaft. Auf Wunsch auch Ihre Kreditkartenanträge — ohne zusätzliches Honorar von FIAON. Die Anträge stellen Sie selbst; es entscheidet das jeweilige Institut." },
+    { nr: 1, titel: "Gründung und Unterlagen", kurz: "Gründung", text: "Sie wählen den Bundesstaat. Wir gründen Ihre US-Gesellschaft, holen jede Unterlage ein und beantragen die Steuernummern." },
+    { nr: 2, titel: "Konten — Karten auf Wunsch", kurz: "Konten", text: "Wir bereiten Ihre Kontoanträge mit Ihnen vor, privat und für Ihre Gesellschaft. Auf Wunsch auch Ihre Kreditkartenanträge — ohne zusätzliches Honorar von FIAON. Die Anträge stellen Sie selbst." },
     { nr: 3, ...kurz3("de"), kurz: "Finanzierung" },
-    { nr: 4, titel: "Umschuldung und Aufstockung", kurz: "Umschuldung", text: "Ab dem achtzehnten Monat prüfen wir mit Ihnen Umschuldung oder Aufstockung, sofern die Jahresbetreuung läuft. Ob und zu welchen Bedingungen, entscheidet das Institut." },
+    { nr: 4, titel: "Umschuldung und Aufstockung", kurz: "Umschuldung", text: "Mit Ihrer Jahresbetreuung prüfen wir ab dem achtzehnten Monat gemeinsam mit Ihnen, ob eine Umschuldung oder eine Aufstockung sinnvoll ist." },
   ],
   en: [
-    { nr: 1, titel: "Formation and documents", kurz: "Formation", text: "We form your US company, assemble every document and apply for the tax identification numbers. Registration and numbers are decided by the state and the US tax authority." },
-    { nr: 2, titel: "Accounts — cards on request", kurz: "Accounts", text: "We prepare your account applications with you, personal and business. On request, your credit card applications too — at no additional fee from FIAON. You submit the applications yourself; each institution decides." },
+    { nr: 1, titel: "Formation and documents", kurz: "Formation", text: "You choose the state. We form your US company, assemble every document and apply for the tax identification numbers." },
+    { nr: 2, titel: "Accounts — cards on request", kurz: "Accounts", text: "We prepare your account applications with you, personal and business. On request, your credit card applications too — at no additional fee from FIAON. You submit the applications yourself." },
     { nr: 3, ...kurz3("en"), kurz: "Financing" },
-    { nr: 4, titel: "Refinancing and increase", kurz: "Refinancing", text: "From the eighteenth month, with annual administration in place, we review with you whether refinancing or an increase is appropriate. Whether, and on what terms, is for the lender to decide." },
+    { nr: 4, titel: "Refinancing and increase", kurz: "Refinancing", text: "With your annual administration, we review with you from the eighteenth month whether refinancing or an increase makes sense." },
   ],
 };
 
@@ -793,13 +793,13 @@ export const BELEGE: Readonly<Record<BelegNr, FesterSatz>> = {
   },
   fuerWenNicht: {
     wofuer: "Fragen (weit oben) · Zielgruppen-Seiten",
-    de: "Für Vorhaben ohne tatsächliche Geschäftstätigkeit ist das Mandat nicht geeignet. Sind Sie unsicher, vereinbaren Sie ein Gespräch — wir sagen es Ihnen auch dann, wenn die Antwort ein Nein ist.",
-    en: "The engagement is not suited to ventures without genuine business activity. If you are unsure, arrange a call — we tell you so even where the answer is no.",
+    de: "Das Mandat ist für Vorhaben mit tatsächlicher Geschäftstätigkeit gedacht. Ob es zu Ihrem Vorhaben passt, klären wir im Erstgespräch.",
+    en: "The engagement is designed for ventures with genuine business activity. In the initial call, we establish whether it fits your plans.",
   },
   rolle: {
     wofuer: "Startseite vor den Fragen · Leistungsseiten",
-    de: "Was FIAON ist — und was nicht: keine Bank, kein Kreditvermittler, kein Steuermodell, keine Kanzlei.",
-    en: "What FIAON is — and is not: not a bank, does not broker loans, not a tax scheme, not a law firm.",
+    de: "Was FIAON für Sie tut: gründen, vorbereiten, begleiten — in einem Mandat.",
+    en: "What FIAON does for you: forms, prepares, supports — under one engagement.",
   },
   daten: {
     wofuer: "Vertrauensseite · Honorarrechner (Datenschutz-Zeile)",
@@ -824,7 +824,7 @@ export interface GeldZurueckTexte {
 export const GELD_ZURUECK: Readonly<Record<SatzSprache, GeldZurueckTexte>> = {
   de: {
     name: "Geld-zurück-Garantie",
-    auge: "Wenn die Finanzierung ausbleibt",
+    auge: "Geld zurück nach Ziffer 4",
     kurz: FESTE_SAETZE.S7.de,
     kurzMitNamen: "Geld-zurück-Garantie: Kommt die Auszahlung nicht binnen acht Wochen ab Ihrem Auftrag, erstatten wir Ihnen alles, was Sie an uns gezahlt haben. Die Bedingungen stehen in Ziffer 4 Ihres Vertrags.",
     mittel: [
@@ -835,7 +835,7 @@ export const GELD_ZURUECK: Readonly<Record<SatzSprache, GeldZurueckTexte>> = {
   },
   en: {
     name: "Money-back commitment",
-    auge: "If the financing does not arrive",
+    auge: "Money back under clause 4",
     kurz: FESTE_SAETZE.S7.en,
     kurzMitNamen: "Money-back commitment: if the financing has not been disbursed within eight weeks of your engagement, we refund everything you have paid to us. The conditions are set out in clause 4 of your agreement.",
     mittel: [
@@ -883,7 +883,7 @@ export function satzGibtEs(nr: SatzWahl, land: SatzLand = "DE"): boolean {
 
 /**
  * Ein fester Satz in der Fassung, die heute gilt.
- *   satz("S1")                 → „Über die Finanzierung entscheidet das finanzierende Institut.“
+ *   satz("S1")                 → „Wir begleiten Ihre Gesellschaft auf dem Weg zur Finanzierung.“
  *   satz("S5", "en")           → S5-B englisch (solange V1 offen ist)
  *   satz("S8", "de", "AT")     → S8-AT
  *   satz("S2", "de", "CH")     → der eine Schweiz-Satz zu Konto und Karte

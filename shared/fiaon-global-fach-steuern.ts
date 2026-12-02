@@ -117,7 +117,7 @@ export const FACH_STEUERN_KAPITEL: FachKapitel[] = [
         titel: "Was das für Sie heißt",
         absaetze: [
           "In den USA bedeutet die disregarded entity vor allem: keine eigene Körperschaftsteuer der LLC beim Bund, aber eine feste jährliche Meldepflicht. Wie die Einkünfte in Ihrem Heimatland behandelt werden, ist eine eigene Frage mit eigenen Regeln — dazu die Kapitel zu Deutschland, Österreich und der Schweiz.",
-          "Eine US-LLC ist kein Steuermodell. Für die Besteuerung zählt, von wo aus sie tatsächlich geführt wird und wo ihre Leistungen entstehen, mehr als der Ort ihrer Gründung.",
+          "Für die Besteuerung zählt, von wo aus die LLC tatsächlich geführt wird und wo ihre Leistungen entstehen, mehr als der Ort ihrer Gründung.",
         ],
       },
     ],
@@ -476,7 +476,7 @@ export const FACH_STEUERN_KAPITEL: FachKapitel[] = [
           "Für die Besteuerung zählt oft nicht, wo die LLC gegründet wurde, sondern von wo aus sie geführt wird. Geschäftsleitung ist nach § 10 der Abgabenordnung (AO) der Mittelpunkt der geschäftlichen Oberleitung — der Ort, an dem die wichtigen Entscheidungen fallen. Trifft der Inhaber sie in seinem Büro in Deutschland, kann die LLC dort ihre Geschäftsleitung haben; eine Stätte der Geschäftsleitung ist nach § 12 AO zugleich eine Betriebsstätte.",
           "Je nach Einordnung hat das unterschiedliche Folgen: Eine als Kapitalgesellschaft eingeordnete LLC mit Geschäftsleitung in Deutschland kann hier unbeschränkt körperschaftsteuerpflichtig sein; bei einer transparenten LLC werden die Gewinne der deutschen Betriebsstätte in Deutschland besteuert. In beiden Fällen kann Gewerbesteuer hinzukommen.",
         ],
-        merke: "Eine US-LLC ist kein Steuermodell. Wird sie aus Deutschland geführt, ist sie in der Regel in Deutschland steuerpflichtig.",
+        merke: "Wird die US-LLC aus Deutschland geführt, ist sie in der Regel in Deutschland steuerpflichtig.",
       },
       {
         titel: "Die Anzeige nach § 138 Abs. 2 AO",
@@ -694,7 +694,7 @@ export const FACH_FORMULARE: FachFormular[] = [
       "Unterschreiben und per Fax oder Post an die Stelle schicken, die die SS-4-Anweisungen für Antragsteller aus dem Ausland nennen",
       "Das Bestätigungsschreiben CP 575 im Dokumentenraum ablegen",
     ],
-    fiaon: "FIAON füllt Form SS-4 aus Ihren Gründungsdaten aus, lässt sie von Ihnen unterschreiben, reicht sie ein und legt die Bestätigung des IRS in Ihren Dokumentenraum. Über die Vergabe entscheidet der IRS.",
+    fiaon: "FIAON füllt Form SS-4 aus Ihren Gründungsdaten aus, lässt sie von Ihnen unterschreiben, reicht sie ein und legt die Bestätigung des IRS in Ihren Dokumentenraum. Die EIN vergibt der IRS.",
     quelle: Q.iss4,
   },
   {
@@ -727,7 +727,7 @@ export const FACH_FORMULARE: FachFormular[] = [
       "Den Antrag an die Stelle schicken, die die W-7-Anweisungen nennen, oder über den Acceptance Agent einreichen",
       "Den ITIN-Bescheid im Dokumentenraum ablegen",
     ],
-    fiaon: "FIAON klärt vor dem Antrag mit dem US-CPA, ob ein steuerlicher Grund vorliegt, bereitet Form W-7 vor und reicht sie über einen Certifying Acceptance Agent ein — Ihr Pass bleibt dabei bei Ihnen. Einen Antrag ohne tragfähigen Grund stellt FIAON nicht. Über die Vergabe entscheidet der IRS.",
+    fiaon: "FIAON klärt vor dem Antrag mit dem US-CPA, ob ein steuerlicher Grund vorliegt, bereitet Form W-7 vor und reicht sie über einen Certifying Acceptance Agent ein — Ihr Pass bleibt dabei bei Ihnen. Einen Antrag ohne tragfähigen Grund stellt FIAON nicht. Die ITIN vergibt der IRS.",
     quelle: Q.iw7,
   },
   {

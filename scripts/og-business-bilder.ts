@@ -47,6 +47,8 @@ interface Bild {
   pfad: string;
   sprache: Sprache;
   auge: string;
+  /** Lange Augenzeile (Startseiten: das ganze Suchwort der Überschrift) — enger gesetzt, damit sie auf einer Zeile bleibt. */
+  augeEng?: boolean;
   h1: string;
   h1b?: string;
   kennung?: string;
@@ -63,8 +65,8 @@ const WORT = {
     konzept: ["Ein Mandat, ein Ansprechpartner", "Honorar vor der Unterschrift", "FIAON LTD, London"],
     blick: "Auf einen Blick",
     konzeptKarte: "Ihr Mandat",
-    // Zeile 3 nennt, wer entscheidet (Leitfaden 5.1): nie „Konten und Karten“ ohne das Institut.
-    konzeptZeilen: [["Gründung", "Ihre LLC in Delaware, Florida oder Wyoming"], ["Steuernummern", "EIN und ITIN — wir beantragen sie"], ["Konten und Karten", "Wir bereiten vor, das Institut entscheidet"], ["Ansprechpartner", "Ein fester Ansprechpartner für Ihr Mandat"]] as [string, string][],
+    // Zeile 3 sagt, was wir tun (E-542, vorher: wer entscheidet): vollständig vorbereitete Anträge — „Konten und Karten“ nie als Zusage.
+    konzeptZeilen: [["Gründung", "Ihre LLC in Delaware, Florida oder Wyoming"], ["Steuernummern", "EIN und ITIN — wir beantragen sie"], ["Konten und Karten", "Wir bereiten jeden Antrag vollständig vor"], ["Ansprechpartner", "Ein fester Ansprechpartner für Ihr Mandat"]] as [string, string][],
     redaktion: "Aktuell aus der Redaktion",
     // E-466 (30.10.2026): Hinter einer Meta-Anzeige darf im Blickfang nichts von Konto, Karte oder Kapital stehen (E-233)
     // und kein „Team vor Ort in Miami“. E-510: auch kein Betrag (ein Betrag stünde ohne das Erfolgshonorar da) und kein
@@ -76,7 +78,7 @@ const WORT = {
     konzept: ["One engagement, one dedicated contact", "Fees set out before you sign", "FIAON LTD, London"],
     blick: "At a glance",
     konzeptKarte: "Your engagement",
-    konzeptZeilen: [["Formation", "Your LLC in Delaware, Florida or Wyoming"], ["Tax numbers", "EIN and ITIN — we apply for them"], ["Accounts and cards", "We prepare, the institution decides"], ["Your contact", "One dedicated contact for your engagement"]] as [string, string][],
+    konzeptZeilen: [["Formation", "Your LLC in Delaware, Florida or Wyoming"], ["Tax numbers", "EIN and ITIN — we apply for them"], ["Accounts and cards", "We prepare every application in full"], ["Your contact", "One dedicated contact for your engagement"]] as [string, string][],
     redaktion: "Latest from the editorial team",
   },
 } as const;
@@ -131,6 +133,7 @@ body{position:relative;font-family:Inter,sans-serif;color:#3b4658;font-weight:30
 .marke{display:flex;align-items:center;gap:14px}
 .auge{margin-top:46px;display:flex;align-items:center;gap:14px;font-size:15px;font-weight:500;letter-spacing:.2em;text-transform:uppercase;color:#12284a}
 .auge:before{content:"";width:34px;height:1.5px;background:#12284a;opacity:.7}
+.auge.eng{font-size:13.5px;letter-spacing:.1em;white-space:nowrap}
 h1{margin-top:20px;font-family:Newsreader,Georgia,serif;font-weight:300;font-size:${groesse}px;line-height:1.06;letter-spacing:-.022em;color:#0c1a2e;text-wrap:balance}
 h1 i{display:block;font-style:italic;font-weight:300;color:#12284a}
 .unten{position:absolute;left:72px;right:64px;bottom:50px;display:flex;justify-content:space-between;align-items:center;gap:20px}
@@ -151,7 +154,7 @@ h1 i{display:block;font-style:italic;font-weight:300;color:#12284a}
 </style></head><body><div class="raster"></div>
 <div class="links">
   <div class="marke">${marke}</div>
-  <div class="auge">${esc(b.auge)}</div>
+  <div class="auge${b.augeEng ? " eng" : ""}">${esc(b.auge)}</div>
   <h1>${esc(b.h1)}${b.h1b ? `<i>${esc(b.h1b)}</i>` : ""}</h1>
 </div>
 <div class="unten">
@@ -168,14 +171,16 @@ h1 i{display:block;font-style:italic;font-weight:300;color:#12284a}
 function alleBilder(): Bild[] {
   const liste: Bild[] = [];
   for (const s of [...GLOBAL_SEITEN, ...GLOBAL_SEITEN_EN]) liste.push(ausRegister(s));
-  // Die beiden Übersichten (Startseite / und /en, Schlüssel /business und /en/business) — Wortlaut wie in der Bühne der Startseite:
+  // Die beiden Übersichten (Startseite / und /en, Schlüssel /business und /en/business) — Wortlaut wie im Hero der Startseite:
   // seit E-509 aus VERKAUF_TEXTE.buehne (vorher von Hand: „US-Gesellschaft gründen. Den Weg zum Kapital planen.“).
+  // E-542 (01.12.2026, Hero „Die Überfahrt“): oben klein der erste Teil der Überschrift mit dem Suchwort (h1a), groß die zwei
+  // Zeilen „Von hier aus. / Ihre Firma in den USA.“ (h1b, h1c) — vorher die Augenzeile „FIAON Global · Unternehmensberatung …“.
   for (const sp of ["de", "en"] as const) {
     const b = VERKAUF_TEXTE[sp].buehne;
-    liste.push({ pfad: sp === "de" ? "/business" : "/en/business", sprache: sp, auge: b.auge, h1: b.h1a, h1b: b.h1b,
+    liste.push({ pfad: sp === "de" ? "/business" : "/en/business", sprache: sp, auge: b.h1a, augeEng: true, h1: b.h1b, h1b: b.h1c,
       kennung: "FIAON GLOBAL", kartenTitel: WORT[sp].konzeptKarte, zeilen: WORT[sp].konzeptZeilen.slice(0, 3),
       // E-510: der Alternativtext ist die Überschrift der Startseite — ohne den Zusatz „Ein Ansprechpartner statt acht.“
-      alt: `FIAON Global — ${b.h1a} ${b.h1b}` });
+      alt: `FIAON Global — ${b.h1a}. ${b.h1b} ${b.h1c}` });
   }
   for (const lp of LANDINGPAGES) {
     liste.push({ pfad: lp.pfad, sprache: "de", auge: lp.auge, h1: lp.h1, h1b: lp.h1b, kennung: "FIAON GLOBAL",

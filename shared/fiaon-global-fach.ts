@@ -100,5 +100,5 @@ export interface FachVorlage {
 export const FACH_HINWEIS = {
   recht: "Allgemeine Information und Vorlagen zum Selbstausfüllen — keine Rechtsdienstleistung im Einzelfall. Für Ihren konkreten Fall: „Einzelfall prüfen lassen“.",
   steuern: "Allgemeine Information und Ausfüllhilfen — keine Steuerberatung im Einzelfall. Ihre Erklärungen unterschreibt und verantwortet Ihre Steuerkanzlei; „Einzelfall prüfen lassen“ bringt Ihre Frage zu uns.",
-  strategie: "Sparring und Wissen für Ihre Entscheidungen — die Entscheidung liegt bei Ihnen, über Konto, Karte und Kredit entscheidet das jeweilige Institut.",
+  strategie: "Sparring und Wissen für Ihre Entscheidungen — die Entscheidung liegt bei Ihnen.",
 } as const;

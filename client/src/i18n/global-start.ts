@@ -23,7 +23,7 @@ const de = {
   paketAendern: "Paket ändern",
   einmalig: "einmalig",
   planung: "Kapitalrahmen",
-  planungZusatz: "Ihr Ziel — über den Rahmen entscheidet das Institut",
+  planungZusatz: "Ihr Ziel, von Ihnen gewählt",
 
   // Schritt 1
   paketTitel: "Welches Paket passt zu Ihrem Vorhaben?",
@@ -186,7 +186,7 @@ const en: typeof de = {
   paketAendern: "Change package",
   einmalig: "one-off",
   planung: "Capital range",
-  planungZusatz: "Your target — the institution decides on the limit",
+  planungZusatz: "Your target, chosen by you",
 
   paketTitel: "Which package fits your plans?",
   paketLead: "You can switch later with your contact as long as work has not started.",

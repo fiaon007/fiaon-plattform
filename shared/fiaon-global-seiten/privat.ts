@@ -44,13 +44,13 @@ export const PRIVAT_SEITE: GlobalSeite = {
   },
   // 06.10.2026 (E-293): H1 und Lead deckungsgleich mit der sichtbaren Startseite für Privatpersonen
   // (GLOBAL_WOERTER.de.privat, business-privat.tsx) — Vorab-HTML und Seite sagen dasselbe.
-  stand: "2026-11-13",
+  stand: "2026-12-02",
   kennung: "FG · 29",
   auge: "Für wen · Privatpersonen und Gründer",
   h1: "Ihre eigene US-Gesellschaft.",
   h1b: "Ohne Firma, in einem Mandat.",
   // Aussage. Bedingung. Entscheider. (Leitfaden 3.2) — in drei Sätzen.
-  lead: "Sie werden selbst Gesellschafter; Vertrag und Rechnung laufen auf Ihren Namen. Wir gründen Ihre US-Gesellschaft, beantragen die EIN und nach unserem ITIN-Check Ihre ITIN und bereiten Ihre Kontoanträge vor — auf Wunsch auch Ihre Kreditkartenanträge. Die Anträge stellen Sie selbst; es entscheidet das jeweilige Institut.",
+  lead: "Sie werden selbst Gesellschafter; Vertrag und Rechnung laufen auf Ihren Namen. Wir gründen Ihre US-Gesellschaft, beantragen die EIN und nach unserem ITIN-Check Ihre ITIN und bereiten Ihre Kontoanträge vor — auf Wunsch auch Ihre Kreditkartenanträge. Die Anträge bei den Instituten stellen Sie selbst; wir begleiten Sie dabei.",
   ziffern: [
     { wert: P.preis, label: P.preisLabel },
     { wert: "Ihr Name", label: "auf Vertrag und Rechnung" },
@@ -62,7 +62,7 @@ export const PRIVAT_SEITE: GlobalSeite = {
     ["Unterlagen", "Ihr Reisepass — Sie laden ihn nach der Unterschrift hoch"],
     ["Wir übernehmen", "Gründung, Unterlagen, Anträge für EIN und ITIN; vorbereitete Anträge für Konten, auf Wunsch Kreditkarten und Finanzierung"],
     ["Sie selbst", "Namen wählen, Reisepass hochladen, unterzeichnen; die Anträge bei den Instituten selbst stellen"],
-    ["Wer entscheidet", "Bundesstaat und US-Steuerbehörde; über Konto, Karte und Finanzierung das jeweilige Institut"],
+    ["Ihre Wahl", "Bundesstaat, Name und Kapitalrahmen"],
     [GELD_ZURUECK.de.auge, WENN_ES_AUSBLEIBT],
     ["Honorar", HONORAR_KURZ],
     ["Widerruf", "Gesetzlich vierzehn Tage. Verlangen Sie, dass wir vor Ablauf der Frist beginnen, zahlen Sie bei einem Widerruf einen angemessenen Anteil für das bis dahin Erbrachte"],
@@ -104,7 +104,7 @@ export const PRIVAT_SEITE: GlobalSeite = {
       typ: "text", id: "steuern", h2: "Steuern — auch privat gilt dasselbe",
       absaetze: [
         `${satz("S10", "de")} Wer eine US-Gesellschaft privat hält und von zu Hause aus führt, versteuert sie in der Regel zu Hause. In Deutschland ist die Beteiligung dem Finanzamt nach § 138 AO zu melden; wie die Einkünfte eingeordnet werden, hängt von der Tätigkeit und vom Typenvergleich der Gesellschaft ab.`,
-        "Steuerfragen in Ihrem Wohnsitzland liegen bei Partner-Steuerberatern; sie arbeiten in eigener Verantwortung. Die laufende Steuererklärung übernimmt Ihr eigener Steuerberater.",
+        "Steuerfragen in Ihrem Wohnsitzland liegen bei Partner-Steuerberatern mit eigener Zulassung. Die laufende Steuererklärung übernimmt Ihr eigener Steuerberater.",
       ],
     },
     {
@@ -131,7 +131,7 @@ export const PRIVAT_SEITE: GlobalSeite = {
     { f: GLOBAL_KAPITAL_FREI.de.frage, a: GLOBAL_KAPITAL_FREI.de.antwort },
     { f: "Was kostet die Gesellschaft ab dem zweiten Jahr?", a: `Mit der Jahresbetreuung ${P.jahres} im Jahr, auf Wunsch. Enthalten sind Staatsgebühr, Registered Agent, US-Geschäftsadresse, US-Telefonnummer und die jährliche US-Meldung (Form 5472). Die Jahresbetreuung verlängert sich nicht von selbst. Nicht enthalten ist der Steuerberater in Ihrem Wohnsitzland.` },
     { f: "Kann ich die US-Gesellschaft später auf meine Firma übertragen?", a: "Grundsätzlich ja. Eine Übertragung hat steuerliche Folgen in beiden Ländern; das prüfen Sie vorher mit Ihrem Steuerberater." },
-    { f: "Muss ich in die USA reisen?", a: `Für die Gründung und die Steuernummer Ihrer Gesellschaft nicht. Ob ein Institut für Konto, Karte oder Finanzierung Ihre Anwesenheit verlangt, entscheidet das Institut. ${weitererSatz("MIAMI", "de")}` },
+    { f: "Muss ich in die USA reisen?", a: `Für die Gründung und die Steuernummer Ihrer Gesellschaft nicht. Ob für ein Konto ein Termin vor Ort sinnvoll ist, besprechen wir mit Ihnen. ${weitererSatz("MIAMI", "de")}` },
     { f: "Welche Unterlagen brauche ich als Privatperson?", a: "Ihren Reisepass — Sie laden ihn nach der Unterschrift hoch. Den Namen Ihrer Gesellschaft wählen Sie auf Ihrer Angebotsseite. Verlangt eine Behörde oder ein Institut weitere Unterlagen, nennen wir sie Ihnen." },
   ],
   paket: "global_struktur",

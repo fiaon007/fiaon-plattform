@@ -24,7 +24,7 @@ export const SEITE: GlobalSeite = {
     titel: "Mandate und Referenzen: für wen wir arbeiten — FIAON Global",
     beschreibung: "Für wen FIAON Global arbeitet: Unternehmen, Gründer und Privatpersonen mit US-Gesellschaft. Referenzen nennen wir nur mit schriftlicher Zustimmung.",
   },
-  stand: STAND,
+  stand: "2026-12-02",
   erschienen: STAND,
   kennung: "FG · 56",
   auge: "FIAON Global · Mandate und Referenzen",
@@ -42,7 +42,7 @@ export const SEITE: GlobalSeite = {
     ["Bundesstaaten", `Delaware und Florida (Stand ${STAND_TEXT})`],
     ["Wohnsitz der Klienten", `Deutschland und die Schweiz (Stand ${STAND_TEXT})`],
     ["Referenzen", "Nur mit schriftlicher Zustimmung des Klienten"],
-    ["Nicht geeignet", "Vorhaben ohne tatsächliche Geschäftstätigkeit"],
+    ["Gedacht für", "Vorhaben mit tatsächlicher Geschäftstätigkeit"],
   ],
   kurz: `FIAON Global arbeitet für Unternehmen, Gründer und Privatpersonen, die eine US-Gesellschaft aufbauen. Mit Stand ${STAND_TEXT} leben unsere Klienten in Deutschland und in der Schweiz; ihre Gesellschaften gründen wir in Delaware und Florida. Klienten nennen wir nur mit ihrer schriftlichen Zustimmung.`,
   bloecke: [
@@ -85,7 +85,7 @@ export const SEITE: GlobalSeite = {
         { tag: "Prüfliste", titel: "Seriöse Anbieter erkennen", text: "Die Fragen, die Sie jedem Anbieter vor dem Auftrag stellen sollten — auch uns.", pfad: "/business/wissen/anbieter-pruefen" },
       ],
     },
-    { typ: "hinweis", id: "nicht", h2: "Für wen das Mandat nicht geeignet ist", punkte: [beleg("fuerWenNicht"), satz("S10"), satz("S2")] },
+    { typ: "hinweis", id: "nicht", h2: "Gut zu wissen", punkte: [beleg("fuerWenNicht"), satz("S10"), satz("S2")] },
   ],
   fragen: [
     { f: "Für wen arbeitet FIAON Global?", a: `Für Unternehmen, Gründer und Privatpersonen, die eine US-Gesellschaft aufbauen. Mit Stand ${STAND_TEXT} leben unsere Klienten in Deutschland und in der Schweiz; ihre Gesellschaften gründen wir in Delaware und Florida. Namen nennen wir nur mit schriftlicher Zustimmung.` },
@@ -97,6 +97,6 @@ export const SEITE: GlobalSeite = {
   quellen: [
     { titel: `Companies House (England und Wales): ${F.name}, Nr. ${F.companyNo}`, url: `https://find-and-update.company-information.service.gov.uk/company/${F.companyNo}` },
   ],
-  schluss: { a: "Prüfen Sie uns. ", b: "Dann sprechen wir.", text: "Dreißig Minuten, kostenfrei und ohne Verpflichtung — mit Ihrem festen Ansprechpartner." },
+  schluss: { a: "Prüfen Sie uns. ", b: "Dann sprechen wir.", text: "Dreißig Minuten, kostenfrei — mit Ihrem festen Ansprechpartner." },
   prio: 0.6,
 };

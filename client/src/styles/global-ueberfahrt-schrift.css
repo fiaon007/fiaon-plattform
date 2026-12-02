@@ -1,0 +1,30 @@
+/* ═══════════════════════════════════════════════════════════════════════════
+   FIAON GLOBAL — DIE SCHRIFT DER ÜBERFAHRT (E-542, Kern, 01.12.2026)
+
+   Justin hat V2 „Die Überfahrt“ mit Inter Variable abgenommen. Die Schrift liefern wir selbst aus — kein jsDelivr,
+   kein zusätzlicher Google-Abruf: Vite legt die Datei mit Prüfsummen-Namen unter /assets/ ab (ein Jahr im
+   Browser-Speicher). Geladen wird sie erst, wenn ein Baustein mit .ue-schrift Text zeigt.
+
+   Die Datei (65 KB, latin) enthält die Achsen Gewicht 200 … 500 und optische Größe 14 … 32 — darum steht hier
+   „200 500“ und nicht 100 … 900: Ein größerer Bereich hätte 100 still als 200 und 600 als 500 gezeichnet.
+   Mehr brauchen die V2-Bausteine nicht (200 Titel, 300 Text, 400 Knöpfe, 500 Etiketten; Hausregel: kein 600).
+
+   Lizenz: Inter — Copyright 2016 The Inter Project Authors (https://github.com/rsms/inter), SIL Open Font
+   License, Version 1.1 (https://openfontlicense.org). Der Lizenzeintrag steht auch in der Datei selbst.
+
+   NUR die V2-Bausteine nutzen sie zuerst: Klasse .ue-schrift (setzt font-family) oder die Variable --ue-schrift.
+   Der Rest der Seite bleibt bei --g-schrift (Apple-Systemschrift, sonst Inter von Google).
+   ═══════════════════════════════════════════════════════════════════════════ */
+@font-face {
+  font-family: "FIAON Inter";
+  src: url("../assets/fonts/inter-var-latin.woff2") format("woff2");
+  font-weight: 200 500;
+  font-style: normal;
+  font-display: swap;
+}
+
+.ue-schrift {
+  --ue-schrift: "FIAON Inter", var(--g-schrift, -apple-system, BlinkMacSystemFont, "Inter", system-ui, sans-serif);
+  font-family: var(--ue-schrift);
+  font-optical-sizing: auto;
+}

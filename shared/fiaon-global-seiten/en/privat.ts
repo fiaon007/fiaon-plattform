@@ -44,14 +44,14 @@ export const PRIVAT_SEITE_EN: GlobalSeite = {
     titel: "Form a US company as a private individual — FIAON Global",
     beschreibung: "No company needed: you engage FIAON Global as a person. We form your US company, apply for the EIN and prepare your account applications.",
   },
-  stand: "2026-11-13",
+  stand: "2026-12-02",
   erschienen: S,
   kennung: "FG · 29",
   auge: "Who it is for · Private individuals and founders",
   // 06.10.2026 (E-293): H1 und Lead deckungsgleich mit der sichtbaren Startseite (GLOBAL_WOERTER.en.privat).
   h1: "Your own US company.",
   h1b: "No company needed — under one engagement.",
-  lead: "You become the shareholder yourself; the agreement and invoice are in your name. We form your US company, apply for the EIN and, following our ITIN check, your ITIN, and prepare your account applications — on request, your credit card applications too. You submit the applications yourself; each institution decides.",
+  lead: "You become the shareholder yourself; the agreement and invoice are in your name. We form your US company, apply for the EIN and, following our ITIN check, your ITIN, and prepare your account applications — on request, your credit card applications too. You submit the applications to the institutions yourself, with our support.",
   ziffern: [
     { wert: P.preis, label: P.preisLabel },
     { wert: "Your name", label: "on the agreement and invoice" },
@@ -63,7 +63,7 @@ export const PRIVAT_SEITE_EN: GlobalSeite = {
     ["Documents", "Your passport — you upload it after signing"],
     ["We handle", "Formation, documents, the EIN and ITIN applications; prepared applications for accounts, credit cards on request and financing"],
     ["You", "Choose the name, upload your passport, sign; submit the applications to the institutions yourself"],
-    ["Decided by", "The state and the US tax authority; accounts, cards and financing by the institution concerned"],
+    ["Your choice", "The state, the name and the funding target"],
     [GELD_ZURUECK.en.auge, WENN_ES_AUSBLEIBT],
     ["Fees", HONORAR_KURZ],
     ["Withdrawal", "Fourteen days by law. If you request that we begin before the period expires and then withdraw, you pay a reasonable amount for what has been provided by then"],
@@ -105,7 +105,7 @@ export const PRIVAT_SEITE_EN: GlobalSeite = {
       typ: "text", id: "steuern", h2: "Tax — the same rules apply to private individuals",
       absaetze: [
         `${satz("S10", "en")} If you hold a US company privately and manage it from your home country, it is generally taxed there. In Germany the shareholding must be reported to the tax office under section 138 of the German Fiscal Code (AO); how the income is categorised depends on the activity and on the classification of the company by comparison with German legal forms (Typenvergleich).`,
-        "Tax matters in your country of residence rest with partner tax advisers, who act in their own professional capacity. Your own tax adviser handles the ongoing tax return.",
+        "Tax questions in your country of residence rest with independently licensed partner tax advisers. Your own tax adviser handles the ongoing tax return.",
       ],
     },
     {
@@ -131,7 +131,7 @@ export const PRIVAT_SEITE_EN: GlobalSeite = {
     { f: GLOBAL_KAPITAL_FREI.en.frage, a: GLOBAL_KAPITAL_FREI.en.antwort },
     { f: "What does the company cost from the second year onwards?", a: `With annual administration, ${P.jahres} a year, on request. It includes the state fee, the registered agent, a US business address, a US telephone number and the annual US filing (Form 5472). Annual administration does not renew automatically. The tax adviser in your country of residence is not included.` },
     { f: "Can I transfer the US company to my business later?", a: "In principle, yes. A transfer has tax consequences in both countries; please check this with your tax adviser beforehand." },
-    { f: "Do I have to travel to the United States?", a: `Not for the formation or your company’s tax identification number. Whether an institution requires you to attend in person for an account, a card or financing is for that institution to decide. ${weitererSatz("MIAMI", "en")}` },
+    { f: "Do I have to travel to the United States?", a: `Not for the formation or your company’s tax identification number. We discuss with you whether an in-person appointment makes sense for an account. ${weitererSatz("MIAMI", "en")}` },
     { f: "Which documents do I need as a private individual?", a: "Your passport — you upload it after signing. You choose the name of your company on your proposal page. If an authority or an institution requires further documents, we tell you which." },
   ],
   paket: "global_struktur",

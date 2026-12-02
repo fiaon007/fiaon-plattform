@@ -56,7 +56,7 @@ const UNTERLAGEN = schritt(2);
 /** The names of the fixed parts of a step: “Your part”, “Condition” (language guide 2.1). */
 const TEIL = SCHRITTE_KOPF.en.teile;
 /** Responsibility for tax questions — the same wording as on the country pages (en/zielgruppen.ts). */
-const STEUERFRAGEN = "Tax questions rest with partner tax advisers acting in their own professional capacity";
+const STEUERFRAGEN = "Tax questions rest with independently licensed partner tax advisers";
 const NICHT_IM_PREIS = GLOBAL_NICHT_INKLUSIVE.en[1].charAt(0).toLowerCase() + GLOBAL_NICHT_INKLUSIVE.en[1].slice(1);
 
 /** Quellen dieses Beitrags mit englischen Titeln — dieselben Adressen wie im Deutschen (geprüft am 27.10.2026). */
@@ -95,7 +95,7 @@ export const SEITE: GlobalSeite = {
     titel: "US LLC German resident: the obligations — FIAON Global",
     beschreibung: "US LLC, German resident: tax office, section 138 AO notification, trade registration, VAT and bookkeeping — each duty with its legal reference.",
   },
-  stand: "2026-11-13",
+  stand: "2026-12-02",
   erschienen: S,
   kennung: "FG · 47",
   auge: "Knowledge · Tax and obligations",
@@ -201,7 +201,7 @@ export const SEITE: GlobalSeite = {
       absaetze: [
         "Germany and the United States are bound by a double taxation agreement, as amended by the 2006 protocol. It allocates taxing rights; it does not create new ones. As a rule, a company’s business profits may be taxed by the state in which it is resident. The other state may tax them only to the extent that the company carries on business there through a permanent establishment and the profits are attributable to it (Article 7).",
         "For entities that a state treats as transparent for tax purposes, the agreement contains a rule of its own (Article 1(7)). Income derived through them is treated as income of a resident of a state to the extent that this state treats it as such under its tax law. This rule often concerns the LLC. The IRS does not treat a single-member LLC as a taxpayer separate from its owner unless it elects otherwise. In Germany, the type comparison decides. How the agreement applies to your LLC is for your tax adviser and a US CPA to clarify together; the treatment in the two countries has to be consistent.",
-        "A company that is managed from Germany generally remains taxable in Germany under the agreement as well. A US LLC is not a tax scheme.",
+        "A company that is managed from Germany generally remains taxable in Germany under the agreement as well.",
       ],
     },
     {
@@ -217,7 +217,7 @@ export const SEITE: GlobalSeite = {
       etappen: [
         { titel: "Clarification before formation", text: "Before you sign anything, you clarify five points with your tax adviser: place of management, classification under the type comparison, the notification under section 138 AO, trade registration and VAT." },
         { titel: "Operating agreement", text: "The LLC’s governing contract is aligned with the outcome of the type comparison. It helps to determine how the tax office classifies the company." },
-        { titel: "Formation and EIN", text: "Filing with the state, designation of the registered agent, application to the IRS for the company’s tax identification number (EIN). Once it is registered and holds its EIN, the company can enter into contracts and apply for an account; the institution concerned decides on the account." },
+        { titel: "Formation and EIN", text: "Filing with the state, designation of the registered agent, application to the IRS for the company’s tax identification number (EIN). Once it is registered and holds its EIN, the company can enter into contracts and apply for an account." },
         { titel: "Registration in Germany", text: "Notice of the permanent establishment, information for tax registration and application for the VAT identification number. Each follows the outcome of the clarification before formation." },
         { titel: "First invoice", text: "The LLC issues it in its own name, with all mandatory details and the correct VAT. The customer pays into the LLC’s account." },
         { titel: "First year-end", text: "In Germany: the tax return with the notification under section 138 AO. In the US: Form 5472 with Form 1120 to the IRS." },
@@ -232,7 +232,7 @@ export const SEITE: GlobalSeite = {
       punkte: [
         `${TEIL.ihrTeil}: ${GRUENDUNG.ihrTeil} ${UNTERLAGEN.ihrTeil}`,
         `German side: ${STEUERFRAGEN}; your tax adviser handles your ongoing tax return, including the notification under section 138 AO.`,
-        `${TEIL.bedingung}: ${satz("S3", "en")}`,
+        `${TEIL.bedingung}: ${UNTERLAGEN.bedingung}`,
       ],
     },
     {
@@ -252,7 +252,7 @@ export const SEITE: GlobalSeite = {
     {
       typ: "hinweis", id: "wissen", h2: "What you need to know",
       punkte: [
-        `This article explains the legal basis as at October 2026. It does not replace a tax or legal review of your case. ${STEUERFRAGEN}; your tax adviser handles your ongoing tax return.`,
+        `This article explains the legal basis as at October 2026. ${STEUERFRAGEN}; your tax adviser handles your ongoing tax return.`,
         GLOBAL_PFLICHTHINWEIS.en[0],
         GLOBAL_PFLICHTHINWEIS.en[1],
         `Not included in your engagement: ${NICHT_IM_PREIS}.`,
@@ -269,7 +269,7 @@ export const SEITE: GlobalSeite = {
     { f: "Which tax office is responsible for my US LLC?", a: "If the LLC is classified like a corporation, the competent tax office is the one in whose district its place of management lies (section 20(1) AO). If you manage the LLC from home, that is the tax office where you live. If it is classified as transparent, its profit forms part of your own tax return." },
     { f: "Does my US LLC have to keep books in Germany?", a: "Commercial businesses must keep books if turnover exceeds €800,000 in the calendar year or profit exceeds €80,000 in the financial year (section 141 AO). Whether your LLC needs a balance sheet earlier depends on its classification. Books must be kept for ten years, accounting vouchers for eight years (section 147 AO)." },
     { f: "Does the double taxation agreement protect me from German tax?", a: "No. The agreement between Germany and the US allocates taxing rights and prevents the same profit from being taxed twice. If the LLC is managed from Germany, it generally remains taxable in Germany. For entities that are transparent for tax purposes, the agreement contains a rule of its own (Article 1(7))." },
-    { f: "What does FIAON Global handle, and what does my tax adviser handle?", a: `We form the LLC, prepare the formation documents including the operating agreement, and apply for the EIN and the ITIN. The registered agent and the first annual US filing are included in the first year. Your tax adviser handles ongoing bookkeeping and tax returns in Germany, including the section 138 AO notification; the documents for this are in your portal once the company is registered. ${satz("S3", "en")}` },
+    { f: "What does FIAON Global handle, and what does my tax adviser handle?", a: `We form the LLC, prepare the formation documents including the operating agreement, and apply for the EIN and the ITIN. The registered agent and the first annual US filing are included in the first year. Your tax adviser handles ongoing bookkeeping and tax returns in Germany, including the section 138 AO notification; the documents for this are in your portal once the company is registered.` },
   ],
   paket: "global_struktur",
   weiter: ["/en/business/knowledge/us-llc-tax", "/en/business/from-germany", "/en/business/knowledge/llc-tax-returns", "/en/business/knowledge/us-llc-disadvantages"],

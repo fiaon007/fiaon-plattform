@@ -5,6 +5,110 @@ Jede Änderung am System bekommt hier einen Eintrag im selben Commit:
 
 ---
 
+## 02.12.2026 — E-542 (Prüfung): Gesamtprüfung vor dem Livegang — erster Besuch, genaue Anker, sauberes Drucken
+
+- **Anlass:** Texte, Hero und Nachtrag wurden zusammen geprüft, als gingen sie gleich live: alle Prüfstände, sechs Bildschirmgrößen,
+  deutsch und englisch, Tastatur, ohne JavaScript, weniger Bewegung, Vergleich Zeichen für Zeichen mit der heutigen Seite.
+- **Erster Besuch (der wichtigste Fund):** Der Hinweis zu Cookies lag am Handy über dem ganzen Flug, am Rechner über der Landung in
+  Delaware und am iPhone über „Angebot anfordern“. Jetzt wartet der Flug am Handy, bis gewählt ist; am Rechner liegt der Hinweis flach
+  unten. Text, Reihenfolge und die zwei gleich großen Knöpfe des Hinweises sind unverändert.
+- **Anker landen genau:** Wer am Handy über „Gespräch vereinbaren“ (`/#gespraech`) kam, landete oft weit über dem Ziel — auch schon vor
+  diesem Umbau. Die Seite springt jetzt, wenn das Ladebild geht, noch einmal genau und hält das Ziel kurz fest, bis der Besucher
+  selbst scrollt. Gilt für die Startseite und alle Unterseiten.
+- **/start ist wieder Byte für Byte wie vorher:** Eine Stilzeile aus dem Hero-Umbau stand auf jeder Seite, jetzt nur noch auf den
+  Business-Seiten. Geprüft für /start, /privat, /privatkunden, /kontakt, /ratgeber, /agb und die Vertragsseiten.
+- **Feinschliff:** Überschrift am Tablet auf einer Linie mit der Marke · keine Farbstufe mehr unter dem Hero · die Faktenkarte der
+  Unterseiten beginnt jeden Wert groß · im Ausdruck scheint die Urkunde nicht mehr durch das Mandat · Augenzeile bricht quer am
+  Handy nicht mehr um.
+- **Gemessen (erster Besuch, heutige Seite gegen neue, abwechselnd):** Das größte Element steht am Rechner nach 0,6 statt 3,1 Sekunden, am
+  gedrosselten Handy auf der deutschen Startseite nach 0,4 statt 6,0 Sekunden. Beim Laden verrutscht nichts. Der erste Besuch, der Flug
+  nach der Wahl und die Anker laufen auch in der Safari-Technik des Macs wie gewollt; ein echtes iPhone sieht sich noch jemand an.
+- **Damit es so bleibt:** drei neue Prüfungen (Hinweis beim ersten Besuch, Anker, Stilzeile nur auf Business-Seiten) mit sechs
+  Gegenproben, alle sechs werden rot.
+- **Wo:** `client/src/components/site/global/anker.ts` (neu), `…/ueberfahrt/HeldBuehne.tsx`, `…/global-seite/Merkblatt.tsx`,
+  `client/src/styles/global-ueberfahrt*.css`, `client/src/pages/site/business.tsx`, `client/src/pages/site/global-seite.tsx`,
+  `server/lib/fiaon-seiten-seo.ts`, `server/lib/fiaon-ratgeber-seo.ts`, `scripts/pruef-verkaufsmotor.ts`,
+  `scripts/pruef-global-seiten.ts`.
+
+## 02.12.2026 — E-542 (Texte, Nachtrag): Vier Gegenleser haben alle Global-Texte geprüft — die guten Befunde sind eingebaut
+
+- **Anlass:** Nach dem Texttausch vom 01.12. haben vier Gegenleser jede Global-Seite gelesen, deutsch und englisch. Ihre 228 Befunde
+  wurden einzeln gegen den Code, den Vertrag und die Sprachregeln geprüft: 206 sind im Wortlaut eingebaut, 20 angepasst, 2 verworfen.
+- **Was jetzt anders klingt (deutsch und britisches Englisch, immer als Paar):**
+  - „Wir bereiten jeden Antrag **bei Instituten** vollständig vor; Sie stellen ihn selbst.“ — Gründung, EIN und ITIN reicht FIAON ein.
+  - Recht und Steuern „liegen bei“ Partnern mit eigener Zulassung (vorher „übernehmen“ oder „klären“).
+  - Umschuldung und Aufstockung gehören „zur Jahresbetreuung, die Sie ab dem zweiten Jahr beauftragen können“.
+  - „Ihren Kapitalrahmen wählen Sie selbst — als Ziel Ihres Mandats.“
+  - Kopf der sechs Schritte: „Wir bereiten jeden Antrag vollständig vor — mit einem Menschen, der Ihr Vorhaben von Anfang an kennt.“
+  - „Ihre Wahl“ und „Das legen Sie vorher fest“ nennen wirklich eine Wahl; Antworten beginnen mit der Antwort; weniger Wiederholungen.
+- **Behoben:** Auf den Google-Landingpages hätte der Hinweis zu US-Firmenkarten gestanden (der Filter kannte nur die alte
+  Schreibweise). Auf vier Seiten fehlte der Satz zur Jahresbetreuung; der Absatz endete mit einem Leerzeichen.
+- **Verträge und Mails unverändert:** Alle 242 Fingerabdrücke der Vertrags-, Angebots- und Widerrufsbausteine sind byte-gleich.
+- **Damit es so bleibt:** Neue Prüfungen — der Vorab-Text ist wortgleich mit der Startseite; der Filter der Landingpages wird am
+  Ergebnis gemessen; kein leerer oder zerschnittener Baustein auf 114 Seiten; die alte Überschrift der sechs Schritte ist gesperrt.
+  Jede Prüfung hat eine Gegenprobe, die rot wird.
+- **Außerdem:** alle Global-Seiten mit Stand 02.12.2026, FAQ-Daten neu erzeugt, 10 Vorschaubilder neu.
+- **Nicht angefasst:** /start, Privat-Seiten, Verträge, Angebote, Widerruf, Mails.
+- **Wo:** `shared/fiaon-global-saetze.ts` (zentrale Sätze), `shared/fiaon-global-verkauf.ts`, `client/src/i18n/global.ts`,
+  `client/src/i18n/global-auftrag.ts`, `client/src/pages/site/global-lp.tsx`, `shared/fiaon-global-seiten/**`,
+  `shared/fiaon-seo-seiten.ts`, `shared/fiaon-serioes-seite.ts`, `scripts/pruef-verkaufsmotor.ts`, `scripts/pruef-global-seiten.ts`,
+  `scripts/pruef-global-leitfaden.ts`.
+
+## 02.12.2026 — E-542 (Hero): Die Startseite beginnt mit der „Überfahrt“ — Karte, Flug, gläserne Urkunde; das Honorar kommt erst danach
+
+- **Anlass:** Im ersten Bild stand eine große Zahl. Gewählt ist jetzt V2 „Die Überfahrt“: erst überzeugen, dann das Honorar.
+- **Was man sieht (fiaon.com und fiaon.com/en):** Links steht „Von hier aus. / Ihre Firma in den USA.“, klein darüber in der
+  Überschrift das Suchwort. Rechts (am Handy darunter) eine echte Karte: Frankfurt, München und Zürich — das Licht fliegt über
+  den Atlantik nach Delaware — die gläserne Gründungsurkunde steigt auf. Fertig nach 8,8 Sekunden am Rechner, 7,9 am Handy;
+  wer die Seite in derselben Sitzung wieder öffnet, sieht die kurze Fassung (3,8 Sekunden). Text und Knöpfe stehen nach gut
+  einer Sekunde. Der Besucher wählt den Bundesstaat selbst: Delaware führt zum Honorarrechner, Florida und Wyoming zum
+  Gespräch, das Thema steht schon da. Die Seite wählt nie von sich aus.
+- **Zweiter Akt „Ein Mandat“:** Die Urkunde dreht sich zum Mandat mit dem Honorar (mit dem Glanz über der Zahl und der Zeile zum
+  Erfolgshonorar), darunter die acht Bereiche wie bisher. Die Tipp-Zeile steht jetzt hier.
+- **„Auf einen Blick“ ist ein Abschnitt:** Überschrift, drei gleich hohe Kacheln (Kapitalrahmen, Team, Vertrag), jede Fußnote unter
+  ihrer Kachel, darunter die vier Antworten. Die Team-Kachel zeigt große Porträts und die nächsten drei in der Reihe. Nichts davon
+  ist weggefallen.
+- **Geht sicher:** kein fremder Dienst, keine neue Abhängigkeit; Karte und Motor laden erst nach (nicht im Haupt-Bündel). Bei
+  „weniger Bewegung“ steht sofort das Endbild; auf sehr langsamen Geräten springt der Auftakt ans Ende. Kommt ein nachgeladener
+  Teil nicht an, steht sein Ersatz (Text und Knöpfe ohne Karte, das Mandat als ruhige Karte) — nie eine weiße Seite; und die Seite
+  lädt deswegen nicht mitten im Lesen neu (nur in den ersten sechs Sekunden, das hilft während einer Veröffentlichung).
+- **Schneller und ruhiger:** Das größte Element steht am Rechner nach 0,5 statt 3,0 Sekunden, nichts verrutscht mehr beim Laden
+  (Messwert 0,0000, vorher bis 0,55). Steht die Bühne, rechnet der Browser weniger als vorher.
+- **Für alle bedienbar:** Tastatur (Ringe rund und durch keine Schrift, „Enter“ wählt den Staat), Vorleseprogramme (eine
+  Überschrift, Ansage der Wahl), Windows-Kontrastmodus, Zoom 200 %, Gerät drehen mitten im Flug.
+- **Nebenbei behoben:** Die leere Meldungsliste schob jede Seite im ersten Augenblick 16 Pixel nach unten und zurück. Und die
+  Überschrift im Vorab-Text (das, was Google zuerst liest) bricht jetzt vor und nach dem Schriftwechsel gleich um: Bis Newsreader
+  geladen ist, steht die Serifenschrift des Geräts in derselben Breite da (`server/lib/fiaon-seiten-seo.ts`, nur Business-Seiten).
+- **Damit es so bleibt:** Der Verkaufsmotor-Prüfstand verlangt unter anderem: kein Betrag im Hero, kein vorgewählter Staat, keine
+  Linie durch eine Beschriftung (zehn Bildschirmgrößen, jede Dreißigstelsekunde), nie Deckkraft über dem Glas, jeder
+  nachgeladene Teil in einer Fehlergrenze — 36 Gegenproben.
+- **Wo:** `client/src/components/site/global/ueberfahrt/`, `…/global/karte/`, `AufEinenBlick.tsx`, `VerkaufProdukt.tsx`,
+  `Fehlergrenze.tsx`, `schmuck-laden.ts` (dazu eine Abfrage in `client/src/main.tsx`),
+  `client/src/pages/site/business.tsx`, `client/src/styles/global-ueberfahrt*.css`, `global-auf-einen-blick.css`,
+  `client/public/portraits/mittel/`, `scripts/pruef-verkaufsmotor.ts`. Dieselben Bausteine auf /business/privatpersonen.
+
+## 01.12.2026 — E-542 (Texte): Angst-Sätze auf den öffentlichen Global-Seiten durch selbstbewusste, wahre Sätze ersetzt
+
+- **Anlass:** Die Seiten sollen sagen, was wir tun — nicht, was wir nicht dürfen (Hero V2 „Die Überfahrt“). Auf den
+  Global-Seiten standen über tausend Stellen wie „Über die Finanzierung entscheidet das Institut“, „in eigener
+  Verantwortung“, „ohne Verpflichtung“ oder „kein Steuermodell“.
+- **Was:** 1.083 Textstellen in 76 Dateien, deutsch und britisches Englisch, nach dem neuen Kanon: „Wir bereiten jeden
+  Antrag vollständig vor; Sie stellen ihn selbst.“ · „Sie wählen den Bundesstaat. Wir gründen Ihre Gesellschaft …“ ·
+  „Ihren Kapitalrahmen wählen Sie selbst.“ Rechtlich Nötiges bleibt, nur positiv gefasst: „keine Bank“ im Fuß, „Kredite
+  vergeben und vermitteln wir nicht“, Recht und Steuern bei Partnern mit eigener Zulassung, die Erstattung nach Ziffer 4
+  mit ihrer Grenze. Alle 110 Global-Seiten tragen den Stand 01.12.2026 (damit Suchmaschinen davon erfahren). FAQ-Markup
+  neu erzeugt, 63 Vorschaubilder neu (Fassung 7). Lead-Mail: „Das erste Gespräch ist kostenfrei.“
+- **Verträge unverändert:** Ziffer 7 des Global-Vertrags behält ihren Wortlaut mit dem Institut-Satz — er ist jetzt in
+  `server/lib/fiaon-global-vertrag.ts` ausdrücklich eingefroren, weil die Seiten den Satz nicht mehr tragen. Geprüft per
+  Fingerabdruck aller 64 Vertragsfassungen und aller Angebots- und Widerrufsbausteine: byte-gleich.
+- **Damit es so bleibt:** Die Wortwand des Sprachleitfadens sperrt die alten Muster (sieben neue Regeln, je mit Beispiel
+  in der Gegenprobe); der Verkaufsmotor-Prüfstand verlangt die neuen Sätze statt der alten.
+- **Nicht angefasst:** /start, Privat-Seiten, Verträge, Angebote, Widerruf; der Fahrplan-Satz und der Neuigkeiten-Satz
+  im Kundenportal (beide gehen wörtlich in die Kundenmail „Neu für Sie“).
+- **Wo:** `shared/fiaon-global-saetze.ts` (zentrale Sätze), `shared/fiaon-global-verkauf.ts`, `client/src/i18n/global.ts`,
+  `shared/fiaon-global-seiten/**`, Global-Teil von `shared/fiaon-seo-seiten.ts`, `server/lib/fiaon-llms.ts`,
+  `client/public/og/business/`, Prüfstände `scripts/pruef-global-leitfaden.ts` und `scripts/pruef-verkaufsmotor.ts`.
+
 ## 25.11.2026 — E-534: Kundenportal FIAON Global — „Nachrichten“ statt „Anfragen“, zwei Knöpfe ganz oben, Sprung zum Upload
 
 - **Anlass:** Ein Firmenkunde war im Portal eingeloggt und schrieb trotzdem per Mail, er finde keine Möglichkeit, weitere

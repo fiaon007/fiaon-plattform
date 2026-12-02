@@ -20,7 +20,7 @@ export const SEITE: GlobalSeite = {
     titel: "Engagements and references: who we work for — FIAON Global",
     beschreibung: "Who FIAON Global works for: companies, founders and private individuals with a US company. We name references only with their written consent.",
   },
-  stand: STAND,
+  stand: "2026-12-02",
   erschienen: STAND,
   kennung: "FG · 56",
   auge: "FIAON Global · Engagements and references",
@@ -38,7 +38,7 @@ export const SEITE: GlobalSeite = {
     ["States", `Delaware and Florida (as of ${STAND_TEXT})`],
     ["Clients' residence", `Germany and Switzerland (as of ${STAND_TEXT})`],
     ["References", "Only with the client's written consent"],
-    ["Not suitable", "Plans without genuine business activity"],
+    ["Designed for", "Plans with genuine business activity"],
   ],
   kurz: `FIAON Global works for companies, founders and private individuals building a US company. As of ${STAND_TEXT}, our clients live in Germany and in Switzerland; we form their companies in Delaware and Florida. We name clients only with their written consent.`,
   bloecke: [
@@ -81,7 +81,7 @@ export const SEITE: GlobalSeite = {
         { tag: "Checklist", titel: "Spotting reputable providers", text: "The questions to ask any provider before you instruct them — including us.", pfad: globalEnPfad("/business/wissen/anbieter-pruefen") },
       ],
     },
-    { typ: "hinweis", id: "nicht", h2: "Who the engagement is not suitable for", punkte: [beleg("fuerWenNicht", "en"), satz("S10", "en"), satz("S2", "en")] },
+    { typ: "hinweis", id: "nicht", h2: "Worth knowing", punkte: [beleg("fuerWenNicht", "en"), satz("S10", "en"), satz("S2", "en")] },
   ],
   fragen: [
     { f: "Who does FIAON Global work for?", a: `For companies, founders and private individuals building a US company. As of ${STAND_TEXT}, our clients live in Germany and in Switzerland; we form their companies in Delaware and Florida. We name clients only with their written consent.` },
@@ -93,6 +93,6 @@ export const SEITE: GlobalSeite = {
   quellen: [
     { titel: `Companies House (England and Wales): ${F.name}, No. ${F.companyNo}`, url: `https://find-and-update.company-information.service.gov.uk/company/${F.companyNo}` },
   ],
-  schluss: { a: "Check us. ", b: "Then let us talk.", text: "Thirty minutes, free of charge and without obligation — with your dedicated contact." },
+  schluss: { a: "Check us. ", b: "Then let us talk.", text: "Thirty minutes, free of charge — with your dedicated contact." },
   prio: 0.6,
 };

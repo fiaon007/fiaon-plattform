@@ -129,6 +129,20 @@ export function globalVertragZiffern(sprache: VertragSprache, auftraggeber: Glob
   return (auftraggeber === "privat" ? GLOBAL_VERTRAG_ZIFFERN_PRIVAT : GLOBAL_VERTRAG_ZIFFERN)[sprache];
 }
 
+/**
+ * Ziffer 7 „Pflichthinweise“ — wörtlich wie in der Fassung GLOBAL_VERTRAG_VERSION. E-542 (01.12.2026): Die öffentlichen
+ * Seiten tragen den dritten Pflichthinweis seither ohne den Institut-Satz (shared/fiaon-global.ts); der Vertragstext
+ * bleibt byte-gleich — darum steht der Satz hier ausdrücklich dabei. Nie an die Seitenfassung allein koppeln.
+ */
+const VERTRAG_PFLICHT_INSTITUT: Record<VertragSprache, string> = {
+  de: "Über Konto, Karte und Rahmen entscheidet allein das jeweilige Institut.",
+  en: "The institution alone decides on the account, the card and the limit.",
+};
+export function globalVertragPflichthinweise(sprache: VertragSprache): string[] {
+  const h = GLOBAL_PFLICHTHINWEIS[sprache];
+  return [h[0], h[1], `${h[2]} ${VERTRAG_PFLICHT_INSTITUT[sprache]}`];
+}
+
 /** Die Widerrufsfrist in Tagen (§ 355 Abs. 2 BGB). */
 export const GLOBAL_WIDERRUF_TAGE = 14;
 /**
@@ -361,8 +375,8 @@ function vertragsRumpf(d: GlobalVertragDaten): string {
           : `<p>Den Stichtag legen FIAON und der Auftraggeber beim Start gemeinsam fest; FIAON hält ihn in der Auftragsakte fest und teilt ihn dem Auftraggeber in Textform mit. Die Erstattung umfasst den Paketpreis; weitergehende Ansprüche aus dieser Zusage bestehen nicht.</p>`)
       : null,
 
-    // 7 — Pflichthinweise (wörtlich)
-    liste(GLOBAL_PFLICHTHINWEIS[d.sprache]),
+    // 7 — Pflichthinweise (wörtlich, eingefroren — E-542)
+    liste(globalVertragPflichthinweise(d.sprache)),
 
     // 8 — Dauer und Beendigung
     (en

@@ -66,7 +66,7 @@ const S = "2026-10-27";
 const STRAFE_5472 = IRS.strafe5472.split(" je ")[0];
 
 /** Wer Steuerfragen klärt — dieselbe Fassung wie auf den Länderseiten (zielgruppen.ts). */
-const STEUERFRAGEN = "Steuerfragen liegen bei Partner-Steuerberatern, die in eigener Verantwortung arbeiten";
+const STEUERFRAGEN = "Steuerfragen liegen bei Partner-Steuerberatern mit eigener Zulassung";
 /** Das Kapital ist nicht an die USA gebunden (Justin, 19.09.2026) — der Satz aus der einen Quelle, dazu die Zuständigkeit für Steuerfragen. */
 // Beide Sätze gehören zusammen (Justin, 19.09.2026; scripts/pruef-global-seiten.ts prüft das): eine Quelle, wortgleich wie im Vertrag.
 const KAPITAL_FREI = `${GLOBAL_KAPITAL_FREI.de.satz} ${GLOBAL_KAPITAL_FREI.de.steuer}`;
@@ -116,7 +116,7 @@ export const SEITE: GlobalSeite = {
     titel: "Nachteile einer US-LLC: mit Quellen und Stand — FIAON Global",
     beschreibung: "Die Nachteile einer US-LLC: Steuerpflicht im Wohnsitzland, Meldungen in zwei Ländern, laufende Kosten. Dazu die Strafen — und wann sie sinnvoll ist.",
   },
-  stand: "2026-11-13",
+  stand: "2026-12-02",
   erschienen: S,
   kennung: "FG · 52",
   auge: "Wissen · Vor der Gründung",
@@ -133,11 +133,11 @@ export const SEITE: GlobalSeite = {
     ["Meldungen", "Form 5472 an die IRS, Meldung nach § 138 AO ans Finanzamt"],
     ["Laufende Kosten", "Staatsgebühr, Registered Agent und US-Steuerberater (CPA), in jedem Jahr"],
     ["Strafen", `${STRAFE_5472} je versäumter Form 5472`],
-    ["Konto und Karten", "Ohne US-Historie zunächst kein Score; es entscheidet das jeweilige Institut"],
+    ["Konto und Karten", "Ohne US-Historie zunächst kein Score"],
     ["Passt nicht", "Ohne Geschäft in den USA oder allein aus Steuermotiv"],
     ["Sinnvoll", "Für Geschäft in den USA: Kunden, Plattformen, Markteintritt"],
   ],
-  kurz: `Die Nachteile einer US-LLC: Wer sie von Deutschland, Österreich oder der Schweiz aus führt, bleibt dort in der Regel steuerpflichtig (§ 10 AO, § 1 Abs. 2 KStG 1988, Art. 50 DBG). Hinzu kommen Meldungen in zwei Ländern: in Deutschland die Meldung nach § 138 AO, in den USA Form 5472 an die US-Steuerbehörde IRS. Fehlt das Formular, kann die IRS eine Strafe von ${IRS.strafe5472} festsetzen. Kosten fallen in jedem Jahr an. Sinnvoll ist eine LLC für Geschäft in den USA, nicht als Steuermodell.`,
+  kurz: `Die Nachteile einer US-LLC: Wer sie von Deutschland, Österreich oder der Schweiz aus führt, bleibt dort in der Regel steuerpflichtig (§ 10 AO, § 1 Abs. 2 KStG 1988, Art. 50 DBG). Hinzu kommen Meldungen in zwei Ländern: in Deutschland die Meldung nach § 138 AO, in den USA Form 5472 an die US-Steuerbehörde IRS. Fehlt das Formular, kann die IRS eine Strafe von ${IRS.strafe5472} festsetzen. Kosten fallen in jedem Jahr an. Sinnvoll ist eine LLC für Geschäft in den USA.`,
   bloecke: [
     {
       typ: "text", id: "steuerpflicht", h2: "Nachteile einer US-LLC: die Steuerpflicht",
@@ -158,7 +158,7 @@ export const SEITE: GlobalSeite = {
         ["Meldungen", "Keine Meldung der wirtschaftlich Berechtigten (BOI) mehr für in den USA gegründete Gesellschaften (FinCEN, August 2026)", "Form 5472 an die IRS, sobald Geld zwischen Ihnen und der LLC fließt, auch ohne Umsatz; dazu die Meldung nach § 138 AO ans Finanzamt"],
         ["Einordnung", "In den USA wählbar: steuerlich transparent oder wie eine Corporation besteuert", "IRS und Finanzamt ordnen unabhängig voneinander ein; die Ergebnisse können voneinander abweichen"],
         ["Haftung", "Für Schulden der Gesellschaft haftet grundsätzlich die Gesellschaft, nicht der Gesellschafter (in Florida § 605.0304)", "Für Firmenkreditkarten verlangen Herausgeber in der Regel Ihre persönliche Haftung"],
-        ["Konto und Karten", "Ein US-Konto kann Zahlungen von US-Kunden in US-Dollar erleichtern", "Ohne US-Kredithistorie zunächst kein Score; die staatlich abgesicherten SBA-Kreditprogramme stehen nicht offen; es entscheidet das jeweilige Institut"],
+        ["Konto und Karten", "Ein US-Konto kann Zahlungen von US-Kunden in US-Dollar erleichtern", "Ohne US-Kredithistorie zunächst kein Score; die staatlich abgesicherten SBA-Kreditprogramme stehen nicht offen"],
         ["Kosten", "Überschaubare Staatsgebühren, amtlich festgelegt (Beträge in der Tabelle unten)", "In jedem Jahr: Staatsgebühr, Registered Agent und US-Steuerberater (CPA); dazu Ihr Steuerberater im Wohnsitzland"],
         ["Aufenthalt", "Kann Teil eines Antrags auf ein Investorenvisum sein, wenn ein echtes Unternehmen mit substanzieller Investition besteht; das prüft ein US-Einwanderungsanwalt", "Die Gesellschaft allein gibt kein Recht, in den USA zu leben oder zu arbeiten"],
       ],
@@ -245,7 +245,7 @@ export const SEITE: GlobalSeite = {
         "Sie bauen ein Team, ein Lager oder ein Büro in den USA auf, oder Ihr Unternehmen braucht eine Tochtergesellschaft für den Markteintritt.",
         "Sie wollen über Jahre die Bonität und die Zahlungshistorie der Gesellschaft in den USA aufbauen. Das verlangt Zeit, geordnete Zahlen und in der Regel Ihre persönliche Haftung bei den ersten Karten.",
         "Sie planen eine Investition in ein echtes US-Unternehmen, das später Teil eines Visumsantrags sein kann. Ob das in Ihrem Fall ausreicht, prüft ein US-Einwanderungsanwalt.",
-        `Sie wollen für die Gesellschaft in den USA Konten, Karten oder eine Finanzierung beantragen. Über jeden Antrag entscheidet das jeweilige Institut. ${KAPITAL_FREI}`,
+        `Sie wollen für die Gesellschaft in den USA Konten, Karten oder eine Finanzierung beantragen. ${KAPITAL_FREI}`,
       ],
       nach: "Ein Nachteil aus älteren Darstellungen ist entfallen: In den USA gegründete Gesellschaften geben seit August 2026 keine BOI-Meldung an FinCEN mehr ab.",
     },
@@ -259,14 +259,14 @@ export const SEITE: GlobalSeite = {
       punkte: [
         `${TEIL.ihrTeil}: ${GRUENDUNG.ihrTeil} ${UNTERLAGEN.ihrTeil}`,
         `Konto und Karten: ${satz("S2", "de")}`,
-        `${TEIL.bedingung}: ${satz("S3", "de")}`,
+        `${TEIL.bedingung}: ${UNTERLAGEN.bedingung}`,
       ],
     },
     { typ: "paket", id: "mandat", h2: P.karteH2, lead: P.karteLead, paket: "global_struktur" },
     {
       typ: "hinweis", id: "wissen", h2: "Was Sie wissen müssen",
       punkte: [
-        `Diese Seite erklärt Grundlagen (Stand Oktober 2026) und ersetzt keine steuerliche oder rechtliche Prüfung Ihres Falls. ${STEUERFRAGEN}. Fragen zu Visum und Aufenthalt klärt ein US-Einwanderungsanwalt.`,
+        `Diese Seite erklärt die Grundlagen (Stand Oktober 2026). ${STEUERFRAGEN}. Fragen zu Visum und Aufenthalt klärt ein US-Einwanderungsanwalt.`,
         GLOBAL_PFLICHTHINWEIS.de[0],
         GLOBAL_PFLICHTHINWEIS.de[1],
         `Nicht in Ihrem Mandat enthalten: ${GLOBAL_NICHT_INKLUSIVE.de[1]}.`,
@@ -276,12 +276,12 @@ export const SEITE: GlobalSeite = {
     },
   ],
   fragen: [
-    { f: "Welche Nachteile hat eine US-LLC für Unternehmer aus Deutschland?", a: `Vor allem fünf. Die Steuerpflicht bleibt in Deutschland, wenn Sie die LLC von dort aus leiten (§ 10 AO). Meldepflichten bestehen in zwei Ländern: Form 5472 an die IRS, die Meldung nach § 138 AO ans Finanzamt. In jedem Jahr fallen Kosten für Staatsgebühr, Registered Agent und US-CPA an. Ohne US-Historie gibt es zunächst keinen Score; über Konto und Karten entscheidet das jeweilige Institut. Für ein Versäumnis kann die IRS ${STRAFE_5472} je fehlender Form 5472 festsetzen.` },
-    { f: "Lohnt sich eine US-LLC?", a: "Mit einem Geschäft in den USA können die Vorteile überwiegen, etwa bei US-Kunden, US-Plattformen oder einem Markteintritt mit Team. Als Steuermodell lohnt sie sich nicht. Wer sie vom Wohnsitzland aus führt, bleibt dort steuerpflichtig und trägt zusätzlich Pflichten und Kosten in den USA. Ihren Einzelfall beurteilt Ihr Steuerberater." },
+    { f: "Welche Nachteile hat eine US-LLC für Unternehmer aus Deutschland?", a: `Vor allem fünf. Die Steuerpflicht bleibt in Deutschland, wenn Sie die LLC von dort aus leiten (§ 10 AO). Meldepflichten bestehen in zwei Ländern: Form 5472 an die IRS, die Meldung nach § 138 AO ans Finanzamt. In jedem Jahr fallen Kosten für Staatsgebühr, Registered Agent und US-CPA an. Ohne US-Historie gibt es zunächst keinen Score. Für ein Versäumnis kann die IRS ${STRAFE_5472} je fehlender Form 5472 festsetzen.` },
+    { f: "Lohnt sich eine US-LLC?", a: "Mit einem Geschäft in den USA können die Vorteile überwiegen, etwa bei US-Kunden, US-Plattformen oder einem Markteintritt mit Team. Wer die LLC vom Wohnsitzland aus führt, bleibt dort steuerpflichtig und trägt zusätzlich Pflichten und Kosten in den USA. Ihren Einzelfall beurteilt Ihr Steuerberater." },
     { f: "Ist eine US-LLC „steuerfrei“?", a: "Nein. Eine LLC mit einem ausländischen Gesellschafter zahlt in den USA oft keine Bundessteuer, solange sie dort kein Geschäft hat. Steuerpflichtig ist sie dort, wo sie geführt wird. Das folgt in Deutschland aus § 10 AO, in Österreich aus § 1 Abs. 2 KStG 1988, in der Schweiz aus Art. 50 DBG." },
     { f: "Was kostet eine US-LLC jedes Jahr?", a: `Drei Posten in den USA: die Staatsgebühr, der Registered Agent (${MARKT.agent}) und der US-CPA für Form 5472 (${MARKT.cpa5472}). Die beiden letzten Werte sind Marktspannen, Stand ${FAKTEN_STAND}. Die Staatsgebühr beträgt in Florida ${STAAT.florida.jahr}, in Wyoming ${STAAT.wyoming.jahr}, in Delaware ${STAAT.delaware.jahr}. Hinzu kommt Ihr Steuerberater im Wohnsitzland. Diese Kosten fallen auch ohne Umsatz an.` },
     { f: "Was passiert, wenn ich Form 5472 nicht einreiche?", a: `Die IRS kann eine Strafe von ${IRS.strafe5472} festsetzen. Dasselbe gilt, wenn die vorgeschriebenen Aufzeichnungen fehlen. Dauert das Versäumnis nach ihrer Mitteilung mehr als neunzig Tage an, kommen je angefangene dreißig Tage weitere 25.000 US-Dollar hinzu. Die Pflicht hängt nicht vom Umsatz ab: Schon Zahlungen bei der Gründung, Einlagen und Entnahmen sind meldepflichtig.` },
-    { f: "Komme ich mit einer US-LLC zu einem US-Konto und zu Kreditkarten?", a: "Darüber entscheidet das jeweilige Institut. Ohne US-Historie gibt es zunächst keinen FICO-Score. Herausgeber verlangen für Firmenkreditkarten in der Regel Ihre persönliche Haftung. Nach der Executive Order 14406 kann eine ITIN statt einer Sozialversicherungsnummer als Warnzeichen gelten, das eine vertiefte Prüfung durch das Institut auslöst. Vollständige Unterlagen ohne Widersprüche zählen deshalb mehr als die Zahl der Anträge." },
+    { f: "Komme ich mit einer US-LLC zu einem US-Konto und zu Kreditkarten?", a: "Beides kann Ihre Gesellschaft beantragen; wir bereiten jeden Antrag vollständig vor. Ohne US-Historie gibt es zunächst keinen FICO-Score. Herausgeber verlangen für Firmenkreditkarten in der Regel Ihre persönliche Haftung. Nach der Executive Order 14406 kann eine ITIN statt einer Sozialversicherungsnummer als Warnzeichen gelten, das eine vertiefte Prüfung durch das Institut auslöst. Vollständige Unterlagen ohne Widersprüche zählen deshalb mehr als die Zahl der Anträge." },
     { f: "Darf ich mit einer US-LLC in den USA leben und arbeiten?", a: "Nein, die Gesellschaft allein berechtigt nicht dazu; dafür brauchen Sie ein Visum. Das E-2-Visum für Investoren etwa setzt die Staatsangehörigkeit eines Vertragsstaats und eine substanzielle Investition in ein echtes Unternehmen voraus. Das Unternehmen muss mehr als einen bescheidenen Lebensunterhalt erwirtschaften können. Ob das Visum in Ihrem Fall in Betracht kommt, prüft ein US-Einwanderungsanwalt." },
     { f: "Wann passt eine US-LLC nicht?", a: `Wenn es kein Geschäft in den USA gibt oder wenn Steuern der einzige Grund sind. Ebenso, wenn die Kunden nur in Deutschland, Österreich oder der Schweiz sitzen oder wenn Zeit und Budget für die jährlichen Pflichten fehlen. ${EHRLICH}` },
   ],

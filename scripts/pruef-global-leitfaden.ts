@@ -202,7 +202,7 @@ const REGELN: Regel[] = [
   r(12, "HINWEIS", w("Investor*", "Geldgeber*"), w("funder*", "investor*"), "das finanzierende Institut", "the lender", { wo: (e) => !erklaerend(e), ausnahme: (k) => /Banken und Investoren|banks and investors/i.test(k.satz) }),
 
   // ── B. Zusagen und Ergebnisse ──
-  r(13, "SPERRE", w("garantier*", "zugesichert*", "zusicher*", "wir versprechen", "versprechen wir"), w("guaranteed", "we guarantee", "assured", "we promise"), "Über … entscheidet …", "… rests with …"),
+  r(13, "SPERRE", w("garantier*", "zugesichert*", "zusicher*", "wir versprechen", "versprechen wir"), w("guaranteed", "we guarantee", "assured", "we promise"), "sagen, was wir tun: „Wir bereiten … vollständig vor.“", "say what we do: “We prepare … in full.”"),
   r(14, "SPERRE", w("Garantie", "Garantien"), w("guarantee", "guarantees", "guaranteeing"), "der Anspruch auf Erstattung · auf Unterseiten die Kurz-Form S7 ohne das Hauptwort", "the right to a refund · “money-back commitment”", {
     ausnahme: (k) => (k.e.sprache === "de"
       ? /Geld[-‑]zurück[-‑]$/iu.test(k.davor) && NAME_ERLAUBT(k.e)
@@ -216,17 +216,17 @@ const REGELN: Regel[] = [
   r(17, "ORT", w("Partnergesellschaft*", "inaktiv*", "als aktiv geführt"), w("partner company", "partner companies", "inactive", "listed as active"), "(nichts) · Schwarzott Group mit S13, nur auf der Partnerseite", "(nothing) · Schwarzott Group with S13", {
     wo: (e) => hat(e, "startseite", "rechner", "karte", "fragen", "fuss", "menue"),
   }),
-  r(18, "SPERRE", w("bis zur Auszahlung"), w("payout", "payouts", "through to payout"), "bis zur Entscheidung des finanzierenden Instituts", "through to the lender’s decision"),
+  r(18, "SPERRE", w("bis zur Auszahlung"), w("payout", "payouts", "through to payout"), "auf dem Weg zur Finanzierung", "on its way to financing"),
   r(19, "SPERRE-WIR", w("wir eröffnen", "eröffnen wir", "Konto aus einer Hand"), w("we open", "open your account"), "Satz S2", "sentence S2"),
-  r(20, "SPERRE", w("Sie bekommen", "Karte inklusive", "Kreditkarten kommen"), w("you get", "cards are added"), "Wir bereiten Ihren Kartenantrag vor; über die Karte entscheidet der Herausgeber.", "We prepare your card application; the issuer decides.", {
+  r(20, "SPERRE", w("Sie bekommen", "Karte inklusive", "Kreditkarten kommen"), w("you get", "cards are added"), "Wir bereiten Ihren Kartenantrag vollständig vor.", "We prepare your card application in full.", {
     ausnahme: (k) => /^cards are added$/i.test(k.fund) && /^\s+together/i.test(k.danach),
   }),
-  r("14-20b", "SPERRE", w("Sie erhalten"), w("you receive"), "Wir bereiten Ihren Kartenantrag vor; über die Karte entscheidet der Herausgeber.", "We prepare your card application; the issuer decides.", { stufeFuer: (k) => (KARTE_IM_SATZ.test(k.satz) ? "SPERRE" : null) }),
+  r("14-20b", "SPERRE", w("Sie erhalten"), w("you receive"), "Wir bereiten Ihren Kartenantrag vollständig vor.", "We prepare your card application in full.", { stufeFuer: (k) => (KARTE_IM_SATZ.test(k.satz) ? "SPERRE" : null) }),
   r(21, "SPERRE-WIR", new RegExp(`${w("besorg*", "verschaff*", "Nummern einholen").source}|Steuernummern?\\s+ein(?![\\p{L}])|${VOR}hol(?:en|t)\\s+(?:wir\\s+)?(?:die|Ihre|eine)\\s+(?:EIN|ITIN|Steuernummern?)${NACH}`, "giu"), w("obtain*", "secure", "secures", "secured", "get you"), "beantragen", "apply for", {
     // „verboten nur mit FIAON oder wir als Handelndem“: ohne uns im Satz (eine Gesellschaft „obtains“ etwas) ist es kein Treffer.
     stufeFuer: (k) => (VON_UNS.test(k.satz) ? "SPERRE-WIR" : null),
   }),
-  r(22, "HINWEIS", w("eingetragen"), w("registered"), "angemeldet und dokumentiert; über die Eintragung entscheidet der Bundesstaat", "filed and documented; registration is decided by the state", {
+  r(22, "HINWEIS", w("eingetragen"), w("registered"), "angemeldet und dokumentiert; der Bundesstaat trägt die Gesellschaft ein", "filed and documented; the state registers the company", {
     ausnahme: (k) => /^\s+im Companies House/i.test(k.danach) || /^\s+(?:agents?|office|address|in England|with Companies House|with the UK)/i.test(k.danach),
   }),
   r(23, "SPERRE", w("alle 18 Monate", "alle achtzehn Monate"), w("every 18 months", "every eighteen months"), "ab dem achtzehnten Monat", "from the eighteenth month"),
@@ -234,14 +234,14 @@ const REGELN: Regel[] = [
     new RegExp(`${w("niedrige* Zins*", "niedrigere* Zins*", "Zinsen niedrig", "Zinslast niedrig", "zinsfrei*", "fast null Prozent").source}|${VOR}0\\s?%|\\d+(?:[.,]\\d+)?\\s?%\\s?(?:p\\.\\s?a\\.|pro Jahr|Zins|Sollzins|effektiv)|${VOR}Zins\\p{L}*\\s+(?:von\\s+)?(?:ca\\.\\s+|rund\\s+|etwa\\s+)?\\d+(?:[.,]\\d+)?\\s?(?:%|Prozent)`, "giu"),
     new RegExp(`${w("low interest", "low-interest", "interest costs low", "interest-free").source}|${VOR}0\\s?%|${VOR}(?:0|zero)\\s?per\\s?cent${NACH}|\\d+(?:\\.\\d+)?\\s?(?:%|per\\s?cent)\\s?(?:p\\.\\s?a\\.|APR|a year|per year|interest)|${VOR}interest(?: rates?)?\\s+(?:of\\s+)?(?:approx\\.\\s+|around\\s+|about\\s+)?\\d+(?:\\.\\d+)?\\s?(?:%|per\\s?cent)`, "giu"),
     "(keine Zinsaussage — höchstens die Absicht aus 2.7)", "(no statement on interest — at most the aim in 2.7)"),
-  r(25, "SPERRE", w("ohne Sicherheiten", "ohne Bareinlage"), w("unsecured", "no collateral", "collateral-free", "no cash deposit"), "Welche Sicherheiten ein Institut verlangt, entscheidet das Institut; in der Regel haften Sie persönlich.", "The institution decides what security it requires; as a rule, you are personally liable."),
+  r(25, "SPERRE", w("ohne Sicherheiten", "ohne Bareinlage"), w("unsecured", "no collateral", "collateral-free", "no cash deposit"), "Welche Sicherheiten ein Institut verlangt, legt es selbst fest; in der Regel haften Sie persönlich.", "Each institution sets the security it requires; as a rule, you are personally liable."),
   r(26, "SPERRE", w("Steuern sparen", "steuerfrei*", "Steuervorteil*", "Steuerersparnis*"), w("save tax", "tax-free", "tax advantage*", "tax saving*"), "Satz S10", "sentence S10", {
     // Wie in der bestehenden Wand: „steuerfrei“ / “tax-free” nur als zitierte Behauptung anderer (in Anführungszeichen).
     ausnahme: (k) => /^(?:steuerfrei|tax[-‑]free)/i.test(k.fund) && /[„“"«‘]$/u.test(k.davor),
   }),
   r(27, "SPERRE", w("alles inklusive", "Alles darin", "alles enthalten", "kümmern uns um alles", "jeden Schritt", "Rundum-sorglos*", "Komplettpaket*", "Komplettlösung*"), w("all-inclusive", "everything in it", "take care of everything", "every step", "one-stop shop"), "Im ersten Jahr enthalten: (Liste) · Wir übernehmen: … Sie selbst: …", "Included in the first year: (list)"),
   r(28, "SPERRE", w("unterschreiben, was wir vorbereiten"), w("sign what we prepare"), "Wir legen Ihnen jede Unterlage unterschriftsreif vor.", "We present every document ready for your signature."),
-  r(29, "SPERRE", w("klappt", "gelingt", "Erfolgsquote*", "erfolgreich*"), w("success rate*", "it works", "proven"), "es entscheidet … (erlaubt bleibt das Vertragswort „Erfolgshonorar“)", "… decides (“success fee” remains)"),
+  r(29, "SPERRE", w("klappt", "gelingt", "Erfolgsquote*", "erfolgreich*"), w("success rate*", "it works", "proven"), "sagen, was wir tun und was Sie wählen (erlaubt bleibt das Vertragswort „Erfolgshonorar“)", "say what we do and what you choose (“success fee” remains)"),
   r(30, "HINWEIS", w("aus der Ferne", "Sie bleiben, wo Sie sind"), w("remotely", "you stay where you are"), "Ab 1 Mio. US-Dollar begleiten wir Sie persönlich in Miami. — nie als Zusage für Konto, Karte, Finanzierung", "From US$1 million, we work with you in person in Miami."),
   r(31, "SPERRE", new RegExp(`${VOR}für jeden(?![\\p{L}])(?!\\s+(?!Unternehmer|Gründer|Selbständigen|Selbstständigen|Kunden|Klienten|Inhaber|Fall)\\p{Lu})|${w("für alle Vorhaben", "lohnt sich immer").source}`, "giu"), w("for everyone"), "für Unternehmer mit einem Vorhaben, das eine eigene US-Gesellschaft trägt", "for business owners whose plans warrant a US company of their own"),
   r(32, "SPERRE",
@@ -309,7 +309,7 @@ const REGELN: Regel[] = [
   r(49, "SPERRE", w("Erst sprechen", "Kick-off", "Kickoff", "Call", "Calls", "Kennenlernen"), w("Talk first", "kick-off", "kickoff", "discovery call"), "Gespräch vereinbaren · Erstgespräch", "Arrange a call · initial call"),
   r(50, "SPERRE", new RegExp(`${w("Rechtsberatung*", "Steuerberatung*").source}|${VOR}unser(?:e|en|em|er|es)?\\s+(?:Anw[aä]lt\\p{L}*|Steuerberater\\p{L}*|US-CPAs?)${NACH}`, "giu"), w("legal advice", "tax advice", "our lawyers", "our lawyer", "our accountant", "our accountants"), "Partner-Anwälte · US-Steuerberater (CPA) aus unserem Partnernetz", "partner lawyers · US certified public accountant (CPA) from our partner network"),
   r(51, "SPERRE", w("berät", "berate", "beraten", "beratet", "Beratung", "Beratungen", "Berater", "Beraters", "Beratern", "Beraterin", "Beraterinnen"), w("advise", "advises", "advised", "advising", "advice"), "erklären · vorbereiten · begleiten (erlaubt: Unternehmensberatung, Steuerberater)", "explain · prepare · support"),
-  r(52, "SPERRE", w("im eigenen Mandat", "auf Ihr Mandat", "für Sie tätig"), w("under their own mandate", "under your engagement", "act for you", "acts for you"), "in eigener Verantwortung", "in their own professional capacity"),
+  r(52, "SPERRE", w("im eigenen Mandat", "auf Ihr Mandat", "für Sie tätig"), w("under their own mandate", "under your engagement", "act for you", "acts for you"), "aus unserem Partnernetz, jeweils mit eigener Zulassung", "from our partner network, each independently licensed"),
   r(53, "SPERRE-WIR", w("Kanzlei", "Kanzleien", "Sozietät*"), w("law firm", "law firms", "solicitors"), "Unternehmensberatung (erlaubt: „keine Kanzlei“)", "business consultancy (allowed: “not a law firm”)", {
     ausnahme: (k) => (k.e.sprache === "de" ? VERNEINT_DE : VERNEINT_EN).test(k.davor.slice(-80)),
   }),
@@ -344,7 +344,7 @@ const REGELN: Regel[] = [
   }),
   r(65, "SPERRE", w("schnell*", "zügig*", "in wenigen Wochen"), w("fast", "faster", "fastest", "quick*", "within weeks"), "Satz S15", "sentence S15"),
   r(66, "SPERRE", w("einfach", "kinderleicht", "unkompliziert*", "stressfrei", "mühelos"), w("easy", "simple", "hassle-free"), "sagen, wer was tut", "say who does what"),
-  r(67, "SPERRE", w("Hexenwerk", "Magie"), w("magic"), "Jeder mit seiner Bedingung.", "Each with its condition."),
+  r(67, "SPERRE", w("Hexenwerk", "Magie"), w("magic"), "Sechs Schritte. Ein Ansprechpartner.", "Six steps. One dedicated contact."),
   r(68, "SPERRE", w("Keine Pakete", "keine Stufen"), w("No packages", "no tiers"), "Ein Mandat, ein Vertrag, ein Ansprechpartner.", "One engagement, one agreement, one dedicated contact."),
   r(69, "SPERRE", w("Jetzt starten", "Los geht", "Sichern Sie sich", "nur heute"), w("Get started", "Secure your", "today only"), "Angebot anfordern", "Request your proposal"),
   r(70, "SPERRE", w("ehrlich*", "offen gesagt", "transparent*"), w("honest*", "candid", "transparent*"), "Zur Einordnung: · mit Quellen und Stand", "For context: · stated plainly, with sources", {
@@ -359,7 +359,7 @@ const REGELN: Regel[] = [
   r(75, "SPERRE", w("Premium", "exklusiv*", "VIP", "Elite", "führend*", "erstklassig*", "maßgeschneidert*", "ganzheitlich*"), w("premium", "exclusive", "VIP", "leading", "bespoke", "holistic"), "(streichen — die Leistung beschreiben)", "(remove — describe the service)", {
     ausnahme: (k) => (/^leading$/iu.test(k.fund) && /^\s+(?:to|up)(?![\p{L}])/iu.test(k.danach)) || (/^exclusive$/iu.test(k.fund) && (/^\s+of(?![\p{L}])/iu.test(k.danach) || /(?:mutually|non)[\s‑-]$/iu.test(k.davor))),
   }),
-  r(76, "SPERRE", w("So läuft es", "Ihre Sicherheit"), w("How it works", "Your protection"), "Ablauf · Wenn die Finanzierung ausbleibt", "Process · If the financing does not arrive"),
+  r(76, "SPERRE", w("So läuft es", "Ihre Sicherheit"), w("How it works", "Your protection"), "Ablauf · Geld zurück nach Ziffer 4", "Process · Money back under clause 4"),
 
   // ── F. Selbstdarstellung und Belege ──
   r(77, "SPERRE", w("bekannt aus", "in den Medien"), w("as seen in", "featured in"), "Zitiert in Die Presse (02.11.2026)", "Quoted in Die Presse (2 November 2026)"),
@@ -376,7 +376,7 @@ const REGELN: Regel[] = [
   r(80, "SPERRE", w("besten Ruf"), w("strongest reputation", "best reputation"), "Banken und Investoren ist Delaware vertraut.", "Delaware is familiar to banks and investors."),
   r(81, "SPERRE", w("empfehl*", "empfiehl*", "empfohlen*", "Empfehlung*"), w("recommend*"), "die Möglichkeit beschreiben, die Wahl überlassen", "describe the option"),
   r(82, "SPERRE", w("anwaltlich geprüft*"), w("reviewed by lawyers", "reviewed by a lawyer"), "(nichts)", "(nothing)"),
-  r(83, "SPERRE", w("Kreditvermittlung*", "Kredite vermitteln"), w("credit broker*", "loan broker*", "we arrange loans"), "FIAON vergibt und vermittelt keine Kredite. (das Wort ist auch verneint gesperrt)", "FIAON does not lend and does not broker loans."),
+  r(83, "SPERRE", w("Kreditvermittlung*", "Kredite vermitteln"), w("credit broker*", "loan broker*", "we arrange loans"), "Kredite vergeben und vermitteln wir nicht. (das Wort ist auch verneint gesperrt)", "We neither lend nor broker loans."),
   r(84, "HINWEIS", w("Prüfung", "Prüfungen", "geprüft*", "Due Diligence", "Due-Diligence*"), w("due diligence", "reviewed"), "nur mit V1 — heute Satz S5-B", "only with V1 — today sentence S5-B", {
     ausnahme: (k) => /ITIN[-‑ ]Check|Prüfung (?:der|Ihrer) Unterlagen|steuerliche oder rechtliche Prüfung|rechtliche oder steuerliche Prüfung/i.test(k.satz)
       || /Institut|Herausgeber|Bank|Behörde|IRS|Finanzamt|Steuerberater|Anw[aä]lt|lender|issuer|institution|authority/i.test(k.satz),
@@ -385,7 +385,7 @@ const REGELN: Regel[] = [
 
   // ── Dazu aus den Abschnitten 0.3, 5 und 9 (Vorbehalte, Leitplanken, Regeln für Suchmaschinen) ──
   r("V1", "SPERRE", /Fällt\s+unsere\s+Prüfung[^.]*positiv\s+aus|nach\s+positiver\s+Prüfung|bei\s+positiver\s+Prüfung|positive[nr]?\s+Prüfung|positiv\p{L}*\s+Due[\s‑-]Diligence/giu, /subject\s+to\s+satisfactory\s+due\s+diligence|satisfactory\s+due\s+diligence|(?:after|following)\s+(?:a\s+)?(?:positive|successful)\s+(?:review|due\s+diligence)/giu,
-    "Vorbehalt V1 ist offen — heute gilt Satz S5-B: „Wir bereiten jeden Antrag … vollständig vor und begleiten Ihre Gesellschaft bis zur Entscheidung des finanzierenden Instituts.“", "reservation V1 is open — today sentence S5-B applies"),
+    "Vorbehalt V1 ist offen — heute gilt Satz S5-B: „Wir bereiten jeden Antrag … vollständig vor und begleiten Ihre Gesellschaft auf dem Weg zur Finanzierung.“", "reservation V1 is open — today sentence S5-B applies"),
   r("9.1-6", "SPERRE", w("Due Diligence", "Due-Diligence*"), w("due diligence"), "„Prüfung“ / “due diligence” in Titel, Beschreibung und Menü erst mit V1 — die Fassung ohne das Wort", "not in title, description or menu before V1", { wo: (e) => e.rolle === "titel" || e.rolle === "beschreibung" || hat(e, "menue") }),
   r("9.1-5a", "SPERRE", w("Umschuldung*", "umschulden", "Aufstockung*", "aufstocken", "achtzehn Monate*", "achtzehnten Monat"), w("refinanc*", "eighteen months", "eighteenth month"), "Umschuldung und Aufstockung nie in Titel, Beschreibung, H1 oder Datenblock (5.10)", "never in title, description, H1 or structured data", { wo: (e) => suchRolle(e) || hat(e, "datenblock") }),
   r("9.1-5b", "SPERRE", w("Kanzlei*"), w("law firm*"), "„Kanzlei“ nie in Titel, Beschreibung oder H1", "never in title, description or H1", { wo: suchRolle }),
@@ -401,6 +401,31 @@ const REGELN: Regel[] = [
   }),
   r("4.1", "HINWEIS", null, w("capital range*", "capital target*", "capital framework*"), "", "funding target — je Seite ein Wort; wer eine Seite anfasst, stellt sie ganz um (4.1, 11 Nr. 6)"),
   r("9.4", "HINWEIS", w("LLC oder Corporation"), w("LLC or corporation"), "der Vertrag nennt die LLC — in /llms.txt und Datenblock kein „LLC oder Corporation“ (offene Entscheidung 12)", "the agreement names the LLC", { wo: (e) => hat(e, "llms", "datenblock") }),
+
+  // ── E-542 (01.12.2026, Hero V2): die Angst-Sätze kommen nicht zurück (Sprachleitfaden 14, letzte acht Zeilen) ──
+  // Wir sagen, was wir tun und was der Klient wählt — nicht, wer außer uns entscheidet. Die Muster treffen nur Institute,
+  // Banken und Herausgeber: Rechtsfakten („Der Ort der Geschäftsleitung entscheidet …“) und die Wahl des Klienten
+  // („Über jede Ausgabe entscheiden Sie selbst“, „Ihre Gesellschaft entscheidet über jedes Angebot“) bleiben erlaubt.
+  // Der Vertrag und das persönliche Angebot behalten ihren Wortlaut — beide liest dieses Programm nicht.
+  r("E542-K3", "SPERRE",
+    /entscheide[nt]\s+(?:allein\s+)?(?:das|der|die)\s+(?:jeweilige[nr]?\s+|finanzierende[nr]?\s+)?(?:Institut|Herausgeber|Kreditgeber|Bank)\p{L}*|(?<![\p{L}])Über\s+(?:Konto|Konten|Karte|Karten|Rahmen|Kreditrahmen|Finanzierung|jede[nrs]?)(?![\p{L}])[^.]{0,60}?(?<![\p{L}])entscheidet(?![\p{L}])/giu,
+    /(?<![\p{L}])(?:rests?|lies|lie)\s+(?:solely\s+|entirely\s+)?with\s+(?:the\s+|each\s+)?(?:lender|institution|issuer|card\s+issuer|bank)s?(?![\p{L}])|(?<![\p{L}])(?:lender|institution|issuer|bank)s?(?![\p{L}])[^.]{0,20}?(?<![\p{L}])decides?(?![\p{L}])|(?<![\p{L}])decisions?\s+(?:on|by)\s+(?:accounts?|banks?|the\s+lender|the\s+institution|the\s+issuer)(?![\p{L}])/giu,
+    "sagen, was wir tun: „Wir bereiten jeden Antrag bei Instituten vollständig vor; Sie stellen ihn selbst.“ (S2) — erlaubt bleibt, was der Klient entscheidet", "say what we do: “We prepare every application to an institution in full; you submit it yourself.” (S2)", {
+    // „Über jedes Angebot entscheidet Ihre Gesellschaft“ — der Klient entscheidet: kein Angst-Satz. (Die Mehrzahl
+    // „… entscheiden Sie selbst“ / „Sie selbst: … über jedes Angebot des Instituts entscheiden“ trifft die zweite Form gar nicht;
+    // „entscheiden die Herausgeber“ fängt die erste.)
+    ausnahme: (k) => /entscheidet$/iu.test(k.fund) && /^\s+(?:Sie|Ihre?\p{L}*)(?![\p{L}])(?!\s+(?:Institut|Herausgeber|Kreditgeber|Bank))/u.test(k.danach),
+  }),
+  r("E542-K6", "SPERRE", w("in eigener Verantwortung"), w("own professional capacity"), "aus unserem Partnernetz, jeweils mit eigener Zulassung", "from our partner network, each independently licensed"),
+  r("E542-K14", "SPERRE", w("ohne Verpflichtung", "unverbindlich*"), w("without obligation", "no obligation"), "kostenfrei („verbindlich“ allein bleibt erlaubt)", "free of charge"),
+  r("E542-K7", "SPERRE", w("kein Steuermodell", "keinem Steuermodell", "keine Steuermodelle"), w("not a tax scheme", "no tax scheme"), "(streichen) — die echte Steuer-Aussage bleibt: Satz S10", "(remove) — keep the actual tax statement: sentence S10"),
+  r("E542-K5", "SPERRE", w("keine Zusage", "kein Versprechen", "sagt keinen Rahmen zu"), w("no commitment", "not a promise", "makes no commitment"), "Satz S9 · „Seriöse Arbeit erkennen Sie an vollständig vorbereiteten Anträgen“", "sentence S9"),
+  r("E542-K11", "SPERRE", /ersetzt\s+keine\s+(?:steuerliche|rechtliche)(?:\s+oder\s+(?:steuerliche|rechtliche))?\s+Prüfung/giu, /does\s+not\s+replace\s+an?\s+(?:tax|legal)(?:\s+or\s+(?:tax|legal))?\s+review/giu,
+    "Diese Seite erklärt die Grundlagen. Ihren Einzelfall klären Steuerberater und Anwälte mit eigener Zulassung.", "This page explains the fundamentals. Independently licensed tax advisers and lawyers handle your individual case."),
+  // Nur das allein stehende Etikett (Spalte, Zeile) — „regelt, wer entscheidet“ (Operating Agreement) bleibt erlaubt.
+  r("E542-K12", "SPERRE", /^\s*Wer\s+entscheidet\s*[:.?]?\s*$/giu, /^\s*(?:Who\s+decides|Decided\s+by)\s*[:.?]?\s*$/giu, "Ihre Wahl", "Your choice"),
+  // Nachtrag 02.12.2026: Muster K13 stand noch im Menü jeder Seite und auf vier Unterseiten — die alte Überschrift der sechs Schritte.
+  r("E542-K13", "SPERRE", /jede[rns]?\s+mit\s+seiner\s+Bedingung/giu, /each\s+with\s+its\s+(?:own\s+)?condition/giu, "Sechs Schritte, ein Ansprechpartner", "Six steps, one dedicated contact"),
 ];
 
 // ═══════════════════════════════════════════════════════════════════════════
@@ -1037,7 +1062,14 @@ const FLAECHEN_JE_DATEI: Record<string, Flaeche[]> = {
   "client/src/pages/site/global-lp.tsx": ["landingpage"],
   "client/src/components/site/GlobalFuss.tsx": ["fuss"],
   "client/src/components/site/GlobalNav.tsx": ["menue"],
-  "client/src/components/site/global/HeroGlas.tsx": ["startseite"],
+  // E-542 (01.12.2026): der Hero „Die Überfahrt“, der zweite Akt und „Auf einen Blick“ statt der Glas-Bühne (HeroGlas.tsx).
+  "client/src/components/site/global/ueberfahrt/HeldUeberfahrt.tsx": ["startseite"],
+  "client/src/components/site/global/ueberfahrt/HeldBuehne.tsx": ["startseite"],
+  "client/src/components/site/global/ueberfahrt/UrkundenWende.tsx": ["startseite"],
+  "client/src/components/site/global/ueberfahrt/Mandat.tsx": ["startseite"],
+  "client/src/components/site/global/ueberfahrt/TippZeile.tsx": ["startseite"],
+  "client/src/components/site/global/AufEinenBlick.tsx": ["startseite"],
+  "shared/fiaon-global-ueberfahrt.ts": ["startseite"],
   "client/src/components/site/global/VerkaufKonfigurator.tsx": ["rechner", "startseite"],
   "client/src/components/site/global/VerkaufProdukt.tsx": ["startseite", "karte"],
   "scripts/og-business-bilder.ts": ["vorschaubild"],
@@ -1063,6 +1095,8 @@ function alleQuellen(): string[] {
     ...seiten,
     "shared/fiaon-global-menue.ts", "shared/fiaon-global-begriffe.ts", "shared/fiaon-global-partner.ts", "shared/fiaon-serioes-seite.ts",
     "shared/fiaon-seo-seiten.ts", "shared/fiaon-seo-fragen.ts",
+    // E-542: die Wörter der gläsernen Urkunde und der Karte (Hero „Die Überfahrt“, zweiter Akt).
+    "shared/fiaon-global-ueberfahrt.ts",
     "client/src/i18n/global.ts", "client/src/i18n/global-seite.ts",
     ...["business.tsx", "global-konfigurator.tsx", "global-seite.tsx", "global-lp.tsx", "global-recht.tsx"].map((d) => `client/src/pages/site/${d}`),
     ...findeDateien("client/src/components/site", /^Global.*\.tsx$/, false),
@@ -1236,6 +1270,30 @@ const FALSCH: Record<Exclude<Stufe, "EINMAL">, Probe[]> = {
     P("de", "Das Konto steht innerhalb von 10 Tagen.", WISSEN),
     P("de", "Unsere Mandanten zahlen per Rechnung."),
     P("de", "US-Gesellschaft für Unternehmer aus Deutschland, Österreich und der Schweiz: Gründung, Konto und Karten.", { rolle: "beschreibung" }),
+    // E-542: die Angst-Sätze (je Muster ein Beispiel — sie standen bis 01.12.2026 auf den Seiten)
+    P("de", "Über Konto, Karte und Rahmen entscheidet allein das jeweilige Institut."),
+    P("de", "Die Anträge stellen Sie selbst; über die Finanzierung entscheidet das finanzierende Institut."),
+    P("de", "Über jede Karte entscheiden die Herausgeber nach eigenen Regeln."),
+    P("de", "Über jede Karte und jeden Rahmen entscheidet allein der Herausgeber Ihrer Karte."),
+    P("de", "Recht und Steuern liegen bei Partnern, die in eigener Verantwortung arbeiten."),
+    P("de", "Das Erstgespräch ist kostenfrei und unverbindlich."),
+    P("de", "Ein erstes Gespräch ohne Verpflichtung."),
+    P("de", "Eine US-Gesellschaft ist kein Steuermodell."),
+    P("de", "Ein Kapitalrahmen ist ein Ziel, kein Versprechen."),
+    P("de", "Seriöse Anbieter geben keine Zusage."),
+    P("de", "Diese Seite erklärt Grundlagen und ersetzt keine steuerliche oder rechtliche Prüfung Ihres Falls.", WISSEN),
+    P("de", "Wer entscheidet", { rolle: "titelartig" }),
+    P("de", "Sechs Schritte, jeder mit seiner Bedingung"),
+    P("en", "All financing decisions rest with the lender."),
+    P("en", "We prepare your card application; the issuer decides."),
+    P("en", "Decisions on accounts, cards and financing rest with the institution concerned."),
+    P("en", "Legal and tax matters rest with partners acting in their own professional capacity."),
+    P("en", "An initial call comes with no obligation."),
+    P("en", "A US company is not a tax scheme."),
+    P("en", "A funding target is a goal, not a promise."),
+    P("en", "This page explains the basics and does not replace a tax or legal review of your case.", WISSEN),
+    P("en", "Who decides", { rolle: "titelartig" }),
+    P("en", "Six steps, each with its condition"),
     P("en", "The card ladder in four stages"),
     P("en", "Your price is ready in a minute."),
     P("en", "One mandate. Everything in it."),
@@ -1289,8 +1347,22 @@ const EINMAL_PROBEN: Probe[][] = [
 const ERLAUBT: Probe[] = [
   P("de", "Geld-zurück-Garantie: Kommt die Auszahlung nicht binnen acht Wochen ab Ihrem Auftrag, erstatten wir Ihnen alles, was Sie an uns gezahlt haben.", { flaechen: ["startseite"] }),
   P("de", "Firmenkreditkarten setzen in der Regel die persönliche Haftung des Inhabers voraus."),
-  P("de", "FIAON ist keine Bank und keine Kanzlei. FIAON vergibt und vermittelt keine Kredite."),
-  P("de", "Was FIAON ist — und was nicht: keine Bank, kein Kreditvermittler, kein Steuermodell, keine Kanzlei."),
+  // E-542: Satz S8 (Fuß) — „keine Bank“ bleibt als Nachsatz (KWG), die Rolle zuerst; der Beleg „rolle“ statt der Abgrenzungsliste.
+  P("de", "FIAON Global ist die Unternehmensberatung der FIAON LTD, London — keine Bank und keine Kanzlei. Wir gründen Ihre Gesellschaft und bereiten Ihre Anträge vor; Kredite vergeben und vermitteln wir nicht."),
+  P("de", "Was FIAON für Sie tut: gründen, vorbereiten, begleiten — in einem Mandat."),
+  // E-542: Die Wahl des Klienten und Rechtsfakten bleiben erlaubt — die neuen Sperren treffen nur Institute, Banken, Herausgeber.
+  P("de", "Über jede Ausgabe Ihrer Gesellschaft entscheiden Sie selbst."),
+  P("de", "Kapitalrahmen wählen, Anträge stellen, über jedes Angebot des Instituts entscheiden"),
+  P("de", "Über jedes Angebot entscheidet Ihre Gesellschaft."),
+  P("de", "Sie wählen Ihren Kapitalrahmen; Ihre Gesellschaft entscheidet über jedes Angebot des Instituts."),
+  P("de", "Der Ort der Geschäftsleitung entscheidet, wo die Gesellschaft Steuern zahlt.", WISSEN),
+  P("de", "Das Operating Agreement regelt, wer entscheidet."),
+  P("de", "Was FIAON für Ihre Finanzierung einbringt, steht verbindlich in Ihrem persönlichen Angebot."),
+  P("de", "Wir bereiten jeden Antrag bei Instituten vollständig vor; Sie stellen ihn selbst. Jede Unterlage legen wir Ihnen unterschriftsreif vor."),
+  P("de", "Über jedes Finanzierungsangebot entscheidet Ihre Gesellschaft allein."),
+  P("de", "Ihren Kapitalrahmen wählen Sie selbst — als Ziel Ihres Mandats."),
+  P("de", "Recht und Steuern liegen bei Partner-Anwälten und US-Steuerberatern (CPA) mit eigener Zulassung."),
+  P("de", "Sechs Schritte, ein Ansprechpartner"),
   P("de", "Ab 1 Mio. US-Dollar begleiten wir Sie persönlich in Miami."),
   P("de", "Sie zahlen per Rechnung und Überweisung an die FIAON LTD. Kein Abo, keine Abbuchung."),
   P("de", "Erstgespräch: dreißig Minuten, kostenfrei."),
@@ -1302,7 +1374,7 @@ const ERLAUBT: Probe[] = [
   P("de", "Von der Eintragung bis zur Steuernummer."),
   P("de", "Banken und Investoren ist Delaware vertraut."),
   P("de", "Steuerlich wird die Gesellschaft transparent behandelt.", WISSEN),
-  P("de", "Diese Seite erklärt Grundlagen und ersetzt keine steuerliche oder rechtliche Prüfung Ihres Falls.", WISSEN),
+  P("de", "Diese Seite erklärt die Grundlagen. Ihren Einzelfall klären Steuerberater und Anwälte mit eigener Zulassung.", WISSEN),
   P("de", "Die Schwarzott Group ist mit FIAON über unseren Gründer Justin Schwarzott verbunden. Ihr Vertragspartner ist in jedem Fall die FIAON LTD."),
   P("de", "Wir prüfen zuerst Ihre Unterlagen. Danach erhalten Sie Ihr Angebot."),
   P("de", "Die Meldung ist spätestens 45 Kalendertage nach dem Erwerb fällig.", WISSEN),
@@ -1316,12 +1388,16 @@ const ERLAUBT: Probe[] = [
   P("de", "US-Gesellschaft aus der Schweiz: tatsächliche Verwaltung, Steuerpflicht und Meldungen — Gründung und Steuernummern in einem Mandat.", { rolle: "beschreibung", flaechen: ["schweiz", "unterseite"] }),
   P("en", "Money-back commitment: if the financing has not been disbursed within eight weeks of your engagement, we refund everything you have paid to us.", { flaechen: ["startseite"] }),
   P("en", "Business credit cards generally require a personal guarantee from the owner."),
-  P("en", "FIAON is neither a bank nor a law firm. FIAON does not lend and does not broker loans."),
-  P("en", "What FIAON is — and is not: not a bank, does not broker loans, not a tax scheme, not a law firm."),
+  P("en", "FIAON Global is the business consultancy of FIAON LTD, London — neither a bank nor a law firm. We form your company and prepare your applications; we neither lend nor broker loans."),
+  P("en", "What FIAON does for you: forms, prepares, supports — under one engagement."),
   P("en", "Your company submits the application and decides on any financing offer from the lender."),
+  P("en", "The place of effective management decides where the company is taxed.", WISSEN),
   P("en", "You pay by invoice and bank transfer to FIAON LTD. No subscription, no direct debit."),
   P("en", "Quoted in Die Presse (2 November 2026)"),
-  P("en", "A funding target is a goal, not a promise. You choose it yourself."),
+  P("en", "You choose your own funding target."),
+  P("en", "This page explains the fundamentals. Independently licensed tax advisers and lawyers handle your individual case.", WISSEN),
+  P("en", "Legal and tax matters rest with independently licensed partner lawyers and US certified public accountants (CPAs)."),
+  P("en", "Your company alone decides on any financing offer."),
   P("en", "Deposit, parent company surety, property", WISSEN),
   P("en", "Your initial call: thirty minutes, free of charge."),
   P("en", "Some issuers offer introductory periods; each issuer sets its own terms.", WISSEN),
@@ -1341,7 +1417,7 @@ const OHNE_HINWEIS: Probe[] = [
   P("de", "FIAON LTD, London · eingetragen im Companies House (England und Wales), Nr. 17318250"),
   P("de", "Banken und Investoren ist Delaware vertraut."),
   P("de", "Für Ihre ITIN prüfen wir vorab, ob die Voraussetzungen vorliegen (ITIN-Check)."),
-  P("de", "Diese Seite erklärt Grundlagen und ersetzt keine steuerliche oder rechtliche Prüfung Ihres Falls.", WISSEN),
+  P("de", "Diese Seite erklärt die Grundlagen. Ihren Einzelfall klären Steuerberater und Anwälte mit eigener Zulassung.", WISSEN),
   P("en", "FIAON LTD, London · registered in England and Wales, company number 17318250"),
 ];
 

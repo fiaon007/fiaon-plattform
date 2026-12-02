@@ -89,7 +89,7 @@ export const SEITE: GlobalSeite = {
     titel: "US funding for foreign-owned companies — FIAON Global",
     beschreibung: "Financing for foreign-owned US companies: three levels (ITIN credit, business credit, collateral), their sequence and the warning signs. With sources.",
   },
-  stand: "2026-11-13",
+  stand: "2026-12-02",
   erschienen: S,
   kennung: "FG · 43",
   auge: "Knowledge · Financing",
@@ -107,10 +107,10 @@ export const SEITE: GlobalSeite = {
     ["Level 2", "The company’s credit: EIN, D-U-N-S Number, supplier accounts"],
     ["Level 3", "Collateral for larger sums: deposit, parent company, assets"],
     ["Excluded", "SBA loans for owners from Europe, since 1 March 2026"],
-    ["Who decides", "The institution concerned — on the account, card, limit and loan"],
+    ["Who reviews", "the institution concerned — the account, card, limit and loan"],
     ["You yourself", "You submit every application yourself; business credit cards generally require your personal guarantee"],
   ],
-  kurz: "In the German-speaking market, US funding for foreign-owned companies means financing through a US company of your own. It rests on three levels: personal US credit through the ITIN, the company’s credit and collateral. A credit history develops over months and years. A reputable offer states fees and services in writing beforehand, explains the personal guarantee and promises neither a limit nor an interest rate. The institution decides on every loan.",
+  kurz: "In the German-speaking market, US funding for foreign-owned companies means financing through a US company of your own. It rests on three levels: personal US credit through the ITIN, the company’s credit and collateral. A credit history develops over months and years. A reputable provider states fees and services in writing beforehand, explains the personal guarantee and prepares every application in full.",
   bloecke: [
     {
       typ: "text", id: "begriff", h2: "The term in the German-speaking market",
@@ -123,24 +123,24 @@ export const SEITE: GlobalSeite = {
         "A banking relationship backed by collateral — credit lines and loans against a deposit, the liability of a parent company or other assets",
         "Equity — funds that owners or investors contribute to the company",
       ],
-      nach: "The US company is the legal vehicle for the financing, not its source. Capital arises when an institution approves an application on the basis of track record, revenue or collateral. Cards are the first of three levels. Each approval rests with the institution concerned.",
+      nach: "The US company is the legal vehicle for the financing, not its source. Capital arises when an institution approves an application on the basis of track record, revenue or collateral. Cards are the first of three levels.",
     },
     {
       typ: "tabelle", id: "ebenen", h2: "The three levels of financing",
       lead: "Each level has its own basis and supports a different range of amounts. The levels build on one another; none replaces another.",
-      kopf: ["Level", "Basis", "Requirements", "What develops from it", "Who decides"],
+      kopf: ["Level", "Basis", "Requirements", "What develops from it", "Who reviews"],
       zeilen: [
         ["1 · Personal US credit", "your credit file with Equifax, Experian and TransUnion", "ITIN or SSN, US address, US phone number", "first cards with a small limit; larger limits require a credit history", "the card issuer"],
         ["2 · The company’s credit", "the company’s file with commercial credit bureaus", "EIN, D-U-N-S Number, business account, supplier accounts", "supplier credit, business credit cards, later credit lines", "supplier, issuer, bank"],
         ["3 · Collateral", "assets an institution can have recourse to", "deposit, liability of a parent company, securities account, property", "larger credit lines and loans", "the bank, after its own review"],
       ],
-      fuss: ["Simplified overview. Each institution sets its own terms, amounts and interest and decides on every loan."],
+      fuss: ["Simplified overview. Each institution sets its own terms, amounts and interest."],
     },
     {
       typ: "text", id: "ebene1", h2: "Level 1: personal US credit with ITIN",
       absaetze: [
         "The three nationwide US credit bureaus, Equifax, Experian and TransUnion, keep their own files. Your entries with SCHUFA, KSV1870 or CRIF do not appear there; as a rule, your credit history in the US starts with no entries. Without a Social Security number (SSN), you apply for the ITIN. The US tax authority, the IRS, issues this nine-digit tax processing number to people who cannot obtain an SSN. A FICO Score can exist at the earliest on two conditions: at least one account is six months old or older, and at least one account has been reported to a credit bureau within the last six months.",
-        "With a young company, card issuers assess the owner personally and generally require the owner’s personal guarantee. In addition, there is Executive Order 14406 of 19 May 2026. It instructs the US Treasury to warn institutions about misuse. It names the use of an ITIN instead of an SSN as a possible risk factor requiring enhanced due diligence. This concerns credit and account applications by applicants whose residence status has not been verified. Each institution decides for itself how to apply the directive. Anyone applying with an ITIN should expect questions from the institution and should answer them with complete, consistent information.",
+        "With a young company, card issuers assess the owner personally and generally require the owner’s personal guarantee. In addition, there is Executive Order 14406 of 19 May 2026. It instructs the US Treasury to warn institutions about misuse. It names the use of an ITIN instead of an SSN as a possible risk factor requiring enhanced due diligence. This concerns credit and account applications by applicants whose residence status has not been verified. Each institution sets its own approach to the directive. Anyone applying with an ITIN should expect questions from the institution and should answer them with complete, consistent information.",
       ],
     },
     {
@@ -148,13 +148,13 @@ export const SEITE: GlobalSeite = {
       absaetze: [
         "Alongside your personal file, the company can develop a credit history of its own with commercial credit bureaus such as Dun & Bradstreet and Experian. It rests on three things: the EIN, consistent company details and the nine-digit D-U-N-S Number. The EIN is the company’s tax identification number, issued by the IRS. Consistent means that name, address and phone number are written identically everywhere. Dun & Bradstreet issues the D-U-N-S Number free of charge.",
         "The file is built from supplier accounts on payment terms: suppliers report their payment experience to the bureaus. Dun & Bradstreet’s PAYDEX rates payment punctuality from 1 to 100; a score of 80 or above is considered to indicate a low risk of late payment. Only payment experiences that suppliers report to Dun & Bradstreet feed into the score.",
-        "For context: a company’s creditworthiness develops over years. With young companies, the owner’s personal guarantee generally remains in place. For a bank credit line, revenue, financial statements and reserves count; a score alone is not enough. The bank decides.",
+        "For context: a company’s creditworthiness develops over years. With young companies, the owner’s personal guarantee generally remains in place. For a bank credit line, revenue, financial statements and reserves count; a score alone is not enough.",
       ],
     },
     {
       typ: "text", id: "ebene3", h2: "Level 3: collateral for larger sums",
       absaetze: [
-        "In the US, as in Europe, larger amounts require collateral. A bank can grant a credit line against a deposit held with it, against a securities account or against a property. A further form of security is liability assumed by a parent company in Europe for the loan; the bank then mainly assesses that company’s balance sheet. In addition, there is the equity the owners contribute to the company. The bank decides which security is sufficient.",
+        "In the US, as in Europe, larger amounts require collateral. A bank can grant a credit line against a deposit held with it, against a securities account or against a property. A further form of security is liability assumed by a parent company in Europe for the loan; the bank then mainly assesses that company’s balance sheet. In addition, there is the equity the owners contribute to the company.",
         "For companies with owners from Europe, the SBA’s government-backed small business loans have been excluded since 1 March 2026. Under Procedural Notice 5000-876626, the 7(a) and 504 programmes require all direct and indirect owners to be US citizens or US nationals with their principal residence in the US. Green card holders are excluded, as are US citizens whose principal residence is abroad. Every company involved must be organised in the US; a GmbH or AG as a shareholder rules out the loan. Offering an SBA loan to an LLC with owners from Europe is at odds with this rule.",
       ],
     },
@@ -164,11 +164,11 @@ export const SEITE: GlobalSeite = {
       etappen: [
         { titel: "Formation and EIN", dauer: "first weeks", text: `You form the company in the appropriate state, with a registered agent (the required address for service in that state) and an operating agreement (the LLC’s company agreement). You apply to the IRS for the EIN from abroad: ${IRS_EN.einDauer}. You report the formation to your tax office at home; in Germany under section 138 of the German Fiscal Code (AO), together with the tax return.` },
         { titel: "ITIN and US address", dauer: "in parallel", text: `You apply for the ITIN with Form W-7 and set up a US address and a US phone number. Both are written identically in every application. For the ITIN, the IRS quotes ${IRS_EN.itinDauer}.` },
-        { titel: "Account and company details", dauer: "after the EIN", text: "The company applies for a business account and the D-U-N-S Number. Its company details are the same with every organisation involved. Payment platforms pay out to the account, and revenue becomes visible there. The institution concerned decides on the account." },
-        { titel: "First card and supplier accounts", dauer: "first months", text: "A first card application follows, along with supplier accounts arising from your actual business. You pay every statement on time and use only a small share of each limit. The card issuer decides on the card." },
+        { titel: "Account and company details", dauer: "after the EIN", text: "The company applies for a business account and the D-U-N-S Number. Its company details are the same with every organisation involved. Payment platforms pay out to the account, and revenue becomes visible there." },
+        { titel: "First card and supplier accounts", dauer: "first months", text: "A first card application follows, along with supplier accounts arising from your actual business. You pay every statement on time and use only a small share of each limit." },
         { titel: "First score, further issuers", dauer: "from about six months", text: "Once an account is six months old and reported, the file meets the minimum requirements for a FICO Score. Further applications follow in an orderly sequence and at intervals. Every enquiry appears in the file. FICO treats several new accounts in a short period as a higher risk." },
-        { titel: "Revenue and financial statements", dauer: "ongoing", text: "The company earns revenue through the US account, keeps orderly financial statements and builds reserves. Payment platforms and banks examine these in every significant decision." },
-        { titel: "Bank and collateral", dauer: "with a longer track record", text: "A credit line or a loan requires years of trading, revenue or collateral. You submit the application yourself. The bank reviews it under its own rules and decides." },
+        { titel: "Revenue and financial statements", dauer: "ongoing", text: "The company earns revenue through the US account, keeps orderly financial statements and builds reserves. Payment platforms and banks examine these with every significant application." },
+        { titel: "Bank and collateral", dauer: "with a longer track record", text: "A credit line or a loan requires years of trading, revenue or collateral. You submit the fully prepared application yourself." },
       ],
     },
     {
@@ -183,10 +183,10 @@ export const SEITE: GlobalSeite = {
       typ: "karten", id: "warnzeichen", h2: "Warning signs of unsound offers", spalten: 3,
       karten: [
         { tag: "Warning sign", titel: "A fee that grows with each application", text: "Where the fee grows with every further card, the provider earns from every further application — including one that harms your file. Many applications in a short period lead to many hard enquiries. FICO treats several new accounts in a short period as a higher risk, especially with a short history. In addition, all introductory periods end at the same time." },
-        { tag: "Warning sign", titel: "Claimed lender relationships", text: "This means the claim that the provider’s own contacts at banks give its customers an advantage. The institution decides on every application under its own rules. In FTC v. Seek Capital, the court found such a claim deceptive." },
+        { tag: "Warning sign", titel: "Claimed lender relationships", text: "This means the claim that the provider’s own contacts at banks give its customers an advantage. In FTC v. Seek Capital, the court found such a claim deceptive." },
         { tag: "Warning sign", titel: "Interest promises", text: "A provider that commits to a period without interest or to a fixed interest rate promises something only the issuer sets. Some issuers offer introductory periods without debit interest; each issuer sets its own terms." },
         { tag: "Warning sign", titel: "“Tax-free” promises", text: "A US company managed from Germany, Austria or Switzerland remains taxable there. The word “tax-free” passes over the tax law in the country of residence. In Germany, for instance, this is section 10 of the German Fiscal Code (AO) and section 1 of the Corporate Income Tax Act (KStG). The reporting duty under section 138 AO applies in addition." },
-        { tag: "Warning sign", titel: "A promised limit", text: "The institution decides on every limit. A provider therefore cannot keep a commitment to a particular amount. You choose a target yourself; it is not a commitment." },
+        { tag: "Warning sign", titel: "A promised limit", text: "The limit is set by the institution. You recognise sound work by fully prepared applications — not by promised amounts." },
         { tag: "Warning sign", titel: "SBA loans for non-US owners", text: "Since 1 March 2026, SBA loans under the 7(a) and 504 programmes have required all owners to be US citizens or US nationals with their principal residence in the US. Offering such a loan to owners from Europe is at odds with this rule." },
       ],
     },
@@ -199,7 +199,7 @@ export const SEITE: GlobalSeite = {
         // E-509/E-510: our success fee is set by the funding target the client chooses and is stated as an amount in the proposal. The warning
         // sign is therefore a fee that grows with every further card application (guide 5.6 no. 12) — never “a fee based on the limit”.
         ["What does it cost in total?", "fees and services are set out in writing before you sign", "a fee that grows with every card application; costs that are not stated"],
-        ["Who decides on credit and limits?", "the institution concerned", "“limits you can count on thanks to contacts at banks”"],
+        ["Who sets credit and limits?", "the institution concerned", "“limits you can count on thanks to contacts at banks”"],
         ["Is interest promised?", "no — each issuer sets its own terms", "long periods without interest, fixed interest rates"],
         ["Who makes account, card and credit applications?", "you yourself, with fully prepared documents", "the provider, by power of attorney, in your name"],
         ["How many applications, at what intervals?", "an orderly sequence, applications spaced out", "many applications on a single day"],
@@ -216,7 +216,7 @@ export const SEITE: GlobalSeite = {
         "The first rule applies in Germany. Anyone who commercially arranges the conclusion of loan agreements needs a licence from the competent authority (section 34c(1), first sentence, no. 2 of the German Trade Regulation Code, GewO).",
         "The second rule applies in the US. Knowingly false statements intended to influence a credit decision by a bank with US deposit insurance or by the SBA are a criminal offence (18 U.S.C. § 1014). Examples are an invented revenue figure, an embellished business description or a false purpose. You sign the application yourself, even where a provider prepares it.",
         "The third rule concerns business credit cards: US consumer protection applies to them only to a limited extent. Credit for business purposes is exempt from most of the rules of Regulation Z (12 CFR 1026.3). What counts above all is the issuer’s contract.",
-        "How these rules apply in your case rests with partner lawyers and partner tax advisers, who act in their own professional capacity.",
+        "How these rules apply in your case is a matter for independently licensed lawyers and tax advisers.",
       ],
     },
     {
@@ -226,7 +226,7 @@ export const SEITE: GlobalSeite = {
         satz("S5", "en"),
       ],
       punkte: [
-        `${TEIL.bedingung}: ${satz("S9", "en")} ${satz("S1", "en")}`,
+        `${TEIL.ihrTeil}: ${FINANZIERUNG.ihrTeil}`,
         `Fees: ${P.preisSatz}`,
         `${FINANZIERUNG.ausbleiben!.titel}: ${FINANZIERUNG.ausbleiben!.text}`,
       ],
@@ -234,7 +234,7 @@ export const SEITE: GlobalSeite = {
     {
       typ: "karten", id: "vertiefen", h2: "Each level in detail", spalten: 3,
       karten: [
-        { tag: "Service", titel: "Financing and business credit cards", text: "Prepared applications and support through to the lender’s decision.", pfad: "/en/business/us-business-credit-cards" },
+        { tag: "Service", titel: "Financing and business credit cards", text: "Prepared applications and support on the way to financing.", pfad: "/en/business/us-business-credit-cards" },
         { tag: "Level 1", titel: "Building US credit", text: "How the FICO Score comes about and what a first score requires.", pfad: "/en/business/knowledge/building-us-credit" },
         { tag: "Level 1", titel: "Applying for an ITIN", text: "Form W-7 from abroad, documents and processing time.", pfad: "/en/business/knowledge/applying-for-an-itin" },
         { tag: "Level 2", titel: "Business credit", text: "D-U-N-S Number, PAYDEX and supplier accounts.", pfad: "/en/business/knowledge/us-business-credit" },
@@ -249,8 +249,8 @@ export const SEITE: GlobalSeite = {
     {
       typ: "hinweis", id: "wissen", h2: "What you need to know",
       punkte: [
-        `${satz("S8", "en")} FIAON makes no commitment on any limit.`,
-        `${satz("S9", "en")} No provider can keep a commitment on a limit, a score or an interest rate.`,
+        satz("S8", "en"),
+        satz("S9", "en"),
         "Every card application generally leaves an enquiry in your file; new accounts lower the average age of your credit history.",
         GLOBAL_PFLICHTHINWEIS.en[0],
         GLOBAL_PFLICHTHINWEIS.en[1],
@@ -259,13 +259,13 @@ export const SEITE: GlobalSeite = {
     },
   ],
   fragen: [
-    { f: "What does the market mean by financing through a US company?", a: "It means four things: business credit cards, business credit, a banking relationship backed by collateral, and equity — each through a US company of your own. The financing rests on three levels: personal US credit, the company’s credit and collateral. It develops over months and years. The institution decides on every loan." },
+    { f: "What does the market mean by financing through a US company?", a: "It means four things: business credit cards, business credit, a banking relationship backed by collateral, and equity — each through a US company of your own. The financing rests on three levels: personal US credit, the company’s credit and collateral. It develops over months and years." },
     { f: "Is financing through a US company legitimate?", a: "The route itself is legal and common. Warning signs are promised limits or interest rates and a fee that grows with every card application. The same applies to claimed relationships with lenders and to the word “tax-free”. Following action by the US trade regulator, the FTC, such a provider has been permanently banned from the financing business since 2025." },
     { f: "Can my US LLC get an SBA loan if I live in Europe?", a: "No. Since 1 March 2026, all direct and indirect owners must be US citizens or US nationals with their principal residence in the US (SBA Procedural Notice 5000-876626). A green card is not sufficient. A GmbH or AG as a shareholder also rules out the loan." },
-    { f: "How much capital can a US company raise?", a: "There is no fixed amount. The company is the legal vehicle; capital arises when institutions approve on the basis of track record, revenue or collateral. Cards usually have smaller limits. Larger sums require revenue, a credit history or collateral. The institution concerned decides on the amount." },
-    { f: "Can a foreigner get a US business loan?", a: "SBA loans have been excluded since 1 March 2026. Other routes are not tied to nationality: business credit cards with a personal guarantee, supplier credit built on business credit, and credit lines against collateral. A deposit, liability assumed by a parent company or other assets can serve as collateral. Whether, and on what terms, is for the institution concerned to decide." },
-    { f: "How long does it take until financing is possible?", a: `Formation and the EIN are subject to the processing times of the state and the US tax authority. A FICO Score can exist at the earliest after six months with a reported account. A company’s creditworthiness develops over years. Bank credit lines usually require years of trading, revenue or collateral. No provider can commit to capital by a fixed date; that is for the institutions to decide. ${satz("S15", "en")}` },
-    { f: "Does FIAON Global raise the capital?", a: `No. ${ROLLE} ${FINANZIERUNG.satz} Your company submits the applications itself. ${satz("S9", "en")} ${satz("S1", "en")}` },
+    { f: "How much capital can a US company raise?", a: "There is no fixed amount. The company is the legal vehicle; capital arises when institutions approve on the basis of track record, revenue or collateral. Cards usually have smaller limits. Larger sums require revenue, a credit history or collateral." },
+    { f: "Can a foreigner get a US business loan?", a: "SBA loans have been excluded since 1 March 2026. Other routes are not tied to nationality: business credit cards with a personal guarantee, supplier credit built on business credit, and credit lines against collateral. A deposit, liability assumed by a parent company or other assets can serve as collateral." },
+    { f: "How long does it take until financing is possible?", a: `Formation and the EIN are subject to the processing times of the state and the US tax authority. A FICO Score can exist at the earliest after six months with a reported account. A company’s creditworthiness develops over years. Bank credit lines usually require years of trading, revenue or collateral. ${satz("S15", "en")}` },
+    { f: "How does FIAON Global support the financing?", a: `${FINANZIERUNG.satz} Your company submits the applications itself; we neither lend nor broker loans.` },
     { f: GLOBAL_KAPITAL_FREI.en.frage, a: GLOBAL_KAPITAL_FREI.en.antwort },
   ],
   paket: "global_kapital",

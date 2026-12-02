@@ -41,7 +41,9 @@ const ZIELE = [
 
 /** Wer schon eine eigene Bewegung hat, bleibt unberührt (sonst doppelt oder gegeneinander). */
 const AUSNAHMEN = [
-  ".hg", ".gk", ".gk-mobil", ".dk-auf", ".fg-eb", ".sn", ".hb-c", ".gv-buehne", ".fg-tarif", ".fd-tafeln",
+  // E-542 (01.12.2026): der Hero „Die Überfahrt“, die Urkunde des zweiten Akts und „Auf einen Blick“ bewegen sich selbst
+  // (vorher: die Glas-Bühne .hg).
+  ".ue-held", ".ue-akt-karte", ".hg-blick", ".gk", ".gk-mobil", ".dk-auf", ".fg-eb", ".sn", ".hb-c", ".gv-buehne", ".fg-tarif", ".fd-tafeln",
   // Angebotsseite: Der Hero baut sich unter der Begrüßung selbst auf (Gegenprüfung 28.10.).
   ".gia-hero",
   // Eigene Einfahrt (Nachprüfung 28.10.): Vorführraum (.gv — die PDF-Mappe blinkte sonst doppelt), Beiträge (.sz, seitlich

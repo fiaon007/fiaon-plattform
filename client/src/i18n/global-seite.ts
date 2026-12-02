@@ -30,7 +30,7 @@ const de = {
   vermerkKennung: "Kennung:",
   quellen: "Quellen",
   // Leitfaden 5.11: der Vermerk in genau dieser Fassung. Wer für Recht und Steuern zuständig ist, sagt der Rollen-Satz im Fuß jeder Seite (S8).
-  vermerkHinweis: "Diese Seite erklärt Grundlagen und ersetzt keine steuerliche oder rechtliche Prüfung Ihres Falls.",
+  vermerkHinweis: "Diese Seite erklärt die Grundlagen. Ihren Einzelfall klären Steuerberater und Anwälte mit eigener Zulassung.",
   weiterlesen: "Weiterlesen",
   uebersichtTitel: "Die Übersicht",
   uebersichtText: "Leistung, Honorar, Vertragspartner",
@@ -61,7 +61,7 @@ const en: typeof de = {
   vermerkRedaktion: "Editorial team:",
   vermerkKennung: "Reference:",
   quellen: "Sources",
-  vermerkHinweis: "This page explains the basics and does not replace a tax or legal review of your case.",
+  vermerkHinweis: "This page explains the fundamentals. Independently licensed tax advisers and lawyers handle your individual case.",
   weiterlesen: "Read on",
   uebersichtTitel: "The overview",
   uebersichtText: "Services, fees, contracting party",

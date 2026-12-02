@@ -16,7 +16,7 @@ const esc = (s: string) => String(s ?? "").replace(/&/g, "&amp;").replace(/</g, 
 // 25.08.2026: Hier stand "https://www.fiaon.com". GEMESSEN: www antwortet mit
 // 301 auf die Adresse ohne www — jede Sitemap-Zeile und jedes Canonical
 // schickte Google also erst durch eine Umleitung. Eine Adresse, eine Wahrheit.
-import { BASIS, beschreibungKuerzen, organisationLd, globalOrganisationLd, indexHtml, kopfEinsetzen, seoRahmen, seoRahmenBusiness, businessKopf } from "./fiaon-seiten-seo";
+import { BASIS, beschreibungKuerzen, organisationLd, globalOrganisationLd, indexHtml, kopfEinsetzen, seoRahmen, seoRahmenBusiness, businessKopf, vorabErsatzschrift } from "./fiaon-seiten-seo";
 import { businessArtikelPfad } from "@shared/fiaon-business-artikel";
 import { titelPixel, TITEL_MAX_PX } from "@shared/fiaon-pixel";
 import { ogBusinessArtikelBild } from "@shared/fiaon-og-business-regeln";
@@ -175,11 +175,11 @@ export async function businessArtikelHtml(slug: string, sprache: "de" | "en"): P
   ].filter(Boolean);
   const erschienen = new Date(a.published_at || a.updated_at).toISOString();
   const { kopf, fuss } = seoRahmenBusiness(sp);
-  const out = businessKopf(kopfEinsetzen(html, {
+  const out = vorabErsatzschrift(businessKopf(kopfEinsetzen(html, {
     titel: businessTitel(a.meta_titel || a.titel), beschreibung: beschreibungKuerzen(a.meta_beschreibung || a.teaser), url, ld,
     og: { type: "article", erschienen, geaendert: new Date(a.updated_at).toISOString() }, sprache: sp,
     ...(bild ? { bild: bild.url, bildAlt: bild.alt } : {}),
-  }));
+  })));
   // E-530 (25.11.2026, Prüfung A1): Die Artikeldaten reisen im Vorab-HTML mit (außerhalb von #root, React ersetzt nur #root).
   // So zeichnet der Browser — und Googlebot beim Darstellen — den Beitrag ohne Abruf von /api/. Dieselbe Auswahl wie die API.
   const daten = JSON.stringify({ ok: true, artikel: artikelOeffentlich(zeile(a)) })

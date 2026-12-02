@@ -25,7 +25,7 @@ import { STAAT_SEITENTEXT, staatEintragung } from "./bundesstaat-wahl";
 import type { GlobalBlock, GlobalSeite } from "./typen";
 
 /** Tag der letzten inhaltlichen Änderung (E-510: Wortlaut nach dem Sprachleitfaden). */
-const STAND_SEITE = "2026-11-13";
+const STAND_SEITE = "2026-12-02";
 /** Überschrift des Bausteins „Ein Mandat“ (E-509: ein Produkt statt vier Pakete; Wortlaut nach Leitfaden 7.2). */
 const KARTE_H2 = "Ein Mandat";
 // E-465 (29.10.2026): Eintragungszeiten als Erfahrungswerte, Express und Delaware als Standard für neue Mandate —
@@ -35,8 +35,8 @@ const ZEIT = STAATEN_STAND_TEXT.de;
 // Feste Wortlaute aus shared/fiaon-global-saetze.ts — hier nur zusammengesetzt, nie neu getippt.
 /** Was wir bei der Gründung tun, und wer entscheidet (Kurzfassung, Platz 1). */
 const GRUENDUNG = vierSchritte("de").schritte[0].text;
-/** Was der Klient selbst tut (Schritt 1). */
-const IHR_TEIL = sechsSchritte("de").schritte[0].ihrTeil;
+/** Was der Klient selbst tut (Schritt 2 — den Bundesstaat nennt schon der Satz davor). */
+const IHR_TEIL = sechsSchritte("de").schritte[1].ihrTeil;
 /** Der Satz zum Honorar ohne Betrag. */
 const HONORAR_VORAB = beleg("honorarVorab", "de");
 /** Was im ersten Jahr an Staatsgebühren enthalten ist (Vertrag, Ziffer 2). */
@@ -46,7 +46,7 @@ const STAAT_ENTHALTEN = "Im Mandat von FIAON Global sind die Gründungsgebühr d
 function vergleich(hervor: 1 | 2 | 3): GlobalBlock {
   return {
     typ: "tabelle", id: "vergleich", h2: "Delaware, Florida und Wyoming im Vergleich",
-    lead: `Die drei Staaten für eine LLC nebeneinander. Eintragungszeiten Stand ${ZEIT}: Erfahrungswerte, keine Fristen. Es entscheidet der Staat.`,
+    lead: `Die drei Staaten für eine LLC nebeneinander — Sie wählen. Eintragungszeiten Stand ${ZEIT}.`,
     kopf: ["", ...STAATEN_ZUR_WAHL.map((b) => b.name)],
     zeilen: [
       ["Eintragung", ...STAATEN_ZUR_WAHL.map((b) => b.eintragungKurz.de)],
@@ -83,7 +83,7 @@ export const STAATEN: GlobalSeite[] = [
       { wert: "kein Express", label: `Florida bietet keine Eilbearbeitung an (Stand ${ZEIT})` },
     ],
     blick: [
-      ["Eintragung", `Erfahrungswert: derzeit rund zwei Wochen, kein Express (Stand ${ZEIT}); es entscheidet der Staat`],
+      ["Eintragung", `derzeit rund zwei Wochen, kein Express (Stand ${ZEIT})`],
       ["Gründung", `${STAAT.florida.gruendung} — ${STAAT.florida.gruendungDetail}`],
       ["Jährlich", `${STAAT.florida.jahr} ${STAAT.florida.jahrName}, ${STAAT.florida.jahrFrist}`],
       ["Verzug", STAAT.florida.jahrVerzug],
@@ -91,7 +91,7 @@ export const STAATEN: GlobalSeite[] = [
       ["Steuer des Staats", STAAT.florida.steuer],
       ["LLC einer GmbH oder AG", "eigene Florida-Steuererklärung der Gesellschafterin (Form F-1120)"],
     ],
-    kurz: `Eine LLC in Florida kostet bei der Gründung ${STAAT.florida.gruendung} Staatsgebühr. Jedes Jahr ist zwischen 1. Januar und 1. Mai ein Annual Report über ${STAAT.florida.jahr} fällig; danach kommen 400 $ hinzu. Ein Registered Agent mit Anschrift in Florida ist Pflicht. Die Eintragung dauert derzeit oft rund zwei Wochen, ohne Express (Erfahrungswert, Stand ${ZEIT}); es entscheidet der Staat.`,
+    kurz: `Eine LLC in Florida kostet bei der Gründung ${STAAT.florida.gruendung} Staatsgebühr. Jedes Jahr ist zwischen 1. Januar und 1. Mai ein Annual Report über ${STAAT.florida.jahr} fällig; danach kommen 400 $ hinzu. Ein Registered Agent mit Anschrift in Florida ist Pflicht. Die Eintragung dauert derzeit oft rund zwei Wochen, ohne Express (Stand ${ZEIT}).`,
     bloecke: [
       {
         typ: "tabelle", id: "fakten", h2: "Florida in Zahlen",
@@ -161,7 +161,7 @@ export const STAATEN: GlobalSeite[] = [
       { wert: "Express", label: `Eilbearbeitung des Staats gegen amtliche Gebühr (Stand ${ZEIT})` },
     ],
     blick: [
-      ["Eintragung", `Erfahrungswert: ein bis zwei Werktage mit Express (Stand ${ZEIT}); es entscheidet der Staat`],
+      ["Eintragung", `ein bis zwei Werktage mit Express (Stand ${ZEIT})`],
       ["Gründung", `${STAAT.delaware.gruendung} (${STAAT.delaware.gruendungDetail})`],
       ["Jährlich", `${STAAT.delaware.jahr} ${STAAT.delaware.jahrName}, fällig ${STAAT.delaware.jahrFrist}`],
       ["Verzug", STAAT.delaware.jahrVerzug],
@@ -169,7 +169,7 @@ export const STAATEN: GlobalSeite[] = [
       ["Registered Agent", STAAT.delaware.agent],
       ["Corporation", "Annual Report 50 $, Franchise Tax mindestens 175 $, fällig 1. März"],
     ],
-    kurz: `Eine LLC in Delaware kostet bei der Gründung ${STAAT.delaware.gruendung}. Jedes Jahr ist am 1. Juni eine Jahressteuer von ${STAAT.delaware.jahr} fällig. Ein Registered Agent mit Büro in Delaware ist Pflicht. Mit dem Express des Staats dauert die Eintragung in der Regel ein bis zwei Werktage (Erfahrungswert, Stand ${ZEIT}); es entscheidet der Staat. Delaware ist unser Standard für neue Mandate.`,
+    kurz: `Eine LLC in Delaware kostet bei der Gründung ${STAAT.delaware.gruendung}. Jedes Jahr ist am 1. Juni eine Jahressteuer von ${STAAT.delaware.jahr} fällig. Ein Registered Agent mit Büro in Delaware ist Pflicht. Mit dem Express des Staats dauert die Eintragung in der Regel ein bis zwei Werktage (Stand ${ZEIT}). Delaware ist unser Standard für neue Mandate.`,
     bloecke: [
       {
         typ: "tabelle", id: "fakten", h2: "Delaware in Zahlen",
@@ -186,7 +186,7 @@ export const STAATEN: GlobalSeite[] = [
       {
         typ: "karten", id: "wann", h2: "Wann Delaware passt — und wann nicht", spalten: 3,
         karten: [
-          { tag: "Passt", titel: "Fester Zeitplan", text: "Delaware bietet für die Eintragung einen Express an; die Erfahrungswerte stehen im Vergleich. Banken und Investoren ist Delaware vertraut." },
+          { tag: "Passt", titel: "Fester Zeitplan", text: "Delaware bietet für die Eintragung einen Express an; die üblichen Zeiten stehen im Vergleich. Banken und Investoren ist Delaware vertraut." },
           { tag: "Passt", titel: "Corporation mit Investoren", text: "US-Investoren, Beteiligungsprogramme für Mitarbeiter, ein späterer Verkauf: Dafür wird in der Regel eine Corporation in Delaware gewählt." },
           { tag: "Passt weniger", titel: "Wenn niedrige laufende Kosten zählen", text: `Die Jahressteuer von ${STAAT.delaware.jahr} ist der höchste Posten der drei Staaten. Zählen vor allem niedrige laufende Kosten, liegt Wyoming mit ${STAAT.wyoming.jahr} License Tax im Jahr darunter.` },
         ],
@@ -221,21 +221,21 @@ export const STAATEN: GlobalSeite[] = [
     art: "staat",
     seo: {
       titel: "Wyoming LLC gründen: Kosten und Pflichten — FIAON Global",
-      beschreibung: `Wyoming LLC: ${STAAT.wyoming.gruendung} Gründungsgebühr, License Tax ${STAAT.wyoming.jahr} im Jahr, keine Körperschaftsteuer des Staats, kein Steuermodell. Mit Quellen und Stand.`,
+      beschreibung: `Wyoming LLC: ${STAAT.wyoming.gruendung} Gründungsgebühr, License Tax ${STAAT.wyoming.jahr} im Jahr, keine Körperschaftsteuer des Staats. Mit Quellen und Stand.`,
     },
     stand: STAND_SEITE,
     kennung: "FG · 21",
     auge: "Wissen · Bundesstaat",
     h1: "Wyoming LLC.",
     h1b: "Niedrige laufende Kosten.",
-    lead: `Wyoming ist der Staat der niedrigen Gebühren: ${STAAT.wyoming.gruendung} zur Gründung, ${STAAT.wyoming.jahr} im Jahr, keine Körperschaft- und keine Einkommensteuer des Staats. Für eine LLC, die in keinem bestimmten Staat tätig ist, sind das die niedrigsten laufenden Kosten der drei Staaten. Ein Steuermodell für Unternehmer aus Deutschland, Österreich oder der Schweiz ist Wyoming nicht.`,
+    lead: `Wyoming ist der Staat der niedrigen Gebühren: ${STAAT.wyoming.gruendung} zur Gründung, ${STAAT.wyoming.jahr} im Jahr, keine Körperschaft- und keine Einkommensteuer des Staats. Für eine LLC, die in keinem bestimmten Staat tätig ist, sind das die niedrigsten laufenden Kosten der drei Staaten. Steuerpflichtig bleibt die Gesellschaft dort, wo sie geführt wird — für Unternehmer aus Deutschland, Österreich oder der Schweiz in der Regel zu Hause.`,
     ziffern: [
       { wert: STAAT.wyoming.gruendung, label: "Gründungsgebühr des Staats für eine LLC" },
       { wert: STAAT.wyoming.jahr, label: "License Tax im Jahr" },
       { wert: "keine", label: "Körperschaft- und Einkommensteuer des Staats" },
     ],
     blick: [
-      ["Eintragung", `Erfahrungswert: rund drei Werktage (Stand ${ZEIT}); es entscheidet der Staat`],
+      ["Eintragung", `rund drei Werktage (Stand ${ZEIT})`],
       ["Gründung", `${STAAT.wyoming.gruendung} (${STAAT.wyoming.gruendungDetail})`],
       ["Jährlich", `${STAAT.wyoming.jahrName}: ${STAAT.wyoming.jahrDetail}`],
       ["Frist", STAAT.wyoming.jahrFrist],
@@ -261,7 +261,7 @@ export const STAATEN: GlobalSeite[] = [
         typ: "text", id: "wann", h2: "Wann Wyoming passt",
         absaetze: [
           "Wyoming passt, wenn Ihre LLC in keinem bestimmten Staat tätig ist und die laufenden Kosten niedrig bleiben sollen. Das gilt etwa für eine Gesellschaft, die ihr Geschäft online abwickelt oder eine Zahlungshistorie in den USA aufbaut.",
-          "Es passt nicht als Steuermodell: Dass Wyoming keine eigene Körperschaftsteuer erhebt, ändert nichts an der Steuerpflicht dort, wo die Gesellschaft geführt wird, und nichts an den Meldepflichten gegenüber der IRS.",
+          "Dass Wyoming keine eigene Körperschaftsteuer erhebt, ändert nichts an der Steuerpflicht dort, wo die Gesellschaft geführt wird, und nichts an den Meldepflichten gegenüber der IRS.",
         ],
       },
       vergleich(3),
@@ -282,7 +282,7 @@ export const STAATEN: GlobalSeite[] = [
       { f: "Was kostet eine LLC in Wyoming?", a: `Die Gründung kostet beim Staat ${STAAT.wyoming.gruendung}, der jährliche Annual Report ${STAAT.wyoming.jahr} License Tax. ${STAAT_ENTHALTEN} ${HONORAR_VORAB}` },
       { f: "Zahlt eine Wyoming-LLC keine Steuern?", a: "Wyoming erhebt keine Körperschaft- und keine Einkommensteuer des Staats. Steuerpflichtig ist die Gesellschaft aber dort, wo sie geführt wird — für Unternehmer aus Deutschland, Österreich oder der Schweiz in der Regel zu Hause." },
       { f: "Wann ist der Annual Report in Wyoming fällig?", a: "Am ersten Tag des Monats, in dem die Gesellschaft gegründet wurde. Nach sechzig Tagen Verzug droht die Auflösung durch den Staat." },
-      { f: "Ist Wyoming besser als Delaware?", a: `Wyoming hat die niedrigeren laufenden Kosten: ${STAAT.wyoming.jahr} License Tax im Jahr gegenüber ${STAAT.delaware.jahr} Jahressteuer in Delaware. Banken und Investoren ist Delaware vertraut; manche Institute schauen bei Wyoming-Gesellschaften ohne Geschäft vor Ort genauer hin. Die Eintragungszeiten beider Staaten stehen im Vergleich, als Erfahrungswerte.` },
+      { f: "Ist Wyoming besser als Delaware?", a: `Wyoming hat die niedrigeren laufenden Kosten: ${STAAT.wyoming.jahr} License Tax im Jahr gegenüber ${STAAT.delaware.jahr} Jahressteuer in Delaware. Banken und Investoren ist Delaware vertraut; manche Institute schauen bei Wyoming-Gesellschaften ohne Geschäft vor Ort genauer hin. Die Eintragungszeiten beider Staaten stehen im Vergleich.` },
       { f: "Wie lange dauert die Eintragung in Wyoming?", a: staatEintragung("wyoming", "de") },
     ],
     paket: "global_struktur",

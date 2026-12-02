@@ -44,7 +44,7 @@ const UNTERLAGEN = schritt(2);
 /** The names of the fixed parts of a step: “Your part”, “Condition” (language guide 2.1). */
 const TEIL = SCHRITTE_KOPF.en.teile;
 /** The role sentence from the foot of every page, its first two sentences: not a bank, not a law firm · no lending — imported, never retyped. */
-const [KEINE_BANK, KEINE_KREDITE] = satz("S8", "en").split(/(?<=\.)\s+/);
+const [, KEINE_KREDITE] = satz("S8", "en").split(/(?<=\.)\s+/);
 
 /** Quellen dieses Beitrags — dieselben Adressen wie in der deutschen Fassung, englische Titel. */
 const QUELLEN: Record<string, GlobalQuelle> = {
@@ -70,15 +70,15 @@ export const SEITE: GlobalSeite = {
   art: "wissen",
   seo: {
     titel: "E-2 visa for German citizens: your US company — FIAON Global",
-    beschreibung: "E-2 visa for German, Austrian and Swiss citizens: requirements, costs, the application, duration and family. The US consulate decides.",
+    beschreibung: "E-2 visa for German, Austrian and Swiss citizens: requirements, costs, the application process, duration and family members.",
   },
-  stand: "2026-11-13",
+  stand: "2026-12-02",
   erschienen: S,
   kennung: "FG · 51",
   auge: "Knowledge · US investor visa",
   h1: "The E-2 visa for German citizens.",
-  h1b: "Requirements, application and decision.",
-  lead: "The E-2 visa (E-2 Treaty Investor) allows nationals of certain treaty countries to develop and direct a business in the US. It requires a substantial investment in that business. Germany, Austria and Switzerland are treaty countries, so German citizens can apply, as can Austrian and Swiss citizens. This page sets out the requirements under the US State Department’s Foreign Affairs Manual, the application process, duration and family. The US authority alone decides on every application.",
+  h1b: "Requirements, application and duration.",
+  lead: "The E-2 visa (E-2 Treaty Investor) allows nationals of certain treaty countries to develop and direct a business in the US. It requires a substantial investment in that business. Germany, Austria and Switzerland are treaty countries, so German citizens can apply, as can Austrian and Swiss citizens. This page sets out the requirements under the US State Department’s Foreign Affairs Manual, the application process, duration and family.",
   ziffern: [
     { wert: "50%", label: "minimum share of the business owned by nationals of the treaty country" },
     { wert: "2 years", label: "maximum stay per admission; the number of extensions is not limited" },
@@ -91,10 +91,10 @@ export const SEITE: GlobalSeite = {
     ["Business", "Real, operating and more than marginal"],
     ["Control", "As a rule, at least 50 per cent ownership or operational control"],
     ["Family", "Spouse and unmarried children under 21"],
-    ["Who decides", "The US consulate on the visa; the border authority, CBP, on admission"],
+    ["Who issues the visa", "the US consulate; entry is granted by the border authority, CBP"],
     ["FIAON Global handles", "Formation, documents and the EIN and ITIN applications; the visa application is not part of the engagement"],
   ],
-  kurz: "The E-2 visa is a US visa for investors from treaty countries; German citizens can apply, as can Austrian and Swiss citizens. The US State Department’s Foreign Affairs Manual (9 FAM 402.9) requires a substantial investment of your own funds that is at risk and irrevocably committed. The business must be real and operating and generate more than a minimal living for your family. Nationals of the treaty country own at least 50 per cent of it; you direct it and declare your intention to depart. There is no fixed minimum amount. The US consulate alone decides.",
+  kurz: "The E-2 visa is a US visa for investors from treaty countries; German citizens can apply, as can Austrian and Swiss citizens. The US State Department’s Foreign Affairs Manual (9 FAM 402.9) requires a substantial investment of your own funds that is at risk and irrevocably committed. The business must be real and operating and generate more than a minimal living for your family. Nationals of the treaty country own at least 50 per cent of it; you direct it and declare your intention to depart. There is no fixed minimum amount. The visa is issued by the US consulate.",
   bloecke: [
     {
       typ: "text", id: "was-es-ist", h2: "The E-2 visa: classification and limits",
@@ -164,12 +164,12 @@ export const SEITE: GlobalSeite = {
       typ: "etappen", id: "ablauf", h2: "The application in six steps",
       lead: "Anyone who is outside the US applies at the US consulate or embassy. An application to USCIS with Form I-129 requires that you are already lawfully in the US in another nonimmigrant status.",
       etappen: [
-        { titel: "Build the company", dauer: "before applying", text: "Formation with the state, the company’s tax identification number (EIN) and the operating agreement, the company agreement that sets out ownership. In addition, the application for a business account; the institution concerned decides on the account." },
+        { titel: "Build the company", dauer: "before applying", text: "Formation with the state, the company’s tax identification number (EIN) and the operating agreement, the company agreement that sets out ownership. In addition, the application for a business account." },
         { titel: "Make the investment", dauer: "before applying", text: "Pay in and commit the funds: contracts, invoices, equipment and inventory. Every transaction is documented and attributable to the company." },
         { titel: "Compile the file", dauer: "before applying", text: "Evidence of nationality, ownership, investment and source of funds, plus the business plan. The manual lists possible documents (9 FAM 402.9-11(B)). Unverified figures that rest solely on your own statements are generally not enough (9 FAM 402.9-6(D))." },
         { titel: "Form DS-160", dauer: "online", text: "The investor answers the questions of Form DS-156-E directly within the DS-160. Employees also submit Form DS-156-E." },
         { titel: "Interview at the consulate", dauer: "in person", text: "Applicants aged between 14 and 79 generally attend an interview in person (22 CFR 41.102). The consulate may request any further document." },
-        { titel: "Decision and entry", dauer: "after the interview", text: "The consulate decides on the visa. With a visa, you seek admission at the border; there the border authority, CBP, decides whether to admit you." },
+        { titel: "Outcome and entry", dauer: "after the interview", text: "The consulate informs you of the outcome. With a visa, you apply for admission at the border, where the border authority, CBP, is responsible." },
       ],
     },
     {
@@ -190,14 +190,14 @@ export const SEITE: GlobalSeite = {
     {
       typ: "text", id: "steuern", h2: "Tax when you move: two countries",
       absaetze: [
-        "A visa is not a tax scheme. As long as you manage your US company from Germany, its place of management is there (section 10 of the German Fiscal Code, AO). If it is treated as a corporation, it has unlimited corporate income tax liability there (section 1 of the German Corporate Income Tax Act, KStG). You report your shareholding to the tax office with your tax return (section 138 AO).",
+        "As long as you manage your US company from Germany, its place of management is there (section 10 of the German Fiscal Code, AO). If it is treated as a corporation, it has unlimited corporate income tax liability there (section 1 of the German Corporate Income Tax Act, KStG). You report your shareholding to the tax office with your tax return (section 138 AO).",
         "If you move to the US, you are generally treated as tax resident there if you meet the Substantial Presence Test. The test requires at least 31 days in the current year and 183 days over three years. The days of the two preceding years count for only one third and one sixth respectively. The IRS names exceptions, for example where you have a closer connection to another country. Residents are subject to US tax on their worldwide income (IRS).",
         "In Germany, moving away can itself trigger tax. This affects anyone who holds shares in a corporation within the meaning of section 17 of the German Income Tax Act (EStG). A further condition is unlimited tax liability for at least seven of the last twelve years. On departure, the law treats such a person as if they had sold the shares (section 6 of the German Foreign Tax Act, AStG). Depending on its classification, the shares in your US company may be among them. The double taxation agreement governs which country taxes which income. Austria and Switzerland have their own rules. Tax questions belong with a tax adviser before the move.",
       ],
     },
     {
       typ: "rollen", id: "rollen", h2: "E-2 visa: who is responsible for what",
-      lead: "The company, the visa application and the decision each rest with a different party.",
+      lead: "The company, the visa application and admission are each handled by a different party.",
       fiaon: [
         "Filing of the US company with the state, state fee included",
         "Operating agreement and formation documents; EIN and ITIN applications (the ITIN following our ITIN check)",
@@ -208,14 +208,14 @@ export const SEITE: GlobalSeite = {
       ],
       partner: [
         weitererSatz("ROLLEN", "en"),
-        "Tax questions in your country of residence, including ahead of a planned move: partner tax advisers, acting in their own professional capacity",
-        "The visa application and questions of immigration law: partner immigration lawyers, acting in their own professional capacity; you agree the fee for this with the lawyer directly",
+        "Tax questions in your country of residence, including ahead of a planned move: partner tax advisers from our partner network",
       ],
       sie: [
         "The investment from your own documented funds",
         "Business plan and decisions within the business",
-        "Submitting the applications to the institutions yourself; each institution makes its own decision on accounts, cards and limits",
-        "Form DS-160 and the interview at the consulate; the consulate decides on the visa",
+        "Submitting the fully prepared applications to the institutions",
+        "The visa application and questions of immigration law: with an immigration lawyer of your choice; you agree the fee with the lawyer directly",
+        "Form DS-160 and the interview at the consulate",
       ],
     },
     {
@@ -226,33 +226,33 @@ export const SEITE: GlobalSeite = {
       ],
       punkte: [
         `${TEIL.ihrTeil}: ${GRUENDUNG.ihrTeil} ${UNTERLAGEN.ihrTeil}`,
-        "Visa: the application is not part of your engagement. Questions of immigration law rest with partner lawyers acting in their own professional capacity.",
-        `${TEIL.bedingung}: ${satz("S3", "en")} The US authority alone decides on the visa.`,
+        "Visa: the application is not part of your engagement. Questions of immigration law are a matter for an immigration lawyer.",
+        `${TEIL.bedingung}: ${UNTERLAGEN.bedingung}`,
       ],
     },
     { typ: "paket", id: "mandat", h2: P.karteH2, lead: `${P.karteLead} ${weitererSatz("MIAMI", "en")}`, paket: "global_vip" },
     {
       typ: "hinweis", id: "wissen", h2: "What you need to know",
       punkte: [
-        "The US authority alone decides on every application: the consulate or, for an application made inside the US, USCIS. The border authority decides on admission at entry. No one can make a binding promise about a visa, its duration or an extension.",
-        "The visa application is not part of your engagement. FIAON provides no legal services, including in immigration law. The application and the individual case rest with partner immigration lawyers, who act in their own professional capacity. You agree the fee for this with the lawyer directly.",
+        "The US consulate is responsible for the visa, USCIS for a change of status within the US, and the border authority, CBP, for admission.",
+        "The visa application is not part of your engagement. The application and the individual case are a matter for an immigration lawyer. You agree the fee for this with the lawyer directly.",
         "A US company gives no right to live or work in the US. The ITIN does not permit work either.",
         GLOBAL_PFLICHTHINWEIS.en[0],
         GLOBAL_PFLICHTHINWEIS.en[1],
-        `${KEINE_BANK} ${KEINE_KREDITE} ${satz("S9", "en")} ${satz("S1", "en")}`,
-        "The regulations are stated as at October 2026. Rules and fees may change. This page explains the fundamentals and does not replace a tax or legal review of your case.",
+        `${KEINE_KREDITE} ${satz("S9", "en")} ${satz("S1", "en")}`,
+        "The regulations are stated as at October 2026. Rules and fees may change.",
       ],
     },
   ],
   fragen: [
     { f: "What are the requirements for the E-2 visa?", a: "The US State Department’s manual names nine points (9 FAM 402.9-6). They include nationality of a treaty country, a substantial investment of your own funds at risk and a business that is real, operating and more than marginal. Nationals of the treaty country own at least 50 per cent of the business. You direct the business and declare the intention to leave the US when your status ends. The burden of proof lies with the applicant." },
-    { f: "Can German, Austrian and Swiss citizens apply for an E-2 visa?", a: "Yes. Germany, Austria and Switzerland appear in the US State Department’s list of treaty countries, each for E-1 and E-2. Nationality is what counts, not residence. The consulate decides on every application." },
+    { f: "Can German, Austrian and Swiss citizens apply for an E-2 visa?", a: "Yes. Germany, Austria and Switzerland appear in the US State Department’s list of treaty countries, each for E-1 and E-2. Nationality is what counts, not residence." },
     { f: "How much do I need to invest for an E-2 visa?", a: "There is no fixed minimum amount. The consulate measures the amount invested against the cost of the business: the lower that cost, the higher your share of it must be. Where start-up costs are $100,000 and you finance them entirely yourself, the manual generally treats the investment as substantial." },
     { f: "Is a US LLC enough for the E-2 visa?", a: "An LLC can be the business within the meaning of the rules, but forming it is not enough on its own. In addition, the rules require a committed investment, an active business that is more than marginal, and your control. Owning a company gives no right to live or work in the US." },
     { f: "How long is the E-2 visa valid?", a: "Each admission at entry is for a maximum of two years. Extensions of a maximum of two years each are possible; their number is not limited. How long the visa in your passport is valid depends on the reciprocity schedule for your nationality. The E-2 visa is not a Green Card and does not turn into one of its own accord." },
     { f: "Can my spouse work on an E-2 visa?", a: "Yes. The spouse of an E-2 investor is authorised to work by virtue of their status; the arrival record carries the annotation E-2S. Unmarried children under 21 can receive the same status but may not work." },
     { f: "What does the application at the consulate cost?", a: "The State Department’s fee schedule sets an application fee of $315 for E visas (22 CFR 22.1, as at October 2026). Depending on nationality, an issuance fee based on reciprocity may be added. Further statutory fees are possible. You agree an immigration lawyer’s fee with the lawyer directly." },
-    { f: "Does FIAON handle the visa application?", a: "No. The visa application is not part of your engagement. FIAON Global forms the US company and assembles its documents. Questions of immigration law rest with partner lawyers, who act in their own professional capacity. The US authority alone decides on the visa." },
+    { f: "Does FIAON handle the visa application?", a: "No. The visa application is not part of your engagement. FIAON Global forms the US company and assembles its documents. Questions of immigration law are a matter for an immigration lawyer." },
   ],
   paket: "global_vip",
   weiter: ["/en/business/miami", "/en/business/knowledge/us-market-entry", "/en/business/knowledge/us-llc-german-resident", "/en/business/from-austria"],

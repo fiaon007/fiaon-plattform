@@ -37,7 +37,7 @@ import { QUELLEN_IRS_EN, QUELLEN_STAATEN_EN } from "./fakten-en";
 import type { GlobalSeite } from "./typen";
 
 /** Tag der letzten inhaltlichen Änderung (E-510: Wortlaut nach dem Sprachleitfaden). */
-const STAND_SEITE = "2026-11-13";
+const STAND_SEITE = "2026-12-02";
 
 const D = BUNDESSTAATEN.delaware;
 const F = BUNDESSTAATEN.florida;
@@ -77,12 +77,12 @@ export const STAAT_SEITENTEXT: Record<AngebotenerStaat, StaatSeitentext> = {
     },
     vorteile: {
       de: [
-        "Planbare Eintragung: mit dem Express des Staats in der Regel nach ein bis zwei Werktagen (Erfahrungswert).",
+        "Planbare Eintragung: mit dem Express des Staats in der Regel nach ein bis zwei Werktagen.",
         "Ein in den USA weithin bekanntes Gesellschaftsrecht, mit eigenem Gericht für Gesellschaftsstreitigkeiten.",
         "Banken und Investoren ist Delaware vertraut.",
       ],
       en: [
-        "Predictable registration: with the state’s express service, usually after one or two business days (based on experience).",
+        "Predictable registration: with the state’s express service, usually after one or two business days.",
         "A body of company law that is widely known in the United States, with its own court for corporate disputes.",
         "Delaware is familiar to banks and investors.",
       ],
@@ -151,12 +151,12 @@ export const STAAT_SEITENTEXT: Record<AngebotenerStaat, StaatSeitentext> = {
     },
     vorteile: {
       de: [
-        "Eintragung in der Regel nach rund drei Werktagen (Erfahrungswert).",
+        "Eintragung in der Regel nach rund drei Werktagen.",
         `Die niedrigste Jahresgebühr der drei Staaten: ${W.jahr.betrag.de} im Jahr.`,
         "Privatsphäre: Die Gesellschafter stehen nicht im öffentlichen Register.",
       ],
       en: [
-        "Registration usually after around three business days (based on experience).",
+        "Registration usually after around three business days.",
         `The lowest annual state fee of the three: ${W.jahr.betrag.en} a year.`,
         "Privacy: the members do not appear in the public register.",
       ],
@@ -180,14 +180,14 @@ export const NEVADA_SEITENTEXT: Zwei = {
   en: "Nevada registers in about the same time as Wyoming but costs more to maintain — which is why we do not offer Nevada as a route of its own.",
 };
 
-/** Der Satz, der jede Zeitangabe trägt: Erfahrungswert, Stand, und wer entscheidet (Leitfaden 5.5). */
+/** Der Satz hinter jeder Zeitangabe: ihr Stand (Leitfaden 5.5). Dass es übliche Zeiten sind, sagt die Angabe selbst („derzeit“, „in der Regel“, „oft“). */
 export function staatErfahrungSatz(s: Sprache): string {
   return s === "en"
-    ? `These timings are based on experience (as at ${STAATEN_STAND_TEXT.en}); registration is decided by the state.`
-    : `Das sind Erfahrungswerte (Stand ${STAATEN_STAND_TEXT.de}); über die Eintragung entscheidet der Staat.`;
+    ? `Timings as at ${STAATEN_STAND_TEXT.en}.`
+    : `Stand der Angaben: ${STAATEN_STAND_TEXT.de}.`;
 }
 
-/** Die Eintragungszeit eines Staats als ganze Antwort: Zeit, dann Erfahrungswert, Stand und Entscheider. */
+/** Die Eintragungszeit eines Staats als ganze Antwort: Zeit, dann ihr Stand. */
 export function staatEintragung(k: AngebotenerStaat, s: Sprache): string {
   return `${STAAT_SEITENTEXT[k].zeit[s]} ${staatErfahrungSatz(s)}`;
 }
@@ -201,8 +201,8 @@ function staatAbschnitt(k: AngebotenerStaat, s: Sprache) {
     absaetze: [
       t.einordnung[s],
       en
-        ? `Registration (based on experience, as at ${STAATEN_STAND_TEXT.en}): ${t.zeit.en} The state decides.`
-        : `Eintragung (Erfahrungswert, Stand ${STAATEN_STAND_TEXT.de}): ${t.zeit.de} Es entscheidet der Staat.`,
+        ? `Registration (usual timing, as at ${STAATEN_STAND_TEXT.en}): ${t.zeit.en}`
+        : `Eintragung (übliche Dauer, Stand ${STAATEN_STAND_TEXT.de}): ${t.zeit.de}`,
       `${en ? "A fit for" : "Passt für"}: ${t.passtFuer[s]}`,
     ],
     punkte: t.vorteile[s],
@@ -246,22 +246,22 @@ export function bundesstaatWahlSeite(s: Sprache): GlobalSeite {
     // Das Merkblatt zeigt zuerst drei Zeilen: Die Zeiten stehen deshalb in EINER Zeile, mit Stand und Entscheider (Leitfaden 5.5).
     blick: [
       [en ? "Registration" : "Eintragung", en
-        ? `Based on experience, as at ${stand}: Delaware one or two business days with express, Florida around two weeks at present, Wyoming around three business days. The state decides.`
-        : `Erfahrungswerte, Stand ${stand}: Delaware ein bis zwei Werktage mit Express, Florida derzeit rund zwei Wochen, Wyoming rund drei Werktage. Es entscheidet der Staat.`],
+        ? `Usual timings, as at ${stand}: Delaware one or two business days with express, Florida around two weeks at present, Wyoming around three business days.`
+        : `Übliche Zeiten, Stand ${stand}: Delaware ein bis zwei Werktage mit Express, Florida derzeit rund zwei Wochen, Wyoming rund drei Werktage.`],
       ["Express", en ? "Delaware yes · Florida no · Wyoming possible, rarely needed" : "Delaware ja · Florida nein · Wyoming möglich, selten nötig"],
       [en ? "Each year" : "Jährlich", `DE ${D.jahr.betrag[s]} · FL ${F.jahr.betrag[s]} · WY ${W.jahr.betrag[s]}`],
       [en ? "Our standard" : "Unser Standard", en ? "Delaware — unless there is a reason to choose another state" : "Delaware — wenn nichts für einen anderen Staat spricht"],
-      ["EIN", en ? "applied for after registration; the US tax authority decides" : "nach der Eintragung beantragt; es entscheidet die US-Steuerbehörde"],
-      [en ? "Accounts and cards" : "Konto und Karten", en ? "each institution decides; consistent documents count for more than the state" : "es entscheidet das jeweilige Institut; stimmige Unterlagen zählen mehr als der Staat"],
+      ["EIN", en ? "applied for by us after registration" : "nach der Eintragung von uns beantragt"],
+      [en ? "Accounts and cards" : "Konto und Karten", en ? "consistent documents count for more than the state" : "stimmige Unterlagen zählen mehr als der Staat"],
       [en ? "As at" : "Stand", en ? `timings ${stand}, fees ${STAATEN_BETRAEGE_STAND}; sources at the end of the page` : `Zeiten ${stand}, Beträge ${STAATEN_BETRAEGE_STAND}; Quellen am Ende der Seite`],
     ],
     kurz: en
-      ? `Our standard is Delaware: the state offers an express service, and Delaware is familiar to banks and investors. Florida suits business and appointments in Florida, but registration takes longer there at present and there is no express service. Wyoming has the lowest annual state fee (${W.jahr.betrag.en}). The registration times are set out in the comparison, based on experience; the state decides.`
-      : `Unser Standard ist Delaware: Der Staat bietet einen Express an, und Banken und Investoren ist Delaware vertraut. Florida passt für Geschäft und Termine in Florida, braucht für die Eintragung derzeit aber länger und bietet keinen Express. Wyoming hat die niedrigste Jahresgebühr (${W.jahr.betrag.de}). Die Eintragungszeiten stehen als Erfahrungswerte im Vergleich; es entscheidet der Staat.`,
+      ? `Our standard is Delaware: the state offers an express service, and Delaware is familiar to banks and investors. Florida suits business and appointments in Florida, but registration takes longer there at present and there is no express service. Wyoming has the lowest annual state fee (${W.jahr.betrag.en}). The registration times are set out in the comparison.`
+      : `Unser Standard ist Delaware: Der Staat bietet einen Express an, und Banken und Investoren ist Delaware vertraut. Florida passt für Geschäft und Termine in Florida, braucht für die Eintragung derzeit aber länger und bietet keinen Express. Wyoming hat die niedrigste Jahresgebühr (${W.jahr.betrag.de}). Die Eintragungszeiten stehen im Vergleich.`,
     bloecke: [
       {
         typ: "tabelle", id: "vergleich", h2: en ? "The three states compared" : "Die drei Staaten im Vergleich",
-        lead: en ? `Registration times as at ${stand}: based on experience, not deadlines. The state decides.` : `Eintragungszeiten Stand ${stand}: Erfahrungswerte, keine Fristen. Es entscheidet der Staat.`,
+        lead: en ? "Delaware, Florida or Wyoming — we discuss with you what suits your plans. The choice is yours." : "Delaware, Florida oder Wyoming — was zu Ihrem Vorhaben passt, besprechen wir mit Ihnen. Die Wahl treffen Sie.",
         kopf: ["", ...STAATEN_ZUR_WAHL.map((b) => b.name)],
         zeilen: [
           [en ? "Registration" : "Eintragung", ...STAATEN_ZUR_WAHL.map((b) => b.eintragungKurz[s])],
@@ -290,8 +290,8 @@ export function bundesstaatWahlSeite(s: Sprache): GlobalSeite {
       {
         typ: "text", id: "ein", h2: en ? "The EIN: the same in every state" : "Die EIN: in jedem Staat gleich",
         absaetze: [en
-          ? "The EIN is the company’s tax identification number; it does not depend on the state. We apply for it once the company is registered. The US tax authority, the IRS, decides on the EIN and determines how long processing takes."
-          : "Die EIN ist die Steuernummer der Gesellschaft; sie hängt nicht vom Bundesstaat ab. Wir beantragen sie nach der Eintragung. Über die EIN entscheidet die US-Steuerbehörde IRS; wie lange die Bearbeitung dauert, bestimmt die Behörde."],
+          ? "The EIN is the company’s tax identification number; it does not depend on the state. We apply for it once the company is registered and follow it through until the IRS issues its notice."
+          : "Die EIN ist die Steuernummer der Gesellschaft; sie hängt nicht vom Bundesstaat ab. Wir beantragen sie nach der Eintragung und verfolgen den Antrag bis zum Bescheid."],
       },
       {
         typ: "etappen", id: "fragen-drei", h2: en ? "Three questions for your choice" : "Drei Fragen für Ihre Wahl",
@@ -319,13 +319,13 @@ export function bundesstaatWahlSeite(s: Sprache): GlobalSeite {
         typ: "hinweis", id: "wissen", h2: en ? "What you need to know" : "Was Sie wissen müssen",
         punkte: en
           ? [
-              `${satz("S15", "en")} ${satz("S3", "en")}`,
+              satz("S3", "en"),
               `${satz("S10", "en")} The state changes nothing about that; what counts is the place of management.`,
               "A company that becomes active in another state generally has to register there as well.",
               "In the fee calculator, Delaware is the state provided for; we agree any other state with you in a call. The state formation fee is included in your fee.",
             ]
           : [
-              `${satz("S15", "de")} ${satz("S3", "de")}`,
+              satz("S3", "de"),
               `${satz("S10", "de")} Der Bundesstaat ändert daran nichts; maßgeblich ist der Ort der Geschäftsleitung.`,
               "Eine Gesellschaft, die in einem anderen Staat tätig wird, muss sich dort in der Regel zusätzlich registrieren.",
               "Im Honorarrechner ist Delaware als Bundesstaat vorgesehen; einen anderen Staat stimmen wir im Gespräch mit Ihnen ab. Die Gründungsgebühr des Staats ist in Ihrem Honorar enthalten.",
@@ -336,16 +336,16 @@ export function bundesstaatWahlSeite(s: Sprache): GlobalSeite {
       ? [
           { f: "In which US state does registration take the least time?", a: `In Delaware with the state’s express service: usually one or two business days. Wyoming usually takes around three business days. Florida often takes around two weeks at present and offers no express service. ${staatErfahrungSatz("en")}` },
           { f: "Why does registration in Florida take longer at present?", a: `Florida has taken markedly longer to process formations since autumn 2026: registration often takes around two weeks, and the official formation documents follow some twelve business days later. There is no express service. Before that, the times were shorter. ${staatErfahrungSatz("en")}` },
-          { f: "Does the state matter for my bank account and cards?", a: "Less than many assume. What counts is a consistent picture: the same US address and telephone number everywhere, a signed operating agreement and your personal credit standing. Each institution decides by its own rules." },
-          { f: "When is the EIN applied for?", a: "After registration, and it is the same in every state. We apply for the EIN once the company is registered. The US tax authority decides on the EIN and determines how long processing takes." },
+          { f: "Does the state matter for my bank account and cards?", a: "Less than many assume. What counts is a consistent picture: the same US address and telephone number everywhere, a signed operating agreement and your personal credit standing." },
+          { f: "When is the EIN applied for?", a: "After registration, and it is the same in every state. We apply for the EIN once the company is registered and follow it through until the IRS issues its notice." },
           { f: "What about Nevada?", a: NEVADA_SEITENTEXT.en },
           { f: "Does the state affect my tax at home?", a: "No. Tax liability in your country of residence depends on the place of management, not on the company’s registered office." },
         ]
       : [
           { f: "In welchem US-Bundesstaat dauert die Eintragung am kürzesten?", a: `In Delaware mit dem Express des Staats: in der Regel ein bis zwei Werktage. Wyoming braucht meist rund drei Werktage. Florida braucht derzeit oft rund zwei Wochen und bietet keinen Express an. ${staatErfahrungSatz("de")}` },
           { f: "Warum dauert die Eintragung in Florida derzeit länger?", a: `Florida braucht für Gründungen seit Herbst 2026 deutlich länger: Bis zur Eintragung vergehen oft rund zwei Wochen, die amtlichen Gründungsunterlagen folgen etwa zwölf Werktage später. Einen Express gibt es nicht. Zuvor waren die Zeiten kürzer. ${staatErfahrungSatz("de")}` },
-          { f: "Spielt der Bundesstaat für Konto und Karten eine Rolle?", a: "Weniger, als viele denken. Entscheidend ist ein stimmiges Bild: überall dieselbe US-Adresse und Telefonnummer, ein unterzeichnetes Operating Agreement und Ihre persönliche Bonität. Die Entscheidung trifft jedes Institut nach eigenen Regeln." },
-          { f: "Wann wird die EIN beantragt?", a: "Nach der Eintragung, in jedem Staat gleich. Wir beantragen die EIN, sobald die Gesellschaft eingetragen ist. Über die EIN entscheidet die US-Steuerbehörde; wie lange die Bearbeitung dauert, bestimmt sie." },
+          { f: "Spielt der Bundesstaat für Konto und Karten eine Rolle?", a: "Weniger, als viele denken. Entscheidend ist ein stimmiges Bild: überall dieselbe US-Adresse und Telefonnummer, ein unterzeichnetes Operating Agreement und Ihre persönliche Bonität." },
+          { f: "Wann wird die EIN beantragt?", a: "Nach der Eintragung, in jedem Staat gleich. Wir beantragen die EIN, sobald die Gesellschaft eingetragen ist, und verfolgen den Antrag bis zum Bescheid." },
           { f: "Und Nevada?", a: NEVADA_SEITENTEXT.de },
           { f: "Beeinflusst der Bundesstaat meine Steuern zu Hause?", a: "Nein. Die Steuerpflicht im Wohnsitzland hängt vom Ort der Geschäftsleitung ab, nicht vom Sitz der Gesellschaft." },
         ],

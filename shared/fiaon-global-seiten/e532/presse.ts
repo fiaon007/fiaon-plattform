@@ -9,13 +9,11 @@
 // FIAON LTD, 17318250, Private limited Company, Active, 128 City Road, London EC1V 2NX.
 // ═══════════════════════════════════════════════════════════════════════════
 import type { GlobalSeite } from "../typen";
-import { beleg, satz, weitererSatz } from "../../fiaon-global-saetze";
+import { satz, weitererSatz } from "../../fiaon-global-saetze";
 import { FIAON_FIRMA as F } from "../../fiaon-firma";
 
 const STAND = "2026-11-25";
 const DEFINITION = weitererSatz("DEFINITION");
-/** „Was FIAON ist — und was nicht: keine Bank, …“ → nur die Aufzählung nach dem Doppelpunkt. */
-const ROLLE = beleg("rolle").split(": ")[1].replace(/\.$/, "");
 
 export const SEITE: GlobalSeite = {
   pfad: "/business/presse",
@@ -24,7 +22,7 @@ export const SEITE: GlobalSeite = {
     titel: "FIAON Presse: Pressekontakt und Fakten — FIAON Global",
     beschreibung: "Presse und Medien bei FIAON Global: das Unternehmen in wenigen Sätzen, die prüfbaren Fakten der FIAON LTD, London, und der direkte Weg für Anfragen.",
   },
-  stand: STAND,
+  stand: "2026-12-02",
   erschienen: STAND,
   kennung: "FG · 55",
   auge: "FIAON Global · Presse",
@@ -65,8 +63,8 @@ export const SEITE: GlobalSeite = {
         ["Register", `Companies House, Nr. ${F.companyNo}, Eintrag vom 3. Juli 2026`],
         ["Sitz", `${F.strasse}, ${F.ortZeile}, ${F.land}`],
         ["Leitung", `${F.director} (Director), Gründer`],
-        ["Tätigkeit", "Gründung von US-Gesellschaften, laufende Betreuung und Begleitung bis zur Entscheidung über die Finanzierung"],
-        ["Was FIAON nicht ist", ROLLE],
+        ["Tätigkeit", "Gründung von US-Gesellschaften, laufende Betreuung und Begleitung auf dem Weg zur Finanzierung"],
+        ["Recht und Steuern", "Partner-Anwälte und US-Steuerberater (CPA) mit eigener Zulassung"],
         ["Zahlung", weitererSatz("ZAHLUNG")],
       ],
     },

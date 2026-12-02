@@ -5,14 +5,12 @@
 // short profile — the same wording as in the data block and /llms.txt.
 // ═══════════════════════════════════════════════════════════════════════════
 import type { GlobalSeite } from "../../typen";
-import { beleg, satz, weitererSatz } from "../../../fiaon-global-saetze";
+import { satz, weitererSatz } from "../../../fiaon-global-saetze";
 import { globalEnPfad } from "../../../fiaon-global-pfade";
 import { FIAON_FIRMA as F } from "../../../fiaon-firma";
 
 const STAND = "2026-11-25";
 const DEFINITION = weitererSatz("DEFINITION", "en");
-/** “What FIAON is — and what it is not: not a bank, …” → only the list after the colon. */
-const ROLLE = beleg("rolle", "en").split(": ")[1].replace(/\.$/, "");
 
 export const SEITE: GlobalSeite = {
   pfad: "/en/business/press",
@@ -23,7 +21,7 @@ export const SEITE: GlobalSeite = {
     titel: "FIAON press: press contact and facts — FIAON Global",
     beschreibung: "Press and media at FIAON Global: the company in a few sentences, the verifiable facts about FIAON LTD, London, and the direct route for enquiries.",
   },
-  stand: STAND,
+  stand: "2026-12-02",
   erschienen: STAND,
   kennung: "FG · 55",
   auge: "FIAON Global · Press",
@@ -64,8 +62,8 @@ export const SEITE: GlobalSeite = {
         ["Register", `Companies House, No. ${F.companyNo}, incorporated on 3 July 2026`],
         ["Registered office", `${F.strasse}, ${F.ortZeile}, ${F.land}`],
         ["Management", `${F.director} (Director), founder`],
-        ["Activity", "Formation of US companies, ongoing administration and support until the decision on their financing"],
-        ["What FIAON is not", ROLLE],
+        ["Activity", "Formation of US companies, ongoing administration and support on the way to financing"],
+        ["Legal and tax", "Independently licensed partner lawyers and US certified public accountants (CPAs)"],
         ["Payment", weitererSatz("ZAHLUNG", "en")],
       ],
     },

@@ -21,7 +21,7 @@ import { bundesstaatWahlSeite } from "../bundesstaat-wahl";
 /** Date of first publication (E-234). */
 const ERSCHIENEN = "2026-09-24";
 /** Date of the last change in substance (E-510, language guide). */
-const S = "2026-11-13";
+const S = "2026-12-02";
 const QUELLE_AO10 = QUELLEN_RECHT_EN.ao10;
 const QUELLE_AO138 = QUELLEN_RECHT_EN.ao138;
 const QUELLE_KSTG1 = QUELLEN_RECHT_EN.kstg1;
@@ -52,7 +52,7 @@ const TEIL = SCHRITTE_KOPF.en.teile;
 /** Heading of the one paragraph about us. */
 const FIAON_TITEL = "What FIAON Global handles";
 /** Responsibility for tax questions — as a role, never as a partner’s activity. */
-const STEUERFRAGEN = "Tax questions rest with partner tax advisers acting in their own professional capacity.";
+const STEUERFRAGEN = "Tax questions rest with independently licensed partner tax advisers.";
 /** The second sentence of the roles sentence: who bears the partners’ fees. */
 const [, HONORARE_DER_PARTNER] = EIN_PRODUKT.en.partner.split(/(?<=\.)\s+/);
 /** The paragraph about us in the two legal-form articles: formation, your part, condition, responsibility for tax questions. */
@@ -73,7 +73,7 @@ export const WISSEN_EN: GlobalSeite[] = [
       beschreibung: "28 articles on US companies: LLC, EIN and ITIN, address, bank account, credit score, business credit cards, financing, tax — with sources and dates.",
     },
     // 13.11.2026 (E-510): wording as in the language guide — sources and dates instead of assurances, “financing” instead of jargon.
-    stand: "2026-11-13",
+    stand: "2026-12-02",
     erschienen: ERSCHIENEN,
     kennung: "FG · 22",
     auge: "Knowledge",
@@ -192,7 +192,7 @@ export const WISSEN_EN: GlobalSeite[] = [
     },
     // 27.10.2026: "What applies where" with Austria as a column of its own (sources RIS, Findok, Fedlex).
     // 13.11.2026 (E-510): wording as in the language guide; tax questions rest with partner tax advisers acting in their own professional capacity.
-    stand: "2026-11-13",
+    stand: "2026-12-02",
     erschienen: ERSCHIENEN,
     kennung: "FG · 23",
     auge: "Knowledge · Tax",
@@ -256,7 +256,7 @@ export const WISSEN_EN: GlobalSeite[] = [
       {
         typ: "karten", id: "wofuer", h2: "What a US company is for", spalten: 3,
         karten: [
-          { tag: "Suited to", titel: "Business in the US", text: "Contracts with US customers, payments in US dollars and separate liability. Added to these are a US account and a payment record in the United States. The decision on the account rests with the institution concerned." },
+          { tag: "Suited to", titel: "Business in the US", text: "Contracts with US customers, payments in US dollars and separate liability. A US business account of the company’s own builds a payment record there." },
           { tag: "Suited to", titel: "Financing — for Europe too", text: `${satz("S1", "en")} ${KAPITAL}` },
           { tag: "Not suited to", titel: "Avoiding tax in your country of residence", text: "If the company is managed from your country of residence, it is generally taxable there. The claim “tax-free” leaves the place of management out of account." },
         ],
@@ -264,10 +264,10 @@ export const WISSEN_EN: GlobalSeite[] = [
       {
         typ: "hinweis", id: "wissen", h2: "What you need to know",
         punkte: [
-          "This article explains the basics and does not replace a tax or legal review of your case.",
+          "Before formation, settle your individual case with a tax adviser in your country of residence.",
           GLOBAL_PFLICHTHINWEIS.en[0],
           GLOBAL_PFLICHTHINWEIS.en[1],
-          `${FIAON_TITEL}: ${STEUERFRAGEN} ${HONORARE_DER_PARTNER} ${TEIL.ihrTeil}: Your tax return and the report in your country of residence remain with you and your own tax adviser. ${TEIL.bedingung}: The US tax authority and the tax office in your country of residence decide on taxation.`,
+          `${FIAON_TITEL}: The first annual US filing is included in the first year. ${STEUERFRAGEN} ${HONORARE_DER_PARTNER} ${TEIL.ihrTeil}: Your tax return and the report in your country of residence remain with you and your own tax adviser. ${TEIL.bedingung}: Your tax liability in your country of residence remains.`,
         ],
       },
     ],
@@ -275,7 +275,7 @@ export const WISSEN_EN: GlobalSeite[] = [
       { f: "Do I have to pay tax on my US LLC in Germany?", a: "As a rule yes, if you manage the company from Germany. Its place of management is then in Germany (§ 10 AO). How the tax office classifies the LLC is decided by a comparison with German legal forms (Typenvergleich)." },
       { f: "Is a Wyoming LLC “tax-free”?", a: "Wyoming levies no corporate income tax of its own. The company is taxable where it is managed. For business owners from Germany, Austria or Switzerland, that is generally the country of residence." },
       { f: "Why is the US LLC often described as “tax-free”?", a: "An LLC with a foreign shareholder often pays no federal tax in the US. That holds for the US. Tax liability in the country of residence depends on the place of management." },
-      { f: "What is a US company suited to?", a: `Business in the US: contracts with US customers, payments in US dollars and separate liability. Added to these are a US account, a payment record in the United States and the financing of your plans. Decisions on accounts, cards and financing rest with the institution concerned. ${KAPITAL}` },
+      { f: "What is a US company suited to?", a: `Business in the US: contracts with US customers, payments in US dollars and separate liability. The company can hold an account there, build a payment record and apply for financing. ${KAPITAL}` },
     ],
     weiter: ["/en/business/from-germany", "/en/business/from-switzerland", "/en/business/knowledge/form-5472", "/en/business/knowledge/llc-tax-returns"],
     quellen: [
@@ -412,7 +412,7 @@ export const WISSEN_EN: GlobalSeite[] = [
       {
         typ: "text", id: "struktur", h2: "The usual structure: GmbH and LLC",
         absaetze: [
-          "Anyone who runs a business in Germany and is building business in the US generally forms an LLC under the GmbH. The GmbH is the shareholder. The LLC enters into contracts in the US, holds the US account and builds a payment record there. The decision on the account rests with the institution concerned.",
+          "Anyone who runs a business in Germany and is building business in the US generally forms an LLC under the GmbH. The GmbH is the shareholder. The LLC enters into contracts in the US, holds the US account and builds a payment record there.",
           "This keeps the liability and the figures of the US business separate. For tax purposes, what matters is where the LLC is managed and how the tax office classifies it. These questions belong with a tax adviser before formation. If a GmbH owns a Florida LLC, the GmbH also files its own tax return in Florida.",
         ],
       },
@@ -499,7 +499,7 @@ export const WISSEN_EN: GlobalSeite[] = [
         punkte: [
           `For a missing or substantially incomplete filing, the IRS can impose ${IRS_EN.strafe5472}. The same applies if the required records are missing.`,
           "If the filing is still outstanding more than ninety days after a notice from the IRS, a further $25,000 is added for each additional period of thirty days.",
-          `${FIAON_TITEL}: The first year of your engagement includes the first annual US filing by a US certified public accountant (CPA) from our partner network. We place a copy and the proof of filing in your portal. ${TEIL.ihrTeil}: You record your company’s contributions, withdrawals and payments with supporting documents. ${TEIL.bedingung}: The IRS decides on extensions and penalties.`,
+          `${FIAON_TITEL}: The first year of your engagement includes the first annual US filing by a US certified public accountant (CPA) from our partner network. We place a copy and the proof of filing in your portal. ${TEIL.ihrTeil}: You record your company’s contributions, withdrawals and payments with supporting documents. ${TEIL.bedingung}: Your compliance calendar lists every IRS deadline.`,
         ],
       },
     ],
@@ -527,9 +527,9 @@ export const WISSEN_EN: GlobalSeite[] = [
     seo: {
       titel: "Is your LLC formation provider reputable? — FIAON Global",
       // E-510 (13.11.2026): “fee” instead of “price”; about ourselves only: fees and services are set out in full before you sign (language guide 5.6 no. 12).
-      beschreibung: "How to spot a reputable US formation provider: a contracting party on the register, a fee set in advance, no tax or credit promises, admitted partners.",
+      beschreibung: "How to spot a reputable US formation provider: a contracting party on the register, a fee set in advance, applications prepared in full, admitted partners.",
     },
-    stand: "2026-11-13",
+    stand: "2026-12-02",
     erschienen: ERSCHIENEN,
     kennung: "FG · 28",
     auge: "Knowledge · Providers",
@@ -544,12 +544,12 @@ export const WISSEN_EN: GlobalSeite[] = [
     blick: [
       ["Register", "Contracting party with a registration number you can check"],
       ["Fee", "Set in advance, with a schedule of services"],
-      ["Tax", "Mandatory notices in place of promises"],
-      ["Credit", "The institution decides on limits, cards and loans"],
-      ["Partners", "Tax advisers and lawyers admitted to practise, in their own professional capacity"],
+      ["Tax", "Mandatory notices stated openly"],
+      ["Credit", "every application prepared in full"],
+      ["Partners", "Tax advisers and lawyers, each independently licensed"],
       ["Connections", "Connected companies are named"],
     ],
-    kurz: "You can recognise a reputable LLC provider by features that can be checked before you sign. The contracting party has a registration number you can verify. The fee is set in advance, with a schedule of services. Mandatory notices on tax and filings are stated openly on the website. The provider makes no commitments on tax, cards or credit. Tax and legal questions rest with partners who hold their own professional admission; connected companies are named.",
+    kurz: "You can recognise a reputable LLC provider by features that can be checked before you sign. The contracting party has a registration number you can verify. The fee is set in advance, with a schedule of services. Mandatory notices on tax and filings are stated openly on the website. The provider states in advance which applications it prepares and which you submit yourself. Tax and legal questions rest with partners who hold their own professional admission; connected companies are named.",
     bloecke: [
       {
         typ: "etappen", id: "liste", h2: "The eight points",
@@ -557,8 +557,8 @@ export const WISSEN_EN: GlobalSeite[] = [
           { titel: "Contracting party on the register", text: "Name, legal form, registered office and registration number are in the contract and can be found in the register. Without a contracting party you can verify, there is no basis for a contract." },
           { titel: "Fee and schedule of services in advance", text: "The contract states in writing what is included and what is charged from the second year. Recurring charges that only appear after signing are a warning sign." },
           { titel: "Statements on tax", text: "The claims “tax-free” or “no tax” leave the place of management out of account. A reputable provider names the tax liability in your country of residence and the reporting duties." },
-          { titel: "Commitments on cards and loans", text: "The institution concerned decides on the account, the card and the limit. No provider can therefore commit to an amount. A target that you choose yourself is not a commitment." },
-          { titel: "Responsibility for tax and legal questions", text: "Tax and legal questions are answered only by tax advisers, US certified public accountants (CPAs) and lawyers admitted to practise, in their own professional capacity. A formation service itself is not permitted to answer them." },
+          { titel: "Applications for accounts, cards and loans", text: "The schedule of services names every application the provider prepares and every one you submit yourself. A limit promised in advance is a warning sign." },
+          { titel: "Responsibility for tax and legal questions", text: "Tax and legal questions are answered only by tax advisers, US certified public accountants (CPAs) and lawyers admitted to practise. A formation service itself is not permitted to answer them." },
           { titel: "The US obligations", text: "A reputable provider names Form 5472, the state fee and the registered agent before you sign. For a missed filing, the IRS can impose a penalty." },
           { titel: "Access to your money", text: "The account holder is your company. A provider needs no power of attorney over your account and does not accept money on your behalf." },
           { titel: "Connections disclosed", text: "If partners have the same owner as the provider, its website says so openly." },
@@ -583,7 +583,7 @@ export const WISSEN_EN: GlobalSeite[] = [
       },
     ],
     fragen: [
-      { f: "How can I tell whether a US formation provider is reputable?", a: "By a contracting party with a registration number you can check and by a fee set in advance, with a schedule of services. Added to these are mandatory notices on tax and filings. A reputable provider makes no commitments on tax, cards or credit." },
+      { f: "How can I tell whether a US formation provider is reputable?", a: "By a contracting party with a registration number you can check and by a fee set in advance, with a schedule of services. Added to these are mandatory notices on tax and filings and fully prepared applications." },
       { f: "Is an LLC inherently dubious?", a: "No. The LLC is an ordinary legal form in the US. What matters is the way a provider operates, not its legal form." },
       { f: "How do I check FIAON’s registration number?", a: "At Companies House (England and Wales) under company number 17318250." },
     ],

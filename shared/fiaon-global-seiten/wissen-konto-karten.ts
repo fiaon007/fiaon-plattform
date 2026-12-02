@@ -32,7 +32,7 @@ import type { GlobalSeite } from "./typen";
 /** Tag der Erstveröffentlichung (E-232). */
 const ERSCHIENEN = "2026-09-23";
 /** Tag der letzten inhaltlichen Änderung (E-510, Sprachleitfaden). */
-const S = "2026-11-13";
+const S = "2026-12-02";
 const P = EIN_PRODUKT.de;
 /** Ein Schritt der festen Erzählung (Leitfaden 2.2) — Satz, Bedingung und „Ihr Teil“ wortgleich aus der einen Quelle. */
 const schritt = (nr: SchrittNr): Schritt => SECHS_SCHRITTE.de.find((x) => x.nr === nr)!;
@@ -76,10 +76,10 @@ export const WISSEN_KONTO_KARTEN: GlobalSeite[] = [
       ["Kernunterlagen", "Gründungsdokument, EIN-Bestätigung, Operating Agreement, Pässe"],
       ["Häufige Ablehnungsgründe", "Unklare Geschäftsbeschreibung, abweichende Anschrift"],
       ["Einlagensicherung", "250.000 $ je Einleger, Institut und Kategorie"],
-      ["Wer entscheidet", "Das jeweilige Institut"],
+      ["Ihre Wahl", "Institut, Währungen und Weg der Eröffnung"],
       ["Mit FIAON Global", "Antrag vollständig vorbereitet, Rückfragen begleitet; Sie stellen ihn selbst"],
     ],
-    kurz: `Für das Konto einer LLC verlangen US-Institute das Gründungsdokument, die EIN-Bestätigung der US-Steuerbehörde IRS und das Operating Agreement. Hinzu kommen die Pässe aller Gesellschafter ab ${SCHWELLEN.eigentuemer} und der Person, die die Gesellschaft lenkt, sowie Adressnachweise. Das Institut verlangt außerdem eine Geschäftsbeschreibung mit den erwarteten Zahlungsströmen. Die Institute erheben diese Angaben nach US-Recht. Über das Konto und seine Bedingungen entscheidet das jeweilige Institut.`,
+    kurz: `Für das Konto einer LLC verlangen US-Institute das Gründungsdokument, die EIN-Bestätigung der US-Steuerbehörde IRS und das Operating Agreement. Hinzu kommen die Pässe aller Gesellschafter ab ${SCHWELLEN.eigentuemer} und der Person, die die Gesellschaft lenkt, sowie Adressnachweise. Das Institut verlangt außerdem eine Geschäftsbeschreibung mit den erwarteten Zahlungsströmen. Die Institute erheben diese Angaben nach US-Recht.`,
     bloecke: [
       {
         typ: "text", id: "warum", h2: "Die Identifizierungspflicht der Institute",
@@ -108,7 +108,7 @@ export const WISSEN_KONTO_KARTEN: GlobalSeite[] = [
           { tag: "Grund", titel: "Unklare Geschäftsbeschreibung", text: "Die Angabe „Consulting“ ohne Kunden, Website und Verträge genügt nicht. Das Institut kann das Risiko dann nicht einschätzen und lehnt ab." },
           { tag: "Grund", titel: "Abweichende Anschriften", text: "Wohnsitz, Geschäftsadresse und die Anschrift in der EIN-Bestätigung weichen voneinander ab. Oder die Geschäftsadresse ist die Anschrift eines Registered Agent, des vorgeschriebenen Zustellungsempfängers im Bundesstaat." },
           { tag: "Grund", titel: "Lücken im Operating Agreement", text: "Die Unterschrift fehlt, die Beteiligungen ergeben keine Summe oder ein Gesellschafter ist nicht genannt. Das Institut kann die Angaben zu den Eigentümern dann nicht prüfen." },
-          { tag: "Grund", titel: "Branchen mit erhöhtem Risiko", text: "Einige Tätigkeiten prüfen Institute strenger, andere Tätigkeiten nehmen sie nicht an. Darüber entscheidet das Institut, unabhängig von den Unterlagen." },
+          { tag: "Grund", titel: "Branchen mit erhöhtem Risiko", text: "Einige Tätigkeiten prüfen Institute strenger, andere Tätigkeiten nehmen sie nicht an." },
           { tag: "Grund", titel: "Bezüge zu Sanktionsländern", text: "Zahlungen oder Beteiligte mit Bezug zu sanktionierten Ländern führen fast immer zur Ablehnung." },
           { tag: "Grund", titel: "Widersprüche im Gespräch", text: "Weichen Ihre Angaben im Gespräch vom Antrag ab, wertet das Institut das als Widerspruch. Eine Ablehnung aus diesem Grund ist oft endgültig." },
         ],
@@ -137,7 +137,7 @@ export const WISSEN_KONTO_KARTEN: GlobalSeite[] = [
           { titel: "Unterlagen zusammenstellen", text: "Sie stellen alle sieben Unterlagen zusammen. Namen und Anschriften stimmen in jeder Unterlage überein." },
           { titel: "Geschäft beschreiben", text: "Zwei Absätze genügen, wenn ein Außenstehender sie versteht. Sie nennen Tätigkeit, Kunden, Länder, erwartete Umsätze und Zahlungswege." },
           { titel: "Institut wählen", text: "Maßgeblich sind Ihr Geschäft, die benötigten Währungen und der Weg der Eröffnung. Prüfen Sie auch, ob das Institut später Karten ausgibt." },
-          { titel: "Antrag und Rückfragen", text: "Rückfragen stellt das Institut fast immer. Beantworten Sie jede vollständig und ohne Widerspruch zum Antrag. Über den Antrag entscheidet das Institut." },
+          { titel: "Antrag und Rückfragen", text: "Rückfragen stellt das Institut fast immer. Beantworten Sie jede vollständig und ohne Widerspruch zum Antrag." },
           { titel: "Eröffnung und erste Einlage", text: "Nach der Zusage des Instituts folgt die erste Einlage, mit einem Beleg zur Herkunft der Mittel. Bei einer LLC mit ausländischem Gesellschafter ist die Einlage zugleich ein meldepflichtiger Vorgang für Form 5472." },
         ],
       },
@@ -155,7 +155,6 @@ export const WISSEN_KONTO_KARTEN: GlobalSeite[] = [
       {
         typ: "hinweis", id: "wissen", h2: "Was Sie wissen müssen",
         punkte: [
-          "Über jedes Konto entscheidet das Institut, auch bei vollständigen Unterlagen.",
           `Hält Ihre US-Gesellschaft Konten außerhalb der USA mit zusammen mehr als ${SCHWELLEN.fbar}, meldet sie diese jährlich an die US-Behörde FinCEN (FBAR).`,
           GLOBAL_PFLICHTHINWEIS.de[1],
         ],
@@ -205,7 +204,7 @@ export const WISSEN_KONTO_KARTEN: GlobalSeite[] = [
       ["Erster Score", "Ein Konto, mindestens sechs Monate alt, in den letzten sechs Monaten gemeldet"],
       ["Kennung der Kreditakte", "SSN oder ITIN"],
       ["Was zählt", "Fristgerecht zahlen, Rahmen gering auslasten, Anträge planen"],
-      ["Mit FIAON Global", "Reihenfolge geplant, Anträge vollständig vorbereitet; es entscheidet der Herausgeber"],
+      ["Mit FIAON Global", "Reihenfolge geplant, Anträge vollständig vorbereitet"],
     ],
     kurz: "Eine US-Bonität bauen Sie neu auf: SCHUFA-Daten zählen in den USA nicht. Einen ersten FICO Score gibt es, sobald ein Konto mindestens sechs Monate besteht und in den letzten sechs Monaten gemeldet wurde. Der Score reicht von 300 bis 850. Fünf Faktoren bestimmen ihn: Zahlungshistorie (35 Prozent), Auslastung (30), Alter der Historie (15), neue Konten (10) und Mischung der Kreditarten (10). Es zählen fristgerechte Zahlungen, eine geringe Auslastung der Rahmen und wenige Anträge nach Plan.",
     bloecke: [
@@ -222,7 +221,7 @@ export const WISSEN_KONTO_KARTEN: GlobalSeite[] = [
         absaetze: [
           "SCHUFA-Daten zählen in den USA nicht. Kreditdaten aus anderen Ländern gehen nicht in das US-System über. Das gilt für Einträge der SCHUFA in Deutschland, der KSV1870 in Österreich und der CRIF in der Schweiz. Ihre US-Kreditakte beginnt bei null. Eine beigelegte SCHUFA-Auskunft ändert daran nichts: FICO berechnet den Score allein aus den Daten Ihrer US-Kreditakte.",
           "Es gibt eine begrenzte Ausnahme: einen Dienst für Menschen, die in die USA gezogen sind. Über ihn können sie ihre ausländische Kredithistorie in einen US-Antrag einbringen. Der Dienst nennt Deutschland, Österreich und die Schweiz unter den Ländern, aus denen er Kreditdaten liest. Nach seiner technischen Dokumentation stützt er sich in allen drei Ländern auf Daten der CRIF; SCHUFA und KSV1870 nennt sie nicht.",
-          "Einzelne US-Institute, darunter Kartenherausgeber, nutzen diesen Dienst. Für welche Länder ein Herausgeber den Weg tatsächlich anbietet und wie er die Daten wertet, entscheidet er selbst. Eine US-Kreditakte ersetzt der Weg nicht. Einen ersten FICO Score gibt es erst, wenn ein Konto mindestens sechs Monate besteht und in den letzten sechs Monaten an eine US-Auskunftei gemeldet wurde. Der Aufbau beginnt deshalb in jedem Fall mit dem ersten US-Konto.",
+          "Einzelne US-Institute, darunter Kartenherausgeber, nutzen diesen Dienst. Welche Länder ein Herausgeber dabei berücksichtigt, ist von Herausgeber zu Herausgeber verschieden. Eine US-Kreditakte ersetzt der Weg nicht. Einen ersten FICO Score gibt es erst, wenn ein Konto mindestens sechs Monate besteht und in den letzten sechs Monaten an eine US-Auskunftei gemeldet wurde. Der Aufbau beginnt deshalb in jedem Fall mit dem ersten US-Konto.",
         ],
       },
       {
@@ -272,7 +271,7 @@ export const WISSEN_KONTO_KARTEN: GlobalSeite[] = [
       {
         typ: "text", id: "fiaon", h2: FIAON_H2,
         absaetze: [
-          `Wir beantragen Ihre ITIN nach unserem ITIN-Check; über die ITIN entscheidet die US-Steuerbehörde. ${KARTEN.satz} Wir bereiten jeden Antrag einzeln und vollständig vor. Die Reihenfolge der Anträge planen wir mit Ihnen.`,
+          `Wir beantragen Ihre ITIN nach unserem ITIN-Check. ${KARTEN.satz} Wir bereiten jeden Antrag einzeln und vollständig vor. Die Reihenfolge der Anträge planen wir mit Ihnen.`,
         ],
         punkte: [
           `${TEIL.ihrTeil}: ${KARTEN.ihrTeil}`,
@@ -283,7 +282,7 @@ export const WISSEN_KONTO_KARTEN: GlobalSeite[] = [
       {
         typ: "hinweis", id: "wissen", h2: "Was Sie wissen müssen",
         punkte: [
-          "Einen bestimmten Score oder Rahmen kann niemand zusagen. Der Score folgt den Daten, die Herausgeber melden.",
+          "Der Score folgt den Daten, die Herausgeber melden.",
           GLOBAL_PFLICHTHINWEIS.de[2],
           "Die ITIN dient steuerlichen Zwecken. Wer sie hat, übernimmt die zugehörigen Pflichten.",
         ],
@@ -292,7 +291,7 @@ export const WISSEN_KONTO_KARTEN: GlobalSeite[] = [
     fragen: [
       { f: "Zählt meine SCHUFA in den USA?", a: "Nein. US-Auskunfteien lesen keine SCHUFA-Daten ein. Ihre US-Kredithistorie beginnt bei null: ohne Vorteil aus guten Einträgen und ohne Nachteil aus alten." },
       { f: "Wie bekomme ich einen US Credit Score ohne SSN?", a: "Über die ITIN. Auskunfteien führen persönliche Kreditakten in der Praxis über SSN oder ITIN. Einen ersten FICO Score gibt es, sobald ein Konto mindestens sechs Monate besteht und in den letzten sechs Monaten gemeldet wurde." },
-      { f: "Was ändert die Executive Order 14406 für Anträge mit ITIN?", a: "Sie beauftragt den US-Finanzminister, Finanzinstituten Warnsignale zu beschreiben. Dazu zählt die Nutzung einer ITIN statt einer Sozialversicherungsnummer oder eines Visums mit Arbeitserlaubnis bei Konto- und Kreditanträgen, wenn kein geprüfter rechtmäßiger Aufenthaltsstatus vorliegt. Diese Nutzung kann als Risikofaktor gelten, der eine vertiefte Prüfung verlangt. Rechnen Sie mit Rückfragen. Über jeden Antrag entscheidet das Institut." },
+      { f: "Was ändert die Executive Order 14406 für Anträge mit ITIN?", a: "Sie beauftragt den US-Finanzminister, Finanzinstituten Warnsignale zu beschreiben. Dazu zählt die Nutzung einer ITIN statt einer Sozialversicherungsnummer oder eines Visums mit Arbeitserlaubnis bei Konto- und Kreditanträgen, wenn kein geprüfter rechtmäßiger Aufenthaltsstatus vorliegt. Diese Nutzung kann als Risikofaktor gelten, der eine vertiefte Prüfung verlangt. Rechnen Sie mit Rückfragen und beantworten Sie jede vollständig und ohne Widerspruch zum Antrag." },
       { f: "Wie lange dauert es, eine US-Kredithistorie aufzubauen?", a: "Einen ersten Score gibt es nach etwa sechs Monaten. Eine Kredithistorie, auf die Herausgeber höhere Rahmen stützen, entsteht über Jahre. Sie setzt fristgerechte Zahlungen und wenige Anträge nach Plan voraus." },
       { f: "Wie hoch sollte die Auslastung meiner Karten sein?", a: "So niedrig wie möglich. Die Auslastung macht rund 30 Prozent des FICO Score aus. Herausgeber melden meist den Saldo am Abrechnungsstichtag." },
       { f: "Hilft eine Firmenkarte meinem persönlichen Score?", a: "Das legt jeder Herausgeber selbst fest. Manche melden Firmenkarten in der persönlichen Kreditakte, manche nur bei Verzug, manche nicht." },
@@ -336,7 +335,7 @@ export const WISSEN_KONTO_KARTEN: GlobalSeite[] = [
       ["Was zählt", "Fristgerechte Zahlungen an Lieferanten und Herausgeber"],
       ["Grundlage", "Übereinstimmende Stammdaten in jedem Register und Antrag"],
       ["Grenze", "Bei jungen Gesellschaften zählt zuerst die persönliche Haftung"],
-      ["Mit FIAON Global", "Übereinstimmende Stammdaten; Anträge vollständig vorbereitet, es entscheidet das Institut"],
+      ["Mit FIAON Global", "Übereinstimmende Stammdaten; Anträge vollständig vorbereitet"],
     ],
     kurz: "Business Credit ist die Kredithistorie Ihrer Gesellschaft bei den US-Wirtschaftsauskunfteien Dun & Bradstreet, Experian und Equifax. Grundlage ist die D-U-N-S-Nummer, die Dun & Bradstreet ohne Gebühr vergibt. Die Auskunfteien bewerten vor allem fristgerechte Zahlungen an Lieferanten und Herausgeber. Der PAYDEX von Dun & Bradstreet reicht von 1 bis 100; ab 80 gilt das Risiko als gering. Bei jungen Gesellschaften verlangen Kartenherausgeber fast immer die persönliche Haftung des Inhabers. Die Historie der Gesellschaft entsteht über Jahre.",
     bloecke: [
@@ -382,7 +381,7 @@ export const WISSEN_KONTO_KARTEN: GlobalSeite[] = [
         typ: "karten", id: "warnung", h2: "Drei Warnzeichen bei Anbietern", spalten: 3,
         karten: [
           { tag: "Warnzeichen", titel: "Lieferantenkonten ohne Geschäft", text: "Manche Anbieter verkaufen Konten mit Zahlungsziel, die nur dem Score dienen sollen. Ein Konto ohne echtes Geschäft hält der Prüfung durch ein Institut nicht stand." },
-          { tag: "Warnzeichen", titel: "Zugesagte Rahmen", text: "Über einen Kreditrahmen entscheidet das Institut. Ein Anbieter, der Ihrer Gesellschaft eine bestimmte Höhe zusagt, kann diese Zusage nicht selbst einlösen." },
+          { tag: "Warnzeichen", titel: "Zugesagte Rahmen", text: "Einen Kreditrahmen legt das Institut fest. Seriöse Arbeit erkennen Sie an vollständig vorbereiteten Anträgen — nicht an versprochenen Beträgen." },
           { tag: "Warnzeichen", titel: "Karten statt Darlehen", text: "Auf Klage der US-Handelsaufsicht FTC ist einem Anbieter seit 2025 dauerhaft untersagt, Finanzierungen anzubieten. Er hatte mit Unternehmensfinanzierung geworben und gegen hohe Gebühren Kreditkarten beantragt." },
         ],
       },
@@ -390,7 +389,7 @@ export const WISSEN_KONTO_KARTEN: GlobalSeite[] = [
         typ: "text", id: "fiaon", h2: FIAON_H2,
         absaetze: [
           "Die Grundlage legen wir mit der Gründung: Wir verwenden in jeder Unterlage und jedem Antrag dieselben Stammdaten, beantragen die EIN und stellen US-Geschäftsadresse und US-Telefonnummer bereit. Konto- und Kartenanträge bereiten wir vollständig vor; Sie stellen sie selbst.",
-          `${FINANZIERUNG.satz} ${satz("S9")}`,
+          FINANZIERUNG.satz,
         ],
         punkte: [
           `${TEIL.bedingung}: ${INSTITUT}`,
@@ -401,7 +400,7 @@ export const WISSEN_KONTO_KARTEN: GlobalSeite[] = [
       {
         typ: "hinweis", id: "wissen", h2: "Was Sie wissen müssen",
         punkte: [
-          "Scores legen die Auskunfteien fest, Rahmen die Institute. Niemand kann einen bestimmten Wert zusagen.",
+          "Scores legen die Auskunfteien fest, Rahmen die Institute.",
           GLOBAL_PFLICHTHINWEIS.de[2],
           "Bei jungen Gesellschaften ersetzt die Historie der Gesellschaft nicht die persönliche Haftung des Inhabers.",
         ],
@@ -434,15 +433,15 @@ export const WISSEN_KONTO_KARTEN: GlobalSeite[] = [
     kennung: "FG · 37",
     auge: "Wissen · Firmenkarten",
     h1: "Die US-Firmenkarte.",
-    h1b: "Wie Herausgeber entscheiden.",
-    lead: "Eine US-Firmenkarte ist für eine junge Gesellschaft der übliche erste Kredit. Über jeden Antrag entscheidet der Herausgeber nach eigener Prüfung; Werbung im Netz mit „hohen Rahmen für jede LLC“ ändert daran nichts. Dieser Beitrag nennt, was der Herausgeber prüft, was Sie unterzeichnen und woran Sie unseriöse Angebote erkennen.",
+    h1b: "Was Herausgeber prüfen.",
+    lead: "Eine US-Firmenkarte ist für eine junge Gesellschaft der übliche erste Kredit. Jeder Herausgeber prüft den Antrag selbst — Werbung im Netz mit „hohen Rahmen für jede LLC“ ändert daran nichts. Dieser Beitrag nennt, was der Herausgeber prüft, was Sie unterzeichnen und woran Sie unseriöse Angebote erkennen.",
     ziffern: [
       { wert: "persönlich", label: "haftet der Inhaber in der Regel mit" },
       { wert: "Reg Z", label: "Verbraucherschutz gilt für Firmenkarten nur teilweise" },
       { wert: "10/2025", label: "dauerhaftes Verbot für einen Anbieter (FTC v. Seek Capital)" },
     ],
     blick: [
-      ["Wer entscheidet", "Der Herausgeber, nach eigenen Regeln"],
+      ["Wer prüft", "der Herausgeber, nach eigenen Regeln"],
       ["Was er prüft", "Persönliche Kredithistorie, Einkommen, Geschäft, Unterlagen"],
       ["Haftung", "Persönliche Haftung des Inhabers ist die Regel"],
       ["Einführungszeitraum", "Endet zu einem festen Datum — danach gilt der reguläre Zins des Herausgebers"],
@@ -450,7 +449,7 @@ export const WISSEN_KONTO_KARTEN: GlobalSeite[] = [
       ["Warnzeichen", "Zugesagte Rahmen, Honorar je Kartenantrag, „Darlehen“ statt Karten"],
       ["Mit FIAON Global", "Jeder Antrag einzeln vorbereitet — auf Wunsch, ohne zusätzliches Honorar von FIAON"],
     ],
-    kurz: "Über eine US-Firmenkarte entscheidet der Herausgeber. Bei einer jungen Gesellschaft prüft er vor allem die persönliche US-Kredithistorie des Inhabers, Einkommen, Geschäft und Unterlagen. In der Regel verlangt er die persönliche Haftung des Inhabers. Ein Einführungszeitraum endet zu einem festen Datum; danach gilt der reguläre Zins des Herausgebers auf den offenen Saldo. Die meisten Regeln des Verbraucherschutzes gelten für Firmenkarten nicht; maßgeblich ist der Kartenvertrag. Einen Rahmen kann kein Anbieter zusagen.",
+    kurz: "Den Antrag auf eine US-Firmenkarte prüft der Herausgeber selbst. Bei einer jungen Gesellschaft prüft er vor allem die persönliche US-Kredithistorie des Inhabers, Einkommen, Geschäft und Unterlagen. In der Regel verlangt er die persönliche Haftung des Inhabers. Ein Einführungszeitraum endet zu einem festen Datum; danach gilt der reguläre Zins des Herausgebers auf den offenen Saldo. Die meisten Regeln des Verbraucherschutzes gelten für Firmenkarten nicht; maßgeblich ist der Kartenvertrag.",
     bloecke: [
       {
         typ: "text", id: "pruefung", h2: "Was ein Herausgeber prüft",
@@ -500,10 +499,10 @@ export const WISSEN_KONTO_KARTEN: GlobalSeite[] = [
       {
         typ: "karten", id: "warnzeichen", h2: "Sechs Warnzeichen bei Anbietern", spalten: 3,
         karten: [
-          { tag: "Warnzeichen", titel: "Ein Rahmen wird zugesagt", text: "Über jeden Rahmen entscheidet der Herausgeber. Ein Anbieter, der eine Höhe zusagt, kann diese Zusage nicht selbst einlösen." },
+          { tag: "Warnzeichen", titel: "Ein Rahmen wird zugesagt", text: "Den Rahmen legt der Herausgeber fest. Seriöse Arbeit erkennen Sie an vollständig vorbereiteten Anträgen." },
           { tag: "Warnzeichen", titel: "Honorar, das mit jedem Kartenantrag wächst", text: "Ein Anbieter, der an jeder weiteren Karte verdient, hat einen Anreiz zu weiteren Anträgen, auch wenn sie Ihrer Kreditakte schaden. Verlangen Sie Honorar und Leistungsverzeichnis schriftlich, bevor Sie unterzeichnen." },
           { tag: "Warnzeichen", titel: "„Darlehen“, das eine Karte ist", text: "Eine Kreditkarte ist kein Darlehen. Wer „Darlehen“ oder „Kreditlinie“ ankündigt und Kartenanträge stellt, verschweigt, was Sie unterzeichnen." },
-          { tag: "Warnzeichen", titel: "Viele Anträge an einem Tag", text: "Anträge in Serie belasten Ihre Kreditakte und erschweren jede weitere Entscheidung eines Herausgebers." },
+          { tag: "Warnzeichen", titel: "Viele Anträge an einem Tag", text: "Anträge in Serie belasten Ihre Kreditakte und erschweren jeden weiteren Antrag." },
           { tag: "Warnzeichen", titel: "Kein Hinweis auf die Haftung", text: "Wer die persönliche Haftung nicht nennt, verschweigt eine wesentliche Pflicht aus jeder Firmenkarte." },
           { tag: "Warnzeichen", titel: "Verbot von Bewertungen", text: "Klauseln, die Kunden negative Bewertungen untersagen, sind in den USA unzulässig. Ein Vertrag mit einer solchen Klausel ist ein Warnzeichen." },
         ],
@@ -530,7 +529,7 @@ export const WISSEN_KONTO_KARTEN: GlobalSeite[] = [
       },
     ],
     fragen: [
-      { f: "Kann meine LLC eine US-Firmenkarte beantragen?", a: "Ja. Ob eine Karte ausgegeben wird, entscheidet der Herausgeber. Bei jungen Gesellschaften prüft er vor allem die persönliche US-Kredithistorie des Inhabers und verlangt dessen persönliche Haftung. Ohne SSN oder ITIN kommen nur wenige Herausgeber in Betracht." },
+      { f: "Kann meine LLC eine US-Firmenkarte beantragen?", a: "Ja. Bei jungen Gesellschaften prüft der Herausgeber vor allem die persönliche US-Kredithistorie des Inhabers und verlangt dessen persönliche Haftung. Ohne SSN oder ITIN kommen nur wenige Herausgeber in Betracht." },
       { f: "Hafte ich persönlich für die Firmenkarte meiner LLC?", a: "In der Regel ja. Fast alle Herausgeber verlangen bei jungen Gesellschaften die persönliche Haftung des Inhabers. Die beschränkte Haftung der LLC schützt Sie in diesem Fall nicht." },
       { f: "Was passiert nach dem Einführungszeitraum?", a: "Er endet zu einem festen Datum. Danach gilt der reguläre Zins des Herausgebers auf den offenen Saldo. Höhe und Bedingungen legt jeder Herausgeber selbst fest." },
       { f: "Gilt der US-Verbraucherschutz für Firmenkarten?", a: "Nur eingeschränkt. Für Karten zu geschäftlichen Zwecken gelten aus Regulation Z vor allem die Regeln zur Ausgabe der Karte und zur Haftung bei Missbrauch. Die Schutzregeln des CARD Act, etwa bei Zinserhöhungen, gelten in der Regel nicht." },

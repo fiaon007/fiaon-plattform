@@ -22,7 +22,12 @@ import { wandPruefen } from "../shared/fiaon-wortverbote";
 // 28.10.2026 (E-454): die Österreich-Ausnahme aus E-439 — kein „Unternehmensberatung“ auf /business/aus-oesterreich.
 import { OESTERREICH_SEITEN, OESTERREICH_REGEL } from "../shared/fiaon-global-wortregeln";
 import { GLOBAL_WOERTER, GLOBAL_GESPRAECH_WOERTER, GLOBAL_FUSS_WOERTER, GLOBAL_FILM_WOERTER, GLOBAL_BUEHNE_WOERTER } from "../client/src/i18n/global";
+// E-542 (01.12.2026): Prüflücke geschlossen — global.ts hat ein GLEICHNAMIGES GLOBAL_START_WOERTER (die Startseite: Tipp-Zeile,
+// Team-Hinweis, Miami, Bogen, Stern). Bis heute las diese Wand nur das aus global-start.ts (Honorarrechner-Seite).
+import { GLOBAL_START_WOERTER as STARTSEITE_WOERTER } from "../client/src/i18n/global";
 import { GLOBAL_START_WOERTER } from "../client/src/i18n/global-start";
+// E-542: die Wörter der gläsernen Urkunde und der Karte im Hero „Die Überfahrt“ und im zweiten Akt.
+import { URKUNDE_WOERTER, SIEGEL_TEXTE, KARTEN_WOERTER, UEBERFAHRT_STAATEN_REIHE } from "../shared/fiaon-global-ueberfahrt";
 import { VISITENKARTEN } from "../shared/fiaon-visitenkarte";
 import { GLOBAL_TEAM } from "../shared/fiaon-global-team";
 import { GLOBAL_AUFTRAG_WOERTER } from "../client/src/i18n/global-auftrag";
@@ -96,6 +101,8 @@ sammle(GLOBAL_FILM_WOERTER.de, "i18n/global-film", texte);
 sammle(GLOBAL_BUEHNE_WOERTER.de, "i18n/global-buehne", texte);
 sammle(GLOBAL_GESPRAECH_WOERTER.de, "i18n/global#gespraech", texte);
 sammle(GLOBAL_START_WOERTER.de, "i18n/global-start", texte);
+sammle(STARTSEITE_WOERTER.de, "i18n/global#start", texte);
+sammle({ urkunde: URKUNDE_WOERTER.de, siegel: SIEGEL_TEXTE.de, karte: KARTEN_WOERTER.de, staaten: UEBERFAHRT_STAATEN_REIHE.map((x) => ({ name: x.name, kopf: x.kopf.de, titel: x.titel.de, feld: x.feld.de })) }, "ueberfahrt", texte);
 sammle(GLOBAL_AUFTRAG_WOERTER.de, "i18n/global-auftrag", texte);
 // 24.09.2026 (E-234): die festen Wörter der Unterseiten-Vorlage und die Fragen des Paket-Finders (bis heute ungeprüft im JSX).
 sammle(GLOBAL_SEITE_WOERTER.de, "i18n/global-seite", texte);

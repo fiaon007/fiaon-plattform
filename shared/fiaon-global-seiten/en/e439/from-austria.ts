@@ -48,7 +48,7 @@ import { QUELLEN_WISSEN_EN as Q, QUELLEN_STAATEN_EN, IRS_EN, SCHWELLEN_EN, FRIST
 /** Date of first publication (E-439). */
 const S = "2026-10-27";
 /** Date of the last change in substance (E-510, language guide). */
-const STAND = "2026-11-13";
+const STAND = "2026-12-02";
 const P = EIN_PRODUKT.en;
 
 /** Steps 1 and 2 of the fixed narrative — the only ones on the Austria page (language guide 2.8). */
@@ -61,11 +61,11 @@ const TEIL = SCHRITTE_KOPF.en.teile;
 const WAS_GESCHIEHT = "We form your US company, assemble every document, apply for the tax identification numbers and handle deadlines and filings in the first year.";
 /** Thirty-second test, version B: the fixed answer to “What do I do myself?”. */
 const SIE_SELBST = "You choose the name, upload your passport and sign the documents we present.";
-/** Who decides (S3) and the fee sentence without an amount — the versions for Austria. */
-const BEHOERDEN = satz("S3", "en", "AT");
+/** The choice of state (S3 in full appears once, in the “One engagement” card) and the fee sentence without an amount — the versions for Austria. */
+const BEHOERDEN = "You choose the state yourself (Delaware, Florida or Wyoming).";
 const HONORAR_AT = weitererSatz("HONORAR-AT", "en");
 /** Who clarifies tax questions — a responsibility, not a partner shown at work (language guide 5.11). */
-const STEUERFRAGEN_AT = "Austrian tax questions rest with your own tax adviser authorised in Austria, US tax questions with a US certified public accountant (CPA) from our partner network — each acting in their own professional capacity.";
+const STEUERFRAGEN_AT = "Austrian tax questions rest with your own tax adviser authorised in Austria, US tax questions with a US certified public accountant (CPA) from our partner network — each independently licensed.";
 
 /** Austrian and further primary sources of this page — the same addresses as the German page (read on 27.10.2026). */
 const QUELLEN: Record<string, GlobalQuelle> = {
@@ -118,9 +118,9 @@ export const SEITE: GlobalSeite = {
     ["We handle", "Formation, documents, the EIN and ITIN applications; deadlines and filings in the first year"],
     ["Fees", HONORAR_AT],
     ["You", "Choose the name, upload your passport, sign; tax return in Austria with your tax adviser"],
-    ["Decided by", BEHOERDEN],
+    ["Your choice", "The state and the name"],
   ],
-  kurz: "Anyone who lives in Austria can form a US company — without residence or citizenship in the US. If the company is managed from Austria, the centre of its overall business management lies in Austria (section 27(2) of the Austrian Federal Fiscal Code, BAO), and its profits are generally taxed in Austria — at the level of the company (section 1(2) of the Austrian Corporate Income Tax Act, KStG) or in your hands. Whether the LLC is treated like a GmbH or as transparent is decided by a comparison of legal types (Typenvergleich) in the individual case (Austrian Ministry of Finance, EAS 1413). A US company from Austria is therefore not a tax scheme but a way into the US market.",
+  kurz: "Anyone who lives in Austria can form a US company — without residence or citizenship in the US. If the company is managed from Austria, the centre of its overall business management lies in Austria (section 27(2) of the Austrian Federal Fiscal Code, BAO), and its profits are generally taxed in Austria — at the level of the company (section 1(2) of the Austrian Corporate Income Tax Act, KStG) or in your hands. Whether the LLC is treated like a GmbH or as transparent is decided by a comparison of legal types (Typenvergleich) in the individual case (Austrian Ministry of Finance, EAS 1413). A US company from Austria opens the way into the US market; your tax liability in Austria remains.",
   bloecke: [
     {
       typ: "text", id: "gruenden", h2: "Forming a US company from Austria: what is settled first",
@@ -140,7 +140,7 @@ export const SEITE: GlobalSeite = {
       absaetze: [
         "Under section 27(2) of the Austrian Federal Fiscal Code (BAO), the place of management is the place where the centre of the overall business management is located — where the important decisions are made. Corporate bodies with their management or registered office in Austria are subject to unlimited tax liability, on all their Austrian and foreign income (section 1(2) of the Austrian Corporate Income Tax Act, KStG). Foreign legal entities that are comparable to an Austrian legal person under private law also count as corporate bodies. Corporate income tax is 23 per cent (section 22(1) KStG); in the version that applies from 1 January 2028, the rate rises to 24 per cent for the part of income above €1 million.",
         "The double taxation treaty between Austria and the US, signed on 31 May 1996 and in force since 1 February 1998, assigns a company that counts as resident in both states to the state under whose law it was formed (Article 4(3)). That does not leave Austria out: under the treaty, the term permanent establishment includes in particular a place of management (Article 5(2)), and Austria may tax profits attributable to a permanent establishment in Austria (Article 7(1)). If the LLC is transparent for tax purposes in the US, the treaty determines its residence as it would for a partnership — by reference to its members (memorandum of understanding on Article 4).",
-        "For most entrepreneurs this means: if you run your US company from a desk in Vienna, Graz or Linz, its profits are generally taxed in Austria. That is not a drawback of the US company — it simply means it is not a tax scheme.",
+        "For most entrepreneurs this means: if you run your US company from a desk in Vienna, Graz or Linz, its profits are generally taxed in Austria.",
       ],
     },
     {
@@ -166,7 +166,7 @@ export const SEITE: GlobalSeite = {
       ],
       fuss: [
         `As at October 2026. The penalty for a missing or incomplete Form 5472 is ${IRS_EN.strafe5472}.`,
-        "Whether and how these rules apply in your case is for your tax adviser authorised in Austria to clarify before formation, acting in their own professional capacity.",
+        "Whether and how these rules apply in your case is for your tax adviser authorised in Austria to clarify before formation.",
       ],
     },
     {
@@ -180,9 +180,9 @@ export const SEITE: GlobalSeite = {
     {
       typ: "text", id: "gewerbe", h2: "Trade law and social security: two notes",
       absaetze: [
-        "If the US company itself is to operate in Austria, the Trade Regulation Act applies. Foreign legal entities that have neither a registered office nor an establishment in Austria may not carry on a trade here unless international treaties provide otherwise (section 14(4) of the Austrian Trade Regulation Act, GewO). Whether your plans require an establishment and a trade licence in Austria is clarified case by case by a lawyer admitted in Austria, acting in their own professional capacity, before the company operates here.",
+        "If the US company itself is to operate in Austria, the Trade Regulation Act applies. Foreign legal entities that have neither a registered office nor an establishment in Austria may not carry on a trade here unless international treaties provide otherwise (section 14(4) of the Austrian Trade Regulation Act, GewO). Whether your plans require an establishment and a trade licence in Austria is clarified case by case by a lawyer admitted in Austria before the company operates here.",
         "An agreement on social security has been in force between Austria and the US since 1 November 1991. It ensures that the same work is insured in only one of the two systems. Where you are insured as a shareholder or managing director depends on your role and your activity — this belongs in the conversation with your tax adviser before formation.",
-        "And should you later wish to help build the business in the US yourself: Austria is a treaty country for E-1 and E-2 visas, listed by the US Department of State for both since 27 May 1931. Whether the requirements are met is clarified by US immigration lawyers; the consulate alone decides on every visa.",
+        "And should you later wish to help build the business in the US yourself: Austria is a treaty country for E-1 and E-2 visas, listed by the US Department of State for both since 27 May 1931. Whether the requirements are met is clarified by US immigration lawyers; the visa is issued by the US consulate.",
       ],
     },
     {
@@ -197,7 +197,7 @@ export const SEITE: GlobalSeite = {
     },
     {
       typ: "rollen", id: "rollen", h2: "Who does what",
-      lead: weitererSatz("ROLLEN", "en"),
+      lead: "The first annual US filing is handled by a US certified public accountant (CPA) from our partner network; FIAON bears the fee for it. The Austrian side remains with your own tax adviser.",
       fiaon: [...P.enthaltenAT],
       partner: [
         "Partner lawyers: legal questions",
@@ -229,19 +229,19 @@ export const SEITE: GlobalSeite = {
         GLOBAL_PFLICHTHINWEIS.en[1],
         `${STEUERFRAGEN_AT} Your ongoing tax return in Austria is handled by your tax adviser.`,
         satz("S8", "en", "AT"),
-        "This page explains the fundamentals and does not replace a tax or legal review of your case.",
+        "This page explains the fundamentals. A tax adviser authorised in Austria and a lawyer admitted in Austria handle your individual case.",
       ],
     },
     { typ: "paket", id: "mandat", h2: P.karteH2, lead: "Formation, documents and tax identification numbers; deadlines and filings in the first year.", paket: "global_struktur" },
   ],
   fragen: [
-    { f: "Can I form a US company as an Austrian?", a: `Yes, without residence or citizenship in the US. You need a valid passport and proof of address; if your GmbH is a co-founder, also its extract from the Austrian commercial register (Firmenbuch). ${BEHOERDEN}` },
+    { f: "Can I form a US company as an Austrian?", a: `Yes, without residence or citizenship in the US. You need a valid passport and proof of address; if your GmbH is a co-founder, also its extract from the Austrian commercial register (Firmenbuch).` },
     { f: "Do I have to pay tax on my US LLC in Austria?", a: "Generally yes, if you manage it from Austria: the place of management then lies in Austria (section 27(2) BAO). If the LLC counts as a corporate body, it is subject to unlimited tax liability (section 1(2) KStG); if it counts as transparent for tax purposes, its result is attributed to you. Your case is for your tax adviser authorised in Austria to clarify before formation." },
     { f: "How is a US LLC taxed in Austria?", a: "That depends on the comparison of legal types: if the LLC corresponds to a corporation and is managed from Austria, corporate income tax is due here; distributions to you are subject to the special rate of 27.5 per cent. If it is transparent, the profits are taxed directly in your hands. The US classification does not decide the question (EAS 1413)." },
     { f: "Do I need a residence in the US for the US LLC?", a: "No. The company needs a registered agent with an address in the state of formation; you can continue to live in Austria. The registered agent, US business address and US telephone number are included for the first year." },
     { f: "What does FIAON Global handle for a US company from Austria?", a: `${WAS_GESCHIEHT} ${BEHOERDEN} ${HONORAR_AT}` },
     { f: "Do I have to report the US company to the Austrian tax office?", a: "Generally yes. You notify the tax office of circumstances that establish or change a liability to tax, and of the start of a commercial or self-employed activity — within one month of the event (sections 120 and 121 BAO). The income belongs in your tax return." },
-    { f: "May my US company operate in Austria?", a: "Foreign legal entities without a registered office or establishment in Austria may not carry on a trade here unless international treaties provide otherwise (section 14(4) GewO). Whether you need an establishment and a trade licence is clarified case by case by a lawyer admitted in Austria, acting in their own professional capacity." },
+    { f: "May my US company operate in Austria?", a: "Foreign legal entities without a registered office or establishment in Austria may not carry on a trade here unless international treaties provide otherwise (section 14(4) GewO). Whether you need an establishment and a trade licence is clarified case by case by a lawyer admitted in Austria." },
   ],
   paket: "global_struktur",
   weiter: ["/en/business/from-germany", "/en/business/from-switzerland", "/en/business/knowledge/us-llc-tax", "/en/business/knowledge/e2-visa-own-us-company"],

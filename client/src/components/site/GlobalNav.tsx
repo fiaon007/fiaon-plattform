@@ -69,7 +69,7 @@ const WORT = {
     blatt: "Honorar", auftrag: "mit Ihrem Auftrag", eintragung: "mit der Eintragung: Erfolgshonorar", jahr: "ab dem zweiten Jahr: Jahresbetreuung",
     mindestens: "mindestens", imJahr: "im Jahr",
     leistungen: "Ein Mandat, ein Vertrag, ein Ansprechpartner.", leistungenText: "Wir legen Ihnen jede Unterlage unterschriftsreif vor.", leistungenKnopf: "Leistungen ansehen",
-    fuerwen: "Für wen es nicht passt.",
+    fuerwen: "Wofür das Mandat gedacht ist.",
   },
   en: {
     sprung: "Skip to content", themen: "FIAON Global topics", start: "FIAON Global — home", sprache: "Deutsche Fassung",
@@ -77,7 +77,7 @@ const WORT = {
     blatt: "Fees", auftrag: "on engagement", eintragung: "on registration: success fee", jahr: "from the second year: annual administration",
     mindestens: "at least", imJahr: "a year",
     leistungen: "One engagement, one agreement, one dedicated contact.", leistungenText: "We present every document ready for your signature.", leistungenKnopf: "View the services",
-    fuerwen: "Who it is not for.",
+    fuerwen: "What the engagement is designed for.",
   },
 } as const;
 

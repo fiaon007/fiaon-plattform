@@ -56,6 +56,7 @@ import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { Dunkel, Auf, Fragen } from "@/components/site/DunkleBuehne";
 import GlobalSchlagzeilen from "@/components/site/GlobalSchlagzeilen";
 import { useEinmalSichtbar } from "@/components/site/global/bewegung";
+import { ankerAnsteuern } from "@/components/site/global/anker";
 // E-533 (25.11.2026): Kino-Glas — Kino-Einstieg der Bühne, Überschrift Wort für Wort, Licht unter dem Zeiger, Tiefe beim Scrollen.
 import { KinoBuehne, KinoWorte, kinoWortZahl, useGlasZeiger, useKinoEinstieg } from "@/components/site/global/KinoGlas";
 import Merkblatt from "@/components/site/global-seite/Merkblatt";
@@ -283,9 +284,9 @@ function Seite({ s }: { s: GlobalSeite }) {
     window.addEventListener("scroll", neu, { passive: true });
     window.addEventListener("resize", neu);
     window.addEventListener("hashchange", hash);
-    // Wer mit #anker ankommt, landet dort — erst nach dem ersten Bild.
-    if (window.location.hash) requestAnimationFrame(() => setTimeout(() => document.querySelector(window.location.hash)?.scrollIntoView(), 80));
-    return () => { window.removeEventListener("scroll", neu); window.removeEventListener("resize", neu); window.removeEventListener("hashchange", hash); };
+    // Wer mit #anker ankommt, landet dort — und bleibt dort, auch wenn Stilblatt, Schrift oder Kalender erst danach kommen (anker.ts).
+    const ankerWeg = ankerAnsteuern(window.location.hash);
+    return () => { ankerWeg(); window.removeEventListener("scroll", neu); window.removeEventListener("resize", neu); window.removeEventListener("hashchange", hash); };
   }, []);
 
   // Die Marke im Inhaltsverzeichnis gleitet zum gelesenen Abschnitt (nur transform; CSS: .fd-inhalt ol::after).

@@ -39,9 +39,9 @@ export const PARTNER_SEITE_EN: GlobalSeite = {
   art: "partner",
   seo: {
     titel: "Contracting party and partner network — FIAON Global",
-    beschreibung: `Your contracting party: ${FIRMA}, London, company number ${NR}. Legal and tax matters rest with partners acting in their own professional capacity.`,
+    beschreibung: `Your contracting party: ${FIRMA}, London, company number ${NR}. Legal and tax matters rest with independently licensed partners.`,
   },
-  stand: "2026-11-13",
+  stand: "2026-12-02",
   erschienen: S,
   kennung: "FG · 18",
   auge: "Knowledge · Contracting party and partners",
@@ -56,11 +56,11 @@ export const PARTNER_SEITE_EN: GlobalSeite = {
   blick: [
     ["Contracting party", `${FIRMA}, ${FIAON_FIRMA.strasse}, London · Companies House No. ${NR}`],
     ["In the United States", EINREICHUNG],
-    ["Legal and tax", "Partner lawyers and US certified public accountants (CPAs) from our partner network — in their own professional capacity"],
+    ["Legal and tax", "Partner lawyers and US certified public accountants (CPAs) from our partner network — each independently licensed"],
     ["Partners’ fees", "FIAON bears them for the services in your agreement"],
     ["Connected company", "Schwarzott Group — through our founder Justin Schwarzott"],
-    ["Not a bank, not a law firm", "FIAON does not lend and does not broker loans"],
-    ["Decided by", "Registration by the state; accounts, cards and financing by the institution concerned"],
+    ["Our role", "We form and prepare; we neither lend nor broker loans"],
+    ["Your choice", "The state, the name and the funding target"],
   ],
   kurz: `Your agreement is with ${FIRMA} in London (Companies House No. ${NR}), which also issues your invoice. ${ROLLEN} ${GLOBAL_VERBUNDEN_EN}`,
   bloecke: [
@@ -69,7 +69,7 @@ export const PARTNER_SEITE_EN: GlobalSeite = {
       karten: [
         { tag: "London", titel: FIRMA, text: `${LONDON.en.rolle}. ${LONDON.en.aufgaben.map(gross).join(". ")}.` },
         { tag: "USA", titel: "Our partners in the United States", text: `${EINREICHUNG} ${satz("S3", "en")}` },
-        { tag: "Legal and tax", titel: "Partner network", text: "Partner lawyers and US certified public accountants (CPAs) from our partner network — in their own professional capacity." },
+        { tag: "Legal and tax", titel: "Partner network", text: "Partner lawyers and US certified public accountants (CPAs) from our partner network — each independently licensed." },
       ],
     },
     {

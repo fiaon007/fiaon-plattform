@@ -50,7 +50,7 @@ import { FAKTEN_STAND, IRS, MARKT, QUELLEN_IRS, QUELLEN_STAATEN, QUELLEN_WISSEN 
 /** Tag der Erstveröffentlichung (E-439). */
 const S = "2026-10-27";
 /** Tag der letzten inhaltlichen Änderung (E-510, Sprachleitfaden). */
-const STAND = "2026-11-13";
+const STAND = "2026-12-02";
 const KAPITAL_FREI = `${GLOBAL_KAPITAL_FREI.de.satz} ${GLOBAL_KAPITAL_FREI.de.steuer}`;
 const P = EIN_PRODUKT.de;
 /** Schritt 2 der festen Erzählung (Leitfaden 2.2) — Satz und „Ihr Teil“ wortgleich aus der einen Quelle. */
@@ -107,7 +107,7 @@ export const SEITE: GlobalSeite = {
     ["Struktur", "LLC, Corporation oder Tochter Ihrer GmbH, AG oder Holding"],
     ["Steuern", "Es zählt der Ort der Geschäftsleitung; Mitteilung nach § 138 AO"],
     ["US-Meldungen", "Form 5472 jährlich, BE-13 einmalig zur Gründung"],
-    ["Finanzierung", "Nacheinander: Konto, Firmenkarten, Umsatz, Bankkredit. Es entscheidet das jeweilige Institut."],
+    ["Finanzierung", "Nacheinander: Konto, Firmenkarten, Umsatz, Bankkredit."],
     ["Kosten", "Staatsgebühren, Registered Agent, jährliche US-Meldung und Marke — mit Quelle und Stand"],
   ],
   kurz: "Ein Markteintritt USA verläuft in zehn Schritten, vom Vorhaben über die Gründung bis zur Finanzierung. Vor der Gründung werden Struktur und Bundesstaat festgelegt: LLC, Corporation oder Tochter der eigenen GmbH. Wird die US-Gesellschaft vom Wohnsitzland aus geführt, bleibt sie dort steuerpflichtig. In den USA gelten jährliche Meldungen wie Form 5472 und einmalig die BE-13-Meldung an die Statistikbehörde BEA.",
@@ -117,7 +117,7 @@ export const SEITE: GlobalSeite = {
       absaetze: [
         "Die erste Frage vor dem Markteintritt: Was soll in den USA geschehen? In Betracht kommen der Vertrieb aus Europa an US-Kunden, Einkauf oder Lager in den USA und Projekte auf amerikanischen Baustellen. Auch ein eigenes Team oder die Aufnahme von Investoren kann Teil des Vorhabens sein. Jede Antwort führt zu einer anderen Struktur und zu anderen Pflichten. Wer ein Geschäft in den USA aufbauen will, beginnt deshalb mit einer Beschreibung des Vorhabens und mit Zahlen für die ersten Geschäftsjahre.",
         "Die zweite Frage: Wer führt die Gesellschaft, und von wo aus? Nach deutschem Recht ist eine Körperschaft unbeschränkt steuerpflichtig, wenn ihre Geschäftsleitung im Inland liegt (§ 1 KStG). Geschäftsleitung ist der Mittelpunkt der geschäftlichen Oberleitung (§ 10 AO). Eine US-Gesellschaft, die von München oder Hamburg aus geführt wird, ist deshalb auch in Deutschland steuerpflichtig. Diese Frage klären Sie vor der Gründung. Österreich (§ 1 Abs. 2 KStG 1988) und die Schweiz (Art. 50 DBG) knüpfen die Steuerpflicht ebenfalls an Sitz oder Ort der Leitung.",
-        "Die dritte Frage: Woher kommen die Mittel, und wann? Eine neue US-Gesellschaft hat keine Kredithistorie. Konto, Firmenkarten und Kredite kommen deshalb nacheinander in Betracht. Über jeden Antrag entscheidet das jeweilige Institut. Wer das einplant, finanziert die ersten Monate aus eigenen Mitteln oder aus dem Stammhaus. Parallel dazu baut die Gesellschaft ihre Bonität in den USA auf.",
+        "Die dritte Frage: Woher kommen die Mittel, und wann? Eine neue US-Gesellschaft hat keine Kredithistorie. Konto, Firmenkarten und Kredite kommen deshalb nacheinander in Betracht. Wer das einplant, finanziert die ersten Monate aus eigenen Mitteln oder aus dem Stammhaus. Parallel dazu baut die Gesellschaft ihre Bonität in den USA auf.",
         "Staatliche Anlaufstelle für ausländische Investoren ist das Programm SelectUSA des US-Handelsministeriums. Über SelectUSA finden Sie auch die Wirtschaftsförderungen der Bundesstaaten und Regionen. Der Ausschuss CFIUS prüft bestimmte Beteiligungen an US-Unternehmen und bestimmte Immobiliengeschäfte ausländischer Personen. Den Vorsitz hat das US-Finanzministerium; Maßstab sind die Folgen für die nationale Sicherheit. Ob ein Kauf oder eine Beteiligung darunter fällt, ist eine Rechtsfrage für einen Anwalt.",
       ],
     },
@@ -128,13 +128,13 @@ export const SEITE: GlobalSeite = {
         { titel: "Vorhaben", dauer: "vor der Gründung", text: "Sie klären, was in den USA geschehen soll, wer die Gesellschaft führt und welche Mittel sie braucht — für beide Länder." },
         { titel: "Struktur", dauer: "vor der Gründung", text: "Zur Wahl stehen LLC, Corporation oder eine Tochter Ihrer GmbH, AG oder Holding. Die Wahl bestimmt Haftung, Steuern und Meldungen." },
         { titel: "Bundesstaat", dauer: "vor der Gründung", text: "Maßgeblich sind der Ort des Geschäfts, die Kosten und das Recht des Staats. Wer in einem zweiten Staat tätig wird, braucht dort eine Zulassung." },
-        { titel: "Gründung", dauer: "Start", text: "Sie reichen die Gründung beim Bundesstaat ein und benennen einen Registered Agent mit Anschrift im Staat; er nimmt amtliche Post entgegen. Den Gesellschaftsvertrag entwirft ein Anwalt: das Operating Agreement der LLC oder die Satzung. Über die Eintragung entscheidet der Bundesstaat." },
-        { titel: "Steuernummern", dauer: "mit der Gründung", text: "Die EIN ist die Steuernummer der Gesellschaft; Konto und Meldungen setzen sie voraus. Bei Bedarf kommt die ITIN hinzu, Ihre persönliche US-Steuernummer (Form W-7). Über beide entscheidet die US-Steuerbehörde IRS." },
-        { titel: "Konto und Zahlungswege", dauer: "nach der EIN", text: "Die Gesellschaft beantragt ein Geschäftskonto bei einem US-Institut und richtet die Zahlungswege für ihre US-Kunden ein. Über das Konto entscheidet das Institut." },
+        { titel: "Gründung", dauer: "Start", text: "Sie reichen die Gründung beim Bundesstaat ein und benennen einen Registered Agent mit Anschrift im Staat; er nimmt amtliche Post entgegen. Den Gesellschaftsvertrag entwirft ein Anwalt: das Operating Agreement der LLC oder die Satzung. Der Bundesstaat trägt die Gesellschaft ein." },
+        { titel: "Steuernummern", dauer: "mit der Gründung", text: "Die EIN ist die Steuernummer der Gesellschaft; Konto und Meldungen setzen sie voraus. Bei Bedarf kommt die ITIN hinzu, Ihre persönliche US-Steuernummer (Form W-7). Beide vergibt die US-Steuerbehörde IRS." },
+        { titel: "Konto und Zahlungswege", dauer: "nach der EIN", text: "Die Gesellschaft beantragt ein Geschäftskonto bei einem US-Institut und richtet die Zahlungswege für ihre US-Kunden ein." },
         { titel: "Verträge und Marke", dauer: "vor dem ersten Verkauf", text: "Verträge folgen US-Recht, auch die mit der eigenen GmbH. Ihre Marke schützt die Eintragung beim US-Markenamt USPTO." },
         { titel: "Personal", dauer: "mit der ersten Einstellung", text: "Der Arbeitgeber prüft die Arbeitserlaubnis, führt Lohnsteuer ab und meldet in der Regel vierteljährlich an die IRS." },
         { titel: "Steuern und Meldungen", dauer: "jedes Jahr", text: "In den USA: Form 5472, Steuererklärung und Staatsgebühr, einmalig die BE-13-Meldung. In Deutschland: die Mitteilung nach § 138 AO und Ihre Steuererklärung." },
-        { titel: "Finanzierung", dauer: "laufend", text: "Zuerst Konto und Firmenkarten, dann Lieferantenkonten und Umsatz, später der Bankkredit mit Sicherheiten. Über jede Finanzierung entscheidet das Institut." },
+        { titel: "Finanzierung", dauer: "laufend", text: "Zuerst Konto und Firmenkarten, dann Lieferantenkonten und Umsatz, später der Bankkredit mit Sicherheiten." },
       ],
     },
     {
@@ -149,7 +149,7 @@ export const SEITE: GlobalSeite = {
     {
       typ: "text", id: "konto", h2: "US-Geschäftskonto und Zahlungswege",
       absaetze: [
-        `Ein Geschäftskonto setzt die EIN voraus; die IRS vergibt sie ohne Gebühr. Für das Konto einer LLC verlangen US-Institute in der Regel das Gründungsdokument, die EIN-Bestätigung und das Operating Agreement. Hinzu kommen die Pässe aller Gesellschafter ab ${SCHWELLEN.eigentuemer} und der Person, die die Gesellschaft lenkt. Außerdem verlangen die Institute eine nachvollziehbare Beschreibung des Geschäfts mit den erwarteten Zahlungsströmen. Nach US-Recht müssen sie die wirtschaftlich Berechtigten feststellen und prüfen (31 CFR 1010.230). Dazu zählen jeder Inhaber von mindestens ${SCHWELLEN.eigentuemer} und eine Person, die die Gesellschaft lenkt. Über die Eröffnung entscheidet das jeweilige Institut.`,
+        `Ein Geschäftskonto setzt die EIN voraus; die IRS vergibt sie ohne Gebühr. Für das Konto einer LLC verlangen US-Institute in der Regel das Gründungsdokument, die EIN-Bestätigung und das Operating Agreement. Hinzu kommen die Pässe aller Gesellschafter ab ${SCHWELLEN.eigentuemer} und der Person, die die Gesellschaft lenkt. Außerdem verlangen die Institute eine nachvollziehbare Beschreibung des Geschäfts mit den erwarteten Zahlungsströmen. Nach US-Recht müssen sie die wirtschaftlich Berechtigten feststellen und prüfen (31 CFR 1010.230). Dazu zählen jeder Inhaber von mindestens ${SCHWELLEN.eigentuemer} und eine Person, die die Gesellschaft lenkt.`,
         `Die Einlagenversicherung der FDIC deckt bei einem versicherten Institut ${SCHWELLEN.fdic} je Einleger, Institut und Eigentumskategorie. Für Zahlungen Ihrer US-Kunden kommen Inlandsüberweisungen, Auslandsüberweisungen und Kartenzahlungen über einen Zahlungsdienstleister in Betracht. Jeder Zahlungsdienstleister prüft Gesellschaft, Vertreter und Geschäftsmodell eigenständig. Name, Anschrift und Telefonnummer sollten deshalb in jedem Antrag dieselbe Schreibweise haben.`,
       ],
     },
@@ -186,7 +186,7 @@ export const SEITE: GlobalSeite = {
         "Die US-Gesellschaft schließt ihre Verträge nach US-Recht: mit Kunden, Lieferanten, Vermietern und Vertriebspartnern. Liefert die eigene GmbH an die Tochter, schließen beide ebenfalls einen Vertrag. Die Geschäfte zwischen Mutter und Tochter gehören zudem auf Form 5472. Verträge nach US-Recht sind Sache eines US-Anwalts.",
         "Ihre Marke schützt erst die Eintragung beim US-Patent- und Markenamt (USPTO). Der eingetragene Name einer Gesellschaft ist noch keine Marke. Anmelder mit Wohnsitz oder Sitz außerhalb der USA müssen sich von einem Anwalt vertreten lassen, der vor dem USPTO zugelassen ist (37 CFR 2.11). Die Grundgebühr beträgt 350 $ je Klasse bei elektronischer Anmeldung (37 CFR 2.6). Den Namen prüfen Sie deshalb vor der Gründung.",
         "Wer in den USA Mitarbeiter einstellt, wird dort Arbeitgeber. Bei jeder Einstellung prüft der Arbeitgeber Identität und Arbeitserlaubnis mit Form I-9 (USCIS). Die Gesellschaft behält Lohnsteuer ein und führt sie mit den Beiträgen zu Social Security und Medicare ab. Sie meldet in der Regel vierteljährlich mit Form 941 und stellt jedem Mitarbeiter Form W-2 aus (IRS Publication 15). Lohnbuchhaltung und Arbeitsrecht sind Sache eines Lohnbüros und eines Anwalts für Arbeitsrecht in den USA.",
-        "Für Gespräche, Messen und Termine reisen Staatsangehörige der Teilnehmerländer im Visa Waiver Program ohne Visum ein. Das gilt für geschäftliche Aufenthalte von höchstens 90 Tagen. Ob sie so reisen dürfen, prüft vorab das elektronische System ESTA (CBP). Wer die US-Gesellschaft dauerhaft in den USA führen will, braucht ein Visum. Für Investoren aus Vertragsstaaten kommt das E-2-Visum in Betracht. Es setzt eine erhebliche Investition in ein echtes Unternehmen voraus, getätigt oder im Gange, das der Investor aufbaut und lenkt (USCIS). Über jedes Visum entscheidet die US-Behörde. Ob es in Ihrem Fall in Betracht kommt, ist eine Rechtsfrage für einen Anwalt für Einwanderungsrecht.",
+        "Für Gespräche, Messen und Termine reisen Staatsangehörige der Teilnehmerländer im Visa Waiver Program ohne Visum ein. Das gilt für geschäftliche Aufenthalte von höchstens 90 Tagen. Ob sie so reisen dürfen, prüft vorab das elektronische System ESTA (CBP). Wer die US-Gesellschaft dauerhaft in den USA führen will, braucht ein Visum. Für Investoren aus Vertragsstaaten kommt das E-2-Visum in Betracht. Es setzt eine erhebliche Investition in ein echtes Unternehmen voraus, getätigt oder im Gange, das der Investor aufbaut und lenkt (USCIS). Ob das E-2-Visum in Ihrem Fall in Betracht kommt, ist eine Rechtsfrage für einen Anwalt für Einwanderungsrecht.",
       ],
     },
     {
@@ -207,7 +207,7 @@ export const SEITE: GlobalSeite = {
         { tag: "US-Meldung", titel: "Form 5472 ohne Umsatz übersehen", text: `Die Pflicht gilt auch im Jahr ohne Umsatz. Schon Zahlungen des Inhabers zur Gründung zählen. Die Strafe der IRS für eine versäumte Meldung beträgt ${IRS.strafe5472}.` },
         { tag: "Statistik", titel: "BE-13-Meldung versäumen", text: "Die Meldung an die BEA ist Pflicht, auch ohne Aufforderung der Behörde. Bei Kosten von höchstens 40 Mio. $ genügt die kurze Freistellungserklärung." },
         { tag: "Marke", titel: "Den Namen nicht prüfen", text: "Ein eingetragener Firmenname ist noch keine Marke. Kollidiert er mit einer US-Marke, kann nach dem Start eine Umbenennung nötig werden." },
-        { tag: "Finanzierung", titel: "Kredite vor Umsatz einplanen", text: "Über jeden Kredit entscheidet das Institut. Solange die Gesellschaft weder Kredithistorie noch Umsatz hat, ist diese Entscheidung offen." },
+        { tag: "Finanzierung", titel: "Kredite vor Umsatz einplanen", text: "In den ersten Monaten fehlen Kredithistorie und Umsatz meist noch. Planen Sie dafür eigene Mittel oder Mittel des Stammhauses ein." },
       ],
     },
     {
@@ -222,16 +222,16 @@ export const SEITE: GlobalSeite = {
         "Ein fester Ansprechpartner für Post, Anrufe und Termine Ihrer Gesellschaft",
       ],
       partner: [
-        "Partner-Anwälte: Rechtsfragen, in eigener Verantwortung",
+        "Partner-Anwälte aus unserem Partnernetz: Rechtsfragen",
         "US-Steuerberater (CPA) aus unserem Partnernetz: die erste jährliche US-Meldung (Form 5472 mit Form 1120)",
-        "Partner-Steuerberater im Wohnsitzland: Steuerfragen, in eigener Verantwortung",
+        "Partner-Steuerberater im Wohnsitzland, aus unserem Partnernetz: Steuerfragen",
       ],
       sie: [
         "Ziel und Zahlen Ihres US-Geschäfts festlegen",
         "Reisepass hochladen und die vorgelegten Unterlagen unterzeichnen; bei einer Tochter zusätzlich den Registerauszug der Muttergesellschaft einreichen",
         "Verträge mit Kunden, Lieferanten und Mitarbeitern schließen",
         "Die Steuererklärung im Wohnsitzland, mit Ihrem Steuerberater",
-        "Konto-, Karten- und Finanzierungsanträge selbst stellen — es entscheidet das jeweilige Institut",
+        "Die vollständig vorbereiteten Konto-, Karten- und Finanzierungsanträge stellen",
       ],
     },
     {
@@ -243,7 +243,7 @@ export const SEITE: GlobalSeite = {
       punkte: [
         `Konto, Karten und Finanzierung: ${satz("S2")}`,
         `${TEIL.ihrTeil}: ${UNTERLAGEN.ihrTeil}`,
-        `${TEIL.bedingung}: ${satz("S3")}`,
+        `${TEIL.bedingung}: ${UNTERLAGEN.bedingung}`,
       ],
       nach: P.geldZurueck,
     },
@@ -253,7 +253,7 @@ export const SEITE: GlobalSeite = {
         { tag: "Struktur", titel: "Die Tochter in den USA", text: "Wenn Ihre GmbH, AG oder Holding Gesellschafterin wird: Ablauf und Unterlagen.", pfad: "/business/tochtergesellschaft-usa" },
         { tag: "Gründung", titel: "US-Firmengründung", text: "Anmeldung beim Bundesstaat, Unterlagen und Anträge für EIN und ITIN in einem Mandat.", pfad: "/business/us-firmengruendung" },
         { tag: "Bundesstaat", titel: "Wahl des Bundesstaats", text: "Delaware, Florida oder Wyoming: Zeiten, Kosten, Vor- und Nachteile.", pfad: "/business/wissen/bundesstaat-waehlen" },
-        { tag: "Konto", titel: "Das US-Geschäftskonto", text: "Welche Unterlagen Institute verlangen und wie der Antrag entsteht. Über das Konto entscheidet das Institut.", pfad: "/business/us-geschaeftskonto" },
+        { tag: "Konto", titel: "Das US-Geschäftskonto", text: "Welche Unterlagen Institute verlangen und wie der Antrag entsteht.", pfad: "/business/us-geschaeftskonto" },
         { tag: "Pflichten", titel: "Ihre US-Pflichten", text: "Form 5472, Staatsgebühr, Registered Agent und die Meldung im Wohnsitzland in einem Kalender.", pfad: "/business/us-pflichten" },
         { tag: "Miami", titel: "Persönlich in Miami", text: weitererSatz("MIAMI"), pfad: "/business/miami" },
       ],
@@ -278,7 +278,7 @@ export const SEITE: GlobalSeite = {
         GLOBAL_PFLICHTHINWEIS.de[1],
         GLOBAL_PFLICHTHINWEIS.de[2],
         "In Ihrem Mandat nicht enthalten sind: Visa, Lohnbuchhaltung, Verrechnungspreise, Registrierungen für die Sales Tax und Markenanmeldungen.",
-        `FIAON vergibt und vermittelt keine Kredite. ${satz("S1")}`,
+        "Finanzierungsanträge bereiten wir vollständig vor; Ihre Gesellschaft stellt sie selbst. Kredite vergeben und vermitteln wir nicht.",
       ],
     },
   ],
@@ -287,7 +287,7 @@ export const SEITE: GlobalSeite = {
     { f: "Brauche ich für die US-Expansion eine eigene Gesellschaft?", a: "Nein, nicht zwingend. Ihre GmbH kann als Zweigniederlassung tätig werden; sie haftet dann voll für das US-Geschäft. Eine eigene LLC oder Corporation trennt die Haftung vom Stammhaus. Sie ist Vertragspartnerin Ihrer US-Kunden in den USA. Welche Struktur passt, hängt vom Vorhaben ab. Klären Sie das vor der Gründung mit Ihrem Steuerberater und einem US-Steuerberater (CPA)." },
     { f: "Ist eine US-Tochter in Deutschland steuerpflichtig?", a: "Sie kann es sein. Wird sie tatsächlich aus Deutschland geleitet, liegt ihre Geschäftsleitung im Inland (§ 10 AO). Eine Corporation ist dann in Deutschland unbeschränkt körperschaftsteuerpflichtig (§ 1 KStG). Bei einer LLC hängt die Besteuerung von ihrer Einordnung ab. Die Beteiligung teilen Sie dem Finanzamt nach § 138 AO mit. Wie das Doppelbesteuerungsabkommen in Ihrem Fall greift, ist eine Steuerfrage für Ihren Steuerberater." },
     { f: "Was ist die BE-13-Meldung?", a: "Sie ist eine Pflichtmeldung an die US-Statistikbehörde BEA. Sie gilt, wenn eine ausländische Person ein US-Unternehmen gründet oder erwirbt und daran mindestens 10 Prozent der Stimmrechte hält. Fällig ist sie spätestens 45 Kalendertage danach, auch ohne Aufforderung (15 CFR 801.7). Bei Kosten von höchstens 40 Mio. $ genügt die kurze Freistellungserklärung." },
-    { f: "Brauche ich ein Visum, um meine US-Gesellschaft zu führen?", a: "Für Gespräche und Termine nicht: Staatsangehörige der Teilnehmerländer reisen im Visa Waiver Program mit ESTA-Genehmigung ohne Visum ein. Das gilt für geschäftliche Aufenthalte von höchstens 90 Tagen. Wer die Gesellschaft dauerhaft in den USA führen will, braucht ein Visum. Für Investoren aus Vertragsstaaten kommt das E-2-Visum in Betracht. Über jedes Visum entscheidet die US-Behörde. Rechtsfragen dazu sind Sache eines Anwalts für Einwanderungsrecht." },
+    { f: "Brauche ich ein Visum, um meine US-Gesellschaft zu führen?", a: "Für Gespräche und Termine nicht: Staatsangehörige der Teilnehmerländer reisen im Visa Waiver Program mit ESTA-Genehmigung ohne Visum ein. Das gilt für geschäftliche Aufenthalte von höchstens 90 Tagen. Wer die Gesellschaft dauerhaft in den USA führen will, braucht ein Visum. Für Investoren aus Vertragsstaaten kommt das E-2-Visum in Betracht; Visa erteilen die US-Behörden. Rechtsfragen dazu sind Sache eines Anwalts für Einwanderungsrecht." },
     { f: "Was übernimmt FIAON Global als Unternehmensberatung?", a: `${weitererSatz("UEBERGANG-EINREICHUNG")} ${UNTERLAGEN.satz} Für Konto, Karten und Finanzierung gilt: ${satz("S2")} ${weitererSatz("ROLLEN")}` },
     { f: GLOBAL_KAPITAL_FREI.de.frage, a: GLOBAL_KAPITAL_FREI.de.antwort },
   ],

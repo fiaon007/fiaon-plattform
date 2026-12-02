@@ -61,7 +61,7 @@ export const GLOBAL_MENUE: GlobalMenuePunkt[] = [
   // Kostenseite, Abschnitt „Laufende Kosten ab dem zweiten Jahr“ (id „laufend“, deutsch und englisch gleich).
   { gruppe: "preise", pfad: "/business/kosten#laufend", titel: "Jahresbetreuung", text: `Ab dem zweiten Jahr, auf Wunsch: ${verkaufEur(VERKAUF_PREISE.jahresCents, "de")} im Jahr`, reihe: 2, en: { titel: "Annual administration", text: `From the second year, on request: ${verkaufEur(VERKAUF_PREISE.jahresCents, "en")} a year` } },
   { gruppe: "preise", pfad: "/business/kosten", titel: "Kosten im Überblick", text: "Honorar, Staatsgebühren, laufende Kosten", reihe: 3, en: { titel: "Costs at a glance", text: "Fees, state fees, running costs" } },
-  { gruppe: "preise", pfad: "/business/ablauf", titel: "Ablauf und Dauer", text: "Sechs Schritte, jeder mit seiner Bedingung", reihe: 4, en: { titel: "Process and timing", text: "Six steps, each with its condition" } },
+  { gruppe: "preise", pfad: "/business/ablauf", titel: "Ablauf und Dauer", text: "Sechs Schritte, ein Ansprechpartner", reihe: 4, en: { titel: "Process and timing", text: "Six steps, one dedicated contact" } },
   { gruppe: "preise", pfad: "/business/start", titel: "Angebot anfordern", text: "Ihre Honorarübersicht vorab", reihe: 5, en: { titel: "Request your proposal", text: "Your schedule of fees in advance" } },
   { gruppe: "preise", pfad: "/business/vergleich", titel: "Vergleich", text: "Selbst, Gründungsdienst oder FIAON Global", reihe: 6, en: { titel: "Comparison", text: "Yourself, a formation service or FIAON Global" } },
   { gruppe: "preise", pfad: "/business/fragen", titel: "Fragen und Antworten", text: "Alle Antworten an einem Ort", reihe: 7, en: { titel: "Questions and answers", text: "Every answer in one place" } },
@@ -71,7 +71,7 @@ export const GLOBAL_MENUE: GlobalMenuePunkt[] = [
   // 23.09.2026 (E-232): drei der zehn Praxis-Beiträge im Menü — zehn Einträge, fünf Reihen im Panel.
   { gruppe: "wissen", pfad: "/business/wissen", titel: "Alle Beiträge", text: "28 Beiträge, von der Gründung bis zur Finanzierung", reihe: 1, en: { titel: "All articles", text: "28 articles, from formation to financing" } },
   { gruppe: "wissen", pfad: "/business/wissen/llc-gruenden", titel: "LLC gründen: die Anleitung", text: "Zehn Schritte, aus Deutschland", reihe: 2, en: { titel: "Form a US LLC: the guide", text: "Ten steps, from Germany" } },
-  { gruppe: "wissen", pfad: "/business/wissen/us-llc-steuern", titel: "Steuern, mit Quellen", text: "Eine US-LLC ist kein Steuermodell", reihe: 3, en: { titel: "Tax, with sources", text: "A US LLC is not a tax scheme" } },
+  { gruppe: "wissen", pfad: "/business/wissen/us-llc-steuern", titel: "Steuern, mit Quellen", text: "Wo Ihre LLC Steuern zahlt", reihe: 3, en: { titel: "Tax, with sources", text: "Where your LLC is taxed" } },
   { gruppe: "wissen", pfad: "/business/wissen/bundesstaat-waehlen", titel: "Bundesstaat wählen", text: "Delaware, Florida, Wyoming im Vergleich", reihe: 4, en: { titel: "Choosing a state", text: "Delaware, Florida and Wyoming compared" } },
   // E-510: Der Leitfaden (Abschnitt 10 Zeile 31) nennt hier „US Funding, mit Quellen“. Die Wortwand lässt das Wort aber nur
   // auf der Seite des Artikels selbst zu (Titel, H1, erster Absatz) — das Menü steht auf jeder Seite. Deshalb deutsch
@@ -79,7 +79,7 @@ export const GLOBAL_MENUE: GlobalMenuePunkt[] = [
   { gruppe: "wissen", pfad: "/business/wissen/us-funding", titel: "US-Finanzierung, mit Quellen", text: "Drei Ebenen und woran Sie Seriöses erkennen", reihe: 5, en: { titel: "US funding, with sources", text: "Three levels and how to spot what is sound" } },
   { gruppe: "wissen", pfad: "/business/wissen/form-5472", titel: "Form 5472", text: "Die Jahresmeldung bei ausländischem Eigentümer", reihe: 6, en: { titel: "Form 5472", text: "The annual filing for foreign-owned US LLCs" } },
   { gruppe: "wissen", pfad: "/business/wissen/markteintritt-usa", titel: "Markteintritt USA", text: "Der Ablauf, Schritt für Schritt", reihe: 7, en: { titel: "US market entry", text: "The process, step by step" } },
-  { gruppe: "wissen", pfad: "/business/wissen/us-firmenkarte-beantragen", titel: "US-Firmenkarte beantragen", text: "Wie Herausgeber entscheiden", reihe: 8, en: { titel: "US business credit card", text: "How issuers decide" } },
+  { gruppe: "wissen", pfad: "/business/wissen/us-firmenkarte-beantragen", titel: "US-Firmenkarte beantragen", text: "Was Herausgeber prüfen", reihe: 8, en: { titel: "US business credit card", text: "What issuers review" } },
   { gruppe: "wissen", pfad: "/business/wissen/anbieter-pruefen", titel: "Seriöse Anbieter erkennen", text: "Die Prüfliste vor dem Auftrag", reihe: 9, en: { titel: "Spotting reputable providers", text: "The checklist before you instruct a provider" } },
   // E-510: ohne Städte-Zeile — der Ort der verbundenen Gesellschaft steht öffentlich nicht (Leitfaden, Leitplanke 7).
   { gruppe: "wissen", pfad: "/business/partner", titel: "Vertragspartner und Partner", text: "FIAON LTD, London · Partnernetz", reihe: 10, en: { titel: "Contracting party and partners", text: "FIAON LTD, London · partner network" } },

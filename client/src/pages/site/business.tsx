@@ -9,11 +9,15 @@
 // ein Honorarrechner) und E-510 (Sprachleitfaden, sechs Schritte). Vorher→Nachher: Seit 13.11. stand hier die ruhige
 // Kanzlei-Fassung (Satz statt Zahl, Haarlinien, helles Ende, ohne Instagram, Stern, Bogen und Schlussbild).
 //
-// ── AUFBAU ────────────────────────────────────────────────────────────────────
-//   1  Die Glas-Bühne (HeroGlas): Zahl „2.799 €“ mit Glanz, darunter die Zeile zum Erfolgshonorar, Tipp-Zeile, zwei Pillen;
-//      beim Scrollen drei Kacheln (Kapitalrahmen · das Team im Wechsel · Ihr Vertrag) und „Auf einen Blick“ als Glasfläche
-//   2  Die Presse-Bühne (GlobalPresse) — NEU: „Zitiert in Die Presse“ groß, mit Zeitungsblatt aus Glas
-//   3  Ein Mandat: acht Bereiche mit der Urkunde (VerkaufProdukt) — statt der drei Pakettafeln
+// ── AUFBAU (E-542, 01.12.2026: Hero „Die Überfahrt“ — Justin: „erst überzeugen, dann Preis“) ─────────────────────────
+//   1  Der Hero „Die Überfahrt“ (HeldUeberfahrt): Karte, Flug, gläserne Urkunde, drei Bundesstaaten zur Wahl — KEIN Betrag,
+//      keine Presse-Zeile. Die Überschrift trägt klein das Suchwort („US-Gesellschaft gründen · mit aktiver Betreuung“).
+//   2  Der zweite Akt = „Ein Mandat“ (VerkaufProdukt): acht Bereiche, die Tipp-Zeile und als Bild die Urkunde, die sich zum
+//      Mandat wendet (UrkundenWende) — erst hier steht das Honorar, mit dem Glanz über der Zahl und der Zeile zum
+//      Erfolgshonorar. Die frühere Papier-Urkunde ist darin aufgegangen (eine Urkunde je Seite).
+//   3  Auf einen Blick (AufEinenBlick): die drei Kacheln (Kapitalrahmen · das Team im Wechsel · Ihr Vertrag) mit Fußnoten und
+//      die vier Antworten der 30-Sekunden-Probe — vorher unter der Glas-Bühne, nichts davon fällt weg (E-521).
+//   3a Die Presse-Bühne (GlobalPresse): „Zitiert in Die Presse“ groß — die Presse-Zeile genau einmal auf der Seite
 //   4  Persönlich in Miami (GlobalMiami) — die Navy-Bühne der früheren VIP-Tafel, jetzt „ab 1 Mio. US-Dollar“
 //   5  Sechs Schritte (GlobalSchritte) — statt der vier Etappen
 //   6  Ihr Angebot: der Honorarrechner (VerkaufKonfigurator)
@@ -27,17 +31,23 @@
 // Nicht zurück: der Vorführraum (beide Filme nennen noch „ab 2.499 Euro“, Pakete und „Kartenleiter“ — er kommt mit neuen
 // Filmen wieder) und das Vertrauens-Band als eigene Zeile (seine Tatsachen stehen jetzt in der Vertrag-Kachel, die Presse
 // hat ihre eigene Bühne — die Presse-Zeile steht so weiter genau einmal auf der Seite).
-// Sätze: Produkt, Honorar, Honorarrechner in shared/fiaon-global-verkauf.ts; feste Sätze in shared/fiaon-global-saetze.ts;
-// die Sätze der zurückgeholten Abschnitte in i18n/global.ts (GLOBAL_START_WOERTER).
+// Sätze: Hero, zweiter Akt, Produkt, Honorar, Honorarrechner in shared/fiaon-global-verkauf.ts (buehne, akt, produkt); feste
+// Sätze in shared/fiaon-global-saetze.ts; die Wörter der Urkunde und der Karte in shared/fiaon-global-ueberfahrt.ts; die Sätze
+// der zurückgeholten Abschnitte in i18n/global.ts (GLOBAL_START_WOERTER). Jeder Betrag aus SAETZE_BETRAEGE.
+// Bis E-542 stand hier die Glas-Bühne (HeroGlas, E-442) mit dem Honorar als Blickfang im ersten Bild.
 // ═══════════════════════════════════════════════════════════════════════════
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { Suspense, lazy, useEffect, useRef, useState, type ReactNode } from "react";
 import { Dunkel, Fragen } from "@/components/site/DunkleBuehne";
 import GlobalGespraech from "@/components/site/GlobalGespraech";
 import { useWoerter, useSprache } from "@/i18n/sprache";
 import { GLOBAL_WOERTER, GLOBAL_BUEHNE_WOERTER, GLOBAL_START_WOERTER } from "@/i18n/global";
 import { GLOBAL_KAPITAL_FREI, GLOBAL_PFLICHTHINWEIS, GLOBAL_INKLUSIVE } from "@shared/fiaon-global";
 import { werbeEreignis } from "@/lib/werbung";
-import HeroGlas from "@/components/site/global/HeroGlas";
+import HeldUeberfahrt from "@/components/site/global/ueberfahrt/HeldUeberfahrt";
+import { MandatStill, type MandatTexte } from "@/components/site/global/ueberfahrt/Mandat";
+import { TippZeile } from "@/components/site/global/ueberfahrt/TippZeile";
+import AufEinenBlick from "@/components/site/global/AufEinenBlick";
+import type { KartenStaat } from "@/components/site/global/karte/daten";
 import GlobalPresse from "@/components/site/global/GlobalPresse";
 import GlobalMiami from "@/components/site/global/GlobalMiami";
 import SternZentrale from "@/components/site/global/SternZentrale";
@@ -49,6 +59,9 @@ import GlobalSchritte from "@/components/site/global/GlobalSchritte";
 import { VerkaufProdukt, VerkaufGarantie, VerkaufRolle } from "@/components/site/global/VerkaufProdukt";
 import VerkaufKonfigurator, { VerkaufKonfigLead } from "@/components/site/global/VerkaufKonfigurator";
 import { useEinmalSichtbar } from "@/components/site/global/bewegung";
+import { ankerAnsteuern } from "@/components/site/global/anker";
+import { Fehlergrenze } from "@/components/site/global/Fehlergrenze";
+import { schmuckLaden } from "@/components/site/global/schmuck-laden";
 import { sauber } from "@/components/site/global/VerkaufSatz";
 import { BUSINESS_START } from "@shared/fiaon-business-grenze";
 import { VERKAUF_TEXTE, VERKAUF_PREISE, verkaufEur } from "@shared/fiaon-global-verkauf";
@@ -61,6 +74,16 @@ import "@/styles/global-grafik.css";
 import "@/styles/global-apple.css";
 import "@/styles/global-verkauf.css";
 import "@/styles/global-startseite.css";
+
+// Der zweite Akt (die Urkunde, die sich zum Mandat wendet) bringt den Überfahrt-Kern mit — darum ein eigener Bündel-Teil
+// (D11). Er lädt sofort im Hintergrund; bis dahin hält ein Platzhalter in derselben Größe den Raum (kein Verrutschen).
+const ladeWende = () => schmuckLaden("UrkundenWende", () => import("@/components/site/global/ueberfahrt/UrkundenWende"));
+const UrkundenWende = lazy(() => ladeWende().then((m) => ({ default: m.UrkundenWende })));
+function WendePlatzhalter() {
+  return <div className="ue-akt-karte" aria-hidden="true"><div className="ue-akt-buehne" /><div className="ue-wende" style={{ height: 52 }} /></div>;
+}
+/** Die Sätze eines Textes (getrennt an „Punkt Leerzeichen“) — die Unterzeile des Heros steht am Rechner Satz für Satz. */
+const saetzeVon = (text: string): string[] => text.split(/(?<=[.!?])\s+/);
 
 function Winkel({ offen }: { offen: boolean }) {
   return <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" style={{ transform: offen ? "rotate(180deg)" : undefined, transition: "transform .25s" }}><path d="m6 9 6 6 6-6" /></svg>;
@@ -96,11 +119,18 @@ export function BusinessSeite({ zielgruppe = "unternehmen" }: { zielgruppe?: "un
   // Der Kopf: auf der Startseite aus VERKAUF_TEXTE (Bühne und Kopf für Suchmaschinen), auf /business/privatpersonen aus dem
   // Registereintrag der Seite — dort stehen Titel, Beschreibung, H1 und Einleitung für Vorab-HTML und Seite an EINER Stelle.
   const eintrag = s === "en" ? PRIVAT_SEITE_EN : PRIVAT_SEITE;
+  // E-542: Auf der Startseite steht das Suchwort klein IN der Überschrift (h1a), darunter die zwei Zeilen der Überfahrt; auf
+  // /business/privatpersonen trägt die Überschrift aus dem Registereintrag das Suchwort selbst, die Augenzeile steht darüber.
   const kopf = privat
-    ? { titel: eintrag.seo.titel, beschreibung: eintrag.seo.beschreibung, auge: basis.privat.auge, h1a: eintrag.h1, h1b: eintrag.h1b ?? "", lead: eintrag.lead }
-    : { titel: V.seo.titel, beschreibung: V.seo.beschreibung, auge: V.buehne.auge, h1a: V.buehne.h1a, h1b: V.buehne.h1b, lead: V.buehne.lead };
+    ? { titel: eintrag.seo.titel, beschreibung: eintrag.seo.beschreibung, auge: basis.privat.auge, titelAuge: undefined, zeile1: eintrag.h1, zeile2: eintrag.h1b ?? "", lead: eintrag.lead }
+    : { titel: V.seo.titel, beschreibung: V.seo.beschreibung, auge: undefined, titelAuge: V.buehne.h1a, zeile1: V.buehne.h1b, zeile2: V.buehne.h1c, lead: V.buehne.lead };
 
-  const [thema] = useState<string | null>(null);
+  // Der Bundesstaat, den der Klient auf der Karte gewählt hat (die Seite wählt nie selbst — null bis zur Wahl). Der
+  // Honorarrechner gründet immer in Delaware: Bei Florida oder Wyoming führt „Angebot anfordern“ darum zum Gespräch, das
+  // Thema steht schon da (D6).
+  const [staat, setStaat] = useState<KartenStaat | null>(null);
+  const [staatName, setStaatName] = useState("");
+  const [thema, setThema] = useState<string | null>(null);
   const [alleFragen, setAlleFragen] = useState(false);
   // Klebeleiste am Handy: aus, solange Bühne, Honorarrechner, Kalender oder Schlussband im Bild stehen.
   const [leiste, setLeiste] = useState(false);
@@ -109,11 +139,10 @@ export function BusinessSeite({ zielgruppe = "unternehmen" }: { zielgruppe?: "un
 
   useEffect(() => {
     // Wer mit #gespraech oder #konfigurator ankommt (alte Links auf #pakete landen beim Honorarrechner), landet dort —
-    // erst nach dem ersten Bild, sonst misst der Browser die Höhe der Seite falsch. Alte Anker der Abschnitte, die es
+    // und bleibt dort, auch wenn Stilblatt oder Schrift erst danach eintreffen (anker.ts). Alte Anker der Abschnitte, die es
     // nicht mehr gibt (#pakete), führen zum Honorarrechner; #leistungen, #bogen und #jahresbetreuung gibt es seit 17.11. wieder.
     const alt: Record<string, string> = { "#pakete": "#konfigurator" };
-    const anker = alt[window.location.hash] ?? window.location.hash;
-    if (anker && /^#[A-Za-z][\w-]*$/.test(anker)) requestAnimationFrame(() => setTimeout(() => document.querySelector(anker)?.scrollIntoView(), 60));
+    return ankerAnsteuern(alt[window.location.hash] ?? window.location.hash);
   }, []);
 
   useEffect(() => {
@@ -123,7 +152,7 @@ export function BusinessSeite({ zielgruppe = "unternehmen" }: { zielgruppe?: "un
       const h = window.innerHeight;
       const rahmen = (sel: string) => document.querySelector(sel)?.getBoundingClientRect() ?? null;
       const imBild = (r: DOMRect | null) => !!r && r.top < h * 0.85 && r.bottom > h * 0.15;
-      const buehne = rahmen(".hg");
+      const buehne = rahmen(".ue-held");
       const schluss = rahmen(".fg-schluss");
       setLeiste(!(!buehne || buehne.bottom >= 80 || imBild(rahmen("#konfigurator")) || imBild(rahmen("#gespraech")) || (!!schluss && schluss.top < h)));
     };
@@ -142,6 +171,17 @@ export function BusinessSeite({ zielgruppe = "unternehmen" }: { zielgruppe?: "un
     werbeEreignis("global_beauftragen_klick", { seite: seitePfad, ort });
     document.getElementById("konfigurator")?.scrollIntoView({ behavior: glatt() });
   };
+  // Der Hauptknopf des Heros: ohne Wahl oder mit Delaware zum Honorarrechner (wie bisher), mit Florida oder Wyoming zum
+  // Gespräch mit vorbelegtem Thema — das Ereignis „Angebot anfordern“ meldet er in beiden Fällen (ort: buehne).
+  const heldAngebot = () => {
+    if (staat === "florida" || staat === "wyoming") {
+      werbeEreignis("global_beauftragen_klick", { seite: seitePfad, ort: "buehne" });
+      setThema(V.buehne.themaStaat(staatName));
+      zumGespraech();
+      return;
+    }
+    zumKonfigurator("buehne")();
+  };
 
   // Die Fragen stehen im Wörterbuch (i18n/global.ts) — dieselbe Liste, aus der das FAQ-Markup für Suchmaschinen entsteht.
   // Sichtbar sind die ersten fünf: die vier Fragen der 30-Sekunden-Probe und „Für wen passt das Mandat nicht?“.
@@ -157,32 +197,60 @@ export function BusinessSeite({ zielgruppe = "unternehmen" }: { zielgruppe?: "un
   const st = GLOBAL_START_WOERTER[s];
   const buehne = GLOBAL_BUEHNE_WOERTER[s];
   // Die Vertrag-Kachel: die nachprüfbaren Tatsachen des Vertrauens-Bands außer der Presse-Zeile (die hat ihre eigene Bühne).
-  const vertragZeilen = vertrauensBand(s).filter((z) => z.art !== "presse").map((z) => (
+  const band = vertrauensBand(s);
+  const vertragZeilen = band.filter((z) => z.art !== "presse").map((z) => (
     z.art === "register" ? { text: z.text, href: z.adresse ?? undefined, extern: true }
       : z.art === "vertrag" ? { text: z.text, href: z.adresse ?? undefined }
         : { text: z.text }
   ));
 
+  // Das Mandat im zweiten Akt: jeder Betrag aus SAETZE_BETRAEGE, unter der Zahl immer die Zeile zum Erfolgshonorar.
+  const mandat: MandatTexte = {
+    kopf: V.akt.kopf, marke: V.akt.marke, label: V.buehne.label, betrag: SAETZE_BETRAEGE[s].honorarAuftrag, honorarZeile: V.buehne.honorarZeile,
+    posten: [
+      { name: V.akt.fastTrack, betrag: SAETZE_BETRAEGE[s].fastTrack, was: V.akt.fastTrackWas },
+      { name: V.akt.jahr, betrag: SAETZE_BETRAEGE[s].jahresbetreuung, was: V.akt.jahrWas },
+    ],
+    linkName: V.vertrag.linkName, linkZiel: band.find((z) => z.art === "vertrag")?.adresse ?? (s === "en" ? "/en/business/mustervertrag" : "/business/mustervertrag"),
+    schalter: { name: V.akt.seiteName, vorne: V.akt.vorne, hinten: V.akt.hinten },
+  };
+
   return (
     <Dunkel seite="business" titel={kopf.titel} beschreibung={kopf.beschreibung}>
       <div className="fg fg-neu">
-        {/* ── 1 Die Glas-Bühne (E-442, zurück seit 17.11.2026): die Zahl mit Glanz, die Zeile zum Erfolgshonorar, die
-               Tipp-Zeile, zwei Pillen; darunter beim Scrollen die drei Kacheln und „Auf einen Blick“. ── */}
-        <HeroGlas en={s === "en"} onAngebot={zumKonfigurator("buehne")} onGespraech={zumGespraech} t={{
-          auge: kopf.auge, preis, label: V.buehne.label, zahlSatz: V.buehne.honorarZeile,
-          h1a: kopf.h1a, h1b: kopf.h1b, wechsel: privat ? undefined : st.wechsel, lead: sauber(kopf.lead),
-          knopfPakete: V.buehne.knopf, knopfGespraech: V.buehne.knopfGespraech, mikro: V.buehne.mikro,
+        {/* ── 1 Der Hero „Die Überfahrt“ (E-542): kein Betrag, keine Presse-Zeile — der Klient wählt den Bundesstaat ── */}
+        <HeldUeberfahrt sprache={s} wahl={staat} onWahl={(k, name) => { setStaat(k); setStaatName(name); }}
+          onAngebot={heldAngebot} onGespraech={zumGespraech} weiterZiel="produkt" t={{
+            auge: kopf.auge, titelAuge: kopf.titelAuge, zeile1: kopf.zeile1, zeile2: kopf.zeile2,
+            unter: saetzeVon(kopf.lead).map((x) => sauber(x)),
+            knopfAngebot: V.buehne.knopf, knopfGespraech: V.buehne.knopfGespraech,
+            wahlName: V.buehne.wahlName, gewaehlt: V.buehne.gewaehlt, weiter: st.weiter,
+          }} />
+
+        {/* ── 2 Der zweite Akt = „Ein Mandat“: acht Bereiche, die Tipp-Zeile (E-442) und die Urkunde, die sich zum Mandat
+               wendet — erst hier das Honorar (mit Glanz über der Zahl und der Zeile zum Erfolgshonorar) ── */}
+        <VerkaufProdukt sprache={s} onKonfigurator={zumKonfigurator("produkt")}
+          tipp={privat ? undefined : <TippZeile saetze={st.wechsel} startbereit />}
+          bild={
+            // Kommt der Teil nie an, steht das Mandat als ruhige Karte da — nie eine weiße Seite und nie ein Abschnitt ohne Honorar.
+            <Fehlergrenze ersatz={<MandatStill m={mandat} />}>
+              <Suspense fallback={<WendePlatzhalter />}>
+                <UrkundenWende staat={staat ?? "delaware"} sprache={s} m={mandat} />
+              </Suspense>
+            </Fehlergrenze>
+          } />
+
+        {/* ── 3 Auf einen Blick: die drei Kacheln (Kapitalrahmen · das Team im Wechsel · Ihr Vertrag) mit Fußnoten und die vier
+               Antworten der 30-Sekunden-Probe — vorher unter der Glas-Bühne ── */}
+        <AufEinenBlick en={s === "en"} onGespraech={zumGespraech} t={{
           kapitalTitel: V.buehne.kapitalTitel, kapitalWert: rahmenSpanne, kapitalSatz: V.buehne.kapitalSatz,
           kapitalFrei: frei.kurz, fussnoteNr: 1, fussnote: `${frei.satz} ${frei.steuer}`,
           personTitel: st.personTitel, teamTitel: st.teamTitel, teamHinweis: st.teamHinweis, teamAnhalten: st.teamAnhalten, teamFortsetzen: st.teamFortsetzen,
-          vertragTitel: st.vertragTitel, vertrag: vertragZeilen, weiter: st.weiter, blickName: V.blick.titel, blick: V.blick.punkte,
+          knopfGespraech: V.buehne.knopfGespraech, vertragTitel: st.vertragTitel, vertrag: vertragZeilen, blickName: V.blick.titel, blick: V.blick.punkte,
         }} />
 
-        {/* ── 2 Die Presse-Bühne (neu, 17.11.2026): „Zitiert in Die Presse“ — die Presse-Zeile genau einmal auf der Seite ── */}
+        {/* ── 3a Die Presse-Bühne (17.11.2026): „Zitiert in Die Presse“ — die Presse-Zeile genau einmal auf der Seite ── */}
         <GlobalPresse sprache={s} />
-
-        {/* ── 3 Ein Mandat: acht Bereiche mit der Urkunde ── */}
-        <VerkaufProdukt sprache={s} onKonfigurator={zumKonfigurator("produkt")} />
 
         {/* ── 4 Persönlich in Miami — die Navy-Bühne der früheren VIP-Tafel ── */}
         <GlobalMiami w={st.miami} onGespraech={zumGespraech} />

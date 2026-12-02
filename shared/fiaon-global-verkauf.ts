@@ -263,10 +263,22 @@ export interface VerkaufKarteText { auge: string; titel: string; zeile: string; 
 export interface VerkaufTexte {
   seo: { titel: string; beschreibung: string };
   /**
-   * Die Bühne: label und honorarZeile stehen an der großen Zahl (kein Betrag im Blickfang ohne seinen Satz, Leitfaden 5.6);
-   * kapitalSatz steht an der Spanne des Kapitalrahmens (S9 und der Miami-Satz).
+   * Die Bühne (E-542, 01.12.2026: Hero „Die Überfahrt“ — kein Betrag im ersten Bild, Justin: „erst überzeugen, dann Preis“).
+   * h1a ist der kleine erste Teil IN der Überschrift und trägt das Suchwort (E-439, scripts/pruef-verkaufsmotor.ts); ihr Teil
+   * hinter „ · “ fällt am Handy weg. h1b und h1c sind die zwei großen Zeilen. lead ist die Unterzeile.
+   * label und honorarZeile stehen an der großen Zahl — seit E-542 auf der Rückseite der Urkunde im zweiten Akt (kein Betrag
+   * ohne seinen Satz, Leitfaden 5.6); kapitalSatz steht an der Spanne des Kapitalrahmens (S9 und der Miami-Satz).
+   * wahlName, gewaehlt und themaStaat gehören zur Wahl des Bundesstaats auf der Karte (der Klient wählt, die Seite nie).
    */
-  buehne: { auge: string; label: string; honorarZeile: string; h1a: string; h1b: string; lead: string; knopf: string; knopfGespraech: string; mikro: string; kapitalTitel: string; kapitalSatz: string };
+  buehne: {
+    label: string; honorarZeile: string; h1a: string; h1b: string; h1c: string; lead: string; knopf: string; knopfGespraech: string; mikro: string; kapitalTitel: string; kapitalSatz: string;
+    wahlName: string; gewaehlt: (staat: string, dokument: string) => string; themaStaat: (staat: string) => string;
+  };
+  /**
+   * Der zweite Akt (E-542): die gläserne Urkunde wendet sich zum Mandat. Kopf der Rückseite, die zwei Posten neben der Zahl
+   * (Fast-Track, Jahresbetreuung — die Beträge kommen aus SAETZE_BETRAEGE) und der Schalter „Urkunde · Mandat“.
+   */
+  akt: { kopf: string; marke: string; fastTrack: string; fastTrackWas: string; jahr: string; jahrWas: string; seiteName: string; vorne: string; hinten: string };
   /** Der Kasten „Auf einen Blick“ direkt unter der Bühne (und unter dem Honorarrechner): die vier Antworten der 30-Sekunden-Probe. */
   blick: { titel: string; punkte: VerkaufBlickPunkt[] };
   produkt: { auge: string; name: string; kurz: string; h2a: string; h2b: string; lead: string; bereiche: VerkaufBereich[]; preisLabel: string; preisSatz: string; preisFein: string; knopf: string; mehr: string; weniger: string };
@@ -347,25 +359,41 @@ const DE: VerkaufTexte = {
     beschreibung: "Unternehmensberatung für Ihre US-Gesellschaft: LLC-Gründung, EIN und ITIN, US-Büro, vorbereitete Anträge. Ihr Honorar sehen Sie vorab und vollständig.",
   },
   buehne: {
-    auge: `FIAON Global · Unternehmensberatung · ${FIRMA}, London`,
     label: "Mit Ihrem Auftrag · im ersten Jahr enthalten: acht Bereiche",
     honorarZeile: `Mit der Eintragung Ihrer Gesellschaft: Erfolgshonorar nach Ihrem Kapitalrahmen, mindestens ${B.de.erfolgMin}.`,
-    h1a: "US-Gesellschaft gründen.",
-    h1b: "In einem Mandat.",
-    lead: "Wir gründen Ihre Gesellschaft in den USA, holen jede Unterlage ein und bereiten mit Ihnen die Anträge für Konten und Finanzierung vor. Wir begleiten Ihre Gesellschaft bis zur Entscheidung — über Konto und Finanzierung entscheidet das jeweilige Institut.",
+    // E-542: vorher „US-Gesellschaft gründen.“ / „In einem Mandat.“ mit der Augenzeile „FIAON Global · Unternehmensberatung ·
+    // FIAON LTD, London“ (Firma und Registernummer stehen weiter in der Kachel „Ihr Vertrag“ und im Fuß).
+    h1a: "US-Gesellschaft gründen · mit aktiver Betreuung",
+    h1b: "Von hier aus.",
+    h1c: "Ihre Firma in den USA.",
+    lead: "Sie wählen den Bundesstaat. Wir gründen Ihre Gesellschaft – sie gehört allein Ihnen.",
     knopf: handlung("angebot", "de"),
     knopfGespraech: handlung("gespraech", "de"),
     mikro: "Ihre Honorarübersicht sehen Sie vorab. Ihren vollständigen Vertrag lesen Sie, bevor Sie unterzeichnen.",
     kapitalTitel: "Ihr Kapitalrahmen",
     kapitalSatz: rahmenSatz("de"),
+    wahlName: "Bundesstaat wählen",
+    gewaehlt: (staat, dokument) => `Gewählt: ${staat}, ${dokument}.`,
+    themaStaat: (staat) => `Angebot für Ihre Gesellschaft in ${staat}`,
+  },
+  akt: {
+    kopf: "Mandat",
+    marke: "FIAON Global",
+    fastTrack: "Fast-Track",
+    fastTrackWas: "auf Wunsch",
+    jahr: "Jahresbetreuung",
+    jahrWas: "ab dem zweiten Jahr, auf Wunsch",
+    seiteName: "Seite zeigen",
+    vorne: "Urkunde",
+    hinten: "Mandat",
   },
   blick: {
     titel: "Auf einen Blick",
     punkte: [
-      { frage: "Was geschieht?", antwort: "Wir gründen Ihre US-Gesellschaft, holen jede Unterlage ein und bereiten Ihre Anträge für Konten, auf Wunsch Kreditkarten und Finanzierung vor. Wir begleiten Ihre Gesellschaft bis zur Entscheidung des finanzierenden Instituts." },
+      { frage: "Was geschieht?", antwort: "Sie wählen den Bundesstaat. Wir gründen Ihre US-Gesellschaft, holen jede Unterlage ein und bereiten Ihre Anträge für Konten, auf Wunsch Kreditkarten und Finanzierung vor." },
       { frage: "Was kostet es — und wann?", antwort: `${B.de.honorarAuftrag} mit Ihrem Auftrag. Mit der Eintragung Ihrer Gesellschaft das Erfolgshonorar nach Ihrem Kapitalrahmen, mindestens ${B.de.erfolgMin}. Ab dem zweiten Jahr auf Wunsch die Jahresbetreuung für ${B.de.jahresbetreuung} im Jahr. Alle Beträge sind Endpreise und stehen in Ihrem Angebot, bevor Sie unterzeichnen.` },
-      { frage: "Was tue ich selbst?", antwort: "Sie wählen den Namen, laden Ihren Reisepass hoch und unterzeichnen die Unterlagen, die wir vorlegen. Die Anträge bei Institut und Kartenherausgeber stellen Sie selbst." },
-      { frage: "Was gilt, wenn etwas ausbleibt?", antwort: "Über Konto, Karte und Finanzierung entscheidet das jeweilige Institut. Kommt die Auszahlung Ihrer Finanzierung nicht binnen acht Wochen ab Ihrem Auftrag, erstatten wir Ihnen alles, was Sie an uns gezahlt haben. Die Bedingungen stehen in Ziffer 4 Ihres Vertrags. Für Konten und Karten gilt das nicht." },
+      { frage: "Was tue ich selbst?", antwort: "Sie wählen Bundesstaat, Namen und Kapitalrahmen, laden Ihren Reisepass hoch und unterzeichnen die Unterlagen, die wir Ihnen unterschriftsreif vorlegen. Die Anträge bei Instituten stellen Sie selbst; wir bereiten sie vollständig vor." },
+      { frage: "Gibt es eine Erstattung?", antwort: "Ja, nach Ziffer 4 Ihres Vertrags: Kommt die Auszahlung Ihrer Finanzierung nicht binnen acht Wochen ab Ihrem Auftrag, erstatten wir Ihnen alles, was Sie an uns gezahlt haben. Für Konten und Karten gilt das nicht." },
     ],
   },
   produkt: {
@@ -376,36 +404,36 @@ const DE: VerkaufTexte = {
     h2b: "ein Mandat, acht Bereiche.",
     lead: "Ein Mandat, ein Vertrag, ein Ansprechpartner. Wir legen Ihnen jede Unterlage unterschriftsreif vor.",
     bereiche: [
-      { nr: "I", titel: "Gründung", zeile: "Ihre Gesellschaft (LLC) in Delaware, Florida oder Wyoming: angemeldet und dokumentiert. Über die Eintragung entscheidet der Bundesstaat.", details: [
+      { nr: "I", titel: "Gründung", zeile: "Sie wählen den Bundesstaat — Delaware, Florida oder Wyoming. Wir gründen Ihre Gesellschaft (LLC), melden sie an und dokumentieren die Gründung.", details: [
         "Anmeldung beim Bundesstaat, Staatsgebühr enthalten",
         "Den Namen wählen Sie; wir sehen im Register nach, ob er frei ist",
         beleg("eigentum", "de"),
       ] },
-      { nr: "II", titel: "Steuernummern", zeile: "Wir beantragen die EIN Ihrer Gesellschaft und, nach unserem ITIN-Check, Ihre ITIN. Es entscheidet die US-Steuerbehörde.", details: [
+      { nr: "II", titel: "Steuernummern", zeile: "Wir beantragen die EIN Ihrer Gesellschaft und, nach unserem ITIN-Check, Ihre ITIN.", details: [
         "EIN: Antrag vorbereitet und eingereicht",
         weitererSatz("UEBERGANG-ITIN", "de"),
-        "Die ITIN beantragen wir nur, wenn die Voraussetzungen vorliegen",
+        "Wir verfolgen beide Anträge bis zum Bescheid",
       ] },
       { nr: "III", titel: "Ihr US-Büro", zeile: "Registered Agent, Geschäftsadresse und Telefonnummer in den USA. Im ersten Jahr enthalten.", details: [
         "Registered Agent und US-Geschäftsadresse",
         "US-Telefonnummer",
         weitererSatz("UEBERGANG-ASSISTENZ", "de"),
       ] },
-      { nr: "IV", titel: "Recht", zeile: "Operating Agreement und Gründungsunterlagen Ihrer Gesellschaft. Rechtsfragen liegen bei Partner-Anwälten, die in eigener Verantwortung arbeiten.", details: [
+      { nr: "IV", titel: "Recht", zeile: "Operating Agreement und Gründungsunterlagen Ihrer Gesellschaft. Rechtsfragen liegen bei Partner-Anwälten aus unserem Partnernetz.", details: [
         "Operating Agreement Ihrer Gesellschaft",
         "Gründungsunterlagen, geordnet in Ihrem Portal",
         weitererSatz("ROLLEN", "de"),
       ] },
-      { nr: "V", titel: "Steuern", zeile: "Die erste jährliche US-Meldung Ihrer Gesellschaft. Steuerfragen liegen bei US-Steuerberatern (CPA) aus unserem Partnernetz, die in eigener Verantwortung arbeiten.", details: [
+      { nr: "V", titel: "Steuern", zeile: "Die erste jährliche US-Meldung Ihrer Gesellschaft. Steuerfragen liegen bei US-Steuerberatern (CPA) aus unserem Partnernetz.", details: [
         "Die erste jährliche US-Meldung ist im ersten Jahr enthalten",
         satz("S10", "de"),
       ] },
-      { nr: "VI", titel: "Konten und Karten", zeile: "Wir bereiten vor, Sie stellen den Antrag, das Institut entscheidet. Kreditkarten auf Wunsch, ohne zusätzliches Honorar von FIAON.", details: [
+      { nr: "VI", titel: "Konten und Karten", zeile: "Wir bereiten jeden Antrag vollständig vor, Sie stellen ihn. Kreditkarten auf Wunsch, ohne zusätzliches Honorar von FIAON.", details: [
         "Privates US-Konto und Geschäftskonto: jeder Antrag vollständig vorbereitet",
         satz("S11", "de"),
         beleg("keinZugriff", "de"),
       ] },
-      { nr: "VII", titel: "Finanzierung", zeile: "Wir bereiten jeden Antrag vor und begleiten Ihre Gesellschaft bis zur Entscheidung. Es entscheidet das finanzierende Institut.", details: [
+      { nr: "VII", titel: "Finanzierung", zeile: "Sie wählen den Kapitalrahmen. Wir bereiten jeden Antrag vor und begleiten Ihre Gesellschaft auf dem Weg zur Finanzierung.", details: [
         `Ihr Kapitalrahmen: ${B.de.rahmen}. ${rahmenSatz("de")}`,
         GELD_ZURUECK.de.kurzMitNamen,
         satz("S6", "de"),
@@ -443,7 +471,7 @@ const DE: VerkaufTexte = {
     schritt2Sub: "Stellen Sie den Regler auf Ihren Kapitalrahmen.",
     schritt3: "Ihre Honorarübersicht",
     interessen: {
-      kapital: { titel: "Finanzierung", zeile: "Begleitung bis zur Entscheidung des finanzierenden Instituts.", preis: "Erfolgshonorar nach Kapitalrahmen" },
+      kapital: { titel: "Finanzierung", zeile: "Begleitung auf dem Weg zur Finanzierung.", preis: "Erfolgshonorar nach Kapitalrahmen" },
       karten: { titel: "Kreditkarten", zeile: "Privat und für Ihre Gesellschaft, Anträge vorbereitet.", preis: "ohne zusätzliches Honorar" },
       konto: { titel: "US-Konten", zeile: "Privat und für Ihre Gesellschaft, Anträge vorbereitet.", preis: "enthalten" },
       beratung: { titel: "Unternehmensberatung", zeile: "Strategie für Ihren Markteintritt in den USA.", preis: "persönlich nach dem Start" },
@@ -491,7 +519,7 @@ const DE: VerkaufTexte = {
       datenschutzLink: "Datenschutzerklärung",
       vertragssprache: null,
       // In welchem Bundesstaat der Honorarrechner gründet — nur im Selbstabschluss gezeigt.
-      bundesstaat: `Über den Honorarrechner gründen wir in ${VERKAUF_BUNDESSTAAT}. Florida oder Wyoming stimmen wir im Gespräch mit Ihnen ab.`,
+      bundesstaat: `Ihr Angebot aus dem Honorarrechner gilt für ${VERKAUF_BUNDESSTAAT}. Florida oder Wyoming wählen Sie im Gespräch mit uns.`,
     },
     wege: {
       miami: {
@@ -554,13 +582,13 @@ const DE: VerkaufTexte = {
   },
   rolle: {
     auge: "Klare Rollen",
-    h2: "Was FIAON ist — und was nicht.",
+    h2: "Was FIAON für Sie tut.",
     lead: weitererSatz("POSITIONIERUNG", "de"),
     punkte: [
-      { titel: "Keine Bank", text: `${beleg("keinZugriff", "de")} Über Konto, Karte und Finanzierung entscheidet das jeweilige Institut.` },
-      { titel: "Kein Kreditvermittler", text: `${saetzeVon(satz("S8", "de"))[1]} ${satz("S9", "de")}` },
-      { titel: "Kein Steuermodell", text: satz("S10", "de") },
-      { titel: "Keine Kanzlei", text: weitererSatz("ROLLEN", "de") },
+      { titel: "Ihr Konto", text: `${beleg("keinZugriff", "de")} ${satz("S2", "de")}` },
+      { titel: "Ihre Finanzierung", text: `${saetzeVon(satz("S8", "de"))[1]} Über jedes Finanzierungsangebot entscheidet Ihre Gesellschaft allein.` },
+      { titel: "Ihre Steuern", text: `Die erste jährliche US-Meldung ist im ersten Jahr enthalten. ${satz("S10", "de")}` },
+      { titel: "Recht und Steuern", text: weitererSatz("ROLLEN", "de") },
     ],
   },
   karte: {
@@ -570,7 +598,7 @@ const DE: VerkaufTexte = {
     punkte: [
       "Im ersten Jahr enthalten: acht Bereiche",
       `Ihr Kapitalrahmen: ${B.de.rahmen}. ${rahmenSatz("de")}`,
-      "Über Konto, Karte und Finanzierung entscheidet das jeweilige Institut.",
+      "Ein Mandat, ein Vertrag, ein Ansprechpartner.",
     ],
     preisLabel: "Mit Ihrem Auftrag",
     knopf: handlung("angebot", "de"),
@@ -625,14 +653,14 @@ const DE: VerkaufTexte = {
     punkte: [
       { nr: "1", titel: "Vertragsparteien und Gegenstand", text: "Wer den Vertrag schließt und was er umfasst. Ihre Gesellschaft gehört allein Ihnen; FIAON erwirbt keine Anteile." },
       { nr: "2", titel: "Die US-Gesellschaft", text: "Die Gründung Ihrer Gesellschaft: Anmeldung beim Bundesstaat mit Staatsgebühr, Operating Agreement, Ihr US-Büro im ersten Jahr, die Anträge für die EIN und, nach unserem ITIN-Check, für die ITIN, der Pflichtenkalender und die ersten Meldungen." },
-      { nr: "3", titel: "Konto und Karten", text: "Privates US-Konto, private US-Kreditkarten, Geschäftskonto und Firmenkreditkarte: Wir bereiten jeden Antrag vollständig vor. Sie stellen ihn selbst; über Konto, Karten und Rahmen entscheidet das jeweilige Institut." },
-      { nr: "4 und 5", titel: "Begleitung zur Finanzierung und Geld-zurück-Garantie", text: "Wir bereiten die Anträge für die Finanzierung in Ihrem Kapitalrahmen vor und begleiten Ihre Gesellschaft bis zur Entscheidung des finanzierenden Instituts. Der Vertrag nennt das Ziel der Begleitung, die Voraussetzungen der Geld-zurück-Garantie und alle weiteren Einzelheiten zur Finanzierung. Über die Finanzierung entscheidet das finanzierende Institut." },
+      { nr: "3", titel: "Konto und Karten", text: "Privates US-Konto, private US-Kreditkarten, Geschäftskonto und Firmenkreditkarte: Wir bereiten jeden Antrag vollständig vor. Sie stellen ihn selbst." },
+      { nr: "4 und 5", titel: "Begleitung zur Finanzierung und Geld-zurück-Garantie", text: "Wir bereiten die Anträge für die Finanzierung in Ihrem Kapitalrahmen vor und begleiten Ihre Gesellschaft auf dem Weg zur Finanzierung. Der Vertrag nennt das Ziel der Begleitung, die Voraussetzungen der Geld-zurück-Garantie und alle weiteren Einzelheiten zur Finanzierung." },
       { nr: "6", titel: "Vergütung und Fälligkeit", text: "Das Honorar mit Ihrem Auftrag, das Erfolgshonorar mit der Eintragung Ihrer Gesellschaft und die Jahresbetreuung ab dem zweiten Jahr. Alle Beträge sind Endpreise." },
       { nr: "7", titel: "Mitwirkung des Auftraggebers", text: "Was wir von Ihnen benötigen: Ihren Reisepass, wahre und vollständige Angaben und Ihre Unterschrift unter die Unterlagen, die wir Ihnen vorlegen." },
-      { nr: "8", titel: "Pflichthinweise", text: "Was Sie vor dem Mandat wissen müssen: Steuerpflicht im Wohnsitzland, jährliche Meldepflichten in den USA und die Entscheidung der Institute." },
+      { nr: "8", titel: "Pflichthinweise", text: "Was Sie vor dem Mandat wissen: Steuerpflicht im Wohnsitzland, jährliche Meldepflichten in den USA, die persönliche Haftung bei Firmenkreditkarten und unser Abgleich mit den Sanktionslisten." },
       { nr: "9", titel: "Laufzeit und Ende", text: "Wann der Vertrag beginnt, wie lange die Begleitung läuft und wie er endet." },
       { nr: "10", titel: "Widerrufsrecht", text: "Ihr gesetzliches Widerrufsrecht als Verbraucher: vierzehn Tage. Belehrung und Muster-Formular stehen in der Anlage." },
-      { nr: "11", titel: "Haftung", text: "Wofür FIAON haftet und wofür die Partner haften, die in eigener Verantwortung arbeiten." },
+      { nr: "11", titel: "Haftung", text: "Wofür FIAON haftet und wofür die Partner mit eigener Zulassung haften." },
       { nr: "12", titel: "Vertraulichkeit und Datenschutz", text: "Wie wir mit Ihren Unterlagen und Ihren Daten umgehen." },
       { nr: "13", titel: "Befugnisse von FIAON", text: "Wozu Sie uns bevollmächtigen. Allein bei Ihnen bleiben: die Eröffnung von Konten, jede Verfügung über Geld und die Anträge auf Finanzierung." },
       { nr: "14", titel: "Schlussbestimmungen", text: "Vertragssprache Deutsch, deutsches Recht, Änderungen in Textform." },
@@ -654,25 +682,39 @@ const EN: VerkaufTexte = {
     beschreibung: "Business consultancy for your US company: LLC formation, EIN and ITIN, US office and prepared applications. Your fees are set out in full before you sign.",
   },
   buehne: {
-    auge: `FIAON Global · Business consultancy · ${FIRMA}, London`,
     label: "On engagement · included in the first year: eight areas",
     honorarZeile: `On registration of your company: success fee set by your funding target, at least ${B.en.erfolgMin}.`,
-    h1a: "Form your US company.",
-    h1b: "Under one engagement.",
-    lead: "We form your company in the United States, assemble every document and prepare the applications for accounts and financing with you. We support your company through to the decision; decisions on accounts and financing rest with the institution concerned.",
+    h1a: "Form your US company · with ongoing administration",
+    h1b: "From here.",
+    h1c: "Your company in the US.",
+    lead: "You choose the state. We form your company — it belongs to you alone.",
     knopf: handlung("angebot", "en"),
     knopfGespraech: handlung("gespraech", "en"),
     mikro: "Your schedule of fees is shown in advance. You read your complete agreement before you sign.",
     kapitalTitel: "Your funding target",
     kapitalSatz: rahmenSatz("en"),
+    wahlName: "Choose a state",
+    gewaehlt: (staat, dokument) => `Selected: ${staat}, ${dokument}.`,
+    themaStaat: (staat) => `Proposal for your company in ${staat}`,
+  },
+  akt: {
+    kopf: "Engagement",
+    marke: "FIAON Global",
+    fastTrack: "Priority handling",
+    fastTrackWas: "on request",
+    jahr: "Annual administration",
+    jahrWas: "from the second year, on request",
+    seiteName: "Show side",
+    vorne: "Certificate",
+    hinten: "Engagement",
   },
   blick: {
     titel: "At a glance",
     punkte: [
-      { frage: "What happens?", antwort: "We form your US company, assemble every document and prepare your applications for accounts, credit cards on request and financing. We support your company through to the lender’s decision." },
+      { frage: "What happens?", antwort: "You choose the state. We form your US company, assemble every document and prepare your applications for accounts, credit cards on request and financing." },
       { frage: "What does it cost — and when?", antwort: `${B.en.honorarAuftrag} on engagement. On registration of your company, the success fee set by your funding target — at least ${B.en.erfolgMin}. From the second year, on request, annual administration for ${B.en.jahresbetreuung} a year. All fees are stated in full in your proposal before you sign.` },
-      { frage: "What do I do myself?", antwort: "You choose the name, upload your passport and sign the documents we present. You submit the applications to the institution and the card issuer yourself." },
-      { frage: "What applies if something does not come about?", antwort: "Decisions on accounts, cards and financing rest with the institution concerned. If the financing has not been disbursed within eight weeks of your engagement, we refund everything you have paid to us. The conditions are set out in clause 4 of your agreement. This does not apply to accounts and cards." },
+      { frage: "What do I do myself?", antwort: "You choose the state, the name and your funding target, upload your passport and sign the documents we present ready for your signature. You submit the applications to the institutions yourself; we prepare them in full." },
+      { frage: "Is there a refund?", antwort: "Yes, under clause 4 of your agreement: if the financing has not been disbursed within eight weeks of your engagement, we refund everything you have paid to us. This does not apply to accounts and cards." },
     ],
   },
   produkt: {
@@ -683,36 +725,36 @@ const EN: VerkaufTexte = {
     h2b: "one engagement, eight areas.",
     lead: "One engagement, one agreement, one dedicated contact. We present every document ready for your signature.",
     bereiche: [
-      { nr: "I", titel: "Formation", zeile: "Your company (LLC) in Delaware, Florida or Wyoming: filed and documented. Registration is decided by the state.", details: [
+      { nr: "I", titel: "Formation", zeile: "You choose the state — Delaware, Florida or Wyoming. We form your company (LLC), file it with the state and document the formation.", details: [
         "Filing with the state, state fee included",
         "You choose the name; we check the register to see whether it is available",
         beleg("eigentum", "en"),
       ] },
-      { nr: "II", titel: "Tax identification numbers", zeile: "We apply for your company’s EIN and, following our ITIN check, your ITIN. The US tax authority decides.", details: [
+      { nr: "II", titel: "Tax identification numbers", zeile: "We apply for your company’s EIN and, following our ITIN check, your ITIN.", details: [
         "EIN: application prepared and filed",
         weitererSatz("UEBERGANG-ITIN", "en"),
-        "We apply for the ITIN only where the requirements are met",
+        "We follow both applications through until the US tax authority issues its notice",
       ] },
       { nr: "III", titel: "Your US office", zeile: "Registered agent, business address and telephone number in the United States. Included in the first year.", details: [
         "Registered agent and US business address",
         "US telephone number",
         weitererSatz("UEBERGANG-ASSISTENZ", "en"),
       ] },
-      { nr: "IV", titel: "Legal", zeile: "Operating agreement and formation documents for your company. Legal questions rest with partner lawyers acting in their own professional capacity.", details: [
+      { nr: "IV", titel: "Legal", zeile: "Operating agreement and formation documents for your company. Legal questions rest with partner lawyers from our partner network.", details: [
         "The operating agreement of your company",
         "Formation documents, organised in your portal",
         weitererSatz("ROLLEN", "en"),
       ] },
-      { nr: "V", titel: "Tax", zeile: "The first annual US filing for your company. Tax questions rest with US certified public accountants (CPAs) from our partner network, acting in their own professional capacity.", details: [
+      { nr: "V", titel: "Tax", zeile: "The first annual US filing for your company. Tax questions rest with US certified public accountants (CPAs) from our partner network.", details: [
         "The first annual US filing is included in the first year",
         satz("S10", "en"),
       ] },
-      { nr: "VI", titel: "Accounts and cards", zeile: "We prepare, you submit the application, the institution decides. Credit cards on request, at no additional fee from FIAON.", details: [
+      { nr: "VI", titel: "Accounts and cards", zeile: "We prepare every application in full; you submit it. Credit cards on request, at no additional fee from FIAON.", details: [
         "Personal US account and business account: every application prepared in full",
         satz("S11", "en"),
         beleg("keinZugriff", "en"),
       ] },
-      { nr: "VII", titel: "Financing", zeile: "We prepare each application and support your company through to the decision. The lender decides.", details: [
+      { nr: "VII", titel: "Financing", zeile: "You choose the funding target. We prepare each application and support your company on its way to financing.", details: [
         `Your funding target: ${B.en.rahmen}. ${rahmenSatz("en")}`,
         GELD_ZURUECK.en.kurzMitNamen,
         satz("S6", "en"),
@@ -750,7 +792,7 @@ const EN: VerkaufTexte = {
     schritt2Sub: "Set the slider to your funding target.",
     schritt3: "Your schedule of fees",
     interessen: {
-      kapital: { titel: "Financing", zeile: "Support through to the lender’s decision.", preis: "success fee set by your funding target" },
+      kapital: { titel: "Financing", zeile: "Support on the way to financing.", preis: "success fee set by your funding target" },
       karten: { titel: "Credit cards", zeile: "Personal and business, applications prepared.", preis: "at no additional fee" },
       konto: { titel: "US accounts", zeile: "Personal and business, applications prepared.", preis: "included" },
       beratung: { titel: "Business consultancy", zeile: "Strategy for your entry into the US market.", preis: "in person after the start" },
@@ -797,7 +839,7 @@ const EN: VerkaufTexte = {
       datenschutz: `We use your details to draw up your proposal and to contact you about it. ${beleg("daten", "en")}`,
       datenschutzLink: "Privacy policy",
       vertragssprache: "Your agreement and your proposal page are in German, the language of the contract.",
-      bundesstaat: `Via the fee calculator, we form in ${VERKAUF_BUNDESSTAAT}. We agree Florida or Wyoming with you in a call.`,
+      bundesstaat: `Your proposal from the fee calculator is for ${VERKAUF_BUNDESSTAAT}. You choose Florida or Wyoming in a call with us.`,
     },
     wege: {
       miami: {
@@ -860,13 +902,13 @@ const EN: VerkaufTexte = {
   },
   rolle: {
     auge: "Clear roles",
-    h2: "What FIAON is — and is not.",
+    h2: "What FIAON does for you.",
     lead: weitererSatz("POSITIONIERUNG", "en"),
     punkte: [
-      { titel: "Not a bank", text: `${beleg("keinZugriff", "en")} Decisions on accounts, cards and financing rest with the institution concerned.` },
-      { titel: "Does not broker loans", text: `${saetzeVon(satz("S8", "en"))[1]} ${satz("S9", "en")}` },
-      { titel: "Not a tax scheme", text: satz("S10", "en") },
-      { titel: "Not a law firm", text: weitererSatz("ROLLEN", "en") },
+      { titel: "Your account", text: `${beleg("keinZugriff", "en")} ${satz("S2", "en")}` },
+      { titel: "Your financing", text: `${saetzeVon(satz("S8", "en"))[1]} Your company alone decides on any financing offer.` },
+      { titel: "Your taxes", text: `The first annual US filing is included in the first year. ${satz("S10", "en")}` },
+      { titel: "Legal and tax", text: weitererSatz("ROLLEN", "en") },
     ],
   },
   karte: {
@@ -876,7 +918,7 @@ const EN: VerkaufTexte = {
     punkte: [
       "Included in the first year: eight areas",
       `Your funding target: ${B.en.rahmen}. ${rahmenSatz("en")}`,
-      "Decisions on accounts, cards and financing rest with the institution concerned.",
+      "One engagement, one agreement, one dedicated contact.",
     ],
     preisLabel: "On engagement",
     knopf: handlung("angebot", "en"),
@@ -931,14 +973,14 @@ const EN: VerkaufTexte = {
     punkte: [
       { nr: "1", titel: "Parties and subject matter", text: "Who enters into the agreement and what it covers. Your company belongs to you alone; FIAON acquires no interest in it." },
       { nr: "2", titel: "The US company", text: "The formation of your company: filing with the state including the state fee, operating agreement, your US office in the first year, the applications for the EIN and, following our ITIN check, the ITIN, the compliance calendar and the first filings." },
-      { nr: "3", titel: "Accounts and cards", text: "Personal US account, personal US credit cards, business account and business credit card: we prepare every application in full. You submit it yourself; each institution decides on accounts, cards and limits." },
-      { nr: "4 and 5", titel: "Support through to financing and money-back commitment", text: "We prepare the applications for financing within your funding target and support your company through to the lender’s decision. The agreement sets out the aim of that support, the conditions of the money-back commitment and every further detail of the financing. All financing decisions rest with the lender." },
+      { nr: "3", titel: "Accounts and cards", text: "Personal US account, personal US credit cards, business account and business credit card: we prepare every application in full. You submit it yourself." },
+      { nr: "4 and 5", titel: "Support through to financing and money-back commitment", text: "We prepare the applications for financing within your funding target and support your company on its way to financing. The agreement sets out the aim of that support, the conditions of the money-back commitment and every further detail of the financing." },
       { nr: "6", titel: "Fees and due dates", text: "The fee on engagement, the success fee on registration of your company, and annual administration from the second year. All fees are stated in full; nothing is added." },
       { nr: "7", titel: "Your cooperation", text: "What we need from you: your passport, true and complete information, and your signature on the documents we present." },
-      { nr: "8", titel: "Mandatory information", text: "What you need to know before you instruct us: tax liability in your country of residence, annual filing duties in the United States and the decisions of the institutions." },
+      { nr: "8", titel: "Mandatory information", text: "What to know before you instruct us: tax liability in your country of residence, annual filing duties in the United States, the personal guarantee for business credit cards and our sanctions screening." },
       { nr: "9", titel: "Term and end", text: "When the agreement begins, how long our support runs and how it ends." },
       { nr: "10", titel: "Right of withdrawal", text: "Your statutory right of withdrawal as a consumer: fourteen days. The instructions and the model form are in the annex." },
-      { nr: "11", titel: "Liability", text: "What FIAON is liable for, and what the partners, who act in their own professional capacity, are liable for." },
+      { nr: "11", titel: "Liability", text: "What FIAON is liable for, and what the independently licensed partners are liable for." },
       { nr: "12", titel: "Confidentiality and data protection", text: "How we handle your documents and your data." },
       { nr: "13", titel: "Authority of FIAON", text: "What you authorise us to do. Reserved to you alone: opening accounts, any disposal of funds and applications for financing." },
       { nr: "14", titel: "Final provisions", text: "German as the language of the contract, German law, changes in text form." },

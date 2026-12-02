@@ -37,8 +37,6 @@ import { satz, sechsSchritte, vertrauensBand, vierSchritte, weitererSatz } from 
 const [SCHRITT_1, SCHRITT_2] = sechsSchritte("de").schritte;
 /** Was wir bei der Gründung tun, und wer entscheidet (Kurzfassung, Platz 1). */
 const GRUENDUNG = vierSchritte("de").schritte[0].text;
-/** Über die Eintragung entscheidet der Bundesstaat, über EIN und ITIN die US-Steuerbehörde. */
-const BEHOERDEN = satz("S3", "de");
 /** Was der Klient selbst tut (Schritt 1 und 2). */
 const IHR_TEIL = `${SCHRITT_1.ihrTeil} ${SCHRITT_2.ihrTeil}`;
 const BAND = vertrauensBand("de");
@@ -47,7 +45,7 @@ const bandZeile = (art: "register" | "vertrag"): string => BAND.find((z) => z.ar
 const GRUND_FRAGEN = [
   { f: "Was ist im ersten Jahr enthalten?", a: `Die Anmeldung beim Bundesstaat samt Staatsgebühr, Operating Agreement, Registered Agent, US-Geschäftsadresse und US-Telefonnummer, die Anträge für EIN und ITIN (die ITIN nach unserem ITIN-Check) und die erste jährliche US-Meldung. ${weitererSatz("UEBERGANG-ASSISTENZ", "de")}` },
   { f: "Wer ist mein Vertragspartner?", a: `${bandZeile("register")}. ${bandZeile("vertrag")}.` },
-  { f: "Ist eine US-Gesellschaft ein Steuermodell?", a: `Nein. ${satz("S10", "de")} ${weitererSatz("ROLLEN", "de")}` },
+  { f: "Wo zahlt meine US-Gesellschaft Steuern?", a: `In der Regel dort, wo sie tatsächlich geführt wird. ${satz("S10", "de")} In den USA kommen Meldepflichten hinzu; die erste jährliche US-Meldung ist im ersten Jahr enthalten.` },
   // E-466 (30.10.2026): ohne eigenes Team in den USA — die Einreichung läuft über Partner.
   { f: "Muss ich dafür in die USA reisen?", a: `Für die Gründung und die Steuernummer Ihrer Gesellschaft nicht. ${IHR_TEIL} ${weitererSatz("UEBERGANG-EINREICHUNG", "de")}` },
 ];
@@ -78,7 +76,7 @@ export const LANDINGPAGES: GlobalLandingpage[] = [
     auge: "US-Tochtergesellschaft",
     h1: "Tochtergesellschaft in den USA.",
     h1b: "Gegründet und gemeldet in einem Mandat.",
-    lead: `Für Unternehmen mit tatsächlichem US-Geschäft: Wir gründen Ihre US-Gesellschaft, beantragen die EIN und bereiten die Unterlagen für Ihren Steuerberater vor. ${BEHOERDEN}`,
+    lead: `Für Unternehmen mit tatsächlichem US-Geschäft: Wir gründen Ihre US-Gesellschaft, beantragen die EIN und bereiten die Unterlagen für Ihren Steuerberater vor. Den Bundesstaat wählen Sie: Delaware, Florida oder Wyoming.`,
     vorteile: [
       "Gründung, EIN und die erste jährliche US-Meldung in einem Mandat",
       "Operating Agreement und Gründungsunterlagen",
@@ -95,11 +93,11 @@ export const LANDINGPAGES: GlobalLandingpage[] = [
   {
     pfad: "/business/lp/ein-itin",
     quelle: "/business/ein-itin",
-    seo: { titel: "EIN und ITIN beantragen lassen — FIAON Global", beschreibung: "EIN für Ihre US-Gesellschaft, ITIN für Sie: Anträge vorbereitet und eingereicht, die ITIN nach unserem ITIN-Check. Es entscheidet die US-Steuerbehörde." },
+    seo: { titel: "EIN und ITIN beantragen lassen — FIAON Global", beschreibung: "EIN für Ihre US-Gesellschaft, ITIN für Sie: Anträge vorbereitet und eingereicht, die ITIN nach unserem ITIN-Check." },
     auge: "EIN und ITIN",
     h1: "EIN und ITIN beantragen.",
     h1b: "Vorbereitet, eingereicht, verfolgt.",
-    lead: `Wir bereiten die Anträge für die EIN Ihrer US-Gesellschaft und für Ihre persönliche ITIN vor, reichen sie ein und verfolgen sie bis zum Bescheid. ${SCHRITT_2.bedingung}`,
+    lead: `Wir bereiten die Anträge für die EIN Ihrer US-Gesellschaft und für Ihre persönliche ITIN vor, reichen sie ein und verfolgen sie bis zum Bescheid der US-Steuerbehörde.`,
     vorteile: [
       "EIN ohne US-Sozialversicherungsnummer, schriftlich mit Formular SS-4",
       "ITIN mit Formular W-7 — Ihr Reisepass muss nicht in die USA",
@@ -124,7 +122,7 @@ export const LANDINGPAGES: GlobalLandingpage[] = [
     lead: "Eine US-LLC mit einem einzigen ausländischen Gesellschafter reicht bei der US-Steuerbehörde IRS jedes Jahr Form 5472 zusammen mit Form 1120 ein — auch ohne Umsatz. Die erste jährliche US-Meldung ist im ersten Jahr Ihres Mandats enthalten, und jede Frist steht in Ihrem Pflichtenkalender.",
     vorteile: [
       "Form 5472 mit Form 1120: die erste jährliche US-Meldung im ersten Jahr enthalten",
-      "Steuern: US-Steuerberater (CPA) aus unserem Partnernetz, in eigener Verantwortung",
+      "Steuern: US-Steuerberater (CPA) aus unserem Partnernetz",
       "Fristen für IRS, Bundesstaat und Registered Agent in Ihrem Pflichtenkalender",
       "Unterlagen Ihrer US-Gesellschaft für Ihren Steuerberater im Wohnsitzland",
       "Ein fester Ansprechpartner für alle Fristen",

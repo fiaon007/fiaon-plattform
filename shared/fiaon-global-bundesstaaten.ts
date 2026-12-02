@@ -215,8 +215,8 @@ export const BUNDESSTAATEN: Record<StaatSchluessel, BundesstaatInfo> = {
   wyoming: {
     schluessel: "wyoming", kurz: "WY", name: "Wyoming", angeboten: true,
     eintragung: {
-      de: "Oft schon am selben Tag, sonst rund drei Werktage — zugesagt wird das vom Staat nicht.",
-      en: "Often on the same day, otherwise around three business days — the state does not commit to that.",
+      de: "Oft schon am selben Tag, sonst rund drei Werktage.",
+      en: "Often on the same day, otherwise around three business days.",
     },
     eintragungKurz: { de: "rund drei Werktage", en: "around three business days" },
     werktage: { von: 1, bis: 4 },
@@ -362,8 +362,8 @@ export const EIN_ZEITEN: Record<Sprache, { telefon: string; fax: string; brief: 
 
 /** Was bei Konto und Karte wirklich zählt — kundentauglich, ohne Bank als Zusage. */
 export const STAAT_BANKEN: Record<Sprache, string> = {
-  de: "Für Konto und Karten zählt der Bundesstaat weniger, als viele denken. Entscheidend ist ein stimmiges Bild: dieselbe US-Adresse und Telefonnummer in allen Unterlagen, ein unterzeichnetes Operating Agreement und Ihre persönliche Bonität als Inhaber. Die Entscheidung trifft jedes Institut nach eigenen Regeln.",
-  en: "For accounts and cards, the state matters less than many assume. What counts is a consistent picture: the same US address and phone number in every document, a signed operating agreement and your personal credit standing as the owner. Each institution decides by its own rules.",
+  de: "Für Konto und Karten zählt der Bundesstaat weniger, als viele denken. Entscheidend ist ein stimmiges Bild: dieselbe US-Adresse und Telefonnummer in allen Unterlagen, ein unterzeichnetes Operating Agreement und Ihre persönliche Bonität als Inhaber.",
+  en: "For accounts and cards, the state matters less than many assume. What counts is a consistent picture: the same US address and phone number in every document, a signed operating agreement and your personal credit standing as the owner.",
 };
 
 /** Der eine Satz zur Staaten-Wahl für Übersicht, FAQ und Mara. */

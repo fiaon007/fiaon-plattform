@@ -59,7 +59,7 @@ const UNTERLAGEN = schritt(2);
 /** Die Namen der festen Teile eines Schritts: „Ihr Teil“, „Bedingung“ (Leitfaden 2.1). */
 const TEIL = SCHRITTE_KOPF.de.teile;
 /** Zuständigkeit für Steuerfragen — derselbe Wortlaut wie auf den Länderseiten (zielgruppen.ts). */
-const STEUERFRAGEN = "Steuerfragen liegen bei Partner-Steuerberatern, die in eigener Verantwortung arbeiten";
+const STEUERFRAGEN = "Steuerfragen liegen bei Partner-Steuerberatern mit eigener Zulassung";
 /** Was nicht zum Mandat gehört — aus der einen Liste, nach dem Doppelpunkt klein geschrieben (wie im englischen Zwilling). */
 const NICHT_IM_MANDAT = GLOBAL_NICHT_INKLUSIVE.de[1].replace(/^./, (anfang) => anfang.toLowerCase());
 
@@ -97,7 +97,7 @@ export const SEITE: GlobalSeite = {
     titel: "US-LLC mit Wohnsitz in Deutschland: Pflichten — FIAON Global",
     beschreibung: "US-LLC mit Wohnsitz in Deutschland: Finanzamt, Meldung nach § 138 AO, Gewerbe, Umsatzsteuer und Buchführung — jede Pflicht mit Fundstelle.",
   },
-  stand: "2026-11-13",
+  stand: "2026-12-02",
   erschienen: S,
   kennung: "FG · 47",
   auge: "Wissen · Steuern und Pflichten",
@@ -203,7 +203,7 @@ export const SEITE: GlobalSeite = {
       absaetze: [
         "Zwischen Deutschland und den USA gilt ein Abkommen zur Vermeidung der Doppelbesteuerung in der Fassung des Protokolls von 2006. Es verteilt Besteuerungsrechte, es schafft keine neuen. Gewerbliche Gewinne eines Unternehmens darf grundsätzlich der Staat besteuern, in dem es ansässig ist. Der andere Staat darf sie nur besteuern, soweit das Unternehmen dort durch eine Betriebsstätte tätig ist und die Gewinne ihr zuzurechnen sind (Art. 7).",
         "Für Gesellschaften, die ein Staat als steuerlich transparent behandelt, enthält das Abkommen eine eigene Regel (Art. 1 Abs. 7). Einkünfte, die über sie bezogen werden, gelten als Einkünfte einer in einem Staat ansässigen Person, soweit dieser Staat sie nach seinem Steuerrecht so behandelt. Diese Regel betrifft die LLC häufig. Die IRS behandelt eine LLC mit nur einem Gesellschafter nicht als eigenes Steuersubjekt, solange sie nichts anderes wählt. In Deutschland entscheidet der Typenvergleich. Wie das Abkommen auf Ihre LLC anzuwenden ist, klären Ihr Steuerberater und ein US-Steuerberater (CPA) gemeinsam; die Behandlung in beiden Ländern muss zueinander passen.",
-        "Eine Gesellschaft, die von Deutschland aus geleitet wird, bleibt in der Regel auch nach dem Abkommen in Deutschland steuerpflichtig. Eine US-LLC ist kein Steuermodell.",
+        "Eine Gesellschaft, die von Deutschland aus geleitet wird, bleibt in der Regel auch nach dem Abkommen in Deutschland steuerpflichtig.",
       ],
     },
     {
@@ -219,7 +219,7 @@ export const SEITE: GlobalSeite = {
       etappen: [
         { titel: "Klärung vor der Gründung", text: "Bevor Sie etwas unterzeichnen, klären Sie mit Ihrem Steuerberater fünf Punkte: Ort der Geschäftsleitung, Einordnung nach dem Typenvergleich, Meldung nach § 138 AO, Gewerbe und Umsatzsteuer." },
         { titel: "Operating Agreement", text: "Der Gesellschaftsvertrag der LLC wird auf das Ergebnis des Typenvergleichs abgestimmt. Er bestimmt mit, wie das Finanzamt die Gesellschaft einordnet." },
-        { titel: "Gründung und EIN", text: "Anmeldung beim Bundesstaat, Benennung des Registered Agent, Antrag auf die Steuernummer der Gesellschaft (EIN) bei der IRS. Nach Eintragung und EIN kann die Gesellschaft Verträge schließen und ein Konto beantragen; über das Konto entscheidet das jeweilige Institut." },
+        { titel: "Gründung und EIN", text: "Anmeldung beim Bundesstaat, Benennung des Registered Agent, Antrag auf die Steuernummer der Gesellschaft (EIN) bei der IRS. Nach Eintragung und EIN kann die Gesellschaft Verträge schließen und ein Konto beantragen." },
         { titel: "Anmeldung in Deutschland", text: "Anzeige der Betriebsstätte, Auskünfte zur steuerlichen Erfassung und Antrag auf die USt-IdNr. Maßgeblich ist jeweils das Ergebnis der Klärung vor der Gründung." },
         { titel: "Erste Rechnung", text: "Die LLC stellt sie im eigenen Namen aus, mit allen Pflichtangaben und der zutreffenden Umsatzsteuer. Der Kunde zahlt auf das Konto der LLC." },
         { titel: "Erstes Jahresende", text: "In Deutschland: Steuererklärung mit der Meldung nach § 138 AO. In den USA: Form 5472 mit Form 1120 an die IRS." },
@@ -234,7 +234,7 @@ export const SEITE: GlobalSeite = {
       punkte: [
         `${TEIL.ihrTeil}: ${GRUENDUNG.ihrTeil} ${UNTERLAGEN.ihrTeil}`,
         `Deutsche Seite: ${STEUERFRAGEN}; die laufende Steuererklärung mit der Meldung nach § 138 AO übernimmt Ihr Steuerberater.`,
-        `${TEIL.bedingung}: ${satz("S3", "de")}`,
+        `${TEIL.bedingung}: ${UNTERLAGEN.bedingung}`,
       ],
     },
     {
@@ -254,7 +254,7 @@ export const SEITE: GlobalSeite = {
     {
       typ: "hinweis", id: "wissen", h2: "Was Sie wissen müssen",
       punkte: [
-        `Dieser Beitrag erklärt die gesetzlichen Grundlagen mit Stand Oktober 2026. Er ersetzt keine steuerliche oder rechtliche Prüfung Ihres Falls. ${STEUERFRAGEN}; die laufende Steuererklärung übernimmt Ihr Steuerberater.`,
+        `Dieser Beitrag erklärt die gesetzlichen Grundlagen mit Stand Oktober 2026. ${STEUERFRAGEN}; die laufende Steuererklärung übernimmt Ihr Steuerberater.`,
         GLOBAL_PFLICHTHINWEIS.de[0],
         GLOBAL_PFLICHTHINWEIS.de[1],
         `Nicht in Ihrem Mandat enthalten: ${NICHT_IM_MANDAT}.`,
@@ -271,7 +271,7 @@ export const SEITE: GlobalSeite = {
     { f: "Welches Finanzamt ist für meine US-LLC zuständig?", a: "Wird die LLC wie eine Kapitalgesellschaft eingeordnet, ist das Finanzamt zuständig, in dessen Bezirk ihre Geschäftsleitung liegt (§ 20 Abs. 1 AO). Leiten Sie die LLC von zu Hause aus, ist es das Finanzamt an Ihrem Ort. Wird sie als transparent eingeordnet, geht ihr Gewinn in Ihre eigene Steuererklärung ein." },
     { f: "Muss meine US-LLC in Deutschland Bücher führen?", a: "Gewerbliche Unternehmer sind buchführungspflichtig, wenn der Umsatz 800.000 Euro im Kalenderjahr oder der Gewinn 80.000 Euro im Wirtschaftsjahr übersteigt (§ 141 AO). Ob für Ihre LLC schon früher eine Bilanz nötig ist, hängt von ihrer Einordnung ab. Bücher sind zehn Jahre aufzubewahren, Buchungsbelege acht Jahre (§ 147 AO)." },
     { f: "Schützt mich das Doppelbesteuerungsabkommen vor der deutschen Steuer?", a: "Nein. Das Abkommen zwischen Deutschland und den USA verteilt Besteuerungsrechte und vermeidet, dass derselbe Gewinn zweimal besteuert wird. Wird die LLC von Deutschland aus geleitet, bleibt sie in der Regel in Deutschland steuerpflichtig. Für steuerlich transparente Gesellschaften enthält das Abkommen eine eigene Regel (Art. 1 Abs. 7)." },
-    { f: "Was übernimmt FIAON Global, was mein Steuerberater?", a: `Wir gründen die LLC, bereiten die Gründungsunterlagen mit dem Operating Agreement vor und beantragen EIN und ITIN. Im ersten Jahr sind der Registered Agent und die erste jährliche US-Meldung enthalten. Laufende Buchhaltung und Steuererklärungen in Deutschland, mit der Meldung nach § 138 AO, übernimmt Ihr Steuerberater; die Unterlagen dafür liegen nach der Eintragung in Ihrem Portal. ${satz("S3", "de")}` },
+    { f: "Was übernimmt FIAON Global, was mein Steuerberater?", a: `Wir gründen die LLC, bereiten die Gründungsunterlagen mit dem Operating Agreement vor und beantragen EIN und ITIN. Im ersten Jahr sind der Registered Agent und die erste jährliche US-Meldung enthalten. Laufende Buchhaltung und Steuererklärungen in Deutschland, mit der Meldung nach § 138 AO, übernimmt Ihr Steuerberater; die Unterlagen dafür liegen nach der Eintragung in Ihrem Portal.` },
   ],
   paket: "global_struktur",
   weiter: ["/business/wissen/us-llc-steuern", "/business/aus-deutschland", "/business/wissen/llc-steuererklaerung", "/business/wissen/nachteile-us-llc"],

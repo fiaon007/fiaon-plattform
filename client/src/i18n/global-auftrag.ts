@@ -77,7 +77,7 @@ const de = {
   seiteAuftrag: "Ihr Auftrag",
   seiteGesellschaft: "Ihre US-Gesellschaft",
   seiteReferenz: "Referenz",
-  seiteHinweis: "Über Konto, Karte und Rahmen entscheidet allein das jeweilige Institut. Steuerliche und rechtliche Fragen beantworten Steuerberater und Anwälte auf eigenes Mandat.",
+  seiteHinweis: "Wir bereiten jeden Antrag bei Instituten vollständig vor; Sie stellen ihn selbst. Steuerliche und rechtliche Fragen klären Partner-Steuerberater und Partner-Anwälte aus unserem Partnernetz.",
   // 19.09.2026 (E-196): nicht gebucht → eine ruhige Zeile. Titel und Preis kommen aus shared/fiaon-global.ts.
   jahrSpaeter: (titel: string, preis: string) => `${titel} ab dem zweiten Jahr (${preis}, alle Gebühren inklusive): Sie können sie auch später dazubuchen — schreiben Sie dazu einfach Ihrem Ansprechpartner.`,
 
@@ -157,7 +157,7 @@ const en: typeof de = {
   seiteAuftrag: "Your order",
   seiteGesellschaft: "Your US company",
   seiteReferenz: "Reference",
-  seiteHinweis: "The institution alone decides on account, card and limit. Tax and legal questions are answered by tax advisers and lawyers under their own engagement.",
+  seiteHinweis: "We prepare every application to an institution in full; you submit it yourself. Tax and legal questions are handled by partner tax advisers and partner lawyers from our partner network.",
   jahrSpaeter: (titel: string, preis: string) => `${titel} from the second year (${preis}, all fees included): you can also add it later — simply write to your contact.`,
 
   zugangTitel: "Access to your order",

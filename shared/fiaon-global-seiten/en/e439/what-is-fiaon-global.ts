@@ -42,7 +42,7 @@ import { QUELLEN_WISSEN_EN as Q, QUELLEN_STAATEN_EN, QUELLEN_RECHT_EN as R, IRS_
 /** Day of first publication (E-439). */
 const S = "2026-10-27";
 /** Day of the last change in substance (E-510, style guide) — first published remains 27 October. */
-const STAND = "2026-11-13";
+const STAND = "2026-12-02";
 const P = EIN_PRODUKT.en;
 /** The amounts from the price source — never typed. */
 const B = SAETZE_BETRAEGE.en;
@@ -58,7 +58,7 @@ const DEFINITION = weitererSatz("DEFINITION", "en");
 const ROLLEN = weitererSatz("ROLLEN", "en");
 const HONORARE_DER_PARTNER = ROLLEN.split(/(?<=\.)\s+/)[1];
 /** Sentence S8 in its three sentences: not a bank, not a law firm · no lending, no brokering · legal and tax matters with partners. */
-const [KEINE_BANK, KEINE_KREDITE, RECHT_UND_STEUERN] = satz("S8", "en").split(/(?<=\.)\s+/);
+const [, KEINE_KREDITE, RECHT_UND_STEUERN] = satz("S8", "en").split(/(?<=\.)\s+/);
 /** The fees in short form (guide 1.3, answer to “What does it cost — and when?”) — always all three parts. */
 const HONORAR = `${B.honorarAuftrag} on engagement. On registration of your company, the success fee set by your funding target — at least ${B.erfolgMin}. From the second year, on request, ${B.jahresbetreuung} a year.`;
 /** The passport in the ITIN application — the route the IRS allows, without naming a partner or a place. */
@@ -66,7 +66,7 @@ const PASS_WEG = "The IRS allows a Certifying Acceptance Agent authorised by it 
 /** The Miami sentence with its reference (guide 5.8) — written out, because here it stands without the range of the funding target. */
 const MIAMI = "From a funding target of US$1 million, we work with you in person in Miami.";
 /** What the funds from a financing may be used for (Justin, 19.09.2026) — with the lender and the responsibility for tax questions. */
-const MITTEL_IN_EUROPA = "The funds from a financing are not tied to the United States. Your company may transfer them to Europe or invest them there, within the terms set by the lender. The tax treatment of transfers and investments rests with partner tax advisers acting in their own professional capacity.";
+const MITTEL_IN_EUROPA = "The funds from a financing are not tied to the United States. Your company may transfer them to Europe or invest them there, within the terms set by the lender. The tax treatment of transfers and investments is handled by partner tax advisers from our partner network.";
 
 /** Eigene Quellen dieser Seite — dieselben Adressen wie in der deutschen Fassung, englische Titel. */
 const QUELLEN: Record<string, GlobalQuelle> = {
@@ -94,22 +94,22 @@ export const SEITE: GlobalSeite = {
   auge: "FIAON Global · Who we are",
   h1: "What is FIAON Global?",
   h1b: "The business consultancy for your US company.",
-  lead: `${POSITIONIERUNG} This page names your contracting party, the six steps of the engagement and who decides what.`,
+  lead: `${POSITIONIERUNG} This page names your contracting party, the six steps of the engagement and what you receive in each step.`,
   ziffern: [
     { wert: "1 engagement", label: "one agreement, one dedicated contact" },
     { wert: F.companyNo, label: `company number of ${F.name}, registered in England and Wales` },
-    { wert: "6 steps", label: "each with its condition" },
+    { wert: "6 steps", label: "each clearly set out" },
   ],
   blick: [
     ["What", `Business consultancy of ${F.name} for US companies`],
     ["Contracting party", `${F.name}, London · registered in England and Wales, company number ${F.companyNo}`],
     ["We handle", "Formation, documents and tax identification numbers; fully prepared applications for accounts, credit cards on request and financing"],
     ["You", "Choose the name, upload your passport and sign; you submit the applications to the institutions yourself"],
-    ["Who decides", "The state, the US tax authority and the institution concerned"],
+    ["Your choice", "State, name and funding target"],
     ["Fees", HONORAR],
     [GELD_ZURUECK.en.auge, satz("S7", "en")],
   ],
-  kurz: `FIAON Global is the business consultancy of ${F.name}, London (company number ${F.companyNo}). We form your US company, assemble every document and apply for the tax identification numbers. We prepare your applications for accounts, credit cards on request and financing in full; you submit them yourself. Decisions rest with the state, the US tax authority and the institution concerned. ${KEINE_BANK}`,
+  kurz: `FIAON Global is the business consultancy of ${F.name}, London (company number ${F.companyNo}). We form your US company, assemble every document and apply for the tax identification numbers. We prepare your applications for accounts, credit cards on request and financing in full; you submit them yourself. We neither lend nor broker loans.`,
   bloecke: [
     {
       typ: "text", id: "definition", h2: "FIAON Global: the idea behind it",
@@ -124,7 +124,7 @@ export const SEITE: GlobalSeite = {
       kopf: ["Feature", "Detail"],
       zeilen: [
         ["Name", `FIAON Global — the division of ${F.name} for US companies`],
-        ["What it is", "Business consultancy for US companies: formation, ongoing administration and support through to the lender’s decision on financing"],
+        ["What it is", "Business consultancy for US companies: formation, ongoing administration and support on the way to financing"],
         ["Contracting party", `${F.name}, private limited company, England and Wales`],
         ["Register", `Companies House, company number ${F.companyNo}, incorporated on 3 July 2026`],
         ["Registered office", `${F.strasse}, ${F.ortZeile}, United Kingdom`],
@@ -144,14 +144,14 @@ export const SEITE: GlobalSeite = {
       lead: "Eight parties that a US company owned from abroad usually deals with. The last column shows who handles what once you instruct FIAON Global.",
       kopf: ["Party", "What it is about", "Without FIAON Global", "With FIAON Global"],
       zeilen: [
-        ["State", "Formation of the company, state fee", "find a formation service or file yourself", "we file your company, state fee included; registration is decided by the state"],
+        ["State", "Formation of the company, state fee", "find a formation service or file yourself", "you choose the state, we file your company, state fee included"],
         ["Registered agent", "mandatory address for service in the state, plus a US business address and US telephone number", "separate contract, separate annual fee", "included in the first year; your dedicated contact coordinates post, calls and appointments"],
-        ["US tax authority (IRS)", "EIN for the company (Form SS-4), ITIN for you personally (Form W-7)", "English-language forms; from abroad only by phone, fax or post, not online", "we apply for the EIN and, following our ITIN check, for the ITIN; the IRS decides"],
-        ["Lawyer", "Operating agreement and formation documents", "separate instruction, separate fee", "operating agreement and formation documents are included; legal matters rest with partner lawyers, in their own professional capacity"],
-        ["Tax adviser in your country of residence", "Tax liability in your country of residence, reporting the formation", "separate instruction, separate fee", "tax questions rest with partner tax advisers acting in their own professional capacity; your tax return remains with your own tax adviser"],
+        ["US tax authority (IRS)", "EIN for the company (Form SS-4), ITIN for you personally (Form W-7)", "English-language forms; from abroad only by phone, fax or post, not online", "we apply for the EIN and, following our ITIN check, for the ITIN"],
+        ["Lawyer", "Operating agreement and formation documents", "separate instruction, separate fee", "operating agreement and formation documents are included; legal matters rest with partner lawyers from our partner network"],
+        ["Tax adviser in your country of residence", "Tax liability in your country of residence, reporting the formation", "separate instruction, separate fee", "tax questions rest with partner tax advisers from our partner network; your tax return remains with your own tax adviser"],
         ["US certified public accountant (CPA)", "Annual US filing (Form 5472 with Form 1120)", "separate instruction, renewed every year", "the first annual US filing is included, later ones with annual administration"],
-        ["Institutions", "Personal US account and business account", "find an institution, gather the documents, apply", "we prepare every application in full; you submit it yourself, and the institution concerned decides"],
-        ["Card issuers", "Credit cards, personal and for your company", "each application separately", "on request we prepare every application, at no additional fee from FIAON; the card issuer decides"],
+        ["Institutions", "Personal US account and business account", "find an institution, gather the documents, apply", "we prepare every application in full; you submit it yourself"],
+        ["Card issuers", "Credit cards, personal and for your company", "each application separately", "on request we prepare every application, at no additional fee from FIAON"],
       ],
       hervor: 3,
       fuss: [
@@ -177,9 +177,9 @@ export const SEITE: GlobalSeite = {
         "bears the partners’ fees for the services in your agreement",
       ],
       partner: [
-        "Partner lawyers: legal matters, in their own professional capacity",
+        "Partner lawyers from our partner network: legal matters",
         "US certified public accountant (CPA) from our partner network: the first annual US filing",
-        "Partner tax advisers: tax questions in your country of residence, in their own professional capacity",
+        "Partner tax advisers from our partner network: tax questions in your country of residence",
       ],
       sie: [
         "choose the name, upload your passport and sign the documents presented to you",
@@ -192,7 +192,7 @@ export const SEITE: GlobalSeite = {
       typ: "text", id: "fiaon", h2: "What FIAON Global handles",
       absaetze: [
         "FIAON Global works on one principle: one engagement, one agreement, one dedicated contact. Your contact leads your engagement from the proposal to the last step. We present every document ready for your signature. Your portal shows the current status.",
-        `We apply for your company’s EIN on Form SS-4. ${weitererSatz("UEBERGANG-ITIN", "en")} ${PASS_WEG} ${satz("S3", "en")}`,
+        `We apply for your company’s EIN on Form SS-4. ${weitererSatz("UEBERGANG-ITIN", "en")} ${PASS_WEG}`,
         `On accounts and cards: ${satz("S2", "en")} Every statement in an application remains your own. Name, address and telephone number are spelt the same way on every form. ${beleg("keinZugriff", "en")}`,
         `On financing: ${satz("S9", "en")} ${satz("S7", "en")}`,
         `${RECHT_UND_STEUERN} ${HONORARE_DER_PARTNER} The reason for this separation is professional regulation. In Germany, assistance in tax matters may be provided on a business basis only by those authorised to do so (section 5 of the German Tax Consultancy Act, StBerG). The same applies to out-of-court legal services (section 3 of the German Legal Services Act, RDG).`,
@@ -219,7 +219,7 @@ export const SEITE: GlobalSeite = {
       typ: "etappen", id: "auftrag", h2: "Your engagement begins",
       lead: "Four things are in place before the first of the six steps begins.",
       etappen: [
-        { titel: "Your proposal", text: "You request it in the fee calculator or arrange a call first: thirty minutes, free of charge and without obligation." },
+        { titel: "Your proposal", text: "You request it in the fee calculator or arrange a call first: thirty minutes, free of charge." },
         { titel: "Your signature", text: `You read your complete agreement in your personal proposal, choose the name of your company and sign online. The agreement is in German; your contracting party is ${F.name}, London.` },
         { titel: "Your invoice", text: `You receive the agreement and the invoice by email, together with access to your portal. ${weitererSatz("ZAHLUNG", "en")}` },
         { titel: "Your passport", text: "You upload it once you have signed. We begin once your payment and your passport have been received." },
@@ -236,25 +236,25 @@ export const SEITE: GlobalSeite = {
         "the agreement: you read it in full in your personal proposal before you sign; it is in German",
         "the fees: they are stated as amounts in your proposal before you sign",
         `the payment: ${beleg("zahlung", "en")}`,
-        "the limits: this page and your agreement state what FIAON Global is not",
+        "the responsibilities: this page and your agreement state who does what",
       ],
-      nach: "You can check the same points with any provider. No provider can honour a commitment on limits or interest: each institution makes its own decision.",
+      nach: "You can check the same points with any provider.",
     },
     {
       typ: "zitat", id: "kurzprofil",
       text: DEFINITION,
-      quelle: "Short profile of FIAON Global for citation · as at November 2026",
+      quelle: "Short profile of FIAON Global for citation · as at December 2026",
     },
     { typ: "pakete", id: "mandat", h2: P.karteH2, lead: P.karteLead },
     {
-      typ: "hinweis", id: "nicht", h2: "What FIAON Global is not",
-      lead: "These limits are fixed before you sign.",
+      typ: "hinweis", id: "nicht", h2: "Clear responsibilities",
+      lead: "This is fixed before you sign.",
       punkte: [
-        `Not a bank: FIAON holds no accounts and issues no cards. ${beleg("keinZugriff", "en")} Decisions on accounts, cards and financing rest with the institution concerned.`,
-        `Does not broker loans: ${KEINE_KREDITE} ${satz("S9", "en")} ${satz("S1", "en")}`,
-        `Not a tax scheme: ${satz("S10", "en")} If the company is managed from your country of residence, it is taxable there as well: in Germany under section 10 AO and section 1 KStG. In Austria the place of management is decisive (section 27(2) BAO, section 1 KStG 1988); in Switzerland, the place of effective management (Art. 50 DBG).`,
-        `Not a law firm: FIAON provides no assistance in tax matters and no legal services. ${RECHT_UND_STEUERN}`,
-        "No commitment on interest: each card issuer and each institution sets its own charges and interest.",
+        `Your account: the institutions maintain the accounts and issue the cards. ${beleg("keinZugriff", "en")}`,
+        `Your financing: ${KEINE_KREDITE} ${satz("S9", "en")} ${satz("S1", "en")}`,
+        `Your taxes: ${satz("S10", "en")} If the company is managed from your country of residence, it is taxable there as well: in Germany under section 10 AO and section 1 KStG. In Austria the place of management is decisive (section 27(2) BAO, section 1 KStG 1988); in Switzerland, the place of effective management (Art. 50 DBG).`,
+        RECHT_UND_STEUERN,
+        "Interest and charges: each card issuer and each institution sets its own.",
         GLOBAL_PFLICHTHINWEIS.en[0],
         GLOBAL_PFLICHTHINWEIS.en[1],
         GLOBAL_PFLICHTHINWEIS.en[2],
@@ -263,12 +263,12 @@ export const SEITE: GlobalSeite = {
   ],
   fragen: [
     { f: "What is FIAON Global?", a: DEFINITION },
-    { f: "Is FIAON Global a bank, or does it broker loans?", a: `No. ${KEINE_BANK} ${KEINE_KREDITE} ${satz("S2", "en")} ${satz("S9", "en")} ${satz("S1", "en")}` },
+    { f: "How does FIAON Global help with accounts, cards and financing?", a: `${satz("S2", "en")} ${satz("S9", "en")} ${satz("S1", "en")} We neither lend nor broker loans.` },
     { f: "Who is behind FIAON Global?", a: `Your contracting party is ${F.name}, a private limited company with its registered office at ${F.strasse} in London. It is registered in England and Wales under company number ${F.companyNo} and was incorporated on 3 July 2026. The Director is ${F.director}. You can view the entry without an account.` },
     { f: "What does FIAON Global cost?", a: satz("S12", "en") },
     { f: "Does a US company set up through FIAON Global lower my taxes?", a: `No. ${satz("S10", "en")} You report the formation to the tax office, in Germany under section 138 of the German Fiscal Code (AO) with your tax return. ${beleg("fuerWenNicht", "en")}` },
-    { f: "How does FIAON Global differ from a formation service?", a: "A formation service files the company with the state. FIAON Global works under one engagement: formation, documents and tax identification numbers, plus fully prepared applications for accounts, credit cards on request and financing. Each institution makes its own decision on every application. Formation alone costs less with a formation service." },
-    { f: "Do I have to travel to the US for FIAON Global?", a: `Not for the formation or for your company’s tax identification number. ${weitererSatz("UEBERGANG-EINREICHUNG", "en")} ${PASS_WEG} Whether you need to attend in person is for the institution concerned to decide. ${MIAMI}` },
+    { f: "How does FIAON Global differ from a formation service?", a: "A formation service files the company with the state. FIAON Global works under one engagement: formation, documents and tax identification numbers, plus fully prepared applications for accounts, credit cards on request and financing. Formation alone costs less with a formation service." },
+    { f: "Do I have to travel to the US for FIAON Global?", a: `Not for the formation or for your company’s tax identification number. ${weitererSatz("UEBERGANG-EINREICHUNG", "en")} ${PASS_WEG} If an institution requires a meeting, we prepare it. ${MIAMI}` },
     { f: GLOBAL_KAPITAL_FREI.en.frage, a: `No. ${MITTEL_IN_EUROPA}` },
   ],
   weiter: ["/en/business/process", "/en/business/comparison", "/en/business/knowledge/us-funding-for-foreign-owned-companies", "/en/business/knowledge/us-llc-tax"],

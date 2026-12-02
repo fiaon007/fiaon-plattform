@@ -110,7 +110,7 @@ export const FACH_STRATEGIE_KAPITEL: FachKapitel[] = [
         absaetze: [
           "Dun & Bradstreet vergibt die D-U-N-S-Nummer, eine neunstellige Kennung für Ihr Unternehmen. Die Vergabe ist kostenlos; kostenpflichtige Zusatzpakete, die im Antragsweg angeboten werden, sind dafür nicht nötig. Viele Lieferanten, Plattformen und Geschäftspartner nutzen die Nummer, um Ihre Firma eindeutig zu identifizieren.",
           "Der Paydex von Dun & Bradstreet bildet ab, wie pünktlich Ihre Firma ihre Lieferanten bezahlt, auf einer Skala bis 100. Ein Wert von 80 steht für Zahlung zum vereinbarten Termin, höhere Werte für Zahlung vor Fälligkeit, niedrigere für Verzug. Der Wert entsteht erst, wenn mehrere Zahlungserfahrungen gemeldet sind, und er gewichtet nach Rechnungsbetrag.",
-          "Experian Business und Equifax Business führen eigene Kennzahlen, die neben dem Zahlungsverhalten auch Firmenalter, Branche, öffentliche Einträge und die Auslastung von Kreditkonten berücksichtigen. Welche Kennzahl ein Geldgeber heranzieht, entscheidet er selbst.",
+          "Experian Business und Equifax Business führen eigene Kennzahlen, die neben dem Zahlungsverhalten auch Firmenalter, Branche, öffentliche Einträge und die Auslastung von Kreditkonten berücksichtigen.",
         ],
       },
       {
@@ -244,7 +244,7 @@ export const FACH_STRATEGIE_KAPITEL: FachKapitel[] = [
         titel: "Das Prinzip",
         absaetze: [
           "Die Kartenleiter beschreibt einen Weg in Stufen: zuerst eine Karte, die mit wenig Vorgeschichte erreichbar ist, dann — nach einigen Monaten sauberer Nutzung — die nächste Stufe mit höherem Rahmen oder besseren Konditionen. Jede Stufe liefert Daten, auf die sich die nächste Entscheidung stützen kann.",
-          "Über jede Karte und jeden Rahmen entscheidet allein der Herausgeber. Er prüft Firmenprofil, Bankumsätze, Angaben zum Inhaber und häufig dessen persönliche Kredithistorie. Die Kartenleiter ist deshalb kein Automatismus, sondern eine Ordnung, die Ihre Ausgangslage Schritt für Schritt belastbarer macht. FIAON bereitet die Anträge jeder Stufe mit Ihnen vor; die Entscheidung trifft das Institut.",
+          "Jeder Herausgeber prüft Firmenprofil, Bankumsätze, Angaben zum Inhaber und häufig dessen persönliche Kredithistorie. Die Kartenleiter ist deshalb kein Automatismus, sondern eine Ordnung, die Ihre Ausgangslage Schritt für Schritt belastbarer macht. FIAON bereitet die Anträge jeder Stufe vollständig mit Ihnen vor.",
         ],
       },
       {
@@ -758,7 +758,7 @@ export const FACH_STRATEGIE_KAPITEL: FachKapitel[] = [
       {
         titel: "Die Wege im Überblick",
         absaetze: [
-          "Die folgenden Wege unterscheiden sich in Kosten, Tempo und Voraussetzungen. Über jede Finanzierung entscheidet der jeweilige Geldgeber nach seinen eigenen Kriterien.",
+          "Die folgenden Wege unterscheiden sich in Kosten, Tempo und Voraussetzungen.",
         ],
         liste: [
           "Eigenmittel und einbehaltene Gewinne: am günstigsten und ohne Auflagen, aber begrenzt",

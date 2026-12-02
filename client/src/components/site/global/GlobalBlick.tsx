@@ -17,8 +17,11 @@ export interface GlobalBlickPunkt { frage: string; antwort: string }
 export interface GlobalBlickRahmen { titel: string; wert: string; satz: string }
 
 export default function GlobalBlick({ titel, punkte, rahmen, ebene = "h2", titelId = "vk-blick-titel" }: {
-  /** „Auf einen Blick“ — die sichtbare Überschrift des Kastens. */
-  titel: string;
+  /**
+   * „Auf einen Blick“ — die sichtbare Überschrift des Kastens. Ohne Titel (E-542, 02.12.2026: Startseite) trägt der Abschnitt
+   * selbst die Überschrift mit der Kennung `titelId`; der Kasten zeigt dann nur die Fragen und Antworten.
+   */
+  titel?: string;
   /** Die vier Fragen mit ihren festen Antworten. */
   punkte: readonly GlobalBlickPunkt[];
   /** Die Spanne des Kapitalrahmens mit ihrem Satz — nur dort, wo sie nicht schon im selben Blick steht (Regler). */
@@ -29,8 +32,8 @@ export default function GlobalBlick({ titel, punkte, rahmen, ebene = "h2", titel
 }) {
   const Titel = ebene;
   return (
-    <div className="vk-blick">
-      <Titel className="vk-blick-titel" id={titelId}>{titel}</Titel>
+    <div className={`vk-blick${titel ? "" : " ohne-titel"}`}>
+      {titel && <Titel className="vk-blick-titel" id={titelId}>{titel}</Titel>}
       <dl className="vk-blick-liste">
         {punkte.map((p, i) => (
           <div key={p.frage} style={{ ["--i" as string]: String(i) }}>

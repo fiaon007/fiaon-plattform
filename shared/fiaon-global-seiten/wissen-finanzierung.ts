@@ -35,7 +35,7 @@ import type { GlobalQuelle, GlobalSeite } from "./typen";
 /** Tag der Erstveröffentlichung (E-416). */
 const ERSCHIENEN = "2026-10-20";
 /** Tag der letzten inhaltlichen Änderung (E-510, Sprachleitfaden). */
-const S = "2026-11-13";
+const S = "2026-12-02";
 const P = EIN_PRODUKT.de;
 /** Schritt 5 der festen Erzählung (Leitfaden 2.2, Fassung „heute“) — wortgleich aus der einen Quelle. */
 const FINANZIERUNG = SECHS_SCHRITTE.de.find((x) => x.nr === 5)!;
@@ -93,10 +93,10 @@ export const WISSEN_FINANZIERUNG: GlobalSeite[] = [
       ["Agent-Adresse", "Gehört der Gesellschaft und steht im Register des Bundesstaats"],
       ["Postannahmestelle", "In den Postdaten als CMRA markiert; braucht PS Form 1583"],
       ["Telefon", "Mobilfunknummer mit Vertrag, auf Ihren Namen"],
-      ["Wer entscheidet", "Das jeweilige Institut, über jeden Antrag"],
+      ["Unser Teil", "Anschrift und Telefonnummer in jedem Antrag gleich"],
       ["Mit FIAON Global", "Wir prüfen die US-Anschrift vor dem ersten Antrag"],
     ],
-    kurz: "US-Institute gleichen US-Adresse und Telefonnummer mit Postdaten und Mobilfunkdaten ab. Eine Postannahmestelle (CMRA) ist in den Postdaten markiert, eine Gewerbeadresse als Gewerbe. Geeignet ist eine Mobilfunknummer mit Vertrag auf Ihren Namen, mit derselben Anschrift wie beim Institut. Eine Anschrift, die in jedem Antrag gleich bleibt, vermeidet eine häufige Ursache für Sperren. Über jeden Antrag entscheidet das Institut.",
+    kurz: "US-Institute gleichen US-Adresse und Telefonnummer mit Postdaten und Mobilfunkdaten ab. Eine Postannahmestelle (CMRA) ist in den Postdaten markiert, eine Gewerbeadresse als Gewerbe. Geeignet ist eine Mobilfunknummer mit Vertrag auf Ihren Namen, mit derselben Anschrift wie beim Institut. Eine Anschrift, die in jedem Antrag gleich bleibt, vermeidet eine häufige Ursache für Sperren.",
     bloecke: [
       {
         typ: "text", id: "arten", h2: "Drei Arten von Anschrift",
@@ -149,7 +149,7 @@ export const WISSEN_FINANZIERUNG: GlobalSeite[] = [
         ],
         punkte: [
           `${TEIL.ihrTeil}: Sie wählen die Anschrift und stellen jeden Antrag selbst.`,
-          `${TEIL.bedingung}: Ob eine Anschrift angenommen wird, entscheidet das jeweilige Institut.`,
+          `${TEIL.bedingung}: Dieselbe Anschrift und Telefonnummer in jedem Antrag vermeiden Rückfragen.`,
         ],
       },
       { typ: "paket", id: "mandat", h2: "Die US-Präsenz in Ihrem Mandat", lead: P.karteLead, paket: "global_banking" },
@@ -165,7 +165,7 @@ export const WISSEN_FINANZIERUNG: GlobalSeite[] = [
     fragen: [
       { f: "Kann ich die Adresse meines Registered Agent bei der Bank angeben?", a: "Die Adresse des Registered Agent steht für die Gesellschaft im Register. Eine Anschrift Ihrer Person ist sie nicht. Viele Institute lehnen sie für Konto- und Kartenanträge ab." },
       { f: "Was ist eine CMRA?", a: "Eine CMRA (Commercial Mail Receiving Agency) ist ein Dienst, der gewerblich Post für andere annimmt. Er braucht von jedem Kunden das Formular PS Form 1583. In den Postdaten ist er als CMRA markiert." },
-      { f: "Warum wird meine US-Telefonnummer nicht akzeptiert?", a: "Häufige Gründe sind eine Internetnummer (VoIP), eine Prepaid-Nummer ohne Namen oder eine Anschrift, die von Ihren Angaben beim Institut abweicht. Eine Mobilfunknummer mit Vertrag auf Ihren Namen behebt das meist. Es entscheidet das Institut." },
+      { f: "Warum wird meine US-Telefonnummer nicht akzeptiert?", a: "Häufige Gründe sind eine Internetnummer (VoIP), eine Prepaid-Nummer ohne Namen oder eine Anschrift, die von Ihren Angaben beim Institut abweicht. Eine Mobilfunknummer mit Vertrag auf Ihren Namen behebt das meist." },
       { f: "Darf ich eine US-Postadresse angeben, obwohl ich in Europa wohne?", a: "Viele Institute erlauben das, wenn Sie sie als Postadresse benennen und Ihre Wohnadresse wahrheitsgemäß angeben. Wer eine Postadresse als Wohnung angibt, macht eine Falschangabe." },
     ],
     paket: "global_banking",
@@ -200,10 +200,10 @@ export const WISSEN_FINANZIERUNG: GlobalSeite[] = [
       ["Reserven", "Mehrere Monatsraten, oft auch auf Konten im Ausland"],
       ["Abschluss", "Häufig per notarieller Vollmacht oder Online-Notar"],
       ["Verkauf", "Der Käufer behält einen Teil für die US-Steuer ein (FIRPTA)"],
-      ["Wer entscheidet", "Der Kreditgeber, über Kredit, Höhe und Zins"],
+      ["Wer prüft", "der Kreditgeber: Unterlagen, Objekt und Herkunft der Mittel"],
       ["Mit FIAON Global", "Wir gründen die Gesellschaft und stellen ihre Unterlagen zusammen"],
     ],
-    kurz: "Ausländer finanzieren eine US-Immobilie zur Vermietung meist über eine Mietdeckungs-Finanzierung (DSCR): Der Kreditgeber prüft, ob die Miete die Rate deckt. Laut Marktangaben 2026 erwartet er rund 20 bis 35 Prozent Eigenkapital aus eigenen, belegten Mitteln und Reserven in Höhe mehrerer Monatsraten. Käufer ist meist eine US-LLC; der Inhaber haftet persönlich. Beim späteren Verkauf behält der Käufer einen Teil des Kaufpreises für die US-Steuer ein. Über den Kredit entscheidet der Kreditgeber.",
+    kurz: "Ausländer finanzieren eine US-Immobilie zur Vermietung meist über eine Mietdeckungs-Finanzierung (DSCR): Der Kreditgeber prüft, ob die Miete die Rate deckt. Laut Marktangaben 2026 erwartet er rund 20 bis 35 Prozent Eigenkapital aus eigenen, belegten Mitteln und Reserven in Höhe mehrerer Monatsraten. Käufer ist meist eine US-LLC; der Inhaber haftet persönlich. Beim späteren Verkauf behält der Käufer einen Teil des Kaufpreises für die US-Steuer ein.",
     bloecke: [
       {
         typ: "text", id: "dscr", h2: "Mietdeckung statt Einkommen",
@@ -225,7 +225,7 @@ export const WISSEN_FINANZIERUNG: GlobalSeite[] = [
           ["Kreditgröße", "ca. 100.000 US-Dollar – 5 Mio. US-Dollar"],
           ["Dauer", "21 – 45 Tage ab vollständigem Antrag"],
         ],
-        fuss: ["Marktangaben, keine Zusage. Über Kredit, Höhe und Zins entscheidet allein der Kreditgeber."],
+        fuss: ["Marktangaben, Stand Oktober 2026."],
       },
       {
         typ: "etappen", id: "weg", h2: "Der Ablauf in sechs Schritten",
@@ -233,7 +233,7 @@ export const WISSEN_FINANZIERUNG: GlobalSeite[] = [
           { titel: "Gesellschaft", text: "Eine US-LLC mit EIN, der Steuernummer der Gesellschaft, hält das Objekt. Als Inhaber haften Sie persönlich für den Kredit." },
           { titel: "Eigenkapital belegen", text: "Anzahlung, Nebenkosten und Reserven liegen nachweisbar auf eigenen Konten. Kredite Dritter als Anzahlung lehnen Kreditgeber in der Regel ab." },
           { titel: "Objekt und Mietgutachten", text: "Der Gutachter schätzt Wert und Marktmiete. Daraus ergibt sich die Mietdeckung." },
-          { titel: "Entscheidung des Kreditgebers", text: "Der Kreditgeber prüft Unterlagen, Objekt und Herkunft der Mittel. Danach entscheidet er über den Kredit." },
+          { titel: "Beim Kreditgeber", text: "Der Kreditgeber prüft Unterlagen, Objekt und Herkunft der Mittel." },
           { titel: "Abschluss", text: "Der Abschluss erfolgt häufig per notarieller Vollmacht oder Online-Notar. Die Zahlung läuft über das Treuhandkonto der Title Company." },
           { titel: "Verwaltung", text: "Eine örtliche Hausverwaltung vermietet und betreut das Objekt. Die Miete geht auf das Konto der Gesellschaft." },
         ],
@@ -256,11 +256,11 @@ export const WISSEN_FINANZIERUNG: GlobalSeite[] = [
       {
         typ: "text", id: "fiaon", h2: FIAON_H2,
         absaetze: [
-          "Wir gründen die Gesellschaft, die das Objekt hält, und beantragen ihre EIN. Den Kontoantrag bereiten wir vollständig vor und stellen die Unterlagen zusammen, die Kreditgeber verlangen. Steuerfragen zu Struktur, Mieteinnahmen und Verkauf liegen bei Partner-Steuerberatern; sie arbeiten in eigener Verantwortung. Diese Fragen gehören vor den Kauf.",
+          "Wir gründen die Gesellschaft, die das Objekt hält, und beantragen ihre EIN. Den Kontoantrag bereiten wir vollständig vor und stellen die Unterlagen zusammen, die Kreditgeber verlangen. Steuerfragen zu Struktur, Mieteinnahmen und Verkauf liegen bei Partner-Steuerberatern mit eigener Zulassung. Diese Fragen gehören vor den Kauf.",
         ],
         punkte: [
           `${TEIL.ihrTeil}: Konto- und Kreditantrag stellen Sie selbst; den Darlehensvertrag schließt Ihre Gesellschaft im eigenen Namen.`,
-          `${TEIL.bedingung}: ${ROLLE} Über die Objektfinanzierung entscheidet der Kreditgeber.`,
+          `${TEIL.bedingung}: ${ROLLE}`,
         ],
       },
       { typ: "paket", id: "mandat", h2: "Die Gesellschaft für Ihr Objekt", lead: P.karteLead, paket: "global_kapital" },
@@ -269,7 +269,7 @@ export const WISSEN_FINANZIERUNG: GlobalSeite[] = [
         punkte: [
           "Beim Verkauf behält der Käufer nach FIRPTA in der Regel 15 Prozent des Kaufpreises für die US-Steuer ein. Bei selbst genutzten Objekten bis 1 Mio. US-Dollar ist es teils weniger. Zu viel Einbehaltenes fordern Sie mit der US-Steuererklärung zurück.",
           "Hält eine Person das Objekt direkt, kann in den USA Erbschaftsteuer anfallen. Die Struktur ist vor dem Kauf steuerlich zu klären.",
-          "Marktzahlen sind keine Zusage. Über Kredit, Höhe und Zins entscheidet allein der Kreditgeber.",
+          "Die Marktzahlen geben den Stand Oktober 2026 wieder.",
           GLOBAL_PFLICHTHINWEIS.de[0],
         ],
       },
@@ -304,7 +304,7 @@ export const WISSEN_FINANZIERUNG: GlobalSeite[] = [
     lead: "Einer US-Gesellschaft stehen in den USA sechs Finanzierungswege offen. Jeder beruht auf einer anderen Grundlage: auf Ihrer Person, auf dem Guthaben, auf dem Umsatz oder auf einer Sicherheit. Manche Wege kommen nach Tagen in Betracht, andere erst nach Jahren. Dieser Beitrag ordnet sie nach Grundlage und Zeitrahmen, damit Sie die Reihenfolge planen können.",
     ziffern: [
       { wert: "6 Wege", label: "von der Karte bis zur Objektfinanzierung" },
-      { wert: "1 Regel", label: "über jeden Kredit entscheidet das Institut" },
+      { wert: "4 Grundlagen", label: "Person, Guthaben, Umsatz oder Sicherheit" },
     ],
     blick: [
       ["Früh und klein", "Persönliche Karten, Lieferantenkonten"],
@@ -312,16 +312,16 @@ export const WISSEN_FINANZIERUNG: GlobalSeite[] = [
       ["Nach Umsatz", "Kredite von Zahlungsplattformen"],
       ["Nach Geschäftsjahren", "Kreditlinie der Bank, meist nach zwei Jahren"],
       ["Gegen Sicherheit", "Einlage, Haftung der Muttergesellschaft, Immobilie"],
-      ["Wer entscheidet", "Das jeweilige Institut, über jeden Antrag"],
+      ["Ihre Wahl", "Der Weg, der Zeitpunkt und Ihr Kapitalrahmen"],
       ["Mit FIAON Global", "Anträge und Unterlagen vollständig vorbereitet"],
     ],
-    kurz: "Einer US-Gesellschaft stehen sechs Finanzierungswege offen: persönliche Karten, Lieferantenkonten mit Zahlungsziel, Firmenkarten nach Guthaben, Plattformkredite nach Umsatz, die Kreditlinie der Bank und Finanzierung gegen Sicherheit. Karten und Lieferantenkonten decken laufende Ausgaben. Größere Beträge setzen Umsatz, Geschäftsjahre oder eine Sicherheit voraus, etwa eine Einlage, die Haftung der Muttergesellschaft oder eine Immobilie. Über jeden Kredit entscheidet das Institut.",
+    kurz: "Einer US-Gesellschaft stehen sechs Finanzierungswege offen: persönliche Karten, Lieferantenkonten mit Zahlungsziel, Firmenkarten nach Guthaben, Plattformkredite nach Umsatz, die Kreditlinie der Bank und Finanzierung gegen Sicherheit. Karten und Lieferantenkonten decken laufende Ausgaben. Größere Beträge setzen Umsatz, Geschäftsjahre oder eine Sicherheit voraus, etwa eine Einlage, die Haftung der Muttergesellschaft oder eine Immobilie.",
     bloecke: [
       {
         typ: "tabelle", id: "uebersicht", h2: "Die sechs Wege im Überblick",
         kopf: ["Weg", "Grundlage", "Üblicher Zeitrahmen", "Größenordnung"],
         zeilen: [
-          ["Persönliche Karten", "Ihre persönliche Akte unter der Steuernummer ITIN oder der Sozialversicherungsnummer SSN", "Tage nach der Entscheidung des Herausgebers", "klein; steigt mit der Zahlungshistorie"],
+          ["Persönliche Karten", "Ihre persönliche Akte unter der Steuernummer ITIN oder der Sozialversicherungsnummer SSN", "Tage nach der Zusage des Herausgebers", "klein; steigt mit der Zahlungshistorie"],
           ["Lieferantenkonten (Net 30)", "Firmenakte, D-U-N-S-Nummer", "Wochen", "klein bis mittel"],
           ["Firmenkarten nach Guthaben", "Kontostand der Gesellschaft", "Tage", "folgt dem Guthaben"],
           ["Plattformkredite nach Umsatz", "Umsatz über eine Zahlungsplattform", "Tage", "folgt dem Umsatz"],
@@ -336,8 +336,8 @@ export const WISSEN_FINANZIERUNG: GlobalSeite[] = [
           { titel: "Gesellschaft und Konto", text: "Am Anfang stehen die LLC, ihre Steuernummer (EIN) und das Geschäftskonto. Firmenkarten und Zahlungsplattformen setzen ein Konto voraus." },
           { titel: "Stammdaten und D-U-N-S", text: "Name, Anschrift und Telefonnummer sind in jeder Unterlage gleich. Die Wirtschaftsauskunftei vergibt der Gesellschaft ihre Kennziffer, die D-U-N-S-Nummer." },
           { titel: "Lieferantenkonten", text: "Die Gesellschaft nutzt erste Konten mit Zahlungsziel und zahlt vor Fälligkeit. Aus diesen Zahlungen entsteht ihre Firmenbonität." },
-          { titel: "Firmenkarten", text: "Zuerst kommen Firmenkarten in Betracht, deren Rahmen dem Guthaben folgt. Später folgen Karten mit persönlicher Haftung des Inhabers. Über jede Karte entscheidet der Herausgeber." },
-          { titel: "Umsatz nachweisen", text: "US-Umsatz ist die Voraussetzung für Plattformkredite. Er ist auch die Grundlage jeder Entscheidung einer Bank." },
+          { titel: "Firmenkarten", text: "Zuerst kommen Firmenkarten in Betracht, deren Rahmen dem Guthaben folgt. Später folgen Karten mit persönlicher Haftung des Inhabers." },
+          { titel: "Umsatz nachweisen", text: "US-Umsatz ist die Voraussetzung für Plattformkredite. Auch Banken beziehen ihn in ihre Prüfung ein." },
           { titel: "Bank und Sicherheiten", text: "Für große Beträge kommen drei Wege in Betracht: die Kreditlinie der Bank, die Haftung der Muttergesellschaft und die Objektfinanzierung." },
         ],
       },
@@ -359,7 +359,7 @@ export const WISSEN_FINANZIERUNG: GlobalSeite[] = [
         typ: "text", id: "fiaon", h2: FIAON_H2,
         absaetze: [
           "Wir gründen Ihre Gesellschaft, halten ihre Stammdaten einheitlich und stellen ihre Unterlagen vollständig zusammen. Konto- und Kartenanträge bereiten wir vollständig vor; Sie stellen sie selbst.",
-          `${FINANZIERUNG.satz} ${satz("S9")}`,
+          FINANZIERUNG.satz,
         ],
         punkte: [
           `${TEIL.bedingung}: ${INSTITUT} ${ROLLE}`,
@@ -371,16 +371,15 @@ export const WISSEN_FINANZIERUNG: GlobalSeite[] = [
         typ: "hinweis", id: "wissen", h2: "Was Sie wissen müssen",
         punkte: [
           GLOBAL_PFLICHTHINWEIS.de[2],
-          "Einen bestimmten Rahmen oder Zins kann kein Anbieter zusagen.",
           GLOBAL_PFLICHTHINWEIS.de[1],
         ],
       },
     ],
     fragen: [
-      { f: "Welche Finanzierung steht einer neuen US-Gesellschaft zuerst offen?", a: "Zuerst kommen Firmenkarten in Betracht, deren Rahmen dem Guthaben folgt, und Lieferantenkonten mit Zahlungsziel. Kreditlinien der Bank setzen meist Geschäftsjahre, Umsatz oder eine Sicherheit voraus. Über jeden Antrag entscheidet das Institut." },
+      { f: "Welche Finanzierung steht einer neuen US-Gesellschaft zuerst offen?", a: "Zuerst kommen Firmenkarten in Betracht, deren Rahmen dem Guthaben folgt, und Lieferantenkonten mit Zahlungsziel. Kreditlinien der Bank setzen meist Geschäftsjahre, Umsatz oder eine Sicherheit voraus." },
       { f: "Bekommt eine LLC aus Europa einen SBA-Kredit?", a: "Nein. Seit dem 1. März 2026 müssen alle direkten und indirekten Eigentümer US-Staatsbürger oder US-Staatsangehörige mit Hauptwohnsitz in den USA sein (SBA Procedural Notice 5000-876626). Auch eine Green Card genügt nicht." },
-      { f: "Kann eine Muttergesellschaft in Europa für den Kredit der US-Gesellschaft haften?", a: "Ja, das ist ein üblicher Weg zu einer Kreditlinie der Bank. Die Bank prüft dann vor allem die Bilanz der Muttergesellschaft und entscheidet über den Antrag." },
-      { f: "Beschafft FIAON den Kredit für meine US-Gesellschaft?", a: `Nein. ${ROLLE} Wir bereiten die Anträge vollständig vor und begleiten Ihre Gesellschaft bis zur Entscheidung. Den Antrag stellt Ihre Gesellschaft; es entscheidet das finanzierende Institut.` },
+      { f: "Kann eine Muttergesellschaft in Europa für den Kredit der US-Gesellschaft haften?", a: "Ja, das ist ein üblicher Weg zu einer Kreditlinie der Bank. Die Bank prüft dann vor allem die Bilanz der Muttergesellschaft." },
+      { f: "Wie begleitet FIAON die Finanzierung?", a: `Wir bereiten die Anträge vollständig vor und begleiten Ihre Gesellschaft auf dem Weg zur Finanzierung. Den Antrag stellt Ihre Gesellschaft selbst; Kredite vergeben und vermitteln wir nicht.` },
     ],
     paket: "global_kapital",
     weiter: ["/business/wissen/business-credit-usa", "/business/wissen/us-firmenkarte-beantragen", "/business/wissen/us-funding", "/business/firmenkarten-kapital"],

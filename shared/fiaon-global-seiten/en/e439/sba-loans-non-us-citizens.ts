@@ -81,7 +81,7 @@ export const SEITE: GlobalSeite = {
     titel: "SBA loan as a non-US citizen: the 2026 rule — FIAON Global",
     beschreibung: "SBA loan as a non-US citizen: since 1 March 2026, 7(a) and 504 loans go only to US owners living in the US. The rule and the alternatives, with sources.",
   },
-  stand: "2026-11-13",
+  stand: "2026-12-02",
   erschienen: S,
   kennung: "FG · 44",
   auge: "Knowledge · Financing",
@@ -99,10 +99,10 @@ export const SEITE: GlobalSeite = {
     ["Eligible", "Only US citizens and US nationals with principal residence in the US"],
     ["Excluded", "Residence abroad, green card, visa, foreign parent company"],
     ["What remains", "Business credit, business credit cards, bank loan against collateral, equity, home bank"],
-    ["Who decides", "On every loan, the institution concerned"],
-    ["With FIAON Global", "Every application prepared in full, support through to the lender’s decision"],
+    ["Who reviews", "the institution concerned, every loan application"],
+    ["With FIAON Global", "Every application prepared in full, support on the way to financing"],
   ],
-  kurz: "No. An SBA loan as a non-US citizen has been ruled out since 1 March 2026. Under 7(a) and 504, 100 per cent of the direct and indirect owners must be US citizens or US nationals with their principal residence in the US. Source: SBA Procedural Notice 5000-876626, part of SOP 50 10 8.1 since 1 October 2026. What remains is business credit, a bank loan against collateral and equity. The institution decides on every loan.",
+  kurz: "No. An SBA loan as a non-US citizen has been ruled out since 1 March 2026. Under 7(a) and 504, 100 per cent of the direct and indirect owners must be US citizens or US nationals with their principal residence in the US. Source: SBA Procedural Notice 5000-876626, part of SOP 50 10 8.1 since 1 October 2026. What remains is business credit, a bank loan against collateral and equity.",
   bloecke: [
     {
       typ: "text", id: "regel", h2: "SBA loans for non-US citizens: the rule",
@@ -162,7 +162,7 @@ export const SEITE: GlobalSeite = {
     },
     {
       typ: "karten", id: "wege", h2: "Financing routes without the SBA", spalten: 3,
-      lead: "A US loan for a foreign-owned company remains possible after March 2026, but not through the SBA. Each of the six routes rests on a different basis. Decisions on cards and loans rest with the institution concerned.",
+      lead: "A US loan for a foreign-owned company remains possible after March 2026, but not through the SBA. Each of the six routes rests on a different basis.",
       karten: [
         { tag: "Business credit", titel: "Business credit: the company's credit profile", text: "The basis is a D-U-N-S Number from the business credit bureau and first supplier accounts with payment terms. If the company pays early, a credit profile of its own emerges, which lenders can assess.", pfad: "/en/business/knowledge/us-business-credit" },
         { tag: "Business credit cards", titel: "Card limits based on account balance", text: "Some issuers set the card limit by reference to the company's account balance. As a rule they require the owner's personal guarantee. Each issuer sets its own terms.", pfad: "/en/business/knowledge/us-business-credit-card" },
@@ -197,27 +197,27 @@ export const SEITE: GlobalSeite = {
       typ: "text", id: "vorsicht", h2: "Substitutes for the SBA loan",
       absaetze: [
         "Some providers hold out capital without any review by an institution, often with promised limits and card applications in series. On 17 November 2025, the US Federal Trade Commission (FTC) announced one such case. The provider Seek Capital and its chief executive have been permanently banned from the business financing industry to settle the FTC's allegations. According to the FTC, the company had advertised special relationships with lenders and favourable terms. It then charged business owners thousands of dollars merely to open credit cards. This cost those affected millions and damaged their creditworthiness.",
-        "Four requirements for every provider follow from this. It states fees and services in writing in advance. It claims no relationship with lenders that does not exist and commits to no limit. It explains how each application affects the credit file.",
+        "Four requirements for every provider follow from this. It states fees and services in writing in advance. It prepares every application in full and claims no relationship with lenders that does not exist. It explains how each application affects the credit file.",
       ],
     },
     {
       typ: "text", id: "fiaon", h2: "What FIAON Global handles",
       absaetze: [
         "Owners whose principal residence is outside the United States are excluded from SBA loans. We form your US company and apply for the EIN and, following our ITIN check, the ITIN. We prepare account and card applications in full; you submit them yourself.",
-        `${FINANZIERUNG.satz} ${satz("S9", "en")}`,
+        FINANZIERUNG.satz,
       ],
       punkte: [
         `${TEIL.ihrTeil}: ${FINANZIERUNG.ihrTeil}`,
-        "Tax: tax questions on contributions, shareholder loans and structure rest with partner tax advisers, who act in their own professional capacity.",
+        "Tax: questions on contributions, shareholder loans and structure rest with independently licensed partner tax advisers.",
         `${TEIL.bedingung}: ${ROLLE}`,
         P.geldZurueck,
       ],
     },
-    { typ: "paket", id: "mandat", h2: P.karteH2, lead: `${P.karteLead} ${satz("S9", "en")}`, paket: "global_kapital" },
+    { typ: "paket", id: "mandat", h2: P.karteH2, lead: P.karteLead, paket: "global_kapital" },
     {
       typ: "hinweis", id: "wissen", h2: "What you need to know",
       punkte: [
-        `${satz("S8", "en")} FIAON makes no commitment on any limit.`,
+        satz("S8", "en"),
         "Whether the SBA rule will stand remains a political question. What counts is the version in force on the day of your application. The lender checks that version.",
         "An ownership structure that exists only on paper, such as a US citizen acting as a nominee owner, would be a false statement. 18 U.S.C. § 1014 makes knowingly false statements in loan applications a crime, including those made to institutions with FDIC deposit insurance.",
         KAPITAL_FREI,
@@ -234,7 +234,7 @@ export const SEITE: GlobalSeite = {
     { f: "Does an E-2 visa with a home in Miami help?", a: "No, not for the SBA loan. Visa holders are expressly listed as ineligible persons, even if they live in the US. The E-2 visa can matter for your work in the US. It does not change the SBA's ownership rule. Whether it is an option for you is for immigration lawyers to assess case by case." },
     { f: "Is it enough if a US partner holds the majority?", a: "No. The rule requires 100 per cent; a single ineligible owner excludes the company. It becomes eligible only once that person has fully divested the stake before the SBA loan number is assigned. An owner on paper only would be a false statement." },
     { f: "Did the GAO decision repeal the rule?", a: "No. On 1 July 2026, the US Government Accountability Office (GAO) found that the notices are a rule within the meaning of the Congressional Review Act. The SBA should have submitted them to Congress. No repeal is apparent as at 27 October 2026. Since 1 October 2026, the rule has been part of SOP 50 10 8.1, the current version of the procedures." },
-    { f: "What financing remains for my US LLC instead?", a: "In the US, what remains is business credit with a D-U-N-S Number and supplier accounts, business credit cards and a bank loan against collateral. From Europe, equity and loans from your home bank may be added. Collateral may be a deposit, liability assumed by the parent company, or a property. Decisions on cards and loans rest with the institution concerned." },
+    { f: "What financing remains for my US LLC instead?", a: "In the US, what remains is business credit with a D-U-N-S Number and supplier accounts, business credit cards and a bank loan against collateral. From Europe, equity and loans from your home bank may be added. Collateral may be a deposit, liability assumed by the parent company, or a property." },
   ],
   paket: "global_kapital",
   weiter: ["/en/business/knowledge/us-financing-routes", "/en/business/knowledge/us-business-credit", "/en/business/knowledge/us-funding-for-foreign-owned-companies", "/en/business/knowledge/e2-visa-own-us-company"],

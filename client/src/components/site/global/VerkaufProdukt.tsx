@@ -9,7 +9,9 @@
 // shared/fiaon-global-saetze.ts):
 //   VerkaufProdukt   das Leistungsverzeichnis — acht Bereiche, römisch gezählt, an Haarlinien; ein Bereich klappt auf.
 //                    Daneben die Urkunde mit dem Honorar zum Auftrag. Beim Hineinscrollen zeichnen sich die Linien, die
-//                    Zeilen gleiten nacheinander hoch (einmal).
+//                    Zeilen gleiten nacheinander hoch (einmal). Seit E-542 (01.12.2026) der zweite Akt der Startseite: Das
+//                    Bild ist die gläserne Urkunde aus dem Hero, die sich zum Mandat wendet (Eigenschaft `bild`), die Sätze
+//                    zum Honorar stehen daneben ohne zweiten Betrag (eine Urkunde je Seite).
 //   VerkaufGarantie  „Wenn die Finanzierung ausbleibt“: der Name als Überschrift, die Kurz-Form mit Fristbeginn, die drei
 //                    Zeilen der Mittel-Form an Linien, darunter der Satz zu Ziffer 4 und zum Institut.
 //   VerkaufRolle     „Was FIAON ist — und was nicht“: vier Abgrenzungen an Linien.
@@ -78,20 +80,30 @@ export function useKinderEinmalSichtbar(ref: RefObject<HTMLElement | null>, rand
   }, [ref, rand]);
 }
 
-export function VerkaufProdukt({ sprache, onKonfigurator }: { sprache: VerkaufSprache; onKonfigurator: () => void }) {
-  const T = VERKAUF_TEXTE[sprache].produkt;
+/**
+ * E-542 (01.12.2026): Der Abschnitt „Ein Mandat“ ist der zweite Akt der Startseite und steht direkt hinter dem Hero. Sein Bild
+ * ist die gläserne Urkunde aus dem Hero, die sich zum Mandat wendet (`bild`, aus ueberfahrt/UrkundenWende.tsx — als Eigenschaft,
+ * damit die Unterseiten, die von hier nur die Karte laden, den Überfahrt-Kern nicht mitladen). Auf ihrer Rückseite steht das
+ * Honorar; die frühere Papier-Urkunde mit dem zweiten Betrag ist darin aufgegangen (eine Urkunde je Seite). Ihre Sätze stehen
+ * daneben weiter sichtbar: Name, Satz zum Honorar, der Knopf, das Kleingedruckte und die Mikrozeile der früheren Bühne.
+ * `tipp` ist die abgenommene Tipp-Zeile (E-442) unter der Überschrift — auf /business/privatpersonen ohne.
+ */
+export function VerkaufProdukt({ sprache, onKonfigurator, bild, tipp }: { sprache: VerkaufSprache; onKonfigurator: () => void; bild?: ReactNode; tipp?: ReactNode }) {
+  const V = VERKAUF_TEXTE[sprache];
+  const T = V.produkt;
   const ref = useRef<HTMLElement>(null);
   const liste = useRef<HTMLOListElement>(null);
   useEinmalSichtbar(ref, 0, "0px 0px -20% 0px");
   useKinderEinmalSichtbar(liste);
   const [offen, setOffen] = useState<number | null>(0);
   return (
-    <section className="fg-sek vk-produkt" id="produkt" ref={ref} aria-labelledby="vk-produkt-titel" style={{ scrollMarginTop: 72 }}>
+    <section className={`fg-sek vk-produkt${bild ? " vk-akt ue-schrift" : ""}`} id="produkt" ref={ref} tabIndex={-1} aria-labelledby="vk-produkt-titel" style={{ scrollMarginTop: 72 }}>
       <div className="fg-rahmen">
-        <div className="fg-kopf">
-          <div><span className="fg-auge">{T.auge}</span><h2 className="fg-h2" id="vk-produkt-titel">{T.h2a} <em>{T.h2b}</em></h2></div>
+        <div className={bild ? "vk-akt-kopf" : "fg-kopf"}>
+          <div><span className="fg-auge">{T.auge}</span><h2 className="fg-h2" id="vk-produkt-titel">{T.h2a} <em>{T.h2b}</em></h2>{tipp}</div>
           <p className="fg-lead">{W(T.lead)}</p>
         </div>
+        {bild}
         <div className="vk-produkt-raster">
           <ol className="vk-verzeichnis" ref={liste}>
             {T.bereiche.map((b, i) => {
@@ -111,15 +123,27 @@ export function VerkaufProdukt({ sprache, onKonfigurator }: { sprache: VerkaufSp
               );
             })}
           </ol>
-          <aside className="vk-urkunde" aria-label={T.name}>
-            <p className="vk-urkunde-auge" style={stufe(0)}>{T.auge}</p>
-            <p className="vk-urkunde-name" style={stufe(1)}>{W(T.name)}</p>
-            <p className="vk-urkunde-label" style={stufe(2)}>{T.preisLabel}</p>
-            <p className="vk-urkunde-preis" style={stufe(3)}>{verkaufEur(VERKAUF_PREISE.gruendungCents, sprache)}</p>
-            <p className="vk-urkunde-satz" style={stufe(4)}>{T.preisSatz}</p>
-            <button type="button" className="fg-knopf" style={stufe(5)} onClick={onKonfigurator}>{T.knopf}<Pfeil /></button>
-            <p className="vk-urkunde-fein" style={stufe(6)}>{W(T.preisFein)}</p>
-          </aside>
+          {bild ? (
+            // Mit Bild: das Honorar steht auf der Rückseite der Urkunde — hier die Sätze dazu, ohne zweiten Betrag.
+            <aside className="vk-honorar" aria-label={T.name}>
+              <p className="vk-urkunde-name" style={stufe(0)}>{W(T.name)}</p>
+              <p className="vk-urkunde-label" style={stufe(1)}>{T.preisLabel}</p>
+              <p className="vk-urkunde-satz" style={stufe(2)}>{T.preisSatz}</p>
+              <button type="button" className="fg-knopf" style={stufe(3)} onClick={onKonfigurator}>{T.knopf}<Pfeil /></button>
+              <p className="vk-urkunde-fein" style={stufe(4)}>{W(T.preisFein)}</p>
+              <p className="vk-urkunde-fein vk-honorar-mikro" style={stufe(5)}>{W(V.buehne.mikro)}</p>
+            </aside>
+          ) : (
+            <aside className="vk-urkunde" aria-label={T.name}>
+              <p className="vk-urkunde-auge" style={stufe(0)}>{T.auge}</p>
+              <p className="vk-urkunde-name" style={stufe(1)}>{W(T.name)}</p>
+              <p className="vk-urkunde-label" style={stufe(2)}>{T.preisLabel}</p>
+              <p className="vk-urkunde-preis" style={stufe(3)}>{verkaufEur(VERKAUF_PREISE.gruendungCents, sprache)}</p>
+              <p className="vk-urkunde-satz" style={stufe(4)}>{T.preisSatz}</p>
+              <button type="button" className="fg-knopf" style={stufe(5)} onClick={onKonfigurator}>{T.knopf}<Pfeil /></button>
+              <p className="vk-urkunde-fein" style={stufe(6)}>{W(T.preisFein)}</p>
+            </aside>
+          )}
         </div>
       </div>
     </section>

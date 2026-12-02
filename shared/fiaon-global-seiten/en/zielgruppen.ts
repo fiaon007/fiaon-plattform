@@ -28,7 +28,7 @@ import type { GlobalSeite } from "../typen";
 
 // „stand“ = Tag der letzten inhaltlichen Änderung (E-510), „erschienen“ bleibt der Tag der Erstveröffentlichung.
 const ERSCHIENEN = "2026-09-24";
-const S = "2026-11-13";
+const S = "2026-12-02";
 const B = SAETZE_BETRAEGE.en;
 
 // ── “At a glance”: the rows that read the same on several pages ───────────────────────────────────────────────────
@@ -36,20 +36,21 @@ const B = SAETZE_BETRAEGE.en;
 const Z_HONORAR: [string, string] = ["Fees", `${B.honorarAuftrag} on engagement. On registration, the success fee set by your funding target — at least ${B.erfolgMin}. From the second year, on request, ${B.jahresbetreuung} a year.`];
 const Z_UEBERNEHMEN: [string, string] = ["We handle", "Formation, documents, the EIN and ITIN applications; prepared applications for accounts, credit cards on request and financing"];
 const Z_SELBST: [string, string] = ["You", "Choose the name, upload your passport, sign; submit the applications to the institutions yourself"];
-const Z_ENTSCHEIDET: [string, string] = ["Decided by", "The state and the US tax authority; accounts, cards and financing by the institution concerned"];
+const Z_ENTSCHEIDET: [string, string] = ["Your choice", "The state, the name and the funding target"];
 /** What applies if the financing does not arrive — the row from the table “who does what” (style guide 2.4), directly below “Decided by”. */
 const Z_AUSBLEIBT: [string, string] = [GELD_ZURUECK.en.auge, SECHS_SCHRITTE.en.find((x) => x.nr === 5)!.werMachtWas.wennEsAusbleibt];
 /** Switzerland: the first view without accounts, cards or financing (style guide 1.3, version B). */
 const Z_UEBERNEHMEN_CH: [string, string] = ["We handle", "Formation, documents, the EIN and ITIN applications; US deadlines and filings in the first year"];
 const Z_SELBST_CH: [string, string] = ["You", "Choose the name, upload your passport, sign"];
-const Z_ENTSCHEIDET_CH: [string, string] = ["Decided by", "Registration by the state; the EIN and the ITIN by the US tax authority"];
+const Z_ENTSCHEIDET_CH: [string, string] = ["Your choice", "The state and the name"];
 
 // ── The “One engagement” block — heading above the card ───────────────────────────────────────────────────────────
 const KARTE_H2 = "One engagement";
 const KARTE_LEAD = `One engagement, one agreement, one dedicated contact. ${beleg("honorarVorab", "en")}`;
 
-/** The condition of step 6 in one sentence (“This requires annual administration to be in place.”) — read from the six steps, not typed. */
-const JAHRESBETREUUNG_BEDINGUNG = ((b: string) => b.slice(0, b.indexOf(". ") + 1))(SECHS_SCHRITTE.en.find((x) => x.nr === 6)!.bedingung);
+/** Step 6 in one sentence: annual administration is instructed separately (agreement, clauses 4(2) and 6(3)). Until 2 December 2026 it was cut out of the
+ *  step’s condition, which since E-542 is a single sentence — the cut returned an empty string. */
+const JAHRESBETREUUNG_BEDINGUNG = "Annual administration is available on request from the second year.";
 
 /**
  * The steps in brief (style guide 2.5), shortened by country (5.12): four narrow places, hence the short texts.
@@ -61,7 +62,7 @@ const kurzSchritte = (land: SatzLand): { titel: string; text: string }[] =>
   vierSchritte("en", land).schritte.map((x) => ({ titel: x.titel, text: x.nr === 4 ? `${x.text} ${JAHRESBETREUUNG_BEDINGUNG}` : x.text }));
 
 /** Responsibility for tax questions — says who is responsible, not what a partner is currently doing (style guide 5.11). */
-const STEUERFRAGEN = "Tax questions rest with partner tax advisers acting in their own professional capacity";
+const STEUERFRAGEN = "Tax questions rest with independently licensed partner tax advisers";
 
 export const ZIELGRUPPEN_EN: GlobalSeite[] = [
   // ─────────────────────────────────────────────────────────────────────────
@@ -80,7 +81,7 @@ export const ZIELGRUPPEN_EN: GlobalSeite[] = [
     auge: "Who it is for · SMEs",
     h1: "A subsidiary in the United States.",
     h1b: "For genuine US business.",
-    lead: "Customers in the US, a supplier in Texas, a project in Florida: companies with genuine US business form their own company there. We form your US subsidiary, apply for its tax identification numbers and prepare your account applications; each institution decides on the account.",
+    lead: "Customers in the US, a supplier in Texas, a project in Florida: companies with genuine US business form their own company there. We form your US subsidiary, apply for its tax identification numbers and prepare your account applications with you.",
     ziffern: [
       { wert: "Liability", label: "for the US business kept separate from the parent company" },
       { wert: "§ 138 AO", label: "notification of the shareholding to the tax office in Germany" },
@@ -94,7 +95,7 @@ export const ZIELGRUPPEN_EN: GlobalSeite[] = [
       Z_ENTSCHEIDET,
       Z_AUSBLEIBT,
     ],
-    kurz: "Your company sets up a US subsidiary when it sells, buys, signs contracts or has staff working in the US. The shareholder is usually the GmbH, AG or holding company in the home country. FIAON Global forms the company, applies for the EIN and prepares the account application. The state, the US tax authority and the institution concerned decide on registration, the tax number and the account.",
+    kurz: "Your company sets up a US subsidiary when it sells, buys, signs contracts or has staff working in the US. The shareholder is usually the GmbH, AG or holding company in the home country. FIAON Global forms the company, applies for the EIN and prepares the account application.",
     bloecke: [
       {
         typ: "text", id: "wann", h2: "Reasons for a US subsidiary",
@@ -120,8 +121,8 @@ export const ZIELGRUPPEN_EN: GlobalSeite[] = [
         etappen: [
           { titel: "Initial call", text: "You outline your plans, group structure and timetable." },
           { titel: "Your documents", text: "Commercial register extract of the parent company, passports of the managing directors, name and business activity of the subsidiary." },
-          { titel: "Formation and tax number", text: `${weitererSatz("UEBERGANG-EINREICHUNG", "en")} We prepare the operating agreement and the EIN application. The state and the US tax authority decide.` },
-          { titel: "Account and obligations", text: "We prepare the account application in full. You submit it yourself. The institution decides. Your compliance calendar lists US filings and state fees." },
+          { titel: "Formation and tax number", text: `${weitererSatz("UEBERGANG-EINREICHUNG", "en")} We prepare the operating agreement and the EIN application.` },
+          { titel: "Account and obligations", text: "We prepare the account application in full. You submit it yourself. Your compliance calendar lists US filings and state fees." },
         ],
       },
       {
@@ -138,7 +139,7 @@ export const ZIELGRUPPEN_EN: GlobalSeite[] = [
       { f: "Can my GmbH own a US LLC or corporation?", a: "Yes. A GmbH, AG or holding company can be the shareholder of an LLC or corporation just as a natural person can. In that case we need the commercial register extract of the parent company. If you request your proposal via the fee calculator, you personally become the shareholder; if your GmbH is to hold the shares, we agree this with you in a call." },
       { f: "Is a US subsidiary taxed in the US?", a: `That depends on the legal form, the activity and the place of management. ${STEUERFRAGEN}; your tax adviser handles the ongoing tax return.` },
       { f: "Does FIAON also handle visas for employees?", a: "No. Visas, payroll and transfer pricing are not part of your engagement." },
-      { f: "How long does it take to set up a US subsidiary?", a: "That is determined by the authorities: registration is decided by the state, the EIN by the US tax authority. We therefore do not commit to a deadline." },
+      { f: "How long does it take to set up a US subsidiary?", a: "That depends on the state and on the parent company’s documents. The usual timings for each step are on the “Process” page." },
     ],
     paket: "global_banking",
     weiter: ["/business/wissen/tochter-oder-zweigniederlassung", "/business/wissen/markteintritt-usa", "/business/aus-deutschland", "/business/us-pflichten"].map(globalEnPfad),
@@ -160,9 +161,9 @@ export const ZIELGRUPPEN_EN: GlobalSeite[] = [
     auge: "Who it is for · E-commerce",
     h1: "A US company for e-commerce sellers.",
     h1b: "EIN, US address, sales tax.",
-    lead: "Marketplaces, payment providers and logistics companies in the US often expect a US company with an EIN and a US address. We form your company, apply for its tax identification numbers and prepare your account applications and, on request, your card applications; each institution makes its own decision.",
+    lead: "Marketplaces, payment providers and logistics companies in the US often expect a US company with an EIN and a US address. We form your company, apply for its tax identification numbers and prepare your account applications and, on request, your card applications.",
     ziffern: [
-      { wert: "EIN", label: "your company’s US tax number; the US tax authority decides" },
+      { wert: "EIN", label: "your company’s US tax number, applied for by us" },
       { wert: "Sales tax", label: "levied by the states, each with its own thresholds" },
       { wert: "US address", label: "for the state filings — not a seller or warehouse address" },
     ],
@@ -175,7 +176,7 @@ export const ZIELGRUPPEN_EN: GlobalSeite[] = [
       Z_AUSBLEIBT,
       ["Not included", "Bookkeeping, sales tax registrations, marketplace accounts"],
     ],
-    kurz: "A company of your own is not a requirement for selling to customers in the US. Many marketplaces, payment providers and logistics companies do, however, expect an EIN and a US address. FIAON Global forms the company, applies for the EIN and prepares your account applications; each institution decides on the account. Sales taxes, bookkeeping and tax liability in your country of residence are matters for your tax adviser and a US certified public accountant (CPA).",
+    kurz: "A company of your own is not a requirement for selling to customers in the US. Many marketplaces, payment providers and logistics companies do, however, expect an EIN and a US address. FIAON Global forms the company, applies for the EIN and prepares your account applications. Sales taxes, bookkeeping and tax liability in your country of residence are matters for your tax adviser and a US certified public accountant (CPA).",
     bloecke: [
       {
         typ: "text", id: "warum", h2: "US company for e-commerce: the reasons",
@@ -186,7 +187,7 @@ export const ZIELGRUPPEN_EN: GlobalSeite[] = [
           "US logistics companies and warehouses often require a US contracting party",
           "Liability for the US business lies with the US company",
         ],
-        nach: "You submit the application for a US account yourself; the institution concerned decides.",
+        nach: "We prepare the application for a US account in full; you submit it yourself.",
       },
       {
         typ: "hinweis", id: "steuern", h2: "Obligations when selling in the US",
@@ -232,7 +233,7 @@ export const ZIELGRUPPEN_EN: GlobalSeite[] = [
     auge: "Who it is for · Agencies and software",
     h1: "A US company for agencies and software.",
     h1b: "For contracts with US clients.",
-    lead: "Purchasing departments in the US ask suppliers for a US tax number and a tax form. We form your US company, apply for the EIN and prepare your account application; each institution decides on the account.",
+    lead: "Purchasing departments in the US ask suppliers for a US tax number and a tax form. We form your US company, apply for the EIN and prepare your account application with you.",
     ziffern: [
       { wert: "EIN", label: "the US tax number US clients ask for" },
       { wert: "W-9 or W-8", label: "the tax form US clients require from suppliers" },
@@ -246,7 +247,7 @@ export const ZIELGRUPPEN_EN: GlobalSeite[] = [
       Z_ENTSCHEIDET,
       Z_AUSBLEIBT,
     ],
-    kurz: "With a US company, service providers issue invoices to their US clients from the US and provide a US tax number when signing contracts. Anyone wishing to approach investors in the US generally forms a corporation. FIAON Global forms your company (LLC), applies for the EIN and prepares the account application; each institution decides on the account.",
+    kurz: "With a US company, service providers issue invoices to their US clients from the US and provide a US tax number when signing contracts. Anyone wishing to approach investors in the US generally forms a corporation. FIAON Global forms your company (LLC), applies for the EIN and prepares the account application.",
     bloecke: [
       {
         typ: "text", id: "warum", h2: "US company for US clients: the reasons",
@@ -275,7 +276,7 @@ export const ZIELGRUPPEN_EN: GlobalSeite[] = [
     fragen: [
       { f: "Why do US clients ask for a US tax number?", a: "US companies ask suppliers for a tax number and a tax form (W-9 or W-8) because they report payments to the tax authority. With a US company of your own and an EIN, you answer this request as a US business. Which form your company completes is something you clarify with a US certified public accountant (CPA)." },
       { f: "Do I need a corporation for US investors?", a: "Generally yes. Investors in the US usually expect a corporation. Your engagement provides for an LLC; whether a corporation is an option for your plans is something we discuss in the initial call." },
-      { f: "Does FIAON review my client contracts?", a: "No. Your engagement includes the operating agreement and formation documents for your company. Have a US lawyer check your client contracts; FIAON is not a law firm." },
+      { f: "Who reviews my client contracts?", a: "A US lawyer whom you instruct yourself. Your engagement includes the operating agreement and formation documents for your company." },
     ],
     paket: "global_struktur",
     weiter: ["/business/us-firmengruendung", "/business/wissen/llc-oder-corporation", "/business/delaware", "/business/wissen/llc-steuererklaerung"].map(globalEnPfad),
@@ -289,7 +290,7 @@ export const ZIELGRUPPEN_EN: GlobalSeite[] = [
     art: "zielgruppe",
     seo: {
       titel: "US company for construction and property — FIAON Global",
-      beschreibung: "Projects and properties in the US through a company of your own: formation, tax numbers, prepared applications. The lender decides on any financing.",
+      beschreibung: "Projects and properties in the US through a company of your own: formation, tax numbers and fully prepared applications.",
     },
     stand: S,
     erschienen: ERSCHIENEN,
@@ -297,11 +298,11 @@ export const ZIELGRUPPEN_EN: GlobalSeite[] = [
     auge: "Who it is for · Construction and property",
     h1: "A US company for construction and property.",
     h1b: "One company per project.",
-    lead: "Anyone who builds, refurbishes or holds property in the US usually places each project in a company of its own. We form it, apply for its tax identification numbers and prepare every application for accounts and financing; the institution concerned decides.",
+    lead: "Anyone who builds, refurbishes or holds property in the US usually places each project in a company of its own. We form it, apply for its tax identification numbers and prepare every application for accounts and financing in full.",
     ziffern: [
       { wert: "Per project", label: "a company of its own, usually an LLC" },
       { wert: "Every application", label: "for the financing, fully prepared" },
-      { wert: "The lender", label: "decides on any financing" },
+      { wert: "Your company", label: "decides on every financing offer" },
     ],
     blick: [
       ["For", "Construction companies, project developers, property holders"],
@@ -312,7 +313,7 @@ export const ZIELGRUPPEN_EN: GlobalSeite[] = [
       ["Funding target", `${B.rahmen}. ${satz("S9", "en")} ${weitererSatz("MIAMI", "en")}`],
       Z_AUSBLEIBT,
     ],
-    kurz: "For projects and properties in the US, a separate company is usually formed for each project, most often an LLC. FIAON Global forms it, applies for the EIN and prepares the applications for accounts and financing in full. All financing decisions rest with the lender; FIAON does not lend and does not broker loans.",
+    kurz: "For projects and properties in the US, a separate company is usually formed for each project, most often an LLC. FIAON Global forms it, applies for the EIN and prepares the applications for accounts and financing in full. FIAON neither lends nor brokers loans.",
     bloecke: [
       {
         typ: "text", id: "warum", h2: "One company per project",
@@ -328,7 +329,7 @@ export const ZIELGRUPPEN_EN: GlobalSeite[] = [
       {
         typ: "hinweis", id: "wissen", h2: "What you need to know",
         punkte: [
-          `FIAON does not lend and does not broker loans. ${satz("S1", "en")}`,
+          "Your company decides on every financing offer and enters into the loan agreement in its own name.",
           satz("S11", "en"),
           "Acquiring property in the US brings its own tax and reporting obligations. You clarify these with a US certified public accountant (CPA) and your tax adviser.",
           GLOBAL_PFLICHTHINWEIS.en[0],
@@ -338,9 +339,9 @@ export const ZIELGRUPPEN_EN: GlobalSeite[] = [
     ],
     fragen: [
       { f: "Do I need a separate company for each project?", a: "It is not mandatory, but customary: one company per project separates liability and figures. Whether it suits your plans is something we discuss in the initial call." },
-      { f: "Does FIAON finance my project?", a: `No. FIAON does not lend and does not broker loans; we prepare the applications in full and support your company through to the decision. ${satz("S1", "en")} ${satz("S5-C", "en")}` },
+      { f: "How does FIAON support the financing of my project?", a: `We prepare the applications in full. ${satz("S1", "en")} ${satz("S5-C", "en")}` },
       { f: GLOBAL_KAPITAL_FREI.en.frage, a: GLOBAL_KAPITAL_FREI.en.antwort },
-      { f: "Do I have to travel to the US for formation and applications?", a: `Not for the formation or your company’s tax identification number. Whether an institution requires you to attend in person for an account, a card or financing is for that institution to decide. ${weitererSatz("MIAMI", "en")}` },
+      { f: "Do I have to travel to the US for formation and applications?", a: `Not for the formation or your company’s tax identification number. We discuss with you whether an in-person appointment makes sense for an account. ${weitererSatz("MIAMI", "en")}` },
     ],
     paket: "global_kapital",
     weiter: ["/business/firmenkarten-kapital", "/business/miami", "/business/wissen/us-immobilie-finanzieren", "/business/wissen/business-credit-usa"].map(globalEnPfad),
@@ -383,7 +384,7 @@ export const ZIELGRUPPEN_EN: GlobalSeite[] = [
         typ: "text", id: "geschaeftsleitung", h2: "Place of management — the decisive point",
         absaetze: [
           "Under section 10 of the German Fiscal Code (AO), the place of management is the centre of the company’s top-level management — where the important decisions are made. A corporation (Kapitalgesellschaft) whose place of management is in Germany is subject to unlimited corporate income tax liability there (section 1 of the German Corporate Income Tax Act, KStG). This applies even if its registered office is in the US.",
-          "For most entrepreneurs this means: if you run your US company from your desk in Germany, it is taxed in Germany. In the US, the annual filing obligations apply in addition. That is not a drawback of the US company — it simply is not a tax scheme.",
+          "For most entrepreneurs this means: if you run your US company from your desk in Germany, it is taxed in Germany. In the US, the annual filing obligations apply in addition.",
         ],
       },
       {
@@ -458,7 +459,7 @@ export const ZIELGRUPPEN_EN: GlobalSeite[] = [
       Z_ENTSCHEIDET_CH,
       ["Ongoing", "Tax return in Switzerland with your fiduciary (Treuhand) firm"],
     ],
-    kurz: "Companies and entrepreneurs from Switzerland can form a US company without being resident in the US. If the company is in fact managed from Switzerland, it is subject to unlimited tax liability there under Art. 50 of the Swiss Federal Direct Tax Act (DBG). FIAON Global forms the company, assembles every document and applies for the tax identification numbers. Registration is decided by the state; the EIN and the ITIN by the US tax authority.",
+    kurz: "Companies and entrepreneurs from Switzerland can form a US company without being resident in the US. If the company is in fact managed from Switzerland, it is subject to unlimited tax liability there under Art. 50 of the Swiss Federal Direct Tax Act (DBG). FIAON Global forms the company, assembles every document and applies for the tax identification numbers. You choose the state.",
     bloecke: [
       {
         typ: "text", id: "verwaltung", h2: "The place of effective management",

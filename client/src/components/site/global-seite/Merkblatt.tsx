@@ -17,6 +17,11 @@ import { useEffect, useState } from "react";
 
 const BREIT = "(min-width: 1021px)";
 const SICHTBAR = 3;
+/**
+ * Jeder Wert beginnt groß (E-542, 02.12.2026): In den Daten stehen beide Schreibweisen nebeneinander, und nach dem Texttausch begann
+ * auch die erste Zeile der Staaten-Seiten klein („ein bis zwei Werktage …“). Nur eine Mail-Adresse am Anfang bleibt, wie sie ist.
+ */
+const gross = (wert: string) => (/^\S+@/.test(wert) ? wert : wert.charAt(0).toLocaleUpperCase("de") + wert.slice(1));
 
 export default function Merkblatt({ titel, kennung, zeilen, alle, punkte, stand, firma }: {
   /** „Auf einen Blick“ */
@@ -42,7 +47,7 @@ export default function Merkblatt({ titel, kennung, zeilen, alle, punkte, stand,
     return () => mq.removeEventListener?.("change", neu);
   }, []);
   const offen = breit || mobilOffen;
-  const zeile = ([k, v]: [string, string]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>;
+  const zeile = ([k, v]: [string, string]) => <div key={k}><dt>{k}</dt><dd>{gross(v)}</dd></div>;
 
   return (
     <details className={`fd-karteikarte${breit ? " breit" : ""}`} open={offen}

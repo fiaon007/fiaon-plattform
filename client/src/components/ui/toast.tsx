@@ -10,9 +10,13 @@ const ToastProvider = ToastPrimitives.Provider
 const ToastViewport = React.forwardRef<
   React.ElementRef<typeof ToastPrimitives.Viewport>,
   React.ComponentPropsWithoutRef<typeof ToastPrimitives.Viewport>
->(({ className, ...props }, ref) => (
+>(({ className, style, ...props }, ref) => (
+  // margin: 0 steht am Element: React zeichnet die Seite, bevor das Haupt-Stilblatt da ist (es lädt ohne zu blockieren).
+  // Solange trug die leere Liste die 16 px Rand des Browsers und schob #root nach unten und zurück — auf jeder Seite
+  // eine Layout-Verschiebung von 0,011 bis 0,022 (E-542, gemessen am 02.12.2026). Aussehen unverändert (Tailwind: margin 0).
   <ToastPrimitives.Viewport
     ref={ref}
+    style={{ margin: 0, ...style }}
     className={cn(
       "fixed top-0 z-[99999] flex max-h-screen w-full flex-col-reverse p-4 sm:bottom-0 sm:right-0 sm:top-auto sm:flex-col md:max-w-[420px]",
       className

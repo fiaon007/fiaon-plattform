@@ -24,7 +24,8 @@
 //                   Reihenfolge, EIN Name je Handlung („Angebot anfordern“, „Gespräch vereinbaren“), jeder Betrag aus der
 //                   Preisquelle und „mindestens“ statt „ab“, der Kapitalrahmen nie ohne S9 und den Miami-Satz, die zwei
 //                   Fassungen des Satzes nach dem Absenden, die vier Antworten der 30-Sekunden-Probe, die neun Fragen mit
-//                   ihren festen Sätzen, die Karte „Ein Mandat“ für Österreich und die Schweiz
+//                   ihren festen Sätzen, die Karte „Ein Mandat“ für Österreich und die Schweiz; der Vorab-Text für
+//                   Suchmaschinen (START_WORT) wortgleich mit der Seite (E-542, 02.12.2026)
 //
 // Aufruf: env -i HOME="$HOME" PATH="$PATH" TZ=Europe/Berlin CRONS=aus DOTENV_CONFIG_PATH=/dev/null SESSION_SECRET=pruefstand \
 //           DATABASE_URL=postgresql://pruef@127.0.0.1:9/keine node_modules/.bin/tsx scripts/pruef-verkaufsmotor.ts
@@ -432,6 +433,12 @@ const musterDaten = (() => {
   ok(konfig && !/Paket|package/i.test(JSON.stringify(konfig)), "SEO „/business/start“: ohne Paket");
   // Der Kopf verspricht nichts, was im persönlichen Weg (Notschalter, Probebetrieb) nicht stimmt.
   ok(!/öffnet sich|ohne Wartezeit|no waiting|offer opens/i.test(JSON.stringify([start, konfig])), "SEO „/“ und „/business/start“: kein „öffnet sich sofort“, kein „ohne Wartezeit“ (gilt nicht für jeden Besucher)");
+  // E-542 (Hero „Die Überfahrt“): Vorab-HTML und Seite sagen dasselbe — H1 = kleiner erster Teil (Suchwort) + die zwei Zeilen,
+  // Einleitung = Unterzeile des Heros. (Bis E-542 stand der Spiegel nur als Kommentar in shared/fiaon-seo-seiten.ts.)
+  for (const sp of ["de", "en"] as const) {
+    const e = sp === "de" ? start : start.en, b = V.VERKAUF_TEXTE[sp].buehne;
+    gleich([e?.h1, e?.lead], [`${b.h1a}. ${b.h1b} ${b.h1c}`, b.lead], `SEO „${sp === "de" ? "/" : "/en"}“: H1 und Einleitung = Überschrift und Unterzeile des Heros`);
+  }
   const ueber = (SEO_SEITEN as Record<string, any>)["/business/mustervertrag"];
   const vt = V.VERKAUF_TEXTE;
   gleich([ueber?.titel, ueber?.beschreibung, ueber?.h1, ueber?.lead], [vt.de.vertrag.seo.titel, vt.de.vertrag.seo.beschreibung, `${vt.de.vertrag.h1a} ${vt.de.vertrag.h1b}`, vt.de.vertrag.lead], "SEO „/business/mustervertrag“ deutsch = Kopf der Seite");
@@ -529,6 +536,7 @@ const musterDaten = (() => {
 {
   const { GLOBAL_WOERTER, GLOBAL_FUSS_WOERTER, GLOBAL_BUEHNE_WOERTER } = await import("../client/src/i18n/global");
   const { EIN_PRODUKT } = await import("../shared/fiaon-global-seiten/ein-produkt");
+  const { SEO_SEITEN } = await import("../shared/fiaon-seo-seiten");
   const alle = (wert: unknown): string[] => { const aus: [string, string][] = []; sammle(wert, "x", aus); return aus.map((x) => x[1]); };
   const woerter = (text: string) => text.split(/\s+/).filter((w) => /[\p{L}\p{N}]/u.test(w)).length;
 
@@ -540,7 +548,7 @@ const musterDaten = (() => {
     gleich(sechs.map((x) => x.nr), [1, 2, 3, 4, 5, 6], `sechs Schritte (${sp}): nummeriert 1 bis 6`);
     gleich(T.ablauf.schritte.map((x) => [x.nr, x.titel]), sechs.map((x) => [String(x.nr), x.titel]), `sechs Schritte (${sp}): Titel und Nummern der Seite = feste Sätze`);
     ok(T.ablauf.schritte.every((x, i) => x.text.includes(sechs[i].satz) && x.text.includes(sechs[i].bedingung)), `sechs Schritte (${sp}): jeder Satz steht mit seiner Bedingung im selben Text`);
-    ok(sechs.every((x) => x.satz && x.bedingung && x.ihrTeil && x.ihrErgebnis && x.entscheidet), `sechs Schritte (${sp}): jeder Schritt hat Satz, Bedingung, Ihr Teil, Ihr Ergebnis und den, der entscheidet`);
+    ok(sechs.every((x) => x.satz && x.bedingung && x.ihrTeil && x.ihrErgebnis && x.entscheidet), `sechs Schritte (${sp}): jeder Schritt hat Satz, „Gut zu wissen“ (bedingung), Ihr Teil, Ihr Ergebnis und „Ihre Wahl“ (entscheidet)`);
     gleich(`${T.ablauf.h2a} ${T.ablauf.h2b}`, SZ.SCHRITTE_KOPF[sp].h2, `sechs Schritte (${sp}): Überschrift aus den festen Sätzen`);
     ok(sechs.filter((x) => x.ausbleiben).map((x) => x.nr).join() === "5", `sechs Schritte (${sp}): der Satz „wenn die Finanzierung ausbleibt“ steht bei Schritt 5 und nur dort`);
     // Solange es den Prüfschritt im Selbstabschluss nicht gibt (V1), heißt Schritt 5 nur „Finanzierung“ — ohne „Prüfung“ / “due diligence”.
@@ -572,7 +580,7 @@ const musterDaten = (() => {
     const abBetrag = sp === "de" ? /\b(?:schon\s+)?ab\s+\d[\d.]*\s?€|\bnur\s+\d[\d.]*\s?€/i : /\bfrom\s+(?:just\s+)?€\s?\d|\bonly\s+€\s?\d/i;
     ok(![...alle(T), ...alle(W), ...alle(EIN_PRODUKT[sp])].some((x) => abBetrag.test(x)), `Honorar (${sp}): nie „ab“ oder „nur“ vor einem Betrag`);
 
-    // 11.4 Der Kapitalrahmen steht nie ohne S9 („ein Ziel, kein Versprechen“) und den Miami-Satz im selben Text.
+    // 11.4 Der Kapitalrahmen steht nie ohne S9 („Ihren Kapitalrahmen wählen Sie selbst“, E-542) und den Miami-Satz im selben Text.
     const mitSpanne = [...alle(T), ...alle(W), ...alle(EIN_PRODUKT[sp])].filter((x) => x.includes(Bt.rahmen) && x !== Bt.rahmen);
     ok(mitSpanne.length >= 4 && mitSpanne.every((x) => x.includes(SZ.satz("S9", sp)) && x.includes(SZ.weitererSatz("MIAMI", sp))), `Kapitalrahmen (${sp}): ${mitSpanne.length} Texte mit der Spanne — jeder mit S9 und dem Miami-Satz`);
     ok(T.buehne.kapitalSatz.includes(SZ.satz("S9", sp)) && T.buehne.kapitalSatz.includes(SZ.weitererSatz("MIAMI", sp)), `Kapitalrahmen im Kasten „Auf einen Blick“ (${sp}): S9 und Miami-Satz`);
@@ -591,9 +599,12 @@ const musterDaten = (() => {
     // 11.6 Die 30-Sekunden-Probe (Fassung A, Zeile „heute“): vier Antworten im Kasten direkt unter der Bühne.
     gleich(T.blick.punkte.length, 4, `30-Sekunden-Probe (${sp}): vier Fragen`);
     const [was, kostet, selbst, ausbleibt] = T.blick.punkte.map((x) => x.antwort);
-    ok(sp === "de" ? /gründen/.test(was) && /Entscheidung des finanzierenden Instituts/.test(was) && /Reisepass/.test(selbst) && /stellen Sie selbst/.test(selbst) && /entscheidet das jeweilige Institut/.test(ausbleibt) && /acht Wochen ab Ihrem Auftrag/.test(ausbleibt) && /Ziffer 4/.test(ausbleibt)
-      : /form your US company/.test(was) && /lender’s decision/.test(was) && /passport/.test(selbst) && /yourself/.test(selbst) && /rest with the institution concerned/.test(ausbleibt) && /eight weeks of your engagement/.test(ausbleibt) && /clause 4/.test(ausbleibt),
-      `30-Sekunden-Probe (${sp}): was geschieht · was ich selbst tue · was gilt, wenn etwas ausbleibt (Institut, Frist mit Beginn, Ziffer 4)`);
+    // E-542 (01.12.2026): selbstbewusst und wahr — die Wahl des Klienten und unser Tun statt „X entscheidet“; die Erstattung
+    // bleibt öffentlich, aber nur mit ihrer Grenze (Konten und Karten).
+    ok(sp === "de" ? /Bundesstaat/.test(was) && /gründen/.test(was) && /Reisepass/.test(selbst) && /stellen Sie selbst/.test(selbst) && /acht Wochen ab Ihrem Auftrag/.test(ausbleibt) && /Ziffer 4/.test(ausbleibt) && /Konten und Karten/.test(ausbleibt)
+      : /choose the state/.test(was) && /form your US company/.test(was) && /passport/.test(selbst) && /yourself/.test(selbst) && /eight weeks of your engagement/.test(ausbleibt) && /clause 4/.test(ausbleibt) && /accounts and cards/.test(ausbleibt),
+      `30-Sekunden-Probe (${sp}): was geschieht (Wahl des Bundesstaats, Gründung) · was ich selbst tue · Erstattung (Frist mit Beginn, Ziffer 4, Grenze Konten/Karten)`);
+    ok(!/entscheidet|Entscheidung des|rests? with|decides|lender’s decision/.test([was, selbst, ausbleibt].join(" ")), `30-Sekunden-Probe (${sp}): kein Satz, dass ein Dritter entscheidet`);
     ok(kostet.includes(Bt.honorarAuftrag), `30-Sekunden-Probe (${sp}): was es kostet — und wann`);
     ok(woerter(T.buehne.lead) <= (sp === "de" ? 40 : 45), `Bühne (${sp}): Einleitung höchstens ${sp === "de" ? 40 : 45} Wörter (ist ${woerter(T.buehne.lead)})`);
 
@@ -605,52 +616,262 @@ const musterDaten = (() => {
     ok(W.fragen[7].a.startsWith(s6) && W.fragen[5].a.includes(SZ.satz("S11", sp)) && W.fragen[8].a.includes(SZ.weitererSatz("MIAMI", sp))
       && W.fragen[6].a.includes(s10[0].replace(/\.$/, "")) && W.fragen[4].a.includes(SZ.beleg("fuerWenNicht", sp).split(/(?<=\.)\s+/)[1]),
       `Fragen (${sp}): S6, S10, S11, der Miami-Satz und „für wen es nicht passt“ stehen wortgleich mit den festen Sätzen`);
-    ok(/^(Nein|No)\./.test(W.fragen[2].a) && (sp === "de" ? /entscheidet allein das finanzierende Institut/ : /rests with the lender alone/).test(W.fragen[2].a), `Frage „Sagt FIAON eine Finanzierung zu?“ (${sp}): beginnt mit Nein, nennt das Institut`);
+    ok(W.fragen[2].a.startsWith(SZ.satz("S9", sp)) && (sp === "de" ? /Wir bereiten jeden Antrag vollständig vor/ : /We prepare every application in full/).test(W.fragen[2].a) && /persönlichen Angebot|personal proposal/.test(W.fragen[2].a)
+      && !/^(Nein|No)\b/.test(W.fragen[2].a) && !/entscheidet|rests? with|decides/.test(W.fragen[2].a),
+      `Frage „Wie begleitet FIAON die Finanzierung?“ (${sp}): S9, vollständig vorbereitete Anträge, Verweis auf das Angebot — kein „Nein“, kein „X entscheidet“`);
     ok((sp === "de" ? /acht Wochen ab Ihrem Auftrag/ : /eight weeks of your engagement/).test(W.fragen[3].a) && (sp === "de" ? /Ziffer 4/ : /clause 4/).test(W.fragen[3].a), `Frage „wenn die Finanzierung ausbleibt“ (${sp}): Frist mit Beginn und Ziffer 4`);
     ok(!W.fragen.some((x) => /Werktag|business day|rund zwei Wochen|around two weeks/.test(x.a)), `Fragen (${sp}): keine Dauer auf der Startseite`);
 
     // 11.8 Kopf für Suchmaschinen und Schluss-Satz: eine Fassung an zwei Stellen.
     gleich([W.metaTitel, W.metaBeschreibung], [T.seo.titel, T.seo.beschreibung], `Wörterbuch (${sp}): Titel und Beschreibung der Startseite = VERKAUF_TEXTE.seo`);
     ok(T.seo.titel.length <= 60 && T.seo.beschreibung.length <= 155 && T.vertrag.seo.titel.length <= 60 && T.vertrag.seo.beschreibung.length <= 155, `Kopf (${sp}): Titel höchstens 60, Beschreibung höchstens 155 Zeichen`);
-    ok(!/Bürg|garantier|Garantie|guarantee|Umschuldung|refinanc|bis zu|up to|\d+\s?%|Kanzlei|law firm/i.test(JSON.stringify([T.seo, T.buehne.h1a, T.buehne.h1b])), `Kopf (${sp}): Titel, Beschreibung und H1 ohne die Wörter aus Leitfaden 9.1 Nr. 5`);
+    ok(!/Bürg|garantier|Garantie|guarantee|Umschuldung|refinanc|bis zu|up to|\d+\s?%|Kanzlei|law firm/i.test(JSON.stringify([T.seo, T.buehne.h1a, T.buehne.h1b, T.buehne.h1c])), `Kopf (${sp}): Titel, Beschreibung und H1 ohne die Wörter aus Leitfaden 9.1 Nr. 5`);
+    // E-542 (Justin: „erst überzeugen, dann Preis“): Im Hero steht kein Betrag — weder in der Überschrift noch in der Unterzeile.
+    ok(![T.buehne.h1a, T.buehne.h1b, T.buehne.h1c, T.buehne.lead].some((x) => /€|\d/.test(x)), `Hero (${sp}): kein Betrag und keine Zahl in Überschrift und Unterzeile`);
     gleich(`${W.schlussA}${W.schlussB}`, SZ.weitererSatz("SCHLUSS", sp), `Schluss-Satz (${sp}): aus den festen Sätzen`);
     ok(/gründen|Form your US company/.test(T.buehne.h1a), `H1 (${sp}): trägt das Suchwort sichtbar`);
 
-    // 11.9 „Wenn die Finanzierung ausbleibt“: Name als Überschrift, Kurz-Form mit Fristbeginn, drei Zeilen, Ziffer 4 und Institut.
+    // 11.9 „Geld zurück nach Ziffer 4“ (E-542; vorher „Wenn die Finanzierung ausbleibt“): Name als Überschrift, Kurz-Form mit Fristbeginn, drei Zeilen, Ziffer 4.
     const G = T.garantie; const s7 = SZ.satz("S7", sp).split(/(?<=\.)\s+/);
     ok(G.auge === SZ.GELD_ZURUECK[sp].auge && G.h2 === `${SZ.GELD_ZURUECK[sp].name}.` && G.text.startsWith(s7[0]) && G.fein === s7[1] && G.mittel.length === 3 && G.mittel.join("|") === SZ.GELD_ZURUECK[sp].mittel.join("|"),
-      `Garantie-Abschnitt (${sp}): Augenzeile, Name, Kurz-Form mit Fristbeginn, Mittel-Form, Ziffer 4 und Institut — alles aus den festen Sätzen`);
+      `Garantie-Abschnitt (${sp}): Augenzeile, Name, Kurz-Form mit Fristbeginn, Mittel-Form, Ziffer 4 — alles aus den festen Sätzen`);
 
     // 11.10 Die Karte „Ein Mandat“ der Unterseiten: eigene Fassung für Österreich und die Schweiz (Leitfaden 5.12).
     const at = alle(T.karteLand.AT).join(" \n "); const ch = alle(T.karteLand.CH).join(" \n ");
     ok(!/Konto|Konten|Karte|Finanzierung|Kapitalrahmen|Geld-zurück|Unternehmensberat|account|card|financing|funding|money-back|consultan/i.test(at) && !/\d\s?€|€\s?\d/.test(at) && !T.karteLand.AT.mitBetrag && T.karteLand.AT.zumGespraech,
       `Karte Österreich (${sp}): kein Konto, keine Karte, keine Finanzierung, kein Betrag, nicht „Unternehmensberatung“ — der Knopf führt zum Gespräch`);
     ok(at.includes(SZ.satz("S17", sp)) && T.karteLand.AT.fein === SZ.weitererSatz("HONORAR-AT", sp), `Karte Österreich (${sp}): S17 und der Honorar-Satz ohne Betrag`);
-    ok(!/Konto|Konten|Kreditkarte|Karte|account|card/i.test(ch) && T.karteLand.CH.mitBetrag && ch.includes(SZ.satz("S1", sp)), `Karte Schweiz (${sp}): ohne Konto und Karten, mit dem Institut-Satz`);
+    ok(!/Konto|Konten|Kreditkarte|Karte|account|card/i.test(ch) && T.karteLand.CH.mitBetrag && ch.includes(SZ.satz("S1", sp)), `Karte Schweiz (${sp}): ohne Konto und Karten, mit S1 (auf dem Weg zur Finanzierung)`);
     gleich([V.verkaufKarte(sp, sp === "de" ? "/business/aus-oesterreich" : "/en/business/from-austria") === T.karteLand.AT, V.verkaufKarte(sp, sp === "de" ? "/business/aus-der-schweiz" : "/en/business/from-switzerland") === T.karteLand.CH, V.verkaufKarte(sp, "/business/kosten") === T.karte, V.verkaufKarte(sp) === T.karte], [true, true, true, true], `Karte (${sp}): die Länderseiten bekommen ihre Fassung, alle anderen die allgemeine`);
-    ok(/entscheidet das jeweilige Institut|rest with the institution concerned/.test(alle(T.karte).join(" ")), `Karte allgemein (${sp}): Konto, Karte und Finanzierung nur mit dem Satz, wer entscheidet`);
+    ok(alle(T.karte).join(" ").includes(SZ.satz("S9", sp)) && /vollständig vorbereitete Anträge|fully prepared applications/.test(alle(T.karte).join(" "))
+      && !/entscheidet|rests? with|decides/.test(alle(T.karte).join(" ")),
+      `Karte allgemein (${sp}): Konto, Karte und Finanzierung nur mit „vollständig vorbereitet“ und S9 — kein „X entscheidet“`);
 
     // 11.11 Rollen: der Rollen-Satz statt „auf Ihr Mandat“; Recht und Steuern nie als Leistung von FIAON.
     ok(T.partnerSatz === SZ.weitererSatz("ROLLEN", sp) && EIN_PRODUKT[sp].partner === SZ.weitererSatz("ROLLEN", sp) && GLOBAL_FUSS_WOERTER[sp].keineBank === SZ.satz("S8", sp) && GLOBAL_FUSS_WOERTER[sp].keineBankAT === SZ.satz("S8", sp, "AT"), `Rollen (${sp}): Rollen-Satz und S8 (Österreich: S8-AT) aus den festen Sätzen`);
     ok(![...alle(T), ...alle(W), ...alle(GLOBAL_FUSS_WOERTER[sp]), ...alle(EIN_PRODUKT[sp])].some((x) => /auf Ihr Mandat|im eigenen Mandat|Rechtsberatung|Steuerberatung|under your engagement|under their own mandate|legal advice|tax advice/.test(x)), `Rollen (${sp}): kein „auf Ihr Mandat“, keine „Rechtsberatung“ oder „Steuerberatung“ als Leistung`);
     gleich(T.rolle.punkte.length, 4, `„Was FIAON ist — und was nicht“ (${sp}): vier Abgrenzungen`);
-    ok(T.rolle.punkte[1].text.startsWith(SZ.satz("S8", sp).split(/(?<=\.)\s+/)[1]) && T.rolle.punkte[2].text === SZ.satz("S10", sp) && T.rolle.punkte[3].text === SZ.weitererSatz("ROLLEN", sp), `„Was FIAON ist — und was nicht“ (${sp}): die Sätze kommen aus den festen Sätzen`);
+    // E-542 (Nachtrag, 02.12.2026): „Ihre Finanzierung“ endet mit der Entscheidung des Klienten (Vertrag Ziffer 4 Absatz 1) statt mit S9, das
+    // auf der Seite schon mehrfach steht; „Ihre Steuern“ sagt zuerst, was im ersten Jahr enthalten ist (Ziffer 2), dann S10.
+    ok(T.rolle.punkte[1].text.startsWith(SZ.satz("S8", sp).split(/(?<=\.)\s+/)[1]) && (sp === "de" ? /entscheidet Ihre Gesellschaft allein\.$/ : /Your company alone decides on any financing offer\.$/).test(T.rolle.punkte[1].text)
+      && T.rolle.punkte[2].text.endsWith(SZ.satz("S10", sp)) && (sp === "de" ? /erste jährliche US-Meldung ist im ersten Jahr enthalten/ : /first annual US filing is included in the first year/).test(T.rolle.punkte[2].text)
+      && T.rolle.punkte[3].text === SZ.weitererSatz("ROLLEN", sp), `„Was FIAON für Sie tut“ (${sp}): die Sätze kommen aus den festen Sätzen; Finanzierung endet mit der Wahl des Klienten, Steuern nennen die enthaltene US-Meldung`);
+    // Der Vorab-Text für Suchmaschinen (shared/fiaon-seo-seiten.ts, START_WORT) trägt Sätze der Startseite ein zweites Mal, weil er die
+    // Verkaufsdatei nicht einbinden darf. Bis 02.12.2026 prüfte das niemand: Ein geänderter Satz blieb dort still im alten Wortlaut stehen.
+    const korpus = ((sp === "de" ? SEO_SEITEN["/"] : SEO_SEITEN["/"]?.en)?.abschnitte ?? []) as { h2: string; text: string; punkte?: string[] }[];
+    const abschnittMit = (h2: string): string[] => korpus.find((x) => x.h2.replace(/\.$/, "") === h2.replace(/\.$/, ""))?.punkte ?? [];
+    gleich(abschnittMit(T.blick.titel), T.blick.punkte.map((x) => `${x.frage} ${x.antwort}`), `Vorab-Text (${sp}): „Auf einen Blick“ wortgleich mit der Seite`);
+    gleich(abschnittMit(`${T.produkt.h2a} ${T.produkt.h2b}`), T.produkt.bereiche.map((x) => `${x.titel}: ${x.zeile}`), `Vorab-Text (${sp}): die acht Bereiche wortgleich mit der Seite`);
+    gleich(abschnittMit(T.rolle.h2), T.rolle.punkte.map((x) => `${x.titel}: ${x.text}`), `Vorab-Text (${sp}): „Was FIAON für Sie tut“ wortgleich mit der Seite`);
   }
-  // 11.12 Die Seite zeigt, was die Texte sagen: sechs Schritte als eigener Baustein, die H1 ganz sichtbar, keine Tipp-Zeile.
+  // 11.12 Die Seite zeigt, was die Texte sagen — seit E-542 (01.12.2026) mit dem Hero „Die Überfahrt“: kein Betrag im ersten
+  // Bild, das Suchwort klein in der H1, das Honorar erst im zweiten Akt (die Urkunde wendet sich zum Mandat), dort die Zahl nie
+  // ohne die Zeile zum Erfolgshonorar, eine Urkunde je Seite; Tipp-Zeile, Kacheln und „Auf einen Blick“ ziehen mit (E-521).
+  // Vorher (17.11.): die Glas-Bühne HeroGlas mit Zahl, Tipp-Zeile in der H1 und den Kacheln darunter.
   const seite = ohneKommentar(quelle("client/src/pages/site/business.tsx"));
-  const buehne = ohneKommentar(quelle("client/src/components/site/global/HeroGlas.tsx"));
   const schritte = ohneKommentar(quelle("client/src/components/site/global/GlobalSchritte.tsx"));
+  const held = ohneKommentar(quelle("client/src/components/site/global/ueberfahrt/HeldUeberfahrt.tsx"));
+  const heldBuehne = ohneKommentar(quelle("client/src/components/site/global/ueberfahrt/HeldBuehne.tsx"));
+  // Die Rückseite (Mandat.tsx) steht seit 02.12.2026 in eigener Datei — beide Dateien zusammen sind der zweite Akt.
+  const mandatQuelle = ohneKommentar(quelle("client/src/components/site/global/ueberfahrt/Mandat.tsx"));
+  const wende = ohneKommentar(quelle("client/src/components/site/global/ueberfahrt/UrkundenWende.tsx")) + mandatQuelle;
+  const produkt = ohneKommentar(quelle("client/src/components/site/global/VerkaufProdukt.tsx"));
+  const aufEinenBlick = ohneKommentar(quelle("client/src/components/site/global/AufEinenBlick.tsx"));
+  const tippQuelle = ohneKommentar(quelle("client/src/components/site/global/ueberfahrt/TippZeile.tsx"));
+  const heldStil = quelle("client/src/styles/global-ueberfahrt.css");
   ok(/<GlobalSchritte /.test(seite) && /sechsSchritte\(sprache, land\)/.test(schritte) && /<ol /.test(schritte) && /<h3>/.test(schritte) && /s\.bedingung/.test(schritte) && /s\.ihrTeil/.test(schritte) && /s\.ihrErgebnis/.test(schritte) && /s\.entscheidet/.test(schritte),
     "Startseite: die sechs Schritte stehen als geordnete Liste mit Satz, Bedingung, Ihr Teil, Ihr Ergebnis und dem, der entscheidet");
-  // 17.11.2026 (Justin: „ich will mein altes Design mit allen neuen Änderungen … nichts soll weg“): Die Glas-Bühne vom 29.10.
-  // steht wieder — mit Tipp-Zeile. Die h1 trägt weiter BEIDE Teile (h1b für Suchmaschinen und Screenreader), die Tipp-Zeile
-  // steht aria-hidden AUSSERHALB der h1; an der Zahl steht die Zeile zum Erfolgshonorar, darunter „Auf einen Blick“.
-  ok(/<h1 className="hg-h1 mit-tipp">\{t\.h1a\} <span className="hg-sr">\{t\.h1b\}<\/span><\/h1><TippZeile /.test(buehne) && /className="hg-tipp" aria-hidden="true"/.test(buehne)
-    && /<h1 className="hg-h1">\{t\.h1a\} <em>\{t\.h1b\}<\/em><\/h1>/.test(buehne), "Bühne: die h1 trägt beide Teile der Überschrift; die Tipp-Zeile steht aria-hidden außerhalb der h1 (ohne Wechsel: h1b sichtbar)");
-  ok(/<GlobalBlick /.test(buehne) && /className="hg-zahl-satz">\{W\(t\.zahlSatz\)\}/.test(buehne) && /zahlSatz: V\.buehne\.honorarZeile/.test(seite),
-    "Bühne: an der Zahl steht immer die Zeile zum Erfolgshonorar; „Auf einen Blick“ steht unter den Kacheln");
-  const folge = ["<HeroGlas ", "<GlobalPresse ", "<VerkaufProdukt ", "<GlobalMiami ", "<GlobalSchritte ", "<VerkaufKonfigurator ", "<VerkaufGarantie ", "<GlobalJahresbetreuung ", "<SozialFenster ", "<SternZentrale ", "<VerkaufRolle ", "<GlobalBogen ", "<GlobalGespraech ", "<Fragen ", 'className="fg-schluss'].map((x) => seite.indexOf(x));
-  ok(folge.every((x, i) => x > 0 && (i === 0 || x > folge[i - 1])), `Startseite: Aufbau vom 17.11. (Bühne, Presse, Mandat, Miami, sechs Schritte, Honorarrechner, Garantie, Jahresbetreuung, Instagram, Stern, Rolle, Bogen, Erstgespräch, Fragen, Schluss) — ${folge.join(",")}`);
+  // Der Hero: EINE h1 mit dem kleinen ersten Teil (Suchwort) und den zwei Zeilen — sichtbar, nicht nur für Suchmaschinen.
+  ok(/<h1 className="ue-titel" id="ue-titel">/.test(held) && /className="ue-titel-auge">\{augeKurz\}/.test(held) && /className="ue-z1"/.test(held) && /className="ue-z2-innen" ref=\{zeile2\}>\{t\.zeile2\}/.test(held)
+    && /titelAuge: V\.buehne\.h1a, zeile1: V\.buehne\.h1b, zeile2: V\.buehne\.h1c/.test(seite) && (held.match(/<h1 /g) ?? []).length === 1,
+    "Hero: eine h1 mit dem kleinen ersten Teil (Suchwort) und beiden Zeilen aus VERKAUF_TEXTE.buehne (h1a, h1b, h1c)");
+  // Kein Betrag und keine Presse-Zeile im ersten Bild (Justin, E-542) — weder im Baustein noch in dem, was die Seite ihm gibt.
+  const heldAufruf = seite.slice(seite.indexOf("<HeldUeberfahrt "), seite.indexOf("<VerkaufProdukt "));
+  ok(heldAufruf.length > 40 && ![held, heldBuehne, heldAufruf].some((q) => /verkaufEur|VERKAUF_PREISE|SAETZE_BETRAEGE|honorar|betrag|preis|presseZeile|PRESSE_ZEILE|Die Presse/i.test(q)),
+    "Hero: kein Betrag und keine Presse-Zeile im ersten Bild (Baustein und Aufruf)");
+  // Große Texte stehen nie ganz unsichtbar (LCP, E-533): vor dem Ladebild zart (30 %), Zeile 2 mit Maske statt clip-path.
+  ok(/\.ue-held\[data-kino="0"\] \.ue-w \{ opacity: \.3;/.test(heldStil) && /\.ue-held\[data-kino="0"\] \.ue-unter \{ opacity: \.3;/.test(heldStil) && !/clip-path: inset\(0 100%/.test(heldStil),
+    "Hero: Überschrift und Unterzeile stehen vor dem Ladebild zart da (nie ganz unsichtbar, LCP)");
+  // Die Seite wählt nie selbst den Bundesstaat; der Hauptknopf führt ohne Wahl/mit Delaware zum Honorarrechner, mit Florida
+  // oder Wyoming zum Gespräch mit vorbelegtem Thema (der Honorarrechner gründet in Delaware).
+  ok(/useState<KartenStaat \| null>\(null\)/.test(seite) && /aria-pressed=\{wahl === k\}/.test(heldBuehne) && /onAngebot=\{heldAngebot\}/.test(seite)
+    && /staat === "florida" \|\| staat === "wyoming"/.test(seite) && /setThema\(V\.buehne\.themaStaat\(staatName\)\)/.test(seite) && /zumKonfigurator\("buehne"\)\(\)/.test(seite) && /<GlobalGespraech paket=\{null\} thema=\{thema\}/.test(seite),
+    "Hero: kein Staat vorgewählt; Hauptknopf → Honorarrechner (ohne Wahl/Delaware) bzw. Gespräch mit Thema (Florida/Wyoming)");
+  // Das Drehbuch „lang“ (Justin: „die Animation kann ruhig ein wenig länger sein“): fertig 8,8 s am Rechner, ≈ 7,9 s am Handy,
+  // Knöpfe bei 1,30 s zu mindestens 85 %, Zeile 2 früh; am Ende setzt die Bühne data-hero-fertig.
+  {
+    const D = await import("../client/src/components/site/global/ueberfahrt/drehbuch");
+    const Kv = await import("../client/src/components/site/global/ueberfahrt/kurven");
+    const knopf = (i: number) => Kv.glas(Math.min(1, Math.max(0, (1.3 - (D.TEXT_SPUR.knopf.ab + i * D.TEXT_SPUR.knopf.staffel)) / D.TEXT_SPUR.knopf.dauer)));
+    const letzte = Math.max(...D.heldDrehbuch(false, 14).filter((x) => !/^(schimmer|puls)/.test(x.zahl)).map((x) => x.ab + x.dauer));
+    ok(D.HELD.FERTIG === 8.8 && Math.abs(letzte - D.HELD.FERTIG) < 0.15 && Math.abs(D.HELD.FERTIG / D.heldTempo(true, false) - 7.92) < 0.01 && D.TEXT_SPUR.zeile2.ab <= 0.6 && knopf(0) >= 0.85 && knopf(1) >= 0.85
+      && /setAttribute\("data-hero-fertig", ""\)/.test(heldBuehne) && Math.abs((D.HELD.FERTIG - D.HELD.KURZ_AB) / D.heldTempo(false, true) - 3.76) < 0.01,
+      `Drehbuch „lang“: fertig 8,8 s (letzte Spur ${letzte.toFixed(2)} s), Handy ${(D.HELD.FERTIG / D.heldTempo(true, false)).toFixed(2)} s, Wiederkehrer ${((D.HELD.FERTIG - D.HELD.KURZ_AB) / D.heldTempo(false, true)).toFixed(2)} s, Knöpfe bei 1,30 s ${(knopf(0) * 100).toFixed(0)} / ${(knopf(1) * 100).toFixed(0)} %`);
+  }
+  // Nie eine Linie durch die Schrift (02.12.2026, held-schild.ts): Das Schild „Frankfurt · München · Zürich“ und die drei
+  // Staatennamen liegen in keinem Augenblick auf Flugbogen oder Bodenspur — nachgerechnet je 1/30 s des Drehbuchs, für jede
+  // Bildschirmgröße und jeden Staat. Maße aus dem Browser (bau/hero-pruefung/masse.cjs): Breite, Höhe, hochkant, Textblock
+  // (rechts, unten), Kopfleiste, Schild DE.
+  {
+    const D = await import("../client/src/components/site/global/ueberfahrt/drehbuch");
+    const Dk = await import("../client/src/components/site/global/ueberfahrt/drehbuch-kurven");
+    const Zl = await import("../client/src/components/site/global/ueberfahrt/zeitleiste");
+    const Sch = await import("../client/src/components/site/global/ueberfahrt/held-schild");
+    const Pj = await import("../client/src/components/site/global/karte/projektion");
+    const Vl = await import("../client/src/components/site/global/karte/ueberfahrt-vorlage");
+    const Kd = await import("../client/src/components/site/global/karte/daten");
+    const GROESSEN: [string, number, number, boolean, number, number, number, number][] = [
+      ["PC 1440×900", 1440, 900, false, 740, 606, 54, 196], ["Laptop 1280×720", 1280, 720, false, 616, 509, 54, 196],
+      ["PC 1920×1080", 1920, 1080, false, 980, 699, 54, 196], ["Tablet quer 1024×768", 1024, 768, false, 481, 534, 50, 196],
+      ["Groß 2560×1440", 2560, 1440, false, 1300, 879, 54, 196], ["Tablet 820×1180", 820, 1180, true, 610, 432, 50, 196],
+      ["Handy 390×844", 390, 844, true, 370, 370, 50, 196], ["Handy 375×667", 375, 700, true, 355, 367, 50, 196],
+      ["Handy 430×932", 430, 932, true, 410, 378, 50, 196], ["Handy 360×780", 360, 780, true, 340, 364, 50, 196],
+    ];
+    const HOCH = Vl.UEBERFAHRT_BOGENHOEHE, funde: string[] = [];
+    let bilder = 0, raender = 0, ohneSchild = 0;
+    for (const [name, vw, vh, mobil, textRechts, textUnten, kopf, breite] of GROESSEN) {
+      const b = Pj.buehneMessen(vw, vh, mobil), l = Vl.ueberfahrtLage(b, { textRechts, textUnten, kopf, randvermerkBreite: breite });
+      const zl = Zl.baueZeitleiste(D.HELD_START, Dk.mitKurven(D.heldDrehbuch(mobil, 14)), D.HELD.ENDE);
+      const frei = (wo: string, r: { x0: number; y0: number; x1: number; y1: number }, bahn: { bogen: number[]; boden: number[] }, luftBogen: number, luftBoden: number) => {
+        if (Sch.kreuzt(bahn.bogen, r, luftBogen)) funde.push(`${wo}: Flugbogen`);
+        if (Sch.kreuzt(bahn.boden, r, luftBoden)) funde.push(`${wo}: Bodenspur`);
+        if (r.x0 < 12 || r.x1 > vw - 12 || r.y0 < kopf || r.y1 > vh - 12) funde.push(`${wo}: nicht ganz im Bild`);
+      };
+      const kr = Sch.ruheKamera(b, l), NAMEN = mobil ? [58, 43, 58] : [63, 46, 63];
+      const versatzDe = Sch.namenVersaetze(b, kr, l, 0, Vl.UEBERFAHRT_WEGE.delaware, HOCH, NAMEN);
+      for (let i = 0; i <= D.HELD.ENDE * 30; i++) {
+        const S = zl.zustandBei(i / 30);
+        // Die Staatennamen erscheinen, während die Kamera noch ausläuft — auch dann liegt die Bahn nicht im Wort.
+        if (S.st0 > 0.05 && S.k2 < 1) {
+          const k = Pj.kameraSetzen(b, Pj.neueKamera(), Pj.entlang([l.K1, l.K2, l.K3], [S.k1, S.k2]), S.neig), bahn = Sch.bahnImBild(b, k, Vl.UEBERFAHRT_WEGE.delaware, HOCH, S.p);
+          [S.st0, S.st1, S.st2].forEach((o, j) => {
+            if (o <= 0.05) return;
+            const r = Sch.namensRahmen(j, b, k, l, NAMEN[j]), v = versatzDe[j], rv = { x0: r.x0 + v[0], x1: r.x1 + v[0], y0: r.y0 + v[1], y1: r.y1 + v[1] };
+            if (Sch.kreuzt(bahn.bogen, rv, 0.5) || Sch.kreuzt(bahn.boden, rv, 0.5)) funde.push(`${name}, Landung bei ${(i / 30).toFixed(2)} s: durch den Namen ${Kd.KARTEN_STAATEN[j]}`);
+          });
+        }
+        if (S.notiz > 0.01) {
+          const k = Pj.kameraSetzen(b, Pj.neueKamera(), Pj.entlang([l.K1, l.K2, l.K3], [S.k1, S.k2]), S.neig);
+          const r = Sch.schildRechteck(Sch.schildInDerTotale(b, k, breite), breite);
+          bilder++;
+          frei(`${name}, Schild bei ${(i / 30).toFixed(2)} s`, r, Sch.bahnImBild(b, k, Vl.UEBERFAHRT_WEGE.delaware, HOCH, S.p), 6, 4);
+        }
+        if (S.schild > 0.01 && (S.k1 < 1 || S.k2 < 1)) funde.push(`${name}: Schild am Rand, solange die Kamera noch fährt (${(i / 30).toFixed(2)} s)`);
+      }
+      for (const st of Kd.KARTEN_STAATEN) {
+        const bahn = Sch.bahnImBild(b, kr, Vl.UEBERFAHRT_WEGE[st], HOCH);
+        if (!mobil) {
+          const sperren = Sch.schildSperren(b, kr, l, NAMEN), o = Sch.schildAmRand(b, kr, Vl.UEBERFAHRT_WEGE[st], HOCH, breite, kopf, sperren);
+          raender++;
+          // Auf dem Tablet quer ist die Urkunde zu nah am Rand — dort steht kein Schild; ab 1280 px immer.
+          if (!o) { if (vw >= 1280) funde.push(`${name}, ${st}: kein Platz für das Schild am Rand`); else ohneSchild++; }
+          else {
+            const r = Sch.schildRechteck(o, breite);
+            frei(`${name}, ${st}, Schild am Rand`, r, bahn, 10, 6);
+            if (sperren.some((q) => r.x1 > q.x0 && r.x0 < q.x1 && r.y1 > q.y0 && r.y0 < q.y1)) funde.push(`${name}, ${st}: Schild liegt auf Urkunde, Name oder „Atlantik“`);
+          }
+        }
+        const si = Kd.KARTEN_STAATEN.indexOf(st), versaetze = Sch.namenVersaetze(b, kr, l, si, Vl.UEBERFAHRT_WEGE[st], HOCH, NAMEN);
+        const zq = Pj.projiziere(b, kr, Vl.UEBERFAHRT_ZIELE[st][0], Vl.UEBERFAHRT_ZIELE[st][1], 0, [0, 0, 1]), leit = Sch.leitLinie(l, zq[0], zq[1]);
+        const at = Vl.atlantikPunkt(b, kr, [0, 0, 1]), meer = Sch.verschoben(Sch.meerRahmen(at[0], at[1], mobil), versaetze[3]);
+        Kd.KARTEN_STAATEN.forEach((wer, j) => {
+          if (Sch.zuNah(meer, Sch.verschoben(Sch.namensRahmen(j, b, kr, l, NAMEN[j]), versaetze[j]), Sch.MEER_LUFT - 2)) funde.push(`${name}, Bahn nach ${st}: „Atlantik“ klebt am Namen ${wer}`);
+        });
+        [...Kd.KARTEN_STAATEN, "Atlantik"].forEach((wer, j) => {
+          const r = j < 3 ? Sch.namensRahmen(j, b, kr, l, NAMEN[j]) : Sch.meerRahmen(at[0], at[1], mobil), v = versaetze[j];
+          const rv = { x0: r.x0 + v[0], x1: r.x1 + v[0], y0: r.y0 + v[1], y1: r.y1 + v[1] };
+          if ([bahn.bogen, bahn.boden, leit].some((z) => Sch.kreuzt(z, rv, 0.5))) funde.push(`${name}, Bahn nach ${st}: durch den Namen ${wer}`);
+          if (rv.x0 < 8 || rv.x1 > vw - 8 || rv.y1 > vh - 8) funde.push(`${name}, Bahn nach ${st}: der Name ${wer} ist nicht ganz im Bild`);
+        });
+      }
+    }
+    ok(bilder > 300 && raender === 15 && ohneSchild <= 3 && funde.length === 0, `Nie eine Linie durch die Schrift: Schild, Staatennamen und „Atlantik“ frei von Flugbogen, Bodenspur und Hinweislinie (${GROESSEN.length} Größen, ${bilder} Bilder der Totale, ${raender - ohneSchild} Plätze am Rand)${funde.length ? ` — ${funde.length} Funde, z. B. ${funde.slice(0, 4).join(" · ")}` : ""}`);
+  }
+  // Glas-Regel E-346: Auf keinem Vorfahren der gläsernen Urkunde (.ue-buehne, .ue-held) liegt eine Deckkraft-, Filter- oder
+  // Masken-Regel — auch nicht in der Tiefe beim Scrollen (dann liefen die Küsten scharf durchs Glas, gemessen am 02.12.2026).
+  {
+    const tiefe = heldStil.match(/@keyframes ue-tiefe \{([^}]*\})/)?.[1] ?? "";
+    const vorfahren = [...heldStil.matchAll(/(?:^|[}\n])\s*\.(ue-buehne|ue-held|ue-u-ort|ue-u-buehne)\s*\{([^}]*)\}/g)].map((m) => `${m[1]}{${m[2]}}`);
+    ok(/translate3d\(0, 30%, 0\)/.test(tiefe) && !/opacity|filter/.test(tiefe) && vorfahren.length >= 4 && !vorfahren.some((v) => /(?:^|[;{\s])(?:opacity|filter|mask-image|-webkit-mask-image|clip-path|mix-blend-mode)\s*:/.test(v)),
+      "Hero: kein Vorfahr der gläsernen Urkunde trägt Deckkraft, Filter oder Maske (Glas-Regel E-346) — auch nicht die Tiefe beim Scrollen");
+  }
+  // Tastatur: Der allgemeine Ring (html .fg.fg :focus-visible, 6 px Ecken) machte aus den Pillen Rechtecke und setzte um den
+  // 0 × 0 px großen Staaten-Knopf ein Quadrat; der Ring um den Namen lief durch die Vorschau darunter (gesehen am 02.12.2026).
+  ok(/html \.fg\.fg \.ue-staat:focus-visible \{ outline: none; \}/.test(heldStil)
+    && /html \.fg\.fg :is\(\.ue-knopf, \.ue-weiter, \.ue-wende button\):focus-visible \{ border-radius: var\(--g-r-pille\); \}/.test(heldStil)
+    && /\.ue-staat:focus-visible \.ue-name::before \{[^}]*inset: 8px 1px;[^}]*outline: 2px solid var\(--g-fokus\)/.test(heldStil)
+    && /\.ue-staat:focus-visible \.ue-vorschau \{[^}]*top: calc\(100% - 2px\)/.test(heldStil) && /\[data-seite="oben"\]:focus-visible \.ue-vorschau \{[^}]*bottom: calc\(100% - 2px\)/.test(heldStil),
+    "Hero: Tastatur-Ring rund um runde Knöpfe, um den Namen des Staats — durch keine Schrift und ohne Quadrat um den Punkt");
+  // Kontrastmodus von Windows: Die deckende Platte hinter der großen Zahl verdeckte die Zeile zum Erfolgshonorar.
+  {
+    const kontrast = heldStil.slice(heldStil.lastIndexOf("@media (forced-colors: active)"));
+    ok(/\.ue-m \.ue-m-zahl, \.ue-m \.ue-m-zahl\[data-glanz\] \{ forced-color-adjust: none; background: none; color: CanvasText;/.test(kontrast) && /\.ue-tun \.ue-knopf, [^{]*\{ border: 1px solid ButtonText; \}/.test(kontrast),
+      "Kontrastmodus: die Zeile zum Erfolgshonorar bleibt neben der großen Zahl lesbar, die Knöpfe haben einen Rand");
+  }
+  // Die Schreibmarke der Namenszeile ist ein Hintergrund, kein Element, das mit jedem Buchstaben wandert (CLS, D11).
+  {
+    const urkundeQuelle = ohneKommentar(quelle("client/src/components/site/global/ueberfahrt/Urkunde.tsx"));
+    ok(!/ue-u-caret|data-teil="caret"/.test(urkundeQuelle) && /--ue-caret/.test(quelle("client/src/styles/global-ueberfahrt-urkunde.css")) && /style=\{\{ margin: 0, \.\.\.style \}\}/.test(quelle("client/src/components/ui/toast.tsx")),
+      "Hero: Schreibmarke ohne eigenes Element und Meldungsliste ohne Browser-Rand (beides zählte als Layout-Verschiebung)");
+  }
+  // Ruhige Zonen: Unter Überschrift, Unterzeile und Knöpfen ist die Grundkarte ganz weg, weiter weg unberührt (karte/nebel.ts).
+  {
+    const N = await import("../client/src/components/site/global/karte/nebel");
+    const zonen = [{ x0: 108, y0: 254, x1: 664, y1: 441 }, { x0: 108, y0: 453, x1: 600, y1: 528 }];
+    ok(N.nebelDeckung(zonen, 400, 330) === 1 && N.nebelDeckung(zonen, 590, 520) === 1 && N.nebelDeckung(zonen, 664 + N.NEBEL_RAND + 1, 330) === 0 && N.nebelDeckung(zonen, 664 + N.NEBEL_RAND / 2, 330) > 0.3 && N.nebelDeckung(zonen, 664 + N.NEBEL_RAND / 2, 330) < 0.7
+      && /k\.setzeBild\(\{ nebel: nebelBauen\(zonen/.test(heldBuehne) && /globalCompositeOperation = "destination-out"/.test(quelle("client/src/components/site/global/karte/zeichnen.ts")),
+      "Hero: unter den Textblöcken ist die Grundkarte ganz ausgeblendet, zum Rand hin weich");
+  }
+  // Der zweite Akt: an der Zahl steht immer die Zeile zum Erfolgshonorar (Pflicht, Leitfaden 5.6), der Glanz über der Zahl zieht
+  // mit (E-442), jeder Betrag kommt als Eigenschaft aus SAETZE_BETRAEGE — im Baustein steht keiner.
+  ok(/className="ue-m-zahl"[\s\S]{0,500}className="ue-m-satz"[^>]*>\{sauber\(m\.honorarZeile\)\}/.test(wende) && /honorarZeile: V\.buehne\.honorarZeile/.test(seite)
+    && /betrag: SAETZE_BETRAEGE\[s\]\.honorarAuftrag/.test(seite) && /label: V\.buehne\.label/.test(seite) && /data-glanz/.test(wende) && !/\d[\d.,]*\s?€|€\s?\d/.test(wende),
+    "Zweiter Akt: an der Zahl steht immer die Zeile zum Erfolgshonorar; Glanz über der Zahl; Beträge aus SAETZE_BETRAEGE");
+  // Nie eine weiße Seite: Kam der Bündel-Teil des zweiten Akts nicht an, nahm React die ganze Startseite weg (gefunden am
+  // 02.12.2026). Jeder nachgeladene Teil steht in einer Fehlergrenze; im zweiten Akt steht dann das Mandat als ruhige Karte.
+  ok(/<Fehlergrenze ersatz=\{<MandatStill m=\{mandat\} \/>\}>\s*<Suspense fallback=\{<WendePlatzhalter \/>\}>\s*<UrkundenWende [^>]*m=\{mandat\} \/>\s*<\/Suspense>\s*<\/Fehlergrenze>/.test(seite)
+    && /<Fehlergrenze beiFehler=\{ohne\}>\s*<Suspense/.test(held) && /className="ue-m-still"><Mandat m=\{m\}/.test(mandatQuelle) && /\.ue-m-still \{/.test(heldStil)
+    && /getDerivedStateFromError\(\) \{ return \{ kaputt: true \}; \}/.test(quelle("client/src/components/site/global/Fehlergrenze.tsx")),
+    "Hero und zweiter Akt: jeder nachgeladene Teil in einer Fehlergrenze — ohne Wende steht das Mandat als ruhige Karte da, nie eine weiße Seite");
+  // Wegen Schmuck lädt die Seite nur in den ersten Sekunden frisch (E-291 hilft beim Deploy), nie mitten im Lesen oder im Funkloch.
+  {
+    const L = await import("../client/src/components/site/global/schmuck-laden");
+    let fertigMelden: () => void = () => {};
+    const lauf = L.schmuckLaden("ueberfahrt-daten", () => new Promise<void>((f) => { fertigMelden = f; }));
+    const zweiter = L.schmuckLaden("HeldBuehne", () => Promise.reject(new Error("weg"))).catch(() => "weg");
+    const unser = "TypeError: Failed to fetch dynamically imported module: https://x/assets/ueberfahrt-daten-Ab1.js", fremd = "TypeError: Failed to fetch dynamically imported module: https://x/assets/kontakt-Ab1.js";
+    const waehrend = [L.bleibtStehen(unser, 8000, true), L.bleibtStehen(unser, 900, false), L.bleibtStehen("TypeError: Importing a module script failed.", 8000, true), !L.bleibtStehen(unser, 900, true), !L.bleibtStehen(fremd, 8000, true), !L.bleibtStehen(fremd, 900, false)];
+    const abgelehnt = await zweiter;
+    fertigMelden(); await lauf;
+    const danach = !L.bleibtStehen(unser, 8000, true) && !L.bleibtStehen("TypeError: Importing a module script failed.", 8000, true);
+    const start = ohneKommentar(quelle("client/src/main.tsx"));
+    ok(waehrend.every(Boolean) && abgelehnt === "weg" && danach && L.JUNG_MS === 6000 && /if \(bleibtStehen\(String\([^;]*\)\)\) return;\s*if \(frischLaden\(\)\) e\.preventDefault\(\);/.test(start)
+      && /schmuckLaden\("HeldBuehne", \(\) => import\("\.\/HeldBuehne"\)\)/.test(held) && /schmuckLaden\("UrkundenWende"/.test(seite) && /schmuckLaden\("ueberfahrt-daten"/.test(quelle("client/src/components/site/global/karte/daten.ts")),
+      "Schmuck laden: ein fehlender Teil lädt die Seite nur in den ersten 6 s und nur mit Netz frisch — andere Bündel-Teile wie bisher (E-291)");
+  }
+  // Erster Besuch (Gesamtprüfung, 02.12.2026): Der Einwilligungs-Hinweis lag hochkant über dem ganzen Flug, quer über der Landung und am
+  // iPhone mit Browserleisten über „Angebot anfordern“. Seither wartet der Flug hochkant auf die Wahl, quer liegt der Hinweis flach unten.
+  ok(/const hinweisLiegtDrueber = \(\) => karte\.buehne\.mobil && document\.querySelector\("\.ew-karte"\) !== null;/.test(heldBuehne)
+    && /if \(hinweisLiegtDrueber\(\)\) \{ gewartet = true; return; \}/.test(heldBuehne) && /uhr\.halt\(\); gewartet = true;/.test(heldBuehne) && /hinweisWache\?\.disconnect\(\); sichtWeg\(\);/.test(heldBuehne)
+    && /html\.fg-dokument:has\(\.ue-held\) \.ew-karte \{\s*left: max\(20px, calc\(50% - 600px\)\); right:/.test(heldStil) && /max-height: max\(84px, calc\(100svh - 559px\)\); overflow-y: auto;/.test(heldStil),
+    "Hero: Einwilligungs-Hinweis beim ersten Besuch — hochkant wartet der Flug auf die Wahl, quer liegt der Hinweis flach unter Landung und Urkunde");
+  // Wer mit /#gespraech ankommt, landet dort: springen, wenn das Ladebild geht, und kurz festhalten (Startseite und alle Unterseiten).
+  ok(/return ankerAnsteuern\(alt\[window\.location\.hash\] \?\? window\.location\.hash\);/.test(seite) && /ankerAnsteuern\(window\.location\.hash\)/.test(ohneKommentar(quelle("client/src/pages/site/global-seite.tsx")))
+    && /nachLadebild\(\(\) => \{\s*springe\(\);/.test(ohneKommentar(quelle("client/src/components/site/global/anker.ts"))),
+    "Ankunft mit Anker: Startseite und Unterseiten steuern über anker.ts an (nach dem Ladebild noch einmal genau)");
+  // Eine Urkunde je Seite: Mit Bild zeigt „Ein Mandat“ die Sätze zum Honorar ohne zweiten Betrag (die Zahl steht auf der Urkunde).
+  const honorarSpalte = produkt.slice(produkt.indexOf('className="vk-honorar"'), produkt.indexOf(") : ("));
+  ok(/<VerkaufProdukt [\s\S]{0,200}bild=\{/.test(seite) && /<UrkundenWende /.test(seite) && honorarSpalte.length > 40 && !/verkaufEur|vk-urkunde-preis/.test(honorarSpalte) && /T\.preisSatz/.test(honorarSpalte) && /T\.preisFein/.test(honorarSpalte) && /V\.buehne\.mikro/.test(honorarSpalte),
+    "„Ein Mandat“: die Urkunde, die sich wendet, ist das Bild — daneben die Sätze zum Honorar ohne zweiten Betrag");
+  // Die Tipp-Zeile (E-442, abgenommen): aria-hidden, außerhalb jeder Überschrift, unter der h2 von „Ein Mandat“ (nicht für Privatpersonen).
+  ok(/className=\{`ue-tipp\$\{className \? ` \$\{className\}` : ""\}`\} aria-hidden="true"/.test(tippQuelle) && /tipp=\{privat \? undefined : <TippZeile saetze=\{st\.wechsel\}/.test(seite) && /<\/h2>\{tipp\}/.test(produkt),
+    "Tipp-Zeile: aria-hidden außerhalb der Überschrift, unter der h2 des zweiten Akts");
+  // „Auf einen Blick“: die drei Kacheln mit Fußnoten (Kapital, KI-Hinweis wörtlich) und die vier Antworten — der Anker bleibt.
+  ok(/id="auf-einen-blick"/.test(aufEinenBlick) && /<GlobalBlick /.test(aufEinenBlick) && /<TeamKachel /.test(aufEinenBlick) && /\{W\(t\.teamHinweis\)\}/.test(aufEinenBlick) && /\{W\(t\.fussnote\)\}/.test(aufEinenBlick)
+    && /blick: V\.blick\.punkte/.test(seite) && /teamHinweis: st\.teamHinweis/.test(seite),
+    "Auf einen Blick: Kacheln mit Fußnoten und die vier Antworten der 30-Sekunden-Probe — Anker #auf-einen-blick");
+  const folge = ["<HeldUeberfahrt ", "<VerkaufProdukt ", "<AufEinenBlick ", "<GlobalPresse ", "<GlobalMiami ", "<GlobalSchritte ", "<VerkaufKonfigurator ", "<VerkaufGarantie ", "<GlobalJahresbetreuung ", "<SozialFenster ", "<SternZentrale ", "<VerkaufRolle ", "<GlobalBogen ", "<GlobalGespraech ", "<Fragen ", 'className="fg-schluss'].map((x) => seite.indexOf(x));
+  ok(folge.every((x, i) => x > 0 && (i === 0 || x > folge[i - 1])), `Startseite: Aufbau seit E-542 (Hero, Mandat mit Urkunde, Auf einen Blick, Presse, Miami, sechs Schritte, Honorarrechner, Garantie, Jahresbetreuung, Instagram, Stern, Rolle, Bogen, Erstgespräch, Fragen, Schluss) — ${folge.join(",")}`);
   ok(!/<GlobalVertrauen /.test(seite) && (seite.match(/<GlobalPresse /g) ?? []).length === 1 && /presseZeile\(sprache\)/.test(ohneKommentar(quelle("client/src/components/site/global/GlobalPresse.tsx"))),
     "Startseite: die Presse-Zeile steht genau einmal — in der Presse-Bühne, aus PRESSE_ZEILE");
 }

@@ -54,10 +54,10 @@ const WORT = {
   zahlung: "Zahlung",
   leistungAuge: "Leistung",
   leistungH2: "Im ersten Jahr enthalten.",
-  schritteH2: "Drei Schritte. Jeder mit seiner Bedingung.",
+  schritteH2: "Drei Schritte. Ein Ansprechpartner.",
   mandat: "Ihr Mandat beginnt",
   honorarH2: "Honorar. Vor der Unterschrift.",
-  wissenAuge: "Was Sie vor dem Mandat wissen müssen",
+  wissenAuge: "Ihre Pflichten als Inhaber",
   fragenAuge: "Fragen",
   fragenH2: "Fragen zur Gründung.",
   gespraechAuge: "Erstgespräch",
@@ -125,7 +125,7 @@ export default function GlobalLandingPage() {
   // davor ohne Nummer „Ihr Mandat beginnt“ (Leitfaden 2.1).
   const schritte = sechsSchritte("de", "AT").schritte;
   // Pflichthinweise ohne die Zeile zu Konto und Karte — beides steht auf dieser Seite nicht.
-  const hinweise = GLOBAL_PFLICHTHINWEIS.de.filter((h) => !/Konto|Karte/.test(h));
+  const hinweise = GLOBAL_PFLICHTHINWEIS.de.filter((h) => !/konto|karte/i.test(h));
   const blick: [string, string][] = [
     [WORT.vertragspartner, `${FIAON_FIRMA.name}, London · Companies House Nr. ${FIAON_FIRMA.companyNo}`],
     [WORT.honorar, beleg("honorarVorab", "de")],
@@ -199,7 +199,6 @@ export default function GlobalLandingPage() {
           <div className="lp-wissen">
             <span className="fd-marke">{WORT.wissenAuge}</span>
             <ol>
-              <li><span>{satz("S3", "de")}</span></li>
               {hinweise.map((h) => <li key={h.slice(0, 40)}><span>{h}</span></li>)}
             </ol>
           </div>

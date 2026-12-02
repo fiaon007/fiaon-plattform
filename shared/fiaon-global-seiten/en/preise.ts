@@ -18,7 +18,7 @@ import { STAATEN_STAND_TEXT } from "../../fiaon-global-bundesstaaten";
 import type { GlobalSeite } from "../typen";
 import { EIN_PRODUKT } from "../ein-produkt";
 
-const S = "2026-11-13";
+const S = "2026-12-02";
 const ERSCHIENEN = "2026-09-24";
 /** The amounts from the price source — never typed. */
 const B = SAETZE_BETRAEGE.en;
@@ -52,7 +52,7 @@ export const PREISE_UND_ABLAUF_EN: GlobalSeite[] = [
     art: "preise",
     seo: {
       titel: "How to form a US company: the six steps — FIAON Global",
-      beschreibung: "Forming a US company in six steps: what we do, what you do yourself and who decides. Timings are based on experience; they are not deadlines.",
+      beschreibung: "Forming a US company in six steps: what we do, what you choose and what you receive at each step — with the usual timings.",
     },
     stand: S,
     erschienen: ERSCHIENEN,
@@ -60,9 +60,9 @@ export const PREISE_UND_ABLAUF_EN: GlobalSeite[] = [
     auge: "Fees and process · Process",
     h1: "How a US company is formed.",
     h1b: "Six steps, one sequence.",
-    lead: "From formation through to the lender’s decision: at every point you can see who acts, who decides and what follows next. Your portal shows the current status.",
+    lead: "Six steps, one dedicated contact: at every point you can see what we do and what follows next. Your portal shows the current status.",
     ziffern: [
-      { wert: "6 steps", label: "each with its condition" },
+      { wert: "6 steps", label: "one dedicated contact" },
       { wert: "1 engagement", label: "one agreement, one dedicated contact" },
       { wert: "1 portal", label: "status, documents and compliance calendar" },
     ],
@@ -71,11 +71,11 @@ export const PREISE_UND_ABLAUF_EN: GlobalSeite[] = [
       ["Agreement", "Signed online; agreement and invoice by email"],
       ["Work begins", "Once your payment and your passport have been received"],
       ["You", "Choose the name, upload your passport and sign; you submit the applications to the institutions yourself"],
-      ["Who decides", "The state, the US tax authority and the institution concerned"],
+      ["Your choice", "The state, the name and the funding target"],
       ["Status", "At any time in your portal: current step, documents, compliance calendar"],
-      ["Timings", "Based on experience, not deadlines — set by authorities and institutions"],
+      ["Timings", "Depending on the state — you see the status in your portal"],
     ],
-    kurz: `Your engagement begins with your proposal: you request it in the fee calculator or arrange a call first, and you sign online. Once your payment and your passport have been received, six steps follow: formation, documents, accounts, credit cards on request, financing, and refinancing and increase. Registration is decided by the state, the EIN and the ITIN by the US tax authority, and accounts, cards and financing by the institution concerned. ${satz("S15", "en")}`,
+    kurz: `Your engagement begins with your proposal: you request it in the fee calculator or arrange a call first, and you sign online. Once your payment and your passport have been received, six steps follow: formation, documents, accounts, credit cards on request, financing, and refinancing and increase. You choose the state, the name and the funding target; we prepare every application in full.`,
     bloecke: [
       {
         // Proposal, signature, invoice and passport stand BEFORE the six steps — without step numbers of their own (guide 2.1).
@@ -95,8 +95,8 @@ export const PREISE_UND_ABLAUF_EN: GlobalSeite[] = [
       {
         // The table “who does what — and what applies if something does not come about” (guide 2.4), in full. The column
         // “Partners” appears publicly only once the partners are confirmed; until then their responsibility is stated below.
-        typ: "tabelle", id: "wer", h2: "Who acts, who decides",
-        lead: "For each step: what FIAON does, what you do yourself, who decides — and what applies if it does not come about.",
+        typ: "tabelle", id: "wer", h2: "Who does what",
+        lead: "For each step: what FIAON does, what you do yourself, what you choose — and what your agreement says.",
         kopf: [KOPF.spalten.schritt, KOPF.spalten.fiaon, KOPF.spalten.sie, KOPF.spalten.entscheidet, KOPF.spalten.wennEsAusbleibt],
         zeilen: SCHRITTE.map((s) => [`${s.nr} ${s.titel}`, s.werMachtWas.fiaon, s.werMachtWas.sie, s.entscheidet, s.werMachtWas.wennEsAusbleibt]),
         fuss: [weitererSatz("ROLLEN", "en")],
@@ -104,7 +104,7 @@ export const PREISE_UND_ABLAUF_EN: GlobalSeite[] = [
       {
         typ: "tabelle", id: "dauer", h2: "How long it takes",
         lead: satz("S15", "en"),
-        kopf: ["Step", "Based on experience", "Who decides"],
+        kopf: ["Step", "Usual timing", "What you settle beforehand"],
         zeilen: SCHRITTE.map((s) => [`${s.nr} ${s.titel}`, ERFAHRUNG[s.nr] ?? "", s.entscheidet]),
         hervor: 1,
         fuss: [`Registration times: as at ${STAATEN_STAND_TEXT.en}; the figures for each state are on the page “${KOSTEN_SEITE}”.`],
@@ -116,7 +116,7 @@ export const PREISE_UND_ABLAUF_EN: GlobalSeite[] = [
       { typ: "pakete", id: "mandat", h2: KARTE.h2, lead: KARTE.lead },
     ],
     fragen: [
-      { f: "How long does it take to form my US company?", a: `${satz("S15", "en")} The timings for each step are set out above in the table “How long it takes”, together with who decides in each case.` },
+      { f: "How long does it take to form my US company?", a: "That depends on the state — Delaware offers express registration. The usual timings for each step are set out above in the table “How long it takes”." },
       { f: "When does the work begin?", a: "Once your payment and your passport have been received. From then on you can see the status in your portal at any time." },
       { f: "Where can I see the status of my engagement?", a: "In your portal: current step, next action, documents and compliance calendar. You are given access together with the agreement and the invoice." },
       { f: "What do I have to do myself?", a: `You choose the name, upload your passport and sign the documents we present. ${satz("S2", "en")}` },
@@ -157,7 +157,7 @@ export const PREISE_UND_ABLAUF_EN: GlobalSeite[] = [
       ["For context", "If you need only the formation, you pay less with a formation service"],
       ["Fees", HONORAR_ZEILE],
     ],
-    kurz: "Anyone who forms a US company themselves pays only the fees. They approach eight parties separately: the state, the registered agent, the US tax authority, a lawyer, a tax adviser, a US certified public accountant (CPA), banks and card issuers. A formation service handles the formation but usually leaves taxes, accounts and cards to you. FIAON Global brings formation, documents and the preparation of your applications together under one engagement; FIAON bears the partners’ fees for the services in your agreement. You submit the applications yourself; each institution decides.",
+    kurz: "Anyone who forms a US company themselves pays only the fees. They approach eight parties separately: the state, the registered agent, the US tax authority, a lawyer, a tax adviser, a US certified public accountant (CPA), banks and card issuers. A formation service handles the formation but usually leaves taxes, accounts and cards to you. FIAON Global brings formation, documents and the preparation of your applications together under one engagement; FIAON bears the partners’ fees for the services in your agreement. You submit the applications to the institutions yourself.",
     bloecke: [
       {
         typ: "tabelle", id: "vergleich", h2: "The three routes compared",
@@ -184,7 +184,7 @@ export const PREISE_UND_ABLAUF_EN: GlobalSeite[] = [
         karten: [
           { tag: "Yourself", titel: "If you have the time and the experience", text: "If you know the US forms, have a tax adviser with US experience and need only a company, this route costs you the least." },
           { tag: "Formation service", titel: "If only the formation matters", text: "If you need only the formation and plan neither accounts nor credit cards nor financing, you pay less with a formation service." },
-          { tag: "FIAON Global", titel: "If documents and applications have to fit together", text: "For business owners whose plans warrant a US company of their own. Under one engagement: formation, documents and fully prepared applications for accounts, credit cards on request and financing. The institution concerned decides on each application." },
+          { tag: "FIAON Global", titel: "If documents and applications have to fit together", text: "For business owners whose plans warrant a US company of their own. Under one engagement: formation, documents and fully prepared applications for accounts, credit cards on request and financing." },
         ],
       },
       {
@@ -200,7 +200,7 @@ export const PREISE_UND_ABLAUF_EN: GlobalSeite[] = [
     ],
     fragen: [
       { f: "Is FIAON Global more expensive than a formation service?", a: `Yes, if you need only the formation. Our fees: ${HONORAR_KURZ} In the first year they also cover your company’s documents, its US office, the EIN and ITIN applications and the first US filing.` },
-      { f: "Can I form the company myself and instruct FIAON only for accounts and cards?", a: `Where you already have a US company, we do not form a new one. ${weitererSatz("UNTERLAGEN-ZUERST", "en")} Account and card applications require documents that are consistent from the outset; the institution concerned decides on each application.` },
+      { f: "Can I form the company myself and instruct FIAON only for accounts and cards?", a: `Where you already have a US company, we do not form a new one. ${weitererSatz("UNTERLAGEN-ZUERST", "en")} Account and card applications require documents that are consistent from the outset.` },
       { f: "Does FIAON name its competitors?", a: "No. The comparison describes the usual offering on the market, not individual providers." },
     ],
     weiter: ["/business/kosten", "/business/ablauf", "/business/wissen/anbieter-pruefen", "/business/us-firmengruendung"].map(globalEnPfad),

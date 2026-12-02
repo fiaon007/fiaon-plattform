@@ -26,7 +26,7 @@ import { STAAT_SEITENTEXT, staatEintragung } from "../bundesstaat-wahl";
 /** Tag der Erstveröffentlichung der englischen Seiten. */
 const S = "2026-09-24";
 /** Tag der letzten inhaltlichen Änderung (E-510: Wortlaut nach dem Sprachleitfaden). */
-const STAND_SEITE = "2026-11-13";
+const STAND_SEITE = "2026-12-02";
 // E-465 (29.10.2026): Eintragungszeiten als Erfahrungswerte, Express und Delaware als Standard für neue Mandate.
 const ZEIT = STAATEN_STAND_TEXT.en;
 /** Heading of the “One engagement” block (E-509: one product instead of four packages; wording as in the style guide, 4.2 no. 46). */
@@ -35,8 +35,8 @@ const KARTE_H2 = "One engagement";
 // Feste Wortlaute aus shared/fiaon-global-saetze.ts — hier nur zusammengesetzt, nie neu getippt.
 /** What we do at formation, and who decides (short version, place 1). */
 const GRUENDUNG = vierSchritte("en").schritte[0].text;
-/** What the client does (step 1). */
-const IHR_TEIL = sechsSchritte("en").schritte[0].ihrTeil;
+/** What the client does (step 2 — the sentence before already names the choice of state). */
+const IHR_TEIL = sechsSchritte("en").schritte[1].ihrTeil;
 /** The sentence on fees, without an amount. */
 const HONORAR_VORAB = beleg("honorarVorab", "en");
 /** Which state fees the first year includes (agreement, clause 2). */
@@ -46,7 +46,7 @@ const STAAT_ENTHALTEN = "The engagement with FIAON Global includes the state for
 function vergleich(hervor: 1 | 2 | 3): GlobalBlock {
   return {
     typ: "tabelle", id: "vergleich", h2: "Delaware, Florida and Wyoming compared",
-    lead: `The three states for an LLC side by side. Registration times as at ${ZEIT}: based on experience, not deadlines. The state decides.`,
+    lead: `The three states for an LLC side by side — you choose. Registration times as at ${ZEIT}.`,
     kopf: ["", ...STAATEN_ZUR_WAHL.map((b) => b.name)],
     zeilen: [
       ["Registration", ...STAATEN_ZUR_WAHL.map((b) => b.eintragungKurz.en)],
@@ -86,7 +86,7 @@ export const STAATEN_EN: GlobalSeite[] = [
       { wert: "No express", label: `Florida offers no expedited service (as at ${ZEIT})` },
     ],
     blick: [
-      ["Registration", `based on experience: around two weeks at present, no express (as at ${ZEIT}); the state decides`],
+      ["Registration", `around two weeks at present, no express (as at ${ZEIT})`],
       ["Formation", `${STAAT_EN.florida.gruendung} — ${STAAT_EN.florida.gruendungDetail}`],
       ["Each year", `${STAAT_EN.florida.jahr} ${STAAT_EN.florida.jahrName}, ${STAAT_EN.florida.jahrFrist}`],
       ["Late filing", STAAT_EN.florida.jahrVerzug],
@@ -94,7 +94,7 @@ export const STAATEN_EN: GlobalSeite[] = [
       ["State tax", STAAT_EN.florida.steuer],
       ["LLC owned by a GmbH or AG", "the owning company files its own Florida tax return (Form F-1120)"],
     ],
-    kurz: `Forming an LLC in Florida costs ${STAAT_EN.florida.gruendung} in state fees. Every year, an annual report costing ${STAAT_EN.florida.jahr} is due between 1 January and 1 May; after 1 May, a further $400 is added. A registered agent with an address in Florida is mandatory. Registration often takes around two weeks at present, with no express service (based on experience, as at ${ZEIT}); the state decides.`,
+    kurz: `Forming an LLC in Florida costs ${STAAT_EN.florida.gruendung} in state fees. Every year, an annual report costing ${STAAT_EN.florida.jahr} is due between 1 January and 1 May; after 1 May, a further $400 is added. A registered agent with an address in Florida is mandatory. Registration often takes around two weeks at present, with no express service (as at ${ZEIT}).`,
     bloecke: [
       {
         typ: "tabelle", id: "fakten", h2: "Florida in figures",
@@ -167,7 +167,7 @@ export const STAATEN_EN: GlobalSeite[] = [
       { wert: "Express", label: `Expedited state service for an official fee (as at ${ZEIT})` },
     ],
     blick: [
-      ["Registration", `based on experience: one or two business days with express (as at ${ZEIT}); the state decides`],
+      ["Registration", `one or two business days with express (as at ${ZEIT})`],
       ["Formation", `${STAAT_EN.delaware.gruendung} (${STAAT_EN.delaware.gruendungDetail})`],
       ["Each year", `${STAAT_EN.delaware.jahr} ${STAAT_EN.delaware.jahrName}, due ${STAAT_EN.delaware.jahrFrist}`],
       ["Late payment", STAAT_EN.delaware.jahrVerzug],
@@ -175,7 +175,7 @@ export const STAATEN_EN: GlobalSeite[] = [
       ["Registered agent", STAAT_EN.delaware.agent],
       ["Corporation", "annual report $50, Franchise Tax of at least $175, due 1 March"],
     ],
-    kurz: `Forming an LLC in Delaware costs ${STAAT_EN.delaware.gruendung}. Every year, an annual tax of ${STAAT_EN.delaware.jahr} is due on 1 June. A registered agent with an office in Delaware is mandatory. With the state’s express service, registration usually takes one or two business days (based on experience, as at ${ZEIT}); the state decides. Delaware is our standard for new engagements.`,
+    kurz: `Forming an LLC in Delaware costs ${STAAT_EN.delaware.gruendung}. Every year, an annual tax of ${STAAT_EN.delaware.jahr} is due on 1 June. A registered agent with an office in Delaware is mandatory. With the state’s express service, registration usually takes one or two business days (as at ${ZEIT}). Delaware is our standard for new engagements.`,
     bloecke: [
       {
         typ: "tabelle", id: "fakten", h2: "Delaware in figures",
@@ -192,7 +192,7 @@ export const STAATEN_EN: GlobalSeite[] = [
       {
         typ: "karten", id: "wann", h2: "When Delaware fits — and when not", spalten: 3,
         karten: [
-          { tag: "Good fit", titel: "A fixed timetable", text: "Delaware offers an express service for registration; the timings based on experience are set out in the comparison. Delaware is familiar to banks and investors." },
+          { tag: "Good fit", titel: "A fixed timetable", text: "Delaware offers an express service for registration; the usual timings are set out in the comparison. Delaware is familiar to banks and investors." },
           { tag: "Good fit", titel: "Corporation with investors", text: "US investors, employee equity programmes, a later sale: for these, a corporation in Delaware is generally chosen." },
           { tag: "Less of a fit", titel: "When low running costs matter", text: `The annual tax of ${STAAT_EN.delaware.jahr} is the highest of the three states. If low running costs matter most, Wyoming is lower, with ${STAAT_EN.wyoming.jahr} in License Tax a year.` },
         ],
@@ -229,7 +229,7 @@ export const STAATEN_EN: GlobalSeite[] = [
     art: "staat",
     seo: {
       titel: "Form a Wyoming LLC: costs and requirements — FIAON Global",
-      beschreibung: `Wyoming LLC: ${STAAT_EN.wyoming.gruendung} state formation fee, License Tax of ${STAAT_EN.wyoming.jahr} a year, no state corporate income tax, not a tax scheme. With sources and dates.`,
+      beschreibung: `Wyoming LLC: ${STAAT_EN.wyoming.gruendung} state formation fee, License Tax of ${STAAT_EN.wyoming.jahr} a year, no state corporate income tax. With sources and dates.`,
     },
     stand: STAND_SEITE,
     erschienen: S,
@@ -237,14 +237,14 @@ export const STAATEN_EN: GlobalSeite[] = [
     auge: "Knowledge · US state",
     h1: "Wyoming LLC.",
     h1b: "Low running costs.",
-    lead: `Wyoming is the state of low fees: ${STAAT_EN.wyoming.gruendung} to form, ${STAAT_EN.wyoming.jahr} a year, no state corporate or personal income tax. For an LLC that does not operate in any particular state, these are the lowest running costs of the three states. It is not a tax scheme for business owners from Germany, Austria or Switzerland.`,
+    lead: `Wyoming is the state of low fees: ${STAAT_EN.wyoming.gruendung} to form, ${STAAT_EN.wyoming.jahr} a year, no state corporate or personal income tax. For an LLC that does not operate in any particular state, these are the lowest running costs of the three states. The company remains taxable where it is managed — for business owners from Germany, Austria or Switzerland, usually in their home country.`,
     ziffern: [
       { wert: STAAT_EN.wyoming.gruendung, label: "State formation fee for an LLC" },
       { wert: STAAT_EN.wyoming.jahr, label: "License Tax per year" },
       { wert: "none", label: "State corporate and personal income tax" },
     ],
     blick: [
-      ["Registration", `based on experience: around three business days (as at ${ZEIT}); the state decides`],
+      ["Registration", `around three business days (as at ${ZEIT})`],
       ["Formation", `${STAAT_EN.wyoming.gruendung} (${STAAT_EN.wyoming.gruendungDetail})`],
       ["Each year", `annual report with License Tax: ${STAAT_EN.wyoming.jahrDetail}`],
       ["Deadline", STAAT_EN.wyoming.jahrFrist],
@@ -270,7 +270,7 @@ export const STAATEN_EN: GlobalSeite[] = [
         typ: "text", id: "wann", h2: "When Wyoming is the right fit",
         absaetze: [
           "Wyoming is the right fit if your LLC does not operate in any particular state and you want to keep its running costs low. That applies, for example, to a company that does its business online or is building a payment record in the United States.",
-          "It does not work as a tax scheme: although Wyoming levies no corporate income tax of its own, the company remains taxable where it is managed, and its reporting obligations to the IRS remain unchanged.",
+          "Although Wyoming levies no corporate income tax of its own, the company remains taxable where it is managed, and its reporting obligations to the IRS remain unchanged.",
         ],
       },
       vergleich(3),
@@ -291,7 +291,7 @@ export const STAATEN_EN: GlobalSeite[] = [
       { f: "How much does a Wyoming LLC cost?", a: `Formation costs ${STAAT_EN.wyoming.gruendung} in state fees; each year, the annual report costs ${STAAT_EN.wyoming.jahr} in License Tax. ${STAAT_ENTHALTEN} ${HONORAR_VORAB}` },
       { f: "Does a Wyoming LLC pay any tax?", a: "Wyoming levies no corporate income tax and no state income tax. However, the company is taxable where it is managed — for business owners from Germany, Austria or Switzerland, usually in their home country." },
       { f: "When is the Wyoming annual report due?", a: "On the first day of the month in which the company was formed. If the report is more than sixty days overdue, the state may dissolve the company." },
-      { f: "Is Wyoming better than Delaware?", a: `Wyoming has the lower running costs: ${STAAT_EN.wyoming.jahr} in License Tax a year compared with ${STAAT_EN.delaware.jahr} in annual tax in Delaware. Delaware is familiar to banks and investors; some institutions look more closely at Wyoming companies with no business in the state. The registration times of both states are set out in the comparison, based on experience.` },
+      { f: "Is Wyoming better than Delaware?", a: `Wyoming has the lower running costs: ${STAAT_EN.wyoming.jahr} in License Tax a year compared with ${STAAT_EN.delaware.jahr} in annual tax in Delaware. Delaware is familiar to banks and investors; some institutions look more closely at Wyoming companies with no business in the state. The registration times of both states are set out in the comparison.` },
       { f: "How long does registration take in Wyoming?", a: staatEintragung("wyoming", "en") },
     ],
     paket: "global_struktur",

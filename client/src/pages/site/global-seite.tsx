@@ -52,7 +52,7 @@
 //     verschiedenen Tiefen; das Schlussband öffnet sich beim Hineinscrollen.
 // Kein Text ändert sich, das Vorab-HTML für Suchmaschinen ebenso wenig (es kommt vom Server, fiaon-global-seo.ts).
 // ═══════════════════════════════════════════════════════════════════════════
-import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { Fragment, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { Dunkel, Auf, Fragen } from "@/components/site/DunkleBuehne";
 import GlobalSchlagzeilen from "@/components/site/GlobalSchlagzeilen";
 import { useEinmalSichtbar } from "@/components/site/global/bewegung";
@@ -81,6 +81,9 @@ import { markdownZuHtml } from "@shared/fiaon-markdown";
 import { begriffStand, begriffeVerlinken, type Textteil } from "@shared/fiaon-global-begriffe";
 import { werbeEreignis } from "@/lib/werbung";
 import { VerkaufKarte } from "@/components/site/global/VerkaufProdukt";
+// Geschützte Umbrüche (E-542 Nachtrag 1): Ein Betrag bleibt bei seiner Einheit („2.799 €“, „100 $“, „1 Mio. US-Dollar“), „US-LLC“ ab Tablet-Breite zusammen.
+import { sauber as W } from "@/components/site/global/VerkaufSatz";
+import { ohneBindestrichBruch } from "@/components/site/global/Wortbruch";
 import VerkaufKonfigurator from "@/components/site/global/VerkaufKonfigurator";
 import { verkaufPfad } from "@shared/fiaon-global-verkauf";
 import "@/styles/global-tokens.css";
@@ -350,12 +353,12 @@ function Seite({ s }: { s: GlobalSeite }) {
               {/* E-533: Wort für Wort (KinoWorte) — der Satz bleibt Zeichen für Zeichen derselbe. Ein Wort ist ein Inline-Block:
                   Bindestrich-Wörter bleiben dadurch ganz zusammen, wie vorher mit ohneBindestrichBruch. */}
               <h1 className="fg-h1 fd-h1"><span className="kn-zeile"><KinoWorte text={s.h1} /></span>{s.h1b && <><br /><em className="kn-zeile"><KinoWorte text={s.h1b} start={kinoWortZahl(s.h1)} /></em></>}</h1>
-              <p className="fd-lead">{s.lead}</p>
+              <p className="fd-lead">{W(s.lead)}</p>
               <div className="fg-knoepfe fd-kopf-knoepfe">{knoepfe()}</div>
               {/* Kennziffern als schmale Leiste: höchstens drei Werte, jede Zahl mit ihrem Satz (Blickfang-Regel). */}
               {s.ziffern?.length ? (
                 <div className="fd-leiste">
-                  {s.ziffern.slice(0, 3).map((z) => <div key={z.label}><b>{z.wert}</b><span>{z.label}</span></div>)}
+                  {s.ziffern.slice(0, 3).map((z) => <div key={z.label}><b>{z.wert}</b><span>{W(z.label)}</span></div>)}
                 </div>
               ) : null}
               <p className="fd-kopf-stand">{stand}</p>
@@ -407,7 +410,7 @@ function Seite({ s }: { s: GlobalSeite }) {
             {/* Die Antwortkarte ist das erste Element im Körper (Bauplan Kapitel 5, Punkt 3). */}
             <section id="kurz" className="fd-antwort" aria-label={w.kurz}>
               <span className="fd-marke">{w.kurz}</span>
-              <p>{s.kurz}</p>
+              <p>{W(s.kurz)}</p>
             </section>
 
             <details className="fd-inhalt-mobil">
@@ -426,7 +429,7 @@ function Seite({ s }: { s: GlobalSeite }) {
               <Abschnitt id="fragen">
                 <span className="fd-nr">{nummer.get("fragen")}.</span>
                 <h2 className="fd-h2 fg-h2">{w.fragen}</h2>
-                <div className="fd-fragen"><Fragen items={s.fragen} ebene={3} /></div>
+                <div className="fd-fragen"><Fragen items={s.fragen.map((x) => ({ f: x.f, a: W(x.a) }))} ebene={3} /></div>
               </Abschnitt>
             )}
 
@@ -591,8 +594,8 @@ function Kopf({ nr, h2, lead }: { nr?: string; h2: string; lead?: string }) {
       {/* E-533: die große, dünne Kapitelziffer hinter der Überschrift — als ::before aus data-nr, also kein Text im DOM. */}
       {nr && <span className="kn-nr" data-nr={nr} aria-hidden="true" />}
       {nr && <span className="fd-nr">{nr}.</span>}
-      <h2 className="fd-h2 fg-h2">{h2}</h2>
-      {lead && <p className="fd-block-lead">{lead}</p>}
+      <h2 className="fd-h2 fg-h2">{ohneBindestrichBruch(h2)}</h2>
+      {lead && <p className="fd-block-lead">{W(lead)}</p>}
     </>
   );
 }
@@ -614,11 +617,11 @@ function Baustein({ b, nr, seite, sp, land, begriffe, onGespraech, randUnten = f
           <Kopf nr={nr} h2={b.h2} />
           {b.absaetze.map((a, i) => (
             <p key={a.slice(0, 40)} className="fd-p">
-              {(begriffe?.get(`${b.id}:${i}`) ?? [a]).map((t, j) => (typeof t === "string" ? t : <a key={j} href={t.pfad} className="fd-begriff">{t.text}</a>))}
+              {(begriffe?.get(`${b.id}:${i}`) ?? [a]).map((t, j) => (typeof t === "string" ? <Fragment key={j}>{W(t)}</Fragment> : <a key={j} href={t.pfad} className="fd-begriff">{t.text}</a>))}
             </p>
           ))}
-          {b.punkte?.length ? <ul className="fd-punkte">{b.punkte.map((p) => <li key={p}>{p}</li>)}</ul> : null}
-          {b.nach && <p className="fd-nach">{b.nach}</p>}
+          {b.punkte?.length ? <ul className="fd-punkte">{b.punkte.map((p) => <li key={p}>{W(p)}</li>)}</ul> : null}
+          {b.nach && <p className="fd-nach">{W(b.nach)}</p>}
         </Abschnitt>
       );
     case "etappen":
@@ -636,7 +639,7 @@ function Baustein({ b, nr, seite, sp, land, begriffe, onGespraech, randUnten = f
           <RollenDreieck sp={sp} />
           <div className="fd-rollen">
             {([[u.rollen.fiaon, b.fiaon, "fiaon"], [u.rollen.partner, b.partner, ""], [u.rollen.sie, b.sie, ""]] as const).map(([titel, liste, k]) => (
-              <div key={titel} className={`fd-rolle ${k}`}><h3>{titel}</h3><ul>{liste.map((x) => <li key={x}>{x}</li>)}</ul></div>
+              <div key={titel} className={`fd-rolle ${k}`}><h3>{titel}</h3><ul>{liste.map((x) => <li key={x}>{W(x)}</li>)}</ul></div>
             ))}
           </div>
         </Abschnitt>
@@ -650,12 +653,12 @@ function Baustein({ b, nr, seite, sp, land, begriffe, onGespraech, randUnten = f
               <thead><tr>{b.kopf.map((k, i) => <th key={i} scope="col" className={b.hervor === i ? "hervor" : undefined}>{k}</th>)}</tr></thead>
               <tbody>
                 {b.zeilen.map((z, zi) => (
-                  <tr key={zi}>{z.map((zelle, i) => (i === 0 && b.kopf[0] === "" ? <th key={i} scope="row" className="zeilenkopf">{zelle}</th> : <td key={i} className={b.hervor === i ? "hervor" : undefined} data-label={i > 0 && b.kopf[i] ? b.kopf[i] : undefined}>{zelle}</td>))}</tr>
+                  <tr key={zi}>{z.map((zelle, i) => (i === 0 && b.kopf[0] === "" ? <th key={i} scope="row" className="zeilenkopf">{W(zelle)}</th> : <td key={i} className={b.hervor === i ? "hervor" : undefined} data-label={i > 0 && b.kopf[i] ? b.kopf[i] : undefined}>{W(zelle)}</td>))}</tr>
                 ))}
               </tbody>
             </table>
           </div>
-          {b.fuss?.length ? <ul className="fd-fuss">{b.fuss.map((f) => <li key={f}>{f}</li>)}</ul> : null}
+          {b.fuss?.length ? <ul className="fd-fuss">{b.fuss.map((f) => <li key={f}>{W(f)}</li>)}</ul> : null}
         </Abschnitt>
       );
     case "karten":
@@ -668,7 +671,7 @@ function Baustein({ b, nr, seite, sp, land, begriffe, onGespraech, randUnten = f
               const innen = (
                 <>
                   {k.tag && <span className="tag">{k.tag}</span>}
-                  <h3>{k.titel}</h3><p>{k.text}</p>
+                  <h3>{k.titel}</h3><p>{W(k.text)}</p>
                 </>
               );
               // 29.10.2026 (E-459): Karten mit fremder Adresse (Companies House) öffnen in einem neuen Tab — wie die Quellenliste.
@@ -688,7 +691,7 @@ function Baustein({ b, nr, seite, sp, land, begriffe, onGespraech, randUnten = f
       return (
         <Abschnitt id={b.id} className={`fd-rand${randUnten ? " unten" : ""}`}>
           <Kopf nr={nr} h2={b.h2} lead={b.lead} />
-          <ol className="fd-rand-punkte">{b.punkte.map((p) => <li key={p.slice(0, 50)}><span>{p}</span></li>)}</ol>
+          <ol className="fd-rand-punkte">{b.punkte.map((p) => <li key={p.slice(0, 50)}><span>{W(p)}</span></li>)}</ol>
         </Abschnitt>
       );
     case "zitat":
@@ -748,7 +751,7 @@ function Baustein({ b, nr, seite, sp, land, begriffe, onGespraech, randUnten = f
       return (
         <Abschnitt id={b.id}>
           <Kopf nr={nr} h2={b.h2} lead={b.lead} />
-          <div className="fd-fragen"><Fragen items={b.fragen} ebene={3} /></div>
+          <div className="fd-fragen"><Fragen items={b.fragen.map((x) => ({ f: x.f, a: W(x.a) }))} ebene={3} /></div>
         </Abschnitt>
       );
     case "html":

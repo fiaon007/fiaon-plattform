@@ -181,6 +181,12 @@ html.fg-dokument #root { overflow-x:clip; }
    („Pakete und Preise", live gemessen bei 1440 × 900). Rechts unten deckt sie nur die
    Übersicht daneben. Am Handy bleibt sie, wie sie ist (volle Breite unten). */
 @media (min-width:1100px) { html.fg-dokument .ew-karte { left:auto; right:16px; } }
+/* E-542 Nachtrag 1 (03.12.2026): Solange der Hinweis offen ist, bekommt der Fuß so viel Platz darunter, dass Impressum, Datenschutz,
+   Cookie-Einstellungen, Widerrufsbelehrung und die Firmenzeile frei liegen. Die Höhe der Karte meldet EinwilligungsHinweis.tsx als --ew-h.
+   Ab 1100 px liegt die Karte auf den Unterseiten rechts neben diesen Zeilen — dort braucht es nichts; mit dem Hero „Die Überfahrt“ liegt
+   sie flach über die ganze Breite, darum dort auf jeder Größe. */
+@media (max-width:1099px) { html.fg-dokument:has(.ew-karte) .gf { padding-bottom:calc(var(--ew-h, 240px) + 40px + env(safe-area-inset-bottom)); } }
+html.fg-dokument:has(.ue-held):has(.ew-karte) .gf { padding-bottom:calc(var(--ew-h, 240px) + 40px + env(safe-area-inset-bottom)); }
 
 /* ═══════════════════════════════════════════════════════════════════════════
    E-510 (13.11.2026) — NEUE TEILE DES KOPFS, überall im Business-Rahmen gleich

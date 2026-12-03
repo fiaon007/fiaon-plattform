@@ -40,6 +40,8 @@ import "@/styles/global-verkauf.css";
 
 /** Die Stufe eines Elements in einer Staffel (--i) — das Stylesheet rechnet daraus die Verzögerung. */
 const stufe = (i: number): CSSProperties => ({ ["--i" as string]: String(i) });
+/** Die Sätze eines Textes — die Unterzeile des zweiten Akts steht ab 761 px Satz für Satz (E-542 Nachtrag 1; ohne Lookbehind, altes Safari). */
+const saetzeVon = (text: string): string[] => text.match(/[^.!?]+[.!?]+/g)?.map((s) => s.trim()) ?? [text];
 const Pfeil = () => (
   <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M3 8h9M8.5 4.5L12 8l-3.5 3.5" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" /></svg>
 );
@@ -100,8 +102,9 @@ export function VerkaufProdukt({ sprache, onKonfigurator, bild, tipp }: { sprach
     <section className={`fg-sek vk-produkt${bild ? " vk-akt ue-schrift" : ""}`} id="produkt" ref={ref} tabIndex={-1} aria-labelledby="vk-produkt-titel" style={{ scrollMarginTop: 72 }}>
       <div className="fg-rahmen">
         <div className={bild ? "vk-akt-kopf" : "fg-kopf"}>
-          <div><span className="fg-auge">{T.auge}</span><h2 className="fg-h2" id="vk-produkt-titel">{T.h2a} <em>{T.h2b}</em></h2>{tipp}</div>
-          <p className="fg-lead">{W(T.lead)}</p>
+          {/* Im zweiten Akt steht „Ihr Honorar“ über der Überschrift — „Ein Mandat“ trägt schon die Überschrift selbst (E-542 Nachtrag 1). */}
+          <div><span className="fg-auge">{bild ? V.akt.auge : T.auge}</span><h2 className="fg-h2" id="vk-produkt-titel">{T.h2a} <em>{T.h2b}</em></h2>{tipp}</div>
+          <p className="fg-lead">{bild ? saetzeVon(T.lead).map((s, i) => <span key={s} className="ue-satz">{i > 0 ? " " : ""}{W(s)}</span>) : W(T.lead)}</p>
         </div>
         {bild}
         <div className="vk-produkt-raster">
@@ -220,14 +223,14 @@ export function VerkaufKarte({ sprache, ort = "karte" }: { sprache: VerkaufSprac
       <div className="vk-karte-text">
         <span className="fg-auge">{T.auge}</span>
         <h3>{T.titel}</h3>
-        <p>{T.zeile}</p>
-        <ul>{T.punkte.map((p) => <li key={p}>{p}</li>)}</ul>
+        <p>{W(T.zeile)}</p>
+        <ul>{T.punkte.map((p) => <li key={p}>{W(p)}</li>)}</ul>
       </div>
       <div className={`vk-karte-preis${T.mitBetrag ? "" : " ohne-betrag"}`}>
         <span>{T.preisLabel}</span>
         {T.mitBetrag && <b>{verkaufEur(VERKAUF_PREISE.gruendungCents, sprache)}</b>}
         <a className="fg-knopf" href={ziel}>{T.knopf}<Pfeil /></a>
-        <small>{T.fein}</small>
+        <small>{W(T.fein)}</small>
       </div>
     </div>
   );

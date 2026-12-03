@@ -781,7 +781,11 @@ html .fg.fg .fd-kopf .fd-kopf-knoepfe { margin-top: clamp(32px, 3.4vw, 48px); }
 /* Der Schalter „Ohne / Mit FIAON Global“ klebte unter der Überschrift (11 px) — jetzt mit eigenem Abstand. */
 html .fg.fg .sn { margin-top: clamp(28px, 3vw, 44px); }
 /* Wörter mit Bindestrich bleiben in Unterseiten-Überschriften ab Tablet-Breite zusammen (Wortbruch.tsx). */
-@media (min-width: 721px) { html .fg.fg .fd-h1 .fd-wort { white-space: nowrap; } }
+/* E-542 Nachtrag 1: ebenso in den H2, im Text der Unterseiten, in den Fragen und im Bogen („Gründung einer US- / LLC“) — nicht in Tabellen,
+   dort würde eine Spalte breiter als ihr Platz. */
+@media (min-width: 721px) { html .fg.fg :is(.fd-h1, .fd-h2, .fd-kopf, .fd-text, .fg-fragen, .fg-bogen-text) .fd-wort { white-space: nowrap; } html .fg.fg .fd-tabelle .fd-wort { white-space: normal; } }
+html .fg.fg .fd-leiste .fd-wort { display: inline; margin: 0; } /* die Regel „.fd-leiste span“ gilt dem Satz, nicht dem geschützten Wort darin */
+html .fg.fg .fg-jb .fd-wort { white-space: nowrap; } /* kurze Wörter („US-CPA“, „US-Pflichten“) in schmaler Spalte, auch am Telefon */
 
 /* ═══════════════════════════════════════════════════════════════════════════
    E-510 (13.11.2026) — DAS GEMEINSAME SYSTEM IM KANZLEI-TON

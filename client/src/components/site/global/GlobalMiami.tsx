@@ -10,6 +10,7 @@
 // ═══════════════════════════════════════════════════════════════════════════
 import { GlobalVipBuehne, GlobalVipTicket } from "@/components/site/GlobalVip";
 import { Haken } from "@/components/site/global/GlobalTafel";
+import { sauber } from "@/components/site/global/VerkaufSatz";
 import type { GlobalStartWoerter } from "@/i18n/global";
 
 function Funke() {
@@ -27,7 +28,7 @@ export default function GlobalMiami({ w, onGespraech }: { w: GlobalStartWoerter[
           <div className="fg-vip-text">
             <div className="fg-vip-zeile"><span className="fg-vip-zeichen"><Funke />{w.zeichen}</span><span className="marke">{w.marke}</span></div>
             <h3>{w.titel}</h3>
-            <p className="fuer">{w.text}</p>
+            <p className="fuer">{sauber(w.text)}</p>
             <div className="fg-vip-kapital">
               <span>{w.kapitalTitel}</span>
               <b className="fg-glanz">{w.kapitalWert}</b>

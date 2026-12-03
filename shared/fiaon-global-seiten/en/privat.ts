@@ -131,7 +131,7 @@ export const PRIVAT_SEITE_EN: GlobalSeite = {
     { f: GLOBAL_KAPITAL_FREI.en.frage, a: GLOBAL_KAPITAL_FREI.en.antwort },
     { f: "What does the company cost from the second year onwards?", a: `With annual administration, ${P.jahres} a year, on request. It includes the state fee, the registered agent, a US business address, a US telephone number and the annual US filing (Form 5472). Annual administration does not renew automatically. The tax adviser in your country of residence is not included.` },
     { f: "Can I transfer the US company to my business later?", a: "In principle, yes. A transfer has tax consequences in both countries; please check this with your tax adviser beforehand." },
-    { f: "Do I have to travel to the United States?", a: `Not for the formation or your company’s tax identification number. We discuss with you whether an in-person appointment makes sense for an account. ${weitererSatz("MIAMI", "en")}` },
+    { f: "Do I have to travel to the United States?", a: `Not for the formation or your company’s tax identification number. Some institutions accept applications online, others require you to attend in person. We prepare both with you. ${weitererSatz("MIAMI", "en")}` },
     { f: "Which documents do I need as a private individual?", a: "Your passport — you upload it after signing. You choose the name of your company on your proposal page. If an authority or an institution requires further documents, we tell you which." },
   ],
   paket: "global_struktur",

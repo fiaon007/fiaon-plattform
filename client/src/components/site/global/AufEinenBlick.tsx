@@ -15,7 +15,7 @@
 import { useEffect, useRef, useState } from "react";
 import { beobachteSichtbar, useEinmalSichtbar, useRuhig } from "@/components/site/global/bewegung";
 import { KI_PORTRAIT_HINWEIS, portraitMitKi } from "@shared/fiaon-portraits";
-import { GLOBAL_TEAM, GLOBAL_TEAM_TAKT_MS, teamFoto, teamFotoMittel } from "@shared/fiaon-global-team";
+import { GLOBAL_TEAM, GLOBAL_TEAM_TAKT_MS, teamFoto, teamFotoMittel, type GlobalTeamPerson } from "@shared/fiaon-global-team";
 import { sauber as W } from "@/components/site/global/VerkaufSatz";
 import GlobalBlick, { type GlobalBlickPunkt } from "@/components/site/global/GlobalBlick";
 import "@/styles/global-tokens.css";
@@ -61,6 +61,8 @@ export interface AufEinenBlickTexte {
 // und Tab hinten; das Foto ist ein Knopf „Wechsel anhalten / fortsetzen“ (WCAG 2.2.2, auch am Telefon). Justins
 // KI-Porträt trägt den Hinweis am Bild (wie auf /team), die Fußnote nennt alle Fotos genau. Screenreader lesen die ganze
 // Liste einmal. Bei „weniger Bewegung“ (auch später umgeschaltet): kein Wechsel, Daniel als Ansprechpartner.
+/** Am Bild: Das Gesicht ist erfunden, nicht die Person dieses Namens (KI-VO Art. 50 Abs. 4). */
+const SYMBOLBILD_HINWEIS = { de: "Symbolbild, mit KI erstellt", en: "Illustrative image, created with AI" } as const;
 type TeamTexte = { titel: string; titelRuhig: string; nr: number; knopf: string; anhalten: string; fortsetzen: string };
 function TeamKachel({ en, ruhig, x, onGespraech }: { en: boolean; ruhig: boolean; x: TeamTexte; onGespraech: () => void }) {
   const sp = en ? "en" : "de";
@@ -126,7 +128,8 @@ function TeamKachel({ en, ruhig, x, onGespraech }: { en: boolean; ruhig: boolean
     );
   }
   const stand = (k: number) => (k === i ? "an" : k === vorher ? "weg" : undefined);
-  const ki = (kuerzel: string) => portraitMitKi(kuerzel) ? KI_PORTRAIT_HINWEIS[sp] : null;
+  // Der Hinweis steht am Bild selbst — auch bei den Symbolbildern (E-542 Nachtrag 1; vorher nur bei Justin, sonst allein in der Fußnote).
+  const ki = (p: GlobalTeamPerson) => (portraitMitKi(p.kuerzel) ? KI_PORTRAIT_HINWEIS[sp] : p.ki ? SYMBOLBILD_HINWEIS[sp] : null);
   return (
     <div ref={ref} className="hg-widget hg-w-person hg-w-team" data-lauf={bereit && !angehalten && (nutzerStart || !gehalten) ? "1" : "0"} data-angehalten={angehalten ? "1" : undefined}
       style={{ ["--i" as string]: 1, ["--takt" as string]: `${GLOBAL_TEAM_TAKT_MS}ms` }}>
@@ -160,11 +163,11 @@ function TeamKachel({ en, ruhig, x, onGespraech }: { en: boolean; ruhig: boolean
           <span className="hg-w-stapel" aria-hidden="true">
             {GLOBAL_TEAM.map((p, k) => (
               <span key={p.kuerzel} className={`hg-w-eintrag${stand(k) ? ` ${stand(k)}` : ""}`}>
-                <b>{p.name}</b><small>{p.rolle[sp]}</small>{ki(p.kuerzel) && <small className="hg-w-ki">{ki(p.kuerzel)}</small>}
+                <b>{p.name}</b><small>{p.rolle[sp]}</small>{ki(p) && <small className="hg-w-ki">{ki(p)}</small>}
               </span>
             ))}
           </span>
-          <span className="hg-sr">{GLOBAL_TEAM.map((p) => `${p.name}, ${p.rolle[sp]}${ki(p.kuerzel) ? ` (${ki(p.kuerzel)})` : ""}`).join("; ")}.</span>
+          <span className="hg-sr">{GLOBAL_TEAM.map((p) => `${p.name}, ${p.rolle[sp]}${ki(p) ? ` (${ki(p)})` : ""}`).join("; ")}.</span>
         </div>
         {knopfEl}
       </div>

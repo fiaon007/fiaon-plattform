@@ -5,6 +5,39 @@ Jede Änderung am System bekommt hier einen Eintrag im selben Commit:
 
 ---
 
+## 03.12.2026 — E-542 (Nachtrag 1): Startseite „Die Überfahrt“ — die Funde der unabhängigen Gegenprüfung sind eingebaut
+
+- **Anlass:** Nach dem Livegang haben unabhängige Prüfer Recht, Code und Gestaltung der neuen Startseite angesehen. Kein Fund hielt die Seite
+  auf, die guten Punkte sind jetzt behoben.
+- **Hinweis zu Cookies (nur die Form, kein Wort geändert, weiter zwei gleich große Knöpfe):**
+  - Solange der Hinweis offen ist, liegen im Fuß Impressum, Datenschutz, Cookie-Einstellungen und Widerrufsbelehrung frei — am Rechner und am Handy.
+  - Am Handy quer, in flachen Fenstern und bei starkem Zoom bleiben „Nur notwendige“ und „Auswahl speichern“ immer im Bild; die Karte rollt in sich.
+  - Am Handy hochkant zeigt „Ganzen Text zeigen“ den vollen Text; „Cookie-Einstellungen · Datenschutz“ steht fest darunter.
+  - Nach dem Tippen bleibt keiner der beiden Knöpfe blau stehen.
+  - Die Startseite legt vor der Wahl nichts mehr im Browser ab. Die Kurzfassung des Flugs für Wiederkehrer geht jetzt ohne Speicher
+    (Neuladen, „Zurück“, von einer anderen Seite auf fiaon.com).
+- **Robuster:** Die Urkunde kann nicht mehr ungestaltet erscheinen (ihr Stil liegt im Stilblatt der Startseite) · der Schalter „Urkunde · Mandat“
+  stimmt auch mitten in der Wende · nach einem Deploy zählt je Seitenaufruf nur ein Neulade-Versuch · der gewählte Bundesstaat steht im Gespräch,
+  egal über welchen Knopf · das Honorar erscheint auch in sehr flachen Fenstern · die Karte kommt zurück, wenn der Browser seine Grafik neu
+  startet · schnelles Hin und Her beim Staat löscht kein Wort mehr.
+- **Gestaltung:** Keine leere Fläche mehr unter der Überschrift des zweiten Akts (die Urkunde erscheint ab 12 % und wendet sich ab 55 %) · die
+  Urkunde im Hero steht wieder gestochen scharf, sobald der Zeiger ruht · Ladebild und Überschrift liegen nicht mehr übereinander · ein Blau für alle
+  Knöpfe · „2.799 €“, „100 $“, „1 Mio. US-Dollar“ und „US-LLC“ reißen am Zeilenende nicht auseinander · über dem zweiten Akt steht „Ihr Honorar“, die
+  Tipp-Zeile beginnt mit „Ihre Gesellschaft gehört allein Ihnen.“ (nur umgestellt, nichts gestrichen) · saubere Umbrüche im Mandat, in der
+  Miami-Karte und in der Schluss-Überschrift.
+- **Texte (deutsch und britisches Englisch als Paar):** Bei der Erstattung steht jetzt auch öffentlich der Satz aus dem Angebot: „Wartezeiten bei
+  Behörden und auf Ihre Unterlagen zählen nicht mit.“ · Jahresbetreuung „im Jahr · ab dem zweiten Jahr, auf Wunsch“ · neben der Urkunde steht statt
+  „Endpreis.“ ohne Betrag „Staatsgebühr und eine etwaige Umsatzsteuer sind enthalten.“ · „Symbolbild, mit KI erstellt“ direkt am Porträt (die Fußnote
+  bleibt) · zur Reise in die USA: „Manche Institute nehmen Anträge online entgegen, andere verlangen einen Termin vor Ort. Beides bereiten wir mit
+  Ihnen vor.“ FAQ-Daten neu erzeugt.
+- **Unverändert:** /start und die Privat-Seiten (ausgeliefertes HTML Zeichen für Zeichen gleich bis auf die Dateinamen des Bündels, die
+  Hinweis-Karte Element für Element gleich und im Bild ohne sichtbaren Unterschied), Verträge, Angebote, Widerruf (242 von 242 Fingerabdrücken gleich), Mails. Tempo des Flugs: 8,8 s, am Handy 7,9 s.
+- **Damit es so bleibt:** zehn neue Prüfungen in `scripts/pruef-verkaufsmotor.ts` (Abschnitt 11.13).
+- **Wo:** `client/src/components/site/EinwilligungsHinweis.tsx`, `…/site/GlobalGespraech.tsx`, `…/site/global/ueberfahrt/*`, `…/global/karte/karte.ts`,
+  `…/global/AufEinenBlick.tsx`, `…/global/VerkaufProdukt.tsx`, `…/global/VerkaufSatz.tsx`, `client/src/main.tsx`, `client/src/pages/site/business.tsx`,
+  `client/src/pages/site/global-seite.tsx`, `client/src/styles/global-*.css`, `client/src/i18n/global.ts`, `shared/fiaon-global-saetze.ts`,
+  `shared/fiaon-global-verkauf.ts`, `shared/fiaon-seo-seiten.ts`, `shared/fiaon-seo-fragen.ts`, `shared/fiaon-global-seiten/**`.
+
 ## 02.12.2026 — E-542 (Prüfung): Gesamtprüfung vor dem Livegang — erster Besuch, genaue Anker, sauberes Drucken
 
 - **Anlass:** Texte, Hero und Nachtrag wurden zusammen geprüft, als gingen sie gleich live: alle Prüfstände, sechs Bildschirmgrößen,

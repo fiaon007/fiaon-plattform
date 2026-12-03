@@ -26,6 +26,9 @@ import type { KartenStaat } from "../karte/daten";
 import "@/styles/global-tokens.css";
 import "@/styles/global-ueberfahrt-schrift.css";
 import "@/styles/global-ueberfahrt.css";
+// Der Stil der gläsernen Urkunde gehört ins Stilblatt der Startseite (E-542 Nachtrag 1): Als eigene, nachgeladene Datei konnte er
+// allein ausfallen — dann stand ein riesiges Siegel über der Karte und das Honorar im zweiten Akt war nicht zu lesen.
+import "@/styles/global-ueberfahrt-urkunde.css";
 
 // Die Bühne (Karte, Uhr, Urkunde) als eigener Bündel-Teil — der Abruf beginnt, sobald dieser Baustein geladen ist.
 const ladeBuehne = () => schmuckLaden("HeldBuehne", () => import("./HeldBuehne"));

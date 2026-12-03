@@ -127,7 +127,8 @@ export function BusinessSeite({ zielgruppe = "unternehmen" }: { zielgruppe?: "un
 
   // Der Bundesstaat, den der Klient auf der Karte gewählt hat (die Seite wählt nie selbst — null bis zur Wahl). Der
   // Honorarrechner gründet immer in Delaware: Bei Florida oder Wyoming führt „Angebot anfordern“ darum zum Gespräch, das
-  // Thema steht schon da (D6).
+  // Thema steht schon da (D6). Nachtrag 1 (03.12.2026): Das Thema setzt schon die Wahl selbst — so stimmt es für jeden Weg zum Gespräch
+  // (bis dahin kam der Staat über „Gespräch vereinbaren“ gar nicht an, und nach einer neuen Wahl stand noch der alte da).
   const [staat, setStaat] = useState<KartenStaat | null>(null);
   const [staatName, setStaatName] = useState("");
   const [thema, setThema] = useState<string | null>(null);
@@ -185,7 +186,7 @@ export function BusinessSeite({ zielgruppe = "unternehmen" }: { zielgruppe?: "un
 
   // Die Fragen stehen im Wörterbuch (i18n/global.ts) — dieselbe Liste, aus der das FAQ-Markup für Suchmaschinen entsteht.
   // Sichtbar sind die ersten fünf: die vier Fragen der 30-Sekunden-Probe und „Für wen passt das Mandat nicht?“.
-  const fragen = basis.fragen;
+  const fragen = basis.fragen.map((x) => ({ f: x.f, a: sauber(x.a) })); // Beträge und „US-…“ reißen am Zeilenende nicht auseinander
   const fragenZuerst = fragen.slice(0, 5);
   const fragenRest = fragen.slice(5);
 
@@ -219,7 +220,7 @@ export function BusinessSeite({ zielgruppe = "unternehmen" }: { zielgruppe?: "un
     <Dunkel seite="business" titel={kopf.titel} beschreibung={kopf.beschreibung}>
       <div className="fg fg-neu">
         {/* ── 1 Der Hero „Die Überfahrt“ (E-542): kein Betrag, keine Presse-Zeile — der Klient wählt den Bundesstaat ── */}
-        <HeldUeberfahrt sprache={s} wahl={staat} onWahl={(k, name) => { setStaat(k); setStaatName(name); }}
+        <HeldUeberfahrt sprache={s} wahl={staat} onWahl={(k, name) => { setStaat(k); setStaatName(name); setThema(V.buehne.themaStaat(name)); }}
           onAngebot={heldAngebot} onGespraech={zumGespraech} weiterZiel="produkt" t={{
             auge: kopf.auge, titelAuge: kopf.titelAuge, zeile1: kopf.zeile1, zeile2: kopf.zeile2,
             unter: saetzeVon(kopf.lead).map((x) => sauber(x)),
@@ -316,10 +317,10 @@ export function BusinessSeite({ zielgruppe = "unternehmen" }: { zielgruppe?: "un
             <div className="fg-bogen-text">
               <span className="fg-auge">{st.bogenAuge}</span>
               <h2 className="fg-h2">{st.bogenH2a} <em>{st.bogenH2b}</em></h2>
-              <p className="fg-lead">{st.bogenLead}</p>
+              <p className="fg-lead">{sauber(st.bogenLead)}</p>
               <dl className="fg-bogen-punkte">
                 {st.bogenPunkte.map((p, i) => (
-                  <div key={p.titel}><i aria-hidden="true">{["I", "II", "III"][i]}</i><dt>{p.titel}</dt><dd>{p.text}</dd></div>
+                  <div key={p.titel}><i aria-hidden="true">{["I", "II", "III"][i]}</i><dt>{p.titel}</dt><dd>{sauber(p.text)}</dd></div>
                 ))}
               </dl>
               <div className="fg-knoepfe">

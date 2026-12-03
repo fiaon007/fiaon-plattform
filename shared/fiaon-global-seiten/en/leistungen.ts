@@ -173,7 +173,7 @@ export const LEISTUNGEN_EN: GlobalSeite[] = [
     ],
     fragen: [
       { f: "Can I form a US company without living in the US?", a: "Yes. To form an LLC you need neither residence nor citizenship in the United States. The address required by law in the state is provided by the registered agent; the US business address and US telephone number are included in the first year." },
-      { f: "Do I have to travel to the US to form the company?", a: `Not for the formation or your company’s tax identification number. We discuss with you whether an in-person appointment makes sense for an account. ${weitererSatz("MIAMI", "en")}` },
+      { f: "Do I have to travel to the US to form the company?", a: `Not for the formation or your company’s tax identification number. Some institutions accept applications online, others require you to attend in person. We prepare both with you. ${weitererSatz("MIAMI", "en")}` },
       { f: "LLC or corporation — which one suits me?", a: `Your engagement provides for an LLC; for trading and services it is usually the leaner form. A corporation suits businesses that want to bring in investors or give shares to employees. ${VERMERK}` },
       { f: "How long does it take to form a US company?", a: "That depends on the state; Delaware offers express registration. The usual timings for each step are on the “Process” page, and you see your own status in your portal at any time." },
       { f: "How much does it cost to form a US company with FIAON?", a: satz("S12", "en") },
@@ -604,7 +604,7 @@ export const LEISTUNGEN_EN: GlobalSeite[] = [
         typ: "text", id: "warum", h2: "Why in person",
         absaetze: [
           "No trip is needed for the formation or your company’s tax identification number. With a funding target from US$1 million, we speak with you in person: about your plans, the documents and the applications your company submits.",
-          "We discuss with you whether an in-person appointment makes sense for an account. We prepare appointments in Miami with our partners in the United States.",
+          "Some institutions accept applications online, others require you to attend in person. We prepare both with you — appointments in Miami together with our partners in the United States.",
         ],
       },
       {
@@ -630,7 +630,7 @@ export const LEISTUNGEN_EN: GlobalSeite[] = [
       { f: "Who arranges the trip to Miami?", a: "You do — FIAON does not sell travel. We agree the date, the trip and the arrangements in Miami with you beforehand." },
       { f: "When does the appointment take place?", a: "After our call — we agree it with you." },
       { f: "What does the funding target mean?", a: `It is the amount of financing you set as the target for your company. ${satz("S1", "en")}` },
-      { f: "Do I need to travel at all to form the company?", a: "Not for the formation or your company’s tax identification number. We discuss with you whether an in-person appointment makes sense for an account." },
+      { f: "Do I need to travel at all to form the company?", a: "Not for the formation or your company’s tax identification number. Some institutions accept applications online, others require you to attend in person. We prepare both with you." },
     ],
     paket: "global_vip",
     weiter: ["/en/business/us-business-credit-cards", "/en/business/partners", "/en/business/florida", "/en/business/costs"],

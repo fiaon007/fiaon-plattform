@@ -168,7 +168,7 @@ export const LEISTUNGEN: GlobalSeite[] = [
     ],
     fragen: [
       { f: "Kann ich eine US-Firma gründen, ohne in den USA zu wohnen?", a: "Ja. Für die Gründung einer LLC brauchen Sie weder einen Wohnsitz noch eine Staatsbürgerschaft in den USA. Die gesetzlich vorgeschriebene Anschrift im Bundesstaat stellt der Registered Agent; US-Geschäftsadresse und US-Telefonnummer sind im ersten Jahr enthalten." },
-      { f: "Muss ich für die Gründung in die USA reisen?", a: `Für die Gründung und die Steuernummer Ihrer Gesellschaft nicht. Ob für ein Konto ein Termin vor Ort sinnvoll ist, besprechen wir mit Ihnen. ${weitererSatz("MIAMI")}` },
+      { f: "Muss ich für die Gründung in die USA reisen?", a: `Für die Gründung und die Steuernummer Ihrer Gesellschaft nicht. Manche Institute nehmen Anträge online entgegen, andere verlangen einen Termin vor Ort. Beides bereiten wir mit Ihnen vor. ${weitererSatz("MIAMI")}` },
       { f: "LLC oder Corporation — was passt zu mir?", a: `Ihr Mandat sieht die LLC vor; für Handel und Dienstleistung ist sie meist die schlankere Form. Eine Corporation passt, wenn Investoren einsteigen oder Mitarbeiter Anteile erhalten sollen. ${VERMERK}` },
       { f: "Wie lange dauert eine US-Firmengründung?", a: "Das hängt vom Bundesstaat ab; Delaware bietet eine Express-Bearbeitung. Die üblichen Zeiten je Schritt stehen auf der Seite „Ablauf“, Ihren eigenen Stand sehen Sie jederzeit in Ihrem Portal." },
       { f: "Was kostet eine US-Firmengründung bei FIAON?", a: satz("S12") },
@@ -584,7 +584,7 @@ export const LEISTUNGEN: GlobalSeite[] = [
         typ: "text", id: "warum", h2: "Warum vor Ort",
         absaetze: [
           "Für die Gründung und die Steuernummer Ihrer Gesellschaft ist keine Reise nötig. Bei einem Kapitalrahmen ab 1 Mio. US-Dollar sprechen wir persönlich mit Ihnen: über Ihr Vorhaben, die Unterlagen und die Anträge, die Ihre Gesellschaft stellt.",
-          "Ob für ein Konto ein Termin vor Ort sinnvoll ist, besprechen wir mit Ihnen. Termine in Miami bereiten wir mit unseren Partnern in den USA vor.",
+          "Manche Institute nehmen Anträge online entgegen, andere verlangen einen Termin vor Ort. Beides bereiten wir mit Ihnen vor — Termine in Miami gemeinsam mit unseren Partnern in den USA.",
         ],
       },
       {
@@ -610,7 +610,7 @@ export const LEISTUNGEN: GlobalSeite[] = [
       { f: "Wer organisiert die Reise nach Miami?", a: "Sie selbst — FIAON verkauft keine Reisen. Termin, Reise und Ablauf in Miami stimmen wir vorab mit Ihnen ab." },
       { f: "Wann findet der Termin statt?", a: "Nach unserem Gespräch — wir stimmen ihn mit Ihnen ab." },
       { f: "Was bedeutet der Kapitalrahmen?", a: `Er ist der Zielbetrag der Finanzierung, den Sie für Ihre Gesellschaft wählen. ${satz("S1")}` },
-      { f: "Brauche ich für die Gründung überhaupt eine Reise?", a: "Für die Gründung und die Steuernummer Ihrer Gesellschaft nicht. Ob für ein Konto ein Termin vor Ort sinnvoll ist, besprechen wir mit Ihnen." },
+      { f: "Brauche ich für die Gründung überhaupt eine Reise?", a: "Für die Gründung und die Steuernummer Ihrer Gesellschaft nicht. Manche Institute nehmen Anträge online entgegen, andere verlangen einen Termin vor Ort. Beides bereiten wir mit Ihnen vor." },
     ],
     paket: "global_vip",
     weiter: ["/business/firmenkarten-kapital", "/business/partner", "/business/florida", "/business/kosten"],

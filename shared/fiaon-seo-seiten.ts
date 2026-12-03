@@ -337,7 +337,7 @@ const START_WORT: Record<SatzSprache, StartWort> = {
       ["Was geschieht?", "Sie wählen den Bundesstaat. Wir gründen Ihre US-Gesellschaft, holen jede Unterlage ein und bereiten Ihre Anträge für Konten, auf Wunsch Kreditkarten und Finanzierung vor."],
       ["Was kostet es — und wann?", `${B.de.honorarAuftrag} mit Ihrem Auftrag. Mit der Eintragung Ihrer Gesellschaft das Erfolgshonorar nach Ihrem Kapitalrahmen, mindestens ${B.de.erfolgMin}. Ab dem zweiten Jahr auf Wunsch die Jahresbetreuung für ${B.de.jahresbetreuung} im Jahr. Alle Beträge sind Endpreise und stehen in Ihrem Angebot, bevor Sie unterzeichnen.`],
       ["Was tue ich selbst?", "Sie wählen Bundesstaat, Namen und Kapitalrahmen, laden Ihren Reisepass hoch und unterzeichnen die Unterlagen, die wir Ihnen unterschriftsreif vorlegen. Die Anträge bei Instituten stellen Sie selbst; wir bereiten sie vollständig vor."],
-      ["Gibt es eine Erstattung?", "Ja, nach Ziffer 4 Ihres Vertrags: Kommt die Auszahlung Ihrer Finanzierung nicht binnen acht Wochen ab Ihrem Auftrag, erstatten wir Ihnen alles, was Sie an uns gezahlt haben. Für Konten und Karten gilt das nicht."],
+      ["Gibt es eine Erstattung?", "Ja, nach Ziffer 4 Ihres Vertrags: Kommt die Auszahlung Ihrer Finanzierung nicht binnen acht Wochen ab Ihrem Auftrag, erstatten wir Ihnen alles, was Sie an uns gezahlt haben. Wartezeiten bei Behörden und auf Ihre Unterlagen zählen nicht mit. Für Konten und Karten gilt das nicht."],
     ],
     // produkt.h2a + produkt.h2b · produkt.lead · produkt.bereiche (titel, zeile)
     mandatH2: "Ihre US-LLC: ein Mandat, acht Bereiche.",
@@ -354,7 +354,7 @@ const START_WORT: Record<SatzSprache, StartWort> = {
     ],
     // produkt.preisLabel · produkt.preisSatz · produkt.preisFein — das Honorar vollständig: mit Ihrem Auftrag, mit der Eintragung, ab dem zweiten Jahr
     honorarLabel: "Mit Ihrem Auftrag",
-    honorarSatz: "Gründung mit aktiver Betreuung im ersten Jahr. Endpreis.",
+    honorarSatz: "Gründung mit aktiver Betreuung im ersten Jahr. Staatsgebühr und eine etwaige Umsatzsteuer sind enthalten.",
     honorarFein: `Mit der Eintragung Ihrer Gesellschaft wird das Erfolgshonorar fällig; es richtet sich nach Ihrem Kapitalrahmen und beträgt mindestens ${B.de.erfolgMin}. Ab dem zweiten Jahr auf Wunsch: Jahresbetreuung für ${B.de.jahresbetreuung} im Jahr. Alle Beträge sind Endpreise.`,
     // konfig.h2a + konfig.h2b · konfig.leadA (der Satz, der für jeden Besucher gilt) · buehne.kapitalTitel
     angebotH2: "Ihr Angebot für die US-Gesellschaft.",
@@ -393,7 +393,7 @@ const START_WORT: Record<SatzSprache, StartWort> = {
       ["What happens?", "You choose the state. We form your US company, assemble every document and prepare your applications for accounts, credit cards on request and financing."],
       ["What does it cost — and when?", `${B.en.honorarAuftrag} on engagement. On registration of your company, the success fee set by your funding target — at least ${B.en.erfolgMin}. From the second year, on request, annual administration for ${B.en.jahresbetreuung} a year. All fees are stated in full in your proposal before you sign.`],
       ["What do I do myself?", "You choose the state, the name and your funding target, upload your passport and sign the documents we present ready for your signature. You submit the applications to the institutions yourself; we prepare them in full."],
-      ["Is there a refund?", "Yes, under clause 4 of your agreement: if the financing has not been disbursed within eight weeks of your engagement, we refund everything you have paid to us. This does not apply to accounts and cards."],
+      ["Is there a refund?", "Yes, under clause 4 of your agreement: if the financing has not been disbursed within eight weeks of your engagement, we refund everything you have paid to us. Waiting times at authorities and for your documents are not counted. This does not apply to accounts and cards."],
     ],
     mandatH2: "Your US LLC: one engagement, eight areas.",
     mandatLead: "One engagement, one agreement, one dedicated contact. We present every document ready for your signature.",
@@ -408,7 +408,7 @@ const START_WORT: Record<SatzSprache, StartWort> = {
       ["Compliance", "Compliance calendar and the first annual report to the state. From the second year, on request: annual administration."],
     ],
     honorarLabel: "On engagement",
-    honorarSatz: "Formation and administration in the first year. Stated in full; nothing is added.",
+    honorarSatz: "Formation and administration in the first year. State fee and any VAT included.",
     honorarFein: `The success fee falls due on registration of your company; it is set by your funding target and is at least ${B.en.erfolgMin}. From the second year, on request: annual administration for ${B.en.jahresbetreuung} a year. All fees are stated in full; nothing is added.`,
     angebotH2: "Your proposal for a US company.",
     angebotLead: "Choose your priorities and your funding target. The fee calculator sets out your fees in full: on engagement, on registration and from the second year.",

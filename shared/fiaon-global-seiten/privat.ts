@@ -131,7 +131,7 @@ export const PRIVAT_SEITE: GlobalSeite = {
     { f: GLOBAL_KAPITAL_FREI.de.frage, a: GLOBAL_KAPITAL_FREI.de.antwort },
     { f: "Was kostet die Gesellschaft ab dem zweiten Jahr?", a: `Mit der Jahresbetreuung ${P.jahres} im Jahr, auf Wunsch. Enthalten sind Staatsgebühr, Registered Agent, US-Geschäftsadresse, US-Telefonnummer und die jährliche US-Meldung (Form 5472). Die Jahresbetreuung verlängert sich nicht von selbst. Nicht enthalten ist der Steuerberater in Ihrem Wohnsitzland.` },
     { f: "Kann ich die US-Gesellschaft später auf meine Firma übertragen?", a: "Grundsätzlich ja. Eine Übertragung hat steuerliche Folgen in beiden Ländern; das prüfen Sie vorher mit Ihrem Steuerberater." },
-    { f: "Muss ich in die USA reisen?", a: `Für die Gründung und die Steuernummer Ihrer Gesellschaft nicht. Ob für ein Konto ein Termin vor Ort sinnvoll ist, besprechen wir mit Ihnen. ${weitererSatz("MIAMI", "de")}` },
+    { f: "Muss ich in die USA reisen?", a: `Für die Gründung und die Steuernummer Ihrer Gesellschaft nicht. Manche Institute nehmen Anträge online entgegen, andere verlangen einen Termin vor Ort. Beides bereiten wir mit Ihnen vor. ${weitererSatz("MIAMI", "de")}` },
     { f: "Welche Unterlagen brauche ich als Privatperson?", a: "Ihren Reisepass — Sie laden ihn nach der Unterschrift hoch. Den Namen Ihrer Gesellschaft wählen Sie auf Ihrer Angebotsseite. Verlangt eine Behörde oder ein Institut weitere Unterlagen, nennen wir sie Ihnen." },
   ],
   paket: "global_struktur",

@@ -242,7 +242,7 @@ export function Zitat({ text, wer, en }: { text: string; wer: string; en?: boole
 // E-510 (13.11.2026): `ebene` — auf den Global-Seiten ist jede Frage eine Überschrift (h3 unter der H2 des Abschnitts), und
 // eine zugeklappte Antwort ist „inert“: Tastatur und Bildschirmleser überspringen sie, bis sie offen ist. Ohne `ebene`
 // bleibt der Baustein Zeichen für Zeichen wie bisher (Privat-Seiten, Investoren, Presse).
-export function Fragen({ items, start = 0, ebene }: { items: { f: string; a: string }[]; start?: number | null; ebene?: 2 | 3 | 4 }) {
+export function Fragen({ items, start = 0, ebene }: { items: { f: string; a: ReactNode }[]; start?: number | null; ebene?: 2 | 3 | 4 }) {
   const [auf, setAuf] = useState<number | null>(start);
   const kennung = useId();
   const H = ebene ? (`h${ebene}` as "h2" | "h3" | "h4") : null;

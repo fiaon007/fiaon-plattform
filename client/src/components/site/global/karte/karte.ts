@@ -141,6 +141,7 @@ export function erstelleKarte(leinwand: HTMLCanvasElement, o: KartenOptionen): K
       raf = 0;
       clearTimeout(zeitgeber);
       beobachter?.disconnect();
+      leinwand.removeEventListener("contextrestored", markiere);
       dprAbfrage?.removeEventListener("change", dprGeaendert);
       dprAbfrage = null;
       leinwand.width = 0; leinwand.height = 0;
@@ -155,6 +156,8 @@ export function erstelleKarte(leinwand: HTMLCanvasElement, o: KartenOptionen): K
   });
   api.vermessen();
   beobachter?.observe(leinwand);
+  // Startet der Grafikprozess des Browsers neu, gibt er die Leinwand leer zurück — ohne neues Zeichnen blieb die Karte weg (E-542 Nachtrag 1).
+  leinwand.addEventListener("contextrestored", markiere);
   // Gradzahlen und Ortsnamen mit der echten Schrift: einmal laden, dann neu zeichnen.
   try {
     document.fonts?.load(`400 10px ${stil.schrift}`).then(() => { if (!abgebaut) markiere(); }, () => {});

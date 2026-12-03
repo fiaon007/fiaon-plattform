@@ -165,13 +165,13 @@ export function wahlDrehbuch(p0: number, ziel: number, von: Record<"sch0" | "sch
 export const WAHL_ENDE = WAHL.FLUG + WAHL.RING;
 
 // ═══ Der zweite Akt — die Urkunde wendet sich zum Mandat ════════════════════
-/** Startet, wenn die Karte zu 55 % im Bild ist. Drehung 1,60 s (vorher 1,35 s), Ziffern-Staffel 0,08 s (Analyse 3.7). */
+/** Zwei Stufen: ab ZEIGEN (12 % im Bild) erscheint die Urkunde und wartet bei WARTE, ab SCHWELLE (55 %) wendet sie sich. Drehung 1,60 s, Ziffern-Staffel 0,08 s (Analyse 3.7). */
 export const AKT_START = {
   kOp: 0, kY: 70, kRx: 16, glanz: -40, dreh: 0,
   z0: 0, z1: 0, z2: 0, z3: 0, z4: 0, z5: 0, satz: 0, r0: 0, r1: 0, fuss: 0,
 };
 export type AktZahl = keyof typeof AKT_START;
-export const AKT = { SCHWELLE: 0.55, WENDE_AB: 1.25, WENDE: 1.6, ZIFFERN: 6, ENDE: 3.7 } as const;
+export const AKT = { ZEIGEN: 0.12, WARTE: 1.2, SCHWELLE: 0.55, WENDE_AB: 1.25, WENDE: 1.6, ZIFFERN: 6, ENDE: 3.7 } as const;
 export function aktDrehbuch(): DrehBaustein<AktZahl>[] {
   const a = (zahl: AktZahl, ab: number, dauer: number, nach: number, kurve?: DrehKurve, von?: number): DrehBaustein<AktZahl> => ({ zahl, ab, dauer, nach, kurve, von });
   return [

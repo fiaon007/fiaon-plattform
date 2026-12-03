@@ -18,6 +18,7 @@
 import { useRef } from "react";
 import { GLOBAL_JAHRESBETREUUNG, globalJahresbetreuungPreisText } from "@shared/fiaon-global";
 import { useEinmalSichtbar } from "@/components/site/global/bewegung";
+import { sauber } from "@/components/site/global/VerkaufSatz";
 
 function Haken() {
   return (
@@ -54,12 +55,12 @@ function Band({ sprache, startPfad, knopf, so, ueber }: { sprache: "de" | "en"; 
         <div className="fg-jb band">
           <div className="fg-jb-ring-rahmen">
             <Jahresring />
-            <ul className="fg-jb-kurz">{j.kurzLeistungen.map((x, i) => <li key={x} style={{ "--i": i } as React.CSSProperties}>{x}</li>)}</ul>
+            <ul className="fg-jb-kurz">{j.kurzLeistungen.map((x, i) => <li key={x} style={{ "--i": i } as React.CSSProperties}>{sauber(x)}</li>)}</ul>
           </div>
           <div className="fg-jb-mitte">
             <span className="fg-auge">{j.marke}</span>
             <h2 className="fg-jb-titel">{j.titel}: <span className="fg-glanz">{j.preisZeile}</span></h2>
-            <p className="fg-jb-satz">{j.bandSatz}</p>
+            <p className="fg-jb-satz">{sauber(j.bandSatz)}</p>
             <div className="fg-jb-zeit" aria-hidden="false">
               <span className="eins">{j.zeitleiste[0]}</span>
               <span className="zwei">{j.zeitleiste[1]}</span>
@@ -70,9 +71,9 @@ function Band({ sprache, startPfad, knopf, so, ueber }: { sprache: "de" | "en"; 
             <a className="fg-knopf" href={startPfad}>{knopf}</a>
             <details className="fg-jb-so">
               <summary>{so}</summary>
-              <p>{j.lead}</p>
-              <ul>{j.leistungen.map((x) => <li key={x}>{x}</li>)}</ul>
-              <p>{j.bedingungen}</p>
+              <p>{sauber(j.lead)}</p>
+              <ul>{j.leistungen.map((x) => <li key={x}>{sauber(x)}</li>)}</ul>
+              <p>{sauber(j.bedingungen)}</p>
             </details>
           </div>
         </div>

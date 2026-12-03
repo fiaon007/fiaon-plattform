@@ -9,7 +9,8 @@
 //
 // Eine Urkunde je Seite: Dieses Blatt IST die Urkunde des Abschnitts „Ein Mandat“ (VerkaufProdukt) — die frühere Papier-Urkunde
 // mit dem zweiten 2.799 € ist darin aufgegangen. Jeder Betrag kommt als Eigenschaft (SAETZE_BETRAEGE), hier steht keiner.
-// Ablauf (drehbuch.ts, AKT): startet, wenn die Karte zu 55 % im Bild ist; Drehung 1,6 s; Ziffern gestaffelt 0,08 s; ≈ 3,7 s.
+// Ablauf (drehbuch.ts, AKT), seit E-542 Nachtrag 1 in zwei Stufen: Ab 12 % im Bild erscheint die Urkunde (1,2 s) und wartet — sonst lag unter der
+// Überschrift auf Laptops und am iPhone eine leere Fläche. Ab 55 % wendet sie sich: Drehung 1,6 s; Ziffern gestaffelt 0,08 s; zusammen ≈ 3,7 s.
 // „Weniger Bewegung“, Fokus per Tastatur und Drucken: sofort die Rückseite. Stil: styles/global-ueberfahrt.css (.ue-m…).
 // ═══════════════════════════════════════════════════════════════════════════
 import { useLayoutEffect, useRef, useState, type CSSProperties } from "react";
@@ -84,16 +85,25 @@ export function UrkundenWende({ staat, sprache, m, onStart }: { staat: KartenSta
     steuer.current.ende = ende;
     bild(0);
 
+    // Stufe 1: die Urkunde erscheint und bleibt bei AKT.WARTE stehen. Stufe 2 (wendeFrei): sie dreht sich zum Mandat.
+    let wendeFrei = false;
     const spielen = () => {
       const st = steuer.current;
       if (st.gespielt) return;
       st.gespielt = true;
       onStartRef.current?.();
-      st.uhr = neueUhr({ ende: AKT.ENDE, beiBild: bild, beiEnde: ende });
+      st.uhr = neueUhr({ ende: AKT.ENDE, beiBild: (t) => { bild(t); if (!wendeFrei && t >= AKT.WARTE) st.uhr?.halt(); }, beiEnde: ende });
       st.uhr.los(0);
     };
+    const wenden = () => { wendeFrei = true; spielen(); const u = steuer.current.uhr; if (u && !u.laeuft) u.los(); };
     const sofort = () => { const st = steuer.current; if (!st.gespielt) { st.gespielt = true; onStartRef.current?.(); } ende(); };
-    const io = typeof IntersectionObserver === "undefined" ? null : new IntersectionObserver(([e]) => { if (e.isIntersecting) { io?.disconnect(); spielen(); } }, { threshold: AKT.SCHWELLE });
+    // Der Anteil für die Wende wird je Meldung gerechnet: In sehr flachen Fenstern (Handy quer, starker Zoom) sind nie 55 % der Karte zu sehen —
+    // dort genügt, was in vier Fünftel der Fensterhöhe passt. Darum mehrere Stufen; so stimmt es auch nach dem Drehen des Geräts.
+    const wendeAb = () => Math.min(AKT.SCHWELLE, (0.8 * window.innerHeight) / Math.max(1, b.offsetHeight));
+    const io = typeof IntersectionObserver === "undefined" ? null : new IntersectionObserver((meldungen) => {
+      const zuSehen = meldungen[meldungen.length - 1].intersectionRatio + 0.005;
+      if (zuSehen >= wendeAb()) { io?.disconnect(); wenden(); } else if (zuSehen >= AKT.ZEIGEN) spielen();
+    }, { threshold: [AKT.ZEIGEN, 0.2, 0.25, 0.3, 0.35, 0.4, 0.45, 0.5, AKT.SCHWELLE] });
     if (io) io.observe(b); else sofort();
     b.addEventListener("focusin", sofort);
     window.addEventListener("beforeprint", sofort);
@@ -108,7 +118,12 @@ export function UrkundenWende({ staat, sprache, m, onStart }: { staat: KartenSta
 
   const zeige = (s: "vorne" | "hinten") => {
     const st = steuer.current;
-    if (st.uhr) st.ende();
+    if (st.uhr) {
+      st.ende();
+      // Klick mitten in der Wende: ende() hat „hinten“ direkt ins Dokument geschrieben. Hält React noch „vorne“ für den Stand, schreibt es
+      // bei „vorne“ nichts zurück — Bild und Schalter widersprachen sich, der Link auf der Rückseite war tot. Darum hier selbst setzen.
+      urkunde.current?.setAttribute("data-seite", s);
+    }
     setSeite(s);
   };
 

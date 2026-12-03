@@ -75,13 +75,13 @@
 .ue-knopf {
   display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 50px; padding: 0 26px; margin: 0;
   border: 0; border-radius: var(--g-r-pille); cursor: pointer; white-space: nowrap; text-decoration: none;
-  background: linear-gradient(180deg, #3a8bff 0%, #1d5fe6 100%); color: #fff;
+  background: var(--g-knopf); color: #fff; /* derselbe Verlauf wie der Knopf im Kopf (global-tokens.css) — weiße Schrift oben 4,8:1 */
   font: var(--g-w-text) 15px/1 var(--ue-schrift); letter-spacing: .005em;
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, .32), 0 16px 30px -16px rgba(29, 78, 216, .8);
   transition: transform .45s var(--ue-glas-k), box-shadow .35s ease, background .3s ease;
   -webkit-tap-highlight-color: transparent;
 }
-.ue-knopf:hover { transform: translateY(-1px); background: linear-gradient(180deg, #2f80f8 0%, #1a55d4 100%); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .32), 0 20px 34px -16px rgba(29, 78, 216, .9); }
+.ue-knopf:hover { transform: translateY(-1px); background: var(--g-knopf-drueber); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .32), 0 20px 34px -16px rgba(29, 78, 216, .9); }
 .ue-knopf:active { transform: scale(.98); }
 .ue-knopf.ue-glas {
   background: rgba(255, 255, 255, .64); color: var(--ue-navy); padding: 0 22px;
@@ -322,12 +322,57 @@ html.ap-gescrollt .ue-weiter { opacity: 0; visibility: hidden; pointer-events: n
   html.fg-dokument:has(.ue-held) .ew-karte .ew-wahl { grid-column: 1 / -1; grid-row: 3; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; margin-top: 10px; }
 }
 /* Am Handy mit sichtbaren Browserleisten (iPhone: 664 statt 844 px) lag die Karte über „Angebot anfordern“. Der Text rollt darum in sich
-   (alles bleibt lesbar, beide Knöpfe immer sichtbar) — 559 px sind Überschrift und Knöpfe des Heros plus der Rest der Karte. */
+   (alles bleibt lesbar, beide Knöpfe immer sichtbar) — 559 px sind Überschrift und Knöpfe des Heros plus der Rest der Karte.
+   E-542 Nachtrag 1 (03.12.2026): Zu sehen war nur ein Drittel des Texts, beide Verweise lagen verborgen. Darum „Ganzen Text zeigen“ (die Karte
+   wächst bis zum Fensterrand und rollt dann selbst) und die feste Zeile „Cookie-Einstellungen · Datenschutz“; den Platz dafür geben die Ränder. */
 @media (max-width: 760px) and (max-height: 800px) {
-  html.fg-dokument:has(.ue-held) .ew-karte p {
+  html.fg-dokument:has(.ue-held) .ew-karte { padding: 15px 18px 11px; }
+  html.fg-dokument:has(.ue-held) .ew-karte p { margin-top: 4px; }
+  html.fg-dokument:has(.ue-held) .ew-karte:not([data-ganz]) p {
     max-height: max(84px, calc(100vh - 559px)); max-height: max(84px, calc(100svh - 559px)); overflow-y: auto; overscroll-behavior: contain; padding-bottom: 16px;
     -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 20px), transparent); mask-image: linear-gradient(to bottom, #000 calc(100% - 20px), transparent);
   }
+  html.fg-dokument:has(.ue-held) .ew-karte .ew-knoepfe { margin-top: 9px; }
+  html.fg-dokument:has(.ue-held) .ew-karte .ew-text { margin: 7px 20px 0 0; min-height: 24px; }
+  html.fg-dokument:has(.ue-held) .ew-karte .ew-mehr { display: inline-block; }
+  html.fg-dokument:has(.ue-held) .ew-karte .ew-fest { display: block; font-size: 12.5px; line-height: 24px; color: #5b6576; }
+  html.fg-dokument:has(.ue-held) .ew-karte .ew-fest a { color: inherit; text-decoration: underline; text-decoration-color: rgba(18, 40, 74, .3); }
+}
+/* Nie höher als das Fenster (E-542 Nachtrag 1): Am Handy quer, in flachen Fenstern und bei starkem Zoom lagen „Nur notwendige“ und „Auswahl
+   speichern“ nach „Einzeln auswählen“ über dem oberen Rand und waren nicht zu erreichen. Die Karte rollt jetzt in sich, die Knöpfe bleiben
+   stehen: quer rechts oben neben dem Text, hochkant als Leiste unten. Solange sie rollt, ist ihr Grund deckend (nichts scheint durch). */
+html.fg-dokument:has(.ue-held) .ew-karte {
+  box-sizing: border-box; overflow-y: auto; overscroll-behavior: contain;
+  max-height: calc(100vh - 32px - env(safe-area-inset-bottom)); max-height: calc(100dvh - 32px - env(safe-area-inset-bottom));
+}
+html.fg-dokument:has(.ue-held) .ew-karte:is([data-ganz], :has(.ew-wahl)) { background: #fff; }
+@media (max-width: 760px), (max-width: 1100px) and (max-aspect-ratio: 10/11) {
+  /* Der untere Rand der Karte sitzt am Ende des Inhalts (::after): So schließt die Leiste in jedem Browser bündig ab — darunter blitzte sonst Text. */
+  html.fg-dokument:has(.ue-held) .ew-karte:is([data-ganz], :has(.ew-wahl)) { padding-bottom: 0; }
+  html.fg-dokument:has(.ue-held) .ew-karte:is([data-ganz], :has(.ew-wahl))::after { content: ""; display: block; height: 11px; }
+  html.fg-dokument:has(.ue-held) .ew-karte:is([data-ganz], :has(.ew-wahl)) .ew-knoepfe {
+    position: sticky; bottom: 0; z-index: 1; margin-inline: -18px; padding: 9px 18px; background: #fff; box-shadow: 0 -10px 12px -4px #fff;
+  }
+}
+/* Am Touchscreen bleibt nach dem Tippen ein „Überfahren“ hängen — einer der zwei Knöpfe stünde blau da und sähe empfohlen aus. */
+@media (hover: none) {
+  html.fg-dokument:has(.ue-held) .ew-karte .ew-knopf:hover { background: rgba(255, 255, 255, .85); border-color: rgba(18, 40, 74, .14); color: #12284a; }
+}
+@media (max-width: 340px) { html.fg-dokument:has(.ue-held) .ew-karte .ew-knopf { padding: 0 2px; font-size: 12px; white-space: nowrap; } }
+@media (min-width: 1101px) and (max-height: 560px), (min-width: 761px) and (min-aspect-ratio: 10/11) and (max-height: 560px) {
+  html.fg-dokument:has(.ue-held) .ew-karte .ew-wahl { grid-column: 1; grid-template-columns: minmax(0, 1fr); gap: 10px; }
+  html.fg-dokument:has(.ue-held) .ew-karte:has(.ew-wahl) .ew-knoepfe { grid-row: 1 / span 3; position: sticky; top: 4px; z-index: 1; }
+}
+
+/* ═══ Der Ausgang des Ladebilds (E-542 Nachtrag 1) ═══
+   Das Ladebild gab zuerst seinen Grund frei und hielt die Glas-Pille noch 0,3 s: „FIAON Global“ stand mitten auf der Überschrift. Hier geht
+   zuerst die Pille, dann der Grund. Nur im Stilblatt dieser Startseite — das Motiv selbst (shared/fiaon-startbuehne-motive.ts) liegt im HTML
+   jeder Seite, auch von /start, und bleibt, wie es ist. */
+@media (prefers-reduced-motion: no-preference) {
+  html .lw-a.weg .lw-a-r { animation: lw-a-rw .26s both; }
+  html .lw-a.weg .lw-a-rl { animation: lw-a-rx .26s cubic-bezier(.2, .6, .3, 1) both; }
+  html .lw-a.weg .lw-a-am { animation: lw-a-ha .26s cubic-bezier(.2, .7, .3, 1) both; }
+  html .lw-a.weg .lw-a-bg { animation: lw-a-vf .36s cubic-bezier(.4, 0, .2, 1) .14s both; }
 }
 
 /* ═══ Weniger Bewegung: ruhiges Standbild ════════════════════════════════════ */
@@ -363,6 +408,8 @@ html .fg.fg .vk-akt .vk-akt-kopf .fg-h2 em {
   background: linear-gradient(98deg, #1d4ed8 0%, #2563eb 100%); -webkit-background-clip: text; background-clip: text; color: transparent;
 }
 html .fg.fg .vk-akt .vk-akt-kopf .fg-lead { margin: 22px auto 0; max-width: 33em; font: var(--g-w-leicht) 19px/1.58 var(--ue-schrift); color: var(--g-text); text-wrap: balance; }
+/* Die Unterzeile steht ab 761 px Satz für Satz wie im Hero — ausgeglichen brach sie mitten im Gedanken („Wir / legen Ihnen …“). */
+@media (min-width: 761px) { html .fg.fg .vk-akt .vk-akt-kopf .fg-lead .ue-satz { display: block; } }
 html .fg.fg .vk-akt[data-an="0"] .vk-akt-kopf > * { opacity: 0; transform: translate3d(0, 30px, 0); }
 html .fg.fg .vk-akt[data-an="1"] .vk-akt-kopf > * { animation: ue-hoch .9s var(--g-kurve-aus) backwards; }
 html .fg.fg .vk-akt[data-an="1"] .vk-akt-kopf > :nth-child(2) { animation-delay: .12s; }
@@ -399,7 +446,8 @@ html .fg.fg .vk-akt[data-an="1"] .vk-akt-kopf > :nth-child(2) { animation-delay:
 .ue-m-kopf { display: flex; justify-content: space-between; align-items: center; gap: 16px; font: var(--g-w-fest) 12px/1 var(--ue-schrift); letter-spacing: .22em; text-transform: uppercase; color: var(--g-handlung); }
 .ue-m-kopf span:last-child { color: var(--g-leise); }
 .ue-m-rumpf { flex: 1; display: grid; grid-template-columns: minmax(0, 1fr) 282px; gap: 0 48px; align-items: center; }
-.ue-m .ue-m-label { margin: 0; font: var(--g-w-fest) 12px/1.45 var(--ue-schrift); letter-spacing: .2em; text-transform: uppercase; color: var(--g-leise); text-wrap: balance; }
+.ue-m .ue-m-label { margin: 0; font: var(--g-w-fest) 12px/1.45 var(--ue-schrift); letter-spacing: .2em; text-transform: uppercase; color: var(--g-leise); }
+.ue-m .ue-m-label > span { display: block; } /* Auftrag und Leistung je auf ihrer Zeile (Mandat.tsx) */
 .ue-m .ue-m-zahl {
   position: relative; margin: .08em 0 0 -.05em; font-family: var(--ue-schrift); font-weight: var(--g-w-duenn); font-size: clamp(76px, 12.2vw, 176px);
   line-height: .98; letter-spacing: -.045em; color: var(--g-tinte); font-variant-numeric: lining-nums; white-space: nowrap; font-optical-sizing: auto;

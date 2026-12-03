@@ -37,13 +37,18 @@ import { KARTEN_WOERTER, UEBERFAHRT_STAATEN, urkundeWoerter } from "@shared/fiao
 // Die Kartendaten gleich mit diesem Bündel-Teil anfordern (eigener Teil, ein Jahr im Browser-Speicher).
 void ladeKartendaten().catch(() => { /* die Bühne meldet den Fehler über useUeberfahrtKarte */ });
 
-/** Wiederkehrer in derselben Sitzung sehen die Kurzfassung (sessionStorage; im privaten Fenster ggf. nicht vorhanden). */
-const GESEHEN = "fiaon-ueberfahrt-gesehen";
+/**
+ * Wiederkehrer sehen die Kurzfassung — ohne etwas auf dem Gerät abzulegen (E-542 Nachtrag 1, 03.12.2026: Bis dahin lag dafür schon vor der
+ * Cookie-Wahl ein Eintrag im Browser-Speicher). Schon gesehen hat, wer in diesem Seitenaufruf einen Flug hatte, wer neu lädt oder mit
+ * „Zurück“ kommt und wer von einer anderen Seite auf fiaon.com hierher findet.
+ */
+let gesehen = false;
 function schonGesehen(): boolean {
-  try { return window.sessionStorage.getItem(GESEHEN) === "1"; } catch { return false; }
-}
-function gesehenMerken(): void {
-  try { window.sessionStorage.setItem(GESEHEN, "1"); } catch { /* ohne Speicher: beim nächsten Mal wieder lang */ }
+  if (gesehen) return true;
+  try {
+    const art = (performance.getEntriesByType("navigation")[0] as PerformanceNavigationTiming | undefined)?.type;
+    return art === "reload" || art === "back_forward" || document.referrer.startsWith(`${window.location.origin}/`);
+  } catch { return false; }
 }
 /** Höhe der Kopfleiste „Linie“ (50 px, ab 1121 px 54 px) — aus dem DOM, nicht fest. */
 function kopfHoehe(): number {
@@ -337,7 +342,7 @@ export default function HeldBuehne({ steuer, held, text, zeile2, sprache, wahl, 
       if (hinweisLiegtDrueber()) { gewartet = true; return; } // hinweisWache ruft wieder, sobald gewählt ist
       if (!gewartet && (performance.now() - st.startZeit) / 1000 > HELD.KARTE_SPAETESTENS) { h.setAttribute("data-karte-spaet", ""); springeZumEnde(); return; }
       const kurz = schonGesehen();
-      gesehenMerken();
+      gesehen = true;
       uhr.tempo = heldTempo(mobil, kurz);
       uhr.los(kurz ? HELD.KURZ_AB : 0);
     };
@@ -416,13 +421,18 @@ export default function HeldBuehne({ steuer, held, text, zeile2, sprache, wahl, 
       zeige("urkunde");
     };
     const fein = typeof window.matchMedia === "function" && window.matchMedia("(hover: hover) and (pointer: fine)").matches;
+    // Geneigt rechnet der Browser die Schrift der Urkunde um, sie wird weicher (echte Retina, Schärfemaß 904 → 650). Liegt der Zeiger still,
+    // richtet sie sich darum nach 0,9 s wieder auf und steht gestochen scharf da; mit der nächsten Bewegung neigt sie sich wie vorher.
+    let ruheUhr = 0;
+    const zeigerWeg = () => { window.clearTimeout(ruheUhr); ziel = { x: 0, y: 0 }; if (!neigBild && st.fertig) neigBild = requestAnimationFrame(neigSchritt); };
     const zeiger = (e: PointerEvent) => {
       if (!st.fertig || ruhigGewuenscht()) return;
       const r = h.getBoundingClientRect();
       ziel = { x: -((e.clientY - r.top) / r.height - 0.5) * 5, y: ((e.clientX - r.left) / r.width - 0.5) * 8 };
       if (!neigBild) neigBild = requestAnimationFrame(neigSchritt);
+      window.clearTimeout(ruheUhr);
+      ruheUhr = window.setTimeout(zeigerWeg, 900);
     };
-    const zeigerWeg = () => { ziel = { x: 0, y: 0 }; if (!neigBild && st.fertig) neigBild = requestAnimationFrame(neigSchritt); };
     if (fein) { h.addEventListener("pointermove", zeiger); h.addEventListener("pointerleave", zeigerWeg); }
 
     zeige("alles");
@@ -433,7 +443,7 @@ export default function HeldBuehne({ steuer, held, text, zeile2, sprache, wahl, 
       st.starteUhr = () => {}; st.springeZumEnde = () => {}; st.fertig = false;
       h.removeAttribute("data-hero-fertig"); h.classList.remove("ruht", "ue-verborgen");
       textBeobachter?.disconnect(); hinweisWache?.disconnect(); sichtWeg();
-      cancelAnimationFrame(neigBild);
+      cancelAnimationFrame(neigBild); window.clearTimeout(ruheUhr);
       if (fein) { h.removeEventListener("pointermove", zeiger); h.removeEventListener("pointerleave", zeigerWeg); }
     };
     // Die Sprache wechselt die Seite (Adresse) — dann baut React den Hero ohnehin neu.

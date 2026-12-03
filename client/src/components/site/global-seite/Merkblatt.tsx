@@ -14,6 +14,7 @@
 // Beschriftung), am Handy zu. Der Wechsel folgt der Breite (matchMedia).
 // ═══════════════════════════════════════════════════════════════════════════
 import { useEffect, useState } from "react";
+import { sauber } from "@/components/site/global/VerkaufSatz";
 
 const BREIT = "(min-width: 1021px)";
 const SICHTBAR = 3;
@@ -47,7 +48,7 @@ export default function Merkblatt({ titel, kennung, zeilen, alle, punkte, stand,
     return () => mq.removeEventListener?.("change", neu);
   }, []);
   const offen = breit || mobilOffen;
-  const zeile = ([k, v]: [string, string]) => <div key={k}><dt>{k}</dt><dd>{gross(v)}</dd></div>;
+  const zeile = ([k, v]: [string, string]) => <div key={k}><dt>{k}</dt><dd>{sauber(gross(v))}</dd></div>;
 
   return (
     <details className={`fd-karteikarte${breit ? " breit" : ""}`} open={offen}

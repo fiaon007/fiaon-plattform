@@ -82,9 +82,14 @@ function neuLadenErlaubt(): number | null {
     return null;
   }
 }
+// E-542 Nachtrag 1 (03.12.2026): Fehlten nach einem Deploy drei Teile auf einmal, verbrauchte EIN Seitenaufruf alle drei Versuche in 0,4 s.
+// Je Aufruf zählt darum nur der erste — die Versuche bleiben für das Umschalten (0,6 · 2,0 · 3,4 s).
+let geplant = false;
 function frischLaden(): boolean {
+  if (geplant) return true;
   const pause = neuLadenErlaubt();
   if (pause === null) return false;
+  geplant = true;
   window.setTimeout(() => window.location.reload(), pause);
   return true;
 }

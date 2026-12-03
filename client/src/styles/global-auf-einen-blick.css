@@ -104,10 +104,10 @@ html .fg.fg button.hg-w-bild:focus-visible, html .fg.fg .hg-w-knopf:focus-visibl
 .hg-w-person b { display: block; margin-bottom: 4px; font: var(--g-w-text) clamp(19px, 1.5vw, 21px)/1.2 var(--ap); letter-spacing: -.012em; color: var(--g-tinte); text-wrap: balance; }
 .hg-widget small.hg-w-ki { margin-top: 3px; font-size: var(--g-t-fein); }
 .hg-w-knopf { flex: 0 0 auto; width: 48px; height: 48px; border-radius: 50%; display: grid; place-items: center; padding: 0;
-  background: linear-gradient(180deg, #3a8bff 0%, #1d5fe6 100%); border: 1px solid transparent; color: #fff; cursor: pointer;
+  background: var(--g-knopf); border: 1px solid transparent; color: #fff; cursor: pointer;
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, .32), 0 10px 20px -12px rgba(29, 78, 216, .75);
   transition: transform .5s var(--feder), box-shadow .3s; }
-.hg-w-knopf:hover { transform: scale(1.06); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .32), 0 14px 26px -12px rgba(29, 78, 216, .85); }
+.hg-w-knopf:hover { transform: scale(1.06); background: var(--g-knopf-drueber); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .32), 0 14px 26px -12px rgba(29, 78, 216, .85); }
 .hg-w-knopf svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 
 /* Ihr Vertrag: drei Tatsachen an Haarlinien */

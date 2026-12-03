@@ -341,7 +341,7 @@ export const ZIELGRUPPEN_EN: GlobalSeite[] = [
       { f: "Do I need a separate company for each project?", a: "It is not mandatory, but customary: one company per project separates liability and figures. Whether it suits your plans is something we discuss in the initial call." },
       { f: "How does FIAON support the financing of my project?", a: `We prepare the applications in full. ${satz("S1", "en")} ${satz("S5-C", "en")}` },
       { f: GLOBAL_KAPITAL_FREI.en.frage, a: GLOBAL_KAPITAL_FREI.en.antwort },
-      { f: "Do I have to travel to the US for formation and applications?", a: `Not for the formation or your company’s tax identification number. We discuss with you whether an in-person appointment makes sense for an account. ${weitererSatz("MIAMI", "en")}` },
+      { f: "Do I have to travel to the US for formation and applications?", a: `Not for the formation or your company’s tax identification number. Some institutions accept applications online, others require you to attend in person. We prepare both with you. ${weitererSatz("MIAMI", "en")}` },
     ],
     paket: "global_kapital",
     weiter: ["/business/firmenkarten-kapital", "/business/miami", "/business/wissen/us-immobilie-finanzieren", "/business/wissen/business-credit-usa"].map(globalEnPfad),

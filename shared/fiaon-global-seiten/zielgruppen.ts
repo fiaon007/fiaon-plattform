@@ -328,7 +328,7 @@ export const ZIELGRUPPEN: GlobalSeite[] = [
       { f: "Brauche ich für jedes Projekt eine eigene Gesellschaft?", a: "Vorgeschrieben ist es nicht, üblich schon: Eine Gesellschaft je Projekt trennt Haftung und Zahlen. Ob das zu Ihrem Vorhaben passt, besprechen wir im Erstgespräch." },
       { f: "Wie begleitet FIAON die Finanzierung meines Projekts?", a: `Wir bereiten die Anträge vollständig vor. ${satz("S1", "de")} ${satz("S5-C", "de")}` },
       { f: GLOBAL_KAPITAL_FREI.de.frage, a: GLOBAL_KAPITAL_FREI.de.antwort },
-      { f: "Muss ich für Gründung und Anträge in die USA reisen?", a: `Für die Gründung und die Steuernummer Ihrer Gesellschaft nicht. Ob für ein Konto ein Termin vor Ort sinnvoll ist, besprechen wir mit Ihnen. ${weitererSatz("MIAMI", "de")}` },
+      { f: "Muss ich für Gründung und Anträge in die USA reisen?", a: `Für die Gründung und die Steuernummer Ihrer Gesellschaft nicht. Manche Institute nehmen Anträge online entgegen, andere verlangen einen Termin vor Ort. Beides bereiten wir mit Ihnen vor. ${weitererSatz("MIAMI", "de")}` },
     ],
     paket: "global_kapital",
     weiter: ["/business/firmenkarten-kapital", "/business/miami", "/business/wissen/us-immobilie-finanzieren", "/business/wissen/business-credit-usa"],

@@ -43,7 +43,9 @@ export function Mandat({ m, siegel, zahlRef, rumpfRef, glanz }: { m: MandatTexte
       <div className="ue-m-kopf"><span>{m.kopf}</span><span>{m.marke}</span></div>
       <div className="ue-m-rumpf">
         <div className="ue-m-preis">
-          <p className="ue-m-label">{m.label}</p>
+          {/* Je Teil vor und nach dem „ · “ eine eigene Zeile — sonst brach der Satz mitten im Gedanken; die letzten zwei Wörter
+              („acht Bereiche“) bleiben zusammen, der Punkt bleibt für Vorleser. */}
+          <p className="ue-m-label">{m.label.split(" · ").map((x, i) => <span key={x}>{i > 0 && <i className="ue-sr"> · </i>}{x.replace(/ (\S+)$/, "\u00a0$1")}</span>)}</p>
           <p className="ue-m-zahl" ref={zahlRef} data-eur={vorn ? "vorn" : "hinten"} data-glanz={glanz ? "" : undefined}>
             <span className="ue-sr">{m.betrag}</span>
             {teile.map((x, i) => <span key={i} aria-hidden="true" data-ziffer={i} className={x.eur ? "eur" : undefined}>{x.z}</span>)}

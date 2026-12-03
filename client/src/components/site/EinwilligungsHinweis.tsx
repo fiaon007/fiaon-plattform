@@ -14,8 +14,14 @@
 // Marketing-Zeile nennt Meta Platforms Ireland und die USA. FASSUNG in
 // lib/werbung.ts steht deshalb auf 2: Jeder wird einmal neu gefragt.
 // Englische Fassung: gibt es noch nicht — der Hinweis erscheint auch auf /en/ deutsch.
+//
+// 03.12.2026 (E-542 Nachtrag 1): Im Bereich von FIAON Global meldet die Karte ihre Höhe als --ew-h an <html> — der Fuß bekommt so viel Platz
+// (global-rahmen.css), dass Impressum, Datenschutz und Widerrufsbelehrung frei liegen, solange der Hinweis offen ist. Dort gibt es zusätzlich
+// „Ganzen Text zeigen“ und eine feste Zeile „Cookie-Einstellungen · Datenschutz“; sichtbar sind beide nur am Handy auf den Seiten mit dem
+// Hero „Die Überfahrt“, wo der Text in sich rollt (global-ueberfahrt.css). Wortlaut und die zwei gleichen Knöpfe sind unverändert; auf den
+// Privat-Seiten und auf /start steht Zeichen für Zeichen dieselbe Karte wie vorher.
 // ═══════════════════════════════════════════════════════════════════════════
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useLocation } from "wouter";
 import { einwilligungLesen, einwilligungNoetig, einwilligungSetzen, messungStarten, metaSeitenwechsel } from "@/lib/werbung";
 import { istBusinessBereich, mitBereich } from "@/lib/bereich";
@@ -41,7 +47,23 @@ export default function EinwilligungsHinweis() {
   const [auswahl, setAuswahl] = useState(false);
   const [statistik, setStatistik] = useState(false);
   const [marketing, setMarketing] = useState(false);
+  const [ganz, setGanz] = useState(false);
   const [pfadJetzt] = useLocation();
+  const karte = useRef<HTMLDivElement>(null);
+  const imGlobal = typeof window !== "undefined" && istBusinessBereich(window.location.pathname, window.location.search);
+  const zuSehen = offen && !OHNE_MESSUNG.test(pfadJetzt);
+
+  // Die Höhe der Karte für den Fuß (nur FIAON Global) — sie ändert sich mit Breite, Auswahl und „Ganzen Text zeigen“.
+  useEffect(() => {
+    const el = karte.current;
+    if (!zuSehen || !imGlobal || !el || typeof ResizeObserver === "undefined") return;
+    const stil = document.documentElement.style;
+    const messen = () => stil.setProperty("--ew-h", `${Math.round(el.offsetHeight)}px`);
+    const beobachter = new ResizeObserver(messen);
+    beobachter.observe(el);
+    messen();
+    return () => { beobachter.disconnect(); stil.removeProperty("--ew-h"); };
+  }, [zuSehen, imGlobal]);
 
   // Ein Einseiter lädt nie neu — ohne diese Meldung sähe Meta nur die erste Seite.
   useEffect(() => { if (!INTERN.test(pfadJetzt) && !OHNE_MESSUNG.test(pfadJetzt)) metaSeitenwechsel(pfadJetzt); }, [pfadJetzt]);
@@ -62,11 +84,11 @@ export default function EinwilligungsHinweis() {
     return () => { weg = true; window.removeEventListener("fiaon-einwilligung-oeffnen", oeffnen); };
   }, []);
 
-  if (!offen || OHNE_MESSUNG.test(pfadJetzt)) return null;
-  const fertig = (w: { statistik: boolean; marketing: boolean }) => { einwilligungSetzen(w); setOffen(false); };
+  if (!zuSehen) return null;
+  const fertig = (w: { statistik: boolean; marketing: boolean }) => { einwilligungSetzen(w); setOffen(false); setGanz(false); };
 
   return (
-    <div role="dialog" aria-modal="false" aria-labelledby="ew-titel" className="ew-karte">
+    <div ref={karte} role="dialog" aria-modal="false" aria-labelledby="ew-titel" className="ew-karte" data-ganz={ganz ? "" : undefined}>
       <style>{`
         .ew-karte{position:fixed;left:16px;bottom:calc(16px + env(safe-area-inset-bottom));z-index:200;width:min(420px,calc(100vw - 32px));
           background:#fff;color:#3b4658;border:1px solid #e3e7ee;border-radius:16px;box-shadow:0 24px 60px rgba(12,26,46,.22);
@@ -90,6 +112,7 @@ export default function EinwilligungsHinweis() {
         .ew-schalter:checked{background:#12284a}.ew-schalter:checked::after{transform:translateX(18px)}
         .ew-schalter:disabled{opacity:.6;cursor:default}
       `}</style>
+      {imGlobal && <style>{".ew-mehr,.ew-fest{display:none}"}</style>}
       <h2 id="ew-titel">Ihre Wahl zu Cookies</h2>
       <p>Nur mit Ihrer Einwilligung messen wir, welche Seiten gelesen werden (Microsoft Clarity, Google Analytics), und ob ein Antrag, Gespräch oder Kauf aus einer Anzeige bei Google, Facebook oder Instagram kam, um unsere Anzeigen zu optimieren (Google Ads, Meta). Dafür gehen Daten an diese Anbieter, auch in die USA, an Meta auch Ihre Kontaktdaten aus Antrag oder Buchung in gehashter Form. Ohne Einwilligung funktioniert fiaon.com genauso. Einzelheiten stehen in den <a href={verweis("/cookie-einstellungen")}>Cookie-Einstellungen</a> und der <a href={verweis("/datenschutz")}>Datenschutzerklärung</a>.</p>
       {auswahl && (
@@ -107,6 +130,8 @@ export default function EinwilligungsHinweis() {
           : <button type="button" className="ew-knopf" onClick={() => fertig({ statistik: true, marketing: true })}>Alle erlauben</button>}
       </div>
       {!auswahl && <button type="button" className="ew-text" onClick={() => setAuswahl(true)}>Einzeln auswählen</button>}
+      {imGlobal && !ganz && <button type="button" className="ew-text ew-mehr" onClick={() => setGanz(true)}>Ganzen Text zeigen</button>}
+      {imGlobal && <div className="ew-fest"><a href={verweis("/cookie-einstellungen")}>Cookie-Einstellungen</a> · <a href={verweis("/datenschutz")}>Datenschutz</a></div>}
     </div>
   );
 }

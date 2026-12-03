@@ -78,7 +78,8 @@ function Wechsel({ text, teil, sanft }: { text: string; teil: string; sanft: boo
     let weg = false;
     const raus = el.animate([{ transform: "translateY(0)", opacity: 1 }, { transform: "translateY(-60%)", opacity: 0 }], { duration: RAUS.dauer, easing: easing(RAUS), fill: "forwards" });
     raus.onfinish = () => { if (!weg) setGezeigt(text); };
-    return () => { weg = true; };
+    // Kommt der alte Text zurück, bevor das Ausblenden endet (zwei Wahlen in unter 0,26 s), blieb das Wort sonst unsichtbar (fill: forwards).
+    return () => { weg = true; raus.cancel(); };
   }, [text, gezeigt, sanft]);
   useLayoutEffect(() => {
     if (erstes.current) { erstes.current = false; return; }

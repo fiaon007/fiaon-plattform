@@ -175,7 +175,7 @@ export const SEO_FRAGEN: Record<string, SeoFrage[]> = {
     },
     {
       "f": "Wann erhalte ich mein Geld zurück?",
-      "a": "Kommt die Auszahlung nicht binnen acht Wochen ab Ihrem Auftrag, erstatten wir Ihnen alles, was Sie an uns gezahlt haben — binnen vierzehn Tagen nach Fristende. Ihre Gesellschaft bleibt Ihnen. Die Bedingungen stehen in Ziffer 4 Ihres Vertrags; für Konten und Karten gilt das nicht."
+      "a": "Kommt die Auszahlung nicht binnen acht Wochen ab Ihrem Auftrag, erstatten wir Ihnen alles, was Sie an uns gezahlt haben — binnen vierzehn Tagen nach Fristende. Wartezeiten bei Behörden und auf Ihre Unterlagen zählen nicht mit. Ihre Gesellschaft bleibt Ihnen. Die Bedingungen stehen in Ziffer 4 Ihres Vertrags; für Konten und Karten gilt das nicht."
     },
     {
       "f": "Für wen ist das Mandat gedacht?",
@@ -195,7 +195,7 @@ export const SEO_FRAGEN: Record<string, SeoFrage[]> = {
     },
     {
       "f": "Muss ich in die USA reisen?",
-      "a": "Für die Gründung und die Steuernummer Ihrer Gesellschaft nicht. Ob für ein Konto ein Termin vor Ort sinnvoll ist, besprechen wir mit Ihnen. Ab 1 Mio. US-Dollar begleiten wir Sie persönlich in Miami."
+      "a": "Für die Gründung und die Steuernummer Ihrer Gesellschaft nicht. Manche Institute nehmen Anträge online entgegen, andere verlangen einen Termin vor Ort. Beides bereiten wir mit Ihnen vor. Ab 1 Mio. US-Dollar begleiten wir Sie persönlich in Miami."
     },
     {
       "f": "Muss das Kapital in den USA ausgegeben werden?",
@@ -217,7 +217,7 @@ export const SEO_FRAGEN: Record<string, SeoFrage[]> = {
     },
     {
       "f": "When is my money refunded?",
-      "a": "If the financing has not been disbursed within eight weeks of your engagement, we refund everything you have paid to us — within fourteen days of the end of that period. Your company remains yours. The conditions are set out in clause 4 of your agreement; the refund does not extend to accounts and cards."
+      "a": "If the financing has not been disbursed within eight weeks of your engagement, we refund everything you have paid to us — within fourteen days of the end of that period. Waiting times at authorities and for your documents are not counted. Your company remains yours. The conditions are set out in clause 4 of your agreement; the refund does not extend to accounts and cards."
     },
     {
       "f": "Who is the engagement designed for?",
@@ -237,7 +237,7 @@ export const SEO_FRAGEN: Record<string, SeoFrage[]> = {
     },
     {
       "f": "Do I have to travel to the United States?",
-      "a": "Not for the formation or your company’s tax identification number. We discuss with you whether an in-person appointment makes sense for an account. From US$1 million, we work with you in person in Miami."
+      "a": "Not for the formation or your company’s tax identification number. Some institutions accept applications online, others require you to attend in person. We prepare both with you. From US$1 million, we work with you in person in Miami."
     },
     {
       "f": "Does the capital have to be spent in the US?",

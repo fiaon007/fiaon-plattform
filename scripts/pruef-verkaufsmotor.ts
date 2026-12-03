@@ -874,6 +874,38 @@ const musterDaten = (() => {
   ok(folge.every((x, i) => x > 0 && (i === 0 || x > folge[i - 1])), `Startseite: Aufbau seit E-542 (Hero, Mandat mit Urkunde, Auf einen Blick, Presse, Miami, sechs Schritte, Honorarrechner, Garantie, Jahresbetreuung, Instagram, Stern, Rolle, Bogen, Erstgespräch, Fragen, Schluss) — ${folge.join(",")}`);
   ok(!/<GlobalVertrauen /.test(seite) && (seite.match(/<GlobalPresse /g) ?? []).length === 1 && /presseZeile\(sprache\)/.test(ohneKommentar(quelle("client/src/components/site/global/GlobalPresse.tsx"))),
     "Startseite: die Presse-Zeile steht genau einmal — in der Presse-Bühne, aus PRESSE_ZEILE");
+
+  // 11.13 E-542 Nachtrag 1 (03.12.2026): die Funde der Gegenprüfung — damit keiner davon still zurückkommt.
+  {
+    const hinweis = ohneKommentar(quelle("client/src/components/site/EinwilligungsHinweis.tsx"));
+    const rahmenStil = quelle("client/src/styles/global-rahmen.css");
+    // Impressum, Datenschutz, Widerruf im Fuß liegen frei, solange der Hinweis offen ist; die Karte ist nie höher als das Fenster.
+    ok(/setProperty\("--ew-h"/.test(hinweis) && /removeProperty\("--ew-h"\)/.test(hinweis) && /html\.fg-dokument:has\(\.ue-held\):has\(\.ew-karte\) \.gf \{ padding-bottom:calc\(var\(--ew-h/.test(rahmenStil) && /@media \(max-width:1099px\) \{ html\.fg-dokument:has\(\.ew-karte\) \.gf/.test(rahmenStil)
+      && /max-height: calc\(100dvh - 32px/.test(heldStil) && /position: sticky; bottom: 0;/.test(heldStil) && /grid-row: 1 \/ span 3; position: sticky;/.test(heldStil),
+      "Einwilligungs-Hinweis: Platz im Fuß (--ew-h), Karte nie höher als das Fenster, beide Knöpfe immer im Bild");
+    // Der ganze Text ist am Handy mit einem Tipp da; Wortlaut und die zwei gleichen Knöpfe bleiben, auf Privat-Seiten und /start ändert sich nichts.
+    ok(/\{imGlobal && !ganz && <button type="button" className="ew-text ew-mehr" onClick=\{\(\) => setGanz\(true\)\}>Ganzen Text zeigen<\/button>\}/.test(hinweis) && /\{imGlobal && <div className="ew-fest">/.test(hinweis) && /\{imGlobal && <style>/.test(hinweis) && (hinweis.match(/className="ew-knopf"/g) ?? []).length === 3,
+      "Einwilligungs-Hinweis: „Ganzen Text zeigen“ und die feste Zeile nur im Bereich von FIAON Global, die zwei Knöpfe gleich");
+    // Nichts liegt vor der Wahl auf dem Gerät; die Kurzfassung hängt an Modul, Navigationsart und Herkunft.
+    ok(!/sessionStorage|localStorage|document\.cookie/.test(heldBuehne) && /art === "reload" \|\| art === "back_forward"/.test(heldBuehne), "Hero: kein Eintrag im Browser-Speicher (Kurzfassung ohne Speicher)");
+    // Stil der Urkunde im Startseiten-Stilblatt; ein Neulade-Versuch je Seitenaufruf; der Staat reist mit jeder Wahl ins Gespräch.
+    ok(/import "@\/styles\/global-ueberfahrt-urkunde\.css";/.test(held) && /let geplant = false;[\s\S]{0,80}if \(geplant\) return true;/.test(ohneKommentar(quelle("client/src/main.tsx"))) && /onWahl=\{\(k, name\) => \{[^}]*setThema\(V\.buehne\.themaStaat\(name\)\)/.test(seite),
+      "Hero: Urkunden-Stil im Startseiten-Stilblatt, höchstens ein Neuladen je Aufruf, die Wahl des Staats setzt das Thema des Gesprächs");
+    // Zweiter Akt: erscheint früh, wendet sich später (keine Leerfläche); Klick in der Wende; flache Fenster; Karte und Wörter erholen sich.
+    const Dr = await import("../client/src/components/site/global/ueberfahrt/drehbuch");
+    ok(Dr.AKT.ZEIGEN <= 0.15 && Dr.AKT.WARTE <= Dr.AKT.WENDE_AB && Dr.AKT.SCHWELLE === 0.55 && Dr.AKT.ENDE === 3.7 && /!wendeFrei && t >= AKT\.WARTE/.test(wende) && /0\.8 \* window\.innerHeight/.test(wende) && /st\.ende\(\);\s*urkunde\.current\?\.setAttribute\("data-seite", s\);/.test(wende)
+      && /addEventListener\("contextrestored", markiere\)/.test(quelle("client/src/components/site/global/karte/karte.ts")) && /weg = true; raus\.cancel\(\);/.test(quelle("client/src/components/site/global/ueberfahrt/Urkunde.tsx")),
+      "Zweiter Akt: Urkunde erscheint ab 12 %, wendet sich ab 55 % (flache Fenster: was hineinpasst); Schalter in der Wende, Grafikspeicher und schnelle Wahl abgesichert");
+    // Ein Blau für alle Knöpfe; kein „Endpreis.“ ohne Betrag; „Ihr Honorar“ über dem zweiten Akt; KI-Hinweis am Bild.
+    ok(/\.ue-knopf \{[^}]*background: var\(--g-knopf\);/.test(heldStil) && /\.hg-w-knopf \{[^}]*background: var\(--g-knopf\);/.test(quelle("client/src/styles/global-auf-einen-blick.css")) && /bild \? V\.akt\.auge : T\.auge/.test(produkt)
+      && /p\.ki \? SYMBOLBILD_HINWEIS\[sp\]/.test(aufEinenBlick), "Gestaltung: ein Verlauf für Hero-, Kopf- und Team-Knopf, „Ihr Honorar“ über dem zweiten Akt, KI-Hinweis auch an den Symbolbildern");
+    for (const sp of ["de", "en"] as const) {
+      const T = V.VERKAUF_TEXTE[sp], W = GLOBAL_WOERTER[sp];
+      const warten = sp === "de" ? "Wartezeiten bei Behörden und auf Ihre Unterlagen zählen nicht mit." : "Waiting times at authorities and for your documents are not counted.";
+      ok([T.blick.punkte[3].antwort, T.garantie.mittel[0], W.fragen[3].a].every((x) => x.includes(warten)), `Erstattung (${sp}): der Satz des Angebots zu den Wartezeiten steht in „Auf einen Blick“, in der Garantie und in der Frage`);
+      ok(/im Jahr · |a year · /.test(T.akt.jahrWas) && !/Endpreis\.|nothing is added/.test(T.produkt.preisSatz) && !/sinnvoll|makes sense/.test(W.fragen[8].a), `Texte (${sp}): Jahresbetreuung mit „im Jahr“, Honorarsatz ohne „Endpreis.“ ohne Betrag, Reise: manche Institute verlangen einen Termin vor Ort`);
+    }
+  }
 }
 
 console.log(`\n${gut} Prüfungen grün, ${schlecht} rot.`);

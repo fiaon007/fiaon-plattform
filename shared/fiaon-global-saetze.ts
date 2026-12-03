@@ -828,7 +828,7 @@ export const GELD_ZURUECK: Readonly<Record<SatzSprache, GeldZurueckTexte>> = {
     kurz: FESTE_SAETZE.S7.de,
     kurzMitNamen: "Geld-zurück-Garantie: Kommt die Auszahlung nicht binnen acht Wochen ab Ihrem Auftrag, erstatten wir Ihnen alles, was Sie an uns gezahlt haben. Die Bedingungen stehen in Ziffer 4 Ihres Vertrags.",
     mittel: [
-      "Frist: acht Wochen ab Ihrem Auftrag.",
+      "Frist: acht Wochen ab Ihrem Auftrag. Wartezeiten bei Behörden und auf Ihre Unterlagen zählen nicht mit.",
       "Erstattung: alles, was Sie an uns gezahlt haben — binnen vierzehn Tagen nach Fristende.",
       "Ihre Gesellschaft bleibt Ihnen; auf Ihren Wunsch lösen wir sie auf und tragen die Kosten dafür.",
     ],
@@ -839,7 +839,7 @@ export const GELD_ZURUECK: Readonly<Record<SatzSprache, GeldZurueckTexte>> = {
     kurz: FESTE_SAETZE.S7.en,
     kurzMitNamen: "Money-back commitment: if the financing has not been disbursed within eight weeks of your engagement, we refund everything you have paid to us. The conditions are set out in clause 4 of your agreement.",
     mittel: [
-      "Period: eight weeks from your engagement.",
+      "Period: eight weeks from your engagement. Waiting times at authorities and for your documents are not counted.",
       "Refund: everything you have paid to us — within fourteen days of the end of that period.",
       "Your company remains yours; at your request we dissolve it and bear the cost.",
     ],

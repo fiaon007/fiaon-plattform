@@ -4,3 +4,18 @@
 /* Die Miami-Bühne folgt direkt auf das Mandat — kein doppelter Abschnittsabstand dazwischen. */
 html body .fg.fg.fg-neu .fg-sek.fg-miami-sek { padding-top: 0; }
 @media (max-width: 720px) { html body .fg.fg.fg-neu .fg-sek.fg-miami-sek { padding-top: 8px; } }
+
+/* ── E-542 Nachtrag 1 (03.12.2026): Feinschliff aus der Gegenprüfung ─────────────────────────────────
+   Miami-Karte: Das Ticket ist so breit wie der Knopf darunter, sein Schatten fällt nicht mehr auf den weißen Knopf (28 px Luft, Knopf vorn),
+   VON und NACH stehen auf einer Höhe, der Strichcode hat unten Luft, „Ab 1 Mio. US-Dollar“ ist nicht mehr gesperrt gesetzt. */
+html .fg.fg.fg-neu .fg-miami .fg-vip-seite .fg-ticket { max-width: none; }
+html .fg.fg.fg-neu .fg-miami .tun { position: relative; z-index: 1; margin-top: 28px; }
+html .fg.fg.fg-neu .fg-miami .fg-ticket-route { align-items: start; }
+html .fg.fg.fg-neu .fg-miami .fg-ticket-route .bahn { margin-top: 10px; }
+html .fg.fg.fg-neu .fg-miami .fg-ticket-unten { height: 92px; }
+html .fg.fg.fg-neu .fg-miami .fg-vip-zeichen { font-size: 12.5px; letter-spacing: .02em; }
+/* Schlussband: zwei saubere Zeilen, je Gedanke eine — auf großen Bildschirmen brach die Überschrift in drei Teile. */
+@media (min-width: 821px) {
+  html .fg.fg.fg-neu .fg-schluss.mit-bild .fg-schluss-text { max-width: min(640px, 54%); }
+  html .fg.fg.fg-neu .fg-schluss.mit-bild .fg-h2 em { display: block; white-space: nowrap; }
+}

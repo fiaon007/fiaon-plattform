@@ -119,7 +119,7 @@ export default function GlobalFormulare({ basis, ton = "dunkel", onGeaendert }: 
               <div className="gst-karte-kopf gfo-kopf">
                 <span className="gst-titel">
                   <b>{z.titel}</b>
-                  <small>{z.modus === "handschriftlich" ? "von Hand (Kunde druckt, unterschreibt, scannt als PDF)" : "digital im Portal"}{z.docId ? <> · <em>{z.docId}</em></> : null}{z.erzeugtAm ? <> · erzeugt {tag(z.erzeugtAm)}</> : null}</small>
+                  <small>{z.vonHand ? "von Hand unterschrieben (Scan)" : z.modus === "handschriftlich" ? "von Hand (Kunde druckt, unterschreibt, scannt als PDF)" : "digital im Portal"}{z.docId ? <> · <em>{z.docId}</em></> : null}{z.erzeugtAm ? <> · erzeugt {tag(z.erzeugtAm)}</> : null}</small>
                 </span>
                 <span className={`gst-pille ${st.ton}`}>{st.text}</span>
               </div>
@@ -165,7 +165,7 @@ export default function GlobalFormulare({ basis, ton = "dunkel", onGeaendert }: 
                     </span>
                   )}
                   {z.endfassungId && <a className="gst-knopf leise" href={`${basis}/dokument/${z.endfassungId}`} target="_blank" rel="noopener">Unterschriebene Fassung</a>}
-                  {(z.endfassungId || z.signaturen?.length > 0) && z.dokumentId && <button type="button" className="gst-knopf leise" disabled={!!laeuft} onClick={() => void pruefen(z.dokumentId)} data-fiaon="formular-pruefen">{laeuft === `p${z.dokumentId}` ? "Prüft …" : "Prüfen"}</button>}
+                  {!z.vonHand && (z.endfassungId || z.signaturen?.length > 0) && z.dokumentId && <button type="button" className="gst-knopf leise" disabled={!!laeuft} onClick={() => void pruefen(z.dokumentId)} data-fiaon="formular-pruefen">{laeuft === `p${z.dokumentId}` ? "Prüft …" : "Prüfen"}</button>}
                   {z.belegung && <button type="button" className="gst-knopf leise" onClick={() => setFelderAuf((x) => x === z.art ? "" : z.art)}>{felderAuf === z.art ? "Felder zu" : "Welche Felder woher"}</button>}
                 </div>
                 {z.dokumentId && pruefung[z.dokumentId] && <Pruefung p={pruefung[z.dokumentId]} />}

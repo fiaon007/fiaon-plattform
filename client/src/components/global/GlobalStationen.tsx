@@ -471,7 +471,7 @@ function StationDokument({ basis, art, dokumente, onGespeichert, titel, pflichtK
     setLaeuft(true); setMeldung(null);
     const j = await senden(`${basis}/dokument/${encodeURIComponent(String(id))}/scan`, "POST", fd);
     setLaeuft(false);
-    setMeldung({ text: j.ok ? "Unterschriebener Scan abgelegt — die Aufgabe ans Team ist angelegt." : String(j.error), gut: j.ok });
+    setMeldung({ text: j.ok ? String((j as any).meldung ?? "Unterschriebener Scan abgelegt.") : String(j.error), gut: j.ok });
     if (j.ok) onGespeichert();
   };
   const hochladen = async () => {
@@ -500,7 +500,8 @@ function StationDokument({ basis, art, dokumente, onGespeichert, titel, pflichtK
             <a href={d.url} target="_blank" rel="noopener noreferrer">{d.titel || d.name || globalDokumentArtText(art, "de")}</a>
             {d.unterschrift?.gefordert ? <em className="gst-leise"> · {d.unterschrift.unterschrieben ? "unterschrieben" : d.unterschrift.modus === "handschriftlich" ? "wartet auf den Scan (von Hand)" : "wartet auf Unterschrift"}</em> : null}
             {/* Der Kunde hat per Post oder Mail zurückgeschickt: den unterschriebenen Scan in seinem Namen ablegen (nur PDF). */}
-            {d.unterschrift?.gefordert && !d.unterschrift.unterschrieben && d.unterschrift.modus === "handschriftlich" && (
+            {/* E-546: auch das Operating Agreement, wenn der Kunde es ausgedruckt und von Hand unterschrieben hat. */}
+            {d.unterschrift?.gefordert && !d.unterschrift.unterschrieben && (d.unterschrift.modus === "handschriftlich" || (d as any).pflichtKey === "us_operating_agreement") && (
               <label className="gst-scan">Scan im Namen des Kunden<input type="file" accept="application/pdf,.pdf" onChange={(e) => void scanHochladen(d.id, e.target.files?.[0] ?? null)} /></label>
             )}
           </li>

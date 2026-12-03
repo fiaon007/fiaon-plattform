@@ -215,10 +215,13 @@ export const HANDSCHRIFT_WOERTER = {
     marke: "von Hand unterschreiben",
     vorschau: "Vorschau — hochladen kann hier nur der Kunde.",
     schonUnterschrieben: "Dieses Formular liegt bereits unterschrieben vor.",
+    unveraendert: "Das ist das unveränderte Dokument – bitte den unterschriebenen Scan hochladen.",
+    schonImTresor: "Genau diese Datei liegt schon im Tresor. Bitte den unterschriebenen Scan wählen.",
     nichtHandschrift: "Dieses Dokument wird im Portal unterschrieben, nicht als Scan.",
     nurHandschrift: "Dieses Formular wird von Hand unterschrieben — bitte drucken Sie es aus und laden Sie den Scan als PDF hoch.",
     verlauf: (titel: string) => `Unterschrieben zurückgegeben: ${titel}.`,
-    verlaufTeam: (titel: string) => `Unterschriebener Scan für den Kunden hochgeladen: ${titel}.`,
+    // E-546: Der Kunde liest diese Zeile unter „Zuletzt passiert“ — darum an ihn gerichtet, nicht wie ein interner Vermerk.
+    verlaufTeam: (titel: string) => `Ihr unterschriebenes Dokument ist bei uns eingegangen: ${titel}.`,
   },
   en: {
     titel: "Sign by hand",
@@ -243,10 +246,12 @@ export const HANDSCHRIFT_WOERTER = {
     marke: "sign by hand",
     vorschau: "Preview — only the client can upload here.",
     schonUnterschrieben: "This form has already been signed.",
+    unveraendert: "This is the unchanged document – please upload the signed scan.",
+    schonImTresor: "This exact file is already in the vault. Please choose the signed scan.",
     nichtHandschrift: "This document is signed in the portal, not as a scan.",
     nurHandschrift: "This form is signed by hand — please print it and upload the scan as a PDF.",
     verlauf: (titel: string) => `Returned signed: ${titel}.`,
-    verlaufTeam: (titel: string) => `Signed scan uploaded for the client: ${titel}.`,
+    verlaufTeam: (titel: string) => `Your signed document has reached us: ${titel}.`,
   },
 };
 

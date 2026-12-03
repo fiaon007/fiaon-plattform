@@ -83,6 +83,26 @@ export interface AgentUpdate {
 
 // Neueste zuerst.
 export const AGENT_UPDATES: AgentUpdate[] = [
+  {
+    // E-546 (03.12.2026): Operating Agreement von Hand unterschrieben — Scan im Namen des Kunden.
+    id: "2026-12-03-oa-scan",
+    date: "2026-12-03",
+    category: "Verbessert",
+    title: "Global-Akte: Operating Agreement von Hand unterschrieben? Scan im Namen des Kunden ablegen",
+    summary:
+      "Schickt ein Kunde sein Operating Agreement ausgedruckt und mit Tinte unterschrieben per Mail, legst du den Scan jetzt an der Station "
+      + "„Operating Agreement“ im Namen des Kunden ab — wie beim SS-4. Danach ist der Vertrag unterschrieben und die Station erledigt.",
+    changes: [
+      "An der Station „Operating Agreement“ steht „Scan im Namen des Kunden“, solange das Operating Agreement beim Kunden zur Unterschrift liegt.",
+      "Nur PDF. Das unveränderte Original (ohne Unterschrift) wird abgewiesen.",
+      "Hat schon ein Mitglied digital unterschrieben, bleibt es beim digitalen Weg — dann bitte die übrigen Mitglieder digital unterschreiben lassen.",
+      "Der Kunde selbst unterschreibt das Operating Agreement weiter digital im Portal.",
+    ],
+    howto: [
+      "Global-Akte öffnen → Station „Operating Agreement“ → „Scan im Namen des Kunden“ → das unterschriebene PDF wählen.",
+      "Prüfe vorher: Sind alle Seiten da und auf der Unterschriftsseite Unterschrift und Datum?",
+    ],
+  },
   // E-484 (06.11.2026): Zum Auszahlungsplan gibt es bewusst KEINE Neuigkeit. Diese Liste geht an alle und kennt keinen
   // Ziel-Filter; die Karte im Wallet betrifft nur die Menschen, für die ein Plan angelegt ist — sie erklärt sich dort
   // selbst (Karte und Rundgang-Schritt erscheinen nur bei ihnen).

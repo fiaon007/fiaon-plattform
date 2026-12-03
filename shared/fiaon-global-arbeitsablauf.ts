@@ -322,7 +322,7 @@ export function ablaufBloecke(staatRoh?: unknown): AblaufBlock[] {
         text: "Articles of Organization = die Gründungsurkunde. Lade sie bei Northwest unter Documents herunter und lege sie in den Tresor (Art „Gründungsurkunde“). Setze die Station „eingetragen“ mit Document Number (Registernummer) und Datum.",
         links: [{ titel: "Tresor", reiter: "tresor" }] },
       { nr: 15, key: "s15_operating_agreement", titel: "Operating Agreement unterschreiben lassen", wer: "team", quelle: { art: "station", schluessel: "operating_agreement" },
-        text: "Operating Agreement = der Gesellschaftsvertrag der LLC. Der Kunde unterschreibt ihn digital im Portal.",
+        text: "Operating Agreement = der Gesellschaftsvertrag der LLC. Der Kunde unterschreibt ihn digital im Portal. Schickt er ihn ausgedruckt und von Hand unterschrieben per Mail, legst du den Scan im Namen des Kunden ab — dann ist die Station erledigt.",
         links: [{ titel: "Dokumente & Unterschriften", reiter: "unterschriften" }] },
     ],
   },

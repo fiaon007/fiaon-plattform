@@ -313,11 +313,11 @@ function Pflichtformulare({ gref, tun }: { gref: string; tun: Tun }) {
       {!p?.gegruendet && <p className="cgn-satz">IRS SS-4 und 8821 erscheinen, sobald der Gründungstag eingetragen ist — oder sobald du eines ablegst.</p>}
       {(p?.eintraege ?? []).map((e: T) => (
         <div key={e.key} className="cgn-eintrag">
-          <span className="cgn-eintrag-text"><b>{e.titel}</b><small>{e.text || "vom Team zur Unterschrift gestellt"} · {e.modus === "handschriftlich" ? "von Hand (Scan als PDF)" : "digital im Portal"}</small></span>
+          <span className="cgn-eintrag-text"><b>{e.titel}</b><small>{e.stand === "unterschrieben" ? "unterschrieben" : <>{e.text || "vom Team zur Unterschrift gestellt"} · {e.modus === "handschriftlich" ? "von Hand (Scan als PDF)" : "digital im Portal"}</>}</small></span>
           <span className="cgn-eintrag-rechts">
             <Marke ton={e.stand === "unterschrieben" ? "gruen" : e.stand === "wartet" ? "blau" : undefined}>{STAND_TEXT[e.stand] ?? e.stand}</Marke>
             {e.formular && e.stand !== "unterschrieben" && <button type="button" className="cgn-knopf klein" onClick={() => setHoch({ key: e.key, titel: e.titel, datei: null, modus: e.modus })}>{e.stand === "fehlt" ? "Hochladen" : "Neue Fassung"}</button>}
-            {e.stand === "wartet" && e.modus === "handschriftlich" && e.dokumentId && <button type="button" className="cgn-knopf klein" data-cgn="scan-im-namen" onClick={() => setHoch({ key: e.key, titel: e.titel, datei: null, modus: "handschriftlich", scanFuer: e.dokumentId })}>Unterschriebenen Scan ablegen</button>}
+            {e.stand === "wartet" && (e.modus === "handschriftlich" || e.key === "us_operating_agreement") && e.dokumentId && <button type="button" className="cgn-knopf klein" data-cgn="scan-im-namen" onClick={() => setHoch({ key: e.key, titel: e.titel, datei: null, modus: "handschriftlich", scanFuer: e.dokumentId })}>Unterschriebenen Scan ablegen</button>}
           </span>
         </div>
       ))}

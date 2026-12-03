@@ -294,6 +294,8 @@ export interface FormularZeile {
   art: FormularArt; titel: string; modus: "digital" | "handschriftlich"; noetig: boolean; grund: string | null; stand: FormularStand;
   fehlend: Fehlend[]; hinweise: string[]; dokumentId: number | null; ansichtId: number | null; endfassungId: number | null;
   docId: string | null; erzeugtAm: string | null; signaturen: { name: string; rolle: string; am: string; art: string }[];
+  /** E-546: von Hand unterschrieben, als Scan abgelegt — vom Kunden oder vom Team (Nachweis „handschriftlich_scan“). „Prüfen“ gibt es dann nicht. */
+  vonHand?: boolean;
   offen: string[]; siegel: SignaturAkte["siegel"] | null; belegung?: IrsFeld[]; organizerIstFiaon?: boolean; datenGeaendert: boolean;
 }
 export async function formulareUebersicht(ref: string): Promise<{ zeilen: FormularZeile[]; angaben: FormularAngaben; kontext: Omit<FormularKontext, "itin" | "angaben"> } | null> {
@@ -317,7 +319,9 @@ export async function formulareUebersicht(ref: string): Promise<{ zeilen: Formul
     const akte = o ? json<SignaturAkte | null>(o.unterschrift_nachweis, null) : null;
     const sigs = akte?.art === "digital" ? akte.signaturen : [];
     const unterzeichner = unterzeichnerVon(art, k);
-    const offen = istIrs(art) ? [] : unterzeichner.filter((u) => !sigs.some((s) => s.nr === u.nr)).map((u) => `${u.name} (${u.rolle})`);
+    const vonHand = (akte as any)?.art === "handschriftlich_scan";
+    // E-546: Ist das Original unterschrieben (digital vollständig oder von Hand als Scan), unterschreibt niemand mehr.
+    const offen = istIrs(art) || o?.unterschrieben_am ? [] : unterzeichner.filter((u) => !sigs.some((s) => s.nr === u.nr)).map((u) => `${u.name} (${u.rolle})`);
     const fass = o ? await fassungenVon(ref, o.id) : [];
     const end = fass.find((f) => f.unterschrieben) ?? null;
     let stand: FormularStand;
@@ -334,7 +338,7 @@ export async function formulareUebersicht(ref: string): Promise<{ zeilen: Formul
       docId: fd?.docId ?? null, erzeugtAm: fd?.erzeugtAm ?? null,
       signaturen: sigs.map((s) => ({ name: s.name, rolle: s.rolle, am: s.unterschriebenAm, art: s.art })), offen, siegel: akte?.siegel ?? null,
       ...(irs ? { belegung: irs.felder } : {}), ...(art === "us_organizer" ? { organizerIstFiaon: k.angaben.organizer?.istFiaon !== false } : {}),
-      datenGeaendert: geaendert,
+      datenGeaendert: geaendert, vonHand,
     });
   }
   const { itin: _i, angaben, ...rest } = k;

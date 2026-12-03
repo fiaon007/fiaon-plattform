@@ -1263,7 +1263,7 @@ export default function GlobalPortal({ a, gref, token, s, t, laden }: {
                   return (
                     <li key={e.key} className={`st-${e.stand}`}>
                       <span className="gp-pflicht-punkt" aria-hidden="true" />
-                      <div><b>{e.titel}</b>{e.text && <small>{e.text}</small>}</div>
+                      <div><b>{e.titel}</b>{e.text && e.stand !== "unterschrieben" && <small>{e.text}</small>}</div>
                       {e.stand === "wartet" && d ? <button type="button" className="gp-knopf klein" onClick={() => setDialog(d)}>{e.modus === "handschriftlich" ? HANDSCHRIFT_WOERTER[s].knopf : w.unterschreiben}</button>
                         : <span className={`gp-marke ${e.stand === "unterschrieben" ? "gruen" : ""}`}>{e.stand === "unterschrieben" ? (s === "en" ? "Signed" : "Unterschrieben") : (s === "en" ? "Being prepared" : "Wird vorbereitet")}</span>}
                     </li>

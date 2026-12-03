@@ -1925,7 +1925,7 @@ export const RUNDGANG_CHEF_GLOBAL_KUNDEN: RundgangSchritt[] = [
     titel: "Dokumente: Neues oben.",
     text: "Neue Uploads des Kunden stehen ganz oben, darunter, was beim Kunden zur Unterschrift liegt, dann alle Mappen. "
       + "„···“ an einem Dokument: Art korrigieren, „Bitte neu …“ mit Grund, freigeben oder intern machen, Unterschrift anfordern, entfernen. "
-      + "Die Reiter daneben: Post für den Briefkasten des Kunden, Unterschriften (SS-4, 8821, Scan im Namen des Kunden, Akte als ZIP) und Formulare.",
+      + "Die Reiter daneben: Post für den Briefkasten des Kunden, Unterschriften (SS-4, 8821, Scan im Namen des Kunden — auch für ein von Hand unterschriebenes Operating Agreement —, Akte als ZIP) und Formulare.",
   },
   // E-534 (25.11.2026) mitgezogen: Ein Kunde fand im Portal keinen Weg zu schreiben — seither zwei Knöpfe ganz oben.
   {
@@ -2056,6 +2056,8 @@ export const RUNDGANG_GLOBAL_AKTE: RundgangSchritt[] = [
       + "Das SS-4 (und IRS 8821) unterschreibt der Kunde VON HAND: ausdrucken, unterschreiben, datieren, als PDF scannen, hochladen — "
       + "schickt er es dir per Mail, lädst du den Scan an der Station „im Namen des Kunden“ hoch (nur PDF). Dann kommt die Aufgabe, "
       + "das SS-4 an das Ablageteam des Registered Agent zurückzuschicken. "
+      + "Hat der Kunde das Operating Agreement ausgedruckt, von Hand unterschrieben und per Mail geschickt, legst du den Scan genauso an der "
+      + "Station „Operating Agreement“ im Namen des Kunden ab (nur PDF) — die Station ist danach erledigt. Der Kunde selbst unterschreibt es im Portal digital. "
       + "Die ITIN wird verschlüsselt gespeichert und überall maskiert gezeigt (•••-••-1234). „Anzeigen“ zeigt sie dir 20 Sekunden "
       + "lang — das steht intern im Verlauf. Felder mit „intern“ (Kontoinstitut, Anbieter des Registered Agent) sieht der Kunde nie; "
       + "in die Adresse des Agents gehört nur die Anschrift, kein Anbietername.",
@@ -2106,7 +2108,8 @@ export const RUNDGANG_GLOBAL_AKTE: RundgangSchritt[] = [
       + "beim Statement erst „FIAON unterschreibt“ → „Zur Unterschrift bereitstellen“. Der Kunde sieht es unter „Für Sie zu tun“.",
     tipp: "Digital (Ergänzung, Statement, Operating Agreement): Zustimmung, Name, Code per E-Mail — danach liegt die unterschriebene Fassung mit "
       + "Zertifikatsseite im Tresor, und du bekommst eine Aufgabe. „Prüfen“ rechnet die Prüfsumme nach und zeigt das Siegel. "
-      + "SS-4 und 8821 nie digital: Der Kunde druckt, unterschreibt, datiert, scannt. Ändern sich Daten nach dem Erzeugen, steht „neu erzeugen“ da.",
+      + "SS-4 und 8821 nie digital: Der Kunde druckt, unterschreibt, datiert, scannt. Ausnahme: Ein von Hand unterschriebenes Operating Agreement "
+      + "legst du an der Station „Operating Agreement“ (Fahrplan) über „Scan im Namen des Kunden“ ab; der Kunde selbst unterschreibt es immer digital. Ändern sich Daten nach dem Erzeugen, steht „neu erzeugen“ da.",
   },
   {
     ziel: '[data-reiter="verlauf"]',

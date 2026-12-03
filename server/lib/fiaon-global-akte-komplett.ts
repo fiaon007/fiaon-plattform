@@ -572,11 +572,20 @@ export async function globalScanHochladen(ref: string, idRoh: unknown, datei: { 
   const s = l.sprache === "en" ? "en" : "de"; const W = HANDSCHRIFT_WOERTER[s];
   const id = Number(idRoh);
   const [d] = Number.isInteger(id) && id > 0 ? ((await sqlPool`
-    SELECT id, art, titel, dateiname, unterschrift_gefordert, unterschrieben_am, sichtbar_fuer_kunde, pflicht_key, unterschrift_art
+    SELECT id, art, titel, dateiname, unterschrift_gefordert, unterschrieben_am, sichtbar_fuer_kunde, pflicht_key, unterschrift_art, doc_hash,
+           unterschrift_nachweis->>'art' AS nachweis_art
       FROM fiaon_global_dokumente WHERE id = ${id} AND ref = ${ref} AND geloescht_am IS NULL LIMIT 1`) as any[]) : [];
   if (!d || !d.unterschrift_gefordert || !d.sichtbar_fuer_kunde) return nein(404, s === "en" ? "This document is not waiting for your signature." : "Dieses Dokument wartet nicht auf Ihre Unterschrift.");
-  if (unterschriftModus(d.pflicht_key, d.unterschrift_art) !== "handschriftlich") return nein(409, W.nichtHandschrift);
+  const kunde = "kunde" in wer;
+  // E-546 (03.12.2026): Ein Kunde druckte sein Operating Agreement aus, unterschrieb es mit Tinte und schickte den Scan per Mail.
+  // Das Team darf diesen Scan im Namen des Kunden ablegen — nur beim Operating Agreement. Der Kunde selbst unterschreibt es weiter
+  // digital im Portal; die IRS-Formulare bleiben immer von Hand.
+  const oaVonHand = !kunde && d.pflicht_key === "us_operating_agreement";
+  if (unterschriftModus(d.pflicht_key, d.unterschrift_art) !== "handschriftlich" && !oaVonHand) return nein(409, W.nichtHandschrift);
   if (d.unterschrieben_am) return nein(409, W.schonUnterschrieben);
+  // E-546 (Gegenprüfung): Hat beim Operating Agreement schon ein Mitglied digital unterschrieben, bleibt es beim digitalen Weg — ein
+  // Scan würde diesen Nachweis überschreiben (und ein Zurücknehmen ihn verwerfen).
+  if (oaVonHand && d.nachweis_art === "digital") return nein(409, "Ein Mitglied hat das Operating Agreement schon digital unterschrieben — bitte die übrigen Mitglieder ebenfalls digital unterschreiben lassen.");
   if (!datei?.buffer?.length) return nein(400, W.nurPdf);
   if (datei.buffer.length > 15 * 1024 * 1024) return nein(400, W.zuGross);
   // Ein Foto (JPEG, PNG, HEIC) oder sonst etwas, das kein PDF ist: derselbe freundliche Satz — „als PDF scannen“.
@@ -584,21 +593,47 @@ export async function globalScanHochladen(ref: string, idRoh: unknown, datei: { 
     if (istBildInhalt(datei.buffer.subarray(0, 16))) console.log(`[GLOBAL-AKTE] ${ref}: Foto statt PDF-Scan abgelehnt (Dokument ${id}).`);
     return nein(400, W.nurPdf);
   }
+  // E-546 (Gegenprüfung): Das unveränderte Original ist kein unterschriebener Scan. Und dieselbe Datei findet die Doppel-Erkennung von
+  // dokumentSpeichern wieder — die Zeilen unten würden sonst das Original selbst zur „Scan-Fassung“ machen.
+  const sha256 = createHash("sha256").update(datei.buffer).digest("hex");
+  if (d.doc_hash && sha256 === String(d.doc_hash)) return nein(409, W.unveraendert);
   const p = globalPflichtUnterlage(d.pflicht_key);
   const titel = p ? p.titel[s] : String(d.titel || d.dateiname);
-  const kunde = "kunde" in wer;
   const basis = String(d.dateiname).replace(/\.pdf$/i, "");
   const neu = await dokumentSpeichern({ ref, von: kunde ? "kunde" : "fiaon", art: String(d.art), dateiname: `${basis}_${s === "en" ? "signed" : "unterschrieben"}.pdf`, mime: "application/pdf", inhalt: datei.buffer, sichtbar: true, agentId: kunde ? null : (wer as any).team.id || null });
+  // Die Doppel-Erkennung fand das Original selbst: nie umschreiben. Fand sie ein anderes Dokument mit genau dieser Datei, wird es — wie
+  // bisher — zur Scan-Fassung; nur wenn es selbst zu einer Unterschrift gehört (Scan-Fassung, Formular, angefordert), bleibt es, wie es ist.
+  if (Number(neu.id) === id) return nein(409, W.unveraendert);
+  if (neu.doppelt) {
+    const [da] = (await sqlPool`SELECT unterschrift_von_id, pflicht_key, unterschrift_gefordert FROM fiaon_global_dokumente WHERE id = ${neu.id} AND ref = ${ref}`) as any[];
+    if (!da || da.unterschrift_von_id != null || da.pflicht_key || da.unterschrift_gefordert) return nein(409, W.schonImTresor);
+  }
   const nachweis = {
     art: "handschriftlich_scan", hochgeladen_von: kunde ? "kunde" : "team", ...(kunde ? { ip: (wer as any).kunde.ip, user_agent: (wer as any).kunde.userAgent } : { mitarbeiter: (wer as any).team.name }),
-    sha256: createHash("sha256").update(datei.buffer).digest("hex"), am: new Date().toISOString(), original_id: id, dateiname_hochgeladen: String(datei.originalname || "").slice(0, 160),
+    sha256, am: new Date().toISOString(), original_id: id, dateiname_hochgeladen: String(datei.originalname || "").slice(0, 160),
   };
-  await sqlPool`UPDATE fiaon_global_dokumente SET titel = ${`${titel} — ${s === "en" ? "signed (scan)" : "unterschrieben (Scan)"}`}, unterschrift_von_id = ${id}, unterschrieben_am = NOW(),
+  await sqlPool`UPDATE fiaon_global_dokumente SET titel = ${`${titel} — ${s === "en" ? "signed (scan)" : "unterschrieben (Scan)"}`}, unterschrift_von_id = ${id}, unterschrieben_am = NOW(), sichtbar_fuer_kunde = TRUE,
                        unterschrift_art = 'handschriftlich', kunde_gelesen_am = NOW(), unterschrift_nachweis = ${sqlPool.json(nachweis as any)} WHERE id = ${neu.id} AND ref = ${ref}`;
   const [gesetzt] = (await sqlPool`UPDATE fiaon_global_dokumente SET unterschrieben_am = NOW(), unterschrift_nachweis = ${sqlPool.json(nachweis as any)}
                        WHERE id = ${id} AND ref = ${ref} AND unterschrieben_am IS NULL RETURNING id`) as any[];
   if (!gesetzt) return nein(409, W.schonUnterschrieben);
   await verlaufSchreiben(ref, { art: "unterschrift", text: kunde ? W.verlauf(titel) : W.verlaufTeam(titel), sichtbar: true, von: kunde ? "kunde" : "fiaon", agentId: kunde ? null : (wer as any).team.id || null });
+  // E-546: Operating Agreement von Hand unterschrieben → Station „Operating Agreement unterschrieben“ erledigt, genau wie nach der
+  // digitalen Unterschrift (server/lib/fiaon-global-unterschrift.ts). Der alte Satz „bitte digital unterschreiben“ endet damit.
+  let stationOa: "erledigt" | "fehler" | null = null;
+  if (oaVonHand) {
+    try {
+      // Nur ein echter Wechsel schreibt den Satz in den Verlauf (war die Station schon erledigt, bleibt alles, wie es ist).
+      const [gewechselt] = (await sqlPool`
+        INSERT INTO fiaon_global_schritte (ref, schluessel, status, datum, geaendert_von, updated_at)
+        VALUES (${ref}, 'operating_agreement', 'erledigt', ${new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Berlin" }).format(new Date())}, 'Team (von Hand unterschrieben, Scan)', NOW())
+        ON CONFLICT (ref, schluessel) DO UPDATE SET status = 'erledigt', datum = COALESCE(fiaon_global_schritte.datum, EXCLUDED.datum), hinweis = NULL, geaendert_von = EXCLUDED.geaendert_von, updated_at = NOW()
+         WHERE fiaon_global_schritte.status <> 'erledigt'
+        RETURNING ref`) as any[];
+      if (gewechselt) await verlaufSchreiben(ref, { art: "schritt", text: s === "en" ? "Done: operating agreement signed." : "Erledigt: Operating Agreement unterschrieben.", sichtbar: true });
+      stationOa = "erledigt";
+    } catch (e) { stationOa = "fehler"; console.error(`[GLOBAL-AKTE] ${ref}: Station Operating Agreement nach dem Scan:`, e); }
+  }
   // E-544: Der Hinweis „liegt zur Unterschrift bereit“ endet mit dem Scan. „Eingereicht“ sagt erst das Team (Status „beantragt“ mit Tag).
   if (d.pflicht_key === "irs_ss4") {
     const heute = new Intl.DateTimeFormat(s === "en" ? "en-GB" : "de-DE", { timeZone: "Europe/Berlin", day: "numeric", month: "long", year: "numeric" }).format(new Date());
@@ -630,7 +665,7 @@ export async function globalScanHochladen(ref: string, idRoh: unknown, datei: { 
       await globalKundenAufgabenErledigen(ref, (wer as any).team.name || "Team");
     } catch (e) { console.error(`[GLOBAL-AKTE] ${ref}: Scan-Aufgabe nicht erledigt:`, e); }
   }
-  return { ok: true, id: neu.id, meldung: kunde ? W.fertigText : d.pflicht_key === "irs_ss4" ? "Scan als unterschriebene Fassung abgelegt — die Aufgabe „an den Registered Agent“ ist angelegt." : "Scan als unterschriebene Fassung abgelegt." };
+  return { ok: true, id: neu.id, meldung: kunde ? W.fertigText : d.pflicht_key === "irs_ss4" ? "Scan als unterschriebene Fassung abgelegt — die Aufgabe „an den Registered Agent“ ist angelegt." : oaVonHand ? (stationOa === "erledigt" ? "Scan als unterschriebene Fassung abgelegt — die Station „Operating Agreement“ ist erledigt." : "Scan als unterschriebene Fassung abgelegt — bitte die Station „Operating Agreement“ prüfen (sie ließ sich nicht setzen).") : "Scan als unterschriebene Fassung abgelegt." };
 }
 
 /**
@@ -658,22 +693,35 @@ export async function globalScanZuruecknehmen(ref: string, idRoh: unknown, grund
   const grund = String(grundRoh ?? "").replace(/\s+/g, " ").trim().slice(0, 300);
   if (grund.length < 5) return nein(400, "Bitte einen kurzen Grund angeben, z. B. „leeres Formular hochgeladen, keine Unterschrift“.");
   if (!d.unterschrieben_am) return nein(409, "Dieses Dokument ist nicht als unterschrieben markiert — es gibt nichts zurückzunehmen.");
-  if (d.unterschrift_art !== "handschriftlich" || d.nachweis_art !== "handschriftlich_scan") {
+  // E-546: Beim Operating Agreement bleibt unterschrift_art „digital“ (der Kunde kann danach wieder digital unterschreiben) —
+  // zurücknehmen lässt sich dort genau der Team-Scan (Nachweis „handschriftlich_scan“), nie eine digitale Unterschrift.
+  if (d.nachweis_art !== "handschriftlich_scan" || (d.unterschrift_art !== "handschriftlich" && d.pflicht_key !== "us_operating_agreement")) {
     return nein(409, "Zurücknehmen geht nur bei einem von Hand unterschriebenen Scan — eine digitale Unterschrift bleibt bestehen.");
   }
-  const scans = (await sqlPool`SELECT id FROM fiaon_global_dokumente WHERE ref = ${ref} AND unterschrift_von_id = ${id} AND geloescht_am IS NULL ORDER BY id`) as any[];
+  // E-546 (Gegenprüfung): nur die Scan-Fassungen (Nachweis „handschriftlich_scan“) — nie eine Fassung mit digitalem Nachweis.
+  const scans = (await sqlPool`SELECT id FROM fiaon_global_dokumente WHERE ref = ${ref} AND unterschrift_von_id = ${id} AND geloescht_am IS NULL
+      AND COALESCE(unterschrift_nachweis->>'art', '') = 'handschriftlich_scan' ORDER BY id`) as any[];
   const ids = scans.map((x) => Number(x.id));
+  const s = l.sprache === "en" ? "en" : "de";
+  const oa = d.pflicht_key === "us_operating_agreement";
   await sqlPool.begin(async (tx) => {
     await tx`UPDATE fiaon_global_dokumente SET unterschrieben_am = NULL, unterschrift_nachweis = NULL WHERE id = ${id} AND ref = ${ref}`;
-    if (ids.length) await tx`UPDATE fiaon_global_dokumente SET geloescht_am = NOW() WHERE ref = ${ref} AND unterschrift_von_id = ${id} AND geloescht_am IS NULL`;
+    if (ids.length) await tx`UPDATE fiaon_global_dokumente SET geloescht_am = NOW() WHERE ref = ${ref} AND id = ANY(${ids}) AND geloescht_am IS NULL`;
+    // E-546: Operating Agreement wieder offen → Station zurück auf „in Arbeit“ mit dem Satz, dass es digital zur Unterschrift bereitliegt.
+    if (oa) await tx`UPDATE fiaon_global_schritte SET status = 'in_arbeit', datum = NULL, updated_at = NOW(),
+                       hinweis = ${s === "en" ? "Your operating agreement is ready in your vault — please review and sign it digitally." : "Ihr Operating Agreement liegt im Tresor bereit – bitte prüfen und digital unterschreiben."}
+                     WHERE ref = ${ref} AND schluessel = 'operating_agreement' AND status = 'erledigt'`;
   });
-  const s = l.sprache === "en" ? "en" : "de";
   const p = globalPflichtUnterlage(d.pflicht_key);
   const titel = p ? p.titel[s] : String(d.titel || d.dateiname);
   await verlaufSchreiben(ref, { art: "dokument", text: `Handschrift-Scan zurückgenommen (${agent.name}): ${grund}. „${String(d.dateiname)}“ ist wieder offen; ausgeblendet: Dokument ${ids.join(", ") || "—"}.`, sichtbar: false, agentId: agent.id || null });
   await verlaufSchreiben(ref, { art: "dokument_neu", sichtbar: true, agentId: agent.id || null,
-    text: s === "en"
-      ? `The scan we received for “${titel}” could unfortunately not be used. Please sign and date the form by hand, scan the whole sheet as a PDF and upload it again.`
-      : `Der Scan zu „${titel}“, den wir erhalten haben, war leider nicht verwendbar. Bitte unterschreiben und datieren Sie das Formular von Hand, scannen Sie das ganze Blatt als PDF und laden Sie es noch einmal hoch.` });
+    text: oa
+      ? (s === "en"
+        ? `The scan we received for “${titel}” could unfortunately not be used. Please sign your operating agreement digitally in your portal under “For you to do”.`
+        : `Der Scan zu „${titel}“, den wir erhalten haben, war leider nicht verwendbar. Bitte unterschreiben Sie Ihr Operating Agreement digital in Ihrem Portal unter „Für Sie zu tun“.`)
+      : s === "en"
+        ? `The scan we received for “${titel}” could unfortunately not be used. Please sign and date the form by hand, scan the whole sheet as a PDF and upload it again.`
+        : `Der Scan zu „${titel}“, den wir erhalten haben, war leider nicht verwendbar. Bitte unterschreiben und datieren Sie das Formular von Hand, scannen Sie das ganze Blatt als PDF und laden Sie es noch einmal hoch.` });
   return { ok: true, ausgeblendet: ids, meldung: `Unterschrift zurückgenommen — das Formular ist wieder offen, ${ids.length} Scan-Fassung(en) ausgeblendet. Eine Mail ging nicht raus.` };
 }

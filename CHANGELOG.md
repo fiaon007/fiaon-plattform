@@ -5,6 +5,20 @@ Jede Änderung am System bekommt hier einen Eintrag im selben Commit:
 
 ---
 
+## 03.12.2026 — E-546: Operating Agreement von Hand unterschrieben — das Team legt den Scan im Namen des Kunden ab
+
+- **Was:** Druckt ein Kunde sein Operating Agreement aus, unterschreibt es mit Tinte und schickt den Scan per Mail, legt das Team den Scan
+  jetzt „im Namen des Kunden“ ab — wie bisher schon beim Formular SS-4. Danach gilt der Vertrag als unterschrieben, die Station
+  „Operating Agreement“ ist erledigt, und der Kunde sieht im Portal „Unterschrieben“ (ohne den alten Satz „Sie unterschreiben digital“).
+  Der Kunde selbst unterschreibt das Operating Agreement weiter digital im Portal; die IRS-Formulare bleiben immer von Hand.
+- **Schutz:** Das unveränderte Original wird nicht als Scan angenommen · hat schon ein Mitglied digital unterschrieben, bleibt es beim
+  digitalen Weg · eine Datei, die schon im Tresor liegt, wird nicht umgeschrieben · wird ein Scan zurückgenommen (über die Leitung,
+  noch ohne Knopf), liegt das Operating Agreement wieder digital zur Unterschrift bereit (mit passendem Satz für den Kunden).
+- **Warum:** Ein Kunde schickte seinen von Hand unterschriebenen Gesellschaftsvertrag per Mail; das Portal kannte dafür keinen Weg und
+  zeigte weiter „bitte digital unterschreiben“.
+- **Wo:** Chefbüro › Global-Kunden › Dokumente › Unterschriften › „Unterschriebenen Scan ablegen“ · Office › Global-Akte › Station
+  „Operating Agreement“ › „Scan im Namen des Kunden“. Rundgänge mitgezogen.
+
 ## 03.12.2026 — E-542 (Nachtrag 1): Startseite „Die Überfahrt“ — die Funde der unabhängigen Gegenprüfung sind eingebaut
 
 - **Anlass:** Nach dem Livegang haben unabhängige Prüfer Recht, Code und Gestaltung der neuen Startseite angesehen. Kein Fund hielt die Seite

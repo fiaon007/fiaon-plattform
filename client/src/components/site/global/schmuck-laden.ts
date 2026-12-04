@@ -9,6 +9,11 @@
 // Regel: Wegen Schmuck frisch laden nur, solange die Seite jung ist (JUNG_MS) und das Netz steht. Sonst gilt still der Ersatz
 // (Fehlergrenze.tsx). main.tsx fragt dafür bleibtStehen() — alle anderen Bündel-Teile (Seiten!) laden wie bisher frisch.
 // Safari nennt in seiner Meldung keine Datei; läuft gerade ein Schmuck-Abruf, gilt sie als dessen Meldung.
+//
+// E-542 Bau-3, A6 (04.12.2026): Auf den Unterseiten lädt Schmuck die Seite NIE frisch (schmuckOhneNeuladen, gesetzt von auftakt/Auftakt.tsx):
+// Vor Bau-3 hingen sie an keinem nachgeladenen Teil — fehlte jetzt einer, lud die Seite in den ersten Sekunden dreimal neu (0,6 · 2,0 · 3,4 s)
+// und flackerte. Die Fehlergrenze zeigt dort sofort die Seite ohne Karte; den Deploy-Fall heilt der nächste Seitenaufruf. Die Startseite setzt
+// den Schalter nie — für sie gilt die Regel oben unverändert.
 // ═══════════════════════════════════════════════════════════════════════════
 
 /** So lange nach dem Seitenaufruf darf ein fehlender Schmuck-Teil die Seite noch frisch laden. */
@@ -23,9 +28,19 @@ export function schmuckLaden<T>(teil: string, abruf: () => Promise<T>): Promise<
   return abruf().finally(() => { laufend.splice(laufend.indexOf(teil), 1); });
 }
 
-/** Soll die Seite trotz dieser Meldung stehen bleiben? (nur Schmuck betroffen — und die Seite ist alt oder ohne Netz) */
+/** Auf welcher Seite gerade ein Unterseiten-Auftakt steht (A6) — dort lädt Schmuck nie frisch. Gemerkt wird der Pfad: Ein vergessener Eintrag
+ *  gälte so nie für eine andere Seite (Startseite!). */
+let ohneNeuladenPfad: string | null = null;
+/** Auftakt.tsx meldet sich an (Pfad der Seite) — schon beim ersten Zeichnen, VOR dem Abruf der Bühne — und beim Abbau ab (null). */
+export function schmuckOhneNeuladen(pfad: string | null): void {
+  ohneNeuladenPfad = pfad;
+}
+
+/** Soll die Seite trotz dieser Meldung stehen bleiben? (nur Schmuck betroffen — und die Seite ist alt oder ohne Netz, oder eine Unterseite) */
 export function bleibtStehen(meldung: string, alterMs = performance.now(), online = navigator.onLine !== false): boolean {
-  if (online && alterMs < JUNG_MS) return false;
   const nenntDatei = /\/assets\//.test(meldung);
-  return laufend.some((teil) => (nenntDatei ? meldung.includes(teil) : true));
+  const schmuck = laufend.some((teil) => (nenntDatei ? meldung.includes(teil) : true));
+  if (ohneNeuladenPfad !== null && typeof location !== "undefined" && ohneNeuladenPfad === location.pathname) return schmuck;
+  if (online && alterMs < JUNG_MS) return false;
+  return schmuck;
 }

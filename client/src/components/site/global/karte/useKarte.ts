@@ -46,6 +46,7 @@ export function useUeberfahrtKarte(leinwand: RefObject<HTMLCanvasElement | null>
           ...rest,
           daten,
           beimVermessen: (k) => opt.current.beimVermessen?.(k),
+          danach: opt.current.danach ? (c, k) => opt.current.danach?.(c, k) : undefined,
         });
         setZustand({ karte, fehler: null });
       } catch (e) {

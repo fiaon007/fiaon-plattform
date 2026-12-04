@@ -1,0 +1,29 @@
+/* ═══════════════════════════════════════════════════════════════════════════
+   FIAON GLOBAL — DIE DREI GESICHTER, EINE AUGENHÖHE (E-542 Bau-3, A4; als eigene Datei A5, 03.12.2026)
+
+   Gemeinsam für den Auftakt „team“ (auftakt/gegenstaende/Menschen.tsx, .at-mensch-bild) und die Team-Leiste der Gesprächskarte
+   (global-seite/TeamLeiste.tsx, .tl-foto), seit A6 auch für die drei Gesichter am Ende des Reisewegs (.at-w-foto). Eigene Datei, damit die Leiste — sie steht auf jeder Unterseite und jeder Landingpage — nicht
+   die Stilblätter aller Auftakt-Gegenstände mitlädt. Werte gemessen je Bild (Augenmitte, Kopfhöhe).
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+/* Drei sehr verschiedene Aufnahmen, eine Augenhöhe (Auftakt und Team-Leiste): --fx/--fy = Augenmitte, --fh = Kopf (Haaransatz bis Kinn), gemessen
+   als Anteil des quadratischen Bilds. --tx/--ty/--th = wo sie im Ausschnitt sitzen sollen. Daraus folgen Größe und Lage des Bilds. */
+.at-mensch-bild img, .tl-foto img, .at-w-foto img {
+  --s: calc(100cqh * var(--th) / var(--fh));
+  position: absolute; display: block; width: var(--s); height: var(--s); max-width: none;
+  left: calc(100cqw * var(--tx) - var(--s) * var(--fx)); top: calc(100cqh * var(--ty) - var(--s) * var(--fy));
+}
+.at-mensch-bild { --tx: .5; --ty: .42; --th: .66; }
+/* die mittleren Bilder (/portraits/mittel) */
+:is(.at-mensch-bild, .tl-foto, .at-w-foto)[data-wer="justin"] { --fx: .6; --fy: .488; --fh: .834; --ty: .486; --th: .836; }
+:is(.at-mensch-bild, .tl-foto, .at-w-foto)[data-wer="florentine"] { --fx: .45; --fy: .363; --fh: .573; }
+:is(.at-mensch-bild, .tl-foto, .at-w-foto)[data-wer="daniel"] { --fx: .553; --fy: .39; --fh: .576; }
+/* dieselbe Abfrage wie <source> in Menschen.tsx: hier kommt das große, weiter gefasste Bild */
+@media (min-width: 761px) and (min-resolution: 1.5dppx) {
+  .at-mensch-bild[data-wer="justin"] { --fx: .6; --fy: .482; --fh: .831; --ty: .48; --th: .833; }
+  .at-mensch-bild[data-wer="florentine"] { --fx: .49; --fy: .3125; --fh: .4875; }
+  .at-mensch-bild[data-wer="daniel"] { --fx: .539; --fy: .35; --fh: .405; }
+}
+/* Daniels Aufnahme ist sehr farbstark — eine Spur ruhiger, damit die drei zusammengehören. */
+:is(.at-mensch-bild, .tl-foto, .at-w-foto)[data-wer="daniel"] img { filter: saturate(.82) contrast(.96); }
+:is(.at-mensch-bild, .tl-foto, .at-w-foto)[data-wer="florentine"] img { filter: saturate(.92); }

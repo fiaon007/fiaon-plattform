@@ -1,0 +1,402 @@
+/* ═══════════════════════════════════════════════════════════════════════════
+   FIAON GLOBAL — DIE GLÄSERNEN UNTERLAGEN DER UNTERSEITEN (E-542 Bau-3, 03.12.2026)
+
+   Stile zu components/site/global/auftakt/gegenstaende/Urkunden.tsx: Urkunde, Mandat, Nummern, Stapel, Paar, Vertrag, Projekte,
+   Kasten. Derselbe Stoff wie die Urkunde der Startseite (global-ueberfahrt-urkunde.css): Glas, Doppelrahmen, dünne Schrift,
+   gesperrte Etiketten, ein Schatten in Glasblau.
+
+   Maße: Jeder Gegenstand ist ein Container (Name at-g); darin gilt 1 em = Breite / 26,25 — wie auf der Urkunde. Kein Maß hängt am
+   Fenster, darum sieht ein Gegenstand bei 260 bis 520 px gleich gut aus. Kleinste Schrift 10,5 px.
+   Bewegung: Der Grundzustand jeder Regel ist das fertige Endbild. Nur unter  html .at[data-at="1"]  läuft etwas, einmal, ab
+   var(--at-g) (1,9 s; Kurzfassung 0,15 s), zusammen höchstens 1,8 s. Bewegt werden transform und opacity; einzige Ausnahme ist die
+   Unterschrift, die sich zeichnet (stroke-dashoffset). Deckkraft und Glas sitzen am selben Element (Glas-Regel E-346).
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+/* ── 0 · Stoff ─────────────────────────────────────────────────────────────── */
+.at-g:is(.at-g-urkunde, .at-g-mandat, .at-g-nummern, .at-g-stapel, .at-g-paar, .at-g-vertrag, .at-g-projekte, .at-g-kasten) {
+  --at-u-ab: var(--at-g, 1.9s);
+  --at-u-s: 1s; /* eine Sekunde im Ablauf des Gegenstands — in der Kurzfassung kürzer, jede Dauer und Staffel folgt ihr */
+  --at-u-aus: var(--at-aus, cubic-bezier(.16, 1, .3, 1));
+  --at-u-tinte: var(--g-tinte, #0c1a2e);
+  --at-u-feld: #12284a;
+  --at-u-leise: var(--g-leise, #5b6576);
+  --at-u-blau: var(--g-handlung, #1d4ed8);
+  --at-u-licht: var(--g-licht, #288dfa);
+  display: block; width: 100%;
+  container: at-g / inline-size;
+}
+.at[data-at-kurz] .at-g:is(.at-g-urkunde, .at-g-mandat, .at-g-nummern, .at-g-stapel, .at-g-paar, .at-g-vertrag, .at-g-projekte, .at-g-kasten) { --at-u-s: .66s; }
+.at-g[aria-hidden] > .at-u { -webkit-user-select: none; user-select: none; }
+.at-u {
+  position: relative;
+  font-size: 16px; font-size: calc(100cqi / 26.25);
+  line-height: normal; color: var(--at-u-tinte); text-align: left;
+  -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale;
+}
+.at-u, .at-u *, .at-u *::before, .at-u *::after { box-sizing: border-box; }
+.at-u i { font-style: normal; }
+.at-u-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+.at-u-blatt {
+  position: absolute; display: block; border-radius: 1.05em; isolation: isolate; /* der Schein (::before) bleibt unter der Schrift, auch ohne backdrop-filter */
+  background: linear-gradient(152deg, rgba(255, 255, 255, .86) 0%, rgba(244, 249, 255, .66) 46%, rgba(226, 238, 255, .58) 100%);
+  -webkit-backdrop-filter: blur(14px) saturate(165%); backdrop-filter: blur(14px) saturate(165%);
+  border: 1px solid rgba(255, 255, 255, .96);
+  box-shadow:
+    inset 0 1px 0 #fff, inset 0 0 0 1px rgba(255, 255, 255, .35), inset 0 -22px 34px -26px rgba(29, 78, 216, .28),
+    0 44px 80px -40px rgba(29, 78, 216, .45), 0 18px 34px -22px rgba(18, 40, 74, .3);
+}
+.at-u-blatt::before {
+  content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit; pointer-events: none;
+  background: linear-gradient(180deg, rgba(255, 255, 255, .42) 0%, rgba(255, 255, 255, 0) 38%), radial-gradient(120% 80% at 0% 0%, rgba(255, 255, 255, .5), rgba(255, 255, 255, 0) 60%);
+}
+.at-u-rahmen { position: absolute; inset: .55em; border: 1px solid rgba(40, 141, 250, .2); border-radius: .7em; pointer-events: none; }
+.at-u-rahmen::after { content: ""; position: absolute; inset: .22em; border: 1px solid rgba(40, 141, 250, .09); border-radius: .5em; }
+.at-u-glanz { position: absolute; inset: 0; border-radius: inherit; overflow: hidden; pointer-events: none; }
+.at-u-glanz::before {
+  content: ""; position: absolute; top: -20%; bottom: -20%; left: -60%; width: 45%;
+  background: linear-gradient(100deg, rgba(255, 255, 255, 0) 0%, rgba(255, 255, 255, .55) 46%, rgba(255, 255, 255, 0) 100%);
+  transform: translate3d(-40%, 0, 0) skewX(-14deg); mix-blend-mode: soft-light;
+}
+.at-u-label, .at-u-kopf {
+  font-weight: 500; font-size: max(.62em, 10.5px); line-height: 1.25; letter-spacing: .16em; text-transform: uppercase; white-space: nowrap; color: var(--at-u-leise);
+}
+.at-u-label { display: block; }
+.at-u-label.blau { color: var(--at-u-blau); }
+.at-u-kopf { display: flex; justify-content: space-between; gap: 1em; margin: 0; color: var(--at-u-blau); }
+.at-u-kopf .leise { color: var(--at-u-leise); }
+.at-u-titel { display: block; font-weight: 300; font-size: 1.32em; line-height: 1.1; letter-spacing: -.012em; }
+.at-u-name { display: block; font-weight: 300; font-size: 1.62em; line-height: 1.2; letter-spacing: .07em; white-space: nowrap; }
+.at-u-strich { display: block; height: 1px; background: linear-gradient(90deg, rgba(18, 40, 74, .16), rgba(18, 40, 74, .04)); }
+.at-u-marke { position: absolute; display: block; }
+.at-u-marke svg { display: block; width: 100%; height: 100%; overflow: visible; filter: drop-shadow(0 1px 0 rgba(255, 255, 255, .95)) drop-shadow(0 -.5px 0 rgba(18, 40, 74, .18)) drop-shadow(0 6px 10px rgba(29, 78, 216, .14)); }
+
+/* ── Bewegung, für alle ────────────────────────────────────────────────────── */
+/* Überall „backwards“, nie „both“: Das Ende jeder Bewegung IST der Grundzustand. Danach hält nichts mehr eine eigene Ebene — die Schrift
+   steht gestochen scharf, und Beschriftungen auf verschiedenen Blättern liegen auf dieselbe Linie. */
+@keyframes at-u-steig { from { opacity: 0; transform: perspective(1100px) translate3d(0, 10px, 0) rotateX(62deg) scale(.95); } 40% { opacity: 1; } to { opacity: 1; transform: none; } }
+@keyframes at-u-auf { from { opacity: 0; transform: translate3d(var(--x, 0), var(--y, 1.8em), 0) rotate(var(--r, 0deg)) scale(var(--g, .97)); } to { opacity: 1; transform: none; } }
+@keyframes at-u-blende { from { opacity: 0; } }
+@keyframes at-u-vergehen { from { opacity: 1; } to { opacity: 0; } }
+@keyframes at-u-zieh-x { from { transform: scaleX(0); } to { transform: none; } }
+@keyframes at-u-zieh-y { from { transform: scaleY(0); } to { transform: none; } }
+@keyframes at-u-punkt { from { opacity: 0; transform: translate(-50%, 0) scale(.2); } to { opacity: 1; transform: translate(-50%, 0); } }
+@keyframes at-u-siegel { from { opacity: 0; transform: rotate(-28deg) scale(1.55); } to { opacity: 1; transform: none; } }
+/* A5: beginnt unsichtbar — mit „backwards“ stand der Ring (Deckkraft .7) sonst schon um das Siegel, bevor es sich setzt. */
+@keyframes at-u-welle { 0% { opacity: 0; transform: scale(.85); } 6% { opacity: .7; transform: scale(.88); } 100% { opacity: 0; transform: scale(1.7); } }
+@keyframes at-u-glanz { from { transform: translate3d(-40%, 0, 0) skewX(-14deg); } to { transform: translate3d(400%, 0, 0) skewX(-14deg); } }
+@keyframes at-u-leuchte { 0%, 100% { opacity: 0; } 42% { opacity: 1; } }
+@keyframes at-u-feder { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+html .at[data-at="1"] .at-g .at-u-glanz::before { animation: at-u-glanz calc(1.15 * var(--at-u-s)) cubic-bezier(.45, 0, .4, 1) calc(var(--at-u-ab) + .6 * var(--at-u-s)) backwards; }
+
+/* ── 1 · Urkunde ───────────────────────────────────────────────────────────── */
+.at-g-urkunde .at-u { aspect-ratio: 3 / 2; }
+.at-g-urkunde .ue-u-kopf, .at-g-urkunde .ue-u-label, .at-g-urkunde .ue-u-feld .ue-u-wechsel { font-size: max(.62em, 10.5px); }
+.at-g-urkunde .ue-u-feld b { font-size: max(.82em, 11.5px); }
+/* Schmal wie auf der Startseite am Handy: nur Staat, Titel, Name und Siegel. */
+@container at-g (max-width: 339.98px) {
+  .at-g-urkunde .at-u { aspect-ratio: 1.66; }
+  .at-g-urkunde :is(.ue-u-label, .ue-u-fuss, .ue-u-art) { display: none; }
+  .at-g-urkunde .ue-u-titel { font-size: 1.45em; margin-top: .5em; }
+  .at-g-urkunde .ue-u-name { font-size: max(1.62em, 15px); margin-top: .1em; }
+  .at-g-urkunde .ue-u-linie { margin: .8em 0 .55em; }
+  .at-g-urkunde .ue-u-siegel { width: 4.2em; height: 4.2em; right: 1.3em; bottom: 1.1em; }
+}
+html .at[data-at="1"] .at-g-urkunde .ue-u-koerper { animation: at-u-steig calc(1.05 * var(--at-u-s)) var(--at-u-aus) var(--at-u-ab) backwards; }
+html .at[data-at="1"] .at-g-urkunde .ue-u-glanz::before { animation: at-u-glanz calc(1.2 * var(--at-u-s)) cubic-bezier(.45, 0, .4, 1) calc(var(--at-u-ab) + .5 * var(--at-u-s)) backwards; }
+html .at[data-at="1"] .at-g-urkunde .ue-u-siegel { animation: at-u-siegel calc(.55 * var(--at-u-s)) cubic-bezier(.3, 1.5, .5, 1) calc(var(--at-u-ab) + .98 * var(--at-u-s)) backwards; }
+html .at[data-at="1"] .at-g-urkunde .ue-u-siegel::after { animation: at-u-welle calc(.62 * var(--at-u-s)) var(--at-u-aus) calc(var(--at-u-ab) + 1.18 * var(--at-u-s)) backwards; }
+
+/* ── 2 · Mandat ────────────────────────────────────────────────────────────── */
+.at-g-mandat .at-u { height: min(25.4em, 478px); } /* am Rechner höchstens so hoch wie der Platz im Kopf */
+/* A5: Auf flachen Bildschirmen (1280 × 720: Platz 381 px) war das Mandat bei voller Breite rund 60 px höher als sein Platz. Seine Schrift hängt an
+   der Breite (100cqi / 26,25), die Höhe ist 25,4 em ≈ 0,97 × Breite — also wird es schmaler, statt aus dem Platz zu ragen (wie die Wege, A3). */
+@media (min-width: 1021px) { .at-g-mandat { max-width: calc(clamp(350px, 53vh, 500px) * 1.03); margin-inline: auto; } }
+.at-g-mandat .ue-urkunde .ue-u-koerper { border-radius: 1.2em; }
+/* Die große Urkunde rechnet keine Unschärfe (sie dreht sich in 3D) — darum dichteres Glas: Keine Küstenlinie läuft durch die Beträge. */
+.at-g-mandat .ue-urkunde .ue-u-seite { background: linear-gradient(152deg, #fff 0%, rgba(249, 252, 255, .985) 48%, rgba(236, 244, 255, .965) 100%); }
+.at-g-mandat .ue-urkunde :is(.ue-u-kopf, .ue-u-label, .ue-u-feld .ue-u-wechsel) { font-size: max(.62em, 10.5px); letter-spacing: .16em; }
+.at-g-mandat .ue-u-feld b { font-size: max(.82em, 11px); }
+@container at-g (max-width: 419.98px) { .at-g-mandat .ue-u-art { display: none; } }
+.at-u-honorar { position: absolute; inset: 1.7em 1.85em 1.5em; display: flex; flex-direction: column; }
+.at-u-honorar dl { margin: 0; flex: 1; display: flex; flex-direction: column; justify-content: space-between; }
+.at-u-honorar dd { margin: 0; }
+.at-u-honorar dl > div { display: grid; grid-template-columns: 1fr auto; align-items: baseline; gap: .1em 1em; border-top: 1px solid rgba(18, 40, 74, .1); padding-top: .72em; }
+.at-u-honorar dl > .erste { display: block; border: 0; padding: 1.55em 0 .8em; }
+.at-u-honorar dt { font-weight: 400; font-size: max(.82em, 12px); line-height: 1.3; color: var(--at-u-feld); }
+.at-u-honorar .erste dt { font-weight: 500; font-size: max(.62em, 10.5px); letter-spacing: .16em; text-transform: uppercase; color: var(--at-u-leise); }
+.at-u-honorar .betrag { font-weight: 400; font-size: max(.98em, 13px); line-height: 1.25; color: var(--at-u-tinte); font-variant-numeric: tabular-nums; text-align: right; white-space: nowrap; }
+.at-u-honorar .was { grid-column: 1 / -1; font-weight: 400; font-size: max(.72em, 11px); line-height: 1.4; color: var(--at-u-leise); }
+.at-u-honorar .zahl { margin: .05em 0 .09em -.04em; font-weight: 200; font-size: 5.5em; line-height: 1; letter-spacing: -.045em; white-space: nowrap; font-variant-numeric: lining-nums; font-kerning: none; }
+.at-u-honorar .zahl > span:not(.at-u-sr) { display: inline-block; }
+.at-u-honorar .zahl .eur { margin-left: .14em; font-size: .5em; letter-spacing: 0; color: var(--at-u-blau); vertical-align: .62em; }
+.at-u-honorar .zahl .eur[data-vorn] { margin: 0 .08em 0 0; }
+.at-u-honorar .at-u-marke { right: 0; top: 2.6em; width: 4.2em; height: 4.2em; }
+/* Schmal (Handy): dieselben vier Zeilen, enger gesetzt. Die Höhe folgt der Schrift, nicht der Breite — darunter passten sie nicht mehr. */
+@container at-g (max-width: 339.98px) {
+  .at-g-mandat .at-u { height: max(22.4em, 272px); }
+  .at-u-honorar { inset: 1.35em 1.7em 1.15em; }
+  .at-u-honorar dl > .erste { padding: 1.05em 0 .55em; }
+  .at-u-honorar dl > div { padding-top: .5em; gap: 0 .8em; }
+  .at-u-honorar .zahl { font-size: 4.7em; }
+  .at-u-honorar .was { line-height: 1.3; font-size: 10.5px; }
+  .at-u-honorar .at-u-marke { top: 1.9em; }
+}
+@container at-g (max-width: 285px) {
+  .at-u-honorar { left: 1.35em; right: 1.35em; }
+  .at-u-honorar .was { letter-spacing: -.03em; white-space: nowrap; }
+  .at-u-honorar dt, .at-u-honorar .betrag { letter-spacing: -.015em; }
+}
+/* Die Hülle steigt, der Körper wendet sich — zwei Elemente, damit sich die beiden transform nicht überschreiben. Die große Urkunde
+   hat kein backdrop-filter, darum darf ihre Hülle die Deckkraft tragen. */
+.at-g-mandat { --ue-perspektive: 1500px; } /* dieselbe Perspektive in Ruhe und in der Bewegung, sonst führe der Übergang der Urkunde nach */
+@keyframes at-u-wende { from { transform: perspective(1500px) rotateY(0deg); } to { transform: perspective(1500px) rotateY(180deg); } }
+html .at[data-at="1"] .at-g-mandat .at-u { --y: 1.6em; animation: at-u-auf calc(.8 * var(--at-u-s)) var(--at-u-aus) var(--at-u-ab) backwards; }
+html .at[data-at="1"] .at-g-mandat .ue-u-koerper { animation: at-u-wende calc(1.15 * var(--at-u-s)) cubic-bezier(.56, 0, .14, 1) calc(var(--at-u-ab) + .45 * var(--at-u-s)) backwards; }
+html .at[data-at="1"] .at-g-mandat .zahl > span:not(.at-u-sr) { --y: .38em; --g: 1; animation: at-u-auf calc(.6 * var(--at-u-s)) var(--at-u-aus) calc(var(--at-u-ab) + 1.02 * var(--at-u-s) + var(--i) * .05 * var(--at-u-s)) backwards; }
+html .at[data-at="1"] .at-g-mandat dl > div:not(.erste) { --y: .9em; --g: 1; animation: at-u-auf calc(.55 * var(--at-u-s)) var(--at-u-aus) calc(var(--at-u-ab) + 1.12 * var(--at-u-s) + var(--i) * .07 * var(--at-u-s)) backwards; }
+
+/* ── 3 · Nummern ───────────────────────────────────────────────────────────── */
+.at-g-nummern .at-u { height: 21em; }
+.at-g-nummern[data-zahl="1"] .at-u { height: 17em; }
+.at-u-beleg { width: 21.4em; height: 13em; padding: 1.35em 1.85em; }
+.at-u-beleg.hinten { right: 0; top: 0; }
+.at-u-beleg.vorn { left: 0; bottom: 0; }
+.at-g-nummern[data-zahl="1"] .at-u-beleg.vorn { width: 24.6em; height: 15.2em; padding: 1.7em 2.1em; }
+.at-u-beleg.still { right: 0; top: 0; width: 22em; height: 13em; }
+.at-u-nrkopf { display: flex; align-items: flex-end; justify-content: space-between; gap: 1em; }
+.at-u-kuerzel { margin-left: -.04em; font-weight: 200; font-size: 2.5em; line-height: 1; letter-spacing: -.01em; }
+.at-u-lang { max-width: 11em; padding-bottom: .2em; text-align: right; text-wrap: balance; }
+.at-u-lang span { display: block; font-weight: 400; font-size: max(.68em, 10.5px); line-height: 1.4; color: var(--at-u-leise); }
+.at-u-beleg .at-u-strich { margin: .85em 0 1.15em; }
+.at-u-ziffern, .at-u-ziffern > span { display: flex; align-items: center; gap: .42em; }
+.at-u-ziffern u { display: block; width: .72em; height: 1px; margin: 0 .12em; background: rgba(29, 78, 216, .55); }
+/* Eine verdeckte Ziffer: eine kleine Linse im Glas. Das Licht (::after) geht einmal durch die Reihe. */
+.at-u-ziffern i {
+  position: relative; display: block; width: .98em; height: .98em; border-radius: 50%;
+  border: 1px solid rgba(29, 78, 216, .42);
+  background: radial-gradient(circle at 36% 30%, #fff 0%, rgba(255, 255, 255, .7) 26%, rgba(40, 141, 250, .2) 66%, rgba(29, 78, 216, .34) 100%);
+  box-shadow: 0 .14em .26em rgba(29, 78, 216, .16);
+}
+.at-u-ziffern i::after { content: ""; position: absolute; inset: -1px; border-radius: 50%; opacity: 0; background: radial-gradient(circle at 40% 34%, #bfe0ff 0%, #288dfa 55%, #1d4ed8 100%); box-shadow: 0 0 .9em rgba(40, 141, 250, .6); }
+.at-g-nummern[data-zahl="1"] .at-u-kuerzel { font-size: 3em; }
+.at-g-nummern[data-zahl="1"] .at-u-ziffern { font-size: 1.3em; }
+.at-u-wem { position: absolute; left: 1.85em; bottom: 1.45em; }
+.at-g-nummern[data-zahl="1"] .at-u-wem { left: 2.1em; bottom: 1.7em; }
+.at-u-beleg.hinten .at-u-wem { display: none; } /* läge unter dem vorderen Beleg und schiene dort durch, wo es keine Unschärfe gibt */
+@container at-g (max-width: 299.98px) { .at-g-nummern[data-zahl="2"] .at-u-wem .at-u-label { display: none; } }
+.at-u-wem b { display: block; margin-top: .35em; font-weight: 300; font-size: max(.82em, 11.5px); letter-spacing: .14em; text-transform: uppercase; color: var(--at-u-feld); }
+html .at[data-at="1"] .at-g-nummern .at-u-beleg { animation: at-u-steig calc(1 * var(--at-u-s)) var(--at-u-aus) var(--at-u-ab) backwards; }
+html .at[data-at="1"] .at-g-nummern .at-u-beleg.vorn { animation-delay: calc(var(--at-u-ab) + .16 * var(--at-u-s)); }
+html .at[data-at="1"] .at-g-nummern .at-u-ziffern i::after { animation: at-u-leuchte calc(.6 * var(--at-u-s)) ease-in-out calc(var(--at-u-ab) + .6 * var(--at-u-s) + var(--i) * .05 * var(--at-u-s)) backwards; }
+html .at[data-at="1"] .at-g-nummern .vorn .at-u-ziffern i::after { animation-delay: calc(var(--at-u-ab) + .74 * var(--at-u-s) + var(--i) * .05 * var(--at-u-s)); }
+
+/* ── 4 · Stapel ────────────────────────────────────────────────────────────── */
+.at-g-stapel .at-u { --s: 2.55em; height: 21em; }
+.at-u-lage { left: 0; right: 0; height: calc(21em - (var(--n) - 1) * var(--s)); top: calc((var(--n) - 1 - var(--i)) * var(--s)); }
+/* Nur das oberste Blatt rechnet Unschärfe — die dahinter sind dichtes Milchglas (fünf Unschärfen übereinander kosten auf schwachen Rechnern Bilder). */
+.at-u-lage:not(.oben) {
+  -webkit-backdrop-filter: none; backdrop-filter: none;
+  background: linear-gradient(180deg, rgba(255, 255, 255, .95) 0%, rgba(240, 246, 255, .9) 14%, rgba(216, 230, 255, .78) 100%);
+  box-shadow: inset 0 1px 0 #fff, 0 -.7em 1.5em -1.1em rgba(18, 40, 74, .3);
+}
+.at-u-lage.oben { box-shadow:
+    inset 0 1px 0 #fff, inset 0 0 0 1px rgba(255, 255, 255, .35), inset 0 -22px 34px -26px rgba(29, 78, 216, .28),
+    0 -.8em 1.6em -1.1em rgba(18, 40, 74, .34), 0 44px 80px -40px rgba(29, 78, 216, .45), 0 18px 34px -22px rgba(18, 40, 74, .3); }
+.at-u-reiter { position: absolute; left: 1.85em; right: 1.85em; top: 0; height: var(--s); display: flex; align-items: center; justify-content: space-between; gap: 1em; white-space: nowrap; }
+.at-u-reiter span { font-weight: 300; font-size: max(.86em, 12px); color: var(--at-u-tinte); overflow: hidden; text-overflow: ellipsis; }
+.at-u-reiter b { font-weight: 500; font-size: max(.58em, 10.5px); letter-spacing: .14em; color: var(--at-u-leise); }
+.at-u-oben { position: absolute; inset: 1.5em 1.85em; }
+.at-u-oben .at-u-strich { margin: .85em 0 .8em; }
+.at-u-oben .at-u-name { margin-top: .25em; }
+.at-u-oben .at-u-marke { right: -.35em; bottom: -.25em; width: 4.4em; height: 4.4em; }
+.at-u-schleier { position: relative; display: inline-block; }
+.at-u-schleier u { display: block; text-decoration: none; filter: blur(.32em); opacity: .8; }
+.at-u-schleier s { position: absolute; left: 0; top: 0; text-decoration: none; opacity: 0; }
+.at-u-reiter .at-u-schleier u { filter: blur(.46em); opacity: .95; }
+@container at-g (max-width: 389.98px) {
+  /* Lange Titel brauchen die ganze Zeile: Der Name steht dann nur auf dem obersten Blatt, verschleiert bleibt die Rechtsform. */
+  .at-g-stapel[data-lang] .at-u-reiter b[data-name], .at-g-stapel[data-lang] .at-u-reiter .at-u-schleier { display: none; }
+}
+@container at-g (max-width: 274.98px) { .at-g-stapel .at-u-reiter b[data-name] { display: none; } }
+/* Das Licht, das einmal über denselben Namen auf jedem Blatt geht: derselbe Schriftzug in Glasblau, nur die Deckkraft bewegt sich. */
+.at-g-stapel b[data-name] { position: relative; }
+.at-g-stapel b[data-name]::after { content: attr(data-name); position: absolute; left: 0; top: 0; color: var(--at-u-licht); opacity: 0; }
+/* Mit „dann“ trägt auch das oberste Blatt nur seine Zeile — dreimal derselbe Name in derselben Spalte —, und davor liegt das, was daraus
+   entsteht (das Konto). Seine Höhe bestimmt die Bühne; es beginnt, wenn die Blätter liegen: eigener Einsatz über --at-g. */
+.at-g-stapel[data-dann] .at-u { height: auto; padding-top: calc((var(--n) - 1) * var(--s) + 4em); }
+.at-g-stapel[data-dann] .at-u-lage { height: auto; bottom: calc(3.8em + var(--i) * var(--s)); }
+.at-g-stapel[data-dann] .oben .at-u-reiter { height: calc(var(--s) + .75em); padding-top: .35em; }
+/* A6: Das oberste Blatt zeigt mit dem Konto davor Titel, Name und Siegel; das Siegel sitzt links unten, wo das Konto das Blatt frei lässt. */
+.at-g-stapel[data-dann] .at-u-oben { inset: 1.35em 1.85em auto; }
+.at-g-stapel[data-dann] .at-u-oben .at-u-marke { left: -.15em; right: auto; bottom: auto; top: 3.2em; width: 4.4em; height: 4.4em; }
+@container at-g (max-width: 389.98px) { .at-g-stapel[data-dann] .at-u-oben .at-u-marke { display: none; } }
+.at-u-dann { position: relative; width: 73%; margin-left: auto; }
+/* Schmal (Handy): Das Konto braucht seine ganze Breite — mit 73 % stießen „Kontonummer“ und „Routing Number“ zusammen (gemessen bei 288 px). */
+@container at-g (max-width: 389.98px) {
+  .at-u-dann { width: 100%; }
+  .at-g-stapel[data-dann] .at-u { padding-top: calc((var(--n) - 1) * var(--s) + 3.4em); }
+}
+/* A5: das Konto kommt .55 s nach dem Stapel (vorher .95 s) — so steht auch sein Lichtschein, wenn der Auftakt „fertig“ meldet (3,9 s). */
+.at-g-stapel { --at-u-dann: calc(var(--at-g, 1.9s) + .55s); }
+.at-u-dann { --at-g: var(--at-u-dann); }
+html .at[data-at="1"] .at-g-stapel .at-u-lage { --x: calc(var(--seite) * 1.5em); --y: calc(-1em - var(--i) * .5em); --r: calc(var(--seite) * 4.5deg); --g: 1; animation: at-u-auf calc(.95 * var(--at-u-s)) var(--at-u-aus) calc(var(--at-u-ab) + (var(--n) - 1 - var(--i)) * .13 * var(--at-u-s)) backwards; }
+html .at[data-at="1"] .at-g-stapel b[data-name]::after { animation: at-u-leuchte calc(.7 * var(--at-u-s)) ease-in-out calc(var(--at-u-ab) + .85 * var(--at-u-s) + (var(--n) - 1 - var(--i)) * .1 * var(--at-u-s)) backwards; }
+html .at[data-at="1"] .at-g-stapel .at-u-schleier u { animation: at-u-blende calc(.8 * var(--at-u-s)) ease-in-out calc(var(--at-u-ab) + .8 * var(--at-u-s) + (var(--n) - 1 - var(--i)) * .1 * var(--at-u-s)) backwards; }
+html .at[data-at="1"] .at-g-stapel .at-u-schleier s { animation: at-u-vergehen calc(.8 * var(--at-u-s)) ease-in-out calc(var(--at-u-ab) + .8 * var(--at-u-s) + (var(--n) - 1 - var(--i)) * .1 * var(--at-u-s)) backwards; }
+html .at[data-at="1"] .at-g-stapel .at-u-marke { animation: at-u-siegel calc(.55 * var(--at-u-s)) cubic-bezier(.3, 1.5, .5, 1) calc(var(--at-u-ab) + 1.05 * var(--at-u-s)) backwards; }
+
+/* ── 5 · Paar ──────────────────────────────────────────────────────────────── */
+.at-g-paar .at-u { height: 14.2em; --mitte: 8.7em; --tiefer: 2.2em; } /* A6: kürzer — unten war die Hälfte jeder Karte leer */
+/* Beide Blätter sind eigene Glas-Ebenen; liegt das linke auf ganzen Pixeln tiefer, rundet der Browser beide gleich — sonst stehen die Beschriftungen 1 px versetzt. */
+@supports (top: round(2.2em, 1px)) { .at-g-paar .at-u { --tiefer: round(2.2em, 1px); } }
+/* Beide stehen auf derselben Grundlinie: Egal wo das Lot der Karte beginnt, es hängt immer an Glas. */
+.at-u-links { left: 0; top: var(--tiefer); bottom: 0; width: 13.4em; --linie: calc(8.7em - var(--tiefer)); }
+.at-u-rechts { right: 0; top: 0; width: 14em; height: 14.2em; --linie: 8.7em; }
+.at-u-oberhalb { position: absolute; left: 1.5em; right: 1.2em; bottom: calc(100% - var(--linie)); padding-bottom: .95em; }
+.at-u-oberhalb b { display: block; margin-top: .42em; font-weight: 300; font-size: max(var(--titel), 10.5px); line-height: 1.12; letter-spacing: -.012em; }
+.at-g-paar[data-gross] .at-u-oberhalb b { font-weight: 200; line-height: 1; margin-left: -.03em; }
+@container at-g (max-width: 389.98px) {
+  .at-g-paar .at-u { --tiefer: 14px; } /* schmal braucht die Beschriftung mehr Kopfraum */
+  .at-g-paar .at-u-label { white-space: normal; letter-spacing: .1em; }
+}
+.at-u-zeile { position: absolute; left: 1.5em; right: 1.3em; top: calc(var(--linie) + .95em); }
+.at-u-zeile span { display: block; font-weight: 400; font-size: max(.76em, 11px); line-height: 1.45; color: var(--at-u-leise); text-wrap: balance; }
+.at-u-lichtlinie { position: absolute; left: 1.5em; right: 1.5em; top: var(--mitte); height: 1px; }
+.at-u-lichtlinie i { position: absolute; inset: 0; transform-origin: 0 50%; background: linear-gradient(90deg, rgba(18, 40, 74, .16) 0%, rgba(40, 141, 250, .6) 30%, #1d4ed8 48%, rgba(40, 141, 250, .6) 66%, rgba(18, 40, 74, .06) 100%); }
+.at-u-lichtlinie u { position: absolute; left: 20%; right: 24%; top: -.55em; height: 1.1em; background: radial-gradient(closest-side, rgba(40, 141, 250, .3), rgba(40, 141, 250, 0)); }
+html .at[data-at="1"] .at-g-paar .at-u-links { --x: -1.4em; --y: .6em; animation: at-u-auf calc(1 * var(--at-u-s)) var(--at-u-aus) var(--at-u-ab) backwards; }
+html .at[data-at="1"] .at-g-paar .at-u-rechts { --x: 1.4em; --y: 1.6em; animation: at-u-auf calc(1 * var(--at-u-s)) var(--at-u-aus) calc(var(--at-u-ab) + .14 * var(--at-u-s)) backwards; }
+html .at[data-at="1"] .at-g-paar .at-u-lichtlinie i { animation: at-u-zieh-x calc(.95 * var(--at-u-s)) cubic-bezier(.55, 0, .2, 1) calc(var(--at-u-ab) + .55 * var(--at-u-s)) backwards; }
+html .at[data-at="1"] .at-g-paar .at-u-lichtlinie u { animation: at-u-blende calc(.7 * var(--at-u-s)) ease-out calc(var(--at-u-ab) + 1 * var(--at-u-s)) backwards; }
+
+/* ── 6 · Vertrag ───────────────────────────────────────────────────────────── */
+.at-g-vertrag .at-u { height: 22em; }
+.at-u-seite1 { left: 2.6em; top: 0; width: 19.6em; height: 21.3em; padding: 1.75em 2em; }
+.at-u-seite2 { left: 4.3em; top: .85em; width: 19.6em; height: 21.15em; -webkit-backdrop-filter: none; backdrop-filter: none; background: linear-gradient(152deg, rgba(255, 255, 255, .9) 0%, rgba(240, 246, 255, .82) 46%, rgba(220, 233, 255, .78) 100%); }
+.at-g-vertrag .at-u-titel { margin-top: .45em; font-size: 1.72em; }
+.at-g-vertrag .at-u-strich { margin: .95em 0 .95em; }
+.at-u-parteien { display: grid; grid-template-columns: 1.3fr 1fr; gap: 1em; }
+.at-u-parteien b { display: block; margin-top: .35em; font-weight: 300; font-size: max(.92em, 11.5px); letter-spacing: .05em; white-space: nowrap; }
+.at-u-ziffernliste { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1em; margin-top: 1.35em; }
+.at-u-ziffernliste span { display: flex; gap: .7em; padding-top: .6em; border-top: 1px solid rgba(18, 40, 74, .1); font-weight: 400; font-size: max(.72em, 10.5px); color: var(--at-u-feld); }
+.at-u-ziffernliste i { color: var(--at-u-blau); }
+.at-u-unterschrift { position: absolute; left: 2em; right: 2em; bottom: 1.65em; }
+.at-u-unterschrift svg { display: block; width: 13.4em; height: 5.1em; margin: 0 0 -.86em -.5em; overflow: visible; }
+.at-u-unterschrift .feder { fill: none; stroke: #fff; stroke-width: 9; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1; }
+.at-u-unterschrift .tinte { fill: var(--at-u-blau); }
+.at-u-linie { display: block; height: 1px; margin-bottom: .62em; background: rgba(18, 40, 74, .26); }
+@container at-g (max-width: 339.98px) {
+  .at-g-vertrag .at-u-titel { font-size: 1.5em; }
+  .at-u-ziffernliste { display: none; }
+  .at-u-parteien { grid-template-columns: 1fr; gap: .55em; }
+  .at-u-parteien > span { display: flex; align-items: baseline; justify-content: space-between; gap: .6em; }
+  .at-u-parteien b { margin: 0; letter-spacing: .02em; }
+  .at-u-parteien .at-u-label { letter-spacing: .1em; }
+}
+@container at-g (max-width: 285px) { .at-u-seite1 { left: .6em; width: 23.4em; } .at-u-seite2 { left: 2.4em; width: 23.4em; } .at-u-parteien b { letter-spacing: 0; } }
+html .at[data-at="1"] .at-g-vertrag .at-u-seite2 { animation: at-u-steig calc(1 * var(--at-u-s)) var(--at-u-aus) calc(var(--at-u-ab) + .1 * var(--at-u-s)) backwards; }
+html .at[data-at="1"] .at-g-vertrag .at-u-seite1 { animation: at-u-steig calc(1 * var(--at-u-s)) var(--at-u-aus) var(--at-u-ab) backwards; }
+html .at[data-at="1"] .at-g-vertrag .feder { animation: at-u-feder calc(.95 * var(--at-u-s)) cubic-bezier(.5, .1, .35, 1) calc(var(--at-u-ab) + .72 * var(--at-u-s)) backwards; }
+
+/* ── 7 · Projekte ──────────────────────────────────────────────────────────── */
+.at-g-projekte .at-u { height: 22em; }
+.at-u-projekt { position: absolute; left: calc(var(--i) * 4.2em); top: calc(var(--i) * 4.4em); width: 17.8em; height: 11em; }
+.at-u-projekt .at-u-blatt { inset: 0; padding: 1.3em 1.6em; }
+.at-u-projekt .at-u-name { margin-top: .4em; font-size: 1.3em; letter-spacing: .05em; }
+.at-u-projekt .at-u-marke { right: 1.2em; bottom: 1.1em; width: 3.4em; height: 3.4em; }
+.at-u-lot { position: absolute; left: 1.6em; top: 100%; width: 1px; height: calc(10.2em - var(--i) * 4.4em); }
+.at-u-lot::before { content: ""; position: absolute; inset: 0; transform-origin: 50% 0; background: repeating-linear-gradient(180deg, rgba(40, 141, 250, .55) 0 2px, rgba(40, 141, 250, 0) 2px 5px); }
+.at-u-lot::after { content: ""; position: absolute; left: 50%; top: 100%; width: .56em; height: .56em; border-radius: 50%; transform: translate(-50%, 0); background: var(--at-u-licht); box-shadow: 0 0 0 .18em #fff, 0 0 0 calc(.18em + 1px) rgba(40, 141, 250, .35), 0 .3em .7em rgba(29, 78, 216, .25); }
+@container at-g (max-width: 389.98px) { .at-u-projekt .at-u-label { letter-spacing: .08em; } }
+@container at-g (max-width: 339.98px) {
+  .at-u-projekt .at-u-label { display: none; }
+  .at-u-projekt .at-u-name { margin-top: .15em; font-size: max(1.3em, 13px); letter-spacing: .04em; }
+}
+/* In der Kartenbühne (A1, .at-platz) beginnt ihr Lot unter der vorderen Urkunde (data-at-fuss) und führt zum echten Landepunkt — dort ist das
+   dritte eigene Lot eines zu viel. Ohne Karte steht es wieder da. */
+html .at:not([data-at-ohne-karte]) .at-platz .at-u-projekt[data-at-fuss] .at-u-lot { display: none; }
+/* Alle drei liegen aufeinander und fächern sich auf; danach fällt das Lot, der Punkt setzt sich. */
+html .at[data-at="1"] .at-g-projekte .at-u-blatt { --x: calc((1 - var(--i)) * 4.2em); --y: calc((1 - var(--i)) * 4.4em + 1.4em); --g: .96; animation: at-u-auf calc(1.1 * var(--at-u-s)) var(--at-u-aus) calc(var(--at-u-ab) + var(--i) * .07 * var(--at-u-s)) backwards; }
+html .at[data-at="1"] .at-g-projekte .at-u-lot::before { animation: at-u-zieh-y calc(.6 * var(--at-u-s)) cubic-bezier(.45, 0, .2, 1) calc(var(--at-u-ab) + .7 * var(--at-u-s) + var(--i) * .08 * var(--at-u-s)) backwards; }
+html .at[data-at="1"] .at-g-projekte .at-u-lot::after { animation: at-u-punkt calc(.45 * var(--at-u-s)) cubic-bezier(.3, 1.5, .5, 1) calc(var(--at-u-ab) + 1.1 * var(--at-u-s) + var(--i) * .08 * var(--at-u-s)) backwards; }
+html .at[data-at="1"] .at-g-projekte .at-u-marke { animation: at-u-siegel calc(.55 * var(--at-u-s)) cubic-bezier(.3, 1.5, .5, 1) calc(var(--at-u-ab) + 1.02 * var(--at-u-s)) backwards; }
+
+/* ── 8 · Kasten ────────────────────────────────────────────────────────────── */
+/* A6 (04.12.2026): ruhiger. Die Reiter stehen auf EINER Diagonale (hinten links → vorn rechts), weiß, mit einer Haarlinie statt Grauverlauf;
+   die Karten tragen keinen Doppelrahmen mehr; die vorderste hebt sich und hat Luft für Frage und Antwort. Die Aufschrift ist graviert wie
+   „NAME OF COMPANY“ auf der Urkunde — kein Rahmen, der wie ein Knopf aussieht. */
+.at-g-kasten .at-u { --s: 2.42em; --tab: 2.05em; --hub: .32em; --band: 7.2em; --front: 7em; /* --s > --tab + --hub: jeder Reiter hat seine Reihe */ height: calc(var(--tab) + (var(--n) - 1) * var(--s) - var(--hub) + var(--band) + var(--front)); }
+.at-u-karte {
+  position: absolute; left: calc(1.15em + var(--t) * .42em); right: calc(1.15em + var(--t) * .42em);
+  top: calc(var(--tab) + var(--i) * var(--s)); bottom: calc(var(--front) - 1.4em); /* endet hinter der Front, auch wenn die Karte noch unten steht */
+}
+.at-u-karte.hoch { top: calc(var(--tab) + var(--i) * var(--s) - var(--hub)); }
+.at-u-kartenblatt {
+  position: absolute; inset: 0; border-radius: .7em .7em 0 0;
+  background: linear-gradient(180deg, #fff 0%, #f6faff 1.6em, rgba(234, 242, 255, .98) 100%);
+  box-shadow: inset 0 1px 0 #fff, 0 -.5em 1.2em -.95em rgba(18, 40, 74, .2); /* hinten nur eine weiche Kante — keine Linie neben der anderen */
+}
+.at-u-karte.hoch .at-u-kartenblatt { box-shadow: inset 0 1px 0 #fff, 0 0 0 1px rgba(40, 141, 250, .16), 0 -1em 2em -1.2em rgba(29, 78, 216, .34); }
+.at-u-tab {
+  position: absolute; left: calc(1em + var(--p) * (100% - 2em)); bottom: calc(100% - 1px); height: var(--tab); transform: translateX(calc(var(--p) * -100%));
+  display: flex; align-items: center; padding: 0 1.05em; border-radius: .55em .55em 0 0; white-space: nowrap; background: #fff;
+  box-shadow: inset 0 1px 0 #fff, 0 0 0 1px rgba(40, 141, 250, .1), 0 -.4em .9em -.7em rgba(18, 40, 74, .24);
+}
+.at-u-tab span { font-weight: 400; font-size: max(.72em, 11px); color: var(--at-u-feld); }
+.at-u-karte.hoch .at-u-tab span { color: var(--at-u-blau); }
+.at-u-frage { position: absolute; left: 1.7em; right: 1.7em; top: 1.6em; display: grid; gap: .32em; font-weight: 300; }
+.at-u-frage span, .at-u-frage b { font-size: max(1.08em, 13px); line-height: 1.25; letter-spacing: -.008em; text-wrap: balance; }
+.at-u-frage span { color: var(--at-u-tinte); }
+.at-u-frage b { font-weight: 400; color: var(--at-u-blau); }
+.at-u-front { left: 0; right: 0; bottom: 0; height: var(--front); }
+.at-u-front .at-u-rahmen::after { display: none; } /* nur EIN feiner Rahmen */
+.at-u-schild { position: absolute; left: 1.85em; right: 6.4em; top: 50%; transform: translateY(-50%); font-weight: 500; font-size: max(.62em, 10.5px); line-height: 1.25; letter-spacing: .16em; text-transform: uppercase; white-space: nowrap; overflow: hidden; color: var(--at-u-leise); }
+.at-u-front .at-u-marke { right: 1.5em; top: 50%; width: 4.1em; height: 4.1em; margin-top: -2.05em; }
+html .at[data-at="1"] .at-g-kasten .at-u-marke { animation: at-u-siegel calc(.55 * var(--at-u-s)) cubic-bezier(.3, 1.5, .5, 1) calc(var(--at-u-ab) + .95 * var(--at-u-s)) backwards; }
+/* Viele Reiter (fünf, sechs): enger gestaffelt, damit der Kasten in seinem Platz bleibt; jeder Reiter hat weiter seine eigene Reihe. */
+.at-g-kasten[data-viele] .at-u { --s: 2.16em; --hub: .1em; --band: 6.5em; --front: 6.3em; }
+@container at-g (max-width: 369.98px) {
+  .at-g-kasten .at-u { --band: 7.6em; --front: 6.2em; }
+  .at-g-kasten[data-viele] .at-u { --band: 7.2em; --front: 5.8em; }
+  .at-u-front .at-u-marke { width: 3.6em; height: 3.6em; margin-top: -1.8em; }
+  .at-u-frage { left: 1.4em; right: 1.4em; top: 1.3em; }
+  /* A6 (Schlusslauf): Bei 320 px schnitt das kleinere Siegel „FRAGEN UND ANTWORTE…“ ab — Schild rückt an das kleinere Siegel, etwas enger gesperrt. */
+  .at-u-schild { left: 1.4em; right: 5.4em; letter-spacing: .12em; }
+}
+/* Der Kasten kommt, die Karten schieben sich nacheinander heraus, zuletzt hebt sich die vorderste. */
+@keyframes at-u-heben {
+  0% { opacity: 0; transform: translate3d(0, calc(var(--hub) + 3.6em), 0); animation-timing-function: cubic-bezier(.16, 1, .3, 1); }
+  20% { opacity: 1; }
+  52% { transform: translate3d(0, calc(var(--hub) + .9em), 0); animation-timing-function: cubic-bezier(.5, 0, .15, 1); }
+  100% { opacity: 1; transform: none; }
+}
+html .at[data-at="1"] .at-g-kasten .at-u-front { --y: 1.4em; animation: at-u-auf calc(.9 * var(--at-u-s)) var(--at-u-aus) var(--at-u-ab) backwards; }
+html .at[data-at="1"] .at-g-kasten .at-u-karte { --y: 4.2em; --g: 1; animation: at-u-auf calc(1 * var(--at-u-s)) var(--at-u-aus) calc(var(--at-u-ab) + .08 * var(--at-u-s) + var(--i) * .07 * var(--at-u-s)) backwards; }
+html .at[data-at="1"] .at-g-kasten .at-u-karte.hoch { animation: at-u-heben calc(1.4 * var(--at-u-s)) linear calc(var(--at-u-ab) + .08 * var(--at-u-s) + var(--i) * .05 * var(--at-u-s)) backwards; }
+html .at[data-at="1"] .at-g-kasten .at-u-frage > * { animation: at-u-blende calc(.5 * var(--at-u-s)) ease-out calc(var(--at-u-ab) + 1.05 * var(--at-u-s)) backwards; }
+html .at[data-at="1"] .at-g-kasten .at-u-frage > b { animation-delay: calc(var(--at-u-ab) + 1.22 * var(--at-u-s)); }
+
+/* ── 9 · Telefon, weniger Bewegung, Druck, Kontrast ────────────────────────── */
+/* Am Telefon dichtes Glas ohne Unschärfe (Gesetz 4 der Kino-Schicht) — die Blätter liegen übereinander, das kostet dort Bilder. */
+@media (max-width: 760px) {
+  .at-u-blatt, .at-u-lage:not(.oben) { -webkit-backdrop-filter: none; backdrop-filter: none; background: linear-gradient(152deg, #fff 0%, rgba(248, 251, 255, .985) 46%, rgba(233, 242, 255, .97) 100%); }
+  .at-u-lage:not(.oben) { background: linear-gradient(180deg, #fff 0%, rgba(238, 245, 255, .985) 14%, rgba(222, 234, 255, .97) 100%); }
+}
+@media (prefers-reduced-motion: reduce) {
+  html .at .at-g:is(.at-g-urkunde, .at-g-mandat, .at-g-nummern, .at-g-stapel, .at-g-paar, .at-g-vertrag, .at-g-projekte, .at-g-kasten) *,
+  html .at .at-g:is(.at-g-urkunde, .at-g-mandat, .at-g-nummern, .at-g-stapel, .at-g-paar, .at-g-vertrag, .at-g-projekte, .at-g-kasten) *::before,
+  html .at .at-g:is(.at-g-urkunde, .at-g-mandat, .at-g-nummern, .at-g-stapel, .at-g-paar, .at-g-vertrag, .at-g-projekte, .at-g-kasten) *::after { animation: none !important; transition: none !important; }
+}
+@media print {
+  html .at .at-g:is(.at-g-urkunde, .at-g-mandat, .at-g-nummern, .at-g-stapel, .at-g-paar, .at-g-vertrag, .at-g-projekte, .at-g-kasten) *,
+  html .at .at-g:is(.at-g-urkunde, .at-g-mandat, .at-g-nummern, .at-g-stapel, .at-g-paar, .at-g-vertrag, .at-g-projekte, .at-g-kasten) *::before,
+  html .at .at-g:is(.at-g-urkunde, .at-g-mandat, .at-g-nummern, .at-g-stapel, .at-g-paar, .at-g-vertrag, .at-g-projekte, .at-g-kasten) *::after { animation: none !important; transition: none !important; box-shadow: none !important; }
+  .at-u-blatt { -webkit-backdrop-filter: none; backdrop-filter: none; background: #fff; border-color: rgba(18, 40, 74, .3); }
+  .at-u-kartenblatt, .at-u-tab { border: 1px solid rgba(18, 40, 74, .3); }
+}
+@media (forced-colors: active) {
+  .at-u-blatt, .at-u-kartenblatt, .at-u-tab { border: 1px solid CanvasText; }
+  .at-u-lichtlinie i { background: CanvasText; }
+  .at-u-unterschrift .tinte { fill: CanvasText; }
+}

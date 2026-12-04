@@ -1,0 +1,149 @@
+/* ═══════════════════════════════════════════════════════════════════════════
+   FIAON GLOBAL — PLATTE „AUF EINEN BLICK“ UND TEAM-LEISTE (E-542 Bau-3, A4; als eigene Datei A5, 03.12.2026)
+
+   Stile zu global-seite/BlickPlatte.tsx (Präfix bp-) und global-seite/TeamLeiste.tsx (Präfix tl-) — beide stehen auf jeder Unterseite,
+   die Leiste auch auf den Landingpages. Bis zum Zusammenbau standen sie in global-auftakt-menschen.css; dort bleiben nur die Auftakte
+   „team“, „register“, „presse“, die als eigener Bündel-Teil nachladen. Die Augenhöhe der Porträts: global-auftakt-gesichter.css.
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+/* ═══ 5 · DIE PLATTE „AUF EINEN BLICK“ (BlickPlatte.tsx) ════════════════════
+   Gewicht: html .fg .bp … — die Grundregeln der Seite (.fg …, .fd-text.neu > *) stehen in anderen Stilblättern, die Reihenfolge im Bündel ist
+   nicht sicher. Glas, Schatten und Maße wie das Mandat im zweiten Akt der Startseite (global-ueberfahrt.css, .ue-m-still). */
+html .fg .bp {
+  container: bp / inline-size; position: relative; margin: clamp(16px, 1.8vw, 24px) 0 0; padding: clamp(30px, 3.4vw, 48px) clamp(26px, 3.6vw, 54px) clamp(22px, 2.2vw, 30px);
+  border-radius: var(--kn-r, 30px); color: var(--g-tinte); line-height: 1.5; scroll-margin-top: 112px;
+  background: linear-gradient(152deg, rgba(255, 255, 255, .94) 0%, rgba(246, 250, 255, .8) 48%, rgba(230, 240, 255, .74) 100%);
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 255, 255, .96), inset 0 1px 0 #fff, inset 0 -40px 70px -50px rgba(29, 78, 216, .26),
+    0 60px 110px -64px rgba(29, 78, 216, .5), 0 22px 44px -30px rgba(18, 40, 74, .3);
+  -webkit-backdrop-filter: var(--kn-blur, blur(26px) saturate(185%)); backdrop-filter: var(--kn-blur, blur(26px) saturate(185%));
+}
+html .fg .fd-text.neu > .bp { grid-column: 1 / -1; }
+html .fg .bp *, html .fg .bp *::before, html .fg .bp *::after { box-sizing: border-box; }
+html .fg .bp i { font-style: normal; }
+html .fg .bp-kopf { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+html .fg .bp .bp-titel { margin: 0; font: 500 12px/1.3 var(--ue-schrift); letter-spacing: .2em; text-transform: uppercase; color: var(--g-handlung); }
+html .fg .bp .bp-kennung { font: 500 12px/1.3 var(--ue-schrift); letter-spacing: .18em; color: var(--g-leise); white-space: nowrap; font-variant-numeric: tabular-nums; }
+
+/* Die Ziffern stehen auf der Lichtlinie: Werte in Reihe eins (unten bündig), Punkte auf der Linie, Sätze darunter */
+html .fg .bp-ziffern { position: relative; display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); grid-template-rows: auto 0 auto; column-gap: clamp(20px, 3.4cqw, 40px); margin-top: clamp(38px, 4.8cqw, 58px); }
+html .fg .bp-ziffer { display: contents; }
+html .fg .bp-ziffer:nth-child(1) > * { grid-column: 1; } html .fg .bp-ziffer:nth-child(2) > * { grid-column: 2; } html .fg .bp-ziffer:nth-child(3) > * { grid-column: 3; }
+html .fg .bp-ziffer > b { grid-row: 1; } html .fg .bp-ziffer > i { grid-row: 2; } html .fg .bp-ziffer > .bp-satz { grid-row: 3; }
+html .fg .bp-ziffer > b {
+  align-self: end; display: block; min-width: 0; overflow: hidden; padding: .06em 0 .13em; margin-left: -.03em;
+  font: 200 clamp(30px, calc((100cqw / var(--n) - 42px) / var(--bp-z)), 60px)/1.02 var(--ue-schrift); letter-spacing: -.03em; color: var(--g-tinte); font-variant-numeric: lining-nums; text-wrap: balance;
+}
+html .fg .bp-ziffer > b > span { display: block; }
+/* A6: Etikett vor oder hinter der Zahl (klein, gesperrt, wie „MIT IHREM AUFTRAG“) und das Bindewort in „Fax oder Post“ — die Zahlen bleiben auf einer Linie. */
+html .fg .bp-ziffer .bp-etikett { font: 500 max(11px, .21em)/1 var(--ue-schrift); letter-spacing: .14em; text-transform: uppercase; color: var(--g-leise); }
+html .fg .bp-ziffer .bp-binde { font: 400 max(12px, .3em)/1 var(--ue-schrift); letter-spacing: .02em; color: var(--g-leise); }
+html .fg .bp .fd-wort { white-space: nowrap; } /* „W-7“, „US-LLC“ bleiben hier auch am Telefon ganz (Wörter bis 20 Zeichen, Wortbruch.tsx) */
+html .fg .bp-ziffer > i { position: relative; z-index: 1; width: 7px; height: 7px; margin-top: -3px; border-radius: 50%; background: var(--g-licht); box-shadow: 0 0 0 2.5px #fff, 0 0 0 3.5px rgba(40, 141, 250, .26), 0 0 14px 3px rgba(40, 141, 250, .5); }
+html .fg .bp-linie {
+  grid-row: 2; grid-column: 1 / -1; align-self: start; height: 1.5px; margin-top: -.25px; transform-origin: left center;
+  background: linear-gradient(90deg, var(--g-licht) 0%, rgba(40, 141, 250, .62) 46%, rgba(40, 141, 250, .12) 100%); box-shadow: 0 0 12px rgba(40, 141, 250, .42);
+}
+html .fg .bp-satz { display: block; min-width: 0; padding-top: 18px; max-width: 34ch; font: 400 13.5px/1.55 var(--ue-schrift); color: var(--g-leise); text-wrap: pretty; }
+
+/* Alle Angaben: eine ruhige Liste in zwei Spalten, jede Zeile an ihrer Haarlinie */
+html .fg .bp-angaben { margin-top: clamp(38px, 4.6cqw, 56px); }
+html .fg .bp-kopf + .bp-angaben { margin-top: clamp(26px, 3cqw, 36px); }
+html .fg .bp-angaben > summary { list-style: none; }
+html .fg .bp-angaben > summary::-webkit-details-marker { display: none; }
+html .fg .bp-liste { margin: 0; columns: 2; column-gap: clamp(28px, 5cqw, 56px); }
+html .fg .bp-liste > div { break-inside: avoid; display: block; padding: 14px 0 17px; border-top: 1px solid rgba(18, 40, 74, .11); }
+html .fg .bp-liste dt { margin: 0; font: 500 11.5px/1.4 var(--ue-schrift); letter-spacing: .13em; text-transform: uppercase; color: var(--g-leise); }
+html .fg .bp-liste dd { margin: 5px 0 0; font: 400 15px/1.55 var(--ue-schrift); letter-spacing: -.002em; color: var(--g-tinte); text-wrap: pretty; }
+html .fg .bp-fuss { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 20px; margin-top: clamp(16px, 2cqw, 24px); padding-top: 16px; border-top: 1px solid rgba(18, 40, 74, .11); font: 400 13px/1.5 var(--ue-schrift); color: var(--g-leise); font-variant-numeric: tabular-nums; }
+
+@media (min-width: 721px) { html .fg .bp-angaben > summary { display: none; } }
+/* Telefon: Ziffern untereinander, jede auf ihrem Stück Lichtlinie; die Angaben hinter einer Klappzeile */
+@media (max-width: 720px) {
+  html .fg .bp { margin-top: 14px; padding: 8px 20px 18px; background: linear-gradient(152deg, rgba(255, 255, 255, .97) 0%, rgba(248, 251, 255, .93) 48%, rgba(236, 243, 255, .9) 100%); -webkit-backdrop-filter: none; backdrop-filter: none; }
+  /* A6: Die Überschrift „Auf einen Blick“ steht auch am Telefon über den Ziffern (vorher nur als Klappzeile darunter). */
+  html .fg .bp-kopf { padding-top: 16px; }
+  html .fg .bp-ziffern { display: block; margin: 0; padding-top: 14px; }
+  html .fg .bp-ziffer { position: relative; display: block; padding: 8px 0 18px; }
+  html .fg .bp-ziffer > b { font-size: clamp(30px, calc((100cqw - 8px) / var(--bp-z)), 42px); }
+  html .fg .bp-ziffer > i { display: block; margin-top: 0; width: 6px; height: 6px; }
+  html .fg .bp-ziffer > i::after { content: ""; position: absolute; left: 3px; top: 2.5px; width: calc(100cqw - 6px); height: 1px; background: linear-gradient(90deg, var(--g-licht), rgba(40, 141, 250, .12)); }
+  html .fg .bp-linie { display: none; }
+  html .fg .bp-satz { padding-top: 12px; max-width: none; }
+  html .fg .bp-angaben, html .fg .bp-kopf + .bp-angaben { margin-top: 4px; }
+  html .fg .bp-ziffern + .bp-angaben { border-top: 1px solid rgba(18, 40, 74, .11); }
+  html .fg .bp-angaben > summary { display: flex; align-items: center; gap: 12px; min-height: 56px; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+  html .fg .bp-angaben > summary b { font: 400 15.5px/1.3 var(--ue-schrift); color: var(--g-tinte); }
+  html .fg .bp-angaben > summary .bp-kennung { margin-left: auto; letter-spacing: .12em; font-size: 11.5px; }
+  html .fg .bp-angaben > summary::after { content: ""; width: 8px; height: 8px; margin: -4px 2px 0 4px; border-right: 1.4px solid var(--g-handlung); border-bottom: 1.4px solid var(--g-handlung); transform: rotate(45deg); transition: transform var(--g-dauer-2) var(--g-kurve-aus); }
+  html .fg .bp-angaben[open] > summary::after { transform: translateY(4px) rotate(-135deg); }
+  html .fg .bp-liste { columns: auto; padding-bottom: 4px; }
+  html .fg .bp-fuss { margin-top: 0; padding-top: 14px; gap: 2px 16px; font-size: 12.5px; }
+}
+
+/* Auftritt: Die Platte steigt, die Linie zieht sich, die Ziffern steigen aus ihr auf, dann folgen die Zeilen. Einmal. */
+html .fg .bp[data-an="0"] { opacity: 0; transform: translate3d(0, 64px, 0) scale(.96); }
+html .fg .bp[data-an="0"] .bp-linie { transform: scaleX(0); }
+html .fg .bp[data-an="0"] :is(.bp-ziffer > i, .bp-satz, .bp-liste > div, .bp-fuss) { opacity: 0; }
+html .fg .bp[data-an="0"] .bp-ziffer > b > span { transform: translate3d(0, 110%, 0); }
+html .fg .bp[data-an="1"] { animation: bp-platte 1.2s cubic-bezier(.16, 1, .3, 1) backwards; }
+html .fg .bp[data-an="1"] .bp-linie { animation: bp-linie 1.5s cubic-bezier(.16, 1, .3, 1) .3s backwards; }
+html .fg .bp[data-an="1"] .bp-ziffer > i { animation: bp-punkt .8s cubic-bezier(.3, 1.28, .5, 1) calc(.42s + var(--i) * .16s) backwards; }
+html .fg .bp[data-an="1"] .bp-ziffer > b > span { animation: bp-steigt 1.1s cubic-bezier(.16, 1, .3, 1) calc(.5s + var(--i) * .14s) backwards; }
+html .fg .bp[data-an="1"] .bp-satz { animation: bp-ein .9s cubic-bezier(.16, 1, .3, 1) calc(.78s + var(--i, 0) * .14s) backwards; }
+html .fg .bp[data-an="1"] .bp-liste > div { animation: bp-ein .8s cubic-bezier(.16, 1, .3, 1) calc(.66s + min(var(--i), 9) * .05s) backwards; }
+html .fg .bp[data-an="1"] .bp-fuss { animation: bp-ein .8s cubic-bezier(.16, 1, .3, 1) 1.1s backwards; }
+@keyframes bp-platte { from { opacity: 0; transform: translate3d(0, 64px, 0) scale(.96); } }
+@keyframes bp-linie { from { transform: scaleX(0); } }
+@keyframes bp-punkt { from { opacity: 0; transform: scale(.2); } }
+@keyframes bp-steigt { from { transform: translate3d(0, 110%, 0); } }
+@keyframes bp-ein { from { opacity: 0; transform: translate3d(0, 14px, 0); } }
+@media (prefers-reduced-motion: reduce) {
+  html .fg .bp, html .fg .bp * { animation: none !important; transition: none !important; }
+  html .fg .bp[data-an], html .fg .bp[data-an] :is(.bp-linie, .bp-ziffer > i, .bp-ziffer > b > span, .bp-satz, .bp-liste > div, .bp-fuss) { opacity: 1; transform: none; }
+}
+@media print {
+  html .fg .bp { background: #fff !important; box-shadow: none !important; border: 1px solid #c9d3e3; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+  html .fg .bp, html .fg .bp[data-an] :is(.bp-linie, .bp-ziffer > i, .bp-ziffer > b > span, .bp-satz, .bp-liste > div, .bp-fuss) { opacity: 1 !important; transform: none !important; animation: none !important; }
+  /* A6: Weiche Schatten von Lichtlinie und Punkten kämen im PDF als hellblaue Blöcke über den Zahlen heraus. */
+  html .fg .bp-linie, html .fg .bp-ziffer > i, html .fg .bp-ziffer > i::after { box-shadow: none !important; }
+}
+@media (forced-colors: active) {
+  html .fg .bp { border: 1px solid CanvasText; }
+  html .fg .bp-linie, html .fg .bp-ziffer > i { forced-color-adjust: none; background: CanvasText; box-shadow: none; }
+}
+
+/* ═══ 6 · DIE TEAM-LEISTE IN DER GESPRÄCHSKARTE (TeamLeiste.tsx, GespraechKarte.tsx) ════════════════════════
+   Die Karte ist der Container: breit stehen Satz und Knopf links, die Menschen rechts hinter einer Haarlinie; schmal untereinander. */
+html .fg.fg .fd-gespraech-karte.tl-karte { container: tl / inline-size; display: flex; flex-wrap: wrap; align-items: stretch; justify-content: flex-start; gap: 0; }
+html .fg .tl-ruf { flex: 1 1 100%; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 18px 24px; min-width: 0; }
+html .fg .tl-ruf b { flex: 1 1 240px; }
+html .fg .tl-ruf b > span { display: inline-block; }
+html .fg .tl { flex: 1 1 100%; min-width: 0; margin-top: 28px; padding-top: 24px; border-top: 1px solid rgba(18, 40, 74, .1); }
+html .fg .tl .tl-titel { margin: 0; font: 300 19px/1.35 var(--ue-schrift); letter-spacing: -.012em; color: var(--g-tinte); text-wrap: balance; }
+html .fg .tl-reihe { display: grid; gap: 20px; margin: 22px 0 0; padding: 0; list-style: none; }
+html .fg .tl-mensch { display: grid; grid-template-columns: 64px minmax(0, 1fr); column-gap: 16px; align-items: center; margin: 0; padding: 0; }
+html .fg .tl-foto { --tx: .5; position: relative; grid-row: 1 / span 2; display: block; width: 64px; height: 64px; overflow: hidden; container-type: size; border-radius: 50%; background: #dfe9f8; box-shadow: 0 0 0 1px #fff, 0 0 0 4px rgba(255, 255, 255, .66), 0 0 0 5px rgba(40, 141, 250, .14), 0 14px 26px -14px rgba(18, 40, 74, .5); }
+html .fg .tl-foto:not([data-wer="justin"]) { --ty: .46; --th: .74; }
+html .fg .tl-foto[data-wer="justin"] { --tx: .6; } /* randlose Nahaufnahme: im Quadrat bleibt kein Spielraum zum Schieben */
+html .fg .tl-wer { grid-column: 2; min-width: 0; }
+html .fg .tl-name { display: block; font: 400 15.5px/1.3 var(--ue-schrift); letter-spacing: -.005em; color: var(--g-tinte); }
+html .fg .tl-rolle { display: block; margin-top: 3px; font: 400 13px/1.45 var(--ue-schrift); color: var(--g-leise); }
+html .fg .tl-rolle > span { display: block; }
+html .fg .tl-rolle i { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: pre; }
+html .fg .tl-ki { grid-column: 2; grid-row: 2; align-self: start; margin-top: 2px; font: 400 12px/1.4 var(--ue-schrift); color: var(--g-text); }
+
+/* Ab hier passen drei nebeneinander: Porträt oben, der KI-Hinweis steht rechts am Bild wie eine Beschriftung. */
+@container tl (min-width: 560px) {
+  html .fg .tl-reihe { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; }
+  html .fg .tl-mensch { grid-template-columns: 72px minmax(0, 1fr); column-gap: 14px; grid-template-rows: 72px auto; align-content: start; }
+  html .fg .tl-foto { grid-row: 1; width: 72px; height: 72px; }
+  html .fg .tl-wer { grid-column: 1 / -1; grid-row: 2; padding-top: 14px; }
+  html .fg .tl-ki { position: relative; grid-column: 2; grid-row: 1; align-self: center; margin: 0; padding-left: 16px; max-width: 8.4em; text-wrap: balance; }
+  html .fg .tl-ki::before { content: ""; position: absolute; left: -6px; top: 50%; width: 15px; height: 1px; background: rgba(29, 78, 216, .36); } /* der feine Strich zum Bild */
+}
+@container tl (min-width: 860px) {
+  html .fg .tl-ruf { flex: 0 1 37%; flex-direction: column; align-items: flex-start; justify-content: center; gap: 22px; padding-right: clamp(24px, 3.4cqw, 44px); }
+  html .fg.fg.fd.kino .fd-gespraech-karte .tl-ruf b { flex: none; font-size: clamp(1.4rem, 2.5cqw, 1.7rem); line-height: 1.28; letter-spacing: -.02em; }
+  html .fg .tl { flex: 1 1 0; margin: 0; padding: 4px 0 4px clamp(26px, 3.8cqw, 48px); border-top: 0; border-left: 1px solid rgba(18, 40, 74, .1); }
+}

@@ -1,0 +1,622 @@
+/* ═══════════════════════════════════════════════════════════════════════════
+   FIAON GLOBAL — DIE AUFTAKTE DER UNTERSEITEN: WEGE UND DINGE (E-542 Bau-3, A3, 03.12.2026)
+
+   Stile zu components/site/global/auftakt/gegenstaende/Wege.tsx (Teile in wege/): Bahn (Bogen, Treppe, Prüfliste), Ebenen,
+   Pflichtenring, Geschäftskonto, Firmenkarte, Adress-Marke.
+
+   Maß: Jeder Gegenstand ist ein Container; --e = 1/46 seiner Breite (bei 460 px also 10 px). Alles ist in --e gebaut, nur Schrift
+   hat eine Untergrenze (10,5 px). So sieht ein Gegenstand bei 260 und bei 520 px gleich aus.
+   Bewegung: Der Grundzustand ist das fertige Bild. Die Einfahrt hängt an html .at[data-at="1"] und beginnt bei --at-g; --at-w-s
+   staucht alle Zeiten in der Kurzfassung. Bewegt werden nur transform und opacity; Glas blendet sich selbst ein (E-346).
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+/* ── 0 · Gemeinsam ─────────────────────────────────────────────────────────── */
+:where(.at-g-bahn, .at-g-ebenen, .at-g-ring, .at-g-konto, .at-g-firmenkarte, .at-g-marke, .at-g-dreiwege) { width: 100%; }
+:is(.at-g-bahn, .at-g-ebenen, .at-g-ring, .at-g-konto, .at-g-firmenkarte, .at-g-marke, .at-g-dreiwege) {
+  --at-w-ab: var(--at-g, 1.9s);
+  --at-w-s: 1;
+  --at-w-aus: var(--at-aus, cubic-bezier(.16, 1, .3, 1));
+  --at-w-tinte: var(--g-tinte, #0c1a2e);
+  --at-w-feldfarbe: #12284a;
+  --at-w-leise: var(--g-leise, #5b6576);
+  --at-w-blau: var(--g-handlung, #1d4ed8);
+  position: relative; display: block; container-type: inline-size;
+}
+/* Am Rechner hängt die Höhe des Platzes am Fenster (styles/global-auftakt.css: clamp(350px, 53vh, 500px)) — ein hoher Gegenstand wird
+   dort schmaler, statt oben und unten herauszuragen. --at-w-hoehe setzt jeder Gegenstand selbst (Höhe in 1/46 seiner Breite). */
+@media (min-width: 1021px) {
+  :is(.at-g-bahn, .at-g-ebenen, .at-g-ring, .at-g-konto, .at-g-firmenkarte, .at-g-marke, .at-g-dreiwege) { max-width: calc(clamp(350px, 53vh, 500px) * 46 / var(--at-w-hoehe, 46)); margin-inline: auto; }
+}
+html .at[data-at-kurz] :is(.at-g-bahn, .at-g-ebenen, .at-g-ring, .at-g-konto, .at-g-firmenkarte, .at-g-marke, .at-g-dreiwege) { --at-w-s: .62; }
+.at-w-feld {
+  --e: calc(100cqi / 46); --sy: 1; --ev: calc(var(--e) * var(--sy));
+  position: relative; height: calc(var(--ev) * var(--hoch)); text-align: left;
+  color: var(--at-w-tinte); line-height: normal; font-style: normal;
+  -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale;
+}
+.at-w-feld, .at-w-feld *, .at-w-feld *::before, .at-w-feld *::after { box-sizing: border-box; }
+.at-w-feld :is(i, em, small, b) { font-style: normal; }
+.at-w-feld :is(p, dl, dt, dd) { margin: 0; padding: 0; }
+/* Schrift, die frei über der Karte steht (nicht auf Glas), bekommt denselben Lichthof wie die Namen der Karte (A1, --at-halo). */
+:is(.at-w-treppe, .at-g-ebenen, .at-w-bogen) .at-w-titel, .at-w-zeile {
+  text-shadow: 0 0 2px var(--at-halo, #f3f7fe), 0 0 4px var(--at-halo, #f3f7fe), 0 0 7px var(--at-halo, #f3f7fe), 0 0 11px var(--at-halo, #f3f7fe);
+}
+.at-w-rahmen { position: absolute; inset: calc(var(--e) * .95); border: 1px solid rgba(40, 141, 250, .2); border-radius: calc(var(--e) * 1.2); pointer-events: none; }
+.at-w-rahmen::after { content: ""; position: absolute; inset: calc(var(--e) * .36); border: 1px solid rgba(40, 141, 250, .09); border-radius: calc(var(--e) * .9); }
+.at-w-glanz { position: absolute; inset: 0; border-radius: inherit; overflow: hidden; pointer-events: none; }
+.at-w-glanz::before {
+  content: ""; position: absolute; top: -20%; bottom: -20%; left: -60%; width: 45%; transform: translate3d(-40%, 0, 0) skewX(-14deg);
+  background: linear-gradient(100deg, rgba(255, 255, 255, 0) 0%, rgba(255, 255, 255, .8) 46%, rgba(255, 255, 255, 0) 100%);
+}
+/* Eine Perle: kleine Glaslinse mit blauem Licht darin */
+.at-w-perle {
+  --p: calc(var(--e) * 1.7);
+  position: absolute; left: calc(var(--p) * -.5); top: calc(var(--p) * -.5); width: var(--p); height: var(--p); border-radius: 50%;
+  background:
+    radial-gradient(circle at 50% 54%, rgba(40, 141, 250, .95) 0 14%, rgba(40, 141, 250, .5) 26%, rgba(40, 141, 250, 0) 46%),
+    radial-gradient(circle at 36% 28%, #fff 0 10%, rgba(255, 255, 255, .92) 20%, rgba(222, 236, 255, .9) 48%, rgba(140, 192, 255, .9) 82%, rgba(90, 150, 245, .95) 100%);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .9), inset 0 -.2em .3em rgba(29, 78, 216, .28), 0 0 0 .5px rgba(29, 78, 216, .45), 0 calc(var(--e) * .9) calc(var(--e) * 1.2) calc(var(--e) * -.4) rgba(29, 78, 216, .55);
+}
+/* Das Licht an der Spitze des Fadens — wie auf der Startseite */
+.at-w-funke {
+  position: absolute; left: -11px; top: -11px; width: 22px; height: 22px; border-radius: 50%; opacity: 0; pointer-events: none;
+  background: radial-gradient(circle, #fff 0 1.6px, rgba(255, 255, 255, .9) 2.6px, rgba(40, 141, 250, .62) 4.4px, rgba(40, 141, 250, .2) 7px, rgba(40, 141, 250, 0) 11px);
+}
+/* Verdeckte Ziffern: kleine Linsen im Glas */
+.at-w-ziffern { display: flex; gap: max(calc(var(--e) * .95), 5px); }
+.at-w-ziffern > span { display: flex; gap: max(calc(var(--e) * .34), 2px); }
+.at-w-ziffern i {
+  display: block; width: max(calc(var(--e) * .86), 5px); height: max(calc(var(--e) * .86), 5px); border-radius: 50%;
+  background: radial-gradient(circle at 36% 30%, #fff 0%, rgba(255, 255, 255, .72) 26%, rgba(40, 141, 250, .22) 66%, rgba(29, 78, 216, .36) 100%);
+  box-shadow: 0 0 0 .6px rgba(29, 78, 216, .46), 0 calc(var(--e) * .12) calc(var(--e) * .24) rgba(29, 78, 216, .18);
+}
+
+/* ── 1 · Bahn: der Reiseweg (A6, 04.12.2026 — vorher eine Glaslinse mit Stationen am Rand) ─────────────────────────────────
+   Der Faden schwingt durch die Mitte nach unten, die Stationen sind Lichter auf ihm, die Titel stehen dünn abwechselnd links und rechts.
+   Keine Glasfläche hinter der Schrift: Sie steht frei auf der Karte, mit demselben Lichthof wie die Namen der Karte. */
+/* Der Faden hinter zwei gegenläufigen Vorhängen: Der äußere gibt frei, der innere hält das Bild fest — nur transform. */
+.at-w-vorhang { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+.at-w-vorhang > div { position: absolute; inset: 0; }
+.at-w-faden { display: block; width: 100%; height: 100%; }
+.at-w-faden .hof { fill: none; stroke-width: 9; stroke-opacity: .1; stroke-linecap: round; }
+.at-w-faden .mitte { fill: none; stroke-width: 3.4; stroke-opacity: .22; stroke-linecap: round; }
+
+.at-w-station { position: absolute; width: 0; height: 0; left: calc(var(--e) * var(--x)); top: calc(var(--ev) * var(--y)); }
+/* Lange Komposita („Lieferantenkonten“) dürfen am schmalsten Handy trennen — nur Wörter ab zwölf Zeichen, nie kurze. */
+.at-w-titel { font-weight: 300; font-size: max(calc(var(--e) * 1.6), 11px); line-height: 1.2; letter-spacing: -.004em; text-wrap: balance; -webkit-hyphens: auto; hyphens: auto; hyphenate-limit-chars: 12 5 5; }
+.at-w-bogen .at-w-perle { --p: calc(var(--e) * 1.55); }
+.at-w-bogen .at-w-titel { position: absolute; top: 0; transform: translateY(-50%); width: max-content; max-width: calc(var(--e) * var(--b)); }
+.at-w-bogen [data-seite="rechts"] .at-w-titel { left: calc(var(--e) * 2.6); }
+.at-w-bogen [data-seite="links"] .at-w-titel { right: calc(var(--e) * 2.6); text-align: right; }
+.at-w-bogen:is([data-n="7"], [data-n="8"], [data-n="9"], [data-n="10"]) .at-w-titel { font-size: max(calc(var(--e) * 1.46), 11px); line-height: 1.18; }
+/* Der Landepunkt am Ende des Fadens — dort hängt das Lot der Karte (data-at-fuss). */
+.at-w-landung { position: absolute; left: calc(var(--e) * var(--x)); top: calc(var(--ev) * var(--y)); width: 44px; height: 10px; margin: -5px 0 0 -22px; }
+/* Die Fläche ist 44 px breit (die Karte setzt den Landepunkt 22 px nach innen) — sichtbar ist nur der Punkt in ihrer Mitte. */
+.at-w-landung::before {
+  content: ""; position: absolute; left: 17px; top: 0; width: 10px; height: 10px; border-radius: 50%;
+  background: #288dfa; box-shadow: 0 0 0 3px #fff, 0 0 0 8px rgba(40, 141, 250, .2), 0 4px 10px 2px rgba(29, 78, 216, .32);
+}
+
+.at-w-ziel { position: absolute; left: calc(var(--e) * var(--x)); top: calc(var(--ev) * var(--y)); width: 0; height: 0; }
+.at-w-miniurkunde {
+  position: relative; width: calc(var(--e) * 16); height: calc(var(--e) * 10.6); border-radius: calc(var(--e) * .9);
+  background: linear-gradient(152deg, rgba(255, 255, 255, .95), rgba(243, 248, 255, .86) 46%, rgba(224, 237, 255, .8));
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 255, 255, .96), inset 0 calc(var(--e) * -1.4) calc(var(--e) * 2.2) calc(var(--e) * -1.8) rgba(29, 78, 216, .3),
+    0 calc(var(--e) * 3) calc(var(--e) * 5) calc(var(--e) * -2.4) rgba(29, 78, 216, .5), 0 calc(var(--e) * 1) calc(var(--e) * 2) calc(var(--e) * -1.2) rgba(18, 40, 74, .3);
+}
+.at-w-ziel > .at-w-miniurkunde { transform: translateX(-50%); }
+.at-w-miniurkunde .at-w-rahmen { inset: calc(var(--e) * .5); border-radius: calc(var(--e) * .55); border-color: rgba(40, 141, 250, .24); }
+.at-w-miniurkunde .at-w-rahmen::after { display: none; }
+.at-w-miniurkunde > span { position: absolute; left: calc(var(--e) * 1.35); top: calc(var(--e) * 1.6); font-weight: 400; font-size: max(calc(var(--e) * 1.08), 10.5px); letter-spacing: .06em; white-space: nowrap; line-height: 1; }
+.at-w-miniurkunde svg { position: absolute; right: calc(var(--e) * 1.2); bottom: calc(var(--e) * 1.1); width: calc(var(--e) * 4.2); height: calc(var(--e) * 4.2); }
+/* Die drei Menschen am Ende: Justin vorn in der Mitte, der KI-Hinweis direkt unter seinem Bild, darunter die Zeile. */
+.at-w-gesichter { position: absolute; left: 0; top: 0; transform: translateX(-50%); display: grid; justify-items: center; width: max-content; }
+.at-w-reihe { display: flex; align-items: flex-start; margin: 0; padding: 0 calc(var(--e) * 1.2); list-style: none; }
+.at-w-mensch { position: relative; margin: calc(var(--e) * .9) calc(var(--e) * -1.05) 0; padding: 0; }
+.at-w-mensch[data-wer="justin"] { z-index: 2; margin-top: 0; }
+.at-w-foto {
+  position: relative; display: block; width: calc(var(--e) * 7.4); height: calc(var(--e) * 7.4); overflow: hidden; container-type: size; border-radius: 50%; background: #dfe9f8;
+  box-shadow: 0 0 0 2px #fff, 0 0 0 3px rgba(40, 141, 250, .22), 0 calc(var(--e) * 1.6) calc(var(--e) * 2.6) calc(var(--e) * -1.2) rgba(18, 40, 74, .45);
+}
+.at-w-mensch[data-wer="justin"] .at-w-foto { width: calc(var(--e) * 9.2); height: calc(var(--e) * 9.2); }
+.at-w-foto[data-wer="justin"] { --tx: .6; }
+.at-w-foto:not([data-wer="justin"]) { --tx: .5; --ty: .46; --th: .74; }
+/* Art. 50 Abs. 4 KI-VO: direkt unter Justins Bild, gut lesbar (wie .at-mensch-ki, ≈ 9 : 1). */
+.at-w-ki { position: absolute; left: 50%; top: calc(100% + var(--e) * .55); transform: translateX(-50%); white-space: nowrap; font-weight: 400; font-size: max(calc(var(--e) * 1.02), 10.5px); line-height: 1.25; letter-spacing: .015em; color: #2c4166; }
+.at-w-zeile { margin-top: calc(var(--e) * 2.9); text-align: center; white-space: nowrap; font-weight: 400; font-size: max(calc(var(--e) * 1.3), 11px); line-height: 1.3; color: var(--at-w-tinte); }
+.at-w-gesichter :is(.at-w-ki, .at-w-zeile) { text-shadow: 0 0 2px var(--at-halo, #f3f7fe), 0 0 4px var(--at-halo, #f3f7fe), 0 0 7px var(--at-halo, #f3f7fe), 0 0 11px var(--at-halo, #f3f7fe); }
+.at-w-ziel > .at-w-karte { --kb: 19; transform: translateX(-50%) perspective(calc(var(--e) * 90)) rotateX(16deg) rotateY(-20deg) rotateZ(5deg); }
+.at-w-ziel[data-art="karte"] .at-w-kartenart, .at-w-ziel[data-art="karte"] .at-w-ziffern { display: none; }
+.at-w-bogen[data-gross] .at-w-ziel > .at-w-karte { --kb: 22.6; }
+.at-w-bogen[data-gross] .at-w-ziel .at-w-ziffern { display: flex; }
+/* Die kleine Karte als Ziel trägt den Namen nur, wo er auf ihr Platz hat. */
+@container (max-width: 399.98px) { .at-w-bogen:not([data-gross]) .at-w-ziel .at-w-kartenname, .at-w-oben .at-w-kartenname { display: none; } }
+@container (max-width: 399.98px) {
+  .at-w-miniurkunde > span { display: none; }
+  .at-w-ziel .at-w-miniurkunde svg { right: 50%; bottom: 50%; transform: translate(50%, 50%); width: calc(var(--e) * 5.6); height: calc(var(--e) * 5.6); }
+}
+@container (max-width: 279.98px) { .at-w-bogen[data-gross] .at-w-ziel .at-w-kartenname { display: none; } }
+
+/* ── 2 · Bahn: die Treppe ──────────────────────────────────────────────────── */
+/* Eine Scheibe ist liegendes Glas: Oberseite, heller Rand, darunter die Dicke in zwei Blautönen und ein weicher Schatten. */
+.at-w-scheibe {
+  --b: calc(11.2 * var(--g)); --h: calc(3.1 * var(--g));
+  position: absolute; left: calc(var(--e) * (var(--x) - var(--b) / 2)); top: calc(var(--e) * (var(--y) - var(--h) / 2 + .72)); width: calc(var(--e) * var(--b)); height: calc(var(--e) * var(--h)); border-radius: 50%;
+  background: radial-gradient(60% 70% at 40% 26%, #fff 0%, rgba(250, 252, 255, .94) 46%, rgba(218, 232, 255, .9) 100%);
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 255, 255, .98), 0 calc(var(--e) * .2) 0 rgba(255, 255, 255, .95), 0 calc(var(--e) * .46) 0 rgba(196, 218, 255, .95), 0 calc(var(--e) * .74) 0 rgba(152, 190, 251, .9),
+    0 calc(var(--e) * 2.8) calc(var(--e) * 3) calc(var(--e) * -.6) rgba(29, 78, 216, .34);
+}
+.at-w-scheibe::after { content: ""; position: absolute; inset: 11% 7% 13%; border-radius: 50%; border: 1px solid rgba(40, 141, 250, .26); }
+.at-w-treppe .at-w-perle { --p: calc(var(--e) * 1.9 * var(--g)); }
+.at-w-treppe .at-w-titel { position: absolute; left: calc(var(--e) * (1 + 5.6 * var(--g))); top: calc(var(--e) * .5); transform: translateY(-50%); width: max-content; max-width: calc(var(--e) * var(--b)); }
+.at-w-treppe [data-seite="links"] .at-w-titel { left: auto; right: calc(var(--e) * (1 + 5.6 * var(--g))); text-align: right; }
+.at-w-oben { position: absolute; left: calc(var(--e) * var(--x)); top: calc(var(--e) * var(--y)); width: 0; height: 0; }
+.at-w-oben > :first-child { position: absolute; right: calc(var(--e) * -6.4); bottom: calc(var(--e) * 2.8); }
+.at-w-oben > .at-w-karte { --kb: 17; transform: perspective(calc(var(--e) * 90)) rotateX(16deg) rotateY(-20deg) rotateZ(5deg); }
+.at-w-oben .at-w-kartenart, .at-w-oben .at-w-ziffern { display: none; }
+.at-w-oben .at-w-lot { position: absolute; left: -.5px; bottom: calc(var(--e) * 1); height: calc(var(--e) * 1.7); }
+
+/* ── 3 · Bahn: die Prüfliste ───────────────────────────────────────────────── */
+.at-w-liste { height: auto; padding: 0 calc(var(--e) * 1.5) calc(var(--e) * 1.5) 0; }
+.at-w-blatt {
+  border-radius: calc(var(--e) * 1.85);
+  background: linear-gradient(152deg, rgba(255, 255, 255, .92) 0%, rgba(244, 249, 255, .76) 46%, rgba(226, 238, 255, .68) 100%);
+  border: 1px solid rgba(255, 255, 255, .96);
+  box-shadow:
+    inset 0 1px 0 #fff, inset 0 0 0 1px rgba(255, 255, 255, .35), inset 0 calc(var(--e) * -2.2) calc(var(--e) * 3.4) calc(var(--e) * -2.6) rgba(29, 78, 216, .28),
+    0 calc(var(--e) * 4.4) calc(var(--e) * 8) calc(var(--e) * -4) rgba(29, 78, 216, .45), 0 calc(var(--e) * 1.8) calc(var(--e) * 3.4) calc(var(--e) * -2.2) rgba(18, 40, 74, .3);
+}
+.at-w-liste .hinten { position: absolute; inset: calc(var(--e) * 1.5) 0 0 calc(var(--e) * 1.5); background: linear-gradient(152deg, rgba(255, 255, 255, .7), rgba(219, 233, 255, .6)); }
+.at-w-liste .vorn { position: relative; display: grid; padding: calc(var(--e) * 2.7) calc(var(--e) * 2.9) calc(var(--e) * 2.7) calc(var(--e) * 3); }
+/* --l = Achse der Kreise: Dort hängt die Schnur, dort läuft das Licht hinunter. */
+.at-w-punkt { --l: 1.5; position: relative; display: flex; align-items: center; min-height: calc(var(--e) * 4.7); padding: calc(var(--e) * .6) 0 calc(var(--e) * .6) calc(var(--e) * 4.5); }
+.at-w-punkt + .at-w-punkt::before { content: ""; position: absolute; left: calc(var(--e) * 4.5); right: 0; top: 0; height: 1px; background: linear-gradient(90deg, rgba(18, 40, 74, .12), rgba(18, 40, 74, .02)); }
+.at-w-punkt:not(:last-child) .at-w-schnur { position: absolute; left: calc(var(--e) * var(--l) - .5px); top: 50%; height: 100%; width: 1px; background: rgba(40, 141, 250, .34); }
+.at-w-ring {
+  position: absolute; left: calc(var(--e) * (var(--l) - 1.15)); top: 50%; width: calc(var(--e) * 2.3); height: calc(var(--e) * 2.3); margin-top: calc(var(--e) * -1.15); border-radius: 50%;
+  background: radial-gradient(circle at 36% 28%, #fff 0 26%, rgba(246, 250, 255, .98) 60%, rgba(216, 231, 255, .98) 100%);
+  box-shadow: 0 0 0 .6px rgba(40, 141, 250, .5), inset 0 0 0 1px #fff, 0 calc(var(--e) * .6) calc(var(--e) * .9) calc(var(--e) * -.4) rgba(29, 78, 216, .34);
+}
+/* Der Haken: wie mit der Feder gezogen, größer als der Kreis. Der Vorhang gibt ihn von links frei. */
+.at-w-haken { position: absolute; left: calc(var(--e) * (var(--l) - 1.1)); top: 50%; width: calc(var(--e) * 3.3); height: calc(var(--e) * 2.86); margin-top: calc(var(--e) * -1.9); overflow: hidden; }
+.at-w-haken > span { position: absolute; inset: 0; overflow: hidden; }
+.at-w-haken svg { display: block; width: 100%; height: 100%; }
+.at-w-haken path { fill: none; stroke: #1d4ed8; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+.at-w-liste .at-w-funke { left: calc(var(--e) * 1.5 - 11px); top: calc(50% - 11px); }
+.at-w-liste .at-w-titel { font-size: max(calc(var(--e) * 1.5), 11px); }
+.at-w-liste[data-eng] .at-w-punkt { min-height: calc(var(--e) * 4.1); }
+
+/* ── 4 · Ebenen: Glasplatten übereinander (A6, 04.12.2026 — vorher isometrische Rauten mit Hinweislinien) ─────────────────────────
+   Dicke Glasplatten, frontal: Man sieht die Kante (hell oben, glasblau unten — so bricht dickes Glas das Licht) und darüber die Oberseite,
+   die nach hinten flieht. Das Fundament unten und am breitesten. Der Titel ist in die Kante graviert wie die Etiketten der Urkunde. */
+.at-w-ebene {
+  --w: calc(40 - var(--i) * 4);
+  position: absolute; left: calc(var(--e) * (23 - var(--w) / 2)); width: calc(var(--e) * var(--w));
+  bottom: calc(var(--e) * (3.4 + var(--i) * 8.4)); height: calc(var(--e) * 3.9);
+  display: flex; align-items: center; gap: calc(var(--e) * 1.2); padding: 0 calc(var(--e) * 2.2); border-radius: calc(var(--e) * .7);
+  background: linear-gradient(180deg, #fff 0%, rgba(235, 243, 255, .97) 38%, rgba(196, 220, 255, .95) 78%, rgba(160, 198, 252, .95) 100%);
+  box-shadow:
+    inset 0 1px 0 #fff, inset 0 -1px 0 rgba(120, 170, 248, .55), 0 0 0 .6px rgba(29, 78, 216, .2),
+    0 calc(var(--e) * 2.6) calc(var(--e) * 3) calc(var(--e) * -1.2) rgba(29, 78, 216, .34);
+}
+/* Die Oberseite: eine Glasfläche, die nach hinten flieht (perspektivisch, schmaler hinten). */
+.at-w-ebene::before {
+  content: ""; position: absolute; left: 0; right: 0; bottom: calc(100% - 1px); height: calc(var(--e) * 5.6);
+  transform-origin: 50% 100%; transform: perspective(calc(var(--e) * 46)) rotateX(62deg);
+  border-radius: calc(var(--e) * 1.1) calc(var(--e) * 1.1) 0 0;
+  background: linear-gradient(0deg, rgba(255, 255, 255, .97) 0%, rgba(244, 249, 255, .9) 40%, rgba(226, 238, 255, .62) 100%);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .95), inset 0 0 0 calc(var(--e) * .7) rgba(255, 255, 255, .3);
+}
+.at-w-ebene[data-oben]::before { box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .95), inset 0 0 0 calc(var(--e) * .7) rgba(255, 255, 255, .3), inset 0 0 calc(var(--e) * 3) rgba(40, 141, 250, .22); }
+.at-w-ebene .at-w-rahmen { display: none; }
+.at-w-ebene small { flex: none; font-weight: 500; font-size: max(calc(var(--e) * 1.02), 10.5px); line-height: 1; letter-spacing: .16em; text-transform: uppercase; white-space: nowrap; color: var(--at-w-blau); }
+.at-g-ebenen .at-w-titel { position: relative; min-width: 0; font-weight: 500; font-size: max(calc(var(--e) * 1.12), 10.5px); line-height: 1; letter-spacing: .15em; text-transform: uppercase; white-space: nowrap; color: var(--at-w-feldfarbe); text-shadow: 0 1px 0 rgba(255, 255, 255, .7); }
+.at-w-ebene .at-w-glanz { border-radius: inherit; }
+@container (max-width: 329.98px) { .at-g-ebenen .at-w-titel, .at-w-ebene small { letter-spacing: .1em; } .at-w-ebene { gap: calc(var(--e) * .9); padding: 0 calc(var(--e) * 1.6); } }
+
+/* ── 5 · Pflichtenring ─────────────────────────────────────────────────────── */
+.at-g-ring .at-w-feld { --hoch: 45.4; }
+.at-w-werk { position: absolute; inset: 0; --mx: 23; --my: 22.6; --ra: 21.4; }
+.at-w-werk > :is(.at-w-schatten, .at-w-glasblatt, .at-w-reif, .at-w-komet) { position: absolute; border-radius: 50%; left: calc(var(--e) * (var(--mx) - var(--ra))); top: calc(var(--e) * (var(--my) - var(--ra))); width: calc(var(--e) * 2 * var(--ra)); height: calc(var(--e) * 2 * var(--ra)); }
+.at-w-schatten { box-shadow: 0 calc(var(--e) * 5) calc(var(--e) * 8) calc(var(--e) * -4) rgba(29, 78, 216, .5), 0 calc(var(--e) * 2) calc(var(--e) * 3.4) calc(var(--e) * -2.2) rgba(18, 40, 74, .32); }
+.at-w-glasblatt { background: radial-gradient(circle at 60% 36%, rgba(255, 255, 255, .95) 0 30%, rgba(249, 252, 255, .86) 60%, rgba(236, 244, 255, .8) 100%); }
+/* Der Reif: Glas mit umlaufenden Lichtern (Kegelverlauf), innen und außen eine helle Kante. Die Mitte ist ausgespart. */
+.at-w-reif {
+  background: conic-gradient(from 300deg, #ffffff 0deg, #eaf2ff 34deg, #cfe1ff 78deg, #eef5ff 112deg, #ffffff 150deg, #dbe8ff 196deg, #c2d9ff 232deg, #eaf3ff 284deg, #ffffff 360deg);
+  -webkit-mask: radial-gradient(closest-side, transparent calc(79% - .5px), #000 79%); mask: radial-gradient(closest-side, transparent calc(79% - .5px), #000 79%);
+}
+.at-w-reif::before { content: ""; position: absolute; inset: 0; border-radius: 50%; background: radial-gradient(closest-side, rgba(29, 78, 216, .34) 79%, rgba(29, 78, 216, 0) 82.5%, rgba(255, 255, 255, 0) 88%, rgba(255, 255, 255, .85) 97%, rgba(160, 196, 255, .9) 100%); }
+.at-w-reif::after { content: ""; position: absolute; inset: 0; border-radius: 50%; border: 1px solid rgba(255, 255, 255, .98); }
+.at-w-teilung { position: absolute; inset: 0; width: 100%; height: auto; overflow: visible; }
+.at-w-teilung .haar { fill: none; stroke: rgba(40, 141, 250, .26); stroke-width: 1; }
+.at-w-teilung .zart { stroke: rgba(40, 141, 250, .12); }
+.at-w-teilung .monat { stroke: rgba(18, 40, 74, .5); stroke-width: 1; }
+.at-w-teilung .woche { stroke: rgba(18, 40, 74, .26); stroke-width: .8; }
+.at-w-teilung .fenster { fill: none; stroke: #288dfa; stroke-width: 2.4; stroke-linecap: round; filter: drop-shadow(0 0 4px rgba(40, 141, 250, .5)); }
+.at-w-monat { position: absolute; left: calc(var(--e) * var(--mx)); top: calc(var(--e) * var(--my)); width: 0; height: 0; display: grid; place-items: center; white-space: nowrap; transform: rotate(var(--a)) translateY(calc(var(--e) * -18.9)) rotate(var(--k)); font-weight: 500; font-size: max(calc(var(--e) * 1.06), 10.5px); letter-spacing: .12em; text-transform: uppercase; color: rgba(18, 40, 74, .72); line-height: 1; }
+.at-w-komet {
+  background: conic-gradient(from 0deg, rgba(40, 141, 250, 0) 0deg, rgba(40, 141, 250, 0) 262deg, rgba(40, 141, 250, .5) 340deg, #1d4ed8 357deg, #fff 360deg); opacity: 0;
+  -webkit-mask: radial-gradient(closest-side, transparent 97.6%, #000 98.2%); mask: radial-gradient(closest-side, transparent 97.6%, #000 98.2%);
+}
+.at-w-termin { position: absolute; left: calc(var(--e) * var(--mx)); top: calc(var(--e) * var(--my)); width: 0; height: 0; transform: rotate(var(--a)) translateY(calc(var(--e) * -1 * var(--ra))); }
+.at-w-termin::before { content: ""; position: absolute; left: -5px; top: -5px; width: 10px; height: 10px; border-radius: 50%; background: #288dfa; box-shadow: 0 0 0 3px #fff, 0 0 0 8px rgba(40, 141, 250, .2), 0 6px 12px 2px rgba(29, 78, 216, .4); }
+.at-w-zifferblatt { position: absolute; left: calc(var(--e) * 8.4); right: calc(var(--e) * 8.4); top: calc(var(--e) * 8); height: calc(var(--e) * 29.2); display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
+.at-w-zifferblatt small { display: block; font-weight: 500; font-size: max(calc(var(--e) * 1.06), 10.5px); letter-spacing: .16em; text-transform: uppercase; color: var(--at-w-blau); line-height: 1.2; }
+.at-w-zifferblatt .haupt b { display: block; margin-top: calc(var(--e) * .5); font-weight: 200; font-size: calc(var(--e) * 4.6); line-height: 1; letter-spacing: -.035em; white-space: nowrap; }
+.at-w-zifferblatt .haupt span { display: block; max-width: calc(var(--e) * 21); margin: calc(var(--e) * .8) auto 0; font-weight: 400; font-size: max(calc(var(--e) * 1.18), 10.5px); line-height: 1.3; color: var(--at-w-leise); text-wrap: balance; }
+.at-w-zifferblatt dl { width: calc(var(--e) * 24.6); margin: calc(var(--e) * 1.5) 0 0; }
+.at-w-zifferblatt dl > div { display: flex; justify-content: space-between; gap: calc(var(--e) * 1); padding: calc(var(--e) * .62) 0; border-top: 1px solid rgba(18, 40, 74, .1); font-size: max(calc(var(--e) * 1.28), 10.5px); line-height: 1.25; }
+.at-w-zifferblatt dt { font-weight: 400; color: var(--at-w-leise); }
+.at-w-zifferblatt dd { font-weight: 400; color: var(--at-w-tinte); white-space: nowrap; }
+.at-w-zifferblatt .zweite { margin-top: calc(var(--e) * 1.7); padding-top: calc(var(--e) * 1.7); border-top: 1px solid rgba(18, 40, 74, .1); width: calc(var(--e) * 23); }
+.at-w-zifferblatt .zweite b { display: block; margin-top: calc(var(--e) * .5); font-weight: 300; font-size: max(calc(var(--e) * 2), 13px); line-height: 1.2; letter-spacing: -.012em; text-wrap: balance; }
+.at-w-zifferblatt .zweite b[data-lang] { font-weight: 400; font-size: max(calc(var(--e) * 1.36), 11px); line-height: 1.3; letter-spacing: 0; }
+.at-w-zifferblatt .agent { margin-top: calc(var(--e) * 1.5); }
+.at-w-zifferblatt .agent small { color: var(--at-w-leise); }
+/* Viel Text (Wyoming): alles rückt eine Spur zusammen, das große Datum wird kleiner. */
+.at-w-zifferblatt[data-voll] .haupt b { font-size: calc(var(--e) * 3.7); }
+.at-w-zifferblatt[data-voll] .zweite { margin-top: calc(var(--e) * 1.1); padding-top: calc(var(--e) * 1.1); }
+.at-w-zifferblatt[data-voll] .agent { margin-top: calc(var(--e) * 1); }
+.at-w-zifferblatt[data-voll] .zweite small { letter-spacing: .1em; }
+.at-w-zifferblatt .kurz { display: none; }
+/* Schmaler Ring (unter 330 px): nur das Wesentliche — Form 5472, der Termin des Staats in Kurzform. */
+@container (max-width: 329.98px) {
+  .at-w-zifferblatt .haupt span, .at-w-zifferblatt .agent { display: none; }
+  .at-w-zifferblatt .zweite b .lang { display: none; }
+  .at-w-zifferblatt .zweite b .kurz { display: inline; }
+  .at-w-zifferblatt .zweite b[data-lang] { font-weight: 300; font-size: max(calc(var(--e) * 2), 13px); line-height: 1.2; }
+  .at-w-zifferblatt .haupt b { font-size: calc(var(--e) * 4.6); }
+  .at-w-zifferblatt dl { width: calc(var(--e) * 27); }
+  .at-w-zifferblatt .zweite { width: calc(var(--e) * 25); }
+}
+.at-w-monatserster { position: absolute; left: calc(var(--e) * var(--mx)); top: calc(var(--e) * var(--my)); width: 0; height: 0; transform: rotate(var(--a)) translateY(calc(var(--e) * -1 * var(--ra))); }
+.at-w-monatserster::before { content: ""; position: absolute; left: -3.5px; top: -3.5px; width: 7px; height: 7px; border-radius: 50%; background: #fff; box-shadow: 0 0 0 1px rgba(29, 78, 216, .55), 0 2px 5px rgba(29, 78, 216, .3); }
+.at-w-zifferblatt .agent span { display: block; max-width: calc(var(--e) * 19.5); margin: calc(var(--e) * .4) auto 0; text-wrap: balance; font-weight: 400; font-size: max(calc(var(--e) * 1.18), 10.5px); line-height: 1.3; color: var(--at-w-tinte); }
+
+/* A6: eigene Zustände. „5472“ — nur die Meldung an die IRS, das Fenster bis Oktober leuchtet, der Oktober als leiser Punkt. */
+.at-w-termin[data-art="spaeter"]::before { width: 8px; height: 8px; left: -4px; top: -4px; background: #fff; box-shadow: 0 0 0 1.5px #288dfa, 0 0 0 6px rgba(40, 141, 250, .16); }
+.at-w-zifferblatt .meldung { margin-top: calc(var(--e) * 2.1); padding-top: calc(var(--e) * 1.7); border-top: 1px solid rgba(18, 40, 74, .1); width: calc(var(--e) * 21); }
+.at-w-zifferblatt .meldung span { display: block; font-weight: 400; font-size: max(calc(var(--e) * 1.3), 11px); line-height: 1.35; color: var(--at-w-tinte); text-wrap: balance; }
+/* „struktur“ — wer welches Formular wann: drei Zeilen, das Formular groß, der Termin darunter. */
+.at-w-zifferblatt[data-struktur] dl { width: calc(var(--e) * 25.6); margin-top: calc(var(--e) * 1.2); }
+.at-w-zifferblatt[data-struktur] dl > div { align-items: baseline; padding: calc(var(--e) * .95) 0; }
+.at-w-zifferblatt[data-struktur] dt { text-align: left; }
+.at-w-zifferblatt[data-struktur] dd { text-align: right; }
+.at-w-zifferblatt[data-struktur] dd b { display: block; font-weight: 400; color: var(--at-w-tinte); }
+.at-w-zifferblatt[data-struktur] dd span { display: block; margin-top: .15em; font-size: .92em; color: var(--at-w-leise); }
+@container (max-width: 329.98px) { .at-w-zifferblatt[data-struktur] dl { width: calc(var(--e) * 28.5); } .at-w-zifferblatt .meldung { width: calc(var(--e) * 25); } }
+
+/* ── 6 · Geschäftskonto ────────────────────────────────────────────────────── */
+.at-g-konto .at-w-feld { --hoch: 31.4; }
+.at-g-konto .at-w-blatt { position: absolute; left: 0; right: 0; bottom: 0; height: calc(var(--e) * 28.2); }
+.at-g-konto .b1 { transform: translateY(calc(var(--e) * -1.5)) scale(.95); transform-origin: 50% 0; background: linear-gradient(180deg, rgba(255, 255, 255, .95), rgba(226, 237, 255, .8) 20%, rgba(206, 224, 255, .7)); }
+.at-g-konto .b2 { transform: translateY(calc(var(--e) * -3)) scale(.9); transform-origin: 50% 0; background: linear-gradient(180deg, rgba(255, 255, 255, .9), rgba(214, 229, 255, .72) 20%, rgba(196, 217, 255, .6)); }
+.at-g-konto .vorn { overflow: hidden; -webkit-backdrop-filter: blur(14px) saturate(165%); backdrop-filter: blur(14px) saturate(165%); background: linear-gradient(152deg, rgba(255, 255, 255, .94) 0%, rgba(245, 249, 255, .84) 46%, rgba(226, 238, 255, .78) 100%); }
+.at-w-strom { position: absolute; inset: 0; overflow: hidden; }
+.at-w-strom svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.at-w-strom path { fill: none; stroke: #288dfa; stroke-width: 1; vector-effect: non-scaling-stroke; }
+.at-w-muendung { position: absolute; left: 92.2%; top: 52.5%; width: 8px; height: 8px; margin: -4px 0 0 -4px; border-radius: 50%; background: #288dfa; box-shadow: 0 0 0 2.5px #fff, 0 0 0 7px rgba(40, 141, 250, .16); }
+.at-w-kontokopf { position: absolute; left: calc(var(--e) * 3.2); right: calc(var(--e) * 3.2); top: calc(var(--e) * 2.9); display: flex; justify-content: space-between; align-items: baseline; font-weight: 500; font-size: max(calc(var(--e) * 1.08), 10.5px); letter-spacing: .16em; text-transform: uppercase; white-space: nowrap; color: var(--at-w-blau); line-height: 1.2; }
+.at-w-kontokopf em { color: var(--at-w-leise); }
+.at-w-kontoname { position: absolute; left: calc(var(--e) * 3.2); top: calc(var(--e) * 5.9); font-weight: 300; font-size: max(calc(var(--e) * 2.9), 12px); letter-spacing: .07em; white-space: nowrap; line-height: 1.15; }
+.at-w-kontofuss { position: absolute; left: calc(var(--e) * 3.2); right: calc(var(--e) * 3.2); bottom: calc(var(--e) * 2.9); display: flex; justify-content: space-between; align-items: flex-end; }
+/* Klein (im Stapel der Unterlagen bis 180 px): erst fällt die zweite Nummer weg, dann die Währung; die Sperrung wird enger. */
+@container (max-width: 329.98px) { .at-w-kontofuss p + p { display: none; } .at-w-kontoname { top: calc(var(--e) * 2.9 + 20px); } }
+@container (max-width: 239.98px) { .at-w-kontokopf em { display: none; } .at-w-kontokopf, .at-w-kontofuss small { letter-spacing: .1em; } }
+.at-w-kontofuss small { display: block; margin-bottom: calc(var(--e) * .9); font-weight: 500; font-size: max(calc(var(--e) * 1.02), 10.5px); letter-spacing: .14em; text-transform: uppercase; white-space: nowrap; color: var(--at-w-leise); line-height: 1.2; }
+
+/* ── 7 · Firmenkarte ───────────────────────────────────────────────────────── */
+/* --kb = Breite der Karte in --e. Alles auf der Karte hängt an ihr, darum stimmt sie groß und als kleines Ziel. */
+.at-g-firmenkarte .at-w-feld { --hoch: 34; }
+.at-w-karte { --k: calc(var(--e) * var(--kb)); position: relative; width: var(--k); height: calc(var(--k) / 1.586); transform-style: preserve-3d; }
+.at-g-firmenkarte .at-w-feld > .at-w-karte { --kb: 36.5; position: absolute; left: calc(var(--e) * 4.6); top: calc(var(--e) * 4.2); transform: perspective(calc(var(--e) * 120)) rotateX(20deg) rotateY(-24deg) rotateZ(7deg); }
+.at-w-karte > * { position: absolute; inset: 0; border-radius: calc(var(--k) * .052); }
+/* Die Dicke: zwei Scheiben hinter der Fläche — dunkler, je weiter hinten. */
+.at-w-kante { transform: translateZ(calc(var(--k) * -.02)); background: linear-gradient(120deg, #a9cbff, #6ea6fb 55%, #2f74ea); }
+.at-w-kante::before { content: ""; position: absolute; inset: 0; border-radius: inherit; transform: translateZ(1px); }
+.at-w-flaeche {
+  overflow: hidden;
+  background:
+    linear-gradient(104deg, rgba(255, 255, 255, 0) 30%, rgba(255, 255, 255, .5) 37%, rgba(255, 255, 255, .12) 44%, rgba(255, 255, 255, 0) 45%, rgba(255, 255, 255, 0) 52%, rgba(255, 255, 255, .3) 56%, rgba(255, 255, 255, 0) 62%),
+    radial-gradient(70% 90% at 8% 0%, rgba(255, 255, 255, .98), rgba(255, 255, 255, 0) 72%), radial-gradient(56% 76% at 100% 100%, rgba(29, 110, 240, .55), rgba(40, 141, 250, 0) 74%),
+    linear-gradient(128deg, #f6f9ff 0%, #e0ebff 36%, #bcd6ff 70%, #94beff 100%);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .96), inset 0 0 calc(var(--k) * .08) rgba(255, 255, 255, .55), 0 0 0 .6px rgba(29, 78, 216, .3);
+}
+.at-w-kartenart { position: absolute; left: calc(var(--k) * .07); top: calc(var(--k) * .066); font-weight: 500; font-size: max(calc(var(--k) * .0292), 10.5px); letter-spacing: .16em; text-transform: uppercase; color: var(--at-w-blau); white-space: nowrap; line-height: 1.2; }
+.at-w-chip { position: absolute; left: calc(var(--k) * .07); top: 31%; width: calc(var(--k) * .126); height: auto; }
+.at-w-chip rect { fill: rgba(255, 255, 255, .78); stroke: rgba(18, 40, 74, .36); stroke-width: 1; }
+.at-w-chip path { fill: none; stroke: rgba(18, 40, 74, .36); stroke-width: 1; }
+.at-w-karte .at-w-ziffern { position: absolute; left: calc(var(--k) * .07); top: 58%; gap: calc(var(--k) * .042); }
+.at-w-karte .at-w-ziffern > span { gap: calc(var(--k) * .0125); }
+.at-w-karte .at-w-ziffern i { width: calc(var(--k) * .028); height: calc(var(--k) * .028); }
+.at-w-kartenname { position: absolute; left: calc(var(--k) * .07); bottom: calc(var(--k) * .07); font-weight: 300; font-size: max(calc(var(--k) * .056), 10.5px); letter-spacing: .07em; white-space: nowrap; line-height: 1.2; }
+.at-w-kartenschatten { position: absolute; left: 8%; right: 6%; bottom: calc(var(--e) * .6); height: calc(var(--e) * 8); border-radius: 50%; background: radial-gradient(closest-side, rgba(29, 78, 216, .3), rgba(29, 78, 216, .13) 52%, rgba(29, 78, 216, 0)); }
+
+/* ── 8 · Adress-Marke: ein gläsernes Schild (A6, 04.12.2026 — vorher Isometrie-Klotz auf einem Straßenraster) ─────────────────────
+   Schrift der Urkunde: blaues Etikett, darunter der Ort, eine Haarlinie, der Name groß und dünn. Mit Telefon steht die Nummer verdeckt darunter. */
+.at-w-schild {
+  position: absolute; left: 50%; top: calc(var(--e) * .6); width: calc(var(--e) * 34); transform: translateX(-50%);
+  padding: calc(var(--e) * 2.7) calc(var(--e) * 3.1) calc(var(--e) * 2.9); border-radius: calc(var(--e) * 1.6); overflow: hidden;
+  background: linear-gradient(152deg, #fff 0%, rgba(247, 250, 255, .97) 46%, rgba(230, 240, 255, .95) 100%); border: 1px solid #fff;
+  box-shadow:
+    inset 0 calc(var(--e) * -1.4) calc(var(--e) * 2.2) calc(var(--e) * -1.8) rgba(29, 78, 216, .26),
+    0 calc(var(--e) * 4) calc(var(--e) * 7) calc(var(--e) * -3.4) rgba(29, 78, 216, .5), 0 calc(var(--e) * 1.6) calc(var(--e) * 3) calc(var(--e) * -2) rgba(18, 40, 74, .3);
+}
+.at-w-schild .at-w-rahmen { inset: calc(var(--e) * .62); border-radius: calc(var(--e) * 1.05); }
+.at-w-schild small { display: block; font-weight: 500; font-size: max(calc(var(--e) * 1.06), 10.5px); line-height: 1.2; letter-spacing: .16em; text-transform: uppercase; white-space: nowrap; color: var(--at-w-blau); }
+.at-w-schild .at-w-ort { display: block; margin-top: calc(var(--e) * .6); font-weight: 400; font-size: max(calc(var(--e) * 1.32), 11.5px); line-height: 1.3; color: var(--at-w-leise); }
+.at-w-schild .at-w-strich { display: block; height: 1px; margin: calc(var(--e) * 1.7) 0 calc(var(--e) * 1.5); background: linear-gradient(90deg, rgba(18, 40, 74, .16), rgba(18, 40, 74, .04)); }
+.at-w-schild b { display: block; font-weight: 300; font-size: max(calc(var(--e) * 2.6), 15px); line-height: 1.15; letter-spacing: .07em; white-space: nowrap; color: var(--at-w-tinte); }
+.at-g-marke[data-telefon] .at-w-schild b { margin-top: calc(var(--e) * .7); }
+.at-w-tel { display: block; margin-top: calc(var(--e) * 2.2); padding-top: calc(var(--e) * 1.6); border-top: 1px solid rgba(18, 40, 74, .1); }
+.at-w-tel small { color: var(--at-w-leise); margin-bottom: calc(var(--e) * 1); }
+.at-w-tel .at-w-ziffern { gap: max(calc(var(--e) * 1.2), 7px); }
+@container (max-width: 329.98px) { .at-w-schild { width: calc(var(--e) * 40); padding-inline: calc(var(--e) * 2.6); } }
+
+/* ── 9 · Drei Wege nebeneinander (A6, 04.12.2026 — /business/vergleich) ──────────────────────────────────────────────────────
+   Eine gläserne Tafel mit drei Bahnen: oben ihr Name, feine Trennlinien, Lichtfäden, an ihrem Ende die gläsernen Dinge. Alle drei führen zur
+   Urkunde; nur der dritte führt weiter zu Unterlagen und Konto — seine Bahn trägt einen leisen Lichtschein. */
+.at-g-dreiwege .at-w-feld { --hoch: 44; }
+.at-w-dw-tafel {
+  position: absolute; inset: 0; border-radius: calc(var(--e) * 1.8); overflow: hidden;
+  background: linear-gradient(160deg, rgba(255, 255, 255, .94) 0%, rgba(246, 250, 255, .86) 46%, rgba(230, 240, 255, .8) 100%);
+  border: 1px solid rgba(255, 255, 255, .96);
+  box-shadow:
+    inset 0 1px 0 #fff, inset 0 calc(var(--e) * -2.4) calc(var(--e) * 3.6) calc(var(--e) * -2.6) rgba(29, 78, 216, .26),
+    0 calc(var(--e) * 4.4) calc(var(--e) * 8) calc(var(--e) * -4) rgba(29, 78, 216, .45), 0 calc(var(--e) * 1.8) calc(var(--e) * 3.4) calc(var(--e) * -2.2) rgba(18, 40, 74, .3);
+  -webkit-backdrop-filter: blur(14px) saturate(165%); backdrop-filter: blur(14px) saturate(165%);
+}
+.at-w-dw-tafel .at-w-rahmen { inset: calc(var(--e) * .8); border-radius: calc(var(--e) * 1.2); }
+.at-w-dw-bahn { position: absolute; top: 0; bottom: 0; left: calc(var(--e) * (var(--m) - 7.6)); width: calc(var(--e) * 15.2); }
+.at-w-dw-bahn .at-w-rahmen { display: none; }
+/* Feine Trennlinie rechts der ersten beiden Bahnen. */
+.at-w-dw-bahn:not([data-wer="fiaon"])::after { content: ""; position: absolute; right: 0; top: calc(var(--e) * 6.6); bottom: calc(var(--e) * 2.4); width: 1px; background: linear-gradient(180deg, rgba(18, 40, 74, .12), rgba(18, 40, 74, .04)); }
+.at-w-dw-bahn[data-wer="fiaon"]::before {
+  content: ""; position: absolute; left: 6%; right: 6%; top: calc(var(--e) * 6.4); bottom: calc(var(--e) * 2); border-radius: calc(var(--e) * 6);
+  background: radial-gradient(closest-side, rgba(40, 141, 250, .15), rgba(40, 141, 250, .05) 62%, rgba(40, 141, 250, 0));
+}
+.at-w-dw-name {
+  position: absolute; left: calc(var(--e) * .8); right: calc(var(--e) * .8); top: calc(var(--e) * 2.7); text-align: center; font-weight: 400; font-size: max(calc(var(--e) * 1.36), 11px); line-height: 1.2;
+  color: var(--at-w-tinte); text-wrap: balance; -webkit-hyphens: auto; hyphens: auto;
+}
+.at-w-dw-bahn[data-wer="fiaon"] .at-w-dw-name { color: var(--at-w-blau); }
+.at-w-dw-faeden { display: block; width: 100%; height: 100%; overflow: visible; }
+.at-w-dw-faeden path { fill: none; stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+.at-w-dw-faeden .selbst { stroke: rgba(29, 78, 216, .5); stroke-width: 1px; }
+.at-w-dw-faeden .dienst { stroke: rgba(29, 78, 216, .62); stroke-width: 1.2px; }
+.at-w-dw-faeden .fiaon { stroke: #288dfa; stroke-width: 2px; filter: drop-shadow(0 0 3px rgba(40, 141, 250, .5)); }
+.at-w-dw-urkunde, .at-w-dw-stapel, .at-w-dw-konto { position: absolute; left: calc(var(--e) * var(--m)); top: calc(var(--e) * var(--y)); transform: translateX(-50%); }
+.at-w-dw-urkunde {
+  width: calc(var(--e) * 10.6); height: calc(var(--e) * 7); border-radius: calc(var(--e) * .75);
+  background: linear-gradient(152deg, #fff, rgba(243, 248, 255, .95) 46%, rgba(224, 237, 255, .92));
+  box-shadow: inset 0 0 0 1px #fff, 0 calc(var(--e) * 1.6) calc(var(--e) * 2.6) calc(var(--e) * -1.2) rgba(29, 78, 216, .46), 0 calc(var(--e) * .5) calc(var(--e) * 1) calc(var(--e) * -.5) rgba(18, 40, 74, .26);
+}
+.at-w-dw-urkunde .at-w-rahmen { inset: calc(var(--e) * .38); border-radius: calc(var(--e) * .4); border-color: rgba(40, 141, 250, .24); }
+.at-w-dw-urkunde .at-w-rahmen::after { display: none; }
+.at-w-dw-urkunde::before { content: ""; position: absolute; left: calc(var(--e) * 1.1); top: calc(var(--e) * 1.35); width: calc(var(--e) * 4.4); height: 1.5px; border-radius: 1px; background: rgba(29, 78, 216, .55); box-shadow: 0 calc(var(--e) * .9) 0 rgba(18, 40, 74, .22), 0 calc(var(--e) * 1.8) 0 rgba(18, 40, 74, .14); }
+.at-w-dw-urkunde svg { position: absolute; right: calc(var(--e) * .8); bottom: calc(var(--e) * .7); width: calc(var(--e) * 2.7); height: calc(var(--e) * 2.7); }
+.at-w-dw-stapel { width: calc(var(--e) * 10.2); height: calc(var(--e) * 5.8); }
+.at-w-dw-stapel i { position: absolute; left: 0; right: 0; height: calc(var(--e) * 4.4); border-radius: calc(var(--e) * .6); background: linear-gradient(180deg, #fff, rgba(232, 241, 255, .95)); box-shadow: inset 0 0 0 1px #fff, 0 calc(var(--e) * -.3) calc(var(--e) * .9) calc(var(--e) * -.4) rgba(18, 40, 74, .26); }
+.at-w-dw-stapel i:nth-child(1) { top: 0; transform: scale(.88); transform-origin: 50% 0; }
+.at-w-dw-stapel i:nth-child(2) { top: calc(var(--e) * .6); transform: scale(.94); transform-origin: 50% 0; }
+.at-w-dw-stapel i:nth-child(3) { top: calc(var(--e) * 1.2); }
+.at-w-dw-konto {
+  width: calc(var(--e) * 10.6); height: calc(var(--e) * 6.6); border-radius: calc(var(--e) * .7); padding: calc(var(--e) * 1.1) calc(var(--e) * 1);
+  display: flex; flex-direction: column; justify-content: space-between;
+  background: linear-gradient(128deg, #f6f9ff 0%, #e0ebff 40%, #bcd6ff 80%, #a6c8ff 100%);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .96), 0 calc(var(--e) * 1.8) calc(var(--e) * 2.8) calc(var(--e) * -1.2) rgba(29, 78, 216, .55), 0 calc(var(--e) * .5) calc(var(--e) * 1) calc(var(--e) * -.5) rgba(18, 40, 74, .28);
+}
+.at-w-dw-band { display: block; width: calc(var(--e) * 4.6); height: 1.5px; border-radius: 1px; background: #1d4ed8; }
+.at-w-dw-konto .at-w-ziffern { gap: calc(var(--e) * .55); }
+.at-w-dw-konto .at-w-ziffern > span { gap: calc(var(--e) * .2); }
+.at-w-dw-konto .at-w-ziffern i { width: max(calc(var(--e) * .5), 3px); height: max(calc(var(--e) * .5), 3px); }
+
+/* ═══ Bewegung ═══════════════════════════════════════════════════════════════ */
+html .at[data-at="1"] :is(.at-w-bogen, .at-w-treppe) { --ab: calc(var(--at-w-ab) + .2s * var(--at-w-s)); --flug: calc(1.2s * var(--at-w-s)); }
+html .at[data-at="1"] .at-w-treppe .at-w-vorhang { animation: at-w-auf-hoch var(--flug) linear var(--ab) both; }
+html .at[data-at="1"] .at-w-treppe .at-w-vorhang > div { animation: at-w-gegen-hoch var(--flug) linear var(--ab) both; }
+html .at[data-at="1"] .at-w-scheibe { animation: at-w-steigt calc(.7s * var(--at-w-s)) var(--at-w-aus) calc(var(--ab) + (var(--t) - .18) * var(--flug)) both; }
+/* A6: Das Ziel oben auf der Treppe (Karte, Urkunde) steigt auf, wenn das Licht oben ankommt — vorher stand es schon unter dem Ladebild da und
+   nahm die Pointe vorweg. */
+html .at[data-at="1"] .at-w-oben { animation: at-w-steigt calc(.7s * var(--at-w-s)) var(--at-w-aus) calc(var(--ab) + var(--flug) * .88) both; }
+html .at[data-at="1"] .at-w-bogen .at-w-vorhang { animation: at-w-auf var(--flug) linear var(--ab) both; }
+html .at[data-at="1"] .at-w-bogen .at-w-vorhang > div { animation: at-w-gegen var(--flug) linear var(--ab) both; }
+html .at[data-at="1"] :is(.at-w-bogen, .at-w-treppe) > .at-w-funke { animation: at-w-flug var(--flug) linear var(--ab) both, at-w-glimmen var(--flug) linear var(--ab) both; }
+html .at[data-at="1"] :is(.at-w-bogen, .at-w-treppe) .at-w-perle { animation: at-w-perle calc(.6s * var(--at-w-s)) var(--at-w-aus) calc(var(--ab) + var(--t) * var(--flug)) both; }
+html .at[data-at="1"] :is(.at-w-bogen, .at-w-treppe) .at-w-titel { animation: at-w-blende calc(.5s * var(--at-w-s)) linear calc(var(--ab) + var(--t) * var(--flug) + .05s) both; }
+/* Das Ziel steigt auf, wenn das Licht unten ankommt; ohne Ziel setzt sich dort der Landepunkt. */
+html .at[data-at="1"] .at-w-ziel { animation: at-w-steigt calc(.7s * var(--at-w-s)) var(--at-w-aus) calc(var(--ab) + var(--flug) * .82) both; }
+html .at[data-at="1"] .at-w-landung { animation: at-w-perle calc(.5s * var(--at-w-s)) cubic-bezier(.3, 1.5, .5, 1) calc(var(--ab) + var(--flug) * .96) both; }
+/* Prüfliste: das Blatt legt sich hin, das Licht springt von Kreis zu Kreis, jeder Haken zieht sich von links. */
+html .at[data-at="1"] .at-w-liste { --ab: calc(var(--at-w-ab) + .35s * var(--at-w-s)); --takt: calc(1.05s * var(--at-w-s) / var(--n)); }
+html .at[data-at="1"] .at-w-liste .at-w-blatt { animation: at-w-legt calc(.95s * var(--at-w-s)) var(--at-w-aus) var(--at-w-ab) both; }
+html .at[data-at="1"] .at-w-liste .hinten { animation-delay: calc(var(--at-w-ab) + .08s * var(--at-w-s)); }
+html .at[data-at="1"] .at-w-punkt .at-w-ring { animation: at-w-perle calc(.45s * var(--at-w-s)) var(--at-w-aus) calc(var(--ab) + var(--i) * var(--takt)) both; }
+html .at[data-at="1"] .at-w-punkt .at-w-funke { animation: at-w-blitz calc(.5s * var(--at-w-s)) ease-out calc(var(--ab) + var(--i) * var(--takt)) both; }
+html .at[data-at="1"] .at-w-punkt .at-w-schnur { transform-origin: 50% 0; animation: at-w-zieh-y var(--takt) linear calc(var(--ab) + var(--i) * var(--takt)) both; }
+html .at[data-at="1"] .at-w-haken > span { animation: at-w-vor-x calc(.32s * var(--at-w-s)) cubic-bezier(.5, 0, .3, 1) calc(var(--ab) + var(--i) * var(--takt) + .1s * var(--at-w-s)) both; }
+html .at[data-at="1"] .at-w-haken svg { animation: at-w-gegen-x calc(.32s * var(--at-w-s)) cubic-bezier(.5, 0, .3, 1) calc(var(--ab) + var(--i) * var(--takt) + .1s * var(--at-w-s)) both; }
+html .at[data-at="1"] .at-w-liste .at-w-titel { animation: at-w-blende calc(.45s * var(--at-w-s)) linear calc(var(--ab) + var(--i) * var(--takt) + .06s * var(--at-w-s)) both; }
+
+/* Ebenen: Das Fundament legt sich zuerst, dann die nächsten darüber; die oberste bekommt einen Lichtschein. */
+html .at[data-at="1"] .at-w-ebene { animation: at-w-legt-auf calc(.85s * var(--at-w-s)) var(--at-w-aus) calc(var(--at-w-ab) + var(--i) * .22s * var(--at-w-s)) both; }
+html .at[data-at="1"] .at-w-ebene :is(small, .at-w-titel) { animation: at-w-blende calc(.5s * var(--at-w-s)) linear calc(var(--at-w-ab) + .4s * var(--at-w-s) + var(--i) * .22s * var(--at-w-s)) both; }
+html .at[data-at="1"] .at-w-ebene[data-oben] .at-w-glanz::before { animation: at-w-glanz calc(.85s * var(--at-w-s)) cubic-bezier(.45, 0, .4, 1) calc(var(--at-w-ab) + .9s * var(--at-w-s)) both; }
+@keyframes at-w-legt-auf { from { opacity: 0; transform: translate3d(0, calc(var(--e) * -3.4), 0) scale(.97); } 45% { opacity: 1; } }
+
+/* Ring: Er steigt, ein Licht geht einmal herum; wo ein Termin liegt, bleibt ein Punkt — und die Zeile im Zifferblatt erscheint. */
+html .at[data-at="1"] .at-g-ring { --ab: calc(var(--at-w-ab) + .35s * var(--at-w-s)); --runde: calc(1.25s * var(--at-w-s)); }
+html .at[data-at="1"] .at-w-werk { animation: at-w-steigt calc(1s * var(--at-w-s)) var(--at-w-aus) var(--at-w-ab) both; }
+html .at[data-at="1"] .at-w-komet { animation: at-w-runde var(--runde) cubic-bezier(.45, .05, .4, 1) var(--ab) both; }
+html .at[data-at="1"] :is(.at-w-termin, .at-w-monatserster) { animation: at-w-perle-ring calc(.5s * var(--at-w-s)) cubic-bezier(.3, 1.5, .5, 1) calc(var(--ab) + var(--t) * var(--runde)) both; }
+html .at[data-at="1"] .at-w-teilung .fenster { animation: at-w-blende calc(.6s * var(--at-w-s)) linear calc(var(--ab) + .34 * var(--runde)) both; }
+html .at[data-at="1"] :is(.at-w-zifferblatt > :not(dl), .at-w-zifferblatt dl > div) { animation: at-w-zeile calc(.6s * var(--at-w-s)) var(--at-w-aus) calc(var(--ab) + min(var(--t), .92) * var(--runde) + .05s) both; }
+
+/* Konto: Die Blätter fächern sich auf, die Fäden ziehen von links zum einen Punkt, die Linsen der Nummer leuchten nacheinander. */
+html .at[data-at="1"] .at-g-konto .vorn { animation: at-w-steigt calc(1s * var(--at-w-s)) var(--at-w-aus) var(--at-w-ab) both; }
+html .at[data-at="1"] .at-g-konto :is(.b1, .b2) { animation: at-w-faecher calc(.9s * var(--at-w-s)) var(--at-w-aus) calc(var(--at-w-ab) + .25s * var(--at-w-s)) both; }
+html .at[data-at="1"] .at-g-konto .b2 { animation-delay: calc(var(--at-w-ab) + .35s * var(--at-w-s)); }
+html .at[data-at="1"] .at-w-strom { animation: at-w-vor-x calc(.95s * var(--at-w-s)) cubic-bezier(.45, .05, .25, 1) calc(var(--at-w-ab) + .45s * var(--at-w-s)) both; }
+html .at[data-at="1"] .at-w-strom svg { animation: at-w-gegen-x calc(.95s * var(--at-w-s)) cubic-bezier(.45, .05, .25, 1) calc(var(--at-w-ab) + .45s * var(--at-w-s)) both; }
+html .at[data-at="1"] .at-w-muendung { animation: at-w-perle-ring calc(.5s * var(--at-w-s)) cubic-bezier(.3, 1.5, .5, 1) calc(var(--at-w-ab) + 1.2s * var(--at-w-s)) both; }
+html .at[data-at="1"] .at-g-konto .at-w-ziffern i { animation: at-w-perle calc(.36s * var(--at-w-s)) var(--at-w-aus) calc(var(--at-w-ab) + .7s * var(--at-w-s) + var(--i) * .035s * var(--at-w-s)) both; }
+/* A5: Lichtschein früher und kürzer (vorher +1,1 s, 1,2 s lang) — er endet 1,6 s nach dem Einsatz wie alle anderen Bewegungen, nicht nach „fertig“. */
+html .at[data-at="1"] :is(.at-g-konto, .at-g-firmenkarte) .at-w-glanz::before { animation: at-w-glanz calc(.9s * var(--at-w-s)) cubic-bezier(.45, 0, .4, 1) calc(var(--at-w-ab) + .7s * var(--at-w-s)) both; }
+
+/* Firmenkarte: Sie dreht sich aus der Tiefe in ihre Lage, der Schatten wächst mit, dann ein Lichtschein. */
+html .at[data-at="1"] .at-g-firmenkarte .at-w-feld > .at-w-karte { animation: at-w-karte-dreht calc(1.25s * var(--at-w-s)) var(--at-w-aus) var(--at-w-ab) both; }
+html .at[data-at="1"] .at-w-kartenschatten { animation: at-w-schatten calc(1.25s * var(--at-w-s)) var(--at-w-aus) var(--at-w-ab) both; }
+html .at[data-at="1"] .at-w-karte .at-w-ziffern i { animation: at-w-perle calc(.36s * var(--at-w-s)) var(--at-w-aus) calc(var(--at-w-ab) + .8s * var(--at-w-s) + var(--i) * .03s * var(--at-w-s)) both; }
+
+/* Adress-Marke: Das Schild steigt auf, ein Lichtschein zieht darüber; mit Telefon leuchten die Linsen der Nummer nacheinander. */
+html .at[data-at="1"] .at-w-schild { animation: at-w-schild calc(.8s * var(--at-w-s)) var(--at-w-aus) var(--at-w-ab) both; }
+html .at[data-at="1"] .at-w-schild .at-w-glanz::before { animation: at-w-glanz calc(.9s * var(--at-w-s)) cubic-bezier(.45, 0, .4, 1) calc(var(--at-w-ab) + .55s * var(--at-w-s)) both; }
+html .at[data-at="1"] .at-w-tel .at-w-ziffern i { animation: at-w-perle calc(.36s * var(--at-w-s)) var(--at-w-aus) calc(var(--at-w-ab) + .7s * var(--at-w-s) + var(--i) * .04s * var(--at-w-s)) both; }
+
+/* Drei Wege: Die Bahnen stehen auf, die Fäden ziehen sich hinunter; was der Faden erreicht, erscheint — die dritte Bahn leuchtet zuletzt. */
+html .at[data-at="1"] .at-g-dreiwege { --ab: calc(var(--at-w-ab) + .3s * var(--at-w-s)); --flug: calc(1.15s * var(--at-w-s)); }
+html .at[data-at="1"] .at-w-dw-tafel { animation: at-w-steigt calc(.9s * var(--at-w-s)) var(--at-w-aus) var(--at-w-ab) both; }
+html .at[data-at="1"] .at-w-dw-tafel .at-w-glanz::before { animation: at-w-glanz calc(.9s * var(--at-w-s)) cubic-bezier(.45, 0, .4, 1) calc(var(--at-w-ab) + .9s * var(--at-w-s)) both; }
+html .at[data-at="1"] .at-w-dw-bahn { animation: at-w-blende calc(.6s * var(--at-w-s)) linear calc(var(--at-w-ab) + .25s * var(--at-w-s) + var(--i) * .08s * var(--at-w-s)) both; }
+html .at[data-at="1"] .at-g-dreiwege .at-w-vorhang { animation: at-w-dw-auf var(--flug) linear var(--ab) both; }
+html .at[data-at="1"] .at-g-dreiwege .at-w-vorhang > div { animation: at-w-dw-gegen var(--flug) linear var(--ab) both; }
+html .at[data-at="1"] :is(.at-w-dw-urkunde, .at-w-dw-stapel, .at-w-dw-konto) { animation: at-w-dw-ein calc(.55s * var(--at-w-s)) cubic-bezier(.3, 1.4, .5, 1) calc(var(--ab) + var(--t) * var(--flug)) both; }
+@keyframes at-w-dw-auf { from { transform: translate3d(0, -100%, 0); } to { transform: none; } }
+@keyframes at-w-dw-gegen { from { transform: translate3d(0, 100%, 0); } to { transform: none; } }
+@keyframes at-w-dw-ein { from { opacity: 0; transform: translate3d(-50%, calc(var(--e) * .8), 0) scale(.9); } to { opacity: 1; transform: translateX(-50%); } }
+@keyframes at-w-schild { from { opacity: 0; transform: translate3d(-50%, calc(var(--e) * 1.6), 0) scale(.96); } to { opacity: 1; transform: translateX(-50%); } }
+
+@keyframes at-w-legt { from { opacity: 0; transform: perspective(1100px) translate3d(0, 10px, 0) rotateX(54deg) scale(.95); } 40% { opacity: 1; } to { opacity: 1; transform: none; } }
+@keyframes at-w-blitz { 0% { opacity: 0; transform: scale(.4); } 30% { opacity: 1; transform: scale(1.15); } 100% { opacity: 0; transform: scale(.8); } }
+@keyframes at-w-zieh-x { from { transform: scaleX(0); } }
+@keyframes at-w-zieh-y { from { transform: scaleY(0); } }
+@keyframes at-w-vor-x { from { transform: translate3d(-100%, 0, 0); } to { transform: none; } }
+@keyframes at-w-gegen-x { from { transform: translate3d(100%, 0, 0); } to { transform: none; } }
+@keyframes at-w-runde { 0% { opacity: 0; transform: rotate(0deg); } 10% { opacity: 1; } 86% { opacity: 1; } 100% { opacity: 0; transform: rotate(360deg); } }
+@keyframes at-w-perle-ring { from { opacity: 0; transform: rotate(var(--a, 0deg)) translateY(calc(var(--e) * -1 * var(--ra, 0))) scale(.2); } }
+@keyframes at-w-zeile { from { opacity: 0; transform: translate3d(0, calc(var(--e) * .8), 0); } }
+@keyframes at-w-faecher { from { opacity: 0; transform: translateY(0) scale(.98); } }
+@keyframes at-w-glanz { from { transform: translate3d(-40%, 0, 0) skewX(-14deg); } to { transform: translate3d(400%, 0, 0) skewX(-14deg); } }
+@keyframes at-w-karte-dreht {
+  from { opacity: 0; transform: perspective(calc(var(--e) * 120)) translate3d(calc(var(--e) * 4), calc(var(--e) * 6), calc(var(--e) * -14)) rotateX(58deg) rotateY(-52deg) rotateZ(-6deg); }
+  45% { opacity: 1; }
+  to { opacity: 1; transform: perspective(calc(var(--e) * 120)) translate3d(0, 0, 0) rotateX(20deg) rotateY(-24deg) rotateZ(7deg); }
+}
+@keyframes at-w-schatten { from { opacity: 0; transform: scale(.55); } }
+@keyframes at-w-steigt { from { opacity: 0; transform: translate3d(0, calc(var(--e) * 3), 0) scale(.94); } }
+@keyframes at-w-blende { from { opacity: 0; } }
+@keyframes at-w-perle { from { opacity: 0; transform: scale(.2); } }
+@keyframes at-w-glimmen { 0%, 8% { opacity: 0; } 22%, 92% { opacity: 1; } 100% { opacity: 0; } }
+@keyframes at-w-flug {
+  0% { transform: translate3d(calc(var(--e) * var(--x0)), calc(var(--ev) * var(--y0)), 0); }
+  6.25% { transform: translate3d(calc(var(--e) * var(--x1)), calc(var(--ev) * var(--y1)), 0); }
+  12.5% { transform: translate3d(calc(var(--e) * var(--x2)), calc(var(--ev) * var(--y2)), 0); }
+  18.75% { transform: translate3d(calc(var(--e) * var(--x3)), calc(var(--ev) * var(--y3)), 0); }
+  25% { transform: translate3d(calc(var(--e) * var(--x4)), calc(var(--ev) * var(--y4)), 0); }
+  31.25% { transform: translate3d(calc(var(--e) * var(--x5)), calc(var(--ev) * var(--y5)), 0); }
+  37.5% { transform: translate3d(calc(var(--e) * var(--x6)), calc(var(--ev) * var(--y6)), 0); }
+  43.75% { transform: translate3d(calc(var(--e) * var(--x7)), calc(var(--ev) * var(--y7)), 0); }
+  50% { transform: translate3d(calc(var(--e) * var(--x8)), calc(var(--ev) * var(--y8)), 0); }
+  56.25% { transform: translate3d(calc(var(--e) * var(--x9)), calc(var(--ev) * var(--y9)), 0); }
+  62.5% { transform: translate3d(calc(var(--e) * var(--x10)), calc(var(--ev) * var(--y10)), 0); }
+  68.75% { transform: translate3d(calc(var(--e) * var(--x11)), calc(var(--ev) * var(--y11)), 0); }
+  75% { transform: translate3d(calc(var(--e) * var(--x12)), calc(var(--ev) * var(--y12)), 0); }
+  81.25% { transform: translate3d(calc(var(--e) * var(--x13)), calc(var(--ev) * var(--y13)), 0); }
+  87.5% { transform: translate3d(calc(var(--e) * var(--x14)), calc(var(--ev) * var(--y14)), 0); }
+  93.75% { transform: translate3d(calc(var(--e) * var(--x15)), calc(var(--ev) * var(--y15)), 0); }
+  100% { transform: translate3d(calc(var(--e) * var(--x16)), calc(var(--ev) * var(--y16)), 0); }
+}
+@keyframes at-w-auf {
+  0% { transform: translate3d(0, calc(var(--ev) * (var(--y0) - var(--hoch))), 0); }
+  6.25% { transform: translate3d(0, calc(var(--ev) * (var(--y1) - var(--hoch))), 0); }
+  12.5% { transform: translate3d(0, calc(var(--ev) * (var(--y2) - var(--hoch))), 0); }
+  18.75% { transform: translate3d(0, calc(var(--ev) * (var(--y3) - var(--hoch))), 0); }
+  25% { transform: translate3d(0, calc(var(--ev) * (var(--y4) - var(--hoch))), 0); }
+  31.25% { transform: translate3d(0, calc(var(--ev) * (var(--y5) - var(--hoch))), 0); }
+  37.5% { transform: translate3d(0, calc(var(--ev) * (var(--y6) - var(--hoch))), 0); }
+  43.75% { transform: translate3d(0, calc(var(--ev) * (var(--y7) - var(--hoch))), 0); }
+  50% { transform: translate3d(0, calc(var(--ev) * (var(--y8) - var(--hoch))), 0); }
+  56.25% { transform: translate3d(0, calc(var(--ev) * (var(--y9) - var(--hoch))), 0); }
+  62.5% { transform: translate3d(0, calc(var(--ev) * (var(--y10) - var(--hoch))), 0); }
+  68.75% { transform: translate3d(0, calc(var(--ev) * (var(--y11) - var(--hoch))), 0); }
+  75% { transform: translate3d(0, calc(var(--ev) * (var(--y12) - var(--hoch))), 0); }
+  81.25% { transform: translate3d(0, calc(var(--ev) * (var(--y13) - var(--hoch))), 0); }
+  87.5% { transform: translate3d(0, calc(var(--ev) * (var(--y14) - var(--hoch))), 0); }
+  93.75% { transform: translate3d(0, calc(var(--ev) * (var(--y15) - var(--hoch))), 0); }
+  100% { transform: translate3d(0, 0, 0); }
+}
+@keyframes at-w-gegen {
+  0% { transform: translate3d(0, calc(var(--ev) * (var(--hoch) - var(--y0))), 0); }
+  6.25% { transform: translate3d(0, calc(var(--ev) * (var(--hoch) - var(--y1))), 0); }
+  12.5% { transform: translate3d(0, calc(var(--ev) * (var(--hoch) - var(--y2))), 0); }
+  18.75% { transform: translate3d(0, calc(var(--ev) * (var(--hoch) - var(--y3))), 0); }
+  25% { transform: translate3d(0, calc(var(--ev) * (var(--hoch) - var(--y4))), 0); }
+  31.25% { transform: translate3d(0, calc(var(--ev) * (var(--hoch) - var(--y5))), 0); }
+  37.5% { transform: translate3d(0, calc(var(--ev) * (var(--hoch) - var(--y6))), 0); }
+  43.75% { transform: translate3d(0, calc(var(--ev) * (var(--hoch) - var(--y7))), 0); }
+  50% { transform: translate3d(0, calc(var(--ev) * (var(--hoch) - var(--y8))), 0); }
+  56.25% { transform: translate3d(0, calc(var(--ev) * (var(--hoch) - var(--y9))), 0); }
+  62.5% { transform: translate3d(0, calc(var(--ev) * (var(--hoch) - var(--y10))), 0); }
+  68.75% { transform: translate3d(0, calc(var(--ev) * (var(--hoch) - var(--y11))), 0); }
+  75% { transform: translate3d(0, calc(var(--ev) * (var(--hoch) - var(--y12))), 0); }
+  81.25% { transform: translate3d(0, calc(var(--ev) * (var(--hoch) - var(--y13))), 0); }
+  87.5% { transform: translate3d(0, calc(var(--ev) * (var(--hoch) - var(--y14))), 0); }
+  93.75% { transform: translate3d(0, calc(var(--ev) * (var(--hoch) - var(--y15))), 0); }
+  100% { transform: translate3d(0, 0, 0); }
+}
+/* dieselben Vorhänge für einen Faden, der steigt: Freigabe von unten nach oben */
+@keyframes at-w-auf-hoch {
+  0% { transform: translate3d(0, calc(var(--ev) * var(--y0)), 0); }
+  6.25% { transform: translate3d(0, calc(var(--ev) * var(--y1)), 0); }
+  12.5% { transform: translate3d(0, calc(var(--ev) * var(--y2)), 0); }
+  18.75% { transform: translate3d(0, calc(var(--ev) * var(--y3)), 0); }
+  25% { transform: translate3d(0, calc(var(--ev) * var(--y4)), 0); }
+  31.25% { transform: translate3d(0, calc(var(--ev) * var(--y5)), 0); }
+  37.5% { transform: translate3d(0, calc(var(--ev) * var(--y6)), 0); }
+  43.75% { transform: translate3d(0, calc(var(--ev) * var(--y7)), 0); }
+  50% { transform: translate3d(0, calc(var(--ev) * var(--y8)), 0); }
+  56.25% { transform: translate3d(0, calc(var(--ev) * var(--y9)), 0); }
+  62.5% { transform: translate3d(0, calc(var(--ev) * var(--y10)), 0); }
+  68.75% { transform: translate3d(0, calc(var(--ev) * var(--y11)), 0); }
+  75% { transform: translate3d(0, calc(var(--ev) * var(--y12)), 0); }
+  81.25% { transform: translate3d(0, calc(var(--ev) * var(--y13)), 0); }
+  87.5% { transform: translate3d(0, calc(var(--ev) * var(--y14)), 0); }
+  93.75% { transform: translate3d(0, calc(var(--ev) * var(--y15)), 0); }
+  100% { transform: translate3d(0, 0, 0); }
+}
+@keyframes at-w-gegen-hoch {
+  0% { transform: translate3d(0, calc(var(--ev) * -1 * var(--y0)), 0); }
+  6.25% { transform: translate3d(0, calc(var(--ev) * -1 * var(--y1)), 0); }
+  12.5% { transform: translate3d(0, calc(var(--ev) * -1 * var(--y2)), 0); }
+  18.75% { transform: translate3d(0, calc(var(--ev) * -1 * var(--y3)), 0); }
+  25% { transform: translate3d(0, calc(var(--ev) * -1 * var(--y4)), 0); }
+  31.25% { transform: translate3d(0, calc(var(--ev) * -1 * var(--y5)), 0); }
+  37.5% { transform: translate3d(0, calc(var(--ev) * -1 * var(--y6)), 0); }
+  43.75% { transform: translate3d(0, calc(var(--ev) * -1 * var(--y7)), 0); }
+  50% { transform: translate3d(0, calc(var(--ev) * -1 * var(--y8)), 0); }
+  56.25% { transform: translate3d(0, calc(var(--ev) * -1 * var(--y9)), 0); }
+  62.5% { transform: translate3d(0, calc(var(--ev) * -1 * var(--y10)), 0); }
+  68.75% { transform: translate3d(0, calc(var(--ev) * -1 * var(--y11)), 0); }
+  75% { transform: translate3d(0, calc(var(--ev) * -1 * var(--y12)), 0); }
+  81.25% { transform: translate3d(0, calc(var(--ev) * -1 * var(--y13)), 0); }
+  87.5% { transform: translate3d(0, calc(var(--ev) * -1 * var(--y14)), 0); }
+  93.75% { transform: translate3d(0, calc(var(--ev) * -1 * var(--y15)), 0); }
+  100% { transform: translate3d(0, 0, 0); }
+}
+
+/* ═══ Weniger Bewegung · Druck · Kontrast ════════════════════════════════════ */
+@media (prefers-reduced-motion: reduce) {
+  :is(.at-g-bahn, .at-g-ebenen, .at-g-ring, .at-g-konto, .at-g-firmenkarte, .at-g-marke, .at-g-dreiwege) *,
+  :is(.at-g-bahn, .at-g-ebenen, .at-g-ring, .at-g-konto, .at-g-firmenkarte, .at-g-marke, .at-g-dreiwege) *::before,
+  :is(.at-g-bahn, .at-g-ebenen, .at-g-ring, .at-g-konto, .at-g-firmenkarte, .at-g-marke, .at-g-dreiwege) *::after { animation: none !important; transition: none !important; }
+}
+@media print {
+  :is(.at-g-bahn, .at-g-ebenen, .at-g-ring, .at-g-konto, .at-g-firmenkarte, .at-g-marke, .at-g-dreiwege) * { animation: none !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+  .at-w-funke, .at-w-komet { display: none !important; }
+}
+@media (forced-colors: active) {
+  :is(.at-g-bahn, .at-g-ebenen, .at-g-ring, .at-g-konto, .at-g-firmenkarte, .at-g-marke, .at-g-dreiwege) * { forced-color-adjust: auto; }
+  .at-w-funke, .at-w-komet, .at-w-strom { display: none; }
+}

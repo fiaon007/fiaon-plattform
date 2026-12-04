@@ -515,7 +515,14 @@ const musterDaten = (() => {
   // 9 Der Quelltext, der im Browser ankommt: kein fest getippter Satz, kein Feld, keine Klasse mit dem Wort.
   for (const datei of ["client/src/components/site/global/VerkaufKonfigurator.tsx", "client/src/components/site/global/VerkaufProdukt.tsx", "client/src/lib/verkauf.ts",
     "client/src/pages/site/global-konfigurator.tsx", "client/src/pages/site/business.tsx", "client/src/pages/site/global-recht.tsx", "client/src/pages/site/global-seite.tsx",
-    "client/src/components/site/GlobalNav.tsx", "client/src/components/site/GlobalFuss.tsx"]) {
+    "client/src/components/site/GlobalNav.tsx", "client/src/components/site/GlobalFuss.tsx",
+    // E-542 Bau-3 (03.12.2026): die Auftakte der Unterseiten — jeder Gegenstand, seine Wörter, Platte und Team-Leiste.
+    ...((function auftaktDateien(dir: string): string[] {
+      return fsP.readdirSync(pfadP.resolve(import.meta.dirname, "..", dir), { withFileTypes: true })
+        .flatMap((e) => (e.isDirectory() ? auftaktDateien(`${dir}/${e.name}`) : /\.tsx?$/.test(e.name) ? [`${dir}/${e.name}`] : []));
+    })("client/src/components/site/global/auftakt")),
+    ...["buehne", "urkunden", "wege", "menschen", "plan"].map((t) => `client/src/i18n/global-auftakt-${t}.ts`),
+    "client/src/components/site/global-seite/BlickPlatte.tsx", "client/src/components/site/global-seite/TeamLeiste.tsx"]) {
     const m = ohneKommentar(quelle(datei)).match(WAND);
     ok(!m, `${datei}: „${m?.[0]}“ im Quelltext (ohne Kommentare)`);
   }

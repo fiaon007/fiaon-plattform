@@ -1,0 +1,323 @@
+/* ═══════════════════════════════════════════════════════════════════════════
+   FIAON GLOBAL — MENSCHEN UND BELEGE (E-542 Bau-3, Helfer A4, 03.12.2026)
+
+   Stile zu auftakt/gegenstaende/Menschen.tsx (Auftakte „team“, „register“, „presse“, Präfix at-). Glas, Licht und Schatten wie die
+   Urkunde der Startseite (global-ueberfahrt-urkunde.css). Seit dem Zusammenbau (A5) eigene Dateien: die Platte „Auf einen Blick“ und die
+   Team-Leiste (global-auftakt-platte.css) sowie die Augenhöhe der Porträts (global-auftakt-gesichter.css).
+
+   Maße der Auftakte: Jeder Gegenstand ist sein eigener Container; --e ist ein Hundertstel seiner Breite. So sieht er bei 260 px
+   genauso aus wie bei 520 px. Schrift nie unter 10,5 px.
+   Bewegung: nur transform und opacity, einmal, ab var(--at-g) (Auftakt) oder data-an (Platte). Ohne data-at steht das Endbild.
+   Glas-Regel E-346: Deckkraft und backdrop-filter sitzen am selben Element, nie an einem Vorfahren.
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+/* ═══ 1 · DAS TEAM UNTER GLAS ═══════════════════════════════════════════════ */
+.at-g-team { container: at-team / inline-size; width: 100%; color: var(--g-tinte, #0c1a2e); line-height: 1.35; -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; }
+.at-g-team *, .at-g-team *::before, .at-g-team *::after { box-sizing: border-box; }
+.at-team {
+  --e: 1cqw;
+  width: calc(var(--e) * 100); margin: 0 auto;
+  --hoehe: calc(var(--e) * 62);   /* so hoch stehen die Scheiben */
+  --tief: calc(var(--e) * 9);     /* so tief stecken sie im Sockel */
+  position: relative;
+}
+.at-g-team .at-team-reihe { display: flex; justify-content: center; align-items: flex-start; margin: 0; padding: 0; list-style: none; }
+.at-mensch { flex: none; margin: 0; padding: 0; }
+.at-mensch-stand { display: flex; justify-content: center; align-items: flex-end; height: var(--hoehe); }
+
+/* Die Scheibe: ein gläserner Rahmen, das Bild liegt darin versenkt. Durch den Rand sieht man weich, was dahinter steht.
+   perspective steht in der Drehung selbst — auf dem <li> läge der Sockel sonst vor den Namen (eigener Stapel). */
+.at-mensch-glas {
+  position: relative; flex: none; width: calc(var(--e) * 40); aspect-ratio: 5 / 7; border-radius: calc(var(--e) * 5); transform-origin: 50% 100%;
+  background: linear-gradient(152deg, rgba(255, 255, 255, .86) 0%, rgba(243, 248, 255, .6) 46%, rgba(224, 237, 255, .5) 100%);
+  border: 1px solid rgba(255, 255, 255, .96);
+  box-shadow:
+    inset 0 1px 0 #fff, inset 0 0 0 1px rgba(255, 255, 255, .35), inset 0 -22px 34px -26px rgba(29, 78, 216, .28),
+    0 40px 70px -40px rgba(29, 78, 216, .5), 0 18px 34px -22px rgba(18, 40, 74, .34);
+  -webkit-backdrop-filter: blur(14px) saturate(170%); backdrop-filter: blur(14px) saturate(170%);
+}
+.at-mensch-bild { position: absolute; inset: calc(var(--e) * 1.9); overflow: hidden; container-type: size; border-radius: calc(var(--e) * 3.4); background: #dfe9f8; }
+/* Licht auf dem Glas: oben hell, unten ein Hauch Glasblau, feine Innenkante. */
+.at-mensch-bild::after {
+  content: ""; position: absolute; inset: 0; border-radius: inherit;
+  background: linear-gradient(158deg, rgba(255, 255, 255, .3) 0%, rgba(255, 255, 255, .06) 26%, rgba(255, 255, 255, 0) 42%), linear-gradient(180deg, rgba(40, 141, 250, 0) 55%, rgba(29, 78, 216, .18) 100%);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .28), inset 0 1px 0 rgba(255, 255, 255, .5), inset 0 -18px 30px -22px rgba(12, 26, 46, .5);
+}
+/* Der Lichtschein, der einmal über das Glas zieht (Ruhelage: links außerhalb). */
+.at-schein { position: absolute; inset: 0; overflow: hidden; border-radius: inherit; pointer-events: none; }
+.at-schein::before {
+  content: ""; position: absolute; top: -20%; bottom: -20%; left: -70%; width: 50%; transform: skewX(-14deg);
+  background: linear-gradient(100deg, rgba(255, 255, 255, 0), rgba(255, 255, 255, .5) 48%, rgba(255, 255, 255, 0));
+}
+
+/* Der Sockel: eine breite, flache Glasplatte wie der Fuß eines Bilderrahmens — sie hält die Scheiben und trägt die Namen. */
+.at-team-sockel {
+  position: absolute; z-index: 3; left: 0; right: 0; top: calc(var(--hoehe) - var(--tief)); bottom: 0; border-radius: calc(var(--e) * 4);
+  background: linear-gradient(180deg, rgba(228, 239, 255, .7) 0%, rgba(246, 250, 255, .88) 42%, rgba(236, 244, 255, .84) 100%);
+  border: 1px solid rgba(255, 255, 255, .96);
+  box-shadow:
+    inset 0 1px 0 #fff, inset 0 0 0 1px rgba(255, 255, 255, .35), inset 0 -22px 34px -26px rgba(29, 78, 216, .28),
+    0 44px 80px -40px rgba(29, 78, 216, .45), 0 18px 34px -22px rgba(18, 40, 74, .3);
+  -webkit-backdrop-filter: blur(15px) saturate(190%); backdrop-filter: blur(15px) saturate(190%);
+}
+/* die feine Innenlinie der Urkunde */
+.at-team-sockel::after { content: ""; position: absolute; inset: calc(var(--e) * 1.2); border: 1px solid rgba(40, 141, 250, .16); border-radius: calc(var(--e) * 2.9); }
+
+/* Name und Rolle */
+.at-mensch-wer { position: relative; z-index: 4; padding: calc(var(--e) * 1.4) 2px calc(var(--e) * 4.6); text-align: center; }
+.at-mensch-ki {
+  position: absolute; left: 50%; bottom: calc(100% - var(--e) * .2); transform: translateX(-50%); white-space: nowrap;
+  font: 400 10.5px/1.2 var(--ue-schrift); letter-spacing: .015em; color: #2c4166;
+}
+.at-mensch-name { display: block; font: 400 max(12px, calc(var(--e) * 3.1))/1.25 var(--ue-schrift); letter-spacing: -.005em; color: var(--g-tinte, #0c1a2e); }
+.at-mensch-rolle { display: block; margin-top: 5px; font: 400 max(10.5px, calc(var(--e) * 2.45))/1.45 var(--ue-schrift); color: var(--g-leise, #5b6576); }
+.at-mensch-rolle > span { display: block; }
+.at-mensch-rolle i { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: pre; }
+@container at-team (max-width: 379.98px) { .at-mensch-name > span { display: block; } }
+
+/* Drei: der Erste vorn in der Mitte, die anderen staffeln sich dahinter und neigen sich ihm zu. */
+.at-g-team[data-n="3"] .at-team-reihe { padding: 0 calc(var(--e) * 2.6); }
+.at-g-team[data-n="3"] .at-mensch { width: 33.333%; }
+.at-g-team[data-n="3"] .at-mensch:nth-child(1) { order: 2; }
+.at-g-team[data-n="3"] .at-mensch:nth-child(2) { order: 1; }
+.at-g-team[data-n="3"] .at-mensch:nth-child(3) { order: 3; }
+.at-g-team[data-n="3"] .at-mensch:nth-child(1) .at-mensch-glas { width: calc(var(--e) * 44); z-index: 2; }
+.at-g-team[data-n="3"] .at-mensch:nth-child(2) .at-mensch-glas { width: calc(var(--e) * 38); transform: perspective(1200px) translate3d(calc(var(--e) * 2.6), 0, 0) rotateY(10deg); }
+.at-g-team[data-n="3"] .at-mensch:nth-child(3) .at-mensch-glas { width: calc(var(--e) * 38); transform: perspective(1200px) translate3d(calc(var(--e) * -2.6), 0, 0) rotateY(-10deg); }
+/* Was die vordere Scheibe verdeckt, zählt nicht mit: Das Gesicht sitzt in der Mitte des sichtbaren Teils. */
+.at-g-team[data-n="3"] .at-mensch:nth-child(2) .at-mensch-bild { --tx: .38; --ty: .385; --th: .62; }
+.at-g-team[data-n="3"] .at-mensch:nth-child(3) .at-mensch-bild { --tx: .66; --ty: .385; --th: .6; }
+
+/* Kleinste Telefone: „Geschäftsführerin“ braucht jedes Pixel ihrer Spalte */
+@container at-team (max-width: 299.98px) {
+  .at-g-team[data-n="3"] .at-team-reihe { padding: 0 calc(var(--e) * .8); }
+  .at-g-team[data-n="3"] .at-mensch:nth-child(2) .at-mensch-wer { padding-left: 5px; }
+  .at-mensch-rolle { letter-spacing: -.02em; }
+}
+
+/* Zwei: nebeneinander, beide neigen sich einander zu. */
+.at-g-team[data-n="2"] .at-team-reihe { padding: 0 calc(var(--e) * 4); }
+.at-g-team[data-n="2"] .at-mensch { width: 50%; }
+.at-g-team[data-n="2"] .at-mensch-glas { width: calc(var(--e) * 43); }
+.at-g-team[data-n="2"] .at-mensch-bild:not([data-wer="justin"]) { --ty: .46; --th: .72; }
+.at-g-team[data-n="2"] .at-mensch:nth-child(1) .at-mensch-glas { transform: perspective(1200px) rotateY(6deg); }
+.at-g-team[data-n="2"] .at-mensch:nth-child(2) .at-mensch-glas { transform: perspective(1200px) rotateY(-6deg); }
+.at-g-team:is([data-n="1"], [data-n="2"]) .at-mensch-name { font-size: max(13px, calc(var(--e) * 3.6)); }
+.at-g-team:is([data-n="1"], [data-n="2"]) .at-mensch-name > span { display: inline; }
+
+/* Eine: ein großes Bild, der Sockel schmaler. */
+.at-g-team[data-n="1"] .at-team { --hoehe: calc(var(--e) * 72); width: calc(var(--e) * 78); }
+.at-g-team[data-n="1"] .at-mensch { width: 100%; }
+.at-g-team[data-n="1"] .at-mensch-glas { width: calc(var(--e) * 51); }
+
+/* Die kleine Schrittzeile im Sockel, unter einer Haarlinie: zwei ruhige Spalten */
+.at-g-team .at-team-weg { /* zwei Klassen: „.fg :where(ol) { margin: 0 }“ steht in einem anderen Stilblatt und gewänne sonst je nach Reihenfolge */
+  position: relative; z-index: 4; display: grid; grid-auto-flow: column; grid-template-rows: repeat(var(--reihen), auto); grid-auto-columns: auto; justify-content: space-between; gap: 5px 14px;
+  margin: calc(var(--e) * -1) calc(var(--e) * 5) 0; padding: calc(var(--e) * 3) 0 calc(var(--e) * 4.6); border-top: 1px solid rgba(18, 40, 74, .1); list-style: none; counter-reset: at-schritt;
+}
+.at-team-weg li { display: grid; grid-template-columns: 16px auto; align-items: baseline; counter-increment: at-schritt; font: 400 max(10.5px, calc(var(--e) * 2.4))/1.4 var(--ue-schrift); color: var(--g-text, #3b4658); }
+.at-team-weg li::before { content: counter(at-schritt); color: var(--g-handlung, #1d4ed8); font-variant-numeric: tabular-nums; }
+/* Schmal (Telefon): A6 — keine Schrittzeile. Vorher standen dort nur der erste und der letzte Schritt als Text, die vier mittleren als Punkte
+   ohne Wort; alle sechs stehen ungekürzt weiter unten auf der Seite. */
+@container at-team (max-width: 379.98px) {
+  .at-g-team .at-team-weg { display: none; }
+}
+
+/* ═══ 2 · DAS REGISTERSIEGEL ════════════════════════════════════════════════ */
+.at-g-register { container: at-register / inline-size; width: 100%; color: var(--g-tinte, #0c1a2e); -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; }
+.at-g-register *, .at-g-register *::before, .at-g-register *::after { box-sizing: border-box; }
+.at-reg { --e: 1cqw; --d: calc(var(--e) * 80); position: relative; width: calc(var(--e) * 100); margin: 0 auto; display: grid; grid-template-rows: calc(var(--e) * 100) auto; place-items: center; }
+.at-reg > * { grid-area: 1 / 1; }
+/* A6: Die Eintragung steht als ruhige Zeile unter dem Siegel — dieselbe Schrift wie die Kennziffern, kein Stempel. */
+.at-reg > .at-reg-zeile { grid-area: 2 / 1; margin: calc(var(--e) * 1.2) 0 0; max-width: calc(var(--e) * 92); text-align: center; font: 400 max(11.5px, calc(var(--e) * 3))/1.4 var(--ue-schrift); letter-spacing: .005em; color: var(--g-text, #3b4658); text-wrap: balance;
+  text-shadow: 0 0 2px var(--at-halo, #f3f7fe), 0 0 4px var(--at-halo, #f3f7fe), 0 0 7px var(--at-halo, #f3f7fe), 0 0 11px var(--at-halo, #f3f7fe); }
+/* Die Scheibe: dickes, klares Glas. Der Rand ist höher als das Feld — eine gepresste Kante. */
+.at-reg-koerper {
+  position: relative; width: var(--d); height: var(--d); border-radius: 50%;
+  background: radial-gradient(90% 90% at 30% 18%, rgba(255, 255, 255, .95) 0%, rgba(250, 252, 255, .74) 34%, rgba(230, 240, 255, .6) 70%, rgba(214, 230, 255, .66) 100%);
+  border: 1px solid rgba(255, 255, 255, .98);
+  box-shadow:
+    inset 0 2px 1px #fff, inset 0 0 0 1px rgba(255, 255, 255, .4), inset 0 -34px 60px -34px rgba(29, 78, 216, .34), inset 0 14px 30px -18px rgba(255, 255, 255, .9),
+    0 54px 90px -44px rgba(29, 78, 216, .52), 0 20px 38px -24px rgba(18, 40, 74, .32);
+  -webkit-backdrop-filter: blur(16px) saturate(170%); backdrop-filter: blur(16px) saturate(170%);
+}
+.at-reg-koerper::before {
+  content: ""; position: absolute; inset: 4.4%; border-radius: 50%;
+  box-shadow: inset 0 1.5px 3px rgba(18, 40, 74, .16), inset 0 -1px 0 rgba(255, 255, 255, .9), 0 1px 0 #fff, 0 -1px 0 rgba(255, 255, 255, .7);
+}
+.at-reg-stich { position: absolute; inset: 0; width: 100%; height: 100%; display: block; overflow: visible; }
+.at-reg-striche { fill: none; stroke: rgba(29, 78, 216, .36); stroke-width: .8; }
+.at-reg-rosette { fill: none; stroke: rgba(40, 141, 250, .3); stroke-width: .5; }
+.at-reg-kreis { fill: none; stroke: rgba(29, 78, 216, .34); stroke-width: .8; }
+.at-reg-kreis.leise { stroke: rgba(40, 141, 250, .2); }
+.at-reg-stich { filter: drop-shadow(0 .8px 0 rgba(255, 255, 255, .95)); } /* jede Linie mit Lichtkante — gestochen, nicht gedruckt */
+.at-reg-ring text { font: 500 17px var(--ue-schrift); letter-spacing: .3em; text-transform: uppercase; fill: #1d4ed8; }
+.at-reg-ring path { fill: none; stroke: rgba(29, 78, 216, .34); stroke-width: .8; }
+.at-reg-stern { fill: rgba(40, 141, 250, .16); stroke: rgba(29, 78, 216, .62); stroke-width: .8; stroke-linejoin: round; }
+.at-reg-mitte { position: absolute; left: 0; right: 0; top: 43.5%; text-align: center; }
+.at-reg-name { display: block; font: 500 max(10.5px, calc(var(--e) * 2.5))/1.2 var(--ue-schrift); letter-spacing: .2em; margin-right: -.2em; text-transform: uppercase; color: var(--g-leise, #5b6576); }
+.at-reg-zahl { display: block; margin-top: .12em; font: 200 calc(var(--e) * 10.6)/1.15 var(--ue-schrift); letter-spacing: .01em; font-variant-numeric: lining-nums; color: #12284a; }
+.at-reg-zahl > span { display: inline-block; }
+/* Zwei leise Ringe um die Scheibe — der Nachhall des Prägens */
+.at-reg-welle, .at-reg-stoss { display: block; border-radius: 50%; border: 1px solid rgba(40, 141, 250, .26); }
+.at-reg-welle.a { width: calc(var(--e) * 89); height: calc(var(--e) * 89); }
+.at-reg-welle.b { width: calc(var(--e) * 99); height: calc(var(--e) * 99); border-color: rgba(40, 141, 250, .13); }
+.at-reg-stoss { width: var(--d); height: var(--d); border-color: rgba(40, 141, 250, .7); opacity: 0; }
+@container at-register (max-width: 359.98px) {
+  .at-reg { --d: calc(var(--e) * 90); }
+  .at-reg-welle.a { width: calc(var(--e) * 99); height: calc(var(--e) * 99); }
+  .at-reg-welle.b { display: none; }
+  .at-reg-ring text { font-size: 18.4px; }
+  .at-reg-name { letter-spacing: .13em; margin-right: -.13em; }
+  .at-reg-zahl { font-size: calc(var(--e) * 11.8); }
+}
+
+/* ═══ 3 · DIE GLÄSERNE PRESSEMAPPE ═════════════════════════════════════════
+   A6 (04.12.2026): statt Zeitungsblatt und Lupe. Rücken und Tasche aus Glas, dazwischen das Faktenblatt; die Tasche hat oben den Griffausschnitt
+   und trägt FIAONs eigenes Siegel als Prägung. Keine Unschärfe, keine Schein-Schrift — was auf dem Blatt steht, ist lesbar und wahr.
+   Maß: --e = 1/100 der Breite (am Rechner auch nach der Höhe begrenzt, siehe unten); die Mappe ist 84 × 100 --e, am Handy 84 × 118 — dort hat die
+   Schrift ihre Untergrenze und braucht mehr Höhe; die Tasche (84 × 36) bleibt gleich, so endet das Blatt immer über ihrer Kante. */
+.at-g-presse { container: at-presse / inline-size; width: 100%; color: var(--g-tinte, #0c1a2e); line-height: normal; -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; }
+.at-g-presse *, .at-g-presse *::before, .at-g-presse *::after { box-sizing: border-box; }
+.at-g-presse :is(i, b, small) { font-style: normal; }
+.at-mappe { --e: 1cqw; position: relative; width: calc(var(--e) * 84); height: calc(var(--e) * 100); margin: 0 auto; }
+.at-mappe > * { position: absolute; }
+/* Der Rücken: dickes, klares Glas — er trägt den Schatten der ganzen Mappe (die Tasche liegt flach darauf). */
+.at-mappe-ruecken {
+  inset: 0; border-radius: calc(var(--e) * 3);
+  background: linear-gradient(160deg, rgba(255, 255, 255, .9) 0%, rgba(244, 249, 255, .7) 44%, rgba(222, 235, 255, .66) 100%);
+  border: 1px solid rgba(255, 255, 255, .96);
+  box-shadow:
+    inset 0 1px 0 #fff, inset 0 0 0 1px rgba(255, 255, 255, .35), inset 0 calc(var(--e) * -6) calc(var(--e) * 10) calc(var(--e) * -7) rgba(29, 78, 216, .26),
+    0 calc(var(--e) * 12) calc(var(--e) * 20) calc(var(--e) * -10) rgba(29, 78, 216, .5), 0 calc(var(--e) * 4) calc(var(--e) * 8) calc(var(--e) * -5) rgba(18, 40, 74, .3);
+  -webkit-backdrop-filter: blur(14px) saturate(165%); backdrop-filter: blur(14px) saturate(165%);
+}
+/* Das Fach hält das Blatt in der Mappe, auch während es aus der Tasche steigt. */
+.at-mappe-fach { inset: 0; overflow: hidden; border-radius: calc(var(--e) * 3); }
+.at-mappe-blatt {
+  position: absolute; left: calc(var(--e) * 6); right: calc(var(--e) * 6); top: calc(var(--e) * 6); height: calc(var(--e) * 70);
+  padding: calc(var(--e) * 5.4) calc(var(--e) * 5.8); border-radius: calc(var(--e) * 1.9);
+  background: linear-gradient(170deg, #fff 0%, rgba(250, 252, 255, .98) 52%, rgba(238, 245, 255, .97) 100%);
+  box-shadow: inset 0 1px 0 #fff, 0 0 0 1px rgba(255, 255, 255, .9), 0 calc(var(--e) * 1.6) calc(var(--e) * 3.4) calc(var(--e) * -1.6) rgba(18, 40, 74, .22);
+}
+.at-mappe-rahmen { position: absolute; inset: calc(var(--e) * 1.15); border: 1px solid rgba(40, 141, 250, .18); border-radius: calc(var(--e) * 1.2); pointer-events: none; }
+.at-mappe-kopf { display: flex; justify-content: space-between; align-items: baseline; gap: calc(var(--e) * 2); white-space: nowrap; font-weight: 500; font-size: max(calc(var(--e) * 2.15), 10.5px); line-height: 1.25; letter-spacing: .16em; text-transform: uppercase; }
+.at-mappe-kopf b { font-weight: 500; color: var(--g-handlung, #1d4ed8); }
+.at-mappe-kopf span { color: var(--g-leise, #5b6576); }
+.at-mappe-strich { display: block; height: 1px; margin: calc(var(--e) * 3.1) 0 calc(var(--e) * 3.3); background: linear-gradient(90deg, rgba(18, 40, 74, .16), rgba(18, 40, 74, .04)); }
+.at-mappe-label, .at-mappe-zeilen small { display: block; font-weight: 500; font-size: max(calc(var(--e) * 2.05), 10.5px); line-height: 1.25; letter-spacing: .16em; text-transform: uppercase; white-space: nowrap; color: var(--g-leise, #5b6576); }
+.at-mappe-name { display: block; margin-top: calc(var(--e) * .9); font-weight: 200; font-size: calc(var(--e) * 7.6); line-height: 1.1; letter-spacing: .05em; white-space: nowrap; color: var(--g-tinte, #0c1a2e); }
+.at-mappe-licht { position: relative; display: block; height: 1.5px; margin: calc(var(--e) * 2.7) 0 calc(var(--e) * .6); transform-origin: left center; background: linear-gradient(90deg, #288dfa 0%, rgba(40, 141, 250, .55) 48%, rgba(40, 141, 250, .08) 100%); }
+.at-mappe-licht::after { content: ""; position: absolute; left: 0; right: 30%; top: -5px; height: 11px; opacity: .55; background: radial-gradient(closest-side, rgba(40, 141, 250, .45), rgba(40, 141, 250, 0)); }
+.at-mappe-zeilen { display: block; }
+.at-mappe-zeilen > span { display: block; padding: calc(var(--e) * 2.3) 0 calc(var(--e) * 1.9); }
+.at-mappe-zeilen > span + span { border-top: 1px solid rgba(18, 40, 74, .1); }
+.at-mappe-zeilen b { display: block; margin-top: calc(var(--e) * .9); font-weight: 300; font-size: max(calc(var(--e) * 3.3), 12.5px); line-height: 1.25; letter-spacing: -.004em; white-space: nowrap; color: var(--g-tinte, #0c1a2e); }
+/* Die Tasche: Glas mit Griffausschnitt, Aufschrift und Siegel. Sie wirft keinen eigenen Schatten nach außen — nur eine Kante zum Blatt. */
+.at-mappe-tasche { left: 0; right: 0; bottom: 0; height: calc(var(--e) * 36); filter: drop-shadow(0 calc(var(--e) * -.8) calc(var(--e) * 1.4) rgba(18, 40, 74, .14)); }
+.at-mappe-glas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; overflow: visible; }
+.at-mappe-glas .kante { fill: none; stroke: rgba(255, 255, 255, .98); stroke-width: 1.2px; vector-effect: non-scaling-stroke; }
+.at-mappe-glas .rahmen { fill: none; stroke: rgba(40, 141, 250, .2); stroke-width: 1px; vector-effect: non-scaling-stroke; }
+.at-mappe-titel { position: absolute; left: calc(var(--e) * 7); top: calc(var(--e) * 14.2); font-weight: 500; font-size: max(calc(var(--e) * 2.15), 10.5px); line-height: 1.25; letter-spacing: .16em; text-transform: uppercase; white-space: nowrap; color: var(--g-handlung, #1d4ed8); }
+.at-mappe-inhalt { position: absolute; left: calc(var(--e) * 7); right: calc(var(--e) * 7); top: calc(var(--e) * 19.6); font-weight: 300; font-size: max(calc(var(--e) * 3.2), 12px); line-height: 1.4; letter-spacing: -.004em; color: var(--g-tinte, #0c1a2e); text-wrap: balance; }
+.at-mappe-siegel { position: absolute; right: calc(var(--e) * 6.6); top: calc(var(--e) * 12.4); width: calc(var(--e) * 14); height: calc(var(--e) * 14); }
+.at-mappe-siegel svg { display: block; width: 100%; height: 100%; overflow: visible; filter: drop-shadow(0 1px 0 rgba(255, 255, 255, .95)) drop-shadow(0 -.5px 0 rgba(18, 40, 74, .18)) drop-shadow(0 6px 10px rgba(29, 78, 216, .14)); }
+.at-mappe-tasche .at-schein { border-radius: 0 0 calc(var(--e) * 3) calc(var(--e) * 3); top: calc(var(--e) * 8); }
+/* Schmal (Handy): die Aufschrift der Tasche bekommt die ganze Breite neben dem Siegel. */
+@container at-presse (max-width: 339.98px) {
+  .at-mappe { height: calc(var(--e) * 118); }
+  .at-mappe-blatt { height: calc(var(--e) * 86); }
+  .at-mappe-zeilen b { letter-spacing: -.012em; }
+  /* Die Aufschrift braucht hier die ganze Breite — sie rückt unter das Siegel. */
+  .at-mappe-inhalt { top: auto; bottom: calc(var(--e) * 6.4); }
+  .at-mappe-siegel { top: calc(var(--e) * 10.6); width: calc(var(--e) * 13); height: calc(var(--e) * 13); }
+}
+
+/* Am Rechner ist der Platz im Kopf höchstens 53 % des Fensters hoch (.at-platz, global-auftakt.css). Auf flachen Bildschirmen richtet sich die
+   Größe darum nach der Höhe: --e ist der kleinere Wert aus Breite und Höhe — nichts ragt heraus. Die Teiler sind die Höhen der Gegenstände in --e. */
+@media (min-width: 1021px) {
+  .at-team { --e: min(1cqw, clamp(350px, 53vh, 500px) / 86); }
+  .at-g-team:has(.at-team-weg) .at-team { --e: min(1cqw, clamp(350px, 53vh, 500px) / 106); }
+  .at-g-team[data-n="1"] .at-team { --e: min(1cqw, clamp(350px, 53vh, 500px) / 100); }
+  .at-reg { --e: min(1cqw, clamp(350px, 53vh, 500px) / 113); }
+  .at-mappe { --e: min(1cqw, clamp(350px, 53vh, 500px) / 102); }
+}
+
+/* ═══ 4 · DIE BEWEGUNG DER DREI AUFTAKTE ════════════════════════════════════
+   Alles ab var(--at-g) (1,9 s; wer von fiaon.com kommt: 0,15 s). --m staucht die Zeiten der Kurzfassung. Ende spätestens --at-g + 1,7 s. */
+.at-g:is(.at-g-team, .at-g-register, .at-g-presse) { --m: 1; --ab: var(--at-g, 1.9s); --aus: var(--at-aus, cubic-bezier(.16, 1, .3, 1)); }
+html .at[data-at-kurz] .at-g:is(.at-g-team, .at-g-register, .at-g-presse) { --m: .56; }
+@keyframes at-hoch { from { opacity: 0; transform: translate3d(0, 10px, 0); } }
+@keyframes at-blende { from { opacity: 0; } }
+@keyframes at-schein { from { transform: translate3d(0, 0, 0) skewX(-14deg); } to { transform: translate3d(520%, 0, 0) skewX(-14deg); } }
+html .at[data-at="1"] .at-g:is(.at-g-team, .at-g-register, .at-g-presse) .at-schein::before { animation: at-schein calc(var(--m) * 1.1s) cubic-bezier(.45, .05, .35, 1) calc(var(--ab) + var(--m) * (.62s + var(--i, 2) * .09s)) backwards; }
+html .at[data-at="1"] .at-g-presse .at-schein::before { animation-delay: calc(var(--ab) + var(--m) * .84s); animation-duration: calc(var(--m) * .8s); }
+
+/* Team: Der Sockel legt sich hin, dann steigen die Scheiben nacheinander aus ihm auf; die Namen folgen. */
+html .at[data-at="1"] .at-g-team .at-team-sockel { animation: at-sockel calc(var(--m) * .95s) var(--aus) var(--ab) backwards; }
+html .at[data-at="1"] .at-g-team .at-mensch-glas { animation: at-aufstieg calc(var(--m) * 1.1s) var(--aus) calc(var(--ab) + var(--m) * (.14s + var(--i) * .17s)) backwards; }
+/* A6: Name und Rolle folgen; der KI-Hinweis kommt MIT dem Bild — Art. 50 Abs. 4 KI-VO verlangt ihn beim ersten Sehen (vorher 0,3–0,4 s später). */
+html .at[data-at="1"] .at-g-team .at-mensch-wer > :not(.at-mensch-ki) { animation: at-hoch calc(var(--m) * .8s) var(--aus) calc(var(--ab) + var(--m) * (.5s + var(--i) * .12s)) backwards; }
+html .at[data-at="1"] .at-g-team .at-mensch-ki { animation: at-blende calc(var(--m) * .26s) linear calc(var(--ab) + var(--m) * (.14s + var(--i) * .17s)) backwards; }
+html .at[data-at="1"] .at-g-team .at-team-weg { animation: at-hoch calc(var(--m) * .8s) var(--aus) calc(var(--ab) + var(--m) * .85s) backwards; }
+@keyframes at-sockel { from { opacity: 0; transform: translate3d(0, 46px, 0) scale(.96); } }
+/* A6: Die Scheibe ist nach einem Viertel der Bewegung deckend — vorher lief die Karte lange halb durch die Gesichter. */
+@keyframes at-aufstieg { 0% { opacity: 0; transform: perspective(1200px) translate3d(0, 46%, 0) rotateX(-16deg) scale(.94); } 24% { opacity: 1; } }
+
+/* Register: Das Siegel senkt sich und prägt sich ein — im Augenblick der Berührung laufen die Ringe hinaus, dann erscheint der Stich. */
+html .at[data-at="1"] .at-reg-koerper { animation: at-praegen calc(var(--m) * .95s) cubic-bezier(.42, 0, .2, 1) var(--ab) backwards; }
+html .at[data-at="1"] .at-reg-stoss { animation: at-stoss calc(var(--m) * 1s) var(--aus) calc(var(--ab) + var(--m) * .54s) backwards; }
+html .at[data-at="1"] .at-reg-welle { animation: at-welle calc(var(--m) * 1.1s) var(--aus) calc(var(--ab) + var(--m) * .58s) backwards; }
+html .at[data-at="1"] .at-reg-welle.b { animation-delay: calc(var(--ab) + var(--m) * .68s); }
+html .at[data-at="1"] .at-reg-koerper :is(.at-reg-striche, .at-reg-rosette, .at-reg-stern) { transform-box: view-box; }
+html .at[data-at="1"] .at-reg-striche { transform-origin: 50% 50%; animation: at-stich-a calc(var(--m) * 1s) var(--aus) calc(var(--ab) + var(--m) * .56s) backwards; }
+html .at[data-at="1"] .at-reg-rosette { transform-origin: 50% 50%; animation: at-stich-b calc(var(--m) * 1.05s) var(--aus) calc(var(--ab) + var(--m) * .6s) backwards; }
+html .at[data-at="1"] :is(.at-reg-kreis, .at-reg-ring, .at-reg-stern) { animation: at-blende calc(var(--m) * .7s) ease calc(var(--ab) + var(--m) * .72s) backwards; }
+html .at[data-at="1"] .at-reg-name { animation: at-hoch calc(var(--m) * .7s) var(--aus) calc(var(--ab) + var(--m) * .82s) backwards; }
+html .at[data-at="1"] .at-reg-zeile { animation: at-hoch calc(var(--m) * .7s) var(--aus) calc(var(--ab) + var(--m) * 1.05s) backwards; }
+html .at[data-at="1"] .at-reg-zahl > span { animation: at-ziffer calc(var(--m) * .62s) var(--aus) calc(var(--ab) + var(--m) * (.84s + var(--i) * .045s)) backwards; }
+@keyframes at-praegen { 0% { opacity: 0; transform: translate3d(0, -34px, 0) scale(1.22); } 30% { opacity: 1; } 58% { transform: translate3d(0, 0, 0) scale(.982); } 100% { transform: translate3d(0, 0, 0) scale(1); } }
+/* A5: Der Stoß beginnt unsichtbar — mit „backwards“ stand sein erstes Bild (Deckkraft .9) sonst schon während der Wartezeit als Kreis auf der Karte. */
+@keyframes at-stoss { 0% { opacity: 0; transform: scale(.98); } 6% { opacity: .9; transform: scale(.99); } 100% { opacity: 0; transform: scale(1.24); } }
+@keyframes at-welle { from { opacity: 0; transform: scale(.84); } }
+@keyframes at-stich-a { from { opacity: 0; transform: rotate(-14deg); } }
+@keyframes at-stich-b { from { opacity: 0; transform: rotate(16deg) scale(.9); } }
+@keyframes at-ziffer { from { opacity: 0; transform: translate3d(0, 36%, 0); } }
+
+/* Presse: Die Mappe steigt, das Blatt gleitet aus der Tasche, Name und Zeilen erscheinen, die Lichtlinie zieht sich, das Siegel prägt sich.
+   Bewegt wird die Mappe nur mit transform (nie eine Deckkraft über Glas — E-346); jedes Glas blendet sich selbst ein. */
+html .at[data-at="1"] .at-mappe { animation: at-mappe calc(var(--m) * 1.1s) var(--aus) var(--ab) backwards; }
+html .at[data-at="1"] :is(.at-mappe-ruecken, .at-mappe-tasche) { animation: at-blende calc(var(--m) * .5s) ease var(--ab) backwards; }
+/* A6 (Schlusslauf): Die Schrift kommt MIT dem gleitenden Blatt — im Film stand bei 2,4 s sonst ein leeres weißes Blatt mitten im Bild. */
+html .at[data-at="1"] .at-mappe-blatt { animation: at-mappe-blatt calc(var(--m) * .95s) cubic-bezier(.2, .9, .25, 1) calc(var(--ab) + var(--m) * .16s) backwards; }
+html .at[data-at="1"] :is(.at-mappe-kopf, .at-mappe-strich, .at-mappe-label, .at-mappe-name) { animation: at-hoch calc(var(--m) * .6s) var(--aus) calc(var(--ab) + var(--m) * .36s) backwards; }
+html .at[data-at="1"] .at-mappe-licht { animation: at-lichtlinie calc(var(--m) * .75s) var(--aus) calc(var(--ab) + var(--m) * .62s) backwards; }
+html .at[data-at="1"] .at-mappe-licht::after { animation: at-mappe-glimmen calc(var(--m) * 1.1s) ease-out calc(var(--ab) + var(--m) * .62s) backwards; }
+html .at[data-at="1"] .at-mappe-zeilen > span { animation: at-hoch calc(var(--m) * .6s) var(--aus) calc(var(--ab) + var(--m) * (.56s + var(--z, 0) * .1s)) backwards; }
+html .at[data-at="1"] .at-mappe-zeilen > span + span { --z: 1; }
+html .at[data-at="1"] :is(.at-mappe-titel, .at-mappe-inhalt) { animation: at-hoch calc(var(--m) * .6s) var(--aus) calc(var(--ab) + var(--m) * .34s) backwards; }
+html .at[data-at="1"] .at-mappe-siegel { animation: at-mappe-siegel calc(var(--m) * .55s) cubic-bezier(.3, 1.5, .5, 1) calc(var(--ab) + var(--m) * .9s) backwards; }
+@keyframes at-mappe { from { transform: perspective(1400px) translate3d(0, 46px, 0) rotateX(16deg) scale(.96); } }
+@keyframes at-mappe-blatt { from { opacity: 0; transform: translate3d(0, 34%, 0); } 35% { opacity: 1; } }
+@keyframes at-mappe-glimmen { 0% { opacity: 0; } 30% { opacity: 1; } 100% { opacity: .55; } }
+@keyframes at-mappe-siegel { from { opacity: 0; transform: rotate(-28deg) scale(1.5); } }
+@keyframes at-lichtlinie { from { opacity: 0; transform: scaleX(.1); } }
+
+/* Am Telefon dichtes Glas ohne Unschärfe (Hausregel) — die Scheiben bleiben Glas durch Kante, Licht und Schatten. */
+@media (max-width: 760px) {
+  .at-mensch-glas, .at-team-sockel, .at-reg-koerper, .at-mappe-ruecken { -webkit-backdrop-filter: none; backdrop-filter: none; }
+  .at-mappe-ruecken { background: linear-gradient(160deg, #fff 0%, rgba(246, 250, 255, .95) 44%, rgba(228, 239, 255, .93) 100%); }
+  .at-mensch-glas { background: linear-gradient(152deg, rgba(255, 255, 255, .96) 0%, rgba(246, 250, 255, .9) 46%, rgba(232, 241, 255, .88) 100%); }
+  .at-team-sockel { background: linear-gradient(180deg, #eef4ff 0%, #fafcff 42%, #eef4ff 100%); } /* deckend: Ohne Unschärfe schienen die Scheiben sonst mit harter Kante durch */
+  .at-reg-koerper { background: radial-gradient(90% 90% at 30% 18%, #fff 0%, rgba(250, 252, 255, .95) 34%, rgba(236, 244, 255, .92) 70%, rgba(222, 235, 255, .92) 100%); }
+}
+@media print {
+  .at-mensch-glas, .at-team-sockel, .at-reg-koerper, .at-mappe-ruecken, .at-mappe-blatt { box-shadow: none !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; border-color: #c9d3e3 !important; }
+  .at-mappe-tasche, .at-mappe-siegel svg { filter: none !important; }
+}
+@media (forced-colors: active) {
+  .at-mensch-glas, .at-team-sockel, .at-reg-koerper, .at-mappe-ruecken, .at-mappe-blatt { border: 1px solid CanvasText; }
+  /* Verläufe bleiben im Kontrastmodus stehen — der Sockel muss die Scheiben dort selbst verdecken */
+  .at-team-sockel, .at-reg-koerper, .at-mappe-ruecken, .at-mappe-blatt { background: Canvas; -webkit-backdrop-filter: none; backdrop-filter: none; }
+  .at-mensch-ki, .at-mensch-name, .at-mensch-rolle, .at-reg-name, .at-reg-zahl { color: CanvasText; }
+}

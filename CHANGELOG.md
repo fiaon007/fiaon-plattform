@@ -5,6 +5,54 @@ Jede Änderung am System bekommt hier einen Eintrag im selben Commit:
 
 ---
 
+## 04.12.2026 — E-542 (Bau-3): Jede Unterseite von FIAON Global hat ihren eigenen Auftakt
+
+- **Anlass:** Justin zur neuen Startseite „Die Überfahrt“: „TOP!“ — und zu den Unterseiten: „Warum sehen alle anderen Seiten gleich aus?“.
+  Bis heute trug jede der 108 Unterseiten denselben Schmuck (Ring, zwei Scheiben, Karteikarte). Jetzt ist jede Seite eine eigene Szene derselben Reise.
+- **Was man sieht:** Hinter dem ganzen Seitenkopf liegt die feine Karte der Startseite — je Seite mit eigener Kamera (Fahrt über den Atlantik,
+  Totale, nah am Ziel, ruhiges Atlasblatt), eigenem Startland (Deutschland, Schweiz, Österreich oder Frankfurt · München · Zürich) und Ziel.
+  Rechts schwebt EIN gläserner Gegenstand, der nur zu dieser Seite gehört: die Urkunde des Staats, das Mandat mit allen Honorarzeilen (nur
+  „Kosten“), die verdeckten Steuernummern, Unterlagen mit dem Konto davor, zwei Blätter nebeneinander im Wortlaut der Seite, ein Vertrag mit
+  Unterschrift, drei Projekt-Gesellschaften, ein Karteikasten mit der Karte der Seite (Fragen, SBA, Nachteile), der Reiseweg mit den Stationen
+  der Seite (Lichter auf einem Faden, am Ende die Urkunde, die drei Menschen oder die Karte), Treppe und Prüfliste, gläserne Platten für die
+  Ebenen einer Finanzierung, der Pflichtenring (je Seite ein eigener Zustand: alle Termine, nur die Meldung an die IRS, die Formulare nach der
+  Struktur), drei Wege auf einer gläsernen Tafel (Vergleich), das Geschäftskonto, die Firmenkarte, ein gläsernes Schild für Adresse und Telefon,
+  das Team (nur Justin, Florentine, Daniel — mit KI-Hinweis direkt an Justins Porträt), das Registersiegel und die Pressemappe.
+  Ein ruhiger Moment Bewegung (≈ 3,9 s), dann Ruhe. Kein Gegenstand steht mit demselben Inhalt auf mehr als zwei Seiten, keine Art auf
+  mehr als sechs; Nachbarn im Menü sehen verschieden aus. Redaktionsartikel bekommen ein ruhiges Atlasblatt.
+- **Erst überzeugen, dann die Angaben:** Karteikarte und Kennziffern stehen nicht mehr im ersten Bild, sondern als Glasplatte „Auf einen Blick“
+  direkt nach „Kurz beantwortet“ — kein Wort fällt weg, kein Betrag steht mehr vor dem ersten Satz (außer auf der Kostenseite); Wörter wie
+  „ab“ oder „im Jahr“ stehen klein an der Ziffer. Die Gesprächskarte zeigt auf den Unterseiten die drei Menschen hinter dem Mandat (auf den
+  Landingpages bleibt sie, wie sie war); auf der Miami-Seite („Termin mit der Geschäftsführung“) stehen Justin und Florentine.
+- **Regeln, die eingebaut sind:** Österreich nur Gründung und Unterlagen, Siegel ohne „Unternehmensberatung“, kein Honorar, kein Konto, keine
+  Karte; Schweiz ohne Konto und Karte; Österreich auf der Karte nur auf der Österreich-Seite; Stationen immer im Wortlaut der Seite; keine echte
+  Adresse, kein Bank- oder Plattformname, keine Frist, kein Betrag im ersten Bild. `/business/privatpersonen` läuft weiter über die Startseite.
+- **Tempo:** Jeder Gegenstand kommt als eigener kleiner Bündel-Teil nach Überschrift und Einleitung, in seinen festen Platz — beim Laden verrutscht
+  nichts. Vor dem ersten Bild lädt eine Unterseite ≈ 13 kB (gzip) mehr als vorher (Plan, Platte, Team-Leiste, Stilblatt des Kopfs).
+  Kommt ein Gegenstand spät (langsames Netz), steigt er in den laufenden Takt der Karte ein oder steht gleich fertig da, statt die Einfahrt
+  hinterher nachzuholen; fehlt ein Teil nach einem Update, lädt die Unterseite nicht neu, sie zeigt den Kopf ohne Schmuck. Am Handy wartet
+  der Auftakt, solange der Cookie-Hinweis ihn verdeckt, und läuft nach der Wahl; am Rechner liegt der Hinweis flach am unteren Rand (wie auf
+  der Startseite). Die Bühne der Karte lädt erst mit dem Kopf (Landingpages laden sie nie). „Weniger Bewegung“, Druck (ohne Fehler, ohne
+  Schatten), Tastatur und ohne JavaScript zeigen sofort das Endbild; Safari vor Version 16 zeigt den Kopf ruhig ohne Gegenstand.
+- **Unverändert:** Startseite, `/en`, `/start`, Honorarrechner, Landingpages, Rechtsseiten und alle Seitentexte (ausgeliefertes HTML von `/`, `/en`,
+  `/start`, `/business/kosten` Zeichen für Zeichen gleich bis auf die Dateinamen des Bündels).
+- **Gemessen (04.12., Testserver auf diesem Mac, vorher = Stand 8217312d, gedrosselt wie ein Handy im Mobilfunk, je 3 Läufe):**
+  LCP auf acht Unterseiten und der Startseite gleich geblieben (Handy im Mittel −5 ms, PC −52 ms, jede Abweichung innerhalb der Streuung
+  eines Laufs; Kosten 504 → 500 ms am Handy, Startseite 652 → 640 ms am Handy, 516 → 516 ms am PC). CLS auf allen gemessenen Seiten
+  unverändert — die bekannten Sprünge (z. B. Kosten am PC 0,128) gab es vorher genauso, mit denselben Quellen. Startseite, `/en`,
+  Privatpersonen, `/start`, Landingpage, Honorarrechner und Impressum: gleiches HTML, gleiche Seitenhöhe, gleiches Bild (mit „Weniger
+  Bewegung“ Bild für Bild beim Scrollen gleich; sonst weichen nur Punkte der laufenden Karten-Animation ab); Bau-3-Teile stehen dort
+  nicht im Seitenbaum. Die Landingpages laden keine Karte, keine Kartendaten und keinen Gegenstand. 55 deutsche und 19 englische
+  Unterseiten am PC und am Handy fotografiert: nichts überlappt, nichts steht über, keine Fehler in der Konsole. Am Handy (390 × 844)
+  läuft der Auftakt auf 51 von 55 Seiten ohne Scrollen im ersten Bild; die übrigen vier (lange Einleitung) starten beim ersten Scrollen.
+- **Damit es so bleibt:** neuer Prüfstand `scripts/pruef-auftakt.ts` (Plan jeder Seite deutsch und englisch, Grenzen für Österreich, Schweiz und das
+  Mandat, Stationen, Wörter, Abwechslung im Menü, Einbau an einer Stelle); Wortwand, Leitfaden, Unterseiten- und Verkaufsmotor-Prüfstand lesen die
+  neuen Dateien mit.
+- **Wo:** `client/src/components/site/global/auftakt/` (Plan `plan.ts`, Register `register.tsx`, Bühne, Gegenstände), `client/src/components/site/global-seite/`
+  (`BlickPlatte.tsx`, `TeamLeiste.tsx`, `GespraechKarte.tsx`), `client/src/pages/site/global-seite.tsx`, `client/src/styles/global-auftakt*.css`,
+  `client/src/i18n/global-auftakt-*.ts`, `client/src/lib/karten/laender-daten.ts`, `client/src/components/site/global/karte/` (nur Zusätze),
+  `client/src/components/site/global/schmuck-laden.ts` (Unterseiten laden wegen Schmuck nie neu; die Startseite bleibt, wie sie war).
+
 ## 03.12.2026 — E-546: Operating Agreement von Hand unterschrieben — das Team legt den Scan im Namen des Kunden ab
 
 - **Was:** Druckt ein Kunde sein Operating Agreement aus, unterschreibt es mit Tinte und schickt den Scan per Mail, legt das Team den Scan

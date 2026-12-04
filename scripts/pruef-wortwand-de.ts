@@ -32,6 +32,12 @@ import { VISITENKARTEN } from "../shared/fiaon-visitenkarte";
 import { GLOBAL_TEAM } from "../shared/fiaon-global-team";
 import { GLOBAL_AUFTRAG_WOERTER } from "../client/src/i18n/global-auftrag";
 import { GLOBAL_SEITE_WOERTER } from "../client/src/i18n/global-seite";
+// E-542 Bau-3 (03.12.2026): die Wörter der Auftakte der Unterseiten — sie stehen im ersten Bild jeder Unterseite.
+import { AUFTAKT_BUEHNE_WOERTER } from "../client/src/i18n/global-auftakt-buehne";
+import { AUFTAKT_URKUNDEN } from "../client/src/i18n/global-auftakt-urkunden";
+import { GLOBAL_AUFTAKT_WEGE_WOERTER } from "../client/src/i18n/global-auftakt-wege";
+import { AUFTAKT_MENSCHEN } from "../client/src/i18n/global-auftakt-menschen";
+import { AUFTAKT_PLAN_WOERTER } from "../client/src/i18n/global-auftakt-plan";
 import { GLOBAL_PAKETE, GLOBAL_PFLICHTHINWEIS, GLOBAL_ROLLEN, GLOBAL_GELD_ZURUECK, GLOBAL_JAHRESBETREUUNG, GLOBAL_KAPITAL_FREI, GLOBAL_BUERGSCHAFT_SEITE, globalKapital } from "../shared/fiaon-global";
 import { GLOBAL_SCHLAGZEILEN } from "../shared/fiaon-global-schlagzeilen";
 import { SEO_SEITEN } from "../shared/fiaon-seo-seiten";
@@ -106,6 +112,12 @@ sammle({ urkunde: URKUNDE_WOERTER.de, siegel: SIEGEL_TEXTE.de, karte: KARTEN_WOE
 sammle(GLOBAL_AUFTRAG_WOERTER.de, "i18n/global-auftrag", texte);
 // 24.09.2026 (E-234): die festen Wörter der Unterseiten-Vorlage und die Fragen des Paket-Finders (bis heute ungeprüft im JSX).
 sammle(GLOBAL_SEITE_WOERTER.de, "i18n/global-seite", texte);
+// E-542 Bau-3: Karte, Unterlagen, Wege und Dinge, Menschen und die Blätter des Plans (scripts/pruef-auftakt.ts prüft dazu Betrag und Frist).
+sammle(AUFTAKT_BUEHNE_WOERTER.de, "i18n/global-auftakt-buehne", texte);
+sammle(AUFTAKT_URKUNDEN.de, "i18n/global-auftakt-urkunden", texte);
+sammle(GLOBAL_AUFTAKT_WEGE_WOERTER.de, "i18n/global-auftakt-wege", texte);
+sammle(AUFTAKT_MENSCHEN.de, "i18n/global-auftakt-menschen", texte);
+sammle(AUFTAKT_PLAN_WOERTER.de, "i18n/global-auftakt-plan", texte);
 for (const p of GLOBAL_PAKETE) sammle(p.de, `fiaon-global/${p.key}`, texte);
 sammle(GLOBAL_PFLICHTHINWEIS.de, "fiaon-global/pflichthinweis", texte);
 sammle(GLOBAL_ROLLEN.de, "fiaon-global/rollen", texte);

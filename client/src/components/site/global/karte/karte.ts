@@ -33,6 +33,8 @@ export interface KartenOptionen {
   flaechenDeckel?: number;
   /** Höchste Pixeldichte (Standard 2). */
   dprHoechstens?: number;
+  /** Nach jedem Bild: eigene Striche obendrauf (E-542 Bau-3, Fäden der Unterseiten) — in CSS-Pixeln, auch wenn die Karte von selbst neu zeichnet. */
+  danach?: (c: CanvasRenderingContext2D, karte: Karte) => void;
 }
 
 export interface Karte {
@@ -117,6 +119,7 @@ export function erstelleKarte(leinwand: HTMLCanvasElement, o: KartenOptionen): K
       if (!schmutz || abgebaut) return false;
       schmutz = false;
       zeichneKarte(ctx, buehne, kamera, o.daten, bild, dpr, stil);
+      o.danach?.(ctx, api);
       return true;
     },
     vermessen() {

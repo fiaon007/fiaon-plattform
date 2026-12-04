@@ -275,6 +275,13 @@ const BUSINESS_DATEIEN = [
   "client/src/i18n/global.ts", "client/src/i18n/global-start.ts", "client/src/i18n/global-auftrag.ts", "shared/fiaon-global-menue.ts",
   // 24.09.2026 (E-234): die englische Vorlage, die Adresspaare und die englischen Registerdateien.
   "client/src/i18n/global-seite.ts", "shared/fiaon-global-pfade.ts",
+  // E-542 Bau-3 (03.12.2026): die Auftakte der Unterseiten — Plan, Register, Bühne, alle Gegenstände, ihre Wörter, Platte und Team-Leiste.
+  ...((function auftaktDateien(dir: string): string[] {
+    return fs.readdirSync(path.join(path.resolve(import.meta.dirname, ".."), dir), { withFileTypes: true })
+      .flatMap((e) => (e.isDirectory() ? auftaktDateien(`${dir}/${e.name}`) : /\.tsx?$/.test(e.name) ? [`${dir}/${e.name}`] : []));
+  })("client/src/components/site/global/auftakt")),
+  ...["buehne", "urkunden", "wege", "menschen", "plan"].map((t) => `client/src/i18n/global-auftakt-${t}.ts`),
+  "client/src/components/site/global-seite/BlickPlatte.tsx", "client/src/components/site/global-seite/TeamLeiste.tsx", "client/src/components/site/global-seite/GespraechKarte.tsx",
 ];
 const PRIVAT_ZIEL = /href=\{?["'`]\/(?:en\/)?(privatkunden|personal|login|antrag|bonitaet|bonitaetsauskunft|kreditkarte|credit-card|ratgeber|guides|dashboard|mein-bereich|agb|termin|werkzeuge|schufa|kredit|preise|pricing|karriere|team)(?:[/"'`?#]|$)/;
 for (const datei of BUSINESS_DATEIEN) {

@@ -51,6 +51,13 @@
 //   · Tiefe beim Scrollen nur über den Compositor (animation-timeline): Lichter, Ring und Karteikarte bewegen sich in
 //     verschiedenen Tiefen; das Schlussband öffnet sich beim Hineinscrollen.
 // Kein Text ändert sich, das Vorab-HTML für Suchmaschinen ebenso wenig (es kommt vom Server, fiaon-global-seo.ts).
+//
+// ── E-542 Bau-3 (03.12.2026): JEDE SEITE IHR EIGENER AUFTAKT ───────────────────
+// Justin zu V2 „Die Überfahrt“: „TOP!“ — und zu den Unterseiten: „Warum sehen alle anderen Seiten gleich aus?“. Der Kopf trägt darum die
+// Klasse „at“: Hinter ihm liegt die Karte der Startseite mit der Szene dieser Seite (components/site/global/auftakt/, Plan in plan.ts), rechts
+// schwebt EIN gläserner Gegenstand. Ersetzt ist nur der überall gleiche Schmuck (Ring und zwei Scheiben); die Lichter, die Überschrift Wort für
+// Wort und der Winkel bleiben. Karteikarte und Kennziffern stehen nicht mehr im ersten Bild, sondern als Glasplatte „Auf einen Blick“ direkt nach
+// „Kurz beantwortet“ (BlickPlatte.tsx) — kein Wort fällt weg, und kein Betrag steht mehr vor dem ersten Satz.
 // ═══════════════════════════════════════════════════════════════════════════
 import { Fragment, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { Dunkel, Auf, Fragen } from "@/components/site/DunkleBuehne";
@@ -59,10 +66,16 @@ import { useEinmalSichtbar } from "@/components/site/global/bewegung";
 import { ankerAnsteuern } from "@/components/site/global/anker";
 // E-533 (25.11.2026): Kino-Glas — Kino-Einstieg der Bühne, Überschrift Wort für Wort, Licht unter dem Zeiger, Tiefe beim Scrollen.
 import { KinoBuehne, KinoWorte, kinoWortZahl, useGlasZeiger, useKinoEinstieg } from "@/components/site/global/KinoGlas";
-import Merkblatt from "@/components/site/global-seite/Merkblatt";
+// E-542 Bau-3: der Auftakt der Seite (Karte hinter dem Kopf, Gegenstand rechts) und die Platte „Auf einen Blick“.
+import { Auftakt, AuftaktPlatz } from "@/components/site/global/auftakt/Auftakt";
+import { useAuftakt } from "@/components/site/global/auftakt/useAuftakt";
+import { auftaktPlan } from "@/components/site/global/auftakt/plan";
+import { AuftaktGegenstandBild } from "@/components/site/global/auftakt/register";
+import BlickPlatte from "@/components/site/global-seite/BlickPlatte";
 import GlobalVertrauen from "@/components/site/global/GlobalVertrauen";
 import SeitenWeg from "@/components/site/global-seite/SeitenWeg";
 import GespraechKarte from "@/components/site/global-seite/GespraechKarte";
+import TeamLeiste from "@/components/site/global-seite/TeamLeiste";
 import { OrteKarte, RollenDreieck } from "@/components/site/global-seite/SeitenBausteine";
 import NotFound from "@/pages/not-found";
 import { GLOBAL_WOERTER } from "@/i18n/global";
@@ -73,7 +86,6 @@ import {
 import { globalMenuePunkt } from "@shared/fiaon-global-menue";
 import type { GlobalSchluessel } from "@shared/fiaon-global";
 import { globalStartPfad, globalSeitePfad } from "@shared/fiaon-global-wege";
-import { FIAON_FIRMA } from "@shared/fiaon-firma";
 // Feste Sätze und die Namen der Handlungen — eine Quelle, hier wird keiner getippt (Sprachleitfaden 5.3, 7).
 import { handlung, hauptHandlung, satz, satzLand, weitererSatz, type SatzLand } from "@shared/fiaon-global-saetze";
 import { businessArtikelAusPfad, businessArtikelPfad } from "@shared/fiaon-business-artikel";
@@ -174,9 +186,9 @@ function eingebetteterArtikel(slug: string): RedaktionsDaten | null {
 }
 
 function RedaktionsArtikel({ slug, sp }: { slug: string; sp: Sp }) {
-  const [s, setS] = useState<{ slug: string; seite: GlobalSeite } | null>(() => {
+  const [s, setS] = useState<{ slug: string; seite: GlobalSeite; land: string } | null>(() => {
     const a = eingebetteterArtikel(slug);
-    return a && (a.sprache === "en" ? "en" : "de") === sp ? { slug, seite: redaktionsSeite(a, sp) } : null;
+    return a && (a.sprache === "en" ? "en" : "de") === sp ? { slug, seite: redaktionsSeite(a, sp), land: a.land ?? "" } : null;
   });
   const [fehlt, setFehlt] = useState(false);
   useEffect(() => {
@@ -194,13 +206,14 @@ function RedaktionsArtikel({ slug, sp }: { slug: string; sp: Sp }) {
       const asp: Sp = a.sprache === "en" ? "en" : "de";
       // Falsche Sprache in der Adresse → auf die richtige (der Server leitet dasselbe per 301).
       if (asp !== sp) { window.location.replace(businessArtikelPfad(slug, asp)); return; }
-      setS({ slug, seite: redaktionsSeite(a, asp) });
+      setS({ slug, seite: redaktionsSeite(a, asp), land: a.land ?? "" });
     }).catch(() => {});
     return () => { vorbei = true; };
   }, [slug, sp]);
   if (fehlt) return <NotFound />;
   if (!s || s.slug !== slug) return <Dunkel seite="business" sprache={sp} titel="FIAON Global" beschreibung=""><div style={{ minHeight: "70vh" }} /></Dunkel>;
-  return <Seite s={s.seite} />;
+  // E-542 Bau-3: Das Land des Artikels wählt den Start der ruhigen Atlas-Szene (Österreich nie hervorgehoben, E-488).
+  return <Seite s={s.seite} redaktionLand={s.land} />;
 }
 
 // 29.10.2026 (E-459): Die Vorlage zeichnet auch Seiten außerhalb des Registers — die Vertrauensseite „Ist FIAON seriös?“
@@ -215,7 +228,7 @@ const VORLAGE_WORT = {
   en: { lesezeit: (min: number) => `Reading time: ${min} ${min === 1 ? "minute" : "minutes"}`, nachOben: "Back to top", honorar: "Fees", weiter: "Continue to the content" },
 } as const;
 
-function Seite({ s }: { s: GlobalSeite }) {
+function Seite({ s, redaktionLand }: { s: GlobalSeite; redaktionLand?: string }) {
   const sp = globalSprache(s);
   const t = GLOBAL_WOERTER[sp];
   const u = GLOBAL_SEITE_WOERTER[sp];
@@ -260,6 +273,10 @@ function Seite({ s }: { s: GlobalSeite }) {
   useEinmalSichtbar(kopf, 0.1);
   // E-533: Die Bühne baut sich nach dem Ladebildschirm auf; Glas folgt dem Zeiger (nur Maus und Trackpad).
   useKinoEinstieg(kopf);
+  // E-542 Bau-3: Der Auftakt beginnt im selben Augenblick wie der Kino-Einstieg — darum erst nach ihm rufen.
+  const auftaktSteuer = useAuftakt(kopf);
+  // null = die Seite läuft sonst über die Startseite (/business/privatpersonen) — dann bleibt der Kopf wie vor E-542.
+  const auftakt = useMemo(() => auftaktPlan(s, redaktionLand), [s, redaktionLand]);
   useGlasZeiger(wurzel);
   // Die neue Kopfzeile der Unterseiten (drei Fassungen zur Wahl, Justin 25.11.).
   const [leiste, setLeiste] = useState(false);
@@ -337,8 +354,9 @@ function Seite({ s }: { s: GlobalSeite }) {
         <div className="fd-fortschritt" aria-hidden="true"><i ref={fortschritt as any} /></div>
 
         {/* ── Kopf ───────────────────────────────────────────────────────── */}
-        <header ref={kopf} className="fd-kopf neu">
-          <KinoBuehne />
+        <header ref={kopf} className={auftakt ? "fd-kopf neu at" : "fd-kopf neu"}>
+          <KinoBuehne ring={!auftakt} scheiben={!auftakt} />
+          {auftakt && <Auftakt szene={auftakt.szene} sp={sp} kopf={kopf} steuer={auftaktSteuer} />}
           <div className="fg-rahmen fd-kopf-raster">
             <Auf>
               <nav aria-label={u.krumen}>
@@ -355,22 +373,12 @@ function Seite({ s }: { s: GlobalSeite }) {
               <h1 className="fg-h1 fd-h1"><span className="kn-zeile"><KinoWorte text={s.h1} /></span>{s.h1b && <><br /><em className="kn-zeile"><KinoWorte text={s.h1b} start={kinoWortZahl(s.h1)} /></em></>}</h1>
               <p className="fd-lead">{W(s.lead)}</p>
               <div className="fg-knoepfe fd-kopf-knoepfe">{knoepfe()}</div>
-              {/* Kennziffern als schmale Leiste: höchstens drei Werte, jede Zahl mit ihrem Satz (Blickfang-Regel). */}
-              {s.ziffern?.length ? (
-                <div className="fd-leiste">
-                  {s.ziffern.slice(0, 3).map((z) => <div key={z.label}><b>{z.wert}</b><span>{W(z.label)}</span></div>)}
-                </div>
-              ) : null}
               <p className="fd-kopf-stand">{stand}</p>
             </Auf>
-            <Auf verzoegerung={140}>
-              {/* E-533: Die Hülle bewegt sich beim Scrollen (Tiefe), die Karte selbst blendet sich ein — nie opacity auf einem
-                  Vorfahren von Glas (E-346). */}
-              <div className="kn-karte">
-                <Merkblatt titel={u.blick} kennung={s.kennung} zeilen={s.blick} alle={u.alleAngaben} punkte={u.blickPunkte(s.blick.length)}
-                  stand={stand} firma={`${FIAON_FIRMA.name} · Companies House ${FIAON_FIRMA.companyNo}`} />
-              </div>
-            </Auf>
+            {/* E-542 Bau-3: der Platz des Gegenstands — feste Fläche von Anfang an, nichts verrutscht. Kein „Auf“ darum: Nie eine Deckkraft über Glas (E-346). */}
+            {auftakt && <AuftaktPlatz>{auftakt.gegenstand ? <AuftaktGegenstandBild g={auftakt.gegenstand} sp={sp} /> : null}</AuftaktPlatz>}
+            {/* A6: Am Handy steht „Stand …“ unter dem Gegenstand (der rückt so ins erste Bild); je Breite ist genau eine der beiden Zeilen zu sehen. */}
+            {auftakt && <p className="fd-kopf-stand at-stand-unten">{stand}</p>}
           </div>
           {/* E-533: der leise Winkel nach unten wie auf der Startseite (atmet, blendet beim Scrollen aus; nur ab Tablet). */}
           <a className="kn-weiter" href="#kurz" aria-label={v.weiter} onClick={(e) => { e.preventDefault(); document.getElementById("kurz")?.scrollIntoView({ behavior: glatt(), block: "start" }); }}>
@@ -412,6 +420,8 @@ function Seite({ s }: { s: GlobalSeite }) {
               <span className="fd-marke">{w.kurz}</span>
               <p>{W(s.kurz)}</p>
             </section>
+            {/* E-542 Bau-3: Karteikarte und Kennziffern aus dem Kopf, Zeichen für Zeichen — erst überzeugen, dann die Angaben. */}
+            <BlickPlatte sp={sp} zeilen={s.blick} ziffern={s.ziffern} kennung={s.kennung} stand={stand} />
 
             <details className="fd-inhalt-mobil">
               <summary>{u.inhaltLabel}{minuten > 0 && <span className="fd-inhalt-zeit">{v.lesezeit(minuten)}</span>}</summary>
@@ -458,7 +468,7 @@ function Seite({ s }: { s: GlobalSeite }) {
                 <p className="fg-lead">{t.gespraechLead}</p>
               </div>
             </Auf>
-            <GespraechKarte sp={sp} offen={gespraechOffen} onOeffnen={() => setGespraechOffen(true)} paket={null} />
+            <GespraechKarte sp={sp} offen={gespraechOffen} onOeffnen={() => setGespraechOffen(true)} paket={null} team={<TeamLeiste sp={sp} />} />
           </div>
         </section>
 

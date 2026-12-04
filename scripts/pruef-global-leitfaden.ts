@@ -1098,6 +1098,8 @@ function alleQuellen(): string[] {
     // E-542: die Wörter der gläsernen Urkunde und der Karte (Hero „Die Überfahrt“, zweiter Akt).
     "shared/fiaon-global-ueberfahrt.ts",
     "client/src/i18n/global.ts", "client/src/i18n/global-seite.ts",
+    // E-542 Bau-3: die Wörter der Auftakte der Unterseiten — Karte, Unterlagen, Wege und Dinge, Menschen, Blätter des Plans.
+    ...["buehne", "urkunden", "wege", "menschen", "plan"].map((t) => `client/src/i18n/global-auftakt-${t}.ts`),
     ...["business.tsx", "global-konfigurator.tsx", "global-seite.tsx", "global-lp.tsx", "global-recht.tsx"].map((d) => `client/src/pages/site/${d}`),
     ...findeDateien("client/src/components/site", /^Global.*\.tsx$/, false),
     ...findeDateien("client/src/components/site/global", /\.tsx?$/),

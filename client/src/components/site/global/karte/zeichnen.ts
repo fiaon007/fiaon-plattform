@@ -26,6 +26,11 @@ export interface OrtBild { ort: LonLat; deckkraft: number; name?: string; links?
 export interface LichtBild { ort: LonLat | Punkt; mercator?: boolean; h?: number; staerke: number }
 /** Ein Bogen im Raum über einem Weg (Flugbahn), bis zum Anteil. */
 export interface BogenBild { weg: Weg; anteil: number; hoehe: number; deckkraft?: number }
+/**
+ * Ein Landumriss (E-542 Bau-3: Deutschland, Schweiz, Österreich — laender-daten.ts): Fläche in Glasblau, die Kontur des Festlands
+ * als EIN Strich bis zum Anteil `linie`; steht er ganz, erscheinen die Inseln. Die Startseite nutzt ihn nicht (leere Liste).
+ */
+export interface UmrissBild { flaeche: readonly Stueck[]; rand: readonly Weg[]; linie: number; fuellung: number }
 
 /** Alles, was ein Kartenbild ausmacht. Zahlen 0 … 1, wenn nicht anders gesagt. */
 export interface KartenBild {
@@ -56,13 +61,15 @@ export interface KartenBild {
   boegen: readonly BogenBild[];
   /** Ruhige Zonen unter dem Text: Dort ist die Grundkarte ganz weg (nebel.ts). null = ohne. */
   nebel: NebelBild | null;
+  /** Landumrisse der Unterseiten (Startland der Reise) — auf der Startseite leer. */
+  umrisse: readonly UmrissBild[];
 }
 
 /** Ein leeres Bild (nichts sichtbar außer dem zarten Netz und Land) — Ausgangspunkt für eigene Bilder. */
 export const LEERES_BILD: KartenBild = {
   gitter: 0.35, land: 0.8, dach: 0, dachLinie: 0, schimmer: 0,
   zufluesse: [], zufluss: 0, bodenspur: null, bodenspurAnteil: 0,
-  flaechen: [], gradzahlen: true, sperrzonen: [], orte: [], lichter: [], boegen: [], nebel: null,
+  flaechen: [], gradzahlen: true, sperrzonen: [], orte: [], lichter: [], boegen: [], nebel: null, umrisse: [],
 };
 
 /** Farben und Maße. Werte wie im Prototyp; wer eine andere Stimmung braucht, ändert hier eine Zeile. */
@@ -156,6 +163,12 @@ export function zeichneKarte(c: CanvasRenderingContext2D, b: Buehne, k: Kamera, 
     c.beginPath(); lage(c, d.dach, true);
     c.fillStyle = `rgba(40,141,250,${(0.12 * bild.dach).toFixed(3)})`; c.fill("evenodd");
   }
+  // Landumriss der Unterseiten: die Fläche (unter Küsten und Grenzen)
+  for (const u of bild.umrisse) {
+    if (u.fuellung <= 0) continue;
+    c.beginPath(); lage(c, u.flaeche, true);
+    c.fillStyle = `rgba(40,141,250,${(0.12 * u.fuellung).toFixed(3)})`; c.fill("evenodd");
+  }
   // Schimmer an den Küsten (erst in Ruhe)
   if (bild.schimmer > 0 && la > 0) {
     c.beginPath(); lage(c, d.kueste);
@@ -203,6 +216,13 @@ export function zeichneKarte(c: CanvasRenderingContext2D, b: Buehne, k: Kamera, 
     c.beginPath(); teilweg(c, d.dachRand[0], bild.dachLinie);
     if (bild.dachLinie >= 1) for (let i = 1; i < d.dachRand.length; i++) teilweg(c, d.dachRand[i], 1);
     c.strokeStyle = `rgba(29,78,216,${(0.42 * Math.max(0.55, bild.dach || 1)).toFixed(3)})`; c.lineWidth = 0.85; c.stroke();
+  }
+  // Landumriss der Unterseiten: die Kontur als ein Strich, danach die Inseln
+  for (const u of bild.umrisse) {
+    if (u.linie <= 0 || !u.rand.length) continue;
+    c.beginPath(); teilweg(c, u.rand[0], u.linie);
+    if (u.linie >= 1) for (let i = 1; i < u.rand.length; i++) teilweg(c, u.rand[i], 1);
+    c.strokeStyle = "rgba(29,78,216,.5)"; c.lineWidth = 0.95; c.stroke();
   }
   // Zuflüsse
   if (bild.zufluss > 0 && bild.zufluesse.length) {

@@ -76,6 +76,8 @@ import { istBegleitFassung } from "@shared/fiaon-global-angebot-begleit";
 import { istKoopFassung } from "@shared/fiaon-global-angebot-koop";
 // E-399 (19.10.2026): Kapital-Angebot für Firmenkunden (IA-KAPITAL-) — eigener Pfad, Abschluss wie das Firmenangebot.
 import { istKapitalFassung, istKapitalCFassung, KAPITAL_SPERRGRUND, kapitalRechnungsTextNachFassung } from "@shared/fiaon-global-angebot-kapital";
+// E-550 (07.12.2026): Prüfung vor dem Auftrag (Kapital-Angebot Fassung C) — solange eine Anfrage auf die Entscheidung wartet, läuft nichts ab.
+import { kapitalCAnfrageWartet } from "@shared/fiaon-global-angebot-kapital-c-anfrage";
 
 export type AngebotStatus = "offen" | "angenommen" | "zurueckgezogen" | "abgelaufen" | "eingereicht"; // E-540: eingereicht = Prüfvorbehalt, FIAON entscheidet
 export const ANGEBOT_PAKET_KEY = "global_individuell";
@@ -294,9 +296,10 @@ export function angebotLinkSpaetestens(gueltigBis: string): number {
  * Deshalb gilt zusätzlich zur Signatur: Kein Link lebt länger als „gültig bis + Nachlauf" — gerechnet
  * mit dem heutigen Nachlauf, nicht mit dem, der im Token steht.
  */
-export function angebotLinkAbgelaufen(z: { gueltig_bis?: unknown }, jetzt = Date.now()): boolean {
+export function angebotLinkAbgelaufen(z: { gueltig_bis?: unknown; schalter?: unknown }, jetzt = Date.now()): boolean {
   const g = isoTag(z.gueltig_bis);
-  return !!g && jetzt > angebotLinkSpaetestens(g);
+  // E-550 (Justin 07.12.2026): Wartet eine Anfrage (Prüfung vor dem Auftrag) auf unsere Entscheidung, bleibt der Link offen — sonst wie bisher.
+  return !!g && jetzt > angebotLinkSpaetestens(g) && !(z.schalter != null && kapitalCAnfrageWartet(z.schalter));
 }
 export function angebotTokenErzeugen(ref: string, gueltigBis: string, jetzt = Date.now()): string {
   const exp = Math.max(jetzt + 24 * 3600_000, angebotLinkSpaetestens(gueltigBis));
@@ -362,7 +365,8 @@ export function angebotDatenAus(z: AngebotZeile): AngebotDaten {
 /** Der Status, wie ihn Kunde und Liste sehen — „abgelaufen" auch, bevor der Tageslauf ihn schreibt. */
 export function angebotStatusAus(z: AngebotZeile, heute = berlinToday()): AngebotStatus {
   const s = String(z.status) as AngebotStatus;
-  if (s === "offen" && (isoTag(z.gueltig_bis) ?? "9999-12-31") < heute) return "abgelaufen";
+  // E-550 (Justin 07.12.2026): Solange eine Anfrage (Prüfung vor dem Auftrag) auf unsere Entscheidung wartet, läuft das Angebot nicht ab.
+  if (s === "offen" && (isoTag(z.gueltig_bis) ?? "9999-12-31") < heute && !(z.schalter != null && kapitalCAnfrageWartet(z.schalter))) return "abgelaufen";
   return s;
 }
 export async function verlaufAngebot(id: number, wer: string, was: string, extra: Record<string, unknown> = {}): Promise<void> {
@@ -2027,6 +2031,10 @@ export async function globalAngebotLauf(jetzt: Date = new Date()): Promise<{ abg
   const [t] = (await sqlPool`SELECT to_regclass('public.fiaon_global_angebote') AS tabelle`) as any[];
   if (!t?.tabelle) return { abgelaufen: 0, warnungen: 0, fristende: 0, nachfrage: 0, nachgeholt: 0, startgespraeche: 0, aufrufeGeloescht: 0, aufrufAufgabenGeleert: 0, aufrufBeitraegeGeloescht: 0, firmaRechnungen: 0 };
   const heute = berlinToday(jetzt);
+  // E-550 (07.12.2026): Prüfung vor dem Auftrag — eine Anfrage, die auf unsere Entscheidung wartet, hält gueltig_bis mindestens auf heute
+  // (kapitalCAnfrageGueltigHalten, genaue Prüfung je Zeile): So läuft sie nie ab, und der Ablauf darunter bleibt Zeichen für Zeichen, wie er war.
+  await import("./fiaon-global-angebot-kapital-c-anfrage").then((m) => m.kapitalCAnfrageGueltigHalten(heute))
+    .catch((e) => console.error("[FIAON-ANGEBOT] Prüfung vor dem Auftrag (gültig halten):", e));
   const abgelaufen = (await sqlPool`UPDATE fiaon_global_angebote SET status = 'abgelaufen', updated_at = NOW() WHERE status = 'offen' AND gueltig_bis < ${heute}::date RETURNING id`) as any[];
   const { auftragFuerKunden } = await import("../routes/fiaon-betreiber-todo");
   // Gegenprüfung 01.10.2026: Hängt nach einer Annahme die Bestellung oder Rechnung, holt der Stundenlauf nach —

@@ -51,6 +51,7 @@ export function istFirmenAkte(akte: { bestaetigungen?: unknown } | null | undefi
 // E-540: auch ein eingereichter Kapital-Auftrag (Prüfvorbehalt) und einer, der danach abgelehnt wurde oder verfallen ist
 // (zurueckgezogen mit Prüfvermerk) — während und nach der Prüfung schweigen Mara und die Automatik. „strpos“ ohne Anführungszeichen
 // trifft auch schalter als JSON-Text (E-238). Die Pflichtmails der Prüfung gehen über freitextSenden an der Wand vorbei.
+// E-550 (07.12.2026): ebenso nach einer Anfrage (Prüfung vor dem Auftrag), deren Angebot geschlossen ist (zurueckgezogen mit pruefAnfrage).
 export async function firmaKundinAdresse(email: string): Promise<boolean> {
   const a = String(email || "").trim().toLowerCase();
   if (!a || !process.env.DATABASE_URL) return false;
@@ -59,7 +60,7 @@ export async function firmaKundinAdresse(email: string): Promise<boolean> {
   if (!t?.angebote) return false;
   const [x] = (await sqlPool`
     SELECT 1 AS treffer FROM fiaon_global_angebote
-     WHERE (fassung LIKE 'IA-FIRMA-%' OR fassung LIKE 'IA-KAPITAL-%') AND (status IN ('offen', 'abgelaufen', 'angenommen', 'eingereicht') OR (status = 'zurueckgezogen' AND strpos(schalter::text, 'pruefung') > 0))
+     WHERE (fassung LIKE 'IA-FIRMA-%' OR fassung LIKE 'IA-KAPITAL-%') AND (status IN ('offen', 'abgelaufen', 'angenommen', 'eingereicht') OR (status = 'zurueckgezogen' AND (strpos(schalter::text, 'pruefung') > 0 OR strpos(schalter::text, 'pruefAnfrage') > 0)))
        AND LOWER(TRIM(COALESCE(kunde->>'email', CASE WHEN jsonb_typeof(kunde) = 'string' THEN (kunde #>> '{}')::jsonb ->> 'email' END, ''))) = ${a}
      LIMIT 1`) as any[];
   if (x) return true;
@@ -105,7 +106,7 @@ export async function firmaKundinAbsender(email: string | null | undefined): Pro
   const endung = `%@${d}`;
   const [x] = (await sqlPool`
     SELECT 1 AS treffer FROM fiaon_global_angebote
-     WHERE (fassung LIKE 'IA-FIRMA-%' OR fassung LIKE 'IA-KAPITAL-%') AND (status IN ('offen', 'abgelaufen', 'angenommen', 'eingereicht') OR (status = 'zurueckgezogen' AND strpos(schalter::text, 'pruefung') > 0))
+     WHERE (fassung LIKE 'IA-FIRMA-%' OR fassung LIKE 'IA-KAPITAL-%') AND (status IN ('offen', 'abgelaufen', 'angenommen', 'eingereicht') OR (status = 'zurueckgezogen' AND (strpos(schalter::text, 'pruefung') > 0 OR strpos(schalter::text, 'pruefAnfrage') > 0)))
        AND LOWER(TRIM(COALESCE(kunde->>'email', CASE WHEN jsonb_typeof(kunde) = 'string' THEN (kunde #>> '{}')::jsonb ->> 'email' END, ''))) LIKE ${endung}
      LIMIT 1`) as any[];
   if (x) return true;

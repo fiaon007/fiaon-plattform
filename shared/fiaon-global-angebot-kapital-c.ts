@@ -102,6 +102,8 @@ import {
   KAPITAL_C_FASSUNG, KAPITAL_KNOPF, KAPITAL_TEAM_TEXTE, kapitalEur, kapitalTag, kapitalProzent, kapitalTeamAus, kapitalTeam, kapitalBildnachweis,
   type KapitalBuergin, type KapitalUnterschriftVermerk, type KapitalTeamEintrag, type KapitalTeamPerson,
 } from "./fiaon-global-angebot-kapital";
+// E-550: nur der Typ der Kundensicht (Prüfung vor dem Auftrag) — zur Laufzeit importiert diese Datei nichts aus der Anfrage-Datei.
+import type { KapitalCAnfrageSicht } from "./fiaon-global-angebot-kapital-c-anfrage";
 
 export { KAPITAL_C_FASSUNG };
 export const KAPITAL_C_MARKE = "FIAON Global · Ihre Finanzierung";
@@ -272,6 +274,23 @@ export interface KapitalCParameter {
    * Schlüssel, bleibt jeder Text wie bisher. Für eingereichte und angenommene Zeilen zählt NUR schalter.pruefung (kapitalCDatenAus).
    */
   pruefVorbehalt?: true;
+  /**
+   * E-550 (Justin 07.12.2026): „Die Gründungskosten und Fast-Track sind mehr versteckt und nicht so präsent.“ NUR Darstellung der Seite:
+   * ohne die Zeile „Mit Ihrem Auftrag …“ am Regler, Fast-Track als EIN ruhiges, nicht angehaktes Kästchen (§ 312a Abs. 3 BGB), „Ihr Weg“
+   * ehrlich für den Normalfall ohne Fast-Track, „Ihre Investition“ leise und vollständig direkt vor „Ihr Vertrag“. Vertrag, Prüfsumme,
+   * Informationen vor Vertragsschluss, Übersicht über dem Knopf und PDF bleiben unverändert. Nur ein echtes true schaltet.
+   */
+  kostenLeise?: true;
+  /**
+   * E-550 (Justin 07.12.2026): Prüfung VOR dem Auftrag (zweistufig). Stufe 1: der Kunde reicht seine Angaben und seine Auswahl zur Prüfung
+   * ein („Zur Prüfung einreichen“ — keine Bestellung, kein Angebot des Kunden, keine Unterschrift). Wir prüfen intern und entscheiden im
+   * Chefbüro; Stufe 2 nach der Freigabe ist der normale Abschluss der Fassung C (Knopf KAPITAL_KNOPF). Nur ein echtes true schaltet — und
+   * nur mit datenVomKunden, nie zusammen mit pruefVorbehalt (dann fehlt der Schlüssel). Die Anfrage selbst steht in schalter.pruefAnfrage
+   * (shared/fiaon-global-angebot-kapital-c-anfrage.ts); der Vertragstext liest diesen Schlüssel nie.
+   */
+  pruefAnfrage?: true;
+  /** E-550: in wie vielen Werktagen wir uns melden (1 bis 7) — nur mit pruefAnfrage; fehlt er dort, gelten drei. */
+  antwortWerktage?: number;
 }
 /**
  * E-506: die bestehende Gesellschaft des Kunden. Name, Bundesstaat, Registernummer und Eintragungstag stehen im Vertrag (Ziffer 2);
@@ -1336,6 +1355,11 @@ export interface KapitalCSeite {
   bestand?: KapitalCBestandBlock;
   /** E-505: die Texte des Reglers „Ihr Kapitalrahmen“ — den Schlüssel gibt es nur mit rahmenWahl (Bestand byte-gleich). */
   rahmen?: KapitalCRahmenTexte;
+  /**
+   * E-550 (Justin 07.12.2026): „Kosten leise“ — den Schlüssel gibt es nur mit parameter.kostenLeise. Die Seite zeigt dann am Regler die
+   * Zeile „Mit Ihrem Auftrag …“ nicht, den Fast-Track als Kästchen (fastTrack.kaestchen) und „Ihre Investition“ direkt vor „Ihr Vertrag“.
+   */
+  kostenLeise?: true;
 }
 /** E-505: Der Regler steht über dem Laufzeit-Rechner; die Zahlen rechnet die Seite mit denselben Funktionen wie Server und Vertrag. */
 export interface KapitalCRahmenTexte {
@@ -1383,6 +1407,11 @@ export interface KapitalCFastTrackTexte {
   karten: { schluessel: "ohne" | "mit"; titel: string; betrag: string; zeile: string; punkte: string[] }[];
   summeLabel: string; garantie: string;
   heuteCents: { ohne: number; mit: number };
+  /**
+   * E-550 (kostenLeise): statt der zwei Karten EIN ruhiges Kästchen — startet NICHT angehakt (§ 312a Abs. 3 BGB). Nicht angehakt =
+   * ohne Fast-Track (kein Pflichtfehler, die Seite schickt fastTrack: false), angehakt = mit. `unter` = die eine feine Zeile darunter.
+   */
+  kaestchen?: { text: string; unter: string };
 }
 /**
  * Die Seite. `token` (der persönliche Link) braucht nur das Team: Fotos am Angebot gehen ausschließlich hinter dem Link raus
@@ -1414,6 +1443,9 @@ export function kapitalCSeite(d: KapitalCDaten, token?: string): KapitalCSeite {
   const ziel = zahlwort(par.zielWochen);
   // E-506: bestehende Gesellschaft — null ohne parameter.bestand (dann bleibt die Seite byte-gleich).
   const BT = kapitalCBestandTexte(d);
+  // E-550 (Justin 07.12.2026): „Kosten leise“ — nur Darstellung. KL = Kästchen und „Ihr Weg“ für den Normalfall ohne Fast-Track; nur mit
+  // der Wahl zum Fast-Track (bei einer bestehenden Gesellschaft gibt es keinen). Ohne den Schalter bleibt die Seite byte-gleich.
+  const KL = par.kostenLeise === true && FT && !BT;
   const seite: KapitalCSeite = {
     auftakt: {
       auge: "FIAON Global · Persönlich für Sie",
@@ -1503,7 +1535,8 @@ export function kapitalCSeite(d: KapitalCDaten, token?: string): KapitalCSeite {
       fein: BT ? BT.paketFein : "Im ersten Jahr ist alles enthalten — auch die erste Jahresmeldung beim Bundesstaat. Ab dem zweiten Jahr hält die Jahresbetreuung Ihre Gesellschaft am Laufen — Sie finden sie unten unter „Ihre Investition“.",
       mehr: "Mehr erfahren", weniger: "Weniger",
     },
-    weg: {
+    // E-550: mit „Kosten leise“ der Weg ohne Fast-Track-Betonung, ehrlich für den Normalfall ohne Fast-Track (kapitalCWegLeise).
+    weg: KL ? kapitalCWegLeise(par, betrag, DK) : {
       auge: "Ihr Weg",
       titel: FT ? `${gross(zahlwort(par.zielWochen))} Wochen mit Fast-Track. Das ist unser Ziel.` : `${gross(zahlwort(par.zielWochen))} Wochen. Das ist unser Ziel.`,
       sub: BT ? BT.wegSub : VW ? `Wir beginnen in beiden Fällen sofort mit Ihrem Zahlungseingang. Ohne Fast-Track stehen Ihre Gesellschaft und EIN in ${KAPITAL_C_TEMPO.ohne}; mit Fast-Track hat Ihr Auftrag in jedem Schritt Vorrang — Ihre Geld-zurück-Garantie bleibt bei ${achtWochen}.`
@@ -1626,14 +1659,37 @@ export function kapitalCSeite(d: KapitalCDaten, token?: string): KapitalCSeite {
       garantie: VW ? `Wir beginnen in beiden Fällen sofort. Mit Fast-Track hat Ihr Auftrag in jedem Schritt Vorrang, unser Ziel ist die Auszahlung in Woche ${ziel}. Ihre Geld-zurück-Garantie gilt in beiden Fällen: ${achtWochen}.`
         : `Wir beginnen in beiden Fällen sofort. Mit Fast-Track stehen Ihre Gesellschaft und EIN in ${KAPITAL_C_TEMPO.mit}, unser Ziel ist die Auszahlung in Woche ${zahlwort(par.zielWochen)}. Ihre Geld-zurück-Garantie gilt in beiden Fällen: ${achtWochen}.`,
       heuteCents: { ohne: kapitalCHeuteCents(par, false), mit: kapitalCHeuteCents(par, true) },
+      // E-550: mit „Kosten leise“ das eine Kästchen statt der Karten (startet nicht angehakt) — ohne den Schalter fehlt der Schlüssel.
+      ...(KL ? { kaestchen: { text: `Fast-Track dazubuchen — Vorrang in jedem Schritt, einmalig ${eurF}`, unter: `Ihre Geld-zurück-Garantie gilt mit und ohne Fast-Track: ${achtWochen}.` } } : {}),
     } : null,
     // E-505: nur mit Regler — ohne ihn fehlt der Schlüssel (Bestand byte-gleich).
     ...(par.rahmenWahl ? { rahmen: kapitalCRahmenTexte({ ...par, rahmenWahl: par.rahmenWahl }) } : {}),
     // E-506: nur mit bestehender Gesellschaft.
     ...(BT ? { bestand: BT.block } : {}),
+    // E-550: „Kosten leise“ (Regler ohne die Zeile „Mit Ihrem Auftrag“, Investition vor dem Vertrag) — nur mit dem Schalter.
+    ...(par.kostenLeise === true ? { kostenLeise: true as const } : {}),
   };
   // E-540: mit Prüfvorbehalt läuft die fertige Seite durch die Nachbearbeitung — ohne Schalter bleibt jeder Text wortgleich.
   return par.pruefVorbehalt ? kapitalCPruefSeite(seite, d) : seite;
+}
+/**
+ * E-550 (Justin 07.12.2026): „Ihr Weg“ mit „Kosten leise“ — ohne Fast-Track-Betonung und ehrlich für den Normalfall OHNE Fast-Track:
+ * keine Wochenzahl als Ziel außer der Frist der Geld-zurück-Garantie (garantieWochen, Ziffer 4) — also keine Zeitzusage über den
+ * Vertrag hinaus. Der Satz zur Eintragung des Staats entfällt (in Delaware nennt er den Express, den nur der Fast-Track bucht).
+ */
+function kapitalCWegLeise(par: KapitalCParameter, betrag: string, DK: boolean): KapitalCSeite["weg"] {
+  const wochen = zahlwort(par.garantieWochen);
+  return {
+    auge: "Ihr Weg",
+    titel: "Ihr Weg zur Auszahlung.",
+    sub: `Wir beginnen sofort mit Ihrem Zahlungseingang und bereiten jeden Antrag vollständig vor. Ihre ${KAPITAL_C_GARANTIE_NAME}: ${wochen} Wochen.`,
+    liste: [
+      { nr: 1, titel: "Ihre Gesellschaft entsteht", dauer: "Zuerst", text: `Anmeldung in ${par.bundesstaat} unter Ihrem Wunschnamen, EIN-Antrag, US-Adresse, Telefonnummer und Assistenz. Sie unterschreiben, was wir vorbereiten.${DK ? " Los geht es, sobald Ihr Reisepass da ist — Sie laden ihn direkt nach der Unterschrift hoch." : ""}` },
+      { nr: 2, titel: "Alles für die Bank", dauer: "Parallel", text: "Geschäftskonto, Unterlagen und Bürgschaft — wir bereiten jeden Antrag vollständig vor und stimmen alles mit der finanzierenden Bank ab." },
+      { nr: 3, titel: "Auszahlung", dauer: `Unser Ziel: binnen ${wochen} Wochen`, text: `Ihre Finanzierung über ${betrag} auf dem Konto Ihrer Gesellschaft, in US-Dollar zum Kurs des Auszahlungstags. Zahlungen, die von der Finanzierung abhängen, sagen Sie am besten erst danach zu.` },
+      { nr: 4, titel: "Konto und Karten", dauer: "Danach", text: "Ihr privates US-Konto, Ihre Kreditkarten und die Firmenkarte — Schritt für Schritt, fertig vorbereitet." },
+    ],
+  };
 }
 
 // ═══════════════════════════════════════════════════════════════════════════
@@ -2454,7 +2510,7 @@ function kapitalCParameterRoh(roh: Partial<KapitalCParameter> | null | undefined
   const ap = Array.isArray(r.ansprechpartner) ? (r.ansprechpartner as unknown[]).map(String).filter((kz) => ANGEBOT_ANSPRECHPARTNER.some((x) => x.kuerzel === kz)).slice(0, 3) : basis.ansprechpartner;
   const minJ = zahl("laufzeitMinJahre", 1, 30); const maxJ = Math.max(minJ, zahl("laufzeitMaxJahre", 1, 30));
   const vorschlag = zahl("laufzeitVorschlagJahre", 1, 30);
-  return {
+  const aus: KapitalCParameter = {
     gruendungCents: zahl("gruendungCents", 10_000, 10_000_000),
     fastTrackCents: zahl("fastTrackCents", 0, 1_000_000),
     erfolgCents: zahl("erfolgCents", 0, 10_000_000),
@@ -2507,6 +2563,21 @@ function kapitalCParameterRoh(roh: Partial<KapitalCParameter> | null | undefined
     // E-540: nur ein echtes true erzeugt den Schlüssel; false in der Datei nimmt ihn weg; fehlt er: die Basis (zweiter Skriptlauf behält ihn).
     ...((r.pruefVorbehalt !== undefined ? r.pruefVorbehalt === true : basis.pruefVorbehalt === true) ? { pruefVorbehalt: true as const } : {}),
   };
+  return kapitalCE550Schalter(aus, r, basis);
+}
+/**
+ * E-550 (Justin 07.12.2026): die drei neuen Schalter — Muster wie pruefVorbehalt: nur ein echtes true bzw. eine ganze Zahl von 1 bis 7
+ * schaltet, ein anderer Wert in der Datei nimmt den Schlüssel weg, fehlt er, gilt die Basis (ein zweiter Skriptlauf behält ihn).
+ * pruefAnfrage nur mit datenVomKunden und nie zusammen mit pruefVorbehalt; antwortWerktage nur mit pruefAnfrage. Schaltet nichts,
+ * kommt GENAU das Objekt von oben zurück — ohne die Schalter bleibt jede Ausgabe byte-gleich.
+ */
+function kapitalCE550Schalter(aus: KapitalCParameter, r: Record<string, unknown>, basis: KapitalCParameter): KapitalCParameter {
+  const kl = r.kostenLeise !== undefined ? r.kostenLeise === true : basis.kostenLeise === true;
+  const pa = (r.pruefAnfrage !== undefined ? r.pruefAnfrage === true : basis.pruefAnfrage === true) && aus.datenVomKunden === true && aus.pruefVorbehalt !== true;
+  const awRoh: unknown = r.antwortWerktage !== undefined ? r.antwortWerktage : basis.antwortWerktage;
+  const aw = pa && typeof awRoh === "number" && Number.isInteger(awRoh) && awRoh >= 1 && awRoh <= 7 ? awRoh : null;
+  if (!kl && !pa) return aus;
+  return { ...aus, ...(kl ? { kostenLeise: true as const } : {}), ...(pa ? { pruefAnfrage: true as const } : {}), ...(aw != null ? { antwortWerktage: aw } : {}) };
 }
 /**
  * E-487 (09.11.2026): die Parameter eines NEUEN Angebots — Staaten-Wahl (E-465, neuesAngebotParameter) und die aktuelle Tempo-Fassung.
@@ -2952,6 +3023,8 @@ export interface KapitalCKundenSicht {
     fehlen: boolean; texte: KapitalCAngabenTexte;
     werte: { vorname: string; nachname: string; geburtsdatum: string; geburtsort: string; staatsangehoerigkeit: string; strasse: string; plz: string; ort: string; land: KapitalCLand };
     speichern: string;
+    /** E-550: nach dem Einreichen und nach der Freigabe nicht mehr änderbar — der ruhige Satz dazu (sonst fehlt der Schlüssel). */
+    gesperrt?: string;
   } | null;
   /** E-491: der Namensvorschlag aus dem Gespräch — die Seite füllt damit die Namensfelder vor (nur wenn gesetzt). */
   llcVorschlag?: BegleitLlcWahl | null;
@@ -2960,4 +3033,9 @@ export interface KapitalCKundenSicht {
    * die Wahl schickt (die Antwort ist die neue Kundensicht mit dem Vertrag und dem Fingerabdruck dieser Wahl).
    */
   rahmen?: (KapitalCRahmenWahl & { speichern: string; gruendungCents: number; fastTrackCents: number }) | null;
+  /**
+   * E-550 (Justin 07.12.2026): Prüfung vor dem Auftrag — Stand, Texte, Ziel des Einreichens, Vorbelegung, Hinweise
+   * (shared/fiaon-global-angebot-kapital-c-anfrage.ts, KapitalCAnfrageSicht). Nur mit parameter.pruefAnfrage; sonst fehlt der Schlüssel.
+   */
+  pruefAnfrage?: KapitalCAnfrageSicht;
 }

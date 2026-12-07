@@ -53,6 +53,8 @@ import {
   kapitalCPruefungAus, kapitalCBerlinTag, kapitalCBerlinZeit, kapitalCTagLang, kapitalCAnrede, kapitalCName, KAPITAL_C_PRUEFUNG, type KapitalCPruefung,
 } from "@shared/fiaon-global-angebot-kapital-c";
 import { privatpersonPlatzhalter } from "@shared/fiaon-global-lead";
+// E-550 (07.12.2026): nach einer abgelehnten Anfrage (Prüfung vor dem Auftrag) kein Selbstabschluss — wie nach E-540.
+import { kapitalCAnfrageAus } from "@shared/fiaon-global-angebot-kapital-c-anfrage";
 import {
   VERKAUF_KURS_VORGABE, VERKAUF_RAHMEN, VERKAUF_GUELTIG_TAGE, VERKAUF_TEXTE, VERKAUF_PREISE,
   verkaufEingabeLesen, verkaufWeg, verkaufAngebotParameter, verkaufMeldungZeilen, verkaufPreis, verkaufUsd, verkaufEur,
@@ -245,13 +247,16 @@ async function verkaufAngebot(e: VerkaufEingabe, est: VerkaufEinstellungServer &
   }
   // E-540 (Kritik): Wurde zu dieser Adresse ein Prüf-Auftrag abgelehnt oder ist er verfallen, gibt es keinen Selbstabschluss — der
   // persönliche Weg mit dem Grund für Justin. Der Bildschirm sagt dasselbe wie beim Notschalter (nichts über die Prüfung).
+  // E-550 (Justin 07.12.2026): ebenso nach einer Anfrage (Prüfung vor dem Auftrag), deren Angebot geschlossen ist — sonst umginge ein
+  // abgelehnter Kunde die Prüfung über den Konfigurator (ein neues Angebot ohne Prüfung).
   const [geprueft] = (await sqlPool`
     SELECT angebot_ref, schalter FROM fiaon_global_angebote
-     WHERE status = 'zurueckgezogen' AND fassung LIKE 'IA-KAPITAL-%-C' AND lower(kunde->>'email') = ${e.email} AND strpos(schalter::text, 'pruefung') > 0
+     WHERE status = 'zurueckgezogen' AND fassung LIKE 'IA-KAPITAL-%-C' AND lower(kunde->>'email') = ${e.email} AND (strpos(schalter::text, 'pruefung') > 0 OR strpos(schalter::text, 'pruefAnfrage') > 0)
      ORDER BY id DESC LIMIT 1`) as any[];
   if (geprueft) {
     const verfallen = kapitalCPruefungAus(alsObjekt(geprueft.schalter))?.ergebnis === "verfallen";
-    const r = await verkaufAnfrage(e, "abschluss", est, kontext, `zu dieser Adresse ${verfallen ? `ist der Kapital-Auftrag ${geprueft.angebot_ref} verfallen (nicht rechtzeitig angenommen)` : `wurde der Kapital-Auftrag ${geprueft.angebot_ref} nach Prüfung abgelehnt`} — erst entscheiden, ob es ein neues Angebot gibt`);
+    const anfrage = !kapitalCPruefungAus(alsObjekt(geprueft.schalter)) ? kapitalCAnfrageAus(geprueft.schalter) : null;
+    const r = await verkaufAnfrage(e, "abschluss", est, kontext, `zu dieser Adresse ${verfallen ? `ist der Kapital-Auftrag ${geprueft.angebot_ref} verfallen (nicht rechtzeitig angenommen)` : anfrage ? `wurde die Anfrage zum Kapital-Angebot ${geprueft.angebot_ref} nach der Prüfung vor dem Auftrag ${anfrage.abgelehnt ? "abgelehnt" : "geschlossen"}` : `wurde der Kapital-Auftrag ${geprueft.angebot_ref} nach Prüfung abgelehnt`} — erst entscheiden, ob es ein neues Angebot gibt`);
     return { status: 200, body: { ...r.body, titel: T.persoenlich.titel, danke: T.fehler.aus, aus: true } };
   }
   const gueltigBis = new Date(Date.parse(`${heute}T12:00:00Z`) + VERKAUF_GUELTIG_TAGE * 864e5).toISOString().slice(0, 10);

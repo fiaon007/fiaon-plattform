@@ -43,6 +43,17 @@
 // zurück (fehlt der Vorbehalt, wird die Unterschrift sofort wieder gesperrt). Mit --produktion prüft es vorher, dass die laufende
 // Produktion diesen Stand hat (/api/portal/health → build.gitSha, git merge-base). NUR aus dem Deploy-Arbeitsstand starten: ein
 // älterer Stand kennt pruefVorbehalt nicht und würfe ihn still weg. Ein eingereichter Auftrag derselben Adresse bricht immer ab.
+// E-550 (Justin 07.12.2026): drei weitere Schalter in parameter —
+//   "kostenLeise": true      Gründungskosten und Fast-Track ruhiger auf der Seite (Kästchen statt Karten, „Ihr Weg“ ohne Fast-Track-
+//                            Betonung, Investition vor dem Vertrag) — Vertrag, Übersicht, Informationen und PDF bleiben unverändert.
+//   "pruefAnfrage": true     Prüfung VOR dem Auftrag: Der Kunde reicht zur Prüfung ein (keine Bestellung), ihr gebt im Chefbüro frei oder
+//                            lehnt ab; erst nach der Freigabe erteilt er den Auftrag mit dem Knopf „zahlungspflichtig“. Braucht
+//                            "datenVomKunden": true und schließt "pruefVorbehalt" aus (sonst Abbruch). Die Unterschrift öffnet NUR
+//                            „Freigeben“ — "unterschriftFrei" aus der Datei zählt hier nicht. Darum genügt EIN Lauf (anders als E-540):
+//                            Stufe 1 lässt keinen Abschluss zu.
+//   "antwortWerktage": 1–7   in wie vielen Werktagen ihr euch meldet (ohne Angabe drei) — nur mit pruefAnfrage (sonst Abbruch).
+//   Hat der Kunde schon eingereicht, bricht ein zweiter Lauf ab (das Chefbüro entscheidet). Mit --produktion wie E-540: Schreiben nur, wenn
+//   die laufende Produktion genau diesen Stand fährt (produktionKenntStand — generisch: HEAD dieses Arbeitsstands steckt im Live-Stand).
 // ═══════════════════════════════════════════════════════════════════════════
 import fs from "node:fs";
 import path from "node:path";
@@ -157,6 +168,28 @@ async function fassungC(roh: any): Promise<boolean> {
   else if (prDatei === false) console.log("Prüfung vor Annahme: aus — die Datei nimmt den Schalter weg (auch einem offenen Angebot, das ihn trägt).");
   else if (prDatei !== undefined) console.log("WARNUNG: pruefVorbehalt in der Datei ist weder true noch false — ohne Wirkung (ein offenes Angebot behält seinen Stand).");
   if (parameter.pruefVorbehalt && parameter.unterschriftFrei) console.log("Hinweis (E-540): Kommt der Prüfvorbehalt mit diesem Lauf neu dazu, bricht --schreiben ab, solange „unterschriftFrei“ true ist — erst mit false eintragen, prüfen, dann freigeben.");
+  // E-550 (Justin 07.12.2026): kostenLeise, pruefAnfrage, antwortWerktage — prüfen (klare Abbrüche), je eine Zeile in der Zusammenfassung.
+  const SA = await import("../shared/fiaon-global-angebot-kapital-c-anfrage");
+  const klDatei: unknown = (roh as any)?.parameter?.kostenLeise;
+  const paDatei: unknown = (roh as any)?.parameter?.pruefAnfrage;
+  const awDatei: unknown = (roh as any)?.parameter?.antwortWerktage;
+  const e550Abbruch = async (satz: string) => { console.error(`ABBRUCH (E-550): ${satz} Nichts geschrieben.`); await sqlPool.end(); process.exit(2); };
+  if (paDatei === true && !parameter.datenVomKunden) await e550Abbruch("„pruefAnfrage“ braucht „datenVomKunden“: true — der Kunde trägt seine Angaben auf der Seite ein, die wir dann prüfen.");
+  if (paDatei === true && parameter.pruefVorbehalt) await e550Abbruch("„pruefAnfrage“ (Prüfung VOR dem Auftrag) und „pruefVorbehalt“ (Prüfung NACH dem Auftrag, E-540) schließen sich aus — bitte nur einen Schalter setzen.");
+  if (paDatei !== undefined && paDatei !== true && paDatei !== false) console.log("WARNUNG: pruefAnfrage in der Datei ist weder true noch false — ohne Wirkung (ein offenes Angebot behält seinen Stand).");
+  if (awDatei !== undefined && !(typeof awDatei === "number" && Number.isInteger(awDatei) && awDatei >= 1 && awDatei <= 7)) await e550Abbruch("„antwortWerktage“ ist eine ganze Zahl von 1 bis 7 (ohne Angabe gelten drei Werktage).");
+  if (awDatei !== undefined && paDatei !== true) await e550Abbruch("„antwortWerktage“ gilt nur mit „pruefAnfrage“: true.");
+  if (parameter.kostenLeise) console.log("Kosten leise (E-550): an — Gründungskosten und Fast-Track ruhiger auf der Seite (Kästchen statt Karten, Investition vor dem Vertrag); Vertrag, Übersicht, Informationen und PDF unverändert.");
+  else if (klDatei === false) console.log("Kosten leise (E-550): aus — die Datei nimmt den Schalter weg.");
+  else if (klDatei !== undefined) console.log("WARNUNG: kostenLeise in der Datei ist weder true noch false — ohne Wirkung.");
+  else console.log("Kosten leise (E-550): aus.");
+  console.log(SA.kapitalCAnfrageLaufZeile(parameter));
+  if (parameter.pruefAnfrage) console.log(`Antwort zugesagt (E-550): ${SA.kapitalCWerktageSatz(SA.kapitalCAntwortWerktage(parameter))} ${awDatei === undefined ? "(ohne „antwortWerktage“ gelten drei)" : `(„antwortWerktage“: ${String(awDatei)})`} — die Aufgabe an Justin ist genau am zugesagten Werktag fällig.`);
+  // Mit Prüfung vor dem Auftrag öffnet NUR „Freigeben“ im Chefbüro die Unterschrift (der Server erzwingt es ebenso).
+  if (parameter.pruefAnfrage) {
+    if (parameter.unterschriftFrei) console.log("Unterschrift (E-550): bleibt gesperrt bis „Freigeben“ im Chefbüro — „unterschriftFrei“: true aus der Datei zählt hier nicht.");
+    parameter.unterschriftFrei = false;
+  }
   console.log(`Bundesstaat: ${parameter.bundesstaat} (E-465: ${SB.staatenAufzaehlung()}; ohne Angabe ${SB.STAAT_VORGABE_NAME}) · Zeiten: ${SB.staatEintragungSatz(parameter.bundesstaat)}`);
   const pf = SC.kapitalCParameterFehler(parameter);
   if (pf) { console.error(`FEHLER Parameter: ${pf}`); await sqlPool.end(); process.exit(1); }
@@ -181,7 +214,8 @@ async function fassungC(roh: any): Promise<boolean> {
     const pl = SC.kapitalCPlan(parameter, j);
     console.log(`  ${String(j).padStart(2)} Jahre: Rate ${SC.kapitalCEurCent(pl.monatsrateCents).padStart(12)} (≈ ${SC.kapitalCUsd(pl.usd.monatsrate)}) · Zinsen ${SC.kapitalCEurCent(pl.zinsenCents)} · Rückzahlung ${SC.kapitalCEurCent(pl.rueckzahlungCents)} · Zins zuletzt ${SC.kapitalCProzent(pl.zinsZuletztBp)}`);
   }
-  const fehlt = SC.kapitalCPflichtFehlen(d);
+  // E-550: mit Prüfung vor dem Auftrag gibt „Freigeben“ im Chefbüro die Unterschrift frei, nicht die Datei — so steht es auch hier.
+  const fehlt = SC.kapitalCPflichtFehlen(d).map((x) => (parameter.pruefAnfrage && x.startsWith("Freigabe zur Unterschrift") ? SA.KAPITAL_C_ANFRAGE.intern.pflichtFreigabe : x));
   console.log(fehlt.length ? `Für die Annahme fehlt: ${fehlt.join(" · ")}` : "Pflichtfelder vollständig.");
   // Justin 27.10.2026, abends: das Team mit Fotos (wie A/B). Die Fotos prüft schon die Vorschau — fehlt eines, bricht der Lauf ab,
   // bevor etwas geschrieben ist. Das Team steht nur auf der Seite: Die Prüfsumme oben ist mit und ohne Team dieselbe.
@@ -212,9 +246,20 @@ async function fassungC(roh: any): Promise<boolean> {
     await sqlPool.end(); process.exit(2);
   }
   // E-540: der Prüfvorbehalt vorher (offenes Angebot) und nachher (Datei: true setzt, false nimmt weg, sonst bleibt der Stand).
-  const vorher = offen ? KC.kapitalCDatenAus((await A.angebotLesen({ id: Number(offen.id) }))!).parameter : null;
+  const zOffen = offen ? (await A.angebotLesen({ id: Number(offen.id) }))! : null;
+  // E-550: Hat der Kunde schon zur Prüfung eingereicht, entscheidet das Chefbüro — ein zweiter Lauf verschöbe, was er eingereicht hat.
+  const anfrageOffen = zOffen ? SA.kapitalCAnfrageAus(zOffen.schalter) : null;
+  if (offen && anfrageOffen) {
+    console.error(`ABBRUCH (E-550): ${offen.angebot_ref} wurde am ${SC.kapitalCBerlinZeit(anfrageOffen.am)} zur Prüfung eingereicht${anfrageOffen.freigegeben ? " und ist freigegeben" : ""} — ändern geht nicht mehr (Chefbüro › Global-Aufträge › Individualangebote: „Freigeben“ oder „Ablehnen“; für etwas anderes ein neues Angebot). Nichts geschrieben.`);
+    await sqlPool.end(); process.exit(2);
+  }
+  const vorher = zOffen ? KC.kapitalCDatenAus(zOffen).parameter : null;
   const prVorher = vorher?.pruefVorbehalt === true;
   const prNachher = parameter.pruefVorbehalt === true || (prDatei !== false && prVorher);
+  // E-550: nach dem Lauf (Datei: true setzt, false nimmt weg, sonst bleibt der Stand des offenen Angebots).
+  const paNachher = parameter.pruefAnfrage === true || (paDatei !== false && vorher?.pruefAnfrage === true);
+  const klNachher = parameter.kostenLeise === true || (klDatei !== false && vorher?.kostenLeise === true);
+  if (paNachher && prNachher) { console.error("ABBRUCH (E-550): Das offene Angebot trägt den Prüfvorbehalt (E-540) — die Prüfung vor dem Auftrag schließt ihn aus. Erst „pruefVorbehalt“: false, dann neu starten. Nichts geschrieben."); await sqlPool.end(); process.exit(2); }
   // Kritik: Kommt der Prüfvorbehalt neu dazu, gibt derselbe Lauf die Unterschrift nicht frei — erst eintragen, prüfen, dann freigeben.
   if (parameter.pruefVorbehalt && !prVorher && parameter.unterschriftFrei && vorher?.unterschriftFrei !== true) {
     console.error(`ABBRUCH: Der Prüfvorbehalt kommt mit diesem Lauf neu dazu — dann bleibt die Unterschrift in diesem Lauf gesperrt. Bitte in der Datei "unterschriftFrei": false setzen und neu starten; danach prüfen (ro.mjs: parameter->>'pruefVorbehalt' = 'true'; die Kundenseite zeigt „So kommt Ihr Vertrag zustande“) — erst dann "unterschriftFrei": true und noch einmal. Nichts geschrieben.`);
@@ -226,10 +271,18 @@ async function fassungC(roh: any): Promise<boolean> {
     if (!st.ok) { console.error(`ABBRUCH: Nicht belegt, dass die Produktion den Prüfvorbehalt kennt (${st.grund}) — erst committen und deployen (deploy-warten.sh), dann neu starten. Ein alter Server nähme beim Klick sofort an. Nichts geschrieben.`); await sqlPool.end(); process.exit(2); }
     console.log(`Produktion hat diesen Stand (läuft auf ${st.sha}) — der Prüfvorbehalt wird dort gelesen.`);
   }
+  // E-550: dasselbe für die neuen Schalter — ein alter Server kennte weder „Zur Prüfung einreichen“ noch das Kästchen (generisch: HEAD dieses
+  // Arbeitsstands muss im Live-Stand stecken, FIAON_LIVE_GIT_SHA vom Läufer oder /api/portal/health, git merge-base wie oben).
+  if (produktion && (paNachher || klNachher)) {
+    const st = await produktionKenntStand();
+    if (!st.ok) { console.error(`ABBRUCH (E-550): Nicht belegt, dass die Produktion ${[paNachher ? "die Prüfung vor dem Auftrag" : null, klNachher ? "„Kosten leise“" : null].filter(Boolean).join(" und ")} kennt (${st.grund}) — erst committen und deployen (deploy-warten.sh), dann neu starten. Nichts geschrieben.`); await sqlPool.end(); process.exit(2); }
+    console.log(`Produktion hat diesen Stand (läuft auf ${st.sha}) — die Schalter von E-550 werden dort gelesen.`);
+  }
   let id: number;
   if (offen) {
     // E-540: false in der Datei nimmt den Prüfvorbehalt ausdrücklich weg (ohne den Schlüssel behielte kapitalCAendern den Stand).
-    const erg = await KC.kapitalCAendern(Number(offen.id), { kunde: k.kunde, buergin, parameter: { ...parameter, bundesstaat: roh.parameter?.bundesstaat ?? undefined, ...(prDatei === false ? { pruefVorbehalt: false } : {}) } as typeof parameter, ...(roh.gueltigBis ? { gueltigBis: roh.gueltigBis } : {}) }, "Skript angebot-kapital-anlegen");
+    // E-550: false in der Datei nimmt auch kostenLeise und pruefAnfrage ausdrücklich weg (ohne den Schlüssel bliebe der Stand).
+    const erg = await KC.kapitalCAendern(Number(offen.id), { kunde: k.kunde, buergin, parameter: { ...parameter, bundesstaat: roh.parameter?.bundesstaat ?? undefined, ...(prDatei === false ? { pruefVorbehalt: false } : {}), ...(paDatei === false ? { pruefAnfrage: false } : {}), ...(klDatei === false ? { kostenLeise: false } : {}) } as typeof parameter, ...(roh.gueltigBis ? { gueltigBis: roh.gueltigBis } : {}) }, "Skript angebot-kapital-anlegen");
     if (!erg.ok) { console.error(`FEHLER: ${erg.error}`); await sqlPool.end(); process.exit(1); }
     id = Number(offen.id);
     const z = (await A.angebotLesen({ id }))!;
@@ -255,6 +308,19 @@ async function fassungC(roh: any): Promise<boolean> {
     }
     if (prDatei === false && p2.pruefVorbehalt === true) console.log("WARNUNG: Der Prüfvorbehalt steht noch am Angebot — die Datei wollte ihn wegnehmen.");
     else console.log(`Zurückgelesen: Prüfvorbehalt ${p2.pruefVorbehalt === true ? "an" : "aus"} · Unterschrift ${p2.unterschriftFrei === true ? "frei" : "gesperrt"}.`);
+  }
+  // E-550: zurücklesen — soll die Prüfung vor dem Auftrag gelten, fehlt aber in der Datenbank (oder ist die Unterschrift offen), sofort sperren.
+  if (paNachher || paDatei === false || klNachher || klDatei === false) {
+    const p2 = alsObjekt((await A.angebotLesen({ id }))?.parameter);
+    if (paNachher && (p2.pruefAnfrage !== true || p2.unterschriftFrei === true)) {
+      if (p2.unterschriftFrei === true) {
+        const zu = await KC.kapitalCAendern(id, { parameter: { ...p2, unterschriftFrei: false } }, "Skript angebot-kapital-anlegen (E-550: Prüfung vor dem Auftrag fehlte nach dem Schreiben)");
+        console.error(zu.ok ? "Die Unterschrift ist wieder gesperrt." : `Die Unterschrift ließ sich NICHT sperren (${zu.error}) — sofort im Chefbüro prüfen!`);
+      }
+      console.error("ABBRUCH (E-550): Die Prüfung vor dem Auftrag steht nach dem Schreiben NICHT (oder nicht gesperrt) in der Datenbank — bitte der Technik melden.");
+      await sqlPool.end(); process.exit(1);
+    }
+    console.log(`Zurückgelesen (E-550): Prüfung vor dem Auftrag ${p2.pruefAnfrage === true ? `an (Antwort ${SA.kapitalCWerktageSatz(SA.kapitalCAntwortWerktage({ pruefAnfrage: true, antwortWerktage: typeof p2.antwortWerktage === "number" ? p2.antwortWerktage : undefined }))})` : "aus"} · Kosten leise ${p2.kostenLeise === true ? "an" : "aus"} · Unterschrift ${p2.unterschriftFrei === true ? "frei" : "gesperrt"}.`);
   }
   // Die Teamfotos ans Angebot (wie A/B: firmaBilderSpeichern, nur hinter dem Link) — und sagen, welches dort noch fehlt.
   let gut = true;

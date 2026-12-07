@@ -658,6 +658,11 @@ export async function kapitalFristLauf(jetzt: Date = new Date()): Promise<{ warn
   await (await fassungC()).kapitalCPruefLauf(jetzt)
     .then((r) => { if (r.nachgeholt || r.zustellung || r.erinnert || r.verfallen || r.zuSpaet || r.verfallNachgeholt) console.log(`[FIAON-KAPITAL] Prüfvorbehalt: ${r.eingereicht} eingereicht, ${r.nachgeholt} nachgeholt, ${r.zustellung} Eingangsbestätigung nicht zugestellt, ${r.erinnert} erinnert, ${r.verfallen} verfallen, ${r.verfallNachgeholt} Verfall-Meldung nachgeholt, ${r.zuSpaet} Annahme nicht rechtzeitig angekommen`); })
     .catch((e) => console.error("[FIAON-KAPITAL] Prüfvorbehalt (Fassung C):", e));
+  // E-550 (Justin 07.12.2026): Prüfung vor dem Auftrag (Fassung C) — Nachholen von Eingangsmail, Aufgabe und Mail an js@ und EINE Erinnerung
+  // nach dem zugesagten Werktag. Dem Kunden schreibt der Lauf nur die Eingangsmail nach.
+  await import("./fiaon-global-angebot-kapital-c-anfrage").then((m) => m.kapitalCAnfrageLauf(jetzt))
+    .then((r) => { if (r.nachgeholt || r.erinnert) console.log(`[FIAON-KAPITAL] Prüfung vor dem Auftrag: ${r.geprueft} geprüft, ${r.nachgeholt} nachgeholt, ${r.erinnert} erinnert`); })
+    .catch((e) => console.error("[FIAON-KAPITAL] Prüfung vor dem Auftrag (Fassung C):", e));
   const zeilen = (await sqlPool`
     SELECT a.id, a.angebot_ref, a.status, a.fassung, a.kunde, a.parameter, a.person_id, a.auftrag_ref, a.frist_beginn, a.frist_ende,
            a.frist_warnung_14_am, a.frist_warnung_3_am, a.frist_abgelaufen_am, a.garantie_erfuellt_am, a.erstattung_ausgeloest_am,

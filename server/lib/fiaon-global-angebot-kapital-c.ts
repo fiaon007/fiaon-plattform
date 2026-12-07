@@ -83,6 +83,11 @@ import {
   type KapitalCDaten, type KapitalCKunde, type KapitalCWahl, type KapitalCAnnahmeVermerk, type KapitalCKundenSicht, type KapitalCParameter, type KapitalCPlan,
   type KapitalCPruefung,
 } from "@shared/fiaon-global-angebot-kapital-c";
+// E-550 (Justin 07.12.2026): Prüfung vor dem Auftrag — die reinen Teile (Ablauf: ./fiaon-global-angebot-kapital-c-anfrage.ts).
+import {
+  KAPITAL_C_ANFRAGE, kapitalCAnfrageAus, kapitalCAnfrageSichtErgaenzen, kapitalCAnfrageListe, kapitalCAnfrageAnnahmeSperre, kapitalCAnfrageVerloren,
+  kapitalCAnfrageMarkeImVerlauf, kapitalCAnfrageAenderSperre,
+} from "@shared/fiaon-global-angebot-kapital-c-anfrage";
 
 function json<T>(v: unknown, leer: T): T {
   if (v && typeof v === "object" && !Buffer.isBuffer(v)) return v as T;
@@ -118,6 +123,9 @@ export function kapitalCDatenAus(z: AngebotZeile): KapitalCDaten {
   const eingefroren = String(z.status) === "angenommen" || String(z.status) === "eingereicht" || !!z.angenommen_am || (String(z.status) === "zurueckgezogen" && !!pruefung);
   parameter.tempoFassung = kapitalCTempoFassungAus({ angenommen: eingefroren, schalter: sch });
   if (eingefroren) { if (pruefung) parameter.pruefVorbehalt = true; else delete parameter.pruefVorbehalt; }
+  // E-550 (Justin 07.12.2026): Liegt eine Anfrage vor (schalter.pruefAnfrage), ist es ein Angebot mit Prüfung vor dem Auftrag — auch wenn
+  // ein älterer Skriptstand den Schalter aus den Parametern verloren hat (sonst ließe sich ohne Freigabe unterschreiben). Ohne Anfrage: wie bisher.
+  if (!parameter.pruefAnfrage && !parameter.pruefVorbehalt && kapitalCAnfrageAus(sch)) parameter.pruefAnfrage = true;
   // E-474: mit datenVomKunden gehört kein Ausweis zum Vertrag (der Reisepass kommt nach der Annahme) — sonst streng wie bisher.
   const k = kapitalCKundePruefen(roh, kapitalCKundeStrenge(parameter));
   return {
@@ -222,6 +230,9 @@ export async function kapitalCAnlegen(ein: any, wer: string): Promise<Ergebnis<{
   // E-465: neue Angebote mit Staaten-Wahl (ohne Angabe Delaware) und den ehrlichen Zeiten; Bestand läuft nie hier durch.
   // E-487: dazu die aktuelle Tempo-Fassung (Fast-Track = Vorrang, keine „72 Stunden“) — dieselbe Quelle wie die Vorschau im Skript.
   const parameter = kapitalCNeuesAngebotParameter(ein?.parameter);
+  // E-550 (Justin 07.12.2026): Mit Prüfung vor dem Auftrag öffnet erst „Freigeben“ im Chefbüro die Unterschrift — unterschriftFrei aus der
+  // Datei zählt dann nicht (ein einziger Skriptlauf genügt: Stufe 1 lässt keinen Abschluss zu).
+  if (parameter.pruefAnfrage) parameter.unterschriftFrei = false;
   // E-474: mit datenVomKunden genügen Anrede, Name und E-Mail — Geburtsdatum und Anschrift trägt der Kunde auf seiner Seite ein.
   const k = kapitalCKundePruefen(ein?.kunde, parameter.datenVomKunden ? { nurKontakt: true } : {});
   if (!k.ok) return nein(`Auftraggeber: ${k.error}`);
@@ -237,7 +248,9 @@ export async function kapitalCAnlegen(ein: any, wer: string): Promise<Ergebnis<{
   const ref = `FIAON-IA-C${randomBytes(4).toString("hex").toUpperCase().slice(0, 6)}`;
   const am0 = new Date().toISOString();
   // E-540 (Kritik #1): mit Prüfvorbehalt gleich die Marke „an“ im Verlauf (kapitalCPruefVorbehaltVerloren) — ohne Schalter wie bisher.
-  const verlauf0 = [{ am: am0, wer, was: "Kapital-Angebot (Fassung C, Privatperson) angelegt" }, ...(parameter.pruefVorbehalt ? [{ am: am0, wer, was: KAPITAL_C_PRUEFUNG.intern.markeAn, pruefVorbehalt: true }] : [])];
+  const verlauf0 = [{ am: am0, wer, was: "Kapital-Angebot (Fassung C, Privatperson) angelegt" }, ...(parameter.pruefVorbehalt ? [{ am: am0, wer, was: KAPITAL_C_PRUEFUNG.intern.markeAn, pruefVorbehalt: true }] : []),
+    // E-550: dieselbe Marke für die Prüfung vor dem Auftrag (ein älterer Skriptstand, der den Schalter verliert, sperrt dann die Unterschrift).
+    ...(parameter.pruefAnfrage ? [{ am: am0, wer, was: KAPITAL_C_ANFRAGE.intern.markeAn, pruefAnfrage: true }] : [])];
   const [neu] = (await sqlPool`
     INSERT INTO fiaon_global_angebote (angebot_ref, person_id, fassung, kunde, parameter, buergin, pruefbericht, status, gueltig_bis, erstellt_von, verlauf)
     VALUES (${ref}, ${Number.isInteger(personId) && personId > 0 ? personId : null}, ${KAPITAL_C_FASSUNG}, ${jsonb(kundeFuerDb(k.kunde))}, ${jsonb(parameter)}, ${jsonb(buergin)},
@@ -256,6 +269,11 @@ export async function kapitalCAendern(id: number, ein: any, wer: string): Promis
   // Runde 2 (Technik): Ein offenes Firmen-Kapital-Angebot (Fassung A/B) derselben Adresse darf hier nie überschrieben werden.
   if (!istKapitalCFassung(z.fassung)) return nein("Kein Kapital-Angebot der Fassung C — ändern hier nur für Privatpersonen.", 409);
   if (String(z.status) !== "offen") return nein(`Das Angebot ist ${String(z.status)} — ändern geht nur, solange es offen ist.`, 409);
+  // E-550 (Justin 07.12.2026): Hat der Kunde zur Prüfung eingereicht, entscheidet das Chefbüro — ein zweiter Lauf (oder eine Änderung der
+  // Leitung) verschöbe sonst, was der Kunde eingereicht und Justin geprüft hat (Preise, Rahmen, Schalter, Unterschrift). Nur „gültig bis“
+  // allein bleibt änderbar (etwa mehr Zeit für die Unterschrift nach der Freigabe).
+  const anfrageAlt = kapitalCAnfrageAus(json<Record<string, unknown>>(z.schalter, {}));
+  if (anfrageAlt && (ein?.parameter || ein?.kunde || ein?.buergin)) return nein(`Der Kunde hat am ${kapitalCBerlinZeit(anfrageAlt.am)} zur Prüfung eingereicht${anfrageAlt.freigegeben ? " und das Chefbüro hat freigegeben" : ""} — ändern geht nicht mehr, nur „gültig bis“ (Chefbüro › Individualangebote: „Freigeben“ oder „Ablehnen“; für etwas anderes ein neues Angebot).`, 409);
   const alt = kapitalCDatenAus(z); const altHash = kapitalCTextHash(alt);
   const neu: KapitalCDaten = { ...alt }; const geaendert: string[] = [];
   // E-465: Staaten-Fassung nur beim Anlegen, nie nachträglich. E-487: ein offenes Angebot trägt immer die aktuelle Tempo-Fassung.
@@ -273,6 +291,9 @@ export async function kapitalCAendern(id: number, ein: any, wer: string): Promis
   if (ein?.buergin) { const b = kapitalBuerginAus(ein.buergin); const f = kapitalCBuerginFehler(b); if (f) return nein(`Fehlt: ${f}`); neu.buergin = b; geaendert.push("Bürgin"); }
   if (ein?.gueltigBis !== undefined) { const g = String(ein.gueltigBis); if (!ISO.test(g) || g < berlinToday()) return nein("„Gültig bis“: ein Datum ab heute."); neu.gueltigBis = g; geaendert.push("Gültigkeit"); }
   if (!geaendert.length) return nein("Es wurde nichts geändert.");
+  // E-550: Mit Prüfung vor dem Auftrag öffnet nur „Freigeben“ die Unterschrift — unterschriftFrei aus der Datei zählt hier nicht (eine schon
+  // freigegebene Anfrage behält die offene Unterschrift).
+  if (neu.parameter.pruefAnfrage && neu.parameter.unterschriftFrei && !anfrageAlt?.freigegeben) neu.parameter = { ...neu.parameter, unterschriftFrei: false };
   await sqlPool`
     UPDATE fiaon_global_angebote SET kunde = ${jsonb(kundeFuerDb(neu.kunde))}, parameter = ${jsonb(neu.parameter)}, buergin = ${jsonb(neu.buergin)},
            gueltig_bis = ${neu.gueltigBis}::date, fassung = ${KAPITAL_C_FASSUNG}, updated_at = NOW()
@@ -298,7 +319,25 @@ export async function kapitalCAendern(id: number, ein: any, wer: string): Promis
        WHERE schluessel = ${`global:${String(z.angebot_ref)}:kapital-pruefvorbehalt-verloren`} AND status <> 'erledigt'`
       .catch((e) => console.error(`[FIAON-KAPITAL-C] ${String(z.angebot_ref)}: Aufgabe „Prüfvorbehalt verloren“ nicht erledigt:`, e));
   }
-  return { ok: true, fehlt: verlorenNachher ? [...kapitalCPflichtFehlen(neu), KAPITAL_C_PRUEFUNG.intern.verlorenFehlt] : kapitalCPflichtFehlen(neu) };
+  // E-550 (Justin 07.12.2026): dieselbe Marke für die Prüfung vor dem Auftrag — „aus“ nur, wenn die Datei sie ausdrücklich wegnimmt.
+  const markeAnfrageAlt = kapitalCAnfrageMarkeImVerlauf(z.verlauf);
+  const paNeu = neu.parameter.pruefAnfrage === true;
+  const paAusdruecklichAus = !!ein?.parameter && Object.prototype.hasOwnProperty.call(ein.parameter, "pruefAnfrage") && ein.parameter.pruefAnfrage !== true;
+  const paVorher = markeAnfrageAlt ?? alt.parameter.pruefAnfrage === true;
+  let paMarkeNachher = markeAnfrageAlt;
+  if (paNeu && paVorher !== true) { await verlaufAngebot(id, wer, KAPITAL_C_ANFRAGE.intern.markeAn, { pruefAnfrage: true }); paMarkeNachher = true; }
+  else if (!paNeu && paVorher === true && paAusdruecklichAus) { await verlaufAngebot(id, wer, KAPITAL_C_ANFRAGE.intern.markeAus, { pruefAnfrage: false }); paMarkeNachher = false; }
+  const paVerlorenNachher = !paNeu && paMarkeNachher === true;
+  if (markeAnfrageAlt === true && !alt.parameter.pruefAnfrage && !paVerlorenNachher) {
+    await sqlPool`
+      UPDATE fiaon_betreiber_todos SET status = 'erledigt', erledigt_am = COALESCE(erledigt_am, NOW()), ergebnis = COALESCE(ergebnis, ${paNeu ? "Prüfung vor dem Auftrag neu gesetzt — Sperre aufgehoben." : "Prüfung vor dem Auftrag ausdrücklich entfernt — Sperre aufgehoben."}), updated_at = NOW()
+       WHERE schluessel = ${`global:${String(z.angebot_ref)}:kapital-anfrage-verloren`} AND status <> 'erledigt'`
+      .catch((e) => console.error(`[FIAON-KAPITAL-C] ${String(z.angebot_ref)}: Aufgabe „Prüfung vor dem Auftrag verloren“ nicht erledigt:`, e));
+  }
+  const fehltNachher = verlorenNachher ? [...kapitalCPflichtFehlen(neu), KAPITAL_C_PRUEFUNG.intern.verlorenFehlt] : kapitalCPflichtFehlen(neu);
+  // E-550: mit Prüfung vor dem Auftrag gibt nicht die Datei die Unterschrift frei, sondern „Freigeben“ — so steht es dann auch hier.
+  const fehltE550 = paNeu ? fehltNachher.map((x) => (x.startsWith("Freigabe zur Unterschrift") ? KAPITAL_C_ANFRAGE.intern.pflichtFreigabe : x)) : fehltNachher;
+  return { ok: true, fehlt: paVerlorenNachher ? [...fehltE550, KAPITAL_C_ANFRAGE.intern.verlorenFehlt] : fehltE550 };
 }
 
 // ═══════════════════════════════════════════════════════════════════════════
@@ -310,8 +349,12 @@ export async function kapitalCKundenSicht(token: string, z: AngebotZeile, opts: 
   // E-540 (Kritik #1): Ging der Prüfvorbehalt verloren (Verlauf „an“, Parameter ohne), ist die Unterschrift gesperrt wie bei einem
   // unvollständigen Angebot — nie ein Sofort-Vertrag ohne eure Prüfung. Ohne Marke im Verlauf bleibt alles wie bisher.
   const verloren = kapitalCPruefVorbehaltVerloren(z, par);
-  const fehlt = verloren ? [...kapitalCPflichtFehlen(d), KAPITAL_C_PRUEFUNG.intern.verlorenFehlt] : kapitalCPflichtFehlen(d);
+  const fehlt0 = verloren ? [...kapitalCPflichtFehlen(d), KAPITAL_C_PRUEFUNG.intern.verlorenFehlt] : kapitalCPflichtFehlen(d);
   if (verloren && !opts.leitung) void kapitalCPruefVerlorenMelden(z);
+  // E-550 (Justin 07.12.2026): dasselbe für die Prüfung vor dem Auftrag — ging sie verloren, ist die Unterschrift gesperrt (ohne Marke wie bisher).
+  const anfrageVerloren = kapitalCAnfrageVerloren(z, par);
+  const fehlt = anfrageVerloren ? [...fehlt0, KAPITAL_C_ANFRAGE.intern.verlorenFehlt] : fehlt0;
+  if (anfrageVerloren && !opts.leitung) void import("./fiaon-global-angebot-kapital-c-anfrage").then((m) => m.kapitalCAnfrageVerlorenMelden(z)).catch(() => {});
   const annahme = kapitalCAnnahmeTexte(d);
   const t = encodeURIComponent(token);
   // E-474: Fehlen NUR die Angaben, die der Kunde selbst einträgt, sagt die Seite genau das (nicht „wird gerade vervollständigt“).
@@ -350,10 +393,16 @@ export async function kapitalCKundenSicht(token: string, z: AngebotZeile, opts: 
     textHash: kapitalCSichtHash(d),
     vertragPdf: `/api/fiaon/global/angebot/${t}/vertrag.pdf`,
   };
+  // E-550 (Justin 07.12.2026): Prüfung vor dem Auftrag — die fertige Sicht bekommt Stand, Texte und Vorbelegung (Nachbearbeitung, rein;
+  // shared/fiaon-global-angebot-kapital-c-anfrage.ts). Ohne den Schalter bleibt die Antwort byte-gleich.
+  if (par.pruefAnfrage) {
+    const ergaenzt = kapitalCAnfrageSichtErgaenzen(body, { d, anfrage: kapitalCAnfrageAus(json<Record<string, unknown>>(z.schalter, {})), token, leitung: !!opts.leitung, fehlt });
+    return { status: 200, body: ergaenzt as unknown as Record<string, unknown> };
+  }
   return { status: 200, body: body as unknown as Record<string, unknown> };
 }
 /** Die Ansprechpartner des Angebots für Seite und Fertig-Ansicht — Porträt mit Stand (?v=), Alt-Text und KI-Hinweis (E-288). */
-function kapitalCAnsprechpartnerSicht(par: KapitalCParameter) {
+export function kapitalCAnsprechpartnerSicht(par: KapitalCParameter) {
   return kapitalCAnsprechpartner(par).map((p) => ({
     ...p, portrait: portraitUrl(p.kuerzel), alt: portraitAlt(p.kuerzel, p.name), kiHinweis: portraitMitKi(p.kuerzel) ? KI_PORTRAIT_HINWEIS.de : null,
   }));
@@ -370,7 +419,7 @@ function kapitalCAnsprechpartnerSicht(par: KapitalCParameter) {
 // ═══════════════════════════════════════════════════════════════════════════
 const bremsen = new Map<string, number[]>();
 /** Gleitendes Fenster je Schlüssel (Arbeitsspeicher der Instanz, wie jede Drossel im Haus). */
-function gebremst(schluessel: string, max: number, fensterMs: number): boolean {
+export function gebremst(schluessel: string, max: number, fensterMs: number): boolean {
   const jetzt = Date.now();
   const liste = (bremsen.get(schluessel) ?? []).filter((t) => jetzt - t < fensterMs);
   if (liste.length >= max) { bremsen.set(schluessel, liste); return true; }
@@ -378,11 +427,11 @@ function gebremst(schluessel: string, max: number, fensterMs: number): boolean {
   if (bremsen.size > 5000) { const erster = bremsen.keys().next().value; if (erster) bremsen.delete(erster); }
   return false;
 }
-const ZU_VIEL = "Von Ihrem Anschluss kamen gerade mehrere Versuche. Bitte versuchen Sie es in einigen Minuten noch einmal.";
-type Antwort = { status: number; body: Record<string, unknown> };
+export const ZU_VIEL = "Von Ihrem Anschluss kamen gerade mehrere Versuche. Bitte versuchen Sie es in einigen Minuten noch einmal.";
+export type Antwort = { status: number; body: Record<string, unknown> };
 const antwortFehler = (status: number, error: string, extra: Record<string, unknown> = {}): Antwort => ({ status, body: { ok: false, error, ...extra } });
 /** Link und Angebot wie bei Seite und Annahme: Signatur, Ablauf, Fassung C. */
-async function kapitalCZeileFuerToken(token: string): Promise<{ z: AngebotZeile } | { fehler: Antwort }> {
+export async function kapitalCZeileFuerToken(token: string): Promise<{ z: AngebotZeile } | { fehler: Antwort }> {
   const t = angebotTokenPruefen(token);
   if (!t) return { fehler: antwortFehler(403, "Dieser Link ist ungültig. Bitte öffnen Sie den Link aus unserer Nachricht.") };
   if (t.urteil === "abgelaufen") return { fehler: antwortFehler(410, "Dieser Link ist abgelaufen. Schreiben Sie uns bitte an support@fiaon.com.") };
@@ -410,13 +459,18 @@ export async function kapitalCAngabenSpeichern(token: string, body: any, kontext
   if (String(body?.falle ?? "").trim()) return antwortFehler(400, "Ihre Angaben konnten nicht verarbeitet werden. Bitte laden Sie die Seite neu.");
   const d = kapitalCDatenAus(z);
   if (!d.parameter.datenVomKunden) return antwortFehler(409, "Ihre Angaben stehen schon in Ihrem Vertrag.", { code: "NICHT_VORGESEHEN" });
+  // E-550 (Justin 07.12.2026): Nach dem Einreichen (und nach der Freigabe) gelten die geprüften Angaben — ein ruhiger Satz statt Speichern.
+  const sperre550 = d.parameter.pruefAnfrage ? kapitalCAnfrageAenderSperre(d.parameter, kapitalCAnfrageAus(json<Record<string, unknown>>(z.schalter, {})), "angaben") : null;
+  if (sperre550) return antwortFehler(409, sperre550, { code: "ANFRAGE" });
   const heute = berlinToday();
   const p = kapitalCAngabenPruefen(d.kunde, body, heute);
   if (!p.ok) return antwortFehler(400, p.error, { code: "ANGABEN", feld: p.feld });
   const erstmals = kapitalCAngabenFehlen(d);
+  // E-550: und genau so in der Datenbank — reicht der Kunde in einem zweiten Fenster gerade ein, gewinnt die Anfrage (nur mit dem Schalter).
   const [frei] = (await sqlPool`
     UPDATE fiaon_global_angebote SET kunde = ${jsonb(kundeFuerDb(p.kunde))}, updated_at = NOW()
      WHERE id = ${z.id} AND status = 'offen' AND gueltig_bis >= ${heute}::date
+       ${d.parameter.pruefAnfrage ? sqlPool`AND (${schalterSql()})->'pruefAnfrage' IS NULL` : sqlPool``}
      RETURNING id`) as any[];
   if (!frei) return antwortFehler(409, "Das Angebot lässt sich gerade nicht ändern. Bitte laden Sie die Seite neu.", { code: "GEAENDERT" });
   const name = kapitalCName(p.kunde);
@@ -470,6 +524,9 @@ export async function kapitalCRahmenSpeichern(token: string, body: any, kontext:
   const d = kapitalCDatenAus(z);
   const w = d.parameter.rahmenWahl;
   if (!w) return antwortFehler(409, "Der Rahmen steht in Ihrem Angebot schon fest.", { code: "NICHT_VORGESEHEN" });
+  // E-550 (Justin 07.12.2026): Nach dem Einreichen liegt der Rahmen zur Prüfung vor, nach der Freigabe gilt genau der freigegebene Wert.
+  const sperre550 = d.parameter.pruefAnfrage ? kapitalCAnfrageAenderSperre(d.parameter, kapitalCAnfrageAus(json<Record<string, unknown>>(z.schalter, {})), "rahmen") : null;
+  if (sperre550) return antwortFehler(409, sperre550, { code: "ANFRAGE" });
   const usd = typeof body?.usd === "number" ? body.usd : Number.NaN;
   if (!kapitalCRahmenGueltig(w, usd)) return antwortFehler(400, `Bitte wählen Sie einen Rahmen zwischen ${kapitalCUsd(w.minUsd)} und ${kapitalCUsd(w.maxUsd)}.`, { code: "RAHMEN" });
   if (usd !== w.gewaehltUsd) {
@@ -478,9 +535,11 @@ export async function kapitalCRahmenSpeichern(token: string, body: any, kontext:
     // Gespeichert wird, was in der Zeile steht (roh, nicht die beim Lesen abgeleiteten Werte wie die Tempo-Fassung), mit genau den
     // drei Werten der Wahl. Über `json` gelesen: verträgt auch eine Zeile, deren Parameter als Text im jsonb-Feld liegen (E-238).
     const gespeichert = { ...json<Record<string, unknown>>(z.parameter, {}), betragCents: neuPar.betragCents, erfolgCents: neuPar.erfolgCents, rahmenWahl: neuPar.rahmenWahl };
+    // E-550: und genau so in der Datenbank — reicht der Kunde in einem zweiten Fenster gerade ein, gewinnt die Anfrage (nur mit dem Schalter).
     const [frei] = (await sqlPool`
       UPDATE fiaon_global_angebote SET parameter = ${jsonb(gespeichert)}, updated_at = NOW()
        WHERE id = ${z.id} AND status = 'offen' AND gueltig_bis >= ${heute}::date
+         ${d.parameter.pruefAnfrage ? sqlPool`AND (${schalterSql()})->'pruefAnfrage' IS NULL` : sqlPool``}
        RETURNING id`) as any[];
     if (!frei) return antwortFehler(409, "Das Angebot lässt sich gerade nicht ändern. Bitte laden Sie die Seite neu.", { code: "GEAENDERT" });
     await verlaufAngebot(Number(z.id), "Kunde (Angebotsseite)", `Kapitalrahmen gewählt: ${kapitalCUsd(usd)} (vorher ${kapitalCUsd(w.gewaehltUsd)}) — Erfolgshonorar nach Staffel ${kapitalCEur(neuPar.erfolgCents)}`, { ip: kontext.ip });
@@ -730,7 +789,10 @@ export async function kapitalCEingereichtAntwort(z: AngebotZeile): Promise<Recor
 export function kapitalCSchlussMeldung(z: AngebotZeile): string | null {
   if (String(z.status) !== "zurueckgezogen") return null;
   const pr = kapitalCPruefungAus(json<Record<string, unknown>>(z.schalter, {}));
-  return pr?.ergebnis === "abgelehnt" ? KAPITAL_C_PRUEFUNG.meldung.abgelehnt : pr?.ergebnis === "verfallen" ? KAPITAL_C_PRUEFUNG.meldung.verfallen : null;
+  const satz = pr?.ergebnis === "abgelehnt" ? KAPITAL_C_PRUEFUNG.meldung.abgelehnt : pr?.ergebnis === "verfallen" ? KAPITAL_C_PRUEFUNG.meldung.verfallen : null;
+  if (satz) return satz;
+  // E-550 (Justin 07.12.2026): nach der Ablehnung einer Anfrage (Prüfung vor dem Auftrag) der eigene ruhige Satz — sonst wie bisher.
+  return kapitalCAnfrageAus(json<Record<string, unknown>>(z.schalter, {}))?.abgelehnt ? KAPITAL_C_ANFRAGE.meldung.abgelehnt : null;
 }
 
 // ═══════════════════════════════════════════════════════════════════════════
@@ -756,6 +818,15 @@ export async function kapitalCAnnehmen(z: AngebotZeile, body: any, kontext: Anna
   if (kapitalCPflichtFehlen(d).length) return fehler(409, texte.gesperrt, { code: "PFLICHTFELDER" });
   // E-540 (Kritik #1): Prüfvorbehalt verloren (Verlauf „an“, Parameter ohne) — der Klick schließt NICHT sofort einen Vertrag.
   if (kapitalCPruefVorbehaltVerloren(z, d.parameter)) { void kapitalCPruefVerlorenMelden(z); return fehler(409, texte.gesperrt, { code: "PFLICHTFELDER" }); }
+  // E-550 (Justin 07.12.2026): Prüfung vor dem Auftrag — den Auftrag erteilt der Kunde erst nach unserer Freigabe (Stufe 2), und nur mit dem
+  // freigegebenen Rahmen. Ging der Schalter verloren (Verlauf „an“, Parameter ohne), schließt der Klick nie ohne Prüfung einen Vertrag.
+  const anfrageRoh = d.parameter.pruefAnfrage ? json<Record<string, any>>(z.schalter, {}).pruefAnfrage ?? null : null;
+  if (kapitalCAnfrageVerloren(z, d.parameter)) { void import("./fiaon-global-angebot-kapital-c-anfrage").then((m) => m.kapitalCAnfrageVerlorenMelden(z)).catch(() => {}); return fehler(409, texte.gesperrt, { code: "PFLICHTFELDER" }); }
+  if (d.parameter.pruefAnfrage) {
+    const sperre = kapitalCAnfrageAnnahmeSperre(d.parameter, kapitalCAnfrageAus(json<Record<string, unknown>>(z.schalter, {})));
+    if (sperre === "rahmen") return fehler(409, KAPITAL_C_ANNAHME.neuLaden, { code: "GEAENDERT" });
+    if (sperre) return fehler(409, texte.gesperrt, { code: "PFLICHTFELDER" });
+  }
   if (helfer.zuViel(kontext.ip)) return fehler(429, "Von Ihrem Anschluss kamen gerade mehrere Versuche. Bitte versuchen Sie es in einigen Minuten noch einmal.");
   const { istRoboterUnterschrift } = await import("./fiaon-vertrieb-zusage");
   if (istRoboterUnterschrift(kontext.ip, kontext.userAgent).roboter) {
@@ -793,7 +864,8 @@ export async function kapitalCAnnehmen(z: AngebotZeile, body: any, kontext: Anna
     return fehler(500, d.parameter.pruefVorbehalt ? KAPITAL_C_PRUEFUNG.annahme.pdfFehler : "Ihr Vertrag konnte gerade nicht ausgefertigt werden — bitte versuchen Sie es in einer Minute noch einmal. Es wurde nichts gespeichert.");
   }
   const plan = kapitalCPlan(d.parameter, jahre);
-  const schalter = kapitalCSchalterBeiAnnahme(d, wahl, plan, unterschrift);
+  // E-550: Die Anfrage (Eingang, Prüfung, Freigabe) bleibt am angenommenen Vertrag stehen — sie steht nicht im Vertrag und nicht in der Prüfsumme.
+  const schalter = anfrageRoh ? { ...kapitalCSchalterBeiAnnahme(d, wahl, plan, unterschrift), pruefAnfrage: anfrageRoh } : kapitalCSchalterBeiAnnahme(d, wahl, plan, unterschrift);
   // E-540: mit Prüfvorbehalt schließt der Klick den Vertrag NICHT — der Auftrag ist eingereicht, FIAON entscheidet im Chefbüro.
   if (d.parameter.pruefVorbehalt) return kapitalCEinreichen(z, d, { hash, wahl, unterschrift, pdf, plan, schalter, kontext, jahre });
   const [frei] = (await sqlPool`
@@ -1523,6 +1595,11 @@ export function kapitalCListenEintrag(z: AngebotZeile, ext: { heute: string; auf
   const status = angebotStatusAus(z, ext.heute);
   // E-540 (Kritik #1): Ging der Prüfvorbehalt verloren, steht es unter „Fehlt für die Annahme“ (und „annahmeBereit“ ist false).
   const fehlt = kapitalCPruefVorbehaltVerloren(z, par) ? [...kapitalCPflichtFehlen(d), KAPITAL_C_PRUEFUNG.intern.verlorenFehlt] : kapitalCPflichtFehlen(d);
+  // E-550 (Justin 07.12.2026): Prüfung vor dem Auftrag — die Unterschrift gibt „Freigeben“ frei (nicht die Datei), und ein verlorener
+  // Schalter steht unter „Fehlt“. Ohne Schalter und ohne Marke ist fehltListe genau fehlt (die Liste bleibt byte-gleich).
+  const anfrage550 = kapitalCAnfrageAus(json<Record<string, unknown>>(z.schalter, {}));
+  const fehlt550 = par.pruefAnfrage && !anfrage550?.freigegeben ? fehlt.map((x) => (x.startsWith("Freigabe zur Unterschrift") ? KAPITAL_C_ANFRAGE.intern.pflichtFreigabe : x)) : fehlt;
+  const fehltListe = kapitalCAnfrageVerloren(z, par) ? [...fehlt550, KAPITAL_C_ANFRAGE.intern.verlorenFehlt] : fehlt550;
   const w = kapitalCWahlAus(z);
   const teile = ext.teile ?? [];
   const t1 = teile.find((t) => Number(t.nr) === 1);
@@ -1541,11 +1618,14 @@ export function kapitalCListenEintrag(z: AngebotZeile, ext: { heute: string; auf
   // Entscheidung die Zeile „Abgelehnt …“ / „Nicht rechtzeitig angenommen …“. Ohne Prüfvermerk fehlen die Schlüssel (Liste wie bisher).
   // Gegenlese M1: dazu der echte Stand der Kundenmail (auftrag_mail_am/-fehler der Akte) — nur im Prüfblock.
   const pruef = kapitalCPruefListe(z, d, w, ext.heute, ext.akteMail ?? null);
+  // E-550: der Block „Prüfung vor dem Auftrag“ (Anfrage, Fristen, Auswahl, Angaben, Freigeben/Ablehnen) — ohne Schalter null (Liste wie bisher).
+  const anf = kapitalCAnfrageListe({ d, anfrage: anfrage550, status: String(z.status), heute: ext.heute,
+    link: anfrage550?.freigegeben ? absoluteUrl(angebotKundenPfad(angebotTokenErzeugen(d.ref, d.gueltigBis))) : null });
   return {
     art: "kapital", variante: "privat",
     id: Number(z.id), ref: d.ref, status, fassung: d.fassung, personId: z.person_id ?? null,
     kunde: d.kunde, kundeName: `${name} (privat)`, parameter: par, gesamtCents: kapitalCHeuteCents(par, ftL),
-    fehlt, annahmeBereit: fehlt.length === 0 && status === "offen", versandSperre: null,
+    fehlt: fehltListe, annahmeBereit: fehltListe.length === 0 && status === "offen", versandSperre: null,
     gueltigBis: d.gueltigBis, erstelltAm: new Date(z.created_at).toISOString(), erstelltVon: z.erstellt_von ?? null,
     link: status === "offen" || status === "angenommen" || status === "eingereicht" ? absoluteUrl(angebotKundenPfad(angebotTokenErzeugen(d.ref, d.gueltigBis))) : null,
     vertragUrl: `/api/fiaon/admin/global/angebote/${z.id}/vertrag.pdf`,
@@ -1582,8 +1662,10 @@ export function kapitalCListenEintrag(z: AngebotZeile, ext: { heute: string; auf
       meilenstein: "Kapital-Angebot (Fassung C): Knöpfe „Gesellschaft eingetragen“ und „Finanzierung ausgezahlt“ im Block des Angebots.", erstattung: "Kapital-Angebot: die Garantie (Ziffer 4) klärt die Leitung.", garantie: "Kapital-Angebot: die Garantie (Ziffer 4) klärt die Leitung.", hemmung: "Kapital-Angebot: Ruhezeiten bitte im Verlauf festhalten.",
       aendern: String(z.status) === "offen" ? "Ändern per Skript (scripts/angebot-kapital-anlegen.ts)" : "Nur solange das Angebot offen ist.",
       ...(pruef ? pruef.knoepfe : {}),
+      ...(anf ? anf.knoepfe : {}),
     },
     ...(pruef ? { pruefung: pruef.pruefung } : {}),
+    ...(anf ? { anfrage: anf.anfrage } : {}),
     verlauf: json<any[]>(z.verlauf, []).slice(-12),
     aufrufe: ext.aufrufe ?? null,
     startgespraech: null,

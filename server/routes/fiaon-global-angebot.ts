@@ -125,6 +125,20 @@ router.post("/global/angebot/:token/kapital-rahmen", async (req: Request, res: R
     res.status(500).json({ ok: false, error: "Ihre Wahl ließ sich gerade nicht übernehmen — bitte versuchen Sie es noch einmal." });
   }
 });
+// E-550 (Justin 07.12.2026): Kapital-Angebot Fassung C mit Prüfung vor dem Auftrag — Stufe 1 „Zur Prüfung einreichen“: keine Bestellung,
+// keine Unterschrift; Body { laufzeitJahre, llc, fastTrack?, rahmenUsd?, textHash?, falle }. Regeln und Antworten:
+// server/lib/fiaon-global-angebot-kapital-c-anfrage.ts (kapitalCAnfrageEinreichen) — dieselben Schutzmechanismen wie /annehmen.
+router.post("/global/angebot/:token/kapital-pruefung", async (req: Request, res: Response) => {
+  res.setHeader("Cache-Control", "private, no-store");
+  try {
+    const KA = await import("../lib/fiaon-global-angebot-kapital-c-anfrage");
+    const erg = await KA.kapitalCAnfrageEinreichen(String(req.params.token), req.body ?? {}, { ip: clientIp(req), userAgent: String(req.headers["user-agent"] || ""), leitung: istLeitung(req) });
+    res.status(erg.status).json(erg.body);
+  } catch (err) {
+    console.error("[FIAON-ANGEBOT] kapital-pruefung:", err);
+    res.status(500).json({ ok: false, error: "Da ist bei uns etwas schiefgelaufen — nicht bei Ihnen. Bitte versuchen Sie es in einer Minute noch einmal." });
+  }
+});
 // Erst der Zutritt (Link, angenommen, Bremse), dann multer — wer keinen gültigen Link hat, schickt keine 15 MB in den Speicher.
 const passUpload = multer({ storage: multer.memoryStorage(), limits: { fileSize: 15 * 1024 * 1024, files: 1, fields: 4, parts: 6 } }).single("datei");
 router.post("/global/angebot/:token/reisepass", async (req: Request, res: Response) => {
@@ -515,6 +529,14 @@ router.post("/admin/global/angebote/:id/kapital-ablehnen", requireChef(KAPITAL_P
   kapitalPruefAntwort(req, res, "Auftrag ablehnen", async (id, wer) => (await kapitalC()).kapitalCAuftragAblehnen(id, req.body ?? {}, wer)));
 router.post("/admin/global/angebote/:id/kapital-email", requireChef(KAPITAL_PRUEF_STUFE), (req: ChefRequest, res: Response) =>
   kapitalPruefAntwort(req, res, "E-Mail korrigieren", async (id, wer) => (await kapitalC()).kapitalCEmailKorrigieren(id, req.body ?? {}, wer)));
+// E-550 (Justin 07.12.2026): Prüfung vor dem Auftrag — der Kunde hat zur Prüfung eingereicht (Status bleibt „offen“), FIAON entscheidet:
+// „Freigeben“ (öffnet die Unterschrift, Entwurf in js@) und „Ablehnen“ (Body { grund? } — intern; schließt das Angebot, Entwurf in js@).
+// Dieselbe Stufe wie E-540 (nur der Inhaber). Antwort: { ok, meldung, schon?, entwurf: { ok, grund, text } } — text = zum Kopieren.
+const kapitalCAnfrage = () => import("../lib/fiaon-global-angebot-kapital-c-anfrage");
+router.post("/admin/global/angebote/:id/kapital-anfrage-freigeben", requireChef(KAPITAL_PRUEF_STUFE), (req: ChefRequest, res: Response) =>
+  kapitalPruefAntwort(req, res, "Anfrage freigeben", async (id, wer) => (await kapitalCAnfrage()).kapitalCAnfrageFreigeben(id, wer)));
+router.post("/admin/global/angebote/:id/kapital-anfrage-ablehnen", requireChef(KAPITAL_PRUEF_STUFE), (req: ChefRequest, res: Response) =>
+  kapitalPruefAntwort(req, res, "Anfrage ablehnen", async (id, wer) => (await kapitalCAnfrage()).kapitalCAnfrageAblehnen(id, req.body ?? {}, wer)));
 
 router.post("/admin/global/angebote/:id/hemmung", requireChef("leitung"), async (req: ChefRequest, res: Response) => {
   try {

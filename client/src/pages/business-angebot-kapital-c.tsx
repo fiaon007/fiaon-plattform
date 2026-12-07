@@ -77,7 +77,6 @@ const WORTE_ANFRAGE = {
   fehlt: "Für den Auftrag fehlt noch:",
   allgemein: "Ihre Auswahl ließ sich gerade nicht übermitteln — es ist nichts verloren. Bitte tippen Sie noch einmal auf den Knopf.",
   netz: "Die Verbindung war kurz weg — Ihre Auswahl ist noch nicht angekommen. Bitte tippen Sie noch einmal auf den Knopf.",
-  zurUnterschrift: "Zur Unterschrift",
 };
 type NamenFeld = keyof BegleitLlcWahl;
 const NAMEN_FELDER: NamenFeld[] = ["wunsch", "alternative1", "alternative2"];
@@ -213,19 +212,31 @@ type NamenHinweis = { text: string; leer?: boolean };
 function NamensFelder({ t, wahl, setWahl, hinweise, idPraefix, nurWunsch = false, onVerlassen, nurLesen = false }: {
   t: LlcTexte; wahl: BegleitLlcWahl; setWahl: (w: BegleitLlcWahl) => void;
   hinweise: Partial<Record<NamenFeld, NamenHinweis>>; idPraefix: string; nurWunsch?: boolean; onVerlassen: (f: NamenFeld) => void;
-  /** E-550: eingereicht — die Namen liegen uns zur Prüfung vor (lesbar, nicht änderbar). */
+  /** E-550: eingereicht — die Namen liegen uns zur Prüfung vor (ruhiger Text, nicht änderbar). */
   nurLesen?: boolean;
 }) {
   const [ausweichAuf, setAusweichAuf] = useState(() => !!(wahl.alternative1 || wahl.alternative2));
   const ausweichHinweis = !!(hinweise.alternative1 || hinweise.alternative2);
   useEffect(() => { if (ausweichHinweis) setAusweichAuf(true); }, [ausweichHinweis]);
+  // E-550 (Nachbesserung, Gegenprüfung Aussehen): eingereicht — der Name liegt uns zur Prüfung vor. Ruhiger Text statt Feldern (am Handy
+  // tippte der Kunde sonst in ein Feld, das nichts annimmt); Ausweichnamen nur, wenn es welche gibt.
+  if (nurLesen) {
+    const aus = [wahl.alternative1, wahl.alternative2].map(llcVollname).filter(Boolean);
+    return (
+      <div className="gab-namen gkc-namen-fest" data-fiaon="kapital-c-name-fest">
+        <p className="gkc-name-fest-label">{t.wunsch}</p>
+        <p className="gkc-name-fest-wert" id={`${idPraefix}-wunsch`}>{llcVollname(wahl.wunsch) || "—"}</p>
+        {aus.length > 0 && <p className="gkc-name-ausweich">{aus.join(" · ")}</p>}
+      </div>
+    );
+  }
   const feld = (k: NamenFeld, label: string, platz: string, gross = false) => {
     const h = hinweise[k];
     return (
       <label className={`gab-feld${gross ? " gross" : ""}${h ? (h.leer ? " leer" : " fehlt") : ""}`} htmlFor={`${idPraefix}-${k}`}>
         <span className="gab-feld-label">{label}</span>
         <span className="gab-feld-eingabe">
-          <input id={`${idPraefix}-${k}`} type="text" value={wahl[k]} placeholder={platz} maxLength={90} autoComplete="off" spellCheck={false} readOnly={nurLesen || undefined}
+          <input id={`${idPraefix}-${k}`} type="text" value={wahl[k]} placeholder={platz} maxLength={90} autoComplete="off" spellCheck={false}
             aria-invalid={(h && !h.leer) || undefined} aria-describedby={h ? `${idPraefix}-${k}-f` : undefined}
             onChange={(e) => setWahl({ ...wahl, [k]: e.target.value })} onBlur={() => onVerlassen(k)} />
           <span className="gab-feld-llc" aria-hidden="true">LLC</span>
@@ -305,7 +316,7 @@ function Zinstreppe({ plan, t }: { plan: KapitalCPlan; t: KapitalCKundenSicht["s
 }
 
 // ── Der Laufzeit-Rechner mit den Konditionen: die eine Navy-Stelle der Seite ─────────────────────
-function Rechner({ sicht, jahre, setJahre, plan }: { sicht: KapitalCKundenSicht; jahre: number; setJahre: (j: number) => void; plan: KapitalCPlan }) {
+function Rechner({ sicht, jahre, setJahre, plan, hinweis = null }: { sicht: KapitalCKundenSicht; jahre: number; setJahre: (j: number) => void; plan: KapitalCPlan; hinweis?: string | null }) {
   const t = sicht.seite.rechner; const K = sicht.seite.konditionen; const k = sicht.konditionen;
   const laufzeiten = useMemo(() => kapitalCLaufzeiten(k), [k]);
   const [treppeAuf, setTreppeAuf] = useState(false);
@@ -340,6 +351,8 @@ function Rechner({ sicht, jahre, setJahre, plan }: { sicht: KapitalCKundenSicht;
             <span className="gkc-jahre-zelle" aria-hidden="true">{t.jahre}</span>
           </div>
           <p className="gkc-jahre-einheit" aria-hidden="true">{t.jahre}</p>
+          {/* E-550 (Nachbesserung): eingereicht — der Rechner rechnet nur durch; die eingereichte Laufzeit steht hier. */}
+          {hinweis && <p className="gkc-jahre-hinweis" data-fiaon="kapital-c-rechner-hinweis">{hinweis}</p>}
         </div>
         <div className="gkc-rechner-rechts">
           <p className="gkc-rate-auge gkc-pz-umbruch"><Punktzeile text={t.rateAuge} leise /></p>
@@ -1056,9 +1069,9 @@ export default function BusinessAngebotKapitalC({ sicht: sichtVomServer, token, 
   const ftFeld = !F ? null : KAE ? (
     <div className="gaf-annahme-feld gaf-haken gkc-ft-kaestchen" id="gkc-ft" role="group" aria-label={F.titel}>
       <label className={`gaf-haken-zeile${ft === true ? " an" : ""}`}>
-        <input type="checkbox" checked={ft === true} onChange={(e) => setFt(e.target.checked)} aria-describedby="gkc-ft-unter" data-fiaon="kapital-c-ft-kaestchen" />
+        <input type="checkbox" checked={ft === true} onChange={(e) => setFt(e.target.checked)} aria-labelledby="gkc-ft-text" aria-describedby="gkc-ft-unter" data-fiaon="kapital-c-ft-kaestchen" />
         <span className="gaf-haken-kasten" aria-hidden="true"><Zeichen art="haken" groesse={14} /></span>
-        <span className="gkc-ft-kaestchen-text"><OhneTrennung text={KAE.text} /><small className="gkc-haken-unter gkc-ft-kaestchen-unter" id="gkc-ft-unter"><OhneTrennung text={KAE.unter} /></small></span>
+        <span className="gkc-ft-kaestchen-text"><span id="gkc-ft-text"><OhneTrennung text={KAE.text} /></span><small className="gkc-haken-unter gkc-ft-kaestchen-unter" id="gkc-ft-unter"><OhneTrennung text={KAE.unter} /></small></span>
       </label>
     </div>
   ) : (
@@ -1109,7 +1122,7 @@ export default function BusinessAngebotKapitalC({ sicht: sichtVomServer, token, 
         <KopfBand art="eingereicht" text={PA.eingang.titel} knopf={PA.eingang.schritteTitel} onKnopf={() => springen("gkc-eingang", false)} />
       )}
       {stufe2 && PA?.kopfHinweis && (
-        <KopfBand art="freigegeben" text={PA.kopfHinweis} knopf={WORTE_ANFRAGE.zurUnterschrift} onKnopf={() => springen("annahme", false, false)} />
+        <KopfBand art="freigegeben" text={PA.kopfHinweis} knopf={PA.kopfKnopf ?? A.titel} onKnopf={() => springen("annahme", false, false)} />
       )}
 
       {/* 1 — Ihre Finanzierung, mit der Monatsrate der gewählten Laufzeit */}
@@ -1121,7 +1134,7 @@ export default function BusinessAngebotKapitalC({ sicht: sichtVomServer, token, 
             <h1 className="gaf-h1">{H.titel}</h1>
             <p className="gab-lead">{H.lead}</p>
             <div className="gkp-hero-knoepfe">
-              <button type="button" className="gkp-knopf" onClick={() => springen("gkc-rechner", false)}>{H.knopf}<Zeichen art="pfeil" groesse={16} /></button>
+              <button type="button" className="gkp-knopf" onClick={() => springen(eingereicht ? "gkc-eingang" : "gkc-rechner", false)}>{H.knopf}<Zeichen art="pfeil" groesse={16} /></button>
               <button type="button" className="gkp-knopf-leise" onClick={() => springen("vertrag", false)}>{H.knopfLeise}</button>
             </div>
           </div>
@@ -1163,7 +1176,7 @@ export default function BusinessAngebotKapitalC({ sicht: sichtVomServer, token, 
               <Auf><RahmenRegler sicht={sicht} usd={rahmenIm} setUsd={setRahmenUsd} gesperrt={!!sicht.vorschauLeitung || !!PA?.rahmenHinweis} onNeu={setSichtNeu} onOffen={setRahmenOffen}
                 ohneHeute={KL} hinweis={PA?.rahmenHinweis ?? null} /></Auf>
             )}
-            <Auf><Rechner sicht={sicht} jahre={jahreIm} setJahre={setJahre} plan={plan} /></Auf>
+            <Auf><Rechner sicht={sicht} jahre={jahreIm} setJahre={setJahre} plan={plan} hinweis={PA?.rechnerHinweis ?? null} /></Auf>
             <div className="gkc-fein-block">{S.konditionen.fein.map((x) => <p key={x} className="gaf-fein">{x}</p>)}</div>
           </div>
         </section>
@@ -1172,9 +1185,9 @@ export default function BusinessAngebotKapitalC({ sicht: sichtVomServer, token, 
         {!BS && <section className="gaf-abschnitt" id="gkc-name" aria-label={T.titel}>
           <div className="gaf-rahmen gkp-name-raster">
             <div>
-              <Kopf titel={T.titel} sub={sicht.llcVorschlag && T.subVorschlag ? T.subVorschlag : T.sub} />
+              <Kopf titel={T.titel} sub={eingereicht && PA?.nameHinweis ? PA.nameHinweis : sicht.llcVorschlag && T.subVorschlag ? T.subVorschlag : T.sub} />
               <NamensFelder t={T} wahl={wahl} setWahl={nameNeu} hinweise={hinweise} idPraefix="gkc-oben" onVerlassen={verlassen} nurLesen={eingereicht} />
-              <p className="gab-hinweis">{T.hinweis}</p>
+              {!eingereicht && <p className="gab-hinweis">{T.hinweis}</p>}
             </div>
             <Auf><Urkunde t={T} name={wahl.wunsch} staat={staat} /></Auf>
           </div>

@@ -625,6 +625,13 @@ function leererPruefbericht(d: AngebotDaten, wer: string): Pruefbericht {
 export async function angebotZurueckziehen(id: number, grundRoh: unknown, wer: string): Promise<Ergebnis> {
   const grund = text(grundRoh, 500);
   if (grund.length < 5) return nein("Bitte einen Grund angeben.");
+  // E-550 (Nachbesserung, Gegenprüfung Code): Eine Anfrage, die auf die Entscheidung wartet (Kapital-Angebot Fassung C, Status bleibt
+  // „offen“), schließt nur „Ablehnen“ (Inhaber) — mit ruhigem Satz für den Kunden, Entwurf und erledigter Aufgabe. Sonst wie bisher.
+  const [vor] = (await sqlPool`SELECT fassung, schalter FROM fiaon_global_angebote WHERE id = ${id}`) as any[];
+  if (vor && istKapitalCFassung(vor.fassung) && kapitalCAnfrageWartet(vor.schalter)) {
+    const { KAPITAL_C_ANFRAGE } = await import("@shared/fiaon-global-angebot-kapital-c-anfrage");
+    return nein(KAPITAL_C_ANFRAGE.chef.zurueckziehenNicht, 409);
+  }
   const r = (await sqlPool`
     UPDATE fiaon_global_angebote SET status = 'zurueckgezogen', zurueckgezogen_am = NOW(), zurueckgezogen_von = ${wer}, zurueckgezogen_grund = ${grund}, updated_at = NOW()
      WHERE id = ${id} AND status = 'offen' RETURNING id`) as any[];

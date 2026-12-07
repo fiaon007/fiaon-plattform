@@ -183,8 +183,7 @@ export function kapitalCAnfrageAenderSperre(par: Pick<KapitalCParameter, "rahmen
   if (!a || a.abgelehnt) return null;
   const M = KAPITAL_C_ANFRAGE.meldung;
   if (!a.freigegeben) return was === "angaben" ? M.angabenEingereicht : M.rahmenEingereicht;
-  const usd = a.rahmenUsd ?? par.rahmenWahl?.gewaehltUsd ?? null;
-  return was === "angaben" ? M.angabenFreigegeben : M.rahmenFreigegeben(usd != null ? kapitalCUsd(usd) : "diesen Rahmen");
+  return was === "angaben" ? M.angabenFreigegeben : M.rahmenFreigegeben;
 }
 /** Stufe 2: Rahmen auf dem freigegebenen Wert? — null = ja (oder ohne Regler), sonst der Grund. */
 export function kapitalCAnfrageAnnahmeSperre(par: Pick<KapitalCParameter, "pruefAnfrage" | "rahmenWahl">, a: KapitalCAnfrage | null): "nichtFreigegeben" | "rahmen" | null {
@@ -241,7 +240,8 @@ export function kapitalCAnfrageAuswahl(b: KapitalCAuswahlBasis, w: KapitalCAuswa
         : { label: "Ihre Finanzierung", wert: `${kapitalCEur(betragCents)} · ${kapitalCUngefaehr(kapitalCUsd(kapitalCInUsd(betragCents, b.kursUsdJeEur)))}` },
       { label: KAPITAL_C_LAUFZEIT_LABEL, wert: plan ? `${zahlwort(plan.jahre)} Jahre · Monatsrate ${kapitalCEurCent(plan.monatsrateCents)} (Rechenbeispiel)` : "bitte oben wählen" },
       { label: "Ihre Gesellschaft", wert: b.bestandName ?? (namen.length ? `${namen[0]}${namen.length > 1 ? ` · Ausweichnamen: ${namen.slice(1).join(", ")}` : ""}` : "bitte oben eintragen") },
-      ...(b.fastTrackWahl ? [{ label: "Fast-Track", wert: ft === true ? `dazugebucht — einmalig ${kapitalCEur(b.fastTrackCents)}` : ft === false ? "nicht dazugebucht" : "bitte wählen" }] : []),
+      // Nachbesserung (Gegenprüfung Recht): „gewählt“ statt „dazugebucht“ — vor dem Auftrag ist nichts gebucht.
+      ...(b.fastTrackWahl ? [{ label: "Fast-Track", wert: ft === true ? `gewählt — einmalig ${kapitalCEur(b.fastTrackCents)}` : ft === false ? "nicht gewählt" : "bitte wählen" }] : []),
       { label: "Fällig erst mit Ihrem Auftrag", wert: ft == null ? `${heute(false)} ohne oder ${heute(true)} mit Fast-Track` : `${heute(ft)} (${ft ? b.teil1.mit : b.teil1.ohne})` },
       { label: b.erfolgLabel, wert: `${kapitalCEur(erfolgCents)} Erfolgshonorar einschließlich Bürgschaft` },
     ],
@@ -263,15 +263,19 @@ export function kapitalCAnfrageAngaben(k: Pick<KapitalCKunde, "anrede" | "vornam
 // TEXTE — Kunden gesiezt (edel, ruhig, wenig Text), intern geduzt. Prüftexte nie an Ort und Stelle ändern, wenn sie schon draußen sind:
 // eine neue Fassung bekommt einen eigenen Wert (KAPITAL_C_ANFRAGE_FASSUNG).
 // ═══════════════════════════════════════════════════════════════════════════
+/** Der Satz nach dem Einreichen — Eingangsansicht und Eingangsmail (eine Quelle). Kein „Bis dahin“: verpflichtet ist der Kunde nie durch das Einreichen. */
+const eingangText = (satz: string) => `Wir prüfen Ihre Angaben jetzt intern und melden uns ${satz} mit unserer Entscheidung. Sie sind zu nichts verpflichtet und zahlen nichts — erst Ihre Unterschrift nach unserer Freigabe macht daraus einen Auftrag.`;
 export const KAPITAL_C_ANFRAGE = {
   fassung: KAPITAL_C_ANFRAGE_FASSUNG,
   // ── Stufe 1: der Bereich „Zur Prüfung einreichen“ (statt „Auftrag erteilen“) ──
   stufe1: {
     auge: "Ihr nächster Schritt",
     titel: "Zur Prüfung einreichen",
-    sub: (satz: string) => `Ihre Angaben und Ihre Auswahl — wir prüfen alles intern und melden uns ${satz} mit unserer Entscheidung.`,
+    // Nachbesserung (wenig Text): die Frist steht EINMAL — im Satz am Knopf, wo sie zählt.
+    sub: "Ihre Angaben und Ihre Auswahl — wir prüfen alles intern.",
     auswahlTitel: KAPITAL_C_AUSWAHL_TITEL,
-    satz: (satz: string) => `Mit dem Einreichen gehen Sie keine Verpflichtung ein und zahlen nichts. Wir prüfen Ihre Angaben intern und melden uns ${satz} mit unserer Entscheidung. Geben wir Ihren Auftrag frei, erteilen Sie ihn hier mit Ihrer Unterschrift — Ihre Auswahl ist dann schon eingetragen.`,
+    // Nachbesserung (Gegenprüfung Recht): Freigegeben wird die AUSWAHL — einen Auftrag gibt es erst mit der Unterschrift in Stufe 2.
+    satz: (satz: string) => `Mit dem Einreichen gehen Sie keine Verpflichtung ein und zahlen nichts. Wir prüfen Ihre Angaben intern und melden uns ${satz} mit unserer Entscheidung. Geben wir Ihre Auswahl frei, erteilen Sie Ihren Auftrag hier mit Ihrer Unterschrift — alles ist dann schon eingetragen.`,
     knopf: KAPITAL_C_ANFRAGE_KNOPF,
     knopfSendet: "Ihre Auswahl wird übermittelt …",
     // Der Sprung am Ende des Vertragslesers — nie der Knopf selbst (der steht unten im Bereich).
@@ -297,50 +301,79 @@ export const KAPITAL_C_ANFRAGE = {
     angabenEingereicht: "Ihre Angaben liegen uns zur Prüfung vor — hier lassen sie sich nicht mehr ändern. Hat sich etwas geändert, schreiben Sie uns bitte kurz.",
     rahmenEingereicht: "Ihre Auswahl liegt uns zur Prüfung vor — der Rahmen lässt sich hier nicht mehr ändern. Schreiben Sie uns bitte kurz, wenn Sie ihn anpassen möchten.",
     angabenFreigegeben: "Ihre Angaben haben wir geprüft — hier lassen sie sich nicht mehr ändern. Hat sich etwas geändert, schreiben Sie uns bitte kurz.",
-    rahmenFreigegeben: (usd: string) => `Ihr Auftrag ist für ${usd} freigegeben — für eine Änderung schreiben Sie uns bitte kurz.`,
+    // Nie „Ihr Rahmen ist freigegeben“ (Wortwand: über den Rahmen entscheidet die Bank) — freigegeben ist seine AUSWAHL, wie eingereicht.
+    rahmenFreigegeben: "Ihre Auswahl ist freigegeben, so wie Sie sie eingereicht haben — für eine Änderung schreiben Sie uns bitte kurz.",
     // Der Link nach der Ablehnung (410) — ruhig, ohne Grund.
     abgelehnt: "Vielen Dank für Ihr Interesse. Wir haben Ihre Angaben geprüft und können Ihnen dieses Angebot leider nicht machen. Es ist kein Vertrag entstanden, und es entstehen Ihnen keine Kosten. Bei Fragen erreichen Sie uns unter support@fiaon.com.",
   },
   // ── Nach dem Einreichen: die Eingangsansicht der Stufe 1 ──
   eingang: {
     titel: (gruss: string) => `Danke, ${gruss}. Ihre Angaben sind bei uns.`,
-    text: (satz: string) => `Wir prüfen Ihre Angaben jetzt intern und melden uns ${satz} mit unserer Entscheidung. Bis dahin sind Sie zu nichts verpflichtet und zahlen nichts.`,
+    // Nachbesserung (Gegenprüfung Recht): kein „Bis dahin …“ — auch nach unserer Entscheidung entsteht eine Pflicht erst mit SEINER
+    // Unterschrift in Stufe 2. Derselbe Satz steht in der Eingangsmail (eine Quelle).
+    text: (satz: string) => eingangText(satz),
     labelEingegangen: "Eingegangen am",
     schritteTitel: "So geht es weiter",
-    schritte: (satz: string) => [
-      { titel: "Wir prüfen Ihre Angaben", text: `Intern und vertraulich — wir melden uns ${satz} mit unserer Entscheidung.` },
-      { titel: "Unsere Freigabe", text: "Geben wir Ihren Auftrag frei, ist auf Ihrer Angebotsseite schon alles eingetragen." },
+    // Nachbesserung (wenig Text): die Frist steht schon im Text darüber — Schritt 1 sagt nur noch, wie wir prüfen.
+    schritte: (_satz: string) => [
+      { titel: "Wir prüfen Ihre Angaben", text: "Intern und vertraulich." },
+      { titel: "Unsere Freigabe", text: "Geben wir Ihre Auswahl frei, ist auf Ihrer Angebotsseite schon alles eingetragen." },
       { titel: "Ihr Auftrag", text: "Mit Ihrer Unterschrift erteilen Sie ihn — dann erhalten Sie Ihren Vertrag als PDF und die Rechnung." },
     ],
     hinweis: "Eine Bestätigung des Eingangs schicken wir Ihnen per E-Mail.",
     rahmen: "Ihre Auswahl liegt uns zur Prüfung vor — für eine Änderung des Rahmens schreiben Sie uns bitte kurz.",
     angaben: "Ihre Angaben liegen uns zur Prüfung vor — für eine Änderung schreiben Sie uns bitte kurz.",
+    // Nachbesserung (Gegenprüfung Aussehen): Was nach dem Einreichen fest steht, lädt nicht mehr zum „Wählen“ ein.
+    rahmenTitel: "Ihr Rahmen.",
+    rahmenMarke: "Zur Prüfung eingereicht",
+    name: "Ihr Name liegt uns zur Prüfung vor — für eine Änderung schreiben Sie uns bitte kurz.",
+    rechner: (jahre: string) => `Zum Durchrechnen — eingereicht haben Sie ${jahre} Jahre.`,
+    rechnerTitel: "Ihre Laufzeit.",
+    heroKnopf: "So geht es weiter",
+    rateKnopf: "Durchrechnen",
   },
   // ── Stufe 2 (freigegeben): kleine Hinweise; sonst der normale Abschluss der Fassung C ──
   stufe2: {
-    kopfHinweis: "Ihr Auftrag ist freigegeben. Bitte prüfen Sie Ihre Auswahl und unterschreiben Sie.",
-    rahmenHinweis: (usd: string) => `Freigegeben für ${usd} — für eine Änderung schreiben Sie uns kurz.`,
+    // Nachbesserung (Gegenprüfung Recht): freigegeben ist seine Auswahl — den Auftrag erteilt er jetzt selbst.
+    kopfHinweis: "Ihre Auswahl ist freigegeben. Bitte prüfen Sie sie und erteilen Sie Ihren Auftrag mit Ihrer Unterschrift.",
+    kopfKnopf: "Zu Ihrem Auftrag",
+    rahmenTitel: "Ihr Rahmen.",
+    // Am festen Regler: kein „Freigegeben für …“ neben dem Betrag (läse sich wie ein zugesagter Rahmen) — freigegeben ist die Auswahl.
+    rahmenHinweis: "Ihre Auswahl ist freigegeben, so wie Sie sie eingereicht haben — für eine Änderung schreiben Sie uns bitte kurz.",
+    rahmenMarke: "Wie eingereicht",
+    heroKnopf: "Laufzeit wählen",
     angabenHinweis: "Ihre Angaben haben wir geprüft — für eine Änderung schreiben Sie uns bitte kurz.",
+  },
+  // ── Angaben vor der Freigabe (Stufe 1 und eingereicht): noch kein Vertrag — Zweck „Prüfung“ (Art. 13 DSGVO) ──
+  angaben: {
+    titel: "Ihre Angaben",
+    sub: "Für unsere Prüfung — und nach unserer Freigabe für Ihren Vertrag. Ihren Reisepass laden Sie erst nach Ihrem Auftrag hoch.",
+    fertig: "Gespeichert",
+    gespeichert: "Danke — Ihre Angaben sind gespeichert.",
+    datenschutz: "Wir nutzen Ihre Angaben für unsere Prüfung — auch mit Sanktionslisten und öffentlichen Registern — und nach unserer Freigabe für Ihren Vertrag. Sie liegen nur in Ihrer Akte bei uns, nie öffentlich.",
+    frage: "Wofür brauchen Sie meine Angaben?",
+    antwort: "Für unsere Prüfung — auch mit Sanktionslisten und öffentlichen Registern — und nach unserer Freigabe für Ihren Vertrag und die gesetzlich vorgeschriebene Identifizierung. Geburtsdatum und Anschrift tragen Sie vor dem Einreichen ein; Ihren Reisepass laden Sie erst nach Ihrem Auftrag hoch. Ihre Angaben liegen nur in Ihrer Akte bei uns.",
   },
   // ── Die automatische Mail an den Kunden nach dem Einreichen (welcome@) ──
   eingangMail: {
     betreff: (ref: string) => `Ihre Angaben sind bei uns (${ref})`,
     preheader: (satz: string) => `Wir prüfen Ihre Angaben und melden uns ${satz} mit unserer Entscheidung.`,
     titel: "Ihre Angaben sind bei uns",
+    // Nachbesserung: „Ihre Angaben sind am …“ (nicht „Sie sind am …“ — das läse sich wie die Anrede); Absatz 2 = Eingangsansicht.
     absaetze: (e: { anrede: string; eingegangen: string; satz: string }) => [
-      `${e.anrede}, vielen Dank für Ihre Angaben. Sie sind am ${e.eingegangen} bei uns eingegangen.`,
-      `Wir prüfen Ihre Angaben jetzt intern und melden uns ${e.satz} mit unserer Entscheidung. Bis dahin sind Sie zu nichts verpflichtet und zahlen nichts.`,
-      "Geben wir Ihren Auftrag frei, erteilen Sie ihn auf Ihrer Angebotsseite mit Ihrer Unterschrift — Ihre Auswahl ist dann schon eingetragen.",
+      `${e.anrede}, vielen Dank. Ihre Angaben sind am ${e.eingegangen} bei uns eingegangen.`,
+      eingangText(e.satz),
+      "Geben wir Ihre Auswahl frei, ist auf Ihrer Angebotsseite schon alles eingetragen.",
     ],
     knopf: "Ihr Angebot ansehen",
   },
   // ── Entwürfe in js@ (Justin sendet selbst — keine automatische Kundenmail) ──
   entwurf: {
-    freigabeBetreff: (ref: string) => `Ihr Auftrag ist freigegeben (${ref})`,
+    freigabeBetreff: (ref: string) => `Ihre Auswahl ist freigegeben (${ref})`,
     freigabe: (e: { anrede: string; offenBis: string; link: string }) => ({
       anrede: `${e.anrede},`,
       absaetze: [
-        "gute Nachricht: Wir haben Ihre Angaben geprüft und geben Ihren Auftrag gern frei.",
+        "gute Nachricht: Wir haben Ihre Angaben geprüft und geben Ihre Auswahl gern frei.",
         "Auf Ihrer Angebotsseite ist schon alles eingetragen. Mit Ihrer Unterschrift erteilen Sie dort den Auftrag — mit Ihrem Auftrag kommt Ihr Vertrag zustande, und Sie erhalten ihn als PDF mit der Rechnung.",
         `Ihre Angebotsseite ist bis einschließlich ${e.offenBis} für Sie geöffnet.`,
       ],
@@ -369,56 +402,96 @@ export const KAPITAL_C_ANFRAGE = {
       "PRÜFEN: Sanktionslisten (Name, Geburtsdatum), Register und Impressum (passen Name und Anschrift, gibt es Auffälligkeiten?), Plausibilität des Rahmens (passt der gewählte Rahmen zu dieser Person?).",
       `ZUGESAGT: Entscheidung an den Kunden ${e.binnen} — spätestens ${e.spaetestens}.`,
       `ENTSCHEIDEN: Chefbüro › Global-Aufträge › Individualangebote › „Freigeben“ oder „Ablehnen“ — ${e.link}`,
-      `FREIGEBEN öffnet die Unterschrift auf seiner Seite (seine Auswahl ist eingetragen) und legt einen Entwurf an ihn in js@ an — den sendest du selbst. Erst sein Klick „${KAPITAL_KNOPF}“ schließt den Vertrag.`,
-      "ABLEHNEN schließt das Angebot (sein Link zeigt einen ruhigen Satz) und legt einen höflichen Entwurf ohne Grund in js@ an — den sendest du selbst.",
-      "Solange du nicht entscheidest, läuft das Angebot nicht ab.",
+      `FREIGEBEN öffnet die Unterschrift auf der Kundenseite (die Auswahl ist eingetragen) und legt einen Entwurf an den Kunden in js@ an — den sendest du selbst. Erst der Klick „${KAPITAL_KNOPF}“ auf der Kundenseite schließt den Vertrag.`,
+      "ABLEHNEN braucht einen sachlichen Grund (bleibt intern), schließt das Angebot (der Link zeigt einen ruhigen Satz) und legt einen höflichen Entwurf ohne Grund in js@ an — den sendest du selbst.",
+      "Nach deiner Entscheidung erinnert dich eine eigene Aufgabe, den Entwurf zu senden. Solange du nicht entscheidest, läuft das Angebot nicht ab.",
     ],
     mailBetreff: (e: { name: string; ref: string }) => `Zur Prüfung (vor dem Auftrag): ${e.name} — Kapital-Angebot ${e.ref}`,
     mailSatz: (e: { name: string; ref: string; spaetestens: string }) => `${e.name} (privat) hat das Kapital-Angebot ${e.ref} soeben zur Prüfung eingereicht — noch kein Auftrag, kein Vertrag. Zugesagt ist deine Entscheidung bis spätestens ${e.spaetestens}.`,
     eingangDreimal: "Die Eingangsmail an den Kunden ging dreimal nicht raus — bitte kurz persönlich Bescheid geben: Angaben sind da, Entscheidung folgt.",
     erinnerungBetreff: (e: { ref: string; name: string }) => `Erinnerung: ${e.name} wartet auf deine Entscheidung (Kapital-Angebot ${e.ref})`,
-    erinnerungText: (e: { spaetestens: string; link: string }) => `Zugesagt war die Entscheidung bis ${e.spaetestens}. Bitte jetzt im Chefbüro „Freigeben“ oder „Ablehnen“: ${e.link} — solange läuft sein Angebot nicht ab.`,
+    erinnerungText: (e: { spaetestens: string; link: string }) => `Zugesagt war die Entscheidung bis ${e.spaetestens}. Bitte jetzt im Chefbüro „Freigeben“ oder „Ablehnen“: ${e.link} — solange läuft das Angebot nicht ab.`,
     erinnerungAufgabe: (betreff: string) => `ERINNERUNG: ${betreff}.`,
+    // Nachbesserung (Gegenprüfung Recht/Code): Nach „Freigeben“/„Ablehnen“ hört der Kunde nur über den Entwurf in js@ von der Entscheidung —
+    // darum eine eigene Aufgabe „Entscheidung senden“ (fällig am zugesagten Tag, sonst heute), die du nach dem Senden erledigst. Klappt der
+    // Entwurf nicht, steht der Text zum Kopieren gleich mit darin.
+    mitteilenTitel: (e: { ref: string; name: string; freigegeben: boolean; bisKurz: string }) => `Kapital-Angebot ${e.ref}: Entscheidung an ${e.name} senden (${e.freigegeben ? "freigegeben" : "abgelehnt"}) — zugesagt bis ${e.bisKurz}`,
+    mitteilenText: (e: { freigegeben: boolean; betreff: string; entwurfDa: boolean; grund: string | null; kopie: string | null; spaetestens: string; link: string }) => [
+      `Du hast die Anfrage ${e.freigegeben ? "freigegeben" : "abgelehnt"}. Der Kunde erfährt es erst mit deiner Mail — zugesagt ist die Entscheidung bis ${e.spaetestens}.`,
+      e.entwurfDa
+        ? `Der Entwurf „${e.betreff}“ liegt in js@ unter „Entwürfe“ — lesen, wenn nötig anpassen, selbst senden. Danach diese Aufgabe erledigen.`
+        : `Der Entwurf ließ sich NICHT anlegen (${e.grund ?? "unbekannt"}) — bitte den Text unten in js@ einfügen und heute selbst senden. Danach diese Aufgabe erledigen.`,
+      `Chefbüro: ${e.link}`,
+      ...(e.kopie ? ["", e.kopie] : []),
+    ],
     markeAn: "Prüfung vor dem Auftrag eingetragen (E-550) — der Kunde reicht zur Prüfung ein, ihr gebt im Chefbüro frei oder lehnt ab.",
-    markeAus: "Prüfung vor dem Auftrag ausdrücklich entfernt (E-550) — der Kunde erteilt seinen Auftrag wieder direkt.",
+    markeAus: "Prüfung vor dem Auftrag ausdrücklich entfernt (E-550) — der Auftrag wird wieder direkt erteilt.",
     verlorenFehlt: "Prüfung vor dem Auftrag ging verloren (laut Verlauf an, in den Parametern nicht — vermutlich ein älteres Skript): mit dem Skript aus dem Deploy-Stand neu setzen oder ausdrücklich wegnehmen",
     verlorenTitel: (ref: string) => `Kapital-Angebot ${ref}: Prüfung vor dem Auftrag ging verloren — Unterschrift gesperrt`,
     verlorenText: [
       "Laut Verlauf trägt das Angebot die Prüfung vor dem Auftrag (E-550), die gespeicherten Parameter aber nicht mehr — vermutlich hat ein älterer Arbeitsstand des Skripts sie ohne den Schalter geschrieben.",
-      "Damit der Kunde nicht ohne eure Prüfung abschließt, ist die Unterschrift gesperrt; seine Seite sagt „wird gerade vervollständigt“.",
+      "Damit niemand ohne eure Prüfung abschließt, ist die Unterschrift gesperrt; die Kundenseite sagt „wird gerade vervollständigt“.",
       "1. Skript NUR aus dem Deploy-Arbeitsstand (main mit E-550) starten, in der Datei „pruefAnfrage“: true — das setzt ihn neu. 2. Soll das Angebot ohne Prüfung gelten: „pruefAnfrage“: false.",
     ],
     pflichtFreigabe: "Freigabe nach der Prüfung (E-550) — im Chefbüro „Freigeben“, sobald der Kunde eingereicht hat",
     gueltigVerlaengert: (vorher: string, neu: string) => `gültig bis ${neu} (vorher ${vorher}) — die Anfrage wartet auf die Entscheidung, das Angebot läuft bis dahin nicht ab`,
+    // Nachbesserung (Gegenprüfung Recht): eine Korrektur der Angaben nach dem Einreichen (Skript --angaben-berichtigen) — nur die Angaben.
+    berichtigt: (felder: string) => `Angaben berichtigt nach dem Einreichen (${felder}) — Rahmen, Auswahl und Bedingungen bleiben, wie eingereicht.`,
   },
   // ── Chefbüro (Knöpfe, Hinweise, Meldungen — du) ──
   chef: {
-    statusOffen: "Prüfung vor dem Auftrag: an — wartet darauf, dass der Kunde einreicht",
+    // Nachbesserung: ohne doppelten Vorsatz (der Block heißt schon „Prüfung vor dem Auftrag“) und je Stand des Angebots ehrlich.
+    statusOffen: "an — wartet darauf, dass der Kunde einreicht",
+    statusOffenZu: (wie: string) => `an — nicht eingereicht, das Angebot ist ${wie}`,
     statusEingereicht: "Zur Prüfung eingereicht — bitte entscheiden",
+    statusEingereichtZu: (wie: string) => `Zur Prüfung eingereicht — das Angebot ist ${wie}`,
     statusFreigegeben: "Freigegeben — der Kunde kann jetzt unterschreiben",
+    statusFreigegebenZu: (wie: string) => `Freigegeben — nicht unterschrieben, das Angebot ist ${wie}`,
     statusAbgelehnt: "Abgelehnt nach der Prüfung",
     statusAngenommen: "Freigegeben und vom Kunden angenommen",
     zeile: (e: { am: string; spaetestens: string; rest: string }) => `Prüfung angefragt am ${e.am} · Entscheidung zugesagt bis ${e.spaetestens} (${e.rest})`,
     rest: (r: { werktage: number; ueberfaellig: boolean }) => (r.ueberfaellig ? "überfällig" : r.werktage === 0 ? "heute fällig" : r.werktage === 1 ? "noch ein Werktag" : `noch ${zahlwort(Math.min(r.werktage, 30))} Werktage`),
+    restZu: "das Angebot ist nicht mehr offen",
+    // Die Prüfliste der Aufgabe als eine Zeile über den Knöpfen — am Handy entscheidest du, ohne in die Aufgabe zu wechseln.
+    pruefListe: "Prüfen: Sanktionslisten (Name, Geburtsdatum) · Register und Impressum · passt der Rahmen zur Person?",
     knopfFreigeben: "Freigeben", knopfAblehnen: "Ablehnen",
-    freigebenHinweis: `Öffnet die Unterschrift auf der Seite des Kunden (seine Auswahl ist eingetragen), hält das Angebot mindestens sieben Tage offen und legt einen Entwurf an ihn in js@ an — den sendest du selbst. Erst sein Klick „${KAPITAL_KNOPF}“ schließt den Vertrag.`,
+    freigebenHinweis: `Öffnet die Unterschrift auf der Kundenseite (die Auswahl ist eingetragen), hält das Angebot mindestens sieben Tage offen und legt einen Entwurf an den Kunden in js@ an — den sendest du selbst, eine Aufgabe erinnert dich daran. Erst der Klick „${KAPITAL_KNOPF}“ auf der Kundenseite schließt den Vertrag.`,
     freigebenJa: "Ja, freigeben",
-    ablehnenHinweis: "Schließt das Angebot — sein Link zeigt einen ruhigen Satz (kein Vertrag, keine Kosten). Ein höflicher Entwurf ohne Grund liegt danach in js@; den sendest du selbst.",
+    ablehnenHinweis: "Schließt das Angebot — der Link zeigt einen ruhigen Satz (kein Vertrag, keine Kosten). Ein höflicher Entwurf ohne Grund liegt danach in js@; den sendest du selbst, eine Aufgabe erinnert dich daran. Der Grund bleibt intern.",
     ablehnenJa: "Ja, ablehnen", abbrechen: "Abbrechen",
-    grundLabel: "Grund (intern, freiwillig)",
+    // Nachbesserung (Gegenprüfung Recht, § 19/§ 22 AGG): wie bei E-540 nur mit dokumentiertem sachlichem Grund — als Auswahl, nur intern.
+    grundLabel: "Sachlicher Grund (intern)",
+    grundWaehlen: "Bitte wählen …",
+    notizLabel: "Notiz (intern — bei „Sonstiges“ Pflicht)",
+    ablehnGruende: ["Treffer auf einer Sanktionsliste", "Angaben ließen sich nicht bestätigen", "Auffälligkeit in Register oder Impressum", "Rahmen passt nicht zur Person", "Sonstiges"],
+    grundFehlt: "Bitte einen sachlichen Grund wählen — er bleibt intern.",
+    sonstigesFehlt: "Bei „Sonstiges“ bitte kurz notieren, warum (mindestens fünf Zeichen).",
     nurEingereicht: "Entscheiden lässt sich nur eine eingereichte Anfrage.",
     nichtOffen: "Das Angebot ist nicht mehr offen.",
     freigegeben: (e: { bis: string; entwurf: string }) => `Freigegeben — der Kunde kann jetzt unterschreiben (Angebot offen bis ${e.bis}). ${e.entwurf}`,
-    abgelehnt: (entwurf: string) => `Abgelehnt — das Angebot ist geschlossen, sein Link zeigt einen ruhigen Satz. ${entwurf}`,
+    abgelehnt: (entwurf: string) => `Abgelehnt — das Angebot ist geschlossen, der Link zeigt einen ruhigen Satz. ${entwurf}`,
     schonFreigegeben: (am: string) => `Schon freigegeben am ${am} — nichts doppelt.`,
     schonAbgelehnt: (am: string) => `Schon abgelehnt am ${am} — nichts doppelt.`,
     geaendert: "Das Angebot hat sich gerade geändert — bitte die Seite neu laden und den Stand prüfen.",
-    entwurfDa: "Ein Entwurf an den Kunden liegt in js@ unter „Entwürfe“ — lesen, wenn nötig anpassen, selbst senden.",
-    entwurfNicht: (grund: string) => `Der Entwurf an den Kunden ließ sich NICHT anlegen (${grund}) — den Text zum Kopieren findest du hier am Angebot.`,
+    entwurfDa: "Ein Entwurf an den Kunden liegt in js@ unter „Entwürfe“ — lesen, wenn nötig anpassen, selbst senden. Eine Aufgabe erinnert dich daran.",
+    entwurfNicht: (grund: string) => `Der Entwurf an den Kunden ließ sich NICHT anlegen (${grund}) — den Text zum Kopieren findest du hier am Angebot und in der Aufgabe.`,
     freigegebenZeile: (e: { am: string; von: string; bis: string }) => `Freigegeben am ${e.am} von ${e.von} — offen bis ${e.bis}`,
     abgelehntZeile: (e: { am: string; von: string; grund: string }) => `Abgelehnt am ${e.am} von ${e.von}${e.grund ? `: ${e.grund}` : ""}`,
+    zurueckziehenNicht: "Diese Anfrage wartet auf die Entscheidung — bitte im Block „Prüfung vor dem Auftrag“ freigeben oder ablehnen (nur so bekommt der Kunde den ruhigen Satz und den Entwurf).",
   },
 } as const;
+/** Der Grund beim „Ablehnen“ (Body { grundArt, notiz } aus dem Chefbüro; über die API auch { grund } mit mindestens fünf Zeichen). */
+export function kapitalCAnfrageAblehnGrund(ein: { grundArt?: unknown; notiz?: unknown; grund?: unknown } | null | undefined): { ok: true; grund: string } | { ok: false; error: string } {
+  const C = KAPITAL_C_ANFRAGE.chef; const glatt = (v: unknown) => String(v ?? "").replace(/\s+/g, " ").trim();
+  const art = glatt(ein?.grundArt); const notiz = glatt(ein?.notiz).slice(0, 400);
+  if (art) {
+    if (!(C.ablehnGruende as readonly string[]).includes(art)) return { ok: false, error: C.grundFehlt };
+    if (art === "Sonstiges" && notiz.length < 5) return { ok: false, error: C.sonstigesFehlt };
+    return { ok: true, grund: notiz ? `${art}: ${notiz}` : art };
+  }
+  const frei = glatt(ein?.grund).slice(0, 500);
+  return frei.length >= 5 ? { ok: true, grund: frei } : { ok: false, error: C.grundFehlt };
+}
 
 /** Die Texte der Stufe 1 für die Seite — mit den zugesagten Werktagen eingesetzt (eine Quelle für Seite und Prüfstand). */
 export interface KapitalCAnfrageTexte {
@@ -428,7 +501,7 @@ export interface KapitalCAnfrageTexte {
 export function kapitalCAnfrageTexte(werktage: number): KapitalCAnfrageTexte {
   const S = KAPITAL_C_ANFRAGE.stufe1; const satz = kapitalCWerktageSatz(werktage);
   return {
-    auge: S.auge, titel: S.titel, sub: S.sub(satz), auswahlTitel: S.auswahlTitel, satz: S.satz(satz), knopf: S.knopf, knopfSendet: S.knopfSendet,
+    auge: S.auge, titel: S.titel, sub: S.sub, auswahlTitel: S.auswahlTitel, satz: S.satz(satz), knopf: S.knopf, knopfSendet: S.knopfSendet,
     leserKnopf: S.leserKnopf, leserSatz: S.leserSatz, fehltAngaben: S.fehltAngaben, fehltRahmen: S.fehltRahmen, fehltFastTrack: KAPITAL_C_ANNAHME.fehltFastTrack,
     gesperrt: S.gesperrt, vorschau: S.vorschau,
   };
@@ -475,13 +548,16 @@ export function kapitalCAnfrageSchlussSicht(ref: string): { ref: string; auge: s
 export function kapitalCAnfrageFreigabeEntwurf(e: { ref: string; kunde: Pick<KapitalCKunde, "anrede" | "vorname" | "nachname">; gueltigBis: string; link: string }) {
   const E = KAPITAL_C_ANFRAGE.entwurf;
   const teile = E.freigabe({ anrede: kapitalCAnrede(e.kunde), offenBis: kapitalCTagLang(e.gueltigBis), link: e.link });
-  return { betreff: E.freigabeBetreff(e.ref), teile, text: [teile.anrede, ...teile.absaetze, `${teile.link.text}: ${teile.link.url}`, teile.gruss].join("\n\n") };
+  const betreff = E.freigabeBetreff(e.ref);
+  // Nachbesserung: Der Text zum Kopieren beginnt mit dem Betreff — Justin muss keinen erfinden.
+  return { betreff, teile, text: [`Betreff: ${betreff}`, teile.anrede, ...teile.absaetze, `${teile.link.text}: ${teile.link.url}`, teile.gruss].join("\n\n") };
 }
 /** Die Teile des höflichen Entwurfs nach der Ablehnung (ohne Grund) und der Text zum Kopieren. */
 export function kapitalCAnfrageAblehnungEntwurf(e: { ref: string; kunde: Pick<KapitalCKunde, "anrede" | "vorname" | "nachname"> }) {
   const E = KAPITAL_C_ANFRAGE.entwurf;
   const teile = E.ablehnung({ anrede: kapitalCAnrede(e.kunde) });
-  return { betreff: E.ablehnungBetreff(e.ref), teile, text: [teile.anrede, ...teile.absaetze, teile.schluss, teile.gruss].join("\n\n") };
+  const betreff = E.ablehnungBetreff(e.ref);
+  return { betreff, teile, text: [`Betreff: ${betreff}`, teile.anrede, ...teile.absaetze, teile.schluss, teile.gruss].join("\n\n") };
 }
 /** Die Aufgabe an Justin nach dem Einreichen — fällig GENAU am zugesagten Werktag. */
 export function kapitalCAnfrageAufgabe(e: { ref: string; d: Pick<KapitalCDaten, "kunde" | "parameter">; anfrage: KapitalCAnfrage; link: string }): { titel: string; text: string; faelligAm: string } {
@@ -572,9 +648,13 @@ export function kapitalCAnfrageNeu(e: { d: Pick<KapitalCDaten, "parameter">; wah
  *   auswahl        die eingereichte Auswahl (eingereicht/freigegeben), fertig vom Server
  *   eingang        die Eingangsansicht (nur eingereicht)
  *   vorbelegung    Laufzeit, Namen (ohne „LLC“) und Fast-Track aus der Anfrage (eingereicht/freigegeben)
- *   kopfHinweis    Stufe 2: „Ihr Auftrag ist freigegeben …“
- *   rahmenHinweis / angabenHinweis   warum Regler und Angaben gesperrt sind (eingereicht/freigegeben)
+ *   kopfHinweis    Stufe 2: „Ihre Auswahl ist freigegeben …“ — kopfKnopf der Sprung dazu („Zu Ihrem Auftrag“)
+ *   rahmenHinweis / angabenHinweis   die kurze Marke am festen Regler bzw. der Satz an den festen Angaben (eingereicht/freigegeben)
+ *   nameHinweis / rechnerHinweis      eingereicht: warum der Name fest ist; der Rechner rechnet nur noch durch (eingereichte Laufzeit)
  *   eingereichtAm  ISO-Zeit des Einreichens (eingereicht/freigegeben)
+ * Nachbesserung (Gegenprüfung): Dazu tauscht die Ergänzung Texte, die nach dem Einreichen bzw. vor dem Vertrag nicht mehr stimmen —
+ * Angaben („Ihre Angaben“, Zweck „Prüfung“), die Frage „Wofür brauchen Sie meine Angaben?“, Hero-Knopf, Regler-Titel, Sprung des
+ * Vertragslesers. Vertrag, Informationen, Widerruf, Übersicht und Annahme-Texte bleiben unberührt.
  */
 export interface KapitalCAnfrageSicht {
   stand: "offen" | "eingereicht" | "freigegeben";
@@ -586,8 +666,30 @@ export interface KapitalCAnfrageSicht {
   auswahl: { titel: string; zeilen: { label: string; wert: string }[] } | null;
   eingang: KapitalCAnfrageEingangSicht | null;
   vorbelegung: { laufzeitJahre: number; llc: BegleitLlcWahl; fastTrack?: boolean } | null;
-  kopfHinweis: string | null; rahmenHinweis: string | null; angabenHinweis: string | null;
+  kopfHinweis: string | null; kopfKnopf: string | null; rahmenHinweis: string | null; angabenHinweis: string | null;
+  nameHinweis: string | null; rechnerHinweis: string | null;
   eingereichtAm: string | null;
+}
+/** Angaben-Texte vor der Freigabe (Stufe 1 und eingereicht): noch kein Vertrag — „Ihre Angaben“, Zweck „Prüfung“ (Art. 13 DSGVO). */
+function angabenVorDemVertrag(body: KapitalCKundenSicht): Pick<KapitalCKundenSicht, "angaben"> | Record<string, never> {
+  if (!body.angaben) return {};
+  const N = KAPITAL_C_ANFRAGE.angaben;
+  return { angaben: { ...body.angaben, texte: { ...body.angaben.texte, titel: N.titel, sub: N.sub, fertig: N.fertig, gespeichert: N.gespeichert, datenschutz: N.datenschutz } } };
+}
+/** Die Seite je Stand: die Frage „Wofür brauchen Sie meine Angaben?“ (vor der Freigabe), Hero-Knopf und Regler-Titel (nach dem Einreichen). */
+function seiteJeStand(seite: KapitalCKundenSicht["seite"], stand: "offen" | "eingereicht" | "freigegeben", mitRahmen: boolean): KapitalCKundenSicht["seite"] {
+  const N = KAPITAL_C_ANFRAGE.angaben; const E = KAPITAL_C_ANFRAGE.eingang; const S2 = KAPITAL_C_ANFRAGE.stufe2;
+  const fragen = stand === "freigegeben" ? seite.fragen
+    : { ...seite.fragen, liste: seite.fragen.liste.map((f) => (f.frage === N.frage ? { ...f, antwort: [N.antwort] } : f)) };
+  if (stand === "offen") return { ...seite, fragen };
+  const eingereicht = stand === "eingereicht";
+  return {
+    ...seite, fragen,
+    hero: { ...seite.hero, knopf: eingereicht ? E.heroKnopf : mitRahmen ? S2.heroKnopf : seite.hero.knopf, ...(eingereicht ? { rateKnopf: E.rateKnopf } : {}) },
+    // Eingereicht: der Rechner rechnet nur noch durch — kein „Wählen Sie …“ (die feine Zeile darunter nennt die eingereichte Laufzeit).
+    ...(eingereicht ? { rechner: { ...seite.rechner, titel: E.rechnerTitel } } : {}),
+    ...(seite.rahmen ? { rahmen: { ...seite.rahmen, titel: eingereicht ? E.rahmenTitel : S2.rahmenTitel, sub: eingereicht ? E.rahmen : S2.rahmenHinweis } } : {}),
+  };
 }
 /**
  * Ergänzt die fertige Kundensicht der Fassung C (Muster „Nachbearbeitung“ wie E-540): Der heutige Code bleibt unberührt, nur das Ergebnis
@@ -613,11 +715,14 @@ export function kapitalCAnfrageSichtErgaenzen(body: KapitalCKundenSicht, e: { d:
     einreichen: stand === "offen" ? `/api/fiaon/global/angebot/${t}/kapital-pruefung` : "",
     einreichenBereit: stand === "offen" && fehltAnfrage.length === 0 && !e.leitung,
     einreichenGesperrt: stand !== "offen" ? null : e.leitung ? T.vorschau : fehltAnfrage.length ? (nurAngaben ? T.fehltAngaben : T.gesperrt) : null,
-    basis, auswahl: null, eingang: null, vorbelegung: null, kopfHinweis: null, rahmenHinweis: null, angabenHinweis: null, eingereichtAm: null,
+    basis, auswahl: null, eingang: null, vorbelegung: null, kopfHinweis: null, kopfKnopf: null, rahmenHinweis: null, angabenHinweis: null,
+    nameHinweis: null, rechnerHinweis: null, eingereichtAm: null,
   };
   if (stand === "offen") {
     return {
       ...body,
+      seite: seiteJeStand(body.seite, stand, !!par.rahmenWahl),
+      ...angabenVorDemVertrag(body),
       annahme: { ...body.annahme, leserKnopf: T.leserKnopf, leserSatz: T.leserSatz },
       // Stufe 1 hat keine Unterschrift — auch wenn unterschriftFrei je true wäre (die Annahme sperrt dann ebenfalls, kapitalCAnfrageAnnahmeSperre).
       annahmeBereit: false,
@@ -630,23 +735,30 @@ export function kapitalCAnfrageSichtErgaenzen(body: KapitalCKundenSicht, e: { d:
   const A = a!;
   const jahre = kapitalCLaufzeitGueltig(A.wahl.laufzeitJahre, par) ? A.wahl.laufzeitJahre : par.laufzeitVorschlagJahre;
   const llcStaemme = { wunsch: llcStamm(A.wahl.llc.wunsch), alternative1: llcStamm(A.wahl.llc.alternative1), alternative2: llcStamm(A.wahl.llc.alternative2) };
-  const usdText = A.rahmenUsd != null ? kapitalCUsd(A.rahmenUsd) : "";
   const eingereicht = stand === "eingereicht";
   sicht.auswahl = kapitalCAnfrageAuswahl(basis, { usd: A.rahmenUsd, laufzeitJahre: jahre, llc: A.wahl.llc, fastTrack: A.wahl.fastTrack ?? null });
   sicht.vorbelegung = { laufzeitJahre: jahre, llc: llcStaemme, ...(typeof A.wahl.fastTrack === "boolean" ? { fastTrack: A.wahl.fastTrack } : {}) };
   sicht.eingereichtAm = A.am;
   sicht.eingang = eingereicht ? kapitalCAnfrageEingangSicht(d, A) : null;
   sicht.kopfHinweis = eingereicht ? null : KAPITAL_C_ANFRAGE.stufe2.kopfHinweis;
-  sicht.rahmenHinweis = par.rahmenWahl ? (eingereicht ? KAPITAL_C_ANFRAGE.eingang.rahmen : KAPITAL_C_ANFRAGE.stufe2.rahmenHinweis(usdText)) : null;
+  sicht.kopfKnopf = eingereicht ? null : KAPITAL_C_ANFRAGE.stufe2.kopfKnopf;
+  // Die kurze Marke direkt am festen Regler; den ganzen Satz trägt der Untertitel des Reglers (seiteJeStand).
+  sicht.rahmenHinweis = par.rahmenWahl ? (eingereicht ? KAPITAL_C_ANFRAGE.eingang.rahmenMarke : KAPITAL_C_ANFRAGE.stufe2.rahmenMarke) : null;
   sicht.angabenHinweis = par.datenVomKunden ? (eingereicht ? KAPITAL_C_ANFRAGE.eingang.angaben : KAPITAL_C_ANFRAGE.stufe2.angabenHinweis) : null;
+  sicht.nameHinweis = eingereicht && !par.bestand ? KAPITAL_C_ANFRAGE.eingang.name : null;
+  sicht.rechnerHinweis = eingereicht ? KAPITAL_C_ANFRAGE.eingang.rechner(zahlwort(jahre)) : null;
+  // Vor der Freigabe (eingereicht) die Angaben-Texte ohne „Vertrag“, danach (Stufe 2) wie bei jedem C-Angebot — nur fest.
+  const angaben0 = eingereicht ? angabenVorDemVertrag(body).angaben ?? body.angaben : body.angaben;
   return {
     ...body,
+    seite: seiteJeStand(body.seite, stand, !!par.rahmenWahl),
     konditionen: { ...body.konditionen, laufzeitVorschlagJahre: jahre },
     uebersicht: kapitalCBestellUebersicht(d, jahre),
     ...(body.uebersichtJe ? { uebersichtJe: { mit: kapitalCBestellUebersicht(d, jahre, true), ohne: kapitalCBestellUebersicht(d, jahre, false) } } : {}),
     ...(par.bestand ? {} : { llcVorschlag: llcStaemme }),
-    ...(body.angaben ? { angaben: { ...body.angaben, gesperrt: sicht.angabenHinweis ?? undefined } } : {}),
-    ...(eingereicht ? { annahme: { ...body.annahme, leserKnopf: T.leserKnopf, leserSatz: KAPITAL_C_ANFRAGE.stufe1.leserSatzEingereicht }, annahmeBereit: false, gesperrtGrund: KAPITAL_C_ANFRAGE.eingang.text(kapitalCWerktageSatz(werktage)) } : {}),
+    ...(angaben0 ? { angaben: { ...angaben0, gesperrt: sicht.angabenHinweis ?? undefined } } : {}),
+    // Eingereicht: der Sprung am Ende des Vertragslesers heißt „So geht es weiter“ (nicht „Weiter zur Prüfung“ — eingereicht ist schon).
+    ...(eingereicht ? { annahme: { ...body.annahme, leserKnopf: KAPITAL_C_ANFRAGE.eingang.schritteTitel, leserSatz: KAPITAL_C_ANFRAGE.stufe1.leserSatzEingereicht }, annahmeBereit: false, gesperrtGrund: KAPITAL_C_ANFRAGE.eingang.text(kapitalCWerktageSatz(werktage)) } : {}),
     ...(body.fehlt ? { fehlt: fehltIntern } : {}),
     pruefAnfrage: sicht,
   };
@@ -677,23 +789,31 @@ export function kapitalCAnfrageListe(e: { d: KapitalCDaten; anfrage: KapitalCAnf
   const werktage = a ? a.werktage : kapitalCAntwortWerktage(par);
   const ent = kapitalCAnfrageEntscheidungPruefen({ status: e.status, anfrage: a });
   const auswahl = a ? kapitalCAnfrageAuswahl(kapitalCAuswahlBasis(d), { usd: a.rahmenUsd, laufzeitJahre: a.wahl.laufzeitJahre, llc: a.wahl.llc, fastTrack: a.wahl.fastTrack ?? null }) : null;
+  // Nachbesserung (Gegenprüfung Code): Text und Zeile mit dem AKTUELLEN „gültig bis“ — nach einer Verlängerung stimmt sonst das Datum nicht.
   const entwurfText = a?.freigegeben?.entwurf?.startsWith("nicht angelegt") && e.link
-    ? kapitalCAnfrageFreigabeEntwurf({ ref: d.ref, kunde: d.kunde, gueltigBis: a.freigegeben.gueltigBis || d.gueltigBis, link: e.link }).text
+    ? kapitalCAnfrageFreigabeEntwurf({ ref: d.ref, kunde: d.kunde, gueltigBis: d.gueltigBis, link: e.link }).text
     : a?.abgelehnt?.entwurf?.startsWith("nicht angelegt") ? kapitalCAnfrageAblehnungEntwurf({ ref: d.ref, kunde: d.kunde }).text : null;
+  // Nachbesserung (Gegenprüfung Code): Abgelaufen oder zurückgezogen sagt der Block das — nie „kann jetzt unterschreiben“.
+  const zu = e.status === "abgelaufen" ? "abgelaufen" : e.status === "zurueckgezogen" ? "zurückgezogen" : null;
+  const statusText = stand === "angenommen" ? C.statusAngenommen : stand === "abgelehnt" ? C.statusAbgelehnt
+    : stand === "freigegeben" ? (zu ? C.statusFreigegebenZu(zu) : C.statusFreigegeben)
+    : stand === "eingereicht" ? (zu ? C.statusEingereichtZu(zu) : C.statusEingereicht)
+    : zu ? C.statusOffenZu(zu) : C.statusOffen;
   return {
     anfrage: {
-      stand, werktage, werktageSatz: kapitalCWerktageSatz(werktage),
-      statusText: stand === "eingereicht" ? C.statusEingereicht : stand === "freigegeben" ? C.statusFreigegeben : stand === "abgelehnt" ? C.statusAbgelehnt : stand === "angenommen" ? C.statusAngenommen : C.statusOffen,
+      stand, werktage, werktageSatz: kapitalCWerktageSatz(werktage), statusText,
       am: a?.am ?? null, faelligAm: a?.faelligAm ?? null, spaetestens: a ? kapitalCWochentagLang(a.faelligAm) : null,
-      zeile: a ? C.zeile({ am: kapitalCBerlinZeit(a.am), spaetestens: kapitalCWochentagLang(a.faelligAm), rest: a.freigegeben || a.abgelehnt ? "entschieden" : C.rest(kapitalCAnfrageRest(e.heute, a.faelligAm)) }) : null,
+      zeile: a ? C.zeile({ am: kapitalCBerlinZeit(a.am), spaetestens: kapitalCWochentagLang(a.faelligAm), rest: a.freigegeben || a.abgelehnt ? "entschieden" : e.status !== "offen" ? C.restZu : C.rest(kapitalCAnfrageRest(e.heute, a.faelligAm)) }) : null,
       auswahl, angaben: a ? kapitalCAnfrageAngaben(d.kunde) : null,
       ip: a?.ip ?? null, userAgent: a?.userAgent ?? null,
       eingangMailAm: a?.eingangMailAm ?? null, eingangVersuche: Number(a?.eingangVersuche ?? 0), eingangFehler: a?.eingangFehler ?? null,
       aufgabeAm: a?.aufgabeAm ?? null, pruefMailAm: a?.pruefMailAm ?? null, pruefMailVersuche: Number(a?.pruefMailVersuche ?? 0), erinnertAm: a?.erinnertAm ?? null,
-      freigegeben: a?.freigegeben ? { ...a.freigegeben, zeile: C.freigegebenZeile({ am: kapitalCBerlinZeit(a.freigegeben.am), von: a.freigegeben.von || "—", bis: kapitalTag(a.freigegeben.gueltigBis || d.gueltigBis) }) } : null,
+      freigegeben: a?.freigegeben ? { ...a.freigegeben, zeile: C.freigegebenZeile({ am: kapitalCBerlinZeit(a.freigegeben.am), von: a.freigegeben.von || "—", bis: kapitalTag(d.gueltigBis) }) } : null,
       abgelehnt: a?.abgelehnt ? { ...a.abgelehnt, zeile: C.abgelehntZeile({ am: kapitalCBerlinZeit(a.abgelehnt.am), von: a.abgelehnt.von || "—", grund: a.abgelehnt.grund ?? "" }) } : null,
       entwurfText,
       freigebenHinweis: C.freigebenHinweis, ablehnenHinweis: C.ablehnenHinweis,
+      // Nachbesserung: die Prüfliste über den Knöpfen und die sachlichen Gründe fürs Ablehnen (eine Quelle für Seite und Server).
+      pruefListe: C.pruefListe, ablehnGruende: [...C.ablehnGruende],
     },
     knoepfe: { anfrageFreigeben: ent.freigeben, anfrageAblehnen: ent.ablehnen },
   };

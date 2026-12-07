@@ -61,6 +61,8 @@ async function senden(pfad: string, body?: unknown): Promise<{ ok: boolean; meld
 }
 
 // E-540: „pruefen“ — der Kunde hat mit Prüfvorbehalt unterschrieben, wir nehmen an oder lehnen ab.
+/** E-550: eine eingereichte Anfrage (Prüfung vor dem Auftrag) — das Angebot ist offen, aber der Kunde wartet auf uns. */
+const ANFRAGE_PHASE = "Zur Prüfung eingereicht";
 const PHASE_NAME: Record<LagePhase, string> = { angebot: "Angebot offen", abgelaufen: "Angebot abgelaufen", zahlung: "Angenommen · Zahlung offen", arbeit: "Mandat läuft", fertig: "Abgeschlossen", pruefen: "Unterschrieben · bitte prüfen" };
 const WOCHE_WORT: Partial<Record<FeedArt, [string, string]>> = {
   anfrage: ["Anfrage", "Anfragen"], gespraech: ["Gespräch", "Gespräche"], angebot: ["Angebot angelegt", "Angebote angelegt"],
@@ -487,7 +489,8 @@ function MandantKarte({ m, heute, darfVerlaengern, neu, markiert }: { m: Mandant
       <header>
         <span className={`cgl-punkt ${m.schritt.ton}`} aria-hidden="true" />
         <h3>{m.name}</h3>
-        <span className="cgl-phase">{PHASE_NAME[m.phase]}{m.phase === "angebot" && m.gueltigBis ? ` · bis ${tagKurz(m.gueltigBis)}` : ""}{m.phase === "pruefen" && m.schritt.bis ? ` · bindend bis ${tagKurz(m.schritt.bis)}` : ""}</span>
+        {/* E-550: eine eingereichte Anfrage (Prüfung vor dem Auftrag) heißt so — wir sind dran, nicht der Kunde. */}
+        <span className="cgl-phase">{m.anfrageWartet ? ANFRAGE_PHASE : PHASE_NAME[m.phase]}{m.phase === "angebot" && m.gueltigBis && !m.anfrageWartet ? ` · bis ${tagKurz(m.gueltigBis)}` : ""}{m.phase === "pruefen" && m.schritt.bis ? ` · bindend bis ${tagKurz(m.schritt.bis)}` : ""}</span>
       </header>
       <p className="cgl-schritt">{m.schritt.schritt}</p>
       <p className="cgl-warum">{m.schritt.warum}</p>
@@ -508,7 +511,7 @@ function MandantKarte({ m, heute, darfVerlaengern, neu, markiert }: { m: Mandant
         {m.ziele.akte && <Link href={m.ziele.akte} className="cgl-knopf">Akte &amp; Unterlagen</Link>}
         {/* E-540: Bei einem unterschriebenen Auftrag in Prüfung sagt der Knopf den einen nächsten Schritt — „Auftrag annehmen“ und
             „Ablehnen“ stehen im Angebot (Global-Aufträge › Individualangebote). */}
-        {!m.ziele.akte && m.ziele.angebot && <Link href={m.ziele.angebot} className="cgl-knopf" data-cgl={m.phase === "pruefen" ? "pruefen" : undefined}>{m.phase === "pruefen" ? "Annehmen oder ablehnen" : "Angebot verwalten"}</Link>}
+        {!m.ziele.akte && m.ziele.angebot && <Link href={m.ziele.angebot} className="cgl-knopf" data-cgl={m.phase === "pruefen" ? "pruefen" : m.anfrageWartet ? "anfrage" : undefined}>{m.phase === "pruefen" ? "Annehmen oder ablehnen" : m.anfrageWartet ? "Freigeben oder ablehnen" : "Angebot verwalten"}</Link>}
       </div>
       {form === "notiz" && <NotizForm bezugArt={bezugArt} bezugId={bezugId} name={m.name} heute={heute} fertig={fertig} abbrechen={() => setForm(null)} />}
       {form === "verlaengern" && <VerlaengernForm m={m} heute={heute} fertig={fertig} abbrechen={() => setForm(null)} />}

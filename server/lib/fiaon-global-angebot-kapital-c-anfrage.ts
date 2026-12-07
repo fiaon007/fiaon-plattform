@@ -14,7 +14,9 @@
 //   bestätigung E-540 — freitextSenden direkt, also auch für Adressen, die die Sperre für Firmenkundinnen träfe), Aufgabe an Justin
 //   (fällig GENAU am zugesagten Werktag), Mail „Zur Prüfung (vor dem Auftrag)“ an js@.
 //   Chefbüro (nur Inhaber, wie E-540): „Freigeben“ (unterschriftFrei true, gueltig_bis ≥ Freigabetag + 7, Entwurf in js@) bzw. „Ablehnen“
-//   (Status „zurueckgezogen“, der Link zeigt den ruhigen Satz, höflicher Entwurf ohne Grund in js@). Stufe 2 ist der normale Abschluss.
+//   (nur mit sachlichem Grund aus der Auswahl — intern; Status „zurueckgezogen“, der Link zeigt den ruhigen Satz, höflicher Entwurf ohne
+//   Grund in js@). Nach beiden: die Aufgabe der Entscheidung ist erledigt, eine Aufgabe „Entscheidung senden“ erinnert Justin bis zum
+//   zugesagten Tag (mit dem Text zum Kopieren, wenn der Entwurf nicht anging). Stufe 2 ist der normale Abschluss.
 // ═══════════════════════════════════════════════════════════════════════════
 import { timingSafeEqual } from "node:crypto";
 import { sqlPool } from "./db-pool";
@@ -28,7 +30,7 @@ import { kapitalCName, kapitalCBerlinMinuten, kapitalCBerlinStempel } from "@sha
 import {
   KAPITAL_C_ANFRAGE, KAPITAL_C_ANFRAGE_KNOPF, kapitalCAnfrageAus, kapitalCAnfrageEinreichenPruefen, kapitalCAnfrageNeu, kapitalCAnfrageEingangMail,
   kapitalCAnfrageAufgabe, kapitalCAnfrageFreigabeEntwurf, kapitalCAnfrageAblehnungEntwurf, kapitalCAnfrageEntscheidungPruefen, kapitalCWochentagLang,
-  kapitalCAnfrageWartet, type KapitalCAnfrage,
+  kapitalCAnfrageWartet, kapitalCAnfrageAblehnGrund, type KapitalCAnfrage,
 } from "@shared/fiaon-global-angebot-kapital-c-anfrage";
 import {
   kapitalCDatenAus, kapitalCKundenSicht, kapitalCSichtHash, kapitalCZeileFuerToken, kapitalCAnsprechpartnerSicht, kapitalCSchlussMeldung, gebremst, ZU_VIEL,
@@ -59,6 +61,13 @@ function escape(s: string): string { return s.replace(/&/g, "&amp;").replace(/</
 const SCHALTER_OBJ_SQL = "(CASE WHEN jsonb_typeof(schalter) = 'string' THEN (schalter #>> '{}')::jsonb ELSE COALESCE(schalter, '{}'::jsonb) END)";
 const PARAMETER_OBJ_SQL = "(CASE WHEN jsonb_typeof(parameter) = 'string' THEN (parameter #>> '{}')::jsonb ELSE COALESCE(parameter, '{}'::jsonb) END)";
 const sch = () => sqlPool.unsafe(SCHALTER_OBJ_SQL);
+/**
+ * Nachbesserung (Gegenprüfung Code): „die Anfrage ist noch nicht entschieden“ schon in der Auswahl der Läufe — ohne Umwandlung von Text in
+ * jsonb (eine einzige kaputte Zeile bräche sonst die ganze Abfrage): schalter als Objekt wird geprüft, ein schalter als JSON-Text (E-238,
+ * nie von E-550 geschrieben) geht durch und wird in JS genau geprüft (kapitalCAnfrageWartet).
+ */
+const UNENTSCHIEDEN_SQL = "(jsonb_typeof(schalter) IS DISTINCT FROM 'object' OR (jsonb_typeof(schalter->'pruefAnfrage') = 'object' AND schalter->'pruefAnfrage'->'freigegeben' IS NULL AND schalter->'pruefAnfrage'->'abgelehnt' IS NULL))";
+const unentschiedenSql = () => sqlPool.unsafe(UNENTSCHIEDEN_SQL);
 const parSql = () => sqlPool.unsafe(PARAMETER_OBJ_SQL);
 const schluesselAufgabe = (ref: string) => `global:${ref}:kapital-anfrage`;
 
@@ -94,6 +103,25 @@ async function aufgabeErledigen(ref: string, ergebnis: string): Promise<void> {
     UPDATE fiaon_betreiber_todos SET status = 'erledigt', erledigt_am = COALESCE(erledigt_am, NOW()), ergebnis = COALESCE(ergebnis, ${ergebnis}), updated_at = NOW()
      WHERE schluessel = ${schluesselAufgabe(ref)} AND status <> 'erledigt'`
     .catch((e) => console.error(`[FIAON-KAPITAL-C] ${ref}: Aufgabe der Anfrage nicht erledigt:`, e));
+}
+/**
+ * Nachbesserung (Gegenprüfung Recht/Code): Nach „Freigeben“/„Ablehnen“ erfährt der Kunde die Entscheidung nur über Justins Mail — darum
+ * EINE eigene Aufgabe „Entscheidung an … senden“ (fällig am zugesagten Werktag, ist der vorbei: heute). Ging der Entwurf nicht an, steht der
+ * Text zum Kopieren mit Betreff darin. Justin erledigt sie nach dem Senden. Wirft nie.
+ */
+async function mitteilenAufgabe(z: AngebotZeile, a: KapitalCAnfrage, freigegeben: boolean, ent: { ok: boolean; grund: string | null }, E: { betreff: string; text: string }): Promise<void> {
+  const d = kapitalCDatenAus(z); const I = KAPITAL_C_ANFRAGE.intern;
+  const heute = berlinToday(); const faellig = a.faelligAm >= heute ? a.faelligAm : heute;
+  try {
+    const { auftragFuerKunden } = await import("../routes/fiaon-betreiber-todo");
+    await auftragFuerKunden({
+      personId: z.person_id != null ? Number(z.person_id) : null, ref: null,
+      titel: I.mitteilenTitel({ ref: d.ref, name: kapitalCName(d.kunde) || d.ref, freigegeben, bisKurz: kapitalTag(faellig) }),
+      text: I.mitteilenText({ freigegeben, betreff: E.betreff, entwurfDa: ent.ok, grund: ent.grund, kopie: ent.ok ? null : E.text, spaetestens: kapitalCWochentagLang(a.faelligAm), link: absoluteUrl(I.link(d.ref)) }).join("\n"),
+      faelligAm: faellig, anBetreiber: true, dringend: true, schluessel: `global:${d.ref}:kapital-anfrage-mitteilen`, bereich: "konten", quelle: "global",
+      autorName: "FIAON Global", link: I.link(d.ref),
+    });
+  } catch (e) { console.error(`[FIAON-KAPITAL-C] ${d.ref}: Aufgabe „Entscheidung senden“:`, e); }
 }
 /** Mail an Justin (js@) mit Knopf ins Chefbüro — wirft nie. */
 async function justinMail(betreff: string, zeilen: string[], ref: string): Promise<{ ok: boolean; grund: string | null }> {
@@ -189,7 +217,7 @@ async function einreichen(token: string, ref: string, body: any, kontext: Annahm
     if (z2 && String(z2.status) === "offen") return antwortFehler(409, M.neuLaden, { code: "GEAENDERT" });
     return antwortFehler(409, M.nichtMoeglich);
   }
-  const ft = d.parameter.fastTrackWahl ? (neu.wahl.fastTrack ? "Fast-Track dazugebucht" : "ohne Fast-Track") : null;
+  const ft = d.parameter.fastTrackWahl ? (neu.wahl.fastTrack ? "mit Fast-Track" : "ohne Fast-Track") : null;
   await verlaufAngebot(Number(z.id), kapitalCName(d.kunde) || "Kunde (Angebotsseite)",
     `Zur Prüfung eingereicht (Knopf „${KAPITAL_C_ANFRAGE_KNOPF}“ — keine Bestellung, keine Bindung): Laufzeit ${neu.wahl.laufzeitJahre} Jahre, LLC „${neu.wahl.llc.wunsch}“${neu.wahl.llc.alternative1 ? ` (Ausweich: ${[neu.wahl.llc.alternative1, neu.wahl.llc.alternative2].filter(Boolean).join(", ")})` : ""}${neu.rahmenUsd != null ? `, Rahmen ${neu.rahmenUsd.toLocaleString("de-DE")} US-$` : ""}${ft ? `, ${ft}` : ""}; Entscheidung zugesagt bis ${kapitalCWochentagLang(neu.faelligAm)}${neu.gueltigBisVorher ? `; ${KAPITAL_C_ANFRAGE.intern.gueltigVerlaengert(kapitalTag(neu.gueltigBisVorher), kapitalTag(neu.faelligAm))}` : ""}.`,
     { ip: kontext.ip });
@@ -330,35 +358,40 @@ export async function kapitalCAnfrageFreigeben(id: number, wer: string): Promise
     return nein(C.geaendert, 409);
   }
   await verlaufAngebot(id, wer, `Anfrage freigegeben durch ${wer} (Prüfung vor dem Auftrag, E-550) — die Unterschrift ist offen; gültig bis ${kapitalTag(gueltigNeu)}${gueltigNeu !== d.gueltigBis ? ` (vorher ${kapitalTag(d.gueltigBis)})` : ""}. Erst der Klick des Kunden schließt den Vertrag.`);
-  await aufgabeErledigen(d.ref, `Freigegeben im Chefbüro (${wer}).`);
+  await aufgabeErledigen(d.ref, `Freigegeben im Chefbüro (${wer}) — die Mail an den Kunden steht in der Aufgabe „Entscheidung senden“.`);
   const link = absoluteUrl(angebotKundenPfad(angebotTokenErzeugen(d.ref, gueltigNeu)));
   const E = kapitalCAnfrageFreigabeEntwurf({ ref: d.ref, kunde: d.kunde, gueltigBis: gueltigNeu, link });
   const ent = await entwurfAnlegen(d.kunde.email, E.betreff, E.teile);
   await entwurfStandSetzen(id, "freigegeben", ent.ok ? "angelegt" : `nicht angelegt: ${String(ent.grund ?? "unbekannt").slice(0, 200)}`);
-  await verlaufAngebot(id, wer, ent.ok ? "Entwurf „Ihr Auftrag ist freigegeben“ in js@ angelegt — Justin sendet selbst." : `Entwurf in js@ NICHT angelegt (${ent.grund}) — Text zum Kopieren im Chefbüro.`).catch(() => {});
+  await verlaufAngebot(id, wer, ent.ok ? `Entwurf „${E.betreff}“ in js@ angelegt — Justin sendet selbst.` : `Entwurf in js@ NICHT angelegt (${ent.grund}) — Text zum Kopieren im Chefbüro und in der Aufgabe.`).catch(() => {});
+  if (a) await mitteilenAufgabe(z, a, true, ent, E);
   return { ok: true, meldung: C.freigegeben({ bis: kapitalTag(gueltigNeu), entwurf: ent.ok ? C.entwurfDa : C.entwurfNicht(ent.grund ?? "unbekannt") }), entwurf: { ok: ent.ok, grund: ent.grund, text: ent.ok ? null : E.text }, gueltigBis: gueltigNeu };
 }
 
 /**
- * „Ablehnen“ (Body { grund? } — intern, freiwillig): Marke abgelehnt {am, von, grund}; Status „zurueckgezogen“ — der Link zeigt den ruhigen
+ * „Ablehnen“ (Body { grundArt, notiz } — intern, Pflicht: ein sachlicher Grund aus der Auswahl, bei „Sonstiges“ mit Notiz; über die API auch
+ * { grund } mit mindestens fünf Zeichen): Marke abgelehnt {am, von, grund}; Status „zurueckgezogen“ — der Link zeigt den ruhigen
  * Satz (kapitalCSchlussMeldung). gueltig_bis mindestens heute, damit der Link den Satz noch die Nachlauf-Tage zeigt. Höflicher ENTWURF ohne
  * Grund in js@ (Justin sendet — keine automatische Kundenmail). Nichts zu stornieren: Vor Stufe 2 gibt es keine Bestellung und keine Rechnung.
  */
-export async function kapitalCAnfrageAblehnen(id: number, ein: { grund?: unknown } | null | undefined, wer: string): Promise<Ergebnis<{ meldung: string; schon?: true; entwurf: Entwurf }>> {
+export async function kapitalCAnfrageAblehnen(id: number, ein: { grund?: unknown; grundArt?: unknown; notiz?: unknown } | null | undefined, wer: string): Promise<Ergebnis<{ meldung: string; schon?: true; entwurf: Entwurf }>> {
   const C = KAPITAL_C_ANFRAGE.chef;
-  const grund = String(ein?.grund ?? "").replace(/\s+/g, " ").trim().slice(0, 500);
   const z = await angebotLesen({ id });
   if (!z || !istKapitalCFassung(z.fassung)) return nein("Dieses Kapital-Angebot gibt es nicht.", 404);
   const a = kapitalCAnfrageAus(json<Record<string, unknown>>(z.schalter, {}));
   if (a?.abgelehnt) return { ok: true, schon: true, meldung: C.schonAbgelehnt(kapitalCBerlinStempel(a.abgelehnt.am)), entwurf: { ok: a.abgelehnt.entwurf === "angelegt", grund: null, text: null } };
   const e = kapitalCAnfrageEntscheidungPruefen({ status: String(z.status), anfrage: a });
   if (e.ablehnen) return nein(e.ablehnen, 409);
+  // Nachbesserung (Gegenprüfung Recht, § 19/§ 22 AGG): nur mit dokumentiertem sachlichem Grund — wie „Ablehnen“ bei E-540. Bleibt intern.
+  const g = kapitalCAnfrageAblehnGrund(ein);
+  if (!g.ok) return nein(g.error, 400);
+  const grund = g.grund;
   const jetzt = new Date();
   const [frei] = (await sqlPool`
     UPDATE fiaon_global_angebote
        SET status = 'zurueckgezogen', zurueckgezogen_am = ${jetzt}, zurueckgezogen_von = ${wer},
-           zurueckgezogen_grund = ${`Abgelehnt nach der Prüfung vor dem Auftrag (E-550)${grund ? `: ${grund}` : ""}`},
-           schalter = jsonb_set(${sch()}, '{pruefAnfrage}', (${sch()})->'pruefAnfrage' || ${jsonb({ abgelehnt: { am: jetzt.toISOString(), von: wer, ...(grund ? { grund } : {}) } })}, true),
+           zurueckgezogen_grund = ${`Abgelehnt nach der Prüfung vor dem Auftrag (E-550): ${grund}`},
+           schalter = jsonb_set(${sch()}, '{pruefAnfrage}', (${sch()})->'pruefAnfrage' || ${jsonb({ abgelehnt: { am: jetzt.toISOString(), von: wer, grund } })}, true),
            gueltig_bis = GREATEST(gueltig_bis, ${berlinToday()}::date), updated_at = NOW()
      WHERE id = ${id} AND status = 'offen' AND auftrag_ref IS NULL AND jsonb_typeof((${sch()})->'pruefAnfrage') = 'object'
        AND (${sch()})->'pruefAnfrage'->'freigegeben' IS NULL AND (${sch()})->'pruefAnfrage'->'abgelehnt' IS NULL
@@ -369,12 +402,13 @@ export async function kapitalCAnfrageAblehnen(id: number, ein: { grund?: unknown
     return nein(C.geaendert, 409);
   }
   const d = kapitalCDatenAus(z);
-  await verlaufAngebot(id, wer, `Anfrage abgelehnt durch ${wer} (Prüfung vor dem Auftrag, E-550)${grund ? ` — Grund (intern): ${grund}` : ""}. Kein Vertrag, keine Kosten für den Kunden; sein Link zeigt einen ruhigen Satz.`);
-  await aufgabeErledigen(d.ref, `Abgelehnt im Chefbüro (${wer}).`);
+  await verlaufAngebot(id, wer, `Anfrage abgelehnt durch ${wer} (Prüfung vor dem Auftrag, E-550) — Grund (intern): ${grund}. Kein Vertrag, keine Kosten für den Kunden; der Link zeigt einen ruhigen Satz.`);
+  await aufgabeErledigen(d.ref, `Abgelehnt im Chefbüro (${wer}) — die Mail an den Kunden steht in der Aufgabe „Entscheidung senden“.`);
   const E = kapitalCAnfrageAblehnungEntwurf({ ref: d.ref, kunde: d.kunde });
   const ent = await entwurfAnlegen(d.kunde.email, E.betreff, E.teile);
   await entwurfStandSetzen(id, "abgelehnt", ent.ok ? "angelegt" : `nicht angelegt: ${String(ent.grund ?? "unbekannt").slice(0, 200)}`);
-  await verlaufAngebot(id, wer, ent.ok ? "Höflicher Entwurf (ohne Grund) in js@ angelegt — Justin sendet selbst." : `Entwurf in js@ NICHT angelegt (${ent.grund}) — Text zum Kopieren im Chefbüro.`).catch(() => {});
+  await verlaufAngebot(id, wer, ent.ok ? "Höflicher Entwurf (ohne Grund) in js@ angelegt — Justin sendet selbst." : `Entwurf in js@ NICHT angelegt (${ent.grund}) — Text zum Kopieren im Chefbüro und in der Aufgabe.`).catch(() => {});
+  if (a) await mitteilenAufgabe(z, a, false, ent, E);
   return { ok: true, meldung: C.abgelehnt(ent.ok ? C.entwurfDa : C.entwurfNicht(ent.grund ?? "unbekannt")), entwurf: { ok: ent.ok, grund: ent.grund, text: ent.ok ? null : E.text } };
 }
 
@@ -390,7 +424,7 @@ export async function kapitalCAnfrageLauf(jetzt: Date = new Date()): Promise<{ g
   const aus = { geprueft: 0, nachgeholt: 0, erinnert: 0 };
   const zeilen = (await sqlPool`
     SELECT id FROM fiaon_global_angebote
-     WHERE status = 'offen' AND fassung LIKE 'IA-KAPITAL-%-C' AND strpos(COALESCE(schalter::text, ''), 'pruefAnfrage') > 0
+     WHERE status = 'offen' AND fassung LIKE 'IA-KAPITAL-%-C' AND strpos(COALESCE(schalter::text, ''), 'pruefAnfrage') > 0 AND ${unentschiedenSql()}
      ORDER BY id LIMIT 50`) as any[];
   for (const r of zeilen) {
     try {
@@ -448,20 +482,26 @@ export async function kapitalCAnfrageVerlorenMelden(z: AngebotZeile): Promise<vo
  */
 export async function kapitalCAnfrageGueltigHalten(heute: string): Promise<number> {
   // Auch „abgelaufen“: Fehlte dieser Schritt je einmal (Fehler beim Laden), heilt der nächste Lauf eine wartende Anfrage wieder auf „offen“.
+  // Nachbesserung (Gegenprüfung Code): (1) Schon in SQL nur UNENTSCHIEDENE Anfragen — freigegebene, nie unterschriebene Angebote bleiben
+  // „abgelaufen“ und trügen sonst für immer „pruefAnfrage“: ab hundert solcher Zeilen stünde eine neue wartende Anfrage nicht mehr im LIMIT.
+  // (2) „gültig bis“ = MORGEN (gewählt wird ab „gültig bis“ ≤ heute): So ist eine wartende Anfrage auch zwischen Mitternacht und dem
+  // nächsten Lauf nie „abgelaufen“ — kein Leser mit „gültig_bis >= heute“ (Konfigurator) hält sie in dieser Stunde für vorbei.
+  const morgen = plusTageIso(heute, 1);
   const zeilen = (await sqlPool`
     SELECT id, schalter, gueltig_bis, status FROM fiaon_global_angebote
-     WHERE status IN ('offen', 'abgelaufen') AND fassung LIKE 'IA-KAPITAL-%-C' AND gueltig_bis < ${heute}::date AND strpos(COALESCE(schalter::text, ''), 'pruefAnfrage') > 0
+     WHERE status IN ('offen', 'abgelaufen') AND fassung LIKE 'IA-KAPITAL-%-C' AND gueltig_bis <= ${heute}::date AND strpos(COALESCE(schalter::text, ''), 'pruefAnfrage') > 0
+       AND ${unentschiedenSql()}
      ORDER BY id LIMIT 100`) as any[];
   let n = 0;
   for (const r of zeilen) {
     try {
       if (!kapitalCAnfrageWartet(r.schalter)) continue;
-      const [x] = (await sqlPool`UPDATE fiaon_global_angebote SET status = 'offen', gueltig_bis = ${heute}::date, updated_at = NOW() WHERE id = ${r.id} AND status IN ('offen', 'abgelaufen') AND gueltig_bis < ${heute}::date RETURNING id`) as any[];
+      const [x] = (await sqlPool`UPDATE fiaon_global_angebote SET status = 'offen', gueltig_bis = ${morgen}::date, updated_at = NOW() WHERE id = ${r.id} AND status IN ('offen', 'abgelaufen') AND gueltig_bis <= ${heute}::date RETURNING id`) as any[];
       if (!x) continue;
       n++;
       if (String(r.status) === "abgelaufen") await verlaufAngebot(Number(r.id), "System", "Wieder offen — die Anfrage wartet noch auf die Entscheidung (der Ablauf hatte sie zu früh geschlossen).").catch(() => {});
       if (await anfrageMarke(Number(r.id), "gueltigGehaltenAb", heute)) {
-        await verlaufAngebot(Number(r.id), "System", `Die Anfrage wartet über „gültig bis“ (${kapitalTag(isoTag(r.gueltig_bis))}) hinaus auf die Entscheidung — das Angebot läuft bis dahin nicht ab („gültig bis“ wird gehalten).`).catch(() => {});
+        await verlaufAngebot(Number(r.id), "System", `„Gültig bis“ (${kapitalTag(isoTag(r.gueltig_bis))}) wird gehalten, solange die Anfrage auf die Entscheidung wartet — das Angebot läuft bis dahin nicht ab.`).catch(() => {});
       }
     } catch (e) { console.error(`[FIAON-KAPITAL-C] ${r.id}: gültig halten:`, e); }
   }

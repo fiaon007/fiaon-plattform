@@ -112,6 +112,11 @@ export interface LageAngebot {
    * Nur, wenn die Liste einen Prüfvermerk schickt; sonst null.
    */
   pruefung: { eingereichtAm: string | null; bindungBis: string | null } | null;
+  /**
+   * E-550 (Nachbesserung): Prüfung VOR dem Auftrag — der Kunde hat zur Prüfung eingereicht, wir entscheiden (Status bleibt „offen“).
+   * Den Schlüssel gibt es nur dann; sonst fehlt er (die Lage bleibt Zeichen für Zeichen wie bisher).
+   */
+  anfrage?: { am: string; faelligAm: string };
 }
 const zahl = (v: unknown) => { const n = Number(v); return Number.isFinite(n) ? n : 0; };
 const text = (v: unknown) => (v == null ? "" : String(v));
@@ -152,6 +157,9 @@ export function lageAngebotAus(e: Record<string, any>): LageAngebot | null {
   const ftWahl = art === "kapital" && text(e.status) === "offen" && par.fastTrackWahl === true && zahl(par.gruendungCents) > 0 ? zahl(par.fastTrackCents) : 0;
   // E-540: Prüfvermerk aus der Liste (kapitalCListenEintrag) — Eingang und Ende der Bindung; ohne Vermerk null.
   const pr = e.pruefung && typeof e.pruefung === "object" ? (e.pruefung as Record<string, any>) : null;
+  // E-550 (Nachbesserung): eine eingereichte Anfrage (Block „anfrage“ der Liste, Stand „eingereicht“) an einem offenen Angebot.
+  const an = e.anfrage && typeof e.anfrage === "object" ? (e.anfrage as Record<string, any>) : null;
+  const anfrage = an && text(an.stand) === "eingereicht" && text(e.status) === "offen" && an.am && istTag(text(an.faelligAm)) ? { am: text(an.am), faelligAm: text(an.faelligAm) } : null;
   return {
     id: zahl(e.id), ref: text(e.ref), art, status: text(e.status), name: text(e.kundeName) || text(e.ref), zeile,
     gesamtCents: ftWahl > 0 ? zahl(par.gruendungCents) : zahl(e.gesamtCents), fastTrackWahlCents: ftWahl, teile, erfolgCents,
@@ -161,6 +169,7 @@ export function lageAngebotAus(e: Record<string, any>): LageAngebot | null {
     bestand: !!par.bestand,
     meilensteinKnopf: e.knopfTexte?.buergschaft?.knopf ? text(e.knopfTexte.buergschaft.knopf) : null,
     pruefung: pr ? { eingereichtAm: pr.eingereichtAm ? text(pr.eingereichtAm) : null, bindungBis: tagAus(pr.bindungBis) } : null,
+    ...(anfrage ? { anfrage } : {}),
   };
 }
 
@@ -249,6 +258,15 @@ export function angebotSchritt(a: LageAngebot, heute: string): LageSchritt | nul
       seit, bis, ueberfaellig: rest <= 1,
     };
   }
+  if (phase === "angebot" && a.anfrage) {
+    // E-550 (Nachbesserung): Der Kunde hat zur Prüfung eingereicht — wir sind dran (freigeben oder ablehnen), kein Nachfassen.
+    const bis = a.anfrage.faelligAm; const rest = tageZwischen(heute, bis);
+    return {
+      ton: "uns", schritt: rest < 0 ? "Zur Prüfung eingereicht — Entscheidung überfällig" : rest === 0 ? "Zur Prüfung eingereicht — heute entscheiden" : "Zur Prüfung eingereicht — freigeben oder ablehnen",
+      warum: satz(`Eingereicht am ${tagKurz(berlinTagVon(a.anfrage.am))}, Entscheidung zugesagt bis ${tagKurz(bis)}`),
+      seit: a.anfrage.am, bis, ueberfaellig: rest <= 0,
+    };
+  }
   if (phase === "angebot") {
     const rest = a.gueltigBis ? tageZwischen(heute, a.gueltigBis) : 99;
     const gelesen = !!a.gelesen && a.gelesen.aufrufe > 0;
@@ -306,6 +324,8 @@ export interface LageMandant {
   meilensteinOffen: boolean; bestand: boolean;
   /** Name des Knopfs, der die Rechnung stellt — für den Warnsatz (null = „der Meilenstein-Knopf“). */
   meilensteinKnopf: string | null;
+  /** E-550 (Nachbesserung): eine eingereichte Anfrage wartet auf unsere Entscheidung — nur dann gesetzt (kein Nachfassen). */
+  anfrageWartet?: true;
 }
 
 // E-540: ein unterschriebener Auftrag in Prüfung steht vor allem anderen (die übrigen Ränge bleiben).
@@ -338,6 +358,7 @@ export function mandantenBauen(angebote: LageAngebot[], akten: LageAkte[], heute
       kannVerlaengern: a.status === "offen" || a.status === "abgelaufen",
       meilensteinOffen: a.status === "angenommen" && w.erfolgStand === "offen" && !w.erfolgNachErgebnis && w.erfolgCents > 0,
       bestand: a.bestand, meilensteinKnopf: a.meilensteinKnopf,
+      ...(a.anfrage && !akte ? { anfrageWartet: true as const } : {}),
     });
   }
   for (const k of akten) {
@@ -481,7 +502,9 @@ export const NACHFASS_ART_NAME: Record<NachfassArt, string> = {
  * Für welche Mandanten es einen Nachfass-Entwurf gibt: nur solange das Angebot offen oder gerade abgelaufen ist.
  * E-540: „pruefen“ (unterschrieben, Prüfvorbehalt) bekommt keinen — der Kunde hat schon unterschrieben.
  */
-export function nachfassArt(m: { phase: LagePhase; gelesen: LageGelesen | null; gueltigBis: string | null }, heute: string): NachfassArt | null {
+export function nachfassArt(m: { phase: LagePhase; gelesen: LageGelesen | null; gueltigBis: string | null; anfrageWartet?: true }, heute: string): NachfassArt | null {
+  // E-550 (Nachbesserung): Hat der Kunde zur Prüfung eingereicht, wartet ER auf uns — ein Nachfass-Entwurf wäre falsch.
+  if (m.anfrageWartet) return null;
   if (m.phase === "abgelaufen") return "abgelaufen";
   if (m.phase !== "angebot") return null;
   if (m.gueltigBis && tageZwischen(heute, m.gueltigBis) <= 2) return "laeuft_ab";

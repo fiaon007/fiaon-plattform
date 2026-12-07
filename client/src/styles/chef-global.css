@@ -178,6 +178,17 @@
 .cg-anfrage-daten dt { color: rgba(148, 163, 184, .95); }
 .cg-anfrage-daten dd { margin: 0; color: #e2e8f0; overflow-wrap: anywhere; }
 .cg-anfrage-kopie textarea { min-height: 190px; font-size: 13px; }
+.cg-anfrage-pruefliste { margin: 2px 0 0; color: rgba(203, 213, 225, .92); }
+.cg-anfrage select { width: 100%; box-sizing: border-box; padding: 8px 11px; border-radius: 9px; font: inherit; font-size: 13.5px; color: #f1f5f9;
+  background: rgba(2, 6, 23, .45); border: 1px solid rgba(148, 163, 184, .24); }
+.cg-anfrage select option { color: #0f172a; }
+/* Nachbesserung (Gegenprüfung Aussehen): In der Chefbüro-Hülle färbt eine Regel jeden Knopf OHNE „bg-“-Klasse als Glas (chefbuero-seiten.css)
+   — darum tragen „Freigeben“/„Ja, freigeben“ (blau) und „Ablehnen“/„Ja, ablehnen“ (leise rot) eine eigene Klasse mit „bg-“ im Namen. */
+.cg-knopf.cg-bg-haupt { color: #fff; background: linear-gradient(180deg, #288dfa, #1d4ed8); border: 1px solid rgba(127, 182, 255, .55); box-shadow: 0 10px 24px rgba(29, 78, 216, .3); }
+.cg-knopf.cg-bg-haupt:hover { background: linear-gradient(180deg, #3b9bff, #2563eb); }
+.cg-knopf.cg-bg-storno { color: #fecaca; background: rgba(127, 29, 29, .32); border: 1px solid rgba(248, 113, 113, .42); }
+.cg-knopf.cg-bg-storno:hover { background: rgba(127, 29, 29, .5); }
+.cg-knopf.cg-bg-haupt:disabled, .cg-knopf.cg-bg-storno:disabled { opacity: .45; cursor: not-allowed; box-shadow: none; }
 @media (max-width: 640px) {
   .cg-anfrage-daten > div { grid-template-columns: minmax(0, 1fr); gap: 2px; }
   .cb .cg-anfrage .cg-knopf { min-height: 44px; padding: 10px 14px; }

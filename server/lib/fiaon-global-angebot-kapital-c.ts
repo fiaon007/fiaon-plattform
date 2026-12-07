@@ -273,7 +273,11 @@ export async function kapitalCAendern(id: number, ein: any, wer: string): Promis
   // Leitung) verschöbe sonst, was der Kunde eingereicht und Justin geprüft hat (Preise, Rahmen, Schalter, Unterschrift). Nur „gültig bis“
   // allein bleibt änderbar (etwa mehr Zeit für die Unterschrift nach der Freigabe).
   const anfrageAlt = kapitalCAnfrageAus(json<Record<string, unknown>>(z.schalter, {}));
-  if (anfrageAlt && (ein?.parameter || ein?.kunde || ein?.buergin)) return nein(`Der Kunde hat am ${kapitalCBerlinZeit(anfrageAlt.am)} zur Prüfung eingereicht${anfrageAlt.freigegeben ? " und das Chefbüro hat freigegeben" : ""} — ändern geht nicht mehr, nur „gültig bis“ (Chefbüro › Individualangebote: „Freigeben“ oder „Ablehnen“; für etwas anderes ein neues Angebot).`, 409);
+  // Nachbesserung (Gegenprüfung Recht, § 312i Abs. 1 Nr. 1 BGB): Eine reine KORREKTUR der Angaben (ein Tippfehler im Geburtsdatum) bleibt
+  // möglich — nur mit ein.angabenBerichtigen (Skript --angaben-berichtigen), nur der Kunde, vollständig, vor der Annahme. Rahmen, Auswahl,
+  // Parameter und Bürgin bleiben gesperrt. So stimmt der Satz an der Seite „schreiben Sie uns bitte kurz“.
+  if (anfrageAlt && ein?.angabenBerichtigen === true) return kapitalCAngabenBerichtigen(z, anfrageAlt, ein?.kunde, wer);
+  if (anfrageAlt && (ein?.parameter || ein?.kunde || ein?.buergin)) return nein(`Der Kunde hat am ${kapitalCBerlinZeit(anfrageAlt.am)} zur Prüfung eingereicht${anfrageAlt.freigegeben ? " und das Chefbüro hat freigegeben" : ""} — ändern geht nicht mehr, nur „gültig bis“ oder eine Korrektur der Angaben (Skript mit --angaben-berichtigen); sonst Chefbüro › Individualangebote: „Freigeben“ oder „Ablehnen“.`, 409);
   const alt = kapitalCDatenAus(z); const altHash = kapitalCTextHash(alt);
   const neu: KapitalCDaten = { ...alt }; const geaendert: string[] = [];
   // E-465: Staaten-Fassung nur beim Anlegen, nie nachträglich. E-487: ein offenes Angebot trägt immer die aktuelle Tempo-Fassung.
@@ -481,10 +485,13 @@ export async function kapitalCAngabenSpeichern(token: string, body: any, kontext
     const frei2 = kapitalCPflichtFehlen({ ...d, kunde: p.kunde }).length === 0;
     void import("../routes/fiaon-betreiber-todo").then(({ auftragFuerKunden }) => auftragFuerKunden({
       personId: z.person_id != null ? Number(z.person_id) : null, ref: null,
-      titel: `Kapital-Angebot ${d.ref}: ${name} hat seine Angaben eingetragen`,
+      // E-550 (Nachbesserung): mit Prüfung vor dem Auftrag neutral und mit dem richtigen Weg — die Unterschrift öffnet „Freigeben“, nicht der
+      // Parameter unterschriftFrei. Ohne den Schalter Wort für Wort wie bisher.
+      titel: d.parameter.pruefAnfrage ? `Kapital-Angebot ${d.ref}: ${name} hat die Angaben eingetragen` : `Kapital-Angebot ${d.ref}: ${name} hat seine Angaben eingetragen`,
       text: [
         `${name} hat auf der Angebotsseite Geburtsdatum und Anschrift für den Vertrag eingetragen${korrigiert ? " (und den Namen korrigiert)" : ""}.`,
-        frei2 ? "Die Unterschrift ist damit frei." : "Die Unterschrift wartet noch auf die Freigabe (Parameter unterschriftFrei).",
+        d.parameter.pruefAnfrage ? "Die Unterschrift öffnet „Freigeben“ im Chefbüro, sobald der Kunde zur Prüfung eingereicht hat (Prüfung vor dem Auftrag, E-550)."
+          : frei2 ? "Die Unterschrift ist damit frei." : "Die Unterschrift wartet noch auf die Freigabe (Parameter unterschriftFrei).",
         "Den Reisepass lädt der Kunde nach der Annahme hoch — dann die Angaben mit dem Pass abgleichen.",
       ].join("\n"),
       anBetreiber: true, schluessel: `global:${d.ref}:kapital-angaben`, bereich: "konten", quelle: "global", autorName: "FIAON Global", link: CHEF_LINK,
@@ -494,6 +501,30 @@ export async function kapitalCAngabenSpeichern(token: string, body: any, kontext
   if (!neu) return antwortFehler(500, KAPITAL_C_ANGABEN.fehler);
   const sicht = await kapitalCKundenSicht(token, neu);
   return { status: 200, body: { ...sicht.body, gespeichert: true } };
+}
+
+/**
+ * E-550 (Nachbesserung, Gegenprüfung Recht): die Angaben eines schon eingereichten Angebots berichtigen — nur der Kunde (Anrede, Name,
+ * Geburtsdatum und -ort, Staatsangehörigkeit, Anschrift, E-Mail, Telefon), vollständig und gültig wie auf der Seite, solange das Angebot
+ * offen ist. Rahmen, Auswahl, Parameter und Bürgin bleiben, wie eingereicht und geprüft. Neuer Fingerabdruck (der Vertragstext trägt die
+ * Angaben); im Verlauf nur, WELCHE Felder sich geändert haben.
+ */
+async function kapitalCAngabenBerichtigen(z: AngebotZeile, a: NonNullable<ReturnType<typeof kapitalCAnfrageAus>>, kundeRoh: unknown, wer: string): Promise<Ergebnis<{ fehlt: string[] }>> {
+  const alt = kapitalCDatenAus(z);
+  const k = kapitalCKundePruefen(kundeRoh, { ohneAusweis: true });
+  if (!k.ok) return nein(`Auftraggeber (Korrektur der Angaben — bitte vollständig): ${k.error}`);
+  const neuK: KapitalCKunde = { ...alt.kunde, ...k.kunde, ausweise: alt.kunde.ausweise };
+  const felder = (["anrede", "vorname", "nachname", "geburtsdatum", "geburtsort", "staatsangehoerigkeit", "strasse", "plz", "ort", "land", "email", "telefon"] as const)
+    .filter((f) => String((alt.kunde as any)[f] ?? "") !== String((neuK as any)[f] ?? ""));
+  if (!felder.length) return nein("Es wurde nichts geändert — die Angaben stehen schon so am Angebot.");
+  const [frei] = (await sqlPool`
+    UPDATE fiaon_global_angebote SET kunde = ${jsonb(kundeFuerDb(neuK))}, updated_at = NOW()
+     WHERE id = ${z.id} AND status = 'offen' AND updated_at::text = ${String(z.updated_at_txt)}
+     RETURNING id`) as any[];
+  if (!frei) return nein("Das Angebot hat sich gerade geändert — bitte noch einmal starten.", 409);
+  await verlaufAngebot(Number(z.id), wer, KAPITAL_C_ANFRAGE.intern.berichtigt(felder.join(", ")));
+  const neu: KapitalCDaten = { ...alt, kunde: neuK };
+  return { ok: true, fehlt: kapitalCPflichtFehlen(neu).map((x) => (x.startsWith("Freigabe zur Unterschrift") && !a.freigegeben ? KAPITAL_C_ANFRAGE.intern.pflichtFreigabe : x)) };
 }
 
 // ═══════════════════════════════════════════════════════════════════════════
@@ -1626,13 +1657,18 @@ export function kapitalCListenEintrag(z: AngebotZeile, ext: { heute: string; auf
   // Gegenlese M1: dazu der echte Stand der Kundenmail (auftrag_mail_am/-fehler der Akte) — nur im Prüfblock.
   const pruef = kapitalCPruefListe(z, d, w, ext.heute, ext.akteMail ?? null);
   // E-550: der Block „Prüfung vor dem Auftrag“ (Anfrage, Fristen, Auswahl, Angaben, Freigeben/Ablehnen) — ohne Schalter null (Liste wie bisher).
-  const anf = kapitalCAnfrageListe({ d, anfrage: anfrage550, status: String(z.status), heute: ext.heute,
+  // Nachbesserung (Gegenprüfung Code): mit dem Status, wie Kunde und Liste ihn sehen (abgelaufen auch vor dem Stundenlauf).
+  const anf = kapitalCAnfrageListe({ d, anfrage: anfrage550, status, heute: ext.heute,
     link: anfrage550?.freigegeben ? absoluteUrl(angebotKundenPfad(angebotTokenErzeugen(d.ref, d.gueltigBis))) : null });
+  // Nachbesserung (Gegenprüfung Aussehen): Solange der Block „Prüfung vor dem Auftrag“ wartet oder entscheiden lässt, steht die Freigabe
+  // dort — nicht noch einmal rot unter „Fehlt für die Annahme“ (annahmeBereit rechnet weiter mit der ganzen Liste).
+  const anfStand = anf ? String(anf.anfrage.stand) : null;
+  const fehltAnzeige = anfStand === "offen" || anfStand === "eingereicht" ? fehltListe.filter((x) => x !== KAPITAL_C_ANFRAGE.intern.pflichtFreigabe) : fehltListe;
   return {
     art: "kapital", variante: "privat",
     id: Number(z.id), ref: d.ref, status, fassung: d.fassung, personId: z.person_id ?? null,
     kunde: d.kunde, kundeName: `${name} (privat)`, parameter: par, gesamtCents: kapitalCHeuteCents(par, ftL),
-    fehlt: fehltListe, annahmeBereit: fehltListe.length === 0 && status === "offen", versandSperre: null,
+    fehlt: fehltAnzeige, annahmeBereit: fehltListe.length === 0 && status === "offen", versandSperre: null,
     gueltigBis: d.gueltigBis, erstelltAm: new Date(z.created_at).toISOString(), erstelltVon: z.erstellt_von ?? null,
     link: status === "offen" || status === "angenommen" || status === "eingereicht" ? absoluteUrl(angebotKundenPfad(angebotTokenErzeugen(d.ref, d.gueltigBis))) : null,
     vertragUrl: `/api/fiaon/admin/global/angebote/${z.id}/vertrag.pdf`,

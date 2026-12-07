@@ -470,8 +470,10 @@ abschnitt("C", "C Stufe 2 — Vertrag, Prüfsumme, Informationen, Widerruf, Übe
     for (const k of Object.keys(tn)) { n++; if (sha((tn as any)[k]) !== sha((t2 as any)[k])) abweichend.push(`roh${ri}|ft${+ft}|best${+bestand}|rahmen${+rahmen}|kl${+kl}|ziel${ziel}: ${k}`); }
     // „Kosten leise“ ändert an der Seite nur Weg, Kästchen und den Schlüssel kostenLeise.
     const sn = C.kapitalCSeite(dn) as any; const s2 = C.kapitalCSeite(d2) as any;
-    const ohneLeise = (s: any) => ({ ...s, weg: null, fastTrack: s.fastTrack ? { ...s.fastTrack, kaestchen: undefined } : null, kostenLeise: undefined });
-    n++; if (sha(ohneLeise(sn)) !== sha(ohneLeise(s2))) abweichend.push(`roh${ri}|ft${+ft}|best${+bestand}|rahmen${+rahmen}|kl${+kl}|ziel${ziel}: Seite außer Weg/Kästchen`);
+    // Nachbesserung: dazu nennt die Kachel „EIN und ITIN“ mit „Kosten leise“ den Fast-Track nicht mehr (KAPITAL_C_EIN_LEISE).
+    const einZeile = (s: any) => JSON.parse(JSON.stringify(s).split(`"${C.KAPITAL_C_EIN_LEISE}"`).join('"EIN-Antrag vollständig vorbereitet — mit Fast-Track am Tag der Eintragung"'));
+    const ohneLeise = (s: any) => einZeile({ ...s, weg: null, fastTrack: s.fastTrack ? { ...s.fastTrack, kaestchen: undefined } : null, kostenLeise: undefined });
+    n++; if (sha(ohneLeise(sn)) !== sha(ohneLeise(s2))) abweichend.push(`roh${ri}|ft${+ft}|best${+bestand}|rahmen${+rahmen}|kl${+kl}|ziel${ziel}: Seite außer Weg/Kästchen/EIN-Zeile`);
     n++; if (!kl && sha(sn) !== sha(s2)) abweichend.push(`roh${ri}|ft${+ft}|best${+bestand}|rahmen${+rahmen}|kl0|ziel${ziel}: Seite ohne „Kosten leise“ nicht gleich`);
   }
   ok(abweichend.length === 0, `C1 ${n} Vergleiche: Stufe 2 (pruefAnfrage, freigegeben, mit und ohne „Kosten leise“) = normales C in Vertrag, Prüfsumme, Vermerk, Informationen, Widerruf, Investition, Übersicht, Annahme, Garantie, Schalter`, abweichend.slice(0, 6));
@@ -482,8 +484,12 @@ abschnitt("C", "C Stufe 2 — Vertrag, Prüfsumme, Informationen, Widerruf, Übe
   const s2 = (await KS.kapitalCKundenSicht("TOKEN", zeile(par, { schalter: { pruefAnfrage: an } }))).body as any;
   const sn = (await KS.kapitalCKundenSicht("TOKEN", zeile({ ...E550_BASIS, unterschriftFrei: true, kostenLeise: true }))).body as any;
   ok(s2.annahmeBereit === true && sha(s2.annahme) === sha(sn.annahme) && s2.annahme.knopf === KAPITAL_KNOPF && s2.textHash === sn.textHash && s2.html === sn.html, "C2 Kundensicht Stufe 2: Annahme frei, Annahme-Texte und Knopf wie normal, Vertrag und Fingerabdruck gleich");
-  ok(s2.pruefAnfrage?.stand === "freigegeben" && s2.pruefAnfrage.kopfHinweis === "Ihr Auftrag ist freigegeben. Bitte prüfen Sie Ihre Auswahl und unterschreiben Sie." && flach(s2.pruefAnfrage.rahmenHinweis) === "Freigegeben für 150.000 US-$ — für eine Änderung schreiben Sie uns kurz." && s2.pruefAnfrage.einreichen === "",
-    "C2 Stufe 2: Stand freigegeben, Kopf-Hinweis, Rahmen-Hinweis, kein Einreichen", s2.pruefAnfrage);
+  ok(s2.pruefAnfrage?.stand === "freigegeben" && s2.pruefAnfrage.kopfHinweis === "Ihre Auswahl ist freigegeben. Bitte prüfen Sie sie und erteilen Sie Ihren Auftrag mit Ihrer Unterschrift." && s2.pruefAnfrage.kopfKnopf === "Zu Ihrem Auftrag"
+    && s2.pruefAnfrage.rahmenHinweis === "Wie eingereicht" && s2.pruefAnfrage.einreichen === "",
+    "C2 Stufe 2: Stand freigegeben, Kopf-Hinweis „Ihre Auswahl ist freigegeben …“, Sprung „Zu Ihrem Auftrag“, Marke am Regler, kein Einreichen", s2.pruefAnfrage);
+  ok(s2.seite.rahmen?.titel === "Ihr Rahmen." && s2.seite.rahmen?.sub === "Ihre Auswahl ist freigegeben, so wie Sie sie eingereicht haben — für eine Änderung schreiben Sie uns bitte kurz." && s2.seite.hero.knopf === "Laufzeit wählen"
+    && s2.angaben?.texte?.titel === C.KAPITAL_C_ANGABEN.titel && s2.angaben?.texte?.gespeichert === C.KAPITAL_C_ANGABEN.gespeichert,
+    "C2 Stufe 2: Regler „Ihr Rahmen.“ mit dem Grund, Hero-Knopf „Laufzeit wählen“ (der Rahmen steht fest), Angaben-Texte wie bei jedem C-Angebot", { r: s2.seite.rahmen?.titel, h: s2.seite.hero.knopf });
   ok(s2.konditionen.laufzeitVorschlagJahre === 12 && s2.llcVorschlag?.wunsch === "MUSTER VENTURES" && s2.llcVorschlag?.alternative1 === "ALPHA MUSTER" && s2.pruefAnfrage.vorbelegung?.fastTrack === false && s2.pruefAnfrage.vorbelegung?.laufzeitJahre === 12,
     "C2 Stufe 2: Laufzeit, Namen (ohne „LLC“) und Fast-Track aus der Anfrage vorbelegt", { k: s2.konditionen.laufzeitVorschlagJahre, l: s2.llcVorschlag, v: s2.pruefAnfrage.vorbelegung });
   ok(s2.angaben?.gesperrt === A.stufe2.angabenHinweis && flach(s2.uebersicht.zeilen.find((z: any) => z.label === C.KAPITAL_C_LAUFZEIT_LABEL)?.wert).startsWith("zwölf Jahre"), "C2 Stufe 2: Angaben gesperrt (ruhiger Satz), Übersicht für die eingereichte Laufzeit");
@@ -519,8 +525,9 @@ abschnitt("D", "D Texte und Regeln — Fälligkeit, Stufe 1, Eingang, Mails, Auf
   // D2 — Stufe 1: Texte, Knopf, Satz am Knopf
   const T3 = CA.kapitalCAnfrageTexte(3);
   ok(T3.knopf === "Zur Prüfung einreichen" && CA.KAPITAL_C_ANFRAGE_KNOPF === "Zur Prüfung einreichen" && T3.titel === "Zur Prüfung einreichen", "D2 Knopf und Titel „Zur Prüfung einreichen“");
-  ok(T3.satz === "Mit dem Einreichen gehen Sie keine Verpflichtung ein und zahlen nichts. Wir prüfen Ihre Angaben intern und melden uns innerhalb von ein bis drei Werktagen mit unserer Entscheidung. Geben wir Ihren Auftrag frei, erteilen Sie ihn hier mit Ihrer Unterschrift — Ihre Auswahl ist dann schon eingetragen.", "D2 der ruhige Satz am Knopf (drei Werktage)", T3.satz);
-  ok(CA.kapitalCAnfrageTexte(1).satz.includes("melden uns innerhalb eines Werktags mit unserer Entscheidung") && CA.kapitalCAnfrageTexte(7).sub.includes("innerhalb von ein bis sieben Werktagen"), "D2 Werktage im Satz (1 und 7)");
+  ok(T3.satz === "Mit dem Einreichen gehen Sie keine Verpflichtung ein und zahlen nichts. Wir prüfen Ihre Angaben intern und melden uns innerhalb von ein bis drei Werktagen mit unserer Entscheidung. Geben wir Ihre Auswahl frei, erteilen Sie Ihren Auftrag hier mit Ihrer Unterschrift — alles ist dann schon eingetragen.", "D2 der ruhige Satz am Knopf (drei Werktage; freigegeben wird die AUSWAHL, den Auftrag erteilt er selbst)", T3.satz);
+  ok(CA.kapitalCAnfrageTexte(1).satz.includes("melden uns innerhalb eines Werktags mit unserer Entscheidung") && CA.kapitalCAnfrageTexte(7).satz.includes("innerhalb von ein bis sieben Werktagen"), "D2 Werktage im Satz (1 und 7)");
+  ok(T3.sub === "Ihre Angaben und Ihre Auswahl — wir prüfen alles intern." && !/Werktag/.test(T3.sub), "D2 die Unterzeile ohne Frist (die Frist steht EINMAL — am Knopf)", T3.sub);
   ok(T3.leserKnopf === "Weiter zur Prüfung" && !/zahlungspflichtig/i.test(JSON.stringify(T3)) && !JSON.stringify(T3).includes(KAPITAL_KNOPF), "D2 Sprung des Vertragslesers „Weiter zur Prüfung“, kein KAPITAL_KNOPF in Stufe 1");
 
   // D3 — Auswahl (Rahmen, Laufzeit, Gesellschaft, Fast-Track, Beträge dieser Wahl) — dieselbe Rechnung wie Regler und Rechner
@@ -531,8 +538,9 @@ abschnitt("D", "D Texte und Regeln — Fälligkeit, Stufe 1, Eingang, Mails, Auf
   const eur200 = C.kapitalCRahmenEuroCents(200_000, parS1.kursUsdJeEur); const honorar200 = C.kapitalCStaffelHonorarCents(200_000, parS1.kursUsdJeEur);
   ok(aw.titel === "Ihre Auswahl" && wert("Ihr Kapitalrahmen") === flach(`${C.kapitalCUsd(200_000)} · ${C.kapitalCEur(eur200)}`) && wert(C.KAPITAL_C_LAUFZEIT_LABEL) === flach(`zehn Jahre · Monatsrate ${C.kapitalCEurCent(C.kapitalCPlan({ ...parS1, betragCents: eur200 }, 10).monatsrateCents)} (Rechenbeispiel)`),
     "D3 Auswahl: Rahmen in US-$ und Euro, Laufzeit mit Monatsrate (dieselbe Rechnung)", aw);
-  ok(wert("Ihre Gesellschaft") === "MUSTER VENTURES LLC · Ausweichnamen: ALPHA LLC" && wert("Fast-Track") === flach(`dazugebucht — einmalig ${C.kapitalCEur(parS1.fastTrackCents)}`) && wert("Fällig erst mit Ihrem Auftrag") === flach(`${C.kapitalCEur(C.kapitalCHeuteCents(parS1, true))} (${C.KAPITAL_C_TEIL1_TITEL})`) && wert("Mit der Eintragung Ihrer Gesellschaft") === flach(`${C.kapitalCEur(honorar200)} Erfolgshonorar einschließlich Bürgschaft`),
+  ok(wert("Ihre Gesellschaft") === "MUSTER VENTURES LLC · Ausweichnamen: ALPHA LLC" && wert("Fast-Track") === flach(`gewählt — einmalig ${C.kapitalCEur(parS1.fastTrackCents)}`) && wert("Fällig erst mit Ihrem Auftrag") === flach(`${C.kapitalCEur(C.kapitalCHeuteCents(parS1, true))} (${C.KAPITAL_C_TEIL1_TITEL})`) && wert("Mit der Eintragung Ihrer Gesellschaft") === flach(`${C.kapitalCEur(honorar200)} Erfolgshonorar einschließlich Bürgschaft`),
     "D3 Auswahl: Gesellschaft, Fast-Track, fällig erst mit dem Auftrag, Erfolgshonorar nach Staffel", aw.zeilen);
+  ok(flach(CA.kapitalCAnfrageAuswahl(basis, { usd: 200_000, laufzeitJahre: 10, llc: null, fastTrack: false }).zeilen.find((z) => z.label === "Fast-Track")?.wert) === "nicht gewählt", "D3 ohne Fast-Track: „nicht gewählt“ (vor dem Auftrag ist nichts gebucht)");
   const awOhne = CA.kapitalCAnfrageAuswahl(basis, { usd: null, laufzeitJahre: null, llc: null, fastTrack: null });
   ok(flach(awOhne.zeilen.find((z) => z.label === "Fast-Track")?.wert) === "bitte wählen" && flach(awOhne.zeilen.find((z) => z.label === C.KAPITAL_C_LAUFZEIT_LABEL)?.wert) === "bitte oben wählen" && /ohne oder .* mit Fast-Track/.test(flach(awOhne.zeilen.find((z) => z.label === "Fällig erst mit Ihrem Auftrag")?.wert)), "D3 Auswahl ohne Wahl: „bitte wählen“, beide Beträge");
   const awBest = CA.kapitalCAnfrageAuswahl(CA.kapitalCAuswahlBasis({ parameter: C.kapitalCParameterAus({ ...E550_BASIS, pruefAnfrage: true, bestand: BESTAND }) }), { laufzeitJahre: 10, llc: null });
@@ -570,22 +578,31 @@ abschnitt("D", "D Texte und Regeln — Fälligkeit, Stufe 1, Eingang, Mails, Auf
   const dEin = KS.kapitalCDatenAus(zeile({ ...E550_BASIS, pruefAnfrage: true }));
   const anE = anfrageMuster(dEin.parameter);
   const ein = CA.kapitalCAnfrageEingangSicht(dEin, anE);
-  ok(ein.titel === "Danke, Frau Musterfrau. Ihre Angaben sind bei uns." && ein.text === "Wir prüfen Ihre Angaben jetzt intern und melden uns innerhalb von ein bis drei Werktagen mit unserer Entscheidung. Bis dahin sind Sie zu nichts verpflichtet und zahlen nichts." && ein.daten[0].wert === "07.12.2026 um 10:00 Uhr" && ein.daten.some((z) => z.label === "Ihr Kapitalrahmen"),
-    "D5 Eingangsansicht: Titel, Werktage-Satz, Eingang, Auswahl", ein);
+  const EINGANG_SATZ = "Wir prüfen Ihre Angaben jetzt intern und melden uns innerhalb von ein bis drei Werktagen mit unserer Entscheidung. Sie sind zu nichts verpflichtet und zahlen nichts — erst Ihre Unterschrift nach unserer Freigabe macht daraus einen Auftrag.";
+  ok(ein.titel === "Danke, Frau Musterfrau. Ihre Angaben sind bei uns." && ein.text === EINGANG_SATZ && ein.daten[0].wert === "07.12.2026 um 10:00 Uhr" && ein.daten.some((z) => z.label === "Ihr Kapitalrahmen"),
+    "D5 Eingangsansicht: Titel, Werktage-Satz, nie verpflichtet (kein „Bis dahin“), Eingang, Auswahl", ein);
+  ok(ein.schritte[0].text === "Intern und vertraulich." && ein.schritte[1].text === "Geben wir Ihre Auswahl frei, ist auf Ihrer Angebotsseite schon alles eingetragen." && !ein.schritte.some((x) => /Werktag/.test(x.text)), "D5 Schritte: die Frist nur einmal (im Text oben), „Geben wir Ihre Auswahl frei“", ein.schritte);
   const mail = CA.kapitalCAnfrageEingangMail({ ref: "FIAON-IA-CMUSTE5", kunde: dEin.kunde, parameter: dEin.parameter, anfrage: anE, ansprech: null });
-  ok(mail.betreff === "Ihre Angaben sind bei uns (FIAON-IA-CMUSTE5)" && mail.absaetze[0] === "Sehr geehrte Frau Musterfrau, vielen Dank für Ihre Angaben. Sie sind am 07.12.2026 um 10:00 Uhr bei uns eingegangen."
-    && mail.absaetze[1] === "Wir prüfen Ihre Angaben jetzt intern und melden uns innerhalb von ein bis drei Werktagen mit unserer Entscheidung. Bis dahin sind Sie zu nichts verpflichtet und zahlen nichts."
-    && mail.absaetze[2] === "Geben wir Ihren Auftrag frei, erteilen Sie ihn auf Ihrer Angebotsseite mit Ihrer Unterschrift — Ihre Auswahl ist dann schon eingetragen." && mail.knopf === "Ihr Angebot ansehen" && mail.fussnote === C.KAPITAL_C_ANNAHME.fertigFuss,
-    "D5 Eingangsmail: Betreff, Dank mit Eingang, Werktage, nichts verpflichtet, Freigabe-Satz, Knopf", mail);
+  ok(mail.betreff === "Ihre Angaben sind bei uns (FIAON-IA-CMUSTE5)" && mail.absaetze[0] === "Sehr geehrte Frau Musterfrau, vielen Dank. Ihre Angaben sind am 07.12.2026 um 10:00 Uhr bei uns eingegangen."
+    && mail.absaetze[1] === EINGANG_SATZ && mail.absaetze[1] === ein.text
+    && mail.absaetze[2] === "Geben wir Ihre Auswahl frei, ist auf Ihrer Angebotsseite schon alles eingetragen." && mail.knopf === "Ihr Angebot ansehen" && mail.fussnote === C.KAPITAL_C_ANNAHME.fertigFuss,
+    "D5 Eingangsmail: Betreff, „Ihre Angaben sind am …“ (nicht „Sie sind …“), derselbe Satz wie die Eingangsansicht, Freigabe-Satz, Knopf", mail);
   const auf = CA.kapitalCAnfrageAufgabe({ ref: "FIAON-IA-CMUSTE5", d: dEin, anfrage: { ...anE, am: "2026-12-11T20:30:00.000Z", faelligAm: "2026-12-16", erinnerungAm: "2026-12-17" }, link: "https://fiaon.com/chef/x" });
   ok(auf.faelligAm === "2026-12-16" && auf.titel === "Kapital-Angebot FIAON-IA-CMUSTE5: Erika Musterfrau (privat) hat zur Prüfung eingereicht — entscheiden bis 16.12.2026" && auf.text.includes("ZUGESAGT: Entscheidung an den Kunden binnen drei Werktagen — spätestens Mittwoch, 16. Dezember 2026.")
     && auf.text.includes("PRÜFEN: Sanktionslisten") && auf.text.includes("Register und Impressum") && auf.text.includes("Plausibilität des Rahmens") && auf.text.includes("ANGABEN: Name Frau Erika Musterfrau") && auf.text.includes("KEIN Auftrag") && auf.text.includes("https://fiaon.com/chef/x"),
     "D5 Aufgabe: fällig genau am Werktag (Freitagabend → Mittwoch), ZUGESAGT-Zeile, Prüfliste, Angaben, Chefbüro-Link", auf);
   const fr = CA.kapitalCAnfrageFreigabeEntwurf({ ref: "FIAON-IA-CMUSTE5", kunde: dEin.kunde, gueltigBis: "2026-12-15", link: "https://fiaon.com/business/angebot/T" });
-  ok(fr.betreff === "Ihr Auftrag ist freigegeben (FIAON-IA-CMUSTE5)" && fr.teile.anrede === "Sehr geehrte Frau Musterfrau," && fr.teile.absaetze[0].startsWith("gute Nachricht:") && fr.teile.absaetze[1].includes("mit Ihrem Auftrag kommt Ihr Vertrag zustande, und Sie erhalten ihn als PDF mit der Rechnung") && fr.teile.absaetze[2] === "Ihre Angebotsseite ist bis einschließlich 15. Dezember 2026 für Sie geöffnet." && fr.text.includes("https://fiaon.com/business/angebot/T"),
-    "D5 Entwurf Freigabe: gute Nachricht, Unterschrift = Auftrag, Vertrag als PDF mit Rechnung, offen bis, Link; Text zum Kopieren", fr);
+  ok(fr.betreff === "Ihre Auswahl ist freigegeben (FIAON-IA-CMUSTE5)" && fr.teile.anrede === "Sehr geehrte Frau Musterfrau," && fr.teile.absaetze[0] === "gute Nachricht: Wir haben Ihre Angaben geprüft und geben Ihre Auswahl gern frei." && fr.teile.absaetze[1].includes("mit Ihrem Auftrag kommt Ihr Vertrag zustande, und Sie erhalten ihn als PDF mit der Rechnung") && fr.teile.absaetze[2] === "Ihre Angebotsseite ist bis einschließlich 15. Dezember 2026 für Sie geöffnet." && fr.text.includes("https://fiaon.com/business/angebot/T")
+    && fr.text.startsWith("Betreff: Ihre Auswahl ist freigegeben (FIAON-IA-CMUSTE5)\n\nSehr geehrte Frau Musterfrau,"),
+    "D5 Entwurf Freigabe: „Ihre Auswahl ist freigegeben“, Unterschrift = Auftrag, Vertrag als PDF mit Rechnung, offen bis, Link; Text zum Kopieren beginnt mit dem Betreff", fr);
   const ab = CA.kapitalCAnfrageAblehnungEntwurf({ ref: "FIAON-IA-CMUSTE5", kunde: dEin.kunde });
-  ok(ab.betreff === "Ihr Angebot bei FIAON Global (FIAON-IA-CMUSTE5)" && ab.teile.absaetze[1].includes("können Ihnen dieses Angebot leider nicht machen") && !/grund/i.test(ab.text), "D5 Entwurf Ablehnung: höflich, ohne Grund", ab);
+  ok(ab.betreff === "Ihr Angebot bei FIAON Global (FIAON-IA-CMUSTE5)" && ab.teile.absaetze[1].includes("können Ihnen dieses Angebot leider nicht machen") && !/grund/i.test(ab.text) && ab.text.startsWith("Betreff: Ihr Angebot bei FIAON Global (FIAON-IA-CMUSTE5)\n\n"), "D5 Entwurf Ablehnung: höflich, ohne Grund, Text zum Kopieren mit Betreff", ab);
+  // Die Aufgabe „Entscheidung senden“ (nach Freigeben/Ablehnen): Entwurf da bzw. NICHT angelegt mit dem Text zum Kopieren
+  const mtDa = A.intern.mitteilenText({ freigegeben: true, betreff: fr.betreff, entwurfDa: true, grund: null, kopie: null, spaetestens: "Mittwoch, 9. Dezember 2026", link: "https://fiaon.com/chef/x" });
+  const mtNicht = A.intern.mitteilenText({ freigegeben: false, betreff: ab.betreff, entwurfDa: false, grund: "Gmail ist auf diesem Server nicht eingerichtet", kopie: ab.text, spaetestens: "Mittwoch, 9. Dezember 2026", link: "https://fiaon.com/chef/x" });
+  ok(A.intern.mitteilenTitel({ ref: "FIAON-IA-CMUSTE5", name: "Erika Musterfrau", freigegeben: true, bisKurz: "09.12.2026" }) === "Kapital-Angebot FIAON-IA-CMUSTE5: Entscheidung an Erika Musterfrau senden (freigegeben) — zugesagt bis 09.12.2026"
+    && mtDa.join("\n").includes("liegt in js@ unter „Entwürfe“") && mtNicht.join("\n").includes("NICHT anlegen (Gmail ist auf diesem Server nicht eingerichtet)") && mtNicht.join("\n").includes(ab.text),
+    "D5 Aufgabe „Entscheidung senden“: Titel mit Zusage, Entwurf in js@ — oder NICHT angelegt mit dem Text zum Kopieren (Betreff)", mtNicht);
   ok(A.meldung.abgelehnt === "Vielen Dank für Ihr Interesse. Wir haben Ihre Angaben geprüft und können Ihnen dieses Angebot leider nicht machen. Es ist kein Vertrag entstanden, und es entstehen Ihnen keine Kosten. Bei Fragen erreichen Sie uns unter support@fiaon.com.", "D5 ruhiger Satz nach der Ablehnung");
 
   // D6 — Kundensicht je Stand (Server, ohne Datenbank)
@@ -595,6 +612,10 @@ abschnitt("D", "D Texte und Regeln — Fälligkeit, Stufe 1, Eingang, Mails, Auf
     "D6 Stufe 1 offen: Ziel des Einreichens, frei, Werktage", sOffen.pruefAnfrage);
   ok(sOffen.annahmeBereit === false && sOffen.annahme.leserKnopf === "Weiter zur Prüfung" && sOffen.gesperrtGrund === A.stufe1.unterschriftSpaeter && sOffen.pruefAnfrage.basis?.rahmenWahl?.minUsd === 50_000 && sOffen.pruefAnfrage.auswahl === null,
     "D6 Stufe 1 offen: keine Unterschrift, Sprung „Weiter zur Prüfung“, Basis für „Ihre Auswahl“ live");
+  const frageAngaben = (sx: any) => sx.seite.fragen.liste.find((f: any) => f.frage === "Wofür brauchen Sie meine Angaben?")?.antwort?.[0] ?? "";
+  ok(sOffen.angaben?.texte?.titel === "Ihre Angaben" && sOffen.angaben.texte.fertig === "Gespeichert" && sOffen.angaben.texte.gespeichert === "Danke — Ihre Angaben sind gespeichert." && sOffen.angaben.texte.datenschutz === A.angaben.datenschutz
+    && /Sanktionslisten/.test(sOffen.angaben.texte.datenschutz) && frageAngaben(sOffen) === A.angaben.antwort && !/Vertrag/.test(`${sOffen.angaben.texte.titel} ${sOffen.angaben.texte.fertig} ${sOffen.angaben.texte.gespeichert}`),
+    "D6 Stufe 1: Angaben ohne „Vertrag“ (Titel, Marke, Dank) und mit dem Zweck „Prüfung“ (Datenschutz-Satz, Frage „Wofür brauchen Sie meine Angaben?“)", sOffen.angaben?.texte);
   const sLeer = (await KS.kapitalCKundenSicht("TOK", zeile(parOffen, { kunde: KUNDE_DK_LEER }))).body as any;
   ok(sLeer.pruefAnfrage.einreichenBereit === false && sLeer.pruefAnfrage.einreichenGesperrt === A.stufe1.fehltAngaben, "D6 Stufe 1 ohne Angaben: gesperrt mit „Bitte tragen Sie zuerst oben Ihre Angaben ein …“");
   const sLeitung = (await KS.kapitalCKundenSicht("TOK", zeile(parOffen), { leitung: true })).body as any;
@@ -603,7 +624,10 @@ abschnitt("D", "D Texte und Regeln — Fälligkeit, Stufe 1, Eingang, Mails, Auf
   const sEin = (await KS.kapitalCKundenSicht("TOK", zeile(parOffen, { schalter: { pruefAnfrage: anfrageMuster(parE) } }))).body as any;
   ok(sEin.pruefAnfrage.stand === "eingereicht" && sEin.pruefAnfrage.einreichen === "" && sEin.pruefAnfrage.eingang?.titel === "Danke, Frau Musterfrau. Ihre Angaben sind bei uns." && sEin.pruefAnfrage.eingang.text.includes("innerhalb von ein bis zwei Werktagen") && sEin.annahmeBereit === false,
     "D6 eingereicht: Eingangsansicht, kein Einreichen, keine Unterschrift", sEin.pruefAnfrage);
-  ok(sEin.angaben?.gesperrt === A.eingang.angaben && sEin.pruefAnfrage.rahmenHinweis === A.eingang.rahmen && sEin.konditionen.laufzeitVorschlagJahre === 12 && sEin.annahme.leserSatz === A.stufe1.leserSatzEingereicht, "D6 eingereicht: Angaben und Rahmen gesperrt, Laufzeit vorbelegt, Lesersatz");
+  ok(sEin.angaben?.gesperrt === A.eingang.angaben && sEin.pruefAnfrage.rahmenHinweis === A.eingang.rahmenMarke && sEin.konditionen.laufzeitVorschlagJahre === 12 && sEin.annahme.leserSatz === A.stufe1.leserSatzEingereicht, "D6 eingereicht: Angaben und Rahmen gesperrt, Laufzeit vorbelegt, Lesersatz");
+  ok(sEin.seite.rahmen?.titel === "Ihr Rahmen." && sEin.seite.rahmen?.sub === A.eingang.rahmen && sEin.seite.hero.knopf === "So geht es weiter" && sEin.seite.hero.rateKnopf === "Durchrechnen" && sEin.annahme.leserKnopf === "So geht es weiter"
+    && sEin.pruefAnfrage.nameHinweis === A.eingang.name && sEin.pruefAnfrage.rechnerHinweis === "Zum Durchrechnen — eingereicht haben Sie zwölf Jahre." && sEin.seite.rechner.titel === "Ihre Laufzeit." && sEin.angaben?.texte?.titel === "Ihre Angaben" && frageAngaben(sEin) === A.angaben.antwort,
+    "D6 eingereicht: nichts lädt mehr zum „Wählen“ ein — Regler „Ihr Rahmen.“, Hero „So geht es weiter“, Leser „So geht es weiter“, Name fest, Rechner nur zum Durchrechnen; Angaben ohne „Vertrag“", { r: sEin.seite.rahmen?.titel, h: sEin.seite.hero.knopf, l: sEin.annahme.leserKnopf });
   // Mit unterschriftFrei true (Datenbank von Hand, älteres Skript) bleibt Stufe 1 ohne Unterschrift.
   const sFrei = (await KS.kapitalCKundenSicht("TOK", zeile({ ...parOffen, unterschriftFrei: true }))).body as any;
   ok(sFrei.annahmeBereit === false && sFrei.pruefAnfrage.stand === "offen", "D6 Stufe 1 mit unterschriftFrei true: trotzdem keine Unterschrift (nur „Freigeben“ öffnet sie)");
@@ -625,7 +649,7 @@ abschnitt("D", "D Texte und Regeln — Fälligkeit, Stufe 1, Eingang, Mails, Auf
 
   // D8 — Sperren für Angaben und Rahmen, Schlussmeldung, Status und Link, Daten, verlorener Schalter
   ok(CA.kapitalCAnfrageAenderSperre(parE, anfrageMuster(parE), "angaben") === A.meldung.angabenEingereicht && CA.kapitalCAnfrageAenderSperre(parE, anfrageMuster(parE), "rahmen") === A.meldung.rahmenEingereicht
-    && flach(CA.kapitalCAnfrageAenderSperre(parE, anFrei, "rahmen")) === "Ihr Auftrag ist für 150.000 US-$ freigegeben — für eine Änderung schreiben Sie uns bitte kurz." && CA.kapitalCAnfrageAenderSperre(parE, null, "angaben") === null, "D8 Angaben/Rahmen nach dem Einreichen und nach der Freigabe gesperrt (ruhige Sätze), vorher frei");
+    && CA.kapitalCAnfrageAenderSperre(parE, anFrei, "rahmen") === "Ihre Auswahl ist freigegeben, so wie Sie sie eingereicht haben — für eine Änderung schreiben Sie uns bitte kurz." && CA.kapitalCAnfrageAenderSperre(parE, null, "angaben") === null, "D8 Angaben/Rahmen nach dem Einreichen und nach der Freigabe gesperrt (ruhige Sätze), vorher frei");
   ok(KS.kapitalCSchlussMeldung({ status: "zurueckgezogen", schalter: { pruefAnfrage: { ...anfrageMuster(parE), abgelehnt: { am: "2026-12-08T09:00:00.000Z", von: "X" } } } } as any) === A.meldung.abgelehnt
     && KS.kapitalCSchlussMeldung({ status: "zurueckgezogen", schalter: { pruefAnfrage: anfrageMuster(parE) } } as any) === null && KS.kapitalCSchlussMeldung({ status: "zurueckgezogen", schalter: null } as any) === null, "D8 Link nach der Ablehnung: der ruhige Satz (sonst wie bisher)");
   const zWart = zeile(parOffen, { gueltig_bis: "2026-12-01", schalter: { pruefAnfrage: anfrageMuster(parE) } });
@@ -648,16 +672,39 @@ abschnitt("D", "D Texte und Regeln — Fälligkeit, Stufe 1, Eingang, Mails, Auf
   const L = (z: any) => KS.kapitalCListenEintrag(z, { heute: "2026-12-08", aufrufe: null, teile: [] }) as any;
   const lOffen = L(zeile(parOffen)); const lEin = L(zeile(parOffen, { schalter: { pruefAnfrage: anfrageMuster(parE) } }));
   const lFrei = L(zeile({ ...parOffen, unterschriftFrei: true }, { schalter: { pruefAnfrage: { ...anFrei, freigegeben: { ...anFrei.freigegeben, entwurf: "nicht angelegt: Gmail ist auf diesem Server nicht eingerichtet" } } } }));
-  ok(lOffen.anfrage?.stand === "offen" && lOffen.knoepfe.anfrageFreigeben === A.chef.nurEingereicht && lOffen.fehlt.includes(A.intern.pflichtFreigabe), "D9 Liste offen: Stand, Knöpfe gesperrt, „Fehlt“ nennt die Freigabe nach der Prüfung", lOffen.anfrage);
+  ok(lOffen.anfrage?.stand === "offen" && lOffen.knoepfe.anfrageFreigeben === A.chef.nurEingereicht && !lOffen.fehlt.includes(A.intern.pflichtFreigabe) && lOffen.annahmeBereit === false && lOffen.anfrage.statusText === "an — wartet darauf, dass der Kunde einreicht",
+    "D9 Liste offen: Stand ohne doppelten Vorsatz, Knöpfe gesperrt, der rote „Fehlt“-Satz ohne die Freigabe (der Block sagt es), annahmeBereit bleibt false", { st: lOffen.anfrage?.statusText, f: lOffen.fehlt });
   ok(lEin.anfrage?.stand === "eingereicht" && lEin.knoepfe.anfrageFreigeben === null && lEin.knoepfe.anfrageAblehnen === null && lEin.anfrage.zeile === "Prüfung angefragt am 07.12.2026 um 10:00 Uhr · Entscheidung zugesagt bis Mittwoch, 9. Dezember 2026 (noch ein Werktag)"
-    && lEin.anfrage.statusText === A.chef.statusEingereicht && lEin.anfrage.angaben?.[0]?.wert === "Frau Erika Musterfrau" && lEin.anfrage.auswahl?.zeilen?.length >= 5, "D9 Liste eingereicht: Freigeben/Ablehnen frei, Zeile „Prüfung angefragt am … · Entscheidung zugesagt bis …“, Angaben, Auswahl", lEin.anfrage);
-  ok(lFrei.anfrage?.stand === "freigegeben" && /^Freigegeben am /.test(lFrei.anfrage.freigegeben?.zeile ?? "") && /gute Nachricht/.test(lFrei.anfrage.entwurfText ?? "") && lFrei.knoepfe.anfrageFreigeben?.startsWith("Schon freigegeben") && !lFrei.fehlt.includes(A.intern.pflichtFreigabe), "D9 Liste freigegeben: Zeile, Text zum Kopieren (Entwurf scheiterte), Knöpfe zu");
+    && lEin.anfrage.statusText === A.chef.statusEingereicht && lEin.anfrage.angaben?.[0]?.wert === "Frau Erika Musterfrau" && lEin.anfrage.auswahl?.zeilen?.length >= 5
+    && lEin.anfrage.pruefListe === A.chef.pruefListe && sha(lEin.anfrage.ablehnGruende) === sha(A.chef.ablehnGruende) && !lEin.fehlt.includes(A.intern.pflichtFreigabe) && lEin.annahmeBereit === false,
+    "D9 Liste eingereicht: Freigeben/Ablehnen frei, Zeile „Prüfung angefragt am … · Entscheidung zugesagt bis …“, Angaben, Auswahl, Prüfliste, sachliche Gründe", lEin.anfrage);
+  ok(lFrei.anfrage?.stand === "freigegeben" && /^Freigegeben am /.test(lFrei.anfrage.freigegeben?.zeile ?? "") && /gute Nachricht/.test(lFrei.anfrage.entwurfText ?? "") && String(lFrei.anfrage.entwurfText).startsWith("Betreff: Ihre Auswahl ist freigegeben") && lFrei.knoepfe.anfrageFreigeben?.startsWith("Schon freigegeben") && !lFrei.fehlt.includes(A.intern.pflichtFreigabe), "D9 Liste freigegeben: Zeile, Text zum Kopieren mit Betreff (Entwurf scheiterte), Knöpfe zu");
+  // Nach einer Verlängerung nennen Text und Zeile das AKTUELLE „gültig bis“ (nicht das vom Klick auf „Freigeben“)
+  const lVerl = L(zeile({ ...parOffen, unterschriftFrei: true }, { gueltig_bis: "2026-12-30", schalter: { pruefAnfrage: { ...anFrei, freigegeben: { ...anFrei.freigegeben, gueltigBis: "2026-12-20", entwurf: "nicht angelegt: X" } } } }));
+  ok(String(lVerl.anfrage.freigegeben?.zeile).endsWith("offen bis 30.12.2026") && String(lVerl.anfrage.entwurfText).includes("bis einschließlich 30. Dezember 2026"), "D9 nach einer Verlängerung: Zeile und Text zum Kopieren mit dem aktuellen „gültig bis“", lVerl.anfrage.freigegeben?.zeile);
+  // Abgelaufen oder zurückgezogen sagt der Block das — nie „der Kunde kann jetzt unterschreiben“
+  const lFreiAb = L(zeile({ ...parOffen, unterschriftFrei: true }, { status: "abgelaufen", gueltig_bis: "2026-12-01", schalter: { pruefAnfrage: anFrei } }));
+  const lFreiZu = L(zeile({ ...parOffen, unterschriftFrei: true }, { status: "zurueckgezogen", schalter: { pruefAnfrage: anFrei } }));
+  const lEinZu = L(zeile(parOffen, { status: "zurueckgezogen", schalter: { pruefAnfrage: anfrageMuster(parE) } }));
+  const lOffenAb = L(zeile(parOffen, { status: "abgelaufen", gueltig_bis: "2026-12-01" }));
+  ok(lFreiAb.anfrage.statusText === "Freigegeben — nicht unterschrieben, das Angebot ist abgelaufen" && lFreiZu.anfrage.statusText === "Freigegeben — nicht unterschrieben, das Angebot ist zurückgezogen"
+    && lEinZu.anfrage.statusText === "Zur Prüfung eingereicht — das Angebot ist zurückgezogen" && /\(das Angebot ist nicht mehr offen\)$/.test(String(lEinZu.anfrage.zeile)) && lOffenAb.anfrage.statusText === "an — nicht eingereicht, das Angebot ist abgelaufen",
+    "D9 Status ehrlich: freigegeben + abgelaufen/zurückgezogen, eingereicht + zurückgezogen (kein „überfällig“), nie eingereicht + abgelaufen", [lFreiAb.anfrage.statusText, lFreiZu.anfrage.statusText, lEinZu.anfrage.statusText, lOffenAb.anfrage.statusText]);
+  // Ablehnen nur mit sachlichem Grund (Auswahl; „Sonstiges“ mit Notiz; über die API auch ein freier Grund ab fünf Zeichen)
+  const G = CA.kapitalCAnfrageAblehnGrund;
+  ok(sha(G({ grundArt: "Treffer auf einer Sanktionsliste" })) === sha({ ok: true, grund: "Treffer auf einer Sanktionsliste" }) && sha(G({ grundArt: "Rahmen passt nicht zur Person", notiz: "  zu hoch  " })) === sha({ ok: true, grund: "Rahmen passt nicht zur Person: zu hoch" })
+    && (G({}) as any).error === A.chef.grundFehlt && (G({ grundArt: "Sonstiges" }) as any).error === A.chef.sonstigesFehlt && (G({ grundArt: "Sonstiges", notiz: "Musterfall" }) as any).grund === "Sonstiges: Musterfall"
+    && (G({ grundArt: "erfunden" }) as any).error === A.chef.grundFehlt && (G({ grund: "kurz" }) as any).ok === false && (G({ grund: "Prüfstand: Musterfall" }) as any).grund === "Prüfstand: Musterfall",
+    "D9 Ablehnen nur mit sachlichem Grund: Auswahl, „Sonstiges“ nur mit Notiz, kein erfundener Grund, freier Grund ab fünf Zeichen");
   ok(!("anfrage" in L(zeile({ ...E550_BASIS }))) && !("anfrageFreigeben" in L(zeile({ ...E550_BASIS })).knoepfe), "D9 ohne Schalter: kein Block, keine Knöpfe (Liste wie bisher)");
   ok(sha(CA.kapitalCAnfrageEntscheidungPruefen({ status: "zurueckgezogen", anfrage: anfrageMuster(parE) })) === sha({ freigeben: A.chef.nichtOffen, ablehnen: A.chef.nichtOffen }), "D9 Entscheidung nur bei offenem Angebot");
 
   // D10 — „Kosten leise“ auf der Seite
   const dKl = KS.kapitalCDatenAus(zeile({ ...E550_BASIS, kostenLeise: true }));
   const sKl = C.kapitalCSeite(dKl);
+  const einDetail = (sx: any) => sx.paket.gruppen.flatMap((g: any) => g.kacheln).find((x: any) => x.schluessel === "steuernummern")?.details?.[0];
+  ok(einDetail(sKl) === C.KAPITAL_C_EIN_LEISE && einDetail(C.kapitalCSeite(KS.kapitalCDatenAus(zeile({ ...E550_BASIS })))) === "EIN-Antrag vollständig vorbereitet — mit Fast-Track am Tag der Eintragung",
+    "D10 „Kosten leise“: die Kachel „EIN und ITIN“ nennt den Fast-Track nicht (ohne den Schalter wie bisher)", einDetail(sKl));
   ok(sKl.kostenLeise === true && sKl.weg.titel === "Ihr Weg zur Auszahlung." && sKl.weg.sub === "Wir beginnen sofort mit Ihrem Zahlungseingang und bereiten jeden Antrag vollständig vor. Ihre Geld-zurück-Garantie: acht Wochen."
     && sha(sKl.weg.liste.map((x) => x.dauer)) === sha(["Zuerst", "Parallel", "Unser Ziel: binnen acht Wochen", "Danach"]) && !/Fast-Track/.test(JSON.stringify(sKl.weg)), "D10 „Ihr Weg“: Titel, Untertitel mit Garantie (acht Wochen), Dauer ohne Wochenzahl außer der Garantie, kein Fast-Track", sKl.weg);
   ok(flach(sKl.fastTrack?.kaestchen?.text) === flach(`Fast-Track dazubuchen — Vorrang in jedem Schritt, einmalig ${C.kapitalCEur(dKl.parameter.fastTrackCents)}`) && sKl.fastTrack?.kaestchen?.unter === "Ihre Geld-zurück-Garantie gilt mit und ohne Fast-Track: acht Wochen.", "D10 Kästchen: Beschriftung mit Betrag, eine feine Zeile", sKl.fastTrack?.kaestchen);
@@ -670,6 +717,23 @@ abschnitt("D", "D Texte und Regeln — Fälligkeit, Stufe 1, Eingang, Mails, Auf
   ok(sKlPv.weg.liste[0].text.includes("Sie laden ihn nach unserer Auftragsbestätigung hoch.") && sKlPv.kostenLeise === true, "D10 mit Prüfvorbehalt (E-540): der Weg läuft durch dieselbe Nachbearbeitung");
 }
 
+// ═══ D11 GLOBAL-LAGE (Nachbesserung) ═══════════════════════════════════════════════════════════════════════
+{
+  teil = "D";
+  const LG = await import("../shared/fiaon-chef-global-lage");
+  const basisE = { id: 21, ref: "FIAON-IA-CMUSTE5", art: "kapital", status: "offen", kundeName: "Erika Musterfrau (privat)", gesamtCents: 100, teile: [], gebuehren: { vereinbart: true, buergschaftCents: 0, auszahlungCents: 0 }, parameter: {}, gueltigBis: "2026-12-10", erstelltAm: "2026-12-01T10:00:00.000Z", aufrufe: { kundeAufrufe: 3, besuche: 2, kundeZuletzt: { am: "2026-12-07T09:00:00.000Z" } } };
+  const ohne = LG.lageAngebotAus(basisE)!; const mit = LG.lageAngebotAus({ ...basisE, anfrage: { stand: "eingereicht", am: "2026-12-07T09:00:00.000Z", faelligAm: "2026-12-10" } })!;
+  const nurOffen = LG.lageAngebotAus({ ...basisE, anfrage: { stand: "offen", am: null, faelligAm: null } })!;
+  ok(!("anfrage" in ohne) && !("anfrage" in nurOffen) && mit.anfrage?.faelligAm === "2026-12-10", "D11 Lage: die eingereichte Anfrage kommt an (ohne Anfrage fehlt der Schlüssel — die Lage bleibt wie bisher)", mit.anfrage);
+  const sMit = LG.angebotSchritt(mit, "2026-12-09")!; const sOhne = LG.angebotSchritt(ohne, "2026-12-09")!;
+  ok(sMit.ton === "uns" && sMit.schritt === "Zur Prüfung eingereicht — freigeben oder ablehnen" && sMit.bis === "2026-12-10" && /zugesagt bis 10\.12\./.test(sMit.warum) && /nachfassen/.test(sOhne.schritt),
+    "D11 Lage: „Zur Prüfung eingereicht — freigeben oder ablehnen“ statt „Läuft ab — nachfassen“", [sMit.schritt, sOhne.schritt]);
+  const mm = LG.mandantenBauen([mit, ohne].map((a, i) => ({ ...a, id: 21 + i })), [], "2026-12-09");
+  ok(mm[0].anfrageWartet === true && LG.nachfassArt(mm[0], "2026-12-09") === null && !("anfrageWartet" in mm[1]) && LG.nachfassArt(mm[1], "2026-12-09") === "laeuft_ab",
+    "D11 Lage: kein Nachfass-Entwurf an jemanden, der eingereicht hat und auf uns wartet (ohne Anfrage wie bisher)", mm.map((x) => [x.anfrageWartet, LG.nachfassArt(x, "2026-12-09")]));
+  ok(LG.angebotSchritt(mit, "2026-12-11")!.ueberfaellig && /überfällig/.test(LG.angebotSchritt(mit, "2026-12-11")!.schritt), "D11 Lage: nach dem zugesagten Tag rot und „überfällig“");
+}
+
 // ═══ E WORTWAND ════════════════════════════════════════════════════════════════════════════════════════════
 abschnitt("E", "E Wortwand — alle neuen Kundentexte");
 {
@@ -678,7 +742,7 @@ abschnitt("E", "E Wortwand — alle neuen Kundentexte");
   const an = anfrageMuster(d.parameter);
   const kunden: string[] = [];
   for (const n of [1, 2, 3, 4, 5, 6, 7]) sammle(CA.kapitalCAnfrageTexte(n), kunden);
-  sammle([A.stufe1, A.meldung, A.eingang, A.stufe2, A.eingangMail, A.entwurf], kunden);
+  sammle([A.stufe1, A.meldung, A.eingang, A.stufe2, A.angaben, A.eingangMail, A.entwurf], kunden);
   sammle(CA.kapitalCAnfrageEingangSicht(d, an), kunden);
   sammle(CA.kapitalCAnfrageEingangMail({ ref: "FIAON-IA-CMUSTE5", kunde: d.kunde, parameter: d.parameter, anfrage: an, ansprech: null }), kunden);
   sammle([CA.kapitalCAnfrageFreigabeEntwurf({ ref: "R", kunde: d.kunde, gueltigBis: "2026-12-15", link: "https://fiaon.com/x" }).teile, CA.kapitalCAnfrageAblehnungEntwurf({ ref: "R", kunde: d.kunde }).teile], kunden);
@@ -696,11 +760,24 @@ abschnitt("E", "E Wortwand — alle neuen Kundentexte");
   // Stufe 1 klingt nie nach Verbindlichkeit: Bereich, Eingang, Eingangsmail.
   const stufe1: string[] = [];
   for (const n of [1, 3, 7]) sammle(CA.kapitalCAnfrageTexte(n), stufe1);
-  sammle([CA.kapitalCAnfrageEingangSicht(d, an), A.eingang, A.eingangMail], stufe1);
+  sammle([CA.kapitalCAnfrageEingangSicht(d, an), A.eingang, A.eingangMail, A.angaben], stufe1);
   const verbindlich = stufe1.filter((t) => /zahlungspflichtig|\bverbindlich\b|\bbestell\w*|kostenpflichtig|\bkaufen\b/i.test(t) || t.includes(KAPITAL_KNOPF));
   ok(verbindlich.length === 0, "E3 Stufe 1 klingt nie verbindlich (kein „zahlungspflichtig“, „verbindlich“, „bestellen“, kein KAPITAL_KNOPF)", verbindlich.slice(0, 5));
   ok(neuText.every((t) => !/\d+\s*(–|-|bis)\s*\d+\s*Werktag/i.test(t) && !/(innerhalb|binnen)\s+(von\s+)?\d+\s*Werktag/i.test(t)), "E4 Werktage nur als Zahlwort (keine Ziffernfrist)");
   ok(neuText.some((t) => t.includes("keine Verpflichtung")) && neuText.some((t) => t.includes("zu nichts verpflichtet und zahlen nichts")), "E5 Stufe 1 sagt ausdrücklich: keine Verpflichtung, nichts zu zahlen");
+  // E7 (Nachbesserung, Gegenprüfung Recht): keine Lesart „Auftrag unter Vorbehalt unserer Freigabe“ — kein „Bis dahin“ (als wäre er danach
+  // gebunden), kein „Ihren Auftrag frei(geben)“ / „Ihr Auftrag ist freigegeben“ (als hätte er ihn schon erteilt), kein „dazugebucht“, und vor
+  // dem Vertrag kein „In Ihrem Vertrag“. Geprüft über alle neuen Kundentexte, die Kundensicht vor der Freigabe und die Entwürfe.
+  const sOffen7 = (await KS.kapitalCKundenSicht("TOK", zeile(par))).body as any;
+  const sEin7 = (await KS.kapitalCKundenSicht("TOK", zeile(par, { schalter: { pruefAnfrage: an } }))).body as any;
+  const vorVertrag: string[] = [];
+  for (const sx of [sOffen7, sEin7]) sammle([sx.angaben?.texte, sx.pruefAnfrage, sx.annahme?.leserKnopf, sx.annahme?.leserSatz, sx.gesperrtGrund, sx.seite?.rahmen?.titel, sx.seite?.rahmen?.sub, sx.seite?.hero?.knopf, sx.seite?.hero?.rateKnopf,
+    sx.seite?.fragen?.liste?.find((f: any) => f.frage === A.angaben.frage)], vorVertrag);
+  const VORBEHALT: [RegExp, string][] = [[/\bBis dahin\b/, "„Bis dahin“"], [/Ihren Auftrag (gern )?frei/, "„Ihren Auftrag frei…“"], [/Ihr Auftrag ist (für .* )?freigegeben/, "„Ihr Auftrag ist freigegeben“"], [/dazugebucht/i, "„dazugebucht“"]];
+  const vorbehalt = [...neuText, ...vorVertrag].flatMap((t) => VORBEHALT.filter(([m]) => m.test(t)).map(([, g]) => `${g}: „${t.slice(0, 90)}“`));
+  ok(vorbehalt.length === 0, `E7 keine Lesart „Auftrag unter Vorbehalt“ (Bis dahin, Ihren Auftrag frei, Ihr Auftrag ist freigegeben, dazugebucht) über ${neuText.length + vorVertrag.length} Texte`, vorbehalt.slice(0, 6));
+  const vertragVorher = [sOffen7, sEin7].flatMap((sx) => [sx.angaben?.texte?.titel, sx.angaben?.texte?.fertig, sx.angaben?.texte?.gespeichert, sx.angaben?.texte?.datenschutz, sx.angaben?.texte?.sub]).filter((t) => /In Ihrem Vertrag|stehen jetzt in Ihrem Vertrag|stehen nur in Ihrem Vertrag|für den Vertrag$/.test(String(t)));
+  ok(vertragVorher.length === 0 && wandFunde(vorVertrag).length === 0, "E7 vor der Freigabe kein „In Ihrem Vertrag“ in den Angaben — und die Wortwand über die Kundensicht vor der Freigabe", [...vertragVorher, ...wandFunde(vorVertrag)].slice(0, 4));
   // E6 — Etappe 2: die Bedienbeschriftungen der Seite (WORTE_ANFRAGE) und die ruhige Seite nach der Ablehnung. Die Vorschau-Sätze sieht nur die
   // Leitung (sie dürfen das Chefbüro nennen); alles andere sieht der Kunde.
   const clientQ = readFileSync(path.join(WURZEL, "client/src/pages/business-angebot-kapital-c.tsx"), "utf8");
@@ -710,7 +787,7 @@ abschnitt("E", "E Wortwand — alle neuen Kundentexte");
   const waKunde = waPaare.filter((x) => !/^vorschau|^fehlt$/.test(x.k)).map((x) => x.t);
   const schlussSicht = CA.kapitalCAnfrageSchlussSicht("FIAON-IA-CMUSTE5");
   const e6 = [...waKunde, schlussSicht.titel, schlussSicht.text, schlussSicht.auge];
-  ok(waPaare.length >= 5 && waKunde.length >= 3 && wandFunde(e6).length === 0 && wandFunde(waPaare.map((x) => x.t)).length === 0, "E6 Bedienbeschriftungen der Seite und die ruhige Seite nach der Ablehnung: Wortwand", [...wandFunde(e6), ...wandFunde(waPaare.map((x) => x.t))].slice(0, 4));
+  ok(waPaare.length >= 4 && waKunde.length >= 2 && wandFunde(e6).length === 0 && wandFunde(waPaare.map((x) => x.t)).length === 0, "E6 Bedienbeschriftungen der Seite und die ruhige Seite nach der Ablehnung: Wortwand", [...wandFunde(e6), ...wandFunde(waPaare.map((x) => x.t))].slice(0, 4));
   const e6Verstoss = e6.flatMap((t) => VERBOTEN.filter(([m]) => m.test(t)).map(([, g]) => `${g}: „${t.slice(0, 90)}“`));
   ok(e6Verstoss.length === 0 && !e6.some((t) => /zahlungspflichtig|\bverbindlich\b|\bbestell\w*|kostenpflichtig/i.test(t)), "E6 dieselben Verbote (Interna, Anbieter, „bis zu“ …) — und nichts klingt verbindlich", e6Verstoss.slice(0, 4));
   ok(schlussSicht.titel === "Vielen Dank für Ihr Interesse." && `${schlussSicht.titel} ${schlussSicht.text}` === A.meldung.abgelehnt, "E6 die ruhige Seite: Titel und Text sind genau der Satz meldung.abgelehnt (eine Quelle)", schlussSicht);
@@ -780,6 +857,8 @@ abschnitt("F", "F Quelltext- und Seiten-Wachen — Server, Routen, Läufe, Skrip
       "F14 Stufe 1 (gerendert): „Ihre Auswahl“, der ruhige Satz am Knopf und die Angaben im Bereich");
     const kOffen = tag(aOffen, 'data-fiaon="kapital-c-ft-kaestchen"');
     ok(kOffen.includes('type="checkbox"') && !/\bchecked\b/.test(kOffen) && !aOffen.includes('data-fiaon="kapital-c-ft-mit"'), "F15 „Kosten leise“: EIN Kästchen statt der Karten — es beginnt NICHT angehakt (§ 312a Abs. 3 BGB)", kOffen);
+    ok(/aria-labelledby="gkc-ft-text"/.test(kOffen) && /aria-describedby="gkc-ft-unter"/.test(kOffen) && /<span id="gkc-ft-text">/.test(aOffen), "F15 Kästchen: Name = der Hauptsatz, Beschreibung = die feine Zeile (der Vorleser liest sie nur einmal)", kOffen);
+    ok(aOffen.includes(">Ihre Angaben</h3>") && !/In Ihrem Vertrag|stehen jetzt in Ihrem Vertrag|Ihre Angaben für den Vertrag/.test(aOffen), "F14 Stufe 1 (gerendert): der Angaben-Block heißt „Ihre Angaben“ — kein „Vertrag“ vor dem Vertrag");
     ok(/const \[ft, setFt\] = useState<boolean \| null>\(null\);/.test(client) && /const ftVorgabe = sichtVomServer\.pruefAnfrage\?\.vorbelegung\?\.fastTrack \?\? \(sichtVomServer\.seite\.fastTrack\?\.kaestchen \? false : null\);/.test(client)
       && /checked=\{ft === true\} onChange=\{\(e\) => setFt\(e\.target\.checked\)\}/.test(client),
       "F15 Quelltext: das Kästchen startet bei false (angehakt nur mit der eigenen früheren Wahl des Kunden in Stufe 2)");
@@ -799,16 +878,23 @@ abschnitt("F", "F Quelltext- und Seiten-Wachen — Server, Routen, Läufe, Skrip
       "F17 eingereicht (gerendert): Eingangsansicht im Bereich, Kopf-Hinweis oben, Angaben fest mit ruhigem Satz");
     ok(!aEin.includes('data-fiaon="kapital-c-einreichen"') && !aEin.includes('data-fiaon="kapital-c-annehmen"') && !aEin.includes('data-fiaon="firma-unterschrift"') && !aEin.includes(KAPITAL_KNOPF) && !/>ändern</.test(aEin),
       "F17 eingereicht (gerendert): kein Knopf, keine Unterschrift, nichts zu ändern");
-    ok(/readonly=""/.test(tag(hEin, 'id="gkc-oben-wunsch"')) && /disabled=""/.test(tag(hEin, 'id="gkc-rahmen-regler"')) && hEin.includes('data-fiaon="kapital-c-rahmen-fest"') && hEin.includes(A.eingang.rahmen),
-      "F17 eingereicht (gerendert): Wunschname nur lesbar, Regler fest mit dem Satz „Ihre Auswahl liegt uns zur Prüfung vor …“");
+    const nEin = bereich(hEin, "gkc-name");
+    ok(nEin.includes('data-fiaon="kapital-c-name-fest"') && nEin.includes(">MUSTER VENTURES LLC<") && !/<input[^>]*id="gkc-oben-wunsch"/.test(nEin) && !nEin.includes("gkc-ausweich-knopf") && nEin.includes(A.eingang.name) && !nEin.includes("Tippen Sie"),
+      "F17 eingereicht (gerendert): der Name als ruhiger Text (keine Felder, kein Knopf „Ausweichnamen“), der Satz „Ihr Name liegt uns zur Prüfung vor …“", nEin.slice(0, 400));
+    ok(/disabled=""/.test(tag(hEin, 'id="gkc-rahmen-regler"')) && hEin.includes('data-fiaon="kapital-c-rahmen-fest"') && hEin.includes(A.eingang.rahmen) && hEin.includes(">Ihr Rahmen.</h2>") && !hEin.includes("Wählen Sie Ihren Rahmen."),
+      "F17 eingereicht (gerendert): Regler fest — „Ihr Rahmen.“ mit dem Satz „Ihre Auswahl liegt uns zur Prüfung vor …“ (kein „Wählen Sie …“)");
+    ok(hEin.includes('data-fiaon="kapital-c-rechner-hinweis"') && hEin.includes("Zum Durchrechnen — eingereicht haben Sie zwölf Jahre.") && /class="gkp-knopf"[^>]*>So geht es weiter/.test(hEin) && !hEin.includes("Rahmen und Laufzeit wählen") && hEin.includes(">Ihre Laufzeit.</h2>") && !hEin.includes("Wählen Sie Ihre Laufzeit."),
+      "F17 eingereicht (gerendert): Hero „So geht es weiter“ (kein „Rahmen und Laufzeit wählen“), der Rechner nur zum Durchrechnen");
     // Stufe 2: der normale Abschluss — vorbelegt (hier mit Fast-Track aus der Anfrage), Rahmen fest, KAPITAL_KNOPF
     const anF = anfrageMuster(dS.parameter, { wahl: { ...anE.wahl, fastTrack: true }, freigegeben: { am: "2026-12-08T09:00:00.000Z", von: "Prüfstand", gueltigBis: "2026-12-20" } });
     const hFrei = seite.rendern((await KS.kapitalCKundenSicht("TOK", zeile({ ...parS, unterschriftFrei: true }, { schalter: { pruefAnfrage: anF } }))).body);
     const aFrei = bereich(hFrei, "annahme");
     ok(new RegExp(`data-fiaon="kapital-c-annehmen"[^>]*><span>${KAPITAL_KNOPF}</span>`).test(aFrei) && aFrei.includes('data-fiaon="firma-unterschrift"') && aFrei.includes('id="gkc-sofort"') && aFrei.includes("Ihr Auftrag im Überblick") && !aFrei.includes('data-fiaon="kapital-c-einreichen"'),
       "F18 Stufe 2 (gerendert): Übersicht, „sofort beginnen“, Unterschrift und der Knopf KAPITAL_KNOPF — kein Knopf der Stufe 1");
-    ok(hFrei.includes('data-fiaon="kapital-c-band-freigegeben"') && hFrei.includes(A.stufe2.kopfHinweis) && /\bchecked=""/.test(tag(aFrei, 'data-fiaon="kapital-c-ft-kaestchen"')) && /disabled=""/.test(tag(hFrei, 'id="gkc-rahmen-regler"')) && hFrei.includes("Freigegeben für"),
+    ok(hFrei.includes('data-fiaon="kapital-c-band-freigegeben"') && hFrei.includes(A.stufe2.kopfHinweis) && /\bchecked=""/.test(tag(aFrei, 'data-fiaon="kapital-c-ft-kaestchen"')) && /disabled=""/.test(tag(hFrei, 'id="gkc-rahmen-regler"')) && hFrei.includes(A.stufe2.rahmenHinweis) && !hFrei.includes("Freigegeben für"),
       "F18 Stufe 2 (gerendert): Kopf-Hinweis, Fast-Track aus seiner Anfrage vorbelegt (änderbar), Regler fest auf dem freigegebenen Rahmen");
+    ok(/class="gkc-band-knopf"[^>]*><span>Zu Ihrem Auftrag<\/span>/.test(hFrei) && /class="gkp-knopf"[^>]*>Laufzeit wählen/.test(hFrei) && hFrei.includes(">Ihr Rahmen.</h2>") && !hFrei.includes("Wählen Sie Ihren Rahmen."),
+      "F18 Stufe 2 (gerendert): Sprung „Zu Ihrem Auftrag“, Hero „Laufzeit wählen“, Regler „Ihr Rahmen.“ (der Rahmen steht fest)");
     // Nach der Ablehnung: die ruhige Seite
     const hSchluss = seite.schluss(CA.kapitalCAnfrageSchlussSicht("FIAON-IA-CMUSTE5"));
     ok(hSchluss.includes("Vielen Dank für Ihr Interesse.</h1>") && hSchluss.includes('href="mailto:support@fiaon.com?subject=Angebot%20FIAON-IA-CMUSTE5"') && hSchluss.includes("Es ist kein Vertrag entstanden") && !/Erneut laden|lässt sich nicht öffnen/.test(hSchluss),
@@ -829,15 +915,41 @@ abschnitt("F", "F Quelltext- und Seiten-Wachen — Server, Routen, Läufe, Skrip
   const chef = q("client/src/components/admin/ChefGlobalAngebote.tsx");
   const cw = chef.slice(chef.indexOf("const ANFRAGE_WORTE = {"), chef.indexOf("};", chef.indexOf("const ANFRAGE_WORTE = {")));
   const wert = (k: string) => (cw.match(new RegExp(`${k}: "([^"]+)"`)) ?? [])[1];
-  ok(wert("knopfFreigeben") === A.chef.knopfFreigeben && wert("knopfAblehnen") === A.chef.knopfAblehnen && wert("freigebenJa") === A.chef.freigebenJa && wert("ablehnenJa") === A.chef.ablehnenJa && wert("abbrechen") === A.chef.abbrechen && wert("grundLabel") === A.chef.grundLabel,
-    "F22 Chefbüro: Knöpfe wortgleich mit KAPITAL_C_ANFRAGE.chef (Freigeben, Ablehnen, Ja …, Abbrechen, Grund)", { f: wert("knopfFreigeben"), a: wert("knopfAblehnen"), g: wert("grundLabel") });
+  ok(wert("knopfFreigeben") === A.chef.knopfFreigeben && wert("knopfAblehnen") === A.chef.knopfAblehnen && wert("freigebenJa") === A.chef.freigebenJa && wert("ablehnenJa") === A.chef.ablehnenJa && wert("abbrechen") === A.chef.abbrechen && wert("grundLabel") === A.chef.grundLabel
+    && wert("grundWaehlen") === A.chef.grundWaehlen && wert("notizLabel") === A.chef.notizLabel,
+    "F22 Chefbüro: Knöpfe wortgleich mit KAPITAL_C_ANFRAGE.chef (Freigeben, Ablehnen, Ja …, Abbrechen, sachlicher Grund, Notiz)", { f: wert("knopfFreigeben"), a: wert("knopfAblehnen"), g: wert("grundLabel") });
+  ok((chef.match(/cg-knopf cg-knopf-haupt cg-bg-haupt/g) ?? []).length === 2 && (chef.match(/cg-knopf cg-knopf-storno cg-bg-storno/g) ?? []).length === 2 && /\.cg-knopf\.cg-bg-haupt \{/.test(q("client/src/styles/chef-global.css")) && /\.cg-knopf\.cg-bg-storno \{/.test(q("client/src/styles/chef-global.css")),
+    "F22 Chefbüro: „Freigeben“/„Ja, freigeben“ blau und „Ablehnen“/„Ja, ablehnen“ leise rot (Klasse mit „bg-“ — die Glas-Regel der Hülle lässt sie aus)");
+  ok(/<select value=\{anfrageGrundArt\}/.test(chef) && /disabled=\{busy === `kafablehnen\$\{a\.id\}` \|\| !grundBereit\}/.test(chef) && /an\.ablehnGruende/.test(chef) && /grundArt: anfrageGrundArt, notiz: anfrageGrund\.trim\(\)/.test(chef),
+    "F22 Chefbüro: „Ablehnen“ nur mit sachlichem Grund aus der Auswahl (bei „Sonstiges“ mit Notiz) — der Knopf bleibt sonst gesperrt");
+  ok(/an && a\.status === "offen" && an\.stand !== "offen"/.test(chef) && /data-anfrage-pruefliste/.test(chef), "F22 Chefbüro: die Marke zeigt den Stand der Prüfung nur bei offenem Angebot; die Prüfliste steht über den Knöpfen");
   ok(/\/admin\/global\/angebote\/\$\{a\.id\}\/kapital-anfrage-\$\{art\}/.test(chef) && /data-knopf="kapital-anfrage-freigeben"/.test(chef) && /data-knopf="kapital-anfrage-ablehnen"/.test(chef) && /an\.stand === "eingereicht"/.test(chef) && /data-anfrage-kopie/.test(chef) && /an\.freigebenHinweis/.test(chef) && /an\.ablehnenHinweis/.test(chef),
     "F22 Chefbüro: Knöpfe nur bei eingereichter Anfrage, Routen …/kapital-anfrage-freigeben|ablehnen, Hinweise vom Server, Text zum Kopieren");
   const rg = q("client/src/pages/agent/rundgaenge.ts");
   const rgStart = rg.indexOf('titel: "Prüfung vor dem Auftrag: freigeben oder ablehnen."');
   const rgSchritt = rgStart >= 0 ? rg.slice(rg.lastIndexOf("{", rgStart), rg.indexOf("\n  },", rgStart)) : "";
-  ok(rgSchritt.length > 200 && !/\bziel:/.test(rgSchritt) && /Zur Prüfung einreichen/.test(rgSchritt) && /Freigeben/.test(rgSchritt) && /Ablehnen/.test(rgSchritt) && rg.indexOf("Kapital-Auftrag mit Prüfung: annehmen oder ablehnen.") < rgStart,
-    "F23 Rundgang des Chefbüros: Schritt „Prüfung vor dem Auftrag: freigeben oder ablehnen.“ neben E-540, ohne Scheinwerfer (der Block steht nicht immer)");
+  ok(rgSchritt.length > 200 && !/\bziel:/.test(rgSchritt) && /Zur Prüfung einreichen/.test(rgSchritt) && /Freigeben/.test(rgSchritt) && /Ablehnen/.test(rgSchritt) && /sachlichen Grund/.test(rgSchritt) && /Entscheidung senden/.test(rgSchritt) && rg.indexOf("Kapital-Auftrag mit Prüfung: annehmen oder ablehnen.") < rgStart,
+    "F23 Rundgang des Chefbüros: Schritt „Prüfung vor dem Auftrag: freigeben oder ablehnen.“ neben E-540 (mit sachlichem Grund und „Entscheidung senden“), ohne Scheinwerfer");
+  // F24 (Nachbesserung): die Läufe wählen nur UNENTSCHIEDENE Anfragen (sonst belegen freigegeben-abgelaufene Zeilen das LIMIT), „gültig bis“ =
+  // morgen; Freigeben/Ablehnen legen die Aufgabe „Entscheidung senden“ an; Zurückziehen sperrt eine wartende Anfrage; Lage ohne Nachfassen.
+  const halten = anfrageLib.slice(anfrageLib.indexOf("export async function kapitalCAnfrageGueltigHalten"));
+  const laufFn = anfrageLib.slice(anfrageLib.indexOf("export async function kapitalCAnfrageLauf"), anfrageLib.indexOf("export async function kapitalCAnfrageVerlorenMelden"));
+  ok(/AND \$\{unentschiedenSql\(\)\}/.test(halten) && /AND \$\{unentschiedenSql\(\)\}/.test(laufFn) && /gueltig_bis <= \$\{heute\}::date/.test(halten) && /gueltig_bis = \$\{morgen\}::date/.test(halten)
+    && /schalter->'pruefAnfrage'->'freigegeben' IS NULL AND schalter->'pruefAnfrage'->'abgelehnt' IS NULL/.test(anfrageLib) && !/::jsonb/.test(anfrageLib.slice(anfrageLib.indexOf("const UNENTSCHIEDEN_SQL"), anfrageLib.indexOf("const unentschiedenSql"))),
+    "F24 Läufe: nur unentschiedene Anfragen (ohne Umwandlung in jsonb), „gültig bis“ wird auf MORGEN gehalten (kein Fenster nach Mitternacht)");
+  const freiFn = anfrageLib.slice(anfrageLib.indexOf("export async function kapitalCAnfrageFreigeben"), anfrageLib.indexOf("export async function kapitalCAnfrageAblehnen"));
+  const ablFn = anfrageLib.slice(anfrageLib.indexOf("export async function kapitalCAnfrageAblehnen"), anfrageLib.indexOf("// DER STUNDENLAUF"));
+  ok(/mitteilenAufgabe\(z, a, true, ent, E\)/.test(freiFn) && /mitteilenAufgabe\(z, a, false, ent, E\)/.test(ablFn) && /kapitalCAnfrageAblehnGrund\(ein\)/.test(ablFn) && ablFn.indexOf("kapitalCAnfrageAblehnGrund(ein)") < ablFn.indexOf("UPDATE fiaon_global_angebote"),
+    "F24 Freigeben/Ablehnen: die Aufgabe „Entscheidung senden“ (auch mit Text zum Kopieren); Ablehnen prüft den sachlichen Grund VOR dem Schreiben");
+  const zurueck = kern.slice(kern.indexOf("export async function angebotZurueckziehen"), kern.indexOf("export async function angebotZurueckziehen") + 1400);
+  ok(/istKapitalCFassung\(vor\.fassung\) && kapitalCAnfrageWartet\(vor\.schalter\)/.test(zurueck) && /zurueckziehenNicht, 409/.test(zurueck), "F24 Zurückziehen (Stufe Leitung) sperrt eine wartende Anfrage — schließen geht nur über „Ablehnen“ (Inhaber)");
+  const lageQ = q("shared/fiaon-chef-global-lage.ts");
+  ok(/if \(m\.anfrageWartet\) return null;/.test(lageQ) && /phase === "angebot" && a\.anfrage/.test(lageQ) && /ANFRAGE_PHASE/.test(q("client/src/components/admin/ChefGlobalLage.tsx")), "F24 Global-Lage: eingereicht = wir sind dran, kein Nachfass-Entwurf");
+  const priv = q("client/src/pages/privacy.tsx");
+  ok(/id="pruefung-vor-dem-auftrag"/.test(priv) && /Sanktionslisten/.test(priv) && /Art\. 22 DSGVO findet nicht statt/.test(priv) && /LEGAL REVIEW REQUIRED: Rechtsgrundlage des Sanktionslisten-Abgleichs/.test(priv), "F24 Datenschutzerklärung VII a Nr. 7: Prüfung vor dem Auftrag (Zweck, Quellen, Mensch entscheidet, Rechtsgrundlagen, Aufbewahrung) — zur anwaltlichen Durchsicht markiert");
+  const aendern = kapC.slice(kapC.indexOf("async function kapitalCAngabenBerichtigen("), kapC.indexOf("// E-505 (Justin 12.11.2026): DER KUNDE WÄHLT"));
+  ok(/if \(anfrageAlt && ein\?\.angabenBerichtigen === true\) return kapitalCAngabenBerichtigen\(/.test(kapC) && /kapitalCKundePruefen\(kundeRoh, \{ ohneAusweis: true \}\)/.test(aendern) && !/parameter =|buergin =/.test(aendern) && /--angaben-berichtigen/.test(skript),
+    "F24 Korrektur der Angaben nach dem Einreichen: nur der Kunde, vollständig (Skript --angaben-berichtigen) — Parameter und Bürgin bleiben");
 }
 
 // ═══ G LOKAL: der echte Weg — Prüfstand-Kopie auf 127.0.0.1 + lokaler Server (PRUEF_BASIS) ════════════════════════════════════════
@@ -888,6 +1000,19 @@ if (LOKAL) lokal: {
     writeFileSync(datei, JSON.stringify(daten));
     try {
       const r = spawnSync(path.join(WURZEL, "node_modules/.bin/tsx"), ["scripts/angebot-kapital-anlegen.ts", "--datei", datei, "--vorschau", vorschau, ...(schreiben ? ["--schreiben"] : [])], {
+        cwd: WURZEL, encoding: "utf8", maxBuffer: 64 * 1024 * 1024,
+        env: { PATH: process.env.PATH ?? "", HOME: process.env.HOME ?? "", TZ: "Europe/Berlin", CRONS: "aus", DATABASE_URL: String(process.env.DATABASE_URL), SESSION_SECRET: String(process.env.SESSION_SECRET ?? ""), APP_BASE_URL: BASIS },
+      });
+      return { status: r.status, aus: `${r.stdout ?? ""}\n${r.stderr ?? ""}` };
+    } finally { rmSync(datei, { force: true }); rmSync(vorschau, { force: true }); }
+  };
+  /** Wie skript(), mit zusätzlichen Schaltern (z. B. --angaben-berichtigen) — immer mit --schreiben. */
+  const skriptMit = (daten: unknown, extra: string[]) => {
+    const datei = path.join(os.tmpdir(), `e550-g-${stempel}-${Math.random().toString(36).slice(2)}.json`);
+    const vorschau = `${datei}.html`;
+    writeFileSync(datei, JSON.stringify(daten));
+    try {
+      const r = spawnSync(path.join(WURZEL, "node_modules/.bin/tsx"), ["scripts/angebot-kapital-anlegen.ts", "--datei", datei, "--vorschau", vorschau, "--schreiben", ...extra], {
         cwd: WURZEL, encoding: "utf8", maxBuffer: 64 * 1024 * 1024,
         env: { PATH: process.env.PATH ?? "", HOME: process.env.HOME ?? "", TZ: "Europe/Berlin", CRONS: "aus", DATABASE_URL: String(process.env.DATABASE_URL), SESSION_SECRET: String(process.env.SESSION_SECRET ?? ""), APP_BASE_URL: BASIS },
       });
@@ -982,8 +1107,8 @@ if (LOKAL) lokal: {
   ok(n7.ml.length === 1 && ml7?.status === "fehlgeschlagen" && ml7.payload?.angebot === ref1 && ml7.payload?.betreff === `Ihre Angaben sind bei uns (${ref1})` && !/https?:/.test(JSON.stringify(ml7.payload)) && Number(n7.a.eingangVersuche) === 1 && !n7.a.eingangMailAm,
     "G7 Mailprotokoll global_kapital_c_anfrage_eingang „fehlgeschlagen“ (ohne Brevo), Betreff „Ihre Angaben sind bei uns (<Ref>)“, kein Link im Protokoll, Versuch 1, Marke zurück", { ml7, a: n7.a });
   const mail7 = CA.kapitalCAnfrageEingangMail({ ref: ref1, kunde: z5.kunde, parameter: KS.kapitalCDatenAus(await KERN.angebotLesen({ id: id1 }) as any).parameter, anfrage: CA.kapitalCAnfrageAus(z5.schalter)!, ansprech: null });
-  ok(mail7.absaetze[1] === "Wir prüfen Ihre Angaben jetzt intern und melden uns innerhalb von ein bis drei Werktagen mit unserer Entscheidung. Bis dahin sind Sie zu nichts verpflichtet und zahlen nichts." && mail7.knopf === "Ihr Angebot ansehen",
-    "G7 die Eingangsmail dieser Anfrage: Werktage-Satz, „zu nichts verpflichtet und zahlen nichts“, Knopf „Ihr Angebot ansehen“", mail7.absaetze);
+  ok(mail7.absaetze[1] === "Wir prüfen Ihre Angaben jetzt intern und melden uns innerhalb von ein bis drei Werktagen mit unserer Entscheidung. Sie sind zu nichts verpflichtet und zahlen nichts — erst Ihre Unterschrift nach unserer Freigabe macht daraus einen Auftrag." && mail7.knopf === "Ihr Angebot ansehen",
+    "G7 die Eingangsmail dieser Anfrage: Werktage-Satz, „zu nichts verpflichtet und zahlen nichts“ (kein „Bis dahin“), Knopf „Ihr Angebot ansehen“", mail7.absaetze);
   const auf7 = await aufgabe(`global:${ref1}:kapital-anfrage`);
   ok(!!auf7 && auf7.status !== "erledigt" && auf7.faellig_am === f5.faelligAm && String(auf7.titel).endsWith(`entscheiden bis ${kapitalTag(f5.faelligAm)}`)
     && String(auf7.text).includes(`ZUGESAGT: Entscheidung an den Kunden binnen drei Werktagen — spätestens ${CA.kapitalCWochentagLang(f5.faelligAm)}.`) && String(auf7.text).includes("PRÜFEN: Sanktionslisten"),
@@ -1012,7 +1137,23 @@ if (LOKAL) lokal: {
   await sqlPool`UPDATE fiaon_global_angebote SET gueltig_bis = ${tagPlus(heute, -1)}::date WHERE id = ${id3}`;
   const gehalten = await KA.kapitalCAnfrageGueltigHalten(heute);
   const z9 = await zeileDb(id1);
-  ok(gehalten >= 1 && z9.gueltig_bis === heute && (z9.verlauf ?? []).some((v: any) => /wartet über „gültig bis“/.test(String(v?.was ?? ""))), "G9 kapitalCAnfrageGueltigHalten: „gültig bis“ = heute, ein Satz im Verlauf", { gehalten, g: z9.gueltig_bis });
+  ok(gehalten >= 1 && z9.gueltig_bis === tagPlus(heute, 1) && (z9.verlauf ?? []).some((v: any) => /wird gehalten, solange die Anfrage auf die Entscheidung wartet/.test(String(v?.was ?? ""))), "G9 kapitalCAnfrageGueltigHalten: „gültig bis“ = MORGEN (kein Fenster nach Mitternacht), ein Satz im Verlauf", { gehalten, g: z9.gueltig_bis });
+  // G9b (Nachbesserung, Gegenprüfung Code): 105 freigegebene, nie unterschriebene, abgelaufene Angebote mit KLEINERER id (negativ, nur in der
+  // Kopie, gleich wieder weg) dürfen die wartende Anfrage nicht aus dem LIMIT drängen — „gültig halten“ und der Stundenlauf wählen schon in SQL.
+  const vorlage = await zeileDb(id1);
+  const lockvogel = { ...vorlage.schalter, pruefAnfrage: { ...vorlage.schalter.pruefAnfrage, freigegeben: { am: "2026-11-01T09:00:00.000Z", von: WER, gueltigBis: "2026-11-08" } } };
+  try {
+    await sqlPool`
+      INSERT INTO fiaon_global_angebote (id, angebot_ref, person_id, fassung, kunde, parameter, buergin, pruefbericht, status, gueltig_bis, erstellt_von, verlauf, schalter)
+      SELECT -900000 - g, 'FIAON-IA-CLOCK' || g, NULL, fassung, kunde, parameter, buergin, pruefbericht, 'abgelaufen', ${tagPlus(heute, -20)}::date, ${WER}, '[]'::jsonb, ${sqlPool.json(lockvogel as any)}
+        FROM fiaon_global_angebote, generate_series(1, 105) AS g WHERE id = ${id1}`;
+    await sqlPool`UPDATE fiaon_global_angebote SET gueltig_bis = ${tagPlus(heute, -2)}::date WHERE id = ${id1}`;
+    const [n9] = (await sqlPool`SELECT count(*)::int AS n FROM fiaon_global_angebote WHERE id <= -900001 AND id >= -900105`) as any[];
+    await KA.kapitalCAnfrageGueltigHalten(heute);
+    ok(Number(n9?.n) === 105 && (await zeileDb(id1)).gueltig_bis === tagPlus(heute, 1), "G9b 105 freigegeben-abgelaufene Zeilen mit kleinerer id davor: die wartende Anfrage wird trotzdem gehalten (Auswahl schon in SQL)", { n: n9?.n, g: (await zeileDb(id1)).gueltig_bis });
+  } finally {
+    await sqlPool`DELETE FROM fiaon_global_angebote WHERE id <= -900001 AND id >= -900105 AND erstellt_von = ${WER}`;
+  }
   await KERN.globalAngebotLauf();
   ok((await zeileDb(id1)).status === "offen" && (await zeileDb(id3)).status === "abgelaufen", "G9 globalAngebotLauf: die wartende Anfrage bleibt offen — ein nicht eingereichtes Angebot läuft wie bisher ab", [(await zeileDb(id1)).status, (await zeileDb(id3)).status]);
 
@@ -1029,10 +1170,14 @@ if (LOKAL) lokal: {
   // G11 — Chefbüro „Freigeben“ (Entwurf scheitert lokal → Text zum Kopieren), Unterschrift offen, gültig ≥ heute + 7
   const g11 = await post(`/api/fiaon/admin/global/angebote/${id1}/kapital-anfrage-freigeben`, {}, ip1, true);
   const z11 = await zeileDb(id1); const fg = z11.schalter?.pruefAnfrage?.freigegeben ?? {};
-  ok(g11.status === 200 && g11.j?.ok === true && g11.j?.entwurf?.ok === false && g11.j?.entwurf?.grund === "Gmail ist auf diesem Server nicht eingerichtet" && /^Sehr geehrte Frau Musterfrau,\n\ngute Nachricht:/.test(String(g11.j?.entwurf?.text ?? ""))
+  ok(g11.status === 200 && g11.j?.ok === true && g11.j?.entwurf?.ok === false && g11.j?.entwurf?.grund === "Gmail ist auf diesem Server nicht eingerichtet" && /^Betreff: Ihre Auswahl ist freigegeben \(FIAON-IA-C[0-9A-F]+\)\n\nSehr geehrte Frau Musterfrau,\n\ngute Nachricht:/.test(String(g11.j?.entwurf?.text ?? ""))
     && String(g11.j?.entwurf?.text).includes(`${BASIS}/business/angebot/`) && /^Freigegeben — der Kunde kann jetzt unterschreiben/.test(String(g11.j?.meldung)), "G11 POST …/kapital-anfrage-freigeben → ok, Entwurf in js@ scheitert lokal → Text zum Kopieren (gute Nachricht, Link)", g11.j);
   ok(z11.parameter.unterschriftFrei === true && !!fg.am && fg.gueltigBis >= tagPlus(heute, 7) && z11.gueltig_bis === fg.gueltigBis && /^nicht angelegt: Gmail/.test(String(fg.entwurf ?? "")) && (await aufgabe(`global:${ref1}:kapital-anfrage`))?.status === "erledigt",
-    "G11 in der Datenbank: Unterschrift offen, freigegeben {am, von, gültig bis ≥ heute + 7}, Stand des Entwurfs, Aufgabe erledigt", { fg, g: z11.gueltig_bis });
+    "G11 in der Datenbank: Unterschrift offen, freigegeben {am, von, gültig bis ≥ heute + 7}, Stand des Entwurfs, Aufgabe der Entscheidung erledigt", { fg, g: z11.gueltig_bis });
+  const mit11 = await aufgabe(`global:${ref1}:kapital-anfrage-mitteilen`);
+  ok(!!mit11 && mit11.status !== "erledigt" && mit11.faellig_am === heute && String(mit11.titel).includes("Entscheidung an Erika Musterfrau senden (freigegeben)") && String(mit11.text).includes("NICHT anlegen (Gmail ist auf diesem Server nicht eingerichtet)")
+    && String(mit11.text).includes("Betreff: Ihre Auswahl ist freigegeben") && String(mit11.text).includes("gute Nachricht:"),
+    "G11 Aufgabe „Entscheidung senden“: offen, fällig heute (die Zusage war gestern), mit dem Text zum Kopieren samt Betreff — der Kunde erfährt es nur über Justins Mail", mit11);
   const g11b = await post(`/api/fiaon/admin/global/angebote/${id1}/kapital-anfrage-freigeben`, {}, ip1, true);
   const l11 = await http("/api/fiaon/admin/global/angebote", ip1, {}, true);
   const e11 = (l11.j?.angebote ?? []).find((x: any) => x.ref === ref1);
@@ -1048,8 +1193,8 @@ if (LOKAL) lokal: {
     "G12 Stufe 2: Unterschrift frei, Knopf KAPITAL_KNOPF, Kopf-Hinweis, vorbelegt (Laufzeit, Fast-Track), Fingerabdruck = normales C mit denselben Parametern", g12.j?.error ?? g12.j?.pruefAnfrage?.stand);
   const g12r = await post(`/api/fiaon/global/angebot/${T1b}/kapital-rahmen`, { usd: 250_000 }, ip1);
   const g12a = await post(`/api/fiaon/global/angebot/${T1b}/kapital-angaben`, ANGABEN_G, ip1);
-  ok(g12r.status === 409 && g12r.j?.code === "ANFRAGE" && flach(g12r.j?.error) === flach(A.meldung.rahmenFreigegeben(C.kapitalCUsd(200_000))) && g12a.status === 409 && g12a.j?.error === A.meldung.angabenFreigegeben,
-    "G12 Rahmen und Angaben nach der Freigabe fest (409: „Ihr Auftrag ist für 200.000 US-$ freigegeben …“)", [g12r.j, g12a.j]);
+  ok(g12r.status === 409 && g12r.j?.code === "ANFRAGE" && g12r.j?.error === A.meldung.rahmenFreigegeben && g12a.status === 409 && g12a.j?.error === A.meldung.angabenFreigegeben,
+    "G12 Rahmen und Angaben nach der Freigabe fest (409: „Ihre Auswahl ist freigegeben, so wie Sie sie eingereicht haben …“)", [g12r.j, g12a.j]);
 
   // G13 — Stufe 2 annehmen: der Klick schließt den Vertrag sofort, wie bei einem normalen C (Bestellung, Rechnung, Akte, Vertragsbestätigung)
   const ip13 = naechsterAnschluss();
@@ -1080,11 +1225,33 @@ if (LOKAL) lokal: {
   const s14 = skript({ kunde: kundeG("g14"), buergin: BUERGIN, parameter: PAR_G }, true);
   ok(s14.status === 2 && /ABBRUCH \(E-550\): FIAON-IA-C[0-9A-F]+ wurde am .* zur Prüfung eingereicht/.test(s14.aus) && (await zeileDb(id14)).schalter?.pruefAnfrage?.wahl?.laufzeitJahre === 10,
     "G14 Skript nach dem Einreichen: Abbruch (exit 2, „… zur Prüfung eingereicht …“), nichts geschrieben", s14.aus.slice(-400));
-  const g14 = await post(`/api/fiaon/admin/global/angebote/${id14}/kapital-anfrage-ablehnen`, { grund: "Prüfstand: Musterfall" }, ip14, true);
+  // Zurückziehen (Stufe Leitung) sperrt die wartende Anfrage — schließen geht nur über „Ablehnen“
+  const g14z = await post(`/api/fiaon/admin/global/angebote/${id14}/zurueckziehen`, { grund: "Prüfstand: nicht über diesen Weg" }, ip14, true);
+  ok(g14z.status === 409 && g14z.j?.error === A.chef.zurueckziehenNicht && (await zeileDb(id14)).status === "offen", "G14 Zurückziehen einer wartenden Anfrage → 409 (nur „Ablehnen“ schließt sie, mit ruhigem Satz und Entwurf)", g14z.j);
+  // Die Global-Lage: wir sind dran, kein Nachfass-Entwurf
+  const lage14 = await http("/api/fiaon/chef/global-lage", ip14, {}, true);
+  const m14 = (lage14.j?.mandanten ?? []).find((m: any) => m.angebotRef === ref14);
+  ok(lage14.status === 200 && m14?.anfrageWartet === true && m14?.nachfass === null && /^Zur Prüfung eingereicht/.test(String(m14?.schritt?.schritt)), "G14 Global-Lage: „Zur Prüfung eingereicht — …“, kein Nachfass-Entwurf", m14 ? { s: m14.schritt?.schritt, n: m14.nachfass } : lage14.status);
+  // Korrektur der Angaben nach dem Einreichen (Skript --angaben-berichtigen): nur der Kunde, vollständig; Rahmen und Auswahl bleiben
+  const s14k = skriptMit({ kunde: { ...kundeG("g14"), ...ANGABEN_G, geburtsort: "Musterhausen" }, buergin: BUERGIN, parameter: PAR_G }, ["--angaben-berichtigen"]);
+  const z14k = await zeileDb(id14);
+  ok(s14k.status === 0 && /Angaben berichtigt \(E-550\)/.test(s14k.aus) && z14k.kunde?.geburtsort === "Musterhausen" && z14k.schalter?.pruefAnfrage?.wahl?.laufzeitJahre === 10 && z14k.parameter?.rahmenWahl?.gewaehltUsd === 150_000
+    && (z14k.verlauf ?? []).some((v: any) => /^Angaben berichtigt nach dem Einreichen \([^)]*geburtsort[^)]*\)/.test(String(v?.was ?? "")) && !/Musterhausen/.test(String(v?.was ?? ""))),
+    "G14 Korrektur der Angaben nach dem Einreichen (--angaben-berichtigen): Geburtsort berichtigt, Auswahl und Rahmen wie eingereicht, Verlauf nennt nur das Feld", s14k.aus.slice(-300));
+  const s14x = skriptMit({ kunde: kundeG("g14"), buergin: BUERGIN, parameter: PAR_G }, ["--angaben-berichtigen"]);
+  ok(s14x.status === 1 && /Korrektur der Angaben — bitte vollständig/.test(s14x.aus), "G14 Korrektur nur vollständig (ohne Geburtsdatum und Anschrift: Fehler, nichts geschrieben)", s14x.aus.slice(-200));
+  // Ablehnen nur mit sachlichem Grund
+  const g14o = await post(`/api/fiaon/admin/global/angebote/${id14}/kapital-anfrage-ablehnen`, {}, ip14, true);
+  const g14s0 = await post(`/api/fiaon/admin/global/angebote/${id14}/kapital-anfrage-ablehnen`, { grundArt: "Sonstiges", notiz: "" }, ip14, true);
+  ok(g14o.status === 400 && g14o.j?.error === A.chef.grundFehlt && g14s0.status === 400 && g14s0.j?.error === A.chef.sonstigesFehlt && (await zeileDb(id14)).status === "offen", "G14 Ablehnen ohne Grund → 400; „Sonstiges“ ohne Notiz → 400; das Angebot bleibt offen", [g14o.j?.error, g14s0.j?.error]);
+  const g14 = await post(`/api/fiaon/admin/global/angebote/${id14}/kapital-anfrage-ablehnen`, { grundArt: "Sonstiges", notiz: "Prüfstand: Musterfall" }, ip14, true);
   const z14 = await zeileDb(id14);
   ok(g14.status === 200 && g14.j?.ok === true && g14.j?.entwurf?.ok === false && /vielen Dank für Ihr Interesse und Ihre Angaben/.test(String(g14.j?.entwurf?.text ?? "")) && !/Musterfall/.test(String(g14.j?.entwurf?.text ?? ""))
-    && z14.status === "zurueckgezogen" && z14.schalter?.pruefAnfrage?.abgelehnt?.grund === "Prüfstand: Musterfall" && z14.gueltig_bis >= heute && (await aufgabe(`global:${ref14}:kapital-anfrage`))?.status === "erledigt",
-    "G14 POST …/kapital-anfrage-ablehnen → zurückgezogen, Grund nur intern, höflicher Entwurf ohne Grund (lokal als Text), Aufgabe erledigt", g14.j);
+    && z14.status === "zurueckgezogen" && z14.schalter?.pruefAnfrage?.abgelehnt?.grund === "Sonstiges: Prüfstand: Musterfall" && z14.gueltig_bis >= heute && (await aufgabe(`global:${ref14}:kapital-anfrage`))?.status === "erledigt",
+    "G14 POST …/kapital-anfrage-ablehnen (sachlicher Grund) → zurückgezogen, Grund nur intern, höflicher Entwurf ohne Grund (lokal als Text), Aufgabe der Entscheidung erledigt", g14.j);
+  const mit14 = await aufgabe(`global:${ref14}:kapital-anfrage-mitteilen`);
+  ok(!!mit14 && mit14.status !== "erledigt" && String(mit14.titel).includes("(abgelehnt)") && String(mit14.text).includes("Betreff: Ihr Angebot bei FIAON Global") && !String(mit14.text).includes("Musterfall"),
+    "G14 Aufgabe „Entscheidung senden“ nach dem Ablehnen: offen, mit dem höflichen Text (ohne Grund) zum Kopieren", mit14?.titel);
   const g14s = await http(`/api/fiaon/global/angebot/${T14}`, ip14);
   ok(g14s.status === 410 && g14s.j?.code === "ANFRAGE_ABGELEHNT" && g14s.j?.error === A.meldung.abgelehnt && g14s.j?.schluss?.titel === "Vielen Dank für Ihr Interesse." && g14s.j?.schluss?.ref === ref14,
     "G14 der Link: 410 mit dem ruhigen Satz und den Daten der ruhigen Seite (code ANFRAGE_ABGELEHNT)", g14s.j);

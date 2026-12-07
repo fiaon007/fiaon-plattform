@@ -70,6 +70,12 @@
 // Sätzen; automatische Qualitätsprüfung (Prüf-Mara, OpenAI); „nicht mehr anrufen“ sperrt sofort. Der Kästchen-Satz kommt aus
 // ANTRAG_NEU_ANRUF_TEXT (dieselbe Konstante wie im Antrag). ANWALT: Rechtsträger von OpenAI für API-Kunden im EWR, Drittland-Garantien.
 //
+// 07.12.2026 (E-550, Nachbesserung nach der Gegenprüfung): VII a Nr. 7 neu — die Prüfung VOR dem Auftrag beim Kapital-Angebot für
+// Privatpersonen („Zur Prüfung einreichen“): Zweck, Quellen (Sanktionslisten, öffentliche Register, Impressum), Entscheidung durch einen
+// Menschen (kein Fall des Art. 22), Rechtsgrundlagen, Aufbewahrung ohne Vertrag. Beschrieben ist, was der Code tut — eine feste Löschfrist
+// nach einer Ablehnung gibt es im Code NICHT (heute: Löschung auf Wunsch). ANWALT: Frist festlegen (z. B. sechs Monate, AGG § 21 Abs. 5),
+// dann im Code umsetzen und hier nennen.
+//
 // 09.11.2026 (E-489, Nachbesserung): VII d neu — der Datenraum für Investoren (Angaben für die Vertraulichkeitsvereinbarung,
 // Unterschrift mit Nachweis, Bestätigungscode bei neuer E-Mail, Protokoll jedes Abrufs, Vermerk mit Vorgangsnummer, Cookie fiaon_dr,
 // keine Messung). Beschrieben ist, was server/lib/fiaon-datenraum.ts tut. ANWALT: Rechtsgrundlagen und Aufbewahrung prüfen.
@@ -553,6 +559,14 @@ export default function PrivacyPage() {
                     <h3 className="font-semibold mb-2">6. Vorbereitung Ihres Gesprächs</h3>
                     <p className="text-sm">{LEAD_HINTERGRUND_DATENSCHUTZ.de}</p>
                     <p className="text-sm mt-2" lang="en-GB"><span className="font-semibold">Preparing your call (English):</span> {LEAD_HINTERGRUND_DATENSCHUTZ.en}</p>
+                  </div>
+                  {/* E-550 (07.12.2026): Prüfung vor dem Auftrag (Kapital-Angebot für Privatpersonen, „Zur Prüfung einreichen“).
+                      LEGAL REVIEW REQUIRED: Rechtsgrundlage des Sanktionslisten-Abgleichs (lit. c/f), feste Speicherdauer nach einer Ablehnung
+                      (heute keine Löschfrist im Code — Löschung auf Wunsch). */}
+                  <div id="pruefung-vor-dem-auftrag">
+                    <h3 className="font-semibold mb-2">7. Prüfung vor dem Auftrag (Kapital-Angebot für Privatpersonen)</h3>
+                    <p className="text-sm">Bei manchen Angeboten reichen Sie Ihre Angaben und Ihre Auswahl zuerst zur Prüfung ein, bevor Sie einen Auftrag erteilen können. Dafür verarbeiten wir Ihren Namen, Geburtsdatum und Geburtsort, Ihre Staatsangehörigkeit, Ihre Anschrift und E-Mail-Adresse, Ihre Auswahl (Rahmen, Laufzeit, Name der Gesellschaft, Fast-Track) sowie Zeitpunkt, IP-Adresse und Browser-Kennung des Einreichens. Wir gleichen Ihre Angaben mit Sanktionslisten ab und prüfen öffentlich zugängliche Quellen wie Handels- und Firmenregister und Impressumsangaben. Über die Freigabe entscheidet ein Mensch bei uns; eine ausschließlich automatisierte Entscheidung im Sinne von Art. 22 DSGVO findet nicht statt.</p>
+                    <p className="text-sm mt-2">Rechtsgrundlage ist Art. 6 Abs. 1 lit. b DSGVO (vorvertragliche Maßnahmen auf Ihre Anfrage); für den Abgleich mit Sanktionslisten zusätzlich Art. 6 Abs. 1 lit. c und lit. f DSGVO (Einhaltung von Sanktionsvorschriften, keine Geschäfte mit gelisteten Personen). Geben wir Ihre Auswahl frei und erteilen Sie den Auftrag, gelten die Abschnitte 1 bis 5. Kommt kein Vertrag zustande, bewahren wir Ihre Angaben und den Vermerk über unsere Entscheidung auf, solange wir sie zur Abwehr von Ansprüchen aus der Anfrage benötigen können; auf Ihren Wunsch löschen wir sie früher, soweit keine Pflicht entgegensteht — eine Nachricht an support@fiaon.com genügt.</p>
                   </div>
                 </div>
               </div>

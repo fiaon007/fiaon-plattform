@@ -680,4 +680,11 @@
 .gkc-schluss-text a { color:#1d4ed8; text-decoration:underline; text-underline-offset:3px; text-decoration-thickness:1px; }
 @media (max-width:560px) { .gkc-schluss-abschnitt { padding-top:48px; } .gkc-schluss-karte { padding:26px 20px 22px; } .gkc-schluss-text { font-size:15.5px; } }
 
+/* Nachbesserung (Gegenprüfung Aussehen): eingereicht — der Name als ruhiger Text (keine Felder, in die man nichts tippen kann) */
+.gkc-namen-fest { padding:18px 20px; border-radius:16px; background:linear-gradient(170deg,#ffffff,#f6faff); border:1px solid rgba(40,141,250,.18); }
+.gkc-name-fest-label { margin:0; font-size:13px; color:var(--leise); }
+.gkc-name-fest-wert { margin:6px 0 0; font-size:19px; font-weight:400; letter-spacing:.01em; color:var(--tinte); overflow-wrap:anywhere; }
+/* Der Rechner nach dem Einreichen: eine feine Zeile — er rechnet nur noch durch (helle Schrift auf Navy, Kontrast ≥ 4,5:1) */
+.gkc-jahre-hinweis { margin-top:14px; font-size:13.5px; line-height:1.55; color:rgba(232,240,255,.86); max-width:40ch; }
+
 @media (prefers-reduced-motion:reduce) { .gkc-band-punkt::after { animation:none; } .gkc-band-knopf { transition:none; } }

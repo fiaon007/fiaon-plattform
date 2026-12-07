@@ -1523,7 +1523,7 @@ export function kapitalCSeite(d: KapitalCDaten, token?: string): KapitalCSeite {
           BT ? BT.kachelGesellschaft : { schluessel: "gesellschaft", titel: "Ihre US-Gesellschaft", zeile: `Gegründet in ${par.bundesstaat}, mit allen Unterlagen.`, details: ["Anmeldung beim Bundesstaat mit Staatsgebühr", "Operating Agreement und Gründungsunterlagen digital", "Pflichtenkalender, die erste Jahresmeldung beim Bundesstaat mit Staatsgebühr und die erste US-Jahresmeldung durch unseren US-Steuerberater (CPA)"] },
           { schluessel: "adresse", titel: "US-Adresse und Telefonnummer", zeile: "Eine Geschäftsadresse und eine US-Nummer für Ihre Gesellschaft.", details: ["Registered Agent und US-Geschäftsadresse", "Eigene US-Telefonnummer", "Post und Zustellungen digital in Ihrem Portal"] },
           { schluessel: "assistenz", titel: "Assistenz", zeile: "Eine Assistenz für Post, Anrufe und Termine.", details: ["Nimmt Anrufe Ihrer Gesellschaft entgegen", "Ordnet Post und Fristen", "Koordiniert Termine vor Ort — Sie müssen nicht reisen"] },
-          BT ? BT.kachelSteuer : { schluessel: "steuernummern", titel: "EIN und ITIN", zeile: "Die Steuernummer Ihrer Gesellschaft und — nach unserem ITIN-Check — Ihre persönliche US-Steuernummer.", details: [VW ? "EIN-Antrag vollständig vorbereitet — mit Fast-Track am Tag der Eintragung" : "EIN-Antrag vollständig vorbereitet, mit Vorrang", "ITIN-Check vorab: Wir prüfen, ob die Voraussetzungen der US-Steuerbehörde vorliegen", "ITIN über unseren zertifizierten Partner im DACH-Raum — persönlich oder im Videotermin", "Über die Erteilung entscheidet die US-Steuerbehörde"] },
+          BT ? BT.kachelSteuer : { schluessel: "steuernummern", titel: "EIN und ITIN", zeile: "Die Steuernummer Ihrer Gesellschaft und — nach unserem ITIN-Check — Ihre persönliche US-Steuernummer.", details: [VW ? (KL ? KAPITAL_C_EIN_LEISE : "EIN-Antrag vollständig vorbereitet — mit Fast-Track am Tag der Eintragung") : "EIN-Antrag vollständig vorbereitet, mit Vorrang", "ITIN-Check vorab: Wir prüfen, ob die Voraussetzungen der US-Steuerbehörde vorliegen", "ITIN über unseren zertifizierten Partner im DACH-Raum — persönlich oder im Videotermin", "Über die Erteilung entscheidet die US-Steuerbehörde"] },
         ] },
         { titel: "Konto und Karten", kacheln: [
           { schluessel: "privatkonto", titel: "Privates US-Konto", zeile: "Ihr eigenes Konto in den USA.", details: ["Antrag vollständig vorbereitet", "Wir begleiten Sie bis zur Eröffnung", "Über das Konto entscheidet das jeweilige Institut"] },
@@ -1672,6 +1672,8 @@ export function kapitalCSeite(d: KapitalCDaten, token?: string): KapitalCSeite {
   // E-540: mit Prüfvorbehalt läuft die fertige Seite durch die Nachbearbeitung — ohne Schalter bleibt jeder Text wortgleich.
   return par.pruefVorbehalt ? kapitalCPruefSeite(seite, d) : seite;
 }
+/** E-550 (Nachbesserung): Mit „Kosten leise“ nennt die Kachel „EIN und ITIN“ den Fast-Track nicht mehr (er ist ein stilles Kästchen). */
+export const KAPITAL_C_EIN_LEISE = "EIN-Antrag vollständig vorbereitet";
 /**
  * E-550 (Justin 07.12.2026): „Ihr Weg“ mit „Kosten leise“ — ohne Fast-Track-Betonung und ehrlich für den Normalfall OHNE Fast-Track:
  * keine Wochenzahl als Ziel außer der Frist der Geld-zurück-Garantie (garantieWochen, Ziffer 4) — also keine Zeitzusage über den
@@ -2033,7 +2035,9 @@ export function kapitalCEingangSicht(e: { parameter: KapitalCParameter; wahl: { 
   };
 }
 /** Die Texte des Schritts „Ihre Angaben“ — mit Prüfvorbehalt kommt der Reisepass erst nach unserer Auftragsbestätigung. */
-export type KapitalCAngabenTexte = Omit<typeof KAPITAL_C_ANGABEN, "sub"> & { sub: string };
+// E-550 (Nachbesserung): Titel, Marke, Dank und Datenschutz-Satz sind Text (nicht Wortlaut-Typen) — vor der Freigabe setzt die Prüfung vor
+// dem Auftrag eigene Sätze ohne „Vertrag“ (shared/fiaon-global-angebot-kapital-c-anfrage.ts). Ohne den Schalter bleibt jeder Wert wie er ist.
+export type KapitalCAngabenTexte = Omit<typeof KAPITAL_C_ANGABEN, "sub" | "titel" | "fertig" | "gespeichert" | "datenschutz"> & { sub: string; titel: string; fertig: string; gespeichert: string; datenschutz: string };
 export function kapitalCAngabenTexte(par: Pick<KapitalCParameter, "pruefVorbehalt">): KapitalCAngabenTexte {
   return par.pruefVorbehalt ? { ...KAPITAL_C_ANGABEN, sub: KAPITAL_C_PRUEFUNG.angabenSub } : KAPITAL_C_ANGABEN;
 }

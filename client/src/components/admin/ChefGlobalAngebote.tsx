@@ -375,14 +375,16 @@ type KapitalAnfrage = {
   eingangMailAm: string | null; eingangVersuche: number; eingangFehler: string | null; aufgabeAm: string | null; pruefMailAm: string | null; pruefMailVersuche?: number; erinnertAm: string | null;
   freigegeben: { am: string; von: string; gueltigBis: string; entwurf?: string; zeile: string } | null;
   abgelehnt: { am: string; von: string; grund?: string; entwurf?: string; zeile: string } | null;
-  /** Der Text an den Kunden zum Kopieren — nur, wenn der Entwurf in js@ nicht angelegt werden konnte. */
+  /** Der Text an den Kunden zum Kopieren (mit Betreff) — nur, wenn der Entwurf in js@ nicht angelegt werden konnte. */
   entwurfText: string | null;
   freigebenHinweis: string; ablehnenHinweis: string;
+  /** Nachbesserung: die Prüfliste über den Knöpfen und die sachlichen Gründe fürs Ablehnen (vom Server, eine Quelle). */
+  pruefListe?: string; ablehnGruende?: string[];
 };
 /** Bedienbeschriftungen — Knöpfe wortgleich mit KAPITAL_C_ANFRAGE.chef (shared/fiaon-global-angebot-kapital-c-anfrage.ts; Prüfstand E-550 Teil F). */
 const ANFRAGE_WORTE = {
   knopfFreigeben: "Freigeben", knopfAblehnen: "Ablehnen", freigebenJa: "Ja, freigeben", ablehnenJa: "Ja, ablehnen", abbrechen: "Abbrechen",
-  grundLabel: "Grund (intern, freiwillig)",
+  grundLabel: "Sachlicher Grund (intern)", grundWaehlen: "Bitte wählen …", notizLabel: "Notiz (intern — bei „Sonstiges“ Pflicht)",
   titel: "Prüfung vor dem Auftrag", auswahl: "Auswahl des Kunden", angaben: "Angaben des Kunden",
   kopierTitel: "Text an den Kunden zum Kopieren — der Entwurf in js@ ließ sich nicht anlegen. In dein Postfach kopieren, lesen, selbst senden.",
   kopieren: "Text kopieren", kopiert: "Kopiert — jetzt in js@ einfügen und selbst senden.", nichtKopiert: "Kopieren ging nicht — bitte den Text von Hand markieren.",
@@ -423,6 +425,8 @@ function KapitalAngebotBlock({ a, aktion, busy, kopieren }: {
   const [ergebnis, setErgebnis] = useState<{ rot: boolean; text: string } | null>(null);
   // E-550: Prüfung vor dem Auftrag — welches Formular offen ist, der interne Grund und der Text zum Kopieren aus der letzten Antwort.
   const [anfrageForm, setAnfrageForm] = useState<"freigeben" | "ablehnen" | null>(null);
+  // Nachbesserung (Gegenprüfung Recht): „Ablehnen“ nur mit sachlichem Grund aus der Auswahl (bei „Sonstiges“ mit Notiz) — bleibt intern.
+  const [anfrageGrundArt, setAnfrageGrundArt] = useState("");
   const [anfrageGrund, setAnfrageGrund] = useState("");
   const [anfrageText, setAnfrageText] = useState<string | null>(null);
   const [kopiert, setKopiert] = useState<string | null>(null);
@@ -430,10 +434,11 @@ function KapitalAngebotBlock({ a, aktion, busy, kopieren }: {
   const kopierText = anfrageText ?? an?.entwurfText ?? null;
   const anfrageEntscheiden = async (art: "freigeben" | "ablehnen") => {
     setErgebnis(null); setAnfrageText(null); setKopiert(null);
-    const r = await aktion(`kaf${art}${a.id}`, `/admin/global/angebote/${a.id}/kapital-anfrage-${art}`, art === "ablehnen" ? { grund: anfrageGrund.trim() } : {});
+    const r = await aktion(`kaf${art}${a.id}`, `/admin/global/angebote/${a.id}/kapital-anfrage-${art}`, art === "ablehnen" ? { grundArt: anfrageGrundArt, notiz: anfrageGrund.trim() } : {});
     setErgebnis(r.ok ? { rot: r.entwurf?.ok === false && !r.schon, text: String(r.meldung || "Gespeichert.") } : { rot: true, text: `Nicht gespeichert: ${r.error || "unbekannter Fehler"}` });
-    if (r.ok) { setAnfrageForm(null); setAnfrageGrund(""); if (r.entwurf?.text) setAnfrageText(String(r.entwurf.text)); }
+    if (r.ok) { setAnfrageForm(null); setAnfrageGrundArt(""); setAnfrageGrund(""); if (r.entwurf?.text) setAnfrageText(String(r.entwurf.text)); }
   };
+  const grundBereit = !!anfrageGrundArt && (anfrageGrundArt !== "Sonstiges" || anfrageGrund.trim().length >= 5);
   const textKopieren = async (t: string) => {
     try { await navigator.clipboard.writeText(t); setKopiert(ANFRAGE_WORTE.kopiert); } catch { setKopiert(ANFRAGE_WORTE.nichtKopiert); }
   };
@@ -469,7 +474,7 @@ function KapitalAngebotBlock({ a, aktion, busy, kopieren }: {
           {a.status === "offen" && a.parameter?.pruefVorbehalt === true && <p className="cm-klartext" data-kapital-pruefung="an">{PRUEF_WORTE.schalterAn}</p>}
         </div>
         {/* E-550: die Marke nennt den Stand der Prüfung vor dem Auftrag — kurz (der ganze Satz steht im Block darunter) */}
-        <span className={`cg-marke cg-marke-${a.status === "angenommen" ? "gestartet" : a.status === "offen" || a.status === "eingereicht" ? "offen" : "storniert"}`}>{pr?.statusText ?? (an && an.stand !== "offen" && an.stand !== "angenommen" ? (an.stand === "eingereicht" ? an.statusText : an.statusText.split(" — ")[0]) : null) ?? STATUS_TEXT[a.status]}</span>
+        <span className={`cg-marke cg-marke-${a.status === "angenommen" ? "gestartet" : a.status === "offen" || a.status === "eingereicht" ? "offen" : "storniert"}`}>{pr?.statusText ?? (an && a.status === "offen" && an.stand !== "offen" && an.stand !== "angenommen" ? (an.stand === "eingereicht" ? an.statusText : an.statusText.split(" — ")[0]) : null) ?? STATUS_TEXT[a.status]}</span>
       </header>
       <div className="cg-links">
         {a.link && <span className="cg-linkzeile"><a href={a.link} target="_blank" rel="noreferrer" title="Vorschau — nimmt nicht an">Kundenseite (Vorschau)</a><button type="button" className="cg-knopf" onClick={() => kopieren(a.link!)}>Link kopieren</button></span>}
@@ -531,7 +536,7 @@ function KapitalAngebotBlock({ a, aktion, busy, kopieren }: {
       {an && (
         <div className="cg-annahme cg-anfrage" data-kapital-anfrage={an.stand}>
           <p className="cm-klartext"><b>{ANFRAGE_WORTE.titel}</b> · {an.statusText}</p>
-          {an.zeile && <p className={`cm-klartext${an.stand === "eingereicht" && /überfällig|heute fällig/.test(an.zeile) ? " cg-rot" : ""}`} data-anfrage-zeile>{an.zeile}</p>}
+          {an.zeile && <p className={`cm-klartext${an.stand === "eingereicht" && a.status === "offen" && /überfällig|heute fällig/.test(an.zeile) ? " cg-rot" : ""}`} data-anfrage-zeile>{an.zeile}</p>}
           {an.freigegeben && (() => { const e = anfrageEntwurf(an.freigegeben.entwurf); return <p className="cm-klartext cg-gut" data-anfrage-freigegeben>{an.freigegeben.zeile}{e && <span className={e.rot ? "cg-rot" : undefined}> · {e.text}</span>}</p>; })()}
           {an.abgelehnt && (() => { const e = anfrageEntwurf(an.abgelehnt.entwurf); return <p className="cm-klartext" data-anfrage-abgelehnt>{an.abgelehnt.zeile}{e && <span className={e.rot ? "cg-rot" : undefined}> · {e.text}</span>}</p>; })()}
           {(an.auswahl || an.angaben) && (
@@ -546,27 +551,34 @@ function KapitalAngebotBlock({ a, aktion, busy, kopieren }: {
               {" · "}Aufgabe {an.aufgabeAm ? "angelegt" : "folgt"} · Mail an js@ {an.pruefMailAm ? "raus" : (an.pruefMailVersuche ?? 0) > 0 ? `NICHT raus — Versuch ${an.pruefMailVersuche} von drei` : "folgt"}{an.erinnertAm ? ` · erinnert ${datumZeit(an.erinnertAm)}` : ""} · IP {an.ip || "—"}
             </p>
           )}
+          {an.stand === "eingereicht" && a.status === "offen" && an.pruefListe && <p className="cm-fein cg-anfrage-pruefliste" data-anfrage-pruefliste>{an.pruefListe}</p>}
           {an.stand === "eingereicht" && (
             <div className="cg-knoepfe cg-knoepfe-reihe">
-              <span><button type="button" className="cg-knopf cg-knopf-haupt" data-knopf="kapital-anfrage-freigeben" disabled={!!a.knoepfe.anfrageFreigeben} aria-expanded={anfrageForm === "freigeben"} onClick={() => setAnfrageForm("freigeben")}>{ANFRAGE_WORTE.knopfFreigeben}</button>{a.knoepfe.anfrageFreigeben && <span className="cm-fein">{a.knoepfe.anfrageFreigeben}</span>}</span>
-              <span><button type="button" className="cg-knopf cg-knopf-storno" data-knopf="kapital-anfrage-ablehnen" disabled={!!a.knoepfe.anfrageAblehnen} aria-expanded={anfrageForm === "ablehnen"} onClick={() => { setAnfrageForm("ablehnen"); setAnfrageGrund(""); }}>{ANFRAGE_WORTE.knopfAblehnen}</button>{a.knoepfe.anfrageAblehnen && <span className="cm-fein">{a.knoepfe.anfrageAblehnen}</span>}</span>
+              <span><button type="button" className="cg-knopf cg-knopf-haupt cg-bg-haupt" data-knopf="kapital-anfrage-freigeben" disabled={!!a.knoepfe.anfrageFreigeben} aria-expanded={anfrageForm === "freigeben"} onClick={() => setAnfrageForm("freigeben")}>{ANFRAGE_WORTE.knopfFreigeben}</button>{a.knoepfe.anfrageFreigeben && <span className="cm-fein">{a.knoepfe.anfrageFreigeben}</span>}</span>
+              <span><button type="button" className="cg-knopf cg-knopf-storno cg-bg-storno" data-knopf="kapital-anfrage-ablehnen" disabled={!!a.knoepfe.anfrageAblehnen} aria-expanded={anfrageForm === "ablehnen"} onClick={() => { setAnfrageForm("ablehnen"); setAnfrageGrundArt(""); setAnfrageGrund(""); }}>{ANFRAGE_WORTE.knopfAblehnen}</button>{a.knoepfe.anfrageAblehnen && <span className="cm-fein">{a.knoepfe.anfrageAblehnen}</span>}</span>
             </div>
           )}
           {anfrageForm === "freigeben" && an.stand === "eingereicht" && !a.knoepfe.anfrageFreigeben && (
             <div className="cg-form" data-form="kapital-anfrage-freigeben">
               <p className="cm-fein">{an.freigebenHinweis}</p>
               <div className="cg-form-knoepfe">
-                <button type="button" className="cg-knopf cg-knopf-haupt" disabled={busy === `kaffreigeben${a.id}`} onClick={() => void anfrageEntscheiden("freigeben")}>{ANFRAGE_WORTE.freigebenJa}</button>
+                <button type="button" className="cg-knopf cg-knopf-haupt cg-bg-haupt" disabled={busy === `kaffreigeben${a.id}`} onClick={() => void anfrageEntscheiden("freigeben")}>{ANFRAGE_WORTE.freigebenJa}</button>
                 <button type="button" className="cg-knopf" onClick={() => setAnfrageForm(null)}>{ANFRAGE_WORTE.abbrechen}</button>
               </div>
             </div>
           )}
           {anfrageForm === "ablehnen" && an.stand === "eingereicht" && !a.knoepfe.anfrageAblehnen && (
             <div className="cg-form" data-form="kapital-anfrage-ablehnen">
-              <label>{ANFRAGE_WORTE.grundLabel}<textarea rows={2} maxLength={500} value={anfrageGrund} onChange={(e) => setAnfrageGrund(e.target.value)} /></label>
+              <label>{ANFRAGE_WORTE.grundLabel}
+                <select value={anfrageGrundArt} onChange={(e) => setAnfrageGrundArt(e.target.value)} data-anfrage-grund required>
+                  <option value="">{ANFRAGE_WORTE.grundWaehlen}</option>
+                  {(an.ablehnGruende ?? []).map((g) => <option key={g} value={g}>{g}</option>)}
+                </select>
+              </label>
+              <label>{ANFRAGE_WORTE.notizLabel}<textarea rows={2} maxLength={400} value={anfrageGrund} onChange={(e) => setAnfrageGrund(e.target.value)} /></label>
               <p className="cm-fein">{an.ablehnenHinweis}</p>
               <div className="cg-form-knoepfe">
-                <button type="button" className="cg-knopf cg-knopf-storno" disabled={busy === `kafablehnen${a.id}`} onClick={() => void anfrageEntscheiden("ablehnen")}>{ANFRAGE_WORTE.ablehnenJa}</button>
+                <button type="button" className="cg-knopf cg-knopf-storno cg-bg-storno" disabled={busy === `kafablehnen${a.id}` || !grundBereit} onClick={() => void anfrageEntscheiden("ablehnen")}>{ANFRAGE_WORTE.ablehnenJa}</button>
                 <button type="button" className="cg-knopf" onClick={() => setAnfrageForm(null)}>{ANFRAGE_WORTE.abbrechen}</button>
               </div>
             </div>

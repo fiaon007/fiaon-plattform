@@ -1761,15 +1761,16 @@ export const RUNDGANG_GLOBAL_AUFTRAEGE: RundgangSchritt[] = [
   // E-550 (07.12.2026) — ohne `ziel`: Der Block „Prüfung vor dem Auftrag“ steht nur an einem Kapital-Angebot mit diesem Schalter.
   {
     titel: "Prüfung vor dem Auftrag: freigeben oder ablehnen.",
-    text: "Bei manchen Kapital-Angeboten erteilt der Kunde seinen Auftrag nicht sofort, sondern reicht seine Angaben und seine Auswahl "
-      + "„Zur Prüfung einreichen“ ein — das ist noch keine Bestellung, er zahlt nichts und ist an nichts gebunden. Am Angebot steht dann "
-      + "„Zur Prüfung eingereicht — bitte entscheiden“, dazu wann er eingereicht hat, bis wann die Entscheidung zugesagt ist, seine Auswahl "
-      + "(Rahmen, Laufzeit, Gesellschaft, Fast-Track) und seine Angaben. „Freigeben“ öffnet auf seiner Seite die Unterschrift — seine Auswahl "
-      + "ist schon eingetragen, erst sein Klick „zahlungspflichtig“ schließt den Vertrag. „Ablehnen“ schließt das Angebot; sein Link zeigt "
-      + "dann einen ruhigen Satz (kein Vertrag, keine Kosten). Der Grund ist freiwillig und bleibt intern.",
-    tipp: "An den Kunden geht dabei keine automatische Mail: Nach beiden Knöpfen liegt ein Entwurf in js@ — lesen und selbst senden. Klappt der "
-      + "Entwurf nicht, steht der Text zum Kopieren direkt am Angebot. Ist bis zum zugesagten Tag nicht entschieden, erinnert das System einmal "
-      + "am Werktag danach — und solange du nicht entscheidest, läuft das Angebot nicht ab.",
+    text: "Bei manchen Kapital-Angeboten erteilt der Kunde den Auftrag nicht sofort, sondern reicht Angaben und Auswahl "
+      + "„Zur Prüfung einreichen“ ein — das ist noch keine Bestellung, es kostet nichts und bindet niemanden. Am Angebot steht dann "
+      + "„Zur Prüfung eingereicht — bitte entscheiden“, dazu wann eingereicht wurde, bis wann die Entscheidung zugesagt ist, die Auswahl "
+      + "(Rahmen, Laufzeit, Gesellschaft, Fast-Track), die Angaben und eine Zeile mit der Prüfliste. „Freigeben“ öffnet auf der Kundenseite "
+      + "die Unterschrift — die Auswahl ist schon eingetragen, erst der Klick „zahlungspflichtig“ schließt den Vertrag. „Ablehnen“ braucht "
+      + "einen sachlichen Grund aus der Auswahl (bleibt intern) und schließt das Angebot; der Link zeigt dann einen ruhigen Satz (kein Vertrag, keine Kosten).",
+    tipp: "An den Kunden geht dabei keine automatische Mail: Nach beiden Knöpfen liegt ein Entwurf in js@, und eine Aufgabe „Entscheidung senden“ "
+      + "erinnert dich bis zum zugesagten Tag — lesen, selbst senden, Aufgabe erledigen. Klappt der Entwurf nicht, steht der Text zum Kopieren "
+      + "(mit Betreff) am Angebot und in der Aufgabe. Ist bis zum zugesagten Tag nicht entschieden, erinnert das System einmal am Werktag danach — "
+      + "und solange du nicht entscheidest, läuft das Angebot nicht ab.",
   },
   // Angebot-Aufrufe (01.10.2026, E-268) — ohne `ziel`: Der Kasten steht nur, wenn es ein Angebot gibt.
   {

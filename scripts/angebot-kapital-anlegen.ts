@@ -54,6 +54,10 @@
 //   "antwortWerktage": 1–7   in wie vielen Werktagen ihr euch meldet (ohne Angabe drei) — nur mit pruefAnfrage (sonst Abbruch).
 //   Hat der Kunde schon eingereicht, bricht ein zweiter Lauf ab (das Chefbüro entscheidet). Mit --produktion wie E-540: Schreiben nur, wenn
 //   die laufende Produktion genau diesen Stand fährt (produktionKenntStand — generisch: HEAD dieses Arbeitsstands steckt im Live-Stand).
+//   Nachbesserung (Gegenprüfung Recht): Schreibt der Kunde nach dem Einreichen, dass eine Angabe falsch ist (Tippfehler im Geburtsdatum),
+//   berichtigt  --angaben-berichtigen --schreiben  NUR die Angaben (dieselbe Datei wie beim Anlegen, im Kunden die VOLLSTÄNDIGEN Angaben:
+//   Anrede, Name, Geburtsdatum, Geburtsort, Staatsangehörigkeit, Anschrift, E-Mail). Rahmen, Auswahl, Parameter und Bürgin bleiben, wie
+//   eingereicht und geprüft — aus der Datei zählt dabei nur der Kunde.
 // ═══════════════════════════════════════════════════════════════════════════
 import fs from "node:fs";
 import path from "node:path";
@@ -61,6 +65,8 @@ import path from "node:path";
 const arg = (name: string): string | null => { const i = process.argv.indexOf(name); return i > 0 && process.argv[i + 1] && !process.argv[i + 1].startsWith("--") ? process.argv[i + 1] : null; };
 const schreiben = process.argv.includes("--schreiben");
 const produktion = process.argv.includes("--produktion");
+// E-550 (Nachbesserung): nur die Angaben eines schon eingereichten Angebots berichtigen (siehe oben).
+const berichtigen = process.argv.includes("--angaben-berichtigen");
 const datei = arg("--datei"); const complianceDatei = arg("--compliance"); const vorschauDatei = arg("--vorschau"); const bilderOrdner = arg("--bilder");
 if (!datei) { console.error("ABBRUCH: --datei <angebot-daten.json> fehlt."); process.exit(2); }
 const url = String(process.env.DATABASE_URL ?? "");
@@ -250,9 +256,17 @@ async function fassungC(roh: any): Promise<boolean> {
   // E-550: Hat der Kunde schon zur Prüfung eingereicht, entscheidet das Chefbüro — ein zweiter Lauf verschöbe, was er eingereicht hat.
   const anfrageOffen = zOffen ? SA.kapitalCAnfrageAus(zOffen.schalter) : null;
   if (offen && anfrageOffen) {
-    console.error(`ABBRUCH (E-550): ${offen.angebot_ref} wurde am ${SC.kapitalCBerlinZeit(anfrageOffen.am)} zur Prüfung eingereicht${anfrageOffen.freigegeben ? " und ist freigegeben" : ""} — ändern geht nicht mehr (Chefbüro › Global-Aufträge › Individualangebote: „Freigeben“ oder „Ablehnen“; für etwas anderes ein neues Angebot). Nichts geschrieben.`);
+    // Nachbesserung (Gegenprüfung Recht): Eine reine Korrektur der Angaben bleibt möglich — der Server lässt nur den Kunden zu (vollständig).
+    if (berichtigen) {
+      const erg = await KC.kapitalCAendern(Number(offen.id), { angabenBerichtigen: true, kunde: roh.kunde }, "Skript angebot-kapital-anlegen (Angaben berichtigt)");
+      if (!erg.ok) { console.error(`FEHLER (E-550, Korrektur der Angaben): ${erg.error}`); await sqlPool.end(); process.exit(1); }
+      console.log(`Angaben berichtigt (E-550): ${offen.angebot_ref} — nur die Angaben; Rahmen, Auswahl und Bedingungen bleiben, wie eingereicht.${anfrageOffen.freigegeben ? " Die Seite des Kunden zeigt den Vertrag mit den neuen Angaben (er lädt sie neu, bevor er unterschreibt)." : ""}`);
+      return true;
+    }
+    console.error(`ABBRUCH (E-550): ${offen.angebot_ref} wurde am ${SC.kapitalCBerlinZeit(anfrageOffen.am)} zur Prüfung eingereicht${anfrageOffen.freigegeben ? " und ist freigegeben" : ""} — ändern geht nicht mehr (Chefbüro › Global-Aufträge › Individualangebote: „Freigeben“ oder „Ablehnen“; für etwas anderes ein neues Angebot). Nur die Angaben berichtigen: mit --angaben-berichtigen und den vollständigen Angaben in der Datei. Nichts geschrieben.`);
     await sqlPool.end(); process.exit(2);
   }
+  if (berichtigen) { console.error("ABBRUCH (E-550): --angaben-berichtigen gilt nur für ein Angebot, das der Kunde schon zur Prüfung eingereicht hat — sonst trägt er seine Angaben selbst ein. Nichts geschrieben."); await sqlPool.end(); process.exit(2); }
   const vorher = zOffen ? KC.kapitalCDatenAus(zOffen).parameter : null;
   const prVorher = vorher?.pruefVorbehalt === true;
   const prNachher = parameter.pruefVorbehalt === true || (prDatei !== false && prVorher);

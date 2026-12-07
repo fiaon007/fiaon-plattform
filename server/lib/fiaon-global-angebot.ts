@@ -671,7 +671,9 @@ export async function angebotKundenSicht(token: string, s: AngebotSchalter, opts
   if (status === "zurueckgezogen") {
     // E-540: nach Ablehnung oder Verfall eines Prüf-Auftrags (Fassung C) der eigene ruhige Satz — sonst wie bisher.
     const schluss = istKapitalCFassung(z.fassung) ? (await import("./fiaon-global-angebot-kapital-c")).kapitalCSchlussMeldung(z) : null;
-    return { status: 410, body: { ok: false, error: schluss ?? "Dieses Angebot gilt nicht mehr. Bei Fragen erreichen Sie uns unter support@fiaon.com." } };
+    // E-550 (Etappe 2): nach der Ablehnung einer Anfrage (Prüfung vor dem Auftrag) dazu die Daten der ruhigen Seite — sonst wie bisher.
+    const ruhig = istKapitalCFassung(z.fassung) ? (await import("./fiaon-global-angebot-kapital-c")).kapitalCAnfrageSchluss(z) : null;
+    return { status: 410, body: { ok: false, error: schluss ?? "Dieses Angebot gilt nicht mehr. Bei Fragen erreichen Sie uns unter support@fiaon.com.", ...(ruhig ? { code: "ANFRAGE_ABGELEHNT", schluss: ruhig } : {}) } };
   }
   if (status === "abgelaufen") return { status: 410, body: { ok: false, error: `Dieses Angebot galt bis zum ${angebotTag(z.gueltig_bis instanceof Date ? berlinToday(z.gueltig_bis) : String(z.gueltig_bis))}. Möchten Sie es weiter annehmen, schreiben Sie uns an support@fiaon.com.` } };
   // E-540: eingereicht (Prüfvorbehalt) — der Kunde hat unterschrieben, FIAON entscheidet: die Eingangsansicht, nie wieder das Formular.

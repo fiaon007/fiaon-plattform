@@ -307,7 +307,9 @@ type KapitalAngebot = {
   gebuehren?: { buergschaftCents: number; auszahlungCents: number; vereinbart: boolean; garantieWochen: number };
   /** E-540: annehmen/ablehnen = null (frei) oder der Grund; hinweis = rot über den Knöpfen (letzter Tag, Vertragstext geändert). */
   /** E-540 (Gegenlese D2): email = null (frei) oder warum „E-Mail korrigieren“ gesperrt ist (Bindung vorbei). */
-  teile: KapitalTeil[]; knoepfe: { buergschaft?: string | null; auszahlung?: string | null; annehmen?: string | null; ablehnen?: string | null; hinweis?: string | null; email?: string | null };
+  teile: KapitalTeil[]; knoepfe: { buergschaft?: string | null; auszahlung?: string | null; annehmen?: string | null; ablehnen?: string | null; hinweis?: string | null; email?: string | null;
+    /** E-550: Freigeben/Ablehnen der Prüfung vor dem Auftrag — null (frei) oder der Grund (kapitalCAnfrageEntscheidungPruefen). */
+    anfrageFreigeben?: string | null; anfrageAblehnen?: string | null };
   /** E-432: Fassung C (Privatperson) — eigene Knopftexte: „Gesellschaft eingetragen“ (Erfolgshonorar) und „Finanzierung ausgezahlt“ (ohne Rechnung). */
   variante?: "privat";
   /** E-540: nur der Schalter wird hier gelesen — „Prüfung vor Annahme: an“ am offenen Angebot. */
@@ -315,6 +317,8 @@ type KapitalAngebot = {
   bestaetigungMailAm?: string | null;
   /** E-540: der Prüfvermerk (nur mit Prüfvorbehalt nach dem Auftrag) — Zeilen und Vorschau fertig vom Server (kapitalCListenEintrag). */
   pruefung?: KapitalPruefung;
+  /** E-550: die Prüfung VOR dem Auftrag (nur mit dem Schalter oder einer gespeicherten Anfrage) — fertig vom Server (kapitalCAnfrageListe). */
+  anfrage?: KapitalAnfrage;
   knopfTexte?: Partial<Record<"buergschaft" | "auszahlung", { knopf: string; datum: string; hinweis: string; ereignis: string; ohneRechnung?: boolean }>>;
   aufrufe: Aufrufe | null; verlauf: { am: string; wer: string; was: string }[];
   zurueckgezogenAm: string | null; zurueckgezogenGrund: string | null;
@@ -357,6 +361,38 @@ const PRUEF_WORTE = {
 };
 /** Meldungen, bei denen ein Mensch etwas tun muss (Mail NICHT raus, Akte hängt, persönlich Bescheid geben, Technik) — rot an der Karte. */
 const PRUEF_WARNUNG = /\bNICHT\b|hängen \(|persönlich Bescheid|Technik hat eine Aufgabe/;
+
+// ── E-550 (Justin 07.12.2026): PRÜFUNG VOR DEM AUFTRAG — der Kunde reicht zur Prüfung ein (keine Bestellung, Status bleibt „offen“), du
+// gibst frei (seine Seite öffnet die Unterschrift) oder lehnst ab (sein Link zeigt einen ruhigen Satz). Je ein Entwurf in js@, nie eine
+// automatische Kundenmail. Sätze und Hinweise fertig vom Server (kapitalCAnfrageListe); hier nur Bedienbeschriftungen.
+type KapitalAnfrage = {
+  stand: "offen" | "eingereicht" | "freigegeben" | "abgelehnt" | "angenommen"; statusText: string; werktage: number; werktageSatz: string;
+  am: string | null; faelligAm: string | null; spaetestens: string | null;
+  /** „Prüfung angefragt am … · Entscheidung zugesagt bis … (noch … Werktage)“ */
+  zeile: string | null;
+  auswahl: { titel: string; zeilen: { label: string; wert: string }[] } | null; angaben: { label: string; wert: string }[] | null;
+  ip: string | null; userAgent: string | null;
+  eingangMailAm: string | null; eingangVersuche: number; eingangFehler: string | null; aufgabeAm: string | null; pruefMailAm: string | null; pruefMailVersuche?: number; erinnertAm: string | null;
+  freigegeben: { am: string; von: string; gueltigBis: string; entwurf?: string; zeile: string } | null;
+  abgelehnt: { am: string; von: string; grund?: string; entwurf?: string; zeile: string } | null;
+  /** Der Text an den Kunden zum Kopieren — nur, wenn der Entwurf in js@ nicht angelegt werden konnte. */
+  entwurfText: string | null;
+  freigebenHinweis: string; ablehnenHinweis: string;
+};
+/** Bedienbeschriftungen — Knöpfe wortgleich mit KAPITAL_C_ANFRAGE.chef (shared/fiaon-global-angebot-kapital-c-anfrage.ts; Prüfstand E-550 Teil F). */
+const ANFRAGE_WORTE = {
+  knopfFreigeben: "Freigeben", knopfAblehnen: "Ablehnen", freigebenJa: "Ja, freigeben", ablehnenJa: "Ja, ablehnen", abbrechen: "Abbrechen",
+  grundLabel: "Grund (intern, freiwillig)",
+  titel: "Prüfung vor dem Auftrag", auswahl: "Auswahl des Kunden", angaben: "Angaben des Kunden",
+  kopierTitel: "Text an den Kunden zum Kopieren — der Entwurf in js@ ließ sich nicht anlegen. In dein Postfach kopieren, lesen, selbst senden.",
+  kopieren: "Text kopieren", kopiert: "Kopiert — jetzt in js@ einfügen und selbst senden.", nichtKopiert: "Kopieren ging nicht — bitte den Text von Hand markieren.",
+};
+/** Der Stand des Entwurfs an der Entscheidung („angelegt“ / „nicht angelegt: Grund“) als ruhiger Satz; rot, wenn er fehlt. */
+function anfrageEntwurf(stand?: string): { text: string; rot: boolean } | null {
+  if (!stand) return null;
+  return stand === "angelegt" ? { text: "Entwurf an den Kunden liegt in js@ (Entwürfe) — lesen, selbst senden.", rot: false }
+    : { text: `Entwurf an den Kunden ${stand.replace(/^nicht angelegt/, "NICHT angelegt")} — den Text zum Kopieren findest du hier.`, rot: true };
+}
 const emailGueltig = (s: string) => s.length <= 160 && /^[^\s@]+@[^\s@]+\.[A-Za-z]{2,}$/.test(s);
 
 const KAPITAL_KNOEPFE = [
@@ -385,6 +421,22 @@ function KapitalAngebotBlock({ a, aktion, busy, kopieren }: {
   const [abl, setAbl] = useState<{ grund: string; informieren: boolean }>({ grund: "", informieren: true });
   const [neueMail, setNeueMail] = useState("");
   const [ergebnis, setErgebnis] = useState<{ rot: boolean; text: string } | null>(null);
+  // E-550: Prüfung vor dem Auftrag — welches Formular offen ist, der interne Grund und der Text zum Kopieren aus der letzten Antwort.
+  const [anfrageForm, setAnfrageForm] = useState<"freigeben" | "ablehnen" | null>(null);
+  const [anfrageGrund, setAnfrageGrund] = useState("");
+  const [anfrageText, setAnfrageText] = useState<string | null>(null);
+  const [kopiert, setKopiert] = useState<string | null>(null);
+  const an = a.anfrage ?? null;
+  const kopierText = anfrageText ?? an?.entwurfText ?? null;
+  const anfrageEntscheiden = async (art: "freigeben" | "ablehnen") => {
+    setErgebnis(null); setAnfrageText(null); setKopiert(null);
+    const r = await aktion(`kaf${art}${a.id}`, `/admin/global/angebote/${a.id}/kapital-anfrage-${art}`, art === "ablehnen" ? { grund: anfrageGrund.trim() } : {});
+    setErgebnis(r.ok ? { rot: r.entwurf?.ok === false && !r.schon, text: String(r.meldung || "Gespeichert.") } : { rot: true, text: `Nicht gespeichert: ${r.error || "unbekannter Fehler"}` });
+    if (r.ok) { setAnfrageForm(null); setAnfrageGrund(""); if (r.entwurf?.text) setAnfrageText(String(r.entwurf.text)); }
+  };
+  const textKopieren = async (t: string) => {
+    try { await navigator.clipboard.writeText(t); setKopiert(ANFRAGE_WORTE.kopiert); } catch { setKopiert(ANFRAGE_WORTE.nichtKopiert); }
+  };
   const llc = a.kapital.llc; const g = a.gebuehren; const ru = a.ruhen ?? null;
   const ruGrund = ru?.gruende.find((x) => x.key === rf.grund) ?? null;
   const heute = new Date().toLocaleDateString("sv-SE", { timeZone: "Europe/Berlin" });
@@ -412,10 +464,12 @@ function KapitalAngebotBlock({ a, aktion, busy, kopieren }: {
         <div>
           <h3>{a.kundeName} <span className="cg-ref">{a.ref} · Kapital-Angebot</span></h3>
           <p className="cm-klartext">{a.kapital.zeile}{g?.vereinbart && a.variante !== "privat" ? ` · später ${eur(g.buergschaftCents)} bei Bürgschaftszusage, ${eur(g.auszahlungCents)} bei Auszahlung` : ""} · gültig bis {datum(a.gueltigBis)} · {a.kunde.email}</p>
-          {a.fehlt.length > 0 && <p className="cm-klartext cg-rot">Fehlt für die Annahme: {a.fehlt.join(" · ")}</p>}
+          {/* E-550: nach „Ablehnen“ der Anfrage ist das Angebot geschlossen — dann fehlt nichts mehr für eine Annahme. */}
+          {a.fehlt.length > 0 && !an?.abgelehnt && <p className="cm-klartext cg-rot">Fehlt für die Annahme: {a.fehlt.join(" · ")}</p>}
           {a.status === "offen" && a.parameter?.pruefVorbehalt === true && <p className="cm-klartext" data-kapital-pruefung="an">{PRUEF_WORTE.schalterAn}</p>}
         </div>
-        <span className={`cg-marke cg-marke-${a.status === "angenommen" ? "gestartet" : a.status === "offen" || a.status === "eingereicht" ? "offen" : "storniert"}`}>{pr?.statusText ?? STATUS_TEXT[a.status]}</span>
+        {/* E-550: die Marke nennt den Stand der Prüfung vor dem Auftrag — kurz (der ganze Satz steht im Block darunter) */}
+        <span className={`cg-marke cg-marke-${a.status === "angenommen" ? "gestartet" : a.status === "offen" || a.status === "eingereicht" ? "offen" : "storniert"}`}>{pr?.statusText ?? (an && an.stand !== "offen" && an.stand !== "angenommen" ? (an.stand === "eingereicht" ? an.statusText : an.statusText.split(" — ")[0]) : null) ?? STATUS_TEXT[a.status]}</span>
       </header>
       <div className="cg-links">
         {a.link && <span className="cg-linkzeile"><a href={a.link} target="_blank" rel="noreferrer" title="Vorschau — nimmt nicht an">Kundenseite (Vorschau)</a><button type="button" className="cg-knopf" onClick={() => kopieren(a.link!)}>Link kopieren</button></span>}
@@ -469,6 +523,59 @@ function KapitalAngebotBlock({ a, aktion, busy, kopieren }: {
                 <button type="button" className="cg-knopf cg-knopf-haupt" disabled={busy === `kpm${a.id}` || !emailGueltig(mailNeu) || mailNeu === alteMail} onClick={() => void entscheiden(`kpm${a.id}`, `/admin/global/angebote/${a.id}/kapital-email`, { email: mailNeu })}>{PRUEF_WORTE.emailJa}</button>
                 <button type="button" className="cg-knopf" onClick={() => setEntscheid(null)}>{PRUEF_WORTE.abbrechen}</button>
               </div>
+            </div>
+          )}
+        </div>
+      )}
+      {/* E-550: Prüfung vor dem Auftrag — der Kunde hat zur Prüfung eingereicht (keine Bestellung); du gibst frei oder lehnst ab. */}
+      {an && (
+        <div className="cg-annahme cg-anfrage" data-kapital-anfrage={an.stand}>
+          <p className="cm-klartext"><b>{ANFRAGE_WORTE.titel}</b> · {an.statusText}</p>
+          {an.zeile && <p className={`cm-klartext${an.stand === "eingereicht" && /überfällig|heute fällig/.test(an.zeile) ? " cg-rot" : ""}`} data-anfrage-zeile>{an.zeile}</p>}
+          {an.freigegeben && (() => { const e = anfrageEntwurf(an.freigegeben.entwurf); return <p className="cm-klartext cg-gut" data-anfrage-freigegeben>{an.freigegeben.zeile}{e && <span className={e.rot ? "cg-rot" : undefined}> · {e.text}</span>}</p>; })()}
+          {an.abgelehnt && (() => { const e = anfrageEntwurf(an.abgelehnt.entwurf); return <p className="cm-klartext" data-anfrage-abgelehnt>{an.abgelehnt.zeile}{e && <span className={e.rot ? "cg-rot" : undefined}> · {e.text}</span>}</p>; })()}
+          {(an.auswahl || an.angaben) && (
+            <div className="cg-zwei cg-anfrage-zwei">
+              {an.auswahl && <div><h4>{ANFRAGE_WORTE.auswahl}</h4><dl className="cg-anfrage-daten">{an.auswahl.zeilen.map((z) => <div key={z.label}><dt>{z.label}</dt><dd>{z.wert}</dd></div>)}</dl></div>}
+              {an.angaben && <div><h4>{ANFRAGE_WORTE.angaben}</h4><dl className="cg-anfrage-daten">{an.angaben.map((z) => <div key={z.label}><dt>{z.label}</dt><dd>{z.wert}</dd></div>)}</dl></div>}
+            </div>
+          )}
+          {an.am && (
+            <p className={`cm-fein${an.stand === "eingereicht" && !an.eingangMailAm && an.eingangVersuche > 0 ? " cg-rot" : ""}`} data-anfrage-eingang>
+              Eingangsmail an den Kunden {an.eingangMailAm ? `raus ${datumZeit(an.eingangMailAm)}` : an.eingangVersuche > 0 ? `NICHT raus${an.eingangFehler ? ` (${an.eingangFehler})` : ""} — Versuch ${an.eingangVersuche} von drei` : "folgt"}
+              {" · "}Aufgabe {an.aufgabeAm ? "angelegt" : "folgt"} · Mail an js@ {an.pruefMailAm ? "raus" : (an.pruefMailVersuche ?? 0) > 0 ? `NICHT raus — Versuch ${an.pruefMailVersuche} von drei` : "folgt"}{an.erinnertAm ? ` · erinnert ${datumZeit(an.erinnertAm)}` : ""} · IP {an.ip || "—"}
+            </p>
+          )}
+          {an.stand === "eingereicht" && (
+            <div className="cg-knoepfe cg-knoepfe-reihe">
+              <span><button type="button" className="cg-knopf cg-knopf-haupt" data-knopf="kapital-anfrage-freigeben" disabled={!!a.knoepfe.anfrageFreigeben} aria-expanded={anfrageForm === "freigeben"} onClick={() => setAnfrageForm("freigeben")}>{ANFRAGE_WORTE.knopfFreigeben}</button>{a.knoepfe.anfrageFreigeben && <span className="cm-fein">{a.knoepfe.anfrageFreigeben}</span>}</span>
+              <span><button type="button" className="cg-knopf cg-knopf-storno" data-knopf="kapital-anfrage-ablehnen" disabled={!!a.knoepfe.anfrageAblehnen} aria-expanded={anfrageForm === "ablehnen"} onClick={() => { setAnfrageForm("ablehnen"); setAnfrageGrund(""); }}>{ANFRAGE_WORTE.knopfAblehnen}</button>{a.knoepfe.anfrageAblehnen && <span className="cm-fein">{a.knoepfe.anfrageAblehnen}</span>}</span>
+            </div>
+          )}
+          {anfrageForm === "freigeben" && an.stand === "eingereicht" && !a.knoepfe.anfrageFreigeben && (
+            <div className="cg-form" data-form="kapital-anfrage-freigeben">
+              <p className="cm-fein">{an.freigebenHinweis}</p>
+              <div className="cg-form-knoepfe">
+                <button type="button" className="cg-knopf cg-knopf-haupt" disabled={busy === `kaffreigeben${a.id}`} onClick={() => void anfrageEntscheiden("freigeben")}>{ANFRAGE_WORTE.freigebenJa}</button>
+                <button type="button" className="cg-knopf" onClick={() => setAnfrageForm(null)}>{ANFRAGE_WORTE.abbrechen}</button>
+              </div>
+            </div>
+          )}
+          {anfrageForm === "ablehnen" && an.stand === "eingereicht" && !a.knoepfe.anfrageAblehnen && (
+            <div className="cg-form" data-form="kapital-anfrage-ablehnen">
+              <label>{ANFRAGE_WORTE.grundLabel}<textarea rows={2} maxLength={500} value={anfrageGrund} onChange={(e) => setAnfrageGrund(e.target.value)} /></label>
+              <p className="cm-fein">{an.ablehnenHinweis}</p>
+              <div className="cg-form-knoepfe">
+                <button type="button" className="cg-knopf cg-knopf-storno" disabled={busy === `kafablehnen${a.id}`} onClick={() => void anfrageEntscheiden("ablehnen")}>{ANFRAGE_WORTE.ablehnenJa}</button>
+                <button type="button" className="cg-knopf" onClick={() => setAnfrageForm(null)}>{ANFRAGE_WORTE.abbrechen}</button>
+              </div>
+            </div>
+          )}
+          {kopierText && (
+            <div className="cg-form cg-anfrage-kopie" data-anfrage-kopie>
+              <label>{ANFRAGE_WORTE.kopierTitel}<textarea readOnly rows={9} value={kopierText} onFocus={(e) => e.currentTarget.select()} /></label>
+              <div className="cg-form-knoepfe"><button type="button" className="cg-knopf" onClick={() => void textKopieren(kopierText)}>{ANFRAGE_WORTE.kopieren}</button></div>
+              {kopiert && <p className="cm-fein" role="status">{kopiert}</p>}
             </div>
           )}
         </div>
@@ -545,7 +652,8 @@ function KapitalAngebotBlock({ a, aktion, busy, kopieren }: {
         </div>
       )}
       {/* E-540: nach „Ablehnen“ bzw. dem Verfall nach sieben Tagen die Zeile des Servers statt „Zurückgezogen am …“. */}
-      {a.status === "zurueckgezogen" && (pr?.ergebnisZeile
+      {/* E-550: nach „Ablehnen“ der Anfrage steht die Zeile oben im Block der Prüfung vor dem Auftrag (nicht doppelt). */}
+      {a.status === "zurueckgezogen" && !an?.abgelehnt && (pr?.ergebnisZeile
         ? <p className="cm-klartext" data-kapital-pruefung={pr.ergebnis ?? undefined}>{pr.ergebnisZeile}</p>
         : <p className="cm-klartext">Zurückgezogen am {datum(a.zurueckgezogenAm)}: {a.zurueckgezogenGrund}</p>)}
       {a.status === "zurueckgezogen" && pr?.ergebnis === "abgelehnt" && pr.mitteilen && !pr.mitgeteiltAm && pr.mitteilungFehler && <p className="cm-klartext cg-rot">{PRUEF_WORTE.mitteilungNicht(pr.mitteilungFehler)}</p>}

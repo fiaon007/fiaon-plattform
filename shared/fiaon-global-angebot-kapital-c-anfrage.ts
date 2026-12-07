@@ -462,6 +462,15 @@ export function kapitalCAnfrageEingangMail(e: {
     fussnote: e.ansprech ? KAPITAL_C_ANNAHME.fertigFussMit(e.ansprech) : KAPITAL_C_ANNAHME.fertigFuss,
   };
 }
+/**
+ * Der Link nach der Ablehnung: die ruhige Seite (Etappe 2, client KapitalCSchluss) — Auge, Titel (der erste Satz) und Text (der Rest) aus
+ * GENAU dem Satz meldung.abgelehnt (eine Quelle für die 410-Meldung und die Seite).
+ */
+export const KAPITAL_C_ANFRAGE_SCHLUSS_AUGE = "FIAON Global · Ihr Angebot";
+export function kapitalCAnfrageSchlussSicht(ref: string): { ref: string; auge: string; titel: string; text: string } {
+  const satz: string = KAPITAL_C_ANFRAGE.meldung.abgelehnt; const i = satz.indexOf(". ");
+  return { ref, auge: KAPITAL_C_ANFRAGE_SCHLUSS_AUGE, titel: satz.slice(0, i + 1), text: satz.slice(i + 2) };
+}
 /** Die Teile des Entwurfs nach der Freigabe (persoenlicheMailText/Html im Server) und der Text zum Kopieren ohne Signatur. */
 export function kapitalCAnfrageFreigabeEntwurf(e: { ref: string; kunde: Pick<KapitalCKunde, "anrede" | "vorname" | "nachname">; gueltigBis: string; link: string }) {
   const E = KAPITAL_C_ANFRAGE.entwurf;
@@ -680,7 +689,7 @@ export function kapitalCAnfrageListe(e: { d: KapitalCDaten; anfrage: KapitalCAnf
       auswahl, angaben: a ? kapitalCAnfrageAngaben(d.kunde) : null,
       ip: a?.ip ?? null, userAgent: a?.userAgent ?? null,
       eingangMailAm: a?.eingangMailAm ?? null, eingangVersuche: Number(a?.eingangVersuche ?? 0), eingangFehler: a?.eingangFehler ?? null,
-      aufgabeAm: a?.aufgabeAm ?? null, pruefMailAm: a?.pruefMailAm ?? null, erinnertAm: a?.erinnertAm ?? null,
+      aufgabeAm: a?.aufgabeAm ?? null, pruefMailAm: a?.pruefMailAm ?? null, pruefMailVersuche: Number(a?.pruefMailVersuche ?? 0), erinnertAm: a?.erinnertAm ?? null,
       freigegeben: a?.freigegeben ? { ...a.freigegeben, zeile: C.freigegebenZeile({ am: kapitalCBerlinZeit(a.freigegeben.am), von: a.freigegeben.von || "—", bis: kapitalTag(a.freigegeben.gueltigBis || d.gueltigBis) }) } : null,
       abgelehnt: a?.abgelehnt ? { ...a.abgelehnt, zeile: C.abgelehntZeile({ am: kapitalCBerlinZeit(a.abgelehnt.am), von: a.abgelehnt.von || "—", grund: a.abgelehnt.grund ?? "" }) } : null,
       entwurfText,

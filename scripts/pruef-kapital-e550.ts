@@ -12,22 +12,34 @@
 //         eingereicht und abgelehnt nach E-540) — je Teil SHA-256, Gesamt-SHA-256 gegen die FEST eingetragene Grundlinie; gerechnet in
 //         einem eigenen Prozess (cwd = Baum, feste Umgebung wie pruef-mit-sperre.sh); alle Formen je Grundvariante gleich
 //      A3 Hinweis: pruef-kapital-fassung-c.ts (10a/12a) und pruef-kapital-pruefvorbehalt.ts (A2, C8) laufen getrennt und bleiben grün
+//      A4 (Etappe 2) die SEITE selbst: ohne Browser gerendert (esbuild + renderToStaticMarkup) für 96 Kundensichten ohne die neuen
+//         Schalter — Gesamt-SHA-256 gegen die FEST eingetragene Grundlinie der Seite von 97aae463 (mit --gegen je Variante verglichen)
 //   B  Parameterformen und Ausschlüsse (nur true / 1–7 schaltet, zweiter Lauf behält, false nimmt weg, Bedingungen, Vorgaben)
 //   C  Stufe 2 = normales C: Vertrag, Prüfsumme, Informationen, Widerruf, Übersicht, Annahme-Texte byte-gleich; „Kosten leise“ ändert nur
 //      Weg, Kästchen und den Schlüssel der Seite
 //   D  Texte und Regeln: Werktage-Wortlaut, Fälligkeit (Freitagabend, Feiertag, Jahreswechsel, regional), Stufe 1, Eingang, Mails,
 //      Aufgabe, Entwürfe, Chefbüro, Kundensicht je Stand, Einreichen prüfen, Annahme-Sperre, Ablauf und Link, verlorener Schalter
-//   E  Wortwand aller neuen Kundentexte (Hausregeln, E-188, die Verbote aus dem Auftrag, Stufe 1 klingt nie verbindlich)
-//   F  Quelltext-Wachen (Server, Routen, Läufe, Skript; der Client folgt in Etappe 2 — dort ergänzt Teil F die Seiten-Wachen)
-//   G  nur mit --lokal (Etappe 2): der echte Weg gegen eine Prüfstand-Kopie und den lokalen Server
+//   E  Wortwand aller neuen Kundentexte (Hausregeln, E-188, die Verbote aus dem Auftrag, Stufe 1 klingt nie verbindlich) — auch die
+//      Bedienbeschriftungen der Seite (Etappe 2)
+//   F  Quelltext- und Seiten-Wachen: Server, Routen, Läufe, Skript; die Seite gerendert je Stand (Stufe 1: Knopf „Zur Prüfung einreichen“,
+//      kein Unterschriftsfeld, kein „sofort beginnen“, kein Knopf „zahlungspflichtig“, Kästchen unangehakt; eingereicht: Eingangsansicht,
+//      alles fest; Stufe 2: normaler Abschluss mit KAPITAL_KNOPF; „Kosten leise“: Investition vor dem Vertrag), ruhige Seite nach der
+//      Ablehnung, Chefbüro-Block (Wortlaut der Knöpfe, Routen), Rundgang
+//   G  nur mit --lokal: der echte Weg gegen eine Prüfstand-Kopie und den lokalen Server — Anlegen über das Skript, Stufe 1, Eingangsmail
+//      im Mailprotokoll, Aufgabe und Fälligkeit, Sperren, Ablauf und „gültig halten“, Erinnerung, Chefbüro „Freigeben“ (Entwurf scheitert
+//      lokal → Text zum Kopieren), Stufe 2 bis zum Vertrag (Bestellung, Rechnung), „Ablehnen“ mit ruhiger Seite, Abbrüche des Skripts
 //
 //   sh 10_Nacharbeit/werkzeuge/pruef-mit-sperre.sh <arbeitskopie> scripts/pruef-kapital-e550.ts
 //   … --gegen <ausgangsstand>   rechnet A2 zusätzlich im Ausgangsstand (z. B. ein git-archive von 97aae463 mit Verweis auf node_modules)
 //                               und nennt jede abweichende Variante und jeden Teil
 //   … --laut                    zeigt auch jede grüne Prüfung
+//   Teil G (nur gegen 127.0.0.1, Netz nur zum lokalen Server):
+//   sh 10_Nacharbeit/werkzeuge/pruef-mit-sperre.sh <arbeitskopie> DATABASE_URL='postgresql://fiaon@127.0.0.1:54329/<kopie>?sslmode=require' \
+//     SESSION_SECRET=<wie der Server> PRUEF_BASIS=http://127.0.0.1:5550 PORT=5550 scripts/pruef-kapital-e550.ts --lokal
 // ═══════════════════════════════════════════════════════════════════════════
-import { readFileSync, existsSync } from "node:fs";
+import { readFileSync, existsSync, writeFileSync, rmSync } from "node:fs";
 import { spawnSync } from "node:child_process";
+import os from "node:os";
 import { createHash } from "node:crypto";
 import { fileURLToPath } from "node:url";
 import path from "node:path";
@@ -208,12 +220,67 @@ if (A2_KIND) {
   process.exit(0);
 }
 
+// ═══ DIE SEITE OHNE BROWSER (Etappe 2) ════════════════════════════════════════════════════════════════════════
+// esbuild (aus node_modules des Baums) bündelt die Angebotsseite mit React; renderToStaticMarkup rendert sie ohne Browser — ohne CSS und ohne
+// Effekte, also genau die Startwerte, die der Kunde vor der ersten Bewegung sieht. Geladen über eine data:-Adresse (keine Datei im Baum).
+type SeiteModul = { rendern: (sicht: unknown, token?: string) => string; schluss: (s: unknown) => string };
+async function seiteBuendeln(baum: string): Promise<SeiteModul> {
+  const { build } = await import(path.join(baum, "node_modules/esbuild/lib/main.js"));
+  const eintrag = [
+    'import { renderToStaticMarkup } from "react-dom/server.browser";',
+    'import { createElement } from "react";',
+    'import * as M from "./client/src/pages/business-angebot-kapital-c.tsx";',
+    'export const rendern = (sicht, token = "TOKEN") => renderToStaticMarkup(createElement(M.default, { sicht, token, onAngenommen: () => {}, onNeuLaden: () => {} }));',
+    'export const schluss = (s) => (M.KapitalCSchluss ? renderToStaticMarkup(createElement(M.KapitalCSchluss, { s })) : "");',
+  ].join("\n");
+  const r = await build({
+    stdin: { contents: eintrag, resolveDir: baum, loader: "tsx", sourcefile: "e550-seite.tsx" }, bundle: true, platform: "node", format: "esm", write: false,
+    loader: { ".css": "empty", ".png": "empty", ".jpg": "empty", ".webp": "empty", ".svg": "empty" }, jsx: "automatic", logLevel: "error",
+    define: { "import.meta.env": "{}", "process.env.NODE_ENV": '"production"' },
+  });
+  return (await import(`data:text/javascript;base64,${Buffer.from(r.outputFiles[0].text).toString("base64")}`)) as SeiteModul;
+}
+
+// ═══ A4 — DIE SEITE OHNE DIE NEUEN SCHALTER (Etappe 2) ══════════════════════════════════════════════════════════
+// NIE ÄNDERN — gerechnet am 07.12.2026 mit der Seite des Ausgangsstands (97aae463, client/src/pages/business-angebot-kapital-c.tsx) und
+// genau diesen Kundensichten (vom Server dieses Baums — A2 belegt, dass sie ohne die Schalter byte-gleich zum Ausgangsstand sind).
+const A4_GRUNDLINIE = "30c08e259fbe5ba81dd508afd35d9be4a9e76bf00748a7d5ad10b4682e88ebe2";
+const A4_ANZAHL = 96;
+async function a4Sichten(KS: any, C: any): Promise<{ key: string; sicht: unknown }[]> {
+  const aus: { key: string; sicht: unknown }[] = [];
+  for (const ft of [false, true]) for (const kundeArt of ["voll", "dk-voll", "dk-leer"]) for (const bestand of [false, true]) for (const rahmen of [false, true])
+    for (const pv of [false, true]) for (const leitung of [false, true]) {
+      const kunde = kundeArt === "voll" ? A2_KUNDE_VOLL : kundeArt === "dk-voll" ? A2_KUNDE_DK_VOLL : A2_KUNDE_DK_LEER;
+      const parameter = { ...C.KAPITAL_C_VORGABEN, ...A2_ROH[2], fastTrackWahl: ft, datenVomKunden: kundeArt !== "voll", unterschriftFrei: true,
+        ...(bestand ? { bestand: A2_BESTAND } : {}), ...(rahmen ? { rahmenWahl: A2_RAHMEN } : {}), ...(pv ? { pruefVorbehalt: true } : {}) };
+      const z = { id: 7, angebot_ref: "FIAON-IA-CMUSTER", fassung: C.KAPITAL_C_FASSUNG, status: "offen", kunde, parameter, buergin: A2_BUERGIN, gueltig_bis: "2099-12-31",
+        created_at: "2026-12-01T10:00:00.000Z", updated_at_txt: "x", schalter: null, erstellt_von: "Prüfstand", verlauf: [] };
+      aus.push({ key: `ft${+ft}|${kundeArt}|best${+bestand}|rahmen${+rahmen}|pv${+pv}|leitung${+leitung}`, sicht: (await KS.kapitalCKundenSicht("TOKEN", z, { leitung })).body });
+    }
+  return aus;
+}
+
 // ═══ KOPF UND WACHEN ═══════════════════════════════════════════════════════════════════════════════════════
 const LOKAL = process.argv.includes("--lokal");
 const GEGEN = arg("--gegen");
 const LAUT = process.argv.includes("--laut");
-process.env.DATABASE_URL = "postgres://pruefstand:ohne@127.0.0.1:1/keine-datenbank";
-globalThis.fetch = (async () => { throw new Error("Prüfstand: kein Netz"); }) as typeof fetch;
+// --lokal fährt Teil G gegen eine Prüfstand-Kopie auf 127.0.0.1 — nie gegen eine fremde Datenbank, Netz nur zum lokalen Server (wie E-540).
+const PRUEF_BASIS = process.env.PRUEF_BASIS ?? "http://127.0.0.1:5550";
+if (LOKAL) {
+  let host = ""; try { host = new URL(String(process.env.DATABASE_URL)).hostname; } catch { /* unten */ }
+  if (!["127.0.0.1", "localhost"].includes(host)) { console.error("ABBRUCH: --lokal läuft nur gegen eine Datenbank auf 127.0.0.1/localhost."); process.exit(2); }
+  if (!/^http:\/\/(127\.0\.0\.1|localhost):\d+$/.test(PRUEF_BASIS)) { console.error("ABBRUCH: PRUEF_BASIS muss http://127.0.0.1:<port> sein."); process.exit(2); }
+  const echt = globalThis.fetch;
+  globalThis.fetch = (async (u: any, i?: any) => {
+    if (!/^http:\/\/(127\.0\.0\.1|localhost):\d+\//.test(String(u?.url ?? u))) throw new Error("Prüfstand: Netz nur zu 127.0.0.1");
+    return echt(u, i);
+  }) as typeof fetch;
+  // Die Bestellzeile entsteht über einen Rückruf an den eigenen Server (http://127.0.0.1:$PORT) — ohne PORT der des lokalen Servers.
+  if (!process.env.PORT) process.env.PORT = new URL(PRUEF_BASIS).port;
+} else {
+  process.env.DATABASE_URL = "postgres://pruefstand:ohne@127.0.0.1:1/keine-datenbank";
+  globalThis.fetch = (async () => { throw new Error("Prüfstand: kein Netz"); }) as typeof fetch;
+}
 
 let gut = 0; const rot: string[] = [];
 let teil = "Kopf"; const jeTeil = new Map<string, { gut: number; rot: number }>();
@@ -230,7 +297,7 @@ const CA = await import("../shared/fiaon-global-angebot-kapital-c-anfrage");
 const KS = await import("../server/lib/fiaon-global-angebot-kapital-c");
 const KERN = await import("../server/lib/fiaon-global-angebot");
 const W = await import("../shared/fiaon-global-wortregeln");
-const { KAPITAL_KNOPF } = await import("../shared/fiaon-global-angebot-kapital");
+const { KAPITAL_KNOPF, kapitalTag } = await import("../shared/fiaon-global-angebot-kapital");
 const A = CA.KAPITAL_C_ANFRAGE;
 
 // ── Musterdaten für B–F (getrennt von A2: die Grundlinie dort hängt an ihren eigenen Daten) ─────────────────
@@ -326,6 +393,26 @@ abschnitt("A", "A Rückwärts — ohne die neuen Schalter byte-gleich zum Ausgan
     }
   }
   console.log("  A3 Hinweis: pruef-kapital-fassung-c.ts (10a/12a) und pruef-kapital-pruefvorbehalt.ts (A2, C8, F8) laufen getrennt und bleiben unverändert grün.");
+  // A4 — die SEITE (Etappe 2) ohne die neuen Schlüssel: dieselben Kundensichten, ohne Browser gerendert, byte-gleich zur Seite von 97aae463
+  try {
+    const t4 = Date.now();
+    const sichten = await a4Sichten(KS, C);
+    const neuSeite = await seiteBuendeln(WURZEL);
+    const neuHtml = sichten.map((x) => ({ key: x.key, html: neuSeite.rendern(x.sicht) }));
+    const gesamt4 = sha(neuHtml.map((x) => `${x.key}=${sha(x.html)}`).join("\n"));
+    console.log(`  A4 ${neuHtml.length} Seiten in ${Math.round((Date.now() - t4) / 1000)} s · Gesamt-SHA-256 ${gesamt4}`);
+    ok(neuHtml.length === A4_ANZAHL && neuHtml.every((x) => x.html.length > 20_000 && x.html.includes('data-fiaon="angebot-kapital-c"')), `A4 ${A4_ANZAHL} Seiten gerendert (jede mit Hero, Rechner, Vertrag und Auftrag)`, neuHtml.length);
+    ok(!neuHtml.some((x) => /kapital-c-pruefung|kapital-c-einreichen|gkc-band|kapital-c-ft-kaestchen|gkc-rahmen-werte-eins|kapital-c-rahmen-fest/.test(x.html)), "A4 ohne die Schalter erscheint kein Teil von E-550 (Bereich, Knopf, Kopf-Hinweis, Kästchen, Regler)");
+    ok(gesamt4 === A4_GRUNDLINIE, "A4 Gesamt-SHA-256 der Seite = Grundlinie der Seite von 97aae463 (normal, Angaben, Fast-Track-Karten, Regler, Bestand, Prüfvorbehalt, Vorschau der Leitung)",
+      `${gesamt4} — Ursache suchen: … --gegen <ausgangsstand>`);
+    if (GEGEN) {
+      const altSeite = await seiteBuendeln(path.resolve(GEGEN));
+      const abw = neuHtml.filter((x, i) => altSeite.rendern(sichten[i].sicht) !== x.html).map((x) => x.key);
+      const altGesamt = sha(sichten.map((x) => `${x.key}=${sha(altSeite.rendern(x.sicht))}`).join("\n"));
+      console.log(`  A4 --gegen Gesamt-SHA-256 der Seite im Ausgangsstand ${altGesamt}`);
+      ok(abw.length === 0 && altGesamt === gesamt4, "A4 --gegen: jede Seite Zeichen für Zeichen gleich der Seite des Ausgangsstands", abw.slice(0, 8));
+    }
+  } catch (e) { ok(false, "A4 die Seite ließ sich ohne Browser rendern", e instanceof Error ? e.stack?.slice(0, 900) : String(e)); }
 }
 
 // ═══ B PARAMETERFORMEN UND AUSSCHLÜSSE ═════════════════════════════════════════════════════════════════════
@@ -614,10 +701,23 @@ abschnitt("E", "E Wortwand — alle neuen Kundentexte");
   ok(verbindlich.length === 0, "E3 Stufe 1 klingt nie verbindlich (kein „zahlungspflichtig“, „verbindlich“, „bestellen“, kein KAPITAL_KNOPF)", verbindlich.slice(0, 5));
   ok(neuText.every((t) => !/\d+\s*(–|-|bis)\s*\d+\s*Werktag/i.test(t) && !/(innerhalb|binnen)\s+(von\s+)?\d+\s*Werktag/i.test(t)), "E4 Werktage nur als Zahlwort (keine Ziffernfrist)");
   ok(neuText.some((t) => t.includes("keine Verpflichtung")) && neuText.some((t) => t.includes("zu nichts verpflichtet und zahlen nichts")), "E5 Stufe 1 sagt ausdrücklich: keine Verpflichtung, nichts zu zahlen");
+  // E6 — Etappe 2: die Bedienbeschriftungen der Seite (WORTE_ANFRAGE) und die ruhige Seite nach der Ablehnung. Die Vorschau-Sätze sieht nur die
+  // Leitung (sie dürfen das Chefbüro nennen); alles andere sieht der Kunde.
+  const clientQ = readFileSync(path.join(WURZEL, "client/src/pages/business-angebot-kapital-c.tsx"), "utf8");
+  const waStart = clientQ.indexOf("const WORTE_ANFRAGE = {");
+  const waBlock = waStart >= 0 ? clientQ.slice(waStart, clientQ.indexOf("};", waStart)) : "";
+  const waPaare = [...waBlock.matchAll(/(\w+):\s*"([^"]+)"/g)].map((m) => ({ k: m[1], t: m[2] }));
+  const waKunde = waPaare.filter((x) => !/^vorschau|^fehlt$/.test(x.k)).map((x) => x.t);
+  const schlussSicht = CA.kapitalCAnfrageSchlussSicht("FIAON-IA-CMUSTE5");
+  const e6 = [...waKunde, schlussSicht.titel, schlussSicht.text, schlussSicht.auge];
+  ok(waPaare.length >= 5 && waKunde.length >= 3 && wandFunde(e6).length === 0 && wandFunde(waPaare.map((x) => x.t)).length === 0, "E6 Bedienbeschriftungen der Seite und die ruhige Seite nach der Ablehnung: Wortwand", [...wandFunde(e6), ...wandFunde(waPaare.map((x) => x.t))].slice(0, 4));
+  const e6Verstoss = e6.flatMap((t) => VERBOTEN.filter(([m]) => m.test(t)).map(([, g]) => `${g}: „${t.slice(0, 90)}“`));
+  ok(e6Verstoss.length === 0 && !e6.some((t) => /zahlungspflichtig|\bverbindlich\b|\bbestell\w*|kostenpflichtig/i.test(t)), "E6 dieselben Verbote (Interna, Anbieter, „bis zu“ …) — und nichts klingt verbindlich", e6Verstoss.slice(0, 4));
+  ok(schlussSicht.titel === "Vielen Dank für Ihr Interesse." && `${schlussSicht.titel} ${schlussSicht.text}` === A.meldung.abgelehnt, "E6 die ruhige Seite: Titel und Text sind genau der Satz meldung.abgelehnt (eine Quelle)", schlussSicht);
 }
 
 // ═══ F QUELLTEXT-WACHEN ════════════════════════════════════════════════════════════════════════════════════
-abschnitt("F", "F Quelltext-Wachen — Server, Routen, Läufe, Skript (die Seiten-Wachen folgen in Etappe 2)");
+abschnitt("F", "F Quelltext- und Seiten-Wachen — Server, Routen, Läufe, Skript, Seite je Stand, Chefbüro, Rundgang");
 {
   const q = (p: string) => readFileSync(path.join(WURZEL, p), "utf8");
   const ohneKommentar = (s: string) => s.replace(/\/\*[\s\S]*?\*\//g, "").replace(/(^|[^:"'`])\/\/.*$/gm, "$1");
@@ -661,15 +761,343 @@ abschnitt("F", "F Quelltext-Wachen — Server, Routen, Läufe, Skript (die Seite
   ok(/„pruefAnfrage“ braucht „datenVomKunden“/.test(skript) && /schließen sich aus/.test(skript) && /„antwortWerktage“ gilt nur mit „pruefAnfrage“/.test(skript) && /zur Prüfung eingereicht/.test(skript) && /produktion && \(paNachher \|\| klNachher\)/.test(skript),
     "F10 Skript: Bedingungen, Abbruch nach dem Einreichen, Produktion muss den Stand fahren");
   ok(/kapitalCAnfrageLaufZeile/.test(skript) && /Kosten leise \(E-550\)/.test(skript), "F10 Skript: je eine Zeile in der Laufzusammenfassung");
+  // ── Etappe 2: die Seite je Stand, ohne Browser gerendert (Startwerte) — und im Quelltext ──────────────────────────────────────────
   const client = q("client/src/pages/business-angebot-kapital-c.tsx");
-  if (/pruefAnfrage/.test(client)) console.log("  Hinweis: Der Client kennt pruefAnfrage — Etappe 2 ergänzt hier die Seiten-Wachen (Knopf der Stufe 1, kein Unterschriftsfeld, Kästchen unangehakt).");
-  else console.log("  Hinweis: Seiten-Wachen (Client) folgen in Etappe 2.");
+  const bereich = (h: string, id: string) => (h.match(new RegExp(`<section[^>]*id="${id}"[\\s\\S]*?</section>`)) ?? [""])[0];
+  const tag = (h: string, merkmal: string) => (h.match(new RegExp(`<input[^>]*${merkmal}[^>]*>`)) ?? [""])[0];
+  let seite: SeiteModul | null = null;
+  try { seite = await seiteBuendeln(WURZEL); } catch (e) { ok(false, "F13 die Seite ließ sich ohne Browser bündeln", e instanceof Error ? e.message : String(e)); }
+  if (seite) {
+    const parS = { ...E550_BASIS, pruefAnfrage: true, antwortWerktage: 3, kostenLeise: true };
+    const dS = KS.kapitalCDatenAus(zeile(parS));
+    const hOffen = seite.rendern((await KS.kapitalCKundenSicht("TOK", zeile(parS))).body);
+    const aOffen = bereich(hOffen, "annahme");
+    ok(aOffen.includes('data-fiaon="kapital-c-pruefung"') && new RegExp(`data-fiaon="kapital-c-einreichen"[^>]*><span>${CA.KAPITAL_C_ANFRAGE_KNOPF}</span>`).test(aOffen) && aOffen.includes(">Zur Prüfung einreichen</h2>"),
+      "F13 Stufe 1 (gerendert): der Bereich „Zur Prüfung einreichen“ mit dem Knopf KAPITAL_C_ANFRAGE_KNOPF", aOffen.slice(0, 400));
+    ok(aOffen.length > 2000 && !aOffen.includes('data-fiaon="firma-unterschrift"') && !aOffen.includes('id="gkc-sofort"') && !aOffen.includes('data-fiaon="kapital-c-annehmen"') && !aOffen.includes(KAPITAL_KNOPF) && !/zahlungspflichtig/i.test(aOffen) && !aOffen.includes("Ihr Auftrag im Überblick"),
+      "F14 Stufe 1 (gerendert): kein Unterschriftsfeld, kein „sofort beginnen“, kein Knopf „zahlungspflichtig“, keine Übersicht der Bestellung");
+    ok(aOffen.includes('data-fiaon="kapital-c-auswahl"') && aOffen.includes(">Ihre Auswahl</h3>") && aOffen.includes(CA.kapitalCAnfrageTexte(3).satz) && aOffen.includes('data-fiaon="kapital-c-angaben"'),
+      "F14 Stufe 1 (gerendert): „Ihre Auswahl“, der ruhige Satz am Knopf und die Angaben im Bereich");
+    const kOffen = tag(aOffen, 'data-fiaon="kapital-c-ft-kaestchen"');
+    ok(kOffen.includes('type="checkbox"') && !/\bchecked\b/.test(kOffen) && !aOffen.includes('data-fiaon="kapital-c-ft-mit"'), "F15 „Kosten leise“: EIN Kästchen statt der Karten — es beginnt NICHT angehakt (§ 312a Abs. 3 BGB)", kOffen);
+    ok(/const \[ft, setFt\] = useState<boolean \| null>\(null\);/.test(client) && /const ftVorgabe = sichtVomServer\.pruefAnfrage\?\.vorbelegung\?\.fastTrack \?\? \(sichtVomServer\.seite\.fastTrack\?\.kaestchen \? false : null\);/.test(client)
+      && /checked=\{ft === true\} onChange=\{\(e\) => setFt\(e\.target\.checked\)\}/.test(client),
+      "F15 Quelltext: das Kästchen startet bei false (angehakt nur mit der eigenen früheren Wahl des Kunden in Stufe 2)");
+    const iInv = hOffen.indexOf('id="investition"'); const iVer = hOffen.indexOf('id="vertrag"'); const iAnsp = hOffen.indexOf('id="ansprechpartner"'); const iWeg = hOffen.indexOf('id="weg"');
+    const invStart = hOffen.lastIndexOf("<section", iInv); const verStart = hOffen.lastIndexOf("<section", iVer);
+    ok(iAnsp > 0 && iInv > iAnsp && iVer > iInv && hOffen.indexOf("<section", invStart + 1) === verStart && /<section[^>]*id="investition"[^>]*aria-label="Ihre Investition"/.test(hOffen),
+      "F16 „Kosten leise“: „Ihre Investition“ steht direkt vor „Ihr Vertrag“ (aria-label bleibt)", { iWeg, iAnsp, iInv, iVer });
+    const hNorm = seite.rendern((await KS.kapitalCKundenSicht("TOK", zeile({ ...E550_BASIS, unterschriftFrei: true }))).body);
+    const nInv = hNorm.indexOf('id="investition"');
+    ok(nInv > hNorm.indexOf('id="weg"') && nInv < hNorm.indexOf('id="fragen"') && bereich(hNorm, "gkc-rechner").includes("Mit Ihrem Auftrag") && !bereich(hOffen, "gkc-rechner").includes("Mit Ihrem Auftrag") && hOffen.includes("Ihr Weg zur Auszahlung."),
+      "F16 ohne „Kosten leise“ wie bisher (Investition nach dem Weg, Regler mit „Mit Ihrem Auftrag“); mit: Regler ohne die Zeile, „Ihr Weg zur Auszahlung.“");
+    // eingereicht: die Eingangsansicht, alles fest
+    const anE = anfrageMuster(dS.parameter);
+    const hEin = seite.rendern((await KS.kapitalCKundenSicht("TOK", zeile(parS, { schalter: { pruefAnfrage: anE } }))).body);
+    const aEin = bereich(hEin, "annahme");
+    ok(aEin.includes('data-fiaon="kapital-c-anfrage-eingang"') && aEin.includes("Danke, Frau Musterfrau. Ihre Angaben sind bei uns.") && hEin.includes('data-fiaon="kapital-c-band-eingereicht"') && aEin.includes(A.eingang.angaben),
+      "F17 eingereicht (gerendert): Eingangsansicht im Bereich, Kopf-Hinweis oben, Angaben fest mit ruhigem Satz");
+    ok(!aEin.includes('data-fiaon="kapital-c-einreichen"') && !aEin.includes('data-fiaon="kapital-c-annehmen"') && !aEin.includes('data-fiaon="firma-unterschrift"') && !aEin.includes(KAPITAL_KNOPF) && !/>ändern</.test(aEin),
+      "F17 eingereicht (gerendert): kein Knopf, keine Unterschrift, nichts zu ändern");
+    ok(/readonly=""/.test(tag(hEin, 'id="gkc-oben-wunsch"')) && /disabled=""/.test(tag(hEin, 'id="gkc-rahmen-regler"')) && hEin.includes('data-fiaon="kapital-c-rahmen-fest"') && hEin.includes(A.eingang.rahmen),
+      "F17 eingereicht (gerendert): Wunschname nur lesbar, Regler fest mit dem Satz „Ihre Auswahl liegt uns zur Prüfung vor …“");
+    // Stufe 2: der normale Abschluss — vorbelegt (hier mit Fast-Track aus der Anfrage), Rahmen fest, KAPITAL_KNOPF
+    const anF = anfrageMuster(dS.parameter, { wahl: { ...anE.wahl, fastTrack: true }, freigegeben: { am: "2026-12-08T09:00:00.000Z", von: "Prüfstand", gueltigBis: "2026-12-20" } });
+    const hFrei = seite.rendern((await KS.kapitalCKundenSicht("TOK", zeile({ ...parS, unterschriftFrei: true }, { schalter: { pruefAnfrage: anF } }))).body);
+    const aFrei = bereich(hFrei, "annahme");
+    ok(new RegExp(`data-fiaon="kapital-c-annehmen"[^>]*><span>${KAPITAL_KNOPF}</span>`).test(aFrei) && aFrei.includes('data-fiaon="firma-unterschrift"') && aFrei.includes('id="gkc-sofort"') && aFrei.includes("Ihr Auftrag im Überblick") && !aFrei.includes('data-fiaon="kapital-c-einreichen"'),
+      "F18 Stufe 2 (gerendert): Übersicht, „sofort beginnen“, Unterschrift und der Knopf KAPITAL_KNOPF — kein Knopf der Stufe 1");
+    ok(hFrei.includes('data-fiaon="kapital-c-band-freigegeben"') && hFrei.includes(A.stufe2.kopfHinweis) && /\bchecked=""/.test(tag(aFrei, 'data-fiaon="kapital-c-ft-kaestchen"')) && /disabled=""/.test(tag(hFrei, 'id="gkc-rahmen-regler"')) && hFrei.includes("Freigegeben für"),
+      "F18 Stufe 2 (gerendert): Kopf-Hinweis, Fast-Track aus seiner Anfrage vorbelegt (änderbar), Regler fest auf dem freigegebenen Rahmen");
+    // Nach der Ablehnung: die ruhige Seite
+    const hSchluss = seite.schluss(CA.kapitalCAnfrageSchlussSicht("FIAON-IA-CMUSTE5"));
+    ok(hSchluss.includes("Vielen Dank für Ihr Interesse.</h1>") && hSchluss.includes('href="mailto:support@fiaon.com?subject=Angebot%20FIAON-IA-CMUSTE5"') && hSchluss.includes("Es ist kein Vertrag entstanden") && !/Erneut laden|lässt sich nicht öffnen/.test(hSchluss),
+      "F19 ruhige Seite nach der Ablehnung (gerendert): Titel, Satz, Adresse als Verweis — kein „lässt sich nicht öffnen“", hSchluss.slice(0, 300));
+  }
+  // Quelltext: Stufe 1 kennt weder Unterschrift noch „sofort beginnen“ noch den Knopf „zahlungspflichtig“; die Route und der Knopf
+  const s1Start = client.indexOf("{stufe1 && PA && PT && (");
+  const s1 = s1Start >= 0 ? client.slice(s1Start, client.indexOf("{eingereicht && PA?.eingang && (", s1Start)) : "";
+  ok(s1.length > 1500 && /KAPITAL_C_ANFRAGE_KNOPF/.test(s1) && /onClick=\{einreichen\}/.test(s1) && !/UnterschriftFeld|A\.knopf|setSofort|gkc-sofort|KAPITAL_KNOPF\b|absenden/.test(s1),
+    "F20 Quelltext Stufe 1: Knopf KAPITAL_C_ANFRAGE_KNOPF → einreichen; kein UnterschriftFeld, kein A.knopf, kein „sofort beginnen“");
+  const einFn = client.slice(client.indexOf("const einreichen = async () => {"), client.indexOf("const sprungZiel = "));
+  ok(/fetch\(PA\.einreichen/.test(einFn) && /setSichtNeu\(j as KapitalCKundenSicht\)/.test(einFn) && !/onAngenommen|unterschrift|sofortBeginn|gelesen/.test(einFn),
+    "F20 Quelltext: Einreichen schickt nur die Auswahl an PA.einreichen und zeigt die neue Sicht (nie die Fertig-Ansicht einer Annahme)");
+  const parent = q("client/src/pages/business-angebot.tsx");
+  ok(/j\?\.code === "ANFRAGE_ABGELEHNT"/.test(parent) && /<KapitalCSchluss s=\{schluss\} \/>/.test(parent) && /kapitalCAnfrageSchluss\(z\)/.test(q("server/lib/fiaon-global-angebot.ts")),
+    "F21 der Link nach der Ablehnung: Server liefert code ANFRAGE_ABGELEHNT mit den Daten, die Seite zeigt KapitalCSchluss");
+  // Chefbüro: Wortlaut der Knöpfe wie KAPITAL_C_ANFRAGE.chef, die Routen, der Text zum Kopieren
+  const chef = q("client/src/components/admin/ChefGlobalAngebote.tsx");
+  const cw = chef.slice(chef.indexOf("const ANFRAGE_WORTE = {"), chef.indexOf("};", chef.indexOf("const ANFRAGE_WORTE = {")));
+  const wert = (k: string) => (cw.match(new RegExp(`${k}: "([^"]+)"`)) ?? [])[1];
+  ok(wert("knopfFreigeben") === A.chef.knopfFreigeben && wert("knopfAblehnen") === A.chef.knopfAblehnen && wert("freigebenJa") === A.chef.freigebenJa && wert("ablehnenJa") === A.chef.ablehnenJa && wert("abbrechen") === A.chef.abbrechen && wert("grundLabel") === A.chef.grundLabel,
+    "F22 Chefbüro: Knöpfe wortgleich mit KAPITAL_C_ANFRAGE.chef (Freigeben, Ablehnen, Ja …, Abbrechen, Grund)", { f: wert("knopfFreigeben"), a: wert("knopfAblehnen"), g: wert("grundLabel") });
+  ok(/\/admin\/global\/angebote\/\$\{a\.id\}\/kapital-anfrage-\$\{art\}/.test(chef) && /data-knopf="kapital-anfrage-freigeben"/.test(chef) && /data-knopf="kapital-anfrage-ablehnen"/.test(chef) && /an\.stand === "eingereicht"/.test(chef) && /data-anfrage-kopie/.test(chef) && /an\.freigebenHinweis/.test(chef) && /an\.ablehnenHinweis/.test(chef),
+    "F22 Chefbüro: Knöpfe nur bei eingereichter Anfrage, Routen …/kapital-anfrage-freigeben|ablehnen, Hinweise vom Server, Text zum Kopieren");
+  const rg = q("client/src/pages/agent/rundgaenge.ts");
+  const rgStart = rg.indexOf('titel: "Prüfung vor dem Auftrag: freigeben oder ablehnen."');
+  const rgSchritt = rgStart >= 0 ? rg.slice(rg.lastIndexOf("{", rgStart), rg.indexOf("\n  },", rgStart)) : "";
+  ok(rgSchritt.length > 200 && !/\bziel:/.test(rgSchritt) && /Zur Prüfung einreichen/.test(rgSchritt) && /Freigeben/.test(rgSchritt) && /Ablehnen/.test(rgSchritt) && rg.indexOf("Kapital-Auftrag mit Prüfung: annehmen oder ablehnen.") < rgStart,
+    "F23 Rundgang des Chefbüros: Schritt „Prüfung vor dem Auftrag: freigeben oder ablehnen.“ neben E-540, ohne Scheinwerfer (der Block steht nicht immer)");
 }
 
-// ═══ G ═════════════════════════════════════════════════════════════════════════════════════════════════════
-if (LOKAL) {
-  abschnitt("G", "G Der echte Weg gegen die Prüfstand-Kopie (Etappe 2)");
-  ok(false, "G ist noch nicht gebaut — Etappe 2 (Oberfläche, Chefbüro, echter Weg) ergänzt diesen Teil");
+// ═══ G LOKAL: der echte Weg — Prüfstand-Kopie auf 127.0.0.1 + lokaler Server (PRUEF_BASIS) ════════════════════════════════════════
+if (LOKAL) lokal: {
+  abschnitt("G", "G Der echte Weg — Skript, Stufe 1, Eingang, Sperren, Ablauf, Erinnerung, Freigeben, Stufe 2, Ablehnen");
+  const { sqlPool } = await import("../server/lib/db-pool");
+  const { berlinToday } = await import("../server/lib/fiaon-time");
+  const { pdfText } = await import("../server/lib/fiaon-pdf-lesen");
+  const KA = await import("../server/lib/fiaon-global-angebot-kapital-c-anfrage");
+  const BASIS = PRUEF_BASIS;
+  // Roboter-Wand: Anschluss = eine echte öffentliche Adresse (öffentliche DNS-Resolver — nie eine Kundenadresse), dazu ein normaler Browser.
+  // Je Fall eine andere Adresse: Die Bremse des Servers zählt je Anschluss (Einreichen acht, Angaben zwölf in fünfzehn Minuten).
+  const ANSCHLUESSE = ["9.9.9.9", "1.1.1.1", "8.8.8.8", "208.67.222.222", "149.112.112.112", "1.0.0.1", "8.8.4.4", "208.67.220.220"];
+  let anschlussNr = Math.floor(Math.random() * ANSCHLUESSE.length);
+  const naechsterAnschluss = () => ANSCHLUESSE[anschlussNr++ % ANSCHLUESSE.length];
+  let keks = "";
+  const http = async (pfad: string, ip: string, init: RequestInit = {}, mitKeks = false) => {
+    const r = await fetch(`${BASIS}${pfad}`, { ...init, headers: { "X-Forwarded-For": ip, "User-Agent": UA, ...(mitKeks && keks ? { Cookie: keks } : {}), ...((init.headers as Record<string, string>) ?? {}) } });
+    const roh = Buffer.from(await r.arrayBuffer());
+    let j: any = null; try { j = JSON.parse(roh.toString("utf8")); } catch { /* PDF oder leer */ }
+    return { status: r.status, j, roh, kopf: r.headers };
+  };
+  const post = (pfad: string, body: unknown, ip: string, mitKeks = false) => http(pfad, ip, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) }, mitKeks);
+  const warte = (ms: number) => new Promise((r) => setTimeout(r, ms));
+  async function bis<T>(holen: () => Promise<T>, fertig: (x: T) => boolean, ms = 30_000): Promise<T> { const ende = Date.now() + ms; let x = await holen(); while (!fertig(x) && Date.now() < ende) { await warte(500); x = await holen(); } return x; }
+  const objekt = (v: unknown): any => { if (v && typeof v === "object" && !Buffer.isBuffer(v)) return v; try { const x = JSON.parse(String(v ?? "")); return typeof x === "string" ? JSON.parse(x) : x; } catch { return {}; } };
+  const tagIso = (v: unknown) => (v instanceof Date ? berlinToday(v) : String(v ?? "").slice(0, 10));
+  const zeileDb = async (id: number) => {
+    const [z] = (await sqlPool`SELECT id, angebot_ref, status, angenommen_am, text_hash, vertrag_pdf, schalter, parameter, kunde, auftrag_ref, gueltig_bis, verlauf, zurueckgezogen_grund FROM fiaon_global_angebote WHERE id = ${id}`) as any[];
+    return { ...z, schalter: objekt(z?.schalter), parameter: objekt(z?.parameter), kunde: objekt(z?.kunde), verlauf: objekt(z?.verlauf) as any[], gueltig_bis: tagIso(z?.gueltig_bis) };
+  };
+  const aufgabe = async (schluessel: string) => { const [t] = (await sqlPool`SELECT status, ergebnis, titel, text, faellig_am FROM fiaon_betreiber_todos WHERE schluessel = ${schluessel} ORDER BY id DESC LIMIT 1`) as any[]; return t ? { ...t, faellig_am: tagIso(t.faellig_am) } : null; };
+  const mails = async (event: string, ref: string) => (await sqlPool`SELECT status, grund, payload FROM fiaon_mail_log WHERE event = ${event} AND strpos(payload::text, ${ref}) > 0 ORDER BY created_at`) as any[];
+  const tagPlus = (iso: string, n: number) => { const d = new Date(`${iso}T12:00:00Z`); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };
+  const heute = berlinToday();
+  /** Der Augenblick „Tag um hh:mm Berliner Zeit“ — über formatToParts gesucht (Sommer- und Winterzeit). */
+  const berlinUm = (tag: string, minuten: number) => { for (let h = -3; h <= 3; h++) { const d = new Date(Date.parse(`${tag}T00:00:00Z`) + (minuten - h * 60) * 60_000); if (C.kapitalCBerlinTag(d) === tag && C.kapitalCBerlinMinuten(d) === minuten) return d; } throw new Error(`berlinUm ${tag} ${minuten}`); };
+  const stempel = Date.now().toString(36);
+  const RAHMEN_G = { minUsd: 50_000, maxUsd: 250_000, schrittUsd: 5_000, gewaehltUsd: 150_000 };
+  const PAR_G = { datenVomKunden: true, fastTrackWahl: true, buerginAktiv: true, buerginStandAm: "2026-12-01", rahmenWahl: RAHMEN_G, kostenLeise: true, pruefAnfrage: true, antwortWerktage: 3 };
+  const ANGABEN_G = { vorname: "Erika", nachname: "Musterfrau", geburtsdatum: "1985-03-04", geburtsort: "Musterstadt", staatsangehoerigkeit: "deutsch", strasse: "Musterweg 7", plz: "12345", ort: "Musterstadt", land: "DE" };
+  const kundeG = (fall: string) => ({ art: "privat", anrede: "Frau", vorname: "Erika", nachname: "Musterfrau", email: `e550-${fall}-${stempel}@beispiel.example` });
+  const WER = "Prüfstand E-550";
+  /** Das Anlege-Skript als eigener Prozess (der echte Weg) — Datei nur kurz im Temp-Ordner, gleich danach gelöscht. */
+  const skript = (daten: unknown, schreiben: boolean) => {
+    const datei = path.join(os.tmpdir(), `e550-g-${stempel}-${Math.random().toString(36).slice(2)}.json`);
+    const vorschau = `${datei}.html`;
+    writeFileSync(datei, JSON.stringify(daten));
+    try {
+      const r = spawnSync(path.join(WURZEL, "node_modules/.bin/tsx"), ["scripts/angebot-kapital-anlegen.ts", "--datei", datei, "--vorschau", vorschau, ...(schreiben ? ["--schreiben"] : [])], {
+        cwd: WURZEL, encoding: "utf8", maxBuffer: 64 * 1024 * 1024,
+        env: { PATH: process.env.PATH ?? "", HOME: process.env.HOME ?? "", TZ: "Europe/Berlin", CRONS: "aus", DATABASE_URL: String(process.env.DATABASE_URL), SESSION_SECRET: String(process.env.SESSION_SECRET ?? ""), APP_BASE_URL: BASIS },
+      });
+      return { status: r.status, aus: `${r.stdout ?? ""}\n${r.stderr ?? ""}` };
+    } finally { rmSync(datei, { force: true }); rmSync(vorschau, { force: true }); }
+  };
+  const tokenFuer = async (id: number) => { const z = await zeileDb(id); return encodeURIComponent(KERN.angebotTokenErzeugen(String(z.angebot_ref), z.gueltig_bis)); };
+
+  // G0 — Vorbedingungen: Prüfstand-Datenbank, lokaler Server, dasselbe SESSION_SECRET (gültig signierter Link ohne Angebot → 404).
+  let bereit = !!process.env.SESSION_SECRET && process.env.SESSION_SECRET !== "pruefstand";
+  ok(bereit, "G0 SESSION_SECRET gesetzt (wie beim lokalen Server, nicht die Vorgabe des Prüfstands)");
+  try { await sqlPool`SELECT 1`; } catch (e) { bereit = false; ok(false, "G0 Prüfstand-Datenbank auf 127.0.0.1 erreichbar", e instanceof Error ? e.message : String(e)); }
+  if (bereit) {
+    try { await (await import("../server/lib/fiaon-global-mandat")).ensureGlobalMandat(); await KERN.ensureAngebotTabellen(); ok(true, "G0 Schema der Kopie wie in der Produktion (idempotent)"); }
+    catch (e) { bereit = false; ok(false, "G0 Schema der Kopie (ensureGlobalMandat, ensureAngebotTabellen)", e instanceof Error ? e.message : String(e)); }
+  }
+  try {
+    const leer = await http(`/api/fiaon/global/angebot/${encodeURIComponent(KERN.angebotTokenErzeugen("FIAON-IA-CPRUEF0", tagPlus(heute, 30)))}`, naechsterAnschluss());
+    ok(leer.status === 404, "G0 lokaler Server antwortet, Links passen (gleiches SESSION_SECRET: gültig signiert, kein Angebot → 404)", leer.status);
+    if (leer.status !== 404) bereit = false;
+  } catch (e) { bereit = false; ok(false, `G0 lokaler Server erreichbar (${BASIS})`, e instanceof Error ? e.message : String(e)); }
+  // Das Chefbüro wie in der Produktion: der Chef-Code öffnet die Tür (Inhaber, Stufe von „Freigeben“/„Ablehnen“).
+  if (bereit) {
+    const code = process.env.ADMIN_ACCESS_CODE || ((readFileSync(path.join(WURZEL, "server/routes/fiaon-admin-zugang.ts"), "utf8").match(/ADMIN_ACCESS_CODE \|\| "(\d{8})"/) ?? [])[1] ?? "");
+    const zu = await fetch(`${BASIS}/api/fiaon/zugang/oeffnen`, { method: "POST", headers: { "Content-Type": "application/json", "X-Forwarded-For": "9.9.9.9", "User-Agent": UA }, body: JSON.stringify({ code }) });
+    keks = ((zu.headers as any).getSetCookie?.() ?? [String(zu.headers.get("set-cookie") ?? "")]).map((c: string) => c.split(";")[0]).find((c: string) => c.startsWith("fiaon_admin=")) ?? "";
+    ok(zu.status === 200 && !!keks, "G0 Chefbüro-Tür lokal geöffnet (POST /api/fiaon/zugang/oeffnen, wie in der Produktion)", zu.status);
+    if (!keks) bereit = false;
+  }
+  if (!bereit) { console.log("  G übersprungen — Vorbedingungen fehlen (siehe G0)."); await sqlPool.end().catch(() => {}); break lokal; }
+
+  // G1 — Anlegen über das Skript (pruefAnfrage + kostenLeise + antwortWerktage 3 + Regler 50.000–250.000 US-$; unterschriftFrei aus der Datei zählt nicht)
+  const daten1 = { kunde: kundeG("g1"), buergin: BUERGIN, parameter: { ...PAR_G, unterschriftFrei: true } };
+  const s1 = skript(daten1, true);
+  const m1 = s1.aus.match(/Angelegt: (FIAON-IA-C[0-9A-F]+) \(id (\d+)\)/);
+  ok(s1.status === 0 && !!m1, "G1 Skript --schreiben legt an (exit 0, „Angelegt: … (id …)“)", s1.aus.slice(-600));
+  ok(/Kosten leise \(E-550\): an/.test(s1.aus) && /Prüfung vor dem Auftrag \(E-550\): an — der Kunde reicht zur Prüfung ein/.test(s1.aus) && /Antwort zugesagt \(E-550\): innerhalb von ein bis drei Werktagen/.test(s1.aus)
+    && /Unterschrift \(E-550\): bleibt gesperrt bis „Freigeben“/.test(s1.aus) && /Zurückgelesen \(E-550\): Prüfung vor dem Auftrag an \(Antwort innerhalb von ein bis drei Werktagen\) · Kosten leise an · Unterschrift gesperrt\./.test(s1.aus),
+    "G1 Laufzusammenfassung: je eine Zeile für „Kosten leise“, Prüfung vor dem Auftrag, Werktage; Unterschrift gesperrt; zurückgelesen");
+  if (!m1) { await sqlPool.end().catch(() => {}); break lokal; }
+  const id1 = Number(m1[2]); const ref1 = m1[1]; const ip1 = naechsterAnschluss();
+  const z1 = await zeileDb(id1);
+  ok(z1.status === "offen" && z1.parameter.pruefAnfrage === true && z1.parameter.kostenLeise === true && z1.parameter.antwortWerktage === 3 && z1.parameter.unterschriftFrei === false && z1.parameter.rahmenWahl?.maxUsd === 250_000
+    && (z1.verlauf ?? []).some((v: any) => v?.pruefAnfrage === true), "G1 in der Datenbank: Schalter gesetzt, Unterschrift gesperrt, Regler 50.000–250.000 US-$, Marke „an“ im Verlauf", z1.parameter);
+  const T1 = await tokenFuer(id1);
+
+  // G2 — Stufe 1 vor den Angaben
+  const g2 = await http(`/api/fiaon/global/angebot/${T1}`, ip1);
+  ok(g2.status === 200 && g2.j?.pruefAnfrage?.stand === "offen" && g2.j.pruefAnfrage.einreichenBereit === false && g2.j.pruefAnfrage.einreichenGesperrt === A.stufe1.fehltAngaben && g2.j.annahmeBereit === false,
+    "G2 Stufe 1 ohne Angaben: Stand „offen“, Einreichen gesperrt mit „Bitte tragen Sie zuerst oben Ihre Angaben ein …“, keine Unterschrift", g2.j?.error ?? g2.j?.pruefAnfrage);
+  ok(g2.j?.seite?.kostenLeise === true && String(g2.j?.seite?.fastTrack?.kaestchen?.text ?? "").startsWith("Fast-Track dazubuchen") && g2.j?.seite?.weg?.titel === "Ihr Weg zur Auszahlung." && g2.j?.rahmen?.minUsd === 50_000 && g2.j?.rahmen?.maxUsd === 250_000,
+    "G2 „Kosten leise“ auf der Seite (Schlüssel, Kästchen, „Ihr Weg zur Auszahlung.“) und der Regler 50.000–250.000 US-$");
+
+  // G3 — Regler und Angaben über die echten Routen
+  const g3r = await post(`/api/fiaon/global/angebot/${T1}/kapital-rahmen`, { usd: 200_000 }, ip1);
+  const g3a = await post(`/api/fiaon/global/angebot/${T1}/kapital-angaben`, ANGABEN_G, ip1);
+  const g3 = await http(`/api/fiaon/global/angebot/${T1}`, ip1);
+  ok(g3r.status === 200 && g3a.status === 200 && g3.j?.pruefAnfrage?.einreichenBereit === true && g3.j?.rahmen?.gewaehltUsd === 200_000 && g3.j?.annahmeBereit === false,
+    "G3 Rahmen 200.000 US-$ und Angaben gespeichert → Einreichen frei, Unterschrift weiter gesperrt", [g3r.j?.error ?? g3r.status, g3a.j?.error ?? g3a.status]);
+
+  // G4 — in Stufe 1 schließt kein Klick einen Vertrag
+  const g4 = await post(`/api/fiaon/global/angebot/${T1}/annehmen`, { laufzeitJahre: 12, llc: { wunsch: "MUSTER VENTURES", alternative1: "", alternative2: "" }, gelesen: true, sofortBeginn: true, fastTrack: true, unterschrift: { art: "getippt", name: "Erika Musterfrau" }, textHash: g3.j?.textHash }, ip1);
+  ok(g4.status === 409 && (await zeileDb(id1)).status === "offen", "G4 Stufe 1: POST annehmen → 409, das Angebot bleibt offen (kein Vertrag)", g4.j);
+
+  // G5 — Zur Prüfung einreichen (mit falschem Rahmen erst 409, dann richtig)
+  const body5 = { laufzeitJahre: 12, llc: { wunsch: "Muster Ventures", alternative1: "Alpha Muster", alternative2: "" }, fastTrack: true, rahmenUsd: 200_000, textHash: g3.j?.textHash, falle: "" };
+  const g5x = await post(`/api/fiaon/global/angebot/${T1}/kapital-pruefung`, { ...body5, rahmenUsd: 155_000 }, ip1);
+  ok(g5x.status === 409 && g5x.j?.code === "GEAENDERT", "G5 anderer Rahmen als am Angebot → 409 GEAENDERT (eingereicht wird genau, was der Kunde sieht)", g5x.j);
+  const vorEin = Date.now();
+  const g5 = await post(`/api/fiaon/global/angebot/${T1}/kapital-pruefung`, body5, ip1);
+  ok(g5.status === 200 && g5.j?.ok === true && g5.j?.eingereicht === true && g5.j?.pruefAnfrage?.stand === "eingereicht" && g5.j?.pruefAnfrage?.eingang?.titel === "Danke, Frau Musterfrau. Ihre Angaben sind bei uns.",
+    "G5 POST kapital-pruefung → 200, Stand „eingereicht“, Eingangsansicht in der Antwort", g5.j?.error ?? g5.status);
+  const z5 = await zeileDb(id1); const a5 = z5.schalter?.pruefAnfrage ?? {};
+  const f5 = CA.kapitalCAnfrageFristen(String(a5.am), 3);
+  ok(z5.status === "offen" && a5.wahl?.laufzeitJahre === 12 && a5.wahl?.llc?.wunsch === "MUSTER VENTURES LLC" && a5.wahl?.llc?.alternative1 === "ALPHA MUSTER LLC" && a5.wahl?.fastTrack === true && a5.rahmenUsd === 200_000
+    && a5.faelligAm === f5.faelligAm && a5.erinnerungAm === f5.erinnerungAm && Date.parse(a5.am) >= vorEin - 5000 && a5.ip === ip1 && z5.gueltig_bis >= a5.faelligAm,
+    "G5 schalter.pruefAnfrage: Auswahl (Vollnamen), Fast-Track, Rahmen, zugesagter Werktag; Status bleibt „offen“; gültig mindestens bis zum zugesagten Tag", a5);
+  const [teile5] = (await sqlPool`SELECT count(*)::int AS n, count(bestell_ref)::int AS b FROM fiaon_global_angebot_teile WHERE angebot_id = ${id1}`) as any[];
+  const [akten5] = (await sqlPool`SELECT count(*)::int AS n FROM fiaon_global_auftraege WHERE angebot_id = ${id1}`) as any[];
+  ok(z5.angenommen_am === null && z5.auftrag_ref === null && !z5.vertrag_pdf && Number(teile5.b) === 0 && Number(akten5.n) === 0, "G5 kein Vertrag: kein angenommen_am, kein Vertrags-PDF, keine Bestellung, keine Akte", { teile5, akten5 });
+
+  // G6 — Doppelklick: dieselbe Antwort, nichts doppelt
+  const g6 = await post(`/api/fiaon/global/angebot/${T1}/kapital-pruefung`, body5, ip1);
+  const v6 = (await zeileDb(id1)).verlauf ?? [];
+  ok(g6.status === 200 && g6.j?.schon === true && g6.j?.pruefAnfrage?.stand === "eingereicht" && v6.filter((v: any) => String(v?.was ?? "").startsWith("Zur Prüfung eingereicht")).length === 1,
+    "G6 zweiter Klick → 200 schon:true, genau ein Verlaufseintrag „Zur Prüfung eingereicht“", g6.j?.error ?? g6.status);
+
+  // G7 — Nacharbeit: Eingangsmail (ohne Brevo „fehlgeschlagen“, im Mailprotokoll), Aufgabe fällig am zugesagten Werktag, Mail an js@ versucht
+  const n7 = await bis(async () => ({ a: (await zeileDb(id1)).schalter?.pruefAnfrage ?? {}, ml: await mails("global_kapital_c_anfrage_eingang", ref1) }),
+    (x) => x.ml.length >= 1 && !!x.a.aufgabeAm && Number(x.a.pruefMailVersuche ?? 0) >= 1);
+  const ml7 = n7.ml[0] ? { ...n7.ml[0], payload: objekt(n7.ml[0].payload) } : null;
+  ok(n7.ml.length === 1 && ml7?.status === "fehlgeschlagen" && ml7.payload?.angebot === ref1 && ml7.payload?.betreff === `Ihre Angaben sind bei uns (${ref1})` && !/https?:/.test(JSON.stringify(ml7.payload)) && Number(n7.a.eingangVersuche) === 1 && !n7.a.eingangMailAm,
+    "G7 Mailprotokoll global_kapital_c_anfrage_eingang „fehlgeschlagen“ (ohne Brevo), Betreff „Ihre Angaben sind bei uns (<Ref>)“, kein Link im Protokoll, Versuch 1, Marke zurück", { ml7, a: n7.a });
+  const mail7 = CA.kapitalCAnfrageEingangMail({ ref: ref1, kunde: z5.kunde, parameter: KS.kapitalCDatenAus(await KERN.angebotLesen({ id: id1 }) as any).parameter, anfrage: CA.kapitalCAnfrageAus(z5.schalter)!, ansprech: null });
+  ok(mail7.absaetze[1] === "Wir prüfen Ihre Angaben jetzt intern und melden uns innerhalb von ein bis drei Werktagen mit unserer Entscheidung. Bis dahin sind Sie zu nichts verpflichtet und zahlen nichts." && mail7.knopf === "Ihr Angebot ansehen",
+    "G7 die Eingangsmail dieser Anfrage: Werktage-Satz, „zu nichts verpflichtet und zahlen nichts“, Knopf „Ihr Angebot ansehen“", mail7.absaetze);
+  const auf7 = await aufgabe(`global:${ref1}:kapital-anfrage`);
+  ok(!!auf7 && auf7.status !== "erledigt" && auf7.faellig_am === f5.faelligAm && String(auf7.titel).endsWith(`entscheiden bis ${kapitalTag(f5.faelligAm)}`)
+    && String(auf7.text).includes(`ZUGESAGT: Entscheidung an den Kunden binnen drei Werktagen — spätestens ${CA.kapitalCWochentagLang(f5.faelligAm)}.`) && String(auf7.text).includes("PRÜFEN: Sanktionslisten"),
+    "G7 Aufgabe global:<Ref>:kapital-anfrage — fällig GENAU am zugesagten Werktag, ZUGESAGT-Zeile mit Wochentag, Prüfliste", auf7);
+  ok(Number(n7.a.pruefMailVersuche) === 1 && !n7.a.pruefMailAm, "G7 Mail „Zur Prüfung (vor dem Auftrag)“ an js@ ohne Brevo nicht raus — Versuch gezählt, Marke zurück", n7.a);
+  const l7 = await http("/api/fiaon/admin/global/angebote", ip1, {}, true);
+  const e7 = (l7.j?.angebote ?? []).find((x: any) => x.ref === ref1);
+  ok(l7.status === 200 && e7?.anfrage?.stand === "eingereicht" && String(e7.anfrage.zeile).startsWith("Prüfung angefragt am") && String(e7.anfrage.zeile).includes(`Entscheidung zugesagt bis ${CA.kapitalCWochentagLang(f5.faelligAm)}`)
+    && e7.knoepfe?.anfrageFreigeben === null && e7.knoepfe?.anfrageAblehnen === null && e7.anfrage.angaben?.[0]?.wert === "Frau Erika Musterfrau" && e7.anfrage.auswahl?.zeilen?.some((z: any) => String(z.wert).startsWith("200.000")),
+    "G7 Chefbüro-Liste (GET /admin/global/angebote): Block „eingereicht“, Zeile mit Zusage, Angaben, Auswahl, Freigeben/Ablehnen frei", e7?.anfrage ?? l7.status);
+
+  // G8 — Sperren nach dem Einreichen (409 mit ruhigen Sätzen), die Seite zeigt die Eingangsansicht
+  const g8a = await post(`/api/fiaon/global/angebot/${T1}/kapital-angaben`, { ...ANGABEN_G, ort: "Anderswo" }, ip1);
+  const g8r = await post(`/api/fiaon/global/angebot/${T1}/kapital-rahmen`, { usd: 100_000 }, ip1);
+  ok(g8a.status === 409 && g8a.j?.code === "ANFRAGE" && g8a.j?.error === A.meldung.angabenEingereicht && g8r.status === 409 && g8r.j?.code === "ANFRAGE" && g8r.j?.error === A.meldung.rahmenEingereicht,
+    "G8 Angaben und Rahmen → 409 ANFRAGE („… liegt uns zur Prüfung vor … schreiben Sie uns bitte kurz“)", [g8a.j, g8r.j]);
+  const g8 = await http(`/api/fiaon/global/angebot/${T1}`, ip1);
+  ok(g8.j?.pruefAnfrage?.stand === "eingereicht" && g8.j?.annahmeBereit === false && g8.j?.angaben?.gesperrt === A.eingang.angaben && g8.j?.konditionen?.laufzeitVorschlagJahre === 12 && g8.j?.llcVorschlag?.wunsch === "MUSTER VENTURES",
+    "G8 die Seite: Eingangsansicht, keine Unterschrift, Angaben fest, Laufzeit und Name aus der Anfrage", g8.j?.pruefAnfrage?.stand);
+
+  // G9 — Ablauf: eine wartende Anfrage läuft nicht ab (Status, Link, „gültig halten“ vor dem Ablauf-Lauf); eine nicht eingereichte schon
+  await sqlPool`UPDATE fiaon_global_angebote SET gueltig_bis = ${tagPlus(heute, -30)}::date WHERE id = ${id1}`;
+  const g9 = await http(`/api/fiaon/global/angebot/${T1}`, ip1);
+  ok(g9.status === 200 && g9.j?.pruefAnfrage?.stand === "eingereicht" && KERN.angebotStatusAus(await KERN.angebotLesen({ id: id1 }) as any) === "offen", "G9 „gültig bis“ vor 30 Tagen: Link offen (200), Status „offen“ — die Anfrage wartet", g9.status);
+  const id3 = (await KS.kapitalCAnlegen({ kunde: kundeG("g9"), buergin: BUERGIN, parameter: PAR_G }, WER) as any).id as number;
+  await sqlPool`UPDATE fiaon_global_angebote SET gueltig_bis = ${tagPlus(heute, -1)}::date WHERE id = ${id3}`;
+  const gehalten = await KA.kapitalCAnfrageGueltigHalten(heute);
+  const z9 = await zeileDb(id1);
+  ok(gehalten >= 1 && z9.gueltig_bis === heute && (z9.verlauf ?? []).some((v: any) => /wartet über „gültig bis“/.test(String(v?.was ?? ""))), "G9 kapitalCAnfrageGueltigHalten: „gültig bis“ = heute, ein Satz im Verlauf", { gehalten, g: z9.gueltig_bis });
+  await KERN.globalAngebotLauf();
+  ok((await zeileDb(id1)).status === "offen" && (await zeileDb(id3)).status === "abgelaufen", "G9 globalAngebotLauf: die wartende Anfrage bleibt offen — ein nicht eingereichtes Angebot läuft wie bisher ab", [(await zeileDb(id1)).status, (await zeileDb(id3)).status]);
+
+  // G10 — EINE Erinnerung an Justin am Werktag nach der Zusage (Zusage hier in der Kopie auf gestern verlegt — nur dieses Angebot)
+  await sqlPool`UPDATE fiaon_global_angebote SET schalter = jsonb_set(jsonb_set(schalter, '{pruefAnfrage,faelligAm}', to_jsonb(${tagPlus(heute, -1)}::text)), '{pruefAnfrage,erinnerungAm}', to_jsonb(${heute}::text)) WHERE id = ${id1}`;
+  const jetzt10 = berlinUm(heute, 9 * 60);
+  await KA.kapitalCAnfrageLauf(jetzt10);
+  const z10 = await zeileDb(id1); const auf10 = await aufgabe(`global:${ref1}:kapital-anfrage`);
+  await KA.kapitalCAnfrageLauf(jetzt10);
+  const z10b = await zeileDb(id1);
+  ok(!!z10.schalter?.pruefAnfrage?.erinnertAm && /ERINNERUNG: Erinnerung: Erika Musterfrau wartet auf deine Entscheidung/.test(String(auf10?.text ?? "")) && z10b.schalter?.pruefAnfrage?.erinnertAm === z10.schalter?.pruefAnfrage?.erinnertAm
+    && (z10b.verlauf ?? []).filter((v: any) => /^Erinnerung an Justin/.test(String(v?.was ?? ""))).length === 1, "G10 kapitalCAnfrageLauf: genau eine Erinnerung (Marke, Satz in der Aufgabe, ein Verlaufseintrag) — der zweite Lauf erinnert nicht noch einmal", { e: z10.schalter?.pruefAnfrage?.erinnertAm, t: String(auf10?.text ?? "").slice(-160) });
+
+  // G11 — Chefbüro „Freigeben“ (Entwurf scheitert lokal → Text zum Kopieren), Unterschrift offen, gültig ≥ heute + 7
+  const g11 = await post(`/api/fiaon/admin/global/angebote/${id1}/kapital-anfrage-freigeben`, {}, ip1, true);
+  const z11 = await zeileDb(id1); const fg = z11.schalter?.pruefAnfrage?.freigegeben ?? {};
+  ok(g11.status === 200 && g11.j?.ok === true && g11.j?.entwurf?.ok === false && g11.j?.entwurf?.grund === "Gmail ist auf diesem Server nicht eingerichtet" && /^Sehr geehrte Frau Musterfrau,\n\ngute Nachricht:/.test(String(g11.j?.entwurf?.text ?? ""))
+    && String(g11.j?.entwurf?.text).includes(`${BASIS}/business/angebot/`) && /^Freigegeben — der Kunde kann jetzt unterschreiben/.test(String(g11.j?.meldung)), "G11 POST …/kapital-anfrage-freigeben → ok, Entwurf in js@ scheitert lokal → Text zum Kopieren (gute Nachricht, Link)", g11.j);
+  ok(z11.parameter.unterschriftFrei === true && !!fg.am && fg.gueltigBis >= tagPlus(heute, 7) && z11.gueltig_bis === fg.gueltigBis && /^nicht angelegt: Gmail/.test(String(fg.entwurf ?? "")) && (await aufgabe(`global:${ref1}:kapital-anfrage`))?.status === "erledigt",
+    "G11 in der Datenbank: Unterschrift offen, freigegeben {am, von, gültig bis ≥ heute + 7}, Stand des Entwurfs, Aufgabe erledigt", { fg, g: z11.gueltig_bis });
+  const g11b = await post(`/api/fiaon/admin/global/angebote/${id1}/kapital-anfrage-freigeben`, {}, ip1, true);
+  const l11 = await http("/api/fiaon/admin/global/angebote", ip1, {}, true);
+  const e11 = (l11.j?.angebote ?? []).find((x: any) => x.ref === ref1);
+  ok(g11b.status === 200 && g11b.j?.schon === true && e11?.anfrage?.stand === "freigegeben" && /gute Nachricht/.test(String(e11.anfrage.entwurfText ?? "")) && String(e11.knoepfe?.anfrageFreigeben ?? "").startsWith("Schon freigegeben"),
+    "G11 zweiter Klick → schon; Liste: Stand „freigegeben“, Text zum Kopieren am Angebot, Knöpfe zu", e11?.anfrage?.stand);
+
+  // G12 — Stufe 2: normaler Abschluss, vorbelegt, Rahmen fest auf dem freigegebenen Wert
+  const T1b = await tokenFuer(id1);
+  const g12 = await http(`/api/fiaon/global/angebot/${T1b}`, ip1);
+  const dNormal = KS.kapitalCDatenAus({ ...(await KERN.angebotLesen({ id: id1 }) as any), parameter: (() => { const p = { ...z11.parameter }; delete p.pruefAnfrage; delete p.antwortWerktage; delete p.kostenLeise; return p; })(), schalter: null });
+  ok(g12.status === 200 && g12.j?.pruefAnfrage?.stand === "freigegeben" && g12.j?.annahmeBereit === true && g12.j?.annahme?.knopf === KAPITAL_KNOPF && g12.j?.pruefAnfrage?.kopfHinweis === A.stufe2.kopfHinweis
+    && g12.j?.pruefAnfrage?.vorbelegung?.fastTrack === true && g12.j?.konditionen?.laufzeitVorschlagJahre === 12 && g12.j?.rahmen?.gewaehltUsd === 200_000 && g12.j?.textHash === KS.kapitalCSichtHash(dNormal),
+    "G12 Stufe 2: Unterschrift frei, Knopf KAPITAL_KNOPF, Kopf-Hinweis, vorbelegt (Laufzeit, Fast-Track), Fingerabdruck = normales C mit denselben Parametern", g12.j?.error ?? g12.j?.pruefAnfrage?.stand);
+  const g12r = await post(`/api/fiaon/global/angebot/${T1b}/kapital-rahmen`, { usd: 250_000 }, ip1);
+  const g12a = await post(`/api/fiaon/global/angebot/${T1b}/kapital-angaben`, ANGABEN_G, ip1);
+  ok(g12r.status === 409 && g12r.j?.code === "ANFRAGE" && flach(g12r.j?.error) === flach(A.meldung.rahmenFreigegeben(C.kapitalCUsd(200_000))) && g12a.status === 409 && g12a.j?.error === A.meldung.angabenFreigegeben,
+    "G12 Rahmen und Angaben nach der Freigabe fest (409: „Ihr Auftrag ist für 200.000 US-$ freigegeben …“)", [g12r.j, g12a.j]);
+
+  // G13 — Stufe 2 annehmen: der Klick schließt den Vertrag sofort, wie bei einem normalen C (Bestellung, Rechnung, Akte, Vertragsbestätigung)
+  const ip13 = naechsterAnschluss();
+  const g13 = await post(`/api/fiaon/global/angebot/${T1b}/annehmen`, { laufzeitJahre: 12, llc: { wunsch: "MUSTER VENTURES", alternative1: "ALPHA MUSTER", alternative2: "" }, gelesen: true, sofortBeginn: true, fastTrack: true, unterschrift: { art: "getippt", name: "Erika Musterfrau" }, textHash: g12.j?.textHash, falle: "" }, ip13);
+  const z13 = await zeileDb(id1);
+  ok(g13.status === 200 && g13.j?.ok === true && !g13.j?.eingereicht && !!g13.j?.privat && typeof g13.j?.vertragUrl === "string" && z13.status === "angenommen" && Math.abs(new Date(z13.angenommen_am).getTime() - Date.now()) < 5 * 60_000,
+    "G13 POST annehmen in Stufe 2 → 200 mit der Fertig-Ansicht (Vertrag als PDF); in der Datenbank „angenommen“ — der Vertrag ist geschlossen", g13.j?.error ?? { s: g13.status, k: Object.keys(g13.j ?? {}).slice(0, 12) });
+  ok(z13.text_hash === KS.kapitalCTextHash(dNormal) && !!z13.schalter?.pruefAnfrage?.freigegeben && z13.schalter?.laufzeitJahre === 12 && z13.schalter?.fastTrack === true && !!z13.vertrag_pdf && Buffer.from(z13.vertrag_pdf).subarray(0, 4).toString() === "%PDF",
+    "G13 Prüfsumme = normales C mit denselben Parametern; die Anfrage bleibt am Vertrag (schalter.pruefAnfrage), Wahl gespeichert, Vertrags-PDF", { h: z13.text_hash?.slice(0, 12), n: KS.kapitalCTextHash(dNormal).slice(0, 12) });
+  const t13 = await bis(async () => { const [t] = (await sqlPool`SELECT bestell_ref FROM fiaon_global_angebot_teile WHERE angebot_id = ${id1} AND nr = 1`) as any[]; const z = await zeileDb(id1); return { t, auftrag: z.auftrag_ref }; }, (x) => !!x.t?.bestell_ref && !!x.auftrag, 45_000);
+  const [akte13] = t13.t?.bestell_ref ? (await sqlPool`SELECT ref FROM fiaon_global_auftraege WHERE ref = ${String(t13.t.bestell_ref)}`) as any[] : [null];
+  const [app13] = t13.t?.bestell_ref ? (await sqlPool`SELECT payment_reference FROM fiaon_applications WHERE ref = ${String(t13.t.bestell_ref)}`) as any[] : [null];
+  ok(!!t13.t?.bestell_ref && t13.auftrag === t13.t.bestell_ref && !!akte13 && !!app13?.payment_reference, "G13 wie ein normales C: Bestellzeile (Teil 1), Akte, Rechnung mit Verwendungszweck", { t13, app13 });
+  const ml13 = await bis(() => mails("global_kapital_c_vertrag", ref1), (x) => x.length >= 1, 20_000);
+  const text13 = flach(await pdfText(Buffer.from(z13.vertrag_pdf)).catch(() => ""));
+  ok(ml13.length >= 1 && ml13.every((m: any) => m.status === "fehlgeschlagen") && /Erika Musterfrau/.test(text13) && /MUSTER VENTURES LLC/.test(text13) && !/Zur Prüfung einreichen|Prüfung vor dem Auftrag/.test(text13),
+    "G13 Vertragsbestätigung versucht (ohne Brevo fehlgeschlagen); das PDF trägt Name und Gesellschaft — die Vorprüfung steht nicht im Vertrag", ml13);
+  const g13s = await http(`/api/fiaon/global/angebot/${T1b}`, ip13);
+  ok(g13s.status === 200 && g13s.j?.status === "angenommen" && !!g13s.j?.privat && !g13s.j?.pruefAnfrage, "G13 der Link danach: die Fertig-Ansicht nach der Annahme (kein Formular mehr)", g13s.j?.error ?? g13s.status);
+
+  // G14 — zweites Angebot: Abbruch des Skripts nach dem Einreichen, dann „Ablehnen“ → ruhige Seite, nichts mehr möglich
+  const an14 = await KS.kapitalCAnlegen({ kunde: kundeG("g14"), buergin: BUERGIN, parameter: PAR_G }, WER) as any;
+  const id14 = Number(an14.id); const ref14 = String(an14.ref); const ip14 = naechsterAnschluss();
+  const T14 = await tokenFuer(id14);
+  await post(`/api/fiaon/global/angebot/${T14}/kapital-angaben`, ANGABEN_G, ip14);
+  const g14e = await post(`/api/fiaon/global/angebot/${T14}/kapital-pruefung`, { laufzeitJahre: 10, llc: { wunsch: "Muster Horizon", alternative1: "", alternative2: "" }, fastTrack: false, rahmenUsd: 150_000 }, ip14);
+  ok(g14e.status === 200 && g14e.j?.pruefAnfrage?.stand === "eingereicht", "G14 zweites Angebot eingereicht (ohne Fast-Track)", g14e.j?.error ?? g14e.status);
+  const s14 = skript({ kunde: kundeG("g14"), buergin: BUERGIN, parameter: PAR_G }, true);
+  ok(s14.status === 2 && /ABBRUCH \(E-550\): FIAON-IA-C[0-9A-F]+ wurde am .* zur Prüfung eingereicht/.test(s14.aus) && (await zeileDb(id14)).schalter?.pruefAnfrage?.wahl?.laufzeitJahre === 10,
+    "G14 Skript nach dem Einreichen: Abbruch (exit 2, „… zur Prüfung eingereicht …“), nichts geschrieben", s14.aus.slice(-400));
+  const g14 = await post(`/api/fiaon/admin/global/angebote/${id14}/kapital-anfrage-ablehnen`, { grund: "Prüfstand: Musterfall" }, ip14, true);
+  const z14 = await zeileDb(id14);
+  ok(g14.status === 200 && g14.j?.ok === true && g14.j?.entwurf?.ok === false && /vielen Dank für Ihr Interesse und Ihre Angaben/.test(String(g14.j?.entwurf?.text ?? "")) && !/Musterfall/.test(String(g14.j?.entwurf?.text ?? ""))
+    && z14.status === "zurueckgezogen" && z14.schalter?.pruefAnfrage?.abgelehnt?.grund === "Prüfstand: Musterfall" && z14.gueltig_bis >= heute && (await aufgabe(`global:${ref14}:kapital-anfrage`))?.status === "erledigt",
+    "G14 POST …/kapital-anfrage-ablehnen → zurückgezogen, Grund nur intern, höflicher Entwurf ohne Grund (lokal als Text), Aufgabe erledigt", g14.j);
+  const g14s = await http(`/api/fiaon/global/angebot/${T14}`, ip14);
+  ok(g14s.status === 410 && g14s.j?.code === "ANFRAGE_ABGELEHNT" && g14s.j?.error === A.meldung.abgelehnt && g14s.j?.schluss?.titel === "Vielen Dank für Ihr Interesse." && g14s.j?.schluss?.ref === ref14,
+    "G14 der Link: 410 mit dem ruhigen Satz und den Daten der ruhigen Seite (code ANFRAGE_ABGELEHNT)", g14s.j);
+  const g14b = await post(`/api/fiaon/admin/global/angebote/${id14}/kapital-anfrage-ablehnen`, {}, ip14, true);
+  const g14f = await post(`/api/fiaon/admin/global/angebote/${id14}/kapital-anfrage-freigeben`, {}, ip14, true);
+  const g14p = await post(`/api/fiaon/global/angebot/${T14}/kapital-pruefung`, { laufzeitJahre: 10, llc: { wunsch: "Muster Horizon" }, fastTrack: false }, ip14);
+  ok(g14b.status === 200 && g14b.j?.schon === true && g14f.status === 409 && g14p.status === 410 && g14p.j?.error === A.meldung.abgelehnt, "G14 danach: zweites Ablehnen → schon; Freigeben → 409; Einreichen → 410 mit dem ruhigen Satz", [g14b.j?.meldung, g14f.j?.error, g14p.j?.error]);
+
+  // G15 — klare Abbrüche des Skripts (nur Vorschau, nichts geschrieben)
+  const s15a = skript({ kunde: { ...KUNDE_VOLL, email: `e550-g15a-${stempel}@beispiel.example` }, buergin: BUERGIN, parameter: { ...PAR_G, datenVomKunden: false } }, false);
+  const s15b = skript({ kunde: kundeG("g15b"), buergin: BUERGIN, parameter: { ...PAR_G, pruefAnfrage: false } }, false);
+  ok(s15a.status === 2 && /„pruefAnfrage“ braucht „datenVomKunden“/.test(s15a.aus) && s15b.status === 2 && /„antwortWerktage“ gilt nur mit „pruefAnfrage“/.test(s15b.aus), "G15 Skript bricht klar ab: pruefAnfrage ohne Angaben vom Kunden, antwortWerktage ohne pruefAnfrage", [s15a.aus.slice(-200), s15b.aus.slice(-200)]);
+  await sqlPool.end().catch(() => {});
 }
 
 console.log("\n── Zusammenfassung ─────────────────────────────────────────────────────────");

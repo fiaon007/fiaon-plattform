@@ -1758,6 +1758,19 @@ export const RUNDGANG_GLOBAL_AUFTRAEGE: RundgangSchritt[] = [
       + "holt „Nachholen“ am Auftrag sie nach; die Auftragsbestätigung und die Einladung zum persönlichen Zugang folgen dann von selbst.",
     tipp: "Bis zur Annahme gibt es keine Rechnung, keine Start-Mails und keine Geld-zurück-Frist. Das System erinnert zwei Tage vorher und am letzten Tag.",
   },
+  // E-550 (07.12.2026) — ohne `ziel`: Der Block „Prüfung vor dem Auftrag“ steht nur an einem Kapital-Angebot mit diesem Schalter.
+  {
+    titel: "Prüfung vor dem Auftrag: freigeben oder ablehnen.",
+    text: "Bei manchen Kapital-Angeboten erteilt der Kunde seinen Auftrag nicht sofort, sondern reicht seine Angaben und seine Auswahl "
+      + "„Zur Prüfung einreichen“ ein — das ist noch keine Bestellung, er zahlt nichts und ist an nichts gebunden. Am Angebot steht dann "
+      + "„Zur Prüfung eingereicht — bitte entscheiden“, dazu wann er eingereicht hat, bis wann die Entscheidung zugesagt ist, seine Auswahl "
+      + "(Rahmen, Laufzeit, Gesellschaft, Fast-Track) und seine Angaben. „Freigeben“ öffnet auf seiner Seite die Unterschrift — seine Auswahl "
+      + "ist schon eingetragen, erst sein Klick „zahlungspflichtig“ schließt den Vertrag. „Ablehnen“ schließt das Angebot; sein Link zeigt "
+      + "dann einen ruhigen Satz (kein Vertrag, keine Kosten). Der Grund ist freiwillig und bleibt intern.",
+    tipp: "An den Kunden geht dabei keine automatische Mail: Nach beiden Knöpfen liegt ein Entwurf in js@ — lesen und selbst senden. Klappt der "
+      + "Entwurf nicht, steht der Text zum Kopieren direkt am Angebot. Ist bis zum zugesagten Tag nicht entschieden, erinnert das System einmal "
+      + "am Werktag danach — und solange du nicht entscheidest, läuft das Angebot nicht ab.",
+  },
   // Angebot-Aufrufe (01.10.2026, E-268) — ohne `ziel`: Der Kasten steht nur, wenn es ein Angebot gibt.
   {
     titel: "Wann, wie oft und wo hat der Kunde geöffnet?",

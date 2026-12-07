@@ -619,3 +619,65 @@
   .gkc-bestand-eck dd { font-size:22px; white-space:normal; }
   .gkc-bestand-eck dt { min-height:2.8em; }
 }
+
+/* ═══ E-550 (Justin 07.12.2026): „Kosten leise“ und die Prüfung vor dem Auftrag ════════════════════════════════════════════
+   Nur NEUE Klassen — ohne die neuen Schlüssel der Kundensicht kommt keine davon auf die Seite (alles wie bisher). Glasblau, dünne
+   Schrift, Haarlinien, wenig Text; am Handy eine Spalte, Knöpfe ≥ 44 px. */
+/* Regler ohne die Zeile „Mit Ihrem Auftrag“: das Erfolgshonorar allein, so breit wie eine Kachel (kein leeres Feld daneben) */
+.gkc-rahmen-werte.gkc-rahmen-werte-eins { grid-template-columns:minmax(0,1fr); max-width:calc(50% - 6px); }
+@media (max-width:560px) { .gkc-rahmen-werte.gkc-rahmen-werte-eins { max-width:none; } }
+/* Regler fest (eingereicht, freigegeben): der ruhige Satz statt „gespeichert“ */
+.gkc-rahmen-stand.gkc-rahmen-fest { align-items:flex-start; min-height:0; margin-top:16px; color:var(--tinte); line-height:1.55; }
+.gkc-rahmen-fest svg { flex:0 0 auto; margin-top:3px; color:#1d4ed8; }
+
+/* Der Stand gleich unter der Kopfleiste: eine ruhige Glaszeile mit Punkt und einem Knopf (scrollt mit, klebt nicht) */
+.gkc-band { display:flex; align-items:center; gap:14px; margin:6px 0 14px; padding:12px 12px 12px 18px; border-radius:18px;
+  background:linear-gradient(170deg,#ffffff 0%,#f2f8ff 100%); border:1px solid rgba(40,141,250,.24); box-shadow:0 18px 44px -32px rgba(29,78,216,.55), inset 0 1px 0 #fff; }
+.gkc-band-punkt { position:relative; flex:0 0 9px; height:9px; border-radius:50%; background:#288dfa; }
+.gkc-band-punkt::after { content:""; position:absolute; inset:-5px; border-radius:50%; border:1px solid rgba(40,141,250,.5); opacity:0; animation:gkcBandPuls 2.6s ease-out 1.2s infinite; }
+.gkc-band-text { flex:1 1 auto; min-width:0; font-size:14.5px; line-height:1.5; color:var(--tinte); text-wrap:pretty; }
+.gkc-band-knopf { flex:0 0 auto; display:inline-flex; align-items:center; gap:8px; min-height:44px; padding:0 18px; border-radius:999px; border:1px solid rgba(40,141,250,.35);
+  background:#fff; color:#1d4ed8; font:400 14px var(--sans); cursor:pointer; white-space:nowrap; transition:border-color .25s, box-shadow .25s; }
+@media (hover:hover) { .gkc-band-knopf:hover { border-color:#1d4ed8; box-shadow:0 10px 24px -14px rgba(29,78,216,.7); } }
+.gkc-band-knopf:focus-visible { outline:2px solid #1d4ed8; outline-offset:2px; }
+@keyframes gkcBandPuls { 0% { transform:scale(.6); opacity:.9; } 100% { transform:scale(1.9); opacity:0; } }
+@media (max-width:560px) {
+  .gkc-band { flex-wrap:wrap; gap:10px 12px; padding:14px 14px 12px 16px; }
+  .gkc-band-text { flex:1 1 calc(100% - 24px); font-size:14px; }
+  .gkc-band-knopf { flex:1 1 100%; justify-content:center; }
+}
+
+/* Fast-Track als EIN Kästchen: Optik wie „sofort beginnen“, Schrift mindestens 13 px, Kontrast ≥ 4,5:1, startet nicht angehakt */
+.gkc .gkc-ft-kaestchen .gaf-haken-zeile { font-size:15px; }
+.gkc-ft-kaestchen-text { min-width:0; overflow-wrap:break-word; }
+.gkc .gkc-ft-kaestchen-unter { font-size:13px; }
+
+/* Stufe 1 „Zur Prüfung einreichen“: zuerst die Angaben, darunter die weiße Karte mit Laufzeit, Name, Fast-Track, Auswahl und Knopf */
+.gkc-pruef-angaben { position:relative; margin-bottom:22px; scroll-margin-top:24px; }
+.gkc-pruef-h3 { margin:0 0 12px; }
+.gkc-pruef-angaben.fehlt .gkc-angaben { box-shadow:inset 3px 0 0 #288dfa, 0 24px 60px -44px rgba(29,78,216,.45); }
+.gkc .gkc-auswahl { margin-bottom:26px; scroll-margin-top:24px; }
+.gkc .gkc-auswahl dl { background:linear-gradient(170deg,#ffffff,#f6faff); border-color:rgba(40,141,250,.2); }
+.gkc .gkc-auswahl dl > div { border-bottom-color:rgba(40,141,250,.12); }
+.gkc .gkc-auswahl dl > div:nth-child(odd) { background:transparent; }
+.gkc .gkc-auswahl dd { font-size:14px; }
+.gkc .gkc-pruef-knopf-block { margin-top:4px; scroll-margin-top:24px; }
+.gkc-pruef-satz { margin:0 0 20px; padding-left:16px; border-left:2px solid rgba(40,141,250,.5); font-size:14.5px; line-height:1.65; color:var(--tinte); max-width:62ch; text-wrap:pretty; }
+@media (max-width:560px) { .gkc-pruef-satz { font-size:14px; padding-left:14px; } }
+
+/* Eingereicht: die Eingangsansicht im Bereich (Karte wie nach dem Auftrag), darunter die festen Angaben */
+.gkc-eingang-kopf { scroll-margin-top:24px; outline:0; }
+.gkc-eingang-angaben { margin-top:22px; margin-bottom:0; }
+.gkc-angaben-gesperrt { margin-top:10px; font-size:13.5px; line-height:1.55; color:var(--leise); max-width:62ch; }
+
+/* Nach der Ablehnung: die ruhige Seite (KapitalCSchluss) — füllt das ganze Fenster (kurzer Inhalt: nichts Fremdes darunter), Fuß unten */
+.gkc-schluss { min-height:100vh; min-height:100dvh; display:flex; flex-direction:column; }
+.gkc-schluss > .gaf-inhalt { flex:1 0 auto; }
+.gkc-schluss-abschnitt { padding-top:96px; }
+.gkc-schluss-karte { padding:40px 40px 34px; }
+.gkc-schluss-titel { margin-top:16px; }
+.gkc-schluss-text { margin-top:16px; font-size:16.5px; line-height:1.7; color:var(--text); max-width:56ch; text-wrap:pretty; }
+.gkc-schluss-text a { color:#1d4ed8; text-decoration:underline; text-underline-offset:3px; text-decoration-thickness:1px; }
+@media (max-width:560px) { .gkc-schluss-abschnitt { padding-top:48px; } .gkc-schluss-karte { padding:26px 20px 22px; } .gkc-schluss-text { font-size:15.5px; } }
+
+@media (prefers-reduced-motion:reduce) { .gkc-band-punkt::after { animation:none; } .gkc-band-knopf { transition:none; } }

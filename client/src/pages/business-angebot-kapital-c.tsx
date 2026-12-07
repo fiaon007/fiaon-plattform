@@ -18,11 +18,20 @@
 // (2) Fast-Track ja/nein als zwei Karten (fastTrackWahl, nichts vorgewählt; E-475: beide beginnen sofort, der Haken „sofort
 // beginnen“ gilt für beide), (3) Unterschrift, (4) ERST DANACH der Reisepass in der
 // Fertig-Ansicht (Upload über die Angebotsseite in die Akte). Ohne beide Parameter sieht die Seite aus wie bisher.
+// E-550 (Justin 07.12.2026), nur mit den neuen Schlüsseln der Kundensicht — ohne sie bleibt jede Zeile wie bisher:
+//   · seite.kostenLeise: am Regler ohne die Zeile „Mit Ihrem Auftrag“, „Ihre Investition“ direkt vor „Ihr Vertrag“; mit
+//     seite.fastTrack.kaestchen statt der zwei Karten EIN Kästchen, das NICHT angehakt beginnt (§ 312a Abs. 3 BGB).
+//   · pruefAnfrage (Prüfung vor dem Auftrag, zweistufig): Stufe 1 „Zur Prüfung einreichen“ — Angaben, Laufzeit, Name, Fast-Track,
+//     „Ihre Auswahl“, ein ruhiger Satz und der Knopf KAPITAL_C_ANFRAGE_KNOPF; KEINE Unterschrift, KEIN „sofort beginnen“, KEIN Knopf
+//     „zahlungspflichtig“ (das ist keine Bestellung, § 312j BGB). Danach die Eingangsansicht (die Seite bleibt lesbar, Änderungen
+//     gesperrt). Stufe 2 nach unserer Freigabe = der normale Abschluss, vorbelegt, Rahmen auf dem freigegebenen Wert.
+//   · Nach der Ablehnung zeigt der Link die ruhige Seite KapitalCSchluss (unten).
 // ═══════════════════════════════════════════════════════════════════════════
 import { Fragment, useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { ANGEBOT_AUFRUF_HINWEIS } from "@shared/fiaon-global-angebot";
 import { llcVollname, llcNameFehler, BEGLEIT_LLC_TEXTE, type BegleitLlcWahl } from "@shared/fiaon-global-angebot-begleit";
 import { globalWiderrufsbelehrung } from "@shared/fiaon-global-widerruf";
+import { kapitalCAnfrageAuswahl, KAPITAL_C_ANFRAGE_KNOPF } from "@shared/fiaon-global-angebot-kapital-c-anfrage";
 import {
   kapitalCPlan, kapitalCLaufzeiten, kapitalCEurCent, kapitalCUsd, kapitalCProzent, kapitalCLaufzeitZeile, kapitalCLetzteRateAnders,
   kapitalCEur, kapitalCRahmenEuroCents, kapitalCStaffelHonorarCents, kapitalCRahmenGueltig,
@@ -62,6 +71,14 @@ const WORTE_PRUEF = {
   vorschauKnopf: "Vorschau der Leitung — den Auftrag erteilt nur der Kunde.",
   fehlt: "Für den Auftrag fehlt noch:",
 };
+// E-550: Prüfung vor dem Auftrag — nur Bedienbeschriftungen; alle Sätze der Stufen kommen vom Server (sicht.pruefAnfrage).
+const WORTE_ANFRAGE = {
+  vorschauSatz: "Einreichen und den Auftrag erteilen kann nur der Kunde — freigegeben wird im Chefbüro.",
+  fehlt: "Für den Auftrag fehlt noch:",
+  allgemein: "Ihre Auswahl ließ sich gerade nicht übermitteln — es ist nichts verloren. Bitte tippen Sie noch einmal auf den Knopf.",
+  netz: "Die Verbindung war kurz weg — Ihre Auswahl ist noch nicht angekommen. Bitte tippen Sie noch einmal auf den Knopf.",
+  zurUnterschrift: "Zur Unterschrift",
+};
 type NamenFeld = keyof BegleitLlcWahl;
 const NAMEN_FELDER: NamenFeld[] = ["wunsch", "alternative1", "alternative2"];
 
@@ -95,10 +112,12 @@ function Kopf({ titel, sub, auge }: { titel: string; sub?: string; auge?: string
 }
 
 /** Zu einem Abschnitt springen und das erste sinnvolle Feld fokussieren — im Rechner die GEWÄHLTE Laufzeit, nie die erste. */
-const springen = (id: string, mitte = true) => {
+const springen = (id: string, mitte = true, fokus = true) => {
   const el = document.getElementById(id);
   if (!el) return;
   el.scrollIntoView({ block: mitte ? "center" : "start", behavior: (ruhig() ? "instant" : "smooth") as ScrollBehavior });
+  // E-550: Der Knopf im Kopf-Hinweis bringt nur zum Bereich (sonst landete der Fokus auf dem ersten „ändern“).
+  if (!fokus) return;
   const feld = el.querySelector<HTMLElement>('[role="radio"][aria-checked="true"]') ?? el.querySelector<HTMLElement>("input, canvas, button") ?? el;
   window.setTimeout(() => feld.focus({ preventScroll: true }), ruhig() ? 0 : 350);
 };
@@ -191,9 +210,11 @@ function OhneTrennung({ text, wort = "Fast-Track" }: { text: string; wort?: stri
 
 /** Ein Hinweis an einem Namensfeld: „leer“ = es fehlt nur noch (ruhig, blau), sonst ist die Eingabe falsch (ein Rotton). */
 type NamenHinweis = { text: string; leer?: boolean };
-function NamensFelder({ t, wahl, setWahl, hinweise, idPraefix, nurWunsch = false, onVerlassen }: {
+function NamensFelder({ t, wahl, setWahl, hinweise, idPraefix, nurWunsch = false, onVerlassen, nurLesen = false }: {
   t: LlcTexte; wahl: BegleitLlcWahl; setWahl: (w: BegleitLlcWahl) => void;
   hinweise: Partial<Record<NamenFeld, NamenHinweis>>; idPraefix: string; nurWunsch?: boolean; onVerlassen: (f: NamenFeld) => void;
+  /** E-550: eingereicht — die Namen liegen uns zur Prüfung vor (lesbar, nicht änderbar). */
+  nurLesen?: boolean;
 }) {
   const [ausweichAuf, setAusweichAuf] = useState(() => !!(wahl.alternative1 || wahl.alternative2));
   const ausweichHinweis = !!(hinweise.alternative1 || hinweise.alternative2);
@@ -204,7 +225,7 @@ function NamensFelder({ t, wahl, setWahl, hinweise, idPraefix, nurWunsch = false
       <label className={`gab-feld${gross ? " gross" : ""}${h ? (h.leer ? " leer" : " fehlt") : ""}`} htmlFor={`${idPraefix}-${k}`}>
         <span className="gab-feld-label">{label}</span>
         <span className="gab-feld-eingabe">
-          <input id={`${idPraefix}-${k}`} type="text" value={wahl[k]} placeholder={platz} maxLength={90} autoComplete="off" spellCheck={false}
+          <input id={`${idPraefix}-${k}`} type="text" value={wahl[k]} placeholder={platz} maxLength={90} autoComplete="off" spellCheck={false} readOnly={nurLesen || undefined}
             aria-invalid={(h && !h.leer) || undefined} aria-describedby={h ? `${idPraefix}-${k}-f` : undefined}
             onChange={(e) => setWahl({ ...wahl, [k]: e.target.value })} onBlur={() => onVerlassen(k)} />
           <span className="gab-feld-llc" aria-hidden="true">LLC</span>
@@ -452,8 +473,12 @@ function BestandGesellschaft({ b }: { b: KapitalCBestandBlock }) {
  * unterwegs — steht der Regler danach woanders, folgt die nächste. `onOffen` meldet, solange die Wahl noch nicht am Angebot steht
  * (dann wartet der Annahme-Knopf).
  */
-function RahmenRegler({ sicht, usd, setUsd, gesperrt, onNeu, onOffen }: {
+function RahmenRegler({ sicht, usd, setUsd, gesperrt, onNeu, onOffen, ohneHeute = false, hinweis = null }: {
   sicht: KapitalCKundenSicht; usd: number; setUsd: (n: number) => void; gesperrt: boolean; onNeu: (s: KapitalCKundenSicht) => void; onOffen: (offen: boolean) => void;
+  /** E-550 „Kosten leise“: ohne die Zeile „Mit Ihrem Auftrag … Gründung, Konto und Karten …“ (Rahmen und Erfolgshonorar bleiben). */
+  ohneHeute?: boolean;
+  /** E-550: eingereicht bzw. freigegeben — der Regler steht fest, dieser ruhige Satz sagt warum (statt „gespeichert“). */
+  hinweis?: string | null;
 }) {
   const R = sicht.rahmen!; const T = sicht.seite.rahmen!; const k = sicht.konditionen;
   const [stand, setStand] = useState<"ruhe" | "sendet" | "gespeichert" | "fehler">("ruhe");
@@ -514,19 +539,23 @@ function RahmenRegler({ sicht, usd, setUsd, gesperrt, onNeu, onOffen }: {
             aria-valuetext={`${kapitalCUsd(usd)}, ${T.honorarLabel} ${kapitalCEur(honorarCents)}`}
             onChange={(e) => schieben(e.target.value)} data-fiaon="kapital-c-rahmen-regler" />
           <p className="gkc-regler-enden" aria-hidden="true"><span>{T.von}</span><span>{T.bis}</span></p>
+          {/* E-550: eingereicht bzw. freigegeben — der Grund steht direkt am festen Regler */}
+          {hinweis && <p className="gkc-rahmen-stand gkc-rahmen-fest" data-fiaon="kapital-c-rahmen-fest"><Zeichen art="haken" groesse={13} /><span>{hinweis}</span></p>}
           <input className="gaf-falle" tabIndex={-1} autoComplete="off" aria-hidden="true" value={falle} onChange={(e) => setFalle(e.target.value)} name="firma_webseite" />
         </div>
       </div>
-      <dl className="gkc-rahmen-werte">
+      <dl className={`gkc-rahmen-werte${ohneHeute ? " gkc-rahmen-werte-eins" : ""}`}>
         <div><dt>{T.honorarLabel}</dt><dd>{kapitalCEur(honorarCents)}</dd><dd className="gkc-rahmen-wert-zeile">{T.honorarZeile}</dd></div>
-        <div><dt>{T.heuteLabel}</dt><dd>{kapitalCEur(R.gruendungCents)}</dd><dd className="gkc-rahmen-wert-zeile">{T.heuteZeile}</dd></div>
+        {!ohneHeute && <div><dt>{T.heuteLabel}</dt><dd>{kapitalCEur(R.gruendungCents)}</dd><dd className="gkc-rahmen-wert-zeile">{T.heuteZeile}</dd></div>}
       </dl>
       <p className="gaf-nur-leser" aria-live="polite">{einsetzen(T.vorlesen, { usd: kapitalCUsd(usd), eur: kapitalCEur(eurCents), honorar: kapitalCEur(honorarCents) })}</p>
-      <p className={`gkc-rahmen-stand ${stand}`} role="status">
-        {stand === "sendet" && T.speichert}
-        {stand === "gespeichert" && <><Zeichen art="haken" groesse={13} />{T.gespeichert}</>}
-        {stand === "fehler" && <><span>{fehler || T.fehler}</span><button type="button" className="gkc-link" onClick={() => { void senden(); }}>{T.nochmal}</button></>}
-      </p>
+      {!hinweis && (
+        <p className={`gkc-rahmen-stand ${stand}`} role="status">
+          {stand === "sendet" && T.speichert}
+          {stand === "gespeichert" && <><Zeichen art="haken" groesse={13} />{T.gespeichert}</>}
+          {stand === "fehler" && <><span>{fehler || T.fehler}</span><button type="button" className="gkc-link" onClick={() => { void senden(); }}>{T.nochmal}</button></>}
+        </p>
+      )}
       <div className={`gkc-rahmen-staffel${staffelAuf ? " auf" : ""}`}>
         <button type="button" className="gkc-link" aria-expanded={staffelAuf} aria-controls="gkc-rahmen-staffel" onClick={() => setStaffelAuf((a) => !a)}>{staffelAuf ? T.staffelZu : T.staffelKnopf}</button>
         <div className="gaf-klapp" id="gkc-rahmen-staffel" {...(staffelAuf ? {} : { inert: "" })}><div>
@@ -714,9 +743,27 @@ function Angaben({ a, gesperrt, onNeu }: { a: AngabenSicht; gesperrt: boolean; o
           <p className="gkc-angaben-zeile"><b>{a.werte.vorname} {a.werte.nachname}</b> · {T.geboren} {tagDe(a.werte.geburtsdatum)}{a.werte.geburtsort ? ` ${T.in} ${a.werte.geburtsort}` : ""}</p>
           <p className="gkc-angaben-zeile">{a.werte.strasse}, {a.werte.plz}{KAPITAL_C_NB}{a.werte.ort}, {landName}</p>
           {danke && <p className="gkc-angaben-danke" role="status"><Zeichen art="haken" groesse={14} />{T.gespeichert}</p>}
+          {/* E-550: nach dem Einreichen bzw. der Freigabe liegen die Angaben fest — der ruhige Satz sagt, wie man sie trotzdem ändert. */}
+          {a.gesperrt && <p className="gkc-angaben-gesperrt">{a.gesperrt}</p>}
           {!gesperrt && <button type="button" className="gkc-link" onClick={() => { setBearbeiten(true); setDanke(false); }}>{T.aendern}</button>}
         </div>
       )}
+    </div>
+  );
+}
+
+/**
+ * E-550: der Stand der Prüfung vor dem Auftrag gleich unter der Kopfleiste — eine ruhige Glaszeile mit einem Punkt und EINEM Knopf
+ * (eingereicht: „So geht es weiter“; freigegeben: „Zur Unterschrift“). Keine klebende Leiste: sie scrollt mit dem Inhalt.
+ */
+function KopfBand({ art, text, knopf, onKnopf }: { art: "eingereicht" | "freigegeben"; text: string; knopf: string; onKnopf: () => void }) {
+  return (
+    <div className="gaf-rahmen">
+      <div className={`gkc-band gkc-band-${art}`} role="note" data-fiaon={`kapital-c-band-${art}`}>
+        <span className="gkc-band-punkt" aria-hidden="true" />
+        <p className="gkc-band-text">{text}</p>
+        <button type="button" className="gkc-band-knopf" onClick={onKnopf}><span>{knopf}</span><Zeichen art="pfeil" groesse={14} /></button>
+      </div>
     </div>
   );
 }
@@ -733,6 +780,14 @@ export default function BusinessAngebotKapitalC({ sicht: sichtVomServer, token, 
   const F = S.fastTrack ?? null;
   const AG = sicht.angaben ?? null;
   const k = sicht.konditionen;
+  // E-550: „Kosten leise“ (nur Darstellung) und die Prüfung vor dem Auftrag (Stand je Stufe) — ohne die Schlüssel ist alles wie bisher.
+  const KL = S.kostenLeise === true;
+  const KAE = F?.kaestchen ?? null;
+  const PA = sicht.pruefAnfrage ?? null;
+  const PT = PA?.texte ?? null;
+  const stufe1 = PA?.stand === "offen";
+  const eingereicht = PA?.stand === "eingereicht";
+  const stufe2 = PA?.stand === "freigegeben";
   // Ihr Team (wie Fassung A/B) — eine ältere Antwort ohne Team zeigt schlicht keinen Abschnitt.
   const team = S.ansprechpartner.team ?? [];
   const [auftakt, setAuftakt] = useState<"offen" | "geht" | "vorbei">("offen");
@@ -750,6 +805,12 @@ export default function BusinessAngebotKapitalC({ sicht: sichtVomServer, token, 
   // E-474: die Wahl der zwei Karten — null = noch nicht gewählt (nichts vorgewählt: ein Aufpreis braucht die ausdrückliche Wahl).
   // E-475: Der Haken „sofort beginnen“ gilt mit und ohne Fast-Track (wir beginnen in beiden Fällen mit dem Zahlungseingang).
   const [ft, setFt] = useState<boolean | null>(null);
+  // E-550: Mit dem Kästchen („Kosten leise“) gilt die Wahl von Anfang an als false — NICHT angehakt, kein Pflichtfeld (§ 312a Abs. 3 BGB).
+  // Nach der Freigabe (Stufe 2) steht dort die eigene Wahl des Kunden aus seiner Anfrage; er kann sie noch ändern. Gesetzt im ersten
+  // Bildaufbau (Startwert aus der Sicht, wie React es für abgeleitete Startwerte vorsieht); ohne die Schlüssel bleibt es bei null.
+  const ftVorgabe = sichtVomServer.pruefAnfrage?.vorbelegung?.fastTrack ?? (sichtVomServer.seite.fastTrack?.kaestchen ? false : null);
+  const [ftVorgabeDa, setFtVorgabeDa] = useState(ftVorgabe === null);
+  if (!ftVorgabeDa) { setFtVorgabeDa(true); setFt(ftVorgabe); }
   const [sig, setSig] = useState<UnterschriftStand>({ da: false, eingabe: null });
   const [falle, setFalle] = useState("");
   const [zeigeFehlt, setZeigeFehlt] = useState(false);
@@ -784,6 +845,19 @@ export default function BusinessAngebotKapitalC({ sicht: sichtVomServer, token, 
   useEffect(() => { if (ersterRahmen.current !== rahmenAmAngebot) { ersterRahmen.current = rahmenAmAngebot; setSig({ da: false, eingabe: null }); } }, [rahmenAmAngebot]);
   // Nach einem Fehler beim Absenden: Fokus auf den Hinweis (Vorleser und Tastatur landen dort, nicht im Nichts).
   useEffect(() => { if (fehler) fehlerKasten.current?.focus(); }, [fehler]);
+  // E-550: Wechselt der Stand der Prüfung ohne neues Laden der Seite (eingereicht → nach „Angebot neu laden“ freigegeben), gilt die
+  // Auswahl aus der Anfrage: Laufzeit, Namen und Fast-Track (beim ersten Öffnen übernehmen das schon die Startwerte oben).
+  const standVorher = useRef(PA?.stand ?? null);
+  useEffect(() => {
+    const st = PA?.stand ?? null;
+    if (st === standVorher.current) return;
+    standVorher.current = st;
+    const v = PA?.vorbelegung;
+    if (!v) return;
+    setJahre(v.laufzeitJahre);
+    setWahl({ ...v.llc });
+    if (typeof v.fastTrack === "boolean") setFt(v.fastTrack);
+  }, [PA]);
 
   const staat = H.staat;
   const betreff = encodeURIComponent(`${WORTE.angebot} ${sicht.ref}`);
@@ -827,7 +901,17 @@ export default function BusinessAngebotKapitalC({ sicht: sichtVomServer, token, 
   if (F && ft === null) fehlt.push({ id: "gkc-ft", text: A.fehltFastTrack ?? "Bitte wählen Sie: mit oder ohne Fast-Track." });
   if (!sofort) fehlt.push({ id: "gkc-sofort", text: F ? "Bitte bestätigen Sie, dass wir sofort beginnen (vor Ablauf der Widerrufsfrist)." : "Bitte bestätigen Sie den Fast-Track (Beginn vor Ablauf der Widerrufsfrist)." });
   if (!sig.da || !sig.eingabe) fehlt.push({ id: "gaf-unterschrift", text: A.unterschrift.fehlt });
-  const zeig = (id: string) => zeigeFehlt && fehlt.some((f) => f.id === id);
+  // E-550: Stufe 1 „Zur Prüfung einreichen“ — Angaben, Name, Rahmen und (nur bei den Karten) die Wahl zum Fast-Track; KEINE Unterschrift,
+  // KEIN „sofort beginnen“: Das Einreichen ist keine Bestellung.
+  const fehltPruefung: { id: string; text: string }[] = [];
+  if (PT) {
+    if (AG?.fehlen) fehltPruefung.push({ id: "gkc-angaben", text: PT.fehltAngaben });
+    if (wunschFehler) fehltPruefung.push({ id: "gkc-annahme-namen", text: wunschFehler });
+    else if (ausweichFehler && ausweichFeld) fehltPruefung.push({ id: `gkc-oben-${ausweichFeld}`, text: ausweichFehler });
+    if (RA && rahmenOffen) fehltPruefung.push({ id: "gkc-rahmen", text: PT.fehltRahmen });
+    if (F && ft === null) fehltPruefung.push({ id: "gkc-ft", text: PT.fehltFastTrack });
+  }
+  const zeig = (id: string) => zeigeFehlt && (stufe1 ? fehltPruefung : fehlt).some((f) => f.id === id);
 
   // E-474: Mit der Wahl zum Fast-Track zeigt die Übersicht genau deren Beträge (vom Server, beide Fassungen schon in der Sicht).
   const uebersichtBasis = F && ft !== null && sicht.uebersichtJe ? sicht.uebersichtJe[ft ? "mit" : "ohne"] : sicht.uebersicht;
@@ -867,9 +951,141 @@ export default function BusinessAngebotKapitalC({ sicht: sichtVomServer, token, 
     } finally { setSendet(false); }
   };
 
+  // E-550 Stufe 1: „Zur Prüfung einreichen“ — schickt NUR die Auswahl (Laufzeit, Namen, Fast-Track, der Rahmen am Angebot) und den
+  // Fingerabdruck der Seite. Keine Unterschrift, kein „gelesen“, kein „sofort beginnen“. Die Antwort ist die neue Kundensicht im Stand
+  // „eingereicht“ (Eingangsansicht auf derselben Seite) — nie die Fertig-Ansicht einer Annahme.
+  const einreichen = async () => {
+    if (sendet || !PA || !stufe1 || !PA.einreichen || !PA.einreichenBereit || sicht.vorschauLeitung) return;
+    if (fehltPruefung.length) { setZeigeFehlt(true); setFehler(""); springen(fehltPruefung[0].id); return; }
+    setSendet(true); setFehler(""); setGeaendert(false); setServerFeld(null);
+    const eingabe = {
+      laufzeitJahre: jahreIm, llc: wahl, ...(F ? { fastTrack: ft === true } : {}), ...(RA ? { rahmenUsd: RA.gewaehltUsd } : {}),
+      textHash: sicht.textHash, falle,
+    };
+    try {
+      const r = await fetch(PA.einreichen, { method: "POST", credentials: "include", headers: { "Content-Type": "application/json" }, body: JSON.stringify(eingabe) });
+      const j = await r.json().catch(() => null);
+      if (r.ok && j?.ok) {
+        setSichtNeu(j as KapitalCKundenSicht); setZeigeFehlt(false);
+        window.setTimeout(() => springen("gkc-eingang", false), 80);
+        return;
+      }
+      setFehler(j?.error || WORTE_ANFRAGE.allgemein);
+      if (j?.code === "GEAENDERT" || j?.code === "ENTSCHIEDEN" || j?.code === "NICHT_VORGESEHEN" || j?.code === "NICHT_OFFEN" || r.status === 410) { setGeaendert(true); return; }
+      if (j?.code === "LLC" && j?.feld) {
+        setServerFeld({ feld: j.feld, text: j.error }); setZeigeFehlt(true);
+        window.setTimeout(() => springen(j.feld === "wunsch" ? "gkc-annahme-namen" : `gkc-oben-${j.feld}`), 60);
+      }
+      if (j?.code === "LAUFZEIT") springen("gkc-rechner", false);
+      if (j?.code === "FASTTRACK") { setZeigeFehlt(true); springen("gkc-ft"); }
+      if (j?.code === "ANGABEN") springen("gkc-angaben");
+    } catch {
+      setFehler(WORTE_ANFRAGE.netz);
+    } finally { setSendet(false); }
+  };
+  // Der Sprung am Ende des Vertragslesers: in Stufe 1 zum Bereich „Zur Prüfung einreichen“ (erst was fehlt), eingereicht zur
+  // Eingangsansicht, sonst wie bisher zum Auftrag.
+  const sprungZiel = () => (eingereicht ? "gkc-eingang"
+    : stufe1 ? (AG?.fehlen ? "gkc-angaben" : !nameGut ? "gkc-annahme-namen" : F && ft === null ? "gkc-ft" : "gkc-auswahl")
+    : AG?.fehlen ? "gkc-angaben" : !nameGut ? "gkc-annahme-namen" : F && ft === null ? "gkc-ft" : "gkc-sofort");
+
   // Der Name in der Annahme: eine Zeile mit „ändern“, sobald ein gültiger Wunschname steht — die Felder nur, solange er fehlt,
   // falsch ist oder gerade hier getippt wird (sonst stünden sechs Felder mit demselben Inhalt auf der Seite).
   const nameZeigen = !BS && (!llcVollname(wahl.wunsch) || !!wunschFehler || nameHier);
+
+  // 6 — Ihre Investition: leise (Justin 27.10.2026, 17:40 — „kleiner, weiß auf weiß“). Keine Bühne, keine großen Ziffern, keine Karte:
+  // EINE sichtbare Zeile mit allen Beträgen (Endpreise, Gesamtpreis), die Einzelheiten klappen auf. Lesbar bleibt sie: mindestens 13 px,
+  // Kontrast mindestens 4,5:1 (Prüfstand). Die Übersicht über dem Knopf nennt alles noch einmal. E-550 „Kosten leise“: derselbe Abschnitt,
+  // vollständig (§ 3 PAngV), nur weiter unten — direkt vor „Ihr Vertrag“.
+  // aria-label: die Lesemessung (lib/angebot-lesen.ts, E-410) zählt nur section[aria-label] — so sieht Justin auch die Zeit bei den Kosten.
+  const investition = (
+    <section className="gaf-abschnitt gkc-invest" id="investition" aria-label={I.titel}>
+      <div className="gaf-rahmen gaf-rahmen-schmal">
+        <div className="gkc-invest-leise">
+          <h2 className="gkc-invest-titel" id="gkc-invest-titel">{I.titel}</h2>
+          <p className="gkc-invest-zeile">{I.zeile}</p>
+          <Klapp auf={investAuf} setAuf={setInvestAuf} knopf={I.knopf} knopfZu={I.knopfZu} id="gkc-invest-einzeln">
+            <dl className="gkc-invest-einzeln">
+              {I.zeilen.map((z) => (
+                <div key={z.wann}>
+                  <dt>{z.wann}</dt>
+                  <dd><span className="gkc-nb gkc-invest-betrag">{z.betrag}</span> · <Teile text={z.text} /></dd>
+                </div>
+              ))}
+            </dl>
+            <p className="gkc-invest-summe">{I.summe}</p>
+            <p className="gkc-invest-fein">{I.fein}</p>
+          </Klapp>
+        </div>
+      </div>
+    </section>
+  );
+
+  // Laufzeit, Name und Fast-Track — dieselben Felder im Auftrag (normal und Stufe 2) und in Stufe 1 „Zur Prüfung einreichen“.
+  const laufzeitFeld = (
+    <div className="gaf-annahme-feld gkc-wahl">
+      <h3 className="gaf-h3">{A.laufzeit}</h3>
+      <p className="gkc-wahl-zeile">
+        <b>{jahreIm} {S.rechner.jahre}</b><span className="gkc-wahl-trenner" aria-hidden="true">·</span>
+        <span className="gkc-wahl-rate">{einsetzen(A.rateZeile, { rate: kapitalCEurCent(plan.monatsrateCents) })}</span>
+        <button type="button" className="gkc-link" onClick={() => springen("gkc-rechner", false)}>{A.laufzeitAendern}</button>
+      </p>
+    </div>
+  );
+  const namenFeld = (
+    <div className={`gaf-annahme-feld gab-annahme-namen${zeig("gkc-annahme-namen") ? " fehlt" : ""}`} id="gkc-annahme-namen"
+      onFocus={(e) => { if ((e.target as HTMLElement).tagName === "INPUT") setNameHier(true); }}
+      onBlur={(e) => { if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setNameHier(false); }}>
+      <h3 className="gaf-h3">{A.name}</h3>
+      {nameZeigen ? (
+        <NamensFelder t={T} wahl={wahl} setWahl={nameNeu} hinweise={hinweise} idPraefix="gkc-annahme" nurWunsch onVerlassen={verlassen} />
+      ) : (
+        <>
+          <p className="gkc-wahl-zeile gkc-name-zeile">
+            <b className="gkc-name-wert">{BS ? BS.karte.name : llcVollname(wahl.wunsch)}</b>
+            {!BS && <button type="button" className="gkc-link" onClick={() => springen("gkc-name")}>{A.nameAendern}</button>}
+          </p>
+          {(wahl.alternative1 || wahl.alternative2) && <p className="gkc-name-ausweich">{[wahl.alternative1, wahl.alternative2].map(llcVollname).filter(Boolean).join(" · ")}</p>}
+        </>
+      )}
+    </div>
+  );
+  // E-474: Fast-Track ja/nein — zwei Karten wie der Laufzeit-Rechner, die Summe folgt der Wahl.
+  // E-550 „Kosten leise“: statt der Karten EIN ruhiges Kästchen an derselben Stelle (Optik wie „sofort beginnen“) — es beginnt NICHT
+  // angehakt; nicht angehakt heißt ohne Fast-Track (kein Pflichtfeld), angehakt heißt mit. Eine feine Zeile darunter, sonst nichts.
+  const ftFeld = !F ? null : KAE ? (
+    <div className="gaf-annahme-feld gaf-haken gkc-ft-kaestchen" id="gkc-ft" role="group" aria-label={F.titel}>
+      <label className={`gaf-haken-zeile${ft === true ? " an" : ""}`}>
+        <input type="checkbox" checked={ft === true} onChange={(e) => setFt(e.target.checked)} aria-describedby="gkc-ft-unter" data-fiaon="kapital-c-ft-kaestchen" />
+        <span className="gaf-haken-kasten" aria-hidden="true"><Zeichen art="haken" groesse={14} /></span>
+        <span className="gkc-ft-kaestchen-text"><OhneTrennung text={KAE.text} /><small className="gkc-haken-unter gkc-ft-kaestchen-unter" id="gkc-ft-unter"><OhneTrennung text={KAE.unter} /></small></span>
+      </label>
+    </div>
+  ) : (
+    <div className={`gaf-annahme-feld gkc-ft-feld${zeig("gkc-ft") ? " fehlt" : ""}`} id="gkc-ft">
+      <h3 className="gaf-h3">{F.titel}</h3>
+      <p className="gkc-ft-sub">{F.sub}</p>
+      <div className="gkc-ft" role="radiogroup" aria-label={F.titel}>
+        {F.karten.map((c) => {
+          const an = ft !== null && ft === (c.schluessel === "mit");
+          return (
+            <button key={c.schluessel} type="button" role="radio" aria-checked={an} className={`gkc-ft-karte${an ? " an" : ""}`} data-fiaon={`kapital-c-ft-${c.schluessel}`}
+              onClick={() => setFt(c.schluessel === "mit")}
+              onKeyDown={(e) => { if (["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown"].includes(e.key)) { e.preventDefault(); setFt(c.schluessel !== "mit"); } }}>
+              <span className="gkc-ft-kopf"><span className="gkc-ft-titel"><OhneTrennung text={c.titel} /></span><span className="gkc-ft-punkt" aria-hidden="true" /></span>
+              <span className="gkc-ft-betrag">{c.betrag}</span>
+              <span className="gkc-ft-zeile">{c.zeile}</span>
+              <span className="gkc-ft-punkte">{c.punkte.map((x) => <span key={x}><Teile text={x} /></span>)}</span>
+            </button>
+          );
+        })}
+      </div>
+      <p className="gkc-ft-summe" aria-live="polite">{F.summeLabel}: <b className="gkc-nb">{ft === null ? `${F.karten[0].betrag} / ${F.karten[1].betrag}` : ft ? F.karten[1].betrag : F.karten[0].betrag}</b></p>
+      <p className="gaf-fein"><OhneTrennung text={F.garantie} /></p>
+    </div>
+  );
+  // E-550 Stufe 1: „Ihre Auswahl“ live — dieselbe reine Rechnung wie Server, Eingangsmail und Chefbüro (kapitalCAnfrageAuswahl).
+  const auswahl = PA && stufe1 ? kapitalCAnfrageAuswahl(PA.basis, { usd: rahmenIm, laufzeitJahre: jahreIm, llc: BS ? null : wahl, fastTrack: F ? ft : null }) : null;
 
   return (
     <div className={`gaf gab gak gkp gkc${auftakt === "offen" ? " gaf-wartet" : ""}`} data-fiaon="angebot-kapital-c">
@@ -885,7 +1101,15 @@ export default function BusinessAngebotKapitalC({ sicht: sichtVomServer, token, 
       </header>
 
       {sicht.vorschauLeitung && (
-        <div className="gaf-rahmen"><p className="gaf-vorschau" role="note"><b>{WORTE.vorschau}</b> {mitPruefung ? WORTE_PRUEF.vorschauSatz : WORTE.vorschauSatz}{sicht.fehlt && sicht.fehlt.length > 0 && <> {mitPruefung ? WORTE_PRUEF.fehlt : WORTE.fehlt} {sicht.fehlt.join(" · ")}.</>}</p></div>
+        <div className="gaf-rahmen"><p className="gaf-vorschau" role="note"><b>{WORTE.vorschau}</b> {PA ? WORTE_ANFRAGE.vorschauSatz : mitPruefung ? WORTE_PRUEF.vorschauSatz : WORTE.vorschauSatz}{sicht.fehlt && sicht.fehlt.length > 0 && <> {PA ? WORTE_ANFRAGE.fehlt : mitPruefung ? WORTE_PRUEF.fehlt : WORTE.fehlt} {sicht.fehlt.join(" · ")}.</>}</p></div>
+      )}
+
+      {/* E-550: der Stand der Prüfung gleich oben — eingereicht (Ihre Angaben sind bei uns) bzw. freigegeben (bitte unterschreiben). */}
+      {eingereicht && PA?.eingang && (
+        <KopfBand art="eingereicht" text={PA.eingang.titel} knopf={PA.eingang.schritteTitel} onKnopf={() => springen("gkc-eingang", false)} />
+      )}
+      {stufe2 && PA?.kopfHinweis && (
+        <KopfBand art="freigegeben" text={PA.kopfHinweis} knopf={WORTE_ANFRAGE.zurUnterschrift} onKnopf={() => springen("annahme", false, false)} />
       )}
 
       {/* 1 — Ihre Finanzierung, mit der Monatsrate der gewählten Laufzeit */}
@@ -936,7 +1160,8 @@ export default function BusinessAngebotKapitalC({ sicht: sichtVomServer, token, 
         <section className="gaf-abschnitt gkc-abschnitt-rechner" id="gkc-rechner" aria-label={S.rechner.auge}>
           <div className="gaf-rahmen">
             {RA && sicht.seite.rahmen && rahmenIm != null && (
-              <Auf><RahmenRegler sicht={sicht} usd={rahmenIm} setUsd={setRahmenUsd} gesperrt={!!sicht.vorschauLeitung} onNeu={setSichtNeu} onOffen={setRahmenOffen} /></Auf>
+              <Auf><RahmenRegler sicht={sicht} usd={rahmenIm} setUsd={setRahmenUsd} gesperrt={!!sicht.vorschauLeitung || !!PA?.rahmenHinweis} onNeu={setSichtNeu} onOffen={setRahmenOffen}
+                ohneHeute={KL} hinweis={PA?.rahmenHinweis ?? null} /></Auf>
             )}
             <Auf><Rechner sicht={sicht} jahre={jahreIm} setJahre={setJahre} plan={plan} /></Auf>
             <div className="gkc-fein-block">{S.konditionen.fein.map((x) => <p key={x} className="gaf-fein">{x}</p>)}</div>
@@ -948,7 +1173,7 @@ export default function BusinessAngebotKapitalC({ sicht: sichtVomServer, token, 
           <div className="gaf-rahmen gkp-name-raster">
             <div>
               <Kopf titel={T.titel} sub={sicht.llcVorschlag && T.subVorschlag ? T.subVorschlag : T.sub} />
-              <NamensFelder t={T} wahl={wahl} setWahl={nameNeu} hinweise={hinweise} idPraefix="gkc-oben" onVerlassen={verlassen} />
+              <NamensFelder t={T} wahl={wahl} setWahl={nameNeu} hinweise={hinweise} idPraefix="gkc-oben" onVerlassen={verlassen} nurLesen={eingereicht} />
               <p className="gab-hinweis">{T.hinweis}</p>
             </div>
             <Auf><Urkunde t={T} name={wahl.wunsch} staat={staat} /></Auf>
@@ -982,30 +1207,8 @@ export default function BusinessAngebotKapitalC({ sicht: sichtVomServer, token, 
           </div>
         </section>
 
-        {/* 6 — Ihre Investition: leise (Justin 27.10.2026, 17:40 — „kleiner, weiß auf weiß“). Keine Bühne, keine großen Ziffern,
-            keine Karte: EINE sichtbare Zeile mit allen Beträgen (Endpreise, Gesamtpreis), die Einzelheiten klappen auf. Lesbar bleibt
-            sie: mindestens 13 px, Kontrast mindestens 4,5:1 (Prüfstand). Die Übersicht über dem Knopf nennt alles noch einmal. */}
-        {/* aria-label: die Lesemessung (lib/angebot-lesen.ts, E-410) zählt nur section[aria-label] — so sieht Justin auch die Zeit bei den Kosten. */}
-        <section className="gaf-abschnitt gkc-invest" id="investition" aria-label={I.titel}>
-          <div className="gaf-rahmen gaf-rahmen-schmal">
-            <div className="gkc-invest-leise">
-              <h2 className="gkc-invest-titel" id="gkc-invest-titel">{I.titel}</h2>
-              <p className="gkc-invest-zeile">{I.zeile}</p>
-              <Klapp auf={investAuf} setAuf={setInvestAuf} knopf={I.knopf} knopfZu={I.knopfZu} id="gkc-invest-einzeln">
-                <dl className="gkc-invest-einzeln">
-                  {I.zeilen.map((z) => (
-                    <div key={z.wann}>
-                      <dt>{z.wann}</dt>
-                      <dd><span className="gkc-nb gkc-invest-betrag">{z.betrag}</span> · <Teile text={z.text} /></dd>
-                    </div>
-                  ))}
-                </dl>
-                <p className="gkc-invest-summe">{I.summe}</p>
-                <p className="gkc-invest-fein">{I.fein}</p>
-              </Klapp>
-            </div>
-          </div>
-        </section>
+        {/* 6 — Ihre Investition (E-550 „Kosten leise“: weiter unten, direkt vor „Ihr Vertrag“) */}
+        {!KL && investition}
 
         {/* 7 — Ihre Unterlagen liegen vor */}
         {S.unterlagen.liste.length > 0 && (
@@ -1087,11 +1290,14 @@ export default function BusinessAngebotKapitalC({ sicht: sichtVomServer, token, 
           </div>
         </section>
 
+        {/* E-550 „Kosten leise“: 6 — Ihre Investition hier, direkt vor dem Vertrag (leise und vollständig) */}
+        {KL && investition}
+
         {/* 10 — Vertrag, Widerruf, Informationen */}
         <section className="gaf-abschnitt" id="vertrag" aria-label={S.vertrag.titel}>
           <div className="gaf-rahmen">
             <Kopf titel={S.vertrag.titel} sub={S.vertrag.sub} />
-            <VertragsLeser v={S.vertrag} html={sicht.html} annehmen={{ knopf: A.leserKnopf, satz: A.leserSatz, onAnnehmen: () => springen(AG?.fehlen ? "gkc-angaben" : !nameGut ? "gkc-annahme-namen" : F && ft === null ? "gkc-ft" : "gkc-sofort") }}
+            <VertragsLeser v={S.vertrag} html={sicht.html} annehmen={{ knopf: A.leserKnopf, satz: A.leserSatz, onAnnehmen: () => springen(sprungZiel()) }}
               pdfs={[{ titel: WORTE.vertragPdf, href: sicht.vertragPdf }]} oeffner={leserOeffnen} />
             <div className="gkc-recht">
               <div className="gkc-recht-block" id="widerruf">
@@ -1119,119 +1325,160 @@ export default function BusinessAngebotKapitalC({ sicht: sichtVomServer, token, 
           </div>
         </section>
 
-        {/* 10b — E-474: Ihre Angaben für den Vertrag (vor der Unterschrift, nur mit datenVomKunden) */}
-        {AG && (
+        {/* 10b — E-474: Ihre Angaben für den Vertrag (vor der Unterschrift, nur mit datenVomKunden). E-550: In Stufe 1 und nach dem
+            Einreichen stehen die Angaben im Bereich „Zur Prüfung einreichen“ bzw. in der Eingangsansicht (unten); nach der Freigabe fest. */}
+        {AG && !stufe1 && !eingereicht && (
           <section className="gaf-abschnitt gkc-abschnitt-angaben" id="gkc-angaben" aria-label={AG.texte.titel}>
             <div className="gaf-rahmen gaf-rahmen-schmal">
               <Kopf auge={AG.texte.auge} titel={AG.texte.titel} sub={AG.texte.sub} />
-              <Angaben a={AG} gesperrt={!!sicht.vorschauLeitung} onNeu={setSichtNeu} />
+              <Angaben a={AG} gesperrt={!!sicht.vorschauLeitung || !!AG.gesperrt} onNeu={setSichtNeu} />
             </div>
           </section>
         )}
 
-        {/* 11 — Auftrag erteilen */}
-        <section className="gaf-abschnitt gaf-abschnitt-annahme" id="annahme" aria-label={A.titel}>
-          <div className="gaf-rahmen gaf-rahmen-schmal">
-            <Kopf titel={A.titel} sub={A.sub} auge={A.auge} />
-            <div className="gaf-annahme" data-fiaon="kapital-c-annahme">
-              <div className="gaf-annahme-feld gkc-wahl">
-                <h3 className="gaf-h3">{A.laufzeit}</h3>
-                <p className="gkc-wahl-zeile">
-                  <b>{jahreIm} {S.rechner.jahre}</b><span className="gkc-wahl-trenner" aria-hidden="true">·</span>
-                  <span className="gkc-wahl-rate">{einsetzen(A.rateZeile, { rate: kapitalCEurCent(plan.monatsrateCents) })}</span>
-                  <button type="button" className="gkc-link" onClick={() => springen("gkc-rechner", false)}>{A.laufzeitAendern}</button>
-                </p>
-              </div>
-
-              <div className={`gaf-annahme-feld gab-annahme-namen${zeig("gkc-annahme-namen") ? " fehlt" : ""}`} id="gkc-annahme-namen"
-                onFocus={(e) => { if ((e.target as HTMLElement).tagName === "INPUT") setNameHier(true); }}
-                onBlur={(e) => { if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setNameHier(false); }}>
-                <h3 className="gaf-h3">{A.name}</h3>
-                {nameZeigen ? (
-                  <NamensFelder t={T} wahl={wahl} setWahl={nameNeu} hinweise={hinweise} idPraefix="gkc-annahme" nurWunsch onVerlassen={verlassen} />
-                ) : (
-                  <>
-                    <p className="gkc-wahl-zeile gkc-name-zeile">
-                      <b className="gkc-name-wert">{BS ? BS.karte.name : llcVollname(wahl.wunsch)}</b>
-                      {!BS && <button type="button" className="gkc-link" onClick={() => springen("gkc-name")}>{A.nameAendern}</button>}
-                    </p>
-                    {(wahl.alternative1 || wahl.alternative2) && <p className="gkc-name-ausweich">{[wahl.alternative1, wahl.alternative2].map(llcVollname).filter(Boolean).join(" · ")}</p>}
-                  </>
-                )}
-              </div>
-
-              {/* E-474: Fast-Track ja/nein — zwei Karten wie der Laufzeit-Rechner, die Summe folgt der Wahl. */}
-              {F && (
-                <div className={`gaf-annahme-feld gkc-ft-feld${zeig("gkc-ft") ? " fehlt" : ""}`} id="gkc-ft">
-                  <h3 className="gaf-h3">{F.titel}</h3>
-                  <p className="gkc-ft-sub">{F.sub}</p>
-                  <div className="gkc-ft" role="radiogroup" aria-label={F.titel}>
-                    {F.karten.map((c) => {
-                      const an = ft !== null && ft === (c.schluessel === "mit");
-                      return (
-                        <button key={c.schluessel} type="button" role="radio" aria-checked={an} className={`gkc-ft-karte${an ? " an" : ""}`} data-fiaon={`kapital-c-ft-${c.schluessel}`}
-                          onClick={() => setFt(c.schluessel === "mit")}
-                          onKeyDown={(e) => { if (["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown"].includes(e.key)) { e.preventDefault(); setFt(c.schluessel !== "mit"); } }}>
-                          <span className="gkc-ft-kopf"><span className="gkc-ft-titel"><OhneTrennung text={c.titel} /></span><span className="gkc-ft-punkt" aria-hidden="true" /></span>
-                          <span className="gkc-ft-betrag">{c.betrag}</span>
-                          <span className="gkc-ft-zeile">{c.zeile}</span>
-                          <span className="gkc-ft-punkte">{c.punkte.map((x) => <span key={x}><Teile text={x} /></span>)}</span>
-                        </button>
-                      );
-                    })}
+        {/* 11 — E-550 Stufe 1: Zur Prüfung einreichen. KEINE Bestellung: kein Unterschriftsfeld, kein „sofort beginnen“, kein Knopf
+            „zahlungspflichtig“ — Angaben, Laufzeit, Name, Fast-Track, „Ihre Auswahl“, ein ruhiger Satz und der Knopf der Stufe 1. */}
+        {stufe1 && PA && PT && (
+          <section className="gaf-abschnitt gaf-abschnitt-annahme gkc-abschnitt-pruefung" id="annahme" aria-label={PT.titel}>
+            <div className="gaf-rahmen gaf-rahmen-schmal">
+              <Kopf titel={PT.titel} sub={PT.sub} auge={PT.auge} />
+              {AG && (
+                <div className={`gkc-pruef-angaben${zeig("gkc-angaben") ? " fehlt" : ""}`} id="gkc-angaben">
+                  <h3 className="gaf-h3 gkc-pruef-h3">{AG.texte.titel}</h3>
+                  <Angaben a={AG} gesperrt={!!sicht.vorschauLeitung} onNeu={setSichtNeu} />
+                </div>
+              )}
+              <div className="gaf-annahme gkc-pruefung" data-fiaon="kapital-c-pruefung">
+                {laufzeitFeld}
+                {namenFeld}
+                {ftFeld}
+                {auswahl && (
+                  <div className="gaf-uebersicht gkc-auswahl" id="gkc-auswahl" data-fiaon="kapital-c-auswahl">
+                    <h3 className="gaf-h3">{PT.auswahlTitel}</h3>
+                    <dl>{auswahl.zeilen.map((z) => <div key={z.label}><dt>{z.label}</dt><dd>{z.wert}</dd></div>)}</dl>
                   </div>
-                  <p className="gkc-ft-summe" aria-live="polite">{F.summeLabel}: <b className="gkc-nb">{ft === null ? `${F.karten[0].betrag} / ${F.karten[1].betrag}` : ft ? F.karten[1].betrag : F.karten[0].betrag}</b></p>
-                  <p className="gaf-fein"><OhneTrennung text={F.garantie} /></p>
-                </div>
-              )}
-
-              <div className="gaf-uebersicht">
-                <h3 className="gaf-h3">{sicht.uebersicht.titel}</h3>
-                <dl>{uebersicht.map((z) => <div key={z.label}><dt>{z.label}</dt><dd>{z.wert}</dd></div>)}</dl>
-              </div>
-
-              <div className={`gaf-annahme-feld gaf-haken gkc-haken${zeig("gkc-sofort") ? " fehlt" : ""}`} role="group">
-                <label className={`gaf-haken-zeile${sofort ? " an" : ""}`} id="gkc-sofort">
-                  <input type="checkbox" checked={sofort} onChange={(e) => setSofort(e.target.checked)} required aria-invalid={(zeig("gkc-sofort") && !sofort) || undefined} aria-describedby="gkc-sofort-unter" />
-                  <span className="gaf-haken-kasten" aria-hidden="true"><Zeichen art="haken" groesse={14} /></span>
-                  <span><OhneTrennung text={A.sofort} /><small className="gkc-haken-unter" id="gkc-sofort-unter"><OhneTrennung text={A.sofortUnter} /></small></span>
-                </label>
-              </div>
-
-              {/* Kein Haken „gelesen“ (Runde 2): Die Unterschrift bestätigt den Satz direkt darunter — die drei Wörter führen zum Text. */}
-              <UnterschriftFeld key={`sig-${rahmenAmAngebot ?? "fest"}`} t={A.unterschrift} fehlt={zeig("gaf-unterschrift")} gesperrt={gesperrt} onAenderung={setSig}
-                zusatz={<p className="gkc-unterschrift-satz" id="gkc-gelesen">{A.gelesenVorsatz} „<GelesenSatz satz={A.gelesen} links={A.gelesenLinks} ziele={zumText} />“</p>} />
-
-              <input className="gaf-falle" tabIndex={-1} autoComplete="off" aria-hidden="true" value={falle} onChange={(e) => setFalle(e.target.value)} name="firma_webseite" />
-              {fehler && (
-                <div className="gaf-fehler" role="alert" tabIndex={-1} ref={fehlerKasten}>
-                  <p>{fehler}</p>
-                  {geaendert && <button type="button" className="gaf-knopf-leise" onClick={onNeuLaden}>{WORTE.neuLaden}</button>}
-                </div>
-              )}
-              {!gesperrt ? (
-                <div className="gaf-knopf-block">
-                  <button type="button" className={`gaf-knopf-annehmen${sendet ? " sendet" : ""}`} onClick={absenden} aria-busy={sendet || undefined} aria-disabled={sendet || undefined} data-fiaon="kapital-c-annehmen">
-                    <span>{sendet ? A.knopfSendet : A.knopf}</span>{!sendet && <Zeichen art="pfeil" groesse={18} />}
-                  </button>
-                  {zeigeFehlt && fehlt.length > 0 && (
-                    <div className="gaf-fehlt" role="alert">
-                      <b>{WORTE.fehltTitel}</b>
-                      <ul>{fehlt.map((f) => <li key={f.id}><a href={`#${f.id}`} onClick={(e) => { e.preventDefault(); springen(f.id); }}>{f.text}</a></li>)}</ul>
-                    </div>
+                )}
+                <input className="gaf-falle" tabIndex={-1} autoComplete="off" aria-hidden="true" value={falle} onChange={(e) => setFalle(e.target.value)} name="firma_webseite" />
+                {fehler && (
+                  <div className="gaf-fehler" role="alert" tabIndex={-1} ref={fehlerKasten}>
+                    <p>{fehler}</p>
+                    {geaendert && <button type="button" className="gaf-knopf-leise" onClick={onNeuLaden}>{WORTE.neuLaden}</button>}
+                  </div>
+                )}
+                <div className="gaf-knopf-block gkc-pruef-knopf-block" id="gkc-einreichen">
+                  <p className="gkc-pruef-satz" id="gkc-pruef-satz">{PT.satz}</p>
+                  {PA.einreichenBereit && !sicht.vorschauLeitung ? (
+                    <>
+                      <button type="button" className={`gaf-knopf-annehmen gkc-knopf-pruefung${sendet ? " sendet" : ""}`} onClick={einreichen} aria-busy={sendet || undefined} aria-disabled={sendet || undefined}
+                        aria-describedby="gkc-pruef-satz" data-fiaon="kapital-c-einreichen">
+                        <span>{sendet ? PT.knopfSendet : KAPITAL_C_ANFRAGE_KNOPF}</span>{!sendet && <Zeichen art="pfeil" groesse={18} />}
+                      </button>
+                      {zeigeFehlt && fehltPruefung.length > 0 && (
+                        <div className="gaf-fehlt" role="alert">
+                          <b>{WORTE.fehltTitel}</b>
+                          <ul>{fehltPruefung.map((f) => <li key={f.id}><a href={`#${f.id}`} onClick={(e) => { e.preventDefault(); springen(f.id); }}>{f.text}</a></li>)}</ul>
+                        </div>
+                      )}
+                    </>
+                  ) : (
+                    <>
+                      <button type="button" className="gaf-knopf-annehmen gkc-knopf-pruefung" disabled aria-describedby="gkc-gesperrt">{KAPITAL_C_ANFRAGE_KNOPF}</button>
+                      <p className="gaf-gesperrt" id="gkc-gesperrt">{PA.einreichenGesperrt || PT.gesperrt}</p>
+                      {AG?.fehlen && !sicht.vorschauLeitung && <button type="button" className="gkc-link gkc-link-links" onClick={() => springen("gkc-angaben", false)}>{AG.texte.titel}</button>}
+                    </>
                   )}
-                  <p className="gaf-unterknopf">{F && ft === false && A.unterKnopfOhne ? A.unterKnopfOhne : A.unterKnopf}</p>
                 </div>
-              ) : (
-                <div className="gaf-knopf-block">
-                  <button type="button" className="gaf-knopf-annehmen" disabled aria-describedby="gkc-gesperrt">{A.knopf}</button>
-                  <p className="gaf-gesperrt" id="gkc-gesperrt">{sicht.vorschauLeitung ? (mitPruefung ? WORTE_PRUEF.vorschauKnopf : WORTE.vorschauKnopf) : (sicht.gesperrtGrund || A.gesperrt)}</p>
-                  {AG?.fehlen && !sicht.vorschauLeitung && <button type="button" className="gkc-link gkc-link-links" onClick={() => springen("gkc-angaben", false)}>{AG.texte.titel}</button>}
+              </div>
+            </div>
+          </section>
+        )}
+
+        {/* 11 — E-550 eingereicht: die Eingangsansicht. Die übrige Seite bleibt lesbar; Angaben, Rahmen und Namen sind gesperrt. */}
+        {eingereicht && PA?.eingang && (
+          <section className="gaf-abschnitt gaf-abschnitt-annahme gkc-abschnitt-eingang" id="annahme" aria-label={PA.eingang.titel}>
+            <div className="gaf-rahmen gaf-rahmen-schmal">
+              <div className="gaf-kopf gkc-eingang-kopf" id="gkc-eingang" tabIndex={-1}>
+                <h2 className="gaf-h2 gkc-fertig-titel">{PA.eingang.titel}</h2>
+                <p className="gaf-sub">{PA.eingang.text}</p>
+              </div>
+              <div className="gkc-fertig-karte" data-fiaon="kapital-c-anfrage-eingang">
+                <dl className="gkc-fertig-daten">{PA.eingang.daten.map((x) => <div key={x.label}><dt>{x.label}</dt><dd>{x.wert}</dd></div>)}</dl>
+                <div className="gkc-fertig-weiter">
+                  <h3 className="gaf-auge">{PA.eingang.schritteTitel}</h3>
+                  <ol className="gkc-fertig-schritte">{PA.eingang.schritte.map((x) => <li key={x.titel}><b>{x.titel}</b>{x.text}</li>)}</ol>
+                  <p className="gkc-fertig-fuss">{PA.eingang.hinweis}</p>
+                </div>
+              </div>
+              {AG && (
+                <div className="gkc-pruef-angaben gkc-eingang-angaben" id="gkc-angaben">
+                  <h3 className="gaf-h3 gkc-pruef-h3">{AG.texte.titel}</h3>
+                  <Angaben a={AG} gesperrt onNeu={setSichtNeu} />
                 </div>
               )}
             </div>
-          </div>
-        </section>
+          </section>
+        )}
+
+        {/* 11 — Auftrag erteilen (normal; E-550 Stufe 2 nach unserer Freigabe genauso: vorbelegt, Rahmen fest, Knopf „zahlungspflichtig“) */}
+        {!stufe1 && !eingereicht && (
+          <section className="gaf-abschnitt gaf-abschnitt-annahme" id="annahme" aria-label={A.titel}>
+            <div className="gaf-rahmen gaf-rahmen-schmal">
+              <Kopf titel={A.titel} sub={A.sub} auge={A.auge} />
+              <div className="gaf-annahme" data-fiaon="kapital-c-annahme">
+                {laufzeitFeld}
+
+                {namenFeld}
+
+                {ftFeld}
+
+                <div className="gaf-uebersicht">
+                  <h3 className="gaf-h3">{sicht.uebersicht.titel}</h3>
+                  <dl>{uebersicht.map((z) => <div key={z.label}><dt>{z.label}</dt><dd>{z.wert}</dd></div>)}</dl>
+                </div>
+
+                <div className={`gaf-annahme-feld gaf-haken gkc-haken${zeig("gkc-sofort") ? " fehlt" : ""}`} role="group">
+                  <label className={`gaf-haken-zeile${sofort ? " an" : ""}`} id="gkc-sofort">
+                    <input type="checkbox" checked={sofort} onChange={(e) => setSofort(e.target.checked)} required aria-invalid={(zeig("gkc-sofort") && !sofort) || undefined} aria-describedby="gkc-sofort-unter" />
+                    <span className="gaf-haken-kasten" aria-hidden="true"><Zeichen art="haken" groesse={14} /></span>
+                    <span><OhneTrennung text={A.sofort} /><small className="gkc-haken-unter" id="gkc-sofort-unter"><OhneTrennung text={A.sofortUnter} /></small></span>
+                  </label>
+                </div>
+
+                {/* Kein Haken „gelesen“ (Runde 2): Die Unterschrift bestätigt den Satz direkt darunter — die drei Wörter führen zum Text. */}
+                <UnterschriftFeld key={`sig-${rahmenAmAngebot ?? "fest"}`} t={A.unterschrift} fehlt={zeig("gaf-unterschrift")} gesperrt={gesperrt} onAenderung={setSig}
+                  zusatz={<p className="gkc-unterschrift-satz" id="gkc-gelesen">{A.gelesenVorsatz} „<GelesenSatz satz={A.gelesen} links={A.gelesenLinks} ziele={zumText} />“</p>} />
+
+                <input className="gaf-falle" tabIndex={-1} autoComplete="off" aria-hidden="true" value={falle} onChange={(e) => setFalle(e.target.value)} name="firma_webseite" />
+                {fehler && (
+                  <div className="gaf-fehler" role="alert" tabIndex={-1} ref={fehlerKasten}>
+                    <p>{fehler}</p>
+                    {geaendert && <button type="button" className="gaf-knopf-leise" onClick={onNeuLaden}>{WORTE.neuLaden}</button>}
+                  </div>
+                )}
+                {!gesperrt ? (
+                  <div className="gaf-knopf-block">
+                    <button type="button" className={`gaf-knopf-annehmen${sendet ? " sendet" : ""}`} onClick={absenden} aria-busy={sendet || undefined} aria-disabled={sendet || undefined} data-fiaon="kapital-c-annehmen">
+                      <span>{sendet ? A.knopfSendet : A.knopf}</span>{!sendet && <Zeichen art="pfeil" groesse={18} />}
+                    </button>
+                    {zeigeFehlt && fehlt.length > 0 && (
+                      <div className="gaf-fehlt" role="alert">
+                        <b>{WORTE.fehltTitel}</b>
+                        <ul>{fehlt.map((f) => <li key={f.id}><a href={`#${f.id}`} onClick={(e) => { e.preventDefault(); springen(f.id); }}>{f.text}</a></li>)}</ul>
+                      </div>
+                    )}
+                    <p className="gaf-unterknopf">{F && ft === false && A.unterKnopfOhne ? A.unterKnopfOhne : A.unterKnopf}</p>
+                  </div>
+                ) : (
+                  <div className="gaf-knopf-block">
+                    <button type="button" className="gaf-knopf-annehmen" disabled aria-describedby="gkc-gesperrt">{A.knopf}</button>
+                    <p className="gaf-gesperrt" id="gkc-gesperrt">{sicht.vorschauLeitung ? (mitPruefung ? WORTE_PRUEF.vorschauKnopf : WORTE.vorschauKnopf) : (sicht.gesperrtGrund || A.gesperrt)}</p>
+                    {AG?.fehlen && !sicht.vorschauLeitung && <button type="button" className="gkc-link gkc-link-links" onClick={() => springen("gkc-angaben", false)}>{AG.texte.titel}</button>}
+                  </div>
+                )}
+              </div>
+            </div>
+          </section>
+        )}
       </main>
 
       <footer className="gaf-fuss">
@@ -1414,6 +1661,46 @@ export function KapitalCFertig({ f }: { f: KapitalCFertigDaten }) {
           <p className="gaf-aufruf-hinweis">{ANGEBOT_AUFRUF_HINWEIS}</p>
           <p className="gaf-fuss-links"><a href="/impressum">{FERTIG_WORTE.impressum}</a> · <a href="/datenschutz">{FERTIG_WORTE.datenschutz}</a></p>
           <p className="gaf-fuss-ref">{FERTIG_WORTE.angebot} {f.ref}</p>
+        </div>
+      </footer>
+    </div>
+  );
+}
+
+// ═══════════════════════════════════════════════════════════════════════════
+// E-550 (Justin 07.12.2026): NACH DER ABLEHNUNG EINER ANFRAGE — der Link zeigt eine ruhige Seite im Rahmen der Angebotsseite
+// (Glasblau, Wortmarke, kein Website-Menü, kein „Erneut laden“): Titel und Satz vom Server (shared kapitalCAnfrageSchlussSicht,
+// eine Quelle mit KAPITAL_C_ANFRAGE.meldung.abgelehnt). Kein Vertrag, keine Kosten; die Adresse für Fragen als Verweis.
+// ═══════════════════════════════════════════════════════════════════════════
+export interface KapitalCSchlussDaten { ref: string; auge: string; titel: string; text: string }
+const SCHLUSS_MAIL = "support@fiaon.com";
+export function KapitalCSchluss({ s }: { s: KapitalCSchlussDaten }) {
+  useSeitenRahmen(WORTE.seitenTitel);
+  const teile = String(s.text ?? "").split(SCHLUSS_MAIL);
+  return (
+    <div className="gaf gab gak gkp gkc gkc-fertig gkc-schluss" data-fiaon="angebot-schluss" data-stand="abgelehnt">
+      <header className="gaf-leiste-oben">
+        <div className="gaf-rahmen gaf-leiste-oben-innen">
+          <MarkeGlobal hoehe={17} className="gaf-marke" />
+          <span className="gaf-leiste-ref"><span className="gkc-nb">{FERTIG_WORTE.angebot} {s.ref}</span></span>
+        </div>
+      </header>
+      <main className="gaf-inhalt">
+        <section className="gaf-abschnitt gkc-fertig-abschnitt gkc-schluss-abschnitt" aria-label={s.titel}>
+          <div className="gaf-rahmen gaf-rahmen-schmal">
+            <div className="gkc-fertig-karte gkc-schluss-karte">
+              <p className="gaf-auge">{s.auge}</p>
+              <h1 className="gaf-h2 gkc-fertig-titel gkc-schluss-titel">{s.titel}</h1>
+              <p className="gkc-schluss-text">{teile.map((t, i) => <Fragment key={i}>{i > 0 && <a href={`mailto:${SCHLUSS_MAIL}?subject=${encodeURIComponent(`${FERTIG_WORTE.angebot} ${s.ref}`)}`}>{SCHLUSS_MAIL}</a>}{t}</Fragment>)}</p>
+            </div>
+          </div>
+        </section>
+      </main>
+      <footer className="gaf-fuss">
+        <div className="gaf-rahmen">
+          <MarkeGlobal hoehe={16} className="gaf-marke" />
+          <p className="gaf-fuss-links"><a href="/impressum">{FERTIG_WORTE.impressum}</a> · <a href="/datenschutz">{FERTIG_WORTE.datenschutz}</a></p>
+          <p className="gaf-fuss-ref">{FERTIG_WORTE.angebot} {s.ref}</p>
         </div>
       </footer>
     </div>

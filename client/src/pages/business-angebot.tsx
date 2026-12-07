@@ -77,6 +77,8 @@ import type { KapitalKundenSicht } from "@shared/fiaon-global-angebot-kapital";
 const BusinessAngebotKapitalC = lazy(() => import("@/pages/business-angebot-kapital-c"));
 // E-432 (Runde 2): Nach der Annahme der Fassung C die ruhige Fertig-Ansicht im Rahmen der Angebotsseite — nicht die Website mit Menü.
 const KapitalCFertig = lazy(() => import("@/pages/business-angebot-kapital-c").then((m) => ({ default: m.KapitalCFertig })));
+// E-550: nach der Ablehnung einer Anfrage (Prüfung vor dem Auftrag) die ruhige Seite im Rahmen der Fassung C — nur mit code ANFRAGE_ABGELEHNT.
+const KapitalCSchluss = lazy(() => import("@/pages/business-angebot-kapital-c").then((m) => ({ default: m.KapitalCSchluss })));
 import type { KapitalCKundenSicht } from "@shared/fiaon-global-angebot-kapital-c";
 import { MarkeGlobal } from "@/components/angebot-firma/marke";
 
@@ -318,6 +320,8 @@ export default function BusinessAngebot() {
   const [fertig, setFertig] = useState<Fertig | null>(null);
   const [stand, setStand] = useState<"laedt" | "da" | "fehler">("laedt");
   const [fehler, setFehler] = useState("");
+  // E-550: Kapital-Angebot (Fassung C) nach der Prüfung abgelehnt — der Link zeigt die ruhige Seite statt „lässt sich nicht öffnen“.
+  const [schluss, setSchluss] = useState<import("@/pages/business-angebot-kapital-c").KapitalCSchlussDaten | null>(null);
   const [laedtNeu, setLaedtNeu] = useState(false);
   const [sendet, setSendet] = useState(false);
   const [antwortFehler, setAntwortFehler] = useState("");
@@ -343,6 +347,7 @@ export default function BusinessAngebot() {
       const r = await fetch(`/api/fiaon/global/angebot/${encodeURIComponent(token)}?${wahlQuery(b, tag, jb)}${geladen.current ? "&wahl=1" : ""}`, { signal: ab.signal, credentials: "include" });
       const j = await r.json().catch(() => null);
       if (nr !== anfrage.current) return;
+      if (!r.ok && j?.code === "ANFRAGE_ABGELEHNT" && j?.schluss?.titel) { setSchluss(j.schluss); setStand("fehler"); setFehler(String(j.error ?? "")); return; }
       if (!r.ok || !j?.ok) { setStand("fehler"); setFehler(j?.error || "Das Angebot ließ sich nicht laden. Bitte versuchen Sie es gleich noch einmal."); return; }
       geladen.current = true;
       // E-540: Auftrag mit Prüfvorbehalt eingereicht → die ruhige Eingangsansicht (KapitalCFertig mit privat.eingang), nie wieder das Formular.
@@ -404,6 +409,7 @@ export default function BusinessAngebot() {
   // Nachprüfung E-432 (27.10.2026): Der erste Eindruck nach dem Klick in der Mail ist ein ruhiger Ladebildschirm im Glasblau —
   // nicht die Website mit Menü und Navy-Fuß („Festpreis … Beauftragen“), der zu keinem persönlichen Angebot passt.
   if (stand === "laedt") return <AngebotLaedt />;
+  if (schluss) return <Suspense fallback={<AngebotLaedt />}><KapitalCSchluss s={schluss} /></Suspense>;
   if (stand === "fehler") {
     return (
       <Dunkel seite="business" titel={titel} beschreibung={beschreibung}>

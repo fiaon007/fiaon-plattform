@@ -86,7 +86,7 @@ import {
 // E-550 (Justin 07.12.2026): Prüfung vor dem Auftrag — die reinen Teile (Ablauf: ./fiaon-global-angebot-kapital-c-anfrage.ts).
 import {
   KAPITAL_C_ANFRAGE, kapitalCAnfrageAus, kapitalCAnfrageSichtErgaenzen, kapitalCAnfrageListe, kapitalCAnfrageAnnahmeSperre, kapitalCAnfrageVerloren,
-  kapitalCAnfrageMarkeImVerlauf, kapitalCAnfrageAenderSperre,
+  kapitalCAnfrageMarkeImVerlauf, kapitalCAnfrageAenderSperre, kapitalCAnfrageSchlussSicht,
 } from "@shared/fiaon-global-angebot-kapital-c-anfrage";
 
 function json<T>(v: unknown, leer: T): T {
@@ -793,6 +793,13 @@ export function kapitalCSchlussMeldung(z: AngebotZeile): string | null {
   if (satz) return satz;
   // E-550 (Justin 07.12.2026): nach der Ablehnung einer Anfrage (Prüfung vor dem Auftrag) der eigene ruhige Satz — sonst wie bisher.
   return kapitalCAnfrageAus(json<Record<string, unknown>>(z.schalter, {}))?.abgelehnt ? KAPITAL_C_ANFRAGE.meldung.abgelehnt : null;
+}
+/**
+ * E-550 (Etappe 2): Nach der Ablehnung einer Anfrage zeigt der Link eine ruhige Seite (Titel, Text) statt „lässt sich nicht öffnen“ —
+ * nur dann (GET /global/angebot/:token, 410 mit code ANFRAGE_ABGELEHNT); sonst null, und die Antwort bleibt wie bisher.
+ */
+export function kapitalCAnfrageSchluss(z: AngebotZeile): ReturnType<typeof kapitalCAnfrageSchlussSicht> | null {
+  return kapitalCSchlussMeldung(z) === KAPITAL_C_ANFRAGE.meldung.abgelehnt ? kapitalCAnfrageSchlussSicht(String(z.angebot_ref)) : null;
 }
 
 // ═══════════════════════════════════════════════════════════════════════════

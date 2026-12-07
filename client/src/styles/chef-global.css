@@ -167,3 +167,18 @@
 /* E-508 (12.11.2026): Sprung aus der Global-Lage auf EIN Angebot (?angebot=<Nummer>) — die Karte ist kurz markiert. */
 .cg-angebot { scroll-margin-top: 96px; }
 .cg-angebot.cg-angebot-ziel { box-shadow: 0 0 0 2px rgba(40, 141, 250, .75), 0 0 0 8px rgba(40, 141, 250, .14); transition: box-shadow .4s; }
+
+/* E-550 (07.12.2026): Prüfung vor dem Auftrag — Auswahl und Angaben des Kunden als ruhige Zeilen (zwei Spalten, am Handy eine),
+   der Text an den Kunden zum Kopieren steht in einem Feld, das sich beim Antippen ganz markiert. */
+.cg-anfrage .cm-klartext { max-width: 90ch; }
+.cg-anfrage-zwei { margin-top: 2px; }
+.cg-anfrage-daten { margin: 4px 0 0; display: grid; }
+.cg-anfrage-daten > div { display: grid; grid-template-columns: minmax(0, .85fr) minmax(0, 1.45fr); gap: 3px 12px; padding: 6px 0; border-top: 1px solid rgba(148, 163, 184, .14); font-size: 12.5px; line-height: 1.45; }
+.cg-anfrage-daten > div:first-child { border-top: 0; }
+.cg-anfrage-daten dt { color: rgba(148, 163, 184, .95); }
+.cg-anfrage-daten dd { margin: 0; color: #e2e8f0; overflow-wrap: anywhere; }
+.cg-anfrage-kopie textarea { min-height: 190px; font-size: 13px; }
+@media (max-width: 640px) {
+  .cg-anfrage-daten > div { grid-template-columns: minmax(0, 1fr); gap: 2px; }
+  .cb .cg-anfrage .cg-knopf { min-height: 44px; padding: 10px 14px; }
+}

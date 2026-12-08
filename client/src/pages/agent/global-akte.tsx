@@ -155,12 +155,13 @@ function AkteInnen() {
   // Hintergrund gar nicht läuft.
   const fokusFolgt = useRef(false);
   const reiterTaste = (e: KeyboardEvent<HTMLDivElement>) => {
-    const i = REITER.findIndex(([k]) => k === reiter);
-    const ziel = e.key === "ArrowRight" ? (i + 1) % REITER.length : e.key === "ArrowLeft" ? (i + REITER.length - 1) % REITER.length : e.key === "Home" ? 0 : e.key === "End" ? REITER.length - 1 : -1;
+    const liste = akte?.eingeschraenkt ? REITER.filter(([k]) => k !== "unterschriften") : REITER;
+    const i = liste.findIndex(([k]) => k === reiter);
+    const ziel = e.key === "ArrowRight" ? (i + 1) % liste.length : e.key === "ArrowLeft" ? (i + liste.length - 1) % liste.length : e.key === "Home" ? 0 : e.key === "End" ? liste.length - 1 : -1;
     if (ziel < 0) return;
     e.preventDefault();
     fokusFolgt.current = true;
-    setReiter(REITER[ziel][0]);
+    setReiter(liste[ziel][0]);
   };
   useEffect(() => {
     if (!fokusFolgt.current) return;
@@ -199,6 +200,9 @@ function AkteInnen() {
   }
 
   const werk: Werk = { akte, tun, laeuft, heute, frisch: () => void laden(true) };
+  // E-554 Nachbesserung: In der beschränkten Sicht (Back Office, Gründungs-Weg) gibt es den Reiter „Unterschriften“ nicht —
+  // dort unterschreibt FIAON (Statement of Organizer); das bleibt bei der zuständigen Person und der Leitung.
+  const reiterListe = akte.eingeschraenkt ? REITER.filter(([k]) => k !== "unterschriften") : REITER;
   const offeneUnterlagen = akte.unterlagen.filter((u) => !u.vorhanden).length;
   const offeneFristen = akte.fristen.filter((f) => !f.erledigt).length;
   const marke: Record<Reiter, string> = {
@@ -212,7 +216,7 @@ function AkteInnen() {
       <div className="gl-spalten">
         <section className="gl-glas gl-arbeit" aria-label="Arbeit am Auftrag">
           <div className="gl-reiter" role="tablist" aria-label="Bereiche der Akte" onKeyDown={reiterTaste}>
-            {REITER.map(([k, t]) => (
+            {reiterListe.map(([k, t]) => (
               <button key={k} type="button" role="tab" id={`gl-reiter-${k}`} className="gl-chip" data-reiter={k}
                       aria-selected={reiter === k} aria-controls={`gl-panel-${k}`} tabIndex={reiter === k ? 0 : -1}
                       onClick={() => setReiter(k)}>{t}{marke[k] && <em>{marke[k]}</em>}</button>
@@ -236,7 +240,7 @@ function AkteInnen() {
             <DokumenteAbschnitt {...werk} basis={basis} />
           </div>
           <div className="gl-panel" role="tabpanel" id="gl-panel-unterschriften" aria-labelledby="gl-reiter-unterschriften" hidden={reiter !== "unterschriften"}>
-            {reiter === "unterschriften" && <GlobalFormulare basis={`/api/fiaon${basis}`} ton="hell" onGeaendert={() => void laden(true)} />}
+            {reiter === "unterschriften" && !akte.eingeschraenkt && <GlobalFormulare basis={`/api/fiaon${basis}`} ton="hell" onGeaendert={() => void laden(true)} />}
           </div>
           <div className="gl-panel" role="tabpanel" id="gl-panel-verlauf" aria-labelledby="gl-reiter-verlauf" hidden={reiter !== "verlauf"}>
             <VerlaufAbschnitt {...werk} />
@@ -281,7 +285,7 @@ function Kopf({ akte, tun, laeuft }: Werk) {
       </div>
       <div className="gl-akte-unter">
         <b>{akte.paketName}</b>
-        <span>{akte.betragCents != null ? `${euroText(akte.betragCents)} einmalig` : "Preis laut Rechnung"}</span>
+        {!akte.eingeschraenkt && <span>{akte.betragCents != null ? `${euroText(akte.betragCents)} einmalig` : "Preis laut Rechnung"}</span>}
         <span>{[akte.firma.ort, LAND_NAME[akte.firma.land] ?? akte.firma.land].filter(Boolean).join(" · ")}</span>
         <span className="gl-mono">{akte.ref}</span>
         {akte.zahlung.status === "offen" && akte.zahlung.zahlungsseite && <a className="gl-textknopf" href={akte.zahlung.zahlungsseite} target="_blank" rel="noopener noreferrer">Zahlungsseite des Kunden</a>}
@@ -294,11 +298,12 @@ function Kopf({ akte, tun, laeuft }: Werk) {
           ? <a className="pi-knopf still" href={`mailto:${k.email}`}>E-Mail</a>
           : <span className="pi-knopf still" aria-disabled="true" title="Im Auftrag steht keine E-Mail-Adresse.">E-Mail</span>}
         {/* 22.10.2026: die vollständige Akte als ZIP (Verträge, alle Rechnungen der Person, Vollmachten, Tresor, Verzeichnis). */}
-        <a className="pi-knopf still" href={`/api/fiaon/agent/global/auftraege/${encodeURIComponent(akte.ref)}/akte.zip`} data-fiaon="office-akte-zip">Akte als ZIP</a>
-        {akte.kundenLink
+        {/* E-554 Nachbesserung: ZIP, Kundenansicht und Zugang gibt es in der beschränkten Sicht (Back Office) nicht. */}
+        {!akte.eingeschraenkt && <a className="pi-knopf still" href={`/api/fiaon/agent/global/auftraege/${encodeURIComponent(akte.ref)}/akte.zip`} data-fiaon="office-akte-zip">Akte als ZIP</a>}
+        {!akte.eingeschraenkt && (akte.kundenLink
           ? <a className="pi-knopf still" href={akte.kundenLink} target="_blank" rel="noopener noreferrer">Kundenansicht öffnen</a>
-          : <span className="pi-knopf still" aria-disabled="true" title="Der Server hat keinen Link zur Kundenansicht mitgegeben.">Kundenansicht öffnen</span>}
-        <button type="button" className="pi-knopf still" disabled={laeuft === "zugang" || !k.email} onClick={() => void zugangSenden()}>{laeuft === "zugang" ? "Sende …" : "Zugang senden"}</button>
+          : <span className="pi-knopf still" aria-disabled="true" title="Der Server hat keinen Link zur Kundenansicht mitgegeben.">Kundenansicht öffnen</span>)}
+        {!akte.eingeschraenkt && <button type="button" className="pi-knopf still" disabled={laeuft === "zugang" || !k.email} onClick={() => void zugangSenden()}>{laeuft === "zugang" ? "Sende …" : "Zugang senden"}</button>}
       </div>
     </header>
   );
@@ -327,11 +332,13 @@ function EtappenAbschnitt({ akte, tun, laeuft }: Werk) {
     <div className="gl-ab gl-ab-etappe">
       <div className="gl-ab-kopf">
         <h2>Etappe</h2>
-        <button type="button" className="pi-knopf klein" disabled={zuEnde} onClick={() => oeffnen(Math.min(4, Math.max(1, akte.etappe + (akte.etappe >= 4 ? 0 : 1))))}>Etappe setzen</button>
+        {akte.eingeschraenkt
+          ? <span className="gl-leise">setzt die zuständige Person</span>
+          : <button type="button" className="pi-knopf klein" disabled={zuEnde} onClick={() => oeffnen(Math.min(4, Math.max(1, akte.etappe + (akte.etappe >= 4 ? 0 : 1))))}>Etappe setzen</button>}
       </div>
       <div className="gl-etappen">
         {akte.etappen.filter((e) => e.nr >= 1 && e.nr <= 4).map((e) => (
-          <button key={e.nr} type="button" className={`gl-etappe ${e.stand}${e.nr > reicht ? " ausser" : ""}`} disabled={zuEnde}
+          <button key={e.nr} type="button" className={`gl-etappe ${e.stand}${e.nr > reicht ? " ausser" : ""}`} disabled={zuEnde || akte.eingeschraenkt}
                   aria-label={`Etappe ${e.nr}: ${e.titel} — ${e.stand === "fertig" ? "abgeschlossen" : e.stand === "jetzt" ? "läuft" : "folgt"}. Klicken, um diese Etappe zu setzen.`}
                   onClick={() => oeffnen(e.nr)}>
             <small>Etappe {e.nr}</small>
@@ -432,7 +439,9 @@ function StichtagAbschnitt({ akte, tun, laeuft, heute }: Werk) {
         <h2>Stichtag für Gesellschaft und EIN</h2>
         {akte.stichtag && <span className={`pi-marke ${lage.ton === "rot" ? "dringend" : lage.ton === "warn" ? "warn" : "still"}`}>{tagText(akte.stichtag)}{lage.text ? ` · ${lage.text}` : ""}</span>}
       </div>
-      {!bezahlt ? (
+      {akte.eingeschraenkt ? (
+        <p className="gl-leise">{akte.stichtag ? "Den Stichtag ändert die zuständige Person." : "Noch keiner eingetragen — das macht die zuständige Person."}</p>
+      ) : !bezahlt ? (
         <p className="gl-leise">Der Stichtag wird im Startgespräch vereinbart — also nach dem Zahlungseingang. {akte.stichtag ? "" : "Noch ist keiner eingetragen."}</p>
       ) : (
         <>
@@ -466,7 +475,7 @@ function AngebotAbschnitt({ akte }: Werk) {
     <div className="gl-ab gl-ab-angebot">
       <div className="gl-ab-kopf"><h2>Individualangebot {a.ref}</h2></div>
       <ul className="gl-leise">
-        {a.teile.map((t) => <li key={t.nr}><b>{t.titel}</b> · {eur(t.betragCents)} · {t.stand}{t.rechnungsnummer ? ` · ${t.rechnungsnummer}` : ""}</li>)}
+        {a.teile.map((t) => <li key={t.nr}><b>{t.titel}</b>{t.betragCents != null ? ` · ${eur(t.betragCents)}` : ""} · {t.stand}{t.rechnungsnummer ? ` · ${t.rechnungsnummer}` : ""}</li>)}
       </ul>
       {/* E-273 (02.10.2026): Das Startgespräch bucht das System nach der Annahme — hier steht, wann und mit wem. */}
       {a.startgespraech && (
@@ -834,10 +843,11 @@ function Kontext({ akte, tun, laeuft }: Werk) {
           <div><dt>E-Mail</dt><dd>{k.email ? <a href={`mailto:${k.email}`}>{k.email}</a> : "—"}</dd></div>
           <div><dt>Telefon</dt><dd>
             {k.telefon ? <a href={telLink(k.telefon)}>{k.telefon}</a> : "—"}{" "}
-            <button type="button" className="gl-textknopf" aria-expanded={telAuf} onClick={() => { setTelAuf(!telAuf); setTelNeu(k.telefon || ""); }}>
+            {/* E-554 Nachbesserung: die Kontaktnummer des Kunden (nicht die US-Nummer) ändert nur die zuständige Person. */}
+            {!akte.eingeschraenkt && <button type="button" className="gl-textknopf" aria-expanded={telAuf} onClick={() => { setTelAuf(!telAuf); setTelNeu(k.telefon || ""); }}>
               {telAuf ? "Schließen" : k.telefon ? "Ändern" : "Eintragen"}
-            </button>
-            {telAuf && (
+            </button>}
+            {telAuf && !akte.eingeschraenkt && (
               <span className="gl-tel-feld" style={{ display: "flex", flexWrap: "wrap", gap: 6, marginTop: 6 }}>
                 <input type="tel" inputMode="tel" autoComplete="off" value={telNeu} placeholder="+49 171 1234567" aria-label="Telefonnummer des Kunden"
                        onChange={(e) => setTelNeu(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter") void telSpeichern(); }} />
@@ -862,7 +872,7 @@ function Kontext({ akte, tun, laeuft }: Werk) {
         </dl>
       </div>
 
-      <div className="gl-karte gl-karte-papiere">
+      {!akte.eingeschraenkt && <div className="gl-karte gl-karte-papiere">
         <h2>Vertrag und Rechnung</h2>
         <div className="gl-links">
           {akte.vertragUrl ? <a className="pi-knopf still klein" href={akte.vertragUrl} target="_blank" rel="noopener noreferrer">Vertrag (PDF)</a> : <span className="gl-leise">Kein Vertrag hinterlegt.</span>}
@@ -878,7 +888,7 @@ function Kontext({ akte, tun, laeuft }: Werk) {
               : " Wann die Rechnung für das zweite Jahr fällig wird, steht hier, sobald der Auftrag gestartet ist."}
           </p>
         )}
-      </div>
+      </div>}
 
       <div className="gl-karte gl-nicht">
         <h2>Was ich dem Kunden NICHT zusage</h2>
@@ -888,11 +898,11 @@ function Kontext({ akte, tun, laeuft }: Werk) {
         <details><summary>Wer was tut — FIAON und die Partner</summary><ul>{nicht.rollen.map((s, i) => <li key={i}>{s}</li>)}</ul></details>
       </div>
 
-      <div className="gl-karte gl-karte-abschluss">
+      {!akte.eingeschraenkt && <div className="gl-karte gl-karte-abschluss">
         <h2>Auftrag abschließen</h2>
         <p className="gl-leise">{akte.status === "abgeschlossen" ? "Dieser Auftrag ist abgeschlossen." : akte.status === "storniert" ? "Dieser Auftrag ist storniert." : kannAbschliessen ? "Wenn alles aus dem Paket geliefert ist: Stand „abgeschlossen“, Etappe 5. Dokumente und Kalender bleiben für den Kunden sichtbar." : "Abschließen kannst du einen Auftrag, der gestartet ist."}</p>
         <div className="gl-tun"><button type="button" className="pi-knopf still klein" disabled={!kannAbschliessen || laeuft === "abschluss"} onClick={() => setAbschluss({ text: etappeKundentext(5, akte.sprache) })}>Auftrag abschließen</button></div>
-      </div>
+      </div>}
 
       {abschluss && createPortal(
         <ConfirmDialog open danger title="Auftrag abschließen?" message={`${akte.firma.name} · ${akte.paketName}`}
@@ -924,6 +934,7 @@ function FahrplanAbschnitt({ basis, akte, frisch }: { basis: string; akte: Globa
     fetch(`/api/fiaon${basis}/stationen`, { credentials: "include", signal: ab.signal })
       .then(async (r) => { const j = await r.json().catch(() => null); if (!r.ok || !j?.ok) throw new Error(j?.error || `Fehler ${r.status}`); return j; })
       .then((j) => { if (!aus) setDaten({ schritte: j.schritte, gesellschaft: j.gesellschaft, gesellschaftPlus: j.gesellschaftPlus, kapital: j.kapital, kontaktVorschlag: j.kontaktVorschlag ?? null,
+        nurStationen: Array.isArray(j.nurStationen) ? j.nurStationen.map(String) : null,
         dokumente: (j.dokumente ?? []).map((d: any) => ({ ...d, name: d.titel, url: `/api/fiaon${basis}/dokument/${encodeURIComponent(d.id)}` })) }); })
       .catch((e) => { if (!aus) setFehler(e?.name === "AbortError" ? "Der Server antwortet gerade nicht." : String(e?.message || e)); })
       .finally(() => window.clearTimeout(uhr));

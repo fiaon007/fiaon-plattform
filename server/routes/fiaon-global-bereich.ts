@@ -16,7 +16,8 @@
 //     (E-053/E-155) oder Verwaltung ausgewiesen ist; alle anderen bekommen 403 —
 //     auch lesend (globalOfficeZugriff in fiaon-global-bereich-regeln.ts). Seit E-554 (08.12.2026) auch das
 //     Back Office (Einstellung global_backoffice_agent_ids) — in fremden Akten nur die Aktionen in
-//     BACKOFFICE_AKTIONEN (Stationen, Gründung, Dokumente, Fristen, Notiz, Telefon). Die
+//     BACKOFFICE_AKTIONEN (Stationen nur aus BACKOFFICE_STATIONEN_SCHREIBEN, Gründung, Dokumente, Fristen, Notiz),
+//     ohne Kundenlink, Vertrag/Rechnung und Beträge in der Akte (Nachbesserung 08.12.). Die
 //     Ansichts-Sitzung eines Vorgesetzten schreibt nie (nurLesenWand in routes.ts;
 //     hier zusätzlich geprüft, wie in fiaon-app-antraege.ts).
 //
@@ -46,7 +47,8 @@ import {
 } from "../lib/fiaon-global-bereich";
 import {
   GLOBAL_DATEI_MAX_BYTES, fensterDrossel, globalDateinameKopf, globalMimeAuslieferbar, globalOfficeRaumZugriff, globalOfficeAktenAlle, globalOfficeZugriff,
-  globalOfficeSiehtAlle, globalBackofficeSeite, globalAngeboteZugriff, type GlobalOfficeWer,
+  globalOfficeSiehtAlle, globalBackofficeSeite, globalAngeboteZugriff, globalBackofficeDarf, globalBackofficeDarfStation,
+  officeSichtBeschraenken, BACKOFFICE_STATIONEN_SCHREIBEN, type GlobalOfficeWer, type GlobalOfficeGrund,
 } from "../lib/fiaon-global-bereich-regeln";
 import { istBackoffice } from "../lib/fiaon-global-backoffice";
 
@@ -625,13 +627,16 @@ async function wer(req: AgentRequest): Promise<GlobalOfficeWer> {
  * Nummern dieselbe Antwort (403) — eine Antragsnummer lässt sich so nicht erfragen.
  * `aktion` (E-554): der Name der Handlung — entscheidet nur beim Back Office (BACKOFFICE_AKTIONEN).
  */
-async function office(req: AgentRequest, res: Response, schreibt: boolean, aktion: string): Promise<{ ref: string; agent: BereichAgent } | null> {
+type OfficeZugang = { ref: string; agent: BereichAgent; grund: GlobalOfficeGrund | "gruendung"; beschraenkt: boolean };
+async function office(req: AgentRequest, res: Response, schreibt: boolean, aktion: string): Promise<OfficeZugang | null> {
   const ref = String(req.params.ref || "").trim();
   const person = await wer(req);
   const zustaendig = ref ? await globalBereichZustaendig(ref) : undefined;
   const urteil = globalOfficeZugriff(person, zustaendig ?? null, aktion);
   // E-520 (17.11.2026): Wer den offenen Auftrag „Gründung bestellen“ zu dieser Akte hat, darf hinein — sonst könnte er nicht bestellen.
-  const gruendung = !urteil.erlaubt && !!req.agent?.id && !!ref
+  // E-554 Nachbesserung: aber nur für die Handgriffe der Erlaubnisliste (BACKOFFICE_AKTIONEN). Vorher öffnete der Gründungs-Weg
+  // ALLES (Etappe mit Kundenmail, Zugang, Kapital, ITIN/Kontonummer im Klartext, ZIP) — und das Back Office bekommt genau diese Aufträge.
+  const gruendung = !urteil.erlaubt && globalBackofficeDarf(aktion) && !!req.agent?.id && !!ref
     && await import("../lib/fiaon-global-gruendung-auftrag").then((g) => g.gruendungDarf(req.agent!.id, ref)).catch(() => false);
   if (!urteil.erlaubt && !gruendung) {
     res.status(403).json({ ok: false, error: urteil.grund === "backoffice"
@@ -641,8 +646,11 @@ async function office(req: AgentRequest, res: Response, schreibt: boolean, aktio
   }
   if (zustaendig === undefined) { res.status(404).json({ ok: false, error: "Diesen Auftrag gibt es nicht." }); return null; }
   if (schreibt && req.agent?.ansicht) { res.status(403).json({ ok: false, error: "In der Ansicht lässt sich nichts ändern." }); return null; }
-  return { ref, agent: { id: req.agent!.id, name: req.agent!.name } };
+  const grund: OfficeZugang["grund"] = urteil.erlaubt && urteil.grund ? urteil.grund : "gruendung";
+  // Beschränkt = in einer FREMDEN Akte nur mit der Erlaubnisliste (Back Office oder Gründungs-Weg).
+  return { ref, agent: { id: req.agent!.id, name: req.agent!.name }, grund, beschraenkt: grund === "backoffice" || grund === "gruendung" };
 }
+
 
 /** Die Standardform einer schreibenden Office-Route: Zugriff, Aktion, Antwort. */
 function aktion(name: string, tun: (ref: string, body: any, agent: BereichAgent, req: AgentRequest) => Promise<{ ok: true; [k: string]: unknown } | { ok: false; status: number; error: string }>) {
@@ -677,6 +685,15 @@ router.get("/agent/global/auftraege", requireAgent, async (req: AgentRequest, re
       const schon = new Set(zeilen.map((z) => String((z as any).ref)));
       const dazu = (await globalBereichListe({ agentId: req.agent!.id, alle: true })).filter((z) => gruendungRefs.includes(String((z as any).ref)) && !schon.has(String((z as any).ref)));
       zeilen = [...dazu, ...zeilen];
+    }
+    // E-554 Nachbesserung: Wer nicht Leitung ist, sieht bei FREMDEN Aufträgen (Back Office, Gründungs-Weg) keinen Betrag.
+    if (!globalOfficeSiehtAlle(person)) {
+      zeilen = zeilen.map((z) => {
+        const r = z as Record<string, any>;
+        if (Number(r.zustaendig?.id) === req.agent!.id) return r;
+        const { betragCents: _b, jahresbetreuungPreisCents: _j, ...rest } = r;
+        return { ...rest, ohneBetrag: true };
+      });
     }
     res.json({ ok: true, alle: urteil.alle, zeilen });
   } catch (err) {
@@ -742,7 +759,8 @@ router.get("/agent/global/auftraege/:ref", requireAgent, async (req: AgentReques
     const auftrag = await globalBereichOfficeSicht(z.ref);
     if (!auftrag) return res.status(404).json({ ok: false, error: "Diesen Auftrag gibt es nicht." });
     res.setHeader("Cache-Control", "private, no-store");
-    res.json({ ok: true, auftrag });
+    // E-554 Nachbesserung: Back Office und Gründungs-Weg ohne Kundenlink, Vertrag/Rechnung und Beträge.
+    res.json({ ok: true, auftrag: z.beschraenkt ? officeSichtBeschraenken(auftrag) : { ...auftrag, rechte: { eingeschraenkt: false } } });
   } catch (err) {
     console.error("[GLOBAL-BEREICH] office auftrag:", err);
     res.status(500).json({ ok: false, error: "Serverfehler" });
@@ -764,7 +782,10 @@ router.get("/agent/global/auftraege/:ref/stationen", requireAgent, async (req: A
     const sicht = await globalStationenSicht(z.ref);
     if (!sicht) return res.status(404).json({ ok: false, error: "Diesen Auftrag gibt es nicht." });
     res.setHeader("Cache-Control", "private, no-store");
-    res.json({ ok: true, ...sicht });
+    // E-554 Nachbesserung: Die beschränkte Sicht bekommt kein Kapital (Institut, Betrag) und erfährt, welche Stationen sie schreiben darf.
+    res.json(z.beschraenkt
+      ? { ok: true, ...sicht, kapital: [], nurStationen: [...BACKOFFICE_STATIONEN_SCHREIBEN] }
+      : { ok: true, ...sicht });
   } catch (err) {
     console.error("[GLOBAL-BEREICH] office stationen:", err);
     res.status(500).json({ ok: false, error: "Serverfehler" });
@@ -774,6 +795,10 @@ router.post("/agent/global/auftraege/:ref/station", requireAgent, async (req: Ag
   try {
     const z = await office(req, res, true, "station");
     if (!z) return;
+    // E-554 Nachbesserung: In einer fremden Akte nur die Stationen der Liste — nie Konto, ITIN, Karten, Kreditrahmen.
+    if (z.beschraenkt && !globalBackofficeDarfStation(req.body?.schluessel)) {
+      return res.status(403).json({ ok: false, error: "Diese Station pflegt die zuständige Person oder die Leitung — im Back Office geht es hier nicht." });
+    }
     const { globalStationSpeichern } = await import("../lib/fiaon-global-mandat");
     const erg = await globalStationSpeichern(z.ref, req.body ?? {}, z.agent);
     if (!erg.ok) return res.status(erg.status).json({ ok: false, error: erg.error, ...(typeof (erg as any).feld === "string" ? { feld: (erg as any).feld } : {}) });

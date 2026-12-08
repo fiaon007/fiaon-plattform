@@ -61,11 +61,19 @@ export interface GruendungLage {
   bestand: boolean;
   /** Status der Station „Gründung eingereicht“ (leer = noch nie angefasst). */
   stationStatus: string | null;
+  /**
+   * E-554 Nachbesserung: Der Auftrag ist bezahlt, aber noch NICHT gestartet (Privatauftrag in der Widerrufsfrist ohne Wunsch nach
+   * sofortigem Beginn, oder Wunsch-Starttag) — „bis dahin nichts beantragen und keine Gebühren auslösen“ (globalStartWartet).
+   */
+  startWartet?: boolean;
 }
 
-/** Steht für diesen Auftrag eine Bestellung an? Bezahlt, läuft, nicht Test, keine Übernahme, Station noch nicht erledigt. */
+/**
+ * Steht für diesen Auftrag eine Bestellung an? Bezahlt, läuft, nicht Test, keine Übernahme, Station noch nicht erledigt —
+ * und (E-554 Nachbesserung) der Start wartet nicht mehr: In der Widerrufsfrist wird nichts bestellt.
+ */
 export function gruendungFaellig(l: GruendungLage): boolean {
-  if (!l.bezahltAm || l.storniertAm || l.abgeschlossenAm || l.istTest || l.bestand) return false;
+  if (!l.bezahltAm || l.storniertAm || l.abgeschlossenAm || l.istTest || l.bestand || l.startWartet) return false;
   const s = String(l.status ?? "").toLowerCase();
   if (s === "storniert" || s === "abgeschlossen") return false;
   const st = String(l.stationStatus ?? "").toLowerCase();

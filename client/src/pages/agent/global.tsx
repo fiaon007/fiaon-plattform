@@ -139,7 +139,7 @@ function ListeInnen() {
       {zustand === "ok" && (
         <>
           <section className="gl-zahlen" aria-label="Überblick">
-            <div className="gl-zahl"><small>Offen, unbezahlt</small><b>{zahlen.offen}</b><span>{zahlen.offen ? `${euroText(zahlen.offenCents)} warten auf die Überweisung` : "keiner wartet auf Zahlung"}</span></div>
+            <div className="gl-zahl"><small>Offen, unbezahlt</small><b>{zahlen.offen}</b><span>{zahlen.offen ? (zeilen.some((z) => z.status === "offen" && z.betragCents == null) ? "warten auf die Überweisung" : `${euroText(zahlen.offenCents)} warten auf die Überweisung`) : "keiner wartet auf Zahlung"}</span></div>
             <div className={`gl-zahl${zahlen.bezahlt ? " achtung" : ""}`}><small>Bezahlt, nicht gestartet</small><b>{zahlen.bezahlt}</b><span>{zahlen.bezahlt ? "Geld ist da — Startgespräch führen" : "nichts liegt ohne Arbeit"}</span></div>
             <div className="gl-zahl"><small>In Arbeit</small><b>{zahlen.inArbeit}</b><span>gestartete Aufträge</span></div>
             <div className={`gl-zahl${zahlen.fristen30 ? " achtung" : ""}`}><small>Fristen in 30 Tagen</small><b>{zahlen.fristen30}</b><span>Aufträge mit fälliger oder überfälliger Frist</span></div>
@@ -190,7 +190,7 @@ function ListeInnen() {
                             <span className="gl-nur-leser">Paket: </span>
                             {/* „FIAON " steht schon über der Seite — in der schmalen Spalte zählt der Paketname. */}
                             <span className="hell" title={z.paketName}>{z.paketName.replace(/^FIAON\s+/i, "")}</span>
-                            <small>{euroText(z.betragCents)} einmalig</small>
+                            {z.betragCents != null && <small>{euroText(z.betragCents)} einmalig</small>}
                             {/* E-196: im Auftrag angekreuzt — die Rechnung fürs zweite Jahr kommt als Aufgabe. */}
                             {z.jahresbetreuung && <span className="pi-marke gut gl-jahr" title="Im Auftrag angekreuzt: Jahresbetreuung ab dem zweiten Jahr. Die Rechnung dafür kommt rund einen Monat vor dem ersten Jahrestag als Aufgabe.">{JAHRESBETREUUNG_MARKE}</span>}
                           </span>

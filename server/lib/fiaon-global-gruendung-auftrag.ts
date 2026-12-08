@@ -78,18 +78,36 @@ export async function gruendungEmpfaenger(lauf: typeof sqlPool = sqlPool): Promi
 interface Zeile {
   ref: string; status: string | null; bezahlt_am: Date | null; storniert_am: Date | null; abgeschlossen_am: Date | null; ist_test_am: Date | null;
   person_id: number | null; gesellschaft: unknown; angebot_id: number | null; parameter: unknown; schalter: unknown; station_status: string | null;
+  /** E-554 Nachbesserung: für globalStartWartet (Widerrufsfrist, Wunsch-Starttag) und den Übernahme-Merker. */
+  firma?: unknown; bestaetigungen?: unknown; unterschrieben_am?: Date | null;
+  /** Von startDazu() gesetzt: Starttag (JJJJ-MM-TT), solange der bezahlte Auftrag noch auf seinen Start wartet. */
+  start_ab?: string | null;
+}
+
+/**
+ * E-554 Nachbesserung: Wartet ein bezahlter, noch nicht gestarteter Auftrag auf seinen Start (Widerrufsfrist ohne Wunsch nach
+ * sofortigem Beginn, Wunsch-Starttag)? Dann trägt die Zeile `start_ab`. Dieselbe Regel wie der Startlauf (globalStartWartet).
+ */
+async function startDazu(zeilen: Zeile[], jetzt: Date = new Date()): Promise<Zeile[]> {
+  if (!zeilen.some((z) => String(z.status ?? "") === "bezahlt")) return zeilen;
+  const { globalStartWartet } = await import("./fiaon-global-auftrag");
+  return zeilen.map((z) => {
+    if (String(z.status ?? "") !== "bezahlt") return z;
+    const w = (() => { try { return globalStartWartet(z, jetzt); } catch { return null; } })();
+    return { ...z, start_ab: w?.startAb ?? null };
+  });
 }
 
 /** Alle echten, bezahlten, laufenden Global-Aufträge mit dem Stand der Station „Gründung eingereicht“. */
 async function kandidaten(nurRef: string | null = null): Promise<Zeile[]> {
-  return (await sqlPool`
+  return startDazu((await sqlPool`
     SELECT g.ref, g.status, g.bezahlt_am, g.storniert_am, g.abgeschlossen_am, g.ist_test_am, g.person_id, g.gesellschaft, g.angebot_id,
-           a.parameter, a.schalter,
+           g.firma, g.bestaetigungen, g.unterschrieben_am, a.parameter, a.schalter,
            (SELECT s.status FROM fiaon_global_schritte s WHERE s.ref = g.ref AND s.schluessel = ${GRUENDUNG_STATION} LIMIT 1) AS station_status
       FROM fiaon_global_auftraege g
       LEFT JOIN fiaon_global_angebote a ON a.id = g.angebot_id
      WHERE g.bezahlt_am IS NOT NULL AND (${nurRef}::text IS NULL OR g.ref = ${nurRef}::text)
-     ORDER BY g.bezahlt_am`) as unknown as Zeile[];
+     ORDER BY g.bezahlt_am`) as unknown as Zeile[]);
 }
 
 function lageAus(z: Zeile) {
@@ -97,11 +115,15 @@ function lageAus(z: Zeile) {
   const schalter = alsObjekt(z.schalter);
   const g = alsObjekt(z.gesellschaft);
   const llc = alsObjekt(schalter.llc);
+  // E-506: Übernahme einer bestehenden Gesellschaft — am Angebot (parameter.bestand) oder als Merker der Annahme (kapitalBestand).
+  const bestand = !!par.bestand || alsObjekt(z.bestaetigungen).kapitalBestand === true;
   return {
     faellig: gruendungFaellig({
       status: z.status, bezahltAm: z.bezahlt_am, storniertAm: z.storniert_am, abgeschlossenAm: z.abgeschlossen_am,
-      istTest: !!z.ist_test_am, bestand: !!par.bestand, stationStatus: z.station_status,
+      istTest: !!z.ist_test_am, bestand, stationStatus: z.station_status, startWartet: !!z.start_ab,
     }),
+    bestand,
+    startAb: z.start_ab ?? null,
     gesellschaft: String(g.name || llc.wunsch || "").trim(),
     bundesstaat: staatLang(g.bundesstaatName || par.bundesstaat || g.bundesstaat),
     fastTrack: schalter.fastTrack === true,
@@ -133,6 +155,9 @@ export async function gruendungWaechter(jetzt: Date = new Date()): Promise<Waech
     let empfaenger: GruendungAgent | null | undefined;
     for (const z of zeilen) {
       const l = lageAus(z);
+      // E-554 Nachbesserung: Der Start wartet (Widerrufsfrist, Wunsch-Starttag) — nichts anlegen, nichts schließen, nicht mahnen.
+      // Ab dem Starttag läuft der Auftrag hier ganz normal weiter.
+      if (l.startAb) continue;
       const t = await auftragZu(z.ref);
       if (!l.faellig) {
         // Die Sache ist erledigt (Station steht) oder entfallen (Storno, Abschluss): Auftrag zu, Ampel aus.
@@ -214,6 +239,10 @@ export async function gruendungRefsVon(agentId: number): Promise<string[]> {
 // ── DIE SICHT IM OFFICE ──────────────────────────────────────────────────────
 export interface GruendungSicht {
   faellig: boolean;
+  /** E-554 Nachbesserung: Übernahme einer bestehenden Gesellschaft — hier wird nichts gegründet. */
+  bestand: boolean;
+  /** E-554 Nachbesserung: bezahlt, aber der Start wartet bis zu diesem Tag (JJJJ-MM-TT) — bis dahin nichts bestellen. */
+  startAb: string | null;
   bezahltAm: string | null;
   fastTrack: boolean;
   gesellschaft: string;
@@ -243,7 +272,7 @@ export async function gruendungSicht(ref: string): Promise<GruendungSicht | null
   const t = await auftragZu(ref);
   const nummer = /Bestellnummer\s+([A-Z0-9]{5,14})/.exec(String(s?.intern ?? ""))?.[1] ?? null;
   return {
-    faellig: l.faellig, bezahltAm: z.bezahlt_am ? new Date(z.bezahlt_am).toISOString() : null, fastTrack: l.fastTrack,
+    faellig: l.faellig, bestand: l.bestand, startAb: l.startAb, bezahltAm: z.bezahlt_am ? new Date(z.bezahlt_am).toISOString() : null, fastTrack: l.fastTrack,
     gesellschaft: anleitung.werte.gesellschaft || l.gesellschaft, bundesstaat: anleitung.werte.bundesstaat,
     eingereichtAm: String(s?.status ?? "") === "erledigt" && s?.datum ? String(s.datum instanceof Date ? s.datum.toISOString().slice(0, 10) : s.datum).slice(0, 10) : null,
     bestellnummer: nummer,
@@ -254,13 +283,13 @@ export async function gruendungSicht(ref: string): Promise<GruendungSicht | null
 }
 
 async function kandidatenAuchUnbezahlt(ref: string): Promise<Zeile[]> {
-  return (await sqlPool`
+  return startDazu((await sqlPool`
     SELECT g.ref, g.status, g.bezahlt_am, g.storniert_am, g.abgeschlossen_am, g.ist_test_am, g.person_id, g.gesellschaft, g.angebot_id,
-           a.parameter, a.schalter,
+           g.firma, g.bestaetigungen, g.unterschrieben_am, a.parameter, a.schalter,
            (SELECT s.status FROM fiaon_global_schritte s WHERE s.ref = g.ref AND s.schluessel = ${GRUENDUNG_STATION} LIMIT 1) AS station_status
       FROM fiaon_global_auftraege g
       LEFT JOIN fiaon_global_angebote a ON a.id = g.angebot_id
-     WHERE g.ref = ${ref} LIMIT 1`) as unknown as Zeile[];
+     WHERE g.ref = ${ref} LIMIT 1`) as unknown as Zeile[]);
 }
 
 type Erg<T> = ({ ok: true } & T) | { ok: false; status: number; error: string };
@@ -277,6 +306,10 @@ export async function gruendungBestellt(ref: string, ein: { bestellnummer?: unkn
   if (!z) return { ok: false, status: 404, error: "Diesen Auftrag gibt es nicht." };
   if (!z.bezahlt_am) return { ok: false, status: 409, error: "Die Gründung ist noch nicht bezahlt — bestellt wird erst nach dem Zahlungseingang." };
   if (z.storniert_am || String(z.status ?? "") === "storniert") return { ok: false, status: 409, error: "Der Auftrag ist storniert." };
+  // E-554 Nachbesserung: zwei Riegel vor einer bezahlten Partner-Bestellung, die es nicht geben darf.
+  const lage = lageAus(z);
+  if (lage.bestand && String(z.station_status ?? "") !== "erledigt") return { ok: false, status: 409, error: "Hier wird eine bestehende Gesellschaft übernommen — es gibt nichts zu gründen. Bitte nichts beim Gründungspartner bestellen." };
+  if (lage.startAb) return { ok: false, status: 409, error: `Der Auftrag startet erst am ${tagText(`${lage.startAb}T12:00:00Z`)} — bis dahin nichts bestellen und keine Gebühren auslösen.` };
   const { globalArbeitsablaufHaken, globalStationSpeichern } = await import("./fiaon-global-mandat");
   const { berlinToday } = await import("./fiaon-time");
   if (String(z.station_status ?? "") !== "erledigt") {

@@ -139,20 +139,62 @@ export function globalOfficeAktenAlle(wer: GlobalOfficeWer): GlobalOfficeGrund |
  * server/routes/fiaon-global-bereich.ts). Eine Erlaubnisliste — eine neue Route ist für das Back Office zu, bis sie
  * hier steht. Nicht darin (bleibt bei der zuständigen Person und der Leitung): Etappe, Abschluss (mit Kundenmail),
  * Kapital, Stichtag, Zugang senden, ITIN und Kontonummer im Klartext, Akte als ZIP, Vertrag und Rechnung als PDF.
+ * Nachbesserung (Gegenprüfung 08.12.): auch NICHT „telefon“ — das ist die private Kontaktnummer des Kunden
+ * (fiaon_persons.primary_phone, Anrufzuordnung), nicht die US-Nummer. Die US-Nummer läuft über „station“ (adresse).
+ * Dieselbe Liste gilt für den Gründungs-Weg (E-520: wer den Auftrag „Gründung bestellen“ hat).
  */
 export const BACKOFFICE_AKTIONEN = [
   "lesen", "stationen", "station", "gruendung", "gruendung bestellt", "gruendung haken",
-  "naechster-schritt", "gesellschaft", "frist", "frist ändern", "frist löschen", "notiz", "telefon",
+  "naechster-schritt", "gesellschaft", "frist", "frist ändern", "frist löschen", "notiz",
   "dokument", "dokument lesen", "dokument entfernen", "scan",
 ] as const;
+/** Fehlt die Aktion, ist es für das Back Office ZU — eine Route ohne Namen öffnet nichts (Vorgabe zu, nicht offen). */
 export function globalBackofficeDarf(aktion: string | null | undefined): boolean {
-  return (BACKOFFICE_AKTIONEN as readonly string[]).includes(String(aktion ?? "lesen"));
+  if (aktion == null || String(aktion).trim() === "") return false;
+  return (BACKOFFICE_AKTIONEN as readonly string[]).includes(String(aktion));
+}
+
+/**
+ * E-554 Nachbesserung: Welche Stationen das Back Office (und der Gründungs-Weg) in einer FREMDEN Akte schreiben darf —
+ * die Erlaubnis gilt je Station, nicht je Route. Die Back-Office-Stationen (shared/fiaon-global-backoffice.ts) plus
+ * Operating Agreement und D-U-N-S. NICHT darin: „konto“ (Bankverbindung, die der Kunde im Portal abliest), „itin“,
+ * „karte_1“, „kartenleiter“, „kreditrahmen“ — die bleiben bei der zuständigen Person und der Leitung.
+ * (Die Liste steht hier ohne Import, damit diese Datei rein bleibt; scripts/pruef-e554-cockpit.ts hält sie gleich.)
+ */
+export const BACKOFFICE_STATIONEN_SCHREIBEN = [
+  "name", "articles", "eingetragen", "agent", "adresse", "ein", "vorgesellschaft", "operating_agreement", "duns",
+] as const;
+export function globalBackofficeDarfStation(schluessel: unknown): boolean {
+  return (BACKOFFICE_STATIONEN_SCHREIBEN as readonly string[]).includes(String(schluessel ?? ""));
+}
+
+/**
+ * E-554 Nachbesserung: Was eine BESCHRÄNKTE Sicht (Back Office, Gründungs-Weg) aus der Office-Sicht NICHT bekommt:
+ *  · kundenLink — ein frisches Kunden-Token (365 Tage): damit wäre man im Portal der Kunde selbst (ITIN/Konto im Klartext,
+ *    Vertrag, Rechnung, ZIP, Nachrichten unter seinem Namen, Konto-Einladung). Braucht das Back Office eine Kundensicht,
+ *    kommt eine eigene Nur-Lese-Vorschau unter /agent — nie ein Kunden-Token.
+ *  · vertragUrl/rechnungUrl — die Routen sind für diese Sicht ohnehin zu.
+ *  · Geld: Betrag, Verwendungszweck, Rechnungsnummer, Teilzahlung, Zahlungsseite, Beträge der Angebots-Teile.
+ * Dazu `rechte`: Die Akte blendet damit die Knöpfe aus, die hier ohnehin 403 gäben.
+ */
+export function officeSichtBeschraenken(auftrag: Record<string, any>): Record<string, any> {
+  const a: Record<string, any> = { ...auftrag };
+  delete a.kundenLink;
+  a.vertragUrl = null; a.rechnungUrl = null;
+  delete a.betragCents; delete a.verwendungszweck; delete a.rechnungsnummer;
+  delete a.jahresbetreuungPreisCents;
+  if (a.zahlung && typeof a.zahlung === "object") a.zahlung = { status: a.zahlung.status };
+  if (a.angebot && typeof a.angebot === "object" && Array.isArray(a.angebot.teile)) {
+    a.angebot = { ...a.angebot, teile: a.angebot.teile.map((t: any) => { const { betragCents: _b, rechnungsnummer: _r, rechnungUrl: _u, ...rest } = t ?? {}; return rest; }) };
+  }
+  a.rechte = { eingeschraenkt: true, darf: [...BACKOFFICE_AKTIONEN] };
+  return a;
 }
 
 /**
  * Darf diese Person an DIESEN Auftrag? Ohne angemeldeten Mitarbeiter nie — die
  * Routen hängen hinter requireAgent, und diese Regel verlässt sich nicht darauf.
- * `aktion` zählt nur für das Back Office (BACKOFFICE_AKTIONEN); fehlt sie, gilt „lesen“.
+ * `aktion` zählt nur für das Back Office (BACKOFFICE_AKTIONEN); fehlt sie, ist es für das Back Office zu.
  */
 export function globalOfficeZugriff(wer: GlobalOfficeWer, zustaendigAgentId: number | null | undefined, aktion?: string): { erlaubt: boolean; grund: GlobalOfficeGrund | null } {
   const id = Number(wer.agentId);

@@ -35,6 +35,11 @@ export interface StationenDaten {
   dokumente?: { id: number | string; art: string; name?: string; titel?: string; url: string; unterschrift?: { gefordert: boolean; unterschrieben: boolean; modus?: string } }[];
   /** E-424: der Kunde selbst als Kontaktperson — aus dem Auftrag vorbelegt. */
   kontaktVorschlag?: { name: string; email: string; telefon: string; adresse: string; rolle: string } | null;
+  /**
+   * E-554 Nachbesserung: Nur diese Stationen lassen sich öffnen und speichern (Back Office in einer fremden Akte). Die anderen
+   * stehen zum Lesen da — Konto, ITIN, Karten, Kreditrahmen pflegt die zuständige Person. null/fehlt = alle.
+   */
+  nurStationen?: string[] | null;
 }
 type Antwort = { ok: boolean; error?: string; feld?: string; meldung?: string; [k: string]: unknown };
 
@@ -123,7 +128,9 @@ export default function GlobalStationen({ basis, daten, onGespeichert, ton = "du
             <h4><span>{etappe}</span>{GLOBAL_ETAPPEN.find((e) => e.nr === etappe)?.de.titel}</h4>
             <div className="gst-liste">
               {liste.map((s, i) => (
-                <Station key={s.schluessel} s={s} i={i} basis={basis} daten={daten} offen={offen === s.schluessel}
+                <Station key={s.schluessel} s={s} i={i} basis={basis} daten={daten}
+                  gesperrt={!!daten.nurStationen && !daten.nurStationen.includes(String(s.schluessel))}
+                  offen={offen === s.schluessel && !(daten.nurStationen && !daten.nurStationen.includes(String(s.schluessel)))}
                   umschalten={() => setOffen(offen === s.schluessel ? null : s.schluessel)} onGespeichert={onGespeichert} />
               ))}
             </div>
@@ -134,8 +141,10 @@ export default function GlobalStationen({ basis, daten, onGespeichert, ton = "du
   );
 }
 
-function Station({ s, i, basis, daten, offen, umschalten, onGespeichert }: {
+function Station({ s, i, basis, daten, offen, umschalten, onGespeichert, gesperrt = false }: {
   s: T; i: number; basis: string; daten: StationenDaten; offen: boolean; umschalten: () => void; onGespeichert: () => void;
+  /** E-554 Nachbesserung: nur lesen — die Karte lässt sich nicht öffnen. */
+  gesperrt?: boolean;
 }) {
   const felder = GLOBAL_STATION_FELDER[s.schluessel] ?? [];
   const kapitalArt = GLOBAL_STATION_KAPITAL[s.schluessel];
@@ -261,16 +270,17 @@ function Station({ s, i, basis, daten, offen, umschalten, onGespeichert }: {
 
   return (
     <article className={`gst-karte st-${status}${offen ? " auf" : ""}${dirty ? " geaendert" : ""}`} style={{ ["--i" as any]: i }} data-station={s.schluessel}>
-      <button type="button" className="gst-karte-kopf" onClick={umschalten} aria-expanded={offen} aria-controls={`gst-${s.schluessel}`}>
+      <button type="button" className="gst-karte-kopf" onClick={gesperrt ? undefined : umschalten} aria-expanded={gesperrt ? undefined : offen} aria-controls={gesperrt ? undefined : `gst-${s.schluessel}`}
+              aria-disabled={gesperrt || undefined} title={gesperrt ? "Pflegt die zuständige Person." : undefined}>
         <span className="gst-punkt" aria-hidden="true">{status === "erledigt" ? <svg viewBox="0 0 16 16"><path d="M4 8.5l2.6 2.6L12 5.6" /></svg> : null}</span>
         <span className="gst-titel">
           <b>{s.titel}</b>
-          <small>{kurz.length ? kurz.join(" · ") : (felder.length || kapitalArt ? "Noch keine Werte" : (vorlage ? "Status und Datum" : ""))}{datumZeile ? <em> · {datumZeile}</em> : null}</small>
+          <small>{kurz.length ? kurz.join(" · ") : (felder.length || kapitalArt ? "Noch keine Werte" : (vorlage ? "Status und Datum" : ""))}{datumZeile ? <em> · {datumZeile}</em> : null}{gesperrt ? <em> · pflegt die zuständige Person</em> : null}</small>
         </span>
         <span className={`gst-pille ${STATUS_TON[status] ?? "leise"}`}>{stationStatusName(s.schluessel, status) ?? GLOBAL_SCHRITT_STATUS_TEXT[status]?.de ?? status}</span>
         {zustand === "speichert" && <span className="gst-zustand">speichert …</span>}
         {zustand === "gespeichert" && <span className="gst-zustand gut">gespeichert</span>}
-        <span className="gst-winkel" aria-hidden="true" />
+        {!gesperrt && <span className="gst-winkel" aria-hidden="true" />}
       </button>
 
       {offen && (

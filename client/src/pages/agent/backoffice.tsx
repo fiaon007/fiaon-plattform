@@ -28,11 +28,13 @@ interface Zeile {
   ref: string; firma: string; kunde: string; bezahltAm: string | null;
   stationen: Station[];
   naechsteStation: { k: string; s: string; titel: string } | null;
-  offenBeiUns: { k: string; titel: string }[];
+  offenBeiUns: { k: string; titel: string; nachhalten: boolean }[];
   naechsterSchritt: { text: string; bis?: string } | null;
   naechsteFrist: { titel: string; faelligAm: string } | null;
   meineAufgaben: { id: number; titel: string; faelligAm: string | null; link: string | null }[];
   gruendungOffen: boolean; wartetAufMich: boolean; aktenLink: string; gruendungLink: string;
+  /** E-554 Nachbesserung: Übernahme (nichts gründen) und „Start ab“ (Widerrufsfrist — noch nichts bestellen). */
+  uebernahme?: boolean; startAb?: string | null;
 }
 type Filter = "mich" | "alle";
 type Zustand = "laedt" | "ok" | "kein_zugriff" | "fehler";
@@ -55,6 +57,8 @@ function Innen() {
   const [filter, setFilter] = useState<Filter>("mich");
   const [suche, setSuche] = useState("");
   const [laedtNeu, setLaedtNeu] = useState(false);
+  // Die Namen der Stationen: auf Tipp (Handy hat kein Darüberfahren) — je Zeile auf- und zuklappbar.
+  const [namenAuf, setNamenAuf] = useState<string | null>(null);
 
   const laden = useCallback(async () => {
     setLaedtNeu(true);
@@ -81,7 +85,7 @@ function Innen() {
       <header className="gl-kopf">
         <span className="pi-pille">FIAON Global · Back Office</span>
         <h1>Alle laufenden Aufträge. <span className="pi-verlauf">Was heute auf dich wartet.</span></h1>
-        <p>Je Auftrag: Stand der Stationen, nächster Schritt und deine Aufgaben. Ein Klick öffnet die Akte oder die Gründungs-Bestellung.</p>
+        <p>Je Auftrag: Stationen, nächster Schritt, deine Aufgaben.</p>
       </header>
 
       {zustand === "laedt" && (
@@ -142,31 +146,36 @@ function Innen() {
                     <li key={z.ref} className={`bo-zeile${z.wartetAufMich ? " mich" : ""}`}>
                       <span className="bo-zelle">
                         <b>{z.firma}</b>
-                        <small>{z.kunde} · <span className="gl-mono">{z.ref}</span></small>
-                        <small>bezahlt am {tagText(z.bezahltAm)}</small>
+                        <small>{z.kunde} · <span className="gl-mono">{z.ref}</span>{z.bezahltAm ? ` · bezahlt ${tagText(z.bezahltAm)}` : ""}</small>
+                        {z.uebernahme && <small className="warn">Übernahme – nichts gründen</small>}
+                        {z.startAb && <small className="warn">Start ab {tagText(z.startAb)} – noch nichts bestellen</small>}
                       </span>
                       <span className="bo-zelle">
-                        <span className="bo-punkte" role="list" aria-label="Stand der Stationen">
+                        <button type="button" className="bo-punkte" aria-expanded={namenAuf === z.ref} aria-label="Stationen mit Namen zeigen"
+                                onClick={() => setNamenAuf(namenAuf === z.ref ? null : z.ref)}>
                           {z.stationen.map((s) => (
-                            <i key={s.k} role="listitem" className={`bo-punkt s-${s.s}${s.backoffice ? " bo" : ""}`}
-                               title={`${s.titel}: ${STAND_TEXT[s.s] ?? s.s}`} aria-label={`${s.titel}: ${STAND_TEXT[s.s] ?? s.s}`} />
+                            <i key={s.k} className={`bo-punkt s-${s.s}${s.backoffice ? " bo" : ""}`} title={`${s.titel}: ${STAND_TEXT[s.s] ?? s.s}`} />
                           ))}
-                        </span>
-                        <small>Als Nächstes: <span className="hell">{z.naechsteStation ? `${z.naechsteStation.titel} (${STAND_TEXT[z.naechsteStation.s] ?? z.naechsteStation.s})` : "alle Stationen erledigt"}</span></small>
-                        {z.offenBeiUns.length > 0 && <small className="warn">Bei uns offen: {z.offenBeiUns.map((o) => o.titel).join(", ")}</small>}
+                        </button>
+                        {namenAuf === z.ref && (
+                          <ul className="bo-namen">{z.stationen.map((s) => <li key={s.k}><i className={`bo-punkt s-${s.s}${s.backoffice ? " bo" : ""}`} aria-hidden="true" />{s.titel} · {STAND_TEXT[s.s] ?? s.s}</li>)}</ul>
+                        )}
+                        {z.offenBeiUns.length > 0
+                          ? <small className="warn">Bei uns: {z.offenBeiUns[0].titel}{z.offenBeiUns[0].nachhalten ? " (nachhalten)" : ""}{z.offenBeiUns.length > 1 ? ` +${z.offenBeiUns.length - 1}` : ""}</small>
+                          : z.naechsteStation && <small>Als Nächstes: <span className="hell">{z.naechsteStation.titel}</span></small>}
                       </span>
                       <span className="bo-zelle">
-                        <small>Nächster Schritt: <span className="hell">{z.naechsterSchritt?.text || "— keiner eingetragen"}</span>{z.naechsterSchritt?.bis ? ` · bis ${tagText(z.naechsterSchritt.bis)}` : ""}</small>
+                        {z.naechsterSchritt?.text && <small>Schritt: <span className="hell">{z.naechsterSchritt.text}</span>{z.naechsterSchritt.bis ? ` · bis ${tagText(z.naechsterSchritt.bis)}` : ""}</small>}
                         {z.naechsteFrist && <small>Frist: <span className="hell">{z.naechsteFrist.titel}</span> · {tagText(z.naechsteFrist.faelligAm)}{frist?.text ? ` · ${frist.text}` : ""}</small>}
-                        {z.meineAufgaben.length > 0 ? (
+                        {z.meineAufgaben.length > 0 && (
                           <ul className="bo-aufgaben" aria-label="Deine offenen Aufgaben">
-                            {z.meineAufgaben.slice(0, 4).map((a) => {
+                            {z.meineAufgaben.slice(0, 3).map((a) => {
                               const l = internerLink(a.link);
-                              return <li key={a.id}>{l ? <Link href={l}>{a.titel}</Link> : a.titel}{a.faelligAm ? ` · fällig ${tagText(a.faelligAm)}` : ""}</li>;
+                              return <li key={a.id}>{l ? <Link href={l}>{a.titel}</Link> : a.titel}{a.faelligAm ? ` · ${tagText(a.faelligAm)}` : ""}</li>;
                             })}
-                            {z.meineAufgaben.length > 4 && <li>… und {z.meineAufgaben.length - 4} weitere unter Tasks</li>}
+                            {z.meineAufgaben.length > 3 && <li>+{z.meineAufgaben.length - 3} unter Tasks</li>}
                           </ul>
-                        ) : <small>Keine Aufgabe bei dir.</small>}
+                        )}
                       </span>
                       <span className="bo-knoepfe">
                         <Link href={z.aktenLink} className="pi-knopf still klein">Akte</Link>

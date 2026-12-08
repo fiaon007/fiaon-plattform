@@ -14,7 +14,7 @@
 // Diese Datei ist REIN: keine Datenbank, kein Netz. Geprüft von scripts/pruef-e554-cockpit.ts.
 // Texte intern: du-Form, kurze Sätze.
 // ═══════════════════════════════════════════════════════════════════════════
-import { GLOBAL_FAHRPLAN_BEDARF } from "./fiaon-global-mandat";
+import { GLOBAL_FAHRPLAN, GLOBAL_FAHRPLAN_BEDARF } from "./fiaon-global-mandat";
 
 /** Einstellung (fiaon_settings.key): wer gehört zum Back Office? Wert: JSON-Liste, z. B. „[7, 9]“. */
 export const BACKOFFICE_SETTING = "global_backoffice_agent_ids";
@@ -46,24 +46,77 @@ export function backofficeIdsLesen(roh: unknown): number[] {
  */
 export const BACKOFFICE_STATIONEN = ["name", "articles", "eingetragen", "agent", "adresse", "ein", "vorgesellschaft"] as const;
 
-/** „Offen“ und „in Arbeit“ warten auf uns. „Beantragt“ wartet auf die Behörde, „erledigt“/„entfällt“ auf niemanden. */
-const WARTET_AUF_UNS = new Set(["offen", "in_arbeit"]);
+/** Ein Stand je Station: Schlüssel, Status und — wenn erledigt — der Tag (JJJJ-MM-TT). */
+export type BackofficeStand = { k: string; s: string; d?: string | null };
 
 /**
- * Welche Back-Office-Stationen warten bei dieser Akte auf uns? `stand` = angelegte Stationen ({k, s});
- * eine nie angelegte Station gilt als offen — außer „nur bei Bedarf“ (die gibt es erst, wenn sie angelegt ist).
+ * E-554 Nachbesserung (Gegenprüfung): „Gesellschaft eingetragen“ wartet nach der Bestellung auf den Bundesstaat, die EIN
+ * beantragt der Gründungspartner nach der Eintragung (der Brief kommt nach rund 6 bis 13 Wochen). Solange diese Stationen nur
+ * „offen“ stehen, liegt das NICHT beim Back Office — erst, wenn die übliche Zeit vorbei ist (dann: nachhalten).
+ * Tage ab dem Erledigt-Tag der Station davor: eingetragen ← articles (14 Tage), ein ← eingetragen (91 Tage = 13 Wochen).
  */
-export function backofficeOffen(stand: ReadonlyArray<{ k: string; s: string }>): string[] {
-  const je = new Map(stand.map((x) => [String(x.k), String(x.s || "offen")]));
+export const BACKOFFICE_NACHHALTEN: Readonly<Record<string, { nach: string; tage: number }>> = {
+  eingetragen: { nach: "articles", tage: 14 },
+  ein: { nach: "eingetragen", tage: 91 },
+};
+/** Bei einer Übernahme (E-506) wird nichts gegründet: Diese Stationen zählen dann nur, wenn jemand sie ausdrücklich „in Arbeit“ hat. */
+export const BACKOFFICE_NICHT_BEI_UEBERNAHME = ["name", "articles", "eingetragen", "agent"] as const;
+
+const tageZwischen = (von: string, bis: string): number | null => {
+  const a = Date.parse(`${String(von).slice(0, 10)}T12:00:00Z`), b = Date.parse(`${String(bis).slice(0, 10)}T12:00:00Z`);
+  return Number.isFinite(a) && Number.isFinite(b) ? Math.round((b - a) / 864e5) : null;
+};
+
+/**
+ * Welche Back-Office-Stationen warten bei dieser Akte auf uns? `stand` = angelegte Stationen ({k, s, d});
+ * eine nie angelegte Station gilt als offen — außer „nur bei Bedarf“ (die gibt es erst, wenn sie angelegt ist).
+ * „In Arbeit“ zählt immer (jemand hat es ausdrücklich in der Hand). „Offen“ zählt nicht bei Eintragung und EIN, solange die
+ * übliche Zeit läuft (BACKOFFICE_NACHHALTEN — ohne `heute` nie), und bei einer Übernahme nicht für Name/Gründung/Eintragung/Agent.
+ * „Beantragt“ wartet auf die Behörde, „erledigt“/„entfällt“ auf niemanden.
+ */
+export function backofficeOffen(stand: ReadonlyArray<BackofficeStand>, opts: { heute?: string; bestand?: boolean } = {}): string[] {
+  const je = new Map(stand.map((x) => [String(x.k), { s: String(x.s || "offen"), d: x.d ? String(x.d).slice(0, 10) : null }]));
   return BACKOFFICE_STATIONEN.filter((k) => {
     if (!je.has(k) && GLOBAL_FAHRPLAN_BEDARF.includes(k)) return false;
-    return WARTET_AUF_UNS.has(je.get(k) ?? "offen");
+    const st = je.get(k)?.s ?? "offen";
+    if (st === "in_arbeit") return true;
+    if (st !== "offen") return false;
+    if (opts.bestand && (BACKOFFICE_NICHT_BEI_UEBERNAHME as readonly string[]).includes(k)) return false;
+    const regel = BACKOFFICE_NACHHALTEN[k];
+    if (regel) {
+      const davor = je.get(regel.nach);
+      if (!opts.heute || davor?.s !== "erledigt" || !davor.d) return false;
+      const t = tageZwischen(davor.d, opts.heute);
+      return t != null && t > regel.tage;
+    }
+    return true;
   });
 }
 
-/** Filter „Wartet auf mich“: eine eigene offene Aufgabe zur Akte ODER eine Back-Office-Station, die auf uns wartet. */
-export function wartetAufMich(ein: { meineAufgaben: number; stand: ReadonlyArray<{ k: string; s: string }> }): boolean {
-  return Number(ein.meineAufgaben) > 0 || backofficeOffen(ein.stand).length > 0;
+/** Welche der offenen Stationen sind „nachhalten“ (die übliche Zeit ist vorbei)? Für die Marke in der Zeile. */
+export function backofficeNachhalten(offen: ReadonlyArray<string>, stand: ReadonlyArray<BackofficeStand>): string[] {
+  const je = new Map(stand.map((x) => [String(x.k), String(x.s || "offen")]));
+  return offen.filter((k) => !!BACKOFFICE_NACHHALTEN[k] && (je.get(k) ?? "offen") === "offen");
+}
+
+/**
+ * Filter „Wartet auf mich“: eine eigene offene Aufgabe zur Akte ODER eine Back-Office-Station, die auf uns wartet.
+ * Wartet der Start noch (Widerrufsfrist, Wunsch-Starttag), zählen die Stationen NICHT — dann wird nichts bestellt.
+ */
+export function wartetAufMich(ein: { meineAufgaben: number; stand: ReadonlyArray<BackofficeStand>; heute?: string; bestand?: boolean; startWartet?: boolean }): boolean {
+  if (Number(ein.meineAufgaben) > 0) return true;
+  if (ein.startWartet) return false;
+  return backofficeOffen(ein.stand, { heute: ein.heute, bestand: ein.bestand }).length > 0;
+}
+
+/**
+ * „Als Nächstes“ für die Back-Office-Zeile — dieselbe Reihenfolge wie die Chefbüro-Logik (naechsteStation), aber eine Station
+ * mit `nieAlsNaechstes` (ITIN: nur mit US-Steuergrund, E-538/E-544) wird übersprungen, solange sie nur „offen“ steht. So sagt
+ * die Zeile dasselbe wie das Kundenportal (globalJetztStation).
+ */
+export function ohneNieAlsNaechstes<S extends { schluessel: string; status?: string }>(schritte: ReadonlyArray<S>): S[] {
+  const nie = new Set(GLOBAL_FAHRPLAN.filter((v) => v.nieAlsNaechstes).map((v) => v.schluessel));
+  return schritte.filter((s) => !(nie.has(s.schluessel) && (s.status ?? "offen") === "offen"));
 }
 
 // ── (B) KONTAKT ZU EINEM ANGEBOT ─────────────────────────────────────────────
@@ -127,13 +180,13 @@ export function cockpitErgebnisAus(e: KontaktErgebnis): { weg: "anruf"; ergebnis
   return { weg: "notiz" };
 }
 
-/** Der Link zur Cockpit-Karte: mit Karte `?firma=`, sonst über die Person `?person=` (das Cockpit sucht dann selbst). */
-export function cockpitLink(ein: { firmaId?: number | null; personId?: number | null }): string | null {
+/**
+ * Der Link zur Cockpit-Karte — nur mit zugeordneter Karte. E-554 Nachbesserung: Vorher gab es ohne Karte `?person=`; das
+ * Cockpit sucht dort genau nach dieser person_id — und die Zuordnung hatte schon keine Karte gefunden. Der Link lief immer ins Leere.
+ */
+export function cockpitLink(ein: { firmaId?: number | null }): string | null {
   const f = Number(ein.firmaId);
-  if (Number.isInteger(f) && f > 0) return `/agent/firmen?firma=${f}`;
-  const p = Number(ein.personId);
-  if (Number.isInteger(p) && p > 0) return `/agent/firmen?person=${p}`;
-  return null;
+  return Number.isInteger(f) && f > 0 ? `/agent/firmen?firma=${f}` : null;
 }
 
 /**
@@ -163,6 +216,37 @@ export function karteZuordnen(
     if (k) return { firmaId: Number(k.id), ueber: "telefon" };
   }
   return null;
+}
+
+/**
+ * Die Zeile „was“ im Verlauf des Angebots — so, dass die Leitung im Chefbüro sieht, was beim Anruf war: bei „Rückruf“ der Tag
+ * in Worten (rueckrufSatz), sonst die Notiz gekürzt auf 140 Zeichen. `rueckrufText` = fertiger Satz von rueckrufSatz().
+ */
+export function kontaktWas(e: KontaktErgebnis, notiz: string, rueckrufText: string | null): string {
+  const n = String(notiz ?? "").replace(/\s+/g, " ").trim();
+  const kurz = n.length > 140 ? `${n.slice(0, 139)}…` : n;
+  const kopf = e === "rueckruf" && rueckrufText ? `Kontakt: ${rueckrufText}` : `Kontakt: ${KONTAKT_TEXT[e]}`;
+  return kurz ? `${kopf} – ${kurz}` : kopf;
+}
+
+/** Ist ein vereinbarter Rückruf („JJJJ-MM-TT“ oder „JJJJ-MM-TT HH:MM“) heute oder schon vorbei? Sonst null. */
+export function rueckrufLage(rueckrufUm: string | null | undefined, heute: string): "heute" | "ueberfaellig" | null {
+  const tag = /^\d{4}-\d{2}-\d{2}/.exec(String(rueckrufUm ?? ""))?.[0];
+  if (!tag || !/^\d{4}-\d{2}-\d{2}$/.test(String(heute))) return null;
+  return tag < heute ? "ueberfaellig" : tag === heute ? "heute" : null;
+}
+
+/**
+ * Reihenfolge der Liste (B): erst fällige Rückrufe (überfällig vor heute), dann die noch gültigen Angebote (Gültig-bis
+ * aufsteigend — was bald abläuft, zuerst), zuletzt die abgelaufenen (die zuletzt abgelaufenen zuerst). Vorher standen seit
+ * Wochen abgelaufene Angebote ganz oben.
+ */
+export function angeboteSortieren<Z extends { abgelaufen: boolean; gueltigBis: string | null; rueckruf: "heute" | "ueberfaellig" | null; id: number }>(zeilen: ReadonlyArray<Z>): Z[] {
+  const rang = (z: Z) => (z.rueckruf === "ueberfaellig" ? 0 : z.rueckruf === "heute" ? 1 : z.abgelaufen ? 3 : 2);
+  const tag = (z: Z) => String(z.gueltigBis ?? "9999-12-31");
+  return [...zeilen].sort((a, b) => rang(a) - rang(b)
+    || (rang(a) === 3 ? tag(b).localeCompare(tag(a)) : tag(a).localeCompare(tag(b)))
+    || b.id - a.id);
 }
 
 /** Die Art eines Angebots aus seiner Fassung (wie die Liste im Chefbüro). */

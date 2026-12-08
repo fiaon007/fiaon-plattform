@@ -17,9 +17,9 @@ Jede Änderung am System bekommt hier einen Eintrag im selben Commit:
   Ohne Beträge, ohne E-Mail und Telefon des Kunden.
 - **Rechte:** Wer zum Back Office gehört, steht in der Einstellung `global_backoffice_agent_ids` (fiaon_settings, JSON-Liste) —
   nie im Code. Die Einstellung setzt ein späterer Plattform-Lauf. Das Back Office sieht alle Global-Akten und darf dort nur eine
-  feste Liste von Handgriffen (Stationen, Gründung, Dokumente, Fristen, Notiz, Telefon, Gesellschaft, nächster Schritt).
-  Etappe, Abschluss, Kapital, Stichtag, Zugang senden, ITIN/Kontonummer im Klartext, ZIP, Vertrag und Rechnung bleiben bei der
-  zuständigen Person und der Leitung. Die Leitung sieht alles wie bisher.
+  feste Liste von Handgriffen (Stationen, Gründung, Dokumente, Fristen, Notiz, Gesellschaft, nächster Schritt).
+  Etappe, Abschluss, Kapital, Stichtag, Zugang senden, Kontakt-Telefon, ITIN/Kontonummer im Klartext, ZIP, Vertrag und Rechnung
+  bleiben bei der zuständigen Person und der Leitung. Die Leitung sieht alles wie bisher.
 - **(B) „Offene Angebote“** (`/agent/global-angebote`, Link oben auf `/agent/global`): jedes offene Angebot ohne Akte (ohne
   Kooperationen) mit Telefon, E-Mail, gültig bis (abgelaufene mit Marke), letztem Ergebnis und Link zur Cockpit-Karte. Ergebnis-Knopf:
   erreicht · nicht erreicht · Rückruf vereinbart (Tag + Uhrzeit) · sonstiges, mit Notiz. Gespeichert als interner Verlauf am Angebot.
@@ -27,7 +27,27 @@ Jede Änderung am System bekommt hier einen Eintrag im selben Commit:
   denselben Weg wie der Ergebnis-Knopf im Cockpit (Anruf bzw. Notiz) — mit der Pflicht-Notiz bei Business-Leads. Sehen dürfen das
   die Leitung und wer FIAON Global führt.
 - **Chefbüro:** Der Verlauf eines Angebots zeigt weiter die letzten 12 Vertragsereignisse, Kontakt-Ergebnisse kommen dazu (höchstens 4)
-  und verdrängen nichts. In „Global-Kunden“ springt jeder Angebots-Link direkt zu seinem Angebot (vorher nur bei „eingereicht“).
+  und verdrängen nichts (auch bei Firmen-Angeboten: 15 + 4). In „Global-Kunden“ und „Global-Mandate“ springt jeder Angebots-Link
+  direkt zu seinem Angebot (vorher nur bei „eingereicht“).
+- **Nachbesserung nach der Gegenprüfung (08.12.2026):**
+  - *Kein Kunden-Token für das Back Office:* Die Akte gibt der beschränkten Sicht (Back Office, Gründungs-Weg E-520) keinen
+    Kundenlink mehr — damit wäre man im Portal der Kunde selbst gewesen. Dazu ohne Vertrag/Rechnung und ohne Beträge
+    (`officeSichtBeschraenken`); die Akte blendet gesperrte Knöpfe und den Reiter „Unterschriften“ aus. Die Liste „Global“
+    zeigt bei fremden Aufträgen keinen Betrag.
+  - *Gründungs-Weg nur für die Erlaubnisliste:* Wer den Auftrag „Gründung bestellen“ hat, durfte vorher JEDE Aktion der Akte.
+  - *Stationen je Station:* In fremden Akten nur `BACKOFFICE_STATIONEN_SCHREIBEN` (Name, Gründung, Eintragung, Agent,
+    US-Adresse/Telefon, EIN, frühere Gesellschaft, Operating Agreement, D-U-N-S) — nie Konto, ITIN, Karten, Kreditrahmen.
+    „telefon“ (private Kontaktnummer, Anrufzuordnung) ist aus der Liste. Ohne Aktionsname ist für das Back Office alles zu.
+  - *Keine zweite Gründung:* Übernahmen (E-506) und Aufträge, deren Start noch wartet (Widerrufsfrist, Wunsch-Starttag),
+    zeigen keinen Knopf „Gründung bestellen“; der Reiter sagt „nichts gründen“ bzw. „Start ab …“, die Bestellnummer wird dann
+    abgewiesen, und der Gründungs-Wächter legt in der Widerrufsfrist keinen Auftrag an (`gruendungFaellig` + `startWartet`).
+  - *„Wartet auf mich“ genauer:* Eintragung und EIN zählen erst, wenn sie zu lange dauern (14 Tage / 13 Wochen, „nachhalten“);
+    „Als Nächstes“ überspringt die ITIN wie das Kundenportal. Zeilen knapper, Stationsnamen per Tipp (Handy).
+  - *Angebote:* Das Kontakt-Ergebnis fasst `updated_at` nicht mehr an (optimistische Sperre der Kunden-Annahme). Ein Rückruf ohne
+    Cockpit-Karte wird eine Aufgabe unter Tasks; fällige Rückrufe stehen oben, dann die gültigen Angebote, abgelaufene zuletzt.
+    Der tote Link „Im Cockpit suchen“ ist weg. Der Chef-Verlauf zeigt Notiz und Rückruf in Worten.
+  - *Neuigkeit:* nur noch für die offenen Angebote, nicht „wichtig“. Den Raum „Back Office“ kündigt erst der Plattform-Lauf an,
+    der die Einstellung setzt. Prüfstand ohne echte Namen (Sperrwörter aus einer lokalen Datei).
 - **Wo:** `shared/fiaon-global-backoffice.ts` (neu, rein), `server/lib/fiaon-global-backoffice.ts` (neu),
   `server/lib/fiaon-global-bereich-regeln.ts`, `server/routes/fiaon-global-bereich.ts`, `server/routes/fiaon-firmen.ts`
   (`firmaAnrufSpeichern`, `firmaNotizSpeichern` — Verhalten gleich), `client/src/pages/agent/backoffice.tsx`,

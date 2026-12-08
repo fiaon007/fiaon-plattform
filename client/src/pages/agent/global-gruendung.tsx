@@ -23,6 +23,8 @@ import { GRUENDUNG_HAKEN, gruendungBestellnummer, type GruendungSchrittSicht } f
 
 interface Sicht {
   faellig: boolean; bezahltAm: string | null; fastTrack: boolean; gesellschaft: string; bundesstaat: string;
+  /** E-554 Nachbesserung: Übernahme (nichts zu gründen) und „Start ab“ (Widerrufsfrist) — dann nichts bestellen. */
+  bestand?: boolean; startAb?: string | null;
   eingereichtAm: string | null; bestellnummer: string | null;
   auftrag: { id: number; offen: boolean; bei: string | null } | null;
   schritte: GruendungSchrittSicht[]; fehlend: string[];
@@ -90,6 +92,8 @@ export default function GlobalGruendung({ basis, sichtbar, onStand, frisch }: {
   if (!sicht) return <div className="gl-ab"><h2>Gründung bestellen</h2><p className="gl-leise">Lade die Anleitung …</p></div>;
 
   const fertig = !!sicht.eingereichtAm;
+  // E-554 Nachbesserung: Bei einer Übernahme oder solange der Start wartet, gibt es nichts zu bestellen — kein „heute bestellen“, kein Beleg-Feld.
+  const nichtBestellen = !fertig && (!!sicht.bestand || !!sicht.startAb);
   return (
     <div className="gl-ab gl-gr" data-fiaon="global-gruendung">
       <h2>Gründung bestellen</h2>
@@ -98,6 +102,12 @@ export default function GlobalGruendung({ basis, sichtbar, onStand, frisch }: {
       {fertig ? (
         <p className="gl-gr-stand gruen"><Check size={15} aria-hidden="true" />
           <span>Bestellt und eingereicht am {tag(sicht.eingereichtAm)}{sicht.bestellnummer ? ` · Bestellnummer ${sicht.bestellnummer}` : ""}. Hier ist nichts mehr zu tun.</span></p>
+      ) : sicht.bestand ? (
+        <p className="gl-gr-stand"><AlertTriangle size={15} aria-hidden="true" />
+          <span><b>Übernahme einer bestehenden Gesellschaft — nichts gründen.</b> Bitte nichts beim Gründungspartner bestellen.</span></p>
+      ) : sicht.startAb ? (
+        <p className="gl-gr-stand"><Info size={15} aria-hidden="true" />
+          <span><b>Start ab {tag(sicht.startAb)} — noch nichts bestellen.</b> Bis dahin keine Gebühren auslösen; danach bekommst du den Auftrag von selbst.</span></p>
       ) : !sicht.bezahltAm ? (
         <p className="gl-gr-stand"><Info size={15} aria-hidden="true" />
           <span>Noch nicht bezahlt. Bestellt wird erst nach dem Zahlungseingang — dann bekommst du den Auftrag von selbst.</span></p>
@@ -107,7 +117,7 @@ export default function GlobalGruendung({ basis, sichtbar, onStand, frisch }: {
             {sicht.fastTrack ? " Fast-Track ist gebucht: Diese Bestellung hat Vorrang." : ""}</span></p>
       )}
 
-      {!fertig && sicht.fehlend.length > 0 && (
+      {!fertig && !nichtBestellen && sicht.fehlend.length > 0 && (
         <ul className="gl-wand" role="status">
           <li><b>Es fehlt noch etwas für die Bestellung:</b></li>
           {sicht.fehlend.map((k) => <li key={k}>{ABLAUF_LEERSTELLE[k] ?? k}</li>)}
@@ -168,7 +178,7 @@ export default function GlobalGruendung({ basis, sichtbar, onStand, frisch }: {
       </ol>
 
       {/* ── Der Beleg: ohne Bestellnummer ist der Auftrag nicht erledigt ─────── */}
-      {!fertig && sicht.bezahltAm && (
+      {!fertig && !nichtBestellen && sicht.bezahltAm && (
         <div className="gl-gr-beleg">
           <h3>Fertig? Dann die Bestellnummer eintragen</h3>
           <p className="gl-leise">Sie steht in der Bestätigung des Registered Agent (Mail und im Konto unter „Orders“). Mit der Nummer ist dein Auftrag erledigt, und der Kunde sieht „Gründung eingereicht“ in seinem Portal.</p>

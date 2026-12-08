@@ -2015,8 +2015,8 @@ export const RUNDGANG_GLOBAL: RundgangSchritt[] = [
     // E-554 (08.12.2026) mitgezogen.
     ziel: ".gl-angebote-link",
     titel: "Offene Angebote.",
-    text: "Der Knopf oben führt zu allen Kunden mit offenem Angebot, aber noch ohne Auftrag. Dort trägst du nach jedem Anruf ein: "
-      + "erreicht, nicht erreicht, Rückruf vereinbart oder sonstiges.",
+    text: "Wenn du FIAON Global führst: Der Knopf oben führt zu allen Kunden mit offenem Angebot, aber noch ohne Auftrag. Dort trägst "
+      + "du nach jedem Anruf ein: erreicht, nicht erreicht, Rückruf vereinbart oder sonstiges.",
   },
 ];
 
@@ -2027,29 +2027,30 @@ export const RUNDGANG_BACKOFFICE: RundgangSchritt[] = [
     text: "Jeder Kunde, der bezahlt hat, steht hier mit seinem Stand. Du bestellst beim Gründungspartner (Gründung, Post, "
       + "Agent-Wechsel, Löschung), richtest die US-Telefonnummer ein und pflegst das Kundenportal: Stationen und Dokumente. "
       + "Diese Seite sehen das Back Office und die Leitung.",
-    tipp: "Beträge und Kontaktdaten stehen bewusst nicht hier, sondern in der Akte. Hier geht es nur um den nächsten Handgriff.",
+    tipp: "Beträge stehen hier nie, Kontaktdaten nur in der Akte. Hier geht es um den nächsten Handgriff.",
   },
   {
     ziel: ".bo-filterleiste",
     titel: "„Wartet auf mich“ ist dein Startpunkt.",
-    text: "Hier steht ein Auftrag, wenn du eine offene Aufgabe dazu hast oder wenn eine Back-Office-Station offen oder in Arbeit ist: "
-      + "Name, Gründung eingereicht, eingetragen, Registered Agent, US-Adresse und Telefon, EIN, Löschung einer früheren Gesellschaft. "
-      + "„Beantragt“ zählt nicht — da wartet die Behörde. „Alle“ zeigt jeden laufenden Auftrag.",
+    text: "Hier steht ein Auftrag, wenn du eine Aufgabe dazu hast oder eine Back-Office-Station auf dich wartet: Name, Gründung, "
+      + "Registered Agent, US-Adresse und Telefon, Löschung einer früheren Gesellschaft. Eintragung und EIN erst, wenn sie zu lange "
+      + "dauern (14 Tage bzw. 13 Wochen) — dann steht „nachhalten“. „Beantragt“ zählt nie, da wartet die Behörde.",
+    tipp: "Steht „Start ab …“ oder „Übernahme – nichts gründen“, bestellst du nichts. „Alle“ zeigt jeden laufenden Auftrag.",
   },
   {
     ziel: ".bo-tafel",
     titel: "Eine Zeile je Auftrag.",
     text: "Links Firma, Kunde und Zahltag. In der Mitte die Stationen als Punkte: grün erledigt, lila beantragt, blau in Arbeit, gelb "
-      + "umrandet eine offene Station für dich. Fahr mit der Maus darüber, dann steht der Name da. Rechts der nächste Schritt, die "
-      + "nächste Frist und deine Aufgaben.",
+      + "umrandet offen für dich. Tipp auf die Punkte, dann stehen die Namen da. Rechts Schritt, Frist und deine Aufgaben.",
     tipp: "Fang oben an. Die Liste stellt zuerst, was auf dich wartet, dann den Auftrag, der am längsten bezahlt ist.",
   },
   {
     titel: "Zwei Knöpfe je Zeile.",
-    text: "„Akte“ öffnet den Auftrag: Stationen setzen, Dokumente in den Tresor legen, Fristen, Notiz, Telefon. „Gründung bestellen“ "
+    text: "„Akte“ öffnet den Auftrag: Stationen setzen (die US-Nummer an der Station „US-Adresse und Telefonnummer“), Dokumente in den "
+      + "Tresor legen, Fristen, Notiz. „Gründung bestellen“ "
       + "öffnet die Bestell-Anleitung mit jedem Wert zum Kopieren. Fertig ist die Bestellung mit der Bestellnummer — dann steht "
       + "„Gründung eingereicht“, und der Kunde sieht es im Portal.",
-    tipp: "Etappe, Abschluss, Kapital und Stichtag bleiben bei der zuständigen Person und der Leitung. Brauchst du dort etwas, sag kurz Bescheid.",
+    tipp: "Etappe, Abschluss, Kapital, Stichtag, Konto, ITIN und Karten bleiben bei der zuständigen Person und der Leitung. Brauchst du dort etwas, sag kurz Bescheid.",
   },
 ];
 
@@ -2070,7 +2071,8 @@ export const RUNDGANG_GLOBAL_ANGEBOTE: RundgangSchritt[] = [
   {
     titel: "Mit der Cockpit-Karte verbunden.",
     text: "Gehört das Angebot zu einer Karte im Raum Firmen, landet dein Ergebnis auch dort — als Anruf, genau wie mit dem Knopf im Cockpit. "
-      + "Bei einem Business-Lead braucht „erreicht“ dann zwei, drei Sätze (mindestens 40 Zeichen). Fehlt etwas, sagt dir die Seite es am Feld.",
+      + "Bei „Sonstiges“ als Notiz. Bei einem Business-Lead brauchen „erreicht“ und „Rückruf“ zwei, drei Sätze (mindestens 40 Zeichen). "
+      + "Ohne Karte kommt ein Rückruf als Aufgabe unter Tasks. Fällige Rückrufe stehen oben.",
   },
 ];
 

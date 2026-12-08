@@ -44,6 +44,7 @@ import {
 } from "./fiaon-global-angebot";
 import { globalAkteLesen, globalBestellungLesen, globalVerlauf, globalEinstellungen, globalMeinAuftragUrl, ustIdNormalisieren } from "./fiaon-global-auftrag";
 import { globalOfficeAuftragPfad } from "@shared/fiaon-global-wege";
+import { verlaufFuerChef } from "@shared/fiaon-global-backoffice";
 import { dachNummer } from "@shared/fiaon-dach-telefon";
 import { BUERGIN_VORGABE, type AngebotBuergin } from "@shared/fiaon-global-angebot";
 import {
@@ -1649,7 +1650,7 @@ export function firmaListenEintrag(z: AngebotZeile, teile: any[], ext: { fr: Fir
     knoepfe,
     nacharbeitFehler: z.nacharbeit_fehler ?? null,
     zurueckgezogenAm: z.zurueckgezogen_am ? new Date(z.zurueckgezogen_am).toISOString() : null, zurueckgezogenGrund: z.zurueckgezogen_grund ?? null,
-    verlauf: json<any[]>(z.verlauf, []).slice(-15),
+    verlauf: verlaufFuerChef(json<any[]>(z.verlauf, []), 15, 4), // E-554: Kontakt-Ergebnisse verdrängen keine Vertragsereignisse
     aufrufe: ext.aufrufe ?? null,
     startgespraech: ext.startgespraech ?? null,
     landName: FIRMA_LAND_NAME[d.kunde.firma.land] ?? d.kunde.firma.land,

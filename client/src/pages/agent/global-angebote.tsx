@@ -32,6 +32,8 @@ interface Zeile {
   kunde: string; firma: string | null; email: string | null; telefon: string | null;
   gueltigBis: string | null; abgelaufen: boolean;
   letztesErgebnis: { am: string; ergebnis: KontaktErgebnis | null; text: string; wer: string; notiz: string | null; rueckrufUm: string | null } | null;
+  /** E-554 Nachbesserung: der vereinbarte Rückruf ist heute oder vorbei — die Zeile steht oben. */
+  rueckruf?: "heute" | "ueberfaellig" | null;
   firmaId: number | null; cockpitLink: string | null;
 }
 type Zustand = "laedt" | "ok" | "kein_zugriff" | "fehler";
@@ -43,7 +45,7 @@ function tagKurz(iso: string): string {
   if (Number.isNaN(d.getTime())) return iso;
   return `${["So.", "Mo.", "Di.", "Mi.", "Do.", "Fr.", "Sa."][d.getUTCDay()]}, ${iso.slice(8, 10)}.${iso.slice(5, 7)}.`;
 }
-const sichererLink = (l: string | null): string | null => (l && /^\/agent\/firmen\?(firma|person)=\d+$/.test(l) ? l : null);
+const sichererLink = (l: string | null): string | null => (l && /^\/agent\/firmen\?firma=\d+$/.test(l) ? l : null);
 
 export default function AgentGlobalAngebotePage() { return <AgentShell><Innen /></AgentShell>; }
 
@@ -159,11 +161,12 @@ function Innen() {
                         <b>{z.firma && z.firma !== z.kunde ? `${z.kunde} · ${z.firma}` : z.kunde}</b>
                         <small>{ANGEBOT_ART_TEXT[z.art] ?? "Angebot"} · <span className="gl-mono">{z.angebotRef}</span></small>
                         <small>gültig bis <span className={z.abgelaufen ? "warn" : "hell"}>{tagText(z.gueltigBis)}</span>{z.abgelaufen ? " · abgelaufen" : ""}</small>
+                        {z.rueckruf && <span className={`pi-marke ${z.rueckruf === "ueberfaellig" ? "dringend" : "warn"}`} style={{ justifySelf: "start" }}>{z.rueckruf === "ueberfaellig" ? "Rückruf überfällig" : "Rückruf heute"}</span>}
                       </span>
                       <span className="bo-zelle bo-kontakt">
                         {z.telefon ? <a href={telLink(z.telefon)}>{z.telefon}</a> : <small>keine Telefonnummer</small>}
                         {z.email ? <a href={`mailto:${z.email}`}>{z.email}</a> : <small>keine E-Mail</small>}
-                        {karte ? <Link href={karte}>{z.firmaId ? "Zur Cockpit-Karte" : "Im Cockpit suchen"}</Link> : <small>keine Cockpit-Karte</small>}
+                        {karte ? <Link href={karte}>Zur Cockpit-Karte</Link> : <small>keine Cockpit-Karte</small>}
                       </span>
                       <span className="bo-zelle">
                         {le ? (
@@ -212,6 +215,9 @@ function Innen() {
                           </label>
                           {z.firmaId && (form.ergebnis === "erreicht" || form.ergebnis === "rueckruf") && (
                             <p className="bo-hinweis">Geht auch an die Cockpit-Karte. Ist sie ein Business-Lead, braucht es zwei, drei Sätze (mindestens 40 Zeichen).</p>
+                          )}
+                          {!z.firmaId && form.ergebnis === "rueckruf" && (
+                            <p className="bo-hinweis">Die Erinnerung kommt als Aufgabe unter Tasks — am Tag des Rückrufs.</p>
                           )}
                           {fehler && <p className="bo-fehler" role="alert">{fehler.text}</p>}
                           <div className="bo-reihe">

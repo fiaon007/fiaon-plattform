@@ -19,12 +19,13 @@ import { sqlPool } from "./db-pool";
 import { berlinToday } from "./fiaon-time";
 import { globalBereichListe } from "./fiaon-global-bereich";
 import {
-  BACKOFFICE_SETTING, BACKOFFICE_STATIONEN, angebotArt, angebotKontakt, backofficeIdsLesen, backofficeOffen, cockpitErgebnisAus,
-  cockpitLink, karteZuordnen, kontaktErgebnisLesen, telefonSchluessel, wartetAufMich, KONTAKT_TEXT, type KontaktErgebnis,
+  BACKOFFICE_SETTING, BACKOFFICE_STATIONEN, angebotArt, angebotKontakt, angeboteSortieren, backofficeIdsLesen, backofficeNachhalten, backofficeOffen,
+  cockpitErgebnisAus, cockpitLink, karteZuordnen, kontaktErgebnisLesen, kontaktWas, ohneNieAlsNaechstes, rueckrufLage, telefonSchluessel, wartetAufMich,
+  KONTAKT_TEXT, type BackofficeStand, type KontaktErgebnis,
 } from "../../shared/fiaon-global-backoffice";
 import { GLOBAL_FAHRPLAN, globalSchrittTitel } from "../../shared/fiaon-global-mandat";
 import { naechsteStation, zaehlendeStationen } from "../../shared/fiaon-global-als-naechstes";
-import { gruendungLink, GRUENDUNG_STATION } from "../../shared/fiaon-global-gruendung-auftrag";
+import { gruendungFaellig, gruendungLink, GRUENDUNG_STATION } from "../../shared/fiaon-global-gruendung-auftrag";
 import { globalOfficeAuftragPfad } from "../../shared/fiaon-global-wege";
 
 const iso = (d: unknown): string | null => {
@@ -75,11 +76,17 @@ export interface BackofficeZeile {
   bezahltAm: string | null;
   stationen: { k: string; s: string; titel: string; backoffice: boolean }[];
   naechsteStation: { k: string; s: string; titel: string } | null;
-  offenBeiUns: { k: string; titel: string }[];
+  /** nachhalten = „offen“, obwohl die übliche Zeit (Eintragung 14 Tage, EIN 13 Wochen) vorbei ist. */
+  offenBeiUns: { k: string; titel: string; nachhalten: boolean }[];
   naechsterSchritt: { text: string; bis?: string } | null;
   naechsteFrist: { titel: string; faelligAm: string } | null;
   meineAufgaben: { id: number; titel: string; faelligAm: string | null; link: string | null }[];
+  /** Steht eine Bestellung beim Gründungspartner an? Dieselbe Regel wie der Wächter (gruendungFaellig). */
   gruendungOffen: boolean;
+  /** E-506: bestehende Gesellschaft wird übernommen — nichts gründen. */
+  uebernahme: boolean;
+  /** Bezahlt, aber der Start wartet bis zu diesem Tag (Widerrufsfrist, Wunsch-Starttag) — bis dahin nichts bestellen. */
+  startAb: string | null;
   wartetAufMich: boolean;
   aktenLink: string;
   gruendungLink: string;
@@ -89,6 +96,8 @@ export interface BackofficeZeile {
  * Alle LAUFENDEN Global-Aufträge (bezahlt oder gestartet, ohne Test). Dazu in je EINER Abfrage: der Stand der
  * Stationen und die offenen Aufgaben dieser Person zu diesen Akten. Reihenfolge: „wartet auf mich“ zuerst, dann
  * der am längsten bezahlte.
+ * E-554 Nachbesserung: Übernahmen (nichts zu gründen) und Aufträge, deren Start noch wartet (Widerrufsfrist), bekommen
+ * keinen Knopf „Gründung bestellen“ — dieselbe Regel wie der Gründungs-Wächter (gruendungFaellig).
  */
 export async function backofficeListe(agentId: number): Promise<BackofficeZeile[]> {
   const alle = await globalBereichListe({ agentId, alle: true });
@@ -97,10 +106,16 @@ export async function backofficeListe(agentId: number): Promise<BackofficeZeile[
   const refs = laufend.map((z) => String(z.ref));
   const { ensureGlobalMandat } = await import("./fiaon-global-mandat");
   await ensureGlobalMandat().catch(() => {});
-  const [extra, stand, aufgaben] = await Promise.all([
-    sqlPool`SELECT ref, ist_test_am, ansprechpartner FROM fiaon_global_auftraege WHERE ref = ANY(${refs})`.catch(() => []) as Promise<any[]>,
+  const [extra, angebotPar, stand, aufgaben] = await Promise.all([
+    // Fehlt diese Abfrage, fiele der Test-Filter weg — dann lieber gar keine Liste (der Fehler geht an die Route).
+    sqlPool`SELECT ref, status, ist_test_am, ansprechpartner, firma, bestaetigungen, unterschrieben_am FROM fiaon_global_auftraege WHERE ref = ANY(${refs})` as unknown as Promise<any[]>,
+    // E-506: Übernahme — am Angebot (parameter.bestand, wie der Gründungs-Wächter). Darf scheitern (dann gilt der Merker kapitalBestand).
     sqlPool`
-      SELECT ref, COALESCE(json_agg(json_build_object('k', schluessel, 's', status)), '[]'::json) AS stand
+      SELECT g.ref, a.parameter FROM fiaon_global_auftraege g
+        JOIN fiaon_global_angebote a ON a.id = g.angebot_id OR a.auftrag_ref = g.ref
+       WHERE g.ref = ANY(${refs})`.catch(() => []) as Promise<any[]>,
+    sqlPool`
+      SELECT ref, COALESCE(json_agg(json_build_object('k', schluessel, 's', status, 'd', datum)), '[]'::json) AS stand
         FROM fiaon_global_schritte WHERE ref = ANY(${refs}) GROUP BY ref`.catch(() => []) as Promise<any[]>,
     sqlPool`
       SELECT id, ref, titel, faellig_am, link FROM fiaon_betreiber_todos
@@ -108,7 +123,10 @@ export async function backofficeListe(agentId: number): Promise<BackofficeZeile[
        ORDER BY faellig_am ASC NULLS LAST, id ASC`.catch(() => []) as Promise<any[]>,
   ]);
   const extraJe = new Map(extra.map((x) => [String(x.ref), x]));
-  const standJe = new Map(stand.map((x) => [String(x.ref), alsListe(x.stand).map((s: any) => ({ k: String(s?.k ?? ""), s: String(s?.s ?? "offen") }))]));
+  const bestandRefs = new Set(angebotPar.filter((x) => !!alsObjekt(x.parameter).bestand).map((x) => String(x.ref)));
+  const standJe = new Map(stand.map((x) => [String(x.ref), alsListe(x.stand).map((s: any): BackofficeStand => ({ k: String(s?.k ?? ""), s: String(s?.s ?? "offen"), d: isoTag(s?.d) }))]));
+  const heute = berlinToday();
+  const { globalStartWartet } = await import("./fiaon-global-auftrag");
   const aufgabenJe = new Map<string, BackofficeZeile["meineAufgaben"]>();
   for (const a of aufgaben) {
     const r = String(a.ref);
@@ -125,10 +143,14 @@ export async function backofficeListe(agentId: number): Promise<BackofficeZeile[
     const je = new Map(st.map((s) => [s.k, s.s]));
     // Angelegte Stationen tragen ein Änderungszeichen, fehlende gelten als offen (wie die Mandatsliste, E-455).
     const voll = GLOBAL_FAHRPLAN.map((v) => ({ schluessel: v.schluessel, status: je.get(v.schluessel) ?? "offen", geaendertAm: je.has(v.schluessel) ? "ja" : null }));
-    const naechste = naechsteStation(voll);
+    // Wie das Kundenportal: die ITIN (nur mit US-Steuergrund) ist nie „als Nächstes“, solange sie nur offen steht.
+    const naechste = naechsteStation(ohneNieAlsNaechstes(voll));
     const meine = aufgabenJe.get(ref) ?? [];
-    const offen = backofficeOffen(st);
-    const articles = je.get(GRUENDUNG_STATION) ?? "offen";
+    const bestand = bestandRefs.has(ref) || alsObjekt(x?.bestaetigungen).kapitalBestand === true;
+    const warten = String(x?.status ?? z.status) === "bezahlt" ? (() => { try { return globalStartWartet(x, new Date()); } catch { return null; } })() : null;
+    const startAb = warten?.startAb ?? null;
+    const offen = startAb ? [] : backofficeOffen(st, { heute, bestand });
+    const nachhalten = new Set(backofficeNachhalten(offen, st));
     const schritt = z.naechsterSchritt as { text: string; bis?: string } | undefined;
     const frist = z.naechsteFrist as { titel: string; faelligAm: string } | undefined;
     zeilen.push({
@@ -138,12 +160,18 @@ export async function backofficeListe(agentId: number): Promise<BackofficeZeile[
       bezahltAm: typeof z.bezahltAm === "string" ? z.bezahltAm : null,
       stationen: zaehlendeStationen(voll).map((s) => ({ k: s.schluessel, s: s.status, titel: globalSchrittTitel(s.schluessel, "de"), backoffice: bo.has(s.schluessel) })),
       naechsteStation: naechste ? { k: naechste.schluessel, s: naechste.status, titel: globalSchrittTitel(naechste.schluessel, "de") } : null,
-      offenBeiUns: offen.map((k) => ({ k, titel: globalSchrittTitel(k, "de") })),
+      offenBeiUns: offen.map((k) => ({ k, titel: globalSchrittTitel(k, "de"), nachhalten: nachhalten.has(k) })),
       naechsterSchritt: schritt?.text ? { text: schritt.text, ...(schritt.bis ? { bis: schritt.bis } : {}) } : null,
       naechsteFrist: frist?.titel ? { titel: frist.titel, faelligAm: frist.faelligAm } : null,
       meineAufgaben: meine,
-      gruendungOffen: articles === "offen" || articles === "in_arbeit",
-      wartetAufMich: wartetAufMich({ meineAufgaben: meine.length, stand: st }),
+      // Zusätzlich wie bisher nur bei „offen“/„in Arbeit“: „beantragt“ heißt eingereicht — dann nie ein zweites Mal bestellen.
+      gruendungOffen: ["offen", "in_arbeit"].includes(je.get(GRUENDUNG_STATION) ?? "offen") && gruendungFaellig({
+        status: String(x?.status ?? z.status), bezahltAm: typeof z.bezahltAm === "string" ? z.bezahltAm : "ja", storniertAm: null, abgeschlossenAm: null,
+        istTest: false, bestand, stationStatus: je.get(GRUENDUNG_STATION) ?? null, startWartet: !!startAb,
+      }),
+      uebernahme: bestand,
+      startAb,
+      wartetAufMich: wartetAufMich({ meineAufgaben: meine.length, stand: st, heute, bestand, startWartet: !!startAb }),
       aktenLink: globalOfficeAuftragPfad(ref),
       gruendungLink: gruendungLink(ref),
     });
@@ -181,8 +209,8 @@ async function angeboteLesen(nurId: number | null): Promise<any[]> {
      WHERE a.status = 'offen' AND a.auftrag_ref IS NULL AND a.fassung NOT LIKE 'IA-KOOP%'
        AND NOT EXISTS (SELECT 1 FROM fiaon_global_auftraege g WHERE g.angebot_id = a.id)
        AND (${nurId}::int IS NULL OR a.id = ${nurId}::int)
-     ORDER BY a.gueltig_bis ASC, a.created_at DESC
-     LIMIT 300`) as any[];
+     ORDER BY a.gueltig_bis DESC NULLS LAST, a.created_at DESC
+     LIMIT 300`) as any[]; // die 300 jüngsten — die Reihenfolge der Seite macht angeboteSortieren()
 }
 
 /** Kontakt einer Zeile: aus dem Angebot, ersatzweise aus der Person (nur Telefon und E-Mail). */
@@ -202,6 +230,8 @@ export interface AngebotOffenZeile {
   kunde: string; firma: string | null; email: string | null; telefon: string | null;
   gueltigBis: string | null; abgelaufen: boolean;
   letztesErgebnis: { am: string; ergebnis: KontaktErgebnis | null; text: string; wer: string; notiz: string | null; rueckrufUm: string | null } | null;
+  /** Der zuletzt vereinbarte Rückruf ist heute oder schon vorbei — die Zeile steht dann oben. */
+  rueckruf: "heute" | "ueberfaellig" | null;
   firmaId: number | null; cockpitLink: string | null;
 }
 
@@ -215,11 +245,12 @@ export async function angeboteOffen(): Promise<AngebotOffenZeile[]> {
   const tel9 = Array.from(new Set(kontakte.map((k) => telefonSchluessel(k.telefon)).filter((t): t is string => !!t)));
   const karten = await kartenKandidaten(pids, mails, tel9);
   const heute = berlinToday();
-  return rows.map((a, i) => {
+  return angeboteSortieren(rows.map((a, i): AngebotOffenZeile => {
     const k = kontakte[i];
     const personId = a.person_id != null ? Number(a.person_id) : null;
     const karte = karteZuordnen({ personId, email: k.email, telefon: k.telefon }, karten);
     const lk = alsObjekt(a.letzter_kontakt);
+    const rueckrufUm = lk.am && lk.ergebnis === "rueckruf" && lk.rueckrufUm ? String(lk.rueckrufUm) : null;
     return {
       id: Number(a.id), angebotRef: String(a.angebot_ref), art: angebotArt(a.fassung),
       kunde: k.name, firma: k.firma, email: k.email, telefon: k.telefon,
@@ -229,10 +260,11 @@ export async function angeboteOffen(): Promise<AngebotOffenZeile[]> {
         am: String(lk.am), ergebnis: kontaktErgebnisLesen(lk.ergebnis), text: String(lk.was ?? ""), wer: String(lk.wer ?? ""),
         notiz: lk.notiz ? String(lk.notiz) : null, rueckrufUm: lk.rueckrufUm ? String(lk.rueckrufUm) : null,
       } : null,
+      rueckruf: rueckrufLage(rueckrufUm, heute),
       firmaId: karte?.firmaId ?? null,
-      cockpitLink: cockpitLink({ firmaId: karte?.firmaId ?? null, personId }),
+      cockpitLink: cockpitLink({ firmaId: karte?.firmaId ?? null }),
     };
-  });
+  }));
 }
 
 type Erg<T> = ({ ok: true } & T) | { ok: false; status: number; error: string; feld?: string };
@@ -269,6 +301,9 @@ export async function angebotKontaktSpeichern(
   const karte = karteZuordnen({ personId, email: k.email, telefon: k.telefon },
     await kartenKandidaten(personId ? [personId] : [], k.email ? [k.email] : [], t9 ? [t9] : []));
 
+  const { rueckrufSatz } = await import("../../shared/fiaon-lead-takt");
+  const rueckrufText = rueckruf ? rueckrufSatz(rueckruf.tag, rueckruf.zeit) || null : null;
+
   if (karte) {
     const { firmaAnrufSpeichern, firmaNotizSpeichern } = await import("../routes/fiaon-firmen");
     const weg = cockpitErgebnisAus(e);
@@ -283,19 +318,40 @@ export async function angebotKontaktSpeichern(
 
   const rueckrufUm = rueckruf ? `${rueckruf.tag}${rueckruf.zeit ? ` ${rueckruf.zeit}` : ""}` : null;
   const eintrag = {
-    am: new Date().toISOString(), wer: agent.name, was: `Kontakt: ${KONTAKT_TEXT[e]}${rueckrufUm ? ` (${rueckrufUm})` : ""}`,
+    // E-554 Nachbesserung: „was“ trägt Notiz und Rückruf in Worten — die Chefbüro-Sichten zeigen nur „was“.
+    am: new Date().toISOString(), wer: agent.name, was: kontaktWas(e, notiz, rueckrufText),
     art: "kontakt", ergebnis: e, agentId: agent.id,
     ...(notiz ? { notiz } : {}), ...(rueckrufUm ? { rueckrufUm } : {}), ...(karte ? { firmaId: karte.firmaId } : {}),
   };
   // Mit RETURNING statt verlaufAngebot: Jene schluckt Fehler — hier soll die Seite wissen, ob es gespeichert ist.
+  // E-554 Nachbesserung: updated_at bleibt UNBERÜHRT. Diese Spalte ist die optimistische Sperre für alles, was der Kunde
+  // abschickt (Annahme, Kapital-Anfrage, Berichtigung: WHERE updated_at::text = gelesener Wert). Ein interner Vermerk ist
+  // keine Änderung am Vertragsinhalt — sonst bekäme ein Kunde, der gerade am Telefon unterschreibt, „Bitte neu laden“.
   const [z] = (await sqlPool`
     UPDATE fiaon_global_angebote
-       SET verlauf = COALESCE(verlauf, '[]'::jsonb) || ${sqlPool.json([eintrag] as any)}, updated_at = NOW()
+       SET verlauf = COALESCE(verlauf, '[]'::jsonb) || ${sqlPool.json([eintrag] as any)}
      WHERE id = ${id} AND status = 'offen'
      RETURNING id`) as any[];
   if (!z) return { ok: false, status: 409, error: "Das Angebot hat sich eben geändert — bitte neu laden." };
+
+  // E-554 Nachbesserung: Ein Rückruf OHNE Cockpit-Karte geht sonst verloren (keine Karte = keine Wiedervorlage). Dann eine
+  // Aufgabe für die Person, die ihn vereinbart hat — fällig am Rückruf-Tag, ein Schlüssel je Angebot und Tag (kein Doppel).
+  let aufgabe = false;
+  if (!karte && rueckruf) {
+    const { auftragFuerKunden } = await import("../routes/fiaon-betreiber-todo");
+    const a2 = await auftragFuerKunden({
+      personId, ref: null, faelligAm: rueckruf.tag, agentId: agent.id, vorrang: true,
+      titel: `Rückruf zum Angebot ${String(a.angebot_ref)}: ${k.name}`.slice(0, 160),
+      text: [rueckrufText, k.telefon ? `Telefon: ${k.telefon}` : "", notiz ? `Notiz: ${notiz}` : ""].filter(Boolean).join("\n"),
+      schluessel: `global-angebot-rueckruf:${id}:${rueckruf.tag}`, quelle: "global", bereich: "sonstiges",
+      link: "/agent/global-angebote", autorName: agent.name, anlageText: `Angelegt von ${agent.name}: Rückruf zum offenen Angebot vereinbart.`,
+    }).catch((err) => { console.error("[BACKOFFICE] Rückruf-Aufgabe:", String(err).slice(0, 160)); return null; });
+    aufgabe = !!a2?.id;
+  }
   return {
     ok: true, karte: !!karte,
-    meldung: karte ? `Gespeichert: ${KONTAKT_TEXT[e]} — am Angebot und an der Cockpit-Karte.` : `Gespeichert: ${KONTAKT_TEXT[e]} — am Angebot.`,
+    meldung: karte ? `Gespeichert: ${KONTAKT_TEXT[e]} — am Angebot und an der Cockpit-Karte.`
+      : aufgabe ? `Gespeichert: ${KONTAKT_TEXT[e]} — am Angebot. Die Erinnerung steht unter Tasks.`
+      : `Gespeichert: ${KONTAKT_TEXT[e]} — am Angebot.`,
   };
 }

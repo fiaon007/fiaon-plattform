@@ -44,7 +44,8 @@ export interface GlobalZeile {
   stichtag: string | null; naechsterSchritt: GlobalSchritt | null;
   offeneUnterlagen: number; naechsteFrist: GlobalFristKurz | null;
   zustaendig: { id: number; name: string } | null;
-  alterTage: number; bezahltAm: string | null; betragCents: number;
+  /** E-554: null = der Server nennt diesen Betrag bewusst nicht (fremder Auftrag im Back Office). */
+  alterTage: number; bezahltAm: string | null; betragCents: number | null;
   /** E-196: Jahresbetreuung ab dem zweiten Jahr im Auftrag angekreuzt. */
   jahresbetreuung: boolean;
 }
@@ -86,12 +87,17 @@ export interface GlobalAkte {
   ustId: string;
   notizen: GlobalNotiz[]; verlaufAlles: GlobalVerlaufZeile[];
   kundenLink: string | null;
+  /**
+   * E-554 Nachbesserung: true = beschränkte Sicht (Back Office oder Gründungs-Weg in einer fremden Akte). Der Server gibt dann
+   * keinen Kundenlink, keinen Vertrag/keine Rechnung und keine Beträge — die Akte blendet die gesperrten Knöpfe aus.
+   */
+  eingeschraenkt: boolean;
   /** 01.10.2026 (E-268): Auftrag aus einem Individualangebot — Teile, Frist, Bürgin (nur lesen; die Knöpfe hat die Leitung). */
   angebot: GlobalAngebotBlock | null;
 }
 export interface GlobalAngebotBlock {
   ref: string; fristBeginn: string | null; fristEnde: string | null; buergin: string; erstattungAusgeloest: boolean;
-  teile: { nr: number; titel: string; betragCents: number; stand: string; rechnungsnummer: string | null }[];
+  teile: { nr: number; titel: string; betragCents: number | null; stand: string; rechnungsnummer: string | null }[];
   /** E-271 (Kreditgarantie): „Kreditrahmen von … und drei Business-Kreditkarten“ und wann sie erfüllt war. */
   garantieZiel: string | null; garantieErfuelltAm: string | null;
   /** E-273 (02.10.2026): das vom System gebuchte Startgespräch — „Montag, 05.10.2026, 10:00 Uhr mit …“ oder der Satz, warum keins. */
@@ -189,7 +195,7 @@ export function zeileLesen(roh: unknown): GlobalZeile | null {
     naechsteFrist: fristTag && txt(frist.titel) ? { titel: txt(frist.titel), faelligAm: fristTag } : null,
     zustaendig: txt(z.name) ? { id: zahl(z.id, 0), name: txt(z.name) } : null,
     alterTage: Math.max(0, Math.round(zahl(o.alterTage, 0))), bezahltAm: txt(o.bezahltAm) || null,
-    betragCents: zahl(o.betragCents, globalKatalog(o.paket)?.preisCents ?? 0),
+    betragCents: o.ohneBetrag === true ? null : zahl(o.betragCents, globalKatalog(o.paket)?.preisCents ?? 0),
     // Nur ein echtes true — eine halbe Antwort macht aus keinem Auftrag einen mit Jahresbetreuung.
     jahresbetreuung: o.jahresbetreuung === true,
   };
@@ -203,7 +209,7 @@ function angebotLesen(w: unknown): GlobalAngebotBlock | null {
   if (!ref) return null;
   return {
     ref, fristBeginn: isoTagAus(o.fristBeginn), fristEnde: isoTagAus(o.fristEnde), buergin: txt(o.buergin), erstattungAusgeloest: o.erstattungAusgeloest === true,
-    teile: liste(o.teile).map((t) => { const x = ding(t); return { nr: zahl(x.nr, 0), titel: txt(x.titel), betragCents: zahl(x.betragCents, 0), stand: txt(x.stand), rechnungsnummer: txt(x.rechnungsnummer) || null }; }).filter((t) => t.nr > 0),
+    teile: liste(o.teile).map((t) => { const x = ding(t); return { nr: zahl(x.nr, 0), titel: txt(x.titel), betragCents: x.betragCents == null ? null : zahl(x.betragCents, 0), stand: txt(x.stand), rechnungsnummer: txt(x.rechnungsnummer) || null }; }).filter((t) => t.nr > 0),
     garantieZiel: txt(o.garantieZiel) || null, garantieErfuelltAm: isoTagAus(o.garantieErfuelltAm),
     startgespraech: (() => { const g = ding(o.startgespraech); return txt(g.stand) ? { stand: txt(g.stand), zeile: txt(g.zeile) || null, satz: txt(g.satz) || null } : null; })(),
   };
@@ -265,7 +271,7 @@ export function akteLesen(json: unknown): GlobalAkte | null {
       basis: jbGebucht && (jbBasis === "gruendung" || jbBasis === "start") ? jbBasis : null,
     },
     paket: txt(a.paket), paketName: txt(a.paketName) || globalKatalog(a.paket)?.label || txt(a.paket) || "FIAON Global",
-    betragCents: a.betragCents != null && Number.isFinite(Number(a.betragCents)) ? Number(a.betragCents) : globalKatalog(a.paket)?.preisCents ?? null,
+    betragCents: ding(a.rechte).eingeschraenkt === true ? null : a.betragCents != null && Number.isFinite(Number(a.betragCents)) ? Number(a.betragCents) : globalKatalog(a.paket)?.preisCents ?? null,
     firma: { name: txt(firma.name) || txt(voll.name) || "Ohne Firmennamen", ort: txt(firma.ort) || txt(voll.ort), land: txt(firma.land) || txt(voll.land) },
     zahlung: { status: txt(zahlung.status) === "bezahlt" || ["bezahlt", "gestartet", "abgeschlossen"].includes(status) ? "bezahlt" : "offen", zahlungsseite: txt(zahlung.zahlungsseite) || null },
     etappe, etappen: etappenLesen(a.etappen, etappe),
@@ -294,6 +300,7 @@ export function akteLesen(json: unknown): GlobalAkte | null {
     notizen: liste(intern.notizen).map((n) => { const o = ding(n); return { id: txt(o.id), am: txt(o.am) || null, von: txt(o.von), text: txt(o.text), sichtbar: o.sichtbar === true }; }).filter((n) => n.text),
     verlaufAlles: liste(intern.verlaufAlles).map((v) => { const o = ding(v); return { am: txt(o.am) || null, art: txt(o.art), text: txt(o.text), sichtbar: o.sichtbar === true, von: txt(o.von) }; }).filter((v) => v.text),
     kundenLink: txt(a.kundenLink) || null,
+    eingeschraenkt: ding(a.rechte).eingeschraenkt === true,
     angebot: angebotLesen(a.angebot),
   };
 }
@@ -322,7 +329,7 @@ export function kopfZahlen(zeilen: GlobalZeile[], heute: string = berlinTag()): 
     inArbeit: zeilen.filter((z) => z.status === "gestartet").length,
     // Überfällige zählen mit: Eine verpasste Frist ist dringender als eine in 29 Tagen.
     fristen30: zeilen.filter((z) => laufend(z) && z.naechsteFrist && (tageBis(z.naechsteFrist.faelligAm, heute) ?? 999) <= 30).length,
-    offenCents: zeilen.filter((z) => z.status === "offen").reduce((s, z) => s + z.betragCents, 0),
+    offenCents: zeilen.filter((z) => z.status === "offen").reduce((s, z) => s + (z.betragCents ?? 0), 0),
   };
 }
 

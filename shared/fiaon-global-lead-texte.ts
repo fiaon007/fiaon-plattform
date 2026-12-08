@@ -321,6 +321,18 @@ export function firmaFuerText(firma: unknown): string | null {
   if (!f || f.length > 120 || siehtNachAdresseAus(f) || /[\/:<>"{}\[\]]/.test(f)) return null;
   return f;
 }
+/**
+ * E-554: der Name der Gesprächsperson für Justins Lead-Mail — so, wie die Terminbestätigung ihn nennt (fiaon_agents.name über
+ * globalKalenderPerson). Nur (lateinische) Buchstaben, Leerzeichen, Bindestrich, Punkt und Apostroph, 3 bis 60 Zeichen, mindestens zwei
+ * Buchstaben am Stück; sonst null (dann geht keine Mail in Justins Stimme, wie vor E-554). Rein.
+ */
+export function gespraechspersonFuerText(roh: unknown): string | null {
+  const n = String(roh ?? "").replace(/\s+/g, " ").trim();
+  if (n.length < 3 || n.length > 60 || siehtNachAdresseAus(n)) return null;
+  if (!/^[A-Za-z\u00C0-\u00D6\u00D8-\u00F6\u00F8-\u017F][A-Za-z\u00C0-\u00D6\u00D8-\u00F6\u00F8-\u017F .'’-]*$/.test(n)
+    || !/[A-Za-z\u00C0-\u00D6\u00D8-\u00F6\u00F8-\u017F]{2}/.test(n)) return null;
+  return n;
+}
 /** Die Wunschzeit für einen Kundentext — kurz, ohne Adresse, nur harmlose Zeichen (sonst null). Rein. */
 export function wunschzeitFuerText(roh: unknown): string | null {
   const w = String(roh ?? "").replace(/\s+/g, " ").trim();
@@ -523,6 +535,12 @@ export interface WillkommenEingang {
   whatsapp?: { url: string } | null;
   /** E-487 (09.11.2026): Empfehlung eines Partners — wer empfohlen hat (erster Satz). Ohne: die übliche Fassung. */
   empfehler?: { name: string; nachname?: string | null; anrede?: "Herr" | "Frau" | null } | null;
+  /**
+   * E-554 (08.12.2026): Das Erstgespräch führt nicht Justin, sondern diese Person (Name aus „Gespräche führt“, geprüft mit
+   * gespraechspersonFuerText). Die Mail bleibt in Justins Stimme aus js@, nennt aber die Person statt „Termin mit mir“.
+   * Ohne (Justin führt): der Text ist byte-gleich wie vor E-554.
+   */
+  gespraechsperson?: string | null;
 }
 
 /** E-487: der Empfehlende im ersten Satz — „Herr Muster“ bzw. der volle Name; nie etwas, das nach Adresse oder Code aussieht. Rein. */
@@ -546,6 +564,7 @@ export function willkommenText(e: WillkommenEingang): LeadMailText {
   const nachtrag = e.jetzt.getTime() - e.eingangAm.getTime() > LEAD_POST_VORGABE.nachtragAbMin * 60_000;
   const bloecke: LeadBlock[] = [];
   const wunschzeit = e.kanal === "website" ? wunschzeitFuerText(e.wunschzeit) : null;
+  const gp = gespraechspersonFuerText(e.gespraechsperson);
 
   // 1. Einstieg — „angekommen“, nie „gelesen“; der Nachtrag entschuldigt sich erst ab dem nächsten Tag bzw. nach 12 Stunden.
   // E-487: Empfehlung — die Person hat selbst nichts angefragt: Der erste Satz nennt den Empfehlenden (kein „Dank für Ihre
@@ -588,7 +607,9 @@ export function willkommenText(e: WillkommenEingang): LeadMailText {
     const website = paket
       ? (en ? `You are interested in ${paket}.` : `Sie interessieren sich für ${paket}.`)
       : e.mitNachricht
-        ? (en ? "You have briefly described what matters to you, and I will go into exactly that in the call." : "Sie haben uns kurz beschrieben, worum es Ihnen geht. Genau darauf gehe ich im Gespräch ein.")
+        ? (gp
+          ? (en ? "You have briefly described what matters to you, and we will go into exactly that in the call." : "Sie haben uns kurz beschrieben, worum es Ihnen geht. Genau darauf gehen wir im Gespräch ein.")
+          : (en ? "You have briefly described what matters to you, and I will go into exactly that in the call." : "Sie haben uns kurz beschrieben, worum es Ihnen geht. Genau darauf gehe ich im Gespräch ein."))
         : (en ? "You would like to know how FIAON Global works for you." : "Sie möchten wissen, wie FIAON Global für Sie funktioniert.");
     bloecke.push({ art: "absatz", text: website });
   }
@@ -602,9 +623,14 @@ export function willkommenText(e: WillkommenEingang): LeadMailText {
   const schluss = kapital
     ? (en ? "First the US company, then the route to capital: we take care of everything right through to the signature at the bank." : "Erst die US-Gesellschaft, dann der Weg zum Kapital: Wir kümmern uns um alles bis zur Unterschrift bei der Bank.")
     : (en ? "We take care of everything right through to the signature at the bank." : "Wir kümmern uns um alles bis zur Unterschrift bei der Bank.");
-  const gespraech = en
-    ? `In a free call (around ${dauer} minutes, by phone) I will tell you honestly whether a US company suits your plans, how the process works and what it costs.`
-    : `Im kostenlosen Gespräch (etwa ${dauer} Minuten, am Telefon, auf Deutsch) sage ich Ihnen ehrlich, ob eine US-Gesellschaft zu Ihrem Vorhaben passt, wie der Ablauf ist und was es kostet.`;
+  // E-554: Führt eine andere Person das Erstgespräch, sagt Justin, wer es führt — der Inhalt bleibt derselbe.
+  const gespraech = gp
+    ? (en
+      ? `Your initial call will be with ${gp} from our team: free of charge, around ${dauer} minutes, by phone. You will find out honestly whether a US company suits your plans, how the process works and what it costs.`
+      : `Ihr Erstgespräch führt ${gp} aus unserem Team: kostenlos, etwa ${dauer} Minuten, am Telefon, auf Deutsch. Dort erfahren Sie ehrlich, ob eine US-Gesellschaft zu Ihrem Vorhaben passt, wie der Ablauf ist und was es kostet.`)
+    : en
+      ? `In a free call (around ${dauer} minutes, by phone) I will tell you honestly whether a US company suits your plans, how the process works and what it costs.`
+      : `Im kostenlosen Gespräch (etwa ${dauer} Minuten, am Telefon, auf Deutsch) sage ich Ihnen ehrlich, ob eine US-Gesellschaft zu Ihrem Vorhaben passt, wie der Ablauf ist und was es kostet.`;
   bloecke.push({
     art: "absatz",
     text: en
@@ -628,8 +654,11 @@ export function willkommenText(e: WillkommenEingang): LeadMailText {
     if (!e.kalenderLeer) {
       bloecke.push({
         art: "link",
-        text: en ? `Would you rather book a fixed time with me straight away? This is the place${voraus ? ", your details are already filled in" : ""}:`
-          : `Lieber gleich einen festen Termin mit mir? Hier geht es${voraus ? ", Ihre Angaben sind schon eingetragen" : ""}:`,
+        text: gp
+          ? (en ? `Would you rather book a fixed time for the call straight away? This is the place${voraus ? ", your details are already filled in" : ""}:`
+            : `Lieber gleich einen festen Termin für das Erstgespräch? Hier geht es${voraus ? ", Ihre Angaben sind schon eingetragen" : ""}:`)
+          : en ? `Would you rather book a fixed time with me straight away? This is the place${voraus ? ", your details are already filled in" : ""}:`
+            : `Lieber gleich einen festen Termin mit mir? Hier geht es${voraus ? ", Ihre Angaben sind schon eingetragen" : ""}:`,
         url: e.link.url, anzeige: e.link.anzeige,
       });
     }
@@ -638,9 +667,13 @@ export function willkommenText(e: WillkommenEingang): LeadMailText {
   } else {
     bloecke.push({
       art: "link",
-      text: voraus
-        ? (en ? "You can choose a time with me here, your details are already filled in:" : "Ihren Termin mit mir wählen Sie hier, Ihre Angaben sind schon eingetragen:")
-        : (en ? "You can choose a time with me here:" : "Ihren Termin mit mir wählen Sie hier:"),
+      text: gp
+        ? (voraus
+          ? (en ? "You can choose a time for the call here, your details are already filled in:" : "Ihren Termin für das Erstgespräch wählen Sie hier, Ihre Angaben sind schon eingetragen:")
+          : (en ? "You can choose a time for the call here:" : "Ihren Termin für das Erstgespräch wählen Sie hier:"))
+        : voraus
+          ? (en ? "You can choose a time with me here, your details are already filled in:" : "Ihren Termin mit mir wählen Sie hier, Ihre Angaben sind schon eingetragen:")
+          : (en ? "You can choose a time with me here:" : "Ihren Termin mit mir wählen Sie hier:"),
       url: e.link.url, anzeige: e.link.anzeige,
     });
     // Keine der Zeiten passt? Seine Zeiten in einer Antwort — dahinter steht der Rückruf-Auftrag (Antwort-Leser in js@). Kein
@@ -693,6 +726,8 @@ export interface NachfassEingang {
   whatsapp?: { url: string } | null;
   /** E-487 Nachbesserung (Gutachten Partner-Empfehlung, Mangel 12): Empfehlung eines Partners — N3 spricht nicht von „Ihrer Anfrage“. */
   empfehlung?: boolean;
+  /** E-554: wie in W — die Person, die das Erstgespräch führt (nicht Justin). Ohne: byte-gleich wie vor E-554. */
+  gespraechsperson?: string | null;
 }
 
 /** E-487: die WhatsApp-Zeile im Nachfass — N1/N2 „Lieber schriftlich?“, N3 als letzter Weg. Ohne Gedankenstrich. Rein. */
@@ -711,6 +746,8 @@ export function nachfassText(stufe: 1 | 2 | 3, e: NachfassEingang): LeadMailText
   const zeitenBitte = en
     ? "Reply with two or three times that suit you and we will arrange the call with you."
     : "Nennen Sie mir in einer kurzen Antwort zwei, drei Zeiten, dann stimmen wir den Termin mit Ihnen ab.";
+  // E-554: Führt eine andere Person das Erstgespräch, nennt der Nachfass sie statt „mit mir“ (N3 bleibt, wie er ist).
+  const gp = gespraechspersonFuerText(e.gespraechsperson);
   if (stufe === 1) {
     if (e.anrufVersuch) {
       const wer = en ? `my colleague ${e.anrufVersuch.kollege}` : `${e.anrufVersuch.weiblich ? "meine Kollegin" : "mein Kollege"} ${e.anrufVersuch.kollege}`;
@@ -722,21 +759,54 @@ export function nachfassText(stufe: 1 | 2 | 3, e: NachfassEingang): LeadMailText
       bloecke.push({ art: "absatz", text: en ? `Just a quick note to check whether my message ${von} reached you.` : `kurz nachgefragt, ob meine Nachricht ${von} angekommen ist.` });
     }
     if (e.kalenderLeer) {
-      bloecke.push({ art: "absatz", text: en ? `Online, my times are fully booked at the moment. ${zeitenBitte}` : `Online sind meine Zeiten gerade vergeben. ${zeitenBitte}` });
+      bloecke.push({
+        art: "absatz",
+        text: gp
+          ? (en ? `Online, the times for your initial call with ${gp} are fully booked at the moment. ${zeitenBitte}` : `Online sind die Zeiten für Ihr Erstgespräch mit ${gp} gerade vergeben. ${zeitenBitte}`)
+          : en ? `Online, my times are fully booked at the moment. ${zeitenBitte}` : `Online sind meine Zeiten gerade vergeben. ${zeitenBitte}`,
+      });
     } else {
       // „in einer Minute“ statt „mit einem Klick“ (Gutachten Lead-Sicht, Mangel 15): Link, Uhrzeit, „vereinbaren“.
-      bloecke.push({ art: "link", text: en ? "Booking a time with me takes a minute; your details are already filled in:" : "Ihr Termin mit mir ist in einer Minute gebucht, Ihre Angaben sind schon eingetragen:", url: e.link.url, anzeige: e.link.anzeige });
+      bloecke.push({
+        art: "link",
+        text: gp
+          ? (en ? `Booking your initial call with ${gp} from our team takes a minute; your details are already filled in:` : `Ihr Erstgespräch mit ${gp} aus unserem Team ist in einer Minute gebucht, Ihre Angaben sind schon eingetragen:`)
+          : en ? "Booking a time with me takes a minute; your details are already filled in:" : "Ihr Termin mit mir ist in einer Minute gebucht, Ihre Angaben sind schon eingetragen:",
+        url: e.link.url, anzeige: e.link.anzeige,
+      });
       bloecke.push({ art: "absatz", text: en ? "Or reply with two or three times that suit you and we will arrange the call with you." : "Oder nennen Sie mir in einer kurzen Antwort zwei, drei Zeiten, dann stimmen wir den Termin mit Ihnen ab." });
     }
     if (e.whatsapp?.url) bloecke.push(nachfassWhatsappBlock(1, e.whatsapp.url, en));
   } else if (stufe === 2) {
-    const schon = e.angaben === "antworten"
-      ? (en ? " (I already have the details from your form)" : " (Ihre Angaben aus dem Formular habe ich schon)")
-      : e.angaben === "nachricht" ? (en ? " (I already have your message)" : " (Ihre Nachricht habe ich schon)") : "";
-    bloecke.push({ art: "absatz", text: en ? "So that you know what to expect in the call:" : "damit Sie wissen, was Sie im Gespräch erwartet:" });
+    const schon = gp
+      ? (e.angaben === "antworten"
+        ? (en ? " (the details from your form are already with us)" : " (Ihre Angaben aus dem Formular liegen schon vor)")
+        : e.angaben === "nachricht" ? (en ? " (your message is already with us)" : " (Ihre Nachricht liegt schon vor)") : "")
+      : e.angaben === "antworten"
+        ? (en ? " (I already have the details from your form)" : " (Ihre Angaben aus dem Formular habe ich schon)")
+        : e.angaben === "nachricht" ? (en ? " (I already have your message)" : " (Ihre Nachricht habe ich schon)") : "";
+    bloecke.push({
+      art: "absatz",
+      text: gp
+        ? (en ? `So that you know what to expect in your initial call with ${gp}:` : `damit Sie wissen, was Sie im Erstgespräch mit ${gp} erwartet:`)
+        : en ? "So that you know what to expect in the call:" : "damit Sie wissen, was Sie im Gespräch erwartet:",
+    });
     bloecke.push({
       art: "zeilen",
-      zeilen: en
+      // E-554: mit Gesprächsperson ohne „ich“ (Justin führt das Gespräch nicht) und ohne Preiswort — „was Ihr Paket kostet“.
+      zeilen: gp
+        ? (en
+          ? [
+            `1. You explain in two or three sentences what you have in mind${schon}.`,
+            "2. You find out honestly whether a US company fits – and if it does not, you will hear that too.",
+            "3. If it fits, you see the process step by step through to the signature at the bank, and what your package costs.",
+          ]
+          : [
+            `1. Sie erzählen in zwei, drei Sätzen, was Sie vorhaben${schon}.`,
+            "2. Sie erfahren ehrlich, ob eine US-Gesellschaft dazu passt – und wenn nicht, auch das.",
+            "3. Passt es, sehen Sie den Ablauf Schritt für Schritt bis zur Unterschrift bei der Bank und was Ihr Paket kostet.",
+          ])
+        : en
         ? [
           `1. You tell me in two or three sentences what you have in mind${schon}.`,
           "2. I tell you honestly whether a US company fits – and if it does not, I will say so too.",

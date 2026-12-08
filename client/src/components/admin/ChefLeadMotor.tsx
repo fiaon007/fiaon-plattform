@@ -1071,6 +1071,8 @@ function DossierKarte({ melden, zeigen }: { melden: (t: string) => void; zeigen:
 interface LeadMailsStand {
   einstellungen: { willkommenAn: boolean; nachfassAn: boolean; ab: string | null; ruheMin: number; antwortenAn?: boolean; willkommenMaxTag?: number };
   justinFuehrt?: boolean;
+  /** E-554: wer das Erstgespräch führt, wenn nicht Justin (null = nicht ermittelbar). */
+  gespraechsperson?: string | null;
   zahlen: { willkommen?: number; nachfass?: number; antworten?: number; stopps?: number; fehler?: number; offen?: number };
   letzte: { anfrageId: number; name: string; willkommenAm: string | null; willkommenStatus: string | null; willkommenGrund: string | null;
     nachfassStufe: number; nachfassFaellig: string | null; stopp: string | null; antwortAm: string | null; abgemeldetAm: string | null }[];
@@ -1235,9 +1237,11 @@ function LeadMailsKarte({ melden, zeigen }: { melden: (t: string) => void; zeige
               {s.einstellungen.ab ? ` Zählbeginn: ${zeit(s.einstellungen.ab)} — ältere Leads bekommen nie eine automatische Mail.` : " Noch kein Zählbeginn — er wird beim Einschalten gesetzt."}
             </p>
           </div>
-          {s.justinFuehrt === false && (
+          {s.justinFuehrt === false && (s.gespraechsperson ? (
+            <p className="lm-hinweis">Die Erstgespräche führt gerade {s.gespraechsperson} (Chefbüro › Rückholung › FIAON Global, „Gespräche führt“). Die Lead-Mails gehen weiter von Justin aus js@ und nennen {s.gespraechsperson} als Gesprächsperson; der Terminlink bucht in diesem Kalender.</p>
+          ) : (
             <p className="lm-hinweis">Die Gespräche führt gerade nicht Justin (Chefbüro › Rückholung › FIAON Global, „Gespräche führt“) — solange gehen keine Lead-Mails in seiner Stimme hinaus. Daniels Anruf-Aufträge stehen trotzdem.</p>
-          )}
+          ))}
           {schalter("willkommen", s.einstellungen.willkommenAn, "Willkommen sofort (auch nachts, aus js@)")}
           {schalter("nachfass", s.einstellungen.nachfassAn, "Nachfass 1–3 (N1 frühestens am Werktag nach dem angekündigten Anruf, Mo–Fr 9–18 Uhr)")}
           {schalter("antworten", s.einstellungen.antwortenAn !== false, "Antworten in js@ lesen (Rückruf-Auftrag, Cockpit-Zeile) — nur mit Willkommen an")}

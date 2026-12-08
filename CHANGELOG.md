@@ -5,6 +5,25 @@ Jede Änderung am System bekommt hier einen Eintrag im selben Commit:
 
 ---
 
+## 08.12.2026 — E-554: Willkommen und Nachfass auch dann, wenn jemand anderes die Erstgespräche führt
+
+- **Anlass:** „Gespräche führt“ (Chefbüro › Rückholung › FIAON Global) stand auf einer anderen Person als Justin. Dann ließ der Lead-Weg
+  die Willkommens-Mail aus js@ ganz aus und stoppte den Nachfass N1–N3 („keine Mail in seiner Stimme“). Ein neuer Business-Lead hörte so
+  nichts von uns, bis der Vertrieb anrief.
+- **Jetzt:** W und N1–N3 gehen weiter aus js@ in Justins Stimme (Absender bleibt Justin), nennen aber die Gesprächsperson: „Ihr Erstgespräch
+  führt … aus unserem Team“ (W), „Ihr Erstgespräch mit … ist in einer Minute gebucht“ (N1), „was Sie im Erstgespräch mit … erwartet“ (N2);
+  kein „Termin mit mir“, kein „ich sage/zeige Ihnen“. N3 bleibt, wie er ist. Der Name kommt aus derselben Quelle wie die Terminbestätigung
+  (das Konto aus „Gespräche führt“), und der persönliche Link bucht schon in diesem Kalender. Führt Justin selbst, ist der Text Zeichen für
+  Zeichen wie vorher. Ist keine Person ermittelbar (Konto inaktiv, Name taugt nicht für eine Mail), bleibt es beim Auslassen von vorher.
+- **Nachholen:** neue Funktion `willkommenNachholenGespraechsperson({ seitStunden: 24, schreiben })` — holt die Willkommens-Mail für Leads
+  nach, die sie in den letzten 24 Stunden NUR wegen der alten Sperre nicht bekamen. Ohne `schreiben: true` ein reiner Trockenlauf; mit allen
+  übrigen Regeln (Ruhe, Wegwerf, Test, Flut, Altbestand, Tagesdeckel, Wand). Wird nach dem Livegang einmal aufgerufen.
+- **Chefbüro:** Der Hinweis im Lead-Motor („Lead-Mails von Justin“) und der Dossier-Satz sagen jetzt, wer die Erstgespräche führt und dass
+  die Mails trotzdem hinausgehen. Vorschau und Prüfversand zeigen die Fassung, die Leads gerade bekommen.
+- **Wo:** `shared/fiaon-global-lead-texte.ts` (willkommenText, nachfassText, gespraechspersonFuerText),
+  `server/lib/fiaon-global-lead-post.ts` (gespraechsLageLesen, willkommenSenden, nachfassSenden, willkommenNachholenGespraechsperson),
+  `client/src/components/admin/ChefLeadMotor.tsx`, Prüfstand `scripts/pruef-lead-mails.ts` (neu A21 und B16).
+
 ## 08.12.2026 — E-553 (Nachbesserung): „mit/ab Vertragsschluss“ statt „mit/ab Ihrem Auftrag“, Doppel-Angebote verhindert
 
 - **Anlass:** zwei Gegenprüfungen des Selbstabschlusses mit Prüfvorbehalt. Mit dem Prüfvorbehalt kommt der Vertrag erst mit unserer

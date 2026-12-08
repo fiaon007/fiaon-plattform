@@ -80,6 +80,7 @@ const W = (over: Record<string, unknown> = {}) => T.willkommenText({
   bestandskunde: false, link: LINK, eingangAm: new Date(JETZT.getTime() - 12 * 60_000), jetzt: JETZT, ruf: RUF, ...over,
 } as any);
 const klar = (m: any) => T.leadMailKlartext(m);
+const LEAD_BETREFF_W = (sprache: "de" | "en") => T.LEAD_BETREFF[sprache];
 
 // ═══════════════════════════════════════════════════════════════════════════
 abschnitt("A1 Seine Antworten für den Kunden — Sie-Form, ohne Betrag (deutsch + britisch)");
@@ -648,6 +649,85 @@ abschnitt("A20 E-487 (09.11.2026): Maras WhatsApp-Link auch in N1–N3; das Will
   ok(/whatsapp: await maraWhatsappLink\(link\.url, lage\.sprache\)/.test(post.split("export async function nachfassSenden(")[1] ?? ""), "N1–N3 im Betrieb: mit Maras WhatsApp-Link (wie W)");
 }
 
+abschnitt("A21 E-554 (08.12.2026): Willkommen und Nachfass mit Gesprächsperson — bei Justin byte-gleich wie vorher");
+{
+  // Erfundene Person (Repo öffentlich). Der echte Name kommt im Betrieb aus „Gespräche führt“ (fiaon_agents.name).
+  const GP = "Erika Beispiel";
+  const nr = "4915100000000";
+  const MB = await import("../shared/fiaon-mara-business");
+  const WA = { url: MB.waGlobalLink(nr, "AbCdEfGh23", "de")! };
+  const WAE = { url: MB.waGlobalLink(nr, "AbCdEfGh23", "en")! };
+  const RUFE = [RUF, { kollege: "Erika Muster", weiblich: true, art: "ab" as const, abTag: new Date("2026-11-06T09:00:00Z") }, { kollege: null, art: "persoenlich" as const }, { kollege: "Daniel Beispiel", art: "versucht" as const }];
+  const ANT = ["vorhaben_3", "kapitalrahmen_ziel_2", "wann_starten_1"].map(A);
+  const N = (stufe: 1 | 2 | 3, over: Record<string, unknown> = {}) => T.nachfassText(stufe, {
+    sprache: "de", name: "Max Mustermann", link: LINK, willkommenAm: new Date("2026-11-05T09:30:00Z"), jetzt: new Date("2026-11-06T09:30:00Z"),
+    anrufVersuch: null, angaben: "antworten", firma: "Muster Logistik GmbH", ...over,
+  } as any);
+  const UNBRAUCHBAR = [null, undefined, "", "  ", "E", "erika@muster.example", "Erika 2", "<b>Erika</b>", "{vorname}", "[NAME]", "fiaon.com/g/x", "a".repeat(61)];
+  const OHNE_ICH = /mit mir|with me|sage ich Ihnen|I will tell you|gehe ich im Gespräch|I will go into|zeige ich Ihnen|I show you|habe ich schon|I already have|meine Zeiten|my times|Sie erzählen mir|You tell me|Ich sage Ihnen|I tell you/i;
+  const E510 = /Festpreis|fixed price|\bbis zu\b|\bup to\b|garantiert|guaranteed|unverbindlich|keine Zusage|Beratung|consultation|entscheidet|decides/i;
+  const striche = (t: string) => (t.match(/[–—]/g) ?? []).length;
+  let nW = 0, nN = 0;
+  for (const sprache of ["de", "en"] as const) for (const kanal of ["meta", "website"] as const) for (const ruf of RUFE)
+  for (const kalenderLeer of [false, true]) for (const wunschzeit of [null, "vormittags"]) for (const mitNachricht of [false, true])
+  for (const extra of [{}, { bestandskunde: true }, { oesterreich: true }, { empfehler: { name: "Eva Muster", nachname: "Muster", anrede: "Frau" } }, { whatsapp: sprache === "en" ? WAE : WA }, { link: { ...LINK, vorausgefuellt: false } }, { eingangAm: new Date(JETZT.getTime() - 30 * 3_600_000) }, { paketName: "Paket Start (Muster)" }]) {
+    nW++;
+    const basis = { sprache, kanal, ruf, kalenderLeer, wunschzeit, mitNachricht, antworten: kanal === "meta" ? ANT : [], ...extra };
+    const fall = `W ${sprache} ${kanal} ${ruf.art} leer=${kalenderLeer} wz=${!!wunschzeit} ${Object.keys(extra).join("+") || "–"}`;
+    const ohne = JSON.stringify(W(basis));
+    for (const g of UNBRAUCHBAR) pruefe(JSON.stringify(W({ ...basis, gespraechsperson: g })) === ohne, "ohne brauchbare Gesprächsperson: W byte-gleich wie vor E-554", `${fall} „${String(g)}“`);
+    const m = W({ ...basis, gespraechsperson: GP });
+    const k = klar(m);
+    const funde = await LP.leadMailPruefen(m, { maraNummer: nr });
+    pruefe(funde.length === 0, "W mit Gesprächsperson: die Wand bleibt still (Wortwand, Global-Regeln, Bank-Satz, Zahl, Sie-Form, Link-Wand)", `${fall}: ${funde.join("; ")}`);
+    pruefe(k.includes(GP), "W nennt die Gesprächsperson", fall);
+    pruefe(sprache === "en" ? k.includes(`Your initial call will be with ${GP} from our team`) : k.includes(`Ihr Erstgespräch führt ${GP} aus unserem Team`), "W: „Ihr Erstgespräch führt … aus unserem Team“", fall);
+    pruefe(!OHNE_ICH.test(k), "W mit Gesprächsperson: kein „mit mir“, kein „ich“ im Gespräch", `${fall}: ${(OHNE_ICH.exec(k) ?? [""])[0]}`);
+    pruefe(!E510.test(k), "W mit Gesprächsperson: Wortwand E-510 (kein „bis zu“, „Festpreis“, „garantiert“, „Beratung“ …)", `${fall}: ${(E510.exec(k) ?? [""])[0]}`);
+    pruefe(striche(k) <= striche(klar(JSON.parse(ohne))), "W mit Gesprächsperson: kein zusätzlicher Gedankenstrich", fall);
+    pruefe(m.betreff === LEAD_BETREFF_W(sprache) && m.gruss === T.LEAD_GRUSS[sprache] && m.fussSatz === T.LEAD_FUSS_SATZ[sprache], "W: Betreff, Gruß, Abmelde-Satz unverändert (Justins Stimme, js@)", fall);
+  }
+  for (const sprache of ["de", "en"] as const) for (const stufe of [1, 2, 3] as const) for (const kalenderLeer of [false, true])
+  for (const angaben of ["antworten", "nachricht", null] as const) for (const anrufVersuch of [null, { am: new Date("2026-11-05T13:00:00Z"), kollege: "Daniel Beispiel", weiblich: false }])
+  for (const extra of [{}, { whatsapp: sprache === "en" ? WAE : WA }, { empfehlung: true }, { firma: null }]) {
+    nN++;
+    const basis = { sprache, kalenderLeer, angaben, anrufVersuch, ...extra };
+    const fall = `N${stufe} ${sprache} leer=${kalenderLeer} ${angaben} versuch=${!!anrufVersuch} ${Object.keys(extra).join("+") || "–"}`;
+    const ohne = JSON.stringify(N(stufe, basis));
+    for (const g of UNBRAUCHBAR) pruefe(JSON.stringify(N(stufe, { ...basis, gespraechsperson: g })) === ohne, "ohne brauchbare Gesprächsperson: N byte-gleich wie vor E-554", `${fall} „${String(g)}“`);
+    const m = N(stufe, { ...basis, gespraechsperson: GP });
+    const k = klar(m);
+    const funde = await LP.leadMailPruefen(m, { maraNummer: nr });
+    pruefe(funde.length === 0, "N mit Gesprächsperson: die Wand bleibt still", `${fall}: ${funde.join("; ")}`);
+    if (stufe === 3) { pruefe(JSON.stringify(m) === ohne, "N3 (letzte Mail, ohne Gesprächs-Satz) bleibt mit Gesprächsperson gleich", fall); continue; }
+    pruefe(k.includes(GP), "N1/N2 nennen die Gesprächsperson", fall);
+    pruefe(!OHNE_ICH.test(k), "N1/N2 mit Gesprächsperson: kein „mit mir“, kein „ich zeige/sage“, kein „meine Zeiten“", `${fall}: ${(OHNE_ICH.exec(k) ?? [""])[0]}`);
+    pruefe(!E510.test(k), "N1/N2 mit Gesprächsperson: Wortwand E-510 (auch kein „Festpreis“)", `${fall}: ${(E510.exec(k) ?? [""])[0]}`);
+    pruefe(striche(k) <= striche(klar(JSON.parse(ohne))), "N mit Gesprächsperson: kein zusätzlicher Gedankenstrich", fall);
+  }
+  sammelAus(nW + nN);
+  gleich(T.gespraechspersonFuerText("  Erika   Beispiel "), "Erika Beispiel", "gespraechspersonFuerText: Leerzeichen geglättet");
+  gleich(T.gespraechspersonFuerText("Zoë O’Neill-Brandt"), "Zoë O’Neill-Brandt", "gespraechspersonFuerText: Umlaute, Apostroph, Bindestrich");
+  ok(UNBRAUCHBAR.every((g) => T.gespraechspersonFuerText(g) === null), "gespraechspersonFuerText: Adresse, Ziffer, Klammer, Platzhalter, zu kurz/lang → null (dann wie vor E-554)");
+
+  const post = lies("server/lib/fiaon-global-lead-post.ts");
+  const termin = lies("server/lib/fiaon-global-termin.ts");
+  const ohneKommentar = (t: string) => t.split("\n").filter((z) => !z.trim().startsWith("//")).join("\n");
+  const willk = ohneKommentar(post.split("export async function willkommenSenden(")[1]?.split("\n}\n")[0] ?? "");
+  const nach = ohneKommentar(post.split("export async function nachfassSenden(")[1]?.split("\n}\n")[0] ?? "");
+  const lage = post.split("export async function gespraechsLageLesen(")[1]?.split("\n}\n")[0] ?? "";
+  ok(!/justinFuehrt\(\)/.test(post), "die alte Sperre justinFuehrt() ist weg");
+  ok(/globalKalenderPerson\(\)/.test(lage) && /modus === "justin"/.test(lage) && /gespraechspersonFuerText\(k\.person\?\.name\)/.test(lage), "Gesprächsperson = globalKalenderPerson().person.name (Justin = modus „justin“)");
+  ok(/ansprechpartner: person\.name/.test(termin) && /const kalender = await globalKalenderPerson\(\);[\s\S]{0,400}const person = kalender\.person;[\s\S]{0,200}verfuegbarkeitVon\(person\.id\)/.test(termin), "dieselbe Quelle wie die Terminbestätigung, und der Terminlink bucht in IHREM Kalender (globalAngebotLaden)");
+  ok(/if \(!opt\.erzwingen && !gl\.justin && !gl\.name\)[\s\S]{0,120}willkommenAuslassen\(anfrageId, OHNE_GESPRAECHSPERSON/.test(willk) && /willkommenFuer\(lage, link, jetzt, \{ kalenderLeer: await kalenderLeer\(\), gespraechsperson \}\)/.test(willk), "W: ausgelassen nur noch ohne ermittelbare Person; sonst mit Gesprächsperson");
+  ok(/if \(!opt\.erzwingen && !gl\.justin && !gl\.name\) \{ await stoppSetzen\(lage, "gespraechsperson"/.test(nach) && /gespraechsperson \}\);/.test(nach), "N: Stopp nur noch ohne ermittelbare Person; sonst mit Gesprächsperson");
+  ok(post.includes('const NACHHOL_MERKMAL = "führt gerade nicht Justin"') && post.includes("OHNE_GESPRAECHSPERSON = \"Die Gespräche führt gerade nicht Justin"), "Nachhol-Merkmal steht im alten und im neuen Grund");
+  const nachhol = ohneKommentar(post.split("export async function willkommenNachholenGespraechsperson(")[1]?.split("\n}\n")[0] ?? "");
+  ok(typeof LP.willkommenNachholenGespraechsperson === "function" && nachhol.length > 500, "willkommenNachholenGespraechsperson ist exportiert");
+  ok(/const schreiben = opt\.schreiben === true;/.test(nachhol) && !/erzwingen/.test(nachhol) && /willkommenSenden\(anfrageId, \{ jetzt, lauf \}\)/.test(nachhol), "Nachholen: Trockenlauf als Vorgabe, nie „erzwingen“ — alle Regeln von willkommenSenden");
+  ok(/willkommen_status = 'ausgelassen' AND willkommen_laeuft IS NULL\s+AND POSITION\(\$\{NACHHOL_MERKMAL\}/.test(nachhol), "Nachholen: die Markierung wird atomar gelöst (nur, wenn sie noch steht — nie ein zweites Willkommen)");
+}
+
 // ═══════════════════════════════════════════════════════════════════════════
 if (LOKAL_DB) {
   abschnitt("B0 Aufbau (Wegwerf-Kopie, erfundene Menschen, Attrappen)");
@@ -1107,6 +1187,77 @@ if (LOKAL_DB) {
     ok(!["ausgelassen", "gesendet"].includes(String((await weg(F4))?.willkommen_status ?? "")), "… nicht als „ausgelassen“ gemerkt");
     await sql`DELETE FROM fiaon_settings WHERE key = ${T.LEAD_POST_SCHLUESSEL.willkommenMaxTag}`;
     gleich((await LP.willkommenSenden(F4, { jetzt: spaeter(11) })).ergebnis, "gesendet", "Deckel wieder auf der Vorgabe: sie geht");
+  }
+
+  abschnitt("B16 E-554: Die Gespräche führt jemand anderes — W und N1 aus js@ mit Gesprächsperson; Nachholen (Trockenlauf, dann einmal)");
+  {
+    await setze(T.LEAD_POST_SCHLUESSEL.willkommenMaxTag, "500");
+    await setze("global_kalender_agent_id", String(BET));
+    for (const wt of [1, 2, 3, 4, 5]) await sql`INSERT INTO fiaon_agent_verfuegbarkeit (agent_id, wochentag, von, bis, aktiv) VALUES (${BET}, ${wt}, '07:00', '20:00', TRUE)`;
+    const gl = await LP.gespraechsLageLesen();
+    ok(!gl.justin && gl.name === "Pruef Betreuung", `„Gespräche führt“ = ein anderes Konto → Gesprächsperson mit Namen (${JSON.stringify(gl)})`);
+    gleich((await G.globalAngebotLaden()).person?.id, BET, "der persönliche Link bucht im Kalender der Gesprächsperson (globalAngebotLaden)");
+    const G1 = await anfrage(70);
+    const rg = await LP.willkommenSenden(G1, { jetzt: spaeter(11) });
+    gleich(rg.ergebnis, "gesendet", `W geht trotz anderer Gesprächsperson (${rg.grund ?? ""})`);
+    const wg = anAdresse(mail(70));
+    ok(wg.length === 1 && wg[0].von === JS && wg[0].vonName === "Justin Schwarzott" && wg[0].betreff === "Ihre Anfrage bei FIAON Global", "aus js@ als Justin (Business-Absender), Betreff wie immer");
+    ok(wg[0]?.text.includes("Ihr Erstgespräch führt Pruef Betreuung aus unserem Team") && !/mit mir|sage ich Ihnen/.test(wg[0]?.text ?? ""), "W nennt die Gesprächsperson, kein „Termin mit mir“");
+    ok(String(await LP.leadMailHinweis(G1)).startsWith("Willkommens-Mail von dir (js@) mit Terminlink ist raus"), "Dossier-Satz: „ist raus“");
+    const FG = await firmaVon(mail(70));
+    gleich(Number(((await sql`SELECT COUNT(*)::int AS n FROM fiaon_firmen_log WHERE firma_id = ${FG} AND ergebnis = 'lead_mail' AND notiz LIKE '%das Erstgespräch führt Pruef Betreuung%'`) as any[])[0]?.n), 1, "Cockpit-Zeile nennt die Gesprächsperson");
+    // N1 mit Gesprächsperson (der angekündigte Anruf zählt als verschoben, das Willkommen liegt einen Tag zurück)
+    await sql`UPDATE fiaon_mail_log SET created_at = created_at - INTERVAL '26 hours' WHERE LOWER(empfaenger) = ${mail(70)} AND event = 'global_lead_willkommen'`;
+    await sql`UPDATE fiaon_lead_weg SET nachfass_verschoben_am = NOW() WHERE anfrage_id = ${G1}`;
+    const fg = new Date((await weg(G1)).nachfass_faellig);
+    const nachfassVorher = (await LP.leadPostEinstellungen()).nachfassAn;
+    await LP.leadPostSchalten("nachfass", true);
+    const ng = await LP.nachfassSenden(G1, { jetzt: new Date(fg.getTime() + 30 * 60_000) });
+    ok(ng.ergebnis === "gesendet" && ng.stufe === 1, `N1 geht trotz anderer Gesprächsperson (${ng.ergebnis}/${ng.grund ?? ""})`);
+    const ng1 = anAdresse(mail(70))[1];
+    ok(!!ng1 && ng1.threadId === wg[0].threadId && ng1.text.includes("Pruef Betreuung") && !/mit mir|meine Zeiten/.test(ng1.text), "N1 im selben Faden, mit der Gesprächsperson, ohne „mit mir“");
+    gleich((await weg(G1))?.stopp_grund ?? null, null, "kein Stopp „gespraechsperson“ mehr");
+    await LP.leadPostSchalten("nachfass", nachfassVorher);
+
+    // ── Nachholen: ein Fall mit dem ALTEN Grund (letzte 24 h), einer mit anderem Grund, einer zu alt ──
+    const ALT = "Die Gespräche führt gerade nicht Justin — keine Mail in seiner Stimme (der Anruf-Auftrag steht)";
+    const markieren = async (id: number, grund: string) => {
+      await LW.leadCodeSichern(id);
+      await sql`UPDATE fiaon_lead_weg SET willkommen_status = 'ausgelassen', willkommen_grund = ${grund}, updated_at = NOW() WHERE anfrage_id = ${id}`;
+    };
+    const H1 = await anfrage(71, { meta: true }); await markieren(H1, ALT);
+    const H2 = await anfrage(72); await markieren(H2, "Wegwerf-Adresse");
+    const H3 = await anfrage(73); await markieren(H3, ALT);
+    await sql`UPDATE fiaon_anfragen SET created_at = NOW() - INTERVAL '30 hours' WHERE id = ${H3}`;
+    await sql`UPDATE fiaon_lead_weg SET updated_at = NOW() - INTERVAL '30 hours' WHERE anfrage_id = ${H3}`;
+    const t1 = await LP.willkommenNachholenGespraechsperson({ seitStunden: 24, jetzt: spaeter(11) });
+    const f1 = t1.faelle.find((f) => f.anfrageId === H1);
+    ok(!t1.schreiben && t1.abbruch === null && t1.gespraechsperson === "Pruef Betreuung" && f1?.ergebnis === "wuerde_senden", `Trockenlauf: der Fall mit dem alten Grund würde senden (${JSON.stringify(f1)})`);
+    ok(!t1.faelle.some((f) => f.anfrageId === H2 || f.anfrageId === H3), "Trockenlauf: anderer Grund und älter als 24 Stunden nicht dabei");
+    ok((await weg(H1))?.willkommen_status === "ausgelassen" && anAdresse(mail(71)).length === 0, "Trockenlauf ändert nichts, sendet nichts");
+    const s1 = await LP.willkommenNachholenGespraechsperson({ seitStunden: 24, schreiben: true, jetzt: spaeter(11) });
+    ok(s1.schreiben && s1.faelle.find((f) => f.anfrageId === H1)?.ergebnis === "gesendet", `Schreiben: der Fall bekommt sein Willkommen (${JSON.stringify(s1.faelle.find((f) => f.anfrageId === H1))})`);
+    ok(anAdresse(mail(71)).length === 1 && anAdresse(mail(71))[0].text.includes("Pruef Betreuung") && (await weg(H1))?.willkommen_status === "gesendet", "… genau eine Mail, mit Gesprächsperson, gebucht");
+    ok((await weg(H2))?.willkommen_status === "ausgelassen" && (await weg(H3))?.willkommen_status === "ausgelassen" && anAdresse(mail(72)).length === 0 && anAdresse(mail(73)).length === 0, "… die anderen bleiben, wie sie sind");
+    const s2 = await LP.willkommenNachholenGespraechsperson({ seitStunden: 24, schreiben: true, jetzt: spaeter(11) });
+    ok(!s2.faelle.some((f) => f.anfrageId === H1) && anAdresse(mail(71)).length === 1, "zweiter Lauf: kein zweites Willkommen");
+
+    // ── Keine brauchbare Person (Name mit Ziffer): wie vor E-554 auslassen — und das Nachholen fasst nichts an ──
+    const [bad] = (await sql`INSERT INTO fiaon_agents (name, first_name, email, active, is_test_account, rolle) VALUES ('Pruef 7', '', ${`p7-${LAUF}@example.com`}, TRUE, FALSE, 'agent') RETURNING id`) as any[];
+    await setze("global_kalender_agent_id", String(bad.id));
+    const gl2 = await LP.gespraechsLageLesen();
+    ok(!gl2.justin && gl2.name === null, "ein Name, der nicht in eine Mail taugt → keine Gesprächsperson");
+    const H4 = await anfrage(74);
+    const r4 = await LP.willkommenSenden(H4, { jetzt: spaeter(11) });
+    ok(r4.ergebnis === "ausgelassen" && r4.grund === "gespraechsperson" && String((await weg(H4))?.willkommen_grund).includes("führt gerade nicht Justin"), `ohne Person: ausgelassen wie bisher (${r4.grund})`);
+    const s3 = await LP.willkommenNachholenGespraechsperson({ seitStunden: 24, schreiben: true, jetzt: spaeter(11) });
+    ok(!!s3.abbruch && (await weg(H4))?.willkommen_status === "ausgelassen" && anAdresse(mail(74)).length === 0, `Nachholen ohne Person: nichts angefasst (${s3.abbruch})`);
+    await setze("global_kalender_agent_id", String(BET));
+    const s4 = await LP.willkommenNachholenGespraechsperson({ seitStunden: 24, schreiben: true, jetzt: spaeter(11) });
+    ok(s4.faelle.find((f) => f.anfrageId === H4)?.ergebnis === "gesendet" && anAdresse(mail(74)).length === 1, "… mit Person wieder da: das Nachholen holt ihn nach");
+
+    await sql`DELETE FROM fiaon_settings WHERE key = ANY(${["global_kalender_agent_id", T.LEAD_POST_SCHLUESSEL.willkommenMaxTag]})`;
+    ok((await LP.gespraechsLageLesen()).justin, "„Gespräche führt“ zurück auf der Vorgabe (Justin)");
   }
 
   LP.leadPostGmailSetzen(null); LP.leadPostMeldungSetzen(null); LW.leadWegVersandSetzen(null); D.dossierVersandSetzen(null);

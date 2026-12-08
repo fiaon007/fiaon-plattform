@@ -43,12 +43,13 @@ import {
   globalBereichKundenSicht, globalBereichOfficeSicht, globalBereichListe, globalBereichZustaendig, globalKundenDokument, globalOfficeDokument,
   globalDokumentLesen, globalDokumentEntfernen, globalKundenNachricht, globalZugangAnfordern, globalEtappeSetzen, globalNaechsterSchrittSetzen,
   globalGesellschaftSetzen, globalFristAnlegen, globalFristAendern, globalFristLoeschen, globalNotizSchreiben, globalTelefonSetzen, globalBereichStichtag,
-  globalZugangSenden, globalAbschliessen, globalBereichRaumLage, type BereichAgent, type DateiEin,
+  globalZugangSenden, globalAbschliessen, globalBereichRaumLage, globalDokumentKopf, type BereichAgent, type DateiEin,
 } from "../lib/fiaon-global-bereich";
 import {
   GLOBAL_DATEI_MAX_BYTES, fensterDrossel, globalDateinameKopf, globalMimeAuslieferbar, globalOfficeRaumZugriff, globalOfficeAktenAlle, globalOfficeZugriff,
   globalOfficeSiehtAlle, globalBackofficeSeite, globalAngeboteZugriff, globalBackofficeDarf, globalBackofficeDarfStation,
-  officeSichtBeschraenken, BACKOFFICE_STATIONEN_SCHREIBEN, type GlobalOfficeWer, type GlobalOfficeGrund,
+  officeSichtBeschraenken, stationenSichtBeschraenken, globalBackofficeDarfDokumentArt, globalBackofficeDarfUnterschrift, globalBackofficeDarfScan,
+  globalBackofficeDarfEntfernen, BACKOFFICE_DOKUMENT_GESPERRT, type GlobalOfficeWer, type GlobalOfficeGrund,
 } from "../lib/fiaon-global-bereich-regeln";
 import { istBackoffice } from "../lib/fiaon-global-backoffice";
 
@@ -652,13 +653,13 @@ async function office(req: AgentRequest, res: Response, schreibt: boolean, aktio
 }
 
 
-/** Die Standardform einer schreibenden Office-Route: Zugriff, Aktion, Antwort. */
-function aktion(name: string, tun: (ref: string, body: any, agent: BereichAgent, req: AgentRequest) => Promise<{ ok: true; [k: string]: unknown } | { ok: false; status: number; error: string }>) {
+/** Die Standardform einer schreibenden Office-Route: Zugriff, Aktion, Antwort. `z` sagt u. a., ob die Sicht beschränkt ist. */
+function aktion(name: string, tun: (ref: string, body: any, agent: BereichAgent, req: AgentRequest, z: OfficeZugang) => Promise<{ ok: true; [k: string]: unknown } | { ok: false; status: number; error: string }>) {
   return async (req: AgentRequest, res: Response) => {
     try {
       const z = await office(req, res, true, name);
       if (!z) return;
-      const erg = await tun(z.ref, req.body ?? {}, z.agent, req);
+      const erg = await tun(z.ref, req.body ?? {}, z.agent, req, z);
       if (!erg.ok) return res.status(erg.status).json({ ok: false, error: erg.error });
       res.json(erg);
     } catch (err) {
@@ -719,16 +720,17 @@ router.get("/agent/global/backoffice", requireAgent, async (req: AgentRequest, r
   }
 });
 
-// (B) Offene Angebote mit Kontakt und letztem Ergebnis — für die Leitung und die Global-Rolle (wer Aufträge führt oder als
-//     zuständige Person eingestellt ist). Das Back Office allein reicht hier nicht.
+// (B) Offene Angebote mit Kontakt und letztem Ergebnis — für die Leitung und die in global_zustaendig_agent_id eingestellte
+//     Person (Nachbesserung 2: „führt irgendeinen Global-Auftrag“ reicht nicht mehr). Das Back Office allein reicht hier nicht.
 async function angeboteDarf(req: AgentRequest): Promise<boolean> {
   const person = await wer(req);
   if (globalOfficeSiehtAlle(person)) return true;
-  return globalAngeboteZugriff(person, await globalBereichRaumLage(req.agent!.id));
+  const lage = await globalBereichRaumLage(req.agent!.id);
+  return globalAngeboteZugriff(person, { istEingestellt: lage.istEingestellt });
 }
 router.get("/agent/global/angebote", requireAgent, async (req: AgentRequest, res: Response) => {
   try {
-    if (!(await angeboteDarf(req))) return res.status(403).json({ ok: false, error: "Die offenen Angebote sieht, wer FIAON Global führt, und die Leitung." });
+    if (!(await angeboteDarf(req))) return res.status(403).json({ ok: false, error: "Die offenen Angebote sieht die zuständige Person für FIAON Global und die Leitung." });
     const { angeboteOffen } = await import("../lib/fiaon-global-backoffice");
     res.setHeader("Cache-Control", "private, no-store");
     res.json({ ok: true, zeilen: await angeboteOffen() });
@@ -739,7 +741,7 @@ router.get("/agent/global/angebote", requireAgent, async (req: AgentRequest, res
 });
 router.post("/agent/global/angebote/:id/kontakt", requireAgent, async (req: AgentRequest, res: Response) => {
   try {
-    if (!(await angeboteDarf(req))) return res.status(403).json({ ok: false, error: "Die offenen Angebote sieht, wer FIAON Global führt, und die Leitung." });
+    if (!(await angeboteDarf(req))) return res.status(403).json({ ok: false, error: "Die offenen Angebote sieht die zuständige Person für FIAON Global und die Leitung." });
     if (req.agent?.ansicht) return res.status(403).json({ ok: false, error: "In der Ansicht lässt sich nichts ändern." });
     const { angebotKontaktSpeichern } = await import("../lib/fiaon-global-backoffice");
     const b = req.body ?? {};
@@ -769,7 +771,12 @@ router.get("/agent/global/auftraege/:ref", requireAgent, async (req: AgentReques
 
 router.post("/agent/global/auftraege/:ref/etappe", requireAgent, aktion("etappe", (ref, b, agent) => globalEtappeSetzen(ref, { etappe: b.etappe, text: b.text, mitteilen: b.mitteilen }, agent)));
 router.post("/agent/global/auftraege/:ref/naechster-schritt", requireAgent, aktion("naechster-schritt", (ref, b, agent) => globalNaechsterSchrittSetzen(ref, { text: b.text, bis: b.bis }, agent)));
-router.post("/agent/global/auftraege/:ref/gesellschaft", requireAgent, aktion("gesellschaft", (ref, b, agent) => globalGesellschaftSetzen(ref, b, agent)));
+// E-554 Nachbesserung 2: Der ITIN-Stand ist kundensichtbar und gehört zur gesperrten Station ITIN — die beschränkte Sicht
+// (Back Office, Gründungs-Weg) schreibt ihn nicht. Fehlt das Feld, bleibt der gespeicherte Stand (globalGesellschaftSetzen).
+router.post("/agent/global/auftraege/:ref/gesellschaft", requireAgent, aktion("gesellschaft", (ref, b, agent, _req, z) => {
+  const { itinStand: _itin, ...ohneItin } = (b ?? {}) as Record<string, unknown>;
+  return globalGesellschaftSetzen(ref, z.beschraenkt ? ohneItin : b, agent);
+}));
 router.post("/agent/global/auftraege/:ref/frist", requireAgent, aktion("frist", (ref, b, agent) => globalFristAnlegen(ref, { titel: b.titel, faelligAm: b.faelligAm, hinweis: b.hinweis }, agent)));
 router.post("/agent/global/auftraege/:ref/frist/:id", requireAgent, aktion("frist ändern", (ref, b, agent, req) => globalFristAendern(ref, req.params.id, b, agent)));
 router.delete("/agent/global/auftraege/:ref/frist/:id", requireAgent, aktion("frist löschen", (ref, _b, agent, req) => globalFristLoeschen(ref, req.params.id, agent)));
@@ -783,8 +790,10 @@ router.get("/agent/global/auftraege/:ref/stationen", requireAgent, async (req: A
     if (!sicht) return res.status(404).json({ ok: false, error: "Diesen Auftrag gibt es nicht." });
     res.setHeader("Cache-Control", "private, no-store");
     // E-554 Nachbesserung: Die beschränkte Sicht bekommt kein Kapital (Institut, Betrag) und erfährt, welche Stationen sie schreiben darf.
+    // Nachbesserung 2: auch keine Dokumente der gesperrten Arten (ITIN-Bescheid, Bank, Karten, Kredit, Einkommen, Kontoauszug)
+    // und keine Konto-/ITIN-Werte in gesellschaftPlus (stationenSichtBeschraenken).
     res.json(z.beschraenkt
-      ? { ok: true, ...sicht, kapital: [], nurStationen: [...BACKOFFICE_STATIONEN_SCHREIBEN] }
+      ? { ok: true, ...stationenSichtBeschraenken(sicht as Record<string, any>) }
       : { ok: true, ...sicht });
   } catch (err) {
     console.error("[GLOBAL-BEREICH] office stationen:", err);
@@ -877,6 +886,14 @@ router.post("/agent/global/auftraege/:ref/dokument/:id/scan", requireAgent, asyn
   try {
     const z = await office(req, res, true, "scan");
     if (!z) return;
+    // E-554 Nachbesserung 2: Die beschränkte Sicht legt einen Scan im Namen des Kunden nur fürs SS-4 ab — geprüft VOR dem Körper.
+    if (z.beschraenkt) {
+      const kopf = await globalDokumentKopf(z.ref, req.params.id);
+      if (!kopf) return res.status(404).json({ ok: false, error: "Dieses Dokument gibt es nicht (mehr)." });
+      if (!globalBackofficeDarfScan(kopf.pflichtKey) || !globalBackofficeDarfDokumentArt(kopf.art)) {
+        return res.status(403).json({ ok: false, error: "Diesen Scan legt die zuständige Person oder die Leitung ab — im Back Office nur das SS-4." });
+      }
+    }
     (req as any).globalOffice = z;
     next();
   } catch (err) { console.error("[GLOBAL-BEREICH] office scan (Zugriff):", err); res.status(500).json({ ok: false, error: "Serverfehler" }); }
@@ -915,8 +932,18 @@ router.post("/agent/global/auftraege/:ref/dokument", requireAgent, async (req: A
   }
 }, dateiAnnehmen("du"), async (req: AgentRequest, res: Response) => {
   try {
-    const z = (req as any).globalOffice as { ref: string; agent: BereichAgent };
+    const z = (req as any).globalOffice as OfficeZugang;
     const wahr = (v: unknown) => v === true || ["true", "1", "on", "ja"].includes(String(v ?? "").trim().toLowerCase());
+    // E-554 Nachbesserung 2: Die beschränkte Sicht (Back Office, Gründungs-Weg) legt keine Dokumente der gesperrten Arten ab
+    // und stellt nichts zur Unterschrift außer dem SS-4 — sonst ließe sie den Kunden beliebige PDFs unterschreiben.
+    if (z.beschraenkt) {
+      if (!globalBackofficeDarfDokumentArt(req.body?.art)) {
+        return res.status(403).json({ ok: false, error: "Diese Art legt die zuständige Person oder die Leitung ab — im Back Office geht es hier nicht." });
+      }
+      if (!globalBackofficeDarfUnterschrift({ unterschrift: wahr(req.body?.unterschrift), pflichtKey: req.body?.pflichtKey })) {
+        return res.status(403).json({ ok: false, error: "Zur Unterschrift stellt das Back Office nur das Formular SS-4 — alles andere die zuständige Person oder die Leitung." });
+      }
+    }
     const sichtbar = wahr(req.body?.sichtbarFuerKunde);
     const erg = await globalOfficeDokument(z.ref, {
       art: req.body?.art, datei: dateiAus(req), sichtbarFuerKunde: sichtbar,
@@ -941,6 +968,13 @@ router.get("/agent/global/auftraege/:ref/dokument/:id", requireAgent, async (req
   try {
     const z = await office(req, res, false, "dokument lesen");
     if (!z) return;
+    // E-554 Nachbesserung 2: In der beschränkten Sicht erst die Art lesen — ITIN-Bescheid, Bank, Karten, Kredit, Einkommen,
+    // Kontoauszug öffnet sie nicht (dort stehen ITIN und Kontonummer im Klartext).
+    if (z.beschraenkt) {
+      const kopf = await globalDokumentKopf(z.ref, req.params.id);
+      if (!kopf) return res.status(404).json({ ok: false, error: "Dieses Dokument gibt es nicht (mehr)." });
+      if (!globalBackofficeDarfDokumentArt(kopf.art)) return res.status(403).json({ ok: false, error: "Dieses Dokument sieht die zuständige Person oder die Leitung — im Back Office nicht." });
+    }
     const d = await globalDokumentLesen(z.ref, req.params.id, "office");
     if (!d) return res.status(404).json({ ok: false, error: "Dieses Dokument gibt es nicht (mehr)." });
     dateiSenden(res, d);
@@ -950,7 +984,15 @@ router.get("/agent/global/auftraege/:ref/dokument/:id", requireAgent, async (req
   }
 });
 
-router.delete("/agent/global/auftraege/:ref/dokument/:id", requireAgent, aktion("dokument entfernen", (ref, _b, agent, req) => globalDokumentEntfernen(ref, req.params.id, agent)));
+// E-554 Nachbesserung 2: Die beschränkte Sicht entfernt nur, was FIAON abgelegt hat — ohne Unterschrift, ohne unterschriebene
+// Fassung, ohne Pflichtformular, keine gesperrte Art (globalBackofficeDarfEntfernen; dieselben Grenzen stehen im UPDATE).
+router.delete("/agent/global/auftraege/:ref/dokument/:id", requireAgent, aktion("dokument entfernen", async (ref, _b, agent, req, z) => {
+  if (!z.beschraenkt) return globalDokumentEntfernen(ref, req.params.id, agent);
+  const kopf = await globalDokumentKopf(ref, req.params.id);
+  if (!kopf) return { ok: false as const, status: 404, error: "Dieses Dokument gibt es nicht (mehr)." };
+  if (!globalBackofficeDarfEntfernen(kopf)) return { ok: false as const, status: 403, error: "Dieses Dokument entfernt die zuständige Person oder die Leitung — im Back Office geht es hier nicht." };
+  return globalDokumentEntfernen(ref, req.params.id, agent, { nurBeschraenkt: { gesperrteArten: BACKOFFICE_DOKUMENT_GESPERRT } });
+}));
 
 // Vertrag und Rechnung für das Office — die Adressen stehen in GET /agent/global/auftraege/:ref.
 router.get("/agent/global/auftraege/:ref/vertrag.pdf", requireAgent, async (req: AgentRequest, res: Response) => {

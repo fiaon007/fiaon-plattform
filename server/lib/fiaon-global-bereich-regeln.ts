@@ -169,12 +169,103 @@ export function globalBackofficeDarfStation(schluessel: unknown): boolean {
 }
 
 /**
+ * E-554 Nachbesserung 2 (Sicherheitsprüfung 08.12.): Dokumentarten, die eine BESCHRÄNKTE Sicht (Back Office, Gründungs-Weg)
+ * weder sieht noch öffnet, hochlädt oder entfernt — sie gehören zu den Stationen, die fürs Back Office gesperrt sind (ITIN,
+ * Konto, Karten, Kreditrahmen: GLOBAL_STATION_DOKUMENT in shared/fiaon-global-stationen.ts) und zu den Unterlagen einer
+ * Finanzierung (Einkommen, Kontoauszug, E-432). Ein ITIN-Bescheid oder ein Bankvertrag trägt ITIN bzw. Kontonummer im
+ * Klartext — die Maske im Editor nützt nichts, wenn das PDF daneben liegt.
+ * (Ohne Import, damit diese Datei rein bleibt; scripts/pruef-e554-cockpit.ts hält die Liste gegen die Stationen gleich.)
+ */
+export const BACKOFFICE_DOKUMENT_GESPERRT = [
+  "itin_bescheid", "bank_unterlage", "bank_vertrag", "karten_unterlage", "kapital_vertrag", "kontoauszug", "einkommensnachweis",
+] as const;
+/** Darf die beschränkte Sicht ein Dokument dieser Art sehen, öffnen, hochladen? Unbekannte Arten: ja (die Liste sperrt). */
+export function globalBackofficeDarfDokumentArt(art: unknown): boolean {
+  return !(BACKOFFICE_DOKUMENT_GESPERRT as readonly string[]).includes(String(art ?? "").trim().toLowerCase());
+}
+/** Die Dokumente ohne die gesperrten Arten — für Akte UND Stationen-Sicht. Ohne Feld `art` → weg (Vorgabe zu). */
+export function backofficeDokumenteFiltern<T>(liste: unknown): T[] {
+  if (!Array.isArray(liste)) return [];
+  return liste.filter((d) => !!d && typeof d === "object" && typeof (d as any).art === "string" && globalBackofficeDarfDokumentArt((d as any).art)) as T[];
+}
+
+/**
+ * E-554 Nachbesserung 2: Der einzige Unterschrifts-Weg der beschränkten Sicht ist das Formular SS-4 an der Station EIN
+ * (GLOBAL_STATION_UNTERSCHRIFT — von Hand unterschrieben, der Scan als PDF). Jede andere Unterschrift — ein beliebiges PDF
+ * „zur Unterschrift“, ein anderes Pflichtformular — stellt die zuständige Person oder die Leitung.
+ */
+export const BACKOFFICE_UNTERSCHRIFT_PFLICHT = "irs_ss4";
+/** POST …/dokument: Darf die beschränkte Sicht so hochladen? Ohne Unterschrift und ohne Pflichtformular immer; sonst nur SS-4. */
+export function globalBackofficeDarfUnterschrift(ein: { unterschrift: boolean; pflichtKey: unknown }): boolean {
+  const key = ein.pflichtKey == null ? "" : String(ein.pflichtKey).trim();
+  if (!ein.unterschrift && !key) return true;
+  return key === BACKOFFICE_UNTERSCHRIFT_PFLICHT;
+}
+/** POST …/dokument/:id/scan: der Scan im Namen des Kunden — beschränkt nur fürs SS-4. */
+export function globalBackofficeDarfScan(pflichtKey: unknown): boolean {
+  return String(pflichtKey ?? "").trim() === BACKOFFICE_UNTERSCHRIFT_PFLICHT;
+}
+/**
+ * DELETE …/dokument/:id: Die beschränkte Sicht entfernt nur, was FIAON abgelegt hat — ohne Unterschrift, ohne unterschriebene
+ * Fassung, ohne Pflichtformular und nie eine gesperrte Art. Was der Kunde hochgeladen hat, ein unterschriebenes Dokument oder
+ * ein Nachweis bleibt.
+ */
+export function globalBackofficeDarfEntfernen(d: { von?: unknown; art?: unknown; pflichtKey?: unknown; unterschriftVonId?: unknown; unterschriebenAm?: unknown } | null | undefined): boolean {
+  if (!d) return false;
+  const leer = (v: unknown) => v == null || String(v) === "";
+  return String(d.von ?? "") === "fiaon" && globalBackofficeDarfDokumentArt(d.art)
+    && leer(d.pflichtKey) && leer(d.unterschriftVonId) && leer(d.unterschriebenAm);
+}
+
+/**
+ * E-554 Nachbesserung 2: Der Angebots-Block in der beschränkten Sicht — per POSITIVLISTE. Vorher wurden nur Felder gelöscht;
+ * dabei blieben Summe, Jahres-Zeile (Euro-Text), Erstattungsbetrag, Teil-Hinweise („x € bezahlt, offen y €“), Garantieziel und
+ * -satz mit Zielbetrag und die Kunden-Token des Startgesprächs (Verschieben-, Kalender-, Google-Link) stehen. Jetzt kommt nur,
+ * was hier steht — ein neues Feld im Angebot bleibt draußen, bis es hier eingetragen ist.
+ */
+export function angebotBlockBeschraenkt(roh: unknown): Record<string, unknown> | null {
+  if (!roh || typeof roh !== "object" || Array.isArray(roh)) return null;
+  const a = roh as Record<string, any>;
+  const text = (v: unknown) => (typeof v === "string" ? v : null);
+  const sg = a.startgespraech && typeof a.startgespraech === "object" ? (a.startgespraech as Record<string, any>) : null;
+  return {
+    ...(text(a.art) ? { art: text(a.art) } : {}),
+    ref: text(a.ref),
+    fristBeginn: text(a.fristBeginn), fristEnde: text(a.fristEnde),
+    buergin: text(a.buergin) ?? "",
+    erstattungAusgeloest: a.erstattungAusgeloest === true,
+    garantieErfuelltAm: text(a.garantieErfuelltAm),
+    teile: (Array.isArray(a.teile) ? a.teile : []).map((t: any) => ({ nr: Number(t?.nr) || 0, titel: text(t?.titel) ?? "", stand: text(t?.stand) ?? "" })),
+    // Nur Stand und die Zeile „Tag, Uhrzeit, mit wem“ — nie verschiebenUrl/kalenderUrl/googleUrl (Kunden-Token).
+    startgespraech: sg && text(sg.stand) ? { stand: text(sg.stand), zeile: text(sg.zeile), satz: text(sg.satz) } : null,
+  };
+}
+
+/**
+ * E-554 Nachbesserung 2: Die Stationen-Sicht für die beschränkte Sicht — ohne Kapital (Institut, Betrag), ohne die Dokumente der
+ * gesperrten Arten und ohne die Werte der gesperrten Stationen Konto und ITIN im Feld gesellschaftPlus (Bank, Routing,
+ * Kontoinhaber, Institut, Masken). Dazu `nurStationen`: welche Stationen sie schreiben darf.
+ */
+export function stationenSichtBeschraenken(sicht: Record<string, any>): Record<string, any> {
+  const plus = sicht.gesellschaftPlus && typeof sicht.gesellschaftPlus === "object" ? (sicht.gesellschaftPlus as Record<string, unknown>) : null;
+  return {
+    ...sicht,
+    dokumente: backofficeDokumenteFiltern(sicht.dokumente),
+    ...(plus ? { gesellschaftPlus: Object.fromEntries(Object.entries(plus).filter(([k]) => !/^(konto|itin)/i.test(k))) } : {}),
+    kapital: [],
+    nurStationen: [...BACKOFFICE_STATIONEN_SCHREIBEN],
+  };
+}
+
+/**
  * E-554 Nachbesserung: Was eine BESCHRÄNKTE Sicht (Back Office, Gründungs-Weg) aus der Office-Sicht NICHT bekommt:
  *  · kundenLink — ein frisches Kunden-Token (365 Tage): damit wäre man im Portal der Kunde selbst (ITIN/Konto im Klartext,
  *    Vertrag, Rechnung, ZIP, Nachrichten unter seinem Namen, Konto-Einladung). Braucht das Back Office eine Kundensicht,
  *    kommt eine eigene Nur-Lese-Vorschau unter /agent — nie ein Kunden-Token.
  *  · vertragUrl/rechnungUrl — die Routen sind für diese Sicht ohnehin zu.
- *  · Geld: Betrag, Verwendungszweck, Rechnungsnummer, Teilzahlung, Zahlungsseite, Beträge der Angebots-Teile.
+ *  · Geld: Betrag, Verwendungszweck, Rechnungsnummer, Teilzahlung, Zahlungsseite.
+ * Nachbesserung 2: die Dokumente der gesperrten Arten (auch nicht zur Auswahl beim Hochladen); der Angebots-Block nur per
+ * Positivliste (angebotBlockBeschraenkt — ohne Summe, Euro-Texte, Erstattung, Garantieziel, Startgespräch-Links).
  * Dazu `rechte`: Die Akte blendet damit die Knöpfe aus, die hier ohnehin 403 gäben.
  */
 export function officeSichtBeschraenken(auftrag: Record<string, any>): Record<string, any> {
@@ -184,9 +275,9 @@ export function officeSichtBeschraenken(auftrag: Record<string, any>): Record<st
   delete a.betragCents; delete a.verwendungszweck; delete a.rechnungsnummer;
   delete a.jahresbetreuungPreisCents;
   if (a.zahlung && typeof a.zahlung === "object") a.zahlung = { status: a.zahlung.status };
-  if (a.angebot && typeof a.angebot === "object" && Array.isArray(a.angebot.teile)) {
-    a.angebot = { ...a.angebot, teile: a.angebot.teile.map((t: any) => { const { betragCents: _b, rechnungsnummer: _r, rechnungUrl: _u, ...rest } = t ?? {}; return rest; }) };
-  }
+  if ("angebot" in a) a.angebot = angebotBlockBeschraenkt(a.angebot);
+  if ("dokumente" in a) a.dokumente = backofficeDokumenteFiltern(a.dokumente);
+  if (Array.isArray(a.dokumentArten)) a.dokumentArten = a.dokumentArten.filter((x: any) => globalBackofficeDarfDokumentArt(x?.art));
   a.rechte = { eingeschraenkt: true, darf: [...BACKOFFICE_AKTIONEN] };
   return a;
 }
@@ -242,13 +333,15 @@ export function globalBackofficeSeite(wer: GlobalOfficeWer): boolean {
 
 /**
  * E-554: Darf diese Person die offenen Angebote sehen und ein Kontakt-Ergebnis eintragen (/agent/global-angebote)?
- * Der bestehende „Global“-Maßstab OHNE Back Office: die Leitung, wer Global-Aufträge führt, und wer in den
- * Einstellungen als zuständige Person für FIAON Global steht. Schreiben in der Ansichts-Sitzung prüft die Route.
+ * Nachbesserung 2 (Sicherheitsprüfung): NUR die Leitung und wer in der Einstellung `global_zustaendig_agent_id` als zuständige
+ * Person für FIAON Global steht. Vorher reichte „führt irgendeinen Global-Auftrag“ — ein einziger alter, stornierter oder
+ * Test-Auftrag öffnete so alle rund 300 offenen Angebote mit Name, E-Mail und Telefon. `fuehrtAuftraege` zählt hier nicht mehr.
+ * Das Back Office allein reicht nicht. Schreiben in der Ansichts-Sitzung prüft die Route.
  */
-export function globalAngeboteZugriff(wer: GlobalOfficeWer, lage: { fuehrtAuftraege: boolean; istEingestellt: boolean }): boolean {
+export function globalAngeboteZugriff(wer: GlobalOfficeWer, lage: { fuehrtAuftraege?: boolean; istEingestellt: boolean }): boolean {
   const id = Number(wer.agentId);
   if (!Number.isInteger(id) || id <= 0) return false;
-  return !!globalOfficeSiehtAlle(wer) || lage.fuehrtAuftraege === true || lage.istEingestellt === true;
+  return !!globalOfficeSiehtAlle(wer) || lage.istEingestellt === true;
 }
 
 // ── Fenster-Drossel ──────────────────────────────────────────────────────────

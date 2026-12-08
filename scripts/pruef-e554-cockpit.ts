@@ -9,6 +9,8 @@
 //   E  Ergebnis → Cockpit-Weg, Kartenzuordnung, Chef-Verlauf
 //   F  Quelltext: Routen hinter requireAgent, Wand mit Aktion, Einstellung, Client-Routen, Leiste, Rundgang, Neuigkeit
 //   G  Wortregel: kein Partnername, keine Personen-Kennung, keine echten Namen in den neuen Dateien
+//   H  Nachbesserung 2 (Sicherheitsprüfung 08.12.): je Fund 1–9 ein Fall — Dokumentarten, Unterschrift, Kartenzuordnung,
+//      Startgespräch-Token, Beträge (realistische Objekte), Ergebnis-Reihenfolge, ITIN-Stand, Entfernen, Liste (B)
 //   env -i PATH="$PATH" HOME="$HOME" TZ=Europe/Berlin node_modules/.bin/tsx scripts/pruef-e554-cockpit.ts
 // ═══════════════════════════════════════════════════════════════════════════
 import { readFileSync } from "node:fs";
@@ -92,7 +94,7 @@ gleich([R.globalBackofficeSeite(leitung), R.globalBackofficeSeite(admin), R.glob
   [true, true, true, true, false, false, false], "Seite (A): Leitung, Chef und Back Office — sonst nicht");
 const ang = (w: Parameters<typeof R.globalAngeboteZugriff>[0], f = false, e = false) => R.globalAngeboteZugriff(w, { fuehrtAuftraege: f, istEingestellt: e });
 gleich([ang(leitung), ang(fremd, true), ang(fremd, false, true), ang(bo), ang(fremd), ang({ agentId: null, rolle: "vertriebsleiter" })],
-  [true, true, true, false, false, false], "Liste (B): Leitung und Global-Rolle — Back Office allein nicht");
+  [true, false, true, false, false, false], "Liste (B): Leitung und eingestellte Global-Person — „führt einen Auftrag“ und Back Office allein nicht");
 
 // ── C ───────────────────────────────────────────────────────────────────────
 console.log("\n── C  „Wartet auf mich“");
@@ -207,7 +209,7 @@ ok(/const gruendung = !urteil\.erlaubt && globalBackofficeDarf\(aktion\)/.test(r
 ok(/auftrag: z\.beschraenkt \? officeSichtBeschraenken\(auftrag\)/.test(route), "Akte: beschränkte Sicht ohne Kundenlink/Beträge (Back Office, Gründungs-Weg)");
 ok(/beschraenkt: grund === "backoffice" \|\| grund === "gruendung"/.test(route), "beschränkt = Back Office oder Gründungs-Weg");
 ok(/z\.beschraenkt && !globalBackofficeDarfStation\(req\.body\?\.schluessel\)/.test(route), "Station speichern: in fremden Akten nur die Liste");
-ok(/kapital: \[\], nurStationen: \[\.\.\.BACKOFFICE_STATIONEN_SCHREIBEN\]/.test(route), "Stationen lesen: beschränkt ohne Kapital, mit nurStationen");
+ok(/z\.beschraenkt\s*\? \{ ok: true, \.\.\.stationenSichtBeschraenken\(sicht/.test(route) && /kapital: \[\],\s*nurStationen: \[\.\.\.BACKOFFICE_STATIONEN_SCHREIBEN\]/.test(datei("server/lib/fiaon-global-bereich-regeln.ts")), "Stationen lesen: beschränkt ohne Kapital, mit nurStationen (stationenSichtBeschraenken)");
 ok(/if \(!globalOfficeSiehtAlle\(person\)\)[\s\S]{0,300}ohneBetrag: true/.test(route), "Liste „Global“: fremde Aufträge ohne Betrag (außer Leitung)");
 const akte = datei("client/src/pages/agent/global-akte.tsx");
 ok(/akte\.eingeschraenkt \? REITER\.filter\(\(\[k\]\) => k !== "unterschriften"\)/.test(akte) && /!akte\.eingeschraenkt && <a className="pi-knopf still" href=\{`\/api\/fiaon\/agent\/global\/auftraege\/\$\{encodeURIComponent\(akte\.ref\)\}\/akte\.zip`\}/.test(akte), "Akte blendet ZIP und Reiter „Unterschriften“ in der beschränkten Sicht aus");
@@ -228,9 +230,9 @@ ok(/firmaAnrufSpeichern\(karte\.firmaId/.test(lib) && /firmaNotizSpeichern\(kart
 ok(/RETURNING id/.test(lib) && !/verlaufAngebot\(/.test(lib), "Verlauf mit RETURNING (nicht die stille verlaufAngebot)");
 const kontaktUpdate = /UPDATE fiaon_global_angebote\s+SET verlauf[\s\S]*?RETURNING id/.exec(lib)?.[0] ?? "";
 ok(kontaktUpdate && !/updated_at/.test(kontaktUpdate), "Kontakt-Ergebnis fasst updated_at NICHT an (optimistische Sperre der Kunden-Annahme)", kontaktUpdate);
-ok(/if \(!karte && rueckruf\)[\s\S]{0,400}auftragFuerKunden\(/.test(lib) && /schluessel: `global-angebot-rueckruf:\$\{id\}:\$\{rueckruf\.tag\}`/.test(lib), "Rückruf ohne Karte → Aufgabe (fällig am Rückruf-Tag, ein Schlüssel je Angebot und Tag)");
+ok(/if \(!rueckrufAnKarte && rueckruf\)[\s\S]{0,500}auftragFuerKunden\(/.test(lib) && /schluessel: `global-angebot-rueckruf:\$\{id\}:\$\{rueckruf\.tag\}`/.test(lib), "Rückruf ohne Karte (oder an einer Karte nur mit Notiz) → Aufgabe (fällig am Rückruf-Tag, ein Schlüssel je Angebot und Tag)");
 ok(/naechsteStation\(ohneNieAlsNaechstes\(voll\)\)/.test(lib) && /gruendungFaellig\(\{/.test(lib), "Liste (A): „Als Nächstes“ ohne ITIN, Gründungs-Knopf nach gruendungFaellig");
-ok(/if \(!erg\.ok\) return \{ ok: false, status: erg\.status/.test(lib) && lib.indexOf("if (!erg.ok) return") < lib.indexOf("UPDATE fiaon_global_angebote"), "scheitert die Karte (Pflicht-Notiz), wird am Angebot nichts gespeichert");
+ok(/if \(!erg\.ok\) \{\s*await eintragZurueck\(\);\s*return \{ ok: false, status: erg\.status/.test(lib), "scheitert die Karte (Pflicht-Notiz), wird der Eintrag am Angebot wieder herausgenommen — es bleibt nichts gespeichert");
 ok(/export async function firmaAnrufSpeichern/.test(firmen) && /router\.post\("\/agent\/firmen\/:id\/anruf", requireAgent[\s\S]{0,200}firmaAnrufSpeichern\(/.test(firmen), "Cockpit-Route ist eine dünne Hülle um firmaAnrufSpeichern");
 ok(/export async function firmaNotizSpeichern/.test(firmen) && /router\.post\("\/agent\/firmen\/:id\/notiz", requireAgent[\s\S]{0,200}firmaNotizSpeichern\(/.test(firmen), "Notiz-Route ist eine dünne Hülle um firmaNotizSpeichern");
 ok(/INSERT INTO fiaon_firmen_log \(firma_id, agent_id, agent_name, art, ergebnis, notiz\)\s*VALUES \(\$\{id\}, \$\{agent\.id\}, \$\{agent\.name\}, 'anruf'/.test(firmen), "der Anruf zählt als art='anruf'");
@@ -281,6 +283,158 @@ for (const p of ["client/src/pages/agent/rundgaenge.ts", "client/src/pages/agent
     : (/RUNDGANG_BACKOFFICE: RundgangSchritt\[\] = \[[\s\S]*?RUNDGANG_GLOBAL_ANGEBOTE: RundgangSchritt\[\] = \[[\s\S]*?\n\];/.exec(t)?.[0] ?? "");
   ok(abschnitt.length > 100 && !partner.test(abschnitt) && !(namen && namen.test(abschnitt)), `${p}: E-554-Abschnitt ohne Partnernamen${namen ? " und echte Namen" : ""}`);
 }
+
+// ── H ───────────────────────────────────────────────────────────────────────
+console.log("\n── H  Nachbesserung 2 (Sicherheitsprüfung 08.12.) — je Fund ein Fall");
+const S = await import("../shared/fiaon-global-stationen");
+const BER = await import("../shared/fiaon-global-bereich");
+const regeln = datei("server/lib/fiaon-global-bereich-regeln.ts");
+const libBereich = datei("server/lib/fiaon-global-bereich.ts");
+const handler = (pfad: string, methode = "(get|post|delete)") => {
+  const m = new RegExp(`router\\.${methode}\\("${pfad.replace(/[/:.]/g, (c) => `\\${c}`)}"[\\s\\S]*?\\n(router\\.|// ──|tageslauf)`).exec(route);
+  return m?.[0] ?? "";
+};
+
+// Fund 1: Dokumentarten der gesperrten Stationen
+const gesperrteStationen = ["konto", "itin", "karte_1", "kartenleiter", "kreditrahmen"];
+for (const st of gesperrteStationen) ok(!R.globalBackofficeDarfStation(st), `F1 Station „${st}“ ist fürs Back Office gesperrt (Voraussetzung)`);
+const stationsArten = gesperrteStationen.map((st) => S.GLOBAL_STATION_DOKUMENT[st]).filter(Boolean);
+gleich(stationsArten.filter((a) => R.globalBackofficeDarfDokumentArt(a)), [], "F1 jede Dokumentart einer gesperrten Station (GLOBAL_STATION_DOKUMENT) steht in der Sperrliste");
+gleich((R.BACKOFFICE_DOKUMENT_GESPERRT as readonly string[]).filter((a) => !BER.globalDokumentArt(a)), [], "F1 jede gesperrte Art gibt es wirklich (GLOBAL_DOKUMENTARTEN)");
+for (const a of ["bank_unterlage", "kontoauszug", "einkommensnachweis"]) ok(!R.globalBackofficeDarfDokumentArt(a), `F1 Konto/Einkommen: „${a}“ gesperrt`);
+const boStationsArten = [...B.BACKOFFICE_STATIONEN, "operating_agreement"].map((st) => S.GLOBAL_STATION_DOKUMENT[st]).filter(Boolean);
+ok(boStationsArten.length >= 3 && boStationsArten.every((a) => R.globalBackofficeDarfDokumentArt(a)), "F1 die Dokumente der Back-Office-Stationen bleiben offen (Gründungsurkunde, EIN-Brief, Operating Agreement)", boStationsArten);
+ok(R.globalBackofficeDarfDokumentArt(S.GLOBAL_STATION_UNTERSCHRIFT.ein.art) && R.globalBackofficeDarfDokumentArt("ITIN_BESCHEID") === false, "F1 SS-4 (Art „steuer“) bleibt offen; Groß/klein trickst die Sperre nicht aus");
+const dokListe = [
+  { id: 1, art: "itin_bescheid", name: "ITIN.pdf" }, { id: 2, art: "bank_vertrag", name: "Konto.pdf" }, { id: 3, art: "gruendungsurkunde", name: "Articles.pdf" },
+  { id: 4, art: "karten_unterlage" }, { id: 5, art: "kapital_vertrag" }, { id: 6, art: "kontoauszug" }, { id: 7, art: "einkommensnachweis" },
+  { id: 8, art: "bank_unterlage" }, { id: 9, art: "ein_brief" }, { id: 10 } as any,
+];
+const akteB = R.officeSichtBeschraenken({ ref: "R1", dokumente: dokListe, dokumentArten: BER.globalDokumentArtenFuer("office") });
+gleich(akteB.dokumente.map((d: any) => d.id), [3, 9], "F1 Akte (beschränkt): nur Dokumente erlaubter Arten — ohne Art fällt es auch weg");
+ok(!akteB.dokumentArten.some((x: any) => (R.BACKOFFICE_DOKUMENT_GESPERRT as readonly string[]).includes(x.art)) && akteB.dokumentArten.some((x: any) => x.art === "gruendungsurkunde"), "F1 Akte (beschränkt): gesperrte Arten auch nicht zur Auswahl beim Hochladen");
+const stB = R.stationenSichtBeschraenken({
+  status: "gestartet", schritte: [{ schluessel: "ein" }], kapital: [{ institut: "Bank", betragCents: 5000000 }], dokumente: dokListe,
+  gesellschaftPlus: { usTelefon: "+13075550148", ein: "12-3456789", itinMaske: "•••-••-1234", itinVorhanden: true, itinBescheidAm: "2026-11-01", kontoInstitut: "intern", kontoBank: "Bank", kontoAchRouting: "011000015", kontoNummerMaske: "•••• 1234", kontoInhaber: "MUSTER LLC" },
+});
+gleich([stB.dokumente.map((d: any) => d.id), stB.kapital, Object.keys(stB.gesellschaftPlus).sort(), stB.nurStationen.includes("konto")], [[3, 9], [], ["ein", "usTelefon"], false],
+  "F1 Stationen-Sicht (beschränkt): Dokumente gefiltert, kein Kapital, keine Konto-/ITIN-Werte, Konto nicht schreibbar");
+const hDokLesen = handler("/agent/global/auftraege/:ref/dokument/:id", "get");
+ok(/z\.beschraenkt[\s\S]*globalDokumentKopf\(z\.ref, req\.params\.id\)[\s\S]*globalBackofficeDarfDokumentArt\(kopf\.art\)[\s\S]*403/.test(hDokLesen) && hDokLesen.indexOf("globalDokumentKopf") < hDokLesen.indexOf("globalDokumentLesen("), "F1 GET dokument/:id: beschränkt erst die Art lesen, gesperrt → 403, dann erst öffnen");
+const hDokHoch = handler("/agent/global/auftraege/:ref/dokument", "post");
+ok(/if \(z\.beschraenkt\) \{\s*if \(!globalBackofficeDarfDokumentArt\(req\.body\?\.art\)\)[\s\S]{0,200}403/.test(hDokHoch) && hDokHoch.indexOf("globalBackofficeDarfDokumentArt") < hDokHoch.indexOf("globalOfficeDokument("), "F1 POST dokument: gesperrte Art → 403 VOR dem Ablegen");
+ok(/stationenSichtBeschraenken\(sicht/.test(handler("/agent/global/auftraege/:ref/stationen", "get")), "F1 GET stationen: beschränkt über stationenSichtBeschraenken");
+
+// Fund 2: Unterschrift nur fürs SS-4
+gleich(S.GLOBAL_STATION_UNTERSCHRIFT.ein.pflichtKey, R.BACKOFFICE_UNTERSCHRIFT_PFLICHT, "F2 der erlaubte Pflichtschlüssel ist genau das SS-4 an der Station EIN");
+gleich([
+  R.globalBackofficeDarfUnterschrift({ unterschrift: false, pflichtKey: undefined }),
+  R.globalBackofficeDarfUnterschrift({ unterschrift: true, pflichtKey: "irs_ss4" }),
+  R.globalBackofficeDarfUnterschrift({ unterschrift: false, pflichtKey: "irs_ss4" }),
+  R.globalBackofficeDarfUnterschrift({ unterschrift: true, pflichtKey: undefined }),
+  R.globalBackofficeDarfUnterschrift({ unterschrift: true, pflichtKey: "" }),
+  R.globalBackofficeDarfUnterschrift({ unterschrift: false, pflichtKey: "us_operating_agreement" }),
+  R.globalBackofficeDarfUnterschrift({ unterschrift: true, pflichtKey: "irs_8821" }),
+  R.globalBackofficeDarfUnterschrift({ unterschrift: true, pflichtKey: "IRS_SS4" }),
+], [true, true, true, false, false, false, false, false], "F2 ohne Unterschrift ja; SS-4 ja; beliebiges PDF zur Unterschrift, anderes Formular, falsche Schreibweise nein");
+gleich([R.globalBackofficeDarfScan("irs_ss4"), R.globalBackofficeDarfScan("us_operating_agreement"), R.globalBackofficeDarfScan(null)], [true, false, false], "F2 Scan im Namen des Kunden: beschränkt nur SS-4");
+ok(/globalBackofficeDarfUnterschrift\(\{ unterschrift: wahr\(req\.body\?\.unterschrift\), pflichtKey: req\.body\?\.pflichtKey \}\)[\s\S]{0,200}403/.test(hDokHoch) && hDokHoch.indexOf("globalBackofficeDarfUnterschrift") < hDokHoch.indexOf("globalDokumentZurUnterschrift"), "F2 POST dokument: Unterschrift/Pflichtschlüssel beschränkt geprüft, bevor abgelegt und zur Unterschrift gestellt wird");
+const hScan = handler("/agent/global/auftraege/:ref/dokument/:id/scan", "post");
+ok(/if \(z\.beschraenkt\) \{[\s\S]*globalBackofficeDarfScan\(kopf\.pflichtKey\)[\s\S]*403/.test(hScan) && hScan.indexOf("globalBackofficeDarfScan") < hScan.indexOf("dateiAnnehmen"), "F2 /scan: beschränkt nur SS-4 — geprüft VOR dem Körper (multer)");
+
+// Fund 3: Kartenzuordnung trifft keine fremde Karte
+const k3 = [
+  { id: 21, personId: 77, email: "fremd@x.test", telefon: "0151 44444444", updatedAt: "2026-12-08T10:00:00Z" },
+  { id: 22, personId: null, email: null, telefon: "+49 151 55555555", updatedAt: "2026-12-07T10:00:00Z" },
+  { id: 23, personId: null, email: null, telefon: "0151 55555555", updatedAt: "2026-12-08T11:00:00Z" },
+  { id: 24, personId: null, email: "andere@x.test", telefon: "0151 66666666", updatedAt: "2026-12-01T10:00:00Z" },
+  { id: 25, personId: 88, email: "eigen@x.test", telefon: null, updatedAt: "2026-12-01T10:00:00Z" },
+];
+gleich(B.karteZuordnen({ personId: 5, email: "fremd@x.test" }, k3), null, "F3 gleiche E-Mail, aber die Karte gehört einer ANDEREN Person → keine Karte");
+gleich(B.karteZuordnen({ personId: null, email: "fremd@x.test" }, k3), null, "F3 Angebot ohne Person, Karte mit Person → keine Karte über die E-Mail");
+gleich(B.karteZuordnen({ personId: 5, telefon: "0151 44444444" }, k3), null, "F3 gleiche Nummer, Karte einer anderen Person → keine Karte");
+gleich(B.karteZuordnen({ telefon: "0151 55555555" }, k3), null, "F3 Telefon mit ZWEI Treffern → keine Karte (vorher gewann die neueste)");
+gleich(B.karteZuordnen({ email: "ich@x.test", telefon: "0151 66666666" }, k3), null, "F3 Telefon trifft genau eine Karte, die trägt aber eine andere E-Mail → keine Karte");
+gleich(B.karteZuordnen({ telefon: "0151 66666666" }, k3), { firmaId: 24, ueber: "telefon" }, "F3 Telefon mit genau einem Treffer, Angebot ohne E-Mail → Karte");
+gleich(B.karteZuordnen({ personId: 88, email: "x@x.test" }, k3), { firmaId: 25, ueber: "person" }, "F3 dieselbe Person bleibt der erste Weg");
+ok(/if \(!rueckrufAnKarte && rueckruf\)[\s\S]{0,400}auftragFuerKunden\(/.test(lib), "F3 ohne (sichere) Karte bleibt das Ergebnis am Angebot, ein Rückruf wird Aufgabe");
+
+// Fund 4 + 5: realistische Angebots-Blöcke (alle Felder, wie angebotSichtZurAkte/firmaSichtZurAkte/kapitalSichtZurAkte sie bauen)
+const startgespraechVoll = {
+  stand: "gebucht", titel: "Ihr Startgespräch", zeile: "Montag, 14.12.2026, 10:00 Uhr mit Ihrem Ansprechpartner", wie: "Wir rufen Sie an — dreißig Minuten.", satz: null,
+  kalenderUrl: "https://fiaon.com/kalender/k/STORNOTOKEN123.ics", googleUrl: "https://calendar.google.com/calendar/render?action=TEMPLATE&text=FIAON",
+  verschiebenUrl: "https://fiaon.com/termin/absagen/STORNOTOKEN123?anrede=sie&bereich=business",
+  texte: { kalender: "In den Kalender", google: "Google Kalender", verschieben: "Verschieben" },
+};
+const individuell = {
+  ref: "IA-2026-0001", buergin: "Bürgin Probe",
+  teile: [
+    { nr: 1, titel: "Teil 1 — Gründung", betragCents: 490000, stand: "bezahlt", rechnungsnummer: "RE-1", bestellRef: null },
+    { nr: 2, titel: "Teil 2 — Kapital", betragCents: 990000, stand: "offen", rechnungsnummer: "RE-2", bestellRef: null, hinweis: "2.000,00 € bezahlt, offen 7.900,00 € bis 31.12.2026", rechnungUrl: "/api/x/rechnung.pdf?t=TOKEN" },
+  ],
+  fristBeginn: "2026-12-01", fristEnde: "2027-03-01", erstattungAusgeloest: false, teil2Bedingung: "erst nach Eintragung der Gesellschaft und dem ersten Kapital oder der ersten Karte",
+  garantieZiel: "Kreditrahmen von 50.000 € und drei Business-Kreditkarten", garantieErfuelltAm: null, erstattungCents: 1480000, startgespraech: startgespraechVoll,
+};
+const firmaBlock = {
+  art: "firma", ref: "IA-FIRMA-2026-0002", teile: [{ nr: 1, titel: "Gründung", betragCents: 350000, stand: "bezahlt", rechnungsnummer: "RE-3", bestellRef: "B-3" }],
+  fristBeginn: "2026-12-01", fristEnde: "2027-06-01", buergin: "Bürgin Probe", erstattungAusgeloest: false, teil2Bedingung: "nach der ersten Runde",
+  garantieZiel: "erste Runde über 250.000 $ für die US-Gesellschaft", garantieErfuelltAm: null, erstattungCents: 350000, startgespraech: startgespraechVoll,
+};
+const KAP = await import("../shared/fiaon-global-angebot-kapital");
+const kapSicht = KAP.kapitalMeinAuftrag({
+  fassung: KAP.KAPITAL_FASSUNG, angenommenAm: "2026-11-20", garantieErfuelltAm: null, erstattungAusgeloest: false,
+  parameter: { preisCents: 690000, jahresCents: 120000, buergschaftCents: 300000, auszahlungCents: 500000, garantieWochen: 8, kapitalChf: 100000 } as any,
+  teile: [{ nr: 1, titel: "Gründungskosten", betragCents: 690000, stand: "bezahlt", rechnungsnummer: "RE-4", bestellRef: "B-4", ereignisAm: null, bezahltAm: "2026-11-21" }],
+});
+const kapitalBlock = { art: "kapital", ref: "IA-KAPITAL-2026-0003", buergin: "Bürgin Probe", erstattungAusgeloest: false, garantieErfuelltAm: null, erstattungCents: 690000, startgespraech: null, ...kapSicht };
+ok(/€/.test(JSON.stringify(kapSicht)) && kapSicht.summeCents > 0 && kapSicht.jahresZeile.length > 0, "F5 Prüfobjekt Kapital ist echt (kapitalMeinAuftrag liefert Summe, Euro-Texte, Jahres-Zeile)");
+for (const [name, block] of [["Individualangebot", individuell], ["Firmen-Angebot", firmaBlock], ["Kapital-Angebot", kapitalBlock]] as const) {
+  const sichtH = R.officeSichtBeschraenken({ ref: "R1", angebot: block });
+  const j = JSON.stringify(sichtH.angebot);
+  ok(!/€|\$|Cents|summe|jahresZeile|garantieSatz|garantieZiel|hinweis|rechnungsnummer|RE-\d|teil2Bedingung|seiteHinweis/i.test(j), `F5 ${name}: keine Beträge, Euro-/Dollar-Texte, Summen, Hinweise, Garantieziele, Rechnungsnummern`, j);
+  ok(!/Url|STORNOTOKEN|TOKEN|https?:|\/termin\/|\/kalender\//.test(j), `F4 ${name}: kein Kunden-Token, keine Startgespräch-Links`, j);
+  gleich(Object.keys(sichtH.angebot.teile[0] ?? {}).sort(), ["nr", "stand", "titel"], `F5 ${name}: Teile nur {nr, titel, stand}`);
+  ok(sichtH.angebot.ref === block.ref && sichtH.angebot.teile.length === block.teile.length, `F5 ${name}: Ref und Teile (ohne Geld) bleiben`);
+}
+gleich(R.officeSichtBeschraenken({ angebot: individuell }).angebot.startgespraech, { stand: "gebucht", zeile: startgespraechVoll.zeile, satz: null }, "F4 Startgespräch: nur Stand und Zeile „Tag, Uhrzeit, mit wem“");
+gleich([R.officeSichtBeschraenken({ angebot: null }).angebot, R.officeSichtBeschraenken({ angebot: "kaputt" }).angebot, "angebot" in R.officeSichtBeschraenken({ ref: "R" })], [null, null, false], "F5 kein oder kaputter Angebots-Block → null bzw. fehlt");
+
+// Fund 6: Ergebnis-Knopf — Reihenfolge und Nebenwirkungen
+gleich(["termin", "antrag", "kunde", "TERMIN"].map((st) => B.cockpitWegFuerKarte("erreicht", st)), [{ weg: "notiz" }, { weg: "notiz" }, { weg: "notiz" }, { weg: "notiz" }], "F6 „erreicht“ an Termin/Antrag/Kunde → nur Notiz (kein Status zurück auf „in Arbeit“)");
+gleich(B.cockpitWegFuerKarte("rueckruf", "antrag"), { weg: "notiz" }, "F6 „Rückruf“ an Antrag → nur Notiz (keine Wiedervorlage)");
+gleich([B.cockpitWegFuerKarte("erreicht", "neu"), B.cockpitWegFuerKarte("rueckruf", "in_arbeit"), B.cockpitWegFuerKarte("nicht_erreicht", null)],
+  [B.cockpitErgebnisAus("erreicht"), B.cockpitErgebnisAus("rueckruf"), B.cockpitErgebnisAus("nicht_erreicht")], "F6 an neuen/laufenden Karten unverändert der Anruf-Weg");
+ok(lib.indexOf("UPDATE fiaon_global_angebote") > 0 && lib.indexOf("UPDATE fiaon_global_angebote") < lib.indexOf("await firmaAnrufSpeichern(karte.firmaId"), "F6 erst der Eintrag am Angebot, dann die Karte");
+ok(/if \(!z\) \{[\s\S]{0,400}doppelt: true[\s\S]{0,300}status: 409/.test(lib), "F6 Angebot nicht gespeichert → die Karte wird nicht angefasst (Doppel: ok ohne zweiten Eintrag, sonst 409)");
+ok(/x->>'agentId' = \$\{String\(agent\.id\)\} AND x->>'ergebnis' = \$\{e\}[\s\S]{0,200}INTERVAL '60 seconds'/.test(lib), "F6 Doppel am Angebot: gleiche Person + gleiches Ergebnis binnen 60 s — im UPDATE selbst");
+ok(/fiaon_firmen_log[\s\S]{0,200}agent_id = \$\{agent\.id\} AND art = 'anruf' AND ergebnis = \$\{weg\.ergebnis\}[\s\S]{0,100}INTERVAL '60 seconds'/.test(lib), "F6 Doppel an der Karte: gleiche Person + gleiches Ergebnis binnen 60 s → kein zweiter Anruf");
+ok(/catch \(err\) \{\s*await eintragZurueck\(\);\s*throw err;/.test(lib), "F6 wirft die Karte, kommt der Eintrag am Angebot ebenfalls wieder heraus");
+ok(/const kartenStatus = karte \? \(kandidaten\.find/.test(lib) && /cockpitWegFuerKarte\(e, kartenStatus\)/.test(lib), "F6 der Weg an der Karte hängt am Kartenstatus");
+
+// Fund 7: ITIN-Stand
+const hGes = handler("/agent/global/auftraege/:ref/gesellschaft", "post");
+ok(/const \{ itinStand: _itin, \.\.\.ohneItin \}/.test(hGes) && /z\.beschraenkt \? ohneItin : b/.test(hGes), "F7 /gesellschaft: beschränkt ohne itinStand im Körper");
+ok(/if \("itinStand" in ein\)/.test(libBereich), "F7 fehlt itinStand, bleibt der gespeicherte Stand (globalGesellschaftSetzen fragt „in ein“)");
+
+// Fund 8: Entfernen mit Grenze
+gleich([
+  R.globalBackofficeDarfEntfernen({ von: "fiaon", art: "post" }),
+  R.globalBackofficeDarfEntfernen({ von: "kunde", art: "reisepass" }),
+  R.globalBackofficeDarfEntfernen({ von: "fiaon", art: "steuer", pflichtKey: "irs_ss4" }),
+  R.globalBackofficeDarfEntfernen({ von: "fiaon", art: "operating_agreement", unterschriebenAm: "2026-12-01T10:00:00Z" }),
+  R.globalBackofficeDarfEntfernen({ von: "fiaon", art: "sonstiges", unterschriftVonId: 12 }),
+  R.globalBackofficeDarfEntfernen({ von: "fiaon", art: "itin_bescheid" }),
+  R.globalBackofficeDarfEntfernen(null),
+], [true, false, false, false, false, false, false], "F8 entfernen: nur von FIAON, ohne Unterschrift/Fassung/Pflichtformular, keine gesperrte Art");
+const hDel = handler("/agent/global/auftraege/:ref/dokument/:id", "delete");
+ok(/if \(!z\.beschraenkt\) return globalDokumentEntfernen/.test(hDel) && /globalBackofficeDarfEntfernen\(kopf\)[\s\S]{0,40}status: 403/.test(hDel) && /nurBeschraenkt: \{ gesperrteArten: BACKOFFICE_DOKUMENT_GESPERRT \}/.test(hDel), "F8 DELETE: beschränkt erst prüfen, dann mit Grenzen löschen");
+ok(/AND von = 'fiaon' AND pflicht_key IS NULL AND unterschrift_von_id IS NULL AND unterschrieben_am IS NULL\s*AND NOT \(LOWER\(art\) = ANY/.test(libBereich), "F8 dieselben Grenzen stehen im UPDATE (zwischen Prüfen und Löschen ändert sich nichts)");
+
+// Fund 9: Liste (B)
+gleich([ang(zust, true, false), ang({ agentId: 7, rolle: "agent" }, true, false), ang({ agentId: 7, rolle: "agent" }, false, true), ang({ agentId: 6, rolle: "agent", chef: true }), ang({ agentId: 6, rolle: "agent", adminCode: true })],
+  [false, false, true, true, true], "F9 Liste (B): wer nur irgendeinen Auftrag führt, sieht sie NICHT; die eingestellte Global-Person, Chef und Verwaltung ja");
+ok(/globalAngeboteZugriff\(person, \{ istEingestellt: lage\.istEingestellt \}\)/.test(route), "F9 die Route reicht nur „eingestellt“ weiter — „führt Aufträge“ zählt nicht");
+ok(!/lage\.fuehrtAuftraege === true/.test(/export function globalAngeboteZugriff[\s\S]*?\n\}/.exec(regeln)?.[0] ?? "x lage.fuehrtAuftraege === true"), "F9 die Regel selbst fragt fuehrtAuftraege nicht mehr");
 
 console.log(`\n${rot.length ? "ROT" : "GRÜN"}: ${gut} ok, ${rot.length} rot`);
 if (rot.length) { for (const r of rot) console.log(`  · ${r}`); process.exit(1); }

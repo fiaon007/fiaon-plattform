@@ -181,6 +181,18 @@ export function cockpitErgebnisAus(e: KontaktErgebnis): { weg: "anruf"; ergebnis
 }
 
 /**
+ * E-554 Nachbesserung 2: Karten, die schon WEITER sind als ein Anruf-Ergebnis — Termin steht, Antrag läuft, ist Kunde. Ein
+ * Anruf über firmaAnrufSpeichern schriebe sie zurück auf „in Arbeit“/„Wiedervorlage“ (der Status hängt dort nur am Ergebnis).
+ * An solchen Karten landet das Ergebnis deshalb nur als Notiz; ein Rückruf wird dann eine Aufgabe (wie ohne Karte).
+ */
+export const KARTE_NUR_NOTIZ = ["termin", "antrag", "kunde"] as const;
+/** Der Weg an der Karte — wie cockpitErgebnisAus, aber an einer Karte aus KARTE_NUR_NOTIZ immer nur „notiz“. */
+export function cockpitWegFuerKarte(e: KontaktErgebnis, kartenStatus: unknown): ReturnType<typeof cockpitErgebnisAus> {
+  if ((KARTE_NUR_NOTIZ as readonly string[]).includes(String(kartenStatus ?? "").trim().toLowerCase())) return { weg: "notiz" };
+  return cockpitErgebnisAus(e);
+}
+
+/**
  * Der Link zur Cockpit-Karte — nur mit zugeordneter Karte. E-554 Nachbesserung: Vorher gab es ohne Karte `?person=`; das
  * Cockpit sucht dort genau nach dieser person_id — und die Zuordnung hatte schon keine Karte gefunden. Der Link lief immer ins Leere.
  */
@@ -191,8 +203,13 @@ export function cockpitLink(ein: { firmaId?: number | null }): string | null {
 
 /**
  * Welche Cockpit-Karte gehört zu einem Angebot? Reihenfolge: dieselbe Person (person_id) → dieselbe E-Mail →
- * dieselben letzten 9 Ziffern der Telefonnummer. Gibt es auf einer Stufe mehrere, gewinnt die zuletzt bearbeitete
- * Karte (`updatedAt`). null = keine Karte.
+ * dieselben letzten 9 Ziffern der Telefonnummer. null = keine Karte (dann bleibt das Ergebnis nur am Angebot, ein Rückruf
+ * wird eine Aufgabe).
+ * E-554 Nachbesserung 2 (Sicherheitsprüfung): Über E-Mail und Telefon nur Karten OHNE Person oder mit DERSELBEN Person wie das
+ * Angebot — eine Karte, die einer anderen Person gehört, ist nie „dieselbe“. Über das Telefon (nur die letzten 9 Ziffern,
+ * Zentralen und Familien teilen Nummern) nur bei GENAU EINEM Treffer, und nur, wenn die Karte keine andere E-Mail trägt.
+ * Vorher gewann bei mehreren die neueste — und das Ergebnis schrieb fremde Karten um (Status, Zuständigkeit, Anruf-Auftrag).
+ * Bei Person und E-Mail gewinnt unter mehreren die zuletzt bearbeitete Karte (`updatedAt`).
  */
 export function karteZuordnen(
   angebot: { personId?: number | null; email?: string | null; telefon?: string | null },
@@ -201,19 +218,29 @@ export function karteZuordnen(
   const zeit = (k: { updatedAt?: string | Date | null }) => { const t = new Date(String(k.updatedAt ?? "")).getTime(); return Number.isFinite(t) ? t : 0; };
   const neueste = [...karten].filter((k) => Number.isInteger(Number(k.id)) && Number(k.id) > 0).sort((a, b) => zeit(b) - zeit(a));
   const pid = Number(angebot.personId);
-  if (Number.isInteger(pid) && pid > 0) {
+  const hatPid = Number.isInteger(pid) && pid > 0;
+  if (hatPid) {
     const k = neueste.find((x) => Number(x.personId) === pid);
     if (k) return { firmaId: Number(k.id), ueber: "person" };
   }
+  // Ab hier nur Karten ohne Person oder mit derselben Person.
+  const frei = neueste.filter((x) => {
+    const kp = Number(x.personId);
+    const ohne = x.personId == null || !(Number.isInteger(kp) && kp > 0);
+    return ohne || (hatPid && kp === pid);
+  });
   const mail = String(angebot.email ?? "").trim().toLowerCase();
   if (mail) {
-    const k = neueste.find((x) => String(x.email ?? "").trim().toLowerCase() === mail);
+    const k = frei.find((x) => String(x.email ?? "").trim().toLowerCase() === mail);
     if (k) return { firmaId: Number(k.id), ueber: "email" };
   }
   const t9 = telefonSchluessel(angebot.telefon);
   if (t9) {
-    const k = neueste.find((x) => telefonSchluessel(x.telefon) === t9);
-    if (k) return { firmaId: Number(k.id), ueber: "telefon" };
+    const treffer = frei.filter((x) => telefonSchluessel(x.telefon) === t9);
+    if (treffer.length === 1) {
+      const kMail = String(treffer[0].email ?? "").trim().toLowerCase();
+      if (!kMail || !mail || kMail === mail) return { firmaId: Number(treffer[0].id), ueber: "telefon" };
+    }
   }
   return null;
 }

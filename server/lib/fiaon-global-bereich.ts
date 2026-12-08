@@ -1060,12 +1060,47 @@ export async function globalDokumentLesen(ref: string, idRoh: unknown, fuer: "ku
   return { inhalt: Buffer.from(d.inhalt), mime: String(d.mime), dateiname: String(d.dateiname) };
 }
 
-export async function globalDokumentEntfernen(ref: string, idRoh: unknown, agent: BereichAgent): Promise<Erg<{ meldung: string }>> {
+/**
+ * E-554 Nachbesserung 2: Der Kopf eines Dokuments (ohne Inhalt) — damit die Office-Routen der BESCHRÄNKTEN Sicht (Back Office,
+ * Gründungs-Weg) VOR dem Öffnen, Scannen oder Entfernen die Art und den Unterschrifts-Stand prüfen können
+ * (globalBackofficeDarfDokumentArt/-Scan/-Entfernen in fiaon-global-bereich-regeln.ts). null = gibt es nicht (mehr).
+ */
+export async function globalDokumentKopf(ref: string, idRoh: unknown): Promise<{ id: number; art: string; von: string; pflichtKey: string | null; unterschriftVonId: number | null; unterschriebenAm: string | null } | null> {
   await ensureGlobalBereich();
   const id = Number(idRoh);
-  const [d] = Number.isInteger(id) && id > 0 ? ((await sqlPool`
-    UPDATE fiaon_global_dokumente SET geloescht_am = NOW() WHERE id = ${id} AND ref = ${ref} AND geloescht_am IS NULL RETURNING dateiname, art, von`) as any[]) : [];
-  if (!d) return nein(404, "Dieses Dokument gibt es nicht (mehr).");
+  if (!Number.isInteger(id) || id <= 0) return null;
+  // Die Spalten pflicht_key / unterschrift_von_id / unterschrieben_am legen die Mandats- und Akten-Tabellen an.
+  await import("./fiaon-global-mandat").then((m) => m.ensureGlobalMandat());
+  await import("./fiaon-global-akte-komplett").then((m) => m.ensureAkteKomplett());
+  const [d] = (await sqlPool`
+    SELECT id, art, von, pflicht_key, unterschrift_von_id, unterschrieben_am FROM fiaon_global_dokumente
+     WHERE id = ${id} AND ref = ${ref} AND geloescht_am IS NULL LIMIT 1`) as any[];
+  if (!d) return null;
+  return {
+    id: Number(d.id), art: String(d.art ?? ""), von: String(d.von ?? ""), pflichtKey: d.pflicht_key ? String(d.pflicht_key) : null,
+    unterschriftVonId: d.unterschrift_von_id != null ? Number(d.unterschrift_von_id) : null, unterschriebenAm: iso(d.unterschrieben_am),
+  };
+}
+
+/**
+ * `opts.nurBeschraenkt` (E-554 Nachbesserung 2): Back Office / Gründungs-Weg — dieselben Grenzen wie globalBackofficeDarfEntfernen
+ * stehen zusätzlich IM UPDATE (nur von FIAON, ohne Unterschrift, ohne unterschriebene Fassung, ohne Pflichtformular, keine
+ * gesperrte Art). So ändert sich zwischen Prüfung und Löschen nichts mehr.
+ */
+export async function globalDokumentEntfernen(ref: string, idRoh: unknown, agent: BereichAgent, opts: { nurBeschraenkt?: { gesperrteArten: readonly string[] } } = {}): Promise<Erg<{ meldung: string }>> {
+  await ensureGlobalBereich();
+  const id = Number(idRoh);
+  const b = opts.nurBeschraenkt;
+  const [d] = !(Number.isInteger(id) && id > 0) ? []
+    : b ? ((await sqlPool`
+      UPDATE fiaon_global_dokumente SET geloescht_am = NOW()
+       WHERE id = ${id} AND ref = ${ref} AND geloescht_am IS NULL
+         AND von = 'fiaon' AND pflicht_key IS NULL AND unterschrift_von_id IS NULL AND unterschrieben_am IS NULL
+         AND NOT (LOWER(art) = ANY(${[...b.gesperrteArten]}))
+       RETURNING dateiname, art, von`) as any[])
+    : ((await sqlPool`
+      UPDATE fiaon_global_dokumente SET geloescht_am = NOW() WHERE id = ${id} AND ref = ${ref} AND geloescht_am IS NULL RETURNING dateiname, art, von`) as any[]);
+  if (!d) return b ? nein(403, "Dieses Dokument entfernt die zuständige Person oder die Leitung — im Back Office geht es hier nicht.") : nein(404, "Dieses Dokument gibt es nicht (mehr).");
   await verlaufSchreiben(ref, { art: "dokument", text: `Dokument entfernt: ${globalDokumentArtText(d.art, "de")} („${String(d.dateiname)}“, abgelegt von ${d.von === "kunde" ? "Kunde" : "FIAON"}).`, sichtbar: false, agentId: agent.id });
   return { ok: true, meldung: "Dokument entfernt. Es bleibt in der Datenbank erhalten, ist aber für niemanden mehr abrufbar." };
 }

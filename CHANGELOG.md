@@ -48,6 +48,20 @@ Jede Änderung am System bekommt hier einen Eintrag im selben Commit:
     Der tote Link „Im Cockpit suchen“ ist weg. Der Chef-Verlauf zeigt Notiz und Rückruf in Worten.
   - *Neuigkeit:* nur noch für die offenen Angebote, nicht „wichtig“. Den Raum „Back Office“ kündigt erst der Plattform-Lauf an,
     der die Einstellung setzt. Prüfstand ohne echte Namen (Sperrwörter aus einer lokalen Datei).
+- **Nachbesserung 2 nach der Sicherheitsprüfung (08.12.2026), neun Funde:**
+  - *Dokumente der gesperrten Stationen:* Die beschränkte Sicht sieht, öffnet, lädt und entfernt keine Dokumente der Arten ITIN-Bescheid,
+    Bank-Unterlage, Bankvertrag, Karten-Unterlage, Kreditvertrag, Kontoauszug, Einkommensnachweis (`BACKOFFICE_DOKUMENT_GESPERRT`) —
+    in der Akte, in der Stationen-Sicht (dort auch ohne Konto-/ITIN-Werte) und an den Routen (Art wird vor dem Öffnen gelesen, 403).
+  - *Unterschrift:* Zur Unterschrift stellt die beschränkte Sicht nur das SS-4 (`irs_ss4`); der Scan im Namen des Kunden ebenso.
+  - *Kartenzuordnung:* Über E-Mail und Telefon nur Karten ohne Person oder mit derselben Person; über das Telefon nur bei genau einem
+    Treffer ohne abweichende E-Mail. Sonst bleibt das Ergebnis am Angebot, ein Rückruf wird eine Aufgabe.
+  - *Angebots-Block per Positivliste:* nur Ref, Frist, Bürgin, Erstattung ja/nein, Garantie erfüllt am, Teile {Nr., Titel, Stand}
+    und das Startgespräch ohne Links — keine Summe, keine Euro-Texte, kein Garantieziel, keine Kunden-Token.
+  - *Ergebnis-Knopf:* erst der Eintrag am Angebot, dann die Karte (scheitert sie, kommt der Eintrag wieder heraus); Doppel binnen
+    60 Sekunden abgefangen; Karten mit Termin, Antrag oder Kunde bekommen nur eine Notiz.
+  - *ITIN-Stand* schreibt die beschränkte Sicht nicht. *Entfernen* nur, was FIAON abgelegt hat, ohne Unterschrift und Pflichtformular.
+  - *Offene Angebote* sehen nur noch die Leitung und die in `global_zustaendig_agent_id` eingestellte Person — „führt irgendeinen
+    Global-Auftrag“ reicht nicht mehr.
 - **Wo:** `shared/fiaon-global-backoffice.ts` (neu, rein), `server/lib/fiaon-global-backoffice.ts` (neu),
   `server/lib/fiaon-global-bereich-regeln.ts`, `server/routes/fiaon-global-bereich.ts`, `server/routes/fiaon-firmen.ts`
   (`firmaAnrufSpeichern`, `firmaNotizSpeichern` — Verhalten gleich), `client/src/pages/agent/backoffice.tsx`,

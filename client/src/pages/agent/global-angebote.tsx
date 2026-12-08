@@ -11,7 +11,7 @@
 // und die Karte taucht nicht als „nie angerufen“ wieder auf. Bei einem Business-Lead verlangt die Karte bei
 // „erreicht“ und „Rückruf“ zwei, drei Sätze (mindestens 40 Zeichen) — die Seite zeigt den Satz am Notizfeld.
 //
-// Wer das sieht: die Leitung und wer FIAON Global führt (Server: GET /api/fiaon/agent/global/angebote).
+// Wer das sieht: die Leitung und die zuständige Person für FIAON Global aus den Einstellungen (Server: GET /api/fiaon/agent/global/angebote).
 // ═══════════════════════════════════════════════════════════════════════════
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Link } from "wouter";
@@ -119,7 +119,7 @@ function Innen() {
       )}
       {zustand === "kein_zugriff" && (
         <div className="gl-glas gl-still" role="status">
-          <b>Die offenen Angebote sieht, wer FIAON Global führt, und die Leitung.</b>
+          <b>Die offenen Angebote sieht die zuständige Person für FIAON Global und die Leitung.</b>
           <p>Deine Firmenkontakte findest du im Raum Firmen.</p>
           <Link href="/agent/firmen" className="pi-knopf still">Zum Raum Firmen</Link>
         </div>

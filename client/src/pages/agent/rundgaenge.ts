@@ -2050,7 +2050,9 @@ export const RUNDGANG_BACKOFFICE: RundgangSchritt[] = [
       + "Tresor legen, Fristen, Notiz. „Gründung bestellen“ "
       + "öffnet die Bestell-Anleitung mit jedem Wert zum Kopieren. Fertig ist die Bestellung mit der Bestellnummer — dann steht "
       + "„Gründung eingereicht“, und der Kunde sieht es im Portal.",
-    tipp: "Etappe, Abschluss, Kapital, Stichtag, Konto, ITIN und Karten bleiben bei der zuständigen Person und der Leitung. Brauchst du dort etwas, sag kurz Bescheid.",
+    tipp: "Etappe, Abschluss, Kapital, Stichtag, Konto, ITIN und Karten bleiben bei der zuständigen Person und der Leitung — auch ihre Dokumente "
+      + "(ITIN-Bescheid, Bank, Karten, Kredit, Einkommen, Kontoauszug). Zur Unterschrift stellst du nur das SS-4; entfernen kannst du nur, "
+      + "was FIAON abgelegt hat und noch nicht unterschrieben ist. Brauchst du dort etwas, sag kurz Bescheid.",
   },
 ];
 
@@ -2070,8 +2072,9 @@ export const RUNDGANG_GLOBAL_ANGEBOTE: RundgangSchritt[] = [
   },
   {
     titel: "Mit der Cockpit-Karte verbunden.",
-    text: "Gehört das Angebot zu einer Karte im Raum Firmen, landet dein Ergebnis auch dort — als Anruf, genau wie mit dem Knopf im Cockpit. "
-      + "Bei „Sonstiges“ als Notiz. Bei einem Business-Lead brauchen „erreicht“ und „Rückruf“ zwei, drei Sätze (mindestens 40 Zeichen). "
+    text: "Gehört das Angebot sicher zu einer Karte im Raum Firmen (dieselbe Person, dieselbe E-Mail oder genau eine Karte mit der Nummer), "
+      + "landet dein Ergebnis auch dort — als Anruf, genau wie mit dem Knopf im Cockpit. Bei „Sonstiges“ als Notiz, ebenso an einer Karte, "
+      + "die schon weiter ist (Termin, Antrag, Kunde). Bei einem Business-Lead brauchen „erreicht“ und „Rückruf“ zwei, drei Sätze (mindestens 40 Zeichen). "
       + "Ohne Karte kommt ein Rückruf als Aufgabe unter Tasks. Fällige Rückrufe stehen oben.",
   },
 ];

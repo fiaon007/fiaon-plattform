@@ -20,7 +20,7 @@ import { berlinToday } from "./fiaon-time";
 import { globalBereichListe } from "./fiaon-global-bereich";
 import {
   BACKOFFICE_SETTING, BACKOFFICE_STATIONEN, angebotArt, angebotKontakt, angeboteSortieren, backofficeIdsLesen, backofficeNachhalten, backofficeOffen,
-  cockpitErgebnisAus, cockpitLink, karteZuordnen, kontaktErgebnisLesen, kontaktWas, ohneNieAlsNaechstes, rueckrufLage, telefonSchluessel, wartetAufMich,
+  cockpitLink, cockpitWegFuerKarte, karteZuordnen, kontaktErgebnisLesen, kontaktWas, ohneNieAlsNaechstes, rueckrufLage, telefonSchluessel, wartetAufMich,
   KONTAKT_TEXT, type BackofficeStand, type KontaktErgebnis,
 } from "../../shared/fiaon-global-backoffice";
 import { GLOBAL_FAHRPLAN, globalSchrittTitel } from "../../shared/fiaon-global-mandat";
@@ -180,19 +180,19 @@ export async function backofficeListe(agentId: number): Promise<BackofficeZeile[
 }
 
 // ── (B) OFFENE ANGEBOTE ──────────────────────────────────────────────────────
-interface KartenKandidat { id: number; personId: number | null; email: string | null; telefon: string | null; updatedAt: string | null }
+interface KartenKandidat { id: number; personId: number | null; email: string | null; telefon: string | null; updatedAt: string | null; status: string | null }
 
 /** Alle Karten, die zu einer der Personen, Mails oder Telefonnummern passen könnten — EINE Abfrage. */
 async function kartenKandidaten(personIds: number[], mails: string[], tel9: string[]): Promise<KartenKandidat[]> {
   if (!personIds.length && !mails.length && !tel9.length) return [];
   const rows = (await sqlPool`
-    SELECT id, person_id, email, telefon, updated_at FROM fiaon_firmen_leads
+    SELECT id, person_id, email, telefon, updated_at, status FROM fiaon_firmen_leads
      WHERE person_id = ANY(${personIds.length ? personIds : [0]}::int[])
         OR LOWER(COALESCE(email, '')) = ANY(${mails.length ? mails : ["-"]})
         OR RIGHT(REGEXP_REPLACE(COALESCE(telefon, ''), '\\D', '', 'g'), 9) = ANY(${tel9.length ? tel9 : ["-"]})
      ORDER BY updated_at DESC
      LIMIT 2000`.catch(() => [])) as any[];
-  return rows.map((r) => ({ id: Number(r.id), personId: r.person_id != null ? Number(r.person_id) : null, email: r.email ? String(r.email) : null, telefon: r.telefon ? String(r.telefon) : null, updatedAt: iso(r.updated_at) }));
+  return rows.map((r) => ({ id: Number(r.id), personId: r.person_id != null ? Number(r.person_id) : null, email: r.email ? String(r.email) : null, telefon: r.telefon ? String(r.telefon) : null, updatedAt: iso(r.updated_at), status: r.status != null ? String(r.status) : null }));
 }
 
 /** Die Grundabfrage: offen, ohne Akte, ohne Kooperation. `nurId` = genau dieses Angebot. */
@@ -270,15 +270,20 @@ export async function angeboteOffen(): Promise<AngebotOffenZeile[]> {
 type Erg<T> = ({ ok: true } & T) | { ok: false; status: number; error: string; feld?: string };
 
 /**
- * Ein Kontakt-Ergebnis an einem offenen Angebot. Erst die Cockpit-Karte (falls zuordenbar) über ihren eigenen Weg —
- * scheitert der (z. B. Pflicht-Notiz von 40 Zeichen bei einem Business-Lead), wird GAR NICHTS gespeichert und die
- * Seite zeigt den Satz am Feld. Dann der Eintrag im Verlauf des Angebots (intern, art „kontakt“).
+ * Ein Kontakt-Ergebnis an einem offenen Angebot.
+ * E-554 Nachbesserung 2 (Sicherheitsprüfung): ERST der Eintrag im Verlauf des Angebots (intern, art „kontakt“, mit Erfolgsprüfung),
+ * DANN die Cockpit-Karte. Vorher kam die Karte zuerst — scheiterte danach das Angebot (z. B. eben angenommen, 409), stand der Anruf
+ * schon an der Karte, und der zweite Klick schrieb ihn noch einmal. Scheitert jetzt die Karte (z. B. Pflicht-Notiz von 40 Zeichen
+ * bei einem Business-Lead), wird der Eintrag am Angebot wieder herausgenommen — es bleibt also weiter GAR NICHTS gespeichert, und
+ * die Seite zeigt den Satz am Feld. Doppel (gleiche Person, gleiches Ergebnis binnen 60 Sekunden — Doppelklick, zweiter Tab)
+ * werden abgefangen: am Angebot im UPDATE selbst, an der Karte über ihr Protokoll.
+ * Karten, die schon weiter sind (Termin, Antrag, Kunde — KARTE_NUR_NOTIZ), bekommen nur eine Notiz; ein Rückruf wird dann eine Aufgabe.
  */
 export async function angebotKontaktSpeichern(
   id: number,
   ein: { ergebnis?: unknown; notiz?: unknown; tag?: unknown; zeit?: unknown },
   agent: { id: number; name: string },
-): Promise<Erg<{ meldung: string; karte: boolean }>> {
+): Promise<Erg<{ meldung: string; karte: boolean; doppelt?: boolean }>> {
   const e = kontaktErgebnisLesen(ein.ergebnis);
   if (!e) return { ok: false, status: 400, error: "Bitte ein Ergebnis wählen." };
   if (!Number.isInteger(id) || id <= 0) return { ok: false, status: 404, error: "Dieses Angebot gibt es nicht." };
@@ -298,46 +303,89 @@ export async function angebotKontaktSpeichern(
   const k = kontaktAus(a);
   const personId = a.person_id != null ? Number(a.person_id) : null;
   const t9 = telefonSchluessel(k.telefon);
-  const karte = karteZuordnen({ personId, email: k.email, telefon: k.telefon },
-    await kartenKandidaten(personId ? [personId] : [], k.email ? [k.email] : [], t9 ? [t9] : []));
+  const kandidaten = await kartenKandidaten(personId ? [personId] : [], k.email ? [k.email] : [], t9 ? [t9] : []);
+  const karte = karteZuordnen({ personId, email: k.email, telefon: k.telefon }, kandidaten);
+  const kartenStatus = karte ? (kandidaten.find((x) => x.id === karte.firmaId)?.status ?? null) : null;
+  const weg = karte ? cockpitWegFuerKarte(e, kartenStatus) : null;
+  // An einer Karte, die schon weiter ist (Termin, Antrag, Kunde), landet ein Rückruf nicht als Wiedervorlage — dann wie ohne Karte als Aufgabe.
+  const rueckrufAnKarte = !!karte && weg?.weg === "anruf" && weg.mitRueckruf;
 
   const { rueckrufSatz } = await import("../../shared/fiaon-lead-takt");
   const rueckrufText = rueckruf ? rueckrufSatz(rueckruf.tag, rueckruf.zeit) || null : null;
 
-  if (karte) {
-    const { firmaAnrufSpeichern, firmaNotizSpeichern } = await import("../routes/fiaon-firmen");
-    const weg = cockpitErgebnisAus(e);
-    const erg = weg.weg === "anruf"
-      ? await firmaAnrufSpeichern(karte.firmaId, {
-        ergebnis: weg.ergebnis, notiz: notiz || null,
-        ...(weg.mitRueckruf && rueckruf ? { wiedervorlage: rueckruf.tag, rueckrufZeit: rueckruf.zeit ?? "" } : {}),
-      }, agent)
-      : await firmaNotizSpeichern(karte.firmaId, `Zum Angebot: ${notiz}`, agent);
-    if (!erg.ok) return { ok: false, status: erg.status, error: erg.error, ...(erg.feld ? { feld: erg.feld } : {}) };
-  }
-
+  // ── 1. Der Eintrag am Angebot (mit Kennung `kid`, damit er bei einem Fehler an der Karte wieder herausgenommen werden kann).
   const rueckrufUm = rueckruf ? `${rueckruf.tag}${rueckruf.zeit ? ` ${rueckruf.zeit}` : ""}` : null;
+  const kid = `k${Date.now().toString(36)}${Math.random().toString(36).slice(2, 10)}`;
   const eintrag = {
     // E-554 Nachbesserung: „was“ trägt Notiz und Rückruf in Worten — die Chefbüro-Sichten zeigen nur „was“.
     am: new Date().toISOString(), wer: agent.name, was: kontaktWas(e, notiz, rueckrufText),
-    art: "kontakt", ergebnis: e, agentId: agent.id,
+    art: "kontakt", ergebnis: e, agentId: agent.id, kid,
     ...(notiz ? { notiz } : {}), ...(rueckrufUm ? { rueckrufUm } : {}), ...(karte ? { firmaId: karte.firmaId } : {}),
   };
   // Mit RETURNING statt verlaufAngebot: Jene schluckt Fehler — hier soll die Seite wissen, ob es gespeichert ist.
   // E-554 Nachbesserung: updated_at bleibt UNBERÜHRT. Diese Spalte ist die optimistische Sperre für alles, was der Kunde
   // abschickt (Annahme, Kapital-Anfrage, Berichtigung: WHERE updated_at::text = gelesener Wert). Ein interner Vermerk ist
   // keine Änderung am Vertragsinhalt — sonst bekäme ein Kunde, der gerade am Telefon unterschreibt, „Bitte neu laden“.
+  // Nachbesserung 2: Doppel-Sperre im selben UPDATE — gleiche Person, gleiches Ergebnis, binnen 60 Sekunden → kein zweiter Eintrag.
   const [z] = (await sqlPool`
     UPDATE fiaon_global_angebote
        SET verlauf = COALESCE(verlauf, '[]'::jsonb) || ${sqlPool.json([eintrag] as any)}
      WHERE id = ${id} AND status = 'offen'
+       AND NOT EXISTS (
+         SELECT 1 FROM jsonb_array_elements(CASE WHEN jsonb_typeof(verlauf) = 'array' THEN verlauf ELSE '[]'::jsonb END) x
+          WHERE x->>'art' = 'kontakt' AND x->>'agentId' = ${String(agent.id)} AND x->>'ergebnis' = ${e}
+            AND CASE WHEN (x->>'am') ~ '^\\d{4}-\\d{2}-\\d{2}T' THEN (x->>'am')::timestamptz END > NOW() - INTERVAL '60 seconds')
      RETURNING id`) as any[];
-  if (!z) return { ok: false, status: 409, error: "Das Angebot hat sich eben geändert — bitte neu laden." };
+  if (!z) {
+    const [noch] = (await sqlPool`SELECT status FROM fiaon_global_angebote WHERE id = ${id}`) as any[];
+    if (noch && String(noch.status) === "offen") {
+      return { ok: true, karte: !!karte, doppelt: true, meldung: `Schon gespeichert: ${KONTAKT_TEXT[e]} — eben erst eingetragen, nichts doppelt.` };
+    }
+    return { ok: false, status: 409, error: "Das Angebot hat sich eben geändert — bitte neu laden." };
+  }
+
+  // ── 2. Die Cockpit-Karte (falls zuordenbar) über ihren eigenen Weg. Scheitert sie, kommt der Eintrag am Angebot wieder heraus.
+  const eintragZurueck = () => sqlPool`
+    UPDATE fiaon_global_angebote
+       SET verlauf = COALESCE((SELECT jsonb_agg(x ORDER BY o) FROM jsonb_array_elements(verlauf) WITH ORDINALITY AS t(x, o)
+                                WHERE x->>'kid' IS DISTINCT FROM ${kid}), '[]'::jsonb)
+     WHERE id = ${id} AND jsonb_typeof(verlauf) = 'array'`.catch((err) => console.error("[BACKOFFICE] Eintrag zurücknehmen:", String(err).slice(0, 160)));
+  if (karte && weg) {
+    // Doppel an der Karte (z. B. dieselbe Person hat zwei offene Angebote derselben Karte): gleiche Person, gleiches Ergebnis, 60 s.
+    const [schon] = (await (weg.weg === "anruf"
+      ? sqlPool`
+        SELECT 1 AS da FROM fiaon_firmen_log
+         WHERE firma_id = ${karte.firmaId} AND agent_id = ${agent.id} AND art = 'anruf' AND ergebnis = ${weg.ergebnis}
+           AND created_at > NOW() - INTERVAL '60 seconds' LIMIT 1`
+      : sqlPool`
+        SELECT 1 AS da FROM fiaon_firmen_log
+         WHERE firma_id = ${karte.firmaId} AND agent_id = ${agent.id} AND art = 'notiz' AND notiz LIKE 'Zum Angebot:%'
+           AND created_at > NOW() - INTERVAL '60 seconds' LIMIT 1`).catch(() => [])) as any[];
+    if (!schon) {
+      try {
+        const { firmaAnrufSpeichern, firmaNotizSpeichern } = await import("../routes/fiaon-firmen");
+        const erg = weg.weg === "anruf"
+          ? await firmaAnrufSpeichern(karte.firmaId, {
+            ergebnis: weg.ergebnis, notiz: notiz || null,
+            ...(weg.mitRueckruf && rueckruf ? { wiedervorlage: rueckruf.tag, rueckrufZeit: rueckruf.zeit ?? "" } : {}),
+          }, agent)
+          : await firmaNotizSpeichern(karte.firmaId, e === "sonstiges" ? `Zum Angebot: ${notiz}` : `Zum Angebot: ${kontaktWas(e, notiz, rueckrufText)}`, agent);
+        if (!erg.ok) {
+          await eintragZurueck();
+          return { ok: false, status: erg.status, error: erg.error, ...(erg.feld ? { feld: erg.feld } : {}) };
+        }
+      } catch (err) {
+        await eintragZurueck();
+        throw err;
+      }
+    }
+  }
 
   // E-554 Nachbesserung: Ein Rückruf OHNE Cockpit-Karte geht sonst verloren (keine Karte = keine Wiedervorlage). Dann eine
   // Aufgabe für die Person, die ihn vereinbart hat — fällig am Rückruf-Tag, ein Schlüssel je Angebot und Tag (kein Doppel).
+  // Nachbesserung 2: ebenso an einer Karte, die nur eine Notiz bekommt (Termin, Antrag, Kunde).
   let aufgabe = false;
-  if (!karte && rueckruf) {
+  if (!rueckrufAnKarte && rueckruf) {
     const { auftragFuerKunden } = await import("../routes/fiaon-betreiber-todo");
     const a2 = await auftragFuerKunden({
       personId, ref: null, faelligAm: rueckruf.tag, agentId: agent.id, vorrang: true,
@@ -350,7 +398,9 @@ export async function angebotKontaktSpeichern(
   }
   return {
     ok: true, karte: !!karte,
-    meldung: karte ? `Gespeichert: ${KONTAKT_TEXT[e]} — am Angebot und an der Cockpit-Karte.`
+    meldung: karte && weg?.weg === "notiz" && e !== "sonstiges"
+      ? `Gespeichert: ${KONTAKT_TEXT[e]} — am Angebot; an der Cockpit-Karte als Notiz (die Karte ist schon weiter).${aufgabe ? " Die Erinnerung steht unter Tasks." : ""}`
+      : karte ? `Gespeichert: ${KONTAKT_TEXT[e]} — am Angebot und an der Cockpit-Karte.`
       : aufgabe ? `Gespeichert: ${KONTAKT_TEXT[e]} — am Angebot. Die Erinnerung steht unter Tasks.`
       : `Gespeichert: ${KONTAKT_TEXT[e]} — am Angebot.`,
   };

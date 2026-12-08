@@ -973,13 +973,20 @@ router.post("/admin/todo", async (req: Request, res: Response) => {
 export async function delegieren(id: number, agentId: number | null, hinweis: string, opt: { neu?: boolean } = {}): Promise<string | null> {
   // E-553 Nachbesserung 4: Ein Team-PDF gilt für die Person beim Anhängen. Wechselt die Zuständigkeit, wird es
   // zurückgezogen (Link weg) — sonst sähe der Neue einen toten Knopf. Justin hängt es für ihn neu an.
+  // Wirft nie: Scheitert das Zurückziehen, läuft die Übergabe trotzdem (der Neue hat ohnehin kein Recht auf das alte PDF).
   const pdfWeg = async (neuerAgent: number | null) => {
-    const [alt] = (await sqlPool`SELECT link, zustaendig_agent_id FROM fiaon_betreiber_todos WHERE id = ${id}`) as any[];
-    const pdf = teamDateiIdAusLink(alt?.link);
-    if (!pdf || (neuerAgent !== null && Number(alt?.zustaendig_agent_id) === neuerAgent)) return;
-    await teamDateiZurueckziehen(pdf, id);
-    await sqlPool`UPDATE fiaon_betreiber_todos SET link = NULL, updated_at = NOW() WHERE id = ${id}`;
-    await beitrag(id, { autorArt: "system", autorName: "System", art: "status", text: "PDF zurückgezogen, weil die Aufgabe übergeben wurde. Justin hängt es für den neuen Zuständigen neu an." });
+    try {
+      const [alt] = (await sqlPool`SELECT link, zustaendig_agent_id FROM fiaon_betreiber_todos WHERE id = ${id}`) as any[];
+      const pdf = teamDateiIdAusLink(alt?.link);
+      if (!pdf || (neuerAgent !== null && Number(alt?.zustaendig_agent_id) === neuerAgent)) return;
+      await teamDateiZurueckziehen(pdf, id);
+      await sqlPool`UPDATE fiaon_betreiber_todos SET link = NULL, updated_at = NOW() WHERE id = ${id}`;
+      await beitrag(id, { autorArt: "system", autorName: "System", art: "status", text: neuerAgent === null
+        ? "PDF zurückgezogen, weil die Aufgabe zurück bei Justin ist."
+        : "PDF zurückgezogen, weil die Aufgabe übergeben wurde. Justin hängt es für den neuen Zuständigen neu an." });
+    } catch (err) {
+      console.error("[TEAM-DATEI] beim Übergeben zurückziehen:", (err as Error)?.message || "unbekannt");
+    }
   };
   if (agentId) {
     const [a] = (await sqlPool`SELECT id, name FROM fiaon_agents WHERE id = ${agentId} AND COALESCE(active, TRUE) = TRUE`) as any[];

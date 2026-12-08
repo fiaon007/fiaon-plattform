@@ -127,6 +127,8 @@ const delRumpf = rumpfVon('router.delete("/admin/todo/:id",');
 ok(/Number\(kopf\.todo_id\) === Number\(req\.params\.id\) && !istInhaberImChefbuero\(req\)/.test(delRumpf) && delRumpf.indexOf("istInhaberImChefbuero") < delRumpf.indexOf("DELETE FROM"), "Löschen: Aufgabe mit eigenem PDF löscht nur Justin");
 const delegRumpf = router.slice(router.indexOf("export async function delegieren("), router.indexOf('router.post("/admin/todo/:id/delegieren"'));
 ok(/const pdfWeg = async/.test(delegRumpf) && /Number\(alt\?\.zustaendig_agent_id\) === neuerAgent\)\) return;/.test(delegRumpf) && (delegRumpf.match(/await pdfWeg\(/g) ?? []).length === 2, "Übergeben an jemand anderen (oder zurück an Justin) zieht das PDF zurück; derselbe Zuständige behält es");
+ok(/const pdfWeg = async \(neuerAgent: number \| null\) => \{\s*try \{/.test(delegRumpf) && /\[TEAM-DATEI\] beim Übergeben zurückziehen:/.test(delegRumpf), "Übergeben: Zurückziehen wirft nie (try/catch mit Protokoll ohne Inhalt)");
+ok(/weil die Aufgabe zurück bei Justin ist\./.test(delegRumpf), "Zurückgeben: Zeitleiste sagt richtig, dass die Aufgabe wieder bei Justin ist");
 ok(/import \{[^}]*\brequireChef\b[^}]*\} from "\.\/fiaon-chef-zugang"/.test(router), "requireChef kommt aus fiaon-chef-zugang");
 ok(/if \(t\.link && !teamDateiIdAusLink\(t\.link\)\)/.test(hoch), "Hochladen überschreibt nie einen anderen Link (Vorgang, Akte, Webseite)");
 ok(/todoId,\s*\}\);/.test(hoch) || /, todoId,/.test(hoch), "Hochladen merkt sich die Aufgabe an der Datei (todo_id)");

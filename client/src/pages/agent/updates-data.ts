@@ -84,7 +84,8 @@ export interface AgentUpdate {
 // Neueste zuerst.
 export const AGENT_UPDATES: AgentUpdate[] = [
   {
-    // E-554 (08.12.2026): Ergebnis an offenen Angeboten — für das Global-Team. Nicht „wichtig“ (kein Hinweis bei jedem Login).
+    // E-554 (08.12.2026): Ergebnis an offenen Angeboten — für die zuständige Person für FIAON Global und die Leitung (nur sie öffnen
+    // die Liste, Nachbesserung 2 Fund 9). Nicht „wichtig“ (kein Hinweis bei jedem Login). Die Karten-Regel steht wie im Rundgang.
     // Der Raum „Back Office“ wird erst angekündigt, wenn der Plattform-Lauf die Einstellung global_backoffice_agent_ids setzt
     // (nur ankündigen, was live ist).
     id: "2026-12-08-e554-angebote-ergebnis",
@@ -92,12 +93,14 @@ export const AGENT_UPDATES: AgentUpdate[] = [
     category: "Neu",
     title: "FIAON Global: Ergebnis-Knopf an offenen Angeboten",
     summary:
-      "Für das Global-Team: Unter FIAON Global › „Offene Angebote“ trägst du nach jedem Anruf ein, wie es lief — erreicht, nicht "
-      + "erreicht, Rückruf vereinbart oder sonstiges.",
+      "Für die zuständige Person für FIAON Global und die Leitung: Unter FIAON Global › „Offene Angebote“ trägst du nach jedem Anruf "
+      + "ein, wie es lief — erreicht, nicht erreicht, Rückruf vereinbart oder sonstiges.",
     changes: [
       "Neue Liste „Offene Angebote“ mit Telefon, E-Mail, gültig bis und dem letzten Ergebnis. Das Ergebnis bleibt intern, der Kunde sieht es nie.",
       "Fällige Rückrufe stehen oben. Gehört das Angebot zu keiner Cockpit-Karte, kommt die Erinnerung als Aufgabe unter Tasks.",
-      "Gehört das Angebot zu einer Karte im Raum Firmen, zählt dein Ergebnis dort als Anruf (bei „Sonstiges“ als Notiz) — die Karte taucht nicht mehr als „nie angerufen“ auf.",
+      "Gehört das Angebot sicher zu einer Karte im Raum Firmen (dieselbe Person, dieselbe E-Mail oder genau eine Karte mit der Nummer), "
+      + "zählt dein Ergebnis dort als Anruf. Bei „Sonstiges“ und an Karten, die schon weiter sind (Termin, Antrag, Kunde), kommt es als Notiz. "
+      + "Ist die Zuordnung nicht sicher, bleibt das Ergebnis nur am Angebot.",
     ],
     howto: [
       "Leiste → „Global“ → oben „Offene Angebote“ → anrufen → „Ergebnis eintragen“ → Ergebnis wählen, kurze Notiz → „Speichern“.",

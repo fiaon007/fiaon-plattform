@@ -11,9 +11,12 @@
 //   G  Wortregel: kein Partnername, keine Personen-Kennung, keine echten Namen in den neuen Dateien
 //   H  Nachbesserung 2 (Sicherheitsprüfung 08.12.): je Fund 1–9 ein Fall — Dokumentarten, Unterschrift, Kartenzuordnung,
 //      Startgespräch-Token, Beträge (realistische Objekte), Ergebnis-Reihenfolge, ITIN-Stand, Entfernen, Liste (B)
+//   I  Nachbesserung 3 (Nachprüfung 08.12.): Commit-Botschaften ohne echte Namen (git log origin/main..HEAD), offene
+//      Unterschrifts-Anforderung nicht löschbar, Bedienelemente der beschränkten Sicht, Neuigkeit wie der Rundgang
 //   env -i PATH="$PATH" HOME="$HOME" TZ=Europe/Berlin node_modules/.bin/tsx scripts/pruef-e554-cockpit.ts
 // ═══════════════════════════════════════════════════════════════════════════
 import { readFileSync } from "node:fs";
+import { execFileSync } from "node:child_process";
 import { resolve } from "node:path";
 
 for (const k of ["DATABASE_URL", "BREVO_API_KEY", "OPENAI_API_KEY", "ANTHROPIC_API_KEY", "TWILIO_AUTH_TOKEN", "AIRWALLEX_API_KEY"]) {
@@ -425,16 +428,47 @@ gleich([
   R.globalBackofficeDarfEntfernen({ von: "fiaon", art: "sonstiges", unterschriftVonId: 12 }),
   R.globalBackofficeDarfEntfernen({ von: "fiaon", art: "itin_bescheid" }),
   R.globalBackofficeDarfEntfernen(null),
-], [true, false, false, false, false, false, false], "F8 entfernen: nur von FIAON, ohne Unterschrift/Fassung/Pflichtformular, keine gesperrte Art");
+  // Nachbesserung 3: offene Unterschrifts-Anforderung ohne Pflichtformular (Vollmacht „Unterschrift anfordern“) bleibt.
+  R.globalBackofficeDarfEntfernen({ von: "fiaon", art: "vollmacht", pflichtKey: null, unterschriftGefordert: true, unterschriftVonId: null, unterschriebenAm: null }),
+  R.globalBackofficeDarfEntfernen({ von: "fiaon", art: "post", unterschriftGefordert: false }),
+], [true, false, false, false, false, false, false, false, true], "F8 entfernen: nur von FIAON, ohne Unterschrift/Anforderung/Fassung/Pflichtformular, keine gesperrte Art");
 const hDel = handler("/agent/global/auftraege/:ref/dokument/:id", "delete");
 ok(/if \(!z\.beschraenkt\) return globalDokumentEntfernen/.test(hDel) && /globalBackofficeDarfEntfernen\(kopf\)[\s\S]{0,40}status: 403/.test(hDel) && /nurBeschraenkt: \{ gesperrteArten: BACKOFFICE_DOKUMENT_GESPERRT \}/.test(hDel), "F8 DELETE: beschränkt erst prüfen, dann mit Grenzen löschen");
-ok(/AND von = 'fiaon' AND pflicht_key IS NULL AND unterschrift_von_id IS NULL AND unterschrieben_am IS NULL\s*AND NOT \(LOWER\(art\) = ANY/.test(libBereich), "F8 dieselben Grenzen stehen im UPDATE (zwischen Prüfen und Löschen ändert sich nichts)");
+ok(/AND von = 'fiaon' AND pflicht_key IS NULL AND unterschrift_von_id IS NULL AND unterschrieben_am IS NULL\s*AND COALESCE\(unterschrift_gefordert, FALSE\) = FALSE\s*AND NOT \(LOWER\(art\) = ANY/.test(libBereich), "F8 dieselben Grenzen stehen im UPDATE (auch „nicht gefordert“ — zwischen Prüfen und Löschen ändert sich nichts)");
+ok(/SELECT id, art, von, pflicht_key, unterschrift_gefordert, unterschrift_von_id, unterschrieben_am FROM fiaon_global_dokumente/.test(libBereich)
+  && /unterschriftGefordert: d\.unterschrift_gefordert === true/.test(libBereich), "F8 der Dokument-Kopf liest unterschrift_gefordert mit");
 
 // Fund 9: Liste (B)
 gleich([ang(zust, true, false), ang({ agentId: 7, rolle: "agent" }, true, false), ang({ agentId: 7, rolle: "agent" }, false, true), ang({ agentId: 6, rolle: "agent", chef: true }), ang({ agentId: 6, rolle: "agent", adminCode: true })],
   [false, false, true, true, true], "F9 Liste (B): wer nur irgendeinen Auftrag führt, sieht sie NICHT; die eingestellte Global-Person, Chef und Verwaltung ja");
 ok(/globalAngeboteZugriff\(person, \{ istEingestellt: lage\.istEingestellt \}\)/.test(route), "F9 die Route reicht nur „eingestellt“ weiter — „führt Aufträge“ zählt nicht");
 ok(!/lage\.fuehrtAuftraege === true/.test(/export function globalAngeboteZugriff[\s\S]*?\n\}/.exec(regeln)?.[0] ?? "x lage.fuehrtAuftraege === true"), "F9 die Regel selbst fragt fuehrtAuftraege nicht mehr");
+
+// ── I ───────────────────────────────────────────────────────────────────────
+console.log("\n── I  Nachbesserung 3 (Nachprüfung 08.12.)");
+// Fund 1: Der Prüfstand prüft auch die Commit-Botschaften, die noch nicht auf main sind — das Repo ist öffentlich.
+{
+  let botschaften: string | null = null;
+  try { botschaften = execFileSync("git", ["log", "origin/main..HEAD", "--format=%B"], { encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] }); } catch { botschaften = null; }
+  if (botschaften === null) console.log("  ÜBERSPRUNGEN  Commit-Botschaften: git log origin/main..HEAD geht hier nicht.");
+  else {
+    ok(!partner.test(botschaften), "I1 Commit-Botschaften (origin/main..HEAD): kein Partnername");
+    if (namen) ok(!namen.test(botschaften), "I1 Commit-Botschaften (origin/main..HEAD): keine echten Namen (das Wort wird nie ausgegeben)");
+    else console.log("  ÜBERSPRUNGEN  Commit-Botschaften auf Namen: keine lokale Sperrwort-Datei.");
+  }
+}
+// Fund 4: Was der Server in der beschränkten Sicht immer ablehnt, steht dort nicht als Knopf.
+const stationenUi = datei("client/src/components/global/GlobalStationen.tsx");
+const akteUi = datei("client/src/pages/agent/global-akte.tsx");
+ok(/const scanErlaubt = \(key: unknown\) => !beschraenkt \|\| String\(key \?\? ""\) === GLOBAL_STATION_UNTERSCHRIFT\.ein\.pflichtKey/.test(stationenUi)
+  && /scanErlaubt\(\(d as any\)\.pflichtKey\)\s*\? <label className="gst-scan">/.test(stationenUi), "I4a Scan im Namen des Kunden: beschränkt nur fürs SS-4 (wie globalBackofficeDarfScan)");
+gleich(R.BACKOFFICE_UNTERSCHRIFT_PFLICHT, S.GLOBAL_STATION_UNTERSCHRIFT.ein.pflichtKey, "I4a Client und Server meinen dasselbe Formular");
+ok((stationenUi.match(/beschraenkt=\{!!daten\.nurStationen\}/g) ?? []).length === 2, "I4a beide Dokument-Felder einer Station kennen die beschränkte Sicht");
+ok(/<select value=\{f\.itinStand\} disabled=\{akte\.eingeschraenkt\}/.test(akteUi), "I4b ITIN-Auswahl in der beschränkten Sicht gesperrt (der Server streicht itinStand)");
+ok(/\(!akte\.eingeschraenkt \|\| d\.von === "fiaon"\)\s*\? <button type="button" className="gl-textknopf rot"/.test(akteUi), "I4c „Löschen“ beschränkt nur an Dokumenten von FIAON");
+// Fund 5: Neuigkeit sagt dasselbe wie Rundgang und Liste.
+ok(/zuständige Person für FIAON Global und die Leitung/.test(neuigkeit) && !/Für das Global-Team/.test(neuigkeit), "I5 Neuigkeit: nur für die zuständige Person und die Leitung (wie die Liste)");
+ok(/Termin, Antrag, Kunde/.test(neuigkeit) && /nicht sicher, bleibt das Ergebnis nur am Angebot/.test(neuigkeit), "I5 Neuigkeit: Karten-Regel wie im Rundgang (Notiz an weiteren Karten, unsicher = nur am Angebot)");
 
 console.log(`\n${rot.length ? "ROT" : "GRÜN"}: ${gut} ok, ${rot.length} rot`);
 if (rot.length) { for (const r of rot) console.log(`  · ${r}`); process.exit(1); }

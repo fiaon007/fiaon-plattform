@@ -375,10 +375,10 @@ function Station({ s, i, basis, daten, offen, umschalten, onGespeichert, gesperr
 
           {kapitalArt && <KapitalZeilen basis={basis} arten={kapitalArt.arten} liste={(daten.kapital ?? []).filter((k) => kapitalArt.arten.includes(k.art))} onGespeichert={onGespeichert} />}
 
-          {dokArt && <StationDokument basis={basis} art={dokArt} dokumente={(daten.dokumente ?? []).filter((d) => d.art === dokArt)} onGespeichert={onGespeichert} />}
+          {dokArt && <StationDokument basis={basis} art={dokArt} beschraenkt={!!daten.nurStationen} dokumente={(daten.dokumente ?? []).filter((d) => d.art === dokArt)} onGespeichert={onGespeichert} />}
           {GLOBAL_STATION_UNTERSCHRIFT[s.schluessel] && (() => {
             const u = GLOBAL_STATION_UNTERSCHRIFT[s.schluessel];
-            return <StationDokument basis={basis} art={u.art} titel={u.titel} pflichtKey={u.pflichtKey} zurUnterschrift
+            return <StationDokument basis={basis} art={u.art} titel={u.titel} pflichtKey={u.pflichtKey} zurUnterschrift beschraenkt={!!daten.nurStationen}
               dokumente={(daten.dokumente ?? []).filter((d) => d.art === u.art && (d as any).pflichtKey === u.pflichtKey)} onGespeichert={onGespeichert} />;
           })()}
 
@@ -487,11 +487,17 @@ function KapitalZeilen({ basis, arten, liste, onGespeichert }: { basis: string; 
 }
 
 // ── Das Dokument zur Station (EIN-Bestätigung, ITIN-Bescheid …) ──────────────
-function StationDokument({ basis, art, dokumente, onGespeichert, titel, pflichtKey, zurUnterschrift }: {
+function StationDokument({ basis, art, dokumente, onGespeichert, titel, pflichtKey, zurUnterschrift, beschraenkt = false }: {
   basis: string; art: string; dokumente: NonNullable<StationenDaten["dokumente"]>; onGespeichert: () => void;
   /** Eigener Titel (z. B. „Formular SS-4 zur Unterschrift“), Pflichtunterlage und „zur Unterschrift stellen“. */
   titel?: string; pflichtKey?: string; zurUnterschrift?: boolean;
+  /**
+   * E-554 Nachbesserung 3: beschränkte Sicht (Back Office). Der Server nimmt den Scan im Namen des Kunden dort nur fürs SS-4 an
+   * (globalBackofficeDarfScan) — jeder andere Scan (z. B. Operating Agreement) zeigt statt des Knopfs den Hinweis.
+   */
+  beschraenkt?: boolean;
 }) {
+  const scanErlaubt = (key: unknown) => !beschraenkt || String(key ?? "") === GLOBAL_STATION_UNTERSCHRIFT.ein.pflichtKey;
   const [datei, setDatei] = useState<File | null>(null);
   const [laeuft, setLaeuft] = useState(false);
   const [meldung, setMeldung] = useState<{ text: string; gut: boolean } | null>(null);
@@ -533,7 +539,9 @@ function StationDokument({ basis, art, dokumente, onGespeichert, titel, pflichtK
             {/* Der Kunde hat per Post oder Mail zurückgeschickt: den unterschriebenen Scan in seinem Namen ablegen (nur PDF). */}
             {/* E-546: auch das Operating Agreement, wenn der Kunde es ausgedruckt und von Hand unterschrieben hat. */}
             {d.unterschrift?.gefordert && !d.unterschrift.unterschrieben && (d.unterschrift.modus === "handschriftlich" || (d as any).pflichtKey === "us_operating_agreement") && (
-              <label className="gst-scan">Scan im Namen des Kunden<input type="file" accept="application/pdf,.pdf" onChange={(e) => void scanHochladen(d.id, e.target.files?.[0] ?? null)} /></label>
+              scanErlaubt((d as any).pflichtKey)
+                ? <label className="gst-scan">Scan im Namen des Kunden<input type="file" accept="application/pdf,.pdf" onChange={(e) => void scanHochladen(d.id, e.target.files?.[0] ?? null)} /></label>
+                : <em className="gst-leise"> · den Scan legt die zuständige Person ab</em>
             )}
           </li>
         ))}</ul>

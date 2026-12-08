@@ -533,9 +533,12 @@ function GesellschaftAbschnitt({ akte, tun, laeuft, heute }: Werk) {
           <input type="date" value={f.gegruendetAm} max={heute} onChange={(e) => setF({ ...f, gegruendetAm: e.target.value })} />
         </label>
         <label className="gl-feld">ITIN des Inhabers
-          <select value={f.itinStand} onChange={(e) => setF({ ...f, itinStand: e.target.value as typeof f.itinStand })}>
+          {/* E-554 Nachbesserung 3: In der beschränkten Sicht streicht der Server itinStand — also hier gesperrt statt still verworfen. */}
+          <select value={f.itinStand} disabled={akte.eingeschraenkt} title={akte.eingeschraenkt ? "Den ITIN-Stand pflegt die zuständige Person." : undefined}
+            onChange={(e) => setF({ ...f, itinStand: e.target.value as typeof f.itinStand })}>
             <option value="offen">noch nicht beantragt</option><option value="beantragt">beantragt</option><option value="vorhanden">liegt vor</option>
           </select>
+          {akte.eingeschraenkt && <small className="gl-leise">Den ITIN-Stand pflegt die zuständige Person.</small>}
         </label>
         <label className="gl-haken breit">
           <input type="checkbox" checked={f.einVorhanden} onChange={(e) => setF({ ...f, einVorhanden: e.target.checked })} />
@@ -746,7 +749,10 @@ function DokumenteAbschnitt({ akte, tun, laeuft, frisch, basis }: Werk & { basis
               <div className="gl-dok-tun">
                 {d.sichtbar !== null && <span className={`gl-sicht${d.sichtbar ? "" : " intern"}`}>{d.sichtbar ? "Kunde sieht das" : "nur intern"}</span>}
                 <a className="gl-textknopf" href={`/api/fiaon${basis}/dokument/${encodeURIComponent(d.id)}`} target="_blank" rel="noopener noreferrer">Ansehen</a>
-                <button type="button" className="gl-textknopf rot" disabled={laeuft === `dok-${d.id}`} onClick={() => void loeschen(d.id, d.name, d.von)}>Löschen</button>
+                {/* E-554 Nachbesserung 3: Beschränkt entfernt man nur, was FIAON abgelegt hat (den Rest — Unterschrift, Pflichtformular, Art — prüft der Server). */}
+                {(!akte.eingeschraenkt || d.von === "fiaon")
+                  ? <button type="button" className="gl-textknopf rot" disabled={laeuft === `dok-${d.id}`} onClick={() => void loeschen(d.id, d.name, d.von)}>Löschen</button>
+                  : <span className="gl-leise" title="Uploads des Kunden entfernt die zuständige Person.">macht die zuständige Person</span>}
               </div>
             </li>
           ))}

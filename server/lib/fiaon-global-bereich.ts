@@ -1065,27 +1065,27 @@ export async function globalDokumentLesen(ref: string, idRoh: unknown, fuer: "ku
  * Gründungs-Weg) VOR dem Öffnen, Scannen oder Entfernen die Art und den Unterschrifts-Stand prüfen können
  * (globalBackofficeDarfDokumentArt/-Scan/-Entfernen in fiaon-global-bereich-regeln.ts). null = gibt es nicht (mehr).
  */
-export async function globalDokumentKopf(ref: string, idRoh: unknown): Promise<{ id: number; art: string; von: string; pflichtKey: string | null; unterschriftVonId: number | null; unterschriebenAm: string | null } | null> {
+export async function globalDokumentKopf(ref: string, idRoh: unknown): Promise<{ id: number; art: string; von: string; pflichtKey: string | null; unterschriftGefordert: boolean; unterschriftVonId: number | null; unterschriebenAm: string | null } | null> {
   await ensureGlobalBereich();
   const id = Number(idRoh);
   if (!Number.isInteger(id) || id <= 0) return null;
-  // Die Spalten pflicht_key / unterschrift_von_id / unterschrieben_am legen die Mandats- und Akten-Tabellen an.
+  // Die Spalten pflicht_key / unterschrift_gefordert / unterschrift_von_id / unterschrieben_am legen die Mandats- und Akten-Tabellen an.
   await import("./fiaon-global-mandat").then((m) => m.ensureGlobalMandat());
   await import("./fiaon-global-akte-komplett").then((m) => m.ensureAkteKomplett());
   const [d] = (await sqlPool`
-    SELECT id, art, von, pflicht_key, unterschrift_von_id, unterschrieben_am FROM fiaon_global_dokumente
+    SELECT id, art, von, pflicht_key, unterschrift_gefordert, unterschrift_von_id, unterschrieben_am FROM fiaon_global_dokumente
      WHERE id = ${id} AND ref = ${ref} AND geloescht_am IS NULL LIMIT 1`) as any[];
   if (!d) return null;
   return {
     id: Number(d.id), art: String(d.art ?? ""), von: String(d.von ?? ""), pflichtKey: d.pflicht_key ? String(d.pflicht_key) : null,
-    unterschriftVonId: d.unterschrift_von_id != null ? Number(d.unterschrift_von_id) : null, unterschriebenAm: iso(d.unterschrieben_am),
+    unterschriftGefordert: d.unterschrift_gefordert === true, unterschriftVonId: d.unterschrift_von_id != null ? Number(d.unterschrift_von_id) : null, unterschriebenAm: iso(d.unterschrieben_am),
   };
 }
 
 /**
  * `opts.nurBeschraenkt` (E-554 Nachbesserung 2): Back Office / Gründungs-Weg — dieselben Grenzen wie globalBackofficeDarfEntfernen
- * stehen zusätzlich IM UPDATE (nur von FIAON, ohne Unterschrift, ohne unterschriebene Fassung, ohne Pflichtformular, keine
- * gesperrte Art). So ändert sich zwischen Prüfung und Löschen nichts mehr.
+ * stehen zusätzlich IM UPDATE (nur von FIAON, ohne Unterschrift, ohne offene Unterschrifts-Anforderung, ohne unterschriebene
+ * Fassung, ohne Pflichtformular, keine gesperrte Art; Nachbesserung 3: auch „unterschrift_gefordert“). So ändert sich zwischen Prüfung und Löschen nichts mehr.
  */
 export async function globalDokumentEntfernen(ref: string, idRoh: unknown, agent: BereichAgent, opts: { nurBeschraenkt?: { gesperrteArten: readonly string[] } } = {}): Promise<Erg<{ meldung: string }>> {
   await ensureGlobalBereich();
@@ -1096,6 +1096,7 @@ export async function globalDokumentEntfernen(ref: string, idRoh: unknown, agent
       UPDATE fiaon_global_dokumente SET geloescht_am = NOW()
        WHERE id = ${id} AND ref = ${ref} AND geloescht_am IS NULL
          AND von = 'fiaon' AND pflicht_key IS NULL AND unterschrift_von_id IS NULL AND unterschrieben_am IS NULL
+         AND COALESCE(unterschrift_gefordert, FALSE) = FALSE
          AND NOT (LOWER(art) = ANY(${[...b.gesperrteArten]}))
        RETURNING dateiname, art, von`) as any[])
     : ((await sqlPool`

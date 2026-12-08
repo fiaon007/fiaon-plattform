@@ -206,14 +206,16 @@ export function globalBackofficeDarfScan(pflichtKey: unknown): boolean {
   return String(pflichtKey ?? "").trim() === BACKOFFICE_UNTERSCHRIFT_PFLICHT;
 }
 /**
- * DELETE …/dokument/:id: Die beschränkte Sicht entfernt nur, was FIAON abgelegt hat — ohne Unterschrift, ohne unterschriebene
- * Fassung, ohne Pflichtformular und nie eine gesperrte Art. Was der Kunde hochgeladen hat, ein unterschriebenes Dokument oder
+ * DELETE …/dokument/:id: Die beschränkte Sicht entfernt nur, was FIAON abgelegt hat — ohne Unterschrift (auch keine offene
+ * Anforderung), ohne unterschriebene Fassung, ohne Pflichtformular und nie eine gesperrte Art. Was der Kunde hochgeladen hat, ein unterschriebenes Dokument oder
  * ein Nachweis bleibt.
  */
-export function globalBackofficeDarfEntfernen(d: { von?: unknown; art?: unknown; pflichtKey?: unknown; unterschriftVonId?: unknown; unterschriebenAm?: unknown } | null | undefined): boolean {
+export function globalBackofficeDarfEntfernen(d: { von?: unknown; art?: unknown; pflichtKey?: unknown; unterschriftGefordert?: unknown; unterschriftVonId?: unknown; unterschriebenAm?: unknown } | null | undefined): boolean {
   if (!d) return false;
   const leer = (v: unknown) => v == null || String(v) === "";
-  return String(d.von ?? "") === "fiaon" && globalBackofficeDarfDokumentArt(d.art)
+  // Nachbesserung 3: Eine offene Unterschrifts-Anforderung (z. B. Vollmacht „Unterschrift anfordern“ ohne Pflichtformular)
+  // steht beim Kunden unter „Für Sie zu tun“ — die entfernt die beschränkte Sicht nicht.
+  return String(d.von ?? "") === "fiaon" && globalBackofficeDarfDokumentArt(d.art) && !d.unterschriftGefordert
     && leer(d.pflichtKey) && leer(d.unterschriftVonId) && leer(d.unterschriebenAm);
 }
 

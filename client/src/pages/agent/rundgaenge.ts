@@ -849,7 +849,7 @@ export const RUNDGANG_TASKS: RundgangSchritt[] = [
     titel: "Neu: „PDF öffnen“ — dein persönlicher Plan direkt am Auftrag.",
     text: "Hängt Justin dir einen Tagesplan oder eine Anleitung als PDF an, steht im aufgeklappten Auftrag „PDF öffnen“. "
       + "Das PDF öffnet im neuen Tab, die Aufgabe bleibt offen — so arbeitest du Punkt für Punkt ab und meldest danach „Erledigt“.",
-    tipp: "Das PDF siehst nur du. Kommt „Nicht gefunden“, hat Justin es zurückgezogen oder ersetzt — lade die Seite neu.",
+    tipp: "Das PDF siehst nur du. Kommt „Nicht gefunden“, hat Justin es zurückgezogen oder ersetzt, oder der Auftrag kam von jemand anderem zu dir — dann hängt Justin dein PDF neu an.",
   },
   {
     titel: "„Erledigt“ — ein Klick, dann der nächste.",

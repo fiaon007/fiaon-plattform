@@ -38,8 +38,13 @@ import {
 } from "../lib/fiaon-team-datei";
 // E-553 Nachbesserung 2: die Team-PDF-Routen unter /admin nur für die Stufe „inhaber“ — das Admin-Tor allein lässt jede
 // Chefbüro-Anmeldung durch, und die Leitung (die selbst persönliche PDFs bekommt) hat auch eine.
-import { requireChef } from "./fiaon-chef-zugang";
+import { readChef, requireChef } from "./fiaon-chef-zugang";
 const inhaberWache = requireChef("inhaber");
+/** Nachbesserung 4: wie nurInhaberImChefbuero, aber ohne Antwort — für Routen, die nur in einem Sonderfall Justin brauchen. */
+function istInhaberImChefbuero(req: Request): boolean {
+  const c = readChef(req);
+  return !!c && c.stufe === "inhaber";
+}
 /** Team-PDFs im Chefbüro: Stufe „inhaber“ UND ein echter Chefbüro-Login — das alte, geteilte Zahlencode-Cookie zählt hier nicht. */
 function nurInhaberImChefbuero(req: Request, res: Response, next: () => void) {
   inhaberWache(req as any, res, () => {
@@ -966,9 +971,20 @@ router.post("/admin/todo", async (req: Request, res: Response) => {
 
 // E-451 (28.10.2026): exportiert — die Zuständigkeit einer Global-Akte im Chefbüro nimmt ihre offenen Aufgaben mit.
 export async function delegieren(id: number, agentId: number | null, hinweis: string, opt: { neu?: boolean } = {}): Promise<string | null> {
+  // E-553 Nachbesserung 4: Ein Team-PDF gilt für die Person beim Anhängen. Wechselt die Zuständigkeit, wird es
+  // zurückgezogen (Link weg) — sonst sähe der Neue einen toten Knopf. Justin hängt es für ihn neu an.
+  const pdfWeg = async (neuerAgent: number | null) => {
+    const [alt] = (await sqlPool`SELECT link, zustaendig_agent_id FROM fiaon_betreiber_todos WHERE id = ${id}`) as any[];
+    const pdf = teamDateiIdAusLink(alt?.link);
+    if (!pdf || (neuerAgent !== null && Number(alt?.zustaendig_agent_id) === neuerAgent)) return;
+    await teamDateiZurueckziehen(pdf, id);
+    await sqlPool`UPDATE fiaon_betreiber_todos SET link = NULL, updated_at = NOW() WHERE id = ${id}`;
+    await beitrag(id, { autorArt: "system", autorName: "System", art: "status", text: "PDF zurückgezogen, weil die Aufgabe übergeben wurde. Justin hängt es für den neuen Zuständigen neu an." });
+  };
   if (agentId) {
     const [a] = (await sqlPool`SELECT id, name FROM fiaon_agents WHERE id = ${agentId} AND COALESCE(active, TRUE) = TRUE`) as any[];
     if (!a) return "Mitarbeiter nicht gefunden.";
+    await pdfWeg(Number(a.id));
     // E-029 (24.08.2026): agent_gelesen_am wird zurückgesetzt — für den NEUEN
     // Zuständigen ist der ganze Verlauf ungelesen, auch wenn ein Vorgänger ihn
     // schon kannte. frage_an_agent fällt weg: die alte Frage galt einem anderen.
@@ -984,6 +1000,7 @@ export async function delegieren(id: number, agentId: number | null, hinweis: st
     await beitrag(id, { autorArt: "system", autorName: "System", art: "status", text: `An ${a.name} übergeben.` });
     if (hinweis.trim()) await beitrag(id, { autorArt: "betreiber", autorName: BETREIBER_NAME, art: "kommentar", text: hinweis.trim().slice(0, 2000) });
   } else {
+    await pdfWeg(null);
     await sqlPool`UPDATE fiaon_betreiber_todos SET zustaendig_art = 'betreiber', zustaendig_agent_id = NULL, zustaendig_name = NULL,
       status = CASE WHEN status = 'erledigt' THEN 'erledigt' ELSE 'offen' END, frage_offen = FALSE, frage_an_agent = FALSE, updated_at = NOW() WHERE id = ${id}`;
     await beitrag(id, { autorArt: "system", autorName: "System", art: "status", text: `Zurück bei ${BETREIBER_NAME}.` });
@@ -1056,6 +1073,11 @@ router.patch("/admin/todo/:id", async (req: Request, res: Response) => {
     const b = req.body || {};
     const [vorher] = (await sqlPool`SELECT * FROM fiaon_betreiber_todos WHERE id = ${id}`) as any[];
     if (!vorher) return res.status(404).json({ ok: false, error: "Nicht gefunden." });
+    // E-553 Nachbesserung 4: hängt ein PDF an, ändert den Link nur Justin (echter Chefbüro-Login) — sonst könnte jede
+    // Chefbüro-Anmeldung das PDF über das Link-Feld zurückziehen und leeren.
+    if (teamDateiIdAusLink(vorher.link) && typeof b.link === "string" && b.link.trim() !== String(vorher.link ?? "") && !istInhaberImChefbuero(req)) {
+      return res.status(403).json({ ok: false, error: "An dieser Aufgabe hängt ein PDF. Den Link ändert nur Justin im Chefbüro." });
+    }
 
     // E-IT-F (08.10.2026): Erledigen und Wieder-Öffnen über den EINEN Weg (server/lib/fiaon-auftraege.ts) —
     // mit Art „verwaltung" und Grund; die Zeile „Wieder offen: …" schreibt die Wand in der Datenbank.
@@ -1092,7 +1114,14 @@ router.delete("/admin/todo/:id", async (req: Request, res: Response) => {
     // E-553 (08.12.2026): ein angehängtes Team-PDF geht mit der Aufgabe — sonst bliebe es ohne Ort offen.
     const [weg] = (await sqlPool`SELECT link FROM fiaon_betreiber_todos WHERE id = ${Number(req.params.id)}`) as any[];
     const wegDatei = teamDateiIdAusLink(weg?.link);
-    if (wegDatei) await teamDateiZurueckziehen(wegDatei, Number(req.params.id));
+    if (wegDatei) {
+      // Nachbesserung 4: eine Aufgabe mit EIGENEM PDF löscht nur Justin (echter Chefbüro-Login).
+      const kopf = await teamDateiKopfLesen(wegDatei);
+      if (kopf && !kopf.geloescht_am && Number(kopf.todo_id) === Number(req.params.id) && !istInhaberImChefbuero(req)) {
+        return res.status(403).json({ ok: false, error: "An dieser Aufgabe hängt ein PDF. Löschen kann sie nur Justin im Chefbüro." });
+      }
+      await teamDateiZurueckziehen(wegDatei, Number(req.params.id));
+    }
     await sqlPool`DELETE FROM fiaon_betreiber_todos WHERE id = ${Number(req.params.id)}`;
     res.json({ ok: true });
   } catch (err) { res.status(500).json({ ok: false, error: "Serverfehler" }); }

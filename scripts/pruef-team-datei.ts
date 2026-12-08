@@ -119,7 +119,15 @@ ok(hoch.indexOf("nurInhaberImChefbuero") > 0 && hoch.indexOf("nurInhaberImChefbu
 ok(/router\.post\("\/admin\/todo\/:id\/datei\/zurueckziehen", nurInhaberImChefbuero,/.test(router), "Zurückziehen nur über die Wache");
 ok(/link = CASE WHEN fiaon_betreiber_todos\.link LIKE '\/api\/fiaon\/agent\/team-datei\/%' THEN fiaon_betreiber_todos\.link ELSE EXCLUDED\.link END/.test(router), "Automatische Läufe (todoAnlegen) überschreiben nie einen PDF-Link");
 ok(/teamDateiZurueckziehen\(altPdf, id\)/.test(router), "Link von Hand geändert/geleert → das PDF dieser Aufgabe wird zurückgezogen");
-ok(/import \{ requireChef \} from "\.\/fiaon-chef-zugang"/.test(router), "requireChef kommt aus fiaon-chef-zugang");
+// Nachbesserung 4
+ok(/import \{ readChef, requireChef \} from "\.\/fiaon-chef-zugang"/.test(router) && /function istInhaberImChefbuero\(req: Request\): boolean \{\s*const c = readChef\(req\);\s*return !!c && c\.stufe === "inhaber";/.test(router), "Helfer: echter Chefbüro-Login mit Stufe „inhaber“ (ohne Code-Cookie)");
+const patchRumpf = rumpfVon('router.patch("/admin/todo/:id",');
+ok(patchRumpf.indexOf("istInhaberImChefbuero(req)") > 0 && patchRumpf.indexOf("istInhaberImChefbuero(req)") < patchRumpf.indexOf("SET status ="), "PATCH: Link einer Aufgabe mit PDF ändert nur Justin — geprüft, BEVOR etwas gespeichert wird");
+const delRumpf = rumpfVon('router.delete("/admin/todo/:id",');
+ok(/Number\(kopf\.todo_id\) === Number\(req\.params\.id\) && !istInhaberImChefbuero\(req\)/.test(delRumpf) && delRumpf.indexOf("istInhaberImChefbuero") < delRumpf.indexOf("DELETE FROM"), "Löschen: Aufgabe mit eigenem PDF löscht nur Justin");
+const delegRumpf = router.slice(router.indexOf("export async function delegieren("), router.indexOf('router.post("/admin/todo/:id/delegieren"'));
+ok(/const pdfWeg = async/.test(delegRumpf) && /Number\(alt\?\.zustaendig_agent_id\) === neuerAgent\)\) return;/.test(delegRumpf) && (delegRumpf.match(/await pdfWeg\(/g) ?? []).length === 2, "Übergeben an jemand anderen (oder zurück an Justin) zieht das PDF zurück; derselbe Zuständige behält es");
+ok(/import \{[^}]*\brequireChef\b[^}]*\} from "\.\/fiaon-chef-zugang"/.test(router), "requireChef kommt aus fiaon-chef-zugang");
 ok(/if \(t\.link && !teamDateiIdAusLink\(t\.link\)\)/.test(hoch), "Hochladen überschreibt nie einen anderen Link (Vorgang, Akte, Webseite)");
 ok(/todoId,\s*\}\);/.test(hoch) || /, todoId,/.test(hoch), "Hochladen merkt sich die Aufgabe an der Datei (todo_id)");
 const zurueck = rumpfVon('router.post("/admin/todo/:id/datei/zurueckziehen",');
@@ -143,6 +151,9 @@ ok(tasks.includes("{teamPdf || (linkOk && (!z.personId || vorgang)) ? ("), "Auft
 ok(/startsWith\("http"\) \|\| teamPdf \? "_blank"/.test(tasks), "Aufträge: PDF öffnet im neuen Tab");
 ok(liste.includes('const TEAM_PDF = /^\\/api\\/fiaon\\/agent\\/team-datei\\/[1-9][0-9]{0,9}$/;') && /TEAM_PDF\.test\(a\.link\) \? "_blank"/.test(liste), "Auftragsliste: Team-PDF streng geprüft, öffnet im neuen Tab");
 ok(/t\.status !== "erledigt" && !t\.link\)/.test(brett), "Chefbüro: „PDF anhängen“ nur an Aufgaben ohne anderen Link");
+ok(/link !== \(t\.link \|\| ""\) \? meta : ohneLink/.test(brett), "Chefbüro: Speichern schickt den Link nur, wenn er wirklich geändert wurde (veralteter Tab löscht kein PDF)");
+ok(/disabled=\{!!teamPdfId\}/.test(brett), "Chefbüro: Link-Feld gesperrt, solange ein PDF dranhängt");
+ok(/Diese Aufgabe hat schon einen Link\. Für ein PDF bitte eine eigene Aufgabe anlegen\./.test(brett), "Chefbüro: sagt, warum das PDF-Feld fehlt");
 ok(/\/api\/fiaon\/admin\/todo\/\$\{t\.id\}\/datei/.test(brett) && /PDF anhängen/.test(brett), "Chefbüro: Feld „PDF anhängen“ an der Aufgabe");
 ok(/\/api\/fiaon\/admin\/team-datei\/\$\{teamPdfId\}/.test(brett), "Chefbüro: „PDF ansehen“ über die Admin-Route");
 

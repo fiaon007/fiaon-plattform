@@ -298,7 +298,8 @@ function Lade({ todo, agenten, onClose, onChange, onDelete, melden }: { todo: To
     if (await tun(`/admin/todo/${t.id}/delegieren`, { agentId: Number(uebergabe.agentId), hinweis: uebergabe.hinweis }, "POST", "Übergeben.")) setUebergabe(null);
   };
   const zurueck = () => tun(`/admin/todo/${t.id}/delegieren`, { agentId: null }, "POST", "Liegt wieder bei dir.");
-  const metaSpeichern = () => tun(`/admin/todo/${t.id}`, meta, "PATCH", "Gespeichert.");
+  // E-553 Nachbesserung 4: den Link nur schicken, wenn er wirklich geändert wurde — ein veralteter Tab löscht so nie ein frisch angehängtes PDF.
+  const metaSpeichern = () => { const { link, ...ohneLink } = meta; return tun(`/admin/todo/${t.id}`, link !== (t.link || "") ? meta : ohneLink, "PATCH", "Gespeichert."); };
   const loeschen = async () => {
     if (!window.confirm(`„${t.titel}“ endgültig entfernen?`)) return;
     setBusy(true);
@@ -358,6 +359,10 @@ function Lade({ todo, agenten, onClose, onChange, onDelete, melden }: { todo: To
           {/* E-315: Gespeicherte Akten-Links (/admin/kunde/…, /chef/s/akte?id=|?ref=, /agent/kunden?person=) führen in die EINE Akte. */}
           {t.link && !teamPdfId && (() => { const ziel = akteLinkHeben(t.link) || t.link; return <a href={ziel} target={ziel.startsWith("http") ? "_blank" : undefined} rel="noreferrer" className="inline-flex items-center gap-1.5 mt-3 text-[13px] font-medium text-blue-700"><ExternalLink size={13} /> Öffnen</a>; })()}
           {/* E-553 (08.12.2026): PDF für den Zuständigen — er öffnet es aus seiner Aufgabe (Aufgaben → Aufträge → „PDF öffnen“). */}
+          {/* Nachbesserung 4: sagen, warum das PDF-Feld fehlt. */}
+          {!teamPdfId && !!t.link && t.zustaendig.art === "agent" && t.status !== "erledigt" && (
+            <p className="mt-3 text-[11.5px] text-slate-500">Diese Aufgabe hat schon einen Link. Für ein PDF bitte eine eigene Aufgabe anlegen.</p>
+          )}
           {/* Nachbesserung 2: nie über einen anderen Link (Vorgang, Akte, Webseite) — dann eine eigene Aufgabe fürs PDF. */}
           {(teamPdfId || (t.zustaendig.art === "agent" && t.status !== "erledigt" && !t.link)) && (
             <div className="mt-4 p-3 rounded-xl border border-slate-200 bg-slate-50">
@@ -367,7 +372,7 @@ function Lade({ todo, agenten, onClose, onChange, onDelete, melden }: { todo: To
                   <a href={`/api/fiaon/admin/team-datei/${teamPdfId}`} target="_blank" rel="noreferrer" className="a3-knopf inline-flex"><ExternalLink size={13} /> PDF ansehen</a>
                   {t.status !== "erledigt" && t.zustaendig.art === "agent" && <label className="a3-knopf inline-flex cursor-pointer"><FileUp size={13} /> Ersetzen<input type="file" accept="application/pdf,.pdf" className="hidden" disabled={busy} onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ""; if (f) void pdfAnhaengen(f); }} /></label>}
                   <button type="button" className="a3-knopf inline-flex" disabled={busy} onClick={() => void pdfZurueckziehen()}><Undo2 size={13} /> Zurückziehen</button>
-                  <p className="w-full text-[11.5px] text-slate-500 mt-1">Das PDF gilt für die Person, die beim Anhängen zuständig war. Übergibst du die Aufgabe, hänge es neu an („Ersetzen“).</p>
+                  <p className="w-full text-[11.5px] text-slate-500 mt-1">Das PDF gilt für die Person, die beim Anhängen zuständig war. Übergibst du die Aufgabe, zieht die Plattform es zurück — dann hängst du es für den Neuen neu an.</p>
                 </div>
               ) : (
                 <>
@@ -423,7 +428,7 @@ function Lade({ todo, agenten, onClose, onChange, onDelete, melden }: { todo: To
             <select className="td-feld" value={meta.prioritaet} onChange={(e) => setMeta({ ...meta, prioritaet: Number(e.target.value) })}>{[1, 2, 3].map((p) => <option key={p} value={p}>Priorität {p} — {PRIO[p]}</option>)}</select>
             <select className="td-feld" value={meta.bereich} onChange={(e) => setMeta({ ...meta, bereich: e.target.value })}>{Object.entries(BEREICH).map(([k, v]) => <option key={k} value={k}>{v.label}</option>)}</select>
             <input className="td-feld" type="date" value={meta.faelligAm} onChange={(e) => setMeta({ ...meta, faelligAm: e.target.value })} />
-            <input className="td-feld" placeholder="Link (optional)" value={meta.link} onChange={(e) => setMeta({ ...meta, link: e.target.value })} />
+            <input className="td-feld" placeholder="Link (optional)" value={meta.link} disabled={!!teamPdfId} title={teamPdfId ? "Hier hängt ein PDF — zum Ändern erst „Zurückziehen“." : undefined} onChange={(e) => setMeta({ ...meta, link: e.target.value })} />
           </div>
           {metaGeaendert && <button type="button" className="a3-knopf inline-flex mt-2" data-haupt="1" disabled={busy} onClick={() => void metaSpeichern()}>Speichern</button>}
 

@@ -10,14 +10,15 @@ Jede Änderung am System bekommt hier einen Eintrag im selben Commit:
 - **Was:** Im Chefbüro unter Meine Liste (`/admin/todo`) hat jede an einen Mitarbeiter übergebene Aufgabe das Feld „PDF anhängen“
   (nur PDF, höchstens 15 MB). Nur der Zuständige sieht es: im Office unter Aufgaben → Aufträge steht an der Aufgabe „PDF öffnen“,
   das PDF öffnet im neuen Tab. Justin sieht es über „PDF ansehen“, kann es ersetzen oder zurückziehen. Ein PDF gilt immer nur für die
-  Person, die beim Anhängen zuständig war; wird die Aufgabe übergeben, hängt Justin es neu an („Ersetzen“). Wird die Aufgabe gelöscht
+  Person, die beim Anhängen zuständig war; wird die Aufgabe übergeben, zieht die Plattform es zurück, und Justin hängt es für
+  den Neuen neu an. Wird die Aufgabe gelöscht
   oder das PDF zurückgezogen, öffnet es niemand mehr, und sein Inhalt wird geleert.
 - **Warum:** Tagespläne und Anleitungen gingen bisher per Mail oder Chat und lagen beim Durcharbeiten nicht dort, wo die Aufgabe steht.
 - **Schutz:** Persönlich heißt persönlich — auch die Leitung im Office öffnet nur ihre eigenen PDFs; wer die Datei nicht sehen darf,
   bekommt „Nicht gefunden“. Ansehen, Anhängen und Zurückziehen im Chefbüro nur mit der Stufe „Inhaber“ und echtem Chefbüro-Login (die
   Leitung hat auch einen Chefbüro-Zugang; der alte geteilte Zahlencode zählt hier nicht); in der Ansicht „als Mitarbeiter ansehen“ öffnet sich kein PDF; Übergeben erweitert nie still die Rechte; jede
   Datei kennt ihre Aufgabe, ein kopierter Link zieht keine fremde Datei zurück; ein vorhandener anderer Link wird nie überschrieben; automatische Läufe überschreiben keinen PDF-Link; wird der Link von Hand
-  geändert, wird das alte PDF zurückgezogen. Die Datei liegt in der Datenbank (Tabelle `fiaon_team_dateien`), nie im Code.
+  geändert, wird das alte PDF zurückgezogen; Link ändern oder die Aufgabe löschen, solange ein PDF dranhängt, darf nur Justin. Die Datei liegt in der Datenbank (Tabelle `fiaon_team_dateien`), nie im Code.
 - **Wo:** `server/lib/fiaon-team-datei.ts`, Routen in `server/routes/fiaon-betreiber-todo.ts`, Knopf in `client/src/pages/agent/tasks.tsx`
   und `auftraege-liste.tsx`, Feld in `client/src/pages/admin-todo.tsx`. Prüfstand: `scripts/pruef-team-datei.ts`.
 

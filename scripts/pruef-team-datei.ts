@@ -112,9 +112,13 @@ ok(/link = \$\{teamDateiLink\(erg\.id\)\}/.test(hoch), "Hochladen: der Link der 
 ok(/zustaendig_art !== "agent"/.test(hoch), "Hochladen: nur an übergebene Aufgaben");
 ok(/teamDateiZurueckziehen\(altId, todoId\)/.test(hoch), "Ersetzen zieht das vorige PDF dieser Aufgabe zurück");
 // Nachbesserung 2 (zweite Gegenprüfung 08.12.2026)
-ok(/router\.get\("\/admin\/team-datei\/:id", requireChef\("inhaber"\),/.test(router), "Ansehen im Chefbüro nur mit Stufe „inhaber“ (die Leitung hat auch einen Chefbüro-Zugang)");
-ok(hoch.indexOf('requireChef("inhaber")') > 0 && hoch.indexOf('requireChef("inhaber")') < hoch.indexOf('import("multer")'), "Hochladen: Stufe „inhaber“ wird VOR multer geprüft");
-ok(/router\.post\("\/admin\/todo\/:id\/datei\/zurueckziehen", requireChef\("inhaber"\),/.test(router), "Zurückziehen nur mit Stufe „inhaber“");
+const wache = router.slice(router.indexOf("function nurInhaberImChefbuero("), router.indexOf("function nurInhaberImChefbuero(") + 600);
+ok(/const inhaberWache = requireChef\("inhaber"\);/.test(router) && /inhaberWache\(req as any, res,/.test(wache) && /quelle !== "chef"/.test(wache), "Wache: Stufe „inhaber“ UND echter Chefbüro-Login (nicht das geteilte Zahlencode-Cookie)");
+ok(/router\.get\("\/admin\/team-datei\/:id", nurInhaberImChefbuero,/.test(router), "Ansehen im Chefbüro nur über die Wache (die Leitung hat auch einen Chefbüro-Zugang)");
+ok(hoch.indexOf("nurInhaberImChefbuero") > 0 && hoch.indexOf("nurInhaberImChefbuero") < hoch.indexOf('import("multer")'), "Hochladen: die Wache prüft VOR multer");
+ok(/router\.post\("\/admin\/todo\/:id\/datei\/zurueckziehen", nurInhaberImChefbuero,/.test(router), "Zurückziehen nur über die Wache");
+ok(/link = CASE WHEN fiaon_betreiber_todos\.link LIKE '\/api\/fiaon\/agent\/team-datei\/%' THEN fiaon_betreiber_todos\.link ELSE EXCLUDED\.link END/.test(router), "Automatische Läufe (todoAnlegen) überschreiben nie einen PDF-Link");
+ok(/teamDateiZurueckziehen\(altPdf, id\)/.test(router), "Link von Hand geändert/geleert → das PDF dieser Aufgabe wird zurückgezogen");
 ok(/import \{ requireChef \} from "\.\/fiaon-chef-zugang"/.test(router), "requireChef kommt aus fiaon-chef-zugang");
 ok(/if \(t\.link && !teamDateiIdAusLink\(t\.link\)\)/.test(hoch), "Hochladen überschreibt nie einen anderen Link (Vorgang, Akte, Webseite)");
 ok(/todoId,\s*\}\);/.test(hoch) || /, todoId,/.test(hoch), "Hochladen merkt sich die Aufgabe an der Datei (todo_id)");

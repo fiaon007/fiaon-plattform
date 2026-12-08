@@ -39,6 +39,14 @@ import {
 // E-553 Nachbesserung 2: die Team-PDF-Routen unter /admin nur für die Stufe „inhaber“ — das Admin-Tor allein lässt jede
 // Chefbüro-Anmeldung durch, und die Leitung (die selbst persönliche PDFs bekommt) hat auch eine.
 import { requireChef } from "./fiaon-chef-zugang";
+const inhaberWache = requireChef("inhaber");
+/** Team-PDFs im Chefbüro: Stufe „inhaber“ UND ein echter Chefbüro-Login — das alte, geteilte Zahlencode-Cookie zählt hier nicht. */
+function nurInhaberImChefbuero(req: Request, res: Response, next: () => void) {
+  inhaberWache(req as any, res, () => {
+    if ((req as any).chef?.quelle !== "chef") return res.status(403).json({ ok: false, code: "CHEF_ANMELDUNG_ERFORDERLICH", error: "Bitte im Chefbüro anmelden." });
+    next();
+  });
+}
 import { berlinToday } from "../lib/fiaon-time";
 
 const router = Router();
@@ -182,7 +190,10 @@ export async function todoAnlegen(schluessel: string, t: { titel: string; text?:
   await sqlPool`
     INSERT INTO fiaon_betreiber_todos (schluessel, titel, text, bereich, prioritaet, faellig_am, link, quelle)
     VALUES (${schluessel}, ${t.titel}, ${t.text ?? null}, ${t.bereich ?? "sonstiges"}, ${t.prioritaet ?? 2}, ${t.faelligAm ?? null}, ${t.link ?? null}, ${t.quelle ?? "system"})
-    ON CONFLICT (schluessel) DO UPDATE SET titel = EXCLUDED.titel, text = EXCLUDED.text, link = EXCLUDED.link, updated_at = NOW()
+    ON CONFLICT (schluessel) DO UPDATE SET titel = EXCLUDED.titel, text = EXCLUDED.text,
+      -- E-553 Nachbesserung 2: ein angehängtes Team-PDF überschreibt kein späterer Lauf (sonst Knopf weg, Datei noch offen).
+      link = CASE WHEN fiaon_betreiber_todos.link LIKE '/api/fiaon/agent/team-datei/%' THEN fiaon_betreiber_todos.link ELSE EXCLUDED.link END,
+      updated_at = NOW()
   `;
 }
 
@@ -1059,7 +1070,12 @@ router.patch("/admin/todo/:id", async (req: Request, res: Response) => {
     }
     if (typeof b.titel === "string" && b.titel.trim()) await sqlPool`UPDATE fiaon_betreiber_todos SET titel = ${b.titel.trim()}, updated_at = NOW() WHERE id = ${id}`;
     if (typeof b.text === "string") await sqlPool`UPDATE fiaon_betreiber_todos SET text = ${b.text.trim() || null}, updated_at = NOW() WHERE id = ${id}`;
-    if (typeof b.link === "string") await sqlPool`UPDATE fiaon_betreiber_todos SET link = ${b.link.trim() || null}, updated_at = NOW() WHERE id = ${id}`;
+    if (typeof b.link === "string") {
+      await sqlPool`UPDATE fiaon_betreiber_todos SET link = ${b.link.trim() || null}, updated_at = NOW() WHERE id = ${id}`;
+      // E-553 Nachbesserung 2: Link von Hand geändert oder geleert → das PDF dieser Aufgabe öffnet niemand mehr.
+      const altPdf = teamDateiIdAusLink(vorher?.link);
+      if (altPdf && b.link.trim() !== String(vorher.link)) await teamDateiZurueckziehen(altPdf, id);
+    }
     if ([1, 2, 3].includes(Number(b.prioritaet))) await sqlPool`UPDATE fiaon_betreiber_todos SET prioritaet = ${Number(b.prioritaet)}, updated_at = NOW() WHERE id = ${id}`;
     if (typeof b.bereich === "string" && (TODO_BEREICHE as readonly string[]).includes(b.bereich)) await sqlPool`UPDATE fiaon_betreiber_todos SET bereich = ${b.bereich}, updated_at = NOW() WHERE id = ${id}`;
     if (b.faelligAm !== undefined) {
@@ -1209,8 +1225,8 @@ router.get("/agent/team-datei/:id", requireAgent, async (req: AgentRequest, res:
   }
 });
 
-// Justin sieht die Datei hinter dem Admin-Tor — und nur mit der Stufe „inhaber“ (Nachbesserung 2).
-router.get("/admin/team-datei/:id", requireChef("inhaber"), async (req: Request, res: Response) => {
+// Justin sieht die Datei hinter dem Admin-Tor — nur mit Stufe „inhaber“ und echtem Chefbüro-Login (Nachbesserung 2).
+router.get("/admin/team-datei/:id", nurInhaberImChefbuero, async (req: Request, res: Response) => {
   try {
     const id = teamDateiIdAusPfad(req.params.id);
     if (!id) return res.status(404).json({ ok: false, error: "Nicht gefunden." });
@@ -1229,7 +1245,7 @@ router.get("/admin/team-datei/:id", requireChef("inhaber"), async (req: Request,
 // Ein schon angehängtes PDF wird dabei zurückgezogen (es gilt immer nur das neueste).
 router.post(
   "/admin/todo/:id/datei",
-  requireChef("inhaber"),
+  nurInhaberImChefbuero,
   (req: Request, res: Response, next: (e?: unknown) => void) => {
     import("multer")
       .then(({ default: multer }) => {
@@ -1265,7 +1281,7 @@ router.post(
       const titel = (ausName.length >= 3 ? ausName : String(t.titel || "Datei zur Aufgabe")).slice(0, 160);
       const erg = await teamDateiAblegen({
         titel, dateiname: teamDateiNameFuerAufgabe(todoId, berlinToday()), buffer: datei.buffer,
-        fuerAgentIds: [Number(t.zustaendig_agent_id)], von: (req as any).chef?.quelle === "alt" ? "Admin-Code" : BETREIBER_NAME, todoId,
+        fuerAgentIds: [Number(t.zustaendig_agent_id)], von: BETREIBER_NAME, todoId,
       });
       if (!erg.ok) return res.status(400).json({ ok: false, error: erg.error });
       const altId = teamDateiIdAusLink(t.link);
@@ -1281,7 +1297,7 @@ router.post(
 );
 
 // Ein angehängtes PDF zurückziehen: niemand öffnet es mehr, der Link der Aufgabe fällt weg.
-router.post("/admin/todo/:id/datei/zurueckziehen", requireChef("inhaber"), async (req: Request, res: Response) => {
+router.post("/admin/todo/:id/datei/zurueckziehen", nurInhaberImChefbuero, async (req: Request, res: Response) => {
   try {
     await ensureTodoTabelle();
     const todoId = teamDateiIdAusPfad(req.params.id);

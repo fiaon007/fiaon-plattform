@@ -43,6 +43,10 @@ const ERLAUBTE_SCHLUESSEL = new Set([
   // E-476 Scheibe 5 (05.11.2026, Entscheidung 3A): wohin Daniels Lead-Meldungen gehen (nur @fiaon.com; leer = Vorgabe aus der
   // Visitenkarte der zuständigen Person). Das Login des Kontos bleibt, wie es ist.
   "global_lead_meldung_an",
+  // E-554 (08.12.2026): wer die Gründungen beim US-Partner bestellt (Auftrag „Gründung bestellen“) — leer = wie bisher die
+  // zuständige Person; und das Back Office (JSON-Liste von Konto-Nummern) mit Raum „Back Office“ und beschränkter Sicht auf alle
+  // Global-Akten — leer = niemand. Nummern stehen nie im Code (Repo öffentlich), nur hier in der Einstellung.
+  "global_gruendung_agent_id", "global_backoffice_agent_ids",
 ]);
 
 /**
@@ -80,7 +84,31 @@ async function sonderPruefung(key: string, value: string): Promise<string | null
     const { globalMitarbeiter } = await import("../lib/fiaon-global-auftrag");
     return (await globalMitarbeiter()).some((m) => m.id === Number(value)) ? null : "Diese Person ist nicht aktiv oder gehört nicht zu Vertrieb und Leitung.";
   }
+  if (key === "global_gruendung_agent_id") {
+    if (value === "") return null;
+    if (!/^\d{1,6}$/.test(value)) return "Bitte ein Konto aus der Liste wählen.";
+    return (await echteAktiveKonten([Number(value)])) ? null : "Dieses Konto ist nicht aktiv, gesperrt oder ein Testkonto.";
+  }
+  if (key === "global_backoffice_agent_ids") {
+    if (value === "" || value === "[]") return null;
+    let ids: unknown;
+    try { ids = JSON.parse(value); } catch { return "Bitte eine Liste wie [7] oder [7,9]."; }
+    if (!Array.isArray(ids) || ids.length === 0 || ids.length > 5 || !ids.every((x) => Number.isSafeInteger(x) && (x as number) > 0)) {
+      return "Bitte eine Liste mit 1 bis 5 Konto-Nummern, z. B. [7].";
+    }
+    return (await echteAktiveKonten(ids as number[])) ? null : "Mindestens ein Konto ist nicht aktiv, gesperrt oder ein Testkonto.";
+  }
   return undefined; // kein Sonderfall
+}
+
+/** E-554: Nur aktive, echte, nicht gesperrte Konten dürfen Gründungen bestellen oder ins Back Office. */
+async function echteAktiveKonten(ids: number[]): Promise<boolean> {
+  const eindeutig = Array.from(new Set(ids));
+  const [z] = (await sqlPool`
+    SELECT count(*)::int AS n FROM fiaon_agents
+     WHERE id = ANY(${eindeutig}::int[]) AND COALESCE(active, TRUE) = TRUE
+       AND COALESCE(is_test_account, FALSE) = FALSE AND zugang_gesperrt_am IS NULL`) as any[];
+  return Number(z?.n) === eindeutig.length;
 }
 
 const SEGMENTE: Segment[] = ["s1_frisch", "s2_behauptet", "s3_preis_fehlt", "s4_nie_gemahnt", "s5_altbestand"];
@@ -156,7 +184,7 @@ router.get("/chef/rueckholung", requireChef("geschaeftsfuehrung"), async (_req: 
         "frequenzbremse_an", "frequenz_pro_tag", "frequenz_pro_woche", "frequenz_pro_monat",
         "max_reminders", "mahn_takte_pro_tag", "mahn_dauer_tage",
         "global_zustaendig_agent_id", "global_provision_prozent", "rechnung_b2b_ust_modus", "global_vertretung_agent_id",
-        "global_kalender_agent_id", "global_lead_pro_tag", "global_kalender_gesamt_pro_tag", "global_lead_meldung_an",
+        "global_kalender_agent_id", "global_lead_pro_tag", "global_kalender_gesamt_pro_tag", "global_lead_meldung_an", "global_gruendung_agent_id", "global_backoffice_agent_ids",
       ]),
       // Rückhol-Versand je Segment, heute und gesamt.
       sqlPool`
@@ -284,12 +312,14 @@ router.post("/chef/rueckholung/einstellung", requireChef("geschaeftsfuehrung"), 
     const sonder = await sonderPruefung(key, value);
     if (sonder) return res.status(400).json({ ok: false, error: sonder });
     if (sonder === undefined && !/^[0-9]{0,6}$/.test(value)) return res.status(400).json({ ok: false, error: "Nur ganze Zahlen." });
-    if ((key === "global_kalender_agent_id" || key === "global_lead_meldung_an") && value === "") {
+    if (((key === "global_kalender_agent_id" || key === "global_lead_meldung_an" || key === "global_gruendung_agent_id") && value === "")
+      || (key === "global_backoffice_agent_ids" && (value === "" || value === "[]"))) {
       // Vorgabe = keine Zeile (sonst stünde „leer“ statt Justin bzw. der Visitenkarte) — Löschen statt leerem Wert.
       await sqlPool`DELETE FROM fiaon_settings WHERE key = ${key}`;
       return res.json({ ok: true });
     }
-    const wert = key === "global_lead_meldung_an" ? value.trim().toLowerCase() : value;
+    const wert = key === "global_lead_meldung_an" ? value.trim().toLowerCase()
+      : key === "global_backoffice_agent_ids" ? JSON.stringify(Array.from(new Set(JSON.parse(value) as number[]))) : value;
     await sqlPool`
       INSERT INTO fiaon_settings (key, value, updated_at) VALUES (${key}, ${wert}, NOW())
       ON CONFLICT (key) DO UPDATE SET value = ${wert}, updated_at = NOW()

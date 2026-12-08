@@ -470,5 +470,12 @@ ok(/\(!akte\.eingeschraenkt \|\| d\.von === "fiaon"\)\s*\? <button type="button"
 ok(/zuständige Person für FIAON Global und die Leitung/.test(neuigkeit) && !/Für das Global-Team/.test(neuigkeit), "I5 Neuigkeit: nur für die zuständige Person und die Leitung (wie die Liste)");
 ok(/Termin, Antrag, Kunde/.test(neuigkeit) && /nicht sicher, bleibt das Ergebnis nur am Angebot/.test(neuigkeit), "I5 Neuigkeit: Karten-Regel wie im Rundgang (Notiz an weiteren Karten, unsicher = nur am Angebot)");
 
+// J (08.12.2026): Die zwei Einstellungen setzt nur der Chefbüro-Weg (Whitelist mit Prüfung), nie ein Mitarbeiter-Weg.
+const rueck = datei("server/routes/fiaon-chef-rueckholung.ts");
+ok(/"global_gruendung_agent_id", "global_backoffice_agent_ids",\n\]\);/.test(rueck), "J1 beide Schlüssel stehen in der Whitelist des Chefbüros");
+ok(/key === "global_backoffice_agent_ids"[\s\S]{0,400}ids\.length > 5/.test(rueck) && /async function echteAktiveKonten/.test(rueck), "J2 Back-Office-Liste: 1–5 aktive, echte, nicht gesperrte Konten");
+ok(/is_test_account, FALSE\) = FALSE AND zugang_gesperrt_am IS NULL/.test(rueck), "J3 Testkonten und gesperrte Konten sind ausgeschlossen");
+ok(/requireChef\("geschaeftsfuehrung"\)/.test(rueck), "J4 Schreiben nur mit Chefbüro-Login");
+
 console.log(`\n${rot.length ? "ROT" : "GRÜN"}: ${gut} ok, ${rot.length} rot`);
 if (rot.length) { for (const r of rot) console.log(`  · ${r}`); process.exit(1); }

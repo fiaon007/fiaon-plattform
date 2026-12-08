@@ -130,6 +130,22 @@ kopf("4  Adresse, Agent, Eintragung, ITIN, D-U-N-S, Konto, Schritte, Weg, Kapita
   ok(ad?.art === "adresse", "„US-Adresse und Telefonnummer“ erledigt ohne Nummer → Adresse", ad);
 }
 
+// ── 4b BANKVERBINDUNG (E-553) ────────────────────────────────────────────────
+kopf("4b US-Bankverbindung: eigenes Thema, nie ein Wert");
+{
+  const plusBank = { ...PLUS, kontoBank: "MUSTER BANK N.A.", kontoNummerMaske: "•••• 6789", kontoNummerVorhanden: true, kontoAchRouting: "011000015" };
+  // Konto vor Wochen eröffnet und schon gemeldet; jetzt trägt das Team die Bankverbindung nach.
+  const nach = globalNeuigkeitenBauen({ ...leer(), plus: plusBank, verlauf: [station("kontoEroeffnetAm", vor(24 * 30)), station("kontoNummer", vor(2))] }, "de");
+  const b = nach.liste[0];
+  ok(nach.liste.length === 1 && b?.id === "bankverbindung" && b.titel === "Ihre US-Bankverbindung steht bereit" && b.ziel === "kapital", "Bankverbindung nachgetragen → „Ihre US-Bankverbindung steht bereit“, nicht noch einmal „eröffnet“", nach.liste);
+  ok(!!b && !b.gross && !/6789|011000015|MUSTER BANK/.test(JSON.stringify(b)), "Bankverbindung: nie Nummer, Maske, Routing oder Bankname in der Neuigkeit", b);
+  const en = globalNeuigkeitenBauen({ ...leer(), plus: plusBank, verlauf: [station("kontoNummer", vor(2), "en")] }, "en").liste[0];
+  ok(en?.titel === "Your US bank details are ready" && !/US business account is open/.test(JSON.stringify(en)), "EN: eigener Titel", en);
+  // Beides im selben Fenster → eine Zeile.
+  const beide = globalNeuigkeitenBauen({ ...leer(), plus: plusBank, verlauf: [station("kontoEroeffnetAm", vor(3)), station("kontoNummer", vor(2))] }, "de");
+  ok(beide.liste.filter((x) => x.art === "konto").length === 1 && beide.liste[0]?.id === "bankverbindung", "Konto eröffnet + Bankverbindung im selben Fenster → eine Zeile", beide.liste);
+}
+
 // ── 5 DOKUMENTE, POST, UNTERSCHRIFT, BITTE NEU, ANTWORT + SORTIERUNG ─────────
 kopf("5  Dokumente, Post, Unterschrift, bitte neu, Antwort — Sortierung");
 {

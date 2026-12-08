@@ -257,8 +257,12 @@ for (const z of ziele) {
   ok(beide.includes(roh) || datei("client/src/components/admin/chef-global-kunden-teile.tsx").includes("data-cgn={id}"), `Rundgang-Ziel „${z}“ gibt es im Raum`);
 }
 // Gegenprüfung 2/3/5/8
-ok(/f\.art === "itin" && !wert\.trim\(\)\) \{ setFehler\("Bitte die neue ITIN eingeben — leer lassen löscht sie nicht\."\); return; \}/.test(teile), "Gegenprüfung 2: leeres ITIN-Feld löscht nicht");
-ok(/const itinLoeschen = async \(\) => \{\s*if \(!window\.confirm\(/.test(teile) && /werte: \{ itin: "" \}/.test(teile), "Gegenprüfung 2: ITIN löschen nur mit eigener Rückfrage");
+// E-553 Gegenprüfung: ITIN und Kontonummer laufen über dieselben Wachen (STATION_GEHEIM_ARTEN).
+ok(/const geheim = STATION_GEHEIM_ARTEN\.includes\(f\.art\);/.test(teile) && /if \(geheim && !wert\.trim\(\)\) \{ setFehler\(`Bitte die neue \$\{geheimName\} eingeben — leer lassen löscht sie nicht\.`\); return; \}/.test(teile), "Gegenprüfung 2: leeres ITIN-/Kontonummer-Feld löscht nicht");
+ok(/const geheimLoeschen = async \(\) => \{[\s\S]{0,400}if \(!window\.confirm\(satz\)\) return;[\s\S]{0,160}werte: \{ \[f\.feld\]: "" \}/.test(teile), "Gegenprüfung 2: ITIN/Kontonummer löschen nur mit eigener Rückfrage");
+ok(/if \(f\.art === "kontonummer"\) return String\(p\.kontoNummerMaske \?\? ""\);/.test(teile), "E-553: Firmendaten zeigen die Kontonummer als Maske (kontoNummerMaske)");
+ok(/const roh = geheim \? "" :/.test(teile), "E-553: das Eingabefeld der Kontonummer startet leer (nie Klartext im Feld)");
+ok(/\/chef\/global\/mandate\/\$\{encodeURIComponent\(gref\)\}\/kontonummer`, "POST"\)/.test(teile) && /j\.kontoNummer/.test(teile), "E-553: „Anzeigen“ der Kontonummer über /chef/global/mandate/:ref/kontonummer");
 ok(/knopf="keiner" startRef=\{rundgangStart\}/.test(neuRaum) && /onClick=\{\(\) => rundgangStart\.current\?\.\(\)\}>Rundgang</.test(neuRaum), "Gegenprüfung 3: kein schwebender Rundgang-Knopf, leiser Link im Kopf");
 for (const [was, re, src] of [
   ["Etappe setzen", /disabled=\{!!laeuft\} data-cgn="etappe-setzen" onClick=\{async \(\) => \{ if \(await einmal\("etappe"/, neuRaum],

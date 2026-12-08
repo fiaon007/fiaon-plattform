@@ -114,6 +114,8 @@ const TX = {
   itinBescheid: { titel: { de: "Ihr ITIN-Bescheid liegt bereit", en: "Your ITIN notice is ready" }, satz: { de: "Der Bescheid der US-Steuerbehörde — sicher in Ihrem Tresor.", en: "The notice from the US tax authority — safely stored in your vault." } },
   duns: { titel: { de: "Ihre D-U-N-S-Nummer ist da", en: "Your D-U-N-S number has arrived" }, satz: { de: "Die Nummer Ihrer Gesellschaft im Firmenverzeichnis.", en: "Your company's number in the business directory." }, gross: { de: "D-U-N-S-Nummer", en: "D-U-N-S number" } },
   konto: { titel: { de: "Ihr US-Geschäftskonto ist eröffnet", en: "Your US business account is open" }, satz: { de: "Den Stand von Konto und Karten sehen Sie unter Banken & Kapital.", en: "See your account and cards under banks & capital." } },
+  // E-553 Gegenprüfung: eigenes Thema — die Bankverbindung ist eine eigene Neuigkeit, nicht noch einmal „eröffnet“. Nie ein Wert.
+  bankverbindung: { titel: { de: "Ihre US-Bankverbindung steht bereit", en: "Your US bank details are ready" }, satz: { de: "Alle Angaben Ihres US-Geschäftskontos — zum Nachschlagen und Kopieren unter Banken & Kapital.", en: "Every detail of your US business account — to look up and copy under banks & capital." } },
   // E-544: schon unterschrieben — „liegt bereit“ las sich wie eine offene Aufgabe.
   operatingFertig: { titel: { de: "Ihr Gesellschaftsvertrag ist unterschrieben", en: "Your operating agreement is signed" }, satz: { de: "Die unterschriebene Fassung liegt in Ihrem Tresor.", en: "The signed version is in your vault." } },
   operating: { titel: { de: "Ihr Gesellschaftsvertrag liegt bereit", en: "Your operating agreement is ready" }, satz: { de: "Das Operating Agreement Ihrer LLC — sicher in Ihrem Tresor.", en: "Your LLC's operating agreement — safely stored in your vault." } },
@@ -155,8 +157,8 @@ const ERLEDIGT_THEMA: Record<string, string> = { eingetragen: "eingetragen", ein
 const FELD_THEMA: Record<string, string> = {
   usTelefon: "telefon", usAdresse: "adresse", privatAdresse: "adresse_privat", agentAdresse: "agent", aktenzeichen: "eingetragen",
   ein: "ein", itin: "itin", duns: "duns", kontoEroeffnetAm: "konto",
-  // E-553: die US-Bankverbindung steht — dasselbe Thema wie das Konto (führt auf Banken & Kapital), nie ein Wert.
-  kontoNummer: "konto",
+  // E-553: die US-Bankverbindung steht — eigenes Thema (führt auf Banken & Kapital), nie ein Wert.
+  kontoNummer: "bankverbindung",
 };
 
 /** Partner-, Anbieter- und Hausinterna — ein freier Satz damit geht nie ins Fenster (dann gilt der feste Satz). */
@@ -229,6 +231,8 @@ export function globalNeuigkeitenBauen(q: NeuigkeitenQuelle, s: BereichSprache, 
       case "itin": return { art: "itin", titel: t(TX.itin.titel, s), satz: t(TX.itin.satz, s), ziel: "gesellschaft", am };
       case "duns": return { art: "duns", titel: t(TX.duns.titel, s), satz: t(TX.duns.satz, s), ziel: "gesellschaft", am, ...(p.duns ? { gross: { titel: t(TX.duns.gross, s), wert: p.duns } } : {}) };
       case "konto": return { art: "konto", titel: t(TX.konto.titel, s), satz: t(TX.konto.satz, s), ziel: "kapital", am };
+      // E-553: die Bankverbindung — nie ein Wert (die Kontonummer steht nur maskiert im Portal).
+      case "bankverbindung": return { art: "konto", titel: t(TX.bankverbindung.titel, s), satz: t(TX.bankverbindung.satz, s), ziel: "kapital", am };
       case "operating": { const x = erledigt.has("operating_agreement") ? TX.operatingFertig : TX.operating; return { art: "dokument", titel: t(x.titel, s), satz: t(x.satz, s), ziel: "tresor", am }; }
       default: return null;
     }
@@ -318,6 +322,13 @@ export function globalNeuigkeitenBauen(q: NeuigkeitenQuelle, s: BereichSprache, 
   // 3 · ANTWORTEN IM FADEN
   const antworten = q.nachrichten.filter((n) => n.von === "fiaon" && !n.gelesen && neu(n.am));
   if (antworten.length) dazu("antwort", 40, { art: "antwort", titel: t(TX.antwort.titel(antworten.length), s), satz: t(TX.antwort.satz, s), ziel: "anfragen", am: antworten.map((x) => x.am).sort().slice(-1)[0] });
+
+  // E-553 Gegenprüfung: Konto eröffnet UND Bankverbindung im selben Fenster → eine Zeile (die Bankverbindung, jüngster Zeitpunkt).
+  const kontoZeile = themen.get("konto"); const bankZeile = themen.get("bankverbindung");
+  if (kontoZeile && bankZeile) {
+    if (Date.parse(kontoZeile.n.am) > Date.parse(bankZeile.n.am)) bankZeile.n.am = kontoZeile.n.am;
+    themen.delete("konto");
+  }
 
   // Reihenfolge: handeln → Antwort → Rest; je Gruppe das Jüngste zuerst.
   const gruppe = (n: GlobalNeuigkeit) => (n.handeln ? 0 : n.art === "antwort" ? 1 : 2);

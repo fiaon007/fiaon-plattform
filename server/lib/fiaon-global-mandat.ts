@@ -47,7 +47,7 @@ import {
   globalTresorKategorie, globalAngebotKundeAnzeige, type GlobalGesellschaftPlus,
 } from "@shared/fiaon-global-mandat";
 import {
-  GLOBAL_STATION_FELDER, globalPlusFuerKunde, globalPlusFuerTeam, stationKontaktWarnungen, stationStatusName, stationTelefonInt, stationVerlaufSaetze, stationWertePruefen,
+  GLOBAL_STATION_FELDER, globalPlusFuerKunde, globalPlusFuerTeam, stationKontaktWarnungen, stationKontoNummerEnde, stationStatusName, stationTelefonInt, stationVerlaufSaetze, stationWertePruefen,
 } from "@shared/fiaon-global-stationen";
 import { GLOBAL_DATEI_MAX_BYTES, GLOBAL_DOKUMENTE_MAX, globalDateiTyp, globalDateiname } from "./fiaon-global-bereich-regeln";
 import { globalMeinAuftragUrl, globalTokenErzeugen, globalAufgabenZiel, globalMitarbeiter } from "./fiaon-global-auftrag";
@@ -830,14 +830,15 @@ export async function globalStationSpeichern(ref: string, ein: Record<string, un
       (vorher.itinEnc ? geaendert : gesetzt).push(k);
       continue;
     }
-    // E-553: die Kontonummer wie die ITIN — nur verschlüsselt, dazu die letzten vier Ziffern für die Maske. Der Klartext
+    // E-553: die Kontonummer wie die ITIN — nur verschlüsselt, dazu das Ende für die Maske (bis vier Ziffern, nie mehr als
+    // die Hälfte — sonst wäre die Maske einer kurzen Nummer der Klartext; stationKontoNummerEnde). Der Klartext
     // steht nie in gesellschaft_plus, nie im Verlauf, nie in einer Antwort (die Antwort ist globalPlusFuerTeam).
     if (k === "kontoNummer") {
       const { encryptSecret, decryptSecret } = await import("../routes/fiaon-agent");
       const alt = vorher.kontoNummerEnc ? decryptSecret(vorher.kontoNummerEnc) : null;
       if (!w) { if (vorher.kontoNummerEnc) { delete neu.kontoNummerEnc; delete neu.kontoNummerEnde; geleert.push(k); } continue; }
       if (alt === w) continue;
-      neu.kontoNummerEnc = encryptSecret(w); neu.kontoNummerEnde = w.replace(/\D/g, "").slice(-4);
+      neu.kontoNummerEnc = encryptSecret(w); neu.kontoNummerEnde = stationKontoNummerEnde(w);
       (vorher.kontoNummerEnc ? geaendert : gesetzt).push(k);
       continue;
     }

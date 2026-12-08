@@ -236,11 +236,13 @@ export interface GlobalGesellschaftPlus {
   // ── E-553 (08.12.2026): die US-Bankverbindung der Gesellschaft — sieht der Kunde in „Banken & Kapital“ ──
   /** Kontoinhaber (in der Regel die Gesellschaft). */
   kontoInhaber?: string | null;
+  /** Anschrift des Kontoinhabers, wie bei der Bank hinterlegt (mehrzeilig) — für Überweisungen aus dem Ausland. */
+  kontoInhaberAdresse?: string | null;
   /** Die Bank des Kunden (kein Anbieter-Name im Sinne der Wand — es ist seine eigene Bank). */
   kontoBank?: string | null;
   /** Kontonummer — NUR verschlüsselt (encryptSecret, v1:…). Geht nie an den Kunden oder in eine Liste. */
   kontoNummerEnc?: string | null;
-  /** Die letzten vier Ziffern der Kontonummer — für die Maske •••• 1234 ohne Entschlüsseln. */
+  /** Das Ende der Kontonummer (bis zu vier Ziffern, nie mehr als die Hälfte) — für die Maske •••• 1234 ohne Entschlüsseln. */
   kontoNummerEnde?: string | null;
   /** ACH-Routing-Nummer, neun Ziffern (ABA-Prüfsumme). */
   kontoAchRouting?: string | null;
@@ -248,7 +250,7 @@ export interface GlobalGesellschaftPlus {
   kontoWireRouting?: string | null;
   /** SWIFT/BIC, 8 oder 11 Zeichen. */
   kontoSwift?: string | null;
-  /** Kontotyp, z. B. Checking. */
+  /** Kontotyp: „checking“ oder „savings“ (STATION_KONTOARTEN; gezeigt je Sprache). */
   kontoArt?: string | null;
   /** Währung, z. B. USD. */
   kontoWaehrung?: string | null;

@@ -31,7 +31,7 @@ import { ANGEBOT_MEIN_AUFTRAG } from "@shared/fiaon-global-angebot";
 import { GLOBAL_FAHRPLAN, GLOBAL_TRESOR, globalJetztStation, globalNaechsterSchritt, globalUsd, type GlobalTresorKategorie } from "@shared/fiaon-global-mandat";
 import { GLOBAL_ETAPPE_FUSSNOTE, usBundesstaatName, istHeimatMeldungSatz } from "@shared/fiaon-global-bereich";
 // 22.10.2026: die Werte der Stationen (EIN, ITIN-Maske, D-U-N-S, Telefon, Adressen, Konto) — eine Quelle mit dem Editor.
-import { stationStatusName, stationTelefonText, stationZeilen, type GlobalPlusKunde, type StationZeile } from "@shared/fiaon-global-stationen";
+import { stationHatBankverbindung, stationStatusName, stationTelefonText, stationZeilen, type GlobalPlusKunde, type StationZeile } from "@shared/fiaon-global-stationen";
 // 22.10.2026: die neue Navigation — Glasleiste mit Themen und Panel, am Telefon ein ganzseitiges Menü.
 import PortalNav, { type NavGruppe } from "./global-portal-nav";
 // E-507 (12.11.2026): die Karte „Ihre Partnerschaft“ — nur für Kunden, die zugleich Empfehlungspartner sind (Worte aus einer Quelle).
@@ -123,7 +123,7 @@ const W = {
     geschaeft: "Geschäftsadresse", privat: "Private Adresse", agentPost: "Anschrift für Behördenpost", adresseFolgt: "folgt", postZahl: (n: number, neu: number) => neu ? `${neu} neu von ${n}` : n === 1 ? "1 Brief" : `${n} Briefe`,
     fristenLeer: "Keine Frist in Sicht.", dokumenteLeer: "Noch keine Dokumente.", diensteLeer: "Was Sie dazunehmen, erscheint hier.", oeffnenPfeil: "Öffnen",
     anzeigen: "Anzeigen", verbergen: "Verbergen", itinFehler: "Die ITIN ließ sich gerade nicht anzeigen — bitte gleich noch einmal.",
-    kontoNrFehler: "Die Kontonummer ließ sich gerade nicht anzeigen — bitte gleich noch einmal.",
+    kontoNrFehler: "Die Kontonummer ließ sich gerade nicht anzeigen — bitte gleich noch einmal.", geheimWarten: "Bitte einen Moment warten und dann noch einmal.",
     bankTitel: "Ihre US-Bankverbindung", bankLead: "Alle Angaben Ihres US-Geschäftskontos an einem Ort — zum Nachschlagen und Kopieren.",
     adressenLeer: "Ihre US-Nummer und Ihre Adressen erscheinen hier, sobald sie eingerichtet sind.", anrufen: "Anrufen",
     rechnungenTitel: "Alle Rechnungen", rechnungenLead: "Jede Rechnung zu Ihrem Auftrag — mit Stand, PDF und Zahlung.", rechnungenLeer: "Noch keine Rechnung.",
@@ -212,7 +212,7 @@ const W = {
     geschaeft: "Business address", privat: "Private address", agentPost: "Address for official mail", adresseFolgt: "to follow", postZahl: (n: number, neu: number) => neu ? `${neu} new of ${n}` : n === 1 ? "1 letter" : `${n} letters`,
     fristenLeer: "No deadline in sight.", dokumenteLeer: "No documents yet.", diensteLeer: "What you add appears here.", oeffnenPfeil: "Open",
     anzeigen: "Show", verbergen: "Hide", itinFehler: "The ITIN could not be shown just now — please try again shortly.",
-    kontoNrFehler: "The account number could not be shown just now — please try again shortly.",
+    kontoNrFehler: "The account number could not be shown just now — please try again shortly.", geheimWarten: "Please wait a moment and try again.",
     bankTitel: "Your US bank details", bankLead: "Every detail of your US business account in one place — to look up and copy.",
     adressenLeer: "Your US number and your addresses appear here once they are set up.", anrufen: "Call",
     rechnungenTitel: "All invoices", rechnungenLead: "Every invoice for your order — with status, PDF and payment.", rechnungenLeer: "No invoice yet.",
@@ -407,12 +407,15 @@ export default function GlobalPortal({ a, gref, token, s, t, laden }: {
   const [itinKlar, setItinKlar] = useState<string | null>(null);
   const [itinFehler, setItinFehler] = useState("");
   useEffect(() => { if (!itinKlar) return; const u = window.setTimeout(() => setItinKlar(null), 20_000); return () => window.clearTimeout(u); }, [itinKlar]);
+  // E-553 Gegenprüfung: Die Routen /itin und /kontonummer antworten deutsch — das englische Portal zeigt seine eigenen Sätze.
+  const geheimFehler = (status: number, j: { error?: unknown }, rueckfall: string): string =>
+    status === 429 ? w.geheimWarten : s === "en" ? rueckfall : (typeof j.error === "string" && j.error) || rueckfall;
   const itinAnzeigen = async () => {
     setItinFehler("");
     try {
       const r = await fetch(mitToken("/itin"), { method: "POST" });
       const j = await r.json().catch(() => ({}));
-      if (r.ok && j.ok) setItinKlar(String(j.itin)); else setItinFehler(j.error || w.itinFehler);
+      if (r.ok && j.ok) setItinKlar(String(j.itin)); else setItinFehler(geheimFehler(r.status, j, w.itinFehler));
     } catch { setItinFehler(w.itinFehler); }
   };
   // E-553: die Kontonummer der US-Bankverbindung — wie die ITIN: nur nach „Anzeigen“, für 20 Sekunden.
@@ -424,11 +427,11 @@ export default function GlobalPortal({ a, gref, token, s, t, laden }: {
     try {
       const r = await fetch(mitToken("/kontonummer"), { method: "POST" });
       const j = await r.json().catch(() => ({}));
-      if (r.ok && j.ok) setKontoNrKlar(String(j.kontoNummer)); else setKontoNrFehler(j.error || w.kontoNrFehler);
+      if (r.ok && j.ok) setKontoNrKlar(String(j.kontoNummer)); else setKontoNrFehler(geheimFehler(r.status, j, w.kontoNrFehler));
     } catch { setKontoNrFehler(w.kontoNrFehler); }
   };
   // Mindestens eine Angabe der Bankverbindung (nicht nur der Eröffnungstag) — dann steht oben in „Banken & Kapital“ die Karte.
-  const hatBankverbindung = !!(gp.kontoInhaber || gp.kontoBank || gp.kontoNummerVorhanden || gp.kontoAchRouting || gp.kontoWireRouting || gp.kontoSwift || gp.kontoArt || gp.kontoWaehrung || gp.kontoBankAdresse);
+  const hatBankverbindung = stationHatBankverbindung(gp);
   const kapital: T[] = a.kapital ?? [];
   const zugesagtCents = kapital.filter((k) => (k.status === "zugesagt" || k.status === "aktiv") && ["karte", "kreditrahmen", "darlehen"].includes(k.art)).reduce((x, k) => x + Number(k.betragCents || 0), 0);
   const J = GLOBAL_JAHRESBETREUUNG[s];
@@ -619,7 +622,12 @@ export default function GlobalPortal({ a, gref, token, s, t, laden }: {
       case "tresor": { const n = tresorDoks.length + (a.angebotUnterlagen ?? []).length; return de ? `${n} ${n === 1 ? "Dokument" : "Dokumente"}${zuUnterschreiben.length ? ` · ${zuUnterschreiben.length} zur Unterschrift` : ""}` : `${n} ${n === 1 ? "document" : "documents"}${zuUnterschreiben.length ? ` · ${zuUnterschreiben.length} to sign` : ""}`; }
       case "post": return postNeu.length ? (de ? `${postNeu.length} ungelesen` : `${postNeu.length} unread`) : w.postZahl(post.length, 0);
       case "anfragen": return ungeleseneAntworten.length ? (de ? "Neue Antwort" : "New reply") : nachrichten.length === 0 ? (de ? "Schreiben Sie uns" : "Write to us") : de ? `${nachrichten.length} ${nachrichten.length === 1 ? "Nachricht" : "Nachrichten"}` : `${nachrichten.length} ${nachrichten.length === 1 ? "message" : "messages"}`;
-      case "kapital": return zugesagtCents > 0 ? `${globalUsd(zugesagtCents, s)} ${de ? "zugesagt" : "approved"}` : (de ? `${kapital.length} Einträge` : `${kapital.length} entries`);
+      // E-553 Gegenprüfung: Die Bankverbindung liegt auf dieser Seite — das Menü sagt es zuerst; Einzahl richtig.
+      case "kapital": {
+        const stand = zugesagtCents > 0 ? `${globalUsd(zugesagtCents, s)} ${de ? "zugesagt" : "approved"}`
+          : kapital.length ? (de ? `${kapital.length} ${kapital.length === 1 ? "Eintrag" : "Einträge"}` : `${kapital.length} ${kapital.length === 1 ? "entry" : "entries"}`) : "";
+        return [hatBankverbindung ? (de ? "US-Bankverbindung" : "US bank details") : "", stand].filter(Boolean).join(" · ") || (de ? "Konto, Karten und Kreditrahmen" : "Account, cards and credit lines");
+      }
       case "vertrag": return a.status === "offen" ? (t.status?.[a.status] ?? a.status) : a.paketName;
       case "dienste": {
         const aktiv = ((a.dienste?.gebucht ?? []) as T[]).filter((x) => x.status === "aktiv").length;
@@ -860,7 +868,7 @@ export default function GlobalPortal({ a, gref, token, s, t, laden }: {
                   </button>
                   <button type="button" className="gp-buero-kachel" onClick={() => geh("kapital")} data-fiaon="buero-konto">
                     <span className="gp-auge">{w.kachel.konto}</span>
-                    <span className="gp-buero-zeile">{gp.kontoEroeffnetAm ? w.kontoEroeffnet(tagKurz(gp.kontoEroeffnetAm)) : kontoSatz}</span>
+                    <span className="gp-buero-zeile">{gp.kontoEroeffnetAm ? w.kontoEroeffnet(tagKurz(gp.kontoEroeffnetAm)) : hatBankverbindung ? w.kontoDa : kontoSatz}</span>
                     {/* E-553: die Bank und die Maske der Kontonummer — nie die Nummer selbst. */}
                     {(gp.kontoBank || gp.kontoNummerMaske) && <span className="gp-buero-zeile gp-buero-bank" data-fiaon="buero-konto-maske">{[gp.kontoBank, gp.kontoNummerMaske].filter(Boolean).join(" · ")}</span>}
                     {karten.length ? <ul className="gp-buero-liste">{karten.slice(0, 3).map((k) => <li key={k.id}>{kapitalZeile(k)}</li>)}</ul> : <span className="gp-leise">{w.kartenLeer}</span>}

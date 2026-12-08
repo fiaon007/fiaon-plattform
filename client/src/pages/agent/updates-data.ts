@@ -84,6 +84,27 @@ export interface AgentUpdate {
 // Neueste zuerst.
 export const AGENT_UPDATES: AgentUpdate[] = [
   {
+    // E-553 (08.12.2026): die US-Bankverbindung des Kunden an einem Ort — Station „Konto“ im Editor, Karte im Kundenportal.
+    id: "2026-12-08-us-bankverbindung",
+    date: "2026-12-08",
+    category: "Neu",
+    title: "Global-Akte: die ganze US-Bankverbindung an der Station „Konto“ — der Kunde sieht sie in seinem Portal",
+    summary:
+      "An der Station „Konto“ trägst du jetzt die ganze US-Bankverbindung des Kunden ein. Er sieht sie oben auf „Banken & Kapital“ — "
+      + "alles an einem Ort, zum Kopieren bereit. Die Kontonummer ist verschlüsselt wie die ITIN und steht überall nur als •••• 1234.",
+    changes: [
+      "Neue Felder: Kontoinhaber, Anschrift des Kontoinhabers, Bank, Kontonummer, ACH-Routing, Wire-Routing, SWIFT/BIC, Kontotyp, Währung, Anschrift der Bank.",
+      "Routing-Nummern haben neun Ziffern — die Karte prüft die Prüfziffer, sobald du das Feld verlässt. SWIFT/BIC hat 8 oder 11 Zeichen.",
+      "Die Kontonummer: „Anzeigen“ zeigt sie 20 Sekunden (das steht intern im Verlauf), „Neu eingeben“ ersetzt sie. Ein leeres Feld löscht sie nie; „Löschen“ fragt nach.",
+      "„Institut (intern)“ bleibt nur für dich. In „Bank“ steht der Name genau wie in den Überweisungsdaten — den sieht der Kunde.",
+    ],
+    howto: [
+      "Global-Akte öffnen → „Fahrplan & Werte“ → Station „Konto“ aufklappen → Felder ausfüllen → „Speichern“.",
+      "Im Chefbüro geht es genauso unter Global-Kunden → Kunde → „Firmendaten“ → „Geschäftskonto“.",
+      "Gegenprobe: „Kundenansicht“ öffnen → „Banken & Kapital“ — oben steht die Karte „Ihre US-Bankverbindung“.",
+    ],
+  },
+  {
     // E-546 (03.12.2026): Operating Agreement von Hand unterschrieben — Scan im Namen des Kunden.
     id: "2026-12-03-oa-scan",
     date: "2026-12-03",

@@ -37,9 +37,23 @@ import type { GlobalGesellschaftPlus } from "./fiaon-global-mandat";
 type Paar = { de: string; en: string };
 
 // ── FELDER JE STATION ────────────────────────────────────────────────────────
-export type StationFeldArt = "text" | "mehrzeilig" | "datum" | "staat" | "form" | "ein" | "itin" | "duns" | "telefon" | "telefon_int" | "email" | "rolle" | "kontonummer" | "routing" | "swift";
+export type StationFeldArt = "text" | "mehrzeilig" | "datum" | "staat" | "form" | "ein" | "itin" | "duns" | "telefon" | "telefon_int" | "email" | "rolle" | "kontonummer" | "routing" | "swift" | "kontoart";
 /** Felder, die nur verschlüsselt in der Akte liegen und überall maskiert erscheinen (Klartext nur auf „Anzeigen“). */
 export const STATION_GEHEIM_ARTEN: readonly StationFeldArt[] = ["itin", "kontonummer"];
+/**
+ * E-553 Gegenprüfung: Kontotyp als Auswahl, nicht als freier Text — gespeichert wird der Code, gezeigt je Sprache
+ * (der deutsche Kunde liest nie nur „Checking“, der englische nie „Girokonto“).
+ */
+export const STATION_KONTOARTEN: { wert: string; de: string; en: string }[] = [
+  { wert: "checking", de: "Girokonto (Checking)", en: "Checking" },
+  { wert: "savings", de: "Sparkonto (Savings)", en: "Savings" },
+];
+/** Der Kontotyp in der Sprache der Seite; ein unbekannter (alter) Wert bleibt, wie er ist. */
+export function stationKontoArtText(wert: unknown, s: BereichSprache): string {
+  const x = String(wert ?? "").trim();
+  const a = STATION_KONTOARTEN.find((k) => k.wert === x.toLowerCase());
+  return a ? a[s] : x;
+}
 /** Wohin ein Wert geschrieben wird: die Grunddaten der Gesellschaft (mit Fristen) oder gesellschaft_plus. */
 export type StationFeldOrt = "grund" | "plus";
 export interface StationFeld {
@@ -101,16 +115,17 @@ export const GLOBAL_STATION_FELDER: Record<string, StationFeld[]> = {
     { feld: "itinBescheidAm", ort: "plus", art: "datum", titel: "Bescheid der IRS vom", hilfe: "Den Bescheid als Dokument „ITIN-Bescheid“ in den Tresor legen." },
   ],
   konto: [
-    { feld: "kontoInstitut", ort: "plus", art: "text", titel: "Institut (intern)", intern: true, max: 120 },
+    { feld: "kontoInstitut", ort: "plus", art: "text", titel: "Institut (intern)", intern: true, max: 120, hilfe: "Nur intern — über welchen Anbieter das Konto läuft; der Kunde sieht es nie." },
     { feld: "kontoEroeffnetAm", ort: "plus", art: "datum", titel: "Eröffnet am", hilfe: "Der Kunde liest „Geschäftskonto eröffnet am …“ mit diesem Tag." },
     // E-553: die US-Bankverbindung des Kunden — alles sieht der Kunde in „Banken & Kapital“, die Kontonummer nur maskiert.
     { feld: "kontoInhaber", ort: "plus", art: "text", titel: "Kontoinhaber", platzhalter: "MUSTER HOLDINGS LLC", max: 160 },
-    { feld: "kontoBank", ort: "plus", art: "text", titel: "Bank", hilfe: "Die Bank des Kunden — er sieht sie in seinem Portal.", max: 120 },
+    { feld: "kontoInhaberAdresse", ort: "plus", art: "mehrzeilig", titel: "Anschrift des Kontoinhabers", platzhalter: "Straße und Hausnummer\nOrt, Bundesstaat ZIP", max: 300, hilfe: "Wie bei der Bank hinterlegt — für Überweisungen aus dem Ausland." },
+    { feld: "kontoBank", ort: "plus", art: "text", titel: "Bank", hilfe: "Name der Bank genau wie in den Überweisungsdaten des Kontos — der Kunde sieht ihn.", max: 120 },
     { feld: "kontoNummer", ort: "plus", art: "kontonummer", titel: "Kontonummer (Account Number)", platzhalter: "4 bis 17 Ziffern", hilfe: "Wird verschlüsselt gespeichert und überall maskiert gezeigt (•••• 1234)." },
     { feld: "kontoAchRouting", ort: "plus", art: "routing", titel: "ACH-Routing-Nummer", platzhalter: "9 Ziffern" },
     { feld: "kontoWireRouting", ort: "plus", art: "routing", titel: "Wire-Routing-Nummer (Fedwire)", platzhalter: "9 Ziffern", hilfe: "Bei vielen Banken gleich der ACH-Nummer — dann beide eintragen." },
     { feld: "kontoSwift", ort: "plus", art: "swift", titel: "SWIFT/BIC", platzhalter: "8 oder 11 Zeichen" },
-    { feld: "kontoArt", ort: "plus", art: "text", titel: "Kontotyp", platzhalter: "Checking", max: 40 },
+    { feld: "kontoArt", ort: "plus", art: "kontoart", titel: "Kontotyp" },
     { feld: "kontoWaehrung", ort: "plus", art: "text", titel: "Währung", platzhalter: "USD", max: 12 },
     { feld: "kontoBankAdresse", ort: "plus", art: "mehrzeilig", titel: "Anschrift der Bank", platzhalter: "Straße und Hausnummer\nOrt, Bundesstaat ZIP", max: 300 },
   ],
@@ -197,10 +212,18 @@ export function stationKontoNummer(roh: unknown): string | null {
   const z = String(roh ?? "").replace(/[\s-]/g, "");
   return /^\d{4,17}$/.test(z) ? z : null;
 }
-/** Die Maske einer Kontonummer aus den letzten vier Ziffern: •••• 1234. */
+/**
+ * E-553 Gegenprüfung: Das unverschlüsselte Ende einer Kontonummer — höchstens vier Ziffern und NIE mehr als die Hälfte
+ * (bei 4 Ziffern zwei, bei 6 drei), sonst wäre die Maske einer kurzen Nummer fast oder ganz der Klartext.
+ */
+export function stationKontoNummerEnde(nummer: unknown): string {
+  const z = ziffern(nummer);
+  return z.slice(-Math.min(4, Math.floor(z.length / 2)));
+}
+/** Die Maske einer Kontonummer aus ihrem Ende (zwei bis vier Ziffern): •••• 1234. */
 export function stationKontoNummerMaske(ende: unknown): string | null {
   const z = ziffern(ende);
-  return z.length === 4 ? `•••• ${z}` : null;
+  return /^\d{2,4}$/.test(z) ? `•••• ${z}` : null;
 }
 /** D-U-N-S: neun Ziffern, 12-345-6789; nur Nullen gibt es nicht. */
 export function stationDuns(roh: unknown): string | null {
@@ -255,6 +278,7 @@ const ANBIETER = /northwest|registered agents? inc|incfile|zenbusiness|legalzoom
 export function stationAnbieterImText(text: unknown): boolean { return ANBIETER.test(String(text ?? "")); }
 // E-553: Bank und Bankanschrift sind die EIGENE Bank des Kunden (z. B. eine Bank mit „Northwest“ im Namen) — dort keine Anbieter-Wand.
 const ANBIETER_FREI = new Set(["kontoBank", "kontoBankAdresse"]);
+// Kontotyp ist eine feste Auswahl — kein freier Text, also auch keine Anbieter-Wand nötig (siehe stationWertePruefen).
 
 const ISO = /^(\d{4})-(\d{2})-(\d{2})$/;
 function istTag(v: string): boolean {
@@ -325,6 +349,12 @@ export function stationWertePruefen(schluessel: string, roh: Record<string, unkn
         case "routing": wert = stationRouting(r); if (!wert) return { ok: false, feld: f.feld, error: `${f.titel}: Eine US-Routing-Nummer hat genau neun Ziffern, und die Prüfziffer muss stimmen — bitte noch einmal mit dem Bankschreiben vergleichen.` }; break;
         case "swift": wert = stationSwift(r); if (!wert) return { ok: false, feld: f.feld, error: "SWIFT/BIC: 8 oder 11 Zeichen — 4 Buchstaben für die Bank, 2 für das Land (z. B. US), dann 2 Zeichen und wahlweise 3 für die Filiale." }; break;
         case "kontonummer": wert = stationKontoNummer(r); if (!wert) return { ok: false, feld: f.feld, error: "Die Kontonummer hat 4 bis 17 Ziffern (nur Ziffern, Leerzeichen und Striche fallen weg)." }; break;
+        case "kontoart": {
+          const x = String(r).trim().toLowerCase();
+          const a = STATION_KONTOARTEN.find((k) => k.wert === x || k.de.toLowerCase() === x || k.en.toLowerCase() === x);
+          if (!a) return { ok: false, feld: f.feld, error: "Kontotyp: bitte Girokonto (Checking) oder Sparkonto (Savings) wählen." };
+          wert = a.wert; break;
+        }
       }
     }
     if (wert && !f.intern && !STATION_GEHEIM_ARTEN.includes(f.art) && !ANBIETER_FREI.has(f.feld) && stationAnbieterImText(wert)) {
@@ -341,7 +371,7 @@ export function stationWertePruefen(schluessel: string, roh: Record<string, unkn
 export const GLOBAL_PLUS_KUNDE = [
   "vorGesellschaft", "aktenzeichen", "ein", "einBriefAm", "agentAdresse", "kontaktperson", "usAdresse", "usTelefon", "privatAdresse", "itinBescheidAm", "duns", "kontoEroeffnetAm", "hinweis",
   // E-553: die US-Bankverbindung — die Kontonummer selbst nie (nur kontoNummerMaske).
-  "kontoInhaber", "kontoBank", "kontoAchRouting", "kontoWireRouting", "kontoSwift", "kontoArt", "kontoWaehrung", "kontoBankAdresse",
+  "kontoInhaber", "kontoInhaberAdresse", "kontoBank", "kontoAchRouting", "kontoWireRouting", "kontoSwift", "kontoArt", "kontoWaehrung", "kontoBankAdresse",
 ] as const;
 export type GlobalPlusKunde = Partial<Record<(typeof GLOBAL_PLUS_KUNDE)[number], string | null>> & {
   itinMaske?: string | null; itinVorhanden?: boolean;
@@ -357,6 +387,14 @@ export function globalPlusFuerKunde(plus: GlobalGesellschaftPlus | null | undefi
   const kontoMaske = stationKontoNummerMaske(p.kontoNummerEnde);
   if (p.kontoNummerEnc && kontoMaske) { aus.kontoNummerMaske = kontoMaske; aus.kontoNummerVorhanden = true; }
   return aus;
+}
+/**
+ * E-553: Steht mindestens eine Angabe der US-Bankverbindung da (nicht nur der Eröffnungstag)? Dann zeigt das Portal
+ * oben in „Banken & Kapital“ die Karte „Ihre US-Bankverbindung“ — eine Stelle für Portal, Büro-Kachel und Menü.
+ */
+export function stationHatBankverbindung(p: GlobalPlusKunde | null | undefined): boolean {
+  const pp = p ?? {};
+  return !!(pp.kontoInhaber || pp.kontoInhaberAdresse || pp.kontoBank || pp.kontoNummerVorhanden || pp.kontoAchRouting || pp.kontoWireRouting || pp.kontoSwift || pp.kontoArt || pp.kontoWaehrung || pp.kontoBankAdresse);
 }
 /** Für Team-Listen: wie oben, plus Interna — aber ITIN und Kontonummer auch hier nur als Maske. */
 export function globalPlusFuerTeam(plus: GlobalGesellschaftPlus | null | undefined): Record<string, unknown> {
@@ -375,14 +413,14 @@ const W: Record<BereichSprache, Record<string, string>> = {
     vor: "Frühere Gesellschaft", name: "Gesellschaft", staat: "Bundesstaat", gegruendet: "Gegründet am", akz: "Registernummer", agentAdresse: "Anschrift des Registered Agent", kontakt: "Kontaktperson",
     telefon: "US-Telefonnummer", geschaeft: "US-Geschäftsadresse", privat: "Private US-Adresse", ein: "EIN", einBrief: "Bestätigung der US-Steuerbehörde vom",
     itin: "ITIN", itinBescheid: "Bescheid der US-Steuerbehörde vom", duns: "D-U-N-S-Nummer", konto: "Geschäftskonto eröffnet am",
-    kontoInhaber: "Kontoinhaber", kontoBank: "Bank", kontoNummer: "Kontonummer", kontoAch: "ACH-Routing-Nummer", kontoWire: "Wire-Routing-Nummer",
+    kontoInhaber: "Kontoinhaber", kontoInhaberAdresse: "Anschrift des Kontoinhabers", kontoBank: "Bank", kontoNummer: "Kontonummer", kontoAch: "ACH-Routing-Nummer", kontoWire: "Wire-Routing-Nummer",
     kontoSwift: "SWIFT/BIC", kontoArt: "Kontotyp", kontoWaehrung: "Währung", kontoArtWaehrung: "Kontotyp und Währung", kontoBankAdresse: "Anschrift der Bank",
   },
   en: {
     vor: "Previous company", name: "Company", staat: "State", gegruendet: "Formed on", akz: "Register number", agentAdresse: "Registered agent address", kontakt: "Contact person",
     telefon: "US phone number", geschaeft: "US business address", privat: "Private US address", ein: "EIN", einBrief: "IRS confirmation dated",
     itin: "ITIN", itinBescheid: "IRS notice dated", duns: "D-U-N-S number", konto: "Business account opened on",
-    kontoInhaber: "Account holder", kontoBank: "Bank", kontoNummer: "Account number", kontoAch: "ACH routing number", kontoWire: "Wire routing number",
+    kontoInhaber: "Account holder", kontoInhaberAdresse: "Account holder address", kontoBank: "Bank", kontoNummer: "Account number", kontoAch: "ACH routing number", kontoWire: "Wire routing number",
     kontoSwift: "SWIFT/BIC", kontoArt: "Account type", kontoWaehrung: "Currency", kontoArtWaehrung: "Account type and currency", kontoBankAdresse: "Bank address",
   },
 };
@@ -430,15 +468,17 @@ export function stationZeilen(schluessel: string, g: GlobalGesellschaft | null |
       break;
     case "konto": {
       // E-553: die ganze US-Bankverbindung an einem Ort; die Kontonummer nur maskiert (Klartext auf „Anzeigen“).
-      dazu("kontoInhaber", w.kontoInhaber, pp.kontoInhaber);
-      dazu("kontoBank", w.kontoBank, pp.kontoBank);
+      // Kopieren auch für Inhaber und Anschriften — genau die tippt man ins Überweisungsformular der Hausbank.
+      dazu("kontoInhaber", w.kontoInhaber, pp.kontoInhaber, { kopie: pp.kontoInhaber ?? undefined });
+      dazu("kontoInhaberAdresse", w.kontoInhaberAdresse, pp.kontoInhaberAdresse, { kopie: pp.kontoInhaberAdresse ?? undefined });
+      dazu("kontoBank", w.kontoBank, pp.kontoBank, { kopie: pp.kontoBank ?? undefined });
       dazu("kontoNummer", w.kontoNummer, pp.kontoNummerMaske, { geheim: "kontonummer" });
       dazu("kontoAch", w.kontoAch, pp.kontoAchRouting, { kopie: pp.kontoAchRouting ?? undefined });
       dazu("kontoWire", w.kontoWire, pp.kontoWireRouting, { kopie: pp.kontoWireRouting ?? undefined });
       dazu("kontoSwift", w.kontoSwift, pp.kontoSwift, { kopie: pp.kontoSwift ?? undefined });
       const artTitel = pp.kontoArt && pp.kontoWaehrung ? w.kontoArtWaehrung : pp.kontoArt ? w.kontoArt : w.kontoWaehrung;
-      dazu("kontoArt", artTitel, [pp.kontoArt, pp.kontoWaehrung].filter(Boolean).join(" · ") || null);
-      dazu("kontoBankAdresse", w.kontoBankAdresse, pp.kontoBankAdresse);
+      dazu("kontoArt", artTitel, [pp.kontoArt ? stationKontoArtText(pp.kontoArt, s) : "", pp.kontoWaehrung].filter(Boolean).join(" · ") || null);
+      dazu("kontoBankAdresse", w.kontoBankAdresse, pp.kontoBankAdresse, { kopie: pp.kontoBankAdresse ?? undefined });
       dazu("konto", w.konto, pp.kontoEroeffnetAm ? tag(pp.kontoEroeffnetAm) : null);
       break;
     }

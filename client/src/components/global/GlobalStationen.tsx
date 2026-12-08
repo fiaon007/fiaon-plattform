@@ -24,7 +24,7 @@ import { GLOBAL_ETAPPEN, US_BUNDESSTAATEN, globalDokumentArtText } from "@shared
 import { GLOBAL_FAHRPLAN, GLOBAL_KAPITAL_STATUS, GLOBAL_SCHRITT_STATUS, GLOBAL_SCHRITT_STATUS_TEXT, globalUsd, type GlobalSchrittStatus } from "@shared/fiaon-global-mandat";
 import {
   GLOBAL_STATION_DOKUMENT, GLOBAL_STATION_FELDER, GLOBAL_STATION_KAPITAL, GLOBAL_STATION_UNTERSCHRIFT, STATION_ROLLEN, stationKontaktWarnungen, stationKontaktpersonStaat, stationStatusName,
-  stationTelefonText, stationWertePruefen, type StationFeld,
+  STATION_KONTOARTEN, stationKontoNummerMaske, stationKontoNummerEnde, stationTelefonText, stationWertePruefen, type StationFeld,
 } from "@shared/fiaon-global-stationen";
 import "@/styles/global-stationen.css";
 
@@ -221,7 +221,7 @@ function Station({ s, i, basis, daten, offen, umschalten, onGespeichert }: {
     if (vor.ok) {
       for (const [k, w] of Object.entries(vor.werte.plus)) {
         if (k === "itin") { if (w) { pNeu.itinMaske = `•••-••-${String(w).slice(-4)}`; } else delete pNeu.itinMaske; }
-        else if (k === "kontoNummer") { if (w) { pNeu.kontoNummerMaske = `•••• ${String(w).slice(-4)}`; } else delete pNeu.kontoNummerMaske; }
+        else if (k === "kontoNummer") { if (w) { pNeu.kontoNummerMaske = stationKontoNummerMaske(stationKontoNummerEnde(w)); } else delete pNeu.kontoNummerMaske; }
         else pNeu[k] = w;
       }
       for (const [k, w] of Object.entries(vor.werte.grund)) gNeu[k] = w;
@@ -339,6 +339,9 @@ function Station({ s, i, basis, daten, offen, umschalten, onGespeichert }: {
                         <select value={wert} onChange={(e) => setze(e.target.value)}><option value="">—</option>{STATION_ROLLEN.map((r) => <option key={r.wert} value={r.wert}>{r.titel}</option>)}</select>
                       ) : f.art === "form" ? (
                         <select value={wert} onChange={(e) => setze(e.target.value)}><option value="">—</option><option value="LLC">LLC</option><option value="Corporation">Corporation</option></select>
+                      ) : f.art === "kontoart" ? (
+                        // E-553 Gegenprüfung: Kontotyp als Auswahl — der Kunde liest ihn in seiner Sprache (stationKontoArtText).
+                        <select value={wert} onChange={(e) => setze(e.target.value)}><option value="">—</option>{STATION_KONTOARTEN.map((k) => <option key={k.wert} value={k.wert}>{k.de}</option>)}</select>
                       ) : (
                         <input value={f.art === "telefon" && wert.startsWith("+1") && /^\+1\d{10}$/.test(wert) ? stationTelefonText(wert) : wert} placeholder={f.platzhalter}
                           inputMode={f.art === "telefon" || f.art === "telefon_int" ? "tel" : f.art === "ein" || f.art === "duns" || f.art === "routing" ? "numeric" : f.art === "email" ? "email" : undefined}

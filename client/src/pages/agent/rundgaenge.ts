@@ -1953,7 +1953,8 @@ export const RUNDGANG_CHEF_GLOBAL_KUNDEN: RundgangSchritt[] = [
   {
     titel: "Alles andere ist eingeklappt — ein Klick öffnet es.",
     text: "Nachrichten (öffnen = gelesen), Zahlungen & Leistungen (Rechnungen, Zusatzdienste), Firmendaten (EIN, Registernummer, Agent, US-Adresse, "
-      + "US-Telefon, ITIN, D-U-N-S — je Wert „Ändern“, dazu wer zuständig ist), Banken & Kapital, Fristen, Verlauf & Notizen und „Mehr“ "
+      + "US-Telefon, ITIN, Geschäftskonto mit ganzer US-Bankverbindung, D-U-N-S — je Wert „Ändern“, dazu wer zuständig ist; ITIN und Kontonummer "
+      + "nur maskiert mit „Anzeigen“ und „Löschen“ mit Rückfrage), Banken & Kapital, Fristen, Verlauf & Notizen und „Mehr“ "
       + "(Portal freischalten, Link per Mail, Stichtag, Test-Akte, KI-Gespräche). „Kundenansicht“ oben zeigt das Portal, wie der Kunde es sieht.",
     tipp: "„Alte Ansicht“ öffnet dieselbe Akte im Raum „Global-Mandate“. Die Zahl am Menüpunkt zählt Akten mit Neuem vom Kunden. "
       + "Diesen Rundgang startest du jederzeit wieder über „Rundgang“ oben unter der Überschrift.",
@@ -2074,14 +2075,19 @@ export const RUNDGANG_GLOBAL_AKTE: RundgangSchritt[] = [
       + "Station „Operating Agreement“ im Namen des Kunden ab (nur PDF) — die Station ist danach erledigt. Der Kunde selbst unterschreibt es im Portal digital. "
       + "Die ITIN wird verschlüsselt gespeichert und überall maskiert gezeigt (•••-••-1234). „Anzeigen“ zeigt sie dir 20 Sekunden "
       + "lang — das steht intern im Verlauf. Felder mit „intern“ (Kontoinstitut, Anbieter des Registered Agent) sieht der Kunde nie; "
-      + "in die Adresse des Agents gehört nur die Anschrift, kein Anbietername.",
+      + "in die Adresse des Agents gehört nur die Anschrift, kein Anbietername. "
+      // E-553 (08.12.2026): die Station Konto ist die ganze US-Bankverbindung des Kunden.
+      + "Die Station „Konto“ ist die ganze US-Bankverbindung des Kunden: Kontoinhaber mit Anschrift, Bank (genau wie in den Überweisungsdaten), "
+      + "Kontonummer, ACH- und Wire-Routing (je neun Ziffern, die Karte prüft die Prüfziffer), SWIFT/BIC (8 oder 11 Zeichen), Kontotyp, Währung "
+      + "und Anschrift der Bank. Die Kontonummer wird verschlüsselt wie die ITIN und steht überall als •••• 1234; „Anzeigen“ zeigt sie 20 Sekunden "
+      + "(intern im Verlauf vermerkt), „Neu eingeben“ ersetzt sie. Der Kunde sieht alles oben auf „Banken & Kapital“, zum Kopieren bereit.",
   },
   {
     // Ohne `ziel`: Karten und Rahmen stehen nur in den Stationen „Erste Firmenkarte“, „Weitere Karten“, „Kreditrahmen“.
     titel: "Karten und Kreditrahmen: je Eintrag eine Zeile.",
     text: "In den Karten-Stationen legst du mit „+ Karte“ jede Karte an: Produkt und Institut (beides intern), Firma oder privat, "
       + "Status (beantragt, genehmigt, aktiv …), Limit wenn bekannt, Daten. Der Kunde liest nur „Firmenkarte · Genehmigt · 14.10.2026“ — "
-      + "nie einen Banknamen, und einen Betrag erst ab „Genehmigt“. Unter dem Kreditrahmen steht für ihn: Über Kreditrahmen und Darlehen "
+      + "nie einen Banknamen (das gilt für Karten — seine eigene Bankverbindung steht an der Station „Konto“), und einen Betrag erst ab „Genehmigt“. Unter dem Kreditrahmen steht für ihn: Über Kreditrahmen und Darlehen "
       + "entscheidet allein das Institut.",
     tipp: "Zum Schreiben der Bank, zur EIN-Bestätigung oder zum ITIN-Bescheid lädst du die Datei direkt an der Station hoch — sie liegt "
       + "dann im Tresor des Kunden (ohne Mail).",

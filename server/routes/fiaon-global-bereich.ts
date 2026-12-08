@@ -524,6 +524,16 @@ router.get("/global/mein-auftrag/:ref/akte.zip", async (req: Request, res: Respo
 // Stationen-Editor (22.10.2026): Die ITIN des Kunden im Klartext — nur auf seinen Klick „Anzeigen“ im eigenen Portal
 // (derselbe Zutritt wie das Portal), nie zwischengespeichert, gedrosselt. Die Seite zeigt sonst nur die Maske.
 const itinJeRef = fensterDrossel(10, 10 * 60_000);
+/**
+ * E-553 Gegenprüfung: In der Kundenansicht (Vorschau mit Chefbüro-Zugang oder Admin-Code) läuft „Anzeigen“ über die
+ * Kunden-Route. Damit der Blick auf ITIN oder Kontonummer trotzdem eine interne Spur hinterlässt (wie im Editor),
+ * gilt er hier als Team-Zugriff: interne Verlaufszeile mit der Zugangs-Nummer, nie mit dem Wert.
+ */
+function vorschauTeam(req: Request): BereichAgent | null {
+  if (!istVorschau(req)) return null;
+  const c = readChef(req);
+  return c ? { id: c.agentId, name: "Kundenansicht im Chefbüro" } : { id: 0, name: "Kundenansicht mit Admin-Code" };
+}
 router.post("/global/mein-auftrag/:ref/itin", async (req: Request, res: Response) => {
   try {
     const ref = await zutritt(req, res);
@@ -533,7 +543,7 @@ router.post("/global/mein-auftrag/:ref/itin", async (req: Request, res: Response
     if (itinJeRef(ref) || itinJeRef(`ip:${clientIp(req)}`)) return res.status(429).json({ ok: false, error: "Bitte einen Moment warten und dann noch einmal." });
     const { globalPortalNeuFrei, globalItinKlartext } = await import("../lib/fiaon-global-mandat");
     if (!istVorschau(req) && !(await globalPortalNeuFrei(ref))) return res.status(404).json({ ok: false, error: "Nicht gefunden." });
-    const itin = await globalItinKlartext(ref, { team: null });
+    const itin = await globalItinKlartext(ref, { team: vorschauTeam(req) });
     if (!itin) return res.status(404).json({ ok: false, error: "Für Ihre Gesellschaft ist noch keine ITIN hinterlegt." });
     res.json({ ok: true, itin });
   } catch (err) {
@@ -554,7 +564,7 @@ router.post("/global/mein-auftrag/:ref/kontonummer", async (req: Request, res: R
     if (kontoNummerJeRef(ref) || kontoNummerJeRef(`ip:${clientIp(req)}`)) return res.status(429).json({ ok: false, error: "Bitte einen Moment warten und dann noch einmal." });
     const { globalPortalNeuFrei, globalKontoNummerKlartext } = await import("../lib/fiaon-global-mandat");
     if (!istVorschau(req) && !(await globalPortalNeuFrei(ref))) return res.status(404).json({ ok: false, error: "Nicht gefunden." });
-    const kontoNummer = await globalKontoNummerKlartext(ref, { team: null });
+    const kontoNummer = await globalKontoNummerKlartext(ref, { team: vorschauTeam(req) });
     if (!kontoNummer) return res.status(404).json({ ok: false, error: "Für Ihre Gesellschaft ist noch keine Kontonummer hinterlegt." });
     res.json({ ok: true, kontoNummer });
   } catch (err) {

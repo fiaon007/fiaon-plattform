@@ -9,7 +9,7 @@ import { Fragment, useEffect, useRef, useState, type ReactNode } from "react";
 import { API, datum, datumZeit, seit, Geruest, Fehlermeldung, useDaten } from "./chef-teile";
 import { GLOBAL_DOKUMENTARTEN, globalKundeDarfArt, US_BUNDESSTAATEN } from "@shared/fiaon-global-bereich";
 import { GLOBAL_KAPITAL_ARTEN, GLOBAL_KAPITAL_STATUS, GLOBAL_TRESOR, globalTresorKategorie, globalUsd, type GlobalTresorKategorie } from "@shared/fiaon-global-mandat";
-import { GLOBAL_STATION_FELDER, STATION_ROLLEN, stationTelefonText, stationWertePruefen, type StationFeld } from "@shared/fiaon-global-stationen";
+import { GLOBAL_STATION_FELDER, STATION_GEHEIM_ARTEN, STATION_KONTOARTEN, STATION_ROLLEN, stationKontoArtText, stationTelefonText, stationWertePruefen, type StationFeld } from "@shared/fiaon-global-stationen";
 import GlobalFormulare from "@/components/global/GlobalFormulare";
 
 /** Takt des leisen Nachladens — derselbe wie Portal und Raum „Global-Mandate“ (E-443). */
@@ -525,17 +525,23 @@ export function Firmendaten({ m, tun, gref }: { m: T; tun: Tun; gref: string }) 
 function feldAnzeige(f: StationFeld, m: T): string {
   const g = m.gesellschaft ?? {}; const p = m.gesellschaftPlus ?? {};
   if (f.art === "itin") return String(p.itinMaske ?? "");
+  // E-553 Gegenprüfung: die Kontonummer steht in der Teamsicht nur als Maske (kontoNummerMaske), nie unter kontoNummer.
+  if (f.art === "kontonummer") return String(p.kontoNummerMaske ?? "");
   const w = String((f.ort === "grund" ? g : p)[f.feld] ?? "");
   if (!w) return "";
   if (f.art === "staat") return US_BUNDESSTAATEN[w] ?? g.bundesstaatName ?? w;
   if (f.art === "datum") return tagDe(w);
   if (f.art === "telefon") return stationTelefonText(w);
   if (f.art === "rolle") return STATION_ROLLEN.find((r) => r.wert === w)?.titel ?? w;
+  if (f.art === "kontoart") return stationKontoArtText(w, "de");
   return w;
 }
 
 function FeldInline({ schluessel, f, m, tun, gref }: { schluessel: string; f: StationFeld; m: T; tun: Tun; gref: string }) {
-  const roh = f.art === "itin" ? "" : String(((f.ort === "grund" ? m.gesellschaft : m.gesellschaftPlus) ?? {})[f.feld] ?? "");
+  // ITIN und Kontonummer (STATION_GEHEIM_ARTEN) stehen nie im Feld — nur die Maske daneben.
+  const geheim = STATION_GEHEIM_ARTEN.includes(f.art);
+  const geheimName = f.art === "kontonummer" ? "Kontonummer" : "ITIN";
+  const roh = geheim ? "" : String(((f.ort === "grund" ? m.gesellschaft : m.gesellschaftPlus) ?? {})[f.feld] ?? "");
   const [auf, setAuf] = useState(false);
   const [wert, setWert] = useState(roh);
   const [fehler, setFehler] = useState("");
@@ -546,29 +552,38 @@ function FeldInline({ schluessel, f, m, tun, gref }: { schluessel: string; f: St
   const anzeige = feldAnzeige(f, m);
   const speichern = async () => {
     // E-455 Gegenprüfung: Die ITIN steht nie im Feld (nur maskiert) — ein leeres Feld darf sie nicht löschen.
-    if (f.art === "itin" && !wert.trim()) { setFehler("Bitte die neue ITIN eingeben — leer lassen löscht sie nicht."); return; }
+    // E-553 Gegenprüfung: dasselbe für die Kontonummer (sonst löschte „Eintragen“ + leeres „Speichern“ sie still).
+    if (geheim && !wert.trim()) { setFehler(`Bitte die neue ${geheimName} eingeben — leer lassen löscht sie nicht.`); return; }
     const pr = stationWertePruefen(schluessel, { [f.feld]: wert }, heuteBerlin());
     if (!pr.ok) { setFehler(pr.error); return; }
     setLaeuft(true); setFehler("");
     try { if (await tun("/station", "POST", { schluessel, werte: { [f.feld]: wert } })) setAuf(false); } finally { setLaeuft(false); }
   };
-  // Löschen der ITIN nur mit eigener Rückfrage.
-  const itinLoeschen = async () => {
-    if (!window.confirm("Die hinterlegte ITIN wirklich löschen? Der Kunde sieht danach keine ITIN mehr.")) return;
+  // Löschen von ITIN und Kontonummer nur mit eigener Rückfrage.
+  const geheimLoeschen = async () => {
+    const satz = f.art === "kontonummer"
+      ? "Die hinterlegte Kontonummer wirklich löschen? Der Kunde sieht danach keine Kontonummer mehr in seiner Bankverbindung."
+      : "Die hinterlegte ITIN wirklich löschen? Der Kunde sieht danach keine ITIN mehr.";
+    if (!window.confirm(satz)) return;
     setLaeuft(true); setFehler("");
-    try { await tun("/station", "POST", { schluessel, werte: { itin: "" } }); } finally { setLaeuft(false); }
+    try { await tun("/station", "POST", { schluessel, werte: { [f.feld]: "" } }); } finally { setLaeuft(false); }
   };
-  const itinZeigen = async () => {
-    const j = await senden(`/chef/global/mandate/${encodeURIComponent(gref)}/itin`, "POST");
-    if (j.ok) setKlar(String(j.itin)); else setFehler(String(j.error));
+  // „Anzeigen“: Klartext für 20 Sekunden — der Server vermerkt den Zugriff intern im Verlauf.
+  const geheimZeigen = async () => {
+    const j = f.art === "kontonummer"
+      ? await senden(`/chef/global/mandate/${encodeURIComponent(gref)}/kontonummer`, "POST")
+      : await senden(`/chef/global/mandate/${encodeURIComponent(gref)}/itin`, "POST");
+    if (j.ok) setKlar(String(f.art === "kontonummer" ? j.kontoNummer : j.itin)); else setFehler(String(j.error));
   };
   const eingabe = f.art === "mehrzeilig" ? <textarea rows={3} value={wert} onChange={(e) => setWert(e.target.value)} placeholder={f.platzhalter} aria-label={f.titel} autoFocus />
     : f.art === "datum" ? <input type="date" max={heuteBerlin()} value={wert} onChange={(e) => setWert(e.target.value)} aria-label={f.titel} autoFocus />
     : f.art === "staat" ? <select value={wert} onChange={(e) => setWert(e.target.value)} aria-label={f.titel} autoFocus><option value="">—</option>{Object.entries(US_BUNDESSTAATEN).map(([c, n]) => <option key={c} value={c}>{n}</option>)}</select>
     : f.art === "form" ? <select value={wert} onChange={(e) => setWert(e.target.value)} aria-label={f.titel} autoFocus><option value="">—</option><option value="LLC">LLC</option><option value="Corporation">Corporation</option></select>
     : f.art === "rolle" ? <select value={wert} onChange={(e) => setWert(e.target.value)} aria-label={f.titel} autoFocus><option value="">—</option>{STATION_ROLLEN.map((r) => <option key={r.wert} value={r.wert}>{r.titel}</option>)}</select>
-    : <input value={wert} onChange={(e) => setWert(e.target.value)} placeholder={f.platzhalter} aria-label={f.titel} autoComplete="off" autoFocus
-             inputMode={f.art === "telefon" || f.art === "telefon_int" ? "tel" : f.art === "ein" || f.art === "duns" || f.art === "itin" ? "numeric" : f.art === "email" ? "email" : undefined} />;
+    : f.art === "kontoart" ? <select value={wert} onChange={(e) => setWert(e.target.value)} aria-label={f.titel} autoFocus><option value="">—</option>{STATION_KONTOARTEN.map((k) => <option key={k.wert} value={k.wert}>{k.de}</option>)}</select>
+    : <input value={wert} onChange={(e) => setWert(e.target.value)} placeholder={f.platzhalter} aria-label={f.titel} autoComplete="off" autoFocus spellCheck={f.art === "text"}
+             autoCapitalize={f.art === "swift" ? "characters" : undefined}
+             inputMode={f.art === "telefon" || f.art === "telefon_int" ? "tel" : ["ein", "duns", "itin", "kontonummer", "routing"].includes(f.art) ? "numeric" : f.art === "email" ? "email" : undefined} />;
   return (
     <>
       <dt>{f.titel.replace(/ \(intern\)$/, "")}{f.intern && <span className="cgn-intern">intern</span>}</dt>
@@ -586,8 +601,8 @@ function FeldInline({ schluessel, f, m, tun, gref }: { schluessel: string; f: St
           <>
             {anzeige ? (f.art === "mehrzeilig" ? <pre>{anzeige}</pre> : <span>{klar ?? anzeige}</span>) : <span className="leer">noch leer</span>}
             <span className="cgn-reihe">
-              {f.art === "itin" && anzeige && (klar ? <button type="button" className="cgn-link leise" onClick={() => setKlar(null)}>Verbergen</button> : <button type="button" className="cgn-link leise" onClick={() => void itinZeigen()}>Anzeigen</button>)}
-              {f.art === "itin" && anzeige && <button type="button" className="cgn-link leise" disabled={laeuft} data-cgn="itin-loeschen" onClick={() => void itinLoeschen()}>Löschen</button>}
+              {geheim && anzeige && (klar ? <button type="button" className="cgn-link leise" onClick={() => setKlar(null)}>Verbergen</button> : <button type="button" className="cgn-link leise" data-cgn={`${f.art}-anzeigen`} onClick={() => void geheimZeigen()}>Anzeigen</button>)}
+              {geheim && anzeige && <button type="button" className="cgn-link leise" disabled={laeuft} data-cgn={`${f.art}-loeschen`} onClick={() => void geheimLoeschen()}>Löschen</button>}
               <button type="button" className="cgn-link" onClick={() => { setWert(roh); setAuf(true); setKlar(null); }}>{anzeige ? "Ändern" : "Eintragen"}</button>
             </span>
             {fehler && <span className="cgn-fehler" role="alert">{fehler}</span>}

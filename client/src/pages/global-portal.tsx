@@ -123,6 +123,8 @@ const W = {
     geschaeft: "Geschäftsadresse", privat: "Private Adresse", agentPost: "Anschrift für Behördenpost", adresseFolgt: "folgt", postZahl: (n: number, neu: number) => neu ? `${neu} neu von ${n}` : n === 1 ? "1 Brief" : `${n} Briefe`,
     fristenLeer: "Keine Frist in Sicht.", dokumenteLeer: "Noch keine Dokumente.", diensteLeer: "Was Sie dazunehmen, erscheint hier.", oeffnenPfeil: "Öffnen",
     anzeigen: "Anzeigen", verbergen: "Verbergen", itinFehler: "Die ITIN ließ sich gerade nicht anzeigen — bitte gleich noch einmal.",
+    kontoNrFehler: "Die Kontonummer ließ sich gerade nicht anzeigen — bitte gleich noch einmal.",
+    bankTitel: "Ihre US-Bankverbindung", bankLead: "Alle Angaben Ihres US-Geschäftskontos an einem Ort — zum Nachschlagen und Kopieren.",
     adressenLeer: "Ihre US-Nummer und Ihre Adressen erscheinen hier, sobald sie eingerichtet sind.", anrufen: "Anrufen",
     rechnungenTitel: "Alle Rechnungen", rechnungenLead: "Jede Rechnung zu Ihrem Auftrag — mit Stand, PDF und Zahlung.", rechnungenLeer: "Noch keine Rechnung.",
     vertraegeTitel: "Verträge und Vereinbarungen", vertraegeLeer: "Der Vertrag erscheint hier mit dem Auftrag.",
@@ -210,6 +212,8 @@ const W = {
     geschaeft: "Business address", privat: "Private address", agentPost: "Address for official mail", adresseFolgt: "to follow", postZahl: (n: number, neu: number) => neu ? `${neu} new of ${n}` : n === 1 ? "1 letter" : `${n} letters`,
     fristenLeer: "No deadline in sight.", dokumenteLeer: "No documents yet.", diensteLeer: "What you add appears here.", oeffnenPfeil: "Open",
     anzeigen: "Show", verbergen: "Hide", itinFehler: "The ITIN could not be shown just now — please try again shortly.",
+    kontoNrFehler: "The account number could not be shown just now — please try again shortly.",
+    bankTitel: "Your US bank details", bankLead: "Every detail of your US business account in one place — to look up and copy.",
     adressenLeer: "Your US number and your addresses appear here once they are set up.", anrufen: "Call",
     rechnungenTitel: "All invoices", rechnungenLead: "Every invoice for your order — with status, PDF and payment.", rechnungenLeer: "No invoice yet.",
     vertraegeTitel: "Contracts and agreements", vertraegeLeer: "The contract appears here with the order.",
@@ -411,6 +415,20 @@ export default function GlobalPortal({ a, gref, token, s, t, laden }: {
       if (r.ok && j.ok) setItinKlar(String(j.itin)); else setItinFehler(j.error || w.itinFehler);
     } catch { setItinFehler(w.itinFehler); }
   };
+  // E-553: die Kontonummer der US-Bankverbindung — wie die ITIN: nur nach „Anzeigen“, für 20 Sekunden.
+  const [kontoNrKlar, setKontoNrKlar] = useState<string | null>(null);
+  const [kontoNrFehler, setKontoNrFehler] = useState("");
+  useEffect(() => { if (!kontoNrKlar) return; const u = window.setTimeout(() => setKontoNrKlar(null), 20_000); return () => window.clearTimeout(u); }, [kontoNrKlar]);
+  const kontoNrAnzeigen = async () => {
+    setKontoNrFehler("");
+    try {
+      const r = await fetch(mitToken("/kontonummer"), { method: "POST" });
+      const j = await r.json().catch(() => ({}));
+      if (r.ok && j.ok) setKontoNrKlar(String(j.kontoNummer)); else setKontoNrFehler(j.error || w.kontoNrFehler);
+    } catch { setKontoNrFehler(w.kontoNrFehler); }
+  };
+  // Mindestens eine Angabe der Bankverbindung (nicht nur der Eröffnungstag) — dann steht oben in „Banken & Kapital“ die Karte.
+  const hatBankverbindung = !!(gp.kontoInhaber || gp.kontoBank || gp.kontoNummerVorhanden || gp.kontoAchRouting || gp.kontoWireRouting || gp.kontoSwift || gp.kontoArt || gp.kontoWaehrung || gp.kontoBankAdresse);
   const kapital: T[] = a.kapital ?? [];
   const zugesagtCents = kapital.filter((k) => (k.status === "zugesagt" || k.status === "aktiv") && ["karte", "kreditrahmen", "darlehen"].includes(k.art)).reduce((x, k) => x + Number(k.betragCents || 0), 0);
   const J = GLOBAL_JAHRESBETREUUNG[s];
@@ -685,10 +703,17 @@ export default function GlobalPortal({ a, gref, token, s, t, laden }: {
     <div className="gp-wert">
       <dt>{z.titel}</dt>
       <dd>
-        <span className={z.geheim ? "gp-geheim" : undefined}>{z.geheim === "itin" && itinKlar ? itinKlar : z.wert}</span>
+        <span className={z.geheim ? "gp-geheim" : undefined}>{z.geheim === "itin" && itinKlar ? itinKlar : z.geheim === "kontonummer" && kontoNrKlar ? kontoNrKlar : z.wert}</span>
         {z.geheim === "itin" && (itinKlar
           ? <button type="button" className="gp-kopie" onClick={() => setItinKlar(null)}>{w.verbergen}</button>
           : <button type="button" className="gp-kopie" onClick={() => void itinAnzeigen()} data-fiaon="itin-anzeigen">{w.anzeigen}</button>)}
+        {/* E-553: die Kontonummer — „Anzeigen“ für 20 Sekunden, dann kopierbar; sonst nur die Maske •••• 1234. */}
+        {z.geheim === "kontonummer" && (kontoNrKlar
+          ? <>
+              <button type="button" className="gp-kopie" onClick={() => kopieren(kontoNrKlar, z.key)} aria-label={`${z.titel}: ${kopiert === z.key ? w.kopiert : w.kopieren}`}>{kopiert === z.key ? w.kopiert : w.kopieren}</button>
+              <button type="button" className="gp-kopie" onClick={() => setKontoNrKlar(null)}>{w.verbergen}</button>
+            </>
+          : <button type="button" className="gp-kopie" onClick={() => void kontoNrAnzeigen()} data-fiaon="kontonummer-anzeigen">{w.anzeigen}</button>)}
         {z.kopie && <button type="button" className="gp-kopie" onClick={() => kopieren(z.kopie!, z.key)} aria-label={`${z.titel}: ${kopiert === z.key ? w.kopiert : w.kopieren}`}>{kopiert === z.key ? w.kopiert : w.kopieren}</button>}
       </dd>
     </div>
@@ -836,6 +861,8 @@ export default function GlobalPortal({ a, gref, token, s, t, laden }: {
                   <button type="button" className="gp-buero-kachel" onClick={() => geh("kapital")} data-fiaon="buero-konto">
                     <span className="gp-auge">{w.kachel.konto}</span>
                     <span className="gp-buero-zeile">{gp.kontoEroeffnetAm ? w.kontoEroeffnet(tagKurz(gp.kontoEroeffnetAm)) : kontoSatz}</span>
+                    {/* E-553: die Bank und die Maske der Kontonummer — nie die Nummer selbst. */}
+                    {(gp.kontoBank || gp.kontoNummerMaske) && <span className="gp-buero-zeile gp-buero-bank" data-fiaon="buero-konto-maske">{[gp.kontoBank, gp.kontoNummerMaske].filter(Boolean).join(" · ")}</span>}
                     {karten.length ? <ul className="gp-buero-liste">{karten.slice(0, 3).map((k) => <li key={k.id}>{kapitalZeile(k)}</li>)}</ul> : <span className="gp-leise">{w.kartenLeer}</span>}
                     <span className="gp-buero-fuss">{w.seiten.kapital}</span>
                   </button>
@@ -940,6 +967,7 @@ export default function GlobalPortal({ a, gref, token, s, t, laden }: {
                                   {sw.zeilen.map((z) => <WertZeile key={z.key} z={z} />)}
                                   {sw.kapital.map((k) => <div key={k.id} className="gp-wert"><dt>{k.art === "karte" ? w.karte[k.inhaber === "privat" ? "privat" : "firma"] : k.artText}</dt><dd><span>{kapitalZeile(k)}</span></dd></div>)}
                                   {x.schluessel === "itin" && itinFehler && <p className="gp-meldung schlecht" role="alert">{itinFehler}</p>}
+                                  {x.schluessel === "konto" && kontoNrFehler && <p className="gp-meldung schlecht" role="alert">{kontoNrFehler}</p>}
                                 </dl>
                               );
                             })()}
@@ -1168,6 +1196,17 @@ export default function GlobalPortal({ a, gref, token, s, t, laden }: {
                 </div>
               )}
               {seite === "kapital" && <div className="gp-haupt">
+          {/* ── E-553: die US-Bankverbindung oben — alles an einem Ort, die Kontonummer nur maskiert („Anzeigen“) ── */}
+          {hatBankverbindung && (
+            <section className="gp-abschnitt gp-auftauchen gp-bank" data-fiaon="portal-bankverbindung" aria-label={w.bankTitel}>
+              <h2 className="gp-h2">{w.bankTitel}</h2>
+              <p className="gp-lead">{w.bankLead}</p>
+              <dl className="gp-werte gross">
+                {stationWerte("konto").zeilen.map((z) => <WertZeile key={z.key} z={z} />)}
+              </dl>
+              {kontoNrFehler && <p className="gp-meldung schlecht" role="alert">{kontoNrFehler}</p>}
+            </section>
+          )}
           {/* ── Banken & Kapital ── */}
           <section id="gp-kapital" className="gp-abschnitt gp-auftauchen">
             <h2 className="gp-h2">{w.kapitalTitel}</h2>

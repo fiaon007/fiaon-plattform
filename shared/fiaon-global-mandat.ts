@@ -229,10 +229,31 @@ export interface GlobalGesellschaftPlus {
   itinBescheidAm?: string | null;
   /** D-U-N-S-Nummer, neun Ziffern, geschrieben 12-345-6789. */
   duns?: string | null;
-  /** Institut des Geschäftskontos — NUR intern (der Kunde sieht „Geschäftskonto eröffnet“). */
+  /** Institut des Geschäftskontos — NUR intern (der Kunde sieht seine Bank unter `kontoBank`). */
   kontoInstitut?: string | null;
   /** Tag der Kontoeröffnung, YYYY-MM-DD. */
   kontoEroeffnetAm?: string | null;
+  // ── E-553 (08.12.2026): die US-Bankverbindung der Gesellschaft — sieht der Kunde in „Banken & Kapital“ ──
+  /** Kontoinhaber (in der Regel die Gesellschaft). */
+  kontoInhaber?: string | null;
+  /** Die Bank des Kunden (kein Anbieter-Name im Sinne der Wand — es ist seine eigene Bank). */
+  kontoBank?: string | null;
+  /** Kontonummer — NUR verschlüsselt (encryptSecret, v1:…). Geht nie an den Kunden oder in eine Liste. */
+  kontoNummerEnc?: string | null;
+  /** Die letzten vier Ziffern der Kontonummer — für die Maske •••• 1234 ohne Entschlüsseln. */
+  kontoNummerEnde?: string | null;
+  /** ACH-Routing-Nummer, neun Ziffern (ABA-Prüfsumme). */
+  kontoAchRouting?: string | null;
+  /** Wire-Routing-Nummer (Fedwire), neun Ziffern (ABA-Prüfsumme). */
+  kontoWireRouting?: string | null;
+  /** SWIFT/BIC, 8 oder 11 Zeichen. */
+  kontoSwift?: string | null;
+  /** Kontotyp, z. B. Checking. */
+  kontoArt?: string | null;
+  /** Währung, z. B. USD. */
+  kontoWaehrung?: string | null;
+  /** Anschrift der Bank (mehrzeilig). */
+  kontoBankAdresse?: string | null;
   /** 27.10.2026: frühere US-Gesellschaft, die gelöscht wird (Name · Bundesstaat · Nummer), eine Zeile. */
   vorGesellschaft?: string | null;
 }

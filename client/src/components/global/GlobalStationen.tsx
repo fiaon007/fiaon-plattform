@@ -17,6 +17,7 @@
 // Speichern gäbe. Speichern ist „optimistisch“: Die Karte zeigt die neuen Werte
 // sofort; geht etwas schief, springt sie zurück, und der Fehler BLEIBT stehen.
 // Die ITIN steht nie im Klartext in der Seite — nur nach „Anzeigen“, für 20 s.
+// E-553 (08.12.2026): Die Kontonummer der US-Bankverbindung ebenso (Maske •••• 1234, „Anzeigen“, „Neu eingeben“).
 // ═══════════════════════════════════════════════════════════════════════════
 import { useEffect, useMemo, useRef, useState } from "react";
 import { GLOBAL_ETAPPEN, US_BUNDESSTAATEN, globalDokumentArtText } from "@shared/fiaon-global-bereich";
@@ -57,7 +58,7 @@ const KAPITAL_TEXT: Record<string, string> = { vorbereitung: "In Vorbereitung", 
 /** Der Wert eines Feldes, wie er in der Akte steht (Grunddaten oder gesellschaft_plus). */
 function feldWert(f: StationFeld, g: T | null, p: T | null): string {
   const quelle = f.ort === "grund" ? g : p;
-  if (f.art === "itin") return "";
+  if (f.art === "itin" || f.art === "kontonummer") return "";
   return String(quelle?.[f.feld] ?? "");
 }
 
@@ -70,7 +71,7 @@ function kurzWerte(schluessel: string, g: T | null, p: T | null, kapital: T[]): 
     case "adresse": return [pp.usTelefon ? stationTelefonText(pp.usTelefon) : "", pp.usAdresse ? String(pp.usAdresse).split("\n")[0] : "", pp.privatAdresse ? "private Adresse" : ""].filter(Boolean);
     case "ein": return [pp.ein, pp.einBriefAm ? `Schreiben ${tagText(pp.einBriefAm)}` : ""].filter(Boolean);
     case "itin": return [pp.itinMaske, pp.itinBescheidAm ? `Bescheid ${tagText(pp.itinBescheidAm)}` : ""].filter(Boolean);
-    case "konto": return [pp.kontoInstitut, pp.kontoEroeffnetAm ? `eröffnet ${tagText(pp.kontoEroeffnetAm)}` : ""].filter(Boolean);
+    case "konto": return [pp.kontoInstitut, pp.kontoBank && pp.kontoBank !== pp.kontoInstitut ? pp.kontoBank : "", pp.kontoNummerMaske, pp.kontoEroeffnetAm ? `eröffnet ${tagText(pp.kontoEroeffnetAm)}` : ""].filter(Boolean);
     case "duns": return [pp.duns].filter(Boolean);
     default: {
       const k = GLOBAL_STATION_KAPITAL[schluessel];
@@ -161,6 +162,8 @@ function Station({ s, i, basis, daten, offen, umschalten, onGespeichert }: {
   const [optimistisch, setOptimistisch] = useState<T | null>(null);
   const [itinNeu, setItinNeu] = useState(false);
   const [itinKlar, setItinKlar] = useState<string | null>(null);
+  const [kontoNrNeu, setKontoNrNeu] = useState(false);
+  const [kontoNrKlar, setKontoNrKlar] = useState<string | null>(null);
   const uhr = useRef<number | null>(null);
   const heute = useMemo(heuteBerlin, []);
 
@@ -177,6 +180,7 @@ function Station({ s, i, basis, daten, offen, umschalten, onGespeichert }: {
   useEffect(() => () => { if (uhr.current) window.clearTimeout(uhr.current); }, []);
   // Die ITIN im Klartext verschwindet nach 20 Sekunden wieder.
   useEffect(() => { if (!itinKlar) return; const t = window.setTimeout(() => setItinKlar(null), 20_000); return () => window.clearTimeout(t); }, [itinKlar]);
+  useEffect(() => { if (!kontoNrKlar) return; const t = window.setTimeout(() => setKontoNrKlar(null), 20_000); return () => window.clearTimeout(t); }, [kontoNrKlar]);
 
   const geaenderteWerte = Object.fromEntries(Object.entries(entwurf.werte).filter(([k, w]) => w !== (basisStand.werte[k] ?? "")));
   const dirty = JSON.stringify(entwurf) !== JSON.stringify(basisStand);
@@ -187,8 +191,8 @@ function Station({ s, i, basis, daten, offen, umschalten, onGespeichert }: {
   const pruefeFeld = (f: StationFeld, wert: string) => {
     const r = stationWertePruefen(s.schluessel, { [f.feld]: wert }, heute);
     setFeldFehler((x) => { const n = { ...x }; if (r.ok) delete n[f.feld]; else n[f.feld] = r.error; return n; });
-    // Schön formatieren, sobald das Feld verlassen wird (EIN 12-3456789, Telefon +1 …).
-    if (r.ok && wert.trim() && ["ein", "duns", "telefon", "itin"].includes(f.art)) {
+    // Schön formatieren, sobald das Feld verlassen wird (EIN 12-3456789, Telefon +1 …, Routing neun Ziffern, SWIFT groß).
+    if (r.ok && wert.trim() && ["ein", "duns", "telefon", "itin", "routing", "swift", "kontonummer"].includes(f.art)) {
       const fertig = (f.ort === "grund" ? r.werte.grund : r.werte.plus)[f.feld as never] as string | null | undefined;
       if (fertig && fertig !== wert) setEntwurf((e) => ({ ...e, werte: { ...e.werte, [f.feld]: f.art === "telefon" ? stationTelefonText(fertig) : fertig } }));
     }
@@ -215,7 +219,11 @@ function Station({ s, i, basis, daten, offen, umschalten, onGespeichert }: {
     // Optimistisch: die Karte zeigt die neuen Werte, bevor der Server antwortet.
     const pNeu: T = { ...(p ?? {}) }; const gNeu: T = { ...(g ?? {}) };
     if (vor.ok) {
-      for (const [k, w] of Object.entries(vor.werte.plus)) { if (k === "itin") { if (w) { pNeu.itinMaske = `•••-••-${String(w).slice(-4)}`; } else delete pNeu.itinMaske; } else pNeu[k] = w; }
+      for (const [k, w] of Object.entries(vor.werte.plus)) {
+        if (k === "itin") { if (w) { pNeu.itinMaske = `•••-••-${String(w).slice(-4)}`; } else delete pNeu.itinMaske; }
+        else if (k === "kontoNummer") { if (w) { pNeu.kontoNummerMaske = `•••• ${String(w).slice(-4)}`; } else delete pNeu.kontoNummerMaske; }
+        else pNeu[k] = w;
+      }
       for (const [k, w] of Object.entries(vor.werte.grund)) gNeu[k] = w;
     }
     setOptimistisch({ status: entwurf.status, p: pNeu, g: gNeu });
@@ -227,7 +235,7 @@ function Station({ s, i, basis, daten, offen, umschalten, onGespeichert }: {
       if (j.feld) setFeldFehler((x) => ({ ...x, [String(j.feld)]: String(j.error) }));
       return;
     }
-    setZustand("gespeichert"); setFehler(null); setFeldFehler({}); setItinNeu(false);
+    setZustand("gespeichert"); setFehler(null); setFeldFehler({}); setItinNeu(false); setKontoNrNeu(false);
     const hinweise = Array.isArray(j.hinweise) ? (j.hinweise as string[]) : [];
     setFehler({ text: [String(j.meldung ?? "Gespeichert."), ...hinweise.map((h) => `Achtung: ${h}`)].join(" ") });
     setBasisStand(entwurf);
@@ -235,11 +243,15 @@ function Station({ s, i, basis, daten, offen, umschalten, onGespeichert }: {
     uhr.current = window.setTimeout(() => { setZustand("ruhe"); setFehler(null); }, 4200);
     onGespeichert();
   };
-  const verwerfen = () => { setEntwurf(basisStand); setFeldFehler({}); setFehler(null); setZustand("ruhe"); setItinNeu(false); };
+  const verwerfen = () => { setEntwurf(basisStand); setFeldFehler({}); setFehler(null); setZustand("ruhe"); setItinNeu(false); setKontoNrNeu(false); };
 
   const itinAnzeigen = async () => {
     const j = await senden(`${basis}/itin`, "POST");
     if (j.ok) setItinKlar(String(j.itin)); else { setFehler({ text: String(j.error) }); setZustand("fehler"); }
+  };
+  const kontoNrAnzeigen = async () => {
+    const j = await senden(`${basis}/kontonummer`, "POST");
+    if (j.ok) setKontoNrKlar(String(j.kontoNummer)); else { setFehler({ text: String(j.error) }); setZustand("fehler"); }
   };
 
   const datumZeile = [
@@ -286,16 +298,21 @@ function Station({ s, i, basis, daten, offen, umschalten, onGespeichert }: {
               {felder.map((f) => {
                 const fehlt = feldFehler[f.feld];
                 const lbl = <span className="gst-label">{f.titel}{f.intern && <i className="gst-intern">intern</i>}</span>;
-                if (f.art === "itin") {
-                  const maske = (anzeige?.p ?? p)?.itinMaske as string | undefined;
+                if (f.art === "itin" || f.art === "kontonummer") {
+                  // ITIN und (E-553) Kontonummer: Maske, „Anzeigen“ für 20 s, „Neu eingeben“ — der Klartext steht nie dauerhaft in der Seite.
+                  const istKonto = f.art === "kontonummer";
+                  const maske = (anzeige?.p ?? p)?.[istKonto ? "kontoNummerMaske" : "itinMaske"] as string | undefined;
+                  const neuEingeben = istKonto ? kontoNrNeu : itinNeu;
+                  const klar = istKonto ? kontoNrKlar : itinKlar;
+                  const setKlar = istKonto ? setKontoNrKlar : setItinKlar;
                   return (
                     <div key={f.feld} className={`gst-feld${fehlt ? " fehler" : ""}`}>
                       {lbl}
-                      {maske && !itinNeu ? (
+                      {maske && !neuEingeben ? (
                         <div className="gst-geheim">
-                          <code>{itinKlar ?? maske}</code>
-                          {itinKlar ? <button type="button" onClick={() => setItinKlar(null)}>Verbergen</button> : <button type="button" onClick={() => void itinAnzeigen()}>Anzeigen</button>}
-                          <button type="button" onClick={() => { setItinNeu(true); setItinKlar(null); }}>Ändern</button>
+                          <code>{klar ?? maske}</code>
+                          {klar ? <button type="button" onClick={() => setKlar(null)}>Verbergen</button> : <button type="button" onClick={() => void (istKonto ? kontoNrAnzeigen() : itinAnzeigen())}>Anzeigen</button>}
+                          <button type="button" onClick={() => { if (istKonto) setKontoNrNeu(true); else setItinNeu(true); setKlar(null); }}>{istKonto ? "Neu eingeben" : "Ändern"}</button>
                         </div>
                       ) : (
                         <input value={entwurf.werte[f.feld] ?? ""} autoComplete="off" spellCheck={false} inputMode="numeric" placeholder={f.platzhalter}
@@ -324,7 +341,8 @@ function Station({ s, i, basis, daten, offen, umschalten, onGespeichert }: {
                         <select value={wert} onChange={(e) => setze(e.target.value)}><option value="">—</option><option value="LLC">LLC</option><option value="Corporation">Corporation</option></select>
                       ) : (
                         <input value={f.art === "telefon" && wert.startsWith("+1") && /^\+1\d{10}$/.test(wert) ? stationTelefonText(wert) : wert} placeholder={f.platzhalter}
-                          inputMode={f.art === "telefon" || f.art === "telefon_int" ? "tel" : f.art === "ein" || f.art === "duns" ? "numeric" : f.art === "email" ? "email" : undefined}
+                          inputMode={f.art === "telefon" || f.art === "telefon_int" ? "tel" : f.art === "ein" || f.art === "duns" || f.art === "routing" ? "numeric" : f.art === "email" ? "email" : undefined}
+                          autoCapitalize={f.art === "swift" ? "characters" : undefined}
                           autoComplete="off" spellCheck={f.art === "text"} onChange={(e) => setze(e.target.value)} onBlur={(e) => pruefeFeld(f, e.target.value)} aria-invalid={!!fehlt} />
                       )}
                     {fehlt ? <small className="gst-fehlertext" role="alert">{fehlt}</small> : f.hilfe ? <small>{f.hilfe}</small> : null}

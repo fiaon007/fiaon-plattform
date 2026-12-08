@@ -324,7 +324,7 @@ export async function globalMandatKundenZusatz(ref: string, token: string, sprac
     },
     ...(vorschau ? { vorschau: true } : {}),
     schritte, kapital, nachrichten, dienste, akte: akteKomplett,
-    // Nur freigegebene Felder; die ITIN als Maske (Klartext nur über „Anzeigen“ → /itin).
+    // Nur freigegebene Felder; ITIN und Kontonummer als Maske (Klartext nur über „Anzeigen“ → /itin, /kontonummer).
     gesellschaftPlus: globalPlusFuerKunde(gesellschaftPlusLesen(z)),
     dokumentZusatz: Object.fromEntries(Array.from(zusatz.entries()).map(([id, d]) => [String(id), dokumentZusatz(d)])),
     // Digital unterschreiben: je wartendem Dokument die Fassung zum Ansehen und die Namen, die noch unterschreiben.
@@ -816,7 +816,7 @@ export async function globalStationSpeichern(ref: string, ein: Record<string, un
     if (f.neu || f.geaendert || f.entfernt) fristen = ` Pflichtenkalender: ${f.neu} neu, ${f.geaendert} geändert, ${f.entfernt} entfernt.`;
   }
 
-  // 3 · WERTE in gesellschaft_plus (die ITIN nur verschlüsselt)
+  // 3 · WERTE in gesellschaft_plus (ITIN und Kontonummer nur verschlüsselt)
   const vorher = await plusRoh(ref);
   const neu: Record<string, unknown> = { ...vorher };
   const gesetzt: string[] = []; const geaendert: string[] = []; const geleert: string[] = [];
@@ -828,6 +828,17 @@ export async function globalStationSpeichern(ref: string, ein: Record<string, un
       if (alt === w) continue;
       neu.itinEnc = encryptSecret(w); neu.itinEnde = w.replace(/\D/g, "").slice(-4);
       (vorher.itinEnc ? geaendert : gesetzt).push(k);
+      continue;
+    }
+    // E-553: die Kontonummer wie die ITIN — nur verschlüsselt, dazu die letzten vier Ziffern für die Maske. Der Klartext
+    // steht nie in gesellschaft_plus, nie im Verlauf, nie in einer Antwort (die Antwort ist globalPlusFuerTeam).
+    if (k === "kontoNummer") {
+      const { encryptSecret, decryptSecret } = await import("../routes/fiaon-agent");
+      const alt = vorher.kontoNummerEnc ? decryptSecret(vorher.kontoNummerEnc) : null;
+      if (!w) { if (vorher.kontoNummerEnc) { delete neu.kontoNummerEnc; delete neu.kontoNummerEnde; geleert.push(k); } continue; }
+      if (alt === w) continue;
+      neu.kontoNummerEnc = encryptSecret(w); neu.kontoNummerEnde = w.replace(/\D/g, "").slice(-4);
+      (vorher.kontoNummerEnc ? geaendert : gesetzt).push(k);
       continue;
     }
     const alt = (vorher as Record<string, unknown>)[k];
@@ -912,6 +923,20 @@ export async function globalItinKlartext(ref: string, wer: { team: BereichAgent 
   const { decryptSecret } = await import("../routes/fiaon-agent");
   const klar = decryptSecret(p.itinEnc);
   if (klar && wer.team) await verlaufSchreiben(ref, { art: "station", text: `ITIN im Klartext angezeigt (${wer.team.name}).`, sichtbar: false, agentId: wer.team.id || null });
+  return klar;
+}
+
+/**
+ * E-553: Die Kontonummer im Klartext — nur für „Anzeigen“ (Kunde im eigenen Portal, Team im Editor), wie die ITIN.
+ * Der Zugriff des Teams hinterlässt eine interne Verlaufszeile (ohne die Nummer).
+ */
+export async function globalKontoNummerKlartext(ref: string, wer: { team: BereichAgent | null }): Promise<string | null> {
+  await ensureGlobalMandat();
+  const p = await plusRoh(ref);
+  if (!p.kontoNummerEnc) return null;
+  const { decryptSecret } = await import("../routes/fiaon-agent");
+  const klar = decryptSecret(p.kontoNummerEnc);
+  if (klar && wer.team) await verlaufSchreiben(ref, { art: "station", text: `Kontonummer im Klartext angezeigt (${wer.team.name}).`, sichtbar: false, agentId: wer.team.id || null });
   return klar;
 }
 

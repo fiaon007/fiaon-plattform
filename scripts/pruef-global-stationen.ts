@@ -10,6 +10,9 @@
 //   6  WORTWAHL    Verlauf- und Anzeigesätze de/en durch die Wände
 //   7  VERDRAHTUNG Migration 123 = Laufzeit, Routen (Chef, Office, Kunde), Portal zeigt Werte, Kapital für Kunden
 //   8  GEGENPROBE  jede Wand schlägt an
+//   9  BANKVERBINDUNG (E-553)  Routing (ABA-Prüfsumme), SWIFT, Kontonummer, Anbieter-Wand frei für die eigene Bank,
+//                  Kundenwand (nur Maske), Teamsicht, Zeilen-Reihenfolge, Verlaufssatz, Verschlüsselung, Routen, Portal, Editor
+//                  — nur erfundene Musterdaten (MUSTER LLC); 011000015 ist die öffentliche Testnummer der Federal Reserve.
 //
 //   env -i HOME=$HOME PATH=$PATH npx tsx scripts/pruef-global-stationen.ts     (Exit 1 bei ROT)
 // ═══════════════════════════════════════════════════════════════════════════
@@ -213,5 +216,131 @@ ok(deTreffer("Ihre ITIN kommt bis zu 3 Wochen schneller").length > 0, "Wand erke
 ok(S.stationAnbieterImText("LegalZoom Inc") && !S.stationAnbieterImText("412 W 17th Street"), "Anbieter-Erkennung schlägt an, Adresse nicht");
 ok(S.globalPlusFuerKunde({ itinEnc: "v1:x", itinEnde: "9999", kontoInstitut: "X" } as any).kontoInstitut === undefined, "Kundensicht entfernt Interna auch bei Mischdaten");
 ok(netz.length === 0, "kein Netzzugriff", netz.join(", "));
+
+// ═══ 9 BANKVERBINDUNG (E-553) ════════════════════════════════════════════════
+abschnitt("9 Bankverbindung (E-553)");
+{
+  // 9a Formate
+  gleich(S.stationRouting("011000015"), "011000015", "Routing: Testnummer 011000015 (Prüfsumme stimmt)");
+  gleich(S.stationRouting(" 0110-00015 "), "011000015", "Routing: Leerzeichen/Striche fallen weg, neun Ziffern bleiben");
+  for (const x of ["011000016", "123456789", "01100001", "0110000155", "000000000", "01100001a", ""]) ok(S.stationRouting(x) === null, `Routing abgelehnt: „${x}“`);
+  gleich(S.stationSwift("DEUTDEFF"), "DEUTDEFF", "SWIFT 8 Zeichen");
+  gleich(S.stationSwift("deut de ff 500"), "DEUTDEFF500", "SWIFT 11 Zeichen, groß, ohne Leerzeichen");
+  for (const x of ["DEUTDEF", "DEUTDEFF5", "DEUTDEFF5000", "1EUTDEFF", "DEUT1EFF", "DEUTDEF!", ""]) ok(S.stationSwift(x) === null, `SWIFT abgelehnt: „${x}“`);
+  gleich(S.stationKontoNummer("0001 2345-6789"), "000123456789", "Kontonummer: Ziffern bleiben (auch führende Nullen)");
+  gleich(S.stationKontoNummer("1234"), "1234", "Kontonummer: 4 Ziffern reichen");
+  gleich(S.stationKontoNummer("12345678901234567"), "12345678901234567", "Kontonummer: 17 Ziffern gehen");
+  for (const x of ["123", "123456789012345678", "12AB5678", ""]) ok(S.stationKontoNummer(x) === null, `Kontonummer abgelehnt: „${x}“`);
+  gleich(S.stationKontoNummerMaske("6789"), "•••• 6789", "Maske •••• 6789");
+  ok(S.stationKontoNummerMaske("678") === null && S.stationKontoNummerMaske(null) === null, "Maske nur mit vier Ziffern");
+
+  // 9b Prüfung an der Station
+  const felderKonto = (S.GLOBAL_STATION_FELDER.konto ?? []).map((f) => f.feld);
+  gleich(felderKonto.slice(0, 2), ["kontoInstitut", "kontoEroeffnetAm"], "Institut (intern) und Eröffnet am bleiben vorn");
+  for (const f of ["kontoInhaber", "kontoBank", "kontoNummer", "kontoAchRouting", "kontoWireRouting", "kontoSwift", "kontoArt", "kontoWaehrung", "kontoBankAdresse"]) ok(felderKonto.includes(f), `Station Konto hat das Feld ${f}`);
+  ok(!/nie eine Kontonummer/.test(JSON.stringify(S.GLOBAL_STATION_FELDER.konto)), "kein alter Hilfetext „nie eine Kontonummer“ mehr");
+  const pk = S.stationWertePruefen("konto", {
+    kontoInhaber: " MUSTER   HOLDINGS LLC ", kontoBank: "Muster Bank N.A.", kontoNummer: "0001 2345 6789", kontoAchRouting: "011-000-015", kontoWireRouting: "011000015",
+    kontoSwift: "musb us 33", kontoArt: "Checking", kontoWaehrung: "USD", kontoBankAdresse: "1 Example Plaza\nMusterstadt, NY 10001",
+  }, HEUTE);
+  gleich(pk, { ok: true, werte: { grund: {}, plus: {
+    kontoInhaber: "MUSTER HOLDINGS LLC", kontoBank: "Muster Bank N.A.", kontoNummer: "000123456789", kontoAchRouting: "011000015", kontoWireRouting: "011000015",
+    kontoSwift: "MUSBUS33", kontoArt: "Checking", kontoWaehrung: "USD", kontoBankAdresse: "1 Example Plaza\nMusterstadt, NY 10001",
+  } } }, "Bankverbindung: alles geprüft und formatiert (Kontonummer im Klartext nur bis zum Server)");
+  const fRouting = S.stationWertePruefen("konto", { kontoAchRouting: "011000016" }, HEUTE) as any;
+  ok(!fRouting.ok && fRouting.feld === "kontoAchRouting" && /neun Ziffern/.test(fRouting.error) && /Prüfziffer/.test(fRouting.error), "falsche Prüfsumme → verständlicher Fehler am Feld", fRouting.error);
+  const fWire = S.stationWertePruefen("konto", { kontoWireRouting: "12345" }, HEUTE) as any;
+  ok(!fWire.ok && fWire.feld === "kontoWireRouting" && /Wire/.test(fWire.error), "Wire-Routing zu kurz → Fehler nennt das Feld", fWire.error);
+  const fSwift = S.stationWertePruefen("konto", { kontoSwift: "DEUT" }, HEUTE) as any;
+  ok(!fSwift.ok && fSwift.feld === "kontoSwift" && /8 oder 11 Zeichen/.test(fSwift.error), "SWIFT falsch → Fehler", fSwift.error);
+  const fNr = S.stationWertePruefen("konto", { kontoNummer: "12AB" }, HEUTE) as any;
+  ok(!fNr.ok && fNr.feld === "kontoNummer" && /4 bis 17 Ziffern/.test(fNr.error), "Kontonummer mit Buchstaben → Fehler", fNr.error);
+  ok(!S.stationWertePruefen("konto", { kontoNummer: "123" }, HEUTE).ok, "Kontonummer zu kurz → Fehler");
+  gleich(S.stationWertePruefen("konto", { kontoNummer: "" }, HEUTE), { ok: true, werte: { grund: {}, plus: { kontoNummer: null } } }, "Kontonummer leer = leeren");
+  // Anbieter-Wand: die eigene Bank des Kunden darf heißen, wie sie heißt — sonst bleibt die Wand.
+  ok(S.stationAnbieterImText("Northwest Muster Bank") && S.stationWertePruefen("konto", { kontoBank: "Northwest Muster Bank", kontoBankAdresse: "Northwest Muster Bank\n1 Example Plaza\nMusterstadt, IA 50000" }, HEUTE).ok, "Bank und Bankanschrift: Anbieter-Wand greift nicht (eigene Bank des Kunden)");
+  ok(!S.stationWertePruefen("konto", { kontoInhaber: "Northwest Registered Agent" }, HEUTE).ok, "Kontoinhaber: Anbieter-Wand bleibt");
+  ok(!S.stationWertePruefen("agent", { agentAdresse: "Northwest Registered Agent\n30 N Gould St\nSheridan, WY 82801" }, HEUTE).ok, "Agent-Adresse: Anbieter-Wand unverändert");
+  ok(!alleFelder.some((f) => f.feld.startsWith("konto") && f.feld !== "kontoInstitut" && f.intern), "Bankfelder sind keine internen Felder (außer dem Institut)");
+
+  // 9c Kundenwand und Teamsicht
+  const KLAR = "000123456789";
+  const plusB = {
+    kontoInstitut: "Partner X", kontoEroeffnetAm: "2026-10-14", kontoInhaber: "MUSTER HOLDINGS LLC", kontoBank: "Muster Bank N.A.", kontoNummerEnc: "v1:aaa:bbb:ccc", kontoNummerEnde: "6789",
+    kontoAchRouting: "011000015", kontoWireRouting: "011000015", kontoSwift: "MUSBUS33", kontoArt: "Checking", kontoWaehrung: "USD", kontoBankAdresse: "1 Example Plaza\nMusterstadt, NY 10001",
+  };
+  const kb = S.globalPlusFuerKunde(plusB as any);
+  const kbJson = JSON.stringify(kb);
+  ok(!("kontoNummerEnc" in kb) && !("kontoNummerEnde" in kb) && !("kontoNummer" in kb) && !("kontoInstitut" in kb), "Kunde: nie verschlüsselte Kontonummer, nie das Ende, nie Klartext, nie das Institut", kbJson);
+  ok(!kbJson.includes("v1:") && !kbJson.includes(KLAR) && !kbJson.includes("Partner X"), "Kunden-JSON ohne Schlüsseltext, Klartext oder Institut");
+  ok(kb.kontoNummerMaske === "•••• 6789" && kb.kontoNummerVorhanden === true, "Kunde sieht die Maske •••• 6789");
+  ok(kb.kontoBank === "Muster Bank N.A." && kb.kontoInhaber === "MUSTER HOLDINGS LLC" && kb.kontoAchRouting === "011000015" && kb.kontoWireRouting === "011000015" && kb.kontoSwift === "MUSBUS33" && kb.kontoArt === "Checking" && kb.kontoWaehrung === "USD" && !!kb.kontoBankAdresse, "Kunde sieht Inhaber, Bank, ACH, Wire, SWIFT, Kontotyp, Währung, Bankanschrift");
+  ok(Object.keys(S.globalPlusFuerKunde({ kontoNummerEnde: "6789" } as any)).length === 0, "ohne verschlüsselte Kontonummer keine Maske");
+  ok(!(S.GLOBAL_PLUS_KUNDE as readonly string[]).some((f) => /Enc$|Ende$|^kontoNummer$|kontoInstitut/.test(f)), "Freigabeliste enthält weder Enc/Ende noch Kontonummer noch Institut");
+  const tb = S.globalPlusFuerTeam({ ...plusB, itinEnc: "v1:x", itinEnde: "1234" } as any);
+  ok(!("kontoNummerEnc" in tb) && !("kontoNummerEnde" in tb) && tb.kontoNummerMaske === "•••• 6789" && tb.kontoNummerVorhanden === true && tb.kontoInstitut === "Partner X" && tb.itinMaske === "•••-••-1234", "Team: Interna ja, Kontonummer und ITIN nur maskiert", JSON.stringify(tb));
+  ok(!("kontoNummerMaske" in S.globalPlusFuerTeam({ kontoNummerEnde: "6789" } as any)), "Team: ohne verschlüsselte Kontonummer keine Maske");
+
+  // 9d Zeilen im Portal: Reihenfolge, Maske, Kopie
+  const zb = S.stationZeilen("konto", {}, kb, "de", (x) => `T${x}`);
+  gleich(zb.map((z) => z.key), ["kontoInhaber", "kontoBank", "kontoNummer", "kontoAch", "kontoWire", "kontoSwift", "kontoArt", "kontoBankAdresse", "konto"], "Zeilen: Inhaber · Bank · Kontonummer · ACH · Wire · SWIFT · Typ/Währung · Anschrift · eröffnet");
+  const zNr = zb.find((z) => z.key === "kontoNummer");
+  ok(zNr?.geheim === "kontonummer" && zNr.wert === "•••• 6789" && !zNr.kopie, "Kontonummer-Zeile: geheim, maskiert, ohne Kopie des Klartexts");
+  ok(zb.filter((z) => ["kontoAch", "kontoWire", "kontoSwift"].includes(z.key)).every((z) => z.kopie === z.wert), "ACH, Wire, SWIFT: kopierbar");
+  gleich(zb.find((z) => z.key === "kontoArt")?.wert, "Checking · USD", "Kontotyp und Währung in einer Zeile");
+  gleich(zb.find((z) => z.key === "konto")?.wert, "T2026-10-14", "„Geschäftskonto eröffnet am“ wie bisher, am Ende");
+  ok(zb.every((z) => !z.wert.includes(KLAR) && !/Partner X/.test(z.wert)), "keine Zeile mit Klartext oder Institut");
+  gleich(S.stationZeilen("konto", {}, kb, "en", (x) => x).map((z) => z.titel), ["Account holder", "Bank", "Account number", "ACH routing number", "Wire routing number", "SWIFT/BIC", "Account type and currency", "Bank address", "Business account opened on"], "Zeilen englisch");
+  gleich(S.stationZeilen("konto", {}, { kontoWaehrung: "USD" } as any, "de", (x) => x).map((z) => [z.titel, z.wert]), [["Währung", "USD"]], "nur Währung: eigene Beschriftung");
+  gleich(S.stationZeilen("konto", {}, { kontoEroeffnetAm: "2026-10-14" } as any, "de", (x) => x).map((z) => z.key), ["konto"], "alte Akte mit nur dem Eröffnungstag: wie bisher eine Zeile");
+
+  // 9e Verlauf
+  gleich(S.stationVerlaufSaetze(["kontoNummer"], "de"), ["Ihre US-Bankverbindung steht in Ihrem Portal."], "Verlauf beim ersten Eintragen der Kontonummer (de)");
+  gleich(S.stationVerlaufSaetze(["kontoNummer"], "en"), ["Your US bank details are now in your portal."], "Verlauf (en)");
+  gleich(S.stationVerlaufSaetze(["kontoAchRouting", "kontoSwift", "kontoBank"], "de"), [], "Routing, SWIFT, Bank: kein eigener Kundensatz (eine Meldung genügt)");
+
+  // 9f Verschlüsselung (Rundweg) und Server
+  const { encryptSecret, decryptSecret } = await import("../server/routes/fiaon-agent");
+  const encK = encryptSecret(KLAR);
+  ok(encK.startsWith("v1:") && !encK.includes(KLAR) && decryptSecret(encK) === KLAR, "Kontonummer: verschlüsselt, Rundweg");
+  const libB = datei("server/lib/fiaon-global-mandat.ts");
+  const fnB = libB.slice(libB.indexOf("export async function globalStationSpeichern"), libB.indexOf("export async function globalItinKlartext"));
+  ok(/neu\.kontoNummerEnc = encryptSecret\(w\); neu\.kontoNummerEnde = w\.replace\(\/\\D\/g, ""\)\.slice\(-4\)/.test(fnB), "Server: Kontonummer verschlüsselt + letzte vier Ziffern");
+  ok(/delete neu\.kontoNummerEnc; delete neu\.kontoNummerEnde;/.test(fnB), "Server: Leeren entfernt beides");
+  ok(!/neu\.kontoNummer\s*=|neu\[["']kontoNummer["']\]\s*=/.test(fnB) && !/text: `[^`]*\$\{w\}/.test(fnB), "Server: nie Klartext in gesellschaft_plus oder im Verlauf");
+  ok(/gesellschaftPlus: globalPlusFuerTeam\(neu as GlobalGesellschaftPlus\)/.test(fnB), "Server: Antwort nur über die Teamsicht (maskiert)");
+  const kFn = libB.slice(libB.indexOf("export async function globalKontoNummerKlartext"), libB.indexOf("export async function globalKontoNummerKlartext") + 900);
+  ok(kFn.length > 100 && /decryptSecret\(p\.kontoNummerEnc\)/.test(kFn) && /Kontonummer im Klartext angezeigt \(\$\{wer\.team\.name\}\)\./.test(kFn) && /sichtbar: false/.test(kFn), "globalKontoNummerKlartext: Team-Zugriff hinterlässt eine interne Zeile (ohne Nummer)");
+
+  // 9g Routen
+  const chefB = datei("server/routes/fiaon-chef-global.ts");
+  ok(/"\/chef\/global\/mandate\/:ref\/kontonummer", requireChef\("leitung"\)/.test(chefB), "Chef-Route /kontonummer mit requireChef(„leitung“)");
+  const bereichB = datei("server/routes/fiaon-global-bereich.ts");
+  ok(bereichB.includes(`"/agent/global/auftraege/:ref/kontonummer", requireAgent`), "Office-Route /kontonummer mit requireAgent");
+  const agentK = bereichB.slice(bereichB.indexOf('"/agent/global/auftraege/:ref/kontonummer"'), bereichB.indexOf('"/agent/global/auftraege/:ref/kontonummer"') + 700);
+  ok(/office\(req, res, false\)/.test(agentK) && /globalKontoNummerKlartext\(z\.ref, \{ team: z\.agent \}\)/.test(agentK) && /no-store/.test(agentK), "Office: dieselbe Wand wie /itin, nie zwischengespeichert");
+  const kKonto = bereichB.slice(bereichB.indexOf('router.post("/global/mein-auftrag/:ref/kontonummer"'));
+  ok(kKonto.indexOf("zutritt(req, res)") > 0 && kKonto.indexOf("zutritt(req, res)") < kKonto.indexOf("kontoNummerJeRef(") && kKonto.indexOf("kontoNummerJeRef(") < kKonto.indexOf("globalKontoNummerKlartext("), "Kunde: Token → Drossel → Klartext");
+  ok(/globalPortalNeuFrei/.test(kKonto.slice(0, kKonto.indexOf("globalKontoNummerKlartext(ref"))) && /no-store/.test(kKonto.slice(0, 600)) && /team: null/.test(kKonto.slice(0, 1200)), "Kunde: nur im freigeschalteten Portal, nie zwischengespeichert, ohne Team-Zeile");
+
+  // 9h Portal und Editor
+  const portalB = datei("client/src/pages/global-portal.tsx");
+  ok(/mitToken\("\/kontonummer"\)/.test(portalB) && /data-fiaon="kontonummer-anzeigen"/.test(portalB) && /setKontoNrKlar\(null\), 20_000/.test(portalB), "Portal: Kontonummer „Anzeigen“ für 20 Sekunden");
+  ok(/data-fiaon="portal-bankverbindung"/.test(portalB) && /stationWerte\("konto"\)\.zeilen/.test(portalB) && /hatBankverbindung &&/.test(portalB), "Portal: Karte „Ihre US-Bankverbindung“ aus stationZeilen(„konto“), nur mit Bankangaben");
+  const kapStart = portalB.indexOf('seite === "kapital" && <div className="gp-haupt">');
+  ok(kapStart > 0 && portalB.indexOf('data-fiaon="portal-bankverbindung"', kapStart) > kapStart && portalB.indexOf('data-fiaon="portal-bankverbindung"', kapStart) < portalB.indexOf('id="gp-kapital"', kapStart), "Portal: die Karte steht OBEN in „Banken & Kapital“");
+  ok(/bankTitel: "Ihre US-Bankverbindung"/.test(portalB) && /bankTitel: "Your US bank details"/.test(portalB), "Portal: Titel de + en");
+  ok(/data-fiaon="buero-konto-maske"/.test(portalB) && /gp\.kontoNummerMaske/.test(portalB), "Büro-Kachel „Konto“ zeigt die Maske");
+  ok(!/kontoNummerEnc|kontoNummerEnde/.test(portalB), "Portal liest nie die verschlüsselte Kontonummer oder ihr Ende");
+  const edB = datei("client/src/components/global/GlobalStationen.tsx");
+  ok(/`\$\{basis\}\/kontonummer`/.test(edB) && /f\.art === "itin" \|\| f\.art === "kontonummer"/.test(edB) && /"Neu eingeben"/.test(edB), "Editor: Kontonummer wie die ITIN (Maske, Anzeigen, Neu eingeben)");
+  ok(/"routing", "swift", "kontonummer"\]\.includes\(f\.art\)/.test(edB), "Editor: Routing/SWIFT/Kontonummer werden beim Verlassen formatiert");
+  ok(!/kontoNummerEnc/.test(edB), "Editor liest nie die verschlüsselte Kontonummer");
+
+  // 9i Wortwahl der neuen Kundensätze
+  for (const x of ["Ihre US-Bankverbindung", "Alle Angaben Ihres US-Geschäftskontos an einem Ort — zum Nachschlagen und Kopieren."]) for (const h of deTreffer(x)) ok(false, `Portal-Satz de: ${x}`, h);
+  for (const x of ["Your US bank details", "Every detail of your US business account in one place — to look up and copy."]) for (const h of globalWortPruefenEn(x)) ok(false, `Portal-Satz en: ${x}`, h.hinweis);
+}
+
 console.log(`\n${gut} ok, ${rot.length} rot.`);
 if (rot.length) process.exitCode = 1;

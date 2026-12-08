@@ -155,6 +155,8 @@ const ERLEDIGT_THEMA: Record<string, string> = { eingetragen: "eingetragen", ein
 const FELD_THEMA: Record<string, string> = {
   usTelefon: "telefon", usAdresse: "adresse", privatAdresse: "adresse_privat", agentAdresse: "agent", aktenzeichen: "eingetragen",
   ein: "ein", itin: "itin", duns: "duns", kontoEroeffnetAm: "konto",
+  // E-553: die US-Bankverbindung steht — dasselbe Thema wie das Konto (führt auf Banken & Kapital), nie ein Wert.
+  kontoNummer: "konto",
 };
 
 /** Partner-, Anbieter- und Hausinterna — ein freier Satz damit geht nie ins Fenster (dann gilt der feste Satz). */

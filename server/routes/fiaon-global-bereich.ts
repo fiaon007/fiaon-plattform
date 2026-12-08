@@ -542,6 +542,27 @@ router.post("/global/mein-auftrag/:ref/itin", async (req: Request, res: Response
   }
 });
 
+// E-553: Die Kontonummer der US-Bankverbindung im Klartext — wie die ITIN: nur auf den Klick „Anzeigen“ im eigenen
+// Portal (derselbe Zutritt), nie zwischengespeichert, gedrosselt. Sonst zeigt die Seite nur die Maske •••• 1234.
+const kontoNummerJeRef = fensterDrossel(10, 10 * 60_000);
+router.post("/global/mein-auftrag/:ref/kontonummer", async (req: Request, res: Response) => {
+  try {
+    const ref = await zutritt(req, res);
+    if (!ref) return;
+    res.setHeader("Cache-Control", "private, no-store");
+    res.setHeader("Referrer-Policy", "no-referrer");
+    if (kontoNummerJeRef(ref) || kontoNummerJeRef(`ip:${clientIp(req)}`)) return res.status(429).json({ ok: false, error: "Bitte einen Moment warten und dann noch einmal." });
+    const { globalPortalNeuFrei, globalKontoNummerKlartext } = await import("../lib/fiaon-global-mandat");
+    if (!istVorschau(req) && !(await globalPortalNeuFrei(ref))) return res.status(404).json({ ok: false, error: "Nicht gefunden." });
+    const kontoNummer = await globalKontoNummerKlartext(ref, { team: null });
+    if (!kontoNummer) return res.status(404).json({ ok: false, error: "Für Ihre Gesellschaft ist noch keine Kontonummer hinterlegt." });
+    res.json({ ok: true, kontoNummer });
+  } catch (err) {
+    console.error("[GLOBAL-BEREICH] kontonummer:", err);
+    res.status(500).json({ ok: false, error: "Das hat gerade nicht geklappt — bitte gleich noch einmal." });
+  }
+});
+
 router.post("/global/mein-auftrag/:ref/nachricht", async (req: Request, res: Response) => {
   try {
     const ref = await zutritt(req, res);
@@ -721,6 +742,21 @@ router.post("/agent/global/auftraege/:ref/itin", requireAgent, async (req: Agent
     res.json({ ok: true, itin });
   } catch (err) {
     console.error("[GLOBAL-BEREICH] office itin:", err);
+    res.status(500).json({ ok: false, error: "Serverfehler" });
+  }
+});
+// E-553: die Kontonummer im Klartext für den Editor — dieselbe Wand wie /itin; der Verlauf vermerkt intern, wer sie ansah.
+router.post("/agent/global/auftraege/:ref/kontonummer", requireAgent, async (req: AgentRequest, res: Response) => {
+  try {
+    const z = await office(req, res, false);
+    if (!z) return;
+    const { globalKontoNummerKlartext } = await import("../lib/fiaon-global-mandat");
+    res.setHeader("Cache-Control", "private, no-store");
+    const kontoNummer = await globalKontoNummerKlartext(z.ref, { team: z.agent });
+    if (!kontoNummer) return res.status(404).json({ ok: false, error: "Für diesen Auftrag ist keine Kontonummer hinterlegt." });
+    res.json({ ok: true, kontoNummer });
+  } catch (err) {
+    console.error("[GLOBAL-BEREICH] office kontonummer:", err);
     res.status(500).json({ ok: false, error: "Serverfehler" });
   }
 });

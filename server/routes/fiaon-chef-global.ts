@@ -22,7 +22,7 @@ import {
 import {
   globalMandateListe, globalMandatChefSicht, globalSchrittSetzen, globalGesellschaftPlusSetzen, globalKapitalSpeichern, globalKapitalEntfernen,
   globalMandatDokument, globalMandatDokumentAendern, globalMandatAntwort, globalMandatAnfragenGelesen, globalMandatTest, globalMandatPortal,
-  globalVorschauLink, globalKundenLink, globalStationSpeichern, globalItinKlartext, globalChefGesehen,
+  globalVorschauLink, globalKundenLink, globalStationSpeichern, globalItinKlartext, globalKontoNummerKlartext, globalChefGesehen,
   globalChefNeuZahl, globalZustaendigAuswahl, globalMandatZustaendigSetzen, globalArbeitsablaufHaken,
 } from "../lib/fiaon-global-mandat";
 import { GLOBAL_DATEI_MAX_BYTES, globalDateinameKopf, globalMimeAuslieferbar } from "../lib/fiaon-global-bereich-regeln";
@@ -189,6 +189,15 @@ router.post("/chef/global/mandate/:ref/itin", requireChef("leitung"), async (req
     if (!itin) return res.status(404).json({ ok: false, error: "Für diesen Auftrag ist keine ITIN hinterlegt." });
     res.json({ ok: true, itin });
   } catch (e) { fehler(res, "itin", e); }
+});
+// E-553: die Kontonummer der US-Bankverbindung im Klartext — wie die ITIN: nur auf Klick, nie zwischengespeichert, intern vermerkt.
+router.post("/chef/global/mandate/:ref/kontonummer", requireChef("leitung"), async (req, res) => {
+  try {
+    res.setHeader("Cache-Control", "private, no-store");
+    const kontoNummer = await globalKontoNummerKlartext(ref(req), { team: await wer(req) });
+    if (!kontoNummer) return res.status(404).json({ ok: false, error: "Für diesen Auftrag ist keine Kontonummer hinterlegt." });
+    res.json({ ok: true, kontoNummer });
+  } catch (e) { fehler(res, "kontonummer", e); }
 });
 
 // ── Global-Akte für ein angenommenes Begleit-Angebot (22.10.2026): ein Klick, wiederholbar ──

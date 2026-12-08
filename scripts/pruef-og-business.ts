@@ -74,44 +74,68 @@ for (const pfad of [...GLOBAL_SEITEN.map((s) => s.pfad), ...GLOBAL_SEITEN_EN.map
   ok(html.includes('<meta name="twitter:card" content="summary_large_image"'), `${pfad}: twitter:card nicht summary_large_image`);
 }
 
-// 08.12.2026 (Justin: „da soll nie wieder stehen ‚Betriebssystem für Bonität‘“): Persönliche Links unter /business —
-// Angebot, Gründungsbogen, Zugang, Mein Auftrag — tragen den Kopf von FIAON Global, nie den Standardkopf aus index.html.
-// Erfundene Token; Groß/klein des Tokens bleibt in canonical/og:url erhalten.
+// 08.12.2026 (E-557, Justin: „da soll nie wieder stehen ‚Betriebssystem für Bonität‘“): Persönliche Links tragen den Kopf von
+// FIAON Global — geprüft über DIESELBE Weiche wie server/routes.ts (vorrendernErlaubt + seiteUnbekannt), mit echten Token-Formen
+// (zwei Punkte: ref.ablauf.signatur). Erfundene Token. Gegenprüfung 08.12.: Die erste Fassung prüfte nur seitenHtml und übersah,
+// dass routes.ts Pfade mit Punkt vorher weitergab.
 {
-  const { GLOBAL_BILD, GLOBAL_BILD_EN } = await import("../shared/fiaon-seo-seiten");
-  const { businessLinkSeite } = await import("../server/lib/fiaon-seiten-seo");
-  const links: [string, string, RegExp][] = [
-    ["/business/angebot/FIAON-IA-TEST000.1797976799000.AbCdEf", GLOBAL_BILD, /Ihr persönliches Angebot — FIAON Global/],
-    ["/business/angebot/FIAON-IA-TEST000.1797976799000.AbCdEf/bestehende-gesellschaft", GLOBAL_BILD, /Ihr persönliches Angebot — FIAON Global/],
-    ["/business/gruendung/TestAbC123", GLOBAL_BILD, /Gründung Ihrer US-Gesellschaft — FIAON Global/],
-    ["/business/gruendung/TestAbC123/m/TestXyZ789", GLOBAL_BILD, /Gründung Ihrer US-Gesellschaft — FIAON Global/],
-    ["/business/login", GLOBAL_BILD, /FIAON Global/], ["/business/zugang", GLOBAL_BILD, /FIAON Global/],
-    ["/business/konto", GLOBAL_BILD, /FIAON Global/], ["/business/passwort-vergessen", GLOBAL_BILD, /FIAON Global/],
-    ["/en/business/login", GLOBAL_BILD_EN, /FIAON Global/], ["/business/auftrag/FIAON-MUSTER-0001", GLOBAL_BILD, /FIAON Global/],
+  const { businessLinkSeite, vorrendernErlaubt, seiteUnbekannt, nichtGefundenHtml, globalStartBild, organisationLd } = await import("../server/lib/fiaon-seiten-seo");
+  const start = globalStartBild(false), startEn = globalStartBild(true);
+  ok(!!start && !!startEn, "Vorschaubild der Startseite (DE/EN) fehlt in shared/fiaon-og-business.ts");
+  const TOKEN = "FIAON-IA-TEST000.1797976799000.0123456789abcdef0123456789abcdef";
+  const kopfVon = (html: string) => html.split("</head>")[0];
+  const pruefKopf = (pfad: string, html: string, bild: string | undefined, titel: RegExp) => {
+    const kopf = kopfVon(html);
+    ok(html.length > 0, `${pfad}: kein eigener Kopf — der Server liefert index.html mit dem Privatkunden-Werbesatz`);
+    ok(!(kopf.match(/<(meta|title)[^>]*>[^<]*/g) ?? []).some((m) => /Betriebssystem für Bonität|Bonitätsauskunft|Girokonto|Kreditkarte/.test(m)), `${pfad}: Privatkunden-Satz in Titel oder Meta-Tag`);
+    ok(!!bild && kopf.includes(`<meta property="og:image" content="${bild}"`), `${pfad}: og:image ist nicht das Bild der Startseite von FIAON Global`);
+    ok(!kopf.includes("og-fiaon.jpg"), `${pfad}: das Privatkunden-Bild steht noch im Kopf (auch JSON-LD)`);
+    ok(titel.test((kopf.match(/<meta property="og:title" content="([^"]*)"/) ?? [])[1] ?? ""), `${pfad}: og:title passt nicht (${titel})`);
+    ok(kopf.includes('<meta property="og:site_name" content="FIAON Global"'), `${pfad}: og:site_name ist nicht „FIAON Global“`);
+    ok(/<meta name="robots" content="noindex,nofollow"/.test(kopf), `${pfad}: robots ist nicht noindex,nofollow`);
+  };
+  // Seiten, die routes.ts über den Fang-alles-Handler ausliefert (GET, bekannte Adresse).
+  const links: [string, string | undefined, RegExp][] = [
+    [`/business/angebot/${TOKEN}`, start?.url, /^Ihr persönliches Angebot — FIAON Global$/],
+    [`/business/angebot/${TOKEN}/`, start?.url, /^Ihr persönliches Angebot — FIAON Global$/],
+    [`/business/angebot/${TOKEN}/bestehende-gesellschaft`, start?.url, /^Ihr persönliches Angebot — FIAON Global$/],
+    ["/business/gruendung/16-n0n5np4w-0123456789abcdef0123456789abcdef", start?.url, /^Gründung Ihrer US-Gesellschaft — FIAON Global$/],
+    ["/business/gruendung/16-n0n5np4w-0123456789abcdef0123456789abcdef/m/7-mxmk6ygw-0123456789abcdef0123456789abcdef", start?.url, /^Gründung Ihrer US-Gesellschaft — FIAON Global$/],
+    ["/partner/FIAON-IA-KTEST00.1.0123456789abcdef0123456789abcdef", start?.url, /^Ihr Partnerbereich — FIAON Global$/],
+    ["/business/login", start?.url, /^FIAON Global$/], ["/business/zugang", start?.url, /^FIAON Global$/],
+    ["/business/konto", start?.url, /^FIAON Global$/], ["/business/passwort-vergessen", start?.url, /^FIAON Global$/],
+    ["/en/business/login", startEn?.url, /^FIAON Global$/], ["/en/business/access", startEn?.url, /^FIAON Global$/],
   ];
   for (const [pfad, bild, titel] of links) {
-    const html = seitenHtml(pfad) ?? "";
-    ok(html.length > 0, `${pfad}: kein eigener Kopf — der Server liefert index.html mit dem Privatkunden-Werbesatz`);
-    if (!html) continue;
-    ok(!/Betriebssystem für Bonität/.test(html.split("</head>")[0]), `${pfad}: „Betriebssystem für Bonität“ steht noch im Kopf (Titel, Meta oder Bild-Alternativtext)`);
-    ok(!/Bonitätsauskunft|Girokonto|Kreditkarte/.test((html.split("</head>")[0].match(/<meta [^>]*>/g) ?? []).join(" ")), `${pfad}: Privatkunden-Wörter in einem Meta-Tag`);
-    ok(html.includes(`<meta property="og:image" content="${bild}"`), `${pfad}: og:image ist nicht das Bild von FIAON Global`);
-    ok(titel.test((html.match(/<meta property="og:title" content="([^"]*)"/) ?? [])[1] ?? ""), `${pfad}: og:title passt nicht (${titel})`);
-    ok(html.includes('<meta property="og:site_name" content="FIAON Global"'), `${pfad}: og:site_name ist nicht „FIAON Global“`);
-    ok(/<meta name="robots" content="noindex,nofollow"/.test(html), `${pfad}: robots ist nicht noindex,nofollow`);
+    const unbekannt = seiteUnbekannt(pfad);
+    ok(!unbekannt, `${pfad}: gilt als unbekannte Adresse (404)`);
+    ok(vorrendernErlaubt(pfad, "GET", unbekannt), `${pfad}: routes.ts gäbe die Adresse an den statischen Rückfall weiter (index.html)`);
+    pruefKopf(pfad, seitenHtml(pfad) ?? "", bild, titel);
   }
-  // Gemeinsame Seiten, die Global-Kunden geschickt bekommen (Terminseite, Kontakt, Recht): Vorschaubild von FIAON Global, kein Werbesatz im
-  // Bild-Alternativtext oder in einem Meta-Tag (das Bild og-fiaon.jpg trägt den Satz groß im Bild).
-  for (const [pfad, bild] of [["/justin", GLOBAL_BILD], ["/en/book-a-call", GLOBAL_BILD_EN], ["/kontakt", GLOBAL_BILD], ["/en/contact", GLOBAL_BILD_EN],
-    ["/impressum", GLOBAL_BILD], ["/datenschutz", GLOBAL_BILD], ["/privacy", GLOBAL_BILD], ["/agb", GLOBAL_BILD]] as const) {
-    const kopf = (seitenHtml(pfad) ?? "").split("</head>")[0];
-    ok(kopf.includes(`<meta property="og:image" content="${bild}"`), `${pfad}: og:image ist nicht das Bild von FIAON Global`);
-    ok(!(kopf.match(/<(meta|title)[^>]*>/g) ?? []).some((m) => /Betriebssystem für Bonität/.test(m)) && !/<title>[^<]*Betriebssystem für Bonität/.test(kopf), `${pfad}: Werbesatz in Titel oder Meta-Tag`);
+  // Zahlungsseite aus Global-Mails: nur mit ?bereich=business (der Weg in routes.ts ruft seitenHtml mit bereich).
+  pruefKopf("/zahlung/FIAON-TEST00?bereich=business", seitenHtml("/zahlung/FIAON-TEST00", { bereich: "business" }) ?? "", start?.url, /^Ihre Zahlung — FIAON Global$/);
+  ok(seitenHtml("/zahlung/FIAON-TEST00") === null, "/zahlung ohne bereich: soll unverändert bleiben (Privat-Weg)");
+  // Was weiter wie bisher läuft: Dateien und Bot-Proben mit Punkt, andere Methoden, Adressen außerhalb.
+  ok(!vorrendernErlaubt("/business/angebot/bild.png", "GET", seiteUnbekannt("/business/angebot/bild.png")), "/business/angebot/bild.png: darf nicht als Seite ausgeliefert werden");
+  ok(!vorrendernErlaubt(`/business/angebot/${TOKEN}`, "HEAD", false), "HEAD auf eine Token-Seite: wie bisher weiter (next)");
+  ok(vorrendernErlaubt("/business/wp-login.php", "GET", seiteUnbekannt("/business/wp-login.php")) && seiteUnbekannt("/business/wp-login.php"), "/business/wp-login.php: bleibt 404");
+  ok(!vorrendernErlaubt("/assets/index-abc123.js", "GET", false), "Dateien mit Punkt: weiter an den statischen Rückfall");
+  ok(businessLinkSeite("/start") === null && businessLinkSeite("/app") === null && businessLinkSeite("/businessplan") === null, "businessLinkSeite greift außerhalb von /business, /partner und /zahlung");
+  ok(businessLinkSeite("/business/angebot/x$&y") === null, "businessLinkSeite: unsichere Zeichen (Ersatzmuster) müssen null ergeben");
+  ok(businessLinkSeite(`/business/angebot/${TOKEN}/`)?.pfad === `/business/angebot/${TOKEN}`, "businessLinkSeite: Groß/klein oder Schrägstrich des Tokens verändert");
+  // 404 unter /business und der Organisations-Block: nie das Privatkunden-Bild.
+  for (const pfad of ["/business/gibt-es-nicht", "/en/business/angebot/x"]) {
+    const kopf = kopfVon(nichtGefundenHtml(pfad) ?? "");
+    ok(!kopf.includes("og-fiaon.jpg") && !(kopf.match(/<(meta|title)[^>]*>[^<]*/g) ?? []).some((m) => /Betriebssystem für Bonität/.test(m)), `${pfad} (404): Privatkunden-Bild oder -Satz im Kopf`);
   }
-  // Token-Schreibweise bleibt (canonical/og:url = die Adresse selbst); keine Adresse außerhalb von /business.
-  const a = businessLinkSeite("/business/angebot/FIAON-IA-TEST000.1797976799000.AbCdEf/");
-  ok(a?.pfad === "/business/angebot/FIAON-IA-TEST000.1797976799000.AbCdEf", "businessLinkSeite: Groß/klein oder Schrägstrich des Tokens verändert");
-  ok(businessLinkSeite("/start") === null && businessLinkSeite("/app") === null && businessLinkSeite("/businessplan") === null, "businessLinkSeite greift außerhalb von /business");
+  ok(!JSON.stringify(organisationLd("business")).includes("og-fiaon.jpg"), "organisationLd(business): Privatkunden-Bild im Datenblock");
+  // Gemeinsame Seiten, die Global-Kunden geschickt bekommen (Terminseite, Kontakt, Recht): Bild der Startseite, kein Werbesatz.
+  for (const [pfad, bild] of [["/justin", start?.url], ["/en/book-a-call", startEn?.url], ["/kontakt", start?.url], ["/en/contact", startEn?.url],
+    ["/impressum", start?.url], ["/datenschutz", start?.url], ["/privacy", start?.url], ["/agb", start?.url]] as const) {
+    const kopf = kopfVon(seitenHtml(pfad) ?? "");
+    ok(!!bild && kopf.includes(`<meta property="og:image" content="${bild}"`), `${pfad}: og:image ist nicht das Bild der Startseite von FIAON Global`);
+    ok(!(kopf.match(/<(meta|title)[^>]*>[^<]*/g) ?? []).some((m) => /Betriebssystem für Bonität/.test(m)), `${pfad}: Werbesatz in Titel oder Meta-Tag (auch og:image:alt)`);
+  }
 }
 
 // Verwaiste Dateien.

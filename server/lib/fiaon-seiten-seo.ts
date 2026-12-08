@@ -238,7 +238,8 @@ export function organisationLd(bereich?: "business", optionen: OrganisationOptio
     legalName: "FIAON LTD",
     url: BASIS,
     logo: { "@type": "ImageObject", url: `${BASIS}/icon-512.png?v=3`, width: 512, height: 512 },
-    image: `${BASIS}/og-fiaon.jpg?v=2`,
+    // 08.12.2026 (E-557): in der Business-Fassung das Bild der Startseite von FIAON Global, nie das Privatkunden-Bild.
+    image: business ? (ogBusinessBild(sp === "en" ? "/en" : "/")?.url ?? `${BASIS}/og-global.jpg?v=2`) : `${BASIS}/og-fiaon.jpg?v=2`,
     // Der zweite Satz gilt für die Privat-Seiten und den Ratgeber — er ist nicht Teil des Umbaus (Leitplanke 10) und steht unverändert.
     description: business ? (optionen.portal ? ORGANISATION_BUSINESS_BIS_E510 : businessText)
       : "Das Betriebssystem für Bonität: Einsicht, Aktion, Zugang – in Deutschland, Österreich und der Schweiz. Mit FIAON Global die US-Gesellschaft aus einer Hand: Gründung, EIN und ITIN, Registered Agent, Vorbereitung von Konto- und Kartenanträgen, US-Pflichten.",
@@ -555,48 +556,89 @@ const HELLE_SEITEN = new Set<string>([]);
  * `bereich: "business"`: eine gemeinsame Seite, aus der Business-Welt geöffnet — der Korpus bekommt
  * Kopf und Fuß von FIAON Global (19.09.2026, E-192). Kopf, canonical und strukturierte Daten bleiben gleich.
  */
-// ── PERSÖNLICHE LINKS UNTER /business: IMMER DER KOPF VON FIAON GLOBAL (08.12.2026) ─────────────────────
+// ── PERSÖNLICHE LINKS: IMMER DER KOPF VON FIAON GLOBAL (08.12.2026, E-557) ───────────────────────────────
 // Befund (Justin, WhatsApp-Vorschau eines Kapital-Angebots): /business/angebot/<Token> hatte keinen eigenen
 // Eintrag — der Server lieferte index.html, und jede geteilte Angebotsseite zeigte Bild und Satz der früheren
 // Privatkunden-Werbung („FIAON – Das Betriebssystem für Bonität“). Justin: „da soll nie wieder stehen …“.
 // Regel: Jede Adresse unter /business (auch /en/business), die die Tabelle nicht kennt und keine 404 ist, trägt
-// den Kopf von FIAON Global — das Angebot und der Gründungsbogen mit eigenem Titel, alles andere mit dem
-// allgemeinen. Immer noindex,nofollow; canonical und og:url sind die Adresse selbst (wie bei jeder Seite).
-// scripts/pruef-og-business.ts hält das für jede persönliche Link-Art fest.
-type LinkKopf = Omit<SeoSeite, "pfad" | "stand" | "prio" | "art" | "robots">;
-const LINK_SEITEN: { muster: RegExp; seite: LinkKopf }[] = [
-  { muster: /^\/business\/angebot\/[^/]+(\/bestehende-gesellschaft)?\/?$/i, seite: {
-    bild: GLOBAL_BILD, titel: "Ihr persönliches Angebot — FIAON Global",
-    beschreibung: "Ihr persönliches Angebot von FIAON Global: Ihre eigene US-Gesellschaft, Ablauf, Vertrag und alle Beträge auf einer Seite.",
-    h1: "Ihr persönliches Angebot", lead: "Ihre eigene US-Gesellschaft, Ablauf, Vertrag und alle Beträge auf einer Seite." } },
-  { muster: /^\/business\/gruendung\/[^/]+(\/m\/[^/]+)?\/?$/i, seite: {
-    bild: GLOBAL_BILD, titel: "Gründung Ihrer US-Gesellschaft — FIAON Global",
+// den Kopf von FIAON Global — Angebot, Gründungsbogen, Partnerbereich (/partner/<Token>) und die Zahlungsseite aus
+// Global-Mails (/zahlung/<Zweck>?bereich=business) mit eigenem Titel, alles andere mit dem allgemeinen. Bild und
+// Alternativtext der Startseite (E-461/E-510, nicht das ältere og-global.jpg). Immer noindex,nofollow; canonical und
+// og:url sind die Adresse selbst. Nur „sichere“ Zeichen im Pfad (Token: Ziffern, Buchstaben, Punkt, Bindestrich) —
+// sonst bleibt der bisherige Weg (Ersatzmuster wie „$&“ kämen sonst in String.replace an).
+// Gegenprüfung 08.12.: Echte Angebots- und Partner-Token tragen zwei Punkte (ref.ablauf.signatur) — der Fang-alles-
+// Handler in routes.ts gab Pfade mit Punkt bisher immer weiter; vorrendernErlaubt lässt genau diese Token-Seiten zu.
+// scripts/pruef-og-business.ts prüft jede Link-Art über dieselben Funktionen wie routes.ts.
+type LinkKopf = Omit<SeoSeite, "pfad" | "stand" | "prio" | "art" | "robots" | "bild" | "bildAlt">;
+const LINK_SEITEN: { muster: RegExp; nurBereich?: boolean; seite: LinkKopf }[] = [
+  { muster: /^\/business\/angebot\/[^/]+(\/bestehende-gesellschaft)?$/i, seite: {
+    titel: "Ihr persönliches Angebot — FIAON Global",
+    beschreibung: "Ihr persönliches Angebot von FIAON Global — Vertrag und alle Einzelheiten auf einer Seite.",
+    h1: "Ihr persönliches Angebot", lead: "Vertrag und alle Einzelheiten auf einer Seite." } },
+  { muster: /^\/business\/gruendung\/[^/]+(\/m\/[^/]+)?$/i, seite: {
+    titel: "Gründung Ihrer US-Gesellschaft — FIAON Global",
     beschreibung: "Die Angaben für Ihre US-Gesellschaft, sicher an FIAON Global übermittelt — Schritt für Schritt auf einer Seite.",
     h1: "Gründung Ihrer US-Gesellschaft", lead: "Die Angaben für Ihre US-Gesellschaft, Schritt für Schritt auf einer Seite." } },
+  { muster: /^\/partner\/[^/]+$/i, seite: {
+    titel: "Ihr Partnerbereich — FIAON Global",
+    beschreibung: "Ihr Partnerbereich bei FIAON Global — alles zu Ihrer Partnerschaft an einem Ort.",
+    h1: "Ihr Partnerbereich", lead: "Alles zu Ihrer Partnerschaft an einem Ort." } },
+  { muster: /^\/zahlung\/[^/]+$/i, nurBereich: true, seite: {
+    titel: "Ihre Zahlung — FIAON Global",
+    beschreibung: "Ihre Zahlung an FIAON Global — Betrag, Verwendungszweck und Bankverbindung auf einer Seite.",
+    h1: "Ihre Zahlung", lead: "Betrag, Verwendungszweck und Bankverbindung auf einer Seite." } },
 ];
 const LINK_ALLGEMEIN_DE: LinkKopf = {
-  bild: GLOBAL_BILD, titel: "FIAON Global",
-  beschreibung: "FIAON Global: Ihre eigene US-Gesellschaft und der Weg zum Kapital — mit festem Ansprechpartner.",
-  h1: "FIAON Global", lead: "Ihre eigene US-Gesellschaft und der Weg zum Kapital." };
+  titel: "FIAON Global",
+  beschreibung: "FIAON Global: Gründung und laufende Betreuung Ihrer US-Gesellschaft — ein Mandat, ein Ansprechpartner.",
+  h1: "FIAON Global", lead: "Gründung und laufende Betreuung Ihrer US-Gesellschaft." };
 const LINK_ALLGEMEIN_EN: LinkKopf = {
-  bild: GLOBAL_BILD_EN, titel: "FIAON Global", sprache: "en",
-  beschreibung: "FIAON Global: your own US company and the route to capital — with one dedicated contact.",
-  h1: "FIAON Global", lead: "Your own US company and the route to capital." };
+  titel: "FIAON Global", sprache: "en",
+  beschreibung: "FIAON Global: formation and ongoing administration of your US company — one engagement, one dedicated contact.",
+  h1: "FIAON Global", lead: "Formation and ongoing administration of your US company." };
+/** Das Vorschaubild der Startseite von FIAON Global (DE/EN) — für persönliche Links und die 404 unter /business. */
+export function globalStartBild(en: boolean): { url: string; alt: string } | null {
+  return ogBusinessBild(en ? "/en" : "/");
+}
+const SICHERE_ZEICHEN = /^[A-Za-z0-9._~\/-]+$/;
 
-/** Der Kopf für eine Adresse unter /business ohne Eintrag in der Tabelle — oder null (keine /business-Adresse). Rein. */
-export function businessLinkSeite(pfad: string): SeoSeite | null {
+/**
+ * Der Kopf für einen persönlichen Link ohne Eintrag in der Tabelle — oder null. /business und /en/business immer,
+ * /partner/<Token> immer, /zahlung/<Zweck> nur aus der Business-Welt (?bereich=business). Rein.
+ */
+export function businessLinkSeite(pfad: string, optionen: { bereich?: "business" } = {}): SeoSeite | null {
   // Groß/klein bleibt (Token unterscheiden sie); nur der Schrägstrich am Ende fällt weg.
   const p = pfad.split("?")[0].replace(/\/+$/, "");
-  if (!/^\/(en\/)?business(\/|$)/i.test(p)) return null;
-  const treffer = LINK_SEITEN.find((l) => l.muster.test(p))?.seite ?? (/^\/en\//i.test(p) ? LINK_ALLGEMEIN_EN : LINK_ALLGEMEIN_DE);
-  return { ...treffer, pfad: p, art: "intern", robots: "noindex,nofollow", stand: "2026-12-08", prio: 0.1 };
+  if (!p || !SICHERE_ZEICHEN.test(p)) return null;
+  const business = /^\/(en\/)?business(\/|$)/i.test(p);
+  const eintrag = LINK_SEITEN.find((l) => l.muster.test(p) && (!l.nurBereich || optionen.bereich === "business"));
+  if (!business && !eintrag) return null;
+  const en = /^\/en\//i.test(p);
+  const treffer = eintrag?.seite ?? (en ? LINK_ALLGEMEIN_EN : LINK_ALLGEMEIN_DE);
+  const bild = globalStartBild(en);
+  return { ...treffer, pfad: p, art: "intern", robots: "noindex,nofollow", stand: "2026-12-08", prio: 0.1,
+    ...(bild ? { bild: bild.url, bildAlt: bild.alt } : { bild: en ? GLOBAL_BILD_EN : GLOBAL_BILD }) };
+}
+
+// Persönliche Token-Seiten mit Punkt im Pfad (ref.ablauf.signatur): Angebot (auch /bestehende-gesellschaft) und Partnerbereich.
+const TOKEN_SEITE = /^\/(business\/angebot|partner)\/[A-Za-z0-9-]+\.\d{1,16}\.[0-9a-f]{16,64}(\/bestehende-gesellschaft)?\/?$/i;
+/**
+ * Darf der Fang-alles-Handler (routes.ts) diese Adresse selbst ausliefern? Unbekannt → ja (404-Seite). Sonst nur GET, und
+ * mit Punkt im Pfad nur persönliche Token-Seiten — alles andere mit Punkt (Dateien, Bot-Proben) geht weiter wie bisher. Rein.
+ */
+export function vorrendernErlaubt(pfad: string, methode: string, unbekannt: boolean): boolean {
+  if (unbekannt) return true;
+  if (methode !== "GET") return false;
+  return !pfad.includes(".") || TOKEN_SEITE.test(pfad);
 }
 
 export function seitenHtml(pfad: string, optionen: { bereich?: "business" } = {}): string | null {
   // „Mein Auftrag" aus der Mail (/business/auftrag/<Ref>?t=…) trägt den Kopf der Seite /business/auftrag —
   // vorher stand dort der Standardkopf „FIAON – Das Betriebssystem für Bonität", im Tab und in jeder Linkvorschau.
-  // 08.12.2026: danach jede andere Adresse unter /business mit dem Kopf von FIAON Global (businessLinkSeite).
-  const s = seoSeite(pfad) ?? seoSeite(pfad.replace(/^(\/(?:en\/)?business\/auftrag)\/[^/]+\/?$/, "$1")) ?? businessLinkSeite(pfad);
+  // 08.12.2026 (E-557): danach jeder persönliche Link mit dem Kopf von FIAON Global (businessLinkSeite).
+  const tabelle = seoSeite(pfad) ?? seoSeite(pfad.replace(/^(\/(?:en\/)?business\/auftrag)\/[^/]+\/?$/, "$1"));
+  const link = tabelle ? null : businessLinkSeite(pfad, optionen);
+  const s = tabelle ?? link;
   // /ratgeber hat seinen eigenen Vorrenderer (Artikel aus der Datenbank).
   if (!s || s.eigenerVorrenderer) return null;
   const html = indexHtml();
@@ -605,8 +647,10 @@ export function seitenHtml(pfad: string, optionen: { bereich?: "business" } = {}
   const beschreibung = beschreibungKuerzen(s.beschreibung);
   // E-510: Das Kundenportal „Mein Auftrag“ behält seinen Kopf Zeichen für Zeichen (nicht Teil des Umbaus).
   const portal = istPortalPfad(s.pfad);
+  // E-557: Ein persönlicher Link (Partnerbereich, Zahlung aus der Business-Welt) zählt wie eine Business-Seite — Kopf, Datenblock, Bild.
+  const globalKopf = istBusinessPfad(s.pfad) || !!link;
   const ld = s.robots?.includes("noindex")
-    ? [organisationLd(istBusinessPfad(s.pfad) ? "business" : undefined, { sprache: s.sprache === "en" ? "en" : "de", oesterreich: istOesterreichSeite(s.pfad), portal })]
+    ? [organisationLd(globalKopf ? "business" : undefined, { sprache: s.sprache === "en" ? "en" : "de", oesterreich: istOesterreichSeite(s.pfad), portal })]
     : strukturierteDaten(s, url);
   const sprache: Sprache = s.sprache === "en" ? "en" : "de";
   const absolut = (p: string) => `${BASIS}${p === "/" ? "/" : p}`;
@@ -624,7 +668,7 @@ export function seitenHtml(pfad: string, optionen: { bereich?: "business" } = {}
   const og: Record<string, string> = { type: s.art === "pfeiler" ? "article" : "website" };
   if (s.art === "pfeiler") { og.erschienen = s.erschienen ?? s.stand; og.geaendert = s.stand; }
   let out = kopfEinsetzen(html, { titel: s.titel, beschreibung, url, ld, robots: s.robots, bild, bildAlt, og, sprache, alternativen });
-  if (istBusinessPfad(s.pfad)) out = businessKopf(out);
+  if (globalKopf) out = businessKopf(out);
   // Der Korpus nur für indexierbare Seiten — ein Login-Formular braucht
   // keinen Vorab-Text, und interne Wege sollen nichts preisgeben.
   if (!s.robots?.includes("noindex")) {
@@ -703,6 +747,8 @@ export function nichtGefundenHtml(pfad: string): string | null {
     titel: en ? "Page not found — FIAON Global" : "Seite nicht gefunden — FIAON Global",
     beschreibung: en ? "This address does not exist at FIAON Global — perhaps a typo or an outdated link." : "Diese Adresse gibt es bei FIAON Global nicht – vielleicht ein Tippfehler oder ein veralteter Link.",
     url: `${BASIS}${pfad}`, robots: "noindex", canonical: false, sprache: en ? "en" : "de",
+    // 08.12.2026 (E-557): nie das Privatkunden-Bild — Bild und Alternativtext der Startseite von FIAON Global.
+    ...(globalStartBild(en) ? { bild: globalStartBild(en)!.url, bildAlt: globalStartBild(en)!.alt } : {}),
   });
 }
 

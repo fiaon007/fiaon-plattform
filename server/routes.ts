@@ -1125,7 +1125,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Datenschutz, Cookie-Einstellungen), tragen schon im Vorab-HTML den Rahmen von FIAON Global. Vorher stand
   // dort bis zum Start von React der Rahmen der Privatkunden. Ohne ?bereich=business geht alles unverändert weiter.
   app.get('*', async (req, res, next) => {
-    if (req.query.bereich !== 'business' || req.path.startsWith('/api') || req.path.includes('.') || /^\/(en\/)?business(\/|$)/.test(req.path)) return next();
+    if (req.query.bereich !== 'business' || req.path.startsWith('/api') || req.path.includes('.') || /^\/(en\/)?business(\/|$)/i.test(req.path)) return next();
     try {
       const { seitenHtml } = await import('./lib/fiaon-seiten-seo');
       let html = seitenHtml(req.path, { bereich: 'business' });
@@ -1137,7 +1137,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
         } catch (e) { console.error('[SEITEN-SEO] vite:', String(e).slice(0, 120)); }
       }
       res.setHeader('Content-Type', 'text/html; charset=utf-8');
-      res.setHeader('Cache-Control', 'public, max-age=300');
+      // 08.12.2026 (E-557): Die Zahlungsseite aus Global-Mails (/zahlung/<Zweck>) ist persönlich — nie zwischenspeichern.
+      res.setHeader('Cache-Control', /^\/zahlung\//i.test(req.path) ? 'private, no-store' : 'public, max-age=300');
       res.send(html);
     } catch (e) { console.error('[SEITEN-SEO] bereich:', e); next(); }
   });
@@ -1208,18 +1209,22 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.get(/^\/business\/gruendung\//i, (_req, res, next) => {
     res.setHeader('X-Robots-Tag', 'noindex, nofollow');
     res.setHeader('Referrer-Policy', 'no-referrer');
+    // 08.12.2026 (E-557): Seit die Seite ihren Global-Kopf über seitenHtml bekommt, sonst „public, max-age=300“ — persönliche Links nie zwischenspeichern.
+    res.setHeader('Cache-Control', 'private, no-store');
     next();
   });
   app.get('*', async (req, res, next) => {
     if (req.path.startsWith('/api')) return next();
     try {
-      const { seitenHtml, seiteUnbekannt, nichtGefundenHtml } = await import('./lib/fiaon-seiten-seo');
+      const { seitenHtml, seiteUnbekannt, nichtGefundenHtml, vorrendernErlaubt } = await import('./lib/fiaon-seiten-seo');
       // 19.09.2026: Kein Soft-404 unter /business. Eine unbekannte Adresse dort bekommt 404
       // mit noindex statt 200 mit dem Kopf der Startseite — auch mit Punkt im Pfad (Bot-Proben
       // wie /business/wp-login.php; Dateien gibt es dort keine) und auch für HEAD, sonst
       // meldete „curl -I“ weiter 200. Regel und Ausnahmen: seiteUnbekannt in fiaon-seiten-seo.ts.
       const unbekannt = seiteUnbekannt(req.path);
-      if (!unbekannt && (req.method !== 'GET' || req.path.includes('.'))) return next();
+      // 08.12.2026 (E-557, Gegenprüfung): Persönliche Token-Seiten (Angebot, Partnerbereich) tragen zwei Punkte im Pfad —
+      // sie bekommen hier ihren Kopf von FIAON Global; jeder andere Pfad mit Punkt geht weiter wie bisher (vorrendernErlaubt).
+      if (!vorrendernErlaubt(req.path, req.method, unbekannt)) return next();
       let html = unbekannt ? nichtGefundenHtml(req.path) : seitenHtml(req.path);
       if (!html) return next();
       // Entwicklungsbetrieb: durch Vite schicken, sonst fehlt der React-Refresh-

@@ -67,7 +67,8 @@ import { agbDatumLang } from "./fiaon-antrag-neu";
 // 29.10.2026 (E-459): ganz auf FIAON Global — hier nur der Kopf; den Korpus trägt der Server ein (server/lib/fiaon-global-seo.ts).
 import { SERIOES_KOPF, SERIOES_PFAD, SERIOES_STAND, COMPANIES_HOUSE_URL } from "./fiaon-serioes";
 // 08.12.2026 (E-557): Vorschaubild der Startseite von FIAON Global (E-461/E-510) für gemeinsame Seiten, die Global-Kunden
-// geschickt bekommen (Termin mit Justin, Kontakt, Recht) — vorher das Privatkunden-Bild mit „Das Betriebssystem für Bonität“.
+// geschickt bekommen (Termin mit Justin, Kontakt, Impressum, Datenschutz, Cookie-Einstellungen) — vorher das Privatkunden-Bild mit
+// „Das Betriebssystem für Bonität“. Nicht: /agb (AGB des Privat-Produkts) und /termin bzw. /en/book-a-call (Privat-Startgespräch).
 import { ogBusinessBild } from "./fiaon-og-business-regeln";
 const START_BILD = ogBusinessBild("/"), START_BILD_EN = ogBusinessBild("/en");
 const START_BILD_DE: Pick<SeoSeite, "bild" | "bildAlt"> = START_BILD ? { bild: START_BILD.url, bildAlt: START_BILD.alt } : {};
@@ -1057,7 +1058,7 @@ export const SEO_SEITEN: Record<string, SeoSeite> = {
     weiter: ["/kontakt", "/preise", "/werkzeuge/eintrag-pruefen", "/fiaon-erfahrungen", "/hilfe"],
     krumen: [{ name: "Startgespräch buchen", pfad: "/termin" }],
     en: {
-      pfad: "/en/book-a-call", ...START_BILD_ENG,
+      pfad: "/en/book-a-call",
       titel: "Book a call: 15 minutes with a person, free | FIAON",
       beschreibung: "Rather talk first? Choose a time slot — one of our team calls you, explains what your report shows and which plan fits. Free and without obligation.",
       h1: "Rather talk first?",
@@ -2401,7 +2402,7 @@ export const SEO_SEITEN: Record<string, SeoSeite> = {
   },
   // stand = die Fassung der AGB (E-283): Der Text ändert sich mit der Fassung, nicht dazwischen.
   "/agb": {
-    pfad: "/agb", art: "recht", stand: AGB_FASSUNG, prio: 0.3, ...START_BILD_DE,
+    pfad: "/agb", art: "recht", stand: AGB_FASSUNG, prio: 0.3,
     titel: "Allgemeine Geschäftsbedingungen (AGB) — FIAON",
     beschreibung: "Die Bedingungen für die Leistungen von FIAON: Vertragsschluss, Laufzeit von zwölf Monatsraten, Zahlung per Überweisung, Kündigung, Widerruf und Haftung.",
     h1: "Allgemeine Geschäftsbedingungen (AGB)",
@@ -2429,7 +2430,7 @@ export const SEO_SEITEN: Record<string, SeoSeite> = {
     krumen: [{ name: "Widerrufsbelehrung", pfad: "/widerrufsbelehrung" }],
   },
   "/cookie-einstellungen": {
-    pfad: "/cookie-einstellungen", art: "recht", stand: "2026-08-22", prio: 0.1, robots: "noindex,follow",
+    pfad: "/cookie-einstellungen", art: "recht", stand: "2026-08-22", prio: 0.1, robots: "noindex,follow", ...START_BILD_DE,
     titel: "Cookie-Einstellungen — FIAON",
     beschreibung: "Entscheiden Sie selbst, welche Cookies gesetzt werden. Notwendige Cookies lassen sich nicht abwählen, alle anderen jederzeit widerrufen.",
     h1: "Cookie-Einstellungen & Lokale Speicherung",

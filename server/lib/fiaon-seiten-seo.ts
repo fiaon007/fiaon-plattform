@@ -100,12 +100,13 @@ export function kopfEinsetzen(html: string, kopf: {
   canonical?: boolean;
 }): string {
   const sprache: Sprache = kopf.sprache ?? "de";
-  let out = html.replace(/<title>[^<]*<\/title>/, `<title>${esc(kopf.titel)}</title>`);
-  out = out.replace(/<html lang="[a-z-]+">/, `<html lang="${sprache}">`);
+  // 08.12.2026 (E-557, Gegenprüfung): Ersetzer als Funktion — „$&“ oder „$'“ in einer Adresse werden nie als Ersatzmuster gelesen.
+  let out = html.replace(/<title>[^<]*<\/title>/, () => `<title>${esc(kopf.titel)}</title>`);
+  out = out.replace(/<html lang="[a-z-]+">/, () => `<html lang="${sprache}">`);
   const setz = (name: string, attr: "name" | "property", wert: string) => {
     const re = new RegExp(`<meta ${attr}="${name}" content="[^"]*"\\s*/?>`);
     const neu = `<meta ${attr}="${name}" content="${esc(wert)}" />`;
-    out = re.test(out) ? out.replace(re, neu) : out.replace("</head>", `    ${neu}\n  </head>`);
+    out = re.test(out) ? out.replace(re, () => neu) : out.replace("</head>", () => `    ${neu}\n  </head>`);
   };
   setz("title", "name", kopf.titel);
   setz("description", "name", kopf.beschreibung);
@@ -167,7 +168,7 @@ export function kopfEinsetzen(html: string, kopf: {
     ...hreflang,
     ...(kopf.ld ?? []).map((l) => `<script type="application/ld+json">${JSON.stringify(l).replace(/</g, "\\u003c")}</script>`),
   ].join("\n    ");
-  return out.replace("</head>", `    ${extra}\n  </head>`);
+  return out.replace("</head>", () => `    ${extra}\n  </head>`);
 }
 
 // ── Das Unternehmen, einmal vollständig — auf jeder Seite dasselbe. ──────────
@@ -239,7 +240,9 @@ export function organisationLd(bereich?: "business", optionen: OrganisationOptio
     url: BASIS,
     logo: { "@type": "ImageObject", url: `${BASIS}/icon-512.png?v=3`, width: 512, height: 512 },
     // 08.12.2026 (E-557): in der Business-Fassung das Bild der Startseite von FIAON Global, nie das Privatkunden-Bild.
-    image: business ? (ogBusinessBild(sp === "en" ? "/en" : "/")?.url ?? `${BASIS}/og-global.jpg?v=2`) : `${BASIS}/og-fiaon.jpg?v=2`,
+    // Gegenprüfung 2: das Logo (länderneutral; das Startbild nennt „Konten und Karten“, dieser Block nennt Österreich und die Schweiz);
+    // das Kundenportal „Mein Auftrag“ behält Zeichen für Zeichen seinen bisherigen Kopf (E-510).
+    image: business && !optionen.portal ? `${BASIS}/icon-512.png?v=3` : `${BASIS}/og-fiaon.jpg?v=2`,
     // Der zweite Satz gilt für die Privat-Seiten und den Ratgeber — er ist nicht Teil des Umbaus (Leitplanke 10) und steht unverändert.
     description: business ? (optionen.portal ? ORGANISATION_BUSINESS_BIS_E510 : businessText)
       : "Das Betriebssystem für Bonität: Einsicht, Aktion, Zugang – in Deutschland, Österreich und der Schweiz. Mit FIAON Global die US-Gesellschaft aus einer Hand: Gründung, EIN und ITIN, Registered Agent, Vorbereitung von Konto- und Kartenanträgen, US-Pflichten.",
@@ -570,7 +573,7 @@ const HELLE_SEITEN = new Set<string>([]);
 // Handler in routes.ts gab Pfade mit Punkt bisher immer weiter; vorrendernErlaubt lässt genau diese Token-Seiten zu.
 // scripts/pruef-og-business.ts prüft jede Link-Art über dieselben Funktionen wie routes.ts.
 type LinkKopf = Omit<SeoSeite, "pfad" | "stand" | "prio" | "art" | "robots" | "bild" | "bildAlt">;
-const LINK_SEITEN: { muster: RegExp; nurBereich?: boolean; seite: LinkKopf }[] = [
+const LINK_SEITEN: { muster: RegExp; nurBereich?: boolean; neutral?: boolean; seite: LinkKopf }[] = [
   { muster: /^\/business\/angebot\/[^/]+(\/bestehende-gesellschaft)?$/i, seite: {
     titel: "Ihr persönliches Angebot — FIAON Global",
     beschreibung: "Ihr persönliches Angebot von FIAON Global — Vertrag und alle Einzelheiten auf einer Seite.",
@@ -579,9 +582,11 @@ const LINK_SEITEN: { muster: RegExp; nurBereich?: boolean; seite: LinkKopf }[] =
     titel: "Gründung Ihrer US-Gesellschaft — FIAON Global",
     beschreibung: "Die Angaben für Ihre US-Gesellschaft, sicher an FIAON Global übermittelt — Schritt für Schritt auf einer Seite.",
     h1: "Gründung Ihrer US-Gesellschaft", lead: "Die Angaben für Ihre US-Gesellschaft, Schritt für Schritt auf einer Seite." } },
-  { muster: /^\/partner\/[^/]+$/i, seite: {
-    titel: "Ihr Partnerbereich — FIAON Global",
-    beschreibung: "Ihr Partnerbereich bei FIAON Global — alles zu Ihrer Partnerschaft an einem Ort.",
+  // Gegenprüfung 2: Den Partnerbereich nutzt auch das Partner-Netzwerk (Vorsorge, Recht, Steuern, Energie …) — neutral wie im Client
+  // („Ihr Partnerbereich · FIAON“), Bild = Logo statt US-Gründungsbild.
+  { muster: /^\/partner\/[^/]+$/i, neutral: true, seite: {
+    titel: "Ihr Partnerbereich — FIAON",
+    beschreibung: "Ihr Partnerbereich bei FIAON — alles zu Ihrer Partnerschaft an einem Ort.",
     h1: "Ihr Partnerbereich", lead: "Alles zu Ihrer Partnerschaft an einem Ort." } },
   { muster: /^\/zahlung\/[^/]+$/i, nurBereich: true, seite: {
     titel: "Ihre Zahlung — FIAON Global",
@@ -615,8 +620,10 @@ export function businessLinkSeite(pfad: string, optionen: { bereich?: "business"
   if (!business && !eintrag) return null;
   const en = /^\/en\//i.test(p);
   const treffer = eintrag?.seite ?? (en ? LINK_ALLGEMEIN_EN : LINK_ALLGEMEIN_DE);
-  const bild = globalStartBild(en);
+  const bild = eintrag?.neutral ? { url: `${BASIS}/icon-512.png?v=3`, alt: "FIAON" } : globalStartBild(en);
   return { ...treffer, pfad: p, art: "intern", robots: "noindex,nofollow", stand: "2026-12-08", prio: 0.1,
+    // Gegenprüfung 2: Die Zahlungsseite trägt ihren Kopf nur mit ?bereich=business — canonical und og:url zeigen genau dorthin.
+    ...(eintrag?.nurBereich ? { canonical: `${p}?bereich=business` } : {}),
     ...(bild ? { bild: bild.url, bildAlt: bild.alt } : { bild: en ? GLOBAL_BILD_EN : GLOBAL_BILD }) };
 }
 
@@ -636,7 +643,8 @@ export function seitenHtml(pfad: string, optionen: { bereich?: "business" } = {}
   // „Mein Auftrag" aus der Mail (/business/auftrag/<Ref>?t=…) trägt den Kopf der Seite /business/auftrag —
   // vorher stand dort der Standardkopf „FIAON – Das Betriebssystem für Bonität", im Tab und in jeder Linkvorschau.
   // 08.12.2026 (E-557): danach jeder persönliche Link mit dem Kopf von FIAON Global (businessLinkSeite).
-  const tabelle = seoSeite(pfad) ?? seoSeite(pfad.replace(/^(\/(?:en\/)?business\/auftrag)\/[^/]+\/?$/, "$1"));
+  // Gegenprüfung 2: /termin/justin ist dieselbe Gründer-Buchung wie /justin (shared/fiaon-business-grenze.ts) — derselbe Kopf, canonical /justin.
+  const tabelle = seoSeite(pfad) ?? seoSeite(pfad.replace(/^(\/(?:en\/)?business\/auftrag)\/[^/]+\/?$/, "$1")) ?? (/^\/termin\/justin\/?$/i.test(pfad.split("?")[0]) ? seoSeite("/justin") : null);
   const link = tabelle ? null : businessLinkSeite(pfad, optionen);
   const s = tabelle ?? link;
   // /ratgeber hat seinen eigenen Vorrenderer (Artikel aus der Datenbank).

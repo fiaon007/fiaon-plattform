@@ -1137,8 +1137,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
         } catch (e) { console.error('[SEITEN-SEO] vite:', String(e).slice(0, 120)); }
       }
       res.setHeader('Content-Type', 'text/html; charset=utf-8');
-      // 08.12.2026 (E-557): Die Zahlungsseite aus Global-Mails (/zahlung/<Zweck>) ist persönlich — nie zwischenspeichern.
-      res.setHeader('Cache-Control', /^\/zahlung\//i.test(req.path) ? 'private, no-store' : 'public, max-age=300');
+      // 08.12.2026 (E-557): Die Zahlungsseite aus Global-Mails (/zahlung/<Zweck>) ist persönlich — nie zwischenspeichern; ein schon
+      // gesetztes „private, no-store“ (Vorlauf für persönliche Wege) bleibt stehen (Gegenprüfung 2, wie im Fang-alles-Handler).
+      const schonPrivat = /no-store/.test(String(res.getHeader('Cache-Control') ?? ''));
+      if (!schonPrivat) res.setHeader('Cache-Control', /^\/zahlung\//i.test(req.path) ? 'private, no-store' : 'public, max-age=300');
       res.send(html);
     } catch (e) { console.error('[SEITEN-SEO] bereich:', e); next(); }
   });

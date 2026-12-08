@@ -101,7 +101,7 @@ for (const pfad of [...GLOBAL_SEITEN.map((s) => s.pfad), ...GLOBAL_SEITEN_EN.map
     [`/business/angebot/${TOKEN}/bestehende-gesellschaft`, start?.url, /^Ihr persönliches Angebot — FIAON Global$/],
     ["/business/gruendung/16-n0n5np4w-0123456789abcdef0123456789abcdef", start?.url, /^Gründung Ihrer US-Gesellschaft — FIAON Global$/],
     ["/business/gruendung/16-n0n5np4w-0123456789abcdef0123456789abcdef/m/7-mxmk6ygw-0123456789abcdef0123456789abcdef", start?.url, /^Gründung Ihrer US-Gesellschaft — FIAON Global$/],
-    ["/partner/FIAON-IA-KTEST00.1.0123456789abcdef0123456789abcdef", start?.url, /^Ihr Partnerbereich — FIAON Global$/],
+    ["/partner/FIAON-IA-KTEST00.1.0123456789abcdef0123456789abcdef", "https://fiaon.com/icon-512.png?v=3", /^Ihr Partnerbereich — FIAON$/],
     ["/business/login", start?.url, /^FIAON Global$/], ["/business/zugang", start?.url, /^FIAON Global$/],
     ["/business/konto", start?.url, /^FIAON Global$/], ["/business/passwort-vergessen", start?.url, /^FIAON Global$/],
     ["/en/business/login", startEn?.url, /^FIAON Global$/], ["/en/business/access", startEn?.url, /^FIAON Global$/],
@@ -113,7 +113,9 @@ for (const pfad of [...GLOBAL_SEITEN.map((s) => s.pfad), ...GLOBAL_SEITEN_EN.map
     pruefKopf(pfad, seitenHtml(pfad) ?? "", bild, titel);
   }
   // Zahlungsseite aus Global-Mails: nur mit ?bereich=business (der Weg in routes.ts ruft seitenHtml mit bereich).
-  pruefKopf("/zahlung/FIAON-TEST00?bereich=business", seitenHtml("/zahlung/FIAON-TEST00", { bereich: "business" }) ?? "", start?.url, /^Ihre Zahlung — FIAON Global$/);
+  const zahlung = seitenHtml("/zahlung/FIAON-TEST00", { bereich: "business" }) ?? "";
+  pruefKopf("/zahlung/FIAON-TEST00?bereich=business", zahlung, start?.url, /^Ihre Zahlung — FIAON Global$/);
+  ok(zahlung.includes('<meta property="og:url" content="https://fiaon.com/zahlung/FIAON-TEST00?bereich=business"'), "/zahlung: og:url ohne ?bereich=business — dort stünde der Privat-Kopf");
   ok(seitenHtml("/zahlung/FIAON-TEST00") === null, "/zahlung ohne bereich: soll unverändert bleiben (Privat-Weg)");
   // Was weiter wie bisher läuft: Dateien und Bot-Proben mit Punkt, andere Methoden, Adressen außerhalb.
   ok(!vorrendernErlaubt("/business/angebot/bild.png", "GET", seiteUnbekannt("/business/angebot/bild.png")), "/business/angebot/bild.png: darf nicht als Seite ausgeliefert werden");
@@ -123,6 +125,18 @@ for (const pfad of [...GLOBAL_SEITEN.map((s) => s.pfad), ...GLOBAL_SEITEN_EN.map
   ok(businessLinkSeite("/start") === null && businessLinkSeite("/app") === null && businessLinkSeite("/businessplan") === null, "businessLinkSeite greift außerhalb von /business, /partner und /zahlung");
   ok(businessLinkSeite("/business/angebot/x$&y") === null, "businessLinkSeite: unsichere Zeichen (Ersatzmuster) müssen null ergeben");
   ok(businessLinkSeite(`/business/angebot/${TOKEN}/`)?.pfad === `/business/angebot/${TOKEN}`, "businessLinkSeite: Groß/klein oder Schrägstrich des Tokens verändert");
+  // Gegenprüfung 2: Privat-Seiten bleiben, wie sie sind (Startgespräch /termin samt /en/book-a-call, AGB des Privat-Produkts).
+  for (const pfad of ["/termin", "/en/book-a-call", "/agb"]) {
+    const kopf = kopfVon(seitenHtml(pfad) ?? "");
+    ok(!!kopf && !kopf.includes(start?.url ?? "#") && !kopf.includes(startEn?.url ?? "#"), `${pfad}: Privat-Seite trägt das Bild von FIAON Global`);
+  }
+  ok((seitenHtml("/termin/justin") ?? "").includes('<link rel="canonical" href="https://fiaon.com/justin"'), "/termin/justin: canonical soll /justin sein");
+  // Ersatzmuster in einer Adresse („$&“, „$'“) zerlegen den Kopf nicht mehr (kopfEinsetzen mit Ersetzer-Funktion).
+  for (const pfad of ["/business/x$&y", "/business/x$'y"]) {
+    const h = nichtGefundenHtml(pfad) ?? "";
+    ok(h.split("</head>").length === 2 && h.split("<title>").length === 2 && h.split('<div id="root">').length === 2, `${pfad} (404): Kopf durch Ersatzmuster zerlegt`);
+  }
+  ok(JSON.stringify(organisationLd("business")).includes("icon-512.png") && JSON.stringify(organisationLd("business", { portal: true })).includes("og-fiaon.jpg"), "organisationLd: Business = Logo, Kundenportal unverändert (E-510)");
   // 404 unter /business und der Organisations-Block: nie das Privatkunden-Bild.
   for (const pfad of ["/business/gibt-es-nicht", "/en/business/angebot/x"]) {
     const kopf = kopfVon(nichtGefundenHtml(pfad) ?? "");
@@ -130,8 +144,8 @@ for (const pfad of [...GLOBAL_SEITEN.map((s) => s.pfad), ...GLOBAL_SEITEN_EN.map
   }
   ok(!JSON.stringify(organisationLd("business")).includes("og-fiaon.jpg"), "organisationLd(business): Privatkunden-Bild im Datenblock");
   // Gemeinsame Seiten, die Global-Kunden geschickt bekommen (Terminseite, Kontakt, Recht): Bild der Startseite, kein Werbesatz.
-  for (const [pfad, bild] of [["/justin", start?.url], ["/en/book-a-call", startEn?.url], ["/kontakt", start?.url], ["/en/contact", startEn?.url],
-    ["/impressum", start?.url], ["/datenschutz", start?.url], ["/privacy", start?.url], ["/agb", start?.url]] as const) {
+  for (const [pfad, bild] of [["/justin", start?.url], ["/termin/justin", start?.url], ["/kontakt", start?.url], ["/en/contact", startEn?.url],
+    ["/impressum", start?.url], ["/datenschutz", start?.url], ["/privacy", start?.url], ["/cookie-einstellungen", start?.url]] as const) {
     const kopf = kopfVon(seitenHtml(pfad) ?? "");
     ok(!!bild && kopf.includes(`<meta property="og:image" content="${bild}"`), `${pfad}: og:image ist nicht das Bild der Startseite von FIAON Global`);
     ok(!(kopf.match(/<(meta|title)[^>]*>[^<]*/g) ?? []).some((m) => /Betriebssystem für Bonität/.test(m)), `${pfad}: Werbesatz in Titel oder Meta-Tag (auch og:image:alt)`);

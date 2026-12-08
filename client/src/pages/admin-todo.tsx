@@ -11,7 +11,7 @@
 // ═══════════════════════════════════════════════════════════════════════════
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { akteLinkHeben } from "@shared/fiaon-akte-aufloesung";
-import { Plus, X, Check, Undo2, Trash2, ExternalLink, Send, UserRound, MessageCircleQuestion, ArrowRightLeft } from "lucide-react";
+import { Plus, X, Check, Undo2, Trash2, ExternalLink, Send, UserRound, MessageCircleQuestion, ArrowRightLeft, FileUp } from "lucide-react";
 import { PageIntro } from "@/components/admin/PageHelp";
 import { eingangText, HEIKLE_ARTEN } from "@shared/fiaon-auftrag-arten";
 
@@ -307,6 +307,25 @@ function Lade({ todo, agenten, onClose, onChange, onDelete, melden }: { todo: To
     if (r.ok) { onDelete(t.id); melden("Entfernt."); } else setFehler(r.error || "Konnte nicht entfernen.");
   };
 
+  // E-553 (08.12.2026): ein PDF an die übergebene Aufgabe hängen — nur der Zuständige öffnet es.
+  const teamPdfMatch = (t.link || "").match(/^\/api\/fiaon\/agent\/team-datei\/(\d+)$/);
+  const teamPdfId = teamPdfMatch ? Number(teamPdfMatch[1]) : null;
+  const pdfAnhaengen = async (datei: File) => {
+    if (datei.size > 15 * 1024 * 1024) { setFehler("Die Datei ist größer als 15 MB."); return; }
+    setBusy(true); setFehler(null);
+    const fd = new FormData(); fd.append("datei", datei, datei.name);
+    const r = await fetch(`/api/fiaon/admin/todo/${t.id}/datei`, { method: "POST", credentials: "include", body: fd });
+    const j = await r.json().catch(() => null);
+    setBusy(false);
+    if (!r.ok || j?.ok === false) { setFehler(j?.error || `Fehler ${r.status}`); return; }
+    if (j?.todo) { setDetail(j.todo); onChange(j.todo); }
+    melden(`PDF hängt an der Aufgabe — ${t.zustaendig.name} öffnet es dort.`);
+  };
+  const pdfZurueckziehen = async () => {
+    if (!window.confirm("PDF zurückziehen? Danach kann es niemand mehr öffnen.")) return;
+    await tun(`/admin/todo/${t.id}/datei/zurueckziehen`, undefined, "POST", "PDF zurückgezogen.");
+  };
+
   const metaGeaendert = meta.prioritaet !== t.prioritaet || meta.faelligAm !== (t.faelligAm || "") || meta.bereich !== t.bereich || meta.link !== (t.link || "");
 
   return (
@@ -337,7 +356,25 @@ function Lade({ todo, agenten, onClose, onChange, onDelete, melden }: { todo: To
           )}
           {t.text && <p className="text-[13.5px] text-slate-700 leading-relaxed whitespace-pre-wrap">{t.text}</p>}
           {/* E-315: Gespeicherte Akten-Links (/admin/kunde/…, /chef/s/akte?id=|?ref=, /agent/kunden?person=) führen in die EINE Akte. */}
-          {t.link && (() => { const ziel = akteLinkHeben(t.link) || t.link; return <a href={ziel} target={ziel.startsWith("http") ? "_blank" : undefined} rel="noreferrer" className="inline-flex items-center gap-1.5 mt-3 text-[13px] font-medium text-blue-700"><ExternalLink size={13} /> Öffnen</a>; })()}
+          {t.link && !teamPdfId && (() => { const ziel = akteLinkHeben(t.link) || t.link; return <a href={ziel} target={ziel.startsWith("http") ? "_blank" : undefined} rel="noreferrer" className="inline-flex items-center gap-1.5 mt-3 text-[13px] font-medium text-blue-700"><ExternalLink size={13} /> Öffnen</a>; })()}
+          {/* E-553 (08.12.2026): PDF für den Zuständigen — er öffnet es aus seiner Aufgabe (Aufgaben → Aufträge → „PDF öffnen“). */}
+          {(teamPdfId || (t.zustaendig.art === "agent" && t.status !== "erledigt")) && (
+            <div className="mt-4 p-3 rounded-xl border border-slate-200 bg-slate-50">
+              <p className="text-[10.5px] font-semibold uppercase tracking-[.1em] text-slate-500 mb-1.5">PDF für {t.zustaendig.art === "agent" ? t.zustaendig.name : "den Mitarbeiter"}</p>
+              {teamPdfId ? (
+                <div className="flex flex-wrap items-center gap-2">
+                  <a href={`/api/fiaon/admin/team-datei/${teamPdfId}`} target="_blank" rel="noreferrer" className="a3-knopf inline-flex"><ExternalLink size={13} /> PDF ansehen</a>
+                  {t.status !== "erledigt" && t.zustaendig.art === "agent" && <label className="a3-knopf inline-flex cursor-pointer"><FileUp size={13} /> Ersetzen<input type="file" accept="application/pdf,.pdf" className="hidden" disabled={busy} onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ""; if (f) void pdfAnhaengen(f); }} /></label>}
+                  <button type="button" className="a3-knopf inline-flex" disabled={busy} onClick={() => void pdfZurueckziehen()}><Undo2 size={13} /> Zurückziehen</button>
+                </div>
+              ) : (
+                <>
+                  <p className="text-[12px] text-slate-600 mb-2">Nur {t.zustaendig.name} sieht es — direkt an dieser Aufgabe. Nur PDF, höchstens 15 MB.</p>
+                  <label className="a3-knopf inline-flex cursor-pointer" data-haupt="1"><FileUp size={13} /> PDF anhängen<input type="file" accept="application/pdf,.pdf" className="hidden" disabled={busy} onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ""; if (f) void pdfAnhaengen(f); }} /></label>
+                </>
+              )}
+            </div>
+          )}
           {t.ergebnis && (
             <div className="mt-4 p-3 rounded-xl" style={{ background: "#ecfdf5", border: "1px solid #a7f3d0" }}>
               <p className="text-[10.5px] font-semibold uppercase tracking-[.1em] text-emerald-700 mb-1">{t.erledigtArt === "auto" ? "Automatisch erledigt" : "Ergebnis"} · {t.erledigtVon} · {zeit(t.erledigtAm)}</p>

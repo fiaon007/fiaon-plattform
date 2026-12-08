@@ -1,7 +1,7 @@
 // ═══════════════════════════════════════════════════════════════════════════
 // PRÜFSTAND: TEAM-PDF AN DER AUFGABE (Register E-553, 08.12.2026)
 //
-// Ohne Datenbank: wer eine Team-Datei öffnen darf (Empfänger ja, Fremde nein, Leitung ja,
+// Ohne Datenbank: wer eine Team-Datei öffnen darf (nur Empfänger; Fremde und Leitung ohne Empfang nein,
 // gelöscht nie), was die Ablage abweist (kein PDF, zu groß, schlechter Name, Titel, Empfänger),
 // und per Quelltext: die Route hängt am Aufgaben-Router, läuft durch requireAgent, antwortet
 // Unbefugten mit 404 und setzt die Kopfzeilen (inline, no-store, nosniff).
@@ -19,18 +19,31 @@ const titel = (t: string) => console.log(`\n── ${t}`);
 // Erfundene Kennungen — keine echten Mitarbeiter.
 const DATEI = { fuer_agent_ids: [101, 202], geloescht_am: null };
 
-titel("1. Wer darf öffnen (teamDateiDarf)");
-ok(T.teamDateiDarf({ id: 101, rolle: "mitarbeiter" }, DATEI), "Empfänger darf öffnen");
-ok(T.teamDateiDarf({ id: 202 }, DATEI), "zweiter Empfänger ohne Rolle darf öffnen");
-ok(!T.teamDateiDarf({ id: 303, rolle: "mitarbeiter" }, DATEI), "fremder Mitarbeiter darf nicht");
-ok(!T.teamDateiDarf({ id: 303, rolle: null }, DATEI), "fremder Mitarbeiter ohne Rolle darf nicht");
-ok(T.teamDateiDarf({ id: 303, rolle: "admin" }, DATEI), "Leitung (admin) darf");
-ok(T.teamDateiDarf({ id: 303, rolle: "vertriebsleiter" }, DATEI), "Leitung (vertriebsleiter) darf");
-ok(!T.teamDateiDarf({ id: 101, rolle: "mitarbeiter" }, { ...DATEI, geloescht_am: new Date() }), "gelöscht: auch der Empfänger nicht");
-ok(!T.teamDateiDarf({ id: 303, rolle: "admin" }, { ...DATEI, geloescht_am: "2026-12-08T10:00:00Z" }), "gelöscht: auch die Leitung nicht");
+titel("1. Wer darf öffnen (teamDateiDarf) — nur Empfänger, keine Leitungs-Ausnahme");
+ok(T.teamDateiDarf({ id: 101 }, DATEI), "Empfänger darf öffnen");
+ok(T.teamDateiDarf({ id: 202 }, DATEI), "zweiter Empfänger darf öffnen");
+ok(!T.teamDateiDarf({ id: 303 }, DATEI), "fremder Mitarbeiter darf nicht");
+// Gegenprüfung 08.12.2026: Die Leitung im Office bekommt selbst persönliche PDFs — sie darf die der anderen nicht sehen.
+ok(!T.teamDateiDarf({ id: 303, rolle: "vertriebsleiter" } as { id: number }, DATEI), "Leitung (vertriebsleiter) ohne Empfang darf NICHT");
+ok(!T.teamDateiDarf({ id: 303, rolle: "admin" } as { id: number }, DATEI), "Leitung (admin) ohne Empfang darf NICHT");
+ok(!T.teamDateiDarf({ id: 102 }, DATEI) && !T.teamDateiDarf({ id: 100 }, DATEI), "Nachbar-Kennungen (id ± 1) dürfen nicht");
+ok(!T.teamDateiDarf({ id: 101 }, { ...DATEI, geloescht_am: new Date() }), "gelöscht: auch der Empfänger nicht");
+ok(!T.teamDateiDarf({ id: 202 }, { ...DATEI, geloescht_am: "2026-12-08T10:00:00Z" }), "gelöscht (Text aus der Datenbank): niemand");
 ok(!T.teamDateiDarf({ id: 0 }, { fuer_agent_ids: [0], geloescht_am: null }), "Kennung 0 zählt nie");
-ok(!T.teamDateiDarf({ id: 101 }, { fuer_agent_ids: [], geloescht_am: null }), "leere Empfängerliste: niemand außer Leitung");
+ok(!T.teamDateiDarf({ id: 101 }, { fuer_agent_ids: [], geloescht_am: null }), "leere Empfängerliste: niemand");
+ok(!T.teamDateiDarf(null, DATEI) && !T.teamDateiDarf({ id: 101 }, null), "ohne Mitarbeiter oder Datei: nein");
 ok(T.teamDateiDarf({ id: 101 }, { fuer_agent_ids: ["101" as unknown as number], geloescht_am: null }), "Kennungen als Text aus der Datenbank werden verglichen");
+
+titel("1b. Link und Kennungen");
+ok(T.teamDateiLink(7) === "/api/fiaon/agent/team-datei/7", "Link ist relativ (passt immer zum angemeldeten Host)", T.teamDateiLink(7));
+ok(T.teamDateiIdAusLink(T.teamDateiLink(42)) === 42, "Kennung aus dem eigenen Link zurück");
+for (const l of ["https://www.fiaon.com/api/fiaon/agent/team-datei/7", "/api/fiaon/agent/team-datei/0", "/api/fiaon/agent/team-datei/7x", "/agent/tasks", "", null]) {
+  ok(T.teamDateiIdAusLink(l) === null, `kein Team-PDF-Link: ${JSON.stringify(l)}`);
+}
+ok(T.teamDateiIdAusPfad("12") === 12 && T.teamDateiIdAusPfad("0") === 0 && T.teamDateiIdAusPfad("-1") === 0 && T.teamDateiIdAusPfad("1e3") === 0 && T.teamDateiIdAusPfad("99999999999") === 0, "Pfad-Kennung nur ganze Zahl > 0 im INTEGER-Bereich");
+ok(T.teamDateiFehler({ titel: "Plan", dateiname: T.teamDateiNameFuerAufgabe(55, "2026-12-08"), buffer: Buffer.from("%PDF-1.4\n"), fuerAgentIds: [1] }) === null, "selbst gebauter Dateiname besteht die Ablage-Prüfung", T.teamDateiNameFuerAufgabe(55, "2026-12-08"));
+const { refAusLink } = await import("../shared/fiaon-auftrag-arten");
+ok(refAusLink(T.teamDateiLink(7)) === null, "der Link erzeugt keinen falschen Kunden in der Aufgabe");
 
 titel("2. Ablage-Prüfung (teamDateiFehler)");
 const pdf = Buffer.concat([Buffer.from("%PDF-1.7\n"), Buffer.alloc(200, 0x20), Buffer.from("\n%%EOF\n")]);
@@ -64,26 +77,57 @@ ok(T.teamDateiKopfName("tagesplan.pdf") === "tagesplan.pdf", "sauberer Name blei
 ok(!/["\r\n;]/.test(T.teamDateiKopfName('a"b\r\n;c.pdf')), "Anführungszeichen und Zeilenumbrüche werden entfernt", T.teamDateiKopfName('a"b\r\n;c.pdf'));
 ok(T.teamDateiKopfName("") === "datei.pdf", "leerer Name → datei.pdf");
 
-titel("5. Route (Quelltext)");
+titel("5. Routen (Quelltext)");
 const router = readFileSync(new URL("../server/routes/fiaon-betreiber-todo.ts", import.meta.url), "utf8");
 const mount = readFileSync(new URL("../server/routes.ts", import.meta.url), "utf8");
 const lib = readFileSync(new URL("../server/lib/fiaon-team-datei.ts", import.meta.url), "utf8");
+const rumpfVon = (anfang: string) => { const i = router.indexOf(anfang); if (i < 0) return ""; const e = router.indexOf("\n});", i); const e2 = router.indexOf("\n);", i); const ende = [e, e2].filter((x) => x > i).sort((x, y) => x - y)[0]; return ende ? router.slice(i, ende) : ""; };
 ok(/app\.use\('\/api\/fiaon', fiaonTodoRoutes\.default\)/.test(mount), "Aufgaben-Router hängt unter /api/fiaon");
-const start = router.indexOf('router.get("/agent/team-datei/:id", requireAgent,');
-ok(start > 0, "Route /agent/team-datei/:id ist registriert und nutzt requireAgent");
-const ende = router.indexOf("\n});", start);
-const rumpf = start > 0 && ende > start ? router.slice(start, ende) : "";
-ok(/teamDateiDarf\(/.test(rumpf), "Route prüft teamDateiDarf");
-ok((rumpf.match(/status\(404\)/g) ?? []).length >= 2, "Unbefugt und unbekannt → beide 404 (kein 403)");
-ok(!/status\(403\)/.test(rumpf), "kein 403, das die Datei verraten würde");
-ok(/"Content-Type", "application\/pdf"/.test(rumpf), "Content-Type application/pdf");
-ok(/"Content-Disposition", `inline; filename="\$\{teamDateiKopfName\(/.test(rumpf), "Content-Disposition inline mit bereinigtem Namen");
-ok(/"Cache-Control", "private, no-store"/.test(rumpf), "Cache-Control private, no-store");
-ok(/"X-Content-Type-Options", "nosniff"/.test(rumpf), "X-Content-Type-Options nosniff");
-ok(/status\(500\)\.json\(\{ ok: false, error: "Serverfehler" \}\)/.test(rumpf), "Fehler → 500 ohne Details");
-ok(/\^\[1-9\]\[0-9\]\{0,9\}\$/.test(rumpf), "Kennung wird als ganze Zahl > 0 geprüft");
-ok(!/console\.(log|error)\([^)]*inhalt/.test(rumpf + lib), "kein Protokoll mit dem Dateiinhalt");
+ok(mount.indexOf("fiaonZugangRoutes.adminCodeGate") > 0 && mount.indexOf("fiaonZugangRoutes.adminCodeGate") < mount.indexOf("fiaonTodoRoutes.default)"), "Admin-Tor sitzt VOR dem Aufgaben-Router (schützt /admin/team-datei und das Hochladen)");
+const agentRumpf = rumpfVon('router.get("/agent/team-datei/:id", requireAgent,');
+ok(agentRumpf.length > 0, "Route /agent/team-datei/:id ist registriert und nutzt requireAgent");
+ok(/teamDateiDarf\(\{ id: Number\(req\.agent!\.id\) \}/.test(agentRumpf), "Route prüft teamDateiDarf nur mit der Kennung (keine Rolle)");
+const iKopf = agentRumpf.indexOf("teamDateiKopfLesen("), iDarf = agentRumpf.indexOf("teamDateiDarf("), iInhalt = agentRumpf.indexOf("teamDateiInhaltLesen(");
+ok(iKopf > 0 && iDarf > iKopf && iInhalt > iDarf, "erst Kopf, dann Rechte, erst danach der Inhalt", { iKopf, iDarf, iInhalt });
+ok(!/SELECT[^`]*inhalt[^`]*FROM/.test(lib.slice(lib.indexOf("export async function teamDateiKopfLesen"), lib.indexOf("export async function teamDateiInhaltLesen"))), "Kopf-Lesen holt den Inhalt nicht");
+ok((agentRumpf.match(/status\(404\)/g) ?? []).length >= 2, "Unbefugt und unbekannt → beide 404 (kein 403)");
+ok(!/status\(403\)/.test(agentRumpf), "kein 403, das die Datei verraten würde");
+const senden = rumpfVon("function teamDateiSenden(");
+ok(/"Content-Type", "application\/pdf"/.test(senden), "Content-Type application/pdf");
+ok(/"Content-Disposition", `inline; filename="\$\{teamDateiKopfName\(/.test(senden), "Content-Disposition inline mit bereinigtem Namen");
+ok(/"Cache-Control", "private, no-store"/.test(senden), "Cache-Control private, no-store");
+ok(/"X-Content-Type-Options", "nosniff"/.test(senden), "X-Content-Type-Options nosniff");
+ok(/teamDateiSenden\(res, kopf\.dateiname, inhalt\)/.test(agentRumpf), "Agenten-Route sendet über die gemeinsamen Kopfzeilen");
+ok(/status\(500\)\.json\(\{ ok: false, error: "Serverfehler" \}\)/.test(agentRumpf), "Fehler → 500 ohne Details");
+ok(!/istLeitungsRolle/.test(lib), "keine Leitungs-Ausnahme in der Bibliothek");
+
+const adminRumpf = rumpfVon('router.get("/admin/team-datei/:id",');
+ok(adminRumpf.length > 0 && /teamDateiSenden\(res, kopf\.dateiname, inhalt\)/.test(adminRumpf), "Justin sieht die Datei über /admin/team-datei/:id");
+const hoch = rumpfVon('"/admin/todo/:id/datei",');
+ok(hoch.length > 0, "Hochladen: POST /admin/todo/:id/datei ist registriert");
+ok(/memoryStorage\(\)/.test(hoch) && /fileSize: 15 \* 1024 \* 1024/.test(hoch) && /files: 1/.test(hoch), "Hochladen: multer im Speicher, 15 MB, eine Datei");
+ok(/fuerAgentIds: \[Number\(t\.zustaendig_agent_id\)\]/.test(hoch), "Hochladen: nur der Zuständige bekommt das PDF");
+ok(/dateiname: teamDateiNameFuerAufgabe\(/.test(hoch) && !/dateiname: [^,]*originalname/.test(hoch), "Hochladen: Dateiname baut die Plattform, nicht der Browser");
+ok(/link = \$\{teamDateiLink\(erg\.id\)\}/.test(hoch), "Hochladen: der Link der Aufgabe zeigt auf das PDF");
+ok(/zustaendig_art !== "agent"/.test(hoch), "Hochladen: nur an übergebene Aufgaben");
+ok(/teamDateiZurueckziehen\(altId\)/.test(hoch), "Ersetzen zieht das vorige PDF zurück");
+const zurueck = rumpfVon('router.post("/admin/todo/:id/datei/zurueckziehen",');
+ok(/teamDateiZurueckziehen\(dateiId\)/.test(zurueck) && /link = NULL/.test(zurueck), "Zurückziehen setzt geloescht_am und nimmt den Link weg");
+ok(/geloescht_am = NOW\(\)/.test(lib), "Zurückziehen schreibt geloescht_am");
+ok(/teamDateiEmpfaengerErgaenzen\(mitPdf\.link, Number\(a\.id\)\)/.test(router), "Neuer Zuständiger darf das angehängte PDF öffnen");
+ok(/teamDateiZurueckziehen\(wegDatei\)/.test(router), "Aufgabe löschen zieht das PDF mit zurück");
+ok(!/console\.(log|error)\([^)]*inhalt/.test(router + lib), "kein Protokoll mit dem Dateiinhalt");
 ok(/CREATE TABLE IF NOT EXISTS fiaon_team_dateien/.test(lib) && /inhalt BYTEA NOT NULL/.test(lib) && /fuer_agent_ids INTEGER\[\] NOT NULL/.test(lib), "Tabelle wie geplant (BYTEA, Empfängerliste)");
+
+titel("6. Office zeigt den Knopf (Quelltext)");
+const tasks = readFileSync(new URL("../client/src/pages/agent/tasks.tsx", import.meta.url), "utf8");
+const liste = readFileSync(new URL("../client/src/pages/agent/auftraege-liste.tsx", import.meta.url), "utf8");
+const brett = readFileSync(new URL("../client/src/pages/admin-todo.tsx", import.meta.url), "utf8");
+ok(/teamPdf = !!z\.link && z\.link\.startsWith\("\/api\/fiaon\/agent\/team-datei\/"\)/.test(tasks) && /\|\| teamPdf\)/.test(tasks), "Aufträge: relativer Team-PDF-Link wird als Knopf gezeigt");
+ok(/startsWith\("http"\) \|\| teamPdf \? "_blank"/.test(tasks), "Aufträge: PDF öffnet im neuen Tab");
+ok(/a\.link\.startsWith\("\/api\/"\) \? "_blank"/.test(liste), "Auftragsliste: PDF öffnet im neuen Tab");
+ok(/\/api\/fiaon\/admin\/todo\/\$\{t\.id\}\/datei/.test(brett) && /PDF anhängen/.test(brett), "Chefbüro: Feld „PDF anhängen“ an der Aufgabe");
+ok(/\/api\/fiaon\/admin\/team-datei\/\$\{teamPdfId\}/.test(brett), "Chefbüro: „PDF ansehen“ über die Admin-Route");
 
 console.log(`\n${n} Prüfungen, ${fehler} Fehler.`);
 process.exit(fehler ? 1 : 0);

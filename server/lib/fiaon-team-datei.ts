@@ -5,17 +5,23 @@
 // VORHER: Eine Aufgabe (fiaon_betreiber_todos) kann nur einen Link tragen. Ein
 // Tagesplan als PDF hatte keinen Ort in der Plattform — er ging per Mail oder Chat
 // und war beim Durcharbeiten nicht dort, wo die Aufgabe steht.
-// NACHHER: Das PDF liegt in fiaon_team_dateien, nur für die genannten Mitarbeiter
-// (fuer_agent_ids). Die Aufgabe verlinkt auf GET /api/fiaon/agent/team-datei/:id;
-// das Office zeigt den Link als „Öffnen"-Knopf. Wer die Datei nicht sehen darf,
-// bekommt 404 — so erfährt niemand, dass es sie gibt.
+// NACHHER: Im Chefbüro (/admin/todo) hängt Justin an eine übergebene Aufgabe ein PDF.
+// Es liegt in fiaon_team_dateien, nur für die genannten Mitarbeiter (fuer_agent_ids).
+// Die Aufgabe verlinkt RELATIV auf /api/fiaon/agent/team-datei/:id (teamDateiLink) —
+// das Office-Cookie gilt nur für einen Host, ein relativer Link passt immer zur Anmeldung.
+// Wer die Datei nicht sehen darf, bekommt 404 — so erfährt niemand, dass es sie gibt.
 //
-// Absichtlich klein: kein Hochladen über die Oberfläche (die Ablage ruft
-// Plattform-Code), keine Liste, kein Löschen außer über geloescht_am.
+// Nachbesserung nach der Gegenprüfung (08.12.2026):
+// - „Persönlich" heißt persönlich: KEINE Leitungs-Ausnahme mehr. Die Leitung im Office
+//   (vertriebsleiter) sind genau die Mitarbeiter, die solche PDFs bekommen — mit der
+//   Ausnahme hätten sie sich gegenseitig die Dateien öffnen können (fortlaufende ids).
+//   Justin sieht die Dateien über GET /api/fiaon/admin/team-datei/:id hinter dem Admin-Tor.
+// - Erst den Kopf lesen (ohne inhalt), dann die Rechte prüfen, erst danach den Inhalt:
+//   kein Zeit-Seitenkanal, keine 15-MB-Lesungen für Fremde.
+// - Zurückziehen setzt geloescht_am; danach öffnet niemand mehr die Datei.
 // ═══════════════════════════════════════════════════════════════════════════
 import { createHash } from "node:crypto";
 import { sqlPool } from "./db-pool";
-import { istLeitungsRolle } from "./fiaon-geburtsdatum-akte";
 
 export const TEAM_DATEI_MAX_BYTES = 15 * 1024 * 1024;
 export const TEAM_DATEI_TITEL_MIN = 3;
@@ -89,18 +95,49 @@ export async function teamDateiAblegen(e: TeamDateiEingabe): Promise<{ ok: true;
   }
 }
 
-/** REIN: darf dieser Mitarbeiter die Datei öffnen? Nur Empfänger oder Leitung, nie gelöschte Dateien. */
+/**
+ * REIN: darf dieser Mitarbeiter die Datei öffnen? Nur wer in fuer_agent_ids steht, nie gelöschte Dateien.
+ * Absichtlich OHNE Leitungs-Ausnahme (Gegenprüfung 08.12.2026): Die Leitung im Office bekommt selbst
+ * persönliche PDFs — sie darf die der anderen nicht sehen. Justin liest über die Admin-Route.
+ */
 export function teamDateiDarf(
-  agent: { id: number; rolle?: string | null },
-  datei: { fuer_agent_ids: number[]; geloescht_am: unknown },
+  agent: { id: number } | null | undefined,
+  datei: { fuer_agent_ids: unknown; geloescht_am: unknown } | null | undefined,
 ): boolean {
   if (!agent || !datei) return false;
   if (datei.geloescht_am !== null && datei.geloescht_am !== undefined) return false;
-  if (istLeitungsRolle(agent.rolle)) return true;
   const id = Number(agent.id);
   if (!Number.isSafeInteger(id) || id <= 0) return false;
   const ids = Array.isArray(datei.fuer_agent_ids) ? datei.fuer_agent_ids.map(Number) : [];
   return ids.includes(id);
+}
+
+const LINK_PRAEFIX = "/api/fiaon/agent/team-datei/";
+
+/** REIN: der Link, den die Aufgabe trägt — relativ, damit er immer zum angemeldeten Host passt. */
+export function teamDateiLink(id: number): string {
+  return `${LINK_PRAEFIX}${Math.trunc(Number(id))}`;
+}
+
+/** REIN: die Datei-Kennung aus einem Aufgaben-Link, sonst null. */
+export function teamDateiIdAusLink(link: unknown): number | null {
+  const m = String(link ?? "").trim().match(/^\/api\/fiaon\/agent\/team-datei\/([1-9][0-9]{0,9})$/);
+  if (!m) return null;
+  const n = Number(m[1]);
+  return Number.isSafeInteger(n) && n <= 2_147_483_647 ? n : null;
+}
+
+/** REIN: die Kennung aus dem Pfad (:id) — nur ganze Zahl > 0 im INTEGER-Bereich, sonst 0. */
+export function teamDateiIdAusPfad(roh: unknown): number {
+  const t = String(roh ?? "");
+  const n = /^[1-9][0-9]{0,9}$/.test(t) ? Number(t) : 0;
+  return Number.isSafeInteger(n) && n > 0 && n <= 2_147_483_647 ? n : 0;
+}
+
+/** REIN: der Dateiname, den die Plattform selbst baut (nie den hochgeladenen Namen durchreichen). */
+export function teamDateiNameFuerAufgabe(todoId: number, tagIso: string): string {
+  const tag = /^\d{4}-\d{2}-\d{2}$/.test(tagIso) ? tagIso : "datum";
+  return `aufgabe-${Math.trunc(Number(todoId)) || 0}-${tag}.pdf`;
 }
 
 /** REIN: sicherer Dateiname für Content-Disposition (nur ASCII, keine Anführungszeichen). */
@@ -109,17 +146,49 @@ export function teamDateiKopfName(dateiname: unknown): string {
   return /\.pdf$/i.test(n) ? n : `${n || "datei"}.pdf`;
 }
 
-export type TeamDateiZeile = {
-  id: number; titel: string; dateiname: string; mime: string; inhalt: Buffer;
-  groesse: number; fuer_agent_ids: number[]; geloescht_am: unknown;
+export type TeamDateiKopf = {
+  id: number; titel: string; dateiname: string; groesse: number; fuer_agent_ids: number[]; geloescht_am: unknown;
 };
 
-/** Liest eine Datei mit Inhalt. null = gibt es nicht. */
-export async function teamDateiLesen(id: number): Promise<TeamDateiZeile | null> {
+/** Liest nur den Kopf einer Datei (ohne Inhalt). null = gibt es nicht. */
+export async function teamDateiKopfLesen(id: number): Promise<TeamDateiKopf | null> {
   await ensureTeamDateiTabelle();
   const [z] = (await sqlPool`
-    SELECT id, titel, dateiname, mime, inhalt, groesse, fuer_agent_ids, geloescht_am
+    SELECT id, titel, dateiname, groesse, fuer_agent_ids, geloescht_am
       FROM fiaon_team_dateien WHERE id = ${id}
   `) as any[];
-  return z ? (z as TeamDateiZeile) : null;
+  return z ? (z as TeamDateiKopf) : null;
+}
+
+/** Liest den Inhalt — erst aufrufen, NACHDEM die Rechte geprüft sind. Nie für gelöschte Dateien. */
+export async function teamDateiInhaltLesen(id: number): Promise<Buffer | null> {
+  const [z] = (await sqlPool`
+    SELECT inhalt FROM fiaon_team_dateien WHERE id = ${id} AND geloescht_am IS NULL
+  `) as any[];
+  if (!z || z.inhalt == null) return null;
+  return Buffer.isBuffer(z.inhalt) ? z.inhalt : Buffer.from(z.inhalt as any);
+}
+
+/** Zieht eine Datei zurück (geloescht_am = jetzt). true = war da und ist jetzt zurückgezogen. */
+export async function teamDateiZurueckziehen(id: number): Promise<boolean> {
+  await ensureTeamDateiTabelle();
+  const z = (await sqlPool`
+    UPDATE fiaon_team_dateien SET geloescht_am = NOW() WHERE id = ${id} AND geloescht_am IS NULL RETURNING id
+  `) as any[];
+  return z.length > 0;
+}
+
+/** Bekommt eine Aufgabe mit PDF einen neuen Zuständigen, darf auch er das PDF öffnen. Wirft nie. */
+export async function teamDateiEmpfaengerErgaenzen(link: unknown, agentId: number): Promise<void> {
+  const id = teamDateiIdAusLink(link);
+  if (!id || !Number.isSafeInteger(agentId) || agentId <= 0) return;
+  try {
+    await ensureTeamDateiTabelle();
+    await sqlPool`
+      UPDATE fiaon_team_dateien SET fuer_agent_ids = array_append(fuer_agent_ids, ${agentId}::int)
+       WHERE id = ${id} AND geloescht_am IS NULL AND NOT (${agentId}::int = ANY(fuer_agent_ids))
+    `;
+  } catch (err) {
+    console.error("[TEAM-DATEI] Empfänger ergänzen:", (err as Error)?.message || "unbekannt");
+  }
 }

@@ -32,7 +32,11 @@ import {
   ensureAuftragSpalten, personWurzel, statusWandDa, uebergabeEntwuerfeUebernehmen,
 } from "../lib/fiaon-auftraege";
 // E-553 (08.12.2026): Team-PDF an der Aufgabe — die Datei liegt in fiaon_team_dateien, die Aufgabe verlinkt hierher.
-import { teamDateiDarf, teamDateiKopfName, teamDateiLesen } from "../lib/fiaon-team-datei";
+import {
+  teamDateiAblegen, teamDateiDarf, teamDateiEmpfaengerErgaenzen, teamDateiIdAusLink, teamDateiIdAusPfad, teamDateiInhaltLesen,
+  teamDateiKopfLesen, teamDateiKopfName, teamDateiLink, teamDateiNameFuerAufgabe, teamDateiZurueckziehen,
+} from "../lib/fiaon-team-datei";
+import { berlinToday } from "../lib/fiaon-time";
 
 const router = Router();
 
@@ -963,6 +967,9 @@ export async function delegieren(id: number, agentId: number | null, hinweis: st
       wieder_offen_grund = CASE WHEN status = 'erledigt' THEN ${`neu übergeben an ${a.name} (${berlinTagZeit(new Date())})`} ELSE wieder_offen_grund END,
       neu_seit = CASE WHEN ${!!opt.neu} THEN NOW() ELSE neu_seit END,
       updated_at = NOW() WHERE id = ${id}`;
+    // E-553 (08.12.2026): hängt an der Aufgabe ein Team-PDF, darf der neue Zuständige es auch öffnen.
+    const [mitPdf] = (await sqlPool`SELECT link FROM fiaon_betreiber_todos WHERE id = ${id}`) as any[];
+    if (teamDateiIdAusLink(mitPdf?.link)) await teamDateiEmpfaengerErgaenzen(mitPdf.link, Number(a.id));
     await beitrag(id, { autorArt: "system", autorName: "System", art: "status", text: `An ${a.name} übergeben.` });
     if (hinweis.trim()) await beitrag(id, { autorArt: "betreiber", autorName: BETREIBER_NAME, art: "kommentar", text: hinweis.trim().slice(0, 2000) });
   } else {
@@ -1066,6 +1073,10 @@ router.patch("/admin/todo/:id", async (req: Request, res: Response) => {
 router.delete("/admin/todo/:id", async (req: Request, res: Response) => {
   try {
     await ensureTodoTabelle();
+    // E-553 (08.12.2026): ein angehängtes Team-PDF geht mit der Aufgabe — sonst bliebe es ohne Ort offen.
+    const [weg] = (await sqlPool`SELECT link FROM fiaon_betreiber_todos WHERE id = ${Number(req.params.id)}`) as any[];
+    const wegDatei = teamDateiIdAusLink(weg?.link);
+    if (wegDatei) await teamDateiZurueckziehen(wegDatei);
     await sqlPool`DELETE FROM fiaon_betreiber_todos WHERE id = ${Number(req.params.id)}`;
     res.json({ ok: true });
   } catch (err) { res.status(500).json({ ok: false, error: "Serverfehler" }); }
@@ -1168,25 +1179,116 @@ router.post("/admin/todo/:id/erledigt", async (req: Request, res: Response) => {
 });
 
 // E-553 (08.12.2026): ein PDF für bestimmte Mitarbeiter (Tagesplan o. Ä.), geöffnet aus der Aufgabe.
-// Wer nicht Empfänger oder Leitung ist, bekommt 404 — niemand soll erfahren, dass es die Datei gibt.
+// Wer nicht Empfänger ist, bekommt 404 — niemand soll erfahren, dass es die Datei gibt. Keine Leitungs-Ausnahme
+// (Gegenprüfung 08.12.2026). Erst der Kopf ohne Inhalt, dann die Rechte, erst danach der Inhalt.
+function teamDateiSenden(res: Response, dateiname: unknown, inhalt: Buffer) {
+  res.setHeader("Content-Type", "application/pdf");
+  res.setHeader("Content-Disposition", `inline; filename="${teamDateiKopfName(dateiname)}"`);
+  res.setHeader("Cache-Control", "private, no-store");
+  res.setHeader("X-Content-Type-Options", "nosniff");
+  res.setHeader("Content-Length", String(inhalt.length));
+  res.end(inhalt);
+}
+
 router.get("/agent/team-datei/:id", requireAgent, async (req: AgentRequest, res: Response) => {
   try {
-    const roh = String(req.params.id ?? "");
-    const id = /^[1-9][0-9]{0,9}$/.test(roh) ? Number(roh) : 0;
-    if (!Number.isSafeInteger(id) || id <= 0 || id > 2_147_483_647) return res.status(404).json({ ok: false, error: "Nicht gefunden." });
-    const datei = await teamDateiLesen(id);
-    if (!datei || !teamDateiDarf({ id: Number(req.agent!.id), rolle: req.agent!.rolle ?? null }, datei)) {
+    const id = teamDateiIdAusPfad(req.params.id);
+    if (!id) return res.status(404).json({ ok: false, error: "Nicht gefunden." });
+    const kopf = await teamDateiKopfLesen(id);
+    if (!kopf || !teamDateiDarf({ id: Number(req.agent!.id) }, kopf)) {
       return res.status(404).json({ ok: false, error: "Nicht gefunden." });
     }
-    const inhalt = Buffer.isBuffer(datei.inhalt) ? datei.inhalt : Buffer.from(datei.inhalt as any);
-    res.setHeader("Content-Type", "application/pdf");
-    res.setHeader("Content-Disposition", `inline; filename="${teamDateiKopfName(datei.dateiname)}"`);
-    res.setHeader("Cache-Control", "private, no-store");
-    res.setHeader("X-Content-Type-Options", "nosniff");
-    res.setHeader("Content-Length", String(inhalt.length));
-    res.end(inhalt);
+    const inhalt = await teamDateiInhaltLesen(id);
+    if (!inhalt) return res.status(404).json({ ok: false, error: "Nicht gefunden." });
+    teamDateiSenden(res, kopf.dateiname, inhalt);
   } catch (err) {
     console.error("[TEAM-DATEI] öffnen:", (err as Error)?.message || "unbekannt");
+    res.status(500).json({ ok: false, error: "Serverfehler" });
+  }
+});
+
+// Justin sieht die Datei hinter dem Admin-Tor (wie alle /admin-Routen dieses Routers).
+router.get("/admin/team-datei/:id", async (req: Request, res: Response) => {
+  try {
+    const id = teamDateiIdAusPfad(req.params.id);
+    if (!id) return res.status(404).json({ ok: false, error: "Nicht gefunden." });
+    const kopf = await teamDateiKopfLesen(id);
+    const inhalt = kopf && !kopf.geloescht_am ? await teamDateiInhaltLesen(id) : null;
+    if (!kopf || !inhalt) return res.status(404).json({ ok: false, error: "Nicht gefunden." });
+    teamDateiSenden(res, kopf.dateiname, inhalt);
+  } catch (err) {
+    console.error("[TEAM-DATEI] admin öffnen:", (err as Error)?.message || "unbekannt");
+    res.status(500).json({ ok: false, error: "Serverfehler" });
+  }
+});
+
+// Ein PDF an eine übergebene Aufgabe hängen: nur der Zuständige bekommt es, der Link der Aufgabe zeigt darauf.
+// Das Admin-Tor (app.use vor diesem Router) prüft vor multer — ohne Zugang landen keine 15 MB im Speicher.
+// Ein schon angehängtes PDF wird dabei zurückgezogen (es gilt immer nur das neueste).
+router.post(
+  "/admin/todo/:id/datei",
+  (req: Request, res: Response, next: (e?: unknown) => void) => {
+    import("multer")
+      .then(({ default: multer }) => {
+        multer({ storage: multer.memoryStorage(), limits: { fileSize: 15 * 1024 * 1024, files: 1, fields: 2, parts: 4 } })
+          .single("datei")(req as any, res as any, (err: any) => {
+            if (err) return res.status(400).json({ ok: false, error: err?.code === "LIMIT_FILE_SIZE" ? "Die Datei ist größer als 15 MB." : "Die Datei konnte nicht gelesen werden." });
+            next();
+          });
+      })
+      .catch(() => res.status(500).json({ ok: false, error: "Hochladen ist gerade nicht verfügbar." }));
+  },
+  async (req: Request, res: Response) => {
+    try {
+      await ensureTodoTabelle();
+      const todoId = teamDateiIdAusPfad(req.params.id);
+      if (!todoId) return res.status(404).json({ ok: false, error: "Nicht gefunden." });
+      const [t] = (await sqlPool`SELECT id, titel, link, status, zustaendig_art, zustaendig_agent_id, zustaendig_name
+        FROM fiaon_betreiber_todos WHERE id = ${todoId}`) as any[];
+      if (!t) return res.status(404).json({ ok: false, error: "Nicht gefunden." });
+      if (t.zustaendig_art !== "agent" || !(Number(t.zustaendig_agent_id) > 0)) {
+        return res.status(400).json({ ok: false, error: "Erst an einen Mitarbeiter übergeben — das PDF bekommt nur der Zuständige." });
+      }
+      if (t.status === "erledigt") return res.status(400).json({ ok: false, error: "Die Aufgabe ist erledigt. Erst wieder öffnen." });
+      const datei = (req as any).file as { buffer: Buffer; originalname?: string } | undefined;
+      if (!datei?.buffer) return res.status(400).json({ ok: false, error: "Bitte ein PDF wählen." });
+      // Titel: der Name der hochgeladenen Datei (multer liest latin1), sonst der Titel der Aufgabe.
+      const roh = Buffer.from(String(datei.originalname || ""), "latin1").toString("utf8");
+      const ausName = (roh.includes("\uFFFD") ? String(datei.originalname || "") : roh).replace(/\.pdf$/i, "").replace(/[\u0000-\u001f\u007f]/g, " ").trim();
+      const titel = (ausName.length >= 3 ? ausName : String(t.titel || "Datei zur Aufgabe")).slice(0, 160);
+      const erg = await teamDateiAblegen({
+        titel, dateiname: teamDateiNameFuerAufgabe(todoId, berlinToday()), buffer: datei.buffer,
+        fuerAgentIds: [Number(t.zustaendig_agent_id)], von: BETREIBER_NAME,
+      });
+      if (!erg.ok) return res.status(400).json({ ok: false, error: erg.error });
+      const altId = teamDateiIdAusLink(t.link);
+      if (altId && altId !== erg.id) await teamDateiZurueckziehen(altId);
+      await sqlPool`UPDATE fiaon_betreiber_todos SET link = ${teamDateiLink(erg.id)}, updated_at = NOW() WHERE id = ${todoId}`;
+      await beitrag(todoId, { autorArt: "system", autorName: "System", art: "status", text: `PDF angehängt: ${titel}${altId ? " (ersetzt das vorige)" : ""}` });
+      res.json({ ok: true, todo: await todoLaden(todoId) });
+    } catch (err) {
+      console.error("[TEAM-DATEI] anhängen:", (err as Error)?.message || "unbekannt");
+      res.status(500).json({ ok: false, error: "Serverfehler" });
+    }
+  },
+);
+
+// Ein angehängtes PDF zurückziehen: niemand öffnet es mehr, der Link der Aufgabe fällt weg.
+router.post("/admin/todo/:id/datei/zurueckziehen", async (req: Request, res: Response) => {
+  try {
+    await ensureTodoTabelle();
+    const todoId = teamDateiIdAusPfad(req.params.id);
+    if (!todoId) return res.status(404).json({ ok: false, error: "Nicht gefunden." });
+    const [t] = (await sqlPool`SELECT id, link FROM fiaon_betreiber_todos WHERE id = ${todoId}`) as any[];
+    if (!t) return res.status(404).json({ ok: false, error: "Nicht gefunden." });
+    const dateiId = teamDateiIdAusLink(t.link);
+    if (!dateiId) return res.status(400).json({ ok: false, error: "An dieser Aufgabe hängt kein PDF." });
+    await teamDateiZurueckziehen(dateiId);
+    await sqlPool`UPDATE fiaon_betreiber_todos SET link = NULL, updated_at = NOW() WHERE id = ${todoId}`;
+    await beitrag(todoId, { autorArt: "system", autorName: "System", art: "status", text: "PDF zurückgezogen." });
+    res.json({ ok: true, todo: await todoLaden(todoId) });
+  } catch (err) {
+    console.error("[TEAM-DATEI] zurückziehen:", (err as Error)?.message || "unbekannt");
     res.status(500).json({ ok: false, error: "Serverfehler" });
   }
 });

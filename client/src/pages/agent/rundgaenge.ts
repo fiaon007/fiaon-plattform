@@ -845,6 +845,13 @@ export const RUNDGANG_TASKS: RundgangSchritt[] = [
       + "direkt — ohne dass ein laufendes Gespräch abbricht.",
   },
   {
+    // E-553 (08.12.2026): Team-PDF an der Aufgabe. Ohne `ziel`: der Knopf steht nur an Aufträgen mit PDF.
+    titel: "Neu: „PDF öffnen“ — dein persönlicher Plan direkt am Auftrag.",
+    text: "Hängt Justin dir einen Tagesplan oder eine Anleitung als PDF an, steht im aufgeklappten Auftrag „PDF öffnen“. "
+      + "Das PDF öffnet im neuen Tab, die Aufgabe bleibt offen — so arbeitest du Punkt für Punkt ab und meldest danach „Erledigt“.",
+    tipp: "Das PDF siehst nur du. Kommt „Nicht gefunden“, hat Justin es zurückgezogen oder ersetzt — lade die Seite neu.",
+  },
+  {
     titel: "„Erledigt“ — ein Klick, dann der nächste.",
     text: "„Erledigt“ in der Zeile schließt den Auftrag sofort; die Zeile verschwindet, und der nächste offene Auftrag "
       + "klappt auf. Einen Satz zum Ergebnis kannst du in der aufgeklappten Zeile mitschicken. Pflicht ist er nur, wenn es "

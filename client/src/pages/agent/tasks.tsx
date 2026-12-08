@@ -580,7 +580,9 @@ function AuftragInhalt({ a, pflicht, fehlerVonAussen, sperre, onErledigen, onCha
   const letzteAntwort = a.neuFuerAgent > 0 ? [...zl].reverse().find((b) => b.autorArt === "betreiber") : null;
   // Freiwilliger Satz: leer abschicken ist erlaubt. Pflicht: mindestens ein Satz.
   const mindest = modus === "ergebnis" ? (z.ergebnisPflicht ? 5 : 0) : modus === "kommentar" || modus === "antwort" ? 2 : 3;
-  const linkOk = !!z.link && (z.link.startsWith("http") || z.link.startsWith("/agent"));
+  // E-553 (08.12.2026): ein Team-PDF hängt relativ an der Aufgabe — der Link passt so immer zum angemeldeten Host.
+  const teamPdf = !!z.link && z.link.startsWith("/api/fiaon/agent/team-datei/");
+  const linkOk = !!z.link && (z.link.startsWith("http") || z.link.startsWith("/agent") || teamPdf);
   const vorgang = !!z.link && z.link.startsWith("/agent/app-vorgaenge/");
   const gefaltet = falten(zl);
 
@@ -595,7 +597,7 @@ function AuftragInhalt({ a, pflicht, fehlerVonAussen, sperre, onErledigen, onCha
       {z.text && <p className="ta-auftrag-text">{z.text}</p>}
       {/* 06.09.2026: Aufträge aus dem Kundenbereich tragen den Link auf die Vorgangsseite. */}
       {linkOk && (!z.personId || vorgang) ? (
-        <a href={z.link!} target={z.link!.startsWith("http") ? "_blank" : undefined} rel="noreferrer" className="ta-link"><ExternalLink size={13} strokeWidth={1.75} /> {vorgang ? "Vorgang öffnen" : "Öffnen"}</a>
+        <a href={z.link!} target={z.link!.startsWith("http") || teamPdf ? "_blank" : undefined} rel="noreferrer" className="ta-link"><ExternalLink size={13} strokeWidth={1.75} /> {vorgang ? "Vorgang öffnen" : teamPdf ? "PDF öffnen" : "Öffnen"}</a>
       ) : null}
       {/* 07.09.2026 (Justin): die Strecke — was genau tun, wo, und was am Ende. */}
       {z.strecke && z.strecke.length > 0 && (

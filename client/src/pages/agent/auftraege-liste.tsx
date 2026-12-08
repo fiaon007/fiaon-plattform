@@ -108,7 +108,8 @@ function Karte({ a, onChange, onWeg }: { a: Auftrag; onChange: (t: Auftrag) => v
         </div>
         <p className={`text-[14.5px] leading-snug ${a.status === "erledigt" ? "text-slate-400 line-through" : "text-slate-900 font-semibold"}`}>{a.titel}</p>
         {a.text && <p className="text-[13px] text-slate-600 mt-1.5 leading-relaxed whitespace-pre-wrap">{a.text}</p>}
-        {a.link && <a href={a.link} target={a.link.startsWith("http") ? "_blank" : undefined} rel="noreferrer" className="inline-flex items-center gap-1 mt-2 text-[12.5px] font-semibold" style={{ color: ACCENT }}>Öffnen →</a>}
+        {/* E-553 (08.12.2026): ein Team-PDF (/api/fiaon/agent/team-datei/…) öffnet im neuen Tab. */}
+        {a.link && <a href={a.link} target={a.link.startsWith("http") || a.link.startsWith("/api/") ? "_blank" : undefined} rel="noreferrer" className="inline-flex items-center gap-1 mt-2 text-[12.5px] font-semibold" style={{ color: ACCENT }}>{a.link.startsWith("/api/fiaon/agent/team-datei/") ? "PDF öffnen →" : "Öffnen →"}</a>}
         {letzteFrage && (
           <div className="mt-3 px-3 py-2 rounded-xl text-[12.5px]" style={{ background: "#fffbeb", border: "1px solid #fcd34d", color: "#92400e" }}>
             Deine Frage ist bei Justin: „{letzteFrage.text}“ — sobald er antwortet, läuft der Auftrag weiter.

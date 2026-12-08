@@ -84,6 +84,25 @@ export interface AgentUpdate {
 // Neueste zuerst.
 export const AGENT_UPDATES: AgentUpdate[] = [
   {
+    // E-553 (08.12.2026): persönliches PDF (z. B. Tagesplan) direkt an der Aufgabe.
+    id: "2026-12-08-team-pdf",
+    date: "2026-12-08",
+    category: "Neu",
+    title: "Aufträge: dein persönliches PDF hängt direkt an der Aufgabe",
+    summary:
+      "Bekommst du von Justin einen Tagesplan oder eine Anleitung als PDF, hängt sie jetzt direkt an deinem Auftrag. "
+      + "Ein Klick auf „PDF öffnen“ zeigt sie im neuen Tab — du arbeitest sie ab, ohne in Mails oder Chats zu suchen.",
+    changes: [
+      "An einem Auftrag mit PDF steht „PDF öffnen“.",
+      "Das PDF siehst nur du — kein anderer Mitarbeiter kann es öffnen.",
+      "Zieht Justin das PDF zurück, verschwindet der Knopf.",
+    ],
+    howto: [
+      "Aufgaben → Aufträge → den Auftrag aufklappen → „PDF öffnen“.",
+      "Fertig? Wie immer „Erledigt“ und kurz schreiben, was herausgekommen ist.",
+    ],
+  },
+  {
     // E-553 (08.12.2026): die US-Bankverbindung des Kunden an einem Ort — Station „Konto“ im Editor, Karte im Kundenportal.
     id: "2026-12-08-us-bankverbindung",
     date: "2026-12-08",

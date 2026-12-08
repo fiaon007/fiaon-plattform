@@ -5,6 +5,18 @@ Jede Änderung am System bekommt hier einen Eintrag im selben Commit:
 
 ---
 
+## 08.12.2026 — E-553 (Team-PDF an der Aufgabe): persönliches PDF direkt aus der Aufgabe öffnen
+
+- **Was:** Im Chefbüro unter Meine Liste (`/admin/todo`) hat jede an einen Mitarbeiter übergebene Aufgabe das Feld „PDF anhängen“
+  (nur PDF, höchstens 15 MB). Nur der Zuständige sieht es: im Office unter Aufgaben → Aufträge steht an der Aufgabe „PDF öffnen“,
+  das PDF öffnet im neuen Tab. Justin sieht es über „PDF ansehen“, kann es ersetzen oder zurückziehen. Wird die Aufgabe an jemand
+  anderen übergeben, darf auch der neue Zuständige das PDF öffnen; wird sie gelöscht, wird das PDF mit zurückgezogen.
+- **Warum:** Tagespläne und Anleitungen gingen bisher per Mail oder Chat und lagen beim Durcharbeiten nicht dort, wo die Aufgabe steht.
+- **Schutz:** Persönlich heißt persönlich — auch die Leitung im Office öffnet nur ihre eigenen PDFs; wer die Datei nicht sehen darf,
+  bekommt „Nicht gefunden“. Die Datei liegt in der Datenbank (Tabelle `fiaon_team_dateien`), nie im Code.
+- **Wo:** `server/lib/fiaon-team-datei.ts`, Routen in `server/routes/fiaon-betreiber-todo.ts`, Knopf in `client/src/pages/agent/tasks.tsx`
+  und `auftraege-liste.tsx`, Feld in `client/src/pages/admin-todo.tsx`. Prüfstand: `scripts/pruef-team-datei.ts`.
+
 ## 04.12.2026 — E-542 (Bau-3): Jede Unterseite von FIAON Global hat ihren eigenen Auftakt
 
 - **Anlass:** Justin zur neuen Startseite „Die Überfahrt“: „TOP!“ — und zu den Unterseiten: „Warum sehen alle anderen Seiten gleich aus?“.

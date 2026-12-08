@@ -5,6 +5,35 @@ Jede Änderung am System bekommt hier einen Eintrag im selben Commit:
 
 ---
 
+## 08.12.2026 — E-554: Back Office für FIAON Global und Ergebnis an offenen Angeboten
+
+- **Anlass:** Team-Treffen 08.12.2026. Das Back Office übernimmt die Bestellungen beim US-Gründungspartner (Gründung, Post,
+  Agent-Wechsel, Löschung), die US-Telefonnummern und die Pflege der Kundenportale — und brauchte dafür EINE Seite mit allen
+  laufenden Aufträgen. Dazu die Frage aus dem Vertrieb: Bei Kunden mit Angebot ließ sich nirgends „erreicht / nicht erreicht /
+  sonstiges“ festhalten.
+- **(A) Raum „Back Office“** (`/agent/backoffice`): alle laufenden Global-Aufträge (bezahlt oder gestartet, ohne Test) mit Firma,
+  Kunde, bezahlt am, Stationen als Punkte, nächster Station, nächstem Schritt, Frist und den eigenen offenen Aufgaben; Knöpfe
+  „Akte“ und „Gründung bestellen“. Filter „Wartet auf mich“ (eigene Aufgabe oder offene Back-Office-Station) und „Alle“.
+  Ohne Beträge, ohne E-Mail und Telefon des Kunden.
+- **Rechte:** Wer zum Back Office gehört, steht in der Einstellung `global_backoffice_agent_ids` (fiaon_settings, JSON-Liste) —
+  nie im Code. Die Einstellung setzt ein späterer Plattform-Lauf. Das Back Office sieht alle Global-Akten und darf dort nur eine
+  feste Liste von Handgriffen (Stationen, Gründung, Dokumente, Fristen, Notiz, Telefon, Gesellschaft, nächster Schritt).
+  Etappe, Abschluss, Kapital, Stichtag, Zugang senden, ITIN/Kontonummer im Klartext, ZIP, Vertrag und Rechnung bleiben bei der
+  zuständigen Person und der Leitung. Die Leitung sieht alles wie bisher.
+- **(B) „Offene Angebote“** (`/agent/global-angebote`, Link oben auf `/agent/global`): jedes offene Angebot ohne Akte (ohne
+  Kooperationen) mit Telefon, E-Mail, gültig bis (abgelaufene mit Marke), letztem Ergebnis und Link zur Cockpit-Karte. Ergebnis-Knopf:
+  erreicht · nicht erreicht · Rückruf vereinbart (Tag + Uhrzeit) · sonstiges, mit Notiz. Gespeichert als interner Verlauf am Angebot.
+  Ist das Angebot einer Karte zugeordnet (Person → E-Mail → letzte 9 Ziffern der Nummer, neueste Karte), läuft das Ergebnis über
+  denselben Weg wie der Ergebnis-Knopf im Cockpit (Anruf bzw. Notiz) — mit der Pflicht-Notiz bei Business-Leads. Sehen dürfen das
+  die Leitung und wer FIAON Global führt.
+- **Chefbüro:** Der Verlauf eines Angebots zeigt weiter die letzten 12 Vertragsereignisse, Kontakt-Ergebnisse kommen dazu (höchstens 4)
+  und verdrängen nichts. In „Global-Kunden“ springt jeder Angebots-Link direkt zu seinem Angebot (vorher nur bei „eingereicht“).
+- **Wo:** `shared/fiaon-global-backoffice.ts` (neu, rein), `server/lib/fiaon-global-backoffice.ts` (neu),
+  `server/lib/fiaon-global-bereich-regeln.ts`, `server/routes/fiaon-global-bereich.ts`, `server/routes/fiaon-firmen.ts`
+  (`firmaAnrufSpeichern`, `firmaNotizSpeichern` — Verhalten gleich), `client/src/pages/agent/backoffice.tsx`,
+  `client/src/pages/agent/global-angebote.tsx`, `OfficeShell.tsx`, `global-zugriff.ts`, `rundgaenge.ts`, `updates-data.ts`.
+  Prüfstand `scripts/pruef-e554-cockpit.ts`.
+
 ## 08.12.2026 — E-554: Willkommen und Nachfass auch dann, wenn jemand anderes die Erstgespräche führt
 
 - **Anlass:** „Gespräche führt“ (Chefbüro › Rückholung › FIAON Global) stand auf einer anderen Person als Justin. Dann ließ der Lead-Weg

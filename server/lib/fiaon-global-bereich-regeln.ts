@@ -109,11 +109,19 @@ export interface GlobalOfficeWer {
   chef?: boolean;
   /** Gültiger Verwaltungs-Code (fiaon_admin). */
   adminCode?: boolean;
+  /**
+   * E-554: steht in der Einstellung `global_backoffice_agent_ids` (shared/fiaon-global-backoffice.ts). Sieht alle
+   * Global-Akten und darf dort pflegen — aber nur die Aktionen in BACKOFFICE_AKTIONEN (unten).
+   */
+  backoffice?: boolean;
 }
-export type GlobalOfficeGrund = "zustaendig" | "vertriebsleitung" | "chef" | "verwaltung";
+export type GlobalOfficeGrund = "zustaendig" | "vertriebsleitung" | "chef" | "verwaltung" | "backoffice";
 
-/** Sieht diese Person ALLE Global-Aufträge? Sonst nur die, für die sie zuständig ist. */
-export function globalOfficeSiehtAlle(wer: GlobalOfficeWer): GlobalOfficeGrund | null {
+/**
+ * Sieht diese Person ALLE Global-Aufträge als LEITUNG? (Vertriebsleitung, Chef, Verwaltung.) Bleibt der Maßstab für
+ * alles, was nur die Leitung darf — z. B. die Liste der offenen Angebote (E-554). Das Back Office zählt hier NICHT.
+ */
+export function globalOfficeSiehtAlle(wer: GlobalOfficeWer): Exclude<GlobalOfficeGrund, "zustaendig" | "backoffice"> | null {
   const rolle = String(wer.rolle ?? "").trim().toLowerCase();
   if (rolle === "vertriebsleiter" || rolle === "admin") return "vertriebsleitung";
   if (wer.chef === true) return "chef";
@@ -121,16 +129,38 @@ export function globalOfficeSiehtAlle(wer: GlobalOfficeWer): GlobalOfficeGrund |
   return null;
 }
 
+/** E-554: Sieht diese Person ALLE Global-AKTEN? Die Leitung (globalOfficeSiehtAlle) oder das Back Office. */
+export function globalOfficeAktenAlle(wer: GlobalOfficeWer): GlobalOfficeGrund | null {
+  return globalOfficeSiehtAlle(wer) ?? (wer.backoffice === true ? "backoffice" : null);
+}
+
+/**
+ * E-554: Was das Back Office in einer FREMDEN Akte darf (die Namen sind die Aktionen der Office-Routen in
+ * server/routes/fiaon-global-bereich.ts). Eine Erlaubnisliste — eine neue Route ist für das Back Office zu, bis sie
+ * hier steht. Nicht darin (bleibt bei der zuständigen Person und der Leitung): Etappe, Abschluss (mit Kundenmail),
+ * Kapital, Stichtag, Zugang senden, ITIN und Kontonummer im Klartext, Akte als ZIP, Vertrag und Rechnung als PDF.
+ */
+export const BACKOFFICE_AKTIONEN = [
+  "lesen", "stationen", "station", "gruendung", "gruendung bestellt", "gruendung haken",
+  "naechster-schritt", "gesellschaft", "frist", "frist ändern", "frist löschen", "notiz", "telefon",
+  "dokument", "dokument lesen", "dokument entfernen", "scan",
+] as const;
+export function globalBackofficeDarf(aktion: string | null | undefined): boolean {
+  return (BACKOFFICE_AKTIONEN as readonly string[]).includes(String(aktion ?? "lesen"));
+}
+
 /**
  * Darf diese Person an DIESEN Auftrag? Ohne angemeldeten Mitarbeiter nie — die
  * Routen hängen hinter requireAgent, und diese Regel verlässt sich nicht darauf.
+ * `aktion` zählt nur für das Back Office (BACKOFFICE_AKTIONEN); fehlt sie, gilt „lesen“.
  */
-export function globalOfficeZugriff(wer: GlobalOfficeWer, zustaendigAgentId: number | null | undefined): { erlaubt: boolean; grund: GlobalOfficeGrund | null } {
+export function globalOfficeZugriff(wer: GlobalOfficeWer, zustaendigAgentId: number | null | undefined, aktion?: string): { erlaubt: boolean; grund: GlobalOfficeGrund | null } {
   const id = Number(wer.agentId);
   if (!Number.isInteger(id) || id <= 0) return { erlaubt: false, grund: null };
   const z = Number(zustaendigAgentId);
   if (Number.isInteger(z) && z > 0 && z === id) return { erlaubt: true, grund: "zustaendig" };
-  const alle = globalOfficeSiehtAlle(wer);
+  const alle = globalOfficeAktenAlle(wer);
+  if (alle === "backoffice") return { erlaubt: globalBackofficeDarf(aktion), grund: "backoffice" };
   return { erlaubt: !!alle, grund: alle };
 }
 
@@ -140,7 +170,7 @@ export function globalOfficeZugriff(wer: GlobalOfficeWer, zustaendigAgentId: num
  * Die Office-Leiste fragt genau diese Route, um zu entscheiden, ob sie den Raum
  * zeigt: 200 = zeigen, 403 = ausblenden. Eine leere Liste mit 200 hieße, dass
  * JEDER Mitarbeiter den Raum sieht. Deshalb gilt: Den Raum hat, wer alle
- * Aufträge sieht (Vertriebsleitung, Chef, Verwaltung), wer mindestens einen
+ * Aufträge sieht (Vertriebsleitung, Chef, Verwaltung, seit E-554 das Back Office), wer mindestens einen
  * Auftrag führt — oder wer in den Einstellungen als zuständige Person für
  * FIAON Global steht (er hat den Raum schon, bevor der erste Auftrag kommt).
  */
@@ -150,11 +180,33 @@ export function globalOfficeRaumZugriff(
 ): { erlaubt: boolean; alle: boolean; grund: GlobalOfficeGrund | "eingestellt" | null } {
   const id = Number(wer.agentId);
   if (!Number.isInteger(id) || id <= 0) return { erlaubt: false, alle: false, grund: null };
-  const alle = globalOfficeSiehtAlle(wer);
+  const alle = globalOfficeAktenAlle(wer);
   if (alle) return { erlaubt: true, alle: true, grund: alle };
   if (lage.fuehrtAuftraege === true) return { erlaubt: true, alle: false, grund: "zustaendig" };
   if (lage.istEingestellt === true) return { erlaubt: true, alle: false, grund: "eingestellt" };
   return { erlaubt: false, alle: false, grund: null };
+}
+
+/**
+ * E-554: Darf diese Person die Seite „Back Office“ (/agent/backoffice, GET /agent/global/backoffice) öffnen?
+ * Die Leitung (Vertriebsleitung, Chef, Verwaltung) und wer in der Back-Office-Einstellung steht. Sonst 403 —
+ * daran blendet die Office-Leiste den Raum aus.
+ */
+export function globalBackofficeSeite(wer: GlobalOfficeWer): boolean {
+  const id = Number(wer.agentId);
+  if (!Number.isInteger(id) || id <= 0) return false;
+  return !!globalOfficeSiehtAlle(wer) || wer.backoffice === true;
+}
+
+/**
+ * E-554: Darf diese Person die offenen Angebote sehen und ein Kontakt-Ergebnis eintragen (/agent/global-angebote)?
+ * Der bestehende „Global“-Maßstab OHNE Back Office: die Leitung, wer Global-Aufträge führt, und wer in den
+ * Einstellungen als zuständige Person für FIAON Global steht. Schreiben in der Ansichts-Sitzung prüft die Route.
+ */
+export function globalAngeboteZugriff(wer: GlobalOfficeWer, lage: { fuehrtAuftraege: boolean; istEingestellt: boolean }): boolean {
+  const id = Number(wer.agentId);
+  if (!Number.isInteger(id) || id <= 0) return false;
+  return !!globalOfficeSiehtAlle(wer) || lage.fuehrtAuftraege === true || lage.istEingestellt === true;
 }
 
 // ── Fenster-Drossel ──────────────────────────────────────────────────────────

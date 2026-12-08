@@ -13,13 +13,13 @@ import { createContext, useContext, useEffect, useMemo, useRef, useState, type R
 import { Link, useLocation } from "wouter";
 import { LayoutDashboard, BookUser, Users, Phone, Megaphone, Wallet, Calculator, GraduationCap, ListChecks, Mail, Calendar, Inbox, Landmark, MoreHorizontal, Clock, Wrench, Handshake, Boxes, LogOut, Sparkles, ChevronLeft, ChevronRight, X, Menu, Compass, Building2, MessageCircle, ClipboardCheck } from "lucide-react";
 import { Einfuehrung } from "@/components/agent/Einfuehrung";
-import { globalZugriffLesen, globalZugriffMerken } from "./global-zugriff";
+import { globalZugriffLesen, globalZugriffMerken, backofficeZugriffLesen, backofficeZugriffMerken } from "./global-zugriff";
 import "@/styles/office.css";
 import { FiaonWortmarke } from "@/components/marke/FiaonWortmarke";
 
 export interface Raum { href: string; label: string; Icon: any; match: string[]; szene: string; gruppe: "arbeit" | "team" | "ich" | "mehr"; nurRolle?: string; nichtRolle?: string[]; badge?: string;
-  /** Der Raum erscheint nur, wenn der Server den Zugriff bestätigt hat (E-188: „global"). */
-  nurMitZugriff?: "global" }
+  /** Der Raum erscheint nur, wenn der Server den Zugriff bestätigt hat (E-188: „global", E-554: „backoffice"). */
+  nurMitZugriff?: "global" | "backoffice" }
 
 /** Das Zeichen des Copilot — selbst gezeichnet (AGENTS.md: keine neuen
  *  Bibliotheks-Icons), 1,5-px-Strich, currentColor, Bauform wie lucide. */
@@ -43,6 +43,17 @@ function GlobalZeichen({ size = 18, ...rest }: { size?: number } & Record<string
       <circle cx="12" cy="12" r="9" />
       <ellipse cx="12" cy="12" rx="3.8" ry="9" />
       <path d="M3.6 9h16.8M3.6 15h16.8" />
+    </svg>
+  );
+}
+
+/** Das Zeichen für das Back Office (E-554) — eine Mappe mit Haken. Selbst gezeichnet wie die anderen. */
+function BackofficeZeichen({ size = 18, ...rest }: { size?: number } & Record<string, unknown>) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor"
+         strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" {...rest}>
+      <path d="M3.5 7.5a2 2 0 0 1 2-2h4l2 2h7a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2z" />
+      <path d="M9 13.5l2 2 4-4" />
     </svg>
   );
 }
@@ -80,7 +91,11 @@ export const RAEUME: Raum[] = [
   // Etappen, Dokumentenraum, Pflichtenkalender. Steht direkt hinter „Firmen", weil aus dem
   // Firmengespräch der Auftrag wird. Sichtbar NUR mit Zugriff (siehe `globalZugriff` unten);
   // die Szene ist ein Standbild — hinter der Glasfläche bewegt sich nichts.
-  { href: "/agent/global", label: "Global", Icon: GlobalZeichen, match: ["/agent/global"], szene: "kundenbuch", gruppe: "arbeit", nurMitZugriff: "global" },
+  // E-554: „/agent/global-angebote“ (offene Angebote) gehört zum Raum Global — gleicher Kreis wie der Raum.
+  { href: "/agent/global", label: "Global", Icon: GlobalZeichen, match: ["/agent/global", "/agent/global-angebote"], szene: "kundenbuch", gruppe: "arbeit", nurMitZugriff: "global" },
+  // E-554 (08.12.2026): Back Office — alle laufenden Global-Aufträge mit Stationen und eigenen Aufgaben. Sichtbar für die
+  // Leitung und wer in der Einstellung „global_backoffice_agent_ids“ steht (Probe: GET /agent/global/backoffice).
+  { href: "/agent/backoffice", label: "Back Office", Icon: BackofficeZeichen, match: ["/agent/backoffice"], szene: "kundenbuch", gruppe: "arbeit", nurMitZugriff: "backoffice" },
   { href: "/agent/collections", label: "Collections", Icon: Landmark, match: ["/agent/collections", "/agent/inkasso"], szene: "kasse", gruppe: "arbeit" },
   // Der Schreibtisch-Teil: was hereinkommt und beantwortet werden will.
   // 24.08.2026: VORHER trug „Inbox" den Marken-Schlüssel /agent/mail-zentrale
@@ -330,11 +345,29 @@ export function OfficeShell({ children, agent, rolle, zaehler, onRefresh, logout
     return () => { an = false; };
   }, [istVertriebsleitung, agent.email]);
 
+  // E-554: derselbe Ablauf für den Raum „Back Office“ — eigene Probe, eigener Merker. Die Leitung sieht ihn ohne Abfrage.
+  const [backofficeZugriff, setBackofficeZugriff] = useState<boolean>(() => istVertriebsleitung || backofficeZugriffLesen(agent.email) === true);
+  useEffect(() => {
+    if (istVertriebsleitung) { setBackofficeZugriff(true); return; }
+    const gemerkt = backofficeZugriffLesen(agent.email);
+    if (gemerkt !== null) { setBackofficeZugriff(gemerkt); return; }
+    let an = true;
+    fetch("/api/fiaon/agent/global/backoffice", { credentials: "include" })
+      .then(async (r) => {
+        const json = await r.json().catch(() => null);
+        if (!an) return;
+        const ja = !!(r.ok && json?.ok);
+        backofficeZugriffMerken(agent.email, ja); setBackofficeZugriff(ja);
+      })
+      .catch(() => { if (an) setBackofficeZugriff(false); });
+    return () => { an = false; };
+  }, [istVertriebsleitung, agent.email]);
+
   const vorherigerOrt = useRef(location);
   useEffect(() => { if (vorherigerOrt.current === location) return; vorherigerOrt.current = location; setMenueOffen(false); setDunkel(false); setVoll(false); setTitel(null); }, [location]);
   useEffect(() => { const r = document.getElementById("root"); if (r) r.style.overflow = menueOffen ? "hidden" : ""; return () => { if (r) r.style.overflow = ""; }; }, [menueOffen]);
 
-  const sichtbar = RAEUME.filter((r) => (!r.nurRolle || r.nurRolle === rolle) && !(r.nichtRolle ?? []).includes(rolle) && (r.nurMitZugriff !== "global" || globalZugriff));
+  const sichtbar = RAEUME.filter((r) => (!r.nurRolle || r.nurRolle === rolle) && !(r.nichtRolle ?? []).includes(rolle) && (r.nurMitZugriff !== "global" || globalZugriff) && (r.nurMitZugriff !== "backoffice" || backofficeZugriff));
   const aktiv = useMemo(() => sichtbar.find((r) => r.match.some((m) => m === "/agent" ? location === "/agent" : location === m || location.startsWith(m + "/") || location.startsWith(m + "?"))) ?? sichtbar[0], [location, sichtbar]);
   const szene = aktiv?.szene ?? "schreibtisch";
   const initialen = String(agent.name || "?").split(/\s+/).map((t) => t[0]).join("").slice(0, 2).toUpperCase();

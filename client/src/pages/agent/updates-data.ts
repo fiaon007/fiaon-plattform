@@ -84,6 +84,32 @@ export interface AgentUpdate {
 // Neueste zuerst.
 export const AGENT_UPDATES: AgentUpdate[] = [
   {
+    // E-554 (08.12.2026): Back Office für FIAON Global + Ergebnis an offenen Angeboten.
+    id: "2026-12-08-e554-backoffice-angebote",
+    date: "2026-12-08",
+    category: "Neu",
+    important: true,
+    title: "FIAON Global: neuer Raum „Back Office“ und Ergebnis-Knopf an offenen Angeboten",
+    summary:
+      "Das Back Office sieht jetzt alle laufenden Global-Aufträge auf einer Seite: Stand der Stationen, nächster Schritt, eigene Aufgaben, "
+      + "Akte und Gründungs-Bestellung mit einem Klick. Und unter FIAON Global › „Offene Angebote“ trägst du nach jedem Anruf ein: "
+      + "erreicht, nicht erreicht, Rückruf vereinbart oder sonstiges.",
+    changes: [
+      "Neuer Raum „Back Office“ in der Leiste — für das Back Office und die Leitung. Filter „Wartet auf mich“ und „Alle“.",
+      "Je Auftrag: Firma, Kunde, bezahlt am, Stationen als Punkte, nächster Schritt, Frist, deine offenen Aufgaben.",
+      "Das Back Office kann in jeder Global-Akte Stationen, Gründung, Dokumente, Fristen, Notiz und Telefon pflegen. Etappe, Abschluss, Kapital und Stichtag bleiben bei der zuständigen Person und der Leitung.",
+      "Neue Liste „Offene Angebote“ mit Telefon, E-Mail, gültig bis und dem letzten Ergebnis. Das Ergebnis bleibt intern, der Kunde sieht es nie.",
+      "Gehört das Angebot zu einer Karte im Raum Firmen, zählt dein Ergebnis dort als Anruf — die Karte taucht nicht mehr als „nie angerufen“ auf.",
+    ],
+    howto: [
+      "Back Office: Leiste → „Back Office“ → oben „Wartet auf mich“ → je Zeile „Akte“ oder „Gründung bestellen“.",
+      "Angebote: Leiste → „Global“ → oben „Offene Angebote“ → anrufen → „Ergebnis eintragen“ → Ergebnis wählen, kurze Notiz → „Speichern“.",
+      "Bei „Rückruf vereinbart“ Tag und (wenn ausgemacht) Uhrzeit wählen. Bei „Sonstiges“ ist die Notiz Pflicht.",
+      "Ist die Karte ein Business-Lead, braucht „erreicht“ zwei, drei Sätze (mindestens 40 Zeichen) — wie im Cockpit.",
+    ],
+    link: { href: "/agent/global-angebote", label: "Offene Angebote öffnen" },
+  },
+  {
     // E-553 (08.12.2026): Honorarrechner schließt für alle selbst ab — jedes Angebot mit Prüfvorbehalt (E-540).
     id: "2026-12-08-honorarrechner-pruefvorbehalt",
     date: "2026-12-08",

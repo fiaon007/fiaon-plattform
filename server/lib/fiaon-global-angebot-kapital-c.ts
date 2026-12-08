@@ -44,6 +44,7 @@
 import { randomBytes, timingSafeEqual } from "node:crypto";
 import { kapitalRuhenLage } from "@shared/fiaon-global-angebot-kapital-ruhen";
 import { sqlPool } from "./db-pool";
+import { verlaufFuerChef } from "@shared/fiaon-global-backoffice";
 import { berlinToday } from "./fiaon-time";
 import { absoluteUrl } from "../fiaon-base-url";
 import { wrapFiaonDocument, htmlZuPdfMitFusszeile, docHash } from "./fiaon-html-pdf";
@@ -1709,7 +1710,7 @@ export function kapitalCListenEintrag(z: AngebotZeile, ext: { heute: string; auf
     },
     ...(pruef ? { pruefung: pruef.pruefung } : {}),
     ...(anf ? { anfrage: anf.anfrage } : {}),
-    verlauf: json<any[]>(z.verlauf, []).slice(-12),
+    verlauf: verlaufFuerChef(json<any[]>(z.verlauf, [])), // E-554: Kontakt-Ergebnisse verdrängen keine Vertragsereignisse
     aufrufe: ext.aufrufe ?? null,
     startgespraech: null,
     zurueckgezogenAm: z.zurueckgezogen_am ? new Date(z.zurueckgezogen_am).toISOString() : null, zurueckgezogenGrund: z.zurueckgezogen_grund ?? null,

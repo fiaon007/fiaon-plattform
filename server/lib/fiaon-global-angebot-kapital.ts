@@ -15,6 +15,7 @@
 // ═══════════════════════════════════════════════════════════════════════════
 import { randomBytes } from "node:crypto";
 import { sqlPool } from "./db-pool";
+import { verlaufFuerChef } from "@shared/fiaon-global-backoffice";
 import { berlinToday } from "./fiaon-time";
 import { absoluteUrl } from "../fiaon-base-url";
 import { wrapFiaonDocument, htmlZuPdfMitFusszeile, docHash } from "./fiaon-html-pdf";
@@ -801,7 +802,7 @@ export function kapitalListenEintrag(z: AngebotZeile, ext: { heute: string; aufr
     ruhen: kapitalRuhenLage({ fassungC: false, ruhenErweitert: false, datenVomKunden: false, status: String(z.status),
       fristBeginn: isoTag(z.frist_beginn), fristEnde: isoTag(z.frist_ende), hemmungTage: Number(z.frist_hemmung_tage || 0),
       garantieErfuellt: !!z.garantie_erfuellt_am, erstattung: !!z.erstattung_ausgeloest_am, verlauf: json<any[]>(z.verlauf, []) }),
-    verlauf: json<any[]>(z.verlauf, []).slice(-12),
+    verlauf: verlaufFuerChef(json<any[]>(z.verlauf, [])), // E-554: Kontakt-Ergebnisse verdrängen keine Vertragsereignisse
     aufrufe: ext.aufrufe ?? null,
     startgespraech: null,
     zurueckgezogenAm: z.zurueckgezogen_am ? new Date(z.zurueckgezogen_am).toISOString() : null, zurueckgezogenGrund: z.zurueckgezogen_grund ?? null,

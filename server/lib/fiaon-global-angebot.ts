@@ -47,6 +47,7 @@
 // ═══════════════════════════════════════════════════════════════════════════
 import { createHmac, timingSafeEqual, randomBytes } from "node:crypto";
 import { sqlPool } from "./db-pool";
+import { verlaufFuerChef } from "@shared/fiaon-global-backoffice";
 import { berlinToday } from "./fiaon-time";
 import { geburtsdatumFuerSpeicher } from "../../shared/fiaon-geburtsdatum";
 import { absoluteUrl } from "../fiaon-base-url";
@@ -1982,7 +1983,7 @@ export async function angebotListe(opts: { betrachterAgentId?: number | null } =
         hemmung: fristEnde && !z.garantie_erfuellt_am && !z.erstattung_ausgeloest_am ? null : "Nur während die Frist läuft.",
         aendern: String(z.status) === "offen" ? null : "Nur solange das Angebot offen ist.",
       },
-      verlauf: json<any[]>(z.verlauf, []).slice(-12),
+      verlauf: verlaufFuerChef(json<any[]>(z.verlauf, [])), // E-554: Kontakt-Ergebnisse verdrängen keine Vertragsereignisse
       aufrufe: aufrufe ? aufrufe.get(Number(z.id)) ?? null : null,
       startgespraech: (() => {
         const sg = sgStaende.get(Number(z.id));

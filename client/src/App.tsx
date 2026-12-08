@@ -227,6 +227,9 @@ const AgentFirmenPage = lazy(() => import("@/pages/agent/firmen"));
 // das Werkzeug der zuständigen Person. Zugriff entscheidet der Server (403 für alle anderen).
 const AgentGlobalPage = lazy(() => import("@/pages/agent/global"));
 const AgentGlobalAktePage = lazy(() => import("@/pages/agent/global-akte"));
+// E-554 (08.12.2026): Back Office (alle laufenden Global-Aufträge) und offene Angebote mit Kontakt-Ergebnis.
+const AgentBackofficePage = lazy(() => import("@/pages/agent/backoffice"));
+const AgentGlobalAngebotePage = lazy(() => import("@/pages/agent/global-angebote"));
 const SitePresse = lazy(() => import("@/pages/site/presse"));
 const SiteDatenraum = lazy(() => import("@/pages/site/datenraum"));
 // E-489 (09.11.2026): der Datenraum für Investoren — Einladungscode, Vereinbarung unterzeichnen, Unterlagen je Projekt.
@@ -768,6 +771,8 @@ function Router() {
           verloren geht. */}
       <Route path="/agent/kunden" component={AgentPipelinePage} />
       <Route path="/agent/firmen" component={AgentFirmenPage} />
+      <Route path="/agent/backoffice" component={AgentBackofficePage} />
+      <Route path="/agent/global-angebote" component={AgentGlobalAngebotePage} />
       <Route path="/agent/global" component={AgentGlobalPage} />
       <Route path="/agent/global/:ref" component={AgentGlobalAktePage} />
       <Route path="/agent/pipeline" component={AgentPipelinePage} />

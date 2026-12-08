@@ -2011,6 +2011,67 @@ export const RUNDGANG_GLOBAL: RundgangSchritt[] = [
       + "zu stellen; sie verlängert sich nicht von selbst.",
     tipp: "Ohne Marke hat der Kunde sie nicht gebucht. Schreibt er, dass er sie dazunehmen möchte, gib es an die Leitung.",
   },
+  {
+    // E-554 (08.12.2026) mitgezogen.
+    ziel: ".gl-angebote-link",
+    titel: "Offene Angebote.",
+    text: "Der Knopf oben führt zu allen Kunden mit offenem Angebot, aber noch ohne Auftrag. Dort trägst du nach jedem Anruf ein: "
+      + "erreicht, nicht erreicht, Rückruf vereinbart oder sonstiges.",
+  },
+];
+
+// ── /agent/backoffice (E-554, 08.12.2026) — das Back Office für FIAON Global ──
+export const RUNDGANG_BACKOFFICE: RundgangSchritt[] = [
+  {
+    titel: "Hier hältst du alle laufenden Global-Aufträge zusammen.",
+    text: "Jeder Kunde, der bezahlt hat, steht hier mit seinem Stand. Du bestellst beim Gründungspartner (Gründung, Post, "
+      + "Agent-Wechsel, Löschung), richtest die US-Telefonnummer ein und pflegst das Kundenportal: Stationen und Dokumente. "
+      + "Diese Seite sehen das Back Office und die Leitung.",
+    tipp: "Beträge und Kontaktdaten stehen bewusst nicht hier, sondern in der Akte. Hier geht es nur um den nächsten Handgriff.",
+  },
+  {
+    ziel: ".bo-filterleiste",
+    titel: "„Wartet auf mich“ ist dein Startpunkt.",
+    text: "Hier steht ein Auftrag, wenn du eine offene Aufgabe dazu hast oder wenn eine Back-Office-Station offen oder in Arbeit ist: "
+      + "Name, Gründung eingereicht, eingetragen, Registered Agent, US-Adresse und Telefon, EIN, Löschung einer früheren Gesellschaft. "
+      + "„Beantragt“ zählt nicht — da wartet die Behörde. „Alle“ zeigt jeden laufenden Auftrag.",
+  },
+  {
+    ziel: ".bo-tafel",
+    titel: "Eine Zeile je Auftrag.",
+    text: "Links Firma, Kunde und Zahltag. In der Mitte die Stationen als Punkte: grün erledigt, lila beantragt, blau in Arbeit, gelb "
+      + "umrandet eine offene Station für dich. Fahr mit der Maus darüber, dann steht der Name da. Rechts der nächste Schritt, die "
+      + "nächste Frist und deine Aufgaben.",
+    tipp: "Fang oben an. Die Liste stellt zuerst, was auf dich wartet, dann den Auftrag, der am längsten bezahlt ist.",
+  },
+  {
+    titel: "Zwei Knöpfe je Zeile.",
+    text: "„Akte“ öffnet den Auftrag: Stationen setzen, Dokumente in den Tresor legen, Fristen, Notiz, Telefon. „Gründung bestellen“ "
+      + "öffnet die Bestell-Anleitung mit jedem Wert zum Kopieren. Fertig ist die Bestellung mit der Bestellnummer — dann steht "
+      + "„Gründung eingereicht“, und der Kunde sieht es im Portal.",
+    tipp: "Etappe, Abschluss, Kapital und Stichtag bleiben bei der zuständigen Person und der Leitung. Brauchst du dort etwas, sag kurz Bescheid.",
+  },
+];
+
+// ── /agent/global-angebote (E-554, 08.12.2026) — offene Angebote mit Kontakt-Ergebnis ──
+export const RUNDGANG_GLOBAL_ANGEBOTE: RundgangSchritt[] = [
+  {
+    titel: "Wer ein Angebot hat, aber noch keinen Auftrag.",
+    text: "Hier steht jedes offene Angebot: Name, Firma, Telefon, E-Mail und bis wann es gilt. Ruf an und trag danach ein, wie es lief. "
+      + "Das Ergebnis bleibt intern — der Kunde sieht es nie.",
+  },
+  {
+    ziel: ".bo-tafel",
+    titel: "Ergebnis in drei Klicks.",
+    text: "„Ergebnis eintragen“, dann erreicht, nicht erreicht, Rückruf vereinbart (mit Tag und Uhrzeit) oder sonstiges. Dazu eine kurze "
+      + "Notiz. Unter „Zuletzt“ sieht das ganze Team, was beim letzten Anruf war — so ruft niemand doppelt an.",
+    tipp: "Bei „Sonstiges“ ist die Notiz Pflicht. Schreib, was war — z. B. „will erst mit seinem Steuerberater sprechen“.",
+  },
+  {
+    titel: "Mit der Cockpit-Karte verbunden.",
+    text: "Gehört das Angebot zu einer Karte im Raum Firmen, landet dein Ergebnis auch dort — als Anruf, genau wie mit dem Knopf im Cockpit. "
+      + "Bei einem Business-Lead braucht „erreicht“ dann zwei, drei Sätze (mindestens 40 Zeichen). Fehlt etwas, sagt dir die Seite es am Feld.",
+  },
 ];
 
 // ── /agent/global/:ref (17.09.2026, E-188) — die Akte eines Global-Auftrags ──
@@ -3761,6 +3822,9 @@ export const RUNDGAENGE: Record<string, { titel: string; schritte: RundgangSchri
   leadMotor:   { titel: "Lead-Motor", schritte: RUNDGANG_LEAD_MOTOR },
   whatsapp:    { titel: "WhatsApp", schritte: RUNDGANG_WHATSAPP },
   global:      { titel: "FIAON Global", schritte: RUNDGANG_GLOBAL },
+  // E-554 (08.12.2026): Back Office und offene Angebote.
+  backoffice:  { titel: "Back Office", schritte: RUNDGANG_BACKOFFICE },
+  globalAngebote: { titel: "Offene Angebote", schritte: RUNDGANG_GLOBAL_ANGEBOTE },
   globalAkte:  { titel: "Global-Akte",  schritte: RUNDGANG_GLOBAL_AKTE },
   appVorgang: { titel: "Vorgang", schritte: RUNDGANG_APP_VORGANG },
   firmen:      { titel: "Firmenkunden", schritte: RUNDGANG_FIRMEN },

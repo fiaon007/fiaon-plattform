@@ -23,3 +23,17 @@ export function globalZugriffLesen(email: string | undefined | null): boolean | 
 export function globalZugriffMerken(email: string | undefined | null, ja: boolean): void {
   try { window.sessionStorage.setItem(MERKER, JSON.stringify({ email: String(email || ""), ja, am: Date.now() })); } catch { /* ohne Merker fragt die Leiste eben erneut */ }
 }
+
+// ── E-554 (08.12.2026): derselbe Merker für den Raum „Back Office“ (/agent/backoffice) ──
+// Eigener Schlüssel: Wer den Raum „Global“ sieht, sieht nicht automatisch das Back Office — und umgekehrt.
+const MERKER_BO = "fiaon_backoffice_zugriff";
+export function backofficeZugriffLesen(email: string | undefined | null): boolean | null {
+  try {
+    const roh = JSON.parse(window.sessionStorage.getItem(MERKER_BO) || "null");
+    if (!roh || roh.email !== String(email || "") || Date.now() - Number(roh.am) > MERKER_MS) return null;
+    return roh.ja === true;
+  } catch { return null; }
+}
+export function backofficeZugriffMerken(email: string | undefined | null, ja: boolean): void {
+  try { window.sessionStorage.setItem(MERKER_BO, JSON.stringify({ email: String(email || ""), ja, am: Date.now() })); } catch { /* ohne Merker fragt die Leiste eben erneut */ }
+}

@@ -14,7 +14,9 @@
 //   · /agent/global/… — das Office, hinter requireAgent. An einen Auftrag darf
 //     die ZUSTÄNDIGE Person, die Vertriebsleitung und wer zusätzlich als Chef
 //     (E-053/E-155) oder Verwaltung ausgewiesen ist; alle anderen bekommen 403 —
-//     auch lesend (globalOfficeZugriff in fiaon-global-bereich-regeln.ts). Die
+//     auch lesend (globalOfficeZugriff in fiaon-global-bereich-regeln.ts). Seit E-554 (08.12.2026) auch das
+//     Back Office (Einstellung global_backoffice_agent_ids) — in fremden Akten nur die Aktionen in
+//     BACKOFFICE_AKTIONEN (Stationen, Gründung, Dokumente, Fristen, Notiz, Telefon). Die
 //     Ansichts-Sitzung eines Vorgesetzten schreibt nie (nurLesenWand in routes.ts;
 //     hier zusätzlich geprüft, wie in fiaon-app-antraege.ts).
 //
@@ -43,8 +45,10 @@ import {
   globalZugangSenden, globalAbschliessen, globalBereichRaumLage, type BereichAgent, type DateiEin,
 } from "../lib/fiaon-global-bereich";
 import {
-  GLOBAL_DATEI_MAX_BYTES, fensterDrossel, globalDateinameKopf, globalMimeAuslieferbar, globalOfficeRaumZugriff, globalOfficeSiehtAlle, globalOfficeZugriff,
+  GLOBAL_DATEI_MAX_BYTES, fensterDrossel, globalDateinameKopf, globalMimeAuslieferbar, globalOfficeRaumZugriff, globalOfficeAktenAlle, globalOfficeZugriff,
+  globalOfficeSiehtAlle, globalBackofficeSeite, globalAngeboteZugriff, type GlobalOfficeWer,
 } from "../lib/fiaon-global-bereich-regeln";
+import { istBackoffice } from "../lib/fiaon-global-backoffice";
 
 const router = Router();
 
@@ -606,25 +610,35 @@ router.post("/global/zugang", (req: Request, res: Response) => {
  * Verwaltungs-Code ohne Mitarbeiter-Anmeldung durch; die Leitung ohne Office-Konto arbeitet über
  * /chef/s/global-auftraege. In einer ANSICHTS-Sitzung („mit den Augen eines Mitarbeiters") zählen die
  * Ausweise des Betrachters nicht: Er soll sehen, was der Mitarbeiter sieht — nicht mehr.
+ * E-554: Back Office hängt an der Person (Einstellung), nicht am Browser — es gilt deshalb auch in der Ansicht.
  */
-function wer(req: AgentRequest) {
+async function wer(req: AgentRequest): Promise<GlobalOfficeWer> {
   const ansicht = !!req.agent?.ansicht;
-  return { agentId: req.agent?.id, rolle: req.agent?.rolle, chef: !ansicht && !!readChef(req), adminCode: !ansicht && hasAdminCode(req) };
+  return {
+    agentId: req.agent?.id, rolle: req.agent?.rolle, chef: !ansicht && !!readChef(req), adminCode: !ansicht && hasAdminCode(req),
+    backoffice: await istBackoffice(req.agent?.id).catch(() => false),
+  };
 }
 
 /**
  * Zugriff auf EINEN Auftrag. Wer nicht alle sehen darf, bekommt für fremde und für unbekannte
  * Nummern dieselbe Antwort (403) — eine Antragsnummer lässt sich so nicht erfragen.
+ * `aktion` (E-554): der Name der Handlung — entscheidet nur beim Back Office (BACKOFFICE_AKTIONEN).
  */
-async function office(req: AgentRequest, res: Response, schreibt: boolean): Promise<{ ref: string; agent: BereichAgent } | null> {
+async function office(req: AgentRequest, res: Response, schreibt: boolean, aktion: string): Promise<{ ref: string; agent: BereichAgent } | null> {
   const ref = String(req.params.ref || "").trim();
-  const person = wer(req);
+  const person = await wer(req);
   const zustaendig = ref ? await globalBereichZustaendig(ref) : undefined;
-  const urteil = globalOfficeZugriff(person, zustaendig ?? null);
+  const urteil = globalOfficeZugriff(person, zustaendig ?? null, aktion);
   // E-520 (17.11.2026): Wer den offenen Auftrag „Gründung bestellen“ zu dieser Akte hat, darf hinein — sonst könnte er nicht bestellen.
   const gruendung = !urteil.erlaubt && !!req.agent?.id && !!ref
     && await import("../lib/fiaon-global-gruendung-auftrag").then((g) => g.gruendungDarf(req.agent!.id, ref)).catch(() => false);
-  if (!urteil.erlaubt && !gruendung) { res.status(403).json({ ok: false, error: "Diesen Auftrag führt jemand anderes. Zugriff haben die zuständige Person und die Leitung." }); return null; }
+  if (!urteil.erlaubt && !gruendung) {
+    res.status(403).json({ ok: false, error: urteil.grund === "backoffice"
+      ? "Das macht die zuständige Person oder die Leitung — im Back Office geht es hier nicht."
+      : "Diesen Auftrag führt jemand anderes. Zugriff haben die zuständige Person und die Leitung." });
+    return null;
+  }
   if (zustaendig === undefined) { res.status(404).json({ ok: false, error: "Diesen Auftrag gibt es nicht." }); return null; }
   if (schreibt && req.agent?.ansicht) { res.status(403).json({ ok: false, error: "In der Ansicht lässt sich nichts ändern." }); return null; }
   return { ref, agent: { id: req.agent!.id, name: req.agent!.name } };
@@ -634,7 +648,7 @@ async function office(req: AgentRequest, res: Response, schreibt: boolean): Prom
 function aktion(name: string, tun: (ref: string, body: any, agent: BereichAgent, req: AgentRequest) => Promise<{ ok: true; [k: string]: unknown } | { ok: false; status: number; error: string }>) {
   return async (req: AgentRequest, res: Response) => {
     try {
-      const z = await office(req, res, true);
+      const z = await office(req, res, true, name);
       if (!z) return;
       const erg = await tun(z.ref, req.body ?? {}, z.agent, req);
       if (!erg.ok) return res.status(erg.status).json({ ok: false, error: erg.error });
@@ -650,8 +664,9 @@ function aktion(name: string, tun: (ref: string, body: any, agent: BereichAgent,
 // Eine leere Liste mit 200 bekäme jeder Mitarbeiter — dann sähen alle den Raum (globalOfficeRaumZugriff).
 router.get("/agent/global/auftraege", requireAgent, async (req: AgentRequest, res: Response) => {
   try {
-    const person = wer(req);
-    const siehtAlle = !!globalOfficeSiehtAlle(person);
+    const person = await wer(req);
+    // E-554: Leitung UND Back Office sehen alle Aufträge — ohne die Raum-Abfrage.
+    const siehtAlle = !!globalOfficeAktenAlle(person);
     const urteil = globalOfficeRaumZugriff(person, siehtAlle ? { fuehrtAuftraege: false, istEingestellt: false } : await globalBereichRaumLage(req.agent!.id));
     // E-520: offene Aufträge „Gründung bestellen“ öffnen den Raum — mit genau diesen Akten (zusätzlich zu den eigenen).
     const gruendungRefs = urteil.alle ? [] : await import("../lib/fiaon-global-gruendung-auftrag").then((g) => g.gruendungRefsVon(req.agent!.id)).catch(() => [] as string[]);
@@ -670,9 +685,59 @@ router.get("/agent/global/auftraege", requireAgent, async (req: AgentRequest, re
   }
 });
 
+// ── E-554 (08.12.2026): BACK OFFICE UND OFFENE ANGEBOTE ──────────────────────────────────────────────────────
+// (A) Die Seite „Back Office“: alle laufenden Aufträge mit Stationen, nächstem Schritt und eigenen Aufgaben. Für die
+//     Leitung und wer in der Einstellung global_backoffice_agent_ids steht — sonst 403 (daran blendet die Leiste den
+//     Raum aus). Keine Beträge, keine Kontaktdaten des Kunden.
+router.get("/agent/global/backoffice", requireAgent, async (req: AgentRequest, res: Response) => {
+  try {
+    const person = await wer(req);
+    if (!globalBackofficeSeite(person)) return res.status(403).json({ ok: false, error: "Diese Seite gehört dem Back Office und der Leitung." });
+    const { backofficeListe } = await import("../lib/fiaon-global-backoffice");
+    res.setHeader("Cache-Control", "private, no-store");
+    res.json({ ok: true, zeilen: await backofficeListe(req.agent!.id) });
+  } catch (err) {
+    console.error("[GLOBAL-BEREICH] backoffice:", err);
+    res.status(500).json({ ok: false, error: "Serverfehler" });
+  }
+});
+
+// (B) Offene Angebote mit Kontakt und letztem Ergebnis — für die Leitung und die Global-Rolle (wer Aufträge führt oder als
+//     zuständige Person eingestellt ist). Das Back Office allein reicht hier nicht.
+async function angeboteDarf(req: AgentRequest): Promise<boolean> {
+  const person = await wer(req);
+  if (globalOfficeSiehtAlle(person)) return true;
+  return globalAngeboteZugriff(person, await globalBereichRaumLage(req.agent!.id));
+}
+router.get("/agent/global/angebote", requireAgent, async (req: AgentRequest, res: Response) => {
+  try {
+    if (!(await angeboteDarf(req))) return res.status(403).json({ ok: false, error: "Die offenen Angebote sieht, wer FIAON Global führt, und die Leitung." });
+    const { angeboteOffen } = await import("../lib/fiaon-global-backoffice");
+    res.setHeader("Cache-Control", "private, no-store");
+    res.json({ ok: true, zeilen: await angeboteOffen() });
+  } catch (err) {
+    console.error("[GLOBAL-BEREICH] angebote:", err);
+    res.status(500).json({ ok: false, error: "Serverfehler" });
+  }
+});
+router.post("/agent/global/angebote/:id/kontakt", requireAgent, async (req: AgentRequest, res: Response) => {
+  try {
+    if (!(await angeboteDarf(req))) return res.status(403).json({ ok: false, error: "Die offenen Angebote sieht, wer FIAON Global führt, und die Leitung." });
+    if (req.agent?.ansicht) return res.status(403).json({ ok: false, error: "In der Ansicht lässt sich nichts ändern." });
+    const { angebotKontaktSpeichern } = await import("../lib/fiaon-global-backoffice");
+    const b = req.body ?? {};
+    const erg = await angebotKontaktSpeichern(Number(req.params.id), { ergebnis: b.ergebnis, notiz: b.notiz, tag: b.tag, zeit: b.zeit }, { id: req.agent!.id, name: req.agent!.name });
+    if (!erg.ok) return res.status(erg.status).json({ ok: false, error: erg.error, ...(erg.feld ? { feld: erg.feld } : {}) });
+    res.json(erg);
+  } catch (err) {
+    console.error("[GLOBAL-BEREICH] angebot kontakt:", err);
+    res.status(500).json({ ok: false, error: "Serverfehler" });
+  }
+});
+
 router.get("/agent/global/auftraege/:ref", requireAgent, async (req: AgentRequest, res: Response) => {
   try {
-    const z = await office(req, res, false);
+    const z = await office(req, res, false, "lesen");
     if (!z) return;
     const auftrag = await globalBereichOfficeSicht(z.ref);
     if (!auftrag) return res.status(404).json({ ok: false, error: "Diesen Auftrag gibt es nicht." });
@@ -693,7 +758,7 @@ router.delete("/agent/global/auftraege/:ref/frist/:id", requireAgent, aktion("fr
 // ── Stationen-Editor (22.10.2026): dieselben Wege wie im Chefbüro (fiaon-global-mandat.ts) — Status, Werte, Karten ──
 router.get("/agent/global/auftraege/:ref/stationen", requireAgent, async (req: AgentRequest, res: Response) => {
   try {
-    const z = await office(req, res, false);
+    const z = await office(req, res, false, "stationen");
     if (!z) return;
     const { globalStationenSicht } = await import("../lib/fiaon-global-mandat");
     const sicht = await globalStationenSicht(z.ref);
@@ -707,7 +772,7 @@ router.get("/agent/global/auftraege/:ref/stationen", requireAgent, async (req: A
 });
 router.post("/agent/global/auftraege/:ref/station", requireAgent, async (req: AgentRequest, res: Response) => {
   try {
-    const z = await office(req, res, true);
+    const z = await office(req, res, true, "station");
     if (!z) return;
     const { globalStationSpeichern } = await import("../lib/fiaon-global-mandat");
     const erg = await globalStationSpeichern(z.ref, req.body ?? {}, z.agent);
@@ -721,7 +786,7 @@ router.post("/agent/global/auftraege/:ref/station", requireAgent, async (req: Ag
 // ── E-520 (17.11.2026): Reiter „Gründung bestellen“ — die Bestell-Anleitung mit Werten und der Beleg (Bestellnummer) ──
 router.get("/agent/global/auftraege/:ref/gruendung", requireAgent, async (req: AgentRequest, res: Response) => {
   try {
-    const z = await office(req, res, false);
+    const z = await office(req, res, false, "gruendung");
     if (!z) return;
     const { gruendungSicht } = await import("../lib/fiaon-global-gruendung-auftrag");
     const sicht = await gruendungSicht(z.ref);
@@ -743,7 +808,7 @@ router.post("/agent/global/auftraege/:ref/gruendung/haken", requireAgent, aktion
 
 router.post("/agent/global/auftraege/:ref/itin", requireAgent, async (req: AgentRequest, res: Response) => {
   try {
-    const z = await office(req, res, false);
+    const z = await office(req, res, false, "itin");
     if (!z) return;
     const { globalItinKlartext } = await import("../lib/fiaon-global-mandat");
     res.setHeader("Cache-Control", "private, no-store");
@@ -758,7 +823,7 @@ router.post("/agent/global/auftraege/:ref/itin", requireAgent, async (req: Agent
 // E-553: die Kontonummer im Klartext für den Editor — dieselbe Wand wie /itin; der Verlauf vermerkt intern, wer sie ansah.
 router.post("/agent/global/auftraege/:ref/kontonummer", requireAgent, async (req: AgentRequest, res: Response) => {
   try {
-    const z = await office(req, res, false);
+    const z = await office(req, res, false, "kontonummer");
     if (!z) return;
     const { globalKontoNummerKlartext } = await import("../lib/fiaon-global-mandat");
     res.setHeader("Cache-Control", "private, no-store");
@@ -773,7 +838,7 @@ router.post("/agent/global/auftraege/:ref/kontonummer", requireAgent, async (req
 // Die vollständige Akte als ZIP — für die zuständige Person und die Leitung (dieselbe Wand wie die Akte).
 router.get("/agent/global/auftraege/:ref/akte.zip", requireAgent, async (req: AgentRequest, res: Response) => {
   try {
-    const z = await office(req, res, false);
+    const z = await office(req, res, false, "akte.zip");
     if (!z) return;
     const { globalAkteZip } = await import("../lib/fiaon-global-akte-komplett");
     await globalAkteZip(z.ref, "team", res, { name: z.agent.name, agentId: z.agent.id });
@@ -785,7 +850,7 @@ router.get("/agent/global/auftraege/:ref/akte.zip", requireAgent, async (req: Ag
 // Den von Hand unterschriebenen Scan im Namen des Kunden hochladen (nur PDF).
 router.post("/agent/global/auftraege/:ref/dokument/:id/scan", requireAgent, async (req: AgentRequest, res: Response, next: NextFunction) => {
   try {
-    const z = await office(req, res, true);
+    const z = await office(req, res, true, "scan");
     if (!z) return;
     (req as any).globalOffice = z;
     next();
@@ -815,7 +880,7 @@ router.post("/agent/global/auftraege/:ref/stichtag", requireAgent, aktion("stich
 router.post("/agent/global/auftraege/:ref/dokument", requireAgent, async (req: AgentRequest, res: Response, next: NextFunction) => {
   // Erst der Zugriff, dann der Körper.
   try {
-    const z = await office(req, res, true);
+    const z = await office(req, res, true, "dokument");
     if (!z) return;
     (req as any).globalOffice = z;
     next();
@@ -849,7 +914,7 @@ router.post("/agent/global/auftraege/:ref/dokument", requireAgent, async (req: A
 
 router.get("/agent/global/auftraege/:ref/dokument/:id", requireAgent, async (req: AgentRequest, res: Response) => {
   try {
-    const z = await office(req, res, false);
+    const z = await office(req, res, false, "dokument lesen");
     if (!z) return;
     const d = await globalDokumentLesen(z.ref, req.params.id, "office");
     if (!d) return res.status(404).json({ ok: false, error: "Dieses Dokument gibt es nicht (mehr)." });
@@ -865,7 +930,7 @@ router.delete("/agent/global/auftraege/:ref/dokument/:id", requireAgent, aktion(
 // Vertrag und Rechnung für das Office — die Adressen stehen in GET /agent/global/auftraege/:ref.
 router.get("/agent/global/auftraege/:ref/vertrag.pdf", requireAgent, async (req: AgentRequest, res: Response) => {
   try {
-    const z = await office(req, res, false);
+    const z = await office(req, res, false, "vertrag.pdf");
     if (!z) return;
     const pdf = await globalVertragPdfLesen(z.ref);
     if (!pdf) return res.status(404).json({ ok: false, error: "Zu diesem Auftrag liegt kein unterschriebener Vertrag vor." });
@@ -877,7 +942,7 @@ router.get("/agent/global/auftraege/:ref/vertrag.pdf", requireAgent, async (req:
 });
 router.get("/agent/global/auftraege/:ref/rechnung.pdf", requireAgent, async (req: AgentRequest, res: Response) => {
   try {
-    const z = await office(req, res, false);
+    const z = await office(req, res, false, "rechnung.pdf");
     if (!z) return;
     const r = await globalRechnungPdf(z.ref);
     if (!r) return res.status(404).json({ ok: false, error: "Zu diesem Auftrag liegt keine Rechnung vor." });

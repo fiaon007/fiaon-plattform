@@ -178,8 +178,9 @@ export default function ChefGlobalKunden() {
                       {daten.angebote.map((a) => (
                         <div key={a.id} className="cgn-angebot">
                           <span className="cgn-auge">{ANGEBOT_ART[a.art] ?? "Angebot"}</span>
-                          {/* E-540: ein unterschriebener Auftrag in Prüfung springt direkt zu seinem Block (Annehmen/Ablehnen). */}
-                          <a href={a.status === "eingereicht" ? `/chef/s/global-auftraege?reiter=angebote&angebot=${encodeURIComponent(a.angebotRef)}` : "/chef/s/global-auftraege?reiter=angebote"}>{a.firma && a.firma !== a.kunde ? `${a.kunde} · ${a.firma}` : a.kunde}</a>
+                          {/* E-540: ein unterschriebener Auftrag in Prüfung springt direkt zu seinem Block (Annehmen/Ablehnen).
+                              E-554: jetzt JEDES Angebot (auch offen/angenommen) — vorher landete der Klick oben in der Liste, und es sah aus, als gäbe es keine Infos. */}
+                          <a href={`/chef/s/global-auftraege?reiter=angebote&angebot=${encodeURIComponent(a.angebotRef)}`}>{a.firma && a.firma !== a.kunde ? `${a.kunde} · ${a.firma}` : a.kunde}</a>
                           <small>{a.status === "angenommen" ? `angenommen ${a.angenommenAm ? datum(a.angenommenAm) : ""}` : a.status === "eingereicht" ? "unterschrieben · bitte prüfen" : `offen · gültig bis ${datum(a.gueltigBis)}`}{a.art === "begleit" && a.status === "angenommen" ? " · noch ohne Akte" : ""}</small>
                           {a.art === "begleit" && a.status === "angenommen" && (
                             <button type="button" className="cgn-knopf klein haupt" style={{ alignSelf: "flex-start", marginTop: 4 }} disabled={akteLaeuft === a.id} data-cgn="begleit-akte-anlegen" onClick={() => void akteAnlegen(a.id)}>

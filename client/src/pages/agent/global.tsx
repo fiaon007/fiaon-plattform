@@ -79,6 +79,15 @@ function ListeInnen() {
   }, [agent?.email]);
   useEffect(() => { void laden(); }, [laden]);
 
+  // E-554: Link „Offene Angebote (n)“ — nur, wenn der Server die Liste freigibt (Leitung und Global-Rolle; 403 sonst).
+  const [angeboteZahl, setAngeboteZahl] = useState<number | null>(null);
+  useEffect(() => {
+    if (zustand !== "ok") return;
+    let an = true;
+    api("/agent/global/angebote").then((r) => { if (an) setAngeboteZahl(r.ok && Array.isArray(r.json?.zeilen) ? r.json.zeilen.length : null); }).catch(() => {});
+    return () => { an = false; };
+  }, [zustand]);
+
   const heute = useMemo(() => berlinTag(), []);
   const zahlen = useMemo(() => kopfZahlen(zeilen, heute), [zeilen, heute]);
   const sichtbar = useMemo(() => sortiere(filtere(zeilen, filter, suche)), [zeilen, filter, suche]);
@@ -94,6 +103,7 @@ function ListeInnen() {
         <span className="pi-pille">FIAON Global · Aufträge</span>
         <h1>Die US-Struktur. <span className="pi-verlauf">Auftrag für Auftrag.</span></h1>
         <p>Jeder unterschriebene Auftrag mit Stand, nächstem Schritt, fehlenden Unterlagen und der nächsten Frist. Oben steht, was heute Arbeit braucht — ein Klick öffnet die Akte.</p>
+        {angeboteZahl !== null && <Link href="/agent/global-angebote" className="pi-knopf still klein gl-angebote-link" style={{ justifySelf: "start" }}>Offene Angebote ({angeboteZahl})</Link>}
       </header>
 
       {zustand === "laedt" && (

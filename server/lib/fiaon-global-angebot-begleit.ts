@@ -25,6 +25,7 @@
 // ═══════════════════════════════════════════════════════════════════════════
 import { randomBytes } from "node:crypto";
 import { sqlPool } from "./db-pool";
+import { verlaufFuerChef } from "@shared/fiaon-global-backoffice";
 import { berlinToday } from "./fiaon-time";
 import { absoluteUrl } from "../fiaon-base-url";
 import { wrapFiaonDocument, htmlZuPdfMitFusszeile, docHash } from "./fiaon-html-pdf";
@@ -397,7 +398,7 @@ export function begleitListenEintrag(z: AngebotZeile, ext: { heute: string; aufr
     },
     auftragRef: null, officeLink: null, teile: [],
     knoepfe: { meilenstein: "Begleitvertrag: keine Teile", erstattung: "Begleitvertrag: keine Erstattung", garantie: "Begleitvertrag: keine Garantie", hemmung: "Begleitvertrag: keine Frist", aendern: String(z.status) === "offen" ? "Begleitvertrag: Ändern per Skript (scripts/angebot-begleit-anlegen.ts --aendern)" : "Nur solange das Angebot offen ist." },
-    verlauf: json<any[]>(z.verlauf, []).slice(-12),
+    verlauf: verlaufFuerChef(json<any[]>(z.verlauf, [])), // E-554: Kontakt-Ergebnisse verdrängen keine Vertragsereignisse
     aufrufe: ext.aufrufe ?? null,
     startgespraech: null,
     zurueckgezogenAm: z.zurueckgezogen_am ? new Date(z.zurueckgezogen_am).toISOString() : null, zurueckgezogenGrund: z.zurueckgezogen_grund ?? null,

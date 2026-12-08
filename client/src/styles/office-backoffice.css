@@ -1,0 +1,53 @@
+/* ═══════════════════════════════════════════════════════════════════════════
+   E-554 (08.12.2026): /agent/backoffice und /agent/global-angebote. Präfix .bo-
+   Rahmen, Kopf, Glas, Chips und Leerzustände kommen aus office-global.css (.gl-),
+   Knöpfe, Marken und Suchfeld aus office-pipeline.css (.pi-). Gleiche Schriftstufen.
+   ═══════════════════════════════════════════════════════════════════════════ */
+.bo-liste{list-style:none;margin:0;padding:8px;display:grid;gap:8px}
+.bo-zeile{display:grid;gap:10px 16px;align-items:start;padding:14px 16px;border-radius:14px;background:rgba(255,255,255,.025);border:1px solid rgba(255,255,255,.06);
+  grid-template-columns:minmax(170px,1.6fr) minmax(200px,2fr) minmax(170px,1.6fr) auto}
+.bo-zeile.mich{border-color:rgba(96,165,250,.32);background:rgba(37,99,235,.07)}
+.bo-zelle{display:grid;gap:4px;min-width:0}
+.bo-zelle b{font:400 14px/1.3 'Inter',sans-serif;color:#fff;overflow-wrap:anywhere}
+.bo-zelle small{font:400 12px/1.45 'Inter',sans-serif;color:#94a3b8;overflow-wrap:anywhere}
+.bo-zelle .hell{color:#e2e8f0}
+.bo-zelle .warn{color:#fde68a}
+.bo-knoepfe{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end;align-items:center}
+
+/* Stationen als Punkte — Titel und Stand stehen im Tooltip und für Vorleser im Text. */
+.bo-punkte{display:flex;flex-wrap:wrap;gap:5px;align-items:center}
+.bo-punkt{width:12px;height:12px;border-radius:999px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.18)}
+.bo-punkt.bo{outline:1px dashed rgba(147,197,253,.45);outline-offset:1px}
+.bo-punkt.s-erledigt{background:#34d399;border-color:#34d399}
+.bo-punkt.s-beantragt{background:#a78bfa;border-color:#a78bfa}
+.bo-punkt.s-in_arbeit{background:#60a5fa;border-color:#60a5fa}
+.bo-punkt.s-offen.bo{background:rgba(251,191,36,.25);border-color:rgba(251,191,36,.6)}
+.bo-legende{display:flex;flex-wrap:wrap;gap:12px;font:400 11.5px/1.4 'Inter',sans-serif;color:#94a3b8;padding:0 4px}
+.bo-legende span{display:inline-flex;gap:6px;align-items:center}
+
+.bo-aufgaben{margin:2px 0 0;padding:0;list-style:none;display:grid;gap:3px}
+.bo-aufgaben li{font:400 12px/1.4 'Inter',sans-serif;color:#cbd5e1}
+.bo-aufgaben a{color:#93c5fd;text-decoration:none}
+.bo-aufgaben a:hover{color:#dbeafe}
+
+/* Offene Angebote */
+.bo-angebot{grid-template-columns:minmax(180px,1.5fr) minmax(170px,1.3fr) minmax(170px,1.4fr) auto}
+.bo-kontakt a{color:#93c5fd;text-decoration:none}
+.bo-kontakt a:hover{color:#dbeafe}
+.bo-form{grid-column:1 / -1;display:grid;gap:10px;padding:12px;border-radius:12px;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.08)}
+.bo-wahl{display:flex;flex-wrap:wrap;gap:8px}
+.bo-reihe{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.bo-form textarea,.bo-form input,.bo-form select{width:100%;min-height:40px;padding:9px 12px;border-radius:12px;border:1px solid rgba(255,255,255,.14);background:rgba(2,6,23,.45);color:#e5e7eb;font:400 13px/1.45 'Inter',sans-serif}
+.bo-form textarea{min-height:72px;resize:vertical}
+.bo-form .bo-reihe input,.bo-form .bo-reihe select{width:auto}
+.bo-fehler{margin:0;font:400 12.5px/1.45 'Inter',sans-serif;color:#fca5a5}
+.bo-gut{margin:0;font:400 12.5px/1.45 'Inter',sans-serif;color:#a7f3d0}
+.bo-hinweis{margin:0;font:300 12px/1.5 'Inter',sans-serif;color:#94a3b8}
+
+@media (max-width: 980px){
+  .bo-zeile,.bo-angebot{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+  .bo-knoepfe{justify-content:flex-start;grid-column:1 / -1}
+}
+@media (max-width: 620px){
+  .bo-zeile,.bo-angebot{grid-template-columns:minmax(0,1fr)}
+}

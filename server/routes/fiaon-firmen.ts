@@ -498,96 +498,105 @@ async function telefonJaMerken(ein: { firma: any; anfrageId: number | null; erge
 }
 
 // ── Anruf-Ergebnis: EIN Klick hält alles fest ───────────────────────────────
+// E-554 (08.12.2026): Der Rumpf steht in firmaAnrufSpeichern — so nimmt auch das Ergebnis an einem offenen Angebot
+// (/agent/global-angebote, server/lib/fiaon-global-backoffice.ts) GENAU diesen Weg, wenn das Angebot einer Karte
+// zugeordnet ist. Dann zählt der Anruf (art='anruf'), und die Karte taucht nicht als „nie angerufen“ wieder auf.
+export type FirmaSpeichernErg = { ok: true; [k: string]: unknown } | { ok: false; status: number; error: string; feld?: string; [k: string]: unknown };
+export async function firmaAnrufSpeichern(id: number, body: Record<string, any>, agent: { id: number; name: string }): Promise<FirmaSpeichernErg> {
+  await ensureFirmen();
+  const ergebnis = String(body?.ergebnis || "");
+  if (!ERGEBNISSE.has(ergebnis)) return { ok: false, status: 400, error: "Unbekanntes Ergebnis" };
+  let notiz = String(body?.notiz || "").slice(0, 2000) || null;
+  const [firma] = (await sqlPool`SELECT * FROM fiaon_firmen_leads WHERE id = ${id}`) as any[];
+  if (!firma) return { ok: false, status: 404, error: "Firma nicht gefunden" };
+
+  // ── E-476 Scheibe 5: Business-Lead? Dann Pflicht-Notiz bei „erreicht“ und „Termin“ nur mit Termin ───────────────
+  // Nur für Firmen mit offener Global-Anfrage oder Quelle „global“ (Gutachten 0, Mangel 9) — Kaltakquise wie bisher.
+  const takt = await import("../lib/fiaon-lead-takt");
+  await takt.leadTaktBereit();
+  const lead = await takt.istBusinessLead(firma).catch(() => ({ lead: false, anfrageId: null }));
+  let erzaehlt: string | null = null;
+  if (lead.lead) {
+    const { anrufNotizPruefen, TERMIN_OHNE_KALENDER } = await import("@shared/fiaon-lead-takt");
+    const p = anrufNotizPruefen({ ergebnis, istLead: true, text: body?.notiz, felder: body?.felder, einschaetzung: body?.einschaetzung });
+    if (!p.ok) return { ok: false, status: 400, error: p.error, feld: p.feld };
+    if (ergebnis === "erreicht_termin" && !(await takt.terminGebuchtFuerFirma(id))) {
+      return { ok: false, status: 400, error: TERMIN_OHNE_KALENDER, feld: "termin", ohneTermin: true };
+    }
+    notiz = p.text;
+    erzaehlt = p.erzaehlt;
+  }
+
+  // E-487 (09.11.2026): Rückruf selbst eintragen — Tag (heute bis 120 Tage) und auf Wunsch Uhrzeit, nur bei „Erreicht —
+  // Interesse“, „Nicht erreicht“, „Mailbox“ (shared/fiaon-lead-takt.ts). Vorher nahm die Route jeden Text als Datum.
+  const { rueckrufLesen, rueckrufSatz, RUECKRUF_ERGEBNISSE } = await import("@shared/fiaon-lead-takt");
+  const rr = rueckrufLesen(body?.wiedervorlage, body?.rueckrufZeit, berlinToday());
+  if (rr.fehler) return { ok: false, status: 400, error: rr.fehler, feld: "rueckruf" };
+  const eigenerRueckruf = rr.tag && (RUECKRUF_ERGEBNISSE as readonly string[]).includes(ergebnis) ? { tag: rr.tag, zeit: rr.zeit } : null;
+  if (eigenerRueckruf) notiz = [notiz, rueckrufSatz(eigenerRueckruf.tag, eigenerRueckruf.zeit)].filter(Boolean).join(" — ").slice(0, 2000);
+
+  // Wiedervorlage: Termin/Interesse → morgen; nicht erreicht → +2 Tage
+  // (Staffel per Anrufzahl wäre die nächste Scheibe); Mailbox → +1. Ein eingetragener Rückruf geht vor.
+  const wv = eigenerRueckruf ? eigenerRueckruf.tag
+    : ergebnis === "nicht_erreicht" ? "+2"
+    : ergebnis === "mailbox" ? "+1"
+    : ergebnis === "erreicht_interesse" ? "+1"
+    : null;
+  const status =
+    ergebnis === "erreicht_antrag" ? "antrag"
+    : ergebnis === "erreicht_termin" ? "termin"
+    : ergebnis === "erreicht_kein_interesse" ? "kein_interesse"
+    : ergebnis === "nummer_falsch" ? "ungueltig"
+    : eigenerRueckruf ? "wiedervorlage"
+    : ergebnis === "erreicht_interesse" ? "in_arbeit"
+    : firma.status === "neu" ? "in_arbeit" : firma.status;
+
+  await sqlPool.unsafe(`
+    UPDATE fiaon_firmen_leads SET
+      status = $2,
+      zustaendig_agent_id = COALESCE(zustaendig_agent_id, $3),
+      letzter_kontakt = NOW(),
+      wiedervorlage = CASE
+        WHEN $4::text IS NULL THEN NULL
+        WHEN $4 = '+1' THEN ${HEUTE_BERLIN} + 1
+        WHEN $4 = '+2' THEN ${HEUTE_BERLIN} + 2
+        ELSE $4::date END,
+      notiz = CASE WHEN $5::text IS NULL THEN notiz ELSE CONCAT_WS(E'\n', NULLIF(notiz, ''), $5) END,
+      rueckruf_um = CASE WHEN $6::text IS NULL OR $7::text IS NULL THEN NULL
+                         ELSE (($6::date + $7::time) AT TIME ZONE 'Europe/Berlin') END,
+      rueckruf_erinnert_am = NULL,
+      updated_at = NOW()
+    WHERE id = $1
+  `, [id, status, agent.id, wv, notiz, eigenerRueckruf?.tag ?? null, eigenerRueckruf?.zeit ?? null]);
+  await sqlPool`
+    INSERT INTO fiaon_firmen_log (firma_id, agent_id, agent_name, art, ergebnis, notiz)
+    VALUES (${id}, ${agent.id}, ${agent.name}, 'anruf', ${ergebnis}, ${notiz})
+  `;
+  // E-476 Scheibe 5: Was er selbst erzählt hat, steht in „Termin steht“ und in der Anruf-Karte an Justin — und der EINE
+  // Stand zieht nach (Anfrage, Anruf-Auftrag, Rückruf der Vertretung).
+  let stand: { anfrageStatus: string | null; auftrag: string | null } | null = null;
+  if (lead.lead) {
+    if (erzaehlt) {
+      const { erzaehltVermerken } = await import("../lib/fiaon-lead-weg");
+      await erzaehltVermerken(id, erzaehlt, { id: agent.id, name: agent.name });
+    }
+    const wvTag = wv === "+1" ? berlinPlusTage(1) : wv === "+2" ? berlinPlusTage(2) : wv && /^\d{4}-\d{2}-\d{2}$/.test(wv) ? wv : null;
+    stand = await globalLeadStandSetzen({ firmaId: id, anfrageId: lead.anfrageId, ereignis: `anruf:${ergebnis}` as any, wer: { id: agent.id, name: agent.name }, wiedervorlage: wvTag });
+  }
+
+  // E-487 (09.11.2026, Justin: „ALLES … WhatsApp“): das Ja am Telefon (felder.whatsapp_ja) — nur bei einem Business-Lead mit
+  // Anfrage und nur nach einem erreichten Gespräch (telefonJaMerken).
+  const whatsapp = whatsappJaGewaehlt(body?.felder)
+    ? await telefonJaMerken({ firma, anfrageId: lead.lead ? lead.anfrageId : null, ergebnis, agent: { id: agent.id, name: agent.name } })
+    : null;
+  return { ok: true, status, lead: lead.lead, stand, whatsapp };
+}
+
 router.post("/agent/firmen/:id/anruf", requireAgent, async (req: AgentRequest, res: Response) => {
   try {
-    await ensureFirmen();
-    const id = Number(req.params.id);
-    const ergebnis = String(req.body?.ergebnis || "");
-    if (!ERGEBNISSE.has(ergebnis)) return res.status(400).json({ ok: false, error: "Unbekanntes Ergebnis" });
-    let notiz = String(req.body?.notiz || "").slice(0, 2000) || null;
-    const [firma] = (await sqlPool`SELECT * FROM fiaon_firmen_leads WHERE id = ${id}`) as any[];
-    if (!firma) return res.status(404).json({ ok: false, error: "Firma nicht gefunden" });
-
-    // ── E-476 Scheibe 5: Business-Lead? Dann Pflicht-Notiz bei „erreicht“ und „Termin“ nur mit Termin ───────────────
-    // Nur für Firmen mit offener Global-Anfrage oder Quelle „global“ (Gutachten 0, Mangel 9) — Kaltakquise wie bisher.
-    const takt = await import("../lib/fiaon-lead-takt");
-    await takt.leadTaktBereit();
-    const lead = await takt.istBusinessLead(firma).catch(() => ({ lead: false, anfrageId: null }));
-    let erzaehlt: string | null = null;
-    if (lead.lead) {
-      const { anrufNotizPruefen, TERMIN_OHNE_KALENDER } = await import("@shared/fiaon-lead-takt");
-      const p = anrufNotizPruefen({ ergebnis, istLead: true, text: req.body?.notiz, felder: req.body?.felder, einschaetzung: req.body?.einschaetzung });
-      if (!p.ok) return res.status(400).json({ ok: false, error: p.error, feld: p.feld });
-      if (ergebnis === "erreicht_termin" && !(await takt.terminGebuchtFuerFirma(id))) {
-        return res.status(400).json({ ok: false, error: TERMIN_OHNE_KALENDER, feld: "termin", ohneTermin: true });
-      }
-      notiz = p.text;
-      erzaehlt = p.erzaehlt;
-    }
-
-    // E-487 (09.11.2026): Rückruf selbst eintragen — Tag (heute bis 120 Tage) und auf Wunsch Uhrzeit, nur bei „Erreicht —
-    // Interesse“, „Nicht erreicht“, „Mailbox“ (shared/fiaon-lead-takt.ts). Vorher nahm die Route jeden Text als Datum.
-    const { rueckrufLesen, rueckrufSatz, RUECKRUF_ERGEBNISSE } = await import("@shared/fiaon-lead-takt");
-    const rr = rueckrufLesen(req.body?.wiedervorlage, req.body?.rueckrufZeit, berlinToday());
-    if (rr.fehler) return res.status(400).json({ ok: false, error: rr.fehler, feld: "rueckruf" });
-    const eigenerRueckruf = rr.tag && (RUECKRUF_ERGEBNISSE as readonly string[]).includes(ergebnis) ? { tag: rr.tag, zeit: rr.zeit } : null;
-    if (eigenerRueckruf) notiz = [notiz, rueckrufSatz(eigenerRueckruf.tag, eigenerRueckruf.zeit)].filter(Boolean).join(" — ").slice(0, 2000);
-
-    // Wiedervorlage: Termin/Interesse → morgen; nicht erreicht → +2 Tage
-    // (Staffel per Anrufzahl wäre die nächste Scheibe); Mailbox → +1. Ein eingetragener Rückruf geht vor.
-    const wv = eigenerRueckruf ? eigenerRueckruf.tag
-      : ergebnis === "nicht_erreicht" ? "+2"
-      : ergebnis === "mailbox" ? "+1"
-      : ergebnis === "erreicht_interesse" ? "+1"
-      : null;
-    const status =
-      ergebnis === "erreicht_antrag" ? "antrag"
-      : ergebnis === "erreicht_termin" ? "termin"
-      : ergebnis === "erreicht_kein_interesse" ? "kein_interesse"
-      : ergebnis === "nummer_falsch" ? "ungueltig"
-      : eigenerRueckruf ? "wiedervorlage"
-      : ergebnis === "erreicht_interesse" ? "in_arbeit"
-      : firma.status === "neu" ? "in_arbeit" : firma.status;
-
-    await sqlPool.unsafe(`
-      UPDATE fiaon_firmen_leads SET
-        status = $2,
-        zustaendig_agent_id = COALESCE(zustaendig_agent_id, $3),
-        letzter_kontakt = NOW(),
-        wiedervorlage = CASE
-          WHEN $4::text IS NULL THEN NULL
-          WHEN $4 = '+1' THEN ${HEUTE_BERLIN} + 1
-          WHEN $4 = '+2' THEN ${HEUTE_BERLIN} + 2
-          ELSE $4::date END,
-        notiz = CASE WHEN $5::text IS NULL THEN notiz ELSE CONCAT_WS(E'\n', NULLIF(notiz, ''), $5) END,
-        rueckruf_um = CASE WHEN $6::text IS NULL OR $7::text IS NULL THEN NULL
-                           ELSE (($6::date + $7::time) AT TIME ZONE 'Europe/Berlin') END,
-        rueckruf_erinnert_am = NULL,
-        updated_at = NOW()
-      WHERE id = $1
-    `, [id, status, req.agent!.id, wv, notiz, eigenerRueckruf?.tag ?? null, eigenerRueckruf?.zeit ?? null]);
-    await sqlPool`
-      INSERT INTO fiaon_firmen_log (firma_id, agent_id, agent_name, art, ergebnis, notiz)
-      VALUES (${id}, ${req.agent!.id}, ${req.agent!.name}, 'anruf', ${ergebnis}, ${notiz})
-    `;
-    // E-476 Scheibe 5: Was er selbst erzählt hat, steht in „Termin steht“ und in der Anruf-Karte an Justin — und der EINE
-    // Stand zieht nach (Anfrage, Anruf-Auftrag, Rückruf der Vertretung).
-    let stand: { anfrageStatus: string | null; auftrag: string | null } | null = null;
-    if (lead.lead) {
-      if (erzaehlt) {
-        const { erzaehltVermerken } = await import("../lib/fiaon-lead-weg");
-        await erzaehltVermerken(id, erzaehlt, { id: req.agent!.id, name: req.agent!.name });
-      }
-      const wvTag = wv === "+1" ? berlinPlusTage(1) : wv === "+2" ? berlinPlusTage(2) : wv && /^\d{4}-\d{2}-\d{2}$/.test(wv) ? wv : null;
-      stand = await globalLeadStandSetzen({ firmaId: id, anfrageId: lead.anfrageId, ereignis: `anruf:${ergebnis}` as any, wer: { id: req.agent!.id, name: req.agent!.name }, wiedervorlage: wvTag });
-    }
-
-    // E-487 (09.11.2026, Justin: „ALLES … WhatsApp“): das Ja am Telefon (felder.whatsapp_ja) — nur bei einem Business-Lead mit
-    // Anfrage und nur nach einem erreichten Gespräch (telefonJaMerken).
-    const whatsapp = whatsappJaGewaehlt(req.body?.felder)
-      ? await telefonJaMerken({ firma, anfrageId: lead.lead ? lead.anfrageId : null, ergebnis, agent: { id: req.agent!.id, name: req.agent!.name } })
-      : null;
-    res.json({ ok: true, status, lead: lead.lead, stand, whatsapp });
+    const erg = await firmaAnrufSpeichern(Number(req.params.id), req.body ?? {}, { id: req.agent!.id, name: req.agent!.name });
+    if (!erg.ok) { const { ok: _o, status: code, ...rest } = erg; return res.status(code).json({ ok: false, ...rest }); }
+    res.json(erg);
   } catch (err) {
     console.error("[FIRMEN] anruf:", err);
     res.status(500).json({ ok: false, error: "Serverfehler" });
@@ -829,17 +838,23 @@ router.post("/agent/firmen/:id/justin-termin", requireAgent, async (req: AgentRe
   }
 });
 
+/** E-554: die Notiz an einer Karte — von der Route unten und vom Ergebnis „sonstiges“ an einem offenen Angebot. */
+export async function firmaNotizSpeichern(id: number, textRoh: unknown, agent: { id: number; name: string }): Promise<FirmaSpeichernErg> {
+  await ensureFirmen();
+  const text = String(textRoh || "").trim().slice(0, 2000);
+  if (text.length < 2) return { ok: false, status: 400, error: "Notiz zu kurz", feld: "notiz" };
+  await sqlPool`
+    INSERT INTO fiaon_firmen_log (firma_id, agent_id, agent_name, art, notiz)
+    VALUES (${id}, ${agent.id}, ${agent.name}, 'notiz', ${text})
+  `;
+  await sqlPool`UPDATE fiaon_firmen_leads SET updated_at = NOW() WHERE id = ${id}`;
+  return { ok: true };
+}
+
 router.post("/agent/firmen/:id/notiz", requireAgent, async (req: AgentRequest, res: Response) => {
   try {
-    await ensureFirmen();
-    const id = Number(req.params.id);
-    const text = String(req.body?.text || "").trim().slice(0, 2000);
-    if (text.length < 2) return res.status(400).json({ ok: false, error: "Notiz zu kurz" });
-    await sqlPool`
-      INSERT INTO fiaon_firmen_log (firma_id, agent_id, agent_name, art, notiz)
-      VALUES (${id}, ${req.agent!.id}, ${req.agent!.name}, 'notiz', ${text})
-    `;
-    await sqlPool`UPDATE fiaon_firmen_leads SET updated_at = NOW() WHERE id = ${id}`;
+    const erg = await firmaNotizSpeichern(Number(req.params.id), req.body?.text, { id: req.agent!.id, name: req.agent!.name });
+    if (!erg.ok) return res.status(erg.status).json({ ok: false, error: erg.error });
     res.json({ ok: true });
   } catch (err) {
     console.error("[FIRMEN] notiz:", err);

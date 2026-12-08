@@ -129,7 +129,12 @@ for (const usd of [50_000, 150_000, 250_000, 950_000]) {
   gleich(par.erfolgCents, V.verkaufPreis(usd, KURS).erfolgCents, `Erfolgshonorar im Vertrag = Preis im Konfigurator (${usd})`);
   gleich(par.betragCents, V.verkaufPreis(usd, KURS).rahmenEurCents, `Betrag im Vertrag = Rahmen im Konfigurator (${usd})`);
   gleich([par.gruendungCents, par.fastTrackCents, par.jahresCents, par.zahlungszielTage], [279_900, 49_900, 69_900, 0], `Preise im Vertrag (${usd})`);
-  ok(par.unterschriftFrei && par.datenVomKunden && par.fastTrackWahl && !par.ddAbgeschlossen, `Schalter (${usd}): Unterschrift frei, Angaben vom Kunden, Fast-Track wählbar, keine abgeschlossene Prüfung behauptet`);
+  ok(par.unterschriftFrei && par.datenVomKunden && par.fastTrackWahl && !par.ddAbgeschlossen, `Schalter (${usd}): Unterschrift frei, Angaben vom Kunden, Fast-Track wählbar, keine abgeschlossene Prüfung behauptet`)
+  // E-553 (Justin 08.12.2026): Jedes Angebot aus dem Honorarrechner trägt den Prüfvorbehalt E-540 — schon in den rohen Parametern (die
+  // kapitalCAnlegen in EINEM INSERT mit der Verlauf-Marke schreibt) und nach dem Lesen durch den Vertragsmotor; nie die Prüfung vor dem Auftrag.
+  ok(V.verkaufAngebotParameter(usd, est).pruefVorbehalt === true && V.verkaufAngebotParameter(usd, est).unterschriftFrei === true, `E-553 (${usd}): rohe Parameter mit pruefVorbehalt: true und unterschriftFrei: true`);
+  ok(par.pruefVorbehalt === true && par.unterschriftFrei === true && !par.pruefAnfrage, `E-553 (${usd}): nach kapitalCNeuesAngebotParameter Prüfvorbehalt an, Unterschrift frei, keine Prüfung vor dem Auftrag`);
+  gleich(KC.kapitalCVertragsstand(KC.KAPITAL_C_FASSUNG, par.tempoFassung, par.pruefVorbehalt === true), KC.kapitalCVertragsstand(KC.KAPITAL_C_FASSUNG, par.tempoFassung, true), `E-553 (${usd}): Vertragsstand der Prüf-Fassung`);;
   gleich([par.bundesstaat, par.staatenFassung, par.tempoFassung], ["Delaware", "E-465", KC.KAPITAL_C_TEMPO_FASSUNG], `Bundesstaat und Fassungen (${usd})`);
   ok(!par.bestand && !par.llcVorschlag, `kein Bestand, kein Namensvorschlag (${usd})`);
   const k = KC.kapitalCKundePruefen({ art: "privat", anrede: "Herr", vorname: "Max", nachname: "Mustermann", email: "max@beispiel.example", telefon: "+49 170 1234567", land: "DE" }, { nurKontakt: true });
@@ -144,6 +149,8 @@ for (const usd of [50_000, 150_000, 250_000, 950_000]) {
     const vertrag = KC.kapitalCZiffern(voll).map((z) => z.absaetze.map((a) => (a.art === "p" ? a.text : [a.einleitung ?? "", ...a.zeilen].join(" "))).join(" ")).join(" ");
     ok(!/Due-Diligence-Prüfung des Auftraggebers mit positivem Ergebnis abgeschlossen/.test(vertrag), `Vertrag behauptet keine abgeschlossene Prüfung (${usd})`);
     ok(vertrag.includes(KC.kapitalCEur(par.erfolgCents)) && vertrag.includes(KC.kapitalCEur(par.betragCents)), `Vertrag nennt Honorar und Betrag des Reglers (${usd})`);
+    // E-553: der Vertrag ist die Prüf-Fassung — Ziffer 9 „Zustandekommen …“ mit dem Absatz zur Auftragserteilung, kein „Rechnung bei Annahme“.
+    ok(KC.kapitalCZiffern(voll).find((z) => z.nr === 9)?.titel === KC.KAPITAL_C_PRUEFUNG.vertrag.z9titel && vertrag.includes(KC.KAPITAL_C_PRUEFUNG.vertrag.z9absatz1.slice(0, 60)) && !vertrag.includes("FIAON stellt die Rechnung bei Annahme dieses Vertrags"), `E-553 (${usd}): Vertrag in der Prüf-Fassung (Ziffer 9, Auftragserteilung, Rechnung mit der Auftragsbestätigung)`);
     ok(vertrag.includes("derzeit als inaktiv geführt") && !/Stand \d\d\.\d\d\.\d{4}\)/.test(vertrag.slice(vertrag.indexOf("derzeit als inaktiv geführt") - 5, vertrag.indexOf("derzeit als inaktiv geführt") + 60)), `Registerstand der Bürgin offen und ohne Datum (${usd})`);
   }
 }
@@ -325,6 +332,9 @@ const meldung = e0.ok ? (["abschluss", "miami", "bestand", "vorhaben", "ohne_kap
   sammle(V.VERKAUF_TEXTE.de, "verkauf", texte);
   sammle(S.verkaufKundenMailTexte(mailBeispiel, "FIAON-IA-CMUSTER", "2026-11-19", false, KURS), "verkauf/mail", texte);
   sammle(S.verkaufKundenMailTexte({ ...mailBeispiel, anrede: "" }, "FIAON-IA-CMUSTER", "2026-11-19", true, KURS), "verkauf/mail-erneut", texte);
+  // E-553: dieselben Mails mit Prüfvorbehalt (der neue Absatz und der Name des ersten Betrags).
+  sammle(S.verkaufKundenMailTexte(mailBeispiel, "FIAON-IA-CMUSTER", "2026-11-19", false, KURS, true), "verkauf/mail-pruef", texte);
+  sammle(S.verkaufKundenMailTexte({ ...mailBeispiel, anrede: "" }, "FIAON-IA-CMUSTER", "2026-11-19", true, KURS, true), "verkauf/mail-pruef-erneut", texte);
   let treffer = 0;
   for (const [pfad, text] of texte) {
     for (const t of wandPruefen(text, ["aufgabe_an_betreuer"])) {
@@ -345,6 +355,8 @@ const meldung = e0.ok ? (["abschluss", "miami", "bestand", "vorhaben", "ohne_kap
   sammle(V.VERKAUF_TEXTE.en, "verkauf", texte);
   sammle(S.verkaufKundenMailTexte({ ...mailBeispiel, sprache: "en" }, "FIAON-IA-CMUSTER", "2026-11-19", false, KURS), "verkauf/mail", texte);
   sammle(S.verkaufKundenMailTexte({ ...mailBeispiel, sprache: "en", anrede: "" }, "FIAON-IA-CMUSTER", "2026-11-19", true, KURS), "verkauf/mail-erneut", texte);
+  sammle(S.verkaufKundenMailTexte({ ...mailBeispiel, sprache: "en" }, "FIAON-IA-CMUSTER", "2026-11-19", false, KURS, true), "verkauf/mail-pruef", texte);
+  sammle(S.verkaufKundenMailTexte({ ...mailBeispiel, sprache: "en", anrede: "" }, "FIAON-IA-CMUSTER", "2026-11-19", true, KURS, true), "verkauf/mail-pruef-erneut", texte);
   let treffer = 0;
   for (const [pfad, text] of texte) {
     for (const t of globalWortPruefenEn(text)) { treffer++; console.log(`EN     ${pfad}: “${text.slice(0, 100)}” → ${t.hinweis}`); }
@@ -362,6 +374,45 @@ const meldung = e0.ok ? (["abschluss", "miami", "bestand", "vorhaben", "ohne_kap
   ok(mail.absaetze[0] === "Sehr geehrter Herr Mustermann," && mail.daten.some((d) => d.wert.replace(/\s/g, " ") === "5.820 €") && mail.daten.some((d) => d.wert === "19.11.2026"), "Kundenmail: Anrede, Honorar, Gültigkeit");
   const mailEn = S.verkaufKundenMailTexte({ ...mailBeispiel, sprache: "en" }, "FIAON-IA-CMUSTER", "2026-11-19", false, KURS);
   ok(mailEn.absaetze[0] === "Dear Mr Mustermann," && mailEn.daten.some((d) => d.wert === "€5,820"), "Kundenmail englisch: Anrede, Honorar");
+}
+{
+  // ── 8b E-553 (Justin 08.12.2026): Selbstabschluss mit Prüfvorbehalt — Mail, Honorarrechner und Meldung an Justin ──
+  const KERN = "Mit unserer Auftragsbestätigung kommt Ihr Vertrag zustande. Vorher zahlen Sie nichts.";
+  const KERN_EN = "Your agreement is concluded when we confirm your instruction. You pay nothing before then.";
+  // Was vor Justins Annahme nie dastehen darf (Gegenprüfung E-540) — und die Angst-, Bank- und Preis-Wörter der Hausregeln.
+  const NIE = /angenommen|ist geschlossen|Vertrag ist zustande gekommen|unverbindlich|keine Zusage|entscheidet|bis zu|Festpreis|B[üu]rg|\bBank\b|accepted|is concluded now|non-binding|up to|fixed price|guarant(or|ee\b)|decides/i;
+  for (const sprache of ["de", "en"] as const) for (const erneut of [false, true]) {
+    const mit = S.verkaufKundenMailTexte({ ...mailBeispiel, sprache }, "FIAON-IA-CMUSTER", "2026-11-19", erneut, KURS, true);
+    const ohne = S.verkaufKundenMailTexte({ ...mailBeispiel, sprache }, "FIAON-IA-CMUSTER", "2026-11-19", erneut, KURS);
+    const ohneAlt = S.verkaufKundenMailTexte({ ...mailBeispiel, sprache }, "FIAON-IA-CMUSTER", "2026-11-19", erneut, KURS, false);
+    const tag = `${sprache}${erneut ? ", erneut" : ""}`;
+    ok(mit.absaetze.some((a) => a.includes(sprache === "de" ? KERN : KERN_EN)), `E-553 Kundenmail mit Prüfvorbehalt (${tag}): der Kern „Auftragsbestätigung … vorher zahlen Sie nichts“`);
+    ok(mit.daten[1].label === (sprache === "de" ? KC.KAPITAL_C_PRUEFUNG.seite.mitNeu : "On our confirmation") && mit.daten[1].wert === ohne.daten[1].wert, `E-553 Kundenmail mit Prüfvorbehalt (${tag}): erster Betrag heißt wie auf der Angebotsseite, Betrag gleich`);
+    ok(!mit.daten.some((d) => /Mit Ihrem Auftrag|With your order/.test(d.label)), `E-553 Kundenmail mit Prüfvorbehalt (${tag}): kein „Mit Ihrem Auftrag“ neben „vorher zahlen Sie nichts“`);
+    ok(![mit.betreff, mit.preheader, mit.titel, ...mit.absaetze, ...mit.daten.map((d) => d.label), mit.knopf, mit.fussnote].some((x) => NIE.test(x)), `E-553 Kundenmail mit Prüfvorbehalt (${tag}): kein „angenommen/geschlossen“, kein Angst-, Bank- oder Preiswort`);
+    gleich(JSON.stringify(ohne), JSON.stringify(ohneAlt), `E-553 Kundenmail ohne Prüfvorbehalt (${tag}): Vorgabe = ohne`);
+    ok(!ohne.absaetze.some((a) => a.includes(sprache === "de" ? KERN : KERN_EN)) && ohne.daten[1].label === (sprache === "de" ? "Mit Ihrem Auftrag" : "With your order"), `E-553 Kundenmail ohne Prüfvorbehalt (${tag}): wortgleich wie bisher (ältere Angebote von Hand)`);
+  }
+  for (const sp of ["de", "en"] as const) {
+    const K = V.VERKAUF_TEXTE[sp].konfig;
+    ok(K.leadB.includes(sp === "de" ? "Mit unserer Auftragsbestätigung kommt Ihr Vertrag zustande." : "Your agreement is concluded when we confirm your instruction."), `E-553 Honorarrechner (${sp}): leadB sagt, wann der Vertrag zustande kommt`);
+    ok(!NIE.test(K.leadB) && !/Vorher zahlen Sie nichts|You pay nothing/.test(K.leadB), `E-553 Honorarrechner (${sp}): leadB ohne „angenommen“ und ohne „vorher zahlen Sie nichts“ neben „mit Ihrem Auftrag“ in leadA`);
+    ok(!/unterzeichnen können Sie online|you may sign online/.test(K.leadB) && /unterzeichnen können Sie online|you may sign online/.test(K.persoenlich.leadB), `E-553 Honorarrechner (${sp}): nur der Selbstabschluss-Satz geändert, der persönliche Weg unverändert`);
+  }
+  // Meldung an Justin: mit Prüfvorbehalt sagt sie, dass der Kunde nach der Unterschrift auf die Annahme wartet — Frist und Klickweg.
+  if (e0.ok) {
+    const a = { ref: "FIAON-IA-CMUSTER", link: "https://www.fiaon.com/x", gueltigBis: "2026-11-19" };
+    const mit = S.verkaufMeldungTexte(e0.eingabe, "abschluss", KURS, { ...a, pruef: true });
+    ok(/wartet auf deine Annahme/.test(mit.text) && mit.text.includes(`binnen ${KC.KAPITAL_C_BINDUNG_TAGE} Tagen`) && mit.text.includes("Chefbüro › Global-Aufträge › Individualangebote") && mit.text.includes("„Auftrag annehmen“"), "E-553 Meldung an Justin: wartet auf deine Annahme, binnen 7 Tagen, Chefbüro › Global-Aufträge › Individualangebote › „Auftrag annehmen“");
+    ok(/NOCH NICHT geschlossen/.test(mit.text) && /Auftragsbestätigung und Rechnung automatisch/.test(mit.text) && /verfällt/.test(mit.text) && /Nach deiner Annahme: Rechnung/.test(mit.text) && !/Mit dem Auftrag \d/.test(mit.text), "E-553 Meldung an Justin: kein Vertrag vor der Annahme, danach Bestätigung und Rechnung, sonst Verfall");
+    ok(mit.titel.includes("(Prüfvorbehalt)") && mit.text.includes("Selbstabschluss mit Prüfvorbehalt"), "E-553 Meldung an Justin: Titel und Weg-Zeile nennen den Prüfvorbehalt");
+    const probe = S.verkaufMeldungTexte(e0.eingabe, "abschluss", KURS, { ...a, pruef: true }, "HINWEIS: aus einem Chefbüro-Browser abgeschickt — vermutlich ein Probelauf.");
+    ok(probe.text.includes("vermutlich ein Probelauf") && /wartet auf deine Annahme/.test(probe.text), "E-553 Meldung an Justin: der Probelauf-Hinweis bleibt");
+    const ohne = S.verkaufMeldungTexte(e0.eingabe, "abschluss", KURS, { ...a, pruef: false });
+    ok(!/PRÜFVORBEHALT|\(Prüfvorbehalt\)/.test(ohne.text + ohne.titel) && /Mit dem Auftrag/.test(ohne.text), "E-553 Meldung an Justin ohne Prüfvorbehalt: ohne den Absatz");
+    const anfrage = S.verkaufMeldungTexte(e0.eingabe, "abschluss", KURS, null, S.VERKAUF_GRUND_PROBE);
+    ok(anfrage.text.includes("Selbstabschluss war nicht möglich") && !anfrage.text.includes("das Angebot ist angelegt") && !/wartet auf deine Annahme/.test(anfrage.text), "E-553 Meldung an Justin (Anfrage statt Angebot): der Grund ersetzt die Zeile „Angebot angelegt“");
+  }
 }
 
 // ── 9 „IHR VERTRAG IM ÜBERBLICK“ UND SUCHMASCHINEN-KOPF ─────────────────────

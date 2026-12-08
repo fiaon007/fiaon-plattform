@@ -50,7 +50,7 @@ import { kapitalTeamAus, type KapitalBuergin } from "@shared/fiaon-global-angebo
 import {
   kapitalCEur, kapitalCUsd,
   // E-540: Prüfvorbehalt — ein eingereichter Auftrag zählt in der Doppelsuche, ein abgelehnter oder verfallener sperrt den Selbstabschluss.
-  kapitalCPruefungAus, kapitalCBerlinTag, kapitalCBerlinZeit, kapitalCTagLang, kapitalCAnrede, kapitalCName, KAPITAL_C_PRUEFUNG, type KapitalCPruefung,
+  kapitalCPruefungAus, kapitalCBerlinTag, kapitalCBerlinZeit, kapitalCTagLang, kapitalCAnrede, kapitalCName, KAPITAL_C_PRUEFUNG, KAPITAL_C_BINDUNG_TAGE, type KapitalCPruefung,
 } from "@shared/fiaon-global-angebot-kapital-c";
 import { privatpersonPlatzhalter } from "@shared/fiaon-global-lead";
 // E-550 (07.12.2026): nach einer abgelehnten Anfrage (Prüfung vor dem Auftrag) kein Selbstabschluss — wie nach E-540.
@@ -233,7 +233,7 @@ async function verkaufAngebot(e: VerkaufEingabe, est: VerkaufEinstellungServer &
   const heute = berlinToday();
   // E-540: Ein Auftrag zur Prüfung (eingereicht, Prüfvorbehalt) zählt wie ein offenes Angebot — es entsteht nie ein zweites; er geht vor.
   const [offen] = (await sqlPool`
-    SELECT id, angebot_ref, gueltig_bis, status, kunde, schalter FROM fiaon_global_angebote
+    SELECT id, angebot_ref, gueltig_bis, status, kunde, schalter, parameter FROM fiaon_global_angebote
      WHERE ((status = 'offen' AND gueltig_bis >= ${heute}::date) OR status = 'eingereicht') AND fassung LIKE 'IA-KAPITAL-%-C' AND lower(kunde->>'email') = ${e.email}
      ORDER BY (status = 'eingereicht') DESC, id DESC LIMIT 1`) as any[];
   if (offen && String(offen.status) === "eingereicht") return verkaufAuftragLiegtVor(e, offen, kontext);
@@ -241,7 +241,9 @@ async function verkaufAngebot(e: VerkaufEingabe, est: VerkaufEinstellungServer &
     // Nie auf den Bildschirm: Wer die Adresse eintippt, ist vielleicht nicht ihr Inhaber. Der Link geht per E-Mail an sie.
     const bis = offen.gueltig_bis instanceof Date ? berlinToday(offen.gueltig_bis) : String(offen.gueltig_bis).slice(0, 10);
     const link = absoluteUrl(angebotKundenPfad(angebotTokenErzeugen(String(offen.angebot_ref), bis)));
-    void verkaufKundenMail(e, String(offen.angebot_ref), link, bis, true).catch((x) => console.error(`[FIAON-VERKAUF] ${offen.angebot_ref}: Mail mit Link:`, x));
+    // E-553: Die Mail beschreibt den Weg des BESTEHENDEN Angebots — mit oder ohne Prüfvorbehalt (ältere Angebote von Hand tragen ihn nicht).
+    const pruefOffen = alsObjekt(offen.parameter).pruefVorbehalt === true;
+    void verkaufKundenMail(e, String(offen.angebot_ref), link, bis, true, pruefOffen).catch((x) => console.error(`[FIAON-VERKAUF] ${offen.angebot_ref}: Mail mit Link:`, x));
     await verlaufAngebot(Number(offen.id), VERKAUF_WER, `Konfigurator erneut abgeschickt (${verkaufUsd(e.usd)}) — Link per E-Mail an die Adresse des Angebots`, { ip: kontext.ip });
     return { status: 200, body: { ok: true, art: "mail", titel: T.mailGesendet.titel, text: T.mailGesendet.text } };
   }
@@ -261,10 +263,13 @@ async function verkaufAngebot(e: VerkaufEingabe, est: VerkaufEinstellungServer &
   }
   const gueltigBis = new Date(Date.parse(`${heute}T12:00:00Z`) + VERKAUF_GUELTIG_TAGE * 864e5).toISOString().slice(0, 10);
   const { kapitalCAnlegen } = await import("./fiaon-global-angebot-kapital-c");
+  // E-553: Die Parameter tragen den Prüfvorbehalt (verkaufAngebotParameter) — kapitalCAnlegen schreibt Parameter und Verlauf-Marke in EINEM INSERT.
+  const parameter = verkaufAngebotParameter(e.usd, est);
+  const pruef = parameter.pruefVorbehalt === true;
   const erg = await kapitalCAnlegen({
     kunde: { art: "privat", anrede: e.anrede, vorname: e.vorname, nachname: e.nachname, email: e.email, telefon: e.telefon, land: e.land },
     buergin: est.buergin,
-    parameter: verkaufAngebotParameter(e.usd, est),
+    parameter,
     gueltigBis,
   }, VERKAUF_WER);
   if (!erg.ok) {
@@ -275,8 +280,8 @@ async function verkaufAngebot(e: VerkaufEingabe, est: VerkaufEinstellungServer &
   }
   const zeilen = verkaufMeldungZeilen(e, "abschluss", est.kursUsdJeEur);
   await verlaufAngebot(erg.id, VERKAUF_WER, `${kontext.leitung ? "Im Konfigurator aus einem Chefbüro-Browser zusammengestellt (Probelauf?)" : "Vom Kunden im Konfigurator zusammengestellt"}: ${zeilen[1]} ${zeilen[2]}`, { ip: kontext.ip, interessen: e.interessen, sprache: e.sprache, nachricht: e.nachricht || undefined });
-  void verkaufKundenMail(e, erg.ref, erg.link, gueltigBis, false).catch((x) => console.error(`[FIAON-VERKAUF] ${erg.ref}: Mail mit Link:`, x));
-  void verkaufMelden(e, "abschluss", est, { ref: erg.ref, link: erg.link, gueltigBis }, kontext.leitung ? "HINWEIS: aus einem Chefbüro-Browser abgeschickt — vermutlich ein Probelauf." : null).catch((x) => console.error(`[FIAON-VERKAUF] ${erg.ref}: Meldung an Justin:`, x));
+  void verkaufKundenMail(e, erg.ref, erg.link, gueltigBis, false, pruef).catch((x) => console.error(`[FIAON-VERKAUF] ${erg.ref}: Mail mit Link:`, x));
+  void verkaufMelden(e, "abschluss", est, { ref: erg.ref, link: erg.link, gueltigBis, pruef }, kontext.leitung ? "HINWEIS: aus einem Chefbüro-Browser abgeschickt — vermutlich ein Probelauf." : null).catch((x) => console.error(`[FIAON-VERKAUF] ${erg.ref}: Meldung an Justin:`, x));
   // Der Pfad ist relativ: Die Seite bleibt auf ihrer Adresse (auch lokal und in der Vorschau).
   const pfad = new URL(erg.link).pathname;
   return { status: 200, body: { ok: true, art: "angebot", url: pfad, titel: T.fertig.titel, text: T.fertig.text, knopf: T.fertig.knopf } };
@@ -322,7 +327,8 @@ async function verkaufPruefNotiz(e: VerkaufEingabe, kunde: { vorname?: string; n
 async function verkaufAnfrage(e: VerkaufEingabe, weg: VerkaufWeg, est: VerkaufEinstellungServer, kontext: VerkaufKontext, grundAus: string | null): Promise<Antwort> {
   const T = VERKAUF_TEXTE[e.sprache].konfig;
   const zeilen = verkaufMeldungZeilen(e, weg, est.kursUsdJeEur);
-  if (grundAus) zeilen.unshift(`Selbstabschluss war nicht möglich (${grundAus}) — bitte das Angebot von Hand anlegen.`);
+  // E-553: Auf dem Weg „abschluss“ ohne Angebot ersetzt der Grund die Zeile „Selbstabschluss … angelegt“ (sie stimmte hier nie).
+  if (grundAus) { if (weg === "abschluss") zeilen.shift(); zeilen.unshift(`Selbstabschluss war nicht möglich (${grundAus}) — bitte das Angebot von Hand anlegen.`); }
   const name = `${e.vorname} ${e.nachname}`.trim();
   const produkt = VERKAUF_TEXTE.de.produkt.kurz;
   const { globalAnfrageAnnehmen } = await import("./fiaon-global-termin");
@@ -348,8 +354,13 @@ async function verkaufAnfrage(e: VerkaufEingabe, weg: VerkaufWeg, est: VerkaufEi
 const escape = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 const tagDe = (iso: string) => `${iso.slice(8, 10)}.${iso.slice(5, 7)}.${iso.slice(0, 4)}`;
 
-/** Die Mail an den Kunden mit dem Link zu seinem Angebot — reine Funktion (Prüfstand, Wortwand). */
-export function verkaufKundenMailTexte(e: Pick<VerkaufEingabe, "anrede" | "vorname" | "nachname" | "usd" | "sprache">, ref: string, gueltigBis: string, erneut: boolean, kursUsdJeEur: number) {
+/**
+ * Die Mail an den Kunden mit dem Link zu seinem Angebot — reine Funktion (Prüfstand, Wortwand).
+ * E-553 (08.12.2026): `pruef` = das Angebot trägt den Prüfvorbehalt (E-540). Dann sagt ein Absatz, wie der Vertrag zustande kommt
+ * („Mit unserer Auftragsbestätigung kommt Ihr Vertrag zustande. Vorher zahlen Sie nichts.“), und der erste Betrag heißt wie auf der
+ * Angebotsseite „Mit unserer Auftragsbestätigung“ (nie „Mit Ihrem Auftrag“ neben „vorher zahlen Sie nichts“). Ohne `pruef` wortgleich wie bisher.
+ */
+export function verkaufKundenMailTexte(e: Pick<VerkaufEingabe, "anrede" | "vorname" | "nachname" | "usd" | "sprache">, ref: string, gueltigBis: string, erneut: boolean, kursUsdJeEur: number, pruef = false) {
   const p = verkaufPreis(e.usd, kursUsdJeEur);
   const en = e.sprache === "en";
   const gruss = en
@@ -364,10 +375,11 @@ export function verkaufKundenMailTexte(e: Pick<VerkaufEingabe, "anrede" | "vorna
         `${gruss},`,
         erneut ? "you asked for your offer again. Here is the link to it." : "thank you for putting your offer together. It is ready for you.",
         "On your offer page you adjust your capital range, choose the term and the name of your company, and sign online. Your agreement is in German, the language of the contract; your contact will take you through it in English.",
+        ...(pruef ? ["By signing, you instruct us; we review your instruction personally. Your agreement is concluded when we confirm your instruction. You pay nothing before then."] : []),
       ],
       daten: [
         { label: "Capital range", wert: verkaufUsd(e.usd, "en") },
-        { label: "With your order", wert: verkaufEur(p.gruendungCents, "en") },
+        { label: pruef ? "On our confirmation" : "With your order", wert: verkaufEur(p.gruendungCents, "en") },
         { label: "On registration", wert: verkaufEur(p.erfolgCents, "en") },
         { label: "Valid until", wert: tagDe(gueltigBis) },
       ],
@@ -383,10 +395,11 @@ export function verkaufKundenMailTexte(e: Pick<VerkaufEingabe, "anrede" | "vorna
       `${gruss},`,
       erneut ? "Sie haben Ihr Angebot noch einmal angefordert. Hier ist der Link dorthin." : "vielen Dank, dass Sie Ihr Angebot zusammengestellt haben. Es liegt für Sie bereit.",
       "Auf Ihrer Angebotsseite stellen Sie Ihren Kapitalrahmen nach, wählen Laufzeit und Namen Ihrer Gesellschaft und unterschreiben online.",
+      ...(pruef ? ["Mit Ihrer Unterschrift erteilen Sie uns Ihren Auftrag; wir prüfen ihn persönlich. Mit unserer Auftragsbestätigung kommt Ihr Vertrag zustande. Vorher zahlen Sie nichts."] : []),
     ],
     daten: [
       { label: "Kapitalrahmen", wert: kapitalCUsd(e.usd) },
-      { label: "Mit Ihrem Auftrag", wert: kapitalCEur(p.gruendungCents) },
+      { label: pruef ? KAPITAL_C_PRUEFUNG.seite.mitNeu : "Mit Ihrem Auftrag", wert: kapitalCEur(p.gruendungCents) },
       { label: "Mit der Eintragung", wert: kapitalCEur(p.erfolgCents) },
       { label: "Gültig bis", wert: tagDe(gueltigBis) },
     ],
@@ -395,9 +408,9 @@ export function verkaufKundenMailTexte(e: Pick<VerkaufEingabe, "anrede" | "vorna
   };
 }
 
-async function verkaufKundenMail(e: VerkaufEingabe, ref: string, link: string, gueltigBis: string, erneut: boolean): Promise<void> {
+async function verkaufKundenMail(e: VerkaufEingabe, ref: string, link: string, gueltigBis: string, erneut: boolean, pruef: boolean): Promise<void> {
   const est = verkaufEinstellung();
-  const T = verkaufKundenMailTexte(e, ref, gueltigBis, erneut, est.kursUsdJeEur);
+  const T = verkaufKundenMailTexte(e, ref, gueltigBis, erneut, est.kursUsdJeEur, pruef);
   const { GLOBAL_ROLLEN } = await import("@shared/fiaon-global");
   const { freitextSenden } = await import("../mail/motor");
   const r = await freitextSenden({
@@ -416,7 +429,7 @@ async function verkaufKundenMail(e: VerkaufEingabe, ref: string, link: string, g
     const { mailProtokoll } = await import("./fiaon-mail-log");
     await mailProtokoll({
       event: "global_verkauf_angebot_link", personId: null, empfaenger: e.email,
-      status: r.ok ? "versandt" : "fehlgeschlagen", grund: r.ok ? null : (r.grund ?? "unbekannt"), payload: { angebot: ref, erneut },
+      status: r.ok ? "versandt" : "fehlgeschlagen", grund: r.ok ? null : (r.grund ?? "unbekannt"), payload: { angebot: ref, erneut, pruefVorbehalt: pruef },
       ausgeloestVon: VERKAUF_WER, brevoMessageId: r.messageId ?? null,
     });
   } catch (x) { console.error(`[FIAON-VERKAUF] ${ref}: Mailprotokoll:`, x); }
@@ -492,19 +505,38 @@ async function verkaufAuftragVorhandenMail(e: VerkaufEingabe, kunde: Parameters<
   if (!r.ok) console.warn(`[FIAON-VERKAUF] ${ref}: Mail „Auftrag liegt vor“ nicht gesendet (${r.grund})`);
 }
 
-/** Mail und Aufgabe an Justin — bei jedem neuen Selbst-Angebot und bei jeder Anfrage aus dem Konfigurator. */
-async function verkaufMelden(e: VerkaufEingabe, weg: VerkaufWeg, est: VerkaufEinstellungServer, angebot: { ref: string; link: string; gueltigBis: string } | null, grundAus: string | null = null): Promise<void> {
+/** Was in einer Meldung an Justin über ein neues Selbst-Angebot steht (E-553: mit `pruef` = Prüfvorbehalt E-540). */
+export interface VerkaufMeldungAngebot { ref: string; link: string; gueltigBis: string; pruef: boolean }
+/**
+ * Titel und Text der Meldung an Justin (Mail und Aufgabe) — reine Funktion (Prüfstand). Intern, du.
+ * E-553 (08.12.2026): Mit Prüfvorbehalt sagt sie, dass der Kunde nach seiner Unterschrift auf Justins Annahme wartet — binnen sieben
+ * Tagen im Chefbüro › Global-Aufträge › Individualangebote, sonst Verfall.
+ */
+export function verkaufMeldungTexte(e: VerkaufEingabe, weg: VerkaufWeg, kursUsdJeEur: number, angebot: VerkaufMeldungAngebot | null, grundAus: string | null = null): { titel: string; text: string } {
   const name = `${e.vorname} ${e.nachname}`.trim();
-  const zeilen = verkaufMeldungZeilen(e, weg, est.kursUsdJeEur);
-  if (grundAus) zeilen.unshift(angebot ? grundAus : `Selbstabschluss war nicht möglich (${grundAus}) — bitte das Angebot von Hand anlegen.`);
+  const zeilen = verkaufMeldungZeilen(e, weg, kursUsdJeEur);
+  if (grundAus) {
+    // Ohne Angebot ersetzt der Grund die Zeile „Selbstabschluss … angelegt“ (sie stimmte hier nie); mit Angebot steht der Hinweis davor.
+    if (!angebot && weg === "abschluss") zeilen.shift();
+    zeilen.unshift(angebot ? grundAus : `Selbstabschluss war nicht möglich (${grundAus}) — bitte das Angebot von Hand anlegen.`);
+  }
   const titel = angebot
-    ? `Neues Selbst-Angebot ${angebot.ref}: ${name} · ${verkaufUsd(e.usd)}`
+    ? `Neues Selbst-Angebot ${angebot.ref}${angebot.pruef ? " (Prüfvorbehalt)" : ""}: ${name} · ${verkaufUsd(e.usd)}`
     : `Konfigurator-Anfrage: ${name}${e.interessen.includes("kapital") ? ` · ${verkaufUsd(e.usd)}` : " · ohne Kapital"}`;
   const text = [
     angebot ? `${name} hat sich im Konfigurator ein Angebot zusammengestellt. Es ist angelegt und bis ${tagDe(angebot.gueltigBis)} gültig; die Unterschrift ist frei.` : `${name} hat den Konfigurator abgeschickt.`,
+    angebot?.pruef ? `PRÜFVORBEHALT (E-540): Unterschreibt ${name}, ist der Vertrag NOCH NICHT geschlossen — der Auftrag steht auf „eingereicht“, ohne Rechnung und ohne Akte, und wartet auf deine Annahme. Du nimmst binnen ${KAPITAL_C_BINDUNG_TAGE} Tagen an: Chefbüro › Global-Aufträge › Individualangebote › „Auftrag annehmen“ — erst dann gehen Auftragsbestätigung und Rechnung automatisch raus. Ohne Entscheidung verfällt der Auftrag, und der Kunde bekommt eine höfliche Mail.` : "",
     ...zeilen,
-    angebot ? `Mit dem Auftrag ${verkaufEur(VERKAUF_PREISE.gruendungCents)} (Fast-Track wählbar), Erfolgshonorar mit der Eintragung.` : "",
+    angebot ? (angebot.pruef
+      ? `Nach deiner Annahme: Rechnung über ${verkaufEur(VERKAUF_PREISE.gruendungCents)} (Fast-Track wählbar), Erfolgshonorar mit der Eintragung.`
+      : `Mit dem Auftrag ${verkaufEur(VERKAUF_PREISE.gruendungCents)} (Fast-Track wählbar), Erfolgshonorar mit der Eintragung.`) : "",
   ].filter(Boolean).join("\n\n");
+  return { titel, text };
+}
+
+/** Mail und Aufgabe an Justin — bei jedem neuen Selbst-Angebot und bei jeder Anfrage aus dem Konfigurator. */
+async function verkaufMelden(e: VerkaufEingabe, weg: VerkaufWeg, est: VerkaufEinstellungServer, angebot: VerkaufMeldungAngebot | null, grundAus: string | null = null): Promise<void> {
+  const { titel, text } = verkaufMeldungTexte(e, weg, est.kursUsdJeEur, angebot, grundAus);
   if (angebot) {
     // Bei einer Anfrage legt der bestehende Eingang (globalAnfrageAnnehmen) schon Aufgabe und Dossier an — hier nur beim Angebot.
     const { auftragFuerKunden } = await import("../routes/fiaon-betreiber-todo");

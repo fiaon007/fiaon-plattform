@@ -196,7 +196,8 @@ export function verkaufEingabeLesen(roh: any): { ok: true; eingabe: VerkaufEinga
 // DIE PARAMETER DES SELBSTABSCHLUSSES — was der Server an kapitalCAnlegen gibt
 // Dieselbe Gestalt wie die Angebote, die seit E-505 von Hand entstehen: der Kunde wählt Rahmen (Regler), Laufzeit, Namen und
 // Fast-Track auf seiner Angebotsseite, trägt Geburtsdatum und Anschrift selbst ein und lädt den Reisepass nach der Unterschrift
-// hoch. Die Unterschrift ist frei (kein Warten auf uns). ddAbgeschlossen = false: Der Vertrag behauptet keine abgeschlossene
+// hoch. Die Unterschrift ist frei (kein Warten auf uns) — seit E-553 (08.12.2026) mit Prüfvorbehalt: Die Unterschrift reicht den Auftrag ein,
+// der Vertrag kommt mit unserer Auftragsbestätigung zustande. ddAbgeschlossen = false: Der Vertrag behauptet keine abgeschlossene
 // Prüfung. Zinsen, Laufzeiten, Garantie- und Zielwochen kommen aus KAPITAL_C_VORGABEN (wie bei jedem Angebot).
 // ═══════════════════════════════════════════════════════════════════════════
 export interface VerkaufEinstellung {
@@ -231,6 +232,11 @@ export function verkaufAngebotParameter(usd: number, e: Pick<VerkaufEinstellung,
     buerginAktiv: e.buerginAktiv,
     buerginStandAm: e.buerginStandAm,
     unterschriftFrei: true,
+    // E-553 (Justin 08.12.2026, „Ja, mit Prüfvorbehalt“): Jedes Angebot aus dem Honorarrechner trägt den Prüfvorbehalt E-540 — der Kunde
+    // unterschreibt frei, sein Klick reicht den Auftrag nur ein („eingereicht“); der Vertrag kommt erst mit Justins Annahme im Chefbüro
+    // zustande (binnen sieben Tagen, sonst Verfall). Beide Schalter entstehen hier zusammen in EINEM INSERT (kapitalCAnlegen: Parameter und
+    // Verlauf-Marke) — es gibt kein Fenster ohne Prüfvorbehalt; die Regel „in zwei Läufen“ gilt nur fürs Nachrüsten per Skript.
+    pruefVorbehalt: true,
     ddAbgeschlossen: false,
     datenVomKunden: true,
     fastTrackWahl: true,
@@ -465,7 +471,8 @@ const DE: VerkaufTexte = {
     h2a: "Ihr Angebot",
     h2b: "für die US-Gesellschaft.",
     leadA: "Sie wählen Ihre Schwerpunkte und Ihren Kapitalrahmen. Der Honorarrechner zeigt Ihr Honorar vollständig: mit Ihrem Auftrag, mit der Eintragung und ab dem zweiten Jahr.",
-    leadB: "Danach öffnet sich Ihr persönliches Angebot; unterzeichnen können Sie online.",
+    // E-553 (Prüfvorbehalt): vorher „Danach öffnet sich Ihr persönliches Angebot; unterzeichnen können Sie online.“
+    leadB: "Danach öffnet sich Ihr persönliches Angebot; Ihren Auftrag erteilen Sie online. Mit unserer Auftragsbestätigung kommt Ihr Vertrag zustande.",
     schritt1: "Ihre Schwerpunkte",
     schritt1Sub: "Mehrere sind möglich.",
     schritt2: "Ihr Kapitalrahmen",
@@ -659,7 +666,9 @@ const DE: VerkaufTexte = {
       { nr: "6", titel: "Vergütung und Fälligkeit", text: "Das Honorar mit Ihrem Auftrag, das Erfolgshonorar mit der Eintragung Ihrer Gesellschaft und die Jahresbetreuung ab dem zweiten Jahr. Alle Beträge sind Endpreise." },
       { nr: "7", titel: "Mitwirkung des Auftraggebers", text: "Was wir von Ihnen benötigen: Ihren Reisepass, wahre und vollständige Angaben und Ihre Unterschrift unter die Unterlagen, die wir Ihnen vorlegen." },
       { nr: "8", titel: "Pflichthinweise", text: "Was Sie vor dem Mandat wissen: Steuerpflicht im Wohnsitzland, jährliche Meldepflichten in den USA, die persönliche Haftung bei Firmenkreditkarten und unser Abgleich mit den Sanktionslisten." },
-      { nr: "9", titel: "Laufzeit und Ende", text: "Wann der Vertrag beginnt, wie lange die Begleitung läuft und wie er endet." },
+      // E-553: Das Angebot aus dem Honorarrechner trägt den Prüfvorbehalt — Ziffer 9 heißt dort „Zustandekommen, Laufzeit und Ende“.
+      // Vorher: titel „Laufzeit und Ende“, text „Wann der Vertrag beginnt, wie lange die Begleitung läuft und wie er endet.“
+      { nr: "9", titel: "Zustandekommen, Laufzeit und Ende", text: "Wie Ihr Vertrag zustande kommt (mit unserer Auftragsbestätigung), wann er beginnt, wie lange die Begleitung läuft und wie er endet." },
       { nr: "10", titel: "Widerrufsrecht", text: "Ihr gesetzliches Widerrufsrecht als Verbraucher: vierzehn Tage. Belehrung und Muster-Formular stehen in der Anlage." },
       { nr: "11", titel: "Haftung", text: "Wofür FIAON haftet und wofür die Partner mit eigener Zulassung haften." },
       { nr: "12", titel: "Vertraulichkeit und Datenschutz", text: "Wie wir mit Ihren Unterlagen und Ihren Daten umgehen." },
@@ -787,7 +796,8 @@ const EN: VerkaufTexte = {
     h2a: "Your proposal",
     h2b: "for a US company.",
     leadA: "Choose your priorities and your funding target. The fee calculator sets out your fees in full: on engagement, on registration and from the second year.",
-    leadB: "Your personal proposal then opens; you may sign online.",
+    // E-553 (review before acceptance): previously “Your personal proposal then opens; you may sign online.”
+    leadB: "Your personal proposal then opens; you instruct us online. Your agreement is concluded when we confirm your instruction.",
     schritt1: "Your priorities",
     schritt1Sub: "You may choose several.",
     schritt2: "Your funding target",
@@ -980,7 +990,8 @@ const EN: VerkaufTexte = {
       { nr: "6", titel: "Fees and due dates", text: "The fee on engagement, the success fee on registration of your company, and annual administration from the second year. All fees are stated in full; nothing is added." },
       { nr: "7", titel: "Your cooperation", text: "What we need from you: your passport, true and complete information, and your signature on the documents we present." },
       { nr: "8", titel: "Mandatory information", text: "What to know before you instruct us: tax liability in your country of residence, annual filing duties in the United States, the personal guarantee for business credit cards and our sanctions screening." },
-      { nr: "9", titel: "Term and end", text: "When the agreement begins, how long our support runs and how it ends." },
+      // E-553: previously titel “Term and end”, text “When the agreement begins, how long our support runs and how it ends.”
+      { nr: "9", titel: "Conclusion, term and end", text: "How your agreement is concluded (when we confirm your instruction), when it begins, how long our support runs and how it ends." },
       { nr: "10", titel: "Right of withdrawal", text: "Your statutory right of withdrawal as a consumer: fourteen days. The instructions and the model form are in the annex." },
       { nr: "11", titel: "Liability", text: "What FIAON is liable for, and what the independently licensed partners are liable for." },
       { nr: "12", titel: "Confidentiality and data protection", text: "How we handle your documents and your data." },
@@ -1023,7 +1034,8 @@ export function verkaufPfad(s: VerkaufSprache = "de", q?: { rahmen?: number }): 
 export function verkaufMeldungZeilen(e: VerkaufEingabe, weg: VerkaufWeg, kursUsdJeEur: number): string[] {
   const p = verkaufPreis(Math.min(e.usd, VERKAUF_RAHMEN.maxUsd), kursUsdJeEur);
   const wegText: Record<VerkaufWeg, string> = {
-    abschluss: "Selbstabschluss — das Angebot ist angelegt, die Unterschrift ist frei.",
+    // E-553: vorher „Selbstabschluss — das Angebot ist angelegt, die Unterschrift ist frei.“
+    abschluss: "Selbstabschluss mit Prüfvorbehalt — das Angebot ist angelegt, die Unterschrift ist frei; der Vertrag gilt erst mit deiner Annahme.",
     miami: "Persönlicher Weg: ab 1 Mio. US-Dollar in Miami — bitte Termin abstimmen.",
     bestand: "Persönlicher Weg: bestehende US-Gesellschaft — Unterlagen anfordern, prüfen, dann Angebot „übernehmen statt neu gründen“ (E-506).",
     vorhaben: e.land === "AT" ? "Persönlicher Weg: Wohnsitz Österreich — kein Selbstabschluss; Vorhaben persönlich besprechen." : "Persönlicher Weg: Wohnsitz außerhalb von Deutschland, Österreich und der Schweiz.",

@@ -84,6 +84,26 @@ export interface AgentUpdate {
 // Neueste zuerst.
 export const AGENT_UPDATES: AgentUpdate[] = [
   {
+    // E-553 (08.12.2026): Honorarrechner schließt für alle selbst ab — jedes Angebot mit Prüfvorbehalt (E-540).
+    id: "2026-12-08-honorarrechner-pruefvorbehalt",
+    date: "2026-12-08",
+    category: "Geändert",
+    title: "FIAON Global: Besucher des Honorarrechners unterschreiben jetzt direkt online — der Vertrag gilt erst mit Justins Annahme",
+    summary:
+      "Wer auf fiaon.com den Honorarrechner ausfüllt, bekommt sein Angebot sofort und unterschreibt online. Mit der Unterschrift erteilt er "
+      + "nur seinen Auftrag — der Vertrag kommt erst zustande, wenn Justin ihn annimmt (binnen sieben Tagen). Danach rufst du wie gewohnt an.",
+    changes: [
+      "Nach dem Absenden öffnet sich das persönliche Angebot: Der Kunde wählt, trägt seine Angaben ein und unterschreibt.",
+      "Mit der Unterschrift steht der Auftrag auf „eingereicht“ — noch kein Vertrag, keine Rechnung, keine Akte.",
+      "Justin nimmt im Chefbüro an. Erst dann bekommt der Kunde die Auftragsbestätigung mit Vertrag und Rechnung per E-Mail.",
+      "Nimmt Justin nicht binnen sieben Tagen an, ist der Kunde frei und bekommt automatisch eine höfliche Mail.",
+    ],
+    howto: [
+      "Ruft ein Kunde vor der Annahme an: „Ihr Auftrag liegt uns vor, wir prüfen ihn persönlich.“ — nie „Sie sind angenommen“.",
+      "Nach Justins Annahme rufst du wie gewohnt an (Zahlung der Gründung, Reisepass hochladen).",
+    ],
+  },
+  {
     // E-553 (08.12.2026): persönliches PDF (z. B. Tagesplan) direkt an der Aufgabe.
     id: "2026-12-08-team-pdf",
     date: "2026-12-08",

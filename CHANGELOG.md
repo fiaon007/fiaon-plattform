@@ -5,6 +5,27 @@ Jede Änderung am System bekommt hier einen Eintrag im selben Commit:
 
 ---
 
+## 08.12.2026 — E-553: Der Honorarrechner schließt für alle selbst ab — jedes Angebot mit Prüfvorbehalt
+
+- **Anlass:** Justin (08.12.): „Ja, mit Prüfvorbehalt“. Bisher lief der Honorarrechner auf fiaon.com im Probebetrieb: Nur ein angemeldeter
+  Chefbüro-Browser bekam sofort ein Angebot, alle anderen schickten eine Anfrage. Damit jeder Besucher selbst abschließen kann, ohne dass ein
+  Vertrag ohne Justins Prüfung entsteht, trägt jetzt jedes Angebot aus dem Honorarrechner den Prüfvorbehalt (E-540).
+- **Was sich ändert:** Der Besucher wählt, trägt ein, unterschreibt und erteilt den Auftrag. Danach steht der Auftrag auf „eingereicht“ — noch
+  kein Vertrag, keine Rechnung, keine Akte. Justin nimmt im Chefbüro › Global-Aufträge › Individualangebote mit „Auftrag annehmen“ binnen
+  sieben Tagen an; erst dann gehen Auftragsbestätigung und Rechnung automatisch raus. Ohne Entscheidung verfällt der Auftrag, und der Kunde
+  bekommt eine höfliche Mail. Angebotsseite, Vertrag und Abläufe sind die geprüften der Prüf-Fassung (E-540) — unverändert.
+- **Texte:** Honorarrechner (Satz unter der Überschrift, deutsch und englisch): „Danach öffnet sich Ihr persönliches Angebot; Ihren Auftrag
+  erteilen Sie online. Mit unserer Auftragsbestätigung kommt Ihr Vertrag zustande.“ Die Mail mit dem Link sagt zusätzlich „Mit Ihrer
+  Unterschrift erteilen Sie uns Ihren Auftrag; wir prüfen ihn persönlich. Mit unserer Auftragsbestätigung kommt Ihr Vertrag zustande. Vorher
+  zahlen Sie nichts.“ und nennt den ersten Betrag „Mit unserer Auftragsbestätigung“ (wie die Angebotsseite). Ältere Angebote ohne
+  Prüfvorbehalt bekommen die Mail wortgleich wie bisher. „Ihr Vertrag im Überblick“ nennt Ziffer 9 wie der Vertrag: „Zustandekommen,
+  Laufzeit und Ende“. Die Meldung an Justin sagt, dass der Kunde nach seiner Unterschrift auf die Annahme wartet (Frist und Klickweg).
+- **Unverändert:** die Weiche (Österreich, anderes Land, ab 1 Mio. US-$, bestehende Gesellschaft, ohne Kapital → persönlicher Weg),
+  Tagesgrenze, Deckel, Bürgin, der Hinweis bei Probeläufen aus dem Chefbüro, die Sperre nach abgelehntem oder verfallenem Auftrag.
+  Der Probebetrieb selbst wird über die Einstellung `GLOBAL_VERKAUF` („nurLeitung“) umgeschaltet, nicht im Code.
+- **Wo:** `shared/fiaon-global-verkauf.ts` (Parameter, Texte), `server/lib/fiaon-global-verkauf.ts` (Mail, Meldung), Prüfstände
+  `scripts/pruef-verkaufsmotor.ts` (Abschnitt 8b) und `scripts/pruef-kapital-pruefvorbehalt.ts` (Abschnitt H).
+
 ## 08.12.2026 — E-553 (Team-PDF an der Aufgabe): persönliches PDF direkt aus der Aufgabe öffnen
 
 - **Was:** Im Chefbüro unter Meine Liste (`/admin/todo`) hat jede an einen Mitarbeiter übergebene Aufgabe das Feld „PDF anhängen“

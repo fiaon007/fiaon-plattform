@@ -28,6 +28,8 @@
 //      Bindung kein Vertrag (keine Bestellung/Rechnung, ruhiger Satz), M3 der Kunde erfährt die Annahme erst mit der Auftragsbestätigung,
 //      D1–D9 (Bindung vor dem Statuswechsel, E-Mail korrigieren, „Nachholen“, „Mein Auftrag“, Vertragsstand, Garantie-Satz, Verfall-
 //      Texte, kein Antwort-Datum, Verfall robust)
+//   H  E-553 (08.12.2026): das Angebot aus dem Honorarrechner trägt den Prüfvorbehalt — ein INSERT mit Parameter und Verlauf-Marke,
+//      derselbe Zustand wie ein Angebot von Hand (Kundenseite, Liste, Vertrag, Annahme-Texte), Einreichen, Bindung, Stundenlauf, Sperren
 //   G  nur mit --lokal: derselbe Weg ECHT gegen eine Prüfstand-Kopie (127.0.0.1) und den lokalen Server (PRUEF_BASIS, gleiches
 //      SESSION_SECRET): Einreichen, Eingang, Doppelklick, Eingangsansicht, Sperren, Crons, Annahme, Verfall, Ablehnung, Erinnerung,
 //      E-Mail korrigieren, Annahme zu spät (Kritik), Bestand ohne Schalter, verlorener Schalter (G13); Nachtrag: G14 Stand der
@@ -977,6 +979,73 @@ abschnitt("N", "N Nachtrag der Gegenlese — Auftragsbestätigung im Chefbüro, 
   ok(/verfallMeldungOffen: true/.test(verfallQ) && /await kapitalCVerfallMelden\(id\);/.test(verfallQ) && /pruefMarke\(id, "verfallEntwurfAm"/.test(meldenQ) && /pruefMarke\(id, "verfallJustinMailAm"/.test(meldenQ)
     && /pruefSetzen\(id, \{ verfallGemeldetAm:/.test(meldenQ) && /strpos\(schalter::text, 'verfallMeldungOffen'\) > 0 AND strpos\(schalter::text, 'verfallGemeldetAm'\) = 0/.test(laufQ) && /kapitalCVerfallMelden\(Number\(r\.id\)\)/.test(laufQ),
   "D9 Quelltext: Statuswechsel mit Marke, die Meldung wiederholbar (Entwurf und js@-Mail je einmal, zuletzt verfallGemeldetAm), der Stundenlauf holt nach");
+}
+
+// ═══ H E-553 — DAS ANGEBOT AUS DEM HONORARRECHNER TRÄGT DEN PRÜFVORBEHALT ═══════════════════════════════════
+// Justin 08.12.2026 („Ja, mit Prüfvorbehalt“): Der Honorarrechner schließt für alle selbst ab — jedes Angebot entsteht mit pruefVorbehalt UND
+// unterschriftFrei. Beweis: (H1) die Parameter tragen beide Schalter, (H2) kapitalCAnlegen schreibt Parameter und Verlauf-Marke in EINEM
+// INSERT (kein Fenster ohne Prüfvorbehalt — die Regel „zwei Läufe“ gilt nur fürs Nachrüsten per Skript), (H3) die Zeile ist im selben Zustand
+// wie ein Angebot von Hand mit Prüfvorbehalt (nichts liest erstellt_von), (H4) die Unterschrift führt in den Einreichen-Weg mit Bindung von
+// sieben Tagen, Chefbüro-Knöpfen und Stundenlauf (Verfall), (H5) die Verkauf-Sperre nach Ablehnung oder Verfall bleibt.
+abschnitt("H", "H E-553 — Honorarrechner mit Prüfvorbehalt: ein INSERT, derselbe Zustand wie von Hand (H1–H5)");
+{
+  const VG = await import("../shared/fiaon-global-verkauf");
+  const est = { kursUsdJeEur: 1.1165, kursDatum: "2026-11-06", buerginAktiv: false, buerginStandAm: "", team: [], selbstMaxUsd: VG.VERKAUF_RAHMEN.selbstMaxUsd };
+  const rohV = VG.verkaufAngebotParameter(150_000, est);
+  const pV = C.kapitalCNeuesAngebotParameter(rohV);
+  // H1 — beide Schalter, gültig, nie die Prüfung vor dem Auftrag (E-550 schlösse sich mit pruefVorbehalt aus)
+  ok(rohV.pruefVorbehalt === true && rohV.unterschriftFrei === true && pV.pruefVorbehalt === true && pV.unterschriftFrei === true && !pV.pruefAnfrage && C.kapitalCParameterFehler(pV) === null,
+    "H1 verkaufAngebotParameter → kapitalCNeuesAngebotParameter: pruefVorbehalt und unterschriftFrei an, keine pruefAnfrage, Parameter gültig", { pruef: pV.pruefVorbehalt, frei: pV.unterschriftFrei });
+  // H2 — EIN INSERT: Parameter mit Schalter und Verlauf mit Marke „an“ entstehen zusammen; danach ändert kapitalCAnlegen nichts mehr an der Zeile
+  const kapC = readFileSync(path.join(WURZEL, "server/lib/fiaon-global-angebot-kapital-c.ts"), "utf8");
+  const vk = readFileSync(path.join(WURZEL, "server/lib/fiaon-global-verkauf.ts"), "utf8");
+  const stueckH = (q: string, von: string, bis: string) => { const i = q.indexOf(von); const j = q.indexOf(bis, i + von.length); return i >= 0 && j > i ? q.slice(i, j) : ""; };
+  const anlegen = stueckH(kapC, "export async function kapitalCAnlegen(", "\n}\n");
+  ok(anlegen.length > 500 && /const parameter = kapitalCNeuesAngebotParameter\(ein\?\.parameter\);/.test(anlegen)
+    && /const verlauf0 = \[\{ am: am0, wer, was: "Kapital-Angebot \(Fassung C, Privatperson\) angelegt" \}, \.\.\.\(parameter\.pruefVorbehalt \? \[\{ am: am0, wer, was: KAPITAL_C_PRUEFUNG\.intern\.markeAn, pruefVorbehalt: true \}\] : \[\]\)/.test(anlegen)
+    && (anlegen.match(/INSERT INTO fiaon_global_angebote /g) ?? []).length === 1 && /VALUES \([\s\S]*?\$\{jsonb\(parameter\)\}[\s\S]*?\$\{jsonb\(verlauf0\)\}\)/.test(anlegen)
+    && !/UPDATE fiaon_global_angebote/.test(anlegen) && !/parameter\.pruefVorbehalt\s*=/.test(anlegen) && !/delete parameter/.test(anlegen),
+    "H2 kapitalCAnlegen: Parameter (mit Schalter) und Verlauf (mit Marke „an“) in EINEM INSERT, keine spätere Änderung der Zeile — kein Fenster ohne Prüfvorbehalt");
+  ok(/const parameter = verkaufAngebotParameter\(e\.usd, est\);[\s\S]{0,400}?kapitalCAnlegen\(\{[\s\S]{0,300}?\n\s*parameter,\n[\s\S]{0,80}?\}, VERKAUF_WER\)/.test(vk) && !/pruefVorbehalt:\s*false/.test(vk),
+    "H2 Honorarrechner: genau diese Parameter gehen an kapitalCAnlegen (nichts nimmt den Schalter weg)");
+  // H3 — derselbe Zustand wie von Hand: Marke im Verlauf, nicht „verloren“, Vertragsstand und Annahme-Texte der Prüf-Fassung; erstellt_von zählt nicht
+  const verlaufV = [{ am: "2026-12-08T09:00:00.000Z", wer: "Konfigurator (Selbstabschluss)", was: "Kapital-Angebot (Fassung C, Privatperson) angelegt" }, { am: "2026-12-08T09:00:00.000Z", wer: "Konfigurator (Selbstabschluss)", was: P.intern.markeAn, pruefVorbehalt: true }];
+  const zV = { ...zeileOffen(pV, KUNDE_DK, { verlauf: verlaufV }), erstellt_von: "Konfigurator (Selbstabschluss)" };
+  const zH = { ...zV, erstellt_von: "Skript angebot-kapital-anlegen", verlauf: verlaufV.map((x) => ({ ...x, wer: "Skript angebot-kapital-anlegen" })) };
+  const dV = KS.kapitalCDatenAus(zV);
+  // Die Marke selbst liest kapitalCPruefVorbehaltVerloren: ohne Schalter in den Parametern meldete sie „verloren“ — also steht sie im Verlauf.
+  ok(KS.kapitalCPruefVorbehaltVerloren(zV as any, {}) === true && KS.kapitalCPruefVorbehaltVerloren(zV as any, dV.parameter) === false, "H3 Verlauf-Marke „an“ steht, der Schalter gilt als gesetzt (nicht „verloren“)");
+  ok(C.kapitalCVertragsstand(dV.fassung, dV.parameter.tempoFassung, true) === C.kapitalCVertragsstand(dV.fassung, dV.parameter.tempoFassung, dV.parameter.pruefVorbehalt === true)
+    && C.kapitalCVertragUnterzeile(dV).includes(C.kapitalCBerlinDatum(`${C.KAPITAL_C_PRUEF_STAND}T12:00:00Z`)) && C.kapitalCZiffern(dV).find((z) => z.nr === 9)?.titel === P.vertrag.z9titel,
+    "H3 Vertrag: Vertragsstand der Prüf-Fassung und Ziffer 9 „Zustandekommen, Laufzeit und Ende“", C.kapitalCVertragUnterzeile(dV));
+  const at = C.kapitalCAnnahmeTexte(dV);
+  ok(at.unterKnopf.startsWith("Mit dem Klick erteilen Sie Ihren Auftrag verbindlich.") && at.unterKnopf.includes("Mit unserer Auftragsbestätigung kommt Ihr Vertrag zustande") && at.gesperrt === P.annahme.gesperrt && at.leserKnopf === P.annahme.leserKnopf
+    && C.kapitalCAngabenTexte(dV.parameter).sub === P.angabenSub, "H3 Annahme-Texte der Prüf-Fassung (Satz unter dem Knopf, „Zum Auftrag“, Reisepass erst nach der Auftragsbestätigung)");
+  const sichtV = (await KS.kapitalCKundenSicht("T", zV as any, { leitung: true })).body as any;
+  const sichtH = (await KS.kapitalCKundenSicht("T", zH as any, { leitung: true })).body as any;
+  const unterschiede = (a: any, b: any) => Object.keys({ ...a, ...b }).filter((k) => JSON.stringify(a[k]) !== JSON.stringify(b[k]));
+  // Vorschau der Leitung (sie meldet nichts, ohne Datenbank): „annahmeBereit“ ist dort immer false — für den Kunden zählt „fehlt“ leer.
+  ok(Array.isArray(sichtV.fehlt) && sichtV.fehlt.length === 0 && JSON.stringify(sichtV) === JSON.stringify(sichtH), "H3 Kundenseite: für den Kunden unterschreibbar und byte-gleich zum Angebot von Hand mit denselben Parametern (erstellt_von zählt nicht)", { bereit: sichtV.annahmeBereit, fehlt: sichtV.fehlt, anders: unterschiede(sichtV, sichtH) });
+  const lV = KS.kapitalCListenEintrag(zV as any, { heute: "2026-12-08", aufrufe: null, teile: [] }) as any;
+  const lH = KS.kapitalCListenEintrag(zH as any, { heute: "2026-12-08", aufrufe: null, teile: [] }) as any;
+  ok(JSON.stringify({ ...lV, erstelltVon: null, verlauf: null }) === JSON.stringify({ ...lH, erstelltVon: null, verlauf: null }) && lV.annahmeBereit === true, "H3 Chefbüro-Liste: gleich bis auf „erstellt von“ und den Namen im Verlauf", { bereit: lV.annahmeBereit, anders: unterschiede(lV, lH) });
+  // H4 — die Unterschrift: Einreichen-Weg (Status „eingereicht“, Bindung sieben Tage), Knöpfe im Chefbüro, Stundenlauf und Verfall ohne Herkunftsfilter
+  ok(/if \(d\.parameter\.pruefVorbehalt\) return kapitalCEinreichen\(z, d, /.test(kapC) && /SET status = 'eingereicht'/.test(stueckH(kapC, "async function kapitalCEinreichen(", "\n}\n")),
+    "H4 Klick des Kunden: mit Prüfvorbehalt kapitalCEinreichen (Status „eingereicht“, kein Vertrag, keine Rechnung)");
+  const wahlH = { llc: { wunsch: "MUSTER VENTURES", alternative1: "B VENTURES", alternative2: "" }, laufzeitJahre: 10, sofortBeginn: true, fastTrack: false };
+  const schH = KS.kapitalCSchalterBeiAnnahme(dV, wahlH, C.kapitalCPlan(dV.parameter, 10), UNTERSCHRIFT) as any;
+  const zE = { ...zV, status: "eingereicht", text_hash: KS.kapitalCTextHash(dV), ip: "203.0.113.7", user_agent: UA, schalter: schH };
+  const prH = C.kapitalCPruefungAus(schH);
+  ok(prH?.fassung === C.KAPITAL_C_PRUEF_FASSUNG && prH.bindungBis === C.kapitalCBindungBis(UNTERSCHRIFT.am) && prH.bindungBis === "2026-12-08", "H4 Prüfvermerk beim Einreichen: Fassung E-540, Bindung Eingangstag + sieben Tage", prH);
+  const LE = KS.kapitalCListenEintrag(zE as any, { heute: "2026-12-03", aufrufe: null, teile: [] }) as any;
+  ok(LE.status === "eingereicht" && LE.knoepfe.annehmen === null && LE.knoepfe.ablehnen === null && LE.pruefung?.statusText === "Eingereicht — bitte prüfen", "H4 Chefbüro › Individualangebote: „Auftrag annehmen“ und „Ablehnen“ frei, Status „Eingereicht — bitte prüfen“");
+  ok((KS.kapitalCListenEintrag(zE as any, { heute: "2026-12-09", aufrufe: null, teile: [] }) as any).knoepfe.annehmen === P.chef.bindungVorbei("08.12.2026"), "H4 nach den sieben Tagen: „Auftrag annehmen“ gesperrt (Verfall)");
+  const lauf = stueckH(kapC, "export async function kapitalCPruefLauf", "\n}\n");
+  ok(/WHERE status = 'eingereicht' AND fassung LIKE 'IA-KAPITAL-%-C'/.test(lauf) && !/erstellt_von\s*(=|<>|LIKE|IN)/.test(kapC) && !/Konfigurator/.test(kapC.replace(/\/\/[^\n]*/g, "")),
+    "H4 Stundenlauf (Aufgabe, Erinnerungen, Verfall) nimmt jeden eingereichten Auftrag — kein Filter auf die Herkunft");
+  // H5 — unverändert: die Sperre nach Ablehnung oder Verfall und der Zweig „Auftrag liegt vor“ im Honorarrechner
+  ok(/if \(offen && String\(offen\.status\) === "eingereicht"\) return verkaufAuftragLiegtVor\(/.test(vk) && /strpos\(schalter::text, 'pruefung'\) > 0 OR strpos\(schalter::text, 'pruefAnfrage'\) > 0/.test(vk),
+    "H5 Honorarrechner: „Auftrag liegt vor“ und die Sperre nach Ablehnung oder Verfall bleiben");
 }
 
 // ═══ G LOKAL: derselbe Weg ECHT — Prüfstand-DB auf 127.0.0.1 + lokaler Server ═══════════════════════════════

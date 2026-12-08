@@ -100,6 +100,14 @@ for (const pfad of [...GLOBAL_SEITEN.map((s) => s.pfad), ...GLOBAL_SEITEN_EN.map
     ok(html.includes('<meta property="og:site_name" content="FIAON Global"'), `${pfad}: og:site_name ist nicht „FIAON Global“`);
     ok(/<meta name="robots" content="noindex,nofollow"/.test(html), `${pfad}: robots ist nicht noindex,nofollow`);
   }
+  // Gemeinsame Seiten, die Global-Kunden geschickt bekommen (Terminseite, Kontakt, Recht): Vorschaubild von FIAON Global, kein Werbesatz im
+  // Bild-Alternativtext oder in einem Meta-Tag (das Bild og-fiaon.jpg trägt den Satz groß im Bild).
+  for (const [pfad, bild] of [["/justin", GLOBAL_BILD], ["/en/book-a-call", GLOBAL_BILD_EN], ["/kontakt", GLOBAL_BILD], ["/en/contact", GLOBAL_BILD_EN],
+    ["/impressum", GLOBAL_BILD], ["/datenschutz", GLOBAL_BILD], ["/privacy", GLOBAL_BILD], ["/agb", GLOBAL_BILD]] as const) {
+    const kopf = (seitenHtml(pfad) ?? "").split("</head>")[0];
+    ok(kopf.includes(`<meta property="og:image" content="${bild}"`), `${pfad}: og:image ist nicht das Bild von FIAON Global`);
+    ok(!(kopf.match(/<(meta|title)[^>]*>/g) ?? []).some((m) => /Betriebssystem für Bonität/.test(m)) && !/<title>[^<]*Betriebssystem für Bonität/.test(kopf), `${pfad}: Werbesatz in Titel oder Meta-Tag`);
+  }
   // Token-Schreibweise bleibt (canonical/og:url = die Adresse selbst); keine Adresse außerhalb von /business.
   const a = businessLinkSeite("/business/angebot/FIAON-IA-TEST000.1797976799000.AbCdEf/");
   ok(a?.pfad === "/business/angebot/FIAON-IA-TEST000.1797976799000.AbCdEf", "businessLinkSeite: Groß/klein oder Schrägstrich des Tokens verändert");

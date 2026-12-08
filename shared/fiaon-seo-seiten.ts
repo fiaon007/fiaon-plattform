@@ -810,7 +810,7 @@ export const SEO_SEITEN: Record<string, SeoSeite> = {
   // UNTERNEHMEN
   // ═════════════════════════════════════════════════════════════════════════
   "/kontakt": {
-    pfad: "/kontakt", art: "unternehmen", stand: PFEILER, prio: 0.6,
+    pfad: "/kontakt", art: "unternehmen", stand: PFEILER, prio: 0.6, bild: GLOBAL_BILD,
     titel: "Kontakt & Support: FIAON erreichen — Telefon, E-Mail",
     beschreibung: "Schreiben Sie uns Ihr Anliegen, fragen Sie den Assistenten oder lassen Sie sich zurückrufen. Telefon +41 44 244 93 01, support@fiaon.com – werktags.",
     h1: "Wir sind erreichbar.",
@@ -823,7 +823,7 @@ export const SEO_SEITEN: Record<string, SeoSeite> = {
     weiter: ["/fiaon-erfahrungen", "/team", "/preise", "/privatkunden"],
     krumen: [{ name: "Kontakt", pfad: "/kontakt" }],
     en: {
-      pfad: "/en/contact",
+      pfad: "/en/contact", bild: GLOBAL_BILD_EN,
       titel: "Contact & support: phone, e-mail, assistant, urgent matters",
       beschreibung: "FIAON support: phone +41 44 244 93 01, e-mail support@fiaon.com. An assistant that knows the platform, and a direct line to the management.",
       h1: "We are reachable.",
@@ -1032,7 +1032,7 @@ export const SEO_SEITEN: Record<string, SeoSeite> = {
   // 05.09.2026 (E-124): Justins Buchungsseite — ein Link zum Weitergeben, nicht
   // zum Finden. noindex, damit Google keine Termine beim Gründer anpreist.
   "/justin": {
-    pfad: "/justin", art: "unternehmen", stand: "2026-09-05", prio: 0.1, robots: "noindex,follow",
+    pfad: "/justin", art: "unternehmen", stand: "2026-09-05", prio: 0.1, robots: "noindex,follow", bild: GLOBAL_BILD,
     titel: "Termin mit Justin Schwarzott, Gründer von FIAON",
     beschreibung: "Wählen Sie eine Zeit – Justin Schwarzott ruft Sie an. 30 Minuten, telefonisch, höchstens drei Gespräche am Tag. Für Partner, Investoren, Presse und Kunden.",
     h1: "Sprechen Sie direkt mit dem Gründer.",
@@ -1049,7 +1049,7 @@ export const SEO_SEITEN: Record<string, SeoSeite> = {
     weiter: ["/kontakt", "/preise", "/werkzeuge/eintrag-pruefen", "/fiaon-erfahrungen", "/hilfe"],
     krumen: [{ name: "Startgespräch buchen", pfad: "/termin" }],
     en: {
-      pfad: "/en/book-a-call",
+      pfad: "/en/book-a-call", bild: GLOBAL_BILD_EN,
       titel: "Book a call: 15 minutes with a person, free | FIAON",
       beschreibung: "Rather talk first? Choose a time slot — one of our team calls you, explains what your report shows and which plan fits. Free and without obligation.",
       h1: "Rather talk first?",
@@ -2362,7 +2362,7 @@ export const SEO_SEITEN: Record<string, SeoSeite> = {
   // RECHTLICHES — indexierbar, nicht beworben
   // ═════════════════════════════════════════════════════════════════════════
   "/impressum": {
-    pfad: "/impressum", art: "recht", stand: "2026-11-25", prio: 0.3,
+    pfad: "/impressum", art: "recht", stand: "2026-11-25", prio: 0.3, bild: GLOBAL_BILD,
     titel: "Impressum: FIAON LTD, London — Anbieterkennzeichnung",
     beschreibung: "Anbieterkennzeichnung: FIAON LTD, 128 City Road, London, Company Registration Number 17318250, Vertretung, Kontakt und Verbraucherstreitbeilegung.",
     h1: "Impressum / Legal Notice",
@@ -2373,7 +2373,7 @@ export const SEO_SEITEN: Record<string, SeoSeite> = {
     krumen: [{ name: "Impressum", pfad: "/impressum" }],
   },
   "/privacy": {
-    pfad: "/privacy", art: "recht", stand: "2026-08-22", prio: 0.3,
+    pfad: "/privacy", art: "recht", stand: "2026-08-22", prio: 0.3, bild: GLOBAL_BILD,
     titel: "Datenschutzerklärung — FIAON",
     beschreibung: "Welche Daten FIAON verarbeitet, auf welcher Rechtsgrundlage, wie lange wir sie speichern und welche Rechte Sie nach der DSGVO haben – bis zur Löschung.",
     h1: "Datenschutzerklärung",
@@ -2383,7 +2383,7 @@ export const SEO_SEITEN: Record<string, SeoSeite> = {
   },
   // 06.09.2026: der deutsche Pfad, den Mails und Kundenbereich verlinken — kanonisch bleibt /privacy.
   "/datenschutz": {
-    pfad: "/datenschutz", art: "recht", stand: "2026-09-06", prio: 0.1, robots: "noindex,follow", canonical: "/privacy",
+    pfad: "/datenschutz", art: "recht", stand: "2026-09-06", prio: 0.1, robots: "noindex,follow", canonical: "/privacy", bild: GLOBAL_BILD,
     titel: "Datenschutzerklärung — FIAON",
     beschreibung: "Welche Daten FIAON verarbeitet, auf welcher Rechtsgrundlage, wie lange wir sie speichern und welche Rechte Sie nach der DSGVO haben – bis zur Löschung.",
     h1: "Datenschutzerklärung",
@@ -2393,7 +2393,7 @@ export const SEO_SEITEN: Record<string, SeoSeite> = {
   },
   // stand = die Fassung der AGB (E-283): Der Text ändert sich mit der Fassung, nicht dazwischen.
   "/agb": {
-    pfad: "/agb", art: "recht", stand: AGB_FASSUNG, prio: 0.3,
+    pfad: "/agb", art: "recht", stand: AGB_FASSUNG, prio: 0.3, bild: GLOBAL_BILD,
     titel: "Allgemeine Geschäftsbedingungen (AGB) — FIAON",
     beschreibung: "Die Bedingungen für die Leistungen von FIAON: Vertragsschluss, Laufzeit von zwölf Monatsraten, Zahlung per Überweisung, Kündigung, Widerruf und Haftung.",
     h1: "Allgemeine Geschäftsbedingungen (AGB)",

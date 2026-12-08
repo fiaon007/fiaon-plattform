@@ -2963,11 +2963,14 @@ export const RUNDGANG_LEAD_MOTOR: RundgangSchritt[] = [
       + "nicht antwortet, bekommt höchstens drei kurze Nachfass-Mails im selben Faden (N1 erst nach dem angekündigten Anruf, Mo–Fr 9–18 Uhr). "
       + "Schluss ist bei Termin, Antwort, „keine Mails\u201c, einem Anruf-Ergebnis im Cockpit oder wenn er Kunde wird. Antworten "
       + "landen bei Justin; das Cockpit bekommt eine Zeile, die zuständige Person EINEN Rückruf-Auftrag (keinen bei Termin oder wenn "
-      + "Justin selbst im Faden schreibt). „kein Interesse\u201c heißt auch: kein Anruf mehr. Führt gerade nicht Justin die Gespräche, "
-      + "gehen keine Lead-Mails. Höchstens 20 Willkommens-Mails am Tag (einstellbar) — darüber schlägt der Lead-Wächter an.",
+      + "Justin selbst im Faden schreibt). „kein Interesse\u201c heißt auch: kein Anruf mehr. Führt gerade jemand anderes die Erstgespräche "
+      + "(Rückholung › FIAON Global), gehen die Mails trotzdem aus js@ und nennen diese Person; nur ohne mailtauglichen Namen wartet "
+      + "die Willkommens-Mail. Höchstens 20 Willkommens-Mails am Tag (einstellbar) — darüber schlägt der Lead-Wächter an.",
     tipp: "Zwei Schalter, Vorgabe aus (dazu der Not-Aus „Antworten in js@ lesen“). Erst den Prüfversand lesen, dann einschalten: Das Einschalten setzt den Zählbeginn — "
       + "Leads von vorher bekommen nie eine automatische Mail (für sie gibt es Entwürfe in js@ per Skript). „Vorschau“ zeigt jede "
-      + "Fassung (Meta, Website, Bestandskunde, Österreich, Englisch) oder die Mail zu einer echten Anfrage — ohne zu senden.",
+      + "Fassung (Meta, Website, Bestandskunde, Österreich, Englisch) oder die Mail zu einer echten Anfrage — ohne zu senden. "
+      + "„Ausgelassene nachholen\u201c zeigt erst, wer in den letzten 24 Stunden nur wegen „Gespräche führt nicht Justin\u201c keine Mail "
+      + "bekam; „Jetzt senden\u201c holt sie dann mit allen Regeln nach.",
   },
   // E-481 (05.11.2026): Mara Business — Justins digitale Assistentin für Business-Leads auf WhatsApp.
   {

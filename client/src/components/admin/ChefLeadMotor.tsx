@@ -1079,6 +1079,18 @@ interface LeadMailsStand {
 }
 const WILLKOMMEN_STATUS: Record<string, string> = { gesendet: "Willkommen raus", ausgelassen: "kein Willkommen", fehler: "Fehler", laeuft: "sendet", unklar: "wird abgeglichen" };
 
+/** E-554: das Ergebnis von „Ausgelassene nachholen“ (Trockenlauf oder echter Lauf). */
+interface NachholStand {
+  schreiben: boolean; seitStunden: number; justin: boolean; gespraechsperson: string | null;
+  gefunden: number; gesendet: number; nachfassGefunden: number; nachfassFrei: number; tagesRest: number; abbruch: string | null;
+  faelle: { anfrageId: number; art: "willkommen" | "nachfass"; ergebnis: string; grund: string | null }[];
+}
+const NACHHOL_WORT: Record<string, string> = {
+  wuerde_senden: "würde gehen", wuerde_auslassen: "würde nicht gehen", wuerde_warten: "würde warten (Tagesdeckel)", wuerde_freigeben: "Nachfass würde wieder fällig",
+  gesendet: "gesendet", ausgelassen: "nicht gesendet", wartet: "wartet", fehler: "Fehler", unklar: "wird abgeglichen", aus: "aus",
+  freigegeben: "Nachfass wieder fällig", uebersprungen: "nicht angefasst",
+};
+
 // ═══════════════════════════════════════════════════════════════════════════
 // MARA BUSINESS AUF WHATSAPP (E-481, 05.11.2026 — Justin: „alles an … vollautomatisiert“)
 //
@@ -1176,6 +1188,7 @@ function LeadMailsKarte({ melden, zeigen }: { melden: (t: string) => void; zeige
   const nummer = anfrage.replace(/\D/g, "");
   const [ruhe, setRuhe] = useState("");
   const [maxTag, setMaxTag] = useState("");
+  const [nachhol, setNachhol] = useState<NachholStand | null>(null);
 
   const zahlSetzen = async (welche: "ruhe" | "max_tag", roh: string) => {
     const wert = Number(roh.replace(/\D/g, ""));
@@ -1213,6 +1226,17 @@ function LeadMailsKarte({ melden, zeigen }: { melden: (t: string) => void; zeige
     try { const j = await senden("/chef/lead-motor/lead-mails/pruefversand", {}); melden(`Prüfversand an ${j.an}: ${j.gesendet.length} Mails.`); }
     catch (err: any) { melden(err.message); } finally { setBusy(null); }
   };
+  // E-554: erst der Trockenlauf (zeigt die Fälle), dann „Jetzt senden“ mit Rückfrage.
+  const nachholen = async (schreiben: boolean) => {
+    if (schreiben && !window.confirm(`Jetzt nachholen?\n\nDie Leads aus der Liste bekommen ihre Willkommens-Mail aus js@ (mit allen Regeln wie sonst), gestoppte Nachfass-Mails werden wieder fällig.${nachhol?.gespraechsperson ? ` Die Mails nennen ${nachhol.gespraechsperson} als Gesprächsperson.` : ""}`)) return;
+    setBusy(schreiben ? "nachhol-senden" : "nachhol");
+    try {
+      const j = await senden("/chef/lead-motor/lead-mails/nachholen", { schreiben, seitStunden: 24 });
+      setNachhol(j);
+      if (j.abbruch) melden(j.abbruch);
+      else if (schreiben) { melden(`Nachgeholt: ${j.gesendet} Willkommens-Mails gesendet, ${j.nachfassFrei} Nachfass wieder fällig.`); d.neu(); }
+    } catch (err: any) { melden(err.message); } finally { setBusy(null); }
+  };
   const schalter = (welcher: "willkommen" | "nachfass" | "antworten", an: boolean, text: string) => (
     <div className="lm-reihe">
       <button className={`lm-schalter${an ? " an" : ""}`} onClick={() => schalten(welcher, !an)} disabled={!!busy} aria-pressed={an} aria-label={text}>
@@ -1240,7 +1264,7 @@ function LeadMailsKarte({ melden, zeigen }: { melden: (t: string) => void; zeige
           {s.justinFuehrt === false && (s.gespraechsperson ? (
             <p className="lm-hinweis">Die Erstgespräche führt gerade {s.gespraechsperson} (Chefbüro › Rückholung › FIAON Global, „Gespräche führt“). Die Lead-Mails gehen weiter von Justin aus js@ und nennen {s.gespraechsperson} als Gesprächsperson; der Terminlink bucht in diesem Kalender.</p>
           ) : (
-            <p className="lm-hinweis">Die Gespräche führt gerade nicht Justin (Chefbüro › Rückholung › FIAON Global, „Gespräche führt“) — solange gehen keine Lead-Mails in seiner Stimme hinaus. Daniels Anruf-Aufträge stehen trotzdem.</p>
+            <p className="lm-hinweis">Die Gespräche führt gerade nicht Justin (Chefbüro › Rückholung › FIAON Global, „Gespräche führt“), und die Person hat keinen Namen, der in eine Mail taugt (nur Buchstaben, keine Ziffern oder Klammern) — im Konto berichtigen oder jemand anderen wählen. Solange wartet die Willkommens-Mail; die Anruf-Aufträge stehen trotzdem.</p>
           ))}
           {schalter("willkommen", s.einstellungen.willkommenAn, "Willkommen sofort (auch nachts, aus js@)")}
           {schalter("nachfass", s.einstellungen.nachfassAn, "Nachfass 1–3 (N1 frühestens am Werktag nach dem angekündigten Anruf, Mo–Fr 9–18 Uhr)")}
@@ -1271,7 +1295,37 @@ function LeadMailsKarte({ melden, zeigen }: { melden: (t: string) => void; zeige
             <input id="lm-lm-anfrage" className="lm-feld" inputMode="numeric" placeholder="z. B. 56" value={anfrage} onChange={(e) => setAnfrage(e.target.value)} />
             <button className="lm-knopf" onClick={vorschau} disabled={!!busy}>{busy === "vorschau" ? "Baut …" : "Vorschau"}</button>
             <button className="lm-knopf" onClick={pruefversand} disabled={!!busy}>{busy === "pruef" ? "Sendet …" : "Prüfversand an Justin"}</button>
+            <button className="lm-knopf" onClick={() => nachholen(false)} disabled={!!busy} title="Leads der letzten 24 Stunden, die nur wegen „Gespräche führt nicht Justin“ keine Mail bekamen — erst ansehen, dann senden">{busy === "nachhol" ? "Sucht …" : "Ausgelassene nachholen"}</button>
           </div>
+          {nachhol && (
+            <div className="lm-karte-kopf">
+              <p className="lm-ergebnis">
+                {nachhol.schreiben ? "Nachgeholt" : "Trockenlauf (nichts gesendet)"}, letzte {nachhol.seitStunden} Stunden: <b>{nachhol.gefunden}</b> ohne Willkommen
+                {nachhol.schreiben ? <> · <b>{nachhol.gesendet}</b> gesendet</> : <> · <b>{nachhol.faelle.filter((f) => f.ergebnis === "wuerde_senden").length}</b> würden gehen</>}
+                {" "}· <b>{nachhol.nachfassGefunden}</b> Nachfass gestoppt · heute noch {nachhol.tagesRest} Willkommens-Mails frei
+                {nachhol.gespraechsperson ? ` · Gesprächsperson: ${nachhol.gespraechsperson}` : nachhol.justin ? " · Justin führt selbst" : ""}
+              </p>
+              {nachhol.faelle.length === 0 ? <p className="lm-leer">Kein Lead zum Nachholen.</p> : (
+                <ul className="lm-liste">
+                  {nachhol.faelle.map((f) => (
+                    <li key={`${f.art}-${f.anfrageId}`} className="lm-zeile">
+                      <div className="lm-zeile-kopf">
+                        <span className="lm-chip">Anfrage #{f.anfrageId}</span>
+                        <span className="lm-chip">{f.art === "willkommen" ? "Willkommen" : "Nachfass"}</span>
+                        <span className={`lm-chip${f.ergebnis === "gesendet" || f.ergebnis === "wuerde_senden" || f.ergebnis === "freigegeben" || f.ergebnis === "wuerde_freigeben" ? " gruen" : ""}`}>{NACHHOL_WORT[f.ergebnis] ?? f.ergebnis}</span>
+                        {f.grund && <span className="lm-still">{f.grund}</span>}
+                      </div>
+                    </li>
+                  ))}
+                </ul>
+              )}
+              {!nachhol.schreiben && !nachhol.abbruch && nachhol.faelle.some((f) => f.ergebnis === "wuerde_senden" || f.ergebnis === "wuerde_warten" || f.ergebnis === "wuerde_freigeben") && (
+                <div className="lm-reihe">
+                  <button className="lm-knopf" onClick={() => nachholen(true)} disabled={!!busy}>{busy === "nachhol-senden" ? "Sendet …" : "Jetzt senden"}</button>
+                </div>
+              )}
+            </div>
+          )}
           {s.letzte.length === 0 ? <p className="lm-leer">Noch keine Lead-Mail.</p> : (
             <ul className="lm-liste">
               {s.letzte.map((z) => (

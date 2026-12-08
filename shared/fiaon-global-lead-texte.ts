@@ -422,41 +422,61 @@ export interface RufLage {
   abTag?: Date | null;
 }
 
-/** Der Satz über den Anruf der zuständigen Person — nie eine Zusage ohne Dienst. Rein. */
-export function rufSatz(r: RufLage, sprache: LeadSprache): string {
+/**
+ * E-554 Nachbesserung: wer anruft, wenn eine andere Person das Erstgespräch führt (gp, schon geprüft). Ist der Anrufer zugleich
+ * die Gesprächsperson, steht nur ihr Name (kein „mein Kollege“ neben „aus unserem Team“); sonst „mein Kollege …“, und `vereinbart`
+ * sagt, dass der Anruf das Erstgespräch erst vereinbart. Ohne gp: null (dann gilt der Wortlaut vor E-554). Rein.
+ */
+function rufMitGespraechsperson(r: RufLage, sprache: LeadSprache, gp: string | null | undefined): { wer: string; Wer: string; vereinbart: boolean } | null {
+  if (!gp || !r.kollege) return null;
+  if (r.kollege.replace(/\s+/g, " ").trim() === gp) return { wer: gp, Wer: gp, vereinbart: false };
+  const wer = sprache === "en" ? `my colleague ${r.kollege}` : `${r.weiblich ? "meine Kollegin" : "mein Kollege"} ${r.kollege}`;
+  return { wer, Wer: wer.charAt(0).toUpperCase() + wer.slice(1), vereinbart: true };
+}
+
+/**
+ * Der Satz über den Anruf der zuständigen Person — nie eine Zusage ohne Dienst. `gp` (E-554): die Gesprächsperson, wenn nicht
+ * Justin führt — ohne sie ist der Satz byte-gleich wie vor E-554. Rein.
+ */
+export function rufSatz(r: RufLage, sprache: LeadSprache, gp?: string | null): string {
   const en = sprache === "en";
   if (!r.kollege) {
     return en ? "If you have not chosen a time by then, we will get in touch with you personally."
       : "Falls Sie bis dahin noch keinen Termin gewählt haben, melden wir uns persönlich bei Ihnen.";
   }
-  const wer = en ? `my colleague ${r.kollege}` : `${r.weiblich ? "meine Kollegin" : "mein Kollege"} ${r.kollege}`;
-  const Wer = wer.charAt(0).toUpperCase() + wer.slice(1);
+  const mitGp = rufMitGespraechsperson(r, sprache, gp);
+  const wer = mitGp ? mitGp.wer : en ? `my colleague ${r.kollege}` : `${r.weiblich ? "meine Kollegin" : "mein Kollege"} ${r.kollege}`;
+  const Wer = mitGp ? mitGp.Wer : wer.charAt(0).toUpperCase() + wer.slice(1);
+  // E-554 Nachbesserung: Mit Gesprächsperson sagt der Satz, wozu der Kollege anruft (den Termin fürs Erstgespräch vereinbaren).
+  const zweck = mitGp?.vereinbart ? (en ? " to arrange your initial call" : " und vereinbart mit Ihnen den Termin für das Erstgespräch") : "";
   if (r.art === "versucht") {
     return en ? `${Wer} has already tried to call you and will gladly get in touch again personally.`
       : `${Wer} hat schon versucht, Sie anzurufen, und meldet sich gern noch einmal persönlich bei Ihnen.`;
   }
   if (r.art === "heute") {
-    return en ? `If you have not chosen a time by then, ${wer} will give you a quick call today.`
-      : `Falls Sie bis dahin noch keinen Termin gewählt haben, ruft Sie ${wer} heute noch kurz an.`;
+    return en ? `If you have not chosen a time by then, ${wer} will give you a quick call today${zweck}.`
+      : `Falls Sie bis dahin noch keinen Termin gewählt haben, ruft Sie ${wer} heute noch kurz an${zweck}.`;
   }
   if (r.art === "ab" && r.abTag) {
     const z = berlinZeit(r.abTag);
-    return en ? `If you have not chosen a time by then, ${wer} will give you a quick call on ${WT_EN_LANG[z.tag]} from 9 am (German time).`
-      : `Falls Sie bis dahin noch keinen Termin gewählt haben, ruft Sie ${wer} am ${z.wochentag} ab 9 Uhr kurz an.`;
+    return en ? `If you have not chosen a time by then, ${wer} will give you a quick call on ${WT_EN_LANG[z.tag]} from 9 am (German time)${zweck}.`
+      : `Falls Sie bis dahin noch keinen Termin gewählt haben, ruft Sie ${wer} am ${z.wochentag} ab 9 Uhr kurz an${zweck}.`;
   }
-  return en ? `If you have not chosen a time by then, ${wer} will get in touch with you personally.`
-    : `Falls Sie bis dahin noch keinen Termin gewählt haben, meldet sich ${wer} persönlich bei Ihnen.`;
+  return en ? `If you have not chosen a time by then, ${wer} will get in touch with you personally${zweck}.`
+    : `Falls Sie bis dahin noch keinen Termin gewählt haben, meldet sich ${wer} persönlich bei Ihnen${zweck}.`;
 }
 
 /**
  * Ohne freie Zeit im Kalender (Gutachten Lead-Sicht, Mangel 8): kein „mit einem Klick gebucht“, sondern wer anruft und den
  * Termin mit ihm vereinbart — nie eine Uhrzeit ohne Dienst. Rein.
  */
-export function rufSatzOhneKalender(r: RufLage, sprache: LeadSprache): string {
+export function rufSatzOhneKalender(r: RufLage, sprache: LeadSprache, gp?: string | null): string {
   const en = sprache === "en";
   if (!r.kollege) return en ? "We will get in touch with you personally to arrange a time for the call." : "Wir melden uns persönlich bei Ihnen und vereinbaren einen Termin für das Gespräch.";
-  const wer = en ? `my colleague ${r.kollege}` : `${r.weiblich ? "meine Kollegin" : "mein Kollege"} ${r.kollege}`;
-  const Wer = wer.charAt(0).toUpperCase() + wer.slice(1);
+  // E-554 Nachbesserung: Ist der Anrufer zugleich die Gesprächsperson, nur ihr Name (sonst wie vor E-554).
+  const mitGp = rufMitGespraechsperson(r, sprache, gp);
+  const wer = mitGp ? mitGp.wer : en ? `my colleague ${r.kollege}` : `${r.weiblich ? "meine Kollegin" : "mein Kollege"} ${r.kollege}`;
+  const Wer = mitGp ? mitGp.Wer : wer.charAt(0).toUpperCase() + wer.slice(1);
   if (r.art === "heute") return en ? `${Wer} will call you today to arrange a time for the call.` : `${Wer} ruft Sie heute noch an und vereinbart mit Ihnen einen Termin.`;
   if (r.art === "ab" && r.abTag) {
     const z = berlinZeit(r.abTag);
@@ -601,7 +621,10 @@ export function willkommenText(e: WillkommenEingang): LeadMailText {
   // 2. SEIN Vorhaben — EIN Satz in Sie-Form, ohne Betrag, ohne Rolle (Meta); die Website-Fassung zitiert nie.
   const v = e.kanal === "meta" ? vorhabenSatz(e.antworten, e.sprache) : { satz: "", folge: "" };
   if (v.satz) {
-    bloecke.push({ art: "absatz", text: [v.satz, v.folge].filter(Boolean).join(" ") });
+    // E-554 Nachbesserung: Mit Gesprächsperson sagt der nächste Absatz schon „kostenfrei“ — der Folgesatz 3/4 („Das erste Gespräch
+    // ist kostenfrei.“ / EN) fiele doppelt aus. Ohne Gesprächsperson byte-gleich wie vorher.
+    const folge = gp && (v.folge === FOLGE_DE[3] || v.folge === FOLGE_EN[3]) ? "" : v.folge;
+    bloecke.push({ art: "absatz", text: [v.satz, folge].filter(Boolean).join(" ") });
   } else if (!empfehler) {
     const paket = String(e.paketName ?? "").replace(/\s*\([^)]*\)\s*$/, "").trim();
     const website = paket
@@ -623,11 +646,13 @@ export function willkommenText(e: WillkommenEingang): LeadMailText {
   const schluss = kapital
     ? (en ? "First the US company, then the route to capital: we take care of everything right through to the signature at the bank." : "Erst die US-Gesellschaft, dann der Weg zum Kapital: Wir kümmern uns um alles bis zur Unterschrift bei der Bank.")
     : (en ? "We take care of everything right through to the signature at the bank." : "Wir kümmern uns um alles bis zur Unterschrift bei der Bank.");
-  // E-554: Führt eine andere Person das Erstgespräch, sagt Justin, wer es führt — der Inhalt bleibt derselbe.
+  // E-554: Führt eine andere Person das Erstgespräch, sagt Justin, wer es führt — der Inhalt bleibt derselbe. Nachbesserung: wie
+  // die Website „kostenfrei“ und „dreißig Minuten“ (Zahl als Wort), kein „ehrlich“ (Leitfaden Nr. 37, Nr. 70).
+  const dauerWort = dauer === 30 ? (en ? "thirty" : "dreißig") : String(dauer);
   const gespraech = gp
     ? (en
-      ? `Your initial call will be with ${gp} from our team: free of charge, around ${dauer} minutes, by phone. You will find out honestly whether a US company suits your plans, how the process works and what it costs.`
-      : `Ihr Erstgespräch führt ${gp} aus unserem Team: kostenlos, etwa ${dauer} Minuten, am Telefon, auf Deutsch. Dort erfahren Sie ehrlich, ob eine US-Gesellschaft zu Ihrem Vorhaben passt, wie der Ablauf ist und was es kostet.`)
+      ? `Your initial call will be with ${gp} from our team: free of charge, around ${dauerWort} minutes, by phone. Afterwards, you will know whether a US company suits your plans, how the process works and what it costs.`
+      : `Ihr Erstgespräch führt ${gp} aus unserem Team: kostenfrei, etwa ${dauerWort} Minuten, am Telefon, auf Deutsch. Danach wissen Sie, ob eine US-Gesellschaft zu Ihrem Vorhaben passt, wie der Ablauf ist und was es kostet.`)
     : en
       ? `In a free call (around ${dauer} minutes, by phone) I will tell you honestly whether a US company suits your plans, how the process works and what it costs.`
       : `Im kostenlosen Gespräch (etwa ${dauer} Minuten, am Telefon, auf Deutsch) sage ich Ihnen ehrlich, ob eine US-Gesellschaft zu Ihrem Vorhaben passt, wie der Ablauf ist und was es kostet.`;
@@ -643,19 +668,22 @@ export function willkommenText(e: WillkommenEingang): LeadMailText {
   if (wunschzeit) {
     // Rückruf statt Termin: seine Zeit gilt — der Link ist nur ein Angebot.
     const r = e.ruf;
+    const mitGp = rufMitGespraechsperson(r, e.sprache, gp);
     const wer = r.kollege ? (en ? `my colleague ${r.kollege}` : `${r.weiblich ? "meine Kollegin" : "mein Kollege"} ${r.kollege}`) : null;
-    const Wer = wer ? wer.charAt(0).toUpperCase() + wer.slice(1) : null;
+    const Wer = mitGp ? mitGp.Wer : wer ? wer.charAt(0).toUpperCase() + wer.slice(1) : null;
+    // E-554 Nachbesserung: Mit Gesprächsperson sagt der Satz, dass der Rückruf das Erstgespräch vereinbart.
+    const zweck = mitGp?.vereinbart ? (en ? " to arrange your initial call" : " und vereinbart Ihr Erstgespräch") : "";
     bloecke.push({
       art: "absatz",
       text: en
-        ? `You would prefer a call at this time: ${wunschzeit}. ${Wer ? `${Wer} will get in touch with you then.` : "We will get in touch with you then."}`
-        : `Sie möchten am liebsten zu dieser Zeit angerufen werden: ${wunschzeit}. ${Wer ? `${Wer} meldet sich dann bei Ihnen.` : "Wir melden uns dann bei Ihnen."}`,
+        ? `You would prefer a call at this time: ${wunschzeit}. ${Wer ? `${Wer} will get in touch with you then${zweck}.` : "We will get in touch with you then."}`
+        : `Sie möchten am liebsten zu dieser Zeit angerufen werden: ${wunschzeit}. ${Wer ? `${Wer} meldet sich dann bei Ihnen${zweck}.` : "Wir melden uns dann bei Ihnen."}`,
     });
     if (!e.kalenderLeer) {
       bloecke.push({
         art: "link",
         text: gp
-          ? (en ? `Would you rather book a fixed time for the call straight away? This is the place${voraus ? ", your details are already filled in" : ""}:`
+          ? (en ? `Would you rather arrange a fixed time for the call straight away? You can do so here${voraus ? "; your details are already filled in" : ""}:`
             : `Lieber gleich einen festen Termin für das Erstgespräch? Hier geht es${voraus ? ", Ihre Angaben sind schon eingetragen" : ""}:`)
           : en ? `Would you rather book a fixed time with me straight away? This is the place${voraus ? ", your details are already filled in" : ""}:`
             : `Lieber gleich einen festen Termin mit mir? Hier geht es${voraus ? ", Ihre Angaben sind schon eingetragen" : ""}:`,
@@ -663,13 +691,13 @@ export function willkommenText(e: WillkommenEingang): LeadMailText {
       });
     }
   } else if (e.kalenderLeer) {
-    bloecke.push({ art: "absatz", text: rufSatzOhneKalender(e.ruf, e.sprache) });
+    bloecke.push({ art: "absatz", text: rufSatzOhneKalender(e.ruf, e.sprache, gp) });
   } else {
     bloecke.push({
       art: "link",
       text: gp
         ? (voraus
-          ? (en ? "You can choose a time for the call here, your details are already filled in:" : "Ihren Termin für das Erstgespräch wählen Sie hier, Ihre Angaben sind schon eingetragen:")
+          ? (en ? "You can choose a time for the call here; your details are already filled in:" : "Ihren Termin für das Erstgespräch wählen Sie hier, Ihre Angaben sind schon eingetragen:")
           : (en ? "You can choose a time for the call here:" : "Ihren Termin für das Erstgespräch wählen Sie hier:"))
         : voraus
           ? (en ? "You can choose a time with me here, your details are already filled in:" : "Ihren Termin mit mir wählen Sie hier, Ihre Angaben sind schon eingetragen:")
@@ -680,7 +708,7 @@ export function willkommenText(e: WillkommenEingang): LeadMailText {
     // „wir rufen Sie genau dann an“ (Gutachten Lead-Sicht, Mangel 2): abgestimmt wird im Anruf.
     bloecke.push({
       art: "absatz",
-      text: `${en ? "None of the times suit you? Reply with two or three times that work for you and we will arrange the call with you." : "Passt Ihnen keine der Zeiten? Nennen Sie mir in einer kurzen Antwort zwei, drei Zeiten, dann stimmen wir den Termin mit Ihnen ab."} ${rufSatz(e.ruf, e.sprache)}`,
+      text: `${en ? "None of the times suit you? Reply with two or three times that work for you and we will arrange the call with you." : "Passt Ihnen keine der Zeiten? Nennen Sie mir in einer kurzen Antwort zwei, drei Zeiten, dann stimmen wir den Termin mit Ihnen ab."} ${rufSatz(e.ruf, e.sprache, gp)}`,
     });
   }
 
@@ -780,8 +808,8 @@ export function nachfassText(stufe: 1 | 2 | 3, e: NachfassEingang): LeadMailText
   } else if (stufe === 2) {
     const schon = gp
       ? (e.angaben === "antworten"
-        ? (en ? " (the details from your form are already with us)" : " (Ihre Angaben aus dem Formular liegen schon vor)")
-        : e.angaben === "nachricht" ? (en ? " (your message is already with us)" : " (Ihre Nachricht liegt schon vor)") : "")
+        ? (en ? " (the details from your form are already with us)" : " (Ihre Angaben aus dem Formular liegen uns schon vor)")
+        : e.angaben === "nachricht" ? (en ? " (your message is already with us)" : " (Ihre Nachricht liegt uns schon vor)") : "")
       : e.angaben === "antworten"
         ? (en ? " (I already have the details from your form)" : " (Ihre Angaben aus dem Formular habe ich schon)")
         : e.angaben === "nachricht" ? (en ? " (I already have your message)" : " (Ihre Nachricht habe ich schon)") : "";
@@ -793,18 +821,19 @@ export function nachfassText(stufe: 1 | 2 | 3, e: NachfassEingang): LeadMailText
     });
     bloecke.push({
       art: "zeilen",
-      // E-554: mit Gesprächsperson ohne „ich“ (Justin führt das Gespräch nicht) und ohne Preiswort — „was Ihr Paket kostet“.
+      // E-554: mit Gesprächsperson ohne „ich“ (Justin führt das Gespräch nicht), ohne Preiswort und ohne „Paket“ (E-510: ein
+      // Produkt) — „was es kostet“ wie in W; kein „ehrlich“ (Leitfaden Nr. 70).
       zeilen: gp
         ? (en
           ? [
             `1. You explain in two or three sentences what you have in mind${schon}.`,
-            "2. You find out honestly whether a US company fits – and if it does not, you will hear that too.",
-            "3. If it fits, you see the process step by step through to the signature at the bank, and what your package costs.",
+            "2. You find out whether a US company fits – and if it does not, you will hear that too.",
+            "3. If it fits, you see the process step by step through to the signature at the bank, and what it costs.",
           ]
           : [
             `1. Sie erzählen in zwei, drei Sätzen, was Sie vorhaben${schon}.`,
-            "2. Sie erfahren ehrlich, ob eine US-Gesellschaft dazu passt – und wenn nicht, auch das.",
-            "3. Passt es, sehen Sie den Ablauf Schritt für Schritt bis zur Unterschrift bei der Bank und was Ihr Paket kostet.",
+            "2. Sie erfahren, ob eine US-Gesellschaft dazu passt – und wenn nicht, auch das.",
+            "3. Passt es, sehen Sie den Ablauf Schritt für Schritt bis zur Unterschrift bei der Bank und was es kostet.",
           ])
         : en
         ? [
@@ -819,8 +848,10 @@ export function nachfassText(stufe: 1 | 2 | 3, e: NachfassEingang): LeadMailText
         ],
     });
     const dreissig = dauer === 30 ? (en ? "Thirty minutes" : "Dreißig Minuten") : (en ? `${dauer} minutes` : `${dauer} Minuten`);
-    if (e.kalenderLeer) bloecke.push({ art: "absatz", text: en ? `${dreissig}, free of charge, by phone. ${zeitenBitte}` : `${dreissig}, kostenlos, am Telefon. ${zeitenBitte}` });
-    else bloecke.push({ art: "link", text: en ? `${dreissig}, free of charge, by phone:` : `${dreissig}, kostenlos, am Telefon:`, url: e.link.url, anzeige: e.link.anzeige });
+    // E-554 Nachbesserung: mit Gesprächsperson „kostenfrei“ wie die Website (Leitfaden Nr. 37); Justins Fassung byte-gleich.
+    const frei = gp ? "kostenfrei" : "kostenlos";
+    if (e.kalenderLeer) bloecke.push({ art: "absatz", text: en ? `${dreissig}, free of charge, by phone. ${zeitenBitte}` : `${dreissig}, ${frei}, am Telefon. ${zeitenBitte}` });
+    else bloecke.push({ art: "link", text: en ? `${dreissig}, free of charge, by phone:` : `${dreissig}, ${frei}, am Telefon:`, url: e.link.url, anzeige: e.link.anzeige });
     if (e.whatsapp?.url) bloecke.push(nachfassWhatsappBlock(2, e.whatsapp.url, en));
   } else {
     // E-487 Nachbesserung (Mangel 12): Bei einer Empfehlung gab es keine Anfrage — „dazu“ statt „zu Ihrer Anfrage“.

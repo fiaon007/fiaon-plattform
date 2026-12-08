@@ -758,6 +758,25 @@ router.post("/chef/lead-motor/lead-mails/pruefversand", wache, async (req: ChefR
   }
 });
 
+/**
+ * E-554: Ausgelassene nachholen — Leads, deren Willkommen NUR wegen „Gespräche führt nicht Justin“ ausgelassen oder deren Nachfass
+ * deshalb gestoppt wurde (letzte `seitStunden`, Vorgabe 24). `schreiben: false` (Vorgabe) = Trockenlauf, liest nur.
+ * Mit `schreiben: true`: über willkommenSenden mit allen Regeln bzw. Nachfass wieder fällig. Regeln: willkommenNachholenGespraechsperson.
+ */
+router.post("/chef/lead-motor/lead-mails/nachholen", wache, async (req: ChefRequest, res: Response) => {
+  try {
+    const schreiben = req.body?.schreiben === true;
+    const seitStunden = Number(req.body?.seitStunden) || 24;
+    const { willkommenNachholenGespraechsperson } = await import("../lib/fiaon-global-lead-post");
+    const e = await willkommenNachholenGespraechsperson({ seitStunden, schreiben });
+    console.log(`[LEAD-MOTOR] Lead-Mails nachholen (${schreiben ? "schreibt" : "Trockenlauf"}, ${e.seitStunden} h): W ${e.gefunden}/${e.gesendet} gesendet, N ${e.nachfassGefunden}/${e.nachfassFrei} frei${e.abbruch ? ` — ${e.abbruch}` : ""} (${wer(req)})`);
+    res.json({ ok: true, ...e });
+  } catch (err) {
+    console.error("[LEAD-MOTOR] lead-mails/nachholen:", err);
+    res.status(500).json({ ok: false, error: "Das Nachholen ist abgebrochen." });
+  }
+});
+
 // ═══════════════════════════════════════════════════════════════════════════
 // DANIELS TAKT & WÄCHTER (E-476 Scheibe 5, 05.11.2026 — Entscheidung 3A)
 //

@@ -657,7 +657,9 @@ abschnitt("A21 E-554 (08.12.2026): Willkommen und Nachfass mit Gesprächsperson 
   const MB = await import("../shared/fiaon-mara-business");
   const WA = { url: MB.waGlobalLink(nr, "AbCdEfGh23", "de")! };
   const WAE = { url: MB.waGlobalLink(nr, "AbCdEfGh23", "en")! };
-  const RUFE = [RUF, { kollege: "Erika Muster", weiblich: true, art: "ab" as const, abTag: new Date("2026-11-06T09:00:00Z") }, { kollege: null, art: "persoenlich" as const }, { kollege: "Daniel Beispiel", art: "versucht" as const }];
+  // Nachbesserung: dazu der Fall „Anrufer = Gesprächsperson“ (Vorgabe „zuständige Person“) und „persönlich“ mit Namen.
+  const RUFE = [RUF, { kollege: "Erika Muster", weiblich: true, art: "ab" as const, abTag: new Date("2026-11-06T09:00:00Z") }, { kollege: null, art: "persoenlich" as const }, { kollege: "Daniel Beispiel", art: "versucht" as const },
+    { kollege: GP, weiblich: true, art: "heute" as const }, { kollege: "Daniel Beispiel", weiblich: false, art: "persoenlich" as const }];
   const ANT = ["vorhaben_3", "kapitalrahmen_ziel_2", "wann_starten_1"].map(A);
   const N = (stufe: 1 | 2 | 3, over: Record<string, unknown> = {}) => T.nachfassText(stufe, {
     sprache: "de", name: "Max Mustermann", link: LINK, willkommenAm: new Date("2026-11-05T09:30:00Z"), jetzt: new Date("2026-11-06T09:30:00Z"),
@@ -665,7 +667,10 @@ abschnitt("A21 E-554 (08.12.2026): Willkommen und Nachfass mit Gesprächsperson 
   } as any);
   const UNBRAUCHBAR = [null, undefined, "", "  ", "E", "erika@muster.example", "Erika 2", "<b>Erika</b>", "{vorname}", "[NAME]", "fiaon.com/g/x", "a".repeat(61)];
   const OHNE_ICH = /mit mir|with me|sage ich Ihnen|I will tell you|gehe ich im Gespräch|I will go into|zeige ich Ihnen|I show you|habe ich schon|I already have|meine Zeiten|my times|Sie erzählen mir|You tell me|Ich sage Ihnen|I tell you/i;
-  const E510 = /Festpreis|fixed price|\bbis zu\b|\bup to\b|garantiert|guaranteed|unverbindlich|keine Zusage|Beratung|consultation|entscheidet|decides/i;
+  const E510 = /Festpreis|fixed price|\bbis zu\b|\bup to\b|garantiert|guaranteed|unverbindlich|no obligation|keine Zusage|Beratung|consultation|entscheidet|decides/i;
+  // Nachbesserung (Gegenprüfung): kein „Paket“ (E-510: ein Produkt), „kostenfrei“ statt „kostenlos“ (Leitfaden Nr. 37), kein „ehrlich“
+  // (Nr. 70), kein „book“ (Nr. 44/49), kein Komma zwischen zwei englischen Hauptsätzen („here, your details“).
+  const HAUS = /Ihr Paket|your package|kostenlos|ehrlich|honestly|\bbook\b|here, your details|liegen schon vor|liegt schon vor/i;
   const striche = (t: string) => (t.match(/[–—]/g) ?? []).length;
   let nW = 0, nN = 0;
   for (const sprache of ["de", "en"] as const) for (const kanal of ["meta", "website"] as const) for (const ruf of RUFE)
@@ -683,7 +688,16 @@ abschnitt("A21 E-554 (08.12.2026): Willkommen und Nachfass mit Gesprächsperson 
     pruefe(k.includes(GP), "W nennt die Gesprächsperson", fall);
     pruefe(sprache === "en" ? k.includes(`Your initial call will be with ${GP} from our team`) : k.includes(`Ihr Erstgespräch führt ${GP} aus unserem Team`), "W: „Ihr Erstgespräch führt … aus unserem Team“", fall);
     pruefe(!OHNE_ICH.test(k), "W mit Gesprächsperson: kein „mit mir“, kein „ich“ im Gespräch", `${fall}: ${(OHNE_ICH.exec(k) ?? [""])[0]}`);
-    pruefe(!E510.test(k), "W mit Gesprächsperson: Wortwand E-510 (kein „bis zu“, „Festpreis“, „garantiert“, „Beratung“ …)", `${fall}: ${(E510.exec(k) ?? [""])[0]}`);
+    pruefe(!E510.test(k), "W mit Gesprächsperson: Wortwand E-510 (kein „bis zu“, „Festpreis“, „garantiert“, „Beratung“, „no obligation“ …)", `${fall}: ${(E510.exec(k) ?? [""])[0]}`);
+    pruefe(!HAUS.test(k), "W mit Gesprächsperson: Hauswortlaut (kein „Paket“, „kostenlos“, „ehrlich“, „book“, kein Komma zwischen Hauptsätzen)", `${fall}: ${(HAUS.exec(k) ?? [""])[0]}`);
+    pruefe(sprache === "en" ? k.includes("around thirty minutes") : k.includes("kostenfrei, etwa dreißig Minuten"), "W: „kostenfrei, etwa dreißig Minuten“ wie die Website", fall);
+    pruefe((k.match(sprache === "en" ? /free of charge/g : /kostenfrei/g) ?? []).length === 1, "W: „kostenfrei“ genau einmal (der Folgesatz 3/4 entfällt)", fall);
+    pruefe(!k.includes(`Kollegin ${GP}`) && !k.includes(`Kollege ${GP}`) && !k.includes(`colleague ${GP}`), "W: ist der Anrufer die Gesprächsperson, steht nur ihr Name (kein „mein Kollege …“)", fall);
+    const kollegeRuft = ruf.kollege && ruf.kollege !== GP && ruf.art !== "versucht";
+    if (kollegeRuft && !kalenderLeer) {
+      pruefe(sprache === "en" ? /to arrange your initial call\./.test(k) : /und vereinbart (mit Ihnen den Termin für das Erstgespräch|Ihr Erstgespräch)\./.test(k),
+        "W: der Kollege ruft an, um das Erstgespräch zu vereinbaren (kein Rätsel, ob sein Anruf schon das Erstgespräch ist)", fall);
+    }
     pruefe(striche(k) <= striche(klar(JSON.parse(ohne))), "W mit Gesprächsperson: kein zusätzlicher Gedankenstrich", fall);
     pruefe(m.betreff === LEAD_BETREFF_W(sprache) && m.gruss === T.LEAD_GRUSS[sprache] && m.fussSatz === T.LEAD_FUSS_SATZ[sprache], "W: Betreff, Gruß, Abmelde-Satz unverändert (Justins Stimme, js@)", fall);
   }
@@ -703,9 +717,26 @@ abschnitt("A21 E-554 (08.12.2026): Willkommen und Nachfass mit Gesprächsperson 
     pruefe(k.includes(GP), "N1/N2 nennen die Gesprächsperson", fall);
     pruefe(!OHNE_ICH.test(k), "N1/N2 mit Gesprächsperson: kein „mit mir“, kein „ich zeige/sage“, kein „meine Zeiten“", `${fall}: ${(OHNE_ICH.exec(k) ?? [""])[0]}`);
     pruefe(!E510.test(k), "N1/N2 mit Gesprächsperson: Wortwand E-510 (auch kein „Festpreis“)", `${fall}: ${(E510.exec(k) ?? [""])[0]}`);
+    pruefe(!HAUS.test(k), "N1/N2 mit Gesprächsperson: Hauswortlaut (kein „Paket“, „kostenlos“, „ehrlich“; „liegen uns schon vor“)", `${fall}: ${(HAUS.exec(k) ?? [""])[0]}`);
     pruefe(striche(k) <= striche(klar(JSON.parse(ohne))), "N mit Gesprächsperson: kein zusätzlicher Gedankenstrich", fall);
   }
   sammelAus(nW + nN);
+  {
+    const kw = klar(W({ gespraechsperson: GP }));
+    ok(kw.includes("Ihr Erstgespräch führt Erika Beispiel aus unserem Team: kostenfrei, etwa dreißig Minuten, am Telefon, auf Deutsch. Danach wissen Sie, ob eine US-Gesellschaft zu Ihrem Vorhaben passt, wie der Ablauf ist und was es kostet."), "W mit Gesprächsperson: der Satz zum Erstgespräch im Wortlaut");
+    ok(kw.includes("ruft Sie mein Kollege Daniel Beispiel heute noch kurz an und vereinbart mit Ihnen den Termin für das Erstgespräch."), "W: wozu der Kollege anruft");
+    const kgl = klar(W({ gespraechsperson: GP, ruf: { kollege: GP, weiblich: true, art: "heute" } }));
+    ok(kgl.includes("ruft Sie Erika Beispiel heute noch kurz an.") && !/Kollegin Erika/.test(kgl), "W: Anrufer = Gesprächsperson → nur ihr Name, ohne „vereinbart“");
+    const ke = klar(W({ gespraechsperson: GP, sprache: "en" }));
+    ok(ke.includes("You can choose a time for the call here; your details are already filled in:") && ke.includes("Afterwards, you will know whether a US company suits your plans"), "W englisch: Semikolon, „Afterwards, you will know“");
+    const kwz = klar(W({ gespraechsperson: GP, kanal: "website", wunschzeit: "vormittags", antworten: [] }));
+    ok(kwz.includes("Mein Kollege Daniel Beispiel meldet sich dann bei Ihnen und vereinbart Ihr Erstgespräch.") && kwz.includes("Lieber gleich einen festen Termin für das Erstgespräch?"), "W Wunschzeit: der Rückruf vereinbart das Erstgespräch");
+    const kn2 = klar(N(2, { gespraechsperson: GP }));
+    ok(kn2.includes("(Ihre Angaben aus dem Formular liegen uns schon vor).") && kn2.includes("2. Sie erfahren, ob eine US-Gesellschaft dazu passt") && kn2.includes("bis zur Unterschrift bei der Bank und was es kostet.") && kn2.includes("Dreißig Minuten, kostenfrei, am Telefon:"), "N2 mit Gesprächsperson im Wortlaut (kein „Paket“, kein „ehrlich“, „kostenfrei“)");
+    const k34 = klar(W({ gespraechsperson: GP, antworten: ["vorhaben_3", "kapitalrahmen_ziel_2", "wann_starten_3"].map(A) }));
+    const k34o = klar(W({ antworten: ["vorhaben_3", "kapitalrahmen_ziel_2", "wann_starten_3"].map(A) }));
+    ok(k34o.includes("Das erste Gespräch ist kostenfrei.") && !k34.includes("Das erste Gespräch ist kostenfrei."), "W Start 3/4: der Folgesatz bleibt bei Justin, entfällt mit Gesprächsperson (sonst doppelt)");
+  }
   gleich(T.gespraechspersonFuerText("  Erika   Beispiel "), "Erika Beispiel", "gespraechspersonFuerText: Leerzeichen geglättet");
   gleich(T.gespraechspersonFuerText("Zoë O’Neill-Brandt"), "Zoë O’Neill-Brandt", "gespraechspersonFuerText: Umlaute, Apostroph, Bindestrich");
   ok(UNBRAUCHBAR.every((g) => T.gespraechspersonFuerText(g) === null), "gespraechspersonFuerText: Adresse, Ziffer, Klammer, Platzhalter, zu kurz/lang → null (dann wie vor E-554)");
@@ -718,14 +749,28 @@ abschnitt("A21 E-554 (08.12.2026): Willkommen und Nachfass mit Gesprächsperson 
   const lage = post.split("export async function gespraechsLageLesen(")[1]?.split("\n}\n")[0] ?? "";
   ok(!/justinFuehrt\(\)/.test(post), "die alte Sperre justinFuehrt() ist weg");
   ok(/globalKalenderPerson\(\)/.test(lage) && /modus === "justin"/.test(lage) && /gespraechspersonFuerText\(k\.person\?\.name\)/.test(lage), "Gesprächsperson = globalKalenderPerson().person.name (Justin = modus „justin“)");
+  ok(/k\.modus === "justin" \|\| \(k\.person && k\.person\.id === k\.gruenderId\)/.test(lage), "Ersatzperson = Justins Konto (Rückweg „zuständige Person“) → Justins Fassung, nie „Ihr Erstgespräch führt Justin … aus unserem Team“");
   ok(/ansprechpartner: person\.name/.test(termin) && /const kalender = await globalKalenderPerson\(\);[\s\S]{0,400}const person = kalender\.person;[\s\S]{0,200}verfuegbarkeitVon\(person\.id\)/.test(termin), "dieselbe Quelle wie die Terminbestätigung, und der Terminlink bucht in IHREM Kalender (globalAngebotLaden)");
-  ok(/if \(!opt\.erzwingen && !gl\.justin && !gl\.name\)[\s\S]{0,120}willkommenAuslassen\(anfrageId, OHNE_GESPRAECHSPERSON/.test(willk) && /willkommenFuer\(lage, link, jetzt, \{ kalenderLeer: await kalenderLeer\(\), gespraechsperson \}\)/.test(willk), "W: ausgelassen nur noch ohne ermittelbare Person; sonst mit Gesprächsperson");
+  ok(/if \(!opt\.erzwingen && !gl\.justin && !gl\.name\) \{[\s\S]{0,200}willkommen_status = 'wartet', willkommen_grund = \$\{OHNE_GESPRAECHSPERSON\}[\s\S]{0,300}return \{ ergebnis: "wartet", grund: "gespraechsperson" \}/.test(willk)
+    && !/willkommenAuslassen\(anfrageId, OHNE_GESPRAECHSPERSON/.test(willk)
+    && /willkommenFuer\(lage, link, jetzt, \{ kalenderLeer: await kalenderLeer\(\), gespraechsperson \}\)/.test(willk), "W: ohne brauchbaren Namen WARTET es (nie für immer ausgelassen); sonst mit Gesprächsperson");
+  const ohneText = /const OHNE_GESPRAECHSPERSON = "([^"]+)"/.exec(post)?.[1] ?? "";
+  ok(ohneText.length > 0 && ohneText.length <= 100, `der Grund ohne Namen passt in Dossier-Satz und Lead-Wächter (≤ 100 Zeichen, ist ${ohneText.length})`);
+  const abgl = ohneKommentar(post.split("async function willkommenAbgleichen(")[1]?.split("\n}\n")[0] ?? "");
+  ok(/gespraechsLageLesen\(\)/.test(abgl) && /willkommenBuchen\(lage, fund, m, "\(nachgebucht aus dem Gesendet-Ordner\)", lauf, gp\)/.test(abgl), "Gesendet-Abgleich bucht mit Gesprächsperson (Cockpit-Zeile)");
   ok(/if \(!opt\.erzwingen && !gl\.justin && !gl\.name\) \{ await stoppSetzen\(lage, "gespraechsperson"/.test(nach) && /gespraechsperson \}\);/.test(nach), "N: Stopp nur noch ohne ermittelbare Person; sonst mit Gesprächsperson");
   ok(post.includes('const NACHHOL_MERKMAL = "führt gerade nicht Justin"') && post.includes("OHNE_GESPRAECHSPERSON = \"Die Gespräche führt gerade nicht Justin"), "Nachhol-Merkmal steht im alten und im neuen Grund");
   const nachhol = ohneKommentar(post.split("export async function willkommenNachholenGespraechsperson(")[1]?.split("\n}\n")[0] ?? "");
   ok(typeof LP.willkommenNachholenGespraechsperson === "function" && nachhol.length > 500, "willkommenNachholenGespraechsperson ist exportiert");
   ok(/const schreiben = opt\.schreiben === true;/.test(nachhol) && !/erzwingen/.test(nachhol) && /willkommenSenden\(anfrageId, \{ jetzt, lauf \}\)/.test(nachhol), "Nachholen: Trockenlauf als Vorgabe, nie „erzwingen“ — alle Regeln von willkommenSenden");
   ok(/willkommen_status = 'ausgelassen' AND willkommen_laeuft IS NULL\s+AND POSITION\(\$\{NACHHOL_MERKMAL\}/.test(nachhol), "Nachholen: die Markierung wird atomar gelöst (nur, wenn sie noch steht — nie ein zweites Willkommen)");
+  ok(/AND a\.created_at >= \$\{seit\}/.test(nachhol) && !/updated_at >= \$\{seit\}/.test(nachhol), "Nachholen: das Zeitfenster zählt ab dem Eingang (ein Klick oder Nachtrag zieht keinen älteren Fall herein)");
+  ok(/stopp_grund = 'gespraechsperson'/.test(nachhol) && /SET stopp_am = NULL, stopp_grund = NULL, nachfass_faellig = NOW\(\)/.test(nachhol), "Nachholen: der Stopp „gespraechsperson“ im Nachfass wird gelöst");
+  const route = lies("server/routes/fiaon-lead-motor.ts");
+  const karte = lies("client/src/components/admin/ChefLeadMotor.tsx");
+  ok(/router\.post\("\/chef\/lead-motor\/lead-mails\/nachholen", wache,/.test(route) && /schreiben = req\.body\?\.schreiben === true/.test(route), "Route nachholen (Chef-Wache, Trockenlauf als Vorgabe)");
+  ok(/Ausgelassene nachholen/.test(karte) && /nachholen\(true\)/.test(karte) && /window\.confirm\(`Jetzt nachholen\?/.test(karte), "Knopf im Lead-Motor: erst Trockenlauf, dann „Jetzt senden“ mit Rückfrage");
+  ok(/Ausgelassene nachholen/.test(lies("client/src/pages/agent/rundgaenge.ts")) && !/Führt gerade nicht Justin die Gespräche, "\s*\+ "gehen keine Lead-Mails/.test(lies("client/src/pages/agent/rundgaenge.ts")), "Rundgang der Karte gezogen");
 }
 
 // ═══════════════════════════════════════════════════════════════════════════
@@ -1230,17 +1275,43 @@ if (LOKAL_DB) {
     const H3 = await anfrage(73); await markieren(H3, ALT);
     await sql`UPDATE fiaon_anfragen SET created_at = NOW() - INTERVAL '30 hours' WHERE id = ${H3}`;
     await sql`UPDATE fiaon_lead_weg SET updated_at = NOW() - INTERVAL '30 hours' WHERE anfrage_id = ${H3}`;
+    // Nachbesserung: Eingang vor 30 Stunden, aber updated_at frisch (Klick auf den Link, Firmen-Nachtrag) → NICHT dabei.
+    const H5 = await anfrage(75); await markieren(H5, ALT);
+    await sql`UPDATE fiaon_anfragen SET created_at = NOW() - INTERVAL '30 hours' WHERE id = ${H5}`;
+    // Nachbesserung: ein Nachfass, der mit „gespraechsperson“ gestoppt wurde (G1 nach N1), und einer, der älter ist als das Fenster.
+    await sql`UPDATE fiaon_lead_weg SET stopp_am = NOW() - INTERVAL '1 hour', stopp_grund = 'gespraechsperson', nachfass_faellig = NULL WHERE anfrage_id = ${G1}`;
     const t1 = await LP.willkommenNachholenGespraechsperson({ seitStunden: 24, jetzt: spaeter(11) });
     const f1 = t1.faelle.find((f) => f.anfrageId === H1);
     ok(!t1.schreiben && t1.abbruch === null && t1.gespraechsperson === "Pruef Betreuung" && f1?.ergebnis === "wuerde_senden", `Trockenlauf: der Fall mit dem alten Grund würde senden (${JSON.stringify(f1)})`);
     ok(!t1.faelle.some((f) => f.anfrageId === H2 || f.anfrageId === H3), "Trockenlauf: anderer Grund und älter als 24 Stunden nicht dabei");
+    ok(!t1.faelle.some((f) => f.anfrageId === H5), "Trockenlauf: Eingang vor 30 Stunden mit frischem updated_at (Klick) nicht dabei — das Fenster zählt ab dem Eingang");
+    const fn = t1.faelle.find((f) => f.anfrageId === G1);
+    ok(fn?.art === "nachfass" && fn.ergebnis === "wuerde_freigeben" && t1.nachfassGefunden >= 1, `Trockenlauf: der gestoppte Nachfass würde wieder fällig (${JSON.stringify(fn)})`);
+    ok((await weg(G1))?.stopp_grund === "gespraechsperson", "… der Trockenlauf löst den Stopp nicht");
+    ok(t1.tagesRest > 0, `Trockenlauf nennt den Tagesrest (${t1.tagesRest})`);
     ok((await weg(H1))?.willkommen_status === "ausgelassen" && anAdresse(mail(71)).length === 0, "Trockenlauf ändert nichts, sendet nichts");
     const s1 = await LP.willkommenNachholenGespraechsperson({ seitStunden: 24, schreiben: true, jetzt: spaeter(11) });
     ok(s1.schreiben && s1.faelle.find((f) => f.anfrageId === H1)?.ergebnis === "gesendet", `Schreiben: der Fall bekommt sein Willkommen (${JSON.stringify(s1.faelle.find((f) => f.anfrageId === H1))})`);
     ok(anAdresse(mail(71)).length === 1 && anAdresse(mail(71))[0].text.includes("Pruef Betreuung") && (await weg(H1))?.willkommen_status === "gesendet", "… genau eine Mail, mit Gesprächsperson, gebucht");
     ok((await weg(H2))?.willkommen_status === "ausgelassen" && (await weg(H3))?.willkommen_status === "ausgelassen" && anAdresse(mail(72)).length === 0 && anAdresse(mail(73)).length === 0, "… die anderen bleiben, wie sie sind");
+    const wG1 = await weg(G1);
+    ok(s1.faelle.find((f) => f.anfrageId === G1)?.ergebnis === "freigegeben" && wG1?.stopp_am === null && wG1?.stopp_grund === null && !!wG1?.nachfass_faellig, `Schreiben: der Stopp „gespraechsperson“ ist gelöst, N2 wieder fällig (${JSON.stringify(s1.faelle.find((f) => f.anfrageId === G1))})`);
+    const n2g = await LP.nachfassSenden(G1, { jetzt: new Date(new Date(wG1.nachfass_faellig).getTime() + 60_000) });
+    ok(!/^gestoppt/.test(String(n2g.grund ?? "")), `… lead_nachfass prüft ihn wieder mit allen Regeln (${n2g.ergebnis}/${n2g.grund ?? ""})`);
     const s2 = await LP.willkommenNachholenGespraechsperson({ seitStunden: 24, schreiben: true, jetzt: spaeter(11) });
     ok(!s2.faelle.some((f) => f.anfrageId === H1) && anAdresse(mail(71)).length === 1, "zweiter Lauf: kein zweites Willkommen");
+    ok(!s2.faelle.some((f) => f.anfrageId === G1), "zweiter Lauf: der Nachfass ist schon frei");
+
+    // ── Nachbesserung: Tagesdeckel im Nachholen — Trockenlauf „würde warten“, Schreiben ruft nicht an, der Fall wartet für lead_post ──
+    const H6 = await anfrage(76); await markieren(H6, ALT);
+    const heuteN = Number(((await sql`SELECT COUNT(*)::int AS n FROM fiaon_lead_weg WHERE willkommen_am >= date_trunc('day', NOW() AT TIME ZONE 'Europe/Berlin') AT TIME ZONE 'Europe/Berlin'`) as any[])[0]?.n ?? 0);
+    await setze(T.LEAD_POST_SCHLUESSEL.willkommenMaxTag, String(Math.max(1, heuteN)));
+    const t6 = await LP.willkommenNachholenGespraechsperson({ seitStunden: 24, jetzt: spaeter(11) });
+    ok(t6.tagesRest === 0 && t6.faelle.find((f) => f.anfrageId === H6)?.ergebnis === "wuerde_warten", `Trockenlauf bei vollem Tagesdeckel: „würde warten“ (Rest ${t6.tagesRest}, ${JSON.stringify(t6.faelle.find((f) => f.anfrageId === H6))})`);
+    const s6 = await LP.willkommenNachholenGespraechsperson({ seitStunden: 24, schreiben: true, jetzt: spaeter(11) });
+    ok(s6.faelle.find((f) => f.anfrageId === H6)?.ergebnis === "wartet" && (await weg(H6))?.willkommen_status === "wartet" && anAdresse(mail(76)).length === 0, "Schreiben bei vollem Tagesdeckel: kein Versuch, der Fall wartet (lead_post sendet ihn später)");
+    await setze(T.LEAD_POST_SCHLUESSEL.willkommenMaxTag, "500");
+    gleich((await LP.willkommenSenden(H6, { jetzt: spaeter(11) })).ergebnis, "gesendet", "… mit Platz im Deckel nimmt ihn der normale Weg (lead_post) mit");
 
     // ── Keine brauchbare Person (Name mit Ziffer): wie vor E-554 auslassen — und das Nachholen fasst nichts an ──
     const [bad] = (await sql`INSERT INTO fiaon_agents (name, first_name, email, active, is_test_account, rolle) VALUES ('Pruef 7', '', ${`p7-${LAUF}@example.com`}, TRUE, FALSE, 'agent') RETURNING id`) as any[];
@@ -1249,12 +1320,28 @@ if (LOKAL_DB) {
     ok(!gl2.justin && gl2.name === null, "ein Name, der nicht in eine Mail taugt → keine Gesprächsperson");
     const H4 = await anfrage(74);
     const r4 = await LP.willkommenSenden(H4, { jetzt: spaeter(11) });
-    ok(r4.ergebnis === "ausgelassen" && r4.grund === "gespraechsperson" && String((await weg(H4))?.willkommen_grund).includes("führt gerade nicht Justin"), `ohne Person: ausgelassen wie bisher (${r4.grund})`);
+    ok(r4.ergebnis === "wartet" && r4.grund === "gespraechsperson" && (await weg(H4))?.willkommen_status === "wartet" && String((await weg(H4))?.willkommen_grund).includes("ohne brauchbaren Namen"), `ohne brauchbaren Namen: W wartet (nie für immer ausgelassen) (${r4.ergebnis}/${r4.grund})`);
+    ok(anAdresse(mail(74)).length === 0, "… und es geht keine Mail");
+    ok(/wartet, bis das im Konto berichtigt ist/.test(String(await LP.leadMailHinweis(H4))), "Dossier-Satz: die Mail wartet, bis der Name berichtigt ist");
     const s3 = await LP.willkommenNachholenGespraechsperson({ seitStunden: 24, schreiben: true, jetzt: spaeter(11) });
-    ok(!!s3.abbruch && (await weg(H4))?.willkommen_status === "ausgelassen" && anAdresse(mail(74)).length === 0, `Nachholen ohne Person: nichts angefasst (${s3.abbruch})`);
+    ok(!!s3.abbruch && (await weg(H4))?.willkommen_status === "wartet" && anAdresse(mail(74)).length === 0, `Nachholen ohne Person: nichts angefasst (${s3.abbruch})`);
     await setze("global_kalender_agent_id", String(BET));
-    const s4 = await LP.willkommenNachholenGespraechsperson({ seitStunden: 24, schreiben: true, jetzt: spaeter(11) });
-    ok(s4.faelle.find((f) => f.anfrageId === H4)?.ergebnis === "gesendet" && anAdresse(mail(74)).length === 1, "… mit Person wieder da: das Nachholen holt ihn nach");
+    const r4b = await LP.willkommenSenden(H4, { jetzt: spaeter(11) });
+    ok(r4b.ergebnis === "gesendet" && anAdresse(mail(74)).length === 1 && anAdresse(mail(74))[0].text.includes("Pruef Betreuung"), `… mit Namen wieder da: der normale Weg (lead_post) holt ihn selbst nach (${r4b.ergebnis}/${r4b.grund ?? ""})`);
+
+    // ── Nachbesserung: Konto aus „Gespräche führt“ inaktiv → wie im Kalender die zuständige Person, und die Mail nennt sie ──
+    const [ruh] = (await sql`INSERT INTO fiaon_agents (name, first_name, email, active, is_test_account, rolle) VALUES ('Pruef Ruhend', 'Pruef', ${`pr-${LAUF}@example.com`}, FALSE, FALSE, 'agent') RETURNING id`) as any[];
+    await setze("global_kalender_agent_id", String(ruh.id));
+    const gl3 = await LP.gespraechsLageLesen();
+    ok(!gl3.justin && gl3.name === "Pruef Vertrieb", `Konto inaktiv → die zuständige Person wird genannt (wie im Kalender) (${JSON.stringify(gl3)})`);
+    const H7 = await anfrage(77);
+    gleich((await LP.willkommenSenden(H7, { jetzt: spaeter(11) })).ergebnis, "gesendet", "W mit der Ersatzperson geht");
+    const t7 = anAdresse(mail(77))[0]?.text ?? "";
+    ok(t7.includes("Ihr Erstgespräch führt Pruef Vertrieb aus unserem Team") && !/Kollegin Pruef Vertrieb|Kollege Pruef Vertrieb/.test(t7), "Anrufer = Gesprächsperson: der Name steht einmal mit „aus unserem Team“, nie zusätzlich als „mein Kollege“");
+    // … und ist die Ersatzperson Justins eigenes Konto, kommt seine Fassung „mit mir“ (nie „Ihr Erstgespräch führt Justin … aus unserem Team“).
+    await setze("global_zustaendig_agent_id", String(KAL));
+    ok((await LP.gespraechsLageLesen()).justin, "Ersatzperson = Justins Konto → „Justin führt“");
+    await setze("global_zustaendig_agent_id", String(ZST));
 
     await sql`DELETE FROM fiaon_settings WHERE key = ANY(${["global_kalender_agent_id", T.LEAD_POST_SCHLUESSEL.willkommenMaxTag]})`;
     ok((await LP.gespraechsLageLesen()).justin, "„Gespräche führt“ zurück auf der Vorgabe (Justin)");

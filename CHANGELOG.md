@@ -14,15 +14,23 @@ Jede Änderung am System bekommt hier einen Eintrag im selben Commit:
   führt … aus unserem Team“ (W), „Ihr Erstgespräch mit … ist in einer Minute gebucht“ (N1), „was Sie im Erstgespräch mit … erwartet“ (N2);
   kein „Termin mit mir“, kein „ich sage/zeige Ihnen“. N3 bleibt, wie er ist. Der Name kommt aus derselben Quelle wie die Terminbestätigung
   (das Konto aus „Gespräche führt“), und der persönliche Link bucht schon in diesem Kalender. Führt Justin selbst, ist der Text Zeichen für
-  Zeichen wie vorher. Ist keine Person ermittelbar (Konto inaktiv, Name taugt nicht für eine Mail), bleibt es beim Auslassen von vorher.
-- **Nachholen:** neue Funktion `willkommenNachholenGespraechsperson({ seitStunden: 24, schreiben })` — holt die Willkommens-Mail für Leads
-  nach, die sie in den letzten 24 Stunden NUR wegen der alten Sperre nicht bekamen. Ohne `schreiben: true` ein reiner Trockenlauf; mit allen
-  übrigen Regeln (Ruhe, Wegwerf, Test, Flut, Altbestand, Tagesdeckel, Wand). Wird nach dem Livegang einmal aufgerufen.
-- **Chefbüro:** Der Hinweis im Lead-Motor („Lead-Mails von Justin“) und der Dossier-Satz sagen jetzt, wer die Erstgespräche führt und dass
-  die Mails trotzdem hinausgehen. Vorschau und Prüfversand zeigen die Fassung, die Leads gerade bekommen.
+  Zeichen wie vorher. Ist das gewählte Konto inaktiv oder gesperrt, gilt wie im Kalender die zuständige Person, und die Mail nennt sie
+  (ist das Justins eigenes Konto, kommt seine Fassung „mit mir“). Ohne Person oder ohne Namen, der in eine Mail taugt, wartet die
+  Willkommens-Mail (der Lead-Wächter meldet es nach 90 Minuten, lead_post holt sie innerhalb von drei Tagen selbst nach, sobald der Name
+  stimmt); der Nachfass endet dann wie vorher. Mit Gesprächsperson sagt W auch, dass der Kollege anruft, um den Termin fürs Erstgespräch zu
+  vereinbaren; ist der Anrufer zugleich die Gesprächsperson, steht nur ihr Name. Wortlaut wie die Website: „kostenfrei, etwa dreißig
+  Minuten“, „was es kostet“ (kein „Paket“, kein „ehrlich“).
+- **Nachholen:** Knopf „Ausgelassene nachholen“ in der Karte „Lead-Mails von Justin“ (Route `POST /chef/lead-motor/lead-mails/nachholen`,
+  Funktion `willkommenNachholenGespraechsperson({ seitStunden: 24, schreiben })`). Er zeigt erst im Trockenlauf, welche Leads (Eingang in den
+  letzten 24 Stunden) ihre Willkommens-Mail NUR wegen der alten Sperre nicht bekamen und bei welchen der Nachfass deshalb gestoppt wurde;
+  „Jetzt senden“ holt W mit allen übrigen Regeln nach (Ruhe, Wegwerf, Test, Flut, Altbestand, 14 Tage, Tagesdeckel, Wand — der Rest über dem
+  Tagesdeckel wartet und geht über lead_post) und macht den gestoppten Nachfass wieder fällig. Einmal nach dem Livegang drücken.
+- **Chefbüro:** Der Hinweis im Lead-Motor („Lead-Mails von Justin“), sein Rundgang und der Dossier-Satz sagen jetzt, wer die Erstgespräche
+  führt und dass die Mails trotzdem hinausgehen. Vorschau und Prüfversand zeigen die Fassung, die Leads gerade bekommen.
 - **Wo:** `shared/fiaon-global-lead-texte.ts` (willkommenText, nachfassText, gespraechspersonFuerText),
   `server/lib/fiaon-global-lead-post.ts` (gespraechsLageLesen, willkommenSenden, nachfassSenden, willkommenNachholenGespraechsperson),
-  `client/src/components/admin/ChefLeadMotor.tsx`, Prüfstand `scripts/pruef-lead-mails.ts` (neu A21 und B16).
+  `server/routes/fiaon-lead-motor.ts` (Route nachholen), `client/src/components/admin/ChefLeadMotor.tsx`, `client/src/pages/agent/rundgaenge.ts`,
+  Prüfstand `scripts/pruef-lead-mails.ts` (neu A21 und B16).
 
 ## 08.12.2026 — E-553 (Nachbesserung): „mit/ab Vertragsschluss“ statt „mit/ab Ihrem Auftrag“, Doppel-Angebote verhindert
 

@@ -607,22 +607,29 @@ async function kalenderLeer(): Promise<boolean> {
 
 /**
  * Wer führt die Erstgespräche? (Gutachten Lead-Sicht, Mangel 9; E-554 vom 08.12.2026)
- *   justin = Justins Konto führt sie — W/N sprechen wie immer vom „Termin mit mir“.
- *   sonst  = der Name der Person aus „Gespräche führt“ (globalKalenderPerson, dieselbe Quelle wie die Terminbestätigung, deren
- *            Kalender der persönliche Link bucht) — W/N bleiben in Justins Stimme aus js@ und nennen sie. name null = keine
- *            Person ermittelbar (oder der Name taugt nicht für eine Mail): dann keine Mail in seiner Stimme, wie vor E-554.
+ *   justin = Justins Konto führt sie — W/N sprechen wie immer vom „Termin mit mir“. Das gilt auch, wenn die Person über den
+ *            Rückweg (Konto aus „Gespräche führt“ inaktiv/gesperrt, oder Vorgabe „zuständige Person“) Justins Konto ist —
+ *            nie „Ihr Erstgespräch führt Justin … aus unserem Team“ in Justins eigener Mail.
+ *   sonst  = der Name der Person, deren Kalender der persönliche Link bucht (globalKalenderPerson, dieselbe Quelle wie die
+ *            Terminbestätigung). Ist das gewählte Konto inaktiv oder gesperrt, ist das wie im Kalender die zuständige Person —
+ *            dann nennt die Mail sie. W/N bleiben in Justins Stimme aus js@. name null = keine Person oder ein Name, der nicht
+ *            in eine Mail taugt: dann geht keine Mail mit Gesprächsperson (W wartet, N endet wie vor E-554).
  * Eine Störung beim Lesen = „Justin führt“ (das Verhalten vor E-554).
  */
 export type GespraechsLage = { justin: true; name: null } | { justin: false; name: string | null };
 export async function gespraechsLageLesen(): Promise<GespraechsLage> {
   try {
     const k = await (await import("./fiaon-lead-weg")).globalKalenderPerson();
-    if (k.modus === "justin") return { justin: true, name: null };
+    if (k.modus === "justin" || (k.person && k.person.id === k.gruenderId)) return { justin: true, name: null };
     return { justin: false, name: gespraechspersonFuerText(k.person?.name) };
   } catch { return { justin: true, name: null }; }
 }
-/** Der Grund, wenn keine Gesprächsperson ermittelbar ist — der Teil „führt gerade nicht Justin“ ist das Merkmal fürs Nachholen. */
-const OHNE_GESPRAECHSPERSON = "Die Gespräche führt gerade nicht Justin und die Gesprächsperson ist nicht ermittelbar — keine Mail in seiner Stimme (der Anruf-Auftrag steht)";
+/**
+ * Der Grund, wenn keine Gesprächsperson mit brauchbarem Namen da ist (höchstens 100 Zeichen: Dossier-Satz und Lead-Wächter schneiden
+ * ab). Seit der Nachbesserung WARTET W damit (lead_post holt es innerhalb der drei Tage selbst nach, sobald ein Name da ist; der
+ * Lead-Wächter meldet nach 90 Minuten die Lücke). Der Teil „führt gerade nicht Justin“ ist das Merkmal der alten Auslassung.
+ */
+const OHNE_GESPRAECHSPERSON = "Die Gespräche führt gerade nicht Justin, Gesprächsperson ohne brauchbaren Namen — die Mail wartet";
 const NACHHOL_MERKMAL = "führt gerade nicht Justin";
 
 export function nachfassFuer(stufe: 1 | 2 | 3, lage: LeadLage, link: { url: string; bis?: Date | null }, jetzt: Date, opt: { kalenderLeer?: boolean; whatsapp?: { url: string } | null; gespraechsperson?: string | null } = {}): LeadMailText {
@@ -792,9 +799,15 @@ export async function willkommenSenden(anfrageId: number, opt: { jetzt?: Date; l
     // Führt gerade jemand anderes die Gespräche, geht W trotzdem — aus js@ in Justins Stimme, mit dem Namen der Gesprächsperson
     // („Ihr Erstgespräch führt … aus unserem Team“); der persönliche Link bucht in IHREM Kalender (globalAngebotLaden). Nur ohne
     // ermittelbare Person bleibt es beim Auslassen von vorher. Der Anruf-Auftrag steht in jedem Fall.
+    // Nachbesserung: ohne brauchbaren Namen WARTET W (statt für immer ausgelassen) — lead_post versucht es bei jedem Lauf wieder,
+    // höchstens drei Tage nach dem Eingang; der Lead-Wächter meldet die Lücke nach 90 Minuten.
     const gl = await gespraechsLageLesen();
     if (!opt.erzwingen && !gl.justin && !gl.name) {
-      return { ergebnis: await willkommenAuslassen(anfrageId, OHNE_GESPRAECHSPERSON, lauf), grund: "gespraechsperson" };
+      await lauf`
+        UPDATE fiaon_lead_weg SET willkommen_status = 'wartet', willkommen_grund = ${OHNE_GESPRAECHSPERSON}, updated_at = NOW()
+         WHERE anfrage_id = ${anfrageId} AND willkommen_am IS NULL AND willkommen_laeuft IS NULL
+           AND COALESCE(willkommen_status, '') NOT IN ('gesendet', 'ausgelassen', 'laeuft')`.catch(() => {});
+      return { ergebnis: "wartet", grund: "gespraechsperson" };
     }
     const gespraechsperson = gl.justin ? null : gl.name;
     // E-487 Nachbesserung (Gutachten Partner-Empfehlung, Mangel 7 + 12): Die Kennung einer Empfehlung ohne eine (nicht entfernte)
@@ -908,8 +921,11 @@ async function willkommenAbgleichen(lauf: Lauf): Promise<number> {
     catch (e) { console.error(`[LEAD-POST] Abgleich #${o.anfrage_id}:`, String((e as Error)?.message ?? e).slice(0, 160)); continue; }
     if (fund) {
       const link = await leadCodeSichern(lage.anfrageId, { lauf }).catch(() => null);
-      const m = await willkommenFuer(lage, link ?? { url: "https://fiaon.com/" }, new Date(o.willkommen_laeuft));
-      await willkommenBuchen(lage, fund, m, "(nachgebucht aus dem Gesendet-Ordner)", lauf);
+      // E-554 Nachbesserung: die Cockpit-Zeile nennt die Gesprächsperson auch beim Nachbuchen (wer jetzt führt).
+      const gl = await gespraechsLageLesen();
+      const gp = gl.justin ? null : gl.name;
+      const m = await willkommenFuer(lage, link ?? { url: "https://fiaon.com/" }, new Date(o.willkommen_laeuft), { gespraechsperson: gp });
+      await willkommenBuchen(lage, fund, m, "(nachgebucht aus dem Gesendet-Ordner)", lauf, gp);
       console.log(`[LEAD-POST] Anfrage #${o.anfrage_id}: Willkommen im Gesendet-Ordner gefunden — nachgebucht, kein zweiter Versand.`);
     } else {
       await lauf`UPDATE fiaon_lead_weg SET willkommen_laeuft = NULL, willkommen_status = 'fehler', willkommen_grund = 'unklar — nicht im Gesendet-Ordner, neuer Versuch' WHERE anfrage_id = ${o.anfrage_id} AND willkommen_am IS NULL`.catch(() => {});
@@ -920,72 +936,106 @@ async function willkommenAbgleichen(lauf: Lauf): Promise<number> {
 }
 
 // ═══════════════════════════════════════════════════════════════════════════
-// E-554 — W NACHHOLEN: Leads, die NUR wegen „Gespräche führt nicht Justin“ keine Willkommens-Mail bekamen
+// E-554 — NACHHOLEN: Leads, die NUR wegen „Gespräche führt nicht Justin“ keine Willkommens-Mail bekamen oder deren
+// Nachfass deshalb gestoppt wurde (Stopp „gespraechsperson“)
 // ═══════════════════════════════════════════════════════════════════════════
 export interface NachholFall {
   anfrageId: number;
   eingangAm: Date | null;
-  /** Trockenlauf: „wuerde_senden“ (Vorprüfung grün, die Wand hält nicht an) oder „wuerde_auslassen“; sonst das Ergebnis von willkommenSenden. */
-  ergebnis: LeadPostErgebnis | "wuerde_senden" | "wuerde_auslassen" | "uebersprungen";
+  /** willkommen = W ausgelassen mit dem alten Grund · nachfass = N1–N3 gestoppt mit „gespraechsperson“. */
+  art: "willkommen" | "nachfass";
+  /**
+   * Trockenlauf: „wuerde_senden“ (Vorprüfung grün), „wuerde_auslassen“, „wuerde_warten“ (Tagesdeckel), „wuerde_freigeben“ (N);
+   * mit `schreiben`: das Ergebnis von willkommenSenden bzw. „freigegeben“ (N wieder fällig); „uebersprungen“ bei einem Abbruch.
+   */
+  ergebnis: LeadPostErgebnis | "wuerde_senden" | "wuerde_auslassen" | "wuerde_warten" | "wuerde_freigeben" | "freigegeben" | "uebersprungen";
   grund: string | null;
 }
 export interface NachholErgebnis {
   schreiben: boolean;
   seitStunden: number;
-  /** Wer die Gespräche gerade führt: Justin (dann ohne Namen) oder der Name der Gesprächsperson (null = nicht ermittelbar). */
+  /** Wer die Gespräche gerade führt: Justin (dann ohne Namen) oder der Name der Gesprächsperson (null = kein brauchbarer Name). */
   justin: boolean;
   gespraechsperson: string | null;
+  /** Gefundene W-Fälle (ausgelassen mit dem alten Grund) und davon gesendet. */
   gefunden: number;
   gesendet: number;
-  /** Gesetzt, wenn nichts angefasst wurde (Schalter aus, kein Betrieb, keine Gesprächsperson, Lesefehler). */
+  /** Gefundene N-Fälle (Stopp „gespraechsperson“) und davon wieder freigegeben. */
+  nachfassGefunden: number;
+  nachfassFrei: number;
+  /** So viele Willkommens-Mails dürfen heute noch hinaus (Tagesdeckel minus heute gesendet). */
+  tagesRest: number;
+  /** Gesetzt, wenn nichts angefasst wurde (kein Betrieb, kein brauchbarer Name, Lesefehler). */
   abbruch: string | null;
   faelle: NachholFall[];
 }
 
 /**
- * Einmalig nach dem Livegang von E-554: Leads, deren Willkommen in den letzten `seitStunden` (Vorgabe 24, höchstens 168) NUR
- * wegen der alten Sperre „Die Gespräche führt gerade nicht Justin“ ausgelassen wurde, bekommen ihre W jetzt — über
- * willkommenSenden mit ALLEN Regeln (Schalter, Zählbeginn, Ruhe, Test, Wegwerf, Altbestand, höchstens drei Tage, Flut, Stopp,
- * Budget, 14 Tage Ruhe je Adresse, Handmail, Tür, E-301, Tagesdeckel, Wand), nie mit `erzwingen`.
+ * Einmalig nach dem Livegang von E-554 (Knopf im Lead-Motor, Karte „Lead-Mails“): Fälle der letzten `seitStunden` (Vorgabe 24,
+ * höchstens 168; gezählt ab dem EINGANG der Anfrage — ein späterer Klick oder Firmen-Nachtrag zieht keinen älteren Fall herein).
+ *   W: das Willkommen wurde NUR wegen der alten Sperre „Die Gespräche führt gerade nicht Justin“ ausgelassen → über willkommenSenden
+ *      mit ALLEN Regeln (Schalter, Zählbeginn, Ruhe, Test, Wegwerf, Altbestand, höchstens drei Tage, Flut, Stopp, Budget, 14 Tage
+ *      Ruhe je Adresse, Handmail, Tür, E-301, Tagesdeckel, Wand), nie mit `erzwingen`. Nur so viele Versuche, wie der Tagesdeckel
+ *      heute noch erlaubt; der Rest steht danach auf „wartet“, und lead_post sendet ihn von selbst (mit der Flut-Meldung).
+ *   N: der Nachfass wurde mit „gespraechsperson“ gestoppt → der Stopp wird gelöst und die Stufe ist wieder fällig; lead_nachfass
+ *      prüft danach jede Regel neu (Stopp, Budget, Sendefenster, Tür, Wand).
  * Trockenlauf (Vorgabe — nur `schreiben: true` schreibt): nur lesen. Er nennt die Fälle, wer als Gesprächsperson in der Mail
- * stünde, und je Fall eine Vorprüfung (Test, Wegwerf, Altbestand, Alter, Stopp, Budget, Wand); Handmail, Tür und Flut prüft erst
- * der echte Versuch. Mit `schreiben: true`: je Fall die Markierung atomar lösen (nur, wenn sie noch steht — nie ein zweites
- * Willkommen), dann EIN Versuch. Wartet ein Fall (Tagesdeckel, Gmail gestört), nimmt ihn der Lauf lead_post von selbst wieder auf.
- * Ohne Betrieb (CRONS), bei ausgeschaltetem Willkommen oder ohne ermittelbare Gesprächsperson wird nichts angefasst. Wirft nie.
+ * stünde, und je W-Fall eine Vorprüfung (Test, Wegwerf, Altbestand, Alter, Stopp, Budget, 14 Tage, Tagesdeckel, Wand); Handmail,
+ * Tür und Flut prüft erst der echte Versuch. Mit `schreiben: true`: je Fall die Markierung atomar lösen (nur, wenn sie noch
+ * steht — nie ein zweites Willkommen). Ohne Betrieb (CRONS) oder ohne brauchbaren Namen der Gesprächsperson wird nichts
+ * angefasst; bei ausgeschaltetem Willkommen bleiben die W-Fälle liegen. Wirft nie.
  */
 export async function willkommenNachholenGespraechsperson(opt: { seitStunden?: number; schreiben?: boolean; lauf?: Lauf; jetzt?: Date } = {}): Promise<NachholErgebnis> {
   const lauf = opt.lauf ?? sqlPool;
   const jetzt = opt.jetzt ?? new Date();
   const seitStunden = Math.min(Math.max(Math.round(Number(opt.seitStunden) || 24), 1), 24 * 7);
   const schreiben = opt.schreiben === true;
-  const erg: NachholErgebnis = { schreiben, seitStunden, justin: false, gespraechsperson: null, gefunden: 0, gesendet: 0, abbruch: null, faelle: [] };
+  const erg: NachholErgebnis = {
+    schreiben, seitStunden, justin: false, gespraechsperson: null, gefunden: 0, gesendet: 0, nachfassGefunden: 0, nachfassFrei: 0,
+    tagesRest: 0, abbruch: null, faelle: [],
+  };
   try {
     await leadPostSchema(lauf);
     const gl = await gespraechsLageLesen();
     erg.justin = gl.justin;
     erg.gespraechsperson = gl.justin ? null : gl.name;
     const seit = new Date(jetzt.getTime() - seitStunden * 3_600_000);
-    const zeilen = (await lauf`
+    const wZeilen = (await lauf`
       SELECT w.anfrage_id, a.created_at AS eingang
         FROM fiaon_lead_weg w JOIN fiaon_anfragen a ON a.id = w.anfrage_id
        WHERE a.art = 'global' AND w.willkommen_am IS NULL AND w.willkommen_status = 'ausgelassen'
          AND POSITION(${NACHHOL_MERKMAL} IN COALESCE(w.willkommen_grund, '')) > 0
-         AND (w.updated_at >= ${seit} OR a.created_at >= ${seit})
+         AND a.created_at >= ${seit}
        ORDER BY a.created_at ASC, w.anfrage_id ASC LIMIT 200`) as any[];
-    erg.gefunden = zeilen.length;
+    const nZeilen = (await lauf`
+      SELECT w.anfrage_id, a.created_at AS eingang, w.nachfass_stufe
+        FROM fiaon_lead_weg w JOIN fiaon_anfragen a ON a.id = w.anfrage_id
+       WHERE a.art = 'global' AND w.stopp_grund = 'gespraechsperson' AND w.willkommen_status = 'gesendet'
+         AND w.nachfass_stufe < 3 AND w.nachfass_laeuft IS NULL AND w.stopp_am >= ${seit}
+       ORDER BY w.stopp_am ASC, w.anfrage_id ASC LIMIT 200`) as any[];
+    erg.gefunden = wZeilen.length;
+    erg.nachfassGefunden = nZeilen.length;
     const einst = await leadPostEinstellungen(lauf);
-    if (!gl.justin && !gl.name) erg.abbruch = "Die Gesprächsperson ist nicht ermittelbar (Gespräche führt: Konto ohne brauchbaren Namen) — nichts nachgeholt";
-    else if (!einst.willkommenAn || !einst.ab) erg.abbruch = "Willkommen ist ausgeschaltet (Lead-Motor) — nichts nachgeholt";
+    const tagBeginn = berlinZeitpunkt(berlinZeit(jetzt).iso, 0);
+    const [heute] = (await lauf`SELECT COUNT(*)::int AS n FROM fiaon_lead_weg WHERE willkommen_am >= ${tagBeginn}`.catch(() => [{ n: 0 }])) as any[];
+    erg.tagesRest = Math.max(0, einst.willkommenMaxTag - (Number(heute?.n) || 0));
+    if (!gl.justin && !gl.name) erg.abbruch = "Die Gesprächsperson hat keinen Namen, der in eine Mail taugt („Gespräche führt“) — nichts nachgeholt";
     else if (schreiben && !versandErlaubt()) erg.abbruch = "kein Betrieb (CRONS aus) — nichts nachgeholt";
-    for (const z of zeilen) {
+    const wAus = !einst.willkommenAn || !einst.ab ? "Willkommen ist ausgeschaltet (Lead-Motor) — nicht nachgeholt" : null;
+
+    let rest = erg.tagesRest;
+    let deckel = false;
+    for (const z of wZeilen) {
       const anfrageId = Number(z.anfrage_id);
-      const fall: NachholFall = { anfrageId, eingangAm: z.eingang ? new Date(z.eingang) : null, ergebnis: "uebersprungen", grund: erg.abbruch };
+      const fall: NachholFall = { anfrageId, eingangAm: z.eingang ? new Date(z.eingang) : null, art: "willkommen", ergebnis: "uebersprungen", grund: erg.abbruch ?? wAus };
       erg.faelle.push(fall);
-      if (erg.abbruch) continue;
+      if (erg.abbruch || wAus) continue;
       if (!schreiben) {
         const v = await nachholVorpruefung(anfrageId, einst, erg.gespraechsperson, jetzt, lauf);
-        fall.ergebnis = v ? "wuerde_auslassen" : "wuerde_senden";
-        fall.grund = v;
+        if (v) { fall.ergebnis = "wuerde_auslassen"; fall.grund = v; continue; }
+        if (rest <= 0) { fall.ergebnis = "wuerde_warten"; fall.grund = "Tagesdeckel — lead_post sendet sie, sobald wieder Platz ist (höchstens drei Tage nach dem Eingang)"; continue; }
+        rest--;
+        fall.ergebnis = "wuerde_senden"; fall.grund = null;
         continue;
       }
       const [frei] = (await lauf`
@@ -994,12 +1044,33 @@ export async function willkommenNachholenGespraechsperson(opt: { seitStunden?: n
            AND POSITION(${NACHHOL_MERKMAL} IN COALESCE(willkommen_grund, '')) > 0
         RETURNING anfrage_id`) as any[];
       if (!frei) { fall.grund = "inzwischen geändert (kein zweites Willkommen)"; continue; }
+      // Nur so viele Versuche, wie der Tagesdeckel heute erlaubt — der Rest wartet (lead_post sendet ihn und meldet die Flut).
+      if (deckel || rest <= 0) { fall.ergebnis = "wartet"; fall.grund = "Tagesdeckel — lead_post sendet sie, sobald wieder Platz ist (höchstens drei Tage nach dem Eingang)"; continue; }
       const r = await willkommenSenden(anfrageId, { jetzt, lauf });
       fall.ergebnis = r.ergebnis;
       fall.grund = r.grund;
-      if (r.ergebnis === "gesendet") erg.gesendet++;
+      if (r.ergebnis === "gesendet") { erg.gesendet++; rest--; }
+      if (r.ergebnis === "wartet" && /^Tagesdeckel/.test(String(r.grund))) deckel = true;
     }
-    console.log(`[LEAD-POST] Nachholen E-554 (${schreiben ? "schreibt" : "Trockenlauf"}, ${seitStunden} h): ${erg.gefunden} Fälle, ${erg.gesendet} gesendet${erg.abbruch ? ` — ${erg.abbruch}` : ""}`);
+
+    for (const z of nZeilen) {
+      const anfrageId = Number(z.anfrage_id);
+      const stufe = Math.min(3, (Number(z.nachfass_stufe) || 0) + 1);
+      const fall: NachholFall = { anfrageId, eingangAm: z.eingang ? new Date(z.eingang) : null, art: "nachfass", ergebnis: "uebersprungen", grund: erg.abbruch };
+      erg.faelle.push(fall);
+      if (erg.abbruch) continue;
+      if (!schreiben) { fall.ergebnis = "wuerde_freigeben"; fall.grund = `N${stufe} wieder fällig — lead_nachfass prüft dann alle Regeln neu`; continue; }
+      const [frei] = (await lauf`
+        UPDATE fiaon_lead_weg SET stopp_am = NULL, stopp_grund = NULL, nachfass_faellig = NOW(), updated_at = NOW()
+         WHERE anfrage_id = ${anfrageId} AND stopp_grund = 'gespraechsperson' AND willkommen_status = 'gesendet'
+           AND nachfass_stufe < 3 AND nachfass_laeuft IS NULL AND stopp_am >= ${seit}
+        RETURNING anfrage_id`) as any[];
+      if (!frei) { fall.grund = "inzwischen geändert"; continue; }
+      fall.ergebnis = "freigegeben";
+      fall.grund = `N${stufe} wieder fällig — lead_nachfass prüft alle Regeln neu (Mo–Fr 9–18 Uhr)`;
+      erg.nachfassFrei++;
+    }
+    console.log(`[LEAD-POST] Nachholen E-554 (${schreiben ? "schreibt" : "Trockenlauf"}, ${seitStunden} h): W ${erg.gefunden} Fälle, ${erg.gesendet} gesendet; N ${erg.nachfassGefunden} Fälle, ${erg.nachfassFrei} freigegeben${erg.abbruch ? ` — ${erg.abbruch}` : ""}`);
   } catch (e) {
     erg.abbruch = `Störung: ${String((e as Error)?.message ?? e).slice(0, 200)}`;
     console.error("[LEAD-POST] Nachholen E-554:", erg.abbruch);
@@ -1023,6 +1094,12 @@ async function nachholVorpruefung(anfrageId: number, einst: LeadPostEinstellunge
   if (stopp) return STOPP_TEXT[stopp];
   const budget = leadMailBudget(lage.budget);
   if (!budget.ok) return budget.grund ?? "Mail-Budget";
+  // Wie willkommenSenden: eine (andere) Mail an diese Adresse in 14 Tagen → kein Willkommen.
+  const [ml] = (await lauf`
+    SELECT 1 AS ja FROM fiaon_mail_log
+     WHERE LOWER(TRIM(COALESCE(empfaenger, ''))) = ${lage.email} AND status = 'versandt' AND COALESCE(art, 'echt') = 'echt'
+       AND created_at > NOW() - ${V.ruheTage}::int * INTERVAL '1 day' LIMIT 1`.catch(() => [])) as any[];
+  if (ml) return `in ${V.ruheTage} Tagen schon eine Mail an diese Adresse`;
   if (!lage.weg?.code) return null;
   const m = await willkommenFuer(lage, { url: `https://fiaon.com/g/${lage.weg.code}`, bis: lage.weg.codeBis }, jetzt, { kalenderLeer: await kalenderLeer(), gespraechsperson });
   const funde = await leadMailPruefen(m);
@@ -1742,7 +1819,7 @@ export async function leadMailHinweis(anfrageId: number | null, lauf: Lauf = sql
     if (w?.willkommen_status === "ausgelassen") return `Keine Willkommens-Mail: ${String(w.willkommen_grund ?? "").slice(0, 120)}.`;
     if (!einst.willkommenAn) return "Lead-Mails von dir sind aus (Lead-Motor) — der Lead bekommt keine Willkommens-Mail.";
     const gl = await gespraechsLageLesen();
-    if (!gl.justin && !gl.name) return "Die Gespräche führt gerade nicht du (Chefbüro › Rückholung) — der Lead bekommt keine Mail in deiner Stimme.";
+    if (!gl.justin && !gl.name) return "Die Gespräche führt gerade nicht du, und die Gesprächsperson hat keinen Namen, der in eine Mail taugt — deine Willkommens-Mail wartet, bis das im Konto berichtigt ist.";
     if (!gl.justin) return `Deine Willkommens-Mail (js@, mit Terminlink) geht nach ${einst.ruheMin} Minuten Ruhe hinaus, wenn er bis dahin nicht gebucht hat — sie nennt ${gl.name} als Gesprächsperson fürs Erstgespräch.`;
     return `Deine Willkommens-Mail (js@, mit Terminlink) geht nach ${einst.ruheMin} Minuten Ruhe hinaus, wenn er bis dahin nicht gebucht hat.`;
   } catch { return null; }

@@ -24,6 +24,8 @@ async function api(pfad: string, init?: RequestInit) {
 const zeit = (v: string | null) => v ? new Date(v).toLocaleString("de-DE", { timeZone: "Europe/Berlin", day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" }) : "";
 const tag = (iso: string | null) => iso ? new Date(`${iso}T12:00:00Z`).toLocaleDateString("de-DE", { weekday: "short", day: "2-digit", month: "2-digit" }) : "";
 const PRIO: Record<number, string> = { 1: "heute", 2: "diese Woche", 3: "wenn Zeit ist" };
+// E-553 Nachbesserung 2: ein Team-PDF-Link, streng wie teamDateiIdAusLink (nur Ziffern am Ende).
+const TEAM_PDF = /^\/api\/fiaon\/agent\/team-datei\/[1-9][0-9]{0,9}$/;
 const STATUS: Record<Auftrag["status"], { label: string; farbe: string }> = {
   offen: { label: "Neu — bitte annehmen", farbe: "#d97706" }, in_arbeit: { label: "In Arbeit", farbe: "#1d4ed8" }, wartet: { label: "Wartet auf Justins Antwort", farbe: "#b45309" }, erledigt: { label: "Erledigt", farbe: "#059669" },
 };
@@ -109,7 +111,7 @@ function Karte({ a, onChange, onWeg }: { a: Auftrag; onChange: (t: Auftrag) => v
         <p className={`text-[14.5px] leading-snug ${a.status === "erledigt" ? "text-slate-400 line-through" : "text-slate-900 font-semibold"}`}>{a.titel}</p>
         {a.text && <p className="text-[13px] text-slate-600 mt-1.5 leading-relaxed whitespace-pre-wrap">{a.text}</p>}
         {/* E-553 (08.12.2026): ein Team-PDF (/api/fiaon/agent/team-datei/…) öffnet im neuen Tab. */}
-        {a.link && <a href={a.link} target={a.link.startsWith("http") || a.link.startsWith("/api/") ? "_blank" : undefined} rel="noreferrer" className="inline-flex items-center gap-1 mt-2 text-[12.5px] font-semibold" style={{ color: ACCENT }}>{a.link.startsWith("/api/fiaon/agent/team-datei/") ? "PDF öffnen →" : "Öffnen →"}</a>}
+        {a.link && <a href={a.link} target={a.link.startsWith("http") || TEAM_PDF.test(a.link) ? "_blank" : undefined} rel="noreferrer" className="inline-flex items-center gap-1 mt-2 text-[12.5px] font-semibold" style={{ color: ACCENT }}>{TEAM_PDF.test(a.link) ? "PDF öffnen →" : "Öffnen →"}</a>}
         {letzteFrage && (
           <div className="mt-3 px-3 py-2 rounded-xl text-[12.5px]" style={{ background: "#fffbeb", border: "1px solid #fcd34d", color: "#92400e" }}>
             Deine Frage ist bei Justin: „{letzteFrage.text}“ — sobald er antwortet, läuft der Auftrag weiter.

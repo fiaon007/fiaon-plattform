@@ -33,9 +33,12 @@ import {
 } from "../lib/fiaon-auftraege";
 // E-553 (08.12.2026): Team-PDF an der Aufgabe — die Datei liegt in fiaon_team_dateien, die Aufgabe verlinkt hierher.
 import {
-  teamDateiAblegen, teamDateiDarf, teamDateiEmpfaengerErgaenzen, teamDateiIdAusLink, teamDateiIdAusPfad, teamDateiInhaltLesen,
+  teamDateiAblegen, teamDateiDarf, teamDateiIdAusLink, teamDateiIdAusPfad, teamDateiInhaltLesen,
   teamDateiKopfLesen, teamDateiKopfName, teamDateiLink, teamDateiNameFuerAufgabe, teamDateiZurueckziehen,
 } from "../lib/fiaon-team-datei";
+// E-553 Nachbesserung 2: die Team-PDF-Routen unter /admin nur für die Stufe „inhaber“ — das Admin-Tor allein lässt jede
+// Chefbüro-Anmeldung durch, und die Leitung (die selbst persönliche PDFs bekommt) hat auch eine.
+import { requireChef } from "./fiaon-chef-zugang";
 import { berlinToday } from "../lib/fiaon-time";
 
 const router = Router();
@@ -967,9 +970,6 @@ export async function delegieren(id: number, agentId: number | null, hinweis: st
       wieder_offen_grund = CASE WHEN status = 'erledigt' THEN ${`neu übergeben an ${a.name} (${berlinTagZeit(new Date())})`} ELSE wieder_offen_grund END,
       neu_seit = CASE WHEN ${!!opt.neu} THEN NOW() ELSE neu_seit END,
       updated_at = NOW() WHERE id = ${id}`;
-    // E-553 (08.12.2026): hängt an der Aufgabe ein Team-PDF, darf der neue Zuständige es auch öffnen.
-    const [mitPdf] = (await sqlPool`SELECT link FROM fiaon_betreiber_todos WHERE id = ${id}`) as any[];
-    if (teamDateiIdAusLink(mitPdf?.link)) await teamDateiEmpfaengerErgaenzen(mitPdf.link, Number(a.id));
     await beitrag(id, { autorArt: "system", autorName: "System", art: "status", text: `An ${a.name} übergeben.` });
     if (hinweis.trim()) await beitrag(id, { autorArt: "betreiber", autorName: BETREIBER_NAME, art: "kommentar", text: hinweis.trim().slice(0, 2000) });
   } else {
@@ -1076,7 +1076,7 @@ router.delete("/admin/todo/:id", async (req: Request, res: Response) => {
     // E-553 (08.12.2026): ein angehängtes Team-PDF geht mit der Aufgabe — sonst bliebe es ohne Ort offen.
     const [weg] = (await sqlPool`SELECT link FROM fiaon_betreiber_todos WHERE id = ${Number(req.params.id)}`) as any[];
     const wegDatei = teamDateiIdAusLink(weg?.link);
-    if (wegDatei) await teamDateiZurueckziehen(wegDatei);
+    if (wegDatei) await teamDateiZurueckziehen(wegDatei, Number(req.params.id));
     await sqlPool`DELETE FROM fiaon_betreiber_todos WHERE id = ${Number(req.params.id)}`;
     res.json({ ok: true });
   } catch (err) { res.status(500).json({ ok: false, error: "Serverfehler" }); }
@@ -1192,6 +1192,8 @@ function teamDateiSenden(res: Response, dateiname: unknown, inhalt: Buffer) {
 
 router.get("/agent/team-datei/:id", requireAgent, async (req: AgentRequest, res: Response) => {
   try {
+    // Nachbesserung 2: In der Ansichts-Sitzung („als Mitarbeiter ansehen“) gibt es kein persönliches PDF.
+    if (req.agent!.ansicht) return res.status(404).json({ ok: false, error: "Nicht gefunden." });
     const id = teamDateiIdAusPfad(req.params.id);
     if (!id) return res.status(404).json({ ok: false, error: "Nicht gefunden." });
     const kopf = await teamDateiKopfLesen(id);
@@ -1207,8 +1209,8 @@ router.get("/agent/team-datei/:id", requireAgent, async (req: AgentRequest, res:
   }
 });
 
-// Justin sieht die Datei hinter dem Admin-Tor (wie alle /admin-Routen dieses Routers).
-router.get("/admin/team-datei/:id", async (req: Request, res: Response) => {
+// Justin sieht die Datei hinter dem Admin-Tor — und nur mit der Stufe „inhaber“ (Nachbesserung 2).
+router.get("/admin/team-datei/:id", requireChef("inhaber"), async (req: Request, res: Response) => {
   try {
     const id = teamDateiIdAusPfad(req.params.id);
     if (!id) return res.status(404).json({ ok: false, error: "Nicht gefunden." });
@@ -1227,6 +1229,7 @@ router.get("/admin/team-datei/:id", async (req: Request, res: Response) => {
 // Ein schon angehängtes PDF wird dabei zurückgezogen (es gilt immer nur das neueste).
 router.post(
   "/admin/todo/:id/datei",
+  requireChef("inhaber"),
   (req: Request, res: Response, next: (e?: unknown) => void) => {
     import("multer")
       .then(({ default: multer }) => {
@@ -1250,6 +1253,10 @@ router.post(
         return res.status(400).json({ ok: false, error: "Erst an einen Mitarbeiter übergeben — das PDF bekommt nur der Zuständige." });
       }
       if (t.status === "erledigt") return res.status(400).json({ ok: false, error: "Die Aufgabe ist erledigt. Erst wieder öffnen." });
+      // Nachbesserung 2: ein vorhandener anderer Link (Vorgang, Akte, Webseite) wird nie still überschrieben.
+      if (t.link && !teamDateiIdAusLink(t.link)) {
+        return res.status(400).json({ ok: false, error: "Diese Aufgabe hat schon einen anderen Link. Das PDF bitte an eine eigene Aufgabe hängen." });
+      }
       const datei = (req as any).file as { buffer: Buffer; originalname?: string } | undefined;
       if (!datei?.buffer) return res.status(400).json({ ok: false, error: "Bitte ein PDF wählen." });
       // Titel: der Name der hochgeladenen Datei (multer liest latin1), sonst der Titel der Aufgabe.
@@ -1258,11 +1265,11 @@ router.post(
       const titel = (ausName.length >= 3 ? ausName : String(t.titel || "Datei zur Aufgabe")).slice(0, 160);
       const erg = await teamDateiAblegen({
         titel, dateiname: teamDateiNameFuerAufgabe(todoId, berlinToday()), buffer: datei.buffer,
-        fuerAgentIds: [Number(t.zustaendig_agent_id)], von: BETREIBER_NAME,
+        fuerAgentIds: [Number(t.zustaendig_agent_id)], von: (req as any).chef?.quelle === "alt" ? "Admin-Code" : BETREIBER_NAME, todoId,
       });
       if (!erg.ok) return res.status(400).json({ ok: false, error: erg.error });
       const altId = teamDateiIdAusLink(t.link);
-      if (altId && altId !== erg.id) await teamDateiZurueckziehen(altId);
+      if (altId && altId !== erg.id) await teamDateiZurueckziehen(altId, todoId);
       await sqlPool`UPDATE fiaon_betreiber_todos SET link = ${teamDateiLink(erg.id)}, updated_at = NOW() WHERE id = ${todoId}`;
       await beitrag(todoId, { autorArt: "system", autorName: "System", art: "status", text: `PDF angehängt: ${titel}${altId ? " (ersetzt das vorige)" : ""}` });
       res.json({ ok: true, todo: await todoLaden(todoId) });
@@ -1274,7 +1281,7 @@ router.post(
 );
 
 // Ein angehängtes PDF zurückziehen: niemand öffnet es mehr, der Link der Aufgabe fällt weg.
-router.post("/admin/todo/:id/datei/zurueckziehen", async (req: Request, res: Response) => {
+router.post("/admin/todo/:id/datei/zurueckziehen", requireChef("inhaber"), async (req: Request, res: Response) => {
   try {
     await ensureTodoTabelle();
     const todoId = teamDateiIdAusPfad(req.params.id);
@@ -1283,7 +1290,8 @@ router.post("/admin/todo/:id/datei/zurueckziehen", async (req: Request, res: Res
     if (!t) return res.status(404).json({ ok: false, error: "Nicht gefunden." });
     const dateiId = teamDateiIdAusLink(t.link);
     if (!dateiId) return res.status(400).json({ ok: false, error: "An dieser Aufgabe hängt kein PDF." });
-    await teamDateiZurueckziehen(dateiId);
+    // Nur die eigene Datei der Aufgabe wird zurückgezogen; ein kopierter Link fällt nur hier weg.
+    await teamDateiZurueckziehen(dateiId, todoId);
     await sqlPool`UPDATE fiaon_betreiber_todos SET link = NULL, updated_at = NOW() WHERE id = ${todoId}`;
     await beitrag(todoId, { autorArt: "system", autorName: "System", art: "status", text: "PDF zurückgezogen." });
     res.json({ ok: true, todo: await todoLaden(todoId) });

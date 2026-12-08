@@ -19,6 +19,13 @@
 // - Erst den Kopf lesen (ohne inhalt), dann die Rechte prüfen, erst danach den Inhalt:
 //   kein Zeit-Seitenkanal, keine 15-MB-Lesungen für Fremde.
 // - Zurückziehen setzt geloescht_am; danach öffnet niemand mehr die Datei.
+// Nachbesserung 2 nach der zweiten Gegenprüfung (08.12.2026):
+// - Die Admin-Routen verlangen die Stufe „inhaber“ (die Leitung hat auch einen Chefbüro-Zugang).
+// - Die Ansichts-Sitzung („als Mitarbeiter ansehen“) öffnet keine Team-PDFs.
+// - Kein Recht wächst still nach: Übergeben hängt niemanden mehr an (das alte Ergänzen ist weg).
+//   Wer die Aufgabe neu bekommt, bekommt ein neu angehängtes PDF.
+// - Jede Datei kennt ihre Aufgabe (todo_id): Zurückziehen/Löschen trifft nur die eigene Datei.
+// - Zurückziehen leert den Inhalt (keine 15 MB persönlicher Inhalt für immer in der Datenbank).
 // ═══════════════════════════════════════════════════════════════════════════
 import { createHash } from "node:crypto";
 import { sqlPool } from "./db-pool";
@@ -43,9 +50,11 @@ export async function ensureTeamDateiTabelle(): Promise<void> {
       fuer_agent_ids INTEGER[] NOT NULL,
       erstellt_von TEXT,
       created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
-      geloescht_am TIMESTAMPTZ
+      geloescht_am TIMESTAMPTZ,
+      todo_id INTEGER
     )
   `;
+  await sqlPool`ALTER TABLE fiaon_team_dateien ADD COLUMN IF NOT EXISTS todo_id INTEGER`;
   tabelleDa = true;
 }
 
@@ -55,6 +64,8 @@ export type TeamDateiEingabe = {
   buffer: Buffer;
   fuerAgentIds: number[];
   von?: string | null;
+  /** Die Aufgabe, an der das PDF hängt — Zurückziehen und Löschen treffen nur diese Datei. */
+  todoId?: number | null;
 };
 
 /** REIN: prüft eine Ablage, ohne Datenbank. null = in Ordnung, sonst ein kurzer Satz. */
@@ -82,10 +93,11 @@ export async function teamDateiAblegen(e: TeamDateiEingabe): Promise<{ ok: true;
     await ensureTeamDateiTabelle();
     const ids = Array.from(new Set(e.fuerAgentIds));
     const sha = createHash("sha256").update(e.buffer).digest("hex");
+    const todoId = Number.isSafeInteger(Number(e.todoId)) && Number(e.todoId) > 0 ? Number(e.todoId) : null;
     const [z] = (await sqlPool`
-      INSERT INTO fiaon_team_dateien (titel, dateiname, mime, inhalt, groesse, sha256, fuer_agent_ids, erstellt_von)
+      INSERT INTO fiaon_team_dateien (titel, dateiname, mime, inhalt, groesse, sha256, fuer_agent_ids, erstellt_von, todo_id)
       VALUES (${e.titel.trim()}, ${e.dateiname}, 'application/pdf', ${e.buffer}, ${e.buffer.length}, ${sha},
-              ${ids}::int[], ${e.von ? String(e.von).slice(0, 120) : null})
+              ${ids}::int[], ${e.von ? String(e.von).slice(0, 120) : null}, ${todoId})
       RETURNING id
     `) as any[];
     return { ok: true, id: Number(z.id) };
@@ -147,14 +159,14 @@ export function teamDateiKopfName(dateiname: unknown): string {
 }
 
 export type TeamDateiKopf = {
-  id: number; titel: string; dateiname: string; groesse: number; fuer_agent_ids: number[]; geloescht_am: unknown;
+  id: number; titel: string; dateiname: string; groesse: number; fuer_agent_ids: number[]; geloescht_am: unknown; todo_id: number | null;
 };
 
 /** Liest nur den Kopf einer Datei (ohne Inhalt). null = gibt es nicht. */
 export async function teamDateiKopfLesen(id: number): Promise<TeamDateiKopf | null> {
   await ensureTeamDateiTabelle();
   const [z] = (await sqlPool`
-    SELECT id, titel, dateiname, groesse, fuer_agent_ids, geloescht_am
+    SELECT id, titel, dateiname, groesse, fuer_agent_ids, geloescht_am, todo_id
       FROM fiaon_team_dateien WHERE id = ${id}
   `) as any[];
   return z ? (z as TeamDateiKopf) : null;
@@ -169,26 +181,18 @@ export async function teamDateiInhaltLesen(id: number): Promise<Buffer | null> {
   return Buffer.isBuffer(z.inhalt) ? z.inhalt : Buffer.from(z.inhalt as any);
 }
 
-/** Zieht eine Datei zurück (geloescht_am = jetzt). true = war da und ist jetzt zurückgezogen. */
-export async function teamDateiZurueckziehen(id: number): Promise<boolean> {
+/**
+ * Zieht eine Datei zurück (geloescht_am = jetzt) und leert ihren Inhalt. Mit todoId nur, wenn die Datei zu GENAU
+ * dieser Aufgabe gehört — ein in eine andere Aufgabe kopierter Link zieht nie die fremde Datei zurück.
+ * true = war da und ist jetzt zurückgezogen.
+ */
+export async function teamDateiZurueckziehen(id: number, todoId?: number | null): Promise<boolean> {
   await ensureTeamDateiTabelle();
+  const nurAufgabe = Number.isSafeInteger(Number(todoId)) && Number(todoId) > 0 ? Number(todoId) : null;
   const z = (await sqlPool`
-    UPDATE fiaon_team_dateien SET geloescht_am = NOW() WHERE id = ${id} AND geloescht_am IS NULL RETURNING id
+    UPDATE fiaon_team_dateien SET geloescht_am = NOW(), inhalt = '\\x'::bytea, groesse = 0
+     WHERE id = ${id} AND geloescht_am IS NULL AND (${nurAufgabe}::int IS NULL OR todo_id = ${nurAufgabe}::int)
+     RETURNING id
   `) as any[];
   return z.length > 0;
-}
-
-/** Bekommt eine Aufgabe mit PDF einen neuen Zuständigen, darf auch er das PDF öffnen. Wirft nie. */
-export async function teamDateiEmpfaengerErgaenzen(link: unknown, agentId: number): Promise<void> {
-  const id = teamDateiIdAusLink(link);
-  if (!id || !Number.isSafeInteger(agentId) || agentId <= 0) return;
-  try {
-    await ensureTeamDateiTabelle();
-    await sqlPool`
-      UPDATE fiaon_team_dateien SET fuer_agent_ids = array_append(fuer_agent_ids, ${agentId}::int)
-       WHERE id = ${id} AND geloescht_am IS NULL AND NOT (${agentId}::int = ANY(fuer_agent_ids))
-    `;
-  } catch (err) {
-    console.error("[TEAM-DATEI] Empfänger ergänzen:", (err as Error)?.message || "unbekannt");
-  }
 }

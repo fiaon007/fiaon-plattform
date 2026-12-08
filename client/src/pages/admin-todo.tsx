@@ -308,7 +308,7 @@ function Lade({ todo, agenten, onClose, onChange, onDelete, melden }: { todo: To
   };
 
   // E-553 (08.12.2026): ein PDF an die übergebene Aufgabe hängen — nur der Zuständige öffnet es.
-  const teamPdfMatch = (t.link || "").match(/^\/api\/fiaon\/agent\/team-datei\/(\d+)$/);
+  const teamPdfMatch = (t.link || "").match(/^\/api\/fiaon\/agent\/team-datei\/([1-9][0-9]{0,9})$/);
   const teamPdfId = teamPdfMatch ? Number(teamPdfMatch[1]) : null;
   const pdfAnhaengen = async (datei: File) => {
     if (datei.size > 15 * 1024 * 1024) { setFehler("Die Datei ist größer als 15 MB."); return; }
@@ -358,7 +358,8 @@ function Lade({ todo, agenten, onClose, onChange, onDelete, melden }: { todo: To
           {/* E-315: Gespeicherte Akten-Links (/admin/kunde/…, /chef/s/akte?id=|?ref=, /agent/kunden?person=) führen in die EINE Akte. */}
           {t.link && !teamPdfId && (() => { const ziel = akteLinkHeben(t.link) || t.link; return <a href={ziel} target={ziel.startsWith("http") ? "_blank" : undefined} rel="noreferrer" className="inline-flex items-center gap-1.5 mt-3 text-[13px] font-medium text-blue-700"><ExternalLink size={13} /> Öffnen</a>; })()}
           {/* E-553 (08.12.2026): PDF für den Zuständigen — er öffnet es aus seiner Aufgabe (Aufgaben → Aufträge → „PDF öffnen“). */}
-          {(teamPdfId || (t.zustaendig.art === "agent" && t.status !== "erledigt")) && (
+          {/* Nachbesserung 2: nie über einen anderen Link (Vorgang, Akte, Webseite) — dann eine eigene Aufgabe fürs PDF. */}
+          {(teamPdfId || (t.zustaendig.art === "agent" && t.status !== "erledigt" && !t.link)) && (
             <div className="mt-4 p-3 rounded-xl border border-slate-200 bg-slate-50">
               <p className="text-[10.5px] font-semibold uppercase tracking-[.1em] text-slate-500 mb-1.5">PDF für {t.zustaendig.art === "agent" ? t.zustaendig.name : "den Mitarbeiter"}</p>
               {teamPdfId ? (
@@ -366,6 +367,7 @@ function Lade({ todo, agenten, onClose, onChange, onDelete, melden }: { todo: To
                   <a href={`/api/fiaon/admin/team-datei/${teamPdfId}`} target="_blank" rel="noreferrer" className="a3-knopf inline-flex"><ExternalLink size={13} /> PDF ansehen</a>
                   {t.status !== "erledigt" && t.zustaendig.art === "agent" && <label className="a3-knopf inline-flex cursor-pointer"><FileUp size={13} /> Ersetzen<input type="file" accept="application/pdf,.pdf" className="hidden" disabled={busy} onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ""; if (f) void pdfAnhaengen(f); }} /></label>}
                   <button type="button" className="a3-knopf inline-flex" disabled={busy} onClick={() => void pdfZurueckziehen()}><Undo2 size={13} /> Zurückziehen</button>
+                  <p className="w-full text-[11.5px] text-slate-500 mt-1">Das PDF gilt für die Person, die beim Anhängen zuständig war. Übergibst du die Aufgabe, hänge es neu an („Ersetzen“).</p>
                 </div>
               ) : (
                 <>

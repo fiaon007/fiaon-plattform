@@ -110,12 +110,23 @@ ok(/fuerAgentIds: \[Number\(t\.zustaendig_agent_id\)\]/.test(hoch), "Hochladen: 
 ok(/dateiname: teamDateiNameFuerAufgabe\(/.test(hoch) && !/dateiname: [^,]*originalname/.test(hoch), "Hochladen: Dateiname baut die Plattform, nicht der Browser");
 ok(/link = \$\{teamDateiLink\(erg\.id\)\}/.test(hoch), "Hochladen: der Link der Aufgabe zeigt auf das PDF");
 ok(/zustaendig_art !== "agent"/.test(hoch), "Hochladen: nur an übergebene Aufgaben");
-ok(/teamDateiZurueckziehen\(altId\)/.test(hoch), "Ersetzen zieht das vorige PDF zurück");
+ok(/teamDateiZurueckziehen\(altId, todoId\)/.test(hoch), "Ersetzen zieht das vorige PDF dieser Aufgabe zurück");
+// Nachbesserung 2 (zweite Gegenprüfung 08.12.2026)
+ok(/router\.get\("\/admin\/team-datei\/:id", requireChef\("inhaber"\),/.test(router), "Ansehen im Chefbüro nur mit Stufe „inhaber“ (die Leitung hat auch einen Chefbüro-Zugang)");
+ok(hoch.indexOf('requireChef("inhaber")') > 0 && hoch.indexOf('requireChef("inhaber")') < hoch.indexOf('import("multer")'), "Hochladen: Stufe „inhaber“ wird VOR multer geprüft");
+ok(/router\.post\("\/admin\/todo\/:id\/datei\/zurueckziehen", requireChef\("inhaber"\),/.test(router), "Zurückziehen nur mit Stufe „inhaber“");
+ok(/import \{ requireChef \} from "\.\/fiaon-chef-zugang"/.test(router), "requireChef kommt aus fiaon-chef-zugang");
+ok(/if \(t\.link && !teamDateiIdAusLink\(t\.link\)\)/.test(hoch), "Hochladen überschreibt nie einen anderen Link (Vorgang, Akte, Webseite)");
+ok(/todoId,\s*\}\);/.test(hoch) || /, todoId,/.test(hoch), "Hochladen merkt sich die Aufgabe an der Datei (todo_id)");
 const zurueck = rumpfVon('router.post("/admin/todo/:id/datei/zurueckziehen",');
-ok(/teamDateiZurueckziehen\(dateiId\)/.test(zurueck) && /link = NULL/.test(zurueck), "Zurückziehen setzt geloescht_am und nimmt den Link weg");
+ok(/teamDateiZurueckziehen\(dateiId, todoId\)/.test(zurueck) && /link = NULL/.test(zurueck), "Zurückziehen (nur die eigene Datei der Aufgabe) und Link weg");
 ok(/geloescht_am = NOW\(\)/.test(lib), "Zurückziehen schreibt geloescht_am");
-ok(/teamDateiEmpfaengerErgaenzen\(mitPdf\.link, Number\(a\.id\)\)/.test(router), "Neuer Zuständiger darf das angehängte PDF öffnen");
-ok(/teamDateiZurueckziehen\(wegDatei\)/.test(router), "Aufgabe löschen zieht das PDF mit zurück");
+ok(!/teamDateiEmpfaengerErgaenzen/.test(router + lib) && !/array_append\(fuer_agent_ids/.test(lib), "Übergeben erweitert nie still die Rechte (kein Ergänzen mehr)");
+ok(/teamDateiZurueckziehen\(wegDatei, Number\(req\.params\.id\)\)/.test(router), "Aufgabe löschen zieht nur ihr eigenes PDF zurück");
+ok(/if \(req\.agent!\.ansicht\) return res\.status\(404\)/.test(agentRumpf) && agentRumpf.indexOf("req.agent!.ansicht") < agentRumpf.indexOf("teamDateiKopfLesen("), "Ansichts-Sitzung („als Mitarbeiter ansehen“) öffnet kein PDF");
+ok(/inhalt = '\\\\x'::bytea, groesse = 0/.test(lib), "Zurückziehen leert den Inhalt");
+ok(/todo_id = \$\{nurAufgabe\}::int/.test(lib) && /todo_id INTEGER/.test(lib) && /ADD COLUMN IF NOT EXISTS todo_id INTEGER/.test(lib), "Datei kennt ihre Aufgabe (todo_id); Zurückziehen nur für genau diese");
+ok(T.teamDateiIdAusLink("/api/fiaon/agent/team-datei/../../x") === null && T.teamDateiIdAusLink("/api/fiaon/agent/team-datei/7/../../x") === null, "Pfad-Tricks im Link zählen nicht als PDF-Link");
 ok(!/console\.(log|error)\([^)]*inhalt/.test(router + lib), "kein Protokoll mit dem Dateiinhalt");
 ok(/CREATE TABLE IF NOT EXISTS fiaon_team_dateien/.test(lib) && /inhalt BYTEA NOT NULL/.test(lib) && /fuer_agent_ids INTEGER\[\] NOT NULL/.test(lib), "Tabelle wie geplant (BYTEA, Empfängerliste)");
 
@@ -123,9 +134,11 @@ titel("6. Office zeigt den Knopf (Quelltext)");
 const tasks = readFileSync(new URL("../client/src/pages/agent/tasks.tsx", import.meta.url), "utf8");
 const liste = readFileSync(new URL("../client/src/pages/agent/auftraege-liste.tsx", import.meta.url), "utf8");
 const brett = readFileSync(new URL("../client/src/pages/admin-todo.tsx", import.meta.url), "utf8");
-ok(/teamPdf = !!z\.link && z\.link\.startsWith\("\/api\/fiaon\/agent\/team-datei\/"\)/.test(tasks) && /\|\| teamPdf\)/.test(tasks), "Aufträge: relativer Team-PDF-Link wird als Knopf gezeigt");
+ok(tasks.includes('const teamPdf = !!z.link && /^\\/api\\/fiaon\\/agent\\/team-datei\\/[1-9][0-9]{0,9}$/.test(z.link);') && /\|\| teamPdf\)/.test(tasks), "Aufträge: Team-PDF-Link streng geprüft und als Knopf gezeigt");
+ok(tasks.includes("{teamPdf || (linkOk && (!z.personId || vorgang)) ? ("), "Aufträge: „PDF öffnen“ auch bei Aufgaben mit Kunde");
 ok(/startsWith\("http"\) \|\| teamPdf \? "_blank"/.test(tasks), "Aufträge: PDF öffnet im neuen Tab");
-ok(/a\.link\.startsWith\("\/api\/"\) \? "_blank"/.test(liste), "Auftragsliste: PDF öffnet im neuen Tab");
+ok(liste.includes('const TEAM_PDF = /^\\/api\\/fiaon\\/agent\\/team-datei\\/[1-9][0-9]{0,9}$/;') && /TEAM_PDF\.test\(a\.link\) \? "_blank"/.test(liste), "Auftragsliste: Team-PDF streng geprüft, öffnet im neuen Tab");
+ok(/t\.status !== "erledigt" && !t\.link\)/.test(brett), "Chefbüro: „PDF anhängen“ nur an Aufgaben ohne anderen Link");
 ok(/\/api\/fiaon\/admin\/todo\/\$\{t\.id\}\/datei/.test(brett) && /PDF anhängen/.test(brett), "Chefbüro: Feld „PDF anhängen“ an der Aufgabe");
 ok(/\/api\/fiaon\/admin\/team-datei\/\$\{teamPdfId\}/.test(brett), "Chefbüro: „PDF ansehen“ über die Admin-Route");
 

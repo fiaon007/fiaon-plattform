@@ -555,10 +555,48 @@ const HELLE_SEITEN = new Set<string>([]);
  * `bereich: "business"`: eine gemeinsame Seite, aus der Business-Welt geöffnet — der Korpus bekommt
  * Kopf und Fuß von FIAON Global (19.09.2026, E-192). Kopf, canonical und strukturierte Daten bleiben gleich.
  */
+// ── PERSÖNLICHE LINKS UNTER /business: IMMER DER KOPF VON FIAON GLOBAL (08.12.2026) ─────────────────────
+// Befund (Justin, WhatsApp-Vorschau eines Kapital-Angebots): /business/angebot/<Token> hatte keinen eigenen
+// Eintrag — der Server lieferte index.html, und jede geteilte Angebotsseite zeigte Bild und Satz der früheren
+// Privatkunden-Werbung („FIAON – Das Betriebssystem für Bonität“). Justin: „da soll nie wieder stehen …“.
+// Regel: Jede Adresse unter /business (auch /en/business), die die Tabelle nicht kennt und keine 404 ist, trägt
+// den Kopf von FIAON Global — das Angebot und der Gründungsbogen mit eigenem Titel, alles andere mit dem
+// allgemeinen. Immer noindex,nofollow; canonical und og:url sind die Adresse selbst (wie bei jeder Seite).
+// scripts/pruef-og-business.ts hält das für jede persönliche Link-Art fest.
+type LinkKopf = Omit<SeoSeite, "pfad" | "stand" | "prio" | "art" | "robots">;
+const LINK_SEITEN: { muster: RegExp; seite: LinkKopf }[] = [
+  { muster: /^\/business\/angebot\/[^/]+(\/bestehende-gesellschaft)?\/?$/i, seite: {
+    bild: GLOBAL_BILD, titel: "Ihr persönliches Angebot — FIAON Global",
+    beschreibung: "Ihr persönliches Angebot von FIAON Global: Ihre eigene US-Gesellschaft, Ablauf, Vertrag und alle Beträge auf einer Seite.",
+    h1: "Ihr persönliches Angebot", lead: "Ihre eigene US-Gesellschaft, Ablauf, Vertrag und alle Beträge auf einer Seite." } },
+  { muster: /^\/business\/gruendung\/[^/]+(\/m\/[^/]+)?\/?$/i, seite: {
+    bild: GLOBAL_BILD, titel: "Gründung Ihrer US-Gesellschaft — FIAON Global",
+    beschreibung: "Die Angaben für Ihre US-Gesellschaft, sicher an FIAON Global übermittelt — Schritt für Schritt auf einer Seite.",
+    h1: "Gründung Ihrer US-Gesellschaft", lead: "Die Angaben für Ihre US-Gesellschaft, Schritt für Schritt auf einer Seite." } },
+];
+const LINK_ALLGEMEIN_DE: LinkKopf = {
+  bild: GLOBAL_BILD, titel: "FIAON Global",
+  beschreibung: "FIAON Global: Ihre eigene US-Gesellschaft und der Weg zum Kapital — mit festem Ansprechpartner.",
+  h1: "FIAON Global", lead: "Ihre eigene US-Gesellschaft und der Weg zum Kapital." };
+const LINK_ALLGEMEIN_EN: LinkKopf = {
+  bild: GLOBAL_BILD_EN, titel: "FIAON Global", sprache: "en",
+  beschreibung: "FIAON Global: your own US company and the route to capital — with one dedicated contact.",
+  h1: "FIAON Global", lead: "Your own US company and the route to capital." };
+
+/** Der Kopf für eine Adresse unter /business ohne Eintrag in der Tabelle — oder null (keine /business-Adresse). Rein. */
+export function businessLinkSeite(pfad: string): SeoSeite | null {
+  // Groß/klein bleibt (Token unterscheiden sie); nur der Schrägstrich am Ende fällt weg.
+  const p = pfad.split("?")[0].replace(/\/+$/, "");
+  if (!/^\/(en\/)?business(\/|$)/i.test(p)) return null;
+  const treffer = LINK_SEITEN.find((l) => l.muster.test(p))?.seite ?? (/^\/en\//i.test(p) ? LINK_ALLGEMEIN_EN : LINK_ALLGEMEIN_DE);
+  return { ...treffer, pfad: p, art: "intern", robots: "noindex,nofollow", stand: "2026-12-08", prio: 0.1 };
+}
+
 export function seitenHtml(pfad: string, optionen: { bereich?: "business" } = {}): string | null {
   // „Mein Auftrag" aus der Mail (/business/auftrag/<Ref>?t=…) trägt den Kopf der Seite /business/auftrag —
   // vorher stand dort der Standardkopf „FIAON – Das Betriebssystem für Bonität", im Tab und in jeder Linkvorschau.
-  const s = seoSeite(pfad) ?? seoSeite(pfad.replace(/^(\/(?:en\/)?business\/auftrag)\/[^/]+\/?$/, "$1"));
+  // 08.12.2026: danach jede andere Adresse unter /business mit dem Kopf von FIAON Global (businessLinkSeite).
+  const s = seoSeite(pfad) ?? seoSeite(pfad.replace(/^(\/(?:en\/)?business\/auftrag)\/[^/]+\/?$/, "$1")) ?? businessLinkSeite(pfad);
   // /ratgeber hat seinen eigenen Vorrenderer (Artikel aus der Datenbank).
   if (!s || s.eigenerVorrenderer) return null;
   const html = indexHtml();

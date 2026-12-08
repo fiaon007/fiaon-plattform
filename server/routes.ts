@@ -1236,7 +1236,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
       // (05.10.2026, E-283): Bei /antrag entscheidet die Weiche je Aufruf (302 auf /antrag-neu) —
       // mit max-age=300 hätte bis zu fünf Minuten der Browser-Speicher statt der Weiche entschieden.
       const antragSeite = /^\/antrag(-neu)?\/?$/i.test(req.path);
-      res.setHeader('Cache-Control', unbekannt || antragSeite ? 'no-store' : 'public, max-age=300');
+      // 08.12.2026: Persönliche Links (Angebot, Mein Auftrag, Zugang) tragen schon „private, no-store“ (Vorlauf oben) —
+      // das bleibt, seit sie hier ihren Global-Kopf bekommen; sonst läge die Seite fünf Minuten in fremden Zwischenspeichern.
+      const schonPrivat = /no-store/.test(String(res.getHeader('Cache-Control') ?? ''));
+      if (!schonPrivat) res.setHeader('Cache-Control', unbekannt || antragSeite ? 'no-store' : 'public, max-age=300');
       res.send(html);
     } catch (e) { console.error('[SEITEN-SEO]', e); next(); }
   });

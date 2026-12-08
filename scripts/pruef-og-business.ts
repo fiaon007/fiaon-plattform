@@ -74,6 +74,38 @@ for (const pfad of [...GLOBAL_SEITEN.map((s) => s.pfad), ...GLOBAL_SEITEN_EN.map
   ok(html.includes('<meta name="twitter:card" content="summary_large_image"'), `${pfad}: twitter:card nicht summary_large_image`);
 }
 
+// 08.12.2026 (Justin: „da soll nie wieder stehen ‚Betriebssystem für Bonität‘“): Persönliche Links unter /business —
+// Angebot, Gründungsbogen, Zugang, Mein Auftrag — tragen den Kopf von FIAON Global, nie den Standardkopf aus index.html.
+// Erfundene Token; Groß/klein des Tokens bleibt in canonical/og:url erhalten.
+{
+  const { GLOBAL_BILD, GLOBAL_BILD_EN } = await import("../shared/fiaon-seo-seiten");
+  const { businessLinkSeite } = await import("../server/lib/fiaon-seiten-seo");
+  const links: [string, string, RegExp][] = [
+    ["/business/angebot/FIAON-IA-TEST000.1797976799000.AbCdEf", GLOBAL_BILD, /Ihr persönliches Angebot — FIAON Global/],
+    ["/business/angebot/FIAON-IA-TEST000.1797976799000.AbCdEf/bestehende-gesellschaft", GLOBAL_BILD, /Ihr persönliches Angebot — FIAON Global/],
+    ["/business/gruendung/TestAbC123", GLOBAL_BILD, /Gründung Ihrer US-Gesellschaft — FIAON Global/],
+    ["/business/gruendung/TestAbC123/m/TestXyZ789", GLOBAL_BILD, /Gründung Ihrer US-Gesellschaft — FIAON Global/],
+    ["/business/login", GLOBAL_BILD, /FIAON Global/], ["/business/zugang", GLOBAL_BILD, /FIAON Global/],
+    ["/business/konto", GLOBAL_BILD, /FIAON Global/], ["/business/passwort-vergessen", GLOBAL_BILD, /FIAON Global/],
+    ["/en/business/login", GLOBAL_BILD_EN, /FIAON Global/], ["/business/auftrag/FIAON-MUSTER-0001", GLOBAL_BILD, /FIAON Global/],
+  ];
+  for (const [pfad, bild, titel] of links) {
+    const html = seitenHtml(pfad) ?? "";
+    ok(html.length > 0, `${pfad}: kein eigener Kopf — der Server liefert index.html mit dem Privatkunden-Werbesatz`);
+    if (!html) continue;
+    ok(!/Betriebssystem für Bonität/.test(html.split("</head>")[0]), `${pfad}: „Betriebssystem für Bonität“ steht noch im Kopf (Titel, Meta oder Bild-Alternativtext)`);
+    ok(!/Bonitätsauskunft|Girokonto|Kreditkarte/.test((html.split("</head>")[0].match(/<meta [^>]*>/g) ?? []).join(" ")), `${pfad}: Privatkunden-Wörter in einem Meta-Tag`);
+    ok(html.includes(`<meta property="og:image" content="${bild}"`), `${pfad}: og:image ist nicht das Bild von FIAON Global`);
+    ok(titel.test((html.match(/<meta property="og:title" content="([^"]*)"/) ?? [])[1] ?? ""), `${pfad}: og:title passt nicht (${titel})`);
+    ok(html.includes('<meta property="og:site_name" content="FIAON Global"'), `${pfad}: og:site_name ist nicht „FIAON Global“`);
+    ok(/<meta name="robots" content="noindex,nofollow"/.test(html), `${pfad}: robots ist nicht noindex,nofollow`);
+  }
+  // Token-Schreibweise bleibt (canonical/og:url = die Adresse selbst); keine Adresse außerhalb von /business.
+  const a = businessLinkSeite("/business/angebot/FIAON-IA-TEST000.1797976799000.AbCdEf/");
+  ok(a?.pfad === "/business/angebot/FIAON-IA-TEST000.1797976799000.AbCdEf", "businessLinkSeite: Groß/klein oder Schrägstrich des Tokens verändert");
+  ok(businessLinkSeite("/start") === null && businessLinkSeite("/app") === null && businessLinkSeite("/businessplan") === null, "businessLinkSeite greift außerhalb von /business");
+}
+
 // Verwaiste Dateien.
 if (existsSync(ORDNER)) {
   const bekannt = new Set(Object.values(OG_BUSINESS).map((e) => `${e.datei}.jpg`));

@@ -904,6 +904,31 @@ export const WA_VORLAGEN_GLOBAL: WaVorlage[] = [
     beispiele: ["Herr Muster"],
     knoepfe: [{ typ: "QUICK_REPLY", text: "Ja, bitte" }],
   },
+  // E-556 (08.12.2026): Seit 08.12. führt die Gesprächsperson die Erstgespräche (Chefbüro „Gespräche führt“). fiaon_gl_termin und
+  // fiaon_gl_erinnerung nennen Justin und sind bei Meta freigegeben — nie umtexten, darum neue Fassungen _v2 mit der Person als
+  // {{2}} (ohne brauchbaren Namen „unserem Team“). Bewusst OHNE nachfolgerVon: andere Platzhalter (drei statt zwei) — waSenden
+  // darf die alte nie still durch die neue ersetzen. Der Takt wählt selbst (gespraechsVorlage in server/lib/fiaon-mara-business.ts):
+  // führt Justin → die alte, sonst die neue, sobald Meta sie freigibt. Eingereicht wird sie vom Lauf wa_vorlagen_einreichen.
+  {
+    name: "fiaon_gl_termin_v2", kopf: GL_KOPF, fuss: GL_FUSS, kategorie: "UTILITY",
+    zweck: "Bestätigung des Erstgesprächs mit der Gesprächsperson (E-556) — wenn nicht Justin die Erstgespräche führt.",
+    wann: "Wie fiaon_gl_termin (nach der Buchung, Fenster zu), aber nur, wenn „Gespräche führt“ nicht auf Justin steht.",
+    // Ohne „einfach“ (Global-Wortwand 14-66) — die alte Fassung behält ihren freigegebenen Wortlaut.
+    text: "Guten Tag {{1}},\n\nIhr Erstgespräch mit {{2}} ist fest eingetragen: {{3}}.\n\n"
+      + "Sie werden zur vereinbarten Zeit angerufen. Vorbereiten müssen Sie nichts. Sollte Ihnen etwas dazwischenkommen, "
+      + "schreiben Sie mir hier.",
+    beispiele: ["Herr Muster", "Erika Beispiel", "Donnerstag, 12.11., 14:00 Uhr"],
+    knoepfe: [{ typ: "QUICK_REPLY", text: "Termin verschieben" }],
+  },
+  {
+    name: "fiaon_gl_erinnerung_v2", kopf: GL_KOPF, fuss: GL_FUSS, kategorie: "UTILITY",
+    zweck: "Erinnerung am Vortag des Erstgesprächs mit der Gesprächsperson (E-556).",
+    wann: "Wie fiaon_gl_erinnerung (Vortag 17–20 Uhr), aber nur, wenn „Gespräche führt“ nicht auf Justin steht.",
+    text: "Guten Tag {{1}},\n\neine kurze Erinnerung an Ihr Erstgespräch mit {{2}}: {{3}}.\n\n"
+      + "Passt Ihnen die Zeit weiterhin? Falls nicht, schreiben Sie mir hier – ich finde gern eine neue.",
+    beispiele: ["Herr Muster", "Erika Beispiel", "Donnerstag, 12.11., 14:00 Uhr"],
+    knoepfe: [{ typ: "QUICK_REPLY", text: "Passt" }, { typ: "QUICK_REPLY", text: "Bitte verschieben" }],
+  },
 ];
 
 /**

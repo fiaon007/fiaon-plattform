@@ -157,7 +157,8 @@
 }
 
 
-/* ── KI-Vorbereitung + Abschluss am Telefon (02.09. früh) ── */
+/* ── KI-Vorbereitung + Abschluss am Telefon (02.09. früh) ──
+   E-556 (08.12.2026): „Abschluss am Telefon“ ist weg → „Angebot gemeinsam öffnen“ (.fk-angebot); „Passendes Paket“ → „Passender Weg“ (.fk-vb-weg). */
 .fk-knopf.ki { width: 100%; text-align: center; padding: 13px 16px;
   background: linear-gradient(135deg, #b7a4ff, #7c5cff); box-shadow: 0 8px 26px rgba(124,92,255,.35); }
 .fk-knopf.gut { background: linear-gradient(135deg, #6ee7b7, #10b981); box-shadow: 0 8px 24px rgba(16,185,129,.3); }
@@ -179,25 +180,20 @@
   text-transform: uppercase; color: #b7a4ff; margin-bottom: 5px; }
 .fk-vb-spalten ul { margin: 0; padding-left: 16px; display: grid; gap: 4px;
   font: 400 12.5px/1.5 'Inter', sans-serif; color: rgba(226,220,246,.85); }
-.fk-vb-einwand, .fk-vb-paket { margin: 0; font: 400 12.5px/1.55 'Inter', sans-serif; color: rgba(226,220,246,.85); }
-.fk-vb-einwand b, .fk-vb-paket b { color: #cabdff; }
+.fk-vb-einwand, .fk-vb-weg { margin: 0; font: 400 12.5px/1.55 'Inter', sans-serif; color: rgba(226,220,246,.85); }
+.fk-vb-einwand b, .fk-vb-weg b { color: #cabdff; }
 
-.fk-abschluss { display: grid; gap: 12px; padding: 14px 16px; border-radius: 14px;
+/* E-556: die Klappe „Angebot gemeinsam öffnen“ — Kundensätze normal, Anweisungen kursiv (wie die Leitfaden-Klappe). */
+.fk-angebot { display: grid; gap: 10px; padding: 14px 16px; border-radius: 14px;
   background: rgba(8,26,20,.5); border: 1px solid rgba(16,185,129,.3); animation: fkAuf .35s ease both; }
-.fk-abschluss.fertig { border-color: rgba(110,231,183,.5); }
-.fk-abschluss.fertig b { font: 600 16px/1.2 'Inter', sans-serif; color: #a7f3d0; }
-.fk-abschluss.fertig p { margin: 0; font: 400 13px/1.5 'Inter', sans-serif; color: rgba(220,245,235,.85); }
-.fk-abschluss.fertig code { color: #6ee7b7; font-size: 13px; }
-.fk-ab-felder { display: grid; gap: 10px; grid-template-columns: 1fr; }
-@media (min-width: 720px) { .fk-ab-felder { grid-template-columns: 1fr 1fr 1fr; } }
-.fk-ab-felder label { display: grid; gap: 4px; font: 500 11px/1.2 'Inter', sans-serif;
-  letter-spacing: .05em; text-transform: uppercase; color: rgba(167,243,208,.7); }
-.fk-ab-felder label:first-child { grid-column: 1 / -1; }
-.fk-ab-felder input, .fk-ab-felder select { padding: 10px 12px; border-radius: 10px;
-  font: 400 13.5px/1.3 'Inter', sans-serif; text-transform: none; letter-spacing: 0;
-  color: #e9f7f0; background: rgba(4,16,12,.7); border: 1px solid rgba(16,185,129,.25); outline: none; }
-.fk-ab-felder input:focus, .fk-ab-felder select:focus { border-color: rgba(110,231,183,.6); }
-@media (prefers-reduced-motion: reduce) { .fk-vorbereitung, .fk-abschluss { animation: none; } }
+.fk-angebot > header { display: grid; gap: 3px; }
+.fk-angebot > header b { font: 600 14px/1.25 'Inter', sans-serif; color: #a7f3d0; }
+.fk-angebot > header small { font: 400 12px/1.45 'Inter', sans-serif; color: rgba(220,245,235,.7); }
+.fk-angebot p { margin: 0; font: 400 13px/1.55 'Inter', sans-serif; color: rgba(226,245,236,.88); }
+.fk-angebot .fk-angebot-land { padding: 9px 12px; border-radius: 10px; font: 500 12.5px/1.45 'Inter', sans-serif; font-style: normal;
+  color: #fde68a; background: rgba(245,158,11,.1); border: 1px solid rgba(252,211,77,.28); }
+.fk-angebot .fk-knopf { justify-self: start; }
+@media (prefers-reduced-motion: reduce) { .fk-vorbereitung, .fk-angebot { animation: none; } }
 
 /* ── E-476 Scheibe 3: „Termin bei Justin eintragen“ (Cockpit-Knopf) ── */
 .fk-justin { display: grid; gap: 12px; padding: 14px 16px; border-radius: 14px;

@@ -47,15 +47,23 @@
 // das Ja (Quelle „telefon:<Name>“, Zeit, Satz), Maras Takt schickt die Begrüßung (8–20 Uhr). Nur nach „Erreicht — Interesse“
 // oder „Termin vereinbart“ — Nachbesserung (Gutachten): nicht nach „macht den Antrag“ (dort schreibt Mara nicht; vorher sagte
 // das Cockpit „Mara schreibt ihm“, und es kam nie etwas).
+//
+// E-556 (08.12.2026, Vertriebstexte auf den heutigen Stand), vorher → nachher:
+//   · „Abschluss am Telefon“ (Paket wählen, Bestellung mit Katalogpreis, „EINMALPREIS“) → „Angebot gemeinsam öffnen“: die
+//     Sätze aus GLOBAL_ANGEBOT_OEFFNEN. Das Angebot fordert der Kunde im Honorarrechner an (Deutschland und Schweiz, mit
+//     Kapital, unter 1 Mio. US-$), am besten gemeinsam im Erstgespräch. Die Route /abschluss antwortet 410.
+//   · „Auftragslink kopieren“ (je Paket) → „Honorarrechner-Link kopieren“ (honorarrechnerUrl, Pfad aus verkaufPfad()).
+//   · KI-Vorbereitung: „Passendes Paket“ → „Passender Weg“ (Feld weg).
+//   · Das Erstgespräch führt die Gesprächsperson (Chefbüro „Gespräche führt“): Texte sagen „wer das Erstgespräch führt“
+//     statt „Justin“. Der Knopf „Termin bei Justin eintragen“ behält seinen Namen und bucht in ihre freien Zeiten.
 // ═══════════════════════════════════════════════════════════════════════════
 import { useCallback, useEffect, useState } from "react";
 import { AgentShell } from "./shared";
 import { useOffice } from "./OfficeShell";
 import { Rundgang } from "@/components/agent/Rundgang";
 import { RUNDGAENGE } from "./rundgaenge";
-import { verkaufbarePakete } from "@shared/fiaon-pakete";
-import { globalLeitfaden } from "@shared/fiaon-global-vertrieb";
-import { globalStartUrl } from "@shared/fiaon-global-wege";
+import { globalLeitfaden, GLOBAL_ANGEBOT_OEFFNEN, honorarrechnerUrl, infoMailLand } from "@shared/fiaon-global-vertrieb";
+import type { SatzLand } from "@shared/fiaon-global-saetze";
 import { ERZAEHLT_FELDER, EINSCHAETZUNGEN, EINSCHAETZUNG_WORT, ERZAEHLT_MIN } from "@shared/fiaon-lead-weg";
 import { PFLICHT_NOTIZ_ERGEBNISSE, RUECKRUF_ERGEBNISSE, RUECKRUF_ZEITEN, rueckrufTage } from "@shared/fiaon-lead-takt";
 import { firmaBrauchbar } from "@shared/fiaon-global-lead";
@@ -105,9 +113,19 @@ const ERGEBNIS_KNOEPFE: [string, string, string][] = [
 // Der Leitfaden steht in shared/fiaon-global-vertrieb.ts: Kundensätze (Sie-Form,
 // durch die Wortwand geprüft) und Anweisungen an dich (kursiv gesetzt).
 const LEITFADEN = globalLeitfaden();
-const GLOBAL_PAKETE_WAHL = verkaufbarePakete("global");
-const ERSTES_PAKET = GLOBAL_PAKETE_WAHL[0]?.key ?? "";
-const ganzeEuro = (cents: number) => Math.round(cents / 100).toLocaleString("de-DE") + " €";
+// E-556 (08.12.2026): Vorher die Paket-Auswahl für „Abschluss am Telefon“ (verkaufbarePakete("global"), Preis „einmalig“) →
+// nachher keine Auswahl mehr: Das Angebot entsteht im Honorarrechner oder persönlich bei Justin.
+/** Anweisungen an dich stehen kursiv — in der Leitfaden-Klappe und in „Angebot gemeinsam öffnen“ gleich. */
+const ANWEISUNG_STIL = { fontStyle: "italic", opacity: .82 } as const;
+/**
+ * E-556: Wohin das Angebot führt — nach Vorwahl und Mail-Endung (infoMailLand, dieselbe Regel wie die Info-Mail). Nur ein
+ * Hinweis für dich: Der Honorarrechner gilt für Deutschland und die Schweiz; sonst legt Justin das Angebot persönlich an.
+ */
+const angebotLandHinweis = (land: SatzLand | null): string | null =>
+  land === "AT" ? "Vorwahl oder Mail-Endung deuten auf Österreich: Dort gilt der persönliche Weg — Justin legt das Angebot an, nicht der Honorarrechner."
+    : land === "ANDERES" ? "Vorwahl oder Mail-Endung deuten auf ein Land außerhalb von Deutschland, Österreich und der Schweiz: persönlicher Weg — Justin legt das Angebot an."
+      : land === null ? "Land noch unklar — erst fragen: „In welchem Land haben Sie Ihren Wohnsitz?“ Der Honorarrechner gilt nur für Deutschland und die Schweiz."
+        : null;
 
 // E-188: Was im Verlauf steht, wenn die Zeile von der Website oder aus dem
 // Kalender kommt (art „global" in fiaon_firmen_log).
@@ -125,7 +143,9 @@ const GLOBAL_EREIGNIS: Record<string, string> = {
   // E-476 Nachbesserung: Justin hat im Dossier „Ich rufe selbst an“ gedrückt — der Auftrag ans Team ist geschlossen.
   selbst: "FIAON Global — Justin ruft selbst an",
   // E-476 Scheibe 3: Termin bei Justin, was der Lead erzählt hat, „Termin steht“ an Justin, Antwort des Leads an welcome@.
-  termin_eingetragen: "FIAON Global — Termin bei Justin eingetragen",
+  // E-556 (08.12.2026): Vorher „Termin bei Justin eingetragen“ → nachher ohne Namen — gebucht wird bei der Gesprächsperson
+  // (oder im Teamkalender bei einer Kollegin); bei wem, steht in der Zeile darunter.
+  termin_eingetragen: "FIAON Global — Termin eingetragen",
   erzaehlt: "FIAON Global — was er selbst erzählt hat",
   termin_steht: "FIAON Global — Justin hat „Termin steht“",
   antwort: "FIAON Global — der Lead hat geschrieben",
@@ -202,9 +222,8 @@ function FirmenInnen() {
   const [laeuft, setLaeuft] = useState<string | null>(null);
   const [meldung, setMeldung] = useState<string | null>(null);
   const [vorbereitung, setVorbereitung] = useState<any | null>(null);
-  const [abschlussAuf, setAbschlussAuf] = useState(false);
-  const [ab, setAb] = useState<Record<string, string>>({});
-  const [abErgebnis, setAbErgebnis] = useState<any | null>(null);
+  // E-556 (08.12.2026): die Klappe „Angebot gemeinsam öffnen“ (vorher: abschlussAuf/ab/abErgebnis für „Abschluss am Telefon“).
+  const [angebotAuf, setAngebotAuf] = useState(false);
   // E-476 Scheibe 3: „Termin bei Justin eintragen“ — Zeiten, Wahl, Pflicht-Notiz, Einschätzung, Kontakt.
   const [justin, setJustin] = useState<any | null>(null);
   const [jWahl, setJWahl] = useState<{ tag: string | null; zeit: string | null }>({ tag: null, zeit: null });
@@ -232,8 +251,7 @@ function FirmenInnen() {
 
   const oeffnen = async (f: any) => {
     setAktiv(f); setVerlauf(null); setNotiz(""); setLead(null); setNotizFelder({}); setFelderAuf(false); setWaJa(false);
-    setVorbereitung(null); setAbschlussAuf(false); setAbErgebnis(null); setJustin(null);
-    setAb({ email: f.email || "", telefon: f.telefon || "", ort: f.ort || "", paket: ERSTES_PAKET });
+    setVorbereitung(null); setAngebotAuf(false); setJustin(null);
     const r = await api(`/agent/firmen/${f.id}`);
     if (r.ok) { setAktiv(r.json.firma); setVerlauf(r.json.verlauf || []); setLead(r.json.lead ?? null); }
   };
@@ -252,24 +270,24 @@ function FirmenInnen() {
     void (async () => {
       const r = await api(firma > 0 ? `/agent/firmen/${firma}` : `/agent/firmen/zu-person/${person}`);
       if (r.ok && r.json?.firma) {
-        const f = r.json.firma;
-        setAktiv(f); setVerlauf(r.json.verlauf || []); setLead(r.json.lead ?? null);
-        setAb({ email: f.email || "", telefon: f.telefon || "", ort: f.ort || "", paket: ERSTES_PAKET });
+        setAktiv(r.json.firma); setVerlauf(r.json.verlauf || []); setLead(r.json.lead ?? null);
       } else sag(r.json?.error || "Diese Firma wurde nicht gefunden — bitte such sie über das Suchfeld.");
     })();
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   // E-476 Scheibe 5: „Termin vereinbart“ ohne Termin im Kalender gibt es bei einem Business-Lead nicht — dann öffnet sich
   // „Termin bei Justin eintragen“, die Notiz wandert als „Was er selbst erzählt hat“ mit.
+  // E-556 (08.12.2026): Vorher „… und Justin die Anruf-Karte“ → nachher die Gesprächsperson (der Knopf behält seinen Namen).
   const zuJustinTermin = async (text: string) => {
     if (!justin) await justinOeffnen();
     if (text.trim()) setJText(text.trim());
-    sag("Erst den Termin bei Justin eintragen (die Zeit, die ihr eben vereinbart habt) — dann ist er wirklich im Kalender, er bekommt die Bestätigung und Justin die Anruf-Karte.");
+    sag("Erst das Erstgespräch eintragen (unten, „Termin bei Justin eintragen“ — die Zeit, die ihr eben vereinbart habt): Dann steht es im Kalender der Gesprächsperson, er bekommt die Bestätigung, und wer das Erstgespräch führt, bekommt deine Notiz.");
   };
 
   const ergebnis = async (wert: string) => {
     if (!aktiv) return;
-    // Business-Lead: bei „erreicht — Interesse/Termin“ zwei, drei Sätze Pflicht (Justin liest sie vor dem Gespräch).
+    // Business-Lead: bei „erreicht — Interesse/Termin“ zwei, drei Sätze Pflicht (E-556: wer das Erstgespräch führt, liest sie
+    // vorher — vorher stand hier „Justin liest sie vor dem Gespräch“).
     if (lead && (PFLICHT_NOTIZ_ERGEBNISSE as readonly string[]).includes(wert) && notiz.trim().length < ERZAEHLT_MIN) {
       return sag("Bitte zuerst zwei, drei Sätze ins Notizfeld: Was hat er selbst erzählt? Wer ist er, was will er, wie groß, wie ernst?");
     }
@@ -299,7 +317,9 @@ function FirmenInnen() {
       : wert === "erreicht_antrag" ? " Das WhatsApp-Ja ist nicht gemerkt: Bei „macht den Antrag“ schreibt Mara nicht auf WhatsApp — ihn führt die Info-Mail mit dem Link."
       : " Das WhatsApp-Ja zählt nur nach „Erreicht — Interesse“ oder „Termin vereinbart“ — es ist nicht gemerkt.";
     if (mitRueckruf) sag(`Festgehalten — Rückruf am ${tagKurz(rueckruf!.tag!)}${rueckruf!.zeit ? `, ${rueckruf!.zeit} Uhr (10 Minuten vorher kommt eine Mail)` : ""}. Bis dahin ist die Firma aus „Jetzt dran“ raus. Nächster Anruf.${waSatz}`);
-    else sag(lead && /^erreicht_/.test(wert) ? `Festgehalten — Justin liest deine Sätze vor dem Gespräch.${waSatz} Nächster Anruf.` : `Festgehalten — nächster Anruf.${waSatz}`);
+    // E-556 (08.12.2026): Vorher „Justin liest deine Sätze vor dem Gespräch“ nach jedem „erreicht“ (auch „kein Interesse“) →
+    // nachher nur nach „Interesse“/„Termin“ (die Pflicht-Notiz), und es liest, wer das Erstgespräch führt.
+    else sag(lead && (PFLICHT_NOTIZ_ERGEBNISSE as readonly string[]).includes(wert) ? `Festgehalten — wer das Erstgespräch führt, liest deine Sätze vorher.${waSatz} Nächster Anruf.` : `Festgehalten — nächster Anruf.${waSatz}`);
     if (wert === "erreicht_antrag") sag(`Stark! Status „Antrag läuft“ — schick ihm gleich die Info-Mail mit dem Link.${waSatz}`);
     await laden();
     const neu = await api(`/agent/firmen/${aktiv.id}`);
@@ -311,9 +331,13 @@ function FirmenInnen() {
     setLaeuft("mail");
     const r = await api(`/agent/firmen/${aktiv.id}/mail`, { method: "POST", body: "{}" });
     setLaeuft(null);
-    // E-476 Scheibe 4: als „FIAON Global“ — Antworten gehen an Justin; ein Business-Lead bekommt keine Preisliste, sondern seinen Terminlink.
+    // E-476 Scheibe 4: als „FIAON Global“ — ein Business-Lead bekommt keine Preisliste, sondern seinen Terminlink.
+    // E-556 (08.12.2026), vorher → nachher: „mit seinem Terminlink bei Justin“ → fürs Erstgespräch (die Mail nennt, wer es
+    // führt); Kaltakquise „Antworten gehen an Justin“ → an die Adresse, die die Route wirklich setzt (deine Firmenadresse,
+    // ohne Visitenkarte welcome@) — Antworten an Justin gehen nur bei einem Business-Lead.
     sag(r.ok
-      ? (r.json?.lead ? "Info-Mail ist raus (FIAON Global, ohne Preisliste, mit seinem Terminlink bei Justin) — Justins Nachfass endet damit." : "Info-Mail ist raus — als FIAON Global mit deinem Namen; Antworten gehen an Justin.")
+      ? (r.json?.lead ? "Info-Mail ist raus (FIAON Global, ohne Preisliste, mit seinem Terminlink fürs Erstgespräch) — Antworten gehen an Justin, Justins Nachfass endet damit."
+        : `Info-Mail ist raus — als FIAON Global mit deinem Namen; Antworten gehen an ${r.json?.antwortAn || "deine Firmenadresse"}.`)
       : (r.json?.error || "Mail fehlgeschlagen."));
     if (r.ok) void oeffnen(aktiv);
   };
@@ -337,7 +361,8 @@ function FirmenInnen() {
 
   const justinEintragen = async () => {
     if (!aktiv || !jWahl.tag || !jWahl.zeit) return setJFehler("Bitte zuerst Tag und Uhrzeit wählen.");
-    if (jText.trim().length < ERZAEHLT_MIN) return setJFehler("Bitte zwei, drei Sätze: Wer ist er, was will er, wie groß, wie ernst? Justin liest das vor dem Gespräch.");
+    // E-556 (08.12.2026): Vorher „Justin liest das vor dem Gespräch“ → nachher, wer das Erstgespräch führt.
+    if (jText.trim().length < ERZAEHLT_MIN) return setJFehler("Bitte zwei, drei Sätze: Wer ist er, was will er, wie groß, wie ernst? Wer das Erstgespräch führt, liest das vorher.");
     if (!jEinsch) return setJFehler("Bitte die Einschätzung wählen: heiß, warm oder kalt.");
     setJFehler(""); setLaeuft("justin-eintragen");
     // E-487: das Häkchen „Möchte auch per WhatsApp“ fährt mit — dann kommt die Terminbestätigung auch auf WhatsApp.
@@ -358,7 +383,9 @@ function FirmenInnen() {
     setJustin(null); setNotiz(""); setNotizFelder({}); setFelderAuf(false); setWaJa(false);
     const waSatz = mitWa ? (r.json?.whatsapp?.gemerkt ? " WhatsApp-Ja ist gemerkt — die Bestätigung kommt auch auf WhatsApp (8–20 Uhr)." : ` WhatsApp-Ja NICHT gemerkt: ${r.json?.whatsapp?.grund || "bitte noch einmal"}`) : "";
     // E-476 Nachbesserung (Gutachten Betreiber, Mangel 4): der Anruf zählt mit — kein zweiter Klick auf „Termin vereinbart“.
-    sag(`Eingetragen: ${r.json.datumText}, ${r.json.uhrzeit} Uhr bei ${r.json.bei}. Der Lead hat die Bestätigung, dein Auftrag ist zu, ${r.json.bei} bekommt „Termin steht“${r.json.anrufEingetragen ? " — und dein Anruf „erreicht — Termin vereinbart“ ist mit eingetragen" : ""}.${waSatz}`);
+    // E-556 (08.12.2026): Vorher „… bekommt „Termin steht““ → nachher „bekommt das Erstgespräch mit deiner Notiz“ — „Termin
+    // steht“ geht nur an Justin, wenn er selbst führt; sonst ist es eine Aufgabe mit Mail an die Gesprächsperson.
+    sag(`Eingetragen: ${r.json.datumText}, ${r.json.uhrzeit} Uhr bei ${r.json.bei}. Der Lead hat die Bestätigung, dein Auftrag ist zu, ${r.json.bei} bekommt das Erstgespräch mit deiner Notiz${r.json.anrufEingetragen ? " — und dein Anruf „erreicht — Termin vereinbart“ ist mit eingetragen" : ""}.${waSatz}`);
     await laden();
     const neu = await api(`/agent/firmen/${aktiv.id}`);
     if (neu.ok) { setAktiv(neu.json.firma); setVerlauf(neu.json.verlauf || []); setLead(neu.json.lead ?? null); }
@@ -378,25 +405,17 @@ function FirmenInnen() {
     else sag(r.json?.error || "Vorbereitung gerade nicht möglich.");
   };
 
-  const abschliessen = async () => {
-    if (!aktiv) return;
-    setLaeuft("abschluss");
-    const r = await api(`/agent/firmen/${aktiv.id}/abschluss`, { method: "POST", body: JSON.stringify(ab) });
-    setLaeuft(null);
-    if (r.ok) {
-      setAbErgebnis(r.json);
-      sag("Antrag angelegt — nenn dem Kunden jetzt den Zahlungsweg.");
-      void laden();
-    } else sag(r.json?.error || "Abschluss fehlgeschlagen.");
-  };
-
-  // E-188: Der Link führt in den Auftrag (/business/start) — mit dem Paket, das
-  // im Abschluss-Feld gerade gewählt ist. Dort unterschreibt der Kunde selbst.
-  const linkKopieren = async () => {
-    const link = globalStartUrl(ab.paket || ERSTES_PAKET);
+  // E-556 (08.12.2026), vorher → nachher: Hier standen `abschliessen` („Abschluss am Telefon“: Bestellung mit Katalogpreis über
+  // POST /agent/firmen/:id/abschluss — die Route antwortet jetzt 410) und der Auftragslink je Paket (globalStartUrl). Nachher
+  // kopiert der Knopf den Honorarrechner: Dort wählt der Kunde seinen Rahmen, sieht sein Honorar und fordert sein Angebot an —
+  // englisch, wenn er englisch angefragt hat. Deutet die Nummer auf Österreich oder ein anderes Land, sagt die Meldung das.
+  const honorarrechnerKopieren = async () => {
+    const link = honorarrechnerUrl(lead?.englisch ? "en" : "de");
+    const land = aktiv ? infoMailLand(aktiv.telefon, aktiv.email) : null;
+    const achtung = land === "AT" || land === "ANDERES" ? ` Achtung: ${angebotLandHinweis(land)}` : "";
     try {
       await navigator.clipboard.writeText(link);
-      sag("Auftragslink kopiert — z. B. für WhatsApp Business.");
+      sag(`Honorarrechner-Link kopiert — z. B. für WhatsApp. Gilt für Kunden aus Deutschland und der Schweiz mit Kapital.${achtung}`);
     } catch { sag(`Kopieren nicht möglich — Link: ${link}`); }
   };
 
@@ -413,6 +432,8 @@ function FirmenInnen() {
   const anrufe = Number(zahlen.anrufe_heute || 0);
   const ziel = Number(zahlen.ziel || 50);
   const ring = Math.min(1, anrufe / ziel);
+  // E-556: der Länder-Hinweis in „Angebot gemeinsam öffnen“ (Vorwahl, sonst Mail-Endung).
+  const angebotHinweis = aktiv ? angebotLandHinweis(infoMailLand(aktiv.telefon, aktiv.email)) : null;
 
   return (
     <div className="fk">
@@ -447,7 +468,7 @@ function FirmenInnen() {
             {LEITFADEN.map((b) => (
               <div key={b.t} className="fk-leitfaden-block">
                 <b>{b.t}</b>
-                {b.s.map((satz, i) => <p key={i} style={satz.kunde ? undefined : { fontStyle: "italic", opacity: .82 }}>{satz.text}</p>)}
+                {b.s.map((satz, i) => <p key={i} style={satz.kunde ? undefined : ANWEISUNG_STIL}>{satz.text}</p>)}
               </div>
             ))}
           </div>
@@ -532,12 +553,14 @@ function FirmenInnen() {
                   {aktiv.website && <a href={/^https?:/.test(aktiv.website) ? aktiv.website : `https://${aktiv.website}`} target="_blank" rel="noreferrer">{aktiv.website}</a>}
                 </div>
               </div>
-              {/* E-188: Was das Unternehmen auf fiaon.com/business gewählt hat — vor dem Anruf lesen. */}
-              {aktiv.paketwunsch && <p className="fk-notizen"><b>FIAON Global · Paketwunsch:</b> {aktiv.paketwunsch}</p>}
+              {/* E-188: Was das Unternehmen auf fiaon.com/business gewählt hat — vor dem Anruf lesen.
+                  E-556 (08.12.2026): Vorher „Paketwunsch:“ → nachher als frühere Wahl gekennzeichnet — die Pakete gibt es nicht mehr. */}
+              {aktiv.paketwunsch && <p className="fk-notizen"><b>FIAON Global · früherer Paketwunsch (alte Preisliste, gilt nicht mehr):</b> {aktiv.paketwunsch}</p>}
               {aktiv.notiz && <p className="fk-notizen">{aktiv.notiz}</p>}
 
+              {/* E-556 (08.12.2026): Vorher „Justin liest sie vor dem Gespräch“ → nachher, wer das Erstgespräch führt. */}
               {lead && (
-                <p className="fk-pflicht">Bei „erreicht“: zwei, drei Sätze, <b>was er selbst erzählt hat</b> (Pflicht) — Justin liest sie vor dem Gespräch.</p>
+                <p className="fk-pflicht">Bei „erreicht“: zwei, drei Sätze, <b>was er selbst erzählt hat</b> (Pflicht) — wer das Erstgespräch führt, liest sie vorher.</p>
               )}
               <textarea className="fk-notiz-feld" rows={lead ? 3 : 2} value={notiz} onChange={(e) => setNotiz(e.target.value)}
                         placeholder={lead ? "Wer ist er, was will er, wie groß ist die Firma, wie ernst ist es? Nur, was ER gesagt hat …" : "Notiz zum Gespräch (wird mit dem Ergebnis gespeichert) …"} />
@@ -599,7 +622,8 @@ function FirmenInnen() {
                   <input type="checkbox" checked={waJa} onChange={(e) => setWaJa(e.target.checked)} />
                   <span>
                     <b>Möchte auch per WhatsApp (am Telefon gefragt)</b>
-                    <small>Erst vorlesen: „{lead.englisch ? GLOBAL_WA_TELEFON_SATZ.en : GLOBAL_WA_TELEFON_SATZ.de}“ Sagt er Ja: haken, dann „Erreicht — Interesse“ klicken oder den Termin bei Justin eintragen. Mara schreibt ihm auf WhatsApp (8–20 Uhr) — nicht bei „macht den Antrag“, da führt ihn die Info-Mail.</small>
+                    {/* E-556 (08.12.2026): Vorher „oder den Termin bei Justin eintragen“ → nachher das Erstgespräch über den Knopf. */}
+                    <small>Erst vorlesen: „{lead.englisch ? GLOBAL_WA_TELEFON_SATZ.en : GLOBAL_WA_TELEFON_SATZ.de}“ Sagt er Ja: haken, dann „Erreicht — Interesse“ klicken oder das Erstgespräch mit „Termin bei Justin eintragen“ festmachen. Mara schreibt ihm auf WhatsApp (8–20 Uhr) — nicht bei „macht den Antrag“, da führt ihn die Info-Mail.</small>
                   </span>
                 </label>
               )}
@@ -610,19 +634,24 @@ function FirmenInnen() {
                 ))}
               </div>
 
-              {/* ── E-476 Scheibe 3: im Gespräch direkt bei Justin eintragen (Entscheidung 1A) ── */}
+              {/* ── E-476 Scheibe 3: im Gespräch direkt bei Justin eintragen (Entscheidung 1A) ──
+                  E-556 (08.12.2026): Der Knopf behält seinen Namen (Team-Leitfaden, Server-Erinnerungen), bucht aber in die
+                  freien Zeiten der Gesprächsperson (justin-zeiten liest globalKalenderPerson). Vorher „Lade Justins Zeiten“,
+                  „Justin“ als Ersatzname und „bekommt „Termin steht““ → nachher die Gesprächsperson beim Vornamen (ohne Person
+                  neutral); „Termin steht“ bekommt nur Justin, wenn er selbst führt — sonst ist es ihre Aufgabe mit Mail. */}
               <button type="button" className="fk-knopf gut fk-justin-knopf" disabled={laeuft === "justin"}
+                      title="Bucht das Erstgespräch in die freien Zeiten der Gesprächsperson (Chefbüro „Gespräche führt“)."
                       onClick={() => void justinOeffnen()}>
-                {laeuft === "justin" ? "Lade Justins Zeiten …" : justin ? "Termin-Eintrag zuklappen" : "Termin bei Justin eintragen"}
+                {laeuft === "justin" ? "Lade die freien Zeiten …" : justin ? "Termin-Eintrag zuklappen" : "Termin bei Justin eintragen"}
               </button>
               {justin && (
                 <div className="fk-justin">
                   <header>
-                    <b>Termin bei {justin.person?.vorname || "Justin"} eintragen — 30 Minuten, {justin.person?.vorname || "Justin"} ruft an</b>
-                    <small>Frag im Gespräch, wann es ihm passt, und wähl die Zeit. Er bekommt sofort die Bestätigung per Mail (Sie-Form), dein Auftrag schließt sich, {justin.person?.vorname || "Justin"} bekommt „Termin steht“ mit deiner Notiz.</small>
+                    <b>{justin.person?.vorname ? `Erstgespräch bei ${justin.person.vorname} eintragen — 30 Minuten, ${justin.person.vorname} ruft an` : "Erstgespräch eintragen — 30 Minuten, die Gesprächsperson ruft an"}</b>
+                    <small>Biete zwei Zeiten zwischen 9 und 12 Uhr an, die früheste zuerst, binnen 24 Stunden, und wähl die, die ihm passt. Er bekommt sofort die Bestätigung per Mail (Sie-Form), dein Auftrag schließt sich, und {justin.person?.vorname || "wer das Erstgespräch führt"} bekommt das Erstgespräch mit deiner Notiz.</small>
                   </header>
                   {!justin.tage?.length ? (
-                    <p className="fk-j-fehler">Gerade keine freie Zeit{justin.grund === "keine_zeiten" ? " — es sind keine Zeitfenster gepflegt" : " — die nächsten Tage sind voll"}. Halte das Interesse fest und sag ihm, dass sich {justin.person?.vorname || "Justin"} meldet.</p>
+                    <p className="fk-j-fehler">Gerade keine freie Zeit{justin.grund === "keine_zeiten" ? " — es sind keine Zeitfenster gepflegt" : justin.grund === "keine_person" ? " — es ist gerade keine Gesprächsperson eingestellt" : " — die nächsten Tage sind voll"}. Halte das Interesse fest und sag ihm, {justin.person?.vorname ? `dass sich ${justin.person.vorname} meldet` : "dass wir uns melden"}.</p>
                   ) : (
                     <>
                       <div className="fk-j-tage" role="group" aria-label="Tag wählen">
@@ -696,64 +725,39 @@ function FirmenInnen() {
                     <div><b>Kluge Fragen</b><ul>{(vorbereitung.fragen || []).map((x: string, i: number) => <li key={i}>{x}</li>)}</ul></div>
                   </div>
                   {vorbereitung.einwand_tipp && <p className="fk-vb-einwand"><b>Wahrscheinlichster Einwand:</b> {vorbereitung.einwand_tipp}</p>}
-                  {vorbereitung.paket && <p className="fk-vb-paket"><b>Passendes Paket:</b> {vorbereitung.paket}</p>}
+                  {/* E-556 (08.12.2026): Vorher „Passendes Paket:“ aus vorbereitung.paket → nachher der Weg zum Angebot (Feld weg:
+                      Honorarrechner, persönlich, Miami, ohne Kapital, bestehende LLC — oder „noch offen, weil …“). */}
+                  {vorbereitung.weg && <p className="fk-vb-weg"><b>Passender Weg:</b> {String(vorbereitung.weg)}</p>}
                 </div>
               )}
 
+              {/* E-556 (08.12.2026), vorher → nachher: „Abschluss am Telefon“ (Paket-Auswahl, Bestellformular, „EINMALPREIS“) und
+                  „Auftragslink kopieren“ (je Paket) → „Angebot gemeinsam öffnen“ (die Sätze aus dem Team-Leitfaden) und
+                  „Honorarrechner-Link kopieren“. Das Angebot entsteht im Honorarrechner oder persönlich bei Justin — hier
+                  legt niemand mehr einen Antrag an. */}
               <div className="fk-aktionen">
                 <button type="button" className="fk-knopf" disabled={laeuft === "mail" || !aktiv.email}
-                        title={aktiv.email ? "Info-Mail als FIAON Global mit deinem Namen (max. 1× je 7 Tage; nicht bei einem Termin bei Justin)" : "Keine E-Mail hinterlegt"}
+                        title={aktiv.email ? "Info-Mail als FIAON Global mit deinem Namen (höchstens eine je Firma in sieben Tagen; nicht, wenn das Erstgespräch schon eingetragen ist). Ein Business-Lead bekommt seinen Terminlink, keine Preisliste." : "Keine E-Mail hinterlegt"}
                         onClick={() => void infoMail()}>{laeuft === "mail" ? "Sende …" : "Info-Mail senden"}</button>
-                <button type="button" className="fk-knopf gut" onClick={() => { setAbschlussAuf(!abschlussAuf); setAbErgebnis(null); }}>
-                  {abschlussAuf ? "Abschluss zuklappen" : "Abschluss am Telefon"}
+                <button type="button" className="fk-knopf gut" aria-expanded={angebotAuf} onClick={() => setAngebotAuf(!angebotAuf)}>
+                  {angebotAuf ? "Angebots-Sätze zuklappen" : "Angebot gemeinsam öffnen"}
                 </button>
-                <button type="button" className="fk-knopf still" title="Der Kunde wählt das Paket, unterschreibt den Vertrag selbst und überweist auf Rechnung."
-                        onClick={() => void linkKopieren()}>Auftragslink kopieren</button>
+                <button type="button" className="fk-knopf still" title="Für Kunden aus Deutschland und der Schweiz mit Kapital: Rahmen wählen, Honorar sehen, Angebot anfordern."
+                        onClick={() => void honorarrechnerKopieren()}>Honorarrechner-Link kopieren</button>
               </div>
 
-              {/* ── Der Abschluss am Telefon: Antrag gemeinsam anlegen ── */}
-              {abschlussAuf && !abErgebnis && (
-                <div className="fk-abschluss">
-                  <p className="fk-leise">Ihr füllt das GEMEINSAM am Telefon aus — es entsteht die Bestellung mit dem Katalogpreis, die Zahlungsdaten gehen an die E-Mail. FIAON Global ist ein EINMALPREIS: keine Monatsrate, keine Lastschrift. Sag vorher die drei Pflichtsätze aus dem Leitfaden — und sag nichts zu, was eine Bank entscheidet.</p>
-                  <div className="fk-ab-felder">
-                    <label>Paket
-                      <select value={ab.paket || ERSTES_PAKET} onChange={(e) => setAb({ ...ab, paket: e.target.value })}>
-                        {GLOBAL_PAKETE_WAHL.map((x) => (
-                          <option key={x.key} value={x.key}>{x.label} — {ganzeEuro(x.preisCents)} einmalig</option>
-                        ))}
-                      </select>
-                    </label>
-                    <label>Vorname Ansprechpartner<input value={ab.vorname || ""} onChange={(e) => setAb({ ...ab, vorname: e.target.value })} /></label>
-                    <label>Nachname<input value={ab.nachname || ""} onChange={(e) => setAb({ ...ab, nachname: e.target.value })} /></label>
-                    <label>E-Mail (Pflicht)<input type="email" value={ab.email || ""} onChange={(e) => setAb({ ...ab, email: e.target.value })} /></label>
-                    <label>Telefon<input value={ab.telefon || ""} onChange={(e) => setAb({ ...ab, telefon: e.target.value })} /></label>
-                    <label>Rechtsform<input value={ab.rechtsform || ""} onChange={(e) => setAb({ ...ab, rechtsform: e.target.value })} placeholder="GmbH, e.K., UG …" /></label>
-                    <label>Straße & Nr.<input value={ab.strasse || ""} onChange={(e) => setAb({ ...ab, strasse: e.target.value })} /></label>
-                    <label>PLZ<input value={ab.plz || ""} onChange={(e) => setAb({ ...ab, plz: e.target.value })} /></label>
-                    <label>Ort<input value={ab.ort || ""} onChange={(e) => setAb({ ...ab, ort: e.target.value })} /></label>
-                  </div>
-                  <button type="button" className="fk-knopf" disabled={laeuft === "abschluss"}
-                          onClick={() => void abschliessen()}>
-                    {laeuft === "abschluss" ? "Lege den Antrag an …" : "Antrag jetzt anlegen"}
-                  </button>
-                </div>
-              )}
-              {abErgebnis && (
-                <div className="fk-abschluss fertig">
-                  <b>Antrag steht! 🎉</b>
-                  <p>{abErgebnis.paket ? <>{abErgebnis.paket} · </> : null}{abErgebnis.zahlungsreferenz ? <>Zahlungsreferenz: <code>{abErgebnis.zahlungsreferenz}</code></> : "Die Zahlungsreferenz entsteht mit der Rechnung."}{abErgebnis.betrag ? ` · ${Number(abErgebnis.betrag).toLocaleString("de-DE", { minimumFractionDigits: 2 })} € einmalig` : ""}</p>
-                  <p>Sag dem Kunden: „Sie bekommen die Zahlungsdaten per E-Mail. Bezahlt wird einmal, per Überweisung auf Rechnung — mit dem Zahlungseingang legen wir los.“</p>
-                  <p className="fk-leise">Der Vertrag ist damit NICHT unterschrieben: Am Telefon wird keine Zustimmung vermerkt. Schick dem Kunden den Auftragslink — dort liest und unterschreibt er den Global-Vertrag selbst.</p>
-                  {abErgebnis.zahlungslink && (
-                    <button type="button" className="fk-knopf" onClick={async () => {
-                      try { await navigator.clipboard.writeText(abErgebnis.zahlungslink); sag("Zahlungslink kopiert."); } catch { sag(abErgebnis.zahlungslink); }
-                    }}>Zahlungslink kopieren</button>
-                  )}
-                  {abErgebnis.auftragslink && (
-                    <button type="button" className="fk-knopf still" onClick={async () => {
-                      try { await navigator.clipboard.writeText(abErgebnis.auftragslink); sag("Auftragslink kopiert — dort unterschreibt der Kunde den Vertrag selbst."); } catch { sag(abErgebnis.auftragslink); }
-                    }}>Auftragslink kopieren</button>
-                  )}
+              {/* ── E-556: „Angebot gemeinsam öffnen“ — Team-Leitfaden Abschnitt 3 (GLOBAL_ANGEBOT_OEFFNEN, shared/fiaon-global-vertrieb.ts).
+                  Kundensätze normal, Anweisungen kursiv wie in der Leitfaden-Klappe. ── */}
+              {angebotAuf && (
+                <div className="fk-angebot" aria-label="Angebot gemeinsam öffnen">
+                  <header>
+                    <b>Angebot gemeinsam öffnen</b>
+                    <small>Am besten im Erstgespräch. Der Kunde fordert sein Angebot im Honorarrechner an — du legst hier nichts an.</small>
+                  </header>
+                  {angebotHinweis && <p className="fk-angebot-land" role="note">{angebotHinweis}</p>}
+                  {GLOBAL_ANGEBOT_OEFFNEN.map((s, i) => <p key={i} style={s.kunde ? undefined : ANWEISUNG_STIL}>{s.text}</p>)}
+                  <button type="button" className="fk-knopf still klein" title="Für Kunden aus Deutschland und der Schweiz mit Kapital: Rahmen wählen, Honorar sehen, Angebot anfordern."
+                          onClick={() => void honorarrechnerKopieren()}>Honorarrechner-Link kopieren</button>
                 </div>
               )}
 

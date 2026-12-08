@@ -23,8 +23,32 @@
 // Kunden werden gesiezt, Mitarbeiter geduzt — auch hier.
 // ═══════════════════════════════════════════════════════════════════════════
 import type { RundgangSchritt } from "@/components/agent/Rundgang";
+// E-556 (08.12.2026): Die Global-Schritte holen Produktname und feste Sätze aus der einen Quelle (Sprachleitfaden E-510,
+// shared/fiaon-global-saetze.ts) — nie abgetippt. Die Datei bindet nur zwei Blätter ein (Firmendaten, Preisquelle): kein Kreis.
+import { FESTE_SAETZE, WEITERE_SAETZE } from "@shared/fiaon-global-saetze";
 // 26.09.2026 (E-243) · E-252 (28.09.2026): Die Auskunft-Preise stehen nicht mehr im Rundgang — der
 // Auskunft-Rundgang ist auf einen Satz je Schritt gekürzt; die Preise zeigt die Seite selbst.
+
+// ── E-556 (08.12.2026): Bausteine für die Global-Schritte ──────────────────
+/** Der erste Satz eines festen Wortlauts (z. B. S2 ohne „Jede Unterlage …“) — geholt, nicht abgetippt. */
+const ersterSatz = (t: string): string => `${t.split(". ")[0].replace(/\.$/, "")}.`;
+/** „Ihre US-Gesellschaft — mit aktiver Betreuung“ — das eine Produkt seit E-509/E-510 (13.11.2026). */
+const GL_PRODUKT = WEITERE_SAETZE.PRODUKTNAME.de;
+/** Konto, Karte, Finanzierung: der erste Satz von S2 (so steht er im Team-Leitfaden). */
+const GL_ANTRAG = ersterSatz(FESTE_SAETZE.S2.de);
+/** Steuern: S10. */
+const GL_STEUER = FESTE_SAETZE.S10.de;
+/** Österreich: S17. */
+const GL_AT = FESTE_SAETZE.S17.de;
+/** Schweiz, Konto und Karte: KONTO-CH. */
+const GL_CH = WEITERE_SAETZE["KONTO-CH"].de;
+/** „Alle Beträge sind Endpreise.“ — der erste Satz von HONORAR-SCHLUSS (statt „Festpreis“/„Einmalpreis“). */
+const GL_ENDPREIS = ersterSatz(WEITERE_SAETZE["HONORAR-SCHLUSS"].de);
+/** Statt „Team vor Ort“: UEBERGANG-EINREICHUNG. */
+const GL_EINREICHUNG = WEITERE_SAETZE["UEBERGANG-EINREICHUNG"].de;
+/** Der Honorarrechner — derselbe Pfad wie verkaufPfad() in shared/fiaon-global-verkauf.ts (dort hängt der Vertragsmotor
+ *  dran, darum hier nicht eingebunden). */
+const GL_HONORARRECHNER = "fiaon.com/business/start";
 
 export const RUNDGANG_PIPELINE: RundgangSchritt[] = [
   {
@@ -529,8 +553,9 @@ export const RUNDGANG_CALENDAR: RundgangSchritt[] = [
       + "Bernstein geht um eine offene Rate. Wer das vorher weiß, geht anders ins Gespräch. "
       // 17.09.2026 (E-188) mitgezogen: die Marke „FIAON Global" und ihr Sprung ins Firmen-Cockpit.
       + "Steht auf einer Karte „FIAON Global“, hat ein Unternehmen über fiaon.com/business ein "
+      // E-556 (08.12.2026): Vorher „wo Firma, Paketwunsch und Verlauf liegen“ → nachher seine Angaben aus der Anfrage.
       + "Erstgespräch gebucht: 30 Minuten, du rufst an — und „Zur Akte“ führt dich ins "
-      + "Firmen-Cockpit, wo Firma, Paketwunsch und Verlauf liegen. "
+      + "Firmen-Cockpit, wo Firma, seine Angaben aus der Anfrage und der Verlauf liegen. "
       // 29.10.2026 (E-458 Nr. 11) mitgezogen: Erinnerungen und Ergebnis-Pflicht beim Global-Gespräch.
       + "Das Unternehmen bekommt am Vortag und eine Stunde vorher eine Erinnerung. Ist das Gespräch vorbei, fragt die Karte "
       + "nach dem Ergebnis: „Stattgefunden“, „Nicht erreicht“ (das Unternehmen bekommt einmal eine Mail mit dem Link für eine "
@@ -1323,13 +1348,16 @@ export const RUNDGANG_ASSISTENT: RundgangSchritt[] = [
 export const RUNDGANG_FIRMEN: RundgangSchritt[] = [
   {
     titel: "Hier holst du Unternehmen ins Haus.",
-    // 17.09.2026 (E-188): Das Cockpit verkauft FIAON Global — die US-Struktur
-    // für Unternehmen zum Einmalpreis. Die Business-Abos sind eingestellt.
-    text: "Seit dem 17.09.2026 verkaufst du hier FIAON Global: FIAON gründet für Unternehmen die "
-      + "US-Gesellschaft, bereitet Steuernummern, Adresse, Dokumente sowie Konto- und Kartenanträge "
-      + "vor — mit einem Team vor Ort in den USA. Vier Pakete, jedes ein EINMALPREIS, kein Abo. "
-      + "Dein Auftrag: 50 Anrufe am Tag. Alles, was du dafür brauchst, liegt in diesem einen Raum.",
-    tipp: "Blocke dir feste Anrufzeiten. 50 Anrufe sind 3–4 Stunden konzentriertes Telefonieren — der Ring oben zeigt dir live, wo du stehst.",
+    // 17.09.2026 (E-188): Das Cockpit verkauft FIAON Global. Die Business-Abos sind eingestellt.
+    // E-556 (08.12.2026): Vorher „Team vor Ort in den USA. Vier Pakete, jedes ein EINMALPREIS“ → nachher das eine Produkt
+    // (E-509/E-510) und das Ziel je Lead aus dem Team-Leitfaden (15 Minuten, Erstgespräch fest eintragen, Früh-/Abendblock).
+    text: `Hier verkaufst du FIAON Global — seit dem 13.11.2026 ein Produkt: „${GL_PRODUKT}“. FIAON gründet die `
+      + "US-Gesellschaft, holt jede Unterlage ein und bereitet die Anträge vor. Dein Ziel bei jedem neuen Lead: binnen "
+      + "15 Minuten anrufen und das Erstgespräch fest eintragen. Dazu kommt die Kaltakquise: Der Ring oben zählt deine Anrufe aufs Tagesziel von 50. "
+      + "Alles, was du dafür brauchst, liegt in diesem einen Raum.",
+    tipp: "Leads von abends, nachts und vom Wochenende rufst du im Frühblock an (08:30–10:30): zuerst zugesagte Rückrufe, dann alle "
+      + "neuen Leads seit gestern 17 Uhr (montags die vom Wochenende zuerst), dann fällige Versuche. Im Abendblock (17:00–18:30) "
+      + "kommen Versuch 2 vom Tag und alle „nicht erreicht“ vom Morgen.",
   },
   {
     ziel: ".fk-ring",
@@ -1346,10 +1374,13 @@ export const RUNDGANG_FIRMEN: RundgangSchritt[] = [
       + "versprochen hast), dann Neues. Ein Klick öffnet rechts die Anruf-Karte. Nachschub holst "
       + "du dir über „Liste einkleben\u201c — eine Excel-Kopie reicht, Doppelte sortiert das System aus. "
       // 17.09.2026 (E-188) mitgezogen: der Eingang von fiaon.com/business.
+      // E-556 (08.12.2026): Vorher „mit Paketwunsch auf der Karte“ und „steht zusätzlich in deinem Kalender“ → nachher seine
+      // Angaben aus der Anfrage (Pakete gibt es nicht mehr) und der Kalender der Gesprächsperson (globalTerminBuchen).
       + "Ganz oben stehen außerdem Unternehmen, die sich SELBST gemeldet haben: Wer auf "
-      + "fiaon.com/business ein Erstgespräch zu FIAON Global bucht oder um einen Anruf bittet, "
-      + "erscheint hier mit dem Zusatz „FIAON Global\u201c — mit Paketwunsch auf der Karte und der "
-      + "Buchung im Verlauf. Das gebuchte Gespräch steht zusätzlich in deinem Kalender. "
+      + "fiaon.com ein Erstgespräch zu FIAON Global bucht oder um einen Anruf bittet, "
+      + "erscheint hier mit dem Zusatz „FIAON Global\u201c — mit seinen Angaben aus der Anfrage auf der Karte und der "
+      + "Buchung im Verlauf. Ein früherer Paketwunsch steht dort nur noch als Hinweis auf die alte Preisliste. Das gebuchte "
+      + "Gespräch steht im Kalender der Person, die das Erstgespräch führt. "
       // E-476 (05.11.2026) mitgezogen: Antworten im Klartext und das Lead-Dossier an Justin.
       + "Die Antworten aus dem Meta-Formular stehen im Klartext da (nicht mehr als Code), und im Verlauf "
       + "siehst du die Zeile „Lead-Dossier an Justin\u201c — Justin hat den Lead mit dem Check schon auf dem Tisch. "
@@ -1371,7 +1402,9 @@ export const RUNDGANG_FIRMEN: RundgangSchritt[] = [
     titel: "Die Anruf-Karte: ein Blick, alles da.",
     text: "Große Nummer zum Antippen, Website, Verlauf, Notizfeld. Und der wichtigste Knopf: "
       + "„KI-Vorbereitung\u201c — ein Klick, und das System liest die Website der Firma und legt dir "
-      + "Gesprächseinstieg, Anknüpfungspunkte, kluge Fragen und das passende Paket hin. "
+      // E-556 (08.12.2026): Vorher „… und das passende Paket hin“ → nachher „Passender Weg:“ (Feld `weg` der KI-Vorbereitung).
+      + "Gesprächseinstieg, Anknüpfungspunkte, kluge Fragen und unter „Passender Weg“ den Weg zum Angebot hin "
+      + "(Honorarrechner, persönliches Angebot, Miami, ohne Kapital oder bestehende LLC — oder „noch offen“ mit Grund). "
       + "Dreißig Sekunden Vorbereitung, die dich klingen lassen wie einen, der die Firma kennt.",
     tipp: "Erst Vorbereitung lesen, dann wählen. Der Einstiegssatz ist zum laut Vorlesen gebaut.",
   },
@@ -1382,9 +1415,10 @@ export const RUNDGANG_FIRMEN: RundgangSchritt[] = [
       + "selbst: Nicht erreicht kommt in zwei Tagen wieder, Mailbox morgen, Interesse morgen. "
       + "Du musst dir nichts merken — du musst nur ehrlich klicken. "
       // E-476 Scheibe 5 (05.11.2026) mitgezogen: Pflicht-Notiz und Termin-Regel bei Business-Leads.
+      // E-556 (08.12.2026): Vorher „Justin liest sie vor dem Gespräch“ → nachher die Gesprächsperson; der Knopf behält seinen Namen.
       + "Bei einem Business-Lead (FIAON Global) gilt dazu: Bei „erreicht — Interesse“ oder „Termin vereinbart“ sind zwei, drei Sätze "
-      + "Pflicht, was er selbst erzählt hat — Justin liest sie vor dem Gespräch. „Termin vereinbart“ gibt es nur mit einem Termin im "
-      + "Kalender: Der Knopf öffnet dann „Termin bei Justin eintragen“.",
+      + "Pflicht, was er selbst erzählt hat — wer das Erstgespräch führt, liest sie vorher. „Termin vereinbart“ gibt es nur mit einem Termin im "
+      + "Kalender: Der Knopf öffnet dann „Termin bei Justin eintragen“. Er heißt noch so, bucht aber in die freien Zeiten der Gesprächsperson.",
     tipp: "Trag auch „nicht erreicht“ immer ein — dein Auftrag bleibt dann offen bis zum nächsten Versuch, und Justins nächste Mail an den Lead passt dazu.",
   },
   // E-487 (09.11.2026): Rückruf selbst eintragen — der Knopf steht direkt über den Ergebnis-Knöpfen (ohne `ziel`, er ist eingeklappt).
@@ -1393,7 +1427,10 @@ export const RUNDGANG_FIRMEN: RundgangSchritt[] = [
     text: "Sagt dir jemand „Rufen Sie mich nächste Woche an“, klappst du über den Ergebnis-Knöpfen „Rückruf vereinbart?“ auf und "
       + "wählst den Tag — und die Uhrzeit, wenn ihr eine ausgemacht habt. Dann klickst du das Ergebnis (meist „Erreicht — Interesse“). "
       + "Bis dahin ist die Firma aus „Jetzt dran“ raus, am Tag steht sie oben mit „Rückruf 10:00“, und 10 Minuten vorher kommt eine Mail an dich.",
-    tipp: "Ein Termin, bei dem Justin anruft, bleibt „Termin bei Justin eintragen“. Der Rückruf ist für dich.",
+    // E-556 (08.12.2026): Vorher „Ein Termin, bei dem Justin anruft …“ → nachher das Erstgespräch bei der Gesprächsperson,
+    // dazu die Regel für neue Leads aus dem Team-Leitfaden (erst Rückruf auf heute, dann „Nicht erreicht“).
+    tipp: "Das Erstgespräch (die Gesprächsperson ruft an) trägst du mit „Termin bei Justin eintragen“ ein. Der Rückruf ist für dich. "
+      + "Neuen Lead nicht erreicht? Erst den Rückruf auf heute im anderen Block setzen, dann „Nicht erreicht“ klicken — sonst liegt er zwei Tage weg.",
   },
   // E-487 (09.11.2026, Justin: „ALLES … WhatsApp“): das Ja zu WhatsApp am Telefon — das Häkchen steht nur bei Business-Leads (ohne `ziel`).
   // Nachbesserung (Gutachten, 09.11.2026) mitgezogen: zählt nur nach „Erreicht — Interesse“ oder dem Termin, nicht nach „macht den Antrag“.
@@ -1401,31 +1438,41 @@ export const RUNDGANG_FIRMEN: RundgangSchritt[] = [
     titel: "Darf Mara ihm schreiben? Frag am Telefon.",
     text: "Bei einem Business-Lead steht direkt über den Ergebnis-Knöpfen das Häkchen „Möchte auch per WhatsApp (am Telefon gefragt)“. "
       + "Lies ihm im Gespräch den Satz darunter vor (er nennt FIAON, WhatsApp und „STOPP“). Sagt er Ja, hakst du es und klickst „Erreicht — Interesse“ "
-      + "oder trägst den Termin bei Justin ein. Das System merkt sich dein Ja mit deinem Namen, der Uhrzeit und dem Satz; Mara schickt ihm dann "
-      + "auf WhatsApp die Begrüßung (8–20 Uhr), hat er einen Termin, die Terminbestätigung und am Vortag die Erinnerung. "
+      // E-556 (08.12.2026): Vorher „trägst den Termin bei Justin ein“ → nachher das Erstgespräch über den Knopf; ehrlich dazu,
+      // wann Mara wirklich schreibt (KI-Pause, freigegebene Vorlage). Der letzte Satz bleibt wörtlich (pruef-mara-business liest ihn).
+      + "oder trägst das Erstgespräch mit „Termin bei Justin eintragen“ ein. Das System merkt sich dein Ja mit deinem Namen, der Uhrzeit und dem Satz; "
+      + "Mara schickt ihm dann auf WhatsApp die Begrüßung (8–20 Uhr), hat er einen Termin, die Terminbestätigung und am Vortag die Erinnerung — "
+      + "sobald die KI-Pause aus ist und die passende Vorlage bei Meta freigegeben ist. "
       + "Bei „macht den Antrag“ schreibt Mara nicht — da führt ihn die Info-Mail mit dem Link.",
     tipp: "Kein Ja, kein Haken: Ohne sein Ja schreibt Mara nie zuerst. Mit „STOPP“ kann er jederzeit aufhören.",
   },
   // E-476 Scheibe 5 (05.11.2026): EIN Stand je Business-Lead — die Leiste erscheint nur bei Business-Leads (ohne `ziel`).
   {
     titel: "Ein Lead, ein Stand — oben auf der Karte.",
+    // E-556 (08.12.2026): Vorher „der Termin bei Justin“ → nachher das Erstgespräch (die Leiste nennt, bei wem: leadStandAnsicht).
     text: "Bei einem Business-Lead steht oben auf der Anruf-Karte die Stand-Leiste: Anfrage (wann, woher), Mail von Justin, deine "
-      + "Anrufe, der Termin bei Justin — und darunter, was jetzt dran ist („Jetzt: anrufen — wartet seit 20 Min.“). Anfrage, Auftrag "
+      + "Anrufe, das Erstgespräch (Tag, Uhrzeit und bei wem) — und darunter, was jetzt dran ist („Jetzt: anrufen — wartet seit 20 Min.“). Anfrage, Auftrag "
       + "und Kalender ziehen mit: Trägst du ein Ergebnis ein oder bucht der Lead, schließt sich dein Auftrag von selbst; sagt er ab, "
       + "geht er wieder auf.",
     tipp: "Jeder neue Lead kommt als kurze Lead-Meldung an deine Firmenadresse, nie mehr an eine private. Reagiert nach 15 Minuten "
       + "(Dienstzeit) niemand, kommt eine Erinnerung; nach 60 Minuten erfährt es Justin, und die Vertretung bekommt den Rückruf.",
   },
   // E-476 Scheibe 3 (05.11.2026, Entscheidung 1A): das Erstgespräch mit einem Business-Lead führt Justin.
+  // E-556 (08.12.2026): Vorher „Das erste Gespräch … führt Justin“, „Justins freie Zeiten“, „Justin bekommt „Termin steht““ →
+  // nachher die Gesprächsperson (Chefbüro „Gespräche führt“, globalKalenderPerson). Der Knopf behält seinen Namen. Was danach
+  // passiert, steht im Code (globalTerminBuchen): Führt jemand aus dem Team, bekommt sie das Erstgespräch als Aufgabe mit Mail;
+  // „Termin steht“ geht nur an Justin, wenn er selbst führt.
   {
     ziel: ".fk-justin-knopf",
-    titel: "Interesse? Trag ihn direkt bei Justin ein.",
-    text: "Das erste Gespräch mit einem neuen Business-Lead führt Justin. Du rufst trotzdem sofort an — und wenn er "
-      + "Interesse hat, klickst du „Termin bei Justin eintragen“: Justins freie Zeiten erscheinen, du wählst mit dem Lead "
-      + "eine Zeit. Pflicht sind zwei, drei Sätze „Was er selbst erzählt hat“ (wer, was, wie groß, wie ernst) und deine "
-      + "Einschätzung heiß, warm oder kalt — Justin liest das vor dem Gespräch (das Feld ist mit deiner Anruf-Notiz vorbefüllt). "
-      + "Der Lead bekommt sofort die Bestätigung per Mail, dein Auftrag schließt sich von selbst, Justin bekommt „Termin steht“ — "
-      + "und dein Anruf „erreicht — Termin vereinbart“ ist automatisch mit eingetragen (kein zweiter Klick). Hat der Lead schon "
+    titel: "Interesse? Trag das Erstgespräch sofort ein.",
+    text: "Das Erstgespräch mit einem neuen Business-Lead führt die Gesprächsperson — wer das ist, stellt Justin im Chefbüro ein. "
+      + "Du rufst sofort an — und wenn er Interesse hat, klickst du „Termin bei Justin eintragen“: Der Knopf heißt noch so, bucht aber "
+      + "in die freien Zeiten der Gesprächsperson. Biete immer zwei Zeiten zwischen 9 und 12 Uhr an, die früheste zuerst, binnen "
+      + "24 Stunden. Pflicht sind zwei, drei Sätze „Was er selbst erzählt hat“ (wer, was, wie groß, wie ernst) und deine "
+      + "Einschätzung heiß, warm oder kalt — wer das Erstgespräch führt, liest das vorher (das Feld ist mit deiner Anruf-Notiz vorbefüllt). "
+      + "Der Lead bekommt sofort die Bestätigung per Mail, dein Auftrag schließt sich von selbst, und dein Anruf „erreicht — Termin "
+      + "vereinbart“ ist automatisch mit eingetragen (kein zweiter Klick). Die Gesprächsperson bekommt das Erstgespräch als Aufgabe "
+      + "mit Mail und hat es im Kalender; führt Justin selbst, bekommt er statt dessen „Termin steht“. Hat der Lead schon "
       + "selbst über seinen persönlichen Link gebucht, ist dein Auftrag ebenfalls zu — dann musst du nichts tun.",
     tipp: "Fehlt die Mail-Adresse, frag sie im Gespräch und trag sie im Feld ein — ohne Mail keine Bestätigung. Will er lieber "
       + "selbst wählen, kopier seinen persönlichen Terminlink (Name und Nummer sind dort schon eingetragen).",
@@ -1433,9 +1480,12 @@ export const RUNDGANG_FIRMEN: RundgangSchritt[] = [
   // E-476 Scheibe 4 (05.11.2026, Entscheidung 2A): dem Lead schreibt Justin — aus js@, mit seinem Terminlink.
   {
     titel: "Was der Lead schon von Justin bekommen hat.",
+    // E-556 (08.12.2026) mitgezogen: Seit 67bc04b3 (08.12.) gehen W und N1–N3 auch, wenn nicht Justin die Erstgespräche führt —
+    // aus js@ in Justins Stimme, mit dem Namen der Gesprächsperson (ohne brauchbaren Namen wartet die Willkommens-Mail).
     text: "Sobald Justin die Lead-Mails im Lead-Motor einschaltet, bekommt jeder neue Business-Lead zehn Minuten nach dem Formular "
       + "eine Mail von Justin aus js@ — mit seinem Vorhaben in einem Satz und seinem persönlichen Terminlink; darin steht auch, dass "
-      + "du anrufst. Sind sie aus, zeigt die Stand-Leiste „keine Mail von Justin“ — dann bist du sein erster Kontakt. Bucht er nicht "
+      + "du anrufst. Führt nicht Justin die Erstgespräche, nennt die Mail die Gesprächsperson — sie kommt trotzdem von Justin, in "
+      + "seiner Stimme. Sind sie aus, zeigt die Stand-Leiste „keine Mail von Justin“ — dann bist du sein erster Kontakt. Bucht er nicht "
       + "und antwortet nicht, folgen höchstens drei kurze Nachfass-Mails von Justin (die erste erst nach deinem angekündigten Anruf). "
       + "Im Verlauf siehst du jede davon. Sie hören von selbst auf, sobald er bucht, antwortet, „keine Mails\u201c schreibt — oder "
       + "sobald du ein Anruf-Ergebnis „erreicht\u201c oder „Nummer falsch\u201c einträgst. Antwortet er Justin, bekommst du EINEN "
@@ -1445,26 +1495,38 @@ export const RUNDGANG_FIRMEN: RundgangSchritt[] = [
       + "versucht, Sie anzurufen\u201c) — so passt alles zusammen.",
   },
   {
-    titel: "Interesse? Dann gibt es zwei Wege.",
     // E-476 Scheibe 4 mitgezogen: Business-Rahmen „FIAON Global“, Antworten an Justin; bei einem Business-Lead ohne Preisliste.
-    text: "Weg 1: „Info-Mail senden\u201c — die Firma bekommt sofort eine Mail als „FIAON Global\u201c mit deinem "
-      + "Namen (Antworten: beim Business-Lead an Justin, bei Kaltakquise an deine Firmenadresse), den Pflichthinweisen und — bei Kaltakquise — den vier Paketen und dem Link zum "
-      + "Auftrag. Ein Business-Lead, der sich selbst gemeldet hat, bekommt keine Preise (die bespricht Justin), sondern seinen "
-      + "Terminlink; hat er schon einen Termin, geht keine Info-Mail. „Auftragslink "
-      + "kopieren\u201c gibt dir denselben Link für WhatsApp: Dort wählt der Kunde das Paket, "
-      + "unterschreibt den Vertrag selbst und überweist auf Rechnung. Weg 2: „Abschluss am Telefon\u201c — "
-      + "ihr legt die Bestellung GEMEINSAM an, du wählst das Global-Paket (Einmalpreis aus dem Katalog), "
-      + "und die Zahlungsdaten gehen an seine E-Mail. Den Vertrag unterschreibt er danach selbst über den "
-      + "Auftragslink — am Telefon wird keine Zustimmung vermerkt. Der Zahlungseingang ist der Start.",
-    tipp: "Wer „schick mir was\u201c sagt, bekommt die Mail UND einen festen Rückruf-Termin. Wer zögert, unterschreibt selten von allein.",
+    // E-556 (08.12.2026): Vorher Weg 1 „Info-Mail … mit den vier Paketen und dem Link zum Auftrag“, „Auftragslink kopieren“ und
+    // Weg 2 „Abschluss am Telefon“ (Global-Paket, Einmalpreis) → nachher der Normalfall Erstgespräch, die neue Info-Mail
+    // (shared/fiaon-global-vertrieb.ts), „Honorarrechner-Link kopieren“ und „Angebot gemeinsam öffnen“ (Knopf-Namen aus Teil 2).
+    titel: "Interesse? Dann gibt es zwei Wege.",
+    text: "Weg 1 ist der Normalfall: das Erstgespräch mit „Termin bei Justin eintragen“ fest eintragen. Weg 2, wenn er es lieber schriftlich will: "
+      + "„Info-Mail senden“ — die Firma bekommt sofort eine Mail als „FIAON Global“ mit deinem Namen. Ein Business-Lead, der sich "
+      + "selbst gemeldet hat, bekommt keine Preisliste: Die Mail nennt, wer sein Erstgespräch führt, seinen Terminlink und — für "
+      + "Deutschland und die Schweiz — den Honorarrechner; Antworten gehen an Justin. Hat er schon einen Termin, geht keine Info-Mail. "
+      + "Bei Kaltakquise nennt die Mail, wie wir arbeiten, das Honorar (für Österreich und bei unbekanntem Land ohne Betrag) und den "
+      + "Weg zum Angebot; Antworten gehen an deine Firmenadresse. Das Land liest die Mail aus Vorwahl und Mail-Endung. "
+      + "„Honorarrechner-Link kopieren“ gibt dir den Link für WhatsApp: Dort wählt der Kunde seinen Rahmen, sieht sein Honorar und "
+      + "fordert sein Angebot an — nur für Kunden aus Deutschland und der Schweiz mit Kapital. „Angebot gemeinsam öffnen“ zeigt die "
+      + "Sätze, mit denen ihr den Kunden am Telefon durch den Honorarrechner führt — nur Deutschland und Schweiz, mit Kapital, "
+      + "unter 1 Mio. US-$. Alle anderen (Österreich, andere Länder, ab 1 Mio. US-$, bestehende LLC, ohne Kapital) bekommen ihr "
+      + "Angebot persönlich von Justin. Unterschreibt der Kunde im Angebot, steht er auf „eingereicht“: Das ist noch kein Vertrag "
+      + "und keine Rechnung. Erst Justins Auftragsbestätigung macht den Vertrag.",
+    tipp: "Wer „schick mir was“ sagt, bekommt die Mail UND einen festen Termin fürs Erstgespräch. Wer zögert, unterschreibt selten von allein.",
   },
   {
+    // E-556 (08.12.2026): Vorher „Über Konto, Karte und Rahmen entscheidet allein das Institut; die Dollar-Zahl am Paket …;
+    // Steuer- und Rechtsfragen beantworten Steuerberater und Anwälte“ → nachher die Wortwand E-510 und die Länderregeln aus
+    // dem Team-Leitfaden (Abschnitt 9), jeweils mit dem besseren Satz — die Sätze kommen aus shared/fiaon-global-saetze.ts.
     titel: "Was du NIE versprichst.",
-    text: "Keine Karte, kein Konto, keinen Rahmen oder Dollarbetrag, keinen Zinssatz, keine Frist, "
-      + "keine Steuerersparnis, kein Darlehen — und du nennst keine Bank als Zusage. Über Konto, Karte "
-      + "und Rahmen entscheidet allein das Institut; die Dollar-Zahl am Paket ist der Kapitalrahmen des "
-      + "Kunden, kein Ergebnis. Steuer- und Rechtsfragen beantworten Steuerberater und Anwälte auf "
-      + "eigenes Mandat — nicht du. Unsere Karte ist die Seriosität: Wir sagen zu, was wir selbst liefern.",
+    text: "Keine Karte, kein Konto, keinen Rahmen oder Dollarbetrag als Ergebnis, keinen Zinssatz und keine Prozentzahl, keine Frist, "
+      + "keine Steuerersparnis, kein Darlehen, kein Limit — und du nennst keine Bank und keine Karte beim Namen. Für Konto, Karte und "
+      + `Finanzierung sagst du: „${GL_ANTRAG}“ Den Kapitalrahmen wählt der Kunde selbst — als Ziel, nicht als Ergebnis. `
+      + `Zu Steuern sagst du: „${GL_STEUER}“ Jede weitere Steuer- oder Rechtsfrage notierst du und gibst sie an Justin. `
+      + `Österreich: nie Finanzierung, Auszahlung, Konto, Karte oder Beträge — nur „${GL_AT}“ `
+      + `Schweiz: Konto und Karte nie zusagen — „${GL_CH}“ Dazu diese Wörter nie: „bis zu“ (den Betrag aus dem Angebot), `
+      + `„Festpreis“ und „Einmalpreis“ („${GL_ENDPREIS}“), „Pakete“, „garantiert“ (nur der Geld-zurück-Satz mit seiner Frist), `
+      + `„Beratung“ („Erstgespräch“), „kostenlos“ („kostenfrei“), „Express“ („Fast-Track“) und „Team vor Ort“ („${GL_EINREICHUNG}“).`,
     tipp: "Der Leitfaden über der Liste hat für jeden Einwand eine Antwort — einmal am Tag durchlesen, bis er sitzt.",
   },
 ];
@@ -1573,10 +1635,14 @@ export const RUNDGANG_BEWERBUNGEN: RundgangSchritt[] = [
 export const RUNDGANG_GLOBAL_AUFTRAEGE: RundgangSchritt[] = [
   {
     titel: "Hier liegen die Aufträge der Unternehmen.",
-    text: "FIAON Global ist der Aufbau einer US-Unternehmensstruktur — vier Pakete, 2.499 bis 35.999 €, einmalig. Ein Unternehmen "
-      + "liest den Auftrag auf fiaon.com/business/start, unterschreibt auf dem Pad und bekommt Vertrag und Rechnung als PDF. "
-      + "Bezahlt wird per Überweisung. Mit dem Zahlungseingang startet der Auftrag von selbst. Daneben gibt es Individual- und "
-      + "Firmenangebote mit eigenem Preis und eigenem Vertrag — sie stehen im Reiter „Individualangebote“. Kooperationen mit "
+    // E-556 (08.12.2026): Vorher „vier Pakete, 2.499 bis 35.999 €, einmalig“ (getippte Preise, altes Angebot) → nachher das eine
+    // Produkt (E-509/E-510): Neue Aufträge entstehen aus einem angenommenen Angebot; der Reiter „Aufträge“ zeigt alte und neue.
+    text: `FIAON Global verkauft seit dem 13.11.2026 ein Produkt: „${GL_PRODUKT}“. Neue Aufträge entstehen aus einem angenommenen `
+      + "Angebot — der Kunde fordert es im Honorarrechner auf " + GL_HONORARRECHNER + " an oder bekommt es persönlich; die Angebote "
+      + "stehen im Reiter „Individualangebote“, dort wird auch angenommen. Im Reiter „Aufträge“ steht jede Akte an einer Stelle — "
+      + "auch die älteren Aufträge aus der Paket-Zeit, die direkt auf /business/start unterschrieben wurden. "
+      + "Bezahlt wird per Überweisung. Mit dem Zahlungseingang startet der Auftrag von selbst. Daneben gibt es "
+      + "Firmenangebote mit eigenem Preis und eigenem Vertrag — auch sie stehen im Reiter „Individualangebote“. Kooperationen mit "
       + "Partnern (Kontakte, Empfehlungen, Provision, Gutschriften) stehen im Reiter „Geschäftspartner“. Ist jemand beides, "
       + "steht am Eintrag „Auch Kunde“ bzw. „Auch Geschäftspartner“.",
     tipp: "Geld wird hier nicht gebucht. Der Zahlungseingang läuft über „Zahlungen verbuchen“ wie bei jedem Kunden.",
@@ -1659,7 +1725,10 @@ export const RUNDGANG_GLOBAL_AUFTRAEGE: RundgangSchritt[] = [
   {
     ziel: ".cg-knopf-stichtag",
     titel: "Der Stichtag — an ihm hängt die Geld-zurück-Zusage.",
-    text: "Ziffer 6 des Auftrags: Stehen Gesellschaft und EIN nicht zum vereinbarten Stichtag, erstatten wir den Paketpreis. Der Tag wird "
+    // E-556 (08.12.2026): Vorher ohne Hinweis, dass es den Stichtag nur bei Aufträgen aus der Paket-Zeit gibt → nachher gesagt
+    // (Aufträge aus einem Angebot haben Teile und Frist im Reiter „Individualangebote“).
+    text: "Nur bei Aufträgen aus der Paket-Zeit — Aufträge aus einem Angebot haben statt dessen Teile und Frist im Reiter "
+      + "„Individualangebote“. Ziffer 6 dieser Aufträge: Stehen Gesellschaft und EIN nicht zum vereinbarten Stichtag, erstatten wir den Paketpreis. Der Tag wird "
       + "im Startgespräch gemeinsam festgelegt und HIER eingetragen. Mit dem Haken bekommt der Kunde ihn sofort per Mail — der Auftrag "
       + "sagt diese Mitteilung in Textform zu.",
     tipp: "Trage nur ein, was mit dem Kunden besprochen ist. Der Stichtag ist ein Vertragsdatum, keine Planungsgröße.",
@@ -1675,15 +1744,19 @@ export const RUNDGANG_GLOBAL_AUFTRAEGE: RundgangSchritt[] = [
     ziel: ".cg-links",
     titel: "Vertrag und Rechnung — dieselben Dateien, die der Kunde hat.",
     text: "Der Vertrag trägt Unterschrift, Zeitpunkt, IP-Adresse und einen Hash über den Text. Die Rechnung nennt die Firma mit "
+      // E-556 (08.12.2026): Vorher „— dann den Kunden dort unterschreiben lassen“ → nachher der heutige Weg (über ein Angebot):
+      // /business/start ist seit dem einen Produkt der Honorarrechner, dort unterschreibt niemand mehr einen Paket-Auftrag.
       + "Anschrift und USt-IdNr. und „einmalig“. Steht in einer Zeile „Kein unterschriebener Auftrag“, wurde die Bestellung nicht "
-      + "über /business/start angelegt — dann den Kunden dort unterschreiben lassen.",
+      + "über /business/start angelegt — einen unterschriebenen Auftrag bekommt der Kunde heute nur über ein Angebot (Honorarrechner "
+      + "oder persönlich).",
   },
   {
     // 19.09.2026 (E-196) mitgezogen — ohne `ziel`: Die Zeile steht nur bei Aufträgen mit Jahresbetreuung.
     titel: "„Jahresbetreuung gebucht (ab Jahr 2)“ unter dem Paket.",
     text: "Die Jahresbetreuung kreuzt der Kunde im Auftrag an: Ab dem zweiten Jahr nach der Gründung übernimmt FIAON Registered Agent, "
       + "US-Adresse, Telefonnummer, US-Meldung und Jahresmeldung beim Bundesstaat samt Staatsgebühr — zum Preis in der Zeile, alle "
-      + "Gebühren inklusive. Heute berechnet ist nur der Paketpreis; die Rechnung nennt die Jahresbetreuung als Hinweis. Sie verlängert "
+      // E-556 (08.12.2026): Vorher „Heute berechnet ist nur der Paketpreis“ → nachher ohne Paket (gilt für alte und neue Aufträge).
+      + "Gebühren inklusive. Mit dem Auftrag ist die Jahresbetreuung noch nicht berechnet; die Rechnung nennt sie als Hinweis. Sie verlängert "
       + "sich nicht von selbst: Rund einen Monat vor dem ersten Jahrestag bekommt die zuständige Person die Aufgabe, die Rechnung fürs "
       + "zweite Jahr zu stellen — mit deren Zahlung beginnt das Betreuungsjahr.",
   },
@@ -1771,8 +1844,9 @@ export const RUNDGANG_GLOBAL_AUFTRAEGE: RundgangSchritt[] = [
   // E-399/E-401 (19.10.2026) — ohne `ziel`: Der Block steht nur, wenn es ein Kapital-Angebot gibt.
   {
     titel: "Kapital-Angebote: zwei Knöpfe für die späteren Rechnungen.",
+    // E-556 (08.12.2026): Vorher „Teil 1 (Festpreis)“ → nachher der Name des Teils im Kapital-Angebot (Gründungskosten, E-407).
     text: "Ein Kapital-Angebot (Ref FIAON-IA-C…, „Kapital-Angebot“ neben der Ref) legt nur das Import-Skript an. Mit der Annahme entsteht "
-      + "Teil 1 (Festpreis) mit Rechnung. Später zwei Knöpfe: „Bürgschaft zugesagt“ — sobald die Bürgin die Bürgschaft dem Institut "
+      + "Teil 1 (Gründungskosten) mit Rechnung. Später zwei Knöpfe: „Bürgschaft zugesagt“ — sobald die Bürgin die Bürgschaft dem Institut "
       + "zugesagt hat, erst nach Zahlung von Teil 1 — stellt Teil 2, die Bürgschaftsgebühr. „Finanzierung ausgezahlt“ stellt Teil 3, die "
       + "Vergütung bei Auszahlung. Je Knopf: Datum, Beleg freiwillig (intern), dann „Rechnung stellen“. Ein zweiter Klick legt nichts "
       + "doppelt an; hing ein Schritt, macht er dort weiter.",
@@ -1929,25 +2003,33 @@ export const RUNDGANG_CHEF_GLOBAL_KUNDEN: RundgangSchritt[] = [
     tipp: "Steht dort „Keine Akte zugeordnet“, hängt das Gespräch an keiner Person im System — dann über die Suche oben gehen.",
   },
   // E-476 Scheibe 3 (05.11.2026, Entscheidung 1A): die Erstgespräche mit Business-Leads führt Justin.
+  // E-556 (08.12.2026): Vorher „Lead-Gespräche führt Justin — ohne Aufgaben“ → nachher die Einstellung „Gespräche führt“
+  // (globalKalenderPerson): Führt jemand aus dem Team, bekommt sie je Gespräch eine Aufgabe mit Mail (globalTerminBuchen);
+  // nur wenn Justin selbst führt, kommen „Termin steht“ und die Anruf-Karte. Keine Mitarbeiter-Namen im öffentlichen Repo.
   {
     ziel: "[data-cgn='gespraeche']",
-    titel: "Lead-Gespräche führt Justin — ohne Aufgaben.",
-    text: "Neue Business-Leads buchen in Justins Zeiten (über den Kalender auf fiaon.com, ihren persönlichen Link, /justin oder Daniels "
-      + "Cockpit-Knopf). Justin bekommt keine Aufgabe, sondern zwei Mails im Faden des Leads: „Termin steht“ sofort und 60 Minuten vorher "
-      + "die Anruf-Karte mit Nummer, Antworten, Check, dem, was der Lead selbst erzählt hat, Einstieg, drei Fragen und Paket-Idee. "
-      + "Das Ergebnis trägst du hier ein. Fehlt es am nächsten Werktag um 9 Uhr, fragt die zuständige Person (heute Daniel) bei Justin nach. "
-      + "Kein ARAS-Anruf für Leads — die Erinnerungen an den Lead kommen per Mail.",
+    titel: "Lead-Gespräche führt, wer bei „Gespräche führt“ steht.",
+    text: "Neue Business-Leads buchen in die freien Zeiten der Gesprächsperson (über den Kalender auf fiaon.com, ihren persönlichen Link "
+      + "oder den Cockpit-Knopf „Termin bei Justin eintragen“, der noch so heißt). Führt jemand aus dem Team, bekommt sie je Gespräch eine "
+      + "Aufgabe mit Mail — mit Nummer und dem, was der Lead selbst erzählt hat; das Dossier zum Lead geht trotzdem an dich. Führst du "
+      + "selbst, bekommst du keine Aufgabe, sondern zwei Mails im Faden des Leads: „Termin steht“ sofort und 60 Minuten vorher die "
+      + "Anruf-Karte mit Nummer, Antworten, Check, dem, was der Lead selbst erzählt hat, Einstieg und drei Fragen. "
+      + "Das Ergebnis trägt ein, wer das Gespräch geführt hat — hier oder im Kalender. Die Gesprächsperson bekommt dazu eine halbe "
+      + "Stunde nach dem Gespräch die Aufgabe „Ergebnis fehlt“; bei deinen eigenen Lead-Gesprächen fragt am nächsten Werktag um 9 Uhr "
+      + "die zuständige Person bei dir nach. Kein ARAS-Anruf für Leads — die Erinnerungen an den Lead kommen per Mail.",
     tipp: "Wer die Gespräche führt und wie viele es am Tag sein dürfen (Lead-Gespräche und gesamt), steht unter Rückholung › FIAON Global. "
       // E-476 Scheibe 5 (05.11.2026, Entscheidung 3A) mitgezogen: die Adresse für Daniels Lead-Meldungen und die Übersicht.
-      + "Dort steht auch „Lead-Meldungen an“: Daniels Meldungen zu jedem Lead (und die Erinnerung, wenn ein Lead wartet) gehen an diese "
+      // E-556 (08.12.2026): Vorher „Daniels Meldungen“ → nachher ohne Mitarbeiter-Namen (öffentliches Repo, Bauplan Regel 4).
+      + "Dort steht auch „Lead-Meldungen an“: Die Meldungen zu jedem Lead (und die Erinnerung, wenn ein Lead wartet) gehen an diese "
       + "Firmenadresse — nie an eine private. Um 18:30 bekommst du die Übersicht des Tages.",
   },
   {
     ziel: ".cgn-filter",
     titel: "„Braucht uns“ zeigt nur, wo wir dran sind.",
+    // E-556 (08.12.2026): Vorher „… beantragt und eine Behörde bzw. ein Institut entscheidet“ → nachher ohne Institut-Satz.
     text: "Braucht uns: Neues vom Kunden, eine Frist in den nächsten 14 Tagen, niemand führt die Akte oder der Fahrplan läuft weiter. "
-      + "Wartet: Die Zahlung ist offen, eine Unterschrift liegt beim Kunden, oder die nächste Station ist beantragt und eine Behörde bzw. "
-      + "ein Institut entscheidet. Alle: jede Akte. "
+      + "Wartet: Die Zahlung ist offen, eine Unterschrift liegt beim Kunden, oder die nächste Station ist beantragt und wir warten auf "
+      + "die Antwort einer Behörde oder eines Instituts. Alle: jede Akte. "
       + "Der blaue Punkt mit Schein heißt: Der Kunde hat etwas hochgeladen oder geschrieben.",
     tipp: "Morgens „Braucht uns“ von oben nach unten abarbeiten — dann ist der Tag sauber.",
   },
@@ -2002,9 +2084,12 @@ export const RUNDGANG_CHEF_GLOBAL_KUNDEN: RundgangSchritt[] = [
 export const RUNDGANG_GLOBAL: RundgangSchritt[] = [
   {
     titel: "Hier lieferst du, was FIAON Global verspricht.",
-    text: "Ein Unternehmen hat auf fiaon.com/business/start unterschrieben und überweist einmalig. Dafür sagen die Pakete einen "
-      + "eigenen Dokumentenraum, einen Pflichtenkalender, einen festen Ansprechpartner und den monatlichen Durchgang zu. Der Kunde "
-      + "sieht das alles auf seiner Seite „Mein Auftrag“ — und du pflegst es hier. Diesen Raum sieht nur, wer für einen "
+    // E-556 (08.12.2026): Vorher „unterschrieben und überweist einmalig. Dafür sagen die Pakete … zu“ → nachher das eine Produkt:
+    // Aufträge entstehen aus einem angenommenen Angebot (Honorarrechner oder persönlich); ältere stammen aus der Paket-Zeit.
+    text: "Jeder neue Auftrag hier kommt aus einem angenommenen Angebot — aus dem Honorarrechner auf " + GL_HONORARRECHNER + " oder "
+      + "persönlich von Justin. Ältere Aufträge stammen noch aus der Paket-Zeit. Der Kunde bekommt die Gründung und die aktive "
+      + "Betreuung im ersten Jahr: seinen Dokumentenraum, einen Pflichtenkalender und einen festen Ansprechpartner. Er sieht das "
+      + "alles auf seiner Seite „Mein Auftrag“ — und du pflegst es hier. Diesen Raum sieht nur, wer für einen "
       + "Global-Auftrag zuständig ist, und die Vertriebsleitung.",
     tipp: "Geld wird hier nicht gebucht. Der Zahlungseingang läuft über den einen Weg des Hauses — mit ihm startet der Auftrag von selbst.",
   },
@@ -2019,8 +2104,11 @@ export const RUNDGANG_GLOBAL: RundgangSchritt[] = [
   {
     ziel: ".gl-leiste",
     titel: "Filter und Suche.",
+    // E-556 (08.12.2026): Vorher „Firma, Ort, Referenz, Paket und den Text des nächsten Schritts“ → nachher genau die Felder aus
+    // filtere() in global-logik.ts (dazu die zuständige Person); die Spalte heißt auf der Seite weiter „Paket“.
     text: "„Laufend“ zeigt alles, was Arbeit braucht; Abgeschlossenes und Storniertes blendet es aus. Die Suche findet Firma, Ort, "
-      + "Referenz, Paket und den Text des nächsten Schritts.",
+      + "Referenz, den Eintrag in der Spalte „Paket“ (bei Aufträgen aus einem Angebot „Individualangebot“), die zuständige Person "
+      + "und den Text des nächsten Schritts.",
   },
   {
     ziel: ".gl-tafel",
@@ -2028,15 +2116,20 @@ export const RUNDGANG_GLOBAL: RundgangSchritt[] = [
     text: "Ganz oben steht, wer bezahlt hat und noch nicht gestartet ist. Danach geht es nach der nächsten Frist, dann nach dem "
       + "Alter des Auftrags. Je Zeile: Stand, Etappe als vier Striche, Stichtag, nächster Schritt des Kunden, fehlende Unterlagen "
       + "und die nächste Frist. Ein Klick — oder Enter — öffnet die Akte.",
-    tipp: "Steht beim Stichtag „fehlt“, ist der Auftrag gestartet, aber der Tag aus dem Startgespräch noch nicht eingetragen. An ihm hängt die Geld-zurück-Zusage.",
+    // E-556 (08.12.2026): Den Stichtag gibt es nur bei Aufträgen aus der Paket-Zeit (global-akte.tsx: ohne Angebot) — die Spalte zeigt
+    // „fehlt“ aber bei jedem gestarteten Auftrag ohne Datum, also auch bei Aufträgen aus einem Angebot.
+    tipp: "Den Stichtag gibt es nur bei Aufträgen aus der Paket-Zeit: Steht dort „fehlt“, ist der Auftrag gestartet, aber der Tag aus dem "
+      + "Startgespräch noch nicht eingetragen — an ihm hängt dort die Geld-zurück-Zusage. Bei einem Auftrag aus einem Angebot steht auch "
+      + "„fehlt“; dort gilt die Frist aus dem Angebot (in der Akte), einzutragen ist nichts.",
   },
   {
     // 19.09.2026 (E-196) mitgezogen — ohne `ziel`: Die Marke steht nur an Aufträgen mit Jahresbetreuung.
     titel: "Grüne Marke „Jahresbetreuung gebucht (ab Jahr 2)“.",
+    // E-556 (08.12.2026): Vorher „Heute bezahlt er nur den Paketpreis“ → nachher ohne Paket (gilt für alte und neue Aufträge).
     text: "Der Kunde hat im Auftrag die Jahresbetreuung angekreuzt: Ab dem zweiten Jahr übernimmt FIAON Registered Agent, US-Adresse, "
-      + "Telefonnummer, US-Meldung und Jahresmeldung beim Bundesstaat samt Staatsgebühr — alle Gebühren inklusive. Heute bezahlt er nur "
-      + "den Paketpreis. Rund einen Monat vor dem ersten Jahrestag der Gründung bekommst du die Aufgabe, die Rechnung fürs zweite Jahr "
-      + "zu stellen; sie verlängert sich nicht von selbst.",
+      + "Telefonnummer, US-Meldung und Jahresmeldung beim Bundesstaat samt Staatsgebühr — alle Gebühren inklusive. Mit dem Auftrag "
+      + "bezahlt er die Jahresbetreuung noch nicht. Rund einen Monat vor dem ersten Jahrestag der Gründung bekommst du die Aufgabe, die "
+      + "Rechnung fürs zweite Jahr zu stellen; sie verlängert sich nicht von selbst.",
     tipp: "Ohne Marke hat der Kunde sie nicht gebucht. Schreibt er, dass er sie dazunehmen möchte, gib es an die Leitung.",
   },
   {
@@ -2126,8 +2219,10 @@ export const RUNDGANG_GLOBAL_AKTE: RundgangSchritt[] = [
       + "Die Nummer gilt dann auch für die Anruf-Erkennung.",
   },
   // E-520 (17.11.2026): der Reiter „Gründung bestellen“ — Auftrag vom Zahlungstag, Anleitung mit Kopieren-Knöpfen, Beleg.
+  // E-556 (08.12.2026): Vorher ziel „#gl-reiter-gruendung“ → nachher derselbe Knopf über data-reiter (wie die anderen Reiter-Schritte;
+  // pruef-global-office.ts kennt nur diese Form und meldete den Schritt rot).
   {
-    ziel: "#gl-reiter-gruendung",
+    ziel: '[data-reiter="gruendung"]',
     titel: "Gründung bestellen: jedes Feld steht hier — mit Kopieren-Knopf.",
     text: "Ist eine Gründung bezahlt, bekommst du am selben Tag den Auftrag „Gründung bestellen“ (auch per Mail). Er führt genau auf diesen "
       + "Reiter. Hier steht Schritt für Schritt, was du beim Registered Agent anklickst und einträgst. Den Wert kopierst du mit einem Klick.",
@@ -2137,10 +2232,15 @@ export const RUNDGANG_GLOBAL_AKTE: RundgangSchritt[] = [
   {
     ziel: ".gl-etappen",
     titel: "Vier Etappen — ein Klick setzt sie.",
-    text: "Gründung und Dokumente, die erste Firmenkarte, die Kartenleiter, das Bankdarlehen. Ein Klick auf eine Etappe öffnet den "
-      + "Dialog: Text für den Kunden (vorbelegt, änderbar) und der Haken „Kunden benachrichtigen“. Nicht jedes Paket reicht bis "
-      + "Etappe 4 — was nicht dazugehört, ist blass und mit „nicht im Paket“ beschriftet.",
-    tipp: "Der Text sagt, was FIAON gerade TUT. Keine Frist, keine Zusage — über Konto, Karte, Rahmen und Darlehen entscheidet das Institut.",
+    // E-556 (08.12.2026): Vorher die vier Paket-Etappen als heutiges Angebot und „… entscheidet das Institut“ → nachher ehrlich:
+    // Die Leiste steht in JEDER Akte (global-akte.tsx, EtappenAbschnitt ohne Bedingung), ihre Titel stammen aus der Paket-Zeit;
+    // „nicht im Paket“ gibt es nur bei alten Paket-Aufträgen (etappenImPaket). Tipp nach dem Bauplan, Satz aus S2 — nur „keine
+    // Zusage“ → „kein Versprechen“ (Regel 2; radarBankVorbehalt meldet „keine Zusage“ als Bank-Satz).
+    text: "Die Etappen-Leiste steht in jeder Akte. Ihre vier Etappen stammen aus der Paket-Zeit — sie passen nicht genau zu den sechs "
+      + "Schritten des einen Produkts, der Kunde sieht sie aber auf seiner Seite. Setz deshalb nur, was wirklich geschehen ist. Ein Klick "
+      + "auf eine Etappe öffnet den Dialog: Text für den Kunden (vorbelegt, änderbar) und der Haken „Kunden benachrichtigen“. Bei alten "
+      + "Paket-Aufträgen ist, was nicht zum Paket gehörte, blass und mit „nicht im Paket“ beschriftet.",
+    tipp: `Der Text sagt, was FIAON gerade tut: keine Frist, kein Versprechen. Für Konto, Karte und Finanzierung: „${GL_ANTRAG}“`,
   },
   {
     ziel: ".gl-ab-schritt",
@@ -2151,9 +2251,13 @@ export const RUNDGANG_GLOBAL_AKTE: RundgangSchritt[] = [
   {
     ziel: ".gl-ab-stichtag",
     titel: "Der Stichtag ist ein Vertragsdatum.",
-    text: "Im Startgespräch vereinbart ihr, bis wann Gesellschaft und EIN stehen. An diesem Tag hängt die Geld-zurück-Zusage aus "
-      + "Ziffer 6 des Auftrags. Mit dem Haken bekommt der Kunde den Tag sofort per E-Mail — der Auftrag sagt ihm diese Mitteilung zu.",
-    tipp: "Trag nur ein, was besprochen ist. Die Zusage gilt für Gesellschaft und EIN — nie für eine Entscheidung einer Bank.",
+    // E-556 (08.12.2026): Vorher ohne Hinweis, wo der Block steht, und „nie für eine Entscheidung einer Bank“ → nachher nur, was die
+    // Seite zeigt: StichtagAbschnitt steht nur ohne Angebot (Paket-Zeit), erst nach dem Zahlungseingang ist er eintragbar.
+    text: "Den Block „Stichtag für Gesellschaft und EIN“ gibt es nur bei Aufträgen aus der Paket-Zeit; kommt der Auftrag aus einem "
+      + "Angebot, steht an dieser Stelle der Block „Individualangebot“. Den Stichtag vereinbart ihr im Startgespräch, also nach dem "
+      + "Zahlungseingang — vorher ist er nicht eintragbar. An diesem Tag hängt die Geld-zurück-Zusage aus Ziffer 6 dieser Aufträge. "
+      + "Mit dem Haken bekommt der Kunde den Tag sofort per E-Mail — der Auftrag sagt ihm diese Mitteilung zu.",
+    tipp: "Trag nur ein, was besprochen ist. Der Stichtag gilt nur für das, was FIAON selbst liefert: Gesellschaft und EIN.",
   },
   {
     // 22.10.2026 (Stationen-Editor): derselbe Editor wie im Chefbüro.
@@ -2188,8 +2292,10 @@ export const RUNDGANG_GLOBAL_AKTE: RundgangSchritt[] = [
     titel: "Karten und Kreditrahmen: je Eintrag eine Zeile.",
     text: "In den Karten-Stationen legst du mit „+ Karte“ jede Karte an: Produkt und Institut (beides intern), Firma oder privat, "
       + "Status (beantragt, genehmigt, aktiv …), Limit wenn bekannt, Daten. Der Kunde liest nur „Firmenkarte · Genehmigt · 14.10.2026“ — "
-      + "nie einen Banknamen (das gilt für Karten — seine eigene Bankverbindung steht an der Station „Konto“), und einen Betrag erst ab „Genehmigt“. Unter dem Kreditrahmen steht für ihn: Über Kreditrahmen und Darlehen "
-      + "entscheidet allein das Institut.",
+      // E-556 (08.12.2026): Vorher „Unter dem Kreditrahmen steht für ihn: Über Kreditrahmen und Darlehen entscheidet allein das
+      // Institut.“ → nachher ohne Institut-Satz; der Hinweis steht im Editor für das Team (GlobalStationen), nicht beim Kunden.
+      + "nie einen Banknamen (das gilt für Karten — seine eigene Bankverbindung steht an der Station „Konto“), und einen Betrag erst ab „Genehmigt“. "
+      + "Daran erinnert dich auch der Hinweis unter „Kreditrahmen und Darlehen“.",
     tipp: "Zum Schreiben der Bank, zur EIN-Bestätigung oder zum ITIN-Bescheid lädst du die Datei direkt an der Station hoch — sie liegt "
       + "dann im Tresor des Kunden (ohne Mail).",
   },
@@ -2205,8 +2311,10 @@ export const RUNDGANG_GLOBAL_AKTE: RundgangSchritt[] = [
     titel: "Gesellschaft eintragen — der Pflichtenkalender füllt sich von selbst.",
     text: "Sobald Name, Form, Bundesstaat und Gründungsdatum gespeichert sind, setzt der Server die Regel-Fristen in den Kalender — "
       + "die wiederkehrenden US-Meldungen und Staatsgebühren, die zu dieser Gesellschaft gehören. Du hakst ab, was erledigt ist, und "
-      + "legst eigene Fristen dazu — zum Beispiel den monatlichen Durchgang, den die Pakete ab Global Banking zusagen.",
-    tipp: "Ob eine Frist für diesen Kunden gilt, bestätigt sein Steuerberater bzw. US-CPA auf eigenes Mandat. Du erinnerst — du berätst nicht.",
+      // E-556 (08.12.2026): Vorher „den monatlichen Durchgang, den die Pakete ab Global Banking zusagen“ und „bestätigt sein
+      // Steuerberater bzw. US-CPA auf eigenes Mandat“ → nachher ohne Paket; Steuerfragen gehen an Justin (Bauplan Regel 2).
+      + "legst eigene Fristen dazu — zum Beispiel ein Gespräch, das du mit dem Kunden vereinbart hast.",
+    tipp: "Ob eine Frist für diesen Kunden gilt, ist eine Steuerfrage: Notier sie und gib sie an Justin. Du erinnerst an Fristen — Steuerfragen beantwortest du nicht.",
   },
   {
     ziel: '[data-reiter="dokumente"]',
@@ -2237,7 +2345,8 @@ export const RUNDGANG_GLOBAL_AKTE: RundgangSchritt[] = [
     titel: "Der Verlauf ist das Gedächtnis — mit zwei Farben.",
     text: "Grün markiert ist, was der Kunde sieht; grau bleibt intern. Eine Notiz ist zuerst intern. Erst mit dem Haken „für den "
       + "Kunden sichtbar“ landet sie in seinem Verlauf — dann in Sie-Form und ohne Zusage.",
-    tipp: "Halt den monatlichen Durchgang hier fest: intern, was besprochen wurde — sichtbar, was als Nächstes passiert.",
+    // E-556 (08.12.2026): Vorher „Halt den monatlichen Durchgang hier fest“ (Paket-Zusage) → nachher jedes Gespräch mit dem Kunden.
+    tipp: "Halt jedes Gespräch mit dem Kunden hier fest: intern, was besprochen wurde — sichtbar, was als Nächstes passiert.",
   },
   {
     // 19.09.2026 (E-196) mitgezogen — ohne `ziel`: Marke und Zeile stehen nur bei gebuchter Jahresbetreuung.
@@ -2251,26 +2360,33 @@ export const RUNDGANG_GLOBAL_AKTE: RundgangSchritt[] = [
   {
     ziel: ".gl-nicht",
     titel: "Was du dem Kunden NICHT zusagst.",
+    // E-556 (08.12.2026): Vorher „Steuer- und Rechtsfragen beantworten Steuerberater und Anwälte auf eigenes Mandat“ → nachher
+    // S10 und der Weg zu Justin (Partner-Fachleute erst, wenn Justin sie bestätigt); Satz für Konto/Karte aus S2.
     text: "Keine Karte, kein Konto, kein Rahmen, kein Zinssatz, keine Frist, keine Steuerersparnis, kein Darlehen — und keine "
-      + "Banknamen als Versprechen. Steuer- und Rechtsfragen beantworten Steuerberater und Anwälte auf eigenes Mandat. Der Kasten "
-      + "hält die Sätze bereit, mit denen du das dem Kunden freundlich sagst.",
+      + `Banknamen als Versprechen. Für Konto, Karte und Finanzierung sagst du: „${GL_ANTRAG}“ Zu Steuern: „${GL_STEUER}“ `
+      + "Jede weitere Steuer- oder Rechtsfrage notierst du und gibst sie an Justin. Der Kasten hält die Sätze bereit, mit denen "
+      + "du das dem Kunden freundlich sagst, dazu die Pflichthinweise aus dem Auftrag.",
   },
   {
     ziel: ".gl-karte-abschluss",
-    titel: "Abschließen, wenn alles aus dem Paket geliefert ist.",
+    // E-556 (08.12.2026): Vorher „wenn alles aus dem Paket geliefert ist“ → nachher ohne Paket (gilt für alte und neue Aufträge).
+    titel: "Abschließen, wenn alles geliefert ist.",
     text: "„Auftrag abschließen“ setzt den Stand auf abgeschlossen und die Etappe auf 5. Der Kunde liest deinen Abschlusstext in "
       + "seinem Verlauf; Dokumente und Pflichtenkalender bleiben für ihn sichtbar.",
   },
   {
     // 01.10.2026 (E-268) — ohne `ziel`: Der Block steht nur bei Aufträgen aus einem Individualangebot.
-    titel: "Auftrag aus einem Individualangebot: Teile und Frist statt Stichtag.",
-    text: "Kommt der Auftrag aus einem persönlichen Angebot, steht im Reiter „Stand“ statt des Stichtags der Block „Individualangebot“: "
-      + "Teil 1 „Gründung“ (sofort fällig), Teil 2 „Kapital-Begleitung“ (erst beim Meilenstein) und das Fristende. Bis dahin "
-      + "garantiert FIAON der Gesellschaft den Kreditrahmen und die Karten aus dem Angebot; sonst erstattet FIAON alles, was der Kunde "
-      + "gezahlt hat. Ist das erste Kapital ausgezahlt oder die erste Karte freigeschaltet, sag es der Leitung — sie trägt den Meilenstein "
-      + "ein, dann geht die Rechnung über Teil 2 raus. Sind Kreditrahmen und Karten vollständig da, ebenfalls der Leitung Bescheid geben. "
+    // E-556 (08.12.2026): Vorher nur das Individualangebot von 10/2026 („garantiert FIAON der Gesellschaft den Kreditrahmen und
+    // die Karten“) → nachher jeder Auftrag aus einem angenommenen Angebot (auch Honorarrechner, global_individuell): Teile und
+    // Frist so, wie der Vertrag des Kunden sie nennt (der Block ist je Vertragsfassung verschieden, angebotSichtZurAkte).
+    titel: "Auftrag aus einem Angebot: Teile und Frist statt Stichtag.",
+    text: "Kommt der Auftrag aus einem angenommenen Angebot — aus dem Honorarrechner oder persönlich von Justin, heute der Normalfall —, "
+      + "steht im Reiter „Stand“ statt des Stichtags der Block „Individualangebot“: die Teile mit Betrag, Stand und Rechnungsnummer und "
+      + "darunter die Frist, so wie sie im Vertrag dieses Kunden steht. Ist das erste Kapital ausgezahlt oder die erste Karte "
+      + "freigeschaltet, sag es der Leitung — sie trägt den Meilenstein ein. Sind Kreditrahmen und Karten vollständig da, ebenfalls "
+      + "der Leitung Bescheid geben. "
       // E-273 (02.10.2026): Das Startgespräch bucht das System nach der Annahme selbst.
-      + "Die Zeile „Startgespräch“ nennt Tag, Uhrzeit und mit wem — das System hat es nach der Annahme selbst eingetragen.",
+      + "Steht dort die Zeile „Startgespräch“, nennt sie Tag, Uhrzeit und mit wem — das System hat es nach der Annahme selbst eingetragen.",
     tipp: "Fehlt eine Unterlage oder Unterschrift des Kunden, fordere sie schriftlich mit mindestens sieben Tagen Frist an und gib der Leitung Bescheid — nur dann darf die Frist ruhen.",
   },
 ];
@@ -3070,11 +3186,13 @@ export const RUNDGANG_LEAD_MOTOR: RundgangSchritt[] = [
   {
     ziel: ".lm-mara-business",
     titel: "Auf WhatsApp antwortet Mara — Justins digitale Assistentin.",
+    // E-556 (08.12.2026): Vorher „Telefonat mit Justin“ und „trägt das Gespräch bei Justin ein“ → nachher das Erstgespräch in den
+    // freien Zeiten der Gesprächsperson (derselbe Global-Kalender wie Cockpit und Website); Individuelles bleibt bei Justin.
     text: "Jeder neue Business-Lead mit Ja zu WhatsApp bekommt einmal eine ruhige Begrüßung (8–20 Uhr, ohne Termin) und wählt selbst: "
-      + "Telefonat mit Justin, E-Mail oder hier auf WhatsApp. Mara stellt sich als digitale Assistentin vor, beantwortet Fragen zur "
-      + "eigenen US-Gesellschaft, trägt das Gespräch bei Justin ein und gibt alles Individuelle (Vertrag, Steuer im Einzelfall, "
-      + "Beschwerde) an Justin weiter. Wer E-Mail oder WhatsApp wählt, bekommt keinen Anruf von Daniel. Ein Business-Lead wird nie "
-      + "mehr ein Privat-Lead; Global-Kunden mit Vertrag bleiben bei Justin.",
+      + "ein Telefonat (das Erstgespräch), E-Mail oder hier auf WhatsApp. Mara stellt sich als digitale Assistentin vor, beantwortet Fragen zur "
+      + "eigenen US-Gesellschaft, trägt das Erstgespräch in die freien Zeiten der Gesprächsperson ein und gibt alles Individuelle (Vertrag, "
+      + "Steuer im Einzelfall, Beschwerde) an Justin weiter. Wer E-Mail oder WhatsApp wählt, bekommt keinen Anruf aus dem Team. Ein "
+      + "Business-Lead wird nie mehr ein Privat-Lead; Global-Kunden mit Vertrag bleiben bei Justin.",
     tipp: "Zwei Schalter (Vorgabe an). Die Tabelle zeigt den Stand der sechs Vorlagen bei Meta — gesendet wird erst, was Meta freigegeben "
       + "hat. „Mara testen“: eine Frage eintippen und Maras Antwort lesen — mit einem erfundenen Musterlead, nichts wird gesendet.",
   },

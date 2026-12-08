@@ -15,10 +15,13 @@
 // Kunde mitbringt oder dazubestellt; der Ausweg zeigt den Einzelpreis.
 //
 // 17.09.2026 (E-188): Die Business-Abos sind eingestellt. „Unternehmen“ führt
-// nicht mehr durch die Bonitätsfragen (Negativeinträge, Budget im Monat — beides
-// passt nicht zu einem Einmalpreis), sondern zeigt die vier FIAON-Global-Pakete
-// aus dem Katalog und schickt ins Firmen-Cockpit, wo Leitfaden, Pflichtsätze und
-// Auftragslink liegen.
+// nicht mehr durch die Bonitätsfragen (Negativeinträge, Budget im Monat), sondern
+// schickt ins Firmen-Cockpit.
+// E-556 (08.12.2026): Vorher die vier FIAON-Global-Pakete aus dem Katalog (Einmalpreise)
+// und „Zum Firmen-Cockpit: Leitfaden, Pflichtsätze, Auftragslink“ → nachher das eine
+// Produkt (E-509/E-510) mit seinen Beträgen aus SAETZE_BETRAEGE, der Weg zum Angebot
+// (Honorarrechner oder persönlich) und „Zum Firmen-Cockpit: Leitfaden, Angebot gemeinsam
+// öffnen“. Sätze nur aus shared/fiaon-global-saetze.ts, kein Betrag getippt.
 // ═══════════════════════════════════════════════════════════════════════════
 import { useEffect, useMemo, useState } from "react";
 import { Link } from "wouter";
@@ -27,8 +30,17 @@ import { AgentShell, api } from "../shared";
 import { useOffice } from "../OfficeShell";
 import { PAKETE, type Paket } from "@shared/fiaon-pakete";
 import { AUSKUNFT_PREISE_CENTS, auskunftSchluessel, euroText } from "@shared/fiaon-auskunft";
-import { GLOBAL_PAKETE, globalKatalog, globalPreisText } from "@shared/fiaon-global";
+import { FESTE_SAETZE, SAETZE_BETRAEGE, WEITERE_SAETZE } from "@shared/fiaon-global-saetze";
+import { globalStartUrl } from "@shared/fiaon-global-wege";
 import "@/styles/office-tools.css";
+
+// E-556: das eine Produkt von FIAON Global — Beträge aus der Preisquelle, Sätze aus dem Sprachleitfaden.
+const GL_BETRAG = SAETZE_BETRAEGE.de;
+/** Der Honorarrechner: ohne Paket-Schlüssel dieselbe Adresse wie verkaufPfad("de") (https://fiaon.com/business/start). */
+const GL_RECHNER_URL = globalStartUrl();
+const GL_RECHNER_TEXT = GL_RECHNER_URL.replace(/^https:\/\//, "");
+/** Konto, Karte und Finanzierung: der erste Satz von S2 (so steht er im Team-Leitfaden). */
+const GL_ANTRAG = `${FESTE_SAETZE.S2.de.split(". ")[0]}.`;
 
 type Art = "privat" | "business";
 type Ziel = "kreditkarte" | "kredit" | "wohnung" | "unternehmen";
@@ -137,7 +149,7 @@ function PaketfinderInnen() {
           <div className="to-frage"><b>Wer ist der Kunde?</b>
             <div className="to-optionen zwei">
               <Opt wert="privat" an={art} setzen={setArt} b="Privatkunde" s="Start · Pro · Ultra · High-End" />
-              <Opt wert="business" an={art} setzen={setArt} b="Unternehmen" s="FIAON Global · Einmalpreis" />
+              <Opt wert="business" an={art} setzen={setArt} b="Unternehmen" s="FIAON Global · ein Produkt" />
             </div>
           </div>
           {art === "privat" && (
@@ -151,10 +163,17 @@ function PaketfinderInnen() {
             </div>
           )}
           {art === "business" && (
-            <div className="to-frage"><b>Für Unternehmen: FIAON Global</b>
-              <p className="leise">Die früheren Business-Abos werden nicht mehr verkauft. FIAON Global ist ein Einmalpreis – keine Monatsrate, kein Budget im Monat. Sag keine Karte, keinen Rahmen, keinen Zins und keine Frist zu; über Konto, Karte und Rahmen entscheidet allein das Institut.</p>
-              <ul className="to-liste">{GLOBAL_PAKETE.map((g) => <li key={g.key}><b style={{ color: "#fff", fontWeight: 500 }}>{globalKatalog(g.key)?.label ?? g.de.name}</b> – {globalPreisText(g.key)} einmalig. {g.de.fuer}</li>)}</ul>
-              <Link href="/agent/firmen" className="to-zurueck">Zum Firmen-Cockpit: Leitfaden, Pflichtsätze, Auftragslink</Link>
+            <div className="to-frage"><b>Für Unternehmen: FIAON Global · {WEITERE_SAETZE.PRODUKTNAME.de}</b>
+              <p className="leise">Die früheren Business-Abos und die vier Global-Pakete werden nicht mehr verkauft. Seit dem 13.11.2026 gibt es ein Produkt: FIAON gründet die US-Gesellschaft, holt jede Unterlage ein und bereitet die Anträge vor. Sag keine Karte, kein Konto, keinen Rahmen, keinen Zins und keine Frist zu — für Konto, Karte und Finanzierung sagst du: „{GL_ANTRAG}“</p>
+              <ul className="to-liste">
+                <li><b style={{ color: "#fff", fontWeight: 500 }}>Gründung mit aktiver Betreuung im 1. Jahr</b> – {GL_BETRAG.honorarAuftrag}, fällig mit Vertragsschluss.</li>
+                <li><b style={{ color: "#fff", fontWeight: 500 }}>Fast-Track auf Wunsch</b> – {GL_BETRAG.fastTrack} für Vorrang in allen Schritten.</li>
+                <li><b style={{ color: "#fff", fontWeight: 500 }}>Jahresbetreuung ab dem 2. Jahr</b> – {GL_BETRAG.jahresbetreuung} im Jahr, auf Wunsch; sie verlängert sich nicht von selbst.</li>
+                <li><b style={{ color: "#fff", fontWeight: 500 }}>Erfolgshonorar</b> – mindestens {GL_BETRAG.erfolgMin}, fällig mit der Eintragung; es richtet sich nach dem Kapitalrahmen. Den Euro-Betrag nennst du nur aus dem Angebot des Kunden.</li>
+              </ul>
+              <p className="leise">Die Beträge sind dein Wissen für Kunden aus Deutschland und der Schweiz. Österreich: keine Beträge — dort sagst du „{WEITERE_SAETZE["HONORAR-AT"].de}“</p>
+              <p className="leise">Das Angebot fordert der Kunde im Honorarrechner an — Deutschland und Schweiz, mit Kapital, unter 1 Mio. US-$, am besten gemeinsam im Erstgespräch: <a href={GL_RECHNER_URL} target="_blank" rel="noopener noreferrer" style={{ color: "#fff" }}>{GL_RECHNER_TEXT}</a>. Österreich, andere Länder, ab 1 Mio. US-$, eine bestehende LLC oder ohne Kapital: Das Angebot kommt persönlich von Justin.</p>
+              <Link href="/agent/firmen" className="to-zurueck">Zum Firmen-Cockpit: Leitfaden, Angebot gemeinsam öffnen</Link>
             </div>
           )}
           {art === "privat" && (<>
@@ -185,7 +204,7 @@ function PaketfinderInnen() {
           {!e ? (
             <>
               <div className="to-block-kopf"><b>Dein Vorschlag</b></div>
-              <p className="leise">{art === "business" ? "Für Unternehmen rechnet dieses Werkzeug nichts aus: Die vier Global-Pakete stehen links, verkauft wird im Firmen-Cockpit." : "Beantworte die Fragen links – der Vorschlag erscheint hier, sobald alles gesetzt ist."}</p>
+              <p className="leise">{art === "business" ? "Für Unternehmen rechnet dieses Werkzeug nichts aus: Das eine Produkt steht links. Das Angebot fordert der Kunde im Honorarrechner an — am besten gemeinsam im Erstgespräch; Leitfaden und Sätze liegen im Firmen-Cockpit." : "Beantworte die Fragen links – der Vorschlag erscheint hier, sobald alles gesetzt ist."}</p>
             </>
           ) : (
             <div className="to-ergebnis">

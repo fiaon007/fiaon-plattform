@@ -43,15 +43,24 @@
 // der Termin hängt), paketwunsch und global_am (wann sich das Unternehmen
 // zuletzt SELBST gemeldet hat — die Liste zeigt es als Zusatz „FIAON Global"
 // und ordnet es vor die Kaltakquise; `quelle` bleibt, was sie war).
+//
+// ── E-556 (08.12.2026): EIN PRODUKT STATT VIER PAKETE — VORHER → NACHHER ───
+//   · „Abschluss am Telefon“ (POST /agent/firmen/:id/abschluss: Paket aus verkaufbarePakete("global"), Bestellung über
+//     /api/fiaon/application, Auftragslink je Paket) → 410. Das Angebot fordert der Kunde im Honorarrechner an
+//     (fiaon.com/business/start, Deutschland und Schweiz mit Kapital) oder Justin legt es persönlich an.
+//   · Info-Mail: das Land aus Vorwahl und Mail-Endung (infoMailLand), die Gesprächsperson aus gespraechsLageLesen()
+//     (infoMailGespraechMit) — vorher globalKalenderPerson()…name || „Justin Schwarzott“. Sperren, Bremsen, Absender,
+//     Antwort-an und Protokoll wie vorher.
+//   · KI-Vorbereitung: Feld „weg“ statt „paket“; ein Zwischenspeicher aus der Paket-Zeit wird neu gerechnet.
+//   · Steuer und Recht (oben, E-188: „über Steuerberater und Anwälte auf eigenes Mandat“): Info-Mail und KI-Anweisung nennen
+//     keine Partner-Fachleute mehr, bis Justin bestätigt, welche Partner unter Vertrag sind — zu Steuern nur S10.
 // ═══════════════════════════════════════════════════════════════════════════
 
 import { Router, type Response } from "express";
 import { sqlPool } from "../lib/db-pool";
 import { requireAgent, type AgentRequest } from "./fiaon-agent";
 import { gmailBereit } from "../lib/fiaon-gmail";
-import { verkaufbarePakete } from "@shared/fiaon-pakete";
-import { globalInfoMail, globalVorbereitungSystem } from "@shared/fiaon-global-vertrieb";
-import { globalStartUrl } from "@shared/fiaon-global-wege";
+import { globalInfoMail, globalVorbereitungSystem, honorarrechnerUrl, infoMailGespraechMit, infoMailLand } from "@shared/fiaon-global-vertrieb";
 import { berlinToday, berlinPlusTage } from "../lib/fiaon-time";
 import { firmenSucheLesen } from "@shared/fiaon-firmen-suche";
 import { openaiFetch, istKiPause } from "../lib/fiaon-ki-pause";
@@ -626,23 +635,27 @@ router.post("/agent/firmen/:id/mail", requireAgent, async (req: AgentRequest, re
 
     // ── E-476 Scheibe 4 (05.11.2026): die Regeln für Business-Leads und die Fassung nach dem letzten Anruf ──────────
     // Ein Global-Lead (offene Anfrage): nie bei einem Termin (die Bestätigung hat er), nach „nicht erreicht“ übernimmt
-    // Justins Nachfass (N1), das Mail-Budget gilt; vor Justins Gespräch ohne Preisliste, mit seinem persönlichen Link.
+    // Justins Nachfass (N1), das Mail-Budget gilt; vor dem Erstgespräch (E-556, vorher „vor Justins Gespräch“ — es führt die
+    // Gesprächsperson) ohne Preisliste, mit seinem persönlichen Link.
     // Kaltakquise ohne Anfrage: wie bisher, nur ohne Institut-Satz und mit dem Einstieg passend zum Anruf.
     const [letzter] = (await sqlPool`
       SELECT ergebnis FROM fiaon_firmen_log WHERE firma_id = ${id} AND art = 'anruf' ORDER BY created_at DESC LIMIT 1`) as any[];
     const lp = await import("../lib/fiaon-global-lead-post");
     const urteil = await lp.infoMailUrteil({ email: firma.email ?? null, telefon: firma.telefon ?? null }, letzter?.ergebnis ? String(letzter.ergebnis) : null);
     if (urteil.sperre) return res.status(409).json({ ok: false, error: urteil.sperre });
-    const gespraechMit = urteil.lead
-      ? (await (await import("../lib/fiaon-lead-weg")).globalKalenderPerson().catch(() => null))?.person?.name || "Justin Schwarzott"
-      : "";
 
-    // E-188: Der Text steht in shared/fiaon-global-vertrieb.ts — dieselben
-    // Sätze wie auf /business, Preise aus dem Katalog, durch die Wortwand geprüft.
+    // E-188: Der Text steht in shared/fiaon-global-vertrieb.ts — durch die Wortwand geprüft (scripts/pruef-pakete.ts).
+    // E-556 (08.12.2026), vorher → nachher: vorher Pakete mit Katalogpreis und gespraechMit = globalKalenderPerson()…name
+    // || „Justin Schwarzott“ (bei einer Störung stand Justin in der Mail, auch wenn er nicht führt). Nachher das eine Produkt
+    // mit festen Sätzen; wer das Erstgespräch führt, kommt aus gespraechsLageLesen() — dieselbe Quelle wie Kalender,
+    // Terminlink und Willkommens-Mail: „unser Gründer Justin Schwarzott“ | „<Name> aus unserem Team“ | „ein Mitglied unseres
+    // Teams“. Das Land aus Vorwahl, sonst Mail-Endung; unbekannt = die vorsichtige Fassung wie für Österreich.
     const istLeadFassung = urteil.lead && !!urteil.link;
+    const gespraechMit = istLeadFassung ? infoMailGespraechMit(await lp.gespraechsLageLesen()) : "";
+    const land = infoMailLand(firma.telefon, firma.email);
     const { betreff, text } = globalInfoMail({
       ansprechpartner: firma.ansprechpartner, firma: String(firma.firma), agentName: req.agent!.name,
-      art: urteil.art, lead: istLeadFassung ? { link: urteil.link!, gespraechMit } : null,
+      art: urteil.art, land, lead: istLeadFassung ? { link: urteil.link!, gespraechMit } : null,
     });
     // E-476 Nachbesserung (Gutachten Sicherheit, Mangel 5): die Lead-Fassung geht nie mit einem Bank-Satz hinaus (E-468) —
     // die Wand prüft den fertigen Text; ein Fund ist ein Fehler im Code, kein Versand.
@@ -679,7 +692,9 @@ router.post("/agent/firmen/:id/mail", requireAgent, async (req: AgentRequest, re
       const { mailProtokoll } = await import("../lib/fiaon-mail-log");
       await mailProtokoll({ event: "global_info", empfaenger: an, status: "versandt", ausgeloestVon: req.agent!.name, ausgeloestAgentId: req.agent!.id, payload: { versandweg: "google", postfach: "welcome@fiaon.com", firma_id: id } });
     }
-    res.json({ ok: true, lead: urteil.lead });
+    // E-556: antwortAn nur zur Anzeige — das Cockpit sagte bei Kaltakquise „Antworten gehen an Justin“, die Route setzt aber
+    // die Firmenadresse der sendenden Person (sonst welcome@). An der Antwort-an-Regel selbst ändert sich nichts.
+    res.json({ ok: true, lead: urteil.lead, antwortAn: antwortAn.email });
   } catch (err: any) {
     console.error("[FIRMEN] mail:", err);
     res.status(502).json({ ok: false, error: String(err?.message || err).slice(0, 200) });
@@ -751,6 +766,10 @@ async function leadStandFuerKarte(firmaId: number, req: AgentRequest): Promise<u
 // Lead selbst erzählt hat (zwei, drei Sätze) und die Einschätzung heiß/warm/kalt — Justin liest es in „Termin steht“
 // und in der Anruf-Karte. Danach: Bestätigung an den Lead (FIAON-Global-Rahmen, Sie-Form), Daniels Auftrag zu, D2 an
 // Justin. Der persönliche Terminlink des Leads (falls er angefragt hat) steht zum Kopieren dabei (z. B. für WhatsApp).
+// E-556 (08.12.2026): Name und Routen bleiben (Team-Leitfaden, Server-Erinnerungen), aber seit 08.12. führt die
+// Gesprächsperson (Chefbüro „Gespräche führt“) das Erstgespräch: globalAngebotLaden liest ihre freien Zeiten
+// (globalKalenderPerson). Führt Justin selbst, bekommt er „Termin steht“ (D2); sonst bekommt sie das Erstgespräch als
+// Aufgabe mit Mail (globalTerminBuchen).
 // ═══════════════════════════════════════════════════════════════════════════
 router.get("/agent/firmen/:id/justin-zeiten", requireAgent, async (req: AgentRequest, res: Response) => {
   try {
@@ -801,8 +820,9 @@ router.post("/agent/firmen/:id/justin-termin", requireAgent, async (req: AgentRe
       land: firma.ort ?? null,
     });
     if ("error" in kontakt) {
+      // E-556 (08.12.2026): Vorher „— Justin ruft an.“ → nachher die Gesprächsperson (sie führt das Erstgespräch).
       const satz = kontakt.feld === "email" ? "Für die Bestätigung braucht es eine E-Mail-Adresse — bitte im Gespräch erfragen und eintragen."
-        : kontakt.feld === "telefon" ? "Bitte eine Telefonnummer eintragen — Justin ruft an." : "Bitte den Namen des Ansprechpartners eintragen.";
+        : kontakt.feld === "telefon" ? "Bitte eine Telefonnummer eintragen — die Gesprächsperson ruft an." : "Bitte den Namen des Ansprechpartners eintragen.";
       return res.status(400).json({ ok: false, error: satz, feld: kontakt.feld });
     }
     // Hat der Lead angefragt? Dann hängt der Termin an SEINER Anfrage (über seinen Link), egal welche Mail Daniel tippt.
@@ -868,9 +888,10 @@ router.post("/agent/firmen/:id/notiz", requireAgent, async (req: AgentRequest, r
 // Liest, wenn vorhanden, die WEBSITE der Firma (öffentlich, 6 s Deckel) und
 // baut daraus mit dem Firmenwissen des Hauses eine Gesprächsvorbereitung:
 // Kurzlage, drei Anknüpfungspunkte, Einstiegssatz, Fragen, Einwand-Tipp,
-// passendes Paket. Ergebnis wird 7 Tage im Verlauf gecacht (art='analyse').
+// passender Weg zum Angebot (E-556; vorher: passendes Paket). Ergebnis wird
+// 7 Tage im Verlauf gecacht (art='analyse').
 // Seit E-188 für FIAON Global — eine Vorbereitung aus der Bonitäts-Zeit wird
-// nicht mehr aus dem Cache gereicht (siehe unten).
+// nicht mehr aus dem Cache gereicht, seit E-556 auch keine aus der Paket-Zeit (siehe unten).
 // EHRLICH: Ohne Website sagt die Vorbereitung, dass sie nur aus Branche/Ort
 // schätzt — sie erfindet keine Fakten über die Firma.
 // ═══════════════════════════════════════════════════════════════════════════
@@ -892,6 +913,12 @@ async function websiteText(roh: string | null): Promise<string | null> {
   } catch { return null; }
 }
 
+/**
+ * Woran eine gespeicherte KI-Vorbereitung als veraltet erkannt wird (neu rechnen statt ausliefern): E-188 die Business-Abos,
+ * E-556 (08.12.2026) die Paket-Zeit von FIAON Global — das Feld „paket“ oder ein Global-Paket (Schlüssel oder Name).
+ */
+const VORBEREITUNG_VERALTET = /business_(starter|pro|ultra|enterprise)|"paket"\s*:|global[_ ](struktur|banking|kapital|vip)\b/i;
+
 router.post("/agent/firmen/:id/vorbereitung", requireAgent, async (req: AgentRequest, res: Response) => {
   try {
     await ensureFirmen();
@@ -910,7 +937,10 @@ router.post("/agent/firmen/:id/vorbereitung", requireAgent, async (req: AgentReq
       // eingestelltes Paket und spricht von Firmen-Bonität — sie wird nicht mehr
       // ausgeliefert, sondern neu gerechnet. Erkannt am Paketschlüssel, nicht
       // am Datum: So stimmt es unabhängig vom Tag des Deploys.
-      if (cache?.notiz && !/business_(starter|pro|ultra|enterprise)/.test(String(cache.notiz))) {
+      // E-556 (08.12.2026): dasselbe Muster für die Paket-Zeit von FIAON Global — ein Zwischenspeicher mit dem Feld „paket“
+      // oder einem Global-Paket (global_struktur/_banking/_kapital/_vip, auch als „Global Banking“ geschrieben) ist veraltet
+      // (Pakete, Einmalpreis, „Team vor Ort“) und wird neu gerechnet; die neue Vorbereitung trägt „weg“.
+      if (cache?.notiz && !VORBEREITUNG_VERALTET.test(String(cache.notiz))) {
         try { return res.json({ ok: true, vorbereitung: JSON.parse(cache.notiz), quelle: "gespeichert" }); } catch { /* neu rechnen */ }
       }
     }
@@ -918,8 +948,9 @@ router.post("/agent/firmen/:id/vorbereitung", requireAgent, async (req: AgentReq
     const key = process.env.OPENAI_API_KEY;
     if (!key) return res.status(502).json({ ok: false, error: "KI nicht eingerichtet." });
     const seite = await websiteText(firma.website);
-    // E-188: Die Anweisung kommt aus shared/fiaon-global-vertrieb.ts (FIAON
-    // Global statt Firmen-Bonität; Paketschlüssel und Preise aus dem Katalog).
+    // E-188: Die Anweisung kommt aus shared/fiaon-global-vertrieb.ts (FIAON Global statt Firmen-Bonität).
+    // E-556 (08.12.2026): vorher Paketschlüssel und Preise aus dem Katalog → nachher das eine Produkt, die Weiche aus dem
+    // Team-Leitfaden und die Länderregeln; das Modell antwortet mit „weg“ statt „paket“.
     const system = globalVorbereitungSystem();
     const nutzer = `FIRMA: ${firma.firma}${firma.branche ? ` · Branche: ${firma.branche}` : ""}${firma.ort ? ` · Ort: ${firma.ort}` : ""}${firma.ansprechpartner ? ` · Ansprechpartner: ${firma.ansprechpartner}` : ""}${firma.notiz ? `\nNOTIZEN: ${String(firma.notiz).slice(0, 800)}` : ""}
 ${seite ? `WEBSITE-INHALT (${firma.website}):\n${seite}` : "KEINE Website erreichbar — arbeite mit Branche/Ort und sage das ehrlich."}`;
@@ -937,6 +968,9 @@ ${seite ? `WEBSITE-INHALT (${firma.website}):\n${seite}` : "KEINE Website erreic
     let v: any = null;
     try { v = JSON.parse(String(j?.choices?.[0]?.message?.content || "{}")); } catch { v = null; }
     if (!v?.kurzlage) return res.status(502).json({ ok: false, error: "KI-Antwort unbrauchbar — nochmal versuchen." });
+    // E-556: Ein Paket nennt die Vorbereitung nie mehr — schreibt das Modell trotzdem „paket“, fällt es weg (das Cockpit
+    // zeigt nur „Passender Weg“, und der Zwischenspeicher bleibt so gültig).
+    delete v.paket;
     v.mit_website = !!seite;
     await sqlPool`
       INSERT INTO fiaon_firmen_log (firma_id, agent_id, agent_name, art, notiz)
@@ -951,101 +985,22 @@ ${seite ? `WEBSITE-INHALT (${firma.website}):\n${seite}` : "KEINE Website erreic
 });
 
 // ═══════════════════════════════════════════════════════════════════════════
-// DER ABSCHLUSS AM TELEFON — Interesse wird SOFORT ein echter Antrag
+// „ABSCHLUSS AM TELEFON“ — GIBT ES SEIT DEM EINEN PRODUKT NICHT MEHR (E-556, 08.12.2026)
 //
-// Nikita füllt die Pflichtfelder gemeinsam mit dem Unternehmer aus; der
-// Antrag läuft über DENSELBEN Weg wie das öffentliche Formular (Loopback auf
-// POST /api/fiaon/application — Stufe-C-Muster „Vertrag am Telefon", das im
-// Haus seit den Leitfäden gilt). Zurück kommen Zahlungsreferenz und
-// Zahlungslink — den schickt/nennt er dem Kunden noch im Gespräch.
+// VORHER (02.09.2026, seit E-188 für die Global-Pakete): Der Mitarbeiter wählte im Cockpit ein Paket aus
+// verkaufbarePakete("global"), die Route legte über einen Loopback auf POST /api/fiaon/application eine Bestellung mit dem
+// Katalogpreis an (ohne Zustimmungen) und gab Zahlungsreferenz, Zahlungslink und den Auftragslink je Paket zurück.
+// NACHHER: FIAON Global verkauft seit E-509/E-510 EIN Produkt. Das Angebot fordert der Kunde im Honorarrechner an
+// (Deutschland und Schweiz mit Kapital, am besten gemeinsam im Erstgespräch — Klappe „Angebot gemeinsam öffnen“) oder
+// Justin legt es persönlich an. Die Route bleibt nur, damit ein alter Aufruf eine klare Antwort bekommt: 410, kein Antrag,
+// keine Bestellung, kein Datenbankzugriff.
 // ═══════════════════════════════════════════════════════════════════════════
-router.post("/agent/firmen/:id/abschluss", requireAgent, async (req: AgentRequest, res: Response) => {
-  try {
-    await ensureFirmen();
-    const id = Number(req.params.id);
-    const [firma] = (await sqlPool`SELECT * FROM fiaon_firmen_leads WHERE id = ${id}`) as any[];
-    if (!firma) return res.status(404).json({ ok: false, error: "Firma nicht gefunden" });
-
-    const b = req.body || {};
-    const paket = String(b.paket || "").trim().toLowerCase();
-    // ── DIE PAKETE KOMMEN AUS DEM KATALOG (17.09.2026, E-188) ──────────────
-    // Hier stand eine harte Liste der vier Business-Abos. Sie sind eingestellt;
-    // verkauft wird FIAON Global. `verkaufbarePakete("global")` kennt genau die
-    // Pakete, die heute angeboten werden — kommt ein fünftes dazu oder fällt
-    // eines weg, stimmt diese Route ohne Änderung.
-    const paketDef = verkaufbarePakete("global").find((x) => x.key === paket);
-    if (!paketDef) return res.status(400).json({ ok: false, error: "Bitte ein FIAON-Global-Paket wählen. Die früheren Business-Abos werden nicht mehr verkauft." });
-    const email = String(b.email || firma.email || "").trim();
-    if (!/^[^\s@]+@[^\s@]+\.[A-Za-z]{2,}$/.test(email)) return res.status(400).json({ ok: false, error: "Gültige E-Mail-Adresse nötig — dorthin gehen Zugang und Zahlungsdaten." });
-    const vorname = String(b.vorname || "").trim();
-    const nachname = String(b.nachname || "").trim();
-    if (!vorname || !nachname) return res.status(400).json({ ok: false, error: "Vor- und Nachname des Ansprechpartners nötig." });
-
-    const ref = `FIAON-${Date.now().toString(36).toUpperCase()}-${Math.random().toString(36).slice(2, 6).toUpperCase()}`;
-    const port = process.env.PORT || 5000;
-    const antwort = await fetch(`http://127.0.0.1:${port}/api/fiaon/application`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        ref, type: "business", status: "submitted", currentStep: 6,
-        packKey: paket, packName: paketDef.label,
-        companyName: firma.firma, legalForm: String(b.rechtsform || "").trim() || null,
-        contactFirstName: vorname, contactLastName: nachname,
-        contactEmail: email, email,
-        contactPhone: String(b.telefon || firma.telefon || "").trim() || null,
-        industry: firma.branche || null,
-        street: String(b.strasse || "").trim() || null,
-        zip: String(b.plz || "").trim() || null,
-        city: String(b.ort || firma.ort || "").trim() || null,
-        country: String(b.land || "DE").trim(),
-        billingEmail: email,
-        // ── KEINE ZUSTIMMUNG, DIE NIEMAND GEGEBEN HAT (17.09.2026, E-188) ──
-        // Bei den Business-Abos standen hier drei „true": AGB, SCHUFA-
-        // Einwilligung, Vertrag — das Muster „Vertrag am Telefon". Für FIAON
-        // Global trägt es nicht: Eine SCHUFA-Einwilligung gibt es dort nicht,
-        // und den Global-Vertrag (shared/fiaon-global.ts, GLOBAL_VERTRAG_VERSION)
-        // hat der Kunde am Telefon nicht gesehen. Diese drei Felder stehen
-        // später als BELEG in der Akte und im Forderungsdossier — ein Haken,
-        // den niemand gesetzt hat, wäre ein falscher Beleg über einen Auftrag
-        // von 2.499 bis 35.999 €. Der Kunde unterschreibt über den
-        // Auftragslink (/business/start); die Antwort unten liefert ihn mit.
-        ag1: false, ag2: false, ag3: false,
-      }),
-    });
-    if (!antwort.ok) {
-      const fehler = await antwort.text().catch(() => "");
-      console.error("[FIRMEN] abschluss application:", antwort.status, fehler.slice(0, 200));
-      return res.status(502).json({ ok: false, error: "Antrag konnte nicht angelegt werden." });
-    }
-
-    const [app] = (await sqlPool`
-      SELECT ref, payment_reference, amount_due FROM fiaon_applications WHERE ref = ${ref}
-    `) as any[];
-    if (!app) return res.status(502).json({ ok: false, error: "Antrag angelegt, aber nicht auffindbar — bitte in der Pipeline suchen." });
-
-    await sqlPool`
-      UPDATE fiaon_firmen_leads SET status = 'antrag', zustaendig_agent_id = COALESCE(zustaendig_agent_id, ${req.agent!.id}),
-             letzter_kontakt = NOW(), updated_at = NOW()
-      WHERE id = ${id}
-    `;
-    await sqlPool`
-      INSERT INTO fiaon_firmen_log (firma_id, agent_id, agent_name, art, ergebnis, notiz)
-      VALUES (${id}, ${req.agent!.id}, ${req.agent!.name}, 'anruf', 'erreicht_antrag',
-              ${`Abschluss am Telefon: ${paketDef.label} (${(paketDef.preisCents / 100).toFixed(2)} € einmalig) — Antrag ${app.payment_reference || app.ref} angelegt`})
-    `;
-    res.json({
-      ok: true, ref: app.ref, zahlungsreferenz: app.payment_reference,
-      // Der Betrag kommt aus dem Katalog, nicht aus dem Bestellfeld (E-181) —
-      // und er ist ein EINMALPREIS, keine erste Rate.
-      betrag: paketDef.preisCents / 100, einmalig: !paketDef.abo, paket: paketDef.label,
-      zahlungslink: app.payment_reference ? `https://fiaon.com/zahlung/${app.payment_reference}` : null,
-      // Der Weg, auf dem der Kunde den Vertrag selbst unterschreibt.
-      auftragslink: globalStartUrl(paket),
-    });
-  } catch (err: any) {
-    console.error("[FIRMEN] abschluss:", err);
-    res.status(500).json({ ok: false, error: "Serverfehler" });
-  }
+router.post("/agent/firmen/:id/abschluss", requireAgent, (_req: AgentRequest, res: Response) => {
+  const rechner = honorarrechnerUrl("de").replace(/^https:\/\//, "");
+  res.status(410).json({
+    ok: false,
+    error: `„Abschluss am Telefon“ gibt es seit dem einen Produkt (E-509) nicht mehr: Das Angebot fordert der Kunde im Honorarrechner an (${rechner}) — am besten gemeinsam im Erstgespräch.`,
+  });
 });
 
 export default router;

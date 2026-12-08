@@ -1679,8 +1679,15 @@ abschnitt("Kein Bank-Satz, Justins Verkaufsgeschichte (30.10.2026)");
   ok(!falsch.length, `Bank-Vorbehalt: Justins Sätze und „Bankunterschrift“ bleiben frei${falsch.length ? ` — fälschlich: ${falsch.join(" | ")}` : ""}`);
   const p3 = sh8.ohneBankVorbehalt(GLOBAL_PFLICHTHINWEIS.de[2]);
   ok(/persönliche Haftung/.test(p3) && !sh8.radarBankVorbehalt(p3) && !/Institut/.test(sh8.ohneBankVorbehalt(GLOBAL_KAPITAL_FREI.de.satz)), `Mara-Fakten: Institut-Satz fliegt heraus, der Rest bleibt („${p3}“)`);
-  const leitfaden = gv.globalLeitfaden().flatMap((b) => b.s.filter((x) => x.kunde).map((x) => sh8.ohneBankVorbehalt(x.text))).join("\n");
-  ok(!sh8.radarBankVorbehalt(leitfaden) && /bis zur Unterschrift bei der Bank/.test(leitfaden) && !/niemand seriös|Bankentscheidung/.test(leitfaden), "Global-Leitfaden für Mara ohne Bank-Satz, mit „bis zur Unterschrift bei der Bank“");
+  // E-556 (08.12.2026), vorher → nachher: Vorher erwartete diese Zeile Justins Satz „bis zur Unterschrift bei der Bank“ im
+  // Cockpit-Leitfaden. Nachher folgt der Leitfaden dem Team-Leitfaden vom 08.12.: Zur Bank sagt er die festen Sätze S2/S5-C
+  // („Wir bereiten jeden Antrag bei Instituten vollständig vor; Sie stellen ihn selbst.“). Strenger als vorher: Schon VOR dem
+  // Filter (ohneBankVorbehalt) steht in keinem Kundensatz ein Bank-Satz — Mara bekommt die Sätze also vollständig.
+  const { satz: festerSatz } = await import("../shared/fiaon-global-saetze");
+  const leitfadenRoh = gv.globalLeitfaden().flatMap((b) => b.s.filter((x) => x.kunde).map((x) => x.text));
+  const leitfaden = leitfadenRoh.map((t) => sh8.ohneBankVorbehalt(t)).join("\n");
+  ok(!sh8.radarBankVorbehalt(leitfadenRoh.join("\n")) && leitfaden === leitfadenRoh.join("\n") && leitfaden.includes(festerSatz("S2")) && leitfaden.includes(festerSatz("S5-C")) && !/niemand seriös|Bankentscheidung/.test(leitfaden),
+    "Global-Leitfaden für Mara ohne Bank-Satz (auch vor dem Filter), zur Bank mit S2 und S5-C (E-556)");
   ok(!sh8.radarBankVorbehalt(Object.values(sh8.RADAR_KERNSATZ).join(" ")) && /Bankunterschrift/.test(sh8.RADAR_KERNSATZ.was) && /außerhalb der EU/.test(sh8.RADAR_KERNSATZ.was), "Kernsatz: Konto außerhalb der EU, alles bis zur Bankunterschrift, kein Bank-Satz");
   for (const key of ["steuerberater", "kreditvermittler"]) {
     const punkte = sh8.radarPartnerAngebotPunkte(sh8.radarPartnerGruppe(key), "30 Prozent unseres Honorars, ein Jahr lang").join(" ");

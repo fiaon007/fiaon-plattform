@@ -21,25 +21,45 @@
 //   4. DIE LESER — Firmen-Abschluss, Anlage, Wissen, Wege, Preisseite: keine
 //      harte business_*-Liste, kein /business-antrag, Einmalpreis statt Rate.
 //
+// E-556 (08.12.2026): Abschnitt 4 prüft die Vertriebstexte des EINEN Produkts (Leitfaden, Klappe „Angebot gemeinsam
+// öffnen“, jede Info-Mail-Fassung, KI-Anweisung) — durch Hauswand, Bank-Vorbehalt, Global-Regeln, Telefonregeln und die
+// Global-Wortwand (scripts/pruef-global-leitfaden.ts --text). Die Paket-Erwartungen an diese Texte sind gelöscht.
+//
 //   npx tsx scripts/pruef-pakete.ts        (Exit 1 bei ROT)
 // ═══════════════════════════════════════════════════════════════════════════
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, readFileSync, readdirSync, mkdtempSync, writeFileSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { execFileSync } from "node:child_process";
 import path from "node:path";
 import {
   PAKETE, NICHT_ABO_SCHLUESSEL, PAKET_PREISE_EURO, PAKET_PREISE_CENTS,
   paket, paketPreisCents, istAboPaket, istGlobalPaket, verkaufbarePakete,
 } from "../shared/fiaon-pakete";
 import {
-  GLOBAL_PAKETE, GLOBAL_PFLICHTHINWEIS, GLOBAL_ROLLEN, GLOBAL_GELD_ZURUECK,
+  GLOBAL_PAKETE, GLOBAL_PFLICHTHINWEIS, GLOBAL_ROLLEN, GLOBAL_GELD_ZURUECK, GLOBAL_KAPITAL_FREI,
   globalPaket, globalKatalog, globalPreisText, globalPlanungText, globalKapitalSpanne,
 } from "../shared/fiaon-global";
-import { globalStartPfad, globalStartUrl, globalPaketePfad, globalGespraechPfad, globalSeitePfad } from "../shared/fiaon-global-wege";
+import { globalStartPfad, globalStartUrl, globalPaketePfad, globalGespraechPfad, globalSeitePfad, GLOBAL_GESPRAECH_URL } from "../shared/fiaon-global-wege";
 // E-509 (12.11.2026): der eine Preis des einen Produkts — für die Global-Kachel der Privat-Preisseite.
 import { VERKAUF_PREISE, verkaufEur } from "../shared/fiaon-global-verkauf-preise";
-import { globalLeitfaden, globalInfoMail, globalVorbereitungSystem, globalPreisZeile } from "../shared/fiaon-global-vertrieb";
+// E-556 (08.12.2026): die Vertriebstexte des EINEN Produkts. Vorher kam hier auch globalPreisZeile her (die vier Paketpreise).
+import {
+  globalLeitfaden, globalInfoMail, globalVorbereitungSystem, GLOBAL_ANGEBOT_OEFFNEN, GLOBAL_FRAGEN_URL,
+  honorarrechnerUrl, infoMailGespraechMit, infoMailLand, type InfoMailArt,
+} from "../shared/fiaon-global-vertrieb";
 import { wandPruefen } from "../shared/fiaon-wortverbote";
-// E-476 Scheibe 4: die Info-Mail trägt die Pflichthinweise ohne ihren Bank-Vorbehalt (E-468).
-import { ohneBankVorbehalt } from "../shared/fiaon-radar";
+// E-556: Bank-Vorbehalt, Global-Regeln und die Telefonregeln für jeden Kundensatz (vorher: ohneBankVorbehalt für die alte Info-Mail).
+import { radarBankVorbehalt } from "../shared/fiaon-radar";
+import { globalWortPruefen } from "../shared/fiaon-global-wortregeln";
+import { telefonRegeln } from "../shared/fiaon-ki-pruefung-regeln";
+import { worthygiene } from "../shared/fiaon-onboarding-agenda";
+import {
+  FESTE_SAETZE, WEITERE_SAETZE, SAETZE_BETRAEGE, GELD_ZURUECK, satz, weitererSatz, beleg, handlung, sechsSchritte, vierSchritte,
+  type SatzLand,
+} from "../shared/fiaon-global-saetze";
+import { verkaufPfad } from "../shared/fiaon-global-verkauf";
+import { FIAON_FIRMA } from "../shared/fiaon-firma";
+import { GLOBAL_WA_TELEFON_SATZ } from "../shared/fiaon-whatsapp-erlaubnis";
 import { wissenFakten, globalWissen } from "../shared/fiaon-wissen";
 import { seoSeite } from "../shared/fiaon-seo-seiten";
 import { istKeinAboPaket, keinAboSql, KEIN_ABO_SQL } from "../server/lib/fiaon-kein-abo";
@@ -221,41 +241,311 @@ const enTreffer = enTexte.filter((t) => EN_VERBOTEN.test(t));
 ok(`Englisch: ${enTexte.length} Sätze ohne guarantee/advice/recommend/up to/Bankname/Prozent`, enTreffer.length === 0, enTreffer.join(" | "));
 
 // ═══════════════════════════════════════════════════════════════════════════
-titel("4. VERTRIEBSTEXTE (shared/fiaon-global-vertrieb.ts)");
+// E-556 (08.12.2026), vorher → nachher: Vorher prüfte dieser Abschnitt Paket-Erwartungen an die Vertriebstexte (alle vier
+// Paketpreise im Leitfaden, „einmalig“ je Paket in der Info-Mail, die drei Pflichthinweise im Leitfaden, Paketschlüssel und
+// EINMALPREIS in der KI-Anweisung) — die sind gelöscht. Nachher: das EINE Produkt nach dem Team-Leitfaden vom 08.12.2026.
+// Jeder Kundensatz (Leitfaden, Klappe „Angebot gemeinsam öffnen“) und jede Info-Mail-Fassung (3 Arten × Lead/Kaltakquise ×
+// DE/CH/AT/ANDERES/unbekannt = 30) läuft durch Hauswand, Bank-Vorbehalt, Global-Regeln, Geist, die E-556-Wortliste und die
+// Global-Wortwand (scripts/pruef-global-leitfaden.ts --text, je Land die passende Fläche); gesprochene Sätze dazu durch die
+// Telefonregeln. Dazu: Länderregeln, die Schnittstellen für Teil A2 und C, der Kasten in global-logik.ts.
+titel("4. VERTRIEBSTEXTE (shared/fiaon-global-vertrieb.ts) — E-556, das eine Produkt");
+const ohneAnfuehrung = (t: string): string => t.replace(/[„“‚‘]/g, "");
+/** Länder-Marken im Leitfaden („[DE/CH]“, „[AT]“ …) und die Hinweise in Klammern — sie liest niemand vor. */
+const MARKEN = /\s*\[(?:DE\/CH|AT|CH|nur DE|bestehende US-LLC|anderes Land)[^\]]*\]\s*/g;
+/** Platzhalter wie im Gespräch (wie werkzeuge/leitfaden/leitfaden.mts) — erfundene Menschen, Nullnummer. */
+const IM_GESPRAECH: [RegExp, string][] = [
+  [/\[Nachname\]/g, "Berger"], [/\[Ihr Name\]/g, "Max Beispiel"], [/\[Gesprächsperson\]/g, "Erika Beispiel"], [/\[Tag\]/g, "Dienstag"],
+  [/\[Uhrzeit\]/g, "10"], [/\[Nummer\]/g, "030 0000000"], [/\[gestern Abend\]/g, "gestern Abend"], [/\[so bald wie möglich\]/g, "so bald wie möglich"],
+  [/\[Datum aus dem Angebot\]/g, "15.12.2026"],
+];
+/** Ein Kundensatz so, wie er klingt: ohne Marken, ohne Anführung, Platzhalter eingesetzt. */
+const vorgelesen = (t: string): string => IM_GESPRAECH.reduce((s, [re, w]) => s.replace(re, w), ohneAnfuehrung(t.replace(MARKEN, " ").replace(/\((?:im Erstanruf|im Erstgespräch)\)\s*/g, ""))).replace(/\s+/g, " ").trim();
+/** Bei „„Frage“ [Marke] — „Antwort““ spricht der Mitarbeiter nur die Antwort; sonst den ganzen Satz. */
+const gesprochen = (t: string): string => vorgelesen(t.match(/^„[^“]*“[^—]*—\s*(.*)$/)?.[1] ?? t);
+/** Was E-556 (Bauplan Regel 2, Team-Leitfaden Abschnitt 9) in Kunden- und Teamtexten verbietet — über die Wände hinaus. */
+const E556_WAND: [RegExp, string][] = [
+  [/\bbis\s+zu\b/i, "„bis zu“"],
+  [/festpreis|einmalpreis/i, "Festpreis/Einmalpreis"],
+  [/\bpakete?\b|\bpaketpreis\w*|\bpaketwunsch/i, "Paket"],
+  [/global\s+(?:struktur|banking|kapital|vip)\b/i, "alter Paketname"],
+  [/garant/i, "Garantie"],
+  [/keine\s+zusage|unverbindlich/i, "„keine Zusage“/„unverbindlich“"],
+  [/\bberat(?:ung|en|er)\w*/i, "Beratung (→ Erstgespräch)"],
+  [/kostenlos/i, "„kostenlos“ (→ kostenfrei)"],
+  [/\bexpress\b/i, "„Express“ (→ Fast-Track)"],
+  [/team\s+vor\s+ort/i, "„Team vor Ort“"],
+  [/kartenleiter/i, "Kartenleiter"],
+  [/steuerersparnis|steuern\s+sparen|steuervorteil/i, "Steuerversprechen"],
+  [/kein\s+abo|keine\s+abbuchung/i, "„Kein Abo, keine Abbuchung“"],
+  [/steuerberater|partner-?anw(?:a|ä)lt|liegen\s+bei\s+partnern/i, "Partner-Fachleute (bis Justin sie bestätigt)"],
+  [/\bherr\s+schwarzott\b/i, "„Herr Schwarzott“ allein"],
+  [/northwest/i, "Name des US-Gründungspartners"],
+  [/(?:bank|institut)\w*\s+entscheidet|entscheidet\s+(?:allein\s+)?(?:die|das|der)\s+(?:bank|institut)/i, "Institut-Satz"],
+  [/\b\d+(?:[.,]\d+)?\s?(?:%|prozent)/i, "Prozent als Zahl"],
+];
+const e556Funde = (t: string): string[] => E556_WAND.filter(([m]) => m.test(t)).map(([, n]) => n);
+/** Österreich: kein Wort zu Finanzierung, Auszahlung, Konto, Karte, Kapital, Kredit, kein Betrag, nie „Unternehmensberatung“. */
+const AT_WAND = /finanzierung|auszahlung|\bkont(?:o|en)\w*|karte|kapital|kredit|€|us-dollar|unternehmensberatung/i;
+/** Echte Namen von Mitarbeitern stehen nie im öffentlichen Repo (nur Justin) — Bauplan Regel 4. */
+const ECHTE_NAMEN = /\b(?:Florentine|Lombardi|Daniel|Stripling|Diana|Nikita)\b/;
+const SIE_FORM = /\b(?:du|dein|deine|deinen|deinem|dir|dich)\b/i;
+
+/** Viele Fälle, eine Zeile je Regel: sammeln, dann auswerten (wie pruef-lead-mails.ts). */
+const sammel = new Map<string, string[]>();
+const regel = (name: string, bedingung: boolean, fall: string): void => { if (!sammel.has(name)) sammel.set(name, []); if (!bedingung) sammel.get(name)!.push(fall); };
+const sammelAus = (n: number): void => {
+  sammel.forEach((faelle, name) => ok(`${name} (${n} Fälle)`, faelle.length === 0, `${faelle.length}× z. B. ${faelle.slice(0, 3).join(" | ")}`));
+  sammel.clear();
+};
+/** Die Zeilen für die Global-Wortwand — je Fläche (Österreich und Schweiz haben eigene ORT-Regeln). */
+type Flaeche = "unterseite" | "schweiz" | "oesterreich";
+const wandZeilen: Record<Flaeche, Set<string>> = { unterseite: new Set(), schweiz: new Set(), oesterreich: new Set() };
+
+// ── 4a. Der Leitfaden (Klappe „Der Leitfaden fürs Firmengespräch“) ──────────
 const leitfaden = globalLeitfaden();
-const kundensaetze = leitfaden.flatMap((b) => b.s.filter((s) => s.kunde).map((s) => [`Leitfaden „${b.t}“`, s.text] as [string, string]));
-ok("Der Leitfaden hat Kundensätze UND Anweisungen", kundensaetze.length >= 10 && leitfaden.some((b) => b.s.some((s) => !s.kunde)));
-for (const [name, text] of kundensaetze) {
-  const funde = wandPruefen(text);
-  ok(`Wand: ${name}: „${text.slice(0, 48)}…“`, funde.length === 0, funde.map((f) => `${f.art} „${f.treffer}“`).join("; "));
-  const geist = GEIST.filter(([m, n]) => n !== "Dauer mit Ziffer" && m.test(text)).map(([, n]) => n);
-  ok(`Geist: ${name}: „${text.slice(0, 48)}…“`, geist.length === 0, geist.join(", "));
+const BLOECKE_SOLL = ["Vor jedem Anruf", "Erstanruf: Begrüßung und Bestätigung", "Erstanruf: Nutzen und Termin", "Erstanruf: Festmachen",
+  "Erstgespräch: den Weg zeigen", "Angebot und Abschluss", "Einwände", "Was du nie sagst"];
+gleich("Leitfaden: die acht Blöcke aus dem Bauplan, in dieser Reihenfolge", leitfaden.map((b) => b.t), BLOECKE_SOLL);
+const kundensaetze = leitfaden.flatMap((b) => b.s.filter((s) => s.kunde).map((s) => ({ block: b.t, text: s.text })));
+const anweisungen = leitfaden.flatMap((b) => b.s.filter((s) => !s.kunde).map((s) => ({ block: b.t, text: s.text })));
+ok("Leitfaden: Kundensätze UND Anweisungen", kundensaetze.length >= 30 && anweisungen.length >= 20, `${kundensaetze.length} Kundensätze, ${anweisungen.length} Anweisungen`);
+ok("Leitfaden: „Was du nie sagst“ hat nur Anweisungen", leitfaden.find((b) => b.t === "Was du nie sagst")!.s.every((s) => !s.kunde));
+for (const { block, text } of kundensaetze) {
+  const fall = `${block}: „${text.slice(0, 60)}…“`;
+  const t = ohneAnfuehrung(text);
+  regel("Leitfaden-Kundensätze: Hauswand (wandPruefen) ohne Fund", wandPruefen(t).length === 0, `${fall} → ${wandPruefen(t).map((f) => f.treffer).join(", ")}`);
+  regel("Leitfaden-Kundensätze: kein Bank-Vorbehalt", !radarBankVorbehalt(t), `${fall} → ${radarBankVorbehalt(t)}`);
+  regel("Leitfaden-Kundensätze: Global-Regeln (globalWortPruefen) ohne Fund", globalWortPruefen(t).length === 0, `${fall} → ${globalWortPruefen(t).map((f) => f.treffer).join(", ")}`);
+  regel("Leitfaden-Kundensätze: Geist (bis zu, Bankname, Prozent, Frist mit Ziffer …)", !GEIST.some(([m, n]) => n !== "Dauer mit Ziffer" && m.test(t)), fall);
+  regel("Leitfaden-Kundensätze: E-556-Wortliste ohne Fund", e556Funde(t).length === 0, `${fall} → ${e556Funde(t).join(", ")}`);
+  regel("Leitfaden-Kundensätze: Sie-Form", !SIE_FORM.test(vorgelesen(text)), fall);
+  // Wie der Leitfaden-Prüfer des Teams (werkzeuge/leitfaden/leitfaden.mts): Telefonregeln der Prüf-KI und die Worthygiene.
+  const sprech = gesprochen(text);
+  regel("Leitfaden-Kundensätze: Telefonregeln (telefonRegeln) ohne Fund", telefonRegeln(sprech).length === 0, `${fall} → ${telefonRegeln(sprech).map((p) => `${p.schwere}:${p.regel}`).join(", ")}`);
+  regel("Leitfaden-Kundensätze: Worthygiene ohne Fund", worthygiene(sprech).length === 0, `${fall} → ${worthygiene(sprech).join(", ")}`);
+  // Länder: [AT] und alles ohne Marke außerhalb des Angebots-Blocks hört auch ein Kunde aus Österreich. Geprüft wird, was der
+  // Mitarbeiter SAGT (bei Einwänden die Antwort) — die Frage des Kunden („Bekomme ich ein US-Konto …?“) ist nicht unser Satz.
+  const marke = text.match(/\[(DE\/CH|AT|CH|nur DE|bestehende US-LLC|anderes Land)[^\]]*\]/)?.[1] ?? null;
+  const fuerAlle = marke === null && block !== "Angebot und Abschluss";
+  if (marke === "AT" || fuerAlle || marke === "bestehende US-LLC" || marke === "anderes Land") regel("Leitfaden: Sätze für Österreich ohne Finanzierung, Konto, Karte, Kapital, Betrag, „Unternehmensberatung“", !AT_WAND.test(sprech), fall);
+  if (marke === "CH") regel("Leitfaden: Sätze für die Schweiz ohne Konto- und Kartenwort", !/\bkont(?:o|en)\w*|karte/i.test(sprech), fall);
+  // Die Global-Wortwand: Sätze ohne Marke gelten überall, [DE/CH] in Deutschland und der Schweiz.
+  const z = vorgelesen(text);
+  if (marke === null || marke === "nur DE" || marke === "DE/CH" || marke === "bestehende US-LLC" || marke === "anderes Land") wandZeilen.unterseite.add(z);
+  if (marke === null || marke === "DE/CH" || marke === "CH" || marke === "bestehende US-LLC") wandZeilen.schweiz.add(z);
+  if (fuerAlle || marke === "AT" || marke === "bestehende US-LLC" || marke === "anderes Land") wandZeilen.oesterreich.add(z);
 }
-ok("Der Leitfaden nennt die drei Pflichthinweise wörtlich", GLOBAL_PFLICHTHINWEIS.de.every((h) => kundensaetze.some(([, t]) => t.includes(h))));
-ok("Der Leitfaden nennt alle vier Preise aus dem Katalog", GLOBAL_PAKETE.every((g) => globalPreisZeile().includes(globalPreisText(g.key))));
-const mail = globalInfoMail({ ansprechpartner: "Frau Beispiel", firma: "Beispiel GmbH", agentName: "Nikita Prüfstand" });
+sammelAus(kundensaetze.length);
+for (const { block, text } of [...kundensaetze, ...anweisungen]) regel("Leitfaden: keine echten Namen von Mitarbeitern (nur Platzhalter, Bauplan Regel 4)", !ECHTE_NAMEN.test(text), `${block}: ${text.slice(0, 60)}`);
+sammelAus(kundensaetze.length + anweisungen.length);
 {
-  const funde = wandPruefen(mail.text);
-  ok("Wand: Info-Mail nach dem Gespräch", funde.length === 0, funde.map((f) => `${f.art} „${f.treffer}“`).join("; "));
-  const geist = GEIST.filter(([m]) => m.test(mail.text)).map(([, n]) => n);
-  ok("Geist: Info-Mail nach dem Gespräch", geist.length === 0, geist.join(", "));
-  ok("Info-Mail: Sie-Form, kein Du", !/\b(du|dein|deine|dir|dich)\b/i.test(mail.text));
-  ok("Info-Mail nennt jeden Preis als „einmalig“", GLOBAL_PAKETE.every((g) => mail.text.includes(`${globalPreisText(g.key)} einmalig`)));
-  // E-476 Scheibe 4 (05.11.2026), vorher → nachher: vorher stand jeder Pflichthinweis wörtlich in der Info-Mail, auch der Satz
-  // „Über Konto, Karte und Rahmen entscheidet allein das jeweilige Institut.“ Nachher: wörtlich OHNE diesen Bank-Vorbehalt
-  // (E-468: kein „das Institut entscheidet“ in Mails; Plan Lead-Weg 2.0, 4.6) — Steuer- und Meldepflicht bleiben Wort für Wort.
-  ok("Info-Mail nennt die drei Pflichthinweise (ohne Bank-Vorbehalt, E-468)", GLOBAL_PFLICHTHINWEIS.de.every((h) => mail.text.includes(ohneBankVorbehalt(h))) && !/entscheidet allein das jeweilige Institut/.test(mail.text));
-  // 29.10.2026 (E-461): Das Erstgespräch steht auf der Startseite fiaon.com/ (vorher /business).
-  ok("Info-Mail verlinkt /business/start und /#gespraech", mail.text.includes("https://fiaon.com/business/start") && mail.text.includes("https://fiaon.com/#gespraech"));
-  ok("Info-Mail: kein /business-antrag, keine Monatsrate, keine Bankdaten", !/business-antrag|im Monat|\/Monat|IBAN|\bBIC\b/i.test(mail.text));
-  ok("Info-Mail: Anrede und Absender stehen drin", mail.text.startsWith("Guten Tag Frau Beispiel,") && mail.text.includes("Nikita Prüfstand") && mail.betreff.includes("Beispiel GmbH"));
-  ok("Info-Mail ohne Ansprechpartner: neutrale Anrede", globalInfoMail({ firma: "X", agentName: "Y" }).text.startsWith("Guten Tag,"));
+  const kundenText = kundensaetze.map((x) => x.text).join("\n");
+  const alles = [...kundensaetze, ...anweisungen].map((x) => x.text).join("\n");
+  // Die festen Sätze stehen per Import drin — wortgleich (Bauplan Regel 1).
+  const pflicht: [string, string][] = [
+    ["Rolle (beleg rolle)", beleg("rolle")], ["S12", satz("S12")], ["HONORAR-AT", weitererSatz("HONORAR-AT")], ["HONORAR-SCHLUSS", weitererSatz("HONORAR-SCHLUSS")],
+    ["Honorar vorab (beleg)", beleg("honorarVorab")], ["S7 mit der Frist-Zeile", `${satz("S7")} ${GELD_ZURUECK.de.mittel[0]}`], ["S2", satz("S2")],
+    ["S5-C", satz("S5-C")], ["KONTO-CH", weitererSatz("KONTO-CH")], ["S10", satz("S10")], ["Für wen nicht (beleg)", beleg("fuerWenNicht")],
+    ["POSITIONIERUNG-AT", weitererSatz("POSITIONIERUNG-AT")], ["S17", satz("S17")], ["LEITSATZ", weitererSatz("LEITSATZ")],
+    ["MIAMI", weitererSatz("MIAMI")], ["UNTERLAGEN-ZUERST", weitererSatz("UNTERLAGEN-ZUERST")], ["SCHLUSS", weitererSatz("SCHLUSS")],
+    ["Registernummer", `Companies House, Nr. ${FIAON_FIRMA.companyNo}`],
+    ["Fast-Track mit Betrag aus SAETZE_BETRAEGE", `Fast-Track auf Wunsch: ${SAETZE_BETRAEGE.de.fastTrack} für Vorrang in allen Schritten. Sie wählen ihn in Ihrem Angebot.`],
+  ];
+  for (const [name, s] of pflicht) regel("Leitfaden: die festen Sätze wortgleich aus shared/fiaon-global-saetze.ts", kundenText.includes(s), name);
+  for (const x of sechsSchritte("de", "DE").schritte) regel("Leitfaden: die sechs Schritte für Deutschland, „Was wir tun“ ganz (Satz + Bedingung)", kundenText.includes(`Schritt ${x.nr} · ${x.titel}`) && kundenText.includes(`${x.satz} ${x.bedingung}`), `Schritt ${x.nr}`);
+  sammelAus(pflicht.length + 6);
+  // E-556 Regel 1: WEITERE_SAETZE.ZAHLUNG nur mit dem ersten Satz — „Kein Abo, keine Abbuchung.“ sagt der Team-Leitfaden nicht.
+  const zahlung = `Sie zahlen per Rechnung und Überweisung an die ${FIAON_FIRMA.name}.`;
+  ok("Leitfaden: Zahlung = der erste Satz von WEITERE_SAETZE.ZAHLUNG, ohne „Kein Abo, keine Abbuchung“", WEITERE_SAETZE.ZAHLUNG.de.startsWith(zahlung) && kundenText.includes(zahlung) && !kundenText.includes(WEITERE_SAETZE.ZAHLUNG.de));
+  ok("Leitfaden: Erstanruf wörtlich, mit Platzhaltern statt Namen", kundenText.includes("Guten Tag Herr [Nachname], hier ist [Ihr Name] von FIAON Global.") && kundenText.includes("Passt es gerade für drei Minuten?") && kundenText.includes("In welchem Land haben Sie Ihren Wohnsitz?"));
+  ok("Leitfaden: Nutzen und Termin für DE/CH und Österreich — mit der Gesprächsperson, zwei Zeiten", /\[DE\/CH\] „Im Erstgespräch zeigt Ihnen \[Gesprächsperson\] aus dem Büro von Justin Schwarzott in dreißig Minuten den Weg zu Ihrer US-Gesellschaft und was er kostet\. Am \[Tag\] um \[Uhrzeit\] Uhr oder am \[Tag\] um \[Uhrzeit\] Uhr ist ein Termin frei\./.test(kundenText)
+    && /\[AT\] „Im Erstgespräch zeigt Ihnen \[Gesprächsperson\] aus dem Büro von Justin Schwarzott in dreißig Minuten, wie wir Ihre US-Gesellschaft gründen\./.test(kundenText));
+  ok("Leitfaden: gebucht wird mit „Termin bei Justin eintragen“ — in die freien Zeiten der Gesprächsperson", anweisungen.some((x) => x.text.includes("„Termin bei Justin eintragen“") && x.text.includes("freien Zeiten der Gesprächsperson")));
+  ok("Leitfaden: Plattform-Telefon nennt „Zu Beginn sagen“ und „Ohne Aufzeichnung fortsetzen“, zitiert den Aufnahme-Satz aber nicht", anweisungen.some((x) => x.text.includes("„Zu Beginn sagen“") && x.text.includes("„Ohne Aufzeichnung fortsetzen“")) && !/aufgezeichnet|Qualitätssicherung/.test(alles));
+  ok("Leitfaden: WhatsApp nur mit dem Satz beim Häkchen (per Import, als Anweisung)", anweisungen.some((x) => x.text.includes(GLOBAL_WA_TELEFON_SATZ.de) && /Häkchen/.test(x.text)) && !kundensaetze.some((x) => x.text.includes(GLOBAL_WA_TELEFON_SATZ.de)));
+  ok("Leitfaden: Abschluss — „eingereicht“, nur Justin nimmt an, nie „freigegeben“ beim Selbst-Angebot", anweisungen.some((x) => /„eingereicht“/.test(x.text) && /NUR Justin/.test(x.text) && /nie „freigegeben“/.test(x.text)) && !/freigegeben/.test(kundenText));
+  ok("Leitfaden: Geld zurück mit dem Hinweis auf die Verträge ab 16.11. (Fassung E-512)", anweisungen.some((x) => x.text.includes("ab 16.11.") && x.text.includes("E-512")));
+  ok("Leitfaden: neue Texte sagen „Justin Schwarzott“, nie „Herr Schwarzott“ allein", !/Herr Schwarzott/.test(kundenText) && /Justin Schwarzott/.test(kundenText));
+  // Was nie gesagt wird, steht NUR in „Was du nie sagst“ — als Verbot, mit dem besseren Satz.
+  const nie = leitfaden.find((b) => b.t === "Was du nie sagst")!.s.map((s) => s.text).join("\n");
+  const ausserhalb = leitfaden.filter((b) => b.t !== "Was du nie sagst").flatMap((b) => b.s.map((s) => s.text)).join("\n");
+  ok("Leitfaden: Paket, Festpreis, Einmalpreis, Team vor Ort, Kein Abo, Partner-Steuerberater, Kartenleiter, Express, kostenlos nur in „Was du nie sagst“",
+    !/\bpakete?\b|festpreis|einmalpreis|team vor ort|kein abo|steuerberater|kartenleiter|\bexpress\b|kostenlos|global vip|unverbindlich|keine zusage/i.test(ausserhalb));
+  const NIE_SOLL = ["„bis zu …“", "„Festpreis“", "„Einmalpreis“", "„Pakete“", "„garantiert“", "„Das Institut entscheidet“", "„entscheidet allein das Institut“",
+    "„keine Zusage“", "„unverbindlich“", "„Beratung“", "„Beratungsgespräch“", "„kostenlos“ → „kostenfrei“", "„Express“ → „Fast-Track“", "„Team vor Ort“",
+    "„Kartenleiter“", "„Steuerersparnis“", "„Kein Abo, keine Abbuchung“", "„Partner-Steuerberater“", "„Partner-Anwälte“", "„Herr Schwarzott“",
+    "Österreich:", "Schweiz:", "Land unbekannt", "Banknamen", "Limits", "Prozente als Zahl", "Visum"];
+  for (const w of NIE_SOLL) regel("„Was du nie sagst“: jedes Verbot aus Bauplan Regel 2 und den Länderregeln steht drin", nie.includes(w), w);
+  sammelAus(NIE_SOLL.length);
+  // Der Kasten „Was ich dem Kunden NICHT zusage“ (client/src/pages/agent/global-logik.ts, nichtZusagen) sucht genau diese vier Anfänge.
+  const nieZu = anweisungen.filter((x) => /^NIE zusagen/.test(x.text)), steuerRecht = anweisungen.filter((x) => /^Steuer und Recht/.test(x.text));
+  ok("Kasten in global-logik.ts: genau EINE Anweisung „NIE zusagen …“ (Karte, Rahmen, Zinssatz, Frist, Steuerersparnis, Darlehen, Banknamen) und EINE „Steuer und Recht …“, in dieser Reihenfolge",
+    nieZu.length === 1 && steuerRecht.length === 1 && ["Karte", "Rahmen", "Zinssatz", "Frist", "Steuerersparnis", "Darlehen", "Banknamen"].every((w) => nieZu[0].text.includes(w))
+    && anweisungen.indexOf(nieZu[0]) < anweisungen.indexOf(steuerRecht[0]));
+  ok("Kasten in global-logik.ts: genau EIN Kundensatz „„Bekomme ich dann sicher …“ (S2) und EINER „„Spare ich damit Steuern …“ (S10)",
+    kundensaetze.filter((x) => /^„Bekomme ich dann sicher/.test(x.text)).length === 1 && kundensaetze.filter((x) => /^„Spare ich damit Steuern/.test(x.text)).length === 1
+    && kundensaetze.some((x) => /^„Bekomme ich dann sicher/.test(x.text) && x.text.includes(satz("S2"))) && kundensaetze.some((x) => /^„Spare ich damit Steuern/.test(x.text) && x.text.includes(satz("S10"))));
 }
+
+// ── 4b. Die Klappe „Angebot gemeinsam öffnen“ (GLOBAL_ANGEBOT_OEFFNEN, für Teil A2) ──
+{
+  const box = GLOBAL_ANGEBOT_OEFFNEN;
+  const kunde = box.filter((s) => s.kunde).map((s) => s.text).join("\n");
+  ok("Angebot gemeinsam öffnen: Sätze UND Anweisungen, zuerst die Anweisung „Nur Deutschland und Schweiz …“",
+    Array.isArray(box) && box.length >= 8 && box.some((s) => s.kunde) && !box[0].kunde && box[0].text.startsWith("Nur Deutschland und Schweiz, mit Kapital, unter 1 Mio. US-$") && box[0].text.includes("persönlicher Weg (Justin legt das Angebot an)"));
+  ok("Angebot gemeinsam öffnen: Honorarrechner, Auftrag online, Vertrag mit der Auftragsbestätigung, vorher zahlen Sie nichts",
+    kunde.includes(`Ihr persönliches Angebot fordern Sie auf fiaon.com im Honorarrechner an. ${weitererSatz("SCHLUSS")}`)
+    && kunde.includes("Danach öffnet sich Ihr persönliches Angebot; Ihren Auftrag erteilen Sie online. Mit unserer Auftragsbestätigung kommt Ihr Vertrag zustande. Vorher zahlen Sie nichts."));
+  ok("Angebot gemeinsam öffnen: gemeinsam öffnen mit dem Pfad aus verkaufPfad()", kunde.includes(`Dann öffnen Sie bitte fiaon.com${verkaufPfad("de")} — ich bleibe am Telefon.`) && verkaufPfad("de") === "/business/start");
+  ok("Angebot gemeinsam öffnen: so führst du ihn — bis „Angebot anfordern“ (HANDLUNGEN)", box.some((s) => !s.kunde && s.text.includes(`Honorarübersicht › „${handlung("angebot")}“`)));
+  ok("Angebot gemeinsam öffnen: Selbst-Angebot ohne „freigegeben“, Justin prüft binnen sieben Tagen", kunde.includes("Ihr Angebot liegt für Sie bereit. Bitte wählen Sie Ihren Rahmen und unterzeichnen Sie.")
+    && kunde.includes("Danach prüft Justin Schwarzott Ihren Auftrag persönlich und antwortet Ihnen innerhalb von sieben Tagen per E-Mail.") && !/freigegeben/.test(kunde));
+  ok("Angebot gemeinsam öffnen: Honorarrechner nur Delaware", kunde.includes("Ihr Angebot aus dem Honorarrechner gilt für Delaware. Florida oder Wyoming wählen Sie im Gespräch mit uns."));
+  const block6 = leitfaden.find((b) => b.t === "Angebot und Abschluss")!.s;
+  ok("Angebot gemeinsam öffnen: steht ganz im Leitfaden-Block „Angebot und Abschluss“", box.every((s) => block6.some((x) => x.text === s.text && x.kunde === s.kunde)));
+  for (const s of box.filter((x) => x.kunde)) { wandZeilen.unterseite.add(vorgelesen(s.text)); wandZeilen.schweiz.add(vorgelesen(s.text)); }
+}
+
+// ── 4c. Honorarrechner, Gesprächsperson, Land (die Bausteine für Teil A2) ────
+gleich("honorarrechnerUrl(): fiaon.com/business/start, englisch /en/business/start — aus verkaufPfad()",
+  [honorarrechnerUrl(), honorarrechnerUrl("de"), honorarrechnerUrl("en")],
+  ["https://fiaon.com/business/start", `https://fiaon.com${verkaufPfad("de")}`, `https://fiaon.com${verkaufPfad("en")}`]);
+gleich("infoMailGespraechMit: Justin · Name aus dem Team · kein brauchbarer Name",
+  [infoMailGespraechMit({ justin: true, name: null }), infoMailGespraechMit({ justin: false, name: "Erika Beispiel" }), infoMailGespraechMit({ justin: false, name: "  Erika   Beispiel " }),
+    infoMailGespraechMit({ justin: false, name: null }), infoMailGespraechMit({ justin: false, name: "erika@beispiel.example" }), infoMailGespraechMit({ justin: false, name: "X" })],
+  ["unser Gründer Justin Schwarzott", "Erika Beispiel aus unserem Team", "Erika Beispiel aus unserem Team", "ein Mitglied unseres Teams", "ein Mitglied unseres Teams", "ein Mitglied unseres Teams"]);
+gleich("infoMailLand: Vorwahl zuerst (DE, AT, CH, sonst ANDERES), dann .de/.at/.ch, sonst null",
+  [infoMailLand("+49 151 00000000", null), infoMailLand("0043 664 0000000", null), infoMailLand("+41 44 000 00 00", "x@beispiel.de"), infoMailLand("+44 20 0000 0000", null),
+    infoMailLand("+1 305 000 0000", "x@beispiel.de"), infoMailLand("0151 0000000", "x@beispiel.de"), infoMailLand(null, "x@beispiel.co.at"), infoMailLand("", "x@beispiel.ch"),
+    infoMailLand(null, "x@beispiel.com"), infoMailLand(null, null), infoMailLand("kaputt", "kein-at-zeichen.de")],
+  ["DE", "AT", "CH", "ANDERES", "ANDERES", "DE", "AT", "CH", null, null, null]);
+
+// ── 4d. Die Info-Mail — jede Fassung ─────────────────────────────────────────
+{
+  const LAENDER: (SatzLand | null)[] = ["DE", "CH", "AT", "ANDERES", null];
+  const ARTEN: InfoMailArt[] = ["erreicht", "nicht_erreicht", "neutral"];
+  const LINK = "https://fiaon.com/g/AbCdEfGh23";
+  const GP_SATZ = "Ihr Erstgespräch führt Max Beispiel aus unserem Team: kostenfrei, etwa dreißig Minuten, am Telefon.";
+  const ALTE_SAETZE = [GLOBAL_KAPITAL_FREI.de.satz, GLOBAL_KAPITAL_FREI.de.steuer, GLOBAL_ROLLEN.de.fiaon, GLOBAL_ROLLEN.de.partner, GLOBAL_ROLLEN.de.kosten, GLOBAL_GELD_ZURUECK.de.text, GLOBAL_GELD_ZURUECK.de.bedingungen];
+  const KREDIT_SATZ = FESTE_SAETZE.S8.de.split(/(?<=\.)\s+/)[1] ?? "—";
+  let n = 0;
+  for (const land of LAENDER) for (const lead of [false, true]) for (const art of ARTEN) {
+    n++;
+    const m = globalInfoMail({ ansprechpartner: "Frau Beispiel", firma: "Beispiel GmbH", agentName: "Erika Beispiel", art, land,
+      lead: lead ? { link: LINK, gespraechMit: infoMailGespraechMit({ justin: false, name: "Max Beispiel" }) } : null });
+    const t = m.text;
+    const fall = `${land ?? "unbekannt"}·${lead ? "Lead" : "kalt"}·${art}`;
+    const vorsichtig = land === null || land === "AT";
+    const dach = land === "DE" || land === "CH";
+    regel("Info-Mail: Hauswand (wandPruefen) ohne Fund", wandPruefen(t).length === 0, `${fall} → ${wandPruefen(t).map((f) => f.treffer).join(", ")}`);
+    regel("Info-Mail: kein Bank-Vorbehalt (radarBankVorbehalt)", !radarBankVorbehalt(t), `${fall} → ${radarBankVorbehalt(t)}`);
+    regel("Info-Mail: Global-Regeln (globalWortPruefen) ohne Fund", globalWortPruefen(t).length === 0, `${fall} → ${globalWortPruefen(t).map((f) => f.treffer).join(", ")}`);
+    regel("Info-Mail: Geist (bis zu, Bankname, Prozent, Frist und Dauer mit Ziffer …)", !GEIST.some(([re]) => re.test(t)), `${fall} → ${GEIST.filter(([re]) => re.test(t)).map(([, x]) => x).join(", ")}`);
+    regel("Info-Mail: E-556-Wortliste ohne Fund (kein Paket, Festpreis, Team vor Ort, Institut-Satz, Partner-Satz, kostenlos …)", e556Funde(t).length === 0, `${fall} → ${e556Funde(t).join(", ")}`);
+    regel("Info-Mail: Sie-Form, keine echten Mitarbeiternamen", !SIE_FORM.test(t) && !ECHTE_NAMEN.test(t), fall);
+    regel("Info-Mail: kein alter Paketname, kein Paketpreis, kein Paket-Link", !GLOBAL_PAKETE.some((g) => t.includes(g.de.name) || t.includes(globalPreisText(g.key))) && !/#pakete|\?paket=|einmalig/.test(t), fall);
+    regel("Info-Mail: kein Satz aus der Paket-Zeit (Kapital für Europa, Partner-Rollen, Geld-zurück der Pakete)", !ALTE_SAETZE.some((s) => t.includes(s)), fall);
+    regel("Info-Mail: Anrede, Gruß mit dem Produktnamen, Betreff wie bisher", t.startsWith("Guten Tag Frau Beispiel,\n\n") && t.endsWith(`Freundliche Grüße\nErika Beispiel\nFIAON Global · ${weitererSatz("PRODUKTNAME")}\nfiaon.com`)
+      && m.betreff === (art === "erreicht" ? "FIAON Global — die Unterlagen zu unserem Gespräch (Beispiel GmbH)" : "FIAON Global — in Kürze, worum es geht (Beispiel GmbH)"), fall);
+    regel("Info-Mail: Einstieg passt zum Anruf (danke nur nach „erreicht“)", art === "erreicht" ? t.includes("danke für das Gespräch eben.")
+      : art === "nicht_erreicht" ? t.includes("ich habe heute versucht, Sie zu erreichen") && !t.includes("danke für das Gespräch") : !t.includes("danke für das Gespräch") && !t.includes("versucht"), fall);
+    regel("Info-Mail: Positionierung — Österreich und unbekannt POSITIONIERUNG-AT, sonst POSITIONIERUNG", t.includes(weitererSatz(vorsichtig ? "POSITIONIERUNG-AT" : "POSITIONIERUNG")) && !t.includes(weitererSatz(vorsichtig ? "POSITIONIERUNG" : "POSITIONIERUNG-AT")), fall);
+    regel("Info-Mail: Österreich und unbekannt ohne Finanzierung, Konto, Karte, Kapital, Kredit, Betrag, „Unternehmensberatung“", !vorsichtig || !AT_WAND.test(t), `${fall} → ${t.match(AT_WAND)?.[0]}`);
+    regel("Info-Mail: Schweiz ohne Konto- und Kartenwort", land !== "CH" || !/\bkont(?:o|en)\w*|karte/i.test(t), `${fall} → ${t.match(/\bkont(?:o|en)\w*|karte/i)?.[0]}`);
+    regel("Info-Mail: Honorarrechner nur für Deutschland und die Schweiz", t.includes(honorarrechnerUrl()) === dach, fall);
+    regel("Info-Mail: kein Satz steht zweimal", (() => { const s = t.split(/(?<=[.!?:])\s+/).map((x) => x.trim()).filter((x) => x.length > 25); return new Set(s).size === s.length; })(), fall);
+    if (lead) {
+      regel("Info-Mail (Lead): Gesprächsperson, kostenfrei, Terminlink, Antwort per Mail", t.includes(GP_SATZ) && t.includes(`Ihren Termin wählen Sie hier, Ihre Angaben sind schon eingetragen:\n${LINK}`) && t.includes("Oder antworten Sie auf diese E-Mail."), fall);
+      regel("Info-Mail (Lead): Danach-Satz — Österreich/unbekannt „wie wir sie gründen“, sonst „was es kostet“", vorsichtig
+        ? t.includes("ob eine US-Gesellschaft zu Ihrem Vorhaben passt und wie wir sie gründen.") && !t.includes("was es kostet")
+        : t.includes("ob eine US-Gesellschaft zu Ihrem Vorhaben passt, wie der Ablauf ist und was es kostet."), fall);
+      regel("Info-Mail (Lead): keine Preisliste, kein Geld-zurück, keine Schritte-Liste", !/€/.test(t) && !t.includes(satz("S7")) && !t.includes("So arbeiten wir:") && !t.includes(GLOBAL_GESPRAECH_URL), fall);
+      regel("Info-Mail (Lead): „Was Sie wissen sollten“ — Eigentum, S10, Fragen-Seite", t.includes(`Was Sie wissen sollten:\n- ${beleg("eigentum")}\n- ${satz("S10")}\n- Was Sie zu Steuern und Meldepflichten wissen sollten, steht hier: ${GLOBAL_FRAGEN_URL}`), fall);
+      regel("Info-Mail (Lead): Honorarrechner-Hinweis nur DE/CH", t.includes(`Ihr Honorar sehen Sie vorab im Honorarrechner auf fiaon.com, bevor Sie sich festlegen:\n${honorarrechnerUrl()}`) === dach, fall);
+    } else {
+      const vier = vierSchritte("de", vorsichtig ? "AT" : land!);
+      regel("Info-Mail (Kaltakquise): „So arbeiten wir“ = vierSchritte für dieses Land, nummeriert", t.includes(`So arbeiten wir:\n${vier.schritte.map((x, i) => `${i + 1}. ${x.titel}: ${x.text}`).join("\n")}`), fall);
+      regel("Info-Mail (Kaltakquise): Honorar — DE/CH/ANDERES S12 mit Zahlungssatz, Österreich/unbekannt HONORAR-AT ohne Betrag", vorsichtig
+        ? t.includes(weitererSatz("HONORAR-AT")) && !/€/.test(t)
+        : t.includes(`${satz("S12")} Sie zahlen per Rechnung und Überweisung an die ${FIAON_FIRMA.name}.`), fall);
+      regel("Info-Mail (Kaltakquise): Geld zurück (S7 + Frist-Zeile) nur Deutschland und Schweiz", t.includes(`${satz("S7")}\n${GELD_ZURUECK.de.mittel[0]}`) === dach && (dach || !t.includes(satz("S7"))), fall);
+      regel("Info-Mail (Kaltakquise): Angebot im Honorarrechner (DE/CH), das Gespräch für alle", (!dach || t.includes(`Ihr persönliches Angebot fordern Sie auf fiaon.com im Honorarrechner an. Ihr Honorar sehen Sie, bevor Sie sich festlegen:\n${honorarrechnerUrl()}`))
+        && t.includes(`Wenn Sie lieber erst Fragen klären: Antworten Sie auf diese E-Mail oder vereinbaren Sie ein Gespräch:\n${GLOBAL_GESPRAECH_URL}`), fall);
+      regel("Info-Mail (Kaltakquise): Was Sie wissen sollten — Eigentum, Pflichthinweis Steuer und Meldepflicht, nie der Karten-Pflichthinweis der Pakete",
+        t.includes(`Was Sie wissen sollten:\n- ${beleg("eigentum")}`) && t.includes(GLOBAL_PFLICHTHINWEIS.de[0]) && t.includes(GLOBAL_PFLICHTHINWEIS.de[1]) && !t.includes(GLOBAL_PFLICHTHINWEIS.de[2]), fall);
+      regel("Info-Mail (Kaltakquise): Kredit-Satz (Satz 2 von S8) außer Österreich/unbekannt", t.includes(KREDIT_SATZ) === !vorsichtig && !t.includes(FESTE_SAETZE.S8.de), fall);
+      // Deutschland laut Bauplan; ANDERES ebenso, weil die vier Schritte dort Konten und Kreditkarten nennen (LAENDER_REGELN: S2).
+      regel("Info-Mail (Kaltakquise): Deutschland und ANDERES mit S2 und S11, Schweiz mit KONTO-CH (einmal), Österreich/unbekannt ohne", land === "DE" || land === "ANDERES" ? t.includes(satz("S2")) && t.includes(satz("S11"))
+        : land === "CH" ? t.split(weitererSatz("KONTO-CH")).length === 2 && !t.includes(satz("S2")) && !t.includes(satz("S11")) : !t.includes(satz("S2")) && !t.includes(satz("S11")), fall);
+    }
+    const zeilen = t.split("\n").map((z) => z.replace(/^- /, "").replace(/^\d+\. /, "").trim()).filter(Boolean);
+    for (const z of zeilen) wandZeilen[land === "CH" ? "schweiz" : vorsichtig ? "oesterreich" : "unterseite"].add(z);
+  }
+  sammelAus(n);
+  ok("Info-Mail: alter Aufruf ohne Land und ohne Art → „erreicht“, vorsichtige Fassung, neutrale Anrede", (() => {
+    const m = globalInfoMail({ firma: "X", agentName: "Y" });
+    return m.text.startsWith("Guten Tag,\n\ndanke für das Gespräch eben.") && m.text.includes(weitererSatz("POSITIONIERUNG-AT")) && !/€/.test(m.text);
+  })());
+  ok("Info-Mail (Lead): ohne brauchbare Gesprächsperson „ein Mitglied unseres Teams“", globalInfoMail({ firma: "X", agentName: "Y", land: "DE", lead: { link: LINK, gespraechMit: "" } }).text.includes("Ihr Erstgespräch führt ein Mitglied unseres Teams: kostenfrei"));
+}
+
+// ── 4e. Die Global-Wortwand über alle Kundensätze und Info-Mail-Zeilen (scripts/pruef-global-leitfaden.ts --text) ──
+// Eine Zeile = ein Text; je Fläche ein Lauf (Österreich und Schweiz haben eigene ORT-Regeln). Hart = SPERRE oder ORT.
+function globalWortwand(zeilen: Set<string>, flaeche: Flaeche): { ok: boolean; funde: string } {
+  const ordner = mkdtempSync(path.join(tmpdir(), "e556-wortwand-"));
+  const textDatei = path.join(ordner, `${flaeche}.txt`);
+  try {
+    writeFileSync(textDatei, `${[...zeilen].join("\n")}\n`);
+    execFileSync(path.join(WURZEL, "node_modules/.bin/tsx"), [path.join(WURZEL, "scripts/pruef-global-leitfaden.ts"), "--text", textDatei, "--sprache", "de", "--knapp", "--flaeche", flaeche],
+      { cwd: WURZEL, encoding: "utf8", stdio: "pipe", timeout: 240_000 });
+    return { ok: true, funde: "" };
+  } catch (e: any) {
+    const aus = `${e?.stdout ?? ""}${e?.stderr ?? ""}`;
+    const harte = aus.split("\n").filter((z: string) => /^(?:SPERRE|ORT) · |GEGENPROBE|LÄDT NICHT/.test(z));
+    return { ok: false, funde: (harte.length ? harte : [aus.trim().slice(0, 300) || String(e?.message ?? e)]).slice(0, 8).join(" | ") };
+  } finally {
+    rmSync(ordner, { recursive: true, force: true });
+  }
+}
+for (const flaeche of ["unterseite", "schweiz", "oesterreich"] as Flaeche[]) {
+  const r = globalWortwand(wandZeilen[flaeche], flaeche);
+  ok(`Global-Wortwand (Fläche ${flaeche}, ${wandZeilen[flaeche].size} Zeilen): kein Treffer SPERRE oder ORT`, r.ok, r.funde);
+}
+
+// ── 4f. Die KI-Vorbereitung ──────────────────────────────────────────────────
 {
   const system = globalVorbereitungSystem();
-  ok("KI-Vorbereitung kennt die vier Global-Schlüssel, kein business_*", GLOBAL_PAKETE.every((g) => system.includes(g.key)) && !/business_(starter|pro|ultra|enterprise)/.test(system));
-  ok("KI-Vorbereitung verbietet Zusagen und Banknamen", /NIEMALS versprechen/.test(system) && /KEINE Banknamen/.test(system) && /entscheidet allein/.test(system));
-  ok("KI-Vorbereitung: Einmalpreis, keine Monatsrate als Angebot", /EINMALPREIS/.test(system) && !/€\/Monat|monatlich kündbar/.test(system));
+  const zeilen = system.split("\n");
+  const ohneVerbote = zeilen.filter((z) => !z.startsWith("NIEMALS")).join("\n");
+  ok("KI-Vorbereitung: JSON wie bisher, aber Feld „weg“ statt „paket“ (honorarrechner|persoenlich|miami|ohne_kapital|bestand)",
+    system.includes(`"weg":"honorarrechner|persoenlich|miami|ohne_kapital|bestand mit 1 Satz Begründung — oder: noch offen, weil …"`) && !/"paket"/.test(system)
+    && ["kurzlage", "schmerzpunkte", "einstieg", "fragen", "einwand_tipp"].every((f) => system.includes(`"${f}":`)) && /Antworte NUR als JSON/.test(system));
+  ok("KI-Vorbereitung: kein Paketschlüssel, kein business_*", !/global_(?:struktur|banking|kapital|vip)|business_(?:starter|pro|ultra|enterprise)/.test(system));
+  ok("KI-Vorbereitung: das eine Produkt, die sechs Schritte, S12 als Wissen", system.includes(`„${weitererSatz("PRODUKTNAME")}“`) && system.includes(satz("S12"))
+    && sechsSchritte("de", "DE").schritte.every((x) => system.includes(`${x.nr}. ${x.titel}`) && system.includes(x.satz)) && /NUR Hintergrundwissen/.test(system));
+  ok("KI-Vorbereitung: die Weiche (Honorarrechner, persönlich, Miami, ohne Kapital, bestehende LLC)", /- honorarrechner: Wohnsitz Deutschland oder Schweiz, will Kapital, Kapitalrahmen unter 1 Mio\. US-\$/.test(system)
+    && /- persoenlich: Wohnsitz Österreich oder ein anderes Land/.test(system) && /- miami: will ab 1 Mio\. US-\$/.test(system) && /- ohne_kapital:/.test(system) && /- bestand: hat schon eine US-LLC/.test(system));
+  ok("KI-Vorbereitung: Länderregeln (Österreich, Schweiz, unbekannt wie Österreich)", system.includes(weitererSatz("POSITIONIERUNG-AT")) && system.includes(weitererSatz("HONORAR-AT")) && system.includes(weitererSatz("KONTO-CH")) && /Land unbekannt: so vorsichtig wie Österreich/.test(system));
+  ok("KI-Vorbereitung: Ziel = fester Termin fürs Erstgespräch bei der Gesprächsperson", /ZIEL DES ANRUFS: ein fester Termin fürs Erstgespräch/.test(system) && /Gesprächsperson/.test(system));
+  ok("KI-Vorbereitung: verbietet Zusagen, Preise, Banknamen, Institut-Satz, Paket- und Partner-Sätze (Bauplan Regel 2)", /^NIEMALS/m.test(system)
+    && ["Banknamen", "Preise oder Beträge", "„bis zu“", "„Festpreis“", "„Einmalpreis“", "„Pakete“", "„Global VIP“", "„garantiert“", "dass eine Bank oder ein Institut entscheidet", "„keine Zusage“",
+      "„unverbindlich“", "„Beratung“", "„kostenlos“", "„Express“", "„Team vor Ort“", "„Kartenleiter“", "„Kein Abo, keine Abbuchung“", "Partner-Steuerberater", "„Herr Schwarzott“"].every((w) => system.includes(w)));
+  ok("KI-Vorbereitung: außerhalb der Verbots-Zeile kein Paket, Festpreis, Team vor Ort, Partner-Satz, Institut-Satz", e556Funde(ohneVerbote).length === 0 && !radarBankVorbehalt(ohneVerbote), e556Funde(ohneVerbote).join(", ") || String(radarBankVorbehalt(ohneVerbote)));
+  ok("KI-Vorbereitung: Einstieg und Einwand-Tipp ohne Preis, ohne Zusage, ohne Bank- oder Institut-Satz", /"einstieg":"[^"]*ohne Preis, ohne Zusage, ohne Kapital-, Bank- oder Institut-Satz"/.test(system) && /"einwand_tipp":"[^"]*ohne Preis, ohne Zusage, ohne Bank- oder Institut-Satz"/.test(system));
+  ok("KI-Vorbereitung: keine echten Mitarbeiternamen, keine Monatsrate", !ECHTE_NAMEN.test(system) && !/€\/Monat|monatlich kündbar/.test(system));
+}
+
+// ── 4g. globalPreisZeile (Pakete) — nur noch für den Copilot, bis die Hauptsitzung den Satz dort umstellt ──
+{
+  const leser: string[] = [];
+  const durch = (ordner: string): void => {
+    for (const e of readdirSync(path.join(WURZEL, ordner), { withFileTypes: true })) {
+      const p = `${ordner}/${e.name}`;
+      if (e.isDirectory()) { if (e.name !== "node_modules") durch(p); } else if (/\.tsx?$/.test(e.name) && datei(p).includes("globalPreisZeile")) leser.push(p);
+    }
+  };
+  for (const o of ["shared", "server", "client/src"]) durch(o);
+  ok("globalPreisZeile (Paketpreise): außer der Quelle bindet sie höchstens noch server/routes/fiaon-assistent.ts ein", leser.every((p) => p === "shared/fiaon-global-vertrieb.ts" || p === "server/routes/fiaon-assistent.ts"), leser.join(", "));
 }
 
 // ═══════════════════════════════════════════════════════════════════════════
@@ -347,14 +637,15 @@ ok("Stilllegen nur innerhalb der Kategorie (auskunft | global | konto)", funktio
 // ═══════════════════════════════════════════════════════════════════════════
 titel("7. DIE LESER");
 const firmen = datei("server/routes/fiaon-firmen.ts");
-ok("Firmen-Abschluss: keine harte business_*-Liste mehr", !/"business_starter"|"business_pro"|"business_ultra"|"business_enterprise"/.test(firmen));
-ok("Firmen-Abschluss: Pakete aus verkaufbarePakete(\"global\")", firmen.includes("verkaufbarePakete(\"global\").find"));
-ok("Firmen-Abschluss: Betrag aus dem Katalog, als Einmalpreis gemeldet", firmen.includes("betrag: paketDef.preisCents / 100, einmalig: !paketDef.abo"));
-ok("Firmen-Abschluss: keine Zustimmung vermerkt, die niemand gegeben hat (ag1–ag3 false) — und der Auftragslink geht mit",
-  firmen.includes("ag1: false, ag2: false, ag3: false,") && !/ag[123]: true/.test(firmen) && firmen.includes("auftragslink: globalStartUrl(paket)"));
+// E-556 (08.12.2026), vorher → nachher: Hier standen die Erwartungen an „Abschluss am Telefon“ (Pakete aus
+// verkaufbarePakete("global"), Betrag als Einmalpreis, Auftragslink je Paket, Auswahlfeld „einmalig“). Teil A2 nimmt das
+// Paket-Formular heraus (Route antwortet 410, Knöpfe „Angebot gemeinsam öffnen“ und „Honorarrechner-Link kopieren“) — die neuen
+// Knöpfe prüft scripts/pruef-e556-cockpit.ts (Teil A2). Hier bleibt, was vorher UND nachher gilt.
+ok("Firmen-Route: keine harte business_*-Liste", !/"business_starter"|"business_pro"|"business_ultra"|"business_enterprise"/.test(firmen));
+ok("Firmen-Route: nie eine Zustimmung vermerkt, die niemand gegeben hat (kein ag1–ag3: true)", !/ag[123]: true/.test(firmen));
 ok("Firmen-Route: Info-Mail und KI-Anweisung aus shared/fiaon-global-vertrieb.ts", firmen.includes("globalInfoMail(") && firmen.includes("globalVorbereitungSystem()") && !firmen.includes("Geschäftspakete ab 39,99"));
 const firmenSeite = datei("client/src/pages/agent/firmen.tsx");
-ok("Firmen-Cockpit: Auswahlfeld aus dem Katalog, „einmalig“ statt „/Monat“", firmenSeite.includes("verkaufbarePakete(\"global\")") && firmenSeite.includes("einmalig</option>") && !firmenSeite.includes("€/Monat") && !firmenSeite.includes("erste Rate"));
+ok("Firmen-Cockpit: keine Monatsrate", !firmenSeite.includes("€/Monat") && !firmenSeite.includes("erste Rate"));
 ok("Firmen-Cockpit: Leitfaden aus der gemeinsamen Quelle", firmenSeite.includes("globalLeitfaden()") && !firmenSeite.includes("39,99"));
 const anlage = datei("server/routes/fiaon-agent-anlage.ts");
 ok("Anlage: die alte Typ-Weiche (global → private) steht nirgends mehr als CODE",

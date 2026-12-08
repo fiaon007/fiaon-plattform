@@ -5,6 +5,9 @@
 //      WhatsApp-Link mit Kennung (hin und zurück), die Business-Wand (Privat-Links/-Wörter, Bank-Satz, Zinszahl, Zusage,
 //      „ohne Sicherheiten“, Steuer, Emoji, Vorstellung), feste Sätze und Musterdialoge durch beide Wände, Willkommens-Mail
 //      mit/ohne WhatsApp-Zeile, Opt-in-Satz, Handynummern, Quelltext-Wände (Eingang, Haken, Versand, Takt, Kasse).
+//      E-556 (08.12.2026): die neuen Vorlagen …_v2 (alte Wortlaute unverändert), feste Sätze ohne Gesprächsperson BYTE-GLEICH
+//      wie vorher, Fakten/Grenzen/Muster nur aus festen Sätzen je Land, die strengere Wand, A10 Gesprächsperson (Sätze,
+//      Auftrag, Wand, Länder, Vorlagen-Weiche, Quelltext). Erfundene Gesprächsperson: „Erika Beispiel“.
 //   B  LOKALE DATENBANK (DATABASE_URL auf 127.0.0.1:54329/fiaon_pruefstand…, WEGWERF-KOPIE): Business-Eingang (Kennung,
 //      offene Anfrage, „FIAON Global“) → nie ein Privat-Lead; zahlender Privatkunde → Privat-Mara; Welten-Sperre der Vorlagen;
 //      Weg merken (Daniels Auftrag zu, Nachfass-Stopp).
@@ -40,10 +43,13 @@ const LT = await import("../shared/fiaon-lead-texte");
 const ER = await import("../shared/fiaon-whatsapp-erlaubnis");
 const GLT = await import("../shared/fiaon-global-lead-texte");
 const TAKT = await import("../shared/fiaon-lead-takt");
+// E-556: die festen Sätze (eine Quelle) und die Hauswand der Kundentexte.
+const { satz: festerSatz, weitererSatz, GELD_ZURUECK: GZ, SAETZE_BETRAEGE: SB } = await import("../shared/fiaon-global-saetze");
+const { wandPruefen } = await import("../shared/fiaon-wortverbote");
 
 // ═══ A ═════════════════════════════════════════════════════════════════════
-abschnitt("A1 Die sechs Business-Vorlagen");
-const NAMEN = ["fiaon_gl_willkommen", "fiaon_gl_termin", "fiaon_gl_erinnerung", "fiaon_gl_nicht_erreicht", "fiaon_gl_nachfrage", "fiaon_gl_antwort"];
+abschnitt("A1 Die Business-Vorlagen (sechs freigegebene + E-556: zwei neue Fassungen mit der Gesprächsperson)");
+const NAMEN = ["fiaon_gl_willkommen", "fiaon_gl_termin", "fiaon_gl_erinnerung", "fiaon_gl_nicht_erreicht", "fiaon_gl_nachfrage", "fiaon_gl_antwort", "fiaon_gl_termin_v2", "fiaon_gl_erinnerung_v2"];
 const { sendePruefung } = await import("../server/lib/fiaon-whatsapp");
 for (const n of NAMEN) {
   const v = LT.WA_VORLAGEN.find((x) => x.name === n);
@@ -76,6 +82,28 @@ const ne = LT.WA_VORLAGEN.find((x) => x.name === "fiaon_gl_nicht_erreicht")!;
 ok(ne.knoepfe.some((k) => k.typ === "URL" && k.url === "https://fiaon.com/g/{{1}}" && /\/g\/[A-Za-z0-9]{10}$/.test(String(k.beispiel))), "„nicht erreicht“: Link-Knopf mit persönlichem Code");
 ok(require_istStopp("Keine Nachrichten mehr"), "„Keine Nachrichten mehr“ ist ein STOPP");
 ok(LT.WA_VORLAGEN[0].name === "fiaon_kk_anfrage", "WA_VORLAGEN[0] bleibt der Privat-Erstkontakt (alte Prüfstände)");
+// E-556 (08.12.2026): Die freigegebenen Vorlagen nennen Justin — ihr Wortlaut bleibt, wie Meta ihn freigab (sonst frischte
+// „Einreichen“ sie auf, und sie stünden wieder in Prüfung). Die neuen Fassungen nennen die Gesprächsperson als {{2}}.
+{
+  const { createHash } = await import("node:crypto");
+  const hash = (n: string) => { const v = LT.WA_VORLAGEN.find((x) => x.name === n)!; return createHash("sha256").update(`${v.kopf ?? ""}|${v.text}|${v.fuss ?? ""}`).digest("hex").slice(0, 16); };
+  const FREIGEGEBEN: Record<string, string> = {
+    fiaon_gl_willkommen: "47225553f0eb088c", fiaon_gl_termin: "0d56760d4dfe20a9", fiaon_gl_erinnerung: "6eb4a13efd981f9f",
+    fiaon_gl_nicht_erreicht: "bbc9bfc56416d243", fiaon_gl_nachfrage: "adfd90cafc1aedf5", fiaon_gl_antwort: "1d5d5e2a0d431b74",
+  };
+  for (const [n, h] of Object.entries(FREIGEGEBEN)) gleich(hash(n), h, `${n}: Wortlaut wie bei Meta freigegeben (nie umtexten — neue Fassung _v2)`);
+  for (const [alt, neu] of [["fiaon_gl_termin", "fiaon_gl_termin_v2"], ["fiaon_gl_erinnerung", "fiaon_gl_erinnerung_v2"]] as const) {
+    const va = LT.WA_VORLAGEN.find((x) => x.name === alt)!, vn = LT.WA_VORLAGEN.find((x) => x.name === neu)!;
+    ok(/Ihr Erstgespräch mit \{\{2\}\}/.test(vn.text) && !/Schwarzott/.test(vn.text), `${neu}: „Ihr Erstgespräch mit {{2}}“, nennt Justin nicht`);
+    gleich((vn.text.match(/\{\{\d\}\}/g) ?? []).join(","), "{{1}},{{2}},{{3}}", `${neu}: {{1}} Anrede, {{2}} Gesprächsperson, {{3}} Zeit`);
+    ok(!/\b(?:er|sie)\s+ruft\b/i.test(vn.text) && /Sie werden zur vereinbarten Zeit angerufen|Passt Ihnen die Zeit weiterhin/.test(vn.text), `${neu}: kein Pronomen geraten`);
+    gleich(JSON.stringify(vn.knoepfe), JSON.stringify(va.knoepfe), `${neu}: dieselben Knöpfe wie ${alt} (dieselben Aktionen)`);
+    gleich(vn.kategorie, va.kategorie, `${neu}: Kategorie wie ${alt}`);
+    ok(!vn.nachfolgerVon && !vn.varianteVon, `${neu}: kein nachfolgerVon — andere Platzhalter, waSenden ersetzt ${alt} nie still`);
+    gleich(LT.vorlageFassungen(alt).join(","), alt, `${alt}: geht weiter unter eigenem Namen (keine stille Ablösung durch ${neu})`);
+    ok(!LT.vorlageNutzbar(neu, new Set([alt])) && LT.vorlageNutzbar(neu, new Set([neu])), `${neu}: nutzbar erst mit eigener Freigabe bei Meta`);
+  }
+}
 
 function require_istStopp(t: string): boolean {
   const k = String(t).trim();
@@ -107,35 +135,93 @@ ok(wand("So sparen Sie Steuern.").length > 0, "Steuer-Versprechen fliegt");
 ok(wand("Sehr gern 😊").length > 0, "Emoji fliegt");
 ok(wand("Sehr gern, Herr Muster.", true).length > 0, "erste Antwort ohne Vorstellung fliegt");
 ok(wand("Ich bin Mara, die digitale Assistentin von Justin Schwarzott. Sehr gern, Herr Muster.", true).length === 0, "erste Antwort mit Vorstellung darf");
-ok(wand("Wir arbeiten zum Festpreis; welches Paket passt, klärt Herr Schwarzott im Gespräch.").length === 0, "saubere Antwort darf");
+// E-556 (08.12.2026): Vorher galt „Wir arbeiten zum Festpreis; welches Paket passt, klärt Herr Schwarzott im Gespräch.“ als saubere
+// Antwort — seit dem einen Produkt (E-510) fliegt sie (Festpreis, Paket). Sauber ist jetzt ein Satz aus den festen Sätzen.
+ok(wand("Wir arbeiten zum Festpreis; welches Paket passt, klärt Herr Schwarzott im Gespräch.").length > 0, "E-556: der alte Paket-Satz fliegt (Festpreis, Paket)");
+ok(wand("Ihr Honorar steht als Betrag in Ihrem Angebot, bevor Sie unterzeichnen. Alles Weitere klären wir im Erstgespräch.").length === 0, "saubere Antwort darf (E-556: fester Satz statt Festpreis)");
 ok(MB.vorstellungVoran("Sehr gern.").startsWith("Ich bin Mara"), "Vorstellung wird vorangestellt, wenn sie fehlt");
 
-abschnitt("A4 Feste Sätze und Musterdialoge durch beide Wände");
+abschnitt("A4 Feste Sätze (ohne Gesprächsperson byte-gleich wie vor E-556), Musterdialoge und Auftrag");
 const zeiten = ["Donnerstag, 12.11., 14:00 Uhr", "Freitag, 13.11., 16:30 Uhr", "Montag, 16.11., 09:00 Uhr"];
 const saetze = [
   MB.satzWegMail("max@muster.example"), MB.satzWegMail(null), MB.satzWegWhatsapp(), MB.satzTelefon(zeiten, "https://fiaon.com/g/Ab3dEf7hJk"),
   MB.satzTelefon([], null), MB.satzSpaeter(), MB.satzPasst(zeiten[0]), MB.satzGebucht(zeiten[0]), MB.satzUebergabe(),
   MB.satzWegMail("max@muster.example", true), MB.satzWegWhatsapp(true), MB.satzTelefon(zeiten, null, true), MB.satzGebucht(zeiten[0], true),
+  MB.satzErinnerung(zeiten[0]), MB.satzErinnerung(zeiten[0], true),
 ];
 for (const s of saetze) {
   const f = [...sendePruefung(s, { namen: [] }), ...wand(s)];
   ok(f.length === 0, `Satz „${s.slice(0, 50)}…“ grün (${f.join(" · ")})`);
 }
 ok(/oder Montag/.test(MB.satzTelefon(zeiten, null)), "drei Zeiten mit „oder“ verbunden");
-for (const m of MB.MB_MUSTER) {
-  const s = m.mara.replace(/\{\{ab\}\}/g, MB.mbAbPreis());
-  const f = [...sendePruefung(s), ...wand(s)];
-  ok(f.length === 0, `Muster „${m.kunde}“ grün (${f.join(" · ")})`);
+// E-556: Ohne Gesprächsperson (Justin führt) BYTE-GLEICH wie vor E-556 — die Zeichenketten unten sind die Ausgaben vom 08.12.2026
+// vor dem Umbau (Stand 5a2010e6), einmal gelesen und fest eingetragen. Die Erinnerung stand bis dahin getippt im Takt des Servers.
+{
+  const L = "https://fiaon.com/g/Ab3dEf7hJk";
+  const D = "Donnerstag, 12.11., 14:00 Uhr", F = "Freitag, 13.11., 16:30 Uhr", M = "Montag, 16.11., 09:00 Uhr";
+  const ALT: [string, string][] = [
+    [MB.satzTelefon([], null), "Sehr gern. Herr Schwarzott meldet sich persönlich bei Ihnen, um eine Zeit abzustimmen."],
+    [MB.satzTelefon([], null, true), "Of course. Mr Schwarzott will get in touch with you personally to arrange a time."],
+    [MB.satzTelefon([], L), `Sehr gern. Herr Schwarzott meldet sich persönlich bei Ihnen, um eine Zeit abzustimmen. Oder wählen Sie selbst eine Zeit: ${L}`],
+    [MB.satzTelefon([], L, true), `Of course. Mr Schwarzott will get in touch with you personally to arrange a time. You can also choose a time here: ${L}`],
+    [MB.satzTelefon([D], null), `Sehr gern. Herr Schwarzott hat zum Beispiel ${D} frei. Was passt Ihnen am besten?`],
+    [MB.satzTelefon([D], null, true), `Of course. Mr Schwarzott has time on ${D} (German time). Which suits you best?`],
+    [MB.satzTelefon([D], L), `Sehr gern. Herr Schwarzott hat zum Beispiel ${D} frei. Was passt Ihnen am besten? Oder wählen Sie selbst: ${L}`],
+    [MB.satzTelefon([D], L, true), `Of course. Mr Schwarzott has time on ${D} (German time). Which suits you best? You can also choose yourself: ${L}`],
+    [MB.satzTelefon([D, F], null), `Sehr gern. Herr Schwarzott hat zum Beispiel ${D} oder ${F} frei. Was passt Ihnen am besten?`],
+    [MB.satzTelefon([D, F], null, true), `Of course. Mr Schwarzott has time on ${D}, ${F} (German time). Which suits you best?`],
+    [MB.satzTelefon([D, F, M], L), `Sehr gern. Herr Schwarzott hat zum Beispiel ${D}, ${F} oder ${M} frei. Was passt Ihnen am besten? Oder wählen Sie selbst: ${L}`],
+    [MB.satzTelefon([D, F, M], L, true), `Of course. Mr Schwarzott has time on ${D}, ${F}, ${M} (German time). Which suits you best? You can also choose yourself: ${L}`],
+    [MB.satzTelefon(["A", "B", "C", "D"], null), "Sehr gern. Herr Schwarzott hat zum Beispiel A, B oder C frei. Was passt Ihnen am besten?"],
+    [MB.satzTelefon(["A", "B", "C", "D"], null, true), "Of course. Mr Schwarzott has time on A, B, C (German time). Which suits you best?"],
+    [MB.satzPasst(null), "Wunderbar, dann ruft Herr Schwarzott Sie wie vereinbart an."],
+    [MB.satzPasst(null, true), "Wonderful, then Mr Schwarzott will call you."],
+    [MB.satzPasst(D), `Wunderbar, dann ruft Herr Schwarzott Sie ${D} an.`],
+    [MB.satzPasst(D, true), `Wonderful, then Mr Schwarzott will call you ${D}.`],
+    [MB.satzGebucht(D), `Ist eingetragen: Ihr Gespräch mit Herrn Schwarzott ${D}. Er ruft Sie zur vereinbarten Zeit an, vorbereiten müssen Sie nichts.`],
+    [MB.satzGebucht(D, true), `Done — your call with Mr Schwarzott is booked: ${D} (German time). He will call you then; you do not need to prepare anything.`],
+    [MB.satzErinnerung(D), `Eine kurze Erinnerung: Ihr Gespräch mit Herrn Schwarzott ist morgen, ${D}. Passt Ihnen die Zeit weiterhin?`],
+    [MB.satzErinnerung(D, true), `A short reminder: your call with Mr Schwarzott is tomorrow, ${D}. Does the time still suit you?`],
+    [MB.satzUebergabe(), "Danke, das gebe ich direkt an Herrn Schwarzott weiter. Er meldet sich persönlich bei Ihnen."],
+    [MB.satzUebergabe(true), "Thank you, I have passed this on to Mr Schwarzott. He will get back to you personally."],
+    [MB.satzWegMail("max@muster.example"), "Sehr gern. Herr Schwarzott schreibt Ihnen persönlich per E-Mail an max@muster.example. Wenn zwischendurch eine kurze Frage aufkommt, bin ich hier für Sie da."],
+    [MB.wegText("telefon"), "Telefonat mit Justin Schwarzott"], [MB.wegText("mail"), "per E-Mail mit Justin Schwarzott"], [MB.wegText("whatsapp"), "auf WhatsApp mit Mara"],
+  ];
+  for (const [ist, soll] of ALT) gleich(ist, soll, "ohne Gesprächsperson byte-gleich wie vor E-556");
+  // null und „nicht übergeben“ sind dasselbe: Justin führt.
+  ok(MB.satzTelefon([D], L, false, null) === MB.satzTelefon([D], L) && MB.satzPasst(D, true, null) === MB.satzPasst(D, true)
+    && MB.satzGebucht(D, false, null) === MB.satzGebucht(D) && MB.satzErinnerung(D, true, null) === MB.satzErinnerung(D, true), "gp null = Justin führt (wie nicht übergeben)");
 }
-ok(/^\d\.\d{3}\s?€$/.test(MB.mbAbPreis()), `Einstiegspreis aus dem Katalog (${MB.mbAbPreis()})`);
+// E-556: Musterdialoge (Kosten, Kredit, USA-Reise, Steuern, seriös) — nur feste Sätze, für jedes Land durch alle Wände.
+const KREDIT_AT = /(?<![\p{L}])(?:\p{L}*finanz\p{L}*|\p{L}*auszahl\p{L}*|\p{L}*kapital\p{L}*|\p{L}*kont(?:o|en)\p{L}*|\p{L}*karte\p{L}*|\p{L}*kredit\p{L}*|unternehmensberat\p{L}*)(?![\p{L}])/iu;
+for (const land of ["DE", "CH", "AT", "ANDERES", null] as const) {
+  const muster = MB.mbMuster(land);
+  gleich(muster.map((m) => m.kunde).join(" | "), "Was kostet das? | Bekomme ich damit sofort einen Kredit? | Muss ich dafür in die USA? | Spare ich damit Steuern? | Ist das seriös?", `Muster ${land}: Kosten, Kredit, USA-Reise, Steuern, seriös`);
+  for (const m of muster) {
+    const f = [...sendePruefung(m.mara, { namen: [] }), ...MB.businessWand(m.mara, { ersteAntwort: false, land }),
+      ...wandPruefen(m.mara).filter((w) => w.art !== "floskel").map((w) => `${w.art}: ${w.treffer}`)];
+    ok(f.length === 0 && m.mara.length <= 900, `Muster ${land} „${m.kunde}“ grün, höchstens 900 Zeichen (${f.join(" · ")})`);
+    ok(!/Festpreis|Paket|Team vor Ort|Express|Partner-Steuerberater|Partner-Anwält|kostenlos|Herr Schwarzott/.test(m.mara), `Muster ${land} „${m.kunde}“: kein Festpreis/Paket/Team vor Ort/Express/Partner-Fachleute/„Herr Schwarzott“`);
+    if (land === "AT" || land === null) ok(!KREDIT_AT.test(m.mara) && !/\d\s?€/.test(m.mara), `Muster ${land} „${m.kunde}“: ohne Finanzierung, Kapital, Konto, Karte, Betrag`);
+    if (land === "CH") ok(!/Konto|Konten|Karte/i.test(m.mara), `Muster CH „${m.kunde}“: ohne Konto und Karte`);
+  }
+}
+gleich(JSON.stringify(MB.MB_MUSTER), JSON.stringify(MB.mbMuster("DE")), "MB_MUSTER = Fassung Deutschland");
+ok(MB.mbMuster("DE")[0].mara.startsWith(festerSatz("S12")) && MB.mbMuster("AT")[0].mara.startsWith(weitererSatz("HONORAR-AT")), "Kosten: Deutschland S12, Österreich HONORAR-AT (ohne Betrag)");
+ok(MB.mbMuster("DE")[4].mara.includes(festerSatz("S7")) && MB.mbMuster("DE")[4].mara.includes(GZ.de.mittel[0]) && !MB.mbMuster("AT")[4].mara.includes(festerSatz("S7")), "seriös: Deutschland mit S7 und Frist-Zeile, Österreich ohne");
+ok(!("mbAbPreis" in MB), "E-556: mbAbPreis (kleinster Paketpreis) ist weg");
 const auftrag = MB.businessAuftrag({ anrede: "Herr Muster", firma: "Muster GmbH", antworten: ["Was planen Sie? — Beides"], weg: null, termin: null,
-  freieZeiten: zeiten, link: "https://fiaon.com/g/Ab3dEf7hJk", ersteAntwort: true, englisch: false, erzaehlt: [], anweisung: null });
+  freieZeiten: zeiten, link: "https://fiaon.com/g/Ab3dEf7hJk", ersteAntwort: true, englisch: false, erzaehlt: [], anweisung: null, land: "DE" });
 ok(/digitale Assistentin von Justin Schwarzott/.test(auftrag) && /Pflicht/.test(auftrag), "Auftrag: Vorstellung in der ersten Antwort ist Pflicht");
-ok(/Finanzmarkt/.test(auftrag) && /individuell/.test(auftrag), "Auftrag: Pitch und „individuell“");
+ok(/Finanzmarkt/.test(auftrag) && /Erstgespräch/.test(auftrag), "Auftrag: Pitch und Erstgespräch");
 ok(/Gespräch/.test(auftrag) && /Nie das Wort „Beratung“/.test(auftrag), "Auftrag: „Gespräch“ statt „Beratung“");
-ok(/nie von „dem Team“/.test(auftrag), "Auftrag: Mara spricht von Herrn Schwarzott, nicht vom Team");
-ok(!/\{\{ab\}\}/.test(auftrag) && auftrag.includes(MB.mbAbPreis()), "Auftrag: Preis aus dem Katalog eingesetzt");
+ok(/nie von „dem Team“/.test(auftrag), "Auftrag (Justin führt): Mara spricht von Herrn Schwarzott, nicht vom Team");
+ok(!/\{\{ab\}\}/.test(auftrag) && auftrag.includes(SB.de.honorarAuftrag) && auftrag.includes(festerSatz("S12")), "Auftrag: Beträge nur über S12 (aus SAETZE_BETRAEGE), kein Paketpreis");
 ok(auftrag.includes("Donnerstag, 12.11., 14:00 Uhr"), "Auftrag: freie Zeiten stehen drin");
+// E-556: verbotene Wörter nur in den Verboten selbst (in „…“) — kein „Beratung“, kein Festpreis/Paket/Team vor Ort/Express im Auftrag.
+const ohneZitate = (t: string) => t.replace(/„[^“]*“/g, "");
+ok(!/\bberat(?:ung|en)\b/i.test(ohneZitate(auftrag)) && !/Die Beratung selbst macht/.test(auftrag), "Auftrag: kein „Beratung“ mehr (außer im Verbot selbst)");
+ok(!/Festpreis|Einmalpreis|\bPaket|Team vor Ort|\bExpress\b|kostenlos|Partner-Steuerberater|Partner-Anwält|Kartenleiter|bessere Zinsen|Bankunterschrift/.test(ohneZitate(auftrag)), `Auftrag: kein Festpreis, Paket, Team vor Ort, Express, Partner-Fachleute, Kartenleiter, keine alte Verkaufsgeschichte (${(/Festpreis|Einmalpreis|\bPaket|Team vor Ort|\bExpress\b|kostenlos|Partner-Steuerberater|Partner-Anwält|Kartenleiter|bessere Zinsen|Bankunterschrift/.exec(ohneZitate(auftrag)) ?? [""])[0]})`);
 
 abschnitt("A5 Willkommens-Mail (E-476) mit der Wahl");
 const wEin: any = {
@@ -233,7 +319,9 @@ abschnitt("A8 E-487 (09.11.2026): Nummern mit Land, das Ja findet seine Anfrage,
   ok(/AND \(g\.weg = 'whatsapp' OR g\.optin_am IS NOT NULL OR g\.willkommen_status = 'gesendet'/.test(takt8), "Schritte 2–5: auch mit Ja zu WhatsApp (optin_am), nicht nur mit Weg „whatsapp“");
   ok(/termin && !erinnerungErsetzt && \(z\.weg === "whatsapp" \|\| \(!!z\.optin_am && z\.weg !== "mail"\)\)/.test(takt8), "Erinnerung am Vortag: Weg WhatsApp ODER Ja zu WhatsApp (nicht bei „Per E-Mail“)");
   ok(/const bald = termin\.beginn\.getTime\(\) - Date\.now\(\) < 30 \* 3_600_000;/.test(takt8) && /erinnert_id = CASE WHEN \$\{erinnerungErsetzt\} THEN/.test(takt8), "kommt die Bestätigung unter 30 Stunden vor dem Gespräch, ersetzt sie die Erinnerung (nie zwei Nachrichten in Minuten)");
-  ok(/fenster && nutzbar\(VORLAGE\.termin\)/.test(takt8) && !/if \(ok \|\| !offen\)/.test(takt8), "Terminnachricht: Vorlage nur 8–20 Uhr und erst nach Metas Freigabe — außerhalb des Fensters wartet sie (gilt nicht mehr als erledigt)");
+  // E-556: die Vorlage kommt aus der Weiche (gespraechsVorlage prüft die Freigabe: v1 bei Justin, v2 sonst) — vorher stand hier
+  // `fenster && nutzbar(VORLAGE.termin)`; die Regel „nur 8–20 Uhr, erst nach Metas Freigabe, sonst wartet sie“ bleibt.
+  ok(/const tv = offen \|\| !fenster \? null : gespraechsVorlage\("termin", /.test(takt8) && /\} else if \(fenster && tv\) \{/.test(takt8) && !/if \(ok \|\| !offen\)/.test(takt8), "Terminnachricht: Vorlage nur 8–20 Uhr und erst nach Metas Freigabe — außerhalb des Fensters wartet sie (gilt nicht mehr als erledigt)");
   ok(!/Number\(new Intl\.DateTimeFormat/.test(mbs8) && /berlinMinuten\(new Date\(\)\)/.test(takt8), "Berliner Stunde über berlinMinuten — nie Number(Intl.format())");
   ok(/imVersandfenster\(/.test(takt8) && /WILLKOMMEN_MAX_TAG/.test(takt8) && /waAuslassGrund\(/.test(takt8) && /hatStopp\(nummer, lauf\)/.test(mbs8.split("export async function waAuslassGrund(")[1] ?? "") && /vorlageNutzbar\(n, frei\)/.test(takt8) && /async function vorlageSenden[\s\S]{0,400}waSenden\(/.test(mbs8), "die Sperren bleiben: Fenster 8–20 Uhr, Tagesdeckel, STOPP (in waAuslassGrund), nur freigegebene Vorlagen, alles über waSenden (Bremse, Welten-Sperre)");
   ok(/nummer ~ '\^\(49\|43\|41\)'/.test(takt8), "Direktbucher ohne Anfrage: nur eine DACH-Handynummer (nie eine falsch gelesene)");
@@ -303,6 +391,156 @@ abschnitt("A9 E-487 Nachbesserung (Gutachten 09.11.2026): kein leeres Verspreche
     && /\(t\.status = 'gebucht' AND t\.beginn > NOW\(\)\) OR \(t\.status = 'verpasst' AND t\.beginn > NOW\(\) - INTERVAL '24 hours'\)/.test(takt9)
     && /BETWEEN NOW\(\) - INTERVAL '10 days' AND NOW\(\) - INTERVAL '2 days'/.test(takt9), "Schritte 2–5: nur Zeilen mit kommendem oder eben verpasstem Gespräch oder möglicher Nachfrage");
   ok(/an\.id IS NULL OR an\.art IS DISTINCT FROM 'global' OR COALESCE\(an\.status, ''\) = 'privat'/.test(takt9), "… Zeilen ohne gültige Anfrage prüft der Takt immer (businessKontakt sucht dann selbst)");
+}
+
+// ═══ A10 E-556 ═════════════════════════════════════════════════════════════
+abschnitt("A10 E-556 (08.12.2026): die Gesprächsperson — feste Sätze, Auftrag, Wand, Länder, Vorlagen-Weiche, Quelltext");
+{
+  // Erfundene Gesprächsperson (Repo öffentlich). Im Betrieb kommt der Name aus „Gespräche führt“ (gespraechsLageLesen).
+  const GP = { name: "Erika Beispiel" };
+  const OHNE = { name: null };
+  const L = "https://fiaon.com/g/Ab3dEf7hJk";
+  const D = "Donnerstag, 12.11., 14:00 Uhr";
+  const Z3 = [D, "Freitag, 13.11., 16:30 Uhr", "Montag, 16.11., 09:00 Uhr"];
+  const alleWaende = (s: string, ctx: { gp?: any; land?: any } = {}) => [
+    ...sendePruefung(s, { namen: [] }), ...MB.businessWand(s, { ersteAntwort: false, ...ctx }),
+    ...wandPruefen(s).filter((w) => w.art === "verboten").map((w) => `verboten: ${w.treffer}`),
+  ];
+
+  // 1. Die Lage des Servers → gp; das Land aus der Nummer.
+  gleich(MB.mbGp({ justin: true, name: null }), null, "Justin führt → gp null (alle Sätze wie vorher)");
+  gleich(JSON.stringify(MB.mbGp({ justin: false, name: "Erika Beispiel" })), JSON.stringify(GP), "jemand aus dem Team mit Namen → { name }");
+  gleich(JSON.stringify(MB.mbGp({ justin: false, name: null })), JSON.stringify(OHNE), "ohne brauchbaren Namen → { name: null } (neutrale „wir“-Sätze)");
+  gleich(JSON.stringify(MB.mbGp({ justin: false, name: "erika@beispiel.example" })), JSON.stringify(OHNE), "ein Name, der nach Adresse aussieht, wird nie genannt");
+  gleich(MB.mbGp(null), null, "keine Lage → Justin (wie gespraechsLageLesen bei einer Störung)");
+  gleich(MB.mbLandAusNummer("4915500000123"), "DE", "+49 → Deutschland");
+  gleich(MB.mbLandAusNummer("436641234567"), "AT", "+43 → Österreich");
+  gleich(MB.mbLandAusNummer("+41 79 123 45 67"), "CH", "+41 → Schweiz");
+  gleich(MB.mbLandAusNummer("13055550100"), null, "andere Vorwahl → unbekannt");
+  gleich(MB.mbLandRegel(null), "AT", "unbekanntes Land → so vorsichtig wie Österreich");
+
+  // 2. Feste Sätze mit gp: nennen sie, „Erstgespräch“, nie Justin, kein Pronomen geraten; ohne Namen „wir“.
+  for (const en of [false, true]) {
+    const mit = [MB.satzTelefon(Z3, L, en, GP), MB.satzTelefon([D], null, en, GP), MB.satzTelefon([], L, en, GP), MB.satzPasst(D, en, GP),
+      MB.satzPasst(null, en, GP), MB.satzGebucht(D, en, GP), MB.satzErinnerung(D, en, GP)];
+    for (const s of mit) {
+      ok(s.includes("Erika Beispiel") && !/Schwarzott/.test(s), `mit gp: nennt die Gesprächsperson, nie Justin (${en ? "en" : "de"}): „${s.slice(0, 70)}…“`);
+      ok(!/\b(?:Herrn?|Frau|Mr|Mrs|Ms)\.?\s+(?:Erika|Beispiel)\b/.test(s), `mit gp: nie „Herr/Frau“ geraten: „${s.slice(0, 50)}…“`);
+      const f = alleWaende(s, { gp: GP, land: "DE" });
+      ok(f.length === 0, `mit gp: alle Wände grün: „${s.slice(0, 50)}…“ (${f.join(" · ")})`);
+    }
+    const ohne = [MB.satzTelefon(Z3, L, en, OHNE), MB.satzTelefon([D], null, en, OHNE), MB.satzTelefon([], null, en, OHNE), MB.satzPasst(D, en, OHNE),
+      MB.satzGebucht(D, en, OHNE), MB.satzErinnerung(D, en, OHNE)];
+    for (const s of ohne) {
+      ok(!/Schwarzott|Erika/.test(s), `ohne brauchbaren Namen: neutral, nie Justin (${en ? "en" : "de"}): „${s.slice(0, 70)}…“`);
+      const f = alleWaende(s, { gp: OHNE, land: "DE" });
+      ok(f.length === 0, `ohne Namen: alle Wände grün: „${s.slice(0, 50)}…“ (${f.join(" · ")})`);
+    }
+  }
+  gleich(MB.satzGebucht(D, false, GP), `Ist eingetragen: Ihr Erstgespräch mit Erika Beispiel ${D}. Sie werden zur vereinbarten Zeit angerufen, vorbereiten müssen Sie nichts.`, "Buchung mit gp: Wortlaut wie im Bauplan");
+  ok(/Für Ihr Erstgespräch hat Erika Beispiel zum Beispiel .+ oder Montag, 16\.11\., 09:00 Uhr frei\./.test(MB.satzTelefon(Z3, null, false, GP)), "Zeiten mit gp: „Für Ihr Erstgespräch hat … frei“ (statt „Herr Schwarzott hat … frei“)");
+  ok(/Für Ihr Erstgespräch sind zum Beispiel/.test(MB.satzTelefon(Z3, null, false, OHNE)) && /Für Ihr Erstgespräch ist zum Beispiel/.test(MB.satzTelefon([D], null, false, OHNE)), "Zeiten ohne Namen: „sind“/„ist“ … frei");
+  ok(/^Wunderbar, dann rufen wir Sie/.test(MB.satzPasst(D, false, OHNE)) && /^Sehr gern\. Wir melden uns bei Ihnen/.test(MB.satzTelefon([], null, false, OHNE)), "ohne Namen: „wir“");
+  gleich(MB.wegText("telefon", GP), "Telefonat mit Erika Beispiel", "Weg Telefon mit gp (Verlaufszeile, Auftrag)");
+  gleich(MB.wegText("telefon", OHNE), "Telefonat mit unserem Team", "Weg Telefon ohne Namen");
+  gleich(MB.wegText("mail", GP), "per E-Mail mit Justin Schwarzott", "E-Mail bleibt bei Justin (er schreibt aus js@)");
+  ok(/Herrn Schwarzott/.test(MB.satzUebergabe()) && /Herr Schwarzott schreibt Ihnen/.test(MB.satzWegMail(null)), "Übergabe und E-Mail-Weg bleiben bei Justin (unverändert)");
+  gleich(MB.mbVorlagePerson(GP), "Erika Beispiel", "{{2}} der neuen Vorlagen: die Gesprächsperson");
+  gleich(MB.mbVorlagePerson(OHNE), "unserem Team", "{{2}} ohne Namen: „unserem Team“ („Ihr Erstgespräch mit unserem Team“)");
+
+  // 3. Der Auftrag an die KI.
+  const ein = (gp: any, land: any) => MB.businessAuftrag({ anrede: "Herr Muster", firma: "Muster GmbH", antworten: [], weg: "telefon", termin: D,
+    freieZeiten: Z3, link: L, ersteAntwort: false, englisch: false, erzaehlt: [], anweisung: null, gespraechsperson: gp, land });
+  const NIE_JUSTIN = /Herr Schwarzott führt|Herrn Schwarzott führt|Gespräch mit Herrn Schwarzott|Freie Zeiten bei Herrn Schwarzott|Das Gespräch selbst führt Herr Schwarzott|Herr Schwarzott sich persönlich meldet/;
+  const aGp = ein(GP, "DE");
+  ok(aGp.includes("Das Erstgespräch führt Erika Beispiel aus unserem Team") && aGp.includes("Die E-Mails schreibt Justin Schwarzott"), "Auftrag mit gp: „Das Erstgespräch führt … aus unserem Team; die E-Mails schreibt Justin Schwarzott“");
+  ok(!NIE_JUSTIN.test(aGp), `Auftrag mit gp: nie „Herr Schwarzott führt/hat frei/Gespräch mit Herrn Schwarzott“ (${(NIE_JUSTIN.exec(aGp) ?? [""])[0]})`);
+  ok(aGp.includes("Sein Erstgespräch mit Erika Beispiel steht") && aGp.includes("Freie Zeiten für das Erstgespräch mit Erika Beispiel") && aGp.includes("Gewählter Weg: Telefonat mit Erika Beispiel")
+    && aGp.includes("Das Erstgespräch mit Erika Beispiel aus unserem Team dauert rund dreißig Minuten"), "Auftrag mit gp: Termin, freie Zeiten, Weg und Erstgespräch mit der Gesprächsperson");
+  ok(/AN JUSTIN SCHWARZOTT ÜBERGEBEN/.test(aGp) && /uebergabe = ein Satz für Justin Schwarzott/.test(aGp), "Auftrag mit gp: die Übergabe bleibt bei Justin");
+  const aOhne = ein(OHNE, "DE");
+  ok(/nenne keinen Namen/.test(aOhne) && !/Erika/.test(aOhne) && !NIE_JUSTIN.test(aOhne) && aOhne.includes("Das Erstgespräch mit unserem Team dauert"), "Auftrag ohne Namen: neutral, nie Justin als Gesprächsführer");
+  const aJ = ein(null, "DE");
+  ok(aJ.includes("Du sprichst von Herrn Schwarzott (er führt das Gespräch und schreibt die E-Mails), nie von „dem Team“.") && aJ.includes(`Sein Gespräch mit Herrn Schwarzott steht: ${D}.`)
+    && aJ.includes("Freie Zeiten bei Herrn Schwarzott (deutsche Zeit)") && aJ.includes("Gewählter Weg: Telefonat mit Justin Schwarzott"), "Auftrag ohne gp (Justin führt): die Stellen zur Person wie vorher");
+  ok(aJ.includes("Das Gespräch selbst führt Herr Schwarzott.") && !/Beratung selbst/.test(aJ), "Auftrag ohne gp: „Die Beratung selbst macht Herr Schwarzott“ → „Das Gespräch selbst führt Herr Schwarzott“");
+  // Länder: Österreich und unbekannt ohne Finanzierung, Kapital, Konto, Karte, Betrag, „Unternehmensberatung“ (Wissen und Muster).
+  // Wissen und Muster des Auftrags — ohne die Kundenfragen („Er: „Bekomme ich … einen Kredit?““), die Mara ja nicht sagt.
+  const wissen = (a: string) => `${a.split("WAS DU WEISST")[1]?.split("\nGRENZEN")[0] ?? ""}\n${a.split("SO ANTWORTEST DU")[1]?.split("\nAN ")[0] ?? ""}`.replace(/Er: „[^“]*“/g, "");
+  for (const land of ["AT", null] as const) for (const gp of [null, GP]) {
+    const a = ein(gp, land), w = wissen(a);
+    ok(w.length > 500 && !KREDIT_AT.test(w), `Auftrag ${land ?? "unbekannt"}: Wissen und Muster ohne Finanzierung, Kapital, Konto, Karte, Unternehmensberatung (${(KREDIT_AT.exec(w) ?? [""])[0]})`);
+    ok(!/\d[\d.]*\s?€|US-Dollar|Mio\./.test(w), `Auftrag ${land ?? "unbekannt"}: kein Betrag`);
+    ok(w.includes(weitererSatz("POSITIONIERUNG-AT")) && w.includes(weitererSatz("HONORAR-AT")) && w.includes(festerSatz("S17")) && !w.includes(weitererSatz("POSITIONIERUNG")), `Auftrag ${land ?? "unbekannt"}: POSITIONIERUNG-AT, HONORAR-AT, S17`);
+    ok(!/Finanzmarkt|Unternehmensberatung/.test(a.split("WAS DU WEISST")[0]), `Auftrag ${land ?? "unbekannt"}: Kopf ohne Finanzmarkt-Pitch und ohne „Unternehmensberatung“`);
+  }
+  ok(/SEIN WOHNSITZLAND IST UNBEKANNT/.test(ein(null, null)) && /ER WOHNT IN ÖSTERREICH/.test(ein(null, "AT")), "Grenzen nennen das Land (unbekannt = wie Österreich)");
+  const wCh = wissen(ein(null, "CH"));
+  ok(!/Konto|Konten|Karte/i.test(wCh) && wCh.includes(weitererSatz("KONTO-CH")) && wCh.includes(festerSatz("S12")) && wCh.includes(festerSatz("S7")), "Auftrag Schweiz: ohne Konto und Karte, mit KONTO-CH, S12 und S7");
+  const wDe = wissen(ein(null, "DE"));
+  ok(wDe.includes(festerSatz("S2")) && wDe.includes(festerSatz("S12")) && wDe.includes(`${festerSatz("S7")} ${GZ.de.mittel[0]}`) && wDe.includes("Ihr persönliches Angebot fordern Sie auf fiaon.com im Honorarrechner an.")
+    && wDe.includes(weitererSatz("UEBERGANG-EINREICHUNG")) && wDe.includes(`Fast-Track auf Wunsch: ${SB.de.fastTrack}`) && wDe.includes(festerSatz("S10")), "Auftrag Deutschland: S2, S12, S7 mit Frist-Zeile, Honorarrechner, Einreichung über Partner, Fast-Track, S10");
+  ok(!/Kein Abo, keine Abbuchung/.test(ein(null, "DE")) && ein(null, "DE").includes("Sie zahlen per Rechnung und Überweisung an die FIAON LTD."), "Zahlung: nur der erste Satz (kein „Kein Abo, keine Abbuchung“)");
+  ok(!/fiaon\.com\/business\/start|\/start\b/.test(wDe), "Honorarrechner nur „auf fiaon.com“ — die Business-Wand sperrt „/start“ als Privat-Link");
+
+  // 4. Fakten und Muster für jedes Land und jede Gesprächsperson durch Hauswand, Business-Wand und Wortwand (verboten + Zusage).
+  let nFakt = 0;
+  for (const land of ["DE", "CH", "AT", "ANDERES", null] as const) for (const gp of [null, GP, OHNE]) for (const f of MB.mbFakten(land, gp)) {
+    nFakt++;
+    const funde = [...alleWaende(f, { gp, land }), ...wandPruefen(f).filter((w) => w.art === "zusage").map((w) => `Zusage: ${w.treffer}`)];
+    if (funde.length) ok(false, `Fakt ${land ?? "unbekannt"} ${JSON.stringify(gp)}: „${f.slice(0, 60)}…“ (${funde.join(" · ")})`);
+  }
+  ok(nFakt > 300, `Fakten geprüft: ${nFakt} (5 Länder × 3 Gesprächspersonen)`);
+  gleich(JSON.stringify(MB.MB_FAKTEN), JSON.stringify(MB.mbFakten("DE", null)), "MB_FAKTEN = Fassung Deutschland, Justin führt");
+  ok(!MB.mbFakten("DE", null).some((f) => /Schritt 4/.test(f)) && MB.mbFakten("DE", null).some((f) => /Die Schritte: Gründung · Unterlagen · Konten · Karten · Finanzierung · Umschuldung\./.test(f)), "Schritt 4 nur als Kurzwort (die Business-Wand sperrt „Kreditkarte“)");
+
+  // 5. Die Wand ist strenger geworden — nie lockerer.
+  const w0 = (t: string, ctx: { gp?: any; land?: any } = {}) => MB.businessWand(t, { ersteAntwort: false, ...ctx });
+  for (const t of ["Das Erstgespräch ist kostenlos.", "Das ist völlig unverbindlich.", "Unser Team vor Ort übernimmt das.", "Mit Express geht es schneller.",
+    "Sie bekommen bis zu 250.000 Dollar.", "Unser Partner-Steuerberater prüft das.", "Unsere Anwälte prüfen den Vertrag.", "Das Global VIP Paket passt.", "Der Kartenleiter-Weg beginnt hier.",
+    "Recht und Steuern liegen bei Partnern mit eigener Zulassung.", "Das geht über Chase.", "Ihre Steuerersparnis ist hoch.", "Our team on the ground handles it.", "It is a fixed price."]) {
+    ok(w0(t).length > 0, `strengere Wand: „${t}“ fliegt`);
+  }
+  ok(w0("Please express your wishes.").length === 0, "englisch „express“ (klein) bleibt frei");
+  ok(w0("Ihr Steuerberater kann seine Fragen gern im Erstgespräch stellen.").length === 0, "„Ihr Steuerberater“ (der des Kunden) bleibt frei");
+  ok(w0("Herr Schwarzott hat am Donnerstag um 10 Uhr frei.", { gp: GP }).length > 0 && w0("Herr Schwarzott hat am Donnerstag um 10 Uhr frei.").length === 0, "„Herr Schwarzott hat frei“: mit gp ein Fund, ohne gp (Justin führt) frei");
+  ok(w0("Ihr Gespräch mit Herrn Schwarzott ist eingetragen.", { gp: OHNE }).length > 0 && w0("Mr Schwarzott will call you tomorrow.", { gp: GP }).length > 0 && w0("Justin Schwarzott führt das Erstgespräch.", { gp: GP }).length > 0, "mit gp: „Gespräch mit Herrn Schwarzott“, „Mr Schwarzott will call you“, „Justin Schwarzott führt“ fliegen");
+  ok(w0(MB.satzUebergabe(), { gp: GP }).length === 0 && w0(MB.satzUebergabe(true), { gp: GP }).length === 0 && w0("Danke, Herr Schwarzott schickt Ihnen seine Antwort hier.", { gp: GP }).length === 0, "mit gp: die Übergabe an Justin bleibt frei");
+  ok(w0("Wir bereiten Ihre Kontoanträge vor.", { land: "AT" }).length > 0 && w0("Das Honorar beträgt 2.799 €.", { land: "AT" }).length > 0 && w0("Wir begleiten Sie auf dem Weg zur Finanzierung.", { land: null }).length > 0, "Österreich/unbekannt: Konto, Betrag, Finanzierung fliegen");
+  ok(w0("Wir gründen Ihre US-Gesellschaft. Ihr weiteres Vorhaben besprechen wir persönlich.", { land: "AT" }).length === 0, "Österreich: POSITIONIERUNG-AT-Satz darf");
+  ok(w0("Wir bereiten Ihre Kontoanträge vor.", { land: "DE" }).length === 0 && w0("Wir bereiten Ihre Kontoanträge vor.").length === 0, "Deutschland (und ohne Land, alte Aufrufer): Konto darf");
+  ok(w0("Ein US-Konto ist möglich.", { land: "CH" }).length > 0 && w0(weitererSatz("KONTO-CH"), { land: "CH" }).length === 0, "Schweiz: Konto fliegt, der Schweiz-Satz darf");
+
+  // 6. Die Vorlagen-Weiche (rein).
+  const MBS = await import("../server/lib/fiaon-mara-business");
+  const alle = () => true, nur = (...n: string[]) => (x: string) => n.includes(x);
+  const weiche = (art: "termin" | "erinnerung", gp: any, nutzbar: (n: string) => boolean) => JSON.stringify(MBS.gespraechsVorlage(art, { gp, anrede: "Herr Muster", zeit: D, nutzbar }));
+  gleich(weiche("termin", null, alle), JSON.stringify({ vorlage: "fiaon_gl_termin", werte: ["Herr Muster", D] }), "Weiche: führt Justin → fiaon_gl_termin wie bisher");
+  gleich(weiche("termin", GP, alle), JSON.stringify({ vorlage: "fiaon_gl_termin_v2", werte: ["Herr Muster", "Erika Beispiel", D] }), "Weiche: führt jemand anderes → fiaon_gl_termin_v2 mit der Person als {{2}}");
+  gleich(weiche("termin", GP, nur("fiaon_gl_termin", "fiaon_gl_erinnerung")), "null", "Weiche: v2 noch nicht freigegeben → KEINE Vorlage (nie die alte mit Justins Namen)");
+  gleich(weiche("erinnerung", OHNE, alle), JSON.stringify({ vorlage: "fiaon_gl_erinnerung_v2", werte: ["Herr Muster", "unserem Team", D] }), "Weiche: ohne brauchbaren Namen → v2 mit „unserem Team“");
+  gleich(weiche("erinnerung", null, nur("fiaon_gl_erinnerung_v2")), "null", "Weiche: führt Justin und v1 ist nicht frei → keine (v2 ist nie für Justin)");
+  gleich(weiche("erinnerung", null, nur("fiaon_gl_erinnerung")), JSON.stringify({ vorlage: "fiaon_gl_erinnerung", werte: ["Herr Muster", D] }), "Weiche: Erinnerung bei Justin wie bisher");
+
+  // 7. Quelltext: der Server liest gespraechsLageLesen() EINMAL je Bearbeitung und reicht gp durch.
+  const q = lies("server/lib/fiaon-mara-business.ts");
+  ok(/const \{ gespraechsLageLesen \} = await import\("\.\/fiaon-global-lead-post"\);\s*return mbGp\(await gespraechsLageLesen\(\)\);/.test(q), "Server liest gespraechsLageLesen() — dieselbe Quelle wie Kalender, Terminlink und Willkommens-Mail");
+  const antw = q.split("export async function maraBusinessAntwortet(")[1]?.split("\n// ═══")[0] ?? "";
+  ok((antw.match(/await mbGespraechspersonLesen\(\)/g) ?? []).length === 1 && /const land = mbLandAusNummer\(nummer\);/.test(antw), "Antwort: gp EINMAL je Bearbeitung, Land aus der WhatsApp-Nummer");
+  ok((antw.match(/satzTelefon\([^;]*, gp\)/g) ?? []).length === 2 && (antw.match(/satzPasst\([^;]*, gp\)/g) ?? []).length === 3 && /satzGebucht\(b\.text, k\.englisch, gp\)/.test(antw)
+    && /gespraechsperson: gp, land/.test(antw) && /businessWand\(text, \{ ersteAntwort, gp, land \}\)/.test(antw)
+    && /wegSetzen\(nummer, knopf\.weg, "knopf", sqlPool, gp\)/.test(antw) && /wegSetzen\(nummer, obj\.weg, "chat", sqlPool, gp\)/.test(antw), "Antwort: gp an alle festen Sätze, Auftrag, Wand und Weg");
+  ok(!/satzTelefon\([^;]*k\.englisch\)/.test(antw) && !/satzPasst\([^;]*k\.englisch\)/.test(antw) && !/satzGebucht\([^;]*k\.englisch\)/.test(antw), "Antwort: kein fester Satz zur Person ohne gp");
+  const takt = q.split("export async function waGlobalTakt(")[1]?.split("\nlet letzterPuls")[0] ?? "";
+  ok((takt.match(/await mbGespraechspersonLesen\(\)/g) ?? []).length === 1, "Takt: gp EINMAL je Lauf");
+  ok(/gespraechsVorlage\("termin", \{ gp,/.test(takt) && /gespraechsVorlage\("erinnerung", \{ gp,/.test(takt) && /satzGebucht\(termin\.text, k\.englisch, gp\)/.test(takt) && /satzErinnerung\(termin\.text, k\.englisch, gp\)/.test(takt), "Takt: Terminnachricht und Erinnerung über die Weiche, freie Sätze mit gp");
+  // Nur der Code zählt (der Kommentar nennt den alten Satz als Vorher → nachher).
+  const taktCode = takt.split("\n").filter((z) => !z.trim().startsWith("//")).join("\n");
+  ok(!/Gespräch mit Herrn Schwarzott ist morgen|Mr Schwarzott is tomorrow/.test(taktCode) && !/vorlageSenden\(nummer, VORLAGE\.(?:termin|erinnerung),/.test(taktCode), "Takt: kein getippter Satz mit Justin, keine alte Vorlage an der Weiche vorbei");
+  ok(/wegText\(weg, gpZeile\)/.test(q) && !/WEG_TEXT\[weg\]/.test(q), "Verlaufszeile: wegText mit der Gesprächsperson (vorher immer „Telefonat mit Justin Schwarzott“)");
+  ok(/VORLAGE_V2\.termin, VORLAGE_V2\.erinnerung\]/.test(q), "Steuerpult zeigt den Stand der neuen Vorlagen bei Meta");
+  const tr = q.split("export async function mbTrockenlauf(")[1] ?? "";
+  ok(/await mbGespraechspersonLesen\(\)/.test(tr) && /gespraechsperson: gp, land/.test(tr) && /businessWand\(antwort, \{ ersteAntwort: true, gp, land \}\)/.test(tr), "„Mara testen“: mit Gesprächsperson und Land wie im Betrieb");
 }
 
 // ═══ B ═════════════════════════════════════════════════════════════════════

@@ -7,15 +7,20 @@
 import { type KapitelInhalt, p, ul, ol, merk, warn, tab, sichten, kacheln, link, frage } from "./typen";
 import { PAKETE } from "@shared/fiaon-pakete";
 import { AUSKUNFT_PREISE_CENTS, euroText } from "@shared/fiaon-auskunft";
-import { GLOBAL_PAKETE, GLOBAL_ROLLEN, globalKatalog, globalPreisText } from "@shared/fiaon-global";
+import { FESTE_SAETZE, SAETZE_BETRAEGE, WEITERE_SAETZE } from "@shared/fiaon-global-saetze";
+import { FIAON_FIRMA } from "@shared/fiaon-firma";
 import { SUPPORT } from "@shared/fiaon-wissen";
 import { ANTRAG_NEU_SCHRITTE } from "@shared/fiaon-antrag-neu";
 
 const eur = (c: number) => (c / 100).toFixed(2).replace(".", ",") + " €";
 const PRIVAT = PAKETE.filter((x) => x.abo && x.art === "privat" && !x.eingestellt);
-// 17.09.2026 (E-188): Die Business-Abos sind eingestellt. Für Unternehmen gibt
-// es FIAON Global — vier Einmalpreise, Texte aus shared/fiaon-global.ts.
+// 17.09.2026 (E-188): Die Business-Abos sind eingestellt.
+// E-556 (08.12.2026): Vorher „FIAON Global — vier Einmalpreise, Texte aus shared/fiaon-global.ts“ → nachher das eine Produkt
+// (E-509/E-510): Beträge aus SAETZE_BETRAEGE (Preisquelle des Honorarrechners), Sätze aus shared/fiaon-global-saetze.ts.
 const ALT_BUSINESS = PAKETE.filter((x) => x.abo && x.art === "business" && x.eingestellt);
+const GB = SAETZE_BETRAEGE.de;
+/** Konto, Karte und Finanzierung bei FIAON Global: der erste Satz von S2 (so steht er im Team-Leitfaden). */
+const GLOBAL_ANTRAG = `${FESTE_SAETZE.S2.de.split(". ")[0]}.`;
 const preis = (key: string) => eur(PAKETE.find((x) => x.key === key)?.preisCents ?? 0);
 // 24.09.2026 (E-240): Die Auskunft hat zwei Preise — einzeln und mit laufendem
 // Paket (Kundenpreis). Beide aus shared/fiaon-auskunft.ts, nie aus dem Kopf.
@@ -49,12 +54,23 @@ export const KAPITEL_2: KapitelInhalt = {
       ],
     },
     pakete: {
-      einleitung: "Preise kommen aus dem Paketkatalog – nie aus dem Kopf. Diese Tabelle wird aus demselben Katalog erzeugt, den der Antrag und die Rechnung benutzen.",
+      einleitung: "Preise kommen aus dem Paketkatalog bzw. – bei FIAON Global – aus der Preisquelle des Honorarrechners, nie aus dem Kopf. Diese Tabellen werden aus denselben Quellen erzeugt, die Antrag, Angebot und Rechnung benutzen.",
       bloecke: [
         tab(["Paket (Privat)", "Monat", "Deine Provision je Rate (25 %)"], ...PRIVAT.map((x) => [x.label, eur(x.preisCents), eur(Math.round(x.preisCents * 0.25))])),
-        tab(["Paket (Unternehmen · FIAON Global)", "Einmalpreis", "Für wen"], ...GLOBAL_PAKETE.map((g) => [globalKatalog(g.key)?.label ?? g.de.name, `${globalPreisText(g.key)} einmalig`, g.de.fuer])),
-        p(`FIAON Global ist seit dem 17.09.2026 das einzige Angebot für Unternehmen: FIAON gründet die US-Gesellschaft mit einem Team vor Ort, bereitet EIN und ITIN vor, stellt Adresse, Telefonnummer und Dokumentenraum und bereitet Konto- und Kartenanträge vor. Es ist ein EINMALPREIS – kein Abo, keine Monatsrate, keine Mahnkette. ${GLOBAL_ROLLEN.de.partner}`),
-        warn("Bei FIAON Global sagst du nie einen Rahmen, eine Karte, einen Zinssatz oder eine Frist zu, und du nennst keine Bank als Zusage. Über Konto, Karte und Rahmen entscheidet allein das Institut. Die Dollar-Zahl am Paket ist der Kapitalrahmen des Kunden, kein Ergebnis. Steuer- und Rechtsfragen beantworten Steuerberater und Anwälte auf eigenes Mandat – nicht du."),
+        // E-556 (08.12.2026): Vorher die Tabelle der vier Global-Pakete mit Einmalpreis → nachher das eine Produkt, Beträge aus der Preisquelle.
+        tab([`FIAON Global · ${WEITERE_SAETZE.PRODUKTNAME.de}`, "Honorar", "Wann"],
+          ["Gründung mit aktiver Betreuung im 1. Jahr", GB.honorarAuftrag, "mit Vertragsschluss; die Staatsgebühr ist enthalten"],
+          ["Fast-Track auf Wunsch", GB.fastTrack, "Vorrang in allen Schritten; der Kunde wählt ihn in seinem Angebot"],
+          ["Jahresbetreuung ab dem 2. Jahr", `${GB.jahresbetreuung} im Jahr`, "auf Wunsch; sie verlängert sich nicht von selbst"],
+          ["Erfolgshonorar", `mindestens ${GB.erfolgMin}`, "mit der Eintragung der Gesellschaft; es richtet sich nach dem Kapitalrahmen und steht als Betrag im Angebot"],
+        ),
+        // E-556: Vorher „mit einem Team vor Ort … Es ist ein EINMALPREIS – kein Abo …“ und GLOBAL_ROLLEN.de.partner → nachher der Weg
+        // zum Angebot laut Team-Leitfaden (Abschnitt 1 und 3) und die Sätze aus shared/fiaon-global-saetze.ts.
+        p(`FIAON Global verkauft seit dem 13.11.2026 ein Produkt: „${WEITERE_SAETZE.PRODUKTNAME.de}“. FIAON gründet die US-Gesellschaft, holt jede Unterlage ein (EIN, ITIN nach dem ITIN-Check, Adresse, Telefonnummer, Dokumentenraum) und bereitet die Anträge für Konten, auf Wunsch Kreditkarten und Finanzierung vor. ${WEITERE_SAETZE["UEBERGANG-EINREICHUNG"].de} Den Euro-Betrag des Erfolgshonorars nennst du nur aus dem Angebot des Kunden. Bezahlt wird per Rechnung und Überweisung an die ${FIAON_FIRMA.name}.`),
+        p("So kommt der Kunde zu seinem Angebot: Nach dem Erstgespräch fordert er es im Honorarrechner auf fiaon.com/business/start an – für Deutschland und die Schweiz, mit Kapital, unter 1 Mio. US-$, am besten gemeinsam im Gespräch. Österreich, andere Länder, ab 1 Mio. US-$, eine bestehende LLC oder ohne Kapital: Das Angebot kommt persönlich von Justin. Mit der Unterschrift ist der Auftrag „eingereicht“ – noch kein Vertrag und keine Rechnung. Erst Justins Auftragsbestätigung macht den Vertrag."),
+        // E-556: Vorher „Über Konto, Karte und Rahmen entscheidet allein das Institut … Steuerberater und Anwälte auf eigenes Mandat“ →
+        // nachher S2 (erster Satz), S10, die Länderregeln und der Weg zu Justin.
+        warn(`Bei FIAON Global sagst du nie einen Rahmen, eine Karte, ein Konto, einen Zinssatz oder eine Frist zu, und du nennst keine Bank. Für Konto, Karte und Finanzierung sagst du: „${GLOBAL_ANTRAG}“ Den Kapitalrahmen wählt der Kunde selbst – als Ziel, nicht als Ergebnis. Zu Steuern: „${FESTE_SAETZE.S10.de}“ Jede weitere Steuer- oder Rechtsfrage notierst du und gibst sie an Justin. Österreich: nie Konto, Karte, Finanzierung oder Beträge. Schweiz: Konto und Karte nie zusagen.`),
         p(`Die früheren Business-Abos (${ALT_BUSINESS.map((x) => `${x.label} ${eur(x.preisCents)}`).join(", ")} im Monat) werden nicht mehr verkauft. Bestandskunden laufen unverändert weiter – gleiche Rate, gleiche Provision. Die Provision für Global-Abschlüsse ist eine eigene Einstellung der Geschäftsführung; nenne keinen Satz, den du nicht im Office gesehen hast.`),
         link("/", "FIAON Global ansehen"),
         p(`Die FIAON-Bonitätsauswertung (seit E-353/E-365) ist der Bericht aus Ausweis und Kontoauszug: Bonität aus Sicht einer Bank, jede Ausgabe im Detail, Ampel, Finanzwert und Plan — keine Auskunft einer Auskunftei, FIAON fordert nichts an. Preis: ${auskunftEinzeln} einzeln, ${auskunftMitPaket} für Kunden mit laufendem Paket (Unternehmen ${auskunftFirma}). Einmalig, kein Abo, erzeugt nie eine Rate. Wartet der Kartenlink eines zahlenden Paketkunden auf die Bonität, ist sie IM PAKET ENTHALTEN — dann verkaufst du nichts, sondern forderst Ausweis und Kontoauszug an. Fragt jemand nach der kostenlosen Datenkopie: ehrlich ja — die steht ihm zu; die Auswertung ist etwas anderes, und eine hochgeladene Datenkopie fließt mit ein.`),

@@ -10,6 +10,8 @@
 //      Werktage/Feiertage/Fälligkeit/Sendefenster · „keine Mails“ (eindeutig, nie ein Halbsatz) · Wunschzeit · Privat-Weiche ·
 //      die Matrix „Mail – Auslöser – Absender – Stopp“ gegen den Motor · global_termin (de + en) · Vortag-Absatz · die
 //      Datenzeilen-Regel des Motors · Info-Mail-Fassungen · HTML/Text im Gmail-Stil · Quelltext-Wände.
+//      E-556 (08.12.2026): A17 prüft die neue Info-Mail (ein Produkt, Länder, Gesprächsperson; vorher die Paket-Info-Mail),
+//      A22 Justins eigene Fassung von W und N1–N3 ohne Festpreis, Paket, „no obligation“ und „kostenlos“.
 //   B  LOKALE DATENBANK — eine WEGWERF-KOPIE (DATABASE_URL auf 127.0.0.1:54329/fiaon_pruefstand…), Gmail und die Meldungen an
 //      Justin über Attrappen: Schalter AUS → nichts · Einschalten = Zählbeginn, Altbestand still · W nach der Ruhe genau
 //      einmal (Link, Unterschrift, Fuß, Protokoll versandweg google, Cockpit, N1-Fälligkeit) · zweiter Eingang derselben
@@ -303,7 +305,11 @@ abschnitt("A5 N1 · N2 · N3 — im selben Faden, mit dem Link, mit Wissen");
   const n1aw = N(1, { anrufVersuch: { am: new Date("2026-11-06T08:30:00Z"), kollege: "Daniela Beispiel", weiblich: true } }); faelle.push(["N1 Kollegin", n1aw]);
   ok(klar(n1aw).includes("meine Kollegin Daniela Beispiel hat heute versucht"), "N1: „meine Kollegin“");
   const n2 = N(2); faelle.push(["N2", n2]);
-  ok(klar(n2).includes("1. Sie erzählen mir in zwei, drei Sätzen, was Sie vorhaben (Ihre Angaben aus dem Formular habe ich schon).") && klar(n2).includes("Dreißig Minuten, kostenlos, am Telefon:\nhttps://fiaon.com/g/AbCdEfGh23"), "N2: der Ablauf, „Ihre Angaben habe ich schon“, der Link");
+  // E-556 (08.12.2026): Justins Fassung ohne Festpreis/Paket/no obligation/kostenlos — Schnappschuss bewusst nachgezogen:
+  // vorher „Dreißig Minuten, kostenlos, am Telefon:“ → nachher „kostenfrei“; Zeile 3 „… und was es kostet.“ statt „… und den Festpreis für Ihr Paket.“
+  ok(klar(n2).includes("1. Sie erzählen mir in zwei, drei Sätzen, was Sie vorhaben (Ihre Angaben aus dem Formular habe ich schon).")
+    && klar(n2).includes("3. Passt es, zeige ich Ihnen den Ablauf Schritt für Schritt bis zur Unterschrift bei der Bank und was es kostet.")
+    && klar(n2).includes("Dreißig Minuten, kostenfrei, am Telefon:\nhttps://fiaon.com/g/AbCdEfGh23"), "N2: der Ablauf, „Ihre Angaben habe ich schon“, „was es kostet“, „kostenfrei“, der Link");
   const n2n = N(2, { angaben: "nachricht" }); faelle.push(["N2 Nachricht", n2n]);
   ok(klar(n2n).includes("(Ihre Nachricht habe ich schon)."), "N2 nach einer Website-Nachricht");
   const n2o = N(2, { angaben: null }); faelle.push(["N2 ohne Angaben", n2o]);
@@ -525,28 +531,104 @@ abschnitt("A16 Motor: eine Datenzeile aus nur einem leeren Platzhalter entfällt
   ok(!o.text.includes("Gespräch: ") && o.fehlend.includes("termin_art"), "ohne Terminart: die leere Zeile entfällt UND bleibt eine gemeldete Lücke");
 }
 
-abschnitt("A17 Info-Mail nach dem Anruf: Einstieg passend zum Anruf, kein Institut-Satz, Lead ohne Preisliste");
+abschnitt("A17 Info-Mail nach dem Anruf (E-556): ein Produkt, Länder, Gesprächsperson — Lead ohne Preisliste, ohne Geld-zurück");
 {
-  for (const art of ["erreicht", "nicht_erreicht", "neutral"] as const) {
-    const m = globalInfoMail({ ansprechpartner: "Frau Beispiel", firma: "Beispiel GmbH", agentName: "Daniel Beispiel", art });
-    // Der Umfang der Geld-zurück-Zusage (Vertrag Ziffer 6: „Entscheidungen von Banken … nicht Gegenstand dieser Zusage“) bleibt
-    // Wort für Wort — er ist keine Verkaufsformel, sondern die Grenze der Zusage. Jeder ANDERE Bank-Satz ist raus (E-468).
-    const ohneZusage = m.text.split(GLOBAL_GELD_ZURUECK.de.bedingungen).join("");
-    ok(!BANK_SATZ.test(ohneZusage) && !radarBankVorbehalt(ohneZusage), `${art}: kein Institut-Satz (E-468) — ${radarBankVorbehalt(ohneZusage) ?? ""}`);
-    ok(!GLOBAL_GELD_ZURUECK.aktiv || m.text.includes(GLOBAL_GELD_ZURUECK.de.bedingungen), `${art}: die Bedingungen der Geld-zurück-Zusage unverändert`);
-    ok(wandPruefen(m.text).length === 0, `${art}: Wortwand (${wandPruefen(m.text).map((f) => f.treffer).join(", ")})`);
-    ok(m.text.includes("wir kümmern uns um alles bis zur Unterschrift bei der Bank"), `${art}: Justins Satz`);
+  // E-556 (08.12.2026), vorher → nachher: Vorher erwartete A17 die Paket-Info-Mail — die Bedingungen der Geld-zurück-Zusage der
+  // Pakete, Justins Satz „wir kümmern uns um alles bis zur Unterschrift bei der Bank“ und beim Lead „bespricht Justin Schwarzott
+  // mit Ihnen im Gespräch“. Nachher: die neue Info-Mail aus shared/fiaon-global-vertrieb.ts (Teil A1), neue Optionen `land` und
+  // `lead.gespraechMit`. Jede Erwartung ist aus deren Code und den festen Sätzen abgeleitet (shared/fiaon-global-saetze.ts).
+  const V = await import("../shared/fiaon-global-vertrieb");
+  const S = await import("../shared/fiaon-global-saetze");
+  const { GLOBAL_PFLICHTHINWEIS, GLOBAL_ROLLEN, GLOBAL_KAPITAL_FREI } = await import("../shared/fiaon-global");
+  const { GLOBAL_GESPRAECH_URL } = await import("../shared/fiaon-global-wege");
+  const { globalWortPruefen } = await import("../shared/fiaon-global-wortregeln");
+  const ILINK = "https://fiaon.com/g/AbCdEfGh23";
+  // Erfundene Menschen (Repo öffentlich): wer die Mail schickt, wer das Erstgespräch führt.
+  const GP_TEXT = V.infoMailGespraechMit({ justin: false, name: "Erika Beispiel" });
+  const S7 = S.satz("S7"), FRIST = S.GELD_ZURUECK.de.mittel[0];
+  const ZAHLUNG = `Sie zahlen per Rechnung und Überweisung an die ${FIAON_FIRMA.name}.`;
+  // Bauplan Regel 2: was aus der Paket-Zeit nie mehr in der Info-Mail steht.
+  const ALT = /\bpakete?\b|paketpreis|festpreis|einmalpreis|einmalig|team vor ort|global (?:struktur|banking|kapital|vip)\b|steuerberater|partner-?anw(?:a|ä)lt|liegen bei partnern|kostenlos|herr schwarzott|garant|unverbindlich|keine zusage|\bberat(?:ung|en)\b|\bexpress\b|kartenleiter|#pakete|\?paket=/i;
+  const ALTE_SAETZE = [GLOBAL_GELD_ZURUECK.de.text, GLOBAL_GELD_ZURUECK.de.bedingungen, GLOBAL_GELD_ZURUECK.de.kurz, GLOBAL_KAPITAL_FREI.de.satz,
+    GLOBAL_ROLLEN.de.partner, GLOBAL_ROLLEN.de.kosten, "bis zur Unterschrift bei der Bank", "bespricht Justin Schwarzott mit Ihnen im Gespräch"];
+  // Bauplan Regel 3: Österreich (und ein unbekanntes Land) ohne Finanzierung, Auszahlung, Konto, Karte, Betrag, „Unternehmensberatung“.
+  const AT_WAND = /finanzierung|auszahlung|\bkont(?:o|en)\w*|karte|kapital|kredit|€|us-dollar|unternehmensberatung/i;
+  const CH_WAND = /\bkont(?:o|en)\w*|karte/i;
+  let nI = 0;
+  for (const land of ["DE", "CH", "AT", "ANDERES", null] as const) for (const lead of [false, true]) for (const art of ["erreicht", "nicht_erreicht", "neutral"] as const) {
+    nI++;
+    const m = globalInfoMail({ ansprechpartner: "Frau Beispiel", firma: "Beispiel GmbH", agentName: "Paula Beispiel", art, land, lead: lead ? { link: ILINK, gespraechMit: GP_TEXT } : null });
+    const t = m.text;
+    const fall = `${land ?? "unbekannt"}·${lead ? "Lead" : "kalt"}·${art}`;
+    const vorsichtig = land === null || land === "AT";
+    const dach = land === "DE" || land === "CH";
+    pruefe(!BANK_SATZ.test(t) && !radarBankVorbehalt(t), "kein Institut-Satz (E-468) — auch keiner mehr in den Bedingungen einer Zusage", `${fall}: ${radarBankVorbehalt(t) ?? (BANK_SATZ.exec(t) ?? [""])[0]}`);
+    pruefe(wandPruefen(t).length === 0, "Wortwand (wandPruefen) ohne Fund", `${fall}: ${wandPruefen(t).map((f) => f.treffer).join(", ")}`);
+    pruefe(globalWortPruefen(t).length === 0, "Global-Regeln (globalWortPruefen) ohne Fund", `${fall}: ${globalWortPruefen(t).map((f) => f.treffer).join(", ")}`);
+    pruefe(!ALT.test(t), "kein Paket, Festpreis/Einmalpreis, „Team vor Ort“, Partner-Satz, „kostenlos“, „Herr Schwarzott“, Beratung (Bauplan Regel 2)", `${fall}: ${(ALT.exec(t) ?? [""])[0]}`);
+    pruefe(!ALTE_SAETZE.some((s) => t.includes(s)) && !GLOBAL_PAKETE.some((g) => t.includes(g.de.name) || t.includes(globalPreisText(g.key))),
+      "kein Satz und kein Preis aus der Paket-Zeit (Geld-zurück der Pakete, Kapital für Europa, Partner-Rollen, Bank-Satz)", fall);
+    pruefe(T.platzhalterWache(t).length === 0 && T.fremdeAdressen(t).length === 0, "Platzhalter-Wache still, nur Adressen auf fiaon.com", `${fall}: ${[...T.platzhalterWache(t), ...T.fremdeAdressen(t)].join("; ")}`);
+    pruefe(!/\b(du|dich|dir|dein\w*)\b/i.test(t), "Sie-Form", fall);
+    pruefe(m.betreff === (art === "erreicht" ? "FIAON Global — die Unterlagen zu unserem Gespräch (Beispiel GmbH)" : "FIAON Global — in Kürze, worum es geht (Beispiel GmbH)"), "Betreff wie bisher", fall);
+    pruefe(t.startsWith("Guten Tag Frau Beispiel,\n\n") && t.endsWith(`Freundliche Grüße\nPaula Beispiel\nFIAON Global · ${S.weitererSatz("PRODUKTNAME")}\nfiaon.com`), "Anrede, Gruß mit dem Produktnamen", fall);
+    pruefe(t.includes(S.weitererSatz(vorsichtig ? "POSITIONIERUNG-AT" : "POSITIONIERUNG")) && !t.includes(S.weitererSatz(vorsichtig ? "POSITIONIERUNG" : "POSITIONIERUNG-AT")),
+      "Positionierung: Österreich/unbekannt POSITIONIERUNG-AT, sonst POSITIONIERUNG", fall);
+    pruefe(!vorsichtig || !AT_WAND.test(t), "Österreich/unbekannt: kein Betrag, keine Finanzierung, Auszahlung, kein Konto, Karte, Kapital, Kredit, keine „Unternehmensberatung“", `${fall}: ${(AT_WAND.exec(t) ?? [""])[0]}`);
+    pruefe(land !== "CH" || !CH_WAND.test(t), "Schweiz: kein Konto- und kein Kartenwort", `${fall}: ${(CH_WAND.exec(t) ?? [""])[0]}`);
+    pruefe(t.includes(V.honorarrechnerUrl()) === dach, "Honorarrechner nur für Deutschland und die Schweiz", fall);
+    pruefe(!t.includes(S7) || t.includes(`${S7}\n${FRIST}`), "Geld zurück nie ohne die Frist-Zeile (Team-Leitfaden Abschnitt 6)", fall);
+    if (lead) {
+      pruefe(t.includes(`Ihr Erstgespräch führt ${GP_TEXT}: kostenfrei, etwa dreißig Minuten, am Telefon.`), "Lead: „Ihr Erstgespräch führt …“ mit der Gesprächsperson, kostenfrei, dreißig Minuten", fall);
+      pruefe(vorsichtig ? t.includes("zu Ihrem Vorhaben passt und wie wir sie gründen.") && !t.includes("was es kostet") : t.includes("zu Ihrem Vorhaben passt, wie der Ablauf ist und was es kostet."),
+        "Lead: Danach-Satz — Österreich/unbekannt „wie wir sie gründen“, sonst „was es kostet“", fall);
+      pruefe(t.includes(`Ihren Termin wählen Sie hier, Ihre Angaben sind schon eingetragen:\n${ILINK}`) && t.includes("Oder antworten Sie auf diese E-Mail."), "Lead: sein persönlicher Terminlink, Antwort per Mail", fall);
+      pruefe(!/€|US-Dollar/.test(t) && !t.includes(S.satz("S12")) && !t.includes(S.weitererSatz("HONORAR-AT")) && !t.includes("So arbeiten wir:"), "Lead: keine Preisliste, kein Honorarsatz, keine Schritte (das bespricht die Gesprächsperson)", fall);
+      pruefe(!t.includes(S7) && !/erstatt|geld zurück|geld-zurück/i.test(t), "Lead: kein Geld-zurück", fall);
+      pruefe(t.includes(`Ihr Honorar sehen Sie vorab im Honorarrechner auf fiaon.com, bevor Sie sich festlegen:\n${V.honorarrechnerUrl()}`) === dach, "Lead: Honorarrechner-Hinweis nur DE/CH", fall);
+      pruefe(t.includes(`Was Sie wissen sollten:\n- ${S.beleg("eigentum")}\n- ${S.satz("S10")}\n- Was Sie zu Steuern und Meldepflichten wissen sollten, steht hier: ${V.GLOBAL_FRAGEN_URL}`), "Lead: „Was Sie wissen sollten“ — Eigentum, S10, Fragen-Seite", fall);
+      pruefe(!t.includes(GLOBAL_GESPRAECH_URL), "Lead: kein allgemeiner Gesprächslink — er hat seinen persönlichen", fall);
+    } else {
+      const vier = S.vierSchritte("de", land === null || land === "AT" ? "AT" : land);
+      pruefe(t.includes(`So arbeiten wir:\n${vier.schritte.map((x, i) => `${i + 1}. ${x.titel}: ${x.text}`).join("\n")}`), "Kaltakquise: „So arbeiten wir“ = vierSchritte für das Land, nummeriert", fall);
+      pruefe(vorsichtig ? t.includes(S.weitererSatz("HONORAR-AT")) && !t.includes(S.satz("S12")) : t.includes(`${S.satz("S12")} ${ZAHLUNG}`),
+        "Kaltakquise: Honorar — DE/CH/ANDERES S12 mit dem Zahlungssatz, Österreich/unbekannt HONORAR-AT", fall);
+      pruefe(!t.includes(S.weitererSatz("ZAHLUNG")) && !/kein abo|keine abbuchung/i.test(t), "Kaltakquise: Zahlung nur mit dem ersten Satz (ohne „Kein Abo, keine Abbuchung“, Bauplan Regel 1)", fall);
+      pruefe(t.includes(`${S7}\n${FRIST}`) === dach, "Kaltakquise: Geld zurück (S7 + Frist-Zeile) genau bei Deutschland und Schweiz", fall);
+      pruefe(t.includes(`Wenn Sie lieber erst Fragen klären: Antworten Sie auf diese E-Mail oder vereinbaren Sie ein Gespräch:\n${GLOBAL_GESPRAECH_URL}`), "Kaltakquise: das Gespräch als Weg für alle", fall);
+      pruefe(t.includes(`Was Sie wissen sollten:\n- ${S.beleg("eigentum")}`) && t.includes(GLOBAL_PFLICHTHINWEIS.de[0]) && t.includes(GLOBAL_PFLICHTHINWEIS.de[1]),
+        "Kaltakquise: Eigentum und die zwei Pflichthinweise (Steuerpflicht, Meldepflicht)", fall);
+    }
   }
-  const e = globalInfoMail({ firma: "B GmbH", agentName: "D", art: "erreicht" });
-  const n = globalInfoMail({ firma: "B GmbH", agentName: "D", art: "nicht_erreicht" });
-  const u = globalInfoMail({ firma: "B GmbH", agentName: "D", art: "neutral" });
+  sammelAus(nI);
+  // Der Einstieg passt zum Anruf (E-476) — unverändert.
+  const e = globalInfoMail({ firma: "B GmbH", agentName: "P", art: "erreicht", land: "DE" });
+  const ne = globalInfoMail({ firma: "B GmbH", agentName: "P", art: "nicht_erreicht", land: "DE" });
+  const u = globalInfoMail({ firma: "B GmbH", agentName: "P", art: "neutral", land: "DE" });
   ok(e.text.includes("danke für das Gespräch eben") && e.betreff.includes("die Unterlagen zu unserem Gespräch"), "erreicht: „danke für das Gespräch eben“");
-  ok(n.text.includes("ich habe heute versucht, Sie zu erreichen") && !n.text.includes("danke für das Gespräch"), "nicht erreicht: ehrlich, kein Dank für ein Gespräch, das nie war");
+  ok(ne.text.includes("ich habe heute versucht, Sie zu erreichen") && !ne.text.includes("danke für das Gespräch"), "nicht erreicht: ehrlich, kein Dank für ein Gespräch, das nie war");
   ok(!u.text.includes("danke für das Gespräch") && !u.text.includes("versucht") && u.betreff.includes("in Kürze, worum es geht"), "ohne Anruf: neutral");
-  ok(globalInfoMail({ firma: "X", agentName: "Y" }).text.includes("danke für das Gespräch eben"), "alter Aufruf ohne „art“: unverändert „erreicht“");
-  const lead = globalInfoMail({ firma: "B GmbH", agentName: "D", art: "neutral", lead: { link: "https://fiaon.com/g/AbCdEfGh23", gespraechMit: "Justin Schwarzott" } });
-  ok(lead.text.includes("https://fiaon.com/g/AbCdEfGh23") && lead.text.includes("bespricht Justin Schwarzott mit Ihnen im Gespräch"), "Lead vor dem Gespräch: sein Link, das Gespräch mit Justin");
-  ok(!GLOBAL_PAKETE.some((g) => lead.text.includes(globalPreisText(g.key))) && !lead.text.includes("#pakete"), "… und KEINE Preisliste (sie nähme das Gespräch vorweg)");
+  const alt = globalInfoMail({ firma: "X", agentName: "Y" });
+  ok(alt.text.startsWith("Guten Tag,\n\ndanke für das Gespräch eben."), "alter Aufruf ohne „art“: unverändert „erreicht“, neutrale Anrede");
+  ok(alt.text.includes(S.weitererSatz("POSITIONIERUNG-AT")) && !AT_WAND.test(alt.text) && !alt.text.includes(V.honorarrechnerUrl()),
+    "alter Aufruf ohne „land“: die vorsichtige Fassung wie Österreich (kein Betrag, keine Finanzierung, kein Honorarrechner)");
+  // Wer das Erstgespräch führt — dieselbe Namensregel wie W/N (gespraechspersonFuerText), nie ein Platzhalter oder eine Adresse.
+  const LAGEN: [{ justin: boolean; name: string | null }, string][] = [
+    [{ justin: true, name: null }, "unser Gründer Justin Schwarzott"], [{ justin: false, name: "Erika Beispiel" }, "Erika Beispiel aus unserem Team"],
+    [{ justin: false, name: "  Erika   Beispiel " }, "Erika Beispiel aus unserem Team"], [{ justin: false, name: "Justin Schwarzott" }, "unser Gründer Justin Schwarzott"],
+    [{ justin: false, name: null }, "ein Mitglied unseres Teams"], [{ justin: false, name: "erika@muster.example" }, "ein Mitglied unseres Teams"],
+    [{ justin: false, name: "Erika 2" }, "ein Mitglied unseres Teams"], [{ justin: false, name: "{vorname}" }, "ein Mitglied unseres Teams"],
+    [{ justin: false, name: "[NAME]" }, "ein Mitglied unseres Teams"], [{ justin: false, name: "E" }, "ein Mitglied unseres Teams"],
+  ];
+  for (const [lage, soll] of LAGEN) {
+    const gm = V.infoMailGespraechMit(lage);
+    pruefe(gm === soll, "infoMailGespraechMit: Justin → „unser Gründer …“, Name → „… aus unserem Team“, sonst „ein Mitglied unseres Teams“", `${JSON.stringify(lage)} → ${gm}`);
+    const lt = globalInfoMail({ firma: "B GmbH", agentName: "P", art: "neutral", land: "DE", lead: { link: ILINK, gespraechMit: gm } }).text;
+    pruefe(lt.includes(`Ihr Erstgespräch führt ${soll}: kostenfrei`) && T.platzhalterWache(lt).length === 0, "Lead-Info-Mail nennt genau diese Person, ohne Lücke", `${JSON.stringify(lage)}`);
+  }
+  sammelAus(LAGEN.length);
+  ok(globalInfoMail({ firma: "B GmbH", agentName: "P", land: "DE", lead: { link: ILINK, gespraechMit: "  " } }).text.includes("Ihr Erstgespräch führt ein Mitglied unseres Teams: kostenfrei"),
+    "Lead-Info-Mail mit leerer Gesprächsperson: „ein Mitglied unseres Teams“ (nie „führt :“)");
 }
 
 abschnitt("A18 Die Mail im Gmail-Stil: Link, echte Unterschrift, Abmelde-Satz, Pflichtangaben");
@@ -771,6 +853,102 @@ abschnitt("A21 E-554 (08.12.2026): Willkommen und Nachfass mit Gesprächsperson 
   ok(/router\.post\("\/chef\/lead-motor\/lead-mails\/nachholen", wache,/.test(route) && /schreiben = req\.body\?\.schreiben === true/.test(route), "Route nachholen (Chef-Wache, Trockenlauf als Vorgabe)");
   ok(/Ausgelassene nachholen/.test(karte) && /nachholen\(true\)/.test(karte) && /window\.confirm\(`Jetzt nachholen\?/.test(karte), "Knopf im Lead-Motor: erst Trockenlauf, dann „Jetzt senden“ mit Rückfrage");
   ok(/Ausgelassene nachholen/.test(lies("client/src/pages/agent/rundgaenge.ts")) && !/Führt gerade nicht Justin die Gespräche, "\s*\+ "gehen keine Lead-Mails/.test(lies("client/src/pages/agent/rundgaenge.ts")), "Rundgang der Karte gezogen");
+}
+
+abschnitt("A22 E-556 (08.12.2026): Justins eigene Fassung (ohne Gesprächsperson) — kein Festpreis, kein Paket, kein „no obligation“, kein „kostenlos“");
+{
+  // Führt Justin die Gespräche selbst (keine brauchbare Gesprächsperson), schreiben W und N1–N3 in seiner Stimme („mit mir“).
+  // E-556 zieht dort nur drei Stellen nach: N2 Zeile 3 („… und was es kostet.“), FOLGE_EN 3/4 („The initial call is free of
+  // charge.“) und „kostenfrei“ statt „kostenlos“. Sonst bleibt sein Wortlaut — auch „ehrlich“ und der Partner-Satz in W (der
+  // wartet, bis Justin bestätigt, welche Partner unter Vertrag sind; Bauplan Teil 8).
+  const VERBOTEN = /Festpreis|fixed price|Ihr Paket|your package|no obligation|kostenlos/i;
+  const GP = "Erika Beispiel"; // erfunden (Repo öffentlich)
+  const nr = "4915100000000";
+  const MB = await import("../shared/fiaon-mara-business");
+  const WA = { de: { url: MB.waGlobalLink(nr, "AbCdEfGh23", "de")! }, en: { url: MB.waGlobalLink(nr, "AbCdEfGh23", "en")! } };
+  const reihe = (p: string, von: number, bis: number) => Array.from({ length: bis - von + 1 }, (_, i) => `${p}_${von + i}`);
+  // Start 1–4 in beiden Meta-Formularen: Kapital (Vorhaben × Start) und US (Wofür × Gründung).
+  const SETS: string[][] = [
+    ...reihe("vorhaben", 1, 4).flatMap((v) => reihe("wann_starten", 1, 4).map((s) => [v, "kapitalrahmen_ziel_2", s])),
+    ...reihe("wofuer", 1, 5).flatMap((w) => reihe("wann_gruenden", 1, 4).map((g) => [w, g, "rolle_1"])),
+  ];
+  const JUSTIN_SATZ = {
+    de: "Im kostenfreien Gespräch (etwa 30 Minuten, am Telefon, auf Deutsch) sage ich Ihnen ehrlich, ob eine US-Gesellschaft zu Ihrem Vorhaben passt, wie der Ablauf ist und was es kostet.",
+    en: "In a free call (around 30 minutes, by phone) I will tell you honestly whether a US company suits your plans, how the process works and what it costs.",
+  } as const;
+  const FREI_34 = { de: "Das erste Gespräch ist kostenfrei.", en: "The initial call is free of charge." } as const;
+  const N2_Z3 = {
+    de: "3. Passt es, zeige ich Ihnen den Ablauf Schritt für Schritt bis zur Unterschrift bei der Bank und was es kostet.",
+    en: "3. If it fits, I show you the process step by step through to the signature at the bank, and what it costs.",
+  } as const;
+  const voll = (m: any) => `${m.betreff}\n${klar(m)}\n${m.fussSatz}`;
+  const pruefeJustin = async (m: any, fall: string) => {
+    const t = voll(m);
+    pruefe(!VERBOTEN.test(t), "Justins Fassung: kein „Festpreis“, „fixed price“, „Ihr Paket“, „your package“, „no obligation“, „kostenlos“", `${fall}: ${(VERBOTEN.exec(t) ?? [""])[0]}`);
+    const funde = await LP.leadMailPruefen(m, { maraNummer: nr });
+    pruefe(funde.length === 0, "Justins Fassung: leadMailPruefen ohne Fund (Wortwand, Global-Regeln, Bank-Satz, Betrag, Sie-Form, Link-Wand, Platzhalter)", `${fall}: ${funde.join("; ")}`);
+    pruefe(!t.includes(GP) && !/aus unserem Team|from our team/.test(t), "Justins Fassung: keine Gesprächsperson im Text", fall);
+  };
+  const N = (stufe: 1 | 2 | 3, over: Record<string, unknown> = {}) => T.nachfassText(stufe, {
+    sprache: "de", name: "Max Mustermann", link: LINK, willkommenAm: new Date("2026-11-05T09:30:00Z"), jetzt: new Date("2026-11-06T09:30:00Z"),
+    anrufVersuch: null, angaben: "antworten", firma: "Muster Logistik GmbH", ...over,
+  } as any);
+  let nW = 0, nN = 0, n34 = 0;
+  // W, Teil 1: jede Antwort-Kombination mit Start 1–4 aus beiden Formularen, Kalender frei und leer.
+  for (const sprache of ["de", "en"] as const) for (const codes of SETS) for (const kalenderLeer of [false, true]) {
+    nW++;
+    const antworten = codes.map(A);
+    const m = W({ sprache, antworten, kalenderLeer });
+    const fall = `W ${sprache} meta ${codes.join("+")} leer=${kalenderLeer}`;
+    await pruefeJustin(m, fall);
+    pruefe(klar(m).includes(JUSTIN_SATZ[sprache]), "W: Justins Satz zum Gespräch („Im kostenfreien Gespräch …“ / “In a free call …”)", fall);
+    // Die Weiche aus E-554 greift weiter: Mit Gesprächsperson entfällt der Folgesatz 3/4 (sonst stünde „kostenfrei“ doppelt).
+    // Der Fall wird am Start-Code erkannt (nicht am Wortlaut) — so läuft die Prüfung nie still ins Leere, wenn sich der Satz ändert.
+    const folge = T.vorhabenSatz(antworten, sprache).folge;
+    if (folge && /_[34]$/.test(codes.find((c) => /^wann_(?:starten|gruenden)_/.test(c)) ?? "")) {
+      n34++;
+      const mit = klar(W({ sprache, antworten, kalenderLeer, gespraechsperson: GP }));
+      pruefe(folge === FREI_34[sprache] && klar(m).includes(folge) && !mit.includes(folge) && (mit.match(sprache === "en" ? /free of charge/g : /kostenfrei/g) ?? []).length === 1,
+        "Start 3/4: der Folgesatz „kostenfrei“ / “free of charge” steht bei Justin und entfällt mit Gesprächsperson (die Weiche vergleicht mit FOLGE_EN[3])", `${fall}: ${folge}`);
+    }
+  }
+  // 2 Sprachen × Kalender frei/leer × (Kapital: Vorhaben 1–3 × Start 3/4 + US: Wofür 1–5 × Gründung 3/4) = 64.
+  ok(n34 >= 64, `Start 3/4 mit Folgesatz: ${n34} Fassungen geprüft (beide Sprachen, beide Formulare, soll mindestens 64)`);
+  // W, Teil 2: Website, Wunschzeit, Bestandskunde, Österreich, Empfehlung, WhatsApp, ohne persönlichen Link, Nachtrag, wer anruft.
+  const RUFE = [RUF, { kollege: null, art: "persoenlich" as const }, { kollege: "Paul Beispiel", art: "versucht" as const }];
+  const EXTRAS = (sprache: "de" | "en"): Record<string, unknown>[] => [{}, { mitNachricht: true }, { paketName: "Paket Start (Muster)" }, { wunschzeit: "vormittags" },
+    { bestandskunde: true }, { oesterreich: true }, { empfehler: { name: "Eva Muster", nachname: "Muster", anrede: "Frau" } }, { whatsapp: WA[sprache] },
+    { link: { ...LINK, vorausgefuellt: false } }, { eingangAm: new Date(JETZT.getTime() - 30 * 3_600_000) }];
+  for (const sprache of ["de", "en"] as const) for (const kanal of ["meta", "website"] as const) for (const kalenderLeer of [false, true]) for (const ruf of RUFE)
+  for (const extra of EXTRAS(sprache)) {
+    nW++;
+    const m = W({ sprache, kanal, kalenderLeer, ruf, antworten: kanal === "meta" ? ["vorhaben_1", "kapitalrahmen_ziel_1", "wann_starten_3"].map(A) : [], ...extra });
+    await pruefeJustin(m, `W ${sprache} ${kanal} leer=${kalenderLeer} ${ruf.art} ${Object.keys(extra).join("+") || "–"}`);
+  }
+  // N1–N3: Stufe, Kalender frei und leer, Angaben, Anrufversuch, WhatsApp, Empfehlung, ohne Firma.
+  for (const sprache of ["de", "en"] as const) for (const stufe of [1, 2, 3] as const) for (const kalenderLeer of [false, true])
+  for (const angaben of ["antworten", "nachricht", null] as const) for (const anrufVersuch of [null, { am: new Date("2026-11-05T13:00:00Z"), kollege: "Paul Beispiel", weiblich: false }])
+  for (const extra of [{}, { whatsapp: WA[sprache] }, { empfehlung: true }, { firma: null }] as Record<string, unknown>[]) {
+    nN++;
+    const m = N(stufe, { sprache, kalenderLeer, angaben, anrufVersuch, ...extra });
+    const fall = `N${stufe} ${sprache} leer=${kalenderLeer} ${angaben} versuch=${!!anrufVersuch} ${Object.keys(extra).join("+") || "–"}`;
+    await pruefeJustin(m, fall);
+    if (stufe === 2) {
+      pruefe(klar(m).includes(N2_Z3[sprache]), "N2: Zeile 3 „… und was es kostet.“ / “…, and what it costs.”", fall);
+      pruefe(klar(m).includes(sprache === "en" ? "Thirty minutes, free of charge, by phone" : "Dreißig Minuten, kostenfrei, am Telefon"), "N2: „Dreißig Minuten, kostenfrei, am Telefon“", fall);
+    }
+  }
+  sammelAus(nW + nN);
+  // Schnappschüsse — vorher → nachher, bewusst nachgezogen.
+  ok(klar(W()).includes(JUSTIN_SATZ.de), "W deutsch: „Im kostenfreien Gespräch …“ (vorher „Im kostenlosen Gespräch …“), sonst Justins Wortlaut");
+  ok(klar(W({ sprache: "en", antworten: ["vorhaben_3", "kapitalrahmen_ziel_2", "wann_starten_3"].map(A) })).includes("You would like to pursue both at a later date: the route to capital and a business in the US. The initial call is free of charge."),
+    "W englisch, Start 3: „The initial call is free of charge.“ (vorher „An initial call comes with no obligation.“)");
+  const n2en = klar(N(2, { sprache: "en" }));
+  ok(n2en.includes(N2_Z3.en) && n2en.includes("Thirty minutes, free of charge, by phone:\nhttps://fiaon.com/g/AbCdEfGh23"), "N2 englisch: “…, and what it costs.” (vorher “…, and the fixed price for your package.”)");
+  ok(klar(N(2, { kalenderLeer: true })).includes("Dreißig Minuten, kostenfrei, am Telefon. Nennen Sie mir in einer kurzen Antwort zwei, drei Zeiten"), "N2 ohne freie Zeit: „kostenfrei“ auch dort (vorher „kostenlos“)");
+  // Quelltext ohne Kommentare: Die alten Wörter stehen in keinem Lead-Mail-Text mehr (nur noch im Vorher→Nachher der Kommentare).
+  const quelle = lies("shared/fiaon-global-lead-texte.ts").split("\n").filter((z) => !/^\s*(?:\/\/|\*|\/\*\*)/.test(z)).join("\n");
+  ok(!VERBOTEN.test(quelle), `Quelltext (ohne Kommentare): kein „kostenlos“, „Festpreis“, „no obligation“, „Ihr Paket“ mehr (${(VERBOTEN.exec(quelle) ?? [""])[0]})`);
 }
 
 // ═══════════════════════════════════════════════════════════════════════════

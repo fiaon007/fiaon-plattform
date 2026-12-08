@@ -4,6 +4,11 @@
 // ═══════════════════════════════════════════════════════════════════════════
 import { type KapitelInhalt, p, ul, merk, warn, tab, sagen, kacheln, sichten, frage } from "./typen";
 import { SUPPORT } from "@shared/fiaon-wissen";
+// E-556 (08.12.2026): Produktname und fester Satz für FIAON Global aus der einen Quelle (Sprachleitfaden E-510).
+import { FESTE_SAETZE, WEITERE_SAETZE } from "@shared/fiaon-global-saetze";
+
+/** E-556: Konto, Karte und Finanzierung bei FIAON Global — der erste Satz von S2 (so steht er im Team-Leitfaden). */
+const GLOBAL_ANTRAG = `${FESTE_SAETZE.S2.de.split(". ")[0]}.`;
 
 export const KAPITEL_1: KapitelInhalt = {
   inhalte: {
@@ -43,7 +48,9 @@ export const KAPITEL_1: KapitelInhalt = {
           ["Der Abgelehnte", "Kreditkarte, Konto oder Wohnung abgelehnt – weiß nicht genau warum, vermutet „SCHUFA“. Will eine Erklärung und einen Weg."],
           ["Der Überraschte", "Hat einen Inkassobrief oder eine Mahnung mit Meldungsandrohung – hat Angst vor dem Eintrag. Braucht Struktur, sofort."],
           ["Der Wiederaufsteiger", "Nach Insolvenz, Trennung, Krankheit. Will zurück zu einem normalen Konto und einer Karte. Braucht Geduld und sichtbaren Fortschritt."],
-          ["Der Unternehmer (FIAON Global)", "Will eine US-Gesellschaft mit Bank- und Kartenbeziehung aufbauen. Vier Pakete zum Einmalpreis, Team vor Ort in den USA, ein Ansprechpartner. Über Konto, Karte und Rahmen entscheidet das Institut – wir sagen nichts davon zu."],
+          // E-556 (08.12.2026): Vorher „Vier Pakete zum Einmalpreis, Team vor Ort in den USA … Über Konto, Karte und Rahmen entscheidet
+          // das Institut“ → nachher das eine Produkt (E-509/E-510), der Weg über Erstgespräch und Honorarrechner und der Satz aus S2.
+          ["Der Unternehmer (FIAON Global)", `Will eine eigene US-Gesellschaft für sein Vorhaben. Ein Produkt: „${WEITERE_SAETZE.PRODUKTNAME.de}“ – FIAON gründet, holt jede Unterlage ein und bereitet die Anträge vor, mit einem Ansprechpartner. Er kommt über das Erstgespräch; sein Angebot fordert er im Honorarrechner an oder bekommt es persönlich von Justin. Konto, Karte und Finanzierung sagen wir nie zu – wir sagen: „${GLOBAL_ANTRAG}“`],
         ),
         p("Gemeinsam ist allen: Sie haben sich überwunden, jemanden anzurufen oder ein Formular auszufüllen. Scham ist der größte Gegner unseres Geschäfts – nicht die Konkurrenz. Deshalb ist der Ton das Wichtigste, was du lernst."),
         warn("Der Kunde ist kein „Schuldner“. Er ist ein Mensch mit einer Akte, die wir gemeinsam bereinigen. Dieses Wort benutzen wir intern nicht und nach außen nie."),

@@ -172,9 +172,11 @@ const FOLGE_DE: Readonly<Record<number, string>> = {
   1: "Dann sprechen wir am besten direkt.", 2: "Dann lohnt es sich, früh darüber zu sprechen.",
   3: "Das erste Gespräch ist kostenfrei.", 4: "Das erste Gespräch ist kostenfrei.",
 };
+// E-556 (08.12.2026): 3/4 vorher „An initial call comes with no obligation.“ (= „unverbindlich“, Wortwand E-510) → nachher wie
+// deutsch „kostenfrei“. 3 und 4 bleiben gleich — die Weiche in willkommenText (mit Gesprächsperson entfällt der Satz) vergleicht mit [3].
 const FOLGE_EN: Readonly<Record<number, string>> = {
   1: "Then it is best that we speak directly.", 2: "Then it is worth talking about it early on.",
-  3: "An initial call comes with no obligation.", 4: "An initial call comes with no obligation.",
+  3: "The initial call is free of charge.", 4: "The initial call is free of charge.",
 };
 
 /**
@@ -558,7 +560,8 @@ export interface WillkommenEingang {
   /**
    * E-554 (08.12.2026): Das Erstgespräch führt nicht Justin, sondern diese Person (Name aus „Gespräche führt“, geprüft mit
    * gespraechspersonFuerText). Die Mail bleibt in Justins Stimme aus js@, nennt aber die Person statt „Termin mit mir“.
-   * Ohne (Justin führt): der Text ist byte-gleich wie vor E-554.
+   * Ohne (Justin führt): Justins Wortlaut wie vor E-554 — seit E-556 (08.12.2026) mit „kostenfrei“ statt „kostenlos“ und englisch
+   * ohne “no obligation”.
    */
   gespraechsperson?: string | null;
 }
@@ -648,6 +651,8 @@ export function willkommenText(e: WillkommenEingang): LeadMailText {
     : (en ? "We take care of everything right through to the signature at the bank." : "Wir kümmern uns um alles bis zur Unterschrift bei der Bank.");
   // E-554: Führt eine andere Person das Erstgespräch, sagt Justin, wer es führt — der Inhalt bleibt derselbe. Nachbesserung: wie
   // die Website „kostenfrei“ und „dreißig Minuten“ (Zahl als Wort), kein „ehrlich“ (Leitfaden Nr. 37, Nr. 70).
+  // E-556 (08.12.2026): Justins eigene Fassung vorher „Im kostenlosen Gespräch …“ → nachher „Im kostenfreien Gespräch …“; sonst
+  // sein Wortlaut unverändert (auch „ehrlich“ — sein Wort).
   const dauerWort = dauer === 30 ? (en ? "thirty" : "dreißig") : String(dauer);
   const gespraech = gp
     ? (en
@@ -655,7 +660,7 @@ export function willkommenText(e: WillkommenEingang): LeadMailText {
       : `Ihr Erstgespräch führt ${gp} aus unserem Team: kostenfrei, etwa ${dauerWort} Minuten, am Telefon, auf Deutsch. Danach wissen Sie, ob eine US-Gesellschaft zu Ihrem Vorhaben passt, wie der Ablauf ist und was es kostet.`)
     : en
       ? `In a free call (around ${dauer} minutes, by phone) I will tell you honestly whether a US company suits your plans, how the process works and what it costs.`
-      : `Im kostenlosen Gespräch (etwa ${dauer} Minuten, am Telefon, auf Deutsch) sage ich Ihnen ehrlich, ob eine US-Gesellschaft zu Ihrem Vorhaben passt, wie der Ablauf ist und was es kostet.`;
+      : `Im kostenfreien Gespräch (etwa ${dauer} Minuten, am Telefon, auf Deutsch) sage ich Ihnen ehrlich, ob eine US-Gesellschaft zu Ihrem Vorhaben passt, wie der Ablauf ist und was es kostet.`;
   bloecke.push({
     art: "absatz",
     text: en
@@ -754,7 +759,10 @@ export interface NachfassEingang {
   whatsapp?: { url: string } | null;
   /** E-487 Nachbesserung (Gutachten Partner-Empfehlung, Mangel 12): Empfehlung eines Partners — N3 spricht nicht von „Ihrer Anfrage“. */
   empfehlung?: boolean;
-  /** E-554: wie in W — die Person, die das Erstgespräch führt (nicht Justin). Ohne: byte-gleich wie vor E-554. */
+  /**
+   * E-554: wie in W — die Person, die das Erstgespräch führt (nicht Justin). Ohne: Justins Wortlaut wie vor E-554 — seit E-556
+   * (08.12.2026) in N2 ohne Festpreis und Paket, mit „kostenfrei“.
+   */
   gespraechsperson?: string | null;
 }
 
@@ -823,6 +831,8 @@ export function nachfassText(stufe: 1 | 2 | 3, e: NachfassEingang): LeadMailText
       art: "zeilen",
       // E-554: mit Gesprächsperson ohne „ich“ (Justin führt das Gespräch nicht), ohne Preiswort und ohne „Paket“ (E-510: ein
       // Produkt) — „was es kostet“ wie in W; kein „ehrlich“ (Leitfaden Nr. 70).
+      // E-556 (08.12.2026): Justins Fassung, Zeile 3 vorher „… und den Festpreis für Ihr Paket.“ / “…, and the fixed price for
+      // your package.” → nachher „… und was es kostet.“ / “…, and what it costs.” (ein Produkt, kein Festpreis); sonst sein Wortlaut.
       zeilen: gp
         ? (en
           ? [
@@ -839,17 +849,18 @@ export function nachfassText(stufe: 1 | 2 | 3, e: NachfassEingang): LeadMailText
         ? [
           `1. You tell me in two or three sentences what you have in mind${schon}.`,
           "2. I tell you honestly whether a US company fits – and if it does not, I will say so too.",
-          "3. If it fits, I show you the process step by step through to the signature at the bank, and the fixed price for your package.",
+          "3. If it fits, I show you the process step by step through to the signature at the bank, and what it costs.",
         ]
         : [
           `1. Sie erzählen mir in zwei, drei Sätzen, was Sie vorhaben${schon}.`,
           "2. Ich sage Ihnen ehrlich, ob eine US-Gesellschaft dazu passt – und wenn nicht, auch das.",
-          "3. Passt es, zeige ich Ihnen den Ablauf Schritt für Schritt bis zur Unterschrift bei der Bank und den Festpreis für Ihr Paket.",
+          "3. Passt es, zeige ich Ihnen den Ablauf Schritt für Schritt bis zur Unterschrift bei der Bank und was es kostet.",
         ],
     });
     const dreissig = dauer === 30 ? (en ? "Thirty minutes" : "Dreißig Minuten") : (en ? `${dauer} minutes` : `${dauer} Minuten`);
-    // E-554 Nachbesserung: mit Gesprächsperson „kostenfrei“ wie die Website (Leitfaden Nr. 37); Justins Fassung byte-gleich.
-    const frei = gp ? "kostenfrei" : "kostenlos";
+    // E-554 Nachbesserung: mit Gesprächsperson „kostenfrei“ wie die Website (Leitfaden Nr. 37).
+    // E-556 (08.12.2026): auch Justins Fassung — vorher `gp ? "kostenfrei" : "kostenlos"` → nachher immer „kostenfrei“.
+    const frei = "kostenfrei";
     if (e.kalenderLeer) bloecke.push({ art: "absatz", text: en ? `${dreissig}, free of charge, by phone. ${zeitenBitte}` : `${dreissig}, ${frei}, am Telefon. ${zeitenBitte}` });
     else bloecke.push({ art: "link", text: en ? `${dreissig}, free of charge, by phone:` : `${dreissig}, ${frei}, am Telefon:`, url: e.link.url, anzeige: e.link.anzeige });
     if (e.whatsapp?.url) bloecke.push(nachfassWhatsappBlock(2, e.whatsapp.url, en));

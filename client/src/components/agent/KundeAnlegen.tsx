@@ -545,11 +545,12 @@ export function KundeAnlegen({ offen, aufKlappen, fertig, aufAkte }: {
                 {euro(gewaehlt.preisEuro)}{gewaehlt.abo ? " monatlich" : " einmalig"} — der Preis
                 kommt aus dem Katalog und ist nicht änderbar. Der Kunde steht danach sofort
                 auf „Zahlung offen“ und bekommt einen Verwendungszweck.
+                {/* E-556 (08.12.2026): Vorher „Firmenkunde mit Einmalpreis … der Auftragslink“ → nachher der heutige Weg
+                    (ein Produkt seit E-509). Nur der Text ist neu — Auswahl und Anlage bleiben unverändert. */}
                 {gewaehlt.art === "global" && (
-                  <> FIAON Global ist ein Firmenkunde mit Einmalpreis: keine Monatsrate, keine
-                  Lastschrift. Für Unternehmen ist das Firmen-Cockpit der bessere Weg — dort
-                  stehen Firmenname, Rechtsform und der Auftragslink, über den der Kunde den
-                  Vertrag selbst unterschreibt.</>
+                  <> Die alten Global-Pakete werden nicht mehr verkauft. Neue Global-Aufträge entstehen
+                  im Honorarrechner (fiaon.com/business/start) oder als persönliches Angebot von
+                  Justin — lege hier bitte keinen Global-Kunden an.</>
                 )}
               </p>
             ) : (

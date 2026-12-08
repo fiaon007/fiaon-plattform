@@ -14,11 +14,26 @@
 // WhatsApp-Link mit Anfrage-Kennung. Server (fiaon-mara-business.ts), Lead-Mails, Website und Prüfstand lesen von hier.
 //
 // Wortwand: „Beratung/beraten“ ist für automatische Texte gesperrt (shared/fiaon-wortverbote.ts) — Mara sagt „Gespräch“;
-// „Unternehmensberatung“ geht durch. Repo öffentlich: keine Kundennamen, keine Nummern.
+// „Unternehmensberatung“ geht durch (nicht für Österreich). Repo öffentlich: keine Kundennamen, keine Nummern.
+//
+// ── E-556 (08.12.2026): DIE GESPRÄCHSPERSON UND DAS EINE PRODUKT ─────────────
+// Seit 08.12. führt nicht mehr Justin die Erstgespräche, sondern die „Gesprächsperson“ (Chefbüro „Gespräche führt“; der
+// Server liest sie über gespraechsLageLesen — dieselbe Quelle wie Kalender, Terminlink und Willkommens-Mail). Maras feste
+// Sätze und ihr Auftrag nennen sie: mit vollem Namen (nie „Herr/Frau“ geraten), ohne brauchbaren Namen neutral („wir“,
+// nie Justin). Führt Justin selbst, bleiben die festen Sätze BYTE-GLEICH wie vorher. Übergabe und E-Mail bleiben bei Justin.
+// Vorher → nachher: Das Wissen (Fakten, Grenzen, Muster) sprach von Festpreis, „Paketen ab …“, „Team vor Ort“, „Express“,
+// Partner-Steuerberatern/-Anwälten, dem Kartenleiter-Weg und Justins Verkaufsgeschichte („bessere Zinsen“, „bis zur
+// Bankunterschrift“) → jetzt nur noch feste Sätze (shared/fiaon-global-saetze.ts) und Sätze aus dem Team-Leitfaden 08.12.,
+// je nach Land: Österreich (und unbekannt) ohne Finanzierung, Konto, Karte und Betrag; Schweiz ohne Konto und Karte.
 // ═══════════════════════════════════════════════════════════════════════════
-import { RADAR_VERKAUF, radarBankVorbehalt } from "./fiaon-radar";
-import { GLOBAL_PAKETE, globalPreisText } from "./fiaon-global";
+import { radarBankVorbehalt } from "./fiaon-radar";
 import { leadCodeForm, LEAD_CODE_LAENGE } from "./fiaon-lead-weg";
+import { FIAON_FIRMA } from "./fiaon-firma";
+import { GLOBAL_SCHAERFER, GLOBAL_SCHAERFER_EN } from "./fiaon-global-wortregeln";
+import { gespraechspersonFuerText } from "./fiaon-global-lead-texte";
+import {
+  FESTE_SAETZE, WEITERE_SAETZE, GELD_ZURUECK, LAENDER_REGELN, SAETZE_BETRAEGE, beleg, sechsSchritte, type SatzLand,
+} from "./fiaon-global-saetze";
 
 /** Wie Mara sich vorstellt (KI-Verordnung Art. 50: in der ersten Nachricht jedes Gesprächs). */
 export const MB_ROLLE = "die digitale Assistentin von Justin Schwarzott";
@@ -34,14 +49,51 @@ export const MB_DIENST = "mara-business";
 /** Der Pitch (Justin) — der genaue Weg wird im Gespräch individuell festgelegt. */
 export const MB_PITCH = "eine eigene US-Gesellschaft mit Zugang zum größten Finanzmarkt der Welt";
 
+// ── E-556: Wer das Erstgespräch führt, und das Land ──────────────────────────
+/** Das Wohnsitzland für Maras Länderregeln — dieselben Werte wie SatzLand (shared/fiaon-global-saetze.ts). */
+export type MbLand = SatzLand;
+/**
+ * E-556 (08.12.2026): Wer das Erstgespräch führt — so, wie Maras Sätze es brauchen.
+ *   null (oder fehlt) = Justin selbst: jeder feste Satz wie vor E-556 (byte-gleich).
+ *   { name: "…" }     = diese Person aus dem Team (voller Name, nie „Herr/Frau“ geraten).
+ *   { name: null }    = jemand aus dem Team, aber ohne brauchbaren Namen: neutrale „wir“-Sätze, nie Justin.
+ */
+export type MbGp = { name: string | null } | null;
+
+/** Aus der Lage des Servers (gespraechsLageLesen → { justin, name }) die Gesprächsperson für Maras Sätze. Rein. */
+export function mbGp(lage: { justin: boolean; name: string | null } | null | undefined): MbGp {
+  if (!lage || lage.justin) return null;
+  return { name: gespraechspersonFuerText(lage.name) };
+}
+
+/** Das Wohnsitzland aus der WhatsApp-Nummer: 49 → DE, 43 → AT, 41 → CH, sonst null (unbekannt). Rein. */
+export function mbLandAusNummer(nummer: unknown): MbLand | null {
+  const n = String(nummer ?? "").replace(/\D/g, "").replace(/^00/, "");
+  return n.startsWith("49") ? "DE" : n.startsWith("43") ? "AT" : n.startsWith("41") ? "CH" : null;
+}
+
+/** Nach welcher Länderregel Mara spricht: ein unbekanntes Land (null/fehlt) so vorsichtig wie Österreich (E-556). Rein. */
+export function mbLandRegel(land: MbLand | null | undefined): MbLand {
+  return land === "DE" || land === "CH" || land === "ANDERES" ? land : "AT";
+}
+
 // ── Die Wege zum Gespräch ────────────────────────────────────────────────────
 export const GESPRAECHSWEGE = ["telefon", "mail", "whatsapp"] as const;
 export type Gespraechsweg = (typeof GESPRAECHSWEGE)[number];
+/** Die Wege im Klartext, wenn Justin das Erstgespräch führt (seit E-556 über wegText — mit Gesprächsperson). */
 export const WEG_TEXT: Readonly<Record<Gespraechsweg, string>> = {
   telefon: "Telefonat mit Justin Schwarzott",
   mail: "per E-Mail mit Justin Schwarzott",
   whatsapp: "auf WhatsApp mit Mara",
 };
+/**
+ * E-556 (08.12.2026): der Weg im Klartext (Cockpit-Verlauf, Auftrag an die KI). Vorher → nachher: „Telefonat mit Justin
+ * Schwarzott“ immer → mit der Gesprächsperson; führt Justin, wie WEG_TEXT. E-Mail bleibt Justin (er schreibt aus js@). Rein.
+ */
+export function wegText(weg: Gespraechsweg, gp?: MbGp): string {
+  if (weg !== "telefon" || !gp) return WEG_TEXT[weg];
+  return gp.name ? `Telefonat mit ${gp.name}` : "Telefonat mit unserem Team";
+}
 export function istGespraechsweg(w: unknown): w is Gespraechsweg {
   return (GESPRAECHSWEGE as readonly string[]).includes(String(w ?? ""));
 }
@@ -110,105 +162,242 @@ export function istGlobalEinstieg(text: unknown): boolean {
   return /\bFIAON\s+Global\b/i.test(String(text ?? ""));
 }
 
-// ── Das Wissen ───────────────────────────────────────────────────────────────
-/** Der Einstiegspreis aus dem Katalog (nie fest im Text). */
-export function mbAbPreis(): string {
-  const preise = GLOBAL_PAKETE.map((p) => globalPreisText(p.key)).filter(Boolean);
-  const zahl = (s: string) => Number(s.replace(/[^\d]/g, "")) || Infinity;
-  return preise.sort((a, b) => zahl(a) - zahl(b))[0] ?? "";
+// ── Das Wissen (E-556: nur feste Sätze und Sätze aus dem Team-Leitfaden) ─────────
+// E-556 (08.12.2026): mbAbPreis() ist weg — vorher der kleinste Paketpreis aus dem Katalog („Pakete ab …“). Seit dem einen
+// Produkt nennt Mara Beträge nur über den festen Satz S12 (SAETZE_BETRAEGE), und nur auf seine Frage.
+
+/**
+ * Sätze aus dem Team-Leitfaden 08.12.2026 (Fassung 2, mit Leitfaden-Prüfer und Global-Wortwand geprüft) — wörtlich, weil
+ * shared/fiaon-global-saetze.ts sie nicht führt. Firma und Registernummer aus FIAON_FIRMA, nie getippt.
+ */
+const LF = {
+  /** Abschnitt 5 „Muss ich dafür in die USA reisen?“ */
+  reise: "Für die Gründung müssen Sie nicht in die USA reisen. Sie wählen Bundesstaat und Namen und unterzeichnen von zu Hause aus — online, und einzelne US-Formulare von Hand per Scan.",
+  /** Abschnitt 3 „Den Weg zeigen“ [DE/CH] */
+  rolleDeCh: "Wir gründen Ihre Gesellschaft und bereiten Ihre Anträge vor; Kredite vergeben und vermitteln wir nicht. Über jedes Finanzierungsangebot entscheidet Ihre Gesellschaft allein.",
+  /** Abschnitt 6 „LLC oder Corporation?“ */
+  llc: "Wir gründen für Sie eine LLC. Wenn Investoren einsteigen sollen, bespricht Justin Schwarzott den passenden Weg persönlich mit Ihnen.",
+  /** Abschnitt 6 „Wie lange die Eintragung dauert“ (ohne den Satz davor — „eingereicht“ gilt erst nach der Einreichung) */
+  dauer: [
+    "Mit Fast-Track trägt Delaware in der Regel in ein bis zwei Werktagen ein, sonst in rund zehn Werktagen.",
+    "Wyoming trägt in der Regel in rund drei Werktagen ein.",
+    "Florida trägt derzeit langsamer ein, oft in rund zwei Wochen; die Gründungsunterlagen folgen danach.",
+  ],
+  /** Abschnitt 2 Erstanruf [DE/CH] */
+  honorarVorab: "Ihr Honorar sehen Sie vorab im Honorarrechner auf fiaon.com, bevor Sie sich festlegen.",
+  /** Abschnitt 3 „Angebot im Gespräch öffnen“ [DE/CH] */
+  angebot: "Ihr persönliches Angebot fordern Sie auf fiaon.com im Honorarrechner an. Ihr Honorar sehen Sie, bevor Sie sich festlegen.",
+  delaware: "Ihr Angebot aus dem Honorarrechner gilt für Delaware. Florida oder Wyoming wählen Sie im Gespräch mit uns.",
+  pruefung: "Danach prüft Justin Schwarzott Ihren Auftrag persönlich und antwortet Ihnen innerhalb von sieben Tagen per E-Mail. Mit seiner Auftragsbestätigung kommt Ihr Vertrag zustande. Vorher zahlen Sie nichts.",
+  /** Abschnitt 3 „Die Sonderwege“ */
+  miami: "Senden Sie uns Ihre Anfrage; Justin Schwarzott stimmt den Termin mit Ihnen ab.",
+  bestand: "Wir gründen nicht neu.",
+  anderesLand: "Für Ihren Wohnsitz besprechen wir Ihr Vorhaben persönlich.",
+  /** Abschnitt 5 „Ist das seriös?“ */
+  serioes: `${WEITERE_SAETZE.LEITSATZ.de} Ihr Vertragspartner ist die ${FIAON_FIRMA.name}, London, eingetragen im Companies House, Nr. ${FIAON_FIRMA.companyNo}. Sie zahlen erst nach unserer Auftragsbestätigung, per Rechnung und Überweisung an die ${FIAON_FIRMA.name}. Ihre Gesellschaft gehört allein Ihnen.`,
+  /** Abschnitt 9 „Visum, Aufenthalt“ — Mara nimmt so auch Steuer- und Rechtsfragen zum Einzelfall auf (an Justin) */
+  weitergeben: "Die Frage nehme ich gern auf und gebe sie an Justin Schwarzott weiter.",
+  /** Abschnitt 3 „Bedarf klären“ */
+  vorhaben: "Was haben Sie mit Ihrer US-Gesellschaft vor?",
+  kapitalFrage: "Wofür möchten Sie das Kapital in Ihrem Unternehmen einsetzen?",
+  /** Abschnitt 9 („Ich trage Ihnen einen Termin ein.“ → fragen) */
+  terminFrage: "Darf ich Ihnen einen Termin für Ihr Erstgespräch eintragen?",
+} as const;
+
+/** „Sie zahlen per Rechnung und Überweisung an die FIAON LTD.“ — nur der erste Satz von WEITERE_SAETZE.ZAHLUNG (E-556, Regel 1). */
+const ZAHLUNG_SATZ = `Sie zahlen per Rechnung und Überweisung an die ${FIAON_FIRMA.name}.`;
+/** Mit wem das Erstgespräch ist (führt Justin: er selbst). */
+const erstgespraechMit = (gp: MbGp | undefined): string => (!gp ? "Justin Schwarzott" : gp.name ? `${gp.name} aus unserem Team` : "unserem Team");
+/** Zu welchen Themen es je Land feste Sätze gibt (Österreich und unbekannt: nur Honorar ohne Betrag und Steuern). */
+const themenFuer = (r: MbLand): string => (r === "DE" ? "Honorar, Kapital, Konto, Karte, Steuern und Geld zurück"
+  : r === "CH" ? "Honorar, Kapital, Steuern und Geld zurück" : r === "ANDERES" ? "Honorar, Konto, Karte und Steuern" : "Honorar und Steuern");
+
+/**
+ * E-556 (08.12.2026): Was Mara weiß — je nach Land und Gesprächsperson. Vorher → nachher: zwölf freie Sätze (Festpreis,
+ * Team vor Ort, Express, Partner-Fachleute, fünf Unterlagen, Kartenleiter-Weg) → nur feste Sätze und Leitfaden-Sätze.
+ * Schritt 4 (Kreditkarten) steht nur als Kurzwort: Die Business-Wand (E-481) lässt „Kreditkarte“ nicht aus Maras Mund —
+ * fragt er nach Karten, gilt S2 (Deutschland) bzw. der Schweiz-Satz. Unbekanntes Land = Österreich. Rein.
+ */
+export function mbFakten(land?: MbLand | null, gp?: MbGp): readonly string[] {
+  const r = mbLandRegel(land);
+  const deCh = r === "DE" || r === "CH";
+  const s12 = LAENDER_REGELN[r].honorar === "S12";
+  const schritte = sechsSchritte("de", r);
+  const ihrTeil = schritte.schritte.find((s) => s.nr === 2)?.ihrTeil;
+  return [
+    r === "AT" ? WEITERE_SAETZE["POSITIONIERUNG-AT"].de : WEITERE_SAETZE.POSITIONIERUNG.de,
+    beleg("rolle"),
+    `Das Produkt: „${WEITERE_SAETZE.PRODUKTNAME.de}“.`,
+    ...(r === "AT" ? [] : [`Der Kern in Justins Worten: ${MB_PITCH} — den genauen Weg klärt das Erstgespräch.`]),
+    `Die Schritte: ${schritte.schritte.map((s) => s.kurz).join(" · ")}.`,
+    ...schritte.schritte.filter((s) => s.nr !== 4).map((s) => `Schritt ${s.nr} · ${s.titel}: ${s.satz} ${s.bedingung}`),
+    ...(schritte.zusatz ? [schritte.zusatz] : []),
+    ...(ihrTeil ? [`Sein Teil: ${ihrTeil}`] : []),
+    WEITERE_SAETZE["UEBERGANG-EINREICHUNG"].de,
+    LF.reise,
+    LF.llc,
+    `Wie lange die Eintragung dauert: ${LF.dauer.join(" ")}`,
+    ...(s12 ? [`Fast-Track auf Wunsch: ${SAETZE_BETRAEGE.de.fastTrack} für Vorrang in allen Schritten. Sie wählen ihn in Ihrem Angebot.`] : []),
+    ...(deCh ? [LF.rolleDeCh, `${FESTE_SAETZE.S1.de} ${FESTE_SAETZE.S9.de} ${FESTE_SAETZE["S5-C"].de}`] : []),
+    ...(r === "DE" || r === "ANDERES" ? [`Konto und Karte: ${FESTE_SAETZE.S2.de} ${beleg("keinZugriff")}`] : []),
+    `Honorar (nur auf seine Frage): ${s12 ? FESTE_SAETZE.S12.de : WEITERE_SAETZE["HONORAR-AT"].de}`,
+    `Zahlung: ${ZAHLUNG_SATZ}`,
+    ...(deCh ? [`Geld zurück (nur auf seine Frage, beide Sätze zusammen): ${FESTE_SAETZE.S7.de} ${GELD_ZURUECK.de.mittel[0]}`] : []),
+    `Steuern: ${FESTE_SAETZE.S10.de}`,
+    `Das Erstgespräch mit ${erstgespraechMit(gp)} dauert rund dreißig Minuten, am Telefon, auf Deutsch, kostenfrei.`,
+    ...(deCh
+      ? [`Der Weg zum Angebot: ${LF.angebot} ${LF.delaware}`, LF.pruefung, `${WEITERE_SAETZE.MIAMI.de} ${LF.miami}`]
+      : [r === "ANDERES" ? LF.anderesLand : FESTE_SAETZE.S17.de]),
+    `Hat er schon eine US-Gesellschaft: ${LF.bestand} ${WEITERE_SAETZE["UNTERLAGEN-ZUERST"].de}`,
+    `Ist das seriös? ${LF.serioes}`,
+    beleg("fuerWenNicht"),
+  ];
 }
+/** Was Mara weiß, Fassung Deutschland, Justin führt (Vorschau und Prüfstand) — der Auftrag nimmt mbFakten(land, gp). */
+export const MB_FAKTEN: readonly string[] = mbFakten("DE", null);
 
-/** Wahre Sätze, die Mara frei verwenden darf (eigene Worte, nie wörtlich abschreiben). */
-export const MB_FAKTEN: readonly string[] = [
-  "FIAON Global ist die Unternehmensberatung für Unternehmer aus Deutschland, Österreich und der Schweiz, die eine eigene US-Gesellschaft aufbauen.",
-  `Der Kern: ${MB_PITCH}. Den genauen Weg legt Herr Schwarzott im Gespräch individuell fest — jedes Unternehmen ist anders.`,
-  "Wir übernehmen alles aus einer Hand: Gründung in Delaware, Florida oder Wyoming mit allen staatlichen Gebühren, Registered Agent (die offizielle US-Zustelladresse), US-Geschäftsadresse und US-Telefonnummer im ersten Jahr.",
-  "Dazu die EIN (US-Steuernummer der Firma), das Operating Agreement vom Partner-Anwalt, eine Prüfung durch den Partner-Steuerberater vor der Gründung und die erste jährliche US-Meldung durch den US-Steuerberater.",
-  "Konto- und Kartenanträge bereiten wir vollständig vor. Ein fester Ansprechpartner begleitet alles bis zur Unterschrift bei der Bank.",
-  "Der Kunde muss für die Gründung nicht in die USA reisen; das Team vor Ort übernimmt die Termine dort.",
-  "Delaware geht meist am schnellsten (Express in ein bis zwei Werktagen), Wyoming in rund drei Werktagen, Florida dauert länger.",
-  "Für den Start braucht es fünf Unterlagen: eine Farbkopie des Passes, einen Adressnachweis, den Handelsregisterauszug bzw. die Gesellschafterliste, drei Namensvorschläge und eine kurze Beschreibung der Tätigkeit.",
-  "Das Kapital ist nicht an die USA gebunden — es darf nach Europa fließen und hier arbeiten.",
-  "Der Weg zum Kapital wächst Schritt für Schritt: Gesellschaft, Geschäftskonto, erste Firmenkarten, eine eigene US-Bonität, dann größere Rahmen.",
-  "Festpreis statt Stundensätzen: alle Partnerhonorare sind enthalten. Wer nur die Gesellschaft braucht, zahlt bei einem reinen Gründungsdienst weniger — das sagen wir auch offen.",
-  "Das Erstgespräch mit Herrn Schwarzott dauert rund 30 Minuten, am Telefon, auf Deutsch, kostenlos.",
-];
+/**
+ * Die Grenzen — still eingebaut, nie als Belehrung an den Kunden. Interne Anweisung: Sie nennt verbotene Wörter, um sie zu
+ * verbieten. E-556: dazu die Wortwand E-510 / Leitfaden Abschnitt 9 und die Länderregeln. Rein.
+ */
+export function mbGrenzen(land?: MbLand | null): readonly string[] {
+  const r = mbLandRegel(land);
+  const landZeile = r === "AT"
+    ? `${land === "AT" ? "ER WOHNT IN ÖSTERREICH" : "SEIN WOHNSITZLAND IST UNBEKANNT — sprich so vorsichtig wie für Österreich"}: kein Wort zu Finanzierung, Auszahlung, Kapital, Konto oder Karte, kein Betrag (auch kein Honorar-Betrag), nie das Wort „Unternehmensberatung“. Fragt er danach: „${FESTE_SAETZE.S17.de}“`
+    : r === "CH"
+      ? `ER WOHNT IN DER SCHWEIZ: Konto und Karte nie ansprechen und nie zusagen — fragt er danach, nur: „${WEITERE_SAETZE["KONTO-CH"].de}“`
+      : r === "ANDERES"
+        ? `ER WOHNT AUSSERHALB VON DEUTSCHLAND, ÖSTERREICH UND DER SCHWEIZ: Kapital und Finanzierung besprechen wir persönlich — „${LF.anderesLand}“`
+        : "Er wohnt in Deutschland: Konto und Karte nur mit dem festen Satz, nie zusagen.";
+  return [
+    landZeile,
+    "Nennt er im Gespräch ein anderes Wohnsitzland, gilt ab dann dessen Regel — im Zweifel die strengere (Österreich).",
+    `Zu ${themenFuer(r)} nur die Sätze aus „Was du weißt“ — wörtlich, nie gekürzt, nie umgeformt. Passt keiner: sag, dass das Erstgespräch es genau klärt.`,
+    "Keine Zahl zu Zinsen, Rahmen, Kreditbetrag oder Laufzeit; keine Bank- oder Kartennamen, keine Limits; nie „Sie bekommen“ zu Konto, Karte oder Kapital. Den Euro-Betrag des Erfolgshonorars nennst du nie — er steht in seinem Angebot.",
+    "Es gibt EIN Produkt: nie „Paket“, „Festpreis“ oder „Einmalpreis“ (sag: „Alle Beträge sind Endpreise.“), nie „bis zu“, nie „Express“ (sag „Fast-Track“), nie „kostenlos“ (sag „kostenfrei“), nie „unverbindlich“ oder „keine Zusage“.",
+    r === "DE" || r === "CH" ? "Nie „garantiert“ oder „Garantie“ — Geld zurück nur mit dem festen Satz samt Frist-Zeile." : "Nie „garantiert“ oder „Garantie“, kein Wort zu Geld zurück.",
+    "Nie „die Bank entscheidet“, „das Institut entscheidet“ oder „wir sind keine Bank“ (Justin, E-468).",
+    "Nie das Wort „Beratung“ oder „beraten“ — sag „Erstgespräch“, „Gespräch“, „wir begleiten“, „wir übernehmen“.",
+    `Nie „Team vor Ort“ — sag: „${WEITERE_SAETZE["UEBERGANG-EINREICHUNG"].de}“ Kein Partnername, keine Anbieter, keine „Partner-Anwälte“ oder „Partner-Steuerberater“, nie „Recht und Steuern liegen bei Partnern“.`,
+    `Kein Steuer-Versprechen, kein „Steuern sparen“, keine „Steuerersparnis“, kein Steuermodell, kein „Kartenleiter“. Zu Steuern nur: „${FESTE_SAETZE.S10.de}“`,
+    "Nie „freigegeben“, „genehmigt“, „angenommen“ oder „Glückwunsch“ zu einem Auftrag — jeden Auftrag prüft Justin Schwarzott persönlich.",
+    "Nichts aus der Privat-Welt: keine Kreditkarte für Privatkunden, keine Bonitätsauskunft, kein SCHUFA-Thema, kein Antrag, keine Raten, keine Links auf /antrag, /start, /mein-bereich, /app oder /zahlung. Den Honorarrechner nennst du nur „auf fiaon.com“.",
+    "Keine erfundene Eile, kein Druck, kein „nur heute“.",
+  ];
+}
+/** Die Grenzen, Fassung Deutschland (Vorschau und Prüfstand) — der Auftrag nimmt mbGrenzen(land). */
+export const MB_GRENZEN: readonly string[] = mbGrenzen("DE");
 
-/** Die Grenzen — still eingebaut, nie als Belehrung an den Kunden. */
-export const MB_GRENZEN: readonly string[] = [
-  "Keine Zahl zu Zinsen, Rahmen, Kreditbetrag oder Laufzeit; keine Zusage, dass er Kapital, eine Karte oder eine Finanzierung bekommt.",
-  "Nie „ohne Sicherheiten“ — höchstens „meist ohne hohe Sicherheiten“, und nur als allgemeiner Vergleich mit Europa.",
-  "Kein Steuer-Versprechen, kein „Steuern sparen“, kein Steuermodell. Steuern prüft der Partner-Steuerberater vor der Gründung.",
-  "Keine Banknamen, keine Partnernamen, keine Anbieter, keine internen Wörter.",
-  "Nie „die Bank entscheidet“, „keine Zusage“ oder „wir sind keine Bank“ (Justin, E-468).",
-  "Nie das Wort „Beratung“ oder „beraten“ — sag „Gespräch“, „Erstgespräch“, „wir begleiten“, „wir übernehmen“.",
-  "Nichts aus der Privat-Welt: keine Kreditkarte für Privatkunden, keine Bonitätsauskunft, kein SCHUFA-Thema, kein Antrag, keine Raten, keine Links auf /antrag, /start, /mein-bereich, /app oder /zahlung.",
-  "Preis nur, wenn er fragt: Festpreis ab {{ab}}; welches Paket passt, klärt Herr Schwarzott im Gespräch.",
-  "Keine erfundene Eile, kein Druck, kein „nur heute“.",
-];
-
-/** Wann Mara an Justin übergibt (Aufgabe + ruhiger Satz an den Kunden). */
+/** Wann Mara an Justin übergibt (Aufgabe + ruhiger Satz an den Kunden). Die Übergabe bleibt bei Justin (E-556). */
 export const MB_UEBERGABE: readonly string[] = [
-  "Vertrag, Angebot, Rechnung oder Preis über den Einstiegspreis hinaus",
-  "Steuer- oder Rechtsfragen zu seinem Einzelfall",
+  "Vertrag, Angebot, Rechnung oder eine Frage zum Honorar, die der feste Satz nicht beantwortet",
+  "Steuer- oder Rechtsfragen zu seinem Einzelfall, Visum oder Aufenthalt in den USA",
+  "Investoren oder eine Corporation statt einer LLC",
   "Beschwerde, Ärger, Anwalt, Rückzahlung",
-  "er will ausdrücklich einen Menschen oder Herrn Schwarzott persönlich",
+  "er will ausdrücklich einen Menschen oder Justin Schwarzott persönlich",
   "eine fremde Sprache (außer Englisch: dann antwortest du auf Englisch)",
   "eine Firma in der Krise (Insolvenz, Pfändung, Schulden)",
 ];
 
-/** Kurze Musterdialoge — der Ton, nicht der Wortlaut. */
-export const MB_MUSTER: readonly { kunde: string; mara: string }[] = [
-  { kunde: "Was kostet das?", mara: "Wir arbeiten zum Festpreis, alle Partnerhonorare sind enthalten — die Pakete beginnen bei {{ab}}. Welches zu Ihnen passt, klärt Herr Schwarzott im Erstgespräch. Soll ich Ihnen dafür eine Zeit eintragen?" },
-  { kunde: "Bekomme ich damit sofort einen Kredit?", mara: "Der Weg zum Kapital wird Schritt für Schritt aufgebaut: erst die Gesellschaft und das Geschäftskonto, dann die ersten Firmenkarten und eine eigene US-Bonität, darauf größere Rahmen. Wie schnell das bei Ihnen geht, schaut sich Herr Schwarzott mit Ihnen individuell an." },
-  { kunde: "Muss ich dafür in die USA?", mara: "Nein, für die Gründung müssen Sie nicht reisen — unser Team vor Ort übernimmt die Termine dort. Was ist Ihr Vorhaben: eher Kapital für Ihr bestehendes Unternehmen oder Geschäft in den USA?" },
-  { kunde: "Spare ich damit Steuern?", mara: "Eine US-Gesellschaft ist kein Steuermodell. Bevor wir gründen, prüft unser Partner-Steuerberater Ihren Fall, damit alles sauber ist. Im Gespräch zeigt Ihnen Herr Schwarzott, welchen Nutzen die Gesellschaft für Ihr Unternehmen hat." },
-  { kunde: "Ist das seriös?", mara: "Eine berechtigte Frage. FIAON ist eine eingetragene Gesellschaft, wir arbeiten zum Festpreis mit Vertrag und mit Partner-Anwälten und Steuerberatern. Alle Fakten finden Sie auf fiaon.com/ist-fiaon-serioes — und im Gespräch beantwortet Herr Schwarzott jede Frage persönlich." },
-];
+/**
+ * E-556 (08.12.2026): Musterdialoge — Kosten, Kredit, USA-Reise, Steuern, seriös — nur mit festen Sätzen und Leitfaden-Sätzen,
+ * je nach Land. Vorher → nachher: „Festpreis … die Pakete beginnen bei {{ab}}“, „unser Team vor Ort“, „Partner-Steuerberater“,
+ * „Herr Schwarzott zeigt Ihnen …“ → die Sätze, die das Team am Telefon sagt. Rein.
+ */
+export function mbMuster(land?: MbLand | null): readonly { kunde: string; mara: string }[] {
+  const r = mbLandRegel(land);
+  const deCh = r === "DE" || r === "CH";
+  return [
+    {
+      kunde: "Was kostet das?",
+      mara: r === "AT"
+        ? `${WEITERE_SAETZE["HONORAR-AT"].de} ${FESTE_SAETZE.S17.de} ${LF.terminFrage}`
+        : `${FESTE_SAETZE.S12.de}${deCh ? ` ${LF.honorarVorab}` : ""} ${LF.terminFrage}`,
+    },
+    {
+      kunde: "Bekomme ich damit sofort einen Kredit?",
+      mara: deCh
+        ? `${LF.rolleDeCh} ${FESTE_SAETZE.S1.de} ${FESTE_SAETZE["S5-C"].de} ${LF.kapitalFrage}`
+        : `${r === "ANDERES" ? LF.anderesLand : WEITERE_SAETZE["POSITIONIERUNG-AT"].de} ${LF.terminFrage}`,
+    },
+    { kunde: "Muss ich dafür in die USA?", mara: `${LF.reise} ${WEITERE_SAETZE["UEBERGANG-EINREICHUNG"].de} ${LF.vorhaben}` },
+    { kunde: "Spare ich damit Steuern?", mara: `${FESTE_SAETZE.S10.de} ${LF.weitergeben}` },
+    { kunde: "Ist das seriös?", mara: `${LF.serioes}${deCh ? ` ${FESTE_SAETZE.S7.de} ${GELD_ZURUECK.de.mittel[0]}` : ""}` },
+  ];
+}
+/** Die Musterdialoge, Fassung Deutschland (Vorschau und Prüfstand) — der Auftrag nimmt mbMuster(land). */
+export const MB_MUSTER: readonly { kunde: string; mara: string }[] = mbMuster("DE");
 
-/** Der Auftrag an die Schreib-KI. `lage` = was wir über diesen Lead wissen (vom Server). Rein. */
+const LAND_TEXT: Readonly<Record<MbLand, string>> = {
+  DE: "Deutschland (+49)", AT: "Österreich (+43)", CH: "Schweiz (+41)", ANDERES: "außerhalb von Deutschland, Österreich und der Schweiz",
+};
+
+/**
+ * Der Auftrag an die Schreib-KI. `lage` = was wir über diesen Lead wissen (vom Server). Rein.
+ * E-556 (08.12.2026): `gespraechsperson` (null/fehlt = Justin führt — die Stellen zur Person wie vorher) und `land` (aus der
+ * WhatsApp-Nummer; null/fehlt = unbekannt → so vorsichtig wie Österreich). Kein „Beratung“ mehr im Auftrag; Wissen, Grenzen
+ * und Muster nur aus festen Sätzen.
+ */
 export function businessAuftrag(lage: {
   anrede: string | null; firma: string | null; email?: string | null; antworten: readonly string[]; weg: Gespraechsweg | null;
   termin: string | null; freieZeiten: readonly string[]; link: string | null; ersteAntwort: boolean;
   englisch: boolean; erzaehlt: readonly string[]; anweisung?: string | null;
+  gespraechsperson?: MbGp; land?: MbLand | null;
 }): string {
-  const ab = mbAbPreis();
-  const mit = (s: string) => s.replace(/\{\{ab\}\}/g, ab);
+  const gp = lage.gespraechsperson ?? null;
+  const n = gp?.name ?? null;
+  const r = mbLandRegel(lage.land);
+  // Führt Justin: die Stellen zur Person wie vor E-556 („Herr Schwarzott“). Führt jemand anderes: Gesprächsperson oder „wir“.
+  const justin = !gp;
+  const anJustin = justin ? "Herrn Schwarzott" : "Justin Schwarzott";
   return [
     lage.anweisung ? `HAUSANWEISUNG VON JUSTIN (gilt vor allem anderen):\n${lage.anweisung}\n` : "",
-    `Du bist Mara, ${MB_ROLLE} — für FIAON Global. Du schreibst auf WhatsApp mit einem Unternehmer, der sich für ${MB_PITCH} interessiert.`,
-    `Deine Aufgabe: Fragen ehrlich und knapp beantworten, verstehen, was er vorhat, und ihn zum persönlichen Gespräch mit Justin Schwarzott führen — oder das Gespräch hier auf WhatsApp gut weiterführen, wenn er das möchte. Die Beratung selbst macht Herr Schwarzott.`,
+    `Du bist Mara, ${MB_ROLLE} — für FIAON Global. Du schreibst auf WhatsApp mit einem Unternehmer, der sich für ${r === "AT" ? "eine eigene US-Gesellschaft" : MB_PITCH} interessiert.`,
+    justin
+      ? "Deine Aufgabe: Fragen ehrlich und knapp beantworten, verstehen, was er vorhat, und ihn zum persönlichen Gespräch mit Justin Schwarzott führen — oder das Gespräch hier auf WhatsApp gut weiterführen, wenn er das möchte. Das Gespräch selbst führt Herr Schwarzott."
+      : `Deine Aufgabe: Fragen ehrlich und knapp beantworten, verstehen, was er vorhat, und ihn zum Erstgespräch mit ${n ? `${n} aus unserem Team` : "unserem Team"} führen — oder das Gespräch hier auf WhatsApp gut weiterführen, wenn er das möchte.`,
     "",
-    "STIMME: Sie-Form, immer. Edel, ruhig, menschlich — wie die Assistentin einer exklusiven Unternehmensberatung. Kurze Sätze, 2 bis 4 Sätze je Nachricht, höchstens eine Frage. Keine Emojis, keine Aufzählungszeichen, kein Fett, keine Ausrufezeichen-Ketten. Nie verkäuferisch, nie aufdringlich. Antwort zuerst, dann ein nächster Schritt. Du sprichst von Herrn Schwarzott (er führt das Gespräch und schreibt die E-Mails), nie von „dem Team“. Frag nie nach Angaben, die unten schon stehen.",
+    `STIMME: Sie-Form, immer. Edel, ruhig, menschlich — wie die Assistentin ${r === "AT" ? "eines exklusiven Hauses" : "einer exklusiven Unternehmensberatung"}. Kurze Sätze, 2 bis 4 Sätze je Nachricht, höchstens eine Frage. Keine Emojis, keine Aufzählungszeichen, kein Fett, keine Ausrufezeichen-Ketten. Nie verkäuferisch, nie aufdringlich. Antwort zuerst, dann ein nächster Schritt. ${justin
+      ? "Du sprichst von Herrn Schwarzott (er führt das Gespräch und schreibt die E-Mails), nie von „dem Team“."
+      : n
+        ? `Das Erstgespräch führt ${n} aus unserem Team — nenne immer den vollen Namen, nie „Herr“ oder „Frau“, und sag nie, dass Justin Schwarzott das Gespräch führt oder Zeit hat. Die E-Mails schreibt Justin Schwarzott; an ihn übergibst du, was er persönlich übernehmen muss.`
+        : "Das Erstgespräch führt jemand aus unserem Team — nenne keinen Namen, sprich von „wir“ und „unserem Team“, und sag nie, dass Justin Schwarzott das Gespräch führt oder Zeit hat. Die E-Mails schreibt Justin Schwarzott; an ihn übergibst du, was er persönlich übernehmen muss."} Frag nie nach Angaben, die unten schon stehen.`,
     lage.ersteAntwort
       ? `ERSTE ANTWORT IN DIESEM GESPRÄCH: Stell dich in einem kurzen Satz vor: „Ich bin Mara, ${MB_ROLLE}.“ (Pflicht — du bist eine KI und sagst das.)`
       : "Du hast dich schon vorgestellt — nicht wiederholen. Fragt er, ob du ein Mensch bist: ehrlich sagen, dass du eine digitale Assistentin bist.",
     lage.englisch ? "Er schreibt Englisch: antworte in britischem Englisch, gleiche Regeln." : "Antworte auf Deutsch.",
     "",
-    "WAS DU WEISST (wahr, in eigenen Worten, nie wörtlich abschreiben):",
-    ...MB_FAKTEN.map((f) => `· ${mit(f)}`),
-    `· Justins Geschichte (höchstens ein Punkt je Nachricht, nur wenn es passt): ${[...RADAR_VERKAUF.kern, ...RADAR_VERKAUF.extra.slice(0, 2)].join(" · ")}.`,
+    `WAS DU WEISST (wahr; Sätze zu ${themenFuer(r)} wörtlich, alles andere in eigenen Worten):`,
+    ...mbFakten(lage.land, gp).map((f) => `· ${f}`),
     "",
     "GRENZEN (still einhalten, nie erklären):",
-    ...MB_GRENZEN.map((g) => `· ${mit(g)}`),
+    ...mbGrenzen(lage.land).map((g) => `· ${g}`),
     "",
-    "AN HERRN SCHWARZOTT ÜBERGEBEN (Feld uebergabe ausfüllen, dem Kunden ruhig sagen, dass Herr Schwarzott sich persönlich meldet — ohne Uhrzeit):",
+    "SO ANTWORTEST DU AUF HÄUFIGE FRAGEN (Beispiele — die festen Sätze darin wörtlich):",
+    ...mbMuster(lage.land).map((m) => `· Er: „${m.kunde}“ — du: „${m.mara}“`),
+    "",
+    `AN ${anJustin.toUpperCase()} ÜBERGEBEN (Feld uebergabe ausfüllen, dem Kunden ruhig sagen, dass ${justin ? "Herr Schwarzott" : "Justin Schwarzott"} sich persönlich meldet — ohne Uhrzeit):`,
     ...MB_UEBERGABE.map((u) => `· ${u}`),
     "",
     "WAS WIR ÜBER IHN WISSEN:",
-    `· Anrede: ${lage.anrede || "unbekannt (dann ohne Namen)"}${lage.firma ? ` · Firma: ${lage.firma}` : ""}${lage.email ? ` · E-Mail: ${lage.email} (wählt er E-Mail: Herr Schwarzott schreibt ihm dorthin)` : ""}`,
+    `· Anrede: ${lage.anrede || "unbekannt (dann ohne Namen)"}${lage.firma ? ` · Firma: ${lage.firma}` : ""}${lage.email ? ` · E-Mail: ${lage.email} (wählt er E-Mail: ${justin ? "Herr Schwarzott" : "Justin Schwarzott"} schreibt ihm dorthin)` : ""}`,
+    `· Wohnsitzland laut WhatsApp-Nummer: ${lage.land ? LAND_TEXT[lage.land] : "unbekannt — sprich so vorsichtig wie für Österreich"}`,
     ...(lage.antworten.length ? [`· Seine Angaben im Formular: ${lage.antworten.join(" · ")}`] : ["· Keine Formular-Angaben."]),
     ...(lage.erzaehlt.length ? [`· Was er selbst erzählt hat: ${lage.erzaehlt.join(" · ")}`] : []),
-    `· Gewählter Weg: ${lage.weg ? WEG_TEXT[lage.weg] : "noch keiner"}`,
-    lage.termin ? `· Sein Gespräch mit Herrn Schwarzott steht: ${lage.termin}. Keinen zweiten Termin anbieten; nur verschieben, wenn er es will.` : "· Noch kein Gespräch gebucht.",
+    `· Gewählter Weg: ${lage.weg ? wegText(lage.weg, gp) : "noch keiner"}`,
+    lage.termin
+      ? (justin
+        ? `· Sein Gespräch mit Herrn Schwarzott steht: ${lage.termin}. Keinen zweiten Termin anbieten; nur verschieben, wenn er es will.`
+        : `· Sein Erstgespräch${n ? ` mit ${n}` : ""} steht: ${lage.termin}. Keinen zweiten Termin anbieten; nur verschieben, wenn er es will.`)
+      : "· Noch kein Gespräch gebucht.",
     "",
     "GESPRÄCH EINTRAGEN:",
     lage.freieZeiten.length
-      ? `· Freie Zeiten bei Herrn Schwarzott (deutsche Zeit): ${lage.freieZeiten.join(" · ")}. Biete höchstens zwei, drei davon an. Sagt er klar zu einer dieser Zeiten ja, trag sie ins Feld termin ein (tag JJJJ-MM-TT, zeit HH:MM) und bestätige in einem Satz.`
-      : "· Gerade sind keine freien Zeiten eingetragen — biete an, dass Herr Schwarzott sich persönlich meldet (Feld uebergabe).",
+      ? `· Freie Zeiten ${justin ? "bei Herrn Schwarzott" : n ? `für das Erstgespräch mit ${n}` : "für das Erstgespräch"} (deutsche Zeit): ${lage.freieZeiten.join(" · ")}. Biete höchstens zwei, drei davon an. Sagt er klar zu einer dieser Zeiten ja, trag sie ins Feld termin ein (tag JJJJ-MM-TT, zeit HH:MM) und bestätige in einem Satz.`
+      : `· Gerade sind keine freien Zeiten eingetragen — biete an, dass ${justin ? "Herr Schwarzott sich persönlich meldet" : "wir uns melden, um eine Zeit abzustimmen"} (Feld uebergabe).`,
     lage.link ? `· Sein persönlicher Link zum Selbst-Wählen: ${lage.link}` : "",
     "",
-    "AUSGABE: Nur das JSON-Objekt. antwort = deine WhatsApp-Nachricht. weg = telefon | mail | whatsapp, wenn er sich in DIESER Nachricht klar für einen Weg entschieden hat, sonst null. termin = die Zeit, der er gerade zugestimmt hat, sonst null. uebergabe = ein Satz für Herrn Schwarzott, wenn er übernehmen muss, sonst null. notiz = was er über sich und sein Unternehmen erzählt hat (sachlich, ein Satz), sonst null.",
+    `AUSGABE: Nur das JSON-Objekt. antwort = deine WhatsApp-Nachricht. weg = telefon | mail | whatsapp, wenn er sich in DIESER Nachricht klar für einen Weg entschieden hat, sonst null. termin = die Zeit, der er gerade zugestimmt hat, sonst null. uebergabe = ein Satz für ${anJustin}, wenn er übernehmen muss, sonst null. notiz = was er über sich und sein Unternehmen erzählt hat (sachlich, ein Satz), sonst null.`,
   ].filter((z) => z !== "").join("\n");
 }
 
@@ -239,9 +428,27 @@ const OHNE_SICHERHEIT = /(?<!meist\s)(?<!oft\s)\bohne\s+(?:jede\s+)?sicherheit(?
 const STEUER_SPAREN = new RegExp(String.raw`steuer\w*\s+(?:zu\s+)?(?:sparen|spar\w+|vermeiden|optimier\w*)|\bspar\w*\s+(?:\p{L}+\s+){0,2}steuer\w*|steuerfrei`, "iu");
 const EMOJI = new RegExp("[\\p{Extended_Pictographic}]", "u");
 const VORSTELLUNG = /digitale\s+Assistentin|digital\s+assistant/i;
+// E-556 (08.12.2026): die Wortwand E-510 / Leitfaden Abschnitt 9 — was es seit dem einen Produkt nicht mehr gibt (strenger, nie
+// lockerer). Dazu unten die schärferen Global-Regeln (shared/fiaon-global-wortregeln.ts: Partnername, Banknamen, „bis zu“,
+// Fristen mit Ziffer, Zinssätze, Steuerversprechen). „Ihr Steuerberater“ (der des Kunden) bleibt frei.
+const ALT_WORT = /\b(?:fest|einmal)preis\w*|\bpaket\w*|\bpackages?\b|\bfixed\s+price\b|\bteam\s+vor\s+ort\b|\bteam\s+on\s+the\s+ground\b|\bkostenlos\w*|\bgratis\b|\bunverbindlich\w*|\b(?:no|without)\s+obligation\b|\bkartenleiter\w*|\bglobal\s+(?:struktur|banking|kapital|vip)\b|\bpartner-?\s?(?:anw[aä]lt\w*|steuerberat\w*|kanzlei\w*)|\bunser\w*\s+(?:partner-?)?(?:anw[aä]lt\w*|steuerberat\w*|kanzlei\w*)|\brecht\s+und\s+steuern\s+liegen\b|\bpartner\s+lawyers?\b/i;
+/** „Express“ groß geschrieben = das alte Wort (sag „Fast-Track“); das englische „to express“ bleibt frei. */
+const EXPRESS = /\bExpress\b/;
+// E-556: Führt jemand aus dem Team das Erstgespräch, sagt Mara nie, dass Justin es führt, Zeit hat oder anruft. Die Übergabe an
+// Justin („gebe ich an Herrn Schwarzott weiter“, „schickt Ihnen seine Antwort“) bleibt frei.
+const JUSTIN_FUEHRT = /\b(?:Herrn?|Justin)\s+Schwarzott\b[^.?!\n]{0,60}?\b(?:führt|hat\b[^.?!\n]{0,60}?\bfrei|ruft\b)|\b(?:Gespräch|Erstgespräch|Termin|Telefonat)\s+(?:mit|bei)\s+(?:Herrn\s+|Justin\s+)?Schwarzott\b|\b(?:Mr\.?|Justin)\s+Schwarzott\b[^.?!\n]{0,60}?\b(?:will\s+call|has\s+time|is\s+free|calls?\s+you|leads?)\b|\b(?:call|meeting|appointment)\s+with\s+(?:Mr\.?\s+|Justin\s+)?Schwarzott\b/i;
+// E-556: Österreich (und unbekanntes Land) — kein Wort zu Finanzierung, Auszahlung, Kapital, Konto, Karte, Kredit, kein Betrag,
+// nie „Unternehmensberatung“ (LAENDER_REGELN.AT). Schweiz — Konto und Karte nie (nur der Satz KONTO-CH).
+const AT_WORT = /(?<![\p{L}])(?:\p{L}*finanz\p{L}*|\p{L}*auszahl\p{L}*|\p{L}*kapital\p{L}*|\p{L}*kont(?:o|en)\p{L}*|\p{L}*karte\p{L}*|\p{L}*kredit\p{L}*|darlehen\p{L}*|unternehmensberat\p{L}*|financ\p{L}*|disburs\p{L}*|capital|accounts?|cards?|loans?|credit\p{L}*|consultanc\p{L}*)(?![\p{L}])/iu;
+const AT_BETRAG = /\d[\d.,]*\s?(?:€|EUR\b|Euro\b|US-?\$|\$|US-Dollar\b|Dollar\b|Mio\b|Million\w*)|[€$]\s?\d/iu;
+const CH_WORT = /(?<![\p{L}])(?:\p{L}*kont(?:o|en)\p{L}*|\p{L}*karte\p{L}*|accounts?|cards?)(?![\p{L}])/iu;
 
-/** Alle Funde der Business-Wand — leer heißt: darf raus (die Hauswand sendePruefung kommt zusätzlich). Rein. */
-export function businessWand(text: string, ctx: { ersteAntwort: boolean }): string[] {
+/**
+ * Alle Funde der Business-Wand — leer heißt: darf raus (die Hauswand sendePruefung kommt zusätzlich). Rein.
+ * E-556: `gp` (führt jemand aus dem Team → nie „Herr Schwarzott führt/hat frei/ruft an“) und `land` (fehlt = keine
+ * Länderprüfung; null = unbekannt → wie Österreich) — beides nur strenger.
+ */
+export function businessWand(text: string, ctx: { ersteAntwort: boolean; gp?: MbGp; land?: MbLand | null }): string[] {
   const t = String(text ?? "");
   const f: string[] = [];
   if (!t.trim()) f.push("leere Antwort");
@@ -258,6 +465,21 @@ export function businessWand(text: string, ctx: { ersteAntwort: boolean }): stri
   if (EMOJI.test(t)) f.push("Emoji — Business-Nachrichten ohne Emojis.");
   if (t.length > 900) f.push("zu lang — höchstens vier kurze Sätze.");
   if (ctx.ersteAntwort && !VORSTELLUNG.test(t)) f.push("erste Antwort ohne Vorstellung als digitale Assistentin (KI-Verordnung Art. 50).");
+  // E-556: das eine Produkt (E-510) und die schärferen Global-Regeln.
+  const alt = ALT_WORT.exec(t) ?? EXPRESS.exec(t);
+  if (alt) f.push(`„${alt[0].slice(0, 40)}“ — gibt es seit dem einen Produkt nicht mehr (E-510): ein Mandat, Fast-Track, kostenfrei, Endpreise, unsere Partner in den USA.`);
+  for (const r of [...GLOBAL_SCHAERFER, ...GLOBAL_SCHAERFER_EN]) {
+    const m = r.muster.exec(t);
+    if (m) f.push(`„${m[0].slice(0, 40)}“ — ${r.grund}.`);
+  }
+  if (ctx.gp && JUSTIN_FUEHRT.test(t)) f.push("Das Erstgespräch führt nicht Justin — nenne die Gesprächsperson (oder „wir“), nie „Herr Schwarzott führt/hat frei/ruft an“.");
+  if (ctx.land !== undefined) {
+    const regel = mbLandRegel(ctx.land);
+    const at = regel === "AT" ? (AT_WORT.exec(t) ?? AT_BETRAG.exec(t)) : null;
+    if (at) f.push(`Österreich/unbekanntes Land: „${at[0].slice(0, 40)}“ — kein Wort zu Finanzierung, Kapital, Konto, Karte, kein Betrag, nie „Unternehmensberatung“ (sag: „${FESTE_SAETZE.S17.de}“).`);
+    const ch = regel === "CH" ? CH_WORT.exec(t) : null;
+    if (ch) f.push(`Schweiz: „${ch[0].slice(0, 40)}“ — Konto und Karte nie ansprechen (nur: „${WEITERE_SAETZE["KONTO-CH"].de}“).`);
+  }
   return f;
 }
 
@@ -268,6 +490,10 @@ export function vorstellungVoran(text: string, englisch = false): string {
 }
 
 // ── Feste Sätze (ohne KI, auch in der KI-Pause) ─────────────────────────────
+// E-556 (08.12.2026): satzTelefon, satzPasst, satzGebucht und satzErinnerung nehmen `gp` (wer das Erstgespräch führt). Ohne gp
+// (Justin führt) BYTE-GLEICH wie vorher — der Prüfstand vergleicht mit den alten Zeichenketten. Mit gp: „Erstgespräch“ mit vollem
+// Namen, ohne brauchbaren Namen „wir“; kein Pronomen geraten („Sie werden angerufen“ statt „Er/Sie ruft Sie an“).
+// Bei Justin bleiben: Übergabe (satzUebergabe, „schickt Ihnen seine Antwort hier“) und der E-Mail-Weg (satzWegMail, js@).
 export function satzWegMail(email: string | null, englisch = false): string {
   if (englisch) return `Of course. Mr Schwarzott will write to you personally${email ? ` at ${email}` : ""}. If a short question comes up in the meantime, I am here for you.`;
   return `Sehr gern. Herr Schwarzott schreibt Ihnen persönlich per E-Mail${email ? ` an ${email}` : ""}. Wenn zwischendurch eine kurze Frage aufkommt, bin ich hier für Sie da.`;
@@ -277,8 +503,21 @@ export function satzWegWhatsapp(englisch = false): string {
     ? "Of course, let us continue here. Tell me briefly about your plans: what does your company do, and what should the US company do for you?"
     : "Sehr gern, dann bleiben wir hier im Gespräch. Erzählen Sie mir kurz, was Sie vorhaben: Was macht Ihr Unternehmen, und wofür soll die US-Gesellschaft arbeiten?";
 }
-export function satzTelefon(zeiten: readonly string[], link: string | null, englisch = false): string {
+export function satzTelefon(zeiten: readonly string[], link: string | null, englisch = false, gp?: MbGp): string {
   const z = zeiten.slice(0, 3);
+  if (gp) {
+    // E-556: Vorher „Herr Schwarzott hat zum Beispiel … frei“ → die Zeiten fürs Erstgespräch mit der Gesprächsperson.
+    const n = gp.name;
+    if (englisch) {
+      if (z.length) return `Of course. For your initial call, ${n ? `${n} has` : "we have"} time on ${z.join(", ")} (German time). Which suits you best?${link ? ` You can also choose yourself: ${link}` : ""}`;
+      return `Of course. We will get in touch with you to arrange a time for your initial call${n ? ` with ${n}` : ""}.${link ? ` You can also choose a time here: ${link}` : ""}`;
+    }
+    if (z.length) {
+      const liste = z.length > 1 ? `${z.slice(0, -1).join(", ")} oder ${z[z.length - 1]}` : z[0];
+      return `Sehr gern. Für Ihr Erstgespräch ${n ? `hat ${n}` : z.length > 1 ? "sind" : "ist"} zum Beispiel ${liste} frei. Was passt Ihnen am besten?${link ? ` Oder wählen Sie selbst: ${link}` : ""}`;
+    }
+    return `Sehr gern. Wir melden uns bei Ihnen, um eine Zeit für Ihr Erstgespräch${n ? ` mit ${n}` : ""} abzustimmen.${link ? ` Oder wählen Sie selbst eine Zeit: ${link}` : ""}`;
+  }
   if (englisch) {
     if (z.length) return `Of course. Mr Schwarzott has time on ${z.join(", ")} (German time). Which suits you best?${link ? ` You can also choose yourself: ${link}` : ""}`;
     return `Of course. Mr Schwarzott will get in touch with you personally to arrange a time.${link ? ` You can also choose a time here: ${link}` : ""}`;
@@ -289,16 +528,49 @@ export function satzTelefon(zeiten: readonly string[], link: string | null, engl
 export function satzSpaeter(englisch = false): string {
   return englisch ? "Of course. I will not get in touch again for now — just write to me whenever it suits you." : "Sehr gern. Ich melde mich vorerst nicht weiter — schreiben Sie mir einfach, wenn es Ihnen passt.";
 }
-export function satzPasst(termin: string | null, englisch = false): string {
+export function satzPasst(termin: string | null, englisch = false, gp?: MbGp): string {
+  if (gp) {
+    // E-556: Vorher „dann ruft Herr Schwarzott Sie … an“ → die Gesprächsperson (ohne Namen: „wir“).
+    const n = gp.name;
+    if (englisch) return `Wonderful, then ${n ?? "we"} will call you${termin ? ` ${termin}` : ""}.`;
+    return n ? `Wunderbar, dann ruft ${n} Sie${termin ? ` ${termin}` : " wie vereinbart"} an.` : `Wunderbar, dann rufen wir Sie${termin ? ` ${termin}` : " wie vereinbart"} an.`;
+  }
   return englisch ? `Wonderful, then Mr Schwarzott will call you${termin ? ` ${termin}` : ""}.` : `Wunderbar, dann ruft Herr Schwarzott Sie${termin ? ` ${termin}` : " wie vereinbart"} an.`;
 }
-export function satzGebucht(termin: string, englisch = false): string {
+export function satzGebucht(termin: string, englisch = false, gp?: MbGp): string {
+  if (gp) {
+    // E-556: Vorher „Ihr Gespräch mit Herrn Schwarzott … Er ruft Sie … an“ → „Ihr Erstgespräch mit <Name>“, ohne Pronomen.
+    const n = gp.name;
+    return englisch
+      ? `Done — your initial call${n ? ` with ${n}` : ""} is booked: ${termin} (German time). You will be called at the agreed time; you do not need to prepare anything.`
+      : `Ist eingetragen: Ihr Erstgespräch${n ? ` mit ${n}` : ""} ${termin}. Sie werden zur vereinbarten Zeit angerufen, vorbereiten müssen Sie nichts.`;
+  }
   return englisch
     ? `Done — your call with Mr Schwarzott is booked: ${termin} (German time). He will call you then; you do not need to prepare anything.`
     : `Ist eingetragen: Ihr Gespräch mit Herrn Schwarzott ${termin}. Er ruft Sie zur vereinbarten Zeit an, vorbereiten müssen Sie nichts.`;
+}
+/**
+ * E-556 (08.12.2026): die Erinnerung am Vortag im offenen 24-Stunden-Fenster — vorher fest im Takt des Servers getippt
+ * („Ihr Gespräch mit Herrn Schwarzott ist morgen …“), jetzt hier mit gp. Ohne gp byte-gleich wie vorher.
+ */
+export function satzErinnerung(termin: string, englisch = false, gp?: MbGp): string {
+  if (gp) {
+    const n = gp.name;
+    return englisch
+      ? `A short reminder: your initial call${n ? ` with ${n}` : ""} is tomorrow, ${termin}. Does the time still suit you?`
+      : `Eine kurze Erinnerung: Ihr Erstgespräch${n ? ` mit ${n}` : ""} ist morgen, ${termin}. Passt Ihnen die Zeit weiterhin?`;
+  }
+  return englisch
+    ? `A short reminder: your call with Mr Schwarzott is tomorrow, ${termin}. Does the time still suit you?`
+    : `Eine kurze Erinnerung: Ihr Gespräch mit Herrn Schwarzott ist morgen, ${termin}. Passt Ihnen die Zeit weiterhin?`;
 }
 export function satzUebergabe(englisch = false): string {
   return englisch
     ? "Thank you, I have passed this on to Mr Schwarzott. He will get back to you personally."
     : "Danke, das gebe ich direkt an Herrn Schwarzott weiter. Er meldet sich persönlich bei Ihnen.";
+}
+
+/** E-556: {{2}} der neuen Vorlagen (fiaon_gl_termin_v2/_erinnerung_v2) — die Gesprächsperson, ohne brauchbaren Namen „unserem Team“. Rein. */
+export function mbVorlagePerson(gp: { name: string | null }): string {
+  return gp.name ?? "unserem Team";
 }

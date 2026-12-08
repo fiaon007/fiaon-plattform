@@ -31,6 +31,8 @@ import {
   auftragBeitrag, auftragErledigen, auftragWiederOeffnen, auftraegeZuordnen, auftraegeZuordnenNachholen,
   ensureAuftragSpalten, personWurzel, statusWandDa, uebergabeEntwuerfeUebernehmen,
 } from "../lib/fiaon-auftraege";
+// E-553 (08.12.2026): Team-PDF an der Aufgabe — die Datei liegt in fiaon_team_dateien, die Aufgabe verlinkt hierher.
+import { teamDateiDarf, teamDateiKopfName, teamDateiLesen } from "../lib/fiaon-team-datei";
 
 const router = Router();
 
@@ -1163,6 +1165,30 @@ router.post("/admin/todo/:id/erledigt", async (req: Request, res: Response) => {
     const zu = await auftragErledigen(id, { art: "verwaltung", von: BETREIBER_NAME, autorArt: "betreiber", ergebnis: ergebnis || null, beitragText: ergebnis ? `Erledigt: ${ergebnis}` : "Erledigt." });
     res.json({ ok: true, schonErledigt: !zu, todo: await todoLaden(id) });
   } catch (err) { console.error("[TODO] admin erledigt:", err); res.status(500).json({ ok: false, error: "Serverfehler" }); }
+});
+
+// E-553 (08.12.2026): ein PDF für bestimmte Mitarbeiter (Tagesplan o. Ä.), geöffnet aus der Aufgabe.
+// Wer nicht Empfänger oder Leitung ist, bekommt 404 — niemand soll erfahren, dass es die Datei gibt.
+router.get("/agent/team-datei/:id", requireAgent, async (req: AgentRequest, res: Response) => {
+  try {
+    const roh = String(req.params.id ?? "");
+    const id = /^[1-9][0-9]{0,9}$/.test(roh) ? Number(roh) : 0;
+    if (!Number.isSafeInteger(id) || id <= 0 || id > 2_147_483_647) return res.status(404).json({ ok: false, error: "Nicht gefunden." });
+    const datei = await teamDateiLesen(id);
+    if (!datei || !teamDateiDarf({ id: Number(req.agent!.id), rolle: req.agent!.rolle ?? null }, datei)) {
+      return res.status(404).json({ ok: false, error: "Nicht gefunden." });
+    }
+    const inhalt = Buffer.isBuffer(datei.inhalt) ? datei.inhalt : Buffer.from(datei.inhalt as any);
+    res.setHeader("Content-Type", "application/pdf");
+    res.setHeader("Content-Disposition", `inline; filename="${teamDateiKopfName(datei.dateiname)}"`);
+    res.setHeader("Cache-Control", "private, no-store");
+    res.setHeader("X-Content-Type-Options", "nosniff");
+    res.setHeader("Content-Length", String(inhalt.length));
+    res.end(inhalt);
+  } catch (err) {
+    console.error("[TEAM-DATEI] öffnen:", (err as Error)?.message || "unbekannt");
+    res.status(500).json({ ok: false, error: "Serverfehler" });
+  }
 });
 
 router.get("/agent/auftraege", requireAgent, async (req: AgentRequest, res: Response) => {

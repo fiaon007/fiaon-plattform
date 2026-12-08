@@ -15,7 +15,7 @@ import { SAETZE_BETRAEGE, SECHS_SCHRITTE, satz } from "../fiaon-global-saetze";
 const STAND = "2026-12-02";
 /** Das Honorar als eine Zeile für „Auf einen Blick“ — immer alle drei Teile, Beträge aus der Preisquelle. */
 const HONORAR_ZEILE = {
-  de: `${SAETZE_BETRAEGE.de.honorarAuftrag} mit Ihrem Auftrag · Erfolgshonorar mit der Eintragung, mindestens ${SAETZE_BETRAEGE.de.erfolgMin} · ab dem zweiten Jahr auf Wunsch ${SAETZE_BETRAEGE.de.jahresbetreuung} im Jahr`,
+  de: `${SAETZE_BETRAEGE.de.honorarAuftrag} mit Vertragsschluss · Erfolgshonorar mit der Eintragung, mindestens ${SAETZE_BETRAEGE.de.erfolgMin} · ab dem zweiten Jahr auf Wunsch ${SAETZE_BETRAEGE.de.jahresbetreuung} im Jahr`,
   en: `${SAETZE_BETRAEGE.en.honorarAuftrag} on engagement · success fee on registration, at least ${SAETZE_BETRAEGE.en.erfolgMin} · from the second year, on request, ${SAETZE_BETRAEGE.en.jahresbetreuung} a year`,
 } as const;
 /** Schritt 5 (Finanzierung): was gilt, wenn sie ausbleibt — die Zeile aus der Tabelle „Wer macht was“ (mit Fristbeginn und Ziffer 4). */
@@ -49,7 +49,7 @@ export function fragenSeite(alle: GlobalSeite[]): GlobalSeite {
       titel: "US-LLC gründen: Fragen und Antworten — FIAON Global",
       beschreibung: "Antworten zu Gründung, Steuernummern, Honorar und Pflichten einer US-Gesellschaft — mit Quellen und klar benannten Zuständigkeiten.",
     },
-    stand: STAND,
+    stand: "2026-12-08", // E-553: „mit/ab Vertragsschluss“
     kennung: "FG · 17",
     auge: "Honorar und Ablauf · Fragen",
     h1: "Fragen zur US-LLC-Gründung.",

@@ -27,7 +27,7 @@ export const SEITE: GlobalSeite = {
     titel: "FIAON Erfahrungen: Ihr Mandat von innen — FIAON Global",
     beschreibung: "FIAON Erfahrungen: Was Klienten von FIAON Global erleben — Erstgespräch, Vertrag vor der Unterschrift, Rechnung, Portal und fester Ansprechpartner.",
   },
-  stand: "2026-12-02",
+  stand: "2026-12-08", // E-553: „mit/ab Vertragsschluss“
   erschienen: STAND,
   kennung: "FG · 54",
   auge: "FIAON Global · Erfahrungen",

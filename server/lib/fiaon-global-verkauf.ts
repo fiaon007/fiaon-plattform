@@ -189,12 +189,20 @@ export interface VerkaufWerk {
   einstellung: () => VerkaufEinstellungServer;
   /** Wie viele Angebote der Konfigurator heute schon angelegt hat (legt die Tabellen an, falls sie fehlen). */
   heuteAngelegt: () => Promise<number>;
+  /**
+   * E-553 (Gegenprüfung): Besteht zu dieser Adresse schon etwas — offenes Angebot, eingereichter, angenommener oder abgelehnter/verfallener
+   * Auftrag, eine Global-Akte? Dann die fertige Antwort (Link per Mail, „Auftrag liegt vor“ oder persönlicher Weg mit dem Grund für Justin),
+   * sonst null. Läuft VOR Notschalter, Probebetrieb, Deckel und Tagesgrenze — sonst bekäme Justin bei erreichter Grenze „bitte von Hand
+   * anlegen“, ohne vom laufenden oder abgelehnten Auftrag zu erfahren.
+   */
+  vorhanden: (e: VerkaufEingabe, est: VerkaufEinstellungServer, kontext: VerkaufKontext) => Promise<Antwort | null>;
   angebot: (e: VerkaufEingabe, est: VerkaufEinstellungServer & { buergin: KapitalBuergin }, kontext: VerkaufKontext) => Promise<Antwort>;
   anfrage: (e: VerkaufEingabe, weg: VerkaufWeg, est: VerkaufEinstellungServer, kontext: VerkaufKontext, grundAus: string | null) => Promise<Antwort>;
 }
 const WERK: VerkaufWerk = {
   einstellung: verkaufEinstellung,
   heuteAngelegt: async () => { await ensureAngebotTabellen(); return heuteAngelegt(); },
+  vorhanden: async (e, est, kontext) => { await ensureAngebotTabellen(); return verkaufVorhanden(e, est, kontext); },
   angebot: (e, est, kontext) => verkaufAngebot(e, est, kontext),
   anfrage: (e, weg, est, kontext, grundAus) => verkaufAnfrage(e, weg, est, kontext, grundAus),
 };
@@ -217,6 +225,9 @@ export async function verkaufStarten(body: any, kontext: VerkaufKontext, werk: V
   const est = werk.einstellung();
   const weg = verkaufWeg(e);
   if (weg === "abschluss") {
+    // E-553 (Gegenprüfung): zuerst, was zu dieser Adresse schon besteht — dann erst Sperrgründe und Tagesgrenze.
+    const schon = await werk.vorhanden(e, est, kontext);
+    if (schon) return schon;
     let grundAus = verkaufSperrGrund(est, kontext.leitung === true, e.usd);
     if (!grundAus && (await werk.heuteAngelegt()) >= est.tagesGrenze) grundAus = `Tagesgrenze ${est.tagesGrenze} erreicht`;
     if (!grundAus && est.buergin) return werk.angebot(e, est as VerkaufEinstellungServer & { buergin: KapitalBuergin }, kontext);
@@ -227,8 +238,11 @@ export async function verkaufStarten(body: any, kontext: VerkaufKontext, werk: V
   return werk.anfrage(e, weg, est, kontext, null);
 }
 
-/** Selbstabschluss: Angebot anlegen (oder zum bestehenden offenen Angebot dieser Adresse den Link mailen). */
-async function verkaufAngebot(e: VerkaufEingabe, est: VerkaufEinstellungServer & { buergin: KapitalBuergin }, kontext: VerkaufKontext): Promise<Antwort> {
+/**
+ * Was zu dieser Adresse schon besteht (E-553: aus verkaufAngebot vorgezogen, läuft vor allen Sperrgründen). Reihenfolge: eingereichter
+ * Auftrag → offenes Angebot → angenommener Auftrag oder Global-Akte → abgelehnter/verfallener Prüf-Auftrag. null = nichts davon.
+ */
+async function verkaufVorhanden(e: VerkaufEingabe, est: VerkaufEinstellungServer, kontext: VerkaufKontext): Promise<Antwort | null> {
   const T = VERKAUF_TEXTE[e.sprache].konfig;
   const heute = berlinToday();
   // E-540: Ein Auftrag zur Prüfung (eingereicht, Prüfvorbehalt) zählt wie ein offenes Angebot — es entsteht nie ein zweites; er geht vor.
@@ -247,6 +261,28 @@ async function verkaufAngebot(e: VerkaufEingabe, est: VerkaufEinstellungServer &
     await verlaufAngebot(Number(offen.id), VERKAUF_WER, `Konfigurator erneut abgeschickt (${verkaufUsd(e.usd)}) — Link per E-Mail an die Adresse des Angebots`, { ip: kontext.ip });
     return { status: 200, body: { ok: true, art: "mail", titel: T.mailGesendet.titel, text: T.mailGesendet.text } };
   }
+  // E-553 (Gegenprüfung): Zu dieser Adresse besteht schon ein angenommener Auftrag (jede Fassung) oder eine Global-Akte — kein zweites
+  // Angebot auf den Bildschirm (sonst zweite Akte, zweite Bestellung, zweite Rechnung), sondern der persönliche Weg mit dem Grund für Justin.
+  // Nicht verkaufAuftragLiegtVor: dessen Satz „wir prüfen ihn persönlich“ passt nicht zu einem angenommenen Auftrag.
+  const [angenommen] = (await sqlPool`
+    SELECT angebot_ref FROM fiaon_global_angebote
+     WHERE status = 'angenommen' AND lower(kunde->>'email') = ${e.email}
+     ORDER BY id DESC LIMIT 1`) as any[];
+  let akte: string | null = null;
+  if (!angenommen) {
+    try {
+      const [a] = (await sqlPool`
+        SELECT ref FROM fiaon_global_auftraege
+         WHERE status <> 'storniert' AND lower(COALESCE(email, ansprechpartner->>'email', '')) = ${e.email}
+         ORDER BY id DESC LIMIT 1`) as any[];
+      akte = a ? String(a.ref) : null;
+    } catch (x) { console.error("[FIAON-VERKAUF] Suche nach einer Global-Akte zur Adresse:", x); }
+  }
+  if (angenommen || akte) {
+    const was = angenommen ? `der angenommene Auftrag ${angenommen.angebot_ref}` : `die Global-Akte ${akte}`;
+    const r = await verkaufAnfrage(e, "abschluss", est, kontext, `zu dieser Adresse besteht schon ${was} — erst klären, ob es ein zweites Angebot geben soll`);
+    return { status: 200, body: { ...r.body, titel: T.persoenlich.titel, danke: T.fehler.aus, aus: true } };
+  }
   // E-540 (Kritik): Wurde zu dieser Adresse ein Prüf-Auftrag abgelehnt oder ist er verfallen, gibt es keinen Selbstabschluss — der
   // persönliche Weg mit dem Grund für Justin. Der Bildschirm sagt dasselbe wie beim Notschalter (nichts über die Prüfung).
   // E-550 (Justin 07.12.2026): ebenso nach einer Anfrage (Prüfung vor dem Auftrag), deren Angebot geschlossen ist — sonst umginge ein
@@ -261,6 +297,13 @@ async function verkaufAngebot(e: VerkaufEingabe, est: VerkaufEinstellungServer &
     const r = await verkaufAnfrage(e, "abschluss", est, kontext, `zu dieser Adresse ${verfallen ? `ist der Kapital-Auftrag ${geprueft.angebot_ref} verfallen (nicht rechtzeitig angenommen)` : anfrage ? `wurde die Anfrage zum Kapital-Angebot ${geprueft.angebot_ref} nach der Prüfung vor dem Auftrag ${anfrage.abgelehnt ? "abgelehnt" : "geschlossen"}` : `wurde der Kapital-Auftrag ${geprueft.angebot_ref} nach Prüfung abgelehnt`} — erst entscheiden, ob es ein neues Angebot gibt`);
     return { status: 200, body: { ...r.body, titel: T.persoenlich.titel, danke: T.fehler.aus, aus: true } };
   }
+  return null;
+}
+
+/** Selbstabschluss: Angebot anlegen (verkaufVorhanden ist vorher gelaufen und hat nichts gefunden). */
+async function verkaufAngebot(e: VerkaufEingabe, est: VerkaufEinstellungServer & { buergin: KapitalBuergin }, kontext: VerkaufKontext): Promise<Antwort> {
+  const T = VERKAUF_TEXTE[e.sprache].konfig;
+  const heute = berlinToday();
   const gueltigBis = new Date(Date.parse(`${heute}T12:00:00Z`) + VERKAUF_GUELTIG_TAGE * 864e5).toISOString().slice(0, 10);
   const { kapitalCAnlegen } = await import("./fiaon-global-angebot-kapital-c");
   // E-553: Die Parameter tragen den Prüfvorbehalt (verkaufAngebotParameter) — kapitalCAnlegen schreibt Parameter und Verlauf-Marke in EINEM INSERT.
@@ -278,7 +321,7 @@ async function verkaufAngebot(e: VerkaufEingabe, est: VerkaufEinstellungServer &
     const r = await verkaufAnfrage(e, "abschluss", est, kontext, `Anlegen gescheitert: ${erg.error}`);
     return { status: 200, body: { ...r.body, titel: T.persoenlich.titel, danke: T.fehler.aus, aus: true } };
   }
-  const zeilen = verkaufMeldungZeilen(e, "abschluss", est.kursUsdJeEur);
+  const zeilen = verkaufMeldungZeilen(e, "abschluss", est.kursUsdJeEur, pruef);
   await verlaufAngebot(erg.id, VERKAUF_WER, `${kontext.leitung ? "Im Konfigurator aus einem Chefbüro-Browser zusammengestellt (Probelauf?)" : "Vom Kunden im Konfigurator zusammengestellt"}: ${zeilen[1]} ${zeilen[2]}`, { ip: kontext.ip, interessen: e.interessen, sprache: e.sprache, nachricht: e.nachricht || undefined });
   void verkaufKundenMail(e, erg.ref, erg.link, gueltigBis, false, pruef).catch((x) => console.error(`[FIAON-VERKAUF] ${erg.ref}: Mail mit Link:`, x));
   void verkaufMelden(e, "abschluss", est, { ref: erg.ref, link: erg.link, gueltigBis, pruef }, kontext.leitung ? "HINWEIS: aus einem Chefbüro-Browser abgeschickt — vermutlich ein Probelauf." : null).catch((x) => console.error(`[FIAON-VERKAUF] ${erg.ref}: Meldung an Justin:`, x));
@@ -514,7 +557,7 @@ export interface VerkaufMeldungAngebot { ref: string; link: string; gueltigBis: 
  */
 export function verkaufMeldungTexte(e: VerkaufEingabe, weg: VerkaufWeg, kursUsdJeEur: number, angebot: VerkaufMeldungAngebot | null, grundAus: string | null = null): { titel: string; text: string } {
   const name = `${e.vorname} ${e.nachname}`.trim();
-  const zeilen = verkaufMeldungZeilen(e, weg, kursUsdJeEur);
+  const zeilen = verkaufMeldungZeilen(e, weg, kursUsdJeEur, angebot?.pruef === true);
   if (grundAus) {
     // Ohne Angebot ersetzt der Grund die Zeile „Selbstabschluss … angelegt“ (sie stimmte hier nie); mit Angebot steht der Hinweis davor.
     if (!angebot && weg === "abschluss") zeilen.shift();
@@ -525,7 +568,7 @@ export function verkaufMeldungTexte(e: VerkaufEingabe, weg: VerkaufWeg, kursUsdJ
     : `Konfigurator-Anfrage: ${name}${e.interessen.includes("kapital") ? ` · ${verkaufUsd(e.usd)}` : " · ohne Kapital"}`;
   const text = [
     angebot ? `${name} hat sich im Konfigurator ein Angebot zusammengestellt. Es ist angelegt und bis ${tagDe(angebot.gueltigBis)} gültig; die Unterschrift ist frei.` : `${name} hat den Konfigurator abgeschickt.`,
-    angebot?.pruef ? `PRÜFVORBEHALT (E-540): Unterschreibt ${name}, ist der Vertrag NOCH NICHT geschlossen — der Auftrag steht auf „eingereicht“, ohne Rechnung und ohne Akte, und wartet auf deine Annahme. Du nimmst binnen ${KAPITAL_C_BINDUNG_TAGE} Tagen an: Chefbüro › Global-Aufträge › Individualangebote › „Auftrag annehmen“ — erst dann gehen Auftragsbestätigung und Rechnung automatisch raus. Ohne Entscheidung verfällt der Auftrag, und der Kunde bekommt eine höfliche Mail.` : "",
+    angebot?.pruef ? `PRÜFVORBEHALT (E-540): Unterschreibt ${name}, ist der Vertrag NOCH NICHT geschlossen — der Auftrag steht auf „eingereicht“, ohne Rechnung und ohne Akte, und wartet auf deine Annahme. Du nimmst binnen ${KAPITAL_C_BINDUNG_TAGE} Tagen ab der Unterschrift an (das genaue Datum steht dann in der Aufgabe „Kapital-Auftrag … prüfen“): Chefbüro › Global-Aufträge › Individualangebote › „Auftrag annehmen“ — erst dann gehen Auftragsbestätigung und Rechnung automatisch raus. Ohne Entscheidung verfällt der Auftrag, und der Kunde bekommt eine höfliche Mail.` : "",
     ...zeilen,
     angebot ? (angebot.pruef
       ? `Nach deiner Annahme: Rechnung über ${verkaufEur(VERKAUF_PREISE.gruendungCents)} (Fast-Track wählbar), Erfolgshonorar mit der Eintragung.`
@@ -537,7 +580,9 @@ export function verkaufMeldungTexte(e: VerkaufEingabe, weg: VerkaufWeg, kursUsdJ
 /** Mail und Aufgabe an Justin — bei jedem neuen Selbst-Angebot und bei jeder Anfrage aus dem Konfigurator. */
 async function verkaufMelden(e: VerkaufEingabe, weg: VerkaufWeg, est: VerkaufEinstellungServer, angebot: VerkaufMeldungAngebot | null, grundAus: string | null = null): Promise<void> {
   const { titel, text } = verkaufMeldungTexte(e, weg, est.kursUsdJeEur, angebot, grundAus);
-  if (angebot) {
+  // E-553 (Gegenprüfung): Mit Prüfvorbehalt nur die Mail — handeln muss Justin erst bei „Kapital-Auftrag … prüfen“ (legt die Unterschrift
+  // an). Eine Aufgabe je Selbst-Angebot bliebe sonst offen, ohne dass es etwas zu tun gibt (bis zu tagesGrenze am Tag).
+  if (angebot && !angebot.pruef) {
     // Bei einer Anfrage legt der bestehende Eingang (globalAnfrageAnnehmen) schon Aufgabe und Dossier an — hier nur beim Angebot.
     const { auftragFuerKunden } = await import("../routes/fiaon-betreiber-todo");
     await auftragFuerKunden({

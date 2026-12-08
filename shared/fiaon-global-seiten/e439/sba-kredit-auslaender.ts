@@ -81,7 +81,7 @@ export const SEITE: GlobalSeite = {
     titel: "SBA-Kredit als Ausländer: die Regel seit 2026 — FIAON Global",
     beschreibung: "SBA-Kredit als Ausländer: Seit 1. März 2026 gibt es 7(a) und 504 nur für US-Eigentümer mit US-Wohnsitz. Regel und Alternativen, mit Quellen und Stand.",
   },
-  stand: "2026-12-02",
+  stand: "2026-12-08", // E-553: „mit/ab Vertragsschluss“
   erschienen: S,
   kennung: "FG · 44",
   auge: "Wissen · Finanzierung",

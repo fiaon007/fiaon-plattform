@@ -295,7 +295,7 @@ export const WISSEN_FINANZIERUNG: GlobalSeite[] = [
       titel: "Finanzierungswege einer US-Gesellschaft — FIAON Global",
       beschreibung: "Sechs Finanzierungswege einer US-Gesellschaft, von der Karte bis zur Objektfinanzierung, nach Grundlage und Zeitrahmen. Mit Quellen und Stand.",
     },
-    stand: S,
+    stand: "2026-12-08", // E-553: „mit/ab Vertragsschluss“
     erschienen: ERSCHIENEN,
     kennung: "FG · 42",
     auge: "Wissen · Finanzierung",

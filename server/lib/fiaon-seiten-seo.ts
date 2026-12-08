@@ -404,12 +404,12 @@ function strukturierteDaten(s: SeoSeite, url: string): unknown[] {
     // E-509 (12.11.2026): EIN Produkt (Gründung mit aktiver Betreuung im ersten Jahr) — vorher vier Pakete als AggregateOffer.
     // 24.09.2026 (E-234): englische Seiten tragen das englische Angebot.
     // 13.11.2026 (E-510) — vorher: areaServed ["DE","AT","CH"] im selben Block wie „Vorbereitung von Konto- und Kartenanträgen“,
-    // „… ein Preis mit Ihrem Auftrag“, als Angebot nur der erste Betrag, Adresse des Angebots /business/start (noindex),
+    // „… ein Preis mit Vertragsschluss“, als Angebot nur der erste Betrag, Adresse des Angebots /business/start (noindex),
     // englisch “actively managed … one price with your order”. Nachher:
     //   · keine Länder im Block (Österreich und die Schweiz stehen nie neben Konto, Karte oder Finanzierung);
     //   · der Satz der Leistung ist der der Karte „Ein Mandat“ für diese Seite (Schweiz-Seite: ohne Konto und Karten), dazu
     //     der, der entscheidet (S2 und S1; Schweiz nur S1);
-    //   · das Honorar vollständig, wie S12: mit Ihrem Auftrag · mit der Eintragung mindestens … · ab dem zweiten Jahr auf
+    //   · das Honorar vollständig, wie S12: mit Vertragsschluss · mit der Eintragung mindestens … · ab dem zweiten Jahr auf
     //     Wunsch — jeder Betrag aus der Preisquelle, der Mindestbetrag als minPrice (nie als „der Preis“);
     //   · die Adresse des Angebots ist die Startseite beim Honorarrechner (darf in die Suche).
     const en = s.sprache === "en";

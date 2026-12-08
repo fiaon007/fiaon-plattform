@@ -335,9 +335,9 @@ const START_WORT: Record<SatzSprache, StartWort> = {
     blickH2: "Auf einen Blick",
     blick: [
       ["Was geschieht?", "Sie wählen den Bundesstaat. Wir gründen Ihre US-Gesellschaft, holen jede Unterlage ein und bereiten Ihre Anträge für Konten, auf Wunsch Kreditkarten und Finanzierung vor."],
-      ["Was kostet es — und wann?", `${B.de.honorarAuftrag} mit Ihrem Auftrag. Mit der Eintragung Ihrer Gesellschaft das Erfolgshonorar nach Ihrem Kapitalrahmen, mindestens ${B.de.erfolgMin}. Ab dem zweiten Jahr auf Wunsch die Jahresbetreuung für ${B.de.jahresbetreuung} im Jahr. Alle Beträge sind Endpreise und stehen in Ihrem Angebot, bevor Sie unterzeichnen.`],
+      ["Was kostet es — und wann?", `${B.de.honorarAuftrag} mit Vertragsschluss. Mit der Eintragung Ihrer Gesellschaft das Erfolgshonorar nach Ihrem Kapitalrahmen, mindestens ${B.de.erfolgMin}. Ab dem zweiten Jahr auf Wunsch die Jahresbetreuung für ${B.de.jahresbetreuung} im Jahr. Alle Beträge sind Endpreise und stehen in Ihrem Angebot, bevor Sie unterzeichnen.`],
       ["Was tue ich selbst?", "Sie wählen Bundesstaat, Namen und Kapitalrahmen, laden Ihren Reisepass hoch und unterzeichnen die Unterlagen, die wir Ihnen unterschriftsreif vorlegen. Die Anträge bei Instituten stellen Sie selbst; wir bereiten sie vollständig vor."],
-      ["Gibt es eine Erstattung?", "Ja, nach Ziffer 4 Ihres Vertrags: Kommt die Auszahlung Ihrer Finanzierung nicht binnen acht Wochen ab Ihrem Auftrag, erstatten wir Ihnen alles, was Sie an uns gezahlt haben. Wartezeiten bei Behörden und auf Ihre Unterlagen zählen nicht mit. Für Konten und Karten gilt das nicht."],
+      ["Gibt es eine Erstattung?", "Ja, nach Ziffer 4 Ihres Vertrags: Kommt die Auszahlung Ihrer Finanzierung nicht binnen acht Wochen ab Vertragsschluss, erstatten wir Ihnen alles, was Sie an uns gezahlt haben. Wartezeiten bei Behörden und auf Ihre Unterlagen zählen nicht mit. Für Konten und Karten gilt das nicht."],
     ],
     // produkt.h2a + produkt.h2b · produkt.lead · produkt.bereiche (titel, zeile)
     mandatH2: "Ihre US-LLC: ein Mandat, acht Bereiche.",
@@ -352,13 +352,13 @@ const START_WORT: Record<SatzSprache, StartWort> = {
       ["Finanzierung", "Sie wählen den Kapitalrahmen. Wir bereiten jeden Antrag vor und begleiten Ihre Gesellschaft auf dem Weg zur Finanzierung."],
       ["Pflichten und Fristen", "Pflichtenkalender und erste Jahresmeldung beim Bundesstaat. Ab dem zweiten Jahr auf Wunsch: Jahresbetreuung."],
     ],
-    // produkt.preisLabel · produkt.preisSatz · produkt.preisFein — das Honorar vollständig: mit Ihrem Auftrag, mit der Eintragung, ab dem zweiten Jahr
-    honorarLabel: "Mit Ihrem Auftrag",
+    // produkt.preisLabel · produkt.preisSatz · produkt.preisFein — das Honorar vollständig: mit Vertragsschluss, mit der Eintragung, ab dem zweiten Jahr
+    honorarLabel: "Mit Vertragsschluss",
     honorarSatz: "Gründung mit aktiver Betreuung im ersten Jahr. Staatsgebühr und eine etwaige Umsatzsteuer sind enthalten.",
     honorarFein: `Mit der Eintragung Ihrer Gesellschaft wird das Erfolgshonorar fällig; es richtet sich nach Ihrem Kapitalrahmen und beträgt mindestens ${B.de.erfolgMin}. Ab dem zweiten Jahr auf Wunsch: Jahresbetreuung für ${B.de.jahresbetreuung} im Jahr. Alle Beträge sind Endpreise.`,
     // konfig.h2a + konfig.h2b · konfig.leadA (der Satz, der für jeden Besucher gilt) · buehne.kapitalTitel
     angebotH2: "Ihr Angebot für die US-Gesellschaft.",
-    angebotLead: "Sie wählen Ihre Schwerpunkte und Ihren Kapitalrahmen. Der Honorarrechner zeigt Ihr Honorar vollständig: mit Ihrem Auftrag, mit der Eintragung und ab dem zweiten Jahr.",
+    angebotLead: "Sie wählen Ihre Schwerpunkte und Ihren Kapitalrahmen. Der Honorarrechner zeigt Ihr Honorar vollständig: mit Vertragsschluss, mit der Eintragung und ab dem zweiten Jahr.",
     rahmenTitel: "Ihr Kapitalrahmen",
     // garantie.text, zweiter Satz (der erste ist S7)
     garantieNicht: "Für Konten und Karten gilt das nicht.",
@@ -644,7 +644,7 @@ export const SEO_SEITEN: Record<string, SeoSeite> = {
       { h2: "Was kostet mein Fall?", text: "Einträge, Auskunfteien und Ziel eingeben – der Rechner nennt das passende Paket, den Gesamtpreis über zwölf Raten und was derselbe Fall in eigener Zeit oder beim Anwalt (Richtwert 190 € je Schreiben) kostet. Bei einem einzigen klaren Eintrag reichen die kostenlosen Werkzeuge oft aus." },
       { h2: "Der Zahlungsweg – Schritt für Schritt.", text: "Antrag und Vertrag, erste Rate per Überweisung (bankbestätigt, dann Startgespräch), ab Monat zwei jede weitere Rate ebenfalls per Überweisung; nach der zwölften Rate jederzeit mit einer Frist von einem Monat kündbar, formlos. Keine Vorkasse für Leistungen, die noch nicht erbracht sind." },
       // 17.09.2026 (E-188): Business-Abos eingestellt, für Unternehmen gibt es FIAON Global (Einmalpreise aus shared/fiaon-pakete.ts, geprüft von scripts/pruef-pakete.ts).
-      { h2: "Für Unternehmen: FIAON Global.", text: `FIAON gründet Ihre US-Gesellschaft und bereitet Steuernummern, Unterlagen sowie Konto- und Kartenanträge vor. Ein Mandat, kein Abo: ${verkaufEur(VERKAUF_PREISE.gruendungCents)} mit Ihrem Auftrag, das Erfolgshonorar mit der Eintragung nach Ihrem Kapitalrahmen.` },
+      { h2: "Für Unternehmen: FIAON Global.", text: `FIAON gründet Ihre US-Gesellschaft und bereitet Steuernummern, Unterlagen sowie Konto- und Kartenanträge vor. Ein Mandat, kein Abo: ${verkaufEur(VERKAUF_PREISE.gruendungCents)} mit Vertragsschluss, das Erfolgshonorar mit der Eintragung nach Ihrem Kapitalrahmen.` },
       { h2: "Wann Sie FIAON nicht brauchen", text: "Ein einziger, klar erledigter Eintrag: der kostenlose Löschantrag-Generator. Nur wissen, was drinsteht: die kostenlose Datenkopie. FIAON lohnt sich bei mehreren Einträgen, mehreren Ländern, Fristen und Antworten – oder wenn Konto und Karte das Ziel sind." },
     ],
     weiter: ["/privatkunden", "/", "/bonitaetsauskunft-beantragen", "/fiaon-erfahrungen", "/werkzeuge"],

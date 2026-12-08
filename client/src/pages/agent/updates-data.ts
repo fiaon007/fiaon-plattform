@@ -88,10 +88,13 @@ export const AGENT_UPDATES: AgentUpdate[] = [
     id: "2026-12-08-honorarrechner-pruefvorbehalt",
     date: "2026-12-08",
     category: "Geändert",
+    important: true,
     title: "FIAON Global: Besucher des Honorarrechners unterschreiben jetzt direkt online — der Vertrag gilt erst mit Justins Annahme",
     summary:
-      "Wer auf fiaon.com den Honorarrechner ausfüllt, bekommt sein Angebot sofort und unterschreibt online. Mit der Unterschrift erteilt er "
-      + "nur seinen Auftrag — der Vertrag kommt erst zustande, wenn Justin ihn annimmt (binnen sieben Tagen). Danach rufst du wie gewohnt an.",
+      "Wer auf fiaon.com den Honorarrechner ausfüllt, bekommt sein Angebot sofort und unterschreibt online (Wohnsitz Deutschland oder "
+      + "Schweiz, Kapitalrahmen unter 1 Mio. US-$; Österreich, andere Länder, ab 1 Mio., bestehende Gesellschaften und „ohne Kapital“ "
+      + "laufen weiter persönlich). Mit der Unterschrift erteilt er nur seinen Auftrag — der Vertrag kommt erst mit der Auftragsbestätigung "
+      + "zustande, nachdem Justin angenommen hat (binnen sieben Tagen). Danach rufst du wie gewohnt an.",
     changes: [
       "Nach dem Absenden öffnet sich das persönliche Angebot: Der Kunde wählt, trägt seine Angaben ein und unterschreibt.",
       "Mit der Unterschrift steht der Auftrag auf „eingereicht“ — noch kein Vertrag, keine Rechnung, keine Akte.",
@@ -100,7 +103,9 @@ export const AGENT_UPDATES: AgentUpdate[] = [
     ],
     howto: [
       "Ruft ein Kunde vor der Annahme an: „Ihr Auftrag liegt uns vor, wir prüfen ihn persönlich.“ — nie „Sie sind angenommen“.",
-      "Nach Justins Annahme rufst du wie gewohnt an (Zahlung der Gründung, Reisepass hochladen).",
+      "Österreichischen Interessenten nie einen Online-Abschluss zusagen — für sie bleibt es beim persönlichen Gespräch.",
+      "Auf der Seite heißt es jetzt „mit Vertragsschluss“ (Honorar) und „acht Wochen ab Vertragsschluss“ (Geld-zurück-Garantie) — am Telefon bitte genauso sagen, nicht mehr „mit Ihrem Auftrag“.",
+      "Sobald der Kunde die Auftragsbestätigung hat, rufst du wie gewohnt an (Zahlung der Gründung, Reisepass hochladen).",
     ],
   },
   {

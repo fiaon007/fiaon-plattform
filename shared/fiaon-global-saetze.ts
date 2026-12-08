@@ -149,7 +149,7 @@ export const FESTE_SAETZE: Readonly<Record<SatzNr, FesterSatz>> = {
   },
   S7: {
     wofuer: "Geld zurück, Kurz-Form — auf jeder Seite verwendbar, die von Finanzierung handelt (ohne das Hauptwort)",
-    de: "Kommt die Auszahlung Ihrer Finanzierung nicht binnen acht Wochen ab Ihrem Auftrag, erstatten wir Ihnen alles, was Sie an uns gezahlt haben. Die Bedingungen stehen in Ziffer 4 Ihres Vertrags.",
+    de: "Kommt die Auszahlung Ihrer Finanzierung nicht binnen acht Wochen ab Vertragsschluss, erstatten wir Ihnen alles, was Sie an uns gezahlt haben. Die Bedingungen stehen in Ziffer 4 Ihres Vertrags.",
     en: "If the financing has not been disbursed within eight weeks of your engagement, we refund everything you have paid to us. The conditions are set out in clause 4 of your agreement.",
   },
   S8: {
@@ -178,8 +178,8 @@ export const FESTE_SAETZE: Readonly<Record<SatzNr, FesterSatz>> = {
     en: "Business credit cards generally require a personal guarantee from the owner.",
   },
   S12: {
-    wofuer: "Honorar in drei Zeilen — immer zusammen: mit Ihrem Auftrag · mit der Eintragung · ab dem zweiten Jahr",
-    de: `Mit Ihrem Auftrag zahlen Sie ${B.de.honorarAuftrag} für die Gründung und die aktive Betreuung im ersten Jahr. Mit der Eintragung Ihrer Gesellschaft wird das Erfolgshonorar fällig. Es richtet sich nach Ihrem Kapitalrahmen, beträgt mindestens ${B.de.erfolgMin} und steht als Betrag in Ihrem Angebot, bevor Sie unterzeichnen. Ab dem zweiten Jahr können Sie die Jahresbetreuung für ${B.de.jahresbetreuung} im Jahr beauftragen; sie verlängert sich nicht von selbst. Alle Beträge sind Endpreise.`,
+    wofuer: "Honorar in drei Zeilen — immer zusammen: mit Vertragsschluss · mit der Eintragung · ab dem zweiten Jahr",
+    de: `Mit Vertragsschluss zahlen Sie ${B.de.honorarAuftrag} für die Gründung und die aktive Betreuung im ersten Jahr. Mit der Eintragung Ihrer Gesellschaft wird das Erfolgshonorar fällig. Es richtet sich nach Ihrem Kapitalrahmen, beträgt mindestens ${B.de.erfolgMin} und steht als Betrag in Ihrem Angebot, bevor Sie unterzeichnen. Ab dem zweiten Jahr können Sie die Jahresbetreuung für ${B.de.jahresbetreuung} im Jahr beauftragen; sie verlängert sich nicht von selbst. Alle Beträge sind Endpreise.`,
     en: `On engagement you pay ${B.en.honorarAuftrag} for formation and administration in the first year. The success fee falls due on registration of your company. It is set by your funding target, is at least ${B.en.erfolgMin} and is stated as an amount in your proposal before you sign. From the second year you may continue with annual administration for ${B.en.jahresbetreuung} a year; it does not renew automatically. All fees are stated in full; nothing is added.`,
   },
   S13: {
@@ -318,7 +318,7 @@ export const WEITERE_SAETZE: Readonly<Record<WeitererSatzNr, FesterSatz>> = {
   },
   "HONORAR-LANDINGPAGE": {
     wofuer: "Honorar-Satz der Landingpages (7.6) — nennt beide Teile des Honorars",
-    de: `${B.de.honorarAuftrag} mit Ihrem Auftrag. Wählen Sie zusätzlich einen Kapitalrahmen, kommt mit der Eintragung das Erfolgshonorar hinzu — mindestens ${B.de.erfolgMin}. Ohne Kapitalrahmen erhalten Sie Ihr Angebot persönlich.`,
+    de: `${B.de.honorarAuftrag} mit Vertragsschluss. Wählen Sie zusätzlich einen Kapitalrahmen, kommt mit der Eintragung das Erfolgshonorar hinzu — mindestens ${B.de.erfolgMin}. Ohne Kapitalrahmen erhalten Sie Ihr Angebot persönlich.`,
     en: `${B.en.honorarAuftrag} on engagement. If you also choose a funding target, the success fee follows on registration — at least ${B.en.erfolgMin}. Without a funding target, you receive your proposal from us in person.`,
   },
   "HONORAR-AT": {
@@ -499,11 +499,11 @@ export const SECHS_SCHRITTE: Readonly<Record<SatzSprache, readonly Schritt[]>> =
       werMachtWas: {
         fiaon: SAETZE_VORBEHALTE.V1 ? "prüft, bereitet die Anträge vor, begleitet" : "bereitet die Anträge vor, begleitet",
         sie: "wählen den Kapitalrahmen; Ihre Gesellschaft stellt den Antrag und entscheidet über jedes Angebot des Instituts",
-        wennEsAusbleibt: "Kommt die Auszahlung nicht binnen acht Wochen ab Ihrem Auftrag, erstatten wir alles, was Sie an uns gezahlt haben (Ziffer 4).",
+        wennEsAusbleibt: "Kommt die Auszahlung nicht binnen acht Wochen ab Vertragsschluss, erstatten wir alles, was Sie an uns gezahlt haben (Ziffer 4).",
       },
       ausbleiben: {
         titel: "Geld zurück nach Ziffer 4",
-        text: "Kommt die Auszahlung Ihrer Finanzierung nicht binnen acht Wochen ab Ihrem Auftrag, erstatten wir Ihnen alles, was Sie an uns gezahlt haben. Die Bedingungen stehen in Ziffer 4 Ihres Vertrags.",
+        text: "Kommt die Auszahlung Ihrer Finanzierung nicht binnen acht Wochen ab Vertragsschluss, erstatten wir Ihnen alles, was Sie an uns gezahlt haben. Die Bedingungen stehen in Ziffer 4 Ihres Vertrags.",
       },
     },
     {
@@ -826,9 +826,9 @@ export const GELD_ZURUECK: Readonly<Record<SatzSprache, GeldZurueckTexte>> = {
     name: "Geld-zurück-Garantie",
     auge: "Geld zurück nach Ziffer 4",
     kurz: FESTE_SAETZE.S7.de,
-    kurzMitNamen: "Geld-zurück-Garantie: Kommt die Auszahlung nicht binnen acht Wochen ab Ihrem Auftrag, erstatten wir Ihnen alles, was Sie an uns gezahlt haben. Die Bedingungen stehen in Ziffer 4 Ihres Vertrags.",
+    kurzMitNamen: "Geld-zurück-Garantie: Kommt die Auszahlung nicht binnen acht Wochen ab Vertragsschluss, erstatten wir Ihnen alles, was Sie an uns gezahlt haben. Die Bedingungen stehen in Ziffer 4 Ihres Vertrags.",
     mittel: [
-      "Frist: acht Wochen ab Ihrem Auftrag. Wartezeiten bei Behörden und auf Ihre Unterlagen zählen nicht mit.",
+      "Frist: acht Wochen ab Vertragsschluss. Wartezeiten bei Behörden und auf Ihre Unterlagen zählen nicht mit.",
       "Erstattung: alles, was Sie an uns gezahlt haben — binnen vierzehn Tagen nach Fristende.",
       "Ihre Gesellschaft bleibt Ihnen; auf Ihren Wunsch lösen wir sie auf und tragen die Kosten dafür.",
     ],

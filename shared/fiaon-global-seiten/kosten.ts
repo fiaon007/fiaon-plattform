@@ -33,7 +33,7 @@ const KURS = VERKAUF_KURS_VORGABE.kursUsdJeEur.toLocaleString("de-DE", { minimum
 /** Das Honorar in drei Zeilen — der feste Satz S12, wortgleich. */
 const S12 = satz("S12");
 /** Das Honorar in Kurzform (Leitfaden 1.3, Antwort „Was kostet es — und wann?“) — für Antworten, in denen S12 zu lang wäre. */
-const HONORAR_KURZ = `${B.honorarAuftrag} mit Ihrem Auftrag. Mit der Eintragung Ihrer Gesellschaft das Erfolgshonorar nach Ihrem Kapitalrahmen, mindestens ${B.erfolgMin}. Ab dem zweiten Jahr auf Wunsch ${B.jahresbetreuung} im Jahr.`;
+const HONORAR_KURZ = `${B.honorarAuftrag} mit Vertragsschluss. Mit der Eintragung Ihrer Gesellschaft das Erfolgshonorar nach Ihrem Kapitalrahmen, mindestens ${B.erfolgMin}. Ab dem zweiten Jahr auf Wunsch ${B.jahresbetreuung} im Jahr.`;
 /** Schritt 5 (Finanzierung): die Folge, wenn sie ausbleibt — aus der Tabelle „Wer macht was“. */
 const WENN_ES_AUSBLEIBT = SECHS_SCHRITTE.de.find((s) => s.nr === 5)?.werMachtWas.wennEsAusbleibt ?? satz("S7");
 /** „60 $ bis 400 $“ — die Spanne der jährlichen Staatsgebühr, aus fakten.ts gebaut. */
@@ -48,7 +48,7 @@ export const KOSTEN: GlobalSeite[] = [
       titel: "LLC gründen: Kosten im Überblick — FIAON Global",
       beschreibung: "Was eine US-LLC kostet: Staatsgebühren in Delaware, Florida und Wyoming, laufende Kosten ab dem zweiten Jahr, unser Honorar — mit Quellen und Stand.",
     },
-    stand: "2026-12-02",
+    stand: "2026-12-08", // E-553: „mit/ab Vertragsschluss“
     kennung: "FG · 07",
     auge: "Honorar und Ablauf · Kosten",
     h1: "Was eine US-LLC kostet.",
@@ -56,7 +56,7 @@ export const KOSTEN: GlobalSeite[] = [
     lead: "Beim Bundesstaat kostet die Gründung einer US-Gesellschaft wenig. Den größeren Teil der Kosten machen Registered Agent, jährliche US-Meldung und Steuerberater aus. Diese Seite führt jeden Betrag auf: unser Honorar, was es im ersten Jahr umfasst und was ab dem zweiten Jahr anfällt.",
     // Das Honorar steht im Blickfang vollständig: drei Beträge, jeder mit seinem Zeitpunkt (Leitfaden 5.6).
     ziffern: [
-      { wert: B.honorarAuftrag, label: "mit Ihrem Auftrag: Gründung und aktive Betreuung im ersten Jahr" },
+      { wert: B.honorarAuftrag, label: "mit Vertragsschluss: Gründung und aktive Betreuung im ersten Jahr" },
       { wert: `mindestens ${B.erfolgMin}`, label: "Erfolgshonorar, fällig mit der Eintragung Ihrer Gesellschaft" },
       { wert: `${B.jahresbetreuung} im Jahr`, label: "Jahresbetreuung ab dem zweiten Jahr, auf Wunsch" },
     ],
@@ -77,8 +77,8 @@ export const KOSTEN: GlobalSeite[] = [
         lead: `Ein Mandat: ${weitererSatz("PRODUKTNAME")}. ${weitererSatz("ZAHLUNG")}`,
         kopf: ["Wann", "Was", "Betrag"],
         zeilen: [
-          ["Mit Ihrem Auftrag", "Gründung und aktive Betreuung im ersten Jahr", B.honorarAuftrag],
-          ["Mit Ihrem Auftrag, auf Wunsch", "Fast-Track: Vorrang in allen Schritten", B.fastTrack],
+          ["Mit Vertragsschluss", "Gründung und aktive Betreuung im ersten Jahr", B.honorarAuftrag],
+          ["Mit Vertragsschluss, auf Wunsch", "Fast-Track: Vorrang in allen Schritten", B.fastTrack],
           ["Mit der Eintragung Ihrer Gesellschaft", "Erfolgshonorar nach Ihrem Kapitalrahmen", `mindestens ${B.erfolgMin}`],
           ["Ab dem zweiten Jahr, auf Wunsch", "Jahresbetreuung; sie verlängert sich nicht von selbst", `${B.jahresbetreuung} im Jahr`],
         ],

@@ -90,7 +90,7 @@ export const SEITE: GlobalSeite = {
     titel: "Markteintritt USA: Schritt für Schritt — FIAON Global",
     beschreibung: "Markteintritt USA für den Mittelstand: Struktur, Bundesstaat, Konto, Steuern in beiden Ländern, Personal, Finanzierung — Schritte, Kosten, Quellen.",
   },
-  stand: STAND,
+  stand: "2026-12-08", // E-553: „mit/ab Vertragsschluss“
   erschienen: S,
   kennung: "FG · 48",
   auge: "Wissen · Unternehmensberatung USA",

@@ -49,7 +49,7 @@ const ohnePunkt = (t: string): string => t.replace(/\.$/, "");
 const KARTE_H2 = "Ein Mandat";
 const EIN_MANDAT = "Ein Mandat, ein Vertrag, ein Ansprechpartner.";
 /** Das Honorar in der Zeile „Auf einen Blick“ — die drei Zeitpunkte aus S12 in der Kurzform des Leitfadens (1.3, Fassung A). */
-const HONORAR_BLICK = `${B.honorarAuftrag} mit Ihrem Auftrag. Mit der Eintragung Ihrer Gesellschaft das Erfolgshonorar nach Ihrem Kapitalrahmen, mindestens ${B.erfolgMin}. Ab dem zweiten Jahr auf Wunsch ${B.jahresbetreuung} im Jahr.`;
+const HONORAR_BLICK = `${B.honorarAuftrag} mit Vertragsschluss. Mit der Eintragung Ihrer Gesellschaft das Erfolgshonorar nach Ihrem Kapitalrahmen, mindestens ${B.erfolgMin}. Ab dem zweiten Jahr auf Wunsch ${B.jahresbetreuung} im Jahr.`;
 /** Was ab dem zweiten Jahr anfällt (Vertrag Ziffer 6 Absatz 3) — Betrag aus der Preisquelle. */
 const LAUFEND = `Ab dem zweiten Jahr fallen die laufenden Kosten Ihrer Gesellschaft an: Staatsgebühr, Registered Agent und die jährliche US-Meldung. Mit der Jahresbetreuung übernehmen wir das auf Wunsch für ${B.jahresbetreuung} im Jahr, Staatsgebühr enthalten; die Jahresbetreuung verlängert sich nicht von selbst.`;
 /** Die erste jährliche US-Meldung — Wortlaut des Vertrags (Ziffer 2), Rollenbezeichnung nach Leitplanke 5. */
@@ -68,14 +68,14 @@ export const LEISTUNGEN: GlobalSeite[] = [
       titel: "US-Firma gründen: LLC in den USA — FIAON Global",
       beschreibung: "US-Firmengründung in einem Mandat: Sie wählen den Bundesstaat, wir melden Ihre LLC an und beantragen EIN und ITIN. Honorar vorab, ein Ansprechpartner.",
     },
-    stand: S,
+    stand: "2026-12-08", // E-553: „mit/ab Vertragsschluss“
     kennung: "FG · 01",
     auge: "Leistung · US-Firmengründung",
     h1: "US-Firmengründung.",
     h1b: "Angemeldet und dokumentiert.",
     lead: `Sie wählen den Bundesstaat: Delaware, Florida oder Wyoming. Wir gründen Ihre US-Gesellschaft (LLC), holen jede Unterlage ein und beantragen die Steuernummern.`,
     ziffern: [
-      { wert: B.honorarAuftrag, label: `mit Ihrem Auftrag — Gründung und erstes Jahr. Mit der Eintragung: Erfolgshonorar, mindestens ${B.erfolgMin}. Ab dem zweiten Jahr auf Wunsch: Jahresbetreuung.` },
+      { wert: B.honorarAuftrag, label: `mit Vertragsschluss — Gründung und erstes Jahr. Mit der Eintragung: Erfolgshonorar, mindestens ${B.erfolgMin}. Ab dem zweiten Jahr auf Wunsch: Jahresbetreuung.` },
       { wert: "3 Bundesstaaten", label: "Delaware, Florida oder Wyoming — Sie wählen" },
       { wert: "ein Mandat", label: "ein Vertrag, ein fester Ansprechpartner" },
     ],
@@ -145,7 +145,7 @@ export const LEISTUNGEN: GlobalSeite[] = [
       },
       {
         typ: "text", id: "inklusive", h2: "Im ersten Jahr enthalten",
-        absaetze: ["Mit Ihrem Auftrag sind im ersten Jahr enthalten:"],
+        absaetze: ["Mit Vertragsschluss sind im ersten Jahr enthalten:"],
         punkte: [
           "Anmeldung beim Bundesstaat, Staatsgebühr enthalten",
           "Operating Agreement und Gründungsunterlagen",
@@ -190,7 +190,7 @@ export const LEISTUNGEN: GlobalSeite[] = [
       titel: "EIN und ITIN beantragen — FIAON Global",
       beschreibung: "EIN für Ihre US-Gesellschaft, ITIN für Sie persönlich: Wir bereiten beide Anträge vollständig vor und reichen sie für Sie ein.",
     },
-    stand: S,
+    stand: "2026-12-08", // E-553: „mit/ab Vertragsschluss“
     kennung: "FG · 02",
     auge: "Leistung · US-Steuernummern",
     h1: "EIN und ITIN.",
@@ -291,7 +291,7 @@ export const LEISTUNGEN: GlobalSeite[] = [
       titel: "US-Geschäftskonto eröffnen als Deutscher — FIAON Global",
       beschreibung: "US-Geschäftskonto für Ihre LLC: Wir stellen die Unterlagen vollständig zusammen und bereiten den Antrag mit Ihnen vor.",
     },
-    stand: S,
+    stand: "2026-12-08", // E-553: „mit/ab Vertragsschluss“
     kennung: "FG · 03",
     auge: "Leistung · US-Geschäftskonto",
     h1: "Das US-Geschäftskonto.",
@@ -376,7 +376,7 @@ export const LEISTUNGEN: GlobalSeite[] = [
       titel: "Finanzierung und Firmenkreditkarten USA — FIAON Global",
       beschreibung: "Finanzierung Ihrer US-Gesellschaft: vollständig vorbereitete Anträge und Begleitung auf dem Weg zur Finanzierung. Firmenkreditkarten auf Wunsch.",
     },
-    stand: S,
+    stand: "2026-12-08", // E-553: „mit/ab Vertragsschluss“
     kennung: "FG · 04",
     auge: "Leistung · Finanzierung und Firmenkreditkarten",
     h1: "Finanzierung und Firmenkreditkarten.",
@@ -477,7 +477,7 @@ export const LEISTUNGEN: GlobalSeite[] = [
       titel: "Form 5472 und US-Pflichten der LLC — FIAON Global",
       beschreibung: "Form 5472 mit Form 1120, Jahresmeldung, Registered Agent: Wir führen den Pflichtenkalender Ihrer US-Gesellschaft und erinnern Sie rechtzeitig.",
     },
-    stand: S,
+    stand: "2026-12-08", // E-553: „mit/ab Vertragsschluss“
     kennung: "FG · 05",
     auge: "Leistung · US-Pflichten",
     h1: "Ihre US-Pflichten.",

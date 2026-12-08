@@ -226,14 +226,21 @@ const S = await import("../server/lib/fiaon-global-verkauf");
 
 // ── 7b PROBEBETRIEB: DIE WEICHE IN verkaufStarten (Werkbank statt Datenbank und Mail) ─────────────────────────────────
 {
-  type Ruf = { was: "angebot" | "anfrage" | "zaehlen"; weg?: string; grundAus?: string | null; leitung?: boolean };
+  type Ruf = { was: "angebot" | "anfrage" | "zaehlen" | "vorhanden"; weg?: string; grundAus?: string | null; leitung?: boolean };
   const einst = (extra: Record<string, unknown> = {}) => S.verkaufEinstellungAus(JSON.stringify({ an: true, buerginRegister: "L00000000000", ...extra }), "2026-11-12");
   let lauf = 0;
-  async function starten(est: ReturnType<typeof einst>, o: { leitung?: boolean; usd?: number; land?: string; sprache?: string; heute?: number } = {}) {
+  // E-553 (Gegenprüfung): `vorhanden` = was die Suche nach Bestehendem zu dieser Adresse liefert (null = nichts; sonst ihre Antwort).
+  async function starten(est: ReturnType<typeof einst>, o: { leitung?: boolean; usd?: number; land?: string; sprache?: string; heute?: number; vorhanden?: "mail" | "persoenlich" } = {}) {
     const rufe: Ruf[] = [];
     const werk: import("../server/lib/fiaon-global-verkauf").VerkaufWerk = {
       einstellung: () => est,
       heuteAngelegt: async () => { rufe.push({ was: "zaehlen" }); return o.heute ?? 0; },
+      vorhanden: async () => {
+        rufe.push({ was: "vorhanden" });
+        if (o.vorhanden === "mail") return { status: 200, body: { ok: true, art: "mail", titel: "Link per Mail" } };
+        if (o.vorhanden === "persoenlich") return { status: 200, body: { ok: true, art: "anfrage", weg: "abschluss", aus: true, grund: "angenommener Auftrag" } };
+        return null;
+      },
       angebot: async (_e, _est, k) => { rufe.push({ was: "angebot", leitung: k.leitung }); return { status: 200, body: { ok: true, art: "angebot", url: "/business/angebot/muster" } }; },
       anfrage: async (_e, weg, _est, k, grundAus) => { rufe.push({ was: "anfrage", weg, grundAus, leitung: k.leitung }); return { status: 200, body: { ok: true, art: "anfrage", weg, danke: "persönlicher Weg", messRef: "global-anfrage-0" } }; },
     };
@@ -248,32 +255,32 @@ const S = await import("../server/lib/fiaon-global-verkauf");
 
   { // Besucher im Probebetrieb → Anfrage über den persönlichen Weg, mit dem Schlusstext des Notschalters; Justin liest den Grund.
     const { antwort, rufe } = await starten(probe);
-    gleich(rufe, [{ was: "anfrage", weg: "abschluss", grundAus: S.VERKAUF_GRUND_PROBE }], "Probebetrieb, Besucher: es entsteht eine Anfrage — kein Angebot, kein Blick in die Datenbank");
+    gleich(rufe, [{ was: "vorhanden" }, { was: "anfrage", weg: "abschluss", grundAus: S.VERKAUF_GRUND_PROBE }], "Probebetrieb, Besucher: nach der Suche nach Bestehendem eine Anfrage — kein Angebot, kein Blick auf die Tagesgrenze");
     gleich([antwort.status, antwort.body.ok, antwort.body.art, antwort.body.aus, antwort.body.danke, antwort.body.titel], [200, true, "anfrage", true, K.fehler.aus, K.persoenlich.titel], "Probebetrieb, Besucher: derselbe freundliche Schluss wie beim Notschalter");
     ok(!/probe|leitung|freigegeben|chef/i.test(JSON.stringify(antwort.body)), "Probebetrieb, Besucher: die Antwort verrät nichts vom Probebetrieb");
   }
   { // derselbe Besucher mit leitung: false ausdrücklich
     const { rufe } = await starten(probe, { leitung: false });
-    gleich(rufe.map((r) => r.was), ["anfrage"], "Probebetrieb, leitung = false: Anfrage");
+    gleich(rufe.map((r) => r.was), ["vorhanden", "anfrage"], "Probebetrieb, leitung = false: Anfrage");
   }
   { // Leitung im Probebetrieb → Angebot
     const { antwort, rufe } = await starten(probe, { leitung: true });
-    gleich(rufe, [{ was: "zaehlen" }, { was: "angebot", leitung: true }], "Probebetrieb, Leitung: das Angebot entsteht (nach dem Blick auf die Tagesgrenze)");
+    gleich(rufe, [{ was: "vorhanden" }, { was: "zaehlen" }, { was: "angebot", leitung: true }], "Probebetrieb, Leitung: das Angebot entsteht (nach der Suche und dem Blick auf die Tagesgrenze)");
     gleich([antwort.body.art, antwort.body.aus], ["angebot", undefined], "Probebetrieb, Leitung: Antwort ist das Angebot");
   }
   { // ohne den Schlüssel: alles wie bisher
     const ohne = einst();
     const besucher = await starten(ohne);
-    gleich(besucher.rufe.map((r) => r.was), ["zaehlen", "angebot"], "ohne „nurLeitung“, Besucher: Angebot wie bisher");
+    gleich(besucher.rufe.map((r) => r.was), ["vorhanden", "zaehlen", "angebot"], "ohne „nurLeitung“, Besucher: Angebot wie bisher");
     const leitung = await starten(ohne, { leitung: true });
-    gleich(leitung.rufe.map((r) => r.was), ["zaehlen", "angebot"], "ohne „nurLeitung“, Leitung: Angebot wie bisher");
+    gleich(leitung.rufe.map((r) => r.was), ["vorhanden", "zaehlen", "angebot"], "ohne „nurLeitung“, Leitung: Angebot wie bisher");
     const falsch = await starten(einst({ nurLeitung: "ja" }));
-    gleich(falsch.rufe.map((r) => r.was), ["zaehlen", "angebot"], "„nurLeitung“: \"ja\" ist kein Probebetrieb");
+    gleich(falsch.rufe.map((r) => r.was), ["vorhanden", "zaehlen", "angebot"], "„nurLeitung“: \"ja\" ist kein Probebetrieb");
   }
   { // Notschalter geht vor — auch für die Leitung
     const aus = S.verkaufEinstellungAus(JSON.stringify({ an: false, buerginRegister: "L00000000000", nurLeitung: true }), "2026-11-12");
     const { antwort, rufe } = await starten(aus, { leitung: true });
-    gleich(rufe, [{ was: "anfrage", weg: "abschluss", grundAus: "Schalter aus", leitung: true }], "Notschalter im Probebetrieb: auch die Leitung schickt eine Anfrage");
+    gleich(rufe, [{ was: "vorhanden" }, { was: "anfrage", weg: "abschluss", grundAus: "Schalter aus", leitung: true }], "Notschalter im Probebetrieb: auch die Leitung schickt eine Anfrage");
     gleich([antwort.body.aus, antwort.body.danke], [true, K.fehler.aus], "Notschalter: Schlusstext");
   }
   { // die persönlichen Wege bleiben, was sie sind (kein „aus“, kein Grund)
@@ -285,9 +292,22 @@ const S = await import("../server/lib/fiaon-global-verkauf");
   }
   { // Tagesgrenze und Deckel gelten weiter (für die Leitung im Probebetrieb und für alle ohne ihn)
     const voll = await starten(probe, { leitung: true, heute: 25 });
-    gleich(voll.rufe, [{ was: "zaehlen" }, { was: "anfrage", weg: "abschluss", grundAus: "Tagesgrenze 25 erreicht", leitung: true }], "Tagesgrenze erreicht: Anfrage");
+    gleich(voll.rufe, [{ was: "vorhanden" }, { was: "zaehlen" }, { was: "anfrage", weg: "abschluss", grundAus: "Tagesgrenze 25 erreicht", leitung: true }], "Tagesgrenze erreicht: Anfrage");
     const deckel = await starten(einst({ selbstMaxUsd: 250_000 }), { usd: 500_000 });
-    gleich(deckel.rufe, [{ was: "anfrage", weg: "abschluss", grundAus: "Rahmen über dem Deckel des Selbstabschlusses" }], "Rahmen über dem Deckel: Anfrage, ohne Blick in die Datenbank");
+    gleich(deckel.rufe, [{ was: "vorhanden" }, { was: "anfrage", weg: "abschluss", grundAus: "Rahmen über dem Deckel des Selbstabschlusses" }], "Rahmen über dem Deckel: Anfrage, ohne Blick auf die Tagesgrenze");
+  }
+  { // E-553 (Gegenprüfung): Bestehendes zu dieser Adresse geht vor Grenze, Deckel, Probebetrieb und Notschalter — keine neue Anfrage.
+    const ohne = einst();
+    const grenze = await starten(ohne, { heute: 25, vorhanden: "mail" });
+    gleich([grenze.rufe.map((r) => r.was), grenze.antwort.body.art], [["vorhanden"], "mail"], "E-553 Grenze erreicht + offenes Angebot/eingereichter Auftrag: Link bzw. Hinweis per Mail, keine neue Anfrage");
+    const deckel = await starten(einst({ selbstMaxUsd: 250_000 }), { usd: 500_000, vorhanden: "mail" });
+    gleich(deckel.rufe.map((r) => r.was), ["vorhanden"], "E-553 über dem Deckel + bestehender Auftrag: keine neue Anfrage mit „Deckel“ als Grund");
+    const probeBesuch = await starten(probe, { vorhanden: "persoenlich" });
+    gleich([probeBesuch.rufe.map((r) => r.was), probeBesuch.antwort.body.grund], [["vorhanden"], "angenommener Auftrag"], "E-553 Probebetrieb + angenommener/abgelehnter Auftrag: der Grund aus der Suche, nicht „Probebetrieb“");
+    const aus = await starten(S.verkaufEinstellungAus(JSON.stringify({ an: false, buerginRegister: "L00000000000" }), "2026-11-12"), { vorhanden: "mail" });
+    gleich(aus.rufe.map((r) => r.was), ["vorhanden"], "E-553 Notschalter + offenes Angebot: der Link zum bestehenden Angebot statt einer neuen Anfrage");
+    const miami = await starten(ohne, { usd: 1_000_000, vorhanden: "mail" });
+    gleich(miami.rufe.map((r) => r.was), ["anfrage"], "E-553 persönliche Wege (1 Mio.) suchen nicht — dort entsteht ohnehin kein Angebot");
   }
   { // englisch: derselbe Weg, englischer Schluss
     const { antwort } = await starten(probe, { sprache: "en" });
@@ -395,8 +415,9 @@ const meldung = e0.ok ? (["abschluss", "miami", "bestand", "vorhaben", "ohne_kap
   }
   for (const sp of ["de", "en"] as const) {
     const K = V.VERKAUF_TEXTE[sp].konfig;
-    ok(K.leadB.includes(sp === "de" ? "Mit unserer Auftragsbestätigung kommt Ihr Vertrag zustande." : "Your agreement is concluded when we confirm your instruction."), `E-553 Honorarrechner (${sp}): leadB sagt, wann der Vertrag zustande kommt`);
-    ok(!NIE.test(K.leadB) && !/Vorher zahlen Sie nichts|You pay nothing/.test(K.leadB), `E-553 Honorarrechner (${sp}): leadB ohne „angenommen“ und ohne „vorher zahlen Sie nichts“ neben „mit Ihrem Auftrag“ in leadA`);
+    ok(K.leadB.includes(sp === "de" ? KERN : KERN_EN), `E-553 Honorarrechner (${sp}): leadB sagt, wann der Vertrag zustande kommt — mit „vorher zahlen Sie nichts“`);
+    // Gegenprüfung: „vorher zahlen Sie nichts“ nur, weil leadA den ersten Betrag nicht mehr „mit Ihrem Auftrag“ nennt (sondern „mit Vertragsschluss“).
+    ok(!NIE.test(K.leadB) && !/mit Ihrem Auftrag|ab Ihrem Auftrag/i.test(K.leadA) && (sp === "en" || K.leadA.includes("mit Vertragsschluss")), `E-553 Honorarrechner (${sp}): leadB ohne „angenommen“, leadA ohne „mit Ihrem Auftrag“ daneben`);
     ok(!/unterzeichnen können Sie online|you may sign online/.test(K.leadB) && /unterzeichnen können Sie online|you may sign online/.test(K.persoenlich.leadB), `E-553 Honorarrechner (${sp}): nur der Selbstabschluss-Satz geändert, der persönliche Weg unverändert`);
   }
   // Meldung an Justin: mit Prüfvorbehalt sagt sie, dass der Kunde nach der Unterschrift auf die Annahme wartet — Frist und Klickweg.
@@ -409,9 +430,46 @@ const meldung = e0.ok ? (["abschluss", "miami", "bestand", "vorhaben", "ohne_kap
     const probe = S.verkaufMeldungTexte(e0.eingabe, "abschluss", KURS, { ...a, pruef: true }, "HINWEIS: aus einem Chefbüro-Browser abgeschickt — vermutlich ein Probelauf.");
     ok(probe.text.includes("vermutlich ein Probelauf") && /wartet auf deine Annahme/.test(probe.text), "E-553 Meldung an Justin: der Probelauf-Hinweis bleibt");
     const ohne = S.verkaufMeldungTexte(e0.eingabe, "abschluss", KURS, { ...a, pruef: false });
-    ok(!/PRÜFVORBEHALT|\(Prüfvorbehalt\)/.test(ohne.text + ohne.titel) && /Mit dem Auftrag/.test(ohne.text), "E-553 Meldung an Justin ohne Prüfvorbehalt: ohne den Absatz");
+    // Gegenprüfung: vorher nur „PRÜFVORBEHALT“ in Großbuchstaben gesucht — die Weg-Zeile „… gilt erst mit deiner Annahme“ rutschte durch.
+    ok(!/Prüfvorbehalt|deiner Annahme/i.test(ohne.text + ohne.titel) && /Mit dem Auftrag/.test(ohne.text) && ohne.text.includes("Selbstabschluss — das Angebot ist angelegt, die Unterschrift ist frei."), "E-553 Meldung an Justin ohne Prüfvorbehalt: kein Wort vom Prüfvorbehalt, die alte Weg-Zeile");
+    ok(mit.text.includes(`binnen ${KC.KAPITAL_C_BINDUNG_TAGE} Tagen ab der Unterschrift`) && mit.text.includes("„Kapital-Auftrag … prüfen“"), "E-553 Meldung an Justin: die sieben Tage laufen ab der Unterschrift, das Datum steht in der Prüf-Aufgabe");
+    gleich([V.verkaufMeldungZeilen(e0.eingabe, "abschluss", KURS)[0], V.verkaufMeldungZeilen(e0.eingabe, "abschluss", KURS, true)[0]], ["Selbstabschluss — das Angebot ist angelegt, die Unterschrift ist frei.", "Selbstabschluss mit Prüfvorbehalt — das Angebot ist angelegt, die Unterschrift ist frei; der Vertrag gilt erst mit deiner Annahme."], "E-553 Weg-Zeile: mit Schalter der Prüfvorbehalt, ohne der Satz von vorher");
     const anfrage = S.verkaufMeldungTexte(e0.eingabe, "abschluss", KURS, null, S.VERKAUF_GRUND_PROBE);
     ok(anfrage.text.includes("Selbstabschluss war nicht möglich") && !anfrage.text.includes("das Angebot ist angelegt") && !/wartet auf deine Annahme/.test(anfrage.text), "E-553 Meldung an Justin (Anfrage statt Angebot): der Grund ersetzt die Zeile „Angebot angelegt“");
+  }
+  // ── 8c E-553 (Gegenprüfung): öffentliche Sätze, Suche nach Bestehendem, Aufgabe an Justin, Stundenlauf ──
+  {
+    const fs8 = await import("fs"); const pf8 = await import("path");
+    const q8 = (d: string) => fs8.readFileSync(pf8.resolve(import.meta.dirname, "..", d), "utf8");
+    const ohneK = (t: string) => t.replace(/\/\*[\s\S]*?\*\//g, " ").split("\n").filter((z) => !/^\s*\/\//.test(z)).map((z) => z.replace(/\s\/\/\s.*$/, "")).join("\n");
+    // Solange der Honorarrechner jedes Angebot mit Prüfvorbehalt anlegt, kommt der Vertrag erst mit der Auftragsbestätigung zustande
+    // (Ziffer 4 Absatz 5, Ziffer 6, Ziffer 9 Absatz 1 der Prüf-Fassung). Kein öffentlicher Global-Text nennt dann „mit/ab Ihrem Auftrag“
+    // als Zeitpunkt für Honorar oder Garantiefrist (§ 5 Abs. 2 Nr. 7 UWG) — es heißt „mit/ab Vertragsschluss“ (Leitfaden, Nachtrag 08.12.2026).
+    const oeffentlich = [
+      "shared/fiaon-global-saetze.ts", "shared/fiaon-global-verkauf.ts", "client/src/i18n/global.ts", "client/src/components/site/GlobalNav.tsx",
+      "client/src/i18n/plattform-konzept.ts", "client/src/i18n/preise.ts", "client/src/pages/fiaon-home.tsx", "shared/fiaon-serioes-seite.ts",
+      "shared/fiaon-seo-seiten.ts", "shared/fiaon-seo-fragen.ts", "server/lib/fiaon-seiten-seo.ts", "server/lib/fiaon-llms.ts",
+      ...fs8.readdirSync(pf8.resolve(import.meta.dirname, "../shared/fiaon-global-seiten"), { recursive: true }).map(String).filter((f) => f.endsWith(".ts")).map((f) => `shared/fiaon-global-seiten/${f}`),
+    ];
+    if (V.verkaufAngebotParameter(V.VERKAUF_RAHMEN.startUsd, est).pruefVorbehalt === true) {
+      const fund = oeffentlich.flatMap((d) => ohneK(q8(d)).split("\n").filter((z) => /\b(mit|ab) Ihrem Auftrag\b/i.test(z)).map((z) => `${d}: ${z.trim().slice(0, 90)}`));
+      if (fund.length) console.log(fund.join("\n"));
+      gleich(fund.length, 0, `E-553 Prüfvorbehalt an: kein öffentlicher Global-Text nennt „mit/ab Ihrem Auftrag“ als Zeitpunkt (${oeffentlich.length} Dateien)`);
+      const S7 = (await import("../shared/fiaon-global-saetze")) as any;
+      ok(JSON.stringify(S7).includes("binnen acht Wochen ab Vertragsschluss"), "E-553 Geld-zurück-Frist: „binnen acht Wochen ab Vertragsschluss“ (stimmt für beide Vertragsfassungen)");
+    }
+    gleich(V.VERKAUF_TEXTE.de.vertrag.punkte.find((x) => x.nr === "6")?.text.startsWith("Das Honorar mit Vertragsschluss"), true, "E-553 Überblick Ziffer 6: „mit Vertragsschluss“ — kein Widerspruch mehr zu Ziffer 9 auf derselben Seite");
+    const srv = ohneK(q8("server/lib/fiaon-global-verkauf.ts"));
+    const vorh = srv.slice(srv.indexOf("async function verkaufVorhanden"), srv.indexOf("async function verkaufAngebot("));
+    ok(/status = 'eingereicht'/.test(vorh) && /status = 'offen'/.test(vorh) && /status = 'angenommen'/.test(vorh) && /fiaon_global_auftraege/.test(vorh) && /status = 'zurueckgezogen'/.test(vorh), "E-553 Suche nach Bestehendem: kennt eingereicht, offen, angenommen, Global-Akte und abgelehnt/verfallen");
+    ok(!/status = 'angenommen'|status = 'zurueckgezogen'|status = 'eingereicht'/.test(srv.slice(srv.indexOf("async function verkaufAngebot("), srv.indexOf("function alsObjekt"))), "E-553 verkaufAngebot legt nur noch an — die Suche läuft vorher (verkaufVorhanden)");
+    const start = srv.slice(srv.indexOf("export async function verkaufStarten"), srv.indexOf("async function verkaufVorhanden"));
+    ok(start.indexOf("werk.vorhanden(") > 0 && start.indexOf("werk.vorhanden(") < start.indexOf("verkaufSperrGrund(") && start.indexOf("werk.vorhanden(") < start.indexOf("werk.heuteAngelegt("), "E-553 verkaufStarten: die Suche nach Bestehendem läuft vor Sperrgrund, Deckel und Tagesgrenze");
+    const melden = srv.slice(srv.indexOf("async function verkaufMelden"));
+    ok(/if \(angebot && !angebot\.pruef\)/.test(melden) && melden.indexOf("if (angebot && !angebot.pruef)") < melden.indexOf("verkauf-neu"), "E-553 Meldung mit Prüfvorbehalt: nur die Mail, keine Aufgabe „verkauf-neu“ (handeln erst bei „Kapital-Auftrag … prüfen“)");
+    const lauf = ohneK(q8("server/lib/fiaon-global-angebot-kapital-c.ts"));
+    const pl = lauf.slice(lauf.indexOf("export async function kapitalCPruefLauf"), lauf.indexOf("for (const r of zeilen)", lauf.indexOf("export async function kapitalCPruefLauf")));
+    ok(/'pruefung'->>'bindungBis'\) NULLS FIRST, id/.test(pl) && /LIMIT 50/.test(pl), "E-553 Stundenlauf: die 50 dringendsten eingereichten zuerst (Ende der Bindung), nicht die kleinsten ids");
   }
 }
 
@@ -659,7 +717,7 @@ const musterDaten = (() => {
     const [was, kostet, selbst, ausbleibt] = T.blick.punkte.map((x) => x.antwort);
     // E-542 (01.12.2026): selbstbewusst und wahr — die Wahl des Klienten und unser Tun statt „X entscheidet“; die Erstattung
     // bleibt öffentlich, aber nur mit ihrer Grenze (Konten und Karten).
-    ok(sp === "de" ? /Bundesstaat/.test(was) && /gründen/.test(was) && /Reisepass/.test(selbst) && /stellen Sie selbst/.test(selbst) && /acht Wochen ab Ihrem Auftrag/.test(ausbleibt) && /Ziffer 4/.test(ausbleibt) && /Konten und Karten/.test(ausbleibt)
+    ok(sp === "de" ? /Bundesstaat/.test(was) && /gründen/.test(was) && /Reisepass/.test(selbst) && /stellen Sie selbst/.test(selbst) && /acht Wochen ab Vertragsschluss/.test(ausbleibt) && /Ziffer 4/.test(ausbleibt) && /Konten und Karten/.test(ausbleibt)
       : /choose the state/.test(was) && /form your US company/.test(was) && /passport/.test(selbst) && /yourself/.test(selbst) && /eight weeks of your engagement/.test(ausbleibt) && /clause 4/.test(ausbleibt) && /accounts and cards/.test(ausbleibt),
       `30-Sekunden-Probe (${sp}): was geschieht (Wahl des Bundesstaats, Gründung) · was ich selbst tue · Erstattung (Frist mit Beginn, Ziffer 4, Grenze Konten/Karten)`);
     ok(!/entscheidet|Entscheidung des|rests? with|decides|lender’s decision/.test([was, selbst, ausbleibt].join(" ")), `30-Sekunden-Probe (${sp}): kein Satz, dass ein Dritter entscheidet`);
@@ -677,7 +735,7 @@ const musterDaten = (() => {
     ok(W.fragen[2].a.startsWith(SZ.satz("S9", sp)) && (sp === "de" ? /Wir bereiten jeden Antrag vollständig vor/ : /We prepare every application in full/).test(W.fragen[2].a) && /persönlichen Angebot|personal proposal/.test(W.fragen[2].a)
       && !/^(Nein|No)\b/.test(W.fragen[2].a) && !/entscheidet|rests? with|decides/.test(W.fragen[2].a),
       `Frage „Wie begleitet FIAON die Finanzierung?“ (${sp}): S9, vollständig vorbereitete Anträge, Verweis auf das Angebot — kein „Nein“, kein „X entscheidet“`);
-    ok((sp === "de" ? /acht Wochen ab Ihrem Auftrag/ : /eight weeks of your engagement/).test(W.fragen[3].a) && (sp === "de" ? /Ziffer 4/ : /clause 4/).test(W.fragen[3].a), `Frage „wenn die Finanzierung ausbleibt“ (${sp}): Frist mit Beginn und Ziffer 4`);
+    ok((sp === "de" ? /acht Wochen ab Vertragsschluss/ : /eight weeks of your engagement/).test(W.fragen[3].a) && (sp === "de" ? /Ziffer 4/ : /clause 4/).test(W.fragen[3].a), `Frage „wenn die Finanzierung ausbleibt“ (${sp}): Frist mit Beginn und Ziffer 4`);
     ok(!W.fragen.some((x) => /Werktag|business day|rund zwei Wochen|around two weeks/.test(x.a)), `Fragen (${sp}): keine Dauer auf der Startseite`);
 
     // 11.8 Kopf für Suchmaschinen und Schluss-Satz: eine Fassung an zwei Stellen.

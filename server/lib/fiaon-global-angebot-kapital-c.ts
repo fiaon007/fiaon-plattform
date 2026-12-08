@@ -2259,7 +2259,11 @@ export async function kapitalCPruefLauf(jetzt: Date = new Date()): Promise<{ ein
   const heute = berlinToday(jetzt); const minuten = kapitalCBerlinMinuten(jetzt);
   const aus = { eingereicht: 0, nachgeholt: 0, zustellung: 0, erinnert: 0, verfallen: 0, zuSpaet: 0, verfallNachgeholt: 0 };
   const zeilen = (await sqlPool`
-    SELECT id FROM fiaon_global_angebote WHERE status = 'eingereicht' AND fassung LIKE 'IA-KAPITAL-%-C' ORDER BY id LIMIT 50`) as any[];
+    SELECT id FROM fiaon_global_angebote WHERE status = 'eingereicht' AND fassung LIKE 'IA-KAPITAL-%-C'
+     ORDER BY ((CASE WHEN jsonb_typeof(schalter) = 'string' THEN (schalter #>> '{}')::jsonb ELSE schalter END)->'pruefung'->>'bindungBis') NULLS FIRST, id
+     LIMIT 50`) as any[];
+  // E-553 (Gegenprüfung): nach Dringlichkeit (Ende der Bindung zuerst, ohne Marke ganz vorn) — vorher nach id, dann blieben bei mehr als
+  // 50 eingereichten die jüngeren ohne Erinnerung und ohne Verfall, bis vorne Plätze frei wurden.
   for (const r of zeilen) {
     const z = await angebotLesen({ id: Number(r.id) });
     if (!z || !istKapitalCFassung(z.fassung) || String(z.status) !== "eingereicht") continue;

@@ -31,8 +31,8 @@ const S = "2026-12-02";
 const B = SAETZE_BETRAEGE.de;
 
 // ── „Auf einen Blick“: die Zeilen, die auf mehreren Seiten gleich lauten ──────────────────────────────────────────
-/** Honorar in drei Zeilen — immer zusammen: mit Ihrem Auftrag · mit der Eintragung · ab dem zweiten Jahr (Leitfaden 1.3, 5.6). */
-const Z_HONORAR: [string, string] = ["Honorar", `${B.honorarAuftrag} mit Ihrem Auftrag. Mit der Eintragung das Erfolgshonorar nach Ihrem Kapitalrahmen, mindestens ${B.erfolgMin}. Ab dem zweiten Jahr auf Wunsch ${B.jahresbetreuung} im Jahr.`];
+/** Honorar in drei Zeilen — immer zusammen: mit Vertragsschluss · mit der Eintragung · ab dem zweiten Jahr (Leitfaden 1.3, 5.6). */
+const Z_HONORAR: [string, string] = ["Honorar", `${B.honorarAuftrag} mit Vertragsschluss. Mit der Eintragung das Erfolgshonorar nach Ihrem Kapitalrahmen, mindestens ${B.erfolgMin}. Ab dem zweiten Jahr auf Wunsch ${B.jahresbetreuung} im Jahr.`];
 const Z_UEBERNEHMEN: [string, string] = ["Wir übernehmen", "Gründung, Unterlagen, Anträge für EIN und ITIN; vorbereitete Anträge für Konten, auf Wunsch Kreditkarten und Finanzierung"];
 const Z_SELBST: [string, string] = ["Sie selbst", "Namen wählen, Reisepass hochladen, unterzeichnen; die Anträge bei den Instituten selbst stellen"];
 const Z_ENTSCHEIDET: [string, string] = ["Ihre Wahl", "Bundesstaat, Name und Kapitalrahmen"];
@@ -72,7 +72,7 @@ export const ZIELGRUPPEN: GlobalSeite[] = [
       titel: "Tochtergesellschaft in den USA gründen — FIAON Global",
       beschreibung: "Tochtergesellschaft in den USA: wann sie passt, LLC oder Corporation, Meldepflichten zu Hause. Gründung und Steuernummern in einem Mandat.",
     },
-    stand: S,
+    stand: "2026-12-08", // E-553: „mit/ab Vertragsschluss“
     kennung: "FG · 11",
     auge: "Für wen · Mittelstand",
     h1: "Tochtergesellschaft in den USA.",
@@ -149,7 +149,7 @@ export const ZIELGRUPPEN: GlobalSeite[] = [
       titel: "US-Gesellschaft gründen für Onlinehändler — FIAON Global",
       beschreibung: "US-Firma für Onlinehändler und Marken: wozu EIN und US-Adresse dienen, was Sales Tax verlangt. Gründung und Steuernummern in einem Mandat.",
     },
-    stand: S,
+    stand: "2026-12-08", // E-553: „mit/ab Vertragsschluss“
     kennung: "FG · 12",
     auge: "Für wen · Onlinehandel",
     h1: "US-Gesellschaft für Onlinehändler.",
@@ -218,7 +218,7 @@ export const ZIELGRUPPEN: GlobalSeite[] = [
       titel: "US-Gesellschaft für Agenturen und Software — FIAON Global",
       beschreibung: "US-Firma für Agenturen, Software und Dienstleister mit US-Kunden: Steuernummer, Steuerformular, Rechtsform. Gründung in einem Mandat.",
     },
-    stand: S,
+    stand: "2026-12-08", // E-553: „mit/ab Vertragsschluss“
     kennung: "FG · 13",
     auge: "Für wen · Agenturen und Software",
     h1: "US-Gesellschaft für Agenturen und Software.",
@@ -280,7 +280,7 @@ export const ZIELGRUPPEN: GlobalSeite[] = [
       titel: "US-Gesellschaft für Bau und Immobilien — FIAON Global",
       beschreibung: "Projekte und Objekte in den USA in einer eigenen Gesellschaft: Gründung, Steuernummern und vollständig vorbereitete Anträge.",
     },
-    stand: S,
+    stand: "2026-12-08", // E-553: „mit/ab Vertragsschluss“
     kennung: "FG · 14",
     auge: "Für wen · Bau und Immobilien",
     h1: "US-Gesellschaft für Bau und Immobilien.",
@@ -342,7 +342,7 @@ export const ZIELGRUPPEN: GlobalSeite[] = [
       titel: "US-Gesellschaft gründen aus Deutschland — FIAON Global",
       beschreibung: "US-Firma aus Deutschland gründen: Ort der Geschäftsleitung, Meldung nach § 138 AO, Typenvergleich — mit Quellen. Gründung in einem Mandat.",
     },
-    stand: S,
+    stand: "2026-12-08", // E-553: „mit/ab Vertragsschluss“
     kennung: "FG · 15",
     auge: "Für wen · Aus Deutschland",
     h1: "US-Gesellschaft aus Deutschland.",
@@ -421,7 +421,7 @@ export const ZIELGRUPPEN: GlobalSeite[] = [
       titel: "US-Gesellschaft gründen aus der Schweiz — FIAON Global",
       beschreibung: "US-Gesellschaft aus der Schweiz: tatsächliche Verwaltung, Steuerpflicht und Meldungen — Gründung und Steuernummern in einem Mandat.",
     },
-    stand: S,
+    stand: "2026-12-08", // E-553: „mit/ab Vertragsschluss“
     kennung: "FG · 16",
     auge: "Für wen · Aus der Schweiz",
     h1: "US-Gesellschaft aus der Schweiz.",

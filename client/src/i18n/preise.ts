@@ -48,7 +48,7 @@ const de = {
   // Fragen der Bonitätslinie), sondern zeigt den Weg zur Seite.
   globalTitel: "FIAON Global",
   globalText: "Für Unternehmen gibt es FIAON Global: Wir gründen Ihre US-Gesellschaft, holen jede Unterlage ein und bereiten Ihre Anträge vor — in einem Mandat, mit einem Ansprechpartner. Über Konto, Karte und Finanzierung entscheidet allein das jeweilige Institut.",
-  globalAb: (ab: string) => `${ab} mit Ihrem Auftrag`,
+  globalAb: (ab: string) => `${ab} mit Vertragsschluss`,
   globalGespraech: "Erst sprechen",
   gruende: {
     schufa: "Nur die Bonitätsauswertung: Ihre Bonität aus Sicht einer Bank – aus Ihren eigenen Kontoauszügen, mit Ampel, FIAON-Finanzwert und Plan für zwölf Monate. Einmalig, kein Abo.",
@@ -103,7 +103,7 @@ const de = {
   ],
   businessPille: "Unternehmen", businessH2a: "Für Unternehmen: ", businessH2b: "FIAON Global.",
   businessLead: "FIAON gründet Ihre US-Gesellschaft, bereitet Steuernummern und Dokumente vor und bereitet Ihre Anträge für Konten und auf Wunsch für Kreditkarten vor – mit einem Ansprechpartner für Sie. Ein Mandat, kein Abo. Über Konto, Karte und Finanzierung entscheidet allein das jeweilige Institut.",
-  globalEinmalig: "mit Ihrem Auftrag · kein Abo",
+  globalEinmalig: "mit Vertragsschluss · kein Abo",
   globalKosten: "Im ersten Jahr ist alles enthalten — Staatsgebühren, Registered Agent, Anwälte und US-Steuerberater (CPA) aus dem Partnernetz. Mit der Eintragung wird das Erfolgshonorar fällig; es richtet sich nach Ihrem Kapitalrahmen.",
   ehrlichTag: "Ehrlich gesagt", ehrlichTitel: "Wann Sie FIAON nicht brauchen",
   ehrlichA: "Ein einziger, klar erledigter Eintrag ohne Erledigt-Vermerk? Der ", ehrlichLink1: "Löschantrag-Generator", ehrlichB: " schreibt den Brief kostenlos. Nur wissen, was drinsteht? Die Datenkopie nach Art. 15 DSGVO ist kostenlos – der ", ehrlichLink2: "Generator", ehrlichC: " auch. FIAON lohnt sich, wenn mehrere Einträge, mehrere Länder, Fristen und Antworten zu verfolgen sind – oder wenn am Ende Konto und Karte stehen sollen.",

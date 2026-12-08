@@ -25,9 +25,9 @@ const B = SAETZE_BETRAEGE.de;
 const SCHRITTE = sechsSchritte("de").schritte;
 const KOPF = SCHRITTE_KOPF.de;
 /** Das Honorar in Kurzform (Leitfaden 1.3, Antwort „Was kostet es — und wann?“). */
-const HONORAR_KURZ = `${B.honorarAuftrag} mit Ihrem Auftrag. Mit der Eintragung Ihrer Gesellschaft das Erfolgshonorar nach Ihrem Kapitalrahmen, mindestens ${B.erfolgMin}. Ab dem zweiten Jahr auf Wunsch ${B.jahresbetreuung} im Jahr.`;
+const HONORAR_KURZ = `${B.honorarAuftrag} mit Vertragsschluss. Mit der Eintragung Ihrer Gesellschaft das Erfolgshonorar nach Ihrem Kapitalrahmen, mindestens ${B.erfolgMin}. Ab dem zweiten Jahr auf Wunsch ${B.jahresbetreuung} im Jahr.`;
 /** Dasselbe als eine Zeile für „Auf einen Blick“ — immer alle drei Teile. */
-const HONORAR_ZEILE = `${B.honorarAuftrag} mit Ihrem Auftrag · Erfolgshonorar mit der Eintragung, mindestens ${B.erfolgMin} · ab dem zweiten Jahr auf Wunsch ${B.jahresbetreuung} im Jahr`;
+const HONORAR_ZEILE = `${B.honorarAuftrag} mit Vertragsschluss · Erfolgshonorar mit der Eintragung, mindestens ${B.erfolgMin} · ab dem zweiten Jahr auf Wunsch ${B.jahresbetreuung} im Jahr`;
 /** Die Karte „Ein Mandat“ am Ende beider Seiten — Überschrift und Einleitung wie auf jeder Unterseite (ein-produkt.ts). */
 const KARTE = { h2: EIN_PRODUKT.de.karteH2, lead: EIN_PRODUKT.de.karteLead };
 /** Der Name der Kostenseite, wie er im Menü steht — für den Verweis in der Fußzeile der Tabelle. */
@@ -51,7 +51,7 @@ export const PREISE_UND_ABLAUF: GlobalSeite[] = [
       titel: "Ablauf einer US-Firmengründung — FIAON Global",
       beschreibung: "Der Ablauf einer US-Firmengründung in sechs Schritten: was wir tun, was Sie wählen und was Sie in jedem Schritt erhalten — mit den üblichen Zeiten.",
     },
-    stand: S,
+    stand: "2026-12-08", // E-553: „mit/ab Vertragsschluss“
     kennung: "FG · 08",
     auge: "Honorar und Ablauf · Ablauf",
     h1: "Ablauf der US-Firmengründung.",
@@ -132,7 +132,7 @@ export const PREISE_UND_ABLAUF: GlobalSeite[] = [
       titel: "US-Firma selbst gründen oder gründen lassen? — FIAON Global",
       beschreibung: "Selbst gründen, einen Gründungsdienst beauftragen oder FIAON Global: was jeweils enthalten ist, wer koordiniert und wer für Steuern und Meldungen sorgt.",
     },
-    stand: S,
+    stand: "2026-12-08", // E-553: „mit/ab Vertragsschluss“
     kennung: "FG · 10",
     auge: "Honorar und Ablauf · Vergleich",
     h1: "US-LLC selbst gründen oder gründen lassen.",

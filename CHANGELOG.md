@@ -5,6 +5,28 @@ Jede Änderung am System bekommt hier einen Eintrag im selben Commit:
 
 ---
 
+## 08.12.2026 — E-553 (Nachbesserung): „mit/ab Vertragsschluss“ statt „mit/ab Ihrem Auftrag“, Doppel-Angebote verhindert
+
+- **Anlass:** zwei Gegenprüfungen des Selbstabschlusses mit Prüfvorbehalt. Mit dem Prüfvorbehalt kommt der Vertrag erst mit unserer
+  Auftragsbestätigung zustande; Honorar und Geld-zurück-Frist laufen ab dann (Ziffer 4, 6 und 9 der Prüf-Fassung). Die Seiten sagten aber
+  „binnen acht Wochen ab Ihrem Auftrag“ und „mit Ihrem Auftrag zahlen Sie …“ — das hätte einen früheren Fristbeginn versprochen als der Vertrag.
+- **Texte (deutsch, alle öffentlichen Global-Seiten):** „ab Ihrem Auftrag“ → „ab Vertragsschluss“ (Geld-zurück-Garantie) und „mit Ihrem
+  Auftrag“ → „mit Vertragsschluss“ (erster Betrag). Das stimmt für beide Vertragsfassungen. Zuerst im Sprachleitfaden geändert (Nachtrag
+  08.12.), dann in den festen Sätzen, Seiten, Fragen (auch die erzeugte Fragen-Datei) und im Datenblock. Englisch bleibt („on engagement“).
+  Der Satz im Honorarrechner trägt jetzt auch „Vorher zahlen Sie nichts.“ / „You pay nothing before then.“ Die geänderten Seiten tragen den
+  Stand 08.12.2026. Angebotsseite und Vertrag sind unverändert (sie unterscheiden die Fassungen schon selbst).
+- **Doppel-Angebote:** Wer schon einen angenommenen Auftrag oder eine Global-Akte hat und den Honorarrechner noch einmal abschickt, bekommt
+  kein zweites Angebot mehr, sondern den persönlichen Weg; Justin liest den Grund. Die Suche nach Bestehendem (offenes Angebot, eingereichter,
+  angenommener, abgelehnter oder verfallener Auftrag, Akte) läuft jetzt VOR Notschalter, Probebetrieb, Deckel und Tagesgrenze.
+- **Meldung an Justin:** mit Prüfvorbehalt nur noch die Mail (keine Aufgabe „Neues Selbst-Angebot“, die nie erledigt würde — handeln muss er
+  erst bei „Kapital-Auftrag … prüfen“); die sieben Tage laufen „ab der Unterschrift“. Ohne Prüfvorbehalt wieder die alte Weg-Zeile.
+- **Stundenlauf:** prüft die 50 eingereichten Aufträge mit dem frühesten Ende der Bindung zuerst (vorher die kleinsten Nummern).
+- **Team:** Die Neuigkeit nennt, wer online abschließen kann (Wohnsitz Deutschland oder Schweiz, unter 1 Mio. US-$), dass Österreich
+  persönlich bleibt und die neuen Worte am Telefon; als „wichtig“ markiert.
+- **Wo:** `shared/fiaon-global-saetze.ts`, `shared/fiaon-global-verkauf.ts`, `shared/fiaon-global-seiten/*`, `client/src/i18n/global.ts`,
+  `server/lib/fiaon-global-verkauf.ts` (verkaufVorhanden), `server/lib/fiaon-global-angebot-kapital-c.ts` (kapitalCPruefLauf),
+  Prüfstand `scripts/pruef-verkaufsmotor.ts` (7b, 8b, neu 8c).
+
 ## 08.12.2026 — E-553: Der Honorarrechner schließt für alle selbst ab — jedes Angebot mit Prüfvorbehalt
 
 - **Anlass:** Justin (08.12.): „Ja, mit Prüfvorbehalt“. Bisher lief der Honorarrechner auf fiaon.com im Probebetrieb: Nur ein angemeldeter

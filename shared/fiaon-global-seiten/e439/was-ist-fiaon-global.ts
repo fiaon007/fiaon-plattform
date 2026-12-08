@@ -70,7 +70,7 @@ const HONORARE_DER_PARTNER = ROLLEN.split(/(?<=\.)\s+/)[1];
 /** Satz S8, in seinen drei Sätzen: keine Bank, keine Kanzlei · keine Kredite · Recht und Steuern bei Partnern. */
 const [, KEINE_KREDITE, RECHT_UND_STEUERN] = satz("S8").split(/(?<=\.)\s+/);
 /** Das Honorar in Kurzform (Leitfaden 1.3, Antwort „Was kostet es — und wann?“) — immer alle drei Teile. */
-const HONORAR = `${B.honorarAuftrag} mit Ihrem Auftrag. Mit der Eintragung Ihrer Gesellschaft das Erfolgshonorar nach Ihrem Kapitalrahmen, mindestens ${B.erfolgMin}. Ab dem zweiten Jahr auf Wunsch ${B.jahresbetreuung} im Jahr.`;
+const HONORAR = `${B.honorarAuftrag} mit Vertragsschluss. Mit der Eintragung Ihrer Gesellschaft das Erfolgshonorar nach Ihrem Kapitalrahmen, mindestens ${B.erfolgMin}. Ab dem zweiten Jahr auf Wunsch ${B.jahresbetreuung} im Jahr.`;
 /** Der Reisepass im ITIN-Antrag — der Weg, den die IRS zulässt, ohne einen Partner beim Namen oder Ort zu nennen. */
 const PASS_WEG = "Die IRS lässt zu, dass ein von ihr zugelassener Certifying Acceptance Agent Ihren Reisepass bestätigt; das Original müssen Sie dann nicht in die USA senden. Den Weg stimmen wir vor dem Antrag mit Ihnen ab.";
 /** Der Miami-Satz mit seinem Bezug (Leitfaden 5.8) — ausgeschrieben, weil er hier ohne die Spanne des Kapitalrahmens steht. */
@@ -99,7 +99,7 @@ export const SEITE: GlobalSeite = {
     titel: "Was ist FIAON Global? Unternehmensberatung — FIAON Global",
     beschreibung: "FIAON Global ist die Unternehmensberatung der FIAON LTD, London, für Ihre US-Gesellschaft: ein Mandat, klare Rollen, Honorar vorab — mit Quellen.",
   },
-  stand: STAND,
+  stand: "2026-12-08", // E-553: „mit/ab Vertragsschluss“
   erschienen: S,
   kennung: "FG · 53",
   auge: "FIAON Global · Wer wir sind",
@@ -221,7 +221,7 @@ export const SEITE: GlobalSeite = {
     },
     {
       typ: "text", id: "inklusive", h2: "Im ersten Jahr enthalten",
-      absaetze: ["Mit Ihrem Auftrag sind im ersten Jahr enthalten:"],
+      absaetze: ["Mit Vertragsschluss sind im ersten Jahr enthalten:"],
       punkte: [...P.enthalten],
       nach: `Nicht enthalten sind Gebühren und Zinsen der Herausgeber und Institute, die Kosten des Darlehens und Steuern. Auf Wunsch kommen hinzu: die Jahresbetreuung ab dem zweiten Jahr (${B.jahresbetreuung} im Jahr) und Fast-Track, der Vorrang in allen Schritten (${B.fastTrack}). Steuererklärungen in Ihrem Wohnsitzland bleiben bei Ihrem Steuerberater.`,
     },

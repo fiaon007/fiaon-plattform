@@ -365,7 +365,7 @@ const DE: VerkaufTexte = {
     beschreibung: "Unternehmensberatung für Ihre US-Gesellschaft: LLC-Gründung, EIN und ITIN, US-Büro, vorbereitete Anträge. Ihr Honorar sehen Sie vorab und vollständig.",
   },
   buehne: {
-    label: "Mit Ihrem Auftrag · im ersten Jahr enthalten: acht Bereiche",
+    label: "Mit Vertragsschluss · im ersten Jahr enthalten: acht Bereiche",
     honorarZeile: `Mit der Eintragung Ihrer Gesellschaft: Erfolgshonorar nach Ihrem Kapitalrahmen, mindestens ${B.de.erfolgMin}.`,
     // E-542: vorher „US-Gesellschaft gründen.“ / „In einem Mandat.“ mit der Augenzeile „FIAON Global · Unternehmensberatung ·
     // FIAON LTD, London“ (Firma und Registernummer stehen weiter in der Kachel „Ihr Vertrag“ und im Fuß).
@@ -398,9 +398,9 @@ const DE: VerkaufTexte = {
     titel: "Auf einen Blick",
     punkte: [
       { frage: "Was geschieht?", antwort: "Sie wählen den Bundesstaat. Wir gründen Ihre US-Gesellschaft, holen jede Unterlage ein und bereiten Ihre Anträge für Konten, auf Wunsch Kreditkarten und Finanzierung vor." },
-      { frage: "Was kostet es — und wann?", antwort: `${B.de.honorarAuftrag} mit Ihrem Auftrag. Mit der Eintragung Ihrer Gesellschaft das Erfolgshonorar nach Ihrem Kapitalrahmen, mindestens ${B.de.erfolgMin}. Ab dem zweiten Jahr auf Wunsch die Jahresbetreuung für ${B.de.jahresbetreuung} im Jahr. Alle Beträge sind Endpreise und stehen in Ihrem Angebot, bevor Sie unterzeichnen.` },
+      { frage: "Was kostet es — und wann?", antwort: `${B.de.honorarAuftrag} mit Vertragsschluss. Mit der Eintragung Ihrer Gesellschaft das Erfolgshonorar nach Ihrem Kapitalrahmen, mindestens ${B.de.erfolgMin}. Ab dem zweiten Jahr auf Wunsch die Jahresbetreuung für ${B.de.jahresbetreuung} im Jahr. Alle Beträge sind Endpreise und stehen in Ihrem Angebot, bevor Sie unterzeichnen.` },
       { frage: "Was tue ich selbst?", antwort: "Sie wählen Bundesstaat, Namen und Kapitalrahmen, laden Ihren Reisepass hoch und unterzeichnen die Unterlagen, die wir Ihnen unterschriftsreif vorlegen. Die Anträge bei Instituten stellen Sie selbst; wir bereiten sie vollständig vor." },
-      { frage: "Gibt es eine Erstattung?", antwort: "Ja, nach Ziffer 4 Ihres Vertrags: Kommt die Auszahlung Ihrer Finanzierung nicht binnen acht Wochen ab Ihrem Auftrag, erstatten wir Ihnen alles, was Sie an uns gezahlt haben. Wartezeiten bei Behörden und auf Ihre Unterlagen zählen nicht mit. Für Konten und Karten gilt das nicht." },
+      { frage: "Gibt es eine Erstattung?", antwort: "Ja, nach Ziffer 4 Ihres Vertrags: Kommt die Auszahlung Ihrer Finanzierung nicht binnen acht Wochen ab Vertragsschluss, erstatten wir Ihnen alles, was Sie an uns gezahlt haben. Wartezeiten bei Behörden und auf Ihre Unterlagen zählen nicht mit. Für Konten und Karten gilt das nicht." },
     ],
   },
   produkt: {
@@ -451,7 +451,7 @@ const DE: VerkaufTexte = {
         `Jahresbetreuung ab dem zweiten Jahr: ${B.de.jahresbetreuung} im Jahr; sie verlängert sich nicht von selbst`,
       ] },
     ],
-    preisLabel: "Mit Ihrem Auftrag",
+    preisLabel: "Mit Vertragsschluss",
     preisSatz: "Gründung mit aktiver Betreuung im ersten Jahr. Staatsgebühr und eine etwaige Umsatzsteuer sind enthalten.",
     preisFein: `Mit der Eintragung Ihrer Gesellschaft wird das Erfolgshonorar fällig; es richtet sich nach Ihrem Kapitalrahmen und beträgt mindestens ${B.de.erfolgMin}. Ab dem zweiten Jahr auf Wunsch: Jahresbetreuung für ${B.de.jahresbetreuung} im Jahr. Alle Beträge sind Endpreise.`,
     knopf: handlung("angebot", "de"),
@@ -470,9 +470,10 @@ const DE: VerkaufTexte = {
     auge: "Ihr Angebot",
     h2a: "Ihr Angebot",
     h2b: "für die US-Gesellschaft.",
-    leadA: "Sie wählen Ihre Schwerpunkte und Ihren Kapitalrahmen. Der Honorarrechner zeigt Ihr Honorar vollständig: mit Ihrem Auftrag, mit der Eintragung und ab dem zweiten Jahr.",
+    leadA: "Sie wählen Ihre Schwerpunkte und Ihren Kapitalrahmen. Der Honorarrechner zeigt Ihr Honorar vollständig: mit Vertragsschluss, mit der Eintragung und ab dem zweiten Jahr.",
     // E-553 (Prüfvorbehalt): vorher „Danach öffnet sich Ihr persönliches Angebot; unterzeichnen können Sie online.“
-    leadB: "Danach öffnet sich Ihr persönliches Angebot; Ihren Auftrag erteilen Sie online. Mit unserer Auftragsbestätigung kommt Ihr Vertrag zustande.",
+    // E-553 (Gegenprüfung): seit leadA „mit Vertragsschluss“ sagt, steht hier der ganze Kern — mit „Vorher zahlen Sie nichts.“
+    leadB: "Danach öffnet sich Ihr persönliches Angebot; Ihren Auftrag erteilen Sie online. Mit unserer Auftragsbestätigung kommt Ihr Vertrag zustande. Vorher zahlen Sie nichts.",
     schritt1: "Ihre Schwerpunkte",
     schritt1Sub: "Mehrere sind möglich.",
     schritt2: "Ihr Kapitalrahmen",
@@ -492,7 +493,7 @@ const DE: VerkaufTexte = {
     rahmenInstitut: `${satz("S9", "de")} ${satz("S1", "de")}`,
     blatt: {
       titel: "Ihre Honorarübersicht",
-      heute: "Mit Ihrem Auftrag",
+      heute: "Mit Vertragsschluss",
       heuteText: "Gründung mit aktiver Betreuung im ersten Jahr",
       eintragung: "Mit der Eintragung",
       eintragungText: "Erfolgshonorar nach Ihrem Kapitalrahmen",
@@ -608,7 +609,7 @@ const DE: VerkaufTexte = {
       `Ihr Kapitalrahmen: ${B.de.rahmen}. ${rahmenSatz("de")}`,
       "Ein Mandat, ein Vertrag, ein Ansprechpartner.",
     ],
-    preisLabel: "Mit Ihrem Auftrag",
+    preisLabel: "Mit Vertragsschluss",
     knopf: handlung("angebot", "de"),
     fein: `Endpreis; eine etwaige Umsatzsteuer ist enthalten. Mit der Eintragung: Erfolgshonorar nach Ihrem Kapitalrahmen, mindestens ${B.de.erfolgMin}. Ab dem zweiten Jahr auf Wunsch: Jahresbetreuung für ${B.de.jahresbetreuung} im Jahr.`,
     mitBetrag: true,
@@ -624,7 +625,7 @@ const DE: VerkaufTexte = {
         `Ihr Kapitalrahmen: ${B.de.rahmen}. ${rahmenSatz("de")}`,
         satz("S1", "de"),
       ],
-      preisLabel: "Mit Ihrem Auftrag",
+      preisLabel: "Mit Vertragsschluss",
       knopf: handlung("angebot", "de"),
       fein: `Endpreis; eine etwaige Umsatzsteuer ist enthalten. Mit der Eintragung: Erfolgshonorar nach Ihrem Kapitalrahmen, mindestens ${B.de.erfolgMin}. Ab dem zweiten Jahr auf Wunsch: Jahresbetreuung für ${B.de.jahresbetreuung} im Jahr.`,
       mitBetrag: true,
@@ -663,7 +664,7 @@ const DE: VerkaufTexte = {
       { nr: "2", titel: "Die US-Gesellschaft", text: "Die Gründung Ihrer Gesellschaft: Anmeldung beim Bundesstaat mit Staatsgebühr, Operating Agreement, Ihr US-Büro im ersten Jahr, die Anträge für die EIN und, nach unserem ITIN-Check, für die ITIN, der Pflichtenkalender und die ersten Meldungen." },
       { nr: "3", titel: "Konto und Karten", text: "Privates US-Konto, private US-Kreditkarten, Geschäftskonto und Firmenkreditkarte: Wir bereiten jeden Antrag vollständig vor. Sie stellen ihn selbst." },
       { nr: "4 und 5", titel: "Begleitung zur Finanzierung und Geld-zurück-Garantie", text: "Wir bereiten die Anträge für die Finanzierung in Ihrem Kapitalrahmen vor und begleiten Ihre Gesellschaft auf dem Weg zur Finanzierung. Der Vertrag nennt das Ziel der Begleitung, die Voraussetzungen der Geld-zurück-Garantie und alle weiteren Einzelheiten zur Finanzierung." },
-      { nr: "6", titel: "Vergütung und Fälligkeit", text: "Das Honorar mit Ihrem Auftrag, das Erfolgshonorar mit der Eintragung Ihrer Gesellschaft und die Jahresbetreuung ab dem zweiten Jahr. Alle Beträge sind Endpreise." },
+      { nr: "6", titel: "Vergütung und Fälligkeit", text: "Das Honorar mit Vertragsschluss, das Erfolgshonorar mit der Eintragung Ihrer Gesellschaft und die Jahresbetreuung ab dem zweiten Jahr. Alle Beträge sind Endpreise." },
       { nr: "7", titel: "Mitwirkung des Auftraggebers", text: "Was wir von Ihnen benötigen: Ihren Reisepass, wahre und vollständige Angaben und Ihre Unterschrift unter die Unterlagen, die wir Ihnen vorlegen." },
       { nr: "8", titel: "Pflichthinweise", text: "Was Sie vor dem Mandat wissen: Steuerpflicht im Wohnsitzland, jährliche Meldepflichten in den USA, die persönliche Haftung bei Firmenkreditkarten und unser Abgleich mit den Sanktionslisten." },
       // E-553: Das Angebot aus dem Honorarrechner trägt den Prüfvorbehalt — Ziffer 9 heißt dort „Zustandekommen, Laufzeit und Ende“.
@@ -797,7 +798,7 @@ const EN: VerkaufTexte = {
     h2b: "for a US company.",
     leadA: "Choose your priorities and your funding target. The fee calculator sets out your fees in full: on engagement, on registration and from the second year.",
     // E-553 (review before acceptance): previously “Your personal proposal then opens; you may sign online.”
-    leadB: "Your personal proposal then opens; you instruct us online. Your agreement is concluded when we confirm your instruction.",
+    leadB: "Your personal proposal then opens; you instruct us online. Your agreement is concluded when we confirm your instruction. You pay nothing before then.",
     schritt1: "Your priorities",
     schritt1Sub: "You may choose several.",
     schritt2: "Your funding target",
@@ -1031,11 +1032,13 @@ export function verkaufPfad(s: VerkaufSprache = "de", q?: { rahmen?: number }): 
  * Was Justin zu einem neuen Selbst-Angebot oder einer Anfrage aus dem Konfigurator liest (Mail und Aufgabe) — reine Funktion,
  * damit der Prüfstand den Wortlaut sieht. Kein Kundentext.
  */
-export function verkaufMeldungZeilen(e: VerkaufEingabe, weg: VerkaufWeg, kursUsdJeEur: number): string[] {
+export function verkaufMeldungZeilen(e: VerkaufEingabe, weg: VerkaufWeg, kursUsdJeEur: number, pruef = false): string[] {
   const p = verkaufPreis(Math.min(e.usd, VERKAUF_RAHMEN.maxUsd), kursUsdJeEur);
   const wegText: Record<VerkaufWeg, string> = {
-    // E-553: vorher „Selbstabschluss — das Angebot ist angelegt, die Unterschrift ist frei.“
-    abschluss: "Selbstabschluss mit Prüfvorbehalt — das Angebot ist angelegt, die Unterschrift ist frei; der Vertrag gilt erst mit deiner Annahme.",
+    // E-553: mit `pruef` (Prüfvorbehalt E-540) der Hinweis auf die Annahme; ohne ihn der Satz von vorher (Gegenprüfung: nie beides in einer Meldung).
+    abschluss: pruef
+      ? "Selbstabschluss mit Prüfvorbehalt — das Angebot ist angelegt, die Unterschrift ist frei; der Vertrag gilt erst mit deiner Annahme."
+      : "Selbstabschluss — das Angebot ist angelegt, die Unterschrift ist frei.",
     miami: "Persönlicher Weg: ab 1 Mio. US-Dollar in Miami — bitte Termin abstimmen.",
     bestand: "Persönlicher Weg: bestehende US-Gesellschaft — Unterlagen anfordern, prüfen, dann Angebot „übernehmen statt neu gründen“ (E-506).",
     vorhaben: e.land === "AT" ? "Persönlicher Weg: Wohnsitz Österreich — kein Selbstabschluss; Vorhaben persönlich besprechen." : "Persönlicher Weg: Wohnsitz außerhalb von Deutschland, Österreich und der Schweiz.",

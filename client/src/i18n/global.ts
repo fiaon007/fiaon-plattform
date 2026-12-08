@@ -58,7 +58,7 @@ const de = {
   // ── Wörter der früheren Tafeln (components/site/global/GlobalTafel.tsx — seit E-509 auf keiner Seite mehr eingebaut).
   //    Sie bleiben, weil der Baustein sie nennt; ihr Wortlaut folgt dem Leitfaden, falls er je wieder gezeigt wird.
   fokusBand: "Alle sechs Schritte",
-  festpreis: "Honorar mit Ihrem Auftrag",
+  festpreis: "Honorar mit Vertragsschluss",
   inklusive: "Im ersten Jahr enthalten: acht Bereiche",
   planung: "Kapitalrahmen",
   planungZusatz: "Ihr Ziel, von Ihnen gewählt",
@@ -70,7 +70,7 @@ const de = {
   erstSprechen: handlung("gespraech", "de"),
   etappenBis: (bis: string) => `Schritte I–${bis}`,
   festpreisKurz: "Honorar",
-  einmaligInklusive: "Mit Ihrem Auftrag — im ersten Jahr enthalten: acht Bereiche",
+  einmaligInklusive: "Mit Vertragsschluss — im ersten Jahr enthalten: acht Bereiche",
   alleLeistungen: (n: number) => `Alle ${n} Leistungen`,
   wenigerLeistungen: "Weniger anzeigen",
   vipZeichen: "Miami",
@@ -111,9 +111,9 @@ const de = {
   fragen: [
     { f: "Was übernimmt FIAON Global — und was tue ich selbst?", a: "Wir gründen Ihre US-Gesellschaft, holen jede Unterlage ein, beantragen die Steuernummern und bereiten Ihre Anträge für Konten, Karten und Finanzierung vollständig vor. Sie wählen Bundesstaat und Namen, laden Ihren Reisepass hoch, unterzeichnen die Unterlagen und stellen die Anträge bei den Instituten selbst." },
     // Die Beträge kommen aus der Preisquelle (kein Betrag wird getippt) — deshalb keine reine Zeichenkette.
-    { f: "Was kostet das Mandat — und wann zahle ich was?", a: `Mit Ihrem Auftrag zahlen Sie ${B.de.honorarAuftrag} für die Gründung und die aktive Betreuung im ersten Jahr. Mit der Eintragung Ihrer Gesellschaft wird das Erfolgshonorar fällig; es richtet sich nach Ihrem Kapitalrahmen und beträgt mindestens ${B.de.erfolgMin}. Ab dem zweiten Jahr können Sie die Jahresbetreuung für ${B.de.jahresbetreuung} im Jahr beauftragen. Alle Beträge sind Endpreise und stehen in Ihrem Angebot, bevor Sie unterzeichnen.` },
+    { f: "Was kostet das Mandat — und wann zahle ich was?", a: `Mit Vertragsschluss zahlen Sie ${B.de.honorarAuftrag} für die Gründung und die aktive Betreuung im ersten Jahr. Mit der Eintragung Ihrer Gesellschaft wird das Erfolgshonorar fällig; es richtet sich nach Ihrem Kapitalrahmen und beträgt mindestens ${B.de.erfolgMin}. Ab dem zweiten Jahr können Sie die Jahresbetreuung für ${B.de.jahresbetreuung} im Jahr beauftragen. Alle Beträge sind Endpreise und stehen in Ihrem Angebot, bevor Sie unterzeichnen.` },
     { f: "Wie begleitet FIAON die Finanzierung?", a: "Ihren Kapitalrahmen wählen Sie selbst — als Ziel Ihres Mandats. Wir bereiten jeden Antrag vollständig vor und begleiten Ihre Gesellschaft auf dem Weg zur Finanzierung; Kredite vergeben und vermitteln wir nicht. Was FIAON für Ihre Finanzierung einbringt, steht verbindlich in Ihrem persönlichen Angebot." },
-    { f: "Wann erhalte ich mein Geld zurück?", a: "Kommt die Auszahlung nicht binnen acht Wochen ab Ihrem Auftrag, erstatten wir Ihnen alles, was Sie an uns gezahlt haben — binnen vierzehn Tagen nach Fristende. Wartezeiten bei Behörden und auf Ihre Unterlagen zählen nicht mit. Ihre Gesellschaft bleibt Ihnen. Die Bedingungen stehen in Ziffer 4 Ihres Vertrags; für Konten und Karten gilt das nicht." },
+    { f: "Wann erhalte ich mein Geld zurück?", a: "Kommt die Auszahlung nicht binnen acht Wochen ab Vertragsschluss, erstatten wir Ihnen alles, was Sie an uns gezahlt haben — binnen vierzehn Tagen nach Fristende. Wartezeiten bei Behörden und auf Ihre Unterlagen zählen nicht mit. Ihre Gesellschaft bleibt Ihnen. Die Bedingungen stehen in Ziffer 4 Ihres Vertrags; für Konten und Karten gilt das nicht." },
     { f: "Für wen ist das Mandat gedacht?", a: "Für Unternehmer und Gründer mit tatsächlicher Geschäftstätigkeit, die eine Gesellschaft mit laufenden Pflichten führen wollen. Ob es zu Ihrem Vorhaben passt, klären wir im Erstgespräch." },
     { f: "Kosten Kreditkarten zusätzlich?", a: "Bei FIAON nicht. Auf Wunsch bereiten wir Ihre Kreditkartenanträge vor — privat und für Ihre Gesellschaft, ohne zusätzliches Honorar von FIAON. Gebühren und Zinsen legt jeder Herausgeber selbst fest; Sie tragen sie. Firmenkreditkarten setzen in der Regel die persönliche Haftung des Inhabers voraus." },
     { f: "Wer klärt Rechts- und Steuerfragen?", a: "Partner-Anwälte und US-Steuerberater (CPA) aus unserem Partnernetz, jeweils mit eigener Zulassung. Deren Honorar für die Leistungen, die Ihr Vertrag nennt, trägt FIAON. Ihre Steuerpflicht im Wohnsitzland bleibt bestehen." },

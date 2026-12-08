@@ -31,7 +31,7 @@ import { GELD_ZURUECK, SAETZE_BETRAEGE, SECHS_SCHRITTE, beleg, handlung, satz, w
 const P = EIN_PRODUKT.de;
 const B = SAETZE_BETRAEGE.de;
 /** Das Honorar in drei Zeilen — immer zusammen (Leitfaden 1.3, 5.6); wortgleich mit der Zeile der Zielgruppen-Seiten. */
-const HONORAR_KURZ = `${B.honorarAuftrag} mit Ihrem Auftrag. Mit der Eintragung das Erfolgshonorar nach Ihrem Kapitalrahmen, mindestens ${B.erfolgMin}. Ab dem zweiten Jahr auf Wunsch ${B.jahresbetreuung} im Jahr.`;
+const HONORAR_KURZ = `${B.honorarAuftrag} mit Vertragsschluss. Mit der Eintragung das Erfolgshonorar nach Ihrem Kapitalrahmen, mindestens ${B.erfolgMin}. Ab dem zweiten Jahr auf Wunsch ${B.jahresbetreuung} im Jahr.`;
 /** Schritt 5 (Finanzierung): was gilt, wenn sie ausbleibt — die Zeile aus der Tabelle „Wer macht was“ (Leitfaden 2.4). */
 const WENN_ES_AUSBLEIBT = SECHS_SCHRITTE.de.find((x) => x.nr === 5)!.werMachtWas.wennEsAusbleibt;
 
@@ -44,7 +44,7 @@ export const PRIVAT_SEITE: GlobalSeite = {
   },
   // 06.10.2026 (E-293): H1 und Lead deckungsgleich mit der sichtbaren Startseite für Privatpersonen
   // (GLOBAL_WOERTER.de.privat, business-privat.tsx) — Vorab-HTML und Seite sagen dasselbe.
-  stand: "2026-12-02",
+  stand: "2026-12-08", // E-553: „mit/ab Vertragsschluss“
   kennung: "FG · 29",
   auge: "Für wen · Privatpersonen und Gründer",
   h1: "Ihre eigene US-Gesellschaft.",

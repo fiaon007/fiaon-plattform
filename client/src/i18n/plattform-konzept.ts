@@ -43,7 +43,7 @@ const de = {
   // Monatspakete — derselbe Text wie im Paketfinder auf /preise.
   globalTitel: "FIAON Global",
   globalText: "Für Unternehmen gibt es FIAON Global: Wir gründen Ihre US-Gesellschaft, holen jede Unterlage ein und bereiten Ihre Anträge vor — in einem Mandat, mit einem Ansprechpartner. Über Konto, Karte und Finanzierung entscheidet allein das jeweilige Institut.",
-  globalAb: (ab: string) => `${ab} mit Ihrem Auftrag`,
+  globalAb: (ab: string) => `${ab} mit Vertragsschluss`,
   globalGespraech: "Erst sprechen",
   gruende: {
     schufa: "Nur die Bonitätsauswertung: Ihre Bonität aus Sicht einer Bank, aus Ihren eigenen Kontoauszügen – einmalig, kein Abo.",

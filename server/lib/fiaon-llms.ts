@@ -21,7 +21,7 @@
 //   · Sie beginnt mit dem EINEN Definitionssatz (wortgleich mit dem Datenblock der Seiten, aus shared/fiaon-global-saetze.ts).
 //     Er nennt keine Länder: In keiner Zeile stehen Österreich oder die Schweiz neben Konto, Karte oder Finanzierung.
 //     Österreich hat seine eigene Zeile (nur Gründung und Betreuung, ohne „Unternehmensberatung“).
-//   · Sie nennt die sechs Schritte, jeden mit seiner Bedingung, und das Honorar vollständig (mit Ihrem Auftrag · mit der
+//   · Sie nennt die sechs Schritte, jeden mit seiner Bedingung, und das Honorar vollständig (mit Vertragsschluss · mit der
 //     Eintragung · ab dem zweiten Jahr) — die Sätze kommen aus VERKAUF_TEXTE und den festen Sätzen, kein Betrag ist getippt.
 //   · Weg sind: „(LLC oder Corporation)“ (der Vertrag nennt die LLC), „der geplante Weg zum Kapital („US-Funding“)“,
 //     „aus einer Hand, mit Team vor Ort in Miami“, „Ein Ansprechpartner statt acht.“, „Partnerstandort Zürich“,

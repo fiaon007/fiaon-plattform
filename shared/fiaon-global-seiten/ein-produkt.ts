@@ -9,7 +9,7 @@
 // E-510 (13.11.2026, Sprachleitfaden FIAON Global): Die Sätze selbst stehen jetzt an EINER Stelle —
 // shared/fiaon-global-saetze.ts (S1 bis S17 und die weiteren festen Wortlaute). Diese Datei reicht sie unter den
 // gewohnten Namen weiter; die Namen der Felder bleiben, weil viele Seiten sie einbinden:
-//   preisSatz, preisSatzKurz  = S12 (Honorar in drei Zeilen: mit Ihrem Auftrag · mit der Eintragung · ab dem zweiten Jahr)
+//   preisSatz, preisSatzKurz  = S12 (Honorar in drei Zeilen: mit Vertragsschluss · mit der Eintragung · ab dem zweiten Jahr)
 //   erfolg                    = die beiden Sätze aus S12 zum Erfolgshonorar (der Erklär-Satz S16 ist noch nicht freigegeben)
 //   rahmenSatz                = die Spanne mit S9, dem Miami-Satz und S1 — die Spanne steht nie ohne diese Sätze
 //   geldZurueck               = S7 (Kurz-Form ohne das Hauptwort — so darf sie auf jeder Seite stehen, die von Finanzierung handelt)
@@ -61,7 +61,7 @@ export const EIN_PRODUKT = {
     /** „50.000 – 1.000.000 US-$“ — für Kennziffern. */
     rahmenKurz: `${VERKAUF_RAHMEN.minUsd.toLocaleString("de-DE")} – ${VERKAUF_RAHMEN.maxUsd.toLocaleString("de-DE")} US-$`,
     /** Kurz, für Kennziffern und Merkblatt. */
-    preisLabel: "mit Ihrem Auftrag — Gründung und aktive Betreuung im ersten Jahr",
+    preisLabel: "mit Vertragsschluss — Gründung und aktive Betreuung im ersten Jahr",
     /** Das Honorar in einem Absatz: was wann fällig wird (S12). */
     preisSatz: PREIS_SATZ.de,
     /** Derselbe Absatz (bis 12.11.2026 der einzige ohne das Wort „Bürgschaft“; seit der Leitplanke lauten beide gleich). */

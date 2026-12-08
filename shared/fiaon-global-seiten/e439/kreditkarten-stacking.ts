@@ -79,7 +79,7 @@ export const SEITE: GlobalSeite = {
     titel: "„Kreditkarten-Stacking“: die Risiken — FIAON Global",
     beschreibung: "Viele Kreditkartenanträge in kurzer Zeit für die US-LLC: Folgen für Kreditakte und Haftung, das US-Urteil im Fall Seek Capital, der geordnete Aufbau.",
   },
-  stand: "2026-12-02",
+  stand: "2026-12-08", // E-553: „mit/ab Vertragsschluss“
   erschienen: S,
   kennung: "FG · 45",
   auge: "Wissen · Firmenkreditkarten",

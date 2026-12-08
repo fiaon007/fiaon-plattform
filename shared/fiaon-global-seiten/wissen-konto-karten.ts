@@ -316,7 +316,7 @@ export const WISSEN_KONTO_KARTEN: GlobalSeite[] = [
       titel: "Business Credit aufbauen: D-U-N-S, PAYDEX — FIAON Global",
       beschreibung: "Firmenbonität in den USA: D-U-N-S-Nummer, PAYDEX, Experian, Equifax, Lieferantenkonten — und was Herausgeber bei jungen Gesellschaften prüfen.",
     },
-    stand: S,
+    stand: "2026-12-08", // E-553: „mit/ab Vertragsschluss“
     erschienen: ERSCHIENEN,
     kennung: "FG · 36",
     auge: "Wissen · Firmenbonität",

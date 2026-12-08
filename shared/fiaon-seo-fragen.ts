@@ -167,7 +167,7 @@ export const SEO_FRAGEN: Record<string, SeoFrage[]> = {
     },
     {
       "f": "Was kostet das Mandat — und wann zahle ich was?",
-      "a": "Mit Ihrem Auftrag zahlen Sie 2.799 € für die Gründung und die aktive Betreuung im ersten Jahr. Mit der Eintragung Ihrer Gesellschaft wird das Erfolgshonorar fällig; es richtet sich nach Ihrem Kapitalrahmen und beträgt mindestens 2.990 €. Ab dem zweiten Jahr können Sie die Jahresbetreuung für 699 € im Jahr beauftragen. Alle Beträge sind Endpreise und stehen in Ihrem Angebot, bevor Sie unterzeichnen."
+      "a": "Mit Vertragsschluss zahlen Sie 2.799 € für die Gründung und die aktive Betreuung im ersten Jahr. Mit der Eintragung Ihrer Gesellschaft wird das Erfolgshonorar fällig; es richtet sich nach Ihrem Kapitalrahmen und beträgt mindestens 2.990 €. Ab dem zweiten Jahr können Sie die Jahresbetreuung für 699 € im Jahr beauftragen. Alle Beträge sind Endpreise und stehen in Ihrem Angebot, bevor Sie unterzeichnen."
     },
     {
       "f": "Wie begleitet FIAON die Finanzierung?",
@@ -175,7 +175,7 @@ export const SEO_FRAGEN: Record<string, SeoFrage[]> = {
     },
     {
       "f": "Wann erhalte ich mein Geld zurück?",
-      "a": "Kommt die Auszahlung nicht binnen acht Wochen ab Ihrem Auftrag, erstatten wir Ihnen alles, was Sie an uns gezahlt haben — binnen vierzehn Tagen nach Fristende. Wartezeiten bei Behörden und auf Ihre Unterlagen zählen nicht mit. Ihre Gesellschaft bleibt Ihnen. Die Bedingungen stehen in Ziffer 4 Ihres Vertrags; für Konten und Karten gilt das nicht."
+      "a": "Kommt die Auszahlung nicht binnen acht Wochen ab Vertragsschluss, erstatten wir Ihnen alles, was Sie an uns gezahlt haben — binnen vierzehn Tagen nach Fristende. Wartezeiten bei Behörden und auf Ihre Unterlagen zählen nicht mit. Ihre Gesellschaft bleibt Ihnen. Die Bedingungen stehen in Ziffer 4 Ihres Vertrags; für Konten und Karten gilt das nicht."
     },
     {
       "f": "Für wen ist das Mandat gedacht?",

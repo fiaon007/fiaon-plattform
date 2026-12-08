@@ -99,7 +99,7 @@ export const SEITE: GlobalSeite = {
     titel: "US Funding: was es ist, was seriös ist — FIAON Global",
     beschreibung: "Finanzierung über eine US-Gesellschaft: drei Ebenen (ITIN-Bonität, Firmenbonität, Sicherheiten), ihre Reihenfolge und die Warnzeichen. Mit Quellen.",
   },
-  stand: "2026-12-02",
+  stand: "2026-12-08", // E-553: „mit/ab Vertragsschluss“
   erschienen: S,
   kennung: "FG · 43",
   auge: "Wissen · Finanzierung",

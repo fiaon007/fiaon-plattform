@@ -43,7 +43,7 @@ const saetzeVon = (text: string): string[] => text.split(/(?<=\.)\s+/);
 const B = SAETZE_BETRAEGE;
 /** Das Honorar in Kurzform (Leitfaden 1.3, Antwort „Was kostet es — und wann?“) — immer alle drei Teile, Beträge aus der Preisquelle. */
 const HONORAR = {
-  de: `${B.de.honorarAuftrag} mit Ihrem Auftrag. Mit der Eintragung Ihrer Gesellschaft das Erfolgshonorar nach Ihrem Kapitalrahmen, mindestens ${B.de.erfolgMin}. Ab dem zweiten Jahr auf Wunsch ${B.de.jahresbetreuung} im Jahr.`,
+  de: `${B.de.honorarAuftrag} mit Vertragsschluss. Mit der Eintragung Ihrer Gesellschaft das Erfolgshonorar nach Ihrem Kapitalrahmen, mindestens ${B.de.erfolgMin}. Ab dem zweiten Jahr auf Wunsch ${B.de.jahresbetreuung} im Jahr.`,
   en: `${B.en.honorarAuftrag} on engagement. On registration of your company, the success fee set by your funding target — at least ${B.en.erfolgMin}. From the second year, on request, ${B.en.jahresbetreuung} a year.`,
 };
 /** Der Schluss derselben Antwort: Alle Beträge stehen im Angebot, bevor der Klient unterzeichnet. */

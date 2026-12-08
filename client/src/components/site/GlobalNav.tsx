@@ -66,7 +66,7 @@ const WORT = {
   de: {
     sprung: "Zum Inhalt", themen: "Themen von FIAON Global", start: "FIAON Global — Startseite", sprache: "English version",
     menue: "Menü", auf: "Menü öffnen", zu: "Menü schließen", uebersicht: "Übersicht",
-    blatt: "Honorar", auftrag: "mit Ihrem Auftrag", eintragung: "mit der Eintragung: Erfolgshonorar", jahr: "ab dem zweiten Jahr: Jahresbetreuung",
+    blatt: "Honorar", auftrag: "mit Vertragsschluss", eintragung: "mit der Eintragung: Erfolgshonorar", jahr: "ab dem zweiten Jahr: Jahresbetreuung",
     mindestens: "mindestens", imJahr: "im Jahr",
     leistungen: "Ein Mandat, ein Vertrag, ein Ansprechpartner.", leistungenText: "Wir legen Ihnen jede Unterlage unterschriftsreif vor.", leistungenKnopf: "Leistungen ansehen",
     fuerwen: "Wofür das Mandat gedacht ist.",

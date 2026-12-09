@@ -22,7 +22,7 @@ import { sqlPool } from "./db-pool";
 import { BANK } from "@shared/fiaon-bank";
 import { markeSvg, MARKE_NAVY } from "@shared/fiaon-marke";
 import {
-  auftrag, bankZweck, buchPerson, ibanHuebsch, ibanMaskiert, uebergabe, BUCH_LOGIN, type Auftrag, type BuchPerson,
+  auftrag, bankZweck, buchPerson, ibanHuebsch, ibanMaskiert, uebergabe, BUCH_LOGIN, bankbelegKopf, type Auftrag, type BuchPerson,
 } from "./fiaon-buchhaltung";
 import {
   KONTEN, umsaetze, kasse, buchSaldoAm, auszahlungen, artText, type KontoSchluessel, type Umsatz,
@@ -258,7 +258,9 @@ export async function bestaetigungErzeugen(id: number): Promise<Buffer> {
   if (a.ausfuehrungExtern) return durchfuehrungsbelegErzeugen(a);
   const name = (e: string | null) => (e ? buchPerson(e)?.name ?? e : "—");
   const jetzt = new Date().toISOString();
-  const pruef = pruefwert({ n: a.nummer, b: a.betragCents, i: a.iban, r: a.bankReferenz, t: a.ausgefuehrtAm });
+  // E-559: Der Bankbeleg der Überweisung gehört in die Bestätigung — mit Prüfsumme, damit die Datei zuzuordnen ist.
+  const bb = a.bankbelegId ? await bankbelegKopf({ id: a.bankbelegId }) : null;
+  const pruef = pruefwert({ n: a.nummer, b: a.betragCents, i: a.iban, r: a.bankReferenz, t: a.ausgefuehrtAm, ...(bb ? { h: bb.sha256 } : {}) });
   const freigabe = a.freigabeArt === "einzel"
     ? "Einzelzeichnung durch den Inhaber, mit TAN bestätigt"
     : "Vier-Augen-Verfahren, Freigabe mit TAN bestätigt";
@@ -293,6 +295,9 @@ export async function bestaetigungErzeugen(id: number): Promise<Buffer> {
       <tr><th>Referenz der Bank</th><td class="mono">${esc(a.bankReferenz || "—")}</td></tr>
       ${a.kategorie ? `<tr><th>Kategorie</th><td>${esc(a.kategorie)}</td></tr>` : ""}
       ${a.payoutId ? `<tr><th>Mitarbeiter-Auszahlung</th><td class="mono">FIAON-AUS-${a.payoutId}</td></tr>` : ""}
+      ${bb ? `<tr><th>Überwiesen am</th><td>${esc(datum(bb.ueberwiesenAm))} (laut Bankbeleg)</td></tr>
+      <tr><th>Bankbeleg</th><td>${esc(bb.dateiname)} · hinterlegt ${esc(datum(bb.hochgeladenAm))}<br><span class="mono">SHA-256 ${esc(bb.sha256.slice(0, 32))}…</span></td></tr>
+      ${bb.zahlungId ? `<tr><th>Zahlungsnummer der Bank</th><td class="mono">${esc(bb.zahlungId)}</td></tr>` : ""}` : ""}
     </table>
     <h2>Freigabe</h2>
     <table class="kv">
@@ -301,7 +306,7 @@ export async function bestaetigungErzeugen(id: number): Promise<Buffer> {
       <tr><th>Verfahren</th><td>${esc(freigabe)}</td></tr>
       <tr><th>Überweisung eingetragen</th><td>${esc(name(a.ausgefuehrtVon))} · ${esc(datum(a.ausgefuehrtAm))}${a.ausgefuehrtAm ? ` ${esc(uhrzeit(a.ausgefuehrtAm))}` : ""}</td></tr>
     </table>
-    <p class="fein" style="margin-top:6mm">Diese Bestätigung dokumentiert Beauftragung, Freigabe und Übergabe an die Bank durch die ${FIRMA}.
+    <p class="fein" style="margin-top:6mm">Diese Bestätigung dokumentiert Beauftragung, Freigabe und Übergabe an die Bank durch die ${FIRMA}${bb ? " — die Bestätigung der Bank zu dieser Überweisung liegt der FIAON LTD vor (Bankbeleg oben)" : ""}.
     Wann der Betrag beim Empfänger gutgeschrieben wird, bestimmt dessen Bank. Maßgeblich ist die Buchung unter der genannten Referenz.</p>`;
 
   const pdf = await drucken({ art: "Zahlungsverkehr", titel: "Zahlungsbestätigung", nummer: a.nummer, ausgestellt: jetzt, inhalt, rosette: true }, pruef, "Zahlungsbestätigung");

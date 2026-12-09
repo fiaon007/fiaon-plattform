@@ -28,7 +28,7 @@ import {
   auftragFreigeben, auftragAblehnen, auftragAusfuehren, auftragAusAuszahlung, auftragZurueckrufen,
   freigabePruefen, freigabeZiel, freigabeBeschreibung, tanZweck,
   zurFreigabeSenden, alleZurFreigabeSenden, freigabeMailSenden, externBeauftragen, externLesen, externBestaetigen,
-  durchfuehrungsbelegSenden, BUCHHALTUNG_AUSFUEHRUNG, mailProbe,
+  durchfuehrungsbelegSenden, BUCHHALTUNG_AUSFUEHRUNG, mailProbe, bankbelegDatei,
   empfaengerSuchen, empfaengerKartei, empfaengerLoeschen,
   dauerauftraege, dauerauftragAnlegen, dauerauftragBeenden, dauerauftraegeAusloesen,
   ibanGueltig, ibanSauber,
@@ -648,13 +648,37 @@ router.post("/buchhaltung/auftrag/:id/ablehnen", requireBuch(), async (req: Buch
   } catch (err) { fehler(res, "ablehnen")(err); }
 });
 
+// E-559: „Überweisung eintragen“ nur mit Bankbeleg — { bankbeleg: { dateiname, base64, zahlungId?, ueberwiesenAm? } }.
 router.post("/buchhaltung/auftrag/:id/ausfuehren", requireBuch("inhaber"), async (req: BuchRequest, res: Response) => {
   try {
     const b = req.body as any;
-    const erg = await auftragAusfuehren(Number(req.params.id), req.buch!, text(b?.bankReferenz, 80), istTag(b?.wertAm) ? String(b.wertAm) : null);
+    const erg = await auftragAusfuehren(Number(req.params.id), req.buch!, text(b?.bankReferenz, 80), istTag(b?.wertAm) ? String(b.wertAm) : null, b?.bankbeleg);
     if (!erg.ok) return res.status(400).json({ ok: false, error: erg.grund });
     res.json({ ok: true, auftrag: erg.auftrag, hinweis: erg.hinweis ?? null });
   } catch (err) { fehler(res, "ausfuehren")(err); }
+});
+
+/** E-559: Der Bankbeleg — zum Auftrag (über bankbeleg_id) oder zur Auszahlung (jüngster Beleg). Nur angemeldet. */
+async function bankbelegSenden(res: Response, id: number | null): Promise<void> {
+  const d = id ? await bankbelegDatei(id) : null;
+  if (!d) { res.status(404).send("Kein Bankbeleg hinterlegt"); return; }
+  res.setHeader("Content-Type", d.typ);
+  res.setHeader("Content-Disposition", `inline; filename="${d.dateiname.replace(/[^A-Za-z0-9._-]/g, "_")}"`);
+  res.setHeader("Cache-Control", "no-store");
+  res.setHeader("X-Content-Type-Options", "nosniff");
+  res.send(d.inhalt);
+}
+router.get("/buchhaltung/auftrag/:id/bankbeleg", requireBuch(), async (req: Request, res: Response) => {
+  try {
+    const [r] = (await sqlPool`SELECT bankbeleg_id FROM fiaon_buch_auftrag WHERE id = ${Number(req.params.id)}`) as any[];
+    await bankbelegSenden(res, r?.bankbeleg_id != null ? Number(r.bankbeleg_id) : null);
+  } catch (err) { fehler(res, "bankbeleg")(err); }
+});
+router.get("/buchhaltung/auszahlung/:id/bankbeleg", requireBuch(), async (req: Request, res: Response) => {
+  try {
+    const [r] = (await sqlPool`SELECT id FROM fiaon_buch_bankbeleg WHERE payout_id = ${Number(req.params.id)} ORDER BY id DESC LIMIT 1`) as any[];
+    await bankbelegSenden(res, r?.id != null ? Number(r.id) : null);
+  } catch (err) { fehler(res, "bankbeleg auszahlung")(err); }
 });
 
 router.get("/buchhaltung/auftrag/:id/bestaetigung.pdf", requireBuch(), async (req: Request, res: Response) => {

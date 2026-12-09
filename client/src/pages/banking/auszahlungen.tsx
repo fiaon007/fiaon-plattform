@@ -204,6 +204,7 @@ export default function Auszahlungen({ ich, onZuAuftraegen, planAktiv = false, o
                           <div className="bk-knopfreihe bk-eng">
                             {p.hatAbrechnungPdf && p.abrechnungId ? <KnopfLink href={`/api/fiaon/buchhaltung/abrechnung/${p.abrechnungId}.pdf`} zeichen="dokument" klein art="still">{p.abrechnungNr}</KnopfLink> : null}
                             {p.status === "ausgezahlt" ? <KnopfLink href={`/api/fiaon/buchhaltung/auszahlung/${p.id}/beleg.pdf`} zeichen="pdf" klein art="still">Beleg</KnopfLink> : null}
+                            {p.bankbelegId ? <KnopfLink href={`/api/fiaon/buchhaltung/auszahlung/${p.id}/bankbeleg`} zeichen="bank" klein art="still">Bankbeleg</KnopfLink> : null}
                           </div>
                         </td>
                         <td className="bk-r">

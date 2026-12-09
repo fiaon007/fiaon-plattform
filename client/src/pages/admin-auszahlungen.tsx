@@ -3,6 +3,7 @@ import { Banknote, Copy, ChevronRight, ScrollText } from "lucide-react";
 import { ACCENT } from "@/components/admin/AdminShell";
 import { PageIntro, Tip } from "@/components/admin/PageHelp";
 import { akteLink } from "@/lib/akte-link";
+import { alsUeberwiesenMitBeleg } from "@/lib/bankbeleg-datei";
 
 // ═══════════════════════════════════════════════════════════════════════════
 // /admin/auszahlungen — Provisions-Anforderungen des Teams
@@ -93,19 +94,14 @@ export default function AdminAuszahlungenPage() {
     });
   };
 
+  // E-559 (09.12.2026): nur mit Bankbeleg — Datei wählen, Tag der Überweisung, Rückfrage (client/src/lib/bankbeleg-datei.ts).
   const alsUeberwiesen = async (p: Auszahlung) => {
-    if (!confirm(
-      `Auszahlung #${p.id} als überwiesen markieren?\n\n` +
-      `${eur(p.amount_cents)} an ${p.agent_name}\n\n` +
-      `Die enthaltenen Provisionen wechseln auf „ausgezahlt“, der Mitarbeiter bekommt eine ` +
-      `Bestätigungsmail (Make: agent_payout_done) und eine Provisions-Abrechnung als PDF.`,
-    )) return;
     setBusy(p.id);
     try {
-      const res = await fetch(`/api/fiaon/admin/payouts/${p.id}/mark-paid`, { method: "POST", credentials: "include" });
-      const j = await res.json().catch(() => null);
-      if (res.ok && j?.ok) { setFehler(null); sagen(`Auszahlung #${p.id} als überwiesen markiert.`); await laden(); }
-      else setFehler(`Auszahlung #${p.id} nicht als überwiesen markiert: ${j?.error || `Fehler ${res.status}`}`);
+      const erg = await alsUeberwiesenMitBeleg(p);
+      if (!erg) return;
+      if (erg.ok) { setFehler(null); sagen(`Auszahlung #${p.id} als überwiesen markiert — der Bankbeleg ist hinterlegt.`); await laden(); }
+      else setFehler(`Auszahlung #${p.id} nicht als überwiesen markiert: ${erg.fehler}`);
     } finally { setBusy(null); }
   };
 
@@ -191,7 +187,7 @@ export default function AdminAuszahlungenPage() {
                 </button>
                 <button type="button" className="a3-knopf inline-flex" data-haupt="1" disabled={busy === p.id}
                   onClick={() => void alsUeberwiesen(p)}>
-                  {busy === p.id ? "…" : "Als überwiesen markieren"}
+                  {busy === p.id ? "…" : "Als überwiesen markieren (mit Bankbeleg)"}
                 </button>
               </>
             )}
@@ -358,7 +354,7 @@ export default function AdminAuszahlungenPage() {
         steps={[
           "Ein Mitarbeiter fordert seine Provision im Portal an. Sie erscheint hier unter „Offene Anforderungen“ mit Betrag, Kontoinhaber, IBAN und BIC — alle drei Werte sind mit einem Klick kopierbar.",
           "Überweise den Betrag in deinem Banking. Diese Seite bewegt kein Geld.",
-          "Danach „Als überwiesen markieren“: Die enthaltenen Provisionen wechseln auf „ausgezahlt“, der Mitarbeiter bekommt eine Bestätigungsmail und eine Abrechnung als PDF.",
+          "Danach „Als überwiesen markieren“ — nur mit dem Bankbeleg der Überweisung (PDF oder Bild): Die enthaltenen Provisionen wechseln auf „ausgezahlt“, der Mitarbeiter bekommt eine Bestätigungsmail und eine Abrechnung als PDF.",
           "„Ablehnen“ braucht einen Grund — der Mitarbeiter sieht ihn, und die Provisionen sind sofort wieder anforderbar.",
           "„Positionen“ zeigt, aus welchen Abschlüssen die Summe besteht; jede Referenz führt in die Kundenakte.",
           "Provisionssätze, Bankdaten und Guthaben pflegst du in der Team-Übersicht. Fehlt eine Provision ganz, hilft „Nachbuchen“.",

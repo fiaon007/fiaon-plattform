@@ -44,6 +44,8 @@ export interface Auftrag {
   zurueckgerufenAm?: string | null; zurueckgerufenVon?: string | null; rueckrufGrund?: string | null;
   // E-484 (Nachbesserung): nach dem Rückruf „doch ausgeführt“ — vom Inhaber mit TAN gebucht; beim Anlegen verrechnet
   dochAusgefuehrtAm?: string | null; dochAusgefuehrtVon?: string | null; dochAusgefuehrtNotiz?: string | null; verrechnetPlanId?: number | null;
+  // E-559: der Bankbeleg, mit dem die Überweisung eingetragen wurde
+  bankbelegId?: number | null;
 }
 
 export interface Auszahlung {
@@ -52,6 +54,8 @@ export interface Auszahlung {
   abrechnungId: number | null; abrechnungNr: string | null; hatAbrechnungPdf: boolean;
   auftragId: number | null; auftragNr: string | null; auftragStatus: string | null;
   auftragExtern?: boolean; freigabeMailAm?: string | null; gfAbgelehnt?: boolean;
+  // E-559: Bankbeleg der Überweisung (am Auftrag oder bei „Als überwiesen markieren“)
+  bankbelegId?: number | null;
 }
 
 export interface Dauerauftrag {

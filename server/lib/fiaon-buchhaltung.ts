@@ -185,6 +185,29 @@ export function buchSchema(): Promise<void> {
       await sqlPool`ALTER TABLE fiaon_buch_auftrag ADD COLUMN IF NOT EXISTS doch_ausgefuehrt_notiz TEXT`;
       // Beim Anlegen eines Auszahlungsplans „verrechnet“ geschlossene Aufträge tragen den Plan.
       await sqlPool`ALTER TABLE fiaon_buch_auftrag ADD COLUMN IF NOT EXISTS verrechnet_plan_id BIGINT`;
+      // E-559 (09.12.2026): „ausgeführt“ nur mit Bankbeleg. Die Datei liegt in einer eigenen Tabelle (nie in Listen
+      // mitgelesen); der Auftrag trägt nur ihre Nummer. Auszahlungen ohne Auftrag („Als überwiesen markieren“) hängen
+      // ihren Beleg über payout_id an.
+      await sqlPool`ALTER TABLE fiaon_buch_auftrag ADD COLUMN IF NOT EXISTS bankbeleg_id BIGINT`;
+      await sqlPool`
+        CREATE TABLE IF NOT EXISTS fiaon_buch_bankbeleg (
+          id BIGSERIAL PRIMARY KEY,
+          auftrag_id BIGINT,
+          payout_id INTEGER,
+          dateiname TEXT NOT NULL,
+          typ TEXT NOT NULL,
+          bytes INTEGER NOT NULL,
+          inhalt_base64 TEXT NOT NULL,
+          sha256 TEXT NOT NULL,
+          zahlung_id TEXT,
+          ueberwiesen_am DATE NOT NULL,
+          notiz TEXT,
+          hochgeladen_von TEXT NOT NULL,
+          hochgeladen_am TIMESTAMPTZ NOT NULL DEFAULT NOW()
+        )`;
+      await sqlPool`CREATE INDEX IF NOT EXISTS fiaon_buch_bankbeleg_auftrag_idx ON fiaon_buch_bankbeleg (auftrag_id)`;
+      await sqlPool`CREATE INDEX IF NOT EXISTS fiaon_buch_bankbeleg_payout_idx ON fiaon_buch_bankbeleg (payout_id)`;
+      await sqlPool`CREATE INDEX IF NOT EXISTS fiaon_buch_bankbeleg_sha_idx ON fiaon_buch_bankbeleg (sha256)`;
       // Je Teilbetrag höchstens ein laufender Auftrag.
       await sqlPool`CREATE UNIQUE INDEX IF NOT EXISTS fiaon_buch_auftrag_planteil_uq ON fiaon_buch_auftrag (plan_teil_id) WHERE plan_teil_id IS NOT NULL AND status NOT IN ('abgelehnt', 'zurueckgezogen')`;
       // Je Auszahlung höchstens ein laufender Auftrag — schließt die Lücke „erst prüfen, dann anlegen" in
@@ -880,6 +903,8 @@ export interface Auftrag {
   dochAusgefuehrtNotiz: string | null;
   /** E-484: Beim Anlegen dieses Auszahlungsplans (id) als Altposten geschlossen. */
   verrechnetPlanId: number | null;
+  /** E-559: Der Bankbeleg, mit dem die Überweisung eingetragen wurde (fiaon_buch_bankbeleg.id) — null ohne Beleg. */
+  bankbelegId: number | null;
 }
 
 export function zuAuftrag(r: any): Auftrag {
@@ -922,6 +947,7 @@ export function zuAuftrag(r: any): Auftrag {
     dochAusgefuehrtVon: r.doch_ausgefuehrt_von ?? null,
     dochAusgefuehrtNotiz: r.doch_ausgefuehrt_notiz ?? null,
     verrechnetPlanId: r.verrechnet_plan_id != null ? Number(r.verrechnet_plan_id) : null,
+    bankbelegId: r.bankbeleg_id != null ? Number(r.bankbeleg_id) : null,
   };
 }
 
@@ -932,7 +958,7 @@ export const AUFTRAG_FELDER = `id, nummer, empfaenger, iban, bic, betrag_cents, 
   bank_referenz, (bestaetigung_base64 IS NOT NULL) AS hat_bestaetigung, payout_id,
   ausfuehrung_extern, freigabe_mail_am, extern_gesendet_am, extern_bestaetigt_am, extern_wert_am,
   plan_teil_id, extern_bank_referenz, zurueckgerufen_am, zurueckgerufen_von, rueckruf_grund,
-  doch_ausgefuehrt_am, doch_ausgefuehrt_von, doch_ausgefuehrt_notiz, verrechnet_plan_id`;
+  doch_ausgefuehrt_am, doch_ausgefuehrt_von, doch_ausgefuehrt_notiz, verrechnet_plan_id, bankbeleg_id`;
 
 /** Wer liest und schreibt — der Pool oder eine laufende Transaktion. */
 type Lauf = typeof sqlPool;
@@ -1235,6 +1261,127 @@ export async function auftragAblehnen(id: number, von: BuchPerson, notiz: string
   return { ok: true, auftrag: (await auftrag(id))! };
 }
 
+// ═══════════════════════════════════════════════════════════════════════════
+// BANKBELEG (E-559, 09.12.2026)
+//
+// Justin: „ausgeführt“ wird erst mit Bankbeleg gesetzt. Bis hierher genügte für „Überweisung eintragen“ eine
+// Referenz — und die stand seit der Freigabe ohnehin fest (E-229). Ein Klick reichte, ohne dass die Bank irgendetwas
+// bestätigt hatte. Ab jetzt hängt an jeder selbst ausgeführten Zahlung die Bestätigung der Bank, so wie sie aus dem
+// Onlinebanking kommt (PDF, Bildschirmfoto oder Handyfoto): am Auftrag („Überweisung eintragen“) und an einer
+// Auszahlung ohne Auftrag („Als überwiesen markieren“ in /admin/payouts).
+//
+// Regeln: höchstens 6 MB; PDF, PNG, JPG oder WebP — erkannt am Inhalt, nicht am Dateinamen; der Tag der Überweisung
+// liegt nicht in der Zukunft; derselbe Beleg (gleiche Prüfsumme) gehört nie zu zwei Zahlungen. Die Datei liegt in
+// fiaon_buch_bankbeleg und wird nie in Listen mitgelesen.
+// ═══════════════════════════════════════════════════════════════════════════
+export const BANKBELEG_MAX_BYTES = 6 * 1024 * 1024;
+
+export interface BankbelegGeprueft {
+  dateiname: string; typ: string; bytes: number; base64: string; sha256: string;
+  zahlungId: string | null; ueberwiesenAm: string; notiz: string | null;
+}
+
+/** Der Dateityp am Inhalt — null, wenn es keiner der erlaubten ist. */
+function bankbelegTyp(b: Buffer): { typ: string; endung: string } | "heic" | null {
+  if (b.length >= 5 && b.subarray(0, 5).toString("latin1") === "%PDF-") return { typ: "application/pdf", endung: "pdf" };
+  if (b.length >= 8 && b.subarray(0, 8).equals(Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]))) return { typ: "image/png", endung: "png" };
+  if (b.length >= 3 && b[0] === 0xff && b[1] === 0xd8 && b[2] === 0xff) return { typ: "image/jpeg", endung: "jpg" };
+  if (b.length >= 12 && b.subarray(0, 4).toString("latin1") === "RIFF" && b.subarray(8, 12).toString("latin1") === "WEBP") return { typ: "image/webp", endung: "webp" };
+  if (b.length >= 12 && b.subarray(4, 8).toString("latin1") === "ftyp" && /^(heic|heix|hevc|mif1|msf1)$/.test(b.subarray(8, 12).toString("latin1"))) return "heic";
+  return null;
+}
+
+/**
+ * Prüft, was als Bankbeleg ankommt: { dateiname, base64, zahlungId?, ueberwiesenAm?, notiz? }. Ohne Beleg, zu groß,
+ * falscher Typ oder Datum in der Zukunft → ein Satz, der sagt, was zu tun ist.
+ */
+export function bankbelegPruefen(roh: unknown): { ok: true; beleg: BankbelegGeprueft } | { ok: false; grund: string } {
+  const r = (roh && typeof roh === "object" ? roh : {}) as Record<string, unknown>;
+  const b64 = typeof r.base64 === "string" ? r.base64.replace(/^data:[^,]*,/, "").replace(/\s+/g, "") : "";
+  if (!b64) return { ok: false, grund: "Ohne Bankbeleg gibt es kein „ausgeführt“. Bitte die Bestätigung der Bank zu genau dieser Überweisung hochladen (PDF oder Bild)." };
+  if (b64.length > Math.ceil(BANKBELEG_MAX_BYTES / 3) * 4 + 4) return { ok: false, grund: "Der Bankbeleg ist größer als 6 MB." };
+  if (!/^[A-Za-z0-9+/]+={0,2}$/.test(b64)) return { ok: false, grund: "Der Bankbeleg ließ sich nicht lesen. Bitte die Datei noch einmal auswählen." };
+  const inhalt = Buffer.from(b64, "base64");
+  if (inhalt.length < 100) return { ok: false, grund: "Der Bankbeleg ist leer oder beschädigt. Bitte die Datei noch einmal auswählen." };
+  if (inhalt.length > BANKBELEG_MAX_BYTES) return { ok: false, grund: "Der Bankbeleg ist größer als 6 MB." };
+  const art = bankbelegTyp(inhalt);
+  if (art === "heic") return { ok: false, grund: "Fotos im iPhone-Format (HEIC) gehen hier nicht. Bitte ein Bildschirmfoto oder das PDF aus dem Onlinebanking hochladen." };
+  if (!art) return { ok: false, grund: "Als Bankbeleg gehen nur PDF, PNG, JPG oder WebP." };
+  const heute = new Date().toLocaleDateString("sv-SE", { timeZone: "Europe/Berlin" });
+  const tagRoh = typeof r.ueberwiesenAm === "string" ? r.ueberwiesenAm.trim() : "";
+  if (tagRoh && !/^\d{4}-\d{2}-\d{2}$/.test(tagRoh)) return { ok: false, grund: "Bitte den Tag der Überweisung angeben." };
+  const ueberwiesenAm = tagRoh || heute;
+  if (ueberwiesenAm > heute) return { ok: false, grund: "Der Tag der Überweisung liegt in der Zukunft — bitte erst nach der Überweisung eintragen." };
+  if (ueberwiesenAm < "2026-01-01") return { ok: false, grund: "Der Tag der Überweisung stimmt nicht. Bitte prüfen." };
+  const sauber = (v: unknown, max: number) => (typeof v === "string" ? v.replace(/[\u0000-\u001f\u007f]+/g, " ").replace(/\s+/g, " ").trim().slice(0, max) : "");
+  const nameRoh = sauber(r.dateiname, 160).split(/[\\/]/).pop() || "";
+  const dateiname = (nameRoh || `bankbeleg.${art.endung}`).slice(0, 120);
+  return {
+    ok: true,
+    beleg: {
+      dateiname, typ: art.typ, bytes: inhalt.length, base64: inhalt.toString("base64"),
+      sha256: createHash("sha256").update(inhalt).digest("hex"),
+      zahlungId: sauber(r.zahlungId, 80) || null, ueberwiesenAm, notiz: sauber(r.notiz, 200) || null,
+    },
+  };
+}
+
+/** Gehört derselbe Beleg (gleiche Prüfsumme) schon zu einer anderen Zahlung? Dann der Satz dazu, sonst null. */
+export async function bankbelegDoppelt(sha256: string): Promise<string | null> {
+  await buchSchema();
+  const [d] = (await sqlPool`
+    SELECT b.auftrag_id, b.payout_id, o.nummer FROM fiaon_buch_bankbeleg b
+      LEFT JOIN fiaon_buch_auftrag o ON o.id = b.auftrag_id
+     WHERE b.sha256 = ${sha256} LIMIT 1`) as any[];
+  if (!d) return null;
+  const wo = d.nummer ? `beim Auftrag ${d.nummer}` : d.payout_id ? `bei der Auszahlung FIAON-AUS-${d.payout_id}` : "bei einer anderen Zahlung";
+  return `Genau diesen Beleg gibt es schon ${wo}. Bitte die Bestätigung der Bank zu genau dieser Überweisung hochladen.`;
+}
+
+/** Legt den geprüften Beleg ab — im laufenden Vorgang (`lauf`), damit Beleg und Statuswechsel zusammen gelten. */
+export async function bankbelegAblegen(
+  lauf: Lauf, b: BankbelegGeprueft, ziel: { auftragId?: number | null; payoutId?: number | null }, von: string,
+): Promise<number> {
+  const [r] = (await lauf`
+    INSERT INTO fiaon_buch_bankbeleg
+      (auftrag_id, payout_id, dateiname, typ, bytes, inhalt_base64, sha256, zahlung_id, ueberwiesen_am, notiz, hochgeladen_von)
+    VALUES (${ziel.auftragId ?? null}, ${ziel.payoutId ?? null}, ${b.dateiname}, ${b.typ}, ${b.bytes}, ${b.base64}, ${b.sha256},
+            ${b.zahlungId}, ${b.ueberwiesenAm}, ${b.notiz}, ${von})
+    RETURNING id`) as any[];
+  return Number(r.id);
+}
+
+export interface BankbelegKopf {
+  id: number; auftragId: number | null; payoutId: number | null; dateiname: string; typ: string; bytes: number;
+  sha256: string; zahlungId: string | null; ueberwiesenAm: string; notiz: string | null; hochgeladenVon: string; hochgeladenAm: string;
+}
+const zuBankbelegKopf = (r: any): BankbelegKopf => ({
+  id: Number(r.id), auftragId: r.auftrag_id != null ? Number(r.auftrag_id) : null, payoutId: r.payout_id != null ? Number(r.payout_id) : null,
+  dateiname: String(r.dateiname), typ: String(r.typ), bytes: Number(r.bytes), sha256: String(r.sha256),
+  zahlungId: r.zahlung_id ?? null,
+  ueberwiesenAm: r.ueberwiesen_am instanceof Date ? r.ueberwiesen_am.toISOString().slice(0, 10) : String(r.ueberwiesen_am).slice(0, 10),
+  notiz: r.notiz ?? null, hochgeladenVon: String(r.hochgeladen_von), hochgeladenAm: new Date(r.hochgeladen_am).toISOString(),
+});
+
+/** Kopfdaten ohne die Datei — zum Auftrag (über bankbeleg_id) oder zur Auszahlung (jüngster Beleg). */
+export async function bankbelegKopf(ziel: { id?: number | null; payoutId?: number | null }): Promise<BankbelegKopf | null> {
+  await buchSchema();
+  const felder = "id, auftrag_id, payout_id, dateiname, typ, bytes, sha256, zahlung_id, ueberwiesen_am, notiz, hochgeladen_von, hochgeladen_am";
+  const [r] = (ziel.id
+    ? await sqlPool.unsafe(`SELECT ${felder} FROM fiaon_buch_bankbeleg WHERE id = $1`, [ziel.id])
+    : ziel.payoutId
+      ? await sqlPool.unsafe(`SELECT ${felder} FROM fiaon_buch_bankbeleg WHERE payout_id = $1 ORDER BY id DESC LIMIT 1`, [ziel.payoutId])
+      : []) as any[];
+  return r ? zuBankbelegKopf(r) : null;
+}
+
+/** Die Datei selbst — für die Anzeige im Banking und im Office. */
+export async function bankbelegDatei(id: number): Promise<{ dateiname: string; typ: string; inhalt: Buffer } | null> {
+  await buchSchema();
+  const [r] = (await sqlPool`SELECT dateiname, typ, inhalt_base64 FROM fiaon_buch_bankbeleg WHERE id = ${id}`) as any[];
+  return r ? { dateiname: String(r.dateiname), typ: String(r.typ), inhalt: Buffer.from(String(r.inhalt_base64), "base64") } : null;
+}
+
 /**
  * Ausgeführt: Die Überweisung ist bei der Bank raus. Erst hier entsteht eine
  * Bewegung im Buch und die Zahlungsbestätigung.
@@ -1243,9 +1390,11 @@ export async function auftragAblehnen(id: number, von: BuchPerson, notiz: string
  * Die Auszahlung selbst steht im Umsatz (aus fiaon_payouts), sonst zählte das
  * Buch das Geld doppelt. Stattdessen läuft auszahlungUeberwiesen() — derselbe
  * Weg wie „Als überwiesen markieren" in /admin/payouts.
+ *
+ * E-559 (09.12.2026): nur mit Bankbeleg (siehe oben). Der Tag der Überweisung kommt aus dem Beleg-Eintrag.
  */
 export async function auftragAusfuehren(
-  id: number, von: BuchPerson, bankReferenz: string, wertAm?: string | null,
+  id: number, von: BuchPerson, bankReferenz: string, wertAm: string | null | undefined, bankbeleg: unknown,
 ): Promise<Schritt & { hinweis?: string }> {
   const a = await auftrag(id);
   if (!a) return { ok: false, grund: "Auftrag nicht gefunden." };
@@ -1253,18 +1402,24 @@ export async function auftragAusfuehren(
   if (a.status !== "freigegeben") return { ok: false, grund: "Ausführen geht erst nach der Freigabe." };
   // 13.10.2026: Über die Buchhaltung bestätigt NUR die Buchhaltung — sonst entstünde ein Beleg ohne ihre Bestätigung.
   if (a.ausfuehrungExtern) return { ok: false, grund: `Diese Auszahlung bestätigt die Buchhaltung (${a.ausfuehrungExtern}) über ihren Link. Fehlt ihr der Link: „Erneut an die Buchhaltung senden“.` };
+  const roh = (bankbeleg && typeof bankbeleg === "object" ? { ...(bankbeleg as Record<string, unknown>) } : {}) as Record<string, unknown>;
+  if (!roh.ueberwiesenAm && wertAm) roh.ueberwiesenAm = wertAm;
+  const geprueft = bankbelegPruefen(roh);
+  if (!geprueft.ok) return geprueft;
+  const doppelt = await bankbelegDoppelt(geprueft.beleg.sha256);
+  if (doppelt) return { ok: false, grund: doppelt };
   // E-229: Die Referenz steht seit der Freigabe fest. Der Handeintrag ist nur
   // noch Rückfallebene für Altaufträge ohne generierte Referenz.
   const ref = (a.bankReferenz && a.bankReferenz.trim()) || String(bankReferenz || "").trim() || (await freieBankReferenz());
-  const tag = (wertAm && /^\d{4}-\d{2}-\d{2}$/.test(wertAm)) ? wertAm : new Date().toLocaleDateString("sv-SE", { timeZone: "Europe/Berlin" });
-  return ausfuehrenKern(a, von.email, ref, tag);
+  return ausfuehrenKern(a, von.email, ref, geprueft.beleg.ueberwiesenAm, geprueft.beleg);
 }
 
 /**
  * Der eine Ausführungsweg — für den Inhaber („Überweisung eintragen") und seit 13.10.2026 für die Buchhaltung
- * (Bestätigung über ihren Link). `wer` ist die Adresse, die ausgeführt hat.
+ * (Bestätigung über ihren Link). `wer` ist die Adresse, die ausgeführt hat. E-559: Der Bankbeleg wird im selben
+ * Schritt abgelegt wie der Statuswechsel — fällt der Auftrag weg (schon ausgeführt), entsteht kein loser Beleg.
  */
-async function ausfuehrenKern(a: Auftrag, wer: string, ref: string, tag: string): Promise<Schritt & { hinweis?: string }> {
+async function ausfuehrenKern(a: Auftrag, wer: string, ref: string, tag: string, beleg?: BankbelegGeprueft): Promise<Schritt & { hinweis?: string }> {
   const id = a.id;
   let hinweis: string | undefined;
   if (a.payoutId) {
@@ -1272,12 +1427,20 @@ async function ausfuehrenKern(a: Auftrag, wer: string, ref: string, tag: string)
     if (!p) return { ok: false, grund: "Die zugehörige Auszahlung gibt es nicht mehr." };
     if (p.status === "abgelehnt") return { ok: false, grund: "Die zugehörige Auszahlung wurde abgelehnt — bitte den Auftrag zurückziehen." };
     // Erst den Auftrag beanspruchen — ein Doppelklick darf die Auszahlung nicht zweimal abschließen.
-    const beansprucht = (await sqlPool`
-      UPDATE fiaon_buch_auftrag
-         SET status = 'ausgefuehrt', ausgefuehrt_von = ${wer}, ausgefuehrt_am = NOW(), bank_referenz = ${ref}
-       WHERE id = ${id} AND status = 'freigegeben'
-      RETURNING id`) as any[];
-    if (!beansprucht.length) return { ok: false, grund: "Dieser Auftrag wurde bereits ausgeführt." };
+    const beansprucht = await sqlPool.begin(async (tx: any) => {
+      const r = (await tx`
+        UPDATE fiaon_buch_auftrag
+           SET status = 'ausgefuehrt', ausgefuehrt_von = ${wer}, ausgefuehrt_am = NOW(), bank_referenz = ${ref}
+         WHERE id = ${id} AND status = 'freigegeben'
+        RETURNING id`) as any[];
+      if (!r.length) return false;
+      if (beleg) {
+        const belegId = await bankbelegAblegen(tx, beleg, { auftragId: id, payoutId: a.payoutId }, wer);
+        await tx`UPDATE fiaon_buch_auftrag SET bankbeleg_id = ${belegId} WHERE id = ${id}`;
+      }
+      return true;
+    });
+    if (!beansprucht) return { ok: false, grund: "Dieser Auftrag wurde bereits ausgeführt." };
     if (p.status === "angefordert") {
       try {
         const { auszahlungUeberwiesen } = await import("../routes/fiaon-team");
@@ -1323,11 +1486,16 @@ async function ausfuehrenKern(a: Auftrag, wer: string, ref: string, tag: string)
       await tx`
         INSERT INTO fiaon_buch_bewegung (art, richtung, betrag_cents, wert_am, zweck, gegenpartei, beleg, auftrag_id, erfasst_von)
         VALUES ('ausgabe', -1, ${a.betragCents}, ${tag}, ${a.zweck}, ${a.empfaenger}, ${a.nummer}, ${id}, ${wer})`;
+      if (beleg) {
+        const belegId = await bankbelegAblegen(tx, beleg, { auftragId: id }, wer);
+        await tx`UPDATE fiaon_buch_auftrag SET bankbeleg_id = ${belegId} WHERE id = ${id}`;
+      }
       return true;
     });
     if (!erfolgt) return { ok: false, grund: "Dieser Auftrag wurde bereits ausgeführt." };
   }
-  buchProtokoll(wer, "Überweisung ausgeführt", a.nummer, `Bankreferenz ${ref}`);
+  buchProtokoll(wer, "Überweisung ausgeführt", a.nummer,
+    `Bankreferenz ${ref}${beleg ? ` · Bankbeleg ${beleg.dateiname} (${beleg.sha256.slice(0, 12)}), überwiesen am ${tagText(beleg.ueberwiesenAm)}${beleg.zahlungId ? ` · Zahlungsnummer ${beleg.zahlungId}` : ""}` : ""}`);
 
   // Die Bestätigung darf die Ausführung nicht kippen — sie lässt sich jederzeit nachholen.
   try {

@@ -12,6 +12,7 @@ import { ruf, type Auftrag, type Dauerauftrag, type Empfaenger, type Ich } from 
 import { betragText, centsAus, geld, heute, ibanHuebsch, ibanMaske, ibanSauber, ibanZustand, tag } from "./format";
 import { Chip, Feld, Knopf, Kopierfeld, Leer, Meldung, Zeichen, useEntprellt } from "./ui";
 import { TanDialog } from "./tan";
+import { BANKBELEG_ACCEPT, bankbelegLesen, type BankbelegDatei } from "@/lib/bankbeleg-datei";
 
 export const KATEGORIEN = [
   "Gehalt / Vergütung", "Provision", "Dienstleister", "Software / Lizenzen", "Werbung",
@@ -111,6 +112,11 @@ export default function Ueberweisung({ ich, onFertig }: { ich: Ich; onFertig: ()
   const [auftrag, setAuftrag] = useState<Auftrag | null>(null);
   const [tanOffen, setTanOffen] = useState(false);
   const [meldung, setMeldung] = useState<string | null>(null);
+  // E-559: „Überweisung eintragen“ nur mit Bankbeleg (Datei der Bank), Tag der Überweisung und freiwillig der Zahlungsnummer.
+  const [bankbeleg, setBankbeleg] = useState<BankbelegDatei | null>(null);
+  const [bankbelegFehler, setBankbelegFehler] = useState<string | null>(null);
+  const [ueberwiesenAm, setUeberwiesenAm] = useState(heute());
+  const [zahlungId, setZahlungId] = useState("");
   const inhaber = ich.rolle === "inhaber";
   const setz = <K extends keyof Entwurf>(k: K, v: Entwurf[K]) => setF((x) => ({ ...x, [k]: v }));
 
@@ -158,15 +164,24 @@ export default function Ueberweisung({ ich, onFertig }: { ich: Ich; onFertig: ()
   };
 
   const ausfuehren = async () => {
-    if (!auftrag) return;
+    if (!auftrag || !bankbeleg) return;
     setLaeuft(true); setFehler(null);
     try {
-      const j = await ruf<{ auftrag: Auftrag; hinweis: string | null }>(`/buchhaltung/auftrag/${auftrag.id}/ausfuehren`, { body: { bankReferenz: auftrag.bankReferenz ?? "", wertAm: heute() } });
-      setAuftrag(j.auftrag); setMeldung(j.hinweis || "Überweisung eingetragen. Die Zahlungsbestätigung liegt bereit.");
+      const j = await ruf<{ auftrag: Auftrag; hinweis: string | null }>(`/buchhaltung/auftrag/${auftrag.id}/ausfuehren`, {
+        body: {
+          bankReferenz: auftrag.bankReferenz ?? "", wertAm: ueberwiesenAm,
+          bankbeleg: { dateiname: bankbeleg.dateiname, base64: bankbeleg.base64, ueberwiesenAm, zahlungId: zahlungId.trim() || null },
+        },
+      });
+      setAuftrag(j.auftrag); setMeldung(j.hinweis || "Überweisung eingetragen, der Bankbeleg ist hinterlegt. Die Zahlungsbestätigung liegt bereit.");
     } catch (e: any) { setFehler(e.message); } finally { setLaeuft(false); }
   };
 
-  const neu = () => { setF(LEER); setAuftrag(null); setSchritt("erfassen"); setMeldung(null); setFehler(null); onFertig(); };
+  const neu = () => {
+    setF(LEER); setAuftrag(null); setSchritt("erfassen"); setMeldung(null); setFehler(null);
+    setBankbeleg(null); setBankbelegFehler(null); setUeberwiesenAm(heute()); setZahlungId("");
+    onFertig();
+  };
 
   if (schritt === "fertig" && auftrag) {
     const freigegeben = auftrag.status === "freigegeben";
@@ -178,7 +193,7 @@ export default function Ueberweisung({ ich, onFertig }: { ich: Ich; onFertig: ()
           <h2>{ausgefuehrt ? "Überweisung eingetragen" : freigegeben ? "Freigegeben" : "Zur Freigabe eingereicht"}</h2>
           <p className="bk-leise">
             {ausgefuehrt ? `${auftrag.nummer} ist gebucht.`
-              : freigegeben ? `${auftrag.nummer} ist mit deiner TAN freigegeben. Jetzt im Geschäftskonto überweisen und danach die Bankreferenz eintragen.`
+              : freigegeben ? `${auftrag.nummer} ist mit deiner TAN freigegeben. Jetzt im Geschäftskonto überweisen und danach hier mit dem Bankbeleg eintragen.`
               : `${auftrag.nummer} liegt beim Inhaber zur Freigabe. Er bekommt eine Nachricht.`}
           </p>
           {freigegeben ? (
@@ -191,9 +206,23 @@ export default function Ueberweisung({ ich, onFertig }: { ich: Ich; onFertig: ()
                 <Kopierfeld l="Verwendungszweck" w={auftrag.zweck} mono={false} />
                 {auftrag.bankReferenz ? <Kopierfeld l="Referenz — bei Airwallex hinterlegen" w={auftrag.bankReferenz} /> : null}
               </div>
-              <div className="bk-ausfuehren">
-                <p className="bk-leise bk-ausfuehren-hinweis">Überweise den Betrag im Geschäftskonto und trag die Referenz oben dort als Verwendungszweck ein. Danach hier bestätigen — der Rücklauf ordnet sich über die Referenz von selbst zu.</p>
-                <Knopf art="primaer" zeichen="haken" disabled={laeuft} onClick={() => void ausfuehren()}>Überweisung freigeben</Knopf>
+              <div className="bk-ausfuehren" data-fiaon="bankbeleg-eintragen">
+                <p className="bk-leise bk-ausfuehren-hinweis">Überweise den Betrag im Geschäftskonto und trag die Referenz oben dort als Verwendungszweck ein. Danach hier mit dem Bankbeleg eintragen — ohne Beleg gibt es kein „ausgeführt“.</p>
+                <Feld id="bk-bankbeleg" l="Bankbeleg (Pflicht)" fehler={bankbelegFehler}
+                  hinweis={bankbeleg ? `Angehängt: ${bankbeleg.dateiname}` : "Die Bestätigung der Bank zu genau dieser Überweisung — PDF, Bildschirmfoto oder Handyfoto."}>
+                  <input id="bk-bankbeleg" type="file" accept={BANKBELEG_ACCEPT} onChange={(e) => {
+                    const d = e.target.files?.[0];
+                    setBankbelegFehler(null); setBankbeleg(null);
+                    if (d) bankbelegLesen(d).then(setBankbeleg, (x: Error) => setBankbelegFehler(x.message));
+                  }} />
+                </Feld>
+                <Feld id="bk-ueberwiesen" l="Tag der Überweisung">
+                  <input id="bk-ueberwiesen" type="date" value={ueberwiesenAm} max={heute()} onChange={(e) => setUeberwiesenAm(e.target.value)} />
+                </Feld>
+                <Feld id="bk-zahlungid" l="Zahlungsnummer der Bank (freiwillig)">
+                  <input id="bk-zahlungid" value={zahlungId} onChange={(e) => setZahlungId(e.target.value)} spellCheck={false} />
+                </Feld>
+                <Knopf art="primaer" zeichen="haken" disabled={laeuft || !bankbeleg} onClick={() => void ausfuehren()}>Überweisung eintragen</Knopf>
               </div>
             </>
           ) : null}

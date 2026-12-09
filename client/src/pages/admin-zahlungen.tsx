@@ -2,6 +2,7 @@ import { useState, useEffect, useCallback, useRef } from "react";
 import { Copy, ChevronRight, Banknote, Check, Send, Phone, Mail } from "lucide-react";
 import { PageIntro, Tip } from "@/components/admin/PageHelp";
 import { ACCENT } from "@/components/admin/AdminShell";
+import { alsUeberwiesenMitBeleg } from "@/lib/bankbeleg-datei";
 import Detailfenster, { type ListenArt, type FensterReiter } from "@/components/admin/Detailfenster";
 import AboTafel from "@/components/admin/AboTafel";
 import BuchenDialog from "@/components/admin/BuchenDialog";
@@ -445,15 +446,16 @@ export default function AdminZahlungenPage() {
   };
 
   // H2: Auszahlung als überwiesen markieren / ablehnen (Anforderungen — keine Transaktionen)
+  // E-559 (09.12.2026): nur mit Bankbeleg — derselbe Ablauf wie auf /admin/auszahlungen (client/src/lib/bankbeleg-datei.ts).
   const payoutMarkPaid = async (e: React.MouseEvent, p: any) => {
     e.stopPropagation();
-    if (!confirm(`Auszahlung #${p.id} (${(p.amount_cents / 100).toFixed(2)} € an ${p.agent_name}) als überwiesen markieren?\n\nDie enthaltenen Provisionen wechseln auf „ausgezahlt“, der Mitarbeiter erhält eine Bestätigungs-Mail (Make: agent_payout_done).`)) return;
     setPayoutBusy(p.id);
-    const res = await fetch(`/api/fiaon/admin/payouts/${p.id}/mark-paid`, { method: "POST", credentials: "include" });
-    const json = await res.json().catch(() => null);
-    setPayoutBusy(null);
-    if (res.ok && json?.ok) { flash(`Auszahlung #${p.id} als überwiesen markiert`); loadPayouts(); }
-    else flash(`Fehler: ${json?.error || res.status}`);
+    try {
+      const erg = await alsUeberwiesenMitBeleg(p);
+      if (!erg) return;
+      if (erg.ok) { flash(`Auszahlung #${p.id} als überwiesen markiert — Bankbeleg hinterlegt`); loadPayouts(); }
+      else flash(`Fehler: ${erg.fehler}`);
+    } finally { setPayoutBusy(null); }
   };
 
   const payoutReject = async (e: React.MouseEvent, p: any) => {

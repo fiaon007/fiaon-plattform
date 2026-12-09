@@ -2394,15 +2394,37 @@ export async function auszahlungWegRiegel(id: number): Promise<{ code: "AUSZAHLU
   };
 }
 
-/** H2: „Als überwiesen markieren" — setzt Einträge auf ausgezahlt + Make `agent_payout_done`. */
+/**
+ * H2: „Als überwiesen markieren" — setzt Einträge auf ausgezahlt + Make `agent_payout_done`.
+ * E-559 (09.12.2026): nur mit Bankbeleg — { bankbeleg: { dateiname, base64, ueberwiesenAm?, zahlungId?, notiz? } }. Der
+ * Beleg liegt vor dem Statuswechsel ab; scheitert der Wechsel (schon verarbeitet), wird er wieder entfernt.
+ */
 router.post("/admin/payouts/:id/mark-paid", async (req, res) => {
   try {
+    const id = Number(req.params.id);
     // E-484: erst der Riegel — Plan-Teilbetrag oder laufender Auftrag im Banking/bei der Buchhaltung → 409 mit Grund.
-    const riegel = await auszahlungWegRiegel(Number(req.params.id));
+    const riegel = await auszahlungWegRiegel(id);
     if (riegel) return res.status(409).json({ ok: false, ...riegel });
-    const erg = await auszahlungUeberwiesen(Number(req.params.id));
+    const { bankbelegPruefen, bankbelegDoppelt, bankbelegAblegen, buchProtokoll } = await import("../lib/fiaon-buchhaltung");
+    const geprueft = bankbelegPruefen((req.body as any)?.bankbeleg);
+    if (!geprueft.ok) return res.status(400).json({ ok: false, code: "BANKBELEG", error: geprueft.grund });
+    const doppelt = await bankbelegDoppelt(geprueft.beleg.sha256);
+    if (doppelt) return res.status(409).json({ ok: false, code: "BANKBELEG_DOPPELT", error: doppelt });
+    const [p] = (await sqlPool`SELECT status FROM fiaon_payouts WHERE id = ${id}`) as any[];
+    if (!p || p.status !== "angefordert") return res.status(404).json({ ok: false, error: "Anforderung nicht gefunden oder bereits verarbeitet" });
+    const { readChef } = await import("./fiaon-chef-zugang");
+    const chef = readChef(req);
+    const [wer] = chef ? ((await sqlPool`SELECT email FROM fiaon_agents WHERE id = ${chef.agentId}`) as any[]) : [];
+    const von = String(wer?.email || (chef ? `chef:${chef.agentId}` : "Office (Zugangscode)"));
+    const belegId = await bankbelegAblegen(sqlPool, geprueft.beleg, { payoutId: id }, von);
+    const erg = await auszahlungUeberwiesen(id);
+    if (!erg.ok && erg.code === "NICHT_GEFUNDEN") {
+      await sqlPool`DELETE FROM fiaon_buch_bankbeleg WHERE id = ${belegId}`;
+      return res.status(404).json({ ok: false, error: erg.error });
+    }
+    buchProtokoll(von, "Auszahlung als überwiesen markiert (Office)", `FIAON-AUS-${id}`,
+      `Bankbeleg ${geprueft.beleg.dateiname} (${geprueft.beleg.sha256.slice(0, 12)}), überwiesen am ${geprueft.beleg.ueberwiesenAm}${geprueft.beleg.notiz ? ` · ${geprueft.beleg.notiz}` : ""}`);
     if (erg.ok) return res.json({ ok: true });
-    if (erg.code === "NICHT_GEFUNDEN") return res.status(404).json({ ok: false, error: erg.error });
     return res.status(502).json(erg);
   } catch (err) {
     console.error("[FIAON-TEAM] payout mark-paid:", err);

@@ -452,6 +452,8 @@ export interface Auszahlung {
   freigabeMailAm: string | null;
   /** Der letzte Auftrag über die Buchhaltung wurde von der Geschäftsführung abgelehnt. */
   gfAbgelehnt: boolean;
+  /** E-559: der Bankbeleg der Überweisung (fiaon_buch_bankbeleg.id) — am Auftrag oder bei „Als überwiesen markieren“. */
+  bankbelegId: number | null;
 }
 
 /**
@@ -469,7 +471,8 @@ export async function auszahlungen(opts: { plan?: "ohne" | "nur" | "alle" } = {}
            EXISTS (SELECT 1 FROM fiaon_commissions c WHERE c.payout_id = p.id AND c.kind = 'gehalt') AS ist_gehalt,
            pl.ist_plan,
            o.id AS auftrag_id, o.nummer AS auftrag_nr, o.status AS auftrag_status, o.ausfuehrung_extern, o.freigabe_mail_am,
-           (z.status = 'abgelehnt' AND z.ausfuehrung_extern IS NOT NULL) AS gf_abgelehnt
+           (z.status = 'abgelehnt' AND z.ausfuehrung_extern IS NOT NULL) AS gf_abgelehnt,
+           (SELECT b.id FROM fiaon_buch_bankbeleg b WHERE b.payout_id = p.id ORDER BY b.id DESC LIMIT 1) AS bankbeleg_id
       FROM fiaon_payouts p
       LEFT JOIN fiaon_agents ag ON ag.id = p.agent_id
       LEFT JOIN LATERAL (
@@ -510,6 +513,7 @@ export async function auszahlungen(opts: { plan?: "ohne" | "nur" | "alle" } = {}
     auftragExtern: !!r.ausfuehrung_extern,
     freigabeMailAm: r.freigabe_mail_am ? new Date(r.freigabe_mail_am).toISOString() : null,
     gfAbgelehnt: !!r.gf_abgelehnt,
+    bankbelegId: r.bankbeleg_id != null ? Number(r.bankbeleg_id) : null,
   }));
 }
 

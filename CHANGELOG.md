@@ -5,6 +5,21 @@ Jede Änderung am System bekommt hier einen Eintrag im selben Commit:
 
 ---
 
+## 09.12.2026 — E-559 (Scheibe A): „Ausgeführt“ nur noch mit Bankbeleg
+
+- **Warum:** Ein Zahlungsauftrag konnte auf „ausgeführt“ stehen, ohne dass die Bank etwas bestätigt hatte: „Überweisung
+  eintragen“ verlangte nur eine Referenz, die seit der Freigabe ohnehin feststand; der Assistent „Neue Überweisung“ trug sogar
+  ohne Eingabe ein, und „Als überwiesen markieren“ im Office brauchte gar keinen Nachweis. Regel jetzt: „ausgeführt“ erst mit
+  Bankbeleg.
+- **Was jetzt gilt:** Wer eine Überweisung einträgt, lädt die Bestätigung der Bank hoch (PDF aus dem Onlinebanking,
+  Bildschirmfoto oder Handyfoto; höchstens 6 MB) und nennt den Tag der Überweisung, freiwillig die Zahlungsnummer der Bank. Ohne
+  Beleg bleibt der Knopf grau, und der Server lehnt ab. Derselbe Beleg gilt nie für zwei Zahlungen. Dasselbe gilt für „Als
+  überwiesen markieren“ im Office. Der Bankbeleg ist am Auftrag und an der Auszahlung abrufbar, die Zahlungsbestätigung nennt ihn.
+- **Wie:** Tabelle fiaon_buch_bankbeleg (server/lib/fiaon-buchhaltung.ts: bankbelegPruefen, bankbelegAblegen); Beleg und
+  Statuswechsel in einem Schritt. Oberfläche: client/src/lib/bankbeleg-datei.ts.
+- **Wo:** FIAON Banking › Aufträge (Karte „Freigegeben“) und › Neue Überweisung; Office › Auszahlungen und › Zahlungen
+  („Als überwiesen markieren (mit Bankbeleg)“). Prüfstand: scripts/pruef-auszahlung-bankbeleg.ts.
+
 ## 09.12.2026 — E-472: Neue Leitfäden fürs Team, alte abgeschaltet, Rundgang auf der Skripte-Seite
 
 - **Warum:** Unter „Skripte“ lagen noch zwei Leitfäden vom Juli 2026 („FIAON Onboarding“, „Telefonleitfaden (optional!)“) — vor

@@ -2,8 +2,8 @@
 // FIAON BANKING — Aufträge und Freigaben (E-228)
 //
 // Jeder Zahlungsauftrag als eigene Karte mit dem einen nächsten Schritt.
-// Freigeben geht nur mit TAN; eintragen, dass überwiesen wurde, nur mit der
-// Referenz der Bank.
+// Freigeben geht nur mit TAN; eintragen, dass überwiesen wurde, nur mit dem
+// Bankbeleg (E-559, 09.12.2026: die Bestätigung der Bank als Datei).
 // ═══════════════════════════════════════════════════════════════════════════
 
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -11,6 +11,7 @@ import { ruf, type Auftrag, type AuftragStatus, type Ich } from "./api";
 import { betragText, geld, heute, ibanHuebsch, tag, zeit } from "./format";
 import { Chip, Feld, Knopf, KnopfLink, Kopierfeld, Leer, Meldung, Zeichen, type ChipArt } from "./ui";
 import { TanDialog } from "./tan";
+import { BANKBELEG_ACCEPT, bankbelegLesen, type BankbelegDatei } from "@/lib/bankbeleg-datei";
 
 const STATUS: Record<AuftragStatus, { text: string; art: ChipArt }> = {
   entwurf: { text: "Entwurf", art: "still" },
@@ -34,6 +35,9 @@ function AuftragKarte({ a, ich, onNeu, fokus = false }: { a: Auftrag; ich: Ich; 
   const [rueckGrund, setRueckGrund] = useState("");
   const [ref, setRef] = useState("");
   const [wertAm, setWertAm] = useState(heute());
+  // E-559: ohne Bankbeleg kein „ausgeführt“.
+  const [beleg, setBeleg] = useState<BankbelegDatei | null>(null);
+  const [belegFehler, setBelegFehler] = useState<string | null>(null);
   const [tan, setTan] = useState(false);
   const inhaber = ich.rolle === "inhaber";
   const eigen = a.erstelltVon === ich.email;
@@ -137,16 +141,25 @@ function AuftragKarte({ a, ich, onNeu, fokus = false }: { a: Auftrag; ich: Ich; 
             <Kopierfeld l="IBAN" w={ibanHuebsch(a.iban)} />
             {a.bic ? <Kopierfeld l="BIC" w={a.bic} /> : null}
             <Kopierfeld l="Betrag" w={betragText(a.betragCents)} />
-            <Kopierfeld l="Verwendungszweck" w={a.zweck} mono={false} />
+            <Kopierfeld l="Verwendungszweck" w={a.bankReferenz ? `${a.zweck} · Ref ${a.bankReferenz}` : a.zweck} mono={false} />
           </div>
-          <div className="bk-ausfuehren">
-            <Feld id={`ref-${a.id}`} l="Referenz der Bank" hinweis="Aus dem Geschäftskonto, nachdem die Überweisung raus ist.">
+          <div className="bk-ausfuehren" data-fiaon="bankbeleg-eintragen">
+            <Feld id={`beleg-${a.id}`} l="Bankbeleg (Pflicht)" fehler={belegFehler}
+              hinweis={beleg ? `Angehängt: ${beleg.dateiname}` : "Die Bestätigung der Bank zu genau dieser Überweisung — PDF aus dem Onlinebanking, Bildschirmfoto oder Handyfoto. Ohne Beleg kein „ausgeführt“."}>
+              <input id={`beleg-${a.id}`} type="file" accept={BANKBELEG_ACCEPT} onChange={(e) => {
+                const d = e.target.files?.[0];
+                setBelegFehler(null); setBeleg(null);
+                if (d) bankbelegLesen(d).then(setBeleg, (x: Error) => setBelegFehler(x.message));
+              }} />
+            </Feld>
+            <Feld id={`wert-${a.id}`} l="Tag der Überweisung">
+              <input id={`wert-${a.id}`} type="date" value={wertAm} max={heute()} onChange={(e) => setWertAm(e.target.value)} />
+            </Feld>
+            <Feld id={`ref-${a.id}`} l="Zahlungsnummer der Bank (freiwillig)" hinweis="Steht auf der Bestätigung der Bank.">
               <input id={`ref-${a.id}`} value={ref} onChange={(e) => setRef(e.target.value)} spellCheck={false} />
             </Feld>
-            <Feld id={`wert-${a.id}`} l="Wertstellung">
-              <input id={`wert-${a.id}`} type="date" value={wertAm} onChange={(e) => setWertAm(e.target.value)} />
-            </Feld>
-            <Knopf art="primaer" zeichen="haken" disabled={!ref.trim() || laeuft} onClick={() => void tu("ausfuehren", { bankReferenz: ref, wertAm })}>
+            <Knopf art="primaer" zeichen="haken" disabled={!beleg || laeuft}
+              onClick={() => beleg && void tu("ausfuehren", { wertAm, bankbeleg: { dateiname: beleg.dateiname, base64: beleg.base64, ueberwiesenAm: wertAm, zahlungId: ref.trim() || null } })}>
               Überweisung eintragen
             </Knopf>
           </div>
@@ -172,6 +185,7 @@ function AuftragKarte({ a, ich, onNeu, fokus = false }: { a: Auftrag; ich: Ich; 
 
       <footer className="bk-auftrag-fuss">
         {a.hatBeleg ? <KnopfLink href={`/api/fiaon/buchhaltung/auftrag/${a.id}/beleg`} zeichen="dokument" klein art="still">Beleg</KnopfLink> : null}
+        {a.bankbelegId ? <KnopfLink href={`/api/fiaon/buchhaltung/auftrag/${a.id}/bankbeleg`} zeichen="bank" klein art="still">Bankbeleg</KnopfLink> : null}
         {a.status === "ausgefuehrt" ? <KnopfLink href={`/api/fiaon/buchhaltung/auftrag/${a.id}/bestaetigung.pdf`} zeichen="pdf" klein>{extern ? "Durchführungsbeleg" : "Zahlungsbestätigung"}</KnopfLink> : null}
         {a.status === "ausgefuehrt" && extern ? <Knopf art="still" klein disabled={laeuft} onClick={() => void tu("beleg-senden")}>Beleg erneut senden</Knopf> : null}
         <span className="bk-flex" />

@@ -21,7 +21,7 @@ import { execFileSync } from "node:child_process";
 import { readFileSync, readdirSync, statSync } from "node:fs";
 import { join, relative } from "node:path";
 
-const BASIS = process.env.E567_BASIS || "3f119bbc";
+const BASIS = process.env.E567_BASIS || "648bf8d0";
 const WURZEL = process.cwd();
 let gut = 0, rot = 0;
 const ok = (b: boolean, text: string, mehr?: unknown) => {

@@ -139,14 +139,17 @@ function AnsichtsBanner({ agent }: { agent: AgentInfo }) {
     return () => clearInterval(uhr);
   }, [agent.ansichtBis]);
 
+  // E-567: Graphit statt Navy (kein Blau mehr) — und der Rahmen rückt nach unten, damit der Balken nichts verdeckt
+  // (vorher lag er über der Leiste und am Handy über den Meldungen).
+  useEffect(() => { document.body.classList.add("fi-ansicht-aktiv"); return () => document.body.classList.remove("fi-ansicht-aktiv"); }, []);
   return (
-    <div style={{
+    <div className="fi-ansicht-balken" role="status" style={{
       position: "fixed", top: 0, left: 0, right: 0, zIndex: 9000,
       display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap",
       padding: "8px 16px", minHeight: 44,
-      background: "linear-gradient(178deg, #14264f, #0a1a3c 62%, #071129)",
-      color: "#eef3fb",
-      boxShadow: "0 8px 22px -12px rgba(7,17,41,.7), inset 0 -1px 0 rgba(255,255,255,.08)",
+      background: "linear-gradient(178deg, #2c2c2e, #1d1d1f)",
+      color: "#f5f5f7",
+      boxShadow: "0 8px 22px -12px rgba(0,0,0,.55), inset 0 -1px 0 rgba(255,255,255,.08)",
     }}>
       <svg width="15" height="15" viewBox="0 0 20 20" fill="none" stroke="currentColor"
            strokeWidth={1.5} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"
@@ -154,10 +157,10 @@ function AnsichtsBanner({ agent }: { agent: AgentInfo }) {
         <path d="M1.8 10S4.9 4.5 10 4.5 18.2 10 18.2 10 15.1 15.5 10 15.5 1.8 10 1.8 10Z" />
         <circle cx="10" cy="10" r="2.4" />
       </svg>
-      <span style={{ fontSize: 12.5, fontWeight: 700, minWidth: 0 }}>
+      <span style={{ fontSize: 13, fontWeight: 500, minWidth: 0 }}>
         Du siehst das Portal als {agent.name}
       </span>
-      <span style={{ fontSize: 11.5, color: "rgba(226,236,250,.62)" }}>
+      <span style={{ fontSize: 12, color: "rgba(245,245,247,.62)" }}>
         Nur-Ansicht · Aktionen sind abgeschaltet{rest && ` · ${rest}`}
       </span>
       <button
@@ -169,7 +172,7 @@ function AnsichtsBanner({ agent }: { agent: AgentInfo }) {
         }}
         style={{
           marginLeft: "auto", flexShrink: 0, border: 0, cursor: "pointer",
-          padding: "6px 14px", borderRadius: 999, fontSize: 12, fontWeight: 700,
+          padding: "6px 14px", minHeight: 32, borderRadius: 999, fontSize: 12.5, fontWeight: 500,
           background: "rgba(255,255,255,.14)", color: "#fff",
           boxShadow: "inset 0 1px 0 rgba(255,255,255,.18)",
         }}>
@@ -318,6 +321,7 @@ const NAV: {
  */
 function TeamNachrichten() {
   const [liste, setListe] = useState<{ id: number; text: string; created_by: string }[]>([]);
+  const [fehler, setFehler] = useState<string | null>(null);
 
   useEffect(() => {
     let weg = false;
@@ -328,30 +332,32 @@ function TeamNachrichten() {
     return () => { weg = true; };
   }, []);
 
-  if (liste.length === 0) return null;
+  // E-567: im Stil des neuen Office (weiß, Graphit) statt blau getönt. Schlägt „Verstanden“ fehl, kommt die Nachricht
+  // zurück und sagt es — vorher verschwand sie still, und die Leitung sah „nicht bestätigt“.
+  if (liste.length === 0) return <>{fehler && <p className="fi-teamnachricht-fehler" role="alert">{fehler}</p>}</>;
   const n = liste[0];
 
   return (
-    <div className="px-4 pt-3">
-      <div className="mx-auto max-w-6xl rounded-2xl px-4 py-3 flex flex-wrap items-center gap-3"
-           style={{ background: "rgba(29,78,216,.06)", border: "1px solid rgba(29,78,216,.2)" }}>
-        <div className="min-w-0 flex-1">
-          <p className="text-[10.5px] font-bold uppercase tracking-[.14em]" style={{ color: "var(--fi-primaer)" }}>
-            Von {n.created_by}
-          </p>
-          <p className="text-[13.5px] leading-relaxed mt-0.5" style={{ color: "var(--fi-text)" }}>{n.text}</p>
-        </div>
-        <button type="button"
-                onClick={async () => {
-                  setListe((l) => l.filter((x) => x.id !== n.id));
-                  await fetch(`/api/fiaon/agent/nachrichten/${n.id}/verstanden`, {
-                    method: "POST", credentials: "include",
-                  }).catch(() => {});
-                }}
-                className="fi-primaerknopf shrink-0 px-4 py-2 text-[13px] font-semibold">
-          Verstanden
-        </button>
+    <div className="fi-teamnachricht" role="region" aria-label="Nachricht der Leitung">
+      <div className="fi-teamnachricht-text">
+        <p className="fi-teamnachricht-von">Von {n.created_by}</p>
+        <p className="fi-teamnachricht-satz">{n.text}</p>
+        {fehler && <p className="fi-teamnachricht-fehler" role="alert">{fehler}</p>}
       </div>
+      <button type="button" className="on-knopf"
+              onClick={async () => {
+                setFehler(null);
+                setListe((l) => l.filter((x) => x.id !== n.id));
+                const r = await fetch(`/api/fiaon/agent/nachrichten/${n.id}/verstanden`, {
+                  method: "POST", credentials: "include",
+                }).catch(() => null);
+                if (!r || !r.ok) {
+                  setListe((l) => (l.some((x) => x.id === n.id) ? l : [n, ...l]));
+                  setFehler("Das hat nicht geklappt – bitte noch einmal „Verstanden“ drücken.");
+                }
+              }}>
+        Verstanden
+      </button>
     </div>
   );
 }
@@ -1036,8 +1042,9 @@ function AgentShellInnen({ children, onRefresh }: { children: ReactNode; onRefre
                    banner={<>
                      {/* 07.09.2026 (E-161): In Schulung — kein Nachschub, bis die Schulungsleitung freigibt. */}
                      {agent?.schulungOffen && (
-                       <div className="agent-banner-in border-b border-amber-200/80" style={{ background: "rgba(245,158,11,.08)", padding: "10px 16px", fontSize: 13, color: "#78350F" }}>
-                         <b>Schulung läuft.</b> Du bekommst noch keine Kunden aus dem Pool — arbeite die Academy durch und mach die Prüfung. Sobald die Schulungsleitung dich freigibt, geht es hier los.
+                       <div className="fi-schulung-streifen" role="status">
+                         <i className="on-punkt-farbe warn" aria-hidden="true" />
+                         <span><b>Schulung läuft.</b> Du bekommst noch keine Kunden aus dem Pool — arbeite die Academy durch und mach die Prüfung. Sobald die Schulungsleitung dich freigibt, geht es hier los.</span>
                        </div>
                      )}
                      <TeamNachrichten />

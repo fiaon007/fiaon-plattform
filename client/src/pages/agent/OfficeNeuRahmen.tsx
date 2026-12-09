@@ -20,6 +20,7 @@ import type { Raum } from "./OfficeShell";
 import { START_TEXT } from "@shared/fiaon-global-start";
 import "@/styles/office-neu.css";
 import "@/styles/office-bausteine.css";
+import "@/styles/office-raum-gemeinsam.css";
 
 // ── Meldungen ────────────────────────────────────────────────────────────────
 export type MeldungArt = "gut" | "fehler";

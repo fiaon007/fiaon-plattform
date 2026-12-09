@@ -162,7 +162,8 @@ export function NeuRahmen(p: NeuRahmenProps) {
     if (vorher.current === location) return;
     vorher.current = location;
     setMenue(false); setSuche(false);
-    window.scrollTo({ top: 0 });
+    // Unteradresse im selben Raum (z. B. Wallet-Reiter): der Raum entscheidet selbst über den Bildlauf.
+    // Ein NEUER Raum beginnt oben — das macht die Hülle beim ersten Zeichnen (OfficeShell, obenAnfangen).
   }, [location]);
   useEffect(() => {
     if (!menue) return;
@@ -295,10 +296,14 @@ export function NeuRahmen(p: NeuRahmenProps) {
 }
 
 /** Ein Raum, der noch nicht umgebaut ist: unverändert in seiner dunklen Fläche, im neuen Rahmen. */
-export function AltRaum({ szene, dunkel, voll, children }: { szene: string; dunkel: boolean; voll: boolean; children: ReactNode }) {
+export function AltRaum({ szene, dunkel, voll, aus = false, children }: { szene: string; dunkel: boolean; voll: boolean; aus?: boolean; children: ReactNode }) {
+  // E-567: IMMER dieselben drei Ebenen — sonst hängte React die Seite neu ein, sobald sie neu(true) meldet oder dunkel(true)
+  // setzt (Daten doppelt geladen, Eingaben weg). Ist die Seite schon neu (aus) bzw. dunkel, wirken die Ebenen nicht (display:contents).
   return (
-    <div className={`of on-alt szene-${szene}${dunkel ? " dunkel" : ""}${voll ? " voll" : ""}`}>
-      <div className={`of-inhalt${dunkel ? " dunkel" : ""}`}>{dunkel ? children : <div className="of-flaeche">{children}</div>}</div>
+    <div className={aus ? "on-alt-aus" : `of on-alt szene-${szene}${dunkel ? " dunkel" : ""}${voll ? " voll" : ""}`}>
+      <div className={aus ? "on-alt-aus" : `of-inhalt${dunkel ? " dunkel" : ""}`}>
+        <div className={aus || dunkel ? "on-alt-aus" : "of-flaeche"}>{children}</div>
+      </div>
     </div>
   );
 }

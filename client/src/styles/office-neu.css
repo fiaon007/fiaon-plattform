@@ -264,4 +264,11 @@ textarea.on-eingabe{min-height:92px;resize:vertical}
 }
 @media (prefers-reduced-motion:reduce){
   .on *,.on *::before,.on *::after{animation:none!important;transition:none!important}
+  /* E-567: Haken/Zeichen, die sich „zeichnen“ (stroke-dashoffset 24 → 0), stehen ohne Bewegung sofort fertig da —
+     vorher blieben sie unsichtbar (Meldungen, Haken in den Räumen). Gilt auch für Fenster, die im body hängen. */
+  .on [class*="haken"] path,.on [class*="zeichen"] path,.on-koerper [class*="haken"] path,.on-koerper [class*="zeichen"] path,
+  .on-dialog [class*="haken"] path,.on-dialog [class*="zeichen"] path{stroke-dashoffset:0!important}
+  .on-dialog,.on-dialog-schleier,.on-dialog *{animation:none!important;transition:none!important}
 }
+/* E-567: Hülle des Alt-Raums, wenn die Seite schon neu ist — die Ebenen bleiben (kein Neu-Einhängen), wirken aber nicht. */
+.on-alt-aus{display:contents}

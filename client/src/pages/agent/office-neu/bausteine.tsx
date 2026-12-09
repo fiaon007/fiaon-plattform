@@ -9,6 +9,7 @@
 // Klassen und Aussehen: client/src/styles/office-bausteine.css (+ office-neu.css für Knöpfe, Felder, Punkte).
 // ═══════════════════════════════════════════════════════════════════════════
 import { useEffect, useRef, useState, type ReactNode } from "react";
+import { createPortal } from "react-dom";
 import { X } from "lucide-react";
 import { useOffice } from "../OfficeShell";
 import "@/styles/office-neu.css";
@@ -129,7 +130,9 @@ export function Dialog({ offen, titel, unter, zu, children, fuss, breit, label }
     return () => { window.clearTimeout(t); window.removeEventListener("keydown", taste); r.style.overflow = ueber; vorher?.focus?.({ preventScroll: true }); };
   }, [offen]); // eslint-disable-line react-hooks/exhaustive-deps
   if (!offen) return null;
-  return (
+  // E-567: im body statt im Rahmen — sonst lag das Fenster unter Telefon- und Rundgang-Knopf (eigener Stapel im Rahmen)
+  // und in der alten Ansicht an der Weichzeichner-Fläche.
+  return createPortal(
     <>
       <div className="on-dialog-schleier" onClick={zu} aria-hidden="true" />
       <div ref={ref} className={`on-dialog${breit ? " breit" : ""}`} role="dialog" aria-modal="true" aria-label={label ?? (typeof titel === "string" ? titel : undefined)}>
@@ -140,6 +143,7 @@ export function Dialog({ offen, titel, unter, zu, children, fuss, breit, label }
         {children}
         {fuss && <div className="on-dialog-fuss">{fuss}</div>}
       </div>
-    </>
+    </>,
+    document.body,
   );
 }

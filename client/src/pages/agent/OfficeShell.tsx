@@ -296,6 +296,10 @@ export function OfficeShell({ children, agent, rolle, zaehler, onRefresh, logout
   const [dunkel, setDunkel] = useState(false);
   const [voll, setVoll] = useState(false);
   const [neuSeite, setNeuSeite] = useState(false);
+  // E-567: Ein neuer Raum beginnt oben. Der Bildlauf liegt auf #root (html, body, #root: height 100 % + overflow auto),
+  // window.scrollTo wirkte nie. Bewusst beim ERSTEN Zeichnen dieser Hülle (useState-Starter) und nicht in einem Effekt:
+  // Effekte laufen Kind-zuerst — ein Effekt hier würde ein scrollIntoView des Raums (z. B. ?auftrag=…) wieder zunichtemachen.
+  useState(() => { if (typeof document !== "undefined") document.getElementById("root")?.scrollTo?.({ top: 0 }); return true; });
   const [titel, setTitel] = useState<string | null>(null);
   const [eingeklappt, setEingeklappt] = useState(() => { try { return localStorage.getItem("fiaon_office_leiste") === "zu"; } catch { return false; } });
   const [menueOffen, setMenueOffen] = useState(false);
@@ -365,6 +369,13 @@ export function OfficeShell({ children, agent, rolle, zaehler, onRefresh, logout
   const naechsteErinnerung = useRef<number>(0);
   const planPruefen = () => fetch("/api/fiaon/agent/arbeitszeiten", { credentials: "include" }).then((r) => r.json()).then((j) => { if (j?.ok) setPlanFehlt(!j.vollstaendig); }).catch(() => {});
   useEffect(() => { planPruefen(); }, [location]); // eslint-disable-line react-hooks/exhaustive-deps
+  // E-567: Nach dem Speichern der Verfügbarkeit (Raum Availability sendet „fiaon-arbeitszeiten“) sofort neu prüfen —
+  // sonst blitzte das Fenster „Verfügbarkeit fehlt“ bis zum nächsten Raumwechsel weiter auf.
+  useEffect(() => {
+    const neuPruefen = () => { planPruefen(); };
+    window.addEventListener("fiaon-arbeitszeiten", neuPruefen);
+    return () => window.removeEventListener("fiaon-arbeitszeiten", neuPruefen);
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => {
     if (!planFehlt || !planPflicht || start.stand === "laedt") { setErinnerung(false); return; }
     const tick = () => { if (location.startsWith("/agent/arbeitszeiten")) return; if (Date.now() >= naechsteErinnerung.current) setErinnerung(true); };
@@ -446,7 +457,7 @@ export function OfficeShell({ children, agent, rolle, zaehler, onRefresh, logout
   }, [istVertriebsleitung, agent.email]);
 
   const vorherigerOrt = useRef(location);
-  useEffect(() => { if (vorherigerOrt.current === location) return; vorherigerOrt.current = location; setMenueOffen(false); setDunkel(false); setVoll(false); setTitel(null); setNeuSeite(false); }, [location]);
+  useEffect(() => { if (vorherigerOrt.current === location) return; vorherigerOrt.current = location; setMenueOffen(false); setDunkel(false); setVoll(false); setTitel(null); /* E-567: „neu“ bleibt — jede Seite hat ihre eigene Hülle; das Zurücksetzen hängte Räume mit Unteradressen (Wallet-Reiter) 3× neu ein */ }, [location]);
   useEffect(() => { const r = document.getElementById("root"); if (r) r.style.overflow = menueOffen ? "hidden" : ""; return () => { if (r) r.style.overflow = ""; }; }, [menueOffen]);
 
   // E-561: In der neuen Ansicht zeigt die Leiste nur die Räume für FIAON Global (shared: startRaumSichtbar). Die anderen
@@ -538,7 +549,7 @@ export function OfficeShell({ children, agent, rolle, zaehler, onRefresh, logout
                    praesenz={praesenz === "telefon" ? "da" : praesenz} praesenzListe={WAEHLBAR.map((k) => ({ key: k, label: PRAESENZ[k][0], farbe: PRAESENZ[k][1] }))}
                    setPraesenz={setPraesenz} logout={logout} banner={banner} ansicht={{ waehlen: (alt) => void ansichtWaehlen(alt), wechselt, fehler: wechselFehler }}
                    ohneMarke={(href) => href === "/agent/aufgaben"} unten={<>{modale}<Einfuehrung rolle={rolle} start={start} raeume={sichtbar.map((r) => r.href)} /></>}>
-          {neuSeite ? children : <AltRaum szene={szene} dunkel={dunkel} voll={voll}>{children}</AltRaum>}
+          <AltRaum szene={szene} dunkel={dunkel} voll={voll} aus={neuSeite}>{children}</AltRaum>
         </NeuRahmen>
       ) : (
       <div className={`of szene-${szene}${dunkel ? " dunkel" : ""}${voll ? " voll" : ""}${eingeklappt ? " zu" : ""}`}>

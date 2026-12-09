@@ -795,7 +795,9 @@ function AgentShellInnen({ children, onRefresh }: { children: ReactNode; onRefre
       .then((r) => { if (r.ok) setSpaceNeu(r.json.anzahl || 0); }).catch(() => {});
     hole();
     const t = setInterval(hole, 120_000);
-    return () => { clearInterval(t); clearInterval(ta); window.removeEventListener("agent-anliegen-geaendert", holeAnliegen); };
+    // E-567: Der Team-Raum meldet „agent-space-gelesen“ — dann die Zahl an der Leiste sofort neu holen (vorher bis zu 2 Min. alt).
+    window.addEventListener("agent-space-gelesen", hole);
+    return () => { clearInterval(t); clearInterval(ta); window.removeEventListener("agent-anliegen-geaendert", holeAnliegen); window.removeEventListener("agent-space-gelesen", hole); };
   }, [agent, location]);
 
   // Nav-Badge: Tickets mit ungelesener Vorgesetzten-Antwort. Aktualisiert beim

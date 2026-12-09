@@ -9,6 +9,10 @@
 //   · ein Handler-Name aus onClick/onChange/onSubmit/onKeyDown,
 //   · Eingabefelder (Anzahl input/select/textarea darf nicht sinken).
 // Dazu die Regeln für Rückmeldungen: kein alert()/confirm() in umgezogenen Seiten.
+// Seit dem Raum-Umbau: verglichen wird JEDE .tsx-Datei unter client/src, die sich seit E567_BASIS geändert hat
+// (auch Bausteine eines Raums in components/), nicht nur die Seiten mit useNeueSeite.
+// Und die Rundgänge: jedes Ziel (Klasse, id, data-Merkmal) aus rundgaenge.ts / rundgang-*.ts, das es vorher im
+// Code gab, muss es weiter geben — sonst zeigt der Rundgang ins Leere (Regel: Office-Änderung zieht den Rundgang mit).
 // NUR LESEND (git show), ohne Datenbank, ohne Server.
 //   npx tsx scripts/pruef-e567-raeume.ts            (alle umgezogenen Seiten)
 //   E567_BASIS=<commit> npx tsx scripts/pruef-e567-raeume.ts
@@ -53,7 +57,16 @@ function merkmale(src: string) {
 }
 
 const alle = [...dateien(join(WURZEL, "client/src/pages/agent")), join(WURZEL, "client/src/pages/agent.tsx"), join(WURZEL, "client/src/pages/akte-tuer.tsx")];
-const umgezogen = alle.filter((p) => !p.includes("/office-neu/")).filter((p) => { try { return /useNeueSeite\(/.test(readFileSync(p, "utf8")); } catch { return false; } });
+const geaendert = (() => {
+  try {
+    const out = execFileSync("git", ["diff", "--name-only", BASIS, "--", "client/src"], { cwd: WURZEL, encoding: "utf8" });
+    return out.split("\n").filter((f) => /\.tsx$/.test(f)).map((f) => join(WURZEL, f)).filter((f) => { try { statSync(f); return true; } catch { return false; } });
+  } catch { return []; }
+})();
+const umgezogen = Array.from(new Set([
+  ...alle.filter((p) => { try { return /useNeueSeite\(/.test(readFileSync(p, "utf8")); } catch { return false; } }),
+  ...geaendert,
+])).filter((p) => !p.includes("/office-neu/"));
 console.log(`\nE-567 · Umgezogene Seiten: ${umgezogen.length} (Vergleich mit ${BASIS})\n`);
 
 for (const p of umgezogen) {
@@ -73,8 +86,31 @@ for (const p of umgezogen) {
   ok(fehlt(v.handler, n.handler).length === 0, `${rel}: alle Handler noch verdrahtet (${v.handler.size})`, fehlt(v.handler, n.handler));
   ok(n.felder >= v.felder, `${rel}: Eingabefelder ${v.felder} → ${n.felder}`);
   ok(!n.alert, `${rel}: kein alert()/confirm() — Rückmeldungen im Bild (useMeldung / Dialog)`);
-  ok(/useMeldung|on-gut|on-fehlertext|zeigeFehler/.test(jetzt) || n.api.size === 0, `${rel}: Rückmeldungen über die Bausteine`);
+  // Die Bausteine-Regel gilt für Räume (Seite ruft useNeueSeite oder nimmt die Bausteine), nicht für Rahmen-Teile.
+  if (/useNeueSeite\(|office-neu\/bausteine/.test(jetzt))
+    ok(/useMeldung|on-gut|on-fehlertext|zeigeFehler/.test(jetzt) || n.api.size === 0, `${rel}: Rückmeldungen über die Bausteine`);
 }
+
+// ── Rundgänge: zeigt jedes Ziel weiter auf etwas, das es gibt? ─────────────────────────────────────────────────
+console.log(`\n── Rundgang-Ziele (rundgaenge.ts, rundgang-*.ts)`);
+const rundgangDateien = readdirSync(join(WURZEL, "client/src/pages/agent")).filter((n) => /^rundgaenge?\b.*\.ts$|^rundgang-.*\.ts$/.test(n)).map((n) => join(WURZEL, "client/src/pages/agent", n));
+const zielTexte = rundgangDateien.flatMap((f) => Array.from(readFileSync(f, "utf8").matchAll(/ziel:\s*(['"`])((?:(?!\1).)+)\1/g)).map((m) => m[2]));
+const merkmaleAusWaehler = (w: string) => {
+  const m: string[] = [];
+  for (const x of w.matchAll(/\[data-([\w-]+)="([^"]+)"\]/g)) m.push(`data-${x[1]}="${x[2]}"`);
+  const ohneAttr = w.replace(/\[[^\]]*\]/g, " ");
+  for (const x of ohneAttr.matchAll(/\.([A-Za-z_][\w-]*)/g)) m.push(`.${x[1]}`);
+  for (const x of ohneAttr.matchAll(/#([A-Za-z_][\w-]*)/g)) m.push(`#${x[1]}`);
+  return m;
+};
+const zeichen = Array.from(new Set(zielTexte.filter((z) => !z.includes("${")).flatMap(merkmaleAusWaehler)));
+const sucheMuster = (z: string) => z.startsWith(".") ? `[\\s"'\`{]${z.slice(1)}([\\s"'\`}]|$)` : z.startsWith("#") ? `id=["'{\`]+${z.slice(1)}["'}\`]` : z.replace(/"/g, '["\'`]');
+const gibtEs = (z: string, rev: string | null) => {
+  const args = rev ? ["grep", "-q", "-E", "-e", sucheMuster(z), rev, "--", "client/src"] : ["grep", "-q", "-E", "--untracked", "-e", sucheMuster(z), "--", "client/src"];
+  try { execFileSync("git", args, { cwd: WURZEL, stdio: "ignore" }); return true; } catch { return false; }
+};
+const verloren = zeichen.filter((z) => gibtEs(z, BASIS) && !gibtEs(z, null));
+ok(verloren.length === 0, `Rundgänge: alle ${zeichen.length} Ziel-Merkmale, die es vorher gab, gibt es weiter`, verloren);
 
 console.log(`\n${rot === 0 ? "GRÜN" : "ROT"}: ${gut} ok, ${rot} rot`);
 process.exit(rot === 0 ? 0 : 1);

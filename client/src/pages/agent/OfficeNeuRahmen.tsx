@@ -13,11 +13,12 @@
 // · Räume, die noch nicht umgebaut sind, laufen unverändert in ihrer dunklen Fläche (AltRaum) im neuen Rahmen.
 // Die alte Ansicht nutzt diesen Rahmen nie — sie bleibt, wie sie war.
 // ═══════════════════════════════════════════════════════════════════════════
-import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { createContext, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { Link, useLocation } from "wouter";
 import { Search, Menu, X, LogOut, Compass } from "lucide-react";
 import type { Raum } from "./OfficeShell";
 import { START_TEXT } from "@shared/fiaon-global-start";
+import { standbildMerken, standbildAus } from "./OfficeStandbild";
 import "@/styles/office-neu.css";
 import "@/styles/office-bausteine.css";
 import "@/styles/office-raum-gemeinsam.css";
@@ -140,6 +141,10 @@ export function NeuRahmen(p: NeuRahmenProps) {
 
   // Rundgang-Knopf und andere Teile werden außerhalb des Rahmens gezeichnet (Portal) — die Klasse am body gibt ihnen den Stil.
   useEffect(() => { document.body.classList.add("on-koerper"); return () => document.body.classList.remove("on-koerper"); }, []);
+  // E-567: Standbild von Leiste + Handy-Kopf für den Raumwechsel (OfficeStandbild.tsx) — nach jedem Zeichnen frisch.
+  const leisteRef = useRef<HTMLElement>(null);
+  const kopfRef = useRef<HTMLElement>(null);
+  useLayoutEffect(() => { standbildMerken(standbildAus(leisteRef.current, kopfRef.current)); });
   // ⌘K / Strg+K öffnet die Suche, überall im neuen Office.
   useEffect(() => {
     const taste = (e: KeyboardEvent) => {
@@ -226,7 +231,7 @@ export function NeuRahmen(p: NeuRahmenProps) {
   return (
     <MeldungCtx.Provider value={melden}>
       <div className="on" data-fiaon="office-neu">
-        <aside className="on-leiste" aria-label="Räume">
+        <aside className="on-leiste" aria-label="Räume" ref={leisteRef}>
           <Link href="/agent/start" className="on-marke" aria-label="FIAON Office – Startseite"><b>FIAON</b><span>OFFICE</span></Link>
           <button type="button" className="on-suche-knopf" onClick={() => setSuche(true)} aria-label="Suchen (⌘K)"><Search size={15} aria-hidden="true" />Suchen<kbd>⌘K</kbd></button>
           <nav className="on-leiste-liste" aria-label="Räume">{liste}</nav>
@@ -242,7 +247,7 @@ export function NeuRahmen(p: NeuRahmenProps) {
         </aside>
 
         <div style={{ minWidth: 0 }}>
-          <header className="on-kopf">
+          <header className="on-kopf" ref={kopfRef}>
             <Link href="/agent/start" className="on-marke" aria-label="FIAON Office – Startseite"><b>FIAON</b><span>OFFICE</span></Link>
             <button type="button" className="on-rund" onClick={() => setSuche(true)} aria-label="Suchen"><Search size={18} /></button>
             <button type="button" className="on-rund" onClick={() => setMenue(true)} aria-label="Menü öffnen" aria-expanded={menue}><Menu size={19} /></button>

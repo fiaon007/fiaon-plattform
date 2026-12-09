@@ -1,6 +1,7 @@
 import { lazy, Suspense, useEffect, type ComponentType } from "react";
 // Stil des Laders steht inline in index.html (E-287, shared/fiaon-startbuehne.ts) — vorher styles/laden.css.
 import { buehnenMotiv, buehneMindestensMs } from "@shared/fiaon-startbuehne";
+import { OfficeStandbild, hatStandbild } from "@/pages/agent/OfficeStandbild";
 import { Umleitung } from "@/components/Umleitung";
 import { Switch, Route, Redirect, useLocation } from "wouter";
 // Das Telefon des Office hängt an der App, nicht an der Seite (09.09.2026, E-169).
@@ -381,6 +382,9 @@ function admin(Component: ComponentType) {
 // (Privat) und „Fassade“ (FIAON Global, Business-Adressen; seit 29.10.2026 „Flüssiges Glas“) — shared/fiaon-startbuehne.ts. Derselbe Bildschirm
 // steht beim ersten Aufruf ab dem ersten Byte (Startbühne in index.html). Eine Quelle für beide.
 function SeiteLaedt({ pfad }: { pfad: string }) {
+  // E-567: Im Office zeigt der Lader das Standbild des hellen Rahmens (gleiche Leiste, ruhige Fläche) statt der
+  // dunklen Bühne — der Raumwechsel blitzt nicht mehr (OfficeStandbild.tsx). Ohne Standbild: wie bisher.
+  if (hatStandbild(pfad)) return <OfficeStandbild pfad={pfad} />;
   const m = buehnenMotiv(pfad, typeof window !== "undefined" ? window.location.search : "");
   return <div className={`${m.klasse} lader`} role="status" aria-label={m.aria} dangerouslySetInnerHTML={{ __html: m.innen }} />;
 }

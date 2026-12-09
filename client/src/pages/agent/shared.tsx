@@ -15,6 +15,7 @@ import {
   getUnseenImportant, markImportantSeen, type AgentUpdate,
 } from "./updates-data";
 import { FiaonWortmarke, MARKE_NAVY } from "@/components/marke/FiaonWortmarke";
+import { standbildMerken } from "./OfficeStandbild";
 
 // ============================================================================
 // Agent-Portal — gemeinsame Shell + Design-System (Paket E)
@@ -692,13 +693,20 @@ export function AgentShell(props: Parameters<typeof AgentShellInnen>[0]) {
   return <FragenAnbieter><AgentShellInnen {...props} /></FragenAnbieter>;
 }
 
+// ── E-567: DIE HÜLLE MERKT SICH DIE ANMELDUNG (Raumwechsel ohne Ladefläche) ─────────────────────────────────────
+// Jede Office-Seite baut ihre eigene AgentShell. VORHER fragte jede neue Hülle erst /agent/me, dann /agent/onboarding —
+// bis beide antworteten, verschwand der ganze Rahmen (Leiste, Kopf) hinter der Ladefläche, bei JEDEM Raumwechsel.
+// NACHHER steht die letzte bestätigte Antwort dieses Tabs sofort (nur im Speicher, nie in localStorage); die Hülle fragt
+// trotzdem neu und folgt der Antwort (abgemeldet → Anmeldung, anderes Konto → neuer Stand). Abmelden löscht den Merker.
+let huellenMerker: { agent: AgentInfo; onboarding: boolean | null } | null = null;
+
 function AgentShellInnen({ children, onRefresh }: { children: ReactNode; onRefresh?: () => void }) {
-  const [agent, setAgent] = useState<AgentInfo | null>(null);
-  const [checked, setChecked] = useState(false);
+  const [agent, setAgent] = useState<AgentInfo | null>(() => huellenMerker?.agent ?? null);
+  const [checked, setChecked] = useState(() => !!huellenMerker);
   const [fbUnread, setFbUnread] = useState(0);
   // Onboarding-Gate (Prompt 1): solange nicht abgeschlossen, sieht der Agent
   // nur den Onboarding-Flow — keine Leads/Kunden/Kontaktdaten.
-  const [onboardingComplete, setOnboardingComplete] = useState<boolean | null>(null);
+  const [onboardingComplete, setOnboardingComplete] = useState<boolean | null>(() => huellenMerker?.onboarding ?? null);
   const [location, navigate] = useLocation();
   // Ausklapp-Menü (mobil) — ersetzt die Fußzeilen-Leiste.
   const [menueOffen, setMenueOffen] = useState(false);
@@ -714,8 +722,15 @@ function AgentShellInnen({ children, onRefresh }: { children: ReactNode; onRefre
 
   const load = () => {
     api("/agent/me")
-      .then((r) => setAgent(r.ok ? r.json.agent : null))
-      .catch(() => setAgent(null))
+      .then((r) => {
+        const neu: AgentInfo | null = r.ok ? r.json.agent : null;
+        if (!neu) { huellenMerker = null; setAgent(null); return; }
+        const gleich = (x: AgentInfo | null) => !!x && JSON.stringify(x) === JSON.stringify(neu);
+        // Gleicher Inhalt → dasselbe Objekt behalten, sonst liefen alle Effekte am Konto beim Raumwechsel doppelt.
+        setAgent((alt) => (gleich(alt) ? alt : neu));
+        huellenMerker = { agent: gleich(huellenMerker?.agent ?? null) ? huellenMerker!.agent : neu, onboarding: huellenMerker?.agent?.email === neu.email ? huellenMerker.onboarding : null };
+      })
+      .catch(() => { huellenMerker = null; setAgent(null); })
       .finally(() => setChecked(true));
   };
   useEffect(load, []);
@@ -736,7 +751,11 @@ function AgentShellInnen({ children, onRefresh }: { children: ReactNode; onRefre
   useEffect(() => {
     if (!agent) { setOnboardingComplete(null); return; }
     api("/agent/onboarding")
-      .then((r) => setOnboardingComplete(r.ok ? !!r.json.status?.complete : true))
+      .then((r) => {
+        const fertig = r.ok ? !!r.json.status?.complete : true;
+        setOnboardingComplete(fertig);
+        if (huellenMerker && huellenMerker.agent.email === agent.email) huellenMerker.onboarding = fertig;
+      })
       .catch(() => setOnboardingComplete(true));
   }, [agent]);
 
@@ -968,6 +987,7 @@ function AgentShellInnen({ children, onRefresh }: { children: ReactNode; onRefre
     // Tipp daneben am Handy mitten im Kundengespräch abgemeldet.
     if (!telefon.abmeldenErlaubt()) return;
     await fetch("/api/fiaon/agent/logout", { method: "POST", credentials: "include" }).catch(() => {});
+    huellenMerker = null; standbildMerken(null);   // E-567: nichts vom alten Konto bleibt im Speicher
     agentSitzung.setzen(null);
     navigate("/agent");
     setAgent(null);

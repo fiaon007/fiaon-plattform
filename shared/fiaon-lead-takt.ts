@@ -141,8 +141,14 @@ export function anrufNotizPruefen(ein: {
   return { ok: true, text: gesamt, erzaehlt: ein.istLead && /^erreicht_/.test(ein.ergebnis) ? gesamt : null, einschaetzung };
 }
 
-/** Die Termin-Regel (Plan 5.1): „Erreicht — Termin vereinbart“ gibt es bei einem Business-Lead nur mit Termin im Kalender. */
-export const TERMIN_OHNE_KALENDER = "Bei einem Business-Lead gibt es „Termin vereinbart“ nur mit einem Termin im Kalender — bitte zuerst „Termin bei Justin eintragen“ (die Zeit, die ihr eben vereinbart habt). Dann ist der Termin wirklich da, er bekommt die Bestätigung und Justin die Anruf-Karte.";
+/**
+ * Die Termin-Regel (Plan 5.1): „Erreicht — Termin vereinbart“ gibt es bei einem Business-Lead nur mit Termin im Kalender.
+ * E-556 Runde 2 (08.12.2026), vorher → nachher: „… er bekommt die Bestätigung und Justin die Anruf-Karte.“ → ohne Justin — das
+ * Erstgespräch führt die Gesprächsperson (Chefbüro „Gespräche führt“): führt Justin, bekommt er „Termin steht“ und die Anruf-Karte,
+ * sonst bekommt sie das Erstgespräch als Aufgabe mit Mail. Der Knopfname „Termin bei Justin eintragen“ bleibt wörtlich
+ * (scripts/pruef-lead-takt.ts liest ihn).
+ */
+export const TERMIN_OHNE_KALENDER = "Bei einem Business-Lead gibt es „Termin vereinbart“ nur mit einem Termin im Kalender — bitte zuerst „Termin bei Justin eintragen“ (die Zeit, die ihr eben vereinbart habt). Dann ist der Termin wirklich da, er bekommt die Bestätigung, und wer das Erstgespräch führt, bekommt deine Notiz.";
 
 // ── DER EINE STAND ──────────────────────────────────────────────────────────
 /** Was am Lead passiert — vom Anruf-Ergebnis, vom Kalender, vom Gesprächsergebnis, von Justins Knopf. */

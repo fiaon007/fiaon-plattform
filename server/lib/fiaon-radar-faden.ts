@@ -51,13 +51,15 @@ import {
   RADAR_ANTWORT_ARTEN, RADAR_ANTWORT_SCHLUESSEL, RADAR_AUTOMATIK_SCHLUESSEL, RADAR_NACHFASS_TAGE, RADAR_ZIEL,
   RADAR_HOECHSTENS_JE_TAG, RADAR_KERNSATZ, RADAR_SIGNAL_AB, radarAutomatikLesen, radarMotorImFenster, radarAdressePruefen,
   radarBuchungslink, radarRoboter, radarPlan, radarGruss, radarPartnerGruppe, radarBeschwerde, radarStartseiteLink, RADAR_LAENDER_AKTIV,
-  RADAR_VERKAUF, radarBankVorbehalt, ohneBankVorbehalt,
-  type RadarAntwortArt, type RadarAutomatik, type RadarMotor,
+  RADAR_VERKAUF, radarBankVorbehalt, ohneBankVorbehalt, radarLandFuer,
+  type RadarAntwortArt, type RadarAutomatik, type RadarMotor, type RadarLand,
 } from "@shared/fiaon-radar";
 import { globalWortPruefen, globalWortPruefenEn } from "@shared/fiaon-global-wortregeln";
 import { RADAR_FREEMAIL } from "@shared/fiaon-radar";
-import { GLOBAL_PAKETE, globalKatalog, globalPreisText } from "@shared/fiaon-global";
-import { globalLeitfaden } from "@shared/fiaon-global-vertrieb";
+// E-556 (08.12.2026): Die Paketliste („Pakete … einmalig“) ist weg — globalKatalog bleibt nur für den Kaufpreis im Abgleich.
+import { globalKatalog } from "@shared/fiaon-global";
+import { globalLeitfaden, GLOBAL_ANGEBOT_OEFFNEN } from "@shared/fiaon-global-vertrieb";
+import { SAETZE_BETRAEGE, satz, weitererSatz } from "@shared/fiaon-global-saetze";
 import { FIAON_FIRMA } from "@shared/fiaon-firma";
 import { htmlAusText, maraSignatur, persoenlicheMailHtml, persoenlicheMailText, type SignaturDaten } from "./fiaon-signatur";
 import { radarMailPruefKi, radarPruefMitZweitmeinung } from "./fiaon-radar-pruef";
@@ -718,19 +720,103 @@ function maraFuss(): string {
   return `${FIAON_FIRMA.name} · ${FIAON_FIRMA.strasse}, ${FIAON_FIRMA.ortZeile}, ${FIAON_FIRMA.land} · ${FIAON_FIRMA.register} Nr. ${FIAON_FIRMA.companyNo}`;
 }
 
-/** Was Mara je Art zusätzlich weiß (E-361). */
+/**
+ * Was Mara je Art zusätzlich weiß (E-361). E-556 (08.12.2026), vorher → nachher: „info“ zählte Justins Geschichte selbst auf,
+ * „mit Team vor Ort“ — jetzt „aus dem Kern und den Fakten unten“ (die für das Land der Firma gelten; Team vor Ort →
+ * UEBERGANG-EINREICHUNG). „frage“: die Bankunterschrift nur für Deutschland und die Schweiz, Österreich nur der Satz unten.
+ */
 const MARA_JE_ART: Partial<Record<RadarAntwortArt | "wiedervorlage", string>> = {
   interesse: "Die Firma ist offen. Greife EINEN Punkt auf, der zu ihr passt, und biete das Gespräch an.",
-  frage: "Beantworte die Frage zuerst — kurz, ehrlich, nur mit den Fakten unten. Was die Fakten nicht hergeben, klärt das Gespräch (sag das so). Fragt die Firma, ob die Finanzierung sicher klappt oder wer entscheidet: sag positiv, was wir tun (wir bereiten alles vor und kümmern uns um alles bis zur Bankunterschrift) und biete das Gespräch an — kein Vorbehalt, keine Zusage.",
+  frage: "Beantworte die Frage zuerst — kurz, ehrlich, nur mit den Fakten unten. Was die Fakten nicht hergeben, klärt das Gespräch (sag das so). Fragt die Firma, ob die Finanzierung sicher klappt oder wer entscheidet: sag positiv, was wir tun (Deutschland und Schweiz: wir bereiten alles vor und kümmern uns um alles bis zur Bankunterschrift; Österreich: nur der Österreich-Satz unten) und biete das Gespräch an — kein Vorbehalt, keine Zusage.",
   termin_wunsch: "Die Firma will ein Gespräch.",
   rueckruf: "Die Firma möchte angerufen werden. Bestätige, dass {PERSON} anruft. Ist keine Zeit eingetragen: bitte um eine passende Zeit aus der Liste. Fehlt eine Nummer: bitte darum.",
-  info: "Die Firma möchte Unterlagen. Fasse in drei sehr kurzen Sätzen zusammen, was FIAON Global macht (eigene US-Gesellschaft mit Konto außerhalb der EU, günstigeres Geld und leichtere Finanzierung in den USA, wir kümmern uns um alles bis zur Bankunterschrift, mit Team vor Ort), sag, dass alles Weitere auf der Seite steht (den Link setzt der Server), und biete trotzdem das kurze Gespräch an, weil jede Lage anders ist.",
+  info: "Die Firma möchte Unterlagen. Fasse in drei sehr kurzen Sätzen zusammen, was FIAON Global macht — aus dem Kern und den Fakten unten —, sag, dass alles Weitere auf der Seite steht (den Link setzt der Server), und biete trotzdem das kurze Gespräch an, weil jede Lage anders ist.",
   einwand: "Die Firma hat einen Einwand oder Zweifel. Nimm ihn ernst, gib ihr recht, wo sie recht hat, und antworte EINMAL mit einer ruhigen Tatsache aus der Liste. Kein Drängen; sag, dass es völlig in Ordnung ist, wenn es nicht passt. Biete das Gespräch nur als Möglichkeit an.",
   spaeter: "Die Firma möchte später wieder hören. Bestätige kurz und freundlich, dass du dich {SPAETER} wieder meldest. KEINE Zeiten anbieten, nichts verkaufen.",
   termin_abgesagt: "Die Firma hat einen Termin abgesagt oder will ihn verschieben. Zeig Verständnis in einem Halbsatz und biete neue Zeiten an.",
   sonstiges: "Unklar, was die Firma will. Antworte kurz und freundlich und frage nach, wie du helfen kannst.",
   wiedervorlage: "WIEDERVORLAGE: Die Firma bat damals, dass wir uns jetzt wieder melden. Knüpfe in einem Satz daran an, nenne höchstens einen neuen Gedanken und biete zwei Zeiten an.",
 };
+
+// ── MARAS FAKTEN UND IHRE PRÜFUNG (E-556, 08.12.2026) ────────────────────────
+// Vorher → nachher (Funde K7/T5): Mara bekam ALLE Kundensätze des Cockpit-Leitfadens als „FAKTEN“ — seit E-556 stehen darin
+// Platzhalter ([Gesprächsperson], [Tag], [Uhrzeit] …), Länder-Marken ([DE/CH], [AT], [nur DE] …) und Sätze, die nur am Telefon
+// passen („ich bleibe am Telefon“). Daneben standen die vier Pakete „einmalig“ und „Einmalpreis, kein Abo … Partner-Steuerberater“.
+// Nachher: nur Sätze, die für das Land der Firma gelten und in einer Mail stehen dürfen (die Marke fällt weg, Platzhalter-Sätze
+// fallen heraus); Beträge stehen nur in EINER Honorar-Zeile (S12, Österreich HONORAR-AT); ein Platzhalter in Maras Antwort hält
+// sie als Entwurf an.
+
+/** Länder-Marken des Leitfadens → für welches Firmenland der Satz gilt. Eine Marke, die hier nicht steht, gilt als Platzhalter. */
+const LEITFADEN_MARKEN: Readonly<Record<string, readonly RadarLand[]>> = {
+  "DE/CH": ["DE", "CH"], "nur DE": ["DE"], DE: ["DE"], CH: ["CH"], AT: ["AT"], "anderes Land": [],
+};
+/** Marken ohne Land: eine Bedingung, die für jedes Land gilt — sie bleibt als Vorsatz in Klammern stehen. */
+const LEITFADEN_BEDINGUNGEN: ReadonlySet<string> = new Set(["bestehende US-LLC"]);
+/** Sätze nur fürs Telefonat oder für ein schon offenes Angebot — in Maras Mail nie ein Fakt. */
+const NUR_IM_GESPRAECH = /\bam Telefon\b|\bzurückrufen\b|\bdrei Minuten\b|Computer vor sich|\bhier ist\b|liegt für Sie bereit|ist freigegeben/i;
+/** Österreich (LAENDER_REGELN.AT, FMA): kein Wort zu Finanzierung, Kapital, Konto, Karte oder Beträgen, kein Honorarrechner. */
+const OESTERREICH_NIE = /Finanzierung|Auszahlung|Kapital|Kredit|Konto|Konten|Karte|Bank|Honorarrechner|Unternehmensberatung|€|US-\$|Dollar/i;
+/** E-556: ein Platzhalter aus dem Leitfaden („[Tag]“, „[Gesprächsperson]“ …). In Maras Antwort heißt das: nur Entwurf. */
+export const RADAR_PLATZHALTER = /\[[^\]]+\]/;
+
+/**
+ * Maras Fakten für eine Firma aus diesem Land — die Kundensätze des Leitfadens (globalLeitfaden). Rein.
+ * Bleiben: Sätze ohne Marke und Sätze, deren Marke das Land einschließt (die Marke fällt weg; eine Bedingung wie
+ * „ab 1 Mio. US-$“ steht in Klammern davor). Fallen heraus: Sätze mit Platzhalter, mit Betrag (die stehen in radarMaraHonorar),
+ * nur fürs Telefonat, reine Rückfragen, die Sätze zum Honorarrechner außerhalb von Deutschland und der Schweiz — und für
+ * Österreich jedes Wort zu Finanzierung, Konto, Karte und Beträgen. Jeder Satz ohne Bank-Vorbehalt (Justin, 30.10.2026).
+ */
+export function radarMaraFakten(land: RadarLand): string[] {
+  const nurDeCh = new Set(GLOBAL_ANGEBOT_OEFFNEN.filter((x) => x.kunde).map((x) => x.text));
+  const aus: string[] = [];
+  for (const b of globalLeitfaden()) {
+    for (const x of b.s) {
+      if (!x.kunde || (nurDeCh.has(x.text) && land !== "DE" && land !== "CH")) continue;
+      let gilt = true;
+      const t = ohneBankVorbehalt(x.text).replace(/\s*\[([^\]]+)\]\s*/g, (alles: string, innen: string) => {
+        const [kopf, ...bedingung] = innen.split(",").map((w) => w.trim());
+        const laender = LEITFADEN_MARKEN[kopf];
+        if (laender) {
+          if (!laender.includes(land)) gilt = false;
+          return bedingung.length ? ` (${bedingung.join(", ")}) ` : " ";
+        }
+        return LEITFADEN_BEDINGUNGEN.has(innen.trim()) ? ` (${innen.trim()}) ` : alles;
+      }).replace(/\s+/g, " ").trim();
+      if (!gilt || !t || RADAR_PLATZHALTER.test(t) || t.includes("€") || NUR_IM_GESPRAECH.test(t) || /\?[“"]?$/.test(t)) continue;
+      if (land === "AT" && OESTERREICH_NIE.test(t)) continue;
+      if (!aus.includes(t)) aus.push(t);
+    }
+  }
+  return aus;
+}
+
+/**
+ * Maras Honorar-Zeile nach dem Land der Firma — nur auf Preisfrage, wörtlich. Deutschland und Schweiz: S12, Fast-Track und
+ * der Zahlungssatz; Österreich: HONORAR-AT ohne Betrag. Englisch mit den geprüften englischen Fassungen. Rein.
+ */
+export function radarMaraHonorar(land: RadarLand, en = false): string {
+  const s = en ? "en" : "de";
+  if (land === "AT") return `„${weitererSatz("HONORAR-AT", s)}“ — ohne Betrag (Österreich).`;
+  // WEITERE_SAETZE.ZAHLUNG nur mit dem ersten Satz — „Kein Abo, keine Abbuchung.“ sagt der Team-Leitfaden nicht.
+  const zahlung = weitererSatz("ZAHLUNG", s).split(/(?<=\.)\s+/)[0];
+  // Fast-Track wie im Team-Leitfaden, Betrag aus SAETZE_BETRAEGE — eine geprüfte englische Fassung gibt es nicht.
+  const fastTrack = en ? "" : ` „Fast-Track auf Wunsch: ${SAETZE_BETRAEGE.de.fastTrack} für Vorrang in allen Schritten. Sie wählen ihn in Ihrem Angebot.“`;
+  return `„${satz("S12", s)}“${fastTrack} „${zahlung}“`;
+}
+
+/** Die Prüfung von Maras Absätzen: Wortwand, Bank-Satz, Platzhalter. Jeder Fund → Entwurf statt Versand (darfSenden). Rein. */
+export function maraPruefung(absaetze: string[], en: boolean): string[] {
+  const wand = en ? globalWortPruefenEn(absaetze.join("\n")) : globalWortPruefen(absaetze.join("\n"));
+  // Justin 30.10.2026: ein Bank-Vorbehalt hält die Antwort als Entwurf an (sie geht dann nicht von selbst).
+  const vorbehalt = radarBankVorbehalt(absaetze.join("\n"));
+  // E-556: ein Platzhalter aus dem Leitfaden („[Tag]“, „[Gesprächsperson]“ …) geht nie von selbst hinaus.
+  const platzhalter = RADAR_PLATZHALTER.exec(absaetze.join("\n"));
+  return [
+    ...wand.map((x) => `${x.treffer}: ${x.hinweis}`),
+    ...(vorbehalt ? [`„${vorbehalt}“: kein Satz, dass die Bank entscheidet (Justin, 30.10.)`] : []),
+    ...(platzhalter ? [`„${platzhalter[0]}“: ein Platzhalter aus dem Leitfaden — bitte ersetzen; die Antwort geht nur als Entwurf (E-556)`] : []),
+  ];
+}
 
 export interface MaraEingang {
   art: RadarAntwortArt; text: string; von: string; sprache: string | null;
@@ -754,8 +840,14 @@ export async function maraTextSchreiben(ein: {
   // E-458 nach E-461: der Terminlink direkt auf die Startseite — fiaon.com/?…#gespraech, englisch fiaon.com/en?…#gespraech.
   // Auch ein vor E-461 gespeicherter Link (/business?…) geht so ohne 301 hin; utm und Anker bleiben (radarStartseiteLink).
   const link = radarStartseiteLink(f.mail?.links?.gespraech ?? "https://fiaon.com/#gespraech", en);
+  // E-556 (08.12.2026): das Land der Firma („Österreich gewinnt“, dieselbe Regel wie Motor und Brief) — danach wählt Mara Fakten,
+  // Honorar und Nutzen. Vorher bekam jede Firma dieselben Sätze, auch die für Deutschland.
+  const land = radarLandFuer(f);
+  const at = land === "AT";
+  const sprache = en ? "en" : "de";
   // Justin 30.10.2026: aus den Fakten fliegt jeder Satz, dass eine Bank oder ein Institut entscheidet (Leitfaden, Pflichthinweise).
-  const kundensaetze = globalLeitfaden().flatMap((b) => b.s.filter((x) => x.kunde).map((x) => ohneBankVorbehalt(x.text))).filter(Boolean).join("\n");
+  // E-556: dazu Platzhalter, Länder-Marken, Telefon-Sätze und Beträge (radarMaraFakten).
+  const kundensaetze = radarMaraFakten(land).join("\n");
   const spaeterText = eingang.spaeter_datum
     ? new Intl.DateTimeFormat(en ? "en-GB" : "de-DE", { month: "long", year: "numeric" }).format(new Date(`${eingang.spaeter_datum}T12:00:00Z`))
     : (en ? "in a few weeks" : "in ein paar Wochen");
@@ -777,13 +869,16 @@ export async function maraTextSchreiben(ein: {
     `Was wir den Kunden des Partners bieten (selbstbewusst, Justin 30.10.2026): ${RADAR_VERKAUF.kern.join("; ")}. Nie „Ihre Kunden bekommen bei uns“.`,
     "VERBOTEN: Kapital, Kredit, Karte, Limit oder Betrag zusagen; „garantiert“; „bis zu“; Banknamen; „Steuern sparen“; „empfehlen“; dass FIAON berät; erfundene Fakten; jeder Satz, dass eine Bank oder ein Institut entscheidet, „keine Zusage“, „wir sind keine Bank“ und jeder andere Rechtsvorbehalt (Justin, 30.10.2026). Keine Emojis. Keine Anrede und keinen Gruß schreiben — die setzt der Server.",
     "Antworte ausschließlich im vorgegebenen JSON: absaetze = 1 bis 3 kurze Absätze.",
-    `Kern in einem Satz (Justin): „${RADAR_KERNSATZ.was} ${RADAR_KERNSATZ.vorteil} ${RADAR_KERNSATZ.vorOrt}“`,
+    // E-556: statt RADAR_KERNSATZ.vorOrt („unser Team vor Ort“) der feste Satz UEBERGANG-EINREICHUNG.
+    `Kern in einem Satz (Justin): „${RADAR_KERNSATZ.was} ${RADAR_KERNSATZ.vorteil} ${weitererSatz("UEBERGANG-EINREICHUNG")}“`,
   ].filter(Boolean).join("\n") : [
     `Du bist Mara Lindner, die digitale Assistentin von ${a.name} (Gründer von FIAON Global). Du beantwortest die Antwort einer Firma auf seine Mail. ${en ? "Schreibe in britischem Englisch, höflich-förmlich (you), warm, klar, kurz (40 bis 110 Wörter)." : "Sie-Form, warm, klar, kurz (40 bis 110 Wörter)"}, wie eine sehr gute Assistenz eines Gründers. Ziel: ein 30-Minuten-Telefonat${person ? ` mit ${person} aus unserem Team` : ""} — oder, wenn die Firma direkt starten will, der Weg zum Auftrag.`,
     person ? `Das Gespräch führt ${person} (nicht ${a.name}). Nenne ${person} als Gesprächspartner, wenn du über das Gespräch sprichst.` : "",
     schonVorgestellt ? "Du hast dich in diesem Faden schon vorgestellt." : `PFLICHT (KI-Verordnung Art. 50): Beginne mit einem kurzen Halbsatz, der dich vorstellt (${en ? `„I'm Mara, ${a.name}'s digital assistant —“` : `„ich bin Mara, die digitale Assistentin von ${a.name} —“`}), und mach im selben Satz mit der Sache weiter.`,
     artSatz,
-    "Preise nur, wenn danach gefragt wird (Einmalpreis, kein Abo). Steuer- und Rechtsfragen: Die klärt der Partner-Steuerberater bzw. -Anwalt im Auftrag — biete das Gespräch an.",
+    // E-556, vorher: „Preise nur, wenn danach gefragt wird (Einmalpreis, kein Abo). Steuer- und Rechtsfragen: Die klärt der
+    // Partner-Steuerberater bzw. -Anwalt im Auftrag“ — nachher: Honorar-Zeile, S10, Einzelfragen an Justin.
+    `Das Honorar nennst du nur, wenn danach gefragt wird — dann wörtlich die Honorar-Zeile ganz unten, nie eine andere Zahl. Zu Steuern sagst du nur: „${satz("S10", sprache)}“ Steuerliche oder rechtliche Einzelfragen beantwortest du nicht: Sag, dass du die Frage an ${a.name} weitergibst („Die Frage nehme ich gern auf und gebe sie an ${a.name} weiter.“), und biete das Gespräch an.`,
     gebucht
       ? `Der Termin ist SCHON eingetragen: ${gebucht.datumText}, ${gebucht.uhrzeit} Uhr (Berliner Zeit). ${gebucht.person} ruft unter ${gebucht.telefon} an. Bestätige das in einem Satz, bitte um kurze Nachricht, falls die Nummer nicht passt, und sag, dass die Bestätigung mit Kalendereintrag in einer eigenen Mail kommt. Biete KEINE weiteren Zeiten an.`
       : eingang.buchungslink
@@ -792,12 +887,23 @@ export async function maraTextSchreiben(ein: {
           ? `Biete zwei bis drei dieser freien Gesprächszeiten an, wörtlich: ${zeiten.join(" · ")}. Bitte die Firma, mit einer Zeile zu antworten, welche passt (und unter welcher Nummer ${person ?? "wir"} sie erreichen) — oder direkt über den Link zu buchen (den Link setzt der Server darunter).`
           : "Es sind gerade keine Zeiten im Kalender frei: Biete an, dass sich das Team mit zwei Vorschlägen meldet, und nenne den Link zum Buchen (setzt der Server).",
     !gebucht && !ohneZeiten ? "Nennt die Firma eine Wunschzeit, die NICHT in der Liste steht: sag das freundlich und nenne die nächstliegenden freien Zeiten aus der Liste." : "",
-    `Sprichst du über den Nutzen, dann mit Justins Geschichte, selbstbewusst und ohne Wenn und Aber: ${[...RADAR_VERKAUF.kern, ...RADAR_VERKAUF.extra].join("; ")}.`,
+    // E-556: Österreich (FMA, E-488) ohne Justins Geschichte — sie spricht von Konto, Geld und Finanzierung.
+    at
+      ? `Sprichst du über den Nutzen, dann nur mit diesem Satz: „${weitererSatz("POSITIONIERUNG-AT", sprache)}“`
+      : `Sprichst du über den Nutzen, dann mit Justins Geschichte, selbstbewusst und ohne Wenn und Aber: ${[...RADAR_VERKAUF.kern, ...RADAR_VERKAUF.extra].join("; ")}.`,
     "VERBOTEN: Kapital, Kredit, Karte, Limit oder Betrag zusagen; „garantiert“; „bis zu“; Banknamen; „Steuern sparen“; „empfehlen“; dass FIAON berät; Fristen mit Ziffern; erfundene Fakten; jeder Satz, dass eine Bank oder ein Institut entscheidet (auch auf Nachfrage), „keine Zusage“, „wir sind keine Bank“ und jeder andere Rechtsvorbehalt (Justin, 30.10.2026). Keine Ausrufezeichen-Ketten, keine Emojis. Keine Anrede und keinen Gruß schreiben — die setzt der Server.",
+    // E-556: Länderregeln (LAENDER_REGELN) — Österreich nie Finanzierung, Konto, Karte, Beträge; Schweiz Konto und Karte nie zusagen.
+    at
+      ? `Die Firma sitzt in Österreich: nie Finanzierung, Auszahlung, Kapital, Kredit, Konto, Karte, Beträge und nie „Unternehmensberatung“ — auch nicht auf Nachfrage. Zum weiteren Vorhaben sagst du nur: „${satz("S17", sprache)}“`
+      : land === "CH" ? `Die Firma sitzt in der Schweiz: Konto und Karte sagst du nie zu — dazu nur: „${weitererSatz("KONTO-CH", sprache)}“` : "",
     "Antworte ausschließlich im vorgegebenen JSON: absaetze = 1 bis 3 kurze Absätze.",
-    `Kern in einem Satz (Justin): „${RADAR_KERNSATZ.was} ${RADAR_KERNSATZ.vorteil} ${RADAR_KERNSATZ.vorOrt}“`,
-    "FAKTEN, die du sagen darfst (Sätze für Kunden):", kundensaetze,
-    `Pakete (nur bei Preisfrage): ${GLOBAL_PAKETE.map((g) => `${globalKatalog(g.key)?.label ?? g.de.name} ${globalPreisText(g.key)} einmalig`).join(", ")}.`,
+    // E-556: statt RADAR_KERNSATZ.vorOrt („unser Team vor Ort“) der feste Satz UEBERGANG-EINREICHUNG; Österreich nur POSITIONIERUNG-AT.
+    at
+      ? `Kern in einem Satz: „${weitererSatz("POSITIONIERUNG-AT", sprache)}“`
+      : `Kern in einem Satz (Justin): „${RADAR_KERNSATZ.was} ${RADAR_KERNSATZ.vorteil} ${weitererSatz("UEBERGANG-EINREICHUNG")}“`,
+    "FAKTEN, die du sagen darfst (Sätze für Kunden aus dem Land dieser Firma):", kundensaetze,
+    // E-556, vorher: „Pakete (nur bei Preisfrage): … einmalig“ (die vier alten Paketpreise) — nachher S12 bzw. HONORAR-AT nach Land.
+    `Honorar (nur wenn danach gefragt wird, wörtlich): ${radarMaraHonorar(land, en)}`,
   ].filter(Boolean).join("\n");
   const eingabe = [
     `Firma: ${f.name} (${f.website ?? f.domain}), ${f.ort ?? ""} ${f.land ?? ""}. Profil: ${JSON.stringify(f.scan?.profil?.zusammenfassung ?? f.kurz ?? "")}`,
@@ -817,10 +923,8 @@ export async function maraTextSchreiben(ein: {
     ? [en ? "Everything at a glance: https://fiaon.com/en" : "Alles auf einen Blick: https://fiaon.com", "", en ? `Book a time directly: ${link}` : `Direkt einen Termin wählen: ${link}`, ""]
     : [en ? `Book a time directly: ${link}` : `Direkt einen Termin wählen: ${link}`, ""];
   const text = [anrede, "", ...absaetze.flatMap((x) => [x, ""]), ...linkZeile, maraGruss(en), "", "—", maraFuss()].join("\n");
-  const wand = en ? globalWortPruefenEn(absaetze.join("\n")) : globalWortPruefen(absaetze.join("\n"));
-  // Justin 30.10.2026: ein Bank-Vorbehalt hält die Antwort als Entwurf an (sie geht dann nicht von selbst).
-  const vorbehalt = radarBankVorbehalt(absaetze.join("\n"));
-  const pruefung = [...wand.map((x) => `${x.treffer}: ${x.hinweis}`), ...(vorbehalt ? [`„${vorbehalt}“: kein Satz, dass die Bank entscheidet (Justin, 30.10.)`] : [])];
+  // Wortwand, Bank-Satz und (E-556) Platzhalter — jeder Fund hält die Antwort als Entwurf an.
+  const pruefung = maraPruefung(absaetze, en);
   return { text, absaetze, pruefung, en };
 }
 
@@ -1133,7 +1237,8 @@ export const NACHFASS_VORLAGEN: Record<"firma" | "partner", { absaetze: string[]
     [
       { absaetze: ["ich wollte kurz nachhaken, ob meine Nachricht von neulich bei Ihnen angekommen ist. In den USA ist Geld meist günstiger als bei uns, und um alles bis zur Unterschrift bei der Bank kümmern wir uns."], frage: "Ist das für Ihre nächsten Schritte gerade ein Thema?" },
       { absaetze: ["ich melde mich noch einmal kurz zu meiner letzten Nachricht. Mit einer eigenen LLC in den USA, dem amerikanischen Gegenstück zur GmbH, haben Sie neben der Hausbank eine zweite Quelle für Kapital."], frage: "Soll ich Ihnen in zwei Sätzen schreiben, wie das bei Ihnen aussehen könnte?" },
-      { absaetze: ["kurz noch einmal zu meiner Mail von neulich. Viele Unternehmer nutzen eine eigene Gesellschaft in den USA als zweiten Weg zu Kapital, und um alles Amerikanische kümmert sich unser Team vor Ort."], frage: "Wäre das für Sie einen kurzen Blick wert?" },
+      // E-556 (08.12.2026), vorher: „…, und um alles Amerikanische kümmert sich unser Team vor Ort.“ — nachher der feste Satz UEBERGANG-EINREICHUNG.
+      { absaetze: [`kurz noch einmal zu meiner Mail von neulich. Viele Unternehmer nutzen eine eigene Gesellschaft in den USA als zweiten Weg zu Kapital. ${weitererSatz("UEBERGANG-EINREICHUNG")}`], frage: "Wäre das für Sie einen kurzen Blick wert?" },
     ],
     [
       { absaetze: ["ich möchte Sie nicht weiter stören und lege das Thema hiermit zur Seite. Sollte zusätzliches Kapital für Ihre Pläne später wichtig werden, genügt mir eine kurze Zeile, und ich schicke Ihnen zwei Terminvorschläge."], frage: "" },
@@ -1195,7 +1300,7 @@ export async function nachfassSchreiben(f: any, stufe: number, m: RadarMotor, sc
           stufe === 1
             ? (strom === "partner"
               ? `Inhalt: kurz und freundlich nachhaken, EIN neuer Gedanke zur Zusammenarbeit, selbstbewusst (Justin 30.10.2026, z. B.: ${RADAR_VERKAUF.kern[1]}; ${RADAR_VERKAUF.extra[1]}; wir gründen ihren Mandanten oder Kunden die US-Gesellschaft und kümmern uns um alles bis zur Bankunterschrift; nie „bekommen bei uns“), und genau eine einfache Frage im Feld frage. Kein Termin, kein Anruf, kein Gespräch, kein Austausch anbieten.`
-              : `Inhalt: kurz und freundlich nachhaken, EIN neuer Gedanke, der zur Firma passt, selbstbewusst, aus diesen Fakten: „${RADAR_KERNSATZ.vorteil}“ / ${RADAR_VERKAUF.extra.map((x) => `„${x}“`).join(" / ")} / „${RADAR_KERNSATZ.vorOrt}“ / die LLC ist das US-Gegenstück zur GmbH. Den Gedanken in eigenen Worten, nie wörtlich. „ohne Sollzins“ nur mit „Einführungszeitraum“. Dazu genau eine einfache Ja/Nein-Frage im Feld frage.`)
+              : `Inhalt: kurz und freundlich nachhaken, EIN neuer Gedanke, der zur Firma passt, selbstbewusst, aus diesen Fakten: „${RADAR_KERNSATZ.vorteil}“ / ${RADAR_VERKAUF.extra.map((x) => `„${x}“`).join(" / ")} / „${weitererSatz("UEBERGANG-EINREICHUNG")}“ / die LLC ist das US-Gegenstück zur GmbH. Den Gedanken in eigenen Worten, nie wörtlich. „ohne Sollzins“ nur mit „Einführungszeitraum“. Dazu genau eine einfache Ja/Nein-Frage im Feld frage.`)
             : "Inhalt: höflicher Abschluss. Du willst nicht weiter stören; wenn das Thema gerade nicht passt, schließt du es hier; falls doch, genügt eine Zeile. Keine neue Werbung. frage = leer.",
           provisionSatz,
           "KEINE Gedankenstriche, keine Aufzählung, keine Emojis, kein Ausrufezeichen, kein Link. VERBOTEN: Beträge, Kapitalrahmen, Limits mit Zahl, Zinssätze als Zahl, Prozentzahlen, „bis zu“, Banknamen, „garantiert“, Zusagen, Bürgschaft, Steuerversprechen, „empfehlen“, Floskeln („Ich wollte mich nur kurz melden“ ist erlaubt, „Ich hoffe, es geht Ihnen gut“ nicht), jeder Satz, dass eine Bank oder ein Institut entscheidet, und jeder andere Rechtsvorbehalt (Justin, 30.10.2026). Keine Anrede, kein Gruß, die setzt der Server.",

@@ -28,6 +28,11 @@
 //  10. Die Jahresbetreuung (19.09.2026, E-196): Liste und Akte lesen sie nur bei
 //      echtem true, die Marke steht EINMAL in global-logik.ts und Liste, Akte
 //      und Chefbüro zeigen sie; die Rundgänge erklären sie ohne Scheinwerfer.
+//  11. E-556 (08.12.2026, Funde K1, K2, K19): „Wer was tut“ aus drei festen Sätzen;
+//      Kasten und Block „Individualangebot“ je nach Vertrag (Individualangebot
+//      E-271 Zeichen für Zeichen wie vorher, Kapital ohne Garantie-Sätze, Firmen-
+//      angebot/Begleitvertrag ohne Zusage); Etappen-Dialog, Abschluss-Karte und
+//      Stationen-Editor ohne Institut- und Paket-Satz.
 //
 //   npx tsx scripts/pruef-global-office.ts
 // ═══════════════════════════════════════════════════════════════════════════
@@ -39,11 +44,17 @@ import {
   dateiPruefen, UPLOAD_MAX_BYTES, ETAPPEN_TITEL, ETAPPE_KUNDENTEXT, ETAPPE_KUNDENTEXT_EN, KUNDEN_PLATZHALTER, KUNDEN_PLATZHALTER_EN,
   etappeKundentext, etappenImPaket, kundentextHinweise, nichtZusagen, US_STAATEN, staatName, telLink, ART_SONSTIGES,
   JAHRESBETREUUNG_MARKE, VERLAUF_ART,
+  ANTRAG_SATZ, angebotArt, angebotFristText, angebotLeitungText,
   type GlobalZeile,
 } from "../client/src/pages/agent/global-logik";
 import { GLOBAL_SCHAERFER, globalWortPruefen } from "../shared/fiaon-global-wortregeln";
 import { GLOBAL_PFLICHTHINWEIS } from "../shared/fiaon-global";
 import { RUNDGAENGE } from "../client/src/pages/agent/rundgaenge";
+// E-556 (08.12.2026): die festen Sätze, die Garantie-Sätze des Individualangebots und die Wände für den Kasten je Vertrag.
+import { FESTE_SAETZE, WEITERE_SAETZE, GELD_ZURUECK, beleg } from "../shared/fiaon-global-saetze";
+import { ANGEBOT_GARANTIE_FEST, ANGEBOT_PFLICHTHINWEIS } from "../shared/fiaon-global-angebot";
+import { wandPruefen } from "../shared/fiaon-wortverbote";
+import { radarBankVorbehalt } from "../shared/fiaon-radar";
 
 const WURZEL = path.resolve(import.meta.dirname ?? ".", "..");
 let gut = 0;
@@ -149,6 +160,11 @@ titel("2. Serverantwort lesen — nichts stürzt ab, nichts geht verloren");
   ok("nennt der Server dokumentArten, gilt seine Liste", akteLesen({ auftrag: { ref: "R", dokumentArten: [{ art: "ein", titel: "EIN-Bestätigung" }], unterlagen: [{ art: "pass", titel: "Pass" }] } })!.dokumentArten.map((a) => a.art).join() === "ein");
   ok("Liste: nächster Schritt als Text ODER als Objekt", zeileLesen({ ref: "R", naechsterSchritt: "Pass hochladen" })?.naechsterSchritt?.text === "Pass hochladen" && zeileLesen({ ref: "R", naechsterSchritt: { text: "x", bis: "2026-10-01" } })?.naechsterSchritt?.bis === "2026-10-01");
   ok("Liste: Betrag aus dem Katalog, wenn er fehlt", zeileLesen({ ref: "R", paket: "global_struktur" })?.betragCents === 249900);
+  // E-556: Die Art des Vertrags reist mit (die Weiche für Kasten und Block „Individualangebot“).
+  const mitArt = akteLesen({ auftrag: { ref: "R-A", angebot: { art: "kapital", ref: "IA-KAPITAL-1" } } })!;
+  const ohneArt = akteLesen({ auftrag: { ref: "R-B", angebot: { ref: "IA-1", art: 7 } } })!;
+  ok("E-556: der Angebots-Block liest `art` („kapital“); fehlt sie oder ist sie kein Text, bleibt sie leer bzw. als Text", mitArt.angebot?.art === "kapital" && akteLesen({ auftrag: { ref: "R-C", angebot: { ref: "IA-2" } } })!.angebot?.art === "" && ohneArt.angebot?.art === "7");
+  ok("E-556: ohne Angebots-Block kein Block (keine Art erfunden)", akteLesen({ auftrag: { ref: "R-D" } })!.angebot === null && akteLesen({ auftrag: { ref: "R-E", angebot: { art: "kapital" } } })!.angebot === null);
 }
 
 // ── 3. Datum ────────────────────────────────────────────────────────────────
@@ -235,6 +251,45 @@ titel("7. „Was ich dem Kunden NICHT zusage“ — aus dem Leitfaden, nichts er
   ok("drei Pflichthinweise, wörtlich aus shared/fiaon-global.ts", n.pflicht.length === 3 && n.pflicht.every((s, i) => s === GLOBAL_PFLICHTHINWEIS.de[i]));
   ok("drei Rollen-Sätze", n.rollen.length === 3 && n.rollen.every((s) => s.length > 40));
   ok("Paket-Reichweite: Struktur 2, Banking 3, Kapital 4, VIP 4, Unbekanntes 4", etappenImPaket("global_struktur") === 2 && etappenImPaket("global_banking") === 3 && etappenImPaket("global_kapital") === 4 && etappenImPaket("global_vip") === 4 && etappenImPaket("") === 4);
+
+  // ── E-556 (08.12.2026), Fund K1: „Wer was tut“ — drei feste Sätze statt GLOBAL_ROLLEN (Paket, Festpreis, Partner-Fachleute, „vor Ort“).
+  const ROLLEN = [beleg("rolle"), WEITERE_SAETZE["UEBERGANG-EINREICHUNG"].de, FESTE_SAETZE.S10.de];
+  ok("K1 „Wer was tut“ = beleg(„rolle“), UEBERGANG-EINREICHUNG, S10 — wörtlich, in dieser Reihenfolge", JSON.stringify(n.rollen) === JSON.stringify(ROLLEN), n.rollen.join(" | "));
+  ok("K1 „Wer was tut“ ohne Paket, Festpreis, Partner-Fachleute, Mandat der Partner, „vor Ort“", !/Paket|Festpreis|Einmalpreis|Steuerberater|Anwält|CPA|Ihr Mandat|vor Ort/i.test(n.rollen.join(" ")), n.rollen.join(" | "));
+  ok("K1 „Wer was tut“ besteht Hauswand, Global-Regeln und die Bank-Satz-Wand", n.rollen.every((s) => !wandPruefen(s).length && !globalWortPruefen(s).length && !radarBankVorbehalt(s)));
+
+  // ── E-556, Fund K2: der Kasten je nach Vertrag hinter dem Angebots-Block (angebotArt).
+  ok("K2 angebotArt: leer = Individualangebot (E-271), „kapital“ = Kapital, jede andere Art = anderes, ohne Block null",
+    angebotArt({ art: "" }) === "individual" && angebotArt({}) === "individual" && angebotArt({ art: "kapital" }) === "kapital"
+    && angebotArt({ art: "firma" }) === "anderes" && angebotArt({ art: "begleit" }) === "anderes" && angebotArt({ art: "neu" }) === "anderes" && angebotArt(null) === null);
+  // Individualangebot (E-271): wie vorher — ohne `art` und mit leerer `art` derselbe Kasten.
+  const e271 = nichtZusagen({ angebot: true });
+  ok("K2 Individualangebot (E-271): Garantie-Verbot und -Satz aus ANGEBOT_GARANTIE_FEST, dazu Steuer und Recht aus dem Leitfaden",
+    e271.verbote.length === 2 && e271.verbote[0] === ANGEBOT_GARANTIE_FEST.officeVerbot && e271.verbote[1] === n.verbote[1]
+    && e271.saetze.length === 2 && e271.saetze[0] === ANGEBOT_GARANTIE_FEST.officeSatz && e271.saetze[1] === n.saetze[1]);
+  ok("K2 Individualangebot: Pflichthinweise des Angebots, „Wer was tut“ wie überall", JSON.stringify(e271.pflicht) === JSON.stringify([...ANGEBOT_PFLICHTHINWEIS]) && JSON.stringify(e271.rollen) === JSON.stringify(ROLLEN));
+  ok("K2 Individualangebot: `art` leer oder null = derselbe Kasten (alter Aufruf ohne `art` bleibt gültig)", [{ angebot: true, art: "" }, { angebot: true, art: null }].every((o) => JSON.stringify(nichtZusagen(o)) === JSON.stringify(e271)));
+  // Kapital (Honorarrechner/Justin, seit 13.11.): keine Garantie-Sätze, Konto und Karten nie, Geld zurück nur für die Finanzierung.
+  const kap = nichtZusagen({ angebot: true, art: "kapital" });
+  ok("K2 Kapital: keine Garantie-Sätze des Individualangebots, nirgends „garant…“", !kap.verbote.includes(ANGEBOT_GARANTIE_FEST.officeVerbot) && !kap.saetze.includes(ANGEBOT_GARANTIE_FEST.officeSatz) && !/garant/i.test([...kap.verbote, ...kap.saetze, ...kap.pflicht, ...kap.rollen].join(" ")));
+  ok("K2 Kapital: Verbot = die „NIE zusagen“-Zeile aus dem Leitfaden, dann „Für Konten und Karten gilt die Geld-zurück-Regel nicht.“ (Team-Leitfaden 6), die Frist-Zeile nur ab 16.11., Steuer und Recht",
+    kap.verbote.length === 4 && kap.verbote[0] === n.verbote[0] && /^NIE zusagen/.test(kap.verbote[0]) && kap.verbote[1] === "Für Konten und Karten gilt die Geld-zurück-Regel nicht."
+    && /^Die Frist-Zeile gilt nur für Verträge ab 16\.11\./.test(kap.verbote[2]) && /Justin fragen/.test(kap.verbote[2]) && kap.verbote[3] === n.verbote[1], kap.verbote.join(" | "));
+  const s2Erster = FESTE_SAETZE.S2.de.slice(0, FESTE_SAETZE.S2.de.indexOf(". ") + 1);
+  ok("K2 der erste Satz von S2 ist geholt, nicht getippt (ANTRAG_SATZ)", ANTRAG_SATZ === s2Erster && FESTE_SAETZE.S2.de.startsWith(`${ANTRAG_SATZ} `) && /Sie stellen ihn selbst\.$/.test(ANTRAG_SATZ), ANTRAG_SATZ);
+  ok("K2 Kapital: Kundensätze = [DE/CH] erster Satz von S2, [DE/CH] S7 mit der Frist-Zeile (GELD_ZURUECK.de.mittel[0]), S10",
+    kap.saetze.length === 3 && kap.saetze[0] === `[DE/CH] „${ANTRAG_SATZ}“`
+    && kap.saetze[1].includes("[DE/CH]") && kap.saetze[1].includes(FESTE_SAETZE.S7.de) && kap.saetze[1].includes(GELD_ZURUECK.de.mittel[0])
+    && /^„Spare ich damit Steuern/.test(kap.saetze[2]) && kap.saetze[2].includes(FESTE_SAETZE.S10.de), kap.saetze.join(" | "));
+  ok("K2 Kapital: die Kundensätze bestehen Hauswand, Global-Regeln und die Bank-Satz-Wand", kap.saetze.every((s) => !wandPruefen(s).length && !globalWortPruefen(s).length && !radarBankVorbehalt(s)),
+    kap.saetze.map((s) => [...wandPruefen(s).map((f) => f.treffer), ...globalWortPruefen(s).map((f) => f.treffer), radarBankVorbehalt(s) ?? ""].join(",")).join(" | "));
+  ok("K2 Kapital: kein Institut-Satz, keine Kreditrahmen-und-Karten-Zusage", !/entscheidet|Kreditrahmen und (die )?(vereinbarten )?Karten/i.test([...kap.verbote, ...kap.saetze].join(" ")));
+  ok("K2 Kapital: Pflichthinweise ohne Institut-Satz (ANGEBOT_PFLICHTHINWEIS), „Wer was tut“ wie überall", JSON.stringify(kap.pflicht) === JSON.stringify([...ANGEBOT_PFLICHTHINWEIS]) && !/entscheidet/.test(kap.pflicht.join(" ")) && JSON.stringify(kap.rollen) === JSON.stringify(ROLLEN));
+  // Firmenangebot, Begleitvertrag, eine neue Art: nichts zusagen — der Kasten wie ohne Angebot.
+  for (const art of ["firma", "begleit", "neu"]) {
+    ok(`K2 „${art}“: der Kasten wie ohne Angebot (keine Garantie-Sätze, nichts zusagen)`, JSON.stringify(nichtZusagen({ angebot: true, art })) === JSON.stringify(n));
+  }
+  ok("K2 ohne Angebot zählt `art` nicht", JSON.stringify(nichtZusagen({ angebot: false, art: "kapital" })) === JSON.stringify(n) && JSON.stringify(nichtZusagen({ art: "kapital" })) === JSON.stringify(n));
 }
 
 // ── 8. Rundgänge ────────────────────────────────────────────────────────────
@@ -305,6 +360,62 @@ titel("10. Jahresbetreuung: gelesen nur bei echtem true, eine Marke, drei Anzeig
     const s = (RUNDGAENGE[schluessel]?.schritte ?? []).find((x) => /Jahresbetreuung/.test(`${x.titel} ${x.text}`));
     ok(`Rundgang „${schluessel}“ erklärt die Jahresbetreuung — ohne Scheinwerfer (die Marke steht nicht an jedem Auftrag)`, !!s && !s.ziel);
   }
+}
+
+// ── 11. E-556: Block „Individualangebot“, Kasten-Überschrift, Etappen-Dialog, Stationen-Editor ──
+titel("11. E-556: Block „Individualangebot“ je nach Vertrag — und die Seiten ohne Institut-, Paket- und Partner-Satz");
+{
+  const block = (o: Record<string, unknown>) => akteLesen({ auftrag: { ref: "R", angebot: { ref: "IA-2026-0001", buergin: "Bürgin Probe", ...o } } })!.angebot!;
+  // Individualangebot (E-271): Zeichen für Zeichen der Wortlaut von vor E-556 (Schnappschuss aus global-akte.tsx, Stand cafa551a).
+  const ALT = {
+    erfuellt: "Garantie erfüllt am 01.03.2027 — Kreditrahmen und Karten liegen vor.",
+    erstattung: "Frist abgelaufen, Garantieziel nicht erreicht — die Erstattung (alles Gezahlte) ist vorgemerkt; eine offene Teil-2-Rechnung entfällt.",
+    frist: "Frist bis 01.03.2027: FIAON garantiert bis dahin Kreditrahmen von 50.000 € und drei Business-Kreditkarten für die Gesellschaft — sonst erstattet FIAON alles Gezahlte.",
+    fristOhneZiel: "Frist bis 01.03.2027: FIAON garantiert bis dahin den Kreditrahmen und die Karten aus dem Angebot für die Gesellschaft — sonst erstattet FIAON alles Gezahlte.",
+    start: "Die Frist beginnt mit dem Start (Zahlung Teil 1; ohne sofortigen Beginn nach der Widerrufsfrist).",
+    leitung: "Bürgin: Bürgin Probe. Ist das erste Kapital ausgezahlt oder die erste Karte freigeschaltet, sag es der Leitung — sie trägt den Meilenstein ein, dann geht die Rechnung über Teil 2 raus. Sind Kreditrahmen und Karten vollständig da, ebenfalls der Leitung sagen („Garantie erfüllt“). Fehlt eine Mitwirkung des Kunden, fordere sie schriftlich an (mindestens sieben Tage Frist) und gib der Leitung Bescheid.",
+  };
+  const ziel = "Kreditrahmen von 50.000 € und drei Business-Kreditkarten";
+  ok("Individualangebot: Frist-Zeile in allen vier Ständen byte-gleich wie vorher",
+    angebotFristText(block({ garantieErfuelltAm: "2027-03-01" })) === ALT.erfuellt && angebotFristText(block({ erstattungAusgeloest: true })) === ALT.erstattung
+    && angebotFristText(block({ fristEnde: "2027-03-01", garantieZiel: ziel })) === ALT.frist && angebotFristText(block({ fristEnde: "2027-03-01" })) === ALT.fristOhneZiel
+    && angebotFristText(block({})) === ALT.start);
+  ok("Individualangebot: der Hinweis darunter byte-gleich wie vorher", angebotLeitungText(block({})) === ALT.leitung, angebotLeitungText(block({})));
+
+  // Kapital: Geld zurück nach Ziffer 4 nur für die Finanzierung — nie „garantiert … Kreditrahmen und Karten“, nie die erste Karte als Meilenstein.
+  const k = (o: Record<string, unknown> = {}) => block({ art: "kapital", ...o });
+  const kFrist = [angebotFristText(k({ garantieErfuelltAm: "2027-03-01" })), angebotFristText(k({ erstattungAusgeloest: true })), angebotFristText(k({ fristEnde: "2027-03-01", garantieZiel: "Geld-zurück-Garantie: …" })), angebotFristText(k())];
+  const kLeitung = [angebotLeitungText(k()), angebotLeitungText(k({ buergin: "" }))];
+  ok("Kapital: kein „garant…“, keine Kreditrahmen-und-Karten-Zusage, keine erste Karte, kein Institut-Satz, kein Paket", [...kFrist, ...kLeitung].every((t) => !/garant|Kreditrahmen und (die )?Karten|erste Karte|entscheidet|Paket|Festpreis/i.test(t)), [...kFrist, ...kLeitung].join(" | "));
+  ok("Kapital: Frist mit Tag und Ziffer 4, die Erstattung hängt an der Finanzierung", kFrist[2] === "Frist bis 01.03.2027 (Ziffer 4): Ist die Finanzierung bis dahin nicht ausgezahlt, erstattet FIAON alles Gezahlte. Ruhezeiten verschieben den Tag.", kFrist[2]);
+  ok("Kapital: ausgezahlt, abgelaufen und „noch kein Start“ eigens benannt", /^Finanzierung ausgezahlt am 01\.03\.2027/.test(kFrist[0]) && /^Frist abgelaufen, die Finanzierung ist nicht ausgezahlt/.test(kFrist[1]) && /beginnt mit der Zahlung von Teil 1/.test(kFrist[3]));
+  ok("Kapital: Bürgin nur mit dem Leitfaden-Satz „… nennst du nie von dir aus“; ohne Bürgin kein „Bürgin:“", kLeitung[0].startsWith("Bürgin: Bürgin Probe — die Bürgschaft nennst du nie von dir aus. ") && !/Bürgin/.test(kLeitung[1]), kLeitung.join(" | "));
+  ok("Kapital: Meilensteine und Rechnungen über die Leitung, fehlende Mitwirkung per E-Mail anfordern", kLeitung.every((t) => /Leitung im Chefbüro/.test(t) && /eingetragen oder die Finanzierung ausgezahlt/.test(t) && /fordere sie per E-Mail an/.test(t)));
+
+  // Firmenangebot, Begleitvertrag, neue Art: nichts zusagen, Fragen an Justin.
+  for (const art of ["firma", "begleit", "neu"]) {
+    const t = [angebotFristText(block({ art, garantieErfuelltAm: "2027-03-01" })), angebotFristText(block({ art, erstattungAusgeloest: true })), angebotFristText(block({ art, fristEnde: "2027-03-01", garantieZiel: "erste Runde über 250.000 $ für die US-Gesellschaft" })), angebotFristText(block({ art })), angebotLeitungText(block({ art })), angebotLeitungText(block({ art, buergin: "" }))];
+    ok(`„${art}“: keine Garantie-Sätze, kein „garant…“, kein Institut-Satz, kein Paket`, t.every((x) => !/garant|Kreditrahmen und (die )?Karten|entscheidet|Paket|Festpreis/i.test(x)), t.join(" | "));
+    ok(`„${art}“: Frist mit Tag, Einzelheiten im Vertrag, Fragen an Justin`, /^Frist bis 01\.03\.2027 — /.test(t[2]) && /Fragen dazu gibst du an Justin\.$/.test(t[2]) && /Fragen dazu gibst du an Justin\.$/.test(t[3]) && !/Bürgin/.test(t[5]));
+  }
+  // Alle Sätze des Blocks sind Anweisungen an den Mitarbeiter: Du-Form, kein „Sie“.
+  const alleNeu = [...kFrist, ...kLeitung, ...["firma"].flatMap((art) => [angebotFristText(block({ art, fristEnde: "2027-03-01" })), angebotLeitungText(block({ art }))])];
+  ok("Block-Sätze an den Mitarbeiter: kein „Sie“ (Du-Form oder neutral)", alleNeu.every((t) => !/\bSie\b|\bIhr(e|en|er)?\b/.test(t)), alleNeu.join(" | "));
+
+  // Die Seiten selbst (Quelltext ohne Kommentare).
+  const ohneKommentare = (q: string) => q.replace(/\{\/\*[\s\S]*?\*\/\}/g, "").replace(/^\s*\/\/.*$/gm, "").replace(/\/\*[\s\S]*?\*\//g, "");
+  const akteQ = ohneKommentare(fs.readFileSync(path.join(WURZEL, "client/src/pages/agent/global-akte.tsx"), "utf8"));
+  ok("Akte (K1): die Klappe heißt „Wer was tut“ — ohne „FIAON und die Partner“", akteQ.includes("<summary>Wer was tut</summary>") && !/und die Partner/.test(akteQ));
+  ok("Akte (K2): der Kasten bekommt die Art des Vertrags", /nichtZusagen\(\{ angebot: !!akte\.angebot, art: akte\.angebot\?\.art \}\)/.test(akteQ));
+  ok("Akte (K2): der Block „Individualangebot“ nimmt seine Sätze aus global-logik.ts — kein getipptes „garant…“ mehr in der Seite", /\{angebotFristText\(a\)\}/.test(akteQ) && /\{angebotLeitungText\(a\)\}/.test(akteQ) && !/garant/i.test(akteQ));
+  ok("Akte: Etappen-Dialog ohne Institut-Satz, mit dem ersten Satz von S2", !/entscheidet (allein )?das Institut/.test(akteQ) && akteQ.includes("Für Konto, Karte und Finanzierung: „{ANTRAG_SATZ}“"));
+  ok("Akte: Abschluss-Karte „aus dem Auftrag“ statt „aus dem Paket“", akteQ.includes("Wenn alles aus dem Auftrag geliefert ist") && !akteQ.includes("aus dem Paket geliefert"));
+  ok("Akte: keine Partner-Fachleute „auf eigenes Mandat“ — Steuerfragen gehen an Justin", !/auf eigenes Mandat/.test(akteQ) && /ist eine Steuerfrage — die beantwortest du nicht: Notier sie und gib sie an Justin\./.test(akteQ));
+  ok("Akte: Kopf bei einem Auftrag aus einem Angebot mit Teil 1 „Teil 1: …“ statt „… einmalig“", /akte\.angebot\?\.teile\.some\(\(t\) => t\.nr === 1\) \? `Teil 1: \$\{euroText\(akte\.betragCents\)\}`/.test(akteQ));
+  const gstQ = ohneKommentare(fs.readFileSync(path.join(WURZEL, "client/src/components/global/GlobalStationen.tsx"), "utf8"));
+  ok("Stationen-Editor (K19): Hinweis unter „Kreditrahmen und Darlehen“ ohne Institut-Satz, mit dem ersten Satz von S2 (geholt)",
+    !/entscheidet (allein )?das Institut/.test(gstQ) && gstQ.includes("Der Kunde sieht einen Betrag erst ab „Genehmigt“ — nie Institut oder Produkt. Für Konto, Karte und Finanzierung: „{ANTRAG_SATZ}“") && /\(FESTE_SAETZE\.S2\.de\)/.test(gstQ));
+  ok("Stationen-Editor: sichtbar kein „Kartenleiter“ (die Station heißt „Weitere Karten“)", !/Kartenleiter/.test(gstQ) && gstQ.includes("alle weiteren zu „Weitere Karten“"));
 }
 
 log(`\n${"═".repeat(74)}\n${gut + schlecht} Prüfungen — ${gut} grün, ${schlecht} rot.`);

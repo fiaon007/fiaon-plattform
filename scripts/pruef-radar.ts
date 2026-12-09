@@ -1682,12 +1682,18 @@ abschnitt("Kein Bank-Satz, Justins Verkaufsgeschichte (30.10.2026)");
   // E-556 (08.12.2026), vorher → nachher: Vorher erwartete diese Zeile Justins Satz „bis zur Unterschrift bei der Bank“ im
   // Cockpit-Leitfaden. Nachher folgt der Leitfaden dem Team-Leitfaden vom 08.12.: Zur Bank sagt er die festen Sätze S2/S5-C
   // („Wir bereiten jeden Antrag bei Instituten vollständig vor; Sie stellen ihn selbst.“). Strenger als vorher: Schon VOR dem
-  // Filter (ohneBankVorbehalt) steht in keinem Kundensatz ein Bank-Satz — Mara bekommt die Sätze also vollständig.
+  // Filter (ohneBankVorbehalt) steht in keinem Kundensatz ein Bank-Satz.
+  // E-556 Runde 2 (N1b): Mara bekommt nicht mehr ALLE Kundensätze, sondern ihre Auswahl je Land (radarMaraFakten) — geprüft wird
+  // darum der Leitfaden (die Quelle) UND Maras Fakten für Deutschland (die Sätze zur Bank: S2 und S5-C).
   const { satz: festerSatz } = await import("../shared/fiaon-global-saetze");
   const leitfadenRoh = gv.globalLeitfaden().flatMap((b) => b.s.filter((x) => x.kunde).map((x) => x.text));
   const leitfaden = leitfadenRoh.map((t) => sh8.ohneBankVorbehalt(t)).join("\n");
-  ok(!sh8.radarBankVorbehalt(leitfadenRoh.join("\n")) && leitfaden === leitfadenRoh.join("\n") && leitfaden.includes(festerSatz("S2")) && leitfaden.includes(festerSatz("S5-C")) && !/niemand seriös|Bankentscheidung/.test(leitfaden),
-    "Global-Leitfaden für Mara ohne Bank-Satz (auch vor dem Filter), zur Bank mit S2 und S5-C (E-556)");
+  ok(!sh8.radarBankVorbehalt(leitfadenRoh.join("\n")) && leitfaden === leitfadenRoh.join("\n") && !/niemand seriös|Bankentscheidung/.test(leitfaden),
+    "Global-Leitfaden (Quelle von Maras Fakten) ohne Bank-Satz, auch vor dem Filter (E-556)");
+  const { radarMaraFakten } = await import("../server/lib/fiaon-radar-faden");
+  const maraDe = radarMaraFakten("DE").join("\n");
+  ok(!sh8.radarBankVorbehalt(maraDe) && maraDe.includes(festerSatz("S2")) && maraDe.includes(festerSatz("S5-C")),
+    "Maras Fakten (Deutschland) ohne Bank-Satz, zur Bank mit S2 und S5-C (E-556)");
   ok(!sh8.radarBankVorbehalt(Object.values(sh8.RADAR_KERNSATZ).join(" ")) && /Bankunterschrift/.test(sh8.RADAR_KERNSATZ.was) && /außerhalb der EU/.test(sh8.RADAR_KERNSATZ.was), "Kernsatz: Konto außerhalb der EU, alles bis zur Bankunterschrift, kein Bank-Satz");
   for (const key of ["steuerberater", "kreditvermittler"]) {
     const punkte = sh8.radarPartnerAngebotPunkte(sh8.radarPartnerGruppe(key), "30 Prozent unseres Honorars, ein Jahr lang").join(" ");
@@ -1713,6 +1719,71 @@ abschnitt("Kein Bank-Satz, Justins Verkaufsgeschichte (30.10.2026)");
     "Maras Antworten und Nachfassen: Fakten ohne Bank-Satz, ein Bank-Satz hält die Antwort als Entwurf an");
   ok(!/entscheidet allein das jeweilige Institut, FIAON koordiniert/.test(pa) && !/entscheidet allein das jeweilige Institut; Steuer- und Rechtsfragen/.test(pd) && /bis zur Bankunterschrift/.test(pa) && /bis zur Bankunterschrift/.test(pd),
     "Mara für Global-Kunden: kein Institut-Satz mehr in Anweisung und Vertragstext");
+}
+
+// ═══════════════════════════════════════════════════════════════════════════
+// E-556 RUNDE 2 (N1b, 08.12.2026) — Funde K7/T5: Mara bekam alle Kundensätze des Leitfadens als Fakten, mit Platzhaltern
+// ([Gesprächsperson], [Tag] …), Länder-Marken ([DE/CH], [AT] …) und Telefon-Sätzen, dazu die vier Pakete „einmalig“ und den
+// Partner-Steuerberater. Jetzt: Fakten je Land der Firma, das Honorar als EINE Zeile (S12 bzw. HONORAR-AT), eine Platzhalter-Wand.
+// ═══════════════════════════════════════════════════════════════════════════
+abschnitt("E-556 · Maras Fakten nach Land, Honorar-Zeile, Platzhalter-Wand");
+{
+  const fd = await import("../server/lib/fiaon-radar-faden");
+  const S = await import("../shared/fiaon-global-saetze");
+  const { GLOBAL_PAKETE, globalKatalog, globalPreisText } = await import("../shared/fiaon-global");
+  const PAKETNAMEN = GLOBAL_PAKETE.flatMap((g) => [g.de.name, String(globalKatalog(g.key)?.label ?? "")]).filter(Boolean);
+  const fakten = { DE: fd.radarMaraFakten("DE"), CH: fd.radarMaraFakten("CH"), AT: fd.radarMaraFakten("AT") };
+  for (const land of ["DE", "CH", "AT"] as const) {
+    const f = fakten[land], alle = f.join("\n");
+    ok(f.length >= 8, `${land}: Mara hat Fakten (${f.length} Sätze)`);
+    ok(!alle.includes("["), `${land}: kein „[“ in Maras Fakten — keine Platzhalter, keine Länder-Marken`);
+    ok(!/einmalig|Einmalpreis|Festpreis/i.test(alle), `${land}: kein „einmalig“, „Einmalpreis“ oder „Festpreis“ in Maras Fakten`);
+    ok(!PAKETNAMEN.some((n) => alle.includes(n)) && !/Global (Struktur|Banking|Kapital|VIP)/i.test(alle) && !GLOBAL_PAKETE.some((g) => alle.includes(globalPreisText(g.key))),
+      `${land}: kein Paketname und kein alter Paketpreis in Maras Fakten`);
+    ok(!alle.includes("€"), `${land}: kein Betrag in den Fakten — Beträge stehen nur in der Honorar-Zeile`);
+    ok(!/am Telefon|drei Minuten|zurückrufen|Computer vor sich|hier ist|liegt für Sie bereit/i.test(alle) && f.every((t) => !/\?[“"]?$/.test(t)),
+      `${land}: keine Sätze nur fürs Telefonat, keine reinen Rückfragen`);
+    ok(!sh8.radarBankVorbehalt(alle) && !/Team vor Ort|Partner-Steuerberater|Partner-Anw|\bbis zu\b|Kartenleiter|\bExpress\b|kostenlos|\bBeratung/i.test(alle),
+      `${land}: kein Bank-Satz, kein Team vor Ort, keine Partner-Fachleute, kein „bis zu“, kein Express, keine Beratung`);
+    const funde = globalWortPruefen(alle);
+    ok(!funde.length, `${land}: Maras Fakten bestehen die Wortwand${funde.length ? ` (${funde.map((x) => x.treffer).join(", ")})` : ""}`);
+  }
+  const de = fakten.DE.join("\n"), ch = fakten.CH.join("\n"), at = fakten.AT.join("\n");
+  const schritte = S.sechsSchritte("de", "DE").schritte;
+  ok(de.includes(S.satz("S2")) && de.includes(S.satz("S5-C")) && de.includes(S.satz("S7")) && de.includes(S.GELD_ZURUECK.de.mittel[0]), "DE: S2, S5-C und S7 mit der Frist-Zeile");
+  ok(schritte.every((x) => de.includes(x.satz)), "DE: alle sechs Schritte, ohne Länder-Marke");
+  ok(/im Honorarrechner an/.test(de) && de.includes(S.weitererSatz("MIAMI")) && de.includes(S.weitererSatz("UNTERLAGEN-ZUERST")), "DE: der Weg über den Honorarrechner und die Sonderwege (Miami, bestehende LLC)");
+  ok(ch.includes(S.weitererSatz("KONTO-CH")) && !ch.includes(S.satz("S2")) && !schritte.filter((x) => x.nr === 3 || x.nr === 4).some((x) => ch.includes(x.satz)) && ch.includes(S.satz("S7")),
+    "CH: KONTO-CH statt S2, ohne Schritt 3 und 4 (Konten, Kreditkarten), Geld zurück (S7) gilt");
+  ok(at.includes(S.weitererSatz("POSITIONIERUNG-AT")) && at.includes(S.satz("S17")) && at.includes(S.weitererSatz("HONORAR-AT")), "AT: POSITIONIERUNG-AT, S17 und HONORAR-AT");
+  ok(!/Finanzierung|Auszahlung|Kapital|Kredit|Konto|Konten|Karte|Bank|Honorarrechner|Unternehmensberatung|US-\$|Dollar/i.test(at) && !at.includes(S.satz("S7")),
+    "AT: kein Wort zu Finanzierung, Kapital, Konto, Karte, kein Honorarrechner, kein Geld-zurück (FMA, E-488)");
+  // Die Honorar-Zeile ersetzt „Pakete (nur bei Preisfrage): … einmalig“.
+  const hDe = fd.radarMaraHonorar("DE"), hCh = fd.radarMaraHonorar("CH"), hAt = fd.radarMaraHonorar("AT");
+  ok(hDe.includes(S.satz("S12")) && hCh.includes(S.satz("S12")) && hDe.includes(S.SAETZE_BETRAEGE.de.fastTrack), "Honorar-Zeile DE/CH: S12 und Fast-Track (Betrag aus SAETZE_BETRAEGE)");
+  ok(hAt.includes(S.weitererSatz("HONORAR-AT")) && !/€|\d/.test(hAt), "Honorar-Zeile AT: HONORAR-AT, kein Betrag");
+  ok(fd.radarMaraHonorar("DE", true).includes(S.satz("S12", "en")) && fd.radarMaraHonorar("AT", true).includes(S.weitererSatz("HONORAR-AT", "en")), "Honorar-Zeile englisch: die geprüften englischen Fassungen");
+  ok(!/Kein Abo|No subscription|einmalig/i.test(hDe + fd.radarMaraHonorar("DE", true)), "Honorar-Zeile: Zahlungssatz ohne „Kein Abo, keine Abbuchung“, nichts „einmalig“");
+  // Die Platzhalter-Wand: ein Fund in der Prüfung heißt Entwurf (darfSenden verlangt eine leere Prüfung).
+  ok(fd.maraPruefung(["Am [Tag] um [Uhrzeit] Uhr ist ein Termin frei."], false).some((x) => /Platzhalter/.test(x)), "Platzhalter-Wand: „[Tag]“ in Maras Antwort → Fund, Entwurf statt Versand");
+  ok(fd.maraPruefung(["Your initial call is with [Gesprächsperson]."], true).some((x) => /Platzhalter/.test(x)), "Platzhalter-Wand auch auf Englisch");
+  ok(!fd.maraPruefung(["ich bin Mara, die digitale Assistentin von Justin Schwarzott — gern rufen wir Sie am Donnerstag um 10 Uhr an."], false).length, "Ein sauberer Satz bleibt ohne Fund");
+  ok(fd.maraPruefung(["Die Entscheidung liegt bei der Bank."], false).some((x) => /Bank entscheidet/.test(x)), "Der Bank-Satz hält weiter an");
+  ok(fd.RADAR_PLATZHALTER.test("[Datum aus dem Angebot]") && !fd.RADAR_PLATZHALTER.test("Ihr Angebot gilt bis zum 14.12."), "RADAR_PLATZHALTER: nur Klammer-Platzhalter");
+  // Quelltext: die Anweisung nimmt Land, Fakten, Honorar und Prüfung aus diesen Funktionen.
+  const fq = lies("server/lib/fiaon-radar-faden.ts");
+  const ohneKommentar = (t: string) => t.split("\n").filter((z) => !/^\s*(\/\/|\*|\/\*\*)/.test(z)).join("\n");
+  const mara = fq.slice(fq.indexOf("export async function maraTextSchreiben"), fq.indexOf("export function datenschutzEntwurf"));
+  ok(/const land = radarLandFuer\(f\)/.test(mara) && /radarMaraFakten\(land\)/.test(mara) && /radarMaraHonorar\(land, en\)/.test(mara) && /const pruefung = maraPruefung\(absaetze, en\)/.test(mara),
+    "Maras Antwort: Land der Firma (Österreich gewinnt), Fakten und Honorar nach Land, Prüfung mit Platzhalter-Wand");
+  ok(!/GLOBAL_PAKETE|globalPreisText|einmalig|Einmalpreis|Partner-Steuerberater|RADAR_KERNSATZ\.vorOrt|Team vor Ort/.test(ohneKommentar(mara)),
+    "Maras Antwort ohne Pakete, „einmalig“, Einmalpreis, Partner-Steuerberater und „Team vor Ort“ (nur noch als Vorher im Kommentar)");
+  ok(/Zu Steuern sagst du nur: „\$\{satz\("S10", sprache\)\}“/.test(mara) && /gebe sie an \$\{a\.name\} weiter/.test(mara), "Steuern nur S10, Einzelfragen gibt Mara an Justin");
+  ok(/at\s*\?\s*`Kern in einem Satz: „\$\{weitererSatz\("POSITIONIERUNG-AT", sprache\)\}“`/.test(mara) && /at\s*\?\s*`Sprichst du über den Nutzen, dann nur mit diesem Satz/.test(mara),
+    "Österreich: Kern und Nutzen nur mit POSITIONIERUNG-AT (keine Geschichte von Konto, Geld und Finanzierung)");
+  ok(!/Team vor Ort/.test(ohneKommentar(fq.slice(fq.indexOf("const MARA_JE_ART"), fq.indexOf("export interface MaraEingang")))), "Maras Hinweise je Art ohne „Team vor Ort“");
+  ok(!/Team vor Ort/.test(JSON.stringify(fd.NACHFASS_VORLAGEN)) && !/RADAR_KERNSATZ\.vorOrt/.test(ohneKommentar(fq)), "Nachfassen ohne „Team vor Ort“ (Vorlage und Anweisung: UEBERGANG-EINREICHUNG)");
+  ok(/import \{ globalKatalog \} from "@shared\/fiaon-global"/.test(fq) && !/GLOBAL_PAKETE/.test(ohneKommentar(fq)), "Die Paketliste ist aus der Datei raus (globalKatalog bleibt für den Kaufpreis im Abgleich)");
 }
 
 abschnitt("Ergebnis");

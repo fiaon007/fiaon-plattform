@@ -8,6 +8,8 @@
 //      E-556 (08.12.2026): die neuen Vorlagen …_v2 (alte Wortlaute unverändert), feste Sätze ohne Gesprächsperson BYTE-GLEICH
 //      wie vorher, Fakten/Grenzen/Muster nur aus festen Sätzen je Land, die strengere Wand, A10 Gesprächsperson (Sätze,
 //      Auftrag, Wand, Länder, Vorlagen-Weiche, Quelltext). Erfundene Gesprächsperson: „Erika Beispiel“.
+//      E-556 Runde 2 (N4a, Gegenprüfung K10/K17/T9): A10 Gegenproben der Wand (Gedankenstrich, Komma, Einschub); A11 englische
+//      Fassungen der festen Sätze in Wissen/Grenzen/Muster/Auftrag, Weg zum Angebot und Sonderwege, kein Regex-Literal mit u/s/y.
 //   B  LOKALE DATENBANK (DATABASE_URL auf 127.0.0.1:54329/fiaon_pruefstand…, WEGWERF-KOPIE): Business-Eingang (Kennung,
 //      offene Anfrage, „FIAON Global“) → nie ein Privat-Lead; zahlender Privatkunde → Privat-Mara; Welten-Sperre der Vorlagen;
 //      Weg merken (Daniels Auftrag zu, Nachfass-Stopp).
@@ -48,8 +50,10 @@ const { satz: festerSatz, weitererSatz, GELD_ZURUECK: GZ, SAETZE_BETRAEGE: SB } 
 const { wandPruefen } = await import("../shared/fiaon-wortverbote");
 
 // ═══ A ═════════════════════════════════════════════════════════════════════
-abschnitt("A1 Die Business-Vorlagen (sechs freigegebene + E-556: zwei neue Fassungen mit der Gesprächsperson)");
-const NAMEN = ["fiaon_gl_willkommen", "fiaon_gl_termin", "fiaon_gl_erinnerung", "fiaon_gl_nicht_erreicht", "fiaon_gl_nachfrage", "fiaon_gl_antwort", "fiaon_gl_termin_v2", "fiaon_gl_erinnerung_v2"];
+abschnitt("A1 Die Business-Vorlagen (sechs freigegebene + E-556: vier neue Fassungen mit der Gesprächsperson)");
+// E-556 Runde 2: dazu fiaon_gl_willkommen_v2 und fiaon_gl_nachfrage_v2 (Teil N4b, shared/fiaon-lead-texte.ts) — dieselben Prüfungen wie
+// jede Business-Vorlage (Kopf/Fuß, Platzhalter, Hauswand, Business-Wand, Knöpfe mit Aktion); Weiche und Takt prüft N4b selbst.
+const NAMEN = ["fiaon_gl_willkommen", "fiaon_gl_termin", "fiaon_gl_erinnerung", "fiaon_gl_nicht_erreicht", "fiaon_gl_nachfrage", "fiaon_gl_antwort", "fiaon_gl_termin_v2", "fiaon_gl_erinnerung_v2", "fiaon_gl_willkommen_v2", "fiaon_gl_nachfrage_v2"];
 const { sendePruefung } = await import("../server/lib/fiaon-whatsapp");
 for (const n of NAMEN) {
   const v = LT.WA_VORLAGEN.find((x) => x.name === n);
@@ -68,6 +72,11 @@ for (const n of NAMEN) {
   ok(funde.length === 0, `${n}: Hauswand grün (${funde.join(" · ")})`);
   ok(!/berat/i.test(v.text) && !/kredit|limit|schufa|bonit|antrag/i.test(v.text), `${n}: kein „Beratung“, nichts aus der Privat-Welt`);
   ok(MB.businessWand(gefuellt, { ersteAntwort: false }).length === 0, `${n}: Business-Wand grün (${MB.businessWand(gefuellt, { ersteAntwort: false }).join(" · ")})`);
+  // E-556 Runde 2: die Fassungen mit der Gesprächsperson bestehen die Wand auch MIT gp (nie „Herr Schwarzott führt/hat frei“).
+  if (/_v2$/.test(n)) {
+    const mitGp = MB.businessWand(gefuellt, { ersteAntwort: false, gp: { name: "Erika Beispiel" } });
+    ok(mitGp.length === 0 && gefuellt.includes("Erika Beispiel"), `${n}: nennt die Gesprächsperson, Business-Wand mit Gesprächsperson grün (${mitGp.join(" · ")})`);
+  }
   for (const k of v.knoepfe.filter((x) => x.typ === "QUICK_REPLY")) {
     ok(!!MB.knopfAktion(k.text) || k.text === "Keine Nachrichten mehr", `${n}: Knopf „${k.text}“ hat eine Aktion`);
   }
@@ -193,7 +202,8 @@ ok(/oder Montag/.test(MB.satzTelefon(zeiten, null)), "drei Zeiten mit „oder“
     && MB.satzGebucht(D, false, null) === MB.satzGebucht(D) && MB.satzErinnerung(D, true, null) === MB.satzErinnerung(D, true), "gp null = Justin führt (wie nicht übergeben)");
 }
 // E-556: Musterdialoge (Kosten, Kredit, USA-Reise, Steuern, seriös) — nur feste Sätze, für jedes Land durch alle Wände.
-const KREDIT_AT = /(?<![\p{L}])(?:\p{L}*finanz\p{L}*|\p{L}*auszahl\p{L}*|\p{L}*kapital\p{L}*|\p{L}*kont(?:o|en)\p{L}*|\p{L}*karte\p{L}*|\p{L}*kredit\p{L}*|unternehmensberat\p{L}*)(?![\p{L}])/iu;
+// E-556 Runde 2: über new RegExp(…, "iu") statt als Literal mit Flag „u“ (in N4a-Dateien steht kein Literal mit u/s/y — A11 prüft das).
+const KREDIT_AT = new RegExp(String.raw`(?<![\p{L}])(?:\p{L}*finanz\p{L}*|\p{L}*auszahl\p{L}*|\p{L}*kapital\p{L}*|\p{L}*kont(?:o|en)\p{L}*|\p{L}*karte\p{L}*|\p{L}*kredit\p{L}*|unternehmensberat\p{L}*)(?![\p{L}])`, "iu");
 for (const land of ["DE", "CH", "AT", "ANDERES", null] as const) {
   const muster = MB.mbMuster(land);
   gleich(muster.map((m) => m.kunde).join(" | "), "Was kostet das? | Bekomme ich damit sofort einen Kredit? | Muss ich dafür in die USA? | Spare ich damit Steuern? | Ist das seriös?", `Muster ${land}: Kosten, Kredit, USA-Reise, Steuern, seriös`);
@@ -506,6 +516,21 @@ abschnitt("A10 E-556 (08.12.2026): die Gesprächsperson — feste Sätze, Auftra
   ok(w0("Herr Schwarzott hat am Donnerstag um 10 Uhr frei.", { gp: GP }).length > 0 && w0("Herr Schwarzott hat am Donnerstag um 10 Uhr frei.").length === 0, "„Herr Schwarzott hat frei“: mit gp ein Fund, ohne gp (Justin führt) frei");
   ok(w0("Ihr Gespräch mit Herrn Schwarzott ist eingetragen.", { gp: OHNE }).length > 0 && w0("Mr Schwarzott will call you tomorrow.", { gp: GP }).length > 0 && w0("Justin Schwarzott führt das Erstgespräch.", { gp: GP }).length > 0, "mit gp: „Gespräch mit Herrn Schwarzott“, „Mr Schwarzott will call you“, „Justin Schwarzott führt“ fliegen");
   ok(w0(MB.satzUebergabe(), { gp: GP }).length === 0 && w0(MB.satzUebergabe(true), { gp: GP }).length === 0 && w0("Danke, Herr Schwarzott schickt Ihnen seine Antwort hier.", { gp: GP }).length === 0, "mit gp: die Übergabe an Justin bleibt frei");
+  // E-556 Runde 2 (T9): Gegenproben — die Wand läuft nicht mehr über Satzzeichen (, ; : — –) zum Verb eines anderen Satzteils.
+  // Vorher trafen diese erlaubten Sätze (zweiter KI-Versuch, danach eine unnötige Übergabe an Justin).
+  for (const t of [
+    `Ich bin Mara, ${MB.MB_ROLLE} — Erika Beispiel aus unserem Team führt Ihr Erstgespräch.`,
+    "Gern gebe ich das an Justin Schwarzott weiter, Erika Beispiel hat am Donnerstag frei.",
+    "Das gebe ich an Herrn Schwarzott weiter; Erika Beispiel ruft Sie wie vereinbart an.",
+    "I am Mara, Justin Schwarzott's digital assistant — Erika Beispiel from our team leads your initial call.",
+    "Thank you, I have passed this on to Mr Schwarzott, Erika Beispiel has time on Thursday.",
+  ]) ok(w0(t, { gp: GP }).length === 0, `T9 Gegenprobe ohne Fehlalarm: „${t.slice(0, 70)}…“ (${w0(t, { gp: GP }).join(" · ")})`);
+  // … und nie lockerer: ein Einschub direkt nach dem Namen (zwischen zwei Kommas oder Gedankenstrichen) trifft weiter.
+  for (const t of [
+    "Justin Schwarzott, unser Gründer, führt Ihr Erstgespräch.", "Herr Schwarzott – unser Gründer – ruft Sie morgen an.",
+    "Justin Schwarzott, der Gründer von FIAON, hat am Donnerstag frei.", "Mr Schwarzott, our founder, will call you tomorrow.",
+    "Herr Schwarzott hat am Donnerstag um 10:00 Uhr frei.", "Justin Schwarzott ruft Sie morgen an.",
+  ]) ok(w0(t, { gp: GP }).length > 0 && w0(t).length === 0, `T9 trifft weiter (mit gp), ohne gp frei: „${t}“`);
   ok(w0("Wir bereiten Ihre Kontoanträge vor.", { land: "AT" }).length > 0 && w0("Das Honorar beträgt 2.799 €.", { land: "AT" }).length > 0 && w0("Wir begleiten Sie auf dem Weg zur Finanzierung.", { land: null }).length > 0, "Österreich/unbekannt: Konto, Betrag, Finanzierung fliegen");
   ok(w0("Wir gründen Ihre US-Gesellschaft. Ihr weiteres Vorhaben besprechen wir persönlich.", { land: "AT" }).length === 0, "Österreich: POSITIONIERUNG-AT-Satz darf");
   ok(w0("Wir bereiten Ihre Kontoanträge vor.", { land: "DE" }).length === 0 && w0("Wir bereiten Ihre Kontoanträge vor.").length === 0, "Deutschland (und ohne Land, alte Aufrufer): Konto darf");
@@ -541,6 +566,130 @@ abschnitt("A10 E-556 (08.12.2026): die Gesprächsperson — feste Sätze, Auftra
   ok(/VORLAGE_V2\.termin, VORLAGE_V2\.erinnerung\]/.test(q), "Steuerpult zeigt den Stand der neuen Vorlagen bei Meta");
   const tr = q.split("export async function mbTrockenlauf(")[1] ?? "";
   ok(/await mbGespraechspersonLesen\(\)/.test(tr) && /gespraechsperson: gp, land/.test(tr) && /businessWand\(antwort, \{ ersteAntwort: true, gp, land \}\)/.test(tr), "„Mara testen“: mit Gesprächsperson und Land wie im Betrieb");
+}
+
+// ═══ A11 E-556 Runde 2 (N4a) ════════════════════════════════════════════════
+abschnitt("A11 E-556 Runde 2 (N4a): englische Fassungen der festen Sätze (K10), Weg zum Angebot und Sonderwege (K17), kein Regex-Literal mit u/s/y");
+{
+  const { beleg, FESTE_SAETZE: FS } = await import("../shared/fiaon-global-saetze");
+  const GP = { name: "Erika Beispiel" }, OHNE = { name: null };
+  const LAENDER = ["DE", "CH", "AT", "ANDERES", null] as const;
+  const PERSONEN = [null, GP, OHNE] as const;
+  const AT_EN = /\b(?:financ\w*|disburs\w*|capital|accounts?|cards?|loans?|credit\w*|consultanc\w*)\b/i;
+  const BETRAG = /\d[\d.,]*\s?(?:€|EUR\b|US-?\$|Dollar)|[€$]\s?\d/;
+  const fakten = (land: any, gp: any, sprache?: "de" | "en") => MB.mbFakten(land, gp, sprache).join("\n");
+  const name = (land: any) => land ?? "unbekannt";
+
+  // 1. Deutsch bleibt, wie es war: ohne Sprache gilt „de“ (Auftrag, Wissen, Grenzen, Muster).
+  for (const land of LAENDER) {
+    ok(JSON.stringify(MB.mbMuster(land)) === JSON.stringify(MB.mbMuster(land, "de")) && JSON.stringify(MB.mbGrenzen(land)) === JSON.stringify(MB.mbGrenzen(land, "de"))
+      && PERSONEN.every((gp) => JSON.stringify(MB.mbFakten(land, gp)) === JSON.stringify(MB.mbFakten(land, gp, "de"))), `${name(land)}: ohne Sprache = deutsche Fassung`);
+  }
+
+  // 2. K10: Englische Leads bekommen die festen Sätze in ihrer geprüften englischen Fassung — nie die deutsche.
+  const de = fakten("DE", null, "en");
+  for (const [was, soll] of [
+    ["POSITIONIERUNG", weitererSatz("POSITIONIERUNG", "en")], ["Rolle", beleg("rolle", "en")], ["Produktname", weitererSatz("PRODUKTNAME", "en")],
+    ["S12", festerSatz("S12", "en")], ["S7 mit Frist-Zeile", `${festerSatz("S7", "en")} ${GZ.en.mittel[0]}`], ["S2", festerSatz("S2", "en")],
+    ["S1, S9, S5-C", `${festerSatz("S1", "en")} ${festerSatz("S9", "en")} ${FS["S5-C"].en}`], ["S10", festerSatz("S10", "en")],
+    ["Einreichung über Partner", weitererSatz("UEBERGANG-EINREICHUNG", "en")], ["Fast-Track", `Fast-Track auf Wunsch: ${SB.en.fastTrack}`],
+    ["MIAMI", weitererSatz("MIAMI", "en")], ["Unterlagen zuerst", weitererSatz("UNTERLAGEN-ZUERST", "en")], ["Leitsatz", weitererSatz("LEITSATZ", "en")],
+    ["kein Zugriff", beleg("keinZugriff", "en")], ["für wen nicht", beleg("fuerWenNicht", "en")],
+    ["Zahlung, nur der erste Satz", "Zahlung: You pay by invoice and bank transfer to FIAON LTD."],
+  ] as const) ok(de.includes(soll), `Wissen englisch (DE): ${was} in der englischen Fassung`);
+  ok(![festerSatz("S12"), festerSatz("S7"), festerSatz("S2"), festerSatz("S10"), weitererSatz("POSITIONIERUNG"), GZ.de.mittel[0], weitererSatz("LEITSATZ"), weitererSatz("UEBERGANG-EINREICHUNG")].some((x) => de.includes(x)), "Wissen englisch (DE): keine deutsche Fassung eines festen Satzes");
+  ok(!/No subscription|direct debit|Kein Abo/i.test(de) && !/\/start\b/.test(de), "Wissen englisch: Zahlung ohne „No subscription, no direct debit.“, Honorarrechner ohne Pfad");
+  ok(de.includes("dauert rund dreißig Minuten, am Telefon, kostenfrei.") && !/auf Deutsch/.test(de) && fakten("DE", null).includes("am Telefon, auf Deutsch, kostenfrei."), "Erstgespräch: für englische Leads ohne „auf Deutsch“ (deutsch wie vorher)");
+  for (const gp of PERSONEN) {
+    const ch = fakten("CH", gp, "en");
+    ok(ch.includes(weitererSatz("KONTO-CH", "en")) && ch.includes(festerSatz("S12", "en")) && ch.includes(festerSatz("S7", "en")) && !/Konto|Konten|Karte|\baccounts?\b|\bcards?\b/i.test(ch),
+      `Wissen englisch Schweiz ${JSON.stringify(gp)}: KONTO-CH, S12, S7 englisch — ohne Konto und Karte (${(/Konto|Konten|Karte|\baccounts?\b|\bcards?\b/i.exec(ch) ?? [""])[0]})`);
+  }
+  for (const land of ["AT", null] as const) for (const gp of PERSONEN) {
+    const f = fakten(land, gp, "en"), alles = `${f}\n${MB.mbMuster(land, "en").map((x) => x.mara).join("\n")}`;
+    const fund = AT_EN.exec(alles) ?? KREDIT_AT.exec(alles) ?? BETRAG.exec(alles);
+    ok(!fund, `Wissen und Muster englisch ${name(land)} ${JSON.stringify(gp)}: ohne Finanzierung, Kapital, Konto, Karte, Betrag (${(fund ?? [""])[0]})`);
+    ok(f.includes(weitererSatz("POSITIONIERUNG-AT", "en")) && f.includes(weitererSatz("HONORAR-AT", "en")) && f.includes(festerSatz("S17", "en")) && !f.includes(weitererSatz("POSITIONIERUNG", "en")),
+      `Wissen englisch ${name(land)}: POSITIONIERUNG-AT, HONORAR-AT und S17 englisch`);
+  }
+  ok(fakten("ANDERES", null, "en").includes(festerSatz("S12", "en")) && fakten("ANDERES", null, "en").includes(festerSatz("S2", "en")), "Wissen englisch anderes Land: S12 und S2 englisch");
+  const mEn = (land: any) => MB.mbMuster(land, "en");
+  ok(mEn("DE")[0].mara.startsWith(festerSatz("S12", "en")) && mEn("AT")[0].mara.startsWith(weitererSatz("HONORAR-AT", "en")) && mEn(null)[0].mara.startsWith(weitererSatz("HONORAR-AT", "en")), "Muster englisch: Kosten mit S12 bzw. HONORAR-AT englisch");
+  ok(mEn("DE")[3].mara.startsWith(festerSatz("S10", "en")) && mEn("DE")[4].mara.startsWith(weitererSatz("LEITSATZ", "en")) && mEn("DE")[4].mara.includes(`${festerSatz("S7", "en")} ${GZ.en.mittel[0]}`)
+    && !mEn("AT")[4].mara.includes(festerSatz("S7", "en")), "Muster englisch: Steuern S10, seriös mit Leitsatz und S7 samt Frist-Zeile (Österreich ohne)");
+  ok(!/Konto|Konten|Karte|\baccounts?\b|\bcards?\b/i.test(mEn("CH").map((x) => x.mara).join(" ")), "Muster englisch Schweiz: ohne Konto und Karte");
+  ok(mEn("DE").map((x) => x.kunde).join(" | ") === MB.mbMuster("DE").map((x) => x.kunde).join(" | "), "Muster englisch: dieselben fünf Fragen (Kosten, Kredit, USA-Reise, Steuern, seriös)");
+  const gAt = MB.mbGrenzen("AT", "en").join("\n"), gCh = MB.mbGrenzen("CH", "en").join("\n"), gDe = MB.mbGrenzen("DE", "en").join("\n");
+  ok(gAt.includes(`„${festerSatz("S17", "en")}“`) && gCh.includes(`„${weitererSatz("KONTO-CH", "en")}“`) && gDe.includes(`„${festerSatz("S10", "en")}“`)
+    && gDe.includes(`„${weitererSatz("UEBERGANG-EINREICHUNG", "en")}“`) && gDe.includes("„All fees are stated in full; nothing is added.“"), "Grenzen englisch: die zitierten festen Sätze in der englischen Fassung");
+  ok(MB.mbGrenzen("DE").join("\n").includes("„Alle Beträge sind Endpreise.“") && MB.mbGrenzen("AT").join("\n").includes(`„${festerSatz("S17")}“`), "Grenzen deutsch: zitierte Sätze wie vorher");
+  const auftragFuer = (englisch: boolean, land: any, gp: any) => MB.businessAuftrag({ anrede: "Herr Muster", firma: "Muster GmbH", antworten: [], weg: null, termin: null,
+    freieZeiten: [], link: null, ersteAntwort: true, englisch, erzaehlt: [], anweisung: null, gespraechsperson: gp, land });
+  const aEn = auftragFuer(true, "DE", GP), aDe = auftragFuer(false, "DE", GP);
+  ok(aEn.includes("On engagement you pay") && !aEn.includes("Mit Vertragsschluss zahlen Sie") && aEn.includes("britischem Englisch")
+    && aEn.includes("stehen hier schon in ihrer englischen Fassung — wörtlich") && aEn.includes("die englischen festen Sätze darin wörtlich"), "Auftrag englisch: S12 englisch (Beleg K10: „On engagement you pay“) und der Hinweis zu den nur deutschen Leitfaden-Sätzen");
+  ok(aDe.includes("Mit Vertragsschluss zahlen Sie") && !/englischen Fassung|englischen festen Sätze/.test(aDe), "Auftrag deutsch: deutsche Sätze, kein Englisch-Hinweis");
+  ok(!/Konto|Konten|Karte|\baccounts?\b|\bcards?\b/i.test(auftragFuer(true, "CH", null).split("WAS DU WEISST")[1]?.split("\nGRENZEN")[0] ?? "x"), "Auftrag englisch Schweiz: Wissen ohne Konto und Karte");
+  // Alle englischen Fakten und Muster durch Hauswand, Business-Wand (mit Land und Gesprächsperson) und Wortwand.
+  let nEn = 0;
+  for (const land of LAENDER) for (const gp of PERSONEN) {
+    for (const f of MB.mbFakten(land, gp, "en")) {
+      nEn++;
+      const funde = [...sendePruefung(f, { namen: [] }), ...MB.businessWand(f, { ersteAntwort: false, gp, land }),
+        ...wandPruefen(f).filter((w) => w.art === "verboten" || w.art === "zusage").map((w) => `${w.art}: ${w.treffer}`)];
+      if (funde.length) ok(false, `Fakt englisch ${name(land)} ${JSON.stringify(gp)}: „${f.slice(0, 60)}…“ (${funde.join(" · ")})`);
+    }
+    if (gp !== null) continue;
+    for (const m of MB.mbMuster(land, "en")) {
+      nEn++;
+      const funde = [...sendePruefung(m.mara, { namen: [] }), ...MB.businessWand(m.mara, { ersteAntwort: false, land }),
+        ...wandPruefen(m.mara).filter((w) => w.art !== "floskel").map((w) => `${w.art}: ${w.treffer}`)];
+      ok(funde.length === 0 && m.mara.length <= 900, `Muster englisch ${name(land)} „${m.kunde}“ grün, höchstens 900 Zeichen (${funde.join(" · ")})`);
+    }
+  }
+  ok(nEn > 300, `englische Fakten und Muster geprüft: ${nEn}`);
+
+  // 3. K17: der Weg zum Angebot wie im Leitfaden, der Sonderweg „ohne Kapital“, kein Honorarrechner außerhalb von DE/CH.
+  for (const land of ["DE", "CH"] as const) for (const s of ["de", "en"] as const) {
+    const f = MB.mbFakten(land, null, s);
+    const zeile = f.find((x) => x.includes("Danach prüft Justin Schwarzott")) ?? "";
+    ok(zeile.includes("Ihr Angebot liegt für Sie bereit. Bitte wählen Sie Ihren Rahmen und unterzeichnen Sie. Danach prüft Justin Schwarzott Ihren Auftrag persönlich"),
+      `K17 ${land} ${s}: „Ihr Angebot liegt für Sie bereit …“ steht direkt vor „Danach prüft …“ (das „Danach“ meint die Unterschrift)`);
+    ok(!f.some((x) => /^Danach prüft/.test(x)) && !/(?:an|uns)\.\s+Danach prüft/.test(f.join(" ")), `K17 ${land} ${s}: „Danach prüft …“ folgt nie mehr auf „… fordern Sie an“ oder die Delaware-Zeile`);
+    ok(f.some((x) => x.startsWith("Der Weg zum Angebot — nur mit Kapital unter 1 Mio. US-Dollar: Ihr persönliches Angebot fordern Sie auf fiaon.com im Honorarrechner an.")), `K17 ${land} ${s}: Honorarrechner nur mit Kapital unter 1 Mio. US-Dollar`);
+    ok(f.some((x) => x.endsWith("Sie wünschen die Gesellschaft mit aktiver Betreuung, ohne Finanzierung. Senden Sie uns Ihre Anfrage; Ihr Angebot dazu erhalten Sie persönlich.")), `K17 ${land} ${s}: Sonderweg „ohne Kapital“ (Angebot persönlich, nicht aus dem Honorarrechner)`);
+    ok(MB.mbGrenzen(land, s).some((g) => g.includes("Den Honorarrechner nennst du nur „auf fiaon.com“ — und nur, wenn er mit Kapital unter 1 Mio. US-Dollar gründen will")), `K17 ${land} ${s}: Grenze zum Honorarrechner mit der Weiche`);
+  }
+  for (const land of ["AT", null, "ANDERES"] as const) for (const s of ["de", "en"] as const) for (const gp of PERSONEN) {
+    const t = [...MB.mbFakten(land, gp, s), ...MB.mbMuster(land, s).map((x) => x.mara)].join("\n");
+    ok(!/Honorarrechner|fee calculator|ohne Finanzierung/i.test(t), `K17 ${name(land)} ${s} ${JSON.stringify(gp)}: kein Honorarrechner, kein Sonderweg „ohne Kapital“ (persönlicher Weg)`);
+  }
+  for (const land of ["AT", null, "ANDERES"] as const) for (const s of ["de", "en"] as const) {
+    const g = MB.mbGrenzen(land, s);
+    ok(g.some((x) => x.endsWith("Den Honorarrechner nennst du nicht.")) && !g.some((x) => /nur „auf fiaon\.com“/.test(x)), `K17 ${name(land)} ${s}: Grenze „Den Honorarrechner nennst du nicht.“`);
+  }
+  for (const land of ["AT", null] as const) for (const s of ["de", "en"] as const) {
+    const f = fakten(land, GP, s);
+    ok(f.includes("Wir gründen für Sie eine LLC.") && !/Investoren|investor/i.test(f), `K17 ${name(land)} ${s}: LLC-Satz nur mit dem ersten Satz (ohne Investoren)`);
+  }
+  for (const land of ["DE", "CH", "ANDERES"] as const) ok(fakten(land, null).includes("Wir gründen für Sie eine LLC. Wenn Investoren einsteigen sollen, bespricht Justin Schwarzott den passenden Weg persönlich mit Ihnen."), `K17 ${land}: LLC-Satz mit beiden Sätzen (wie im Leitfaden)`);
+
+  // 4. tsc (ohne target = ES5) meldete Regex-Literale mit Flag „u“ (shared/fiaon-mara-business.ts 442–444). In den N4a-Dateien steht
+  //    kein Regex-Literal mit u, s oder y mehr — gelesen mit dem Parser von TypeScript (kein tsc-Lauf, kein Bauen).
+  const ts = (await import("typescript")).default;
+  for (const datei of ["shared/fiaon-mara-business.ts", "shared/fiaon-mara-wa-termin.ts", "scripts/pruef-mara-business.ts", "scripts/pruef-mara-wa-termin.ts"]) {
+    const sf = ts.createSourceFile(datei, lies(datei), ts.ScriptTarget.Latest, true);
+    const funde: string[] = [];
+    const geh = (k: any): void => {
+      if (k.kind === ts.SyntaxKind.RegularExpressionLiteral) {
+        const t = k.getText(sf); const flags = t.slice(t.lastIndexOf("/") + 1);
+        if (/[usy]/.test(flags)) funde.push(`Zeile ${sf.getLineAndCharacterOfPosition(k.getStart(sf)).line + 1}: /${flags}`);
+      }
+      ts.forEachChild(k, geh);
+    };
+    geh(sf);
+    ok(funde.length === 0, `${datei}: kein Regex-Literal mit Flag u, s oder y (${funde.join(" · ")})`);
+  }
 }
 
 // ═══ B ═════════════════════════════════════════════════════════════════════

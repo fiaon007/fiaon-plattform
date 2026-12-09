@@ -45,10 +45,11 @@ import { istFeiertag } from "@shared/fiaon-feiertage";
 import {
   LEAD_POST_SCHLUESSEL as S, LEAD_POST_VORGABE as V, LEAD_POST_EVENT as EV, willkommenText, nachfassText, leadMailKlartext,
   platzhalterWache, leadStoppGrund, leadMailBudget, werktagPlus, istWerktag, imSendefenster, leadAntwortArt,
-  wunschzeitErkennen, linkAnzeige, STOPP_TEXT, tagText, fremdeAdressen, gespraechspersonFuerText,
+  wunschzeitErkennen, linkAnzeige, STOPP_TEXT, tagText, fremdeAdressen, gespraechspersonFuerText, leadLand,
   type LeadMailText, type LeadStoppGrund, type LeadStoppLage, type RufLage, type LeadSprache, type LeadAntwortArt,
 } from "@shared/fiaon-global-lead-texte";
 import { schalterLesen } from "@shared/fiaon-lead-takt";
+import type { SatzLand } from "@shared/fiaon-global-saetze";
 import {
   firmaBrauchbar, antwortenAusText, antwortenSortieren, metaBlockAusText, paketwunschAus, berlinZeit, landAusTelefon, mailDomainAus,
   istWegwerf, linksEntschaerfen, leadAnzeigeName, fadenAntwortBetreff, ANRUF_ERGEBNIS_TEXT, type LeadAntwort, type MetaFrageDef,
@@ -578,6 +579,9 @@ export async function willkommenFuer(lage: LeadLage, link: { url: string; bis?: 
   return willkommenText({
     sprache: lage.sprache, name: lage.name, kanal: lage.kanal, antworten: lage.antworten, mitNachricht: lage.mitNachricht,
     paketName: lage.paketName, oesterreich: lage.oesterreich, bestandskunde: lage.bestandskunde,
+    // E-556 Runde 2 (08.12.2026, Fund K3): das Land der Lead-Lage (Spalte der Anfrage → Vorwahl → Mail-Endung, wie die Feiertage) —
+    // vorher kannte W nur `oesterreich` (nur der Partner-Satz änderte sich). Unbekannt (null) = so vorsichtig wie Österreich.
+    land: leadLand(lage.land),
     link: linkTeil(link), eingangAm: lage.echterEingang && lage.echterEingang < lage.eingangAm ? lage.echterEingang : lage.eingangAm,
     jetzt, ruf: await rufLageFuer(lage, jetzt), wunschzeit: lage.wunschzeit, kalenderLeer: !!opt.kalenderLeer,
     whatsapp: await maraWhatsappLink(link.url, lage.sprache), empfehler: lage.empfehler ?? null,
@@ -645,6 +649,8 @@ export function nachfassFuer(stufe: 1 | 2 | 3, lage: LeadLage, link: { url: stri
     whatsapp: opt.whatsapp ?? null,
     // E-487 Nachbesserung (Mangel 12): Empfehlung — N3 spricht nicht von „Ihrer Anfrage“ (die Person hat nie angefragt).
     empfehlung: lage.ip === KOOP_EMPFEHLUNG_IP,
+    // E-556 Runde 2 (08.12.2026, Fund K3): das Land wie in W — es ändert N2 Zeile 3 (Österreich/unbekannt ohne Bank, Schweiz ohne Bank-Wort).
+    land: leadLand(lage.land),
     // E-554: wie in W — nur, wenn nicht Justin das Erstgespräch führt.
     ...(opt.gespraechsperson ? { gespraechsperson: opt.gespraechsperson } : {}),
   });
@@ -1766,7 +1772,16 @@ export async function leadNachfassLauf(jetzt: Date = new Date(), lauf: Lauf = sq
 // ═══════════════════════════════════════════════════════════════════════════
 // INFO-MAIL NACH DEM ANRUF (Firmen-Cockpit) — die Regeln für Global-Leads
 // ═══════════════════════════════════════════════════════════════════════════
-export interface InfoMailUrteil { lead: boolean; anfrageId: number | null; sperre: string | null; link: string | null; art: "erreicht" | "nicht_erreicht" | "neutral" }
+export interface InfoMailUrteil {
+  lead: boolean; anfrageId: number | null; sperre: string | null; link: string | null; art: "erreicht" | "nicht_erreicht" | "neutral";
+  /**
+   * E-556 Runde 2 (08.12.2026, Fund T7): das Land der Anfrage aus derselben Lead-Lage wie W/N und die Feiertage (Spalte der Anfrage
+   * → Vorwahl → Mail-Endung, über leadLand) — DE, AT, CH, ANDERES oder null (keine Anfrage bzw. nichts erkennbar). Die Info-Mail-
+   * Route nimmt es für einen Lead VOR Vorwahl und Mail-Endung der Karte (sonst bekäme ein Lead mit „AT“ in der Anfrage und deutscher
+   * Handynummer die Deutschland-Fassung mit Beträgen).
+   */
+  land: SatzLand | null;
+}
 
 /**
  * Darf die Info-Mail an diese Firma? Ein Global-Lead (offene Anfrage, 60 Tage): nie bei einem Termin (die Bestätigung hat er,
@@ -1779,22 +1794,24 @@ export async function infoMailUrteil(firma: { email: string | null; telefon: str
     : letztesErgebnis && ["nicht_erreicht", "mailbox"].includes(letztesErgebnis) ? "nicht_erreicht" : "neutral";
   const { offeneAnfrageFuer } = await import("./fiaon-lead-weg");
   const a = await offeneAnfrageFuer(firma.email, firma.telefon, lauf).catch(() => null);
-  if (!a) return { lead: false, anfrageId: null, sperre: null, link: null, art };
+  if (!a) return { lead: false, anfrageId: null, sperre: null, link: null, art, land: null };
   const lage = await leadLageLesen(a.anfrageId, lauf).catch(() => null);
-  if (!lage) return { lead: false, anfrageId: null, sperre: null, link: null, art };
-  if (lage.stopp.privat) return { lead: false, anfrageId: lage.anfrageId, sperre: "Diese Anfrage läuft über den Privat-Weg (Beschwerde oder Privatkunde) — keine Business-Info-Mail.", link: null, art };
-  if (lage.stopp.termin) return { lead: true, anfrageId: lage.anfrageId, sperre: "Er hat schon ein Gespräch (Termin) — keine Info-Mail vor dem Gespräch, die Bestätigung hat er.", link: null, art };
-  if (lage.stopp.abgemeldet) return { lead: true, anfrageId: lage.anfrageId, sperre: "Er möchte keine Mails mehr.", link: null, art };
+  if (!lage) return { lead: false, anfrageId: null, sperre: null, link: null, art, land: null };
+  // E-556 Runde 2: das Land aus derselben Lage (für die Info-Mail-Route, Fund T7).
+  const land = leadLand(lage.land);
+  if (lage.stopp.privat) return { lead: false, anfrageId: lage.anfrageId, sperre: "Diese Anfrage läuft über den Privat-Weg (Beschwerde oder Privatkunde) — keine Business-Info-Mail.", link: null, art, land };
+  if (lage.stopp.termin) return { lead: true, anfrageId: lage.anfrageId, sperre: "Er hat schon ein Gespräch (Termin) — keine Info-Mail vor dem Gespräch, die Bestätigung hat er.", link: null, art, land };
+  if (lage.stopp.abgemeldet) return { lead: true, anfrageId: lage.anfrageId, sperre: "Er möchte keine Mails mehr.", link: null, art, land };
   const einst = await leadPostEinstellungen(lauf);
   if (art === "nicht_erreicht" && lage.weg?.willkommenStatus === "gesendet" && !lage.weg.stoppAm && einst.nachfassAn) {
-    return { lead: true, anfrageId: lage.anfrageId, sperre: "Justins Nachfass-Mail übernimmt „nicht erreicht“ (am nächsten Werktag um 10 Uhr) — keine zweite Mail.", link: null, art };
+    return { lead: true, anfrageId: lage.anfrageId, sperre: "Justins Nachfass-Mail übernimmt „nicht erreicht“ (am nächsten Werktag um 10 Uhr) — keine zweite Mail.", link: null, art, land };
   }
   // Nach einem ERREICHTEN Anruf hat er um die Unterlagen gebeten — dann zählt der Tagesdeckel nicht (das Willkommen von heute
   // hielte sonst die versprochene Info-Mail auf); die Grenze von fünf Mails bis zum Gespräch gilt immer.
   const budget = leadMailBudget({ letzte24h: art === "erreicht" ? 0 : lage.budget.letzte24h, gesamt: lage.budget.gesamt });
-  if (!budget.ok) return { lead: true, anfrageId: lage.anfrageId, sperre: `Mail-Budget: ${budget.grund}.`, link: null, art };
+  if (!budget.ok) return { lead: true, anfrageId: lage.anfrageId, sperre: `Mail-Budget: ${budget.grund}.`, link: null, art, land };
   const link = await leadCodeSichern(lage.anfrageId, { firmaId: lage.firmaId, lauf }).catch(() => null);
-  return { lead: true, anfrageId: lage.anfrageId, sperre: null, link: link?.url ?? null, art };
+  return { lead: true, anfrageId: lage.anfrageId, sperre: null, link: link?.url ?? null, art, land };
 }
 
 /** Nach der Info-Mail an einen Global-Lead: der Nachfass endet (Gutachten 0, Mangel 6 — sonst zwei Mails, zwei Stimmen). */

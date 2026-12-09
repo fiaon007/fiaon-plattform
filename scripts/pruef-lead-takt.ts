@@ -23,6 +23,8 @@
 //   E-490 (09.11.2026): A13 (Mail je Fall, zweiter Lauf, Termin 60 Tage), B9; Nachbesserung (Gutachten): A13 (nur bestätigte
 //   Fälle in der Mail, NEU markiert, gemailt ∩ rot, neueste zuerst), B10 (Versand scheitert/wirft → Merker zurück; rot → gelb →
 //   rot; nur bestätigte Fälle; Kontakt erst nach der Buchung; echter Meta-Eingang für WhatsApp-Wächter und T1).
+//   E-556 Runde 2 (08.12.2026): A14 (Team-Modus: Begrüßung/Terminnachricht warten auf Metas Freigabe der …_v2 → gelb, keine Mail;
+//   der Wächter liest den Vermerk in eigener Abfrage); A10/A12 lesen die Anruf-Route seit E-554 in firmaAnrufSpeichern.
 // Verschickt nichts: Schlüssel in der Umgebung → Abbruch; Mails über die Attrappen. Repo öffentlich: nur erfundene Menschen.
 // ═══════════════════════════════════════════════════════════════════════════
 import { readFileSync } from "node:fs";
@@ -316,7 +318,13 @@ abschnitt("A10 E-487 Rückruf selbst eintragen (rein)");
   ok(ST.rueckrufTage("2026-03-28", 2).join() === "2026-03-28,2026-03-30" && ST.rueckrufTage("2026-12-31", 2).join() === "2026-12-31,2027-01-01", "Zeitumstellung und Jahreswechsel");
   ok((ST.RUECKRUF_ERGEBNISSE as readonly string[]).join() === "erreicht_interesse,nicht_erreicht,mailbox", "nur Interesse / nicht erreicht / Mailbox nehmen den Rückruf mit");
   const route = lies("server/routes/fiaon-firmen.ts");
-  ok(/rueckrufLesen\(req\.body\?\.wiedervorlage, req\.body\?\.rueckrufZeit, berlinToday\(\)\)/.test(route) && !/String\(req\.body\.wiedervorlage\)\.slice\(0, 10\)/.test(route), "Anruf-Route prüft den Rückruf (kein ungeprüfter Text mehr als Datum)");
+  // E-556 Runde 2 (08.12.2026): nur die ERWARTUNG nachgezogen, der Code ist unverändert — seit E-554 steht der Rumpf der Anruf-Route in
+  // firmaAnrufSpeichern(id, body, agent) (auch das Ergebnis an einem offenen Angebot nimmt diesen Weg); die Route reicht req.body durch.
+  // Vorher → nachher: „rueckrufLesen(req.body?.wiedervorlage, …)“ in der Route → „rueckrufLesen(body?.wiedervorlage, …)“ dort.
+  const speichern10 = route.split("export async function firmaAnrufSpeichern(")[1]?.split("\n}\n")[0] ?? "";
+  const anruf10 = route.split('router.post("/agent/firmen/:id/anruf"')[1]?.split("\n});\n")[0] ?? "";
+  ok(/rueckrufLesen\(body\?\.wiedervorlage, body\?\.rueckrufZeit, berlinToday\(\)\)/.test(speichern10) && /firmaAnrufSpeichern\(Number\(req\.params\.id\), req\.body \?\? \{\}/.test(anruf10)
+    && !/String\((?:req\.)?body\??\.wiedervorlage\)\.slice\(0, 10\)/.test(route), "Anruf-Route prüft den Rückruf (kein ungeprüfter Text mehr als Datum) — seit E-554 in firmaAnrufSpeichern");
   ok(/AT TIME ZONE 'Europe\/Berlin'\) END,\s*rueckruf_erinnert_am = NULL/.test(route), "Rückruf-Uhrzeit wird als Berliner Zeit gespeichert, Erinnerung neu gestellt");
   const takt = lies("server/lib/fiaon-lead-takt.ts");
   ok(/if \(versandErlaubt\(\)\) gearbeitet \+= await rueckrufErinnern\(jetzt, lauf\)/.test(takt) && /FOR UPDATE SKIP LOCKED/.test(takt), "Erinnerung im Takt, beansprucht vor dem Senden (keine Doppelmail)");
@@ -482,7 +490,10 @@ abschnitt("A12 E-487 Ergebnis-Wächter „Lead-Kette“ — W, N, WhatsApp (rein
   const route = lies("server/routes/fiaon-firmen.ts");
   const anruf = route.split('router.post("/agent/firmen/:id/anruf"')[1]?.split("\n});\n")[0] ?? "";
   const telJa = route.split("async function telefonJaMerken(")[1]?.split("\n}\n")[0] ?? "";
-  ok(/whatsappJaGewaehlt\(req\.body\?\.felder\)/.test(anruf) && /telefonJaMerken\(\{ firma, anfrageId: lead\.lead \? lead\.anfrageId : null, ergebnis/.test(anruf), "Anruf-Route: felder.whatsapp_ja geht mit dem Ergebnis an telefonJaMerken");
+  // E-556 Runde 2 (08.12.2026): nur die ERWARTUNG nachgezogen (wie A10) — seit E-554 ruft die Anruf-Route firmaAnrufSpeichern(id, body, agent).
+  const speichern12 = route.split("export async function firmaAnrufSpeichern(")[1]?.split("\n}\n")[0] ?? "";
+  ok(/firmaAnrufSpeichern\(Number\(req\.params\.id\), req\.body \?\? \{\}/.test(anruf) && /whatsappJaGewaehlt\(body\?\.felder\)/.test(speichern12)
+    && /telefonJaMerken\(\{ firma, anfrageId: lead\.lead \? lead\.anfrageId : null, ergebnis/.test(speichern12), "Anruf-Route: felder.whatsapp_ja geht mit dem Ergebnis an telefonJaMerken (seit E-554 in firmaAnrufSpeichern)");
   ok(/if \(!ein\.anfrageId\) return \{ gemerkt: false/.test(telJa) && /TELEFON_JA_ERGEBNISSE/.test(telJa) && /telefonOptinMerken\(/.test(telJa) && /'whatsapp_ja'/.test(telJa), "… nur mit Anfrage, nur nach „Erreicht — Interesse“ oder „Termin vereinbart“ (TELEFON_JA_ERGEBNISSE), gemerkt über telefonOptinMerken, Zeile im Verlauf");
   const jt = route.split('router.post("/agent/firmen/:id/justin-termin"')[1]?.split("\n});\n")[0] ?? "";
   ok(/whatsappJaGewaehlt\(b\.felder\)/.test(jt) && /ergebnis: "erreicht_termin"/.test(jt) && /mitWa \? \{ whatsapp_ja: true \}/.test(seite.split("const justinEintragen")[1] ?? ""), "… auch bei „Termin bei Justin eintragen“ (dann kommt die Bestätigung auch auf WhatsApp)");
@@ -648,6 +659,54 @@ abschnitt("A13 E-490 Lead-Kette: Mail je Fall, zweiter Lauf, Termin 60 Tage, alt
   // ── Rundgänge nachgezogen ──
   const rg = lies("client/src/pages/agent/rundgaenge.ts");
   ok(/Ein NEUER roter Fall kommt sofort per Mail/.test(rg) && /alte Formular-Fassung \(ohne WhatsApp-Satz\)/.test(rg) && /Ein NEUES Formular findet die Plattform selbst/.test(rg), "Rundgang Lead-Motor nachgezogen (F1, F2–F5)");
+}
+
+// ═══════════════════════════════════════════════════════════════════════════
+abschnitt("A14 E-556 Runde 2 (08.12.2026): Team-Modus — Vorlage wartet auf Metas Freigabe → gelb, keine Mail (rein, erfundene Anfragen)");
+{
+  // Seit 08.12. führt die Gesprächsperson die Erstgespräche. Die alten Vorlagen nennen Justin — der Takt schickt im Team-Modus erst die
+  // neuen (…_v2), sobald Meta sie freigibt. Bis dahin vermerkt er „wartet“ an der Zeile (Begrüßung: willkommen_status, Terminnachricht:
+  // termin_wartet_id). Vorher → nachher: nach 30 Fensterminuten ROT mit Mail an Justin, je Lead, bis Meta freigab → GELB ohne Mail.
+  type Wz = import("../server/lib/fiaon-lead-takt-regeln").KetteWaZeile;
+  const MBS = await import("../server/lib/fiaon-mara-business");
+  const Z = (o: Partial<Wz> = {}): Wz => ({
+    anfrageId: 961, eingangAm: um("2026-12-08", 10), status: "neu", nummer: "4915500000961", ja: "telefon:Erika Beispiel", jaSeit: um("2026-12-08", 10),
+    terminKommend: false, terminVorbei: false, kontakt: false, begruessungFehler: null, ...o,
+  });
+  const leer = { ohneAnfrage: [], falsch: [] };
+  const jetzt = um("2026-12-08", 12);
+  const T_WARTET = R.WA_TERMIN_WARTET_V2, B_WARTET = MBS.BEGRUESSUNG_WARTET_V2;
+  ok(/^wartet: fiaon_gl_termin_v2 /.test(T_WARTET) && /^wartet: fiaon_gl_willkommen_v2 /.test(B_WARTET)
+    && [T_WARTET, B_WARTET].every((x) => x.replace(/^wartet:\s*/, "").length <= 100 && !/[()]/.test(x)), "beide Stände folgen dem Muster „wartet: …“, nennen die neue Vorlage und passen ganz in die Wächter-Zeile (≤ 100 Zeichen, ohne Klammern)");
+
+  const t = R.waLueckeUrteil({ an: true, zeilen: [Z({ status: "termin", terminKommend: true, versucht: false, wartet: T_WARTET })], ...leer }, jetzt);
+  ok(t.an === true && t.stufe === "gelb" && t.faelle.length === 0 && /Terminnachricht wartet \(fiaon_gl_termin_v2 noch nicht von Meta freigegeben/.test(t.text) && /der Takt versucht es wieder/.test(t.text),
+    `Termin steht, Terminnachricht wartet auf fiaon_gl_termin_v2 → gelb, kein Fall für die Mail (${t.text.split("\n")[0]})`);
+  ok(!R.ketteMailPlan({ alarm: t, merker: R.ketteMerkerLesen(""), neu: true, jetzt }).mailen, "… und keine Mail an Justin (vorher: rot, eine Mail je Termin)");
+  ok(R.waLueckeUrteil({ an: true, zeilen: [Z({ status: "termin", terminKommend: true, versucht: false })], ...leer }, jetzt).stufe === "rot",
+    "Gegenprobe: derselbe Termin OHNE Vermerk bleibt rot (führt Justin und die alte Vorlage ist nicht nutzbar, ist wirklich etwas kaputt)");
+  const b = R.waLueckeUrteil({ an: true, zeilen: [Z({ wartet: B_WARTET })], ...leer }, jetzt);
+  ok(b.an === true && b.stufe === "gelb" && b.faelle.length === 0 && /Begrüßung wartet \(fiaon_gl_willkommen_v2 noch nicht von Meta freigegeben/.test(b.text),
+    "Begrüßung wartet auf fiaon_gl_willkommen_v2 (Team-Modus) → gelb, keine Mail");
+  ok(R.waFallStufe(Z({ terminKommend: true, wartet: T_WARTET })) === "gelb" && R.waFallStufe(Z({ wartet: B_WARTET })) === "gelb", "waFallStufe: wartend = gelb (Begrüßung und Terminnachricht)");
+  const gem = R.waLueckeUrteil({ an: true, zeilen: [
+    Z({ anfrageId: 962 }), Z({ anfrageId: 963, wartet: B_WARTET }), Z({ anfrageId: 964, status: "termin", terminKommend: true, wartet: T_WARTET }),
+  ], ...leer }, jetzt);
+  ok(gem.stufe === "rot" && gem.faelle.join() === "962" && Object.keys(gem.fallZeilen ?? {}).join() === "962" && /Anfrage #963[^\n]*Begrüßung wartet/.test(gem.text) && /Anfrage #964[^\n]*Terminnachricht wartet/.test(gem.text),
+    "gemischt: rot (und in der Mail) nur der nie versuchte Fall, die wartenden stehen gelb darunter");
+  ok(!/@|\+49\s?1[5-7]/.test(t.text + b.text + gem.text) && !BANK_SATZ.test(t.text + b.text + gem.text), "Texte: keine Adresse, keine Nummer, kein Bank-Satz");
+
+  // ── Quelltext: der Wächter liest den Vermerk robust ──
+  const takt14 = lies("server/lib/fiaon-lead-takt.ts");
+  const lesen14 = takt14.split("export async function leadKetteLesen(")[1]?.split("\n}\n")[0] ?? "";
+  const grosseAbfrage = lesen14.split("const roh = (await lauf.unsafe(`")[1]?.split("`, [namen")[0] ?? "";
+  ok(grosseAbfrage.length > 1000 && !/termin_wartet_id/.test(grosseAbfrage), "die große Abfrage des Wächters kennt termin_wartet_id NICHT (fehlt die Spalte nach dem Deploy noch, verstummt er nicht)");
+  ok(/SELECT DISTINCT termin_wartet_id AS id FROM fiaon_wa_global WHERE termin_wartet_id = ANY\(\$\{offeneTermine\}\)`\.catch\(\(\) => \[\]\)/.test(lesen14)
+    && /r\.termin_kommend_id != null && !r\.termin_gemeldet/.test(lesen14), "eigene Abfrage mit eigenem Auffangen — nur für Termine, deren Terminnachricht noch nicht verbucht ist");
+  ok(/wartet: terminKommend\s*\? \(!r\.termin_gemeldet && wartendeTermine\.has\(Number\(r\.termin_kommend_id\)\) \? WA_TERMIN_WARTET_V2 : null\)\s*: \(stand && \/\^wartet\/i\.test\(stand\) \? stand : null\)/.test(lesen14),
+    "„wartet“ nur zu GENAU diesem Termin und nur, solange er nie versucht wurde; die Begrüßung liest ihren Stand wie bisher");
+  const regeln14 = lies("server/lib/fiaon-lead-takt-regeln.ts");
+  ok(/\$\{z\.terminKommend \? "Terminnachricht" : "Begrüßung"\} wartet \(\$\{waGrund\(z\.wartet\)\}\)/.test(regeln14), "die gelbe Zeile sagt, was wartet (Begrüßung oder Terminnachricht)");
 }
 
 // ═══════════════════════════════════════════════════════════════════════════

@@ -1097,6 +1097,9 @@ const NACHHOL_WORT: Record<string, string> = {
 // Justins digitale Assistentin für Business-Leads: begrüßt einmal mit der Wahl Telefon/E-Mail/WhatsApp (nur mit Ja zu
 // WhatsApp), beantwortet Fragen, trägt das Gespräch bei Justin ein, übergibt alles Individuelle an Justin. E-Mail bleibt
 // Justins Stimme (js@). Zwei Schalter (Vorgabe AN), der Stand der sechs Vorlagen bei Meta und „Mara testen“ (nichts gesendet).
+// E-556 Runde 2 (08.12.2026, Fund K14/K15): Kartentext vorher „Telefonat mit Justin … trägt das Gespräch bei Justin ein“ →
+// nachher das Erstgespräch in den freien Zeiten der Gesprächsperson; dazu, dass die festen Vorlagen nur an Metas Freigabe hängen
+// (führt jemand aus dem Team statt Justin: die mit „_v2“), nicht an der KI-Pause. Die Tabelle zeigt jede Business-Vorlage — keine feste Zahl mehr.
 // ═══════════════════════════════════════════════════════════════════════════
 interface MaraBusinessStand {
   an: boolean; taktAn: boolean; nummer: string | null; ab: string | null;
@@ -1141,9 +1144,12 @@ function MaraBusinessKarte({ melden }: { melden: (t: string) => void }) {
         <>
           <div className="lm-karte-kopf">
             <p className="lm-still">
-              Mara begrüßt jeden neuen Business-Lead einmal auf WhatsApp (nur mit seinem Ja zu WhatsApp, 8–20 Uhr, ohne Termin) und lässt ihn
-              wählen: Telefonat mit Justin, E-Mail oder hier auf WhatsApp. Sie beantwortet Fragen, trägt das Gespräch bei Justin ein und gibt
-              alles Individuelle an Justin weiter. Die E-Mails schreibt Justin aus js@. Ein Business-Lead wird nie mehr ein Privat-Lead.
+              Mara begrüßt jeden neuen Business-Lead einmal auf WhatsApp (nur mit seinem Ja zu WhatsApp, 8–20 Uhr, solange kein Termin
+              steht) und lässt ihn wählen: ein Telefonat (das Erstgespräch), E-Mail oder hier auf WhatsApp. Sie beantwortet Fragen, trägt das
+              Erstgespräch in die freien Zeiten der Gesprächsperson ein und gibt alles Individuelle an Justin weiter. Begrüßung, Termin,
+              Erinnerung und Nachfrage sind feste Vorlagen ohne KI: Sie gehen, sobald Meta sie freigegeben hat — führt jemand aus dem Team
+              statt Justin das Erstgespräch, die mit „_v2“ und dem Namen der Gesprächsperson, bis dahin keine. Nur Maras freie Antworten
+              warten auf das Ende einer KI-Pause. Die E-Mails schreibt Justin aus js@. Ein Business-Lead wird nie mehr ein Privat-Lead.
               {s.ab ? ` Begrüßungen für Anfragen ab ${zeit(s.ab)}.` : " Der Zählbeginn wird beim ersten Takt gesetzt — ältere Leads bekommen keine Begrüßung."}
             </p>
           </div>

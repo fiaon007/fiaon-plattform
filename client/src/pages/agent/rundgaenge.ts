@@ -36,6 +36,8 @@ const ersterSatz = (t: string): string => `${t.split(". ")[0].replace(/\.$/, "")
 const GL_PRODUKT = WEITERE_SAETZE.PRODUKTNAME.de;
 /** Konto, Karte, Finanzierung: der erste Satz von S2 (so steht er im Team-Leitfaden). */
 const GL_ANTRAG = ersterSatz(FESTE_SAETZE.S2.de);
+/** Finanzierung (nur Deutschland und Schweiz): S5-C — E-556 Runde 2, statt „Die Bank/Das Institut entscheidet“ (Team-Leitfaden Abschnitt 9). */
+const GL_FINANZ = FESTE_SAETZE["S5-C"].de;
 /** Steuern: S10. */
 const GL_STEUER = FESTE_SAETZE.S10.de;
 /** Österreich: S17. */
@@ -1440,9 +1442,15 @@ export const RUNDGANG_FIRMEN: RundgangSchritt[] = [
       + "Lies ihm im Gespräch den Satz darunter vor (er nennt FIAON, WhatsApp und „STOPP“). Sagt er Ja, hakst du es und klickst „Erreicht — Interesse“ "
       // E-556 (08.12.2026): Vorher „trägst den Termin bei Justin ein“ → nachher das Erstgespräch über den Knopf; ehrlich dazu,
       // wann Mara wirklich schreibt (KI-Pause, freigegebene Vorlage). Der letzte Satz bleibt wörtlich (pruef-mara-business liest ihn).
+      // E-556 Runde 2 (Fund K15/T11): Vorher „sobald die KI-Pause aus ist und die passende Vorlage … freigegeben ist“ → nachher so,
+      // wie der Takt es tut (waGlobalTakt prüft keine KI-Pause, nur „Mara Business an“, „Takt an“ und Metas Freigabe); führt jemand
+      // aus dem Team statt Justin, gehen Begrüßung, Terminbestätigung, Erinnerung und Nachfrage nur über die …_v2-Vorlagen (Teil N4b).
       + "oder trägst das Erstgespräch mit „Termin bei Justin eintragen“ ein. Das System merkt sich dein Ja mit deinem Namen, der Uhrzeit und dem Satz; "
-      + "Mara schickt ihm dann auf WhatsApp die Begrüßung (8–20 Uhr), hat er einen Termin, die Terminbestätigung und am Vortag die Erinnerung — "
-      + "sobald die KI-Pause aus ist und die passende Vorlage bei Meta freigegeben ist. "
+      + "Mara schickt ihm dann auf WhatsApp die Begrüßung (8–20 Uhr), hat er einen Termin, die Terminbestätigung und am Vortag die Erinnerung; "
+      + "steht noch keiner, nach zwei stillen Tagen einmal eine Nachfrage. Das sind feste Texte ohne KI: Sie gehen, sobald Mara Business und ihr Takt "
+      + "im Lead-Motor an sind und Meta die passende Vorlage freigegeben hat. Führt jemand aus dem Team statt Justin das Erstgespräch, nimmt "
+      + "Mara die neuen Vorlagen mit „_v2“ und dem Namen der Gesprächsperson — bis Meta sie freigibt, geht keine Vorlage. Auf seine frei "
+      + "geschriebenen Fragen antwortet Mara erst, wenn die KI-Pause aus ist. "
       + "Bei „macht den Antrag“ schreibt Mara nicht — da führt ihn die Info-Mail mit dem Link.",
     tipp: "Kein Ja, kein Haken: Ohne sein Ja schreibt Mara nie zuerst. Mit „STOPP“ kann er jederzeit aufhören.",
   },
@@ -1519,10 +1527,16 @@ export const RUNDGANG_FIRMEN: RundgangSchritt[] = [
     // Steuer- und Rechtsfragen beantworten Steuerberater und Anwälte“ → nachher die Wortwand E-510 und die Länderregeln aus
     // dem Team-Leitfaden (Abschnitt 9), jeweils mit dem besseren Satz — die Sätze kommen aus shared/fiaon-global-saetze.ts.
     titel: "Was du NIE versprichst.",
+    // E-556 Runde 2 (Fund K18): Vorher nur die besseren Sätze → nachher steht ausdrücklich dabei, dass „Das Institut/Die Bank
+    // entscheidet“ und Partner-Fachleute nicht mehr gesagt werden (das hatten die alten Fassungen dem Team beigebracht); zur
+    // Finanzierung [DE/CH] S5-C wie im Team-Leitfaden (Abschnitt 5 „Wie läuft das mit der Bank?“, Abschnitt 9).
     text: "Keine Karte, kein Konto, keinen Rahmen oder Dollarbetrag als Ergebnis, keinen Zinssatz und keine Prozentzahl, keine Frist, "
       + "keine Steuerersparnis, kein Darlehen, kein Limit — und du nennst keine Bank und keine Karte beim Namen. Für Konto, Karte und "
-      + `Finanzierung sagst du: „${GL_ANTRAG}“ Den Kapitalrahmen wählt der Kunde selbst — als Ziel, nicht als Ergebnis. `
+      + `Finanzierung sagst du: „${GL_ANTRAG}“ Bei der Finanzierung (nur Deutschland und Schweiz) dazu: „${GL_FINANZ}“ `
+      + "„Das Institut entscheidet“ oder „Die Bank entscheidet“ sagst du nicht mehr — genau dafür sind diese Sätze da. "
+      + "Den Kapitalrahmen wählt der Kunde selbst — als Ziel, nicht als Ergebnis. "
       + `Zu Steuern sagst du: „${GL_STEUER}“ Jede weitere Steuer- oder Rechtsfrage notierst du und gibst sie an Justin. `
+      + "Partner-Steuerberater oder Partner-Anwälte nennst du nicht, bis Justin bestätigt, welche Partner unter Vertrag sind. "
       + `Österreich: nie Finanzierung, Auszahlung, Konto, Karte oder Beträge — nur „${GL_AT}“ `
       + `Schweiz: Konto und Karte nie zusagen — „${GL_CH}“ Dazu diese Wörter nie: „bis zu“ (den Betrag aus dem Angebot), `
       + `„Festpreis“ und „Einmalpreis“ („${GL_ENDPREIS}“), „Pakete“, „garantiert“ (nur der Geld-zurück-Satz mit seiner Frist), `
@@ -2240,7 +2254,10 @@ export const RUNDGANG_GLOBAL_AKTE: RundgangSchritt[] = [
       + "Schritten des einen Produkts, der Kunde sieht sie aber auf seiner Seite. Setz deshalb nur, was wirklich geschehen ist. Ein Klick "
       + "auf eine Etappe öffnet den Dialog: Text für den Kunden (vorbelegt, änderbar) und der Haken „Kunden benachrichtigen“. Bei alten "
       + "Paket-Aufträgen ist, was nicht zum Paket gehörte, blass und mit „nicht im Paket“ beschriftet.",
-    tipp: `Der Text sagt, was FIAON gerade tut: keine Frist, kein Versprechen. Für Konto, Karte und Finanzierung: „${GL_ANTRAG}“`,
+    // E-556 Runde 2 (Teil N2): Vorher „Der Text sagt, was FIAON gerade tut: keine Frist, kein Versprechen.“ → nachher derselbe Hinweis
+    // wie im Dialog der Akte (dort seit N2 ohne „… darüber entscheidet das Institut“).
+    tipp: "Sag im Text nur, was FIAON gerade tut — nie eine Frist, ein Konto, eine Karte, einen Rahmen oder ein Darlehen zusagen. "
+      + `Für Konto, Karte und Finanzierung: „${GL_ANTRAG}“ Derselbe Hinweis steht im Dialog.`,
   },
   {
     ziel: ".gl-ab-schritt",
@@ -2295,7 +2312,8 @@ export const RUNDGANG_GLOBAL_AKTE: RundgangSchritt[] = [
       // E-556 (08.12.2026): Vorher „Unter dem Kreditrahmen steht für ihn: Über Kreditrahmen und Darlehen entscheidet allein das
       // Institut.“ → nachher ohne Institut-Satz; der Hinweis steht im Editor für das Team (GlobalStationen), nicht beim Kunden.
       + "nie einen Banknamen (das gilt für Karten — seine eigene Bankverbindung steht an der Station „Konto“), und einen Betrag erst ab „Genehmigt“. "
-      + "Daran erinnert dich auch der Hinweis unter „Kreditrahmen und Darlehen“.",
+      // E-556 Runde 2 (Fund K19, Teil N2): Der Hinweis dort trägt seitdem statt des Institut-Satzes den ersten Satz von S2.
+      + `Daran erinnert dich auch der Hinweis unter „Kreditrahmen und Darlehen“ — mit dem Satz für Konto, Karte und Finanzierung: „${GL_ANTRAG}“`,
     tipp: "Zum Schreiben der Bank, zur EIN-Bestätigung oder zum ITIN-Bescheid lädst du die Datei direkt an der Station hoch — sie liegt "
       + "dann im Tresor des Kunden (ohne Mail).",
   },
@@ -2362,15 +2380,25 @@ export const RUNDGANG_GLOBAL_AKTE: RundgangSchritt[] = [
     titel: "Was du dem Kunden NICHT zusagst.",
     // E-556 (08.12.2026): Vorher „Steuer- und Rechtsfragen beantworten Steuerberater und Anwälte auf eigenes Mandat“ → nachher
     // S10 und der Weg zu Justin (Partner-Fachleute erst, wenn Justin sie bestätigt); Satz für Konto/Karte aus S2.
+    // E-556 Runde 2 (Fund K1/K2/K18, Teil N2): Vorher ohne die Klappe „Wer was tut“ (bis dahin „… — FIAON und die Partner“) und ohne
+    // die Weiche je Vertrag → nachher so, wie der Kasten es zeigt (nichtZusagen und angebotArt in global-logik.ts); dazu ausdrücklich,
+    // was du nicht mehr sagst.
     text: "Keine Karte, kein Konto, kein Rahmen, kein Zinssatz, keine Frist, keine Steuerersparnis, kein Darlehen — und keine "
-      + `Banknamen als Versprechen. Für Konto, Karte und Finanzierung sagst du: „${GL_ANTRAG}“ Zu Steuern: „${GL_STEUER}“ `
-      + "Jede weitere Steuer- oder Rechtsfrage notierst du und gibst sie an Justin. Der Kasten hält die Sätze bereit, mit denen "
-      + "du das dem Kunden freundlich sagst, dazu die Pflichthinweise aus dem Auftrag.",
+      + `Banknamen als Versprechen. Für Konto, Karte und Finanzierung sagst du: „${GL_ANTRAG}“ „Das Institut entscheidet“ oder „Die Bank `
+      + `entscheidet“ sagst du nicht mehr. Zu Steuern: „${GL_STEUER}“ Jede weitere Steuer- oder Rechtsfrage notierst du und gibst sie an Justin; `
+      + "Partner-Steuerberater oder Partner-Anwälte nennst du nicht, bis Justin bestätigt, welche Partner unter Vertrag sind. Der Kasten "
+      + "hält die Sätze bereit, mit denen du das dem Kunden freundlich sagst, dazu die Pflichthinweise aus dem Auftrag und unter „Wer was "
+      + "tut“ drei feste Sätze: was FIAON tut, wie wir die Gründung einreichen und was für die Steuern gilt.",
+    tipp: "Der Kasten richtet sich nach dem Vertrag. Bei einem Kapital-Auftrag (auch aus dem Honorarrechner) zeigt er dazu die Antwort "
+      + "auf „Und wenn die Finanzierung nicht kommt?“ mit der Frist-Zeile (die nur für Verträge ab 16.11. gilt) — und dass die "
+      + "Geld-zurück-Regel nie für Konten und Karten gilt. "
+      + "Nur bei den Individualangeboten von 10/2026 stehen dort die Sätze aus deren eigenem Vertrag.",
   },
   {
     ziel: ".gl-karte-abschluss",
     // E-556 (08.12.2026): Vorher „wenn alles aus dem Paket geliefert ist“ → nachher ohne Paket (gilt für alte und neue Aufträge).
-    titel: "Abschließen, wenn alles geliefert ist.",
+    // E-556 Runde 2 (Teil N2): „… aus dem Auftrag …“ — so steht es seitdem auch auf der Karte der Akte.
+    titel: "Abschließen, wenn alles aus dem Auftrag geliefert ist.",
     text: "„Auftrag abschließen“ setzt den Stand auf abgeschlossen und die Etappe auf 5. Der Kunde liest deinen Abschlusstext in "
       + "seinem Verlauf; Dokumente und Pflichtenkalender bleiben für ihn sichtbar.",
   },
@@ -2380,14 +2408,23 @@ export const RUNDGANG_GLOBAL_AKTE: RundgangSchritt[] = [
     // die Karten“) → nachher jeder Auftrag aus einem angenommenen Angebot (auch Honorarrechner, global_individuell): Teile und
     // Frist so, wie der Vertrag des Kunden sie nennt (der Block ist je Vertragsfassung verschieden, angebotSichtZurAkte).
     titel: "Auftrag aus einem Angebot: Teile und Frist statt Stichtag.",
+    // E-556 Runde 2 (Fund K2, Teil N2): Vorher galten Meilenstein- und Garantie-Sätze des Individualangebots von 10/2026 („erste Karte
+    // freigeschaltet … Kreditrahmen und Karten vollständig da“) für jeden Auftrag aus einem Angebot → nachher je nach Vertrag, so wie
+    // der Block sie zeigt (angebotFristText/angebotLeitungText in global-logik.ts); im Kopf seitdem „Teil 1: …“.
     text: "Kommt der Auftrag aus einem angenommenen Angebot — aus dem Honorarrechner oder persönlich von Justin, heute der Normalfall —, "
-      + "steht im Reiter „Stand“ statt des Stichtags der Block „Individualangebot“: die Teile mit Betrag, Stand und Rechnungsnummer und "
-      + "darunter die Frist, so wie sie im Vertrag dieses Kunden steht. Ist das erste Kapital ausgezahlt oder die erste Karte "
-      + "freigeschaltet, sag es der Leitung — sie trägt den Meilenstein ein. Sind Kreditrahmen und Karten vollständig da, ebenfalls "
-      + "der Leitung Bescheid geben. "
+      + "steht im Reiter „Stand“ statt des Stichtags der Block „Individualangebot“: die Teile mit Betrag, Stand und Rechnungsnummer, "
+      + "darunter die Frist und wann du der Leitung Bescheid gibst — jeweils so, wie der Vertrag dieses Kunden es regelt. Hat das Angebot "
+      + "Teile, steht oben im Kopf „Teil 1: …“ mit dem Betrag der ersten Rechnung. Bei einem Kapital-Auftrag (auch aus dem Honorarrechner) gilt Geld "
+      + "zurück nur für die Finanzierung (Ziffer 4), nie für Konto oder Karten; dort sagst du der Leitung Bescheid, sobald die Gesellschaft "
+      + "eingetragen oder die Finanzierung ausgezahlt ist — die Rechnungen für die weiteren Teile löst sie im Chefbüro aus —, und die "
+      + "Bürgschaft nennst du nie von dir aus. Bei den Individualangeboten von 10/2026 steht im Block, was deren Vertrag regelt und was "
+      + "du der Leitung meldest. "
       // E-273 (02.10.2026): Das Startgespräch bucht das System nach der Annahme selbst.
       + "Steht dort die Zeile „Startgespräch“, nennt sie Tag, Uhrzeit und mit wem — das System hat es nach der Annahme selbst eingetragen.",
-    tipp: "Fehlt eine Unterlage oder Unterschrift des Kunden, fordere sie schriftlich mit mindestens sieben Tagen Frist an und gib der Leitung Bescheid — nur dann darf die Frist ruhen.",
+    // E-556 Runde 2: Vorher immer „schriftlich mit mindestens sieben Tagen Frist … nur dann darf die Frist ruhen“ (Vertrag 10/2026) →
+    // nachher wie der Block: per E-Mail anfordern; die sieben Tage nur bei den Individualangeboten von 10/2026.
+    tipp: "Fehlt eine Unterlage, Angabe oder Unterschrift des Kunden, fordere sie per E-Mail an und gib der Leitung Bescheid — bei den "
+      + "Individualangeboten von 10/2026 schriftlich mit mindestens sieben Tagen Frist.",
   },
 ];
 
@@ -3188,21 +3225,34 @@ export const RUNDGANG_LEAD_MOTOR: RundgangSchritt[] = [
     titel: "Auf WhatsApp antwortet Mara — Justins digitale Assistentin.",
     // E-556 (08.12.2026): Vorher „Telefonat mit Justin“ und „trägt das Gespräch bei Justin ein“ → nachher das Erstgespräch in den
     // freien Zeiten der Gesprächsperson (derselbe Global-Kalender wie Cockpit und Website); Individuelles bleibt bei Justin.
-    text: "Jeder neue Business-Lead mit Ja zu WhatsApp bekommt einmal eine ruhige Begrüßung (8–20 Uhr, ohne Termin) und wählt selbst: "
+    // E-556 Runde 2 (Fund K14/K15, Teil N4b): Vorher „den Stand der sechs Vorlagen“ (seit den …_v2-Vorlagen falsch) → nachher ohne
+    // feste Zahl; dazu, dass die festen Vorlagen nur an den Schaltern und Metas Freigabe hängen, nicht an der KI-Pause, und dass
+    // bei Team-Führung Begrüßung, Terminbestätigung, Erinnerung und Nachfrage nur über die …_v2-Vorlagen gehen; zu einem gebuchten
+    // Termin zählt dessen Gastgeber (N4b, T3: kommenderTerminFuerKontakt liefert agent_id).
+    text: "Jeder neue Business-Lead mit Ja zu WhatsApp bekommt einmal eine ruhige Begrüßung (8–20 Uhr, solange kein Termin steht) und wählt selbst: "
       + "ein Telefonat (das Erstgespräch), E-Mail oder hier auf WhatsApp. Mara stellt sich als digitale Assistentin vor, beantwortet Fragen zur "
       + "eigenen US-Gesellschaft, trägt das Erstgespräch in die freien Zeiten der Gesprächsperson ein und gibt alles Individuelle (Vertrag, "
       + "Steuer im Einzelfall, Beschwerde) an Justin weiter. Wer E-Mail oder WhatsApp wählt, bekommt keinen Anruf aus dem Team. Ein "
-      + "Business-Lead wird nie mehr ein Privat-Lead; Global-Kunden mit Vertrag bleiben bei Justin.",
-    tipp: "Zwei Schalter (Vorgabe an). Die Tabelle zeigt den Stand der sechs Vorlagen bei Meta — gesendet wird erst, was Meta freigegeben "
-      + "hat. „Mara testen“: eine Frage eintippen und Maras Antwort lesen — mit einem erfundenen Musterlead, nichts wird gesendet.",
+      + "Business-Lead wird nie mehr ein Privat-Lead; Global-Kunden mit Vertrag bleiben bei Justin. "
+      + "Begrüßung, Terminbestätigung, Erinnerung und Nachfrage sind feste Vorlagen ohne KI — sie hängen nicht an der KI-Pause, nur an den "
+      + "zwei Schaltern und an Metas Freigabe. Führt jemand aus dem Team statt Justin das Erstgespräch, gehen sie nur über die Vorlagen mit "
+      + "„_v2“ (mit dem Namen der Gesprächsperson); bis Meta sie freigibt, geht keine davon. Bei einem schon gebuchten Termin zählt, in "
+      + "wessen Kalender er steht — nicht, wer heute bei „Gespräche führt“ eingestellt ist. Tippt der Lead einen Knopf einer Vorlage, antwortet "
+      + "Mara mit festen Sätzen, auch in der KI-Pause; auf frei geschriebene Fragen erst, wenn die KI-Pause aus ist.",
+    tipp: "Zwei Schalter (Vorgabe an). Die Tabelle zeigt den Stand jeder Business-Vorlage bei Meta; die mit „_v2“ nennen die Gesprächsperson. "
+      + "Gesendet wird erst, was Meta freigegeben hat. „Mara testen“: eine Frage eintippen und Maras Antwort lesen — mit einem erfundenen "
+      + "Musterlead, nichts wird gesendet.",
   },
-  // E-476 Scheibe 5 (05.11.2026, Entscheidung 3A): Daniels Takt, die Übersicht 18:30, die Lead-Wächter.
+  // E-476 Scheibe 5 (05.11.2026, Entscheidung 3A): der Takt des Erstkontakts, die Übersicht 18:30, die Lead-Wächter.
+  // E-556 Runde 2 (08.12.2026): Schritt angefasst (Lead-Kette, Teil N4b) — dabei der Mitarbeiter-Name aus Titel und Text genommen
+  // (öffentliches Repo, Bauplan Regel 4): Vorher stand dreimal der Vorname des Erstkontakts (Titel, Adresse, Erinnerung) →
+  // nachher die Rolle (Erstkontakt) und die Adresse „Lead-Meldungen an“, an die auch die Erinnerung geht.
   {
     ziel: ".lm-takt",
-    titel: "Daniels Takt: kein Lead wartet mehr unbemerkt.",
+    titel: "Der Takt des Erstkontakts: kein Lead wartet mehr unbemerkt.",
     text: "Jeder neue Business-Lead geht als kurze Lead-Meldung an die Adresse „Lead-Meldungen an“ (Rückholung › FIAON Global, heute "
-      + "Daniels Firmenadresse) — nie an eine private; ein zweiter Eingang desselben Leads bekommt keine zweite. Reagiert niemand "
-      + "(Auftrag nicht geöffnet, kein Anruf), erinnert das System Daniel nach 15 Minuten in der Dienstzeit (Mo–Fr 9–18 Uhr; mehrere "
+      + "die Firmenadresse des Erstkontakts) — nie an eine private; ein zweiter Eingang desselben Leads bekommt keine zweite. Reagiert niemand "
+      + "(Auftrag nicht geöffnet, kein Anruf), erinnert das System diese Adresse nach 15 Minuten in der Dienstzeit (Mo–Fr 9–18 Uhr; mehrere "
       + "Leads in EINER Mail), schreibt dir nach 60 Minuten eine Zeile und gibt der Vertretung den Rückruf; nach 120 Minuten ohne "
       + "Anruf meldet sich der Zusage-Wächter. Lead-Meldung und Erinnerungen haben je einen Schalter. Um 18:30 kommt die Übersicht "
       + "des Tages. Die Lead-Wächter stehen im Lagezimmer: Kalender leer bei laufender Werbung, Lead ohne Dossier, Lead-Mail "
@@ -3212,8 +3262,11 @@ export const RUNDGANG_LEAD_MOTOR: RundgangSchritt[] = [
       + "(nach 2 Dienststunden) und seine WhatsApp, wenn er Ja gesagt hat (nach 30 Minuten zwischen 8 und 20 Uhr). Hängt etwas, wird es "
       + "rot — und du bekommst eine kurze Mail, einmal je Fall und danach höchstens alle 4 Stunden. "
       // E-487 Nachbesserung (Gutachten, 09.11.2026) mitgezogen: was bei WhatsApp rot, gelb oder gar nicht gemeldet wird.
-      + "Bei WhatsApp heißt rot: Mara hat es noch nie versucht. Ist eine WhatsApp gescheitert oder wartet sie auf das Ende einer "
-      + "WhatsApp-Pause, steht sie gelb da (ohne Mail). Schreibt Mara mit Absicht nicht — STOPP, laut Meta kein WhatsApp, Werbung "
+      // E-556 Runde 2 (Teil N4b, T2): Vorher nur „gescheitert oder wartet auf das Ende einer WhatsApp-Pause“ → nachher auch die
+      // Begrüßung bzw. Terminnachricht, die im Team-Modus auf Metas Freigabe der …_v2-Vorlage wartet (gelb statt rot mit Mail).
+      + "Bei WhatsApp heißt rot: Mara hat es noch nie versucht. Ist eine WhatsApp gescheitert, wartet sie auf das Ende einer "
+      + "WhatsApp-Pause oder — wenn jemand aus dem Team statt dir das Erstgespräch führt — auf Metas Freigabe der neuen Vorlage mit "
+      + "„_v2“, steht sie gelb da (ohne Mail). Schreibt Mara mit Absicht nicht — STOPP, laut Meta kein WhatsApp, Werbung "
       + "abbestellt —, gibt es keinen Alarm. "
       // 09.11.2026 (E-490 F2–F5) mitgezogen.
       + "Ein NEUER roter Fall kommt sofort per Mail, auch wenn der Alarm schon offen ist; ein WhatsApp-Fall erst, wenn er auch beim "
@@ -3616,7 +3669,9 @@ export const RUNDGANG_LAGEZIMMER: RundgangSchritt[] = [
       // E-487 (09.11.2026) mitgezogen: die Lead-Kette.
       + "Seit dem 09.11. dazu die Lead-Kette: Willkommens-Mail, Nachfass oder WhatsApp hängt bei einem Lead — rot, mit einer Mail an dich. "
       // E-487 Nachbesserung (Gutachten, 09.11.2026) mitgezogen.
-      + "Eine gescheiterte WhatsApp ist nur gelb; STOPP oder „kein WhatsApp“ meldet sie gar nicht.",
+      // E-556 Runde 2 (Teil N4b, T2): dazu die WhatsApp, die im Team-Modus auf Metas Freigabe der …_v2-Vorlage wartet — auch nur gelb.
+      + "Eine gescheiterte WhatsApp ist nur gelb, ebenso eine, die auf Metas Freigabe der neuen Vorlage mit „_v2“ wartet (wenn jemand aus "
+      + "dem Team statt dir das Erstgespräch führt); STOPP oder „kein WhatsApp“ meldet sie gar nicht.",
   },
 ];
 

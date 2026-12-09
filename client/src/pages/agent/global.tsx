@@ -115,7 +115,9 @@ function ListeInnen() {
       {zustand === "kein_zugriff" && (
         <div className="gl-glas gl-still" role="status">
           <b>Dieser Raum gehört der Person, die für FIAON Global zuständig ist.</b>
-          <p>Du siehst ihn, sobald dir ein Global-Auftrag zugeteilt ist. Fragt ein Unternehmen bei dir nach der US-Struktur: Im Raum Firmen liegt der Leitfaden und der Auftragslink.</p>
+          {/* E-556 Runde 2 (08.12.2026, Funde K13/T13): vorher „… liegt der Leitfaden und der Auftragslink“ — den Knopf gibt es seit
+              E-556 nicht mehr. Nachher die Knöpfe, die der Raum Firmen wirklich zeigt. */}
+          <p>Du siehst ihn, sobald dir ein Global-Auftrag zugeteilt ist. Fragt ein Unternehmen bei dir nach der US-Struktur: Im Raum Firmen liegen der Leitfaden, „Angebot gemeinsam öffnen“ und der Honorarrechner-Link.</p>
           <Link href="/agent/firmen" className="pi-knopf still">Zum Raum Firmen</Link>
         </div>
       )}

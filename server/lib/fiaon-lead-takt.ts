@@ -49,7 +49,7 @@ import { isoPlus, wunschzeitErkennen } from "@shared/fiaon-global-lead-texte";
 import {
   t1Mail, erinnerungMail, justinEskalationMail, vertretungAuftragText, eskalationPlanen, uebersichtFaellig, uebersichtMail,
   kalenderWaechter, dienstMinuten, imDienst, feiertagDE, antwortenKurz, tagUhr, uhr, erinnerungSammelMail, justinSammelMail, t1NachtragMail,
-  wLueckeUrteil, nLueckeUrteil, waLueckeUrteil, waErwartet, ketteMailPlan, ketteMerkerLesen, ketteMerkerText, ketteMail, KETTE_VORGABE,
+  wLueckeUrteil, nLueckeUrteil, waLueckeUrteil, waErwartet, ketteMailPlan, ketteMerkerLesen, ketteMerkerText, ketteMail, KETTE_VORGABE, WA_TERMIN_WARTET_V2,
   type TaktMail, type UebersichtDaten, type UebersichtLead, type TelefonTeil, type EskStufe, type SammelZeile,
   type KetteAlarm, type KetteWZeile, type KetteNZeile, type KetteWaZeile, type KetteJaOhneAnfrage, type KetteNummerFalsch,
   type KetteMailEintrag,
@@ -1433,6 +1433,13 @@ export async function leadKetteLesen(jetzt: Date = new Date(), lauf: Lauf = sqlP
        ORDER BY (tk.id IS NOT NULL AND g.ja_am IS NOT NULL AND NOT tg.gemeldet) DESC, a.created_at DESC LIMIT ${KETTE_VORGABE.zeilenHoechstens}`, [namen, jetzt.toISOString(), ab.toISOString()])) as any[];
     const zeilen: KetteWaZeile[] = [];
     const falsch: KetteNummerFalsch[] = [];
+    // E-556 Runde 2 (08.12.2026, T2): Terminnachrichten, die im Team-Modus auf Metas Freigabe von fiaon_gl_termin_v2 warten — der Takt vermerkt
+    // den Termin an der Zeile (termin_wartet_id). Eigene Abfrage mit eigenem Auffangen: Fehlt die Spalte noch (die DDL-Wache holt sie
+    // nach), bleibt es wie vorher (rot) — der WhatsApp-Wächter verstummt nie.
+    const offeneTermine = roh.filter((r) => r.termin_kommend_id != null && !r.termin_gemeldet).map((r) => Number(r.termin_kommend_id));
+    const wartendeTermine = new Set<number>(offeneTermine.length
+      ? ((await lauf`SELECT DISTINCT termin_wartet_id AS id FROM fiaon_wa_global WHERE termin_wartet_id = ANY(${offeneTermine})`.catch(() => [])) as any[]).map((x) => Number(x.id))
+      : []);
     const { nummerFalschGelesen } = await import("@shared/fiaon-whatsapp-erlaubnis");
     // E-487 Nachbesserung: Ist WhatsApp pausiert (Notbremse)? Die Pause hat ihren eigenen roten Alarm „wa-pause“ — hier dann gelb.
     const pausiert = await import("./fiaon-wa-bremse").then((m) => m.waPauseLesen()).then((p) => !!p.an).catch(() => false);
@@ -1451,7 +1458,12 @@ export async function leadKetteLesen(jetzt: Date = new Date(), lauf: Lauf = sqlP
         // Terminnachricht: Metas Fehler an der letzten WhatsApp; Begrüßung: zuerst ihr eigener Stand („fehler: …“).
         begruessungFehler: terminKommend ? rausFehler : (stand && /^fehler/i.test(stand) ? stand : rausFehler),
         versucht: terminKommend ? !!r.termin_gemeldet : !!r.begruesst,
-        wartet: !terminKommend && stand && /^wartet/i.test(stand) ? stand : null,
+        // Begrüßung: ihr Stand „wartet: …“ (Bremse; E-556 Runde 2 auch: neue Vorlage im Team-Modus noch nicht freigegeben). E-556
+        // Runde 2 (T2): Terminnachricht nie versucht, aber der Takt hat GENAU diesen Termin als „wartet auf fiaon_gl_termin_v2“
+        // vermerkt → gelb ohne Mail an Justin (vorher rot, eine Mail je Termin, bis Meta freigab).
+        wartet: terminKommend
+          ? (!r.termin_gemeldet && wartendeTermine.has(Number(r.termin_kommend_id)) ? WA_TERMIN_WARTET_V2 : null)
+          : (stand && /^wartet/i.test(stand) ? stand : null),
         ausgelassen: null,
       };
       // E-487 Nachbesserung (Gutachten): Stünde sonst ein Alarm an, fragt der Wächter DIESELBE Prüfung wie der Takt

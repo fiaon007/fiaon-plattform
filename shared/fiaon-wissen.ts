@@ -33,13 +33,17 @@ import {
   AUSWERTUNG_NAME, AUSWERTUNG_UNTERZEILE, AUSWERTUNG_UNTERLAGEN_SATZ, AUSWERTUNG_KEINE_AUSKUNFT_SATZ, AUSWERTUNG_INKLUSIVE_SATZ,
   auskunfteienText, auskunftLeistung, euroText,
 } from "./fiaon-auskunft";
-import {
-  GLOBAL_PAKETE, GLOBAL_PFLICHTHINWEIS, GLOBAL_ROLLEN, GLOBAL_GELD_ZURUECK,
-  globalKatalog, globalPreisText, globalPlanungText, GLOBAL_JAHRESBETREUUNG, GLOBAL_KAPITAL_FREI,
-} from "./fiaon-global";
+// E-556 (08.12.2026): FIAON Global ist EIN Produkt — die festen Sätze, Länder und Wege kommen aus fiaon-global-saetze.ts und
+// fiaon-global-wege.ts. Vorher kamen hier die vier Pakete, die Rollen mit den Partner-Fachleuten, die alte Geld-zurück-Zusage,
+// die Jahresbetreuung der Paket-Zeit und das Kapital für Europa (GLOBAL_KAPITAL_FREI) aus fiaon-global.ts.
+import { GLOBAL_PFLICHTHINWEIS } from "./fiaon-global";
+import { GELD_ZURUECK, SAETZE_BETRAEGE, beleg, handlung, satz, sechsSchritte, weitererSatz } from "./fiaon-global-saetze";
+import { globalGespraechPfad, globalStartPfad } from "./fiaon-global-wege";
 import { AGENDA } from "./fiaon-onboarding-agenda";
 // E-465 (29.10.2026): die Staaten-Wahl mit ehrlichen Zeiten — eine Quelle für Website, Angebote und Mara.
-import { BUNDESSTAATEN, EIN_ZEITEN, STAAT_BANKEN, STAAT_WAHL_SATZ, STAATEN_STAND_TEXT, STAATEN_ZUR_WAHL } from "./fiaon-global-bundesstaaten";
+// E-556: STAAT_WAHL_SATZ steht nicht mehr im Wissen (er sagt „Express“ und „Startgespräch“) — die Eintragungszeiten kommen
+// wörtlich aus dem Team-Leitfaden („Mit Fast-Track trägt Delaware …“), die Daten je Staat bleiben.
+import { BUNDESSTAATEN, EIN_ZEITEN, STAAT_BANKEN, STAAT_VORGABE_NAME, STAATEN_STAND_TEXT, STAATEN_ZUR_WAHL, staatenAufzaehlung } from "./fiaon-global-bundesstaaten";
 import { FIAON_FIRMA } from "./fiaon-firma";
 import { UNTERLAGEN_GRENZEN, WEITERE_UNTERARTEN } from "./fiaon-unterlagen";
 
@@ -72,6 +76,19 @@ const preis = (c: number) => (c / 100).toFixed(2).replace(".", ",") + " €";
 // Bausteine aus dem Katalog: was verkauft wird (Abo), was nur noch läuft, und
 // FIAON Global mit den Sätzen aus shared/fiaon-global.ts — dieselben, die auf
 // der Seite und im Vertrag stehen.
+//
+// E-556 (08.12.2026), vorher → nachher: Seit E-509/E-510 (13.11.2026) verkauft
+// FIAON Global EIN Produkt. Der Block sagte noch „vier Pakete, jedes ein
+// EINMALPREIS“, „Team vor Ort“, „entscheidet allein das jeweilige US-Institut“,
+// Steuerberater und Anwälte „auf eigenes Mandat“, das Kapital für Europa samt
+// Institut-Satz und „bis zu 1.000.000 $“ — das lasen der Website-Assistent
+// (/kontakt), Mara (Mail und WhatsApp), die Academy und der Copilot. Jetzt: das
+// eine Produkt mit den festen Sätzen (shared/fiaon-global-saetze.ts), Länder
+// nach LAENDER_REGELN, der Weg über den Honorarrechner (Deutschland und Schweiz)
+// mit Prüfvorbehalt, die Sonderwege, S10 und Einzelfragen an Justin. Sätze, die
+// es dort nicht gibt, stehen wörtlich wie im Team-Leitfaden vom 08.12.2026.
+// Die Business-Abos und die Aufträge der Paket-Zeit stehen in EINEM Satz, ohne
+// Beträge. Verbotene Wörter nennt der Block nur in „…“ (Zeile „Wortregeln“).
 // ═══════════════════════════════════════════════════════════════════════════
 
 /** Die Abo-Pakete, die heute verkauft werden. */
@@ -81,41 +98,58 @@ function paketZeilen(): string {
     .join("\n");
 }
 
-/** Eingestellte Abos — nur für Fragen von Bestandskunden. */
-function eingestellteZeilen(): string {
-  return PAKETE.filter((p) => p.abo && p.eingestellt)
-    .map((p) => `- ${p.label}: ${preis(p.preisCents)} im Monat (nur Bestandskunden)`)
-    .join("\n");
+/** E-556: Die früheren Business-Abos — nur die Namen (vorher: je eine Zeile mit Monatsrate), für Fragen von Bestandskunden. */
+function eingestellteNamen(): string {
+  return PAKETE.filter((p) => p.abo && p.eingestellt).map((p) => p.label).join(", ");
 }
 
-/** FIAON Global als Faktenblock — Einmalpreise, Rollen, Pflichthinweise, Wege. */
+/** Der erste Satz eines festen Wortlauts (bis zum ersten Punkt mit Leerzeichen) — wie in shared/fiaon-global-vertrieb.ts. */
+const ersterSatz = (t: string): string => { const i = t.indexOf(". "); return i < 0 ? t : t.slice(0, i + 1); };
+
+/**
+ * FIAON Global als Faktenblock — das eine Produkt (E-556, 08.12.2026). Vorher (E-188): vier Einmalpreise, Rollen mit den
+ * Partner-Fachleuten, Pflichthinweise, zwei Wege. Die Überschrift steht in Großbuchstaben ohne Ziffern: Der Copilot schneidet
+ * das Wissen an solchen Zeilen in Abschnitte (server/lib/fiaon-assistent-werkzeuge-wissen.ts) — so findet er FIAON Global
+ * als eigenen Abschnitt.
+ */
 export function globalWissen(): string {
-  const tafeln = GLOBAL_PAKETE.map((g) => {
-    const k = globalKatalog(g.key);
-    return `- ${k?.label ?? g.de.name}: ${globalPreisText(g.key)} EINMALIG (kein Abo, keine Monatsrate). ${g.de.fuer} ${g.de.dauer}. Kapitalrahmen (Ziel des Kunden): ${globalPlanungText(g.key)}. Enthalten: ${g.de.leistungen.join("; ")}.`;
-  }).join("\n");
-  const geldZurueck = GLOBAL_GELD_ZURUECK.aktiv
-    ? `\n${GLOBAL_GELD_ZURUECK.de.titel}: ${GLOBAL_GELD_ZURUECK.de.text} ${GLOBAL_GELD_ZURUECK.de.bedingungen}`
-    : "";
-  return `FIAON GLOBAL — DIE US-STRUKTUR FÜR UNTERNEHMEN (seit 17.09.2026 das einzige Angebot für Geschäftskunden)
-Was es ist: FIAON gründet für Unternehmen aus Deutschland, Österreich und der Schweiz eine US-Gesellschaft, bereitet die Steuernummern (EIN, ITIN) vor und reicht sie ein, stellt US-Geschäftsadresse, US-Telefonnummer, Registered Agent und Dokumentenraum und bereitet Konto- und Kartenanträge vollständig vor — mit einem Team vor Ort in den USA und einem festen Ansprechpartner. Für jede Unternehmensart, vom Handwerksbetrieb bis zur Projektentwicklung.
-Vier Pakete, jedes ein EINMALPREIS. Es gibt keine Monatsraten und keine Mindestlaufzeit; bezahlt wird einmal per Überweisung auf Rechnung:
-${tafeln}
-Jahresbetreuung ab dem zweiten Jahr (seit 19.09.2026, freiwillig, im Auftrag ankreuzbar): ${GLOBAL_JAHRESBETREUUNG.de.kurz} Enthalten: ${GLOBAL_JAHRESBETREUUNG.de.leistungen.join("; ")}. ${GLOBAL_JAHRESBETREUUNG.de.bedingungen}
-Der Kapitalrahmen in US-Dollar (bis 18.09.2026 „Planungsgröße“) ist der Rahmen, den der KUNDE anstrebt — an ihm richten sich Dauer und Tiefe der Betreuung aus. Er ist kein Ergebnis und keine Zusage von FIAON, auch beim VIP-Paket („bis zu 1.000.000 $“) nicht; über jeden Rahmen entscheidet das Institut. Dauern sind Erfahrungswerte („in der Regel"), nie Fristen.
-Das Kapital ist nicht an die USA gebunden (Justin, 19.09.2026): ${GLOBAL_KAPITAL_FREI.de.satz} ${GLOBAL_KAPITAL_FREI.de.steuer} Fragt jemand „${GLOBAL_KAPITAL_FREI.de.frage}“, lautet die Antwort: ${GLOBAL_KAPITAL_FREI.de.antwort} Nenne diesen Vorteil nie ohne beide Bedingungen — das Institut entscheidet über Rahmen und Bedingungen, der Partner-Steuerberater klärt die steuerliche Behandlung vorab — und nenne das Kapital nie steuerfrei.
-Wer entscheidet: Über Konto, Karte und Rahmen entscheidet allein das jeweilige US-Institut. ${GLOBAL_ROLLEN.de.fiaon} FIAON vermittelt keine Kredite. Nenne keine Banknamen als Zusage, keine Zinssätze, kein „bis zu" und keine Frist mit Zahl.
-Bundesstaaten (E-465, Zeiten Stand ${STAATEN_STAND_TEXT.de}): ${STAAT_WAHL_SATZ.de} Im Einzelnen: ${STAATEN_ZUR_WAHL.map((b) => `${b.name} — Eintragung ${b.eintragungKurz.de}; Express ${b.express.kurz.de}; jährlich an den Staat ${b.jahr.betrag.de}; passt für: ${b.passtFuer.de}`).join(" · ")} Nevada: ${BUNDESSTAATEN.nevada.einordnung.de} ${EIN_ZEITEN.de.satz} ${STAAT_BANKEN.de} Zeiten nennst du nur als Erfahrungswert („in der Regel“, „derzeit oft rund“), nie als Zusage — über die Eintragung entscheidet der Staat, über die EIN die US-Steuerbehörde. Den Namen unseres Gründungspartners nennst du nie. Der Vergleich für Kunden: fiaon.com/business/wissen/bundesstaat-waehlen.
-Steuer und Recht: ${GLOBAL_ROLLEN.de.partner} ${GLOBAL_ROLLEN.de.kosten} Steuerliche oder rechtliche Einzelfragen beantwortet FIAON nicht — dafür sind die Steuerberater und Anwälte mit eigenem Mandat da.
-Pflichthinweise (immer nennen, wenn es um Steuern, Meldungen oder Haftung geht):
-${GLOBAL_PFLICHTHINWEIS.de.map((h) => `- ${h}`).join("\n")}${geldZurueck}
-Die zwei Wege: (1) Direkt beauftragen unter fiaon.com/business/start — Paket wählen, Unternehmen angeben, Vertrag unterschreiben, Rechnung per Überweisung; der Zahlungseingang ist der Start. (2) Erst sprechen: Gespräch buchen unter fiaon.com/business#gespraech. Alle Pakete im Überblick: fiaon.com/business#pakete.
-Nach dem Auftrag: Vertrag und Rechnung kommen sofort per E-Mail als PDF. Bezahlt wird einmal per Überweisung; Bankverbindung, Verwendungszweck und QR-Code stehen ausschließlich auf der Zahlungsseite fiaon.com/zahlung/<Verwendungszweck> — nie in einer E-Mail. Bleibt die Zahlung aus, erinnert FIAON zweimal sachlich per E-Mail; danach fasst die zuständige Person persönlich nach (sie bekommt dafür am zehnten Tag eine Aufgabe). Es gibt keine Mahnstufen, keine Mahngebühren und keine Raten.
-„Mein Auftrag“: Jeder Firmenauftrag hat eine eigene Seite mit dem Stand in Etappen, dem nächsten Schritt, Vertrag und Rechnung, dem Dokumentenraum für die Unterlagen, dem Pflichtenkalender mit den Fristen der US-Gesellschaft, dem festen Ansprechpartner und einem Nachrichtenfeld. Ohne persönlichen Zugang braucht die Seite KEIN Passwort: Sie öffnet sich über den persönlichen Link aus der E-Mail (gilt dreißig Tage). Persönlicher Zugang (E-423): Nach der Annahme seines Vertrags bekommt der Kunde eine Einladung per E-Mail; damit legt er ein Passwort fest und meldet sich danach unter fiaon.com/business/login mit E-Mail-Adresse, Passwort und einem Code per E-Mail an — „Passwort vergessen“ steht dort. Ist der Zugang eingerichtet, führt der alte Link zur Anmeldung; die Einladung schickt die Leitung bei Bedarf erneut. Ist der Link abgelaufen oder verloren, fordert der Kunde auf der Seite einen neuen an oder gibt die E-Mail-Adresse seines Auftrags unter fiaon.com/login ein — der frische Link kommt dann von selbst, und zwar ausschließlich an die Adresse, die am Auftrag steht. Firmenkunden von FIAON Global haben KEINEN Privatkundenbereich (fiaon.com/app, „Passwort vergessen“) — schicke sie nie dorthin, um ein Passwort zu setzen.
+  const de = sechsSchritte("de", "DE");
+  const ch = sechsSchritte("de", "CH");
+  const at = sechsSchritte("de", "AT");
+  const nummern = (l: typeof de): string => l.schritte.map((x) => x.nr).join(", ");
+  const schritte = de.schritte.map((x) => `${x.nr}. ${x.titel}: „${x.satz} ${x.bedingung}“`).join("\n");
+  // Satz 2 von S8, wie ihn der Team-Leitfaden sagt („Den Weg zeigen“) — ohne den Partner-Satz, mit dem S8 endet.
+  const kreditSatz = satz("S8").split(/(?<=\.)\s+/).find((x) => x.startsWith("Wir gründen")) ?? "";
+  // WEITERE_SAETZE.ZAHLUNG nur mit dem ersten Satz — „Kein Abo, keine Abbuchung.“ sagt der Team-Leitfaden nicht.
+  const zahlung = ersterSatz(weitererSatz("ZAHLUNG"));
+  const fastTrack = `Fast-Track auf Wunsch: ${SAETZE_BETRAEGE.de.fastTrack} für Vorrang in allen Schritten. Sie wählen ihn in Ihrem Angebot.`;
+  const honorarrechner = `fiaon.com${globalStartPfad()}`;
+  return `FIAON GLOBAL – DAS EINE PRODUKT FÜR UNTERNEHMEN
+Seit dem 13.11.2026 gibt es für Unternehmen genau EIN Produkt, das einzige Angebot für Geschäftskunden: „${weitererSatz("PRODUKTNAME")}“.
+Was es ist (Deutschland, Schweiz und andere Länder): „${weitererSatz("POSITIONIERUNG")}“ Österreich, nur so: „${weitererSatz("POSITIONIERUNG-AT")}“
+In einem Satz: „${beleg("rolle")}“ Für Deutschland und die Schweiz dazu: „${kreditSatz}“
+Die sechs Schritte — „Was wir tun“ immer ganz, mit dem Satz danach (Schritt 3 und 4 nur Deutschland, Schritt 5 und 6 Deutschland und Schweiz):
+${schritte}
+Schweiz: Schritt ${nummern(ch)}; statt Schritt 3 und 4: „${ch.zusatz}“ Österreich: nur Schritt ${nummern(at)}, danach „${at.zusatz}“ — kein Wort zu Konto, Karte, Finanzierung oder Beträgen und nie das Wort „Unternehmensberatung“. Ist das Wohnsitzland unklar und geht es um Konto, Karte, Finanzierung oder Beträge, fragst du zuerst: „In welchem Land haben Sie Ihren Wohnsitz?“ — bis dahin so vorsichtig wie für Österreich.
+Der Teil des Kunden (Deutschland und Schweiz): „Sie wählen Bundesstaat, Namen und Kapitalrahmen, laden Ihren Reisepass hoch und unterzeichnen die Unterlagen, die wir Ihnen unterschriftsreif vorlegen. Die Anträge bei Instituten stellen Sie selbst; wir bereiten sie vollständig vor.“
+Gründung: „Die Gründung läuft vollständig online; zwei US-Steuerformulare unterschreiben Sie von Hand und laden den Scan hoch. Zuerst richten wir Ihre US-Telefonnummer ein.“ „${weitererSatz("UEBERGANG-EINREICHUNG")} Sobald die Gesellschaft eingetragen ist, liegt die Urkunde in Ihrem Tresor.“ „Für die Gründung müssen Sie nicht in die USA reisen. Sie wählen Bundesstaat und Namen und unterzeichnen von zu Hause aus — online, und einzelne US-Formulare von Hand per Scan.“ „${beleg("eigentum")}“ Wir gründen nur LLCs: „Wir gründen für Sie eine LLC. Wenn Investoren einsteigen sollen, bespricht Justin Schwarzott den passenden Weg persönlich mit Ihnen.“
+Konto und Karte: Deutschland „${satz("S2")}“ und „${beleg("keinZugriff")}“; Schweiz nur „${weitererSatz("KONTO-CH")}“; Österreich nichts dazu. Nie Bank- oder Kartennamen, nie Limits — private US-Konten und -Karten sind ohne US-Wohnsitz oder SSN nicht sicher zu bekommen, darum nie „Sie bekommen …“. Für Konten und Karten gilt die Geld-zurück-Regel nicht.
+Kapital (Deutschland und Schweiz, nur diese festen Sätze): „${satz("S1")}“ „${satz("S9")}“ „${satz("S5-C")}“ Den Kapitalrahmen wählt der Kunde selbst, im Honorarrechner unter 1 Mio. US-Dollar; darüber: „${weitererSatz("MIAMI")}“ Einen Rahmen, einen Betrag oder eine Finanzierung sagst du nie zu.
+Honorar (Deutschland und Schweiz): „${satz("S12")}“ „${fastTrack}“ „${zahlung}“ Den Euro-Betrag des Erfolgshonorars nennst du nur aus dem Angebot des Kunden. Österreich, ohne Betrag: „${weitererSatz("HONORAR-AT")}“
+Geld zurück (nur Deutschland und Schweiz, immer beide Sätze zusammen): „${satz("S7")}“ „${GELD_ZURUECK.de.mittel[0]}“ Fragt jemand genauer: „${GELD_ZURUECK.de.mittel[1]}“ „${GELD_ZURUECK.de.mittel[2]}“ Die Frist-Zeile gilt für Verträge ab dem 16.11.2026 — bei einem älteren Vertrag nur den ersten der beiden Sätze, dann geht die Frage an Justin Schwarzott.
+Der Weg zum Auftrag:
+- Deutschland und Schweiz, mit Kapital, Kapitalrahmen unter 1 Mio. US-$: „Ihr persönliches Angebot fordern Sie auf fiaon.com im Honorarrechner an. ${weitererSatz("SCHLUSS")}“ Der Honorarrechner: ${honorarrechner} (englisch fiaon.com${globalStartPfad(undefined, "en")}). „Danach öffnet sich Ihr persönliches Angebot; Ihren Auftrag erteilen Sie online. Mit unserer Auftragsbestätigung kommt Ihr Vertrag zustande. Vorher zahlen Sie nichts.“ Der Honorarrechner gründet in Delaware: „Ihr Angebot aus dem Honorarrechner gilt für Delaware. Florida oder Wyoming wählen Sie im Gespräch mit uns.“
+- Unterschreibt der Kunde („Auftrag zahlungspflichtig erteilen“), steht sein Auftrag auf „eingereicht“ — noch kein Vertrag, keine Rechnung: „Danach prüft Justin Schwarzott Ihren Auftrag persönlich und antwortet Ihnen innerhalb von sieben Tagen per E-Mail. Mit seiner Auftragsbestätigung kommt Ihr Vertrag zustande. Vorher zahlen Sie nichts.“ Nimmt er nicht an: „Vorher zahlen Sie nichts. Nehmen wir Ihren Auftrag nicht an, sind Sie frei, und es entstehen Ihnen keine Kosten.“ Annehmen oder ablehnen kann nur Justin Schwarzott; vor seiner Annahme nie „angenommen“ oder „Glückwunsch“, bei einem selbst angeforderten Angebot nie „freigegeben“.
+- ${handlung("gespraech")}: das Erstgespräch — rund dreißig Minuten, am Telefon oder per Video, kostenfrei; den Termin vereinbart der Kunde unter fiaon.com${globalGespraechPfad()}. „${beleg("fuerWenNicht")}“
+- Die Sonderwege: ab 1 Mio. US-$ — „${weitererSatz("MIAMI")} Senden Sie uns Ihre Anfrage; Justin Schwarzott stimmt den Termin mit Ihnen ab.“ · schon eine US-LLC — „Wir gründen nicht neu. ${weitererSatz("UNTERLAGEN-ZUERST")}“ · ohne Kapital (Deutschland und Schweiz) — „Sie wünschen die Gesellschaft mit aktiver Betreuung, ohne Finanzierung. Senden Sie uns Ihre Anfrage; Ihr Angebot dazu erhalten Sie persönlich.“ · anderes Land — „Für Ihren Wohnsitz besprechen wir Ihr Vorhaben persönlich. Senden Sie uns Ihre Anfrage; wir melden uns bei Ihnen.“ · Österreich — kein Honorarrechner: Das Angebot legt Justin Schwarzott persönlich an; zum weiteren Vorhaben nur „${satz("S17")}“
+Nach der Annahme: Nimmt Justin Schwarzott den Auftrag an, gehen Auftragsbestätigung und Rechnung automatisch per E-Mail hinaus; das Erfolgshonorar wird erst mit der Eintragung der Gesellschaft fällig. Den Reisepass lädt der Kunde nach der Auftragsbestätigung hoch. Bezahlt wird per Überweisung; Bankverbindung, Verwendungszweck und QR-Code stehen ausschließlich auf der Zahlungsseite fiaon.com/zahlung/<Verwendungszweck> — nie in einer E-Mail. Bleibt die Zahlung aus, erinnert FIAON zweimal sachlich per E-Mail; danach fasst die zuständige Person persönlich nach (sie bekommt dafür am zehnten Tag eine Aufgabe). Es gibt keine Mahnstufen, keine Mahngebühren und keine Raten.
+Bundesstaaten (Zeiten Stand ${STAATEN_STAND_TEXT.de}, nur als Erfahrungswert): Wir gründen in ${staatenAufzaehlung("de")}; wenn nichts anderes dafür spricht, in ${STAAT_VORGABE_NAME}. „Mit Fast-Track trägt Delaware in der Regel in ein bis zwei Werktagen ein, sonst in rund zehn Werktagen.“ „Florida trägt derzeit langsamer ein, oft in rund zwei Wochen; die Gründungsunterlagen folgen danach.“ „Wyoming trägt in der Regel in rund drei Werktagen ein.“ Im Einzelnen: ${STAATEN_ZUR_WAHL.map((b) => `${b.name} — jährlich an den Staat ${b.jahr.betrag.de}; passt für: ${b.passtFuer.de}`).join(" · ")} Nevada: ${BUNDESSTAATEN.nevada.einordnung.de} ${EIN_ZEITEN.de.satz} ${STAAT_BANKEN.de} Zeiten nennst du nur als Erfahrungswert („in der Regel“, „derzeit oft rund“), nie als Zusage. Den Namen unseres Gründungspartners nennst du nie. Der Vergleich für Kunden: fiaon.com/business/wissen/bundesstaat-waehlen.
+Steuern und Recht: Zu Steuern nur: „${satz("S10")}“ Zu den US-Pflichten: „In den USA gelten jährliche Meldepflichten, auch ohne Umsatz — bei einer LLC mit einem Gesellschafter Form 5472 mit Form 1120 —, dazu Staatsgebühren und die Kosten des Registered Agent.“ Gründen mehrere Personen gemeinsam, nur den ersten Teil (jährliche Meldepflichten, auch ohne Umsatz) — die Einzelheiten klärt Justin Schwarzott. ${GLOBAL_PFLICHTHINWEIS.de[0]} Eine LLC ist kein Steuersparmodell und kein Visum: Einen Aufenthalt in den USA versprichst du nicht und schließt ihn nicht aus. Steuerliche oder rechtliche Einzelfragen (Vertrag, Haftung, Visum, Aufenthalt) beantwortest du nicht selbst — sie gehen an Justin Schwarzott: „Die Frage nehme ich gern auf und gebe sie an Justin Schwarzott weiter.“ Wo du nichts weitergeben kannst, nennst du den Weg zum Erstgespräch. „Partner-Anwälte“, „Partner-Steuerberater“ und „Recht und Steuern liegen bei Partnern“ sagst du nicht, bis Justin Schwarzott bestätigt, welche Partner unter Vertrag sind.
+Wortregeln, wenn es um FIAON Global geht (Team-Leitfaden, Abschnitt 9): nie „bis zu“ (sondern der genaue Betrag aus dem Angebot); nie „Festpreis“ oder „Einmalpreis“ (sondern „Alle Beträge sind Endpreise.“); keine „Pakete“ — es gibt das eine Produkt; nie „garantiert“ oder „Garantie“ (für Geld zurück nur die beiden Sätze oben); kein Satz, dass eine Bank oder ein Institut entscheidet (sondern „${satz("S5-C")}“); nie „keine Zusage“ oder „unverbindlich“ (sondern „${beleg("honorarVorab")}“); nie „Beratung“ oder „Beratungsgespräch“ (sondern „Erstgespräch“); „kostenfrei“ statt „kostenlos“; „Fast-Track“ statt „Express“; nie „Team vor Ort“ (sondern „${weitererSatz("UEBERGANG-EINREICHUNG")}“); keine „Kartenleiter“, keine „Steuerersparnis“, keine Zinsen oder Prozente als Zahl; nie „Kein Abo, keine Abbuchung“ (sondern „${zahlung}“); nie „Herr Schwarzott“ allein (sondern „Justin Schwarzott“).
+„Mein Auftrag“: Jeder Firmenauftrag hat eine eigene Seite mit dem Stand, dem nächsten Schritt, Vertrag und Rechnung, dem Dokumentenraum für die Unterlagen, dem Pflichtenkalender mit den Fristen der US-Gesellschaft, dem festen Ansprechpartner und einem Nachrichtenfeld. Ohne persönlichen Zugang braucht die Seite KEIN Passwort: Sie öffnet sich über den persönlichen Link aus der E-Mail (gilt dreißig Tage). Persönlicher Zugang (E-423): Nach der Annahme seines Vertrags bekommt der Kunde eine Einladung per E-Mail; damit legt er ein Passwort fest und meldet sich danach unter fiaon.com/business/login mit E-Mail-Adresse, Passwort und einem Code per E-Mail an — „Passwort vergessen“ steht dort. Ist der Zugang eingerichtet, führt der alte Link zur Anmeldung; die Einladung schickt die Leitung bei Bedarf erneut. Ist der Link abgelaufen oder verloren, fordert der Kunde auf der Seite einen neuen an oder gibt die E-Mail-Adresse seines Auftrags unter fiaon.com/login ein — der frische Link kommt dann von selbst, und zwar ausschließlich an die Adresse, die am Auftrag steht. Firmenkunden von FIAON Global haben KEINEN Privatkundenbereich (fiaon.com/app, „Passwort vergessen“) — schicke sie nie dorthin, um ein Passwort zu setzen.
 Wer zuständig ist: Mit dem Zahlungseingang übernimmt eine feste zuständige Person den Auftrag, stellt sich per E-Mail vor und vereinbart das Startgespräch; dort wird der Stichtag für Gesellschaft und EIN gemeinsam festgelegt und danach in Textform bestätigt. Fragen zum laufenden Auftrag gehen an diese Person — über das Nachrichtenfeld in „Mein Auftrag“ oder als Antwort auf eine ihrer E-Mails.
-Storno, Beendigung, Erstattung: Für FIAON Global gelten die Abo-Regeln unter VERTRAG UND KÜNDIGUNG NICHT (keine Monatsraten, keine Kündigungsfrist, kein Mahnstopp, keine Ratenverschiebung). Es gilt der unterschriebene Auftrag; zu Widerruf, Haftung oder Vertragsauslegung sagst du nichts — das klärt die Leitung. Will ein Unternehmen den Auftrag nicht weiterverfolgen, beenden oder Geld zurück, entscheidet das die Leitung mit der zuständigen Person: Nimm das Anliegen auf und gib es weiter; sage selbst weder Storno noch Erstattung noch einen Termin dafür zu.
-Die früheren Business-Abos sind seit dem 17.09.2026 NICHT MEHR IM VERKAUF — biete sie niemandem an. Bestandskunden laufen unverändert weiter (gleiche Monatsrate, gleiche Regeln unter VERTRAG UND KÜNDIGUNG):
-${eingestellteZeilen()}`;
+Storno, Beendigung, Erstattung: Für FIAON Global gelten die Abo-Regeln unter VERTRAG UND KÜNDIGUNG NICHT (keine Monatsraten, keine Kündigungsfrist, kein Mahnstopp, keine Ratenverschiebung). Es gilt der Vertrag (er kommt erst mit der Auftragsbestätigung zustande); zu Widerruf, Haftung oder Vertragsauslegung sagst du nichts — das klärt die Leitung. Will ein Unternehmen den Auftrag nicht weiterverfolgen, beenden oder Geld zurück, entscheidet das die Leitung mit der zuständigen Person: Nimm das Anliegen auf und gib es weiter; sage selbst weder Storno noch Erstattung noch einen Termin dafür zu.
+Bestand: Die Aufträge der Paket-Zeit (bis 12.11.2026) und die früheren Business-Abos (${eingestellteNamen()}) laufen nach ihrem Vertrag weiter, die Business-Abos nach den Regeln unter VERTRAG UND KÜNDIGUNG — sie sind NICHT MEHR IM VERKAUF: Biete sie niemandem an und nenne keinen ihrer Beträge.`;
 }
 
 // ═══════════════════════════════════════════════════════════════════════════
@@ -177,6 +211,8 @@ VERHALTEN
  * vollständig; Verhalten je Einsatzort.
  */
 export function wissenFakten(): string {
+  // E-556 (08.12.2026): Die Zeile „fiaon.com“ unter KOSTENLOSE WERKZEUGE UND RATGEBER nennt das eine Produkt, den
+  // Honorarrechner und das Erstgespräch — vorher „vier Pakete zum Einmalpreis“ und fiaon.com/business#gespraech.
   const pakete = paketZeilen();
   const agenda = AGENDA.map((a, i) => `${i + 1}. ${a.titel}: ${a.zweck}`).join("\n");
   return `FIAON — DAS HAUS IN FAKTEN (Stand: laufend gepflegt in shared/fiaon-wissen.ts)
@@ -249,7 +285,7 @@ KOSTENLOSE WERKZEUGE UND RATGEBER
 - fiaon.com/werkzeuge/verjaehrung: Verjährungs-Rechner (Datum, Einrede zum Kopieren).
 - fiaon.com/werkzeuge/karten-check: Karten-Check (welche Karte realistisch ist).
 - fiaon.com/werkzeuge/spielraum: Spielraum-Rechner (Einnahmen, Fixkosten, Richtwert Kartenrahmen).
-- fiaon.com/business: FIAON Global für Unternehmen – US-Gesellschaft aus einer Hand, vier Pakete zum Einmalpreis (siehe FIAON GLOBAL). Direkt beauftragen: fiaon.com/business/start. Gespräch buchen: fiaon.com/business#gespraech.
+- fiaon.com: FIAON Global für Unternehmen – „${weitererSatz("PRODUKTNAME")}“ (siehe FIAON GLOBAL). Honorarrechner (Deutschland und Schweiz): fiaon.com${globalStartPfad()}. Erstgespräch vereinbaren: fiaon.com${globalGespraechPfad()}.
 - fiaon.com/plattform-konzept: die ganze Plattform erklärt, Paketfinder, Weg Tag für Tag.
 - fiaon.com/preise: alle Pakete im Leistungsvergleich, Werkzeug „Was kostet Selbermachen?“.
 - fiaon.com/bonitaet-antrag: die FIAON-Bonitätsauswertung direkt bestellen. fiaon.com/bonitaetsauskunft-beantragen: die kostenlose Datenkopie und die FIAON-Bonitätsauswertung erklärt.

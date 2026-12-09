@@ -14,6 +14,8 @@
 //   · der Kasten „Was ich dem Kunden NICHT zusage" — zusammengesetzt aus
 //     shared/fiaon-global-vertrieb.ts und shared/fiaon-global.ts, nichts davon
 //     ist hier neu erfunden.
+//     E-556 (08.12.2026): „Wer was tut“ aus shared/fiaon-global-saetze.ts statt
+//     GLOBAL_ROLLEN; die Sätze zum Angebot je nach Vertrag (angebotArt).
 // scripts/pruef-global-office.ts ruft genau diese Funktionen auf.
 //
 // ── DIE SCHNITTSTELLE ──────────────────────────────────────────────────────
@@ -26,10 +28,12 @@
 // Rechnung für das zweite Betreuungsjahr gestellt wird. Die Marke dafür steht
 // hier EINMAL (JAHRESBETREUUNG_MARKE) — Liste, Akte und Chefbüro lesen sie.
 // ═══════════════════════════════════════════════════════════════════════════
-import { GLOBAL_PFLICHTHINWEIS, GLOBAL_ROLLEN, globalKatalog, globalPaket } from "@shared/fiaon-global";
+import { GLOBAL_PFLICHTHINWEIS, globalKatalog, globalPaket } from "@shared/fiaon-global";
 import { globalLeitfaden } from "@shared/fiaon-global-vertrieb";
 import { globalWortPruefen, type GlobalWorthinweis } from "@shared/fiaon-global-wortregeln";
 import { ANGEBOT_GARANTIE_FEST, ANGEBOT_PFLICHTHINWEIS } from "@shared/fiaon-global-angebot";
+// E-556 (08.12.2026): feste Sätze aus der einen Quelle (Sprachleitfaden E-510) — bindet nur Firmendaten und Preisquelle ein, kein Kreis.
+import { FESTE_SAETZE, WEITERE_SAETZE, beleg } from "@shared/fiaon-global-saetze";
 
 // ── Typen ───────────────────────────────────────────────────────────────────
 export type GlobalStatus = "offen" | "bezahlt" | "gestartet" | "abgeschlossen" | "storniert";
@@ -96,6 +100,11 @@ export interface GlobalAkte {
   angebot: GlobalAngebotBlock | null;
 }
 export interface GlobalAngebotBlock {
+  /**
+   * E-556 (08.12.2026): die Art des Vertrags, wie der Server sie schickt — „kapital“ (Kapital-Angebot, seit E-509 auch aus dem
+   * Honorarrechner), „firma“ (Firmenangebot), „begleit“ (Begleitvertrag); leer = Individualangebot von 10/2026 (E-271). Siehe angebotArt.
+   */
+  art: string;
   ref: string; fristBeginn: string | null; fristEnde: string | null; buergin: string; erstattungAusgeloest: boolean;
   teile: { nr: number; titel: string; betragCents: number | null; stand: string; rechnungsnummer: string | null }[];
   /** E-271 (Kreditgarantie): „Kreditrahmen von … und drei Business-Kreditkarten“ und wann sie erfüllt war. */
@@ -208,6 +217,7 @@ function angebotLesen(w: unknown): GlobalAngebotBlock | null {
   const o = ding(w); const ref = txt(o.ref);
   if (!ref) return null;
   return {
+    art: txt(o.art),
     ref, fristBeginn: isoTagAus(o.fristBeginn), fristEnde: isoTagAus(o.fristEnde), buergin: txt(o.buergin), erstattungAusgeloest: o.erstattungAusgeloest === true,
     teile: liste(o.teile).map((t) => { const x = ding(t); return { nr: zahl(x.nr, 0), titel: txt(x.titel), betragCents: x.betragCents == null ? null : zahl(x.betragCents, 0), stand: txt(x.stand), rechnungsnummer: txt(x.rechnungsnummer) || null }; }).filter((t) => t.nr > 0),
     garantieZiel: txt(o.garantieZiel) || null, garantieErfuelltAm: isoTagAus(o.garantieErfuelltAm),
@@ -383,7 +393,8 @@ export const ETAPPE_KUNDENTEXT: string[] = [
 export const KUNDEN_PLATZHALTER = {
   schritt: "z. B. Bitte laden Sie Ihren Reisepass und einen Adressnachweis in Ihrem Auftrag hoch.",
   notiz: "z. B. Ihre Gründungsunterlagen sind eingereicht. Sobald die Bestätigung des Bundesstaates vorliegt, finden Sie sie in Ihrem Dokumentenraum.",
-  abschluss: "z. B. Alle Leistungen aus Ihrem Paket sind erbracht. Ihre Dokumente und den Pflichtenkalender finden Sie weiterhin in Ihrem Auftrag.",
+  // E-556 (08.12.2026): Vorher „Alle Leistungen aus Ihrem Paket …“ → nachher ohne Paket (gilt für alte und neue Aufträge).
+  abschluss: "z. B. Alle vereinbarten Leistungen sind erbracht. Ihre Dokumente und den Pflichtenkalender finden Sie weiterhin in Ihrem Auftrag.",
   // Titel und Hinweis einer eigenen Frist stehen im Pflichtenkalender des Kunden — auch sie sind Kundentext.
   fristTitel: "z. B. Monatlicher Durchgang mit Ihrem Ansprechpartner",
   fristHinweis: "z. B. Bitte halten Sie dafür die Unterlagen Ihres Steuerberaters bereit.",
@@ -401,7 +412,7 @@ export const ETAPPE_KUNDENTEXT_EN: string[] = [
 export const KUNDEN_PLATZHALTER_EN = {
   schritt: "e.g. Please upload your passport and a proof of address in your order.",
   notiz: "e.g. Your formation documents have been filed. As soon as the state has confirmed them, you will find the confirmation in your document room.",
-  abschluss: "e.g. All services in your package have been delivered. You will continue to find your documents and the compliance calendar in your order.",
+  abschluss: "e.g. All agreed services have been delivered. You will continue to find your documents and the compliance calendar in your order.",
   fristTitel: "e.g. Monthly review with your dedicated contact",
   fristHinweis: "e.g. Please have the documents from your tax adviser ready.",
 };
@@ -428,27 +439,117 @@ export function kundentextHinweise(text: string): GlobalWorthinweis[] {
 }
 
 // ── Der Kasten „Was ich dem Kunden NICHT zusage" ────────────────────────────
+// E-556 (08.12.2026), Funde K1 und K2 der Gegenprüfung:
+//   · „Wer was tut“ — Vorher GLOBAL_ROLLEN (Paket, Festpreis, Partner-Steuerberater „auf Ihr Mandat“, „Termine vor Ort“) → nachher
+//     in JEDER Akte drei feste Sätze aus shared/fiaon-global-saetze.ts: beleg("rolle"), UEBERGANG-EINREICHUNG, S10.
+//   · Akte mit Angebot — Vorher bekam jede Akte mit Angebots-Block die Garantie-Sätze des Individualangebots von 10/2026 (E-271:
+//     „Ihr Vertrag garantiert … Kreditrahmen und … Karten“), auch die Kapital-Aufträge aus dem Honorarrechner → nachher je nach Vertrag
+//     (angebotArt): E-271 wie bisher; Kapital (Geld zurück nur für die Finanzierung, Ziffer 4) mit der „NIE zusagen“-Zeile aus dem
+//     Leitfaden und — beide unter [DE/CH] — dem ersten Satz von S2 sowie S7 mit der Frist-Zeile; Firmenangebot, Begleitvertrag und
+//     jede neue Art wie ohne Angebot (nichts zusagen).
 export interface NichtZusagen { verbote: string[]; saetze: string[]; pflicht: string[]; rollen: string[] }
-export function nichtZusagen(opts: { angebot?: boolean } = {}): NichtZusagen {
+
+/** Der erste Satz eines festen Wortlauts (bis zum ersten Punkt mit Leerzeichen danach) — geholt, nicht abgetippt. */
+const ersterSatz = (t: string): string => { const i = t.indexOf(". "); return i < 0 ? t : t.slice(0, i + 1); };
+/** „Wir bereiten jeden Antrag bei Instituten vollständig vor; Sie stellen ihn selbst.“ — der erste Satz von S2 (E-556). */
+export const ANTRAG_SATZ = ersterSatz(FESTE_SAETZE.S2.de);
+/** „Wer was tut“ — in jeder Akte dieselben drei festen Sätze (E-556, Fund K1). */
+const ROLLEN_SAETZE: readonly string[] = [beleg("rolle"), WEITERE_SAETZE["UEBERGANG-EINREICHUNG"].de, FESTE_SAETZE.S10.de];
+/** Team-Leitfaden vom 08.12.2026, Abschnitt 6 „Kapital und Geld zurück“ — wörtlich. */
+const GELD_ZURUECK_OHNE_KONTO = "Für Konten und Karten gilt die Geld-zurück-Regel nicht.";
+
+/**
+ * E-556 (08.12.2026): Welcher Vertrag hinter dem Angebots-Block steht — die Weiche für den Kasten und den Block „Individualangebot“.
+ *   „individual“ = Individualangebot von 10/2026 (E-268/E-271: Kreditrahmen und Karten garantiert) — dort schickt der Server KEIN `art`;
+ *   „kapital“    = Kapital-Angebot (E-401/E-407; seit E-509 Fassung C aus dem Honorarrechner oder von Justin): Geld zurück nur für die
+ *                  Finanzierung (Ziffer 4), Konto und Karten nie;
+ *   „anderes“    = Firmenangebot („firma“), Begleitvertrag („begleit“) oder eine neue Art — die Akte sagt dort nichts zu.
+ */
+export type AngebotArt = "individual" | "kapital" | "anderes";
+export function angebotArt(a: { art?: string | null } | null | undefined): AngebotArt | null {
+  if (!a) return null;
+  const art = txt(a.art);
+  return art === "" ? "individual" : art === "kapital" ? "kapital" : "anderes";
+}
+
+// Die Form `opts: { angebot?: boolean }` bleibt wörtlich (scripts/pruef-individualangebot.ts liest sie); `art` kommt mit E-556 dazu.
+// Ohne `art` bleibt eine Akte mit Angebot beim Individualangebot (E-271) — so wie vorher.
+export function nichtZusagen(opts: { angebot?: boolean } & { art?: string | null } = {}): NichtZusagen {
   const alle = globalLeitfaden().flatMap((b) => b.s);
+  // Anweisungen an den Mitarbeiter (Du-Form) und Kundensätze (Sie-Form) — wörtlich aus dem Leitfaden.
+  const anweisungen = (muster: RegExp) => alle.filter((s) => !s.kunde && muster.test(s.text)).map((s) => s.text);
+  const kundensaetze = (muster: RegExp) => alle.filter((s) => s.kunde && muster.test(s.text)).map((s) => s.text);
+  const art = opts.angebot ? angebotArt({ art: opts.art }) : null;
   // E-271 (Gegenprüfung, oberflaeche-1): Beim Individualangebot garantiert der Vertrag Kreditrahmen und Karten — der
   // Kasten sagt dem Mitarbeiter genau das (statt „NIE zusagen … einen Rahmen“ und dem Institut-Satz der Pakete).
-  if (opts.angebot) {
+  if (art === "individual") {
     return {
-      verbote: [ANGEBOT_GARANTIE_FEST.officeVerbot, ...alle.filter((s) => !s.kunde && /^Steuer und Recht/.test(s.text)).map((s) => s.text)],
-      saetze: [ANGEBOT_GARANTIE_FEST.officeSatz, ...alle.filter((s) => s.kunde && /^„Spare ich damit Steuern/.test(s.text)).map((s) => s.text)],
+      verbote: [ANGEBOT_GARANTIE_FEST.officeVerbot, ...anweisungen(/^Steuer und Recht/)],
+      saetze: [ANGEBOT_GARANTIE_FEST.officeSatz, ...kundensaetze(/^„Spare ich damit Steuern/)],
       pflicht: [...ANGEBOT_PFLICHTHINWEIS],
-      rollen: [GLOBAL_ROLLEN.de.fiaon, GLOBAL_ROLLEN.de.partner, GLOBAL_ROLLEN.de.kosten],
+      rollen: [...ROLLEN_SAETZE],
+    };
+  }
+  // E-556: Kapital-Angebot — Konto und Karten sagt der Vertrag nicht zu; für die Finanzierung gilt Geld zurück nach Ziffer 4
+  // (die Frist-Zeile nur bei Verträgen ab 16.11., sagt der Leitfaden gleich dazu). Die Länder-Marke [DE/CH] wie im Leitfaden:
+  // dort steht jeder Kundensatz mit S2 unter [DE/CH] bzw. [nur DE] — Österreich bekommt keinen Satz zu Anträgen bei Instituten.
+  if (art === "kapital") {
+    return {
+      verbote: [...anweisungen(/^NIE zusagen/), GELD_ZURUECK_OHNE_KONTO, ...anweisungen(/^Die Frist-Zeile gilt nur/), ...anweisungen(/^Steuer und Recht/)],
+      saetze: [`[DE/CH] „${ANTRAG_SATZ}“`, ...kundensaetze(/^„Und wenn die Finanzierung nicht kommt/), ...kundensaetze(/^„Spare ich damit Steuern/)],
+      pflicht: [...ANGEBOT_PFLICHTHINWEIS],
+      rollen: [...ROLLEN_SAETZE],
     };
   }
   return {
     // Die Anweisungen an den Mitarbeiter (Du-Form) — wörtlich aus dem Leitfaden.
-    verbote: alle.filter((s) => !s.kunde && /^(NIE zusagen|Steuer und Recht)/.test(s.text)).map((s) => s.text),
+    verbote: anweisungen(/^(NIE zusagen|Steuer und Recht)/),
     // Die zwei Antworten, mit denen er es dem Kunden sagt (Sie-Form) — wörtlich aus den Einwänden.
-    saetze: alle.filter((s) => s.kunde && /^„(Bekomme ich dann sicher|Spare ich damit Steuern)/.test(s.text)).map((s) => s.text),
+    saetze: kundensaetze(/^„(Bekomme ich dann sicher|Spare ich damit Steuern)/),
     pflicht: [...GLOBAL_PFLICHTHINWEIS.de],
-    rollen: [GLOBAL_ROLLEN.de.fiaon, GLOBAL_ROLLEN.de.partner, GLOBAL_ROLLEN.de.kosten],
+    rollen: [...ROLLEN_SAETZE],
   };
+}
+
+// ── Der Block „Individualangebot“ im Reiter „Stand“ (E-268) ─────────────────
+// E-556 (08.12.2026, Fund K2): Vorher stand bei JEDEM Angebot „FIAON garantiert bis dahin … den Kreditrahmen und die Karten“ (E-271) —
+// auch bei Kapital-Aufträgen aus dem Honorarrechner, deren Vertrag Konto und Karten nicht zusagt → nachher je nach Vertrag (angebotArt).
+// Das Individualangebot (E-271) behält seinen Wortlaut Zeichen für Zeichen.
+const MITWIRKUNG = "Fehlt eine Unterlage, Angabe oder Unterschrift des Kunden, fordere sie per E-Mail an und gib der Leitung Bescheid.";
+
+/** Die Frist-Zeile des Blocks — was der Vertrag bis wann regelt. */
+export function angebotFristText(a: GlobalAngebotBlock): string {
+  const art = angebotArt(a);
+  if (art === "kapital") {
+    return a.garantieErfuelltAm ? `Finanzierung ausgezahlt am ${tagText(a.garantieErfuelltAm)} — Geld zurück nach Ziffer 4 ist damit erledigt.`
+      : a.erstattungAusgeloest ? "Frist abgelaufen, die Finanzierung ist nicht ausgezahlt — die Erstattung nach Ziffer 4 (alles Gezahlte) ist vorgemerkt."
+      : a.fristEnde ? `Frist bis ${tagText(a.fristEnde)} (Ziffer 4): Ist die Finanzierung bis dahin nicht ausgezahlt, erstattet FIAON alles Gezahlte. Ruhezeiten verschieben den Tag.`
+      : "Die Frist nach Ziffer 4 beginnt mit der Zahlung von Teil 1.";
+  }
+  if (art === "anderes") {
+    return a.garantieErfuelltAm ? `Vertragsziel erfüllt am ${tagText(a.garantieErfuelltAm)} — eingetragen von der Leitung.`
+      : a.erstattungAusgeloest ? "Frist abgelaufen — die Erstattung nach dem Vertrag ist vorgemerkt."
+      : a.fristEnde ? `Frist bis ${tagText(a.fristEnde)} — was bis dahin gilt, steht im Vertrag des Kunden. Fragen dazu gibst du an Justin.`
+      : "Was dieser Vertrag zusagt, steht im Vertrag des Kunden. Fragen dazu gibst du an Justin.";
+  }
+  // E-271 (Kreditgarantie): FIAON garantiert Kreditrahmen + Karten bis zum Fristende, sonst alles Gezahlte zurück.
+  return a.garantieErfuelltAm ? `Garantie erfüllt am ${tagText(a.garantieErfuelltAm)} — Kreditrahmen und Karten liegen vor.`
+    : a.erstattungAusgeloest ? "Frist abgelaufen, Garantieziel nicht erreicht — die Erstattung (alles Gezahlte) ist vorgemerkt; eine offene Teil-2-Rechnung entfällt."
+    : a.fristEnde ? `Frist bis ${tagText(a.fristEnde)}: FIAON garantiert bis dahin ${a.garantieZiel ?? "den Kreditrahmen und die Karten aus dem Angebot"} für die Gesellschaft — sonst erstattet FIAON alles Gezahlte.`
+    : "Die Frist beginnt mit dem Start (Zahlung Teil 1; ohne sofortigen Beginn nach der Widerrufsfrist).";
+}
+
+/** Der Hinweis darunter — Bürgin und wann du der Leitung Bescheid gibst. */
+export function angebotLeitungText(a: GlobalAngebotBlock): string {
+  const art = angebotArt(a);
+  if (art === "kapital") {
+    // Team-Leitfaden Abschnitt 6: „Die Bürgschaft … nennst du nie von dir aus.“
+    return `${a.buergin ? `Bürgin: ${a.buergin} — die Bürgschaft nennst du nie von dir aus. ` : ""}Wann die weiteren Teile fällig werden, steht im Vertrag; die Rechnungen dazu löst die Leitung im Chefbüro aus. Sag ihr Bescheid, sobald die Gesellschaft eingetragen oder die Finanzierung ausgezahlt ist. ${MITWIRKUNG}`;
+  }
+  if (art === "anderes") {
+    return `${a.buergin ? `Bürgin: ${a.buergin}. ` : ""}Ist ein Meilenstein aus dem Vertrag erreicht — etwa die Eintragung der Gesellschaft oder eine Auszahlung —, sag es der Leitung; sie trägt ihn ein. ${MITWIRKUNG}`;
+  }
+  return `Bürgin: ${a.buergin}. Ist das erste Kapital ausgezahlt oder die erste Karte freigeschaltet, sag es der Leitung — sie trägt den Meilenstein ein, dann geht die Rechnung über Teil 2 raus. Sind Kreditrahmen und Karten vollständig da, ebenfalls der Leitung sagen („Garantie erfüllt“). Fehlt eine Mitwirkung des Kunden, fordere sie schriftlich an (mindestens sieben Tage Frist) und gib der Leitung Bescheid.`;
 }
 
 // ── Hochladen: prüfen, BEVOR 15 MB auf die Reise gehen ──────────────────────

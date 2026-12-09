@@ -19,8 +19,15 @@
 //   · Ein technischer Fehler ist nie „vergeben“: Mara gibt den Wunsch an Herrn Schwarzott weiter.
 //
 // Berliner Zeit nur über formatToParts (berlinWand aus fiaon-genannter-termin). Repo öffentlich: keine Namen.
+//
+// ── E-556 (08.12.2026, Runde 2 nach der Gegenprüfung T1/K8): DIE GESPRÄCHSPERSON IN DER ABSAGE ──
+// Seit 08.12. führt die „Gesprächsperson“ die Erstgespräche (Chefbüro „Gespräche führt“). satzNichtFrei nimmt dafür `gp`
+// (MbGp aus shared/fiaon-mara-business.ts). Ohne gp (Justin führt) BYTE-GLEICH wie vorher. Mit gp nennt die Absage mit Zeiten
+// die Gesprächsperson statt „bei Herrn Schwarzott“; „ist … leider nicht frei“ / „is unfortunately not free“ bleibt, daran
+// erkennt waAbsageForm die Absage. Die Übergabe (zweite Absage, technischer Fehler) bleibt bei Justin.
 // ═══════════════════════════════════════════════════════════════════════════
 import { uhrzeitenGenannt, berlinWand, TERMIN_AENDERN } from "./fiaon-genannter-termin";
+import type { MbGp } from "./fiaon-mara-business";
 
 /** Eine freie Zeit, wie globalZeitenRechnen sie liefert (Tag und Uhrzeit in Berlin, `beginn` als ISO). */
 export interface WaFreieZeit { tag: string; zeit: string; beginn?: string }
@@ -235,13 +242,32 @@ export function waAbsageArt(letzteMara: string | null | undefined, alternativen:
 
 const oder = (z: readonly string[], wort: string) => (z.length > 1 ? `${z.slice(0, -1).join(", ")} ${wort} ${z[z.length - 1]}` : z[0] ?? "");
 
-/** Die Absage — mit seinem Wunsch und zwei konkreten freien Zeiten, oder als Übergabe an Herrn Schwarzott. Rein. */
-export function satzNichtFrei(ein: { wunsch: string | null; alternativen: readonly string[]; link: string | null; englisch?: boolean; art: "alternativen" | "uebergabe" }): string {
+/**
+ * Die Absage — mit seinem Wunsch und zwei konkreten freien Zeiten, oder als Übergabe an Herrn Schwarzott. Rein.
+ * E-556 (08.12.2026): `gp` = wer das Erstgespräch führt (null/fehlt = Justin → BYTE-GLEICH wie vorher). Vorher → nachher mit gp:
+ * „… ist bei Herrn Schwarzott leider nicht frei. Frei sind zum Beispiel …“ / „Mr Schwarzott is free on …“ → „… ist leider
+ * nicht frei. Für Ihr Erstgespräch hat Erika Beispiel zum Beispiel … frei.“ / „… For your initial call, Erika Beispiel has time
+ * on …“ (ohne brauchbaren Namen „sind/ist“ bzw. „we have“; kein Pronomen geraten). Ohne Alternative (kommt vom Server nicht
+ * vor — dann wählt er die Übergabe) fragt sie nach einer anderen Zeit, statt etwas zu versprechen. Die Übergabe bleibt bei Justin:
+ * Er bekommt die Aufgabe und stimmt die Zeit ab.
+ */
+export function satzNichtFrei(ein: { wunsch: string | null; alternativen: readonly string[]; link: string | null; englisch?: boolean; art: "alternativen" | "uebergabe"; gp?: MbGp | null }): string {
   const en = !!ein.englisch;
   const z = ein.alternativen.slice(0, 2);
   if (ein.art === "uebergabe") {
     if (en) return `I am sorry, ${ein.wunsch ?? "that time"} is not free either. I am passing your request straight to Mr Schwarzott; he will get in touch personally to agree a time with you.${ein.link ? ` You can also see all free times here: ${ein.link}` : ""}`;
     return `Das tut mir leid, ${ein.wunsch ?? "diese Zeit"} ist ebenfalls nicht frei. Ich gebe Ihren Wunsch direkt an Herrn Schwarzott weiter, er meldet sich persönlich und stimmt die Zeit mit Ihnen ab.${ein.link ? ` Alle freien Zeiten sehen Sie auch hier: ${ein.link}` : ""}`;
+  }
+  if (ein.gp) {
+    const n = ein.gp.name;
+    if (en) {
+      const absage = ein.wunsch ? `${ein.wunsch} is unfortunately not free.` : "That time is unfortunately not free.";
+      if (!z.length) return `${absage} Which other time would suit you?${ein.link ? ` You can see all available times here: ${ein.link}` : ""}`;
+      return `${absage} For your initial call, ${n ? `${n} has` : "we have"} time on ${oder(z, "or")} (German time). Which suits you?${ein.link ? ` You can also choose yourself: ${ein.link}` : ""}`;
+    }
+    const absage = ein.wunsch ? `${ein.wunsch} ist leider nicht frei.` : "Diese Zeit ist leider nicht frei.";
+    if (!z.length) return `${absage} Welche andere Zeit passt Ihnen?${ein.link ? ` Alle freien Zeiten sehen Sie hier: ${ein.link}` : ""}`;
+    return `${absage} Für Ihr Erstgespräch ${n ? `hat ${n}` : z.length > 1 ? "sind" : "ist"} zum Beispiel ${oder(z, "oder")} frei. ${z.length > 1 ? "Welche Zeit passt Ihnen?" : "Passt Ihnen das?"}${ein.link ? ` Oder wählen Sie selbst: ${ein.link}` : ""}`;
   }
   if (en) return `${ein.wunsch ? `${ein.wunsch} is unfortunately not free.` : "That time is unfortunately not free."} Mr Schwarzott is free on ${oder(z, "or")} (German time). Which suits you?${ein.link ? ` You can also choose yourself: ${ein.link}` : ""}`;
   return `${ein.wunsch ? `${ein.wunsch} ist bei Herrn Schwarzott leider nicht frei.` : "Diese Zeit ist bei Herrn Schwarzott leider nicht frei."} Frei ${z.length > 1 ? "sind" : "ist"} zum Beispiel ${oder(z, "oder")}. ${z.length > 1 ? "Welche Zeit passt Ihnen?" : "Passt Ihnen das?"}${ein.link ? ` Oder wählen Sie selbst: ${ein.link}` : ""}`;

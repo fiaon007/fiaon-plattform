@@ -525,7 +525,8 @@ export function kalenderWaechter(ein: { tage: number; grund: string | null; pers
 //                   erstellt_am) — ein alter Lead aus „Rückstand nachholen“ bekommt keine Begrüßung, also auch keinen Alarm.
 //             gelb  eine Ja-Zeile ohne Anfrage, obwohl es am selben Anschluss eine gibt · eine falsch gelesene Nummer (gleicher
 //                   Anschluss, andere Landesvorwahl) · Takt aus · (Nachbesserung) der Takt hat es versucht, und es scheiterte
-//                   (Meta, Sperre) oder wartet (Bremse) · WhatsApp ist pausiert (die Pause hat ihren eigenen roten Alarm
+//                   (Meta, Sperre) oder wartet (Bremse; E-556 Runde 2: im Team-Modus auf Metas Freigabe der neuen Vorlage
+//                   fiaon_gl_willkommen_v2 bzw. fiaon_gl_termin_v2) · WhatsApp ist pausiert (die Pause hat ihren eigenen roten Alarm
 //                   „wa-pause“). E-490 F5 („eine laufende Anzeige nutzt noch ein Global-Formular ohne WhatsApp-Satz“) hat seit
 //                   der Nachbesserung einen EIGENEN gelben Alarm „lead-motor:alte-fassung“ (meta_waechter) — siehe waLueckeUrteil.
 //             —     (Nachbesserung, Gutachten 09.11.) bewusst ausgelassen wie im Takt (waAuslassGrund: STOPP, kein WhatsApp
@@ -717,7 +718,11 @@ export interface KetteWaZeile {
    * (termin_gemeldet_id). Fehlt = nein.
    */
   versucht?: boolean;
-  /** E-487 Nachbesserung: Die Begrüßung wartet („wartet: …“ — die Bremse hielt an, der Takt versucht es wieder). Sonst null. */
+  /**
+   * E-487 Nachbesserung: Die Begrüßung wartet („wartet: …“ — die Bremse hielt an, der Takt versucht es wieder). Sonst null.
+   * E-556 Runde 2 (T2): dazu im Team-Modus die Begrüßung bzw. die Terminnachricht zu GENAU diesem Termin, die auf Metas Freigabe
+   * der neuen Vorlage (…_v2, mit der Gesprächsperson) wartet — die alte nennt Justin und geht dann nicht hinaus.
+   */
   wartet?: string | null;
   /**
    * E-487 Nachbesserung: Warum der Takt bewusst nichts schickt — derselbe Grund wie im Takt (waAuslassGrund: STOPP, laut Meta
@@ -743,7 +748,8 @@ export function waErwartet(z: KetteWaZeile, jetzt: Date): boolean {
 /**
  * E-487 Nachbesserung (Gutachten, 09.11.2026): Wie wird ein erwarteter Fall gemeldet? ROT nur, wenn der Takt es nie versucht
  * hat (dann hängt wirklich etwas). GELB, ohne Mail: der Takt hat es versucht, und es scheiterte (Meta, Sperre) — ein neuer
- * Versuch kommt nicht —, oder die Begrüßung wartet auf das Ende der Bremse. null: versucht, kein Fehler bekannt (z. B. die
+ * Versuch kommt nicht —, oder die Begrüßung wartet auf das Ende der Bremse (E-556 Runde 2: oder Begrüßung bzw. Terminnachricht
+ * warten im Team-Modus auf Metas Freigabe der neuen Vorlage — ein Fall ohne Fehler, kein Rot). null: versucht, kein Fehler bekannt (z. B. die
  * Begrüßung ging schon zu einer früheren Anfrage derselben Nummer hinaus) — nichts zu melden. Rein.
  */
 export function waFallStufe(z: KetteWaZeile): "rot" | "gelb" | null {
@@ -753,6 +759,12 @@ export function waFallStufe(z: KetteWaZeile): "rot" | "gelb" | null {
 }
 
 const waGrund = (s: unknown) => kurzGrund(String(s ?? "").replace(/^(fehler|wartet):\s*/i, "")).slice(0, 100) || "ohne Angabe";
+/**
+ * E-556 Runde 2 (08.12.2026, T2): der Stand einer Terminnachricht, die im Team-Modus auf Metas Freigabe von fiaon_gl_termin_v2 wartet (der Takt
+ * vermerkt den Termin an der Zeile: termin_wartet_id; leadKetteLesen setzt dann diesen Stand). Vorher → nachher: rot mit Mail an
+ * Justin, je Termin, bis Meta freigab → gelb ohne Mail.
+ */
+export const WA_TERMIN_WARTET_V2 = "wartet: fiaon_gl_termin_v2 noch nicht von Meta freigegeben, das Erstgespräch führt die Gesprächsperson";
 const WA_HINWEIS = "Die Begrüßung bzw. Terminnachricht schickt der Takt wa_global_takt (8–20 Uhr, nur freigegebene Vorlagen). Bitte im Lead-Motor (Karte „Mara Business“) nachsehen.";
 
 /**
@@ -791,8 +803,9 @@ export function waLueckeUrteil(ein: {
   }
   if (ein.an) {
     for (const z of gescheitert.slice(0, 5)) {
+      // E-556 Runde 2 (T2): „wartet“ gibt es jetzt auch für die Terminnachricht (Team-Modus, neue Vorlage noch nicht freigegeben).
       gelb.push(`Anfrage #${z.anfrageId} (Ja: ${kurzGrund(z.ja).slice(0, 60)}): ${z.wartet
-        ? `Begrüßung wartet (${waGrund(z.wartet)}) — der Takt versucht es wieder.`
+        ? `${z.terminKommend ? "Terminnachricht" : "Begrüßung"} wartet (${waGrund(z.wartet)}) — der Takt versucht es wieder.`
         : `${z.terminKommend ? "Terminnachricht" : "Begrüßung"} gescheitert (${waGrund(z.begruessungFehler)}) — kein neuer Versuch; Mail und Anruf laufen weiter.`}`);
     }
     if (gescheitert.length > 5) gelb.push(`… und ${gescheitert.length - 5} weitere gescheiterte oder wartende WhatsApp.`);

@@ -311,19 +311,28 @@ export async function gebuchtesLeadGespraechFuer(email: string | null | undefine
  * Nachbesserung (Gutachten Betreiber, Mangel 1): Hat dieser Kontakt einen kommenden Termin bei uns — ein Global-Gespräch ODER
  * ein Gespräch über /justin (auch aus der Zeit vor E-476, als die /justin-Buchung eine eigene Privat-Person anlegte)? Über die
  * Mail ODER die letzten neun Ziffern der Nummer, jede Herkunft. Nur Lesen.
+ * E-556 Runde 2 (08.12.2026, Fund T3): dazu der GASTGEBER des Termins (fiaon_termine.agent_id und sein Name) — wer dieses
+ * Gespräch führt. Vorher nahm Mara die Person aus der heutigen Einstellung „Gespräche führt“: Nach einer Umstellung bekam ein Lead
+ * mit einem Termin in Justins Kalender „Ihr Erstgespräch mit <Teammitglied> …“ (und umgekehrt). Gastgeber unbekannt → null.
  */
-export async function kommenderTerminFuerKontakt(email: string | null | undefined, telefon: string | null | undefined, lauf: Lauf = sqlPool): Promise<{ terminId: number; beginn: Date; personId: number; quelle: string } | null> {
+export async function kommenderTerminFuerKontakt(email: string | null | undefined, telefon: string | null | undefined, lauf: Lauf = sqlPool): Promise<{
+  terminId: number; beginn: Date; personId: number; quelle: string; agentId: number | null; agentName: string | null;
+} | null> {
   const m = String(email ?? "").trim().toLowerCase();
   const k9 = key9(telefon);
   if (!m && !k9) return null;
   const [t] = (await lauf`
-    SELECT t.id, t.beginn, t.person_id, t.quelle
-      FROM fiaon_termine t JOIN fiaon_persons p ON p.id = t.person_id
+    SELECT t.id, t.beginn, t.person_id, t.quelle, t.agent_id, COALESCE(NULLIF(TRIM(ag.name), ''), ag.first_name) AS agent_name
+      FROM fiaon_termine t JOIN fiaon_persons p ON p.id = t.person_id LEFT JOIN fiaon_agents ag ON ag.id = t.agent_id
      WHERE t.quelle IN ('global', 'gruender') AND t.status = 'gebucht' AND t.beginn > NOW()
        AND ((${m} <> '' AND LOWER(COALESCE(p.primary_email, '')) = ${m})
          OR (${k9} <> '' AND RIGHT(REGEXP_REPLACE(COALESCE(p.primary_phone, ''), '\\D', '', 'g'), 9) = ${k9}))
      ORDER BY t.beginn LIMIT 1`.catch(() => [])) as any[];
-  return t ? { terminId: Number(t.id), beginn: new Date(t.beginn), personId: Number(t.person_id), quelle: String(t.quelle) } : null;
+  return t ? {
+    terminId: Number(t.id), beginn: new Date(t.beginn), personId: Number(t.person_id), quelle: String(t.quelle),
+    agentId: t.agent_id != null && Number.isFinite(Number(t.agent_id)) ? Number(t.agent_id) : null,
+    agentName: t.agent_name != null && String(t.agent_name).trim() ? String(t.agent_name).trim() : null,
+  } : null;
 }
 
 export type LeadWegArt = "link" | "seite" | "agent" | "justin";

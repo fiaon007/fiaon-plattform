@@ -56,13 +56,20 @@
 //   · KI-Vorbereitung: „Passendes Paket“ → „Passender Weg“ (Feld weg).
 //   · Das Erstgespräch führt die Gesprächsperson (Chefbüro „Gespräche führt“): Texte sagen „wer das Erstgespräch führt“
 //     statt „Justin“. Der Knopf „Termin bei Justin eintragen“ behält seinen Namen und bucht in ihre freien Zeiten.
+//
+// E-556 Runde 2 (08.12.2026 abends, nach der Gegenprüfung), vorher → nachher:
+//   · WhatsApp (K4): Häkchen-Hinweis und Meldungen versprachen „Mara schreibt ihm (8–20 Uhr)“ bzw. „die Bestätigung kommt auch auf
+//     WhatsApp“ — führt die Gesprächsperson, geht aber keine Vorlage, bis Meta die neuen …_v2 freigibt. Jetzt mit dieser Bedingung.
+//   · „Termin bei Justin eintragen“: die Meldung sagt, was globalTerminBuchen wirklich tut — führt Justin, bekommt er „Termin steht“;
+//     sonst bekommt die Gesprächsperson das Erstgespräch als Aufgabe mit Mail.
+//   · Info-Mail (K6): die Meldung nennt die Fassung, die hinausging (Deutschland, Schweiz, Österreich, anderes Land, vorsichtig).
 // ═══════════════════════════════════════════════════════════════════════════
 import { useCallback, useEffect, useState } from "react";
 import { AgentShell } from "./shared";
 import { useOffice } from "./OfficeShell";
 import { Rundgang } from "@/components/agent/Rundgang";
 import { RUNDGAENGE } from "./rundgaenge";
-import { globalLeitfaden, GLOBAL_ANGEBOT_OEFFNEN, honorarrechnerUrl, infoMailLand } from "@shared/fiaon-global-vertrieb";
+import { globalLeitfaden, GLOBAL_ANGEBOT_OEFFNEN, honorarrechnerUrl, infoMailLand, INFO_MAIL_FASSUNG_WORT, type InfoMailFassung } from "@shared/fiaon-global-vertrieb";
 import type { SatzLand } from "@shared/fiaon-global-saetze";
 import { ERZAEHLT_FELDER, EINSCHAETZUNGEN, EINSCHAETZUNG_WORT, ERZAEHLT_MIN } from "@shared/fiaon-lead-weg";
 import { PFLICHT_NOTIZ_ERGEBNISSE, RUECKRUF_ERGEBNISSE, RUECKRUF_ZEITEN, rueckrufTage } from "@shared/fiaon-lead-takt";
@@ -76,6 +83,13 @@ import "@/styles/office-firmen.css";
  * Nachbesserung (Gutachten): ohne „macht den Antrag“.
  */
 const WA_JA_ERGEBNISSE: readonly string[] = TELEFON_JA_ERGEBNISSE;
+/**
+ * E-556 Runde 2 (Fund K4): was nach einem WhatsApp-Ja wirklich passiert. Begrüßung und Terminbestätigung sind feste Vorlagen
+ * (Maras Takt, 8–20 Uhr) — führt die Gesprächsperson (nicht Justin), gehen sie erst mit den neuen Vorlagen „…_v2“, sobald Meta
+ * sie freigibt; bis dahin geht keine (server/lib/fiaon-mara-business.ts, gespraechsVorlage). Vorher versprachen die Meldungen
+ * ohne Bedingung „Mara schreibt ihm (8–20 Uhr)“ bzw. „die Bestätigung kommt auch auf WhatsApp“.
+ */
+const WA_BEDINGUNG = "Mara schreibt ihm auf WhatsApp (8–20 Uhr), sobald Mara Business und ihr Takt im Lead-Motor an sind und Meta die passende Vorlage freigegeben hat (führt die Gesprächsperson: die neuen Vorlagen mit „_v2“).";
 
 /** E-476 Scheibe 5: die Stand-Leiste eines Business-Leads (vom Server, server/lib/fiaon-lead-takt.ts). */
 interface LeadStand {
@@ -83,6 +97,8 @@ interface LeadStand {
   schritte: { key: string; text: string; ton: "gut" | "warte" | "still" | "rot" }[];
   /** E-487: Er hat auf Englisch angefragt (der WhatsApp-Satz zum Vorlesen ist dann englisch). */
   englisch?: boolean;
+  /** E-556 Runde 2 (Fund T7): das Land seiner Anfrage (Spalte → Vorwahl → Mail-Endung, wie die Info-Mail) — null = nichts erkennbar. */
+  land?: SatzLand | null;
 }
 
 async function api(pfad: string, init?: RequestInit) {
@@ -120,12 +136,18 @@ const ANWEISUNG_STIL = { fontStyle: "italic", opacity: .82 } as const;
 /**
  * E-556: Wohin das Angebot führt — nach Vorwahl und Mail-Endung (infoMailLand, dieselbe Regel wie die Info-Mail). Nur ein
  * Hinweis für dich: Der Honorarrechner gilt für Deutschland und die Schweiz; sonst legt Justin das Angebot persönlich an.
+ * Runde 2 (Fund T7), vorher → nachher: nur Vorwahl und Mail-Endung der Karte → bei einem Lead zuerst das Land seiner Anfrage
+ * (lead.land vom Server, dieselbe Reihenfolge wie die Info-Mail) — sonst zeigte die Box „Deutschland“, während die Info-Mail an
+ * denselben Lead in der Österreich-Fassung hinausging.
  */
 const angebotLandHinweis = (land: SatzLand | null): string | null =>
-  land === "AT" ? "Vorwahl oder Mail-Endung deuten auf Österreich: Dort gilt der persönliche Weg — Justin legt das Angebot an, nicht der Honorarrechner."
-    : land === "ANDERES" ? "Vorwahl oder Mail-Endung deuten auf ein Land außerhalb von Deutschland, Österreich und der Schweiz: persönlicher Weg — Justin legt das Angebot an."
+  land === "AT" ? "Anfrage, Vorwahl oder Mail-Endung deuten auf Österreich: Dort gilt der persönliche Weg — Justin legt das Angebot an, nicht der Honorarrechner."
+    : land === "ANDERES" ? "Anfrage, Vorwahl oder Mail-Endung deuten auf ein Land außerhalb von Deutschland, Österreich und der Schweiz: persönlicher Weg — Justin legt das Angebot an."
       : land === null ? "Land noch unklar — erst fragen: „In welchem Land haben Sie Ihren Wohnsitz?“ Der Honorarrechner gilt nur für Deutschland und die Schweiz."
         : null;
+/** E-556 Runde 2 (Fund T7): das Land für die Hinweise — Lead: zuerst das Land seiner Anfrage, sonst Vorwahl und Mail-Endung der Karte. */
+const kartenLand = (f: { telefon?: unknown; email?: unknown } | null, l: LeadStand | null): SatzLand | null =>
+  l?.land ?? (f ? infoMailLand(f.telefon, f.email) : null);
 
 // E-188: Was im Verlauf steht, wenn die Zeile von der Website oder aus dem
 // Kalender kommt (art „global" in fiaon_firmen_log).
@@ -311,8 +333,10 @@ function FirmenInnen() {
       return sag(r.json?.error || "Konnte das Ergebnis nicht speichern.");
     }
     setNotiz(""); setNotizFelder({}); setFelderAuf(false); setRueckruf(null); setWaJa(false);
+    // E-556 Runde 2 (Fund K4): Die Begrüßung ist eine feste Vorlage — führt die Gesprächsperson, geht sie erst als …_v2, sobald
+    // Meta sie freigibt (vorher stand hier ohne Bedingung „Mara schreibt ihm (8–20 Uhr)“).
     const waSatz = mitWa
-      ? (r.json?.whatsapp?.gemerkt ? " WhatsApp-Ja ist gemerkt — Mara schreibt ihm (8–20 Uhr)." : ` WhatsApp-Ja NICHT gemerkt: ${r.json?.whatsapp?.grund || "bitte noch einmal"}`)
+      ? (r.json?.whatsapp?.gemerkt ? ` WhatsApp-Ja ist gemerkt — ${WA_BEDINGUNG}` : ` WhatsApp-Ja NICHT gemerkt: ${r.json?.whatsapp?.grund || "bitte noch einmal"}`)
       : !(waJa && lead) ? ""
       : wert === "erreicht_antrag" ? " Das WhatsApp-Ja ist nicht gemerkt: Bei „macht den Antrag“ schreibt Mara nicht auf WhatsApp — ihn führt die Info-Mail mit dem Link."
       : " Das WhatsApp-Ja zählt nur nach „Erreicht — Interesse“ oder „Termin vereinbart“ — es ist nicht gemerkt.";
@@ -335,9 +359,12 @@ function FirmenInnen() {
     // E-556 (08.12.2026), vorher → nachher: „mit seinem Terminlink bei Justin“ → fürs Erstgespräch (die Mail nennt, wer es
     // führt); Kaltakquise „Antworten gehen an Justin“ → an die Adresse, die die Route wirklich setzt (deine Firmenadresse,
     // ohne Visitenkarte welcome@) — Antworten an Justin gehen nur bei einem Business-Lead.
+    // Runde 2 (Fund K6): dazu die Fassung, die hinausging (Land der Anfrage, sonst Vorwahl oder Mail-Endung; unklar = vorsichtig).
+    const fassung = INFO_MAIL_FASSUNG_WORT[r.json?.fassung as InfoMailFassung] ?? null;
+    const alsFassung = fassung ? ` — ${fassung}` : "";
     sag(r.ok
-      ? (r.json?.lead ? "Info-Mail ist raus (FIAON Global, ohne Preisliste, mit seinem Terminlink fürs Erstgespräch) — Antworten gehen an Justin, Justins Nachfass endet damit."
-        : `Info-Mail ist raus — als FIAON Global mit deinem Namen; Antworten gehen an ${r.json?.antwortAn || "deine Firmenadresse"}.`)
+      ? (r.json?.lead ? `Info-Mail ist raus (FIAON Global, ohne Preisliste, mit seinem Terminlink fürs Erstgespräch${alsFassung}) — Antworten gehen an Justin, Justins Nachfass endet damit.`
+        : `Info-Mail ist raus — als FIAON Global mit deinem Namen${alsFassung}; Antworten gehen an ${r.json?.antwortAn || "deine Firmenadresse"}.`)
       : (r.json?.error || "Mail fehlgeschlagen."));
     if (r.ok) void oeffnen(aktiv);
   };
@@ -380,12 +407,20 @@ function FirmenInnen() {
       }
       return;
     }
+    // E-556 Runde 2: der Modus der Zeiten, mit denen eben gebucht wurde (justin-zeiten → kalender.modus) — „justin“ heißt,
+    // Justin führt selbst. `justin` ist hier noch der Stand vor setJustin(null) (derselbe Durchlauf).
+    const fuehrtJustin = justin?.modus === "justin";
     setJustin(null); setNotiz(""); setNotizFelder({}); setFelderAuf(false); setWaJa(false);
-    const waSatz = mitWa ? (r.json?.whatsapp?.gemerkt ? " WhatsApp-Ja ist gemerkt — die Bestätigung kommt auch auf WhatsApp (8–20 Uhr)." : ` WhatsApp-Ja NICHT gemerkt: ${r.json?.whatsapp?.grund || "bitte noch einmal"}`) : "";
+    // E-556 Runde 2 (Fund K4), vorher → nachher: „die Bestätigung kommt auch auf WhatsApp (8–20 Uhr)“ ohne Bedingung → per Mail hat
+    // er sie (globalTerminBuchen), auf WhatsApp erst mit der freigegebenen Vorlage (führt die Gesprächsperson: fiaon_gl_termin_v2).
+    const waSatz = mitWa ? (r.json?.whatsapp?.gemerkt ? ` WhatsApp-Ja ist gemerkt — ${WA_BEDINGUNG}` : ` WhatsApp-Ja NICHT gemerkt: ${r.json?.whatsapp?.grund || "bitte noch einmal"}`) : "";
     // E-476 Nachbesserung (Gutachten Betreiber, Mangel 4): der Anruf zählt mit — kein zweiter Klick auf „Termin vereinbart“.
-    // E-556 (08.12.2026): Vorher „… bekommt „Termin steht““ → nachher „bekommt das Erstgespräch mit deiner Notiz“ — „Termin
-    // steht“ geht nur an Justin, wenn er selbst führt; sonst ist es eine Aufgabe mit Mail an die Gesprächsperson.
-    sag(`Eingetragen: ${r.json.datumText}, ${r.json.uhrzeit} Uhr bei ${r.json.bei}. Der Lead hat die Bestätigung, dein Auftrag ist zu, ${r.json.bei} bekommt das Erstgespräch mit deiner Notiz${r.json.anrufEingetragen ? " — und dein Anruf „erreicht — Termin vereinbart“ ist mit eingetragen" : ""}.${waSatz}`);
+    // E-556 (08.12.2026): Vorher „… bekommt „Termin steht““ → nachher „bekommt das Erstgespräch mit deiner Notiz“.
+    // Runde 2, gegen den Code von globalTerminBuchen (server/lib/fiaon-global-termin.ts) geprüft: führt Justin (Modus „justin“),
+    // bekommt er „Termin steht“ mit deiner Notiz (D2, 60 Minuten vorher die Anruf-Karte); sonst bekommt die Gesprächsperson das
+    // Erstgespräch als Aufgabe mit Mail, samt deiner Notiz (auftragFuerKunden).
+    const wer = fuehrtJustin ? `${r.json.bei} bekommt „Termin steht“ mit deiner Notiz` : `${r.json.bei} bekommt das Erstgespräch als Aufgabe mit Mail, samt deiner Notiz`;
+    sag(`Eingetragen: ${r.json.datumText}, ${r.json.uhrzeit} Uhr bei ${r.json.bei}. Der Lead hat die Bestätigung per Mail, dein Auftrag ist zu, ${wer}${r.json.anrufEingetragen ? " — und dein Anruf „erreicht — Termin vereinbart“ ist mit eingetragen" : ""}.${waSatz}`);
     await laden();
     const neu = await api(`/agent/firmen/${aktiv.id}`);
     if (neu.ok) { setAktiv(neu.json.firma); setVerlauf(neu.json.verlauf || []); setLead(neu.json.lead ?? null); }
@@ -411,7 +446,8 @@ function FirmenInnen() {
   // englisch, wenn er englisch angefragt hat. Deutet die Nummer auf Österreich oder ein anderes Land, sagt die Meldung das.
   const honorarrechnerKopieren = async () => {
     const link = honorarrechnerUrl(lead?.englisch ? "en" : "de");
-    const land = aktiv ? infoMailLand(aktiv.telefon, aktiv.email) : null;
+    // E-556 Runde 2 (Fund T7): bei einem Lead zuerst das Land seiner Anfrage (vorher nur Vorwahl und Mail-Endung der Karte).
+    const land = kartenLand(aktiv, lead);
     const achtung = land === "AT" || land === "ANDERES" ? ` Achtung: ${angebotLandHinweis(land)}` : "";
     try {
       await navigator.clipboard.writeText(link);
@@ -432,8 +468,8 @@ function FirmenInnen() {
   const anrufe = Number(zahlen.anrufe_heute || 0);
   const ziel = Number(zahlen.ziel || 50);
   const ring = Math.min(1, anrufe / ziel);
-  // E-556: der Länder-Hinweis in „Angebot gemeinsam öffnen“ (Vorwahl, sonst Mail-Endung).
-  const angebotHinweis = aktiv ? angebotLandHinweis(infoMailLand(aktiv.telefon, aktiv.email)) : null;
+  // E-556: der Länder-Hinweis in „Angebot gemeinsam öffnen“ (Vorwahl, sonst Mail-Endung). Runde 2 (T7): Lead zuerst das Land seiner Anfrage.
+  const angebotHinweis = aktiv ? angebotLandHinweis(kartenLand(aktiv, lead)) : null;
 
   return (
     <div className="fk">
@@ -622,8 +658,9 @@ function FirmenInnen() {
                   <input type="checkbox" checked={waJa} onChange={(e) => setWaJa(e.target.checked)} />
                   <span>
                     <b>Möchte auch per WhatsApp (am Telefon gefragt)</b>
-                    {/* E-556 (08.12.2026): Vorher „oder den Termin bei Justin eintragen“ → nachher das Erstgespräch über den Knopf. */}
-                    <small>Erst vorlesen: „{lead.englisch ? GLOBAL_WA_TELEFON_SATZ.en : GLOBAL_WA_TELEFON_SATZ.de}“ Sagt er Ja: haken, dann „Erreicht — Interesse“ klicken oder das Erstgespräch mit „Termin bei Justin eintragen“ festmachen. Mara schreibt ihm auf WhatsApp (8–20 Uhr) — nicht bei „macht den Antrag“, da führt ihn die Info-Mail.</small>
+                    {/* E-556 (08.12.2026): Vorher „oder den Termin bei Justin eintragen“ → nachher das Erstgespräch über den Knopf.
+                        Runde 2 (Fund K4): vorher „Mara schreibt ihm auf WhatsApp (8–20 Uhr)“ ohne Bedingung → mit der Vorlage bei Meta. */}
+                    <small>Erst vorlesen: „{lead.englisch ? GLOBAL_WA_TELEFON_SATZ.en : GLOBAL_WA_TELEFON_SATZ.de}“ Sagt er Ja: haken, dann „Erreicht — Interesse“ klicken oder das Erstgespräch mit „Termin bei Justin eintragen“ festmachen. Mara schreibt ihm auf WhatsApp (8–20 Uhr), sobald Mara Business und ihr Takt im Lead-Motor an sind und Meta die passende Vorlage freigegeben hat (führt die Gesprächsperson: die neuen Vorlagen mit „_v2“) — nicht bei „macht den Antrag“, da führt ihn die Info-Mail.</small>
                   </span>
                 </label>
               )}
@@ -737,7 +774,7 @@ function FirmenInnen() {
                   legt niemand mehr einen Antrag an. */}
               <div className="fk-aktionen">
                 <button type="button" className="fk-knopf" disabled={laeuft === "mail" || !aktiv.email}
-                        title={aktiv.email ? "Info-Mail als FIAON Global mit deinem Namen (höchstens eine je Firma in sieben Tagen; nicht, wenn das Erstgespräch schon eingetragen ist). Ein Business-Lead bekommt seinen Terminlink, keine Preisliste." : "Keine E-Mail hinterlegt"}
+                        title={aktiv.email ? "Info-Mail als FIAON Global mit deinem Namen (höchstens eine je Firma in sieben Tagen; nicht, wenn das Erstgespräch schon eingetragen ist). Ein Business-Lead bekommt seinen Terminlink, keine Preisliste. Die Fassung richtet sich nach dem Land (bei einem Lead zuerst aus seiner Anfrage, sonst Vorwahl oder Mail-Endung) — ist es unklar, geht die vorsichtige Fassung ohne Beträge." : "Keine E-Mail hinterlegt"}
                         onClick={() => void infoMail()}>{laeuft === "mail" ? "Sende …" : "Info-Mail senden"}</button>
                 <button type="button" className="fk-knopf gut" aria-expanded={angebotAuf} onClick={() => setAngebotAuf(!angebotAuf)}>
                   {angebotAuf ? "Angebots-Sätze zuklappen" : "Angebot gemeinsam öffnen"}

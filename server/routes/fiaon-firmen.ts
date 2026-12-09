@@ -54,13 +54,28 @@
 //   · KI-Vorbereitung: Feld „weg“ statt „paket“; ein Zwischenspeicher aus der Paket-Zeit wird neu gerechnet.
 //   · Steuer und Recht (oben, E-188: „über Steuerberater und Anwälte auf eigenes Mandat“): Info-Mail und KI-Anweisung nennen
 //     keine Partner-Fachleute mehr, bis Justin bestätigt, welche Partner unter Vertrag sind — zu Steuern nur S10.
+//
+// ── E-556 RUNDE 2 (08.12.2026 abends, nach der Gegenprüfung): VORHER → NACHHER ───
+//   · Info-Mail, Land (T7): vorher nur Vorwahl und Mail-Endung der Karte → bei einem Lead zuerst das Land seiner Anfrage
+//     (infoMailUrteil(...).land, dieselbe Lead-Lage wie W/N und die Feiertage), sonst infoMailLand(...).
+//   · Info-Mail, Terminlink (T12): vorher ging an einen Lead ohne Terminlink still die Kaltakquise-Fassung mit Beträgen (Protokoll
+//     und Meldung sagten „mit seinem Terminlink“) → 502, nichts gesendet.
+//   · Info-Mail, Fassung (K6): die Antwort nennt sie (fassung), das Cockpit zeigt sie; nach „macht den Antrag“ (K20) bekommt ein
+//     Lead aus Deutschland oder der Schweiz den Weg zum Angebot im Honorarrechner.
+//   · KI-Vorbereitung (T4/K21, K5): vorher ohne Land und ohne „Lead oder Kaltakquise“ → eine Zeile mit beidem (vorbereitungKarteZeile).
+//   · WhatsApp-Ja (K4): die Verlaufszeile sagt ehrlich, dass Mara erst schreibt, wenn die passende Vorlage bei Meta freigegeben ist.
 // ═══════════════════════════════════════════════════════════════════════════
 
 import { Router, type Response } from "express";
 import { sqlPool } from "../lib/db-pool";
 import { requireAgent, type AgentRequest } from "./fiaon-agent";
 import { gmailBereit } from "../lib/fiaon-gmail";
-import { globalInfoMail, globalVorbereitungSystem, honorarrechnerUrl, infoMailGespraechMit, infoMailLand } from "@shared/fiaon-global-vertrieb";
+import {
+  globalInfoMail, globalVorbereitungSystem, honorarrechnerUrl, infoMailGespraechMit, infoMailLand,
+  infoMailFassung, INFO_MAIL_FASSUNG_WORT, vorbereitungKarteZeile,
+} from "@shared/fiaon-global-vertrieb";
+import type { SatzLand } from "@shared/fiaon-global-saetze";
+import { leadLand } from "@shared/fiaon-global-lead-texte";
 import { berlinToday, berlinPlusTage } from "../lib/fiaon-time";
 import { firmenSucheLesen } from "@shared/fiaon-firmen-suche";
 import { openaiFetch, istKiPause } from "../lib/fiaon-ki-pause";
@@ -494,10 +509,13 @@ async function telefonJaMerken(ein: { firma: any; anfrageId: number | null; erge
       englisch: /^Sprache:\s*Englisch/m.test(String(sp?.text ?? "")),
     });
     if (r.ok) {
+      // E-556 Runde 2 (Fund K4), vorher → nachher: „Mara schreibt ihm auf WhatsApp (8–20 Uhr).“ → mit der Bedingung, die der Takt
+      // wirklich hat: Begrüßung und Terminbestätigung sind feste Vorlagen — führt die Gesprächsperson, gehen sie erst mit den neuen
+      // …_v2-Vorlagen, sobald Meta sie freigibt (server/lib/fiaon-mara-business.ts, gespraechsVorlage).
       await sqlPool`
         INSERT INTO fiaon_firmen_log (firma_id, agent_id, agent_name, art, ergebnis, notiz)
         VALUES (${Number(ein.firma.id)}, ${ein.agent.id}, ${ein.agent.name}, 'global', 'whatsapp_ja',
-                ${`Ja zu WhatsApp — am Telefon gefragt von ${ein.agent.name} (Satz vorgelesen). Mara schreibt ihm auf WhatsApp (8–20 Uhr).`})`.catch(() => {});
+                ${`Ja zu WhatsApp — am Telefon gefragt von ${ein.agent.name} (Satz vorgelesen). Mara schreibt ihm auf WhatsApp (8–20 Uhr), sobald Mara Business und ihr Takt an sind und Meta die passende Vorlage freigegeben hat.`})`.catch(() => {});
     }
     return { gemerkt: r.ok, grund: r.grund };
   } catch (e) {
@@ -643,19 +661,26 @@ router.post("/agent/firmen/:id/mail", requireAgent, async (req: AgentRequest, re
     const lp = await import("../lib/fiaon-global-lead-post");
     const urteil = await lp.infoMailUrteil({ email: firma.email ?? null, telefon: firma.telefon ?? null }, letzter?.ergebnis ? String(letzter.ergebnis) : null);
     if (urteil.sperre) return res.status(409).json({ ok: false, error: urteil.sperre });
+    // E-556 Runde 2 (Fund T12), vorher → nachher: Ein Lead ohne Terminlink (leadCodeSichern gescheitert) bekam still die
+    // Kaltakquise-Fassung mit Beträgen, Protokoll und Cockpit sagten „mit seinem Terminlink“. Nachher: nichts senden, 502.
+    if (urteil.lead && !urteil.link) return res.status(502).json({ ok: false, error: "Der Terminlink konnte nicht erzeugt werden — bitte noch einmal versuchen." });
 
     // E-188: Der Text steht in shared/fiaon-global-vertrieb.ts — durch die Wortwand geprüft (scripts/pruef-pakete.ts).
     // E-556 (08.12.2026), vorher → nachher: vorher Pakete mit Katalogpreis und gespraechMit = globalKalenderPerson()…name
     // || „Justin Schwarzott“ (bei einer Störung stand Justin in der Mail, auch wenn er nicht führt). Nachher das eine Produkt
     // mit festen Sätzen; wer das Erstgespräch führt, kommt aus gespraechsLageLesen() — dieselbe Quelle wie Kalender,
     // Terminlink und Willkommens-Mail: „unser Gründer Justin Schwarzott“ | „<Name> aus unserem Team“ | „ein Mitglied unseres
-    // Teams“. Das Land aus Vorwahl, sonst Mail-Endung; unbekannt = die vorsichtige Fassung wie für Österreich.
+    // Teams“. Unbekanntes Land = die vorsichtige Fassung wie für Österreich.
+    // Runde 2 (Fund T7), vorher → nachher: das Land nur aus Vorwahl und Mail-Endung der Karte → bei einem Lead zuerst das Land
+    // seiner Anfrage (urteil.land: Spalte der Anfrage → Vorwahl → Mail-Endung, wie W/N und die Feiertage), sonst die Karte.
+    // Runde 2 (Fund K20): war sein letzter Anruf „macht den Antrag“, nennt die Lead-Fassung (Deutschland, Schweiz) den Weg zum Angebot.
     const istLeadFassung = urteil.lead && !!urteil.link;
     const gespraechMit = istLeadFassung ? infoMailGespraechMit(await lp.gespraechsLageLesen()) : "";
-    const land = infoMailLand(firma.telefon, firma.email);
+    const land = urteil.land ?? infoMailLand(firma.telefon, firma.email);
+    const fassung = infoMailFassung(land);
     const { betreff, text } = globalInfoMail({
       ansprechpartner: firma.ansprechpartner, firma: String(firma.firma), agentName: req.agent!.name,
-      art: urteil.art, land, lead: istLeadFassung ? { link: urteil.link!, gespraechMit } : null,
+      art: urteil.art, land, lead: istLeadFassung ? { link: urteil.link!, gespraechMit, angebot: String(letzter?.ergebnis ?? "") === "erreicht_antrag" } : null,
     });
     // E-476 Nachbesserung (Gutachten Sicherheit, Mangel 5): die Lead-Fassung geht nie mit einem Bank-Satz hinaus (E-468) —
     // die Wand prüft den fertigen Text; ein Fund ist ein Fehler im Code, kein Versand.
@@ -683,7 +708,7 @@ router.post("/agent/firmen/:id/mail", requireAgent, async (req: AgentRequest, re
     await sqlPool`
       INSERT INTO fiaon_firmen_log (firma_id, agent_id, agent_name, art, notiz)
       VALUES (${id}, ${req.agent!.id}, ${req.agent!.name}, 'mail',
-              ${`Info-Mail ${urteil.art === "erreicht" ? "nach dem Gespräch" : urteil.art === "nicht_erreicht" ? "nach „nicht erreicht“" : ""} (FIAON Global, Antworten an ${urteil.lead ? "Justin" : antwortAn.email})${urteil.lead ? " — ohne Preisliste, mit seinem Terminlink" : ""} versendet`})
+              ${`Info-Mail ${urteil.art === "erreicht" ? "nach dem Gespräch" : urteil.art === "nicht_erreicht" ? "nach „nicht erreicht“" : ""} (FIAON Global, ${INFO_MAIL_FASSUNG_WORT[fassung]}, Antworten an ${urteil.lead ? "Justin" : antwortAn.email})${urteil.lead ? " — ohne Preisliste, mit seinem Terminlink" : ""} versendet`})
     `;
     await sqlPool`UPDATE fiaon_firmen_leads SET updated_at = NOW(), zustaendig_agent_id = COALESCE(zustaendig_agent_id, ${req.agent!.id}) WHERE id = ${id}`;
     // Im Versandprotokoll (Budget, Frequenzbremse) — und beim Global-Lead endet Justins Nachfass (eine Stimme, kein Doppel).
@@ -694,7 +719,8 @@ router.post("/agent/firmen/:id/mail", requireAgent, async (req: AgentRequest, re
     }
     // E-556: antwortAn nur zur Anzeige — das Cockpit sagte bei Kaltakquise „Antworten gehen an Justin“, die Route setzt aber
     // die Firmenadresse der sendenden Person (sonst welcome@). An der Antwort-an-Regel selbst ändert sich nichts.
-    res.json({ ok: true, lead: urteil.lead, antwortAn: antwortAn.email });
+    // Runde 2 (Fund K6): dazu die Fassung (DE, CH, AT, ANDERES oder „vorsichtig“) — das Cockpit nennt sie in der Meldung.
+    res.json({ ok: true, lead: urteil.lead, antwortAn: antwortAn.email, fassung });
   } catch (err: any) {
     console.error("[FIRMEN] mail:", err);
     res.status(502).json({ ok: false, error: String(err?.message || err).slice(0, 200) });
@@ -755,7 +781,24 @@ async function leadStandFuerKarte(firmaId: number, req: AgentRequest): Promise<u
     const takt = await import("../lib/fiaon-lead-takt");
     await takt.leadTaktBereit();
     void takt.geoeffnetMerken(firmaId, req.agent ? { id: req.agent.id, name: req.agent.name, ansicht: !!req.agent.ansicht } : null);
-    return await takt.leadStandAnsicht(firmaId);
+    const stand = await takt.leadStandAnsicht(firmaId);
+    // E-556 Runde 2 (Fund T7): dazu das Land seiner Anfrage — das Cockpit zeigt den Länder-Hinweis („Angebot gemeinsam öffnen“,
+    // „Honorarrechner-Link kopieren“) damit nach demselben Land wie die Info-Mail (vorher nur Vorwahl und Mail-Endung der Karte).
+    return stand ? { ...stand, land: await anfrageLand(stand.anfrageId) } : stand;
+  } catch { return null; }
+}
+
+/**
+ * E-556 Runde 2 (Fund T7): das Land einer Anfrage in derselben Reihenfolge wie die Lead-Lage (leadLageLesen: Spalte der Anfrage mit
+ * zwei Buchstaben → Vorwahl → Mail-Endung), als DE, AT, CH, ANDERES oder null (nichts erkennbar). EINE Abfrage über die Kennung
+ * statt der ganzen Lead-Lage — die Karte öffnet sich bei jedem Anruf. Nur Lesen, wirft nie.
+ */
+async function anfrageLand(anfrageId: number): Promise<SatzLand | null> {
+  try {
+    const [a] = (await sqlPool`SELECT land, telefon, email FROM fiaon_anfragen WHERE id = ${anfrageId}`) as any[];
+    if (!a) return null;
+    const spalte = /^[A-Za-z]{2}$/.test(String(a.land ?? "").trim()) ? leadLand(a.land) : null;
+    return spalte ?? infoMailLand(a.telefon, a.email);
   } catch { return null; }
 }
 
@@ -919,6 +962,30 @@ async function websiteText(roh: string | null): Promise<string | null> {
  */
 const VORBEREITUNG_VERALTET = /business_(starter|pro|ultra|enterprise)|"paket"\s*:|global[_ ](struktur|banking|kapital|vip)\b/i;
 
+/**
+ * E-556 Runde 2 (08.12.2026, Funde T4/K21 und K5): was die KI-Vorbereitung über die Karte wissen muss — Business-Lead oder
+ * Kaltakquise (istBusinessLead, dieselbe Regel wie Pflicht-Notiz und Stand-Leiste) und das Land: bei einem Lead zuerst das Land
+ * seiner Anfrage (leadLageLesen → leadLand, dieselbe Lead-Lage wie W/N, die Feiertage und infoMailUrteil), sonst Vorwahl und
+ * Mail-Endung der Karte (infoMailLand); null = unbekannt. Vorher bekam die KI weder Telefon noch Mail noch Land und riet.
+ * Nur Lesen — anders als infoMailUrteil legt es keinen Terminlink an. Wirft nie.
+ */
+async function karteFuerVorbereitung(firma: any): Promise<{ lead: boolean; land: SatzLand | null }> {
+  let lead = String(firma?.quelle ?? "") === "global" || !!firma?.global_am;
+  let land: SatzLand | null = null;
+  try {
+    const takt = await import("../lib/fiaon-lead-takt");
+    await takt.leadTaktBereit();
+    const bl = await takt.istBusinessLead(firma);
+    lead = bl.lead;
+    if (bl.anfrageId) {
+      const { leadLageLesen } = await import("../lib/fiaon-global-lead-post");
+      const lage = await leadLageLesen(bl.anfrageId).catch(() => null);
+      land = lage ? leadLand(lage.land) : null;
+    }
+  } catch { /* ohne Lead-Lage: Vorwahl und Mail-Endung der Karte */ }
+  return { lead, land: land ?? infoMailLand(firma?.telefon, firma?.email) };
+}
+
 router.post("/agent/firmen/:id/vorbereitung", requireAgent, async (req: AgentRequest, res: Response) => {
   try {
     await ensureFirmen();
@@ -952,7 +1019,11 @@ router.post("/agent/firmen/:id/vorbereitung", requireAgent, async (req: AgentReq
     // E-556 (08.12.2026): vorher Paketschlüssel und Preise aus dem Katalog → nachher das eine Produkt, die Weiche aus dem
     // Team-Leitfaden und die Länderregeln; das Modell antwortet mit „weg“ statt „paket“.
     const system = globalVorbereitungSystem();
-    const nutzer = `FIRMA: ${firma.firma}${firma.branche ? ` · Branche: ${firma.branche}` : ""}${firma.ort ? ` · Ort: ${firma.ort}` : ""}${firma.ansprechpartner ? ` · Ansprechpartner: ${firma.ansprechpartner}` : ""}${firma.notiz ? `\nNOTIZEN: ${String(firma.notiz).slice(0, 800)}` : ""}
+    // E-556 Runde 2 (Funde T4/K21 und K5): dazu EINE Zeile „· Kontakt: Business-Lead | Kaltakquise · Land laut Anfrage/Vorwahl/
+    // Mail-Endung: …“ (vorbereitungKarteZeile) — die Anweisung macht Länderregeln und Weiche daran fest. Der Zwischenspeicher
+    // bleibt gültig (er wird nur bei „neu“ oder nach sieben Tagen neu gerechnet).
+    const karte = await karteFuerVorbereitung(firma);
+    const nutzer = `FIRMA: ${firma.firma}${firma.branche ? ` · Branche: ${firma.branche}` : ""}${firma.ort ? ` · Ort: ${firma.ort}` : ""}${firma.ansprechpartner ? ` · Ansprechpartner: ${firma.ansprechpartner}` : ""} ${vorbereitungKarteZeile(karte)}${firma.notiz ? `\nNOTIZEN: ${String(firma.notiz).slice(0, 800)}` : ""}
 ${seite ? `WEBSITE-INHALT (${firma.website}):\n${seite}` : "KEINE Website erreichbar — arbeite mit Branche/Ort und sage das ehrlich."}`;
     const r = await openaiFetch("firmen", "/chat/completions", {
       method: "POST",

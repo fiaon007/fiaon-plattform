@@ -18,6 +18,10 @@
 //   · „Wir kümmern uns um alles bis zur Unterschrift bei der Bank“ statt „alles von Anfang bis Ende“, der Kernsatz der Anzeige
 //     „Erst die US-Gesellschaft, dann der Weg zum Kapital“ (Gutachten 1, Mangel 8).
 //   · Website-Fassung ohne Liste, Österreich ohne Steuerberater-/Unternehmensberater-Satz (Gutachten 1, Mangel 11).
+//   · E-556 Runde 2 (08.12.2026, Fund K3 — Justins harte Regel FMA/E-488 gilt auch für seinen eigenen Wortlaut): Länder in W und N
+//     aus der Lead-Lage (leadLand). Deutschland wie bisher; Schweiz und ein anderes Land ohne „mit US-Konto“ und ohne Bank-Wort
+//     (KONTO-CH); Österreich und ein unbekanntes Land mit POSITIONIERUNG-AT — kein Konto, kein Kapital, keine Bank, kein Partner-Satz,
+//     kein Preis-Wort. Dazu: kein alter Paketname mehr in W, „kostenfrei“ nur einmal.
 //   · Bestandskunde mit Global-Interesse: eigene Fassung; Beschwerde/Privatkunde: Privat-Weg (Gutachten 1, Mangel 1).
 //   · Ein Mail-Budget je Lead an EINER Stelle: höchstens eine Mail am Tag, höchstens fünf bis zum Gespräch (Gutachten 1, Mangel 9).
 //   · Abmelde-Satz in jedem W/N, „keine Mails“ setzt die Sperre (Gutachten 0, Mangel 5).
@@ -34,9 +38,37 @@ import {
   KUNDEN_SATZ, berlinZeit, privatOderBeschwerde, privatUrteil, type LeadAntwort,
 } from "./fiaon-global-lead";
 import { nameFuerAnrede } from "./fiaon-anrede";
+// E-556 Runde 2 (08.12.2026): die festen Sätze für die Länder-Fassungen (POSITIONIERUNG-AT, KONTO-CH) — per Import, nie getippt.
+// fiaon-global-saetze.ts bindet nur zwei Blätter ein (Firmendaten, Preisquelle): kein Kreis.
+import { WEITERE_SAETZE, type SatzLand } from "./fiaon-global-saetze";
 
 export type LeadSprache = "de" | "en";
 export type LeadMailArt = "willkommen" | "n1" | "n2" | "n3";
+
+/**
+ * E-556 Runde 2 (08.12.2026): das Land eines Leads für die Länder-Regeln der Lead-Mails und der Info-Mail — aus dem Land der
+ * Lead-Lage (leadLageLesen: Spalte der Anfrage → Vorwahl → Mail-Endung, zwei Buchstaben, dieselbe Quelle wie die Feiertage).
+ * DE, AT und CH bleiben; jedes andere Länderkürzel (und „ANDERES“) wird „ANDERES“; nichts Erkennbares = null (unbekannt — so
+ * vorsichtig wie Österreich, Bauplan Regel 3). Rein.
+ */
+export function leadLand(roh: unknown): SatzLand | null {
+  const l = String(roh ?? "").trim().toUpperCase();
+  if (l === "DE" || l === "AT" || l === "CH" || l === "ANDERES") return l;
+  return /^[A-Z]{2}$/.test(l) ? "ANDERES" : null;
+}
+
+/**
+ * Welche Länder-Fassung W und N sprechen (E-556 Runde 2, Fund K3, FMA/E-488):
+ *   de = Deutschland — Justins Wortlaut wie bisher („mit US-Konto“, „bis zur Unterschrift bei der Bank“);
+ *   ch = Schweiz und ein anderes Land — ohne „mit US-Konto“, statt der Bank-Unterschrift KONTO-CH bzw. ohne Bank-Wort;
+ *   at = Österreich und ein unbekanntes Land — POSITIONIERUNG-AT, nichts zu Konto, Kapital, Bank, kein Partner-Satz mit Fachleuten.
+ */
+type LandFassung = "de" | "ch" | "at";
+function landFassung(land: SatzLand | null): LandFassung {
+  if (land === "DE") return "de";
+  if (land === "CH" || land === "ANDERES") return "ch";
+  return "at";
+}
 
 // ── Einstellungen (fiaon_settings) — Vorgabe AUS, bis Justin den Prüfversand gelesen hat (Plan 4.8) ─────────
 export const LEAD_POST_SCHLUESSEL = {
@@ -155,6 +187,20 @@ const VORHABEN_EN: Readonly<Record<string, { tun: (zeit: string) => string; wie:
   vorhaben_2: { tun: (z) => `build a business in the US${z ? ` ${z}` : ""}`, wie: "to build a business in the US" },
   vorhaben_3: { tun: (z) => `pursue both${z ? ` ${z}` : ""}: the route to capital and a business in the US`, wie: "both fit together: the route to capital and a business in the US" },
 };
+// E-556 Runde 2 (08.12.2026, Fund K3, FMA/E-488): Österreich und ein unbekanntes Land — sein Vorhaben ohne „Kapital“. Vorher hörte
+// ein Lead aus Österreich „… den Weg zum Kapital gehen …“ → nachher Vorhaben 1 (der Weg zum Kapital) als Gründung der eigenen
+// US-Gesellschaft, Vorhaben 3 (beides) als Geschäft in den USA mit eigener Gesellschaft; Vorhaben 2 wie bisher. Alles Weitere
+// sagt POSITIONIERUNG-AT: „Ihr weiteres Vorhaben besprechen wir persönlich.“
+const VORHABEN_AT_DE: Readonly<Record<string, { tun: string; wie: string }>> = {
+  vorhaben_1: { tun: "eine eigene US-Gesellschaft gründen", wie: "Sie eine eigene US-Gesellschaft gründen" },
+  vorhaben_2: VORHABEN_DE.vorhaben_2,
+  vorhaben_3: { tun: "mit einer eigenen US-Gesellschaft ein Geschäft in den USA aufbauen", wie: "Sie mit einer eigenen US-Gesellschaft ein Geschäft in den USA aufbauen" },
+};
+const VORHABEN_AT_EN: Readonly<Record<string, { tun: (zeit: string) => string; wie: string }>> = {
+  vorhaben_1: { tun: (z) => `set up your own US company${z ? ` ${z}` : ""}`, wie: "to set up your own US company" },
+  vorhaben_2: VORHABEN_EN.vorhaben_2,
+  vorhaben_3: { tun: (z) => `build a business in the US with your own US company${z ? ` ${z}` : ""}`, wie: "to build a business in the US with your own US company" },
+};
 const ZEIT_DE: Readonly<Record<number, string>> = { 1: "so bald wie möglich", 2: "in den nächsten Monaten", 3: "zu einem späteren Zeitpunkt" };
 const ZEIT_EN: Readonly<Record<number, string>> = { 1: "as soon as possible", 2: "in the next few months", 3: "at a later date" };
 const GRUENDEN_ZEIT_DE: Readonly<Record<number, string>> = { 1: "so bald wie möglich", 2: "in den nächsten drei Monaten", 3: "zu einem späteren Zeitpunkt" };
@@ -173,7 +219,8 @@ const FOLGE_DE: Readonly<Record<number, string>> = {
   3: "Das erste Gespräch ist kostenfrei.", 4: "Das erste Gespräch ist kostenfrei.",
 };
 // E-556 (08.12.2026): 3/4 vorher „An initial call comes with no obligation.“ (= „unverbindlich“, Wortwand E-510) → nachher wie
-// deutsch „kostenfrei“. 3 und 4 bleiben gleich — die Weiche in willkommenText (mit Gesprächsperson entfällt der Satz) vergleicht mit [3].
+// deutsch „kostenfrei“. 3 und 4 bleiben gleich — die Weiche in willkommenText vergleicht mit [3]. E-556 Runde 2: vorher entfiel der
+// Satz nur mit Gesprächsperson → nachher immer, sobald der Gesprächs-Satz „kostenfrei“/„free“ sagt (in W also stets; vorhabenSatz liefert ihn weiter).
 const FOLGE_EN: Readonly<Record<number, string>> = {
   1: "Then it is best that we speak directly.", 2: "Then it is worth talking about it early on.",
   3: "The initial call is free of charge.", 4: "The initial call is free of charge.",
@@ -181,10 +228,14 @@ const FOLGE_EN: Readonly<Record<number, string>> = {
 
 /**
  * SEIN Vorhaben in EINEM Satz aus Vorhaben × Start (Kapital-Formular) bzw. Wofür × Gründung (US-Formular), dazu höchstens ein
- * Folgesatz. Sie-Form, ohne Betrag, ohne Rolle. Leer, wenn keine Option bekannt ist. Rein.
+ * Folgesatz. Sie-Form, ohne Betrag, ohne Rolle. Leer, wenn keine Option bekannt ist. `land` (E-556 Runde 2): Österreich und null
+ * (unbekannt) sprechen ohne „Kapital“; fehlt das Feld (undefined), gilt der Wortlaut für Deutschland wie bisher. Rein.
  */
-export function vorhabenSatz(antworten: readonly LeadAntwort[], sprache: LeadSprache): { satz: string; folge: string } {
+export function vorhabenSatz(antworten: readonly LeadAntwort[], sprache: LeadSprache, land?: SatzLand | null): { satz: string; folge: string } {
   const en = sprache === "en";
+  const ohneKapital = land !== undefined && landFassung(land) === "at";
+  const vd = ohneKapital ? VORHABEN_AT_DE : VORHABEN_DE;
+  const ve = ohneKapital ? VORHABEN_AT_EN : VORHABEN_EN;
   const code = (re: RegExp) => antworten.map((a) => String(a.code ?? "")).find((c) => re.test(c)) ?? null;
   const vorhaben = code(/^vorhaben_[1-4]$/);
   const wofuer = code(/^wofuer_[1-5]$/);
@@ -199,11 +250,11 @@ export function vorhabenSatz(antworten: readonly LeadAntwort[], sprache: LeadSpr
     const v = vorhaben && vorhaben !== "vorhaben_4" ? vorhaben : null;
     if (v) {
       if (start === 4) {
-        return { satz: en ? `You would first like to find out at your own pace how ${VORHABEN_EN[v].wie}.` : `Sie möchten sich zunächst in Ruhe informieren, wie ${VORHABEN_DE[v].wie}.`, folge: folge(4) };
+        return { satz: en ? `You would first like to find out at your own pace how ${ve[v].wie}.` : `Sie möchten sich zunächst in Ruhe informieren, wie ${vd[v].wie}.`, folge: folge(4) };
       }
       const zeit = start ? (en ? ZEIT_EN : ZEIT_DE)[start] : "";
       return {
-        satz: en ? `You would like to ${VORHABEN_EN[v].tun(zeit)}.` : `Sie möchten ${zeit ? `${zeit} ` : ""}${VORHABEN_DE[v].tun}.`,
+        satz: en ? `You would like to ${ve[v].tun(zeit)}.` : `Sie möchten ${zeit ? `${zeit} ` : ""}${vd[v].tun}.`,
         folge: folge(start),
       };
     }
@@ -242,10 +293,11 @@ export function vorhabenSatz(antworten: readonly LeadAntwort[], sprache: LeadSpr
 /**
  * Die Bestätigung (global_termin, Rahmen „wir“): „Ihre Angaben aus dem Formular liegen uns vor.“ + SEIN Vorhaben in einem Satz
  * (vorhabenSatz — ohne Rahmen, ohne Rolle) — statt der Klammer „(Beides · 250.000 $ – 1.000.000 $ · So bald wie möglich)“
- * (Gutachten 1, Mangel 7/8). Leer ohne Antworten. Rein.
+ * (Gutachten 1, Mangel 7/8). Leer ohne Antworten. `land` (E-556 Runde 2, wahlweise): wie bei vorhabenSatz — Österreich und
+ * unbekannt ohne „Kapital“; ohne das Feld der Wortlaut wie bisher. Rein.
  */
-export function angabenSatz(antworten: readonly LeadAntwort[], sprache: LeadSprache): string {
-  const { satz } = vorhabenSatz(antworten, sprache);
+export function angabenSatz(antworten: readonly LeadAntwort[], sprache: LeadSprache, land?: SatzLand | null): string {
+  const { satz } = vorhabenSatz(antworten, sprache, land);
   if (!satz && !antworten.some((a) => a.code && (sprache === "en" ? KUNDEN_SATZ_EN : KUNDEN_SATZ)[a.code])) return "";
   return `${sprache === "en" ? "We have the details from your form." : "Ihre Angaben aus dem Formular liegen uns vor."}${satz ? ` ${satz}` : ""}`;
 }
@@ -535,10 +587,23 @@ export interface WillkommenEingang {
   antworten: readonly LeadAntwort[];
   /** Hat er auf der Website etwas geschrieben? (Wir zitieren es nie — sein Text kann alles enthalten.) */
   mitNachricht: boolean;
-  /** Paketwunsch der Website — nur der Name, nie der Preis. */
+  /**
+   * Paketwunsch der Website — seit E-556 Runde 2 (08.12.2026) NICHT mehr im Text (vorher „Sie interessieren sich für <Paket>.“ mit
+   * den alten Paketnamen, die seit E-509 nicht mehr verkauft werden); das Feld bleibt für die Aufrufer, der Wunsch steht im Dossier.
+   */
   paketName?: string | null;
-  /** Österreich: kein Steuerberater-/Unternehmensberater-Satz (Gutachten 1, Mangel 11; E-439/E-454). */
+  /**
+   * Österreich: kein Steuerberater-/Unternehmensberater-Satz (Gutachten 1, Mangel 11; E-439/E-454). Seit E-556 Runde 2 zählt
+   * `land`; dieses Feld nur noch, wenn `land` fehlt (alte Aufrufer: true = Österreich, sonst Deutschland).
+   */
   oesterreich: boolean;
+  /**
+   * E-556 Runde 2 (08.12.2026, Fund K3, Justins harte Regel FMA/E-488 — gilt auch für seinen eigenen Wortlaut): das Land des Leads
+   * aus der Lead-Lage (leadLand). DE = Justins Wortlaut wie bisher · CH und ANDERES = ohne „mit US-Konto“, statt der Bank-
+   * Unterschrift KONTO-CH · AT und null (unbekannt) = POSITIONIERUNG-AT statt Konto-, Kapital-, Bank- und Partner-Satz, das
+   * Vorhaben ohne „Kapital“, der Gesprächs-Satz endet „… passt und wie wir sie gründen.“ Fehlt das Feld, gilt `oesterreich`.
+   */
+  land?: SatzLand | null;
   /** Privat-Bestandskunde mit Global-Interesse (Gutachten 1, Mangel 1 Nr. 5). */
   bestandskunde: boolean;
   link: LeadLinkTeil;
@@ -579,7 +644,8 @@ function empfehlerText(p: WillkommenEingang["empfehler"], sprache: LeadSprache):
  * W — WILLKOMMEN (sofort, auch nachts, aus js@ mit Justins Unterschrift). Fassungen: Meta (sein Vorhaben in einem Satz),
  * Website (ohne Liste), Rückruf mit Wunschzeit, Kalender leer, Nachtrag (später als 30 Minuten), Bestandskunde, Österreich,
  * Englisch. Nachbesserung 05.11.2026 (Gutachten Lead-Sicht 4/7/8/14/19): ein Satz statt Formular-Echo, höchstens ein
- * Gedankenstrich, keine Zusage „wir rufen genau dann an“, die Uhrzeit-Bitte nur, wo es einen Ablauf dafür gibt. Rein.
+ * Gedankenstrich, keine Zusage „wir rufen genau dann an“, die Uhrzeit-Bitte nur, wo es einen Ablauf dafür gibt.
+ * E-556 Runde 2 (08.12.2026): Länder (`land`, siehe WillkommenEingang), kein Paketwunsch mehr im Text, „kostenfrei“ nur einmal. Rein.
  */
 export function willkommenText(e: WillkommenEingang): LeadMailText {
   const en = e.sprache === "en";
@@ -588,6 +654,9 @@ export function willkommenText(e: WillkommenEingang): LeadMailText {
   const bloecke: LeadBlock[] = [];
   const wunschzeit = e.kanal === "website" ? wunschzeitFuerText(e.wunschzeit) : null;
   const gp = gespraechspersonFuerText(e.gespraechsperson);
+  // E-556 Runde 2: das Land (fehlt `land`, gilt das Altfeld `oesterreich` — dann wie vorher Österreich oder Deutschland).
+  const land: SatzLand | null = e.land !== undefined ? leadLand(e.land) : e.oesterreich ? "AT" : "DE";
+  const fassung = landFassung(land);
 
   // 1. Einstieg — „angekommen“, nie „gelesen“; der Nachtrag entschuldigt sich erst ab dem nächsten Tag bzw. nach 12 Stunden.
   // E-487: Empfehlung — die Person hat selbst nichts angefragt: Der erste Satz nennt den Empfehlenden (kein „Dank für Ihre
@@ -621,52 +690,75 @@ export function willkommenText(e: WillkommenEingang): LeadMailText {
   if (en) einstieg = einstieg.charAt(0).toUpperCase() + einstieg.slice(1);
   bloecke.push({ art: "absatz", text: einstieg });
 
-  // 2. SEIN Vorhaben — EIN Satz in Sie-Form, ohne Betrag, ohne Rolle (Meta); die Website-Fassung zitiert nie.
-  const v = e.kanal === "meta" ? vorhabenSatz(e.antworten, e.sprache) : { satz: "", folge: "" };
-  if (v.satz) {
-    // E-554 Nachbesserung: Mit Gesprächsperson sagt der nächste Absatz schon „kostenfrei“ — der Folgesatz 3/4 („Das erste Gespräch
-    // ist kostenfrei.“ / EN) fiele doppelt aus. Ohne Gesprächsperson byte-gleich wie vorher.
-    const folge = gp && (v.folge === FOLGE_DE[3] || v.folge === FOLGE_EN[3]) ? "" : v.folge;
-    bloecke.push({ art: "absatz", text: [v.satz, folge].filter(Boolean).join(" ") });
-  } else if (!empfehler) {
-    const paket = String(e.paketName ?? "").replace(/\s*\([^)]*\)\s*$/, "").trim();
-    const website = paket
-      ? (en ? `You are interested in ${paket}.` : `Sie interessieren sich für ${paket}.`)
-      : e.mitNachricht
-        ? (gp
-          ? (en ? "You have briefly described what matters to you, and we will go into exactly that in the call." : "Sie haben uns kurz beschrieben, worum es Ihnen geht. Genau darauf gehen wir im Gespräch ein.")
-          : (en ? "You have briefly described what matters to you, and I will go into exactly that in the call." : "Sie haben uns kurz beschrieben, worum es Ihnen geht. Genau darauf gehe ich im Gespräch ein."))
-        : (en ? "You would like to know how FIAON Global works for you." : "Sie möchten wissen, wie FIAON Global für Sie funktioniert.");
-    bloecke.push({ art: "absatz", text: website });
-  }
-
-  // 3. Was wir tun und das Gespräch — ein Absatz (Justins Wortlaut, mit den Grenzen aus Gutachten 1, Mangel 8 und 11).
-  const partner = e.oesterreich
-    ? (en ? "with one fixed contact person and partner lawyers behind it" : "mit einem festen Ansprechpartner und Partner-Anwälten dahinter")
-    : (en ? "with one fixed contact person and partner lawyers, tax advisers and business consultants behind it"
-      : "mit einem festen Ansprechpartner und Partner-Anwälten, Steuerberatern und Unternehmensberatern dahinter");
-  const kapital = e.kanal === "meta" ? willKapital(e.antworten) : false;
-  const schluss = kapital
-    ? (en ? "First the US company, then the route to capital: we take care of everything right through to the signature at the bank." : "Erst die US-Gesellschaft, dann der Weg zum Kapital: Wir kümmern uns um alles bis zur Unterschrift bei der Bank.")
-    : (en ? "We take care of everything right through to the signature at the bank." : "Wir kümmern uns um alles bis zur Unterschrift bei der Bank.");
+  // 3a. Das Gespräch — vorab gebaut, weil Absatz 2 wissen muss, ob es schon „kostenfrei“ sagt.
   // E-554: Führt eine andere Person das Erstgespräch, sagt Justin, wer es führt — der Inhalt bleibt derselbe. Nachbesserung: wie
   // die Website „kostenfrei“ und „dreißig Minuten“ (Zahl als Wort), kein „ehrlich“ (Leitfaden Nr. 37, Nr. 70).
   // E-556 (08.12.2026): Justins eigene Fassung vorher „Im kostenlosen Gespräch …“ → nachher „Im kostenfreien Gespräch …“; sonst
   // sein Wortlaut unverändert (auch „ehrlich“ — sein Wort).
+  // E-556 Runde 2 (08.12.2026): Österreich und ein unbekanntes Land vorher „…, wie der Ablauf ist und was es kostet.“ → nachher
+  // „… passt und wie wir sie gründen.“ (kein Betrag, wie die Info-Mail für Österreich); sonst unverändert.
   const dauerWort = dauer === 30 ? (en ? "thirty" : "dreißig") : String(dauer);
+  const danach = fassung === "at"
+    ? (en ? "whether a US company suits your plans and how we form it." : "ob eine US-Gesellschaft zu Ihrem Vorhaben passt und wie wir sie gründen.")
+    : (en ? "whether a US company suits your plans, how the process works and what it costs." : "ob eine US-Gesellschaft zu Ihrem Vorhaben passt, wie der Ablauf ist und was es kostet.");
   const gespraech = gp
     ? (en
-      ? `Your initial call will be with ${gp} from our team: free of charge, around ${dauerWort} minutes, by phone. Afterwards, you will know whether a US company suits your plans, how the process works and what it costs.`
-      : `Ihr Erstgespräch führt ${gp} aus unserem Team: kostenfrei, etwa ${dauerWort} Minuten, am Telefon, auf Deutsch. Danach wissen Sie, ob eine US-Gesellschaft zu Ihrem Vorhaben passt, wie der Ablauf ist und was es kostet.`)
+      ? `Your initial call will be with ${gp} from our team: free of charge, around ${dauerWort} minutes, by phone. Afterwards, you will know ${danach}`
+      : `Ihr Erstgespräch führt ${gp} aus unserem Team: kostenfrei, etwa ${dauerWort} Minuten, am Telefon, auf Deutsch. Danach wissen Sie, ${danach}`)
     : en
-      ? `In a free call (around ${dauer} minutes, by phone) I will tell you honestly whether a US company suits your plans, how the process works and what it costs.`
-      : `Im kostenfreien Gespräch (etwa ${dauer} Minuten, am Telefon, auf Deutsch) sage ich Ihnen ehrlich, ob eine US-Gesellschaft zu Ihrem Vorhaben passt, wie der Ablauf ist und was es kostet.`;
-  bloecke.push({
-    art: "absatz",
-    text: en
-      ? `We set up a US company with a US bank account for business owners from the German-speaking countries, ${partner}. ${schluss} ${gespraech}`
-      : `Wir bauen für Unternehmer aus dem deutschsprachigen Raum eine eigene US-Gesellschaft mit US-Konto auf, ${partner}. ${schluss} ${gespraech}`,
-  });
+      ? `In a free call (around ${dauer} minutes, by phone) I will tell you honestly ${danach}`
+      : `Im kostenfreien Gespräch (etwa ${dauer} Minuten, am Telefon, auf Deutsch) sage ich Ihnen ehrlich, ${danach}`;
+
+  // 2. SEIN Vorhaben — EIN Satz in Sie-Form, ohne Betrag, ohne Rolle (Meta); die Website-Fassung zitiert nie.
+  // E-556 Runde 2: Österreich und unbekannt ohne „Kapital“ (vorhabenSatz mit `land`).
+  const v = e.kanal === "meta" ? vorhabenSatz(e.antworten, e.sprache, land) : { satz: "", folge: "" };
+  if (v.satz) {
+    // E-554 Nachbesserung: Mit Gesprächsperson sagt der nächste Absatz schon „kostenfrei“ — der Folgesatz 3/4 („Das erste Gespräch
+    // ist kostenfrei.“ / EN) fiele doppelt aus.
+    // E-556 Runde 2 (08.12.2026, BERICHTE Runde 1): vorher entfiel er nur mit Gesprächsperson, Justins eigene Fassung sagte bei
+    // Start 3/4 „kostenfrei“ zweimal → nachher entfällt er immer dann, wenn der Gesprächs-Satz schon „kostenfrei“/„free“ sagt.
+    const folge = (v.folge === FOLGE_DE[3] || v.folge === FOLGE_EN[3]) && /kostenfrei|\bfree\b/i.test(gespraech) ? "" : v.folge;
+    bloecke.push({ art: "absatz", text: [v.satz, folge].filter(Boolean).join(" ") });
+  } else if (!empfehler) {
+    // E-556 Runde 2 (08.12.2026, BERICHTE Runde 1): vorher „Sie interessieren sich für <Paket>.“ aus dem Paketwunsch der Website (alte
+    // Paketnamen, seit E-509 nicht mehr im Verkauf) → nachher dieselbe Weiche wie ohne Paketwunsch: mit Nachricht „Sie haben uns kurz
+    // beschrieben …“, sonst der neutrale Satz „Sie möchten wissen, wie FIAON Global für Sie funktioniert.“
+    const website = e.mitNachricht
+      ? (gp
+        ? (en ? "You have briefly described what matters to you, and we will go into exactly that in the call." : "Sie haben uns kurz beschrieben, worum es Ihnen geht. Genau darauf gehen wir im Gespräch ein.")
+        : (en ? "You have briefly described what matters to you, and I will go into exactly that in the call." : "Sie haben uns kurz beschrieben, worum es Ihnen geht. Genau darauf gehe ich im Gespräch ein."))
+      : (en ? "You would like to know how FIAON Global works for you." : "Sie möchten wissen, wie FIAON Global für Sie funktioniert.");
+    bloecke.push({ art: "absatz", text: website });
+  }
+
+  // 3. Was wir tun und das Gespräch — ein Absatz (Justins Wortlaut, mit den Grenzen aus Gutachten 1, Mangel 8 und 11).
+  // E-556 Runde 2 (08.12.2026, Fund K3, FMA/E-488): vorher bekam jeder Lead „… eine eigene US-Gesellschaft mit US-Konto auf …“,
+  // „Erst die US-Gesellschaft, dann der Weg zum Kapital“ und „bis zur Unterschrift bei der Bank“ (Österreich nur ohne Steuerberater-
+  // Satz) → nachher: Deutschland byte-gleich wie bisher · Schweiz und ein anderes Land ohne „mit US-Konto“, statt der Bank-
+  // Unterschrift KONTO-CH · Österreich und ein unbekanntes Land POSITIONIERUNG-AT statt Konto-, Kapital-, Bank- und Partner-Satz.
+  let wasWirTun: string;
+  if (fassung === "at") {
+    wasWirTun = WEITERE_SAETZE["POSITIONIERUNG-AT"][e.sprache];
+  } else {
+    // Der Partner-Satz (Justins Wortlaut) bleibt für Deutschland, die Schweiz und ein anderes Land, bis Justin bestätigt, welche
+    // Partner unter Vertrag sind (Bauplan Teil 8).
+    const partner = en ? "with one fixed contact person and partner lawyers, tax advisers and business consultants behind it"
+      : "mit einem festen Ansprechpartner und Partner-Anwälten, Steuerberatern und Unternehmensberatern dahinter";
+    const kapital = e.kanal === "meta" ? willKapital(e.antworten) : false;
+    const kontoCh = WEITERE_SAETZE["KONTO-CH"][e.sprache];
+    // Englisch steht nach dem Doppelpunkt klein (wie Justins „: we take care …“).
+    const bisBank = fassung === "de"
+      ? (en ? "we take care of everything right through to the signature at the bank." : "Wir kümmern uns um alles bis zur Unterschrift bei der Bank.")
+      : en ? kontoCh.charAt(0).toLowerCase() + kontoCh.slice(1) : kontoCh;
+    const schluss = kapital
+      ? `${en ? "First the US company, then the route to capital:" : "Erst die US-Gesellschaft, dann der Weg zum Kapital:"} ${bisBank}`
+      : bisBank.charAt(0).toUpperCase() + bisBank.slice(1);
+    const konto = fassung === "de" ? (en ? " with a US bank account" : " mit US-Konto") : "";
+    wasWirTun = en
+      ? `We set up a US company${konto} for business owners from the German-speaking countries, ${partner}. ${schluss}`
+      : `Wir bauen für Unternehmer aus dem deutschsprachigen Raum eine eigene US-Gesellschaft${konto} auf, ${partner}. ${schluss}`;
+  }
+  bloecke.push({ art: "absatz", text: `${wasWirTun} ${gespraech}` });
 
   // 4. Wie es weitergeht — drei Fassungen, je nach dem, was er gewählt hat und was der Kalender gerade kann.
   const voraus = e.link.vorausgefuellt !== false;
@@ -764,6 +856,12 @@ export interface NachfassEingang {
    * (08.12.2026) in N2 ohne Festpreis und Paket, mit „kostenfrei“.
    */
   gespraechsperson?: string | null;
+  /**
+   * E-556 Runde 2 (08.12.2026, Fund K3): das Land des Leads wie in W (leadLand) — es ändert nur N2 Zeile 3: Deutschland wie bisher,
+   * Schweiz und ein anderes Land ohne das Bank-Wort, Österreich und null (unbekannt) „… Schritt für Schritt, wie wir Ihre
+   * US-Gesellschaft gründen.“ Fehlt das Feld, gilt der Wortlaut für Deutschland.
+   */
+  land?: SatzLand | null;
 }
 
 /** E-487: die WhatsApp-Zeile im Nachfass — N1/N2 „Lieber schriftlich?“, N3 als letzter Weg. Ohne Gedankenstrich. Rein. */
@@ -784,6 +882,8 @@ export function nachfassText(stufe: 1 | 2 | 3, e: NachfassEingang): LeadMailText
     : "Nennen Sie mir in einer kurzen Antwort zwei, drei Zeiten, dann stimmen wir den Termin mit Ihnen ab.";
   // E-554: Führt eine andere Person das Erstgespräch, nennt der Nachfass sie statt „mit mir“ (N3 bleibt, wie er ist).
   const gp = gespraechspersonFuerText(e.gespraechsperson);
+  // E-556 Runde 2: das Land (fehlt `land`, gilt Deutschland wie vorher).
+  const fassung = landFassung(e.land !== undefined ? leadLand(e.land) : "DE");
   if (stufe === 1) {
     if (e.anrufVersuch) {
       const wer = en ? `my colleague ${e.anrufVersuch.kollege}` : `${e.anrufVersuch.weiblich ? "meine Kollegin" : "mein Kollege"} ${e.anrufVersuch.kollege}`;
@@ -827,6 +927,17 @@ export function nachfassText(stufe: 1 | 2 | 3, e: NachfassEingang): LeadMailText
         ? (en ? `So that you know what to expect in your initial call with ${gp}:` : `damit Sie wissen, was Sie im Erstgespräch mit ${gp} erwartet:`)
         : en ? "So that you know what to expect in the call:" : "damit Sie wissen, was Sie im Gespräch erwartet:",
     });
+    // E-556 Runde 2 (08.12.2026, Fund K3, FMA/E-488): Zeile 3 vorher für jedes Land „… bis zur Unterschrift bei der Bank und was es
+    // kostet.“ → nachher Deutschland wie bisher · Schweiz und ein anderes Land ohne das Bank-Wort · Österreich und ein unbekanntes
+    // Land „Passt es, {sehen Sie|zeige ich Ihnen} Schritt für Schritt, wie wir Ihre US-Gesellschaft gründen.“ (keine Bank, kein Preis).
+    const bisBank = fassung === "de" ? (en ? " through to the signature at the bank" : " bis zur Unterschrift bei der Bank") : "";
+    const zeile3 = fassung === "at"
+      ? (gp
+        ? (en ? "3. If it fits, you see step by step how we form your US company." : "3. Passt es, sehen Sie Schritt für Schritt, wie wir Ihre US-Gesellschaft gründen.")
+        : (en ? "3. If it fits, I show you step by step how we form your US company." : "3. Passt es, zeige ich Ihnen Schritt für Schritt, wie wir Ihre US-Gesellschaft gründen."))
+      : gp
+        ? (en ? `3. If it fits, you see the process step by step${bisBank}, and what it costs.` : `3. Passt es, sehen Sie den Ablauf Schritt für Schritt${bisBank} und was es kostet.`)
+        : (en ? `3. If it fits, I show you the process step by step${bisBank}, and what it costs.` : `3. Passt es, zeige ich Ihnen den Ablauf Schritt für Schritt${bisBank} und was es kostet.`);
     bloecke.push({
       art: "zeilen",
       // E-554: mit Gesprächsperson ohne „ich“ (Justin führt das Gespräch nicht), ohne Preiswort und ohne „Paket“ (E-510: ein
@@ -838,23 +949,23 @@ export function nachfassText(stufe: 1 | 2 | 3, e: NachfassEingang): LeadMailText
           ? [
             `1. You explain in two or three sentences what you have in mind${schon}.`,
             "2. You find out whether a US company fits – and if it does not, you will hear that too.",
-            "3. If it fits, you see the process step by step through to the signature at the bank, and what it costs.",
+            zeile3,
           ]
           : [
             `1. Sie erzählen in zwei, drei Sätzen, was Sie vorhaben${schon}.`,
             "2. Sie erfahren, ob eine US-Gesellschaft dazu passt – und wenn nicht, auch das.",
-            "3. Passt es, sehen Sie den Ablauf Schritt für Schritt bis zur Unterschrift bei der Bank und was es kostet.",
+            zeile3,
           ])
         : en
         ? [
           `1. You tell me in two or three sentences what you have in mind${schon}.`,
           "2. I tell you honestly whether a US company fits – and if it does not, I will say so too.",
-          "3. If it fits, I show you the process step by step through to the signature at the bank, and what it costs.",
+          zeile3,
         ]
         : [
           `1. Sie erzählen mir in zwei, drei Sätzen, was Sie vorhaben${schon}.`,
           "2. Ich sage Ihnen ehrlich, ob eine US-Gesellschaft dazu passt – und wenn nicht, auch das.",
-          "3. Passt es, zeige ich Ihnen den Ablauf Schritt für Schritt bis zur Unterschrift bei der Bank und was es kostet.",
+          zeile3,
         ],
     });
     const dreissig = dauer === 30 ? (en ? "Thirty minutes" : "Dreißig Minuten") : (en ? `${dauer} minutes` : `${dauer} Minuten`);

@@ -929,6 +929,33 @@ export const WA_VORLAGEN_GLOBAL: WaVorlage[] = [
     beispiele: ["Herr Muster", "Erika Beispiel", "Donnerstag, 12.11., 14:00 Uhr"],
     knoepfe: [{ typ: "QUICK_REPLY", text: "Passt" }, { typ: "QUICK_REPLY", text: "Bitte verschieben" }],
   },
+  // E-556 Runde 2 (08.12.2026, Funde K9/T8): Auch Begrüßung und Nachfrage nannten Justin als den, der das Gespräch führt
+  // („Den passenden Weg legt Herr Schwarzott … fest“, „… ein persönliches Gespräch mit Herrn Schwarzott …“) — der Takt schickte
+  // sie auch, wenn die Gesprächsperson führt. Beide sind bei Meta freigegeben (nie umtexten) → neue Fassungen _v2 mit der Person
+  // als {{2}}: „Ihr Erstgespräch führt {{2}} aus unserem Team“ ({{2}} = voller Name, ohne brauchbaren Namen „jemand“ —
+  // vorlagePersonFuehrt im Server). Ohne den Finanzmarkt-Satz: Eine Vorlage geht in jedes Land, und für Österreich gilt nie
+  // „Finanz…“ (LAENDER_REGELN.AT). Ohne „einfach“ (Global-Wortwand 14-66). Dieselben Knöpfe wie die alte Fassung (dieselben
+  // Aktionen). Bewusst OHNE nachfolgerVon (zwei statt einem Platzhalter). Der Takt wählt über gespraechsVorlage: führt Justin → die
+  // alte, sonst die neue, sobald Meta sie freigibt — bis dahin keine Begrüßung und keine Nachfrage im Team-Modus.
+  {
+    name: "fiaon_gl_willkommen_v2", kopf: GL_KOPF, fuss: GL_FUSS, kategorie: "MARKETING",
+    zweck: "Begrüßung eines neuen Business-Leads mit der Wahl des Gesprächswegs (Telefon, E-Mail, WhatsApp) — nennt die Gesprächsperson (E-556), KI-Hinweis im Text.",
+    wann: "Wie fiaon_gl_willkommen (einmal nach der Global-Anfrage, 8–20 Uhr, nur mit seinem Ja zu WhatsApp), aber nur, wenn „Gespräche führt“ nicht auf Justin steht.",
+    text: "Guten Tag {{1}},\n\nvielen Dank für Ihre Anfrage. Ich bin Mara, die digitale Assistentin von Justin Schwarzott.\n\n"
+      + "Sie interessieren sich für eine eigene US-Gesellschaft. Den passenden Weg legen wir persönlich mit Ihnen fest: "
+      + "Ihr Erstgespräch führt {{2}} aus unserem Team.\n\nWie möchten Sie das Gespräch führen?",
+    beispiele: ["Herr Muster", "Erika Beispiel"],
+    knoepfe: [{ typ: "QUICK_REPLY", text: "Telefonat vereinbaren" }, { typ: "QUICK_REPLY", text: "Per E-Mail" }, { typ: "QUICK_REPLY", text: "Hier auf WhatsApp" }],
+  },
+  {
+    name: "fiaon_gl_nachfrage_v2", kopf: GL_KOPF, fuss: GL_FUSS, kategorie: "MARKETING",
+    zweck: "Eine einzige Nachfrage, wenn der Chat still ist und noch kein Erstgespräch steht — nennt die Gesprächsperson (E-556).",
+    wann: "Wie fiaon_gl_nachfrage (einmal, wenn zwei Tage nichts kam, kein Termin steht und er nicht „Später“ gewählt hat), aber nur, wenn „Gespräche führt“ nicht auf Justin steht.",
+    text: "Guten Tag {{1}},\n\nhier ist noch einmal Mara aus dem Büro von Justin Schwarzott. Ihre Anfrage zu Ihrer eigenen "
+      + "US-Gesellschaft liegt weiterhin bei uns.\n\nIhr Erstgespräch führt {{2}} aus unserem Team. Darf ich Ihnen dafür einen Termin eintragen?",
+    beispiele: ["Herr Muster", "Erika Beispiel"],
+    knoepfe: [{ typ: "QUICK_REPLY", text: "Ja, gern" }, { typ: "QUICK_REPLY", text: "Später" }, { typ: "QUICK_REPLY", text: "Keine Nachrichten mehr" }],
+  },
 ];
 
 /**

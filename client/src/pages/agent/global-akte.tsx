@@ -40,6 +40,10 @@
 // Der Mitarbeiter wird geduzt, der Kunde gesiezt. Über Konto, Karte, Rahmen
 // und Darlehen entscheidet immer das Institut; Steuer- und Rechtsfragen
 // beantworten Steuerberater und Anwälte auf eigenes Mandat — FIAON koordiniert.
+// E-556 (08.12.2026): Vorher stand diese Regel so auch in den Texten der Seite →
+// nachher sagen sie, was FIAON tut (erster Satz von S2), Steuer- und Rechtsfragen
+// gehen an Justin; „Wer was tut“ ohne Partner-Fachleute; der Block zum Angebot
+// und der Kasten je nach Vertrag (global-logik.ts, angebotArt).
 // ═══════════════════════════════════════════════════════════════════════════
 import { useCallback, useEffect, useMemo, useRef, useState, type KeyboardEvent } from "react";
 import { createPortal } from "react-dom";
@@ -54,6 +58,7 @@ import {
   akteLesen, STATUS_TEXT, etappenImPaket, etappeKundentext, kundenPlatzhalter, kundentextHinweise, nichtZusagen,
   tagText, zeitText, fristLage, groesseText, euroText, berlinTag, tageBis, dateiPruefen, UPLOAD_ERLAUBT,
   US_STAATEN, staatName, FIRMA_FELDER, LAND_NAME, VERLAUF_ART, telLink,
+  ANTRAG_SATZ, angebotFristText, angebotLeitungText,
 } from "./global-logik";
 import GlobalStationen, { type StationenDaten } from "@/components/global/GlobalStationen";
 import GlobalFormulare from "@/components/global/GlobalFormulare";
@@ -285,7 +290,9 @@ function Kopf({ akte, tun, laeuft }: Werk) {
       </div>
       <div className="gl-akte-unter">
         <b>{akte.paketName}</b>
-        {!akte.eingeschraenkt && <span>{akte.betragCents != null ? `${euroText(akte.betragCents)} einmalig` : "Preis laut Rechnung"}</span>}
+        {/* E-556 (08.12.2026): Vorher immer „… einmalig“ → nachher bei einem Auftrag aus einem Angebot mit Teilen „Teil 1: …“ — der Betrag
+            ist dort die Rechnung über Teil 1, die weiteren Teile stehen im Block „Individualangebot“. Aufträge aus der Paket-Zeit wie bisher. */}
+        {!akte.eingeschraenkt && <span>{akte.betragCents != null ? (akte.angebot?.teile.some((t) => t.nr === 1) ? `Teil 1: ${euroText(akte.betragCents)}` : `${euroText(akte.betragCents)} einmalig`) : "Preis laut Rechnung"}</span>}
         <span>{[akte.firma.ort, LAND_NAME[akte.firma.land] ?? akte.firma.land].filter(Boolean).join(" · ")}</span>
         <span className="gl-mono">{akte.ref}</span>
         {akte.zahlung.status === "offen" && akte.zahlung.zahlungsseite && <a className="gl-textknopf" href={akte.zahlung.zahlungsseite} target="_blank" rel="noopener noreferrer">Zahlungsseite des Kunden</a>}
@@ -367,7 +374,9 @@ function EtappenAbschnitt({ akte, tun, laeuft }: Werk) {
               <textarea className={inputCls} value={dialog.text} maxLength={1200}
                         onChange={(e) => setDialog((d) => (d ? { ...d, text: e.target.value, angefasst: true } : d))} />
             </label>
-            <p>Sag, was FIAON gerade tut. Keine Frist, keine Zusage zu Konto, Karte, Rahmen oder Darlehen — darüber entscheidet das Institut.</p>
+            {/* E-556 (08.12.2026): Vorher „Keine Frist, keine Zusage zu Konto, Karte, Rahmen oder Darlehen — darüber entscheidet das
+                Institut.“ → nachher ohne Institut-Satz, mit dem ersten Satz von S2 (wie die „NIE zusagen“-Zeile im Leitfaden). */}
+            <p>Sag nur, was FIAON gerade tut — nie eine Frist, ein Konto, eine Karte, einen Rahmen oder ein Darlehen zusagen. Für Konto, Karte und Finanzierung: „{ANTRAG_SATZ}“</p>
             <WandHinweise text={dialog.text} />
             <label className="haken">
               <input type="checkbox" checked={dialog.mitteilen} onChange={(e) => setDialog((d) => (d ? { ...d, mitteilen: e.target.checked } : d))} />
@@ -487,14 +496,11 @@ function AngebotAbschnitt({ akte }: Werk) {
             : "nicht gebucht — Justin bucht es von Hand."}
         </p>
       )}
-      <p className="gl-leise">
-        {/* E-271 (Kreditgarantie): FIAON garantiert Kreditrahmen + Karten bis zum Fristende, sonst alles Gezahlte zurück. */}
-        {a.garantieErfuelltAm ? `Garantie erfüllt am ${tagText(a.garantieErfuelltAm)} — Kreditrahmen und Karten liegen vor.`
-          : a.erstattungAusgeloest ? "Frist abgelaufen, Garantieziel nicht erreicht — die Erstattung (alles Gezahlte) ist vorgemerkt; eine offene Teil-2-Rechnung entfällt."
-          : a.fristEnde ? `Frist bis ${tagText(a.fristEnde)}: FIAON garantiert bis dahin ${a.garantieZiel ?? "den Kreditrahmen und die Karten aus dem Angebot"} für die Gesellschaft — sonst erstattet FIAON alles Gezahlte.`
-          : "Die Frist beginnt mit dem Start (Zahlung Teil 1; ohne sofortigen Beginn nach der Widerrufsfrist)."}
-      </p>
-      <p className="gl-leise">Bürgin: {a.buergin}. Ist das erste Kapital ausgezahlt oder die erste Karte freigeschaltet, sag es der Leitung — sie trägt den Meilenstein ein, dann geht die Rechnung über Teil 2 raus. Sind Kreditrahmen und Karten vollständig da, ebenfalls der Leitung sagen („Garantie erfüllt“). Fehlt eine Mitwirkung des Kunden, fordere sie schriftlich an (mindestens sieben Tage Frist) und gib der Leitung Bescheid.</p>
+      {/* E-556 (08.12.2026, Fund K2): Vorher bei JEDEM Angebot „FIAON garantiert bis dahin … den Kreditrahmen und die Karten“ (E-271) —
+          auch bei Kapital-Aufträgen aus dem Honorarrechner → nachher je nach Vertrag (global-logik.ts: angebotArt, angebotFristText,
+          angebotLeitungText). Das Individualangebot (E-271) behält seinen Wortlaut. */}
+      <p className="gl-leise">{angebotFristText(a)}</p>
+      <p className="gl-leise">{angebotLeitungText(a)}</p>
     </div>
   );
 }
@@ -623,7 +629,9 @@ function FristenAbschnitt({ akte, tun, laeuft, heute }: Werk) {
         <div className="breit"><WandHinweise text={`${neu.titel} ${neu.hinweis}`} /></div>
         <div className="gl-tun breit"><button type="button" className="pi-knopf klein still" disabled={laeuft === "frist-neu" || neu.titel.trim().length < 3 || !neu.faelligAm} onClick={() => void anlegen()}>{laeuft === "frist-neu" ? "Lege an …" : "Frist hinzufügen"}</button></div>
       </div>
-      <p className="gl-leise">Der Kunde sieht diesen Kalender auf seiner Seite. Ob eine Frist für ihn gilt und wann genau, bestätigt sein Steuerberater bzw. US-CPA auf eigenes Mandat — nicht du. Du hältst den Kalender aktuell und erinnerst.</p>
+      {/* E-556 (08.12.2026): Vorher „… bestätigt sein Steuerberater bzw. US-CPA auf eigenes Mandat — nicht du“ → nachher wie im
+          Rundgang: eine Steuerfrage geht an Justin (Partner-Fachleute erst, wenn Justin sie bestätigt). */}
+      <p className="gl-leise">Der Kunde sieht diesen Kalender auf seiner Seite. Ob eine Frist für ihn gilt und wann genau, ist eine Steuerfrage — die beantwortest du nicht: Notier sie und gib sie an Justin. Du hältst den Kalender aktuell und erinnerst.</p>
     </div>
   );
 }
@@ -782,7 +790,7 @@ function VerlaufAbschnitt({ akte, tun, laeuft }: Werk) {
         <h2>Notiz</h2>
         <label className="gl-feld">{sichtbar ? `Für den Kunden ${akte.sprache === "en" ? "(Englisch)" : "(Sie-Form)"}` : "Intern (nur das Team)"}
           <textarea value={text} maxLength={2000} onChange={(e) => setText(e.target.value)}
-                    placeholder={sichtbar ? kundenPlatzhalter(akte.sprache).notiz : "z. B. Monatlicher Durchgang geführt: Kartenantrag liegt beim Institut, Kunde schickt den Adressnachweis nach."} />
+                    placeholder={sichtbar ? kundenPlatzhalter(akte.sprache).notiz : "z. B. Gespräch mit dem Kunden geführt: Kartenantrag liegt beim Institut, Kunde schickt den Adressnachweis nach."} />
         </label>
         {sichtbar && <WandHinweise text={text} />}
         <div className="gl-tun">
@@ -813,7 +821,8 @@ function VerlaufAbschnitt({ akte, tun, laeuft }: Werk) {
 function Kontext({ akte, tun, laeuft }: Werk) {
   const k = akte.kontakt;
   // E-271: Beim Individualangebot der Kasten mit der Kreditgarantie statt der Paket-Regeln.
-  const nicht = useMemo(() => nichtZusagen({ angebot: !!akte.angebot }), [akte.angebot]);
+  // E-556 (08.12.2026): … und nur dort — der Kasten richtet sich nach der Art des Vertrags (Kapital, Firmenangebot, Begleitvertrag).
+  const nicht = useMemo(() => nichtZusagen({ angebot: !!akte.angebot, art: akte.angebot?.art }), [akte.angebot]);
   const [abschluss, setAbschluss] = useState<{ text: string } | null>(null);
   const zu = useCallback(() => setAbschluss(null), []);
   const bekannt = new Set(FIRMA_FELDER.map(([s]) => s));
@@ -901,12 +910,15 @@ function Kontext({ akte, tun, laeuft }: Werk) {
         <ul>{nicht.verbote.map((s, i) => <li key={i}>{s}</li>)}</ul>
         <details><summary>So sagst du es dem Kunden</summary><ul>{nicht.saetze.map((s, i) => <li key={i}>{s}</li>)}</ul></details>
         <details><summary>Die drei Pflichthinweise aus dem Auftrag</summary><ul>{nicht.pflicht.map((s, i) => <li key={i}>{s}</li>)}</ul></details>
-        <details><summary>Wer was tut — FIAON und die Partner</summary><ul>{nicht.rollen.map((s, i) => <li key={i}>{s}</li>)}</ul></details>
+        {/* E-556 (08.12.2026, Fund K1): Vorher „Wer was tut — FIAON und die Partner“ mit Paket-, Festpreis- und Partner-Sätzen → nachher
+            drei feste Sätze (beleg „rolle“, UEBERGANG-EINREICHUNG, S10). */}
+        <details><summary>Wer was tut</summary><ul>{nicht.rollen.map((s, i) => <li key={i}>{s}</li>)}</ul></details>
       </div>
 
       {!akte.eingeschraenkt && <div className="gl-karte gl-karte-abschluss">
         <h2>Auftrag abschließen</h2>
-        <p className="gl-leise">{akte.status === "abgeschlossen" ? "Dieser Auftrag ist abgeschlossen." : akte.status === "storniert" ? "Dieser Auftrag ist storniert." : kannAbschliessen ? "Wenn alles aus dem Paket geliefert ist: Stand „abgeschlossen“, Etappe 5. Dokumente und Kalender bleiben für den Kunden sichtbar." : "Abschließen kannst du einen Auftrag, der gestartet ist."}</p>
+        <p className="gl-leise">{akte.status === "abgeschlossen" ? "Dieser Auftrag ist abgeschlossen." : akte.status === "storniert" ? "Dieser Auftrag ist storniert." : kannAbschliessen ? "Wenn alles aus dem Auftrag geliefert ist: Stand „abgeschlossen“, Etappe 5. Dokumente und Kalender bleiben für den Kunden sichtbar." : "Abschließen kannst du einen Auftrag, der gestartet ist."}</p>
+        {/* E-556 (08.12.2026): Vorher „Wenn alles aus dem Paket geliefert ist“ → nachher „aus dem Auftrag“ (alte und neue Aufträge). */}
         <div className="gl-tun"><button type="button" className="pi-knopf still klein" disabled={!kannAbschliessen || laeuft === "abschluss"} onClick={() => setAbschluss({ text: etappeKundentext(5, akte.sprache) })}>Auftrag abschließen</button></div>
       </div>}
 

@@ -18,9 +18,11 @@
 // sofort; geht etwas schief, springt sie zurück, und der Fehler BLEIBT stehen.
 // Die ITIN steht nie im Klartext in der Seite — nur nach „Anzeigen“, für 20 s.
 // E-553 (08.12.2026): Die Kontonummer der US-Bankverbindung ebenso (Maske •••• 1234, „Anzeigen“, „Neu eingeben“).
+// E-556 (08.12.2026): Der Hinweis unter „Kreditrahmen und Darlehen“ ohne Institut-Satz, mit dem ersten Satz von S2.
 // ═══════════════════════════════════════════════════════════════════════════
 import { useEffect, useMemo, useRef, useState } from "react";
 import { GLOBAL_ETAPPEN, US_BUNDESSTAATEN, globalDokumentArtText } from "@shared/fiaon-global-bereich";
+import { FESTE_SAETZE } from "@shared/fiaon-global-saetze";
 import { GLOBAL_FAHRPLAN, GLOBAL_KAPITAL_STATUS, GLOBAL_SCHRITT_STATUS, GLOBAL_SCHRITT_STATUS_TEXT, globalUsd, type GlobalSchrittStatus } from "@shared/fiaon-global-mandat";
 import {
   GLOBAL_STATION_DOKUMENT, GLOBAL_STATION_FELDER, GLOBAL_STATION_KAPITAL, GLOBAL_STATION_UNTERSCHRIFT, STATION_ROLLEN, stationKontaktWarnungen, stationKontaktpersonStaat, stationStatusName,
@@ -55,6 +57,8 @@ async function senden(url: string, methode: "POST" | "DELETE", body?: unknown): 
   } catch { return { ok: false, error: "Keine Verbindung zum Server — nichts gespeichert." }; }
 }
 
+/** E-556: „Wir bereiten jeden Antrag bei Instituten vollständig vor; Sie stellen ihn selbst.“ — der erste Satz von S2, geholt, nicht getippt. */
+const ANTRAG_SATZ = ((t: string) => { const i = t.indexOf(". "); return i < 0 ? t : t.slice(0, i + 1); })(FESTE_SAETZE.S2.de);
 const heuteBerlin = () => new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Berlin" }).format(new Date());
 const tagText = (iso?: string | null) => iso ? new Date(`${String(iso).slice(0, 10)}T12:00:00`).toLocaleDateString("de-DE", { day: "2-digit", month: "2-digit", year: "numeric" }) : "";
 const STATUS_TON: Record<string, string> = { offen: "leise", in_arbeit: "blau", beantragt: "blau", erledigt: "gruen", entfaellt: "leise" };
@@ -431,10 +435,13 @@ function KapitalZeilen({ basis, arten, liste, onGespeichert }: { basis: string; 
   return (
     <div className="gst-kapital">
       <div className="gst-kapital-kopf">
-        <span className="gst-label">{karte ? "Karten — je Karte eine Zeile (die erste zählt zur „Ersten Firmenkarte“, alle weiteren zur Kartenleiter)" : "Kreditrahmen und Darlehen"}</span>
+        {/* E-556 (08.12.2026): Vorher „… alle weiteren zur Kartenleiter“ → nachher der Name, den die Station trägt („Weitere Karten“). */}
+        <span className="gst-label">{karte ? "Karten — je Karte eine Zeile (die erste zählt zur „Ersten Firmenkarte“, alle weiteren zu „Weitere Karten“)" : "Kreditrahmen und Darlehen"}</span>
         {!form && <button type="button" className="gst-knopf leise" onClick={() => setForm({ ...LEER, art: arten[0], inhaber: karte ? "firma" : "" })}>{karte ? "+ Karte" : "+ Eintrag"}</button>}
       </div>
-      {!karte && <p className="gst-leise">Über Kreditrahmen und Darlehen entscheidet allein das Institut. Der Kunde sieht einen Betrag erst ab „Genehmigt“ — nie Institut oder Produkt.</p>}
+      {/* E-556 (08.12.2026, Fund K19): Vorher „Über Kreditrahmen und Darlehen entscheidet allein das Institut. Der Kunde sieht …“ → nachher
+          ohne Institut-Satz; was FIAON tut, sagt der erste Satz von S2 (Team-Leitfaden). */}
+      {!karte && <p className="gst-leise">Der Kunde sieht einen Betrag erst ab „Genehmigt“ — nie Institut oder Produkt. Für Konto, Karte und Finanzierung: „{ANTRAG_SATZ}“</p>}
       {liste.length === 0 && !form && <p className="gst-leise">Noch nichts erfasst.</p>}
       <ul className="gst-kapital-liste">
         {liste.map((k) => {

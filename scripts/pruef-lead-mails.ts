@@ -12,6 +12,9 @@
 //      Datenzeilen-Regel des Motors · Info-Mail-Fassungen · HTML/Text im Gmail-Stil · Quelltext-Wände.
 //      E-556 (08.12.2026): A17 prüft die neue Info-Mail (ein Produkt, Länder, Gesprächsperson; vorher die Paket-Info-Mail),
 //      A22 Justins eigene Fassung von W und N1–N3 ohne Festpreis, Paket, „no obligation“ und „kostenlos“.
+//      E-556 Runde 2 (08.12.2026): A23 Länder in W und N (Österreich und unbekannt ohne Konto, Kapital, Bank, Partner-Satz, Preis-
+//      Wort; Schweiz und ein anderes Land ohne Konto und Bank-Wort; Deutschland byte-gleich), kein alter Paketname in W (A3),
+//      „kostenfrei“ nur einmal (A2, A21, A22), das Land im Info-Mail-Urteil (A23 Quelltext, B10).
 //   B  LOKALE DATENBANK — eine WEGWERF-KOPIE (DATABASE_URL auf 127.0.0.1:54329/fiaon_pruefstand…), Gmail und die Meldungen an
 //      Justin über Attrappen: Schalter AUS → nichts · Einschalten = Zählbeginn, Altbestand still · W nach der Ruhe genau
 //      einmal (Link, Unterschrift, Fuß, Protokoll versandweg google, Cockpit, N1-Fälligkeit) · zweiter Eingang derselben
@@ -31,7 +34,7 @@
 // Menschen (*.example, Nullnummern).
 // ═══════════════════════════════════════════════════════════════════════════
 import { readFileSync } from "node:fs";
-import { randomBytes } from "node:crypto";
+import { randomBytes, createHash } from "node:crypto";
 import { execFileSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
@@ -70,6 +73,8 @@ const { radarBankVorbehalt } = await import("../shared/fiaon-radar");
 const { globalInfoMail } = await import("../shared/fiaon-global-vertrieb");
 const { GLOBAL_PAKETE, GLOBAL_GELD_ZURUECK, globalPreisText } = await import("../shared/fiaon-global");
 const { FIAON_FIRMA } = await import("../shared/fiaon-firma");
+// E-556 Runde 2: die festen Sätze der Länder-Fassungen (POSITIONIERUNG-AT, KONTO-CH).
+const GS = await import("../shared/fiaon-global-saetze");
 const { istFeiertag } = await import("../shared/fiaon-feiertage");
 
 type Antwort = { schluessel: string | null; frage: string; antwort: string; code: string | null };
@@ -145,7 +150,11 @@ abschnitt("A2 W Willkommen — jede Antwort-Kombination beider Meta-Formulare, d
       const kap = sprache === "de" ? "Erst die US-Gesellschaft, dann der Weg zum Kapital" : "First the US company, then the route to capital";
       pruefe(k.includes(kap) === T.willKapital(antworten), "Kapital-Satz genau dann, wenn er den Weg zum Kapital will", fall);
       pruefe(k.toLowerCase().includes(sprache === "de" ? "wir kümmern uns um alles bis zur unterschrift bei der bank." : "we take care of everything right through to the signature at the bank."), "Justins Satz statt „von Anfang bis Ende“ (Gutachten 1, Mangel 8)", fall);
-      pruefe(!vs.folge || seine.endsWith(vs.folge), "der Folgesatz zum Start passt zu seiner Antwort (und wiederholt den Start nicht)", fall);
+      // E-556 Runde 2 (08.12.2026): vorher stand bei Start 3/4 „Das erste Gespräch ist kostenfrei.“ UND „Im kostenfreien Gespräch …“ →
+      // nachher entfällt der Folgesatz 3/4 (Justins Gesprächs-Satz sagt es schon); die anderen Folgesätze stehen wie bisher am Ende.
+      const frei34 = vs.folge === "Das erste Gespräch ist kostenfrei." || vs.folge === "The initial call is free of charge.";
+      pruefe(frei34 ? !seine.includes(vs.folge) : (!vs.folge || seine.endsWith(vs.folge)), "der Folgesatz zum Start passt zu seiner Antwort (wiederholt den Start nicht; 3/4 entfällt, weil der Gesprächs-Satz schon „kostenfrei“ sagt)", fall);
+      pruefe((k.match(sprache === "de" ? /kostenfrei/g : /\bfree\b/g) ?? []).length === 1, "„kostenfrei“ / “free” genau einmal (E-556 Runde 2)", fall);
       pruefe(k.includes(sprache === "de" ? "Steuerberatern und Unternehmensberatern" : "tax advisers and business consultants"), "Partner-Satz (Deutschland/Schweiz)", fall);
       pruefe(m.betreff === T.LEAD_BETREFF[sprache] && m.fussSatz === T.LEAD_FUSS_SATZ[sprache] && m.gruss === T.LEAD_GRUSS[sprache], "Betreff, Abmelde-Satz, Gruß", fall);
       pruefe(sprache === "de" ? k.includes("auf Deutsch") : !k.includes("auf Deutsch") && k.includes("by phone"), "Gesprächssprache", fall);
@@ -165,7 +174,11 @@ abschnitt("A3 W-Fassungen: Website, Nachtrag, Bestandskunde, Österreich, ohne p
   ok(klar(webN).includes("Sie haben uns kurz beschrieben, worum es Ihnen geht. Genau darauf gehe ich im Gespräch ein."), "Website mit Nachricht: nie zitiert, nur „Sie haben uns kurz beschrieben“");
   const webP = W({ kanal: "website", paketName: "FIAON Global Struktur (2.499 €)" });
   faelle.push(["Website mit Paket", webP]);
-  ok(klar(webP).includes("Sie interessieren sich für FIAON Global Struktur.") && !/2\.499|€/.test(klar(webP)), "Paketwunsch nur mit Namen, nie mit Preis");
+  // E-556 Runde 2 (08.12.2026): vorher „Sie interessieren sich für FIAON Global Struktur.“ (alter Paketname, seit E-509 nicht mehr im
+  // Verkauf) → nachher wie ohne Paketwunsch: der neutrale Satz, mit Nachricht „Sie haben uns kurz beschrieben …“.
+  ok(JSON.stringify(webP) === JSON.stringify(web) && !/interessieren sich für|interested in|Struktur|2\.499|€/.test(klar(webP)), "Paketwunsch: kein alter Paketname mehr — byte-gleich wie ohne Paketwunsch (neutraler Satz)");
+  ok(JSON.stringify(W({ kanal: "website", paketName: "FIAON Global Struktur (2.499 €)", mitNachricht: true })) === JSON.stringify(webN), "Paketwunsch mit Nachricht: byte-gleich wie ohne Paketwunsch („Sie haben uns kurz beschrieben …“)");
+  ok(JSON.stringify(W({ sprache: "en", kanal: "website", paketName: "FIAON Global Struktur" })) === JSON.stringify(W({ sprache: "en", kanal: "website" })), "Paketwunsch britisch: kein “You are interested in …” mehr");
   const echo = W({ antworten: [{ schluessel: "x", frage: "Wie viel Kapital?", antwort: "250.000 $", code: null }] });
   faelle.push(["Meta ohne bekannte Option", echo]);
   ok(!klar(echo).includes("250.000") && klar(echo).includes("Sie möchten wissen, wie FIAON Global für Sie funktioniert."), "Meta-Antwort ohne bekannte Option: kein Formular-Echo, neutraler Satz");
@@ -195,12 +208,16 @@ abschnitt("A3 W-Fassungen: Website, Nachtrag, Bestandskunde, Österreich, ohne p
   const leerKal = W({ kalenderLeer: true });
   faelle.push(["Kalender leer", leerKal]);
   ok(!klar(leerKal).includes(LINK.url) && !/wählen Sie hier/.test(klar(leerKal)) && klar(leerKal).includes("vereinbart mit Ihnen einen Termin"), "Kalender leer: kein „hier wählen Sie“, sondern wer anruft und den Termin vereinbart (Gutachten Lead-Sicht, Mangel 8)");
+  // E-556 Runde 2 (08.12.2026, Fund K3, FMA/E-488): vorher bekam Österreich „mit US-Konto“, „den Weg zum Kapital“, „bis zur Unterschrift
+  // bei der Bank“ und „Partner-Anwälten dahinter“ → nachher POSITIONIERUNG-AT, kein Konto, kein Kapital, keine Bank, kein Partner-Satz,
+  // kein Preis-Wort (hier über das Altfeld `oesterreich`; die Länder im Einzelnen prüft A23).
   const at = W({ oesterreich: true, antworten: ["vorhaben_1", "kapitalrahmen_ziel_1", "wann_starten_2"].map(A) });
   faelle.push(["Österreich", at]);
-  ok(klar(at).includes("mit einem festen Ansprechpartner und Partner-Anwälten dahinter.") && !/Steuerberat|Unternehmensberat/.test(klar(at)), "Österreich: ohne Steuerberater-/Unternehmensberater-Satz (Gutachten 1, Mangel 11)");
+  ok(klar(at).includes(GS.WEITERE_SAETZE["POSITIONIERUNG-AT"].de) && klar(at).includes("ob eine US-Gesellschaft zu Ihrem Vorhaben passt und wie wir sie gründen.")
+    && !/Konto|Kapital|Bank|Partner|Steuerberat|Unternehmensberat|kostet/.test(klar(at)), "Österreich: POSITIONIERUNG-AT — kein Konto, Kapital, Bank, Partner-Satz, Preis-Wort (Gutachten 1, Mangel 11; Fund K3)");
   const atEn = W({ sprache: "en", oesterreich: true });
   faelle.push(["Österreich en", atEn]);
-  ok(klar(atEn).includes("partner lawyers behind it") && !/tax advis|consultant/.test(klar(atEn)), "Österreich britisch: nur die Anwälte");
+  ok(klar(atEn).includes(GS.WEITERE_SAETZE["POSITIONIERUNG-AT"].en) && !/account|capital|\bbank\b|partner|tax advis|consultant|costs/.test(klar(atEn)), "Österreich britisch: POSITIONIERUNG-AT — nichts zu Konto, Kapital, Bank, Partnern, Kosten");
   const ohne = W({ link: { url: "https://fiaon.com/#gespraech", anzeige: "fiaon.com/#gespraech", vorausgefuellt: false } });
   faelle.push(["ohne persönlichen Link", ohne]);
   ok(klar(ohne).includes("Ihren Termin mit mir wählen Sie hier:") && !klar(ohne).includes("schon eingetragen"), "ohne persönlichen Link: kein „Ihre Angaben sind schon eingetragen“");
@@ -590,14 +607,19 @@ abschnitt("A17 Info-Mail nach dem Anruf (E-556): ein Produkt, Länder, Gespräch
       pruefe(!t.includes(GLOBAL_GESPRAECH_URL), "Lead: kein allgemeiner Gesprächslink — er hat seinen persönlichen", fall);
     } else {
       const vier = S.vierSchritte("de", land === null || land === "AT" ? "AT" : land);
-      pruefe(t.includes(`So arbeiten wir:\n${vier.schritte.map((x, i) => `${i + 1}. ${x.titel}: ${x.text}`).join("\n")}`), "Kaltakquise: „So arbeiten wir“ = vierSchritte für das Land, nummeriert", fall);
+      const liste = `So arbeiten wir:\n${vier.schritte.map((x, i) => `${i + 1}. ${x.titel}: ${x.text}`).join("\n")}`;
+      // E-556 Runde 2 (Fund K16, Teil N1a): Österreich/unbekannt hat nur EINEN Schritt, und der steht schon in POSITIONIERUNG-AT — N1a lässt
+      // die Liste mit nur „1.“ weg. Bis das gebaut ist, gilt die Liste; beide Stände sind hier richtig (N1a pinnt K16 in seinem Prüfstand).
+      pruefe(vorsichtig ? (t.includes(liste) || !/So arbeiten wir:\n1\. /.test(t)) : t.includes(liste), "Kaltakquise: „So arbeiten wir“ = vierSchritte für das Land, nummeriert (Österreich/unbekannt: auch ohne die Liste mit nur einem Punkt, Fund K16)", fall);
       pruefe(vorsichtig ? t.includes(S.weitererSatz("HONORAR-AT")) && !t.includes(S.satz("S12")) : t.includes(`${S.satz("S12")} ${ZAHLUNG}`),
         "Kaltakquise: Honorar — DE/CH/ANDERES S12 mit dem Zahlungssatz, Österreich/unbekannt HONORAR-AT", fall);
       pruefe(!t.includes(S.weitererSatz("ZAHLUNG")) && !/kein abo|keine abbuchung/i.test(t), "Kaltakquise: Zahlung nur mit dem ersten Satz (ohne „Kein Abo, keine Abbuchung“, Bauplan Regel 1)", fall);
       pruefe(t.includes(`${S7}\n${FRIST}`) === dach, "Kaltakquise: Geld zurück (S7 + Frist-Zeile) genau bei Deutschland und Schweiz", fall);
       pruefe(t.includes(`Wenn Sie lieber erst Fragen klären: Antworten Sie auf diese E-Mail oder vereinbaren Sie ein Gespräch:\n${GLOBAL_GESPRAECH_URL}`), "Kaltakquise: das Gespräch als Weg für alle", fall);
-      pruefe(t.includes(`Was Sie wissen sollten:\n- ${S.beleg("eigentum")}`) && t.includes(GLOBAL_PFLICHTHINWEIS.de[0]) && t.includes(GLOBAL_PFLICHTHINWEIS.de[1]),
-        "Kaltakquise: Eigentum und die zwei Pflichthinweise (Steuerpflicht, Meldepflicht)", fall);
+      // E-556 Runde 2 (Fund K16, Teil N1a): ein anderes Land bekommt S10 statt des DACH-Steuersatzes GLOBAL_PFLICHTHINWEIS.de[0] — beide Stände gelten.
+      const steuer = land === "ANDERES" ? (t.includes(GLOBAL_PFLICHTHINWEIS.de[0]) || t.includes(S.satz("S10"))) : t.includes(GLOBAL_PFLICHTHINWEIS.de[0]);
+      pruefe(t.includes(`Was Sie wissen sollten:\n- ${S.beleg("eigentum")}`) && steuer && t.includes(GLOBAL_PFLICHTHINWEIS.de[1]),
+        "Kaltakquise: Eigentum und die zwei Pflichthinweise (Steuerpflicht, Meldepflicht; anderes Land: S10 statt des DACH-Satzes, Fund K16)", fall);
     }
   }
   sammelAus(nI);
@@ -817,7 +839,10 @@ abschnitt("A21 E-554 (08.12.2026): Willkommen und Nachfass mit Gesprächsperson 
     ok(kn2.includes("(Ihre Angaben aus dem Formular liegen uns schon vor).") && kn2.includes("2. Sie erfahren, ob eine US-Gesellschaft dazu passt") && kn2.includes("bis zur Unterschrift bei der Bank und was es kostet.") && kn2.includes("Dreißig Minuten, kostenfrei, am Telefon:"), "N2 mit Gesprächsperson im Wortlaut (kein „Paket“, kein „ehrlich“, „kostenfrei“)");
     const k34 = klar(W({ gespraechsperson: GP, antworten: ["vorhaben_3", "kapitalrahmen_ziel_2", "wann_starten_3"].map(A) }));
     const k34o = klar(W({ antworten: ["vorhaben_3", "kapitalrahmen_ziel_2", "wann_starten_3"].map(A) }));
-    ok(k34o.includes("Das erste Gespräch ist kostenfrei.") && !k34.includes("Das erste Gespräch ist kostenfrei."), "W Start 3/4: der Folgesatz bleibt bei Justin, entfällt mit Gesprächsperson (sonst doppelt)");
+    // E-556 Runde 2 (08.12.2026): vorher blieb der Folgesatz 3/4 bei Justin (dann stand „kostenfrei“ doppelt) → nachher entfällt er auch
+    // dort, weil Justins Gesprächs-Satz schon „Im kostenfreien Gespräch …“ sagt.
+    ok(!k34o.includes("Das erste Gespräch ist kostenfrei.") && !k34.includes("Das erste Gespräch ist kostenfrei.")
+      && (k34o.match(/kostenfrei/g) ?? []).length === 1 && (k34.match(/kostenfrei/g) ?? []).length === 1, "W Start 3/4: der Folgesatz entfällt bei Justin und mit Gesprächsperson — „kostenfrei“ genau einmal");
   }
   gleich(T.gespraechspersonFuerText("  Erika   Beispiel "), "Erika Beispiel", "gespraechspersonFuerText: Leerzeichen geglättet");
   gleich(T.gespraechspersonFuerText("Zoë O’Neill-Brandt"), "Zoë O’Neill-Brandt", "gespraechspersonFuerText: Umlaute, Apostroph, Bindestrich");
@@ -861,6 +886,8 @@ abschnitt("A22 E-556 (08.12.2026): Justins eigene Fassung (ohne Gesprächsperson
   // E-556 zieht dort nur drei Stellen nach: N2 Zeile 3 („… und was es kostet.“), FOLGE_EN 3/4 („The initial call is free of
   // charge.“) und „kostenfrei“ statt „kostenlos“. Sonst bleibt sein Wortlaut — auch „ehrlich“ und der Partner-Satz in W (der
   // wartet, bis Justin bestätigt, welche Partner unter Vertrag sind; Bauplan Teil 8).
+  // E-556 Runde 2 (08.12.2026): dazu der Folgesatz 3/4 auch bei Justin weg („kostenfrei“ nur einmal), kein alter Paketname mehr, die
+  // Länder (A23). Diese Prüfungen laufen ohne `land` — das ist die Fassung für Deutschland.
   const VERBOTEN = /Festpreis|fixed price|Ihr Paket|your package|no obligation|kostenlos/i;
   const GP = "Erika Beispiel"; // erfunden (Repo öffentlich)
   const nr = "4915100000000";
@@ -877,6 +904,7 @@ abschnitt("A22 E-556 (08.12.2026): Justins eigene Fassung (ohne Gesprächsperson
     en: "In a free call (around 30 minutes, by phone) I will tell you honestly whether a US company suits your plans, how the process works and what it costs.",
   } as const;
   const FREI_34 = { de: "Das erste Gespräch ist kostenfrei.", en: "The initial call is free of charge." } as const;
+  const frei = (t: string, sprache: "de" | "en") => (t.match(sprache === "en" ? /\bfree\b/g : /kostenfrei/g) ?? []).length;
   const N2_Z3 = {
     de: "3. Passt es, zeige ich Ihnen den Ablauf Schritt für Schritt bis zur Unterschrift bei der Bank und was es kostet.",
     en: "3. If it fits, I show you the process step by step through to the signature at the bank, and what it costs.",
@@ -902,14 +930,16 @@ abschnitt("A22 E-556 (08.12.2026): Justins eigene Fassung (ohne Gesprächsperson
     const fall = `W ${sprache} meta ${codes.join("+")} leer=${kalenderLeer}`;
     await pruefeJustin(m, fall);
     pruefe(klar(m).includes(JUSTIN_SATZ[sprache]), "W: Justins Satz zum Gespräch („Im kostenfreien Gespräch …“ / “In a free call …”)", fall);
-    // Die Weiche aus E-554 greift weiter: Mit Gesprächsperson entfällt der Folgesatz 3/4 (sonst stünde „kostenfrei“ doppelt).
-    // Der Fall wird am Start-Code erkannt (nicht am Wortlaut) — so läuft die Prüfung nie still ins Leere, wenn sich der Satz ändert.
+    // E-556 Runde 2 (08.12.2026): Der Folgesatz 3/4 entfällt jetzt auch bei Justin (vorher stand dort „kostenfrei“ doppelt: „Das erste
+    // Gespräch ist kostenfrei.“ + „Im kostenfreien Gespräch …“), mit Gesprächsperson wie seit E-554. Der Fall wird am Start-Code erkannt
+    // (nicht am Wortlaut) — so läuft die Prüfung nie still ins Leere, wenn sich der Satz ändert.
+    pruefe(frei(klar(m), sprache) === 1, "W: „kostenfrei“ / “free” genau einmal (E-556 Runde 2)", fall);
     const folge = T.vorhabenSatz(antworten, sprache).folge;
     if (folge && /_[34]$/.test(codes.find((c) => /^wann_(?:starten|gruenden)_/.test(c)) ?? "")) {
       n34++;
       const mit = klar(W({ sprache, antworten, kalenderLeer, gespraechsperson: GP }));
-      pruefe(folge === FREI_34[sprache] && klar(m).includes(folge) && !mit.includes(folge) && (mit.match(sprache === "en" ? /free of charge/g : /kostenfrei/g) ?? []).length === 1,
-        "Start 3/4: der Folgesatz „kostenfrei“ / “free of charge” steht bei Justin und entfällt mit Gesprächsperson (die Weiche vergleicht mit FOLGE_EN[3])", `${fall}: ${folge}`);
+      pruefe(folge === FREI_34[sprache] && !klar(m).includes(folge) && !mit.includes(folge) && frei(klar(m), sprache) === 1 && frei(mit, sprache) === 1,
+        "Start 3/4: der Folgesatz „kostenfrei“ / “free of charge” entfällt bei Justin und mit Gesprächsperson — das Wort steht genau einmal", `${fall}: ${folge}`);
     }
   }
   // 2 Sprachen × Kalender frei/leer × (Kapital: Vorhaben 1–3 × Start 3/4 + US: Wofür 1–5 × Gründung 3/4) = 64.
@@ -924,6 +954,7 @@ abschnitt("A22 E-556 (08.12.2026): Justins eigene Fassung (ohne Gesprächsperson
     nW++;
     const m = W({ sprache, kanal, kalenderLeer, ruf, antworten: kanal === "meta" ? ["vorhaben_1", "kapitalrahmen_ziel_1", "wann_starten_3"].map(A) : [], ...extra });
     await pruefeJustin(m, `W ${sprache} ${kanal} leer=${kalenderLeer} ${ruf.art} ${Object.keys(extra).join("+") || "–"}`);
+    pruefe(frei(klar(m), sprache) === 1, "W: „kostenfrei“ / “free” genau einmal (E-556 Runde 2)", `W ${sprache} ${kanal} leer=${kalenderLeer} ${ruf.art} ${Object.keys(extra).join("+") || "–"}`);
   }
   // N1–N3: Stufe, Kalender frei und leer, Angaben, Anrufversuch, WhatsApp, Empfehlung, ohne Firma.
   for (const sprache of ["de", "en"] as const) for (const stufe of [1, 2, 3] as const) for (const kalenderLeer of [false, true])
@@ -941,14 +972,211 @@ abschnitt("A22 E-556 (08.12.2026): Justins eigene Fassung (ohne Gesprächsperson
   sammelAus(nW + nN);
   // Schnappschüsse — vorher → nachher, bewusst nachgezogen.
   ok(klar(W()).includes(JUSTIN_SATZ.de), "W deutsch: „Im kostenfreien Gespräch …“ (vorher „Im kostenlosen Gespräch …“), sonst Justins Wortlaut");
-  ok(klar(W({ sprache: "en", antworten: ["vorhaben_3", "kapitalrahmen_ziel_2", "wann_starten_3"].map(A) })).includes("You would like to pursue both at a later date: the route to capital and a business in the US. The initial call is free of charge."),
-    "W englisch, Start 3: „The initial call is free of charge.“ (vorher „An initial call comes with no obligation.“)");
+  // E-556 Runde 2 (08.12.2026): vorher „… a business in the US. The initial call is free of charge.“ → nachher ohne den Folgesatz (Justins
+  // Gesprächs-Satz sagt schon “free”); vorhabenSatz liefert ihn weiter (vor E-556: „An initial call comes with no obligation.“).
+  const a3en = ["vorhaben_3", "kapitalrahmen_ziel_2", "wann_starten_3"].map(A);
+  ok(String((W({ sprache: "en", antworten: a3en }).bloecke[1] as any).text) === "You would like to pursue both at a later date: the route to capital and a business in the US."
+    && T.vorhabenSatz(a3en, "en").folge === "The initial call is free of charge.", "W englisch, Start 3: das Vorhaben ohne Folgesatz; vorhabenSatz liefert “The initial call is free of charge.”");
   const n2en = klar(N(2, { sprache: "en" }));
   ok(n2en.includes(N2_Z3.en) && n2en.includes("Thirty minutes, free of charge, by phone:\nhttps://fiaon.com/g/AbCdEfGh23"), "N2 englisch: “…, and what it costs.” (vorher “…, and the fixed price for your package.”)");
   ok(klar(N(2, { kalenderLeer: true })).includes("Dreißig Minuten, kostenfrei, am Telefon. Nennen Sie mir in einer kurzen Antwort zwei, drei Zeiten"), "N2 ohne freie Zeit: „kostenfrei“ auch dort (vorher „kostenlos“)");
   // Quelltext ohne Kommentare: Die alten Wörter stehen in keinem Lead-Mail-Text mehr (nur noch im Vorher→Nachher der Kommentare).
   const quelle = lies("shared/fiaon-global-lead-texte.ts").split("\n").filter((z) => !/^\s*(?:\/\/|\*|\/\*\*)/.test(z)).join("\n");
   ok(!VERBOTEN.test(quelle), `Quelltext (ohne Kommentare): kein „kostenlos“, „Festpreis“, „no obligation“, „Ihr Paket“ mehr (${(VERBOTEN.exec(quelle) ?? [""])[0]})`);
+}
+
+abschnitt("A23 E-556 Runde 2 (08.12.2026): Länder in W und N — Österreich/unbekannt vorsichtig, Schweiz/anderes Land ohne Konto, Deutschland unverändert");
+{
+  // Fund K3 (Justins harte Regel FMA/E-488 gilt auch für seinen eigenen Wortlaut). Das Land kommt im Betrieb aus der Lead-Lage
+  // (leadLand: Spalte der Anfrage → Vorwahl → Mail-Endung, dieselbe Quelle wie die Feiertage). Erfundene Menschen (Repo öffentlich).
+  const POS_AT = GS.WEITERE_SAETZE["POSITIONIERUNG-AT"], KONTO_CH = GS.WEITERE_SAETZE["KONTO-CH"];
+  const kontoChKlein = KONTO_CH.en.charAt(0).toLowerCase() + KONTO_CH.en.slice(1);
+  const GP = "Erika Beispiel";
+  const nr = "4915100000000";
+  const MB = await import("../shared/fiaon-mara-business");
+  const WA = { de: { url: MB.waGlobalLink(nr, "AbCdEfGh23", "de")! }, en: { url: MB.waGlobalLink(nr, "AbCdEfGh23", "en")! } };
+  const UNBRAUCHBAR = [null, "", "E", "erika@muster.example", "{vorname}"];
+  // Österreich und unbekannt: kein Wort zu Konto, Kapital, Finanzierung, Auszahlung, Bank, Karte, Kredit, kein Betrag, keine Partner-
+  // Fachleute, kein Preis-Wort, nie „Unternehmensberatung“ (Bauplan Regel 3, LAENDER_REGELN.AT).
+  const AT_WAND = {
+    de: /\bkont(?:o|en)\w*|kapital|finanzier|auszahl|\bbank|karte|kredit|€|us-dollar|partner-?anw|steuerberat|unternehmensberat|kostet|preis/i,
+    en: /\baccounts?\b|capital|financ|disburs|\bbank|\bcards?\b|credit|€|\$|partner lawyer|tax advis|consultan|\bcosts?\b|price/i,
+  } as const;
+  // Schweiz und ein anderes Land: kein Konto- und kein Kartenwort, keine Bank-Unterschrift (LAENDER_REGELN.CH: nur KONTO-CH).
+  const CH_WAND = { de: /\bkont(?:o|en)\w*|karte|\bbank\b/i, en: /\baccounts?\b|\bcards?\b|\bbank\b/i } as const;
+  const K3 = /US-Konto|bank account|Weg zum Kapital|route to capital|Unterschrift bei der Bank|signature at the bank|Partner-Anwälten|partner lawyers/;
+  const fassungVon = (land: string | null) => (land === "DE" ? "de" : land === "CH" || land === "ANDERES" ? "ch" : "at");
+  const ohneLinks = (t: string) => t.replace(/https?:\/\/\S+/g, "");
+  const ohneFeld = (o: Record<string, unknown>, feld: string) => { const c = { ...o }; delete c[feld]; return c; };
+  const LAENDER = ["DE", "CH", "ANDERES", "AT", null] as const;
+
+  // leadLand: zwei Buchstaben aus der Lead-Lage → DE/AT/CH/ANDERES, sonst null.
+  const LL: [unknown, string | null][] = [["DE", "DE"], ["at", "AT"], [" ch ", "CH"], ["LI", "ANDERES"], ["US", "ANDERES"], ["ANDERES", "ANDERES"],
+    [null, null], [undefined, null], ["", null], ["Deutschland", null], ["D", null], ["d e", null]];
+  for (const [ein, soll] of LL) pruefe(T.leadLand(ein) === soll, "leadLand: DE/AT/CH bleiben, jedes andere Länderkürzel = ANDERES, sonst null (unbekannt)", `${JSON.stringify(ein)} → ${T.leadLand(ein)}`);
+  sammelAus(LL.length);
+
+  // vorhabenSatz / angabenSatz: Österreich und unbekannt ohne „Kapital“; Deutschland, Schweiz, anderes Land wie ohne `land`.
+  const reihe = (p: string, von: number, bis: number) => Array.from({ length: bis - von + 1 }, (_, i) => `${p}_${von + i}`);
+  const SETS: string[][] = [
+    ...reihe("vorhaben", 1, 4).flatMap((v) => reihe("wann_starten", 1, 4).map((st) => [v, "kapitalrahmen_ziel_2", st])),
+    ...reihe("wofuer", 1, 5).flatMap((w) => reihe("wann_gruenden", 1, 4).map((g) => [w, g, "rolle_1"])),
+  ];
+  let nV = 0;
+  for (const codes of SETS) for (const sprache of ["de", "en"] as const) {
+    nV++;
+    const ant = codes.map(A);
+    const fall = `${codes.join("+")} ${sprache}`;
+    const ohne = T.vorhabenSatz(ant, sprache);
+    for (const land of ["DE", "CH", "ANDERES"] as const) pruefe(JSON.stringify(T.vorhabenSatz(ant, sprache, land)) === JSON.stringify(ohne) && T.angabenSatz(ant, sprache, land) === T.angabenSatz(ant, sprache), "vorhabenSatz/angabenSatz: Deutschland, Schweiz, anderes Land wie ohne `land`", `${fall} ${land}`);
+    for (const land of ["AT", null] as const) {
+      const v = T.vorhabenSatz(ant, sprache, land);
+      pruefe(!/kapital|capital/i.test(`${v.satz} ${v.folge} ${T.angabenSatz(ant, sprache, land)}`), "vorhabenSatz/angabenSatz Österreich/unbekannt: kein „Kapital“", `${fall} ${land}: ${v.satz}`);
+      pruefe(!!v.satz === !!ohne.satz && v.folge === ohne.folge, "vorhabenSatz Österreich/unbekannt: derselbe Aufbau (Satz da, wo er da ist; derselbe Folgesatz)", `${fall} ${land}`);
+      if (!codes.some((c) => /^vorhaben_[13]$/.test(c))) pruefe(JSON.stringify(v) === JSON.stringify(ohne), "vorhabenSatz Österreich/unbekannt: ohne Kapital-Vorhaben (2, 4, US-Formular) wie bisher", `${fall} ${land}`);
+    }
+  }
+  sammelAus(nV);
+  ok(T.vorhabenSatz(["vorhaben_1", "kapitalrahmen_ziel_2", "wann_starten_1"].map(A), "de", "AT").satz === "Sie möchten so bald wie möglich eine eigene US-Gesellschaft gründen."
+    && T.vorhabenSatz(["vorhaben_3", "kapitalrahmen_ziel_2", "wann_starten_4"].map(A), "en", null).satz === "You would first like to find out at your own pace how to build a business in the US with your own US company.",
+    "vorhabenSatz Österreich/unbekannt im Wortlaut (Vorhaben 1: die eigene US-Gesellschaft gründen · Vorhaben 3: ein Geschäft in den USA mit eigener Gesellschaft)");
+
+  // W — jede Länder-Fassung, Justin und Gesprächsperson, deutsch und britisch.
+  const EXTRAS = (sprache: "de" | "en"): Record<string, unknown>[] => [{}, { mitNachricht: true }, { paketName: "Paket Start (Muster)" }, { wunschzeit: "vormittags" },
+    { bestandskunde: true }, { empfehler: { name: "Eva Muster", nachname: "Muster", anrede: "Frau" } }, { whatsapp: WA[sprache] }, { link: { ...LINK, vorausgefuellt: false } },
+    { eingangAm: new Date(JETZT.getTime() - 30 * 3_600_000) }, { kalenderLeer: true }, { ruf: { kollege: null, art: "persoenlich" } }];
+  const FAELLE = (sprache: "de" | "en"): { name: string; ein: Record<string, any> }[] => [
+    ...SETS.map((codes) => ({ name: `meta ${codes.join("+")}`, ein: { kanal: "meta", antworten: codes.map(A) } })),
+    ...EXTRAS(sprache).map((x) => ({ name: `website ${Object.keys(x).join("+") || "–"}`, ein: { kanal: "website", antworten: [], ...x } })),
+    ...EXTRAS(sprache).map((x) => ({ name: `meta ${Object.keys(x).join("+") || "–"}`, ein: { kanal: "meta", antworten: ["vorhaben_3", "kapitalrahmen_ziel_2", "wann_starten_1"].map(A), ...x } })),
+  ];
+  let nW = 0;
+  for (const sprache of ["de", "en"] as const) for (const f of FAELLE(sprache)) for (const land of LAENDER) for (const gp of [null, GP]) {
+    nW++;
+    const basis: Record<string, any> = { sprache, ...f.ein, land, ...(gp ? { gespraechsperson: gp } : {}) };
+    const fall = `W ${sprache} ${f.name} ${land ?? "unbekannt"} ${gp ? "Gesprächsperson" : "Justin"}`;
+    const m = W(basis);
+    const k = klar(m), kt = ohneLinks(k);
+    const funde = await LP.leadMailPruefen(m, { maraNummer: nr });
+    pruefe(funde.length === 0, "W jedes Land: die Wand bleibt still (Wortwand, Global-Regeln, Bank-Satz, Betrag, Sie-Form, Link-Wand, Platzhalter)", `${fall}: ${funde.join("; ")}`);
+    pruefe((k.match(/[–—]/g) ?? []).length <= 1, "W jedes Land: höchstens ein Gedankenstrich", fall);
+    pruefe((k.match(sprache === "de" ? /kostenfrei/g : /\bfree\b/g) ?? []).length === 1, "W jedes Land: „kostenfrei“ / “free” genau einmal", fall);
+    pruefe(!/interessieren sich für|interested in Paket|Paket Start/.test(k), "W jedes Land: kein alter Paketname", fall);
+    if (gp) pruefe(k.includes(sprache === "en" ? `Your initial call will be with ${GP} from our team` : `Ihr Erstgespräch führt ${GP} aus unserem Team`), "W jedes Land: nennt die Gesprächsperson", fall);
+    else for (const g of UNBRAUCHBAR) pruefe(JSON.stringify(W({ ...basis, gespraechsperson: g })) === JSON.stringify(m), "W jedes Land: ohne brauchbare Gesprächsperson byte-gleich wie Justins Fassung desselben Landes (E-554)", `${fall} „${String(g)}“`);
+    const fassung = fassungVon(land);
+    if (fassung === "de") {
+      pruefe(JSON.stringify(m) === JSON.stringify(W(ohneFeld(basis, "land"))), "W Deutschland: byte-gleich wie ohne `land` (Justins Wortlaut wie in Runde 1)", fall);
+    } else if (fassung === "ch") {
+      const de = klar(W({ ...basis, land: "DE" }));
+      const soll = sprache === "de"
+        ? de.replace(" eine eigene US-Gesellschaft mit US-Konto auf,", " eine eigene US-Gesellschaft auf,").replace("Wir kümmern uns um alles bis zur Unterschrift bei der Bank.", KONTO_CH.de)
+        : de.replace("We set up a US company with a US bank account for", "We set up a US company for")
+          .replace("we take care of everything right through to the signature at the bank.", kontoChKlein).replace("We take care of everything right through to the signature at the bank.", KONTO_CH.en);
+      pruefe(k === soll, "W Schweiz/anderes Land: wie Deutschland — nur ohne „mit US-Konto“ und mit KONTO-CH statt der Bank-Unterschrift", fall);
+      pruefe(!CH_WAND[sprache].test(kt) && k.toLowerCase().includes(KONTO_CH[sprache].toLowerCase()), "W Schweiz/anderes Land: kein Konto- oder Kartenwort, keine Bank, KONTO-CH steht drin", `${fall}: ${(CH_WAND[sprache].exec(kt) ?? [""])[0]}`);
+    } else {
+      pruefe(!AT_WAND[sprache].test(kt), "W Österreich/unbekannt: kein Konto, Kapital, Finanzierung, Bank, Karte, Kredit, Betrag, keine Partner-Fachleute, kein Preis-Wort, nie „Unternehmensberatung“", `${fall}: ${(AT_WAND[sprache].exec(kt) ?? [""])[0]}`);
+      pruefe(!K3.test(k), "W Österreich/unbekannt: keiner der Sätze aus Fund K3 (US-Konto, Weg zum Kapital, Bank-Unterschrift, Partner-Satz)", `${fall}: ${(K3.exec(k) ?? [""])[0]}`);
+      pruefe(k.includes(POS_AT[sprache]), "W Österreich/unbekannt: POSITIONIERUNG-AT", fall);
+      pruefe(k.includes(sprache === "de" ? "ob eine US-Gesellschaft zu Ihrem Vorhaben passt und wie wir sie gründen." : "whether a US company suits your plans and how we form it."), "W Österreich/unbekannt: der Gesprächs-Satz endet „… passt und wie wir sie gründen.“", fall);
+      if (land === null) pruefe(JSON.stringify(m) === JSON.stringify(W({ ...basis, land: "AT" })), "W unbekanntes Land: genau die Österreich-Fassung (Bauplan Regel 3)", fall);
+      if (land === "AT") pruefe(JSON.stringify(W({ ...ohneFeld(basis, "land"), oesterreich: true })) === JSON.stringify(m), "W Altfeld `oesterreich: true` ohne `land`: die Österreich-Fassung", fall);
+    }
+  }
+  sammelAus(nW);
+
+  // N — nur N2 Zeile 3 hängt am Land; N1 und N3 sind in jedem Land gleich.
+  const N = (stufe: 1 | 2 | 3, over: Record<string, unknown> = {}) => T.nachfassText(stufe, {
+    sprache: "de", name: "Max Mustermann", link: LINK, willkommenAm: new Date("2026-11-05T09:30:00Z"), jetzt: new Date("2026-11-06T09:30:00Z"),
+    anrufVersuch: null, angaben: "antworten", firma: "Muster Logistik GmbH", ...over,
+  } as any);
+  const Z3: Record<"de" | "ch" | "at", Record<"j" | "gp", Record<"de" | "en", string>>> = {
+    de: {
+      j: { de: "3. Passt es, zeige ich Ihnen den Ablauf Schritt für Schritt bis zur Unterschrift bei der Bank und was es kostet.", en: "3. If it fits, I show you the process step by step through to the signature at the bank, and what it costs." },
+      gp: { de: "3. Passt es, sehen Sie den Ablauf Schritt für Schritt bis zur Unterschrift bei der Bank und was es kostet.", en: "3. If it fits, you see the process step by step through to the signature at the bank, and what it costs." },
+    },
+    ch: {
+      j: { de: "3. Passt es, zeige ich Ihnen den Ablauf Schritt für Schritt und was es kostet.", en: "3. If it fits, I show you the process step by step, and what it costs." },
+      gp: { de: "3. Passt es, sehen Sie den Ablauf Schritt für Schritt und was es kostet.", en: "3. If it fits, you see the process step by step, and what it costs." },
+    },
+    at: {
+      j: { de: "3. Passt es, zeige ich Ihnen Schritt für Schritt, wie wir Ihre US-Gesellschaft gründen.", en: "3. If it fits, I show you step by step how we form your US company." },
+      gp: { de: "3. Passt es, sehen Sie Schritt für Schritt, wie wir Ihre US-Gesellschaft gründen.", en: "3. If it fits, you see step by step how we form your US company." },
+    },
+  };
+  let nN = 0;
+  for (const sprache of ["de", "en"] as const) for (const stufe of [1, 2, 3] as const) for (const kalenderLeer of [false, true]) for (const angaben of ["antworten", null] as const)
+  for (const anrufVersuch of [null, { am: new Date("2026-11-05T13:00:00Z"), kollege: "Paul Beispiel", weiblich: false }]) for (const extra of [{}, { whatsapp: WA[sprache] }] as Record<string, unknown>[])
+  for (const land of LAENDER) for (const gp of [null, GP]) {
+    nN++;
+    const basis: Record<string, any> = { sprache, kalenderLeer, angaben, anrufVersuch, ...extra, land, ...(gp ? { gespraechsperson: gp } : {}) };
+    const fall = `N${stufe} ${sprache} leer=${kalenderLeer} ${angaben} versuch=${!!anrufVersuch} ${Object.keys(extra).join("+") || "–"} ${land ?? "unbekannt"} ${gp ? "Gesprächsperson" : "Justin"}`;
+    const m = N(stufe, basis);
+    const kt = ohneLinks(klar(m));
+    const funde = await LP.leadMailPruefen(m, { maraNummer: nr });
+    pruefe(funde.length === 0, "N jedes Land: die Wand bleibt still", `${fall}: ${funde.join("; ")}`);
+    if (land === "DE" || stufe !== 2) pruefe(JSON.stringify(m) === JSON.stringify(N(stufe, ohneFeld(basis, "land"))), "N1/N3 in jedem Land und N2 in Deutschland: byte-gleich wie ohne `land`", fall);
+    if (!gp) for (const g of UNBRAUCHBAR) pruefe(JSON.stringify(N(stufe, { ...basis, gespraechsperson: g })) === JSON.stringify(m), "N jedes Land: ohne brauchbare Gesprächsperson byte-gleich (E-554)", `${fall} „${String(g)}“`);
+    if (stufe !== 2) continue;
+    const fassung = fassungVon(land);
+    const z3 = ((m.bloecke.find((b: any) => b.art === "zeilen") as any)?.zeilen ?? [])[2];
+    pruefe(z3 === Z3[fassung][gp ? "gp" : "j"][sprache], "N2 Zeile 3 je Land (Deutschland wie bisher · Schweiz/anderes Land ohne Bank-Wort · Österreich/unbekannt „wie wir Ihre US-Gesellschaft gründen“)", `${fall}: ${z3}`);
+    if (fassung === "at") pruefe(!AT_WAND[sprache].test(kt) && !K3.test(kt), "N2 Österreich/unbekannt: kein Konto, Kapital, Bank, Preis-Wort", `${fall}: ${(AT_WAND[sprache].exec(kt) ?? K3.exec(kt) ?? [""])[0]}`);
+    if (fassung === "ch") pruefe(!CH_WAND[sprache].test(kt), "N2 Schweiz/anderes Land: kein Konto- oder Kartenwort, keine Bank", `${fall}: ${(CH_WAND[sprache].exec(kt) ?? [""])[0]}`);
+  }
+  sammelAus(nN);
+  ok(nW >= 1000 && nN >= 900, `Länder-Fassungen geprüft: ${nW} W, ${nN} N`);
+
+  // Deutschland byte-gleich wie in Runde 1 (cafa551a): ein Schnappschuss-Hash über 560 deutsche Fassungen, die Runde 2 nicht berührt
+  // (Start 1/2 beider Formulare, Website ohne Paketwunsch, vier Arten „wer ruft an“, Justin und Gesprächsperson, N1–N3). Der Wert ist
+  // mit dem Modul aus Runde 1 gerechnet. Ändert jemand den deutschen Wortlaut, wird diese Prüfung rot — dann bewusst nachziehen.
+  const SCHNAPPSCHUSS_DE_RUNDE1 = "f954dd9b6f72f42fa58c2fa007cc296386649828bbd745e170fe5987d856f781";
+  const deSchnappschuss = (mitLand: boolean): { hash: string; n: number } => {
+    const SETS12: string[][] = [
+      ...reihe("vorhaben", 1, 4).flatMap((v) => reihe("wann_starten", 1, 2).map((st) => [v, "kapitalrahmen_ziel_2", st])),
+      ...reihe("wofuer", 1, 5).flatMap((w) => reihe("wann_gruenden", 1, 2).map((g) => [w, g, "rolle_1"])),
+    ];
+    const RUFE = [{ kollege: "Daniel Beispiel", weiblich: false, art: "heute" }, { kollege: null, art: "persoenlich" }, { kollege: "Paul Beispiel", art: "versucht" },
+      { kollege: "Daniela Beispiel", weiblich: true, art: "ab", abTag: new Date("2026-11-09T09:00:00Z") }];
+    const EX: Record<string, unknown>[] = [{}, { mitNachricht: true }, { wunschzeit: "vormittags" }, { bestandskunde: true }, { empfehler: { name: "Eva Muster", nachname: "Muster", anrede: "Frau" } },
+      { link: { ...LINK, vorausgefuellt: false } }, { eingangAm: new Date(JETZT.getTime() - 30 * 3_600_000) }, { kalenderLeer: true }];
+    const land = mitLand ? { land: "DE" } : {};
+    const teile: string[] = [];
+    for (const sprache of ["de", "en"] as const) for (const gp of [null, GP]) for (const ruf of RUFE) {
+      const basis = { sprache, name: "Max Mustermann", mitNachricht: false, paketName: null, oesterreich: false, bestandskunde: false, link: LINK,
+        eingangAm: new Date(JETZT.getTime() - 12 * 60_000), jetzt: JETZT, ruf, ...(gp ? { gespraechsperson: gp } : {}), ...land };
+      for (const codes of SETS12) teile.push(JSON.stringify(T.willkommenText({ ...basis, kanal: "meta", antworten: codes.map(A) } as any)));
+      for (const x of EX) teile.push(JSON.stringify(T.willkommenText({ ...basis, kanal: "website", antworten: [], ...x } as any)));
+    }
+    for (const sprache of ["de", "en"] as const) for (const stufe of [1, 2, 3] as const) for (const kalenderLeer of [false, true]) for (const angaben of ["antworten", "nachricht", null])
+    for (const anrufVersuch of [null, { am: new Date("2026-11-05T13:00:00Z"), kollege: "Paul Beispiel", weiblich: false }]) for (const gp of [null, GP]) {
+      teile.push(JSON.stringify(T.nachfassText(stufe, { sprache, name: "Max Mustermann", link: LINK, willkommenAm: new Date("2026-11-05T09:30:00Z"), jetzt: new Date("2026-11-06T09:30:00Z"),
+        anrufVersuch, angaben, firma: "Muster Logistik GmbH", kalenderLeer, ...(gp ? { gespraechsperson: gp } : {}), ...land } as any)));
+    }
+    return { hash: createHash("sha256").update(teile.join("\n")).digest("hex"), n: teile.length };
+  };
+  for (const mitLand of [false, true]) {
+    const sn = deSchnappschuss(mitLand);
+    ok(sn.n === 560 && sn.hash === SCHNAPPSCHUSS_DE_RUNDE1, `Deutschland ${mitLand ? "mit land „DE“" : "ohne land"}: ${sn.n} Fassungen byte-gleich wie in Runde 1 (Hash ${sn.hash.slice(0, 12)}…)`);
+  }
+
+  // Quelltext: der Server reicht das Land durch; das Info-Mail-Urteil trägt es (Vertrag mit der Info-Mail-Route, Fund T7).
+  const post = lies("server/lib/fiaon-global-lead-post.ts");
+  const ohneKommentar = (t: string) => t.split("\n").filter((z) => !/^\s*(?:\/\/|\*|\/\*\*)/.test(z)).join("\n");
+  const wf = ohneKommentar(post.split("export async function willkommenFuer(")[1]?.split("\n}\n")[0] ?? "");
+  const nf = ohneKommentar(post.split("export function nachfassFuer(")[1]?.split("\n}\n")[0] ?? "");
+  ok(/land: leadLand\(lage\.land\),/.test(wf) && /land: leadLand\(lage\.land\),/.test(nf), "Server: W und N bekommen das Land der Lead-Lage (leadLand(lage.land))");
+  ok(/const land = landSpalte \?\? tel\.land \?\? /.test(post), "Lead-Lage: das Land wie bisher — Spalte der Anfrage → Vorwahl → Mail-Endung (dieselbe Quelle wie die Feiertage)");
+  const urteil = ohneKommentar(post.split("export async function infoMailUrteil(")[1]?.split("\n}\n")[0] ?? "");
+  const rueck = urteil.split("\n").filter((z) => /return \{/.test(z));
+  ok(rueck.length >= 8 && rueck.every((z) => /\bland\b/.test(z)), `infoMailUrteil: jede Antwort trägt „land“ (${rueck.length} Stellen)`);
+  ok(/const land = leadLand\(lage\.land\);/.test(urteil) && /\n  land: SatzLand \| null;\n\}/.test(post), "infoMailUrteil: das Land aus derselben Lead-Lage, Typ DE/AT/CH/ANDERES/null");
+  const texte = lies("shared/fiaon-global-lead-texte.ts");
+  const wt = ohneKommentar(texte.split("export function willkommenText(")[1]?.split("\n}\n")[0] ?? "");
+  ok(wt.length > 1000 && !/e\.paketName/.test(wt), "W: der Paketwunsch wird nicht mehr gelesen (kein alter Paketname im Text)");
+  ok(/WEITERE_SAETZE\["POSITIONIERUNG-AT"\]/.test(wt) && /WEITERE_SAETZE\["KONTO-CH"\]/.test(wt) && !texte.includes(POS_AT.de) && !texte.includes(KONTO_CH.de) && !texte.includes(POS_AT.en),
+    "W: POSITIONIERUNG-AT und KONTO-CH per Import — nie getippt (Bauplan Regel 1)");
 }
 
 // ═══════════════════════════════════════════════════════════════════════════
@@ -1305,11 +1533,14 @@ if (LOKAL_DB) {
   const [an12] = (await sql`SELECT COALESCE(status, 'neu') AS status FROM fiaon_anfragen WHERE id = ${A12}`) as any[];
   ok(an12?.status !== "privat" && (await firmaVon(mail(12))) > 0, "Bestandskunde MIT Global-Interesse → bleibt Global-Lead (Firmen-Cockpit)");
   gleich((await LP.willkommenSenden(A12, { jetzt: spaeter(11) })).ergebnis, "gesendet", "W an den Bestandskunden");
-  ok(anAdresse(mail(12))[0]?.text.includes("Schön, dass Sie sich auch für FIAON Global interessieren") && anAdresse(mail(12))[0]?.text.includes("Sie interessieren sich für Global Struktur."), "eigene Fassung „Bestandskunde“, Paket nur mit Namen");
+  // E-556 Runde 2 (08.12.2026): vorher „Sie interessieren sich für Global Struktur.“ (alter Paketname) → nachher der neutrale Satz.
+  ok(anAdresse(mail(12))[0]?.text.includes("Schön, dass Sie sich auch für FIAON Global interessieren") && anAdresse(mail(12))[0]?.text.includes("Sie möchten wissen, wie FIAON Global für Sie funktioniert.")
+    && !anAdresse(mail(12))[0]?.text.includes("Global Struktur"), "eigene Fassung „Bestandskunde“ — kein alter Paketname mehr (der neutrale Satz)");
 
   abschnitt("B10 Info-Mail nach dem Anruf: nie bei Termin, N1 übernimmt „nicht erreicht“, nach „erreicht“ kein Tagesdeckel");
   const u0 = await LP.infoMailUrteil({ email: `kalt-${LAUF}@${DOM}`, telefon: null }, null);
   ok(!u0.lead && !u0.sperre && u0.art === "neutral", "Kaltakquise ohne Anruf: wie bisher, neutraler Einstieg");
+  gleich(u0.land, null, "Kaltakquise ohne Anfrage: kein Land aus einer Lead-Lage (E-556 Runde 2)");
   const u5 = await LP.infoMailUrteil({ email: mail(5), telefon: null }, "erreicht_interesse");
   ok(u5.lead && /Gespräch \(Termin\)/.test(String(u5.sperre)), "Lead mit Termin: keine Info-Mail (die Bestätigung hat er)");
   const u10 = await LP.infoMailUrteil({ email: mail(10), telefon: null }, "erreicht_interesse");
@@ -1318,6 +1549,7 @@ if (LOKAL_DB) {
   ok(u12.lead && /Nachfass-Mail übernimmt/.test(String(u12.sperre)), "„nicht erreicht“ bei laufendem Nachfass: N1 übernimmt — keine zweite Mail");
   const u12b = await LP.infoMailUrteil({ email: mail(12), telefon: null }, "erreicht_interesse");
   ok(u12b.lead && !u12b.sperre && u12b.art === "erreicht" && /^https:\/\/fiaon\.com\/g\/[A-Za-z0-9]{10}$/.test(String(u12b.link)), "nach „erreicht“: erlaubt (er hat darum gebeten — kein Tagesdeckel), mit seinem Link");
+  gleich(u12b.land, "DE", "Info-Mail-Urteil: das Land der Anfrage aus der Lead-Lage (E-556 Runde 2, für die Info-Mail-Route)");
   const u12c = await LP.infoMailUrteil({ email: mail(12), telefon: null }, null);
   ok(u12c.lead && /Mail-Budget/.test(String(u12c.sperre)), "ohne Anruf am Tag des Willkommens: Tagesdeckel");
   await LP.infoMailVermerken(A12, mail(12), "FIAON Global — die Unterlagen zu unserem Gespräch");

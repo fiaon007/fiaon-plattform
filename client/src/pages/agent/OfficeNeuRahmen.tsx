@@ -15,7 +15,7 @@
 // ═══════════════════════════════════════════════════════════════════════════
 import { createContext, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { Link, useLocation } from "wouter";
-import { Search, Menu, X, LogOut, Compass } from "lucide-react";
+import { Search, Menu, X, LogOut, Compass, PanelLeftClose, PanelLeftOpen } from "lucide-react";
 import type { Raum } from "./OfficeShell";
 import { START_TEXT } from "@shared/fiaon-global-start";
 import { standbildMerken, standbildAus } from "./OfficeStandbild";
@@ -142,9 +142,12 @@ export function NeuRahmen(p: NeuRahmenProps) {
   // Rundgang-Knopf und andere Teile werden außerhalb des Rahmens gezeichnet (Portal) — die Klasse am body gibt ihnen den Stil.
   useEffect(() => { document.body.classList.add("on-koerper"); return () => document.body.classList.remove("on-koerper"); }, []);
   // E-567: Standbild von Leiste + Handy-Kopf für den Raumwechsel (OfficeStandbild.tsx) — nach jedem Zeichnen frisch.
+  // E-567: Leiste einklappen (wie im alten Rahmen, derselbe Merker) — dann nur Zeichen, Namen als Tooltip.
+  const [eng, setEng] = useState(() => { try { return localStorage.getItem("fiaon_office_leiste") === "zu"; } catch { return false; } });
+  useEffect(() => { try { localStorage.setItem("fiaon_office_leiste", eng ? "zu" : "auf"); } catch { /* egal */ } }, [eng]);
   const leisteRef = useRef<HTMLElement>(null);
   const kopfRef = useRef<HTMLElement>(null);
-  useLayoutEffect(() => { standbildMerken(standbildAus(leisteRef.current, kopfRef.current)); });
+  useLayoutEffect(() => { standbildMerken(standbildAus(leisteRef.current, kopfRef.current, eng)); });
   // ⌘K / Strg+K öffnet die Suche, überall im neuen Office.
   useEffect(() => {
     const taste = (e: KeyboardEvent) => {
@@ -230,19 +233,25 @@ export function NeuRahmen(p: NeuRahmenProps) {
 
   return (
     <MeldungCtx.Provider value={melden}>
-      <div className="on" data-fiaon="office-neu">
+      <div className={`on${eng ? " eng" : ""}`} data-fiaon="office-neu">
         <aside className="on-leiste" aria-label="Räume" ref={leisteRef}>
-          <Link href="/agent/start" className="on-marke" aria-label="FIAON Office – Startseite"><b>FIAON</b><span>OFFICE</span></Link>
+          <div className="on-leiste-kopf">
+            <Link href="/agent/start" className="on-marke" aria-label="FIAON Office – Startseite"><b>FIAON</b><span>OFFICE</span></Link>
+            <button type="button" className="on-klapp" onClick={() => setEng(!eng)} aria-expanded={!eng}
+                    aria-label={eng ? "Leiste ausklappen" : "Leiste einklappen"} title={eng ? "Leiste ausklappen" : "Leiste einklappen"}>
+              {eng ? <PanelLeftOpen size={16} strokeWidth={1.75} aria-hidden="true" /> : <PanelLeftClose size={16} strokeWidth={1.75} aria-hidden="true" />}
+            </button>
+          </div>
           <button type="button" className="on-suche-knopf" onClick={() => setSuche(true)} aria-label="Suchen (⌘K)"><Search size={15} aria-hidden="true" />Suchen<kbd>⌘K</kbd></button>
           <nav className="on-leiste-liste" aria-label="Räume">{liste}</nav>
           <div className="on-fuss">
             {ich}
-            <div style={{ display: "flex", flexDirection: "column", gap: 6, padding: "0 4px" }}>
+            <div className="on-fuss-ansicht" style={{ display: "flex", flexDirection: "column", gap: 6, padding: "0 4px" }}>
               <span className="on-gruppe-titel" style={{ padding: "4px 2px 0" }}>{START_TEXT.schalterTitel}</span>
               {ansichtSchalter}
               {p.ansicht.fehler && <small style={{ color: "#c03a3f", fontSize: 12 }} role="alert">{START_TEXT.wechselFehler}</small>}
             </div>
-            <div className="on-fuss-zeile"><button type="button" className="on-leise-knopf klein" onClick={einfuehrung}><Compass size={15} aria-hidden="true" />Einführung</button></div>
+            <div className="on-fuss-zeile"><button type="button" className="on-leise-knopf klein" onClick={einfuehrung} title="Einführung" aria-label="Einführung"><Compass size={15} aria-hidden="true" /><span>Einführung</span></button></div>
           </div>
         </aside>
 

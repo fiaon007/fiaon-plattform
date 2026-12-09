@@ -24,9 +24,9 @@ export function hatStandbild(pfad: string): boolean {
 }
 
 /** Baut das Standbild aus den echten Teilen des Rahmens (ohne Inhalt, ohne geöffnete Fenster). */
-export function standbildAus(leiste: HTMLElement | null, kopf: HTMLElement | null): string | null {
+export function standbildAus(leiste: HTMLElement | null, kopf: HTMLElement | null, eng = false): string | null {
   if (!leiste) return null;
-  return `<div class="on on-standbild" data-fiaon="office-standbild">${leiste.outerHTML}<div style="min-width:0">${kopf ? kopf.outerHTML : ""}`
+  return `<div class="on on-standbild${eng ? " eng" : ""}" data-fiaon="office-standbild">${leiste.outerHTML}<div style="min-width:0">${kopf ? kopf.outerHTML : ""}`
     + `<main class="on-inhalt"><div class="on-seite" aria-hidden="true">`
     + `<div class="on-skelett" style="height:22px;width:180px;border-radius:8px"></div>`
     + `<div class="on-skelett" style="height:46px;width:min(520px,80%);border-radius:12px"></div>`

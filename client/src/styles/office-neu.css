@@ -40,6 +40,38 @@
 .on-leiste>*{flex:0 0 auto}
 .on-leiste>.on-leiste-liste{flex:1 1 auto;min-height:0;overflow-y:auto;scrollbar-width:none;display:flex;flex-direction:column;gap:2px;margin:0 -4px;padding:0 4px}
 .on-leiste-liste::-webkit-scrollbar{display:none}
+/* E-567: Kopf der Leiste mit Knopf „Leiste einklappen“; eingeklappt (.on.eng) nur Zeichen, Namen als Tooltip */
+.on{transition:grid-template-columns .34s var(--on-kurve)}
+.on-leiste-kopf{display:flex;align-items:flex-start;justify-content:space-between;gap:6px}
+.on-leiste-kopf .on-marke{flex:1;min-width:0}
+.on-klapp{width:30px;height:30px;flex:0 0 30px;margin:-2px 4px 10px 0;border-radius:9px;border:0;background:transparent;color:#8e8e93;display:grid;place-items:center;cursor:pointer;transition:background .2s,color .2s}
+.on-klapp:hover{background:rgba(0,0,0,.05);color:var(--on-tinte)}
+.on-klapp:focus-visible{outline:2px solid var(--on-tinte);outline-offset:2px}
+.on.eng{grid-template-columns:76px minmax(0,1fr)}
+.on.eng .on-leiste{padding-left:10px;padding-right:10px}
+.on.eng .on-leiste-kopf{flex-direction:column;align-items:center;gap:2px}
+.on.eng .on-marke{flex:0 0 auto;padding:2px 0 6px;justify-content:center}
+.on.eng .on-marke span{display:none}
+.on.eng .on-marke b{font-size:0;letter-spacing:0}
+.on.eng .on-marke b::before{content:"F";font:500 18px/1 var(--on-schrift);letter-spacing:0}
+.on.eng .on-klapp{margin:0 0 8px}
+.on.eng .on-suche-knopf{justify-content:center;gap:0;padding:0;margin:0 0 8px;font-size:0}
+.on.eng .on-suche-knopf kbd{display:none}
+.on.eng .on-gruppe-titel{font-size:0;line-height:0;padding:0;margin:8px 10px 6px;border-top:1px solid var(--on-linie)}
+.on.eng .on-leiste-liste>div:first-child .on-gruppe-titel{display:none}
+.on.eng .on-punkt{justify-content:center;padding:9px 0;gap:0}
+.on.eng .on-punkt span{display:none}
+.on.eng .on-punkt em{position:absolute;top:2px;right:4px;min-width:16px;height:16px;padding:0 4px;font-size:9.5px}
+.on.eng .on-zu>summary{justify-content:center;padding:10px 0;font-size:0}
+.on.eng .on-zu>summary i{font-size:15px}
+.on.eng .on-zu-satz{display:none}
+.on.eng .on-fuss{align-items:center;padding:12px 0 2px}
+.on.eng .on-ich{flex-direction:column;padding:0;gap:6px}
+.on.eng .on-ich>div{display:none}
+.on.eng .on-fuss-ansicht{display:none !important}
+.on.eng .on-fuss-zeile{padding:0}
+.on.eng .on-fuss-zeile .on-leise-knopf{gap:0;padding:0;width:40px;min-width:40px;justify-content:center}
+.on.eng .on-fuss-zeile .on-leise-knopf span{display:none}
 .on-marke{display:flex;align-items:center;gap:10px;padding:2px 10px 12px;color:var(--on-tinte);text-decoration:none}
 .on-marke b{font:500 18px/1 var(--on-schrift);letter-spacing:.16em}
 .on-marke span{padding:4px 8px;border-radius:999px;border:1px solid rgba(0,0,0,0.15);color:var(--on-blau);font:500 9.5px/1 var(--on-schrift);letter-spacing:.16em}
@@ -214,6 +246,8 @@ textarea.on-eingabe{min-height:92px;resize:vertical}
 /* ── TELEFON ── */
 @media (max-width:899px){
   .on-segment button,.on-wahl button{min-height:44px}
+  .on.eng{grid-template-columns:minmax(0,1fr)}
+  .on-klapp{display:none}
   .on{grid-template-columns:minmax(0,1fr);gap:0;padding:0 0 calc(32px + env(safe-area-inset-bottom))}
   .on-leiste{display:none}
   .on-kopf{display:flex;align-items:center;gap:10px;padding:14px 14px 6px}

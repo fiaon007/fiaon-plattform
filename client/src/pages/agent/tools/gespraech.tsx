@@ -99,7 +99,9 @@ function GespraechInnen() {
             <b>Zu den Wörtern:</b> „Kreditkarte“ und „Kredit“ darfst du sagen — sie stehen so im
             Leitfaden und auf unserer Website. Gesperrt sind <b>beraten · Beratung · Garantie ·
             garantiert</b> sowie die Wendung <b>„Kredit ohne SCHUFA“</b>. Der Unterschied ist nicht
-            das Wort, sondern das Versprechen: Über Karte und Kredit entscheidet die Bank.
+            das Wort, sondern das Versprechen: nie eine Karte, ein Limit oder einen Kredit zusagen — sag,
+            was FIAON tut: „Wir bereiten alles so vor, dass Ihr Antrag so stark wie möglich ankommt.“
+            {/* 09.12.2026 (E-472): vorher „Über Karte und Kredit entscheidet die Bank.“ — im Verkauf kein Satz über die Bank (E-468). */}
           </p>
         </div>
         <Link href="/agent/tools" className="to-zurueck"><ArrowLeft size={15} strokeWidth={1.75} /> Alle Tools</Link>

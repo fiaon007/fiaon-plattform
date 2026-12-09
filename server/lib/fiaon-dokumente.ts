@@ -179,8 +179,12 @@ export interface DokumentLageVoll {
   } | null;
 }
 
-/** Der Auskunft-Stand für die Akte — darf die Dokumentansicht nie aufhalten. */
-async function auskunftFuerAkte(personId: number | null, lauf: Lauf): Promise<DokumentLageVoll["auskunft"]> {
+/**
+ * Der Auskunft-Stand für die Akte — darf die Dokumentansicht nie aufhalten.
+ * 09.12.2026 (E-472): exportiert — das Startgespräch-Cockpit liest denselben Stand (GET /agent/onboarding/person/:id/lage),
+ * damit die Agenda „Im Paket enthalten“ genau dann sagt, wenn die Akte es sagt (shared/fiaon-onboarding-agenda.ts, agendaFuer).
+ */
+export async function auskunftFuerAkte(personId: number | null, lauf: Lauf): Promise<DokumentLageVoll["auskunft"]> {
   if (personId == null) return null;
   try {
     const { auskunftStand, standZumZeigen } = await import("./fiaon-auskunft");

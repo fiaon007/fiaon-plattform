@@ -9,8 +9,8 @@
 // stehen sie jetzt hier; die Gesprächs-Seite und die Pipeline lesen sie von
 // hier (Re-Export in gespraech.tsx, damit bestehende Importe halten).
 //
-// Diese Datei ist bewusst REIN (keine Abhängigkeiten außer der Agenda des
-// Startgesprächs, die selbst rein ist — siehe unten).
+// Diese Datei ist bewusst REIN (keine Server-Abhängigkeiten: nur die Agenda des
+// Startgesprächs und reine Daten — Paketkatalog, Pakete des Antrags, Firma; siehe unten).
 //
 // Regeln in den Texten (Justin, 23.08.2026, Plan §13; 19.09.2026): jede
 // Zahlung – die erste wie jede Rate – direkt per Überweisung; Karte und Konto
@@ -47,6 +47,10 @@
 // entgegnet. Sie bleiben deshalb hier von Hand gepflegt.
 // ═══════════════════════════════════════════════════════════════════════════
 import { AGENDA } from "./fiaon-onboarding-agenda";
+// 09.12.2026 (E-472): Preise, Wunschlimits und Firmendaten für die Sätze der Team-Leitfäden — reine Daten wie die Agenda.
+import { PAKETE } from "./fiaon-pakete";
+import { ANTRAG_NEU_PAKETE } from "./fiaon-antrag-neu";
+import { FIAON_FIRMA } from "./fiaon-firma";
 
 // E-283 (05.10.2026): „limit" — das Limit-Gespräch (Pro/Ultra/High-End, alle drei
 // Monate). Vorher fiel ein solcher Termin auf den Startgespräch-Leitfaden.
@@ -75,88 +79,113 @@ export const STARTGESPRAECH_SCHRITTE: Schritt[] = AGENDA.map((a) => ({
 export const STARTGESPRAECH_KURZ =
   `Bezahlter Kunde – dieselbe Agenda wie im Cockpit, ${AGENDA.length} Schritte`;
 
+// ── DIE SÄTZE AUS DEN TEAM-LEITFÄDEN (09.12.2026, E-472, Fassung 3.1) — eine Stelle für A, B, C, Erstanruf ──
+// Preise und Wunschlimits aus dem Katalog, die Firma aus shared/fiaon-firma.ts (alles reine Daten, keine Server-Abhängigkeit).
+const preisText = (key: string) => ((PAKETE.find((x) => x.key === key)?.preisCents ?? 0) / 100).toFixed(2).replace(".", ",") + " €";
+const startLimit = `${ANTRAG_NEU_PAKETE.find((x) => x.key === "start")?.limits[2] ?? 500} €`;
+const PERSON_TEXT = "Name bestätigen lassen – erst nach seinem Ja geht es um die Sache (hat er schon bezahlt: in der Akte „PIN prüfen“). Dann der Aufnahme-Satz und still sein; bei Nein „Ohne Aufzeichnung fortsetzen“ und normal weiter.";
+const PERSON_SATZ = "Guten Tag, hier ist … von FIAON. Spreche ich mit Herrn …? – Kurz vorab: Dieses Gespräch wird zur Qualitätssicherung aufgezeichnet – sind Sie damit einverstanden?";
+const WEG_TEXT = "Bonitätsauswertung, jeder Eintrag erklärt (Löschanträge und Widersprüche ab FIAON Pro), danach der fertige Link unserer Partnerbank – den dritten Satz nur bei Kunden in Deutschland. Fragt er nach: „Wir bereiten alles so vor, dass Ihr Antrag so stark wie möglich ankommt.“";
+const WEG_SATZ = "So gehen wir es an: Aus Ihrem Ausweis und Ihren Kontoauszügen entwickeln wir Ihre FIAON-Bonitätsauswertung – Ihre Bonität so, wie eine Bank sie sieht, mit Ampel und Plan. Dann erklären wir Ihnen jeden Eintrag Ihrer Auskunft und gehen an, was falsch oder abgelaufen ist. Und danach bekommen Sie den fertigen Link unserer Partnerbank für Ihr Konto und Ihre Visa-Kreditkarte. Wir begleiten Sie den ganzen Weg.";
+const PAKET_TEXT = "Paketfinder nutzen. Das Paket folgt seinem Wunsch, nicht dem Druck; ein Betrag steht immer mit „Wunschlimit“; das Limit-Gespräch gibt es ab FIAON Pro. Jedes Paket ist ein Jahresvertrag: zwölf Monatsraten. Österreich und Schweiz: das Paket nach der Leistung, ohne Limit.";
+const PAKET_SATZ = "Mit Ihrem Wunschlimit von … starten Sie im Paket …: … € im Monat, zwölf Monatsraten. Alle drei Monate buchen Sie ein Limit-Gespräch mit Ihrer festen Ansprechpartnerin – gemeinsam steuern Sie das höchstmögliche Limit an.";
+const VERABREDUNG_SATZ = "Dann sprechen wir uns am … um … Uhr. Alles Wichtige steht in Ihrer Mail – und wenn etwas hakt, erreichen Sie mich direkt.";
+const KARTE_WANN = "Nach Ihrer ersten Rate laden Sie Ausweis und Kontoauszüge hoch, daraus entsteht Ihre Bonitätsauswertung – und danach bekommen Sie direkt den fertigen Link unserer Partnerbank für Ihren Kartenantrag. Sobald Ihr Kartenantrag bestätigt ist, ist die Karte in der Regel in zwei bis fünf Werktagen bei Ihnen, und meist können Sie sie vorher schon mit Apple Pay nutzen.";
+const KARTE_SICHER = "Was Sie bei uns fest in der Hand haben, ist unsere Arbeit: Wir holen das Beste aus Ihrer Lage heraus und bereiten Ihren Antrag so vor, dass er so stark wie möglich bei unserer Partnerbank ankommt. Und wir bleiben mit Ihnen dran.";
+const SERIOES = `Gut, dass Sie fragen. FIAON ist die FIAON LTD, eingetragen in London unter der Nummer ${FIAON_FIRMA.companyNo}. Ihren Vertrag lesen Sie vor der Unterschrift komplett am Bildschirm, jede Rate überweisen Sie selbst, und jeden Schritt sehen Sie in Ihrem Kundenbereich.`;
+const ZU_TEUER = `Verstehe ich. Dann starten wir mit FIAON Start: ${preisText("start")} im Monat, mit Ihrem Wunschlimit von ${startLimit}. Wenn Sie später mehr möchten, sprechen wir über das nächste Paket.`;
+const KEIN_GELD_VERKAUF = "Danke, dass Sie das offen sagen – ich will Sie nicht drängen. Welcher Tag passt Ihnen besser? Dann melde ich mich an dem Tag kurz bei Ihnen.";
+const KEIN_GELD_KUNDE = "Danke, dass Sie das offen sagen. Ich nehme das auf, und wir melden uns dazu bei Ihnen.";
+
 export const ARTEN: { key: Art; label: string; kurz: string; schritte: Schritt[]; einwaende: Einwand[] }[] = [
   // ── Justins Leitfäden je Stufe (23.08.2026, Plan §13) – jede Zahlung direkt per Überweisung (seit 19.09.2026 auch jede Rate) ──
+  // ── 09.12.2026 (E-472): A, B, C, Reaktivierung und Erstanruf auf dem Stand der Team-Leitfäden „Verkaufsgespräch“ und
+  // „Startgespräch“ (Fassung 3.1) — Name bestätigen und Aufnahme-Satz zuerst, A = Zahlung gemeldet und zuordnen, C = Antrag
+  // aufs Handy (der Kunde unterschreibt selbst am Bildschirm), kein Satz über die Bank, das Wunschlimit ist unser Ziel, keine
+  // eigene Zusage zu Aufschub, Rabatt oder Raten, Konto und Karte nur für Kunden in Deutschland. Dieselbe Linie wie
+  // client/src/pages/agent/academy/leitfaeden.ts.
   {
-    key: "stufe_a", label: "Stufe A · bezahlt, kein Termin", kurz: "Kunde hat „bezahlt“ geklickt – willkommen heißen, Karte pitchen, Termin sofort vergeben",
+    key: "stufe_a", label: "Stufe A · Zahlung gemeldet", kurz: "Kunde hat „Ich habe überwiesen“ geklickt – danken, Zahlung zuordnen, Startgespräch sofort eintragen",
     schritte: [
-      { titel: "Willkommen als Kunde", text: "Name, FIAON, Akzeptanz bestätigen. Der Kunde ist schon drin – Ton: Glückwunsch, nicht Verkauf.", satz: "Hi, hier ist … von FIAON. Ich habe gesehen, Sie, Herr …, sind bei uns erfolgreich akzeptiert worden – ich heiße Sie herzlich willkommen als Kunde bei FIAON." },
-      { titel: "Karte und Ziel oben halten", text: "Stark Kreditkarten-pitchend: Was die Karte für ihn bedeutet, was als Nächstes passiert. Kunde emotional oben halten.", satz: "Damit sind Sie auf dem Weg zu Ihrer Karte – wir bereiten jetzt Konto und Karte vor, und Sie sehen jeden Schritt in Ihrem Bereich." },
-      { titel: "Der eigentliche Grund: Termin", text: "Sofort den nächsten freien Termin aus deiner Availability nennen und im Calendar eintragen – der Slot ist dann wirklich blockiert.", satz: "Ich würde mir gerne einen Termin mit Ihnen vereinbaren, damit ich Ihr Konto aktivieren kann – wann haben Sie Zeit? Ich hätte … um … Uhr frei." },
-      { titel: "Zahlung bestätigen lassen", text: "Erste Zahlung ist immer die Überweisung mit Referenz. Nicht nachbohren – nur bestätigen lassen und den Nutzen des Termins daran hängen.", satz: "Ich habe gesehen, Sie haben die Zahlung bereits eingeleitet, richtig? Ich frage nur, weil ich dann am … das Konto vollwertig aktivieren kann und Sie gleich loslegen können." },
-      { titel: "Ergebnis festhalten", text: "Termin gebucht, Zahlung eingeleitet ja/nein – in der Akte buchen.", satz: "Dann sehen wir uns am … um … Uhr – Sie bekommen die Bestätigung per E-Mail." },
+      { titel: "Person sicher und Aufnahme", text: PERSON_TEXT, satz: PERSON_SATZ },
+      { titel: "Danke sagen und zuordnen", text: "Die Zahlung ist gemeldet, aber noch nicht zugeordnet. Zwei Angaben aufnehmen – Tag und Bank der Überweisung, Verwendungszweck – und in die Notiz schreiben. Sein Antrag liegt fertig bei uns; mehr sagst du darüber nicht.", satz: "Danke für Ihre Überweisung! Bei uns ist sie noch nicht zugeordnet – mit zwei kurzen Angaben geht das ganz schnell: Wann und von welcher Bank haben Sie überwiesen, und mit welchem Verwendungszweck?" },
+      { titel: "Startgespräch eintragen", text: "Sofort den nächsten freien Termin aus deiner Availability nennen und im Calendar eintragen – die Zeit ist dann wirklich blockiert. Steht im Vermerk „KEIN sofortiger Beginn verlangt“: erst ab dem Datum im Vermerk.", satz: "Super, danke! Sobald wir Ihre Zahlung zugeordnet haben, schalten wir umgehend Ihren Account frei. Dann geht es los mit Ihrem Startgespräch – lassen Sie uns das gleich eintragen: Ich hätte … um … Uhr. Was passt Ihnen besser?" },
+      { titel: "Ergebnis festhalten", text: "Termin gebucht, Tag, Bank und Verwendungszweck der Überweisung in die Notiz – in der Akte buchen.", satz: VERABREDUNG_SATZ },
     ],
     einwaende: [
-      { frage: "„Ich habe noch nicht überwiesen.“", antwort: "Kein Problem – ich schicke Ihnen die Zahlungsdaten gleich noch einmal. Wenn die erste Rate vor unserem Termin eingeht, aktiviere ich am Termin sofort vollwertig." },
-      { frage: "„Wann bekomme ich die Karte?“", antwort: "Über Karte und Rahmen entscheidet die Bank – wir bereiten alles so vor, dass Ihre Unterlagen sauber sind. Den Stand sehen Sie jederzeit in Ihrem Bereich." },
-      { frage: "„Brauche ich den Termin wirklich?“", antwort: "Ja – im Termin aktiviere ich Ihr Konto vollwertig, prüfe Ihre Angaben und starte den ersten Schritt. Das dauert 15 Minuten und spart Ihnen Wochen." },
+      { frage: "„Ich habe noch nicht überwiesen.“", antwort: "Kein Problem – ich schicke Ihnen den Link zu Ihrer Zahlungsseite gleich aufs Handy; dort stehen Betrag, Verwendungszweck und ein QR-Code für Ihre Banking-App. Nach Ihrer Zahlung schalten wir umgehend Ihren Account frei." },
+      { frage: "„Wann bekomme ich die Karte?“ — nur Kunden in Deutschland", antwort: KARTE_WANN },
+      { frage: "„Brauche ich den Termin wirklich?“", antwort: "Ja – in diesen fünfzehn Minuten klären wir alles für Ihren Start: Wir gehen Ihren Fahrplan durch, schauen, welche Unterlagen noch fehlen, und Sie wissen danach genau, was als Nächstes passiert." },
     ],
   },
   {
-    key: "stufe_b", label: "Stufe B · Antrag, nicht bezahlt", kurz: "Antrag liegt vor, keine Zahlung – Bezug auf Karte und Konzept, Termin, Zahlungsdaten",
+    key: "stufe_b", label: "Stufe B · Antrag fertig, erste Rate offen", kurz: "Antrag liegt fertig vor, erste Rate offen – Wunsch, Weg in drei Sätzen, Zahlungsseite aufs Handy",
     schritte: [
-      { titel: "Anlass nennen", text: "Bezug auf den Antrag, Kreditkarte und das FIAON-Konzept. Kurz fragen, ob es passt.", satz: "Ich grüße Sie, Herr …, hier ist … von FIAON – bezüglich Ihres Antrags wegen einer Kreditkarte und zum FIAON-Konzept. Haben Sie einen Moment?" },
-      { titel: "Konzept in drei Sätzen", text: "Bonität aus Sicht einer Bank zeigen (Bonitätsauswertung), Einträge erklären, Schreiben versenden und verfolgen, Konto und Karte vorbereiten. Über die Karte entscheidet die Bank.", satz: "FIAON zeigt Ihnen mit der Bonitätsauswertung Ihre Bonität aus Sicht einer Bank, erklärt jeden Eintrag, versendet die Schreiben in Ihrem Namen und bereitet Konto und Karte vor." },
-      { titel: "Termin vereinbaren", text: "Nächsten freien Termin aus deiner Availability nennen und eintragen.", satz: "Ich würde gerne einen Termin mit Ihnen vereinbaren, in dem ich Ihr Konto aktiviere – wann passt es Ihnen, … um … Uhr?" },
-      { titel: "Rechnung ansprechen, Zahlungsdaten senden", text: "Erste Zahlung immer per Überweisung mit Referenz. Zahlungsdaten aus der Akte senden (E-Mail), Verwendungszweck vorlesen.", satz: "Ich schicke Ihnen jetzt die Zahlungsdaten. Wenn die erste Rate vor dem Termin eingeht, aktiviere ich Ihr Konto direkt im Gespräch." },
-      { titel: "Ergebnis festhalten", text: "Termin, zahlt am …, Rückruf – in der Akte buchen.", satz: "Dann bis … – die Bestätigung und die Zahlungsdaten sind gleich in Ihrem Postfach." },
+      { titel: "Person sicher und Aufnahme", text: PERSON_TEXT, satz: PERSON_SATZ },
+      { titel: "Der Wunsch", text: "Seine Worte notieren und später zurückgeben. Höchstens eine zweite Frage: „Wurde Ihnen schon einmal eine Karte abgelehnt?“ Österreich und Schweiz: „Was möchten Sie an Ihrer Lage verändern?“", satz: "Herzlich willkommen bei FIAON! Ihr Antrag für … liegt fertig bei uns – bis zum Start fehlt nur noch ein Schritt, und den wollte ich gern mit Ihnen gemeinsam machen. Vorher kurz: Wofür möchten Sie Ihre Karte am liebsten nutzen?" },
+      { titel: "Der Weg in drei Sätzen", text: WEG_TEXT, satz: WEG_SATZ },
+      { titel: "Paket und Wunschlimit bestätigen", text: PAKET_TEXT, satz: PAKET_SATZ },
+      { titel: "Zahlungsseite aufs Handy", text: "„Nachrichten“ › „Rechnung schicken“ oder in der Akte „Zahlungsdaten senden“. Bankdaten nie vorlesen – sie stehen auf seiner Zahlungsseite. Jede Rate per Überweisung mit dem Verwendungszweck. Österreich und Schweiz: „… und starten direkt mit Ihrer Bonitätsauswertung.“", satz: "Ich schicke Ihnen jetzt den Link zu Ihrer Zahlungsseite aufs Handy – dort stehen Betrag, Verwendungszweck und ein QR-Code für Ihre Banking-App. Nach Ihrer Zahlung mit Ihrem Verwendungszweck schalten wir umgehend Ihren Account frei. Passt es Ihnen gleich jetzt – oder lieber heute Abend?" },
+      { titel: "Ergebnis festhalten", text: "Tag der Zahlung, Rückruf mit Uhrzeit – in der Akte buchen. Notiz: sein Ziel in seinen Worten, Paket, Wunschlimit.", satz: VERABREDUNG_SATZ },
     ],
     einwaende: [
-      { frage: "„Was kostet das?“", antwort: "Das Paket … kostet … € im Monat, zwölf Raten – die erste per Überweisung, danach entscheiden Sie, ob Sie bleiben." },
-      { frage: "„Ich überlege noch.“", antwort: "Verstehe. Lassen Sie uns den Termin trotzdem festhalten – dann haben Sie bis dahin alles in Ihrem Bereich gesehen und entscheiden mit vollem Bild." },
-      { frage: "„Schicken Sie mir das per Mail.“", antwort: "Mache ich sofort – Zahlungsdaten und Übersicht. Und damit es nicht liegen bleibt: Passt Ihnen … um … Uhr für das Aktivierungsgespräch?" },
+      { frage: "„Was kostet das?“", antwort: "Das Paket … kostet … € im Monat – zwölf Monatsraten, jede überweisen Sie selbst mit Ihrem Verwendungszweck; danach ist der Vertrag monatlich kündbar." },
+      { frage: "„Ich überlege noch.“", antwort: "Absolut, das gehört gut überlegt. Ich schicke Ihnen alles aufs Handy, dann sehen Sie es sich in Ruhe an. Wann darf ich Sie morgen kurz anrufen – vormittags oder nachmittags?" },
+      { frage: "„Schicken Sie mir das per Mail.“", antwort: "Mache ich gleich. Damit Sie nicht suchen müssen: Darf ich Ihnen in zwei Sätzen sagen, worauf es ankommt?" },
+      { frage: "„Ich habe gerade kein Geld.“", antwort: KEIN_GELD_VERKAUF },
     ],
   },
   {
-    key: "stufe_c", label: "Stufe C · Facebook-Lead", kurz: "Nur registriert – Daten aufnehmen, Vertrag am Telefon, Zugänge senden, Termin",
+    key: "stufe_c", label: "Stufe C · Lead, noch kein Antrag", kurz: "Lead aus dem Formular – Wunsch, Weg, Paket und Wunschlimit, Antrag aufs Handy (er unterschreibt selbst)",
     schritte: [
-      { titel: "Anlass nennen", text: "Bezug auf die Registrierung. Kurz fragen, ob es passt. Aufnahme-Einwilligung einholen, bevor es um den Vertrag geht.", satz: "Hi, hier ist … von FIAON – ich rufe an, weil Sie sich bei uns für eine Kreditkarte registriert haben. Haben Sie einen Augenblick?" },
-      { titel: "Daten aufnehmen", text: "Name, Geburtsdatum, Adresse mit Hausnummer, E-Mail, Telefon, Ziel, Einträge bekannt? – Antrag für den Kunden ausfüllen.", satz: "Ich nehme kurz Ihre Daten auf, damit ich Ihren Antrag für Sie anlegen kann – Ihre vollständige Adresse bitte?" },
-      { titel: "Paket und Vertrag", text: "Paketfinder nutzen. Annahmesatz vorlesen, hörbare Bestätigung (Gespräch wird aufgezeichnet). Bestätigung in Textform folgt per E-Mail.", satz: "Für Ihre Lage passt das Paket … zu … € im Monat. Nehmen Sie das Paket so an? – Danke, ich habe Ihr Ja festgehalten; die Bestätigung kommt per E-Mail." },
-      { titel: "Zugänge senden", text: "Zugangsdaten-Mail auslösen (Akte), damit der Kunde sofort in seinen Bereich kommt.", satz: "Sie bekommen jetzt eine E-Mail mit Ihrem Zugang – damit sehen Sie alles, was wir gerade besprochen haben." },
-      { titel: "Termin und Rechnung", text: "Termin aus deiner Availability vergeben. Erste Zahlung immer per Überweisung mit Referenz.", satz: "Wenn Sie vor dem Termin bitte die Rechnung begleichen, dann kann ich Ihr Konto im Gespräch gleich aktivieren – passt Ihnen … um … Uhr?" },
-      { titel: "Ergebnis festhalten", text: "Vertrag angenommen, Zugänge gesendet, Termin, zahlt am … – alles in der Akte.", satz: "Dann bis … – Zugang und Zahlungsdaten sind in Ihrem Postfach." },
+      { titel: "Person sicher und Aufnahme", text: PERSON_TEXT, satz: PERSON_SATZ },
+      { titel: "Der Wunsch", text: "Seine Worte notieren. Höchstens eine zweite Frage: „Wurde Ihnen schon einmal eine Karte abgelehnt?“ Österreich und Schweiz: „Sie hatten sich bei uns gemeldet – was möchten Sie an Ihrer Lage verändern?“", satz: "Sie hatten sich bei uns gemeldet, weil Sie eine Kreditkarte möchten. Wofür möchten Sie sie am liebsten nutzen?" },
+      { titel: "Der Weg in drei Sätzen", text: WEG_TEXT, satz: WEG_SATZ },
+      { titel: "Paket und Wunschlimit", text: PAKET_TEXT, satz: PAKET_SATZ },
+      { titel: "Antrag aufs Handy", text: "Telefonkartei › „Nachrichten“ › „Antrag schicken“. Den Vertrag liest und unterschreibt er selbst am Bildschirm – du schließt am Telefon nie etwas für ihn ab. Danach weiter wie bei Stufe B (Zahlungsseite aufs Handy).", satz: "Dann machen wir das am besten gleich zusammen: Ich schicke Ihnen jetzt Ihren persönlichen Antrag aufs Handy. Das dauert rund fünf Minuten, und ich bleibe so lange dran." },
+      { titel: "Ergebnis festhalten", text: "Antrag geschickt, Paket, Wunschlimit, Tag der Zahlung – in der Akte.", satz: VERABREDUNG_SATZ },
     ],
     einwaende: [
-      { frage: "„Ich wollte nur mal schauen.“", antwort: "Genau dafür ist das Gespräch da: In zwei Minuten wissen Sie, ob FIAON für Sie passt. Was wäre Ihnen am wichtigsten – Karte, Kredit oder erst mal Klarheit über Ihre Einträge?" },
-      { frage: "„Das klingt nach Abzocke.“", antwort: "Verstehe ich – deshalb läuft alles transparent in Ihrem Bereich: Sie sehen jeden Schritt, jede Rate, jedes Schreiben. Jede Rate überweisen Sie selbst, niemand bucht etwas ab." },
-      { frage: "„Ich habe kein Geld dafür.“", antwort: "Dann schauen wir auf den Einstieg mit FIAON Start – die Auskunft erklärt und die Schreiben zum Selbstversand. Und wir legen die erste Rate auf ein Datum, das für Sie passt." },
+      { frage: "„Ich wollte nur mal schauen.“", antwort: "Genau dafür ist das Gespräch da: In zwei Minuten wissen Sie, ob FIAON zu Ihnen passt. Wofür möchten Sie Ihre Karte am liebsten nutzen?" },
+      { frage: "„Das klingt nach Abzocke.“", antwort: SERIOES },
+      { frage: "„Ich habe kein Geld dafür.“", antwort: ZU_TEUER },
+      { frage: "„Ist das ein Kredit?“", antwort: "Nein – bei uns leihen Sie sich kein Geld. Wir arbeiten mit Ihnen an Ihrer Bonität und begleiten Sie auf dem Weg zu Konto und Visa-Karte bei unserer Partnerbank." },
     ],
   },
   {
-    key: "reaktivierung", label: "Reaktivierung · Rate überfällig", kurz: "Altbestand weich zurückholen – vorstellen, entschuldigen, Zahlung oder 1 Monat aussetzen (E-042a: 50 % nur Altbestand)",
+    key: "reaktivierung", label: "Reaktivierung · Rate überfällig", kurz: "Altbestand weich zurückholen – vorstellen, entschuldigen, Zahlung oder Aufgabe an die Buchhaltung (E-042a: Bonus = die Hälfte, nur Altbestand)",
     schritte: [
-      { titel: "Vorstellen, nicht mahnen", text: "Kein Inkasso-Ton. Du stellst dich als neuer Ansprechpartner vor – der Kunde hat lange gewartet.", satz: "Guten Tag, mein Name ist … von FIAON – ich rufe an, um mich bei Ihnen vorzustellen. Ich weiß, Sie hatten einen echt schwierigen Start bei uns …" },
+      { titel: "Person sicher, vorstellen", text: "Name bestätigen lassen, dann vorstellen – kein Inkasso-Ton. Der Kunde hat lange gewartet.", satz: "Guten Tag, hier ist … von FIAON. Spreche ich mit Herrn …? – Ich rufe an, um mich bei Ihnen vorzustellen. Ich weiß, Sie hatten einen echt schwierigen Start bei uns …" },
       { titel: "Entschuldigen und zuhören", text: "Ehrlich entschuldigen, dann zuhören. Was ist beim Kunden passiert? Nichts rechtfertigen.", satz: "Dafür möchte ich mich zuerst entschuldigen – das war nicht die Betreuung, die Sie verdienen. Ab heute bin ich persönlich für Sie da. Wie ist es Ihnen zwischenzeitlich ergangen?" },
-      { titel: "Neustart anbieten", text: "Der Plan: Konto wieder aktiv, ein fester Termin, ab jetzt ein Ansprechpartner.", satz: "Mein Vorschlag: Wir machen einen sauberen Neustart – ich aktiviere Ihre Betreuung wieder und wir gehen Ihre Lage gemeinsam durch." },
-      { titel: "Weg A: Zahlung", text: "Wenn der Kunde kann: offene Rate per Überweisung (Referenz vorlesen). Dein Bonus (nur Altbestand): 50 % dieser Zahlung.", satz: "Die offene Rate sind … € – wenn Sie die in den nächsten Tagen überweisen, läuft ab dann wieder alles für Sie. Ich schicke Ihnen die Zahlungsdaten gleich per E-Mail." },
-      { titel: "Weg B: 1 Monat aussetzen", text: "Wenn der Kunde gerade nicht kann: Rate einen Monat aussetzen (in der Akte festhalten). Keine Vergütung – aber Beziehung gerettet.", satz: "Wenn es diesen Monat eng ist, setze ich Ihre Rate einen Monat aus – ohne Kosten, ohne Haken. Dann starten wir im … frisch." },
-      { titel: "Onboarding-Termin buchen", text: "Immer, egal ob A oder B: Termin aus deiner Availability vergeben und eintragen.", satz: "Damit wir sauber starten: Wann passt Ihnen ein kurzes Gespräch, in dem ich alles mit Ihnen durchgehe – … um … Uhr?" },
-      { titel: "Ergebnis festhalten", text: "„Zahlt am …“ mit Bonusvermerk oder „ausgesetzt bis …“ + Termin – in der Akte buchen.", satz: "Danke für das Gespräch – Sie hören von mir, und alles Besprochene steht in Ihrem Bereich." },
+      { titel: "Neustart anbieten", text: "Der Plan: Betreuung wieder aufnehmen, ein fester Termin, ab jetzt ein Ansprechpartner.", satz: "Mein Vorschlag: Wir machen einen sauberen Neustart – ich nehme Ihre Betreuung wieder auf, und wir gehen Ihre Lage gemeinsam durch." },
+      { titel: "Weg A: Zahlung", text: "Wenn der Kunde kann: offene Rate per Überweisung mit Verwendungszweck. Dein Bonus (nur Altbestand): die Hälfte dieser Zahlung.", satz: "Die offene Rate sind … € – wenn Sie die in den nächsten Tagen überweisen, geht es ab dann wieder ganz normal für Sie weiter. Den Link zu Ihrer Zahlungsseite schicke ich Ihnen gleich aufs Handy." },
+      { titel: "Weg B: aufnehmen, Aufgabe an die Buchhaltung", text: "Kann er gerade nicht zahlen: aufnehmen, was ihn hindert, und als Aufgabe an die Buchhaltung geben. Keine eigenen Zusagen zu Aufschub, Rabatt oder Raten (Leitfäden E-472).", satz: KEIN_GELD_KUNDE },
+      { titel: "Startgespräch buchen", text: "Immer, egal ob A oder B: Termin aus deiner Availability vergeben und eintragen.", satz: "Damit wir sauber starten: Wann passt Ihnen ein kurzes Gespräch, in dem ich alles mit Ihnen durchgehe – … um … Uhr?" },
+      { titel: "Ergebnis festhalten", text: "„Zahlt am …“ mit Bonusvermerk oder die Aufgabe an die Buchhaltung, dazu der Termin – in der Akte buchen.", satz: "Danke für das Gespräch – alles Besprochene steht in Ihrem Kundenbereich, und mich erreichen Sie ab jetzt direkt." },
     ],
     einwaende: [
       { frage: "„Bei euch hat sich monatelang niemand gemeldet.“", antwort: "Sie haben recht, und genau deshalb rufe ich an. Das war unser Fehler, nicht Ihrer. Ab heute haben Sie mit mir einen festen Ansprechpartner – und ich zeige Ihnen im Gespräch, was in Ihrem Bereich schon alles vorbereitet ist." },
-      { frage: "„Ich will kündigen.“", antwort: "Das können Sie jederzeit – aber bevor Sie entscheiden: Lassen Sie mich Ihnen in 15 Minuten zeigen, wo Sie gerade stehen und was schon bezahlt ist. Danach entscheiden Sie mit vollem Bild. Wann passt es Ihnen?" },
-      { frage: "„Ich kann gerade nicht zahlen.“", antwort: "Dann setze ich Ihre Rate einen Monat aus – ohne Kosten. Wichtig ist mir nur, dass wir im Gespräch bleiben und Ihren Neustart planen." },
-      { frage: "„Ich dachte, das wird abgebucht.“", antwort: "Seit dem 19. September gibt es bei FIAON keine Lastschrift mehr – jede Rate überweisen Sie selbst; Bankverbindung und Verwendungszweck stehen in der Zahlungsmail und in Ihrem Bereich. Wurde schon etwas per Lastschrift eingezogen, erstattet FIAON den Betrag, und die Rate überweisen Sie dann selbst." },
+      { frage: "„Ich will kündigen.“", antwort: "Das nehme ich gleich auf – Sie bekommen dazu eine schriftliche Bestätigung." },
+      { frage: "„Ich kann gerade nicht zahlen.“", antwort: KEIN_GELD_KUNDE },
+      { frage: "„Ich dachte, das wird abgebucht.“", antwort: "Bei FIAON überweisen Sie jede Rate selbst – so behalten Sie die volle Kontrolle über Ihr Konto. Bankverbindung und Verwendungszweck stehen in Ihrer Zahlungsmail und in Ihrem Kundenbereich; mit dem QR-Code geht es in Ihrer Banking-App ganz schnell." },
     ],
   },
   {
     key: "erstanruf", label: "Erstanruf", kurz: "Lead oder abgebrochener Antrag – Interesse prüfen, zum Antrag führen",
     schritte: [
-      { titel: "Begrüßung und Anlass", text: "Name, FIAON, Bezug auf den Antrag oder die Anfrage. Kurz fragen, ob es gerade passt.", satz: "Guten Tag, hier ist … von FIAON. Sie haben bei uns eine Anfrage gestellt – passt es Ihnen gerade für zwei Minuten?" },
-      { titel: "Ziel des Kunden", text: "Kreditkarte, Kredit, Wohnung, Unternehmen? Das Ziel bestimmt das Paket.", satz: "Was möchten Sie mit FIAON erreichen – geht es um eine Karte, einen Kredit oder eine Wohnung?" },
-      { titel: "Lage klären", text: "Negativeinträge? Inkasso? Fristen? Was hat der Kunde schon versucht?", satz: "Gibt es Einträge, von denen Sie wissen – Mahnungen, Inkasso, ein Titel?" },
-      { titel: "FIAON in drei Sätzen", text: "Bonität aus Sicht einer Bank zeigen (Bonitätsauswertung), Einträge erklären, Schreiben versenden und verfolgen, Konto und Karte vorbereiten. Über Karte und Rahmen entscheidet die Bank.", satz: "FIAON zeigt Ihnen mit der Bonitätsauswertung Ihre Bonität aus Sicht einer Bank, erklärt jeden Eintrag, versendet die Schreiben in Ihrem Namen und bereitet Konto und Karte vor – über die Karte entscheidet die Bank." },
-      { titel: "Paket und Rate nennen", text: "Paketfinder nutzen. Rate, zwölf Raten, danach entscheidet der Kunde.", satz: "Für Ihre Lage passt das Paket … – das sind … € im Monat, zwölf Raten, danach entscheiden Sie, ob Sie bleiben." },
-      { titel: "Abschluss", text: "Zahlungsdaten senden oder Zahlungsdatum vereinbaren. Ergebnis in der Akte festhalten.", satz: "Dann schicke ich Ihnen jetzt die Zahlungsdaten. Mit der ersten Rate ist Ihr Bereich aktiv, und wir buchen Ihr Startgespräch." },
+      { titel: "Person sicher und Aufnahme", text: PERSON_TEXT, satz: PERSON_SATZ },
+      { titel: "Ziel des Kunden", text: "Sein Ziel in seinen Worten – es bestimmt das Paket.", satz: "Sie hatten sich bei uns gemeldet – was möchten Sie an Ihrer Lage verändern? Wofür möchten Sie Ihre Karte am liebsten nutzen?" },
+      { titel: "Lage klären", text: "Negativeinträge? Fristen? Was hat der Kunde schon versucht? Höchstens zwei Fragen.", satz: "Gibt es Einträge, von denen Sie wissen – oder wurde Ihnen schon einmal eine Karte abgelehnt?" },
+      { titel: "FIAON in drei Sätzen", text: WEG_TEXT, satz: WEG_SATZ },
+      { titel: "Paket und Wunschlimit", text: PAKET_TEXT, satz: PAKET_SATZ },
+      { titel: "Heute starten", text: "Noch kein Antrag: persönlichen Antrag aufs Handy („Antrag schicken“) – er unterschreibt selbst am Bildschirm. Antrag schon fertig: Zahlungsseite aufs Handy (wie Stufe B). Ergebnis in der Akte festhalten.", satz: "Dann machen wir das am besten gleich zusammen: Ich schicke Ihnen jetzt Ihren persönlichen Antrag aufs Handy. Das dauert rund fünf Minuten, und ich bleibe so lange dran." },
     ],
     einwaende: [
-      { frage: "„Das kann ich doch selbst machen.“", antwort: "Ja – die Auskunft ist kostenlos. Der Unterschied liegt danach: Wer schreibt die Gläubiger an, wer verfolgt Fristen, wer bewertet die Antworten? Das übernimmt FIAON, und Sie sehen alles in Ihrem Bereich." },
-      { frage: "„Das ist mir zu teuer.“", antwort: "Verstehe ich. Rechnen wir kurz: Ein einziger erledigter Eintrag entscheidet über Karte oder Absage. Es gibt auch den Einstieg mit FIAON Start – die Auskunft erklärt, die Schreiben zum Selbstversand." },
-      { frage: "„Bringt das überhaupt etwas?“", antwort: "Das hängt von Ihren Einträgen ab – deshalb beginnt alles mit der Auskunft. Was angreifbar ist, greifen wir an; was berechtigt ist, sortieren wir mit Ihnen. Versprechen kann ich nichts, zeigen kann ich Ihnen alles." },
-      { frage: "„Ich muss erst mit meinem Partner sprechen.“", antwort: "Gern. Darf ich Ihnen die Zahlungsdaten und die Übersicht per Mail schicken, damit Sie beides gemeinsam ansehen? Wann darf ich mich melden – morgen oder übermorgen?" },
-      { frage: "„Ich habe gerade keine Zeit.“", antwort: "Kein Problem. Wann passt es Ihnen besser – heute Nachmittag oder morgen früh? Ich trage den Rückruf ein." },
+      { frage: "„Das kann ich doch selbst machen.“", antwort: "Ja – die Datenkopie ist kostenlos. Der Unterschied liegt danach: Wer schreibt die Gläubiger an, wer verfolgt Fristen, wer bewertet die Antworten? Das übernimmt FIAON, und Sie sehen alles in Ihrem Kundenbereich." },
+      { frage: "„Das ist mir zu teuer.“", antwort: ZU_TEUER },
+      { frage: "„Bringt das überhaupt etwas?“", antwort: "Gute Frage – deshalb beginnt alles mit Ihrer Bonitätsauswertung: Sie zeigt Ihnen, wo Sie heute stehen und was der nächste Schritt ist. Bei uns ist es nicht nur ein Dokument, sondern der ganze Weg – Auswertung, Schreiben, Begleitung –, und Sie sehen jeden Schritt." },
+      { frage: "„Ich muss erst mit meinem Partner sprechen.“", antwort: "Absolut, das gehört besprochen. Ich schicke Ihnen alles aufs Handy, dann sehen Sie es sich zusammen in Ruhe an. Wann darf ich Sie morgen kurz anrufen – vormittags oder nachmittags?" },
+      { frage: "„Ich habe gerade keine Zeit.“", antwort: "Kein Problem. Wann passt es Ihnen besser – heute Nachmittag oder morgen früh? Ich trage mir das ein und melde mich dann." },
     ],
   },
   {
@@ -180,9 +209,10 @@ export const ARTEN: { key: Art; label: string; kurz: string; schritte: Schritt[]
     key: "startgespraech", label: "Startgespräch", kurz: STARTGESPRAECH_KURZ,
     schritte: STARTGESPRAECH_SCHRITTE,
     einwaende: [
-      { frage: "„Wie lange dauert das alles?“", antwort: "Die Auskunft kommt meist innerhalb weniger Tage; Schreiben an Gläubiger haben Fristen von zwei bis vier Wochen. Sie sehen jeden Schritt mit Datum in Ihrem Bereich." },
-      { frage: "„Bekomme ich danach sicher eine Karte?“", antwort: "Über die Karte entscheidet die Bank – das kann niemand versprechen. FIAON sorgt dafür, dass Ihre Auskunft sauber ist und der Antrag vorbereitet liegt, sobald die Schwelle erreicht ist." },
-      { frage: "„Muss ich die Unterlagen wirklich hochladen?“", antwort: "Für die Finanzauswertung ja – sie zeigt Einnahmen, Fixkosten und Spielraum. Ohne Kontoauszug fehlt der wichtigste Teil des Bildes." },
+      { frage: "„Wie lange dauert das alles?“", antwort: "Sobald Ihre Unterlagen da sind, entwickeln wir Ihre Bonitätsauswertung; Schreiben an Gläubiger haben in der Regel Fristen von zwei bis vier Wochen. Sie sehen jeden Schritt mit Datum in Ihrem Kundenbereich." },
+      { frage: "„Bekomme ich danach sicher eine Karte?“", antwort: KARTE_SICHER },
+      { frage: "„Kostet das noch etwas extra?“ — wenn die Akte „Im Paket enthalten“ zeigt (sonst Kundenpreis)", antwort: "Ihre Bonitätsauswertung ist in Ihrem Paket enthalten. Ihre Monatsraten sehen Sie jederzeit in Ihrem Kundenbereich unter ‚Abo & Zahlungen‘." },
+      { frage: "„Muss ich die Unterlagen wirklich hochladen?“", antwort: "Ja – aus Ihren Kontoauszügen entsteht Ihre Bonitätsauswertung: Ihre Bonität so, wie eine Bank sie sieht. Ohne Kontoauszug fehlt der wichtigste Teil des Bildes." },
     ],
   },
   {
@@ -197,26 +227,27 @@ export const ARTEN: { key: Art; label: string; kurz: string; schritte: Schritt[]
     einwaende: [
       { frage: "„Ich habe keine Zahlungsdaten bekommen.“", antwort: "Dann holen wir das sofort nach. Stimmt Ihre E-Mail-Adresse …? Ich schicke die Daten jetzt – oder gleich per WhatsApp, wenn Ihnen das lieber ist." },
       { frage: "„Ich habe gerade kein Geld.“", antwort: "Verstehe ich. Wann ist Ihr nächster Gehaltseingang? Dann tragen wir genau dieses Datum ein, und Sie müssen an nichts mehr denken." },
-      { frage: "„Ich will das Paket doch nicht mehr.“", antwort: "Darf ich fragen, was sich geändert hat? Wenn die Rate das Problem ist, gibt es den Einstieg mit FIAON Start. Wenn es die Zweifel sind: Wir beginnen ohnehin mit der Auskunft – die zeigt, ob es sich lohnt." },
-      { frage: "„Warum ruft ihr schon wieder an?“", antwort: "Weil Ihr Antrag bei uns offen liegt und ich nicht möchte, dass er einfach verfällt. Wenn Sie es nicht mehr möchten, sage ich das so in die Akte – und Sie hören nichts mehr von uns." },
+      { frage: "„Ich will das Paket doch nicht mehr.“", antwort: "Darf ich fragen, was sich geändert hat? Wenn die Rate das Problem ist, gibt es den Einstieg mit FIAON Start. Wenn es die Zweifel sind: Wir beginnen ohnehin mit Ihrer Bonitätsauswertung – die zeigt, wo Sie stehen und was der nächste Schritt ist." },
+      { frage: "„Warum ruft ihr schon wieder an?“", antwort: "Weil Ihr Antrag fertig bei uns liegt – es fehlt nur noch Ihre erste Rate. Wenn Sie es nicht mehr möchten, sage ich das so in die Akte – und Sie hören nichts mehr von uns." },
     ],
   },
   // ── E-283 (05.10.2026): DAS LIMIT-GESPRÄCH ─────────────────────────────────
   // Der Kunde bucht es selbst im Kundenbereich („Limit-Erhöhung anfragen"),
   // frühestens drei Monate nach der ersten Rate und drei Monate nach dem
   // letzten GEFÜHRTEN (shared/fiaon-limit-gespraech.ts). Kein Verkauf und nie
-  // eine Limit-Zusage: Über das Limit entscheidet die Bank.
+  // eine Limit-Zusage. 09.12.2026 (E-472): ohne Satz über die Bank — sein Wunschlimit ist unser Ziel (Leitfaden
+  // „Verkaufsgespräch“: „Welches Limit bekomme ich?“).
   {
     key: "limit", label: "Limit-Gespräch", kurz: "Alle drei Monate – Zahlungsnachweis, Stand der Akte, nächster Schritt zu einem höheren Limit. Keine Limit-Zusage.",
     schritte: [
       { titel: "Anknüpfen", text: "Akte vorher öffnen: Raten, Unterlagen, Vorgänge, letztes Limit-Gespräch. Der Kunde hat das Gespräch selbst gebucht – er erwartet, dass du vorbereitet bist.", satz: "Guten Tag, hier ist … von FIAON – heute ist unser Limit-Gespräch. Haben Sie gerade Zeit?" },
       { titel: "Zahlungsnachweis", text: "Die Raten der letzten Monate durchgehen: Pünktlich gezahlt ist der wichtigste Nachweis gegenüber der Bank. Ist eine Rate offen, freundlich ansprechen und die Zahlungsdaten erneut senden.", satz: "Ihre Raten sind seit … pünktlich eingegangen – genau das zählt für die Bank." },
       { titel: "Stand der Akte", text: "Was hat sich seit dem letzten Gespräch getan: Antworten auf Schreiben, erledigte Einträge, neue Post, aktueller Kontoauszug?", satz: "Seit unserem letzten Gespräch hat sich in Ihrer Akte Folgendes getan: …" },
-      { titel: "Nächster Schritt zu einem höheren Limit", text: "Einen konkreten Schritt mit Datum vereinbaren: fehlende Unterlage, nächstes Schreiben, Kontoverhalten. Kein Limit nennen und nichts zusagen – über das Limit entscheidet die Bank.", satz: "Als Nächstes … – damit bereiten wir den nächsten Schritt zu einem höheren Limit vor. Über das Limit selbst entscheidet die Bank." },
+      { titel: "Nächster Schritt zu einem höheren Limit", text: "Einen konkreten Schritt mit Datum vereinbaren: fehlende Unterlage, nächstes Schreiben, Kontoverhalten. Kein Limit nennen und nichts zusagen – sein Wunschlimit ist unser Ziel.", satz: "Als Nächstes … – damit bereiten wir den nächsten Schritt zu Ihrem Wunschlimit vor." },
       { titel: "Ergebnis festhalten", text: "Nur ein geführtes Gespräch abhaken („Gut gelaufen“) – erst dann zählt es, und das nächste Limit-Gespräch ist frühestens in drei Monaten im Kundenbereich buchbar. Kam es nicht zustande: „Nicht erschienen“ – das zählt nicht, der Kunde bucht neu. Den vereinbarten Schritt in der Akte notieren.", satz: "Ihr nächstes Limit-Gespräch buchen Sie in drei Monaten selbst in Ihrem Kundenbereich unter „Limit-Erhöhung anfragen“." },
     ],
     einwaende: [
-      { frage: "„Bekomme ich jetzt ein höheres Limit?“", antwort: "Darüber entscheidet die Bank – das kann ich Ihnen nicht zusagen. Was wir tun: Ihre Akte so vorbereiten, dass der nächste Schritt trägt. Heute ist das …" },
+      { frage: "„Bekomme ich jetzt ein höheres Limit?“", antwort: "Ihr Wunschlimit ist unser Ziel – darauf richten wir alles aus. Was wir heute tun: Ihre Akte so vorbereiten, dass der nächste Schritt trägt. Heute ist das …" },
       { frage: "„Warum erst in drei Monaten wieder?“", antwort: "Weil sich Ihr Zahlungsverhalten erst über Monate zeigt – drei weitere pünktliche Raten sagen der Bank mehr als jedes Gespräch. Fragen können Sie uns jederzeit über „Hilfe“ in Ihrem Bereich schreiben." },
       { frage: "„Ich habe gerade eine Rate offen.“", antwort: "Danke, dass Sie es ansprechen. Ich schicke Ihnen die Zahlungsdaten gleich noch einmal – eine pünktliche Rate ist der wichtigste Nachweis für die Bank." },
     ],

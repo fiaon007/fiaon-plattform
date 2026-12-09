@@ -28,11 +28,42 @@
 // immer ein zahlender Paketkunde, also gilt der Kundenpreis. Beide Zahlen kommen
 // aus shared/fiaon-auskunft.ts; Titel und Zweck stehen auch öffentlich
 // (/plattform-konzept) und in Maras Wissen (shared/fiaon-wissen.ts).
+//
+// ── „ENTHALTEN" ODER MIT PREIS — WIE IN DER AKTE (09.12.2026, E-472) ──────
+// Vorher sagten Zweck und Abo-Klarheit fest: „Die Bonitätsauskunft ist …
+// nicht im Paket enthalten." Seit E-365 (14.10.2026) ist die FIAON-
+// Bonitätsauswertung für neue Paketkunden enthalten, und der Leitfaden
+// „Startgespräch" (Fassung 3.1) sagt: „enthalten", wenn die Akte „enthalten"
+// zeigt — sonst der Kundenpreis, einmalig, kein Abo.
+// Die Akte entscheidet über auskunftFuerAkte() (server/lib/fiaon-dokumente.ts)
+// → auskunftStand(): Stufe „inklusive" = bezahltes Privatpaket, nicht wirksam
+// gekündigt, der Kartenlink wartet auf die Bonität, die Auswertung ist noch
+// nicht geliefert (BONITAET_INKLUSIVE_SQL in server/lib/fiaon-konto-karte.ts).
+// Nachher: AGENDA (Academy, Wissen, /plattform-konzept, /demo) trägt beide
+// Fälle als Regie. Das Cockpit bekommt GENAU DIESEN Akte-Stand vom Server
+// (GET /agent/onboarding/person/:id/lage → auswertung) und zeigt mit
+// agendaFuer() nur den Satz, der für diesen Kunden stimmt.
 // ═══════════════════════════════════════════════════════════════════════════
 import { AUSKUNFT_PREISE_CENTS, euroText } from "./fiaon-auskunft";
 
 const AUSKUNFT_KUNDENPREIS = euroText(AUSKUNFT_PREISE_CENTS.privat.mitAbo);
 const AUSKUNFT_EINZELPREIS = euroText(AUSKUNFT_PREISE_CENTS.privat.einzeln);
+
+// ── DIE SÄTZE ZUR BONITÄTSAUSWERTUNG (09.12.2026, E-472) ────────────────────
+// Wortlaut aus dem Leitfaden „Startgespräch" (Fassung 3.1, Schritt 5 und
+// „Kostet das noch etwas extra?"). Als Konstanten, weil agendaFuer() genau diese
+// Stichpunkte je Akte-Stand austauscht.
+const BONITAET_WAS = "Was er bekommt: „Aus Ihren Unterlagen entwickeln wir Ihre FIAON-Bonitätsauswertung: "
+  + "Ihre Bonität so, wie eine Bank sie sieht — jede Ausgabe im Detail, mit Ampel, Finanzwert und Plan.“";
+const BONITAET_NEUTRAL = "Neutral: „Wir fragen dafür bei keiner Auskunftei an, es entsteht kein Eintrag.“ "
+  + "Fragt er nach der kostenlosen Datenkopie: „Ja, die gibt es kostenlos bei der Auskunftei — legen Sie sie gern dazu, wir beziehen sie mit ein.“";
+const BONITAET_PREIS_BEIDE = "Zeigt die Akte „Im Paket enthalten“ (der Normalfall bei neuen Paketkunden): „Sie ist in Ihrem Paket enthalten.“ "
+  + `Zeigt sie einen Preis: „Mit Ihrem Paket kostet sie ${AUSKUNFT_KUNDENPREIS} einmalig, kein Abo.“ (einzeln ${AUSKUNFT_EINZELPREIS}) — `
+  + "will er sie, in der Akte „Bonitätsauswertung anbieten“; die Zahlungsdaten mit seinem Verwendungszweck kommen nach seiner Bestätigung.";
+const ABO_KOSTEN_BEIDE = "Kostet noch etwas extra? Zeigt die Akte „Im Paket enthalten“: „Ihre Bonitätsauswertung ist in Ihrem Paket enthalten.“ "
+  + `Zeigt sie einen Preis, sagst du ihn hier offen dazu: „Die Bonitätsauswertung ist davon getrennt: mit Paket ${AUSKUNFT_KUNDENPREIS} einmalig, kein Abo.“ `
+  + "Will er sie nicht, ändert das nichts an seinem Paket.";
+const RATEN_IM_BEREICH = "Ihre Monatsraten sehen Sie jederzeit in Ihrem Kundenbereich unter ‚Abo & Zahlungen‘.";
 
 export interface AgendaSchritt {
   /** Stabiler Schlüssel — er landet in `fiaon_termine.agenda_stand`. */
@@ -59,7 +90,8 @@ export const AGENDA: AgendaSchritt[] = [
     zweck: "Der Kunde soll wissen, wer anruft, wie lange es dauert und was danach passiert.",
     punkte: [
       "Name, FIAON, und: „Ich habe fünfzehn Minuten für Sie eingeplant.“",
-      "„Danach ist Ihr Konto vollständig nutzbar — Sie sehen dann auch Ihren Fahrplan.“",
+      // 09.12.2026 (E-472): „Kundenbereich“ statt „Konto“ — wie im Leitfaden; in Österreich und der Schweiz fällt kein Wort zu Konto.
+      "„Danach wissen Sie genau, wie es weitergeht, und Ihr Kundenbereich ist vollständig nutzbar.“",
       "Fragen: Was erwarten Sie von uns? Was ist Ihr Ziel?",
     ],
     notizPflicht: true,
@@ -82,7 +114,7 @@ export const AGENDA: AgendaSchritt[] = [
     punkte: [
       "Die Schritte in der Reihenfolge, in der sie für IHN kommen — nicht die allgemeine Liste.",
       "Was er selbst tun muss, und was wir tun. Wo er wartet, und auf wen.",
-      "Ehrlich zu Zeiträumen: keine Zusage, die von Dritten abhängt.",
+      "Zeiten nur mit „in der Regel“ — nichts zusagen, was von Dritten abhängt.",
     ],
     notizPflicht: true,
     notizFrage: "Bei welchem Schritt steht der Kunde, und was ist sein nächster?",
@@ -99,15 +131,13 @@ export const AGENDA: AgendaSchritt[] = [
   },
   {
     key: "bonitaet",
-    titel: `Bonitätsauskunft erklärt (${AUSKUNFT_KUNDENPREIS} Kundenpreis)`,
-    zweck: "Eine Auskunft, kein Rat. Sie ist nicht im Paket enthalten; der Kunde entscheidet selbst — und weiß, wie er zahlt.",
-    punkte: [
-      // E-365: Das Produkt ist die FIAON-Bonitätsauswertung (Ausweis + Kontoauszug), keine Datenkopie.
-      "Was er bekommt: seine FIAON-Bonitätsauswertung — Bonität aus Sicht einer Bank, jede Ausgabe im Detail, Ampel, Finanzwert und Plan, aus Ausweis und Kontoauszug.",
-      "Neutral: FIAON fragt bei keiner Auskunftei an — es entsteht keine Anfrage und kein Eintrag. Wartet sein Kartenlink auf die Bonität, ist sie im Paket enthalten.",
-      `Mit Paket ${AUSKUNFT_KUNDENPREIS} einmalig (einzeln ${AUSKUNFT_EINZELPREIS}), kein Abo. Will er sie: in der Akte bestellen, er bekommt den Link zur Zahlungsseite — der Verwendungszweck ist Pflicht. Fragt er nach dem kostenlosen Weg: ehrlich ja sagen — und was wir ihm abnehmen.`,
-    ],
-    notizFrage: "Wollte der Kunde die Auskunft? Wenn nein: warum nicht?",
+    // 09.12.2026 (E-472): Vorher „Bonitätsauskunft erklärt (74 € Kundenpreis)“ und „Sie ist nicht im Paket enthalten“ —
+    // nachher wie im Leitfaden (Schritt 5 „Die Bonitätsauswertung“). Der Zweck steht auch öffentlich und im Wissen des
+    // Assistenten; er sagt dasselbe wie die englische Fassung (client/src/i18n/plattform-konzept.ts).
+    titel: "Bonitätsauswertung erklärt",
+    zweck: "Kein Rat, sondern eine Auswertung: die Bonität aus Sicht einer Bank, aus den eigenen Kontoauszügen. Für neue Paketkunden ist sie im Paket enthalten — der Kunde weiß, was er hochlädt.",
+    punkte: [BONITAET_WAS, BONITAET_NEUTRAL, BONITAET_PREIS_BEIDE],
+    notizFrage: "Was hat der Kunde zur Bonitätsauswertung gesagt? Bei Preis: Wollte er sie — wenn nein, warum nicht?",
   },
   // ═════════════════════════════════════════════════════════════════════
   // ABO-KLARHEIT — DER PFLICHTSCHRITT (18.08.2026)
@@ -141,8 +171,10 @@ export const AGENDA: AgendaSchritt[] = [
         + "Den Betrag NENNEN und das Datum der nächsten Fälligkeit.",
       "„Die Laufzeit beträgt zwölf Monate; danach monatlich kündbar — schriftlich per E-Mail, formlos, "
         + "kein Grund nötig.“ Die Laufzeit nennen, nicht beschönigen.",
-      `„Die Bonitätsauskunft ist davon getrennt und nicht im Paket enthalten: mit Paket ${AUSKUNFT_KUNDENPREIS} EINMALIG, kein Abo.“ `
-        + "Wenn er sie nicht will, ändert das nichts an seinem Paket.",
+      // 09.12.2026 (E-472): Vorher „Die Bonitätsauskunft ist davon getrennt und nicht im Paket enthalten: mit Paket 74 €
+      // EINMALIG“ — für jeden Kunden. Seit E-365 stimmt das nur, wenn die Akte einen Preis zeigt. Nachher: „Im Paket
+      // enthalten“ → nichts kommt dazu; Preis → er wird HIER offen genannt (der Auftrag vom 18.08. bleibt erfüllt).
+      ABO_KOSTEN_BEIDE,
       "Rückfragen: „Ist das so für Sie in Ordnung?“ — die Antwort in die Notiz.",
     ],
     notizPflicht: true,
@@ -175,6 +207,11 @@ export const AGENDA: AgendaSchritt[] = [
   // „Das können Sie beantragen. Über den Betrag entscheidet die Stelle.“
   // Nie „Ihnen stehen zu“, nie ein Betrag ohne die Stelle dahinter. Wer
   // hier eine Zusage macht, macht sie über fremdes Geld.
+  // 09.12.2026 (E-472): Vorher → Nachher. Justins Regel vom 01.12.2026 (keine
+  // Angst-Sätze wie „… entscheidet“) und der Leitfaden „Startgespräch“
+  // (Fassung 3.1, Schritt 7) lösen den zweiten Satz ab: „Am Ende steht in Ihrem
+  // Kundenbereich, was Sie beantragen können — bei manchen Punkten schon mit
+  // Betrag.“ Weiter gilt: nie „Ihnen stehen zu“, kein Betrag als Zusage.
   //
   // ── WARUM ER AM ENDE STEHT UND NICHT IN DER MITTE ───────────────────
   // Der Check braucht die zehn ehrlichsten Antworten des Gesprächs —
@@ -198,11 +235,11 @@ export const AGENDA: AgendaSchritt[] = [
     // Liste kann leer sein, das Cockpit hat dafür einen eigenen Leerzustand.
     // Die Anweisungen an den Mitarbeiter stehen in `punkte`; die liest keine
     // öffentliche Seite.
-    zweck: "Der Kunde trägt seine Angaben zu Konto, Einkommen und Verträgen selbst in seinem Bereich ein — daraus entsteht dieselbe Liste dessen, was sich beantragen lässt. Über den Betrag entscheidet die zuständige Stelle.",
+    zweck: "Der Kunde trägt seine Angaben zu Konto, Einkommen und Verträgen selbst in seinem Bereich ein — daraus entsteht dieselbe Liste dessen, was sich beantragen lässt.",
     punkte: [
       "Nichts abfragen. Die Selbstauskunft füllt der Kunde selbst in seinem Bereich aus (Startseite → „Selbstauskunft“) — in Ruhe, nicht am Telefon.",
       "Liegt sie vor, siehst du die Antworten unten. Kurz bestätigen, nicht vorlesen. Fehlt sie, sag ihm, dass sie in seinem Bereich auf ihn wartet und wofür sie gut ist.",
-      "Fragt er, was dabei herauskommt: „Das können Sie beantragen. Über den Betrag entscheidet die Stelle.“",
+      "Fragt er, was dabei herauskommt: „Am Ende steht in Ihrem Kundenbereich, was Sie beantragen können — bei manchen Punkten schon mit Betrag.“",
     ],
     notizPflicht: false,
     notizFrage: "Liegt die Selbstauskunft vor, oder macht der Kunde sie nach dem Gespräch?",
@@ -217,7 +254,8 @@ export const AGENDA: AgendaSchritt[] = [
     punkte: [
       "Zusammenfassen: „Sie machen X, wir machen Y, wir hören voneinander am Z.“",
       "Wie er uns erreicht — und dass er sich melden soll, bevor etwas hakt.",
-      "„Ihr Konto ist ab jetzt vollständig freigeschaltet.“",
+      // 09.12.2026 (E-472): Wortlaut des Leitfadens — „Kundenbereich“, nie „Konto“ (Österreich/Schweiz: kein Wort zu Konto).
+      "„Ihr Kundenbereich ist ab jetzt vollständig freigeschaltet — herzlich willkommen!“",
     ],
     notizPflicht: true,
     notizFrage: "Was wurde konkret verabredet?",
@@ -281,4 +319,112 @@ export function darfAbschliessen(stand: AgendaStand): { ok: boolean; fehlt: stri
     }
   }
   return { ok: fehlt.length === 0, fehlt };
+}
+
+// ═══════════════════════════════════════════════════════════════════════════
+// DIE AGENDA FÜR DIESEN KUNDEN — „enthalten“ oder mit Preis, wie in der Akte
+// (09.12.2026, E-472)
+//
+// Das Cockpit bekommt den Auskunft-Stand der Akte vom Server (auskunftFuerAkte
+// → GET /agent/onboarding/person/:id/lage, Feld `auswertung`) und tauscht die
+// zwei Stichpunkte, die beide Fälle tragen, gegen den einen, der für diesen
+// Kunden stimmt. Titel, Schlüssel und Pflichten bleiben gleich — Haken,
+// Notizen und Protokoll hängen am Schlüssel. Ohne Stand (Laden, Störung)
+// bleibt die Agenda, wie sie ist: beide Fälle als Regie.
+// ═══════════════════════════════════════════════════════════════════════════
+
+/** Der Stand der Bonitätsauswertung, wie ihn die Akte zeigt (Teil von AuskunftAkte, shared/fiaon-auskunft-akte.ts). */
+export interface AgendaAuswertung {
+  stufe: "bezahlt" | "auswertung" | "inklusive" | "offen" | "dokument" | "nichts";
+  /** Der Preis für genau diesen Menschen (auskunftPreis), z. B. „74 €“. */
+  preisText?: string | null;
+  /** Läuft ein Paket? Dann gilt der Kundenpreis. */
+  mitAbo?: boolean;
+  /** Die offene Bestellung: Betrag und ob er die Zahlung schon gemeldet hat. */
+  offen?: { betragText: string; gemeldet: boolean } | null;
+  /** Darf sie angeboten werden? false = Werbesperre oder in den letzten drei Tagen schon angeboten. */
+  angebot?: boolean;
+}
+
+function auswertungTexte(a: AgendaAuswertung): { zweck: string; punkt: string; abo: string } | null {
+  const einzeln = a.mitAbo === false;
+  const preis = a.preisText || (einzeln ? AUSKUNFT_EINZELPREIS : AUSKUNFT_KUNDENPREIS);
+  switch (a.stufe) {
+    case "inklusive": return {
+      zweck: "Laut Akte im Paket enthalten. Nichts verkaufen — erklären, was sie ihm bringt, und die Unterlagen anstoßen.",
+      punkt: "„Sie ist in Ihrem Paket enthalten.“ Kein Preis, kein Kauflink — sie entsteht aus seinen Unterlagen (Schritt 4).",
+      abo: `Kostet noch etwas extra? „Ihre Bonitätsauswertung ist in Ihrem Paket enthalten. ${RATEN_IM_BEREICH}“`,
+    };
+    case "auswertung": return {
+      zweck: "Laut Akte liegt seine Bonitätsauswertung schon vor. Nichts anbieten — zeigen, wo er sie findet.",
+      punkt: "„Ihre Bonitätsauswertung liegt schon in Ihrem Kundenbereich für Sie bereit.“ Kein Preis, kein Kauflink.",
+      abo: `Kostet noch etwas extra? „Für Ihre Bonitätsauswertung kommt nichts dazu — sie liegt Ihnen schon vor. ${RATEN_IM_BEREICH}“`,
+    };
+    case "bezahlt": return {
+      zweck: "Laut Akte schon bezahlt. Nichts verkaufen — sie entsteht, sobald Ausweis und Kontoauszüge da sind.",
+      punkt: "„Ihre Bonitätsauswertung ist schon bezahlt — sobald Ihre Unterlagen da sind, entwickeln wir sie.“ Kein zweiter Kauflink.",
+      abo: `Kostet noch etwas extra? „Ihre Bonitätsauswertung ist schon bezahlt, dafür kommt nichts dazu. ${RATEN_IM_BEREICH}“`,
+    };
+    case "offen": {
+      const betrag = a.offen?.betragText || preis;
+      if (a.offen?.gemeldet) return {
+        zweck: `Laut Akte bestellt; seine Zahlung (${betrag}) ist gemeldet und wird geprüft. Nichts neu anbieten.`,
+        punkt: "„Ihre Zahlung für die Bonitätsauswertung ist bei uns gemeldet — sobald sie zugeordnet ist, geht es los.“ Keine zweite Bestellung.",
+        abo: `Kostet noch etwas extra? „Für Ihre Bonitätsauswertung ist Ihre Zahlung schon gemeldet, darüber hinaus kommt nichts dazu. ${RATEN_IM_BEREICH}“`,
+      };
+      return {
+        zweck: `Laut Akte bestellt, die Zahlung ist offen (${betrag}). Keine zweite Bestellung.`,
+        punkt: `„Ihre Bestellung der Bonitätsauswertung liegt bei uns: ${betrag} einmalig, kein Abo.“ Den Zahlungslink schickst du in der Akte erneut („Zahlungslink senden“) — er überweist mit seinem Verwendungszweck.`,
+        abo: `Kostet noch etwas extra? „Ihre Bonitätsauswertung ist davon getrennt: ${betrag} einmalig, kein Abo — Ihre Bestellung liegt schon bei uns.“`,
+      };
+    }
+    case "dokument":
+    case "nichts": {
+      const kosten = `${einzeln ? "" : "mit Paket "}${preis} einmalig, kein Abo`;
+      const satz = einzeln ? `„Sie kostet ${preis} einmalig, kein Abo.“` : `„Mit Ihrem Paket kostet sie ${preis} einmalig, kein Abo.“`;
+      const ohneAngebot = a.angebot === false;
+      const preisZeile = `${preis} ${einzeln ? "einzeln" : "mit Paket"}, einmalig, kein Abo`;
+      return {
+        zweck: ohneAngebot
+          ? `Laut Akte mit Preis: ${preisZeile} — und gerade kein Angebot. Erklären, was sie ihm bringt; den Preis nur nennen, wenn er fragt.`
+          : `Laut Akte mit Preis: ${preisZeile}. Erklären, was sie ihm bringt, und sie ihm anbieten.`,
+        punkt: ohneAngebot
+          ? `Fragt er nach dem Preis: ${satz} Von dir aus kein Angebot — so steht es in der Akte.`
+          : `${satz} Will er sie: in der Akte „Bonitätsauswertung anbieten“ — er bekommt eine E-Mail zum Bestätigen mit Kauflink, die Zahlungsdaten mit seinem Verwendungszweck danach.`,
+        abo: `Kostet noch etwas extra? Hier sagst du es offen dazu: „Die Bonitätsauswertung ist davon getrennt: ${kosten}.“ Will er sie nicht, ändert das nichts an seinem Paket.`,
+      };
+    }
+    default: return null;
+  }
+}
+
+/**
+ * Die Agenda für DIESEN Kunden: Bonitäts-Schritt und Abo-Klarheit nach dem Stand der Akte (E-472, Leitfaden
+ * „Startgespräch“ 3.1). Rein. Ohne bekannten Stand die Agenda, wie sie ist (beide Fälle als Regie).
+ */
+export function agendaFuer(a: AgendaAuswertung | null | undefined): AgendaSchritt[] {
+  const t = a ? auswertungTexte(a) : null;
+  if (!t) return AGENDA;
+  return AGENDA.map((s) => {
+    if (s.key === "bonitaet") return { ...s, zweck: t.zweck, punkte: s.punkte.map((p) => (p === BONITAET_PREIS_BEIDE ? t.punkt : p)) };
+    if (s.key === "abo_klarheit") return { ...s, punkte: s.punkte.map((p) => (p === ABO_KOSTEN_BEIDE ? t.abo : p)) };
+    return s;
+  });
+}
+
+/** Die Zeile „Bonitätsauswertung“ in den Kundendaten des Cockpits — derselbe Stand wie die Karte in der Akte, kurz. */
+export function auswertungKurz(a: AgendaAuswertung | null | undefined): string | null {
+  if (!a) return null;
+  const preis = a.preisText || (a.mitAbo === false ? AUSKUNFT_EINZELPREIS : AUSKUNFT_KUNDENPREIS);
+  switch (a.stufe) {
+    case "inklusive": return "im Paket enthalten";
+    case "auswertung": return "liegt beim Kunden";
+    case "bezahlt": return "bezahlt — entsteht aus seinen Unterlagen";
+    case "offen": return a.offen?.gemeldet
+      ? `Zahlung gemeldet (${a.offen.betragText}) — wird geprüft`
+      : `bestellt, Zahlung offen (${a.offen?.betragText || preis})`;
+    case "dokument":
+    case "nichts": return `${preis} ${a.mitAbo === false ? "einzeln" : "mit Paket"} — nicht bestellt${a.angebot === false ? ", gerade kein Angebot" : ""}`;
+    default: return null;
+  }
 }

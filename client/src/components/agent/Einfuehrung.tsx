@@ -179,10 +179,11 @@ function schritteFuer(rolle: string): Schritt[] {
   s.push({
     key: "leitfaeden", lage: "rand", ziel: "/agent/tools/gespraech", Icon: MessagesSquare, titel: "Leitfäden A, B, C – und Reaktivierung",
     absaetze: [
-      "Stufe A (bezahlt geklickt): willkommen heißen, die Karte als Ziel oben halten, Termin sofort aus deinen Zeiten vergeben, Zahlung bestätigen lassen.",
-      "Stufe B (Antrag, unbezahlt): Bezug auf Antrag und Konzept, Termin vereinbaren, dann die Rechnung ansprechen und Zahlungsdaten senden.",
-      "Stufe C (Lead): Daten aufnehmen, Vertrag am Telefon, Zugänge senden, Termin – „Wenn Sie vor dem Termin die Rechnung begleichen, aktivieren wir sofort.“",
-      "Reaktivierung (Rate überfällig): weich, nie hart – vorstellen, entschuldigen, dann Zahlung erreichen oder einen Monat aussetzen und direkt den Termin buchen.",
+      // 09.12.2026 (E-472): wie die Team-Leitfäden „Verkaufsgespräch“ und „Startgespräch“ — jedes Gespräch beginnt mit Name und Aufnahme-Satz.
+      "Stufe A (Zahlung gemeldet, noch nicht zugeordnet): Name bestätigen, Aufnahme-Satz, danken und die Zahlung zuordnen (wann, welche Bank, welcher Verwendungszweck), dann das Startgespräch sofort aus deinen Zeiten eintragen.",
+      "Stufe B (Antrag fertig, erste Rate offen): an seinen Wunsch anknüpfen, den Weg in drei Sätzen zeigen, Paket und Wunschlimit bestätigen, den Link zur Zahlungsseite aufs Handy schicken und einen Zeitpunkt verabreden.",
+      "Stufe C (Lead): Wunsch verstehen, Weg in drei Sätzen, Paket und Wunschlimit wählen, dann den persönlichen Antrag aufs Handy schicken – den Vertrag unterschreibt er selbst am Bildschirm, nie am Telefon.",
+      "Reaktivierung (Rate überfällig): weich, nie hart – vorstellen, entschuldigen, zuhören; dann die Rate oder, wenn es gerade nicht geht, aufnehmen und als Aufgabe an die Buchhaltung (keine eigene Zusage zu Aufschub) – und direkt das Startgespräch buchen.",
     ],
   });
 

@@ -84,6 +84,29 @@ export interface AgentUpdate {
 // Neueste zuerst.
 export const AGENT_UPDATES: AgentUpdate[] = [
   {
+    // E-472 Nachtrag (09.12.2026): Cockpit-Agenda und Academy auf dem Stand der neuen Leitfäden. Nicht „wichtig“ —
+    // die Arbeitsweise hat das Update von heute früh schon angekündigt; hier ziehen Cockpit und Academy nach.
+    id: "2026-12-09-agenda-academy-leitfaeden",
+    date: "2026-12-09",
+    category: "Verbessert",
+    title: "Startgespräch und Academy sagen jetzt dasselbe wie die Leitfäden",
+    summary:
+      "Das Cockpit zeigt im Startgespräch, ob die Bonitätsauswertung im Paket enthalten ist oder was sie kostet — derselbe "
+      + "Stand wie in der Akte. Die Leitfäden in der Academy sind auf dem Stand von „Verkaufsgespräch“ und „Startgespräch“.",
+    changes: [
+      "Startgespräch: In den Kundendaten steht jetzt „Bonitätsauswertung“ — „im Paket enthalten“, „bezahlt“ oder der Preis. Schritt 5 und die Abo-Klarheit zeigen genau den Satz, der für diesen Kunden stimmt.",
+      "Academy: Stufe A heißt jetzt „Zahlung gemeldet, noch nicht zugeordnet“. Bei Stufe C schickst du den Antrag aufs Handy — der Kunde unterschreibt selbst am Bildschirm.",
+      "Überall wie in den Leitfäden — auch auf der Gesprächs-Seite (Tools → Gespräch) und im Copilot: kein Satz über die Bank im Verkauf, das Wunschlimit ist unser Ziel, keine eigene Zusage zu Aufschub, Rabatt oder Raten.",
+      "Onboarding: Ziel jedes Startgesprächs ist, dass der Kunde weiß, was er als Nächstes tut — die Bonitätsauswertung ist für neue Paketkunden im Paket enthalten.",
+      "Österreich und Schweiz: kein Wort zu Konto, Karte oder Limit.",
+    ],
+    howto: [
+      "Startgespräche → Gespräch führen: die Zeile „Bonitätsauswertung“ in den Kundendaten.",
+      "Academy → Leitfäden auf Abruf — oder Kapitel 4 (Stufe A, B, C, Startgespräch, Reaktivierung).",
+    ],
+    link: { href: "/agent/academy/leitfaeden", label: "Zu den Leitfäden" },
+  },
+  {
     // E-561 (09.12.2026): die Global-Startansicht je Rolle (Vertrieb, Gespräche, Back Office) und der Schalter „Alte Ansicht“.
     // „Wichtig“: neue Arbeitsweise auf der Startseite — einmaliger Hinweis beim nächsten Login. Sie gilt nur für Konten mit
     // einer Rolle in FIAON Global (Chefbüro-Einstellungen); alle anderen sehen die Startseite wie bisher.

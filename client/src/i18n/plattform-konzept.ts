@@ -155,8 +155,12 @@ const en: typeof de = {
     { titel: "Platform tour – what is where", zweck: "Click through together once. Anyone who has walked the route once finds it again." },
     { titel: "Roadmap explained", zweck: "The roadmap is the reason for this call. It is explained, not read out." },
     { titel: "Documents: what is missing, how to upload", zweck: "Missing documents are the most common reason things do not move on." },
-    { titel: "Credit assessment explained", zweck: "Not advice: your creditworthiness as a bank sees it, from your own bank statements. For new plan customers it is included in the plan – the customer knows what to upload." },
+    // 09.12.2026 (E-472): wortgleich mit dem deutschen Zweck (shared/fiaon-onboarding-agenda.ts).
+    { titel: "Credit assessment explained", zweck: "Not advice but an assessment: creditworthiness as a bank sees it, from the customer's own bank statements. For new plan customers it is included in the plan – the customer knows what to upload." },
     { titel: "Plan clarity – confirm the running costs", zweck: "The most common dispute begins with “I thought that was a one-off”." },
+    // 09.12.2026 (E-472): Der Schritt „Selbstauskunft“ fehlte hier — die Liste hat dieselbe Reihenfolge wie AGENDA (acht Schritte),
+    // sonst stand „Next steps“ an siebter Stelle und der achte Schritt auf Deutsch auf der englischen Seite.
+    { titel: "Self-assessment", zweck: "The customer enters their details on accounts, income and contracts in their own area – this produces the same list of what can be applied for." },
     { titel: "Next steps and how to reach us", zweck: "The call ends with an arrangement, not with a goodbye." },
   ],
   dachPille: "Germany · Austria · Switzerland", dachA: "Three countries, ", dachB: "three systems.", dachLead: "FIAON knows the credit bureaus, deadlines and rights in each country – and writes the letters the way they are read there.",

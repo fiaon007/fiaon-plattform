@@ -5,6 +5,34 @@ Jede Änderung am System bekommt hier einen Eintrag im selben Commit:
 
 ---
 
+## 09.12.2026 — E-472 (Nachtrag): Cockpit-Agenda und Academy auf dem Stand der neuen Leitfäden
+
+- **Warum:** Seit heute früh gelten die Leitfäden „Verkaufsgespräch“ und „Startgespräch“ (Fassung 3.1). Zwei Stellen im Office
+  sagten noch das Gegenteil: Die Agenda im Startgespräch-Cockpit sagte jedem Kunden „Die Bonitätsauskunft ist nicht im Paket
+  enthalten“ — seit E-365 ist die Bonitätsauswertung für neue Paketkunden enthalten. Und die Academy-Leitfäden (Stand August)
+  lehrten noch Sätze, die den Leitfäden widersprechen: einen Satz über die Bank im Verkauf, das Girokonto „für jeden“, den Vertrag
+  am Telefon und eine eigene Zusage zum Aussetzen einer Rate.
+- **Was jetzt gilt:** Das Cockpit liest denselben Stand der Bonitätsauswertung wie die Akte („im Paket enthalten“, „bezahlt“, „liegt
+  vor“, bestellt oder mit Preis) und zeigt im Bonitäts-Schritt und in der Abo-Klarheit nur den Satz, der für diesen Kunden stimmt;
+  in den Kundendaten steht eine Zeile „Bonitätsauswertung“. Die Agenda selbst (Academy, Wissen des Assistenten, Plattform-Konzept,
+  Demo) nennt beide Fälle. Selbstauskunft und Abschluss sprechen wie der Leitfaden („Kundenbereich“ statt „Konto“, kein „… entscheidet
+  die Stelle“). Die Academy-Leitfäden A, B, C, Konto & Karte, Reaktivierung, Startgespräch und Collections folgen den Leitfäden:
+  Name bestätigen und Aufnahme-Satz zuerst, Stufe A = Zahlung gemeldet und zuordnen, Stufe C schickt den Antrag aufs Handy (der Kunde
+  unterschreibt selbst), kein Satz über die Bank, keine eigene Zusage zu Aufschub, Konto und Karte nur für Kunden in Deutschland.
+  Kapitel 4 nimmt Startgespräch und Reaktivierung aus derselben Quelle; Wortregeln, Einwand-Trainer, Testfragen und die drei
+  Simulator-Fälle A, B und Reaktivierung sind angeglichen. Dieselbe Linie gilt auf der Gesprächs-Seite (Leitfäden A, B, C, Erstanruf,
+  Reaktivierung, Einwände im Startgespräch, Limit-Gespräch — dieselben Texte nutzen Pipeline und Copilot), in der Einführung und im
+  Onboarding-Raum („Ziel jedes Gesprächs: Er weiß, was er als Nächstes tut“ statt „die 74-€-Auskunftszahlung“). Auf der englischen
+  Plattform-Konzept-Seite fehlte der Schritt „Selbstauskunft“.
+- **Wie:** shared/fiaon-onboarding-agenda.ts (agendaFuer, auswertungKurz), GET /agent/onboarding/person/:id/lage liefert `auswertung`
+  aus auskunftFuerAkte (server/lib/fiaon-dokumente.ts, jetzt exportiert), client/src/components/agent/OnboardingCockpit.tsx;
+  client/src/pages/agent/academy/leitfaeden.ts und kapitel-4-gespraech.ts; server/routes/fiaon-office-academy.ts (Simulator);
+  shared/fiaon-leitfaeden.ts (Gesprächs-Seite, Pipeline, Copilot), client/src/pages/agent/tools/gespraech.tsx,
+  client/src/components/agent/Einfuehrung.tsx, client/src/pages/agent/onboarding-raum.tsx; client/src/i18n/plattform-konzept.ts.
+  Jeder gesprochene Satz ist mit den Telefonregeln der Prüf-KI und der Wortwand geprüft.
+- **Wo:** Office › Onboarding (Startgespräche › Gespräch führen); Office › Academy › Leitfäden auf Abruf und Kapitel 4; Office › Tools ›
+  Gespräch; /plattform-konzept und /en/how-the-platform-works.
+
 ## 09.12.2026 — E-561: Office-Startansicht für FIAON Global je Rolle, Schalter „Alte Ansicht“
 
 - **Warum:** Die Startseite des Office (/agent/start) zeigte jedem dieselbe Tagesliste aus der Privatkunden-Zeit (Pipeline, Raten,

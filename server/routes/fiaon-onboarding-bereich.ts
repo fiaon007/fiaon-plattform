@@ -566,6 +566,13 @@ router.get("/agent/onboarding/person/:id/lage", requireAgent, nurOnboarding, nur
       const stand = refFuerBonitaet ? await bonitaetFuer(String(refFuerBonitaet)) : null;
       bonitaet = stand?.grund ?? null;
     } catch { /* Bonität ist Beiwerk — die Lage darf nicht daran scheitern. */ }
+    // ── 09.12.2026 (E-472): DIE BONITÄTSAUSWERTUNG — DERSELBE STAND WIE IN DER AKTE ──
+    // Der Leitfaden „Startgespräch“ (Fassung 3.1) sagt „enthalten“, wenn die Akte „enthalten“ zeigt, sonst den Kundenpreis.
+    // Vorher sagte die Agenda jedem Kunden „nicht im Paket enthalten“. Jetzt liest das Cockpit denselben Auskunft-Stand
+    // wie die Akte (auskunftFuerAkte → auskunftStand, Stufe „inklusive“ = BONITAET_INKLUSIVE_SQL) und zeigt mit
+    // agendaFuer() nur den Satz, der stimmt. Lesend; eine Störung lässt die Agenda bei beiden Fällen (null).
+    const { auskunftFuerAkte } = await import("../lib/fiaon-dokumente");
+    const auswertung = await auskunftFuerAkte(id, sqlPool).catch(() => null);
     // ── P7 (28.08.2026): Die Kundendaten GEHÖREN ins Cockpit ──────────────
     // „Sobald ich auf Gespräch führen klicke, sehe ich die Kundendaten nicht
     // mehr." Stammdaten und Ratenstand kommen jetzt mit — das Cockpit zeigt
@@ -600,6 +607,7 @@ router.get("/agent/onboarding/person/:id/lage", requireAgent, nurOnboarding, nur
       paket: paketZeile?.paket ?? null,
       zahlungsstand: paketZeile ? zahlungsstatusText(paketZeile.status) : null,
       bonitaet,
+      auswertung,
       stammdaten: stamm ? {
         name: [stamm.vorname, stamm.nachname].filter(Boolean).join(" "),
         geburtsdatum: stamm.birth_date ?? null,

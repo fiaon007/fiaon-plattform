@@ -27,7 +27,7 @@ import { NichtErschienenWahl } from "@/components/agent/NichtErschienen";
 import { KernbotschaftKarte } from "@/components/KernbotschaftKarte";
 import { FiaonEbene } from "@/components/FiaonEbene";
 import {
-  AGENDA, darfAbschliessen, fortschritt, type AgendaStand,
+  AGENDA, agendaFuer, auswertungKurz, darfAbschliessen, fortschritt, type AgendaAuswertung, type AgendaStand,
 } from "@shared/fiaon-onboarding-agenda";
 // 06.09.2026 (Scheibe 7, Modul A): Die zehn Fragen und die Regeln kommen aus
 // derselben Datei wie im Kundenbereich — eine Quelle, zwei Tische.
@@ -92,6 +92,11 @@ interface Lage {
   zahlungsstand: string | null;
   dokumente: { fehlend?: { art: string; label: string }[]; stand: string | null } | null;
   bonitaet: string | null;
+  /**
+   * 09.12.2026 (E-472): der Stand der Bonitätsauswertung, wie ihn die Akte zeigt (auskunftFuerAkte) —
+   * „Im Paket enthalten“ oder mit Preis. Daraus baut agendaFuer() die Sätze dieses Gesprächs.
+   */
+  auswertung?: AgendaAuswertung | null;
   stufe: string | null;
   /** P7 (28.08.2026): Stammdaten und Ratenstand — die Kundendaten IM Cockpit. */
   stammdaten?: {
@@ -246,6 +251,9 @@ export function OnboardingCockpit({
 
   const prozent = useMemo(() => fortschritt(stand), [stand]);
   const pruefung = useMemo(() => darfAbschliessen(stand), [stand]);
+  // 09.12.2026 (E-472): Die Agenda für DIESEN Kunden — Bonität und Abo-Klarheit nach dem Stand der Akte.
+  // Bis die Lage da ist (oder bei einer Störung) stehen beide Fälle als Regie da, wie in der Academy.
+  const schritte = useMemo(() => agendaFuer(lage?.auswertung ?? null), [lage]);
 
   const abhaken = useCallback((key: string) => {
     setStand((v) => ({
@@ -486,6 +494,8 @@ export function OnboardingCockpit({
                 ["Geburtsdatum", lage.stammdaten.geburtsdatum ? geburtsdatumMitAlter(lage.stammdaten.geburtsdatum) : "—"],
                 ["Adresse", lage.stammdaten.adresse || "—"],
                 ["E-Mail", lage.stammdaten.email || "—"],
+                // 09.12.2026 (E-472): „enthalten“ oder mit Preis — derselbe Stand wie in der Akte, vor dem ersten Satz sichtbar.
+                ["Bonitätsauswertung", auswertungKurz(lage.auswertung) || "—"],
                 ["Bonitätsauskunft", lage.bonitaet || "—"],
                 ["Raten", lage.raten
                   ? `${lage.raten.bezahlt} bezahlt · ${lage.raten.offen} offen${lage.raten.ueberfaellig ? ` · ${lage.raten.ueberfaellig} überfällig` : ""}${lage.raten.rateCents != null ? ` · ${(lage.raten.rateCents / 100).toLocaleString("de-DE", { minimumFractionDigits: 2 })} €/Monat` : ""}`
@@ -562,7 +572,7 @@ export function OnboardingCockpit({
 
           {/* ── DIE AGENDA ───────────────────────────────────────────── */}
           <ol className="fi-ob-agenda">
-            {AGENDA.map((a, i) => {
+            {schritte.map((a, i) => {
               const getan = stand.erledigt.includes(a.key);
               const auf = offen === a.key;
               const notiz = stand.notizen[a.key] ?? "";

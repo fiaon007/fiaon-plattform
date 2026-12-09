@@ -10,7 +10,9 @@
 //   · Kacheln = Filter (heute geplant · heute erledigt · nicht erschienen ·
 //     wartet auf Gespräch) — Klick filtert die Liste darunter. Die Zahlen
 //     rechnet der Server seit E-051 auf die EIGENEN Kunden (Rolle agent).
-//   · Ziel-Leiste: 74-€-Auskunftszahlung (10 € Bonus) und Aktivierung.
+//   · Ziel-Leiste: Er weiß, was er als Nächstes tut, und ist freigeschaltet (09.12.2026, E-472 — vorher
+//     „74-€-Auskunftszahlung (10 € Bonus) und Aktivierung“; seit E-365 ist die Bonitätsauswertung für neue
+//     Paketkunden enthalten, die 10 € gibt es nur, wenn die Akte einen Preis zeigt und er sie kauft).
 //   · Komplette Sektion aus calendar.tsx übernommen: Offen/Erledigt/Wartende,
 //     Nachtragen/Nicht erschienen/Einladung, Notiz + Verlauf, Wartende
 //     einladen/anrufen, ZusageTafel ton="dunkel" bei 403.
@@ -198,7 +200,7 @@ function OnboardingInnen() {
         </section>
       )}
 
-      <p className="ob-ziel">Ziel jedes Gesprächs: die <b>74-€-Auskunftszahlung</b> (10 € für dich) und die Aktivierung.</p>
+      <p className="ob-ziel">Ziel jedes Gesprächs: <b>Er weiß, was er als Nächstes tut</b> — und sein Kundenbereich ist freigeschaltet. Die Bonitätsauswertung ist für neue Paketkunden im Paket enthalten; zeigt die Akte einen Preis und er kauft sie, sind das 10 € für dich.</p>
 
       <section className="ob-kacheln" aria-label="Kennzahlen und Filter">
         {kacheln.map((k) => (

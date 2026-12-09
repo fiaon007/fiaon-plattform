@@ -5,6 +5,39 @@ Jede Änderung am System bekommt hier einen Eintrag im selben Commit:
 
 ---
 
+## 09.12.2026 — E-566: Die große Einführung im Office erklärt FIAON Global je Rolle (Nachtrag zu E-561)
+
+- **Warum:** Die große Einführung (der geführte Rundgang beim ersten Login, Knopf „Einführung“ im Handy-Menü, Kachel
+  „Einführung neu starten“ unter More) erzählte jedem dieselben 17 Schritte aus dem Privatkunden-Geschäft — auch Konten, die
+  seit E-561 die neue Startansicht für FIAON Global haben: „Dashboard – dein Schreibtisch“ mit Kasse und Karten, den
+  Pflichtschritt Wochenplan („ohne Plan keine Kunden“, Erinnerung alle 5 Minuten), Pipeline, Bestand, Collections und Tools.
+  Diese Räume zeigt die Leiste in der neuen Ansicht gar nicht.
+- **Was jetzt gilt:** Wer eine Rolle in FIAON Global hat und auf der neuen Ansicht steht, bekommt eine eigene, kurze
+  Einführung je Ansicht — und sie führt nur in Räume, die seine Leiste wirklich zeigt:
+  - **Vertrieb:** Willkommen, Online oder Pause, das Dashboard als „eine Liste für heute“ (Warten auf dich → neue Leads →
+    geplatzte Termine → Nachfassen), Firmen (Karte, Leitfaden, Ergebnis nach jedem Anruf, Erstgespräch eintragen), Calendar,
+    Global (wenn sichtbar), Tasks, Team und Feed, Academy, Wallet.
+  - **Gespräche:** zuerst die Zeiten für Gespräche (mindestens 15 Stunden — nur hier ist der Wochenplan Pflicht), dann das
+    Dashboard (Ergebnis fehlt → Gespräche heute und morgen mit Mappe → Angenommen – jetzt anrufen → offene Angebote),
+    Firmen, Calendar (Ergebnis, „Zeit blockieren“), Tasks, Team und Feed, Academy, Wallet.
+  - **Back Office:** wenige Schritte in ganz einfachen Sätzen: Willkommen, Online oder Pause, das Dashboard (Gründung bestellen
+    → Das wartet auf dich → Hier fehlt etwas vom Kunden), der Raum Back Office („Wartet auf mich“, Akte, Kundenportal),
+    Tasks, Team und Feed, Wallet. Jedes Fachwort steht beim ersten Mal mit Erklärung da („Akte (= alles zu einem Kunden an
+    einem Ort)“).
+  Überall erklärt das Dashboard den Schalter „Neue Ansicht / Alte Ansicht“; wer mehrere Ansichten hat, erfährt von
+  „Ich sehe:“. Konten ohne Global-Rolle und die alte Ansicht bekommen die Einführung Wort für Wort wie bisher.
+- **Behoben (für alle, auch die bisherige Einführung):** Nach jedem Raumwechsel stand in der Einführung noch der alte
+  Schritt — man musste ein zweites Mal „Weiter“ drücken. Grund: Der Schritt wurde erst nach dem Zeichnen gemerkt, die neue
+  Seite baut die Einführung aber vorher neu auf. Jetzt merkt sie ihn sofort beim Klick (am Prüfstand gemessen: vorher hing
+  jede Fassung beim ersten Raumwechsel, jetzt läuft sie durch).
+- **Wer welche Fassung bekommt:** nie ein Name im Code — die Rolle kommt aus den Chefbüro-Einstellungen (Rückholung ›
+  FIAON Global), die Räume aus der Leiste. Solange beim allerersten Öffnen eines Geräts die Ansicht noch lädt, zeigt sich
+  keine Karte (sonst spränge der Text um); kommt ein Raum erst nach der Server-Probe in die Leiste, bleibt die Einführung
+  beim richtigen Schritt.
+- **Wo:** Office › More › „Einführung neu starten“ (am Handy: Menü › „Einführung“). Code: `shared/fiaon-global-einfuehrung.ts`
+  (alle Sätze und die Regel), `client/src/components/agent/Einfuehrung.tsx` (Weiche), `client/src/pages/agent/OfficeShell.tsx`
+  (reicht Ansicht und Räume hinein). Prüfstand: `scripts/pruef-e566-einfuehrung.ts`.
+
 ## 09.12.2026 — E-556 (Nachtrag): Reste der vierten Gegenprüfung
 
 - **Warum:** Die nachträgliche Gegenprüfung des letzten Bauschritts (Kundensicht/Wortlaut + Technik) fand keinen Muss-Fund, aber

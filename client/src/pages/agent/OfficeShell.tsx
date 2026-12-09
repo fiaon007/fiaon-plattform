@@ -587,7 +587,9 @@ export function OfficeShell({ children, agent, rolle, zaehler, onRefresh, logout
           <AnsichtSchalter inSchublade />
           <div className="of-schublade-fuss"><button type="button" onClick={() => { setMenueOffen(false); window.dispatchEvent(new CustomEvent("fiaon-einfuehrung-starten")); }}><Compass size={17} /><span>Einführung</span></button><button type="button" onClick={logout}><LogOut size={17} /><span>Abmelden</span></button></div>
         </aside>
-        <Einfuehrung rolle={rolle} />
+        {/* E-566: Die Einführung erzählt in der neuen Ansicht (FIAON Global) die Schritte je Rolle — und führt nur in Räume,
+            die diese Leiste gerade zeigt. Ohne Global-Rolle und in der alten Ansicht: wie bisher. */}
+        <Einfuehrung rolle={rolle} start={start} raeume={sichtbar.map((r) => r.href)} />
       </div>
     </Ctx.Provider>
   );

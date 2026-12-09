@@ -84,6 +84,30 @@ export interface AgentUpdate {
 // Neueste zuerst.
 export const AGENT_UPDATES: AgentUpdate[] = [
   {
+    // E-566 (09.12.2026, Nachtrag zu E-561): Die große Einführung erklärt die neue Ansicht je Rolle. Nicht „wichtig“ — die
+    // Arbeitsweise hat die Neuigkeit zur Startseite schon angekündigt; hier zieht die Einführung nach.
+    id: "2026-12-09-e566-einfuehrung-global",
+    date: "2026-12-09",
+    category: "Verbessert",
+    title: "FIAON Global: Die Einführung erklärt jetzt deine neue Ansicht",
+    summary:
+      "Wer für FIAON Global arbeitet, bekommt in der Einführung nur noch die Räume, die er wirklich sieht – mit dem Dashboard als "
+      + "Liste für heute und dem Schalter „Alte Ansicht“.",
+    changes: [
+      "Vertrieb: Liste für heute, Raum Firmen mit Leitfaden und Ergebnis nach jedem Anruf, Calendar, Tasks, Team, Academy, Wallet.",
+      "Gespräche: zuerst deine Zeiten für Gespräche, dann die Liste mit Mappe und „Ergebnis eintragen“, Firmen und Calendar.",
+      "Back Office: wenige, kurze Schritte – Liste für heute, Raum Back Office mit „Wartet auf mich“, Tasks, Team, Wallet. Jedes "
+      + "Fachwort ist beim ersten Mal erklärt.",
+      "Ohne Rolle in FIAON Global und in der alten Ansicht bleibt die Einführung, wie sie war.",
+      "Für alle behoben: Nach einem Raumwechsel in der Einführung musstest du zweimal „Weiter“ drücken – jetzt reicht einmal.",
+    ],
+    howto: [
+      "More → „Einführung neu starten“ (am Handy: Menü → „Einführung“).",
+      "Mit dem Knopf oder den Pfeiltasten weiter, „Überspringen“ beendet sie.",
+    ],
+    link: { href: "/agent/more", label: "Zu More" },
+  },
+  {
     // E-556 (09.12.2026): Firmen-Cockpit auf das eine Produkt — neue Arbeitsweise (Abschluss am Telefon entfällt), darum „wichtig“.
     id: "2026-12-09-e556-cockpit-ein-produkt",
     date: "2026-12-09",

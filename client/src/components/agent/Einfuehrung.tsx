@@ -18,7 +18,7 @@
 //          Reaktivierung überfälliger Raten (50 %-Bonus, weicher Leitfaden).
 //          Collections- und Startgespräch-Schritt gehören für ALLE hinein.
 //          Die `rolle`-Prop bleibt nur für eine Kleinigkeit: Bei 'inkasso'
-//          (Diana, Back-Office Forderungen & Zahlungen) kommt ein Zusatzsatz,
+//          (Back-Office Forderungen & Zahlungen) kommt ein Zusatzsatz,
 //          dass sie ALLE überfälligen Kunden sieht.
 //
 // Weil jede Agentenseite ihre eigene AgentShell/OfficeShell aufbaut, wird
@@ -33,6 +33,29 @@
 // Wortregeln: Mitarbeiter geduzt, Kunden in zitierten Sätzen gesiezt,
 // nie „beraten“/„Garantie“, keine Emojis. Bestand: KEIN 10er-Limit (Plan
 // §15a) — Arbeitsliste 6 (2+2+2), Bestand bis 500, Übergabe = Provision weg.
+//
+// ── E-566 (09.12.2026, Nachtrag zu E-561), Vorher → Nachher ────────────────
+// VORHER:  Auch wer seit E-561 die neue Global-Startansicht hat, bekam die 17
+//          Schritte aus dem Privatkunden-Geschäft — mit Räumen (Pipeline,
+//          Bestand, Collections, Tools), die seine Leiste gar nicht zeigt.
+// NACHHER: Steht das Konto auf der neuen Ansicht (Prop `start.stand ===
+//          "global"`), kommen die Schritte aus shared/fiaon-global-einfuehrung.ts:
+//          je Ansicht (Vertrieb, Gespräche, Back Office), nur Räume aus der
+//          Leiste (Prop `raeume`), das Dashboard als „eine Liste für heute“
+//          samt Schalter „Alte Ansicht“. Ohne Global-Rolle und in der alten
+//          Ansicht bleibt `schritteFuer` Wort für Wort, wie es war.
+//          Beide Props kommen aus der OfficeShell (kein Import von dort — der
+//          Import-Kreis von oben gilt auch hier). Solange die Ansicht noch
+//          lädt (allererstes Öffnen eines Geräts), zeigt sich keine Karte:
+//          sonst spränge der Text mitten im ersten Schritt um.
+//          Der laufende Schritt merkt sich zusätzlich seinen Schlüssel: Kommt
+//          ein Raum erst nach der Server-Probe in die Leiste, rückt die
+//          Einführung nicht auf einen fremden Schritt.
+//          Raumwechsel (gemessen am Prüfstand, galt auch für die bisherige
+//          Einführung): Der Schritt stand nur im Effekt im sessionStorage —
+//          der lief nie, weil die neue Seite die Einführung vorher neu baut.
+//          Folge: Nach jedem Raumwechsel stand der alte Schritt da, man musste
+//          zweimal „Weiter“ drücken. Jetzt merkt `gehe()` ihn sofort.
 // ═══════════════════════════════════════════════════════════════════════════
 import { useEffect, useMemo, useState } from "react";
 import { useLocation } from "wouter";
@@ -41,12 +64,24 @@ import {
   FileText, Phone, Calendar, Wrench, MessagesSquare, Wallet, GraduationCap,
   Users, Landmark, Flag, ChevronLeft, ChevronRight, X,
 } from "lucide-react";
+import { globalEinfuehrung, type EinfuehrungBild } from "@shared/fiaon-global-einfuehrung";
+import type { StartAnsicht } from "@shared/fiaon-global-start";
 import "@/styles/office-einfuehrung.css";
 
 interface Schritt { key: string; titel: string; ziel?: string; lage: "mitte" | "rand"; Icon: any; absaetze: string[] }
 
 const CACHE = "fiaon_einfuehrung";       // localStorage: "gesehen" = nicht mehr automatisch zeigen
 const LAUF = "fiaon_ef_schritt";         // sessionStorage: laufender Rundgang überlebt Raumwechsel
+const LAUF_KEY = "fiaon_ef_schritt_key"; // sessionStorage (E-566): Schlüssel des laufenden Schritts
+
+/** E-566: die Ansicht aus der OfficeShell (useOffice().start) — nur, was die Einführung braucht. */
+export interface EinfuehrungStart { stand: "laedt" | "ohne" | "global" | "alt"; vorgabe: StartAnsicht | null; ansichten: StartAnsicht[] }
+
+/** E-566: die Bilder der Global-Schritte — dieselben Zeichen wie in der bisherigen Einführung (keine neuen). */
+const GLOBAL_BILD: Readonly<Record<EinfuehrungBild, any>> = {
+  willkommen: Sparkles, status: Activity, zeiten: Clock, liste: LayoutDashboard, firmen: Phone, kalender: Calendar,
+  auftraege: Layers, akte: FileText, aufgaben: CheckCircle2, team: Users, academy: GraduationCap, wallet: Wallet, fertig: Flag,
+};
 
 // Eigener kleiner api-Helfer statt Import aus shared.tsx — siehe Kopfkommentar
 // (Import-Kreis). Gleicher Weg, gleiche Antwortform.
@@ -225,18 +260,46 @@ function schritteFuer(rolle: string): Schritt[] {
   return s;
 }
 
-export function Einfuehrung({ rolle }: { rolle: string }) {
+export function Einfuehrung({ rolle, start, raeume }: {
+  rolle: string;
+  /** E-566: die Ansicht des Kontos (aus useOffice().start). PFLICHT an jeder Stelle, die die Einführung einbaut — sonst
+   *  bekäme ein Global-Konto wieder die Privat-Schritte. Die Typprüfung meldet eine vergessene Stelle. */
+  start: EinfuehrungStart | null;
+  /** E-566: die Räume, die die Leiste gerade zeigt (href) — nur für die Global-Einführung. Ebenfalls Pflicht. */
+  raeume: string[];
+}) {
   const [location, navigate] = useLocation();
-  const schritte = useMemo(() => schritteFuer(rolle), [rolle]);
+  // E-566: Neue Ansicht (FIAON Global) → Schritte je Rolle aus shared; sonst die bisherigen, unverändert. Die Listen kommen
+  // als Text-Schlüssel in die Abhängigkeiten — die OfficeShell baut die Arrays bei jedem Bild neu.
+  const stand = start?.stand ?? "ohne";
+  const vorgabe = stand === "global" ? start?.vorgabe ?? null : null;
+  const ansichtenText = (start?.ansichten ?? []).join(",");
+  const raeumeText = (raeume ?? []).join("|");
+  const schritte = useMemo<Schritt[]>(() => {
+    if (!vorgabe) return schritteFuer(rolle);
+    return globalEinfuehrung({
+      vorgabe,
+      ansichten: ansichtenText.split(",").filter(Boolean) as StartAnsicht[],
+      raeume: raeumeText.split("|").filter(Boolean),
+    }).map((x) => ({ key: x.key, titel: x.titel, ziel: x.ziel, lage: x.lage, Icon: GLOBAL_BILD[x.bild], absaetze: x.absaetze }));
+  }, [vorgabe, rolle, ansichtenText, raeumeText]);
+  // Solange die Ansicht lädt (nur beim allerersten Öffnen eines Geräts), steht noch nicht fest, welche Einführung gilt.
+  const laedt = stand === "laedt";
 
   // Laufender Rundgang überlebt Raumwechsel (jede Seite baut die Shell neu auf).
   const [offen, setOffen] = useState(() => { try { return sessionStorage.getItem(LAUF) != null; } catch { return false; } });
   const [schritt, setSchritt] = useState(() => { try { const v = sessionStorage.getItem(LAUF); return v ? Math.max(0, Number(v) || 0) : 0; } catch { return 0; } });
   useEffect(() => { try { if (offen) sessionStorage.setItem(LAUF, String(schritt)); else sessionStorage.removeItem(LAUF); } catch { /* egal */ } }, [offen, schritt]);
+  // E-566: Der Schlüssel des laufenden Schritts geht vor der Nummer — so bleibt die Einführung beim richtigen Schritt, auch
+  // wenn ein Raum (Global, Back Office) erst nach der Server-Probe in die Leiste kommt. Gesetzt nur beim Blättern und Starten.
+  const [schrittKey, setSchrittKey] = useState<string | null>(() => { try { return sessionStorage.getItem(LAUF_KEY); } catch { return null; } });
+  useEffect(() => { try { if (offen && schrittKey) sessionStorage.setItem(LAUF_KEY, schrittKey); else sessionStorage.removeItem(LAUF_KEY); } catch { /* egal */ } }, [offen, schrittKey]);
+  const anker = schrittKey ? schritte.findIndex((x) => x.key === schrittKey) : -1;
+  const i = anker >= 0 ? anker : Math.min(schritt, schritte.length - 1);
 
   // Neustart von außen (More-Kachel, Schubladen-Fuß).
   useEffect(() => {
-    const starten = () => { setSchritt(0); setOffen(true); };
+    const starten = () => { setSchritt(0); setSchrittKey(null); setOffen(true); };
     window.addEventListener("fiaon-einfuehrung-starten", starten);
     return () => window.removeEventListener("fiaon-einfuehrung-starten", starten);
   }, []);
@@ -249,7 +312,7 @@ export function Einfuehrung({ rolle }: { rolle: string }) {
     api("/agent/einfuehrung").then((r) => {
       if (weg || !r.ok) return;
       if (r.json.gesehen) { try { localStorage.setItem(CACHE, "gesehen"); } catch { /* egal */ } }
-      else { setSchritt(0); setOffen(true); }
+      else { setSchritt(0); setSchrittKey(null); setOffen(true); }
     }).catch(() => { /* Ohne Server keine Automatik — Neustart geht immer von Hand. */ });
     return () => { weg = true; };
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -257,6 +320,7 @@ export function Einfuehrung({ rolle }: { rolle: string }) {
 
   const beenden = () => {
     setOffen(false);
+    setSchrittKey(null);
     try { localStorage.setItem(CACHE, "gesehen"); } catch { /* egal */ }
     api("/agent/einfuehrung", { method: "POST", body: JSON.stringify({}) }).catch(() => {});
   };
@@ -265,25 +329,29 @@ export function Einfuehrung({ rolle }: { rolle: string }) {
     if (n < 0) return;
     if (n >= schritte.length) { beenden(); return; }
     setSchritt(n);
+    setSchrittKey(schritte[n].key);
+    // E-566: SOFORT merken, nicht erst im Effekt. Führt der Schritt in einen anderen Raum, baut die neue Seite die
+    // Einführung neu auf, bevor die Effekte dieser Instanz laufen — gemessen am Prüfstand stand dort sonst der alte
+    // Schritt, und man musste ein zweites Mal „Weiter“ drücken (auch in der bisherigen Einführung).
+    try { sessionStorage.setItem(LAUF, String(n)); sessionStorage.setItem(LAUF_KEY, schritte[n].key); } catch { /* egal */ }
     const z = schritte[n].ziel;
     if (z && location !== z && !location.startsWith(z + "?")) navigate(z);
   };
 
-  // Tastatur: ←/→ blättern, Escape überspringt.
+  // Tastatur: ←/→ blättern, Escape überspringt. (E-566: nicht, solange die Ansicht noch lädt — dann ist keine Karte zu sehen.)
   useEffect(() => {
-    if (!offen) return;
+    if (!offen || laedt) return;
     const taste = (e: KeyboardEvent) => {
-      if (e.key === "ArrowRight") { e.preventDefault(); gehe(Math.min(schritt + 1, schritte.length)); }
-      else if (e.key === "ArrowLeft") { e.preventDefault(); gehe(schritt - 1); }
+      if (e.key === "ArrowRight") { e.preventDefault(); gehe(Math.min(i + 1, schritte.length)); }
+      else if (e.key === "ArrowLeft") { e.preventDefault(); gehe(i - 1); }
       else if (e.key === "Escape") beenden();
     };
     window.addEventListener("keydown", taste);
     return () => window.removeEventListener("keydown", taste);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [offen, schritt, schritte, location]);
+  }, [offen, laedt, i, schritte, location]);
 
-  if (!offen) return null;
-  const i = Math.min(schritt, schritte.length - 1);
+  if (!offen || laedt) return null;
   const s = schritte[i];
   const letzter = i === schritte.length - 1;
 

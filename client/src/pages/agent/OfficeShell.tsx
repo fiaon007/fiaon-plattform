@@ -537,7 +537,7 @@ export function OfficeShell({ children, agent, rolle, zaehler, onRefresh, logout
         <NeuRahmen agent={agent} raeume={sichtbar} privat={privatRaeume} aktivHref={aktivNeu?.href ?? null} zaehler={zaehler} gruppen={GRUPPEN}
                    praesenz={praesenz === "telefon" ? "da" : praesenz} praesenzListe={WAEHLBAR.map((k) => ({ key: k, label: PRAESENZ[k][0], farbe: PRAESENZ[k][1] }))}
                    setPraesenz={setPraesenz} logout={logout} banner={banner} ansicht={{ waehlen: (alt) => void ansichtWaehlen(alt), wechselt, fehler: wechselFehler }}
-                   ohneMarke={(href) => href === "/agent/aufgaben"} unten={<>{modale}<Einfuehrung rolle={rolle} /></>}>
+                   ohneMarke={(href) => href === "/agent/aufgaben"} unten={<>{modale}<Einfuehrung rolle={rolle} start={start} raeume={sichtbar.map((r) => r.href)} /></>}>
           {neuSeite ? children : <AltRaum szene={szene} dunkel={dunkel} voll={voll}>{children}</AltRaum>}
         </NeuRahmen>
       ) : (

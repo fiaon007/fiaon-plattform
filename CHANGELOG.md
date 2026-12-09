@@ -5,6 +5,30 @@ Jede Änderung am System bekommt hier einen Eintrag im selben Commit:
 
 ---
 
+## 09.12.2026 — E-556 (Nachtrag): Reste der vierten Gegenprüfung
+
+- **Warum:** Die nachträgliche Gegenprüfung des letzten Bauschritts (Kundensicht/Wortlaut + Technik) fand keinen Muss-Fund, aber
+  Reste: Mara folgte „Österreich gewinnt immer“ nur halb (die Mail-Endung zählte bei ihr nicht), ihre Wand ließ häufige Sätze wie
+  „Herr Schwarzott wird Sie morgen anrufen“ durch, ihr englisches Wissen enthielt „Fast-Track“ (das die Englisch-Regel anhält), die
+  Kundenmails rund um „Mein Auftrag“ zeigten die Zeile „Paket:“, und zwei Office-Texte sagten noch „Justin liest/führt das Gespräch“.
+- **Was jetzt gilt:** Mara nimmt das Land wie alle anderen (Anfrage → Vorwahl → Mail-Endung, dazu die WhatsApp-Vorwahl; Österreich
+  gewinnt). Die Wand hält auch „wird Sie anrufen“, „hat … Zeit“, „Er ruft …“ als neuen Satz und „führt unser Gründer Justin
+  Schwarzott“ an; für ein anderes Land nur echte Konto- und Kartenwörter (nicht „take into account“, „business card“); englisch
+  „priority handling“ auch im Wissen. Zahlungserinnerung, Zugangs-, Etappen-, Auftrags-, Start- und Stichtag-Mail: „Leistung“
+  statt „Paket“ (englisch „Service“). Global-Liste im Office: Spalte „Leistung“. Terminbestätigung an eine Privatperson ohne Firma:
+  „Wir besprechen Ihr Vorhaben …“ statt „… wo Ihr Unternehmen heute steht …“; englisch „We will discuss …“. Die Anruf-Karte vor dem
+  Gespräch nennt den passenden Weg (Honorarrechner oder persönlich) statt einer „Paket-Idee“. Der Auftrag „Lead anrufen“ schließt
+  sich mit dem Namen dessen, der das Erstgespräch führt. Die Info-Mail-Route nimmt dieselbe Anfrage wie das Cockpit (auch die über
+  die Karte verknüpfte); die Österreich-Sperre ist eine Regel ohne Datenbank-Abzweig. Der Hinweis „Österreich: keine Kaltakquise“
+  steht in Warnfarbe mit dem Grund (Vorwahl oder Mail-Endung). Die KI-Vorbereitung für Österreich ohne Anfrage rechnet nicht bei
+  jedem Klick neu. Der Wächter „Nachfass hängt“ und die neue Startansicht erkennen Österreich wie der Versand.
+- **Wie:** `shared/fiaon-global-vertrieb.ts` (infoMailAtSperre, karteSelbstGemeldet, atQuelleDerKarte), `shared/fiaon-mara-business.ts`
+  (maraLand, Wand, ANDERES_WORT), `server/lib/fiaon-radar-faden.ts` (radarSendePruefung). Die Prüfstände prüfen diese Regeln jetzt
+  mit Fällen statt nur über den Quelltext.
+- **Offen bei Justin:** der Fuß der Global-Mails („… nimmt Termine vor Ort wahr. FIAON ist keine Kanzlei und keine Bank.“,
+  „Partnerkanzleien auf Ihr Mandat“) und sein Satz „wir kümmern uns um alles bis zur Unterschrift bei der Bank“.
+- **Wo:** Office › Firmen, Office › Global, Kundenmails von FIAON Global, Mara auf WhatsApp.
+
 ## 09.12.2026 — E-556: Vertriebstexte im Office auf das eine Produkt und die Gesprächsperson
 
 - **Anlass:** Die Gegenprüfung des Schulungs-Leitfadens (08.12.2026) fand im Office, in Mails und auf WhatsApp noch Texte aus
@@ -33,7 +57,8 @@ Jede Änderung am System bekommt hier einen Eintrag im selben Commit:
   Datenkasten ist weg.
 - **Mara Business (WhatsApp):** nennt die Gesprächsperson (bei einem gebuchten Termin den Gastgeber des Termins); führt nicht
   Justin, heißt er „Justin Schwarzott“ (auch im Satz nach „Per E-Mail“). Wissen und Musterdialoge nur noch aus festen Sätzen; ein
-  anderes Land hört nichts zu Konto, Karte und Finanzierung. Vier neue Vorlagen `fiaon_gl_willkommen_v2`, `_termin_v2`,
+  anderes Land hört nichts zu Konto und Karte, zu Kapital und Finanzierung im Einzelnen nur „Für Ihren Wohnsitz besprechen wir
+  Ihr Vorhaben persönlich.“ Vier neue Vorlagen `fiaon_gl_willkommen_v2`, `_termin_v2`,
   `_erinnerung_v2`, `_nachfrage_v2` mit der Gesprächsperson — der Lauf `wa_vorlagen_einreichen` reicht sie nach dem Deploy bei
   Meta ein. Führt nicht Justin, geht bis zur Freigabe keine Vorlage mit seinem Namen (die Bestätigung per Mail läuft weiter); das
   Lagezimmer zeigt solche Fälle gelb als „wartet“ — lehnt Meta eine Vorlage ab oder scheitert das Einreichen, wird es rot mit

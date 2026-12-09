@@ -1521,7 +1521,7 @@ export const RUNDGANG_FIRMEN: RundgangSchritt[] = [
     text: "Weg 1 ist der Normalfall: das Erstgespräch mit „Termin bei Justin eintragen“ fest eintragen. Weg 2, wenn er es lieber schriftlich will: "
       + "„Info-Mail senden“ — die Firma bekommt sofort eine Mail als „FIAON Global“ mit deinem Namen. Unter dem Knopf steht, welche Fassung "
       + "rausgeht; die Meldung danach nennt sie noch einmal. Das Land kommt bei einem Lead zuerst aus seiner Anfrage, sonst aus Vorwahl und "
-      + "Mail-Endung; ist es unklar, geht die vorsichtige Fassung ohne Beträge. "
+      + "Mail-Endung — zeigt eine davon Österreich, gilt immer Österreich; ist es unklar, geht die vorsichtige Fassung ohne Beträge. "
       + "Ein Business-Lead, der sich selbst gemeldet hat, bekommt keine Preisliste: Die Mail nennt, wer sein Erstgespräch führt, seinen "
       + "Terminlink und — für Deutschland und die Schweiz — den Honorarrechner (nach „macht den Antrag“ als Weg zum Angebot, wenn seine "
       + "Anfrage dazu passt); Antworten gehen an Justin. Hat er schon einen Termin, geht keine Info-Mail. "

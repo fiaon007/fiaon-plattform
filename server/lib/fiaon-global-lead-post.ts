@@ -1789,12 +1789,19 @@ export interface InfoMailUrteil {
  * Gutachten 0, Mangel 6); nach „nicht erreicht“ übernimmt Justins N1, wenn das Nachfassen läuft (Gutachten 1, Mangel 9);
  * das Mail-Budget gilt. Ohne Anfrage (Kaltakquise) bleibt alles wie bisher.
  */
-export async function infoMailUrteil(firma: { email: string | null; telefon: string | null }, letztesErgebnis: string | null, lauf: Lauf = sqlPool): Promise<InfoMailUrteil> {
+export async function infoMailUrteil(firma: { id?: number | null; email: string | null; telefon: string | null }, letztesErgebnis: string | null, lauf: Lauf = sqlPool): Promise<InfoMailUrteil> {
   // Der Einstieg „danke für das Gespräch eben“ nur nach einem erreichten Anruf (Plan 4.6) — ohne Anruf ein neutraler.
   const art: InfoMailUrteil["art"] = letztesErgebnis && /^erreicht_/.test(letztesErgebnis) ? "erreicht"
     : letztesErgebnis && ["nicht_erreicht", "mailbox"].includes(letztesErgebnis) ? "nicht_erreicht" : "neutral";
-  const { offeneAnfrageFuer } = await import("./fiaon-lead-weg");
-  const a = await offeneAnfrageFuer(firma.email, firma.telefon, lauf).catch(() => null);
+  // E-556 Runde 5 (09.12.2026, Gegenprüfung 4, Technik-Fund 5), vorher → nachher: Vorher nur die offene Anfrage mit derselben Mail
+  // oder Nummer wie die Karte (offeneAnfrageFuer). Das Cockpit nimmt aber die Anfrage, die an der KARTE hängt (anfrageZurFirma: erst
+  // die Verknüpfung über firma_id, dann dieselbe Suche über Mail und Nummer — dieselben 60 Tage, kein Test, kein Privat-Weg). Hing eine
+  // Anfrage nur über die Verknüpfung an der Karte, sagte das Cockpit „Fassung Österreich“, die Route schickte die Kaltakquise-Fassung,
+  // ohne Lead-Regeln und ohne Vermerk (Justins Nachfass lief weiter). Nachher mit der Kennung der Karte dieselbe Anfrage wie das Cockpit;
+  // ohne Kennung (alte Aufrufer, Prüfstände) wie bisher.
+  const a = firma.id
+    ? await import("./fiaon-lead-takt").then(async (m) => { const id = await m.anfrageZurFirma(Number(firma.id), lauf); return id ? { anfrageId: id } : null; }).catch(() => null)
+    : await import("./fiaon-lead-weg").then((m) => m.offeneAnfrageFuer(firma.email, firma.telefon, lauf)).catch(() => null);
   if (!a) return { lead: false, anfrageId: null, sperre: null, link: null, art, land: null };
   const lage = await leadLageLesen(a.anfrageId, lauf).catch(() => null);
   if (!lage) return { lead: false, anfrageId: null, sperre: null, link: null, art, land: null };

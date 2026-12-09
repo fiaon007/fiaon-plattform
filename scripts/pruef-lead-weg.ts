@@ -180,11 +180,20 @@ abschnitt("A6 D2 „Termin steht“ und D3 „Anruf-Karte“ (rein)");
   ok(d3.text.startsWith("ANRUF UM 14:00 UHR: Pruef Logistik GmbH — +49 151 00000001"), "D3: erste Zeile Uhrzeit, Firma, Nummer");
   ok(/in 60 Minuten rufst du/.test(d3.text), "D3: „in 60 Minuten“");
   ok(d3.knoepfe[0]?.url === "tel:+4915100000001", "D3: der tel:-Knopf ist der erste");
-  ok(/FÜR DEIN GESPRÄCH/.test(d3.text) && /Frage 3:/.test(d3.text) && /Paket-Idee: Global Kapital/.test(d3.text), "D3: Einstieg, drei Fragen, Paket-Idee");
-  ok(/Auftragslink zum Schicken: https:\/\/fiaon\.com\/business\/start\?paket=global_kapital/.test(d3.text), "D3: Auftragslink der Paket-Idee (Gutachten 1, Mangel 16)");
+  // E-556 Runde 5 (09.12.2026, Gegenprüfung 4), vorher → nachher: „Paket-Idee: Global Kapital … Auftragslink zum Schicken:
+  // …/business/start?paket=global_kapital“ (vier Pakete, seit E-509 nicht mehr im Verkauf) → der passende Weg nach derselben Weiche
+  // wie Info-Mail und Team-Leitfaden (mit Kapital unter 1 Mio. US-$ → Honorarrechner, sonst persönlich).
+  const { honorarrechnerUrl: hrUrl } = await import("../shared/fiaon-global-vertrieb");
+  ok(/FÜR DEIN GESPRÄCH/.test(d3.text) && /Frage 3:/.test(d3.text) && /– Passender Weg: Angebot im Honorarrechner \(nur Deutschland und Schweiz\)/.test(d3.text) && !/Paket-Idee|paket=|Global Kapital/.test(d3.text),
+    "D3: Einstieg, drei Fragen, der passende Weg — keine „Paket-Idee“ mehr (Runde 5)");
+  ok(d3.text.includes(`Link zum Schicken: ${hrUrl("de")}`), "D3: der Link zum Honorarrechner zum Schicken (Runde 5)");
   ok(/Ergebnis eintragen: Chefbüro › Global-Kunden › Gespräche/.test(d3.text) && d3.knoepfe.some((k) => /Ergebnis eintragen/.test(k.text)), "D3: „Ergebnis eintragen“");
   ok(/keine Aufgabe für dich/.test(d3.text), "D3: keine Aufgabe an Justin");
-  ok(d3.links.every((l) => [stand.cockpitUrl, "https://fiaon.com/business/start?paket=global_kapital"].includes(l) || /\/chef\/global-kunden\?gespraeche=offen$/.test(l)), "D3: klickbar nur Cockpit, Ergebnis, Auftragslink");
+  ok(d3.links.every((l) => [stand.cockpitUrl, hrUrl("de")].includes(l) || /\/chef\/global-kunden\?gespraeche=offen$/.test(l)) && d3.links.includes(hrUrl("de")), "D3: klickbar nur Cockpit, Ergebnis, Honorarrechner (Runde 5)");
+  // Ohne Kapital (Vorhaben 2, kein Rahmen): der persönliche Weg, kein Link zum Honorarrechner.
+  const ohneKapital = LW.d3Mail({ ...stand, basis: { ...basis, antworten: [{ schluessel: "vorhaben", frage: "Was planen Sie mit Ihrer US-Gesellschaft?", antwort: "Ein Geschäft in den USA aufbauen", code: "vorhaben_2" }] } }, new Date("2026-11-11T12:00:00Z"));
+  ok(/– Passender Weg: persönlich — das Angebot legst du nach dem Gespräch an/.test(ohneKapital.text) && !ohneKapital.links.includes(hrUrl("de")) && !/Paket-Idee/.test(ohneKapital.text),
+    "D3 ohne Kapital: „Passender Weg: persönlich“, kein Honorarrechner-Link (Runde 5)");
   ok(!BANK_SATZ.test(d3.text), "D3: kein Bank-/Institut-Satz");
   const ohneFaden = LW.d2Mail({ ...stand, faden: { stamm: null, kopfzeilen: null, erste: true }, weg: "link" });
   ok(/^Termin steht: Pruef Logistik GmbH — Mi 11\.11\., 14:00$/.test(ohneFaden.betreff), "D2 ohne Faden: eigener Betreff „Termin steht: …“");
@@ -458,7 +467,13 @@ if (LOKAL_DB) {
   const [lg4] = (await sql`SELECT weg, erzaehlt, einschaetzung FROM fiaon_lead_gespraech WHERE termin_id = ${T4}`) as any[];
   ok(lg4?.weg === "agent" && /Spedition/.test(String(lg4?.erzaehlt)) && lg4?.einschaetzung === "heiss", "Lead-Gespräch: weg agent, Notiz, Einschätzung");
   const au4 = await auftrag(A4);
-  ok(au4?.status === "erledigt" && /Pruef Vertrieb hat ihn bei Justin eingetragen/.test(String(au4?.ergebnis)), "Daniels Auftrag schließt sich („hat ihn bei Justin eingetragen“)");
+  // E-556 Runde 5 (09.12.2026), vorher → nachher: „… hat ihn bei Justin eingetragen … — Justin führt das Gespräch.“ → der Gastgeber
+  // DIESES Termins (seit 08.12. führt die Gesprächsperson): „… hat ihn eingetragen: Erstgespräch mit <Name> … — <Name> führt das Erstgespräch.“
+  const [gast4] = (await sql`SELECT COALESCE(NULLIF(TRIM(ag.name), ''), ag.first_name) AS name FROM fiaon_termine t LEFT JOIN fiaon_agents ag ON ag.id = t.agent_id WHERE t.id = ${T4}`) as any[];
+  const g4 = String(gast4?.name ?? "").trim();
+  ok(au4?.status === "erledigt" && /Pruef Vertrieb hat ihn eingetragen: Erstgespräch/.test(String(au4?.ergebnis)) && !/bei Justin eingetragen|Justin führt das Gespräch/.test(String(au4?.ergebnis))
+    && (g4 ? String(au4?.ergebnis).includes(`${g4} führt das Erstgespräch`) : /das Erstgespräch steht/.test(String(au4?.ergebnis))),
+    `Daniels Auftrag schließt sich mit dem Gastgeber des Termins (${g4 || "ohne Namen"}) — kein „bei Justin eingetragen“ mehr (Runde 5)`, String(au4?.ergebnis ?? ""));
   gesendet.length = 0;
   await LW.terminStehtMelden(T4);
   ok(/Pruef Vertrieb hat ihn im Gespräch erreicht und eingetragen/.test(String(gesendet[0]?.text)) && /WAS ER SELBST ERZÄHLT HAT/.test(String(gesendet[0]?.text)), "D2: „eingetragen von …“ mit der Notiz");

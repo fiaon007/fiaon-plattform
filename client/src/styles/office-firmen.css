@@ -237,7 +237,9 @@
 .fk-pflicht { margin: 0; font: 400 12px/1.45 'Inter', sans-serif; color: rgba(214,227,248,.78); }
 .fk-pflicht b { color: #cfe1ff; font-weight: 600; }
 /* E-556 Runde 4: der Hinweis „Österreich: keine Kaltakquise“ über der Nummer — etwas Luft nach oben. */
-.fk-at-kalt { margin: 10px 0 2px; }
+/* Runde 5: in Warnfarbe (wie „wartet“ in der Stand-Leiste) — man liest ihn, bevor man die Nummer antippt. */
+.fk-at-kalt { margin: 10px 0 2px; color: #fde68a; padding: 6px 10px; border-left: 2px solid rgba(252,211,77,.55); background: rgba(245,158,11,.08); border-radius: 0 8px 8px 0; }
+.fk-at-kalt b { color: #fde68a; }
 .fk-felder-klapp { display: grid; gap: 8px; justify-items: start; }
 @media (max-width: 520px) { .fk-stand-schritt { font-size: 11px; padding: 5px 9px; } }
 /* E-487 (09.11.2026): das Ja zu WhatsApp, am Telefon gefragt — Häkchen direkt über den Ergebnis-Knöpfen (nur Business-Leads). */

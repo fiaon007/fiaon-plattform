@@ -1221,7 +1221,8 @@ abschnitt("A24 E-556 Runde 3 (09.12.2026): keine Kaltakquise-Mail nach Österrei
     "AT-Kalt-Sperre: infoMailNachJa — nur Interesse, Termin, Antrag");
   const firmen = lies("server/routes/fiaon-firmen.ts");
   const mailRoute = firmen.split('router.post("/agent/firmen/:id/mail"')[1]?.split("\n});\n")[0] ?? "";
-  const sperre = mailRoute.indexOf('if (infoMailAtKalt({ land, lead: leadFuerSperre, erreicht: infoMailNachJa(letzter?.ergebnis) })) return res.status(409).json({ ok: false, error: INFO_MAIL_AT_KALT });');
+  // Runde 5: die Sperre als EINE reine Funktion (infoMailAtSperre) mit denselben Eingaben wie das Cockpit.
+  const sperre = mailRoute.indexOf("if (infoMailAtSperre({ land, anfrageLead: urteil.lead, selbstGemeldet: karteSelbstGemeldet(firma), ergebnis: letzter?.ergebnis })) {");
   ok(sperre > 0 && sperre > mailRoute.indexOf("const land = infoMailKartenLand(urteil.land, firma.telefon, firma.email);") && sperre < mailRoute.indexOf("globalInfoMail({")
     && sperre < mailRoute.indexOf("neueMailSendenMitFaden(") && sperre < mailRoute.indexOf("lp.infoMailVermerken("),
     "AT-Kalt-Sperre in der Route: 409 nach dem Land, vor dem Text, dem Senden und dem Vermerk — es geht nichts hinaus, kein Protokoll, kein Nachfass-Stopp");
@@ -1269,7 +1270,8 @@ abschnitt("A24 E-556 Runde 3 (09.12.2026): keine Kaltakquise-Mail nach Österrei
       const PAKET_BANK = /Paket|package|Unterschrift bei der Bank|signature at the bank|\bBank\b|\bbank\b|US-Konto|bank account/;
       for (const land of ["AT", null, "CH", "ANDERES"] as const) {
         const m = mailRendern("global_termin", globalTerminPayload({ ...basis, angabenSatz: T.angabenSatz(ant, sprache, land), land }) as any)!;
-        ok(!!m && m.fehlend.length === 0 && !PAKET_BANK.test(m.text) && m.text.includes(T.terminGespraechSatz(sprache, land)),
+        // Runde 5 (Gegenprüfung 4, Kundensicht-Fund 4): basis.firma ist ein Platzhalter („(Firma noch offen)“) → der Satz ohne „Ihr Unternehmen“.
+        ok(!!m && m.fehlend.length === 0 && !PAKET_BANK.test(m.text) && m.text.includes(T.terminGespraechSatz(sprache, land, { ohneFirma: true })) && !/Ihr Unternehmen heute|your company stands/.test(m.text),
           `${sprache} Terminbestätigung, Land ${land ?? "unbekannt"}: die ganze Mail ohne „Paket“ und ohne Bank-Wort; der Satz „Wir besprechen …“ in der Fassung des Landes ${(PAKET_BANK.exec(m?.text ?? "") ?? [""])[0]}`);
         if (land === "AT" || land === null) ok(!/kapital|capital|Konto|account/i.test(m.text), `${sprache} Terminbestätigung, Land ${land ?? "unbekannt"}: kein Wort zu Kapital oder Konto`);
         if (land === "CH" || land === "ANDERES") ok(m.text.includes(GS.WEITERE_SAETZE["KONTO-CH"][sprache]), `${sprache} Terminbestätigung, Land ${land}: mit dem festen Satz KONTO-CH`);
@@ -1340,8 +1342,8 @@ abschnitt("A24 E-556 Runde 3 (09.12.2026): keine Kaltakquise-Mail nach Österrei
   ok(gespraech.includes('const land = await import("../routes/fiaon-firmen").then((m) => m.gespraechLand(g.id, g)).catch(() => null);') && gespraech.includes("angabenSatz: angabenSatz(antworten, g.sprache, antworten.length ? land : null),")
     && /lead: istLeadGespraech\(\{ quelle: "global", herkunft: g\.herkunft \}\), land,/.test(gespraech),
     "Bestätigung nach dem Verschieben (globalBestaetigungNeu): das Land des Gesprächs (gespraechLand) für beide Sätze; Störung = vorsichtig");
-  ok(/gespraech_satz: terminGespraechSatz\("en", ein\.land \?\? null\),/.test(termin) && /gespraech_satz: terminGespraechSatz\("de", ein\.land \?\? null\),/.test(termin),
-    "globalTerminPayload: der Platzhalter gespraech_satz kommt in beiden Sprachen aus terminGespraechSatz (ohne Land = vorsichtig)");
+  ok(/gespraech_satz: terminGespraechSatz\("en", ein\.land \?\? null, \{ ohneFirma: !firma \}\),/.test(termin) && /gespraech_satz: terminGespraechSatz\("de", ein\.land \?\? null, \{ ohneFirma: !firma \}\),/.test(termin),
+    "globalTerminPayload: der Platzhalter gespraech_satz kommt in beiden Sprachen aus terminGespraechSatz (ohne Land = vorsichtig; Runde 5: ohne brauchbare Firma ohne „Ihr Unternehmen“)");
   ok(/const land = art === "global_termin_erinnerung"\s*\? await import\("\.\.\/routes\/fiaon-firmen"\)\.then\(\(m\) => m\.gespraechLand\(g\.id, g\)\)\.catch\(\(\) => null\)\s*: undefined;/.test(gespraech)
     && gespraech.includes("antworten, land,") && gespraech.includes("vorbereitung_html: vorbereitungHtml(ein.antworten ?? null, g.sprache, ein.land),"),
     "Mail am Vortag (gespraechMailSenden → globalGespraechNutzlast): der Vorbereitungs-Absatz mit dem Land; die anderen Gesprächs-Mails ohne (unverändert)");

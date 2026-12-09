@@ -81,9 +81,11 @@ import { requireAgent, type AgentRequest } from "./fiaon-agent";
 import { gmailBereit } from "../lib/fiaon-gmail";
 import {
   globalInfoMail, globalVorbereitungSystem, honorarrechnerUrl, infoMailGespraechMit, infoMailLand, infoMailKartenLand, infoMailNachJa,
+  // E-556 Runde 5: die Österreich-Sperre als eine reine Funktion (wie im Cockpit), der Hinweis-Satz der KI-Vorbereitung.
+  infoMailAtSperre, karteSelbstGemeldet, VB_AT_KALT,
   infoMailFassung, INFO_MAIL_FASSUNG_WORT, vorbereitungKarteZeile,
   // E-556 Runde 3: keine Kaltakquise-Mail nach Österreich (K2-1), der Weg zum Angebot nur mit Kapital (K2-8), das Land wie die Lead-Lage (T2-8).
-  infoMailAtKalt, INFO_MAIL_AT_KALT, leadAngebotImHonorarrechner, landWieLeadLage,
+  INFO_MAIL_AT_KALT, leadAngebotImHonorarrechner, landWieLeadLage,
 } from "@shared/fiaon-global-vertrieb";
 import type { SatzLand } from "@shared/fiaon-global-saetze";
 import { leadLand } from "@shared/fiaon-global-lead-texte";
@@ -670,7 +672,8 @@ router.post("/agent/firmen/:id/mail", requireAgent, async (req: AgentRequest, re
     const [letzter] = (await sqlPool`
       SELECT ergebnis FROM fiaon_firmen_log WHERE firma_id = ${id} AND art = 'anruf' ORDER BY created_at DESC LIMIT 1`) as any[];
     const lp = await import("../lib/fiaon-global-lead-post");
-    const urteil = await lp.infoMailUrteil({ email: firma.email ?? null, telefon: firma.telefon ?? null }, letzter?.ergebnis ? String(letzter.ergebnis) : null);
+    // E-556 Runde 5 (Gegenprüfung 4, Technik-Fund 5): mit der Kennung der Karte — dieselbe Anfrage wie die Stand-Leiste im Cockpit.
+    const urteil = await lp.infoMailUrteil({ id, email: firma.email ?? null, telefon: firma.telefon ?? null }, letzter?.ergebnis ? String(letzter.ergebnis) : null);
     if (urteil.sperre) return res.status(409).json({ ok: false, error: urteil.sperre });
     // E-556 Runde 2 (Fund T12), vorher → nachher: Ein Lead ohne Terminlink (leadCodeSichern gescheitert) bekam still die
     // Kaltakquise-Fassung mit Beträgen, Protokoll und Cockpit sagten „mit seinem Terminlink“. Nachher: nichts senden, 502.
@@ -696,12 +699,12 @@ router.post("/agent/firmen/:id/mail", requireAgent, async (req: AgentRequest, re
     // Interesse“ → nur noch sein Ja (infoMailNachJa). (b) „Lead“ war hier nur die offene Anfrage zu Mail oder Nummer (60 Tage),
     // während Stand-Leiste und KI-Vorbereitung auch die Verknüpfung der Karte und die Quelle „global“ zählen — dieselbe Firma hieß
     // dort „Business-Lead“ und bekam hier 409 → jetzt dieselbe Regel (istBusinessLead), nur für die Sperre; die Fassung bleibt.
-    let leadFuerSperre = urteil.lead;
-    if (!leadFuerSperre && land === "AT" && !infoMailNachJa(letzter?.ergebnis)) {
-      leadFuerSperre = await import("../lib/fiaon-lead-takt")
-        .then(async (takt) => { await takt.leadTaktBereit(); return (await takt.istBusinessLead(firma)).lead; }).catch(() => false);
+    // Runde 5 (Gegenprüfung 4, Technik-Funde 3 und 5), vorher → nachher: Vorher ein eigener Schritt mit istBusinessLead und
+    // `.catch(() => false)`. Nachher EINE reine Funktion mit denselben Eingaben wie das Cockpit: Lead = die Anfrage zur Karte
+    // (urteil.lead, über anfrageZurFirma) oder die Karte ist selbst als Global-Lead markiert — ohne Datenbank-Abzweig.
+    if (infoMailAtSperre({ land, anfrageLead: urteil.lead, selbstGemeldet: karteSelbstGemeldet(firma), ergebnis: letzter?.ergebnis })) {
+      return res.status(409).json({ ok: false, error: INFO_MAIL_AT_KALT });
     }
-    if (infoMailAtKalt({ land, lead: leadFuerSperre, erreicht: infoMailNachJa(letzter?.ergebnis) })) return res.status(409).json({ ok: false, error: INFO_MAIL_AT_KALT });
     const gespraechMit = istLeadFassung ? infoMailGespraechMit(await lp.gespraechsLageLesen()) : "";
     const fassung = infoMailFassung(land);
     // E-556 Runde 3 (Fund K2-8), vorher → nachher: `angebot` galt nach „macht den Antrag“ für JEDEN Lead aus Deutschland oder der
@@ -1044,6 +1047,7 @@ router.post("/agent/firmen/:id/vorbereitung", requireAgent, async (req: AgentReq
     if (!firma) return res.status(404).json({ ok: false, error: "Firma nicht gefunden" });
 
     // Cache: die letzte Analyse binnen 7 Tagen genügt (erzwingen überstimmt).
+    let karteVorabGelesen: Awaited<ReturnType<typeof karteFuerVorbereitung>> | null = null;
     if (req.body?.erzwingen !== true) {
       const [cache] = (await sqlPool`
         SELECT notiz FROM fiaon_firmen_log
@@ -1058,11 +1062,16 @@ router.post("/agent/firmen/:id/vorbereitung", requireAgent, async (req: AgentReq
       // oder einem Global-Paket (global_struktur/_banking/_kapital/_vip, auch als „Global Banking“ geschrieben) ist veraltet
       // (Pakete, Einmalpreis, „Team vor Ort“) und wird neu gerechnet; die neue Vorbereitung trägt „weg“.
       // E-556 Runde 4 (09.12.2026, Gegenprüfung 3, Fund 4): Eine Karte aus Österreich OHNE Anfrage bekommt keine gespeicherte
-      // Vorbereitung mehr — die könnte bis zu sieben Tage lang noch einen Einstieg fürs Telefon zeigen, obwohl Österreich nicht
-      // kalt angerufen wird. Sie wird neu gerechnet (dann mit dem Hinweis statt eines Einstiegs). Die Datenbank-Frage nach dem
-      // Lead stellt sich nur, wenn Vorwahl oder Mail-Endung der Karte auf Österreich zeigen.
-      const atKalt = infoMailLand(firma.telefon, firma.email) === "AT" && !(await karteFuerVorbereitung(firma)).lead;
-      if (!atKalt && cache?.notiz && !VORBEREITUNG_VERALTET.test(String(cache.notiz))) {
+      // Vorbereitung mehr, die noch einen Einstieg fürs Telefon zeigt (Österreich wird nicht kalt angerufen).
+      // Runde 5 (Gegenprüfung 4, Technik-Fund 9), vorher → nachher: Vorher NIE den Zwischenspeicher — auch nicht die schon neu
+      // gerechnete Fassung mit dem Hinweis; jeder Klick kostete einen KI-Aufruf, in der KI-Pause kam ein Fehler statt des Hinweises,
+      // und die Karte wurde zweimal gelesen. Nachher: die Karte EINMAL lesen (unten wiederverwendet); für Österreich ohne Anfrage gilt
+      // eine gespeicherte Vorbereitung, die den Hinweis schon trägt.
+      const karteVorab = await karteFuerVorbereitung(firma);
+      karteVorabGelesen = karteVorab;
+      const atKalt = karteVorab.land === "AT" && !karteVorab.lead;
+      const mitHinweis = !!cache?.notiz && String(cache.notiz).includes(VB_AT_KALT);
+      if ((!atKalt || mitHinweis) && cache?.notiz && !VORBEREITUNG_VERALTET.test(String(cache.notiz))) {
         try { return res.json({ ok: true, vorbereitung: JSON.parse(cache.notiz), quelle: "gespeichert" }); } catch { /* neu rechnen */ }
       }
     }
@@ -1077,7 +1086,8 @@ router.post("/agent/firmen/:id/vorbereitung", requireAgent, async (req: AgentReq
     // E-556 Runde 2 (Funde T4/K21 und K5): dazu EINE Zeile „· Kontakt: Business-Lead | Kaltakquise · Land laut Anfrage/Vorwahl/
     // Mail-Endung: …“ (vorbereitungKarteZeile) — die Anweisung macht Länderregeln und Weiche daran fest. Der Zwischenspeicher
     // bleibt gültig (er wird nur bei „neu“ oder nach sieben Tagen neu gerechnet).
-    const karte = await karteFuerVorbereitung(firma);
+    // Runde 5: die Karte ist oben schon gelesen, wenn der Zwischenspeicher geprüft wurde — sonst jetzt (mit „neu“ übersprungen).
+    const karte = karteVorabGelesen ?? await karteFuerVorbereitung(firma);
     const nutzer = `FIRMA: ${firma.firma}${firma.branche ? ` · Branche: ${firma.branche}` : ""}${firma.ort ? ` · Ort: ${firma.ort}` : ""}${firma.ansprechpartner ? ` · Ansprechpartner: ${firma.ansprechpartner}` : ""} ${vorbereitungKarteZeile(karte)}${firma.notiz ? `\nNOTIZEN: ${String(firma.notiz).slice(0, 800)}` : ""}
 ${seite ? `WEBSITE-INHALT (${firma.website}):\n${seite}` : "KEINE Website erreichbar — arbeite mit Branche/Ort und sage das ehrlich."}`;
     const r = await openaiFetch("firmen", "/chat/completions", {

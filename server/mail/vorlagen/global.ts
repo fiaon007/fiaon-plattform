@@ -2,6 +2,10 @@
 // VORLAGEN: FIAON GLOBAL (5, je deutsch und englisch) — Firmenkunden,
 // US-Struktur (E-188, 17.09.2026)
 //
+// E-556 Runde 5 (09.12.2026), vorher → nachher: die Datenzeile „Paket“ / „Package“ → „Leistung“ / „Service“. Seit E-509 gibt es
+// EIN Produkt; die Zahlungserinnerung, die Zugangs- und die Etappen-Mail gehen auch an dessen Kunden („Paket: FIAON Global · Ihre
+// US-Gesellschaft …“). Für Aufträge der Paket-Zeit steht in der Zeile weiter der Paketname. Den Fuß (GLOBAL_ROLLEN) entscheidet Justin.
+//
 // Schreibregeln wie in konto.ts — gesiezt, ein Gedanke je Absatz, Zahlen im
 // Datenkasten. Dazu, was für diese Linie gilt:
 // · KEIN karteZiel-Block und kein Kartenbild: Der Satz „Wir bereiten Ihre
@@ -91,7 +95,7 @@ const PAARE: Record<string, Record<GlobalMailSprache, MailBaustein>> = {
       ],
       daten: [
         { label: "Auftrag", wert: "{{params.antrag_id}}" },
-        { label: "Paket", wert: "{{params.paket}}" },
+        { label: "Leistung", wert: "{{params.paket}}" },
         { label: "{{params.betrag_label}}", wert: "{{params.betrag_text}}" },
         { label: "Verwendungszweck", wert: "{{params.payment_reference}}" },
         { label: "Zahlbar bis", wert: "{{params.faellig_am_text}}" },
@@ -114,7 +118,7 @@ const PAARE: Record<string, Record<GlobalMailSprache, MailBaustein>> = {
       ],
       daten: [
         { label: "Order", wert: "{{params.antrag_id}}" },
-        { label: "Package", wert: "{{params.paket}}" },
+        { label: "Service", wert: "{{params.paket}}" },
         { label: "{{params.betrag_label}}", wert: "{{params.betrag_text}}" },
         { label: "Payment reference", wert: "{{params.payment_reference}}" },
         { label: "Payable by", wert: "{{params.faellig_am_text}}" },
@@ -147,7 +151,7 @@ const PAARE: Record<string, Record<GlobalMailSprache, MailBaustein>> = {
       ],
       daten: [
         { label: "Auftrag", wert: "{{params.antrag_id}}" },
-        { label: "Paket", wert: "{{params.paket}}" },
+        { label: "Leistung", wert: "{{params.paket}}" },
         { label: "{{params.betrag_label}}", wert: "{{params.betrag_text}}" },
         { label: "Verwendungszweck", wert: "{{params.payment_reference}}" },
         { label: "Ihr Ansprechpartner", wert: "{{params.ansprechpartner}}" },
@@ -169,7 +173,7 @@ const PAARE: Record<string, Record<GlobalMailSprache, MailBaustein>> = {
       ],
       daten: [
         { label: "Order", wert: "{{params.antrag_id}}" },
-        { label: "Package", wert: "{{params.paket}}" },
+        { label: "Service", wert: "{{params.paket}}" },
         { label: "{{params.betrag_label}}", wert: "{{params.betrag_text}}" },
         { label: "Payment reference", wert: "{{params.payment_reference}}" },
         { label: "Your contact", wert: "{{params.ansprechpartner}}" },
@@ -196,7 +200,7 @@ const PAARE: Record<string, Record<GlobalMailSprache, MailBaustein>> = {
       ],
       daten: [
         { label: "Auftrag", wert: "{{params.antrag_id}}" },
-        { label: "Paket", wert: "{{params.paket}}" },
+        { label: "Leistung", wert: "{{params.paket}}" },
         { label: "Bezahlt", wert: "{{params.betrag_text}}" },
         { label: "Ihr Ansprechpartner", wert: "{{params.ansprechpartner}}" },
       ],
@@ -216,7 +220,7 @@ const PAARE: Record<string, Record<GlobalMailSprache, MailBaustein>> = {
       ],
       daten: [
         { label: "Order", wert: "{{params.antrag_id}}" },
-        { label: "Package", wert: "{{params.paket}}" },
+        { label: "Service", wert: "{{params.paket}}" },
         { label: "Paid", wert: "{{params.betrag_text}}" },
         { label: "Your contact", wert: "{{params.ansprechpartner}}" },
       ],
@@ -240,7 +244,7 @@ const PAARE: Record<string, Record<GlobalMailSprache, MailBaustein>> = {
       ],
       daten: [
         { label: "Auftrag", wert: "{{params.antrag_id}}" },
-        { label: "Paket", wert: "{{params.paket}}" },
+        { label: "Leistung", wert: "{{params.paket}}" },
         { label: "Stichtag", wert: "{{params.stichtag_text}}" },
         { label: "Ihr Ansprechpartner", wert: "{{params.ansprechpartner}}" },
       ],
@@ -257,7 +261,7 @@ const PAARE: Record<string, Record<GlobalMailSprache, MailBaustein>> = {
       ],
       daten: [
         { label: "Order", wert: "{{params.antrag_id}}" },
-        { label: "Package", wert: "{{params.paket}}" },
+        { label: "Service", wert: "{{params.paket}}" },
         { label: "Agreed date", wert: "{{params.stichtag_text}}" },
         { label: "Your contact", wert: "{{params.ansprechpartner}}" },
       ],

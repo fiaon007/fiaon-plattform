@@ -102,14 +102,17 @@ export const AGENT_UPDATES: AgentUpdate[] = [
       "Österreich rufen wir nicht kalt an: Auf der Karte steht dann „Österreich: keine Kaltakquise“. Eine Info-Mail geht dorthin nur "
       + "nach einem Gespräch mit Interesse oder an einen Lead, der sich selbst gemeldet hat.",
       "Die KI-Vorbereitung nennt den passenden Weg zum Angebot, kein Paket mehr.",
-      "Mit seiner Unterschrift steht der Kunde auf „eingereicht“. Den Vertrag gibt es erst mit Justins Auftragsbestätigung.",
+      "Bei Angeboten mit Prüfvorbehalt steht der Kunde nach seiner Unterschrift auf „eingereicht“ — den Vertrag gibt es erst mit "
+      + "Justins Auftragsbestätigung. Ältere Angebote ohne Prüfvorbehalt: Leitfaden, Abschnitt 4.",
+      // E-556 Runde 5 (Gegenprüfung 4): der Kasten im Schulungs-Leitfaden sagt noch „Noch nicht benutzen (bis zum Update)“.
+      "Der Kasten „Noch nicht benutzen“ im Schulungs-Leitfaden (Abschnitt 7) gilt ab heute nicht mehr.",
     ],
     howto: [
       "Leiste → „Firmen“ → oben „Der Leitfaden fürs Firmengespräch“ aufklappen und einmal ganz lesen.",
       "Erstgespräch eintragen: in der Karte „Termin bei Justin eintragen“ — der Knopf heißt noch so, bucht aber in die freien Zeiten "
       + "der Gesprächsperson.",
       "Im Erstgespräch: „Angebot gemeinsam öffnen“ aufklappen und die Sätze der Reihe nach sagen.",
-      "Der Rundgang (Fragezeichen oben rechts) erklärt jeden Knopf noch einmal.",
+      "Der Knopf „Rundgang“ unten rechts erklärt jeden Knopf noch einmal.",
     ],
     link: { href: "/agent/firmen", label: "Firmen öffnen" },
     important: true,

@@ -721,7 +721,8 @@ export function globalTerminPayload(ein: {
       // E-556 Runde 4: Die Zeile steht nicht mehr in der Mail (ein Produkt statt Pakete); der Wert bleibt für Make und das Protokoll.
       paket: g ? `FIAON ${g.en.name}` : "",
       ...(angaben ? { angaben_satz: angaben } : {}),
-      gespraech_satz: terminGespraechSatz("en", ein.land ?? null),
+      // Runde 5: ohne brauchbare Firma (Platzhalter „Privatperson · …“) ohne „your company“.
+      gespraech_satz: terminGespraechSatz("en", ein.land ?? null, { ohneFirma: !firma }),
       agent_vorname: escapeHtml(ein.ansprechpartner),
       // Das Datum im englischen Zahlenbild, in deutscher Zeit — der Anruf kommt aus Deutschland.
       termin_datum: wann && !Number.isNaN(wann.getTime())
@@ -745,7 +746,7 @@ export function globalTerminPayload(ein: {
     // E-476 Scheibe 4: ohne Paketwunsch entfällt die Zeile (vorher „noch offen — wir klären es im Gespräch“).
     paket: ein.paketText ? escapeHtml(ein.paketText) : "",
     ...(angaben ? { angaben_satz: angaben } : {}),
-    gespraech_satz: terminGespraechSatz("de", ein.land ?? null),
+    gespraech_satz: terminGespraechSatz("de", ein.land ?? null, { ohneFirma: !firma }),
     agent_vorname: escapeHtml(ein.ansprechpartner),
     termin_datum: ein.datumText,
     termin_uhrzeit: ein.uhrzeit,

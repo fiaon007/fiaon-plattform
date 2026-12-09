@@ -42,7 +42,8 @@ import {
   linksEntschaerfen, antwortZeile, TEMPERATUR_WORT, berlinZeit, firmaBrauchbar, fadenAntwortBetreff, landAusTelefon,
   telefonLesbar, leadAnzeigeName, fadenBetreff, telefon9Echt,
 } from "@shared/fiaon-global-lead";
-import { globalStartUrl } from "@shared/fiaon-global-wege";
+// E-556 Runde 5: der passende Weg in der Anruf-Karte statt der „Paket-Idee“ (dieselbe Weiche wie Info-Mail und Team-Leitfaden).
+import { leadAngebotImHonorarrechner, honorarrechnerUrl } from "@shared/fiaon-global-vertrieb";
 import type { DossierBasis, Faden } from "./fiaon-lead-dossier";
 import type { HintergrundErgebnis } from "./fiaon-lead-hintergrund";
 import type { EigeneMail } from "./fiaon-brevo";
@@ -376,15 +377,22 @@ export async function leadGespraechVerknuepfen(ein: {
   const [t] = (await lauf`
     SELECT id, zustaendig_name FROM fiaon_betreiber_todos WHERE schluessel = ${`global-anfrage:${ein.anfrageId}`} AND status <> 'erledigt'`.catch(() => [])) as any[];
   if (!t) return { auftragBei: null };
+  // E-556 Runde 5 (09.12.2026, Gegenprüfung 4, Kundensicht-Fund 5), vorher → nachher: Vorher stand fest „… bei Justin eingetragen“,
+  // „Gespräch mit Justin“ und „— Justin führt das Gespräch.“ — seit 08.12. führt die Gesprächsperson (Chefbüro „Gespräche führt“).
+  // Nachher der Gastgeber DIESES Termins (fiaon_termine.agent_id); unbekannt = ohne Namen. Nur Lesen, eine Störung = ohne Namen.
+  const [gastRoh] = (await lauf`
+    SELECT COALESCE(NULLIF(TRIM(ag.name), ''), ag.first_name) AS name
+      FROM fiaon_termine t LEFT JOIN fiaon_agents ag ON ag.id = t.agent_id WHERE t.id = ${ein.terminId}`.catch(() => [])) as any[];
+  const gast = gastRoh?.name ? String(gastRoh.name).trim() : "";
   const satz = ein.weg === "agent"
-    ? `${ein.eingetragenVon ?? "Das Team"} hat ihn bei Justin eingetragen: ${wann}.`
-    : `Der Lead ${WEG_SATZ[ein.weg]}: Gespräch mit Justin ${wann}.`;
+    ? `${ein.eingetragenVon ?? "Das Team"} hat ihn eingetragen: Erstgespräch${gast ? ` mit ${gast}` : ""} ${wann}.`
+    : `Der Lead ${WEG_SATZ[ein.weg]}: Erstgespräch${gast ? ` mit ${gast}` : ""} ${wann}.`;
   try {
     const { auftragErledigen } = await import("./fiaon-auftraege");
     await auftragErledigen(Number(t.id), {
       art: "auto", von: "System", autorArt: "system",
-      ergebnis: `${satz} Der Auftrag hat sich damit selbst geschlossen — Justin führt das Gespräch.`,
-      ereignis: "Termin bei Justin",
+      ergebnis: `${satz} Der Auftrag hat sich damit selbst geschlossen — ${gast ? `${gast} führt das Erstgespräch` : "das Erstgespräch steht"}.`,
+      ereignis: "Erstgespräch eingetragen",
     }, lauf);
   } catch (e) {
     console.error(`[LEAD-WEG] Auftrag zu Anfrage #${ein.anfrageId} nicht geschlossen:`, String(e).slice(0, 160));
@@ -595,11 +603,17 @@ export function d3Mail(s: LeadGespraechStand, jetzt: Date = new Date()): LeadMel
   } else if (!b) t.push("– kein Dossier vorhanden");
   t.push("");
   const hilfe = gespraechsHilfe({ antworten: b?.antworten ?? [], temperatur: b?.temperatur.wert ?? "offen", nachricht: b?.nachricht ?? null });
-  const auftragsLink = hilfe.paket ? globalStartUrl(hilfe.paket.key) : null;
   t.push("FÜR DEIN GESPRÄCH");
   t.push(`– Einstieg: ${hilfe.einstieg}`);
   hilfe.fragen.forEach((f, i) => t.push(`– Frage ${i + 1}: ${f}`));
-  if (hilfe.paket) t.push(`– Paket-Idee: ${hilfe.paket.name} — ${linksEntschaerfen(hilfe.paket.grund)}. Auftragslink zum Schicken: ${auftragsLink}`);
+  // E-556 Runde 5 (09.12.2026, Gegenprüfung 4, Kundensicht-Zusammenfassung), vorher → nachher: Vorher „– Paket-Idee: Global Kapital —
+  // … Auftragslink zum Schicken: …/business/start?paket=global_kapital“ (vier Pakete, seit E-509 nicht mehr im Verkauf). Nachher der
+  // passende Weg nach derselben Weiche wie Info-Mail und Team-Leitfaden (leadAngebotImHonorarrechner: mit Kapital, unter 1 Mio. US-$,
+  // keine bestehende US-Gesellschaft) — der Honorarrechner nur für Deutschland und die Schweiz.
+  const honorarLink = leadAngebotImHonorarrechner(b?.antworten ?? []) ? honorarrechnerUrl(s.englisch ? "en" : "de") : null;
+  t.push(honorarLink
+    ? `– Passender Weg: Angebot im Honorarrechner (nur Deutschland und Schweiz) — Link zum Schicken: ${honorarLink}`
+    : "– Passender Weg: persönlich — das Angebot legst du nach dem Gespräch an (ohne Kapital, ab 1 Mio. US-$, mit bestehender US-Gesellschaft oder außerhalb von Deutschland und der Schweiz).");
   t.push("");
   t.push("NACH DEM GESPRÄCH");
   t.push(`– Ergebnis eintragen: Chefbüro › Global-Kunden › Gespräche — ${ergebnisUrl}`);
@@ -613,7 +627,7 @@ export function d3Mail(s: LeadGespraechStand, jetzt: Date = new Date()): LeadMel
     betreff: s.faden.erste ? `${w.uhr} Anruf: ${anzeige} — ${tel.lesbar || "Telefon im Cockpit"}` : fadenAntwortBetreff(s.stamm),
     text: t.join("\n"),
     knoepfe,
-    links: [s.cockpitUrl, ergebnisUrl, ...(auftragsLink ? [auftragsLink] : []), ...quellen].filter(Boolean),
+    links: [s.cockpitUrl, ergebnisUrl, ...(honorarLink ? [honorarLink] : []), ...quellen].filter(Boolean),
     kopfzeilen: s.faden.kopfzeilen,
   };
 }

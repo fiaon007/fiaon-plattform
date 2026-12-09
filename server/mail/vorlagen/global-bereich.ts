@@ -2,6 +2,10 @@
 // VORLAGEN: FIAON GLOBAL — „MEIN AUFTRAG" (je deutsch und englisch; E-467: dazu global_neuigkeiten)
 // (E-188, 17.09.2026)
 //
+// E-556 Runde 5 (09.12.2026), vorher → nachher: die Datenzeile „Paket“ / „Package“ → „Leistung“ / „Service“. Seit E-509 gibt es
+// EIN Produkt; die Zahlungserinnerung, die Zugangs- und die Etappen-Mail gehen auch an dessen Kunden („Paket: FIAON Global · Ihre
+// US-Gesellschaft …“). Für Aufträge der Paket-Zeit steht in der Zeile weiter der Paketname. Den Fuß (GLOBAL_ROLLEN) entscheidet Justin.
+//
 // Die Mails des Bereichs, in dem ein Firmenkunde nach dem Kauf seinen Auftrag
 // führt (/business/auftrag/<ref>): Zugang, neue Etappe, Erinnerung aus dem
 // Pflichtenkalender, neues Dokument. Schreibregeln wie in global.ts — gesiezt,
@@ -73,7 +77,7 @@ const PAARE: Record<string, Record<GlobalBereichSprache, MailBaustein>> = {
       ],
       daten: [
         { label: "Auftrag", wert: "{{params.antrag_id}}" },
-        { label: "Paket", wert: "{{params.paket}}" },
+        { label: "Leistung", wert: "{{params.paket}}" },
         { label: "Ihr Ansprechpartner", wert: "{{params.ansprechpartner}}" },
       ],
       knopf: { text: "Mein Auftrag öffnen", url: "{{params.mein_auftrag_url}}" },
@@ -90,7 +94,7 @@ const PAARE: Record<string, Record<GlobalBereichSprache, MailBaustein>> = {
       ],
       daten: [
         { label: "Order", wert: "{{params.antrag_id}}" },
-        { label: "Package", wert: "{{params.paket}}" },
+        { label: "Service", wert: "{{params.paket}}" },
         { label: "Your contact", wert: "{{params.ansprechpartner}}" },
       ],
       knopf: { text: "Open My order", url: "{{params.mein_auftrag_url}}" },
@@ -117,7 +121,7 @@ const PAARE: Record<string, Record<GlobalBereichSprache, MailBaustein>> = {
       ],
       daten: [
         { label: "Auftrag", wert: "{{params.antrag_id}}" },
-        { label: "Paket", wert: "{{params.paket}}" },
+        { label: "Leistung", wert: "{{params.paket}}" },
         { label: "Ihr Ansprechpartner", wert: "{{params.ansprechpartner}}" },
       ],
       knopf: { text: "Mein Auftrag öffnen", url: "{{params.mein_auftrag_url}}" },
@@ -138,7 +142,7 @@ const PAARE: Record<string, Record<GlobalBereichSprache, MailBaustein>> = {
       ],
       daten: [
         { label: "Order", wert: "{{params.antrag_id}}" },
-        { label: "Package", wert: "{{params.paket}}" },
+        { label: "Service", wert: "{{params.paket}}" },
         { label: "Your contact", wert: "{{params.ansprechpartner}}" },
       ],
       knopf: { text: "Open My order", url: "{{params.mein_auftrag_url}}" },

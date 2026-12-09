@@ -93,6 +93,16 @@ export function mbLandAusNummer(nummer: unknown): MbLand | null {
   return n.startsWith("49") ? "DE" : n.startsWith("43") ? "AT" : n.startsWith("41") ? "CH" : null;
 }
 
+/**
+ * E-556 Runde 5 (Gegenprüfung 4, Technik-Fund 3): Maras Land — das Land seiner Anfrage (anfrageLandFuerMara: Spalte → Vorwahl →
+ * Mail-Endung wie W/N, Info-Mail und Cockpit) und die Vorwahl seiner WhatsApp-Nummer; Österreich gewinnt immer. Vorher stand die
+ * Regel nur im Server (eine Prüfung sah nur die Zeile). Rein.
+ */
+export function maraLand(anfrageLand: MbLand | null | undefined, nummer: unknown): MbLand | null {
+  const n = mbLandAusNummer(nummer);
+  return anfrageLand === "AT" || n === "AT" ? "AT" : (anfrageLand ?? n);
+}
+
 /** Nach welcher Länderregel Mara spricht: ein unbekanntes Land (null/fehlt) so vorsichtig wie Österreich (E-556). Rein. */
 export function mbLandRegel(land: MbLand | null | undefined): MbLand {
   return land === "DE" || land === "CH" || land === "ANDERES" ? land : "AT";
@@ -296,9 +306,11 @@ export function mbFakten(land?: MbLand | null, gp?: MbGp, sprache: SatzSprache =
     WEITERE_SAETZE["UEBERGANG-EINREICHUNG"][s],
     LF.reise,
     r === "AT" ? LF.llc : `${LF.llc} ${LF.llcInvestoren}`,
-    `Wie lange die Eintragung dauert: ${LF.dauer.join(" ")}`,
-    ...(s12 ? [`Fast-Track auf Wunsch: ${SAETZE_BETRAEGE[s].fastTrack} für Vorrang in allen Schritten. Sie wählen ihn in Ihrem Angebot.`] : []),
-    ...(s === "en" ? ["Fast-Track heißt auf Englisch „priority handling“."] : []),
+    // E-556 Runde 5 (Gegenprüfung 4, Kundensicht-Fund 6): für englische Leads steht im Wissen „priority handling“ statt „Fast-Track“ —
+    // vorher dreimal „Fast-Track“, das die Englisch-Regel der Wand anhält, sobald Mara es übernimmt.
+    `Wie lange die Eintragung dauert: ${(s === "en" ? LF.dauer.map((z) => z.replace("Mit Fast-Track", "Mit priority handling")) : LF.dauer).join(" ")}`,
+    ...(s12 ? [`${s === "en" ? "Priority handling" : "Fast-Track"} auf Wunsch: ${SAETZE_BETRAEGE[s].fastTrack} für Vorrang in allen Schritten. Sie wählen ihn in Ihrem Angebot.`] : []),
+    ...(s === "en" ? ["Auf Englisch heißt der Vorrang immer „priority handling“."] : []),
     ...(deCh ? [LF.rolleDeCh, `${FESTE_SAETZE.S1[s]} ${FESTE_SAETZE.S9[s]} ${FESTE_SAETZE["S5-C"][s]}`] : []),
     ...(r === "DE" ? [`Konto und Karte: ${FESTE_SAETZE.S2[s]} ${beleg("keinZugriff", s)}`] : []),
     `Honorar (nur auf seine Frage): ${s12 ? FESTE_SAETZE.S12[s] : WEITERE_SAETZE["HONORAR-AT"][s]}`,
@@ -546,6 +558,8 @@ const EXPRESS = /\bExpress\b/;
 // Name, kein Fürwort), ebenso die festen Übergabe-Sätze („… an Herrn Schwarzott weiter, er meldet sich persönlich …“, „… to Mr
 // Schwarzott; he will get in touch …“ — kein Verb aus der Liste bzw. kein Satzzeichen direkt nach dem Namen).
 const SCHWARZOTT_EINSCHUB = String.raw`(?:\s*,\s*[^,;:—–.?!\n]{1,40}?\s*,|\s+[—–]\s+[^,;:—–.?!\n]{1,40}?\s+[—–])?[^.?!\n,;:—–]{0,60}?`;
+/** E-556 Runde 5: Justins Name in jeder Form, die Mara schreiben könnte („Herr Schwarzott“, „Herr Justin Schwarzott“, „Mr Schwarzott“, „Justin Schwarzott“). */
+const JF_NAME = String.raw`(?:(?:Herrn?|Mr\.?)\s+(?:Justin\s+)?|Justin\s+)Schwarzott\b`;
 const JUSTIN_FUEHRT = new RegExp([
   String.raw`\b(?:Herrn?|Justin)\s+Schwarzott\b${SCHWARZOTT_EINSCHUB}\b(?:führt|hat\b[^.?!\n]{0,60}?\bfrei|ruft\b)`,
   String.raw`\b(?:Gespräch|Erstgespräch|Termin|Telefonat)\s+(?:mit|bei)\s+(?:Herrn\s+|Justin\s+)?Schwarzott\b`,
@@ -562,6 +576,19 @@ const JUSTIN_FUEHRT = new RegExp([
   // Schwarzott Sie morgen an.“ (traf bisher keine Alternative, auch in Runde 1 nicht). „… führt Erika Beispiel aus dem Büro von
   // Justin Schwarzott“ bleibt frei (dort steht ein anderer Name direkt nach dem Verb).
   String.raw`\b(?:führt|ruft|leads?|calls?)\s+(?:Sie\s+|you\s+)?(?:(?:Herrn?|Mr\.?)\s+|Justin\s+)Schwarzott\b`,
+  // E-556 Runde 5 (09.12.2026, Gegenprüfung 4, Technik-Fund 2): fünf Alternativen dazu, gemessen vom Prüfer (15 von 15 durchrutschenden
+  // Sätzen getroffen; 0 Fehlalarme bei den erlaubten, den festen Sätzen und dem ganzen Wissen; unter 0,1 ms je 5.000 Zeichen).
+  // (a) die Lücke vor dem Satzzeichen 41–60 Zeichen (Runde 1 hielt bis 60 an);
+  String.raw`${JF_NAME}[^.?!\n,;:—–]{41,60}?(?:[,;:—–]|\s-\s)\s*(?:(?:und|dann|danach|and|then)\s+)?(?:(?:er|he|who)\b[^.?!\n,;:—–]{0,60}?\b(?:führt|ruft|will\s+call|calls?\s+you)\b|(?:ruft|führt)\s+er\b)`,
+  // (b) „hat … Zeit“, „wird Sie … anrufen“, „telefoniert“, „meldet sich … telefonisch“;
+  String.raw`${JF_NAME}[^.?!\n,;:—–]{0,60}?\b(?:hat\b[^.?!\n,;:—–]{0,40}?\bZeit\b|wird\b[^.?!\n,;:—–]{0,40}?\b(?:an|zurück)rufen\b|telefoniert\b|meldet\s+sich\b[^.?!\n,;:—–]{0,30}?\btelefonisch)`,
+  // (c) englisch „will phone/ring“, „is available“;
+  String.raw`${JF_NAME}[^.?!\n,;:—–]{0,40}?\b(?:will\s+(?:phone|ring)|is\s+available)\b`,
+  // (d) Verb vor dem Namen mit bis zu zwei Wörtern dazwischen („führt unser Gründer Justin Schwarzott“), auch „übernimmt“, „hält“
+  //     (ohne \b vor „ü“ — sonst träfe „übernimmt“ nie);
+  String.raw`(?<![A-Za-zÄÖÜäöüß])(?:führt|übernimmt|hält|ruft)\s+(?:(?:Sie|Ihr|unser|der)\s+)?(?:[A-Za-zÄÖÜäöüß]+\s+)?${JF_NAME}`,
+  // (e) ein neuer Satz mit „Er/He“ direkt nach dem Namen („… an Justin Schwarzott weiter. Er ruft Sie morgen an.“).
+  String.raw`${JF_NAME}(?:\s+\S+)?\s*[.]\s+(?:Er|He)\s+(?:ruft|führt|will\s+call|calls)\b`,
 ].join("|"), "i");
 // E-556: Österreich (und unbekanntes Land) — kein Wort zu Finanzierung, Auszahlung, Kapital, Konto, Karte, Kredit, kein Betrag,
 // nie „Unternehmensberatung“ (LAENDER_REGELN.AT). Schweiz — Konto und Karte nie (nur der Satz KONTO-CH).
@@ -570,6 +597,11 @@ const JUSTIN_FUEHRT = new RegExp([
 const AT_WORT = new RegExp(String.raw`(?<![\p{L}])(?:\p{L}*finanz\p{L}*|\p{L}*auszahl\p{L}*|\p{L}*kapital\p{L}*|\p{L}*kont(?:o|en)\p{L}*|\p{L}*karte\p{L}*|\p{L}*kredit\p{L}*|darlehen\p{L}*|unternehmensberat\p{L}*|financ\p{L}*|disburs\p{L}*|capital|accounts?|cards?|loans?|credit\p{L}*|consultanc\p{L}*)(?![\p{L}])`, "iu");
 const AT_BETRAG = new RegExp(String.raw`\d[\d.,]*\s?(?:€|EUR\b|Euro\b|US-?\$|\$|US-Dollar\b|Dollar\b|Mio\b|Million\w*)|[€$]\s?\d`, "iu");
 const CH_WORT = new RegExp(String.raw`(?<![\p{L}])(?:\p{L}*kont(?:o|en)\p{L}*|\p{L}*karte\p{L}*|accounts?|cards?)(?![\p{L}])`, "iu");
+// E-556 Runde 5 (Gegenprüfung 4, Kundensicht-Fund 6): für ein ANDERES Land dieselben deutschen Wörter wie für die Schweiz, englisch aber
+// nur echte Konto- und Kartenwörter — CH_WORT traf dort auch „take into account“ und „business card“ (Leads aus anderen Ländern
+// schreiben oft Englisch; jeder Fehlalarm kostet einen zweiten KI-Versuch, notfalls die Übergabe an Justin). Die Schweiz bleibt bei
+// CH_WORT (nie lockerer).
+const ANDERES_WORT = new RegExp(String.raw`(?<![\p{L}])(?:\p{L}*kont(?:o|en)\p{L}*|\p{L}*karte\p{L}*|bank\s+accounts?|business\s+(?:bank\s+)?accounts?|(?:US|U\.S\.)\s+(?:bank\s+)?accounts?|company\s+(?:bank\s+)?accounts?|corporate\s+accounts?|account\s+opening|open(?:ing)?\s+(?:a|an|your|the)\s+(?:[\p{L}-]+\s+){0,2}accounts?|credit\s+cards?|debit\s+cards?|company\s+cards?|corporate\s+cards?|charge\s+cards?)(?![\p{L}])`, "iu");
 
 /**
  * Alle Funde der Business-Wand — leer heißt: darf raus (die Hauswand sendePruefung kommt zusätzlich). Rein.
@@ -598,7 +630,9 @@ export function businessWand(text: string, ctx: { ersteAntwort: boolean; gp?: Mb
   if (ctx.ersteAntwort && !VORSTELLUNG.test(t)) f.push("erste Antwort ohne Vorstellung als digitale Assistentin (KI-Verordnung Art. 50).");
   // E-556: das eine Produkt (E-510) und die schärferen Global-Regeln.
   const alt = ALT_WORT.exec(t) ?? EXPRESS.exec(t);
-  if (alt) f.push(`„${alt[0].slice(0, 40)}“ — gibt es seit dem einen Produkt nicht mehr (E-510): ein Mandat, Fast-Track, kostenfrei, Endpreise, unsere Partner in den USA.`);
+  // E-556 Runde 5 (Gegenprüfung 4, Technik-Fund 8): in einer englischen Antwort empfiehlt die Meldung „priority handling“ — vorher
+  // „Fast-Track“, und genau das hielt die Englisch-Regel unten im zweiten Versuch wieder an.
+  if (alt) f.push(`„${alt[0].slice(0, 40)}“ — gibt es seit dem einen Produkt nicht mehr (E-510): ein Mandat, ${ctx.englisch ? "priority handling" : "Fast-Track"}, kostenfrei, Endpreise, unsere Partner in den USA.`);
   for (const r of [...GLOBAL_SCHAERFER, ...GLOBAL_SCHAERFER_EN]) {
     const m = r.muster.exec(t);
     if (m) f.push(`„${m[0].slice(0, 40)}“ — ${r.grund}.`);
@@ -610,7 +644,7 @@ export function businessWand(text: string, ctx: { ersteAntwort: boolean; gp?: Mb
     if (at) f.push(`Österreich/unbekanntes Land: „${at[0].slice(0, 40)}“ — kein Wort zu Finanzierung, Kapital, Konto, Karte, kein Betrag, nie „Unternehmensberatung“ (sag: „${FESTE_SAETZE.S17.de}“).`);
     const ch = regel === "CH" ? CH_WORT.exec(t) : null;
     if (ch) f.push(`Schweiz: „${ch[0].slice(0, 40)}“ — Konto und Karte nie ansprechen (nur: „${WEITERE_SAETZE["KONTO-CH"].de}“).`);
-    const anderes = regel === "ANDERES" ? CH_WORT.exec(t) : null;
+    const anderes = regel === "ANDERES" ? ANDERES_WORT.exec(t) : null;
     if (anderes) f.push(`Anderes Land: „${anderes[0].slice(0, 40)}“ — Konto und Karte nie ansprechen (nur: „${LF.anderesLand}“).`);
   }
   if (ctx.englisch) {

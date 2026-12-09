@@ -395,10 +395,15 @@ export function leadEinordnen(l: LeadLage, jetzt: Date, heute: string): LeadUrte
 export const VERTRIEB_ARBEIT: readonly LeadBlock[] = ["wartet", "rueckruf", "neu", "geplatzt", "nachfassen"];
 
 /** Landes-Hinweis für die Zeile: Österreich hat eigene Regeln (FMA, E-488) — nur den Termin vereinbaren. */
-export function leadAchtung(ein: { land?: string | null; telefon?: string | null; englisch?: boolean }): string | null {
+export function leadAchtung(ein: { land?: string | null; telefon?: string | null; email?: string | null; englisch?: boolean }): string | null {
   const land = String(ein.land ?? "").trim().toLowerCase();
   const tel = String(ein.telefon ?? "").replace(/[^\d+]/g, "");
-  const at = land === "at" || land === "österreich" || land === "oesterreich" || land === "austria" || /^(\+43|0043)/.test(tel);
+  // E-556 Runde 5 (09.12.2026, Gegenprüfung 4, Technik-Fund 7): auch die Mail-Endung .at — wie Cockpit, Info-Mail und Lead-Mails
+  // seit E-556 Runde 4 („Österreich gewinnt immer“). Hier ohne den Baustein shared/fiaon-global-vertrieb.ts (diese Datei lädt die Leiste
+  // jeder Office-Seite); dieselbe Mail-Endung wie infoMailLand.
+  const mail = String(ein.email ?? "").trim().toLowerCase().replace(/\.+$/, "");
+  const mailAt = mail.lastIndexOf("@") > 0 && mail.slice(mail.lastIndexOf("@") + 1).split(".").pop() === "at";
+  const at = land === "at" || land === "österreich" || land === "oesterreich" || land === "austria" || /^(\+43|0043)/.test(tel) || mailAt;
   const teile2 = [
     at ? "Österreich: nur den Termin vereinbaren – nichts zu Kapital, Konto oder Karte sagen." : null,
     ein.englisch ? "Hat auf Englisch angefragt." : null,

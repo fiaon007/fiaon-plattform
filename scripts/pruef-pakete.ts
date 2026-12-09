@@ -722,14 +722,22 @@ gleich("infoMailLand: Vorwahl zuerst (DE, AT, CH, sonst ANDERES), dann .de/.at/.
     && kaltakquiseAtHinweis({ land: "AT", lead: false }) && !kaltakquiseAtHinweis({ land: "AT", lead: true }) && !kaltakquiseAtHinweis({ land: "DE", lead: false }) && !kaltakquiseAtHinweis({ land: null, lead: false }));
   // Fund 1: der Satz der Terminbestätigung — ohne „Paket“, nach dem Land.
   const KERN_DE = "Wir besprechen, wo Ihr Unternehmen heute steht und was wir für Sie übernehmen";
-  const KERN_EN = "We discuss where your company stands today and what we take on for you";
+  // Runde 5 (Gegenprüfung 4): englisch „We will discuss …“ (vorher „We discuss …“ — Gegenwart für ein Gespräch, das noch kommt).
+  const KERN_EN = "We will discuss where your company stands today and what we will take on for you";
   gleich("Runde 4 · terminGespraechSatz (deutsch): Deutschland Justins Satz ohne den Paket-Halbsatz · Schweiz und anderes Land mit KONTO-CH · Österreich und unbekannt ohne Bank-Wort",
     [terminGespraechSatz("de", "DE"), terminGespraechSatz("de", "CH"), terminGespraechSatz("de", "ANDERES"), terminGespraechSatz("de", "AT"), terminGespraechSatz("de", null), terminGespraechSatz("de", undefined)],
     [`${KERN_DE} — wir kümmern uns um alles bis zur Unterschrift bei der Bank.`, `${KERN_DE}. ${weitererSatz("KONTO-CH")}`, `${KERN_DE}. ${weitererSatz("KONTO-CH")}`, `${KERN_DE}.`, `${KERN_DE}.`, `${KERN_DE}.`]);
   gleich("Runde 4 · terminGespraechSatz (englisch): dieselben drei Fassungen",
     [terminGespraechSatz("en", "DE"), terminGespraechSatz("en", "CH"), terminGespraechSatz("en", "AT"), terminGespraechSatz("en", null)],
     [`${KERN_EN} — we take care of everything right through to the signature at the bank.`, `${KERN_EN}. ${weitererSatz("KONTO-CH", "en")}`, `${KERN_EN}.`, `${KERN_EN}.`]);
+  // Runde 5 (Gegenprüfung 4, Kundensicht-Fund 4): ohne brauchbare Firma („Privatperson · …“) kein „Ihr Unternehmen“ / „your company“.
+  gleich("Runde 5 · terminGespraechSatz ohne Firma: „Wir besprechen Ihr Vorhaben …“ / „We will discuss your plans …“ — sonst wie mit Firma",
+    [terminGespraechSatz("de", "DE", { ohneFirma: true }), terminGespraechSatz("de", "AT", { ohneFirma: true }), terminGespraechSatz("en", "CH", { ohneFirma: true }), terminGespraechSatz("en", null, { ohneFirma: true })],
+    ["Wir besprechen Ihr Vorhaben und was wir für Sie übernehmen — wir kümmern uns um alles bis zur Unterschrift bei der Bank.", "Wir besprechen Ihr Vorhaben und was wir für Sie übernehmen.",
+      `We will discuss your plans and what we will take on for you. ${weitererSatz("KONTO-CH", "en")}`, "We will discuss your plans and what we will take on for you."]);
   const alleTerminSaetze = (["de", "en"] as const).flatMap((sp) => (["DE", "CH", "ANDERES", "AT", null] as const).map((land) => ({ sp, land, t: terminGespraechSatz(sp, land) })));
+  const ohneFirmaSaetze = (["de", "en"] as const).flatMap((sp) => (["DE", "CH", "ANDERES", "AT", null] as const).map((land) => terminGespraechSatz(sp, land, { ohneFirma: true })));
+  ok("Runde 5 · terminGespraechSatz ohne Firma: in keiner Fassung „Ihr Unternehmen heute“ oder „your company stands“", ohneFirmaSaetze.every((t) => !/Ihr Unternehmen heute|your company stands/.test(t)));
   ok("Runde 4 · terminGespraechSatz: in keiner Fassung „Paket“ oder „package“; außerhalb von Deutschland kein Bank-, Konto- oder Kapital-Wort",
     alleTerminSaetze.every((x) => !/paket|package/i.test(x.t)) && alleTerminSaetze.filter((x) => x.land !== "DE").every((x) => !/\bBank\b|\bbank\b|Konto|account|Kapital|capital/.test(x.t)));
   ok("Runde 4 · terminGespraechSatz: Hauswand, Bank-Vorbehalt und Global-Regeln ohne Fund (deutsch)",

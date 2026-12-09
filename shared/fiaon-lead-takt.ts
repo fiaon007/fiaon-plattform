@@ -132,8 +132,9 @@ export function anrufNotizPruefen(ein: {
     const w = String(ein.felder?.[f.key] ?? "").replace(/\s+/g, " ").trim().slice(0, 200);
     if (w) zeilen.push(`${f.label}: ${w}`);
   }
+  // E-556 Runde 5 (09.12.2026): vorher „— Justin liest das vor dem Gespräch.“ — seit 08.12. führt die Gesprächsperson das Erstgespräch.
   if (pflicht && text.length < ERZAEHLT_MIN) {
-    return { ok: false, feld: "notiz", error: "Bitte zwei, drei Sätze: Was hat er selbst erzählt? Wer ist er, was will er, wie groß, wie ernst? (Pflicht bei „erreicht“ — Justin liest das vor dem Gespräch.)" };
+    return { ok: false, feld: "notiz", error: "Bitte zwei, drei Sätze: Was hat er selbst erzählt? Wer ist er, was will er, wie groß, wie ernst? (Pflicht bei „erreicht“ — wer das Erstgespräch führt, liest das vorher.)" };
   }
   const gesamt = zeilen.join("\n").slice(0, 2000) || null;
   // „Was er selbst erzählt hat“ (D2/D3) nur aus einem ERREICHTEN Anruf eines Business-Leads — eine Notiz zu „nicht

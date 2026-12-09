@@ -84,7 +84,7 @@ import { AgentShell } from "./shared";
 import { useOffice } from "./OfficeShell";
 import { Rundgang } from "@/components/agent/Rundgang";
 import { RUNDGAENGE } from "./rundgaenge";
-import { globalLeitfaden, GLOBAL_ANGEBOT_OEFFNEN, honorarrechnerUrl, infoMailKartenLand, infoMailNachJa, kaltakquiseAtHinweis, KALTAKQUISE_AT_KARTE, INFO_MAIL_FASSUNG_WORT, infoMailHinweis, INFO_MAIL_AT_KALT, type InfoMailFassung } from "@shared/fiaon-global-vertrieb";
+import { globalLeitfaden, GLOBAL_ANGEBOT_OEFFNEN, honorarrechnerUrl, infoMailKartenLand, infoMailNachJa, kaltakquiseAtHinweis, KALTAKQUISE_AT_KARTE, atQuelleDerKarte, karteSelbstGemeldet, INFO_MAIL_FASSUNG_WORT, infoMailHinweis, INFO_MAIL_AT_KALT, type InfoMailFassung } from "@shared/fiaon-global-vertrieb";
 import type { SatzLand } from "@shared/fiaon-global-saetze";
 import { ERZAEHLT_FELDER, EINSCHAETZUNGEN, EINSCHAETZUNG_WORT, ERZAEHLT_MIN } from "@shared/fiaon-lead-weg";
 import { PFLICHT_NOTIZ_ERGEBNISSE, RUECKRUF_ERGEBNISSE, RUECKRUF_ZEITEN, rueckrufTage } from "@shared/fiaon-lead-takt";
@@ -170,7 +170,8 @@ const kartenLand = (f: { telefon?: unknown; email?: unknown } | null, l: LeadSta
  * E-556 Runde 4 (Gegenprüfung 3, Technik-Fund 3): Ist die Karte ein Business-Lead? Die Stand-Leiste ODER die Quelle „global“ —
  * dieselbe Regel wie die KI-Vorbereitung und (seit Runde 4) die Sperre der Info-Mail-Route. Vorher zählte hier nur die Stand-Leiste.
  */
-const karteIstLead = (f: any, l: LeadStand | null): boolean => !!l || f?.quelle === "global" || !!f?.global_am;
+// Runde 5: „selbst gemeldet“ über dieselbe Funktion wie die Route (karteSelbstGemeldet).
+const karteIstLead = (f: any, l: LeadStand | null): boolean => !!l || karteSelbstGemeldet(f);
 
 // E-188: Was im Verlauf steht, wenn die Zeile von der Website oder aus dem
 // Kalender kommt (art „global" in fiaon_firmen_log).
@@ -611,7 +612,8 @@ function FirmenInnen() {
                   <p className={`fk-stand-jetzt${lead.wartetMin != null && lead.wartetMin >= 15 ? " warte" : ""}`}>{lead.jetzt}</p>
                 </div>
               )}
-              {atKaltHinweis && <p className="fk-pflicht fk-at-kalt" role="note" data-fiaon="firmen-at-kalt"><b>{KALTAKQUISE_AT_KARTE}</b></p>}
+              {/* Runde 5 (Gegenprüfung 4, Kundensicht-Fund 9): in Warnfarbe und mit dem Grund (Vorwahl oder Mail-Endung). */}
+              {atKaltHinweis && <p className="fk-pflicht fk-at-kalt" role="note" data-fiaon="firmen-at-kalt"><b>{KALTAKQUISE_AT_KARTE}</b>{atQuelleDerKarte(aktiv.telefon, aktiv.email) ? ` Erkannt an der ${atQuelleDerKarte(aktiv.telefon, aktiv.email)}.` : ""}</p>}
               <div className="fk-kontakt">
                 {aktiv.telefon
                   ? <a className="fk-tel" href={`tel:${String(aktiv.telefon).replace(/[^0-9+]/g, "")}`}>{aktiv.telefon}</a>
@@ -806,7 +808,7 @@ function FirmenInnen() {
                   legt niemand mehr einen Antrag an. */}
               <div className="fk-aktionen">
                 <button type="button" className="fk-knopf" disabled={laeuft === "mail" || !aktiv.email || !!mailHinweis?.gesperrt}
-                        title={mailHinweis?.gesperrt ? INFO_MAIL_AT_KALT : aktiv.email ? "Info-Mail als FIAON Global mit deinem Namen (höchstens eine je Firma in sieben Tagen; nicht, wenn das Erstgespräch schon eingetragen ist). Ein Business-Lead bekommt seinen Terminlink, keine Preisliste. Die Fassung richtet sich nach dem Land (bei einem Lead zuerst aus seiner Anfrage, sonst Vorwahl oder Mail-Endung) — ist es unklar, geht die vorsichtige Fassung ohne Beträge." : "Keine E-Mail hinterlegt"}
+                        title={mailHinweis?.gesperrt ? INFO_MAIL_AT_KALT : aktiv.email ? "Info-Mail als FIAON Global mit deinem Namen (höchstens eine je Firma in sieben Tagen; nicht, wenn das Erstgespräch schon eingetragen ist). Ein Business-Lead bekommt seinen Terminlink, keine Preisliste. Die Fassung richtet sich nach dem Land (bei einem Lead zuerst aus seiner Anfrage, sonst Vorwahl oder Mail-Endung; zeigt eine davon Österreich, gilt immer Österreich) — ist es unklar, geht die vorsichtige Fassung ohne Beträge." : "Keine E-Mail hinterlegt"}
                         onClick={() => void infoMail()}>{laeuft === "mail" ? "Sende …" : "Info-Mail senden"}</button>
                 <button type="button" className="fk-knopf gut" aria-expanded={angebotAuf} onClick={() => setAngebotAuf(!angebotAuf)}>
                   {angebotAuf ? "Angebots-Sätze zuklappen" : "Angebot gemeinsam öffnen"}

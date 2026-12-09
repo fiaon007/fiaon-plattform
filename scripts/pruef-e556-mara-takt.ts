@@ -381,5 +381,22 @@ abschnitt("A7 E-556 Runde 3 (T2-5): v2MetaUrteil — „wartet“ nur, solange M
   gleich(MBS.v2MetaUrteil(undefined, W2), "unbekannt", "… auch ohne Liste");
 }
 
+
+abschnitt("A8 E-556 Runde 5 (Gegenprüfung 4, Technik-Fund 6): der Wächter „Nachfass hängt“ rechnet die Feiertage wie der Versand");
+{
+  const R = await import("../server/lib/fiaon-lead-takt-regeln");
+  const V = await import("../shared/fiaon-global-vertrieb");
+  // 08.12.2026 = Mariä Empfängnis: Feiertag in Österreich, nicht in Deutschland.
+  const land = V.landRohWieLeadLage({ land: "DE", telefon: "+43 660 0000000", email: "office@firma.de" });
+  ok(land === "AT" && R.feiertagLand(land)("2026-12-08") && !R.feiertagLand("DE")("2026-12-08"),
+    "Feiertag: Spalte „DE“ + Nummer +43 → Österreich → der 08.12. zählt nicht als Dienstzeit (vorher zählte ihn der Wächter — Fehlalarm)");
+  const takt = lies("server/lib/fiaon-lead-takt.ts");
+  ok(/SELECT w\.anfrage_id, w\.nachfass_faellig, w\.nachfass_stufe, a\.land, a\.telefon, a\.email/.test(takt) && /land: landRohWieLeadLage\(\{ land: r\.land, telefon: r\.telefon, email: r\.email \}\),/.test(takt),
+    "Quelltext: der Wächter liest Telefon und Mail der Anfrage und nimmt landRohWieLeadLage (wie der Versand)");
+  // Die Meldung „wartet“ des Wächters (Runde 4): scheitert das Einreichen einer Vorlage, wird es rot — Verhalten der reinen Funktion.
+  const MBS = await import("../server/lib/fiaon-mara-business");
+  gleich(MBS.v2MetaUrteil(MBS.einreichFehlerAnhaengen([], [{ name: "fiaon_gl_termin_v2" }]), "fiaon_gl_termin_v2"), "abgelehnt", "Einreichen gescheitert → kein „wartet“ (rot mit Mail)");
+}
+
 console.log(`\n${fehler ? `✗ ${fehler} von ${geprueft} Prüfungen rot.` : `✓ ${geprueft} von ${geprueft} Prüfungen bestanden.`}`);
 process.exit(fehler ? 1 : 0);

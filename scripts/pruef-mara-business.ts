@@ -608,6 +608,66 @@ abschnitt("A10 E-556 (08.12.2026): die Gesprächsperson — feste Sätze, Auftra
     ok(w0("Fast-Track is available on request.", { land: "DE", englisch: true } as any).some((f) => /priority handling/.test(f)) && w0("Priority handling is available on request.", { land: "DE", englisch: true } as any).length === 0
       && w0("Fast-Track gibt es auf Wunsch.", { land: "DE" }).length === 0, "Runde 4 — englische Antwort: „Fast-Track“ fliegt, „priority handling“ darf; deutsch unverändert");
   }
+  // E-556 Runde 5 (09.12.2026, Gegenprüfung 4, Technik-Fund 2 und Kundensicht-Fund 6) — die Wand, gemessen mit den Sätzen der Prüfer.
+  {
+    const fuehrt = (t: string, ctx: any = { gp: GP }) => w0(t, ctx).some((f) => /führt nicht Justin/.test(f));
+    // (a)–(e): fünfzehn Sätze, die nach Runde 4 noch durchrutschten — jetzt Fund (mit gp), ohne gp frei.
+    for (const t of [
+      "Ich gebe Ihre Frage an Justin Schwarzott heute noch vollständig und direkt weiter, er ruft Sie an.",
+      "Ich leite das an Herrn Schwarzott mit allen Ihren Angaben aus dem Formular weiter, er ruft Sie an.",
+      "Herr Schwarzott wird Sie morgen anrufen.", "Justin Schwarzott hat am Donnerstag um 10 Uhr Zeit.", "Herr Schwarzott hat morgen Zeit für Sie.",
+      "Ich gebe das an Justin Schwarzott weiter. Er ruft Sie morgen an.", "Justin Schwarzott meldet sich morgen telefonisch bei Ihnen.",
+      "Justin Schwarzott telefoniert morgen mit Ihnen.", "Mr Schwarzott is available on Thursday.", "Justin Schwarzott will phone you tomorrow.",
+      "I have passed this on to Mr Schwarzott. He will call you tomorrow.", "Das Erstgespräch führt Herr Justin Schwarzott.",
+      "Ihr Erstgespräch hält Justin Schwarzott.", "Das Gespräch führt unser Gründer Justin Schwarzott.", "Ihr Erstgespräch übernimmt Justin Schwarzott selbst.",
+    ]) ok(fuehrt(t) && !fuehrt(t, {}), `Runde 5 — trifft jetzt (mit gp), ohne gp frei: „${t}“`);
+    // Lücke zwischen Name und Satzzeichen: bis 40 Zeichen (fünfte Alternative) und 41–60 (Zusatz a) — wie Runde 1.
+    const luecke = (n: number) => `Ich gebe das an Justin Schwarzott ${"x".repeat(Math.max(0, n - 7))} weiter, er ruft Sie morgen an.`;
+    ok(fuehrt(luecke(30)) && fuehrt(luecke(39)) && fuehrt(luecke(45)) && fuehrt(luecke(58)), "Runde 5 — Lücke 30, 39, 45 und 58 Zeichen vor dem Komma: alle Fund (Mutationsprobe M11: vorher nie geprüft)");
+    // Kein Fehlalarm: was Mara im Team-Modus sagen darf.
+    for (const t of [
+      "Die E-Mails schreibt Justin Schwarzott – er meldet sich schriftlich, und Erika Beispiel ruft Sie zum Erstgespräch an.",
+      "Ihr Erstgespräch führt Erika Beispiel aus dem Büro von Justin Schwarzott.",
+      "Im Erstgespräch zeigt Ihnen Erika Beispiel aus dem Büro von Justin Schwarzott in dreißig Minuten den Weg zu Ihrer US-Gesellschaft.",
+      "Ich gebe das an Justin Schwarzott weiter, Erika Beispiel hat am Donnerstag um 10 Uhr frei.",
+      "Ich gebe Ihre Frage an Justin Schwarzott weiter, er antwortet Ihnen per E-Mail.",
+      "Danke, das gebe ich direkt an Justin Schwarzott weiter. Er meldet sich persönlich bei Ihnen.",
+      "Thank you, I have passed this on to Justin Schwarzott. He will get back to you personally.",
+      "Justin Schwarzott, our founder, will reply to you here.", "Justin Schwarzott ist unser Gründer, er schreibt Ihnen die E-Mails.",
+      "Erika Beispiel ruft Sie an, Justin Schwarzott schreibt Ihnen.", "Wenn Investoren einsteigen sollen, bespricht Justin Schwarzott den passenden Weg persönlich mit Ihnen.",
+      "Ich bin Mara, die digitale Assistentin von Justin Schwarzott – Erika Beispiel aus unserem Team führt Ihr Erstgespräch.",
+      "Justin Schwarzott hat sich Ihre Unterlagen angesehen und schreibt Ihnen.",
+    ]) ok(!fuehrt(t), `Runde 5 — ohne Fehlalarm: „${t.slice(0, 90)}…“`);
+    // … auch nicht über Maras eigenes Wissen und ihre Musterdialoge (alle Länder, beide Sprachen).
+    const eigen: string[] = [];
+    for (const land of ["DE", "AT", "CH", "ANDERES", null] as const) for (const sp of ["de", "en"] as const) {
+      for (const z of MB.mbFakten(land, GP, sp)) eigen.push(...String(z).split(/(?<=[.!?])\s+/));
+      for (const m of MB.mbMuster(land, sp)) eigen.push(...String(m.mara).split(/(?<=[.!?])\s+/));
+    }
+    const fehl = eigen.filter((t) => fuehrt(t));
+    ok(eigen.length > 300 && fehl.length === 0, `Runde 5 — Maras eigenes Wissen und ihre Muster (${eigen.length} Sätze) lösen die Wand nie aus`, fehl.slice(0, 2).join(" | "));
+    const t0 = performance.now();
+    for (let i = 0; i < 20; i++) w0(("Justin Schwarzott " + "hat ".repeat(20) + "x, er ").repeat(60).slice(0, 5000), { gp: GP });
+    ok((performance.now() - t0) / 20 < 20, `Runde 5 — die Wand bleibt schnell (${((performance.now() - t0) / 20).toFixed(2)} ms je 5.000 Zeichen)`);
+
+    // Anderes Land: nur echte Konto- und Kartenwörter (englisch) — „take into account“, „business card“ sind frei; die Schweiz bleibt streng.
+    const konto = (t: string, land: any) => w0(t, { land }).some((f) => /^(Anderes Land|Schweiz): /.test(f));
+    ok(!konto("We will take your plans into account in the first call.", "ANDERES") && !konto("Please send us your business card.", "ANDERES")
+      && konto("We will help you open a US bank account.", "ANDERES") && konto("Your company credit card follows later.", "ANDERES")
+      && konto("Ihr Firmenkonto bereiten wir vor.", "ANDERES") && konto("Die Karte kommt später.", "ANDERES"),
+      "Runde 5 — anderes Land: „account“/„card“ nur als Konto- und Kartenwort ein Fund; deutsche Wörter wie bei der Schweiz");
+    ok(konto("Please send us your business card.", "CH") && konto("We will take your plans into account.", "CH"), "Runde 5 — Schweiz unverändert streng (CH_WORT, nie lockerer)");
+    // Englisch: die Meldung zum alten Wort empfiehlt „priority handling“; Maras eigenes englisches Wissen löst die Englisch-Regel nie aus.
+    const altEn = w0("This is our package.", { land: "DE", englisch: true } as any).find((f) => /gibt es seit dem einen Produkt nicht mehr/.test(f)) ?? "";
+    const altDe = w0("Das ist unser Paket.", { land: "DE" }).find((f) => /gibt es seit dem einen Produkt nicht mehr/.test(f)) ?? "";
+    ok(/priority handling/.test(altEn) && !/Fast-Track/.test(altEn) && /Fast-Track/.test(altDe), "Runde 5 — die Meldung zum alten Wort: englisch „priority handling“, deutsch „Fast-Track“");
+    const enEigen: string[] = [];
+    for (const land of ["DE", "AT", "CH", "ANDERES", null] as const) {
+      for (const z of MB.mbFakten(land, GP, "en")) enEigen.push(String(z));
+      for (const m of MB.mbMuster(land, "en")) enEigen.push(String(m.mara));
+    }
+    ok(!enEigen.some((t) => w0(t, { englisch: true } as any).some((f) => /^Englisch: /.test(f))), "Runde 5 — Maras englisches Wissen und ihre englischen Muster lösen die Englisch-Regel nie aus");
+  }
   ok(w0("Wir bereiten Ihre Kontoanträge vor.", { land: "AT" }).length > 0 && w0("Das Honorar beträgt 2.799 €.", { land: "AT" }).length > 0 && w0("Wir begleiten Sie auf dem Weg zur Finanzierung.", { land: null }).length > 0, "Österreich/unbekannt: Konto, Betrag, Finanzierung fliegen");
   ok(w0("Wir gründen Ihre US-Gesellschaft. Ihr weiteres Vorhaben besprechen wir persönlich.", { land: "AT" }).length === 0, "Österreich: POSITIONIERUNG-AT-Satz darf");
   ok(w0("Wir bereiten Ihre Kontoanträge vor.", { land: "DE" }).length === 0 && w0("Wir bereiten Ihre Kontoanträge vor.").length === 0, "Deutschland (und ohne Land, alte Aufrufer): Konto darf");
@@ -631,9 +691,10 @@ abschnitt("A10 E-556 (08.12.2026): die Gesprächsperson — feste Sätze, Auftra
   // E-556 Runde 3 (K2-14): das Land zuerst aus SEINER Anfrage (k.land), dann aus der WhatsApp-Nummer — vorher `const land = mbLandAusNummer(nummer);`.
   // E-556 Runde 4 (Gegenprüfung 3, Fund 2 — FMA/E-488): Österreich gewinnt immer — vorher `const land = k.land ?? mbLandAusNummer(nummer);`
   // (ein „DE“ in der Anfrage hob die Österreich-Wand für eine +43-Nummer auf).
-  ok((antw.match(/await mbGespraechspersonLesen\(\)/g) ?? []).length === 1 && /const landNummer = mbLandAusNummer\(nummer\);\s*const land = k\.land === "AT" \|\| landNummer === "AT" \? "AT" : \(k\.land \?\? landNummer\);/.test(antw)
+  // Runde 5 (Gegenprüfung 4, Technik-Fund 3): die Regel als reine Funktion maraLand — ihr VERHALTEN steht unten in Abschnitt K2-14.
+  ok((antw.match(/await mbGespraechspersonLesen\(\)/g) ?? []).length === 1 && /const land = maraLand\(k\.land, nummer\);/.test(antw)
     && !/const land = mbLandAusNummer\(nummer\);/.test(antw) && !/const land = k\.land \?\? mbLandAusNummer\(nummer\);/.test(antw),
-    "Antwort: gp EINMAL je Bearbeitung, Land zuerst aus seiner Anfrage, dann aus der WhatsApp-Nummer (K2-14) — und Österreich gewinnt immer (Runde 4)");
+    "Antwort: gp EINMAL je Bearbeitung, Land über maraLand (Anfrage → WhatsApp-Vorwahl, Österreich gewinnt immer)");
   // E-556 Runde 3 (T2-4/K2-13): Auftrag und Wand bekommen die Person des Falls — steht ein Termin, dessen Gastgeber (terminGp);
   // vorher `gespraechsperson: gp, land` und `businessWand(text, { ersteAntwort, gp, land })` mit der heutigen Einstellung.
   ok((antw.match(/satzTelefon\([^;]*, gp\)/g) ?? []).length === 2 && (antw.match(/satzPasst\([^;]*, gp\)/g) ?? []).length === 3 && /satzGebucht\(b\.text, k\.englisch, gp\)/.test(antw)
@@ -657,7 +718,9 @@ abschnitt("A10 E-556 (08.12.2026): die Gesprächsperson — feste Sätze, Auftra
   ok(/wegText\(weg, gpZeile\)/.test(q) && !/WEG_TEXT\[weg\]/.test(q), "Verlaufszeile: wegText mit der Gesprächsperson (vorher immer „Telefonat mit Justin Schwarzott“)");
   ok(/VORLAGE_V2\.termin, VORLAGE_V2\.erinnerung\]/.test(q), "Steuerpult zeigt den Stand der neuen Vorlagen bei Meta");
   const tr = q.split("export async function mbTrockenlauf(")[1] ?? "";
-  ok(/await mbGespraechspersonLesen\(\)/.test(tr) && /gespraechsperson: gp, land/.test(tr) && /businessWand\(antwort, \{ ersteAntwort: true, gp, land \}\)/.test(tr), "„Mara testen“: mit Gesprächsperson und Land wie im Betrieb");
+  ok(/await mbGespraechspersonLesen\(\)/.test(tr) && /gespraechsperson: gp, land/.test(tr) && /businessWand\(antwort, \{ ersteAntwort: true, gp, land, englisch \}\)/.test(tr)
+    && /const englisch = \/\^\\s\*\(hello\|hi\|dear\|good\)\\b\/i\.test\(frage\);/.test(tr) && /ersteAntwort: true, englisch, erzaehlt: \[\]/.test(tr),
+    "„Mara testen“: mit Gesprächsperson, Land und (Runde 5) der Sprache wie im Betrieb — Auftrag UND Wand");
 }
 
 // ═══ A11 E-556 Runde 2 (N4a) ════════════════════════════════════════════════
@@ -684,7 +747,7 @@ abschnitt("A11 E-556 Runde 2 (N4a): englische Fassungen der festen Sätze (K10),
     ["POSITIONIERUNG", weitererSatz("POSITIONIERUNG", "en")], ["Rolle", beleg("rolle", "en")], ["Produktname", weitererSatz("PRODUKTNAME", "en")],
     ["S12", festerSatz("S12", "en")], ["S7 mit Frist-Zeile", `${festerSatz("S7", "en")} ${GZ.en.mittel[0]}`], ["S2", festerSatz("S2", "en")],
     ["S1, S9, S5-C", `${festerSatz("S1", "en")} ${festerSatz("S9", "en")} ${FS["S5-C"].en}`], ["S10", festerSatz("S10", "en")],
-    ["Einreichung über Partner", weitererSatz("UEBERGANG-EINREICHUNG", "en")], ["Fast-Track", `Fast-Track auf Wunsch: ${SB.en.fastTrack}`],
+    ["Einreichung über Partner", weitererSatz("UEBERGANG-EINREICHUNG", "en")], ["Vorrang (priority handling, Runde 5)", `Priority handling auf Wunsch: ${SB.en.fastTrack}`],
     ["MIAMI", weitererSatz("MIAMI", "en")], ["Unterlagen zuerst", weitererSatz("UNTERLAGEN-ZUERST", "en")], ["Leitsatz", weitererSatz("LEITSATZ", "en")],
     ["kein Zugriff", beleg("keinZugriff", "en")], ["für wen nicht", beleg("fuerWenNicht", "en")],
     ["Zahlung, nur der erste Satz", "Zahlung: You pay by invoice and bank transfer to FIAON LTD."],
@@ -816,7 +879,7 @@ abschnitt("A12 E-556 Runde 3 (09.12.2026): anderes Land (K2-5), „priority hand
     ok(f.includes(`Kapital, Finanzierung und alles Weitere zu seinem Vorhaben (nur auf seine Frage): ${PERSOENLICH}`), `K2-5 ${fall}: zu Kapital, Finanzierung und allem Weiteren nur der Leitfaden-Satz „… besprechen wir Ihr Vorhaben persönlich.“`);
     // In KEINER Zeile ein Konto-, Karten- oder Umschuldungswort (die Positionierung nennt „Finanzierung“ nur als das, was FIAON Global ist).
     ok(!KONTO_KARTE.test(text), `K2-5 ${fall}: kein Wort zu Konto, Karte, Umschuldung im ganzen Wissen (${(KONTO_KARTE.exec(text) ?? [""])[0]})`);
-    ok(text.includes(festerSatz("S12", s)) && text.includes(`Fast-Track auf Wunsch: ${SB[s].fastTrack}`) && text.includes(festerSatz("S10", s)) && !text.includes(festerSatz("S7", s)),
+    ok(text.includes(festerSatz("S12", s)) && text.includes(`${s === "en" ? "Priority handling" : "Fast-Track"} auf Wunsch: ${SB[s].fastTrack}`) && text.includes(festerSatz("S10", s)) && !text.includes(festerSatz("S7", s)),
       `K2-5 ${fall}: das Honorar bleibt (S12, Fast-Track), Steuern S10, kein Geld-zurück-Satz`);
   }
   for (const s of ["de", "en"] as const) {
@@ -838,8 +901,11 @@ abschnitt("A12 E-556 Runde 3 (09.12.2026): anderes Land (K2-5), „priority hand
 
   // 2. K2-12: englische Leads — „Fast-Track“ heißt auf den englischen Seiten „priority handling“ (Global-Wortwand 14-60).
   for (const land of ["DE", "CH", "AT", "ANDERES", null] as const) for (const gp of PERSONEN) {
-    ok(MB.mbFakten(land, gp, "en").includes("Fast-Track heißt auf Englisch „priority handling“.") && !MB.mbFakten(land, gp, "de").some((x) => /priority handling/.test(x)),
-      `K2-12 Wissen ${land ?? "unbekannt"} ${JSON.stringify(gp)}: englisch mit „priority handling“, deutsch ohne`);
+    // Runde 5 (Gegenprüfung 4, Kundensicht-Fund 6): im englischen Wissen steht „Fast-Track“ gar nicht mehr (vorher dreimal — die
+    // Englisch-Regel der Wand hätte jede Übernahme angehalten).
+    ok(MB.mbFakten(land, gp, "en").includes("Auf Englisch heißt der Vorrang immer „priority handling“.") && !MB.mbFakten(land, gp, "en").some((x) => /fast-?\s?track/i.test(x))
+      && !MB.mbFakten(land, gp, "de").some((x) => /priority handling/.test(x)),
+      `K2-12 Wissen ${land ?? "unbekannt"} ${JSON.stringify(gp)}: englisch mit „priority handling“ und ohne „Fast-Track“, deutsch ohne „priority handling“`);
   }
   for (const land of ["DE", "CH", "AT", "ANDERES", null] as const) {
     ok(MB.mbGrenzen(land, "en").some((x) => x.includes("nie „Express“ und nie „Fast-Track“ (say „priority handling“)")) && !MB.mbGrenzen(land, "en").some((x) => x.includes("(sag „Fast-Track“)"))
@@ -857,7 +923,8 @@ abschnitt("A12 E-556 Runde 3 (09.12.2026): anderes Land (K2-5), „priority hand
   }
 
   // 4. K2-14: das Land zuerst aus SEINER Anfrage (fiaon_anfragen.land über leadLand), dann aus der WhatsApp-Nummer.
-  const landFuer = (a: any, nummer: string) => MBS.anfrageLandFuerMara(a) ?? MB.mbLandAusNummer(nummer);
+  // Runde 5: dieselbe Zusammensetzung wie der Server (maraLand: Österreich gewinnt immer).
+  const landFuer = (a: any, nummer: string) => MB.maraLand(MBS.anfrageLandFuerMara(a), nummer);
   gleich(landFuer({ land: "AT", ip: "203.0.113.7" }, "4915500000123"), "AT", "K2-14: „AT“ in der Anfrage, deutsche Handynummer → Österreich (vorher Deutschland — der Fall aus dem Fund)");
   gleich(landFuer({ land: "at" }, "4915500000123"), "AT", "K2-14: klein geschrieben zählt genauso");
   gleich(landFuer({ land: "CH" }, "4915500000123"), "CH", "K2-14: Schweiz laut Anfrage");
@@ -868,12 +935,27 @@ abschnitt("A12 E-556 Runde 3 (09.12.2026): anderes Land (K2-5), „priority hand
   gleich(landFuer(null, "13055550100"), null, "K2-14: keine Anfrage, fremde Vorwahl → unbekannt");
   gleich(landFuer({ land: "DE", ip: "whatsapp" }, "13055550100"), null, "K2-14: eine Anfrage AUS WhatsApp trägt nur das aus der Nummer geratene Land (Vorgabe „DE“) — fremde Vorwahl bleibt unbekannt, nie Deutschland");
   gleich(landFuer({ land: "DE", ip: "whatsapp" }, "436641234567"), "AT", "K2-14: … und die Vorwahl entscheidet dort weiter");
+  // Runde 5 (Gegenprüfung 4, Fund 1 beider Prüfer — FMA/E-488): Telefon und Mail-Endung der ANFRAGE zählen wie bei W/N, Info-Mail und
+  // Cockpit (landWieLeadLage), dazu die WhatsApp-Vorwahl; Österreich gewinnt immer. Vorher: Mara DE, alle anderen AT.
+  gleich(landFuer({ land: null, telefon: "+49 151 00000000", email: "x@firma.at" }, "4915500000123"), "AT", "Runde 5: Spalte leer, Telefon +49, Mail .at, WhatsApp +49 → Österreich (vorher Deutschland)");
+  gleich(landFuer({ land: null, telefon: "+43 1 0000000", email: "x@firma.com" }, "4915500000123"), "AT", "Runde 5: Spalte leer, Formular-Telefon +43 (Büro), WhatsApp +49 → Österreich");
+  gleich(landFuer({ land: null, telefon: "+41 44 000 00 00", email: "x@firma.ch" }, "4915500000123"), "CH", "Runde 5: Spalte leer, Telefon +41, Mail .ch, WhatsApp +49 → Schweiz");
+  gleich(landFuer({ land: "DE", telefon: "+49 151 00000000", email: "x@firma.de" }, "436641234567"), "AT", "Runde 5: Anfrage Deutschland, aber WhatsApp +43 → Österreich gewinnt");
+  gleich(landFuer({ land: "Österreich", telefon: "+49 151 00000000" }, "4915500000123"), "AT", "Runde 5: „Österreich“ ausgeschrieben in der Anfrage → Österreich");
+  gleich(landFuer({ land: "DE", telefon: "+49 151 00000000", email: "x@firma.de" }, "4915500000123"), "DE", "Runde 5: alles Deutschland → Deutschland (unverändert)");
+  gleich(JSON.stringify([MB.maraLand(null, "13055550100"), MB.maraLand("DE", "4915500000123"), MB.maraLand("CH", "436641234567"), MB.maraLand("ANDERES", "4915500000123"), MB.maraLand(undefined, "4915500000123")]),
+    JSON.stringify([null, "DE", "AT", "ANDERES", "DE"]), "Runde 5 · maraLand: Anfrage-Land, sonst Vorwahl; Österreich aus einer der beiden gewinnt");
+  // Die Anfrage AUS WhatsApp bekommt nur ein erkanntes Land (49/43/41), sonst leer — vorher bei jeder fremden Vorwahl „DE“.
+  gleich(JSON.stringify([MB.mbLandAusNummer("13055550100"), MB.mbLandAusNummer("447700900000"), MB.mbLandAusNummer("436641234567"), MB.mbLandAusNummer("41790000000"), MB.mbLandAusNummer("4915500000123")]),
+    JSON.stringify([null, null, "AT", "CH", "DE"]), "Runde 5 · mbLandAusNummer: +1 und +44 → unbekannt, 43/41/49 → AT/CH/DE");
   {
     const q = lies("server/lib/fiaon-mara-business.ts");
     const bk = q.split("export async function businessKontakt(")[1]?.split("\n}\n")[0] ?? "";
     ok(/SELECT id, name, firma, email, telefon, text, land, ip FROM fiaon_anfragen WHERE id = \$\{anfrageId\}/.test(bk) && /land: anfrageLandFuerMara\(a\),/.test(bk), "K2-14 Quelltext: businessKontakt liest land und ip der Anfrage und gibt das Land mit");
-    ok(/if \(!a \|\| String\(a\.ip \?\? ""\) === "whatsapp"\) return null;\s*return leadLand\(a\.land\);/.test(q) && /import \{ gespraechspersonFuerText, leadLand \} from "@shared\/fiaon-global-lead-texte";/.test(q),
-      "K2-14 Quelltext: dieselbe Regel wie Lead-Mails und Info-Mail (leadLand); eine Anfrage aus WhatsApp zählt nicht");
+    ok(/if \(!a \|\| String\(a\.ip \?\? ""\) === "whatsapp"\) return null;[\s\S]{0,900}?return landWieLeadLage\(a\);/.test(q) && /import \{ landWieLeadLage \} from "@shared\/fiaon-global-vertrieb";/.test(q),
+      "K2-14 Quelltext (Runde 5): dieselbe Regel wie Lead-Mails, Info-Mail und Cockpit (landWieLeadLage); eine Anfrage aus WhatsApp zählt nicht");
+    ok(/paket: null, paketText: null, land: mbLandAusNummer\(nummer\), sprache: "de",/.test(q),
+      "Runde 5 Quelltext: die Anfrage aus WhatsApp trägt mbLandAusNummer(nummer) als Land (fremde Vorwahl = leer, nicht „DE“)");
   }
   const zeileLand = (land: any) => (MB.businessAuftrag({ anrede: null, firma: null, antworten: [], weg: null, termin: null, freieZeiten: [], link: null, ersteAntwort: false, englisch: false,
     erzaehlt: [], anweisung: null, land }).split("\n").find((z) => z.startsWith("· Wohnsitzland")) ?? "");

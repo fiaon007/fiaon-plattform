@@ -46,6 +46,8 @@ import {
   type LeadAntwort, type LeadTemperatur,
 } from "@shared/fiaon-global-lead";
 import { isoPlus, wunschzeitErkennen } from "@shared/fiaon-global-lead-texte";
+// E-556 Runde 5: das Land einer Anfrage wie der Versand der Lead-Mails (für die Feiertage des Wächters).
+import { landRohWieLeadLage } from "@shared/fiaon-global-vertrieb";
 import {
   t1Mail, erinnerungMail, justinEskalationMail, vertretungAuftragText, eskalationPlanen, uebersichtFaellig, uebersichtMail,
   kalenderWaechter, dienstMinuten, imDienst, feiertagDE, antwortenKurz, tagUhr, uhr, erinnerungSammelMail, justinSammelMail, t1NachtragMail,
@@ -1343,12 +1345,16 @@ export async function leadKetteLesen(jetzt: Date = new Date(), lauf: Lauf = sqlP
   try {
     const nAn = !!post?.nachfassAn;
     const zeilen: KetteNZeile[] = !nAn ? [] : ((await lauf`
-      SELECT w.anfrage_id, w.nachfass_faellig, w.nachfass_stufe, a.land
+      SELECT w.anfrage_id, w.nachfass_faellig, w.nachfass_stufe, a.land, a.telefon, a.email
         FROM fiaon_lead_weg w JOIN fiaon_anfragen a ON a.id = w.anfrage_id
        WHERE w.willkommen_status = 'gesendet' AND w.stopp_am IS NULL AND w.nachfass_stufe < 3
          AND w.nachfass_faellig IS NOT NULL AND w.nachfass_faellig < ${jetzt}::timestamptz - INTERVAL '2 hours'
        ORDER BY w.nachfass_faellig DESC, w.anfrage_id DESC LIMIT ${KETTE_VORGABE.zeilenHoechstens}`) as any[]).map((r) => ({
-      anfrageId: Number(r.anfrage_id), faellig: new Date(r.nachfass_faellig), stufe: Number(r.nachfass_stufe) || 0, land: r.land ? String(r.land) : null,
+      // E-556 Runde 5 (Gegenprüfung 4, Technik-Fund 6): das Land wie der Versand (landRohWieLeadLage: Spalte → Vorwahl → Mail-Endung,
+      // Österreich gewinnt) — vorher nur die Spalte; bei „DE“ + Nummer +43 wartete der Versand an einem Feiertag nur in Österreich,
+      // der Wächter zählte den Tag als Dienstzeit und meldete nach zwei Stunden rot (Fehlalarm mit Mail an Justin).
+      anfrageId: Number(r.anfrage_id), faellig: new Date(r.nachfass_faellig), stufe: Number(r.nachfass_stufe) || 0,
+      land: landRohWieLeadLage({ land: r.land, telefon: r.telefon, email: r.email }),
     }));
     alarme.push(nLueckeUrteil(zeilen, jetzt, { an: nAn, abgeschnitten: zeilen.length >= KETTE_VORGABE.zeilenHoechstens }));
   } catch (e) {

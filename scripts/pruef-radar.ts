@@ -1813,13 +1813,21 @@ abschnitt("E-556 Runde 3 · Radar ohne „Team vor Ort“ und „Festpreis“, P
   // Senden von Hand im Chefbüro: dieselbe Platzhalter-Wand wie beim automatischen Versand (Fund T2-7).
   const fq = lies("server/lib/fiaon-radar-faden.ts");
   const senden = fq.slice(fq.indexOf("export async function radarAntwortSenden"), fq.indexOf("export async function radarAntwortSenden") + 2200);
-  ok(/RADAR_PLATZHALTER\.exec\(text\)/.test(senden) && /noch ein Platzhalter/.test(senden) && senden.indexOf("RADAR_PLATZHALTER.exec(text)") < senden.indexOf("mara_status = 'sendet'"),
-    "radarAntwortSenden: ein Platzhalter („[Tag]“) hält den Klick an — vor dem Sende-Vermerk");
+  // Runde 5 (Gegenprüfung 4, Technik-Fund 3): Wortwand, Platzhalter und Bank-Satz stehen in der reinen Funktion radarSendePruefung —
+  // radarAntwortSenden ruft sie VOR dem Sende-Vermerk. Das Verhalten prüfen die Fälle unten (vorher nur Quelltext; Mutationsprobe M10).
+  ok(/const sperre = radarSendePruefung\(text\);\s*if \(sperre\) throw new RadarFehler\(sperre\);/.test(senden) && senden.indexOf("radarSendePruefung(text)") < senden.indexOf("mara_status = 'sendet'"),
+    "radarAntwortSenden: radarSendePruefung hält den Klick an — vor dem Sende-Vermerk");
   ok((fq.match(/Kern in einem Satz \(Justin\): „\$\{RADAR_KERNSATZ\.was\} \$\{RADAR_KERNSATZ\.vorteil\} \$\{weitererSatz\("UEBERGANG-EINREICHUNG", sprache\)\}“/g) ?? []).length === 2, "Maras Kern (Firma und Partner): der feste Satz in der Sprache der Antwort (Fund T2-15)");
   ok(!fd.radarMaraFakten("DE").some((t: string) => /noch jemand dabei|Bestätigungsmail/.test(t)), "Maras Fakten ohne die Erstanruf-Sätze „noch jemand dabei“ und „Bestätigungsmail“ (Fund T2-15)");
   // E-556 Runde 4 (Gegenprüfung 3, Technik-Fund 7): auch ein Bank-Satz hält den Klick an — vor dem Sende-Vermerk.
-  ok(/const bankSatz = radarBankVorbehalt\(text\);/.test(senden) && /steht ein Bank-Satz/.test(senden) && senden.indexOf("radarBankVorbehalt(text)") < senden.indexOf("mara_status = 'sendet'"),
-    "radarAntwortSenden: ein Bank-Satz hält den Klick an — vor dem Sende-Vermerk (Runde 4)");
+  {
+    const ok1 = "Guten Tag Herr Muster,\n\nvielen Dank für Ihre Antwort. Gern zeigen wir Ihnen im Erstgespräch den Weg zu Ihrer US-Gesellschaft.\n\nViele Grüße";
+    ok(fd.radarSendePruefung(ok1) === null, "Runde 5 · radarSendePruefung: ein sauberer Text darf raus", String(fd.radarSendePruefung(ok1)));
+    ok(/noch ein Platzhalter \(„\[Tag\]“\)/.test(String(fd.radarSendePruefung(ok1.replace("im Erstgespräch", "am [Tag] im Erstgespräch")))), "Runde 5 · radarSendePruefung: ein Platzhalter hält an");
+    ok(/steht ein Bank-Satz/.test(String(fd.radarSendePruefung(ok1.replace("Viele Grüße", "Die Entscheidung liegt bei der Bank.\n\nViele Grüße")))), "Runde 5 · radarSendePruefung: ein Bank-Satz hält an");
+    ok(/verletzt die Wortwand/.test(String(fd.radarSendePruefung(ok1.replace("Gern zeigen wir Ihnen im Erstgespräch den Weg zu Ihrer US-Gesellschaft.", "Gern zeigen wir Ihnen, wie Sie bis zu 500.000 US-Dollar erhalten.")))), "Runde 5 · radarSendePruefung: die Global-Wortwand („bis zu“) hält an");
+    ok(fd.radarTextEnglisch("Dear Mr Smith,\n\nthank you.") && fd.radarTextEnglisch("Hallo\nBest regards\nMara") && !fd.radarTextEnglisch(ok1), "Runde 5 · radarTextEnglisch: Anrede oder „Best regards“");
+  }
   ok(!!sh.radarBankVorbehalt("Die Entscheidung liegt bei der Bank.") && !sh.radarBankVorbehalt(einreichung), "radarBankVorbehalt: trifft den Bank-Satz, lässt den festen Satz zur Einreichung frei");
   ok(/reicht die Gründung über Partner in den USA ein/.test(lies("server/lib/fiaon-radar-partner.ts")) && /die Gründung reichen wir über unsere Partner in den USA ein/.test(lies("server/lib/fiaon-radar-pruef.ts")),
     "Partner-Suche und Prüf-KI: der Satz zur Einreichung statt „Team vor Ort“ (Runde 4)");

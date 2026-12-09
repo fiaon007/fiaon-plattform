@@ -991,6 +991,27 @@ export async function maraAntwortVorbereiten(postId: number, opts: { sendenErlau
   return { status: "entwurf", text, pruefung };
 }
 
+/** E-556 Runde 5: Ist die Antwort englisch? (Anrede „Dear/Hello/Hi“ oder „Best regards“) — für Wortwand und Signatur. Rein. */
+export function radarTextEnglisch(text: string): boolean {
+  return /^(dear|hello|hi)\b/i.test(text) || /\nBest regards\n/.test(text);
+}
+
+/**
+ * E-556 Runde 5 (09.12.2026, Gegenprüfung 4, Technik-Fund 3): Was das Senden von Hand anhält — die Global-Wortwand (deutsch oder
+ * englisch), ein offener Platzhalter („[Tag]“, „[Gesprächsperson]“, Runde 3) und ein Bank-Satz (E-468, Runde 4). null = darf raus.
+ * Vorher → nachher: dieselben drei Prüfungen standen in radarAntwortSenden; eine Mutationsprobe zeigte, dass eine abgeschaltete
+ * Bank-Prüfung keinem Prüfstand auffiel. Jetzt eine reine Funktion, die pruef-radar mit Texten prüft. Rein.
+ */
+export function radarSendePruefung(text: string): string | null {
+  const wand = (radarTextEnglisch(text) ? globalWortPruefenEn(text) : globalWortPruefen(text)).map((x) => `${x.treffer}: ${x.hinweis}`);
+  if (wand.length) return `Die Antwort verletzt die Wortwand: ${wand.join("; ")}`;
+  const platzhalter = RADAR_PLATZHALTER.exec(text);
+  if (platzhalter) return `In der Antwort steht noch ein Platzhalter („${platzhalter[0]}“) — bitte ersetzen, dann senden.`;
+  const bankSatz = radarBankVorbehalt(text);
+  if (bankSatz) return `In der Antwort steht ein Bank-Satz („${bankSatz.slice(0, 60)}“) — bitte streichen, dann senden.`;
+  return null;
+}
+
 /** Justins Klick im Chefbüro: Maras (ggf. geänderte) Antwort geht im Faden hinaus. */
 export async function radarAntwortSenden(postId: number, textRoh: string | null | undefined, von: number | null): Promise<{ ok: true; id: string }> {
   await ensureRadarTabellen();
@@ -1000,17 +1021,11 @@ export async function radarAntwortSenden(postId: number, textRoh: string | null 
   if (!radarPostfaecher().includes(String(p.postfach))) throw new RadarFehler("Dieses Postfach ist für den Radar nicht freigegeben.", 403);
   const text = String(textRoh ?? p.mara_text ?? "").replace(/\r/g, "").trim();
   if (text.length < 20) throw new RadarFehler("Bitte zuerst eine Antwort schreiben lassen oder eintragen.");
-  const en = /^(dear|hello|hi)\b/i.test(text) || /\nBest regards\n/.test(text);
-  const wand = (en ? globalWortPruefenEn(text) : globalWortPruefen(text)).map((x) => `${x.treffer}: ${x.hinweis}`);
-  if (wand.length) throw new RadarFehler(`Die Antwort verletzt die Wortwand: ${wand.join("; ")}`);
-  // E-556 Runde 3 (Fund T2-7): Die Platzhalter-Wand galt nur für den automatischen Versand — ein Entwurf, der WEGEN „[Tag]“ oder
-  // „[Gesprächsperson]“ angehalten wurde, ging mit einem Klick unverändert hinaus. Jetzt hält auch der Klick ihn an (nur strenger).
-  const platzhalter = RADAR_PLATZHALTER.exec(text);
-  if (platzhalter) throw new RadarFehler(`In der Antwort steht noch ein Platzhalter („${platzhalter[0]}“) — bitte ersetzen, dann senden.`);
-  // E-556 Runde 4 (Gegenprüfung 3, Technik-Fund 7): dasselbe für den Bank-Satz (E-468) — ein Entwurf, der WEGEN eines Bank-Satzes
-  // angehalten wurde, ging mit einem Klick unverändert hinaus (die Wortwand oben kennt den Bank-Satz nicht). Nur strenger.
-  const bankSatz = radarBankVorbehalt(text);
-  if (bankSatz) throw new RadarFehler(`In der Antwort steht ein Bank-Satz („${bankSatz.slice(0, 60)}“) — bitte streichen, dann senden.`);
+  const en = radarTextEnglisch(text);
+  // E-556 Runde 5 (09.12.2026, Gegenprüfung 4, Technik-Fund 3): Wortwand, Platzhalter und Bank-Satz in EINER reinen Funktion
+  // (radarSendePruefung, oben) — vorher drei Zeilen hier, die eine Prüfung nur im Quelltext sah; jetzt mit Texten geprüft.
+  const sperre = radarSendePruefung(text);
+  if (sperre) throw new RadarFehler(sperre);
   // Atomar: nur EIN Klick sendet.
   const [frei] = (await sqlPool`UPDATE fiaon_radar_post SET mara_status = 'sendet' WHERE id = ${postId} AND COALESCE(mara_status, '') <> 'gesendet' AND COALESCE(mara_status, '') <> 'sendet' RETURNING id`) as any[];
   if (!frei) throw new RadarFehler("Die Antwort wird gerade gesendet.");

@@ -408,7 +408,7 @@ function leadZeile(k: LeadKarte, ichId: number): StartZeile {
   return {
     ...zeileLeer(`f${k.firmaId}`),
     marke: k.urteil.marke, markeTon: k.urteil.markeTon, titel: k.titel, text: k.urteil.grund, zusatz,
-    achtung: leadAchtung({ land: k.land, telefon: k.telefon, englisch: k.englisch }),
+    achtung: leadAchtung({ land: k.land, telefon: k.telefon, email: k.email, englisch: k.englisch }),
     telefon: k.telefon,
     knopf: { text: "Karte öffnen", ziel: karteZiel(k.firmaId) },
     zweit: k.urteil.block === "wartet" && k.lage.nachricht?.kanal === "whatsapp" ? { text: "WhatsApp", ziel: "/agent/whatsapp" } : null,
@@ -734,7 +734,7 @@ export async function startGespraeche(agentId: number, ich: StartIch, jetzt: Dat
       titel: k?.titel ?? `${sauber(t.name, 80)}${mensch}`,
       text: mitErgebnis ? `Gespräch war ${startZeitWort(t.beginn, heute)} Uhr – wie war es?` : ende(teile.join(" · ")),
       zusatz: k ? leadZusatz(k.antworten, k.wunschzeit) : (mappe ? leadZusatz(mappe.antworten.map((a) => ({ frage: a.frage, antwort: a.antwort })), mappe.wunschzeit) : null),
-      achtung: [leadAchtung({ land: k?.land ?? null, telefon, englisch: k?.englisch }), k?.nachrichtOffen && k.lage.nachricht ? `Hat geschrieben (${k.lage.nachricht.kanal === "whatsapp" ? "WhatsApp" : "E-Mail"}, ${startZeitWort(k.lage.nachricht.am, heute)}) – bitte kurz antworten.` : null].filter(Boolean).join(" ") || null,
+      achtung: [leadAchtung({ land: k?.land ?? null, telefon, email: k?.email ?? null, englisch: k?.englisch }), k?.nachrichtOffen && k.lage.nachricht ? `Hat geschrieben (${k.lage.nachricht.kanal === "whatsapp" ? "WhatsApp" : "E-Mail"}, ${startZeitWort(k.lage.nachricht.am, heute)}) – bitte kurz antworten.` : null].filter(Boolean).join(" ") || null,
       telefon,
       knopf: mitErgebnis ? null : { text: "Karte öffnen", ziel },
       zweit: mitErgebnis ? { text: "Karte", ziel } : null,

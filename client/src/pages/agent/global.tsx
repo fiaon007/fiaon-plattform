@@ -156,7 +156,7 @@ function ListeInnen() {
             <div className="gl-suchgruppe">
               <label className="pi-suche">
                 <span className="gl-nur-leser">Aufträge durchsuchen</span>
-                <input type="search" value={suche} onChange={(e) => setSuche(e.target.value)} placeholder="Firma, Ort, Referenz, Paket …" />
+                <input type="search" value={suche} onChange={(e) => setSuche(e.target.value)} placeholder="Firma, Ort, Referenz, Leistung …" />
               </label>
               <button type="button" className="pi-knopf still klein" disabled={laedtNeu} onClick={() => void laden()}>{laedtNeu ? "Lädt …" : "Aktualisieren"}</button>
             </div>
@@ -174,7 +174,7 @@ function ListeInnen() {
             ) : (
               <>
                 <div className="gl-spalten-kopf" aria-hidden="true">
-                  <span>Firma</span><span>Paket</span><span>Stand · Etappe</span><span>Stichtag</span><span>Nächster Schritt</span><span>Unterlagen</span><span>Nächste Frist</span><span>Alter</span>
+                  <span>Firma</span><span>Leistung</span><span>Stand · Etappe</span><span>Stichtag</span><span>Nächster Schritt</span><span>Unterlagen</span><span>Nächste Frist</span><span>Alter</span>
                 </div>
                 <ul className="gl-liste">
                   {sichtbar.map((z) => {
@@ -188,9 +188,11 @@ function ListeInnen() {
                             <b>{z.firma}</b>
                             <small>{[z.ort, z.land].filter(Boolean).join(" · ") || "—"}{z.zustaendig ? ` · ${z.zustaendig.name}` : ""}</small>
                           </span>
-                          <span className="gl-zelle" data-titel="Paket">
-                            <span className="gl-nur-leser">Paket: </span>
-                            {/* „FIAON " steht schon über der Seite — in der schmalen Spalte zählt der Paketname. */}
+                          <span className="gl-zelle" data-titel="Leistung">
+                            <span className="gl-nur-leser">Leistung: </span>
+                            {/* „FIAON " steht schon über der Seite — in der schmalen Spalte zählt der Name der Leistung.
+                                E-556 Runde 5 (09.12.2026): Spalte „Leistung“ statt „Paket“ — seit E-509 gibt es ein Produkt; für
+                                Aufträge der Paket-Zeit steht hier weiter der Paketname. */}
                             <span className="hell" title={z.paketName}>{z.paketName.replace(/^FIAON\s+/i, "")}</span>
                             {z.betragCents != null && <small>{euroText(z.betragCents)} einmalig</small>}
                             {/* E-196: im Auftrag angekreuzt — die Rechnung fürs zweite Jahr kommt als Aufgabe. */}

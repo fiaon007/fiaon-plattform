@@ -66,9 +66,11 @@ import { vorlageNutzbar } from "@shared/fiaon-lead-texte";
 import {
   MB_DIENST, MB_VON, MB_SCHEMA, businessAuftrag, businessWand, knopfAktion, kennungAusText, istGlobalEinstieg, vorstellungVoran,
   satzWegMail, satzWegWhatsapp, satzTelefon, satzSpaeter, satzPasst, satzGebucht, satzErinnerung, satzUebergabe, satzAntwortHier, istGespraechsweg,
-  wegText, mbGp, mbLandAusNummer, mbVorlagePerson, waGlobalLink, type Gespraechsweg, type MbGp, type MbLand,
+  wegText, mbGp, mbLandAusNummer, maraLand, mbVorlagePerson, waGlobalLink, type Gespraechsweg, type MbGp, type MbLand,
 } from "@shared/fiaon-mara-business";
 import { gespraechspersonFuerText, leadLand } from "@shared/fiaon-global-lead-texte";
+// E-556 Runde 5: das Land einer Anfrage mit derselben Regel wie W/N, Info-Mail und Cockpit (Österreich gewinnt immer).
+import { landWieLeadLage } from "@shared/fiaon-global-vertrieb";
 import { antwortZeile, type LeadAntwort } from "@shared/fiaon-global-lead";
 import { imVersandfenster, berlinMinuten } from "@shared/fiaon-nicht-erreicht-nachfass";
 import { berlinHeuteIso } from "@shared/fiaon-geburtsdatum";
@@ -267,9 +269,13 @@ export interface BusinessKontakt {
  * der Nummer geraten, mit der Vorgabe „DE“ (anfrageAusWhatsapp) — dort entscheidet weiter die Nummer selbst (eine fremde Vorwahl
  * bliebe sonst nicht mehr „unbekannt = so vorsichtig wie Österreich“). Rein.
  */
-export function anfrageLandFuerMara(a: { land?: unknown; ip?: unknown } | null | undefined): MbLand | null {
+export function anfrageLandFuerMara(a: { land?: unknown; telefon?: unknown; email?: unknown; ip?: unknown } | null | undefined): MbLand | null {
   if (!a || String(a.ip ?? "") === "whatsapp") return null;
-  return leadLand(a.land);
+  // E-556 Runde 5 (09.12.2026, Gegenprüfung 4, Fund 1 beider Prüfer — FMA/E-488), vorher → nachher: Vorher nur die Spalte der Anfrage
+  // (leadLand(a.land)). Telefon und Mail-Endung der Anfrage zählten bei Mara nicht — W/N, Terminbestätigung, Info-Mail und Cockpit
+  // nehmen sie seit Runde 4 (landRohWieLeadLage). Folge: „Telefon +49, Mail .at“ hieß überall Österreich, nur Mara sprach nach den
+  // Regeln für Deutschland. Nachher dieselbe Regel (landWieLeadLage), Österreich gewinnt; dazu die WhatsApp-Vorwahl (maraLand).
+  return landWieLeadLage(a);
 }
 
 async function zahlenderPrivatkunde(nummer: string, personId: number | null, lauf: Lauf): Promise<boolean> {
@@ -633,8 +639,8 @@ export async function maraBusinessAntwortet(ein: MbEin): Promise<{ gesendet: boo
   // seiner WhatsApp-Nummer Österreich, spricht Mara nach der Österreich-Regel (vorher hob ein „DE“ in der Anfrage die Wand für
   // eine +43-Nummer auf — lockerer als vor Runde 3, wo allein die Nummer zählte).
   const gp = await mbGespraechspersonLesen();
-  const landNummer = mbLandAusNummer(nummer);
-  const land = k.land === "AT" || landNummer === "AT" ? "AT" : (k.land ?? landNummer);
+  // Runde 5: dieselbe Regel als reine Funktion (maraLand, mit Fällen geprüft).
+  const land = maraLand(k.land, nummer);
 
   // 1. Ein Knopf einer Business-Vorlage — feste Sätze, ohne KI (auch in der KI-Pause).
   const knopf = knopfAktion(ein.neuesteRein.text, ein.neuesteRein.knopf);
@@ -1530,15 +1536,18 @@ export async function mbTrockenlauf(frage: string): Promise<{ antwort: string; f
   // E-556 (08.12.2026): mit der echten Gesprächsperson (wie im Betrieb) und dem Land des Musterleads.
   const gp = await mbGespraechspersonLesen();
   const land = "DE" as const;
+  // E-556 Runde 5 (Gegenprüfung 4, Technik-Fund 8): die Sprache EINMAL — Auftrag UND Wand (vorher prüfte „Mara testen“ eine englische
+  // Antwort ohne die Englisch-Regel; „Fast-Track“ blieb im Test ohne Fund, obwohl der Betrieb anhielte).
+  const englisch = /^\s*(hello|hi|dear|good)\b/i.test(frage);
   const auftrag = businessAuftrag({
     anrede: "Herr Muster", firma: "Muster GmbH", email: "max@muster.example", antworten: ["Was planen Sie mit Ihrer US-Gesellschaft? — Beides"],
     weg: null, termin: null, freieZeiten: z.alle.slice(0, 8).map((x) => `${x.text} [${x.tag} ${x.zeit}]`), link: "https://fiaon.com/g/Ab3dEf7hJk",
-    ersteAntwort: true, englisch: /^\s*(hello|hi|dear|good)\b/i.test(frage), erzaehlt: [],
+    ersteAntwort: true, englisch, erzaehlt: [],
     anweisung: String((await einstellung(MB_SCHLUESSEL.anweisung)) ?? "").trim() || null, gespraechsperson: gp, land,
   });
   const j = await kiAufruf({ dienst: MB_DIENST, modell: kiModell("whatsapp"), schema: MB_SCHEMA, aufwand: "low", maxTokens: 3000, person: null,
     nachrichten: [{ role: "system", content: auftrag }, { role: "user", content: String(frage).slice(0, 1500) }] });
   const obj = antwortLesen(j, "Mara Business (Test)");
   const antwort = String(obj?.antwort ?? "").trim();
-  return { antwort, funde: [...sendePruefung(antwort), ...businessWand(antwort, { ersteAntwort: true, gp, land })], weg: obj?.weg ?? null, uebergabe: obj?.uebergabe ?? null };
+  return { antwort, funde: [...sendePruefung(antwort), ...businessWand(antwort, { ersteAntwort: true, gp, land, englisch })], weg: obj?.weg ?? null, uebergabe: obj?.uebergabe ?? null };
 }

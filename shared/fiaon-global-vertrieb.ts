@@ -389,6 +389,31 @@ export function kaltakquiseAtHinweis(k: { land: SatzLand | null; lead: boolean }
   return k.land === "AT" && !k.lead;
 }
 /**
+ * E-556 Runde 5 (09.12.2026, Gegenprüfung 4, Technik-Funde 3 und 5): die Österreich-Sperre der Info-Mail als EINE reine Funktion —
+ * Route und Cockpit rufen sie mit denselben Eingaben. „Lead“ = eine offene Anfrage zur Karte (Route: infoMailUrteil über
+ * anfrageZurFirma, Cockpit: die Stand-Leiste — dieselbe Abfrage) ODER die Karte ist selbst als Global-Lead markiert (Quelle „global“
+ * oder global_am). „Erreicht“ = sein Ja (infoMailNachJa). Vorher → nachher: Vorher fragte die Route istBusinessLead mit
+ * `.catch(() => false)` in einem eigenen Schritt — eine Prüfung sah nur den Quelltext; jetzt ohne Datenbank-Abzweig, mit Fällen geprüft.
+ */
+export function infoMailAtSperre(k: { land: SatzLand | null; anfrageLead: boolean; selbstGemeldet: boolean; ergebnis: unknown }): boolean {
+  return infoMailAtKalt({ land: k.land, lead: k.anfrageLead || k.selbstGemeldet, erreicht: infoMailNachJa(k.ergebnis) });
+}
+/** Ist die Karte selbst als Global-Lead markiert (Quelle „global“ oder global_am)? Rein. */
+export function karteSelbstGemeldet(f: { quelle?: unknown; global_am?: unknown } | null | undefined): boolean {
+  return String(f?.quelle ?? "") === "global" || !!f?.global_am;
+}
+/**
+ * E-556 Runde 5 (Gegenprüfung 4, Kundensicht-Fund 9): Woran die Karte Österreich erkennt — für den Hinweis über der Nummer
+ * („Erkannt an der Vorwahl.“). „Vorwahl“, „Mail-Endung“ oder null (nicht Österreich). Dieselbe Mail-Endung wie infoMailLand. Rein.
+ */
+export function atQuelleDerKarte(telefon: unknown, email: unknown): "Vorwahl" | "Mail-Endung" | null {
+  if (landAusTelefon(telefon).land === "AT") return "Vorwahl";
+  const mail = String(email ?? "").trim().toLowerCase().replace(/\.+$/, "");
+  const at = mail.lastIndexOf("@");
+  const endung = at > 0 ? (mail.slice(at + 1).split(".").pop() ?? "") : "";
+  return endung === "at" ? "Mail-Endung" : null;
+}
+/**
  * Fund K2-16: die kleine Zeile unter dem Knopf „Info-Mail senden“ — welche Fassung für diese Karte gilt, BEVOR die Mail draußen
  * ist (vorher nannte erst die Meldung nach dem Senden die Fassung; die nächste Mail darf aber erst nach sieben Tagen gehen).
  * Dieselbe Reihenfolge wie die Route: Land der Anfrage → Vorwahl → Mail-Endung (das Cockpit reicht kartenLand herein).
@@ -560,7 +585,8 @@ const VB_LAND_WORT: Readonly<Record<SatzLand, string>> = {
   DE: "Deutschland", CH: "Schweiz", AT: "Österreich", ANDERES: "ein anderes Land (außerhalb von Deutschland, Österreich und der Schweiz)",
 };
 /** E-556 Runde 3 (Fund K2-1): der Hinweis für eine Firma aus Österreich OHNE Anfrage — Zeile der Route und Anweisung nennen ihn wortgleich. */
-const VB_AT_KALT = "Österreich: keine Kaltakquise — eine Firma aus Österreich rufen wir nur an, wenn sie sich selbst gemeldet hat (Business-Lead).";
+// E-556 Runde 5: exportiert — die Route erkennt daran eine gespeicherte Vorbereitung, die den Hinweis schon trägt.
+export const VB_AT_KALT = "Österreich: keine Kaltakquise — eine Firma aus Österreich rufen wir nur an, wenn sie sich selbst gemeldet hat (Business-Lead).";
 /**
  * E-556 Runde 2 (Funde T4/K21 und K5): die Zeile, die die Route der KI-Vorbereitung zur Firma mitgibt — ob sie sich selbst gemeldet
  * hat (Business-Lead) oder Kaltakquise ist, und das Land (Lead: zuerst das Land seiner Anfrage, sonst Vorwahl und Mail-Endung;

@@ -331,9 +331,14 @@ export function angabenSatz(antworten: readonly LeadAntwort[], sprache: LeadSpra
  *   Österreich, unbekannt — bis „übernehmen.“ — kein Wort zu Bank, Konto oder Kapital.
  * Rein.
  */
-export function terminGespraechSatz(sprache: LeadSprache, land: SatzLand | null | undefined): string {
+export function terminGespraechSatz(sprache: LeadSprache, land: SatzLand | null | undefined, opts: { ohneFirma?: boolean } = {}): string {
   const en = sprache === "en";
-  const kern = en ? "We discuss where your company stands today and what we take on for you" : "Wir besprechen, wo Ihr Unternehmen heute steht und was wir für Sie übernehmen";
+  // E-556 Runde 5 (Gegenprüfung 4, Kundensicht-Fund 4 und Hinweis zum Englischen), vorher → nachher: (a) Eine Privatperson ohne Firma
+  // las „… wo Ihr Unternehmen heute steht …“, obwohl dieselbe Mail die Zeile „Unternehmen“ weglässt → ohne brauchbare Firma
+  // „Wir besprechen Ihr Vorhaben …“. (b) Englisch „We discuss …“ (Gegenwart für ein Gespräch, das noch kommt) → „We will discuss …“.
+  const kern = opts.ohneFirma
+    ? (en ? "We will discuss your plans and what we will take on for you" : "Wir besprechen Ihr Vorhaben und was wir für Sie übernehmen")
+    : (en ? "We will discuss where your company stands today and what we will take on for you" : "Wir besprechen, wo Ihr Unternehmen heute steht und was wir für Sie übernehmen");
   const fassung = landFassung(land ?? null);
   if (fassung === "de") return `${kern} — ${en ? "we take care of everything right through to the signature at the bank." : "wir kümmern uns um alles bis zur Unterschrift bei der Bank."}`;
   if (fassung === "ch") return `${kern}. ${WEITERE_SAETZE["KONTO-CH"][sprache]}`;

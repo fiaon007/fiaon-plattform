@@ -1,7 +1,7 @@
 // ═══════════════════════════════════════════════════════════════════════════
 // LEITFÄDEN FÜRS TEAM — neue einspielen, alte abschalten (E-472, 09.12.2026)
 //
-// Unter „Skripte“ im Office (/agent/skripte, Tabelle fiaon_scripts) lagen noch Leitfäden vom Juli 2026 — vor
+// Unter „Skripte“ im Office (/agent/skripte, Tabelle fiaon_scripts) lagen noch Leitfäden vom Juli/August 2026 — vor
 // Jahresvertrag, neuem Antrag und Bonitätsauswertung. Zwei neue Leitfäden treten an ihre Stelle:
 //   · „Verkaufsgespräch“ (Kategorie „Verkauf“)    — Lead, fertiger Antrag, gemeldete Zahlung
 //   · „Startgespräch“    (Kategorie „Onboarding“) — das erste Gespräch nach der ersten Rate, entlang der Cockpit-Agenda
@@ -38,10 +38,12 @@ export interface LeitfadenNeu {
   sha256: string;
 }
 
-/** Die Leitfäden vom Juli 2026, die die neuen ablösen (Nummer UND Titel müssen passen). */
+/** Die Leitfäden vom Juli/August 2026, die die neuen ablösen (Nummer UND Titel müssen passen). */
 export const LEITFAEDEN_ALT: readonly LeitfadenAlt[] = [
   { id: 4, titel: "FIAON Onboarding" },
   { id: 5, titel: "Telefonleitfaden (optional!)" },
+  // Justin 09.12.2026: auch der „Onboarding Leitfaden“ v2.2 (August) — das „Startgespräch“ ersetzt ihn.
+  { id: 6, titel: "Onboarding Leitfaden" },
 ];
 
 /** Fassung 3.1, Stand 09.12.2026. */

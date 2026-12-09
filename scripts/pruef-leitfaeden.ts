@@ -80,8 +80,8 @@ for (const x of L.LEITFAEDEN_NEU) {
 }
 ok(L.LEITFAEDEN_NEU.some((x) => x.kategorie === "Verkauf" && /^Verkaufsgespräch/.test(x.titel)), "„Verkaufsgespräch“ in „Verkauf“");
 ok(L.LEITFAEDEN_NEU.some((x) => x.kategorie === "Onboarding" && /^Startgespräch/.test(x.titel)), "„Startgespräch“ in „Onboarding“");
-ok(JSON.stringify(L.LEITFAEDEN_ALT) === JSON.stringify([{ id: 4, titel: "FIAON Onboarding" }, { id: 5, titel: "Telefonleitfaden (optional!)" }]),
-  "alt: genau Nr. 4 und 5 mit ihren Titeln (Nr. 6 bleibt)");
+ok(JSON.stringify(L.LEITFAEDEN_ALT) === JSON.stringify([{ id: 4, titel: "FIAON Onboarding" }, { id: 5, titel: "Telefonleitfaden (optional!)" }, { id: 6, titel: "Onboarding Leitfaden" }]),
+  "alt: genau Nr. 4, 5 und 6 mit ihren Titeln");
 
 // ═══ B — mit Datenbank ═══
 titel("B · Stand wie in der Produktion anlegen");
@@ -123,18 +123,17 @@ ok((await dateiRoute(5)).length === 1, "PDF von 5 ist abrufbar");
 titel("B2 · Lauf ohne Schlüssel");
 const vorher = await zeilen();
 let e = await L.leitfaedenEinspielen({ schluessel: null });
-ok(JSON.stringify(e.abgeschaltet) === "[4,5]", "abgeschaltet: 4 und 5", e);
+ok(JSON.stringify(e.abgeschaltet) === "[4,5,6]", "abgeschaltet: 4, 5 und 6", e);
 ok(e.angelegt.length === 0 && e.wartetAufSchluessel.length === 2 && e.fehler.length === 0, "nichts angelegt, wartet auf den Schlüssel, kein Fehler", e);
 let nachher = await zeilen();
 const z = (id: number) => nachher.find((r) => r.id === id);
-ok(z(4).active === false && z(4).deleted_at === null && z(5).active === false && z(5).deleted_at === null, "4/5: aus, NICHT gelöscht");
-ok(vorher.filter((r) => r.id !== 4 && r.id !== 5).every((r) => JSON.stringify(r) === JSON.stringify(nachher.find((x) => x.id === r.id))),
-  "1–3 und 6–10 byte-gleich unverändert");
+ok([4, 5, 6].every((id) => z(id).active === false && z(id).deleted_at === null), "4/5/6: aus, NICHT gelöscht");
+ok(vorher.filter((r) => ![4, 5, 6].includes(r.id)).every((r) => JSON.stringify(r) === JSON.stringify(nachher.find((x) => x.id === r.id))),
+  "1–3 und 7–10 byte-gleich unverändert");
 liste = await agentenListe();
-ok(!liste.some((r) => r.id === 4 || r.id === 5), "Agentenliste ohne 4 und 5", liste.map((r) => r.id));
-ok(liste.some((r) => r.id === 6), "Nr. 6 bleibt (nur mit Justins Ja)");
-ok((await dateiRoute(4)).length === 0 && (await dateiRoute(5)).length === 0, "PDF-Route liefert für 4/5 nichts mehr (404)");
-ok(JSON.stringify(await merker()) === JSON.stringify(["leitfaden_aus_4", "leitfaden_aus_5"]), "Merker für 4 und 5 gesetzt", await merker());
+ok(!liste.some((r) => [4, 5, 6].includes(r.id)), "Agentenliste ohne 4, 5 und 6", liste.map((r) => r.id));
+ok((await dateiRoute(4)).length === 0 && (await dateiRoute(5)).length === 0 && (await dateiRoute(6)).length === 0, "PDF-Route liefert für 4/5/6 nichts mehr (404)");
+ok(JSON.stringify(await merker()) === JSON.stringify(["leitfaden_aus_4", "leitfaden_aus_5", "leitfaden_aus_6"]), "Merker für 4, 5 und 6 gesetzt", await merker());
 const wert4 = ((await s`SELECT value FROM fiaon_settings WHERE key = 'leitfaden_aus_4'`) as any[])[0]?.value ?? "";
 ok(/abgeschaltet \(E-472\)$/.test(wert4), "Merker sagt, was geschah", wert4);
 
@@ -168,10 +167,10 @@ for (const x of neuPruef) {
     && r.sort_order === 0 && r.content_html === null, `${x.dateiname}: Titel, Kategorie, aktiv, PDF, Reihenfolge 0`);
 }
 liste = await agentenListe();
-ok(JSON.stringify(liste.map((r) => r.category)) === JSON.stringify(["FIAON", "FIAON", "FIAON", "FIAON", "Onboarding", "Onboarding", "Verkauf"]),
-  "Agentenliste: FIAON · Onboarding (neu vor 6) · Verkauf", liste.map((r) => `${r.category}:${r.id}`));
+ok(JSON.stringify(liste.map((r) => r.category)) === JSON.stringify(["FIAON", "FIAON", "FIAON", "FIAON", "Onboarding", "Verkauf"]),
+  "Agentenliste: FIAON · Onboarding (nur neu) · Verkauf", liste.map((r) => `${r.category}:${r.id}`));
 ok(liste.find((r) => r.category === "Onboarding")?.title === L.LEITFAEDEN_NEU.find((x) => x.kategorie === "Onboarding")!.titel,
-  "„Startgespräch“ steht in „Onboarding“ vor dem alten Leitfaden 6");
+  "„Startgespräch“ ist der einzige Leitfaden in „Onboarding“");
 ok(!liste.some((r) => ["Willkommen", "SALES"].includes(r.category)), "die Kategorien der alten (Willkommen, SALES) sind leer und verschwinden");
 for (const r of neu) ok((await dateiRoute(Number(r.id))).length === 1, `PDF-Route liefert den neuen Leitfaden #${r.id}`);
 
@@ -201,16 +200,16 @@ ok(e.angelegt.length === 0 && e.fehler.length === 1, "nichts angelegt, Fehler ge
 titel("B10 · zwei Läufe gleichzeitig");
 await s`DELETE FROM fiaon_scripts WHERE id > 10`;
 await s`DELETE FROM fiaon_settings WHERE key LIKE 'leitfaden\\_%'`;
-await s`UPDATE fiaon_scripts SET active = TRUE WHERE id IN (4, 5)`;
+await s`UPDATE fiaon_scripts SET active = TRUE WHERE id IN (4, 5, 6)`;
 const [e1, e2] = await Promise.all([
   L.leitfaedenEinspielen({ schluessel: pruefSchluessel, ordner: tmp, neu: neuPruef }),
   L.leitfaedenEinspielen({ schluessel: pruefSchluessel, ordner: tmp, neu: neuPruef }),
 ]);
 const anzahl = ((await s`SELECT file_name, count(*)::int AS n FROM fiaon_scripts WHERE id > 10 GROUP BY file_name`) as any[]);
 ok(anzahl.length === 2 && anzahl.every((r) => r.n === 1), "je Leitfaden genau eine Zeile", anzahl);
-ok(e1.angelegt.length + e2.angelegt.length === 2 && e1.abgeschaltet.length + e2.abgeschaltet.length === 2 && !e1.fehler.length && !e2.fehler.length,
-  "zusammen: 2 angelegt, 2 abgeschaltet, kein Fehler", { e1, e2 });
-ok((await merker()).length === 4, "vier Merker", await merker());
+ok(e1.angelegt.length + e2.angelegt.length === 2 && e1.abgeschaltet.length + e2.abgeschaltet.length === 3 && !e1.fehler.length && !e2.fehler.length,
+  "zusammen: 2 angelegt, 3 abgeschaltet, kein Fehler", { e1, e2 });
+ok((await merker()).length === 5, "fünf Merker", await merker());
 
 // ═══ C — die echten Dateien ═══
 const echt = L.leitfadenSchluessel(process.env.LEITFADEN_SCHLUESSEL);

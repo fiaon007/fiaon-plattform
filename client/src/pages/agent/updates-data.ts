@@ -91,8 +91,8 @@ export const AGENT_UPDATES: AgentUpdate[] = [
     category: "Neu",
     title: "Neue Leitfäden: Verkaufsgespräch und Startgespräch",
     summary:
-      "Unter „Skripte“ liegen zwei neue Leitfäden. Sie ersetzen „Telefonleitfaden (optional!)“ und „FIAON Onboarding“ — "
-      + "die beiden alten sind nicht mehr freigegeben.",
+      "Unter „Skripte“ liegen zwei neue Leitfäden. Sie ersetzen „Telefonleitfaden (optional!)“, „FIAON Onboarding“ und den "
+      + "„Onboarding Leitfaden“ — die alten sind nicht mehr freigegeben.",
     changes: [
       "„Verkaufsgespräch — vom Wunsch zur ersten Rate“: für Lead (C), fertigen Antrag (B) und gemeldete Zahlung (A) — sechs Schritte mit Wortlaut, Paketen, Wunschlimits und Einwänden.",
       "„Startgespräch — der erste Termin nach der ersten Rate“: folgt der Agenda in deinem Cockpit, Schritt für Schritt mit Wortlaut.",

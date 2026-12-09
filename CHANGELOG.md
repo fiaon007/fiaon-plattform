@@ -29,6 +29,8 @@ Jede Änderung am System bekommt hier einen Eintrag im selben Commit:
   „Startgespräch“ (entlang der Cockpit-Agenda). Jeder gesprochene Satz ist mit den Telefonregeln der Prüf-KI und der Wortwand geprüft;
   Konto und Karte über die Partnerbank nur für Kunden in Deutschland (E-488), eigene Sätze für Österreich und die Schweiz. Die beiden
   alten Leitfäden sind abgeschaltet, nicht gelöscht. Die Skripte-Seite hat einen Rundgang; das Team bekommt einen Eintrag unter Updates.
+- **Nachtrag (Justin, 09.12.2026):** Auch der „Onboarding Leitfaden“ v2.2 vom August wird abgeschaltet (nicht gelöscht) — das
+  „Startgespräch“ ersetzt ihn. Eine Zeile in LEITFAEDEN_ALT; der Lauf schaltet ihn genau einmal ab.
 - **Wie:** Einmal-Lauf `leitfaeden_e472` (server/lib/fiaon-leitfaeden.ts, Takt in server/routes/fiaon-agent.ts): schaltet je alten
   Leitfaden genau einmal ab (Merker in fiaon_settings — schaltet die Leitung ihn später bewusst wieder an, bleibt er an) und legt die neuen
   PDFs genau einmal an. Die PDFs liegen nur verschlüsselt im Repo (server/assets/leitfaeden/, AES-256-GCM), den Schlüssel kennt nur die

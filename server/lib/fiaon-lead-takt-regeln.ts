@@ -722,6 +722,9 @@ export interface KetteWaZeile {
    * E-487 Nachbesserung: Die Begrüßung wartet („wartet: …“ — die Bremse hielt an, der Takt versucht es wieder). Sonst null.
    * E-556 Runde 2 (T2): dazu im Team-Modus die Begrüßung bzw. die Terminnachricht zu GENAU diesem Termin, die auf Metas Freigabe
    * der neuen Vorlage (…_v2, mit der Gesprächsperson) wartet — die alte nennt Justin und geht dann nicht hinaus.
+   * E-556 Runde 3 (09.12.2026, T2-5): Diesen Vermerk setzt der Takt nur, solange Meta die Vorlage prüft oder sie noch nicht eingereicht
+   * ist (v2MetaUrteil in fiaon-mara-business.ts). Hat Meta sie abgelehnt oder pausiert, steht hier nichts (ein gesetzter Vermerk fällt
+   * weg) — der Fall ist dann „nie versucht“ = rot, mit Mail an Justin. Vorher: dauerhaft gelb, ohne Mail.
    */
   wartet?: string | null;
   /**
@@ -751,6 +754,8 @@ export function waErwartet(z: KetteWaZeile, jetzt: Date): boolean {
  * Versuch kommt nicht —, oder die Begrüßung wartet auf das Ende der Bremse (E-556 Runde 2: oder Begrüßung bzw. Terminnachricht
  * warten im Team-Modus auf Metas Freigabe der neuen Vorlage — ein Fall ohne Fehler, kein Rot). null: versucht, kein Fehler bekannt (z. B. die
  * Begrüßung ging schon zu einer früheren Anfrage derselben Nummer hinaus) — nichts zu melden. Rein.
+ * E-556 Runde 3 (T2-5): „wartet“ auf Metas Freigabe gibt es nur, solange Meta wirklich prüft (der Takt setzt den Vermerk sonst nicht) —
+ * eine abgelehnte oder pausierte Vorlage ist kein „wartet“, sondern hier „nie versucht“ = ROT.
  */
 export function waFallStufe(z: KetteWaZeile): "rot" | "gelb" | null {
   if (z.wartet) return "gelb";

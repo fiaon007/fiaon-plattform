@@ -1436,6 +1436,9 @@ export async function leadKetteLesen(jetzt: Date = new Date(), lauf: Lauf = sqlP
     // E-556 Runde 2 (08.12.2026, T2): Terminnachrichten, die im Team-Modus auf Metas Freigabe von fiaon_gl_termin_v2 warten — der Takt vermerkt
     // den Termin an der Zeile (termin_wartet_id). Eigene Abfrage mit eigenem Auffangen: Fehlt die Spalte noch (die DDL-Wache holt sie
     // nach), bleibt es wie vorher (rot) — der WhatsApp-Wächter verstummt nie.
+    // E-556 Runde 3 (09.12.2026, T2-5): Der Takt setzt den Vermerk nur, solange Meta die Vorlage prüft oder sie noch nicht eingereicht ist
+    // (v2MetaUrteil); bei abgelehnt/pausiert nimmt er ihn zurück — dann steht der Termin hier nicht mehr als wartend, und der Fall ist
+    // rot mit Mail an Justin. Der Wächter selbst fragt Meta weiter nie (E-490: kein Flattern bei einem Meta-Schluckauf).
     const offeneTermine = roh.filter((r) => r.termin_kommend_id != null && !r.termin_gemeldet).map((r) => Number(r.termin_kommend_id));
     const wartendeTermine = new Set<number>(offeneTermine.length
       ? ((await lauf`SELECT DISTINCT termin_wartet_id AS id FROM fiaon_wa_global WHERE termin_wartet_id = ANY(${offeneTermine})`.catch(() => [])) as any[]).map((x) => Number(x.id))

@@ -564,8 +564,12 @@ export async function globalTerminBuchen(ein: {
 
   // Die Bestätigung an das Unternehmen — über die eine Tür, mit Protokoll. E-476 Scheibe 4: mit SEINEN Sätzen aus dem
   // Formular (Sie-Form, ohne Betrag) statt einer Klammer; nur Lesen, eine Störung = ohne den Absatz.
+  // E-556 Runde 3 (09.12.2026, Fund T2-8 — dieselbe harte Regel FMA/E-488 wie in W und N), vorher → nachher: Vorher ohne Land — ein
+  // Lead aus Österreich las hier „… den Weg zum Kapital gehen …“. Nachher mit dem Land seiner Anfrage (anfrageLand: Spalte → Vorwahl →
+  // Mail-Endung wie die Lead-Lage, eine Abfrage ohne Tabellen-Anweisung; null = unbekannt = vorsichtig). Deutschland unverändert.
   const angaben = lead?.anfrageId
-    ? await import("./fiaon-global-lead-post").then((m) => m.antwortenDerAnfrage(lead.anfrageId)).then((a) => angabenSatz(a, k.sprache === "en" ? "en" : "de")).catch(() => "")
+    ? await import("./fiaon-global-lead-post").then((m) => m.antwortenDerAnfrage(lead.anfrageId))
+      .then(async (a) => angabenSatz(a, k.sprache === "en" ? "en" : "de", a.length ? await (await import("../routes/fiaon-firmen")).anfrageLand(lead.anfrageId) : null)).catch(() => "")
     : "";
   const { versendenUndProtokollieren } = await import("./fiaon-mail-log");
   // 16.11.2026: Ohne E-Mail (Maras Buchung auf WhatsApp) keine Mail — Mara bestätigt im Chat, der Takt schickt die

@@ -495,7 +495,7 @@ abschnitt("Text und Unterschrift: menschlich, nie nach KI (E-458)");
     betreff: "Ihre neue Halle",
     absaetze: [
       "Ich habe gesehen, dass Sie in diesem Jahr eine zweite Halle bauen. So ein Schritt bindet viel Kapital, lange bevor er etwas einbringt.",
-      "Wir gründen Ihnen eine eigene LLC in den USA, vergleichbar mit einer GmbH. Dann kümmern wir uns um Konto, Firmenkarten und den Weg zu US-Funding. Das Amerikanische erledigt unser Team vor Ort.",
+      "Wir gründen Ihnen eine eigene LLC in den USA, vergleichbar mit einer GmbH. Dann kümmern wir uns um Konto, Firmenkarten und den Weg zu US-Funding. Die Gründung reichen wir über unsere Partner in den USA ein.",
     ],
     frage: "Wäre das für Ihre Pläne gerade ein Thema?", ps: "",
   };
@@ -813,7 +813,7 @@ if (process.env.PRUEF_MOTOR_DB === "an") {
       radar_motor_freigabe: new Date(Date.now() - 2 * 86_400_000).toISOString() });
     const mailFirma = { betreff: "Ihre neue Halle", anrede: "Hallo Frau Beispiel,", absaetze: [
       "Ich habe gesehen, dass Sie in diesem Jahr eine zweite Halle bauen. So ein Schritt bindet viel Kapital, lange bevor er etwas einbringt.",
-      "Wir gründen Ihnen eine eigene LLC in den USA, vergleichbar mit einer GmbH. Dann kümmern wir uns um Konto, Firmenkarten und den Weg zu US-Funding. Das Amerikanische erledigt unser Team vor Ort."],
+      "Wir gründen Ihnen eine eigene LLC in den USA, vergleichbar mit einer GmbH. Dann kümmern wir uns um Konto, Firmenkarten und den Weg zu US-Funding. Die Gründung reichen wir über unsere Partner in den USA ein."],
       frage: "Wäre das für Ihre Pläne gerade ein Thema?", ps: "", paket: null, warnungen: [], sperrend: [], geaendert: false, erstellt_am: new Date().toISOString(), mitLink: true, strom: "firma" };
     const mailPartner = { betreff: "Ihre Mandanten mit Plänen in den USA", anrede: "Guten Tag Max Beispiel,", absaetze: [
       "Ich habe auf Ihrer Website gelesen, dass Sie viele Onlinehändler betreuen, die auch an Kunden in Übersee verkaufen. Für genau diese Unternehmer haben wir etwas Passendes.",
@@ -1784,6 +1784,38 @@ abschnitt("E-556 · Maras Fakten nach Land, Honorar-Zeile, Platzhalter-Wand");
   ok(!/Team vor Ort/.test(ohneKommentar(fq.slice(fq.indexOf("const MARA_JE_ART"), fq.indexOf("export interface MaraEingang")))), "Maras Hinweise je Art ohne „Team vor Ort“");
   ok(!/Team vor Ort/.test(JSON.stringify(fd.NACHFASS_VORLAGEN)) && !/RADAR_KERNSATZ\.vorOrt/.test(ohneKommentar(fq)), "Nachfassen ohne „Team vor Ort“ (Vorlage und Anweisung: UEBERGANG-EINREICHUNG)");
   ok(/import \{ globalKatalog \} from "@shared\/fiaon-global"/.test(fq) && !/GLOBAL_PAKETE/.test(ohneKommentar(fq)), "Die Paketliste ist aus der Datei raus (globalKatalog bleibt für den Kaufpreis im Abgleich)");
+}
+
+abschnitt("E-556 Runde 3 · Radar ohne „Team vor Ort“ und „Festpreis“, Platzhalter-Wand auch beim Senden von Hand");
+{
+  const S = await import("../shared/fiaon-global-saetze");
+  const sh = await import("../shared/fiaon-radar");
+  const lib = await import("../server/lib/fiaon-radar");
+  const fd = await import("../server/lib/fiaon-radar-faden");
+  const ohneKommentar = (t: string) => t.split("\n").filter((z) => !/^\s*(\/\/|\*|\/\*\*)/.test(z)).map((z) => z.replace(/\s\/\/ E-556.*$/, "")).join("\n");
+  const einreichung = S.weitererSatz("UEBERGANG-EINREICHUNG");
+  ok(sh.RADAR_KERNSATZ.vorOrt === einreichung && !/Team vor Ort/.test(Object.values(sh.RADAR_KERNSATZ).join(" ")), "Kernsatz: statt „Team vor Ort“ der feste Satz UEBERGANG-EINREICHUNG (per Import)");
+  ok(!lib.RADAR_TON_BEISPIELE.some((t: string) => /Team vor Ort/.test(t)) && lib.RADAR_TON_BEISPIELE.some((t: string) => /über unsere Partner in den USA/.test(t)) && lib.RADAR_TON_BEISPIELE.length === 7,
+    "Ton-Beispiele: sieben Sätze, keiner mit „Team vor Ort“");
+  // Quelltext: außerhalb von Kommentaren und der Wand selbst steht keines der Wörter mehr in den Radar-Dateien.
+  for (const datei of ["server/lib/fiaon-radar.ts", "server/lib/fiaon-radar-faden.ts", "server/lib/fiaon-radar-brief.ts"]) {
+    const code = ohneKommentar(lies(datei)).split("\n").filter((z) => !/RADAR_PAKET_ZEIT\s*=/.test(z)).join("\n");
+    ok(!/Team vor Ort|Festpreis|Einmalpreis/.test(code), `${datei}: kein „Team vor Ort“, „Festpreis“, „Einmalpreis“ außerhalb von Kommentaren`);
+  }
+  // Die Sende-Wand der ersten Mail hält die Wörter der Paket-Zeit an (nur strenger).
+  const mail = (satz: string) => ({ betreff: "Ihre neue Halle in Altena", absaetze: ["Ich habe gelesen, dass Sie in Altena eine neue Halle bauen. Neue Hallen kosten Geld, lange bevor sie welches verdienen.", satz], frage: "Wäre das für die neue Halle eine Hilfe?", ps: "" });
+  for (const wort of ["Den amerikanischen Teil erledigt unser Team vor Ort.", "Wir arbeiten zum Festpreis.", "Es ist ein Einmalpreis."]) {
+    ok(lib.mailPruefen(mail(wort)).sperrend.some((x: string) => /gehört in keine Mail mehr/.test(x)), `Sende-Wand hält an: „${wort}“`);
+  }
+  ok(!lib.mailPruefen(mail(einreichung)).sperrend.some((x: string) => /gehört in keine Mail mehr/.test(x)), "Sende-Wand: der feste Satz UEBERGANG-EINREICHUNG geht durch");
+  ok(lib.RADAR_PAKET_ZEIT.test("unser Team vor Ort") && lib.RADAR_PAKET_ZEIT.test("Festpreise") && !lib.RADAR_PAKET_ZEIT.test("Alle Beträge sind Endpreise."), "RADAR_PAKET_ZEIT: nur die Wörter der Paket-Zeit");
+  // Senden von Hand im Chefbüro: dieselbe Platzhalter-Wand wie beim automatischen Versand (Fund T2-7).
+  const fq = lies("server/lib/fiaon-radar-faden.ts");
+  const senden = fq.slice(fq.indexOf("export async function radarAntwortSenden"), fq.indexOf("export async function radarAntwortSenden") + 2200);
+  ok(/RADAR_PLATZHALTER\.exec\(text\)/.test(senden) && /noch ein Platzhalter/.test(senden) && senden.indexOf("RADAR_PLATZHALTER.exec(text)") < senden.indexOf("mara_status = 'sendet'"),
+    "radarAntwortSenden: ein Platzhalter („[Tag]“) hält den Klick an — vor dem Sende-Vermerk");
+  ok((fq.match(/Kern in einem Satz \(Justin\): „\$\{RADAR_KERNSATZ\.was\} \$\{RADAR_KERNSATZ\.vorteil\} \$\{weitererSatz\("UEBERGANG-EINREICHUNG", sprache\)\}“/g) ?? []).length === 2, "Maras Kern (Firma und Partner): der feste Satz in der Sprache der Antwort (Fund T2-15)");
+  ok(!fd.radarMaraFakten("DE").some((t: string) => /noch jemand dabei|Bestätigungsmail/.test(t)), "Maras Fakten ohne die Erstanruf-Sätze „noch jemand dabei“ und „Bestätigungsmail“ (Fund T2-15)");
 }
 
 abschnitt("Ergebnis");

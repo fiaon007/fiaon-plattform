@@ -153,7 +153,11 @@ const { llmsTxt } = await import("../server/lib/fiaon-llms");
 }
 const { globalWissen } = await import("../shared/fiaon-wissen");
 const mara = globalWissen();
-ok(mara.includes(Q.STAAT_WAHL_SATZ.de) && mara.includes(Q.EIN_ZEITEN.de.satz) && /nie als Zusage/.test(mara) && !/northwest/i.test(mara), "Mara-Wissen: Staaten, EIN-Zeiten, keine Zusage, kein Partnername");
+// E-556 Runde 3 (09.12.2026, Fund T2-1), vorher → nachher: Hier verlangte die Prüfung den alten Satz STAAT_WAHL_SATZ im Wissen — er
+// nennt „Express“ und „Startgespräch“; das Wissen (globalWissen, E-556 Runde 2) sagt statt dessen die Sätze des Team-Leitfadens
+// („Mit Fast-Track trägt Delaware in der Regel in ein bis zwei Werktagen ein …“). Nachher: dieser Satz, die EIN-Zeiten, „nie als
+// Zusage“, kein Partnername — und „Express“ höchstens als Verbot in „…“.
+ok(mara.includes(Q.EIN_ZEITEN.de.satz) && /nie als Zusage/.test(mara) && !/northwest/i.test(mara) && mara.includes("Mit Fast-Track trägt Delaware in der Regel in ein bis zwei Werktagen ein") && !/\bExpress\b/.test(mara.replace(/„[^“]*“/g, "")), "Mara-Wissen: Staaten, EIN-Zeiten, keine Zusage, kein Partnername");
 const AB = await import("../shared/fiaon-global-arbeitsablauf");
 ok(/Express/.test(JSON.stringify(AB.ablaufBloecke("Delaware"))) && /icis\.corp\.delaware\.gov/.test(JSON.stringify(AB.ablaufBloecke("DE"))), "Arbeitsablauf: Delaware mit Express und eigenem Register");
 

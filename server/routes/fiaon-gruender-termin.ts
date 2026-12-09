@@ -357,9 +357,11 @@ async function weicheBuchen(ein: {
 
   const { globalTerminPayload } = await import("../lib/fiaon-global-termin");
   // E-476 Scheibe 4: SEINE Sätze aus dem Formular (Sie-Form, ohne Betrag) — wie bei jeder Lead-Bestätigung.
+  // E-556 Runde 3 (09.12.2026, Fund T2-8, FMA/E-488): mit dem Land seiner Anfrage (anfrageLand, wie die Lead-Lage; null = unbekannt =
+  // vorsichtig) — vorher las ein Lead aus Österreich „… den Weg zum Kapital gehen …“. Deutschland unverändert.
   const angaben = await import("../lib/fiaon-global-lead-post")
     .then((m) => m.antwortenDerAnfrage(ein.anfrageId))
-    .then(async (a) => (await import("@shared/fiaon-global-lead-texte")).angabenSatz(a, en ? "en" : "de"))
+    .then(async (a) => (await import("@shared/fiaon-global-lead-texte")).angabenSatz(a, en ? "en" : "de", a.length ? await (await import("./fiaon-firmen")).anfrageLand(ein.anfrageId) : null))
     .catch(() => "");
   await versendenUndProtokollieren(
     "global_termin",

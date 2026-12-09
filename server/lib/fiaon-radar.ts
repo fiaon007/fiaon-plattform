@@ -647,7 +647,7 @@ const SCHEMA_SUCHE = {
 
 function sucheAnweisung(): string {
   return [
-    "Du recherchierst für FIAON Global neue Firmenkunden. FIAON Global gründet für Unternehmen aus Deutschland, Österreich und der Schweiz eine US-Gesellschaft (LLC) mit Team vor Ort, holt EIN und ITIN, bereitet Konto- und Kartenanträge vor und begleitet auf dem Weg zu einem Kapitalrahmen — zum Festpreis. " + GLOBAL_KAPITAL_FREI.de.satz,
+    "Du recherchierst für FIAON Global neue Firmenkunden. FIAON Global gründet für Unternehmen aus Deutschland, Österreich und der Schweiz eine US-Gesellschaft (LLC), reicht die Gründung über Partner in den USA ein, holt EIN und ITIN, bereitet Konto- und Kartenanträge vor und begleitet auf dem Weg zur Finanzierung. " + GLOBAL_KAPITAL_FREI.de.satz, // E-556 (09.12.2026): vorher „mit Team vor Ort … zum Festpreis“
     "Das Zielbild einer perfekten Firma:",
     ...RADAR_ZIELBILD.muss.map((z) => `- MUSS: ${z}`),
     ...RADAR_ZIELBILD.nie.map((z) => `- NIE: ${z}`),
@@ -1080,7 +1080,8 @@ function schemaScan(strom: RadarStrom = "firma") {
 function paketeFuerKi(): string {
   return GLOBAL_PAKETE.map((p) => {
     const k = globalKapital(p.key, "de");
-    return `- ${p.key} = ${p.de.name} (${globalPreisText(p.key, "de")} Festpreis, Kapitalrahmen als Ziel ${k.bisZu ? `${k.bisZu} ` : ""}${k.wert}): ${p.de.fuer}`;
+    // E-556 (09.12.2026): ohne das Wort „Festpreis“ (die Paket-Auswahl der Analyse selbst baut eine eigene Runde um).
+    return `- ${p.key} = ${p.de.name} (${globalPreisText(p.key, "de")}, Kapitalrahmen als Ziel ${k.bisZu ? `${k.bisZu} ` : ""}${k.wert}): ${p.de.fuer}`;
   }).join("\n");
 }
 
@@ -1101,7 +1102,7 @@ export function aufhaengerPruefen(liste: Aufhaenger[], seiten: { url: string; te
 /** E-458: die Scan-Anweisung für Partner — Aufhänger sind Schwerpunkte, Mandantenkreis, Sprache der Website. */
 function scanAnweisungPartner(g: RadarPartnerGruppe | null): string {
   return [
-    `Du analysierst ${g ? `eine Firma aus der Gruppe „${g.label}“` : "eine Kanzlei oder Beratungsfirma"} für eine sehr persönliche erste E-Mail von FIAON Global: eine Anfrage zur Zusammenarbeit. Der Partner bringt uns Kunden; seine Mandanten oder Kunden bekommen bei uns eine eigene US-Gesellschaft, Geschäftskonto, Firmenkarten und den Weg zu US-Funding (Team vor Ort, Festpreis).`,
+    `Du analysierst ${g ? `eine Firma aus der Gruppe „${g.label}“` : "eine Kanzlei oder Beratungsfirma"} für eine sehr persönliche erste E-Mail von FIAON Global: eine Anfrage zur Zusammenarbeit. Der Partner bringt uns Kunden; seine Mandanten oder Kunden bekommen bei uns eine eigene US-Gesellschaft, Geschäftskonto, Firmenkarten und den Weg zu US-Funding (die Gründung reichen wir über unsere Partner in den USA ein).`, // E-556 (09.12.2026): vorher „(Team vor Ort, Festpreis)“
     "Aufgabe: Verstehe den Partner gründlich: Schwerpunkte, Mandanten- oder Kundenkreis (Unternehmer? Branchen? Gründer? Onlinehändler?), Internationales, Größe (Berufsträger), Sprache der Website. Websuche nur für aktuelle Meldungen über den Partner.",
     "aufhaenger: 3 bis 6 konkrete Anknüpfungspunkte für die Mail (ein Schwerpunkt, ein Mandantenkreis, eine Veröffentlichung, ein Angebot). text sagt NUR, was das Zitat belegt. beleg = ein WÖRTLICHES Zitat (mindestens 6 Wörter, exakt wie im Text), url = die Seite. quelle = website für Zitate aus den Seitentexten, web für Funde der Websuche. Keine Vermutung als Aufhänger.",
     "kapital_bedarf = was die Mandanten des Partners brauchen könnten (US-Gesellschaft, Konto, Kapital), us_bezug = US- oder Auslandsbezug der Mandanten — nur mit Grund aus den Texten, sonst „nicht erkennbar“. passendes_paket: das Paket, das am ehesten zu diesen Mandanten passt. risiken: warum eine Zusammenarbeit NICHT passen könnte (Wettbewerber, der selbst US-Gesellschaften gründet oder Konten vermittelt, Großkanzlei, nur Privatkunden).",
@@ -1128,7 +1129,8 @@ export async function radarScannen(id: number): Promise<any> {
   const anweisung = strom === "partner" ? scanAnweisungPartner(radarPartnerGruppe(f.bereich)) : [
     "Du analysierst ein Unternehmen für eine sehr persönliche erste E-Mail von FIAON Global.",
     // Justin 30.10.2026: auch hier ohne Institut-Satz — die Analyse färbt sonst die Mail.
-    "FIAON Global: US-Gesellschaft mit Team vor Ort und Konto außerhalb der EU, EIN und ITIN, Konto- und Kartenanträge vorbereitet, Begleitung bis zur Finanzierung (wir kümmern uns um alles bis zur Bankunterschrift), Festpreis, alle Gebühren inklusive. " + ohneBankVorbehalt(GLOBAL_KAPITAL_FREI.de.satz),
+    // E-556 (09.12.2026): vorher „mit Team vor Ort … Festpreis, alle Gebühren inklusive“.
+    "FIAON Global: US-Gesellschaft (die Gründung reichen wir über unsere Partner in den USA ein) und Konto außerhalb der EU, EIN und ITIN, Konto- und Kartenanträge vorbereitet, Begleitung bis zur Finanzierung (wir kümmern uns um alles bis zur Bankunterschrift), alle Beträge sind Endpreise. " + ohneBankVorbehalt(GLOBAL_KAPITAL_FREI.de.satz),
     "Pakete:", paketeFuerKi(),
     "Aufgabe: Verstehe die Firma gründlich (was sie verkauft, an wen, wie groß, wohin sie will). Nutze die Seitentexte und — nur für aktuelle Meldungen zur Firma (Expansion, USA, Investitionen, Auszeichnungen, neue Produkte, Finanzierung) — die Websuche.",
     "aufhaenger: 3 bis 6 konkrete Anknüpfungspunkte für die Mail. text sagt NUR, was das Zitat belegt — keine zusätzlichen Fakten. beleg = ein WÖRTLICHES Zitat (mindestens 6 Wörter, exakt wie im Text), url = die Seite, auf der es steht. quelle = website, wenn das Zitat aus den gelieferten Seitentexten stammt; web nur für Funde aus der Websuche mit deren URL. Keine Vermutung als Aufhänger.",
@@ -1457,6 +1459,9 @@ export function radarMailStreng(m: { betreff: string; absaetze: string[]; frage:
   return aus;
 }
 
+/** E-556 (09.12.2026): Wörter der Paket-Zeit — in keiner Radar-Mail mehr (mailPruefen sperrt sie). */
+export const RADAR_PAKET_ZEIT = /\bTeam vor Ort\b|\bFestpreis\w*|\bEinmalpreis\w*/i;
+
 /** Die Wände vor jeder Mail: Wortwand von FIAON Global (sperrend) und Stilregeln (Hinweis; mit streng sperrend, E-458). */
 export function mailPruefen(m: { betreff: string; absaetze: string[]; frage: string; ps: string }, o: MailPruefOpts = {}): { sperrend: string[]; warnungen: string[] } {
   const rumpf = [m.betreff, ...m.absaetze, m.frage, m.ps].join("\n");
@@ -1473,6 +1478,10 @@ export function mailPruefen(m: { betreff: string; absaetze: string[]; frage: str
   // Justin 30.10.2026: „hör auf … ‚Die Entscheidung liegt bei der Bank‘“ — jede Form (RADAR_BANK_VORBEHALT), nicht nur
   // „entscheidet das jeweilige Institut“ (die Form „die Entscheidung liegt bei der Bank“ ging am 30.10. noch durch).
   if (radarBankVorbehalt(rumpf)) sperrend.push("Institut-Satz gehört in keine Mail (Justin, 12.10. und 30.10.)");
+  // E-556 (09.12.2026): Wörter der Paket-Zeit gehören in keine Mail mehr (E-509/E-510: ein Produkt; Sprachleitfaden 5.11:
+  // „Wir reichen die Gründung über unsere Partner in den USA ein.“ statt „Team vor Ort“). Die Wand wird damit nur strenger.
+  const paketZeit = RADAR_PAKET_ZEIT.exec(rumpf);
+  if (paketZeit) sperrend.push(`„${paketZeit[0]}“ gehört in keine Mail mehr (ein Produkt statt Pakete, E-556)`);
   const warnungen: string[] = [];
   const woerter = [...m.absaetze, m.frage].join(" ").split(/\s+/).filter(Boolean).length;
   // E-337: kurz ist persönlich — die 77 Mails mit 150–200 Wörtern brachten keine einzige Zusage.
@@ -1550,7 +1559,8 @@ export const RADAR_TON_BEISPIELE: readonly string[] = [
   // Justin 30.10.2026: selbstbewusst statt „wenn es klappt“ / „hätten Sie“ (die zwei Sätze davor).
   "Für so einen Schritt ist das oft der schnellere Weg zu frischem Geld.",
   "Anteile müssen Sie dafür keine abgeben.",
-  "Den amerikanischen Teil erledigt unser Team vor Ort.",
+  // E-556 (09.12.2026): vorher „Den amerikanischen Teil erledigt unser Team vor Ort.“
+  "Die Gründung reichen wir über unsere Partner in den USA ein.",
   "Wäre das für die neue Halle eine Hilfe?",
 ];
 export const RADAR_TON_BEISPIELE_PARTNER: readonly string[] = [
@@ -1592,7 +1602,7 @@ function mailAnweisung(einstieg: string = RADAR_EINSTIEGE[2].anweisung): string 
     ...anlassRegeln(einstieg),
     // Justin 30.10.2026 (RADAR_VERKAUF): seine Verkaufsgeschichte, selbstbewusst — statt „als MÖGLICHKEIT („wenn es klappt“)“.
     `2. absaetze[1], der Nutzen, in EIGENEN Worten und mit eigenem Satzbau, selbstbewusst und ohne Wenn und Aber, wie jemand, der das jeden Tag macht. Das muss drinstehen: ${RADAR_VERKAUF.kern.join(" · ")} (die LLC ist das US-Gegenstück zur GmbH). ${RADAR_VERKAUF_EIGENE_WORTE}`,
-    `   Gern EINER dieser Gedanken dazu, wenn er zur Firma passt: ${RADAR_VERKAUF.extra.join(" · ")} · den amerikanischen Teil erledigt unser Team vor Ort.`,
+    `   Gern EINER dieser Gedanken dazu, wenn er zur Firma passt: ${RADAR_VERKAUF.extra.join(" · ")} · die Gründung reichen wir über unsere Partner in den USA ein.`, // E-556 (09.12.2026): vorher „… erledigt unser Team vor Ort“
     "   Kein Satz darüber, wer am Ende entscheidet (nie „die Entscheidung liegt bei der Bank“, „das Institut entscheidet“, „keine Zusage“, „wir sind keine Bank“), kein Vorbehalt, keine Rechtsbelehrung: Das interessiert in der ersten Mail niemand (Justin, 30.10.2026).",
     "   Kein Versprechen an DIESE Firma (nie „Sie bekommen …“). Günstigeres Geld und bessere Zinsen nur als allgemeiner Vergleich USA und Europa, ohne Zahl, ohne Prozent, ohne Betrag. „ohne Sollzins“ nur zusammen mit „Einführungszeitraum“.",
     "3. frage: GENAU EINE leichte Frage, auf die man mit einer Zeile antworten kann, mit „?“ am Ende. Sonst steht nirgends ein Fragezeichen. Kein Druck, keine Frist.",

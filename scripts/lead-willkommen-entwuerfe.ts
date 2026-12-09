@@ -197,6 +197,7 @@ for (const id of nummern) {
     sprache: /^Sprache:\s*Englisch/m.test(text) ? "en" : "de", name: String(a.name ?? ""), kanal: meta ? "meta" : "website",
     antworten, mitNachricht: !meta && leer >= 0 && text.slice(leer + 2).trim().length >= 3,
     paketName: L.paketwunschAus(leer >= 0 ? text.slice(0, leer) : text), oesterreich: land === "AT",
+    land: T.leadLand(land), // E-556 Runde 3 (T2-14): die Länder-Fassung wie W/N — vorher nur „oesterreich“, Schweiz/anderes Land/unbekannt lasen die Deutschland-Fassung
     bestandskunde: bestand.some((b) => produktkategorie(b) !== "global"),
     // Nach einem Anruf-Versuch: kein „erst jetzt“ (der Einstieg zählt ab dem Versuch, nicht ab dem Eingang).
     link, eingangAm: versucht ? jetzt : new Date(a.created_at), jetzt,

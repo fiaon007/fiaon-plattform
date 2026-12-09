@@ -14,6 +14,11 @@
 //   A6 Vertrag mit Teil N4a: satzNichtFrei({ …, gp }) nennt nie Justin, wenn die Gesprächsperson führt — ohne gp byte-gleich, und die
 //      Absage bleibt als Absage erkennbar (waAbsageForm: „nie zweimal dieselbe Absage“).
 //   Den Wächter „Lead-Kette“ (gelb statt rot) prüft scripts/pruef-lead-takt.ts, Abschnitt A14.
+//   E-556 RUNDE 3 (09.12.2026, Gegenprüfung 2):
+//   A5 dazu: Auftrag und Wand mit der Person des Termins (T2-4/K2-13); „wartet“ nur, solange Meta die neue Vorlage prüft (T2-5).
+//   A6 dazu: die Übergabe-Fassung nennt mit gp „Justin Schwarzott“ (K2-11), englisch „not available“ (K2-12).
+//   A7 v2MetaUrteil (T2-5, rein): in Prüfung / noch nicht eingereicht = „wartet“; abgelehnt, pausiert, jeder andere Stand = kein
+//      Vermerk (der Wächter meldet rot, mit Mail); Metas Liste nicht lesbar = „unbekannt“ (die Zeile bleibt, wie sie ist).
 //
 //   sh ~/Desktop/FIAON/10_Nacharbeit/werkzeuge/pruef-mit-sperre.sh <arbeitskopie> scripts/pruef-e556-mara-takt.ts
 // Verschickt nichts. Repo öffentlich: nur erfundene Menschen („Erika Beispiel“, „Herr Muster“), Konten-Nummern erfunden.
@@ -216,6 +221,26 @@ abschnitt("A5 Quelltext: Gastgeber, Weiche, „wartet“, gp an die Absage");
   ok(/satzGebucht\(b\.text, k\.englisch, gp\)/.test(antw), "Antwort: nach Maras eigener Buchung das heutige gp (die Buchung landet im Kalender der heutigen Gesprächsperson)");
   ok(/satzNichtFrei\(\{ wunsch: wunschText\(w\), alternativen: [^}]*, art, gp \}\)/.test(antw), "Antwort (T1): satzNichtFrei bekommt gp (die freien Zeiten sind die der heutigen Gesprächsperson)");
   ok((antw.match(/await mbGespraechspersonLesen\(\)/g) ?? []).length === 1, "Antwort: die heutige Einstellung EINMAL je Bearbeitung");
+  // E-556 Runde 3 (T2-4/K2-13): Rest von T3 — steht ein Termin, bekommen auch der Auftrag an die KI und die Wand dessen Gastgeber.
+  // Vorher die heutige Einstellung: „Sein Erstgespräch mit <heutige Person> steht“ auch bei einem Termin in Justins Kalender, und die
+  // Wand hielt den richtigen Satz („Gespräch mit Herrn Schwarzott“) an.
+  ok(/const gpFall = terminGp\(termin, gp\);/.test(antw) && /gespraechsperson: gpFall, land,/.test(antw) && /businessWand\(text, \{ ersteAntwort, gp: gpFall, land \}\)/.test(antw)
+    && !/gespraechsperson: gp, land/.test(antw) && !/businessWand\(text, \{ ersteAntwort, gp, land \}\)/.test(antw),
+    "Antwort (T2-4): Auftrag und Wand bekommen terminGp(termin, gp) — den Gastgeber des Termins, ohne Termin die heutige Einstellung");
+  {
+    // Was das ändert (rein): Termin in Justins Kalender, heute führt das Team — und umgekehrt.
+    const auftragFuer = (gpFall: any) => MB.businessAuftrag({ anrede: "Herr Muster", firma: "Muster GmbH", antworten: [], weg: "telefon", termin: D, freieZeiten: [], link: null,
+      ersteAntwort: false, englisch: false, erzaehlt: [], anweisung: null, gespraechsperson: gpFall, land: "DE" });
+    const aJ = auftragFuer(MBS.terminGp({ wer: null }, GP));
+    ok(aJ.includes(`Sein Gespräch mit Herrn Schwarzott steht: ${D}.`) && !/Erika Beispiel/.test(aJ) && aJ.includes("Gewählter Weg: Telefonat mit Justin Schwarzott"),
+      "T2-4: Termin in Justins Kalender (heute führt das Team) → der Auftrag spricht von Justin, wie Maras feste Sätze zu diesem Termin");
+    ok(MB.businessWand(MB.satzGebucht(D, false, MBS.terminGp({ wer: null }, GP)), { ersteAntwort: false, gp: MBS.terminGp({ wer: null }, GP), land: "DE" }).length === 0
+      && MB.businessWand(MB.satzGebucht(D, false, null), { ersteAntwort: false, gp: GP, land: "DE" }).length > 0,
+      "T2-4: die Wand mit der Person des Termins lässt „Ihr Gespräch mit Herrn Schwarzott …“ durch (mit der heutigen Einstellung schlug sie an)");
+    const aE = auftragFuer(MBS.terminGp({ wer: GP }, null));
+    ok(aE.includes(`Sein Erstgespräch mit Erika Beispiel steht: ${D}.`) && aE.includes("Gewählter Weg: Telefonat mit Erika Beispiel") && !/Gespräch mit Herrn Schwarzott steht/.test(aE),
+      "T2-4: Termin bei Erika Beispiel (heute führt Justin) → der Auftrag nennt sie");
+  }
 
   const takt = q.split("export async function waGlobalTakt(")[1]?.split("\nlet letzterPuls")[0] ?? "";
   const taktCode = nurCode(takt);
@@ -236,6 +261,14 @@ abschnitt("A5 Quelltext: Gastgeber, Weiche, „wartet“, gp an die Absage");
   const wartetBlock = takt.slice(iWartet, iKontakt);
   ok(/willkommen_status = \$\{BEGRUESSUNG_WARTET_V2\}/.test(wartetBlock) && /willkommen_am IS NULL/.test(wartetBlock) && /\.catch\(/.test(wartetBlock) && /continue;/.test(wartetBlock),
     "Begrüßung im Team-Modus ohne Freigabe (T2): Stand „wartet: …“ nur an Zeilen ohne Begrüßung, nie geworfen, keine Vorlage");
+  // E-556 Runde 3 (T2-5): „wartet“ nur, solange Meta die neue Vorlage prüft oder sie noch nicht eingereicht ist — hat Meta abgelehnt oder
+  // pausiert, fällt der Vermerk weg (der Wächter meldet rot, mit Mail an Justin). Vorher: jeder Fall „nicht nutzbar“ = wartet = dauerhaft gelb.
+  const wartetCode = nurCode(wartetBlock);
+  ok(/const urteil = await v2Urteil\(VORLAGE_V2\.willkommen\);\s*if \(urteil === "wartet"\) \{\s*await lauf`UPDATE fiaon_wa_global SET willkommen_status = \$\{BEGRUESSUNG_WARTET_V2\}/.test(wartetCode),
+    "Begrüßung (T2-5): der Vermerk „wartet“ nur nach Metas Stand (v2MetaUrteil = „wartet“)");
+  ok(/\} else if \(urteil === "abgelehnt"\) \{\s*await lauf`UPDATE fiaon_wa_global SET willkommen_status = NULL, updated_at = NOW\(\)\s*WHERE nummer = \$\{ziel\.nummer\} AND willkommen_am IS NULL AND willkommen_status = \$\{BEGRUESSUNG_WARTET_V2\}`\s*\.catch\(/.test(wartetCode),
+    "Begrüßung (T2-5): abgelehnt/pausiert → ein gesetzter Vermerk fällt weg (nur genau dieser Stand, nur ohne Begrüßung, nie geworfen)");
+  ok(/\}\s*continue;\s*\}\s*$/.test(wartetCode.trimEnd()) && !/vorlageSenden\(/.test(wartetCode), "Begrüßung (T2-5): in jedem Fall keine Vorlage (auch „unbekannt“ — die Zeile bleibt, wie sie ist)");
   ok(/vorlageSenden\(ziel\.nummer, wv\.vorlage, wv\.werte\)/.test(taktCode) && !/vorlageSenden\([^)]*VORLAGE\.(?:willkommen|nachfrage|termin|erinnerung)\b/.test(taktCode),
     "Begrüßung, Nachfrage, Termin, Erinnerung: keine alte Vorlage an der Weiche vorbei");
   ok(/gespraechsVorlage\("nachfrage", \{ gp, anrede: k\.anrede \|\| "und willkommen", nutzbar \}\)/.test(takt) && /vorlageSenden\(nummer, nv\.vorlage, nv\.werte\)/.test(takt)
@@ -248,6 +281,17 @@ abschnitt("A5 Quelltext: Gastgeber, Weiche, „wartet“, gp an die Absage");
   const twBlock = takt.slice(iTw, takt.indexOf("// 3. Erinnerung am Vortag"));
   ok(iTv > 0 && iSonst > iTv && iTw > iSonst && /termin_wartet_id = \$\{termin\.id\}::int/.test(twBlock) && /\.catch\(/.test(twBlock),
     "Terminnachricht im Team-Modus ohne Freigabe (T2): der Termin wird als „wartet“ vermerkt (termin_wartet_id), nie geworfen");
+  // E-556 Runde 3 (T2-5): auch hier nur nach Metas Stand; abgelehnt/pausiert → der Vermerk zu GENAU diesem Termin fällt weg.
+  const twCode = nurCode(twBlock);
+  ok(/const urteil = await v2Urteil\(VORLAGE_V2\.termin\);\s*if \(urteil === "wartet"\) \{\s*await lauf`UPDATE fiaon_wa_global SET termin_wartet_id = \$\{termin\.id\}::int, updated_at = NOW\(\)/.test(twCode)
+    && /\} else if \(urteil === "abgelehnt"\) \{\s*await lauf`UPDATE fiaon_wa_global SET termin_wartet_id = NULL, updated_at = NOW\(\)\s*WHERE nummer = \$\{nummer\} AND termin_wartet_id = \$\{termin\.id\}::int`\s*\.catch\(/.test(twCode),
+    "Terminnachricht (T2-5): „wartet“ nur nach Metas Stand; abgelehnt/pausiert → der Vermerk zu diesem Termin fällt weg (nie geworfen)");
+  ok((takt.match(/await metaVorlagenLesen\(\)/g) ?? []).length === 1 && /let metaStand: \{ name: string; status: string \}\[\] \| null \| undefined;/.test(takt)
+    && /const v2Urteil = async \(name: string\) => v2MetaUrteil\(metaStand !== undefined \? metaStand : \(metaStand = await metaVorlagenLesen\(\)\), name\);/.test(takt)
+    && (taktCode.match(/await v2Urteil\(/g) ?? []).length === 2,
+    "Takt (T2-5): Metas Stand EINMAL je Lauf, erst gelesen, wenn eine Meldung wartet — nur an den zwei „wartet“-Stellen (Begrüßung, Terminnachricht)");
+  const lesen = q.split("async function metaVorlagenLesen(")[1]?.split("\n}\n")[0] ?? "";
+  ok(/try \{[\s\S]*await vorlagenStand\(\)[\s\S]*\} catch \(e\) \{[\s\S]*return null;/.test(lesen), "metaVorlagenLesen: Metas Liste über vorlagenStand(), wirft nie — nicht lesbar = null („unbekannt“)");
   const statements = taktCode.split(";");
   ok(!statements.some((s) => /termin_gemeldet_id =/.test(s) && /termin_wartet_id/.test(s)) && !statements.some((s) => /willkommen_am = NOW\(\)/.test(s) && /termin_wartet_id/.test(s)),
     "die Verbuchungen (termin_gemeldet_id, willkommen_am) kennen die neue Spalte nicht — fehlt sie, schickt der Takt nie doppelt");
@@ -278,7 +322,49 @@ abschnitt("A6 Vertrag mit Teil N4a: satzNichtFrei({ …, gp }) (T1)");
       gleich(W.waAbsageArt(mit, 2), "uebergabe", `… und die nächste Absage ist die Übergabe an Justin (nie zweimal dieselbe) (${englisch ? "en" : "de"})`);
     }
   }
-  ok(/Herrn Schwarzott/.test(W.satzNichtFrei({ wunsch: D, alternativen: [], link: null, art: "uebergabe", gp: GP })), "die Übergabe bleibt bei Justin (er stimmt die Zeit persönlich ab)");
+  // E-556 Runde 3 (K2-11): Die Übergabe bleibt bei Justin (er stimmt die Zeit persönlich ab) — führt jemand aus dem Team, mit vollem
+  // Namen. Vorher mit gp: „… an Herrn Schwarzott weiter“ („Herr Schwarzott“ allein nur, wenn Justin selbst führt).
+  for (const englisch of [false, true]) {
+    const ohne = W.satzNichtFrei({ wunsch: D, alternativen: [], link: null, englisch, art: "uebergabe" });
+    gleich(W.satzNichtFrei({ wunsch: D, alternativen: [], link: null, englisch, art: "uebergabe", gp: null }), ohne, `Übergabe ohne gp (Justin führt) byte-gleich (${englisch ? "en" : "de"})`);
+    ok(englisch ? /to Mr Schwarzott; he will get in touch/.test(ohne) : /an Herrn Schwarzott weiter, er meldet sich/.test(ohne), `Übergabe ohne gp: der alte Wortlaut (${englisch ? "en" : "de"})`);
+    for (const gp of [GP, OHNE]) {
+      const mit = W.satzNichtFrei({ wunsch: D, alternativen: [], link: null, englisch, art: "uebergabe", gp });
+      ok(/Justin Schwarzott/.test(mit) && !/Herrn? Schwarzott|Mr\.? Schwarzott|Erika/.test(mit), `Übergabe mit gp ${JSON.stringify(gp)} (${englisch ? "en" : "de"}): bleibt bei Justin, voller Name (K2-11) — „${mit.slice(0, 90)}…“`);
+      gleich(W.waAbsageForm(mit), "uebergabe", `… bleibt als Übergabe erkennbar (${englisch ? "en" : "de"})`);
+      gleich(MB.businessWand(mit, { ersteAntwort: false, gp, land: "DE" }).join(" · "), "", `… und die Wand mit Gesprächsperson lässt sie durch (${englisch ? "en" : "de"})`);
+    }
+  }
+  // Der Server reicht die Person durch (K2-11): kein Übergabe-Satz ohne sie.
+  {
+    const antw = lies("server/lib/fiaon-mara-business.ts").split("export async function maraBusinessAntwortet(")[1]?.split("\n// ═══")[0] ?? "";
+    ok(/satzUebergabe\(k\.englisch, gpFall\)/.test(antw) && /text = satzUebergabe\(k\.englisch, gp\);/.test(antw) && /satzAntwortHier\(k\.englisch, terminGp\(termin, gp\)\)/.test(antw) && !/satzUebergabe\(k\.englisch\)/.test(antw)
+      && (antw.match(/satzWunschWeitergegeben\(zeitText\(e\.slot\.tag, e\.slot\.zeit\), k\.englisch, gp\)/g) ?? []).length === 2,
+      "Server (K2-11): satzUebergabe, satzAntwortHier und satzWunschWeitergegeben bekommen die Person des Falls");
+  }
+}
+
+// ═══ A7 ════════════════════════════════════════════════════════════════════
+abschnitt("A7 E-556 Runde 3 (T2-5): v2MetaUrteil — „wartet“ nur, solange Meta die neue Vorlage wirklich noch prüft");
+{
+  const W2 = "fiaon_gl_willkommen_v2", T2 = "fiaon_gl_termin_v2";
+  const stand = (...s: [string, string][]) => s.map(([name, status]) => ({ name, status }));
+  // In Prüfung oder noch nicht eingereicht → der Vermerk „wartet“ (gelb im Wächter, ohne Mail).
+  gleich(MBS.v2MetaUrteil(stand([W2, "PENDING"]), W2), "wartet", "Meta prüft noch (PENDING) → wartet");
+  gleich(MBS.v2MetaUrteil(stand([W2, "IN_APPEAL"]), W2), "wartet", "Einspruch läuft (IN_APPEAL) → wartet");
+  gleich(MBS.v2MetaUrteil(stand([W2, "pending"]), W2), "wartet", "Schreibweise egal");
+  gleich(MBS.v2MetaUrteil(stand(), W2), "wartet", "steht nicht in Metas Liste (noch nicht eingereicht — der Lauf wa_vorlagen_einreichen reicht sie ein) → wartet");
+  gleich(MBS.v2MetaUrteil(stand([T2, "REJECTED"], ["fiaon_gl_willkommen", "APPROVED"]), W2), "wartet", "eine ANDERE Vorlage zählt nicht (nur der eigene Name)");
+  gleich(MBS.v2MetaUrteil(stand([W2, "APPROVED"]), W2), "wartet", "eben freigegeben (der Freigabe-Speicher zieht binnen fünf Minuten nach) → wartet, der nächste Takt schickt sie");
+  // Meta hat entschieden → KEIN Vermerk: der Wächter meldet rot, mit Mail an Justin (vorher dauerhaft gelb).
+  for (const st of ["REJECTED", "PAUSED", "DISABLED", "PENDING_DELETION", "DELETED", "LIMIT_EXCEEDED", "ARCHIVED", "", "IRGENDWAS"]) {
+    gleich(MBS.v2MetaUrteil(stand([W2, st]), W2), "abgelehnt", `Stand „${st}“ → kein „wartet“ (abgelehnt, pausiert oder unbekannter Stand = rot mit Mail)`);
+  }
+  gleich(MBS.v2MetaUrteil(stand([T2, "REJECTED"]), T2), "abgelehnt", "fiaon_gl_termin_v2 abgelehnt → kein „wartet“ für die Terminnachricht");
+  gleich(MBS.v2MetaUrteil(stand([W2, "REJECTED"], [W2, "PENDING"]), W2), "wartet", "zwei Einträge (z. B. zwei Sprachen): einer in Prüfung → wartet");
+  // Metas Liste nicht lesbar → „unbekannt“: der Takt lässt die Zeile, wie sie ist (kein neuer Vermerk — es bleibt beim Rot, nie stumm).
+  gleich(MBS.v2MetaUrteil(null, W2), "unbekannt", "Metas Liste nicht lesbar → unbekannt");
+  gleich(MBS.v2MetaUrteil(undefined, W2), "unbekannt", "… auch ohne Liste");
 }
 
 console.log(`\n${fehler ? `✗ ${fehler} von ${geprueft} Prüfungen rot.` : `✓ ${geprueft} von ${geprueft} Prüfungen bestanden.`}`);

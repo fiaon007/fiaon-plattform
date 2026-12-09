@@ -633,7 +633,11 @@ abschnitt("G · Verdrahtung: Lauf, Ereignisse, Frequenzbremse, Türen");
   ok(/„Mein Auftrag“/.test(gw) && /KEIN Passwort/.test(gw) && /ausschließlich an die Adresse, die am Auftrag steht/.test(gw), "Wissen: „Mein Auftrag“ (kein Passwort, Link nur an die Adresse des Auftrags) fehlt");
   ok(/zuständige Person/.test(gw) && /Startgespräch/.test(gw), "Wissen: die zuständige Person und das Startgespräch fehlen");
   ok(/gelten die Abo-Regeln unter VERTRAG UND KÜNDIGUNG NICHT/.test(gw) && /weder Storno noch Erstattung/.test(gw), "Wissen: Storno/Erstattung bei FIAON Global — die Abo-Regeln würden gelten");
-  ok(/fiaon\.com\/business\/start/.test(gw) && /fiaon\.com\/business#gespraech/.test(gw) && /EINMALIG/.test(gw) && /auf (eigenes|Ihr) Mandat/.test(gw), "Wissen: Einmalpreis, Direktauftrag, Gespräch oder Mandatssatz fehlen");
+  // E-556 Runde 3 (09.12.2026, Fund T2-2), vorher → nachher: Hier verlangte die Prüfung „EINMALIG“, „auf eigenes/Ihr Mandat“ und
+  // fiaon.com/business#gespraech im Wissen — genau die Wörter, die E-556 herausnimmt (ein Produkt statt Einmalpreise, keine
+  // Partner-Fachleute auf Mandat, das Gespräch unter fiaon.com/#gespraech). Nachher: Honorarrechner, Gespräch und das Honorar S12.
+  const { satz: festerSatz } = await import("../shared/fiaon-global-saetze");
+  ok(/fiaon\.com\/business\/start/.test(gw) && gw.includes("fiaon.com/#gespraech") && gw.includes(festerSatz("S12")) && !/EINMALIG/.test(gw) && !/auf (eigenes|Ihr) Mandat/.test(gw), "Wissen: Honorarrechner, Gespräch, S12 — ohne Einmalpreis und Mandatssatz");
   ok(!/\b[A-Z]{2}\d{2}[ ]?\d{4}[ ]?\d{4}/.test(gw), "Wissen: Bankdaten im Global-Block");
   ok(/KEIN ABO/.test(lies("server/lib/fiaon-postmeister-dossier.ts")) && /istGlobalPaket\(a\?\.pack_key\)/.test(lies("server/lib/fiaon-postmeister-dossier.ts")), "Postmeister-Dossier: ein Firmenauftrag bekäme die Zwölf-Monats-Regeln als Vertrag");
   // „Zugang retten" der Leitung vergibt für einen Firmenauftrag kein Passwort.

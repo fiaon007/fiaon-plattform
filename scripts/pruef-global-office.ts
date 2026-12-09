@@ -33,6 +33,10 @@
 //      E-271 Zeichen für Zeichen wie vorher, Kapital ohne Garantie-Sätze, Firmen-
 //      angebot/Begleitvertrag ohne Zusage); Etappen-Dialog, Abschluss-Karte und
 //      Stationen-Editor ohne Institut- und Paket-Satz.
+//  12. E-556 Runde 3 (09.12.2026, Fund K2-4): Der Dialog „Etappe setzen“ belegt den
+//      Kundentext nach der Art des Vertrags vor — Kapital-Auftrag und jede andere
+//      Angebots-Art leer (kein „Karte ist da“, keine „Bürgin“), Individualangebot
+//      (E-271) und Paket-Zeit Zeichen für Zeichen wie vorher; leer speichern geht.
 //
 //   npx tsx scripts/pruef-global-office.ts
 // ═══════════════════════════════════════════════════════════════════════════
@@ -45,6 +49,8 @@ import {
   etappeKundentext, etappenImPaket, kundentextHinweise, nichtZusagen, US_STAATEN, staatName, telLink, ART_SONSTIGES,
   JAHRESBETREUUNG_MARKE, VERLAUF_ART,
   ANTRAG_SATZ, angebotArt, angebotFristText, angebotLeitungText,
+  // E-556 Runde 3 (09.12.2026, Fund K2-4): die Vorbelegung im Dialog „Etappe setzen“ je nach Vertrag.
+  ETAPPE_KUNDENTEXT_INDIVIDUELL, etappeVorbelegung, etappeTextAusVertrag, ETAPPE_TEXT_AUS_VERTRAG_HINWEIS,
   type GlobalZeile,
 } from "../client/src/pages/agent/global-logik";
 import { GLOBAL_SCHAERFER, globalWortPruefen } from "../shared/fiaon-global-wortregeln";
@@ -416,6 +422,64 @@ titel("11. E-556: Block „Individualangebot“ je nach Vertrag — und die Seit
   ok("Stationen-Editor (K19): Hinweis unter „Kreditrahmen und Darlehen“ ohne Institut-Satz, mit dem ersten Satz von S2 (geholt)",
     !/entscheidet (allein )?das Institut/.test(gstQ) && gstQ.includes("Der Kunde sieht einen Betrag erst ab „Genehmigt“ — nie Institut oder Produkt. Für Konto, Karte und Finanzierung: „{ANTRAG_SATZ}“") && /\(FESTE_SAETZE\.S2\.de\)/.test(gstQ));
   ok("Stationen-Editor: sichtbar kein „Kartenleiter“ (die Station heißt „Weitere Karten“)", !/Kartenleiter/.test(gstQ) && gstQ.includes("alle weiteren zu „Weitere Karten“"));
+}
+
+// ── 12. E-556 Runde 3: Dialog „Etappe setzen“ — Vorbelegung je nach Vertrag (Fund K2-4) ──
+// Vorher: `etappeKundentext(nr, akte.sprache, !!akte.angebot)` — JEDE Akte mit Angebots-Block bekam den Wortlaut des Individualangebots
+// von 10/2026 vorbelegt, auch der Kapital-Auftrag aus dem Honorarrechner („Die erste Karte ist da …“, „… mit der Bürgin an Ihrer Seite …“).
+// Nachher: etappeVorbelegung(nr, sprache, akte.angebot) — Kapital und jede andere Angebots-Art leer, der Rest Zeichen für Zeichen wie vorher.
+titel("12. E-556 Runde 3: Dialog „Etappe setzen“ — Kapital-Akte ohne vorbelegten Text, Individualangebot und Paket-Zeit wie vorher");
+{
+  const NR = [0, 1, 2, 3, 4, 5];
+  const kapitalAkte = akteLesen({ auftrag: { ref: "R-K", sprache: "de", angebot: { art: "kapital", ref: "IA-KAPITAL-2026-0001", buergin: "Bürgin Probe" } } })!;
+  const kapitalAkteEn = akteLesen({ auftrag: { ref: "R-KE", sprache: "en", angebot: { art: "kapital", ref: "IA-KAPITAL-2026-0002" } } })!;
+  const kapVor = [kapitalAkte, kapitalAkteEn].flatMap((a) => NR.map((nr) => etappeVorbelegung(nr, a.sprache, a.angebot)));
+  ok("Gegenprobe: der alte Aufruf hätte bei der Kapital-Akte „Die erste Karte ist da“ (Etappe 3) und die „Bürgin“ (Etappe 4) vorbelegt",
+    /Karte ist da/.test(etappeKundentext(3, "de", !!kapitalAkte.angebot)) && /Bürgin/.test(etappeKundentext(4, "de", !!kapitalAkte.angebot)));
+  ok("Kapital-Akte: in keiner Etappe „Karte ist da“ und keine „Bürgin“ in der Vorbelegung (deutsch und englisch, Etappe 0 bis 5)",
+    kapVor.length === 12 && kapVor.every((t) => !/Karte ist da|Bürgin/i.test(t)), kapVor.filter(Boolean).join(" | "));
+  ok("Kapital-Akte: die Vorbelegung ist in jeder Etappe leer — kein zweiter Text neben dem Etappen-Text des Vertrags, kein Institut-Satz, keine Karte",
+    kapVor.every((t) => t === ""), kapVor.filter(Boolean).join(" | "));
+  for (const art of ["firma", "begleit", "neu"]) {
+    ok(`„${art}“: ebenfalls leer in jeder Etappe (deutsch und englisch)`, NR.every((nr) => etappeVorbelegung(nr, "de", { art }) === "" && etappeVorbelegung(nr, "en", { art }) === ""));
+  }
+  // Individualangebot von 10/2026 (E-271): der Server schickt dort kein `art` — der Dialog bleibt Zeichen für Zeichen, wie er war.
+  ok("Individualangebot (E-271): deutsch Zeichen für Zeichen wie vor Runde 3 (ETAPPE_KUNDENTEXT_INDIVIDUELL = etappeKundentext(nr, „de“, true))",
+    NR.every((nr) => etappeVorbelegung(nr, "de", { art: "" }) === ETAPPE_KUNDENTEXT_INDIVIDUELL[nr] && etappeVorbelegung(nr, "de", {}) === etappeKundentext(nr, "de", true) && etappeVorbelegung(nr, "de", { art: null }) === etappeKundentext(nr, "de", true)));
+  ok("Individualangebot: die beiden Sätze aus dem Fund stehen dort weiter (Etappe 3 „Die erste Karte ist da.“, Etappe 4 „… mit der Bürgin an Ihrer Seite …“)",
+    etappeVorbelegung(3, "de", { art: "" }).startsWith("Die erste Karte ist da.") && /mit der Bürgin an Ihrer Seite/.test(etappeVorbelegung(4, "de", { art: "" })));
+  ok("Individualangebot englisch: wie vorher die englischen Etappen-Texte", NR.every((nr) => etappeVorbelegung(nr, "en", { art: "" }) === ETAPPE_KUNDENTEXT_EN[nr] && etappeVorbelegung(nr, "en", {}) === etappeKundentext(nr, "en", true)));
+  const e271Akte = akteLesen({ auftrag: { ref: "R-I", angebot: { ref: "IA-2026-0001", buergin: "Bürgin Probe" } } })!;
+  ok("Individualangebot über die gelesene Akte (Block ohne `art`): vorbelegt wie vorher", NR.every((nr) => etappeVorbelegung(nr, e271Akte.sprache, e271Akte.angebot) === etappeKundentext(nr, "de", !!e271Akte.angebot)));
+  // Ohne Angebot = Auftrag aus der Paket-Zeit (Bauplan Teil 8: nicht diese Runde) — wie vorher.
+  const paketAkte = akteLesen({ auftrag: { ref: "R-P", paket: "global_banking" } })!;
+  ok("ohne Angebot (Paket-Zeit): wie vorher ETAPPE_KUNDENTEXT bzw. ETAPPE_KUNDENTEXT_EN",
+    paketAkte.angebot === null && NR.every((nr) => etappeVorbelegung(nr, "de", paketAkte.angebot) === ETAPPE_KUNDENTEXT[nr] && etappeVorbelegung(nr, "de", undefined) === etappeKundentext(nr, "de", false) && etappeVorbelegung(nr, "en", null) === ETAPPE_KUNDENTEXT_EN[nr]));
+  ok("die Nummer wird geklemmt wie bei etappeKundentext", etappeVorbelegung(99, "de", null) === ETAPPE_KUNDENTEXT[5] && etappeVorbelegung(-3, "de", { art: "" }) === ETAPPE_KUNDENTEXT_INDIVIDUELL[0] && etappeVorbelegung(99, "de", { art: "kapital" }) === "");
+  ok("etappeTextAusVertrag: wahr nur bei Kapital und den anderen Angebots-Arten — nie ohne Angebot, nie beim Individualangebot",
+    etappeTextAusVertrag({ art: "kapital" }) && etappeTextAusVertrag({ art: "firma" }) && etappeTextAusVertrag({ art: "begleit" }) && etappeTextAusVertrag({ art: "neu" })
+    && !etappeTextAusVertrag(null) && !etappeTextAusVertrag(undefined) && !etappeTextAusVertrag({}) && !etappeTextAusVertrag({ art: "" }) && !etappeTextAusVertrag({ art: null }));
+  ok("Hinweis bei leerer Vorbelegung: Wortlaut aus dem Plan, an den Mitarbeiter (kein „Sie“), kein Institut-Satz",
+    ETAPPE_TEXT_AUS_VERTRAG_HINWEIS === "Der Kunde bekommt den Etappen-Text aus seinem Vertrag; hier nur ergänzen, was FIAON gerade tut."
+    && !/\bSie\b|\bIhr(e|en|er)?\b|entscheidet/.test(ETAPPE_TEXT_AUS_VERTRAG_HINWEIS), ETAPPE_TEXT_AUS_VERTRAG_HINWEIS);
+
+  // Die Seite selbst (Quelltext ohne Kommentare).
+  const ohneKommentare = (q: string) => q.replace(/\{\/\*[\s\S]*?\*\/\}/g, "").replace(/^\s*\/\/.*$/gm, "").replace(/\/\*[\s\S]*?\*\//g, "");
+  const akteQ = ohneKommentare(fs.readFileSync(path.join(WURZEL, "client/src/pages/agent/global-akte.tsx"), "utf8"));
+  ok("Akte: der Dialog belegt an beiden Stellen (Öffnen und Etappe wechseln) über etappeVorbelegung vor — der alte Schalter `!!akte.angebot` ist weg",
+    (akteQ.match(/etappeVorbelegung\(nr, akte\.sprache, akte\.angebot\)/g) ?? []).length === 2 && !/etappeKundentext\(nr, akte\.sprache/.test(akteQ));
+  ok("Akte: der Hinweis steht im Dialog — und nur, wenn nichts vorbelegt ist",
+    /const ausVertrag = etappeTextAusVertrag\(akte\.angebot\);/.test(akteQ) && akteQ.includes("{ausVertrag && <p data-fiaon=\"office-etappe-aus-vertrag\">{ETAPPE_TEXT_AUS_VERTRAG_HINWEIS}</p>}"));
+  ok("Akte: ein leerer Text wird nicht gesendet (text.trim() || undefined), und die Zeile unter dem Dialog sagt dann „ohne eigenen Text von dir“",
+    akteQ.includes("body: { etappe, text: text.trim() || undefined, mitteilen }") && akteQ.includes("Der Kunde bekommt eine E-Mail zur neuen Etappe — ohne eigenen Text von dir.") && akteQ.includes("consequence={folge}"));
+  // Leer speichern geht: Der Server prüft nur einen vorhandenen Text, und die Etappen-Mail trägt den Etappen-Text des Vertrags selbst.
+  const bereichQ = fs.readFileSync(path.join(WURZEL, "server/lib/fiaon-global-bereich.ts"), "utf8");
+  const setzenQ = bereichQ.slice(bereichQ.indexOf("export async function globalEtappeSetzen"), bereichQ.indexOf("export async function globalNaechsterSchrittSetzen"));
+  ok("Server (nur gelesen): `text` ist beim Setzen einer Etappe freiwillig — geprüft wird nur ein vorhandener Text",
+    setzenQ.length > 500 && /const text = absatz\(ein\.text, 1000\);\s*if \(text\) \{ const f = kundensatz\(text\); if \(f\) return nein\(400, f\); \}/.test(setzenQ));
+  ok("Server (nur gelesen): die Etappen-Mail trägt den Etappen-Text des Vertrags (etappeTextFuerAkte) und kommt ohne persönlichen Satz aus",
+    setzenQ.includes("const e = etappeTextFuerAkte(l.akte, nr, l.sprache);") && setzenQ.includes("etappe_text: escapeHtml(e.text)")
+    && /etappe_weiter: \[persoenlich \? /.test(setzenQ) && setzenQ.includes(": null, schritt].filter(Boolean)"));
 }
 
 log(`\n${"═".repeat(74)}\n${gut + schlecht} Prüfungen — ${gut} grün, ${schlecht} rot.`);

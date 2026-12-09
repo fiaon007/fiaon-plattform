@@ -1356,6 +1356,8 @@ export const RUNDGANG_FIRMEN: RundgangSchritt[] = [
     text: `Hier verkaufst du FIAON Global — seit dem 13.11.2026 ein Produkt: „${GL_PRODUKT}“. FIAON gründet die `
       + "US-Gesellschaft, holt jede Unterlage ein und bereitet die Anträge vor. Dein Ziel bei jedem neuen Lead: binnen "
       + "15 Minuten anrufen und das Erstgespräch fest eintragen. Dazu kommt die Kaltakquise: Der Ring oben zählt deine Anrufe aufs Tagesziel von 50. "
+      // E-556 Runde 3 (09.12.2026, Fund K2-1): Vorher ohne Länder-Grenze → nachher wie die Leitfaden-Klappe: Österreich nie kalt.
+      + "Österreich: keine Kaltakquise — eine Firma aus Österreich rufst du nur an, wenn sie sich selbst gemeldet hat. "
       + "Alles, was du dafür brauchst, liegt in diesem einen Raum.",
     tipp: "Leads von abends, nachts und vom Wochenende rufst du im Frühblock an (08:30–10:30): zuerst zugesagte Rückrufe, dann alle "
       + "neuen Leads seit gestern 17 Uhr (montags die vom Wochenende zuerst), dann fällige Versuche. Im Abendblock (17:00–18:30) "
@@ -1508,12 +1510,24 @@ export const RUNDGANG_FIRMEN: RundgangSchritt[] = [
     // Weg 2 „Abschluss am Telefon“ (Global-Paket, Einmalpreis) → nachher der Normalfall Erstgespräch, die neue Info-Mail
     // (shared/fiaon-global-vertrieb.ts), „Honorarrechner-Link kopieren“ und „Angebot gemeinsam öffnen“ (Knopf-Namen aus Teil 2).
     titel: "Interesse? Dann gibt es zwei Wege.",
+    // E-556 Runde 3 (09.12.2026, Funde K2-9/T2-6), vorher → nachher: Vorher „Das Land liest die Mail aus Vorwahl und Mail-Endung“ und
+    // „Bei Kaltakquise nennt die Mail, wie wir arbeiten, das Honorar (für Österreich und bei unbekanntem Land ohne Betrag) und den Weg
+    // zum Angebot“ — das war der Stand vor Runde 2. Nachher so, wie Route und Karte es tun: Land bei einem Lead zuerst aus seiner Anfrage;
+    // die Fassung steht unter dem Knopf und in der Meldung; der Weg zum Angebot im Honorarrechner nur für Deutschland und die Schweiz
+    // (Lead: nach „macht den Antrag“, wenn seine Anfrage dazu passt); ein anderes Land mit Honorar, ohne Konto/Karte und ohne
+    // Honorarrechner; nach Österreich keine Kaltakquise-Mail (Teil A dieser Runde: K2-1, K2-5, K2-8, K2-16).
     text: "Weg 1 ist der Normalfall: das Erstgespräch mit „Termin bei Justin eintragen“ fest eintragen. Weg 2, wenn er es lieber schriftlich will: "
-      + "„Info-Mail senden“ — die Firma bekommt sofort eine Mail als „FIAON Global“ mit deinem Namen. Ein Business-Lead, der sich "
-      + "selbst gemeldet hat, bekommt keine Preisliste: Die Mail nennt, wer sein Erstgespräch führt, seinen Terminlink und — für "
-      + "Deutschland und die Schweiz — den Honorarrechner; Antworten gehen an Justin. Hat er schon einen Termin, geht keine Info-Mail. "
-      + "Bei Kaltakquise nennt die Mail, wie wir arbeiten, das Honorar (für Österreich und bei unbekanntem Land ohne Betrag) und den "
-      + "Weg zum Angebot; Antworten gehen an deine Firmenadresse. Das Land liest die Mail aus Vorwahl und Mail-Endung. "
+      + "„Info-Mail senden“ — die Firma bekommt sofort eine Mail als „FIAON Global“ mit deinem Namen. Unter dem Knopf steht, welche Fassung "
+      + "rausgeht; die Meldung danach nennt sie noch einmal. Das Land kommt bei einem Lead zuerst aus seiner Anfrage, sonst aus Vorwahl und "
+      + "Mail-Endung; ist es unklar, geht die vorsichtige Fassung ohne Beträge. "
+      + "Ein Business-Lead, der sich selbst gemeldet hat, bekommt keine Preisliste: Die Mail nennt, wer sein Erstgespräch führt, seinen "
+      + "Terminlink und — für Deutschland und die Schweiz — den Honorarrechner (nach „macht den Antrag“ als Weg zum Angebot, wenn seine "
+      + "Anfrage dazu passt); Antworten gehen an Justin. Hat er schon einen Termin, geht keine Info-Mail. "
+      + "Bei Kaltakquise nennt die Mail für Deutschland und die Schweiz, wie wir arbeiten, das Honorar und den Weg zum Angebot im "
+      + "Honorarrechner; ein anderes Land bekommt das Honorar, aber keinen Satz zu Konto und Karte und nicht den Honorarrechner. Nach "
+      + "Österreich geht keine Kaltakquise-Mail — nur nach einem Gespräch oder an einen Lead, der sich selbst gemeldet hat (dann die Fassung "
+      + "ohne Beträge); sonst ist der Knopf aus. "
+      + "Antworten auf eine Kaltakquise-Mail gehen an deine Firmenadresse. "
       + "„Honorarrechner-Link kopieren“ gibt dir den Link für WhatsApp: Dort wählt der Kunde seinen Rahmen, sieht sein Honorar und "
       + "fordert sein Angebot an — nur für Kunden aus Deutschland und der Schweiz mit Kapital. „Angebot gemeinsam öffnen“ zeigt die "
       + "Sätze, mit denen ihr den Kunden am Telefon durch den Honorarrechner führt — nur Deutschland und Schweiz, mit Kapital, "
@@ -2033,7 +2047,7 @@ export const RUNDGANG_CHEF_GLOBAL_KUNDEN: RundgangSchritt[] = [
       + "die zuständige Person bei dir nach. Kein ARAS-Anruf für Leads — die Erinnerungen an den Lead kommen per Mail.",
     tipp: "Wer die Gespräche führt und wie viele es am Tag sein dürfen (Lead-Gespräche und gesamt), steht unter Rückholung › FIAON Global. "
       // E-476 Scheibe 5 (05.11.2026, Entscheidung 3A) mitgezogen: die Adresse für Daniels Lead-Meldungen und die Übersicht.
-      // E-556 (08.12.2026): Vorher „Daniels Meldungen“ → nachher ohne Mitarbeiter-Namen (öffentliches Repo, Bauplan Regel 4).
+      // E-556 (08.12.2026): Vorher mit dem Vornamen des Erstkontakts → nachher ohne Mitarbeiter-Namen (öffentliches Repo, Bauplan Regel 4).
       + "Dort steht auch „Lead-Meldungen an“: Die Meldungen zu jedem Lead (und die Erinnerung, wenn ein Lead wartet) gehen an diese "
       + "Firmenadresse — nie an eine private. Um 18:30 bekommst du die Übersicht des Tages.",
   },
@@ -2250,9 +2264,17 @@ export const RUNDGANG_GLOBAL_AKTE: RundgangSchritt[] = [
     // Die Leiste steht in JEDER Akte (global-akte.tsx, EtappenAbschnitt ohne Bedingung), ihre Titel stammen aus der Paket-Zeit;
     // „nicht im Paket“ gibt es nur bei alten Paket-Aufträgen (etappenImPaket). Tipp nach dem Bauplan, Satz aus S2 — nur „keine
     // Zusage“ → „kein Versprechen“ (Regel 2; radarBankVorbehalt meldet „keine Zusage“ als Bank-Satz).
-    text: "Die Etappen-Leiste steht in jeder Akte. Ihre vier Etappen stammen aus der Paket-Zeit — sie passen nicht genau zu den sechs "
-      + "Schritten des einen Produkts, der Kunde sieht sie aber auf seiner Seite. Setz deshalb nur, was wirklich geschehen ist. Ein Klick "
-      + "auf eine Etappe öffnet den Dialog: Text für den Kunden (vorbelegt, änderbar) und der Haken „Kunden benachrichtigen“. Bei alten "
+    // E-556 Runde 3 (09.12.2026, Fund K2-4), vorher → nachher: Vorher „Text für den Kunden (vorbelegt, änderbar)“ für jede Akte — der
+    // Dialog belegte auch beim Kapital-Auftrag den Wortlaut des Individualangebots von 10/2026 vor. Nachher wie der Dialog (global-logik.ts,
+    // etappeVorbelegung): Kapital-Auftrag und jedes andere Angebot leer mit Hinweis, vorbelegt nur Paket-Zeit und Individualangebote
+    // 10/2026. Dazu genauer: Die Titel der vier Etappen schickt der Server je Vertrag (etappeTextFuerAkte) — aus der Paket-Zeit stammt
+    // die Einteilung in vier Etappen, nicht jeder Titel.
+    text: "Die Etappen-Leiste steht in jeder Akte: vier Etappen, mit Titeln je nach Vertrag. Die Einteilung in vier Etappen stammt aus der "
+      + "Paket-Zeit — sie passt nicht genau zu den sechs Schritten des einen Produkts, der Kunde sieht sie aber auf seiner Seite. Setz "
+      + "deshalb nur, was wirklich geschehen ist. Ein Klick auf eine Etappe öffnet den Dialog: Text für den Kunden und der Haken "
+      + "„Kunden benachrichtigen“. Bei einem Kapital-Auftrag (auch aus dem Honorarrechner) ist das Textfeld leer: Der Kunde bekommt den "
+      + "Etappen-Text aus seinem Vertrag, du ergänzt nur, was FIAON gerade tut — oder lässt es leer. Vorbelegt und änderbar ist der Text "
+      + "nur bei Aufträgen aus der Paket-Zeit und bei den Individualangeboten von 10/2026. Bei alten "
       + "Paket-Aufträgen ist, was nicht zum Paket gehörte, blass und mit „nicht im Paket“ beschriftet.",
     // E-556 Runde 2 (Teil N2): Vorher „Der Text sagt, was FIAON gerade tut: keine Frist, kein Versprechen.“ → nachher derselbe Hinweis
     // wie im Dialog der Akte (dort seit N2 ohne „… darüber entscheidet das Institut“).
@@ -3264,9 +3286,13 @@ export const RUNDGANG_LEAD_MOTOR: RundgangSchritt[] = [
       // E-487 Nachbesserung (Gutachten, 09.11.2026) mitgezogen: was bei WhatsApp rot, gelb oder gar nicht gemeldet wird.
       // E-556 Runde 2 (Teil N4b, T2): Vorher nur „gescheitert oder wartet auf das Ende einer WhatsApp-Pause“ → nachher auch die
       // Begrüßung bzw. Terminnachricht, die im Team-Modus auf Metas Freigabe der …_v2-Vorlage wartet (gelb statt rot mit Mail).
+      // E-556 Runde 3 (09.12.2026, Fund T2-5, Teil C): Vorher gelb, solange die …_v2-Vorlage nicht nutzbar war — auch wenn Meta sie
+      // abgelehnt hatte → nachher gelb nur, solange Meta noch nicht entschieden hat (in Prüfung oder noch nicht eingereicht); abgelehnt
+      // oder pausiert = rot mit Mail (v2MetaUrteil in server/lib/fiaon-mara-business.ts).
       + "Bei WhatsApp heißt rot: Mara hat es noch nie versucht. Ist eine WhatsApp gescheitert, wartet sie auf das Ende einer "
       + "WhatsApp-Pause oder — wenn jemand aus dem Team statt dir das Erstgespräch führt — auf Metas Freigabe der neuen Vorlage mit "
-      + "„_v2“, steht sie gelb da (ohne Mail). Schreibt Mara mit Absicht nicht — STOPP, laut Meta kein WhatsApp, Werbung "
+      + "„_v2“, steht sie gelb da (ohne Mail). Auf Metas Freigabe wartet sie nur, solange Meta über die Vorlage noch nicht entschieden hat: "
+      + "Hat Meta sie abgelehnt oder pausiert, wird der Fall rot — mit Mail an dich. Schreibt Mara mit Absicht nicht — STOPP, laut Meta kein WhatsApp, Werbung "
       + "abbestellt —, gibt es keinen Alarm. "
       // 09.11.2026 (E-490 F2–F5) mitgezogen.
       + "Ein NEUER roter Fall kommt sofort per Mail, auch wenn der Alarm schon offen ist; ein WhatsApp-Fall erst, wenn er auch beim "
@@ -3670,8 +3696,10 @@ export const RUNDGANG_LAGEZIMMER: RundgangSchritt[] = [
       + "Seit dem 09.11. dazu die Lead-Kette: Willkommens-Mail, Nachfass oder WhatsApp hängt bei einem Lead — rot, mit einer Mail an dich. "
       // E-487 Nachbesserung (Gutachten, 09.11.2026) mitgezogen.
       // E-556 Runde 2 (Teil N4b, T2): dazu die WhatsApp, die im Team-Modus auf Metas Freigabe der …_v2-Vorlage wartet — auch nur gelb.
+      // E-556 Runde 3 (09.12.2026, Fund T2-5, Teil C): gelb nur, solange Meta die Vorlage noch prüft — abgelehnt oder pausiert = rot mit Mail.
       + "Eine gescheiterte WhatsApp ist nur gelb, ebenso eine, die auf Metas Freigabe der neuen Vorlage mit „_v2“ wartet (wenn jemand aus "
-      + "dem Team statt dir das Erstgespräch führt); STOPP oder „kein WhatsApp“ meldet sie gar nicht.",
+      + "dem Team statt dir das Erstgespräch führt) — lehnt Meta die Vorlage ab oder pausiert sie, wird daraus rot mit Mail; STOPP oder "
+      + "„kein WhatsApp“ meldet sie gar nicht.",
   },
 ];
 

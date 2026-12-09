@@ -10,6 +10,9 @@
 //      Auftrag, Wand, Länder, Vorlagen-Weiche, Quelltext). Erfundene Gesprächsperson: „Erika Beispiel“.
 //      E-556 Runde 2 (N4a, Gegenprüfung K10/K17/T9): A10 Gegenproben der Wand (Gedankenstrich, Komma, Einschub); A11 englische
 //      Fassungen der festen Sätze in Wissen/Grenzen/Muster/Auftrag, Weg zum Angebot und Sonderwege, kein Regex-Literal mit u/s/y.
+//      E-556 Runde 3 (09.12.2026, Gegenprüfung 2): A10 die acht Sätze „Name, Satzzeichen, er/he“ (T2-3) und Quelltext (T2-4, K2-14);
+//      A12 anderes Land nur Schritt 1 und 2 (K2-5), Übergabe-Sätze mit „Justin Schwarzott“ (K2-11), „priority handling“ (K2-12),
+//      Grenze zum Honorarrechner (T2-11), Land zuerst aus der Anfrage (K2-14), Person des Termins in Auftrag und Wand (T2-4).
 //   B  LOKALE DATENBANK (DATABASE_URL auf 127.0.0.1:54329/fiaon_pruefstand…, WEGWERF-KOPIE): Business-Eingang (Kennung,
 //      offene Anfrage, „FIAON Global“) → nie ein Privat-Lead; zahlender Privatkunde → Privat-Mara; Welten-Sperre der Vorlagen;
 //      Weg merken (Daniels Auftrag zu, Nachfass-Stopp).
@@ -156,7 +159,7 @@ const saetze = [
   MB.satzWegMail("max@muster.example"), MB.satzWegMail(null), MB.satzWegWhatsapp(), MB.satzTelefon(zeiten, "https://fiaon.com/g/Ab3dEf7hJk"),
   MB.satzTelefon([], null), MB.satzSpaeter(), MB.satzPasst(zeiten[0]), MB.satzGebucht(zeiten[0]), MB.satzUebergabe(),
   MB.satzWegMail("max@muster.example", true), MB.satzWegWhatsapp(true), MB.satzTelefon(zeiten, null, true), MB.satzGebucht(zeiten[0], true),
-  MB.satzErinnerung(zeiten[0]), MB.satzErinnerung(zeiten[0], true),
+  MB.satzErinnerung(zeiten[0]), MB.satzErinnerung(zeiten[0], true), MB.satzAntwortHier(), MB.satzAntwortHier(true), MB.satzUebergabe(true),
 ];
 for (const s of saetze) {
   const f = [...sendePruefung(s, { namen: [] }), ...wand(s)];
@@ -193,13 +196,18 @@ ok(/oder Montag/.test(MB.satzTelefon(zeiten, null)), "drei Zeiten mit „oder“
     [MB.satzErinnerung(D, true), `A short reminder: your call with Mr Schwarzott is tomorrow, ${D}. Does the time still suit you?`],
     [MB.satzUebergabe(), "Danke, das gebe ich direkt an Herrn Schwarzott weiter. Er meldet sich persönlich bei Ihnen."],
     [MB.satzUebergabe(true), "Thank you, I have passed this on to Mr Schwarzott. He will get back to you personally."],
+    // E-556 Runde 3 (K2-11): „Ja, bitte“ auf fiaon_gl_antwort — stand bis dahin getippt im Server; ohne gp dieselben Zeichen.
+    [MB.satzAntwortHier(), "Danke, Herr Schwarzott schickt Ihnen seine Antwort hier."],
+    [MB.satzAntwortHier(true), "Thank you, Mr Schwarzott will send you his answer here."],
     [MB.satzWegMail("max@muster.example"), "Sehr gern. Herr Schwarzott schreibt Ihnen persönlich per E-Mail an max@muster.example. Wenn zwischendurch eine kurze Frage aufkommt, bin ich hier für Sie da."],
     [MB.wegText("telefon"), "Telefonat mit Justin Schwarzott"], [MB.wegText("mail"), "per E-Mail mit Justin Schwarzott"], [MB.wegText("whatsapp"), "auf WhatsApp mit Mara"],
   ];
   for (const [ist, soll] of ALT) gleich(ist, soll, "ohne Gesprächsperson byte-gleich wie vor E-556");
   // null und „nicht übergeben“ sind dasselbe: Justin führt.
   ok(MB.satzTelefon([D], L, false, null) === MB.satzTelefon([D], L) && MB.satzPasst(D, true, null) === MB.satzPasst(D, true)
-    && MB.satzGebucht(D, false, null) === MB.satzGebucht(D) && MB.satzErinnerung(D, true, null) === MB.satzErinnerung(D, true), "gp null = Justin führt (wie nicht übergeben)");
+    && MB.satzGebucht(D, false, null) === MB.satzGebucht(D) && MB.satzErinnerung(D, true, null) === MB.satzErinnerung(D, true)
+    && MB.satzUebergabe(false, null) === MB.satzUebergabe() && MB.satzUebergabe(true, null) === MB.satzUebergabe(true)
+    && MB.satzAntwortHier(false, null) === MB.satzAntwortHier() && MB.satzAntwortHier(true, null) === MB.satzAntwortHier(true), "gp null = Justin führt (wie nicht übergeben)");
 }
 // E-556: Musterdialoge (Kosten, Kredit, USA-Reise, Steuern, seriös) — nur feste Sätze, für jedes Land durch alle Wände.
 // E-556 Runde 2: über new RegExp(…, "iu") statt als Literal mit Flag „u“ (in N4a-Dateien steht kein Literal mit u/s/y — A11 prüft das).
@@ -455,6 +463,17 @@ abschnitt("A10 E-556 (08.12.2026): die Gesprächsperson — feste Sätze, Auftra
   gleich(MB.wegText("telefon", OHNE), "Telefonat mit unserem Team", "Weg Telefon ohne Namen");
   gleich(MB.wegText("mail", GP), "per E-Mail mit Justin Schwarzott", "E-Mail bleibt bei Justin (er schreibt aus js@)");
   ok(/Herrn Schwarzott/.test(MB.satzUebergabe()) && /Herr Schwarzott schreibt Ihnen/.test(MB.satzWegMail(null)), "Übergabe und E-Mail-Weg bleiben bei Justin (unverändert)");
+  // E-556 Runde 3 (K2-11): Die Übergabe bleibt bei Justin — führt jemand aus dem Team, steht sein voller Name („Herr Schwarzott“ allein
+  // nur, wenn Justin selbst führt). Vorher mit gp: „… an Herrn Schwarzott weiter“ / „Herr Schwarzott schickt …“.
+  gleich(MB.satzUebergabe(false, GP), "Danke, das gebe ich direkt an Justin Schwarzott weiter. Er meldet sich persönlich bei Ihnen.", "K2-11 Übergabe mit gp: „an Justin Schwarzott“");
+  gleich(MB.satzUebergabe(true, GP), "Thank you, I have passed this on to Justin Schwarzott. He will get back to you personally.", "K2-11 Übergabe mit gp, englisch: „to Justin Schwarzott“");
+  gleich(MB.satzAntwortHier(false, GP), "Danke, Justin Schwarzott schickt Ihnen seine Antwort hier.", "K2-11 „Ja, bitte“ mit gp: „Justin Schwarzott schickt …“");
+  gleich(MB.satzAntwortHier(true, GP), "Thank you, Justin Schwarzott will send you his answer here.", "K2-11 „Ja, bitte“ mit gp, englisch");
+  for (const en of [false, true]) for (const gp of [GP, OHNE]) for (const s of [MB.satzUebergabe(en, gp), MB.satzAntwortHier(en, gp)]) {
+    ok(/Justin Schwarzott/.test(s) && !/Herrn? Schwarzott|Mr\.? Schwarzott|Erika/.test(s), `K2-11 mit gp ${JSON.stringify(gp)} (${en ? "en" : "de"}): voller Name, nie „Herr/Mr Schwarzott“, nie die Gesprächsperson (die Übergabe bleibt bei Justin): „${s}“`);
+    const f = alleWaende(s, { gp, land: "DE" });
+    ok(f.length === 0, `K2-11 mit gp ${JSON.stringify(gp)} (${en ? "en" : "de"}): alle Wände grün — die Übergabe an Justin bleibt frei (${f.join(" · ")})`);
+  }
   gleich(MB.mbVorlagePerson(GP), "Erika Beispiel", "{{2}} der neuen Vorlagen: die Gesprächsperson");
   gleich(MB.mbVorlagePerson(OHNE), "unserem Team", "{{2}} ohne Namen: „unserem Team“ („Ihr Erstgespräch mit unserem Team“)");
 
@@ -531,6 +550,24 @@ abschnitt("A10 E-556 (08.12.2026): die Gesprächsperson — feste Sätze, Auftra
     "Justin Schwarzott, der Gründer von FIAON, hat am Donnerstag frei.", "Mr Schwarzott, our founder, will call you tomorrow.",
     "Herr Schwarzott hat am Donnerstag um 10:00 Uhr frei.", "Justin Schwarzott ruft Sie morgen an.",
   ]) ok(w0(t, { gp: GP }).length > 0 && w0(t).length === 0, `T9 trifft weiter (mit gp), ohne gp frei: „${t}“`);
+  // E-556 Runde 3 (T2-3): Seit Runde 2 war die Wand an EINER Stelle lockerer als in Runde 1 — nach dem Namen ein Satzzeichen, dann
+  // „er/he“ (derselbe Mensch, nur als Fürwort). Die acht Sätze aus der Gegenprüfung 2 treffen wieder (fünfte Alternative).
+  for (const t of [
+    "Justin Schwarzott: er ruft Sie morgen an.", "Justin Schwarzott; er führt das Gespräch.", "Herr Schwarzott, er ruft Sie morgen um 10 Uhr an.",
+    "Das übernimmt Justin Schwarzott – er ruft Sie morgen um 10 Uhr an.", "Das übernimmt Justin Schwarzott — er führt Ihr Erstgespräch persönlich.",
+    "Herr Schwarzott, er hat am Donnerstag um 10 Uhr frei.", "Justin Schwarzott, he will call you tomorrow.", "Mr Schwarzott – he has time on Thursday.",
+  ]) ok(w0(t, { gp: GP }).some((f) => /führt nicht Justin/.test(f)) && w0(t).length === 0, `T2-3 trifft wieder (mit gp), ohne gp frei: „${t}“`);
+  // … und die festen Übergabe-Sätze bleiben frei, auch mit dem vollen Namen aus K2-11 (kein Verb aus der Liste bzw. kein Satzzeichen
+  // direkt nach dem Namen): „… an Herrn/Justin Schwarzott weiter, er meldet sich …“, „… to Mr/Justin Schwarzott; he will get in touch …“.
+  {
+    const { satzNichtFrei, satzWunschWeitergegeben } = await import("../shared/fiaon-mara-wa-termin");
+    const frei: string[] = [MB.satzWegMail("max@muster.example"), MB.satzWegMail(null, true)];
+    for (const en of [false, true]) for (const gp of [null, GP, OHNE]) {
+      frei.push(MB.satzUebergabe(en, gp), MB.satzAntwortHier(en, gp), satzWunschWeitergegeben(D, en, gp), satzWunschWeitergegeben(null, en, gp));
+      for (const wunsch of [null, D]) for (const link of [null, L]) frei.push(satzNichtFrei({ wunsch, alternativen: [], link, englisch: en, art: "uebergabe", gp }));
+    }
+    for (const t of frei) ok(!w0(t, { gp: GP }).some((f) => /führt nicht Justin/.test(f)), `T2-3 ohne Fehlalarm — die Übergabe an Justin bleibt frei: „${t.slice(0, 90)}…“`);
+  }
   ok(w0("Wir bereiten Ihre Kontoanträge vor.", { land: "AT" }).length > 0 && w0("Das Honorar beträgt 2.799 €.", { land: "AT" }).length > 0 && w0("Wir begleiten Sie auf dem Weg zur Finanzierung.", { land: null }).length > 0, "Österreich/unbekannt: Konto, Betrag, Finanzierung fliegen");
   ok(w0("Wir gründen Ihre US-Gesellschaft. Ihr weiteres Vorhaben besprechen wir persönlich.", { land: "AT" }).length === 0, "Österreich: POSITIONIERUNG-AT-Satz darf");
   ok(w0("Wir bereiten Ihre Kontoanträge vor.", { land: "DE" }).length === 0 && w0("Wir bereiten Ihre Kontoanträge vor.").length === 0, "Deutschland (und ohne Land, alte Aufrufer): Konto darf");
@@ -551,10 +588,22 @@ abschnitt("A10 E-556 (08.12.2026): die Gesprächsperson — feste Sätze, Auftra
   const q = lies("server/lib/fiaon-mara-business.ts");
   ok(/const \{ gespraechsLageLesen \} = await import\("\.\/fiaon-global-lead-post"\);\s*return mbGp\(await gespraechsLageLesen\(\)\);/.test(q), "Server liest gespraechsLageLesen() — dieselbe Quelle wie Kalender, Terminlink und Willkommens-Mail");
   const antw = q.split("export async function maraBusinessAntwortet(")[1]?.split("\n// ═══")[0] ?? "";
-  ok((antw.match(/await mbGespraechspersonLesen\(\)/g) ?? []).length === 1 && /const land = mbLandAusNummer\(nummer\);/.test(antw), "Antwort: gp EINMAL je Bearbeitung, Land aus der WhatsApp-Nummer");
+  // E-556 Runde 3 (K2-14): das Land zuerst aus SEINER Anfrage (k.land), dann aus der WhatsApp-Nummer — vorher `const land = mbLandAusNummer(nummer);`.
+  ok((antw.match(/await mbGespraechspersonLesen\(\)/g) ?? []).length === 1 && /const land = k\.land \?\? mbLandAusNummer\(nummer\);/.test(antw) && !/const land = mbLandAusNummer\(nummer\);/.test(antw),
+    "Antwort: gp EINMAL je Bearbeitung, Land zuerst aus seiner Anfrage, dann aus der WhatsApp-Nummer (K2-14)");
+  // E-556 Runde 3 (T2-4/K2-13): Auftrag und Wand bekommen die Person des Falls — steht ein Termin, dessen Gastgeber (terminGp);
+  // vorher `gespraechsperson: gp, land` und `businessWand(text, { ersteAntwort, gp, land })` mit der heutigen Einstellung.
   ok((antw.match(/satzTelefon\([^;]*, gp\)/g) ?? []).length === 2 && (antw.match(/satzPasst\([^;]*, gp\)/g) ?? []).length === 3 && /satzGebucht\(b\.text, k\.englisch, gp\)/.test(antw)
-    && /gespraechsperson: gp, land/.test(antw) && /businessWand\(text, \{ ersteAntwort, gp, land \}\)/.test(antw)
-    && /wegSetzen\(nummer, knopf\.weg, "knopf", sqlPool, gp\)/.test(antw) && /wegSetzen\(nummer, obj\.weg, "chat", sqlPool, gp\)/.test(antw), "Antwort: gp an alle festen Sätze, Auftrag, Wand und Weg");
+    && /const gpFall = terminGp\(termin, gp\);/.test(antw) && /gespraechsperson: gpFall, land/.test(antw) && /businessWand\(text, \{ ersteAntwort, gp: gpFall, land \}\)/.test(antw)
+    && !/gespraechsperson: gp, land/.test(antw) && !/businessWand\(text, \{ ersteAntwort, gp, land \}\)/.test(antw)
+    && antw.indexOf("const termin = await kommendesGespraech(k, sqlPool).catch(() => null);\n  const zeiten") < antw.indexOf("const gpFall = terminGp(termin, gp);")
+    && antw.indexOf("const gpFall = terminGp(termin, gp);") < antw.indexOf("const auftrag = businessAuftrag({")
+    && /wegSetzen\(nummer, knopf\.weg, "knopf", sqlPool, gp\)/.test(antw) && /wegSetzen\(nummer, obj\.weg, "chat", sqlPool, gp\)/.test(antw), "Antwort: gp an alle festen Sätze und den Weg; Auftrag und Wand mit der Person des Falls (terminGp, T2-4)");
+  // E-556 Runde 3 (K2-11): die Übergabe-Sätze mit der Person des Falls — kein getippter Satz mit „Herr Schwarzott“ mehr im Server.
+  ok(/satzAntwortHier\(k\.englisch, terminGp\(termin, gp\)\)/.test(antw) && /satzUebergabe\(k\.englisch, gpFall\)/.test(antw) && /text = satzUebergabe\(k\.englisch, gp\);/.test(antw)
+    && (antw.match(/satzWunschWeitergegeben\(zeitText\(e\.slot\.tag, e\.slot\.zeit\), k\.englisch, gp\)/g) ?? []).length === 2 && !/satzWunschWeitergegeben\([^;]*k\.englisch\);/.test(antw)
+    && !/satzUebergabe\(k\.englisch\)/.test(antw) && !/schickt Ihnen seine Antwort hier\."/.test(antw) && !/will send you his answer here\."/.test(antw),
+    "Antwort (K2-11): satzAntwortHier, satzUebergabe und satzWunschWeitergegeben bekommen die Person — kein Übergabe-Satz ohne sie");
   ok(!/satzTelefon\([^;]*k\.englisch\)/.test(antw) && !/satzPasst\([^;]*k\.englisch\)/.test(antw) && !/satzGebucht\([^;]*k\.englisch\)/.test(antw), "Antwort: kein fester Satz zur Person ohne gp");
   const takt = q.split("export async function waGlobalTakt(")[1]?.split("\nlet letzterPuls")[0] ?? "";
   ok((takt.match(/await mbGespraechspersonLesen\(\)/g) ?? []).length === 1, "Takt: gp EINMAL je Lauf");
@@ -612,7 +661,8 @@ abschnitt("A11 E-556 Runde 2 (N4a): englische Fassungen der festen Sätze (K10),
     ok(f.includes(weitererSatz("POSITIONIERUNG-AT", "en")) && f.includes(weitererSatz("HONORAR-AT", "en")) && f.includes(festerSatz("S17", "en")) && !f.includes(weitererSatz("POSITIONIERUNG", "en")),
       `Wissen englisch ${name(land)}: POSITIONIERUNG-AT, HONORAR-AT und S17 englisch`);
   }
-  ok(fakten("ANDERES", null, "en").includes(festerSatz("S12", "en")) && fakten("ANDERES", null, "en").includes(festerSatz("S2", "en")), "Wissen englisch anderes Land: S12 und S2 englisch");
+  // E-556 Runde 3 (K2-5): anderes Land ohne „Konto und Karte: S2“ (vorher: S12 und S2) — das Honorar S12 bleibt.
+  ok(fakten("ANDERES", null, "en").includes(festerSatz("S12", "en")) && !fakten("ANDERES", null, "en").includes(festerSatz("S2", "en")), "Wissen englisch anderes Land: S12 englisch, kein S2 (K2-5)");
   const mEn = (land: any) => MB.mbMuster(land, "en");
   ok(mEn("DE")[0].mara.startsWith(festerSatz("S12", "en")) && mEn("AT")[0].mara.startsWith(weitererSatz("HONORAR-AT", "en")) && mEn(null)[0].mara.startsWith(weitererSatz("HONORAR-AT", "en")), "Muster englisch: Kosten mit S12 bzw. HONORAR-AT englisch");
   ok(mEn("DE")[3].mara.startsWith(festerSatz("S10", "en")) && mEn("DE")[4].mara.startsWith(weitererSatz("LEITSATZ", "en")) && mEn("DE")[4].mara.includes(`${festerSatz("S7", "en")} ${GZ.en.mittel[0]}`)
@@ -658,7 +708,10 @@ abschnitt("A11 E-556 Runde 2 (N4a): englische Fassungen der festen Sätze (K10),
     ok(!f.some((x) => /^Danach prüft/.test(x)) && !/(?:an|uns)\.\s+Danach prüft/.test(f.join(" ")), `K17 ${land} ${s}: „Danach prüft …“ folgt nie mehr auf „… fordern Sie an“ oder die Delaware-Zeile`);
     ok(f.some((x) => x.startsWith("Der Weg zum Angebot — nur mit Kapital unter 1 Mio. US-Dollar: Ihr persönliches Angebot fordern Sie auf fiaon.com im Honorarrechner an.")), `K17 ${land} ${s}: Honorarrechner nur mit Kapital unter 1 Mio. US-Dollar`);
     ok(f.some((x) => x.endsWith("Sie wünschen die Gesellschaft mit aktiver Betreuung, ohne Finanzierung. Senden Sie uns Ihre Anfrage; Ihr Angebot dazu erhalten Sie persönlich.")), `K17 ${land} ${s}: Sonderweg „ohne Kapital“ (Angebot persönlich, nicht aus dem Honorarrechner)`);
-    ok(MB.mbGrenzen(land, s).some((g) => g.includes("Den Honorarrechner nennst du nur „auf fiaon.com“ — und nur, wenn er mit Kapital unter 1 Mio. US-Dollar gründen will")), `K17 ${land} ${s}: Grenze zum Honorarrechner mit der Weiche`);
+    // E-556 Runde 3 (T2-11): die Grenze wie der Team-Leitfaden getrennt — vorher „… nur „auf fiaon.com“ — und nur, wenn er mit Kapital
+    // unter 1 Mio. US-Dollar gründen will“ (widersprach dem Musterdialog „Was kostet das?“, der jedem aus DE/CH den Honorarrechner nennt).
+    ok(MB.mbGrenzen(land, s).some((g) => g.includes("Den Honorarrechner nennst du nur „auf fiaon.com“, nie mit einem Pfad.")
+      && g.includes("Den Weg zum Angebot über den Honorarrechner nennst du nur, wenn er mit Kapital unter 1 Mio. US-Dollar gründen will; sonst gilt der persönliche Weg")), `K17/T2-11 ${land} ${s}: Grenze zum Honorarrechner mit der Weiche`);
   }
   for (const land of ["AT", null, "ANDERES"] as const) for (const s of ["de", "en"] as const) for (const gp of PERSONEN) {
     const t = [...MB.mbFakten(land, gp, s), ...MB.mbMuster(land, s).map((x) => x.mara)].join("\n");
@@ -690,6 +743,115 @@ abschnitt("A11 E-556 Runde 2 (N4a): englische Fassungen der festen Sätze (K10),
     geh(sf);
     ok(funde.length === 0, `${datei}: kein Regex-Literal mit Flag u, s oder y (${funde.join(" · ")})`);
   }
+}
+
+// ═══ A12 E-556 Runde 3 ══════════════════════════════════════════════════════
+abschnitt("A12 E-556 Runde 3 (09.12.2026): anderes Land (K2-5), „priority handling“ (K2-12), Grenze Honorarrechner (T2-11), Land aus der Anfrage (K2-14), Person des Termins (T2-4)");
+{
+  const { sechsSchritte, beleg, FESTE_SAETZE: FS } = await import("../shared/fiaon-global-saetze");
+  const MBS = await import("../server/lib/fiaon-mara-business");
+  const GP = { name: "Erika Beispiel" }, OHNE = { name: null };
+  const PERSONEN = [null, GP, OHNE] as const;
+  const D = "Donnerstag, 12.11., 14:00 Uhr";
+  const PERSOENLICH = "Für Ihren Wohnsitz besprechen wir Ihr Vorhaben persönlich."; // Team-Leitfaden Abschnitt 3 „Die Sonderwege“, anderes Land
+  const KONTO_KARTE = /Kont(?:o|en)|Karte|Umschuldung|Aufstockung|\baccounts?\b|\bcards?\b|refinanc/i;
+
+  // 1. K2-5: anderes Land (außerhalb DE/AT/CH) — EINE Regel wie in den Lead-Mails. Vorher führte das Wissen dort Schritt 3 (Konten),
+  //    5 (Finanzierung), 6 (Umschuldung) und „Konto und Karte: S2 …“, während die eigene Grenze „besprechen wir persönlich“ sagte.
+  for (const s of ["de", "en"] as const) for (const gp of PERSONEN) {
+    const f = MB.mbFakten("ANDERES", gp, s);
+    const text = f.join("\n");
+    const fall = `anderes Land ${s} ${JSON.stringify(gp)}`;
+    gleich(f.find((x) => x.startsWith("Die Schritte:")), `Die Schritte: ${sechsSchritte(s, "AT").schritte.map((x) => x.kurz).join(" · ")}.`, `K2-5 ${fall}: Kurzwörter nur Schritt 1 und 2`);
+    gleich(f.filter((x) => /^Schritt \d/.test(x)).map((x) => x.slice(0, 9)).join(","), "Schritt 1,Schritt 2", `K2-5 ${fall}: ausgeschrieben nur Schritt 1 und 2`);
+    const spaeter = sechsSchritte(s, "DE").schritte.filter((x) => x.nr > 2);
+    ok(spaeter.length === 4 && !spaeter.some((x) => text.includes(x.satz) || text.includes(x.bedingung)), `K2-5 ${fall}: kein Satz aus Schritt 3 bis 6 (Konten, Karten, Finanzierung, Umschuldung)`);
+    ok(!text.includes(festerSatz("S2", s)) && !text.includes(FS.S11[s]) && !text.includes(beleg("keinZugriff", s)) && !f.some((x) => x.startsWith("Konto und Karte: ")),
+      `K2-5 ${fall}: kein S2, kein S11, keine Zeile „Konto und Karte: …“`);
+    ok(f.includes(`Kapital, Finanzierung, Konto und Karte (nur auf seine Frage): ${PERSOENLICH}`), `K2-5 ${fall}: zu Kapital, Finanzierung, Konto und Karte nur der Leitfaden-Satz „… besprechen wir Ihr Vorhaben persönlich.“`);
+    // Außerhalb dieser einen Zeile kein Konto-, Karten- oder Umschuldungswort (die Positionierung nennt „Finanzierung“ nur als das, was FIAON Global ist).
+    const rest = f.filter((x) => !x.startsWith("Kapital, Finanzierung, Konto und Karte (nur auf seine Frage): ")).join("\n");
+    ok(!KONTO_KARTE.test(rest), `K2-5 ${fall}: sonst kein Wort zu Konto, Karte, Umschuldung (${(KONTO_KARTE.exec(rest) ?? [""])[0]})`);
+    ok(text.includes(festerSatz("S12", s)) && text.includes(`Fast-Track auf Wunsch: ${SB[s].fastTrack}`) && text.includes(festerSatz("S10", s)) && !text.includes(festerSatz("S7", s)),
+      `K2-5 ${fall}: das Honorar bleibt (S12, Fast-Track), Steuern S10, kein Geld-zurück-Satz`);
+  }
+  for (const s of ["de", "en"] as const) {
+    const g = MB.mbGrenzen("ANDERES", s);
+    ok(g[0].includes("Kapital, Finanzierung, Konto und Karte besprechen wir persönlich") && g[0].endsWith(`Fragt er danach, nur: „${PERSOENLICH}“`), `K2-5 Grenze anderes Land ${s}: Kapital, Finanzierung, Konto und Karte persönlich, mit dem Leitfaden-Satz`);
+    ok(g.some((x) => x.startsWith("Zu Honorar und Steuern nur die Sätze aus „Was du weißt“")) && !g.some((x) => /Zu Honorar, Konto, Karte und Steuern/.test(x)), `K2-5 Grenze anderes Land ${s}: wörtliche Sätze nur noch zu Honorar und Steuern (Wissen und Grenze passen zusammen)`);
+    const m = MB.mbMuster("ANDERES", s);
+    ok(m[1].mara.startsWith(PERSOENLICH) && m[0].mara.startsWith(festerSatz("S12", s)) && !KONTO_KARTE.test(m.map((x) => x.mara).join(" ")), `K2-5 Muster anderes Land ${s}: Kredit-Frage → „… persönlich“, Kosten → S12, kein Konto- oder Kartenwort`);
+    const auftragA = MB.businessAuftrag({ anrede: "Herr Muster", firma: "Muster GmbH", antworten: [], weg: null, termin: null, freieZeiten: [], link: null,
+      ersteAntwort: false, englisch: s === "en", erzaehlt: [], anweisung: null, gespraechsperson: GP, land: "ANDERES" });
+    ok(/WAS DU WEISST \(wahr; (?:Sätze|die Sätze) zu Honorar und Steuern /.test(auftragA) && !/Honorar, Konto, Karte und Steuern/.test(auftragA), `K2-5 Auftrag anderes Land ${s}: „Sätze zu Honorar und Steuern wörtlich“`);
+  }
+  // Die anderen Länder bleiben, wie sie waren.
+  ok(MB.mbFakten("CH", null).includes("Die Schritte: Gründung · Unterlagen · Finanzierung · Umschuldung.") && MB.mbFakten("AT", null).includes("Die Schritte: Gründung · Unterlagen.")
+    && MB.mbFakten("DE", null).some((x) => x.startsWith("Konto und Karte: ") && x.includes(festerSatz("S2"))) && MB.mbFakten("DE", null).filter((x) => /^Schritt \d/.test(x)).length === 5,
+    "K2-5: Deutschland (sechs Schritte, S2), Schweiz (1, 2, 5, 6) und Österreich (1, 2) unverändert");
+  ok(MB.mbGrenzen("DE").some((x) => x.startsWith("Zu Honorar, Kapital, Konto, Karte, Steuern und Geld zurück nur")) && MB.mbGrenzen("CH").some((x) => x.startsWith("Zu Honorar, Kapital, Steuern und Geld zurück nur"))
+    && MB.mbGrenzen("AT").some((x) => x.startsWith("Zu Honorar und Steuern nur")), "K2-5: die Themenzeile für Deutschland, Schweiz und Österreich unverändert");
+
+  // 2. K2-12: englische Leads — „Fast-Track“ heißt auf den englischen Seiten „priority handling“ (Global-Wortwand 14-60).
+  for (const land of ["DE", "CH", "AT", "ANDERES", null] as const) for (const gp of PERSONEN) {
+    ok(MB.mbFakten(land, gp, "en").includes("Fast-Track heißt auf Englisch „priority handling“.") && !MB.mbFakten(land, gp, "de").some((x) => /priority handling/.test(x)),
+      `K2-12 Wissen ${land ?? "unbekannt"} ${JSON.stringify(gp)}: englisch mit „priority handling“, deutsch ohne`);
+  }
+  for (const land of ["DE", "CH", "AT", "ANDERES", null] as const) {
+    ok(MB.mbGrenzen(land, "en").some((x) => x.includes("nie „Express“ und nie „Fast-Track“ (say „priority handling“)")) && !MB.mbGrenzen(land, "en").some((x) => x.includes("(sag „Fast-Track“)"))
+      && MB.mbGrenzen(land, "de").some((x) => x.includes("nie „Express“ (sag „Fast-Track“)")) && !MB.mbGrenzen(land, "de").some((x) => /priority handling/.test(x)),
+      `K2-12 Grenzen ${land ?? "unbekannt"}: englisch „priority handling“, deutsch weiter „Fast-Track“`);
+  }
+
+  // 3. T2-11: Grenze und Musterdialog widersprechen sich nicht mehr (Team-Leitfaden Abschnitt 2 Schritt 3 gegen Abschnitt 3).
+  for (const land of ["DE", "CH"] as const) for (const s of ["de", "en"] as const) {
+    const g = MB.mbGrenzen(land, s).join("\n");
+    ok(g.includes("Dass er sein Honorar vorab im Honorarrechner auf fiaon.com sieht, darfst du jedem aus Deutschland und der Schweiz sagen.")
+      && !/und nur, wenn er mit Kapital unter 1 Mio\. US-Dollar gründen will/.test(g), `T2-11 ${land} ${s}: das Honorar vorab sehen darf sie jedem aus DE/CH sagen (vorher: „nur mit Kapital unter 1 Mio.“)`);
+    ok(MB.mbMuster(land, s)[0].mara.includes("Ihr Honorar sehen Sie vorab im Honorarrechner auf fiaon.com, bevor Sie sich festlegen."), `T2-11 ${land} ${s}: der Musterdialog „Was kostet das?“ nennt den Honorarrechner — und die Grenze erlaubt es`);
+    ok(!/fiaon\.com\/\w/.test(g.replace(/\/(?:antrag|start|mein-bereich|app|zahlung)\b/g, "")), `T2-11 ${land} ${s}: die Grenze nennt den Honorarrechner ohne Pfad`);
+  }
+
+  // 4. K2-14: das Land zuerst aus SEINER Anfrage (fiaon_anfragen.land über leadLand), dann aus der WhatsApp-Nummer.
+  const landFuer = (a: any, nummer: string) => MBS.anfrageLandFuerMara(a) ?? MB.mbLandAusNummer(nummer);
+  gleich(landFuer({ land: "AT", ip: "203.0.113.7" }, "4915500000123"), "AT", "K2-14: „AT“ in der Anfrage, deutsche Handynummer → Österreich (vorher Deutschland — der Fall aus dem Fund)");
+  gleich(landFuer({ land: "at" }, "4915500000123"), "AT", "K2-14: klein geschrieben zählt genauso");
+  gleich(landFuer({ land: "CH" }, "4915500000123"), "CH", "K2-14: Schweiz laut Anfrage");
+  gleich(landFuer({ land: "US" }, "4915500000123"), "ANDERES", "K2-14: jedes andere Länderkürzel → anderes Land (kein Honorarrechner, kein Konto, keine Karte)");
+  gleich(landFuer({ land: null }, "436641234567"), "AT", "K2-14: ohne Land in der Anfrage entscheidet die Vorwahl (+43)");
+  gleich(landFuer({ land: "" }, "4915500000123"), "DE", "K2-14: leeres Land → Vorwahl (+49)");
+  gleich(landFuer({ land: "Musterland" }, "13055550100"), null, "K2-14: kein Länderkürzel und fremde Vorwahl → unbekannt (so vorsichtig wie Österreich)");
+  gleich(landFuer(null, "13055550100"), null, "K2-14: keine Anfrage, fremde Vorwahl → unbekannt");
+  gleich(landFuer({ land: "DE", ip: "whatsapp" }, "13055550100"), null, "K2-14: eine Anfrage AUS WhatsApp trägt nur das aus der Nummer geratene Land (Vorgabe „DE“) — fremde Vorwahl bleibt unbekannt, nie Deutschland");
+  gleich(landFuer({ land: "DE", ip: "whatsapp" }, "436641234567"), "AT", "K2-14: … und die Vorwahl entscheidet dort weiter");
+  {
+    const q = lies("server/lib/fiaon-mara-business.ts");
+    const bk = q.split("export async function businessKontakt(")[1]?.split("\n}\n")[0] ?? "";
+    ok(/SELECT id, name, firma, email, telefon, text, land, ip FROM fiaon_anfragen WHERE id = \$\{anfrageId\}/.test(bk) && /land: anfrageLandFuerMara\(a\),/.test(bk), "K2-14 Quelltext: businessKontakt liest land und ip der Anfrage und gibt das Land mit");
+    ok(/if \(!a \|\| String\(a\.ip \?\? ""\) === "whatsapp"\) return null;\s*return leadLand\(a\.land\);/.test(q) && /import \{ gespraechspersonFuerText, leadLand \} from "@shared\/fiaon-global-lead-texte";/.test(q),
+      "K2-14 Quelltext: dieselbe Regel wie Lead-Mails und Info-Mail (leadLand); eine Anfrage aus WhatsApp zählt nicht");
+  }
+  const zeileLand = (land: any) => (MB.businessAuftrag({ anrede: null, firma: null, antworten: [], weg: null, termin: null, freieZeiten: [], link: null, ersteAntwort: false, englisch: false,
+    erzaehlt: [], anweisung: null, land }).split("\n").find((z) => z.startsWith("· Wohnsitzland")) ?? "");
+  gleich(zeileLand("AT"), "· Wohnsitzland (laut seiner Anfrage, sonst nach der Vorwahl seiner WhatsApp-Nummer): Österreich", "K2-14 Auftrag: die Zeile nennt beide Quellen — ohne Vorwahl in Klammern (die Nummer kann eine andere tragen)");
+  ok(/: unbekannt — sprich so vorsichtig wie für Österreich$/.test(zeileLand(null)) && /: Deutschland$/.test(zeileLand("DE")) && /: außerhalb von Deutschland, Österreich und der Schweiz$/.test(zeileLand("ANDERES")), "K2-14 Auftrag: Deutschland, anderes Land, unbekannt");
+
+  // 5. T2-4/K2-13: Steht ein Termin, bekommen Auftrag und Wand dessen Gastgeber — nicht die heutige Einstellung.
+  const auftragMit = (gp: any, termin: string | null) => MB.businessAuftrag({ anrede: "Herr Muster", firma: "Muster GmbH", antworten: [], weg: "telefon", termin, freieZeiten: [], link: null,
+    ersteAntwort: false, englisch: false, erzaehlt: [], anweisung: null, gespraechsperson: gp, land: "DE" });
+  const wandMit = (t: string, gp: any) => MB.businessWand(t, { ersteAntwort: false, gp, land: "DE" });
+  // Termin in Justins Kalender, heute führt das Team (der Fall seit der Umstellung am 08.12.).
+  const beiJustin = MBS.terminGp({ wer: null }, GP);
+  gleich(beiJustin, null, "T2-4: Termin in Justins Kalender, heute führt das Team → Person des Falls = Justin");
+  ok(auftragMit(beiJustin, D).includes(`Sein Gespräch mit Herrn Schwarzott steht: ${D}.`) && !/Erika Beispiel/.test(auftragMit(beiJustin, D)), "T2-4: der Auftrag nennt den Termin mit Justin (vorher: „Sein Erstgespräch mit <heutige Person> steht“)");
+  ok(wandMit(`Ihr Gespräch mit Herrn Schwarzott steht: ${D}.`, beiJustin).length === 0 && wandMit(`Ihr Gespräch mit Herrn Schwarzott steht: ${D}.`, GP).length > 0,
+    "T2-4: die Wand lässt den richtigen Satz durch (mit der heutigen Einstellung hielt sie ihn an)");
+  gleich(MB.satzUebergabe(false, beiJustin), MB.satzUebergabe(), "T2-4/K2-11: der Übergabe-Satz folgt derselben Person (Termin bei Justin → wie vorher)");
+  // Termin bei der Gesprächsperson, heute führt Justin (umgekehrt).
+  const beiErika = MBS.terminGp({ wer: GP }, null);
+  ok(auftragMit(beiErika, D).includes(`Sein Erstgespräch mit Erika Beispiel steht: ${D}.`) && !/Gespräch mit Herrn Schwarzott steht/.test(auftragMit(beiErika, D)), "T2-4: Termin bei Erika Beispiel, heute führt Justin → der Auftrag nennt sie");
+  ok(wandMit("Herr Schwarzott ruft Sie am Donnerstag an.", beiErika).length > 0 && wandMit("Herr Schwarzott ruft Sie am Donnerstag an.", null).length === 0, "T2-4: … und die Wand hält „Herr Schwarzott ruft Sie an“ an (mit der heutigen Einstellung ginge es durch)");
+  gleich(JSON.stringify(MBS.terminGp(null, GP)), JSON.stringify(GP), "T2-4: ohne Termin bleibt es die heutige Einstellung");
 }
 
 // ═══ B ═════════════════════════════════════════════════════════════════════

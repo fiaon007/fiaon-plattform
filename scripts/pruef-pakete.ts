@@ -31,6 +31,12 @@
 // Antrag“ (K20), die Fassung (K6), die Zeile für die KI-Vorbereitung (T4/K21), der Honorarrechner ohne Vertragsmotor (T10), der
 // Copilot statt globalPreisZeile (4g, T6/K11) und Abschnitt 7 auf das neue globalWissen() von Teil N1b.
 //
+// E-556 Runde 3 (09.12.2026, Teil A): EIN Kaltakquise-Einstieg ohne „Unternehmensberatung“ (K2-2 — die Ausnahme für „beratung“ in der
+// Worthygiene ist wieder weg), Österreich nur als Anweisung „keine Kaltakquise“ (K2-1: Leitfaden, KI-Zeile, infoMailAtKalt), die
+// Info-Mail an ein anderes Land ohne Konto, Karte und Finanzierungs-Schritt (K2-5), der Weg zum Angebot nur mit Kapital (K2-8,
+// leadAngebotImHonorarrechner), die Zeile unter dem Knopf (K2-16, infoMailHinweis), das Land wie die Lead-Lage (landWieLeadLage),
+// die Länderregel in der Copilot-Zeile (K2-17) und im Wissen „Wer zuständig ist“ geteilt (K2-3) samt Vertragssatz (K2-10).
+//
 //   npx tsx scripts/pruef-pakete.ts        (Exit 1 bei ROT)
 // ═══════════════════════════════════════════════════════════════════════════
 import { existsSync, readFileSync, readdirSync, mkdtempSync, writeFileSync, rmSync } from "node:fs";
@@ -55,6 +61,9 @@ import {
   globalLeitfaden, globalInfoMail, globalVorbereitungSystem, GLOBAL_ANGEBOT_OEFFNEN, GLOBAL_FRAGEN_URL,
   honorarrechnerUrl, infoMailGespraechMit, infoMailLand, infoMailFassung, INFO_MAIL_FASSUNG_WORT, vorbereitungKarteZeile,
   globalCopilotZeile, type InfoMailArt,
+  // E-556 Runde 3: keine Kaltakquise-Mail nach Österreich (K2-1), die Zeile unter dem Knopf (K2-16), der Weg zum Angebot nur mit
+  // Kapital (K2-8), das Land einer Anfrage wie die Lead-Lage (T2-8).
+  infoMailAtKalt, infoMailHinweis, INFO_MAIL_AT_KALT, INFO_MAIL_AT_KALT_KURZ, leadAngebotImHonorarrechner, landWieLeadLage,
 } from "../shared/fiaon-global-vertrieb";
 import { wandPruefen } from "../shared/fiaon-wortverbote";
 // E-556: Bank-Vorbehalt, Global-Regeln und die Telefonregeln für jeden Kundensatz (vorher: ohneBankVorbehalt für die alte Info-Mail).
@@ -367,12 +376,10 @@ for (const { block, text } of kundensaetze) {
   // Mitarbeiter SAGT (bei Einwänden die Antwort) — die Frage des Kunden („Bekomme ich ein US-Konto …?“) ist nicht unser Satz.
   const marke = text.match(/\[(DE\/CH|AT|CH|nur DE|bestehende US-LLC|anderes Land)[^\]]*\]/)?.[1] ?? null;
   regel("Leitfaden-Kundensätze: Telefonregeln (telefonRegeln) ohne Fund", telefonRegeln(sprech).length === 0, `${fall} → ${telefonRegeln(sprech).map((p) => `${p.schwere}:${p.regel}`).join(", ")}`);
-  // E-556 Runde 2 (Fund K5): Der Kaltakquise-Einstieg [DE/CH] ist POSITIONIERUNG wörtlich — mit „Unternehmensberatung“, der
-  // Selbstbezeichnung, die E-439 erlaubt (nicht für Österreich). Die Worthygiene (Wortliste der Privat-Agenda) findet darin
-  // „beratung“; nur diese eine Zusammensetzung ist ausgenommen und nur in Sätzen für Deutschland und die Schweiz. Ein
-  // „Beratung“ für sich bleibt ein Fund — überall, auch dort.
-  const sprechHygiene = marke === "DE/CH" || marke === "nur DE" || marke === "CH" ? sprech.replace(/\bUnternehmensberatung\b/g, "Unternehmen") : sprech;
-  regel("Leitfaden-Kundensätze: Worthygiene ohne Fund (DE/CH: „Unternehmensberatung“ nach E-439 erlaubt)", worthygiene(sprechHygiene).length === 0, `${fall} → ${worthygiene(sprechHygiene).join(", ")}`);
+  // E-556 Runde 3 (Fund K2-2), vorher → nachher: Runde 2 nahm hier „Unternehmensberatung“ aus der Worthygiene aus (der Kaltakquise-
+  // Einstieg [DE/CH] war POSITIONIERUNG wörtlich). Der Einstieg kommt jetzt ohne das Wort aus — die Ausnahme ist wieder weg, jeder
+  // gesprochene Satz besteht die Worthygiene wie im Leitfaden-Prüfer des Teams (werkzeuge/leitfaden/leitfaden.mts).
+  regel("Leitfaden-Kundensätze: Worthygiene ohne Fund — ohne Ausnahme (K2-2)", worthygiene(sprech).length === 0, `${fall} → ${worthygiene(sprech).join(", ")}`);
   const fuerAlle = marke === null && block !== "Angebot und Abschluss";
   if (marke === "AT" || fuerAlle || marke === "bestehende US-LLC" || marke === "anderes Land") regel("Leitfaden: Sätze für Österreich ohne Finanzierung, Konto, Karte, Kapital, Betrag, „Unternehmensberatung“", !AT_WAND.test(sprech), fall);
   if (marke === "CH") regel("Leitfaden: Sätze für die Schweiz ohne Konto- und Kartenwort", !/\bkont(?:o|en)\w*|karte/i.test(sprech), fall);
@@ -411,13 +418,23 @@ sammelAus(kundensaetze.length + anweisungen.length);
     const b2 = leitfaden.find((b) => b.t === "Erstanruf: Begrüßung und Bestätigung")!.s;
     const stelle = (re: RegExp): number => b2.findIndex((s) => re.test(s.text));
     const leadHinweis = stelle(/^Hat er sich selbst gemeldet/), leadSatz = stelle(/^„Sie hatten sich \[gestern Abend\] bei uns gemeldet/);
-    const kalt = stelle(/^Kaltakquise — er hat sich NICHT gemeldet: nie „Sie hatten sich gemeldet“/);
-    const kaltDe = b2.findIndex((s) => s.kunde && s.text === `[DE/CH] „${weitererSatz("POSITIONIERUNG")} Passt es gerade für drei Minuten?“`);
-    const kaltAt = b2.findIndex((s) => s.kunde && s.text === `[AT] „${weitererSatz("POSITIONIERUNG-AT")} Passt es gerade für drei Minuten?“`);
+    // E-556 Runde 3 (Funde K2-1 und K2-2), vorher → nachher: Vorher „[DE/CH] POSITIONIERUNG …“ und „[AT] POSITIONIERUNG-AT …“ als zwei
+    // Einstiege, „Land noch unklar: die Fassung für Österreich“. Nachher EIN Einstieg (der erste Satz von POSITIONIERUNG-AT und die
+    // Frage) ohne Marke, Österreich als Anweisung „keine Kaltakquise“, Land unklar → zuerst nach dem Wohnsitz fragen.
+    const kalt = stelle(/^Kaltakquise \(nur Deutschland und Schweiz\) — er hat sich NICHT gemeldet: nie „Sie hatten sich gemeldet“/);
+    const ERSTER_SATZ_AT = weitererSatz("POSITIONIERUNG-AT").split(/(?<=\.)\s+/)[0];
+    const KALT_EINSTIEG = `„${ERSTER_SATZ_AT} Passt es gerade für drei Minuten?“`;
+    const kaltSatz = b2.findIndex((s) => s.kunde && s.text === KALT_EINSTIEG);
+    const kaltAt = b2.findIndex((s) => !s.kunde && s.text === "Österreich: keine Kaltakquise — eine Firma aus Österreich rufst du nur an, wenn sie sich selbst gemeldet hat (Business-Lead).");
+    const landUnklar = b2.findIndex((s) => !s.kunde && s.text === "Land noch unklar: zuerst nach dem Wohnsitz fragen.");
     ok("Leitfaden (K5): „Sie hatten sich gemeldet“ nur beim Lead — die Anweisung steht direkt davor", leadHinweis >= 0 && !b2[leadHinweis].kunde && leadSatz === leadHinweis + 1);
-    ok("Leitfaden (K5): Kaltakquise — Anweisung (nie „Sie hatten sich gemeldet“), dann [DE/CH] POSITIONIERUNG und [AT] POSITIONIERUNG-AT mit „Passt es gerade für drei Minuten?“",
-      kalt > leadSatz && !b2[kalt].kunde && kaltDe === kalt + 1 && kaltAt === kalt + 2);
-    ok("Leitfaden (K5): Land unklar → die Fassung für Österreich", b2.some((s) => !s.kunde && /^Land noch unklar: die Fassung für Österreich/.test(s.text)));
+    ok("Leitfaden (K2-2): Kaltakquise — Anweisung (nur Deutschland und Schweiz, nie „Sie hatten sich gemeldet“), dann EIN Einstieg: der erste Satz von POSITIONIERUNG-AT und „Passt es gerade für drei Minuten?“",
+      kalt > leadSatz && !b2[kalt].kunde && kaltSatz === kalt + 1 && ERSTER_SATZ_AT === "FIAON Global gründet Ihre US-Gesellschaft, holt jede Unterlage ein und übernimmt im ersten Jahr Fristen und Meldungen.", KALT_EINSTIEG);
+    ok("Leitfaden (K2-2): der Einstieg nur aus festen Sätzen — ohne „Unternehmensberatung“, ohne Finanzierung, ohne Länder-Marke; POSITIONIERUNG steht nicht mehr in der Klappe",
+      !/beratung|finanzierung|\[/i.test(KALT_EINSTIEG) && !kundensaetze.some((x) => x.text.includes(weitererSatz("POSITIONIERUNG"))) && kundensaetze.filter((x) => x.text.includes("Passt es gerade für drei Minuten?")).length === 2);
+    ok("Leitfaden (K2-1): Österreich — kein Einstieg für die Kaltakquise mehr, nur die Anweisung „keine Kaltakquise … nur, wenn sie sich selbst gemeldet hat“ (direkt nach dem Einstieg)",
+      kaltAt === kalt + 2 && !kundensaetze.some((x) => /^\[AT\][^\n]*Passt es gerade/.test(x.text)));
+    ok("Leitfaden (K2-2): Land unklar → zuerst nach dem Wohnsitz fragen (nicht mehr „die Fassung für Österreich“)", landUnklar === kalt + 3 && !b2.some((s) => /die Fassung für Österreich/.test(s.text)));
     ok("Leitfaden (K5): „Sie hatten sich … gemeldet“ steht genau einmal (nur der Lead-Satz)", kundensaetze.filter((x) => /hatten sich [^“]*gemeldet/.test(x.text)).length === 1);
   }
   ok("Leitfaden: Nutzen und Termin für DE/CH und Österreich — mit der Gesprächsperson, zwei Zeiten", /\[DE\/CH\] „Im Erstgespräch zeigt Ihnen \[Gesprächsperson\] aus dem Büro von Justin Schwarzott in dreißig Minuten den Weg zu Ihrer US-Gesellschaft und was er kostet\. Am \[Tag\] um \[Uhrzeit\] Uhr oder am \[Tag\] um \[Uhrzeit\] Uhr ist ein Termin frei\./.test(kundenText)
@@ -529,7 +546,8 @@ gleich("infoMailLand: Vorwahl zuerst (DE, AT, CH, sonst ANDERES), dann .de/.at/.
       : art === "nicht_erreicht" ? t.includes("ich habe heute versucht, Sie zu erreichen") && !t.includes("danke für das Gespräch") : !t.includes("danke für das Gespräch") && !t.includes("versucht"), fall);
     regel("Info-Mail: Positionierung — Österreich und unbekannt POSITIONIERUNG-AT, sonst POSITIONIERUNG", t.includes(weitererSatz(vorsichtig ? "POSITIONIERUNG-AT" : "POSITIONIERUNG")) && !t.includes(weitererSatz(vorsichtig ? "POSITIONIERUNG" : "POSITIONIERUNG-AT")), fall);
     regel("Info-Mail: Österreich und unbekannt ohne Finanzierung, Konto, Karte, Kapital, Kredit, Betrag, „Unternehmensberatung“", !vorsichtig || !AT_WAND.test(t), `${fall} → ${t.match(AT_WAND)?.[0]}`);
-    regel("Info-Mail: Schweiz ohne Konto- und Kartenwort", land !== "CH" || !/\bkont(?:o|en)\w*|karte/i.test(t), `${fall} → ${t.match(/\bkont(?:o|en)\w*|karte/i)?.[0]}`);
+    // E-556 Runde 3 (Fund K2-5): ein anderes Land wie die Schweiz — kein Konto- und kein Kartenwort (vorher nur die Schweiz).
+    regel("Info-Mail: Schweiz und ein anderes Land ohne Konto- und Kartenwort (K2-5)", (land !== "CH" && land !== "ANDERES") || !/\bkont(?:o|en)\w*|karte/i.test(t), `${fall} → ${t.match(/\bkont(?:o|en)\w*|karte/i)?.[0]}`);
     regel("Info-Mail: Honorarrechner nur für Deutschland und die Schweiz", t.includes(honorarrechnerUrl()) === dach, fall);
     regel("Info-Mail: kein Satz steht zweimal", (() => { const s = t.split(/(?<=[.!?:])\s+/).map((x) => x.trim()).filter((x) => x.length > 25); return new Set(s).size === s.length; })(), fall);
     if (lead) {
@@ -547,9 +565,15 @@ gleich("infoMailLand: Vorwahl zuerst (DE, AT, CH, sonst ANDERES), dann .de/.at/.
       const vier = vierSchritte("de", vorsichtig ? "AT" : land!);
       // E-556 Runde 2 (Fund K16a), vorher → nachher: Österreich/unbekannt bekamen „So arbeiten wir:“ mit nur „1.“ (doppelt zu
       // POSITIONIERUNG-AT) — nachher ohne die Liste.
-      regel("Info-Mail (Kaltakquise): „So arbeiten wir“ = vierSchritte für dieses Land, nummeriert — Österreich/unbekannt ohne die Liste (K16)", vorsichtig
+      // E-556 Runde 3 (Fund K2-5), vorher → nachher: Ein anderes Land bekam alle vier Schritte („2. Konten — Karten …“, „3. Finanzierung
+      // …“) → nur Platz 1 (ein Satz, keine Liste mit nur „1.“) und danach der Leitfaden-Satz „Für Ihren Wohnsitz …“.
+      const platz1 = vier.schritte.find((x) => x.nr === 1)!;
+      regel("Info-Mail (Kaltakquise): „So arbeiten wir“ = vierSchritte für dieses Land, nummeriert — Österreich/unbekannt ohne die Liste (K16), ein anderes Land nur Platz 1 und „Für Ihren Wohnsitz besprechen wir Ihr Vorhaben persönlich.“ (K2-5)", vorsichtig
         ? !t.includes("So arbeiten wir") && !/^1\. /m.test(t)
-        : t.includes(`So arbeiten wir:\n${vier.schritte.map((x, i) => `${i + 1}. ${x.titel}: ${x.text}`).join("\n")}`), fall);
+        : land === "ANDERES"
+          ? t.includes(`So arbeiten wir:\n${platz1.titel}: ${platz1.text}\nFür Ihren Wohnsitz besprechen wir Ihr Vorhaben persönlich.\n\n`) && !/^\d\. /m.test(t)
+            && vier.schritte.filter((x) => x.nr !== 1).every((x) => !t.includes(`${x.titel}: `) && !t.includes(x.text))
+          : t.includes(`So arbeiten wir:\n${vier.schritte.map((x, i) => `${i + 1}. ${x.titel}: ${x.text}`).join("\n")}`) && !t.includes("Für Ihren Wohnsitz"), fall);
       regel("Info-Mail (Kaltakquise): Honorar — DE/CH/ANDERES S12 mit Zahlungssatz, Österreich/unbekannt HONORAR-AT ohne Betrag", vorsichtig
         ? t.includes(weitererSatz("HONORAR-AT")) && !/€/.test(t)
         : t.includes(`${satz("S12")} Sie zahlen per Rechnung und Überweisung an die ${FIAON_FIRMA.name}.`), fall);
@@ -561,12 +585,17 @@ gleich("infoMailLand: Vorwahl zuerst (DE, AT, CH, sonst ANDERES), dann .de/.at/.
         t.includes(`Was Sie wissen sollten:\n- ${beleg("eigentum")}`) && (land === "ANDERES" ? t.includes(satz("S10")) && !t.includes(GLOBAL_PFLICHTHINWEIS.de[0]) : t.includes(GLOBAL_PFLICHTHINWEIS.de[0]))
         && t.includes(GLOBAL_PFLICHTHINWEIS.de[1]) && !t.includes(GLOBAL_PFLICHTHINWEIS.de[2]), fall);
       regel("Info-Mail (Kaltakquise): Kredit-Satz (Satz 2 von S8) außer Österreich/unbekannt", t.includes(KREDIT_SATZ) === !vorsichtig && !t.includes(FESTE_SAETZE.S8.de), fall);
-      // Deutschland laut Bauplan; ANDERES ebenso, weil die vier Schritte dort Konten und Kreditkarten nennen (LAENDER_REGELN: S2).
-      regel("Info-Mail (Kaltakquise): Deutschland und ANDERES mit S2 und S11, Schweiz mit KONTO-CH (einmal), Österreich/unbekannt ohne", land === "DE" || land === "ANDERES" ? t.includes(satz("S2")) && t.includes(satz("S11"))
-        : land === "CH" ? t.split(weitererSatz("KONTO-CH")).length === 2 && !t.includes(satz("S2")) && !t.includes(satz("S11")) : !t.includes(satz("S2")) && !t.includes(satz("S11")), fall);
+      // E-556 Runde 3 (Fund K2-5), vorher → nachher: „Deutschland und ANDERES mit S2 und S11“ (die vier Schritte nannten dort Konten und
+      // Kreditkarten) → S2 und S11 nur Deutschland; ein anderes Land wie die Schweiz mit KONTO-CH (einmal).
+      regel("Info-Mail (Kaltakquise): nur Deutschland mit S2 und S11; Schweiz und ein anderes Land mit KONTO-CH (einmal), Österreich/unbekannt ohne (K2-5)", land === "DE" ? t.includes(satz("S2")) && t.includes(satz("S11"))
+        : land === "CH" || land === "ANDERES" ? t.split(weitererSatz("KONTO-CH")).length === 2 && !t.includes(satz("S2")) && !t.includes(satz("S11"))
+          : !t.includes(satz("S2")) && !t.includes(satz("S11")) && !t.includes(weitererSatz("KONTO-CH")), fall);
     }
     const zeilen = t.split("\n").map((z) => z.replace(/^- /, "").replace(/^\d+\. /, "").trim()).filter(Boolean);
     for (const z of zeilen) wandZeilen[land === "CH" ? "schweiz" : vorsichtig ? "oesterreich" : "unterseite"].add(z);
+    // E-556 Runde 3 (Fund K2-5): ein anderes Land spricht zu Konto und Karte wie die Schweiz — seine Zeilen bestehen darum auch die
+    // Fläche „schweiz“ der Global-Wortwand (dort sind Konto und Karte ORT-Treffer).
+    if (land === "ANDERES") for (const z of zeilen) wandZeilen.schweiz.add(z);
   }
   sammelAus(n);
   ok("Info-Mail: alter Aufruf ohne Land und ohne Art → „erreicht“, vorsichtige Fassung, neutrale Anrede", (() => {
@@ -585,6 +614,68 @@ gleich("infoMailLand: Vorwahl zuerst (DE, AT, CH, sonst ANDERES), dann .de/.at/.
   ok("INFO_MAIL_FASSUNG_WORT: ein Wort je Fassung, „vorsichtig: Land unklar, ohne Beträge“, ohne verbotenes Wort",
     JSON.stringify(Object.keys(INFO_MAIL_FASSUNG_WORT).sort()) === JSON.stringify(["ANDERES", "AT", "CH", "DE", "vorsichtig"]) && INFO_MAIL_FASSUNG_WORT.vorsichtig === "vorsichtig: Land unklar, ohne Beträge"
     && Object.values(INFO_MAIL_FASSUNG_WORT).every((w) => e556Funde(w).length === 0 && wandPruefen(w).length === 0));
+
+  // ── E-556 Runde 3 (09.12.2026) ────────────────────────────────────────────
+  // K2-1: keine Kaltakquise-Mail nach Österreich — EINE Regel für die Route (409) und das Cockpit (Knopf aus).
+  const gesperrt: string[] = [];
+  for (const land of LAENDER) for (const lead of [false, true]) for (const erreicht of [false, true]) if (infoMailAtKalt({ land, lead, erreicht })) gesperrt.push(`${land ?? "unbekannt"}·${lead ? "Lead" : "kalt"}·${erreicht ? "erreicht" : "nicht erreicht"}`);
+  gleich("infoMailAtKalt (K2-1): gesperrt ist NUR Österreich ohne Lead und ohne erreichtes Gespräch (einer von 20 Fällen)", gesperrt, ["AT·kalt·nicht erreicht"]);
+  ok("INFO_MAIL_AT_KALT (K2-1): der Satz der Route und seine Kurzform unter dem Knopf, wie im Plan — ohne verbotenes Wort",
+    INFO_MAIL_AT_KALT === "Nach Österreich geht keine Kaltakquise-Mail — nur nach einem Gespräch oder an einen Lead, der sich selbst gemeldet hat."
+    && INFO_MAIL_AT_KALT_KURZ === "Nach Österreich geht keine Kaltakquise-Mail." && [INFO_MAIL_AT_KALT, INFO_MAIL_AT_KALT_KURZ].every((w) => e556Funde(w).length === 0 && wandPruefen(w).length === 0));
+  // K2-16: die Zeile unter dem Knopf „Info-Mail senden“ — die Fassung dieser Karte, bevor die Mail draußen ist.
+  gleich("infoMailHinweis (K2-16): je Fassung eine Zeile; unklar mit „Land unklar — erst nach dem Wohnsitz fragen.“; Österreich kalt: Knopf aus",
+    [infoMailHinweis({ land: "DE", lead: false, erreicht: false }), infoMailHinweis({ land: "CH", lead: true, erreicht: false }), infoMailHinweis({ land: "AT", lead: true, erreicht: false }),
+      infoMailHinweis({ land: "AT", lead: false, erreicht: true }), infoMailHinweis({ land: "AT", lead: false, erreicht: false }), infoMailHinweis({ land: "ANDERES", lead: false, erreicht: false }),
+      infoMailHinweis({ land: null, lead: false, erreicht: false })],
+    [{ text: "Für diese Karte gilt die Fassung Deutschland.", gesperrt: false }, { text: "Für diese Karte gilt die Fassung Schweiz (ohne Konto- und Kartensatz).", gesperrt: false },
+      { text: "Für diese Karte gilt die Fassung Österreich (ohne Beträge, ohne Honorarrechner).", gesperrt: false }, { text: "Für diese Karte gilt die Fassung Österreich (ohne Beträge, ohne Honorarrechner).", gesperrt: false },
+      { text: "Nach Österreich geht keine Kaltakquise-Mail.", gesperrt: true }, { text: "Für diese Karte gilt die Fassung anderes Land (persönlicher Weg: ohne Konto- und Kartensatz, ohne Honorarrechner).", gesperrt: false },
+      { text: "Für diese Karte gilt die vorsichtige Fassung ohne Beträge. Land unklar — erst nach dem Wohnsitz fragen.", gesperrt: false }]);
+  ok("infoMailHinweis (K2-16): jede Zeile nennt für nicht gesperrte Karten das Wort der Fassung aus INFO_MAIL_FASSUNG_WORT (unklar: „vorsichtig“ und „ohne Beträge“), ohne verbotenes Wort",
+    (["DE", "CH", "AT", "ANDERES"] as const).every((land) => infoMailHinweis({ land, lead: true, erreicht: true }).text === `Für diese Karte gilt die ${INFO_MAIL_FASSUNG_WORT[land]}.`)
+    && /vorsichtige Fassung ohne Beträge/.test(infoMailHinweis({ land: null, lead: true, erreicht: true }).text)
+    && LAENDER.every((land) => e556Funde(infoMailHinweis({ land, lead: false, erreicht: false }).text).length === 0));
+  // K2-8: der Weg zum Angebot im Honorarrechner nur, wenn seine Antworten Kapital zeigen — und weder ein Rahmen ab 1 Mio. US-$ noch
+  // eine bestehende US-Gesellschaft dagegen spricht. Erfundene Antworten (Codes wie im Meta-Formular, Texte wie im Formular).
+  {
+    const AW = (code: string | null, antwort: string, frage = "Frage?"): { schluessel: string | null; frage: string; antwort: string; code: string | null } =>
+      ({ schluessel: code ? code.replace(/_\d+$/, "") : null, frage, antwort, code });
+    const KAPITAL = AW("vorhaben_1", "Der Weg zum Kapital"), BEIDES = AW("vorhaben_3", "Beides"), NUR_US = AW("vorhaben_2", "Ein Geschäft in den USA aufbauen");
+    const R = (n: number, text: string) => AW(`kapitalrahmen_ziel_${n}`, text, "Welchen Kapitalrahmen planen Sie als Ziel?");
+    const FAELLE: [string, ReturnType<typeof AW>[] | null, boolean][] = [
+      ["keine Antworten (Website-Anfrage)", [], false], ["null", null, false],
+      ["Vorhaben 2 (nur Geschäft in den USA), ohne Rahmen", [NUR_US, AW("wann_starten_1", "So bald wie möglich")], false],
+      ["Vorhaben 4 (noch offen)", [AW("vorhaben_4", "Noch offen")], false],
+      ["US-Formular (Wofür, Gründung, Rolle)", [AW("wofuer_1", "Kunden oder Partner in den USA"), AW("wann_gruenden_1", "So bald wie möglich"), AW("rolle_1", "Inhaber")], false],
+      ["Vorhaben 1, Rahmen noch offen", [KAPITAL, R(4, "Noch offen")], true],
+      ["Vorhaben 3, Rahmen 100.000 – 250.000 $", [BEIDES, R(2, "100.000 $ – 250.000 $")], true],
+      ["Vorhaben 2, aber Rahmen 250.000 – 1.000.000 $ gewählt", [NUR_US, R(3, "250.000 $ – 1.000.000 $")], true],
+      ["Rahmen ohne Formular-Definition (Antwort = Code)", [KAPITAL, R(3, "kapitalrahmen_ziel_3")], true],
+      ["Rahmen „über 1.000.000 $“", [KAPITAL, R(5, "über 1.000.000 $")], false],
+      ["Rahmen „ab 1 Mio. US-$“", [BEIDES, R(5, "ab 1 Mio. US-$")], false],
+      ["Rahmen „1 Mio. $ und mehr“", [KAPITAL, R(5, "1 Mio. $ und mehr")], false],
+      ["Rahmen „1,5 Mio. $“", [KAPITAL, R(5, "1,5 Mio. $")], false],
+      ["Rahmen englisch „$1m+“", [KAPITAL, R(5, "$1m+")], false],
+      ["Rahmen-Frage ohne Code („Kapitalrahmen“ im Fragetext), 2.000.000 $", [KAPITAL, AW(null, "2.000.000 $", "Welchen Kapitalrahmen planen Sie?")], false],
+      ["bestehende US-Gesellschaft als Antwort", [BEIDES, AW(null, "Ich habe bereits eine US-Gesellschaft", "Ihre Lage?")], false],
+      ["bestehende LLC: Ja auf die Frage danach", [KAPITAL, AW(null, "Ja", "Haben Sie bereits eine US-Gesellschaft?")], false],
+      ["bestehende LLC: Nein auf die Frage danach", [KAPITAL, AW(null, "Nein", "Haben Sie bereits eine US-Gesellschaft?")], true],
+      ["Tochter für das bestehende Unternehmen (keine US-Gesellschaft)", [KAPITAL, AW("wofuer_2", "Tochtergesellschaft für mein bestehendes Unternehmen")], true],
+    ];
+    for (const [name, antworten, soll] of FAELLE) regel("leadAngebotImHonorarrechner (K2-8): nur mit Kapital, nicht ab 1 Mio. US-$, nicht mit bestehender US-Gesellschaft", leadAngebotImHonorarrechner(antworten) === soll, `${name} → ${leadAngebotImHonorarrechner(antworten)}, soll ${soll}`);
+    sammelAus(FAELLE.length);
+  }
+  // T2-8/K2-16: das Land einer Anfrage genau wie die Lead-Lage — Spalte (zwei Buchstaben) → Vorwahl → Mail-Endung, über leadLand.
+  gleich("landWieLeadLage: Spalte zuerst, dann die Vorwahl, dann .at/.ch/.de — eine unbekannte Auslandsvorwahl entscheidet nichts (dann die Mail-Endung), nichts erkennbar = null",
+    [landWieLeadLage({ land: "AT", telefon: "+49 151 00000000", email: "x@beispiel.de" }), landWieLeadLage({ land: " de " }), landWieLeadLage({ land: "LI" }),
+      landWieLeadLage({ land: "Österreich", telefon: "+43 664 0000000" }), landWieLeadLage({ telefon: "+41 44 000 00 00", email: "x@beispiel.de" }),
+      landWieLeadLage({ telefon: "+1 305 000 0000", email: "x@beispiel.at" }), landWieLeadLage({ telefon: "+82 10 0000 0000", email: "x@beispiel.at" }),
+      landWieLeadLage({ telefon: "0151 0000000", email: "x@beispiel.ch" }), landWieLeadLage({ telefon: "0151 0000000", email: "x@beispiel.com" }), landWieLeadLage({}), landWieLeadLage(null)],
+    ["AT", "DE", "ANDERES", "AT", "CH", "ANDERES", "AT", "CH", null, null, null]);
+  ok("landWieLeadLage gegen infoMailLand: nur die unbekannte Auslandsvorwahl unterscheidet sie (Lead-Lage: Mail-Endung · Karte ohne Anfrage: „ANDERES“)",
+    infoMailLand("+82 10 0000 0000", "x@beispiel.at") === "ANDERES" && landWieLeadLage({ telefon: "+82 10 0000 0000", email: "x@beispiel.at" }) === "AT"
+    && (["+49 151 00000000", "0043 664 0000000", "+41 44 000 00 00", "+44 20 0000 0000", "0151 0000000", ""] as const).every((tel) => (["x@beispiel.de", "x@beispiel.co.at", "x@beispiel.com", ""] as const).every((mail) => infoMailLand(tel, mail) === landWieLeadLage({ telefon: tel, email: mail }))));
 }
 
 // ── 4e. Die Global-Wortwand über alle Kundensätze und Info-Mail-Zeilen (scripts/pruef-global-leitfaden.ts --text) ──
@@ -645,6 +736,15 @@ for (const flaeche of ["unterseite", "schweiz", "oesterreich"] as Flaeche[]) {
       "· Kontakt: Kaltakquise (hat sich NICHT bei uns gemeldet) · Land laut Anfrage/Vorwahl/Mail-Endung: ein anderes Land (außerhalb von Deutschland, Österreich und der Schweiz)"]);
   ok("KI-Vorbereitung (T4/K21): die Anweisung liest genau diese Wörter („Kontakt“, „Land laut Anfrage/Vorwahl/Mail-Endung“, „unbekannt“ wie Österreich)",
     /unter „Kontakt“/.test(system) && system.includes("LÄNDER (das Land steht in der Nachricht unter „Land laut Anfrage/Vorwahl/Mail-Endung“") && /Land unbekannt: so vorsichtig wie Österreich/.test(system));
+  // E-556 Runde 3 (Fund K2-1): Österreich OHNE Anfrage — derselbe Hinweis wie in der Leitfaden-Klappe, in der Zeile der Route und in
+  // der Anweisung (wortgleich); mit Anfrage (Lead) und für jedes andere Land bleibt die Zeile wie in Runde 2 (oben Zeichen für Zeichen).
+  const AT_KALT = "Österreich: keine Kaltakquise — eine Firma aus Österreich rufen wir nur an, wenn sie sich selbst gemeldet hat (Business-Lead).";
+  gleich("KI-Vorbereitung (K2-1): die Zeile für Österreich ohne Anfrage trägt den Hinweis „keine Kaltakquise“",
+    vorbereitungKarteZeile({ lead: false, land: "AT" }), `· Kontakt: Kaltakquise (hat sich NICHT bei uns gemeldet) · Land laut Anfrage/Vorwahl/Mail-Endung: Österreich · ${AT_KALT}`);
+  ok("KI-Vorbereitung (K2-1): der Hinweis steht NUR dort — nicht beim Lead aus Österreich, nicht bei Kaltakquise in ein anderes oder unbekanntes Land",
+    (["DE", "CH", "AT", "ANDERES", null] as const).every((land) => [true, false].every((lead) => vorbereitungKarteZeile({ lead, land }).includes("keine Kaltakquise") === (!lead && land === "AT"))));
+  ok("KI-Vorbereitung (K2-1): die Anweisung nennt denselben Hinweis und verlangt ihn statt eines Einstiegs fürs Telefon",
+    system.includes(`\nÖSTERREICH OHNE ANFRAGE (Kontakt: Kaltakquise und Land: Österreich): ${AT_KALT} Dann gibt es keinen Anruf: Schreib in „einstieg“ nur diesen Hinweis (keinen Satz für das Telefon) und in „weg“ nur „noch offen, weil keine Kaltakquise nach Österreich“.\n`));
 }
 
 // ── 4g. Der Copilot: das EINE Produkt statt globalPreisZeile (E-556 Runde 2, Funde T6/K11) ──
@@ -675,6 +775,11 @@ for (const flaeche of ["unterseite", "schweiz", "oesterreich"] as Flaeche[]) {
     e556Funde(ohneZitat).length === 0 && !radarBankVorbehalt(ohneZitat) && !/Mandat|€|EINMALIG|Global (?:Struktur|Banking|Kapital|VIP)/i.test(ohneZitat), `${e556Funde(ohneZitat).join(", ")} ${radarBankVorbehalt(ohneZitat) ?? ""}`);
   ok("Copilot-Zeile: kein alter Paketname, kein alter Paketpreis, als Personen nur Justin Schwarzott", !GLOBAL_PAKETE.some((g) => cop.includes(g.de.name) || cop.includes(globalPreisText(g.key))) && personenFunde(cop).length === 0);
   ok("Copilot-Zeile: der Satz „die Entscheidung trifft die Bank“ (Privat-Regel des Copilots) gilt für FIAON Global ausdrücklich nicht", /„die Entscheidung trifft die Bank“, „Das Institut entscheidet“ sagst du bei FIAON Global nie/.test(cop));
+  // E-556 Runde 3 (Fund K2-17), vorher → nachher: „Zu Konto, Karte und Finanzierung nur: <S2, erster Satz>“ galt für jedes Land →
+  // dazu die Länderregel (Bauplan Regel 3) mit den festen Sätzen per Import.
+  ok("Copilot-Zeile (K2-17): Länderregel — Österreich kein Wort zu Konto, Karte, Finanzierung oder Beträgen, nur POSITIONIERUNG-AT; Schweiz zu Konto und Karte nur KONTO-CH",
+    cop.includes(`Österreich: kein Wort zu Konto, Karte, Finanzierung oder Beträgen — nur „${weitererSatz("POSITIONIERUNG-AT")}“; Schweiz: Konto und Karte nur „${weitererSatz("KONTO-CH")}“ `)
+    && cop.indexOf("Österreich: kein Wort zu Konto") > cop.indexOf("Zu Konto, Karte und Finanzierung nur:") && cop.indexOf("Österreich: kein Wort zu Konto") < cop.indexOf("Zu Steuern nur:"));
 }
 
 // ═══════════════════════════════════════════════════════════════════════════
@@ -811,6 +916,23 @@ ok("Wissen: Steuern und Meldepflichten — Pflichthinweis 1, S10, S11 und der ge
   const zitate = [...g.matchAll(/„([^“]*)“/g)].map((m) => m[1]).filter((z) => z.trim().split(/\s+/).length >= 4);
   const schlecht = zitate.filter((z) => wandPruefen(z).length || radarBankVorbehalt(z) || globalWortPruefen(z).length);
   ok(`Wissen (globalWissen): jedes Zitat ab vier Wörtern (${zitate.length}) besteht Hauswand, Bank-Vorbehalt und Global-Regeln`, zitate.length >= 30 && schlecht.length === 0, schlecht.slice(0, 3).join(" | "));
+}
+// E-556 Runde 3 (09.12.2026, Funde K2-3 und K2-10), vorher → nachher: „Wer zuständig ist“ beschrieb für JEDEN Auftrag den Start der
+// Paket-Zeit (zuständige Person, Startgespräch, Stichtag) → geteilt in Aufträge aus einem Angebot (kein automatisches Startgespräch,
+// kein Stichtag) und Aufträge der Paket-Zeit; „Es gilt der Vertrag (er kommt erst mit der Auftragsbestätigung zustande)“ → nur bei
+// Angeboten mit Prüfvorbehalt. Die Wörter „zuständige Person“ und „Startgespräch“ bleiben (pruef-global-querschnitt liest sie).
+{
+  const g = globalWissen();
+  const zustaendig = g.split("\n").find((z) => z.startsWith("Wer zuständig ist: ")) ?? "";
+  ok("Wissen (K2-3): „Wer zuständig ist“ geteilt — Aufträge aus einem Angebot (seit 13.11.2026): FIAON meldet sich persönlich zum Start, kein automatisches Startgespräch, kein Stichtag",
+    zustaendig.startsWith("Wer zuständig ist: Bei Aufträgen aus einem Angebot (seit dem 13.11.2026) meldet sich FIAON nach dem Zahlungseingang persönlich zum Start — US-Telefonnummer, Reisepass, Gründung; ein automatisches Startgespräch und einen Stichtag gibt es dort nicht. "), zustaendig.slice(0, 200));
+  ok("Wissen (K2-3): Aufträge der Paket-Zeit wie bisher — zuständige Person, Startgespräch, Stichtag in Textform; Fragen gehen an den Ansprechpartner des Auftrags",
+    zustaendig.includes("Bei Aufträgen der Paket-Zeit (bis 12.11.2026) übernimmt mit dem Zahlungseingang eine feste zuständige Person den Auftrag, stellt sich per E-Mail vor und vereinbart das Startgespräch; dort wird der Stichtag für Gesellschaft und EIN gemeinsam festgelegt und danach in Textform bestätigt.")
+    && zustaendig.indexOf("Bei Aufträgen der Paket-Zeit") > zustaendig.indexOf("gibt es dort nicht") && /Fragen zum laufenden Auftrag gehen in beiden Fällen an den festen Ansprechpartner des Auftrags — über das Nachrichtenfeld in „Mein Auftrag“/.test(zustaendig)
+    && !/^Wer zuständig ist: Mit dem Zahlungseingang übernimmt/.test(zustaendig) && (g.match(/Stichtag/g) ?? []).length === 2);
+  ok("Wissen (K2-10): „Es gilt der Vertrag des Kunden — bei Angeboten mit Prüfvorbehalt kommt er erst mit der Auftragsbestätigung zustande.“ (nicht mehr für jeden Vertrag)",
+    g.includes("Es gilt der Vertrag des Kunden — bei Angeboten mit Prüfvorbehalt kommt er erst mit der Auftragsbestätigung zustande. Zu Widerruf, Haftung oder Vertragsauslegung sagst du nichts — das klärt die Leitung.")
+    && !g.includes("Es gilt der Vertrag (er kommt erst mit der Auftragsbestätigung zustande)"));
 }
 ok("Wissen: kein /business-antrag, kein alter Zielrahmen", !/business-antrag|Zielrahmen 5\.000/.test(wissen));
 ok("Wissen: die Privatpakete stehen unverändert als Abo drin", ["start", "pro", "ultra", "highend"].every((k) => wissen.includes(`${paket(k)?.label} (Privatkunden): `)));

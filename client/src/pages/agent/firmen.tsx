@@ -63,13 +63,20 @@
 //   · „Termin bei Justin eintragen“: die Meldung sagt, was globalTerminBuchen wirklich tut — führt Justin, bekommt er „Termin steht“;
 //     sonst bekommt die Gesprächsperson das Erstgespräch als Aufgabe mit Mail.
 //   · Info-Mail (K6): die Meldung nennt die Fassung, die hinausging (Deutschland, Schweiz, Österreich, anderes Land, vorsichtig).
+//
+// E-556 Runde 3 (09.12.2026, nach der zweiten Gegenprüfung), vorher → nachher:
+//   · Info-Mail (K2-16): die Fassung stand erst in der Meldung NACH dem Senden → jetzt klein unter dem Knopf „Info-Mail senden“,
+//     bevor die Mail draußen ist (infoMailHinweis; Land der Anfrage → Vorwahl → Mail-Endung wie die Route). Bei unklarem Land dazu
+//     „Land unklar — erst nach dem Wohnsitz fragen.“
+//   · Österreich (K2-1): eine Firma aus Österreich ohne Anfrage und ohne erreichtes Gespräch bekommt keine Info-Mail — der Knopf
+//     ist aus, darunter steht „Nach Österreich geht keine Kaltakquise-Mail.“ (die Route sperrt dasselbe mit 409).
 // ═══════════════════════════════════════════════════════════════════════════
 import { useCallback, useEffect, useState } from "react";
 import { AgentShell } from "./shared";
 import { useOffice } from "./OfficeShell";
 import { Rundgang } from "@/components/agent/Rundgang";
 import { RUNDGAENGE } from "./rundgaenge";
-import { globalLeitfaden, GLOBAL_ANGEBOT_OEFFNEN, honorarrechnerUrl, infoMailLand, INFO_MAIL_FASSUNG_WORT, type InfoMailFassung } from "@shared/fiaon-global-vertrieb";
+import { globalLeitfaden, GLOBAL_ANGEBOT_OEFFNEN, honorarrechnerUrl, infoMailLand, INFO_MAIL_FASSUNG_WORT, infoMailHinweis, INFO_MAIL_AT_KALT, type InfoMailFassung } from "@shared/fiaon-global-vertrieb";
 import type { SatzLand } from "@shared/fiaon-global-saetze";
 import { ERZAEHLT_FELDER, EINSCHAETZUNGEN, EINSCHAETZUNG_WORT, ERZAEHLT_MIN } from "@shared/fiaon-lead-weg";
 import { PFLICHT_NOTIZ_ERGEBNISSE, RUECKRUF_ERGEBNISSE, RUECKRUF_ZEITEN, rueckrufTage } from "@shared/fiaon-lead-takt";
@@ -470,6 +477,11 @@ function FirmenInnen() {
   const ring = Math.min(1, anrufe / ziel);
   // E-556: der Länder-Hinweis in „Angebot gemeinsam öffnen“ (Vorwahl, sonst Mail-Endung). Runde 2 (T7): Lead zuerst das Land seiner Anfrage.
   const angebotHinweis = aktiv ? angebotLandHinweis(kartenLand(aktiv, lead)) : null;
+  // E-556 Runde 3 (Funde K2-16 und K2-1): die Zeile unter „Info-Mail senden“ — welche Fassung für diese Karte gilt (dasselbe Land wie
+  // die Route: Anfrage → Vorwahl → Mail-Endung). Österreich ohne Anfrage und ohne erreichtes Gespräch (der letzte Anruf im Verlauf):
+  // keine Kaltakquise-Mail, der Knopf ist aus. Solange der Verlauf lädt, gilt „kein erreichtes Gespräch“.
+  const letzterAnruf = (verlauf ?? []).find((v: any) => v?.art === "anruf");
+  const mailHinweis = aktiv ? infoMailHinweis({ land: kartenLand(aktiv, lead), lead: !!lead, erreicht: /^erreicht_/.test(String(letzterAnruf?.ergebnis ?? "")) }) : null;
 
   return (
     <div className="fk">
@@ -773,8 +785,8 @@ function FirmenInnen() {
                   „Honorarrechner-Link kopieren“. Das Angebot entsteht im Honorarrechner oder persönlich bei Justin — hier
                   legt niemand mehr einen Antrag an. */}
               <div className="fk-aktionen">
-                <button type="button" className="fk-knopf" disabled={laeuft === "mail" || !aktiv.email}
-                        title={aktiv.email ? "Info-Mail als FIAON Global mit deinem Namen (höchstens eine je Firma in sieben Tagen; nicht, wenn das Erstgespräch schon eingetragen ist). Ein Business-Lead bekommt seinen Terminlink, keine Preisliste. Die Fassung richtet sich nach dem Land (bei einem Lead zuerst aus seiner Anfrage, sonst Vorwahl oder Mail-Endung) — ist es unklar, geht die vorsichtige Fassung ohne Beträge." : "Keine E-Mail hinterlegt"}
+                <button type="button" className="fk-knopf" disabled={laeuft === "mail" || !aktiv.email || !!mailHinweis?.gesperrt}
+                        title={mailHinweis?.gesperrt ? INFO_MAIL_AT_KALT : aktiv.email ? "Info-Mail als FIAON Global mit deinem Namen (höchstens eine je Firma in sieben Tagen; nicht, wenn das Erstgespräch schon eingetragen ist). Ein Business-Lead bekommt seinen Terminlink, keine Preisliste. Die Fassung richtet sich nach dem Land (bei einem Lead zuerst aus seiner Anfrage, sonst Vorwahl oder Mail-Endung) — ist es unklar, geht die vorsichtige Fassung ohne Beträge." : "Keine E-Mail hinterlegt"}
                         onClick={() => void infoMail()}>{laeuft === "mail" ? "Sende …" : "Info-Mail senden"}</button>
                 <button type="button" className="fk-knopf gut" aria-expanded={angebotAuf} onClick={() => setAngebotAuf(!angebotAuf)}>
                   {angebotAuf ? "Angebots-Sätze zuklappen" : "Angebot gemeinsam öffnen"}
@@ -782,6 +794,9 @@ function FirmenInnen() {
                 <button type="button" className="fk-knopf still" title="Für Kunden aus Deutschland und der Schweiz mit Kapital: Rahmen wählen, Honorar sehen, Angebot anfordern."
                         onClick={() => void honorarrechnerKopieren()}>Honorarrechner-Link kopieren</button>
               </div>
+              {/* E-556 Runde 3 (Funde K2-16 und K2-1): klein unter „Info-Mail senden“ — die Fassung für diese Karte, bevor die Mail
+                  draußen ist; bei unklarem Land der Hinweis, erst nach dem Wohnsitz zu fragen; nach Österreich keine Kaltakquise-Mail. */}
+              {aktiv.email && mailHinweis && <p className="fk-pflicht fk-mail-fassung" role="note"><b>Info-Mail:</b> {mailHinweis.text}</p>}
 
               {/* ── E-556: „Angebot gemeinsam öffnen“ — Team-Leitfaden Abschnitt 3 (GLOBAL_ANGEBOT_OEFFNEN, shared/fiaon-global-vertrieb.ts).
                   Kundensätze normal, Anweisungen kursiv wie in der Leitfaden-Klappe. ── */}

@@ -16,6 +16,8 @@
 //   A8 E-556 (08.12.2026, Runde 2 T1/K8): Die Absage nennt die Gesprächsperson (gp) statt „bei Herrn Schwarzott“; ohne gp
 //      byte-gleich wie vorher; die Absage wird weiter erkannt (nie zweimal dieselbe); die Übergabe bleibt bei Justin.
 //      Erfundene Gesprächsperson: „Erika Beispiel“.
+//      E-556 Runde 3 (09.12.2026, K2-11/K2-12): mit gp nennt die Übergabe „Justin Schwarzott“ (voller Name), und die englische
+//      Absage sagt „not available“ statt „not free“ — waAbsageForm erkennt beide Wortlaute; ohne gp weiter byte-gleich.
 //
 //   env -i PATH="$PATH" HOME="$HOME" node_modules/.bin/tsx scripts/pruef-mara-wa-termin.ts
 //
@@ -201,7 +203,7 @@ for (const wunsch of [["2026-11-13", "09:00"], ["2026-11-13", "09:00"], ["2026-1
 gleich(folge, ["alternativen", "uebergabe", "alternativen", "uebergabe", "alternativen"], "fünf Fehlgriffe: Zeiten und Übergabe wechseln sich ab");
 ok(!/"Diese Zeit ist leider gerade vergeben\./.test(mbs) && !/"That time has just been taken/.test(mbs), "Quelltext: der alte Satz „Diese Zeit ist leider gerade vergeben“ ist aus Maras Server-Antwort raus");
 ok(/waAbsageArt\(letzteMara, alternativen\.length\)/.test(mbs) && /text\.trim\(\) === letzteMara\.trim\(\)\) text = satzUebergabe/.test(mbs), "Quelltext: Absage-Art aus Maras letzter Nachricht + Wache gegen wörtliche Wiederholung");
-ok(/if \(b\.grund === "nicht_frei"\)/.test(mbs) && /satzWunschWeitergegeben\(zeitText\(e\.slot\.tag, e\.slot\.zeit\), k\.englisch\);\s*await ein\.anJustinUebergeben/.test(mbs), "Quelltext: nur „nicht_frei“ wird als nicht frei gesagt; technischer Fehler → Wunsch an Justin, nie „vergeben“");
+ok(/if \(b\.grund === "nicht_frei"\)/.test(mbs) && /satzWunschWeitergegeben\(zeitText\(e\.slot\.tag, e\.slot\.zeit\), k\.englisch, gp\);\s*await ein\.anJustinUebergeben/.test(mbs), "Quelltext: nur „nicht_frei“ wird als nicht frei gesagt; technischer Fehler → Wunsch an Justin, nie „vergeben“");
 
 // ═══ A6 ════════════════════════════════════════════════════════════════════
 abschnitt("A6 Kontakt ohne E-Mail (Anfrage aus WhatsApp)");
@@ -262,11 +264,13 @@ abschnitt("A8 E-556 (08.12.2026): die Absage nennt die Gesprächsperson — ohne
   ok(nf({ gp: null }) === nf({}) && nf({ gp: null, englisch: true, wunsch: WU }) === nf({ englisch: true, wunsch: WU }) && nf({ gp: undefined, alternativen: [Z1] }) === nf({ alternativen: [Z1] }), "gp null/fehlt = Justin führt (derselbe Satz)");
 
   // 2. Mit gp: die Gesprächsperson (ohne brauchbaren Namen neutral), nie Justin; „ist … leider nicht frei“ bleibt drin.
+  //    E-556 Runde 3 (K2-12): englisch „is unfortunately not available“ (vorher „not free“ — „free“ ist auf den englischen Seiten ein
+  //    gesperrtes Preiswort, Global-Wortwand 14-37); waAbsageForm erkennt den neuen Wortlaut.
   for (const en of [false, true]) for (const gp of [GP, OHNE]) for (const wunsch of [null, WU]) for (const zeiten of [[Z1, Z2], [Z1]]) for (const link of [null, L]) {
     const s = nf({ gp, englisch: en, wunsch, alternativen: zeiten, link });
     const fall = `${en ? "en" : "de"}, ${gp.name ?? "ohne Namen"}, ${wunsch ? "mit Wunsch" : "ohne Wunsch"}, ${zeiten.length} Zeit(en)${link ? ", mit Link" : ""}`;
     ok(!/Schwarzott/.test(s) && (gp.name ? s.includes("Erika Beispiel") : !/Erika/.test(s)), `mit gp (${fall}): ${gp.name ? "nennt die Gesprächsperson" : "neutral"}, nie Justin: „${s.slice(0, 80)}…“`);
-    ok(W.waAbsageForm(s) === "alternativen" && (en ? /is unfortunately not free/ : /ist leider nicht frei/).test(s), `mit gp (${fall}): als Absage erkannt (waAbsageForm)`);
+    ok(W.waAbsageForm(s) === "alternativen" && (en ? /is unfortunately not available/.test(s) && !/\bfree\b/i.test(s) : /ist leider nicht frei/.test(s)), `mit gp (${fall}): als Absage erkannt (waAbsageForm)${en ? ", englisch ohne „free“" : ""}`);
     ok(zeiten.every((z) => s.includes(z)) && (!wunsch || s.startsWith(`${wunsch} `)) && (!link || s.endsWith(link)), `mit gp (${fall}): Wunsch, Zeiten und Link stehen drin`);
     ok(!/\b(?:Herrn?|Frau|Mr|Mrs|Ms)\.?\s+(?:Erika|Beispiel)\b/.test(s) && !/\b(?:er|sie|he|she)\s+(?:ruft|hat|has|calls)\b/.test(s), `mit gp (${fall}): kein „Herr/Frau“, kein Pronomen geraten`);
     const f = [...sendePruefung(s, { namen: [] }), ...MB.businessWand(s, { ersteAntwort: false, gp, land: "DE" })];
@@ -275,18 +279,57 @@ abschnitt("A8 E-556 (08.12.2026): die Absage nennt die Gesprächsperson — ohne
   gleich(nf({ gp: GP, wunsch: WU }), `${WU} ist leider nicht frei. Für Ihr Erstgespräch hat Erika Beispiel zum Beispiel ${Z1} oder ${Z2} frei. Welche Zeit passt Ihnen?`, "mit gp: Wortlaut wie satzTelefon mit Gesprächsperson");
   gleich(nf({ gp: OHNE, alternativen: [Z1], link: L }), `Diese Zeit ist leider nicht frei. Für Ihr Erstgespräch ist zum Beispiel ${Z1} frei. Passt Ihnen das? Oder wählen Sie selbst: ${L}`, "ohne brauchbaren Namen: „ist … frei“");
   gleich(nf({ gp: OHNE }), `Diese Zeit ist leider nicht frei. Für Ihr Erstgespräch sind zum Beispiel ${Z1} oder ${Z2} frei. Welche Zeit passt Ihnen?`, "ohne brauchbaren Namen: „sind … frei“");
-  gleich(nf({ gp: GP, englisch: true }), `That time is unfortunately not free. For your initial call, Erika Beispiel has time on ${Z1} or ${Z2} (German time). Which suits you?`, "englisch mit gp");
-  gleich(nf({ gp: OHNE, englisch: true, alternativen: [Z1] }), `That time is unfortunately not free. For your initial call, we have time on ${Z1} (German time). Which suits you?`, "englisch ohne Namen: „we have“");
+  gleich(nf({ gp: GP, englisch: true }), `That time is unfortunately not available. For your initial call, Erika Beispiel has time on ${Z1} or ${Z2} (German time). Which suits you?`, "englisch mit gp (K2-12: „not available“)");
+  gleich(nf({ gp: OHNE, englisch: true, alternativen: [Z1] }), `That time is unfortunately not available. For your initial call, we have time on ${Z1} (German time). Which suits you?`, "englisch ohne Namen: „we have“");
+  gleich(nf({ gp: GP, englisch: true, wunsch: WU, link: L }), `${WU} is unfortunately not available. For your initial call, Erika Beispiel has time on ${Z1} or ${Z2} (German time). Which suits you? You can also choose yourself: ${L}`, "englisch mit gp, Wunsch und Link");
 
-  // 3. Die Übergabe bleibt bei Justin: mit und ohne gp derselbe Satz (Justin bekommt die Aufgabe und stimmt die Zeit ab).
+  // 3. Die Übergabe bleibt bei Justin (er bekommt die Aufgabe und stimmt die Zeit ab). E-556 Runde 3 (K2-11): Führt jemand aus dem
+  //    Team, nennt sie ihn beim vollen Namen — vorher derselbe Satz wie ohne gp („an Herrn Schwarzott“ / „to Mr Schwarzott“).
+  //    K2-12: englisch dazu „not available either“ und „all available times“ statt „free“. Ohne gp byte-gleich (Liste ALT oben).
+  gleich(nf({ art: "uebergabe", gp: GP }), "Das tut mir leid, diese Zeit ist ebenfalls nicht frei. Ich gebe Ihren Wunsch direkt an Justin Schwarzott weiter, er meldet sich persönlich und stimmt die Zeit mit Ihnen ab.", "Übergabe mit gp: „an Justin Schwarzott“ (K2-11)");
+  gleich(nf({ art: "uebergabe", gp: GP, englisch: true, wunsch: WU, link: L }), `I am sorry, ${WU} is not available either. I am passing your request straight to Justin Schwarzott; he will get in touch personally to agree a time with you. You can also see all available times here: ${L}`, "Übergabe mit gp, englisch: „to Justin Schwarzott“, „not available either“, „all available times“ (K2-11/K2-12)");
   for (const en of [false, true]) for (const wunsch of [null, WU]) for (const link of [null, L]) {
+    const fall = `${en ? "en" : "de"}${wunsch ? ", mit Wunsch" : ""}${link ? ", mit Link" : ""}`;
     const ohneGp = nf({ art: "uebergabe", englisch: en, wunsch, link });
-    ok(nf({ art: "uebergabe", gp: GP, englisch: en, wunsch, link }) === ohneGp && nf({ art: "uebergabe", gp: OHNE, englisch: en, wunsch, link }) === ohneGp, `Übergabe (${en ? "en" : "de"}${wunsch ? ", mit Wunsch" : ""}${link ? ", mit Link" : ""}): mit gp derselbe Satz an Justin`);
-    ok(MB.businessWand(ohneGp, { ersteAntwort: false, gp: GP, land: "DE" }).length === 0, `Übergabe (${en ? "en" : "de"}): auch die Wand mit Gesprächsperson lässt sie durch (Übergabe an Justin bleibt frei)`);
+    const mitGp = nf({ art: "uebergabe", gp: GP, englisch: en, wunsch, link });
+    gleich(nf({ art: "uebergabe", gp: OHNE, englisch: en, wunsch, link }), mitGp, `Übergabe (${fall}): ohne brauchbaren Namen derselbe Satz (die Gesprächsperson kommt in der Übergabe nicht vor)`);
+    gleich(mitGp, en
+      ? ohneGp.replace("Mr Schwarzott", "Justin Schwarzott").replace("is not free either", "is not available either").replace("all free times", "all available times")
+      : ohneGp.replace("Herrn Schwarzott", "Justin Schwarzott"), `Übergabe (${fall}) mit gp: nur der Name wird voll${en ? " (und „available“ statt „free“)" : ""} — sonst derselbe Satz`);
+    ok(/Justin Schwarzott/.test(mitGp) && !/Herrn? Schwarzott|Mr\.? Schwarzott|Erika/.test(mitGp) && (!en || !/\bfree\b/i.test(mitGp)), `Übergabe (${fall}) mit gp: voller Name, nie „Herr/Mr Schwarzott“, nie die Gesprächsperson${en ? ", ohne „free“" : ""}`);
+    gleich(W.waAbsageForm(mitGp), "uebergabe", `Übergabe (${fall}) mit gp: als Übergabe erkannt (waAbsageForm)`);
+    gleich(W.waAbsageArt(mitGp, 2), "alternativen", `Übergabe (${fall}) mit gp: danach wieder Zeiten (nicht dieselbe Übergabe)`);
+    for (const s of [ohneGp, mitGp]) {
+      const f = [...sendePruefung(s, { namen: [] }), ...MB.businessWand(s, { ersteAntwort: false, gp: GP, land: "DE" })];
+      ok(f.length === 0, `Übergabe (${fall}): Hauswand und die Wand mit Gesprächsperson lassen sie durch — die Übergabe an Justin bleibt frei (${f.join(" · ")})`);
+    }
   }
   // 4. Ohne freie Zeit (kommt vom Server nicht vor — dort wählt waAbsageArt die Übergabe): fragt nach einer anderen Zeit, verspricht nichts.
-  ok(nf({ gp: GP, alternativen: [] }) === "Diese Zeit ist leider nicht frei. Welche andere Zeit passt Ihnen?" && nf({ gp: OHNE, alternativen: [], englisch: true }) === "That time is unfortunately not free. Which other time would suit you?"
-    && W.waAbsageForm(nf({ gp: GP, alternativen: [] })) === "alternativen", "mit gp ohne freie Zeit: fragt nach einer anderen Zeit (als Absage erkannt)");
+  ok(nf({ gp: GP, alternativen: [] }) === "Diese Zeit ist leider nicht frei. Welche andere Zeit passt Ihnen?" && nf({ gp: OHNE, alternativen: [], englisch: true }) === "That time is unfortunately not available. Which other time would suit you?"
+    && nf({ gp: GP, alternativen: [], englisch: true, link: L }) === `That time is unfortunately not available. Which other time would suit you? You can see all available times here: ${L}`
+    && W.waAbsageForm(nf({ gp: GP, alternativen: [] })) === "alternativen" && W.waAbsageForm(nf({ gp: GP, alternativen: [], englisch: true })) === "alternativen", "mit gp ohne freie Zeit: fragt nach einer anderen Zeit (als Absage erkannt)");
+  // E-556 Runde 3 (K2-12): waAbsageForm kennt alte und neue englische Wortlaute — und hält ein Angebot nicht für eine Absage.
+  gleich(W.waAbsageForm(`That time is unfortunately not free. Mr Schwarzott is free on ${Z1} (German time). Which suits you?`), "alternativen", "waAbsageForm: der alte englische Wortlaut (Justin führt) bleibt erkannt");
+  gleich(W.waAbsageForm("I am sorry, that time is not free either. I am passing your request straight to Mr Schwarzott; he will get in touch personally to agree a time with you."), "uebergabe", "waAbsageForm: die alte englische Übergabe bleibt erkannt");
+  gleich(W.waAbsageForm(MB.satzTelefon([Z1, Z2], L, true, GP)), null, "waAbsageForm: ein Angebot mit Zeiten ist keine Absage (englisch, mit gp)");
+  gleich(W.waAbsageForm(`You can see all available times here: ${L}`), null, "waAbsageForm: „available times“ allein ist keine Absage");
+  // E-556 Runde 3 (K2-11): auch der Übergabe-Satz nach einem technischen Fehler (satzWunschWeitergegeben) nennt mit gp den vollen
+  // Namen. Ohne gp BYTE-GLEICH — die Zeichenketten sind die Ausgaben vom Stand 00a24730 (vor Runde 3), einmal gelesen.
+  for (const [ist, soll] of [
+    [W.satzWunschWeitergegeben(Z1), `Danke. Ihre Wunschzeit ${Z1} gebe ich direkt an Herrn Schwarzott weiter, er bestätigt sie Ihnen persönlich.`],
+    [W.satzWunschWeitergegeben(null), "Danke. Ihre Wunschzeit gebe ich direkt an Herrn Schwarzott weiter, er bestätigt sie Ihnen persönlich."],
+    [W.satzWunschWeitergegeben(Z1, true), `Thank you. I am passing your preferred time, ${Z1}, straight to Mr Schwarzott; he will confirm it to you personally.`],
+    [W.satzWunschWeitergegeben(null, true), "Thank you. I am passing your preferred time straight to Mr Schwarzott; he will confirm it to you personally."],
+    [W.satzWunschWeitergegeben(Z1, false, null), W.satzWunschWeitergegeben(Z1)], [W.satzWunschWeitergegeben(null, true, null), W.satzWunschWeitergegeben(null, true)],
+  ] as const) gleich(ist, soll, "Wunsch weitergegeben ohne Gesprächsperson byte-gleich wie vor Runde 3");
+  gleich(W.satzWunschWeitergegeben(Z1, false, GP), `Danke. Ihre Wunschzeit ${Z1} gebe ich direkt an Justin Schwarzott weiter, er bestätigt sie Ihnen persönlich.`, "Wunsch weitergegeben mit gp: „an Justin Schwarzott“ (K2-11)");
+  gleich(W.satzWunschWeitergegeben(null, true, GP), "Thank you. I am passing your preferred time straight to Justin Schwarzott; he will confirm it to you personally.", "Wunsch weitergegeben mit gp, englisch: „to Justin Schwarzott“");
+  for (const en of [false, true]) for (const gp of [GP, OHNE]) for (const wunsch of [null, Z1]) {
+    const s = W.satzWunschWeitergegeben(wunsch, en, gp);
+    const f = [...sendePruefung(s, { namen: [] }), ...MB.businessWand(s, { ersteAntwort: false, gp, land: "DE" })];
+    ok(/Justin Schwarzott/.test(s) && !/Herrn? Schwarzott|Mr\.? Schwarzott|Erika/.test(s) && f.length === 0 && W.waAbsageForm(s) === null,
+      `Wunsch weitergegeben mit gp ${JSON.stringify(gp)} (${en ? "en" : "de"}${wunsch ? ", mit Wunsch" : ""}): voller Name, Wände grün, keine Absage (${f.join(" · ")})`);
+  }
 
   // 5. Nie zweimal hintereinander dieselbe Absage — auch mit gp (fünf Fehlgriffe wie am 10.11.).
   let letzteGp: string | null = MARA1;
@@ -300,6 +343,18 @@ abschnitt("A8 E-556 (08.12.2026): die Absage nennt die Gesprächsperson — ohne
     letzteGp = s;
   }
   gleich(folgeGp, ["alternativen", "uebergabe", "alternativen", "uebergabe", "alternativen"], "mit gp: Zeiten und Übergabe wechseln sich ab (die Absage mit Gesprächsperson wird erkannt)");
+  // E-556 Runde 3 (K2-12): dasselbe englisch — mit den neuen Wortlauten („not available“, „not available either“).
+  let letzteEn: string | null = null;
+  const folgeEn: string[] = [];
+  for (let i = 0; i < 5; i++) {
+    const alt = W.zweiAlternativen(BELEGT, { tag: "2026-11-13", zeit: "09:00" });
+    const art = W.waAbsageArt(letzteEn, alt.length);
+    const s = W.satzNichtFrei({ wunsch: "Friday, 13.11., 09:00", alternativen: alt.map((a) => `${a.tag} ${a.zeit}`), link: null, englisch: true, art, gp: GP });
+    folgeEn.push(art);
+    ok(s.trim() !== String(letzteEn ?? "").trim() && !!W.waAbsageForm(s), `mit gp, englisch: Absage ${i + 1} ist nicht wörtlich die vorige und wird als Absage erkannt`);
+    letzteEn = s;
+  }
+  gleich(folgeEn, ["alternativen", "uebergabe", "alternativen", "uebergabe", "alternativen"], "mit gp, englisch: Zeiten und Übergabe wechseln sich ab (auch mit „not available“)");
 
   // 6. Quelltext: der Typ kommt aus shared/fiaon-mara-business.ts — nur als Typ (kein Kreis zur Laufzeit).
   const q = lies("shared/fiaon-mara-wa-termin.ts");

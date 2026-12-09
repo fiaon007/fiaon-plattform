@@ -25,6 +25,12 @@
 // (MbGp aus shared/fiaon-mara-business.ts). Ohne gp (Justin führt) BYTE-GLEICH wie vorher. Mit gp nennt die Absage mit Zeiten
 // die Gesprächsperson statt „bei Herrn Schwarzott“; „ist … leider nicht frei“ / „is unfortunately not free“ bleibt, daran
 // erkennt waAbsageForm die Absage. Die Übergabe (zweite Absage, technischer Fehler) bleibt bei Justin.
+//
+// ── E-556 RUNDE 3 (09.12.2026, Gegenprüfung 2: K2-11, K2-12) — nur die Fassungen MIT Gesprächsperson, ohne gp byte-gleich ──
+// · K2-11: Die Übergabe-Fassung von satzNichtFrei und satzWunschWeitergegeben nennen mit gp „Justin Schwarzott“ statt „Herrn
+//   Schwarzott“ / „Mr Schwarzott“ (die Übergabe bleibt bei ihm; „Herr Schwarzott“ allein nur, wenn Justin selbst führt).
+// · K2-12: Englisch mit gp heißt es „is unfortunately not available“ bzw. „is not available either“ und „all available times“
+//   (vorher „not free“ — „free“ ist auf den englischen Seiten ein gesperrtes Preiswort). waAbsageForm erkennt beide Wortlaute.
 // ═══════════════════════════════════════════════════════════════════════════
 import { uhrzeitenGenannt, berlinWand, TERMIN_AENDERN } from "./fiaon-genannter-termin";
 import type { MbGp } from "./fiaon-mara-business";
@@ -223,11 +229,16 @@ export function zweiAlternativen<T extends WaFreieZeit>(frei: readonly T[], wuns
 }
 
 // ── Die Sätze ──────────────────────────────────────────────────────────────
-/** Erkennt eine Absage in Maras letzter Nachricht — auch den alten Satz vor diesem Fix. null = keine Absage. Rein. */
+/**
+ * Erkennt eine Absage in Maras letzter Nachricht — auch den alten Satz vor diesem Fix. null = keine Absage. Rein.
+ * E-556 Runde 3 (09.12.2026, K2-12): dazu die englischen Wortlaute mit Gesprächsperson („is unfortunately not available“,
+ * „is not available either“) — sonst käme dieselbe Absage zweimal (waAbsageArt) und die Wache gegen die wörtliche Wiederholung
+ * griffe nicht. Die alten Wortlaute („not free“) erkennt sie weiter (Justin führt; Gespräche von vor dem Umbau).
+ */
 export function waAbsageForm(text: unknown): "alternativen" | "uebergabe" | null {
   const t = String(text ?? "");
-  if (/ist ebenfalls nicht frei|is not free either/i.test(t)) return "uebergabe";
-  if (/ist (?:bei Herrn Schwarzott )?leider nicht frei|leider gerade vergeben|is unfortunately not free|has just been taken/i.test(t)) return "alternativen";
+  if (/ist ebenfalls nicht frei|is not (?:free|available) either/i.test(t)) return "uebergabe";
+  if (/ist (?:bei Herrn Schwarzott )?leider nicht frei|leider gerade vergeben|is unfortunately not (?:free|available)|has just been taken/i.test(t)) return "alternativen";
   return null;
 }
 
@@ -250,18 +261,27 @@ const oder = (z: readonly string[], wort: string) => (z.length > 1 ? `${z.slice(
  * on …“ (ohne brauchbaren Namen „sind/ist“ bzw. „we have“; kein Pronomen geraten). Ohne Alternative (kommt vom Server nicht
  * vor — dann wählt er die Übergabe) fragt sie nach einer anderen Zeit, statt etwas zu versprechen. Die Übergabe bleibt bei Justin:
  * Er bekommt die Aufgabe und stimmt die Zeit ab.
+ * E-556 Runde 3 (09.12.2026) — nur mit gp, ohne gp weiter BYTE-GLEICH:
+ * · K2-11: die Übergabe-Fassung. Vorher → nachher: „… an Herrn Schwarzott weiter, er meldet sich …“ / „… to Mr Schwarzott; he will
+ *   …“ → „… an Justin Schwarzott weiter, …“ / „… to Justin Schwarzott; …“ (der volle Name, weil Justin das Gespräch nicht führt).
+ * · K2-12: englisch „is unfortunately not free“ → „is unfortunately not available“, in der Übergabe „is not free either“ / „all free
+ *   times“ → „is not available either“ / „all available times“ („free“ ist auf den englischen Seiten ein gesperrtes Preiswort).
  */
 export function satzNichtFrei(ein: { wunsch: string | null; alternativen: readonly string[]; link: string | null; englisch?: boolean; art: "alternativen" | "uebergabe"; gp?: MbGp | null }): string {
   const en = !!ein.englisch;
   const z = ein.alternativen.slice(0, 2);
   if (ein.art === "uebergabe") {
+    if (ein.gp) {
+      if (en) return `I am sorry, ${ein.wunsch ?? "that time"} is not available either. I am passing your request straight to Justin Schwarzott; he will get in touch personally to agree a time with you.${ein.link ? ` You can also see all available times here: ${ein.link}` : ""}`;
+      return `Das tut mir leid, ${ein.wunsch ?? "diese Zeit"} ist ebenfalls nicht frei. Ich gebe Ihren Wunsch direkt an Justin Schwarzott weiter, er meldet sich persönlich und stimmt die Zeit mit Ihnen ab.${ein.link ? ` Alle freien Zeiten sehen Sie auch hier: ${ein.link}` : ""}`;
+    }
     if (en) return `I am sorry, ${ein.wunsch ?? "that time"} is not free either. I am passing your request straight to Mr Schwarzott; he will get in touch personally to agree a time with you.${ein.link ? ` You can also see all free times here: ${ein.link}` : ""}`;
     return `Das tut mir leid, ${ein.wunsch ?? "diese Zeit"} ist ebenfalls nicht frei. Ich gebe Ihren Wunsch direkt an Herrn Schwarzott weiter, er meldet sich persönlich und stimmt die Zeit mit Ihnen ab.${ein.link ? ` Alle freien Zeiten sehen Sie auch hier: ${ein.link}` : ""}`;
   }
   if (ein.gp) {
     const n = ein.gp.name;
     if (en) {
-      const absage = ein.wunsch ? `${ein.wunsch} is unfortunately not free.` : "That time is unfortunately not free.";
+      const absage = ein.wunsch ? `${ein.wunsch} is unfortunately not available.` : "That time is unfortunately not available.";
       if (!z.length) return `${absage} Which other time would suit you?${ein.link ? ` You can see all available times here: ${ein.link}` : ""}`;
       return `${absage} For your initial call, ${n ? `${n} has` : "we have"} time on ${oder(z, "or")} (German time). Which suits you?${ein.link ? ` You can also choose yourself: ${ein.link}` : ""}`;
     }
@@ -283,10 +303,16 @@ export function satzRueckfrage(zeiten: readonly string[], link: string | null, e
     : `Sehr gern. Damit ich die richtige Zeit eintrage: Meinen Sie ${z[0]}?`;
 }
 
-/** Ein technischer Fehler beim Eintragen — nie „vergeben“; der Wunsch geht an Herrn Schwarzott. Rein. */
-export function satzWunschWeitergegeben(wunsch: string | null, englisch = false): string {
-  if (englisch) return `Thank you. I am passing ${wunsch ? `your preferred time, ${wunsch},` : "your preferred time"} straight to Mr Schwarzott; he will confirm it to you personally.`;
-  return `Danke. Ihre Wunschzeit${wunsch ? ` ${wunsch}` : ""} gebe ich direkt an Herrn Schwarzott weiter, er bestätigt sie Ihnen persönlich.`;
+/**
+ * Ein technischer Fehler beim Eintragen — nie „vergeben“; der Wunsch geht an Herrn Schwarzott. Rein.
+ * E-556 Runde 3 (09.12.2026, K2-11): auch dieser Übergabe-Satz nimmt `gp` (wer das Erstgespräch führt). Vorher → nachher mit gp:
+ * „… an Herrn Schwarzott weiter“ / „… to Mr Schwarzott“ → „… an Justin Schwarzott weiter“ / „… to Justin Schwarzott“ — die Übergabe
+ * bleibt bei ihm, nur der Name wird voll. Ohne gp BYTE-GLEICH wie vorher.
+ */
+export function satzWunschWeitergegeben(wunsch: string | null, englisch = false, gp?: MbGp | null): string {
+  const an = gp ? "Justin Schwarzott" : englisch ? "Mr Schwarzott" : "Herrn Schwarzott";
+  if (englisch) return `Thank you. I am passing ${wunsch ? `your preferred time, ${wunsch},` : "your preferred time"} straight to ${an}; he will confirm it to you personally.`;
+  return `Danke. Ihre Wunschzeit${wunsch ? ` ${wunsch}` : ""} gebe ich direkt an ${an} weiter, er bestätigt sie Ihnen persönlich.`;
 }
 
 // ── Der Kontakt ────────────────────────────────────────────────────────────

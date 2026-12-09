@@ -25,6 +25,7 @@
 //   rot; nur bestätigte Fälle; Kontakt erst nach der Buchung; echter Meta-Eingang für WhatsApp-Wächter und T1).
 //   E-556 Runde 2 (08.12.2026): A14 (Team-Modus: Begrüßung/Terminnachricht warten auf Metas Freigabe der …_v2 → gelb, keine Mail;
 //   der Wächter liest den Vermerk in eigener Abfrage); A10/A12 lesen die Anruf-Route seit E-554 in firmaAnrufSpeichern.
+//   E-556 Runde 3 (09.12.2026, T2-5): A14 dazu — „wartet“ nur, solange Meta die neue Vorlage prüft; abgelehnt/pausiert = rot mit Mail.
 // Verschickt nichts: Schlüssel in der Umgebung → Abbruch; Mails über die Attrappen. Repo öffentlich: nur erfundene Menschen.
 // ═══════════════════════════════════════════════════════════════════════════
 import { readFileSync } from "node:fs";
@@ -707,6 +708,39 @@ abschnitt("A14 E-556 Runde 2 (08.12.2026): Team-Modus — Vorlage wartet auf Met
     "„wartet“ nur zu GENAU diesem Termin und nur, solange er nie versucht wurde; die Begrüßung liest ihren Stand wie bisher");
   const regeln14 = lies("server/lib/fiaon-lead-takt-regeln.ts");
   ok(/\$\{z\.terminKommend \? "Terminnachricht" : "Begrüßung"\} wartet \(\$\{waGrund\(z\.wartet\)\}\)/.test(regeln14), "die gelbe Zeile sagt, was wartet (Begrüßung oder Terminnachricht)");
+
+  // ── E-556 Runde 3 (09.12.2026, T2-5): „wartet“ nur, solange Meta die neue Vorlage wirklich noch prüft ──
+  // Befund der Gegenprüfung 2: Lehnt Meta fiaon_gl_willkommen_v2 oder fiaon_gl_termin_v2 ab, blieb der Fall dauerhaft gelb, ohne Mail.
+  // Jetzt entscheidet der Takt nach Metas Stand (v2MetaUrteil): in Prüfung / noch nicht eingereicht → Vermerk (gelb); abgelehnt oder
+  // pausiert → kein Vermerk, ein gesetzter fällt weg → hier „nie versucht“ = ROT, mit Mail an Justin.
+  const W2 = "fiaon_gl_willkommen_v2", T2 = "fiaon_gl_termin_v2";
+  const meta = (name: string, status: string) => [{ name, status }];
+  // So liest der Wächter die Zeile je nach Urteil des Takts: „wartet“ → mit Vermerk; sonst ohne (wie vor Runde 2).
+  const zeileNach = (urteil: string, o: Partial<Wz>, vermerk: string): Wz => Z({ ...o, ...(urteil === "wartet" ? { wartet: vermerk } : {}) });
+  for (const [status, stufe] of [["PENDING", "gelb"], ["REJECTED", "rot"], ["PAUSED", "rot"], ["DISABLED", "rot"]] as const) {
+    const b14 = R.waLueckeUrteil({ an: true, zeilen: [zeileNach(MBS.v2MetaUrteil(meta(W2, status), W2), { anfrageId: 971 }, B_WARTET)], ...leer }, jetzt);
+    ok(b14.an === true && b14.stufe === stufe && (stufe === "rot" ? b14.faelle.join() === "971" && /noch keine WhatsApp-Begrüßung/.test(b14.text) : b14.faelle.length === 0),
+      `T2-5 Begrüßung, Meta-Stand ${status} → ${stufe}${stufe === "rot" ? " (Fall für die Mail an Justin)" : " (wartet, keine Mail)"}`);
+    const t14 = R.waLueckeUrteil({ an: true, zeilen: [zeileNach(MBS.v2MetaUrteil(meta(T2, status), T2), { anfrageId: 972, status: "termin", terminKommend: true, versucht: false }, T_WARTET)], ...leer }, jetzt);
+    ok(t14.an === true && t14.stufe === stufe && (stufe === "rot" ? t14.faelle.join() === "972" && /Termin steht, aber keine Terminnachricht auf WhatsApp/.test(t14.text) : t14.faelle.length === 0),
+      `T2-5 Terminnachricht, Meta-Stand ${status} → ${stufe}`);
+  }
+  gleich(MBS.v2MetaUrteil([], W2), "wartet", "T2-5: noch nicht eingereicht zählt als wartend (der Lauf wa_vorlagen_einreichen reicht sie ein)");
+  gleich(MBS.v2MetaUrteil(null, W2), "unbekannt", "T2-5: Metas Liste nicht lesbar → unbekannt (der Takt lässt die Zeile, wie sie ist — kein neuer Vermerk)");
+  // Rot heißt hier wirklich Mail: ein bestätigter roter Fall geht hinaus (wie jeder andere rote WhatsApp-Fall).
+  {
+    const rot14 = R.waLueckeUrteil({ an: true, zeilen: [Z({ anfrageId: 973 })], ...leer }, jetzt);
+    const erster = R.ketteMailPlan({ alarm: rot14, merker: R.ketteMerkerLesen(""), neu: true, jetzt: um("2026-12-08", 12) });
+    const zweiter = R.ketteMailPlan({ alarm: rot14, merker: erster.merker, neu: false, jetzt: um("2026-12-08", 12, 15) });
+    ok(rot14.stufe === "rot" && !erster.mailen && zweiter.mailen && zweiter.mailFaelle.join() === "973", "T2-5: der rote Fall (Meta hat abgelehnt) geht im zweiten Wächterlauf per Mail an Justin — nichts hängt still");
+  }
+  // Quelltext: der Takt nimmt einen gesetzten Vermerk zurück (sonst bliebe eine schon vermerkte Zeile gelb); der Wächter selbst fragt Meta nie.
+  const mb14 = lies("server/lib/fiaon-mara-business.ts");
+  const takt14b = mb14.split("export async function waGlobalTakt(")[1]?.split("\nlet letzterPuls")[0] ?? "";
+  ok(/SET willkommen_status = NULL, updated_at = NOW\(\)\s*WHERE nummer = \$\{ziel\.nummer\} AND willkommen_am IS NULL AND willkommen_status = \$\{BEGRUESSUNG_WARTET_V2\}/.test(takt14b)
+    && /SET termin_wartet_id = NULL, updated_at = NOW\(\)\s*WHERE nummer = \$\{nummer\} AND termin_wartet_id = \$\{termin\.id\}::int/.test(takt14b),
+    "T2-5 Takt: bei „abgelehnt“ fällt der Vermerk weg (Begrüßung: nur genau der Stand „wartet auf …_v2“; Termin: nur genau dieser Termin)");
+  ok(!/vorlagenStand|v2MetaUrteil\(|freigegebeneVorlagen/.test(lesen14.split("\n").filter((z) => !z.trim().startsWith("//")).join("\n")), "T2-5 Wächter: leadKetteLesen fragt Meta weiter nie (E-490: kein Flattern bei einem Meta-Schluckauf) — den Stand liest nur der Takt");
 }
 
 // ═══════════════════════════════════════════════════════════════════════════

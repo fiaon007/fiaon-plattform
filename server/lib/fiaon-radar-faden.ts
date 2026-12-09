@@ -217,7 +217,7 @@ const SCHEMA_EINORDNEN = {
 
 /** Die Regeln der Einordnung — EINE Stelle für den Wächter und „Mara testen“. */
 const EINORDNEN_ANWEISUNG = [
-  "Du ordnest die Antwort einer Firma auf eine E-Mail von FIAON Global ein (eigene US-Gesellschaft mit Geschäftskonto, Firmenkreditkarten und dem Weg zu US-Funding; Team vor Ort).",
+  "Du ordnest die Antwort einer Firma auf eine E-Mail von FIAON Global ein (eigene US-Gesellschaft mit Geschäftskonto, Firmenkreditkarten und dem Weg zu US-Funding; die Gründung reichen wir über unsere Partner in den USA ein).", // E-556 (09.12.2026): vorher „Team vor Ort“
   "art — genau eine:",
   "· interesse = offen, will mehr wissen, „klingt spannend“, ohne konkrete Frage oder Zeit.",
   "· frage = stellt eine Sachfrage (Kosten, Ablauf, Voraussetzungen, Steuern, Dauer, Seriosität mit Interesse) ohne abzulehnen.",
@@ -753,7 +753,8 @@ const LEITFADEN_MARKEN: Readonly<Record<string, readonly RadarLand[]>> = {
 /** Marken ohne Land: eine Bedingung, die für jedes Land gilt — sie bleibt als Vorsatz in Klammern stehen. */
 const LEITFADEN_BEDINGUNGEN: ReadonlySet<string> = new Set(["bestehende US-LLC"]);
 /** Sätze nur fürs Telefonat oder für ein schon offenes Angebot — in Maras Mail nie ein Fakt. */
-const NUR_IM_GESPRAECH = /\bam Telefon\b|\bzurückrufen\b|\bdrei Minuten\b|Computer vor sich|\bhier ist\b|liegt für Sie bereit|ist freigegeben/i;
+// E-556 Runde 3 (Fund T2-15): dazu „noch jemand dabei“ und „Bestätigungsmail“ (Sätze aus dem Erstanruf).
+const NUR_IM_GESPRAECH = /\bam Telefon\b|\bzurückrufen\b|\bdrei Minuten\b|Computer vor sich|\bhier ist\b|liegt für Sie bereit|ist freigegeben|noch jemand dabei|Bestätigungsmail/i;
 /** Österreich (LAENDER_REGELN.AT, FMA): kein Wort zu Finanzierung, Kapital, Konto, Karte oder Beträgen, kein Honorarrechner. */
 const OESTERREICH_NIE = /Finanzierung|Auszahlung|Kapital|Kredit|Konto|Konten|Karte|Bank|Honorarrechner|Unternehmensberatung|€|US-\$|Dollar/i;
 /** E-556: ein Platzhalter aus dem Leitfaden („[Tag]“, „[Gesprächsperson]“ …). In Maras Antwort heißt das: nur Entwurf. */
@@ -870,7 +871,7 @@ export async function maraTextSchreiben(ein: {
     "VERBOTEN: Kapital, Kredit, Karte, Limit oder Betrag zusagen; „garantiert“; „bis zu“; Banknamen; „Steuern sparen“; „empfehlen“; dass FIAON berät; erfundene Fakten; jeder Satz, dass eine Bank oder ein Institut entscheidet, „keine Zusage“, „wir sind keine Bank“ und jeder andere Rechtsvorbehalt (Justin, 30.10.2026). Keine Emojis. Keine Anrede und keinen Gruß schreiben — die setzt der Server.",
     "Antworte ausschließlich im vorgegebenen JSON: absaetze = 1 bis 3 kurze Absätze.",
     // E-556: statt RADAR_KERNSATZ.vorOrt („unser Team vor Ort“) der feste Satz UEBERGANG-EINREICHUNG.
-    `Kern in einem Satz (Justin): „${RADAR_KERNSATZ.was} ${RADAR_KERNSATZ.vorteil} ${weitererSatz("UEBERGANG-EINREICHUNG")}“`,
+    `Kern in einem Satz (Justin): „${RADAR_KERNSATZ.was} ${RADAR_KERNSATZ.vorteil} ${weitererSatz("UEBERGANG-EINREICHUNG", sprache)}“`,
   ].filter(Boolean).join("\n") : [
     `Du bist Mara Lindner, die digitale Assistentin von ${a.name} (Gründer von FIAON Global). Du beantwortest die Antwort einer Firma auf seine Mail. ${en ? "Schreibe in britischem Englisch, höflich-förmlich (you), warm, klar, kurz (40 bis 110 Wörter)." : "Sie-Form, warm, klar, kurz (40 bis 110 Wörter)"}, wie eine sehr gute Assistenz eines Gründers. Ziel: ein 30-Minuten-Telefonat${person ? ` mit ${person} aus unserem Team` : ""} — oder, wenn die Firma direkt starten will, der Weg zum Auftrag.`,
     person ? `Das Gespräch führt ${person} (nicht ${a.name}). Nenne ${person} als Gesprächspartner, wenn du über das Gespräch sprichst.` : "",
@@ -900,7 +901,7 @@ export async function maraTextSchreiben(ein: {
     // E-556: statt RADAR_KERNSATZ.vorOrt („unser Team vor Ort“) der feste Satz UEBERGANG-EINREICHUNG; Österreich nur POSITIONIERUNG-AT.
     at
       ? `Kern in einem Satz: „${weitererSatz("POSITIONIERUNG-AT", sprache)}“`
-      : `Kern in einem Satz (Justin): „${RADAR_KERNSATZ.was} ${RADAR_KERNSATZ.vorteil} ${weitererSatz("UEBERGANG-EINREICHUNG")}“`,
+      : `Kern in einem Satz (Justin): „${RADAR_KERNSATZ.was} ${RADAR_KERNSATZ.vorteil} ${weitererSatz("UEBERGANG-EINREICHUNG", sprache)}“`,
     "FAKTEN, die du sagen darfst (Sätze für Kunden aus dem Land dieser Firma):", kundensaetze,
     // E-556, vorher: „Pakete (nur bei Preisfrage): … einmalig“ (die vier alten Paketpreise) — nachher S12 bzw. HONORAR-AT nach Land.
     `Honorar (nur wenn danach gefragt wird, wörtlich): ${radarMaraHonorar(land, en)}`,
@@ -1002,6 +1003,10 @@ export async function radarAntwortSenden(postId: number, textRoh: string | null 
   const en = /^(dear|hello|hi)\b/i.test(text) || /\nBest regards\n/.test(text);
   const wand = (en ? globalWortPruefenEn(text) : globalWortPruefen(text)).map((x) => `${x.treffer}: ${x.hinweis}`);
   if (wand.length) throw new RadarFehler(`Die Antwort verletzt die Wortwand: ${wand.join("; ")}`);
+  // E-556 Runde 3 (Fund T2-7): Die Platzhalter-Wand galt nur für den automatischen Versand — ein Entwurf, der WEGEN „[Tag]“ oder
+  // „[Gesprächsperson]“ angehalten wurde, ging mit einem Klick unverändert hinaus. Jetzt hält auch der Klick ihn an (nur strenger).
+  const platzhalter = RADAR_PLATZHALTER.exec(text);
+  if (platzhalter) throw new RadarFehler(`In der Antwort steht noch ein Platzhalter („${platzhalter[0]}“) — bitte ersetzen, dann senden.`);
   // Atomar: nur EIN Klick sendet.
   const [frei] = (await sqlPool`UPDATE fiaon_radar_post SET mara_status = 'sendet' WHERE id = ${postId} AND COALESCE(mara_status, '') <> 'gesendet' AND COALESCE(mara_status, '') <> 'sendet' RETURNING id`) as any[];
   if (!frei) throw new RadarFehler("Die Antwort wird gerade gesendet.");

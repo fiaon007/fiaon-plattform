@@ -14,6 +14,8 @@
 // ═══════════════════════════════════════════════════════════════════════════
 
 import { FIAON_FIRMA } from "./fiaon-firma";
+// E-556 (09.12.2026): der feste Satz statt „Team vor Ort“ (Sprachleitfaden 5.11) — das Blatt bindet selbst nur Firma und Preise ein.
+import { WEITERE_SAETZE } from "./fiaon-global-saetze";
 
 export const RADAR_TAGESZIEL = 50;
 
@@ -1355,7 +1357,9 @@ export const RADAR_TRICHTER: { key: string; label: string; satz: string }[] = [
 export const RADAR_KERNSATZ = {
   was: "Wir gründen für Unternehmer eine eigene LLC in den USA, das US-Gegenstück zur GmbH, mit Geschäftskonto außerhalb der EU, und kümmern uns um alles von Anfang bis Ende, bis zur Bankunterschrift.",
   vorteil: "In den USA ist Geld meist günstiger als bei uns in Europa, und Finanzierungen laufen dort leichter, meist ohne hohe Sicherheiten.",
-  vorOrt: "Alles Amerikanische erledigt unser Team vor Ort.",
+  // E-556 (09.12.2026), vorher → nachher: „Alles Amerikanische erledigt unser Team vor Ort.“ → der feste Satz UEBERGANG-EINREICHUNG
+  // („Wir reichen die Gründung über unsere Partner in den USA ein.“). Der Schlüssel heißt weiter vorOrt (Brief und Prüfstand lesen ihn).
+  vorOrt: WEITERE_SAETZE["UEBERGANG-EINREICHUNG"].de,
 } as const;
 
 // ── MENSCHLICH, NIE NACH KI (E-458 Punkt 3) ─────────────────────────────────

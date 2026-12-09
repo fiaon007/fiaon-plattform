@@ -64,6 +64,15 @@
 //     Lead aus Deutschland oder der Schweiz den Weg zum Angebot im Honorarrechner.
 //   · KI-Vorbereitung (T4/K21, K5): vorher ohne Land und ohne „Lead oder Kaltakquise“ → eine Zeile mit beidem (vorbereitungKarteZeile).
 //   · WhatsApp-Ja (K4): die Verlaufszeile sagt ehrlich, dass Mara erst schreibt, wenn die passende Vorlage bei Meta freigegeben ist.
+//
+// ── E-556 RUNDE 3 (09.12.2026, nach der zweiten Gegenprüfung): VORHER → NACHHER ───
+//   · Info-Mail, Österreich (K2-1): vorher ging an eine Firma aus Österreich ohne Anfrage auch nach „nicht erreicht“ oder ganz ohne
+//     Anruf die Kaltakquise-Fassung → 409, nichts gesendet (infoMailAtKalt). Nach einem erreichten Gespräch und an einen Lead bleibt
+//     die Österreich-Fassung.
+//   · Info-Mail, Weg zum Angebot (K2-8): vorher nach „macht den Antrag“ für jeden Lead aus Deutschland oder der Schweiz → nur, wenn
+//     seine Formular-Antworten Kapital zeigen und weder ein Rahmen ab 1 Mio. US-$ noch eine bestehende US-Gesellschaft dagegen spricht.
+//   · Land einer Anfrage (T2-8, K2-16): anfrageLand liest es genau wie die Lead-Lage (landWieLeadLage) und ist exportiert — die
+//     Terminbestätigung, die Mail am Vortag und der Gründer-Termin nehmen es für den Satz über sein Vorhaben.
 // ═══════════════════════════════════════════════════════════════════════════
 
 import { Router, type Response } from "express";
@@ -73,6 +82,8 @@ import { gmailBereit } from "../lib/fiaon-gmail";
 import {
   globalInfoMail, globalVorbereitungSystem, honorarrechnerUrl, infoMailGespraechMit, infoMailLand,
   infoMailFassung, INFO_MAIL_FASSUNG_WORT, vorbereitungKarteZeile,
+  // E-556 Runde 3: keine Kaltakquise-Mail nach Österreich (K2-1), der Weg zum Angebot nur mit Kapital (K2-8), das Land wie die Lead-Lage (T2-8).
+  infoMailAtKalt, INFO_MAIL_AT_KALT, leadAngebotImHonorarrechner, landWieLeadLage,
 } from "@shared/fiaon-global-vertrieb";
 import type { SatzLand } from "@shared/fiaon-global-saetze";
 import { leadLand } from "@shared/fiaon-global-lead-texte";
@@ -675,12 +686,23 @@ router.post("/agent/firmen/:id/mail", requireAgent, async (req: AgentRequest, re
     // seiner Anfrage (urteil.land: Spalte der Anfrage → Vorwahl → Mail-Endung, wie W/N und die Feiertage), sonst die Karte.
     // Runde 2 (Fund K20): war sein letzter Anruf „macht den Antrag“, nennt die Lead-Fassung (Deutschland, Schweiz) den Weg zum Angebot.
     const istLeadFassung = urteil.lead && !!urteil.link;
-    const gespraechMit = istLeadFassung ? infoMailGespraechMit(await lp.gespraechsLageLesen()) : "";
     const land = urteil.land ?? infoMailLand(firma.telefon, firma.email);
+    // E-556 Runde 3 (Fund K2-1), vorher → nachher: Eine Firma aus Österreich OHNE Anfrage bekam nach „nicht erreicht“ oder ganz ohne
+    // Anruf die Kaltakquise-Fassung — eine kalte Werbe-Mail nach Österreich (Justin 29.10.2026, E-458: Österreich nicht kalt). Nachher
+    // geht dann nichts hinaus (409). Nach einem erreichten Gespräch und an einen Lead bleibt die Österreich-Fassung.
+    if (infoMailAtKalt({ land, lead: urteil.lead, erreicht: urteil.art === "erreicht" })) return res.status(409).json({ ok: false, error: INFO_MAIL_AT_KALT });
+    const gespraechMit = istLeadFassung ? infoMailGespraechMit(await lp.gespraechsLageLesen()) : "";
     const fassung = infoMailFassung(land);
+    // E-556 Runde 3 (Fund K2-8), vorher → nachher: `angebot` galt nach „macht den Antrag“ für JEDEN Lead aus Deutschland oder der
+    // Schweiz — auch ohne Kapital, ab 1 Mio. US-$ oder mit bestehender US-Gesellschaft (dort gilt der persönliche Weg). Nachher nur,
+    // wenn seine Formular-Antworten dazu passen (dieselben Antworten wie in der Terminbestätigung, nur Lesen); sonst bleibt
+    // „Ihr Honorar sehen Sie vorab …“, und den Weg legt die Gesprächsperson im Erstgespräch fest.
+    const angebot = istLeadFassung && String(letzter?.ergebnis ?? "") === "erreicht_antrag" && (land === "DE" || land === "CH")
+      ? leadAngebotImHonorarrechner(await lp.antwortenDerAnfrage(urteil.anfrageId).catch(() => []))
+      : false;
     const { betreff, text } = globalInfoMail({
       ansprechpartner: firma.ansprechpartner, firma: String(firma.firma), agentName: req.agent!.name,
-      art: urteil.art, land, lead: istLeadFassung ? { link: urteil.link!, gespraechMit, angebot: String(letzter?.ergebnis ?? "") === "erreicht_antrag" } : null,
+      art: urteil.art, land, lead: istLeadFassung ? { link: urteil.link!, gespraechMit, angebot } : null,
     });
     // E-476 Nachbesserung (Gutachten Sicherheit, Mangel 5): die Lead-Fassung geht nie mit einem Bank-Satz hinaus (E-468) —
     // die Wand prüft den fertigen Text; ein Fund ist ein Fehler im Code, kein Versand.
@@ -792,14 +814,30 @@ async function leadStandFuerKarte(firmaId: number, req: AgentRequest): Promise<u
  * E-556 Runde 2 (Fund T7): das Land einer Anfrage in derselben Reihenfolge wie die Lead-Lage (leadLageLesen: Spalte der Anfrage mit
  * zwei Buchstaben → Vorwahl → Mail-Endung), als DE, AT, CH, ANDERES oder null (nichts erkennbar). EINE Abfrage über die Kennung
  * statt der ganzen Lead-Lage — die Karte öffnet sich bei jedem Anruf. Nur Lesen, wirft nie.
+ * E-556 Runde 3 (09.12.2026, Funde T2-8 und K2-16), vorher → nachher: Vorher „Spalte, sonst infoMailLand“ — eine Nummer mit
+ * unbekannter Auslandsvorwahl ergab „ANDERES“, während die Lead-Lage (und damit W, N und die Info-Mail) dann die Mail-Endung nimmt.
+ * Nachher rechnet landWieLeadLage genau wie die Lead-Lage. Exportiert: Die Terminbestätigung (globalTerminBuchen), die Bestätigung
+ * nach dem Verschieben und die Mail am Vortag (fiaon-global-gespraech.ts) und der Gründer-Termin nehmen dasselbe Land für den Satz
+ * über sein Vorhaben — ohne Tabellen-Anweisung (die Buchung wartet auf nichts Neues), null = unbekannt = so vorsichtig wie Österreich.
  */
-async function anfrageLand(anfrageId: number): Promise<SatzLand | null> {
+export async function anfrageLand(anfrageId: number): Promise<SatzLand | null> {
   try {
     const [a] = (await sqlPool`SELECT land, telefon, email FROM fiaon_anfragen WHERE id = ${anfrageId}`) as any[];
-    if (!a) return null;
-    const spalte = /^[A-Za-z]{2}$/.test(String(a.land ?? "").trim()) ? leadLand(a.land) : null;
-    return spalte ?? infoMailLand(a.telefon, a.email);
+    return a ? landWieLeadLage(a) : null;
   } catch { return null; }
+}
+
+/**
+ * E-556 Runde 3 (Fund T2-8): das Land zu einem Global-Gespräch — hängt eine Anfrage am Termin (fiaon_lead_gespraech), deren Land
+ * (anfrageLand, wie die Lead-Lage); sonst Vorwahl und Mail-Endung des Kontakts in derselben Reihenfolge. null = nichts erkennbar =
+ * so vorsichtig wie Österreich (Bauplan Regel 3). Für die Bestätigung nach dem Verschieben und die Mail am Vortag. Nur Lesen, wirft nie.
+ */
+export async function gespraechLand(terminId: number, kontakt: { telefon?: unknown; email?: unknown } | null | undefined): Promise<SatzLand | null> {
+  try {
+    const [g] = (await sqlPool`SELECT anfrage_id FROM fiaon_lead_gespraech WHERE termin_id = ${terminId} AND anfrage_id IS NOT NULL`) as any[];
+    if (g?.anfrage_id) return await anfrageLand(Number(g.anfrage_id));
+  } catch { /* ohne die Tabelle (alter Prüfstand): der Kontakt */ }
+  return landWieLeadLage({ telefon: kontakt?.telefon, email: kontakt?.email });
 }
 
 // ═══════════════════════════════════════════════════════════════════════════

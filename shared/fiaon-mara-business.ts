@@ -34,6 +34,18 @@
 //   Österreich nur mit dem ersten Satz (ohne Investoren).
 // · Die Wand JUSTIN_FUEHRT schlägt nicht mehr über Satzzeichen hinweg an; die drei Länder-Wände ohne Regex-Flag „u“ im
 //   Literal (tsc kennt ohne target nur ES5) — gleiche Muster, über new RegExp gebaut.
+//
+// ── E-556 RUNDE 3 (09.12.2026, Gegenprüfung 2: T2-3, T2-11, K2-5, K2-11, K2-12, K2-14) ──
+// · T2-3: Die Wand JUSTIN_FUEHRT trifft wieder, wenn nach dem Namen ein Satzzeichen und dann „er/he“ steht („Justin Schwarzott –
+//   er ruft Sie an“); seit Runde 2 rutschte das durch. Die drei T9-Fälle und die festen Übergabe-Sätze bleiben frei.
+// · K2-5: Für ein anderes Land (außerhalb DE/AT/CH) weiß Mara nur noch Schritt 1 und 2 — ohne Konto, Karte, Finanzierung und
+//   Umschuldung; dazu gilt der Leitfaden-Satz „Für Ihren Wohnsitz besprechen wir Ihr Vorhaben persönlich.“ (vorher widersprach
+//   das Wissen der eigenen Grenze). Das Honorar (S12) bleibt.
+// · K2-11: Führt jemand aus dem Team, nennen die Übergabe-Sätze „Justin Schwarzott“ statt „Herrn Schwarzott“ (ohne gp byte-gleich).
+// · K2-12: Englische Leads: „Fast-Track“ heißt „priority handling“ (Wissen und Grenzen sagen es Mara).
+// · T2-11: Die Grenze zum Honorarrechner trennt wie der Team-Leitfaden — das Honorar vorab sehen (jeder aus DE/CH) vom Weg zum
+//   Angebot (nur mit Kapital unter 1 Mio. US-Dollar); vorher widersprach sie dem Musterdialog „Was kostet das?“.
+// · K2-14: Das Land kommt zuerst aus seiner Anfrage, dann aus der WhatsApp-Nummer (der Server liest es) — der Auftrag nennt beides.
 // ═══════════════════════════════════════════════════════════════════════════
 import { radarBankVorbehalt } from "./fiaon-radar";
 import { leadCodeForm, LEAD_CODE_LAENGE } from "./fiaon-lead-weg";
@@ -239,9 +251,13 @@ const satzSprache = (s: unknown): SatzSprache => (s === "en" ? "en" : "de");
 const serioes = (s: SatzSprache): string => `${WEITERE_SAETZE.LEITSATZ[s]} ${LF.serioesBelege}`;
 /** Mit wem das Erstgespräch ist (führt Justin: er selbst). */
 const erstgespraechMit = (gp: MbGp | undefined): string => (!gp ? "Justin Schwarzott" : gp.name ? `${gp.name} aus unserem Team` : "unserem Team");
-/** Zu welchen Themen es je Land feste Sätze gibt (Österreich und unbekannt: nur Honorar ohne Betrag und Steuern). */
+/**
+ * Zu welchen Themen es je Land feste Sätze gibt (Österreich und unbekannt: nur Honorar ohne Betrag und Steuern).
+ * E-556 Runde 3 (09.12.2026, K2-5): anderes Land vorher „Honorar, Konto, Karte und Steuern“ → nachher „Honorar und Steuern“ — das
+ * Wissen führt dort keinen Satz mehr zu Konto und Karte.
+ */
 const themenFuer = (r: MbLand): string => (r === "DE" ? "Honorar, Kapital, Konto, Karte, Steuern und Geld zurück"
-  : r === "CH" ? "Honorar, Kapital, Steuern und Geld zurück" : r === "ANDERES" ? "Honorar, Konto, Karte und Steuern" : "Honorar und Steuern");
+  : r === "CH" ? "Honorar, Kapital, Steuern und Geld zurück" : "Honorar und Steuern");
 
 /**
  * E-556 (08.12.2026): Was Mara weiß — je nach Land und Gesprächsperson. Vorher → nachher: zwölf freie Sätze (Festpreis,
@@ -252,6 +268,12 @@ const themenFuer = (r: MbLand): string => (r === "DE" ? "Honorar, Kapital, Konto
  * S2, KONTO-CH, POSITIONIERUNG(-AT), Schritte …); die Leitfaden-Sätze stehen nur deutsch (Mara gibt sie sinngemäß wieder),
  * und das Erstgespräch heißt dort nicht „auf Deutsch“. Weg zum Angebot nur DE/CH mit Kapital unter 1 Mio. US-Dollar, dann
  * „Ihr Angebot liegt für Sie bereit …“ vor dem Prüfungs-Satz; Sonderweg „ohne Kapital“; Österreich ohne den Investoren-Satz.
+ * E-556 Runde 3 (09.12.2026, K2-5): anderes Land (außerhalb DE/AT/CH) — EINE Regel wie in den Lead-Mails. Vorher → nachher: alle
+ * sechs Schritte (Schritt 3 Konten, 5 Finanzierung, 6 Umschuldung ausgeschrieben) und „Konto und Karte: S2 …“ → nur Schritt 1 und
+ * 2, kein Satz zu Konto und Karte; zu Kapital, Finanzierung, Konto und Karte nur der Leitfaden-Satz „Für Ihren Wohnsitz besprechen
+ * wir Ihr Vorhaben persönlich.“ — so sagt es auch die Grenze (mbGrenzen). Das Honorar (S12, Fast-Track) bleibt.
+ * K2-12: englische Leads bekommen dazu die Zeile „Fast-Track heißt auf Englisch „priority handling“.“ (so heißt er auf den
+ * englischen Seiten; die Leitfaden-Sätze mit „Fast-Track“ stehen nur deutsch da).
  */
 export function mbFakten(land?: MbLand | null, gp?: MbGp, sprache: SatzSprache = "de"): readonly string[] {
   const r = mbLandRegel(land);
@@ -259,14 +281,16 @@ export function mbFakten(land?: MbLand | null, gp?: MbGp, sprache: SatzSprache =
   const deCh = r === "DE" || r === "CH";
   const s12 = LAENDER_REGELN[r].honorar === "S12";
   const schritte = sechsSchritte(s, r);
-  const ihrTeil = schritte.schritte.find((x) => x.nr === 2)?.ihrTeil;
+  // K2-5: LAENDER_REGELN.ANDERES führt alle sechs Schritte (die allgemeine Fassung der Website) — Mara nennt dort nur 1 und 2.
+  const liste = schritte.schritte.filter((x) => r !== "ANDERES" || x.nr <= 2);
+  const ihrTeil = liste.find((x) => x.nr === 2)?.ihrTeil;
   return [
     r === "AT" ? WEITERE_SAETZE["POSITIONIERUNG-AT"][s] : WEITERE_SAETZE.POSITIONIERUNG[s],
     beleg("rolle", s),
     `Das Produkt: „${WEITERE_SAETZE.PRODUKTNAME[s]}“.`,
     ...(r === "AT" ? [] : [`Der Kern in Justins Worten: ${MB_PITCH} — den genauen Weg klärt das Erstgespräch.`]),
-    `Die Schritte: ${schritte.schritte.map((x) => x.kurz).join(" · ")}.`,
-    ...schritte.schritte.filter((x) => x.nr !== 4).map((x) => `Schritt ${x.nr} · ${x.titel}: ${x.satz} ${x.bedingung}`),
+    `Die Schritte: ${liste.map((x) => x.kurz).join(" · ")}.`,
+    ...liste.filter((x) => x.nr !== 4).map((x) => `Schritt ${x.nr} · ${x.titel}: ${x.satz} ${x.bedingung}`),
     ...(schritte.zusatz ? [schritte.zusatz] : []),
     ...(ihrTeil ? [`Sein Teil: ${ihrTeil}`] : []),
     WEITERE_SAETZE["UEBERGANG-EINREICHUNG"][s],
@@ -274,8 +298,9 @@ export function mbFakten(land?: MbLand | null, gp?: MbGp, sprache: SatzSprache =
     r === "AT" ? LF.llc : `${LF.llc} ${LF.llcInvestoren}`,
     `Wie lange die Eintragung dauert: ${LF.dauer.join(" ")}`,
     ...(s12 ? [`Fast-Track auf Wunsch: ${SAETZE_BETRAEGE[s].fastTrack} für Vorrang in allen Schritten. Sie wählen ihn in Ihrem Angebot.`] : []),
+    ...(s === "en" ? ["Fast-Track heißt auf Englisch „priority handling“."] : []),
     ...(deCh ? [LF.rolleDeCh, `${FESTE_SAETZE.S1[s]} ${FESTE_SAETZE.S9[s]} ${FESTE_SAETZE["S5-C"][s]}`] : []),
-    ...(r === "DE" || r === "ANDERES" ? [`Konto und Karte: ${FESTE_SAETZE.S2[s]} ${beleg("keinZugriff", s)}`] : []),
+    ...(r === "DE" ? [`Konto und Karte: ${FESTE_SAETZE.S2[s]} ${beleg("keinZugriff", s)}`] : []),
     `Honorar (nur auf seine Frage): ${s12 ? FESTE_SAETZE.S12[s] : WEITERE_SAETZE["HONORAR-AT"][s]}`,
     `Zahlung: ${zahlungSatz(s)}`,
     ...(deCh ? [`Geld zurück (nur auf seine Frage, beide Sätze zusammen): ${FESTE_SAETZE.S7[s]} ${GELD_ZURUECK[s].mittel[0]}`] : []),
@@ -288,7 +313,7 @@ export function mbFakten(land?: MbLand | null, gp?: MbGp, sprache: SatzSprache =
         `${WEITERE_SAETZE.MIAMI[s]} ${LF.miami}`,
         `Will er die Gesellschaft ohne Kapital: ${LF.ohneKapital}`,
       ]
-      : [r === "ANDERES" ? LF.anderesLand : FESTE_SAETZE.S17[s]]),
+      : [r === "ANDERES" ? `Kapital, Finanzierung, Konto und Karte (nur auf seine Frage): ${LF.anderesLand}` : FESTE_SAETZE.S17[s]]),
     `Hat er schon eine US-Gesellschaft: ${LF.bestand} ${WEITERE_SAETZE["UNTERLAGEN-ZUERST"][s]}`,
     `Ist das seriös? ${serioes(s)}`,
     beleg("fuerWenNicht", s),
@@ -303,6 +328,13 @@ export const MB_FAKTEN: readonly string[] = mbFakten("DE", null);
  * E-556 Runde 2 (K10/K17): die zitierten festen Sätze in `sprache` (englisch für englische Leads). Vorher → nachher: „Den
  * Honorarrechner nennst du nur „auf fiaon.com““ für jedes Land → Deutschland/Schweiz nur mit Kapital unter 1 Mio. US-Dollar
  * (sonst der persönliche Weg); Österreich, unbekanntes und anderes Land: „Den Honorarrechner nennst du nicht.“
+ * E-556 Runde 3 (09.12.2026):
+ * · T2-11 — die Grenze zum Honorarrechner wie im Team-Leitfaden getrennt (Abschnitt 2 Schritt 3 gegen Abschnitt 3). Vorher → nachher:
+ *   „… nennst du nur …, wenn er mit Kapital unter 1 Mio. US-Dollar gründen will“ (widersprach dem Musterdialog „Was kostet das?“, der
+ *   jedem aus DE/CH „Ihr Honorar sehen Sie vorab im Honorarrechner …“ sagt) → das Honorar vorab sehen darf sie jedem aus DE/CH sagen;
+ *   den Weg zum Angebot über den Honorarrechner nur mit Kapital unter 1 Mio. US-Dollar.
+ * · K2-5 — anderes Land: vorher „Kapital und Finanzierung besprechen wir persönlich“ → dazu Konto und Karte (passt zum Wissen).
+ * · K2-12 — englische Leads: vorher „nie „Express“ (sag „Fast-Track“)“ → „Fast-Track“ heißt dort „priority handling“.
  */
 export function mbGrenzen(land?: MbLand | null, sprache: SatzSprache = "de"): readonly string[] {
   const r = mbLandRegel(land);
@@ -312,17 +344,18 @@ export function mbGrenzen(land?: MbLand | null, sprache: SatzSprache = "de"): re
     : r === "CH"
       ? `ER WOHNT IN DER SCHWEIZ: Konto und Karte nie ansprechen und nie zusagen — fragt er danach, nur: „${WEITERE_SAETZE["KONTO-CH"][s]}“`
       : r === "ANDERES"
-        ? `ER WOHNT AUSSERHALB VON DEUTSCHLAND, ÖSTERREICH UND DER SCHWEIZ: Kapital und Finanzierung besprechen wir persönlich — „${LF.anderesLand}“`
+        ? `ER WOHNT AUSSERHALB VON DEUTSCHLAND, ÖSTERREICH UND DER SCHWEIZ: Kapital, Finanzierung, Konto und Karte besprechen wir persönlich — dazu nichts zusagen und keine Einzelheiten nennen. Fragt er danach, nur: „${LF.anderesLand}“`
         : "Er wohnt in Deutschland: Konto und Karte nur mit dem festen Satz, nie zusagen.";
   const honorarrechner = r === "DE" || r === "CH"
-    ? "Den Honorarrechner nennst du nur „auf fiaon.com“ — und nur, wenn er mit Kapital unter 1 Mio. US-Dollar gründen will; ohne Kapital, ab 1 Mio. oder mit einer bestehenden US-Gesellschaft gilt der persönliche Weg aus „Was du weißt“."
+    ? "Den Honorarrechner nennst du nur „auf fiaon.com“, nie mit einem Pfad. Dass er sein Honorar vorab im Honorarrechner auf fiaon.com sieht, darfst du jedem aus Deutschland und der Schweiz sagen. Den Weg zum Angebot über den Honorarrechner nennst du nur, wenn er mit Kapital unter 1 Mio. US-Dollar gründen will; sonst gilt der persönliche Weg aus „Was du weißt“ (ohne Kapital, ab 1 Mio. US-Dollar oder mit einer bestehenden US-Gesellschaft)."
     : "Den Honorarrechner nennst du nicht.";
+  const fastTrack = s === "en" ? "nie „Express“ und nie „Fast-Track“ (say „priority handling“)" : "nie „Express“ (sag „Fast-Track“)";
   return [
     landZeile,
     "Nennt er im Gespräch ein anderes Wohnsitzland, gilt ab dann dessen Regel — im Zweifel die strengere (Österreich).",
     `Zu ${themenFuer(r)} nur die Sätze aus „Was du weißt“ — wörtlich, nie gekürzt, nie umgeformt. Passt keiner: sag, dass das Erstgespräch es genau klärt.`,
     "Keine Zahl zu Zinsen, Rahmen, Kreditbetrag oder Laufzeit; keine Bank- oder Kartennamen, keine Limits; nie „Sie bekommen“ zu Konto, Karte oder Kapital. Den Euro-Betrag des Erfolgshonorars nennst du nie — er steht in seinem Angebot.",
-    `Es gibt EIN Produkt: nie „Paket“, „Festpreis“ oder „Einmalpreis“ (sag: „${endpreisSatz(s)}“), nie „bis zu“, nie „Express“ (sag „Fast-Track“), nie „kostenlos“ (sag „kostenfrei“), nie „unverbindlich“ oder „keine Zusage“.`,
+    `Es gibt EIN Produkt: nie „Paket“, „Festpreis“ oder „Einmalpreis“ (sag: „${endpreisSatz(s)}“), nie „bis zu“, ${fastTrack}, nie „kostenlos“ (sag „kostenfrei“), nie „unverbindlich“ oder „keine Zusage“.`,
     r === "DE" || r === "CH" ? "Nie „garantiert“ oder „Garantie“ — Geld zurück nur mit dem festen Satz samt Frist-Zeile." : "Nie „garantiert“ oder „Garantie“, kein Wort zu Geld zurück.",
     "Nie „die Bank entscheidet“, „das Institut entscheidet“ oder „wir sind keine Bank“ (Justin, E-468).",
     "Nie das Wort „Beratung“ oder „beraten“ — sag „Erstgespräch“, „Gespräch“, „wir begleiten“, „wir übernehmen“.",
@@ -379,8 +412,10 @@ export function mbMuster(land?: MbLand | null, sprache: SatzSprache = "de"): rea
 /** Die Musterdialoge, Fassung Deutschland (Vorschau und Prüfstand) — der Auftrag nimmt mbMuster(land, sprache). */
 export const MB_MUSTER: readonly { kunde: string; mara: string }[] = mbMuster("DE");
 
+// E-556 Runde 3 (09.12.2026, K2-14): ohne die Vorwahl in Klammern (vorher „Deutschland (+49)“ …) — das Land kommt jetzt zuerst aus
+// seiner Anfrage; seine WhatsApp-Nummer kann dann eine andere Vorwahl tragen.
 const LAND_TEXT: Readonly<Record<MbLand, string>> = {
-  DE: "Deutschland (+49)", AT: "Österreich (+43)", CH: "Schweiz (+41)", ANDERES: "außerhalb von Deutschland, Österreich und der Schweiz",
+  DE: "Deutschland", AT: "Österreich", CH: "Schweiz", ANDERES: "außerhalb von Deutschland, Österreich und der Schweiz",
 };
 
 /**
@@ -390,6 +425,8 @@ const LAND_TEXT: Readonly<Record<MbLand, string>> = {
  * und Muster nur aus festen Sätzen.
  * E-556 Runde 2 (K10): `englisch` geht an Wissen, Grenzen und Muster — englische Leads bekommen die festen Sätze englisch
  * (vorher übersetzte die KI sie selbst); die deutschen Auftrags-Texte bleiben, der deutsche Auftrag ist unverändert.
+ * E-556 Runde 3 (K2-14, T2-4): `land` gibt der Server zuerst aus seiner Anfrage, sonst aus der WhatsApp-Nummer (die Zeile zum
+ * Wohnsitzland sagt es so); steht schon ein Termin, ist `gespraechsperson` dessen Gastgeber (terminGp im Server).
  */
 export function businessAuftrag(lage: {
   anrede: string | null; firma: string | null; email?: string | null; antworten: readonly string[]; weg: Gespraechsweg | null;
@@ -439,7 +476,7 @@ export function businessAuftrag(lage: {
     "",
     "WAS WIR ÜBER IHN WISSEN:",
     `· Anrede: ${lage.anrede || "unbekannt (dann ohne Namen)"}${lage.firma ? ` · Firma: ${lage.firma}` : ""}${lage.email ? ` · E-Mail: ${lage.email} (wählt er E-Mail: ${justin ? "Herr Schwarzott" : "Justin Schwarzott"} schreibt ihm dorthin)` : ""}`,
-    `· Wohnsitzland laut WhatsApp-Nummer: ${lage.land ? LAND_TEXT[lage.land] : "unbekannt — sprich so vorsichtig wie für Österreich"}`,
+    `· Wohnsitzland (laut seiner Anfrage, sonst nach der Vorwahl seiner WhatsApp-Nummer): ${lage.land ? LAND_TEXT[lage.land] : "unbekannt — sprich so vorsichtig wie für Österreich"}`,
     ...(lage.antworten.length ? [`· Seine Angaben im Formular: ${lage.antworten.join(" · ")}`] : ["· Keine Formular-Angaben."]),
     ...(lage.erzaehlt.length ? [`· Was er selbst erzählt hat: ${lage.erzaehlt.join(" · ")}`] : []),
     `· Gewählter Weg: ${lage.weg ? wegText(lage.weg, gp) : "noch keiner"}`,
@@ -499,12 +536,19 @@ const EXPRESS = /\bExpress\b/;
 // Erika Beispiel hat … frei“: zweiter KI-Versuch, danach eine unnötige Übergabe). Nachher endet die Lücke an , ; : — –. Damit
 // die Wand nicht lockerer wird, darf direkt nach dem Namen ein Einschub stehen („Justin Schwarzott, unser Gründer, führt …“ —
 // zwischen zwei Kommas oder zwei Gedankenstrichen). Die Lücke vor „frei“ bleibt wie sie war.
+// E-556 Runde 3 (09.12.2026, T2-3): Seit Runde 2 war die Wand an EINER Stelle lockerer als in Runde 1 — kam nach dem Namen ein
+// Satzzeichen und dann „er/he“, traf sie nicht mehr („Das übernimmt Justin Schwarzott – er ruft Sie morgen an.“, „Herr Schwarzott,
+// er hat am Donnerstag frei.“, „Mr Schwarzott – he has time on Thursday.“). Nachher fängt die fünfte Alternative genau das: Name,
+// Satzzeichen, Fürwort, dann führt/ruft/hat … frei (englisch entsprechend). Die drei T9-Fälle bleiben frei (dort folgt ein anderer
+// Name, kein Fürwort), ebenso die festen Übergabe-Sätze („… an Herrn Schwarzott weiter, er meldet sich persönlich …“, „… to Mr
+// Schwarzott; he will get in touch …“ — kein Verb aus der Liste bzw. kein Satzzeichen direkt nach dem Namen).
 const SCHWARZOTT_EINSCHUB = String.raw`(?:\s*,\s*[^,;:—–.?!\n]{1,40}?\s*,|\s+[—–]\s+[^,;:—–.?!\n]{1,40}?\s+[—–])?[^.?!\n,;:—–]{0,60}?`;
 const JUSTIN_FUEHRT = new RegExp([
   String.raw`\b(?:Herrn?|Justin)\s+Schwarzott\b${SCHWARZOTT_EINSCHUB}\b(?:führt|hat\b[^.?!\n]{0,60}?\bfrei|ruft\b)`,
   String.raw`\b(?:Gespräch|Erstgespräch|Termin|Telefonat)\s+(?:mit|bei)\s+(?:Herrn\s+|Justin\s+)?Schwarzott\b`,
   String.raw`\b(?:Mr\.?|Justin)\s+Schwarzott\b${SCHWARZOTT_EINSCHUB}\b(?:will\s+call|has\s+time|is\s+free|calls?\s+you|leads?)\b`,
   String.raw`\b(?:call|meeting|appointment)\s+with\s+(?:Mr\.?\s+|Justin\s+)?Schwarzott\b`,
+  String.raw`\b(?:Herrn?|Justin|Mr\.?)\s+Schwarzott\b\s*[,;:—–-]\s*(?:er|he)\b[^.?!\n]{0,60}?\b(?:führt|ruft|hat\b[^.?!\n]{0,60}?\bfrei|will\s+call|has\s+time|is\s+free|calls?\s+you|leads?)\b`,
 ].join("|"), "i");
 // E-556: Österreich (und unbekanntes Land) — kein Wort zu Finanzierung, Auszahlung, Kapital, Konto, Karte, Kredit, kein Betrag,
 // nie „Unternehmensberatung“ (LAENDER_REGELN.AT). Schweiz — Konto und Karte nie (nur der Satz KONTO-CH).
@@ -565,6 +609,8 @@ export function vorstellungVoran(text: string, englisch = false): string {
 // (Justin führt) BYTE-GLEICH wie vorher — der Prüfstand vergleicht mit den alten Zeichenketten. Mit gp: „Erstgespräch“ mit vollem
 // Namen, ohne brauchbaren Namen „wir“; kein Pronomen geraten („Sie werden angerufen“ statt „Er/Sie ruft Sie an“).
 // Bei Justin bleiben: Übergabe (satzUebergabe, „schickt Ihnen seine Antwort hier“) und der E-Mail-Weg (satzWegMail, js@).
+// E-556 Runde 3 (K2-11): Die Übergabe bleibt bei Justin, nennt ihn mit gp aber beim vollen Namen (satzUebergabe, satzAntwortHier,
+// die Übergabe-Fassung von satzNichtFrei und satzWunschWeitergegeben in shared/fiaon-mara-wa-termin.ts).
 export function satzWegMail(email: string | null, englisch = false): string {
   if (englisch) return `Of course. Mr Schwarzott will write to you personally${email ? ` at ${email}` : ""}. If a short question comes up in the meantime, I am here for you.`;
   return `Sehr gern. Herr Schwarzott schreibt Ihnen persönlich per E-Mail${email ? ` an ${email}` : ""}. Wenn zwischendurch eine kurze Frage aufkommt, bin ich hier für Sie da.`;
@@ -635,10 +681,26 @@ export function satzErinnerung(termin: string, englisch = false, gp?: MbGp): str
     ? `A short reminder: your call with Mr Schwarzott is tomorrow, ${termin}. Does the time still suit you?`
     : `Eine kurze Erinnerung: Ihr Gespräch mit Herrn Schwarzott ist morgen, ${termin}. Passt Ihnen die Zeit weiterhin?`;
 }
-export function satzUebergabe(englisch = false): string {
+/**
+ * Die Übergabe an Justin — sie bleibt bei ihm, auch wenn jemand aus dem Team das Erstgespräch führt.
+ * E-556 Runde 3 (09.12.2026, K2-11): `gp` = wer das Erstgespräch führt. Vorher → nachher mit gp: „an Herrn Schwarzott“ / „to Mr
+ * Schwarzott“ → „an Justin Schwarzott“ / „to Justin Schwarzott“ („Herr Schwarzott“ allein nur, wenn Justin selbst führt — Leitfaden
+ * Abschnitt 9). Ohne gp BYTE-GLEICH wie vorher.
+ */
+export function satzUebergabe(englisch = false, gp?: MbGp): string {
+  const an = gp ? "Justin Schwarzott" : englisch ? "Mr Schwarzott" : "Herrn Schwarzott";
   return englisch
-    ? "Thank you, I have passed this on to Mr Schwarzott. He will get back to you personally."
-    : "Danke, das gebe ich direkt an Herrn Schwarzott weiter. Er meldet sich persönlich bei Ihnen.";
+    ? `Thank you, I have passed this on to ${an}. He will get back to you personally.`
+    : `Danke, das gebe ich direkt an ${an} weiter. Er meldet sich persönlich bei Ihnen.`;
+}
+/**
+ * Er tippt „Ja, bitte“ auf die Vorlage fiaon_gl_antwort: Justin schickt seine Antwort im Chat (er bekommt dafür eine Aufgabe).
+ * E-556 Runde 3 (09.12.2026, K2-11): vorher im Server getippt („Danke, Herr Schwarzott schickt Ihnen seine Antwort hier.“) → hier,
+ * mit gp wie satzUebergabe („Justin Schwarzott“). Ohne gp BYTE-GLEICH wie vorher.
+ */
+export function satzAntwortHier(englisch = false, gp?: MbGp): string {
+  const wer = gp ? "Justin Schwarzott" : englisch ? "Mr Schwarzott" : "Herr Schwarzott";
+  return englisch ? `Thank you, ${wer} will send you his answer here.` : `Danke, ${wer} schickt Ihnen seine Antwort hier.`;
 }
 
 /** E-556: {{2}} der neuen Vorlagen (fiaon_gl_termin_v2/_erinnerung_v2) — die Gesprächsperson, ohne brauchbaren Namen „unserem Team“. Rein. */

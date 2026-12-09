@@ -16,6 +16,9 @@
 //     ist hier neu erfunden.
 //     E-556 (08.12.2026): „Wer was tut“ aus shared/fiaon-global-saetze.ts statt
 //     GLOBAL_ROLLEN; die Sätze zum Angebot je nach Vertrag (angebotArt).
+//     E-556 Runde 3 (09.12.2026): auch die Vorbelegung im Dialog „Etappe setzen“
+//     je nach Vertrag (etappeVorbelegung) — Kapital-Aufträge ohne den Text des
+//     Individualangebots von 10/2026.
 // scripts/pruef-global-office.ts ruft genau diese Funktionen auf.
 //
 // ── DIE SCHNITTSTELLE ──────────────────────────────────────────────────────
@@ -431,6 +434,29 @@ export const etappeKundentext = (nr: number, sprache: "de" | "en", individuell =
   (sprache === "en" ? ETAPPE_KUNDENTEXT_EN : individuell ? ETAPPE_KUNDENTEXT_INDIVIDUELL : ETAPPE_KUNDENTEXT)[Math.min(5, Math.max(0, Math.round(nr)))] ?? "";
 export const kundenPlatzhalter = (sprache: "de" | "en") => (sprache === "en" ? KUNDEN_PLATZHALTER_EN : KUNDEN_PLATZHALTER);
 
+// ── Die Vorbelegung im Dialog „Etappe setzen“ — nach der Art des Vertrags ───
+// E-556 Runde 3 (09.12.2026, Fund K2-4): Vorher belegte der Dialog bei JEDER Akte mit Angebots-Block die Fassung des
+// Individualangebots von 10/2026 vor (ETAPPE_KUNDENTEXT_INDIVIDUELL: „Die erste Karte ist da …“, „… mit der Bürgin an Ihrer
+// Seite …“) — also auch bei jedem Kapital-Auftrag aus dem Honorarrechner, auch für die Schweiz; mit dem Haken ging das als
+// E-Mail an den Kunden, neben dem Etappen-Text seines eigenen Vertrags → nachher nach der Art des Vertrags (angebotArt, unten):
+//   ohne Angebot (Auftrag aus der Paket-Zeit)  → wie bisher ETAPPE_KUNDENTEXT bzw. _EN (Bauplan Teil 8: nicht diese Runde);
+//   Individualangebot von 10/2026 (E-271)      → wie bisher ETAPPE_KUNDENTEXT_INDIVIDUELL (englisch wie bisher _EN);
+//   Kapital-Angebot und jede andere Art        → LEER. Den Etappen-Text des Vertrags schreibt der Server selbst in die Mail
+//                                                (etappeTextFuerAkte in server/lib/fiaon-global-bereich.ts); leer speichern geht
+//                                                (dort ist `text` freiwillig — das Chefbüro setzt Etappen seit jeher so).
+/** true = der Dialog belegt nichts vor, weil der Kunde den Etappen-Text aus seinem Vertrag bekommt (Kapital, Firmenangebot, Begleitvertrag, neue Art). */
+export function etappeTextAusVertrag(angebot: { art?: string | null } | null | undefined): boolean {
+  const art = angebotArt(angebot);
+  return art === "kapital" || art === "anderes";
+}
+/** Was der Dialog „Etappe setzen“ als Text für den Kunden vorbelegt. Beispiel: etappeVorbelegung(3, "de", { art: "kapital" }) → "" */
+export function etappeVorbelegung(nr: number, sprache: "de" | "en", angebot: { art?: string | null } | null | undefined): string {
+  if (etappeTextAusVertrag(angebot)) return "";
+  return etappeKundentext(nr, sprache, angebotArt(angebot) === "individual");
+}
+/** Der Hinweis im Dialog, wenn nichts vorbelegt ist (Anweisung an den Mitarbeiter, kein Kundentext). */
+export const ETAPPE_TEXT_AUS_VERTRAG_HINWEIS = "Der Kunde bekommt den Etappen-Text aus seinem Vertrag; hier nur ergänzen, was FIAON gerade tut.";
+
 /** Hinweise zu einem Satz, der an den Kunden geht — Hausregeln und Global-Regeln. */
 export function kundentextHinweise(text: string): GlobalWorthinweis[] {
   // „meldet sich bei Ihnen" ist im Auftrag GEDECKT: Jede Kundennachricht legt eine Aufgabe
@@ -464,6 +490,8 @@ const GELD_ZURUECK_OHNE_KONTO = "Für Konten und Karten gilt die Geld-zurück-Re
  *   „kapital“    = Kapital-Angebot (E-401/E-407; seit E-509 Fassung C aus dem Honorarrechner oder von Justin): Geld zurück nur für die
  *                  Finanzierung (Ziffer 4), Konto und Karten nie;
  *   „anderes“    = Firmenangebot („firma“), Begleitvertrag („begleit“) oder eine neue Art — die Akte sagt dort nichts zu.
+ * E-556 Runde 3 (09.12.2026, Funde K2-15/T2-12): „kapital“ kennt bewusst nur EINEN Fall, mit Geld zurück nach Ziffer 4.
+ * Fassung A (ohne Geld-zurück-Frist) gab es nie als Angebot in Produktion (gezählt 09.12.2026).
  */
 export type AngebotArt = "individual" | "kapital" | "anderes";
 export function angebotArt(a: { art?: string | null } | null | undefined): AngebotArt | null {

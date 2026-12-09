@@ -44,6 +44,9 @@
 // nachher sagen sie, was FIAON tut (erster Satz von S2), Steuer- und Rechtsfragen
 // gehen an Justin; „Wer was tut“ ohne Partner-Fachleute; der Block zum Angebot
 // und der Kasten je nach Vertrag (global-logik.ts, angebotArt).
+// E-556 Runde 3 (09.12.2026): Auch der Dialog „Etappe setzen“ richtet sich nach
+// dem Vertrag — bei einem Kapital-Auftrag ist der Text für den Kunden leer statt
+// mit dem Wortlaut des Individualangebots von 10/2026 vorbelegt (etappeVorbelegung).
 // ═══════════════════════════════════════════════════════════════════════════
 import { useCallback, useEffect, useMemo, useRef, useState, type KeyboardEvent } from "react";
 import { createPortal } from "react-dom";
@@ -59,6 +62,7 @@ import {
   tagText, zeitText, fristLage, groesseText, euroText, berlinTag, tageBis, dateiPruefen, UPLOAD_ERLAUBT,
   US_STAATEN, staatName, FIRMA_FELDER, LAND_NAME, VERLAUF_ART, telLink,
   ANTRAG_SATZ, angebotFristText, angebotLeitungText,
+  etappeVorbelegung, etappeTextAusVertrag, ETAPPE_TEXT_AUS_VERTRAG_HINWEIS,
 } from "./global-logik";
 import GlobalStationen, { type StationenDaten } from "@/components/global/GlobalStationen";
 import GlobalFormulare from "@/components/global/GlobalFormulare";
@@ -324,7 +328,12 @@ function EtappenAbschnitt({ akte, tun, laeuft }: Werk) {
   const zu = useCallback(() => setDialog(null), []);
   const reicht = etappenImPaket(akte.paket);
   const zuEnde = akte.status === "abgeschlossen" || akte.status === "storniert";
-  const oeffnen = (nr: number) => setDialog({ etappe: nr, text: etappeKundentext(nr, akte.sprache, !!akte.angebot), mitteilen: true, angefasst: false });
+  // E-556 Runde 3 (09.12.2026, Fund K2-4): Vorher `etappeKundentext(nr, akte.sprache, !!akte.angebot)` — jede Akte mit Angebot bekam die
+  // Fassung des Individualangebots von 10/2026 vorbelegt („Die erste Karte ist da …“, „… mit der Bürgin an Ihrer Seite …“), auch
+  // Kapital-Aufträge aus dem Honorarrechner → nachher nach der Art des Vertrags (global-logik.ts, etappeVorbelegung): Individualangebot
+  // und Paket-Zeit wie bisher; Kapital und jede andere Art leer — den Etappen-Text des Vertrags trägt die Mail schon vom Server.
+  const ausVertrag = etappeTextAusVertrag(akte.angebot);
+  const oeffnen = (nr: number) => setDialog({ etappe: nr, text: etappeVorbelegung(nr, akte.sprache, akte.angebot), mitteilen: true, angefasst: false });
   const setzen = async () => {
     if (!dialog) return;
     const { etappe, text, mitteilen } = dialog;
@@ -335,6 +344,11 @@ function EtappenAbschnitt({ akte, tun, laeuft }: Werk) {
     });
     if (ok) setDialog(null);
   };
+  // E-556 Runde 3 (Fund K2-4): Vorher stand unter dem Dialog bei gesetztem Haken immer „… eine E-Mail mit diesem Text“ → nachher sagt
+  // die Zeile auch, wenn das Feld leer ist (bei einem Kapital-Auftrag ist es das von Anfang an): Die Mail geht dann ohne eigenen Text.
+  const folge = !dialog || !dialog.mitteilen ? "Keine E-Mail. Der Eintrag steht trotzdem im Verlauf des Kunden."
+    : dialog.text.trim() ? "Der Kunde bekommt eine E-Mail mit diesem Text. Der Eintrag steht danach in seinem Verlauf."
+    : "Der Kunde bekommt eine E-Mail zur neuen Etappe — ohne eigenen Text von dir. Der Eintrag steht danach in seinem Verlauf.";
   return (
     <div className="gl-ab gl-ab-etappe">
       <div className="gl-ab-kopf">
@@ -361,12 +375,12 @@ function EtappenAbschnitt({ akte, tun, laeuft }: Werk) {
 
       {dialog && createPortal(
         <ConfirmDialog open title="Etappe setzen" message={`${akte.firma.name} — der Kunde sieht die Etappe sofort auf seiner Seite.`}
-                       consequence={dialog.mitteilen ? "Der Kunde bekommt eine E-Mail mit diesem Text. Der Eintrag steht danach in seinem Verlauf." : "Keine E-Mail. Der Eintrag steht trotzdem im Verlauf des Kunden."}
+                       consequence={folge}
                        confirmLabel="Etappe setzen" busy={laeuft === "etappe"} onConfirm={() => void setzen()} onCancel={zu}>
           <div className="gl-dialog">
             <label>Etappe
               <select className={inputCls} value={dialog.etappe}
-                      onChange={(e) => { const nr = Number(e.target.value); setDialog((d) => (d ? { ...d, etappe: nr, text: d.angefasst ? d.text : etappeKundentext(nr, akte.sprache, !!akte.angebot) } : d)); }}>
+                      onChange={(e) => { const nr = Number(e.target.value); setDialog((d) => (d ? { ...d, etappe: nr, text: d.angefasst ? d.text : etappeVorbelegung(nr, akte.sprache, akte.angebot) } : d)); }}>
                 {akte.etappen.filter((e) => e.nr <= 4).map((e) => <option key={e.nr} value={e.nr}>{e.nr === 0 ? "0 · " : `${e.nr} · `}{e.titel}{e.nr > reicht ? " (nicht im Paket)" : ""}</option>)}
               </select>
             </label>
@@ -374,6 +388,9 @@ function EtappenAbschnitt({ akte, tun, laeuft }: Werk) {
               <textarea className={inputCls} value={dialog.text} maxLength={1200}
                         onChange={(e) => setDialog((d) => (d ? { ...d, text: e.target.value, angefasst: true } : d))} />
             </label>
+            {/* E-556 Runde 3 (09.12.2026, Fund K2-4): Bei einem Kapital-Auftrag (und jedem Angebot außer dem Individualangebot von 10/2026)
+                ist das Feld leer — dieser Hinweis sagt, warum. */}
+            {ausVertrag && <p data-fiaon="office-etappe-aus-vertrag">{ETAPPE_TEXT_AUS_VERTRAG_HINWEIS}</p>}
             {/* E-556 (08.12.2026): Vorher „Keine Frist, keine Zusage zu Konto, Karte, Rahmen oder Darlehen — darüber entscheidet das
                 Institut.“ → nachher ohne Institut-Satz, mit dem ersten Satz von S2 (wie die „NIE zusagen“-Zeile im Leitfaden). */}
             <p>Sag nur, was FIAON gerade tut — nie eine Frist, ein Konto, eine Karte, einen Rahmen oder ein Darlehen zusagen. Für Konto, Karte und Finanzierung: „{ANTRAG_SATZ}“</p>

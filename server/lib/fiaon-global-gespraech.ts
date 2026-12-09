@@ -52,6 +52,8 @@ import { gespraechAkte, type GespraechAkte } from "@shared/fiaon-global-gespraec
 // E-476 Scheibe 4 (05.11.2026): die Vortag-Mail spiegelt SEINE Antworten und fragt nur, was fehlt.
 import { vorbereitungHtml, angabenSatz } from "@shared/fiaon-global-lead-texte";
 import type { LeadAntwort } from "@shared/fiaon-global-lead";
+// E-556 Runde 3 (09.12.2026, Fund T2-8): das Land für die Mail am Vortag und die Bestätigung nach dem Verschieben (nur der Typ).
+import type { SatzLand } from "@shared/fiaon-global-saetze";
 
 export const SETTING_VERTRETUNG = "global_vertretung_agent_id";
 /** Die Mail „nicht erreicht“ geht nur zu Gesprächen, die höchstens so viele Tage zurückliegen. */
@@ -210,6 +212,11 @@ export function globalGespraechNutzlast(g: GlobalGespraech, ein: {
   anrufer: { name: string; vorname: string }; jetzt: Date; stornoLink: string; linkKalender?: string | null;
   /** E-476 Scheibe 4: SEINE Formular-Antworten (Lead-Gespräch) — die Vortag-Mail fragt dann nur, was fehlt. */
   antworten?: LeadAntwort[] | null;
+  /**
+   * E-556 Runde 3 (Fund T2-8, FMA/E-488): das Land des Kontakts (gespraechLand) — bei Österreich und null (unbekannt) fragt die
+   * Vortag-Mail nicht nach dem Kapitalrahmen. Fehlt das Feld, ist der Absatz Zeichen für Zeichen wie bisher.
+   */
+  land?: SatzLand | null;
 }): Record<string, string> {
   const en = g.sprache === "en";
   const wann = nichtErreichtWann(g.beginn, ein.jetzt, g.sprache);
@@ -217,7 +224,7 @@ export function globalGespraechNutzlast(g: GlobalGespraech, ein: {
     email: String(g.email || ""),
     ...(en ? { sprache: "en" } : {}),
     // Ohne Antworten Wort für Wort der freigegebene Vorbereitungs-Absatz (E-458); nur feste Sätze, nichts vom Lead.
-    vorbereitung_html: vorbereitungHtml(ein.antworten ?? null, g.sprache),
+    vorbereitung_html: vorbereitungHtml(ein.antworten ?? null, g.sprache, ein.land),
     anrede_zeile: escapeHtml(gespraechAnrede(g, g.sprache)),
     termin_datum: gespraechDatum(g.beginn, g.sprache),
     termin_uhrzeit: gespraechUhrzeit(g.beginn),
@@ -260,12 +267,18 @@ async function gespraechMailSenden(art: GespraechMail, g: GlobalGespraech, jetzt
   const antworten = art === "global_termin_erinnerung"
     ? await import("./fiaon-global-lead-post").then((m) => m.antwortenZumTermin(g.id)).catch(() => [] as LeadAntwort[])
     : null;
+  // E-556 Runde 3 (09.12.2026, Fund T2-8, FMA/E-488), vorher → nachher: Die Mail am Vortag fragte jeden nach dem „Ziel für Ihren
+  // Kapitalrahmen“ — auch einen Kontakt aus Österreich. Nachher mit dem Land (gespraechLand: die Anfrage am Termin wie die Lead-Lage,
+  // sonst Vorwahl und Mail-Endung des Kontakts; null = unbekannt = vorsichtig, auch bei einer Störung). Deutschland unverändert.
+  const land = art === "global_termin_erinnerung"
+    ? await import("../routes/fiaon-firmen").then((m) => m.gespraechLand(g.id, g)).catch(() => null)
+    : undefined;
   const nutzlast = {
     ...globalGespraechNutzlast(g, {
       anrufer: { name: anrufer.name || anrufer.gebucht?.name || "FIAON Global", vorname: anrufer.vorname || anrufer.gebucht?.vorname || "" },
       jetzt, stornoLink: await stornoLinkFuer(g),
       linkKalender: art === "global_nicht_erreicht" ? await neueZeitLink(g) : null,
-      antworten,
+      antworten, land,
     }),
     // E-476 Nachbesserung (Gutachten Technik, Mangel 9): Antworten an Justin (js@) nur bei einem LEAD-Gespräch — das Startgespräch
     // zahlender Kunden antwortet weiter an welcome@ (Mara).
@@ -411,6 +424,9 @@ async function globalBestaetigungNeu(g: GlobalGespraech, anlass = "nach dem Vers
   const name = [g.vorname, g.nachname].filter(Boolean).join(" ") || g.firma || "";
   // E-476 Scheibe 4: bei einem Lead-Gespräch SEINE Sätze (wie die erste Bestätigung).
   const antworten = await import("./fiaon-global-lead-post").then((m) => m.antwortenZumTermin(g.id)).catch(() => [] as LeadAntwort[]);
+  // E-556 Runde 3 (09.12.2026, Fund T2-8, FMA/E-488): der Satz über sein Vorhaben mit dem Land (gespraechLand; null = unbekannt =
+  // vorsichtig) — vorher las ein Lead aus Österreich „… den Weg zum Kapital gehen …“. Ohne Antworten gibt es den Satz nicht.
+  const land = antworten.length ? await import("../routes/fiaon-firmen").then((m) => m.gespraechLand(g.id, g)).catch(() => null) : null;
   // E-476 Nachbesserung (Gutachten Sicherheit, Mangel 1): globalTerminPayload macht die Werte selbst unschädlich — hier roh,
   // sonst stünde „&amp;amp;“ in der Mail.
   const nutzlast = globalTerminPayload({
@@ -418,7 +434,7 @@ async function globalBestaetigungNeu(g: GlobalGespraech, anlass = "nach dem Vers
     paketText: paketText || null,
     ansprechpartner: anrufer.name || anrufer.gebucht?.name || "FIAON Global",
     datumText: berlinDatumText(g.beginn), uhrzeit: gespraechUhrzeit(g.beginn), stornoToken: g.stornoToken,
-    sprache: g.sprache, beginn: g.beginn, paket: null, angabenSatz: angabenSatz(antworten, g.sprache),
+    sprache: g.sprache, beginn: g.beginn, paket: null, angabenSatz: angabenSatz(antworten, g.sprache, land),
     lead: istLeadGespraech({ quelle: "global", herkunft: g.herkunft }),
   });
   const { versendenUndProtokollieren } = await import("./fiaon-mail-log");

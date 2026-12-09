@@ -313,17 +313,28 @@ export const VORBEREITUNG_FREIGEGEBEN = {
  * oder Rahmen aus SEINEN Antworten, fragt die Mail nicht noch einmal danach — nur nach dem, was fehlt (der Sitz immer).
  * Ohne Antworten: der freigegebene Wortlaut. Als HTML (<br />) für den Platzhalter vorbereitung_html; der Motor macht
  * daraus im Text-Teil Zeilen. Nur feste Sätze — nichts vom Lead. Rein.
+ * `land` (E-556 Runde 3, 09.12.2026, Fund T2-8 — dieselbe harte Regel FMA/E-488 wie in W und N, wahlweise): Österreich und null
+ * (unbekannt) — die Frage nach dem Kapitalrahmen entfällt (vorher las ein Lead aus Österreich „welches Ziel Sie für Ihren
+ * Kapitalrahmen haben“). Fehlt das Feld (undefined), ist der Absatz Zeichen für Zeichen wie bisher; Deutschland, Schweiz und ein
+ * anderes Land ebenso.
  */
-export function vorbereitungHtml(antworten: readonly LeadAntwort[] | null | undefined, sprache: LeadSprache): string {
+export function vorbereitungHtml(antworten: readonly LeadAntwort[] | null | undefined, sprache: LeadSprache, land?: SatzLand | null): string {
   const a = antworten ?? [];
+  const ohneKapital = land !== undefined && landFassung(land) === "at";
   const vorhaben = a.some((x) => /^vorhaben_[123]$|^wofuer_[1234]$/.test(String(x.code ?? "")));
   const rahmen = a.some((x) => /^kapitalrahmen_ziel_[123]$/.test(String(x.code ?? "")));
-  if (!vorhaben && !rahmen) return VORBEREITUNG_FREIGEGEBEN[sprache].replace(/\n/g, "<br />");
+  if (!vorhaben && !rahmen) {
+    if (!ohneKapital) return VORBEREITUNG_FREIGEGEBEN[sprache].replace(/\n/g, "<br />");
+    // Der freigegebene Absatz ohne die Zeile zum Kapitalrahmen — die Zeile davor schließt dann mit dem Punkt.
+    const zeilen = VORBEREITUNG_FREIGEGEBEN[sprache].split("\n").filter((z) => !/Kapitalrahmen|capital limit/i.test(z));
+    if (zeilen.length) zeilen[zeilen.length - 1] = zeilen[zeilen.length - 1].replace(/,$/, ".");
+    return zeilen.join("<br />");
+  }
   const en = sprache === "en";
   const fragen = [
     en ? "where you or your company are based" : "wo Sie bzw. Ihr Unternehmen ansässig sind",
     ...(vorhaben ? [] : [en ? "what you plan to do in the US (two sentences are enough)" : "was Sie in den USA vorhaben (zwei Sätze genügen)"]),
-    ...(rahmen ? [] : [en ? "what you are aiming for with your capital limit" : "welches Ziel Sie für Ihren Kapitalrahmen haben"]),
+    ...(rahmen || ohneKapital ? [] : [en ? "what you are aiming for with your capital limit" : "welches Ziel Sie für Ihren Kapitalrahmen haben"]),
   ];
   // Nachbesserung (Gutachten Lead-Sicht, Mangel 13): EINE Stimme wie der Rest der Mail („Wir nehmen uns … Zeit“) — „uns“, nicht
   // „mir“; und eine einzige offene Frage ist ein Satz, keine Liste mit einem Punkt.

@@ -46,6 +46,17 @@
 //   im Team-Modus keine (die alten nennen Justin als den, der das Gespräch führt).
 // · T2: Wartet eine Vorlage im Team-Modus auf Metas Freigabe, trägt die Zeile das ein (Begrüßung: willkommen_status „wartet: …“,
 //   Terminnachricht: termin_wartet_id) — der Wächter „Lead-Kette“ führt den Fall gelb statt rot mit Mail an Justin.
+//
+// ── E-556 RUNDE 3 (09.12.2026, nach der Gegenprüfung 2) ──────────────────────
+// · T2-4/K2-13: Steht schon ein Termin, bekommen auch der Auftrag an die KI und die Wand dessen Gastgeber (terminGp) — vorher
+//   die heutige Einstellung: Mara konnte ihrem eigenen festen Satz widersprechen, und die Wand hielt die richtige Antwort an.
+// · T2-5: „wartet“ steht nur an der Zeile, solange die neue Vorlage (…_v2) bei Meta in Prüfung oder noch nicht eingereicht ist
+//   (v2MetaUrteil, Metas Stand EINMAL je Lauf gelesen). Hat Meta sie abgelehnt oder pausiert, setzt der Takt keinen Vermerk und
+//   nimmt einen gesetzten zurück — der Wächter „Lead-Kette“ meldet dann rot, mit Mail an Justin. Vorher: dauerhaft gelb, ohne Mail.
+// · K2-14: Das Land für Maras Länderregeln kommt zuerst aus seiner Anfrage (fiaon_anfragen.land über leadLand), dann aus der
+//   WhatsApp-Nummer — wie in den Lead-Mails und der Info-Mail. Vorher nur aus der Nummer.
+// · K2-11: Die Übergabe-Sätze nennen mit Gesprächsperson „Justin Schwarzott“ (satzUebergabe, satzAntwortHier, satzWunschWeitergegeben
+//   und die Übergabe-Fassung von satzNichtFrei — je mit gp; ohne gp byte-gleich).
 // ═══════════════════════════════════════════════════════════════════════════
 import { sqlPool } from "./db-pool";
 import { waSenden, fensterOffen, freigegebeneVorlagen, waKonfig } from "./fiaon-whatsapp";
@@ -54,10 +65,10 @@ import { WA_CODE_UNZUSTELLBAR, WA_CODE_MARKETING_GRENZE, WA_MARKETING_PAUSE_TAGE
 import { vorlageNutzbar } from "@shared/fiaon-lead-texte";
 import {
   MB_DIENST, MB_VON, MB_SCHEMA, businessAuftrag, businessWand, knopfAktion, kennungAusText, istGlobalEinstieg, vorstellungVoran,
-  satzWegMail, satzWegWhatsapp, satzTelefon, satzSpaeter, satzPasst, satzGebucht, satzErinnerung, satzUebergabe, istGespraechsweg,
-  wegText, mbGp, mbLandAusNummer, mbVorlagePerson, waGlobalLink, type Gespraechsweg, type MbGp,
+  satzWegMail, satzWegWhatsapp, satzTelefon, satzSpaeter, satzPasst, satzGebucht, satzErinnerung, satzUebergabe, satzAntwortHier, istGespraechsweg,
+  wegText, mbGp, mbLandAusNummer, mbVorlagePerson, waGlobalLink, type Gespraechsweg, type MbGp, type MbLand,
 } from "@shared/fiaon-mara-business";
-import { gespraechspersonFuerText } from "@shared/fiaon-global-lead-texte";
+import { gespraechspersonFuerText, leadLand } from "@shared/fiaon-global-lead-texte";
 import { antwortZeile, type LeadAntwort } from "@shared/fiaon-global-lead";
 import { imVersandfenster, berlinMinuten } from "@shared/fiaon-nicht-erreicht-nachfass";
 import { berlinHeuteIso } from "@shared/fiaon-geburtsdatum";
@@ -243,6 +254,22 @@ export interface BusinessKontakt {
   englisch: boolean;
   optin: boolean;
   antworten: string[];
+  /**
+   * E-556 Runde 3 (09.12.2026, K2-14): das Land SEINER Anfrage (Spalte fiaon_anfragen.land über leadLand: DE, AT, CH, jedes andere
+   * Kürzel = ANDERES) — null, wenn dort nichts Brauchbares steht oder die Anfrage aus WhatsApp kam (dann gilt die Nummer).
+   */
+  land: MbLand | null;
+}
+
+/**
+ * E-556 Runde 3 (09.12.2026, K2-14): das Land einer Anfrage für Maras Länderregeln — dieselbe Spalte und dieselbe Regel wie die
+ * Lead-Mails und die Info-Mail (leadLand). Eine Anfrage, die AUS WhatsApp kam (ip „whatsapp“), zählt nicht: Ihr Land ist nur aus
+ * der Nummer geraten, mit der Vorgabe „DE“ (anfrageAusWhatsapp) — dort entscheidet weiter die Nummer selbst (eine fremde Vorwahl
+ * bliebe sonst nicht mehr „unbekannt = so vorsichtig wie Österreich“). Rein.
+ */
+export function anfrageLandFuerMara(a: { land?: unknown; ip?: unknown } | null | undefined): MbLand | null {
+  if (!a || String(a.ip ?? "") === "whatsapp") return null;
+  return leadLand(a.land);
 }
 
 async function zahlenderPrivatkunde(nummer: string, personId: number | null, lauf: Lauf): Promise<boolean> {
@@ -278,7 +305,8 @@ export async function businessKontakt(nummerRoh: string, personId: number | null
     if (!anfrageId && !z) return null;
     if (await zahlenderPrivatkunde(nummer, personId, lauf)) return null;
     let a: any = null;
-    if (anfrageId) [a] = (await lauf`SELECT id, name, firma, email, telefon, text FROM fiaon_anfragen WHERE id = ${anfrageId}`) as any[];
+    // E-556 Runde 3 (K2-14): dazu land und ip — das Land seiner Anfrage geht vor der Vorwahl seiner WhatsApp-Nummer (anfrageLandFuerMara).
+    if (anfrageId) [a] = (await lauf`SELECT id, name, firma, email, telefon, text, land, ip FROM fiaon_anfragen WHERE id = ${anfrageId}`) as any[];
     const link = anfrageId ? await leadCodeSichern(anfrageId, { lauf }).catch(() => null) : null;
     const [d] = anfrageId ? (await lauf`SELECT antworten, firma_id FROM fiaon_lead_dossier WHERE anfrage_id = ${anfrageId} ORDER BY id DESC LIMIT 1`.catch(() => [])) as any[] : [];
     const roh = Array.isArray(d?.antworten) ? d.antworten : (typeof d?.antworten === "string" ? (() => { try { return JSON.parse(d.antworten); } catch { return []; } })() : []);
@@ -311,6 +339,7 @@ export async function businessKontakt(nummerRoh: string, personId: number | null
       englisch: /^Sprache:\s*Englisch/m.test(String(a?.text ?? "")),
       optin: !!z?.optin_am,
       antworten,
+      land: anfrageLandFuerMara(a),
     };
   } catch (e) {
     console.error("[MARA-BUSINESS] businessKontakt:", String((e as Error)?.message || e).slice(0, 200));
@@ -596,8 +625,10 @@ export async function maraBusinessAntwortet(ein: MbEin): Promise<{ gesendet: boo
   if (k.anfrageId) await sqlPool`UPDATE fiaon_lead_weg SET antwort_am = COALESCE(antwort_am, NOW()), updated_at = NOW() WHERE anfrage_id = ${k.anfrageId}`.catch(() => {});
   // E-556 (08.12.2026): wer das Erstgespräch führt — EINMAL je Bearbeitung (gespraechsLageLesen) — und das Land aus seiner
   // WhatsApp-Nummer (49/43/41, sonst unbekannt = so vorsichtig wie Österreich). Beides geht an Sätze, Auftrag und Wand.
+  // E-556 Runde 3 (K2-14): das Land zuerst aus SEINER Anfrage (k.land), dann aus der Nummer. Vorher nur die Nummer — ein Lead mit
+  // „AT“ in der Anfrage und deutscher Handynummer bekam von Mara das Wissen für Deutschland (W, N und Info-Mail: Österreich).
   const gp = await mbGespraechspersonLesen();
-  const land = mbLandAusNummer(nummer);
+  const land = k.land ?? mbLandAusNummer(nummer);
 
   // 1. Ein Knopf einer Business-Vorlage — feste Sätze, ohne KI (auch in der KI-Pause).
   const knopf = knopfAktion(ein.neuesteRein.text, ein.neuesteRein.knopf);
@@ -623,7 +654,8 @@ export async function maraBusinessAntwortet(ein: MbEin): Promise<{ gesendet: boo
     if (knopf.art === "passt") return fertig(satzPasst(termin?.text ?? null, k.englisch, terminGp(termin, gp)), "Termin bestätigt");
     if (knopf.art === "antwort_lesen") {
       await ein.anJustinUebergeben(`FIAON Global — ${k.name || "der Lead"} möchte deine Antwort auf WhatsApp lesen (Knopf „Ja, bitte“). Das Fenster ist jetzt offen: bitte im WhatsApp-Raum senden.`);
-      return fertig(k.englisch ? "Thank you, Mr Schwarzott will send you his answer here." : "Danke, Herr Schwarzott schickt Ihnen seine Antwort hier.", "Antwort-Wunsch an Justin");
+      // E-556 Runde 3 (K2-11): vorher hier getippt („Herr Schwarzott schickt …“) → satzAntwortHier; mit Gesprächsperson „Justin Schwarzott“.
+      return fertig(satzAntwortHier(k.englisch, terminGp(termin, gp)), "Antwort-Wunsch an Justin");
     }
   }
 
@@ -633,10 +665,16 @@ export async function maraBusinessAntwortet(ein: MbEin): Promise<{ gesendet: boo
   const { erzaehltLesen } = await import("./fiaon-lead-weg");
   const erzaehlt = k.firmaId ? (await erzaehltLesen(k.firmaId).catch(() => [])).slice(0, 4).map((x) => x.text) : [];
   const anweisung = String((await einstellung(MB_SCHLUESSEL.anweisung)) ?? "").trim() || null;
+  // E-556 Runde 3 (T2-4/K2-13): Steht schon ein Termin, gilt für Auftrag, Wand und Übergabe-Satz dessen Gastgeber (terminGp) — mit
+  // Termin stehen keine freien Zeiten im Auftrag, die Person des Termins passt also für den ganzen Auftrag. Vorher → nachher: die
+  // heutige Einstellung („Sein Erstgespräch mit <heutige Person> steht“, auch bei einem Termin in Justins Kalender; die Wand hielt
+  // dann den richtigen Satz „Gespräch mit Herrn Schwarzott“ an) → der Gastgeber, wie in satzPasst, Terminnachricht und Erinnerung.
+  // Ohne Termin bleibt es die heutige Einstellung.
+  const gpFall = terminGp(termin, gp);
   const auftrag = businessAuftrag({
     anrede: k.anrede, firma: k.firma || null, email: k.email || null, antworten: k.antworten, weg: k.weg, termin: termin?.text ?? null,
     freieZeiten: zeiten.alle.slice(0, 8).map((x) => `${x.text} [${x.tag} ${x.zeit}]`), link: k.link, ersteAntwort,
-    englisch: k.englisch, erzaehlt, anweisung, gespraechsperson: gp, land,
+    englisch: k.englisch, erzaehlt, anweisung, gespraechsperson: gpFall, land,
   });
   const { kiAufruf, antwortLesen } = await import("./fiaon-postmeister-agent");
   const { kiModell } = await import("./fiaon-ki-kasse");
@@ -658,13 +696,14 @@ export async function maraBusinessAntwortet(ein: MbEin): Promise<{ gesendet: boo
       obj = null;
     }
     const text = String(obj?.antwort ?? "").trim();
-    // E-556: die Wand kennt jetzt auch Gesprächsperson und Land (nur strenger).
-    funde = obj ? [...sendePruefung(text), ...businessWand(text, { ersteAntwort, gp, land })] : ["keine Antwort der KI"];
+    // E-556: die Wand kennt jetzt auch Gesprächsperson und Land (nur strenger). Runde 3 (T2-4): die Person des Falls (gpFall).
+    funde = obj ? [...sendePruefung(text), ...businessWand(text, { ersteAntwort, gp: gpFall, land })] : ["keine Antwort der KI"];
     if (!funde.length) break;
   }
   if (!obj || funde.length) {
     await ein.anJustinUebergeben(`FIAON Global — Mara Business konnte nicht sicher antworten (${funde.join(" · ").slice(0, 200)}). Er schreibt: „${seinText.slice(0, 300)}“ — bitte selbst antworten (WhatsApp-Raum).`);
-    return fertig(satzUebergabe(k.englisch), "Wand zweimal getroffen — an Justin übergeben");
+    // E-556 Runde 3 (K2-11): mit Gesprächsperson „… an Justin Schwarzott weiter“ (ohne: byte-gleich „an Herrn Schwarzott“).
+    return fertig(satzUebergabe(k.englisch, gpFall), "Wand zweimal getroffen — an Justin übergeben");
   }
 
   // 3. Handeln: Weg, Termin, Notiz, Übergabe.
@@ -709,13 +748,14 @@ export async function maraBusinessAntwortet(ein: MbEin): Promise<{ gesendet: boo
         const steht = await kommendesGespraech(k, sqlPool).catch(() => null);
         if (steht) text = satzPasst(steht.text, k.englisch, terminGp(steht, gp));
         else {
-          text = satzWunschWeitergegeben(zeitText(e.slot.tag, e.slot.zeit), k.englisch);
+          // E-556 Runde 3 (K2-11): mit Gesprächsperson „… an Justin Schwarzott weiter“ (ohne: byte-gleich wie vorher).
+          text = satzWunschWeitergegeben(zeitText(e.slot.tag, e.slot.zeit), k.englisch, gp);
           await ein.anJustinUebergeben(`FIAON Global — ${wer} möchte ${zeitText(e.slot.tag, e.slot.zeit)} (auf WhatsApp mit Mara), laut Kalender steht schon ein Gespräch, Mara findet es aber nicht. Bitte prüfen und ihm auf WhatsApp bestätigen.`);
         }
         handlungen.push("Gespräch stand schon");
       } else {
         // Ein technischer Fehler ist nie „vergeben“ — der Wunsch geht an Justin, der Kunde erfährt die Wahrheit.
-        text = satzWunschWeitergegeben(zeitText(e.slot.tag, e.slot.zeit), k.englisch);
+        text = satzWunschWeitergegeben(zeitText(e.slot.tag, e.slot.zeit), k.englisch, gp);
         await ein.anJustinUebergeben(`FIAON Global — ${wer} möchte ${zeitText(e.slot.tag, e.slot.zeit)} (auf WhatsApp mit Mara vereinbart, die Zeit ist frei), aber Mara konnte nicht eintragen (${b.detail}). Bitte im Firmen-Cockpit „Termin bei Justin eintragen“ und ihm auf WhatsApp bestätigen.`);
         handlungen.push(`Eintragen ging nicht (${b.detail}) — an Justin übergeben`);
       }
@@ -725,8 +765,8 @@ export async function maraBusinessAntwortet(ein: MbEin): Promise<{ gesendet: boo
     } else {
       await nichtFrei(e.wunsch, e.alternativen);
     }
-    // Wache: nie wörtlich dieselbe Absage wie eben (der Befund: fünfmal derselbe Satz).
-    if (letzteMara && waAbsageForm(text) && text.trim() === letzteMara.trim()) text = satzUebergabe(k.englisch);
+    // Wache: nie wörtlich dieselbe Absage wie eben (der Befund: fünfmal derselbe Satz). Hier steht kein Termin — gp ist die heutige Einstellung.
+    if (letzteMara && waAbsageForm(text) && text.trim() === letzteMara.trim()) text = satzUebergabe(k.englisch, gp);
   }
   if (obj.notiz && k.firmaId) {
     const { erzaehltVermerken } = await import("./fiaon-lead-weg");
@@ -789,6 +829,40 @@ export function gespraechsVorlage(
 
 /** E-556 Runde 2 (T2): der Stand an der Zeile, solange die neue Begrüßung im Team-Modus auf Metas Freigabe wartet (Muster „wartet: …“). */
 export const BEGRUESSUNG_WARTET_V2 = `wartet: ${VORLAGE_V2.willkommen} noch nicht von Meta freigegeben, das Erstgespräch führt die Gesprächsperson`;
+
+// ── E-556 Runde 3 (09.12.2026, T2-5): „WARTET“ NUR, SOLANGE META WIRKLICH NOCH PRÜFT ──────────────────────────────
+// Befund (Gegenprüfung 2): Der Vermerk „wartet“ fragte nur, ob die neue Vorlage NICHT nutzbar ist — „Meta prüft noch“ und „Meta hat
+// abgelehnt“ sahen gleich aus. Lehnte Meta fiaon_gl_willkommen_v2 oder fiaon_gl_termin_v2 ab, bekäme im Team-Modus kein Lead mehr
+// seine Begrüßung bzw. Terminnachricht, und der Wächter „Lead-Kette“ zeigte dauerhaft nur gelb, ohne Mail (vor Runde 2: rot mit Mail).
+// Jetzt liest der Takt Metas Stand (vorlagenStand, EINMAL je Lauf und nur, wenn eine Meldung wartet) und vermerkt „wartet“ nur, solange
+// die Vorlage in Prüfung oder noch nicht eingereicht ist. Bei jedem anderen Stand (abgelehnt, pausiert, abgeschaltet …) setzt er
+// keinen Vermerk und nimmt einen gesetzten zurück — der Wächter meldet dann rot, mit Mail an Justin.
+/** Metas Stände, in denen eine eingereichte Vorlage noch auf dem Weg zur Freigabe ist (APPROVED: eben freigegeben, der Freigabe-Speicher zieht binnen fünf Minuten nach). */
+const META_WARTE_STAENDE: readonly string[] = ["PENDING", "IN_APPEAL", "APPROVED"];
+/**
+ * Wartet die Vorlage `name` bei Meta noch — oder hat Meta entschieden? `stand` = Metas Liste (Name + Stand), null = nicht lesbar.
+ *   „wartet“     in Prüfung (PENDING, IN_APPEAL), eben freigegeben — oder noch nicht eingereicht (steht nicht in Metas Liste; der Lauf
+ *                wa_vorlagen_einreichen reicht sie von selbst ein)
+ *   „abgelehnt“  REJECTED, PAUSED, DISABLED und jeder andere Stand — kein Vermerk „wartet“: der Wächter meldet rot, mit Mail an Justin
+ *   „unbekannt“  Metas Liste war nicht lesbar — der Takt lässt die Zeile, wie sie ist (kein neuer Vermerk; es bleibt beim Rot)
+ * Rein.
+ */
+export function v2MetaUrteil(stand: readonly { name: string; status: string }[] | null | undefined, name: string): "wartet" | "abgelehnt" | "unbekannt" {
+  if (!stand) return "unbekannt";
+  const st = stand.filter((t) => t.name === name).map((t) => String(t.status ?? "").trim().toUpperCase());
+  if (!st.length) return "wartet";
+  return st.some((s) => META_WARTE_STAENDE.includes(s)) ? "wartet" : "abgelehnt";
+}
+/** Metas Stand unserer Vorlagen (Name + Stand) für v2MetaUrteil — null, wenn Meta gerade nicht lesbar ist. Wirft nie. */
+async function metaVorlagenLesen(): Promise<{ name: string; status: string }[] | null> {
+  try {
+    const { vorlagenStand } = await import("./fiaon-whatsapp");
+    return (await vorlagenStand()).map((t) => ({ name: t.name, status: t.status }));
+  } catch (e) {
+    console.error("[MARA-BUSINESS] Stand der Vorlagen bei Meta:", String((e as Error)?.message ?? e).slice(0, 160));
+    return null;
+  }
+}
 const WILLKOMMEN_MAX_TAG = 40;
 /** E-487 (09.11.2026): so viele Anfragen prüft die Begrüßung je Takt — die neuesten zuerst (vorher 30, die ältesten zuerst). */
 export const WA_KANDIDATEN = 60;
@@ -1044,6 +1118,9 @@ export async function waGlobalTakt(lauf: Lauf = sqlPool): Promise<Record<string,
     // (Begrüßung, Nachfrage, Termin ohne bekannten Gastgeber); zu einem gebuchten Termin gilt dessen Gastgeber (terminGp, T3).
     let gpLauf: MbGp | undefined;
     const gpHeute = async (): Promise<MbGp> => (gpLauf !== undefined ? gpLauf : (gpLauf = await mbGespraechspersonLesen()));
+    // E-556 Runde 3 (T2-5): Metas Stand der neuen Vorlagen (…_v2) — EINMAL je Lauf und erst gelesen, wenn im Team-Modus eine Meldung wartet.
+    let metaStand: { name: string; status: string }[] | null | undefined;
+    const v2Urteil = async (name: string) => v2MetaUrteil(metaStand !== undefined ? metaStand : (metaStand = await metaVorlagenLesen()), name);
 
     // 0. E-487: Ja-Zeilen ohne Anfrage verknüpfen (letzte neun Ziffern) — falsch gelesene Nummern ziehen um.
     zahl.verknuepft += await jaVerknuepfen(lauf);
@@ -1101,9 +1178,19 @@ export async function waGlobalTakt(lauf: Lauf = sqlPool): Promise<Record<string,
         // E-556 Runde 2 (T2): Team-Modus, und Meta hat die neue Begrüßung noch nicht freigegeben — KEINE Begrüßung (die alte sagt
         // „Herr Schwarzott legt den Weg fest“). Die Zeile trägt „wartet: …“ (wie bei der Bremse): Der Wächter „Lead-Kette“ führt den
         // Fall gelb ohne Mail an Justin; gibt Meta frei, schickt der nächste Takt sie (in den drei Tagen der Begrüßung).
-        await lauf`UPDATE fiaon_wa_global SET willkommen_status = ${BEGRUESSUNG_WARTET_V2}, updated_at = NOW()
-                    WHERE nummer = ${ziel.nummer} AND willkommen_am IS NULL AND willkommen_status IS DISTINCT FROM ${BEGRUESSUNG_WARTET_V2}`
-          .catch((e: unknown) => console.error("[MARA-BUSINESS] Begrüßung wartet:", String((e as Error)?.message ?? e).slice(0, 160)));
+        // E-556 Runde 3 (T2-5): der Vermerk nur, solange Meta die Vorlage prüft oder sie noch nicht eingereicht ist (v2MetaUrteil).
+        // Hat Meta abgelehnt oder pausiert: kein Vermerk, ein gesetzter fällt weg — der Wächter meldet rot, mit Mail an Justin
+        // (vorher dauerhaft gelb). Ist Metas Liste gerade nicht lesbar, bleibt die Zeile, wie sie ist.
+        const urteil = await v2Urteil(VORLAGE_V2.willkommen);
+        if (urteil === "wartet") {
+          await lauf`UPDATE fiaon_wa_global SET willkommen_status = ${BEGRUESSUNG_WARTET_V2}, updated_at = NOW()
+                      WHERE nummer = ${ziel.nummer} AND willkommen_am IS NULL AND willkommen_status IS DISTINCT FROM ${BEGRUESSUNG_WARTET_V2}`
+            .catch((e: unknown) => console.error("[MARA-BUSINESS] Begrüßung wartet:", String((e as Error)?.message ?? e).slice(0, 160)));
+        } else if (urteil === "abgelehnt") {
+          await lauf`UPDATE fiaon_wa_global SET willkommen_status = NULL, updated_at = NOW()
+                      WHERE nummer = ${ziel.nummer} AND willkommen_am IS NULL AND willkommen_status = ${BEGRUESSUNG_WARTET_V2}`
+            .catch((e: unknown) => console.error("[MARA-BUSINESS] Begrüßung wartet nicht mehr:", String((e as Error)?.message ?? e).slice(0, 160)));
+        }
         continue;
       }
       const k = await businessKontakt(ziel.nummer, null, lauf);
@@ -1200,9 +1287,18 @@ export async function waGlobalTakt(lauf: Lauf = sqlPool): Promise<Record<string,
           // Vorlage (die alte nennt Justin). Die Zeile trägt den Termin als „wartet“ (termin_wartet_id): Der Wächter „Lead-Kette“ führt
           // den Fall gelb ohne Mail an Justin (vorher nach 30 Fensterminuten rot, eine Mail je Termin). Gibt Meta frei, schickt der
           // nächste Takt sie (termin_gemeldet_id wie immer). Scheitert der Vermerk (Spalte fehlt noch), bleibt es beim alten Rot.
-          await lauf`UPDATE fiaon_wa_global SET termin_wartet_id = ${termin.id}::int, updated_at = NOW()
-                      WHERE nummer = ${nummer} AND termin_wartet_id IS DISTINCT FROM ${termin.id}::int`
-            .catch((e: unknown) => console.error("[MARA-BUSINESS] Terminnachricht wartet:", String((e as Error)?.message ?? e).slice(0, 160)));
+          // E-556 Runde 3 (T2-5): der Vermerk nur, solange Meta fiaon_gl_termin_v2 prüft oder sie noch nicht eingereicht ist; hat Meta
+          // abgelehnt oder pausiert, fällt er weg — der Wächter meldet rot, mit Mail an Justin (vorher dauerhaft gelb).
+          const urteil = await v2Urteil(VORLAGE_V2.termin);
+          if (urteil === "wartet") {
+            await lauf`UPDATE fiaon_wa_global SET termin_wartet_id = ${termin.id}::int, updated_at = NOW()
+                        WHERE nummer = ${nummer} AND termin_wartet_id IS DISTINCT FROM ${termin.id}::int`
+              .catch((e: unknown) => console.error("[MARA-BUSINESS] Terminnachricht wartet:", String((e as Error)?.message ?? e).slice(0, 160)));
+          } else if (urteil === "abgelehnt") {
+            await lauf`UPDATE fiaon_wa_global SET termin_wartet_id = NULL, updated_at = NOW()
+                        WHERE nummer = ${nummer} AND termin_wartet_id = ${termin.id}::int`
+              .catch((e: unknown) => console.error("[MARA-BUSINESS] Terminnachricht wartet nicht mehr:", String((e as Error)?.message ?? e).slice(0, 160)));
+          }
         }
       }
 

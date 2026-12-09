@@ -313,7 +313,10 @@ export function mbFakten(land?: MbLand | null, gp?: MbGp, sprache: SatzSprache =
         `${WEITERE_SAETZE.MIAMI[s]} ${LF.miami}`,
         `Will er die Gesellschaft ohne Kapital: ${LF.ohneKapital}`,
       ]
-      : [r === "ANDERES" ? `Kapital, Finanzierung, Konto und Karte (nur auf seine Frage): ${LF.anderesLand}` : FESTE_SAETZE.S17[s]]),
+      // E-556 Runde 4 (09.12.2026, Gegenprüfung 3, Fund 9b): Die Zeile hieß „Kapital, Finanzierung, Konto und Karte (nur auf seine
+      // Frage): …“. Seit die Wand für ein anderes Land die Wörter „Konto“ und „Karte“ anhält (wie für die Schweiz), nennt die Zeile
+      // sie nicht mehr — sonst lüde das Wissen Mara zu einem Wort ein, das die Wand dann stoppt. Die Grenze unten nennt die Themen.
+      : [r === "ANDERES" ? `Kapital, Finanzierung und alles Weitere zu seinem Vorhaben (nur auf seine Frage): ${LF.anderesLand}` : FESTE_SAETZE.S17[s]]),
     `Hat er schon eine US-Gesellschaft: ${LF.bestand} ${WEITERE_SAETZE["UNTERLAGEN-ZUERST"][s]}`,
     `Ist das seriös? ${serioes(s)}`,
     beleg("fuerWenNicht", s),
@@ -548,7 +551,17 @@ const JUSTIN_FUEHRT = new RegExp([
   String.raw`\b(?:Gespräch|Erstgespräch|Termin|Telefonat)\s+(?:mit|bei)\s+(?:Herrn\s+|Justin\s+)?Schwarzott\b`,
   String.raw`\b(?:Mr\.?|Justin)\s+Schwarzott\b${SCHWARZOTT_EINSCHUB}\b(?:will\s+call|has\s+time|is\s+free|calls?\s+you|leads?)\b`,
   String.raw`\b(?:call|meeting|appointment)\s+with\s+(?:Mr\.?\s+|Justin\s+)?Schwarzott\b`,
-  String.raw`\b(?:Herrn?|Justin|Mr\.?)\s+Schwarzott\b\s*[,;:—–-]\s*(?:er|he)\b[^.?!\n]{0,60}?\b(?:führt|ruft|hat\b[^.?!\n]{0,60}?\bfrei|will\s+call|has\s+time|is\s+free|calls?\s+you|leads?)\b`,
+  // E-556 Runde 4 (09.12.2026, Gegenprüfung 3, Technik-Fund 2): die fünfte Alternative neu. Vorher griff sie nur, wenn das Satzzeichen
+  // DIREKT nach dem Namen stand — „Ich gebe das an Justin Schwarzott weiter, er ruft Sie morgen an.“, „…, und er ruft Sie an“,
+  // „…, dann ruft er Sie an“, „…, who will call you tomorrow.“ rutschten durch (Runde 1 hielt sie an), und ihre Lücke lief über
+  // Kommas (Fehlalarm: „Die E-Mails schreibt Justin Schwarzott – er meldet sich schriftlich, und Erika Beispiel ruft Sie … an.“).
+  // Nachher: Name, bis zu 40 Zeichen OHNE Satzzeichen, dann Satzzeichen, wahlweise „und/dann/and/then“, dann „er/he/who“ mit einem
+  // Verb aus der Liste im selben Teilsatz — oder „ruft er“, „führt er“. Kein Flag außer i.
+  String.raw`\b(?:Herrn?|Justin|Mr\.?)\s+Schwarzott\b[^.?!\n,;:—–]{0,40}?(?:[,;:—–]|\s-\s)\s*(?:(?:und|dann|danach|and|then)\s+)?(?:(?:er|he|who)\b[^.?!\n,;:—–]{0,60}?\b(?:führt|ruft|hat\b[^.?!\n,;:—–]{0,60}?\bfrei|will\s+call|has\s+time|is\s+free|calls?\s+you|leads?)\b|(?:ruft|führt)\s+er\b)`,
+  // E-556 Runde 4 (Gegenprüfung 3, Fund 9a): das Verb VOR dem Namen — „Das Erstgespräch führt Justin Schwarzott.“, „Dann ruft Herr
+  // Schwarzott Sie morgen an.“ (traf bisher keine Alternative, auch in Runde 1 nicht). „… führt Erika Beispiel aus dem Büro von
+  // Justin Schwarzott“ bleibt frei (dort steht ein anderer Name direkt nach dem Verb).
+  String.raw`\b(?:führt|ruft|leads?|calls?)\s+(?:Sie\s+|you\s+)?(?:(?:Herrn?|Mr\.?)\s+|Justin\s+)Schwarzott\b`,
 ].join("|"), "i");
 // E-556: Österreich (und unbekanntes Land) — kein Wort zu Finanzierung, Auszahlung, Kapital, Konto, Karte, Kredit, kein Betrag,
 // nie „Unternehmensberatung“ (LAENDER_REGELN.AT). Schweiz — Konto und Karte nie (nur der Satz KONTO-CH).
@@ -562,8 +575,11 @@ const CH_WORT = new RegExp(String.raw`(?<![\p{L}])(?:\p{L}*kont(?:o|en)\p{L}*|\p
  * Alle Funde der Business-Wand — leer heißt: darf raus (die Hauswand sendePruefung kommt zusätzlich). Rein.
  * E-556: `gp` (führt jemand aus dem Team → nie „Herr Schwarzott führt/hat frei/ruft an“) und `land` (fehlt = keine
  * Länderprüfung; null = unbekannt → wie Österreich) — beides nur strenger.
+ * E-556 Runde 4 (09.12.2026, Gegenprüfung 3, Fund 9b und 9c) — beides nur strenger: Für ein ANDERES Land gilt zu Konto und Karte
+ * dieselbe Wortprüfung wie für die Schweiz (vorher stand die Regel K2-5 nur in Wissen und Grenze). `englisch` (wahlweise): In einer
+ * englischen Antwort heißt es „priority handling“ — „Fast-Track“ wird dort angehalten (vorher wusste die Wand die Sprache nicht).
  */
-export function businessWand(text: string, ctx: { ersteAntwort: boolean; gp?: MbGp; land?: MbLand | null }): string[] {
+export function businessWand(text: string, ctx: { ersteAntwort: boolean; gp?: MbGp; land?: MbLand | null; englisch?: boolean }): string[] {
   const t = String(text ?? "");
   const f: string[] = [];
   if (!t.trim()) f.push("leere Antwort");
@@ -594,6 +610,12 @@ export function businessWand(text: string, ctx: { ersteAntwort: boolean; gp?: Mb
     if (at) f.push(`Österreich/unbekanntes Land: „${at[0].slice(0, 40)}“ — kein Wort zu Finanzierung, Kapital, Konto, Karte, kein Betrag, nie „Unternehmensberatung“ (sag: „${FESTE_SAETZE.S17.de}“).`);
     const ch = regel === "CH" ? CH_WORT.exec(t) : null;
     if (ch) f.push(`Schweiz: „${ch[0].slice(0, 40)}“ — Konto und Karte nie ansprechen (nur: „${WEITERE_SAETZE["KONTO-CH"].de}“).`);
+    const anderes = regel === "ANDERES" ? CH_WORT.exec(t) : null;
+    if (anderes) f.push(`Anderes Land: „${anderes[0].slice(0, 40)}“ — Konto und Karte nie ansprechen (nur: „${LF.anderesLand}“).`);
+  }
+  if (ctx.englisch) {
+    const ft = /\bfast-?\s?track\w*/i.exec(t);
+    if (ft) f.push(`Englisch: „${ft[0].slice(0, 40)}“ — auf Englisch heißt es „priority handling“.`);
   }
   return f;
 }
@@ -611,9 +633,13 @@ export function vorstellungVoran(text: string, englisch = false): string {
 // Bei Justin bleiben: Übergabe (satzUebergabe, „schickt Ihnen seine Antwort hier“) und der E-Mail-Weg (satzWegMail, js@).
 // E-556 Runde 3 (K2-11): Die Übergabe bleibt bei Justin, nennt ihn mit gp aber beim vollen Namen (satzUebergabe, satzAntwortHier,
 // die Übergabe-Fassung von satzNichtFrei und satzWunschWeitergegeben in shared/fiaon-mara-wa-termin.ts).
-export function satzWegMail(email: string | null, englisch = false): string {
-  if (englisch) return `Of course. Mr Schwarzott will write to you personally${email ? ` at ${email}` : ""}. If a short question comes up in the meantime, I am here for you.`;
-  return `Sehr gern. Herr Schwarzott schreibt Ihnen persönlich per E-Mail${email ? ` an ${email}` : ""}. Wenn zwischendurch eine kurze Frage aufkommt, bin ich hier für Sie da.`;
+// E-556 Runde 4 (09.12.2026, Gegenprüfung 3, Fund 5 — Rest von K2-11): Auch der E-Mail-Weg nennt Justin mit gp beim vollen Namen.
+// Vorher sagte der feste Satz nach dem Knopf „Per E-Mail“ im Team-Modus weiter „Herr Schwarzott schreibt Ihnen persönlich …“ —
+// „Herr Schwarzott“ allein steht aber nur, wenn Justin selbst das Gespräch führt; im selben Chat sagten die anderen festen Sätze
+// schon „Justin Schwarzott“. Der Satz geht ohne KI hinaus (auch in der KI-Pause). Ohne gp BYTE-GLEICH wie vorher.
+export function satzWegMail(email: string | null, englisch = false, gp?: MbGp): string {
+  if (englisch) return `Of course. ${gp ? "Justin Schwarzott" : "Mr Schwarzott"} will write to you personally${email ? ` at ${email}` : ""}. If a short question comes up in the meantime, I am here for you.`;
+  return `Sehr gern. ${gp ? "Justin Schwarzott" : "Herr Schwarzott"} schreibt Ihnen persönlich per E-Mail${email ? ` an ${email}` : ""}. Wenn zwischendurch eine kurze Frage aufkommt, bin ich hier für Sie da.`;
 }
 export function satzWegWhatsapp(englisch = false): string {
   return englisch

@@ -1007,6 +1007,10 @@ export async function radarAntwortSenden(postId: number, textRoh: string | null 
   // „[Gesprächsperson]“ angehalten wurde, ging mit einem Klick unverändert hinaus. Jetzt hält auch der Klick ihn an (nur strenger).
   const platzhalter = RADAR_PLATZHALTER.exec(text);
   if (platzhalter) throw new RadarFehler(`In der Antwort steht noch ein Platzhalter („${platzhalter[0]}“) — bitte ersetzen, dann senden.`);
+  // E-556 Runde 4 (Gegenprüfung 3, Technik-Fund 7): dasselbe für den Bank-Satz (E-468) — ein Entwurf, der WEGEN eines Bank-Satzes
+  // angehalten wurde, ging mit einem Klick unverändert hinaus (die Wortwand oben kennt den Bank-Satz nicht). Nur strenger.
+  const bankSatz = radarBankVorbehalt(text);
+  if (bankSatz) throw new RadarFehler(`In der Antwort steht ein Bank-Satz („${bankSatz.slice(0, 60)}“) — bitte streichen, dann senden.`);
   // Atomar: nur EIN Klick sendet.
   const [frei] = (await sqlPool`UPDATE fiaon_radar_post SET mara_status = 'sendet' WHERE id = ${postId} AND COALESCE(mara_status, '') <> 'gesendet' AND COALESCE(mara_status, '') <> 'sendet' RETURNING id`) as any[];
   if (!frei) throw new RadarFehler("Die Antwort wird gerade gesendet.");

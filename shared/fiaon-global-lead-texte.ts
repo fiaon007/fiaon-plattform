@@ -53,8 +53,27 @@ export type LeadMailArt = "willkommen" | "n1" | "n2" | "n3";
  */
 export function leadLand(roh: unknown): SatzLand | null {
   const l = String(roh ?? "").trim().toUpperCase();
-  if (l === "DE" || l === "AT" || l === "CH" || l === "ANDERES") return l;
-  return /^[A-Z]{2}$/.test(l) ? "ANDERES" : null;
+  if (l === "ANDERES") return l;
+  // E-556 Runde 4 (09.12.2026): über landKuerzel — auch ein ausgeschriebenes Land („Österreich“) wird gelesen.
+  const k = landKuerzel(l);
+  if (k === "DE" || k === "AT" || k === "CH") return k;
+  return k ? "ANDERES" : null;
+}
+
+/**
+ * E-556 Runde 4 (09.12.2026, Gegenprüfung 3, Technik-Fund 5): die Länder-Angabe einer Anfrage als Kürzel mit zwei Buchstaben — auch
+ * ausgeschrieben. Vorher → nachher: Vorher wurden nur zwei Buchstaben gelesen; die Buchung schreibt ein gewähltes Land aber als Wort
+ * („Österreich“, globalKontaktLesen) — dann entschied die Vorwahl, und ein Lead mit „Österreich“ und deutscher Handynummer hätte
+ * überall die Deutschland-Fassung bekommen. Nachher: „Österreich/Austria“ → AT, „Schweiz/Switzerland“ → CH, „Deutschland/Germany“ → DE;
+ * zwei Buchstaben bleiben; alles andere "" (nichts Erkennbares). Rein.
+ */
+export function landKuerzel(roh: unknown): string {
+  const l = String(roh ?? "").trim().toUpperCase();
+  if (/^[A-Z]{2}$/.test(l)) return l;
+  if (l === "ÖSTERREICH" || l === "OESTERREICH" || l === "AUSTRIA") return "AT";
+  if (l === "SCHWEIZ" || l === "SWITZERLAND" || l === "SUISSE" || l === "SVIZZERA") return "CH";
+  if (l === "DEUTSCHLAND" || l === "GERMANY") return "DE";
+  return "";
 }
 
 /**
@@ -300,6 +319,25 @@ export function angabenSatz(antworten: readonly LeadAntwort[], sprache: LeadSpra
   const { satz } = vorhabenSatz(antworten, sprache, land);
   if (!satz && !antworten.some((a) => a.code && (sprache === "en" ? KUNDEN_SATZ_EN : KUNDEN_SATZ)[a.code])) return "";
   return `${sprache === "en" ? "We have the details from your form." : "Ihre Angaben aus dem Formular liegen uns vor."}${satz ? ` ${satz}` : ""}`;
+}
+
+/**
+ * E-556 Runde 4 (09.12.2026, Gegenprüfung 3, Fund 1 — „ein Produkt statt Pakete“ und FMA/E-488): der Satz der Terminbestätigung
+ * (global_termin), worum es im Gespräch geht. Vorher → nachher: Vorher stand er fest in der Vorlage, für JEDES Land:
+ * „… welches Paket dazu passt und was wir für Sie übernehmen — wir kümmern uns um alles bis zur Unterschrift bei der Bank.“
+ * Nachher ohne „Paket“ und nach dem Land (landFassung, wie W und N):
+ *   Deutschland           — Justins Satz, nur ohne den Paket-Halbsatz;
+ *   Schweiz, anderes Land — bis „übernehmen.“, danach der feste Satz KONTO-CH (kein Bank-Wort);
+ *   Österreich, unbekannt — bis „übernehmen.“ — kein Wort zu Bank, Konto oder Kapital.
+ * Rein.
+ */
+export function terminGespraechSatz(sprache: LeadSprache, land: SatzLand | null | undefined): string {
+  const en = sprache === "en";
+  const kern = en ? "We discuss where your company stands today and what we take on for you" : "Wir besprechen, wo Ihr Unternehmen heute steht und was wir für Sie übernehmen";
+  const fassung = landFassung(land ?? null);
+  if (fassung === "de") return `${kern} — ${en ? "we take care of everything right through to the signature at the bank." : "wir kümmern uns um alles bis zur Unterschrift bei der Bank."}`;
+  if (fassung === "ch") return `${kern}. ${WEITERE_SAETZE["KONTO-CH"][sprache]}`;
+  return `${kern}.`;
 }
 
 /** Der freigegebene Vorbereitungs-Absatz der Vortag-Mail (E-458, Justin 29.10.) — er bleibt, wo wir nichts von ihm wissen. */

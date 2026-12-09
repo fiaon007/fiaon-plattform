@@ -224,7 +224,7 @@ abschnitt("A5 Quelltext: Gastgeber, Weiche, „wartet“, gp an die Absage");
   // E-556 Runde 3 (T2-4/K2-13): Rest von T3 — steht ein Termin, bekommen auch der Auftrag an die KI und die Wand dessen Gastgeber.
   // Vorher die heutige Einstellung: „Sein Erstgespräch mit <heutige Person> steht“ auch bei einem Termin in Justins Kalender, und die
   // Wand hielt den richtigen Satz („Gespräch mit Herrn Schwarzott“) an.
-  ok(/const gpFall = terminGp\(termin, gp\);/.test(antw) && /gespraechsperson: gpFall, land,/.test(antw) && /businessWand\(text, \{ ersteAntwort, gp: gpFall, land \}\)/.test(antw)
+  ok(/const gpFall = terminGp\(termin, gp\);/.test(antw) && /gespraechsperson: gpFall, land,/.test(antw) && /businessWand\(text, \{ ersteAntwort, gp: gpFall, land, englisch: k\.englisch \}\)/.test(antw)
     && !/gespraechsperson: gp, land/.test(antw) && !/businessWand\(text, \{ ersteAntwort, gp, land \}\)/.test(antw),
     "Antwort (T2-4): Auftrag und Wand bekommen terminGp(termin, gp) — den Gastgeber des Termins, ohne Termin die heutige Einstellung");
   {
@@ -364,6 +364,20 @@ abschnitt("A7 E-556 Runde 3 (T2-5): v2MetaUrteil — „wartet“ nur, solange M
   gleich(MBS.v2MetaUrteil(stand([W2, "REJECTED"], [W2, "PENDING"]), W2), "wartet", "zwei Einträge (z. B. zwei Sprachen): einer in Prüfung → wartet");
   // Metas Liste nicht lesbar → „unbekannt“: der Takt lässt die Zeile, wie sie ist (kein neuer Vermerk — es bleibt beim Rot, nie stumm).
   gleich(MBS.v2MetaUrteil(null, W2), "unbekannt", "Metas Liste nicht lesbar → unbekannt");
+  // E-556 Runde 4 (09.12.2026, Gegenprüfung 3, Technik-Fund 6 — Rest von T2-5): Scheiterte schon das EINREICHEN, steht die Vorlage nie
+  // in Metas Liste — vorher zählte sie dann ohne Ende als „wartet“. Der Takt hängt die Fehler des letzten Einreich-Laufs an.
+  {
+    const mitFehler = MBS.einreichFehlerAnhaengen(stand([T2, "PENDING"]), [{ name: W2, grund: "Meta: Vorlage abgelehnt" }, { name: T2, grund: "x" }, { name: "—", grund: "WABA fehlt" }, { name: W2, grund: "doppelt" }]);
+    gleich(JSON.stringify(mitFehler), JSON.stringify([{ name: T2, status: "PENDING" }, { name: W2, status: "EINREICHEN_GESCHEITERT" }]),
+      "einreichFehlerAnhaengen: nur Vorlagen, die NICHT in Metas Liste stehen — einmal, ohne den Platzhalter „—“");
+    gleich(MBS.v2MetaUrteil(mitFehler, W2), "abgelehnt", "Einreichen gescheitert und nicht in Metas Liste → kein „wartet“ (rot mit Mail)");
+    gleich(MBS.v2MetaUrteil(mitFehler, T2), "wartet", "… steht die Vorlage doch in Metas Liste (in Prüfung), zählt Metas Stand");
+    gleich(JSON.stringify(MBS.einreichFehlerAnhaengen(stand([W2, "PENDING"]), null)), JSON.stringify([{ name: W2, status: "PENDING" }]), "ohne Fehlerliste unverändert");
+    gleich(MBS.v2MetaUrteil(MBS.einreichFehlerAnhaengen(stand(), []), W2), "wartet", "kein Fehler und nicht in der Liste → weiter „wartet“ (noch nicht eingereicht)");
+    const q = lies("server/lib/fiaon-mara-business.ts");
+    ok(/const fehler = await import\("\.\.\/routes\/fiaon-chef-auskunft"\)\.then\(\(m\) => m\.einreichenStand\(\)\.fehler\)\.catch\(\(\) => \[\]\);\s*return einreichFehlerAnhaengen\(stand, fehler\);/.test(q),
+      "Quelltext: metaVorlagenLesen hängt die Fehler des letzten Einreich-Laufs an (eine Störung dabei = ohne sie)");
+  }
   gleich(MBS.v2MetaUrteil(undefined, W2), "unbekannt", "… auch ohne Liste");
 }
 

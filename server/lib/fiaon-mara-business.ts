@@ -392,7 +392,9 @@ async function anfrageAusWhatsapp(nummer: string, text: string, lauf: Lauf): Pro
   const erg = await globalAnfrageAnnehmen({
     kontakt: {
       name: "", vorname: null, nachname: null, firma: "", email: "", telefon: `+${nummer}`,
-      paket: null, paketText: null, land: nummer.startsWith("41") ? "CH" : nummer.startsWith("43") ? "AT" : "DE", sprache: "de",
+      // E-556 Runde 4 (Gegenprüfung 3, Technik-Fund 5): nur 49/43/41 als Land, sonst leer — vorher bekam JEDE fremde Vorwahl die
+      // Vorgabe „DE“; W, N, Info-Mail und Cockpit hielten so einen Lead dann für Deutschland statt für ein anderes Land.
+      paket: null, paketText: null, land: mbLandAusNummer(nummer), sprache: "de",
     },
     wunschzeit: null,
     text: `Über WhatsApp an Mara (FIAON Global): „${String(text).slice(0, 400)}“`,
@@ -627,8 +629,12 @@ export async function maraBusinessAntwortet(ein: MbEin): Promise<{ gesendet: boo
   // WhatsApp-Nummer (49/43/41, sonst unbekannt = so vorsichtig wie Österreich). Beides geht an Sätze, Auftrag und Wand.
   // E-556 Runde 3 (K2-14): das Land zuerst aus SEINER Anfrage (k.land), dann aus der Nummer. Vorher nur die Nummer — ein Lead mit
   // „AT“ in der Anfrage und deutscher Handynummer bekam von Mara das Wissen für Deutschland (W, N und Info-Mail: Österreich).
+  // E-556 Runde 4 (09.12.2026, Gegenprüfung 3, Fund 2 — FMA/E-488): Österreich gewinnt immer. Sagt die Anfrage ODER die Vorwahl
+  // seiner WhatsApp-Nummer Österreich, spricht Mara nach der Österreich-Regel (vorher hob ein „DE“ in der Anfrage die Wand für
+  // eine +43-Nummer auf — lockerer als vor Runde 3, wo allein die Nummer zählte).
   const gp = await mbGespraechspersonLesen();
-  const land = k.land ?? mbLandAusNummer(nummer);
+  const landNummer = mbLandAusNummer(nummer);
+  const land = k.land === "AT" || landNummer === "AT" ? "AT" : (k.land ?? landNummer);
 
   // 1. Ein Knopf einer Business-Vorlage — feste Sätze, ohne KI (auch in der KI-Pause).
   const knopf = knopfAktion(ein.neuesteRein.text, ein.neuesteRein.knopf);
@@ -636,7 +642,8 @@ export async function maraBusinessAntwortet(ein: MbEin): Promise<{ gesendet: boo
     const termin = await kommendesGespraech(k, sqlPool).catch(() => null);
     if (knopf.art === "weg") {
       await wegSetzen(nummer, knopf.weg, "knopf", sqlPool, gp);
-      if (knopf.weg === "mail") return fertig(satzWegMail(k.email || null, k.englisch), "Weg E-Mail gewählt — Justin informiert");
+      // E-556 Runde 4 (Gegenprüfung 3, Fund 5): mit der Person des Falls — im Team-Modus „Justin Schwarzott schreibt Ihnen …“.
+      if (knopf.weg === "mail") return fertig(satzWegMail(k.email || null, k.englisch, terminGp(termin, gp)), "Weg E-Mail gewählt — Justin informiert");
       if (knopf.weg === "whatsapp") return fertig(satzWegWhatsapp(k.englisch), "Weg WhatsApp gewählt");
       // E-556 Runde 2 (T3): Steht schon ein Termin, spricht Mara von SEINEM Gastgeber (terminGp) — die heutige Einstellung nur ohne Termin.
       if (termin) return fertig(satzPasst(termin.text, k.englisch, terminGp(termin, gp)), "Telefon gewählt — Gespräch steht schon");
@@ -697,7 +704,8 @@ export async function maraBusinessAntwortet(ein: MbEin): Promise<{ gesendet: boo
     }
     const text = String(obj?.antwort ?? "").trim();
     // E-556: die Wand kennt jetzt auch Gesprächsperson und Land (nur strenger). Runde 3 (T2-4): die Person des Falls (gpFall).
-    funde = obj ? [...sendePruefung(text), ...businessWand(text, { ersteAntwort, gp: gpFall, land })] : ["keine Antwort der KI"];
+    // Runde 4 (Gegenprüfung 3, Fund 9c): dazu die Sprache — eine englische Antwort mit „Fast-Track“ hält die Wand an.
+    funde = obj ? [...sendePruefung(text), ...businessWand(text, { ersteAntwort, gp: gpFall, land, englisch: k.englisch })] : ["keine Antwort der KI"];
     if (!funde.length) break;
   }
   if (!obj || funde.length) {
@@ -853,11 +861,27 @@ export function v2MetaUrteil(stand: readonly { name: string; status: string }[] 
   if (!st.length) return "wartet";
   return st.some((s) => META_WARTE_STAENDE.includes(s)) ? "wartet" : "abgelehnt";
 }
+/**
+ * E-556 Runde 4 (09.12.2026, Gegenprüfung 3, Technik-Fund 6 — Rest von T2-5): Scheitert schon das EINREICHEN einer Vorlage (Meta
+ * lehnt das Anlegen ab, oder die Hauswand hält ihren Text an), steht sie nie in Metas Liste — sie zählte dann ohne Ende als „wartet“
+ * (gelb, ohne Mail). Nachher hängt der Takt die Fehler des letzten Einreich-Laufs an: jede dort genannte Vorlage, die NICHT in Metas
+ * Liste steht, bekommt den Stand „EINREICHEN_GESCHEITERT“ — v2MetaUrteil macht daraus von selbst „abgelehnt“ (rot, mit Mail). Rein.
+ */
+export function einreichFehlerAnhaengen(
+  stand: readonly { name: string; status: string }[], fehler: readonly { name?: unknown }[] | null | undefined,
+): { name: string; status: string }[] {
+  const da = new Set(stand.map((t) => t.name));
+  const gescheitert = (fehler ?? []).map((f) => String(f?.name ?? "").trim()).filter((n) => n && n !== "—" && !da.has(n));
+  return [...stand, ...Array.from(new Set(gescheitert)).map((name) => ({ name, status: "EINREICHEN_GESCHEITERT" }))];
+}
 /** Metas Stand unserer Vorlagen (Name + Stand) für v2MetaUrteil — null, wenn Meta gerade nicht lesbar ist. Wirft nie. */
 async function metaVorlagenLesen(): Promise<{ name: string; status: string }[] | null> {
   try {
     const { vorlagenStand } = await import("./fiaon-whatsapp");
-    return (await vorlagenStand()).map((t) => ({ name: t.name, status: t.status }));
+    const stand = (await vorlagenStand()).map((t) => ({ name: t.name, status: t.status }));
+    // Die Fehler des letzten Einreich-Laufs (im Arbeitsspeicher; nach einem Neustart leer, bis der Lauf wieder lief — dann gilt „wartet“).
+    const fehler = await import("../routes/fiaon-chef-auskunft").then((m) => m.einreichenStand().fehler).catch(() => []);
+    return einreichFehlerAnhaengen(stand, fehler);
   } catch (e) {
     console.error("[MARA-BUSINESS] Stand der Vorlagen bei Meta:", String((e as Error)?.message ?? e).slice(0, 160));
     return null;

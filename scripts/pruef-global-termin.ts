@@ -262,7 +262,10 @@ const DECKUNG = ["aufgabe_an_betreuer"];
     const funde = wandPruefen(`${mail.betreff}\n${mail.text}`, DECKUNG);
     ok("Betreff und Text bestehen die Wortwand", funde.length === 0, funde.map((f) => `${f.art}: „${f.treffer}“`).join(" / "));
     ok("die Mail siezt", !/\b(du|dich|dir|dein\w*)\b/i.test(mail.text), mail.text.match(/\b(du|dich|dir|dein\w*)\b/i)?.[0]);
-    ok("Firma, Paketwunsch, Datum und Uhrzeit stehen drin", ["Beispiel GmbH", "Global Banking", "22.09.2026", "10:30"].every((w) => mail.text.includes(w)));
+    // E-556 Runde 4 (09.12.2026), vorher → nachher: „Firma, Paketwunsch, Datum und Uhrzeit stehen drin“ (mit „Global Banking“) → die
+    // Zeile „Paketwunsch“ gibt es nicht mehr (ein Produkt statt Pakete, E-509), und der Satz „Wir besprechen …“ nennt kein Paket.
+    ok("Firma, Datum und Uhrzeit stehen drin", ["Beispiel GmbH", "22.09.2026", "10:30"].every((w) => mail.text.includes(w)));
+    ok("kein Paketwunsch und kein „Paket“ mehr in der Bestätigung (E-556)", !/Paketwunsch|Global Banking|Paket/.test(mail.text) && /Wir besprechen, wo Ihr Unternehmen heute steht und was wir für Sie übernehmen/.test(mail.text));
     // E-476 Scheibe 3 (05.11.2026), bewusst umgestellt — VORHER: der Institut-Satz musste drinstehen; NACHHER: er muss FEHLEN
     // (Justins Regel E-468 „kein Bank-Satz in Mails“, Gutachten 0, Mangel 18). An seiner Stelle Justins eigene Worte.
     ok("KEIN Satz „das Institut entscheidet“ (E-468)", !/entscheidet das jeweilige Institut|Institut entscheidet|Bank entscheidet/i.test(mail.text));

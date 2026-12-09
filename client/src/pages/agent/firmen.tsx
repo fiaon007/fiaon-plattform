@@ -70,13 +70,21 @@
 //     „Land unklar — erst nach dem Wohnsitz fragen.“
 //   · Österreich (K2-1): eine Firma aus Österreich ohne Anfrage und ohne erreichtes Gespräch bekommt keine Info-Mail — der Knopf
 //     ist aus, darunter steht „Nach Österreich geht keine Kaltakquise-Mail.“ (die Route sperrt dasselbe mit 409).
+//
+// E-556 Runde 4 (09.12.2026, nach der dritten Gegenprüfung), vorher → nachher:
+//   · Österreich ohne Anfrage: „keine Kaltakquise“ stand nur in der Leitfaden-Klappe und im Rundgang → jetzt AUF der Karte, über
+//     der Nummer, auch ohne hinterlegte E-Mail (KALTAKQUISE_AT_KARTE).
+//   · Sperre der Info-Mail nach Österreich: öffnete sich nach JEDEM „Erreicht — …“, auch „kein Interesse“ → nur noch nach seinem Ja
+//     (infoMailNachJa); „Lead“ heißt hier dasselbe wie in Route und KI-Vorbereitung (Stand-Leiste oder Quelle „global“).
+//   · Land: Österreich gewinnt immer (infoMailKartenLand) — sagt es die Anfrage ODER die Karte, gilt Österreich.
+//   · Unklares Land: der Satz unter dem Knopf verspricht keinen Weg mehr, den es nicht gibt („… (Land unklar).“).
 // ═══════════════════════════════════════════════════════════════════════════
 import { useCallback, useEffect, useState } from "react";
 import { AgentShell } from "./shared";
 import { useOffice } from "./OfficeShell";
 import { Rundgang } from "@/components/agent/Rundgang";
 import { RUNDGAENGE } from "./rundgaenge";
-import { globalLeitfaden, GLOBAL_ANGEBOT_OEFFNEN, honorarrechnerUrl, infoMailLand, INFO_MAIL_FASSUNG_WORT, infoMailHinweis, INFO_MAIL_AT_KALT, type InfoMailFassung } from "@shared/fiaon-global-vertrieb";
+import { globalLeitfaden, GLOBAL_ANGEBOT_OEFFNEN, honorarrechnerUrl, infoMailKartenLand, infoMailNachJa, kaltakquiseAtHinweis, KALTAKQUISE_AT_KARTE, INFO_MAIL_FASSUNG_WORT, infoMailHinweis, INFO_MAIL_AT_KALT, type InfoMailFassung } from "@shared/fiaon-global-vertrieb";
 import type { SatzLand } from "@shared/fiaon-global-saetze";
 import { ERZAEHLT_FELDER, EINSCHAETZUNGEN, EINSCHAETZUNG_WORT, ERZAEHLT_MIN } from "@shared/fiaon-lead-weg";
 import { PFLICHT_NOTIZ_ERGEBNISSE, RUECKRUF_ERGEBNISSE, RUECKRUF_ZEITEN, rueckrufTage } from "@shared/fiaon-lead-takt";
@@ -152,9 +160,17 @@ const angebotLandHinweis = (land: SatzLand | null): string | null =>
     : land === "ANDERES" ? "Anfrage, Vorwahl oder Mail-Endung deuten auf ein Land außerhalb von Deutschland, Österreich und der Schweiz: persönlicher Weg — Justin legt das Angebot an."
       : land === null ? "Land noch unklar — erst fragen: „In welchem Land haben Sie Ihren Wohnsitz?“ Der Honorarrechner gilt nur für Deutschland und die Schweiz."
         : null;
-/** E-556 Runde 2 (Fund T7): das Land für die Hinweise — Lead: zuerst das Land seiner Anfrage, sonst Vorwahl und Mail-Endung der Karte. */
+/**
+ * E-556 Runde 2 (Fund T7): das Land für die Hinweise — Lead: zuerst das Land seiner Anfrage, sonst Vorwahl und Mail-Endung der Karte.
+ * Runde 4 (09.12.2026, Gegenprüfung 3, Fund 2): über infoMailKartenLand — dieselbe Regel wie die Route, und Österreich gewinnt immer.
+ */
 const kartenLand = (f: { telefon?: unknown; email?: unknown } | null, l: LeadStand | null): SatzLand | null =>
-  l?.land ?? (f ? infoMailLand(f.telefon, f.email) : null);
+  infoMailKartenLand(l?.land, f?.telefon, f?.email);
+/**
+ * E-556 Runde 4 (Gegenprüfung 3, Technik-Fund 3): Ist die Karte ein Business-Lead? Die Stand-Leiste ODER die Quelle „global“ —
+ * dieselbe Regel wie die KI-Vorbereitung und (seit Runde 4) die Sperre der Info-Mail-Route. Vorher zählte hier nur die Stand-Leiste.
+ */
+const karteIstLead = (f: any, l: LeadStand | null): boolean => !!l || f?.quelle === "global" || !!f?.global_am;
 
 // E-188: Was im Verlauf steht, wenn die Zeile von der Website oder aus dem
 // Kalender kommt (art „global" in fiaon_firmen_log).
@@ -481,7 +497,10 @@ function FirmenInnen() {
   // die Route: Anfrage → Vorwahl → Mail-Endung). Österreich ohne Anfrage und ohne erreichtes Gespräch (der letzte Anruf im Verlauf):
   // keine Kaltakquise-Mail, der Knopf ist aus. Solange der Verlauf lädt, gilt „kein erreichtes Gespräch“.
   const letzterAnruf = (verlauf ?? []).find((v: any) => v?.art === "anruf");
-  const mailHinweis = aktiv ? infoMailHinweis({ land: kartenLand(aktiv, lead), lead: !!lead, erreicht: /^erreicht_/.test(String(letzterAnruf?.ergebnis ?? "")) }) : null;
+  // Runde 4 (Gegenprüfung 3, Fund 3): „erreicht“ heißt für diese Sperre sein Ja (infoMailNachJa) — nicht „Erreicht — kein Interesse“.
+  const mailHinweis = aktiv ? infoMailHinweis({ land: kartenLand(aktiv, lead), lead: karteIstLead(aktiv, lead), erreicht: infoMailNachJa(letzterAnruf?.ergebnis) }) : null;
+  // Runde 4 (Gegenprüfung 3, Fund 4): der Hinweis „Österreich: keine Kaltakquise“ AUF der Karte, über der Nummer — auch ohne E-Mail.
+  const atKaltHinweis = aktiv ? kaltakquiseAtHinweis({ land: kartenLand(aktiv, lead), lead: karteIstLead(aktiv, lead) }) : false;
 
   return (
     <div className="fk">
@@ -592,6 +611,7 @@ function FirmenInnen() {
                   <p className={`fk-stand-jetzt${lead.wartetMin != null && lead.wartetMin >= 15 ? " warte" : ""}`}>{lead.jetzt}</p>
                 </div>
               )}
+              {atKaltHinweis && <p className="fk-pflicht fk-at-kalt" role="note" data-fiaon="firmen-at-kalt"><b>{KALTAKQUISE_AT_KARTE}</b></p>}
               <div className="fk-kontakt">
                 {aktiv.telefon
                   ? <a className="fk-tel" href={`tel:${String(aktiv.telefon).replace(/[^0-9+]/g, "")}`}>{aktiv.telefon}</a>

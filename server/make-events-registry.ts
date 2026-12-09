@@ -1041,7 +1041,7 @@ export const MAKE_EVENT_REGISTRY: MakeEventDef[] = [
   {
     type: "global_termin",
     label: "FIAON Global: Erstgespräch bestätigt (Unternehmen)",
-    description: "E-188 (17.09.2026): Feuert sofort, wenn ein Unternehmen über den Gesprächskalender auf /business ein Erstgespräch zu FIAON Global bucht (server/lib/fiaon-global-termin.ts). Gesiezt, mit Firma und Paketwunsch im Datenkasten, Kalenderdatei als Link (kalender_url) und Storno-Link. Eigene Vorlage, weil termin_bestaetigung einen Privatkunden anspricht. Kein Make-Zweig nötig — die Vorlage liegt im Quelltext (server/mail/vorlagen/termin.ts).",
+    description: "E-188 (17.09.2026): Feuert sofort, wenn ein Unternehmen über den Gesprächskalender auf /business ein Erstgespräch zu FIAON Global bucht (server/lib/fiaon-global-termin.ts). Gesiezt, mit der Firma im Datenkasten (E-556, 09.12.2026: ohne Paketwunsch — ein Produkt statt Pakete), Kalenderdatei als Link (kalender_url) und Storno-Link. Eigene Vorlage, weil termin_bestaetigung einen Privatkunden anspricht. Kein Make-Zweig nötig — die Vorlage liegt im Quelltext (server/mail/vorlagen/termin.ts).",
     // Die Nutzlast kommt aus der Buchung, nicht aus einer Bestellung — „für echten Kunden senden" gibt es hier nicht.
     customerBound: false,
     example: {
@@ -1049,10 +1049,11 @@ export const MAKE_EVENT_REGISTRY: MakeEventDef[] = [
       name: "Maria Beispiel",
       firma: "Beispiel GmbH",
       telefon: "+49 30 1234567",
-      paket: "Global Banking (4.999 €)",
-      agent_vorname: "Nikita Boychenko", // E-265: ohne gepflegte Anrede der volle Name
+      agent_vorname: "Erika Beispiel", // E-265: ohne gepflegte Anrede der volle Name (E-556: Musterdaten statt eines echten Namens)
       // E-476 Scheibe 4: SEINE Sätze aus dem Formular (Sie-Form, ohne Betrag) — nur bei Lead-Gesprächen, sonst entfällt der Absatz.
       angaben_satz: "Ihre Angaben aus dem Formular liegen uns vor. Sie möchten so bald wie möglich starten.",
+      // E-556 Runde 4 (09.12.2026): der Satz „Wir besprechen …“ nach dem Land (terminGespraechSatz) — hier die Fassung Deutschland.
+      gespraech_satz: "Wir besprechen, wo Ihr Unternehmen heute steht und was wir für Sie übernehmen — wir kümmern uns um alles bis zur Unterschrift bei der Bank.",
       termin_datum: "22.09.2026",
       termin_uhrzeit: "10:30",
       termin_art: "FIAON Global – Erstgespräch",

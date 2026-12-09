@@ -5,6 +5,51 @@ Jede Änderung am System bekommt hier einen Eintrag im selben Commit:
 
 ---
 
+## 09.12.2026 — E-556: Vertriebstexte im Office auf das eine Produkt und die Gesprächsperson
+
+- **Anlass:** Die Gegenprüfung des Schulungs-Leitfadens (08.12.2026) fand im Office, in Mails und auf WhatsApp noch Texte aus
+  der Paket-Zeit: vier Pakete mit Preisliste, „Festpreis/Einmalpreis“, „Team vor Ort in den USA“, „Das Institut entscheidet“ —
+  und überall stand fest, dass Justin das Erstgespräch führt, obwohl das seit 08.12.2026 die Gesprächsperson tut (Chefbüro ›
+  „Gespräche führt“). Seit E-509/E-510 (13.11.2026) gibt es EIN Produkt; Sätze und Beträge kommen aus
+  `shared/fiaon-global-saetze.ts` und `shared/fiaon-global-verkauf-preise.ts`.
+- **Firmen-Cockpit** (`/agent/firmen`): Leitfaden-Klappe neu (Erstanruf, Erstgespräch, Angebot mit Prüfvorbehalt, Einwände, „Was
+  du nie sagst“, Kaltakquise nur Deutschland und Schweiz). „Abschluss am Telefon“ legte Bestellungen mit altem Paketpreis an →
+  ersetzt durch die Klappe **„Angebot gemeinsam öffnen“** (Weg über den Honorarrechner); „Auftragslink kopieren“ →
+  **„Honorarrechner-Link kopieren“**; die KI-Vorbereitung nennt den passenden Weg statt eines Pakets. Die alte Route
+  `POST /agent/firmen/:id/abschluss` antwortet 410.
+- **Info-Mail aus der Karte:** neuer Text ohne Pakete; je Land eine Fassung (Deutschland · Schweiz ohne Konto und Karte ·
+  Österreich ohne Finanzierung und Beträge · anderes Land · „vorsichtig“, wenn das Land unklar ist). Unter dem Knopf steht, welche
+  Fassung rausgeht. Ein Lead bekommt die Gesprächsperson und seinen Terminlink, keine Preisliste; ohne Terminlink geht nichts
+  raus (502).
+- **Österreich:** keine Kaltakquise. Auf der Karte einer Firma aus Österreich ohne Anfrage steht „Österreich: keine Kaltakquise —
+  nur anrufen, wenn die Firma sich selbst gemeldet hat.“; die Info-Mail geht dorthin nur nach einem Gespräch mit Interesse oder an
+  einen Lead (sonst 409, Knopf aus). Beim Land gilt überall dieselbe Regel: Anfrage → Vorwahl → Mail-Endung, und Österreich gewinnt
+  immer (sagt es eine der Quellen, gilt die Österreich-Fassung).
+- **Lead-Mails (W, N1–N3):** Justins eigene Fassung ohne „Festpreis für Ihr Paket“, „no obligation“ und „kostenlos“; für Österreich
+  ohne Konto, Kapital und Bank, für die Schweiz ohne Konto.
+- **Terminbestätigung und Mail am Vortag:** nehmen das Land der Anfrage. Die Bestätigung sagt nicht mehr „welches Paket dazu
+  passt“; der Satz, worum es im Gespräch geht, kommt je Land (Deutschland mit Justins Satz „bis zur Unterschrift bei der Bank“,
+  Schweiz und anderes Land ohne Bank-Wort, Österreich und unbekannt ohne Bank, Konto und Kapital). Die Zeile „Paketwunsch“ im
+  Datenkasten ist weg.
+- **Mara Business (WhatsApp):** nennt die Gesprächsperson (bei einem gebuchten Termin den Gastgeber des Termins); führt nicht
+  Justin, heißt er „Justin Schwarzott“ (auch im Satz nach „Per E-Mail“). Wissen und Musterdialoge nur noch aus festen Sätzen; ein
+  anderes Land hört nichts zu Konto, Karte und Finanzierung. Vier neue Vorlagen `fiaon_gl_willkommen_v2`, `_termin_v2`,
+  `_erinnerung_v2`, `_nachfrage_v2` mit der Gesprächsperson — der Lauf `wa_vorlagen_einreichen` reicht sie nach dem Deploy bei
+  Meta ein. Führt nicht Justin, geht bis zur Freigabe keine Vorlage mit seinem Namen (die Bestätigung per Mail läuft weiter); das
+  Lagezimmer zeigt solche Fälle gelb als „wartet“ — lehnt Meta eine Vorlage ab oder scheitert das Einreichen, wird es rot mit
+  Mail. Neue Spalte `fiaon_wa_global.termin_wartet_id` (wird beim ersten Takt angelegt).
+- **Wissen der Assistenten** (`shared/fiaon-wissen.ts`: Website-Assistent, Mara-Mail, Copilot) und die **Global-Akte** (Kasten „Was ich
+  dem Kunden NICHT zusage“ je Vertragsart; „Etappe setzen“ belegt beim Kapital-Auftrag keinen Mustertext der Paket-Zeit mehr vor):
+  ohne Pakete, Festpreis, Institut-Satz und Partner-Fachleute. **Rundgänge**, **Academy** (Kapitel 1 und 2) und **Paketfinder**
+  sind mitgezogen.
+- **Firmen-Radar** (seit 25.11.2026 abgeschaltet): Anweisungen ohne „Team vor Ort“ und „Festpreis“, die Sende-Wand hält diese
+  Wörter an; ein Platzhalter oder ein Bank-Satz hält auch das Senden von Hand an. Die Paket-Auswahl der Firmen-Analyse folgt in
+  einer eigenen Runde.
+- **Wo zu finden:** Office › Firmen (Leitfaden, Karte, Rundgang über das Fragezeichen) · Office › Global › Akte · Academy ·
+  Werkzeuge › Paketfinder · Chefbüro › Lead-Motor › Karte „Mara Business“ (Stand der Vorlagen).
+- **Prüfstände:** `pruef-e556-cockpit`, `pruef-e556-mara-takt` (neu), `pruef-pakete`, `pruef-lead-mails`, `pruef-mara-business`,
+  `pruef-mara-wa-termin`, `pruef-radar`, `pruef-lead-takt`, `pruef-global-office`, `pruef-global-termin`.
+
 ## 09.12.2026 — E-472 (Nachtrag): Cockpit-Agenda und Academy auf dem Stand der neuen Leitfäden
 
 - **Warum:** Seit heute früh gelten die Leitfäden „Verkaufsgespräch“ und „Startgespräch“ (Fassung 3.1). Zwei Stellen im Office

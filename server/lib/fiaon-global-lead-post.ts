@@ -50,8 +50,9 @@ import {
 } from "@shared/fiaon-global-lead-texte";
 import { schalterLesen } from "@shared/fiaon-lead-takt";
 import type { SatzLand } from "@shared/fiaon-global-saetze";
+import { landRohWieLeadLage } from "@shared/fiaon-global-vertrieb";
 import {
-  firmaBrauchbar, antwortenAusText, antwortenSortieren, metaBlockAusText, paketwunschAus, berlinZeit, landAusTelefon, mailDomainAus,
+  firmaBrauchbar, antwortenAusText, antwortenSortieren, metaBlockAusText, paketwunschAus, berlinZeit, mailDomainAus,
   istWegwerf, linksEntschaerfen, leadAnzeigeName, fadenAntwortBetreff, ANRUF_ERGEBNIS_TEXT, type LeadAntwort, type MetaFrageDef,
 } from "@shared/fiaon-global-lead";
 import { leadWegSchema, leadCodeSichern } from "./fiaon-lead-weg";
@@ -411,10 +412,10 @@ export async function leadLageLesen(anfrageId: number, lauf: Lauf = sqlPool, jet
   const kopf = leer >= 0 ? text.slice(0, leer) : text;
   const rumpf = leer >= 0 ? text.slice(leer + 2).trim() : "";
   const sprache: LeadSprache = /^Sprache:\s*Englisch/m.test(text) ? "en" : "de";
-  const tel = landAusTelefon(telefon);
-  const domain = mailDomainAus(email) ?? "";
-  const landSpalte = /^[A-Z]{2}$/.test(String(a.land ?? "").trim().toUpperCase()) ? String(a.land).trim().toUpperCase() : null;
-  const land = landSpalte ?? tel.land ?? (/\.at$/.test(domain) ? "AT" : /\.ch$/.test(domain) ? "CH" : /\.de$/.test(domain) ? "DE" : null);
+  // E-556 Runde 4 (09.12.2026, Gegenprüfung 3, Fund 2 und Technik-Fund 5): EINE Reihenfolge mit der Terminbestätigung, der Info-Mail
+  // und dem Cockpit (landRohWieLeadLage: Spalte — auch ausgeschrieben — → Vorwahl → Mail-Endung), und Österreich gewinnt immer.
+  // Vorher stand dieselbe Reihenfolge hier getippt, las nur zwei Buchstaben, und ein „DE“ in der Spalte schlug eine +43-Nummer.
+  const land = landRohWieLeadLage({ land: a.land, telefon, email });
   const fb = firmaBrauchbar(firmaRoh, name).brauchbar;
 
   const [w] = (await lauf`SELECT * FROM fiaon_lead_weg WHERE anfrage_id = ${anfrageId}`.catch(() => [])) as any[];

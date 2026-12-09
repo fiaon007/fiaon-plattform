@@ -467,7 +467,9 @@ if (!mitDb) {
   ok("Aufgabe „Ergebnis fehlt“ geschlossen mit „Verschoben auf …“", (await aufgabe(`global-ergebnis:${tS}`))?.status === "erledigt" && String((await aufgabe(`global-ergebnis:${tS}`))?.ergebnis).startsWith("Verschoben auf "));
   const mS = gefangen.filter((m) => m.an === "m.beispiel7@beispiel-gmbh.example");
   ok("Bestätigung (FIAON Global) mit der neuen Zeit an das Unternehmen", mS.length === 1 && mS[0].betreff.startsWith("Ihr Gespräch zu FIAON Global: ") && mS[0].betreff.endsWith("13:00 Uhr"), mS.map((m) => m.betreff).join(" | "));
-  ok("Bestätigung trägt den Paketwunsch aus der Buchung", mS.length === 1 && mS[0].text.includes("Global Banking (4.999 €)"));
+  // E-556 Runde 4 (09.12.2026), vorher → nachher: „Bestätigung trägt den Paketwunsch aus der Buchung“ → die Zeile gibt es nicht mehr
+  // (ein Produkt statt Pakete, E-509): Ein alter Wunsch stünde sonst mit dem Preis der alten Liste in einer Mail von heute.
+  ok("Bestätigung OHNE den alten Paketwunsch aus der Buchung (E-556)", mS.length === 1 && !mS[0].text.includes("Global Banking") && !/Paketwunsch|Paket/.test(mS[0].text));
   const zuFrueh = await G.globalGespraechVerschieben(tS, new Date(Date.now() - 3_600_000), { id: 8, name: "Daniel Stripling" });
   ok("Vergangenheit wird abgewiesen", zuFrueh.ok === false);
 

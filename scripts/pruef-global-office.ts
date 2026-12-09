@@ -50,7 +50,7 @@ import {
   JAHRESBETREUUNG_MARKE, VERLAUF_ART,
   ANTRAG_SATZ, angebotArt, angebotFristText, angebotLeitungText,
   // E-556 Runde 3 (09.12.2026, Fund K2-4): die Vorbelegung im Dialog „Etappe setzen“ je nach Vertrag.
-  ETAPPE_KUNDENTEXT_INDIVIDUELL, etappeVorbelegung, etappeTextAusVertrag, ETAPPE_TEXT_AUS_VERTRAG_HINWEIS,
+  ETAPPE_KUNDENTEXT_INDIVIDUELL, etappeVorbelegung, etappeTextAusVertrag, ETAPPE_TEXT_AUS_VERTRAG_HINWEIS, ETAPPE_TEXT_NEUTRAL_HINWEIS, etappeDialogHinweis,
   type GlobalZeile,
 } from "../client/src/pages/agent/global-logik";
 import { GLOBAL_SCHAERFER, globalWortPruefen } from "../shared/fiaon-global-wortregeln";
@@ -469,7 +469,15 @@ titel("12. E-556 Runde 3: Dialog „Etappe setzen“ — Kapital-Akte ohne vorbe
   ok("Akte: der Dialog belegt an beiden Stellen (Öffnen und Etappe wechseln) über etappeVorbelegung vor — der alte Schalter `!!akte.angebot` ist weg",
     (akteQ.match(/etappeVorbelegung\(nr, akte\.sprache, akte\.angebot\)/g) ?? []).length === 2 && !/etappeKundentext\(nr, akte\.sprache/.test(akteQ));
   ok("Akte: der Hinweis steht im Dialog — und nur, wenn nichts vorbelegt ist",
-    /const ausVertrag = etappeTextAusVertrag\(akte\.angebot\);/.test(akteQ) && akteQ.includes("{ausVertrag && <p data-fiaon=\"office-etappe-aus-vertrag\">{ETAPPE_TEXT_AUS_VERTRAG_HINWEIS}</p>}"));
+    /const ausVertrag = etappeTextAusVertrag\(akte\.angebot\);/.test(akteQ) && akteQ.includes("{ausVertrag && <p data-fiaon=\"office-etappe-aus-vertrag\">{etappeDialogHinweis(akte.angebot)}</p>}"));
+  // E-556 Runde 4 (Gegenprüfung 3, Fund 8): Beim Firmenangebot (und jeder neuen Art) wählt der Server noch die Fassung des
+  // Individualangebots — dort steht der Hinweis OHNE die Aussage über den Vertragstext. Kapital und Begleitvertrag: der volle Satz.
+  ok("Runde 4: etappeDialogHinweis — Kapital und Begleitvertrag der volle Satz, Firmenangebot und neue Art neutral, sonst nichts",
+    etappeDialogHinweis({ art: "kapital" }) === ETAPPE_TEXT_AUS_VERTRAG_HINWEIS && etappeDialogHinweis({ art: "begleit" }) === ETAPPE_TEXT_AUS_VERTRAG_HINWEIS
+    && etappeDialogHinweis({ art: "firma" }) === ETAPPE_TEXT_NEUTRAL_HINWEIS && etappeDialogHinweis({ art: "neu" }) === ETAPPE_TEXT_NEUTRAL_HINWEIS
+    && etappeDialogHinweis(null) === null && etappeDialogHinweis({ art: "" }) === null && etappeDialogHinweis({}) === null);
+  ok("Runde 4: der neutrale Hinweis behauptet nichts über den Vertragstext, an den Mitarbeiter (kein „Sie“)",
+    ETAPPE_TEXT_NEUTRAL_HINWEIS === "Hier nur ergänzen, was FIAON gerade tut." && !/Vertrag|\bSie\b|\bIhr(e|en|er)?\b|entscheidet/.test(ETAPPE_TEXT_NEUTRAL_HINWEIS));
   ok("Akte: ein leerer Text wird nicht gesendet (text.trim() || undefined), und die Zeile unter dem Dialog sagt dann „ohne eigenen Text von dir“",
     akteQ.includes("body: { etappe, text: text.trim() || undefined, mitteilen }") && akteQ.includes("Der Kunde bekommt eine E-Mail zur neuen Etappe — ohne eigenen Text von dir.") && akteQ.includes("consequence={folge}"));
   // Leer speichern geht: Der Server prüft nur einen vorhandenen Text, und die Etappen-Mail trägt den Etappen-Text des Vertrags selbst.

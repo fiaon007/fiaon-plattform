@@ -511,7 +511,15 @@ abschnitt("A14 Bestätigung global_termin (de + en): seine Sätze, keine Platzha
     const boese = mailRendern("global_termin", globalTerminPayload({ ...basis, name: '<a href="https://evil.example/login">Termin bestätigen</a>', firma: '<img src="https://evil.example/x.png">Muster GmbH', telefon: '<a href="https://evil.example">+49</a>', paketText: '<b>x</b>', paket: null, angabenSatz: "", lead: true }) as any)!;
     ok(!/<a href="https:\/\/evil/.test(boese.html) && !/<img src="https:\/\/evil/.test(boese.html) && boese.html.includes("&lt;a href="), `${sprache}: HTML aus Name, Firma, Telefon steht nur unschädlich in der Bestätigung`);
     const web = mailRendern("global_termin", globalTerminPayload({ ...basis, firma: "Muster Logistik GmbH", paketText: sprache === "de" ? "Global Struktur" : null, paket: GLOBAL_PAKETE[0].key, angabenSatz: "" }) as any)!;
-    ok(!!web && web.fehlend.length === 0 && web.text.includes(`${lab.firma}Muster Logistik GmbH`) && web.text.includes(lab.paket), `${sprache} Website-Lead: Firma und Paket stehen, keine Lücke`);
+    // E-556 Runde 4 (09.12.2026, Gegenprüfung 3, Fund 1): Die Zeile „Paketwunsch“ steht nicht mehr in der Mail (ein Produkt statt Pakete) —
+    // auch dann nicht, wenn eine alte Buchung noch einen Wunsch trägt. Vorher: „Firma und Paket stehen“.
+    ok(!!web && web.fehlend.length === 0 && web.text.includes(`${lab.firma}Muster Logistik GmbH`) && !web.text.includes(lab.paket) && !/Global Struktur|Paket|package/i.test(web.text),
+      `${sprache} Website-Lead: die Firma steht, keine Lücke — und kein Paketwunsch, kein „Paket“ mehr in der Mail (Runde 4)`);
+    // Der Satz „Wir besprechen …“ kommt aus terminGespraechSatz: ohne Land die vorsichtige Fassung, für Deutschland Justins Satz ohne den Paket-Halbsatz.
+    const deMail = mailRendern("global_termin", globalTerminPayload({ ...basis, firma: "Muster Logistik GmbH", paketText: null, paket: null, angabenSatz: "", land: "DE" }) as any)!;
+    ok(web.text.includes(T.terminGespraechSatz(sprache, null)) && deMail.text.includes(T.terminGespraechSatz(sprache, "DE")) && deMail.fehlend.length === 0
+      && deMail.text.includes(sprache === "de" ? "wir kümmern uns um alles bis zur Unterschrift bei der Bank." : "we take care of everything right through to the signature at the bank."),
+      `${sprache} Terminbestätigung: der Satz „Wir besprechen …“ aus terminGespraechSatz — ohne Land vorsichtig, Deutschland mit Justins Satz (Runde 4)`);
     ok(!web.text.includes(lab.angaben), `${sprache} ohne Antworten: kein Angaben-Absatz`);
   }
 }
@@ -1026,8 +1034,10 @@ abschnitt("A23 E-556 Runde 2 (08.12.2026): Länder in W und N — Österreich/un
 
   // leadLand: zwei Buchstaben aus der Lead-Lage → DE/AT/CH/ANDERES, sonst null.
   const LL: [unknown, string | null][] = [["DE", "DE"], ["at", "AT"], [" ch ", "CH"], ["LI", "ANDERES"], ["US", "ANDERES"], ["ANDERES", "ANDERES"],
-    [null, null], [undefined, null], ["", null], ["Deutschland", null], ["D", null], ["d e", null]];
-  for (const [ein, soll] of LL) pruefe(T.leadLand(ein) === soll, "leadLand: DE/AT/CH bleiben, jedes andere Länderkürzel = ANDERES, sonst null (unbekannt)", `${JSON.stringify(ein)} → ${T.leadLand(ein)}`);
+    [null, null], [undefined, null], ["", null], ["D", null], ["d e", null],
+    // E-556 Runde 4 (Gegenprüfung 3, Technik-Fund 5): ein ausgeschriebenes Land wird gelesen (vorher: "Deutschland" → null).
+    ["Deutschland", "DE"], ["Österreich", "AT"], ["austria", "AT"], [" Schweiz ", "CH"], ["Frankreich", null]];
+  for (const [ein, soll] of LL) pruefe(T.leadLand(ein) === soll, "leadLand: DE/AT/CH bleiben (auch ausgeschrieben), jedes andere Länderkürzel = ANDERES, sonst null (unbekannt)", `${JSON.stringify(ein)} → ${T.leadLand(ein)}`);
   sammelAus(LL.length);
 
   // vorhabenSatz / angabenSatz: Österreich und unbekannt ohne „Kapital“; Deutschland, Schweiz, anderes Land wie ohne `land`.
@@ -1181,7 +1191,9 @@ abschnitt("A23 E-556 Runde 2 (08.12.2026): Länder in W und N — Österreich/un
   const wf = ohneKommentar(post.split("export async function willkommenFuer(")[1]?.split("\n}\n")[0] ?? "");
   const nf = ohneKommentar(post.split("export function nachfassFuer(")[1]?.split("\n}\n")[0] ?? "");
   ok(/land: leadLand\(lage\.land\),/.test(wf) && /land: leadLand\(lage\.land\),/.test(nf), "Server: W und N bekommen das Land der Lead-Lage (leadLand(lage.land))");
-  ok(/const land = landSpalte \?\? tel\.land \?\? /.test(post), "Lead-Lage: das Land wie bisher — Spalte der Anfrage → Vorwahl → Mail-Endung (dieselbe Quelle wie die Feiertage)");
+  // E-556 Runde 4 (Gegenprüfung 3, Fund 2): dieselbe Reihenfolge, jetzt über EINE Funktion (landRohWieLeadLage) — und Österreich gewinnt immer.
+  ok(/const land = landRohWieLeadLage\(\{ land: a\.land, telefon, email \}\);/.test(post) && /import \{ landRohWieLeadLage \} from "@shared\/fiaon-global-vertrieb";/.test(post),
+    "Lead-Lage: das Land über landRohWieLeadLage — Spalte der Anfrage → Vorwahl → Mail-Endung (dieselbe Quelle wie die Feiertage), Österreich gewinnt (Runde 4)");
   const urteil = ohneKommentar(post.split("export async function infoMailUrteil(")[1]?.split("\n}\n")[0] ?? "");
   const rueck = urteil.split("\n").filter((z) => /return \{/.test(z));
   ok(rueck.length >= 8 && rueck.every((z) => /\bland\b/.test(z)), `infoMailUrteil: jede Antwort trägt „land“ (${rueck.length} Stellen)`);
@@ -1203,11 +1215,14 @@ abschnitt("A24 E-556 Runde 3 (09.12.2026): keine Kaltakquise-Mail nach Österrei
   const gesperrt: string[] = [];
   for (const land of LAENDER) for (const lead of [false, true]) for (const erreicht of [false, true]) if (V.infoMailAtKalt({ land, lead, erreicht })) gesperrt.push(`${land ?? "unbekannt"}·${lead ? "Lead" : "kalt"}·${erreicht ? "erreicht" : "nicht erreicht"}`);
   gleich(gesperrt.join(" | "), "AT·kalt·nicht erreicht", "AT-Kalt-Sperre: gesperrt ist NUR Österreich ohne Anfrage und ohne erreichtes Gespräch (einer von 20 Fällen)");
-  gleich(V.INFO_MAIL_AT_KALT, "Nach Österreich geht keine Kaltakquise-Mail — nur nach einem Gespräch oder an einen Lead, der sich selbst gemeldet hat.", "AT-Kalt-Sperre: der Satz der Route (409)");
+  gleich(V.INFO_MAIL_AT_KALT, "Nach Österreich geht keine Kaltakquise-Mail — nur nach einem Gespräch mit Interesse oder an einen Lead, der sich selbst gemeldet hat.", "AT-Kalt-Sperre: der Satz der Route (409) — Runde 4: „nach einem Gespräch mit Interesse“");
+  // E-556 Runde 4 (Gegenprüfung 3, Fund 3): „erreicht“ heißt für die Sperre sein Ja — „Erreicht — kein Interesse“ öffnet die Mail nicht.
+  gleich(["erreicht_interesse", "erreicht_termin", "erreicht_antrag", "erreicht_kein_interesse", "nicht_erreicht", "mailbox", null].map((e) => V.infoMailNachJa(e)).join(","), "true,true,true,false,false,false,false",
+    "AT-Kalt-Sperre: infoMailNachJa — nur Interesse, Termin, Antrag");
   const firmen = lies("server/routes/fiaon-firmen.ts");
   const mailRoute = firmen.split('router.post("/agent/firmen/:id/mail"')[1]?.split("\n});\n")[0] ?? "";
-  const sperre = mailRoute.indexOf('if (infoMailAtKalt({ land, lead: urteil.lead, erreicht: urteil.art === "erreicht" })) return res.status(409).json({ ok: false, error: INFO_MAIL_AT_KALT });');
-  ok(sperre > 0 && sperre > mailRoute.indexOf("const land = urteil.land ?? infoMailLand(firma.telefon, firma.email);") && sperre < mailRoute.indexOf("globalInfoMail({")
+  const sperre = mailRoute.indexOf('if (infoMailAtKalt({ land, lead: leadFuerSperre, erreicht: infoMailNachJa(letzter?.ergebnis) })) return res.status(409).json({ ok: false, error: INFO_MAIL_AT_KALT });');
+  ok(sperre > 0 && sperre > mailRoute.indexOf("const land = infoMailKartenLand(urteil.land, firma.telefon, firma.email);") && sperre < mailRoute.indexOf("globalInfoMail({")
     && sperre < mailRoute.indexOf("neueMailSendenMitFaden(") && sperre < mailRoute.indexOf("lp.infoMailVermerken("),
     "AT-Kalt-Sperre in der Route: 409 nach dem Land, vor dem Text, dem Senden und dem Vermerk — es geht nichts hinaus, kein Protokoll, kein Nachfass-Stopp");
   // Nach einem erreichten Gespräch und an einen Lead bleibt die Österreich-Fassung — vorsichtig wie bisher.
@@ -1249,6 +1264,19 @@ abschnitt("A24 E-556 Runde 3 (09.12.2026): keine Kaltakquise-Mail nach Österrei
       const ohne = mailRendern("global_termin", globalTerminPayload({ ...basis, angabenSatz: T.angabenSatz(ant, sprache) }) as any)!;
       ok(!!at && at.fehlend.length === 0 && !/kapital|capital/i.test(at.text) && at.text.includes(T.angabenSatz(ant, sprache, "AT")), `${sprache} Terminbestätigung an einen Lead aus Österreich: rendert, der Satz über sein Vorhaben steht drin, kein „Kapital“ in der Mail`);
       ok(/kapital|capital/i.test(ohne.text) && ohne.text.includes(T.angabenSatz(ant, sprache)), `${sprache} Terminbestätigung ohne Land (Deutschland): wie bisher mit seinem Vorhaben im Wortlaut`);
+      // E-556 Runde 4 (09.12.2026, Gegenprüfung 3, Fund 1): die GANZE fertige Mail je Land — vorher hielt diese Prüfung die Österreich-Mail
+      // nur gegen /kapital|capital/ und merkte „welches Paket dazu passt … bis zur Unterschrift bei der Bank“ nicht.
+      const PAKET_BANK = /Paket|package|Unterschrift bei der Bank|signature at the bank|\bBank\b|\bbank\b|US-Konto|bank account/;
+      for (const land of ["AT", null, "CH", "ANDERES"] as const) {
+        const m = mailRendern("global_termin", globalTerminPayload({ ...basis, angabenSatz: T.angabenSatz(ant, sprache, land), land }) as any)!;
+        ok(!!m && m.fehlend.length === 0 && !PAKET_BANK.test(m.text) && m.text.includes(T.terminGespraechSatz(sprache, land)),
+          `${sprache} Terminbestätigung, Land ${land ?? "unbekannt"}: die ganze Mail ohne „Paket“ und ohne Bank-Wort; der Satz „Wir besprechen …“ in der Fassung des Landes ${(PAKET_BANK.exec(m?.text ?? "") ?? [""])[0]}`);
+        if (land === "AT" || land === null) ok(!/kapital|capital|Konto|account/i.test(m.text), `${sprache} Terminbestätigung, Land ${land ?? "unbekannt"}: kein Wort zu Kapital oder Konto`);
+        if (land === "CH" || land === "ANDERES") ok(m.text.includes(GS.WEITERE_SAETZE["KONTO-CH"][sprache]), `${sprache} Terminbestätigung, Land ${land}: mit dem festen Satz KONTO-CH`);
+      }
+      const de = mailRendern("global_termin", globalTerminPayload({ ...basis, angabenSatz: T.angabenSatz(ant, sprache, "DE"), land: "DE" }) as any)!;
+      ok(!/Paket|package/i.test(de.text) && de.text.includes(sprache === "de" ? "bis zur Unterschrift bei der Bank." : "right through to the signature at the bank."),
+        `${sprache} Terminbestätigung, Deutschland: Justins Satz bleibt („bis zur Unterschrift bei der Bank“) — nur ohne „Paket“`);
     }
   }
   // 2. Der Vorbereitungs-Absatz der Mail am Vortag: ohne `land` und für Deutschland, Schweiz, anderes Land byte-gleich; Österreich und
@@ -1302,11 +1330,18 @@ abschnitt("A24 E-556 Runde 3 (09.12.2026): keine Kaltakquise-Mail nach Österrei
   }
   // 3. Quelltext: die drei Aufrufer (und der Lauf am Vortag) geben das Land mit — über anfrageLand/gespraechLand, ohne Tabellen-Anweisung.
   const termin = lies("server/lib/fiaon-global-termin.ts"), gespraech = lies("server/lib/fiaon-global-gespraech.ts"), gruender = lies("server/routes/fiaon-gruender-termin.ts");
-  ok(termin.includes('.then(async (a) => angabenSatz(a, k.sprache === "en" ? "en" : "de", a.length ? await (await import("../routes/fiaon-firmen")).anfrageLand(lead.anfrageId) : null)).catch(() => "")'),
-    "Terminbestätigung (globalTerminBuchen): angabenSatz mit dem Land der Anfrage (anfrageLand); eine Störung = ohne den Absatz");
-  ok(gruender.includes('.angabenSatz(a, en ? "en" : "de", a.length ? await (await import("./fiaon-firmen")).anfrageLand(ein.anfrageId) : null))'), "Gründer-Termin (Lead über /justin): angabenSatz mit dem Land der Anfrage");
-  ok(gespraech.includes('const land = antworten.length ? await import("../routes/fiaon-firmen").then((m) => m.gespraechLand(g.id, g)).catch(() => null) : null;') && gespraech.includes("angabenSatz: angabenSatz(antworten, g.sprache, land),"),
-    "Bestätigung nach dem Verschieben (globalBestaetigungNeu): angabenSatz mit dem Land des Gesprächs (gespraechLand); Störung = vorsichtig");
+  // E-556 Runde 4 (Gegenprüfung 3, Fund 1): Das Land wird EINMAL gelesen und gilt für beide Sätze — den über sein Vorhaben (nur mit
+  // Antworten) und den Satz „Wir besprechen …“ (terminGespraechSatz, immer). Vorher las jeder Aufrufer es nur für den Angaben-Satz.
+  ok(/const terminLand: SatzLand \| null = await import\("\.\.\/routes\/fiaon-firmen"\)\s*\.then\(async \(m\) => \(lead\?\.anfrageId \? await m\.anfrageLand\(lead\.anfrageId\) : \(await import\("@shared\/fiaon-global-vertrieb"\)\)\.landWieLeadLage\(\{ land: k\.land, telefon: k\.telefon, email: k\.email \}\)\)\)\s*\.catch\(\(\) => null\);/.test(termin)
+    && termin.includes('.then((a) => angabenSatz(a, k.sprache === "en" ? "en" : "de", a.length ? terminLand : null)).catch(() => "")') && termin.includes("angabenSatz: angaben, lead: true, land: terminLand,"),
+    "Terminbestätigung (globalTerminBuchen): das Land der Anfrage (anfrageLand), ohne Anfrage Land, Vorwahl und Mail-Endung der Buchung — für angabenSatz und den Satz „Wir besprechen …“; eine Störung = vorsichtig");
+  ok(gruender.includes('const terminLand = await import("./fiaon-firmen").then((m) => m.anfrageLand(ein.anfrageId)).catch(() => null);') && gruender.includes('.angabenSatz(a, en ? "en" : "de", a.length ? terminLand : null))')
+    && gruender.includes("angabenSatz: angaben, lead: true, land: terminLand,"), "Gründer-Termin (Lead über /justin): das Land der Anfrage für beide Sätze");
+  ok(gespraech.includes('const land = await import("../routes/fiaon-firmen").then((m) => m.gespraechLand(g.id, g)).catch(() => null);') && gespraech.includes("angabenSatz: angabenSatz(antworten, g.sprache, antworten.length ? land : null),")
+    && /lead: istLeadGespraech\(\{ quelle: "global", herkunft: g\.herkunft \}\), land,/.test(gespraech),
+    "Bestätigung nach dem Verschieben (globalBestaetigungNeu): das Land des Gesprächs (gespraechLand) für beide Sätze; Störung = vorsichtig");
+  ok(/gespraech_satz: terminGespraechSatz\("en", ein\.land \?\? null\),/.test(termin) && /gespraech_satz: terminGespraechSatz\("de", ein\.land \?\? null\),/.test(termin),
+    "globalTerminPayload: der Platzhalter gespraech_satz kommt in beiden Sprachen aus terminGespraechSatz (ohne Land = vorsichtig)");
   ok(/const land = art === "global_termin_erinnerung"\s*\? await import\("\.\.\/routes\/fiaon-firmen"\)\.then\(\(m\) => m\.gespraechLand\(g\.id, g\)\)\.catch\(\(\) => null\)\s*: undefined;/.test(gespraech)
     && gespraech.includes("antworten, land,") && gespraech.includes("vorbereitung_html: vorbereitungHtml(ein.antworten ?? null, g.sprache, ein.land),"),
     "Mail am Vortag (gespraechMailSenden → globalGespraechNutzlast): der Vorbereitungs-Absatz mit dem Land; die anderen Gesprächs-Mails ohne (unverändert)");
@@ -1326,11 +1361,13 @@ abschnitt("A24 E-556 Runde 3 (09.12.2026): keine Kaltakquise-Mail nach Österrei
   gleich([V.landWieLeadLage({ land: "AT", telefon: "+49 151 00000000", email: "max@muster.example" }), V.landWieLeadLage({ land: null, telefon: "+43 660 0000000", email: "max@muster.example" }),
     V.landWieLeadLage({ land: "", telefon: "0660 0000000", email: "info@beispiel.at" }), V.landWieLeadLage({ land: "DE", telefon: "+43 660 0000000", email: "info@beispiel.at" }),
     V.landWieLeadLage({ land: null, telefon: "0151 0000000", email: "max@muster.example" }), V.landWieLeadLage({ land: "US" })].join(","),
-  "AT,AT,AT,DE,,ANDERES", "landWieLeadLage: Spalte → Vorwahl → Mail-Endung (Österreich aus jeder Quelle; die Spalte gewinnt; nichts erkennbar = unbekannt)");
+  // E-556 Runde 4 (Gegenprüfung 3, Fund 2 — FMA/E-488): der vierte Fall („DE“ in der Spalte, +43 und .at) ist jetzt Österreich (vorher „DE“: die Spalte gewann).
+  "AT,AT,AT,AT,,ANDERES", "landWieLeadLage: Spalte → Vorwahl → Mail-Endung — Österreich aus jeder Quelle gewinnt immer; nichts erkennbar = unbekannt");
   const post24 = lies("server/lib/fiaon-global-lead-post.ts");
-  ok(/const landSpalte = \/\^\[A-Z\]\{2\}\$\/\.test\(String\(a\.land \?\? ""\)\.trim\(\)\.toUpperCase\(\)\) \? String\(a\.land\)\.trim\(\)\.toUpperCase\(\) : null;/.test(post24)
-    && /const land = landSpalte \?\? tel\.land \?\? \(\/\\\.at\$\/\.test\(domain\) \? "AT" : \/\\\.ch\$\/\.test\(domain\) \? "CH" : \/\\\.de\$\/\.test\(domain\) \? "DE" : null\);/.test(post24),
-    "… und die Lead-Lage rechnet weiter genau so (ändert sie sich, muss landWieLeadLage mitziehen)");
+  // Runde 4: Die Lead-Lage ruft jetzt dieselbe Funktion (landRohWieLeadLage) — die Reihenfolge steht nur noch an EINER Stelle.
+  ok(/const land = landRohWieLeadLage\(\{ land: a\.land, telefon, email \}\);/.test(post24) && !/const landSpalte = /.test(post24)
+    && /export function landWieLeadLage\([^)]*\): SatzLand \| null \{\s*return leadLand\(landRohWieLeadLage\(a\)\);\s*\}/.test(lies("shared/fiaon-global-vertrieb.ts")),
+    "… und die Lead-Lage rechnet mit derselben Funktion (landRohWieLeadLage) — landWieLeadLage ist leadLand davon");
 
   // ── Fund T2-14: das Entwurf-Skript für ältere Leads gibt das Land mit (vorher nur „oesterreich“). ──
   const skript24 = lies("scripts/lead-willkommen-entwuerfe.ts");

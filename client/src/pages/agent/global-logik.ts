@@ -456,6 +456,18 @@ export function etappeVorbelegung(nr: number, sprache: "de" | "en", angebot: { a
 }
 /** Der Hinweis im Dialog, wenn nichts vorbelegt ist (Anweisung an den Mitarbeiter, kein Kundentext). */
 export const ETAPPE_TEXT_AUS_VERTRAG_HINWEIS = "Der Kunde bekommt den Etappen-Text aus seinem Vertrag; hier nur ergänzen, was FIAON gerade tut.";
+/**
+ * E-556 Runde 4 (09.12.2026, Gegenprüfung 3, Fund 8): derselbe Hinweis OHNE die Aussage über den Vertragstext — für das
+ * Firmenangebot und jede neue Art. Dort wählt der Server (etappeFassungFuerAkte) noch die Fassung des Individualangebots; „Der
+ * Kunde bekommt den Etappen-Text aus seinem Vertrag“ stimmte da nicht. Für Kapital-Auftrag und Begleitvertrag bleibt der volle Satz.
+ */
+export const ETAPPE_TEXT_NEUTRAL_HINWEIS = "Hier nur ergänzen, was FIAON gerade tut.";
+/** Welcher Hinweis im Dialog „Etappe setzen“ steht, wenn nichts vorbelegt ist — null, wenn vorbelegt wird. Rein. */
+export function etappeDialogHinweis(angebot: { art?: string | null } | null | undefined): string | null {
+  if (!etappeTextAusVertrag(angebot)) return null;
+  const art = txt(angebot?.art);
+  return art === "kapital" || art === "begleit" ? ETAPPE_TEXT_AUS_VERTRAG_HINWEIS : ETAPPE_TEXT_NEUTRAL_HINWEIS;
+}
 
 /** Hinweise zu einem Satz, der an den Kunden geht — Hausregeln und Global-Regeln. */
 export function kundentextHinweise(text: string): GlobalWorthinweis[] {

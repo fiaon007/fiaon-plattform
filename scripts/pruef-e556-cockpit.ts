@@ -108,8 +108,9 @@ ok(V.GLOBAL_ANGEBOT_OEFFNEN.length >= 5 && V.GLOBAL_ANGEBOT_OEFFNEN[0].kunde ===
   ok(/land === "AT"/.test(hinweis) && /land === "ANDERES"/.test(hinweis) && /land === null/.test(hinweis) && /persönliche Weg|persönlicher Weg/.test(hinweis), "Länder-Hinweis: Österreich und andere Länder → persönlicher Weg, unbekannt → erst fragen");
   // Runde 2 (Fund T7): bei einem Lead zuerst das Land seiner Anfrage (lead.land vom Server), sonst Vorwahl und Mail-Endung.
   ok(/const angebotHinweis = aktiv \? angebotLandHinweis\(kartenLand\(aktiv, lead\)\) : null;/.test(seite) && /\{angebotHinweis && <p className="fk-angebot-land"/.test(box)
-    && /const kartenLand = \([^)]*\): SatzLand \| null =>\s*l\?\.land \?\? \(f \? infoMailLand\(f\.telefon, f\.email\) : null\);/.test(seite),
-    "… Lead: zuerst das Land seiner Anfrage (lead.land, T7), sonst Vorwahl und Mail-Endung (infoMailLand) — oben in der Box");
+    // Runde 4 (Gegenprüfung 3, Fund 2): über infoMailKartenLand — dieselbe Regel wie die Route, und Österreich gewinnt immer.
+    && /const kartenLand = \([^)]*\): SatzLand \| null =>\s*infoMailKartenLand\(l\?\.land, f\?\.telefon, f\?\.email\);/.test(seite),
+    "… Lead: zuerst das Land seiner Anfrage (lead.land, T7), sonst Vorwahl und Mail-Endung — über infoMailKartenLand (Runde 4: Österreich gewinnt immer) — oben in der Box");
   ok(/land === "AT" \|\| land === "ANDERES" \? ` Achtung: \$\{angebotLandHinweis\(land\)\}` : ""/.test(kopieren), "… und beim Kopieren als „Achtung“ für Österreich und andere Länder");
 }
 
@@ -129,7 +130,11 @@ ok(!/vorbereitung\.paket|Passendes Paket/.test(seite), "… und nie vorbereitung
   ok(!veraltet.test(alt({ weg: "honorarrechner — Wohnsitz Deutschland, will Kapital" })), "gültig: neue Vorbereitung mit „weg“");
   ok(!veraltet.test(alt({ kurzlage: "Ein Paketdienst mit Paketzustellung in Leipzig.", weg: "noch offen, weil kein US-Bezug erkennbar ist" })), "gültig: das Wort „Paket“ in der Kurzlage (Paketdienst) macht nichts veraltet");
   const vb = block(routeRoh, 'router.post("/agent/firmen/:id/vorbereitung"');
-  ok(/if \(cache\?\.notiz && !VORBEREITUNG_VERALTET\.test\(String\(cache\.notiz\)\)\)/.test(vb), "Server: Zwischenspeicher nur ausliefern, wenn er nicht veraltet ist (Muster wie E-188)");
+  // Runde 4 (Gegenprüfung 3, Fund 4): dazu „nicht für Österreich ohne Anfrage“ (atKalt) — sonst zeigte er bis zu sieben Tage lang einen Einstieg fürs Telefon.
+  ok(/if \(!atKalt && cache\?\.notiz && !VORBEREITUNG_VERALTET\.test\(String\(cache\.notiz\)\)\)/.test(vb), "Server: Zwischenspeicher nur ausliefern, wenn er nicht veraltet ist (Muster wie E-188) — und nie für Österreich ohne Anfrage (Runde 4)");
+  ok(/const atKalt = infoMailLand\(firma\.telefon, firma\.email\) === "AT" && !\(await karteFuerVorbereitung\(firma\)\)\.lead;/.test(vb)
+    && vb.indexOf("const atKalt = ") < vb.indexOf("if (!atKalt && cache?.notiz"),
+    "Server (Runde 4): atKalt = Vorwahl oder Mail-Endung der Karte zeigen auf Österreich UND kein Business-Lead — die Datenbank-Frage nur dann");
   ok(/delete v\.paket;/.test(vb) && vb.indexOf("delete v.paket;") < vb.indexOf("INSERT INTO fiaon_firmen_log"), "Server: ein „paket“ des Modells fällt weg, bevor die Vorbereitung gespeichert wird");
   ok(/const system = globalVorbereitungSystem\(\);/.test(vb), "Server: die Anweisung kommt aus globalVorbereitungSystem()");
   const sys = V.globalVorbereitungSystem();
@@ -161,7 +166,8 @@ titel("E  Info-Mail-Route: Land und Gesprächsperson (Bauplan A2.4), der Rest wi
   const mail = block(routeRoh, 'router.post("/agent/firmen/:id/mail"');
   ok(/import \{[^}]*\binfoMailGespraechMit\b[^}]*\binfoMailLand\b[^}]*\} from "@shared\/fiaon-global-vertrieb"/.test(routeRoh), "Import: infoMailGespraechMit und infoMailLand aus shared/fiaon-global-vertrieb.ts");
   // Runde 2 (Fund T7), vorher → nachher: „land = infoMailLand(firma.telefon, firma.email)“ → bei einem Lead zuerst das Land der Anfrage.
-  ok(/const land = urteil\.land \?\? infoMailLand\(firma\.telefon, firma\.email\);/.test(mail), "land = urteil.land ?? infoMailLand(firma.telefon, firma.email) — Lead: zuerst das Land der Anfrage (T7)");
+  // Runde 4 (Gegenprüfung 3, Fund 2): über infoMailKartenLand — Österreich gewinnt immer (vorher „urteil.land ?? infoMailLand(…)“).
+  ok(/const land = infoMailKartenLand\(urteil\.land, firma\.telefon, firma\.email\);/.test(mail), "land = infoMailKartenLand(urteil.land, firma.telefon, firma.email) — Lead: zuerst das Land der Anfrage (T7), Österreich gewinnt immer (Runde 4)");
   ok(/const gespraechMit = istLeadFassung \? infoMailGespraechMit\(await lp\.gespraechsLageLesen\(\)\) : "";/.test(mail), "gespraechMit = infoMailGespraechMit(await gespraechsLageLesen()) — nur in der Lead-Fassung");
   // Runde 3 (Fund K2-8), vorher → nachher: „angebot: letzter Anruf === erreicht_antrag“ für jeden Lead → eine eigene Zeile, die
   // zusätzlich seine Formular-Antworten prüft (Abschnitt K).
@@ -368,11 +374,11 @@ titel("J  E-556 Runde 2 (N1a): Land der Anfrage, Terminlink, Fassung, KI-Vorbere
 
   // T4/K21/K5 — die KI-Vorbereitung bekommt Kontakt (Lead/Kaltakquise) und Land.
   const vb = block(routeRoh, 'router.post("/agent/firmen/:id/vorbereitung"');
-  ok(/const karte = await karteFuerVorbereitung\(firma\);/.test(vb) && /\$\{vorbereitungKarteZeile\(karte\)\}/.test(vb) && vb.indexOf("karteFuerVorbereitung(firma)") > vb.indexOf("VORBEREITUNG_VERALTET.test"),
+  ok(/const karte = await karteFuerVorbereitung\(firma\);/.test(vb) && /\$\{vorbereitungKarteZeile\(karte\)\}/.test(vb) && vb.indexOf("const karte = await karteFuerVorbereitung(firma)") > vb.indexOf("VORBEREITUNG_VERALTET.test"),
     "T4/K21/K5: die KI bekommt EINE Zeile mit Kontakt und Land — erst nach dem Zwischenspeicher (der bleibt gültig)");
   const kfv = routeRoh.split("async function karteFuerVorbereitung(")[1]?.split("\n}\n")[0] ?? "";
-  ok(/takt\.istBusinessLead\(firma\)/.test(kfv) && /leadLageLesen\(bl\.anfrageId\)/.test(kfv) && /leadLand\(lage\.land\)/.test(kfv) && /land \?\? infoMailLand\(firma\?\.telefon, firma\?\.email\)/.test(kfv),
-    "… Lead: istBusinessLead, das Land der Anfrage (leadLageLesen → leadLand), sonst Vorwahl und Mail-Endung (infoMailLand)");
+  ok(/takt\.istBusinessLead\(firma\)/.test(kfv) && /leadLageLesen\(bl\.anfrageId\)/.test(kfv) && /leadLand\(lage\.land\)/.test(kfv) && /infoMailKartenLand\(land, firma\?\.telefon, firma\?\.email\)/.test(kfv),
+    "… Lead: istBusinessLead, das Land der Anfrage (leadLageLesen → leadLand), sonst Vorwahl und Mail-Endung — über infoMailKartenLand (Runde 4)");
   ok(kfv.length > 200 && !/infoMailUrteil|leadCodeSichern|INSERT|UPDATE|DELETE/.test(kfv), "… nur Lesen: kein infoMailUrteil (legt einen Terminlink an), kein leadCodeSichern, kein Schreiben");
 
   // K4 — WhatsApp: nichts versprechen, was der Takt nicht hält.
@@ -430,11 +436,15 @@ titel("K  E-556 Runde 3 (Teil A): keine Kaltakquise-Mail nach Österreich, die F
     "Route: Import der Runde-3-Bausteine aus shared/fiaon-global-vertrieb.ts (infoMailAtKalt, INFO_MAIL_AT_KALT, leadAngebotImHonorarrechner, landWieLeadLage)");
 
   // K2-1 — Österreich: keine Kaltakquise-Mail. Die Route sperrt (409), bevor irgendein Text entsteht.
-  const k21 = mail.indexOf('if (infoMailAtKalt({ land, lead: urteil.lead, erreicht: urteil.art === "erreicht" })) return res.status(409).json({ ok: false, error: INFO_MAIL_AT_KALT });');
-  ok(k21 > 0 && k21 > mail.indexOf("if (urteil.sperre)") && k21 > mail.indexOf("if (urteil.lead && !urteil.link)") && k21 > mail.indexOf("const land = urteil.land ?? infoMailLand(")
+  // Runde 4 (Gegenprüfung 3, Fund 3 und Technik-Fund 3): „erreicht“ = sein Ja (infoMailNachJa); „Lead“ für die Sperre auch über istBusinessLead.
+  const k21 = mail.indexOf('if (infoMailAtKalt({ land, lead: leadFuerSperre, erreicht: infoMailNachJa(letzter?.ergebnis) })) return res.status(409).json({ ok: false, error: INFO_MAIL_AT_KALT });');
+  ok(k21 > 0 && k21 > mail.indexOf("if (urteil.sperre)") && k21 > mail.indexOf("if (urteil.lead && !urteil.link)") && k21 > mail.indexOf("const land = infoMailKartenLand(")
     && k21 < mail.indexOf("infoMailGespraechMit(await lp.gespraechsLageLesen())") && k21 < mail.indexOf("globalInfoMail({") && k21 < mail.indexOf("neueMailSendenMitFaden(") && k21 < mail.indexOf("INSERT INTO fiaon_firmen_log"),
-    "K2-1 Route: Österreich, kein Lead, kein erreichtes Gespräch → 409 — nach den Sperren und dem Land, vor dem Text, dem Senden und dem Protokoll");
-  gleich(V.INFO_MAIL_AT_KALT, "Nach Österreich geht keine Kaltakquise-Mail — nur nach einem Gespräch oder an einen Lead, der sich selbst gemeldet hat.", "K2-1: der Satz der Route, wie im Plan");
+    "K2-1 Route: Österreich, kein Lead, kein Gespräch mit seinem Ja → 409 — nach den Sperren und dem Land, vor dem Text, dem Senden und dem Protokoll");
+  ok(/let leadFuerSperre = urteil\.lead;/.test(mail) && /if \(!leadFuerSperre && land === "AT" && !infoMailNachJa\(letzter\?\.ergebnis\)\) \{/.test(mail) && /\(await takt\.istBusinessLead\(firma\)\)\.lead/.test(mail)
+    && mail.indexOf("let leadFuerSperre") < k21,
+    "Runde 4 Route: „Lead“ heißt für die Sperre dasselbe wie in Stand-Leiste und KI-Vorbereitung (istBusinessLead) — gefragt nur, wenn die Sperre sonst griffe");
+  gleich(V.INFO_MAIL_AT_KALT, "Nach Österreich geht keine Kaltakquise-Mail — nur nach einem Gespräch mit Interesse oder an einen Lead, der sich selbst gemeldet hat.", "K2-1 (Runde 4): der Satz der Route — „nach einem Gespräch mit Interesse“");
   gleich([V.infoMailAtKalt({ land: "AT", lead: false, erreicht: false }), V.infoMailAtKalt({ land: "AT", lead: false, erreicht: true }), V.infoMailAtKalt({ land: "AT", lead: true, erreicht: false }),
     V.infoMailAtKalt({ land: "DE", lead: false, erreicht: false }), V.infoMailAtKalt({ land: "CH", lead: false, erreicht: false }), V.infoMailAtKalt({ land: "ANDERES", lead: false, erreicht: false }), V.infoMailAtKalt({ land: null, lead: false, erreicht: false })],
   [true, false, false, false, false, false, false], "K2-1: gesperrt nur Österreich ohne Lead und ohne „erreicht“ — nach einem Gespräch und beim Lead bleibt die Österreich-Fassung; unklares Land geht vorsichtig hinaus");
@@ -465,9 +475,21 @@ titel("K  E-556 Runde 3 (Teil A): keine Kaltakquise-Mail nach Österreich, die F
   // K2-16 — die Fassung klein unter dem Knopf „Info-Mail senden“, bevor die Mail draußen ist.
   ok(/import \{[^}]*\binfoMailHinweis\b[^}]*\bINFO_MAIL_AT_KALT\b[^}]*\} from "@shared\/fiaon-global-vertrieb"/.test(seite), "K2-16 Cockpit: Import infoMailHinweis und INFO_MAIL_AT_KALT");
   ok(/const letzterAnruf = \(verlauf \?\? \[\]\)\.find\(\(v: any\) => v\?\.art === "anruf"\);/.test(seite)
-    && /const mailHinweis = aktiv \? infoMailHinweis\(\{ land: kartenLand\(aktiv, lead\), lead: !!lead, erreicht: \/\^erreicht_\/\.test\(String\(letzterAnruf\?\.ergebnis \?\? ""\)\) \}\) : null;/.test(seite),
-    "K2-16 Cockpit: dieselbe Reihenfolge wie die Route — Land der Anfrage, sonst Vorwahl und Mail-Endung (kartenLand), Lead oder nicht, der letzte Anruf im Verlauf");
-  ok(/const art: InfoMailUrteil\["art"\] = letztesErgebnis && \/\^erreicht_\/\.test\(letztesErgebnis\) \? "erreicht"/.test(post), "K2-16: „erreicht“ heißt im Cockpit dasselbe wie in der Route (letzter Anruf beginnt mit erreicht_)");
+    && /const mailHinweis = aktiv \? infoMailHinweis\(\{ land: kartenLand\(aktiv, lead\), lead: karteIstLead\(aktiv, lead\), erreicht: infoMailNachJa\(letzterAnruf\?\.ergebnis\) \}\) : null;/.test(seite),
+    "K2-16 Cockpit: dieselbe Reihenfolge wie die Route — Land der Anfrage, sonst Vorwahl und Mail-Endung (kartenLand), Lead oder nicht (karteIstLead), der letzte Anruf im Verlauf");
+  // Runde 4 (Gegenprüfung 3, Fund 3): Für die Österreich-Sperre heißt „erreicht“ in Route UND Cockpit sein Ja (infoMailNachJa);
+  // der Einstieg der Mail („danke für das Gespräch eben“) richtet sich weiter nach jedem „Erreicht — …“ (infoMailUrteil, unverändert).
+  ok(/erreicht: infoMailNachJa\(letzter\?\.ergebnis\)/.test(mail) && /erreicht: infoMailNachJa\(letzterAnruf\?\.ergebnis\)/.test(seite)
+    && /const art: InfoMailUrteil\["art"\] = letztesErgebnis && \/\^erreicht_\/\.test\(letztesErgebnis\) \? "erreicht"/.test(post),
+    "K2-16 (Runde 4): „erreicht“ heißt für die Sperre im Cockpit dasselbe wie in der Route — sein Ja (infoMailNachJa)");
+  ok(/const karteIstLead = \(f: any, l: LeadStand \| null\): boolean => !!l \|\| f\?\.quelle === "global" \|\| !!f\?\.global_am;/.test(seite),
+    "Runde 4 Cockpit: Lead = Stand-Leiste oder Quelle „global“ (wie KI-Vorbereitung und Sperre der Route)");
+  // Runde 4 (Gegenprüfung 3, Fund 4): der Hinweis AUF der Karte, über der Nummer — auch ohne E-Mail.
+  ok(/const atKaltHinweis = aktiv \? kaltakquiseAtHinweis\(\{ land: kartenLand\(aktiv, lead\), lead: karteIstLead\(aktiv, lead\) \}\) : false;/.test(seite)
+    && seite.includes('{atKaltHinweis && <p className="fk-pflicht fk-at-kalt" role="note" data-fiaon="firmen-at-kalt"><b>{KALTAKQUISE_AT_KARTE}</b></p>}')
+    && seite.indexOf("{atKaltHinweis && <p") < seite.indexOf('<div className="fk-kontakt">') && seite.indexOf("{atKaltHinweis && <p") > seite.indexOf('<div className="fk-stand"'),
+    "Runde 4 Cockpit: „Österreich: keine Kaltakquise …“ steht auf der Karte über der Nummer — ohne Bedingung an die E-Mail");
+  gleich(V.KALTAKQUISE_AT_KARTE, "Österreich: keine Kaltakquise — nur anrufen, wenn die Firma sich selbst gemeldet hat.", "Runde 4: der Satz auf der Karte");
   const nachLeiste = seite.split('<div className="fk-aktionen">')[1]?.split("</div>")[1] ?? "";
   ok(/^\s*(?:\{\}\s*)?\{aktiv\.email && mailHinweis && <p className="fk-pflicht fk-mail-fassung" role="note"><b>Info-Mail:<\/b> \{mailHinweis\.text\}<\/p>\}/.test(nachLeiste),
     "K2-16 Cockpit: die Zeile steht direkt unter der Aktionsleiste mit „Info-Mail senden“ (klein, im Stil der Pflicht-Zeile)", nachLeiste.slice(0, 200));
@@ -475,7 +497,7 @@ titel("K  E-556 Runde 3 (Teil A): keine Kaltakquise-Mail nach Österreich, die F
   ok(/disabled=\{laeuft === "mail" \|\| !aktiv\.email \|\| !!mailHinweis\?\.gesperrt\}/.test(seite) && /title=\{mailHinweis\?\.gesperrt \? INFO_MAIL_AT_KALT : aktiv\.email \? "Info-Mail als FIAON Global mit deinem Namen/.test(seite),
     "K2-1 Cockpit: der Knopf „Info-Mail senden“ ist aus, wenn die Mail eine Kaltakquise-Mail nach Österreich wäre (Titel: der Satz der Route)");
   gleich(V.infoMailHinweis({ land: "AT", lead: false, erreicht: false }), { text: "Nach Österreich geht keine Kaltakquise-Mail.", gesperrt: true }, "K2-1/K2-16: darunter steht dann „Nach Österreich geht keine Kaltakquise-Mail.“");
-  gleich(V.infoMailHinweis({ land: null, lead: false, erreicht: true }), { text: "Für diese Karte gilt die vorsichtige Fassung ohne Beträge. Land unklar — erst nach dem Wohnsitz fragen.", gesperrt: false }, "K2-16: unklares Land → „Land unklar — erst nach dem Wohnsitz fragen.“");
+  gleich(V.infoMailHinweis({ land: null, lead: false, erreicht: true }), { text: "Für diese Karte gilt die vorsichtige Fassung ohne Beträge (Land unklar).", gesperrt: false }, "K2-16 (Runde 4): unklares Land → „… (Land unklar).“ — ohne „erst fragen“, die Karte hat kein Feld für die Antwort");
   ok((["DE", "CH", "AT", "ANDERES"] as const).every((land) => V.infoMailHinweis({ land, lead: true, erreicht: false }).text === `Für diese Karte gilt die ${V.INFO_MAIL_FASSUNG_WORT[land]}.`),
     "K2-16: sonst das Wort der Fassung — dasselbe, das die Meldung nach dem Senden und der Verlauf nennen (INFO_MAIL_FASSUNG_WORT)");
   // Was die Zeile ankündigt, baut die Route auch: dieselbe Funktion infoMailFassung(land) auf demselben Land.

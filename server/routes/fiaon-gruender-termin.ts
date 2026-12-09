@@ -359,16 +359,18 @@ async function weicheBuchen(ein: {
   // E-476 Scheibe 4: SEINE Sätze aus dem Formular (Sie-Form, ohne Betrag) — wie bei jeder Lead-Bestätigung.
   // E-556 Runde 3 (09.12.2026, Fund T2-8, FMA/E-488): mit dem Land seiner Anfrage (anfrageLand, wie die Lead-Lage; null = unbekannt =
   // vorsichtig) — vorher las ein Lead aus Österreich „… den Weg zum Kapital gehen …“. Deutschland unverändert.
+  // E-556 Runde 4 (Gegenprüfung 3, Fund 1): das Land einmal lesen — es gilt auch für den Satz „Wir besprechen …“ (terminGespraechSatz).
+  const terminLand = await import("./fiaon-firmen").then((m) => m.anfrageLand(ein.anfrageId)).catch(() => null);
   const angaben = await import("../lib/fiaon-global-lead-post")
     .then((m) => m.antwortenDerAnfrage(ein.anfrageId))
-    .then(async (a) => (await import("@shared/fiaon-global-lead-texte")).angabenSatz(a, en ? "en" : "de", a.length ? await (await import("./fiaon-firmen")).anfrageLand(ein.anfrageId) : null))
+    .then(async (a) => (await import("@shared/fiaon-global-lead-texte")).angabenSatz(a, en ? "en" : "de", a.length ? terminLand : null))
     .catch(() => "");
   await versendenUndProtokollieren(
     "global_termin",
     globalTerminPayload({
       email: ein.email, name, firma: firma || name, telefon: ein.telefon, paketText: null,
       ansprechpartner: ein.gruender.name, datumText: buchung.datumText, uhrzeit: buchung.uhrzeit,
-      stornoToken: buchung.stornoToken, sprache: en ? "en" : "de", beginn: buchung.beginn, paket: null, angabenSatz: angaben, lead: true,
+      stornoToken: buchung.stornoToken, sprache: en ? "en" : "de", beginn: buchung.beginn, paket: null, angabenSatz: angaben, lead: true, land: terminLand,
     }) as any,
     { personId: zu.personId, verlaufText: `Terminbestätigung (FIAON Global, Gespräch mit dem Gründer) versandt: ${buchung.datumText} um ${buchung.uhrzeit} Uhr.` },
   ).catch((e) => console.error("[GRUENDER-TERMIN] Weiche: Bestätigung:", e));

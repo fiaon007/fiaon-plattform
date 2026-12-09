@@ -1358,6 +1358,8 @@ export const RUNDGANG_FIRMEN: RundgangSchritt[] = [
       + "15 Minuten anrufen und das Erstgespräch fest eintragen. Dazu kommt die Kaltakquise: Der Ring oben zählt deine Anrufe aufs Tagesziel von 50. "
       // E-556 Runde 3 (09.12.2026, Fund K2-1): Vorher ohne Länder-Grenze → nachher wie die Leitfaden-Klappe: Österreich nie kalt.
       + "Österreich: keine Kaltakquise — eine Firma aus Österreich rufst du nur an, wenn sie sich selbst gemeldet hat. "
+      // E-556 Runde 4 (09.12.2026, Gegenprüfung 3, Fund 4): Der Hinweis steht jetzt auch AUF der Karte (KALTAKQUISE_AT_KARTE).
+      + "Den Hinweis siehst du dann auch auf der Karte, über der Nummer. "
       + "Alles, was du dafür brauchst, liegt in diesem einen Raum.",
     tipp: "Leads von abends, nachts und vom Wochenende rufst du im Frühblock an (08:30–10:30): zuerst zugesagte Rückrufe, dann alle "
       + "neuen Leads seit gestern 17 Uhr (montags die vom Wochenende zuerst), dann fällige Versuche. Im Abendblock (17:00–18:30) "
@@ -1525,16 +1527,23 @@ export const RUNDGANG_FIRMEN: RundgangSchritt[] = [
       + "Anfrage dazu passt); Antworten gehen an Justin. Hat er schon einen Termin, geht keine Info-Mail. "
       + "Bei Kaltakquise nennt die Mail für Deutschland und die Schweiz, wie wir arbeiten, das Honorar und den Weg zum Angebot im "
       + "Honorarrechner; ein anderes Land bekommt das Honorar, aber keinen Satz zu Konto und Karte und nicht den Honorarrechner. Nach "
-      + "Österreich geht keine Kaltakquise-Mail — nur nach einem Gespräch oder an einen Lead, der sich selbst gemeldet hat (dann die Fassung "
-      + "ohne Beträge); sonst ist der Knopf aus. "
-      + "Antworten auf eine Kaltakquise-Mail gehen an deine Firmenadresse. "
-      + "„Honorarrechner-Link kopieren“ gibt dir den Link für WhatsApp: Dort wählt der Kunde seinen Rahmen, sieht sein Honorar und "
+      // E-556 Runde 4 (09.12.2026, Gegenprüfung 3, Fund 3): „nach einem Gespräch“ heißt nach seinem Ja — „Erreicht — kein Interesse“
+      // öffnet die Mail nach Österreich nicht mehr (infoMailNachJa).
+      + "Österreich geht keine Kaltakquise-Mail — nur nach einem Gespräch mit Interesse oder an einen Lead, der sich selbst gemeldet hat "
+      + "(dann die Fassung ohne Beträge); sonst ist der Knopf aus. "
+      + "Antworten auf eine Kaltakquise-Mail gehen an deine Firmenadresse.",
+    tipp: "Wer „schick mir was“ sagt, bekommt die Mail UND einen festen Termin fürs Erstgespräch. Wer zögert, unterschreibt selten von allein.",
+  },
+  {
+    // E-556 Runde 4 (09.12.2026, Gegenprüfung 3, Fund 11): Der Schritt davor war mit 2.181 Zeichen und sieben Themen der längste im
+    // Rundgang (Justin: wenig Text, geführt werden). Der Wortlaut bleibt — ab hier steht er als eigener Schritt.
+    titel: "Der Weg zum Angebot.",
+    text: "„Honorarrechner-Link kopieren“ gibt dir den Link für WhatsApp: Dort wählt der Kunde seinen Rahmen, sieht sein Honorar und "
       + "fordert sein Angebot an — nur für Kunden aus Deutschland und der Schweiz mit Kapital. „Angebot gemeinsam öffnen“ zeigt die "
       + "Sätze, mit denen ihr den Kunden am Telefon durch den Honorarrechner führt — nur Deutschland und Schweiz, mit Kapital, "
       + "unter 1 Mio. US-$. Alle anderen (Österreich, andere Länder, ab 1 Mio. US-$, bestehende LLC, ohne Kapital) bekommen ihr "
       + "Angebot persönlich von Justin. Unterschreibt der Kunde im Angebot, steht er auf „eingereicht“: Das ist noch kein Vertrag "
       + "und keine Rechnung. Erst Justins Auftragsbestätigung macht den Vertrag.",
-    tipp: "Wer „schick mir was“ sagt, bekommt die Mail UND einen festen Termin fürs Erstgespräch. Wer zögert, unterschreibt selten von allein.",
   },
   {
     // E-556 (08.12.2026): Vorher „Über Konto, Karte und Rahmen entscheidet allein das Institut; die Dollar-Zahl am Paket …;

@@ -74,6 +74,8 @@ export const TERMIN_VORLAGEN: Record<string, MailBaustein> = {
   // E-476 Scheibe 4 (05.11.2026, Plan 4.6): Absender „FIAON Global“, Antworten an Justin (motor.ts); Firmenzeile statt
   // Rollensatz im Fuß; „Ihre Angaben liegen uns vor“ mit SEINEN Sätzen (ohne Betrag, ohne Klammer — wahlweise, nur mit
   // Formular-Antworten); Unternehmen und Paketwunsch nur, wenn es sie gibt (kein „Paketwunsch: noch offen“ mehr).
+  // E-556 Runde 4 (09.12.2026): Die Zeile „Paketwunsch“ im Datenkasten ist weg — seit E-509 (13.11.) gibt es ein Produkt statt
+  // Pakete; ein alter Wunsch aus einer Buchung von davor stünde sonst mit dem Preis der alten Liste in einer Mail von heute.
   global_termin: {
     bereich: "business", kopfSatz: "FIAON Global", rechtsSatz: GLOBAL_FUSS, automatischSatz: GLOBAL_AUTOMATISCH, fussStartseite: true,
     betreff: "Ihr Gespräch zu FIAON Global: {{params.termin_datum}}, {{params.termin_uhrzeit}} Uhr",
@@ -84,14 +86,17 @@ export const TERMIN_VORLAGEN: Record<string, MailBaustein> = {
       "<b>{{params.agent_vorname}}</b> ruft Sie zur vereinbarten Zeit unter {{params.telefon}} an. Das Gespräch dauert rund {{params.termin_dauer}} Minuten; Sie brauchen nichts vorzubereiten.",
       "{{params.angaben_satz}}",
       // E-476 Scheibe 3 (05.11.2026, E-468 „kein Bank-Satz in Mails“): Der Institut-Satz ist raus — dafür Justins eigene Worte.
-      "Wir besprechen, wo Ihr Unternehmen heute steht, welches Paket dazu passt und was wir für Sie übernehmen — wir kümmern uns um alles bis zur Unterschrift bei der Bank.",
+      // E-556 Runde 4 (09.12.2026, Gegenprüfung 3, Fund 1), vorher → nachher: Vorher stand hier fest für jedes Land „… welches
+      // Paket dazu passt und was wir für Sie übernehmen — wir kümmern uns um alles bis zur Unterschrift bei der Bank.“ Nachher kommt
+      // der Satz aus terminGespraechSatz (shared/fiaon-global-lead-texte.ts): ohne „Paket“ (ein Produkt statt Pakete, E-509) und
+      // nach dem Land — Deutschland Justins Satz, Schweiz und anderes Land mit KONTO-CH, Österreich und unbekannt ohne Bank-Wort.
+      "{{params.gespraech_satz}}",
     ],
     daten: [
       { label: "Gespräch", wert: "{{params.termin_art}}" },
       { label: "Datum", wert: "{{params.termin_datum}}" },
       { label: "Uhrzeit", wert: "{{params.termin_uhrzeit}} Uhr (deutsche Zeit)" },
       { label: "Unternehmen", wert: "{{params.firma}}", wahlweise: true },
-      { label: "Paketwunsch", wert: "{{params.paket}}", wahlweise: true },
       { label: "Ihr Gesprächspartner", wert: "{{params.agent_vorname}}" },
     ],
     knopf: { text: "In den Kalender eintragen", url: "{{params.kalender_url}}" },
@@ -289,14 +294,14 @@ export const GLOBAL_TERMIN_EN: Record<string, MailBaustein> = {
       "{{params.angaben_satz}}",
       // E-476 Scheibe 3 (E-468): the institution sentence is gone — Justin's own words instead. Scheibe 4: „right through to“
       // instead of „up to“ (the English wall reads „up to“ as a peak-value promise — pruef-global-querschnitt).
-      "We discuss where your company stands today, which package fits and what we take on for you — we take care of everything right through to the signature at the bank.",
+      // E-556 round 4: the sentence now comes from terminGespraechSatz — no “package”, and by country (see the German template).
+      "{{params.gespraech_satz}}",
     ],
     daten: [
       { label: "Call", wert: "{{params.termin_art}}" },
       { label: "Date", wert: "{{params.termin_datum}}" },
       { label: "Time", wert: "{{params.termin_uhrzeit}} (German time)" },
       { label: "Company", wert: "{{params.firma}}", wahlweise: true },
-      { label: "Package of interest", wert: "{{params.paket}}", wahlweise: true },
       { label: "Your contact", wert: "{{params.agent_vorname}}" },
     ],
     knopf: { text: "Add to calendar", url: "{{params.kalender_url}}" },

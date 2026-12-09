@@ -448,8 +448,11 @@ for (const event of ereignisse) {
       ok(!rest, `${wo}: deutscher Rest „${rest?.[0]}“ in „…${rest ? nackt.slice(Math.max(0, (rest.index ?? 0) - 40), (rest.index ?? 0) + 40).replace(/\s+/g, " ") : ""}…“`);
       for (const f of englischeVerbote(mail.text)) ok(false, `${wo}: englisches Verbot — ${f}`);
       ok(mail.text.includes("Thursday, 24 September 2026") && mail.text.includes("14:30 (German time)"), `${wo}: Datum/Uhrzeit nicht im englischen Bild (deutsche Zeit)`);
-      ok(mail.text.includes(`FIAON ${kapital.en.name}`), `${wo}: englischer Paketname fehlt`);
+      // E-556 Runde 4 (09.12.2026), vorher → nachher: „englischer Paketname fehlt“ (die Zeile „Package of interest“ musste stehen) →
+      // die Zeile gibt es nicht mehr (ein Produkt statt Pakete, E-509) — auch nicht, wenn die Buchung einen alten Wunsch trägt.
+      ok(!mail.text.includes(`FIAON ${kapital.en.name}`) && !/package/i.test(mail.text), `${wo}: der Paketwunsch steht noch in der Mail (seit E-556 ohne — ein Produkt statt Pakete)`);
     }
+    if (sprache === "de") ok(!/Paketwunsch|Global Kapital|6\.999|Paket/.test(mail.text), `${wo}: der Paketwunsch oder das Wort „Paket“ steht noch in der Mail (seit E-556 ohne)`);
   }
 }
 

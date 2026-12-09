@@ -80,7 +80,7 @@ import { sqlPool } from "../lib/db-pool";
 import { requireAgent, type AgentRequest } from "./fiaon-agent";
 import { gmailBereit } from "../lib/fiaon-gmail";
 import {
-  globalInfoMail, globalVorbereitungSystem, honorarrechnerUrl, infoMailGespraechMit, infoMailLand,
+  globalInfoMail, globalVorbereitungSystem, honorarrechnerUrl, infoMailGespraechMit, infoMailLand, infoMailKartenLand, infoMailNachJa,
   infoMailFassung, INFO_MAIL_FASSUNG_WORT, vorbereitungKarteZeile,
   // E-556 Runde 3: keine Kaltakquise-Mail nach Österreich (K2-1), der Weg zum Angebot nur mit Kapital (K2-8), das Land wie die Lead-Lage (T2-8).
   infoMailAtKalt, INFO_MAIL_AT_KALT, leadAngebotImHonorarrechner, landWieLeadLage,
@@ -686,11 +686,22 @@ router.post("/agent/firmen/:id/mail", requireAgent, async (req: AgentRequest, re
     // seiner Anfrage (urteil.land: Spalte der Anfrage → Vorwahl → Mail-Endung, wie W/N und die Feiertage), sonst die Karte.
     // Runde 2 (Fund K20): war sein letzter Anruf „macht den Antrag“, nennt die Lead-Fassung (Deutschland, Schweiz) den Weg zum Angebot.
     const istLeadFassung = urteil.lead && !!urteil.link;
-    const land = urteil.land ?? infoMailLand(firma.telefon, firma.email);
+    // E-556 Runde 4 (09.12.2026, Gegenprüfung 3, Fund 2): Österreich gewinnt immer — sagt es die Anfrage ODER die Karte (Vorwahl,
+    // Mail-Endung), gilt Österreich (infoMailKartenLand; vorher „urteil.land ?? infoMailLand(…)“: ein „DE“ der Anfrage schlug +43).
+    const land = infoMailKartenLand(urteil.land, firma.telefon, firma.email);
     // E-556 Runde 3 (Fund K2-1), vorher → nachher: Eine Firma aus Österreich OHNE Anfrage bekam nach „nicht erreicht“ oder ganz ohne
     // Anruf die Kaltakquise-Fassung — eine kalte Werbe-Mail nach Österreich (Justin 29.10.2026, E-458: Österreich nicht kalt). Nachher
-    // geht dann nichts hinaus (409). Nach einem erreichten Gespräch und an einen Lead bleibt die Österreich-Fassung.
-    if (infoMailAtKalt({ land, lead: urteil.lead, erreicht: urteil.art === "erreicht" })) return res.status(409).json({ ok: false, error: INFO_MAIL_AT_KALT });
+    // geht dann nichts hinaus (409). Nach einem Gespräch mit seinem Ja und an einen Lead bleibt die Österreich-Fassung.
+    // Runde 4 (Gegenprüfung 3, Fund 3 und Technik-Fund 3), vorher → nachher: (a) „erreicht“ war JEDES „Erreicht — …“, auch „kein
+    // Interesse“ → nur noch sein Ja (infoMailNachJa). (b) „Lead“ war hier nur die offene Anfrage zu Mail oder Nummer (60 Tage),
+    // während Stand-Leiste und KI-Vorbereitung auch die Verknüpfung der Karte und die Quelle „global“ zählen — dieselbe Firma hieß
+    // dort „Business-Lead“ und bekam hier 409 → jetzt dieselbe Regel (istBusinessLead), nur für die Sperre; die Fassung bleibt.
+    let leadFuerSperre = urteil.lead;
+    if (!leadFuerSperre && land === "AT" && !infoMailNachJa(letzter?.ergebnis)) {
+      leadFuerSperre = await import("../lib/fiaon-lead-takt")
+        .then(async (takt) => { await takt.leadTaktBereit(); return (await takt.istBusinessLead(firma)).lead; }).catch(() => false);
+    }
+    if (infoMailAtKalt({ land, lead: leadFuerSperre, erreicht: infoMailNachJa(letzter?.ergebnis) })) return res.status(409).json({ ok: false, error: INFO_MAIL_AT_KALT });
     const gespraechMit = istLeadFassung ? infoMailGespraechMit(await lp.gespraechsLageLesen()) : "";
     const fassung = infoMailFassung(land);
     // E-556 Runde 3 (Fund K2-8), vorher → nachher: `angebot` galt nach „macht den Antrag“ für JEDEN Lead aus Deutschland oder der
@@ -1021,7 +1032,8 @@ async function karteFuerVorbereitung(firma: any): Promise<{ lead: boolean; land:
       land = lage ? leadLand(lage.land) : null;
     }
   } catch { /* ohne Lead-Lage: Vorwahl und Mail-Endung der Karte */ }
-  return { lead, land: land ?? infoMailLand(firma?.telefon, firma?.email) };
+  // E-556 Runde 4 (Gegenprüfung 3, Fund 2): Österreich gewinnt immer (infoMailKartenLand), wie Info-Mail-Route und Cockpit.
+  return { lead, land: infoMailKartenLand(land, firma?.telefon, firma?.email) };
 }
 
 router.post("/agent/firmen/:id/vorbereitung", requireAgent, async (req: AgentRequest, res: Response) => {
@@ -1045,7 +1057,12 @@ router.post("/agent/firmen/:id/vorbereitung", requireAgent, async (req: AgentReq
       // E-556 (08.12.2026): dasselbe Muster für die Paket-Zeit von FIAON Global — ein Zwischenspeicher mit dem Feld „paket“
       // oder einem Global-Paket (global_struktur/_banking/_kapital/_vip, auch als „Global Banking“ geschrieben) ist veraltet
       // (Pakete, Einmalpreis, „Team vor Ort“) und wird neu gerechnet; die neue Vorbereitung trägt „weg“.
-      if (cache?.notiz && !VORBEREITUNG_VERALTET.test(String(cache.notiz))) {
+      // E-556 Runde 4 (09.12.2026, Gegenprüfung 3, Fund 4): Eine Karte aus Österreich OHNE Anfrage bekommt keine gespeicherte
+      // Vorbereitung mehr — die könnte bis zu sieben Tage lang noch einen Einstieg fürs Telefon zeigen, obwohl Österreich nicht
+      // kalt angerufen wird. Sie wird neu gerechnet (dann mit dem Hinweis statt eines Einstiegs). Die Datenbank-Frage nach dem
+      // Lead stellt sich nur, wenn Vorwahl oder Mail-Endung der Karte auf Österreich zeigen.
+      const atKalt = infoMailLand(firma.telefon, firma.email) === "AT" && !(await karteFuerVorbereitung(firma)).lead;
+      if (!atKalt && cache?.notiz && !VORBEREITUNG_VERALTET.test(String(cache.notiz))) {
         try { return res.json({ ok: true, vorbereitung: JSON.parse(cache.notiz), quelle: "gespeichert" }); } catch { /* neu rechnen */ }
       }
     }

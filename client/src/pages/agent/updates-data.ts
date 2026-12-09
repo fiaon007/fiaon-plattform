@@ -84,6 +84,37 @@ export interface AgentUpdate {
 // Neueste zuerst.
 export const AGENT_UPDATES: AgentUpdate[] = [
   {
+    // E-556 (09.12.2026): Firmen-Cockpit auf das eine Produkt — neue Arbeitsweise (Abschluss am Telefon entfällt), darum „wichtig“.
+    id: "2026-12-09-e556-cockpit-ein-produkt",
+    date: "2026-12-09",
+    category: "Geändert",
+    title: "Firmen-Cockpit: ein Produkt, neuer Leitfaden, „Angebot gemeinsam öffnen“",
+    summary:
+      "Im Raum Firmen stimmt jetzt alles mit dem Schulungs-Leitfaden: ein Produkt statt vier Pakete, das Erstgespräch führt die "
+      + "Gesprächsperson, und das Angebot fordert der Kunde im Honorarrechner an.",
+    changes: [
+      "Der Leitfaden über der Liste ist neu: Erstanruf, Erstgespräch, Angebot, Einwände und „Was du nie sagst“.",
+      "„Abschluss am Telefon“ gibt es nicht mehr. Neu ist „Angebot gemeinsam öffnen“: Dort stehen die Sätze, mit denen du den Kunden "
+      + "durch den Honorarrechner führst (nur Deutschland und Schweiz, mit Kapital, unter 1 Mio. US-$).",
+      "„Auftragslink kopieren“ heißt jetzt „Honorarrechner-Link kopieren“.",
+      "„Info-Mail senden“ darfst du wieder benutzen. Unter dem Knopf steht, welche Fassung rausgeht (Deutschland, Schweiz, Österreich, "
+      + "anderes Land oder vorsichtig).",
+      "Österreich rufen wir nicht kalt an: Auf der Karte steht dann „Österreich: keine Kaltakquise“. Eine Info-Mail geht dorthin nur "
+      + "nach einem Gespräch mit Interesse oder an einen Lead, der sich selbst gemeldet hat.",
+      "Die KI-Vorbereitung nennt den passenden Weg zum Angebot, kein Paket mehr.",
+      "Mit seiner Unterschrift steht der Kunde auf „eingereicht“. Den Vertrag gibt es erst mit Justins Auftragsbestätigung.",
+    ],
+    howto: [
+      "Leiste → „Firmen“ → oben „Der Leitfaden fürs Firmengespräch“ aufklappen und einmal ganz lesen.",
+      "Erstgespräch eintragen: in der Karte „Termin bei Justin eintragen“ — der Knopf heißt noch so, bucht aber in die freien Zeiten "
+      + "der Gesprächsperson.",
+      "Im Erstgespräch: „Angebot gemeinsam öffnen“ aufklappen und die Sätze der Reihe nach sagen.",
+      "Der Rundgang (Fragezeichen oben rechts) erklärt jeden Knopf noch einmal.",
+    ],
+    link: { href: "/agent/firmen", label: "Firmen öffnen" },
+    important: true,
+  },
+  {
     // E-472 Nachtrag (09.12.2026): Cockpit-Agenda und Academy auf dem Stand der neuen Leitfäden. Nicht „wichtig“ —
     // die Arbeitsweise hat das Update von heute früh schon angekündigt; hier ziehen Cockpit und Academy nach.
     id: "2026-12-09-agenda-academy-leitfaeden",

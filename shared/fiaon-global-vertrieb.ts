@@ -54,7 +54,7 @@ import { FIAON_FIRMA } from "./fiaon-firma";
 // E-556 Runde 3: dazu mailDomainAus (landWieLeadLage) und der Typ der Formular-Antworten (leadAngebotImHonorarrechner).
 import { landAusTelefon, mailDomainAus, type LeadAntwort } from "./fiaon-global-lead";
 // E-556 Runde 3: dazu leadLand (landWieLeadLage) und willKapital (leadAngebotImHonorarrechner) — dieselben Regeln wie W und N.
-import { gespraechspersonFuerText, leadLand, willKapital } from "./fiaon-global-lead-texte";
+import { gespraechspersonFuerText, leadLand, landKuerzel, willKapital } from "./fiaon-global-lead-texte";
 import { GLOBAL_WA_TELEFON_SATZ } from "./fiaon-whatsapp-erlaubnis";
 
 // E-556 Runde 2 (T6/K11), vorher → nachher: Hier stand globalPreisZeile() — die vier Paketpreise (Global Struktur 2.499 € …),
@@ -281,12 +281,26 @@ export function infoMailGespraechMit(lage: { justin: boolean; name: string | nul
  */
 export function infoMailLand(telefon: unknown, email: unknown): SatzLand | null {
   const t = landAusTelefon(telefon);
-  if (t.land === "DE" || t.land === "AT" || t.land === "CH") return t.land;
-  if (t.land || (t.e164 && t.ausland)) return "ANDERES";
   const mail = String(email ?? "").trim().toLowerCase().replace(/\.+$/, "");
   const at = mail.lastIndexOf("@");
   const endung = at > 0 ? (mail.slice(at + 1).split(".").pop() ?? "") : "";
-  return endung === "de" ? "DE" : endung === "at" ? "AT" : endung === "ch" ? "CH" : null;
+  const ausMail: SatzLand | null = endung === "de" ? "DE" : endung === "at" ? "AT" : endung === "ch" ? "CH" : null;
+  // E-556 Runde 4 (09.12.2026, Gegenprüfung 3, Fund 2 — FMA/E-488): Österreich gewinnt immer. Vorher schlug eine deutsche Nummer
+  // die Mail-Endung .at; nachher gilt Österreich, sobald Vorwahl ODER Mail-Endung dorthin zeigen. Sonst wie bisher.
+  if (t.land === "AT" || ausMail === "AT") return "AT";
+  if (t.land === "DE" || t.land === "CH") return t.land;
+  if (t.land || (t.e164 && t.ausland)) return "ANDERES";
+  return ausMail;
+}
+
+/**
+ * E-556 Runde 4 (Gegenprüfung 3, Fund 2): das Land einer KARTE für Info-Mail, Sperre und Hinweise — bei einem Lead zuerst das Land
+ * seiner Anfrage, sonst Vorwahl und Mail-Endung der Karte (infoMailLand); und Österreich gewinnt immer (sagt es die Anfrage ODER
+ * die Karte, gilt Österreich). EINE Regel für Route und Cockpit. Rein.
+ */
+export function infoMailKartenLand(anfrageLand: SatzLand | null | undefined, telefon: unknown, email: unknown): SatzLand | null {
+  const karte = infoMailLand(telefon, email);
+  return anfrageLand === "AT" || karte === "AT" ? "AT" : (anfrageLand ?? karte);
 }
 
 /**
@@ -298,12 +312,24 @@ export function infoMailLand(telefon: unknown, email: unknown): SatzLand | null 
  * entscheidet die Mail-Endung, wie in der Lead-Lage. Rein.
  */
 export function landWieLeadLage(a: { land?: unknown; telefon?: unknown; email?: unknown } | null | undefined): SatzLand | null {
-  const spalte = String(a?.land ?? "").trim().toUpperCase();
-  if (/^[A-Z]{2}$/.test(spalte)) return leadLand(spalte);
+  return leadLand(landRohWieLeadLage(a));
+}
+
+/**
+ * E-556 Runde 4 (09.12.2026, Gegenprüfung 3, Fund 2 — FMA/E-488): das Länderkürzel einer Anfrage, roh (zwei Buchstaben, z. B. „DE“,
+ * „AT“, „US“) oder null — EINE Reihenfolge für die Lead-Lage (leadLageLesen, auch ihre Feiertage) und für landWieLeadLage: die Spalte
+ * der Anfrage (Kürzel oder ausgeschrieben, landKuerzel) → die Vorwahl → die Mail-Endung .at/.ch/.de.
+ * ÖSTERREICH GEWINNT IMMER: Sagt EINE der drei Quellen Österreich, gilt Österreich („im Zweifel die strengere Regel“, Bauplan
+ * Regel 3). Vorher → nachher: Vorher gewann die Spalte — ein „DE“ dort hob die Österreich-Fassung auf, auch wenn Nummer UND
+ * Mail-Adresse nach Österreich zeigten (Terminbestätigung mit „Weg zum Kapital“, Info-Mail mit Beträgen). Rein.
+ */
+export function landRohWieLeadLage(a: { land?: unknown; telefon?: unknown; email?: unknown } | null | undefined): string | null {
+  const spalte = landKuerzel(a?.land);
   const vorwahl = landAusTelefon(a?.telefon).land;
-  if (vorwahl) return leadLand(vorwahl);
   const domain = mailDomainAus(String(a?.email ?? "").trim().toLowerCase()) ?? "";
-  return /\.at$/.test(domain) ? "AT" : /\.ch$/.test(domain) ? "CH" : /\.de$/.test(domain) ? "DE" : null;
+  const endung = /\.at$/.test(domain) ? "AT" : /\.ch$/.test(domain) ? "CH" : /\.de$/.test(domain) ? "DE" : null;
+  if (spalte === "AT" || vorwahl === "AT" || endung === "AT") return "AT";
+  return spalte || vorwahl || endung;
 }
 
 /**
@@ -330,17 +356,37 @@ export const INFO_MAIL_FASSUNG_WORT: Readonly<Record<InfoMailFassung, string>> =
 // demselben Grund nur Deutschland und die Schweiz an, RADAR_LAENDER_AKTIV). Nachher sperrt die Route sie (409), und das Cockpit
 // sagt es schon vor dem Klick. EINE Regel für beide Seiten: infoMailAtKalt. Kein Kundentext.
 /** Der Satz der Route (409), wenn die Info-Mail eine Kaltakquise-Mail nach Österreich wäre. */
-export const INFO_MAIL_AT_KALT = "Nach Österreich geht keine Kaltakquise-Mail — nur nach einem Gespräch oder an einen Lead, der sich selbst gemeldet hat.";
+export const INFO_MAIL_AT_KALT = "Nach Österreich geht keine Kaltakquise-Mail — nur nach einem Gespräch mit Interesse oder an einen Lead, der sich selbst gemeldet hat.";
 /** Dasselbe kurz — die Zeile unter dem Knopf „Info-Mail senden“ (der Knopf ist dann aus). */
 export const INFO_MAIL_AT_KALT_KURZ = "Nach Österreich geht keine Kaltakquise-Mail.";
 /**
  * Was Route und Cockpit dafür über die Karte wissen: das Land (bei einem Lead zuerst aus seiner Anfrage, sonst Vorwahl und
- * Mail-Endung), ob sie ein Business-Lead ist, und ob der letzte Anruf mit „Erreicht — …“ endete.
+ * Mail-Endung; Österreich gewinnt immer — infoMailKartenLand), ob sie ein Business-Lead ist, und ob der letzte Anruf mit SEINEM JA
+ * endete (infoMailNachJa — vor Runde 4: mit irgendeinem „Erreicht — …“).
  */
 export interface InfoMailKarte { land: SatzLand | null; lead: boolean; erreicht: boolean }
-/** Wäre die Info-Mail an diese Karte eine Kaltakquise-Mail nach Österreich? Österreich, kein Lead, kein erreichtes Gespräch. Rein. */
+/**
+ * E-556 Runde 4 (09.12.2026, Gegenprüfung 3, Fund 3): Endete der Anruf mit seinem Ja? „Erreicht — Interesse“, „Erreicht — Termin
+ * vereinbart“ oder „Erreicht — macht den Antrag“. Vorher → nachher: Vorher öffnete JEDES „Erreicht — …“ die Mail nach Österreich,
+ * auch „Erreicht — kein Interesse“ — eine Firma, die am Telefon Nein gesagt hat, hätte „danke für das Gespräch eben. Wie besprochen …“
+ * bekommen. Der Grund der Ausnahme ist sein Ja; ein Nein ist keines. EINE Regel für Route und Cockpit. Rein.
+ */
+export function infoMailNachJa(ergebnis: unknown): boolean {
+  return /^erreicht_(interesse|termin|antrag)$/.test(String(ergebnis ?? ""));
+}
+/** Wäre die Info-Mail an diese Karte eine Kaltakquise-Mail nach Österreich? Österreich, kein Lead, kein Gespräch mit seinem Ja. Rein. */
 export function infoMailAtKalt(k: InfoMailKarte): boolean {
   return k.land === "AT" && !k.lead && !k.erreicht;
+}
+/**
+ * E-556 Runde 4 (Gegenprüfung 3, Fund 4): der Hinweis AUF der Karte einer Firma aus Österreich ohne Anfrage — über der Nummer, auch
+ * ohne hinterlegte E-Mail. Vorher stand „Österreich: keine Kaltakquise“ nur in der Leitfaden-Klappe (zu, wenn die Seite aufgeht) und
+ * im Rundgang; auf der Karte stand die große Nummer zum Antippen ohne ein Wort dazu. Kein Kundentext.
+ */
+export const KALTAKQUISE_AT_KARTE = "Österreich: keine Kaltakquise — nur anrufen, wenn die Firma sich selbst gemeldet hat.";
+/** Zeigt die Karte den Hinweis? Österreich und kein Business-Lead. Rein. */
+export function kaltakquiseAtHinweis(k: { land: SatzLand | null; lead: boolean }): boolean {
+  return k.land === "AT" && !k.lead;
 }
 /**
  * Fund K2-16: die kleine Zeile unter dem Knopf „Info-Mail senden“ — welche Fassung für diese Karte gilt, BEVOR die Mail draußen
@@ -353,7 +399,9 @@ export function infoMailHinweis(k: InfoMailKarte): { text: string; gesperrt: boo
   const fassung = infoMailFassung(k.land);
   return {
     text: fassung === "vorsichtig"
-      ? "Für diese Karte gilt die vorsichtige Fassung ohne Beträge. Land unklar — erst nach dem Wohnsitz fragen."
+      // E-556 Runde 4 (Gegenprüfung 3, Fund 6): vorher „… Land unklar — erst nach dem Wohnsitz fragen.“ — die Karte hat aber kein
+      // Feld, um die Antwort einzutragen; die Mail bleibt die vorsichtige Fassung. Der Satz verspricht jetzt nichts mehr.
+      ? "Für diese Karte gilt die vorsichtige Fassung ohne Beträge (Land unklar)."
       : `Für diese Karte gilt die ${INFO_MAIL_FASSUNG_WORT[fassung]}.`,
     gesperrt: false,
   };
@@ -568,6 +616,9 @@ export function globalCopilotZeile(): string {
     + `Ein Kunde aus Deutschland oder der Schweiz mit Kapital unter 1 Mio. US-$ fordert sein Angebot im Honorarrechner an (fiaon.com${globalStartPfad(undefined, "de")}); sonst legt ${GRUENDER} es persönlich an. `
     + `Zu Konto, Karte und Finanzierung nur: „${S2_KURZ}“ — „die Entscheidung trifft die Bank“, „Das Institut entscheidet“ sagst du bei FIAON Global nie. `
     + `Österreich: kein Wort zu Konto, Karte, Finanzierung oder Beträgen — nur „${weitererSatz("POSITIONIERUNG-AT")}“; Schweiz: Konto und Karte nur „${weitererSatz("KONTO-CH")}“ `
+    // E-556 Runde 4 (Gegenprüfung 3, Fund 10): vorher sagte die Zeile nichts zu „Land unbekannt“ und „anderes Land“ — der Copilot nahm
+    // dann den allgemeinen Satz und das Honorar mit Beträgen. Nachher wie Klappe, KI-Vorbereitung, Wissen und Mara (Bauplan Regel 3, K2-5).
+    + `Land unbekannt: wie Österreich. Anderes Land: zu Konto, Karte und Finanzierung nur „${ANDERES_LAND_SATZ}“ `
     + `Zu Steuern nur: „${satz("S10")}“ Einzelfragen zu Steuer und Recht nimmst du auf und gibst sie an ${GRUENDER}; „Partner-Steuerberater“ oder „Partner-Anwälte“ nennst du nicht. `
     + "Was es früher gab („Pakete“ bis 12.11.2026, Business-Abos), wird nicht mehr verkauft; Bestandskunden laufen nach ihrem Vertrag weiter. "
     + "Bei FIAON Global nie eine Karte, ein Konto, einen Rahmen, einen Zinssatz, eine Frist oder eine Bank zusagen; nie „Festpreis“, „Einmalpreis“, „Team vor Ort“ oder „bis zu“. "

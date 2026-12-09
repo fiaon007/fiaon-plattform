@@ -71,7 +71,8 @@ import { freieZeitFinden } from "@shared/fiaon-mara-wa-termin";
 // E-476 (05.11.2026): der Platzhalter „Privatperson · <Name>“ aus EINER Konstante — das Lead-Dossier erkennt ihn daran.
 import { privatpersonPlatzhalter, firmaBrauchbar } from "@shared/fiaon-global-lead";
 // E-476 Scheibe 4 (05.11.2026): die Lead-Mails aus einem Guss — SEINE Sätze in der Bestätigung, die Privatkunden-Weiche.
-import { angabenSatz, privatWeiche } from "@shared/fiaon-global-lead-texte";
+import { angabenSatz, privatWeiche, terminGespraechSatz } from "@shared/fiaon-global-lead-texte";
+import type { SatzLand } from "@shared/fiaon-global-saetze";
 import { produktkategorie } from "@shared/fiaon-produktkategorie";
 import type { EingangsHinweis } from "./fiaon-lead-dossier";
 // E-476 Scheibe 3 (05.11.2026): „Gespräche führt“, der Lead-Deckel und der Gesamtdeckel, der persönliche Link.
@@ -567,9 +568,15 @@ export async function globalTerminBuchen(ein: {
   // E-556 Runde 3 (09.12.2026, Fund T2-8 — dieselbe harte Regel FMA/E-488 wie in W und N), vorher → nachher: Vorher ohne Land — ein
   // Lead aus Österreich las hier „… den Weg zum Kapital gehen …“. Nachher mit dem Land seiner Anfrage (anfrageLand: Spalte → Vorwahl →
   // Mail-Endung wie die Lead-Lage, eine Abfrage ohne Tabellen-Anweisung; null = unbekannt = vorsichtig). Deutschland unverändert.
+  // E-556 Runde 4 (09.12.2026, Gegenprüfung 3, Fund 1): Das Land wird EINMAL gelesen und gilt für beide Sätze der Bestätigung —
+  // den über sein Vorhaben und den, worum es im Gespräch geht (terminGespraechSatz; vorher fest „… welches Paket dazu passt … bis
+  // zur Unterschrift bei der Bank“ für jedes Land). Mit Anfrage deren Land, sonst Land, Vorwahl und Mail-Endung aus der Buchung.
+  const terminLand: SatzLand | null = await import("../routes/fiaon-firmen")
+    .then(async (m) => (lead?.anfrageId ? await m.anfrageLand(lead.anfrageId) : (await import("@shared/fiaon-global-vertrieb")).landWieLeadLage({ land: k.land, telefon: k.telefon, email: k.email })))
+    .catch(() => null);
   const angaben = lead?.anfrageId
     ? await import("./fiaon-global-lead-post").then((m) => m.antwortenDerAnfrage(lead.anfrageId))
-      .then(async (a) => angabenSatz(a, k.sprache === "en" ? "en" : "de", a.length ? await (await import("../routes/fiaon-firmen")).anfrageLand(lead.anfrageId) : null)).catch(() => "")
+      .then((a) => angabenSatz(a, k.sprache === "en" ? "en" : "de", a.length ? terminLand : null)).catch(() => "")
     : "";
   const { versendenUndProtokollieren } = await import("./fiaon-mail-log");
   // 16.11.2026: Ohne E-Mail (Maras Buchung auf WhatsApp) keine Mail — Mara bestätigt im Chat, der Takt schickt die
@@ -581,7 +588,7 @@ export async function globalTerminBuchen(ein: {
       email: k.email, name: k.name, firma: k.firma, telefon: k.telefon, paketText: k.paketText,
       ansprechpartner: person.name, datumText: buchung.datumText, uhrzeit: buchung.uhrzeit,
       stornoToken: buchung.stornoToken,
-      sprache: k.sprache, beginn: buchung.beginn, paket: k.paket, angabenSatz: angaben, lead: true,
+      sprache: k.sprache, beginn: buchung.beginn, paket: k.paket, angabenSatz: angaben, lead: true, land: terminLand,
     }) as any,
     {
       personId: zu.personId, verlaufRef: akte?.ref ?? null,
@@ -690,6 +697,11 @@ export function globalTerminPayload(ein: {
    * zahlender Kunden antwortet weiter an welcome@ (Mara kennt ihre Fragen).
    */
   lead?: boolean;
+  /**
+   * E-556 Runde 4 (09.12.2026): das Land für den Satz „Wir besprechen …“ (terminGespraechSatz). Fehlt es oder ist es unbekannt,
+   * gilt die vorsichtige Fassung ohne Bank-Wort (wie Österreich, Bauplan Regel 3).
+   */
+  land?: SatzLand | null;
 }): Record<string, string> {
   // E-476 Scheibe 4: Ein hauseigener Platzhalter („Privatperson · …“, „… (Firma noch offen)“) ist kein Unternehmen — dann
   // entfällt die Zeile „Unternehmen“ (wahlweise im Datenkasten), statt den Platzhalter vorzulesen.
@@ -706,8 +718,10 @@ export function globalTerminPayload(ein: {
       email: ein.email, sprache: "en", ...antwortAn,
       name: escapeHtml(ein.name), firma, telefon: escapeHtml(ein.telefon),
       // E-476 Scheibe 4: ohne Paketwunsch keine Zeile „still open“ (Gutachten 0, Mangel 19) — der Motor lässt sie weg.
+      // E-556 Runde 4: Die Zeile steht nicht mehr in der Mail (ein Produkt statt Pakete); der Wert bleibt für Make und das Protokoll.
       paket: g ? `FIAON ${g.en.name}` : "",
       ...(angaben ? { angaben_satz: angaben } : {}),
+      gespraech_satz: terminGespraechSatz("en", ein.land ?? null),
       agent_vorname: escapeHtml(ein.ansprechpartner),
       // Das Datum im englischen Zahlenbild, in deutscher Zeit — der Anruf kommt aus Deutschland.
       termin_datum: wann && !Number.isNaN(wann.getTime())
@@ -731,6 +745,7 @@ export function globalTerminPayload(ein: {
     // E-476 Scheibe 4: ohne Paketwunsch entfällt die Zeile (vorher „noch offen — wir klären es im Gespräch“).
     paket: ein.paketText ? escapeHtml(ein.paketText) : "",
     ...(angaben ? { angaben_satz: angaben } : {}),
+    gespraech_satz: terminGespraechSatz("de", ein.land ?? null),
     agent_vorname: escapeHtml(ein.ansprechpartner),
     termin_datum: ein.datumText,
     termin_uhrzeit: ein.uhrzeit,

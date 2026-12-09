@@ -154,7 +154,7 @@ const SCHEMA_PARTNER = {
 export function partnerSucheAnweisung(gruppeKey: string): string {
   const g = radarPartnerGruppe(gruppeKey);
   return [
-    "Du recherchierst für FIAON Global neue Kooperationspartner: Menschen, deren Mandanten oder Kunden eine eigene US-Gesellschaft, ein Geschäftskonto, Firmenkarten oder Kapital brauchen. FIAON Global gründet für Unternehmer aus Deutschland, Österreich und der Schweiz eine US-Gesellschaft (LLC) mit Team vor Ort, kümmert sich um Konto und Karten und begleitet auf dem Weg zu US-Funding, zum Festpreis.",
+    "Du recherchierst für FIAON Global neue Kooperationspartner: Menschen, deren Mandanten oder Kunden eine eigene US-Gesellschaft, ein Geschäftskonto, Firmenkarten oder Kapital brauchen. FIAON Global gründet für Unternehmer aus Deutschland, Österreich und der Schweiz eine US-Gesellschaft (LLC), reicht die Gründung über Partner in den USA ein, kümmert sich um Konto und Karten und begleitet auf dem Weg zu US-Funding.", // E-556 Runde 4 (09.12.2026): vorher „… (LLC) mit Team vor Ort … zum Festpreis.“
     `Gruppe: ${g?.label ?? gruppeKey} — ${g?.suche ?? ""}.`,
     "Das Zielbild eines guten Partners:",
     ...RADAR_PARTNER_ZIELBILD.muss.map((z) => `- MUSS: ${z}`),

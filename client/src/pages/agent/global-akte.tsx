@@ -62,7 +62,7 @@ import {
   tagText, zeitText, fristLage, groesseText, euroText, berlinTag, tageBis, dateiPruefen, UPLOAD_ERLAUBT,
   US_STAATEN, staatName, FIRMA_FELDER, LAND_NAME, VERLAUF_ART, telLink,
   ANTRAG_SATZ, angebotFristText, angebotLeitungText,
-  etappeVorbelegung, etappeTextAusVertrag, ETAPPE_TEXT_AUS_VERTRAG_HINWEIS,
+  etappeVorbelegung, etappeTextAusVertrag, etappeDialogHinweis,
 } from "./global-logik";
 import GlobalStationen, { type StationenDaten } from "@/components/global/GlobalStationen";
 import GlobalFormulare from "@/components/global/GlobalFormulare";
@@ -390,7 +390,8 @@ function EtappenAbschnitt({ akte, tun, laeuft }: Werk) {
             </label>
             {/* E-556 Runde 3 (09.12.2026, Fund K2-4): Bei einem Kapital-Auftrag (und jedem Angebot außer dem Individualangebot von 10/2026)
                 ist das Feld leer — dieser Hinweis sagt, warum. */}
-            {ausVertrag && <p data-fiaon="office-etappe-aus-vertrag">{ETAPPE_TEXT_AUS_VERTRAG_HINWEIS}</p>}
+            {/* E-556 Runde 4: beim Firmenangebot ohne die Aussage über den Vertragstext (etappeDialogHinweis). */}
+            {ausVertrag && <p data-fiaon="office-etappe-aus-vertrag">{etappeDialogHinweis(akte.angebot)}</p>}
             {/* E-556 (08.12.2026): Vorher „Keine Frist, keine Zusage zu Konto, Karte, Rahmen oder Darlehen — darüber entscheidet das
                 Institut.“ → nachher ohne Institut-Satz, mit dem ersten Satz von S2 (wie die „NIE zusagen“-Zeile im Leitfaden). */}
             <p>Sag nur, was FIAON gerade tut — nie eine Frist, ein Konto, eine Karte, einen Rahmen oder ein Darlehen zusagen. Für Konto, Karte und Finanzierung: „{ANTRAG_SATZ}“</p>

@@ -426,7 +426,9 @@ async function globalBestaetigungNeu(g: GlobalGespraech, anlass = "nach dem Vers
   const antworten = await import("./fiaon-global-lead-post").then((m) => m.antwortenZumTermin(g.id)).catch(() => [] as LeadAntwort[]);
   // E-556 Runde 3 (09.12.2026, Fund T2-8, FMA/E-488): der Satz über sein Vorhaben mit dem Land (gespraechLand; null = unbekannt =
   // vorsichtig) — vorher las ein Lead aus Österreich „… den Weg zum Kapital gehen …“. Ohne Antworten gibt es den Satz nicht.
-  const land = antworten.length ? await import("../routes/fiaon-firmen").then((m) => m.gespraechLand(g.id, g)).catch(() => null) : null;
+  // E-556 Runde 4 (Gegenprüfung 3, Fund 1): Das Land wird jetzt IMMER gelesen — auch der Satz „Wir besprechen …“ richtet sich
+  // danach (terminGespraechSatz), nicht nur der Satz über sein Vorhaben. Eine leichte Abfrage, wirft nie.
+  const land = await import("../routes/fiaon-firmen").then((m) => m.gespraechLand(g.id, g)).catch(() => null);
   // E-476 Nachbesserung (Gutachten Sicherheit, Mangel 1): globalTerminPayload macht die Werte selbst unschädlich — hier roh,
   // sonst stünde „&amp;amp;“ in der Mail.
   const nutzlast = globalTerminPayload({
@@ -434,8 +436,8 @@ async function globalBestaetigungNeu(g: GlobalGespraech, anlass = "nach dem Vers
     paketText: paketText || null,
     ansprechpartner: anrufer.name || anrufer.gebucht?.name || "FIAON Global",
     datumText: berlinDatumText(g.beginn), uhrzeit: gespraechUhrzeit(g.beginn), stornoToken: g.stornoToken,
-    sprache: g.sprache, beginn: g.beginn, paket: null, angabenSatz: angabenSatz(antworten, g.sprache, land),
-    lead: istLeadGespraech({ quelle: "global", herkunft: g.herkunft }),
+    sprache: g.sprache, beginn: g.beginn, paket: null, angabenSatz: angabenSatz(antworten, g.sprache, antworten.length ? land : null),
+    lead: istLeadGespraech({ quelle: "global", herkunft: g.herkunft }), land,
   });
   const { versendenUndProtokollieren } = await import("./fiaon-mail-log");
   const erg = await versendenUndProtokollieren("global_termin", nutzlast as any, {

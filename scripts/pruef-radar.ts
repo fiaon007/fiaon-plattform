@@ -1798,7 +1798,8 @@ abschnitt("E-556 Runde 3 · Radar ohne „Team vor Ort“ und „Festpreis“, P
   ok(!lib.RADAR_TON_BEISPIELE.some((t: string) => /Team vor Ort/.test(t)) && lib.RADAR_TON_BEISPIELE.some((t: string) => /über unsere Partner in den USA/.test(t)) && lib.RADAR_TON_BEISPIELE.length === 7,
     "Ton-Beispiele: sieben Sätze, keiner mit „Team vor Ort“");
   // Quelltext: außerhalb von Kommentaren und der Wand selbst steht keines der Wörter mehr in den Radar-Dateien.
-  for (const datei of ["server/lib/fiaon-radar.ts", "server/lib/fiaon-radar-faden.ts", "server/lib/fiaon-radar-brief.ts"]) {
+  // E-556 Runde 4 (Gegenprüfung 3, Technik-Fund 8): dazu die Partner-Suche und die Prüf-KI (dort stand es noch in zwei Anweisungen).
+  for (const datei of ["server/lib/fiaon-radar.ts", "server/lib/fiaon-radar-faden.ts", "server/lib/fiaon-radar-brief.ts", "server/lib/fiaon-radar-partner.ts", "server/lib/fiaon-radar-pruef.ts"]) {
     const code = ohneKommentar(lies(datei)).split("\n").filter((z) => !/RADAR_PAKET_ZEIT\s*=/.test(z)).join("\n");
     ok(!/Team vor Ort|Festpreis|Einmalpreis/.test(code), `${datei}: kein „Team vor Ort“, „Festpreis“, „Einmalpreis“ außerhalb von Kommentaren`);
   }
@@ -1816,6 +1817,12 @@ abschnitt("E-556 Runde 3 · Radar ohne „Team vor Ort“ und „Festpreis“, P
     "radarAntwortSenden: ein Platzhalter („[Tag]“) hält den Klick an — vor dem Sende-Vermerk");
   ok((fq.match(/Kern in einem Satz \(Justin\): „\$\{RADAR_KERNSATZ\.was\} \$\{RADAR_KERNSATZ\.vorteil\} \$\{weitererSatz\("UEBERGANG-EINREICHUNG", sprache\)\}“/g) ?? []).length === 2, "Maras Kern (Firma und Partner): der feste Satz in der Sprache der Antwort (Fund T2-15)");
   ok(!fd.radarMaraFakten("DE").some((t: string) => /noch jemand dabei|Bestätigungsmail/.test(t)), "Maras Fakten ohne die Erstanruf-Sätze „noch jemand dabei“ und „Bestätigungsmail“ (Fund T2-15)");
+  // E-556 Runde 4 (Gegenprüfung 3, Technik-Fund 7): auch ein Bank-Satz hält den Klick an — vor dem Sende-Vermerk.
+  ok(/const bankSatz = radarBankVorbehalt\(text\);/.test(senden) && /steht ein Bank-Satz/.test(senden) && senden.indexOf("radarBankVorbehalt(text)") < senden.indexOf("mara_status = 'sendet'"),
+    "radarAntwortSenden: ein Bank-Satz hält den Klick an — vor dem Sende-Vermerk (Runde 4)");
+  ok(!!sh.radarBankVorbehalt("Die Entscheidung liegt bei der Bank.") && !sh.radarBankVorbehalt(einreichung), "radarBankVorbehalt: trifft den Bank-Satz, lässt den festen Satz zur Einreichung frei");
+  ok(/reicht die Gründung über Partner in den USA ein/.test(lies("server/lib/fiaon-radar-partner.ts")) && /die Gründung reichen wir über unsere Partner in den USA ein/.test(lies("server/lib/fiaon-radar-pruef.ts")),
+    "Partner-Suche und Prüf-KI: der Satz zur Einreichung statt „Team vor Ort“ (Runde 4)");
 }
 
 abschnitt("Ergebnis");

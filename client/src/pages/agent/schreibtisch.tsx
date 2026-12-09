@@ -6,6 +6,10 @@
 // Akte). Daten: /agent/start (Verdienst, Kundenzahlen, Zusagen),
 // /agent/termine, /agent/tickets/zaehler. Telefon: Ereignis `fiaon-anrufen`.
 // Die bisherige Startseite bleibt unter /agent/start-alt erreichbar.
+//
+// E-561 (09.12.2026): Wer eine Rolle in FIAON Global hat (Chefbüro-Einstellungen), sieht hier die GLOBAL-STARTANSICHT
+// (./global-start.tsx) — eine Liste für heute je Rolle. Dieser Schreibtisch ist dann die „Alte Ansicht“: unverändert,
+// über den Schalter erreichbar, mit einem Balken, der zurückführt. Alle anderen Konten sehen ihn wie bisher.
 // ═══════════════════════════════════════════════════════════════════════════
 import { useEffect, useMemo, useState } from "react";
 import { Link } from "wouter";
@@ -20,6 +24,8 @@ import { maraMarke, MARA_NEU_STUNDEN } from "@shared/fiaon-mara-marke";
 import { Rundgang } from "@/components/agent/Rundgang";
 import { HeuteDranBlock } from "@/components/agent/HeuteDran";
 import { RUNDGAENGE } from "./rundgaenge";
+import { GlobalStart, AltBalken, StartLaedt } from "./global-start";
+import { RUNDGANG_ALT_SCHALTER } from "./rundgang-global-start";
 import "@/styles/office-rundgang.css";
 
 const euro = (c: number) => (c / 100).toLocaleString("de-DE", { style: "currency", currency: "EUR", maximumFractionDigits: 0 });
@@ -64,10 +70,19 @@ function MaraHinweis({ herkunft }: { herkunft?: string | null }) {
   return <span className="st-mara" title={m.titel}>{m.text}<span className="sr-only"> – {m.titel}</span></span>;
 }
 
-export default function AgentSchreibtischPage() { return <AgentShell><SchreibtischInnen /></AgentShell>; }
+export default function AgentSchreibtischPage() { return <AgentShell><Weiche /></AgentShell>; }
+
+/** E-561: neue Ansicht (FIAON Global), alte Ansicht (dieser Schreibtisch) — oder noch unklar (erstes Öffnen des Geräts). */
+function Weiche() {
+  const { start } = useOffice();
+  if (start.stand === "laedt") return <StartLaedt />;
+  if (start.stand === "global") return <GlobalStart />;
+  return <SchreibtischInnen />;
+}
 
 function SchreibtischInnen() {
-  const { dunkel, titel } = useOffice();
+  // `ansicht` = neue/alte Ansicht (E-561) — bewusst nicht `start`: So heißt hier schon die Antwort von /agent/start.
+  const { dunkel, titel, start: ansicht } = useOffice();
   useEffect(() => { dunkel(true); titel("Dashboard"); }, []); // eslint-disable-line react-hooks/exhaustive-deps
   const [start, setStart] = useState<any>(null);
   const [termine, setTermine] = useState<any[]>([]);
@@ -169,6 +184,8 @@ function SchreibtischInnen() {
 
   return (
     <div className="st">
+      {/* E-561: In der alten Ansicht steht oben der Weg zurück zur Global-Startansicht (nur für Konten mit Global-Rolle). */}
+      <AltBalken />
       <section className="st-kopf">
         <div>
           <span className="st-pille">{datum} <i className="st-uhr">{uhrzeit}</i></span>
@@ -344,7 +361,8 @@ function SchreibtischInnen() {
       </section>
       {/* 24.08.2026 (Justin): Jeder Raum erklaert sich beim ersten
           Betreten selbst — danach jederzeit ueber den Knopf unten links. */}
-      <Rundgang raum="dashboard" titel={RUNDGAENGE.dashboard.titel} schritte={RUNDGAENGE.dashboard.schritte} />
+      <Rundgang raum="dashboard" titel={RUNDGAENGE.dashboard.titel}
+                schritte={ansicht.stand === "alt" ? [...RUNDGAENGE.dashboard.schritte, RUNDGANG_ALT_SCHALTER] : RUNDGAENGE.dashboard.schritte} />
     </div>
   );
 }

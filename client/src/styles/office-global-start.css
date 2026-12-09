@@ -1,0 +1,129 @@
+/* ═══════════════════════════════════════════════════════════════════════════
+   E-561 (09.12.2026): /agent/start — DIE GLOBAL-STARTANSICHT. Präfix .gs-
+   Rahmen, Kopf, Glas, Chips kommen aus office-global.css (.gl-), Knöpfe, Pille und Verlauf aus
+   office-pipeline.css (.pi-). Dieselben drei Regeln wie dort:
+   · Glas nur auf der EINEN Arbeitsfläche (die Tafel mit den Blöcken) — die Blöcke darin sind matt.
+   · Ein Rollbereich: die Seite.
+   · Schrift 13,5 / 12 / 10 px (das Office läuft mit zoom .875), Überschriften Inter 300/400, nichts fett.
+   Am Handy (bis 760 px): jede Zeile untereinander, Knöpfe mit Daumenhöhe (44 px), nichts rollt seitwärts.
+   ═══════════════════════════════════════════════════════════════════════════ */
+.gs{max-width:1120px}
+.gs-kopf-zeile{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;justify-content:space-between}
+.gs-kopf h1{max-width:30ch}
+/* Ein langer Satz (vier Zahlen) bleibt ruhig: kleiner gesetzt, höchstens zwei Zeilen am Rechner. */
+.gs-kopf h1.lang{max-width:52ch;font-size:clamp(20px,2vw,26px);line-height:1.22}
+
+/* Der Schalter „Neue Ansicht / Alte Ansicht“ — oben rechts, gut sichtbar. */
+.gs-schalter{display:inline-grid;grid-auto-flow:column;gap:3px;padding:3px;border-radius:999px;background:rgba(15,23,42,.55);border:1px solid rgba(147,197,253,.3)}
+.gs-schalter button{min-height:36px;padding:0 15px;border-radius:999px;border:0;background:transparent;color:#cbd5e1;font:500 12px/1 'Inter',sans-serif;cursor:pointer;white-space:nowrap;transition:background .2s,color .2s}
+.gs-schalter button:hover:not(:disabled){color:#fff}
+.gs-schalter button[aria-pressed="true"]{background:linear-gradient(135deg,#2563eb,#3b82f6);color:#fff;box-shadow:0 6px 16px rgba(37,99,235,.35)}
+.gs-schalter button:disabled{opacity:.6;cursor:default}
+.gs-schalter-fehler{margin:0;font:400 12px/1.4 'Inter',sans-serif;color:#fca5a5;flex-basis:100%;text-align:right}
+
+/* „Ich sehe:“ — nur für die Leitung (mehr als eine Ansicht). */
+.gs-rollen{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:4px}
+.gs-rollen > span{font:500 10px/1.2 'Inter',sans-serif;letter-spacing:.13em;text-transform:uppercase;color:#64748b;margin-right:4px}
+
+/* ── DIE EINE GLASFLÄCHE: die Tafel mit den Blöcken ── */
+.gs-tafel{padding:10px;display:grid;gap:10px}
+.gs-block{display:grid;gap:11px;padding:16px;border-radius:16px;background:rgba(255,255,255,.035);border:1px solid rgba(255,255,255,.08);min-width:0}
+.gs-block.ton-jetzt{border-color:rgba(96,165,250,.4);background:rgba(37,99,235,.09)}
+.gs-block.ton-info{background:rgba(255,255,255,.018);border-color:rgba(255,255,255,.06)}
+.gs-block.leer{padding:11px 16px}
+.gs-block-kopf{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center}
+.gs-block.leer .gs-block-kopf{grid-template-columns:auto minmax(0,1fr)}
+.gs-nr{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font:500 12.5px/1 'Inter',sans-serif;color:#bfdbfe;background:rgba(59,130,246,.16);border:1px solid rgba(96,165,250,.35);font-variant-numeric:tabular-nums}
+.gs-block.ton-info .gs-nr,.gs-block.leer .gs-nr{color:#94a3b8;background:rgba(255,255,255,.05);border-color:rgba(255,255,255,.12)}
+.gs-block.leer .gs-nr{color:#6ee7b7;background:rgba(16,185,129,.12);border-color:rgba(52,211,153,.3)}
+.gs-block-kopf h2{margin:0;font:400 16px/1.3 'Inter',sans-serif;color:#fff;overflow-wrap:anywhere}
+.gs-block-kopf p{margin:2px 0 0;font:300 12.5px/1.5 'Inter',sans-serif;color:#9ca3af}
+.gs-block.leer .gs-block-kopf h2{font-size:13.5px;color:#cbd5e1}
+.gs-block.leer .gs-block-kopf p{color:#94a3b8}
+.gs-zahl{font:300 26px/1 'Inter',sans-serif;letter-spacing:-.02em;color:#fff;font-variant-numeric:tabular-nums;padding-left:6px}
+.gs-block.ton-info .gs-zahl{color:#cbd5e1;font-size:22px}
+
+/* ── Die Zeile: Marke · wer und warum · der nächste Klick ── */
+.gs-liste{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.gs-zeile{display:grid;grid-template-columns:minmax(74px,max-content) minmax(0,1fr) auto;gap:8px 14px;align-items:center;padding:11px 12px;border-radius:13px;background:rgba(2,6,23,.3);border:1px solid rgba(255,255,255,.06);min-width:0}
+.gs-marke{justify-self:start;padding:6px 9px;border-radius:9px;font:500 11.5px/1 'Inter',sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap;background:rgba(255,255,255,.06);color:#94a3b8}
+.gs-marke.ton-rot{background:rgba(220,38,38,.16);color:#fca5a5}
+.gs-marke.ton-warn{background:rgba(217,119,6,.16);color:#fcd34d}
+.gs-marke.ton-gut{background:rgba(16,185,129,.16);color:#6ee7b7}
+.gs-marke.ton-blau{background:rgba(37,99,235,.2);color:#93c5fd}
+.gs-wer{display:grid;gap:3px;min-width:0}
+.gs-wer b{font:400 14px/1.3 'Inter',sans-serif;color:#fff;overflow-wrap:anywhere}
+.gs-wer span{font:400 12.5px/1.5 'Inter',sans-serif;color:#cbd5e1;overflow-wrap:anywhere}
+.gs-wer small{font:300 12px/1.45 'Inter',sans-serif;color:#94a3b8;overflow-wrap:anywhere}
+.gs-wer small.gs-achtung{font-weight:400;color:#fde68a}
+.gs-punkte{list-style:none;margin:4px 0 0;padding:0;display:grid;gap:5px}
+.gs-punkte li{display:grid;grid-template-columns:9px minmax(0,1fr);gap:9px;align-items:start;font:400 12.5px/1.5 'Inter',sans-serif;color:#e2e8f0}
+.gs-punkte li i{width:7px;height:7px;border-radius:50%;margin-top:6px;background:#64748b}
+.gs-punkte li.ton-rot i{background:#f87171}
+.gs-punkte li.ton-warn i{background:#fbbf24}
+.gs-punkte li.ton-gut i{background:#34d399}
+.gs-punkte li.ton-still{color:#94a3b8}
+.gs-tun{display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end;align-items:center}
+
+/* Was unter einer Zeile aufgeht: die Mappe oder das Ergebnis. */
+.gs-auf{grid-column:1 / -1;display:grid;gap:10px;padding:13px 14px;border-radius:12px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.1)}
+.gs-mappe{display:grid;gap:12px;grid-template-columns:repeat(2,minmax(0,1fr))}
+.gs-mappe section{display:grid;gap:5px;align-content:start;min-width:0}
+.gs-mappe section.breit{grid-column:1 / -1}
+.gs-mappe h3{margin:0;font:500 10px/1.2 'Inter',sans-serif;letter-spacing:.13em;text-transform:uppercase;color:#93c5fd}
+.gs-mappe p{margin:0;font:400 13px/1.55 'Inter',sans-serif;color:#e5e7eb;overflow-wrap:anywhere;white-space:pre-wrap}
+.gs-mappe p.leise{font-weight:300;color:#94a3b8}
+.gs-mappe dl{margin:0;display:grid;gap:5px}
+.gs-mappe dl > div{display:grid;gap:1px}
+.gs-mappe dt{font:300 12px/1.4 'Inter',sans-serif;color:#94a3b8}
+.gs-mappe dd{margin:0;font:400 13px/1.45 'Inter',sans-serif;color:#fff;overflow-wrap:anywhere}
+.gs-mappe ul{margin:0;padding:0;list-style:none;display:grid;gap:4px;font:400 12.5px/1.5 'Inter',sans-serif;color:#e2e8f0}
+.gs-mappe ul.warn li{color:#fde68a}
+.gs-form{display:grid;gap:10px}
+.gs-wahl{display:flex;flex-wrap:wrap;gap:8px}
+.gs-reihe{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.gs-form textarea,.gs-form select{width:100%;min-height:40px;padding:9px 12px;border-radius:12px;border:1px solid rgba(255,255,255,.14);background:rgba(2,6,23,.45);color:#e5e7eb;font:400 13px/1.45 'Inter',sans-serif}
+.gs-form textarea{min-height:68px;resize:vertical}
+.gs-form .gs-reihe select{width:auto}
+.gs-form select option{color:#0f172a}
+.gs-haken{display:flex;gap:9px;align-items:center;font:400 12.5px/1.4 'Inter',sans-serif;color:#cbd5e1;cursor:pointer;min-height:32px}
+.gs-haken input{width:17px;height:17px;accent-color:#3b82f6;flex:0 0 17px}
+.gs-fehler{margin:0;font:400 12.5px/1.45 'Inter',sans-serif;color:#fca5a5}
+.gs-gut{margin:0;padding:9px 12px;border-radius:11px;font:400 12.5px/1.5 'Inter',sans-serif;color:#a7f3d0;background:rgba(16,185,129,.09);border:1px solid rgba(52,211,153,.3)}
+.gs-hinweis{margin:0;font:300 12px/1.5 'Inter',sans-serif;color:#94a3b8}
+
+.gs-mehr{justify-self:start;background:none;border:0;padding:4px 2px;font:400 12.5px/1.4 'Inter',sans-serif;color:#93c5fd;text-decoration:none;cursor:pointer;text-align:left}
+.gs-mehr:hover{color:#dbeafe}
+.gs-luecke{margin:0;padding:10px 13px;border-radius:12px;font:400 12.5px/1.5 'Inter',sans-serif;color:#fde68a;background:rgba(251,191,36,.08);border:1px solid rgba(251,191,36,.3)}
+.gs-fuss{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;justify-content:space-between;padding:0 4px;font:300 12px/1.4 'Inter',sans-serif;color:#64748b}
+
+/* Der Balken in der ALTEN Ansicht: „Du siehst die alte Ansicht“ + der Weg zurück. */
+.gs-altbalken{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between;padding:13px 16px;border-radius:16px;background:rgba(37,99,235,.14);border:1px solid rgba(96,165,250,.42);color:#dbeafe;font:400 13.5px/1.5 'Inter',sans-serif}
+.gs-altbalken p{margin:0;flex:1 1 260px}
+.gs-altbalken small{display:block;font:300 12px/1.4 'Inter',sans-serif;color:#fca5a5}
+
+/* Ladezustand der Weiche (bevor klar ist, welche Ansicht gilt). */
+.gs-laedt{display:grid;gap:10px;max-width:1120px;margin:0 auto;padding:40px 0}
+.gs-laedt .gl-skelett{height:72px}
+
+@media (max-width:980px){
+  .gs-mappe{grid-template-columns:minmax(0,1fr)}
+}
+@media (max-width:760px){
+  .gs-kopf-zeile{justify-content:flex-start}
+  .gs-schalter{width:100%;grid-auto-columns:1fr}
+  .gs-schalter button{min-height:44px;font-size:13px}
+  .gs-schalter-fehler{text-align:left}
+  .gs-tafel{padding:6px;gap:8px}
+  .gs-block{padding:13px 12px}
+  .gs-block-kopf{grid-template-columns:auto minmax(0,1fr) auto;gap:10px}
+  .gs-zeile{grid-template-columns:minmax(0,1fr);gap:8px;padding:12px}
+  .gs-tun{justify-content:stretch}
+  .gs-tun .pi-knopf{flex:1 1 132px;min-height:44px;font-size:13px}
+  .gs-rollen .gl-chip{min-height:40px}
+  .gs-form .pi-knopf,.gs-form .gl-chip{min-height:44px}
+  .gs-altbalken .pi-knopf{width:100%;min-height:44px}
+}
+@media (prefers-reduced-motion:reduce){
+  .gs-schalter button{transition:none}
+}

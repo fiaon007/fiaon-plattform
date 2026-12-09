@@ -14,7 +14,10 @@ import { Link, useLocation } from "wouter";
 import { LayoutDashboard, BookUser, Users, Phone, Megaphone, Wallet, Calculator, GraduationCap, ListChecks, Mail, Calendar, Inbox, Landmark, MoreHorizontal, Clock, Wrench, Handshake, Boxes, LogOut, Sparkles, ChevronLeft, ChevronRight, X, Menu, Compass, Building2, MessageCircle, ClipboardCheck } from "lucide-react";
 import { Einfuehrung } from "@/components/agent/Einfuehrung";
 import { globalZugriffLesen, globalZugriffMerken, backofficeZugriffLesen, backofficeZugriffMerken } from "./global-zugriff";
+import { startMerkerLesen, startMerkerSchreiben, START_MERKER_FRISCH_MS } from "./global-start-merker";
+import { startRaumSichtbar, startArbeitszeitenPflicht, startAnsichtLesen, START_TEXT, type StartAnsicht } from "@shared/fiaon-global-start";
 import "@/styles/office.css";
+import "@/styles/office-ansicht.css";
 import { FiaonWortmarke } from "@/components/marke/FiaonWortmarke";
 
 export interface Raum { href: string; label: string; Icon: any; match: string[]; szene: string; gruppe: "arbeit" | "team" | "ich" | "mehr"; nurRolle?: string; nichtRolle?: string[]; badge?: string;
@@ -133,9 +136,27 @@ const GRUPPEN: Record<Raum["gruppe"], string> = { arbeit: "Workspace", team: "Te
 
 // E-IT-H (08.10.2026, Punkt 15): `vollflaeche(true)` — die Seite füllt das Fenster (ohne 1440-px-Deckel, Höhe bis
 // zum Rand, die Seite selbst rollt nicht). Heute nur der WhatsApp-Raum; wie `dunkel` bei jedem Ortswechsel zurück.
-interface OfficeCtx { dunkel: (an: boolean) => void; vollflaeche: (an: boolean) => void; titel: (t: string | null) => void; praesenz: Praesenz; setPraesenz: (p: Praesenz) => void }
+// ── E-561 (09.12.2026): DIE ANSICHT — neu (FIAON Global) oder alt (wie bisher) ───────────────────────────────────────
+// „laedt“  = der Server hat noch nicht geantwortet und es gibt keinen Merker (nur beim allerersten Öffnen eines Geräts)
+// „ohne“   = dieses Konto hat keine Rolle in FIAON Global: alles bleibt, wie es war, ohne Schalter
+// „global“ = neue Ansicht: Global-Startseite, die Leiste zeigt nur die Räume für FIAON Global
+// „alt“    = die Person hat „Alte Ansicht“ gewählt: alles wie bisher, der Schalter führt zurück
+// Die Wahl hängt am Konto (POST /agent/global/start/ansicht), nicht am Gerät — der Merker dient nur dem ersten Bild.
+export interface OfficeStart {
+  stand: "laedt" | "ohne" | "global" | "alt";
+  ansichten: StartAnsicht[];
+  vorgabe: StartAnsicht | null;
+  /** Wechselt die Ansicht für dieses Konto. false = hat nicht geklappt (nichts geändert). */
+  wechseln: (alt: boolean) => Promise<boolean>;
+  /** Die Startseite meldet, was der Server ihr eben gesagt hat — die Leiste zieht ohne eigene Abfrage nach. */
+  melden: (m: { ansichten: string[]; vorgabe: string | null; alt: boolean }) => void;
+}
+const START_LEER: OfficeStart = { stand: "ohne", ansichten: [], vorgabe: null, wechseln: async () => false, melden: () => {} };
+const ansichtenLesen = (liste: unknown): StartAnsicht[] => (Array.isArray(liste) ? liste.map(startAnsichtLesen).filter((a): a is StartAnsicht => !!a) : []);
+
+interface OfficeCtx { dunkel: (an: boolean) => void; vollflaeche: (an: boolean) => void; titel: (t: string | null) => void; praesenz: Praesenz; setPraesenz: (p: Praesenz) => void; start: OfficeStart }
 type Praesenz = "da" | "pause" | "telefon" | "weg";
-const Ctx = createContext<OfficeCtx>({ dunkel: () => {}, vollflaeche: () => {}, titel: () => {}, praesenz: "da", setPraesenz: () => {} });
+const Ctx = createContext<OfficeCtx>({ dunkel: () => {}, vollflaeche: () => {}, titel: () => {}, praesenz: "da", setPraesenz: () => {}, start: START_LEER });
 export const useOffice = () => useContext(Ctx);
 
 // ═══════════════════════════════════════════════════════════════════════════
@@ -277,6 +298,63 @@ export function OfficeShell({ children, agent, rolle, zaehler, onRefresh, logout
   const [praesenz, setPraesenz] = useState<Praesenz>(() => { try { const p = sessionStorage.getItem("fiaon_praesenz"); return p === "pause" ? "pause" : "da"; } catch { return "da"; } });
   useEffect(() => { try { localStorage.setItem("fiaon_office_leiste", eingeklappt ? "zu" : "auf"); } catch { /* egal */ } }, [eingeklappt]);
   useEffect(() => { try { sessionStorage.setItem("fiaon_praesenz", praesenz); } catch { /* egal */ } fetch("/api/fiaon/agent/praesenz", { method: "POST", credentials: "include", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ status: praesenz }) }).catch(() => {}); const i = setInterval(() => fetch("/api/fiaon/agent/praesenz", { method: "POST", credentials: "include", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ status: praesenz }) }).catch(() => {}), 10 * 60_000); return () => clearInterval(i); }, [praesenz]);
+  // ── E-561: die Ansicht dieses Kontos — erst der Merker (sofort), dann der Server (Wahrheit) ────────────────────────
+  const [startRoh, setStartRoh] = useState<{ bekannt: boolean; ansichten: StartAnsicht[]; vorgabe: StartAnsicht | null; alt: boolean }>(() => {
+    const m = startMerkerLesen(agent.email);
+    return m ? { bekannt: true, ansichten: ansichtenLesen(m.ansichten), vorgabe: startAnsichtLesen(m.vorgabe), alt: m.alt } : { bekannt: false, ansichten: [], vorgabe: null, alt: false };
+  });
+  const startMelden = useMemo(() => (m: { ansichten: string[]; vorgabe: string | null; alt: boolean }) => {
+    const neu = { bekannt: true, ansichten: ansichtenLesen(m.ansichten), vorgabe: startAnsichtLesen(m.vorgabe), alt: m.alt === true };
+    startMerkerSchreiben(agent.email, { ansichten: neu.ansichten, vorgabe: neu.vorgabe, alt: neu.alt });
+    setStartRoh((alt) => (alt.bekannt && alt.alt === neu.alt && alt.vorgabe === neu.vorgabe && alt.ansichten.join() === neu.ansichten.join() ? alt : neu));
+  }, [agent.email]);
+  useEffect(() => {
+    const m = startMerkerLesen(agent.email);
+    if (m && Date.now() - m.am < START_MERKER_FRISCH_MS) return;
+    let an = true;
+    // Höchstens 8 Sekunden: Antwortet der Server nicht, bleibt die Startseite nicht im Ladebild hängen — dann gilt der
+    // Merker, und ohne Merker die bisherige Seite.
+    const abbruch = new AbortController();
+    const uhr = window.setTimeout(() => abbruch.abort(), 8000);
+    fetch("/api/fiaon/agent/global/start/ich", { credentials: "include", signal: abbruch.signal })
+      .then(async (r) => {
+        const json = await r.json().catch(() => null);
+        if (!an) return;
+        if (r.ok && json?.ok) startMelden({ ansichten: json.ansichten ?? [], vorgabe: json.vorgabe ?? null, alt: json.alt === true });
+        // Eine Absage (alter Server, Rechte) heißt: keine Global-Ansicht — die Seite bleibt, wie sie war. Ein Netzfehler
+        // lässt den Merker stehen; ohne Merker bleibt es ebenfalls beim Bisherigen.
+        else setStartRoh((alt) => (alt.bekannt ? alt : { bekannt: true, ansichten: [], vorgabe: null, alt: false }));
+      })
+      .catch(() => { if (an) setStartRoh((alt) => (alt.bekannt ? alt : { bekannt: true, ansichten: [], vorgabe: null, alt: false })); })
+      .finally(() => window.clearTimeout(uhr));
+    return () => { an = false; window.clearTimeout(uhr); abbruch.abort(); };
+  }, [agent.email, startMelden]);
+  const startWechseln = useMemo(() => async (alt: boolean): Promise<boolean> => {
+    try {
+      const r = await fetch("/api/fiaon/agent/global/start/ansicht", { method: "POST", credentials: "include", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ alt }) });
+      const json = await r.json().catch(() => null);
+      if (!r.ok || !json?.ok) return false;
+      setStartRoh((vorher) => { const neu = { ...vorher, bekannt: true, alt: json.alt === true }; startMerkerSchreiben(agent.email, { ansichten: neu.ansichten, vorgabe: neu.vorgabe, alt: neu.alt }); return neu; });
+      return true;
+    } catch { return false; }
+  }, [agent.email]);
+  const start: OfficeStart = useMemo(() => ({
+    stand: !startRoh.bekannt ? "laedt" : !startRoh.ansichten.length || !startRoh.vorgabe ? "ohne" : startRoh.alt ? "alt" : "global",
+    ansichten: startRoh.ansichten, vorgabe: startRoh.vorgabe, wechseln: startWechseln, melden: startMelden,
+  }), [startRoh, startWechseln, startMelden]);
+  const [wechselt, setWechselt] = useState(false);
+  const [wechselFehler, setWechselFehler] = useState(false);
+  const ansichtWaehlen = async (alt: boolean) => {
+    if (wechselt || (start.stand === "alt") === alt) return;
+    setWechselt(true); setWechselFehler(false);
+    const ok = await start.wechseln(alt);
+    setWechselt(false); setWechselFehler(!ok);
+  };
+  // Wer eine Rolle bei FIAON Global hat, sieht das Fenster „Verfügbarkeit fehlt“ nur noch, wenn er die Gespräche führt —
+  // in der neuen UND in der alten Ansicht (siehe shared). Konten ohne Global-Rolle: unverändert.
+  const hatGlobalRolle = start.stand === "global" || start.stand === "alt";
+  const planPflicht = !hatGlobalRolle || startArbeitszeitenPflicht(start.vorgabe);
+
   // Arbeitszeiten-Pflicht (E-039): Ohne Wochenplan erinnert das Office alle 5 Minuten – zentriert, Hintergrund verschwommen.
   const [planFehlt, setPlanFehlt] = useState(false);
   const [erinnerung, setErinnerung] = useState(false);
@@ -284,10 +362,10 @@ export function OfficeShell({ children, agent, rolle, zaehler, onRefresh, logout
   const planPruefen = () => fetch("/api/fiaon/agent/arbeitszeiten", { credentials: "include" }).then((r) => r.json()).then((j) => { if (j?.ok) setPlanFehlt(!j.vollstaendig); }).catch(() => {});
   useEffect(() => { planPruefen(); }, [location]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => {
-    if (!planFehlt) { setErinnerung(false); return; }
+    if (!planFehlt || !planPflicht || start.stand === "laedt") { setErinnerung(false); return; }
     const tick = () => { if (location.startsWith("/agent/arbeitszeiten")) return; if (Date.now() >= naechsteErinnerung.current) setErinnerung(true); };
     tick(); const i = setInterval(tick, 15_000); return () => clearInterval(i);
-  }, [planFehlt, location]);
+  }, [planFehlt, planPflicht, start.stand, location]);
   const spaeter = () => { naechsteErinnerung.current = Date.now() + 5 * 60_000; setErinnerung(false); };
 
   // Inaktivität (Justin 23.08.): 4 Minuten ohne Maus/Tastatur/Touch → „Bist du noch da?“ mit 60 s Countdown, sonst Pause.
@@ -367,16 +445,33 @@ export function OfficeShell({ children, agent, rolle, zaehler, onRefresh, logout
   useEffect(() => { if (vorherigerOrt.current === location) return; vorherigerOrt.current = location; setMenueOffen(false); setDunkel(false); setVoll(false); setTitel(null); }, [location]);
   useEffect(() => { const r = document.getElementById("root"); if (r) r.style.overflow = menueOffen ? "hidden" : ""; return () => { if (r) r.style.overflow = ""; }; }, [menueOffen]);
 
-  const sichtbar = RAEUME.filter((r) => (!r.nurRolle || r.nurRolle === rolle) && !(r.nichtRolle ?? []).includes(rolle) && (r.nurMitZugriff !== "global" || globalZugriff) && (r.nurMitZugriff !== "backoffice" || backofficeZugriff));
+  // E-561: In der neuen Ansicht zeigt die Leiste nur die Räume für FIAON Global (shared: startRaumSichtbar). Die anderen
+  // sind nicht gelöscht — „Alte Ansicht“ zeigt sie wieder, und jede Adresse geht weiter auf.
+  const sichtbar = RAEUME.filter((r) => (!r.nurRolle || r.nurRolle === rolle) && !(r.nichtRolle ?? []).includes(rolle) && (r.nurMitZugriff !== "global" || globalZugriff) && (r.nurMitZugriff !== "backoffice" || backofficeZugriff)
+    && (start.stand !== "global" || startRaumSichtbar(r.href, start.ansichten)));
   const aktiv = useMemo(() => sichtbar.find((r) => r.match.some((m) => m === "/agent" ? location === "/agent" : location === m || location.startsWith(m + "/") || location.startsWith(m + "?"))) ?? sichtbar[0], [location, sichtbar]);
   const szene = aktiv?.szene ?? "schreibtisch";
   const initialen = String(agent.name || "?").split(/\s+/).map((t) => t[0]).join("").slice(0, 2).toUpperCase();
   const vorname = String(agent.name || "").split(" ")[0];
   const stunde = new Date().getHours(); const gruss = stunde < 11 ? "Guten Morgen" : stunde < 18 ? "Guten Tag" : "Guten Abend";
-  const ctx: OfficeCtx = { dunkel: setDunkel, vollflaeche: setVoll, titel: setTitel, praesenz, setPraesenz };
+  const ctx: OfficeCtx = { dunkel: setDunkel, vollflaeche: setVoll, titel: setTitel, praesenz, setPraesenz, start };
+  // Der Schalter „Neue Ansicht / Alte Ansicht“ — in der Leiste (Rechner) und in der Schublade (Handy), auf jeder Seite.
+  const AnsichtSchalter = ({ inSchublade = false }: { inSchublade?: boolean }) => (start.stand !== "global" && start.stand !== "alt") ? null : (
+    <div className={`of-ansicht${inSchublade ? " in-schublade" : ""}`} role="group" aria-label={START_TEXT.schalterTitel}>
+      <span className="of-ansicht-titel">{START_TEXT.schalterTitel}</span>
+      <div className="of-ansicht-wahl">
+        <button type="button" aria-pressed={start.stand === "global"} disabled={wechselt} title={START_TEXT.schalterNeu} onClick={() => void ansichtWaehlen(false)}><b>{START_TEXT.schalterNeu}</b><i aria-hidden="true">Neu</i></button>
+        <button type="button" aria-pressed={start.stand === "alt"} disabled={wechselt} title={START_TEXT.schalterAlt} onClick={() => void ansichtWaehlen(true)}><b>{START_TEXT.schalterAlt}</b><i aria-hidden="true">Alt</i></button>
+      </div>
+      {wechselFehler && <small role="alert">{START_TEXT.wechselFehler}</small>}
+    </div>
+  );
 
   const Punkt = ({ r, inSchublade = false }: { r: Raum; inSchublade?: boolean }) => {
-    const an = aktiv?.href === r.href; const b = r.badge ? zaehler[r.badge] || 0 : 0;
+    // E-561: In der neuen Ansicht trägt „Tasks“ keine Zahl — sie zählte auch die alten Privat-Aufgaben (gemessen: weit über
+    // hundert je Person). Was heute zu FIAON Global fällig ist, steht als Liste auf dem Dashboard; die alte Ansicht zeigt die Zahl wie bisher.
+    const ohneMarke = start.stand === "global" && r.href === "/agent/aufgaben";
+    const an = aktiv?.href === r.href; const b = r.badge && !ohneMarke ? zaehler[r.badge] || 0 : 0;
     return (
       <Link href={r.href} className={`of-punkt${an ? " an" : ""}`} title={r.label} onClick={() => inSchublade && setMenueOffen(false)}>
         <i><r.Icon size={18} strokeWidth={1.75} /></i><span>{r.label}</span>{b > 0 && <em>{b}</em>}
@@ -448,6 +543,7 @@ export function OfficeShell({ children, agent, rolle, zaehler, onRefresh, logout
           <aside className="of-leiste" aria-label="Räume">
             <button type="button" className="of-klapp" onClick={() => setEingeklappt(!eingeklappt)} title={eingeklappt ? "Leiste ausklappen" : "Leiste einklappen"}>{eingeklappt ? <ChevronRight size={18} /> : <><ChevronLeft size={16} /><span>Einklappen</span></>}</button>
             <Liste />
+            <AnsichtSchalter />
           </aside>
           <main className={`of-inhalt${dunkel ? " dunkel" : ""}`}>{dunkel ? children : <div className="of-flaeche">{children}</div>}</main>
         </div>
@@ -456,8 +552,8 @@ export function OfficeShell({ children, agent, rolle, zaehler, onRefresh, logout
           <div className="of-modal-hintergrund" role="dialog" aria-modal="true" aria-labelledby="of-erinnerung-titel">
             <div className="of-modal">
               <span className="of-modal-pille">Availability · Pflicht</span>
-              <h2 id="of-erinnerung-titel">Deine Verfügbarkeit fehlt noch.</h2>
-              <p>Termine und Leads kommen nur in Zeiten, die in deinem Wochenplan stehen – mindestens 15 Stunden. Solange er fehlt, bekommst du keine Kunden zugeteilt.</p>
+              <h2 id="of-erinnerung-titel">{hatGlobalRolle ? START_TEXT.planFehltTitel : "Deine Verfügbarkeit fehlt noch."}</h2>
+              <p>{hatGlobalRolle ? START_TEXT.planFehltText : "Termine und Leads kommen nur in Zeiten, die in deinem Wochenplan stehen – mindestens 15 Stunden. Solange er fehlt, bekommst du keine Kunden zugeteilt."}</p>
               <div className="of-modal-knoepfe">
                 <Link href="/agent/arbeitszeiten" className="of-modal-knopf" onClick={() => setErinnerung(false)}>Jetzt eintragen</Link>
                 <button type="button" className="of-modal-knopf still" onClick={spaeter}>In 5 Minuten erinnern</button>
@@ -487,6 +583,8 @@ export function OfficeShell({ children, agent, rolle, zaehler, onRefresh, logout
           <div className="of-schublade-kopf"><span className="of-wort"><FiaonWortmarke /></span><span className="of-marke">Office</span><button type="button" className="of-rund" onClick={() => setMenueOffen(false)} aria-label="Schließen"><X size={18} /></button></div>
           <div className="of-schublade-nutzer"><span className="of-gesicht">{agent.avatar ? <img src={agent.avatar} alt="" /> : initialen}</span><div><b>{agent.name}</b><small>{PRAESENZ[praesenz][0]}</small></div></div>
           <nav className="of-schublade-liste"><Liste inSchublade /></nav>
+          {/* E-561: Der Schalter steht fest über dem Fuß der Schublade — sichtbar, ohne die Raumliste zu rollen. */}
+          <AnsichtSchalter inSchublade />
           <div className="of-schublade-fuss"><button type="button" onClick={() => { setMenueOffen(false); window.dispatchEvent(new CustomEvent("fiaon-einfuehrung-starten")); }}><Compass size={17} /><span>Einführung</span></button><button type="button" onClick={logout}><LogOut size={17} /><span>Abmelden</span></button></div>
         </aside>
         <Einfuehrung rolle={rolle} />

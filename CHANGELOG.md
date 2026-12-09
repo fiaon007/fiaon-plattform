@@ -5,6 +5,40 @@ Jede Änderung am System bekommt hier einen Eintrag im selben Commit:
 
 ---
 
+## 09.12.2026 — E-561: Office-Startansicht für FIAON Global je Rolle, Schalter „Alte Ansicht“
+
+- **Warum:** Die Startseite des Office (/agent/start) zeigte jedem dieselbe Tagesliste aus der Privatkunden-Zeit (Pipeline, Raten,
+  Zahlungszusagen, Konto & Karte). Die Arbeit für FIAON Global lag verteilt in drei Räumen und zwischen weit über hundert alten
+  Aufgaben je Person. Für das Back Office war das zu viel auf einmal; dazu kam alle fünf Minuten das Fenster „Deine Verfügbarkeit fehlt noch“
+  aus der Privatkunden-Verteilung — auch bei Konten, die gar keine Gespräche führen.
+- **Was jetzt gilt:** Wer eine Rolle in FIAON Global hat, sieht nach dem Login EINE Liste für heute, von oben nach unten, jede
+  Zeile mit dem nächsten Klick. Drei Ansichten:
+  - **Vertrieb** (wer die neuen Leads bekommt): „Warten auf dich“ (hat geschrieben, niemand hat geantwortet; fälliger Rückruf),
+    neue Leads, geplatzte Termine, „Nachfassen“ (nicht erreicht oder Interesse ohne Termin, höchstens 7 Versuche) — je mit
+    „Karte öffnen“ und „Anrufen“. Darunter:
+    gebuchte Gespräche, was gerade nicht dran ist, und der Stand der Angebote.
+  - **Gespräche** (wer die Erstgespräche führt): „Ergebnis fehlt“, Gespräche heute und morgen mit Lead-Mappe (Formular, was der
+    Lead am Telefon erzählt hat, Hintergrund) und Ergebnis-Knopf, „Angenommen – jetzt anrufen“, „Unterschrieben – liegt bei
+    Justin“, offene Angebote mit Ergebnis-Knopf, „Gespräch geführt – noch kein Angebot“.
+  - **Back Office**: „Gründung bestellen“, „Das wartet auf dich“ (je Firma der nächste Schritt in einem einfachen Satz, jedes
+    Fachwort erklärt), „Hier fehlt etwas vom Kunden“, eigene Aufgaben mit „PDF öffnen“, „Läuft von allein“.
+  Die Leitung kann alle drei ansehen („Ich sehe:“). In der neuen Ansicht zeigt die Leiste nur die Räume für FIAON Global; die
+  Privat-Räume (Pipeline, Onboarding, Bestand, Collections, Tagesbericht, Tickets, Tools, Copilot, Earnings) sind nicht gelöscht.
+  Der Schalter „Neue Ansicht / Alte Ansicht“ (oben rechts auf der Startseite und unten in der Leiste) wechselt hin und zurück;
+  die Wahl hängt am Konto, nicht am Gerät. Aufgaben: nur die zu FIAON Global, ohne Doppel zur Liste; eine Zeile sagt, wie viele
+  ältere unter Tasks liegen. Das Fenster „Verfügbarkeit fehlt“ kommt bei Konten mit Global-Rolle nur noch bei der Person,
+  die die Gespräche führt (in beiden Ansichten). Lässt sich ein Teil der Liste nicht lesen, sagt die Seite, welcher — statt
+  still weniger zu zeigen. Konten ohne Global-Rolle sehen alles wie bisher.
+- **Wer welche Ansicht bekommt:** nie ein Name im Code — es gelten die Chefbüro-Einstellungen (Rückholung › FIAON Global):
+  „Zuständige Person“ → Vertrieb, „Gespräche führt (Business-Leads)“ und „Vertretung“ → Gespräche, „Back Office“ → Back Office.
+- **Wie:** Regeln rein in shared/fiaon-global-start.ts (Ansichten, Einordnung der Leads, Körbe, Sätze). Daten nur lesend in
+  server/lib/fiaon-global-start.ts (Raum Firmen, Kalender, Lead-Mappe, WhatsApp, Angebote, Back-Office-Liste, Aufgaben); Zugriff
+  auf Angebote und Back Office mit denselben Regeln wie E-554. Eine Schreibstelle: der Merker „office_ansicht_alt“ je Konto in
+  fiaon_agent_flags. Ergebnisse nehmen die bestehenden Wege (POST /agent/termine/:id/ergebnis, POST /agent/global/angebote/:id/kontakt).
+- **Wo:** Office › Dashboard (/agent/start). Türen: GET /api/fiaon/agent/global/start, …/start/ich, POST …/start/ansicht
+  (server/routes/fiaon-global-start.ts). Seite: client/src/pages/agent/global-start.tsx, Weiche in schreibtisch.tsx, Leiste und
+  Schalter in OfficeShell.tsx, Rundgänge in rundgang-global-start.ts. Prüfstand: scripts/pruef-e561-startansicht.ts.
+
 ## 09.12.2026 — E-559 (Scheibe A): „Ausgeführt“ nur noch mit Bankbeleg
 
 - **Warum:** Ein Zahlungsauftrag konnte auf „ausgeführt“ stehen, ohne dass die Bank etwas bestätigt hatte: „Überweisung

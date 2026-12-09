@@ -870,6 +870,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
   const fiaonHeuteDranRoutes = await import('./routes/fiaon-heute-dran');
   app.use('/api/fiaon', fiaonHeuteDranRoutes.default);
 
+  // 🌐 Global-Startansicht im Office (E-561, 09.12.2026) — je Rolle in FIAON Global (Vertrieb, Gespräche, Back Office)
+  //    eine Liste für heute; die Rolle kommt aus den Chefbüro-Einstellungen. Nur lesend, bis auf die Wahl „Alte Ansicht“.
+  const fiaonGlobalStartRoutes = await import('./routes/fiaon-global-start');
+  app.use('/api/fiaon', fiaonGlobalStartRoutes.default);
+
   // 🔁 FIAON Abo — die monatliche Paketrate: Ratenketten, Fälligkeiten,
   //    Mahnstufen und der Erinnerungs-Motor (Event `abo_payment_reminder`).
   const fiaonAboRoutes = await import('./routes/fiaon-abo');

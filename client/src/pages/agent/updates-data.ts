@@ -84,6 +84,32 @@ export interface AgentUpdate {
 // Neueste zuerst.
 export const AGENT_UPDATES: AgentUpdate[] = [
   {
+    // E-561 (09.12.2026): die Global-Startansicht je Rolle (Vertrieb, Gespräche, Back Office) und der Schalter „Alte Ansicht“.
+    // „Wichtig“: neue Arbeitsweise auf der Startseite — einmaliger Hinweis beim nächsten Login. Sie gilt nur für Konten mit
+    // einer Rolle in FIAON Global (Chefbüro-Einstellungen); alle anderen sehen die Startseite wie bisher.
+    id: "2026-12-09-e561-startansicht",
+    date: "2026-12-09",
+    category: "Neu",
+    title: "FIAON Global: deine neue Startseite – eine Liste für heute",
+    summary:
+      "Wer für FIAON Global arbeitet, sieht nach dem Login nur noch, was heute dran ist – von oben nach unten, jede Zeile mit "
+      + "dem nächsten Klick. Die alte Ansicht ist nicht weg: Der Schalter „Alte Ansicht“ steht oben rechts.",
+    changes: [
+      "Vertrieb: zuerst, wer auf dich wartet (hat geschrieben oder Rückruf vereinbart), dann neue Leads, geplatzte Termine und Leads zum Nachfassen. Jede Zeile hat „Karte öffnen“ und „Anrufen“.",
+      "Gespräche: deine Gespräche heute und morgen mit „Mappe lesen“ und „Ergebnis eintragen“, danach „Angenommen – jetzt anrufen“ und die offenen Angebote mit Ergebnis-Knopf.",
+      "Back Office: „Gründung bestellen“, „Das wartet auf dich“ mit dem nächsten Schritt in einem Satz, fehlende Unterlagen der Kunden und deine Aufgaben mit „PDF öffnen“.",
+      "Die Leiste links zeigt in der neuen Ansicht nur die Räume für FIAON Global. Pipeline, Bestand, Collections und die anderen sind nicht gelöscht – „Alte Ansicht“ zeigt sie wieder.",
+      "Unter „Deine Aufgaben“ stehen nur Aufgaben zu FIAON Global. Eine Zeile sagt, wie viele ältere unter Tasks liegen.",
+    ],
+    howto: [
+      "Dashboard öffnen und die Blöcke von oben nach unten abarbeiten. Was erledigt ist, verschwindet von selbst.",
+      "Zur alten Ansicht und zurück: Schalter oben rechts auf dem Dashboard oder unten in der Leiste. Deine Wahl gilt auf jedem Gerät.",
+      "Der Rundgang (Knopf unten) erklärt jeden Block.",
+    ],
+    link: { href: "/agent/start", label: "Zum Dashboard" },
+    important: true,
+  },
+  {
     // E-472 (09.12.2026): zwei neue Leitfäden lösen die Leitfäden vom Juli 2026 ab (abgeschaltet, nicht gelöscht).
     // „Wichtig“: neue Arbeitsweise am Telefon — einmaliger Hinweis beim nächsten Login.
     id: "2026-12-09-neue-leitfaeden",

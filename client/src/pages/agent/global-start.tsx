@@ -59,6 +59,31 @@ function gruss(): string {
   const h = Number(new Intl.DateTimeFormat("de-DE", { timeZone: "Europe/Berlin", hour: "2-digit", hourCycle: "h23" }).formatToParts(new Date()).find((x) => x.type === "hour")?.value ?? "12");
   return h < 11 ? "Guten Morgen" : h < 18 ? "Guten Tag" : "Guten Abend";
 }
+/** Uhr je Minute (Berliner Zeit) und Wetter am Standort — wie die Begrüßung im alten Rahmen (Justin, 24.08.2026:
+ *  „Es ist 00:00 Uhr, das Wetter an deinem heutigen Standort ist …“). Ohne Antwort vom Wetterdienst steht nur die Uhr. */
+function useUhrUndWetter() {
+  const [uhr, setUhr] = useState(() => new Date());
+  const [wetter, setWetter] = useState<{ wort: string; grad: number | null } | null>(null);
+  useEffect(() => {
+    const bisMinute = 60_000 - (Date.now() % 60_000);
+    let takt: number | undefined;
+    const start = window.setTimeout(() => { setUhr(new Date()); takt = window.setInterval(() => setUhr(new Date()), 60_000); }, bisMinute);
+    return () => { window.clearTimeout(start); if (takt) window.clearInterval(takt); };
+  }, []);
+  useEffect(() => {
+    let tz = "Europe/Berlin";
+    try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone || tz; } catch { /* Standard bleibt */ }
+    let an = true;
+    const holen = () => api(`/agent/wetter?tz=${encodeURIComponent(tz)}`)
+      .then((r) => { if (an && r.ok && r.json?.wetter?.wort) setWetter({ wort: String(r.json.wetter.wort), grad: typeof r.json.wetter.grad === "number" ? r.json.wetter.grad : null }); })
+      .catch(() => { /* ohne Wetter ist auch gut */ });
+    holen();
+    const i = window.setInterval(holen, 30 * 60_000);
+    return () => { an = false; window.clearInterval(i); };
+  }, []);
+  const zeit = uhr.toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit", timeZone: "Europe/Berlin" });
+  return { zeit, wetter };
+}
 const ohneBewegung = () => typeof window !== "undefined" && !!window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
 const istHandy = () => typeof window !== "undefined" && !!window.matchMedia?.("(max-width: 899px)").matches;
 
@@ -237,6 +262,7 @@ function Kacheln({ daten, vorname, ansicht, ansichten, vorgabe, nurLesen, oeffne
   daten: Antwort; vorname: string; ansicht: StartAnsicht; ansichten: StartAnsicht[]; vorgabe: StartAnsicht | null; nurLesen: boolean;
   oeffnen: (key: string | null) => void; zurAnsicht: (a: StartAnsicht) => void; laden: (leise?: boolean) => Promise<void>; laedtNeu: boolean;
 }) {
+  const { zeit, wetter } = useUhrUndWetter();
   const { kacheln, naechstW, naechstH } = useMemo(() => kachelnLegen(daten.bloecke), [daten.bloecke]);
   const leere = daten.bloecke.filter((b) => b.zeilen.length === 0 && b.leer);
   // „Als Nächstes“: die erste Zeile des ersten Blocks, der jetzt dran ist — sonst die erste überhaupt.
@@ -247,7 +273,9 @@ function Kacheln({ daten, vorname, ansicht, ansichten, vorgabe, nurLesen, oeffne
     <>
       <header className="oh-kopf">
         <div className="oh-kopf-text">
-          <span className="oh-auge">{tagLang(daten.heute)} · {startUhr(daten.stand)} Uhr</span>
+          <span className="oh-auge" title={`Stand der Liste: ${startUhr(daten.stand)} Uhr`}>
+            {tagLang(daten.heute)} · {zeit} Uhr{wetter ? ` · ${wetter.wort}${wetter.grad != null ? `, ${wetter.grad} °C` : ""}` : ""}
+          </span>
           <h1>{gruss()}{vorname ? `, ${vorname}` : ""}.</h1>
           <p className="oh-satz" data-fiaon="gs-satz">{daten.satz}</p>
         </div>

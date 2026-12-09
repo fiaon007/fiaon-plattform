@@ -5,6 +5,23 @@ Jede Änderung am System bekommt hier einen Eintrag im selben Commit:
 
 ---
 
+## 09.12.2026 — E-567 (Scheibe 2): Office-Rahmen fertig — flüssiger Raumwechsel, helle Ladebühne, Leiste einklappbar
+
+- **Warum:** Die Lücken-Prüfung nach Scheibe 1 fand Rahmen-Fehler: Bei jedem Klick auf einen Raum verschwand die helle Leiste,
+  dazwischen kam die dunkle Ladebühne und ein Ladering; beim Neuladen stand das dunkle Privat-Motiv mit Blau; viele Räume hießen
+  im Browser-Tab „Team · FIAON“; Uhr/Wetter und „Leiste einklappen“ des alten Rahmens fehlten; die Hinweis-Streifen waren noch
+  blau/bernstein; am Handy waren die Knöpfe „Ich sehe“ zu klein und zwei Rundgang-Schritte zeigten ins Leere.
+- **Was jetzt gilt (neue Ansicht):** Raumwechsel ohne Blitz — die Leiste bleibt stehen, der neue Raum ist sofort markiert, rechts
+  eine ruhige Fläche, bis er geladen ist. Eigene helle Ladebühne für /agent und /akte (Weiß, Wortmarke, feine Linie). Der Tab trägt
+  den Raumnamen der Leiste. Startseite: „Mittwoch, 9. Dezember · 20:08 Uhr · regnerisch, 7 °C“. Knopf neben der Wortmarke klappt die
+  Leiste auf Zeichen ein (Merker wie früher). Nachricht der Leitung, „Schulung läuft“ und „Du siehst das Portal als …“ im neuen Stil;
+  schlägt „Verstanden“ fehl, kommt die Nachricht zurück und sagt es. Handy-Knöpfe 44 px; der Rundgang nimmt das erste sichtbare Ziel.
+- **Wie:** OfficeStandbild.tsx (Standbild als Lader), shared.tsx (Hülle merkt sich die Anmeldung des Tabs, nur im Speicher),
+  shared/fiaon-startbuehne-office.ts (+ Kopf-Skript in fiaon-startbuehne.ts), fiaon-titel.ts, global-start.tsx, OfficeNeuRahmen.tsx +
+  office-neu.css (Einklappen), office-raum-gemeinsam.css (Streifen), Rundgang.tsx (data-ziel, erstes sichtbares Ziel).
+  Prüfstand scripts/pruef-e567-raeume.ts prüft jetzt jede geänderte Datei und alle Rundgang-Ziele.
+- **Wo:** Office (neue Ansicht), überall.
+
 ## 09.12.2026 — E-567 (Scheibe 1): Das neue Office ohne Blau — Rahmen, Suche, Startseite „Heute“
 
 - **Warum:** Justin 09.12.: Das Office war dunkel, unübersichtlich und noch auf Privatkunden gebaut. Gewünscht: cleanes,

@@ -84,6 +84,27 @@ export interface AgentUpdate {
 // Neueste zuerst.
 export const AGENT_UPDATES: AgentUpdate[] = [
   {
+    // E-567 (09.12.2026, Scheibe 2): Feinschliff am neuen Rahmen. Nicht „wichtig“ — nichts an der Bedienung ändert sich.
+    id: "2026-12-09-e567-rahmen-fertig",
+    date: "2026-12-09",
+    category: "Verbessert",
+    title: "Office: flüssiger Raumwechsel, Leiste einklappbar, Uhr und Wetter",
+    summary:
+      "Beim Wechsel zwischen den Räumen bleibt die Leiste jetzt stehen – kein dunkles Aufblitzen mehr. "
+      + "Die Leiste lässt sich einklappen, und auf der Startseite stehen wieder Uhr und Wetter.",
+    changes: [
+      "Raumwechsel ohne Blitz: Die Leiste bleibt, der neue Raum ist sofort markiert.",
+      "Leiste einklappen: der kleine Knopf neben „FIAON OFFICE“. Dann siehst du nur die Zeichen – der Name steht im Tooltip.",
+      "Startseite: oben Datum, Uhrzeit und das Wetter an deinem Standort.",
+      "Im Browser-Tab steht jetzt der Name des Raums – praktisch, wenn du mehrere Tabs offen hast.",
+      "Am Handy sind alle Knöpfe groß genug zum Tippen.",
+    ],
+    howto: [
+      "Leiste ein- und ausklappen: Knopf oben neben der Wortmarke. Deine Wahl bleibt gespeichert.",
+    ],
+    link: { href: "/agent/start", label: "Zum Dashboard" },
+  },
+  {
     // E-567 (09.12.2026, Scheibe 1): das neue Office ohne Blau — Rahmen, Suche, Startseite „Heute“. „Wichtig“: neues Aussehen und
     // neue Bedienung der Startseite; gilt nur für Konten mit Rolle in FIAON Global in der neuen Ansicht.
     id: "2026-12-09-e567-office-neu",

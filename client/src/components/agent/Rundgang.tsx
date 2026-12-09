@@ -339,7 +339,8 @@ export function Rundgang({ raum, titel, schritte, knopf = "fest", startRef }: {
                  style={{ top: rahmen.top, left: rahmen.left, width: rahmen.width, height: rahmen.height }} />
           )}
 
-          <div ref={karteRef} className={`ru-karte${karte ? "" : " mitte"}`}
+          {/* data-ziel: verrät Prüfwerkzeugen, worauf der Schritt zeigen soll (E-567: kein Schritt darf ins Leere zeigen). */}
+          <div ref={karteRef} className={`ru-karte${karte ? "" : " mitte"}`} data-ziel={schritte[i]?.ziel ?? ""}
                style={karte ? { top: karte.top, left: karte.left, width: breite } : { width: breite }}>
             <div className="ru-kopf">
               <span className="ru-raum">{titel}</span>

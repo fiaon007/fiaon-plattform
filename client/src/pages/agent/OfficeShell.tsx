@@ -19,6 +19,7 @@ import { startRaumSichtbar, startArbeitszeitenPflicht, startAnsichtLesen, START_
 import "@/styles/office.css";
 import "@/styles/office-ansicht.css";
 import { FiaonWortmarke } from "@/components/marke/FiaonWortmarke";
+import { NeuRahmen, AltRaum } from "./OfficeNeuRahmen";
 
 export interface Raum { href: string; label: string; Icon: any; match: string[]; szene: string; gruppe: "arbeit" | "team" | "ich" | "mehr"; nurRolle?: string; nichtRolle?: string[]; badge?: string;
   /** Der Raum erscheint nur, wenn der Server den Zugriff bestätigt hat (E-188: „global", E-554: „backoffice"). */
@@ -154,9 +155,11 @@ export interface OfficeStart {
 const START_LEER: OfficeStart = { stand: "ohne", ansichten: [], vorgabe: null, wechseln: async () => false, melden: () => {} };
 const ansichtenLesen = (liste: unknown): StartAnsicht[] => (Array.isArray(liste) ? liste.map(startAnsichtLesen).filter((a): a is StartAnsicht => !!a) : []);
 
-interface OfficeCtx { dunkel: (an: boolean) => void; vollflaeche: (an: boolean) => void; titel: (t: string | null) => void; praesenz: Praesenz; setPraesenz: (p: Praesenz) => void; start: OfficeStart }
+// E-567: `neu(true)` meldet eine Seite, die schon im neuen Stil gebaut ist — sie steht dann ohne dunkle Fläche im neuen
+// Rahmen. Alle anderen Seiten laufen im neuen Rahmen unverändert in ihrer bisherigen Fläche (AltRaum).
+interface OfficeCtx { dunkel: (an: boolean) => void; vollflaeche: (an: boolean) => void; titel: (t: string | null) => void; praesenz: Praesenz; setPraesenz: (p: Praesenz) => void; start: OfficeStart; neu: (an: boolean) => void; vorname: string; neuerRahmen: boolean }
 type Praesenz = "da" | "pause" | "telefon" | "weg";
-const Ctx = createContext<OfficeCtx>({ dunkel: () => {}, vollflaeche: () => {}, titel: () => {}, praesenz: "da", setPraesenz: () => {}, start: START_LEER });
+const Ctx = createContext<OfficeCtx>({ dunkel: () => {}, vollflaeche: () => {}, titel: () => {}, praesenz: "da", setPraesenz: () => {}, start: START_LEER, neu: () => {}, vorname: "", neuerRahmen: false });
 export const useOffice = () => useContext(Ctx);
 
 // ═══════════════════════════════════════════════════════════════════════════
@@ -292,6 +295,7 @@ export function OfficeShell({ children, agent, rolle, zaehler, onRefresh, logout
   const [location] = useLocation();
   const [dunkel, setDunkel] = useState(false);
   const [voll, setVoll] = useState(false);
+  const [neuSeite, setNeuSeite] = useState(false);
   const [titel, setTitel] = useState<string | null>(null);
   const [eingeklappt, setEingeklappt] = useState(() => { try { return localStorage.getItem("fiaon_office_leiste") === "zu"; } catch { return false; } });
   const [menueOffen, setMenueOffen] = useState(false);
@@ -442,19 +446,24 @@ export function OfficeShell({ children, agent, rolle, zaehler, onRefresh, logout
   }, [istVertriebsleitung, agent.email]);
 
   const vorherigerOrt = useRef(location);
-  useEffect(() => { if (vorherigerOrt.current === location) return; vorherigerOrt.current = location; setMenueOffen(false); setDunkel(false); setVoll(false); setTitel(null); }, [location]);
+  useEffect(() => { if (vorherigerOrt.current === location) return; vorherigerOrt.current = location; setMenueOffen(false); setDunkel(false); setVoll(false); setTitel(null); setNeuSeite(false); }, [location]);
   useEffect(() => { const r = document.getElementById("root"); if (r) r.style.overflow = menueOffen ? "hidden" : ""; return () => { if (r) r.style.overflow = ""; }; }, [menueOffen]);
 
   // E-561: In der neuen Ansicht zeigt die Leiste nur die Räume für FIAON Global (shared: startRaumSichtbar). Die anderen
   // sind nicht gelöscht — „Alte Ansicht“ zeigt sie wieder, und jede Adresse geht weiter auf.
-  const sichtbar = RAEUME.filter((r) => (!r.nurRolle || r.nurRolle === rolle) && !(r.nichtRolle ?? []).includes(rolle) && (r.nurMitZugriff !== "global" || globalZugriff) && (r.nurMitZugriff !== "backoffice" || backofficeZugriff)
-    && (start.stand !== "global" || startRaumSichtbar(r.href, start.ansichten)));
+  const erlaubt = RAEUME.filter((r) => (!r.nurRolle || r.nurRolle === rolle) && !(r.nichtRolle ?? []).includes(rolle) && (r.nurMitZugriff !== "global" || globalZugriff) && (r.nurMitZugriff !== "backoffice" || backofficeZugriff));
+  const sichtbar = erlaubt.filter((r) => start.stand !== "global" || startRaumSichtbar(r.href, start.ansichten));
+  // E-567: Im neuen Rahmen ist nichts weg — die Räume aus dem Privatkunden-Geschäft liegen eingeklappt unter „Privat (alt)“.
+  const privatRaeume = start.stand === "global" ? erlaubt.filter((r) => !startRaumSichtbar(r.href, start.ansichten)) : [];
   const aktiv = useMemo(() => sichtbar.find((r) => r.match.some((m) => m === "/agent" ? location === "/agent" : location === m || location.startsWith(m + "/") || location.startsWith(m + "?"))) ?? sichtbar[0], [location, sichtbar]);
   const szene = aktiv?.szene ?? "schreibtisch";
   const initialen = String(agent.name || "?").split(/\s+/).map((t) => t[0]).join("").slice(0, 2).toUpperCase();
   const vorname = String(agent.name || "").split(" ")[0];
   const stunde = new Date().getHours(); const gruss = stunde < 11 ? "Guten Morgen" : stunde < 18 ? "Guten Tag" : "Guten Abend";
-  const ctx: OfficeCtx = { dunkel: setDunkel, vollflaeche: setVoll, titel: setTitel, praesenz, setPraesenz, start };
+  const neuerRahmen = start.stand === "global";
+  const ctx: OfficeCtx = { dunkel: setDunkel, vollflaeche: setVoll, titel: setTitel, praesenz, setPraesenz, start, neu: setNeuSeite, vorname, neuerRahmen };
+  const passt = (r: Raum) => r.match.some((m) => m === "/agent" ? location === "/agent" : location === m || location.startsWith(m + "/") || location.startsWith(m + "?"));
+  const aktivNeu = erlaubt.find(passt) ?? null;
   // Der Schalter „Neue Ansicht / Alte Ansicht“ — in der Leiste (Rechner) und in der Schublade (Handy), auf jeder Seite.
   const AnsichtSchalter = ({ inSchublade = false }: { inSchublade?: boolean }) => (start.stand !== "global" && start.stand !== "alt") ? null : (
     <div className={`of-ansicht${inSchublade ? " in-schublade" : ""}`} role="group" aria-label={START_TEXT.schalterTitel}>
@@ -486,8 +495,52 @@ export function OfficeShell({ children, agent, rolle, zaehler, onRefresh, logout
   const PRAESENZ: Record<Praesenz, [string, string]> = { da: ["Online", "#34d399"], telefon: ["Online", "#34d399"], pause: ["Pause", "#fbbf24"], weg: ["Offline", "#94a3b8"] };
   const WAEHLBAR: Praesenz[] = ["da", "pause"];
 
+  // Die zwei Fenster (Verfügbarkeit, „Bist du noch da?“) gelten in beiden Rahmen.
+  const modale = (
+    <>
+    {erinnerung && !location.startsWith("/agent/arbeitszeiten") && (
+      <div className="of-modal-hintergrund" role="dialog" aria-modal="true" aria-labelledby="of-erinnerung-titel">
+        <div className="of-modal">
+          <span className="of-modal-pille">Availability · Pflicht</span>
+          <h2 id="of-erinnerung-titel">{hatGlobalRolle ? START_TEXT.planFehltTitel : "Deine Verfügbarkeit fehlt noch."}</h2>
+          <p>{hatGlobalRolle ? START_TEXT.planFehltText : "Termine und Leads kommen nur in Zeiten, die in deinem Wochenplan stehen – mindestens 15 Stunden. Solange er fehlt, bekommst du keine Kunden zugeteilt."}</p>
+          <div className="of-modal-knoepfe">
+            <Link href="/agent/arbeitszeiten" className="of-modal-knopf" onClick={() => setErinnerung(false)}>Jetzt eintragen</Link>
+            <button type="button" className="of-modal-knopf still" onClick={spaeter}>In 5 Minuten erinnern</button>
+          </div>
+        </div>
+      </div>
+    )}
+    {nochDa && (
+      <div className="of-modal-hintergrund" role="dialog" aria-modal="true" aria-labelledby="of-nochda-titel">
+        <div className="of-modal">
+          <span className="of-modal-pille blau">Status</span>
+          <h2 id="of-nochda-titel">Bist du noch da?</h2>
+          <p>Seit ein paar Minuten kommt nichts von dir. Ohne Antwort stellen wir dich auf Pause – dann bekommst du keine Anrufe und keine neuen Kunden.</p>
+          <div className="of-ring" aria-live="polite" aria-label={`${rest} Sekunden`}>
+            <svg viewBox="0 0 100 100" aria-hidden="true"><circle className="spur" cx="50" cy="50" r="46" /><circle className="lauf" cx="50" cy="50" r="46" style={{ strokeDashoffset: 289 * (1 - rest / COUNTDOWN) }} /></svg>
+            <div className="of-ring-innen"><b>{rest}</b><small>Sek.</small></div>
+          </div>
+          <div className="of-modal-knoepfe">
+            <button type="button" className="of-modal-knopf" onClick={binDa}>Ich bin da</button>
+            <button type="button" className="of-modal-knopf still" onClick={inPause}>Pause machen</button>
+          </div>
+        </div>
+      </div>
+    )}
+    </>
+  );
+
   return (
     <Ctx.Provider value={ctx}>
+      {neuerRahmen ? (
+        <NeuRahmen agent={agent} raeume={sichtbar} privat={privatRaeume} aktivHref={aktivNeu?.href ?? null} zaehler={zaehler} gruppen={GRUPPEN}
+                   praesenz={praesenz === "telefon" ? "da" : praesenz} praesenzListe={WAEHLBAR.map((k) => ({ key: k, label: PRAESENZ[k][0], farbe: PRAESENZ[k][1] }))}
+                   setPraesenz={setPraesenz} logout={logout} banner={banner} ansicht={{ waehlen: (alt) => void ansichtWaehlen(alt), wechselt, fehler: wechselFehler }}
+                   ohneMarke={(href) => href === "/agent/aufgaben"} unten={<>{modale}<Einfuehrung rolle={rolle} /></>}>
+          {neuSeite ? children : <AltRaum szene={szene} dunkel={dunkel} voll={voll}>{children}</AltRaum>}
+        </NeuRahmen>
+      ) : (
       <div className={`of szene-${szene}${dunkel ? " dunkel" : ""}${voll ? " voll" : ""}${eingeklappt ? " zu" : ""}`}>
         <Buehne szene={szene} />
         {banner}
@@ -548,36 +601,7 @@ export function OfficeShell({ children, agent, rolle, zaehler, onRefresh, logout
           <main className={`of-inhalt${dunkel ? " dunkel" : ""}`}>{dunkel ? children : <div className="of-flaeche">{children}</div>}</main>
         </div>
 
-        {erinnerung && !location.startsWith("/agent/arbeitszeiten") && (
-          <div className="of-modal-hintergrund" role="dialog" aria-modal="true" aria-labelledby="of-erinnerung-titel">
-            <div className="of-modal">
-              <span className="of-modal-pille">Availability · Pflicht</span>
-              <h2 id="of-erinnerung-titel">{hatGlobalRolle ? START_TEXT.planFehltTitel : "Deine Verfügbarkeit fehlt noch."}</h2>
-              <p>{hatGlobalRolle ? START_TEXT.planFehltText : "Termine und Leads kommen nur in Zeiten, die in deinem Wochenplan stehen – mindestens 15 Stunden. Solange er fehlt, bekommst du keine Kunden zugeteilt."}</p>
-              <div className="of-modal-knoepfe">
-                <Link href="/agent/arbeitszeiten" className="of-modal-knopf" onClick={() => setErinnerung(false)}>Jetzt eintragen</Link>
-                <button type="button" className="of-modal-knopf still" onClick={spaeter}>In 5 Minuten erinnern</button>
-              </div>
-            </div>
-          </div>
-        )}
-        {nochDa && (
-          <div className="of-modal-hintergrund" role="dialog" aria-modal="true" aria-labelledby="of-nochda-titel">
-            <div className="of-modal">
-              <span className="of-modal-pille blau">Status</span>
-              <h2 id="of-nochda-titel">Bist du noch da?</h2>
-              <p>Seit ein paar Minuten kommt nichts von dir. Ohne Antwort stellen wir dich auf Pause – dann bekommst du keine Anrufe und keine neuen Kunden.</p>
-              <div className="of-ring" aria-live="polite" aria-label={`${rest} Sekunden`}>
-                <svg viewBox="0 0 100 100" aria-hidden="true"><circle className="spur" cx="50" cy="50" r="46" /><circle className="lauf" cx="50" cy="50" r="46" style={{ strokeDashoffset: 289 * (1 - rest / COUNTDOWN) }} /></svg>
-                <div className="of-ring-innen"><b>{rest}</b><small>Sek.</small></div>
-              </div>
-              <div className="of-modal-knoepfe">
-                <button type="button" className="of-modal-knopf" onClick={binDa}>Ich bin da</button>
-                <button type="button" className="of-modal-knopf still" onClick={inPause}>Pause machen</button>
-              </div>
-            </div>
-          </div>
-        )}
+        {modale}
         <div className={`of-schublade-hintergrund${menueOffen ? " offen" : ""}`} onClick={() => setMenueOffen(false)} aria-hidden="true" />
         <aside className={`of-schublade${menueOffen ? " offen" : ""}`} aria-label="Räume" aria-hidden={!menueOffen}>
           <div className="of-schublade-kopf"><span className="of-wort"><FiaonWortmarke /></span><span className="of-marke">Office</span><button type="button" className="of-rund" onClick={() => setMenueOffen(false)} aria-label="Schließen"><X size={18} /></button></div>
@@ -591,6 +615,7 @@ export function OfficeShell({ children, agent, rolle, zaehler, onRefresh, logout
             die diese Leiste gerade zeigt. Ohne Global-Rolle und in der alten Ansicht: wie bisher. */}
         <Einfuehrung rolle={rolle} start={start} raeume={sichtbar.map((r) => r.href)} />
       </div>
+      )}
     </Ctx.Provider>
   );
 }

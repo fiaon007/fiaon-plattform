@@ -15,9 +15,9 @@ import type { StartAnsicht } from "@shared/fiaon-global-start";
 const SCHALTER: RundgangSchritt = {
   ziel: '[data-fiaon="gs-schalter"]',
   titel: "Die alte Ansicht ist nicht weg.",
-  text: "Mit diesem Schalter wechselst du zur bisherigen Startseite und wieder zurück. In der alten Ansicht zeigt die "
-    + "Leiste links wieder alle Räume aus dem Privatkunden-Geschäft – Pipeline, Bestand, Collections und die anderen. "
-    + "Deine Wahl wird an deinem Konto gemerkt, auf jedem Gerät. Den Schalter findest du auch unten in der Leiste.",
+  text: "Mit diesem Schalter wechselst du zur bisherigen Startseite und wieder zurück. Die Räume aus dem "
+    + "Privatkunden-Geschäft – Pipeline, Bestand, Collections und die anderen – liegen in der neuen Ansicht eingeklappt "
+    + "unter „Privat (alt)“. Deine Wahl wird an deinem Konto gemerkt, auf jedem Gerät. Den Schalter findest du auch unten in der Leiste.",
 };
 const AUFGABEN: RundgangSchritt = {
   ziel: '[data-block="aufgaben"]',
@@ -36,10 +36,10 @@ const ANSICHTEN: RundgangSchritt = {
 
 const VERTRIEB: RundgangSchritt[] = [
   {
-    titel: "Dein Tag in einer Liste.",
-    text: "Diese Seite zeigt nur, was heute für FIAON Global dran ist – von oben nach unten, in der Reihenfolge deines "
-      + "Tages. Jede Zeile hat einen Knopf. Er führt dich genau dorthin, wo du die Sache erledigst.",
-    tipp: "Arbeite die Blöcke der Reihe nach ab. Was erledigt ist, verschwindet von selbst aus der Liste.",
+    titel: "Dein Tag auf einen Blick.",
+    text: "Oben steht in einem Satz, was heute für FIAON Global dran ist. Darunter je Aufgabe eine Kachel – die große "
+      + "Zahl sagt, wie viele es sind. Tippe eine Kachel an: Links steht die Liste, rechts die Akte mit allen Knöpfen.",
+    tipp: "„Als Nächstes“ (die blaue Kachel) ist immer das Wichtigste. Was erledigt ist, verschwindet von selbst.",
   },
   {
     ziel: '[data-block="wartet"]',
@@ -77,9 +77,9 @@ const VERTRIEB: RundgangSchritt[] = [
 
 const GESPRAECHE: RundgangSchritt[] = [
   {
-    titel: "Dein Tag in einer Liste.",
-    text: "Diese Seite zeigt nur, was heute für FIAON Global dran ist – von oben nach unten: erst deine Gespräche, dann "
-      + "die Angebote, dann deine Aufgaben. Jede Zeile hat einen Knopf, der dich an die richtige Stelle bringt.",
+    titel: "Dein Tag auf einen Blick.",
+    text: "Oben steht in einem Satz, was heute dran ist. Darunter je Aufgabe eine Kachel: deine Gespräche, die Angebote, "
+      + "deine Aufgaben. Tippe eine Kachel an – links die Liste, rechts die Akte mit Mappe und Ergebnis-Knopf.",
   },
   {
     ziel: '[data-block="heute"]',
@@ -117,8 +117,8 @@ const GESPRAECHE: RundgangSchritt[] = [
 const BACKOFFICE: RundgangSchritt[] = [
   {
     titel: "Das ist heute dran.",
-    text: "Diese Seite zeigt dir, was du heute für unsere Kunden tun kannst. Du arbeitest von oben nach unten. Jede "
-      + "Zeile hat einen Knopf – er öffnet genau die richtige Stelle. Mehr musst du dir nicht merken.",
+    text: "Diese Seite zeigt dir, was du heute für unsere Kunden tun kannst. Jede Kachel ist eine Aufgabe, die große Zahl "
+      + "sagt, wie viele es sind. Tippe eine Kachel an: links die Firmen, rechts der nächste Schritt mit dem richtigen Knopf.",
   },
   {
     ziel: '[data-block="bestellen"]',
@@ -167,6 +167,6 @@ export const RUNDGANG_GLOBAL_START: Readonly<Record<StartAnsicht, { raum: string
 export const RUNDGANG_ALT_SCHALTER: RundgangSchritt = {
   ziel: '[data-fiaon="gs-altbalken"]',
   titel: "Du bist in der alten Ansicht.",
-  text: "Diese Startseite stammt aus dem Privatkunden-Geschäft. Mit „Zur neuen Ansicht“ kommst du zurück zu deiner "
-    + "Liste für FIAON Global. Den Schalter findest du auch unten in der Leiste links.",
+  text: "Diese Startseite stammt aus dem Privatkunden-Geschäft. Mit „Zur neuen Ansicht“ kommst du zurück zu deinem "
+    + "Tag für FIAON Global. Den Schalter findest du auch unten in der Leiste links.",
 };

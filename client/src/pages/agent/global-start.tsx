@@ -1,46 +1,46 @@
 // ═══════════════════════════════════════════════════════════════════════════
-// /agent/start — DIE GLOBAL-STARTANSICHT (E-561, 09.12.2026)
+// /agent/start — DIE GLOBAL-STARTANSICHT (E-561, 09.12.2026) · im neuen Office-Stil (E-567)
 //
 // Justin, 09.12.2026: „Aktuell ist jedes Mitarbeiter-Dashboard super unübersichtlich und eigentlich noch komplett auf
-// den Privatkunden gebaut – baue das um, sodass jeder arbeiten kann, 100 % das, was er braucht“ — und für das Back Office
-// sei „alles viel zu kompliziert“.
+// den Privatkunden gebaut … für Diana ist alles viel zu kompliziert.“ — und zum Stil: „Mischung aus B und C … ALLES
+// muss übersichtlich sein … jeder Knopf, jedes Eingabefeld … PERFEKTE und VIELE Animationen“.
 //
-// EINE Liste für heute, in der Reihenfolge des Tages. Jede Zeile sagt, WER und WARUM, und hat EINEN nächsten Klick:
-// die Karte im Raum Firmen, die Akte, den Reiter „Gründung bestellen“, das PDF — oder das Ergebnis gleich hier
-// (Gespräch: stattgefunden / nicht erreicht; Angebot: erreicht / nicht erreicht / Rückruf / sonstiges).
+// C (Kacheln): oben die Begrüßung und EIN Satz für heute, darunter „Als Nächstes“ und je Aufgabe eine Kachel mit einer
+//   dünnen Zahl. Eine Kachel antippen öffnet die Arbeit.
+// B (Arbeitsplatz): links die Liste dieses Blocks, rechts die Akte der gewählten Zeile mit ALLEN Knöpfen (Anrufen,
+//   Mappe, Ergebnis, Karte, Akte, PDF). Am Handy: Liste → Akte, mit „Zurück“.
 //
-// Drei Ansichten (Vertrieb, Gespräche, Back Office) — welche jemand bekommt, hängt an den Chefbüro-Einstellungen, nie an
-// einem Namen im Code. Was die Seite zeigt, rechnet der Server (GET /api/fiaon/agent/global/start): Die Sätze stehen an
-// einer Stelle (shared/fiaon-global-start.ts), diese Datei zeichnet nur.
-//
+// Welche Ansicht jemand bekommt, hängt an den Chefbüro-Einstellungen, nie an einem Namen. Die Sätze stehen an einer
+// Stelle (shared/fiaon-global-start.ts); der Server rechnet (GET /api/fiaon/agent/global/start).
 // Geschrieben wird hier nichts Neues — jedes Ergebnis nimmt den Weg, den es schon gibt:
 //   POST /agent/termine/:id/ergebnis          (wie der Kalender)
 //   POST /agent/global/angebote/:id/kontakt   (wie „Offene Angebote“)
-// Die alte Startseite bleibt: Schalter oben rechts (und unten in der Leiste), die Wahl hängt am Konto.
+// Rückmeldungen stehen immer im Bild: als Meldung (useMeldung) UND an der Stelle, an der geklickt wurde.
 // ═══════════════════════════════════════════════════════════════════════════
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
-import { Link } from "wouter";
+import { Link, useLocation, useSearch } from "wouter";
 import { api } from "./shared";
 import { useOffice } from "./OfficeShell";
+import { useMeldung } from "./OfficeNeuRahmen";
 import { Rundgang } from "@/components/agent/Rundgang";
 import { RUNDGANG_GLOBAL_START } from "./rundgang-global-start";
 import { RUECKRUF_ZEITEN, rueckrufTage } from "@shared/fiaon-lead-takt";
 import { KONTAKT_ERGEBNISSE, KONTAKT_TEXT, type KontaktErgebnis } from "@shared/fiaon-global-backoffice";
 import {
   START_TEXT, START_ANSICHT_NAME, START_TEAM_PDF, startTelLink, startUhr, startAnsichtLesen, startZielSicher,
-  type StartAnsicht, type StartBlock, type StartZeile, type StartMappe,
+  type StartAnsicht, type StartBlock, type StartZeile, type StartMappe, type StartTon,
 } from "@shared/fiaon-global-start";
-import "@/styles/office-pipeline.css";
 import "@/styles/office-rundgang.css";
-import "@/styles/office-global.css";
 import "@/styles/office-global-start.css";
+import "@/styles/office-heute.css";
 
 interface Antwort {
   stand: string; heute: string; ansichten: string[]; vorgabe: string | null; ansicht: string; alt: boolean; nurLesen: boolean;
   satz: string; bloecke: StartBlock[]; luecken: string[];
 }
 type Zustand = "laedt" | "ok" | "fehler";
-type Offen = { id: string; art: "mappe" | "aktion" } | null;
+type Offen = "mappe" | "aktion" | null;
+const FARBE: Record<StartTon, string> = { rot: "rot", warn: "warn", gut: "gruen", blau: "blau", still: "still" };
 
 /** „Mo., 14.12.“ aus JJJJ-MM-TT — ohne die Zeitzone des Geräts. */
 function tagKurz(iso: string): string {
@@ -48,14 +48,36 @@ function tagKurz(iso: string): string {
   if (Number.isNaN(d.getTime())) return iso;
   return `${["So.", "Mo.", "Di.", "Mi.", "Do.", "Fr.", "Sa."][d.getUTCDay()]}, ${iso.slice(8, 10)}.${iso.slice(5, 7)}.`;
 }
-/** „Mittwoch, 9. Dezember“ für die Pille — Berliner Tag. */
+/** „Mittwoch, 9. Dezember“ — Berliner Tag. */
 function tagLang(iso: string): string {
   const d = new Date(`${iso}T12:00:00Z`);
   if (Number.isNaN(d.getTime())) return "";
   return d.toLocaleDateString("de-DE", { weekday: "long", day: "numeric", month: "long", timeZone: "UTC" });
 }
+/** Gruß nach Berliner Stunde (formatToParts — nie Number(format()), das ergibt NaN). */
+function gruss(): string {
+  const h = Number(new Intl.DateTimeFormat("de-DE", { timeZone: "Europe/Berlin", hour: "2-digit", hourCycle: "h23" }).formatToParts(new Date()).find((x) => x.type === "hour")?.value ?? "12");
+  return h < 11 ? "Guten Morgen" : h < 18 ? "Guten Tag" : "Guten Abend";
+}
+const ohneBewegung = () => typeof window !== "undefined" && !!window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+const istHandy = () => typeof window !== "undefined" && !!window.matchMedia?.("(max-width: 899px)").matches;
 
-/** Der Schalter „Neue Ansicht / Alte Ansicht“ — in der neuen Startansicht oben rechts. */
+/** Eine Zahl, die beim ersten Erscheinen hochzählt (einmal, ohne Bewegung sofort). */
+function Zahl({ n }: { n: number }) {
+  const [w, setW] = useState(() => (ohneBewegung() ? n : 0));
+  const jetzt = useRef(w);
+  jetzt.current = w;
+  useEffect(() => {
+    if (ohneBewegung()) { setW(n); return; }
+    const von = jetzt.current; const t0 = performance.now(); let raf = 0;
+    const schritt = (t: number) => { const p = Math.min(1, (t - t0) / 650); const e = 1 - Math.pow(1 - p, 3); setW(Math.round(von + (n - von) * e)); if (p < 1) raf = requestAnimationFrame(schritt); };
+    raf = requestAnimationFrame(schritt);
+    return () => cancelAnimationFrame(raf);
+  }, [n]);
+  return <>{w}</>;
+}
+
+/** Der Schalter „Neue Ansicht / Alte Ansicht“ — oben rechts auf der Startseite (und in der Leiste). */
 export function AnsichtSchalter() {
   const { start } = useOffice();
   const [laeuft, setLaeuft] = useState(false);
@@ -69,11 +91,11 @@ export function AnsichtSchalter() {
   };
   return (
     <>
-      <div className="gs-schalter" role="group" aria-label={START_TEXT.schalterTitel} data-fiaon="gs-schalter">
+      <div className="on-segment" role="group" aria-label={START_TEXT.schalterTitel} data-fiaon="gs-schalter">
         <button type="button" aria-pressed={start.stand === "global"} disabled={laeuft} onClick={() => void waehlen(false)}>{START_TEXT.schalterNeu}</button>
         <button type="button" aria-pressed={start.stand === "alt"} disabled={laeuft} onClick={() => void waehlen(true)}>{START_TEXT.schalterAlt}</button>
       </div>
-      {fehler && <p className="gs-schalter-fehler" role="alert">{START_TEXT.wechselFehler}</p>}
+      {fehler && <p className="oh-fehler" role="alert">{START_TEXT.wechselFehler}</p>}
     </>
   );
 }
@@ -105,20 +127,40 @@ export function StartLaedt() {
   return <div className="gs-laedt" aria-busy="true" aria-label="Deine Übersicht wird geladen">{[0, 1, 2].map((i) => <div key={i} className="gl-skelett" />)}</div>;
 }
 
+// ── Die Kacheln: wie groß ist welche? (4 Spalten am Rechner, ohne Lücken) ──────────────────────────────────
+interface Kachel { b: StartBlock; w: 1 | 2 | 3 | 4; h: 1 | 2; zeilen: number }
+function kachelnLegen(bloecke: StartBlock[]): { kacheln: Kachel[]; naechstW: 1 | 4; naechstH: 1 | 2 } {
+  const voll = bloecke.filter((b) => b.zeilen.length > 0);
+  const arbeit = voll.filter((b) => b.ton !== "info");
+  const info = voll.filter((b) => b.ton === "info");
+  const paare = (l: StartBlock[]): Kachel[] => l.map((b, i) => ({ b, w: (i === l.length - 1 && l.length % 2 === 1 ? 4 : 2) as 2 | 4, h: 1, zeilen: 2 }));
+  if (!arbeit.length) return { naechstW: 4, naechstH: 1, kacheln: paare(info) };
+  const k: Kachel[] = [];
+  const [a0, a1, a2, ...rest] = arbeit;
+  if (!a1) k.push({ b: a0, w: 3, h: 2, zeilen: 4 });
+  else if (!a2) { k.push({ b: a0, w: 2, h: 2, zeilen: 4 }); k.push({ b: a1, w: 1, h: 2, zeilen: 3 }); }
+  else { k.push({ b: a0, w: 2, h: 2, zeilen: 4 }); k.push({ b: a1, w: 1, h: 1, zeilen: 1 }); k.push({ b: a2, w: 1, h: 1, zeilen: 1 }); }
+  return { kacheln: [...k, ...paare([...rest, ...info])], naechstW: 1, naechstH: 2 };
+}
+
 export function GlobalStart() {
-  const { dunkel, titel, start } = useOffice();
-  useEffect(() => { dunkel(true); titel("Dashboard"); }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  const { neu, titel, start, vorname } = useOffice();
+  const melden = useMeldung();
+  useEffect(() => { neu(true); titel("Dashboard"); }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  const [, navigate] = useLocation();
+  const suche = useSearch();
+  const offenKey = new URLSearchParams(suche).get("block");
 
   const [wunsch, setWunsch] = useState<StartAnsicht | null>(null);   // null = die eigene Ansicht
   const [zustand, setZustand] = useState<Zustand>("laedt");
   const [fehlerText, setFehlerText] = useState("");
   const [daten, setDaten] = useState<Antwort | null>(null);
   const [laedtNeu, setLaedtNeu] = useState(false);
-  const [offen, setOffen] = useState<Offen>(null);
   const [gemeldet, setGemeldet] = useState<{ id: string; text: string } | null>(null);
   const geladenAm = useRef(0);
   const meldenRef = useRef(start.melden);
   meldenRef.current = start.melden;
+  const offenRef = useRef(false);
 
   const laden = useCallback(async (leise = false) => {
     if (!leise) setLaedtNeu(true);
@@ -138,8 +180,7 @@ export function GlobalStart() {
     setLaedtNeu(false);
   }, [wunsch]);
   useEffect(() => { setZustand((z) => (z === "ok" ? z : "laedt")); void laden(); }, [laden]);
-  // Frisch halten, ohne zu stören: alle zwei Minuten und beim Zurückkommen ins Fenster — aber nie, während etwas offen ist.
-  const offenRef = useRef<Offen>(null); offenRef.current = offen;
+  // Frisch halten, ohne zu stören: alle zwei Minuten und beim Zurückkommen ins Fenster — nie, während ein Formular offen ist.
   useEffect(() => {
     const leise = () => { if (!offenRef.current && document.visibilityState === "visible" && Date.now() - geladenAm.current > 60_000) void laden(true); };
     const i = window.setInterval(leise, 120_000);
@@ -151,103 +192,226 @@ export function GlobalStart() {
   const ansichten = start.ansichten;
   const nurLesen = !!daten?.nurLesen;
   const rundgang = RUNDGANG_GLOBAL_START[ansicht];
-  // Die Nummern zählen nur Blöcke mit Arbeit — „info“ ist zum Lesen.
-  let nr = 0;
+  const bloecke = daten?.bloecke ?? [];
+  const offenBlock = offenKey ? bloecke.find((b) => b.key === offenKey && b.zeilen.length > 0) ?? null : null;
+  // Gespeichert, und die Zeile ist danach weg (das Ergebnis steht): die Bestätigung bleibt oben stehen.
+  const gemeldetOben = gemeldet && daten && !bloecke.some((b) => b.zeilen.some((z) => z.id === gemeldet.id)) ? gemeldet.text : null;
 
-  // Nach dem Speichern rutscht eine Zeile oft in einen anderen Block oder verschwindet (das Ergebnis ist eingetragen).
-  // Die Rückmeldung bleibt trotzdem stehen: an der Zeile, wenn es sie noch gibt — sonst einmal über der Liste.
-  const gemeldetOben = gemeldet && daten && !daten.bloecke.some((b) => b.zeilen.some((z) => z.id === gemeldet.id)) ? gemeldet.text : null;
-
-  const aufzu = (id: string, art: "mappe" | "aktion") => { setOffen(offen?.id === id && offen.art === art ? null : { id, art }); setGemeldet(null); };
-  const nachSpeichern = async (id: string, text: string) => { setOffen(null); setGemeldet({ id, text }); await laden(true); };
+  const oeffnen = (key: string | null) => {
+    setGemeldet(null);
+    navigate(key ? `/agent/start?block=${encodeURIComponent(key)}` : "/agent/start");
+    window.scrollTo({ top: 0, behavior: ohneBewegung() ? "auto" : "smooth" });
+  };
+  const zurAnsicht = (a: StartAnsicht) => { setGemeldet(null); setWunsch(a === start.vorgabe ? null : a); navigate("/agent/start"); };
 
   return (
-    <div className="gl gs" data-fiaon="global-start" data-ansicht={ansicht}>
-      <header className="gl-kopf gs-kopf">
-        <div className="gs-kopf-zeile">
-          <span className="pi-pille">{START_TEXT.pille}{daten?.heute ? ` · ${tagLang(daten.heute)}` : ""}</span>
-          <AnsichtSchalter />
-        </div>
-        <h1 className={(daten?.satz.length ?? 0) > 70 ? "lang" : undefined} data-fiaon="gs-satz">
-          {zustand === "ok" && daten ? <SatzMitVerlauf satz={daten.satz} /> : zustand === "laedt" ? "Deine Liste wird geladen …" : START_TEXT.ladeFehler}
-        </h1>
-        {ansichten.length > 1 && (
-          <div className="gs-rollen" role="group" aria-label="Ansicht wählen" data-fiaon="gs-rollen">
-            <span>{START_TEXT.ansichtFuer}</span>
-            {ansichten.map((a) => (
-              <button key={a} type="button" className="gl-chip" aria-pressed={ansicht === a} onClick={() => { setOffen(null); setGemeldet(null); setWunsch(a === start.vorgabe ? null : a); }}>
-                {START_ANSICHT_NAME[a]}{a === start.vorgabe ? " · meine" : ""}
-              </button>
-            ))}
-          </div>
-        )}
-      </header>
-
-      {nurLesen && <p className="gs-luecke" role="status">{START_TEXT.ansichtNurLesen}</p>}
-
+    <div className="oh" data-fiaon="global-start" data-ansicht={ansicht}>
       {zustand === "laedt" && (
-        <div className="gl-glas gs-tafel" aria-busy="true" aria-label="Deine Liste wird geladen">
-          {[0, 1, 2].map((i) => <div key={i} className="gl-skelett" />)}
+        <div className="oh-laedt" aria-busy="true" aria-label="Deine Liste wird geladen">
+          <div className="oh-skelett gross" /><div className="oh-skelett" /><div className="oh-skelett" />
         </div>
       )}
       {zustand === "fehler" && (
-        <div className="gl-glas gl-still" role="alert">
+        <div className="oh-still" role="alert">
           <b>{START_TEXT.ladeFehler}</b>
           <p>{fehlerText ? `${fehlerText} ` : ""}{START_TEXT.ladeFehlerUnter}</p>
-          <button type="button" className="pi-knopf" disabled={laedtNeu} onClick={() => void laden()}>{laedtNeu ? "Lädt …" : START_TEXT.nochmal}</button>
+          <button type="button" className="on-knopf" disabled={laedtNeu} onClick={() => void laden()}>{laedtNeu ? "Lädt …" : START_TEXT.nochmal}</button>
         </div>
       )}
-
-      {zustand === "ok" && daten && (
-        <>
-          {daten.luecken.length > 0 && <p className="gs-luecke" role="status">{START_TEXT.luecke} {daten.luecken.join(", ")}. <button type="button" className="gs-mehr" onClick={() => void laden()}>{START_TEXT.nochmal}</button></p>}
-          {gemeldetOben && <p className="gs-gut" role="status" data-fiaon="gs-gemeldet">{gemeldetOben}</p>}
-          <div className="gl-glas gs-tafel">
-            {daten.bloecke.map((b) => {
-              const leer = b.zeilen.length === 0;
-              if (leer && !b.leer) return null;
-              const nummer = !leer && b.ton !== "info" ? ++nr : null;
-              return (
-                <section key={b.key} className={`gs-block ton-${b.ton}${leer ? " leer" : ""}`} data-block={b.key} aria-label={b.titel}>
-                  <div className="gs-block-kopf">
-                    <span className="gs-nr" aria-hidden="true">{leer ? "✓" : nummer ?? "i"}</span>
-                    <div>
-                      <h2>{b.titel}</h2>
-                      <p>{leer ? b.leer : b.hinweis}</p>
-                    </div>
-                    {!leer && <span className="gs-zahl" aria-label={`${b.anzahl} insgesamt`}>{b.anzahl}</span>}
-                  </div>
-                  {!leer && (
-                    <ul className="gs-liste">
-                      {b.zeilen.map((z) => (
-                        <Zeile key={z.id} z={z} offen={offen?.id === z.id ? offen.art : null} nurLesen={nurLesen} heute={daten.heute}
-                               gemeldet={gemeldet?.id === z.id ? gemeldet.text : null}
-                               aufzu={aufzu} fertig={nachSpeichern} zurAnsicht={(a) => setWunsch(a === start.vorgabe ? null : a)} />
-                      ))}
-                    </ul>
-                  )}
-                  {b.mehr && <Ziel ziel={b.mehr.ziel} klasse="gs-mehr" zurAnsicht={(a) => setWunsch(a === start.vorgabe ? null : a)}>{b.mehr.text} →</Ziel>}
-                </section>
-              );
-            })}
-          </div>
-          <div className="gs-fuss">
-            <span>Stand {startUhr(daten.stand)} Uhr</span>
-            <button type="button" className="pi-knopf still klein" disabled={laedtNeu} onClick={() => void laden()}>{laedtNeu ? "Lädt …" : START_TEXT.aktualisieren}</button>
-          </div>
-        </>
+      {zustand === "ok" && daten && !offenBlock && (
+        <Kacheln daten={daten} vorname={vorname} ansicht={ansicht} ansichten={ansichten} vorgabe={start.vorgabe} nurLesen={nurLesen}
+                 oeffnen={oeffnen} zurAnsicht={zurAnsicht} laden={laden} laedtNeu={laedtNeu} />
       )}
-
+      {zustand === "ok" && daten && offenBlock && (
+        <BlockAnsicht key={`${ansicht}-${offenBlock.key}`} daten={daten} block={offenBlock} nurLesen={nurLesen} gemeldet={gemeldet} gemeldetOben={gemeldetOben}
+                      oeffnen={oeffnen} zurAnsicht={zurAnsicht} offenRef={offenRef}
+                      fertig={async (id, text) => { setGemeldet({ id, text }); melden(text); await laden(true); }} />
+      )}
       <Rundgang key={rundgang.raum} raum={rundgang.raum} titel={rundgang.titel} schritte={rundgang.schritte} />
     </div>
   );
 }
 
-/** Der Satz oben: „Heute:“ ruhig, der Rest im Verlauf. */
-function SatzMitVerlauf({ satz }: { satz: string }) {
-  const m = /^(Heute(?: sind| ist)?:?)\s+(.*)$/.exec(satz);
-  if (!m) return <span className="pi-verlauf">{satz}</span>;
-  return <>{m[1]} <span className="pi-verlauf">{m[2]}</span></>;
+// ═══ C · DIE KACHELN ══════════════════════════════════════════════════════════════════════════════════════
+function Kacheln({ daten, vorname, ansicht, ansichten, vorgabe, nurLesen, oeffnen, zurAnsicht, laden, laedtNeu }: {
+  daten: Antwort; vorname: string; ansicht: StartAnsicht; ansichten: StartAnsicht[]; vorgabe: StartAnsicht | null; nurLesen: boolean;
+  oeffnen: (key: string | null) => void; zurAnsicht: (a: StartAnsicht) => void; laden: (leise?: boolean) => Promise<void>; laedtNeu: boolean;
+}) {
+  const { kacheln, naechstW, naechstH } = useMemo(() => kachelnLegen(daten.bloecke), [daten.bloecke]);
+  const leere = daten.bloecke.filter((b) => b.zeilen.length === 0 && b.leer);
+  // „Als Nächstes“: die erste Zeile des ersten Blocks, der jetzt dran ist — sonst die erste überhaupt.
+  const erster = daten.bloecke.find((b) => b.ton === "jetzt" && b.zeilen.length) ?? daten.bloecke.find((b) => b.ton !== "info" && b.zeilen.length) ?? null;
+  const jetzt = erster?.zeilen[0] ?? null;
+  const tel = jetzt ? startTelLink(jetzt.telefon) : null;
+  return (
+    <>
+      <header className="oh-kopf">
+        <div className="oh-kopf-text">
+          <span className="oh-auge">{tagLang(daten.heute)} · {startUhr(daten.stand)} Uhr</span>
+          <h1>{gruss()}{vorname ? `, ${vorname}` : ""}.</h1>
+          <p className="oh-satz" data-fiaon="gs-satz">{daten.satz}</p>
+        </div>
+        <div className="oh-kopf-rechts">
+          {ansichten.length > 1 && (
+            <div className="oh-rollen" data-fiaon="gs-rollen">
+              <span>{START_TEXT.ansichtFuer}</span>
+              <div className="on-segment" role="group" aria-label="Ansicht wählen">
+                {ansichten.map((a) => (
+                  <button key={a} type="button" aria-pressed={ansicht === a} onClick={() => zurAnsicht(a)}>{START_ANSICHT_NAME[a]}{a === vorgabe ? " · meine" : ""}</button>
+                ))}
+              </div>
+            </div>
+          )}
+          <AnsichtSchalter />
+        </div>
+      </header>
+
+      {nurLesen && <p className="oh-hinweis" role="status"><i className="on-punkt-farbe blau" aria-hidden="true" />{START_TEXT.ansichtNurLesen}</p>}
+      {daten.luecken.length > 0 && <p className="oh-hinweis" role="status"><i className="on-punkt-farbe warn" aria-hidden="true" />{START_TEXT.luecke} {daten.luecken.join(", ")}. <button type="button" className="on-text-knopf" onClick={() => void laden()}>{START_TEXT.nochmal}</button></p>}
+
+      <div className="oh-raster">
+        <section className="oh-naechst" data-w={naechstW} data-h={naechstH} style={{ ["--i" as any]: 0 }} aria-label="Als Nächstes">
+          {jetzt && erster ? (
+            <>
+              <span className="oh-naechst-auge">Als Nächstes · {erster.titel}</span>
+              <span className="oh-naechst-marke">{/^\d{1,2}:\d{2}$/.test(jetzt.marke ?? "") ? jetzt.marke : "Jetzt"}</span>
+              <b className="oh-naechst-titel">{jetzt.titel}</b>
+              <span className="oh-naechst-text">{jetzt.text}</span>
+              <div className="oh-naechst-knoepfe">
+                <button type="button" className="oh-weiss" onClick={() => oeffnen(erster.key)}>Öffnen</button>
+                {tel && <a href={tel} className="oh-glas-knopf" aria-label={`${jetzt.titel} anrufen`}>{START_TEXT.anrufen}</a>}
+              </div>
+            </>
+          ) : (
+            <>
+              <span className="oh-naechst-auge">Als Nächstes</span>
+              <b className="oh-naechst-titel gross">Alles erledigt. Stark.</b>
+              <span className="oh-naechst-text">Heute wartet nichts mehr auf dich. Neue Arbeit erscheint hier von selbst.</span>
+            </>
+          )}
+        </section>
+        {kacheln.map((k, i) => (
+          <button key={k.b.key} type="button" className={`oh-kachel ton-${k.b.ton}`} data-block={k.b.key} data-w={k.w} data-h={k.h} style={{ ["--i" as any]: i + 1 }}
+                  onClick={() => oeffnen(k.b.key)} aria-label={`${k.b.titel}: ${k.b.anzahl} – öffnen`}>
+            <span className="oh-kachel-kopf"><span className="oh-kachel-titel">{k.b.titel}</span><span className="oh-kachel-zahl"><Zahl n={k.b.anzahl} /></span></span>
+            <span className="oh-kachel-zeilen">
+              {k.b.zeilen.slice(0, k.zeilen).map((z) => (
+                <span key={z.id} className="oh-kachel-zeile">
+                  <i className={`on-punkt-farbe ${FARBE[z.markeTon]}`} aria-hidden="true" />
+                  <span><b>{z.titel}</b><small>{z.text}</small></span>
+                  {z.marke && <em className="oh-kachel-marke">{z.marke}</em>}
+                </span>
+              ))}
+            </span>
+            <span className="oh-kachel-fuss">{k.b.ton === "info" ? "Ansehen" : "Öffnen"} ›</span>
+          </button>
+        ))}
+      </div>
+
+      {leere.length > 0 && (
+        <div className="oh-erledigt" aria-label="Erledigt">
+          {leere.map((b) => <span key={b.key} className="oh-erledigt-chip"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 12.5l4.2 4.2L19 7" /></svg>{b.leer}</span>)}
+        </div>
+      )}
+      <div className="oh-fuss">
+        <span>Stand {startUhr(daten.stand)} Uhr</span>
+        <button type="button" className="on-leise-knopf klein" disabled={laedtNeu} onClick={() => void laden()}>{laedtNeu ? "Lädt …" : START_TEXT.aktualisieren}</button>
+      </div>
+    </>
+  );
+}
+
+// ═══ B · DER ARBEITSPLATZ: Liste links, Akte rechts ════════════════════════════════════════════════════════
+function BlockAnsicht({ daten, block, nurLesen, gemeldet, gemeldetOben, oeffnen, zurAnsicht, offenRef, fertig }: {
+  daten: Antwort; block: StartBlock; nurLesen: boolean; gemeldet: { id: string; text: string } | null; gemeldetOben: string | null;
+  oeffnen: (key: string | null) => void; zurAnsicht: (a: StartAnsicht) => void; offenRef: React.MutableRefObject<boolean>;
+  fertig: (id: string, text: string) => Promise<void>;
+}) {
+  const [gewaehlt, setGewaehlt] = useState<string>(block.zeilen[0]?.id ?? "");
+  const [mobilAkte, setMobilAkte] = useState(false);
+  const [offen, setOffen] = useState<Offen>(null);
+  const akteRef = useRef<HTMLElement>(null);
+  const zeile = block.zeilen.find((z) => z.id === gewaehlt) ?? block.zeilen[0];
+  // Die gewählte Zeile ist weg (Ergebnis gespeichert): die nächste in derselben Liste übernimmt — der Fluss reißt nicht ab.
+  const vorige = useRef<StartZeile[]>(block.zeilen);
+  useEffect(() => {
+    if (!block.zeilen.some((z) => z.id === gewaehlt)) {
+      const alt = vorige.current.findIndex((z) => z.id === gewaehlt);
+      const naechste = block.zeilen[Math.max(0, Math.min(alt, block.zeilen.length - 1))];
+      if (naechste) setGewaehlt(naechste.id);
+    }
+    vorige.current = block.zeilen;
+  }, [block.zeilen]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { offenRef.current = offen === "aktion"; }, [offen, offenRef]);
+  // Für Gespräche liegt die Mappe offen — das Lesen vor dem Gespräch ist die Arbeit.
+  useEffect(() => { setOffen(zeile?.mappe && !zeile.aktion ? "mappe" : null); }, [zeile?.id]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  const waehlen = (id: string) => {
+    setGewaehlt(id);
+    if (istHandy()) { setMobilAkte(true); window.scrollTo({ top: 0 }); }
+  };
+  const tasten = (e: React.KeyboardEvent) => {
+    if (e.key !== "ArrowDown" && e.key !== "ArrowUp") return;
+    e.preventDefault();
+    const i = block.zeilen.findIndex((z) => z.id === zeile?.id);
+    const n = block.zeilen[Math.max(0, Math.min(block.zeilen.length - 1, i + (e.key === "ArrowDown" ? 1 : -1)))];
+    if (n) { setGewaehlt(n.id); document.getElementById(`ow-z-${n.id}`)?.focus(); }
+  };
+  const nachSpeichern = async (id: string, text: string) => {
+    setOffen(null);
+    await fertig(id, text);
+    // Die Bestätigung steht oben in der Akte — dorthin scrollen, damit man sie sieht (am Handy und bei langer Akte).
+    akteRef.current?.scrollIntoView({ block: "start", behavior: ohneBewegung() ? "auto" : "smooth" });
+  };
+  const andere = daten.bloecke.filter((b) => b.zeilen.length > 0);
+
+  return (
+    <div className={`ow${mobilAkte ? " akte-offen" : ""}`}>
+      <div className="ow-kopf">
+        <button type="button" className="ow-zurueck" onClick={() => (mobilAkte ? setMobilAkte(false) : oeffnen(null))}>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6" /></svg>
+          {mobilAkte ? block.titel : "Heute"}
+        </button>
+        <div className="ow-reiter" role="tablist" aria-label="Blöcke">
+          {andere.map((b) => (
+            <button key={b.key} type="button" role="tab" aria-selected={b.key === block.key} className={b.key === block.key ? "an" : ""} onClick={() => oeffnen(b.key)}>
+              {b.titel}<em>{b.anzahl}</em>
+            </button>
+          ))}
+        </div>
+      </div>
+      {gemeldetOben && <p className="ow-gut" role="status" data-fiaon="gs-gemeldet"><Haken />{gemeldetOben}</p>}
+
+      <div className={`ow-flaeche${mobilAkte ? " akte-offen" : ""}`}>
+        <section className="ow-liste" aria-label={block.titel} onKeyDown={tasten}>
+          <header className="ow-liste-kopf">
+            <div><h2>{block.titel}</h2><p>{block.hinweis}</p></div>
+            <span className="ow-zahl">{block.anzahl}</span>
+          </header>
+          <div className="ow-zeilen" role="listbox" aria-label={`${block.titel} – Einträge`}>
+            {block.zeilen.map((z, i) => (
+              <button key={z.id} id={`ow-z-${z.id}`} type="button" role="option" aria-selected={z.id === zeile?.id} className={`ow-zeile${z.id === zeile?.id ? " an" : ""}`}
+                      style={{ ["--i" as any]: i }} onClick={() => waehlen(z.id)}>
+                <i className={`on-punkt-farbe ${FARBE[z.markeTon]}`} aria-hidden="true" />
+                <span className="ow-zeile-text"><b>{z.titel}</b><small>{z.text}</small></span>
+                {z.marke && <span className="ow-zeile-marke">{z.marke}</span>}
+              </button>
+            ))}
+          </div>
+          {block.mehr && <Ziel ziel={block.mehr.ziel} klasse="on-text-knopf ow-mehr" zurAnsicht={zurAnsicht}>{block.mehr.text} ›</Ziel>}
+        </section>
+
+        <section className="ow-akte" ref={akteRef} aria-live="polite" aria-label="Akte">
+          {zeile && <Akte key={zeile.id} z={zeile} block={block} nurLesen={nurLesen} heute={daten.heute} offen={offen} setOffen={setOffen}
+                          gemeldet={gemeldet?.id === zeile.id ? gemeldet.text : null} zurAnsicht={zurAnsicht} fertig={(t) => nachSpeichern(zeile.id, t)} />}
+        </section>
+      </div>
+    </div>
+  );
+}
+
+function Haken() {
+  return <svg className="ow-haken" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 12.5l4.2 4.2L19 7" /></svg>;
 }
 
 /**
@@ -266,43 +430,45 @@ function Ziel({ ziel, klasse, neuesFenster, zurAnsicht, children }: { ziel: stri
   return <Link href={sicher} className={klasse}>{children}</Link>;
 }
 
-function Zeile({ z, offen, nurLesen, heute, gemeldet, aufzu, fertig, zurAnsicht }: {
-  z: StartZeile; offen: "mappe" | "aktion" | null; nurLesen: boolean; heute: string; gemeldet: string | null;
-  aufzu: (id: string, art: "mappe" | "aktion") => void; fertig: (id: string, text: string) => Promise<void>; zurAnsicht: (a: StartAnsicht) => void;
+function Akte({ z, block, nurLesen, heute, offen, setOffen, gemeldet, zurAnsicht, fertig }: {
+  z: StartZeile; block: StartBlock; nurLesen: boolean; heute: string; offen: Offen; setOffen: (o: Offen) => void; gemeldet: string | null;
+  zurAnsicht: (a: StartAnsicht) => void; fertig: (text: string) => Promise<void>;
 }) {
   const tel = startTelLink(z.telefon);
   const aktion = nurLesen ? null : z.aktion;
   return (
-    <li className="gs-zeile">
-      {z.marke != null && <span className={`gs-marke ton-${z.markeTon}`}>{z.marke}</span>}
-      <div className="gs-wer" style={z.marke == null ? { gridColumn: "1 / span 2" } : undefined}>
-        <b>{z.titel}</b>
-        <span>{z.text}</span>
-        {z.zusatz && <small>{z.zusatz}</small>}
-        {z.achtung && <small className="gs-achtung">{z.achtung}</small>}
-        {z.punkte.length > 0 && (
-          <ul className="gs-punkte">{z.punkte.map((p, i) => <li key={i} className={`ton-${p.ton}`}><i aria-hidden="true" />{p.text}</li>)}</ul>
-        )}
+    <div className="ow-akte-innen">
+      {gemeldet && <p className="ow-gut" role="status"><Haken />{gemeldet}</p>}
+      <span className="ow-auge">{block.titel}</span>
+      <h2 className="ow-titel">{z.titel}</h2>
+      <p className="ow-text">{z.text}</p>
+      <div className="ow-chips">
+        {z.marke != null && <span className="on-marke-chip"><i className={`on-punkt-farbe ${FARBE[z.markeTon]}`} aria-hidden="true" />{z.marke}</span>}
+        {z.zusatz && <span className="ow-chip-leise">{z.zusatz}</span>}
       </div>
-      <div className="gs-tun">
-        {tel && <a href={tel} className="pi-knopf still klein" aria-label={`${z.titel} anrufen`}>{START_TEXT.anrufen}</a>}
-        {z.mappe && <button type="button" className="pi-knopf still klein" aria-expanded={offen === "mappe"} onClick={() => aufzu(z.id, "mappe")}>{offen === "mappe" ? START_TEXT.mappeZu : START_TEXT.mappeAuf}</button>}
-        {z.zweit && <Ziel ziel={z.zweit.ziel} klasse="pi-knopf still klein" neuesFenster={z.zweit.neuesFenster} zurAnsicht={zurAnsicht}>{z.zweit.text}</Ziel>}
-        {aktion && <button type="button" className={`pi-knopf klein${offen === "aktion" || z.knopf ? " still" : ""}`} aria-expanded={offen === "aktion"} onClick={() => aufzu(z.id, "aktion")}>{offen === "aktion" ? START_TEXT.schliessen : START_TEXT.ergebnis}</button>}
-        {z.knopf && <Ziel ziel={z.knopf.ziel} klasse="pi-knopf klein" neuesFenster={z.knopf.neuesFenster} zurAnsicht={zurAnsicht}>{z.knopf.text}</Ziel>}
+      {z.achtung && <p className="ow-achtung"><i className="on-punkt-farbe warn" aria-hidden="true" />{z.achtung}</p>}
+      {z.punkte.length > 0 && (
+        <ul className="ow-punkte">{z.punkte.map((p, i) => <li key={i}><i className={`on-punkt-farbe ${FARBE[p.ton]}`} aria-hidden="true" />{p.text}</li>)}</ul>
+      )}
+      <div className="ow-knoepfe">
+        {z.knopf && <Ziel ziel={z.knopf.ziel} klasse="on-knopf" neuesFenster={z.knopf.neuesFenster} zurAnsicht={zurAnsicht}>{z.knopf.text}</Ziel>}
+        {aktion && <button type="button" className={z.knopf || offen === "aktion" ? "on-leise-knopf" : "on-knopf"} aria-expanded={offen === "aktion"} onClick={() => setOffen(offen === "aktion" ? null : "aktion")}>{offen === "aktion" ? START_TEXT.schliessen : START_TEXT.ergebnis}</button>}
+        {tel && <a href={tel} className="on-leise-knopf" aria-label={`${z.titel} anrufen`}>{START_TEXT.anrufen}</a>}
+        {z.mappe && <button type="button" className="on-leise-knopf" aria-expanded={offen === "mappe"} onClick={() => setOffen(offen === "mappe" ? null : "mappe")}>{offen === "mappe" ? START_TEXT.mappeZu : START_TEXT.mappeAuf}</button>}
+        {z.zweit && <Ziel ziel={z.zweit.ziel} klasse="on-leise-knopf" neuesFenster={z.zweit.neuesFenster} zurAnsicht={zurAnsicht}>{z.zweit.text}</Ziel>}
       </div>
-      {gemeldet && <p className="gs-gut gs-auf" role="status">{gemeldet}</p>}
+      <p className="ow-tipp"><i className="on-punkt-farbe blau" aria-hidden="true" />{block.hinweis}</p>
+      {offen === "aktion" && aktion?.art === "termin_ergebnis" && <TerminErgebnis terminId={aktion.terminId} name={z.titel} zu={() => setOffen(null)} fertig={fertig} />}
+      {offen === "aktion" && aktion?.art === "angebot_kontakt" && <AngebotKontakt angebotId={aktion.angebotId} mitKarte={aktion.mitKarte} heute={heute} zu={() => setOffen(null)} fertig={fertig} />}
       {offen === "mappe" && z.mappe && <Mappe m={z.mappe} />}
-      {offen === "aktion" && aktion?.art === "termin_ergebnis" && <TerminErgebnis terminId={aktion.terminId} name={z.titel} zu={() => aufzu(z.id, "aktion")} fertig={(t) => fertig(z.id, t)} />}
-      {offen === "aktion" && aktion?.art === "angebot_kontakt" && <AngebotKontakt angebotId={aktion.angebotId} mitKarte={aktion.mitKarte} heute={heute} zu={() => aufzu(z.id, "aktion")} fertig={(t) => fertig(z.id, t)} />}
-    </li>
+    </div>
   );
 }
 
 /** Die Lead-Mappe: was vor dem Gespräch zu lesen ist. Nur was da ist, steht da. */
 function Mappe({ m }: { m: StartMappe }) {
   return (
-    <div className="gs-auf gs-mappe">
+    <div className="ow-mappe">
       {m.hinweis && <section className="breit"><h3>Bitte beachten</h3><p>{m.hinweis}</p></section>}
       {m.erzaehlt && (
         <section className="breit">
@@ -337,6 +503,13 @@ function Mappe({ m }: { m: StartMappe }) {
   );
 }
 
+/** Fehler im Formular: an die Stelle scrollen und das Feld in den Fokus nehmen — nie eine Meldung, die man nicht sieht. */
+function zeigeFehler(el: HTMLElement | null) {
+  if (!el) return;
+  el.scrollIntoView({ block: "center", behavior: ohneBewegung() ? "auto" : "smooth" });
+  window.setTimeout(() => { const f = el.querySelector<HTMLElement>("[aria-invalid='true']") ?? el; f.focus?.({ preventScroll: true }); }, 250);
+}
+
 /** Das Ergebnis eines Gesprächs — derselbe Weg wie der Kalender (POST /agent/termine/:id/ergebnis). */
 function TerminErgebnis({ terminId, name, zu, fertig }: { terminId: number; name: string; zu: () => void; fertig: (text: string) => Promise<void> }) {
   const [wahl, setWahl] = useState<"erledigt" | "verpasst" | null>(null);
@@ -344,37 +517,40 @@ function TerminErgebnis({ terminId, name, zu, fertig }: { terminId: number; name
   const [ohneMail, setOhneMail] = useState(false);
   const [sendet, setSendet] = useState(false);
   const [fehler, setFehler] = useState("");
+  const form = useRef<HTMLDivElement>(null);
+  useEffect(() => { form.current?.scrollIntoView({ block: "nearest", behavior: ohneBewegung() ? "auto" : "smooth" }); }, []);
   const speichern = async () => {
-    if (!wahl) { setFehler("Bitte zuerst wählen, wie es war."); return; }
+    if (!wahl) { setFehler("Bitte zuerst wählen, wie es war."); zeigeFehler(form.current); return; }
     setSendet(true); setFehler("");
     try {
       const r = await api(`/agent/termine/${terminId}/ergebnis`, { method: "POST", body: JSON.stringify({ ergebnis: wahl, notiz: notiz.trim() || undefined, ...(wahl === "verpasst" && ohneMail ? { ohneMail: true } : {}) }) });
       if (r.ok) { window.dispatchEvent(new Event("fiaon-ergebnis")); await fertig(String(r.json?.hinweis || "Gespeichert.")); return; }
-      setFehler(String(r.json?.error || "Das ließ sich nicht speichern."));
-    } catch { setFehler("Keine Verbindung zum Server — bitte noch einmal."); }
+      setFehler(String(r.json?.error || "Das ließ sich nicht speichern.")); zeigeFehler(form.current);
+    } catch { setFehler("Keine Verbindung zum Server — bitte noch einmal."); zeigeFehler(form.current); }
     setSendet(false);
   };
   return (
-    <div className="gs-auf gs-form">
-      <div className="gs-wahl" role="group" aria-label={`Ergebnis des Gesprächs mit ${name}`}>
-        <button type="button" className="gl-chip" aria-pressed={wahl === "erledigt"} onClick={() => { setWahl("erledigt"); setFehler(""); }}>{START_TEXT.stattgefunden}</button>
-        <button type="button" className="gl-chip" aria-pressed={wahl === "verpasst"} onClick={() => { setWahl("verpasst"); setFehler(""); }}>{START_TEXT.nichtErreicht}</button>
+    <div className="ow-form" ref={form}>
+      <h3>Wie war das Gespräch?</h3>
+      <div className="on-wahl" role="group" aria-label={`Ergebnis des Gesprächs mit ${name}`}>
+        <button type="button" aria-pressed={wahl === "erledigt"} onClick={() => { setWahl("erledigt"); setFehler(""); }}>{START_TEXT.stattgefunden}</button>
+        <button type="button" aria-pressed={wahl === "verpasst"} onClick={() => { setWahl("verpasst"); setFehler(""); }}>{START_TEXT.nichtErreicht}</button>
       </div>
       {wahl === "verpasst" && (
         <>
-          <p className="gs-hinweis">Der Lead bekommt von selbst eine Mail mit einem Link für eine neue Zeit – und steht wieder oben im Raum Firmen.</p>
-          <label className="gs-haken"><input type="checkbox" checked={ohneMail} onChange={(e) => setOhneMail(e.target.checked)} />{START_TEXT.ohneMail}</label>
+          <p className="ow-form-hinweis">Der Lead bekommt von selbst eine Mail mit einem Link für eine neue Zeit – und steht wieder oben im Raum Firmen.</p>
+          <label className="on-haken"><input type="checkbox" checked={ohneMail} onChange={(e) => setOhneMail(e.target.checked)} />{START_TEXT.ohneMail}</label>
         </>
       )}
-      {wahl === "erledigt" && <p className="gs-hinweis">Danach in der Karte festhalten, wie es weitergeht – und Justin für das Angebot Bescheid sagen.</p>}
-      <label>
-        <span className="gl-nur-leser">Notiz</span>
-        <textarea value={notiz} maxLength={2000} onChange={(e) => setNotiz(e.target.value)} placeholder={START_TEXT.notiz} />
+      {wahl === "erledigt" && <p className="ow-form-hinweis">Danach in der Karte festhalten, wie es weitergeht – und Justin für das Angebot Bescheid sagen.</p>}
+      <label className="on-feld">
+        <span>Notiz (freiwillig)</span>
+        <textarea className="on-eingabe" value={notiz} maxLength={2000} onChange={(e) => setNotiz(e.target.value)} placeholder={START_TEXT.notiz} />
       </label>
-      {fehler && <p className="gs-fehler" role="alert">{fehler}</p>}
-      <div className="gs-reihe">
-        <button type="button" className="pi-knopf klein" disabled={sendet || !wahl} onClick={() => void speichern()}>{sendet ? START_TEXT.speichert : START_TEXT.speichern}</button>
-        <button type="button" className="pi-knopf still klein" disabled={sendet} onClick={zu}>{START_TEXT.abbrechen}</button>
+      {fehler && <p className="oh-fehler" role="alert">{fehler}</p>}
+      <div className="ow-form-reihe">
+        <button type="button" className="on-knopf" disabled={sendet || !wahl} onClick={() => void speichern()}>{sendet ? START_TEXT.speichert : START_TEXT.speichern}</button>
+        <button type="button" className="on-leise-knopf" disabled={sendet} onClick={zu}>{START_TEXT.abbrechen}</button>
       </div>
     </div>
   );
@@ -388,53 +564,56 @@ function AngebotKontakt({ angebotId, mitKarte, heute, zu, fertig }: { angebotId:
   const [zeit, setZeit] = useState("");
   const [sendet, setSendet] = useState(false);
   const [fehler, setFehler] = useState<{ text: string; feld: string | null } | null>(null);
+  const form = useRef<HTMLDivElement>(null);
   const tage = useMemo(() => rueckrufTage(heute, 12), [heute]);
+  useEffect(() => { form.current?.scrollIntoView({ block: "nearest", behavior: ohneBewegung() ? "auto" : "smooth" }); }, []);
   const speichern = async () => {
-    if (!ergebnis) { setFehler({ text: "Bitte zuerst ein Ergebnis wählen.", feld: null }); return; }
+    if (!ergebnis) { setFehler({ text: "Bitte zuerst ein Ergebnis wählen.", feld: null }); zeigeFehler(form.current); return; }
     setSendet(true); setFehler(null);
     try {
       const r = await api(`/agent/global/angebote/${angebotId}/kontakt`, { method: "POST", body: JSON.stringify({ ergebnis, notiz, ...(ergebnis === "rueckruf" ? { tag, zeit } : {}) }) });
       if (r.ok) { await fertig(String(r.json?.meldung || "Gespeichert.")); return; }
-      setFehler({ text: String(r.json?.error || "Das ließ sich nicht speichern."), feld: typeof r.json?.feld === "string" ? r.json.feld : null });
-    } catch { setFehler({ text: "Keine Verbindung zum Server — bitte noch einmal.", feld: null }); }
+      setFehler({ text: String(r.json?.error || "Das ließ sich nicht speichern."), feld: typeof r.json?.feld === "string" ? r.json.feld : null }); zeigeFehler(form.current);
+    } catch { setFehler({ text: "Keine Verbindung zum Server — bitte noch einmal.", feld: null }); zeigeFehler(form.current); }
     setSendet(false);
   };
   return (
-    <div className="gs-auf gs-form">
-      <div className="gs-wahl" role="group" aria-label="Ergebnis">
+    <div className="ow-form" ref={form}>
+      <h3>Was kam beim Anruf heraus?</h3>
+      <div className="on-wahl" role="group" aria-label="Ergebnis">
         {KONTAKT_ERGEBNISSE.map((e) => (
-          <button key={e} type="button" className="gl-chip" aria-pressed={ergebnis === e} onClick={() => { setErgebnis(e); setFehler(null); }}>{KONTAKT_TEXT[e]}</button>
+          <button key={e} type="button" aria-pressed={ergebnis === e} onClick={() => { setErgebnis(e); setFehler(null); }}>{KONTAKT_TEXT[e]}</button>
         ))}
       </div>
       {ergebnis === "rueckruf" && (
-        <div className="gs-reihe">
-          <label>
-            <span className="gl-nur-leser">Tag für den Rückruf</span>
-            <select value={tag} onChange={(e) => setTag(e.target.value)} aria-invalid={fehler?.feld === "rueckruf"}>
+        <div className="ow-form-reihe">
+          <label className="on-feld" style={{ flex: 1 }}>
+            <span>Tag für den Rückruf</span>
+            <select className="on-eingabe" value={tag} onChange={(e) => setTag(e.target.value)} aria-invalid={fehler?.feld === "rueckruf"}>
               <option value="">Tag wählen …</option>
               {tage.map((t) => <option key={t} value={t}>{tagKurz(t)}</option>)}
             </select>
           </label>
-          <label>
-            <span className="gl-nur-leser">Uhrzeit für den Rückruf</span>
-            <select value={zeit} onChange={(e) => setZeit(e.target.value)}>
+          <label className="on-feld" style={{ flex: 1 }}>
+            <span>Uhrzeit (freiwillig)</span>
+            <select className="on-eingabe" value={zeit} onChange={(e) => setZeit(e.target.value)}>
               <option value="">ohne Uhrzeit</option>
               {RUECKRUF_ZEITEN.map((t) => <option key={t} value={t}>{t} Uhr</option>)}
             </select>
           </label>
         </div>
       )}
-      <label>
-        <span className="gl-nur-leser">Notiz</span>
-        <textarea value={notiz} maxLength={1000} onChange={(e) => setNotiz(e.target.value)} aria-invalid={fehler?.feld === "notiz"}
-                  placeholder={ergebnis === "sonstiges" ? "Was war? (Pflicht)" : "Kurze Notiz – was wurde gesagt?"} />
+      <label className="on-feld">
+        <span>Notiz{ergebnis === "sonstiges" ? " (Pflicht)" : " (freiwillig)"}</span>
+        <textarea className="on-eingabe" value={notiz} maxLength={1000} onChange={(e) => setNotiz(e.target.value)} aria-invalid={fehler?.feld === "notiz"}
+                  placeholder={ergebnis === "sonstiges" ? "Was war?" : "Kurze Notiz – was wurde gesagt?"} />
       </label>
-      {mitKarte && (ergebnis === "erreicht" || ergebnis === "rueckruf") && <p className="gs-hinweis">Geht auch an die Karte im Raum Firmen. Ist sie ein Business-Lead, braucht es zwei, drei Sätze (mindestens 40 Zeichen).</p>}
-      {!mitKarte && ergebnis === "rueckruf" && <p className="gs-hinweis">Die Erinnerung kommt als Aufgabe – am Tag des Rückrufs.</p>}
-      {fehler && <p className="gs-fehler" role="alert">{fehler.text}</p>}
-      <div className="gs-reihe">
-        <button type="button" className="pi-knopf klein" disabled={sendet || !ergebnis} onClick={() => void speichern()}>{sendet ? START_TEXT.speichert : START_TEXT.speichern}</button>
-        <button type="button" className="pi-knopf still klein" disabled={sendet} onClick={zu}>{START_TEXT.abbrechen}</button>
+      {mitKarte && (ergebnis === "erreicht" || ergebnis === "rueckruf") && <p className="ow-form-hinweis">Geht auch an die Karte im Raum Firmen. Ist sie ein Business-Lead, braucht es zwei, drei Sätze (mindestens 40 Zeichen).</p>}
+      {!mitKarte && ergebnis === "rueckruf" && <p className="ow-form-hinweis">Die Erinnerung kommt als Aufgabe – am Tag des Rückrufs.</p>}
+      {fehler && <p className="oh-fehler" role="alert">{fehler.text}</p>}
+      <div className="ow-form-reihe">
+        <button type="button" className="on-knopf" disabled={sendet || !ergebnis} onClick={() => void speichern()}>{sendet ? START_TEXT.speichert : START_TEXT.speichern}</button>
+        <button type="button" className="on-leise-knopf" disabled={sendet} onClick={zu}>{START_TEXT.abbrechen}</button>
       </div>
     </div>
   );

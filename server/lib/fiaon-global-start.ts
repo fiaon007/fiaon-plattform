@@ -412,6 +412,11 @@ function leadZeile(k: LeadKarte, ichId: number): StartZeile {
     telefon: k.telefon,
     knopf: { text: "Karte öffnen", ziel: karteZiel(k.firmaId) },
     zweit: k.urteil.block === "wartet" && k.lage.nachricht?.kanal === "whatsapp" ? { text: "WhatsApp", ziel: "/agent/whatsapp" } : null,
+    // E-567: In der Akte (neue Ansicht) steht vor dem Anruf, was der Lead im Formular gewählt hat — dieselben Daten wie „zusatz“.
+    mappe: k.antworten.length || k.wunschzeit ? {
+      temperatur: k.temperatur, antworten: k.antworten.map((a) => ({ frage: a.frage, antwort: a.antwort })), wunschzeit: k.wunschzeit,
+      erzaehlt: null, einschaetzung: null, eingetragenVon: null, nachricht: null, check: null, firma: null, kurzbild: null, punkte: [], auffaellig: [], hinweis: null,
+    } : null,
   };
 }
 

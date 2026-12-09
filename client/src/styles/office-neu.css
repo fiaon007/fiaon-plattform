@@ -213,6 +213,7 @@ textarea.on-eingabe{min-height:92px;resize:vertical}
 
 /* ── TELEFON ── */
 @media (max-width:899px){
+  .on-segment button,.on-wahl button{min-height:44px}
   .on{grid-template-columns:minmax(0,1fr);gap:0;padding:0 0 calc(32px + env(safe-area-inset-bottom))}
   .on-leiste{display:none}
   .on-kopf{display:flex;align-items:center;gap:10px;padding:14px 14px 6px}

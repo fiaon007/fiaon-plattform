@@ -162,7 +162,7 @@
   .oh-satz{font-size:15.5px;margin-top:8px}
   .oh-kopf-rechts{width:100%;align-items:stretch}
   .oh-rollen{flex-direction:column;align-items:stretch;gap:6px}
-  .oh-kopf-rechts .on-segment button{min-height:40px;font-size:13px}
+  .oh-kopf-rechts .on-segment button{min-height:44px;font-size:13px}
   /* Am Handy steht der Schalter im Menü — direkt über den Kacheln wäre er zu leicht aus Versehen getroffen. */
   .oh-kopf-rechts>[data-fiaon="gs-schalter"]{display:none}
   .oh-raster{grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:auto;gap:10px}

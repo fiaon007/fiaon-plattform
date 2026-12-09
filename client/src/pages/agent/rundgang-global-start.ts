@@ -13,7 +13,7 @@ import type { RundgangSchritt } from "@/components/agent/Rundgang";
 import type { StartAnsicht } from "@shared/fiaon-global-start";
 
 const SCHALTER: RundgangSchritt = {
-  ziel: '[data-fiaon="gs-schalter"]',
+  ziel: '[data-fiaon="gs-schalter"], .on-kopf button[aria-label="Menü öffnen"]',
   titel: "Die alte Ansicht ist nicht weg.",
   text: "Mit diesem Schalter wechselst du zur bisherigen Startseite und wieder zurück. Die Räume aus dem "
     + "Privatkunden-Geschäft – Pipeline, Bestand, Collections und die anderen – liegen in der neuen Ansicht eingeklappt "
@@ -82,7 +82,7 @@ const GESPRAECHE: RundgangSchritt[] = [
       + "deine Aufgaben. Tippe eine Kachel an – links die Liste, rechts die Akte mit Mappe und Ergebnis-Knopf.",
   },
   {
-    ziel: '[data-block="heute"]',
+    ziel: '[data-block="heute"], [data-block="morgen"]',
     titel: "Deine Gespräche – mit Mappe.",
     text: "Heute und morgen, nach Uhrzeit. „Mappe lesen“ zeigt, was der Lead im Formular gewählt hat, was er am Telefon "
       + "erzählt hat und was wir über die Firma wissen. „Karte öffnen“ führt zur Karte im Raum Firmen mit allen Anrufen.",

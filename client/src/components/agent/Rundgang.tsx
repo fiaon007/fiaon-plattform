@@ -53,6 +53,14 @@ export interface RundgangSchritt {
 
 interface Rahmen { top: number; left: number; width: number; height: number }
 
+/** E-567: Ein Ziel darf eine Wähler-Liste sein („a, b“) — genommen wird das erste SICHTBARE Element. So zeigt derselbe
+ *  Schritt am Rechner auf die Leiste und am Handy auf den Menü-Knopf (dort ist die Leiste eingeklappt). */
+function findeZiel(waehler: string): HTMLElement | null {
+  let liste: HTMLElement[] = [];
+  try { liste = Array.from(document.querySelectorAll(waehler)) as HTMLElement[]; } catch { return null; }
+  return liste.find((el) => { const r = el.getBoundingClientRect(); return r.width > 4 || r.height > 4; }) ?? liste[0] ?? null;
+}
+
 const LUFT = 8;        // Abstand zwischen Scheinwerfer und Element
 const KARTE_BREIT = 380;
 
@@ -158,7 +166,7 @@ export function Rundgang({ raum, titel, schritte, knopf = "fest", startRef }: {
   const messen = useCallback(() => {
     const s = schritte[i];
     if (!s?.ziel) { setRahmen(null); return; }
-    const el = document.querySelector(s.ziel) as HTMLElement | null;
+    const el = findeZiel(s.ziel);
     if (!el) { setRahmen(null); return; }   // Element fehlt (leerer Raum) → nur Text
     const r = el.getBoundingClientRect();
     if (r.width === 0 && r.height === 0) { setRahmen(null); return; }
@@ -184,7 +192,7 @@ export function Rundgang({ raum, titel, schritte, knopf = "fest", startRef }: {
     const HOECHSTENS = 27;          // 27 × 150 ms ≈ 4 s
     const pruefen = () => {
       if (abgebrochen) return;
-      const el = document.querySelector(s.ziel!) as HTMLElement | null;
+      const el = findeZiel(s.ziel!);
       const r = el?.getBoundingClientRect();
       const da = !!r && (r.width > 4 || r.height > 4);
       if (da && !gerollt) {

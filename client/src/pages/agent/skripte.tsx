@@ -2,6 +2,8 @@ import { useState, useEffect, useMemo } from "react";
 import { FileText, ChevronDown, Search } from "lucide-react";
 import { AgentShell, Card, api, inputCls, fmtD, ACCENT } from "./shared";
 import { Reveal } from "./motion";
+import { Rundgang } from "@/components/agent/Rundgang";
+import { RUNDGAENGE } from "./rundgaenge";
 
 // ============================================================================
 // /agent/skripte (I2) — durchsuchbare, nach Kategorie gruppierte Leitfäden.
@@ -79,7 +81,7 @@ function SkripteContent() {
         </p>
       )}
 
-      <div className="mt-5 space-y-6">
+      <div className="sk-liste mt-5 space-y-6">
         {grouped.map(([category, items]) => (
           <div key={category}>
             <h2 className="text-[11px] font-semibold uppercase tracking-wide text-slate-400 mb-2">{category}</h2>
@@ -128,6 +130,8 @@ function SkripteContent() {
           </div>
         ))}
       </div>
+      {/* E-472 (09.12.2026): Rundgang je Raum (E-063) — auch für die Skripte, mit den neuen Leitfäden. */}
+      <Rundgang raum="skripte" titel={RUNDGAENGE.skripte.titel} schritte={RUNDGAENGE.skripte.schritte} />
     </div>
   );
 }

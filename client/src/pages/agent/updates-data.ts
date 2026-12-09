@@ -84,6 +84,28 @@ export interface AgentUpdate {
 // Neueste zuerst.
 export const AGENT_UPDATES: AgentUpdate[] = [
   {
+    // E-472 (09.12.2026): zwei neue Leitfäden lösen die Leitfäden vom Juli 2026 ab (abgeschaltet, nicht gelöscht).
+    // „Wichtig“: neue Arbeitsweise am Telefon — einmaliger Hinweis beim nächsten Login.
+    id: "2026-12-09-neue-leitfaeden",
+    date: "2026-12-09",
+    category: "Neu",
+    title: "Neue Leitfäden: Verkaufsgespräch und Startgespräch",
+    summary:
+      "Unter „Skripte“ liegen zwei neue Leitfäden. Sie ersetzen „Telefonleitfaden (optional!)“ und „FIAON Onboarding“ — "
+      + "die beiden alten sind nicht mehr freigegeben.",
+    changes: [
+      "„Verkaufsgespräch — vom Wunsch zur ersten Rate“: für Lead (C), fertigen Antrag (B) und gemeldete Zahlung (A) — sechs Schritte mit Wortlaut, Paketen, Wunschlimits und Einwänden.",
+      "„Startgespräch — der erste Termin nach der ersten Rate“: folgt der Agenda in deinem Cockpit, Schritt für Schritt mit Wortlaut.",
+      "Jedes Gespräch beginnt gleich: Name bestätigen, dann der Aufnahme-Satz über deinem Anrufknopf.",
+      "Land zuerst: Konto und Karte über unsere Partnerbank gibt es nur für Kunden in Deutschland. Für Österreich und die Schweiz stehen eigene Sätze in beiden Leitfäden.",
+    ],
+    howto: [
+      "Mehr → Skripte → Leitfaden aufklappen → PDF öffnen. Der Rundgang auf der Seite zeigt dir, welcher Leitfaden wann passt.",
+    ],
+    link: { href: "/agent/skripte", label: "Zu den Skripten" },
+    important: true,
+  },
+  {
     // E-554 (08.12.2026): Ergebnis an offenen Angeboten — für die zuständige Person für FIAON Global und die Leitung (nur sie öffnen
     // die Liste, Nachbesserung 2 Fund 9). Nicht „wichtig“ (kein Hinweis bei jedem Login). Die Karten-Regel steht wie im Rundgang.
     // Der Raum „Back Office“ wird erst angekündigt, wenn der Plattform-Lauf die Einstellung global_backoffice_agent_ids setzt

@@ -3797,6 +3797,18 @@ router.post("/agent/partner-suggestions", requireAgent, async (req: AgentRequest
 
 // ═══════════════ AGENT: Skripte (I2) ═══════════════
 
+// E-472 (09.12.2026): die neuen Leitfäden „Verkaufsgespräch“ und „Startgespräch“ einspielen, die alten vom Juli abschalten
+// (nicht löschen) — Einmal-Lauf in server/lib/fiaon-leitfaeden.ts. Alle 6 Stunden anklopfen: Nach dem ersten Lauf ist nichts
+// mehr zu tun (Merker); fehlt der Schlüssel noch, holt ein späterer Takt das Anlegen nach. Fehler landen in der Lauf-Historie.
+import("../lib/fiaon-crons").then(({ tageslauf }) => {
+  tageslauf("leitfaeden_e472", async () => {
+    await ensureAgentTables();
+    const e = await (await import("../lib/fiaon-leitfaeden")).leitfaedenEinspielen();
+    if (e.fehler.length) throw new Error(`Leitfäden: ${e.fehler.join(" | ")}`);
+    return e.abgeschaltet.length + e.angelegt.length > 0;
+  }, 6 * 60 * 60_000, { beimStartNach: 90_000, nurMitErgebnis: true });
+});
+
 router.get("/agent/scripts", requireAgent, async (_req: AgentRequest, res) => {
   try {
     await ensureAgentTables();

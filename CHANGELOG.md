@@ -5,6 +5,22 @@ Jede Änderung am System bekommt hier einen Eintrag im selben Commit:
 
 ---
 
+## 09.12.2026 — E-472: Neue Leitfäden fürs Team, alte abgeschaltet, Rundgang auf der Skripte-Seite
+
+- **Warum:** Unter „Skripte“ lagen noch zwei Leitfäden vom Juli 2026 („FIAON Onboarding“, „Telefonleitfaden (optional!)“) — vor
+  Jahresvertrag, neuem Antrag, Bonitätsauswertung und Justins Verkaufslinie (den Wunsch und das Wunschlimit verkaufen, E-373/E-468).
+  Die Skripte-Seite hatte keinen Rundgang.
+- **Was jetzt gilt:** Zwei neue Leitfäden als PDF (Fassung 3.1) — „Verkaufsgespräch“ (Lead, fertiger Antrag, gemeldete Zahlung) und
+  „Startgespräch“ (entlang der Cockpit-Agenda). Jeder gesprochene Satz ist mit den Telefonregeln der Prüf-KI und der Wortwand geprüft;
+  Konto und Karte über die Partnerbank nur für Kunden in Deutschland (E-488), eigene Sätze für Österreich und die Schweiz. Die beiden
+  alten Leitfäden sind abgeschaltet, nicht gelöscht. Die Skripte-Seite hat einen Rundgang; das Team bekommt einen Eintrag unter Updates.
+- **Wie:** Einmal-Lauf `leitfaeden_e472` (server/lib/fiaon-leitfaeden.ts, Takt in server/routes/fiaon-agent.ts): schaltet je alten
+  Leitfaden genau einmal ab (Merker in fiaon_settings — schaltet die Leitung ihn später bewusst wieder an, bleibt er an) und legt die neuen
+  PDFs genau einmal an. Die PDFs liegen nur verschlüsselt im Repo (server/assets/leitfaeden/, AES-256-GCM), den Schlüssel kennt nur die
+  Render-Umgebung (LEITFADEN_SCHLUESSEL).
+- **Wo:** Office › Mehr › Skripte (/agent/skripte); client/src/pages/agent/skripte.tsx, client/src/pages/agent/rundgaenge.ts
+  (RUNDGANG_SKRIPTE), client/src/pages/agent/updates-data.ts. Prüfstand: scripts/pruef-leitfaeden.ts.
+
 ## 08.12.2026 — E-554: Back Office für FIAON Global und Ergebnis an offenen Angeboten
 
 - **Anlass:** Team-Treffen 08.12.2026. Das Back Office übernimmt die Bestellungen beim US-Gründungspartner (Gründung, Post,

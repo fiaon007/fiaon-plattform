@@ -1145,6 +1145,34 @@ export const RUNDGANG_MORE: RundgangSchritt[] = [
   },
 ];
 
+// E-472 (09.12.2026): Die Skripte-Seite bekommt ihren Rundgang — mit den neuen Leitfäden „Verkaufsgespräch“ und
+// „Startgespräch“, die die Leitfäden vom Juli 2026 ablösen.
+export const RUNDGANG_SKRIPTE: RundgangSchritt[] = [
+  {
+    titel: "Deine Leitfäden fürs Telefon.",
+    text: "Hier liegen deine Leitfäden: „Verkauf“ für Lead, fertigen Antrag oder gemeldete Zahlung, „Onboarding“ für das "
+      + "Startgespräch nach der ersten Rate. Aufklappen, dann öffnet ein Klick das PDF.",
+    tipp: "Vor dem ersten Anruf einmal ganz lesen. Danach brauchst du meist nur noch die Seite mit den Einwänden.",
+  },
+  {
+    ziel: ".sk-liste",
+    titel: "Jedes Gespräch beginnt gleich.",
+    text: "Name bestätigen, dann den Aufnahme-Satz über deinem Anrufknopf sagen und das Ja abwarten. "
+      + "Erst danach geht es um Antrag, Paket oder Betrag.",
+  },
+  {
+    titel: "Land zuerst.",
+    text: "Konto und Karte über unsere Partnerbank gibt es nur für Kunden in Deutschland. Wohnt der Kunde in Österreich "
+      + "oder der Schweiz, verkaufst du die Arbeit an seiner Bonität — die Sätze dafür stehen in beiden Leitfäden.",
+  },
+  {
+    titel: "Sätze, die halten.",
+    text: "Verkauft wird der Wunsch des Kunden — mit seinem Wunschlimit. Jeder Satz in den Leitfäden ist mit unseren Regeln "
+      + "geprüft und stimmt auch in vier Wochen noch.",
+    tipp: "Weißt du etwas nicht: „Das will ich Ihnen nicht falsch beantworten — ich kläre das und melde mich heute noch.“",
+  },
+];
+
 export const RUNDGANG_AVAILABILITY: RundgangSchritt[] = [
   {
     titel: "Wann Kunden dich buchen können.",
@@ -3847,6 +3875,7 @@ export const RUNDGAENGE: Record<string, { titel: string; schritte: RundgangSchri
   space:        { titel: "Team-Feed",    schritte: RUNDGANG_SPACE },
   academy:      { titel: "Academy",      schritte: RUNDGANG_ACADEMY },
   more:         { titel: "More",         schritte: RUNDGANG_MORE },
+  skripte:      { titel: "Skripte",      schritte: RUNDGANG_SKRIPTE },
   availability: { titel: "Availability", schritte: RUNDGANG_AVAILABILITY },
   mails:        { titel: "Unsere E-Mails", schritte: RUNDGANG_MAILS },
   assistent:    { titel: "Copilot",        schritte: RUNDGANG_ASSISTENT },

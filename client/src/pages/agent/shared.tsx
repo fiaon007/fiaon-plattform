@@ -16,6 +16,7 @@ import {
 } from "./updates-data";
 import { FiaonWortmarke, MARKE_NAVY } from "@/components/marke/FiaonWortmarke";
 import { standbildMerken } from "./OfficeStandbild";
+import { MOTIV_OFFICE } from "@shared/fiaon-startbuehne-office";
 
 // ============================================================================
 // Agent-Portal — gemeinsame Shell + Design-System (Paket E)
@@ -619,35 +620,22 @@ function AgentDrawer({
  * („ein weißes Fenster").
  */
 function Ladeflaeche({ haengt, was }: { haengt: boolean; was: string }) {
+  // E-567: dasselbe ruhige Bild wie die Startbühne des Office (shared/fiaon-startbuehne-office.ts) — Weiß, Wortmarke,
+  // feine Graphit-Linie; vorher grauer Grund mit blauem Ring. Bleibt es hängen: Karte im Stil des neuen Office.
   if (!haengt) {
-    return (
-      <div className="min-h-screen bg-slate-50 flex items-center justify-center">
-        <div className="agent-core opacity-70" style={{ width: 64, height: 64 }} aria-hidden="true">
-          <div className="agent-core__inner">
-            <span className="agent-core__ring" /><span className="agent-core__ring" /><span className="agent-core__ring" />
-            <span className="agent-core__ring" /><span className="agent-core__ring" /><span className="agent-core__glow" />
-          </div>
-        </div>
-      </div>
-    );
+    return <div className={MOTIV_OFFICE.klasse} role="status" aria-label={MOTIV_OFFICE.aria} dangerouslySetInnerHTML={{ __html: MOTIV_OFFICE.innen }} />;
   }
   return (
-    <div className="min-h-screen bg-slate-50 flex items-center justify-center p-4">
-      <div className="fi-karte p-5 w-full" style={{ maxWidth: 460 }} data-fiaon="shell-haengt">
-        <p className="text-[15px] font-bold">{was} lässt sich gerade nicht laden.</p>
-        <p className="text-[12.5px] mt-2 leading-relaxed" style={{ color: "var(--fi-text-still)" }}>
-          Der Server hat auf die Anfrage seit zwölf Sekunden nicht geantwortet.
-          Das ist keine leere Seite — es fehlt nur die Antwort. Meistens hilft
-          Neuladen; kommt es wieder, liegt es an der Verbindung oder am Server.
+    <div className={MOTIV_OFFICE.klasse} style={{ padding: 16 }}>
+      <div className="on-karte" style={{ maxWidth: 460, width: "100%", padding: "22px 22px 20px", background: "#fff", borderRadius: 18, boxShadow: "0 1px 2px rgba(0,0,0,.05), 0 12px 32px rgba(0,0,0,.08)" }} data-fiaon="shell-haengt" role="alert">
+        <p style={{ fontSize: 16, fontWeight: 500, color: "#1d1d1f", margin: 0 }}>{was} lässt sich gerade nicht laden.</p>
+        <p style={{ fontSize: 13.5, lineHeight: 1.55, color: "#6e6e73", margin: "8px 0 0" }}>
+          Der Server hat seit zwölf Sekunden nicht geantwortet. Das ist keine leere Seite – es fehlt nur die Antwort.
+          Meistens hilft Neuladen. Kommt es wieder, liegt es an der Verbindung oder am Server.
         </p>
-        <div className="flex flex-wrap gap-2 mt-4">
-          <button type="button" onClick={() => window.location.reload()}
-                  className="fi-primaerknopf px-3 py-2.5 text-[13px] font-bold text-white">
-            Neu laden
-          </button>
-          <a href="/agent" className="fi-zweitknopf px-3 py-2.5 text-[13px] font-semibold">
-            Zur Anmeldung
-          </a>
+        <div style={{ display: "flex", flexWrap: "wrap", gap: 8, marginTop: 16 }}>
+          <button type="button" onClick={() => window.location.reload()} className="on-knopf">Neu laden</button>
+          <a href="/agent" className="on-leise-knopf">Zur Anmeldung</a>
         </div>
       </div>
     </div>

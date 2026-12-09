@@ -20,14 +20,19 @@
  * nach 9 Sekunden geht sie von selbst (CSS), falls das Skript nie startet.
  */
 import { MOTIV_PRIVAT, MOTIV_BUSINESS, type BuehnenMotiv } from "./fiaon-startbuehne-motive";
+import { MOTIV_OFFICE } from "./fiaon-startbuehne-office";
 import { BUSINESS_EIGENE_PFADE, istBusinessPfad } from "./fiaon-business-grenze";
 
 /** Business-Adressen (FIAON Global) bekommen das Business-Motiv. */
 export const BUSINESS_BUEHNE = /^\/(en\/)?business(\/|$)/;
 
+/** E-567: Das Office (Mitarbeiter, /agent und /akte) bekommt sein eigenes, neutrales Motiv. */
+export const OFFICE_BUEHNE = /^\/(agent|akte)(\/|$)/;
+
 /** Welches Motiv gilt für diese Adresse? `suche` = location.search (für ?bereich=business). */
 export function buehnenMotiv(pfad: string, suche = ""): BuehnenMotiv {
   // 29.10.2026 (E-459): dieselbe Grenze wie Kopf und Fuß (shared/fiaon-business-grenze.ts) — auch die Vertrauensseite.
+  if (OFFICE_BUEHNE.test((pfad.replace(/\/+$/, "") || "/").toLowerCase())) return MOTIV_OFFICE;
   return istBusinessPfad(pfad) || /[?&]bereich=business(&|$)/.test(suche) ? MOTIV_BUSINESS : MOTIV_PRIVAT;
 }
 
@@ -40,14 +45,14 @@ export function buehneMindestensMs(motiv: BuehnenMotiv): number {
 function kopfSkript(): string {
   // Das Skript im Kopf kann nichts laden — die eigenen Business-Adressen stehen darum als Liste darin (aus derselben Quelle).
   const eigene = JSON.stringify(Array.from(BUSINESS_EIGENE_PFADE));
-  return `<script>(function(){var d=document.documentElement,p=(location.pathname.replace(/\\/+$/,"")||"/").toLowerCase();if(${BUSINESS_BUEHNE.toString()}.test(p)||${eigene}.indexOf(p)>-1||/[?&]bereich=business(&|$)/.test(location.search))d.className+=" ld-business";d.className+=" ld-an";setTimeout(function(){d.classList.remove("ld-an")},9000)})()</script>`;
+  return `<script>(function(){var d=document.documentElement,p=(location.pathname.replace(/\\/+$/,"")||"/").toLowerCase();if(${OFFICE_BUEHNE.toString()}.test(p))d.className+=" ld-office";else if(${BUSINESS_BUEHNE.toString()}.test(p)||${eigene}.indexOf(p)>-1||/[?&]bereich=business(&|$)/.test(location.search))d.className+=" ld-business";d.className+=" ld-an";setTimeout(function(){d.classList.remove("ld-an")},9000)})()</script>`;
 }
 
 /** Die Startbühne für den Körper von index.html — vor #root, beide Motive in einer Hülle. */
 export function startbuehneHtml(): string {
   const motiv = (m: BuehnenMotiv, welt: string) =>
     `<div class="${m.klasse} lader fi-motiv-${welt}" role="status" aria-label="${m.aria}">${m.innen}</div>`;
-  return `<div id="fi-start">${motiv(MOTIV_PRIVAT, "privat")}${motiv(MOTIV_BUSINESS, "business")}</div>
+  return `<div id="fi-start">${motiv(MOTIV_PRIVAT, "privat")}${motiv(MOTIV_BUSINESS, "business")}${motiv(MOTIV_OFFICE, "office")}</div>
     <noscript><style>#fi-start{display:none}</style></noscript>`;
 }
 
@@ -55,11 +60,13 @@ export function startbuehneHtml(): string {
 export const BUEHNE_STIL = `
 #fi-start{position:fixed;inset:0;z-index:2147483000;animation:ldNotaus .5s ease 9s forwards}
 html:not(.ld-business) #fi-start .fi-motiv-business,html.ld-business #fi-start .fi-motiv-privat{display:none}
+html:not(.ld-office) #fi-start .fi-motiv-office,html.ld-office #fi-start .fi-motiv-privat,html.ld-office #fi-start .fi-motiv-business{display:none}
 #fi-start.zu{pointer-events:none}
 html.ld-an,html.ld-an body{overflow:hidden}
 @keyframes ldNotaus{to{opacity:0;visibility:hidden}}
 ${MOTIV_PRIVAT.stil}
 ${MOTIV_BUSINESS.stil}
+${MOTIV_OFFICE.stil}
 `.trim();
 
 /** Kopf-Einsatz (Stil + Weltwahl-Skript) für vite.config.ts. */

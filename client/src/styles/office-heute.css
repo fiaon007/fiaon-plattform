@@ -25,9 +25,9 @@
 
 /* „Als Nächstes“ — die eine blaue Stelle der Seite */
 .oh-naechst{position:relative;overflow:hidden;display:flex;flex-direction:column;min-height:0;padding:22px;border-radius:28px;color:#fff;
-  background:radial-gradient(90% 70% at 90% 0%,rgba(166,210,255,.6),rgba(166,210,255,0) 64%),radial-gradient(70% 60% at 0% 60%,rgba(40,141,250,.45),rgba(40,141,250,0) 66%),linear-gradient(160deg,#0b2150 0%,#13377f 38%,#1f5bd0 76%,#4f91f6 100%);
-  box-shadow:0 30px 60px -40px rgba(12,32,80,.85);animation:on-hoch .8s var(--on-kurve) backwards;animation-delay:calc(var(--i,0) * 70ms)}
-.oh-naechst::after{content:"";position:absolute;right:-30%;top:-40%;width:80%;height:80%;border-radius:50%;background:radial-gradient(closest-side,rgba(255,255,255,.16),rgba(255,255,255,0));pointer-events:none}
+  background:radial-gradient(90% 70% at 90% 0%,rgba(255,255,255,.14),rgba(255,255,255,0) 62%),linear-gradient(160deg,#2c2c2e 0%,#1d1d1f 55%,#0f0f11 100%);
+  box-shadow:0 30px 60px -40px rgba(0,0,0,0.637);animation:on-hoch .8s var(--on-kurve) backwards;animation-delay:calc(var(--i,0) * 70ms)}
+.oh-naechst::after{content:"";position:absolute;right:-30%;top:-40%;width:80%;height:80%;border-radius:50%;background:radial-gradient(closest-side,rgba(255,255,255,.10),rgba(255,255,255,0));pointer-events:none}
 .oh-naechst-auge{font:500 11px/1.3 var(--on-schrift);letter-spacing:.14em;text-transform:uppercase;color:rgba(255,255,255,.86)}
 .oh-naechst-marke{margin-top:14px;font:200 46px/1 var(--on-schrift);letter-spacing:-.02em;font-variant-numeric:tabular-nums}
 .oh-naechst-titel{margin-top:14px;font:400 17px/1.3 var(--on-schrift)}
@@ -35,8 +35,8 @@
 .oh-naechst-text{margin-top:6px;font:400 13.5px/1.45 var(--on-schrift);color:rgba(255,255,255,.88);display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
 .oh-naechst-knoepfe{margin-top:auto;padding-top:14px;display:flex;gap:8px}
 .oh-weiss,.oh-glas-knopf{display:inline-flex;align-items:center;justify-content:center;min-height:40px;padding:0 16px;border-radius:999px;font:500 13.5px/1 var(--on-schrift);text-decoration:none;cursor:pointer;transition:transform .2s var(--on-kurve),background .2s}
-.oh-weiss{flex:1;border:0;background:#fff;color:#123a8c;box-shadow:0 12px 24px -14px rgba(3,12,40,.8)}
-.oh-weiss:hover{background:#eef4ff;transform:translateY(-1px)}
+.oh-weiss{flex:1;border:0;background:#fff;color:#1d1d1f;box-shadow:0 12px 24px -14px rgba(0,0,0,0.6)}
+.oh-weiss:hover{background:#f2f2f4;transform:translateY(-1px)}
 .oh-glas-knopf{border:1px solid rgba(255,255,255,.4);background:rgba(255,255,255,.16);color:#fff}
 .oh-glas-knopf:hover{background:rgba(255,255,255,.26)}
 .oh-weiss:active,.oh-glas-knopf:active{transform:scale(.97)}
@@ -48,9 +48,9 @@
   -webkit-backdrop-filter:blur(26px) saturate(170%);backdrop-filter:blur(26px) saturate(170%);
   transition:transform .35s var(--on-kurve),box-shadow .35s var(--on-kurve),background .25s;
   animation:on-hoch .8s var(--on-kurve) backwards;animation-delay:calc(var(--i,0) * 70ms)}
-.oh-kachel:hover{transform:translateY(-3px);background:rgba(255,255,255,.82);box-shadow:inset 0 1px 0 #fff,0 1px 2px rgba(18,40,74,.05),0 30px 60px -34px rgba(18,40,74,.5)}
+.oh-kachel:hover{transform:translateY(-3px);background:rgba(255,255,255,.82);box-shadow:inset 0 1px 0 #fff,0 1px 2px rgba(0,0,0,0.038),0 30px 60px -34px rgba(0,0,0,0.375)}
 .oh-kachel:active{transform:scale(.99)}
-.oh-kachel.ton-jetzt{box-shadow:var(--on-schatten),0 0 0 1px rgba(40,141,250,.30)}
+.oh-kachel.ton-jetzt{box-shadow:var(--on-schatten),0 0 0 1px rgba(0,0,0,0.15)}
 .oh-kachel.ton-info{background:rgba(255,255,255,.58)}
 .oh-kachel-kopf{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
 .oh-kachel-titel{font:500 11px/1.35 var(--on-schrift);letter-spacing:.14em;text-transform:uppercase;color:var(--on-zart)}
@@ -60,7 +60,7 @@
 .oh-kachel-marke{font:400 11.5px/1 var(--on-schrift);font-style:normal;color:var(--on-zart);white-space:nowrap}
 .oh-kachel-zeile b{display:block;font:500 13.5px/1.25 var(--on-schrift);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .oh-kachel-zeile small{display:block;margin-top:2px;font:400 12px/1.3 var(--on-schrift);color:var(--on-leise);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.oh-kachel-fuss{margin-top:auto;padding-top:8px;font:400 13px/1 var(--on-schrift);color:var(--on-blau);transition:transform .3s var(--on-kurve)}
+.oh-kachel-fuss{margin-top:auto;padding-top:8px;font:500 13px/1 var(--on-schrift);color:var(--on-tinte);transition:transform .3s var(--on-kurve)}
 .oh-kachel:hover .oh-kachel-fuss{transform:translateX(3px)}
 
 .oh-erledigt{display:flex;flex-wrap:wrap;gap:8px;animation:on-ein .7s .3s var(--on-kurve) backwards}
@@ -76,16 +76,16 @@
 
 /* ═══ B · ARBEITSPLATZ ═══ */
 .ow-kopf{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding-top:8px}
-.ow-zurueck{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 16px 0 10px;border-radius:999px;border:1px solid #d6deea;background:#fff;color:var(--on-tinte);font:400 14px/1 var(--on-schrift);cursor:pointer;transition:transform .2s var(--on-kurve),border-color .2s}
-.ow-zurueck:hover{border-color:#bccbe0;transform:translateX(-2px)}
+.ow-zurueck{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 16px 0 10px;border-radius:999px;border:1px solid #d2d2d7;background:#fff;color:var(--on-tinte);font:400 14px/1 var(--on-schrift);cursor:pointer;transition:transform .2s var(--on-kurve),border-color .2s}
+.ow-zurueck:hover{border-color:#b9b9be;transform:translateX(-2px)}
 .ow-reiter{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:2px 28px 2px 2px;flex:1 1 0;min-width:0;-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 36px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 36px),transparent)}
 .ow-reiter::-webkit-scrollbar{display:none}
 .ow-reiter button{display:inline-flex;align-items:center;gap:8px;min-height:36px;padding:0 12px;border-radius:999px;border:1px solid transparent;background:rgba(255,255,255,.6);color:var(--on-text);font:400 13px/1 var(--on-schrift);white-space:nowrap;cursor:pointer;transition:background .25s var(--on-kurve),color .2s}
 .ow-reiter button em{font-style:normal;font-weight:500;color:var(--on-blau)}
 .ow-reiter button:hover{background:#fff}
 .ow-reiter button.an{background:var(--on-tinte);color:#fff}
-.ow-reiter button.an em{color:#bcd8ff}
-.ow-gut{display:flex;align-items:center;gap:10px;margin:0;padding:12px 14px;border-radius:16px;background:rgba(48,164,108,.09);border:1px solid rgba(48,164,108,.22);font:400 14px/1.45 var(--on-schrift);color:var(--on-tinte);animation:on-meldung-ein .5s var(--on-feder) backwards}
+.ow-reiter button.an em{color:rgba(255,255,255,.72)}
+.ow-gut{display:flex;align-items:center;gap:10px;margin:0;padding:12px 14px;border-radius:16px;background:#fff;border:1px solid rgba(0,0,0,.06);box-shadow:0 10px 24px -18px rgba(0,0,0,.35);font:400 14px/1.45 var(--on-schrift);color:var(--on-tinte);animation:on-meldung-ein .5s var(--on-feder) backwards}
 .ow-haken{flex:0 0 16px;color:#1f7a50}
 .ow-haken path{stroke-dasharray:24;stroke-dashoffset:24;animation:on-haken-zeichnen .45s .15s var(--on-kurve) forwards}
 
@@ -101,8 +101,8 @@
 .ow-zeile{display:grid;grid-template-columns:10px minmax(0,1fr) auto;gap:10px;align-items:start;width:100%;padding:11px 10px;border:0;border-radius:14px;background:transparent;
   color:var(--on-tinte);text-align:left;font:inherit;cursor:pointer;transition:background .2s;animation:on-ein .45s var(--on-kurve) backwards;animation-delay:calc(var(--i,0) * 35ms)}
 .ow-zeile>i{margin-top:6px}
-.ow-zeile:hover{background:rgba(40,141,250,.06)}
-.ow-zeile.an{background:rgba(40,141,250,.12)}
+.ow-zeile:hover{background:rgba(0,0,0,0.03)}
+.ow-zeile.an{background:rgba(0,0,0,0.06)}
 .ow-zeile-text{min-width:0}
 .ow-zeile-text b{display:block;font:500 14px/1.3 var(--on-schrift)}
 .ow-zeile-text small{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;margin-top:2px;font:400 12.5px/1.4 var(--on-schrift);color:var(--on-leise)}
@@ -117,7 +117,7 @@
 .ow-titel{margin:8px 0 0;font:300 30px/1.15 var(--on-schrift);letter-spacing:-.015em;overflow-wrap:anywhere}
 .ow-text{margin:10px 0 0;font:400 15.5px/1.55 var(--on-schrift);color:var(--on-text)}
 .ow-chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
-.ow-chip-leise{padding:4px 10px;border-radius:999px;background:#f1f5fb;font:400 12px/1.3 var(--on-schrift);color:var(--on-text)}
+.ow-chip-leise{padding:4px 10px;border-radius:999px;background:#f2f2f4;font:400 12px/1.3 var(--on-schrift);color:var(--on-text)}
 .ow-achtung{display:flex;align-items:center;gap:8px;margin:12px 0 0;font:400 13.5px/1.45 var(--on-schrift);color:var(--on-tinte)}
 .ow-punkte{list-style:none;margin:14px 0 0;padding:0}
 .ow-punkte li{display:flex;align-items:baseline;gap:10px;padding:9px 0;border-top:1px solid var(--on-linie);font:400 13.5px/1.45 var(--on-schrift);color:var(--on-text)}
@@ -126,13 +126,14 @@
 .ow-tipp{display:flex;align-items:baseline;gap:9px;margin:14px 0 0;font:400 13px/1.5 var(--on-schrift);color:var(--on-leise)}
 .ow-tipp i{transform:translateY(-1px)}
 .ow-knoepfe .on-knopf,.ow-knoepfe .on-leise-knopf{min-height:42px;padding:0 18px;font-size:14px}
-.ow-form{display:flex;flex-direction:column;gap:14px;margin-top:20px;padding:18px;border-radius:20px;background:rgba(246,248,252,.92);border:1px solid rgba(18,40,74,.06);scroll-margin:16px;animation:on-ein .35s var(--on-kurve) backwards}
+.ow-form{display:flex;flex-direction:column;gap:14px;margin-top:20px;padding:18px;border-radius:20px;background:rgba(246,246,248,.94);border:1px solid rgba(0,0,0,0.045);scroll-margin:16px;animation:on-ein .35s var(--on-kurve) backwards}
 .ow-form h3{margin:0;font:500 15px/1.3 var(--on-schrift)}
 .ow-form-hinweis{margin:0;font:400 13px/1.5 var(--on-schrift);color:var(--on-leise)}
 .ow-form-reihe{display:flex;flex-wrap:wrap;gap:10px}
 .ow-mappe{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:20px;animation:on-ein .4s var(--on-kurve) backwards}
-.ow-mappe section{padding:16px;border-radius:18px;background:#fff;border:1px solid #edf0f5;box-shadow:0 16px 34px -28px rgba(18,40,74,.4)}
+.ow-mappe section{padding:16px;border-radius:18px;background:#fff;border:1px solid #ececf0;box-shadow:0 16px 34px -28px rgba(0,0,0,0.3)}
 .ow-mappe section.breit{grid-column:span 2}
+.ow-mappe section:only-child{grid-column:span 2}
 .ow-mappe h3{margin:0 0 8px;font:500 11px/1.3 var(--on-schrift);letter-spacing:.14em;text-transform:uppercase;color:var(--on-zart)}
 .ow-mappe p{margin:0;font:400 14px/1.55 var(--on-schrift);color:var(--on-text)}
 .ow-mappe p+p{margin-top:6px}

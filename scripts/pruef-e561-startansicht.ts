@@ -228,7 +228,7 @@ for (const an of S.START_ANSICHTEN) {
   const schluessel = { ...S.VERTRIEB_BLOCK, ...S.GESPRAECHE_BLOCK, ...S.BACKOFFICE_BLOCK, aufgaben: S.AUFGABEN_BLOCK } as Record<string, unknown>;
   ok(ziele.every((z) => /^\[data-block="([a-z_]+)"\]$/.test(z) && schluessel[/"([a-z_]+)"/.exec(z)![1]]), `Rundgang „${an}“: jeder Block-Wähler gibt es wirklich`, ziele);
 }
-ok(/data-block=\{b\.key\}/.test(seite) && /data-fiaon="gs-rollen"/.test(seite) && /data-fiaon="gs-altbalken"/.test(seite), "die Seite trägt die Wähler, auf die die Rundgänge zeigen");
+ok(/data-block=\{(k\.)?b\.key\}/.test(seite) && /data-fiaon="gs-rollen"/.test(seite) && /data-fiaon="gs-altbalken"/.test(seite), "die Seite trägt die Wähler, auf die die Rundgänge zeigen");
 const neuigkeit = /id: "2026-12-09-e561-[\s\S]*?\n  \},/.exec(datei("client/src/pages/agent/updates-data.ts"))?.[0] ?? "";
 ok(neuigkeit.length > 300 && /Alte Ansicht/.test(neuigkeit) && /important: true/.test(neuigkeit), "Neuigkeit für das Team: neue Startansicht, Schalter „Alte Ansicht“, einmaliger Hinweis");
 const changelog = /## 09\.12\.2026 — E-561[\s\S]*?(?=\n## |$)/.exec(datei("CHANGELOG.md"))?.[0] ?? "";

@@ -19,6 +19,7 @@ import { Search, Menu, X, LogOut, Compass } from "lucide-react";
 import type { Raum } from "./OfficeShell";
 import { START_TEXT } from "@shared/fiaon-global-start";
 import "@/styles/office-neu.css";
+import "@/styles/office-bausteine.css";
 
 // ── Meldungen ────────────────────────────────────────────────────────────────
 export type MeldungArt = "gut" | "fehler";

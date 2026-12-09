@@ -2,7 +2,7 @@
 // /agent/start — DIE GLOBAL-STARTANSICHT (E-561, 09.12.2026) · im neuen Office-Stil (E-567)
 //
 // Justin, 09.12.2026: „Aktuell ist jedes Mitarbeiter-Dashboard super unübersichtlich und eigentlich noch komplett auf
-// den Privatkunden gebaut … für Diana ist alles viel zu kompliziert.“ — und zum Stil: „Mischung aus B und C … ALLES
+// den Privatkunden gebaut … für das Back Office ist alles viel zu kompliziert.“ — und zum Stil: „Mischung aus B und C … ALLES
 // muss übersichtlich sein … jeder Knopf, jedes Eingabefeld … PERFEKTE und VIELE Animationen“.
 //
 // C (Kacheln): oben die Begrüßung und EIN Satz für heute, darunter „Als Nächstes“ und je Aufgabe eine Kachel mit einer

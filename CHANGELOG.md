@@ -5,6 +5,18 @@ Jede Änderung am System bekommt hier einen Eintrag im selben Commit:
 
 ---
 
+## 09.12.2026 — E-567 (Scheibe 2b): Rahmen-Feinschliff — Räume beginnen oben, kein doppeltes Laden
+
+- **Warum:** Beim Umbau der Räume fiel auf: Ein neuer Raum öffnete mitten auf der Seite (der Bildlauf liegt auf #root, nicht auf
+  dem Fenster); Reiter mit eigener Adresse (Wallet) bauten die Seite mehrfach auf und luden die Daten 2–3×; bei „Bewegung
+  reduzieren“ waren die Haken in den Meldungen unsichtbar; Fenster konnten unter dem Telefon-Knopf liegen; nach dem Speichern der
+  Verfügbarkeit blitzte „Verfügbarkeit fehlt“ weiter; die Team-Zahl an der Leiste blieb nach dem Lesen bis zu 2 Minuten stehen.
+- **Was jetzt gilt:** Jeder Raum beginnt oben (beide Ansichten); Reiterwechsel lädt einmal; Haken auch ohne Bewegung sichtbar;
+  Fenster liegen über allem; „Verfügbarkeit fehlt“ verschwindet sofort nach dem Speichern; Team-Zahl sofort frisch.
+- **Wie:** OfficeShell.tsx (Bildlauf beim ersten Zeichnen, „neu“ bleibt, Ereignisse fiaon-arbeitszeiten), OfficeNeuRahmen.tsx
+  (Alt-Raum mit stabilen Ebenen), office-neu.css, office-neu/bausteine.tsx (Dialog im body), shared.tsx (agent-space-gelesen).
+- **Wo:** Office, überall.
+
 ## 09.12.2026 — E-567 (Scheibe 2): Office-Rahmen fertig — flüssiger Raumwechsel, helle Ladebühne, Leiste einklappbar
 
 - **Warum:** Die Lücken-Prüfung nach Scheibe 1 fand Rahmen-Fehler: Bei jedem Klick auf einen Raum verschwand die helle Leiste,

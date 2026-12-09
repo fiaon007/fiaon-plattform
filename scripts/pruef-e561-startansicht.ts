@@ -223,10 +223,12 @@ const rg = await import("../client/src/pages/agent/rundgang-global-start");
 for (const an of S.START_ANSICHTEN) {
   const r = rg.RUNDGANG_GLOBAL_START[an];
   ok(r.schritte.length >= 5 && /^[a-z0-9-]{1,40}$/.test(r.raum), `Rundgang „${an}“: ${r.schritte.length} Schritte, Merker „${r.raum}“ passt zum Muster des Servers`);
-  ok(r.schritte.some((x) => x.ziel === '[data-fiaon="gs-schalter"]'), `Rundgang „${an}“ erklärt den Schalter`);
+  // E-567: Ein Ziel darf eine Wähler-Liste sein („a, b“ — der Rundgang nimmt das erste SICHTBARE Element, am Handy z. B. den Menü-Knopf).
+  const teile = (z?: string) => (z ?? "").split(",").map((t) => t.trim()).filter(Boolean);
+  ok(r.schritte.some((x) => teile(x.ziel).includes('[data-fiaon="gs-schalter"]')), `Rundgang „${an}“ erklärt den Schalter`);
   const ziele = r.schritte.map((x) => x.ziel).filter((z): z is string => !!z && z.startsWith("[data-block="));
   const schluessel = { ...S.VERTRIEB_BLOCK, ...S.GESPRAECHE_BLOCK, ...S.BACKOFFICE_BLOCK, aufgaben: S.AUFGABEN_BLOCK } as Record<string, unknown>;
-  ok(ziele.every((z) => /^\[data-block="([a-z_]+)"\]$/.test(z) && schluessel[/"([a-z_]+)"/.exec(z)![1]]), `Rundgang „${an}“: jeder Block-Wähler gibt es wirklich`, ziele);
+  ok(ziele.every((z) => teile(z).every((t) => /^\[data-block="([a-z_]+)"\]$/.test(t) && !!schluessel[/"([a-z_]+)"/.exec(t)![1]])), `Rundgang „${an}“: jeder Block-Wähler gibt es wirklich`, ziele);
 }
 ok(/data-block=\{(k\.)?b\.key\}/.test(seite) && /data-fiaon="gs-rollen"/.test(seite) && /data-fiaon="gs-altbalken"/.test(seite), "die Seite trägt die Wähler, auf die die Rundgänge zeigen");
 const neuigkeit = /id: "2026-12-09-e561-[\s\S]*?\n  \},/.exec(datei("client/src/pages/agent/updates-data.ts"))?.[0] ?? "";

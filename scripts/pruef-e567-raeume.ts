@@ -85,7 +85,9 @@ for (const p of umgezogen) {
   ok(fehlt(v.ziele, n.ziele).length === 0, `${rel}: alle Link-Ziele noch da (${v.ziele.size})`, fehlt(v.ziele, n.ziele));
   ok(fehlt(v.handler, n.handler).length === 0, `${rel}: alle Handler noch verdrahtet (${v.handler.size})`, fehlt(v.handler, n.handler));
   ok(n.felder >= v.felder, `${rel}: Eingabefelder ${v.felder} → ${n.felder}`);
-  ok(!n.alert, `${rel}: kein alert()/confirm() — Rückmeldungen im Bild (useMeldung / Dialog)`);
+  // Räume: gar kein alert()/confirm(). Rahmen-Teile (z. B. shared.tsx mit dem Rückfall außerhalb der Hülle): nur kein NEUES.
+  const istRaum = /useNeueSeite\(|office-neu\/bausteine/.test(jetzt);
+  ok(istRaum ? !n.alert : !(n.alert && !v.alert), `${rel}: kein ${istRaum ? "" : "neues "}alert()/confirm() — Rückmeldungen im Bild (useMeldung / Dialog)`);
   // Die Bausteine-Regel gilt für Räume (Seite ruft useNeueSeite oder nimmt die Bausteine), nicht für Rahmen-Teile.
   if (/useNeueSeite\(|office-neu\/bausteine/.test(jetzt))
     ok(/useMeldung|on-gut|on-fehlertext|zeigeFehler/.test(jetzt) || n.api.size === 0, `${rel}: Rückmeldungen über die Bausteine`);

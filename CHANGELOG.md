@@ -5,6 +5,25 @@ Jede Änderung am System bekommt hier einen Eintrag im selben Commit:
 
 ---
 
+## 09.12.2026 — E-567 (Scheibe 1): Das neue Office ohne Blau — Rahmen, Suche, Startseite „Heute“
+
+- **Warum:** Justin 09.12.: Das Office war dunkel, unübersichtlich und noch auf Privatkunden gebaut. Gewünscht: cleanes,
+  hochwertiges Apple-Design als Mischung aus „Arbeitsplatz“ (Liste links, Akte rechts) und „Widgets“ (Kacheln mit einer
+  dünnen Zahl) — und „es soll nichts mehr Blaues geben“. Dazu ein alter Fehler: Wer unten bestätigte, sah die Meldung oben
+  nicht, weil die Seite nicht mitscrollte.
+- **Was jetzt gilt (nur in der NEUEN Ansicht, Konten mit Rolle in FIAON Global):** heller Rahmen in Weiß, Grau und Graphit;
+  Leiste links mit allen Räumen (Räume aus dem Privatkunden-Geschäft eingeklappt unter „Privat (alt)“), Suche mit ⌘K/Strg+K,
+  unten Person, Präsenz, Ansicht und Einführung; am Handy Kopf + Menü-Blatt. Startseite „Heute“: Begrüßung, ein Satz,
+  Kachel „Als Nächstes“, je Aufgabe eine Kachel; antippen öffnet links die Liste, rechts die Akte mit allen Knöpfen
+  (Anrufen, Mappe, Ergebnis, Karte, PDF). Meldungen stehen immer im sichtbaren Bild; Fehler im Formular scrollen zum Feld.
+  Räume, die noch nicht umgezogen sind, laufen unverändert in ihrer Fläche im neuen Rahmen und ziehen Raum für Raum nach.
+  Die alte Ansicht bleibt, wie sie war.
+- **Wie:** office-neu.css (Gestaltungssystem), office-bausteine.css + office-neu/bausteine.tsx (Bausteine für jeden Raum),
+  OfficeNeuRahmen.tsx (Rahmen, Suche, Meldungen), Startseite global-start.tsx + office-heute.css; Prüfstand
+  scripts/pruef-e567-raeume.ts vergleicht jede umgezogene Seite mit ihrem Stand vorher (Server-Aufrufe, Link-Ziele,
+  Handler, Eingabefelder, kein alert/confirm).
+- **Wo:** Office › Dashboard (/agent/start) und die Leiste auf jeder Seite.
+
 ## 09.12.2026 — E-566: Die große Einführung im Office erklärt FIAON Global je Rolle (Nachtrag zu E-561)
 
 - **Warum:** Die große Einführung (der geführte Rundgang beim ersten Login, Knopf „Einführung“ im Handy-Menü, Kachel

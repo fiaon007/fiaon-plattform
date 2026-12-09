@@ -84,6 +84,30 @@ export interface AgentUpdate {
 // Neueste zuerst.
 export const AGENT_UPDATES: AgentUpdate[] = [
   {
+    // E-567 (09.12.2026, Scheibe 1): das neue Office ohne Blau — Rahmen, Suche, Startseite „Heute“. „Wichtig“: neues Aussehen und
+    // neue Bedienung der Startseite; gilt nur für Konten mit Rolle in FIAON Global in der neuen Ansicht.
+    id: "2026-12-09-e567-office-neu",
+    date: "2026-12-09",
+    category: "Neu",
+    title: "Das neue Office: hell, ruhig, alles an einer Stelle",
+    summary:
+      "Dein Office sieht jetzt anders aus: hell und ruhig. Links die Leiste mit allen Räumen und der Suche, auf der Startseite "
+      + "Kacheln für deinen Tag. Eine Kachel antippen – links die Liste, rechts die Akte mit allen Knöpfen.",
+    changes: [
+      "Startseite „Heute“: oben ein Satz, was heute dran ist, darunter „Als Nächstes“ und je Aufgabe eine Kachel mit der Zahl.",
+      "Kachel antippen: links die Liste, rechts die Akte – Anrufen, Mappe lesen, Ergebnis eintragen, Karte, PDF. Am Handy erst die Liste, dann die Akte.",
+      "Suche: ⌘K (Mac) oder Strg+K (Windows) oder die Lupe – findet jeden Raum.",
+      "Meldungen stehen immer im Bild, auch wenn du unten auf der Seite speicherst. Fehlt im Formular etwas, springt die Seite zum Feld.",
+      "Räume aus dem Privatkunden-Geschäft sind nicht weg: In der Leiste unter „Privat (alt)“.",
+    ],
+    howto: [
+      "Dashboard öffnen, die Kachel „Als Nächstes“ zuerst. Was erledigt ist, verschwindet von selbst.",
+      "Zur alten Ansicht: unten in der Leiste „Alte Ansicht“ (am Handy im Menü). Deine Wahl gilt auf jedem Gerät.",
+    ],
+    link: { href: "/agent/start", label: "Zum Dashboard" },
+    important: true,
+  },
+  {
     // E-566 (09.12.2026, Nachtrag zu E-561): Die große Einführung erklärt die neue Ansicht je Rolle. Nicht „wichtig“ — die
     // Arbeitsweise hat die Neuigkeit zur Startseite schon angekündigt; hier zieht die Einführung nach.
     id: "2026-12-09-e566-einfuehrung-global",

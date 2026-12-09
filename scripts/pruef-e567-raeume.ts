@@ -3,7 +3,7 @@
 //
 // Justin, 09.12.2026: „JEDE Seite … jeder Knopf, jedes Eingabefeld einfach alles … 100 % funktionieren“.
 // Vergleicht jede Seite, die ins neue Office umgezogen ist (sie ruft useNeueSeite auf), mit ihrem Stand VOR dem Umzug
-// (Git-Stand E567_BASIS, Vorgabe: der Commit der Grundlage). Rot, wenn im neuen Stand fehlt:
+// (Git-Stand E567_BASIS, Vorgabe: der Stand direkt vor dem Raum-Umbau). Rot, wenn im neuen Stand fehlt:
 //   · ein Server-Aufruf (Pfad aus api(`…`) / fetch("…")),
 //   · ein Link-Ziel (href/navigate/setLocation auf /agent… oder /api…),
 //   · ein Handler-Name aus onClick/onChange/onSubmit/onKeyDown,
@@ -21,7 +21,7 @@ import { execFileSync } from "node:child_process";
 import { readFileSync, readdirSync, statSync } from "node:fs";
 import { join, relative } from "node:path";
 
-const BASIS = process.env.E567_BASIS || "d0649214";
+const BASIS = process.env.E567_BASIS || "3f119bbc";
 const WURZEL = process.cwd();
 let gut = 0, rot = 0;
 const ok = (b: boolean, text: string, mehr?: unknown) => {

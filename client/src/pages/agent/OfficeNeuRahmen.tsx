@@ -27,8 +27,25 @@ import "@/styles/office-raum-gemeinsam.css";
 export type MeldungArt = "gut" | "fehler";
 interface Meldung { id: number; text: string; art: MeldungArt; geht: boolean }
 const MeldungCtx = createContext<(text: string, art?: MeldungArt) => void>(() => {});
-/** Eine Meldung, die immer im Bild steht — egal, wohin gescrollt ist. In der alten Ansicht ohne Wirkung. */
+/** Eine Meldung, die immer im Bild steht — egal, wohin gescrollt ist (neuer Rahmen und — seit E-567 — auch die alte Ansicht). */
 export const useMeldung = () => useContext(MeldungCtx);
+
+/** E-567: Meldungen auch in der ALTEN Ansicht. Umgebaute Räume melden über useMeldung(); ohne Anbieter blieb dort jede
+ *  Meldung unsichtbar (die Bau-Prüfer haben es gefunden — viele Privat-Mitarbeiter arbeiten in der alten Ansicht). */
+export function MeldungAnbieter({ children }: { children: ReactNode }) {
+  const [meldungen, setMeldungen] = useState<Meldung[]>([]);
+  const naechste = useRef(1);
+  const schliessen = useCallback((id: number) => {
+    setMeldungen((l) => l.map((m) => (m.id === id ? { ...m, geht: true } : m)));
+    window.setTimeout(() => setMeldungen((l) => l.filter((m) => m.id !== id)), 320);
+  }, []);
+  const melden = useCallback((text: string, art: MeldungArt = "gut") => {
+    const id = naechste.current++;
+    setMeldungen((l) => [...l.slice(-2), { id, text, art, geht: false }]);
+    window.setTimeout(() => schliessen(id), art === "fehler" ? 7000 : 4200);
+  }, [schliessen]);
+  return <MeldungCtx.Provider value={melden}>{children}<Meldungen liste={meldungen} schliessen={schliessen} /></MeldungCtx.Provider>;
+}
 
 function Meldungen({ liste, schliessen }: { liste: Meldung[]; schliessen: (id: number) => void }) {
   return (

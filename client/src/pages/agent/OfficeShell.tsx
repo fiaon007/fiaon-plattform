@@ -19,7 +19,7 @@ import { startRaumSichtbar, startArbeitszeitenPflicht, startAnsichtLesen, START_
 import "@/styles/office.css";
 import "@/styles/office-ansicht.css";
 import { FiaonWortmarke } from "@/components/marke/FiaonWortmarke";
-import { NeuRahmen, AltRaum } from "./OfficeNeuRahmen";
+import { NeuRahmen, AltRaum, MeldungAnbieter } from "./OfficeNeuRahmen";
 
 export interface Raum { href: string; label: string; Icon: any; match: string[]; szene: string; gruppe: "arbeit" | "team" | "ich" | "mehr"; nurRolle?: string; nichtRolle?: string[]; badge?: string;
   /** Der Raum erscheint nur, wenn der Server den Zugriff bestätigt hat (E-188: „global", E-554: „backoffice"). */
@@ -552,6 +552,7 @@ export function OfficeShell({ children, agent, rolle, zaehler, onRefresh, logout
           <AltRaum szene={szene} dunkel={dunkel} voll={voll} aus={neuSeite}>{children}</AltRaum>
         </NeuRahmen>
       ) : (
+      <MeldungAnbieter>
       <div className={`of szene-${szene}${dunkel ? " dunkel" : ""}${voll ? " voll" : ""}${eingeklappt ? " zu" : ""}`}>
         <Buehne szene={szene} />
         {banner}
@@ -626,6 +627,7 @@ export function OfficeShell({ children, agent, rolle, zaehler, onRefresh, logout
             die diese Leiste gerade zeigt. Ohne Global-Rolle und in der alten Ansicht: wie bisher. */}
         <Einfuehrung rolle={rolle} start={start} raeume={sichtbar.map((r) => r.href)} />
       </div>
+      </MeldungAnbieter>
       )}
     </Ctx.Provider>
   );

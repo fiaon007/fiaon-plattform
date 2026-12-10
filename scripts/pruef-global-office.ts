@@ -307,12 +307,17 @@ titel("8. Die Rundgänge zeigen nur auf Stellen, die es gibt");
     ok(`Rundgang „${schluessel}“ ist eingetragen und hat Schritte`, !!r && r.schritte.length >= 4);
     for (const s of r?.schritte ?? []) {
       if (!s.ziel) continue;
-      const klasse = s.ziel.match(/^\.([a-z0-9-]+)$/i)?.[1];
-      const reiter = s.ziel.match(/^\[data-reiter="([a-z]+)"\]$/)?.[1];
-      // 22.10.2026: auch Kennzeichen (data-fiaon="…", AGENTS.md „Ein Bauteil, das ein Browsertest prüft, braucht ein Kennzeichen“).
-      const kennzeichen = s.ziel.match(/^\[data-fiaon="([a-z0-9-]+)"\]$/)?.[1];
-      const da = klasse ? new RegExp(`["\` ]${klasse}["\` $]`).test(quellen) : reiter ? quellen.includes(`["${reiter}", `) && quellen.includes("data-reiter={k}")
-        : kennzeichen ? quellen.includes(`data-fiaon="${kennzeichen}"`) : false;
+      // E-567 (10.12.2026): Ein Ziel darf eine Wähler-Liste sein („a, b“ — der Rundgang nimmt das erste SICHTBARE Element).
+      // Jeder Teil muss in den Seiten vorkommen.
+      const teilDa = (z: string) => {
+        const klasse = z.match(/^\.([a-z0-9-]+)$/i)?.[1];
+        const reiter = z.match(/^\[data-reiter="([a-z]+)"\]$/)?.[1];
+        // 22.10.2026: auch Kennzeichen (data-fiaon="…", AGENTS.md „Ein Bauteil, das ein Browsertest prüft, braucht ein Kennzeichen“).
+        const kennzeichen = z.match(/^\[data-fiaon="([a-z0-9-]+)"\]$/)?.[1];
+        return klasse ? new RegExp(`["\` ]${klasse}["\` $]`).test(quellen) : reiter ? quellen.includes(`["${reiter}", `) && quellen.includes("data-reiter={k}")
+          : kennzeichen ? quellen.includes(`data-fiaon="${kennzeichen}"`) : false;
+      };
+      const da = s.ziel.split(",").map((t) => t.trim()).filter(Boolean).every(teilDa);
       ok(`Ziel ${s.ziel} kommt in den Seiten vor`, da);
     }
     ok(`Rundgang „${schluessel}“: Du-Form, kein „Sie“ an den Mitarbeiter`, (r?.schritte ?? []).every((s) => !/\bSie (können|müssen|sehen|finden)\b/.test(`${s.text} ${s.tipp ?? ""}`)));

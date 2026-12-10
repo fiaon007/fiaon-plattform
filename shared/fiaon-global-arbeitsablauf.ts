@@ -103,8 +103,16 @@ export const ABLAUF_VORAB: AblaufVorab[] = [
   { key: "v_einverstanden", titel: "„Einverstanden“ zur Unterschrift",
     text: "Der Kunde schreibt schriftlich „Einverstanden“: Wir dürfen den EIN-Antrag (Formular SS-4) in seinem Auftrag unterschreiben. Ohne dieses Wort unterschreibst du nichts." },
   { key: "v_pass", titel: "Reisepass als PDF", dokumentArt: "reisepass",
-    text: "Für die ITIN (die persönliche US-Steuernummer) später. Die Gründung selbst braucht den Pass nicht." },
+    text: "Prüfen wir vor jeder Gründung (Reiter „Gründung bestellen“, Schritt 0 „Reisepass prüfen“). Später braucht ihn auch die ITIN (die persönliche US-Steuernummer)." },
 ];
+
+/**
+ * E-569 (10.12.2026, Justin: „Ausweis und so muss geprüft werden — mit denken in der Plattform“): Vor jeder Gründung prüft die Person,
+ * die bestellt, den Reisepass in der Akte und hakt das ab. Ohne diesen Haken nimmt die Plattform keine Bestellnummer an
+ * (server/lib/fiaon-global-gruendung-auftrag.ts). Eigener Schlüssel, kein Schritt des Chefbüro-Ablaufs.
+ */
+export const ABLAUF_PASS_HAKEN = "s00_pass" as const;
+export const ABLAUF_PASS_TITEL = "Reisepass prüfen";
 
 // ── JE BUNDESSTAAT (E-465) ──────────────────────────────────────────────────────
 // Florida: genau die Werte aus E-462 (Northwest-Warenkorb 79 + 0 + 100 + 125 = 304 $).
@@ -373,12 +381,14 @@ export const ABLAUF_SCHRITTE: AblaufSchritt[] = ABLAUF_BLOECKE.flatMap((b) => b.
 /** Alle Schlüssel, die von Hand abgehakt werden dürfen (Vorab + Schritte ohne Station). Die Route prüft dagegen. */
 export const ABLAUF_HAKEN_KEYS: string[] = [
   ...ABLAUF_VORAB.map((v) => v.key),
+  ABLAUF_PASS_HAKEN,
   ...ABLAUF_SCHRITTE.filter((s) => s.quelle.art === "haken").map((s) => s.key),
 ];
 export function ablaufHakenErlaubt(key: unknown): key is string {
   return typeof key === "string" && ABLAUF_HAKEN_KEYS.includes(key);
 }
 export function ablaufTitel(key: string): string {
+  if (key === ABLAUF_PASS_HAKEN) return `Schritt 0 „${ABLAUF_PASS_TITEL}“`;
   const s = ABLAUF_SCHRITTE.find((x) => x.key === key);
   if (s) return `Schritt ${s.nr} „${s.titel}“`;
   const v = ABLAUF_VORAB.find((x) => x.key === key);

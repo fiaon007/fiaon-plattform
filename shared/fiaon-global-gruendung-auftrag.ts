@@ -25,7 +25,7 @@
 // Diese Datei ist REIN (keine Datenbank, kein Netz; „jetzt“ kommt als Parameter).
 // Texte intern: du-Form, ganz einfache Sätze. Kundentexte entstehen hier keine.
 // ═══════════════════════════════════════════════════════════════════════════
-import { ablaufBloecke, ablaufEinsetzen, ablaufWerte, type AblaufBlock, type AblaufFeld, type AblaufHinweis, type AblaufWerteEin } from "./fiaon-global-arbeitsablauf";
+import { ABLAUF_PASS_HAKEN, ABLAUF_PASS_TITEL, ablaufBloecke, ablaufEinsetzen, ablaufWerte, type AblaufBlock, type AblaufFeld, type AblaufHinweis, type AblaufWerteEin } from "./fiaon-global-arbeitsablauf";
 
 /** Einstellung (fiaon_settings) bzw. Umgebungsvariable: Wer bestellt Gründungen? */
 export const GRUENDUNG_SETTING = "global_gruendung_agent_id";
@@ -35,7 +35,14 @@ export const GRUENDUNG_STATION = "articles";
 /** Die Schritte des Arbeitsablaufs, die zur Bestellung gehören (Block 2). Nie umbenennen — es sind die Haken-Schlüssel. */
 export const GRUENDUNG_SCHRITTE = ["s04_bestellen", "s05_paket", "s06_cart", "s08_formation"] as const;
 /** Davon hakt „Bestellt“ diese von Hand zu führenden ab (s08 trägt die Station selbst). */
-export const GRUENDUNG_HAKEN = ["s04_bestellen", "s05_paket", "s06_cart"] as const;
+export const GRUENDUNG_BESTELL_HAKEN = ["s04_bestellen", "s05_paket", "s06_cart"] as const;
+/**
+ * E-569: Schritt 0 „Reisepass prüfen“ — steht vor der Bestellung, wird NUR von Hand abgehakt (nie automatisch mit der
+ * Bestellnummer) und ist Bedingung für „Bestellt“.
+ */
+export const GRUENDUNG_PASS_HAKEN = ABLAUF_PASS_HAKEN;
+/** Alle Haken, die man im Reiter „Gründung bestellen“ von Hand setzen darf (die Office-Route prüft dagegen). */
+export const GRUENDUNG_HAKEN = [GRUENDUNG_PASS_HAKEN, ...GRUENDUNG_BESTELL_HAKEN] as const;
 export const GRUENDUNG_QUELLE = "global";
 export const GRUENDUNG_ALARM_QUELLE = "gruendung";
 
@@ -135,7 +142,9 @@ export function gruendungAuftragText(e: GruendungAuftragEin): { titel: string; t
     titel: `Heute: Gründung bestellen — ${name} (${staat})`.slice(0, 160),
     text: [
       `Die Gründung ist bezahlt (Eingang ${e.bezahltAmText}). Bitte heute beim Registered Agent bestellen.`,
-      e.fastTrack ? "Fast-Track ist gebucht: Diese Bestellung hat Vorrang vor allem anderen." : "",
+      e.fastTrack ? "Fast-Track ist gebucht: Diese Bestellung hat Vorrang vor allem anderen."
+        : "Kein Fast-Track gebucht: kein Express (Expedite) dazubuchen — der Warenkorb bleibt beim Betrag ohne Express.",
+      "Zuerst den Reisepass in der Akte prüfen und im Reiter abhaken (Schritt 0) — ohne geprüften Pass wird nicht bestellt.",
       "So geht es: Auftrag öffnen → Reiter „Gründung bestellen“. Dort steht jedes Feld mit dem Wert zum Kopieren. Dauer: etwa 10 Minuten.",
       "Fertig bist du, wenn du die Bestellnummer eingetragen hast. Dann schließt sich dieser Auftrag von selbst, und der Kunde sieht „Gründung eingereicht“ in seinem Portal.",
       "Fehlt dir etwas (Zugang, ein Wert, der Name ist vergeben)? Schreib es als Frage in diesen Auftrag — nicht liegen lassen.",
@@ -151,7 +160,31 @@ export interface GruendungSchrittSicht { nr: number; key: string; titel: string;
  * Nur externe Links (Chefbüro-Reiter und -Räume gibt es im Office nicht). `fehlend` = Leerstellen, die vor der
  * Bestellung jemand füllen muss.
  */
-export function gruendungAnleitung(ein: AblaufWerteEin): { werte: Record<string, string>; schritte: GruendungSchrittSicht[]; fehlend: string[] } {
+/** E-569: Stand des Reisepasses in der Akte (Tresor, nicht gelöscht, nicht abgelehnt). `zuletztText` = TT.MM.JJJJ des neuesten. */
+export interface GruendungPassStand { anzahl: number; zuletztText?: string | null }
+
+/** E-569: Schritt 0 — der Reisepass, bevor irgendetwas bestellt wird. Ohne Stand (z. B. Chefbüro): Hinweis auf die Akte. */
+export function gruendungPassSchritt(pass?: GruendungPassStand | null): GruendungSchrittSicht {
+  const n = pass ? Math.max(0, Math.floor(Number(pass.anzahl) || 0)) : null;
+  const wert = n === null ? "in der Akte nachsehen (Unterlagen)"
+    : n === 0 ? "fehlt — nicht bestellen, Justin Bescheid sagen"
+      : `${n === 1 ? "1 Datei" : `${n} Dateien`} in der Akte (Unterlagen)${pass?.zuletztText ? `, zuletzt am ${pass.zuletztText}` : ""}`;
+  return {
+    nr: 0, key: GRUENDUNG_PASS_HAKEN, titel: ABLAUF_PASS_TITEL,
+    text: "Vor allem anderen: Öffne den Reisepass in der Akte und prüfe die vier Punkte unten. Passt alles, hakst du hier „erledigt“ an. Ohne diesen Haken nimmt die Plattform keine Bestellnummer an.",
+    felder: [{ feld: "Reisepass", wert, kopieren: false, fehlt: n === 0 }],
+    hinweise: [
+      { ton: "info", text: "1 · Echtes Foto vom Pass (kein Screenshot, keine Kopie). Die Datenseite ist ganz lesbar, unten stehen die zwei Zeilen mit „<<<“." },
+      { ton: "info", text: "2 · „Gültig bis“ liegt in der Zukunft. Läuft der Pass in weniger als sechs Monaten ab, sag Justin Bescheid." },
+      { ton: "info", text: "3 · Der Name in der Bestellung ist genau der Name im Pass — auch mit zweitem Vornamen. So trägst du ihn als Member ein." },
+      { ton: "info", text: "4 · Geburtsdatum und Staatsangehörigkeit stimmen mit den Angaben des Kunden in der Akte überein." },
+      { ton: "warnung", text: "Fehlt der Pass oder passt etwas nicht: nicht bestellen. Schreib es als Frage in deinen Auftrag und sag Justin Bescheid." },
+    ],
+    links: [],
+  };
+}
+
+export function gruendungAnleitung(ein: AblaufWerteEin, pass?: GruendungPassStand | null): { werte: Record<string, string>; schritte: GruendungSchrittSicht[]; fehlend: string[] } {
   const werte = ablaufWerte(ein);
   const bloecke: AblaufBlock[] = ablaufBloecke(werte.bundesstaat);
   const alle = bloecke.flatMap((b) => b.schritte);
@@ -167,7 +200,7 @@ export function gruendungAnleitung(ein: AblaufWerteEin): { werte: Record<string,
     const text = ablaufEinsetzen(s!.text, werte).text.replace(/\s*Danach setzt du die Station „Gründung eingereicht“ auf erledigt\./, " Danach trägst du unten die Bestellnummer ein.");
     return { nr: s!.nr, key: s!.key, titel: s!.titel, text, felder, hinweise: s!.hinweise ?? [], links };
   });
-  return { werte, schritte, fehlend: Array.from(fehlend) };
+  return { werte, schritte: [gruendungPassSchritt(pass), ...schritte], fehlend: Array.from(fehlend) };
 }
 
 /** Der Satz für Ampel und Mail an die Leitung, wenn die Bestellung liegen bleibt. */

@@ -45,7 +45,7 @@ pruef("keine Kundennamen/Rechnungsnummern", !(quelle.match(/[A-Za-z0-9]+/g) ?? [
 pruef("Haken: Vorab erlaubt", ablaufHakenErlaubt("v_einverstanden"));
 pruef("Haken: Station-Schritt nicht erlaubt", !ablaufHakenErlaubt("s03_name"));
 pruef("Haken: Unsinn nicht erlaubt", !ablaufHakenErlaubt("__proto__") && !ablaufHakenErlaubt(5));
-pruef("Haken: 9 Schritte + 3 Vorab", ABLAUF_HAKEN_KEYS.length === 12, ABLAUF_HAKEN_KEYS.length);
+pruef("Haken: 9 Schritte + 3 Vorab + Schritt 0 Reisepass (E-569)", ABLAUF_HAKEN_KEYS.length === 13 && ABLAUF_HAKEN_KEYS.includes("s00_pass"), ABLAUF_HAKEN_KEYS.length);
 
 // Werte
 pruef("Mailname Umlaute", ablaufMailName("Müller-Lüdenscheidt") === "muellerluedenscheidt");

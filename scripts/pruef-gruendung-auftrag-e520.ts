@@ -70,13 +70,27 @@ console.log("\n── A4  Auftragstext: klar, ohne Kundennamen, mit Link in die 
 const txt = G.gruendungAuftragText({ gesellschaft: "PRUEFMUSTER LLC", bundesstaat: "Delaware", fastTrack: true, bezahltAmText: "17.11.2026" });
 ok(/^Heute: Gründung bestellen — PRUEFMUSTER LLC \(Delaware\)$/.test(txt.titel), "Titel nennt Gesellschaft und Staat", txt.titel);
 ok(/Fast-Track/.test(txt.text) && /Bestellnummer/.test(txt.text) && /Reiter „Gründung bestellen“/.test(txt.text), "Text: Vorrang, Beleg, Weg");
-ok(!/Fast-Track/.test(G.gruendungAuftragText({ gesellschaft: "X LLC", bundesstaat: "Delaware", fastTrack: false, bezahltAmText: "1.1." }).text), "ohne Fast-Track kein Fast-Track-Satz");
+// E-569 (10.12.2026, Justin „KEIN Fast-Track … für Diana mitanführen“): ohne Fast-Track steht es jetzt ausdrücklich da, ohne Vorrang-Satz.
+const ohneFt = G.gruendungAuftragText({ gesellschaft: "X LLC", bundesstaat: "Delaware", fastTrack: false, bezahltAmText: "1.1." }).text;
+ok(/Kein Fast-Track gebucht: kein Express/.test(ohneFt) && !/Vorrang/.test(ohneFt), "ohne Fast-Track: ausdrücklich „Kein Fast-Track … kein Express“, kein Vorrang-Satz", ohneFt);
+ok(/Zuerst den Reisepass in der Akte prüfen/.test(ohneFt) && /Zuerst den Reisepass/.test(txt.text), "E-569: jeder Auftrag sagt „zuerst den Reisepass prüfen“");
 ok(G.gruendungSchluessel("fiaon-abc-1") === "global:FIAON-ABC-1:gruendung-bestellen" && H.SCHNITT_BLEIBT.test(G.gruendungSchluessel("FIAON-ABC-1")), "Schlüssel beginnt mit „global:“ und überlebt den Schnitt");
 ok(G.gruendungLink("FIAON-ABC-1") === "/agent/global/FIAON-ABC-1?reiter=gruendung", "Link öffnet die Akte auf dem Reiter");
 
 console.log("\n── A5  Bestell-Anleitung: Werte eingesetzt, Leerstellen benannt, keine Chefbüro-Links");
 const an = G.gruendungAnleitung({ gesellschaftName: "PRUEFMUSTER LLC", bundesstaatName: "Delaware", vorname: "Anna", nachname: "Prüfmann", telefon: "+49301234567", wohnadresse: "Prüfweg 1\n12345 Musterstadt" });
-ok(an.schritte.map((s) => s.key).join(",") === G.GRUENDUNG_SCHRITTE.join(","), "die vier Schritte der Bestellung, in der Reihenfolge", an.schritte.map((s) => s.key));
+ok(an.schritte.map((s) => s.key).join(",") === [G.GRUENDUNG_PASS_HAKEN, ...G.GRUENDUNG_SCHRITTE].join(","), "Schritt 0 Reisepass, dann die vier Schritte der Bestellung, in der Reihenfolge", an.schritte.map((s) => s.key));
+// E-569: Schritt 0 „Reisepass prüfen“
+const p0 = an.schritte[0];
+ok(p0.nr === 0 && p0.titel === "Reisepass prüfen" && p0.felder[0]?.wert === "in der Akte nachsehen (Unterlagen)" && !p0.felder[0]?.fehlt && !p0.felder[0]?.kopieren, "ohne Stand: Schritt 0 verweist auf die Akte", p0.felder);
+const pLeer = G.gruendungAnleitung({ gesellschaftName: "PRUEFMUSTER LLC", bundesstaatName: "Delaware", vorname: "Anna", nachname: "Prüfmann" }, { anzahl: 0 }).schritte[0];
+ok(pLeer.felder[0]?.fehlt === true && /fehlt — nicht bestellen/.test(pLeer.felder[0]?.wert ?? ""), "kein Pass in der Akte: rot „fehlt — nicht bestellen“", pLeer.felder);
+const pZwei = G.gruendungAnleitung({ gesellschaftName: "PRUEFMUSTER LLC", bundesstaatName: "Delaware", vorname: "Anna", nachname: "Prüfmann" }, { anzahl: 2, zuletztText: "09.12.2026" }).schritte[0];
+ok(pZwei.felder[0]?.fehlt === false && pZwei.felder[0]?.wert === "2 Dateien in der Akte (Unterlagen), zuletzt am 09.12.2026", "zwei Pass-Dateien: Anzahl und Tag", pZwei.felder);
+ok(p0.hinweise.length === 5 && p0.hinweise.some((h) => /zweitem Vornamen/.test(h.text)) && p0.hinweise.some((h) => h.ton === "warnung" && /nicht bestellen/.test(h.text)), "vier Prüfpunkte + Warnung (Name wie im Pass, sonst nicht bestellen)");
+const AA = await import("../shared/fiaon-global-arbeitsablauf");
+ok((G.GRUENDUNG_HAKEN as readonly string[]).includes(G.GRUENDUNG_PASS_HAKEN) && !(G.GRUENDUNG_BESTELL_HAKEN as readonly string[]).includes(G.GRUENDUNG_PASS_HAKEN) && AA.ablaufHakenErlaubt(G.GRUENDUNG_PASS_HAKEN), "Schritt 0 ist von Hand abhakbar, gehört aber nicht zu den automatischen Bestell-Haken");
+ok(AA.ablaufTitel(G.GRUENDUNG_PASS_HAKEN) === "Schritt 0 „Reisepass prüfen“", "Verlaufs-Titel von Schritt 0", AA.ablaufTitel(G.GRUENDUNG_PASS_HAKEN));
 const f = (key: string, feld: string) => an.schritte.find((s) => s.key === key)?.felder.find((x) => x.feld === feld);
 ok(f("s04_bestellen", "Name (ohne Endung)")?.wert === "PRUEFMUSTER" && f("s04_bestellen", "Name (ohne Endung)")?.kopieren === true, "Name ohne „LLC“, kopierbar");
 ok(f("s04_bestellen", "State")?.wert === "Delaware", "Bundesstaat eingesetzt");
@@ -183,7 +197,8 @@ ok((await W.gruendungRefsVon(BESTELLT.id)).includes(R1) && (await W.gruendungRef
 
 console.log("\n── B3  Die Sicht im Office");
 const s1 = await W.gruendungSicht(R1);
-ok(s1?.faellig === true && s1.schritte.length === 4 && s1.auftrag?.offen === true && s1.auftrag?.bei === "Greta Gründung", "fällig, vier Schritte, Auftrag offen bei der Person", s1 && { f: s1.faellig, n: s1.schritte.length, a: s1.auftrag });
+ok(s1?.faellig === true && s1.schritte.length === 5 && s1.auftrag?.offen === true && s1.auftrag?.bei === "Greta Gründung", "fällig, Schritt 0 + vier Schritte, Auftrag offen bei der Person", s1 && { f: s1.faellig, n: s1.schritte.length, a: s1.auftrag });
+ok(s1?.schritte[0]?.key === G.GRUENDUNG_PASS_HAKEN && s1?.schritte[0]?.felder[0]?.fehlt === true, "E-569: Sicht zeigt Schritt 0 — noch kein Pass in der Akte (rot)", s1?.schritte[0]?.felder);
 ok(s1?.gesellschaft === "PRUEFMUSTER LLC" && s1?.bundesstaat === "Delaware", "Gesellschaft und Bundesstaat aus der Akte", s1 && { g: s1.gesellschaft, b: s1.bundesstaat });
 ok(s1?.schritte.find((x) => x.key === "s08_formation")?.felder.find((x) => x.feld === "Member")?.wert === "Anna Prüfmann", "Member aus dem Kontakt der Akte");
 const s2 = await W.gruendungSicht(R2);
@@ -195,13 +210,28 @@ const b0 = await W.gruendungBestellt(R1, { bestellnummer: "fertig" }, BESTELLT);
 ok(!b0.ok && (b0 as any).status === 400, "ohne echte Nummer → 400", b0);
 const bU = await W.gruendungBestellt(R2, { bestellnummer: "AB12C3D4" }, BESTELLT);
 ok(!bU.ok && (bU as any).status === 409, "unbezahlt → 409", bU);
+// E-569: dritter Riegel — ohne Pass in der Akte und ohne Haken bei Schritt 0 keine Bestellnummer.
+const bP0 = await W.gruendungBestellt(R1, { bestellnummer: "AB12C3D4" }, BESTELLT);
+ok(!bP0.ok && (bP0 as any).status === 409 && /kein Reisepass/.test((bP0 as any).error), "kein Pass in der Akte → 409", bP0);
+const passLegen = async (ref: string) => sqlPool`
+  INSERT INTO fiaon_global_dokumente (ref, von, art, dateiname, mime, groesse, inhalt, doc_hash, sichtbar_fuer_kunde)
+  VALUES (${ref}, 'kunde', 'reisepass', 'pass-pruefmuster.jpg', 'image/jpeg', 3, ${Buffer.from([1, 2, 3])}, ${"pruef-" + ref}, TRUE)`;
+await passLegen(R1);
+const sP = await W.gruendungSicht(R1);
+ok(sP?.schritte[0]?.felder[0]?.fehlt === false && /^1 Datei in der Akte/.test(sP?.schritte[0]?.felder[0]?.wert ?? ""), "Pass liegt: Schritt 0 zeigt „1 Datei in der Akte“", sP?.schritte[0]?.felder);
+const bP1 = await W.gruendungBestellt(R1, { bestellnummer: "AB12C3D4" }, BESTELLT);
+ok(!bP1.ok && (bP1 as any).status === 409 && /Schritt 0 „Reisepass prüfen“ abhaken/.test((bP1 as any).error), "Pass liegt, aber nicht geprüft → 409", bP1);
+const [stP] = (await sqlPool`SELECT status FROM fiaon_global_schritte WHERE ref = ${R1} AND schluessel = ${G.GRUENDUNG_STATION}`) as any[];
+ok(!stP || stP.status !== "erledigt", "abgewiesen: die Station steht NICHT", stP);
+const hP = await M.globalArbeitsablaufHaken(R1, { schritt: G.GRUENDUNG_PASS_HAKEN, erledigt: true }, BESTELLT);
+ok(hP.ok, "Greta hakt Schritt 0 „Reisepass prüfen“ ab", hP);
 const b1 = await W.gruendungBestellt(R1, { bestellnummer: " ab12c3d4 " }, BESTELLT);
 ok(b1.ok, "mit Nummer → gespeichert", b1);
 const [st] = (await sqlPool`SELECT status, intern FROM fiaon_global_schritte WHERE ref = ${R1} AND schluessel = ${G.GRUENDUNG_STATION}`) as any[];
 ok(st?.status === "erledigt" && /Bestellnummer AB12C3D4/.test(String(st?.intern)), "Station „Gründung eingereicht“ erledigt, Nummer intern vermerkt", st);
 const [hk] = (await sqlPool`SELECT arbeitsablauf_haken AS h FROM fiaon_global_auftraege WHERE ref = ${R1}`) as any[];
 const haken = typeof hk?.h === "string" ? JSON.parse(hk.h) : (hk?.h ?? {});
-ok(G.GRUENDUNG_HAKEN.every((k) => haken[k]?.von === "Greta Gründung"), "die drei Haken der Bestellung sind gesetzt", Object.keys(haken));
+ok(G.GRUENDUNG_HAKEN.every((k) => haken[k]?.von === "Greta Gründung"), "Schritt 0 (von Hand) und die drei Haken der Bestellung sind gesetzt", Object.keys(haken));
 const t1b = await todo(R1);
 ok(t1b?.status === "erledigt" && t1b?.erledigt_art === "auto", "Auftrag ist erledigt (durch die Tatsache, nicht von Hand)", t1b);
 ok(await W.gruendungDarf(BESTELLT.id, R1), "24 Stunden nach dem Erledigen darf die Person noch nachsehen");
@@ -230,7 +260,11 @@ ok(w4.eskaliert === 1 && a3 && a3.stufe === "rot" && !a3.vorbei_am && /LIEGENGEB
 ok(!/Prüfmann/.test(`${a3?.titel} ${a3?.text}`), "Ampel-Text ohne Kundennamen");
 const w5 = await W.gruendungWaechter(TAGS);
 ok(w5.eskaliert === 0, "kein zweiter Alarm für dieselbe Sache", w5);
+await passLegen(R3);
+await M.globalArbeitsablaufHaken(R3, { schritt: G.GRUENDUNG_PASS_HAKEN, erledigt: true }, BESTELLT);
+const [hk3] = (await sqlPool`SELECT arbeitsablauf_haken AS h FROM fiaon_global_auftraege WHERE ref = ${R3}`) as any[];
 ok((await W.gruendungBestellt(R3, { bestellnummer: "ZX98Y7W6" }, BESTELLT)).ok && !!(await alarm(R3))?.vorbei_am, "bestellt → Ampel geht aus");
+ok(!!(typeof hk3?.h === "string" ? JSON.parse(hk3.h) : hk3?.h ?? {})[G.GRUENDUNG_PASS_HAKEN], "Schritt 0 stand vorher (von Hand)");
 // Die Station von anderer Hand gesetzt (Chefbüro): Der Wächter schließt den Auftrag.
 const R4 = await auftragNeu(4, { llc: "VON HAND LLC" });
 await W.gruendungWaechter(TAGS);

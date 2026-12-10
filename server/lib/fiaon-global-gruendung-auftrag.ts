@@ -24,7 +24,7 @@
 import { sqlPool } from "./db-pool";
 import { usBundesstaatName } from "../../shared/fiaon-global-bereich";
 import {
-  GRUENDUNG_ALARM_QUELLE, GRUENDUNG_ENV, GRUENDUNG_HAKEN, GRUENDUNG_QUELLE, GRUENDUNG_SETTING, GRUENDUNG_STATION,
+  GRUENDUNG_ALARM_QUELLE, GRUENDUNG_BESTELL_HAKEN, GRUENDUNG_ENV, GRUENDUNG_PASS_HAKEN, GRUENDUNG_QUELLE, GRUENDUNG_SETTING, GRUENDUNG_STATION,
   gruendungAlarmSchluessel, gruendungAnlegenJetzt, gruendungAnleitung, gruendungAuftragText, gruendungBestellnummer, gruendungEskalation, gruendungFaellig,
   gruendungLink, gruendungSchluessel, gruendungUeberfaellig, type GruendungSchrittSicht,
 } from "../../shared/fiaon-global-gruendung-auftrag";
@@ -267,7 +267,7 @@ export async function gruendungSicht(ref: string): Promise<GruendungSicht | null
     vorname: m.kontakt?.vorname, nachname: m.kontakt?.nachname,
     telefon: m.kontaktVorschlag?.telefon || m.kontakt?.telefon, wohnadresse: m.kontaktVorschlag?.adresse,
     usTelefon: m.gesellschaftPlus?.usTelefon,
-  });
+  }, await passStand(ref));
   const [s] = (await sqlPool`SELECT status, datum, intern FROM fiaon_global_schritte WHERE ref = ${ref} AND schluessel = ${GRUENDUNG_STATION} LIMIT 1`.catch(() => [])) as any[];
   const t = await auftragZu(ref);
   const nummer = /Bestellnummer\s+([A-Z0-9]{5,14})/.exec(String(s?.intern ?? ""))?.[1] ?? null;
@@ -280,6 +280,23 @@ export async function gruendungSicht(ref: string): Promise<GruendungSicht | null
     schritte: anleitung.schritte, fehlend: anleitung.fehlend,
     haken: (m.arbeitsablaufHaken ?? {}) as Record<string, { am: string; von: string }>,
   };
+}
+
+/** E-569: Wie viele Reisepass-Dateien liegen in der Akte (nicht gelöscht, nicht abgelehnt), und wann kam die neueste? */
+async function passStand(ref: string): Promise<{ anzahl: number; zuletztText: string | null }> {
+  const [r] = (await sqlPool`
+    SELECT COUNT(*)::int AS n, MAX(created_at) AS zuletzt FROM fiaon_global_dokumente
+     WHERE ref = ${ref} AND art = 'reisepass' AND geloescht_am IS NULL AND abgelehnt_am IS NULL`.catch(() => [])) as any[];
+  const n = Number(r?.n ?? 0);
+  return { anzahl: n, zuletztText: n > 0 && r?.zuletzt ? tagText(r.zuletzt) : null };
+}
+/** E-569: Ist Schritt 0 „Reisepass prüfen“ abgehakt? (arbeitsablauf_haken kann als JSON-Text in jsonb stehen, E-432.) */
+async function passGeprueft(ref: string): Promise<boolean> {
+  const [r] = (await sqlPool`SELECT arbeitsablauf_haken AS h FROM fiaon_global_auftraege WHERE ref = ${ref} LIMIT 1`.catch(() => [])) as any[];
+  let h: unknown = r?.h ?? null;
+  if (typeof h === "string") { try { h = JSON.parse(h); } catch { h = null; } }
+  if (typeof h === "string") { try { h = JSON.parse(h); } catch { h = null; } }
+  return !!(h && typeof h === "object" && (h as Record<string, unknown>)[GRUENDUNG_PASS_HAKEN]);
 }
 
 async function kandidatenAuchUnbezahlt(ref: string): Promise<Zeile[]> {
@@ -295,7 +312,8 @@ async function kandidatenAuchUnbezahlt(ref: string): Promise<Zeile[]> {
 type Erg<T> = ({ ok: true } & T) | { ok: false; status: number; error: string };
 
 /**
- * Der Mitarbeiter hat bestellt: Bestellnummer als Beleg. Setzt die drei Haken der Bestellung, die Station
+ * Der Mitarbeiter hat bestellt: Bestellnummer als Beleg. Vorher muss Schritt 0 „Reisepass prüfen“ abgehakt sein und ein Pass
+ * in der Akte liegen (E-569). Setzt die drei Haken der Bestellung, die Station
  * „Gründung eingereicht“ (heute, interne Zeile mit Nummer und Namen), schließt den Auftrag und löscht die Ampel.
  * Zweimal dieselbe Nummer ist kein Fehler (nichts passiert doppelt).
  */
@@ -310,13 +328,21 @@ export async function gruendungBestellt(ref: string, ein: { bestellnummer?: unkn
   const lage = lageAus(z);
   if (lage.bestand && String(z.station_status ?? "") !== "erledigt") return { ok: false, status: 409, error: "Hier wird eine bestehende Gesellschaft übernommen — es gibt nichts zu gründen. Bitte nichts beim Gründungspartner bestellen." };
   if (lage.startAb) return { ok: false, status: 409, error: `Der Auftrag startet erst am ${tagText(`${lage.startAb}T12:00:00Z`)} — bis dahin nichts bestellen und keine Gebühren auslösen.` };
+  // E-569: dritter Riegel — erst der geprüfte Reisepass, dann die Bestellung. Steht die Station schon (Nummer noch einmal
+  // eingetragen), ändert sich nichts mehr; dann bleibt es beim „nichts passiert doppelt“.
+  if (String(z.station_status ?? "") !== "erledigt") {
+    const pass = await passStand(ref);
+    if (pass.anzahl === 0) return { ok: false, status: 409, error: "In der Akte liegt kein Reisepass. Ohne geprüften Pass wird nicht bestellt — bitte Justin Bescheid sagen." };
+    if (!(await passGeprueft(ref))) return { ok: false, status: 409, error: "Erst den Reisepass prüfen und oben bei Schritt 0 „Reisepass prüfen“ abhaken — ohne geprüften Pass wird nicht bestellt." };
+  }
   const { globalArbeitsablaufHaken, globalStationSpeichern } = await import("./fiaon-global-mandat");
   const { berlinToday } = await import("./fiaon-time");
   if (String(z.station_status ?? "") !== "erledigt") {
     const st = await globalStationSpeichern(ref, { schluessel: GRUENDUNG_STATION, status: "erledigt", datum: berlinToday(), intern: `Bestellnummer ${nummer} (Registered Agent), eingetragen von ${agent.name}.` }, agent);
     if (!st.ok) return { ok: false, status: st.status, error: st.error };
   }
-  for (const key of GRUENDUNG_HAKEN) await globalArbeitsablaufHaken(ref, { schritt: key, erledigt: true }, agent).catch(() => null);
+  // Nur die drei Bestell-Haken — Schritt 0 (Reisepass) setzt nie die Bestellnummer, nur ein Mensch (E-569).
+  for (const key of GRUENDUNG_BESTELL_HAKEN) await globalArbeitsablaufHaken(ref, { schritt: key, erledigt: true }, agent).catch(() => null);
   const t = await auftragZu(ref);
   if (t && t.status !== "erledigt") {
     const { auftragErledigen } = await import("./fiaon-auftraege");

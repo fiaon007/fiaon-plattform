@@ -124,8 +124,8 @@ const BACKOFFICE: RundgangSchritt[] = [
     ziel: '[data-block="bestellen"]',
     titel: "Gründung bestellen.",
     text: "Ein Kunde hat bezahlt. Jetzt bestellst du seine US-Firma bei unserem US-Partner. Der Knopf „Gründung "
-      + "bestellen“ öffnet die Anleitung: Dort steht jedes Feld mit dem Wert zum Kopieren. Fertig bist du, wenn du "
-      + "die Bestellnummer eingetragen hast.",
+      + "bestellen“ öffnet die Anleitung. Zuerst prüfst du dort den Reisepass und hakst Schritt 0 ab. Dann steht jedes "
+      + "Feld mit dem Wert zum Kopieren. Fertig bist du, wenn du die Bestellnummer eingetragen hast.",
     tipp: "Vorher prüfen: Ist die Zahlung bestätigt? Ist die US-Nummer da? Fehlt etwas, frag Justin – und bestell noch nicht.",
   },
   {

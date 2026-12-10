@@ -84,6 +84,27 @@ export interface AgentUpdate {
 // Neueste zuerst.
 export const AGENT_UPDATES: AgentUpdate[] = [
   {
+    // E-567 (10.12.2026, Scheibe 3): fünf Räume im neuen Stil. Nicht „wichtig“ — alles geht wie vorher, nur klarer.
+    id: "2026-12-10-e567-raeume-1",
+    date: "2026-12-10",
+    category: "Verbessert",
+    title: "Neu gestaltet: Feed, Global, Availability, Team und Tools",
+    summary:
+      "Fünf Räume sehen jetzt aus wie das neue Office: links die Liste, rechts alles zum gewählten Eintrag. "
+      + "Jede Funktion ist geblieben – nur übersichtlicher, und jede Meldung steht im Bild.",
+    changes: [
+      "Global: Tipp auf eine Kachel filtert die Liste. Ein Klick zeigt rechts die Vorschau, „Akte öffnen“ bringt dich hinein.",
+      "Availability: Woche malen, Vorlagen mit „Rückgängig“, der Zähler zeigt deine Stunden (grün ab 15). Erst „Wochenplan speichern“ macht es gültig.",
+      "Feed: Neuigkeiten und Feedback – links die Liste, rechts der Eintrag.",
+      "Team: Leute und Team-Feed in einem Raum.",
+      "Tools: Paketfinder, Gespräch, Recht und Tages-Check im neuen Stil.",
+    ],
+    howto: [
+      "Jeder Raum hat unten rechts den Knopf „Rundgang“ – er erklärt die neue Ansicht Schritt für Schritt.",
+    ],
+    link: { href: "/agent/global", label: "Zu Global" },
+  },
+  {
     // E-567 (09.12.2026, Scheibe 2): Feinschliff am neuen Rahmen. Nicht „wichtig“ — nichts an der Bedienung ändert sich.
     id: "2026-12-09-e567-rahmen-fertig",
     date: "2026-12-09",

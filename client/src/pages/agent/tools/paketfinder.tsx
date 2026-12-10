@@ -22,17 +22,31 @@
 // Produkt (E-509/E-510) mit seinen Beträgen aus SAETZE_BETRAEGE, der Weg zum Angebot
 // (Honorarrechner oder persönlich) und „Zum Firmen-Cockpit: Leitfaden, Angebot gemeinsam
 // öffnen“. Sätze nur aus shared/fiaon-global-saetze.ts, kein Betrag getippt.
+//
+// E-567 (09.12.2026, neues Office): VORHER dunkle Fläche, blaue Antwort-Knöpfe ohne aria-pressed (der Knopf-Baustein
+// entstand bei jedem Zeichnen neu → Fokus weg), Ergebnis am Handy weit unten ohne Sprung, Kopier-Fehler und ein
+// fehlender Provisionssatz still verschluckt. NACHHER (B): Fragen links (Wahl-Karten mit aria-pressed), rechts der
+// Vorschlag in seiner Spalte (die eine dunkle Stelle: Paket, Rate, Laufzeit, Provision), darunter die drei Sätze;
+// am Handy springt die Seite EINMAL sanft zum Vorschlag. Kopieren meldet sich immer (Meldung + am Knopf), ein
+// fehlender Satz steht als Hinweis da. Rechnung, Preise, Sätze und Abfrage sind unverändert.
+//
+// E-567 Prüfrunde (10.12.2026): VORHER blieb der Vorschlag am Rechner nicht stehen (die Spalte war fast so hoch wie
+// die Fragen; „Budget · ändern“ rollte den Regler in die Mitte und Paket + Rate aus dem Bild); zwischen 900 und 1099 px
+// und bei jedem späteren Paketwechsel sprang die Seite nicht zum Vorschlag. NACHHER stehen die „Drei Sätze“ am Rechner
+// links unter den Fragen (so bleibt der Vorschlag rechts wirklich stehen; einspaltig bleibt die Reihenfolge Fragen →
+// Vorschlag → Sätze), „ändern“ rollt nur so weit wie nötig, und jedes neue Paket wird gezeigt, wenn es außer Sicht ist —
+// nie während du den Regler ziehst.
 // ═══════════════════════════════════════════════════════════════════════════
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "wouter";
-import { ArrowLeft, Copy, Check } from "lucide-react";
+import { ChevronLeft, Copy, Check, ArrowUpRight } from "lucide-react";
 import { AgentShell, api } from "../shared";
-import { useOffice } from "../OfficeShell";
+import { useNeueSeite, useMeldung, Seite, Seitenkopf, Karte, ohneBewegung } from "../office-neu/bausteine";
 import { PAKETE, type Paket } from "@shared/fiaon-pakete";
 import { AUSKUNFT_PREISE_CENTS, auskunftSchluessel, euroText } from "@shared/fiaon-auskunft";
 import { FESTE_SAETZE, SAETZE_BETRAEGE, WEITERE_SAETZE } from "@shared/fiaon-global-saetze";
 import { globalStartUrl } from "@shared/fiaon-global-wege";
-import "@/styles/office-tools.css";
+import { ToolsReiter, WahlKarte, Frage, Betrag, Haken, Leerstand, markieren, useErgebnisZeigen, useObenBeiWechsel, KOPIER_FEHLER } from "./tools-teile";
 
 // E-556: das eine Produkt von FIAON Global — Beträge aus der Preisquelle, Sätze aus dem Sprachleitfaden.
 const GL_BETRAG = SAETZE_BETRAEGE.de;
@@ -49,6 +63,7 @@ type Dringlich = "ruhig" | "bald" | "sofort";
 
 const euro = (c: number) => (c / 100).toLocaleString("de-DE", { style: "currency", currency: "EUR" });
 const euro0 = (c: number) => (c / 100).toLocaleString("de-DE", { style: "currency", currency: "EUR", maximumFractionDigits: 0 });
+const BUDGET_MAX = 260;
 
 /** Was in den Paketen steckt (Leistungen, keine Preise — die kommen aus dem Katalog). */
 const LEISTUNG: Record<string, { kurz: string; punkte: string[] }> = {
@@ -108,16 +123,23 @@ const ZIEL_SATZ: Record<Ziel, string> = {
 export default function AgentPaketfinderPage() { return <AgentShell><PaketfinderInnen /></AgentShell>; }
 
 function PaketfinderInnen() {
-  const { dunkel, titel } = useOffice();
-  useEffect(() => { dunkel(true); titel("Tools · Paketfinder"); }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  useNeueSeite("Tools");
+  const melden = useMeldung();
   const [satz, setSatz] = useState(0.25);
-  useEffect(() => { api("/agent/provision-satz").then((r) => { if (r.ok && r.json?.satz) setSatz(Number(r.json.satz)); }).catch(() => {}); }, []);
+  // E-567: VORHER fiel der Satz bei einem Fehler still auf 25 % zurück — NACHHER steht dann ein Hinweis am Vorschlag.
+  const [satzFehlt, setSatzFehlt] = useState(false);
+  useEffect(() => { api("/agent/provision-satz").then((r) => { if (r.ok && r.json?.satz) setSatz(Number(r.json.satz)); else setSatzFehlt(true); }).catch(() => { setSatzFehlt(true); }); }, []);
   const [art, setArt] = useState<Art>("privat");
   const [ziel, setZiel] = useState<Ziel | "">("");
   const [negativ, setNegativ] = useState<Negativ | "">("");
   const [dringlich, setDringlich] = useState<Dringlich | "">("");
   const [budget, setBudget] = useState(80);
   const [kopiert, setKopiert] = useState<number | null>(null);
+  const [kopierFehler, setKopierFehler] = useState<number | null>(null);
+  const satzRefs = useRef<(HTMLParagraphElement | null)[]>([]);
+  const ergebnisRef = useRef<HTMLDivElement>(null);
+  const budgetRef = useRef<HTMLDivElement>(null);
+  const reglerRef = useRef<HTMLInputElement>(null);
 
   const fertig = art === "privat" && !!ziel && !!negativ && !!dringlich;
   const e = useMemo(() => (fertig ? finden(art, ziel as Ziel, negativ as Negativ, dringlich as Dringlich, budget) : null), [art, ziel, negativ, dringlich, budget, fertig]);
@@ -128,120 +150,198 @@ function PaketfinderInnen() {
     { t: "Nutzen", s: ZIEL_SATZ[ziel as Ziel] },
     { t: "Abschluss", s: e.paket.abo ? `Wenn das für Sie passt, schicke ich Ihnen jetzt die Zahlungsdaten. Mit der ersten Rate ist Ihr Bereich aktiv, und wir buchen direkt Ihr Startgespräch – fünfzehn Minuten, dann weiß Ihre Ansprechpartnerin genau, worum es bei Ihnen geht. Ihre Bonitätsauskunft bekommen Sie mit Paket für ${euroText(AUSKUNFT_PREISE_CENTS.privat.mitAbo)} dazu.` : "Wenn das für Sie passt, schicke ich Ihnen jetzt die Zahlungsdaten. Nach dem Eingang fordert FIAON Ihre Datenkopien bei den Auskunfteien an, und Sie sehen jeden Eintrag erklärt in Ihrem Bereich – mit Handlungsplan." },
   ] : [];
-  const kopieren = async (i: number, text: string) => { try { await navigator.clipboard.writeText(text); setKopiert(i); setTimeout(() => setKopiert(null), 1800); } catch { /* egal */ } };
-  const Opt = <T extends string>({ wert, an, setzen, b, s }: { wert: T; an: T | ""; setzen: (v: T) => void; b: string; s?: string }) => (
-    <button type="button" className={`to-option${an === wert ? " an" : ""}`} onClick={() => setzen(wert)}><b>{b}</b>{s && <small>{s}</small>}</button>
-  );
+  // E-567: VORHER wurde ein Kopier-Fehler verschluckt („egal“) — NACHHER Meldung + Hinweis am Knopf, der Satz ist markiert.
+  const kopieren = async (i: number, text: string) => {
+    try {
+      await navigator.clipboard.writeText(text);
+      setKopierFehler(null); setKopiert(i); setTimeout(() => setKopiert(null), 1800);
+      // Prüfrunde: mit dem Namen des Satzes — zweimal schnell kopiert standen sonst zwei gleiche Meldungen übereinander.
+      melden(`Satz „${saetze[i]?.t ?? ""}“ kopiert – du kannst ihn jetzt einfügen.`);
+    } catch {
+      setKopierFehler(i); markieren(satzRefs.current[i] ?? null); melden(KOPIER_FEHLER, "fehler");
+    }
+  };
+  // Steht der Vorschlag außer Sicht (einspaltig unter den Fragen), rollt die Seite sanft hin — bei jedem neuen Paket und
+  // bei „Unternehmen“, aber nie, während du den Budget-Regler ziehst (dann erst, wenn du ihn loslässt und verlässt).
+  useErgebnisZeigen(art === "business" ? "business" : e ? `privat-${e.paket.key}` : "", ergebnisRef, false,
+    () => melden(e ? `Neuer Vorschlag: ${e.paket.label} – er steht unter den Fragen.` : "Der Vorschlag steht unter den Fragen."));
+  // Am Rechner rollt der Vorschlag in seiner Spalte: Wechselt das Paket oder die Kundenart, steht er wieder oben (Paketname sichtbar).
+  useObenBeiWechsel(ergebnisRef, `${art}-${e?.paket.key ?? ""}`);
+  // Prüfrunde: VORHER block "center" — der Regler kam in die Mitte, Paket und Rate rutschten oben aus dem Bild.
+  // NACHHER nur so weit wie nötig (steht er schon im Bild, rollt nichts).
+  const budgetAendern = () => {
+    budgetRef.current?.scrollIntoView({ block: "nearest", behavior: ohneBewegung() ? "auto" : "smooth" });
+    window.setTimeout(() => reglerRef.current?.focus({ preventScroll: true }), 250);
+  };
+  const offen = [!ziel && "Ziel des Kunden", !negativ && "Negativeinträge", !dringlich && "Dringlichkeit"].filter(Boolean) as string[];
 
   return (
-    <div className="to">
-      <section className="to-kopf">
-        <div>
-          <span className="to-pille">Tools · Paketfinder</span>
-          <h1>Welches Paket <span className="to-verlauf">passt?</span></h1>
-          <p>Vier Fragen aus dem Gespräch – das Werkzeug zeigt das Paket aus dem Katalog, die Rate, deine Provision und drei Sätze, die du dem Kunden sagen kannst.</p>
+    <div className="r-tools" data-fiaon="tools-paketfinder" lang="de">
+      <Seite className="r-tools-seite">
+        <Seitenkopf auge="Tools · Paketfinder" titel="Welches Paket passt?"
+          unter="Vier Fragen aus dem Gespräch – du siehst das Paket aus dem Katalog, die Rate, deine Provision und drei Sätze, die du dem Kunden sagen kannst."
+          tun={<Link href="/agent/tools" className="r-tools-alle"><ChevronLeft size={16} strokeWidth={1.8} aria-hidden="true" />Alle Tools</Link>} />
+        <ToolsReiter aktiv="/agent/tools/paketfinder" />
+
+        {/* Prüfrunde: Am Rechner stehen links die Fragen UND die drei Sätze — so ist die linke Spalte länger als der Vorschlag,
+            und der Vorschlag bleibt rechts wirklich stehen. Einspaltig ordnet das CSS: Fragen → Vorschlag → Sätze. */}
+        <div className="r-tools-spalten r-tools-spalten-paket">
+          <div className="r-tools-spalte r-tools-spalte-links">
+          <Karte titel="Deine Fragen" hinweis={art === "privat" ? "Tipp an, was der Kunde sagt. Der Vorschlag rechnet sofort mit." : "Für Unternehmen gibt es ein Produkt – du siehst es im Vorschlag."} i={0} className="r-tools-karte-fragen">
+            <div className="r-tools-fragen">
+              <Frage nr={1} titel="Wer ist der Kunde?" fertig>
+                <div className="r-tools-wahlen zwei">
+                  <WahlKarte wert="privat" an={art} setzen={setArt} b="Privatkunde" s="Start · Pro · Ultra · High-End" />
+                  <WahlKarte wert="business" an={art} setzen={setArt} b="Unternehmen" s="FIAON Global · ein Produkt" />
+                </div>
+              </Frage>
+              {art === "privat" && (
+                <Frage nr={2} titel="Was will der Kunde erreichen?" fertig={!!ziel}>
+                  <div className="r-tools-wahlen">
+                    <WahlKarte wert="kreditkarte" an={ziel} setzen={setZiel} b="Kreditkarte" s="Karte trotz Vergangenheit" />
+                    <WahlKarte wert="kredit" an={ziel} setzen={setZiel} b="Kredit" s="Finanzierung, Auto, Umschuldung" />
+                    <WahlKarte wert="wohnung" an={ziel} setzen={setZiel} b="Wohnung" s="Auskunft für den Vermieter" />
+                    <WahlKarte wert="unternehmen" an={ziel} setzen={setZiel} b="Selbstständigkeit" s="Gründung, Konto, erste Karte" />
+                  </div>
+                </Frage>
+              )}
+              {art === "business" && (
+                <div className="r-tools-global-frage">
+                  <p>Die früheren Business-Abos und die vier Global-Pakete werden nicht mehr verkauft. Der Paketfinder rechnet für Unternehmen deshalb nichts aus.</p>
+                  <p>Im Vorschlag stehen das eine Produkt, seine Beträge, was du nie zusagst und woher das Angebot kommt. Leitfaden und Sätze liegen im Firmen-Cockpit.</p>
+                </div>
+              )}
+              {art === "privat" && (<>
+                <Frage nr={3} titel="Gibt es Negativeinträge?" fertig={!!negativ}>
+                  <div className="r-tools-wahlen drei">
+                    <WahlKarte wert="ja" an={negativ} setzen={setNegativ} b="Ja" s="Mahnung, Inkasso, Titel, Insolvenz" />
+                    <WahlKarte wert="nein" an={negativ} setzen={setNegativ} b="Nein" s="Nur Score oder Anfragen" />
+                    <WahlKarte wert="unklar" an={negativ} setzen={setNegativ} b="Weiß er nicht" s="Die Auskunft zeigt es" />
+                  </div>
+                </Frage>
+                <Frage nr={4} titel="Wie dringend ist es?" fertig={!!dringlich}>
+                  <div className="r-tools-wahlen drei">
+                    <WahlKarte wert="ruhig" an={dringlich} setzen={setDringlich} b="Entspannt" s="Kein Termin im Nacken" />
+                    <WahlKarte wert="bald" an={dringlich} setzen={setDringlich} b="In den nächsten Wochen" s="Antrag oder Bewerbung geplant" />
+                    <WahlKarte wert="sofort" an={dringlich} setzen={setDringlich} b="Sofort" s="Frist läuft, Brief liegt da" />
+                  </div>
+                </Frage>
+                <Frage titel="Budget im Monat" hinweis="Liegt das passende Paket darüber, schlägt das Werkzeug das größte Paket vor, das ins Budget passt.">
+                  <div className="r-tools-budget" ref={budgetRef}>
+                    <div className="r-tools-budget-kopf">
+                      <span id="r-tools-budget-text">Was der Kunde monatlich tragen kann</span>
+                      <b className="r-tools-budget-zahl" aria-hidden="true">{budget}<small>€</small></b>
+                    </div>
+                    <input ref={reglerRef} type="range" className="r-tools-regler" min={0} max={BUDGET_MAX} step={5} value={budget} onChange={(ev) => setBudget(Number(ev.target.value))}
+                      aria-label="Budget im Monat" aria-describedby="r-tools-budget-text" aria-valuetext={`${budget} Euro im Monat`}
+                      style={{ ["--wert" as any]: `${(budget / BUDGET_MAX) * 100}%` }} />
+                    <div className="r-tools-skala" aria-hidden="true"><span>0 €</span><span>{BUDGET_MAX / 2} €</span><span>{BUDGET_MAX} €</span></div>
+                  </div>
+                </Frage>
+              </>)}
+            </div>
+          </Karte>
+
+          {e && (
+            <Karte titel="Drei Sätze fürs Gespräch" hinweis="Kunde wird gesiezt · zum Vorlesen oder Kopieren" i={2} className="r-tools-karte-saetze">
+              <div className="r-tools-saetze">
+                {saetze.map((x, i) => (
+                  <div key={x.t} className="r-tools-satz" style={{ ["--i" as any]: i }}>
+                    <div className="r-tools-satz-kopf"><small>{x.t}</small><span>{i + 1} von 3</span></div>
+                    <p ref={(el) => { satzRefs.current[i] = el; }}>{x.s}</p>
+                    <div className="r-tools-satz-fuss">
+                      {kopierFehler === i && <span className="on-fehlertext" role="alert">{KOPIER_FEHLER}</span>}
+                      <button type="button" className={`r-tools-kopier${kopiert === i ? " kopiert" : ""}`} onClick={() => void kopieren(i, x.s)} aria-label={`Satz „${x.t}“ kopieren`}>
+                        {kopiert === i ? <><Check size={14} aria-hidden="true" /> Kopiert</> : <><Copy size={14} strokeWidth={1.75} aria-hidden="true" /> Kopieren</>}
+                      </button>
+                    </div>
+                  </div>
+                ))}
+              </div>
+              <p className="r-tools-fussnote r-tools-fussnote-abstand">Preise kommen aus dem FIAON-Katalog, dein Provisionssatz aus deinen Einstellungen. Über Konto, Karte und Rahmen entscheidet immer die Bank – das sagst du dem Kunden auch so.</p>
+            </Karte>
+          )}
+          </div>
+
+          {/* Die Seitenspalte heißt wie im Arbeitsplatz „…-akte“: Sie bleibt am Rechner in ihrer Spalte stehen (Bauanleitung §4). */}
+          <Karte className="r-tools-ergebnis r-tools-ergebnis-akte r-tools-klebt" i={1}>
+            <div ref={ergebnisRef} className="r-tools-anker" aria-hidden="true" />
+            {art === "business" ? (
+              <>
+                <div className="r-tools-held">
+                  <span className="r-tools-held-chip"><i className="on-punkt-farbe still" aria-hidden="true" />FIAON Global · ein Produkt seit 13.11.2026</span>
+                  <h2 className="r-tools-held-gross mittel">{WEITERE_SAETZE.PRODUKTNAME.de}</h2>
+                  <p className="r-tools-held-text">FIAON gründet die US-Gesellschaft, holt jede Unterlage ein und bereitet die Anträge vor.</p>
+                  <ul className="r-tools-held-liste" aria-label="Die Beträge">
+                    <li><span>Gründung mit aktiver Betreuung im 1. Jahr</span><b>{GL_BETRAG.honorarAuftrag}</b><small>Fällig mit Vertragsschluss.</small></li>
+                    <li><span>Fast-Track auf Wunsch</span><b>{GL_BETRAG.fastTrack}</b><small>Für Vorrang in allen Schritten.</small></li>
+                    <li><span>Jahresbetreuung ab dem 2. Jahr</span><b>{GL_BETRAG.jahresbetreuung}</b><small>Im Jahr, auf Wunsch; sie verlängert sich nicht von selbst.</small></li>
+                    <li><span>Erfolgshonorar</span><b>mindestens {GL_BETRAG.erfolgMin}</b><small>Fällig mit der Eintragung; es richtet sich nach dem Kapitalrahmen. Den Euro-Betrag nennst du nur aus dem Angebot des Kunden.</small></li>
+                  </ul>
+                </div>
+                <div className="r-tools-details">
+                  <section className="r-tools-abschnitt">
+                    <h3>Was du nie zusagst</h3>
+                    <p>Keine Karte, kein Konto, keinen Rahmen, keinen Zins und keine Frist. Für Konto, Karte und Finanzierung sagst du:</p>
+                    <q className="r-tools-zitat">{GL_ANTRAG}</q>
+                  </section>
+                  <section className="r-tools-abschnitt">
+                    <h3>Woher das Angebot kommt</h3>
+                    <p>Das Angebot fordert der Kunde im Honorarrechner an — Deutschland und Schweiz, mit Kapital, unter 1 Mio. US-$, am besten gemeinsam im Erstgespräch.</p>
+                    <p>Österreich, andere Länder, ab 1 Mio. US-$, eine bestehende LLC oder ohne Kapital: Das Angebot kommt persönlich von Justin.</p>
+                  </section>
+                  <p className="r-tools-hinweiszeile"><i className="on-punkt-farbe warn" aria-hidden="true" /><span><b>Österreich:</b> keine Beträge — dort sagst du „{WEITERE_SAETZE["HONORAR-AT"].de}“ Die Beträge oben sind dein Wissen für Kunden aus Deutschland und der Schweiz.</span></p>
+                  <div className="r-tools-knoepfe">
+                    <a href={GL_RECHNER_URL} target="_blank" rel="noopener noreferrer" className="on-knopf" title={`Öffnet ${GL_RECHNER_TEXT} in einem neuen Tab`}>Honorarrechner öffnen<ArrowUpRight size={15} strokeWidth={1.8} aria-hidden="true" /></a>
+                    <Link href="/agent/firmen" className="on-leise-knopf">Zum Firmen-Cockpit</Link>
+                  </div>
+                  <p className="r-tools-fussnote">Honorarrechner: {GL_RECHNER_TEXT} (neuer Tab). Firmen-Cockpit: Leitfaden, Angebot gemeinsam öffnen.</p>
+                </div>
+              </>
+            ) : !e ? (
+              <Leerstand titel="Dein Vorschlag" text="Beantworte die Fragen – der Vorschlag erscheint hier, sobald alles gesetzt ist." offen={offen} />
+            ) : (
+              <>
+                <div className="r-tools-held" key={e.paket.key}>
+                  <span className="r-tools-held-chip"><i className="on-punkt-farbe still" aria-hidden="true" />{e.paket.abo ? "Abo · 12 Raten" : "Einmalig"}</span>
+                  <h2 className="r-tools-held-gross">{e.paket.label}</h2>
+                  <p className="r-tools-held-text">{LEISTUNG[e.paket.key]?.kurz ? `${LEISTUNG[e.paket.key].kurz}.` : "FIAON-Bonitätsauswertung aus Ausweis und Kontoauszug – Bonität aus Sicht einer Bank, mit Ampel, Finanzwert und Plan – ohne Abo."}</p>
+                  <div className="r-tools-held-zahlen">
+                    <div className="r-tools-held-zahl"><span>Rate</span><b><Betrag cents={e.paket.preisCents} /></b><small>{e.paket.abo ? "im Monat" : "einmalig"}</small></div>
+                    <div className="r-tools-held-zahl"><span>Laufzeit</span><b>{laufzeit}<em> {e.paket.abo ? "Raten" : "Zahlung"}</em></b><small>{e.paket.abo ? "dann entscheidet der Kunde" : "kein Abo"}</small></div>
+                    <div className="r-tools-held-zahl hervor"><span>Meine Provision</span><b><Betrag cents={provisionRate} /></b><small>je bankbestätigter Rate ({Math.round(satz * 100)}&nbsp;%){e.paket.abo && <span className="r-tools-held-zahl-extra">{euro(provisionRate * 12)} über 12 Raten</span>}</small></div>
+                  </div>
+                </div>
+                <div className="r-tools-details">
+                  {satzFehlt && <p className="r-tools-tipp"><i className="on-punkt-farbe warn" aria-hidden="true" />Provision mit der Vorgabe {Math.round(satz * 100)}&nbsp;% gerechnet – dein persönlicher Satz war gerade nicht abrufbar. Lad die Seite neu, dann versucht das Werkzeug es noch einmal.</p>}
+                  {e.budgetHinweis && <p className="r-tools-hinweiszeile"><i className="on-punkt-farbe warn" aria-hidden="true" /><span>{e.budgetHinweis}</span></p>}
+                  <section className="r-tools-abschnitt">
+                    <h3>Warum dieses Paket</h3>
+                    <ul className="r-tools-punkte">{e.gruende.map((g) => <li key={g}><i className="on-punkt-farbe blau" aria-hidden="true" />{g}</li>)}</ul>
+                  </section>
+                  {LEISTUNG[e.paket.key] && (
+                    <section className="r-tools-abschnitt">
+                      <h3>Was drin ist</h3>
+                      <ul className="r-tools-punkte">{LEISTUNG[e.paket.key].punkte.map((p) => <li key={p}><Haken groesse={14} />{p}</li>)}</ul>
+                    </section>
+                  )}
+                  {e.alternative && (
+                    <div className="r-tools-alternative">
+                      <div>
+                        <small>{e.alternativeText}</small>
+                        <b>{e.alternative.label}</b>
+                        <span>{e.alternative.abo ? "im Monat" : "einmalig"}, deine Provision {euro(Math.round(e.alternative.preisCents * satz))} je Rate.</span>
+                      </div>
+                      <em>{euro(e.alternative.preisCents)}</em>
+                    </div>
+                  )}
+                  <button type="button" className="r-tools-textknopf" onClick={budgetAendern}>Budget {budget} € im Monat · ändern</button>
+                </div>
+              </>
+            )}
+          </Karte>
         </div>
-        <Link href="/agent/tools" className="to-zurueck"><ArrowLeft size={15} strokeWidth={1.75} /> Alle Tools</Link>
-      </section>
-
-      <div className="to-spalten breit">
-        <section className="to-block">
-          <div className="to-frage"><b>Wer ist der Kunde?</b>
-            <div className="to-optionen zwei">
-              <Opt wert="privat" an={art} setzen={setArt} b="Privatkunde" s="Start · Pro · Ultra · High-End" />
-              <Opt wert="business" an={art} setzen={setArt} b="Unternehmen" s="FIAON Global · ein Produkt" />
-            </div>
-          </div>
-          {art === "privat" && (
-            <div className="to-frage"><b>Was will der Kunde erreichen?</b>
-              <div className="to-optionen">
-                <Opt wert="kreditkarte" an={ziel} setzen={setZiel} b="Kreditkarte" s="Karte trotz Vergangenheit" />
-                <Opt wert="kredit" an={ziel} setzen={setZiel} b="Kredit" s="Finanzierung, Auto, Umschuldung" />
-                <Opt wert="wohnung" an={ziel} setzen={setZiel} b="Wohnung" s="Auskunft für den Vermieter" />
-                <Opt wert="unternehmen" an={ziel} setzen={setZiel} b="Selbstständigkeit" s="Gründung, Konto, erste Karte" />
-              </div>
-            </div>
-          )}
-          {art === "business" && (
-            <div className="to-frage"><b>Für Unternehmen: FIAON Global · {WEITERE_SAETZE.PRODUKTNAME.de}</b>
-              <p className="leise">Die früheren Business-Abos und die vier Global-Pakete werden nicht mehr verkauft. Seit dem 13.11.2026 gibt es ein Produkt: FIAON gründet die US-Gesellschaft, holt jede Unterlage ein und bereitet die Anträge vor. Sag keine Karte, kein Konto, keinen Rahmen, keinen Zins und keine Frist zu — für Konto, Karte und Finanzierung sagst du: „{GL_ANTRAG}“</p>
-              <ul className="to-liste">
-                <li><b style={{ color: "#fff", fontWeight: 500 }}>Gründung mit aktiver Betreuung im 1. Jahr</b> – {GL_BETRAG.honorarAuftrag}, fällig mit Vertragsschluss.</li>
-                <li><b style={{ color: "#fff", fontWeight: 500 }}>Fast-Track auf Wunsch</b> – {GL_BETRAG.fastTrack} für Vorrang in allen Schritten.</li>
-                <li><b style={{ color: "#fff", fontWeight: 500 }}>Jahresbetreuung ab dem 2. Jahr</b> – {GL_BETRAG.jahresbetreuung} im Jahr, auf Wunsch; sie verlängert sich nicht von selbst.</li>
-                <li><b style={{ color: "#fff", fontWeight: 500 }}>Erfolgshonorar</b> – mindestens {GL_BETRAG.erfolgMin}, fällig mit der Eintragung; es richtet sich nach dem Kapitalrahmen. Den Euro-Betrag nennst du nur aus dem Angebot des Kunden.</li>
-              </ul>
-              <p className="leise">Die Beträge sind dein Wissen für Kunden aus Deutschland und der Schweiz. Österreich: keine Beträge — dort sagst du „{WEITERE_SAETZE["HONORAR-AT"].de}“</p>
-              <p className="leise">Das Angebot fordert der Kunde im Honorarrechner an — Deutschland und Schweiz, mit Kapital, unter 1 Mio. US-$, am besten gemeinsam im Erstgespräch: <a href={GL_RECHNER_URL} target="_blank" rel="noopener noreferrer" style={{ color: "#fff" }}>{GL_RECHNER_TEXT}</a>. Österreich, andere Länder, ab 1 Mio. US-$, eine bestehende LLC oder ohne Kapital: Das Angebot kommt persönlich von Justin.</p>
-              <Link href="/agent/firmen" className="to-zurueck">Zum Firmen-Cockpit: Leitfaden, Angebot gemeinsam öffnen</Link>
-            </div>
-          )}
-          {art === "privat" && (<>
-          <div className="to-frage"><b>Gibt es Negativeinträge?</b>
-            <div className="to-optionen">
-              <Opt wert="ja" an={negativ} setzen={setNegativ} b="Ja" s="Mahnung, Inkasso, Titel, Insolvenz" />
-              <Opt wert="nein" an={negativ} setzen={setNegativ} b="Nein" s="Nur Score oder Anfragen" />
-              <Opt wert="unklar" an={negativ} setzen={setNegativ} b="Weiß er nicht" s="Die Auskunft zeigt es" />
-            </div>
-          </div>
-          <div className="to-frage"><b>Wie dringend ist es?</b>
-            <div className="to-optionen">
-              <Opt wert="ruhig" an={dringlich} setzen={setDringlich} b="Entspannt" s="Kein Termin im Nacken" />
-              <Opt wert="bald" an={dringlich} setzen={setDringlich} b="In den nächsten Wochen" s="Antrag oder Bewerbung geplant" />
-              <Opt wert="sofort" an={dringlich} setzen={setDringlich} b="Sofort" s="Frist läuft, Brief liegt da" />
-            </div>
-          </div>
-          <div className="to-frage"><b>Budget im Monat</b>
-            <div className="to-regler">
-              <div className="to-regler-kopf"><span>Was der Kunde monatlich tragen kann</span><b>{budget} €</b></div>
-              <input type="range" min={0} max={260} step={5} value={budget} onChange={(ev) => setBudget(Number(ev.target.value))} aria-label="Budget im Monat" />
-            </div>
-          </div>
-          </>)}
-        </section>
-
-        <section className={`to-block${e ? " hervor" : ""}`}>
-          {!e ? (
-            <>
-              <div className="to-block-kopf"><b>Dein Vorschlag</b></div>
-              <p className="leise">{art === "business" ? "Für Unternehmen rechnet dieses Werkzeug nichts aus: Das eine Produkt steht links. Das Angebot fordert der Kunde im Honorarrechner an — am besten gemeinsam im Erstgespräch; Leitfaden und Sätze liegen im Firmen-Cockpit." : "Beantworte die Fragen links – der Vorschlag erscheint hier, sobald alles gesetzt ist."}</p>
-            </>
-          ) : (
-            <div className="to-ergebnis">
-              <span className="to-stufe" style={{ background: "#1d4ed8" }}>{e.paket.abo ? "Abo · 12 Raten" : "Einmalig"}</span>
-              <h3>{e.paket.label}</h3>
-              <p>{LEISTUNG[e.paket.key]?.kurz ? `${LEISTUNG[e.paket.key].kurz}.` : "FIAON-Bonitätsauswertung aus Ausweis und Kontoauszug – Bonität aus Sicht einer Bank, mit Ampel, Finanzwert und Plan – ohne Abo."}</p>
-              <div className="to-zahlen">
-                <div className="to-zahl"><small>Rate</small><b>{euro(e.paket.preisCents)}</b><span>{e.paket.abo ? "im Monat" : "einmalig"}</span></div>
-                <div className="to-zahl"><small>Laufzeit</small><b>{laufzeit}</b><span>{e.paket.abo ? "Raten, dann entscheidet der Kunde" : "Zahlung, kein Abo"}</span></div>
-                <div className="to-zahl hervor"><small>Meine Provision</small><b>{euro(provisionRate)}</b><span>je bankbestätigter Rate ({Math.round(satz * 100)} %){e.paket.abo ? ` · ${euro(provisionRate * 12)} über 12 Raten` : ""}</span></div>
-              </div>
-              {e.budgetHinweis && <p className="leise" style={{ color: "#fde68a" }}>{e.budgetHinweis}</p>}
-              <ul className="to-liste">{e.gruende.map((g) => <li key={g}>{g}</li>)}</ul>
-              {LEISTUNG[e.paket.key] && (
-                <div className="to-frage"><b>Was drin ist</b><ul className="to-liste">{LEISTUNG[e.paket.key].punkte.map((p) => <li key={p}>{p}</li>)}</ul></div>
-              )}
-              {e.alternative && (
-                <p className="leise">{e.alternativeText}: <b style={{ color: "#fff", fontWeight: 500 }}>{e.alternative.label}</b> – {euro(e.alternative.preisCents)}{e.alternative.abo ? " im Monat" : " einmalig"}, deine Provision {euro(Math.round(e.alternative.preisCents * satz))} je Rate.</p>
-              )}
-            </div>
-          )}
-        </section>
-      </div>
-
-      {e && (
-        <section className="to-block leicht">
-          <div className="to-block-kopf"><b>Drei Sätze fürs Gespräch</b><small>Kunde wird gesiezt · zum Vorlesen oder Kopieren</small></div>
-          {saetze.map((x, i) => (
-            <div key={x.t} className="to-satz">
-              <small>{x.t}</small>
-              <p>{x.s}</p>
-              <div className="fuss"><button type="button" className="to-knopf still klein" onClick={() => void kopieren(i, x.s)}>{kopiert === i ? <><Check size={13} /> Kopiert</> : <><Copy size={13} strokeWidth={1.75} /> Kopieren</>}</button></div>
-            </div>
-          ))}
-          <p className="to-fussnote">Preise kommen aus dem Katalog (shared/fiaon-pakete.ts), der Provisionssatz aus den Einstellungen. Über Konto, Karte und Rahmen entscheidet immer die Bank – das sagst du dem Kunden auch so.</p>
-        </section>
-      )}
+      </Seite>
     </div>
   );
 }

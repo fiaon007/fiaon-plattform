@@ -1,0 +1,453 @@
+/* ═══════════════════════════════════════════════════════════════════════════
+   DER RAUM „TEAM“ IM NEUEN OFFICE (E-567, 09.12.2026) — /agent/flur + /agent/space · Präfix .r-team-
+   C: große dünne Zeile + Kacheln mit je einer dünnen Zahl. B: links „Wer ist da“, rechts der Feed.
+   Kein Blau: Weiß, Milchglas, Grau, Graphit. Farbe nur als kleiner Punkt (.on-punkt-farbe). Schrift 200–500.
+   Nichts klebt über dem Inhalt. Die Ecke unten rechts bleibt frei (Telefon- und Rundgang-Knopf) — auf jeder Breite.
+   Gegenstück: client/src/pages/agent/team-raum.tsx. Bausteine: office-neu.css + office-bausteine.css.
+   Die Fenster (Baustein Dialog) hängen am <body>, nicht im Raum: Ihr Inhalt trägt die Marke .r-team-dialog,
+   die Regeln dafür heißen .on-dialog:has(.r-team-dialog) …
+   Fix-Runde 1 (10.12.2026): Fenster-Regeln greifen, Fußraum überall, Beträge nie gekürzt, Rundgang in Graphit, Raster.
+   ═══════════════════════════════════════════════════════════════════════════ */
+.r-team{font-family:var(--on-schrift);color:var(--on-tinte);-webkit-font-smoothing:antialiased;padding-bottom:112px}   /* Fußraum: Rundgang- und Telefonknopf liegen unten rechts */
+.r-team *,.on-dialog:has(.r-team-dialog),.on-dialog:has(.r-team-dialog) *{box-sizing:border-box}
+:where(.r-team,.on-dialog:has(.r-team-dialog)) :is(b,strong,h2,h3,h4){font-weight:500}
+.r-team a{color:inherit}
+.r-team button,.on-dialog:has(.r-team-dialog) button{font-family:inherit}
+.r-team :focus-visible:not(input):not(textarea):not(select),
+.on-dialog:has(.r-team-dialog) :focus-visible:not(input):not(textarea):not(select){outline:2px solid #1d1d1f;outline-offset:2px}
+/* Schreibmarke und Markierung in Graphit (am iPhone sonst Systemblau) */
+.r-team :is(input,textarea){caret-color:#1d1d1f;accent-color:#1d1d1f}
+.r-team ::selection{background:rgba(29,29,31,.14)}
+.r-team .on-kennzahl.blau ::selection{background:rgba(255,255,255,.3)}
+.r-team-zeichen{flex:0 0 auto;display:block}
+
+/* ── Kopf: der Knopf „Beitrag schreiben“ ── */
+.r-team-schreiben-knopf svg{color:var(--on-tinte)}
+
+/* ── C · Kacheln: zwei gleich breite Gruppen, alle Kacheln gleich breit, eine Fuge (12 px) ── */
+.r-team-kacheln{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-items:stretch}
+.r-team-kachelgruppe{display:flex;flex-direction:column;gap:8px;min-width:0;height:100%}
+.r-team-kacheln>.sp-tagesleiste{min-width:0;display:flex;flex-direction:column}
+.r-team-kacheln>.sp-tagesleiste>.r-team-kachelgruppe{flex:1}
+.r-team-gruppe-titel{margin:0;padding:0 6px;font:500 11px/1.3 var(--on-schrift);letter-spacing:.16em;text-transform:uppercase;color:var(--on-zart)}
+.r-team-kachelreihe{flex:1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+/* container-type: Lange Werte richten ihre Größe nach der Breite der Kachel (cqi) */
+/* Aufbau: Name (Platz für 2 Zeilen) · Zahl · Hinweis — so stehen alle Zahlen einer Reihe auf einer Linie, auch wenn ein Name
+   oder ein Hinweis zweizeilig ist. */
+.r-team-kachel{min-width:0;min-height:120px;justify-content:flex-start;text-decoration:none;container-type:inline-size}
+.r-team-kachel>span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:break-word;line-height:1.3;min-height:2.6em}
+.r-team-kachel-unten{display:flex;flex-direction:column;gap:6px;min-width:0}
+.r-team-kachel-unten>b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* Beträge nie kürzen: Die Schrift wird so klein, dass der ganze Wert passt (Breite ÷ Zeichen ÷ 0,6 em), höchstens 36 px */
+.r-team-kachel-unten>b.passt{font-size:clamp(14px,calc(100cqi / var(--zeichen,8) / .6),36px);overflow:visible;text-overflow:clip;min-height:36px;display:flex;align-items:flex-end}
+/* Der Hinweis darf zweizeilig sein, statt „von 42 Stufe A im Best…“ */
+.r-team-kachel-unten>small{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;white-space:normal;overflow-wrap:break-word}
+a.r-team-kachel{cursor:pointer;transition:transform .35s var(--on-kurve),box-shadow .35s var(--on-kurve),background .25s}
+a.r-team-kachel:active{transform:scale(.985)}
+.r-team-kachel-weiter{color:var(--on-tinte);font-weight:500;transition:transform .3s var(--on-kurve)}
+.r-team-kachel-unten small span{font:inherit;letter-spacing:normal;text-transform:none;color:inherit}   /* nicht wie der Name der Kachel (.on-kennzahl span) */
+.r-team-nur-handy{display:none}
+.on-kennzahl.blau .r-team-kachel-weiter{color:#fff}
+.r-team-kachel.blau{border:1px solid transparent}   /* gleiche Maße wie die hellen Kacheln — sonst stand die Zahl 1 px höher */
+.r-team-kachel-skelett{min-height:120px;border-radius:22px}
+.r-team-kachel-leer{grid-column:1/-1;display:flex;align-items:center;flex-wrap:wrap;gap:2px 12px;min-height:120px;margin:0;padding:16px 18px;border-radius:22px;background:rgba(255,255,255,.5);border:1px dashed rgba(0,0,0,.1);font:400 13.5px/1.45 var(--on-schrift);color:var(--on-leise)}
+.r-team-kachel-leer-knopf{min-height:34px;font-weight:500}
+
+/* ── Handy: Umschalter (am Rechner unsichtbar — dort steht beides nebeneinander) ── */
+.r-team-segment{display:none}
+
+/* ── B · die Fläche ── */
+.r-team-flaeche{display:grid;grid-template-columns:minmax(272px,320px) minmax(0,1fr);gap:18px;align-items:start}
+.r-team-panel{min-width:0}
+
+/* „Wer ist da“ */
+.r-team-leute{padding:16px 10px 14px;border-radius:26px;background:var(--on-glas);border:1px solid var(--on-kante);box-shadow:var(--on-schatten);
+  -webkit-backdrop-filter:blur(26px) saturate(170%);backdrop-filter:blur(26px) saturate(170%);animation:on-hoch .7s var(--on-kurve) backwards;animation-delay:.12s}
+.r-team-leute-kurz{display:none}
+.r-team-leute-kopf{display:flex;align-items:baseline;justify-content:space-between;gap:10px;padding:4px 10px 6px}
+.r-team-leute-kopf h2{margin:0;font:300 22px/1.2 var(--on-schrift);letter-spacing:-.01em;color:var(--on-tinte)}
+.r-team-leute-kopf small{font:400 12px/1.3 var(--on-schrift);color:var(--on-zart);text-align:right}
+.r-team-leute-laedt{display:flex;flex-direction:column;gap:8px;padding:8px 6px}
+.r-team-zeile-skelett{min-height:46px;border-radius:14px}
+.r-team-gruppe{margin-top:8px}
+.r-team-gruppe-h{margin:0}
+.r-team-gruppe-kopf{display:flex;align-items:center;gap:8px;width:100%;margin:0;padding:10px 10px 6px;font:500 11px/1.3 var(--on-schrift);letter-spacing:.14em;text-transform:uppercase;color:var(--on-zart)}
+.r-team-gruppe-kopf em{font-style:normal;font-weight:500;letter-spacing:0;color:var(--on-tinte)}
+.r-team-gruppe-knopf{min-height:40px;border:0;border-radius:12px;background:none;cursor:pointer;text-align:left;transition:background .2s,color .2s}
+.r-team-gruppe-tun{display:inline-flex;align-items:center;gap:4px;margin-left:auto;font:400 12px/1 var(--on-schrift);letter-spacing:0;text-transform:none;color:var(--on-leise)}
+.r-team-gruppe-tun svg{transition:transform .3s var(--on-kurve)}
+.r-team-gruppe-knopf[aria-expanded="true"] .r-team-gruppe-tun svg{transform:rotate(180deg)}
+.r-team-gruppe-leer{margin:0;padding:4px 10px 8px;font:400 13px/1.45 var(--on-schrift);color:var(--on-leise)}
+.r-team-personen{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}
+.r-team-person{position:relative;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;min-height:56px;padding:9px 10px;border-radius:14px;
+  transition:background .2s;animation:on-ein .45s var(--on-kurve) backwards;animation-delay:calc(var(--i,0) * 30ms)}
+/* Trennlinie: gerade Haarlinie ab der Textspalte (wie iOS) — nicht der Rand der runden Zeile */
+.r-team-person+.r-team-person::before{content:"";position:absolute;top:0;left:58px;right:10px;height:1px;background:var(--on-linie);pointer-events:none}
+.r-team-person.st-weg{opacity:.66}
+.r-team-person-text{min-width:0}
+.r-team-person-text b{display:block;font:500 14px/1.3 var(--on-schrift);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.r-team-person-text small{display:block;margin-top:2px;font:400 12.5px/1.35 var(--on-schrift);color:var(--on-leise);white-space:normal;overflow-wrap:break-word}
+.r-team-du{font-style:normal;font-weight:400;color:var(--on-leise)}
+.r-team-person-marke{padding:3px 9px;border-radius:999px;background:#f2f2f4;font:500 11px/1.3 var(--on-schrift);color:var(--on-text);white-space:nowrap}
+.r-team-status-satz{display:flex;align-items:baseline;gap:9px;margin:12px 6px 2px;padding:12px 12px;border-radius:16px;background:rgba(255,255,255,.66);border:1px solid var(--on-kante);
+  font:400 12.5px/1.5 var(--on-schrift);color:var(--on-text)}
+.r-team-status-satz i{transform:translateY(-1px)}
+
+/* Gesichter */
+.r-team-gesicht{position:relative;display:inline-grid;place-items:center;flex:0 0 auto;border-radius:50%;background:linear-gradient(180deg,#f4f4f6,#e8e8ec);color:var(--on-text);
+  font-weight:500;letter-spacing:.02em;line-height:1;box-shadow:inset 0 0 0 1px rgba(0,0,0,.05)}
+.r-team-gesicht>img{width:100%;height:100%;border-radius:50%;object-fit:cover;display:block}
+.r-team-gesicht>i{position:absolute;right:-1px;bottom:-1px;width:10px;height:10px;flex:none;border-radius:50%;box-shadow:0 0 0 2px #fff}
+.r-team-system-gesicht{flex:0 0 auto;display:inline-grid;place-items:center;border-radius:14px;
+  background:radial-gradient(90% 80% at 80% 0%,rgba(255,255,255,.16),rgba(255,255,255,0) 62%),linear-gradient(160deg,#2c2c2e 0%,#1d1d1f 60%,#0f0f11 100%);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.18),0 8px 18px -10px rgba(0,0,0,.5)}
+
+/* ── Der Feed ── */
+.r-team-feed{display:flex;flex-direction:column;gap:14px}
+.r-team-feed-kopf{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:6px 6px 0;scroll-margin-top:16px;outline:none;border-radius:12px}
+.r-team-feed-kopf h2{margin:0;font:300 22px/1.2 var(--on-schrift);letter-spacing:-.01em;color:var(--on-tinte)}
+.r-team-feed-kopf p{margin:0;font:400 13px/1.45 var(--on-schrift);color:var(--on-leise)}
+.r-team-klein-titel{display:flex;align-items:center;gap:8px;margin:0;padding:2px 6px 8px;font:500 11px/1.3 var(--on-schrift);letter-spacing:.14em;text-transform:uppercase;color:var(--on-zart)}
+.r-team-klein{margin:0;font:400 12px/1.45 var(--on-schrift);color:var(--on-zart)}
+
+/* Angepinnt */
+.r-team-angepinnt{padding:12px 10px 8px;border-radius:26px;background:rgba(255,255,255,.58);border:1px solid var(--on-kante);box-shadow:var(--on-schatten);
+  -webkit-backdrop-filter:blur(26px) saturate(170%);backdrop-filter:blur(26px) saturate(170%);animation:on-hoch .7s var(--on-kurve) backwards}
+.r-team-pin+.r-team-pin{box-shadow:0 -1px 0 var(--on-linie)}
+.r-team-pin-knopf{display:flex;align-items:center;gap:10px;width:100%;min-height:46px;padding:8px 10px;border:0;border-radius:14px;background:none;cursor:pointer;text-align:left;color:var(--on-tinte);transition:background .2s}
+.r-team-pin-text{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font:500 14px/1.35 var(--on-schrift)}
+.r-team-pin-text.ist-offen{font-weight:400;font-size:13px;color:var(--on-leise)}
+.r-team-pin-zu{font:500 13px/1 var(--on-schrift);color:var(--on-tinte);white-space:nowrap}
+.r-team-pin-pfeil{display:grid;place-items:center;color:var(--on-leise);transition:transform .3s var(--on-kurve)}
+.r-team-pin.offen .r-team-pin-pfeil{transform:rotate(180deg)}
+.r-team-pin-inhalt{display:flex;flex-direction:column;align-items:flex-start;gap:10px;padding:2px 10px 12px;scroll-margin:16px 16px 128px;animation:on-ein .35s var(--on-kurve) backwards}
+
+/* Schreiben */
+.r-team-schreiben{position:relative;padding:16px 18px;border-radius:26px;background:var(--on-glas);border:1px solid var(--on-kante);box-shadow:var(--on-schatten);
+  -webkit-backdrop-filter:blur(26px) saturate(170%);backdrop-filter:blur(26px) saturate(170%);scroll-margin:16px 16px 128px;
+  transition:box-shadow .35s var(--on-kurve),background .25s;animation:on-hoch .7s var(--on-kurve) backwards;animation-delay:.08s}
+.r-team-schreiben.ist-gross,.r-team-schreiben:focus-within{background:rgba(255,255,255,.86);box-shadow:inset 0 1px 0 #fff,0 0 0 1px rgba(0,0,0,.07),0 28px 56px -32px rgba(0,0,0,.38)}
+.r-team-schreiben-kopf{display:flex;align-items:flex-start;gap:12px}
+.r-team-schreiben-kopf>.r-team-gesicht{margin-top:2px}
+/* Das Feld wächst sanft von einer auf drei Zeilen (statt zu springen) */
+.r-team-feld{flex:1;min-width:0;min-height:44px;padding:10px 0;border:0;outline:none;resize:none;background:transparent;font:400 16px/1.55 var(--on-schrift);color:var(--on-tinte);
+  transition:min-height .35s var(--on-kurve)}
+.r-team-schreiben.ist-gross .r-team-feld{min-height:94px}
+.r-team-feld::placeholder{color:#8e8e93}
+.r-team-feld:focus-visible{outline:none}
+.r-team-schreiben-fuss{display:flex;flex-direction:column;gap:12px;margin-top:12px;padding-top:12px;border-top:1px solid var(--on-linie);animation:on-ein .35s var(--on-kurve) backwards}
+.r-team-hinweis{display:flex;align-items:baseline;gap:9px;margin:0;font:400 12.5px/1.5 var(--on-schrift);color:var(--on-leise)}
+.r-team-hinweis i{transform:translateY(-1px)}
+.r-team-fehler{padding:10px 12px;border-radius:14px;background:rgba(229,72,77,.06)}
+.r-team-werkzeuge{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.r-team-werkzeuge-rechts{display:flex;gap:8px;margin-left:auto}
+/* „Akte“ bei offener Suche: Graphit-Fläche (wie aktive Auswahl-Knöpfe) — man sieht, dass die Suche offen ist */
+.r-team-werkzeuge .on-leise-knopf[aria-expanded="true"]{background:var(--on-tinte);border-color:var(--on-tinte);color:#fff}
+.r-team-zaehler{font:400 12px/1.3 var(--on-schrift);color:var(--on-zart);font-variant-numeric:tabular-nums}
+.r-team-bildknopf{position:relative;overflow:hidden}
+.r-team-bildknopf:has(.r-team-datei:focus-visible){outline:2px solid #1d1d1f;outline-offset:2px}
+.r-team-datei{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;font-size:0}
+.r-team-vorschau{position:relative;margin-top:12px;border-radius:18px;overflow:hidden;background:#f2f2f4;animation:on-ein .4s var(--on-kurve) backwards}
+.r-team-vorschau img{display:block;width:100%;max-height:300px;object-fit:cover}
+.r-team-vorschau .r-team-rund-klein{position:absolute;top:10px;right:10px}
+.r-team-rund-klein{flex:0 0 auto;width:36px;height:36px;display:grid;place-items:center;border-radius:50%;border:1px solid rgba(0,0,0,.06);background:rgba(255,255,255,.9);color:var(--on-tinte);cursor:pointer;
+  box-shadow:0 6px 16px -10px rgba(0,0,0,.4);transition:background .2s,transform .2s var(--on-kurve)}
+.r-team-akte-wahl{display:flex;align-items:center;gap:12px;margin-top:12px;padding:10px 12px;border-radius:16px;background:#fff;border:1px solid #e5e5ea;animation:on-ein .4s var(--on-kurve) backwards}
+.r-team-akte-zeichen{width:34px;height:34px;flex:0 0 34px;display:grid;place-items:center;border-radius:11px;background:#f2f2f4;color:var(--on-tinte)}
+.r-team-akte-rest{flex:1;min-width:0}
+.r-team-akte-rest b{display:block;font:500 13.5px/1.3 var(--on-schrift);overflow-wrap:anywhere}
+.r-team-akte-rest small{display:block;margin-top:1px;font:400 12px/1.4 var(--on-schrift);color:var(--on-leise)}
+.r-team-aktesuche{display:flex;flex-direction:column;gap:8px;scroll-margin:16px 16px 128px;animation:on-ein .3s var(--on-kurve) backwards}
+.r-team-akte-liste{display:flex;flex-direction:column;gap:2px;padding:6px;border-radius:16px;background:#fff;border:1px solid #e5e5ea;box-shadow:0 18px 40px -28px rgba(0,0,0,.35)}
+.r-team-akte-liste button{display:flex;align-items:baseline;gap:10px;width:100%;min-height:44px;padding:10px 12px;border:0;border-radius:11px;background:none;color:var(--on-tinte);text-align:left;cursor:pointer;transition:background .15s}
+.r-team-akte-liste button.an,.r-team-akte-liste button:hover{background:rgba(0,0,0,.05)}
+.r-team-akte-liste b{font:500 14px/1.3 var(--on-schrift);overflow-wrap:anywhere}
+.r-team-akte-liste span{margin-left:auto;font:400 12px/1.3 var(--on-schrift);color:var(--on-leise);font-variant-numeric:tabular-nums;white-space:nowrap}
+.r-team-gut{margin-top:12px}
+.r-team-haken{flex:0 0 16px;color:#1f7a50}
+.r-team-haken path{stroke-dasharray:24;stroke-dashoffset:24;animation:on-haken-zeichnen .45s .15s var(--on-kurve) forwards}
+/* Die Bestätigung an der Stelle klappt nach gut 4 s sanft zu — nichts darunter springt */
+.r-team-gut-huelle{display:grid;grid-template-rows:1fr;transition:grid-template-rows .4s var(--on-kurve),opacity .3s ease}
+.r-team-gut-huelle>div{min-height:0}
+.r-team-gut-huelle.geht{grid-template-rows:0fr;opacity:0}
+.r-team-gut-huelle.geht>div{overflow:hidden}
+
+/* Neue Beiträge */
+.r-team-neu-huelle:empty{display:none}
+.r-team-neu-zeile{display:flex;align-items:center;justify-content:center;gap:9px;width:100%;min-height:44px;padding:0 16px;border-radius:999px;border:1px solid #d2d2d7;background:#fff;
+  color:var(--on-tinte);font:500 13.5px/1 var(--on-schrift);cursor:pointer;box-shadow:0 12px 26px -20px rgba(0,0,0,.4);
+  transition:transform .25s var(--on-kurve),border-color .2s;animation:on-meldung-ein .55s var(--on-feder) backwards}
+.r-team-neu-zeile:disabled{opacity:.6;cursor:default;transform:none}
+.r-team-neu-fehler{margin-top:8px;text-align:center}
+
+/* Lade-, Leer- und Fehlerzustände */
+.r-team-feed-laedt{display:flex;flex-direction:column;gap:14px}
+.r-team-post-skelett{min-height:168px;border-radius:26px}
+.r-team-still{display:flex;flex-direction:column;align-items:flex-start;gap:8px;margin:6px;padding:18px;border-radius:20px;background:rgba(255,255,255,.7);border:1px solid var(--on-kante)}
+.r-team-feed>.r-team-still{margin:0;padding:22px;border-radius:26px;box-shadow:var(--on-schatten)}
+.r-team-still b{font:400 16px/1.35 var(--on-schrift);color:var(--on-tinte)}
+.r-team-still p{margin:0;font:400 13.5px/1.5 var(--on-schrift);color:var(--on-text)}
+.r-team-still p.on-fehlertext{font-size:13px;color:#c03a3f}
+.r-team-leer-karte{border-radius:26px;background:var(--on-glas);border:1px solid var(--on-kante);box-shadow:var(--on-schatten);
+  -webkit-backdrop-filter:blur(26px) saturate(170%);backdrop-filter:blur(26px) saturate(170%);animation:on-hoch .7s var(--on-kurve) backwards;animation-delay:.16s}
+.r-team-leer-karte .on-leer{padding:40px 22px}
+.r-team-fuehler{height:1px}
+.r-team-lade,.r-team-ende{margin:0;padding:18px 0 6px;text-align:center;font:400 13px/1.4 var(--on-schrift);color:var(--on-zart)}
+.r-team-nachlade-fehler{display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap;padding:10px 0}
+
+/* Ein Beitrag */
+.r-team-post{position:relative;padding:18px 20px 12px;border-radius:26px;background:var(--on-glas);border:1px solid var(--on-kante);box-shadow:var(--on-schatten);
+  -webkit-backdrop-filter:blur(26px) saturate(170%);backdrop-filter:blur(26px) saturate(170%);outline:none;scroll-margin:16px 16px 128px;
+  transition:box-shadow .35s var(--on-kurve),background .25s;animation:on-hoch .7s var(--on-kurve) backwards;animation-delay:calc(var(--i,0) * 60ms + .1s)}
+.r-team-post:focus-visible{box-shadow:var(--on-schatten),0 0 0 2px #1d1d1f}
+.r-team-post.ist-system{background:rgba(255,255,255,.58)}
+.r-team-post.menue-offen{z-index:3}
+.r-team-post.ist-frisch{animation:on-hoch .7s var(--on-kurve) backwards,r-team-frisch 2.4s var(--on-kurve) .2s}
+@keyframes r-team-frisch{0%{box-shadow:var(--on-schatten),0 0 0 0 rgba(29,29,31,.28)}30%{box-shadow:var(--on-schatten),0 0 0 6px rgba(29,29,31,.08)}100%{box-shadow:var(--on-schatten),0 0 0 14px rgba(29,29,31,0)}}
+.r-team-post-kopf{display:flex;align-items:center;gap:12px;margin-bottom:10px}
+.r-team-post-wer{min-width:0;flex:1}
+.r-team-autor{display:flex;align-items:center;flex-wrap:wrap;gap:6px 8px;margin:0;font:500 14.5px/1.3 var(--on-schrift);color:var(--on-tinte)}
+.r-team-autor-name{min-width:0;overflow-wrap:anywhere}
+.r-team-chip{padding:3px 9px;border-radius:999px;background:#f2f2f4;font:500 11px/1.3 var(--on-schrift);letter-spacing:.06em;text-transform:uppercase;color:var(--on-text)}
+.r-team-meta{display:flex;align-items:center;flex-wrap:wrap;gap:2px 0;margin:3px 0 0;font:400 12.5px/1.4 var(--on-schrift);color:var(--on-leise)}
+.r-team-meta>*+*::before{content:"·";margin:0 7px;color:#aeaeb2}
+.r-team-art{display:inline-flex;align-items:center;gap:6px}
+.r-team-art::before{margin-right:1px!important}
+/* „Neu“ als kleine graue Marke — ohne Farbpunkt (Grün heißt im Raum „online“ bzw. Erfolg) */
+.r-team-meta>.r-team-neu-marke{margin-left:8px;padding:2px 8px;font-size:11px;line-height:1.35}
+.r-team-meta>.r-team-neu-marke::before{content:none}
+.r-team-text{margin:0;font:400 15px/1.62 var(--on-schrift);color:var(--on-tinte);white-space:pre-wrap;overflow-wrap:anywhere}
+.r-team-bild{position:relative;display:block;width:100%;margin:12px 0 0;padding:0;border:0;border-radius:18px;overflow:hidden;background:#f2f2f4;cursor:zoom-in}
+.r-team-bild img{display:block;width:100%;max-height:520px;object-fit:cover;transition:transform .6s var(--on-kurve)}
+.r-team-bild-hinweis{position:absolute;right:12px;bottom:12px;padding:6px 11px;border-radius:999px;background:rgba(255,255,255,.88);color:var(--on-tinte);font:500 12px/1 var(--on-schrift);
+  opacity:0;transform:translateY(4px);transition:opacity .25s,transform .25s var(--on-kurve);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
+.r-team-bild:hover .r-team-bild-hinweis,.r-team-bild:focus-visible .r-team-bild-hinweis{opacity:1;transform:none}
+.r-team-akte{display:flex;align-items:center;gap:12px;margin-top:12px;padding:10px 14px 10px 10px;border-radius:16px;background:#fff;border:1px solid #e5e5ea;text-decoration:none;color:var(--on-tinte);
+  transition:border-color .2s,transform .25s var(--on-kurve),box-shadow .25s}
+.r-team-akte-pfeil{color:#aeaeb2;font-size:20px;line-height:1;transition:transform .25s var(--on-kurve)}
+.r-team-akte .r-team-akte-rest small{font-variant-numeric:tabular-nums}
+
+/* Fußzeile: Daumen, Kommentare, „…“ */
+.r-team-post-fuss{display:flex;align-items:center;gap:4px;flex-wrap:wrap;margin-top:12px;padding-top:8px;border-top:1px solid var(--on-linie)}
+.r-team-reaktion,.r-team-kommentar-knopf{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:38px;padding:0 12px;border:0;border-radius:999px;background:transparent;
+  color:var(--on-leise);font:500 13px/1 var(--on-schrift);cursor:pointer;transition:background .2s,color .2s,transform .2s var(--on-kurve)}
+.r-team-reaktion{min-width:44px}
+/* Die Zahl hat immer ihren Platz (2 Ziffern) — so steht „Kommentieren“ in jedem Beitrag an derselben Stelle */
+.r-team-zaehl{display:inline-block;min-width:2ch;text-align:left;font-variant-numeric:tabular-nums;animation:r-team-feder .46s var(--on-feder)}
+.r-team-reaktion:active{transform:scale(.92)}
+.r-team-reaktion[aria-pressed="true"]{background:var(--on-tinte);color:#fff;box-shadow:inset 0 1px 0 rgba(255,255,255,.22),0 8px 18px -10px rgba(0,0,0,.5)}
+.r-team-reaktion[aria-pressed="true"] svg{animation:r-team-hupf .45s var(--on-feder)}
+.r-team-kommentar-knopf[aria-expanded="true"]{background:rgba(0,0,0,.06);color:var(--on-tinte)}
+@keyframes r-team-hupf{0%{transform:scale(.6) rotate(-12deg)}55%{transform:scale(1.25) rotate(6deg)}100%{transform:none}}
+@keyframes r-team-feder{0%{transform:translateY(6px) scale(.6);opacity:0}60%{transform:translateY(-2px) scale(1.15);opacity:1}100%{transform:none;opacity:1}}
+.r-team-mehr-huelle{position:relative;margin-left:auto}
+.r-team-mehr{width:38px;height:38px;display:grid;place-items:center;border:0;border-radius:50%;background:transparent;color:var(--on-leise);cursor:pointer;transition:background .2s,color .2s}
+.r-team-mehr[aria-expanded="true"]{background:rgba(0,0,0,.06);color:var(--on-tinte)}
+/* Das Menü: deckend weiß (vorher schien der Beitragstext durch). Klappt nach oben auf — steht der Beitrag oben am Rand, nach unten (.unten). */
+.r-team-menue{position:absolute;right:0;bottom:calc(100% + 6px);z-index:5;min-width:230px;padding:6px;border-radius:16px;background:#fff;border:1px solid rgba(0,0,0,.06);
+  box-shadow:0 1px 2px rgba(0,0,0,.05),0 26px 52px -24px rgba(0,0,0,.42);transform-origin:bottom right;scroll-margin:16px 16px 128px;animation:r-team-menue-auf .24s var(--on-kurve) backwards}
+.r-team-menue.unten{bottom:auto;top:calc(100% + 6px);transform-origin:top right;animation-name:r-team-menue-ab}
+@keyframes r-team-menue-auf{from{opacity:0;transform:translateY(6px) scale(.96)}to{opacity:1;transform:none}}
+@keyframes r-team-menue-ab{from{opacity:0;transform:translateY(-6px) scale(.96)}to{opacity:1;transform:none}}
+.r-team-menue button{display:flex;align-items:center;justify-content:space-between;gap:14px;width:100%;min-height:42px;padding:0 12px;border:0;border-radius:11px;background:none;
+  color:var(--on-tinte);font:400 14px/1.2 var(--on-schrift);text-align:left;cursor:pointer;transition:background .15s}
+.r-team-menue button:hover,.r-team-menue button:focus{background:rgba(0,0,0,.05);outline:none}
+.r-team-menue small{font:400 12px/1.2 var(--on-schrift);color:var(--on-zart)}
+.r-team-fuss-fehler{margin-top:8px}
+
+/* Ändern */
+.r-team-aendern{display:flex;flex-direction:column;gap:8px;scroll-margin:16px 16px 128px;animation:on-ein .3s var(--on-kurve) backwards}
+.r-team-aendern-feld{min-height:110px}
+.r-team-knoepfe{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+
+/* Kommentare */
+.r-team-faden{display:flex;flex-direction:column;gap:10px;margin-top:10px;padding-top:12px;border-top:1px solid var(--on-linie);scroll-margin:16px 16px 128px;animation:on-ein .35s var(--on-kurve) backwards}
+.r-team-aeltere{align-self:flex-start;min-height:34px;padding:0 4px;border:0;background:none;color:var(--on-tinte);font:500 13px/1.2 var(--on-schrift);cursor:pointer;text-decoration:underline;text-decoration-color:rgba(0,0,0,.2);text-underline-offset:3px}
+.r-team-faden-leer{margin:0;font:400 13px/1.45 var(--on-schrift);color:var(--on-leise)}
+.r-team-zweig{display:flex;flex-direction:column;gap:8px}
+.r-team-kommentar{display:flex;gap:10px;animation:on-ein .35s var(--on-kurve) backwards}
+.r-team-kommentar-rest{min-width:0;flex:1}
+.r-team-blase{display:inline-block;max-width:100%;margin:0;padding:9px 13px;border-radius:6px 18px 18px 18px;background:#f2f2f4;font:400 14px/1.5 var(--on-schrift);color:var(--on-tinte);overflow-wrap:anywhere;white-space:pre-wrap}
+.r-team-blase b{margin-right:4px;font-weight:500}
+.r-team-kommentar-zeit{display:flex;align-items:center;flex-wrap:wrap;gap:0 2px;margin:2px 0 0 8px;font:400 12px/1.3 var(--on-schrift);color:var(--on-zart)}
+.r-team-kommentar-tat{min-height:28px;padding:0 8px;border:0;border-radius:8px;background:none;color:var(--on-leise);font:500 12px/1 var(--on-schrift);cursor:pointer;transition:background .15s,color .15s}
+.r-team-antworten{display:flex;flex-direction:column;gap:8px;margin-left:40px;padding-left:12px;border-left:2px solid #e5e5ea}
+.r-team-kommentar-eingabe{display:flex;flex-direction:column;gap:6px;margin-top:2px;scroll-margin:16px 16px 128px}
+.r-team-antwort-hinweis{display:flex;align-items:center;flex-wrap:wrap;gap:4px 8px;margin:0 0 0 40px;font:400 12.5px/1.4 var(--on-schrift);color:var(--on-leise)}
+.r-team-antwort-hinweis b{color:var(--on-tinte)}
+.r-team-text-knopf{min-height:28px;padding:0 4px;border:0;background:none;color:var(--on-tinte);font:400 12.5px/1 var(--on-schrift);cursor:pointer;text-decoration:underline;text-decoration-color:rgba(0,0,0,.25);text-underline-offset:3px}
+.r-team-kommentar-neu{display:flex;align-items:center;gap:10px}
+input.on-eingabe.r-team-kommentar-feld{flex:1;min-width:0;min-height:42px;padding:0 16px;border-radius:999px;font-size:14px}
+.r-team-kommentar-eingabe>.r-team-klein,.r-team-kommentar-eingabe>.on-fehlertext{padding-left:40px}
+
+/* ── Die Fenster (Baustein Dialog am <body>; ihr Inhalt trägt die Marke .r-team-dialog) ── */
+.on-dialog:has(.r-team-dialog){font-family:var(--on-schrift);color:var(--on-tinte)}
+.r-team-zitat{margin:0;padding:12px 14px;border-radius:14px;background:#f2f2f4;font:400 14px/1.5 var(--on-schrift);color:var(--on-text);overflow-wrap:anywhere}
+.r-team-dialog .on-fehlertext{margin-top:10px}
+.r-team-gross-bild{display:block;width:100%;max-height:min(70vh,820px);object-fit:contain;border-radius:16px;background:#f2f2f4}
+
+/* ── Der Rundgang in diesem Raum: Leuchtrahmen, Schleier und Tipp in Graphit statt Blau/Navy ──────────────────────────
+   office-rundgang.css (für alle Räume, nicht meine Datei) malt den Rahmen blau, den Schleier navy und den Tipp mit
+   blauem Rand. Solange der Raum offen ist (nur im neuen Rahmen): Graphit. Gehört eigentlich zentral in office-neu.css. */
+body.on-koerper:has(.r-team) .ru-fokus{box-shadow:0 0 0 2px rgba(255,255,255,.95),0 0 0 5px rgba(29,29,31,.5),0 0 44px 6px rgba(0,0,0,.16);animation-name:r-team-ru-puls}
+body.on-koerper:has(.r-team) .ru-scheibe{background:rgba(0,0,0,.42)}
+body.on-koerper:has(.r-team) .ru-tipp{background:rgba(0,0,0,.04);border-color:rgba(0,0,0,.06);color:var(--on-text)!important}
+body.on-koerper:has(.r-team) .ru-raum{font-size:11px}
+@keyframes r-team-ru-puls{
+  0%,100%{box-shadow:0 0 0 2px rgba(255,255,255,.95),0 0 0 5px rgba(29,29,31,.5),0 0 44px 6px rgba(0,0,0,.16)}
+  50%{box-shadow:0 0 0 2px rgba(255,255,255,1),0 0 0 7px rgba(29,29,31,.38),0 0 56px 10px rgba(0,0,0,.2)}
+}
+
+/* ── Hover nur mit Maus (am Handy bliebe ein angetippter Knopf sonst grau stehen) ── */
+@media (hover:hover){
+  a.r-team-kachel:hover{transform:translateY(-3px);box-shadow:inset 0 1px 0 #fff,0 1px 2px rgba(0,0,0,.04),0 30px 60px -34px rgba(0,0,0,.4)}
+  a.r-team-kachel.blau:hover{box-shadow:0 30px 60px -30px rgba(0,0,0,.6)}
+  a.r-team-kachel:hover .r-team-kachel-weiter{transform:translateX(3px)}
+  .r-team-gruppe-knopf:hover{background:rgba(0,0,0,.035);color:var(--on-tinte)}
+  .r-team-person:hover{background:rgba(0,0,0,.025)}
+  .r-team-pin-knopf:hover{background:rgba(0,0,0,.035)}
+  .r-team-rund-klein:hover{background:#fff;transform:scale(1.05)}
+  .r-team-neu-zeile:hover{transform:translateY(-1px);border-color:#b9b9be}
+  .r-team-post:hover{box-shadow:inset 0 1px 0 #fff,0 1px 2px rgba(0,0,0,.04),0 30px 60px -36px rgba(0,0,0,.38)}
+  .r-team-bild:hover img{transform:scale(1.015)}
+  .r-team-akte:hover{border-color:#c7c7cc;transform:translateY(-1px);box-shadow:0 14px 28px -22px rgba(0,0,0,.4)}
+  .r-team-akte:hover .r-team-akte-pfeil{transform:translateX(2px)}
+  .r-team-reaktion:not([aria-pressed="true"]):hover,.r-team-kommentar-knopf:not([aria-expanded="true"]):hover{background:rgba(0,0,0,.045);color:var(--on-tinte)}
+  .r-team-reaktion[aria-pressed="true"]:hover{background:#2c2c2e}
+  .r-team-werkzeuge .on-leise-knopf[aria-expanded="true"]:hover{background:#2c2c2e;border-color:#2c2c2e}
+  .r-team-mehr:hover{background:rgba(0,0,0,.06);color:var(--on-tinte)}
+  .r-team-aeltere:hover{text-decoration-color:currentColor}
+  .r-team-kommentar-tat:hover{background:rgba(0,0,0,.045);color:var(--on-tinte)}
+}
+
+/* ── RECHNER BREIT (ab 1280 px): „Wer ist da“ (in der Karte) und „Team-Feed“ (frei) auf einer Linie ── */
+@media (min-width:1280px){
+  .r-team-feed-kopf{padding-top:21px}          /* = 1 px Rand + 16 px Innenabstand + 4 px Kopf der Karte links */
+}
+
+/* ── RECHNER SCHMAL (900–1279 px): „Wer ist da“ als kleine Karte über dem Feed ── */
+@media (min-width:900px) and (max-width:1279px){
+  .r-team-kacheln{grid-template-columns:minmax(0,1fr);gap:12px}
+  .r-team-flaeche{grid-template-columns:minmax(0,1fr);gap:14px}
+  .r-team-leute{padding:8px}
+  .r-team-leute-kurz{display:flex;align-items:center;gap:14px;width:100%;min-height:60px;padding:8px 10px;border:0;border-radius:18px;background:none;color:var(--on-tinte);text-align:left;cursor:pointer;transition:background .2s}
+  .r-team-leute-kurz:hover{background:rgba(0,0,0,.03)}
+  .r-team-stapel{display:flex;align-items:center}
+  .r-team-stapel:empty{display:none}
+  .r-team-stapel>.r-team-gesicht{box-shadow:0 0 0 2px #fff}
+  .r-team-stapel>.r-team-gesicht+.r-team-gesicht{margin-left:-8px}
+  .r-team-leute-kurz-text{flex:1;min-width:0}
+  .r-team-leute-kurz-text b{display:block;font:400 17px/1.25 var(--on-schrift)}
+  .r-team-leute-kurz-text small{display:block;margin-top:2px;font:400 13px/1.35 var(--on-schrift);color:var(--on-leise)}
+  .r-team-leute-kurz-tun{display:inline-flex;align-items:center;gap:6px;font:500 13px/1 var(--on-schrift);white-space:nowrap}
+  .r-team-leute-kurz-tun svg{transition:transform .3s var(--on-kurve)}
+  .r-team-leute-kurz[aria-expanded="true"] .r-team-leute-kurz-tun svg{transform:rotate(180deg)}
+  .r-team-leute[data-offen="0"] .r-team-leute-voll{display:none}
+  .r-team-leute[data-offen="1"] .r-team-leute-voll{animation:on-ein .35s var(--on-kurve) backwards}
+  .r-team-leute-kopf{display:none}
+  .r-team-leute-voll .r-team-personen{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:8px}
+  .r-team-leute-voll .r-team-person+.r-team-person::before{display:none}
+}
+
+/* ── HANDY (unter 900 px) ── */
+@media (max-width:899px){
+  .r-team{padding-bottom:120px}                  /* die Ecke unten rechts gehört Telefon- und Rundgang-Knopf */
+  .r-team .on-knopf,.r-team .on-leise-knopf{min-height:44px}
+  .r-team-kacheln{grid-template-columns:minmax(0,1fr);gap:12px}
+  .r-team-kachelreihe{gap:8px}
+  /* Kompakter, damit Umschalter und Feed früher ins Bild kommen; alle Zahlen gleich groß (26 px) */
+  /* Am Handy: Zahl und Hinweis unten bündig — bricht ein Name in einer schmalen Kachel um („Neu im / Feed“), bleibt die Zahl auf der Linie */
+  .r-team-kachel{min-height:88px;padding:12px 12px 12px 14px;border-radius:20px;gap:4px;justify-content:space-between}
+  .r-team-kachel>span{font-size:11px;letter-spacing:.08em;white-space:normal;line-height:1.25;min-height:0}
+  .r-team-kachel-unten{gap:4px}
+  .r-team-kachel-unten>b{font-size:26px}
+  .r-team-kachel-unten>b.passt{font-size:clamp(14px,calc(100cqi / var(--zeichen,8) / .6),26px);min-height:26px}
+  .r-team-nur-breit{display:none}
+  .r-team-nur-handy{display:inline}
+  .r-team-kachel-unten>small{font-size:12px}
+  /* Die eigenen Zahlen: eine Reihe zum Wischen. Unten Platz für den Schatten (sonst harte Kante), Abstand bleibt gleich. */
+  .r-team-kachelreihe-zahlen{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;scrollbar-width:none;margin:0 -12px -24px;padding:2px 12px 30px;scroll-padding:0 12px}
+  .r-team-kachelreihe-zahlen::-webkit-scrollbar{display:none}
+  .r-team-kachelreihe-zahlen>.r-team-kachel,.r-team-kachelreihe-zahlen>.r-team-kachel-skelett{flex:0 0 min(64vw,240px);scroll-snap-align:start}
+  .r-team-kachel-skelett{min-height:88px}
+  .r-team-kachel-leer{flex:1 0 100%;min-height:0}
+  .r-team-kachel-leer-knopf{min-height:44px}
+  /* Alte Ansicht (helle Fläche des alten Rahmens): nicht in deren Rand ragen */
+  .of-flaeche .r-team-kachelreihe-zahlen{margin-inline:0;padding-inline:0;scroll-padding:0}
+
+  /* Umschalter wie iOS: die weiße Pille gleitet zum gewählten Teil */
+  .r-team-segment{position:relative;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);padding:3px;border-radius:13px;background:rgba(118,118,128,.12);scroll-margin-top:12px}
+  .r-team-segment::before{content:"";position:absolute;top:3px;bottom:3px;left:3px;width:calc((100% - 6px) / 2);border-radius:10px;background:#fff;
+    box-shadow:0 3px 8px rgba(0,0,0,.12),0 3px 1px rgba(0,0,0,.04);transition:transform .35s var(--on-kurve)}
+  .r-team[data-ansicht="leute"] .r-team-segment::before{transform:translateX(100%)}
+  .r-team-segment a{position:relative;z-index:1;display:flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 10px;border-radius:10px;text-decoration:none;color:var(--on-text);
+    font:400 14.5px/1.1 var(--on-schrift);transition:color .2s}
+  .r-team-segment a[aria-current="true"]{color:var(--on-tinte);font-weight:500}
+  .r-team-segment em{font:400 12px/1 var(--on-schrift);font-style:normal;color:var(--on-leise)}
+
+  .r-team-flaeche{grid-template-columns:minmax(0,1fr);gap:12px}
+  .r-team[data-ansicht="feed"] .r-team-leute{display:none}
+  .r-team[data-ansicht="leute"] .r-team-feed{display:none}
+  .r-team-panel{animation:on-ein .4s var(--on-kurve) backwards}
+  .r-team-leute{padding:12px 8px;border-radius:24px}
+  .r-team-person{min-height:60px}
+  .r-team-gruppe-knopf{min-height:44px}
+  .r-team-feed-kopf{padding:4px 4px 0}
+  /* Der Umschalter nennt den Teil schon — die große Überschrift bleibt nur für Bildschirmleser */
+  .r-team-feed-kopf h2,.r-team-leute-kopf h2{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+  .r-team-leute-kopf{justify-content:flex-start;padding:2px 10px 2px}
+  .r-team-leute-kopf small{text-align:left}
+
+  .r-team-schreiben{padding:14px;border-radius:24px}
+  .r-team-werkzeuge .on-leise-knopf.klein,.r-team-werkzeuge .on-knopf.klein{min-height:44px}
+  .r-team-werkzeuge-rechts{width:100%;margin-left:0}
+  .r-team-werkzeuge-rechts>*{flex:1 1 0}
+  .r-team-zaehler{flex:1 1 auto;text-align:right}
+  .r-team-rund-klein{width:44px;height:44px}
+  .r-team-pin-knopf{min-height:48px}
+  .r-team-pin-inhalt .on-leise-knopf{min-height:44px}
+  .r-team-neu-zeile{min-height:46px}
+  /* 16 px in jedem Feld: Sonst zoomt das iPhone beim Antippen in die Seite */
+  .r-team-aktesuche input.on-eingabe,textarea.on-eingabe.r-team-aendern-feld{font-size:16px}
+
+  .r-team-post{padding:14px 14px 8px;border-radius:24px}
+  .r-team-angepinnt,.r-team-leer-karte,.r-team-feed>.r-team-still{border-radius:24px}
+  .r-team-post-skelett{border-radius:24px}
+  .r-team-post-kopf{gap:10px}
+  .r-team-reaktion,.r-team-kommentar-knopf{min-height:44px}
+  .r-team-mehr{width:44px;height:44px}
+  .r-team-menue{min-width:220px}
+  .r-team-menue button{min-height:48px}
+  .r-team-akte{min-height:56px}
+  .r-team-knoepfe .on-leise-knopf,.r-team-knoepfe .on-knopf{flex:1 1 0;min-height:46px}
+  .r-team-aeltere{min-height:44px}
+  .r-team-kommentar-tat{min-height:44px;padding:0 10px}
+  .r-team-text-knopf{min-height:44px}
+  .r-team-antworten{margin-left:20px}
+  .r-team-antwort-hinweis{margin-left:0}
+  .r-team-kommentar-eingabe>.r-team-klein,.r-team-kommentar-eingabe>.on-fehlertext{padding-left:0}
+  input.on-eingabe.r-team-kommentar-feld{min-height:44px;font-size:16px}
+  .r-team-senden{min-height:44px}
+  .r-team-nachlade-fehler .on-leise-knopf,.r-team-still .on-knopf{min-height:44px}
+
+  /* Die Fenster: Kreuz 44 px; der breite Dialog („Bild groß“) über die ganze Breite (vorher rechts 24 px offen) */
+  .on-dialog:has(.r-team-dialog) .on-rund{width:44px;height:44px;flex-basis:44px}
+  .on-dialog.breit:has(.r-team-dialog){width:100%}
+  /* „Bild groß“ am Handy: das ganze Bild, so groß wie möglich (vorher kleiner als im Beitrag) */
+  .on-dialog:has(.r-team-dialog-bild){top:0;max-height:100dvh;border-radius:0;padding:12px 12px calc(12px + env(safe-area-inset-bottom));display:flex;flex-direction:column}
+  .on-dialog:has(.r-team-dialog-bild) .on-dialog-kopf{margin-bottom:10px}
+  .on-dialog:has(.r-team-dialog-bild) .on-dialog-fuss{margin-top:12px}
+  .r-team-dialog-bild{flex:1 1 auto;min-height:0;display:grid;place-items:center}
+  .r-team-gross-bild{max-height:calc(100dvh - 170px);border-radius:12px}
+
+  /* Rundgang: Knöpfe am Handy 44 px hoch */
+  body.on-koerper:has(.r-team) :is(.ru-still,.ru-weiter){min-height:44px}
+}
+
+/* ── Ohne Bewegung (auch in der alten Ansicht, wo .on die Regel nicht setzt) ── */
+@media (prefers-reduced-motion:reduce){
+  .r-team *,.r-team *::before,.r-team *::after,
+  .on-dialog:has(.r-team-dialog),.on-dialog:has(.r-team-dialog) *,.on-dialog:has(.r-team-dialog) *::before,.on-dialog:has(.r-team-dialog) *::after{animation:none!important;transition:none!important}
+  .r-team-haken path{stroke-dashoffset:0}   /* ohne Zeichnen-Bewegung steht der Haken gleich da */
+  body.on-koerper:has(.r-team) .ru-fokus{animation:none}
+}

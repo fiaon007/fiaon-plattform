@@ -1202,25 +1202,42 @@ export const RUNDGANG_SKRIPTE: RundgangSchritt[] = [
 
 export const RUNDGANG_AVAILABILITY: RundgangSchritt[] = [
   {
-    titel: "Wann Kunden dich buchen können.",
-    text: "Hier trägst du deine Arbeitszeiten ein. Genau daraus entstehen die freien Termine, die ein Kunde über "
-      + "seinen Link sehen kann — trägst du nichts ein, bekommt er keinen einzigen Vorschlag und du keinen Termin.",
+    // E-567 (10.12.2026): neu für den umgebauten Raum — vorher „Kunde über seinen Link“; für FIAON Global geht es um Erstgespräche.
+    titel: "Wann du arbeitest.",
+    text: "Hier trägst du ein, wann du arbeitest. Nur in diesen Zeiten werden Erstgespräche bei dir gebucht — trägst du nichts ein, "
+      + "kann niemand ein Gespräch bei dir eintragen. Mindestens 15 Stunden pro Woche.",
     tipp: "Trag lieber weniger Zeiten ein und halte sie zuverlässig, als viele, bei denen du nicht ans Telefon gehst. Termintreue wird gemessen.",
   },
   {
-    // 25.08.2026 mitgezogen: Florentine konnte einen Termin nicht anlegen und
-    // wusste nicht, dass diese Zeiten auch dafür gelten.
+    ziel: '[data-fiaon="az-raster"]',
+    titel: "Deine Woche malen.",
+    text: "Über die Felder ziehen — mit Maus oder Finger. Ein Feld = 30 Minuten, dunkel = Arbeitszeit. Am Handy wählst du erst den Tag "
+      + "und tippst dann die halben Stunden einzeln an.",
+    tipp: "Ohne Maus: Pfeiltasten wandern, Leertaste schaltet ein oder aus.",
+  },
+  {
+    ziel: '[data-fiaon="az-vorlagen"]',
+    titel: "Schnell eintragen.",
+    text: "Vier Vorlagen tragen typische Blöcke ein — für Mo–Fr oder nur für einen Tag. Sie fügen Zeiten hinzu und ersetzen nichts. "
+      + "Gleich danach steht „Rückgängig“ bereit.",
+  },
+  {
+    ziel: '[data-fiaon="az-summe"]',
+    titel: "Mindestens 15 Stunden.",
+    text: "Hier siehst du deine Stunden pro Woche. Der Punkt wird grün, sobald 15 Stunden erreicht sind.",
+  },
+  {
+    // 25.08.2026 mitgezogen: Florentine konnte einen Termin nicht anlegen und wusste nicht, dass diese Zeiten auch dafür gelten.
     titel: "Auch für Termine, die du selbst einträgst.",
-    text: "Diese Zeiten gelten nicht nur für den Kunden-Link. Legst du im Kalender selbst einen Termin an, "
-      + "prüft die Plattform ihn gegen genau dieselben Zeiten. Steht hier für den Mittwoch 10 bis 14:30, "
-      + "lässt sich für Mittwoch 9 Uhr kein Termin eintragen — auch nicht von dir.",
+    text: "Legst du im Kalender selbst einen Termin an, prüft die Plattform ihn gegen genau dieselben Zeiten. Steht hier für den "
+      + "Mittwoch 10 bis 14:30, lässt sich für Mittwoch 9 Uhr kein Termin eintragen — auch nicht von dir.",
     tipp: "Bekommst du „Zu dieser Zeit werden keine Gespräche angeboten“, liegt es fast immer an dieser Seite.",
   },
   {
-    titel: "Was schon gebucht ist, bleibt gebucht.",
-    text: "Änderst du deine Zeiten, verschwinden bereits gebuchte Termine nicht — das wäre gegenüber dem Kunden "
-      + "nicht in Ordnung. Sie stehen weiter in deinem Kalender, auch wenn sie außerhalb deiner neuen Zeiten liegen; "
-      + "der Kalender kennzeichnet sie dann.",
+    ziel: '[data-fiaon="az-speichern"]',
+    titel: "Erst Speichern macht es gültig.",
+    text: "Über dem Knopf steht immer, was gilt: gelb „Nicht gespeichert“, grün „Gespeichert“. Schon gebuchte Termine bleiben, "
+      + "auch wenn du deine Zeiten änderst — sie stehen weiter in deinem Kalender.",
   },
 ];
 
@@ -2133,35 +2150,40 @@ export const RUNDGANG_GLOBAL: RundgangSchritt[] = [
   {
     ziel: ".gl-zahlen",
     titel: "Vier Zahlen. Zwei davon wollen heute etwas von dir.",
-    text: "„Offen, unbezahlt“ wartet auf die Überweisung — ein kurzer Anruf hilft. „Bezahlt, nicht gestartet“ heißt: Das Geld ist da, "
-      + "das Startgespräch fehlt. „In Arbeit“ sind deine laufenden Aufträge. „Fristen in 30 Tagen“ zählt Aufträge, bei denen eine "
-      + "Frist aus dem Pflichtenkalender fällig wird oder schon überfällig ist.",
-    tipp: "Steht bei „Bezahlt, nicht gestartet“ keine Null, fang dort an. Der Kunde hat bezahlt und erwartet deinen Anruf.",
+    // E-567 (10.12.2026): Kacheln heißen jetzt „Bezahlt – Start fehlt“ (zuerst) und filtern beim Tippen.
+    text: "„Bezahlt – Start fehlt“ heißt: Das Geld ist da, das Startgespräch fehlt. „Offen, unbezahlt“ wartet auf die Überweisung — "
+      + "ein kurzer Anruf hilft. „In Arbeit“ sind die laufenden Aufträge. „Fristen in 30 Tagen“ zählt Aufträge, bei denen eine Frist aus "
+      + "dem Pflichtenkalender fällig wird oder schon vorbei ist. Ein Tipp auf eine der ersten drei Kacheln zeigt genau diese Aufträge "
+      + "unten in der Liste; ein zweiter Tipp hebt den Filter wieder auf.",
+    tipp: "Steht bei „Bezahlt – Start fehlt“ keine Null, fang dort an. Der Kunde hat bezahlt und erwartet deinen Anruf.",
   },
   {
     ziel: ".gl-leiste",
     titel: "Filter und Suche.",
     // E-556 (08.12.2026): Vorher „Firma, Ort, Referenz, Paket und den Text des nächsten Schritts“ → nachher genau die Felder aus
     // filtere() in global-logik.ts (dazu die zuständige Person); die Spalte heißt auf der Seite weiter „Paket“.
-    text: "„Laufend“ zeigt alles, was Arbeit braucht; Abgeschlossenes und Storniertes blendet es aus. Die Suche findet Firma, Ort, "
-      + "Referenz, den Eintrag in der Spalte „Paket“ (bei Aufträgen aus einem Angebot „Individualangebot“), die zuständige Person "
-      + "und den Text des nächsten Schritts.",
+    text: "Oben wählst du, was du siehst: Laufend, Unbezahlt, Start fehlt, In Arbeit, Fertig oder Alle. „Laufend“ zeigt alles, was noch "
+      + "Arbeit braucht — Abgeschlossenes und Storniertes blendet es aus. Die Zahl an jedem Knopf zählt die Suche mit. Die Suche findet "
+      + "Firma, Ort, Referenz, die Leistung (bei Aufträgen aus einem Angebot „Individualangebot“), die zuständige Person und den "
+      + "nächsten Schritt.",
   },
   {
     ziel: ".gl-tafel",
     titel: "Die Reihenfolge macht die Liste, nicht du.",
-    text: "Ganz oben steht, wer bezahlt hat und noch nicht gestartet ist. Danach geht es nach der nächsten Frist, dann nach dem "
-      + "Alter des Auftrags. Je Zeile: Stand, Etappe als vier Striche, Stichtag, nächster Schritt des Kunden, fehlende Unterlagen "
-      + "und die nächste Frist. Ein Klick — oder Enter — öffnet die Akte.",
+    // E-567: Ein Klick öffnet jetzt die Vorschau rechts, „Akte öffnen“ (oder Enter) die Akte.
+    text: "Ganz oben steht, wer bezahlt hat und noch nicht gestartet ist. Danach geht es nach der nächsten Frist, dann nach dem Alter "
+      + "des Auftrags. Je Zeile: der Farbpunkt, die Firma, darunter Leistung und nächster Schritt, rechts das Dringendste. Ein Klick "
+      + "zeigt rechts die Vorschau mit Etappe, Stichtag, Unterlagen und Frist. „Akte öffnen“, ein Doppelklick oder Enter bringt dich "
+      + "in die Akte. Am Handy: antippen, dann „Akte öffnen“ — „Zurück zur Liste“ führt an dieselbe Stelle.",
     // E-556 (08.12.2026): Den Stichtag gibt es nur bei Aufträgen aus der Paket-Zeit (global-akte.tsx: ohne Angebot) — die Spalte zeigt
     // „fehlt“ aber bei jedem gestarteten Auftrag ohne Datum, also auch bei Aufträgen aus einem Angebot.
-    tipp: "Den Stichtag gibt es nur bei Aufträgen aus der Paket-Zeit: Steht dort „fehlt“, ist der Auftrag gestartet, aber der Tag aus dem "
+    tipp: "Den Stichtag gibt es nur bei Aufträgen aus der Paket-Zeit: Steht in der Vorschau „fehlt“, ist der Auftrag gestartet, aber der Tag aus dem "
       + "Startgespräch noch nicht eingetragen — an ihm hängt dort die Geld-zurück-Zusage. Bei einem Auftrag aus einem Angebot steht auch "
       + "„fehlt“; dort gilt die Frist aus dem Angebot (in der Akte), einzutragen ist nichts.",
   },
   {
     // 19.09.2026 (E-196) mitgezogen — ohne `ziel`: Die Marke steht nur an Aufträgen mit Jahresbetreuung.
-    titel: "Grüne Marke „Jahresbetreuung gebucht (ab Jahr 2)“.",
+    titel: "In der Vorschau: grüne Marke „Jahresbetreuung gebucht (ab Jahr 2)“.",
     // E-556 (08.12.2026): Vorher „Heute bezahlt er nur den Paketpreis“ → nachher ohne Paket (gilt für alte und neue Aufträge).
     text: "Der Kunde hat im Auftrag die Jahresbetreuung angekreuzt: Ab dem zweiten Jahr übernimmt FIAON Registered Agent, US-Adresse, "
       + "Telefonnummer, US-Meldung und Jahresmeldung beim Bundesstaat samt Staatsgebühr — alle Gebühren inklusive. Mit dem Auftrag "
@@ -2170,11 +2192,13 @@ export const RUNDGANG_GLOBAL: RundgangSchritt[] = [
     tipp: "Ohne Marke hat der Kunde sie nicht gebucht. Schreibt er, dass er sie dazunehmen möchte, gib es an die Leitung.",
   },
   {
-    // E-554 (08.12.2026) mitgezogen.
-    ziel: ".gl-angebote-link",
+    // E-554 (08.12.2026) mitgezogen. E-567: Wähler-Liste — ohne Freigabe (Back Office) rahmt der Schritt den Aktionsbereich oben rechts.
+    ziel: ".gl-angebote-link, .r-global-tun",
     titel: "Offene Angebote.",
-    text: "Wenn du FIAON Global führst: Der Knopf oben führt zu allen Kunden mit offenem Angebot, aber noch ohne Auftrag. Dort trägst "
-      + "du nach jedem Anruf ein: erreicht, nicht erreicht, Rückruf vereinbart oder sonstiges.",
+    // E-567: Für das Back Office (keine Freigabe für Angebote) gibt es den Knopf nicht — der Schritt steht dann mittig und sagt es.
+    text: "Nur für die Leitung von FIAON Global: Oben rechts steht dann der Knopf „Offene Angebote“ mit der Zahl. Er führt zu allen "
+      + "Kunden mit offenem Angebot, aber noch ohne Auftrag. Dort trägst du nach jedem Anruf ein: erreicht, nicht erreicht, Rückruf "
+      + "vereinbart oder sonstiges. Siehst du den Knopf nicht, ist diese Liste nicht für dich freigegeben.",
   },
 ];
 

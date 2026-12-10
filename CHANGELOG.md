@@ -5,6 +5,25 @@ Jede Änderung am System bekommt hier einen Eintrag im selben Commit:
 
 ---
 
+## 10.12.2026 — E-567 (Scheibe 3): Feed, Global, Availability, Team und Tools im neuen Office
+
+- **Warum:** Justin 09.12.: „JEDE Seite … jeder Knopf, jedes Eingabefeld … 100 % … Scrollfehler … PERFEKT“. Jeder Raum wurde neu gebaut,
+  von drei unabhängigen Prüfern (Funktion · Bild/Handy · Rückmeldung/Scroll) geprüft und nachgebessert (31–40 Befunde je Raum behoben).
+- **Was jetzt gilt (neue Ansicht, und — weil die Räume sich selbst hell zeichnen — auch in der alten Ansicht):**
+  - **Feed** (/agent/updates): Neuigkeiten und Feedback als Arbeitsplatz — Liste links, Eintrag rechts; Filter nach Art; eigener Rundgang.
+  - **Global** (/agent/global): vier Kacheln, die die Liste filtern („Bezahlt – Start fehlt“ zuerst), Liste links, Vorschau rechts mit Etappe,
+    Stichtag, Unterlagen, Frist; „Akte öffnen“ (oder Enter); am Handy Liste → Vorschau → Zurück an dieselbe Stelle.
+  - **Availability** (/agent/arbeitszeiten): Woche malen (Maus, Finger, Pfeiltasten + Leertaste), Vorlagen mit „Rückgängig“, Stunden-Zähler
+    (grün ab 15 h), Stand am Speichern-Knopf („Nicht gespeichert“/„Gespeichert“); „Verfügbarkeit fehlt“ verschwindet nach dem Speichern.
+  - **Team** (/agent/flur, /agent/space): ein Raum für Leute und Team-Feed; Zahl an der Leiste sofort frisch nach dem Lesen; neuer Rundgang.
+  - **Tools** (/agent/tools …): Paketfinder, Gespräch, Recht, Tages-Check im neuen Stil; Ergebnisse und Fehler stehen im Bild.
+  - Rundgänge von Global und Availability beschreiben die neue Ansicht. Rahmen: Leiste wird am Ende langer Räume nicht mehr abgeschnitten;
+    Meldungen der umgebauten Räume auch in der alten Ansicht sichtbar.
+- **Wie:** global.tsx, arbeitszeiten.tsx, feed.tsx, team-raum.tsx (+ flur.tsx/space-neu.tsx als Hülle), tools/* + tools-teile.tsx, je eine
+  office-raum-<raum>.css; rundgaenge.ts, rundgang-feed.ts, rundgang-team.ts; office-neu.css; OfficeShell.tsx/OfficeNeuRahmen.tsx (MeldungAnbieter).
+  Jede Funktion bleibt (Prüfstand pruef-e567-raeume vergleicht jede Datei mit dem Stand vorher).
+- **Wo:** Office › Feed, Global, Availability, Team, Tools.
+
 ## 09.12.2026 — E-567 (Scheibe 2b): Rahmen-Feinschliff — Räume beginnen oben, kein doppeltes Laden
 
 - **Warum:** Beim Umbau der Räume fiel auf: Ein neuer Raum öffnete mitten auf der Seite (der Bildlauf liegt auf #root, nicht auf

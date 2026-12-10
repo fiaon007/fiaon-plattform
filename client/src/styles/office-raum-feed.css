@@ -1,0 +1,302 @@
+/* ═══════════════════════════════════════════════════════════════════════════
+   RAUM „FEED“ IM NEUEN OFFICE (E-567, 09.12.2026) — Präfix .r-feed-
+   Neuigkeiten (Update-Protokoll) und Feedback (Ideen, Fehler, Tickets mit Antwort).
+   C oben: dünner Satz, Schalter „Neuigkeiten | Feedback“, vier Kacheln mit dünner Zahl.
+   B darunter: Liste links, Akte rechts (am Handy Liste → Akte mit „Zurück“).
+   Bausteine (Knöpfe, Felder, Segment, Kacheln, Arbeitsplatz, Leer, Meldungen) kommen aus office-neu.css und
+   office-bausteine.css — hier steht nur, was dieser Raum zusätzlich braucht. Kein Blau: Graphit, Weiß, Grau;
+   Farbe nur als kleiner Punkt. Inter 200/300/400/500, nie fetter.
+   Prüfrunde 1 (10.12.2026): Rundgang ohne Blau, ruhigere Zeilen (keine gebogenen Trennlinien, kein Strich, „ungelesen“
+   leise), Kopf springt nicht, Platz für Meldungen und die schwebenden Knöpfe, schmale Rechner, alter Rahmen.
+   ═══════════════════════════════════════════════════════════════════════════ */
+:where(.r-feed),:where(.r-feed) *,:where(.r-feed) *::before,:where(.r-feed) *::after{box-sizing:border-box}
+:where(.r-feed){font-family:var(--on-schrift);color:var(--on-tinte);-webkit-font-smoothing:antialiased}
+:where(.r-feed) button{font-family:inherit}
+:where(.r-feed) b,:where(.r-feed) strong{font-weight:500}
+.r-feed :focus-visible{outline:2px solid var(--on-tinte);outline-offset:2px}
+/* Felder zeigen ihren Fokus selbst (Rand + Schein aus dem Baustein) — kein zweiter schwarzer Ring darüber */
+.r-feed .on-eingabe:focus-visible{outline:none}
+/* Platzhalter neutral grau (der Grundstil der Seite färbt ihn kühl-bläulich) */
+.r-feed .on-eingabe::placeholder{color:#8e8e93;opacity:1}
+/* Markierter Text und Antippen ohne Blau */
+.r-feed ::selection{background:rgba(29,29,31,.14);color:inherit}
+.r-feed :is(button,a,label){-webkit-tap-highlight-color:transparent}
+
+/* Wechselnde Sätze (Titel, Unterzeile, Hilfe zur Art) blenden weich über */
+.r-feed-wechsel{display:inline;animation:r-feed-blende .5s var(--on-kurve) backwards}
+/* Titel und Satz im Kopf (Rechner): beide Teile liegen übereinander, der Kopf ist so hoch wie der längere — nichts springt.
+   Am Handy steht stattdessen der Schalter oben (siehe TELEFON). */
+.r-feed-stapel{display:grid}
+.r-feed-stapel>span{grid-area:1/1;min-width:0}
+.r-feed-stapel>[aria-hidden="true"]{visibility:hidden}
+.r-feed .on-titel{text-wrap:balance}
+
+/* ── Schalter „Neuigkeiten | Feedback“: die weiße Pille gleitet ── */
+.r-feed-segment{position:relative;min-width:320px;padding:3px;border-radius:12px}
+.r-feed-segment::before{content:"";position:absolute;top:3px;bottom:3px;left:3px;width:calc(50% - 3px);border-radius:9px;background:#fff;
+  box-shadow:0 3px 8px rgba(0,0,0,.12),0 3px 1px rgba(0,0,0,.04);transform:translateX(calc(var(--pos,0) * 100%));transition:transform .45s var(--on-kurve)}
+.r-feed-segment button{position:relative;z-index:1;display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:40px;padding:0 18px;border-radius:9px;
+  font-size:13.5px;color:var(--on-leise);transition:color .25s}
+.r-feed-segment button:hover{color:var(--on-tinte)}
+.r-feed-segment button[aria-selected="true"]{color:var(--on-tinte);font-weight:500}
+.r-feed-segment button em{display:inline-grid;place-items:center;min-width:20px;height:20px;padding:0 6px;border-radius:999px;background:var(--on-tinte);color:#fff;
+  font:500 11.5px/1 var(--on-schrift);font-style:normal;font-variant-numeric:tabular-nums;animation:r-feed-pop .45s var(--on-feder) backwards}
+
+/* ── Kacheln (C) ── */
+.r-feed-kacheln{grid-template-columns:repeat(4,minmax(0,1fr))}
+.r-feed-kachel{min-height:122px;justify-content:space-between;
+  transition:transform .35s var(--on-kurve),box-shadow .35s var(--on-kurve),background .25s}
+.r-feed-kachel:hover{background:rgba(255,255,255,.86);box-shadow:inset 0 1px 0 #fff,0 1px 2px rgba(0,0,0,.04),0 28px 56px -34px rgba(0,0,0,.38)}
+.r-feed-kachel:active{transform:scale(.985)}
+.r-feed-kachel b{font-size:40px;line-height:1}
+/* Die Erklärzeile bleibt immer eine Zeile (schmale Kacheln: mit Auslassungspunkten statt Umbruch) */
+.r-feed-kachel small{max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.r-feed-kachel.blau:hover{background:radial-gradient(90% 80% at 90% 0%,rgba(255,255,255,.18),rgba(255,255,255,0) 62%),linear-gradient(160deg,#323234 0%,#1d1d1f 55%,#0f0f11 100%)}
+.r-feed-kachel.blau b{color:#fff}
+
+/* ── Panels der zwei Teile ── */
+.r-feed-anker{scroll-margin-top:12px;min-width:0}
+.r-feed-panel{display:flex;flex-direction:column;gap:14px;min-width:0;animation:r-feed-blende .45s var(--on-kurve) backwards}
+.r-feed-panel[hidden]{display:none}
+.r-feed-zurueck{display:none}
+
+/* ── Arbeitsplatz: Liste ── */
+.r-feed .r-feed-platz{min-height:64vh;grid-template-columns:minmax(320px,440px) minmax(0,1fr)}
+.r-feed-liste{display:flex;flex-direction:column;gap:12px;padding:18px 10px 18px}
+.r-feed-liste-kopf{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding:2px 10px 0}
+.r-feed-liste-kopf h2{margin:0;font:300 22px/1.2 var(--on-schrift);letter-spacing:-.01em;color:var(--on-tinte)}
+.r-feed-liste-kopf p{margin:5px 0 0;font:400 13px/1.45 var(--on-schrift);color:var(--on-leise)}
+.r-feed-zahl{font:200 34px/1 var(--on-schrift);font-variant-numeric:tabular-nums;color:var(--on-tinte)}
+
+.r-feed-filter{display:flex;flex-wrap:wrap;gap:6px;padding:0 8px}
+.r-feed-filter .on-chip{min-height:32px;padding:0 11px;gap:7px;font-size:12.5px;
+  transition:background .25s var(--on-kurve),border-color .25s,color .2s,transform .2s var(--on-kurve)}
+.r-feed-filter .on-chip:hover{border-color:#b9b9be}
+.r-feed-filter .on-chip:active{transform:scale(.96)}
+.r-feed-filter .on-chip em{font:400 11.5px/1 var(--on-schrift);font-style:normal;color:var(--on-zart);font-variant-numeric:tabular-nums}
+.r-feed-filter .on-chip[aria-pressed="true"] em{color:rgba(255,255,255,.72)}
+.r-feed-filter .on-chip[aria-pressed="true"] .on-punkt-farbe{box-shadow:0 0 0 2px rgba(255,255,255,.28)}
+
+/* Zeilen wie im Vorbild (Startseite): nur Abstand, keine Trennlinien (die Linie des Bausteins folgte der Rundung
+   und ließ jede Zeile wie eine Karte mit gebogenem Rand aussehen); die gewählte Zeile ist nur grau hinterlegt. */
+.r-feed-zeilen{display:flex;flex-direction:column;gap:2px}
+.r-feed-zeile{position:relative;grid-template-columns:8px minmax(0,1fr) auto;align-items:start;gap:12px;padding:12px 12px 12px 14px}
+.r-feed .r-feed-zeile+.r-feed-zeile{box-shadow:none}
+.r-feed-zeile>.on-punkt-farbe{margin-top:6px}
+/* Am Handy (Finger) bleibt nach dem Antippen kein grauer Schatten an der Zeile hängen */
+@media (hover:none){.r-feed-zeile:not(.an):hover{background:transparent}}
+@media (hover:none) and (pointer:coarse){.r-feed-nur-tastatur{display:none}}
+.r-feed-zeile .on-zeile-text b{font:500 14px/1.35 var(--on-schrift)}
+.r-feed-zeile .on-zeile-text small{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;margin-top:3px}
+.r-feed-zeile:active{transform:scale(.995)}
+.r-feed-zeile-rechts{display:flex;flex-direction:column;align-items:flex-end;gap:5px;padding-top:1px;font:400 12px/1.2 var(--on-schrift);color:var(--on-zart);white-space:nowrap;font-variant-numeric:tabular-nums}
+.r-feed-zeile.an .r-feed-zeile-rechts time{color:var(--on-tinte)}
+/* Die Art als leises Wort unter dem Datum */
+.r-feed-art{font:400 11.5px/1.2 var(--on-schrift);color:var(--on-zart)}
+.r-feed-zeile.an .r-feed-art{color:var(--on-text)}
+/* „ungelesen“ / „Neue Antwort“: leiser Text mit Graphit-Punkt (keine schwarze Pille mehr) */
+.r-feed-neu{display:inline-flex;align-items:center;gap:5px;font:500 11.5px/1.2 var(--on-schrift);color:var(--on-tinte);animation:r-feed-pop .45s var(--on-feder) backwards}
+.r-feed-neu::before{content:"";width:6px;height:6px;flex:0 0 6px;border-radius:50%;background:var(--on-tinte)}
+.r-feed-neu.puls::before{animation:r-feed-puls 2.4s 1s ease-out infinite}
+.r-feed-wichtig{font-style:normal;font-weight:400;color:var(--on-text)}
+.r-feed-bonus{font-style:normal;font-weight:500;color:var(--on-tinte)}
+.r-feed-mehr{align-self:stretch;margin:4px 10px 0}
+
+/* Tickets — gebaut wie die Neuigkeiten-Zeilen: Punkt = Stand (grau offen, graphit geprüft, grün umgesetzt, rot abgelehnt) */
+.r-feed-neu-knopf{align-self:stretch;margin:0 10px;min-height:42px}
+.r-feed-status{color:var(--on-text)}
+.r-feed-zeile.an .r-feed-status{color:var(--on-tinte)}
+.r-feed-skelette{display:flex;flex-direction:column;gap:8px;padding:0 10px}
+.r-feed-skelette .on-skelett{min-height:58px}
+.r-feed-ladefehler{display:flex;flex-direction:column;align-items:flex-start;gap:8px;margin:0 10px;padding:16px;border-radius:18px;background:#fff;border:1px solid #ececf0;animation:on-ein .4s var(--on-kurve) backwards}
+.r-feed-ladefehler b{font:500 14.5px/1.35 var(--on-schrift)}
+.r-feed-ladefehler p{margin:0;font:400 13px/1.5 var(--on-schrift);color:var(--on-leise)}
+.r-feed-grenze{padding:0 12px}
+/* Leer: ein neutrales Fach statt des Hakens (der Haken las sich bei „Noch keine Tickets.“ wie „erledigt“) */
+.r-feed .on-leer-zeichen{color:var(--on-leise)}
+.r-feed .on-leer-zeichen svg{display:none}
+.r-feed .on-leer-zeichen::before{content:"";width:20px;height:20px;background:currentColor;
+  -webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M22 12h-6l-2 3h-4l-2-3H2'/%3E%3Cpath d='M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z'/%3E%3C/svg%3E") center/20px 20px no-repeat;
+  mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M22 12h-6l-2 3h-4l-2-3H2'/%3E%3Cpath d='M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z'/%3E%3C/svg%3E") center/20px 20px no-repeat}
+
+/* ── Arbeitsplatz: Akte ── */
+/* Unten Luft: die Meldung (unten mittig) darf den Inhalt am Ende nie verdecken. Dünne, graue Bildlaufleiste (Windows,
+   Mac mit Maus zeigen sonst eine zweite Standard-Leiste in der Glasfläche). */
+.r-feed-akte{overflow-x:hidden;padding-bottom:96px;scrollbar-width:thin;scrollbar-color:rgba(0,0,0,.18) transparent}
+.r-feed-akte::-webkit-scrollbar{width:8px}
+.r-feed-akte::-webkit-scrollbar-track{background:transparent}
+.r-feed-akte::-webkit-scrollbar-thumb{background:rgba(0,0,0,.18);border-radius:8px;border:2px solid transparent;background-clip:padding-box}
+@media (min-width:900px){
+  /* Die klebende Akte ist niedriger als das Fenster minus den Platz unter der Fläche: Am Ende der Liste schiebt die
+     Unterkante sie nicht mehr nach oben (vorher verschwand die Augenzeile über dem Bildrand). */
+  .r-feed .r-feed-akte{max-height:calc(100vh - 104px);scrollbar-gutter:stable}
+  /* Feedback: bis zu drei Meldungen stapeln sich unten (etwa 220 px) — „Feedback einreichen“, „Antwort senden“ und
+     „Gesendet“ lassen sich darüber rollen. */
+  .r-feed .r-feed-akte-fb{padding-bottom:230px}
+  .r-feed-antwort,.r-feed-senden{scroll-margin-bottom:160px}
+}
+.r-feed-akte-innen{display:flex;flex-direction:column;min-width:0;animation:r-feed-rein .5s var(--on-kurve) backwards}
+.r-feed-akte-innen>.on-gut{margin-bottom:16px;scroll-margin:16px}
+.r-feed-form{scroll-margin-top:16px}
+.r-feed-auge{display:inline-flex;align-items:center;gap:8px}
+.r-feed-titel{margin:8px 0 0;font:300 30px/1.16 var(--on-schrift);letter-spacing:-.015em;color:var(--on-tinte);overflow-wrap:anywhere;text-wrap:balance}
+.r-feed-text{margin:10px 0 0;max-width:70ch;font:400 15.5px/1.55 var(--on-schrift);color:var(--on-text);text-wrap:pretty}
+.r-feed-chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.r-feed-chip-leise{padding:4px 10px;border-radius:999px;background:#f2f2f4;font:400 12px/1.3 var(--on-schrift);color:var(--on-text)}
+.r-feed-abschnitt{margin-top:26px}
+.r-feed-abschnitt h3{margin:0 0 6px;font:500 11px/1.3 var(--on-schrift);letter-spacing:.14em;text-transform:uppercase;color:var(--on-zart)}
+.r-feed-punkte,.r-feed-schritte{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}
+.r-feed-punkte li{position:relative;padding:10px 0 10px 20px;border-top:1px solid var(--on-linie);font:400 14.5px/1.55 var(--on-schrift);color:var(--on-text);overflow-wrap:anywhere;
+  animation:on-ein .45s var(--on-kurve) backwards;animation-delay:calc(var(--i,0) * 45ms + 120ms)}
+.r-feed-punkte li:first-child,.r-feed-schritte li:first-child{border-top:0}
+.r-feed-punkte li::before{content:"";position:absolute;left:3px;top:19px;width:6px;height:6px;border-radius:50%;background:#aeaeb2}
+.r-feed-schritte li{display:grid;grid-template-columns:26px minmax(0,1fr);gap:12px;align-items:start;padding:10px 0;border-top:1px solid var(--on-linie);
+  font:400 14.5px/1.55 var(--on-schrift);color:var(--on-text);overflow-wrap:anywhere;animation:on-ein .45s var(--on-kurve) backwards;animation-delay:calc(var(--i,0) * 55ms + 200ms)}
+.r-feed-schritte li>i{display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--on-tinte);color:#fff;font:500 12px/1 var(--on-schrift);font-style:normal;font-variant-numeric:tabular-nums}
+.r-feed-knoepfe{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;margin-top:22px}
+.r-feed-knoepfe .on-knopf{min-height:42px;padding:0 20px;font-size:14px}
+.r-feed-knoepfe .on-knopf span[aria-hidden]{font-weight:400;opacity:.8}
+/* Der Hinweis „Idee … gefunden?“: der Knopf steht links unter dem Satz — weg von Rundgang- und Telefonknopf unten rechts */
+.r-feed-idee{display:flex;flex-direction:column;align-items:flex-start;gap:12px;margin-top:30px;padding:16px 18px;border-radius:20px;
+  background:rgba(246,246,248,.94);border:1px solid rgba(0,0,0,.045)}
+.r-feed-idee p{margin:0;display:flex;flex-direction:column;gap:3px;min-width:0}
+.r-feed-idee b{font:500 14px/1.35 var(--on-schrift);color:var(--on-tinte)}
+.r-feed-idee span{font:400 13px/1.45 var(--on-schrift);color:var(--on-leise)}
+.r-feed-leise{margin:0;font:400 12.5px/1.5 var(--on-schrift);color:var(--on-leise)}
+/* steht hinter .r-feed-leise: sonst löschte dessen margin:0 den Abstand unter dem Stand-Chip */
+.r-feed-leise.r-feed-erklaer,.r-feed-erklaer{margin-top:10px}
+.r-feed-hinweis{margin-top:16px}
+.r-feed-boni b{font-weight:500;color:var(--on-tinte)}
+
+/* Verlauf eines Tickets: du rechts (hellgrau), das Admin-Team links (weiß), System als leise Zeile */
+.r-feed-verlauf{list-style:none;margin:6px 0 0;padding:0;display:flex;flex-direction:column;gap:10px}
+.r-feed-blase{max-width:86%;padding:10px 14px;border-radius:18px;font:400 14px/1.5 var(--on-schrift);color:var(--on-tinte);overflow-wrap:anywhere;white-space:pre-wrap;
+  animation:r-feed-pop .5s var(--on-feder) backwards;animation-delay:calc(var(--i,0) * 50ms + 100ms)}
+.r-feed-blase small{display:block;margin-bottom:4px;font:500 11px/1.25 var(--on-schrift);letter-spacing:.08em;text-transform:uppercase;color:var(--on-zart);white-space:normal}
+.r-feed-blase.agent{align-self:flex-end;background:#ececf0;border-bottom-right-radius:6px}
+.r-feed-blase.admin{align-self:flex-start;background:#fff;border:1px solid #e5e5ea;border-bottom-left-radius:6px;box-shadow:0 12px 26px -22px rgba(0,0,0,.35)}
+.r-feed-blase.system{align-self:center;display:inline-flex;align-items:center;gap:7px;max-width:100%;padding:2px 0;background:none;color:var(--on-zart);font-size:12px;text-align:center;white-space:normal}
+
+.r-feed-antwort{display:flex;flex-direction:column;gap:10px;margin-top:22px;padding:16px;border-radius:20px;background:rgba(246,246,248,.94);border:1px solid rgba(0,0,0,.045);scroll-margin:16px 16px 96px}
+.r-feed-antwort textarea.on-eingabe{min-height:88px}
+.r-feed-gesendet{display:inline-flex;align-items:center;gap:6px;font:400 13.5px/1.3 var(--on-schrift);color:var(--on-tinte);animation:r-feed-pop .45s var(--on-feder) backwards}
+
+/* Formular */
+.r-feed-feld{margin-top:18px}
+.r-feed-feld>small{font:400 12.5px/1.45 var(--on-schrift);color:var(--on-leise)}
+.r-feed-feldfehler{margin-top:6px}
+.r-feed-label{display:flex;align-items:baseline;justify-content:space-between;gap:10px;font:500 12px/1.2 var(--on-schrift);color:var(--on-leise)}
+.r-feed-label em{font:400 11.5px/1.2 var(--on-schrift);font-style:normal;color:var(--on-zart);font-variant-numeric:tabular-nums}
+.r-feed-bild{display:flex;flex-direction:column;align-items:flex-start;gap:8px;scroll-margin:16px}
+.r-feed-bild-vorschau{display:flex;align-items:center;gap:12px;animation:r-feed-pop .45s var(--on-feder) backwards}
+.r-feed-bild-vorschau img{height:64px;max-width:180px;border-radius:12px;border:1px solid #e5e5ea;object-fit:cover;box-shadow:0 12px 26px -20px rgba(0,0,0,.4)}
+.r-feed-senden{display:flex;flex-direction:column;gap:8px;scroll-margin:16px}
+.r-feed-senden .on-knopf{min-height:44px;padding:0 22px;font-size:14px}
+
+/* Haken in Bestätigungen: zeichnet sich */
+.r-feed-haken{flex:0 0 16px;color:#1f7a50}
+/* Grundzustand: gezeichnet (so bleibt der Haken auch bei „Bewegung reduzieren“ sichtbar); die Bewegung zeichnet ihn nur ein */
+.r-feed-haken path{stroke-dasharray:24;stroke-dashoffset:0;animation:r-feed-haken .45s .15s var(--on-kurve) backwards}
+.r-feed .on-gut:focus{outline:none}
+.r-feed .on-gut:focus-visible{outline:2px solid var(--on-tinte);outline-offset:2px}
+
+/* ── Rundgang in diesem Raum ohne Blau ───────────────────────────────────────────────────────────────────────────
+   office-rundgang.css (für alle Räume, nicht meine Datei) malt Leuchtrahmen und Schleier blau und erzwingt im Tipp
+   hellgraue Schrift (!important) — auf der hellen Karte des neuen Rahmens kaum lesbar. Nur im neuen Rahmen
+   (body.on-koerper); in der alten Ansicht ist die Rundgang-Karte dunkel, dort passt der helle Tipp-Text.
+   (Gehört dauerhaft für alle Räume in office-neu.css — im Bericht gemeldet.) */
+body.on-koerper:has(.r-feed) .ru-fokus{box-shadow:0 0 0 2px rgba(255,255,255,.95),0 0 0 5px rgba(29,29,31,.5),0 0 44px 6px rgba(0,0,0,.16);animation-name:r-feed-ru-puls}
+body.on-koerper:has(.r-feed) .ru-tipp{background:rgba(0,0,0,.04);border-color:rgba(0,0,0,.06);color:var(--on-text)!important}
+body.on-koerper:has(.r-feed) .ru-scheibe{background:rgba(0,0,0,.34)}
+@keyframes r-feed-ru-puls{
+  0%,100%{box-shadow:0 0 0 2px rgba(255,255,255,.95),0 0 0 5px rgba(29,29,31,.5),0 0 44px 6px rgba(0,0,0,.16)}
+  50%{box-shadow:0 0 0 2px #fff,0 0 0 7px rgba(29,29,31,.38),0 0 56px 10px rgba(0,0,0,.2)}
+}
+
+/* ── Alter Rahmen (Konten ohne Global-Rolle, „Alte Ansicht“) ─────────────────────────────────────────────────────
+   Dort klebt die Kopfleiste .of-kopf oben (76 px, alles auf 87,5 % gezoomt). Die Akte klebt darunter statt dahinter,
+   und Bestätigung, Antwort und Senden rollen nie unter die Leiste. .of-grund gibt es nur im alten Rahmen. */
+@media (min-width:900px){
+  .of-grund .r-feed .on-arbeitsplatz-akte{top:88px;max-height:calc(var(--of-hoehe,100vh) - 188px)}
+}
+.of-grund .r-feed .r-feed-akte-innen>.on-gut,.of-grund .r-feed .r-feed-antwort,.of-grund .r-feed .r-feed-senden,
+.of-grund .r-feed .r-feed-bild,.of-grund .r-feed .r-feed-anker,.of-grund .r-feed .on-arbeitsplatz-akte,.of-grund .r-feed .r-feed-form{scroll-margin-top:96px}
+
+/* ── Bewegung ── */
+@keyframes r-feed-haken{from{stroke-dashoffset:24}to{stroke-dashoffset:0}}
+@keyframes r-feed-rein{from{opacity:0;transform:translateX(18px)}to{opacity:1;transform:none}}
+@keyframes r-feed-blende{from{opacity:0}to{opacity:1}}
+@keyframes r-feed-pop{from{opacity:0;transform:translateY(8px) scale(.97)}to{opacity:1;transform:none}}
+@keyframes r-feed-puls{0%{box-shadow:0 0 0 0 rgba(29,29,31,.4)}70%{box-shadow:0 0 0 6px rgba(29,29,31,0)}100%{box-shadow:0 0 0 0 rgba(29,29,31,0)}}
+
+/* ── Rechner mit wenig Breite (1024–1279 px): Kacheln in einer Reihe, niedriger; die Liste etwas schmaler, die Akte breiter ── */
+@media (max-width:1279px){
+  .r-feed .r-feed-platz{grid-template-columns:minmax(260px,320px) minmax(0,1fr)}
+  .r-feed-kachel{min-height:96px;padding:14px 16px;gap:4px}
+  .r-feed-kachel b{font-size:32px}
+  .r-feed-titel{font-size:27px}
+}
+/* Unter 1100 px: Liste noch etwas schmaler, Titel in der Akte kleiner — sonst brach er auf vier Zeilen um */
+@media (min-width:900px) and (max-width:1100px){
+  .r-feed .r-feed-platz{grid-template-columns:minmax(240px,280px) minmax(0,1fr)}
+  .r-feed-titel{font-size:24px}
+}
+/* Sehr schmale Rechner (900–1000 px): Kacheln 2 × 2 */
+@media (min-width:900px) and (max-width:1000px){
+  .r-feed-kacheln{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+/* ── TELEFON ── */
+@media (max-width:899px){
+  /* Unten Platz: der letzte Knopf („Feedback einreichen“, „Antwort senden“, „Ältere Einträge zeigen“) lässt sich über
+     den Rundgang-Knopf „?“ und den Telefonknopf rollen — vorher lag sein rechtes Ende darunter. */
+  .on-seite.r-feed{padding-bottom:96px}
+  /* Der Schalter steht am Handy oben (wie die Reiter der Startseite) — er rutscht beim Umschalten nie unter dem Finger weg.
+     Titel und Satz stapeln sich hier nicht: Die Zeilenzahl hängt an der Handybreite, ein gestapelter Kopf ließ sonst
+     eine leere Zeile stehen. Was darunter kommt (Kacheln, Liste), wechselt mit dem Teil ohnehin. */
+  .r-feed .on-kopf-tun{order:-1;width:100%}
+  .r-feed-stapel{display:block}
+  .r-feed-stapel>[aria-hidden="true"]{display:none}
+  .r-feed-segment{min-width:0;width:100%}
+  .r-feed-segment button{min-height:44px;font-size:14px}
+  .r-feed-kacheln{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .r-feed-kachel{min-height:0;gap:5px;padding:13px 14px;border-radius:20px}
+  .r-feed-kachel b{font-size:28px}
+  /* Die Erklärzeile bleibt (einzeilig, klein) — „Alle Einträge“ und „Neu für dich“ verstehen sich sonst nicht */
+  .r-feed-kachel small{font-size:12px}
+  /* Am Handy nur die zwei Kacheln des offenen Teils (eine Reihe statt zwei) — die anderen zwei zeigt der andere Teil */
+  .r-feed-teil-neu .r-feed-kachel[data-teil="feedback"],.r-feed-teil-feedback .r-feed-kachel[data-teil="neu"]{display:none}
+  /* Die Zahl im Kopf der Liste steht direkt darüber schon in der Kachel */
+  .r-feed-liste-kopf .r-feed-zahl{display:none}
+  /* Akte offen: nur „Zurück“ und die Akte — Kopf, Kacheln und Boni treten zurück */
+  .r-feed-akte-offen .on-seitenkopf,.r-feed-akte-offen .r-feed-kacheln,.r-feed-akte-offen .r-feed-boni{display:none}
+  .r-feed-zurueck{display:inline-flex;align-items:center;gap:6px;align-self:flex-start;min-height:44px;padding:0 18px 0 12px;border-radius:999px;border:1px solid #d2d2d7;
+    background:#fff;color:var(--on-tinte);font:400 15px/1 var(--on-schrift);cursor:pointer;animation:on-ein .35s var(--on-kurve) backwards;transition:transform .2s var(--on-kurve)}
+  .r-feed-zurueck:active{transform:scale(.97)}
+  .r-feed .r-feed-platz{min-height:0;grid-template-columns:minmax(0,1fr)}
+  .r-feed-akte{overflow:visible;padding-bottom:24px}
+  /* Am Handy stehen die Meldungen oben — die Bestätigung im Kasten rutscht darunter ins Bild */
+  .r-feed-akte-innen>.on-gut{scroll-margin-top:88px}
+  .r-feed-liste{padding:14px 6px 14px}
+  /* Die Filter-Reihe wischt man seitlich: an beiden Rändern läuft sie weich aus (vorher links hart abgeschnitten) */
+  .r-feed-filter{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding:2px 28px 4px 16px;
+    -webkit-mask-image:linear-gradient(90deg,transparent 0,#000 14px,#000 calc(100% - 30px),transparent);mask-image:linear-gradient(90deg,transparent 0,#000 14px,#000 calc(100% - 30px),transparent)}
+  .r-feed-filter::-webkit-scrollbar{display:none}
+  .r-feed-filter .on-chip{flex:0 0 auto;min-height:44px;font-size:13.5px}
+  .r-feed-zeile{min-height:64px;padding:13px 10px 13px 12px}
+  .r-feed-neu-knopf,.r-feed-mehr{min-height:48px}
+  .r-feed-ladefehler .on-leise-knopf{min-height:44px}
+  .r-feed-titel{font-size:25px}
+  .r-feed-knoepfe>*{flex:1 1 100%}
+  .r-feed-knoepfe .on-knopf{min-height:48px;font-size:15px}
+  .r-feed-idee{align-items:stretch}
+  .r-feed-idee .on-leise-knopf{min-height:48px;font-size:15px}
+  .r-feed-bild{align-items:stretch}
+  .r-feed-bild>.on-leise-knopf{min-height:48px}
+  .r-feed-bild-vorschau .on-leise-knopf{min-height:44px}
+  .r-feed-senden .on-knopf{min-height:48px}
+  .r-feed-blase{max-width:92%}
+  .r-feed-antwort{padding:14px}
+}
+@media (prefers-reduced-motion:reduce){
+  .r-feed *,.r-feed *::before,.r-feed *::after{animation:none!important;transition:none!important}
+}

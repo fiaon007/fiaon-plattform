@@ -18,7 +18,7 @@
 }
 .on{
   position:relative;isolation:isolate;min-height:100vh;box-sizing:border-box;
-  display:grid;grid-template-columns:252px minmax(0,1fr);gap:18px;padding:16px 18px 48px;
+  display:grid;grid-template-columns:252px minmax(0,1fr);gap:18px;padding:16px 18px;
   font-family:var(--on-schrift);color:var(--on-tinte);background:#f5f5f7;-webkit-font-smoothing:antialiased
 }
 .on::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
@@ -155,7 +155,9 @@ textarea.on-eingabe{min-height:92px;resize:vertical}
 .on-punkt-farbe.rot{background:#e5484d}.on-punkt-farbe.warn{background:#f5a524}.on-punkt-farbe.gruen{background:#30a46c}.on-punkt-farbe.blau{background:#636366}.on-punkt-farbe.still{background:#aeaeb2}
 
 /* ── Inhalt ── */
-.on-inhalt{min-width:0}
+/* E-567: Luft unter dem Inhalt hier statt im Rahmen — sonst schob das Rahmen-Polster am Ende langer Räume die klebende Leiste
+   32 px hoch und schnitt „FIAON OFFICE“ ab (Leiste: top 16 px, Höhe 100vh − 32 px). */
+.on-inhalt{min-width:0;padding-bottom:32px}
 .on-inhalt>*{animation:on-ein .5s var(--on-kurve) backwards}
 
 /* ── DIE MELDUNGEN: immer im Bild, egal wo man gerade scrollt ── */

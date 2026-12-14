@@ -29,7 +29,7 @@
 // ── E-556 RUNDE 2 (08.12.2026 abends, Gegenprüfung K10/K17/T9) ──────────────
 // · Englische Leads bekommen die geprüften englischen Fassungen der festen Sätze (vorher nur deutsch — die KI übersetzte S12,
 //   S7, S2 und KONTO-CH selbst). Die Sätze aus dem Team-Leitfaden gibt es nur deutsch; die gibt Mara sinngemäß wieder.
-// · Der Weg zum Angebot wie im Leitfaden: „Ihr Angebot liegt für Sie bereit …“ steht vor „Danach prüft Justin Schwarzott …“;
+// · Der Weg zum Angebot wie im Leitfaden: „Ihr Angebot liegt für Sie bereit …“ steht vor „Danach prüft unser Compliance-Team …“ (E-570);
 //   dazu der Sonderweg „ohne Kapital“. Österreich, unbekanntes und anderes Land: kein Honorarrechner; der LLC-Satz für
 //   Österreich nur mit dem ersten Satz (ohne Investoren).
 // · Die Wand JUSTIN_FUEHRT schlägt nicht mehr über Satzzeichen hinweg an; die drei Länder-Wände ohne Regex-Flag „u“ im
@@ -228,7 +228,7 @@ const LF = {
    * (vorher folgte „Danach prüft …“ direkt auf „… fordern Sie an“). Nie „freigegeben“ bei einem Selbst-Angebot.
    */
   angebotBereit: "Ihr Angebot liegt für Sie bereit. Bitte wählen Sie Ihren Rahmen und unterzeichnen Sie.",
-  pruefung: "Danach prüft Justin Schwarzott Ihren Auftrag persönlich und antwortet Ihnen innerhalb von sieben Tagen per E-Mail. Mit seiner Auftragsbestätigung kommt Ihr Vertrag zustande. Vorher zahlen Sie nichts.",
+  pruefung: "Danach prüft unser Compliance-Team Ihren Auftrag gemeinsam mit unserer Geschäftsführung und antwortet Ihnen innerhalb von sieben Tagen per E-Mail. Mit unserer Auftragsbestätigung kommt Ihr Vertrag zustande. Vorher zahlen Sie nichts.",
   /** Abschnitt 3 „Die Sonderwege“ */
   miami: "Senden Sie uns Ihre Anfrage; Justin Schwarzott stimmt den Termin mit Ihnen ab.",
   bestand: "Wir gründen nicht neu.",
@@ -376,7 +376,7 @@ export function mbGrenzen(land?: MbLand | null, sprache: SatzSprache = "de"): re
     "Nie das Wort „Beratung“ oder „beraten“ — sag „Erstgespräch“, „Gespräch“, „wir begleiten“, „wir übernehmen“.",
     `Nie „Team vor Ort“ — sag: „${WEITERE_SAETZE["UEBERGANG-EINREICHUNG"][s]}“ Kein Partnername, keine Anbieter, keine „Partner-Anwälte“ oder „Partner-Steuerberater“, nie „Recht und Steuern liegen bei Partnern“.`,
     `Kein Steuer-Versprechen, kein „Steuern sparen“, keine „Steuerersparnis“, kein Steuermodell, kein „Kartenleiter“. Zu Steuern nur: „${FESTE_SAETZE.S10[s]}“`,
-    "Nie „freigegeben“, „genehmigt“, „angenommen“ oder „Glückwunsch“ zu einem Auftrag — jeden Auftrag prüft Justin Schwarzott persönlich.",
+    "Nie „freigegeben“, „genehmigt“, „angenommen“ oder „Glückwunsch“ zu einem Auftrag — jeden Auftrag prüft unser Compliance-Team gemeinsam mit der Geschäftsführung (E-570).",
     `Nichts aus der Privat-Welt: keine Kreditkarte für Privatkunden, keine Bonitätsauskunft, kein SCHUFA-Thema, kein Antrag, keine Raten, keine Links auf /antrag, /start, /mein-bereich, /app oder /zahlung. ${honorarrechner}`,
     "Keine erfundene Eile, kein Druck, kein „nur heute“.",
   ];

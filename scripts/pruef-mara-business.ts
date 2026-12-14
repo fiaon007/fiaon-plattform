@@ -586,7 +586,7 @@ abschnitt("A10 E-556 (08.12.2026): die Gesprächsperson — feste Sätze, Auftra
       "Ihr Erstgespräch führt Erika Beispiel aus dem Büro von Justin Schwarzott.",
       "Im Erstgespräch zeigt Ihnen Erika Beispiel aus dem Büro von Justin Schwarzott in dreißig Minuten den Weg zu Ihrer US-Gesellschaft.",
       "Ich gebe das an Justin Schwarzott weiter, Erika Beispiel hat am Donnerstag um 10 Uhr frei.",
-      "Danach prüft Justin Schwarzott Ihren Auftrag persönlich und antwortet Ihnen innerhalb von sieben Tagen per E-Mail.",
+      "Danach prüft unser Compliance-Team Ihren Auftrag gemeinsam mit unserer Geschäftsführung und antwortet Ihnen innerhalb von sieben Tagen per E-Mail.",
       "Senden Sie uns Ihre Anfrage; Justin Schwarzott stimmt den Termin mit Ihnen ab.",
     ]) ok(!w0(t, { gp: GP }).some((f) => /führt nicht Justin/.test(f)), `Runde 4 — ohne Fehlalarm: „${t.slice(0, 90)}…“`);
     // (d) Der E-Mail-Weg mit Gesprächsperson (Rest von K2-11): voller Name; ohne gp byte-gleich; die Wand lässt beide durch.
@@ -808,8 +808,8 @@ abschnitt("A11 E-556 Runde 2 (N4a): englische Fassungen der festen Sätze (K10),
   // 3. K17: der Weg zum Angebot wie im Leitfaden, der Sonderweg „ohne Kapital“, kein Honorarrechner außerhalb von DE/CH.
   for (const land of ["DE", "CH"] as const) for (const s of ["de", "en"] as const) {
     const f = MB.mbFakten(land, null, s);
-    const zeile = f.find((x) => x.includes("Danach prüft Justin Schwarzott")) ?? "";
-    ok(zeile.includes("Ihr Angebot liegt für Sie bereit. Bitte wählen Sie Ihren Rahmen und unterzeichnen Sie. Danach prüft Justin Schwarzott Ihren Auftrag persönlich"),
+    const zeile = f.find((x) => x.includes("Danach prüft unser Compliance-Team")) ?? "";
+    ok(zeile.includes("Ihr Angebot liegt für Sie bereit. Bitte wählen Sie Ihren Rahmen und unterzeichnen Sie. Danach prüft unser Compliance-Team Ihren Auftrag gemeinsam mit unserer Geschäftsführung"),
       `K17 ${land} ${s}: „Ihr Angebot liegt für Sie bereit …“ steht direkt vor „Danach prüft …“ (das „Danach“ meint die Unterschrift)`);
     ok(!f.some((x) => /^Danach prüft/.test(x)) && !/(?:an|uns)\.\s+Danach prüft/.test(f.join(" ")), `K17 ${land} ${s}: „Danach prüft …“ folgt nie mehr auf „… fordern Sie an“ oder die Delaware-Zeile`);
     ok(f.some((x) => x.startsWith("Der Weg zum Angebot — nur mit Kapital unter 1 Mio. US-Dollar: Ihr persönliches Angebot fordern Sie auf fiaon.com im Honorarrechner an.")), `K17 ${land} ${s}: Honorarrechner nur mit Kapital unter 1 Mio. US-Dollar`);

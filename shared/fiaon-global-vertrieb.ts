@@ -119,8 +119,9 @@ export const GLOBAL_ANGEBOT_OEFFNEN: LeitfadenSatz[] = [
   k(`„Haben Sie gerade einen Computer vor sich? Dann öffnen Sie bitte fiaon.com${globalStartPfad(undefined, "de")} — ich bleibe am Telefon.“`),
   intern(`So führst du ihn: Schwerpunkte › Regler Kapitalrahmen › Honorarübersicht › „${handlung("angebot")}“. Das Angebot öffnet sich, der Link kommt zusätzlich per Mail.`),
   k(`„${ANGEBOT_BEREIT}“`),
-  k(`„Danach prüft ${GRUENDER} Ihren Auftrag persönlich und antwortet Ihnen innerhalb von sieben Tagen per E-Mail. Mit seiner Auftragsbestätigung kommt Ihr Vertrag zustande. Vorher zahlen Sie nichts.“`),
-  intern("Unterschreibt er im Gespräch, fällt Anruf 1 weg — Justin bekommt die Unterschrift automatisch per Mail. Hat er keinen Computer vor sich oder will er überlegen: den Satz bei „Ich muss es mir noch überlegen“ sagen und Anruf 1 für den nächsten Tag festmachen."),
+  // E-570 (14.12.2026, Justin): geprüft wird von Compliance-Team und Geschäftsführung; das Ergebnis meldet die Gesprächsperson.
+  k("„Danach prüft unser Compliance-Team Ihren Auftrag gemeinsam mit unserer Geschäftsführung und antwortet Ihnen innerhalb von sieben Tagen per E-Mail. Mit unserer Auftragsbestätigung kommt Ihr Vertrag zustande. Vorher zahlen Sie nichts.“"),
+  intern("Unterschreibt er im Gespräch, fällt Anruf 1 weg — Justin und die Gesprächsperson bekommen die Unterschrift mit Einschätzung (Vorgespräch aus der Karte + KI) automatisch per Mail; nach Justins Entscheidung kommt im Office der Auftrag „Ergebnis melden“. Hat er keinen Computer vor sich oder will er überlegen: den Satz bei „Ich muss es mir noch überlegen“ sagen und Anruf 1 für den nächsten Tag festmachen."),
   intern("Der Honorarrechner gründet nur in Delaware. Will der Kunde Florida oder Wyoming:"),
   k("„Ihr Angebot aus dem Honorarrechner gilt für Delaware. Florida oder Wyoming wählen Sie im Gespräch mit uns.“"),
 ];

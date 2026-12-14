@@ -320,7 +320,7 @@ const PERSON_STELLEN: [RegExp, readonly string[]][] = [
   [/zeigt Ihnen (.+?) aus dem Büro/g, ["[Gesprächsperson]"]],
   [/aus dem Büro von (.+?) in dreißig/g, ["Justin Schwarzott"]],
   [/bespricht (.+?) im Erstgespräch/g, ["[Gesprächsperson]"]],
-  [/prüft (.+?) Ihren Auftrag/g, ["Justin Schwarzott"]],
+  [/prüft (.+?) Ihren Auftrag/g, ["Justin Schwarzott", "unser Compliance-Team"]], // E-570: geprüft wird von Compliance-Team und Geschäftsführung
   [/Anfrage; (.+?) stimmt den Termin/g, ["Justin Schwarzott"]],
   [/gebe sie an (.+?) weiter/g, ["Justin Schwarzott"]],
   [/\b(?:Herr|Frau) ([^\s,.;:“]+)/g, ["[Nachname]"]],
@@ -483,7 +483,7 @@ sammelAus(kundensaetze.length + anweisungen.length);
     && globalStartPfad(undefined, "de") === "/business/start" && verkaufPfad("de") === globalStartPfad(undefined, "de"));
   ok("Angebot gemeinsam öffnen: so führst du ihn — bis „Angebot anfordern“ (HANDLUNGEN)", box.some((s) => !s.kunde && s.text.includes(`Honorarübersicht › „${handlung("angebot")}“`)));
   ok("Angebot gemeinsam öffnen: Selbst-Angebot ohne „freigegeben“, Justin prüft binnen sieben Tagen", kunde.includes("Ihr Angebot liegt für Sie bereit. Bitte wählen Sie Ihren Rahmen und unterzeichnen Sie.")
-    && kunde.includes("Danach prüft Justin Schwarzott Ihren Auftrag persönlich und antwortet Ihnen innerhalb von sieben Tagen per E-Mail.") && !/freigegeben/.test(kunde));
+    && kunde.includes("Danach prüft unser Compliance-Team Ihren Auftrag gemeinsam mit unserer Geschäftsführung und antwortet Ihnen innerhalb von sieben Tagen per E-Mail.") && !/freigegeben/.test(kunde));
   ok("Angebot gemeinsam öffnen: Honorarrechner nur Delaware", kunde.includes("Ihr Angebot aus dem Honorarrechner gilt für Delaware. Florida oder Wyoming wählen Sie im Gespräch mit uns."));
   const block6 = leitfaden.find((b) => b.t === "Angebot und Abschluss")!.s;
   ok("Angebot gemeinsam öffnen: steht ganz im Leitfaden-Block „Angebot und Abschluss“", box.every((s) => block6.some((x) => x.text === s.text && x.kunde === s.kunde)));

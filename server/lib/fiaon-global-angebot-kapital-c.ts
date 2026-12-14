@@ -1830,6 +1830,49 @@ function kapitalCGewaehlt(d: KapitalCDaten, w: ReturnType<typeof kapitalCWahlAus
     `Gesellschaft „${namen[0] ?? "—"}“${namen.length > 1 ? ` · Ausweich: ${namen.slice(1).join(", ")}` : ""}`,
   ].join(" · ");
 }
+/**
+ * E-570: Einschätzung vor der Prüfung — Formular-Antworten und Notizen aus der Cockpit-Karte (Vorgespräch), dazu die KI (oder die
+ * Regel, wenn die KI pausiert). Die Zeilen gehen in die Mail „Zur Prüfung“; der Verlauf und die Prüf-Aufgabe bekommen sie auch. Wirft nie.
+ */
+async function kapitalCPruefVorgespraech(z: AngebotZeile, d: KapitalCDaten, w: ReturnType<typeof kapitalCWahlAus>): Promise<string[]> {
+  try {
+    const V = await import("./fiaon-global-pruef-vorgespraech");
+    const S = await import("@shared/fiaon-global-pruef-vorgespraech");
+    const vg = await V.vorgespraechLesen(d.kunde.email);
+    const e = await V.pruefEinschaetzung({
+      name: kapitalCName(d.kunde) || d.ref, land: String((d.kunde as any).land ?? ""), rahmenUsd: kapitalCRahmenUsd(d.parameter),
+      laufzeit: w && kapitalCLaufzeitGueltig(w.laufzeitJahre, d.parameter) ? kapitalCLaufzeitSatz(d.parameter, w.laufzeitJahre) : "",
+      gesellschaft: w?.llc.wunsch ?? "", vorgespraech: vg,
+    });
+    const zeilen = S.pruefZeilen(vg, e);
+    await verlaufAngebot(Number(z.id), PRUEF_SYSTEM, `Einschätzung vor der Prüfung (${e.quelle === "ki" ? "KI" : "Regel, ohne KI"}): ${e.ampel.toUpperCase()} — ${e.satz} · Vorgespräch: ${vg.notizen.length} Notiz(en)${vg.firmaId ? ` (Karte K${vg.firmaId})` : ""}.`).catch(() => {});
+    const [t] = (await sqlPool`SELECT id FROM fiaon_betreiber_todos WHERE schluessel = ${`global:${d.ref}:kapital-pruefen`} LIMIT 1`.catch(() => [])) as any[];
+    if (t) {
+      const { auftragBeitrag } = await import("./fiaon-auftraege");
+      await auftragBeitrag(Number(t.id), { autorArt: "system", autorName: "FIAON Global", art: "kommentar", text: zeilen.join("\n\n").slice(0, 3900) }).catch(() => false);
+    }
+    return zeilen;
+  } catch (e) {
+    console.error(`[FIAON-KAPITAL-C] ${d.ref}: Einschätzung vor der Prüfung:`, e);
+    return [];
+  }
+}
+/** E-570: Dieselbe Mail „Zur Prüfung“ zur Info an die Gesprächsperson (nicht an Justin selbst) — sie meldet nach der Entscheidung das Ergebnis. Wirft nie. */
+async function kapitalCPruefMitleser(betreff: string, zeilen: string[], ref: string): Promise<void> {
+  try {
+    const gp = await (await import("./fiaon-global-pruef-vorgespraech")).gespraechsperson();
+    if (!gp || gp.istGruender || !gp.email) return;
+    const vorname = gp.name.split(" ")[0] || gp.name;
+    const { eigeneMailSenden } = await import("./fiaon-brevo");
+    const v = await eigeneMailSenden({
+      an: gp.email, name: vorname, betreff: `Zur Info: ${betreff}`,
+      text: [`Hallo ${vorname}, zur Info: Dieser Auftrag liegt zur Prüfung bei Justin. Sobald er entschieden hat, bekommst du im Office automatisch den Auftrag „Ergebnis melden“ — dann rufst du den Kunden an. Vorher bitte keine Zusage und kein Ergebnis nennen.`, ...zeilen]
+        .map((x) => String(x ?? "").trim()).filter(Boolean).join("\n\n"),
+      knoepfe: [],
+    } as any);
+    console.log(`[FIAON-KAPITAL-C] ${ref}: Prüf-Mail zur Info an ${vorname} ${v.ok ? "gesendet" : `nicht gesendet (${v.grund})`}`);
+  } catch (e) { console.error(`[FIAON-KAPITAL-C] ${ref}: Prüf-Mail an die Gesprächsperson:`, e); }
+}
 /** Die Aufgabe „Kapital-Auftrag … prüfen“ (anBetreiber, dringend, fällig Eingangstag + 2) — mit `zusatz` hängt ein Satz an dieselbe Aufgabe. */
 async function kapitalCPruefAufgabe(z: AngebotZeile, d: KapitalCDaten, pr: KapitalCPruefung, zusatz?: string): Promise<boolean> {
   const PI = KAPITAL_C_PRUEFUNG.intern;
@@ -1880,8 +1923,13 @@ export async function kapitalCEingangNacharbeit(id: number, ausgeloestVon = PRUE
       const zeilen = PI.aufgabeText({ ref: d.ref, name, zeit: kapitalCBerlinZeit(pr.eingereichtAm), gewaehlt: kapitalCGewaehlt(d, w), link: absoluteUrl(PI.link(d.ref)), bisLang: kapitalCTagLang(pr.bindungBis), email: d.kunde.email, mitPass: d.parameter.datenVomKunden }).slice(1);
       // Plan 4.7 „mit Leseweg“: wie jede Annahme-Mail auch „SO HAT ER GELESEN“ (Gerät, Ort, Aufrufe) — wirft nie, ohne Aufrufe leer.
       const lese = await kapitalCLeseweg(d.ref);
-      const v = await kapitalCJustinMail(PI.mailEingangBetreff({ name, ref: d.ref }), [PI.mailEingangSatz({ name, ref: d.ref, bis: kapitalTag(pr.bindungBis), betrag: kapitalCErwartet(d.parameter, kapitalCMitFastTrack(d.parameter, w)) }), ...zeilen, ...lese], d.ref);
+      // E-570: Einschätzung aus dem Vorgespräch (Cockpit-Karte) + KI — in der Mail, im Verlauf und an der Prüf-Aufgabe.
+      const vorgespraech = await kapitalCPruefVorgespraech(z, d, w);
+      const satz = PI.mailEingangSatz({ name, ref: d.ref, bis: kapitalTag(pr.bindungBis), betrag: kapitalCErwartet(d.parameter, kapitalCMitFastTrack(d.parameter, w)) });
+      const betreff = PI.mailEingangBetreff({ name, ref: d.ref });
+      const v = await kapitalCJustinMail(betreff, [satz, ...vorgespraech, ...zeilen, ...lese], d.ref);
       mail = v.ok;
+      if (v.ok) void kapitalCPruefMitleser(betreff, [satz, ...vorgespraech], d.ref);
       if (!v.ok) await pruefMarkeZurueck(id, "pruefMailAm", marke, { pruefMailVersuche: Number(pr.pruefMailVersuche ?? 0) + 1 });
       console.log(`[FIAON-KAPITAL-C] ${d.ref}: Eingang — Mail an js@ ${v.ok ? "gesendet" : `nicht gesendet (${v.grund})`}`);
     }
@@ -2026,6 +2074,10 @@ export async function kapitalCAuftragAnnehmen(id: number, wer: string): Promise<
   }
   let meldung = !f.ok ? C.angenommenHaengt(f.grund ?? "unbekannt", bis) : best?.ok ? C.angenommen(d.kunde.email) : C.angenommenOhneMail(best?.grund ?? "unbekannt", bis);
   if (rueckfall) meldung += C.rueckfallZusatz(rueckfall);
+  // E-570: Die Gesprächsperson meldet dem Kunden das Ergebnis (Auftrag im Office; nicht, wenn Justin selbst die Gespräche führt).
+  void import("./fiaon-global-pruef-vorgespraech").then((m) => m.ergebnisMeldenAuftrag({
+    angebotRef: d.ref, name: kapitalCName(d.kunde) || d.ref, personId: z.person_id != null ? Number(z.person_id) : null, angenommen: true, mailRaus: !!best?.ok,
+  })).catch((e) => console.error(`[FIAON-KAPITAL-C] ${d.ref}: Ergebnis melden:`, e));
   return { ok: true, meldung };
 }
 
@@ -2064,10 +2116,16 @@ export async function kapitalCAuftragAblehnen(id: number, ein: { grund?: unknown
   await verlaufAngebot(id, wer, `Auftrag abgelehnt (${wer}) — Grund (intern): ${grund}; ${mitteilen ? "Kunde wird per E-Mail informiert (ohne Grund)" : "keine Mail an den Kunden"}.`);
   await kapitalCPruefAufgabeErledigen(ref, `Abgelehnt (${wer}).`);
   let teil: string = C.ohneMitteilung;
+  let raus = false;
   if (mitteilen) {
     const m = await kapitalCAblehnungMitteilen(id, `${wer} (Ablehnung im Chefbüro)`).catch((err) => ({ ok: false, grund: fehlerText(err) } as { ok: boolean; grund: string | null }));
     teil = m.ok ? C.mitteilungRaus(email) : C.mitteilungNicht(m.grund ?? "unbekannt");
+    raus = m.ok;
   }
+  // E-570: Die Gesprächsperson meldet dem Kunden das Ergebnis — freundlich, ohne Gründe aus der Prüfung.
+  void import("./fiaon-global-pruef-vorgespraech").then((m) => m.ergebnisMeldenAuftrag({
+    angebotRef: ref, name: kapitalCName(kapitalCDatenAus(z).kunde) || ref, personId: z.person_id != null ? Number(z.person_id) : null, angenommen: false, mailRaus: raus,
+  })).catch((e) => console.error(`[FIAON-KAPITAL-C] ${ref}: Ergebnis melden:`, e));
   return { ok: true, meldung: C.abgelehnt(teil) };
 }
 

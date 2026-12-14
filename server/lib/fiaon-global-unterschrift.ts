@@ -38,7 +38,8 @@ import {
   ESIGN_FASSUNG, UNTERSCHRIFT_WOERTER, digitalErlaubt, namePasst, zustimmungText, zertifikatZeilen, emailMaske,
   type SignaturAkte, type UnterschriftNachweis,
 } from "@shared/fiaon-global-unterschrift";
-import { ergaenzungNoetig } from "@shared/fiaon-global-befugnisse";
+import { ergaenzungNoetig, PRIVATMANDAT_BEFUGNISSE_TITEL } from "@shared/fiaon-global-befugnisse";
+import { istPrivatmandat } from "@shared/fiaon-global-privatmandat";
 import { globalPflichtUnterlage } from "@shared/fiaon-global-akte";
 import { stationTelefonText } from "@shared/fiaon-global-stationen";
 import { globalChefMandatPfad } from "@shared/fiaon-global-wege";
@@ -60,6 +61,10 @@ const TITEL: Record<FormularArt, { de: string; en: string; datei: string }> = {
   irs_8821: { de: "IRS Form 8821 (Steuerauskunft)", en: "IRS Form 8821 (tax information authorization)", datei: "IRS_Form_8821" },
 };
 const istIrs = (a: FormularArt): a is "irs_ss4" | "irs_8821" => a === "irs_ss4" || a === "irs_8821";
+/** E-571: Beim Mandat ohne Rechnung heißen die Befugnisse nicht „Ergänzung zu Ihrem Auftrag“ — es gibt keinen Vertrag davor. */
+function titelFuer(art: FormularArt, k: Pick<FormularKontext, "sprache" | "privatmandat">): string {
+  return art === "fiaon_befugnisse" && k.privatmandat?.personen?.length ? PRIVATMANDAT_BEFUGNISSE_TITEL[k.sprache] : TITEL[art][k.sprache];
+}
 export function formularArt(roh: unknown): FormularArt | null {
   const s = String(roh ?? "").trim();
   return (FORMULAR_ARTEN as string[]).includes(s) ? (s as FormularArt) : null;
@@ -118,9 +123,15 @@ function adresseEinzeilig(roh: unknown): string {
 export async function formularKontext(ref: string, o: { mitItin?: boolean } = {}): Promise<FormularKontext | null> {
   await ensureUnterschrift();
   const [g] = (await sqlPool`
-    SELECT ref, email, firma, ansprechpartner, gesellschaft, gesellschaft_plus, vertrag_version, vertrag_sprache, unterschrieben_am, formular_angaben
+    SELECT ref, email, firma, ansprechpartner, gesellschaft, gesellschaft_plus, vertrag_version, vertrag_sprache, unterschrieben_am, formular_angaben, bestaetigungen
       FROM fiaon_global_auftraege WHERE ref = ${ref} LIMIT 1`) as any[];
   if (!g) return null;
+  // E-571: Mandat ohne Rechnung — die Personen aus der Anlage (bestaetigungen.personen). Bei allen anderen fehlt der Schlüssel.
+  const pm = istPrivatmandat(g.bestaetigungen)
+    ? (json<Record<string, any>>(g.bestaetigungen, {}).personen as any[] | undefined ?? [])
+      .map((p) => ({ name: knapp(p?.name, 160), anschrift: knapp(p?.anschrift, 300), email: knapp(p?.email, 200).toLowerCase() }))
+      .filter((p) => p.name)
+    : [];
   const firma = json<Record<string, any>>(g.firma, {});
   const ap = json<Record<string, any>>(g.ansprechpartner, {});
   const ges = json<Record<string, any>>(g.gesellschaft, {});
@@ -150,6 +161,7 @@ export async function formularKontext(ref: string, o: { mitItin?: boolean } = {}
     },
     itin,
     angaben: json<FormularAngaben>(g.formular_angaben, {}),
+    ...(pm.length ? { privatmandat: { personen: pm } } : {}),
   };
 }
 /** Der Schnappschuss ohne Geheimnis (ITIN) — und seine Prüfsumme (zeigt, ob sich die Daten seit dem Erzeugen geändert haben). */
@@ -160,8 +172,11 @@ function schnappschuss(k: FormularKontext): { kontext: FormularKontext; hash: st
 
 /** Braucht das Mandat die Ergänzung? Der Auftrag und alle angenommenen Angebote der Person zählen. */
 export async function ergaenzungFuer(ref: string): Promise<boolean> {
-  const [g] = (await sqlPool`SELECT vertrag_version, vertrag_pdf IS NOT NULL AS hat, person_id, angebot_id FROM fiaon_global_auftraege WHERE ref = ${ref} LIMIT 1`) as any[];
+  const [g] = (await sqlPool`SELECT vertrag_version, vertrag_pdf IS NOT NULL AS hat, person_id, angebot_id, bestaetigungen FROM fiaon_global_auftraege WHERE ref = ${ref} LIMIT 1`) as any[];
   if (!g) return false;
+  // E-571: Das Mandat ohne Rechnung hat keinen unterschriebenen Vertrag — die Befugnisse stehen in einem eigenen Dokument,
+  // das jede Person des Mandats digital unterschreibt (ohne Bezug auf Vergütung, shared/fiaon-global-befugnisse.ts).
+  if (istPrivatmandat(g.bestaetigungen)) return true;
   const weitere = (await sqlPool`
     SELECT fassung FROM fiaon_global_angebote WHERE status = 'angenommen'
        AND (auftrag_ref = ${ref} OR id = ${g.angebot_id ?? null}::bigint OR (${g.person_id ?? null}::int IS NOT NULL AND person_id = ${g.person_id ?? null}::int))`.catch(() => [])) as any[];
@@ -333,7 +348,7 @@ export async function formulareUebersicht(ref: string): Promise<{ zeilen: Formul
     else stand = "erzeugt";
     const geaendert = !!fd?.datenHash && !o?.unterschrieben_am && fd.datenHash !== schnappschuss(k).hash;
     zeilen.push({
-      art, titel: TITEL[art].de, modus, noetig, grund, stand: geaendert && (stand === "erzeugt" || stand === "fiaon_unterschrieben" || stand === "wartet") ? "veraltet" : stand,
+      art, titel: titelFuer(art, { ...k, sprache: "de" }), modus, noetig, grund, stand: geaendert && (stand === "erzeugt" || stand === "fiaon_unterschrieben" || stand === "wartet") ? "veraltet" : stand,
       fehlend, hinweise: irs?.hinweise ?? [], dokumentId: o?.id ?? null, ansichtId: o ? (fass[0]?.id ?? o.id) : null, endfassungId: end?.id ?? null,
       docId: fd?.docId ?? null, erzeugtAm: fd?.erzeugtAm ?? null,
       signaturen: sigs.map((s) => ({ name: s.name, rolle: s.rolle, am: s.unterschriebenAm, art: s.art })), offen, siegel: akte?.siegel ?? null,
@@ -378,7 +393,7 @@ export async function formularErzeugen(ref: string, artRoh: unknown, agent: { id
   const pdf = await pdfFuer(art, k, docId, { am });
   const p = globalPflichtUnterlage(art)!;
   const { dokumentSpeichern, verlaufSchreiben } = await import("./fiaon-global-bereich");
-  const titel = TITEL[art][k.sprache];
+  const titel = titelFuer(art, k);
   const d = await dokumentSpeichern({ ref, von: "fiaon", art: p.art, dateiname: `${TITEL[art].datei}_${ref}.pdf`, mime: "application/pdf", inhalt: pdf, sichtbar: false, agentId: agent.id || null });
   const snap = schnappschuss(k);
   const daten = { art, docId, fassung: US_DOKUMENTE_FASSUNG, kontext: snap.kontext, datenHash: snap.hash, erzeugtAm: am.toISOString(), erzeugtVon: agent.name, unterzeichner: unterzeichnerVon(art, k) };
@@ -445,7 +460,7 @@ export async function formularFreigeben(ref: string, artRoh: unknown, agent: { i
   if (!z) return nein(409, "Das Dokument hat sich gerade geändert — bitte neu laden.");
   // Die Zwischenfassung (z. B. mit der Unterschrift von FIAON) sieht der Kunde im Dialog; im Tresor steht das Original.
   const { verlaufSchreiben, lageLesen, bereichMail } = await import("./fiaon-global-bereich");
-  const titel = TITEL[art][k.sprache];
+  const titel = titelFuer(art, k);
   await verlaufSchreiben(ref, { art: "unterschrift_angefordert", text: k.sprache === "en" ? `Ready for your signature: ${titel}.` : `Zur Unterschrift bereitgestellt: ${titel}.`, sichtbar: true, agentId: agent.id || null });
   let mailSatz = "";
   if (o.mitteilen) {
@@ -570,7 +585,11 @@ export async function unterschriftStarten(ref: string, idRoh: unknown, ein: { zu
   if (!wer) return nein(400, W.nameFalsch(offen.map((u) => u.name).join(s === "en" ? " or " : " oder ") || k.kundeName));
   // Wohin der Code geht: das angemeldete Konto — sonst die Adresse des Unterzeichners bzw. des Mandats.
   const erster = wer.nr === Math.min(...offen.map((u) => u.nr)) || !wer.email;
-  const email = (z.weg === "sitzung" && z.kontoEmail && erster ? z.kontoEmail : (wer.email || k.kundeEmail || "")).trim().toLowerCase();
+  // E-571 (14.12.2026): Hat das Mandat mehrere Zugänge und gehört die Adresse des Unterzeichners zu einem ANDEREN Zugang dieses
+  // Mandats, geht der Code an den Unterzeichner selbst — nie an die angemeldete Person (sonst könnte sie für die andere unterschreiben).
+  const fremdesKonto = z.weg === "sitzung" && !!z.kontoEmail && !!wer.email && wer.email.toLowerCase() !== z.kontoEmail.toLowerCase()
+    && (await kontoAdressenZurRef(ref)).includes(wer.email.toLowerCase());
+  const email = (z.weg === "sitzung" && z.kontoEmail && erster && !fremdesKonto ? z.kontoEmail : (wer.email || k.kundeEmail || "")).trim().toLowerCase();
   if (!email) return nein(409, W.keineAdresse);
   const ansicht = await ansichtVon(ref, d);
   const R = await import("./fiaon-global-konto-regeln");
@@ -584,6 +603,14 @@ export async function unterschriftStarten(ref: string, idRoh: unknown, ein: { zu
   const mail = await codeMail(ref, k, email, wer.name, code, String(d.titel || d.dateiname));
   if (!mail.ok) return nein(502, W.mailFehler);
   return { ok: true, vorgang, maske: emailMaske(email) };
+}
+
+/** E-571: die Adressen aller Zugänge (Konten), die mit dieser Akte verknüpft sind — klein geschrieben. */
+async function kontoAdressenZurRef(ref: string): Promise<string[]> {
+  const zeilen = (await sqlPool`
+    SELECT LOWER(k.email) AS email FROM fiaon_global_konto_refs r JOIN fiaon_global_konten k ON k.id = r.konto_id
+     WHERE r.art = 'auftrag' AND r.ref = ${ref} AND r.entfernt_am IS NULL`.catch(() => [])) as any[];
+  return zeilen.map((x) => String(x.email));
 }
 
 async function codeMail(ref: string, k: FormularKontext, email: string, name: string, code: string, titel: string, opts: { neu?: boolean } = {}): Promise<{ ok: boolean; grund: string | null }> {
@@ -681,7 +708,7 @@ export async function unterschriftAbschliessen(ref: string, idRoh: unknown, ein:
     const { globalAufgabenZiel } = await import("./fiaon-global-auftrag");
     await auftragFuerKunden({
       personId: l?.b?.person_id != null ? Number(l.b.person_id) : null, ref,
-      titel: `${erg.vollstaendig ? "Digital unterschrieben" : "Teilweise unterschrieben"}: ${art ? TITEL[art].de : titel} — ${l?.akte?.firma_name || ref}`,
+      titel: `${erg.vollstaendig ? "Digital unterschrieben" : "Teilweise unterschrieben"}: ${art ? titelFuer(art, { ...k, sprache: "de" }) : titel} — ${l?.akte?.firma_name || ref}`,
       text: `${nachweis.name} hat im Portal digital unterschrieben (Code an ${nachweis.codeEmail}). ${erg.vollstaendig ? "Alle Unterschriften liegen vor — die unterschriebene Fassung mit Zertifikat liegt im Tresor." : "Es fehlen noch weitere Unterschriften."} Siegel: ${erg.akte.siegel?.status === "versiegelt" ? "versiegelt" : `ausstehend (${erg.akte.siegel?.grund ?? "—"})`}.`,
       schluessel: `global:${ref}:signatur:${d.id}:${nachweis.nr}`, bereich: "konten", quelle: "global", autorName: "FIAON Global",
       // E-443 (28.10.2026): EIN Helfer für den Weg ins Chefbüro — wie Upload und Nachricht (shared/fiaon-global-wege.ts).

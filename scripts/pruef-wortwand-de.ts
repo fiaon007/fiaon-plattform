@@ -60,6 +60,9 @@ import { GLOBAL_ZUSATZ, GLOBAL_ZUSATZ_GRUPPEN, ZUSATZ_WOERTER } from "../shared/
 // E-423 (22.10.2026): der persönliche Zugang — Anmeldung, Code, Zugang einrichten, Übersicht, Banner; dazu die Sätze des Servers.
 import { GLOBAL_KONTO_WOERTER } from "../client/src/i18n/global-konto";
 import { KONTO_SAETZE } from "../shared/fiaon-global-konto";
+// E-571 (14.12.2026): das Mandat ohne Rechnung — Portal-Sätze und die Befugnisse ohne Vergütung.
+import { PRIVATMANDAT_WORTE } from "../shared/fiaon-global-privatmandat";
+import { PRIVATMANDAT_BEFUGNISSE_TITEL, PRIVATMANDAT_BEFUGNISSE_TEXT, befugnisseSaetze } from "../shared/fiaon-global-befugnisse";
 // E-432 (Nachprüfung 27.10.2026): das Kapital-Angebot der Fassung C (Privatperson) — Seite, Annahme, Übersicht, Bestätigung, „Mein Auftrag“.
 import * as KC from "../shared/fiaon-global-angebot-kapital-c";
 // E-509 (12.11.2026): der Verkaufsmotor — Startseite, Konfigurator, Karte „Ein Mandat“ (ein Produkt statt vier Pakete).
@@ -153,6 +156,8 @@ sammle(GEBURT_TEXTE, "geburtsdatum", texte);
 sammle(ZUGANG_UEBERGABE_TEXTE, "zugang-uebergabe", texte);
 sammle(GLOBAL_KONTO_WOERTER.de, "global-konto", texte);
 sammle(KONTO_SAETZE.de, "global-konto-server", texte);
+sammle(PRIVATMANDAT_WORTE.de, "global-privatmandat", texte);
+sammle({ titel: PRIVATMANDAT_BEFUGNISSE_TITEL.de, text: PRIVATMANDAT_BEFUGNISSE_TEXT.de, ziffer: befugnisseSaetze("auftraggeber", { vertragWort: "Mandat", ohneVerguetung: true }) }, "global-privatmandat-befugnisse", texte);
 sammle(RADAR_BRIEF_TEXTE, "radar-brief", texte);
 sammle(RADAR_KERNSATZ, "radar-kernsatz", texte);
 for (const z of GLOBAL_ZUSATZ) sammle({ ...z.de, angabe: z.angabe?.de ?? null }, `zusatz/${z.key}`, texte);

@@ -49,6 +49,8 @@ const GlobalDienste = lazy(() => import("./global-portal-dienste"));
 const PortalNeuigkeiten = lazy(() => import("./global-portal-neuigkeiten"));
 import type { GlobalNeuigkeit, GlobalNeuigkeitZiel } from "@shared/fiaon-global-neuigkeiten";
 import { ZUSATZ_WOERTER, globalZusatz, zusatzFreigegeben } from "@shared/fiaon-global-zusatz";
+// E-571 (14.12.2026): Mandat ohne Rechnung — ruhiger Satz statt Rechnungsliste, eigener Name der Seite, Gesellschafter.
+import { PRIVATMANDAT_WORTE, privatAnteilText } from "@shared/fiaon-global-privatmandat";
 import "@/styles/global-rahmen.css";
 import "@/styles/global-portal.css";
 // 22.10.2026: Apple-Glas (Justin: „Apple Design mit Glas — Glas wie im Screenshot!“) — eine Schicht über dem Portal.
@@ -314,7 +316,13 @@ function useStartbuehneOffen(): boolean {
 export default function GlobalPortal({ a, gref, token, s, t, laden }: {
   a: T; gref: string; token: string; s: "de" | "en"; t: T; laden: () => Promise<void> | void;
 }) {
-  const w = W[s];
+  // E-571: Beim Mandat ohne Rechnung heißt die Seite „Auftrag & Unterlagen“ (nicht „Vertrag & Zahlung“), „Verträge“ verweist auf den
+  // Tresor (es gibt keinen Auftragsvertrag), und die Jahresbetreuung wird dort nicht angeboten — sonst unverändert.
+  const ohneRechnung = a.ohneRechnung === true;
+  const pm = PRIVATMANDAT_WORTE[s];
+  const w = ohneRechnung
+    ? { ...W[s], gruppen: { ...W[s].gruppen, vertrag: pm.navVertrag }, seiten: { ...W[s].seiten, vertrag: pm.navVertrag }, seitenSatz: { ...W[s].seitenSatz, vertrag: pm.seiteVertrag }, vertraegeLeer: pm.vertraegeLeer }
+    : W[s];
   const loc = s === "en" ? "en-GB" : "de-DE";
   const vorschau = !!a.vorschau;
   const basis = `/api/fiaon/global/mein-auftrag/${encodeURIComponent(gref)}`;
@@ -1021,6 +1029,8 @@ export default function GlobalPortal({ a, gref, token, s, t, laden }: {
                       <dl className="gp-werte gross">
                         {(["eingetragen", "ein", "itin", "duns", "agent"] as const).flatMap((k) => stationWerte(k).zeilen).map((z) => <WertZeile key={z.key} z={z} />)}
                         {g.form && <WertZeile z={{ key: "form", titel: w.felder.form, wert: g.form }} />}
+                        {/* E-571: Mandat ohne Rechnung — die Gesellschafter mit ihren Anteilen (nur Name und Anteil). */}
+                        {((a.gesellschafter ?? []) as T[]).length > 0 && <WertZeile z={{ key: "gesellschafter", titel: pm.gesellschafter, wert: ((a.gesellschafter ?? []) as T[]).map((x) => `${x.name} (${privatAnteilText(Number(x.anteil), s)})`).join(" · ") }} />}
                         {!gp.itinVorhanden && g.itinStand && <WertZeile z={{ key: "itinstand", titel: w.felder.itin, wert: w.itin[g.itinStand] ?? g.itinStand }} />}
                       </dl>
                       {itinFehler && <p className="gp-meldung schlecht" role="alert">{itinFehler}</p>}
@@ -1272,8 +1282,9 @@ export default function GlobalPortal({ a, gref, token, s, t, laden }: {
           {/* ── 22.10.2026: die vollständige Akte — alle Rechnungen, alle Verträge, Unterschriften, alles als ZIP ── */}
           <section className="gp-abschnitt gp-auftauchen" data-fiaon="portal-rechnungen">
             <h2 className="gp-h2">{w.rechnungenTitel}</h2>
-            <p className="gp-lead">{w.rechnungenLead}</p>
-            {rechnungen.length === 0 ? <p className="gp-leise">{w.rechnungenLeer}</p> : (
+            {/* E-571: Mandat ohne Rechnung — ein ruhiger Satz statt „Noch keine Rechnung.“ (Rechnungen späterer Zusatzdienste stehen trotzdem darunter). */}
+            {ohneRechnung ? <p className="gp-satz" data-fiaon="portal-ohne-rechnung">{pm.keineRechnung}</p> : <p className="gp-lead">{w.rechnungenLead}</p>}
+            {rechnungen.length === 0 ? (ohneRechnung ? null : <p className="gp-leise">{w.rechnungenLeer}</p>) : (
               <ul className="gp-rechnungen">
                 {rechnungen.map((r) => (
                   <li key={r.bestellRef} className={`st-${r.status}`}>
@@ -1332,7 +1343,7 @@ export default function GlobalPortal({ a, gref, token, s, t, laden }: {
               <div className="gp-jahr"><b>{J.titel}</b><small>{a.angebot.jahresZeile}</small></div>
             ) : a.jahresbetreuung ? (
               <div className="gp-jahr"><b>{J.titel}</b><p>{J.gebucht}</p><small>{J.bedingungen}</small></div>
-            ) : a.status !== "storniert" && <p className="gp-leise">{t.jahrSpaeter(J.titel, J.preisZeile)}</p>}
+            ) : a.status !== "storniert" && !ohneRechnung && <p className="gp-leise">{t.jahrSpaeter(J.titel, J.preisZeile)}</p>}
             <p className="gp-leise klein">{a.angebot ? (a.angebot.seiteHinweis ?? ANGEBOT_MEIN_AUFTRAG.seiteHinweis) : t.seiteHinweis}</p>
           </div>
           {akte.zipUrl && (

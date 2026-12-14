@@ -32,6 +32,8 @@ import {
 } from "@shared/fiaon-global-akte";
 import { createHash } from "node:crypto";
 import { globalChefMandatPfad } from "@shared/fiaon-global-wege";
+import { PRIVATMANDAT_BEFUGNISSE_TITEL, PRIVATMANDAT_BEFUGNISSE_TEXT } from "@shared/fiaon-global-befugnisse";
+import { istPrivatmandat } from "@shared/fiaon-global-privatmandat";
 
 type Fuer = "kunde" | "team";
 const iso = (v: unknown): string | null => (v ? new Date(v as any).toISOString() : null);
@@ -54,11 +56,11 @@ export function ensureAkteKomplett(): Promise<void> {
   return bereit;
 }
 
-interface Mandat { ref: string; personId: number | null; email: string | null; sprache: AkteSprache; fassung: string | null; name: string; gesellschaft: string; vertrag: boolean; gegruendet: boolean; angebotId: number | null }
+interface Mandat { ref: string; personId: number | null; email: string | null; sprache: AkteSprache; fassung: string | null; name: string; gesellschaft: string; vertrag: boolean; gegruendet: boolean; angebotId: number | null; privatmandat: boolean }
 async function mandatLesen(ref: string): Promise<Mandat | null> {
   await ensureAkteKomplett();
   const [g] = (await sqlPool`
-    SELECT g.ref, g.person_id, g.email, g.vertrag_sprache, g.ansprechpartner, g.gesellschaft, g.firma_name, (g.vertrag_pdf IS NOT NULL) AS hat_vertrag, a.fassung, g.angebot_id
+    SELECT g.ref, g.person_id, g.email, g.vertrag_sprache, g.ansprechpartner, g.gesellschaft, g.firma_name, (g.vertrag_pdf IS NOT NULL) AS hat_vertrag, a.fassung, g.angebot_id, g.bestaetigungen
       FROM fiaon_global_auftraege g LEFT JOIN fiaon_global_angebote a ON a.id = g.angebot_id
      WHERE g.ref = ${ref} LIMIT 1`) as any[];
   if (!g) return null;
@@ -72,6 +74,8 @@ async function mandatLesen(ref: string): Promise<Mandat | null> {
     name: [ap.vorname, ap.nachname].filter(Boolean).join(" ").trim() || String(ap.name ?? g.firma_name ?? "").trim(),
     gesellschaft: String(ges.name ?? g.firma_name ?? "").trim(), vertrag: !!g.hat_vertrag, gegruendet: !!ges.gegruendetAm,
     angebotId: g.angebot_id != null ? Number(g.angebot_id) : null,
+    // E-571: Mandat ohne Rechnung — die Befugnisse heißen dort nicht „Ergänzung zu Ihrem Auftrag“.
+    privatmandat: istPrivatmandat(g.bestaetigungen),
   };
 }
 
@@ -203,7 +207,8 @@ export async function globalPflichtSicht(ref: string, fuer: Fuer): Promise<Recor
     vollstaendig: stand.vollstaendig, offen: stand.offen, ...(fuer === "team" ? { gegruendet: m.gegruendet } : {}),
     eintraege: stand.eintraege.map((e) => {
       const p = globalPflichtUnterlage(e.key);
-      return { key: e.key, titel: p ? p.titel[m.sprache] : (e.titel || (m.sprache === "en" ? "Document" : "Dokument")), text: p ? p.text[m.sprache] : "", art: p?.art ?? null, formular: !!p, stand: e.stand, dokumentId: e.dokumentId,
+      const pm = m.privatmandat && e.key === "fiaon_befugnisse";
+      return { key: e.key, titel: pm ? PRIVATMANDAT_BEFUGNISSE_TITEL[m.sprache] : p ? p.titel[m.sprache] : (e.titel || (m.sprache === "en" ? "Document" : "Dokument")), text: pm ? PRIVATMANDAT_BEFUGNISSE_TEXT[m.sprache] : p ? p.text[m.sprache] : "", art: p?.art ?? null, formular: !!p, stand: e.stand, dokumentId: e.dokumentId,
         modus: p ? p.modus : (e.dokumentId != null ? modusVon.get(e.dokumentId) ?? "digital" : "digital") };
     }),
   };

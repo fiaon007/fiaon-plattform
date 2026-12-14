@@ -82,6 +82,8 @@ import {
   globalVertragPdf, globalVertragRumpfHtml, globalWiderrufsfrist, type GlobalAuftraggeber, type GlobalVertragDaten, type VertragSprache,
 } from "./fiaon-global-vertrag";
 import { globalUnterlagenZeilen } from "@shared/fiaon-global-bereich";
+// E-571 (14.12.2026): Mandat ohne Rechnung — nie ein Rechnungs- oder Zahlungsweg.
+import { PRIVATMANDAT_ZAHLSTATUS, PRIVATMANDAT_WORTE } from "@shared/fiaon-global-privatmandat";
 
 export const GLOBAL_TOKEN_TAGE = 30;
 /**
@@ -541,6 +543,8 @@ export async function globalVertragPdfLesen(ref: string): Promise<Buffer | null>
 export async function globalRechnungPdf(ref: string): Promise<{ pdf: Buffer; dateiname: string } | null> {
   const b = await bestellungLesen(ref);
   if (!b || !istGlobalPaket(b.pack_key) || !b.payment_reference) return null;
+  // E-571: Mandat ohne Rechnung — es gibt keine (und rechnungAlsPdf darf hier nie eine Nummer vergeben).
+  if (String(b.payment_status) === PRIVATMANDAT_ZAHLSTATUS) return null;
   const { rechnungAlsPdf } = await import("./fiaon-rechnung-pdf");
   const r = await rechnungAlsPdf(String(b.payment_reference));
   return r ? { pdf: r.pdf, dateiname: r.dateiname } : null;
@@ -580,6 +584,16 @@ export async function globalAuftragSicht(ref: string, token: string): Promise<Re
   const t = encodeURIComponent(token); const r = encodeURIComponent(ref);
   const privat = firma.art === "privat";
   const frist = privat && akte.unterschrieben_am ? globalWiderrufsfrist(new Date(akte.unterschrieben_am)) : null;
+  // E-571: Mandat ohne Rechnung — kein Verwendungszweck, keine Zahlungsseite, kein Vertrag und keine Rechnung zum Herunterladen.
+  if (String(b.payment_status) === PRIVATMANDAT_ZAHLSTATUS) {
+    const s = globalSpracheVon(akte);
+    return {
+      ok: true, ref, status, ohneRechnung: true, auftraggeber: privat ? "privat" : "unternehmen",
+      paket: akte.paket_key, paketName: PRIVATMANDAT_WORTE[s].paketName, betragCents: 0,
+      firma: { name: String(firma.name || akte.firma_name || ""), ort: String(firma.ort || "") }, email: String(akte.email || ""),
+      zahlung: null, zahlungsseite: null, vertragUrl: null, rechnungUrl: null, unterschriebenAm: null, stichtag: akte.stichtag ? isoTag(akte.stichtag) : null,
+    };
+  }
   return {
     ok: true, ref, status,
     auftraggeber: privat ? "privat" : "unternehmen",
@@ -1444,8 +1458,10 @@ export async function globalAuftraegeListe(): Promise<{ zeilen: Record<string, u
     const ap = json<Partial<GlobalAnsprechpartner>>(r.ansprechpartner, {});
     const kat = katalogPaket(r.pack_key);
     const erstellt = new Date(r.created_at);
+    // E-571: Mandat ohne Rechnung — kein Rechnungs- und kein Zahlungsweg in der Liste der Leitung.
+    const ohneRechnung = String(r.payment_status) === PRIVATMANDAT_ZAHLSTATUS;
     return {
-      ref: String(r.ref),
+      ref: String(r.ref), ...(ohneRechnung ? { ohneRechnung: true } : {}),
       // Ohne Auftragsakte (Bestellung außerhalb des Bestellwegs) gibt es kein „gestartet" in der Akte —
       // dort zählt, ob die Aufgabe „US-Struktur starten" angelegt wurde.
       status: r.archived_at ? "storniert" : statusAus({ status: !r.akte_id && r.start_aufgabe_id ? "gestartet" : r.akte_status }, r),
@@ -1455,6 +1471,7 @@ export async function globalAuftraegeListe(): Promise<{ zeilen: Record<string, u
       funktion: ap.funktion ?? null, email: r.email ?? null, telefon: ap.telefon ?? null,
       paket: String(r.pack_key),
       paketName: angebotArt === "begleit" ? `Begleitvertrag · ${String(r.angebot_ref || "")}`.replace(/ · $/, "")
+        : ohneRechnung ? `${PRIVATMANDAT_WORTE.de.paketName} (ohne Rechnung)`
         : (kat?.preisJeAngebot ? String(r.pack_name || "") : "") || kat?.label || String(r.pack_name || r.pack_key),
       betragCents: begleit ? begleit.cents : Math.round(Number(r.amount_due || 0) * 100),
       // E-469: als Teilzahlung gebucht, was offen ist, und die einzelnen Eingänge (nur mit Teilzahlung, nur offene Rechnung).
@@ -1472,7 +1489,7 @@ export async function globalAuftraegeListe(): Promise<{ zeilen: Record<string, u
       bezahltAm: r.completed_at && String(r.payment_status) === "paid" ? new Date(r.completed_at).toISOString() : null,
       gestartetAm: r.gestartet_am ? new Date(r.gestartet_am).toISOString() : null,
       faelligAm: r.payment_due_date ? berlinToday(new Date(r.payment_due_date)) : null,
-      verwendungszweck: r.payment_reference ?? null, rechnungsnummer: r.invoice_number ?? null,
+      verwendungszweck: ohneRechnung ? null : r.payment_reference ?? null, rechnungsnummer: r.invoice_number ?? null,
       ustModus: r.rechnung_ust_modus ?? "none", ustHinweis: r.ust_hinweis ?? null,
       zustaendig: r.zustaendig_agent_id ? { id: Number(r.zustaendig_agent_id), name: String(r.zustaendig_name || `Mitarbeiter ${r.zustaendig_agent_id}`) } : null,
       betreuer: r.betreuer_name ?? null,
@@ -1492,8 +1509,8 @@ export async function globalAuftraegeListe(): Promise<{ zeilen: Record<string, u
       // E-196: Jahresbetreuung ab dem zweiten Jahr im Auftrag angekreuzt (ohne Akte: nie).
       ...globalJahresbetreuungAus(r),
       vertragUrl: r.hat_vertrag ? `/api/fiaon/admin/global/auftraege/${encodeURIComponent(String(r.ref))}/vertrag.pdf` : null,
-      rechnungUrl: r.payment_reference ? `/api/fiaon/admin/global/auftraege/${encodeURIComponent(String(r.ref))}/rechnung.pdf` : null,
-      zahlungsseite: r.payment_reference ? `/zahlung/${r.payment_reference}` : null,
+      rechnungUrl: r.payment_reference && !ohneRechnung ? `/api/fiaon/admin/global/auftraege/${encodeURIComponent(String(r.ref))}/rechnung.pdf` : null,
+      zahlungsseite: r.payment_reference && !ohneRechnung ? `/zahlung/${r.payment_reference}` : null,
       // „Mein Auftrag" (E-188): Etappe 0–5, Abschluss, der Auftrag im Office und der Link, den der Kunde
       // öffnet — mit frischem Token, nur für Aufträge mit Akte.
       etappe: bereich.get(String(r.ref))?.etappe ?? 0,

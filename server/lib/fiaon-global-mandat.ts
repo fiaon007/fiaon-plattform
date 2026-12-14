@@ -51,6 +51,8 @@ import {
 } from "@shared/fiaon-global-stationen";
 import { GLOBAL_DATEI_MAX_BYTES, GLOBAL_DOKUMENTE_MAX, globalDateiTyp, globalDateiname } from "./fiaon-global-bereich-regeln";
 import { globalMeinAuftragUrl, globalTokenErzeugen, globalAufgabenZiel, globalMitarbeiter } from "./fiaon-global-auftrag";
+// E-571 (14.12.2026): Mandat ohne Rechnung — Kennzeichen in Liste und Akte, Gesellschafter im Portal.
+import { istPrivatmandat } from "@shared/fiaon-global-privatmandat";
 
 const nein = (status: number, error: string) => ({ ok: false as const, status, error });
 const iso = (v: unknown): string | null => (v ? new Date(v as any).toISOString() : null);
@@ -233,7 +235,8 @@ async function nachrichtenLesen(ref: string, fuer: "kunde" | "chef"): Promise<Re
      WHERE n.ref = ${ref} ORDER BY n.created_at ASC, n.id ASC LIMIT 500`) as any[];
   return zeilen.map((n) => ({
     id: Number(n.id), von: String(n.von), text: String(n.text), am: iso(n.created_at),
-    autor: n.von === "kunde" ? null : (n.autor ? String(n.autor) : (n.agent_name ? String(n.agent_name) : "FIAON")),
+    // E-571: Das Chefbüro sieht bei Kunden-Nachrichten, wer angemeldet war (Name des Zugangs) — der Kunde selbst sieht es wie bisher nicht.
+    autor: n.von === "kunde" ? (fuer === "chef" && n.autor ? String(n.autor) : null) : (n.autor ? String(n.autor) : (n.agent_name ? String(n.agent_name) : "FIAON")),
     ...(n.dokument_id ? { dokumentId: Number(n.dokument_id) } : {}),
     gelesen: n.von === "kunde" ? !!n.gelesen_fiaon_am : !!n.gelesen_kunde_am,
     ...(fuer === "chef" ? { gelesenAm: iso(n.von === "kunde" ? n.gelesen_fiaon_am : n.gelesen_kunde_am) } : {}),
@@ -289,7 +292,7 @@ export async function globalPortalNeuFrei(_ref: string): Promise<boolean> {
  * Der Zusatz für das NEUE Portal — nur, wenn es für den Kunden freigeschaltet ist
  * oder die Leitung die Vorschau öffnet. `token` ist der gültige Link-Schlüssel.
  */
-export async function globalMandatKundenZusatz(ref: string, token: string, sprache: BereichSprache, vorschau: boolean): Promise<Record<string, unknown>> {
+export async function globalMandatKundenZusatz(ref: string, token: string, sprache: BereichSprache, vorschau: boolean, opts: { kontoId?: number | null } = {}): Promise<Record<string, unknown>> {
   // 22.10.2026: Kunden mit älterer Vertragsfassung bekommen die Ergänzung „Befugnisse von FIAON“ — sie legt sich hier selbst
   // an (einmal) und steht dann unter „Für Sie zu tun“. Ein Fehler hier hält das Portal nicht an.
   const U = await import("./fiaon-global-unterschrift");
@@ -313,15 +316,34 @@ export async function globalMandatKundenZusatz(ref: string, token: string, sprac
     zipUrl: `/api/fiaon/global/mein-auftrag/${r}/akte.zip?${tk}`,
   })).catch((e) => { console.error(`[GLOBAL-MANDAT] ${ref}: Akte nicht gelesen:`, e); return { rechnungen: [], vertraege: [], pflicht: null, zipUrl: null, fehler: true }; });
   // Die Anrede für den Gruß („Guten Abend, Herr Hildbrand“) — nur Anrede und Nachname, nichts sonst.
-  const [akte] = (await sqlPool`SELECT ansprechpartner FROM fiaon_global_auftraege WHERE ref = ${ref} LIMIT 1`) as any[];
+  const [akte] = (await sqlPool`SELECT ansprechpartner, bestaetigungen, formular_angaben FROM fiaon_global_auftraege WHERE ref = ${ref} LIMIT 1`) as any[];
   const ap = json<Record<string, any>>(akte?.ansprechpartner, {});
   const anrede = ["Herr", "Frau", "Mr", "Mrs", "Ms"].includes(String(ap.anrede || "").trim()) ? String(ap.anrede).trim() : null;
+  let gruss: Record<string, string | null> = {
+    anrede, nachname: ap.nachname ? String(ap.nachname).trim() : null, vorname: ap.vorname ? String(ap.vorname).trim() : null,
+    name: [ap.vorname, ap.nachname].filter(Boolean).join(" ").trim() || (ap.name ? String(ap.name).trim() : null),
+  };
+  // E-571 (14.12.2026): Hat das Mandat MEHRERE Zugänge, grüßt das Portal die angemeldete Person (Anrede und Nachname aus ihrem
+  // Zugang) — nicht immer den Ansprechpartner. Mit einem Zugang (alle bisherigen Mandate) und mit dem Link bleibt es, wie es war.
+  if (opts.kontoId) {
+    const konten = (await sqlPool`
+      SELECT k.id, k.name, k.anrede, k.nachname FROM fiaon_global_konto_refs r JOIN fiaon_global_konten k ON k.id = r.konto_id
+       WHERE r.art = 'auftrag' AND r.ref = ${ref} AND r.entfernt_am IS NULL`.catch(() => [])) as any[];
+    const ich = konten.find((k) => Number(k.id) === Number(opts.kontoId));
+    if (konten.length > 1 && ich) {
+      const name = String(ich.name ?? "").trim(); const nach = String(ich.nachname ?? "").trim();
+      const vor = nach && name.endsWith(nach) ? name.slice(0, name.length - nach.length).trim() : "";
+      const a = String(ich.anrede ?? "").trim();
+      gruss = { anrede: ["Herr", "Frau", "Mr", "Mrs", "Ms"].includes(a) ? a : null, nachname: nach || null, vorname: vor || null, name: name || null };
+    }
+  }
+  // E-571: Beim Mandat ohne Rechnung stehen die Gesellschafter mit ihren Anteilen in den Firmendaten (nur Name und Anteil).
+  const mitglieder = istPrivatmandat(akte?.bestaetigungen) ? (json<Record<string, any>>(akte?.formular_angaben, {}).mitglieder as any[] | undefined ?? []) : [];
+  const gesellschafter = mitglieder.filter((m) => m && knapp(m.name, 160) && Number(m.anteil) > 0).map((m) => ({ name: knapp(m.name, 160), anteil: Number(m.anteil) }));
   return {
     portalNeu: true,
-    gruss: {
-      anrede, nachname: ap.nachname ? String(ap.nachname).trim() : null, vorname: ap.vorname ? String(ap.vorname).trim() : null,
-      name: [ap.vorname, ap.nachname].filter(Boolean).join(" ").trim() || (ap.name ? String(ap.name).trim() : null),
-    },
+    gruss,
+    ...(gesellschafter.length ? { gesellschafter } : {}),
     ...(vorschau ? { vorschau: true } : {}),
     schritte, kapital, nachrichten, dienste, akte: akteKomplett,
     // Nur freigegebene Felder; ITIN und Kontonummer als Maske (Klartext nur über „Anzeigen“ → /itin, /kontonummer).
@@ -338,7 +360,7 @@ export async function globalMandateListe(): Promise<Record<string, unknown>> {
   const akten = (await sqlPool`
     SELECT g.ref, g.paket_key, g.firma_name, g.firma, g.ansprechpartner, g.email, g.etappe, g.gesellschaft, g.gesellschaft_plus,
            g.stichtag, g.naechster_schritt, g.naechster_schritt_bis, g.created_at, g.ist_test_am, g.portal_neu_am, g.person_id,
-           g.zustaendig_agent_id, ag.name AS zustaendig_name,
+           g.zustaendig_agent_id, ag.name AS zustaendig_name, g.bestaetigungen,
            (SELECT COUNT(*)::int FROM fiaon_global_nachrichten n WHERE n.ref = g.ref AND n.von = 'kunde' AND n.gelesen_fiaon_am IS NULL) AS anfragen_neu,
            (SELECT COUNT(*)::int FROM fiaon_global_dokumente d WHERE d.ref = g.ref AND d.von = 'kunde' AND d.fiaon_gesehen_am IS NULL AND d.geloescht_am IS NULL) AS uploads_neu,
            (SELECT COUNT(*)::int FROM fiaon_global_dokumente d WHERE d.ref = g.ref AND d.unterschrift_gefordert AND d.unterschrieben_am IS NULL AND d.geloescht_am IS NULL) AS unterschriften_offen,
@@ -377,6 +399,8 @@ export async function globalMandateListe(): Promise<Record<string, unknown>> {
       anfragenNeu: Number(a.anfragen_neu || 0), uploadsNeu: Number(a.uploads_neu || 0),
       unterschriftenOffen: Number(a.unterschriften_offen || 0), postUngelesen: Number(a.post_ungelesen || 0),
       test: !!a.ist_test_am, portalNeu: true, angelegtAm: iso(a.created_at),
+      // E-571: Mandat ohne Rechnung — Kennzeichen in der Liste.
+      ...(istPrivatmandat(a.bestaetigungen) ? { ohneRechnung: true } : {}),
     });
   }
   const angebote = (await sqlPool`
@@ -456,7 +480,22 @@ export async function globalMandatChefSicht(ref: string): Promise<Record<string,
     zustaendigkeit: await zustaendigkeitSicht(office),
     // E-462 (29.10.2026): die Haken des Arbeitsablaufs (Reiter „Arbeitsablauf“) — nur Schlüssel aus der festen Liste.
     arbeitsablaufHaken: arbeitsablaufHakenLesen(z?.arbeitsablauf_haken),
+    // E-571 (14.12.2026): die persönlichen Zugänge dieses Mandats (bei zwei Personen beide) — Stand, ohne Geheimnisse.
+    zugaenge: await zugaengeZurRef(ref),
   };
+}
+
+/** E-571: alle Konten, die mit dieser Akte verknüpft sind (art „auftrag“) — für die Akte im Chefbüro. Darf nie die Akte aufhalten. */
+async function zugaengeZurRef(ref: string): Promise<{ email: string; name: string | null; status: string; eingeladenAm: string | null; eingerichtetAm: string | null; letzteAnmeldungAm: string | null }[]> {
+  const zeilen = (await sqlPool`
+    SELECT k.email, k.name, k.status, k.eingeladen_am, k.eingerichtet_am, k.letzte_anmeldung_am
+      FROM fiaon_global_konto_refs r JOIN fiaon_global_konten k ON k.id = r.konto_id
+     WHERE r.art = 'auftrag' AND r.ref = ${ref} AND r.entfernt_am IS NULL
+     ORDER BY r.created_at ASC, k.id ASC`.catch(() => [])) as any[];
+  return zeilen.map((k) => ({
+    email: String(k.email), name: k.name ? String(k.name) : null, status: String(k.status),
+    eingeladenAm: iso(k.eingeladen_am), eingerichtetAm: iso(k.eingerichtet_am), letzteAnmeldungAm: iso(k.letzte_anmeldung_am),
+  }));
 }
 
 // ── E-462 (29.10.2026): DER ARBEITSABLAUF — HAKEN VON HAND ──────────────────
@@ -1221,10 +1260,11 @@ export async function globalMandatPortal(ref: string, an: boolean, agent: Bereic
 
 // ── KUNDE: NACHRICHT IN DEN FADEN, GELESEN, UNTERSCHRIFT ─────────────────────
 /** Aus globalKundenNachricht: die Verlaufszeile der Kundennachricht wird zur Zeile im Faden. */
-export async function globalNachrichtAusVerlauf(ref: string, verlaufId: number | null, text: string): Promise<void> {
+export async function globalNachrichtAusVerlauf(ref: string, verlaufId: number | null, text: string, autor: string | null = null): Promise<void> {
   await ensureGlobalMandat();
+  // E-571: `autor` = Name des angemeldeten Zugangs (bei zwei Personen am Mandat weiß das Chefbüro so, wer schrieb); sonst leer wie bisher.
   await sqlPool`
-    INSERT INTO fiaon_global_nachrichten (ref, von, text, verlauf_id) VALUES (${ref}, 'kunde', ${text}, ${verlaufId})
+    INSERT INTO fiaon_global_nachrichten (ref, von, text, verlauf_id, autor) VALUES (${ref}, 'kunde', ${text}, ${verlaufId}, ${autor})
     ON CONFLICT (verlauf_id) DO NOTHING`;
 }
 

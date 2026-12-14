@@ -11,6 +11,8 @@ import { GLOBAL_DOKUMENTARTEN, globalKundeDarfArt, US_BUNDESSTAATEN } from "@sha
 import { GLOBAL_KAPITAL_ARTEN, GLOBAL_KAPITAL_STATUS, GLOBAL_TRESOR, globalTresorKategorie, globalUsd, type GlobalTresorKategorie } from "@shared/fiaon-global-mandat";
 import { GLOBAL_STATION_FELDER, STATION_GEHEIM_ARTEN, STATION_KONTOARTEN, STATION_ROLLEN, stationKontoArtText, stationTelefonText, stationWertePruefen, type StationFeld } from "@shared/fiaon-global-stationen";
 import GlobalFormulare from "@/components/global/GlobalFormulare";
+// E-571 (14.12.2026): Mandat ohne Rechnung — „Zahlung entfällt“.
+import { PRIVATMANDAT_TEAM } from "@shared/fiaon-global-privatmandat";
 
 /** Takt des leisen Nachladens — derselbe wie Portal und Raum „Global-Mandate“ (E-443). */
 export const NACHLADEN_MS = 60_000;
@@ -359,7 +361,8 @@ export function Nachrichten({ m, tun, fokus }: { m: T; tun: Tun; fokus: number }
         {liste.map((n) => (
           <div key={n.id} className={`cgn-blase ${n.von === "kunde" ? "kunde" : "fiaon"}`}>
             {n.text}
-            <small>{n.von === "kunde" ? "Kunde" : n.autor} · {datumZeit(n.am)}{n.von !== "kunde" ? (n.gelesen ? " · gelesen" : " · noch nicht gelesen") : ""}</small>
+            {/* E-571: Bei Kunden-Nachrichten steht der Name des angemeldeten Zugangs (zwei Personen an einem Mandat). */}
+            <small>{n.von === "kunde" ? (n.autor ? `Kunde · ${n.autor}` : "Kunde") : n.autor} · {datumZeit(n.am)}{n.von !== "kunde" ? (n.gelesen ? " · gelesen" : " · noch nicht gelesen") : ""}</small>
           </div>
         ))}
       </div>
@@ -401,7 +404,8 @@ export function Zahlungen({ m, gref, tun }: { m: T; gref: string; tun: Tun }) {
       <dl className="cgn-daten">
         <dt>Vertrag</dt><dd>{m.paketName}{m.vertragUrl && <a className="cgn-link" href={m.vertragUrl} target="_blank" rel="noreferrer">PDF</a>}</dd>
         <dt>Erteilt</dt><dd>{datum(m.erstelltAm)}</dd>
-        <dt>Bezahlt</dt><dd>{m.bezahltAm ? datum(m.bezahltAm) : m.zahlung?.status === "bezahlt" ? "bezahlt" : <span className="leer">offen</span>}</dd>
+        {/* E-571: Mandat ohne Rechnung — die Zahlung entfällt. */}
+        <dt>Bezahlt</dt><dd>{m.ohneRechnung ? PRIVATMANDAT_TEAM.zahlung : m.bezahltAm ? datum(m.bezahltAm) : m.zahlung?.status === "bezahlt" ? "bezahlt" : <span className="leer">offen</span>}</dd>
         {m.rechnungsnummer && <><dt>Rechnung</dt><dd>{m.rechnungsnummer}{m.rechnungUrl && <a className="cgn-link" href={m.rechnungUrl} target="_blank" rel="noreferrer">PDF</a>}</dd></>}
         {(m.angebot?.teile as T[] | undefined)?.map((t) => <Fragment key={t.nr}><dt>Teil {t.nr}</dt><dd>{t.titel} · {euro(t.betragCents)} · {t.stand}</dd></Fragment>)}
         {garantie && <><dt>Garantieziel</dt><dd>{String(garantie)}</dd></>}
@@ -491,6 +495,10 @@ export function Firmendaten({ m, tun, gref }: { m: T; tun: Tun; gref: string }) 
           {m.firmaVoll?.name && m.firmaVoll?.art !== "privat" && <><dt>Firma</dt><dd>{String(m.firmaVoll.name)}</dd></>}
           <dt>Sprache</dt><dd>{m.sprache === "en" ? "Englisch" : "Deutsch"}</dd>
           {m.person && <><dt>Personenakte</dt><dd><a className="cgn-link" href={`/akte/${m.person.id}`}>Person {m.person.id} öffnen</a>{m.person.gesperrt ? <span className="leer">für Privat-Abläufe gesperrt</span> : null}</dd></>}
+          {/* E-571: die persönlichen Zugänge dieses Mandats — bei zwei Personen beide. */}
+          {((m.zugaenge ?? []) as T[]).map((z, i) => (
+            <Fragment key={z.email}><dt>{i === 0 ? "Zugänge" : ""}</dt><dd data-cgn="zugang">{z.name || z.email} · {z.email} · {z.status === "aktiv" ? "eingerichtet" : z.status === "eingeladen" ? "eingeladen" : z.status}</dd></Fragment>
+          ))}
         </dl>
       </div>
 

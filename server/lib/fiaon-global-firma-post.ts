@@ -70,7 +70,23 @@ export async function firmaKundinAdresse(email: string): Promise<boolean> {
      WHERE LOWER(TRIM(COALESCE(g.email, ''))) = ${a}
        AND g.angebot_id IN (SELECT id FROM fiaon_global_angebote WHERE (fassung LIKE 'IA-FIRMA-%' OR fassung LIKE 'IA-KAPITAL-%'))
      LIMIT 1`) as any[];
-  return !!y;
+  if (y) return true;
+  // E-571 (14.12.2026): Eine Akte mit dem Merkmal selbst (bestaetigungen.firmenangebot = true — z. B. das Mandat ohne Rechnung)
+  // — an ihrer Adresse ODER an der Adresse eines mit ihr verknüpften Zugangs (die zweite Person eines Mandats steht nur dort).
+  const [z] = (await sqlPool`
+    SELECT 1 AS treffer FROM fiaon_global_auftraege g
+     WHERE (g.bestaetigungen->>'firmenangebot') = 'true' AND LOWER(TRIM(COALESCE(g.email, ''))) = ${a}
+     LIMIT 1`) as any[];
+  if (z) return true;
+  const [k] = (await sqlPool`SELECT to_regclass('public.fiaon_global_konto_refs') AS refs`) as any[];
+  if (!k?.refs) return false;
+  const [w] = (await sqlPool`
+    SELECT 1 AS treffer FROM fiaon_global_konto_refs r
+      JOIN fiaon_global_konten ko ON ko.id = r.konto_id
+      JOIN fiaon_global_auftraege g ON g.ref = r.ref
+     WHERE r.art = 'auftrag' AND r.entfernt_am IS NULL AND ko.email = ${a} AND (g.bestaetigungen->>'firmenangebot') = 'true'
+     LIMIT 1`) as any[];
+  return !!w;
 }
 
 // ── E-350 (14.10.2026): AUCH MARA ANTWORTET NIE AUTOMATISCH ─────────────────

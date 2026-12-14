@@ -159,7 +159,9 @@ router.get("/global/mein-auftrag/:ref", async (req: Request, res: Response) => {
     const vorschau = istVorschau(req);
     const { globalPortalNeuFrei, globalMandatKundenZusatz } = await import("../lib/fiaon-global-mandat");
     if (vorschau || await globalPortalNeuFrei(ref)) {
-      Object.assign(auftrag, await globalMandatKundenZusatz(ref, token, (auftrag.sprache as "de" | "en") ?? "de", vorschau));
+      // E-571: angemeldet → der Gruß nennt bei mehreren Zugängen am Mandat die angemeldete Person.
+      Object.assign(auftrag, await globalMandatKundenZusatz(ref, token, (auftrag.sprache as "de" | "en") ?? "de", vorschau,
+        { kontoId: z?.weg === "sitzung" && z.sitzung ? z.sitzung.kontoId : null }));
       // E-456 (29.10.2026): „Neu für Sie" — was FIAON seit dem letzten „Gesehen" bereitgestellt hat. Lesen schreibt nie;
       // ein Fehler hier leert nur das Fenster, das Portal lädt trotzdem.
       const { globalNeuigkeitenKunde } = await import("../lib/fiaon-global-neuigkeiten");
@@ -586,7 +588,10 @@ router.post("/global/mein-auftrag/:ref/nachricht", async (req: Request, res: Res
     if (!ref) return;
     if (istVorschau(req)) return res.status(409).json({ ok: false, error: "Vorschau — Nachrichten schreibt hier nur der Kunde." });
     if (nachrichtJeRef(ref) || nachrichtJeIp(clientIp(req))) return res.status(429).json({ ok: false, error: ZU_VIEL });
-    const erg = await globalKundenNachricht(ref, { text: req.body?.text, art: req.body?.art });
+    // E-571: Wer angemeldet schreibt, steht mit Namen an der Nachricht (Chefbüro) — mit dem Link bleibt es wie bisher.
+    const z = (req as any).globalZutritt as import("../lib/fiaon-global-konto").PortalZutritt | undefined;
+    const autor = z?.weg === "sitzung" && z.sitzung ? (z.sitzung.name || z.sitzung.email) : null;
+    const erg = await globalKundenNachricht(ref, { text: req.body?.text, art: req.body?.art, autor });
     if (!erg.ok) return res.status(erg.status).json({ ok: false, error: erg.error });
     res.json({ ok: true, meldung: erg.meldung, ...(erg.dokument ? { dokument: erg.dokument } : {}) });
   } catch (err) {

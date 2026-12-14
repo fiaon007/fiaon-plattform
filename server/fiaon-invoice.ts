@@ -118,9 +118,12 @@ export async function ensureInvoiceTables(sqlPool: any): Promise<void> {
  */
 export async function ensureInvoiceNumber(sqlPool: any, ref: string): Promise<string | null> {
   await ensureInvoiceTables(sqlPool);
-  const existing = await sqlPool`SELECT invoice_number FROM fiaon_applications WHERE ref = ${ref}`;
+  const existing = await sqlPool`SELECT invoice_number, payment_status FROM fiaon_applications WHERE ref = ${ref}`;
   if (existing.length === 0) return null;
   if (existing[0].invoice_number) return existing[0].invoice_number;
+  // E-571 (14.12.2026): Ein Global-Mandat ohne Rechnung (payment_status 'ohne_rechnung') bekommt NIE eine Rechnungsnummer —
+  // gleich, welcher Weg fragt (Rechnungs-PDF, Zahlungsseite, Nachholen).
+  if (String(existing[0].payment_status ?? "") === "ohne_rechnung") return null;
 
   const year = new Date().getFullYear();
   const counterName = `invoice-${year}`;

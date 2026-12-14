@@ -492,6 +492,8 @@ export interface AblaufHaken { am: string; von: string }
 export interface AblaufStandEin {
   status: string;
   bezahltAm?: string | null;
+  /** E-571 (14.12.2026): Mandat ohne Rechnung — der Schritt „Zahlung“ entfällt (gilt als erledigt). */
+  ohneRechnung?: boolean;
   schritte: ReadonlyArray<{ schluessel?: unknown; status?: unknown; datum?: unknown }>;
   plus?: { usAdresse?: string | null; usTelefon?: string | null } | null;
   /** Dokumentarten im Tresor (ohne gelöschte und ohne „bitte neu"). */
@@ -534,6 +536,8 @@ export function ablaufStand(e: AblaufStandEin): AblaufStand {
       const h = e.haken[s.key];
       if (h) { zustand = "erledigt"; datum = h.am; von = h.von; }
       quelle = h ? "von Hand abgehakt" : "von Hand abhaken";
+    } else if (q.art === "zahlung" && e.ohneRechnung) {
+      zustand = "erledigt"; quelle = "entfällt — Mandat ohne Rechnung";
     } else if (q.art === "zahlung") {
       if (bezahlt) { zustand = "erledigt"; datum = e.bezahltAm ?? null; }
       quelle = bezahlt ? `Auftrag: ${e.status === "bezahlt" ? "bezahlt" : e.status}` : "Zahlung noch offen";

@@ -45,8 +45,8 @@ const W: Record<"auftraggeber" | "auftraggeberin", Woerter> = {
   auftraggeberin: { der: "die Auftraggeberin", Der: "Die Auftraggeberin", den: "die Auftraggeberin", des: "der Auftraggeberin", ihm: "ihr", seinem: "ihrem", seiner: "ihrer", als: "als Gesellschafterin (Member) und, soweit bestellt, als Geschäftsführerin (Manager)" },
 };
 
-/** Was FIAON tun darf — Nummer 1 bis 10 (Vertragssprache). */
-function umfangDe(w: Woerter): string[] {
+/** Was FIAON tun darf — Nummer 1 bis 10 (Vertragssprache). `ohneVerguetung` (E-571, Mandat ohne Rechnung): ohne den Satz zu den Honoraren. */
+function umfangDe(w: Woerter, ohneVerguetung = false): string[] {
   return [
     "die Gründung: den Namen der Gesellschaft prüfen und reservieren, die Gründungsunterlagen (Articles of Organization) vorbereiten, als Organizer unterzeichnen und beim Bundesstaat einreichen und die Gebühren dafür entrichten;",
     `Registered Agent und Kontaktperson: einen Registered Agent bestellen, wechseln und abberufen und die gesetzlich vorgeschriebene Kontaktperson der Gesellschaft benennen — ${w.der} selbst oder eine von ${w.ihm} bestimmte Person aus dem Kreis der Gesellschafter (Member) oder der Geschäftsführung (Manager) — und ihre Angaben aktuell halten;`,
@@ -55,7 +55,7 @@ function umfangDe(w: Woerter): string[] {
     "persönliche Steuernummer (ITIN): den Antrag (IRS Form W-7) vorbereiten, den Termin bei einem Certifying Acceptance Agent organisieren und ihm die Unterlagen übermitteln;",
     "laufende Pflichten der Gesellschaft: Jahresberichte (Annual Reports), Änderungsmeldungen und Verlängerungen einreichen, staatliche Gebühren entrichten und Bescheinigungen wie das Certificate of Good Standing sowie Apostillen beantragen;",
     `Auftritt der Gesellschaft: eine D-U-N-S-Nummer, Domains, E-Mail-Postfächer, Telefonnummern sowie Adress- und Postdienste auf den Namen der Gesellschaft oder ${w.des} beantragen, einrichten, verlängern und kündigen;`,
-    `Steuern und Recht: FIAON beauftragt und koordiniert für ${w.den} zugelassene Partner (US-CPA, Steuerberater, Rechtsanwälte), die Steuererklärungen und -meldungen (z. B. Form 5472/1120) erstellen und einreichen sowie rechtliche Leistungen erbringen; FIAON übermittelt ihnen die Unterlagen, nimmt Ergebnisse entgegen und stellt sie im Portal bereit. Die Partner handeln im eigenen Mandat ${w.des}; ihre Honorare trägt FIAON im Rahmen des Vertrags;`,
+    `Steuern und Recht: FIAON beauftragt und koordiniert für ${w.den} zugelassene Partner (US-CPA, Steuerberater, Rechtsanwälte), die Steuererklärungen und -meldungen (z. B. Form 5472/1120) erstellen und einreichen sowie rechtliche Leistungen erbringen; FIAON übermittelt ihnen die Unterlagen, nimmt Ergebnisse entgegen und stellt sie im Portal bereit. Die Partner handeln im eigenen Mandat ${w.des}${ohneVerguetung ? "" : "; ihre Honorare trägt FIAON im Rahmen des Vertrags"};`,
     "Zusammenarbeit mit Partnern: mit dem Registered Agent, Acceptance Agents und den Partnern für Steuern und Recht in Verbindung treten und ihnen die erforderlichen Angaben und Unterlagen übermitteln;",
     `Anträge bei Instituten: Anträge bei Banken, Kartenherausgebern und Kapitalgebern vollständig vorbereiten und ${w.den} dabei begleiten; stellen und unterschreiben wird sie ${w.der} selbst.`,
   ];
@@ -65,14 +65,19 @@ function umfangDe(w: Woerter): string[] {
  * Die Ziffer als Absätze — für die Angebote (Absatz-Struktur) und, als HTML, für den Paketauftrag.
  * `nrVertrag`: wie der Text auf „diesen Vertrag“ verweist (Paketauftrag: „diesen Auftrag“).
  */
-export function befugnisseAbsaetze(form: BefugnisseForm, opts: { vertragWort?: "Vertrag" | "Auftrag" } = {}): AngebotAbsatz[] {
-  if (form === "en") return befugnisseAbsaetzeEn();
+/**
+ * E-571 (14.12.2026): `vertragWort` „Mandat“ und `ohneVerguetung` für das Mandat ohne Rechnung (Privatmandat) — dieselben Sätze,
+ * nur „dieses Mandats“ statt „dieses Vertrags“ und ohne den Satz zu den Honoraren. Ohne diese Schalter bleibt jeder Satz,
+ * wie er in allen Verträgen steht (Fassung BEF-2026-10-23 unverändert).
+ */
+export function befugnisseAbsaetze(form: BefugnisseForm, opts: { vertragWort?: "Vertrag" | "Auftrag" | "Mandat"; ohneVerguetung?: boolean } = {}): AngebotAbsatz[] {
+  if (form === "en") return befugnisseAbsaetzeEn(opts.ohneVerguetung === true);
   const w = W[form];
   const vw = opts.vertragWort ?? "Vertrag";
-  const dieses = vw === "Auftrag" ? "dieses Auftrags" : "dieses Vertrags";
-  const desVertrags = vw === "Auftrag" ? "des Auftrags" : "des Vertrags";
+  const dieses = vw === "Auftrag" ? "dieses Auftrags" : vw === "Mandat" ? "dieses Mandats" : "dieses Vertrags";
+  const desVertrags = vw === "Auftrag" ? "des Auftrags" : vw === "Mandat" ? "des Mandats" : "des Vertrags";
   return [
-    { art: "liste", einleitung: `${w.Der} beauftragt und bevollmächtigt FIAON, in ${w.seinem} Namen und — sobald sie besteht — im Namen ${w.seiner} US-Gesellschaft („Gesellschaft“) alle Erklärungen abzugeben und entgegenzunehmen und alle Handlungen vorzunehmen, die zur Durchführung ${dieses} erforderlich oder zweckmäßig sind, insbesondere:`, zeilen: umfangDe(w) },
+    { art: "liste", einleitung: `${w.Der} beauftragt und bevollmächtigt FIAON, in ${w.seinem} Namen und — sobald sie besteht — im Namen ${w.seiner} US-Gesellschaft („Gesellschaft“) alle Erklärungen abzugeben und entgegenzunehmen und alle Handlungen vorzunehmen, die zur Durchführung ${dieses} erforderlich oder zweckmäßig sind, insbesondere:`, zeilen: umfangDe(w, opts.ohneVerguetung === true) },
     { art: "p", text: `Ausgenommen sind allein: die Eröffnung von Konten und jede Verfügung über Konten, Guthaben und sonstige Vermögenswerte ${w.des} oder der Gesellschaft; Anträge auf Kredite, Kreditkarten, Darlehen oder andere Finanzierungen und der Abschluss solcher Verträge sowie das Eingehen von Bürgschaften, Verpfändungen oder anderen Einstandspflichten für ${w.den} oder die Gesellschaft; die Übertragung oder Belastung von Gesellschaftsanteilen und die Auflösung der Gesellschaft ohne Weisung ${w.des} in Textform.` },
     { art: "p", text: `Verlangen das Gesetz oder die empfangende Stelle die persönliche Unterschrift ${w.des} — etwa unter einer Steuererklärung, die unter Strafandrohung abgegeben wird —, bereiten FIAON oder der Partner alles vollständig vor; ${w.der} unterschreibt nur.` },
     { art: "p", text: `FIAON darf Untervollmacht an eigene Mitarbeiter und an die Partner aus ihrem Partnernetz erteilen, soweit es die Durchführung ${desVertrags} erfordert, und wählt sie sorgfältig aus.` },
@@ -82,7 +87,7 @@ export function befugnisseAbsaetze(form: BefugnisseForm, opts: { vertragWort?: "
   ];
 }
 
-function befugnisseAbsaetzeEn(): AngebotAbsatz[] {
+function befugnisseAbsaetzeEn(ohneVerguetung = false): AngebotAbsatz[] {
   return [
     { art: "liste", einleitung: "The Client instructs and authorises FIAON, in the Client’s name and — once it exists — in the name of the Client’s US company (the “Company”), to make and receive all declarations and to take all actions that are necessary or useful to perform this engagement, in particular:", zeilen: [
       "formation: to check and reserve the Company’s name, to prepare the formation documents (Articles of Organization), to sign them as organizer, to file them with the state and to pay the related fees;",
@@ -92,7 +97,7 @@ function befugnisseAbsaetzeEn(): AngebotAbsatz[] {
       "Individual Taxpayer Identification Number (ITIN): to prepare the application (IRS Form W-7), to arrange the appointment with a Certifying Acceptance Agent and to transmit the documents to it;",
       "ongoing obligations of the Company: to file annual reports, amendments and renewals, to pay state fees and to request certificates such as the Certificate of Good Standing and apostilles;",
       "the Company’s presence: to apply for, set up, renew and cancel a D-U-N-S Number, domains, email accounts, phone numbers and address and mail services in the name of the Company or the Client;",
-      "tax and legal matters: FIAON engages and coordinates licensed partners (US CPAs, tax advisers, attorneys) for the Client, who prepare and file tax returns and information returns (for example Form 5472/1120) and provide legal services; FIAON passes the documents to them, receives the results and makes them available in the portal. The partners act under the Client’s own engagement; FIAON pays their fees within the scope of this engagement;",
+      `tax and legal matters: FIAON engages and coordinates licensed partners (US CPAs, tax advisers, attorneys) for the Client, who prepare and file tax returns and information returns (for example Form 5472/1120) and provide legal services; FIAON passes the documents to them, receives the results and makes them available in the portal. The partners act under the Client’s own engagement${ohneVerguetung ? "" : "; FIAON pays their fees within the scope of this engagement"};`,
       "cooperation with partners: to liaise with the registered agent, acceptance agents and the tax and legal partners and to provide them with the information and documents required;",
       "applications to institutions: to prepare applications to banks, card issuers and capital providers in full and to accompany the Client; the Client files and signs them personally.",
     ] },
@@ -106,14 +111,14 @@ function befugnisseAbsaetzeEn(): AngebotAbsatz[] {
 }
 
 /** Die Ziffer als HTML (Paketauftrag) — dieselben Sätze, escaped vom Aufrufer gelieferten `e`. */
-export function befugnisseHtml(form: BefugnisseForm, e: (s: string) => string, opts: { vertragWort?: "Vertrag" | "Auftrag" } = {}): string {
+export function befugnisseHtml(form: BefugnisseForm, e: (s: string) => string, opts: { vertragWort?: "Vertrag" | "Auftrag" | "Mandat"; ohneVerguetung?: boolean } = {}): string {
   return befugnisseAbsaetze(form, opts).map((a) => (a.art === "p"
     ? `<p>${e(a.text)}</p>`
     : `${a.einleitung ? `<p>${e(a.einleitung)}</p>` : ""}<ul>${a.zeilen.map((z) => `<li>${e(z)}</li>`).join("")}</ul>`)).join("");
 }
 
 /** Alle Sätze flach — für Prüfstände und Hashes. */
-export function befugnisseSaetze(form: BefugnisseForm, opts: { vertragWort?: "Vertrag" | "Auftrag" } = {}): string[] {
+export function befugnisseSaetze(form: BefugnisseForm, opts: { vertragWort?: "Vertrag" | "Auftrag" | "Mandat"; ohneVerguetung?: boolean } = {}): string[] {
   return befugnisseAbsaetze(form, opts).flatMap((a) => (a.art === "p" ? [a.text] : [a.einleitung ?? "", ...a.zeilen]));
 }
 
@@ -153,6 +158,12 @@ export interface ErgaenzungDaten {
   vertragFassung: string;
   vertragAm: string | null;
   weiblich: boolean;
+  /**
+   * E-571 (14.12.2026): Mandat ohne Rechnung. Es gibt keinen vorher angenommenen Vertrag und keine Vergütung — das Dokument ist
+   * die Vereinbarung über die Befugnisse selbst, ohne Bezug auf einen bezahlten Auftrag. Bei mehreren Personen (gemeinsame
+   * Gesellschaft) ist jede einzeln „Auftraggeber“ und unterschreibt selbst; die Sätze gelten für jede von ihnen.
+   */
+  privatmandat?: { personen: { name: string; anschrift: string }[] } | null;
 }
 export const ERGAENZUNG_TITEL = {
   de: "Ergänzung zu Ihrem Auftrag – Ihre Befugnisse für FIAON",
@@ -167,8 +178,63 @@ const tagText = (iso: string | null, s: "de" | "en") => {
   const [j, m, t] = iso.slice(0, 10).split("-");
   return s === "en" ? new Date(`${iso.slice(0, 10)}T12:00:00Z`).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }) : `${t}.${m}.${j}`;
 };
+/** E-571: Titel und kurzer Satz der Befugnisse beim Mandat ohne Rechnung (Portal „Für Sie zu tun“, Tresor, PDF). */
+export const PRIVATMANDAT_BEFUGNISSE_TITEL = { de: "Ihre Befugnisse für FIAON", en: "Your authority for FIAON" } as const;
+export const PRIVATMANDAT_BEFUGNISSE_TEXT = {
+  de: "Was FIAON für Sie und Ihre Gesellschaft erledigen darf — einmal digital bestätigen.",
+  en: "What FIAON may handle for you and your company — confirm it once, digitally.",
+} as const;
+const FIAON_PARTEI = {
+  de: "FIAON LTD, 128 City Road, London EC1V 2NX, Vereinigtes Königreich, Company No. 17318250 („FIAON“)",
+  en: "FIAON LTD, 128 City Road, London EC1V 2NX, United Kingdom, Company No. 17318250 (“FIAON”)",
+} as const;
+
+/**
+ * E-571: Die Befugnisse beim Mandat ohne Rechnung — Präambel ohne Vertrag und Vergütung, § 1 dieselbe Ziffer („dieses Mandats“,
+ * ohne den Honorar-Satz), § 2 Geltung je Person. Mehrere Personen stehen als Parteien „jeweils Auftraggeber“ darin.
+ */
+function privatmandatInhalt(d: ErgaenzungDaten, personen: { name: string; anschrift: string }[]): ReturnType<typeof ergaenzungInhalt> {
+  const en = d.sprache === "en";
+  const mehrere = personen.length > 1;
+  const partei = (p: { name: string; anschrift: string }, i: number) => {
+    const kopf = `${p.name}${p.anschrift ? `, ${p.anschrift}` : ""}`;
+    if (i < personen.length - 1) return kopf;
+    return en ? `${kopf} (${mehrere ? "each a" : "the"} “Client”)` : `${kopf} (${mehrere ? "jeweils " : ""}„Auftraggeber“)`;
+  };
+  return en ? {
+    titel: `Authority of FIAON — engagement ${d.ref}`,
+    unterzeile: `FIAON Global · Wording ${BEFUGNISSE_FASSUNG} · Engagement ${d.ref}`,
+    parteien: [FIAON_PARTEI.en, ...personen.map(partei)],
+    praeambel: mehrere
+      ? `The Clients instruct FIAON to accompany them in forming and running their joint US company (engagement ${d.ref}). This agreement sets out what FIAON may do for each of them and for the Company in doing so; each of the following provisions applies to each Client individually.`
+      : `The Client instructs FIAON to accompany the Client in forming and running the Client’s US company (engagement ${d.ref}). This agreement sets out what FIAON may do for the Client and the Company in doing so.`,
+    abschnitte: [
+      { titel: `1 ${BEFUGNISSE_TITEL.en}`, absaetze: befugnisseAbsaetze("en", { ohneVerguetung: true }) },
+      { titel: "2 Effect", absaetze: [
+        { art: "p", text: mehrere ? "This agreement takes effect for each Client when that Client signs it. Amendments must be made in text form." : "This agreement takes effect when the Client signs it. Amendments must be made in text form." },
+      ] },
+    ],
+    unterschriftRolle: "Client",
+  } : {
+    titel: `Befugnisse von FIAON — Mandat ${d.ref}`,
+    unterzeile: `FIAON Global · Fassung ${BEFUGNISSE_FASSUNG} · Mandat ${d.ref}`,
+    parteien: [FIAON_PARTEI.de, ...personen.map(partei)],
+    praeambel: mehrere
+      ? `Die Auftraggeber beauftragen FIAON, sie bei der Gründung und der laufenden Betreuung ihrer gemeinsamen US-Gesellschaft zu begleiten (Mandat ${d.ref}). Diese Vereinbarung regelt, was FIAON dabei für jeden von ihnen und für die Gesellschaft tun darf; jede der folgenden Regelungen gilt für jeden Auftraggeber einzeln.`
+      : `Der Auftraggeber beauftragt FIAON, ihn bei der Gründung und der laufenden Betreuung seiner US-Gesellschaft zu begleiten (Mandat ${d.ref}). Diese Vereinbarung regelt, was FIAON dabei für ihn und die Gesellschaft tun darf.`,
+    abschnitte: [
+      { titel: `§ 1 ${BEFUGNISSE_TITEL.de}`, absaetze: befugnisseAbsaetze("auftraggeber", { vertragWort: "Mandat", ohneVerguetung: true }) },
+      { titel: "§ 2 Geltung", absaetze: [
+        { art: "p", text: mehrere ? "Die Vereinbarung gilt für jeden Auftraggeber, sobald er sie unterschreibt. Änderungen bedürfen der Textform." : "Die Vereinbarung gilt, sobald der Auftraggeber sie unterschreibt. Änderungen bedürfen der Textform." },
+      ] },
+    ],
+    unterschriftRolle: "Auftraggeber",
+  };
+}
+
 /** Der Inhalt der Ergänzung: Kopf, Präambel, § 1 (die Ziffer, wörtlich), § 2 Geltung. */
 export function ergaenzungInhalt(d: ErgaenzungDaten): { titel: string; unterzeile: string; parteien: string[]; praeambel: string; abschnitte: { titel: string; absaetze: AngebotAbsatz[] }[]; unterschriftRolle: string } {
+  if (d.privatmandat?.personen?.length) return privatmandatInhalt(d, d.privatmandat.personen);
   const en = d.sprache === "en";
   const form: BefugnisseForm = en ? "en" : d.weiblich ? "auftraggeberin" : "auftraggeber";
   const w = W[d.weiblich ? "auftraggeberin" : "auftraggeber"];

@@ -106,6 +106,11 @@ export interface FormularKontext {
   /** Die ITIN des Mitglieds im Klartext — nur am Server, nur für das SS-4. */
   itin?: string | null;
   angaben: FormularAngaben;
+  /**
+   * E-571 (14.12.2026): Mandat ohne Rechnung — die Personen des Mandats (Name, Anschrift englisch, Adresse für den Code).
+   * Nur gesetzt, wenn es eins ist: Bei allen anderen Mandaten fehlt der Schlüssel, die Prüfsumme des Schnappschusses bleibt gleich.
+   */
+  privatmandat?: { personen: { name: string; anschrift: string; email: string }[] } | null;
 }
 
 const leer = (v: unknown) => !String(v ?? "").trim();
@@ -203,6 +208,10 @@ export function unterzeichnerVon(art: FormularArt, k: FormularKontext): Unterzei
   const titel = m.length > 1 ? "Member" : "Sole Member";
   switch (art) {
     case "fiaon_befugnisse":
+      // E-571: beim Mandat ohne Rechnung unterschreibt JEDE Person selbst (Code an ihre eigene Adresse).
+      if (k.privatmandat?.personen?.length) {
+        return k.privatmandat.personen.map((p, i) => ({ nr: i + 1, art: "kunde" as const, name: knapp(p.name), rolle: k.sprache === "en" ? "Client" : "Auftraggeber", email: knapp(p.email).toLowerCase() || null }));
+      }
       return [{ nr: 1, art: "kunde", name: knapp(k.kundeName), rolle: k.sprache === "en" ? "Client" : (k.weiblich ? "für die Auftraggeberin" : "Auftraggeber"), email: k.kundeEmail || null }];
     case "us_organizer": {
       const o = organizerVon(k);
@@ -255,10 +264,14 @@ export function ergaenzungDokument(k: FormularKontext, docId: string): SatzDokum
   const s = k.sprache;
   // Die Anschrift steht für US-Dokumente mit englischem Ländernamen — in der deutschen Ergänzung deutsch.
   const LAND_DE: Record<string, string> = { Germany: "Deutschland", Austria: "Österreich", Switzerland: "Schweiz", Liechtenstein: "Liechtenstein", "United Kingdom": "Vereinigtes Königreich" };
-  const anschrift = s === "de" ? k.kundeAnschrift.replace(/(Germany|Austria|Switzerland|Liechtenstein|United Kingdom)$/, (m) => LAND_DE[m] ?? m) : k.kundeAnschrift;
+  const deutsch = (x: string) => (s === "de" ? x.replace(/(Germany|Austria|Switzerland|Liechtenstein|United Kingdom)$/, (m) => LAND_DE[m] ?? m) : x);
+  const anschrift = deutsch(k.kundeAnschrift);
+  // E-571: Mandat ohne Rechnung — die Personen als Parteien, je eine Unterschrift.
+  const personen = (k.privatmandat?.personen ?? []).map((p) => ({ name: knapp(p.name), anschrift: deutsch(knapp(p.anschrift)) }));
   const e = ergaenzungInhalt({
     sprache: s, ref: k.ref, kunde: k.firmaName || k.kundeName, unterzeichner: k.kundeName, anschrift: k.firmaName ? "" : anschrift,
     vertragFassung: k.vertragFassung, vertragAm: k.vertragAm, weiblich: k.weiblich,
+    ...(personen.length ? { privatmandat: { personen } } : {}),
   });
   const bloecke: SatzBlock[] = [
     { art: "untertitel", text: e.unterzeile },
@@ -275,13 +288,14 @@ export function ergaenzungDokument(k: FormularKontext, docId: string): SatzDokum
     });
   }
   bloecke.push({ art: "abstand", pt: 10 });
-  bloecke.push({ art: "unterschrift", nr: 1, ueber: k.firmaName ? (s === "en" ? `For ${k.firmaName}` : `Für ${k.firmaName}`) : undefined, zeilen: [k.kundeName, e.unterschriftRolle] });
+  if (personen.length) personen.forEach((p, i) => bloecke.push({ art: "unterschrift", nr: i + 1, zeilen: [p.name, e.unterschriftRolle] }));
+  else bloecke.push({ art: "unterschrift", nr: 1, ueber: k.firmaName ? (s === "en" ? `For ${k.firmaName}` : `Für ${k.firmaName}`) : undefined, zeilen: [k.kundeName, e.unterschriftRolle] });
   bloecke.push({ art: "absatz", klein: true, text: s === "en"
     ? `Issued by FIAON LTD, represented by its Director ${FIAON_FIRMA.director}. Wording ${BEFUGNISSE_FASSUNG}.`
     : `Ausgestellt von der FIAON LTD, vertreten durch den Director ${FIAON_FIRMA.director}. Fassung ${BEFUGNISSE_FASSUNG}.` });
   return {
     stil: "ci", sprache: s, titel: e.titel, bloecke,
-    fuss: `${FIAON_FIRMA.name} · Company No. ${FIAON_FIRMA.companyNo} · ${s === "en" ? "Engagement" : "Auftrag"} ${k.ref} · Doc-ID ${docId}`,
+    fuss: `${FIAON_FIRMA.name} · Company No. ${FIAON_FIRMA.companyNo} · ${s === "en" ? "Engagement" : personen.length ? "Mandat" : "Auftrag"} ${k.ref} · Doc-ID ${docId}`,
   };
 }
 

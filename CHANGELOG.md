@@ -5,6 +5,35 @@ Jede Änderung am System bekommt hier einen Eintrag im selben Commit:
 
 ---
 
+## 14.12.2026 — E-571: Global-Mandat ohne Rechnung („Privatmandat“)
+
+- **Warum:** FIAON führt einzelne Global-Mandate ohne Rechnung. Bisher legte jeder Weg eine Bestellung mit Rechnungsnummer,
+  Kunden-/Team-Mails, Round-Robin und Zahlungstakt an — einen Weg „ohne Rechnung“ gab es nicht.
+- **Was jetzt gilt:**
+  - Neues Skript `scripts/global-privatmandat-anlegen.ts <datei.json> [--vorschau] [--produktion] [--pass-aus-bogen GB-…]` legt das
+    Mandat an: Akte (Status „In Arbeit“, Etappe 1), Bestellzeile OHNE Betrag, Rechnungsnummer, Person und Betreuer (Zahlstand
+    „ohne_rechnung“ — zählt nie als offen oder bezahlt), Gesellschaft (Wunschname, Bundesstaat, Form, Gegenstand), Gesellschafter mit
+    Anteilen, je Person ein persönlicher Zugang mit Einladungs-LINK (keine Mail). Wiederholbar: Ein zweiter Aufruf legt nichts doppelt an.
+  - `scripts/global-privatmandat-ergaenzen.ts <REF> <datei.json>`: Reisepässe aus einem Gründungsbogen (intern, Kunde sieht sie nicht),
+    US-Telefonnummer, Dokumente (z. B. Infomaterial), Stationen mit Status/Hinweis/internem Vermerk — über die Plattform-Funktionen.
+  - Nie eine Rechnung: `ensureInvoiceNumber`, `rechnungAlsPdf` und `globalRechnungPdf` verweigern sie; Chefbüro, Office, Portal und die
+    Liste „Global-Aufträge“ zeigen keinen Rechnungs- und keinen Zahlungsweg. Nicht im Umsatz, nicht in Mahnungen oder Zahlungstakt.
+    Automatik-Mails gesperrt (auch an die zweite Person: die Mail-Wand kennt jetzt die Zugänge einer Akte mit Merkmal).
+  - Portal: statt „Noch keine Rechnung.“ der Satz „Für diesen Auftrag stellen wir Ihnen keine Rechnung.“ (EN „There is no invoice for
+    this engagement.“); die Seite heißt „Auftrag & Unterlagen“; Firmendaten zeigen die Gesellschafter mit Anteil. Bei mehreren Zugängen
+    an einem Mandat grüßt das Portal die angemeldete Person (alle anderen Mandate unverändert).
+  - Befugnisse: eigenes Dokument „Ihre Befugnisse für FIAON“ (statt „Ergänzung zu Ihrem Auftrag“) — dieselbe Ziffer, aber „dieses Mandats“
+    und ohne Satz zu Honoraren oder Vergütung; jede Person unterschreibt selbst, der Code geht an ihre eigene Adresse (nie an eine andere
+    angemeldete Person). Die Ziffer in allen Verträgen bleibt Wort für Wort gleich.
+  - Nachrichten: Wer im Portal angemeldet schreibt, steht im Chefbüro mit Namen an der Nachricht („Kunde · Name“) und in der Aufgabe.
+  - Chefbüro (Global-Mandate und Global-Kunden): Marke „ohne Rechnung“, Zahlung „entfällt (ohne Rechnung)“, Arbeitsablauf-Schritt „Zahlung“
+    erledigt, beide Zugänge in der Akte und in „Kundenzugänge“ (mit Referenz). Rundgang beider Räume ergänzt.
+- **Wie:** shared/fiaon-global-privatmandat.ts (Regeln, Texte), server/lib/fiaon-global-privatmandat.ts (Anlage, Ergänzen);
+  angepasst: fiaon-global-bereich/-mandat/-auftrag/-konto/-firma-post/-unterschrift/-akte-komplett, fiaon-invoice, fiaon-rechnung-pdf,
+  shared/fiaon-global-befugnisse, -us-dokumente, -arbeitsablauf, Route mein-auftrag (Gruß, Nachricht), global-portal.tsx, ChefGlobal*.tsx.
+  Prüfstand: scripts/pruef-privatmandat.ts (ohne DB; mit `--lokal` gegen eine lokale Prüfstand-Datenbank, Rotprobe PRUEF_ROT=1).
+- **Wo:** Chefbüro › Global-Mandate / Global-Kunden; Kundenportal /business/auftrag/<ref>.
+
 ## 10.12.2026 — E-567 (Scheibe 3): Feed, Global, Availability, Team und Tools im neuen Office
 
 - **Warum:** Justin 09.12.: „JEDE Seite … jeder Knopf, jedes Eingabefeld … 100 % … Scrollfehler … PERFEKT“. Jeder Raum wurde neu gebaut,

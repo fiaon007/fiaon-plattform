@@ -22,6 +22,8 @@ import {
   GLOBAL_KAPITAL_ARTEN, GLOBAL_KAPITAL_STATUS,
   GLOBAL_TRESOR, globalTresorKategorie, globalUsd, type GlobalTresorKategorie,
 } from "@shared/fiaon-global-mandat";
+// E-571 (14.12.2026): Mandat ohne Rechnung — Kennzeichen und „Zahlung entfällt“.
+import { PRIVATMANDAT_TEAM } from "@shared/fiaon-global-privatmandat";
 import "@/styles/chef-global-raum.css";
 // E-443 (28.10.2026): der Rundgang des Raums (Nachladen, Marke „Neu“, „bitte neu“, Aufgaben).
 import { Rundgang } from "@/components/agent/Rundgang";
@@ -48,6 +50,8 @@ interface MandatZeile {
   llc: string | null; bundesstaat: string | null; etappe: number; fortschritt: { erledigt: number; gesamt: number };
   naechsterSchritt: string | null; stichtag: string | null; naechsteFrist: string | null; zustaendig: string | null;
   anfragenNeu: number; uploadsNeu: number; unterschriftenOffen: number; postUngelesen: number; test: boolean; portalNeu: boolean; angelegtAm: string;
+  /** E-571: Mandat ohne Rechnung. */
+  ohneRechnung?: boolean;
 }
 interface AngebotZeile { id: number; angebotRef: string; status: string; art: "firma" | "begleit" | "individuell" | "kapital" | "koop"; kunde: string; firma: string | null; gueltigBis: string | null; angenommenAm: string | null; personId: number | null }
 interface Liste { mandate: MandatZeile[]; angebote: AngebotZeile[]; kennzahlen: Record<string, number> }
@@ -158,6 +162,7 @@ export default function ChefGlobal() {
                   <small>{m.llc ? `${m.llc}${m.bundesstaat ? ` · ${m.bundesstaat}` : ""}` : (m.firma && m.firma !== m.kunde ? m.firma : m.ref)}</small>
                   <span className="cgr-mandat-marken">
                     <em className={`st-${m.status}`}>{STATUS_TEXT[m.status] ?? m.status}</em>
+                    {m.ohneRechnung && <em className="st-ohne-rechnung" data-fiaon="mandat-ohne-rechnung">{PRIVATMANDAT_TEAM.marke}</em>}
                     {m.test && <em className="st-test">Test</em>}
                     {m.portalNeu && <em className="st-portal">Neues Portal</em>}
                   </span>
@@ -290,6 +295,7 @@ function MandatAkte({ gref, onGeaendert }: { gref: string; onGeaendert: () => vo
           </p>
           <div className="cgr-akte-marken">
             <em className={`st-${m.status}`}>{STATUS_TEXT[m.status] ?? m.status}</em>
+            {m.ohneRechnung && <em className="st-ohne-rechnung" data-fiaon="akte-ohne-rechnung">{PRIVATMANDAT_TEAM.marke}</em>}
             <em className="st-portal">Neues Portal</em>
             {m.test && <em className="st-test">Test</em>}
             {/* E-451 (28.10.2026): immer sichtbar — auch, wenn niemand festgelegt ist (dann gehen die Aufgaben an die Vorgabe). */}
@@ -470,6 +476,10 @@ function Ueberblick({ m, tun, setReiter }: { m: any; tun: Tun; setReiter: (r: Re
           {m.firmaVoll?.name && m.firmaVoll?.art !== "privat" && <><dt>Firma</dt><dd>{String(m.firmaVoll.name)}</dd></>}
           <dt>Sprache</dt><dd>{m.sprache === "en" ? "Englisch" : "Deutsch"}</dd>
           {m.person && <><dt>Personenakte</dt><dd><a className="cgr-link" href={`/akte/${m.person.id}`}>Person {m.person.id} <ExternalLink size={11} /></a>{m.person.gesperrt ? <span className="cgr-leise"> · für Privat-Abläufe gesperrt</span> : null}</dd></>}
+          {/* E-571: die persönlichen Zugänge dieses Mandats — bei zwei Personen beide. */}
+          {((m.zugaenge ?? []) as any[]).length > 0 && <><dt>Zugänge</dt><dd data-fiaon="akte-zugaenge">{((m.zugaenge ?? []) as any[]).map((z) => (
+            <span key={z.email} className="cgr-zugang">{z.name || z.email} · {z.email} · {z.status === "aktiv" ? `eingerichtet${z.letzteAnmeldungAm ? `, zuletzt ${datum(z.letzteAnmeldungAm)}` : ""}` : z.status === "eingeladen" ? "eingeladen, noch nicht eingerichtet" : z.status}<br /></span>
+          ))}</dd></>}
         </dl>
       </section>
 
@@ -481,7 +491,8 @@ function Ueberblick({ m, tun, setReiter }: { m: any; tun: Tun; setReiter: (r: Re
           <dt>Paket</dt><dd>{m.paketName}</dd>
           <dt>Erteilt</dt><dd>{datum(m.erstelltAm)}</dd>
           {/* E-443: dieselbe Quelle wie das Portal (zahlung.status aus der Bestellung); das Datum liefert der Server mit. */}
-          <dt>Bezahlt</dt><dd>{m.bezahltAm ? datum(m.bezahltAm) : m.zahlung?.status === "bezahlt" ? "bezahlt" : "offen"}</dd>
+          {/* E-571: Mandat ohne Rechnung — die Zahlung entfällt. */}
+          <dt>Bezahlt</dt><dd>{m.ohneRechnung ? PRIVATMANDAT_TEAM.zahlung : m.bezahltAm ? datum(m.bezahltAm) : m.zahlung?.status === "bezahlt" ? "bezahlt" : "offen"}</dd>
           {m.rechnungsnummer && <><dt>Rechnung</dt><dd>{m.rechnungsnummer}</dd></>}
           {(m.angebot?.teile as any[] | undefined)?.map((t) => (
             <div key={t.nr} className="cgr-teil"><dt>Teil {t.nr}</dt><dd>{t.titel} · {(t.betragCents / 100).toLocaleString("de-DE", { minimumFractionDigits: 2 })} € · {t.stand}</dd></div>
@@ -898,7 +909,8 @@ function Anfragen({ m, tun }: { m: any; tun: Tun }) {
           {faden.map((n) => (
             <div key={n.id} className={`cgr-blase ${n.von}`}>
               <p>{n.text}</p>
-              <small>{n.von === "kunde" ? "Kunde" : n.autor} · {datumZeit(n.am)}{n.von === "fiaon" ? (n.gelesen ? " · gelesen" : " · noch nicht gelesen") : ""}</small>
+              {/* E-571: Bei Kunden-Nachrichten steht der Name des angemeldeten Zugangs (zwei Personen an einem Mandat). */}
+              <small>{n.von === "kunde" ? (n.autor ? `Kunde · ${n.autor}` : "Kunde") : n.autor} · {datumZeit(n.am)}{n.von === "fiaon" ? (n.gelesen ? " · gelesen" : " · noch nicht gelesen") : ""}</small>
             </div>
           ))}
         </div>

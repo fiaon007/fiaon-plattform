@@ -77,6 +77,8 @@ import {
   globalStatusAus, globalStichtagSetzen, globalJahresbetreuungAus, globalEur, type GlobalMail,
 } from "./fiaon-global-auftrag";
 import { globalWiderrufsfrist } from "./fiaon-global-vertrag";
+// E-571 (14.12.2026): Mandat ohne Rechnung — kein Zahlungsbereich, eigener Name, keine Zeile „Auftrag erteilt und unterschrieben“.
+import { istPrivatmandat, PRIVATMANDAT_WORTE } from "@shared/fiaon-global-privatmandat";
 import { GLOBAL_DATEI_MAX_BYTES, GLOBAL_DOKUMENTE_MAX, fensterDrossel, globalDateiTyp, globalDateiname } from "./fiaon-global-bereich-regeln";
 
 export type GlobalBereichStatus = "offen" | "bezahlt" | "gestartet" | "abgeschlossen" | "storniert";
@@ -189,6 +191,8 @@ export function etappeFassungFuerAkte(akte: { bestaetigungen?: unknown; paket_ke
   const best = json<Record<string, unknown>>(akte.bestaetigungen, {});
   if (best.kapitalangebot === true) return best.kapitalPrivat === true ? "kapitalPrivat" : "kapital";
   if (best.begleitvertrag === true) return "begleit";
+  // E-571: Das Mandat ohne Rechnung hängt am Schlüssel des Individualangebots, hat aber keine Garantie — die allgemeinen Texte.
+  if (best.ohneRechnung === true) return "paket";
   return istAngebotsPaket(akte.paket_key) ? "individuell" : "paket";
 }
 export function etappeTextFuerAkte(akte: { bestaetigungen?: unknown; paket_key?: unknown }, nr: number, sprache: BereichSprache): { titel: string; text: string } {
@@ -373,7 +377,8 @@ function verlaufBauen(l: Lage, geschrieben: any[], paketName: string): VerlaufZe
     von: v.von === "kunde" ? "Kunde" : (v.agent_name ? String(v.agent_name) : "System"),
   }));
   const erteilt = globalAuftragErteiltAm(l.akte);
-  if (erteilt) zeilen.push({ am: iso(erteilt)!, art: "auftrag", text: T.auftrag(paketName), sichtbar: true, von: "System" });
+  // E-571: Beim Mandat ohne Rechnung wurde nichts unterschrieben — dort steht die Begrüßung (geschrieben bei der Anlage).
+  if (erteilt && !istPrivatmandat(l.akte.bestaetigungen)) zeilen.push({ am: iso(erteilt)!, art: "auftrag", text: T.auftrag(paketName), sichtbar: true, von: "System" });
   if (l.akte.bezahlt_am && BEZAHLT.includes(l.status)) zeilen.push({ am: iso(l.akte.bezahlt_am)!, art: "zahlung", text: T.zahlung, sichtbar: true, von: "System" });
   if (l.akte.gestartet_am && !geschrieben.some((v) => v.art === "start")) zeilen.push({ am: iso(l.akte.gestartet_am)!, art: "start", text: T.start, sichtbar: true, von: "System" });
   return zeilen.sort((a, b) => b.am.localeCompare(a.am));
@@ -393,7 +398,10 @@ async function sichtBauen(l: Lage, fuer: "kunde" | "office"): Promise<Record<str
   // 22.10.2026 (erster Begleitvertrag): Ein Begleitvertrag hängt ebenfalls am Paket des Individualangebots. Er heißt beim Kunden
   // „Begleitvertrag“, und „Ihr Weg“ erzählt SEINE Etappen (BEGLEIT_PORTAL) — nicht Garantie, Kartenleiter und Bankdarlehen.
   const begleit = best.begleitvertrag === true;
+  // E-571 (14.12.2026): Mandat ohne Rechnung — eigener Name, Zahlung „entfällt“, kein Zahlungsweg.
+  const ohneRechnung = best.ohneRechnung === true;
   const paketName = kapital ? (kapitalPrivat ? KAPITAL_C_MARKE : KAPITAL_MARKE) : begleit ? BEGLEIT_PORTAL.name[sprache === "en" ? "en" : "de"]
+    : ohneRechnung ? PRIVATMANDAT_WORTE[sprache === "en" ? "en" : "de"].paketName
     : sprache === "en" && gp ? `FIAON ${gp.en.name}` : (kat?.label ?? String(b.pack_name || akte.paket_key));
   const firma = json<Record<string, any>>(akte.firma, {});
   const [dokumente, fristen, geschrieben, zustaendig] = await Promise.all([
@@ -446,11 +454,12 @@ async function sichtBauen(l: Lage, fuer: "kunde" | "office"): Promise<Record<str
   return {
     ref, status: l.status, sprache, paket: String(akte.paket_key), paketName,
     auftraggeber: firma.art === "privat" ? "privat" : "unternehmen",
+    ...(ohneRechnung ? { ohneRechnung: true } : {}),
     ...jb,
     ...(jbPlan ? { jahresbetreuungRechnungAb: jbPlan.rechnungAb, jahresbetreuungJahrestag: jbPlan.jahrestag, jahresbetreuungBasis: jbPlan.basis } : {}),
     ...(widerruf ? { widerruf } : {}),
     firma: { name: String(firma.name || akte.firma_name || ""), ort: String(firma.ort || ""), land: String(firma.land || akte.land || "") },
-    zahlung: {
+    zahlung: ohneRechnung ? { status: "entfaellt", ohneRechnung: true } : {
       status: bezahlt ? "bezahlt" : "offen", ...(!bezahlt && l.status === "offen" && b.payment_reference ? { zahlungsseite: `/zahlung/${b.payment_reference}?bereich=business` } : {}),
       // E-469: Teilzahlung gebucht — was kam, was offen ist, bis wann (globalBestellungLesen.teil_bezahlt_cents).
       ...(!bezahlt && Number(b.teil_bezahlt_cents || 0) > 0 ? {
@@ -529,8 +538,9 @@ export async function globalBereichKundenSicht(ref: string, token: string): Prom
     ...(partnerschaft ? { partnerschaft } : {}),
     angebotUnterlagen: angebotUnterlagen.map((u) => ({ id: u.id, titel: u.titel, mime: u.mime, groesse: u.groesse, reihenfolge: u.reihenfolge, url: `/api/fiaon/global/mein-auftrag/${r}/unterlage/${u.id}?t=${tk}` })),
     dokumente: (s.dokumente as any[]).map((d) => ({ ...d, url: `/api/fiaon/global/mein-auftrag/${r}/dokument/${d.id}?t=${tk}` })),
-    vertragUrl: `/api/fiaon/global/auftrag/${r}/vertrag.pdf?t=${tk}`,
-    rechnungUrl: `/api/fiaon/global/auftrag/${r}/rechnung.pdf?t=${tk}`,
+    // E-571: Mandat ohne Rechnung — es gibt weder einen unterschriebenen Auftrag noch eine Rechnung zum Herunterladen.
+    vertragUrl: s.ohneRechnung ? null : `/api/fiaon/global/auftrag/${r}/vertrag.pdf?t=${tk}`,
+    rechnungUrl: s.ohneRechnung ? null : `/api/fiaon/global/auftrag/${r}/rechnung.pdf?t=${tk}`,
   };
 }
 
@@ -550,7 +560,8 @@ export async function globalBereichOfficeSicht(ref: string): Promise<Record<stri
     dokumente: (s.dokumente as any[]).map((d) => ({ ...d, url: `/api/fiaon/agent/global/auftraege/${r}/dokument/${d.id}` })),
     // Nur, was es gibt: Ohne unterschriebenen Vertrag bzw. ohne Bestellnummer zeigt die Office-Seite „nicht hinterlegt“.
     vertragUrl: l.akte.hat_vertrag ? `/api/fiaon/agent/global/auftraege/${r}/vertrag.pdf` : null,
-    rechnungUrl: l.b.payment_reference ? `/api/fiaon/agent/global/auftraege/${r}/rechnung.pdf` : null,
+    // E-571: beim Mandat ohne Rechnung nie ein Rechnungsweg (die Bestellzeile trägt nur den Pflicht-Verwendungszweck).
+    rechnungUrl: l.b.payment_reference && !s.ohneRechnung ? `/api/fiaon/agent/global/auftraege/${r}/rechnung.pdf` : null,
     kontakt: {
       anrede: String(ap.anrede || ""), vorname: String(ap.vorname || ""), nachname: String(ap.nachname || ""),
       funktion: String(ap.funktion || ""), email: String(l.akte.email || ap.email || ""), telefon: String(ap.telefon || ""),
@@ -559,7 +570,7 @@ export async function globalBereichOfficeSicht(ref: string): Promise<Record<stri
     ...(l.akte.ust_id ? { ustId: String(l.akte.ust_id) } : {}),
     zustaendig: z ? { id: Number(z.id), name: String(z.name) } : null,
     betragCents: Math.round(Number(l.b.amount_due || 0) * 100),
-    verwendungszweck: l.b.payment_reference ?? null, rechnungsnummer: l.b.invoice_number ?? null,
+    verwendungszweck: s.ohneRechnung ? null : l.b.payment_reference ?? null, rechnungsnummer: l.b.invoice_number ?? null,
     // E-443 (28.10.2026): „Bezahlt“ aus derselben Quelle wie das Portal (Bestellung payment_status = paid). Fehlt das Datum in der
     // Akte (Begleit-Akte über eine schon bezahlte Bestellung), gilt der Tag der Umsatz-Quelle: COALESCE(paid_at, completed_at).
     erstelltAm: iso(l.akte.created_at),
@@ -598,7 +609,7 @@ export async function globalBereichListe(wer: { agentId: number; alle: boolean }
   await ensureGlobalBereich();
   const rows = (await sqlPool`
     SELECT g.ref, g.paket_key, g.land, g.firma, g.firma_name, g.status, g.etappe, g.stichtag, g.naechster_schritt, g.naechster_schritt_bis,
-           g.zustaendig_agent_id, g.created_at, g.bezahlt_am, g.vertrag_sprache, g.jahresbetreuung, g.jahresbetreuung_preis_cents,
+           g.zustaendig_agent_id, g.created_at, g.bezahlt_am, g.vertrag_sprache, g.jahresbetreuung, g.jahresbetreuung_preis_cents, g.bestaetigungen,
            a.payment_status, a.cancelled_at, a.archived_at, a.amount_due, a.pack_name, z.name AS zustaendig_name
       FROM fiaon_global_auftraege g
       JOIN fiaon_applications a ON a.ref = g.ref
@@ -621,9 +632,11 @@ export async function globalBereichListe(wer: { agentId: number; alle: boolean }
     const kat = katalogPaket(r.paket_key);
     const status = bereichStatus(r, r);
     const frist = fristJe.get(String(r.ref));
+    const ohneRechnung = istPrivatmandat(r.bestaetigungen);
     return {
       ref: String(r.ref), firma: String(firma.name || r.firma_name || "—"), ort: String(firma.ort || ""), land: String(firma.land || r.land || ""),
-      paket: String(r.paket_key), paketName: kat?.label ?? String(r.pack_name || r.paket_key), status,
+      paket: String(r.paket_key), paketName: ohneRechnung ? PRIVATMANDAT_WORTE.de.paketName : kat?.label ?? String(r.pack_name || r.paket_key), status,
+      ...(ohneRechnung ? { ohneRechnung: true } : {}),
       etappe: status === "offen" ? 0 : Number(r.etappe || 0),
       ...(r.stichtag ? { stichtag: isoTag(r.stichtag) } : {}),
       ...(r.naechster_schritt ? { naechsterSchritt: { text: String(r.naechster_schritt), ...(r.naechster_schritt_bis ? { bis: isoTag(r.naechster_schritt_bis) } : {}) } } : {}),
@@ -1112,7 +1125,11 @@ export async function globalDokumentEntfernen(ref: string, idRoh: unknown, agent
  * eine Zeile im Verlauf. Mit `art` „namenswunsch" oder „taetigkeitsbeschreibung" wird der Text
  * stattdessen als Unterlage in den Dokumentenraum gelegt (Textdatei) — diese beiden müssen keine Datei sein.
  */
-export async function globalKundenNachricht(ref: string, ein: { text: unknown; art?: unknown }): Promise<Erg<{ meldung: string; dokument?: Record<string, unknown> }>> {
+/**
+ * E-571 (14.12.2026): `autor` = wer im Portal angemeldet ist (Name des persönlichen Zugangs). Bei zwei Personen an einem Mandat
+ * sieht das Chefbüro so, wer geschrieben hat. Mit dem Link (ohne Anmeldung) bleibt er leer — wie bisher.
+ */
+export async function globalKundenNachricht(ref: string, ein: { text: unknown; art?: unknown; autor?: string | null }): Promise<Erg<{ meldung: string; dokument?: Record<string, unknown> }>> {
   const l = await lageLesen(ref);
   if (!l) return nein(404, "Wir finden zu diesem Link keinen Auftrag.");
   const s = l.sprache;
@@ -1121,6 +1138,7 @@ export async function globalKundenNachricht(ref: string, ein: { text: unknown; a
   if (String(ein.text ?? "").length > 2000) return nein(400, t(s, "Ihre Nachricht ist länger als 2.000 Zeichen. Bitte kürzen Sie sie oder senden Sie zwei Nachrichten.", "Your message is longer than 2,000 characters. Please shorten it or send two messages."));
   if (l.status === "storniert") return nein(409, t(s, "Dieser Auftrag ist storniert. Bitte schreiben Sie uns an support@fiaon.com.", "This order has been cancelled. Please write to support@fiaon.com."));
   const firma = String(l.akte.firma_name || ref);
+  const autor = knapp(ein.autor, 160) || null;
 
   const artRoh = String(ein.art ?? "").trim().toLowerCase();
   if (artRoh) {
@@ -1144,8 +1162,8 @@ export async function globalKundenNachricht(ref: string, ein: { text: unknown; a
     const { auftragFuerKunden } = await import("../routes/fiaon-betreiber-todo");
     const erg = await auftragFuerKunden({
       personId: l.b.person_id != null ? Number(l.b.person_id) : null, ref,
-      titel: `FIAON Global: Nachricht von ${firma}`,
-      text: `Nachricht aus „Mein Auftrag“ (${globalTagAlsText(berlinToday(), "de")}):\n„${text}“\nBitte im Chefbüro unter „Anfragen“ antworten (oder per Telefon/Mail und dort eine Notiz): ${globalChefMandatPfad(ref)}`,
+      titel: `FIAON Global: Nachricht von ${autor && autor !== firma ? `${autor} (${firma})` : firma}`,
+      text: `Nachricht aus „Mein Auftrag“ (${globalTagAlsText(berlinToday(), "de")}${autor ? `, angemeldet: ${autor}` : ""}):\n„${text}“\nBitte im Chefbüro unter „Anfragen“ antworten (oder per Telefon/Mail und dort eine Notiz): ${globalChefMandatPfad(ref)}`,
       dringend: false, schluessel: `global:${ref}:nachricht:${berlinToday()}`, bereich: "konten", quelle: "global", autorName: "FIAON Global",
       // E-443 (28.10.2026): ins Chefbüro — Lesen oder Beantworten dort erledigt die Aufgabe.
       link: globalChefMandatPfad(ref),
@@ -1163,7 +1181,7 @@ export async function globalKundenNachricht(ref: string, ein: { text: unknown; a
   // E-338: dieselbe Nachricht als Zeile im Gesprächsfaden (Chefbüro › Global, neues Portal) — über die Verlaufs-id nie doppelt.
   try {
     const { globalNachrichtAusVerlauf } = await import("./fiaon-global-mandat");
-    await globalNachrichtAusVerlauf(ref, verlaufId, text);
+    await globalNachrichtAusVerlauf(ref, verlaufId, text, autor);
   } catch (e) { console.error(`[GLOBAL-BEREICH] ${ref}: Nachricht nicht in den Faden übernommen:`, e); }
   // „liegt bei Herr Stripling" → „bei Herrn Stripling" (Dativ). Frau bleibt Frau.
   if (empfaenger) empfaenger = empfaenger.replace(/^Herr\s/, "Herrn ");

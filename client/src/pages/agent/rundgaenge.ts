@@ -2021,6 +2021,15 @@ export const RUNDGANG_CHEF_GLOBAL: RundgangSchritt[] = [
       + "im Gründungsmonat; Florida bleibt bei Sunbiz — dort dauert die Eintragung derzeit oft rund zwei Wochen, ohne Express.",
     tipp: "„Als Anleitung öffnen“ gibt dir dieselbe Liste ohne Kundendaten in einem neuen Tab — zum Drucken oder für neue Kollegen, immer für den Staat dieses Kunden.",
   },
+  // E-571 (14.12.2026): Mandat ohne Rechnung (Privatmandat).
+  {
+    titel: "„ohne Rechnung“ — ein Mandat, das FIAON ohne Rechnung führt.",
+    text: "Manche Mandate laufen ohne Rechnung (angelegt mit dem Skript global-privatmandat-anlegen). Sie tragen die Marke „ohne Rechnung“; "
+      + "bei der Zahlung steht „entfällt“, im Arbeitsablauf ist der Schritt „Zahlung“ erledigt. Es gibt keine Rechnung, keinen Zahlungsweg "
+      + "und keine automatische Mail. Alles andere — Stationen, Dokumente, Nachrichten, Fristen, Zugänge — funktioniert wie bei jedem Mandat. "
+      + "Haben zwei Personen einen eigenen Zugang, stehen beide beim Kunden unter „Zugänge“, und an jeder Nachricht steht, wer geschrieben hat.",
+    tipp: "Im Portal liest der Kunde dort, wo sonst die Rechnungen stehen: „Für diesen Auftrag stellen wir Ihnen keine Rechnung.“",
+  },
 ];
 
 // ── /chef/global-kunden (E-455, 29.10.2026) — Chefbüro › Global-Kunden ─────────
@@ -2129,6 +2138,15 @@ export const RUNDGANG_CHEF_GLOBAL_KUNDEN: RundgangSchritt[] = [
       + "(Portal freischalten, Link per Mail, Stichtag, Test-Akte, KI-Gespräche). „Kundenansicht“ oben zeigt das Portal, wie der Kunde es sieht.",
     tipp: "„Alte Ansicht“ öffnet dieselbe Akte im Raum „Global-Mandate“. Die Zahl am Menüpunkt zählt Akten mit Neuem vom Kunden. "
       + "Diesen Rundgang startest du jederzeit wieder über „Rundgang“ oben unter der Überschrift.",
+  },
+  // E-571 (14.12.2026): Mandat ohne Rechnung (Privatmandat).
+  {
+    titel: "„ohne Rechnung“ — ein Mandat, das FIAON ohne Rechnung führt.",
+    text: "Manche Mandate laufen ohne Rechnung (angelegt mit dem Skript global-privatmandat-anlegen). Sie tragen die Marke „ohne Rechnung“; "
+      + "bei der Zahlung steht „entfällt“, im Arbeitsablauf ist der Schritt „Zahlung“ erledigt. Es gibt keine Rechnung, keinen Zahlungsweg "
+      + "und keine automatische Mail. Alles andere — Stationen, Dokumente, Nachrichten, Fristen, Zugänge — funktioniert wie bei jedem Mandat. "
+      + "Haben zwei Personen einen eigenen Zugang, stehen beide beim Kunden unter „Zugänge“, und an jeder Nachricht steht, wer geschrieben hat.",
+    tipp: "Im Portal liest der Kunde dort, wo sonst die Rechnungen stehen: „Für diesen Auftrag stellen wir Ihnen keine Rechnung.“",
   },
 ];
 

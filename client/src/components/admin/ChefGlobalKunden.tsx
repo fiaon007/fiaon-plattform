@@ -21,6 +21,8 @@ import { API, datum, seit, Geruest, Fehlermeldung, useDaten } from "./chef-teile
 import { alsNaechstes, listenLage, naechsteStation, zaehlendeStationen, type ListenGruppe } from "@shared/fiaon-global-als-naechstes";
 import { GLOBAL_FAHRPLAN_BEDARF, GLOBAL_SCHRITT_STATUS_TEXT, globalUsd, type GlobalSchrittStatus } from "@shared/fiaon-global-mandat";
 import { stationStatusName } from "@shared/fiaon-global-stationen";
+// E-571 (14.12.2026): Mandat ohne Rechnung — Kennzeichen und „Zahlung entfällt“.
+import { PRIVATMANDAT_TEAM } from "@shared/fiaon-global-privatmandat";
 import {
   NACHLADEN_MS, Abschnitt, Dokumente, Firmendaten, Fristen, Kapital, Mehr, Nachrichten, Verlauf, Zahlungen,
   heuteBerlin, senden, tagDe, type Tun,
@@ -44,6 +46,8 @@ interface MandatZeile {
   anfragenNeu: number; uploadsNeu: number; unterschriftenOffen: number; postUngelesen: number; test: boolean; portalNeu: boolean; angelegtAm: string;
   /** E-455: die nächste Station (Server, globalMandateListe). */
   naechsteStation?: { schluessel: string; titel: string; status: string } | null;
+  /** E-571: Mandat ohne Rechnung. */
+  ohneRechnung?: boolean;
 }
 interface AngebotZeile { id: number; angebotRef: string; status: string; art: string; kunde: string; firma: string | null; gueltigBis: string | null; angenommenAm: string | null }
 interface Liste { ok: true; mandate: MandatZeile[]; angebote: AngebotZeile[]; kennzahlen: Record<string, number> }
@@ -158,7 +162,7 @@ export default function ChefGlobalKunden() {
                         aria-current={gewaehlt === m.ref ? "true" : undefined} data-cgn="zeile">
                   <span className={`cgn-punkt ${lage.neu ? "neu" : lage.gruppe}`} aria-label={lage.neu ? "Neues vom Kunden" : lage.gruppe === "uns" ? "Braucht uns" : lage.gruppe === "kunde" ? "Wartet auf Kunde" : lage.gruppe === "amt" ? "Wartet auf Behörde" : "Ruhe"} />
                   <b>{anzeigeName(m)}</b>
-                  <small>{lage.stand}{m.test ? " · Test" : ""}</small>
+                  <small>{lage.stand}{m.ohneRechnung ? ` · ${PRIVATMANDAT_TEAM.marke}` : ""}{m.test ? " · Test" : ""}</small>
                   <em className={lage.gruppe === "kunde" || lage.gruppe === "amt" ? "kunde" : ""}>{lage.naechster}</em>
                 </button>
               ))}
@@ -308,6 +312,7 @@ function Akte({ gref, zurueck, onGeaendert }: { gref: string; zurueck: () => voi
             {person && person !== name && <span>{person}</span>}
             <button type="button" className="cgn-link" onClick={() => oeffne("firma", "cgn-zustaendig")}>Zuständig: {m.zustaendigkeit?.name ?? "niemand"}</button>
             {m.test && <span className="cgn-pille">Test</span>}
+            {m.ohneRechnung && <span className="cgn-pille" data-cgn="ohne-rechnung">{PRIVATMANDAT_TEAM.marke}</span>}
           </div>
         </div>
         <div className="cgn-akte-tun">
@@ -349,7 +354,7 @@ function Akte({ gref, zurueck, onGeaendert }: { gref: string; zurueck: () => voi
       </Abschnitt>
 
       <Abschnitt id="zahlungen" titel="Zahlungen & Leistungen" auf={auf.zahlungen} umschalten={() => umschalten("zahlungen")}
-                 kurz={m.zahlung?.status === "bezahlt" || m.bezahltAm ? `bezahlt ${m.bezahltAm ? datum(m.bezahltAm) : ""}` : "Zahlung offen"}>
+                 kurz={m.ohneRechnung ? `Zahlung ${PRIVATMANDAT_TEAM.zahlung}` : m.zahlung?.status === "bezahlt" || m.bezahltAm ? `bezahlt ${m.bezahltAm ? datum(m.bezahltAm) : ""}` : "Zahlung offen"}>
         <Zahlungen m={m} gref={gref} tun={tun} />
       </Abschnitt>
 

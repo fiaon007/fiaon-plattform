@@ -126,6 +126,8 @@ export async function rechnungAlsPdf(referenzRoh: string): Promise<RechnungPdf |
   let [a] = (await sqlPool`SELECT * FROM fiaon_applications WHERE payment_reference = ${referenz} LIMIT 1`) as any[];
   if (!a) [a] = (await sqlPool`SELECT * FROM fiaon_applications WHERE ref = ${referenz} AND merged_into IS NULL LIMIT 1`) as any[];
   if (!a) return null;
+  // E-571: Mandat ohne Rechnung — es gibt kein Rechnungs-PDF (und keine Nummer, siehe ensureInvoiceNumber).
+  if (String(a.payment_status ?? "") === "ohne_rechnung") return null;
   if (!a.invoice_number) {
     await ensureInvoiceNumber(sqlPool, a.ref);
     [a] = (await sqlPool`SELECT * FROM fiaon_applications WHERE ref = ${a.ref} LIMIT 1`) as any[];

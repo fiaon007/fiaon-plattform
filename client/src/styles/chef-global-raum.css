@@ -53,6 +53,8 @@ em.st-storniert { color: #fca5a5; border-color: rgba(248,113,113,.3); }
 em.st-test { color: #c4b5fd; border-color: rgba(167,139,250,.32); }
 em.st-portal { color: #d6eaff; border-color: rgba(127,182,255,.45); background: rgba(40,141,250,.18); }
 em.st-leise { color: var(--cgr-still); }
+/* E-571 (14.12.2026): Mandat ohne Rechnung — ruhiges Kennzeichen in Liste und Akte. */
+em.st-ohne-rechnung { color: #e2e8f0; border-color: rgba(226,232,240,.32); background: rgba(148,163,184,.12); }
 .cgr-neu { position: absolute; top: 10px; right: 10px; min-width: 20px; height: 20px; padding: 0 6px; border-radius: 999px; display: grid; place-items: center;
   background: var(--cgr-licht); color: #fff; font: 600 11px/1 'Inter', sans-serif; box-shadow: 0 0 0 3px rgba(40,141,250,.18); animation: cgr-puls 2.4s ease-in-out infinite; }
 .cgr-angebot { display: flex; flex-direction: column; gap: 3px; padding: 11px 12px; border-radius: 14px; border: 1px dashed rgba(148,163,184,.22); text-decoration: none; color: inherit; transition: border-color .2s, background .2s; }

@@ -59,7 +59,7 @@ export default function ChefGlobalArbeitsablauf({ m, tun, setReiter, stationOeff
   const bloecke = useMemo(() => ablaufBloecke(werte.bundesstaat), [werte.bundesstaat]);
   const haken = (m.arbeitsablaufHaken ?? {}) as Record<string, AblaufHaken>;
   const stand = useMemo(() => ablaufStand({
-    status: String(m.status), bezahltAm: m.bezahltAm ?? null, schritte: (m.schritte ?? []) as any[],
+    status: String(m.status), bezahltAm: m.bezahltAm ?? null, ohneRechnung: m.ohneRechnung === true, schritte: (m.schritte ?? []) as any[],
     plus: m.gesellschaftPlus ?? null,
     dokumentArten: ((m.dokumente ?? []) as any[]).filter((d) => !(d.abgelehnt && !d.abgelehnt.erledigt)).map((d) => String(d.art)),
     haken,

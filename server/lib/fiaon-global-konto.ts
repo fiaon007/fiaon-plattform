@@ -410,14 +410,18 @@ export async function kandidatenFuerEmail(emailRoh: string, lauf: Lauf = sqlPool
   const email = kontoEmail(emailRoh);
   if (!email) return { auftraege: [], angebote: [] };
   const [t] = (await lauf`SELECT to_regclass('public.fiaon_global_auftraege') AS akten`) as any[];
+  // E-571 (14.12.2026): auch Akten, mit denen ein Zugang dieser Adresse schon verknüpft ist — die zweite Person eines Mandats
+  // steht nicht in der Akte, nur in ihrem Zugang (sonst fände „Einladung erneut senden“ für sie keinen Auftrag).
   const auftraege = t?.akten ? ((await lauf`
     SELECT g.ref, g.paket_key, g.firma_name, g.status, a.pack_name
       FROM fiaon_global_auftraege g
       LEFT JOIN fiaon_applications a ON a.ref = g.ref
       LEFT JOIN fiaon_persons p ON p.id = a.person_id
      WHERE g.status <> 'storniert'
-       AND ${email} IN (LOWER(TRIM(COALESCE(g.email, ''))), LOWER(TRIM(COALESCE(g.ansprechpartner->>'email', ''))), LOWER(TRIM(COALESCE(a.email, ''))),
+       AND (${email} IN (LOWER(TRIM(COALESCE(g.email, ''))), LOWER(TRIM(COALESCE(g.ansprechpartner->>'email', ''))), LOWER(TRIM(COALESCE(a.email, ''))),
                         LOWER(TRIM(COALESCE(a.contact_email, ''))), LOWER(TRIM(COALESCE(p.primary_email, ''))))
+            OR EXISTS (SELECT 1 FROM fiaon_global_konto_refs r JOIN fiaon_global_konten k ON k.id = r.konto_id
+                        WHERE r.art = 'auftrag' AND r.ref = g.ref AND r.entfernt_am IS NULL AND k.email = ${email}))
      ORDER BY g.created_at`) as any[]) : [];
   const angebote = angeboteDa ? ((await lauf.unsafe(`
     SELECT a.angebot_ref, a.fassung, a.auftrag_ref, a.angenommen_am FROM fiaon_global_angebote a
@@ -905,6 +909,12 @@ export async function kontoZugaengeListe(): Promise<{ email: string; name: strin
   }
   for (const a of angebote) { const k = kundeAusAngebotJson(a.kunde); dazu(k.email, k.name, k.firma, String(a.angebot_ref)); }
   for (const z of konten) if (!je.has(String(z.email))) dazu(String(z.email), z.name ?? null, z.firma ?? null, "—");
+  // E-571 (14.12.2026): Jeder Zugang trägt die Akten, mit denen er verknüpft ist — so steht bei einem Mandat mit zwei Personen
+  // auch die zweite mit der Referenz in der Liste (vorher nur mit „—“, weil die Akte nur die Adresse des Ansprechpartners kennt).
+  const verknuepft = (await sqlPool`
+    SELECT k.email, r.ref FROM fiaon_global_konto_refs r JOIN fiaon_global_konten k ON k.id = r.konto_id
+     WHERE r.art = 'auftrag' AND r.entfernt_am IS NULL`.catch(() => [])) as any[];
+  for (const v of verknuepft) { const x = je.get(String(v.email)); if (x) x.refs.add(String(v.ref)); }
   const kontoJe = new Map(konten.map((z) => [String(z.email), kontoAus(z)!]));
   return Array.from(je.values()).map((x) => {
     const k = kontoJe.get(x.email);

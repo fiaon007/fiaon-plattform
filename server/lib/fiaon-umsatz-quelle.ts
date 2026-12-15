@@ -52,7 +52,8 @@ export const OHNE_TEILZAHLUNG = `NOT EXISTS (SELECT 1 FROM fiaon_teilzahlungen t
  * Erstattung (globalAuftragStornieren setzt t.erstattung_am) — auch nicht, wenn die Bestellung ersetzt wurde. Ein Storno OHNE
  * Erstattung behält das Geld (wie „bezahlt, ohne Erstattung“) und zählt weiter.
  */
-export const TEIL_ZAEHLT = `t.erstattung_am IS NULL AND COALESCE(a.payment_status, '') NOT IN ('refunded', 'superseded')`;
+// E-572: Eine Verrechnung (art = 'verrechnung', z. B. Empfehlungsprämie) ist kein Geld auf dem Konto — zählt nie.
+export const TEIL_ZAEHLT = `t.erstattung_am IS NULL AND COALESCE(t.art, 'bank') = 'bank' AND COALESCE(a.payment_status, '') NOT IN ('refunded', 'superseded')`;
 
 /**
  * Jede gebuchte Zahlung einer echten Person — Spalten: cents, am, art (rate | auskunft | global), ref, person_id,

@@ -39,8 +39,9 @@ export function ensureTeilzahlungen(): Promise<void> {
       // Steht die Tabelle schon, kein DDL — so läuft auch eine nur lesende Verbindung (Vorschau des Buchungs-Skripts).
       const [da] = (await sqlPool`
         SELECT to_regclass('public.fiaon_teilzahlungen') AS t,
-               EXISTS (SELECT 1 FROM information_schema.columns WHERE table_name = 'fiaon_teilzahlungen' AND column_name = 'erstattung_am') AS spalte`) as any[];
-      if (da?.t && da?.spalte) return;
+               EXISTS (SELECT 1 FROM information_schema.columns WHERE table_name = 'fiaon_teilzahlungen' AND column_name = 'erstattung_am') AS spalte,
+               EXISTS (SELECT 1 FROM information_schema.columns WHERE table_name = 'fiaon_teilzahlungen' AND column_name = 'art') AS art`) as any[];
+      if (da?.t && da?.spalte && da?.art) return;
       await sqlPool.begin(async (tx: any) => {
         await tx`SET LOCAL lock_timeout = '5s'`;
         await tx.unsafe(`
@@ -65,6 +66,15 @@ export function ensureTeilzahlungen(): Promise<void> {
         await tx.unsafe(`CREATE UNIQUE INDEX IF NOT EXISTS fiaon_teilzahlungen_ein_abschluss ON fiaon_teilzahlungen (ref) WHERE schliesst_ab`);
         // E-469 Nachtrag: Storno MIT Erstattung — ab da zählt die Teilzahlung nicht mehr als Umsatz (wie eine stornierte Global-Zahlung).
         await tx.unsafe(`ALTER TABLE fiaon_teilzahlungen ADD COLUMN IF NOT EXISTS erstattung_am TIMESTAMPTZ`);
+        // E-572: Verrechnung — ein Teil der Rechnung ist mit einer zugesagten Gutschrift (z. B. Empfehlungsprämie) beglichen.
+        // Kein Bankeingang (bank_txn_id NULL), zählt nie als Umsatz (TEIL_ZAEHLT), schließt die Rechnung aber ab.
+        await tx.unsafe(`ALTER TABLE fiaon_teilzahlungen ADD COLUMN IF NOT EXISTS art VARCHAR NOT NULL DEFAULT 'bank'`);
+        await tx.unsafe(`ALTER TABLE fiaon_teilzahlungen ALTER COLUMN bank_txn_id DROP NOT NULL`);
+        await tx.unsafe(`DO $$ BEGIN
+          IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'fiaon_teilzahlungen_art_chk') THEN
+            ALTER TABLE fiaon_teilzahlungen ADD CONSTRAINT fiaon_teilzahlungen_art_chk
+              CHECK ((art = 'bank' AND bank_txn_id IS NOT NULL) OR (art = 'verrechnung' AND bank_txn_id IS NULL));
+          END IF; END $$`);
       });
     })().catch((e) => { bereit = null; throw e; });
   }
@@ -99,7 +109,7 @@ const isoTag = (v: unknown): string | null => {
 };
 
 // ── Lesen: der Stand je Rechnung ─────────────────────────────────────────────
-export interface TeilzahlungEintrag { am: string; cents: number; txnId: string; abschluss: boolean }
+export interface TeilzahlungEintrag { am: string; cents: number; txnId: string; abschluss: boolean; /** E-572: "bank" = echter Eingang, "verrechnung" = mit einer Gutschrift beglichen */ art: "bank" | "verrechnung"; notiz: string | null }
 export interface TeilzahlungStand {
   ref: string;
   /** Summe aller gebuchten Teilzahlungen (Cent). */
@@ -117,15 +127,17 @@ export async function teilzahlungenLesen(refs: string[]): Promise<Map<string, Te
   // Nur lesende Verbindung vor dem ersten Deploy: Ohne Tabelle gibt es keine Teilzahlung — leer statt Fehler.
   if (!(await teilzahlungenBereit())) return aus;
   const zeilen = (await sqlPool`
-    SELECT ref, betrag_cents, eingang_am::text AS am, txn_id, schliesst_ab
+    SELECT ref, betrag_cents, eingang_am::text AS am, txn_id, schliesst_ab, art, notiz
       FROM fiaon_teilzahlungen WHERE ref = ANY(${liste}) ORDER BY ref, eingang_am, id`) as any[];
   for (const z of zeilen) {
     const ref = String(z.ref);
     const s = aus.get(ref) ?? { ref, bezahltCents: 0, zahlungen: [], letzteAm: null };
-    const e: TeilzahlungEintrag = { am: String(z.am), cents: Number(z.betrag_cents), txnId: String(z.txn_id), abschluss: !!z.schliesst_ab };
+    const art = String(z.art ?? "bank") === "verrechnung" ? "verrechnung" : "bank";
+    const e: TeilzahlungEintrag = { am: String(z.am), cents: Number(z.betrag_cents), txnId: String(z.txn_id), abschluss: !!z.schliesst_ab, art, notiz: z.notiz != null ? String(z.notiz) : null };
     s.zahlungen.push(e);
     s.bezahltCents += e.cents;
-    s.letzteAm = e.am;
+    // E-572: Das Zahldatum ist der Tag des letzten ECHTEN Eingangs — eine Verrechnung ist kein Zahltag.
+    if (art === "bank" || !s.letzteAm) s.letzteAm = e.am;
     aus.set(ref, s);
   }
   return aus;
@@ -387,6 +399,81 @@ export async function teilzahlungBuchen(
     ? (bezahlt?.ok ? `Gebucht — Rechnung voll bezahlt per ${tagText(zeile.datum)}, Auftrag startet über den normalen Weg.` : `Gebucht — Rechnung voll bezahlt, aber der Bezahlt-Weg meldete: ${bezahlt?.fehler ?? "unbekannt"}. Bitte „Abschluss nachholen“ (Skript --nachholen).`)
     : `Gebucht — ${eur(plan.nachherCents)} von ${eur(plan.sollCents)} bezahlt, ${eur(plan.offenCents)} offen${plan.faelligAm ? ` bis ${tagText(plan.faelligAm)}` : ""}.` };
   return { status: 200, ok: true, zeile: nachZeile, abschluss, bezahlt, aufgabenErledigt };
+}
+
+/**
+ * E-572 (15.12.2026): VERRECHNUNG auf eine teilbezahlte Global-Rechnung.
+ * Justin: Ein Kunde überweist weniger, weil wir ihm eine Gutschrift zugesagt haben (Empfehlungsprämie, E-549) — die
+ * Rechnung soll danach voll bezahlt dastehen, ohne dass der verrechnete Teil als Geld auf dem Konto zählt.
+ * Regeln: nur Global-Rechnungen mit mindestens einem ECHTEN Bankeingang (fiaon_teilzahlungen art='bank'), nur offene
+ * Rechnungen, nie über den Rechnungsbetrag, Datum nicht in der Zukunft, Grund Pflicht (steht in der Akte). Die Zeile hat
+ * keinen Bankeingang (bank_txn_id NULL, txn_id „verrechnung:<ref>:<n>“). Umsatz: zählt NIE (TEIL_ZAEHLT). Erreicht die
+ * Summe den Rechnungsbetrag, läuft der normale Bezahlt-Weg genau einmal — mit dem Tag des letzten echten Eingangs.
+ * Ohne `schreiben` nur Vorschau.
+ */
+export async function verrechnungBuchen(opts: {
+  ref: string; cents: number; am: string; grund: string; wer: string; schreiben?: boolean;
+}): Promise<{ ok: boolean; status: number; error?: string; vorschau?: { ref: string; rechnung: string | null; sollCents: number; bisherCents: number; bankCents: number; nachherCents: number; schliesstAb: boolean; am: string }; abschluss?: boolean; bezahlt?: { ok: boolean; fehler?: string } | null }> {
+  const ref = String(opts.ref || "").trim();
+  const cents = Math.round(Number(opts.cents));
+  const am = String(opts.am || "");
+  const grund = String(opts.grund || "").replace(/\s+/g, " ").trim().slice(0, 300);
+  const wer = String(opts.wer || "").trim().slice(0, 80);
+  if (!ref) return { ok: false, status: 400, error: "Bestellung (ref) fehlt." };
+  if (!Number.isInteger(cents) || cents <= 0) return { ok: false, status: 400, error: "Betrag muss größer als 0 sein." };
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(am) || am > berlinToday()) return { ok: false, status: 400, error: "Datum ungültig oder in der Zukunft." };
+  if (grund.length < 10) return { ok: false, status: 400, error: "Bitte den Grund der Verrechnung nennen (mindestens 10 Zeichen)." };
+  if (!wer) return { ok: false, status: 400, error: "Wer bucht? (Name fehlt)" };
+  await ensureTeilzahlungen();
+  const [a] = (await sqlPool`
+    SELECT ref, payment_reference, invoice_number, payment_status, pack_key, ROUND(COALESCE(amount_due, 0) * 100)::int AS soll
+      FROM fiaon_applications WHERE ref = ${ref} AND merged_into IS NULL`) as any[];
+  if (!a) return { ok: false, status: 404, error: "Bestellung nicht gefunden." };
+  if (!istTeilzahlbar(a.pack_key)) return { ok: false, status: 409, error: "Verrechnung gibt es nur auf FIAON-Global-Rechnungen." };
+  if (!OFFEN.includes(String(a.payment_status))) return { ok: false, status: 409, error: `Die Rechnung steht auf „${a.payment_status}“ — nichts zu verrechnen.` };
+  const [st] = (await sqlPool`
+    SELECT COALESCE(SUM(betrag_cents), 0)::int AS summe, COALESCE(SUM(betrag_cents) FILTER (WHERE art = 'bank'), 0)::int AS bank
+      FROM fiaon_teilzahlungen WHERE ref = ${ref}`) as any[];
+  const bisher = Number(st?.summe || 0); const bank = Number(st?.bank || 0); const soll = Number(a.soll);
+  if (bank <= 0) return { ok: false, status: 409, error: "Verrechnung nur zusätzlich zu einem echten Bankeingang — erst die Zahlung als Teilzahlung buchen." };
+  const nachher = bisher + cents;
+  if (nachher > soll) return { ok: false, status: 409, error: `Zu viel: ${eur(bisher)} sind schon gebucht, offen sind nur ${eur(soll - bisher)}.` };
+  const vorschau = { ref, rechnung: a.invoice_number ?? null, sollCents: soll, bisherCents: bisher, bankCents: bank, nachherCents: nachher, schliesstAb: nachher === soll, am };
+  if (!opts.schreiben) return { ok: true, status: 200, vorschau };
+  if (inArbeit.has(ref)) return { ok: false, status: 409, error: "Diese Rechnung wird gerade schon gebucht." };
+  inArbeit.add(ref);
+  let fertig = false;
+  try {
+    await sqlPool.begin(async (tx: any) => {
+      await tx`SET LOCAL lock_timeout = '5s'`;
+      const [b] = (await tx`SELECT payment_status, ROUND(COALESCE(amount_due, 0) * 100)::int AS soll FROM fiaon_applications WHERE ref = ${ref} AND merged_into IS NULL FOR UPDATE`) as any[];
+      if (!b || !OFFEN.includes(String(b.payment_status)) || Number(b.soll) !== soll) throw new Error("STAND_GEAENDERT");
+      const [s2] = (await tx`SELECT COALESCE(SUM(betrag_cents), 0)::int AS summe, COUNT(*) FILTER (WHERE art = 'verrechnung')::int AS n FROM fiaon_teilzahlungen WHERE ref = ${ref}`) as any[];
+      if (Number(s2?.summe || 0) !== bisher) throw new Error("STAND_GEAENDERT");
+      fertig = nachher === soll;
+      const txnId = `verrechnung:${ref}:${Number(s2?.n || 0) + 1}`;
+      await tx`
+        INSERT INTO fiaon_teilzahlungen (ref, payment_reference, rechnungsnummer, bank_txn_id, txn_id, betrag_cents, eingang_am,
+                                         soll_cents, summe_nachher_cents, schliesst_ab, gebucht_von, notiz, art)
+        VALUES (${ref}, ${a.payment_reference}, ${a.invoice_number}, NULL, ${txnId}, ${cents}, ${am}::date,
+                ${soll}, ${nachher}, ${fertig}, ${wer}, ${`Verrechnung: ${grund}`}, 'verrechnung')`;
+      await tx`
+        INSERT INTO fiaon_contact_log (ref, agent_id, agent_name, type, note)
+        VALUES (${ref}, NULL, 'System', 'system',
+                ${`Verrechnung ${eur(cents)} auf Rechnung ${a.invoice_number ?? a.payment_reference} gebucht (${wer}): ${grund} — jetzt ${eur(nachher)} von ${eur(soll)} beglichen, davon ${eur(bank)} per Bank${fertig ? " — Rechnung abgeschlossen" : ""}. Zählt nicht als Umsatz.`})`;
+    });
+  } catch (err: any) {
+    const m = String(err?.message || err);
+    if (m === "STAND_GEAENDERT") return { ok: false, status: 409, error: "Der Stand hat sich geändert — bitte neu prüfen." };
+    if (/check constraint/i.test(m)) return { ok: false, status: 409, error: "Die Datenbank verweigert es (Summe über dem Rechnungsbetrag oder Art ungültig)." };
+    if (/duplicate key|unique/i.test(m)) return { ok: false, status: 409, error: "Die Datenbank verweigert es: Die Rechnung ist schon abgeschlossen." };
+    throw err;
+  } finally {
+    inArbeit.delete(ref);
+  }
+  console.log(`[TEILZAHLUNG] ${ref}: Verrechnung ${eur(cents)} gebucht, jetzt ${eur(nachher)} von ${eur(soll)}${fertig ? " — Rechnung abgeschlossen" : ""} (${wer})`);
+  const bezahlt = fertig ? await teilzahlungAbschliessen(ref, `verrechnung:${ref}`) : null;
+  return { ok: true, status: 200, vorschau, abschluss: fertig, bezahlt };
 }
 
 /**

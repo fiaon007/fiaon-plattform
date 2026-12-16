@@ -1594,7 +1594,10 @@ export function kapitalCSeite(d: KapitalCDaten, token?: string): KapitalCSeite {
       // Runde 2 (Kundensicht): Bürgschaft offen (verbunden, 36 Monate, Rückgriff aus Ziffer 5 Abs. 5, Registerstand mit Folge), die Frage
       // nach anderen Bedingungen der Bank an Platz 2, Raten mit Dauerauftrag und Quartalsmeldung, vorzeitige Rückzahlung.
       liste: [
-        { frage: par.tonZusage ? "Wie bin ich abgesichert?" : "Was, wenn die Auszahlung nicht kommt?", antwort: [G.frage, KAPITAL_C_VERWENDUNG.rat] },
+        { frage: par.tonZusage ? "Wie bin ich abgesichert?" : "Was, wenn die Auszahlung nicht kommt?", antwort: [
+          // E-575: Unter der Frage „Wie bin ich abgesichert?“ trägt die Antwort ihren Anlass selbst (statt „Dann …“).
+          par.tonZusage ? G.frage.replace(/^Dann erstatten wir/, `Mit Ihrer ${KAPITAL_C_GARANTIE_NAME}: Kommt die Auszahlung nicht binnen ${zahlwort(par.garantieWochen)} Wochen, erstatten wir`) : G.frage,
+          KAPITAL_C_VERWENDUNG.rat] },
         { frage: "Und wenn die Bank andere Bedingungen anbietet?", antwort: [
           "Dann entscheiden Sie. Bevor Ihre Gesellschaft etwas unterschreibt, sehen Sie das Angebot der Bank schwarz auf weiß. Ein Angebot mit schlechteren Bedingungen, weiteren Sicherheiten oder Kosten für Sie muss Ihre Gesellschaft nicht annehmen — Ihre Geld-zurück-Garantie läuft dann weiter.",
           "Nur ein Angebot genau zu den Bedingungen aus Ziffer 4, ohne weitere Sicherheiten oder Kosten für Sie, lässt die Frist ruhen, solange es offensteht; lehnt Ihre Gesellschaft ein solches Angebot ab, entfällt die Geld-zurück-Garantie (Ziffer 4).",

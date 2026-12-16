@@ -58,3 +58,20 @@ button.bo-punkte:focus-visible{outline:2px solid rgba(147,197,253,.7);outline-of
 .bo-namen{list-style:none;margin:2px 0 0;padding:0;display:grid;gap:3px}
 .bo-namen li{display:flex;gap:7px;align-items:center;font:400 12px/1.4 'Inter',sans-serif;color:#cbd5e1}
 .bo-namen .bo-punkt{width:9px;height:9px;flex:none}
+
+/* ── E-579 (17.12.2026): Reiter der Seite „Offene Angebote“ und die Marke „eingereicht“ — neutral, ohne Blau (E-567).
+   Gewählt = helle Fläche mit dunkler Schrift; „Zur Prüfung eingereicht“ trägt einen Bernstein-Punkt, solange etwas wartet. ── */
+.bo-reiter{display:flex;flex-wrap:wrap;gap:6px;flex:1 1 100%}
+.bo-reiter button{display:inline-flex;align-items:center;gap:7px;min-height:36px;padding:0 13px;border-radius:999px;border:1px solid rgba(255,255,255,.12);
+  background:rgba(255,255,255,.04);color:#d4d4d8;font:500 12.5px/1 'Inter',sans-serif;cursor:pointer;white-space:nowrap;transition:background .2s,color .2s}
+.bo-reiter button:hover{background:rgba(255,255,255,.09);color:#fff}
+.bo-reiter button em{font-style:normal;font-weight:400;color:#a1a1aa;font-variant-numeric:tabular-nums}
+.bo-reiter button[aria-selected="true"]{background:#f5f5f7;border-color:#f5f5f7;color:#1d1d1f}
+.bo-reiter button[aria-selected="true"] em{color:#6e6e73}
+.bo-reiter button.achtung::before{content:"";width:7px;height:7px;border-radius:999px;background:#fbbf24;box-shadow:0 0 0 3px rgba(251,191,36,.18)}
+.bo-reiter button:focus-visible{outline:2px solid rgba(255,255,255,.7);outline-offset:2px}
+.bo-zeile.eingereicht{border-color:rgba(251,191,36,.35);background:rgba(251,191,36,.05)}
+.bo-eingereicht{display:inline-flex;align-items:center;gap:7px;font:500 12px/1.4 'Inter',sans-serif;color:#fde68a}
+.bo-eingereicht i{width:7px;height:7px;flex:none;border-radius:999px;background:#fbbf24}
+@media (max-width: 620px){ .bo-reiter button{min-height:44px} }
+@media (prefers-reduced-motion: reduce){ .bo-reiter button{transition:none} }

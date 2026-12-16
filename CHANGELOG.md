@@ -5,6 +5,24 @@ Jede Änderung am System bekommt hier einen Eintrag im selben Commit:
 
 ---
 
+## 17.12.2026 — E-579: Angebotsliste mit Suche und Reitern, Kopf der Kundenakte
+
+- **Warum:** Team-Treffen 14.12. und 16.12.: Die Angebotsliste war sehr unübersichtlich, eine Namenssuche fehlte bzw. fand
+  „Nachname Vorname“, „Muller“ (für „Müller“) oder „0151 …“ (für „+49 151 …“) nicht, offen und abgeschlossen waren nicht getrennt.
+  In der Kundenakte (Cockpit-Karte) waren Angebot, Rückruf und das letzte Gespräch schwer zu finden.
+- **Was jetzt gilt:**
+  - Chefbüro › Global-Aufträge › Individualangebote: Suchfeld (Name, Vorname, Firma, E-Mail, Telefon, Angebots-Nr.), Reiter mit
+    Zählern (Offen + eingereicht — Standard, Zur Prüfung eingereicht, Offen, Angenommen, Abgelaufen / zurückgezogen, Alle), oben der
+    Kasten „Wartet auf deine Prüfung“ mit Frist (sieben Tage), eine Übersicht (eine Zeile je Angebot, Klick springt zum Block),
+    Reihenfolge eingereicht → offen (läuft zuerst ab) → angenommen → beendet.
+  - Office › Global › Offene Angebote: dieselbe Suche, Reiter offen / eingereicht / abgelaufen; unterschriebene Angebote stehen jetzt
+    auch in der Liste (oben, „Justin entscheidet bis …“, ohne Ergebnis-Knopf).
+  - Office › Firmen › Karte: oben „Angebot · Nächster Rückruf · Letztes Gespräch“ aus den vorhandenen Daten (Angebote, Anrufe der Karte,
+    Ergebnisse am Angebot, gebuchte Termine). Link zum Angebot nur für Leitung und zuständige Person.
+  - Office › Global (Akten-Liste) und Chefbüro › Global-Kunden: die Suche findet den Namen des Kunden, tolerant wie oben.
+- **Wo:** `shared/fiaon-angebotsliste.ts` (Regeln), `server/lib/fiaon-akte-kopf.ts`, `client/src/components/agent/AkteKopf.tsx`;
+  Prüfstand `scripts/pruef-angebotsliste-e579.ts`.
+
 ## 14.12.2026 — E-571: Global-Mandat ohne Rechnung („Privatmandat“)
 
 - **Warum:** FIAON führt einzelne Global-Mandate ohne Rechnung. Bisher legte jeder Weg eine Bestellung mit Rechnungsnummer,

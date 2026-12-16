@@ -298,3 +298,6 @@ button.r-global-kachel[aria-pressed="true"] .r-global-kachel-fuss{transform:none
   .r-global-haken path{stroke-dashoffset:0}
   body:has(.r-global) .ru-fokus{animation:none}
 }
+
+/* E-579 (17.12.2026): der Name des Kunden neben der Firma in der Liste — leiser als die Firma. */
+.r-global-kunde{font-weight:400;color:var(--on-leise)}

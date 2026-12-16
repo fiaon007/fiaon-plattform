@@ -32,6 +32,17 @@
 // E-273 (02.10.2026): Nach der Annahme bucht das System das Startgespräch selbst (beim nächsten freien Termin, in
 // Justins Kalender — server/lib/fiaon-global-angebot-startgespraech.ts). Die Zeile „Startgespräch" zeigt den Termin
 // oder rot „nicht gebucht — von Hand buchen" mit dem Grund; „Nachholen" versucht es noch einmal.
+//
+// E-579 (17.12.2026, Team-Treffen 14./16.12.: „Liste sehr unübersichtlich, keine Namenssuche, offen/abgeschlossen nicht getrennt“),
+// vorher → nachher: Vorher standen ALLE Angebote (bis 200) als große Blöcke untereinander, neueste zuerst, ohne Suche. Nachher oben:
+//   · „Wartet auf deine Prüfung“ — jeder eingereichte Auftrag (unterschrieben, E-540, oder zur Prüfung eingereicht, E-550) mit
+//     „bis wann“ (sieben Tage) und Sprung zum Block; auffällig, auch wenn ein anderer Reiter gewählt ist.
+//   · Suche über Name, Vorname, Firma, E-Mail, Telefon und Nummer (shared/fiaon-angebotsliste.ts: Reihenfolge, Groß/klein, Umlaute,
+//     Bindestriche egal; Nummern nur nach Ziffern).
+//   · Reiter mit Zählern: Offen + eingereicht (Standard) · Zur Prüfung eingereicht · Offen · Angenommen · Abgelaufen/zurückgezogen · Alle.
+//   · Die Übersicht: eine Zeile je Angebot im Reiter (Name, Art, Stand, gültig bis) — ein Klick springt zum Block.
+//   · Reihenfolge: eingereicht (kürzeste Frist zuerst), offen (läuft zuerst ab), angenommen (jüngstes), beendet (zuletzt beendet).
+//   ?angebot=<Nummer> (Global-Lage, Kundenraum) öffnet „Alle“, damit der Sprung jedes Angebot findet. Geschäftspartner: Standard „Alle“.
 // ═══════════════════════════════════════════════════════════════════════════
 import { Fragment, useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { eur, datum, datumZeit, Geruest, Fehlermeldung, useDaten, API } from "./chef-teile";
@@ -39,6 +50,11 @@ import { GeburtsdatumFeld } from "@/components/GeburtsdatumFeld";
 // E-IT-G (08.10.2026): das Geburtsdatum im Angebot als drei Felder; der Text ist ISO (auch aus dem Antrag) oder halb getippt — der Server liest beides.
 import { geburtTeileAusText, geburtTextAusTeile } from "@shared/fiaon-geburtsdatum";
 import { KOOP_EMPFEHLUNG_TEXTE } from "@shared/fiaon-koop-empfehlung";
+import {
+  sucheLesen, suchePasst, angebotSuchFelder, angebotGruppe, angeboteOrdnen, sichtPasst, sichtenZaehlen, ANGEBOT_SICHTEN, tagWort, tageBis,
+  type AngebotGruppe, type AngebotSicht,
+} from "@shared/fiaon-angebotsliste";
+import { ANGEBOT_ART_TEXT } from "@shared/fiaon-global-backoffice";
 
 /** „800.000 $" — Kreditrahmen der Garantie (E-271). */
 const usd = (n: number) => `${Math.round(n).toLocaleString("de-DE")} $`;
@@ -1071,8 +1087,47 @@ function RolleHinweis({ rollen }: { rollen?: AndereRolle[] }) {
   return <p className="cm-klartext cg-rolle">{rollen.map(text).join(" · ")}</p>;
 }
 
+// ── E-579: Suche, Reiter, Übersicht ────────────────────────────────────────────
+/** Der Berliner Kalendertag (JJJJ-MM-TT) — über formatToParts (Hausregel, Zeit-Falle 01.09.2026). */
+function berlinHeute(): string {
+  const t: Record<string, string> = {};
+  for (const p of new Intl.DateTimeFormat("de-DE", { timeZone: "Europe/Berlin", year: "numeric", month: "2-digit", day: "2-digit" }).formatToParts(new Date())) t[p.type] = p.value;
+  return `${t.year}-${t.month}-${t.day}`;
+}
+type ListenEintrag = { a: Angebot; id: number; gruppe: AngebotGruppe; frist: string | null; gueltigBis: string | null; angenommenAm: string | null; felder: string[] };
+/** Gruppe, Frist (bis wann Justin entscheidet) und Suchfelder je Angebot — alles aus dem, was der Server schon schickt. */
+function listenEintrag(a: Angebot): ListenEintrag {
+  const x = a as unknown as { anfrage?: { stand?: string; faelligAm?: string | null }; pruefung?: { bindungBis?: string | null } };
+  const gruppe = angebotGruppe({ status: a.status, anfrageStand: x.anfrage?.stand });
+  const frist = gruppe !== "eingereicht" ? null : a.status === "eingereicht" ? (x.pruefung?.bindungBis ?? null) : (x.anfrage?.faelligAm ?? null);
+  return { a, id: a.id, gruppe, frist, gueltigBis: a.gueltigBis ?? null, angenommenAm: a.angenommenAm ?? null, felder: angebotSuchFelder({ kundeName: a.kundeName, ref: a.ref, kunde: a.kunde }) };
+}
+/** Die Art in Worten (Firmen-, Kapital-, Begleit-, Kooperations- oder Individualangebot) — aus dem Feld „art“ der Liste. */
+const artVon = (a: Angebot): string => (ANGEBOT_ART_TEXT as Record<string, string>)[String((a as unknown as { art?: string }).art ?? "individuell")] ?? "Angebot";
+/** „Eingereicht — bis morgen“, „Offen — gültig bis Fr., 18.12.“ … für die Übersicht. */
+function standKurz(e: ListenEintrag, heute: string): { text: string; ton: "warn" | "rot" | "gut" | "still" } {
+  if (e.gruppe === "eingereicht") {
+    const n = e.frist ? tageBis(heute, e.frist) : null;
+    return { text: `Eingereicht — entscheiden${e.frist ? ` bis ${tagWort(e.frist, heute)}` : ""}`, ton: n != null && n <= 1 ? "rot" : "warn" };
+  }
+  if (e.gruppe === "offen") return { text: `Offen — gültig bis ${e.gueltigBis ? tagWort(e.gueltigBis, heute) : "—"}`, ton: "still" };
+  if (e.gruppe === "angenommen") return { text: `Angenommen${e.angenommenAm ? ` ${datum(e.angenommenAm)}` : ""}`, ton: "gut" };
+  return { text: STATUS_TEXT[e.a.status] ?? "Beendet", ton: "still" };
+}
+function Lupe() {
+  return <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true"><circle cx="11" cy="11" r="6.5" /><path d="M20 20l-4.2-4.2" /></svg>;
+}
+
 export default function ChefGlobalAngebote({ nur = "kunden" }: { nur?: "kunden" | "partner" } = {}) {
   const { daten, fehler, neu } = useDaten<Antwort>("/admin/global/angebote");
+  // E-579: Suche und Reiter. Kommt der Aufruf mit ?angebot=<Nummer>, steht „Alle“ — sonst fände der Sprung ein beendetes Angebot nicht.
+  const [suche, setSuche] = useState("");
+  const [sicht, setSicht] = useState<AngebotSicht>(() => {
+    try { if (new URLSearchParams(window.location.search).get("angebot")) return "alle"; } catch { /* Standard */ }
+    return nur === "partner" ? "alle" : "aktuell";
+  });
+  const [sprung, setSprung] = useState<string | null>(null);
+  const heute = berlinHeute();
   const [meldung, setMeldung] = useState<{ gut: boolean; text: string } | null>(null);
   const [busy, setBusy] = useState<string | null>(null);
   const [offen, setOffen] = useState<{ id: number; art: "buergin" | "meilenstein" | "garantie" | "hemmung" | "erstattung" | "ueberwiesen" | "zurueck" } | null>(null);
@@ -1094,6 +1149,16 @@ export default function ChefGlobalAngebote({ nur = "kunden" }: { nur?: "kunden" 
     const t = window.setTimeout(() => el.classList.remove("cg-angebot-ziel"), 2600);
     return () => window.clearTimeout(t);
   }, [daten]);
+  // E-579: Sprung aus der Übersicht oder aus „Wartet auf deine Prüfung“ — erst nach dem Umschalten des Reiters (nächster Zeichenlauf).
+  useEffect(() => {
+    if (!sprung) return;
+    const el = document.querySelector<HTMLElement>(`[data-angebot="${sprung}"]`);
+    setSprung(null);
+    if (!el) return;
+    el.scrollIntoView({ block: "start", behavior: window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+    el.classList.add("cg-angebot-ziel");
+    window.setTimeout(() => el.classList.remove("cg-angebot-ziel"), 2600);
+  }, [sprung, sicht]);
 
   const aktion = async (schluessel: string, pfad: string, body: unknown, methode = "POST") => {
     setBusy(schluessel); setMeldung(null);
@@ -1112,6 +1177,19 @@ export default function ChefGlobalAngebote({ nur = "kunden" }: { nur?: "kunden" 
   const V = daten.vorgaben;
   // E-423: Kunde und Geschäftspartner getrennt — Kooperationsverträge stehen im Reiter „Geschäftspartner“.
   const liste = daten.angebote.filter((a) => ((a as unknown as { art?: string }).art === "koop") === (nur === "partner"));
+  // E-579: erst die Suche, dann der Reiter; die Zähler zählen MIT der Suche. „Wartet auf deine Prüfung“ zählt ohne Suche (nie übersehen).
+  const eintraege = liste.map(listenEintrag);
+  const q = sucheLesen(suche);
+  const treffer = q ? eintraege.filter((e) => suchePasst(e.felder, q)) : eintraege;
+  const zahl = sichtenZaehlen(treffer.map((e) => e.gruppe));
+  const sichtbar = angeboteOrdnen(treffer.filter((e) => sichtPasst(sicht, e.gruppe)));
+  const zurPruefung = angeboteOrdnen(eintraege.filter((e) => e.gruppe === "eingereicht"));
+  const springen = (e: ListenEintrag) => {
+    if (!sichtPasst(sicht, e.gruppe)) setSicht(e.gruppe);
+    if (q && !suchePasst(e.felder, q)) setSuche("");
+    setSprung(e.a.ref);
+  };
+  const andere = ANGEBOT_SICHTEN.filter((x) => x.key !== sicht && x.key !== "alle" && x.key !== "aktuell" && zahl[x.key] > 0);
 
   const vorbelegen = async () => {
     const id = Number(neuForm.personId);
@@ -1190,7 +1268,66 @@ export default function ChefGlobalAngebote({ nur = "kunden" }: { nur?: "kunden" 
       </section>
 
       {nur === "kunden" && liste.length === 0 && <p className="cg-leer">Noch kein Individualangebot.</p>}
-      {liste.map((a) => <Fragment key={`rolle-${a.id}`}><RolleHinweis rollen={(a as unknown as { andereRolle?: AndereRolle[] }).andereRolle} />{((a) => {
+      {liste.length > 0 && (
+        <section className="cz-block cg-al" aria-label="Angebote suchen und ordnen" data-fiaon="angebote-liste">
+          {zurPruefung.length > 0 && (
+            <div className="cg-al-pruefen" role="status" data-al="pruefen">
+              <p><b>{zurPruefung.length === 1 ? "1 Auftrag wartet auf deine Prüfung" : `${zurPruefung.length} Aufträge warten auf deine Prüfung`}</b> — annehmen oder ablehnen, binnen sieben Tagen.</p>
+              <ul>
+                {zurPruefung.map((e) => {
+                  const n = e.frist ? tageBis(heute, e.frist) : null;
+                  return (
+                    <li key={e.id}>
+                      <button type="button" className="cg-al-bg-name" onClick={() => springen(e)}>{e.a.kundeName}</button>
+                      <span className="cg-ref">{e.a.ref}</span>
+                      <span className={n != null && n <= 1 ? "cg-al-frist rot" : "cg-al-frist"}>{e.frist ? `bis ${tagWort(e.frist, heute)}${n != null && n > 1 ? ` · noch ${n} Tage` : n != null && n < 0 ? " · vorbei" : ""}` : "Frist nicht lesbar"}</span>
+                    </li>
+                  );
+                })}
+              </ul>
+            </div>
+          )}
+          <div className="cg-al-suche">
+            <Lupe />
+            <input type="search" value={suche} onChange={(e) => setSuche(e.target.value)} onKeyDown={(e) => { if (e.key === "Escape" && suche) { e.preventDefault(); setSuche(""); } }}
+                   placeholder="Name, Firma, E-Mail, Telefon oder Angebots-Nr." aria-label="Angebote suchen" />
+          </div>
+          <div className="cg-al-reiter" role="tablist" aria-label="Angebote nach Stand">
+            {ANGEBOT_SICHTEN.map((x) => (
+              <button key={x.key} type="button" role="tab" aria-selected={sicht === x.key} data-sicht={x.key}
+                      className={`cg-al-bg-reiter${sicht === x.key ? " an" : ""}${x.key === "eingereicht" && zahl.eingereicht > 0 ? " achtung" : ""}`}
+                      onClick={() => setSicht(x.key)}>
+                {x.text}<em>{zahl[x.key]}</em>
+              </button>
+            ))}
+          </div>
+          {sichtbar.length === 0 ? (
+            <p className="cg-leer" role="status">
+              {q ? `Nichts zu „${suche.trim()}“ in diesem Reiter.` : "In diesem Reiter steht nichts."}
+              {andere.length > 0 && <> Treffer in: {andere.map((x) => <button key={x.key} type="button" className="cg-al-bg-mini" onClick={() => setSicht(x.key)}>{x.text} ({zahl[x.key]})</button>)}</>}
+            </p>
+          ) : (
+            <details className="cg-al-uebersicht" open>
+              <summary>Übersicht · {sichtbar.length === 1 ? "1 Angebot" : `${sichtbar.length} Angebote`}{q ? ` zu „${suche.trim()}“` : ""}</summary>
+              <ol>
+                {sichtbar.map((e) => {
+                  const st = standKurz(e, heute);
+                  return (
+                    <li key={e.id} data-al-ref={e.a.ref}>
+                      <button type="button" className="cg-al-bg-zeile" onClick={() => springen(e)}>
+                        <b>{e.a.kundeName}</b>
+                        <span className="cg-al-art">{artVon(e.a)} · <span className="cg-ref">{e.a.ref}</span></span>
+                        <span className={`cg-al-stand ${st.ton}`}><i aria-hidden="true" />{st.text}</span>
+                      </button>
+                    </li>
+                  );
+                })}
+              </ol>
+            </details>
+          )}
+        </section>
+      )}
+      {sichtbar.map(({ a }) => <Fragment key={`rolle-${a.id}`}><RolleHinweis rollen={(a as unknown as { andereRolle?: AndereRolle[] }).andereRolle} />{((a) => {
         // E-301: Firmenangebote haben ihren eigenen Block (Teile, Garantie, Beteiligungen, Kündigung).
         // E-312: Begleitverträge für Bestandskunden — schlanker Block (LLC-Namen, Wahl, Link, Vertrag).
         if ((a as unknown as { art?: string }).art === "begleit") return <BegleitAngebotBlock key={a.id} a={a as unknown as BegleitAngebot} kopieren={kopieren} />;

@@ -610,6 +610,7 @@ export async function globalBereichListe(wer: { agentId: number; alle: boolean }
   const rows = (await sqlPool`
     SELECT g.ref, g.paket_key, g.land, g.firma, g.firma_name, g.status, g.etappe, g.stichtag, g.naechster_schritt, g.naechster_schritt_bis,
            g.zustaendig_agent_id, g.created_at, g.bezahlt_am, g.vertrag_sprache, g.jahresbetreuung, g.jahresbetreuung_preis_cents, g.bestaetigungen,
+           g.ansprechpartner,
            a.payment_status, a.cancelled_at, a.archived_at, a.amount_due, a.pack_name, z.name AS zustaendig_name
       FROM fiaon_global_auftraege g
       JOIN fiaon_applications a ON a.ref = g.ref
@@ -633,8 +634,12 @@ export async function globalBereichListe(wer: { agentId: number; alle: boolean }
     const status = bereichStatus(r, r);
     const frist = fristJe.get(String(r.ref));
     const ohneRechnung = istPrivatmandat(r.bestaetigungen);
+    // E-579 (17.12.2026, Team-Treffen: „keine Namenssuche“): Die Liste kannte nur die Firma — wer den Namen des Kunden eintippte,
+    // fand nichts. Jetzt steht der Name des Ansprechpartners in der Zeile (nur der Name, keine Kontaktdaten) und die Suche findet ihn.
+    const ap = json<Record<string, any>>(r.ansprechpartner, {});
+    const kunde = [ap.vorname, ap.nachname].map((t) => String(t ?? "").replace(/\s+/g, " ").trim()).filter(Boolean).join(" ").slice(0, 120);
     return {
-      ref: String(r.ref), firma: String(firma.name || r.firma_name || "—"), ort: String(firma.ort || ""), land: String(firma.land || r.land || ""),
+      ref: String(r.ref), firma: String(firma.name || r.firma_name || "—"), ...(kunde ? { kunde } : {}), ort: String(firma.ort || ""), land: String(firma.land || r.land || ""),
       paket: String(r.paket_key), paketName: ohneRechnung ? PRIVATMANDAT_WORTE.de.paketName : kat?.label ?? String(r.pack_name || r.paket_key), status,
       ...(ohneRechnung ? { ohneRechnung: true } : {}),
       etappe: status === "offen" ? 0 : Number(r.etappe || 0),

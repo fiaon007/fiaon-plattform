@@ -37,6 +37,7 @@ import { globalWortPruefen, type GlobalWorthinweis } from "@shared/fiaon-global-
 import { ANGEBOT_GARANTIE_FEST, ANGEBOT_PFLICHTHINWEIS } from "@shared/fiaon-global-angebot";
 // E-556 (08.12.2026): feste Sätze aus der einen Quelle (Sprachleitfaden E-510) — bindet nur Firmendaten und Preisquelle ein, kein Kreis.
 import { FESTE_SAETZE, WEITERE_SAETZE, beleg } from "@shared/fiaon-global-saetze";
+import { sucheLesen, suchePasst } from "@shared/fiaon-angebotsliste";
 
 // ── Typen ───────────────────────────────────────────────────────────────────
 export type GlobalStatus = "offen" | "bezahlt" | "gestartet" | "abgeschlossen" | "storniert";
@@ -47,6 +48,8 @@ export interface GlobalFristKurz { titel: string; faelligAm: string }
 
 export interface GlobalZeile {
   ref: string; firma: string; ort: string; land: string;
+  /** E-579: der Name des Ansprechpartners („Vorname Nachname“) — für die Namenssuche; fehlt bei alten Antworten. */
+  kunde?: string;
   paket: string; paketName: string; status: GlobalStatus; etappe: number;
   stichtag: string | null; naechsterSchritt: GlobalSchritt | null;
   offeneUnterlagen: number; naechsteFrist: GlobalFristKurz | null;
@@ -200,7 +203,7 @@ export function zeileLesen(roh: unknown): GlobalZeile | null {
   const frist = ding(o.naechsteFrist); const fristTag = isoTagAus(frist.faelligAm);
   const z = ding(o.zustaendig);
   return {
-    ref, firma: txt(o.firma) || txt(ding(o.firma).name) || "Ohne Firmennamen", ort: txt(o.ort), land: txt(o.land),
+    ref, firma: txt(o.firma) || txt(ding(o.firma).name) || "Ohne Firmennamen", ...(txt(o.kunde) ? { kunde: txt(o.kunde) } : {}), ort: txt(o.ort), land: txt(o.land),
     paket: txt(o.paket), paketName: txt(o.paketName) || globalKatalog(o.paket)?.label || txt(o.paket) || "FIAON Global",
     status: statusAus(o.status), etappe: etappeAus(o.etappe), stichtag: isoTagAus(o.stichtag),
     naechsterSchritt: schrittAus(o.naechsterSchritt), offeneUnterlagen: Math.max(0, Math.round(zahl(o.offeneUnterlagen, 0))),
@@ -351,13 +354,16 @@ export const FILTER_TEXT: [GlobalFilter, string][] = [
   ["laufend", "Laufend"], ["offen", "Offen, unbezahlt"], ["bezahlt", "Bezahlt, nicht gestartet"],
   ["gestartet", "In Arbeit"], ["abgeschlossen", "Abgeschlossen"], ["alle", "Alle"],
 ];
+// E-579 (17.12.2026), vorher → nachher: Vorher `toLowerCase().includes()` über Firma, Ort, Nummer … — der NAME des Kunden stand nicht
+// darin (Team-Treffen 14./16.12.: „keine Namenssuche“), und „Nachname Vorname“, „Muller“/„Müller“ oder Bindestriche fanden nichts. Nachher
+// suchePasst() (shared/fiaon-angebotsliste.ts) über dieselben Felder plus den Namen des Ansprechpartners.
 export function filtere(zeilen: GlobalZeile[], filter: GlobalFilter, suche: string): GlobalZeile[] {
-  const q = suche.trim().toLowerCase();
+  const q = sucheLesen(suche);
   return zeilen.filter((z) => {
     if (filter === "laufend" && (z.status === "storniert" || z.status === "abgeschlossen")) return false;
     if (filter !== "laufend" && filter !== "alle" && z.status !== filter) return false;
     if (!q) return true;
-    return [z.firma, z.ort, z.ref, z.paketName, z.zustaendig?.name ?? "", z.naechsterSchritt?.text ?? ""].some((t) => t.toLowerCase().includes(q));
+    return suchePasst([z.firma, z.kunde, z.ort, z.ref, z.paketName, z.zustaendig?.name, z.naechsterSchritt?.text], q);
   });
 }
 

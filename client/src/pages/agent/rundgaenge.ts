@@ -1431,6 +1431,15 @@ export const RUNDGANG_FIRMEN: RundgangSchritt[] = [
       + "Dreißig Sekunden Vorbereitung, die dich klingen lassen wie einen, der die Firma kennt.",
     tipp: "Erst Vorbereitung lesen, dann wählen. Der Einstiegssatz ist zum laut Vorlesen gebaut.",
   },
+  // E-579 (17.12.2026, Team-Treffen 14./16.12.): der Kopf der Karte — Angebot, Rückruf, letztes Gespräch auf einen Blick.
+  {
+    ziel: ".ak-kopf",
+    titel: "Oben auf einen Blick: Angebot, Rückruf, letztes Gespräch.",
+    text: "Ganz oben in der Karte stehen drei Zeilen: das Angebot (Stand und bis wann es gilt), der nächste Rückruf (wann und wer ihn "
+      + "vereinbart hat, dazu ein gebuchter Termin) und das letzte Gespräch mit Notiz. Gezählt wird alles: Anrufe hier in der Karte und "
+      + "Ergebnisse auf der Seite „Offene Angebote“.",
+    tipp: "„Zum Angebot“ siehst du, wenn du für FIAON Global zuständig bist oder zur Leitung gehörst. Steht dort „Wiedervorlage“, hat das System den Tag gesetzt — vereinbart ist dann nichts.",
+  },
   {
     ziel: ".fk-ergebnisse",
     titel: "Nach JEDEM Gespräch: ein Klick.",
@@ -1839,6 +1848,15 @@ export const RUNDGANG_GLOBAL_AUFTRAEGE: RundgangSchritt[] = [
       + "(das Geburtsdatum steht in drei Feldern Tag · Monat · Jahr — seit 08.10. kein Tippen im Format JJJJ-MM-TT mehr).",
     tipp: "Angenommen wird nur vom Kunden über seinen Link. Öffnest du den Link aus dem Chefbüro, siehst du die Seite ohne Annahmeknopf.",
   },
+  // E-579 (17.12.2026) — ohne `ziel`: Suche und Reiter stehen nur im Reiter „Individualangebote“.
+  {
+    titel: "Suchen, trennen, nichts übersehen.",
+    text: "Oben im Reiter „Individualangebote“: Ein gelber Kasten nennt jeden Auftrag, der auf deine Prüfung wartet — mit „bis wann“ "
+      + "(sieben Tage). Darunter die Suche (Name, Vorname, Firma, E-Mail, Telefon, Angebots-Nr.; Reihenfolge und Umlaute egal) und die "
+      + "Reiter: Offen + eingereicht (Standard), Zur Prüfung eingereicht, Offen, Angenommen, Abgelaufen / zurückgezogen, Alle. Die "
+      + "Übersicht zeigt eine Zeile je Angebot — ein Klick springt zum Block.",
+    tipp: "Findet die Suche im gewählten Reiter nichts, stehen darunter die Reiter mit Treffern — ein Klick, und du bist dort.",
+  },
   {
     titel: "Rot heißt: Der Kunde kann noch nicht annehmen.",
     text: "Solange ein Pflichtfeld der Bürgin fehlt (Registernummer, Vertretung, Funktion, Datum der eigenhändigen Unterschrift, "
@@ -2195,8 +2213,9 @@ export const RUNDGANG_GLOBAL: RundgangSchritt[] = [
     // filtere() in global-logik.ts (dazu die zuständige Person); die Spalte heißt auf der Seite weiter „Paket“.
     text: "Oben wählst du, was du siehst: Laufend, Unbezahlt, Start fehlt, In Arbeit, Fertig oder Alle. „Laufend“ zeigt alles, was noch "
       + "Arbeit braucht — Abgeschlossenes und Storniertes blendet es aus. Die Zahl an jedem Knopf zählt die Suche mit. Die Suche findet "
-      + "Firma, Ort, Referenz, die Leistung (bei Aufträgen aus einem Angebot „Individualangebot“), die zuständige Person und den "
-      + "nächsten Schritt.",
+      // E-579 (17.12.2026): dazu der Name des Kunden — Reihenfolge, Umlaute und Bindestriche egal.
+      + "Firma, den Namen des Kunden (auch „Nachname Vorname“), Ort, Referenz, die Leistung (bei Aufträgen aus einem Angebot "
+      + "„Individualangebot“), die zuständige Person und den nächsten Schritt.",
   },
   {
     ziel: ".gl-tafel",
@@ -2275,6 +2294,14 @@ export const RUNDGANG_GLOBAL_ANGEBOTE: RundgangSchritt[] = [
     titel: "Wer ein Angebot hat, aber noch keinen Auftrag.",
     text: "Hier steht jedes offene Angebot: Name, Firma, Telefon, E-Mail und bis wann es gilt. Ruf an und trag danach ein, wie es lief. "
       + "Das Ergebnis bleibt intern — der Kunde sieht es nie.",
+  },
+  // E-579 (17.12.2026): Reiter und Suche — offen, eingereicht und abgelaufen getrennt; die Suche findet jeden Namen.
+  {
+    ziel: ".bo-reiter",
+    titel: "Offen, eingereicht, abgelaufen — getrennt.",
+    text: "Oben wählst du, was du sehen willst. Standard: offen und eingereicht. „Zur Prüfung eingereicht“ heißt: Der Kunde hat "
+      + "unterschrieben oder zur Prüfung eingereicht — Justin entscheidet. Diese stehen immer oben, mit Punkt.",
+    tipp: "Die Suche findet Vorname, Nachname (auch umgedreht), Firma, E-Mail, Telefon und die Nummer — „Muller“ findet auch „Müller“.",
   },
   {
     ziel: ".bo-tafel",

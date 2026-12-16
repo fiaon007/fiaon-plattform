@@ -704,7 +704,7 @@ function ListeInnen() {
                   <Lupe />
                   <span className="on-nur-leser">Aufträge durchsuchen</span>
                   <input ref={sucheRef} type="search" value={suche} onChange={(e) => setSuche(e.target.value)} onKeyDown={(e) => { if (e.key === "Escape" && suche) { e.preventDefault(); setSuche(""); } }}
-                         placeholder="Firma, Ort, Referenz, Leistung …" />
+                         placeholder="Firma, Name, Ort, Referenz, Leistung …" />
                 </label>
                 {suche && (
                   <button type="button" className="r-global-suche-leeren" aria-label="Suche leeren" title="Suche leeren" onClick={sucheLeeren}>
@@ -750,7 +750,8 @@ function ListeInnen() {
                                     onClick={() => waehlen(z.ref)} onDoubleClick={() => oeffneAkte(z.ref)}>
                               <i className={`on-punkt-farbe ${zeilenTon(z, heute)}`} aria-hidden="true" />
                               <span className="on-zeile-text">
-                                <b>{z.firma}</b>
+                                {/* E-579: der Name des Kunden neben der Firma — die Suche findet ihn jetzt auch. */}
+                                <b>{z.firma}{z.kunde && z.kunde !== z.firma ? <span className="r-global-kunde"> · {z.kunde}</span> : null}</b>
                                 <small>{leistungKurz(z)} · {z.naechsterSchritt?.text || "noch kein nächster Schritt"}</small>
                               </span>
                               <span className="on-zeile-meta r-global-hinweis">{zeilenHinweis(z, heute)}</span>

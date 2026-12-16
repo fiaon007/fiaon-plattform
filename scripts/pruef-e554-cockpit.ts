@@ -228,7 +228,9 @@ ok(/FROM fiaon_settings WHERE key = \$\{BACKOFFICE_SETTING\}/.test(lib), "Einste
 ok(/MERKER_MS = 60_000/.test(lib), "Einstellung 60 s gemerkt");
 const zeile = /export interface BackofficeZeile \{([\s\S]*?)\n\}/.exec(lib)?.[1] ?? "";
 ok(zeile && !/betrag|cents|email|telefon|amount/i.test(zeile), "Liste (A): keine Beträge, keine E-Mail, kein Telefon", zeile);
-ok(/status = 'offen' AND a\.auftrag_ref IS NULL AND a\.fassung NOT LIKE 'IA-KOOP%'/.test(lib) && /g\.angebot_id = a\.id/.test(lib), "Liste (B): nur offen, ohne Akte, ohne Kooperation");
+// E-579 (17.12.2026): Die Liste nimmt „eingereicht“ (unterschrieben, Justin entscheidet) mit; der Schreibweg (nurId) bleibt bei „offen“.
+ok(/a\.status = ANY\(\$\{stati\}\) AND a\.auftrag_ref IS NULL AND a\.fassung NOT LIKE 'IA-KOOP%'/.test(lib) && /const stati = nurId == null \? \["offen", "eingereicht"\] : \["offen"\];/.test(lib)
+  && /g\.angebot_id = a\.id/.test(lib), "Liste (B): offen + eingereicht (Schreibweg nur offen), ohne Akte, ohne Kooperation");
 ok(/firmaAnrufSpeichern\(karte\.firmaId/.test(lib) && /firmaNotizSpeichern\(karte\.firmaId/.test(lib), "Ergebnis nimmt den Weg der Cockpit-Karte");
 ok(/RETURNING id/.test(lib) && !/verlaufAngebot\(/.test(lib), "Verlauf mit RETURNING (nicht die stille verlaufAngebot)");
 const kontaktUpdate = /UPDATE fiaon_global_angebote\s+SET verlauf[\s\S]*?RETURNING id/.exec(lib)?.[0] ?? "";

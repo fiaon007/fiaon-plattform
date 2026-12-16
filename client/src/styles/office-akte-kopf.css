@@ -1,0 +1,29 @@
+/* ═══════════════════════════════════════════════════════════════════════════
+   E-579 (17.12.2026): DER KOPF DER KUNDENAKTE (client/src/components/agent/AkteKopf.tsx) — Präfix .ak-
+   Sitzt in der dunklen Cockpit-Karte (office-firmen.css). Kein Blau (E-567): Text weiß/grau, Farbe nur als kleiner Punkt —
+   grün = angenommen, bernstein = heute/bald, rot = überfällig, grau = ruhig.
+   ═══════════════════════════════════════════════════════════════════════════ */
+.ak-kopf { display: grid; gap: 0; margin: 2px 0 4px; padding: 4px 14px; border-radius: 13px;
+  background: rgba(255,255,255,.035); border: 1px solid rgba(255,255,255,.09); }
+.ak-zeile { display: grid; grid-template-columns: 132px minmax(0, 1fr); gap: 4px 12px; align-items: baseline; padding: 9px 0; }
+.ak-zeile + .ak-zeile { border-top: 1px solid rgba(255,255,255,.07); }
+.ak-label { font: 500 10.5px/1.4 'Inter', sans-serif; letter-spacing: .12em; text-transform: uppercase; color: rgba(228,228,231,.55); }
+.ak-wert { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; min-width: 0; }
+.ak-text { display: inline-flex; align-items: baseline; gap: 8px; font: 500 13.5px/1.45 'Inter', sans-serif; color: #f4f4f5; overflow-wrap: anywhere; }
+.ak-text i { flex: none; width: 7px; height: 7px; border-radius: 999px; background: rgba(228,228,231,.45); transform: translateY(-1px); }
+.ak-text.gut i { background: #34d399; }
+.ak-text.warn i { background: #fbbf24; }
+.ak-text.warn { color: #fde68a; }
+.ak-text.rot i { background: #f87171; }
+.ak-text.rot { color: #fecaca; }
+.ak-neben { font: 400 12px/1.4 'Inter', sans-serif; color: rgba(228,228,231,.55); font-variant-numeric: tabular-nums; }
+.ak-link { font: 500 12.5px/1.4 'Inter', sans-serif; color: #f4f4f5; text-decoration: underline; text-underline-offset: 3px; text-decoration-color: rgba(244,244,245,.35); }
+.ak-link:hover { text-decoration-color: #f4f4f5; }
+.ak-link:focus-visible { outline: 2px solid rgba(255,255,255,.7); outline-offset: 2px; border-radius: 4px; }
+.ak-leer { font: 400 13px/1.45 'Inter', sans-serif; color: rgba(228,228,231,.5); }
+.ak-notiz { flex: 1 1 100%; display: block; font: 400 12.5px/1.5 'Inter', sans-serif; color: rgba(228,228,231,.78); quotes: "„" "“"; overflow-wrap: anywhere; }
+.ak-luecke { margin: 0 0 8px; font: 400 11.5px/1.4 'Inter', sans-serif; color: rgba(253,230,138,.85); }
+@media (max-width: 560px) {
+  .ak-zeile { grid-template-columns: minmax(0, 1fr); gap: 3px; }
+  .ak-link { min-height: 32px; display: inline-flex; align-items: center; }
+}

@@ -12,6 +12,15 @@
 // „erreicht“ und „Rückruf“ zwei, drei Sätze (mindestens 40 Zeichen) — die Seite zeigt den Satz am Notizfeld.
 //
 // Wer das sieht: die Leitung und die zuständige Person für FIAON Global aus den Einstellungen (Server: GET /api/fiaon/agent/global/angebote).
+//
+// E-579 (17.12.2026, Team-Treffen 14./16.12.: „offen und abgeschlossen klar trennen, Namenssuche reparieren“), vorher → nachher:
+//   · Suche: vorher `toLowerCase().includes()` über den ganzen Text — „Nachname Vorname“, „Muller“ für „Müller“, „0151 …“ für
+//     „+49 151 …“ fanden nichts. Nachher suchePasst() (shared/fiaon-angebotsliste.ts): jedes Wort irgendwo, Umlaute und Bindestriche
+//     egal, Nummern nur nach Ziffern.
+//   · Reiter mit Zählern: „Offen + eingereicht“ (Standard), „Zur Prüfung eingereicht“, „Offen“, „Abgelaufen“, „Alle“. Eingereichte
+//     (der Kunde hat unterschrieben bzw. zur Prüfung eingereicht — Justin entscheidet binnen sieben Tagen) stehen immer oben.
+//     Vorher fiel ein unterschriebenes Angebot ganz aus der Liste.
+//   · ?angebot=<Nummer> (aus der Cockpit-Karte) öffnet die Liste mit genau diesem Angebot.
 // ═══════════════════════════════════════════════════════════════════════════
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Link } from "wouter";
@@ -22,6 +31,7 @@ import { RUNDGAENGE } from "./rundgaenge";
 import { berlinTag, tagText, zeitText, telLink } from "./global-logik";
 import { RUECKRUF_ZEITEN, rueckrufTage } from "@shared/fiaon-lead-takt";
 import { KONTAKT_ERGEBNISSE, KONTAKT_TEXT, ANGEBOT_ART_TEXT, type KontaktErgebnis } from "@shared/fiaon-global-backoffice";
+import { sucheLesen, suchePasst, tagWort } from "@shared/fiaon-angebotsliste";
 import "@/styles/office-pipeline.css";
 import "@/styles/office-rundgang.css";
 import "@/styles/office-global.css";
@@ -31,12 +41,23 @@ interface Zeile {
   id: number; angebotRef: string; art: keyof typeof ANGEBOT_ART_TEXT;
   kunde: string; firma: string | null; email: string | null; telefon: string | null;
   gueltigBis: string | null; abgelaufen: boolean;
+  /** E-579: eingereicht (Justin entscheidet) · offen · beendet (abgelaufen); fehlt es (alter Server), zählt „abgelaufen“. */
+  gruppe?: Gruppe; frist?: string | null; unterschrieben?: boolean;
   letztesErgebnis: { am: string; ergebnis: KontaktErgebnis | null; text: string; wer: string; notiz: string | null; rueckrufUm: string | null } | null;
   /** E-554 Nachbesserung: der vereinbarte Rückruf ist heute oder vorbei — die Zeile steht oben. */
   rueckruf?: "heute" | "ueberfaellig" | null;
   firmaId: number | null; cockpitLink: string | null;
 }
 type Zustand = "laedt" | "ok" | "kein_zugriff" | "fehler";
+type Gruppe = "eingereicht" | "offen" | "beendet";
+type Reiter = "aktuell" | Gruppe | "alle";
+/** E-579: die Reiter — „Offen + eingereicht“ ist der Standard. */
+const REITER: { key: Reiter; text: string }[] = [
+  { key: "aktuell", text: "Offen + eingereicht" }, { key: "eingereicht", text: "Zur Prüfung eingereicht" },
+  { key: "offen", text: "Offen" }, { key: "beendet", text: "Abgelaufen" }, { key: "alle", text: "Alle" },
+];
+const gruppeVon = (z: Zeile): Gruppe => z.gruppe ?? (z.abgelaufen ? "beendet" : "offen");
+const reiterPasst = (r: Reiter, g: Gruppe) => r === "alle" || (r === "aktuell" ? g !== "beendet" : r === g);
 interface Form { ergebnis: KontaktErgebnis | null; notiz: string; tag: string; zeit: string }
 
 /** „Mo., 14.12.“ aus JJJJ-MM-TT — auf UTC-Mitternacht gerechnet, ohne Zeitzone des Rechners. */
@@ -56,7 +77,10 @@ function Innen() {
   const [zustand, setZustand] = useState<Zustand>("laedt");
   const [fehlerText, setFehlerText] = useState("");
   const [zeilen, setZeilen] = useState<Zeile[]>([]);
-  const [suche, setSuche] = useState("");
+  // E-579: ?angebot=<Nummer> (aus der Cockpit-Karte) — dann „Alle“ mit der Nummer im Suchfeld, damit genau dieses Angebot dasteht.
+  const ausLink = useMemo(() => { try { const r = new URLSearchParams(window.location.search).get("angebot"); return r && /^[A-Za-z0-9-]{3,40}$/.test(r) ? r : ""; } catch { return ""; } }, []);
+  const [suche, setSuche] = useState(ausLink);
+  const [reiter, setReiter] = useState<Reiter>(ausLink ? "alle" : "aktuell");
   const [offen, setOffen] = useState<number | null>(null);
   const [form, setForm] = useState<Form>({ ergebnis: null, notiz: "", tag: "", zeit: "" });
   const [sendet, setSendet] = useState(false);
@@ -75,10 +99,16 @@ function Innen() {
 
   const heute = useMemo(() => berlinTag(), []);
   const tage = useMemo(() => rueckrufTage(heute, 12), [heute]);
-  const gefiltert = useMemo(() => {
-    const q = suche.trim().toLowerCase();
-    return q ? zeilen.filter((z) => [z.kunde, z.firma ?? "", z.angebotRef, z.email ?? "", z.telefon ?? ""].some((t) => t.toLowerCase().includes(q))) : zeilen;
+  // E-579: erst die Suche (tolerant), dann der Reiter. Die Zähler zählen MIT der Suche — Reiter und Liste widersprechen sich nie.
+  // Eingereichte stehen oben (Justin entscheidet binnen sieben Tagen); sonst bleibt die Reihenfolge des Servers (fällige Rückrufe zuerst).
+  const treffer = useMemo(() => {
+    const q = sucheLesen(suche);
+    const t = q ? zeilen.filter((z) => suchePasst([z.kunde, z.firma, z.angebotRef, z.email, z.telefon], q)) : zeilen;
+    return [...t.filter((z) => gruppeVon(z) === "eingereicht"), ...t.filter((z) => gruppeVon(z) !== "eingereicht")];
   }, [zeilen, suche]);
+  const zahl = useMemo(() => Object.fromEntries(REITER.map((r) => [r.key, treffer.filter((z) => reiterPasst(r.key, gruppeVon(z))).length])) as Record<Reiter, number>, [treffer]);
+  const gefiltert = useMemo(() => treffer.filter((z) => reiterPasst(reiter, gruppeVon(z))), [treffer, reiter]);
+  const andere = REITER.filter((r) => r.key !== reiter && r.key !== "alle" && r.key !== "aktuell" && zahl[r.key] > 0);
 
   const oeffnen = (id: number) => {
     setOffen(offen === id ? null : id);
@@ -134,12 +164,20 @@ function Innen() {
 
       {zustand === "ok" && (
         <>
-          <div className="gl-leiste">
-            <span className="bo-hinweis">{zeilen.length === 1 ? "1 offenes Angebot" : `${zeilen.length} offene Angebote`}</span>
+          <div className="gl-leiste bo-filterleiste">
+            <div className="bo-reiter" role="tablist" aria-label="Angebote nach Stand">
+              {REITER.map((r) => (
+                <button key={r.key} type="button" role="tab" aria-selected={reiter === r.key} data-reiter={r.key}
+                        className={r.key === "eingereicht" && zahl.eingereicht > 0 ? "achtung" : undefined} onClick={() => setReiter(r.key)}>
+                  {r.text}<em>{zahl[r.key]}</em>
+                </button>
+              ))}
+            </div>
             <div className="gl-suchgruppe">
               <label className="pi-suche">
                 <span className="gl-nur-leser">Angebote durchsuchen</span>
-                <input type="search" value={suche} onChange={(e) => setSuche(e.target.value)} placeholder="Name, Firma, Nummer …" />
+                <input type="search" value={suche} onChange={(e) => setSuche(e.target.value)} onKeyDown={(e) => { if (e.key === "Escape" && suche) { e.preventDefault(); setSuche(""); } }}
+                       placeholder="Name, Firma, E-Mail, Telefon oder Nummer" />
               </label>
             </div>
           </div>
@@ -147,20 +185,25 @@ function Innen() {
           <section className="gl-glas gl-tafel bo-tafel" aria-label="Offene Angebote">
             {gefiltert.length === 0 ? (
               <div className="gl-still" role="status">
-                <b>{zeilen.length === 0 ? "Gerade ist kein Angebot offen." : "Kein Treffer."}</b>
-                <p>{zeilen.length === 0 ? "Neue Angebote erscheinen hier, sobald sie verschickt sind." : "Leere das Suchfeld."}</p>
+                <b>{zeilen.length === 0 ? "Gerade ist kein Angebot offen." : suche.trim() ? `Nichts zu „${suche.trim()}“ in diesem Reiter.` : "In diesem Reiter steht nichts."}</b>
+                {zeilen.length === 0 ? <p>Neue Angebote erscheinen hier, sobald sie verschickt sind.</p> : andere.length > 0 ? (
+                  <p className="bo-reihe">Treffer in: {andere.map((r) => <button key={r.key} type="button" className="pi-knopf still klein" onClick={() => setReiter(r.key)}>{r.text} ({zahl[r.key]})</button>)}</p>
+                ) : <p>{suche.trim() ? "Prüf die Schreibweise oder such nach der E-Mail oder der Nummer." : "Wähl einen anderen Reiter."}</p>}
               </div>
             ) : (
               <ul className="bo-liste">
                 {gefiltert.map((z) => {
                   const karte = sichererLink(z.cockpitLink);
                   const le = z.letztesErgebnis;
+                  const g = gruppeVon(z);
                   return (
-                    <li key={z.id} className="bo-zeile bo-angebot">
+                    <li key={z.id} className={`bo-zeile bo-angebot${g === "eingereicht" ? " eingereicht" : ""}`} data-angebot={z.angebotRef} data-gruppe={g}>
                       <span className="bo-zelle">
                         <b>{z.firma && z.firma !== z.kunde ? `${z.kunde} · ${z.firma}` : z.kunde}</b>
                         <small>{ANGEBOT_ART_TEXT[z.art] ?? "Angebot"} · <span className="gl-mono">{z.angebotRef}</span></small>
-                        <small>gültig bis <span className={z.abgelaufen ? "warn" : "hell"}>{tagText(z.gueltigBis)}</span>{z.abgelaufen ? " · abgelaufen" : ""}</small>
+                        {g === "eingereicht" ? (
+                          <span className="bo-eingereicht"><i aria-hidden="true" />{z.unterschrieben ? "Unterschrieben" : "Zur Prüfung eingereicht"} — Justin entscheidet{z.frist ? ` bis ${tagWort(z.frist, heute)}` : ""}</span>
+                        ) : <small>gültig bis <span className={z.abgelaufen ? "warn" : "hell"}>{tagText(z.gueltigBis)}</span>{z.abgelaufen ? " · abgelaufen" : ""}</small>}
                         {z.rueckruf && <span className={`pi-marke ${z.rueckruf === "ueberfaellig" ? "dringend" : "warn"}`} style={{ justifySelf: "start" }}>{z.rueckruf === "ueberfaellig" ? "Rückruf überfällig" : "Rückruf heute"}</span>}
                       </span>
                       <span className="bo-zelle bo-kontakt">
@@ -179,11 +222,14 @@ function Innen() {
                         {gemeldet?.id === z.id && <p className="bo-gut" role="status">{gemeldet.text}</p>}
                       </span>
                       <span className="bo-knoepfe">
-                        <button type="button" className={`pi-knopf klein${offen === z.id ? " still" : ""}`} aria-expanded={offen === z.id} onClick={() => oeffnen(z.id)}>
-                          {offen === z.id ? "Schließen" : "Ergebnis eintragen"}
-                        </button>
+                        {/* E-579: Ein unterschriebener Auftrag (E-540) nimmt kein Ergebnis mehr an — der Schreibweg gilt nur für offene Angebote. */}
+                        {z.unterschrieben ? <small className="bo-hinweis">Wartet auf Justin.</small> : (
+                          <button type="button" className={`pi-knopf klein${offen === z.id ? " still" : ""}`} aria-expanded={offen === z.id} onClick={() => oeffnen(z.id)}>
+                            {offen === z.id ? "Schließen" : "Ergebnis eintragen"}
+                          </button>
+                        )}
                       </span>
-                      {offen === z.id && (
+                      {offen === z.id && !z.unterschrieben && (
                         <div className="bo-form">
                           <div className="bo-wahl" role="group" aria-label="Ergebnis">
                             {KONTAKT_ERGEBNISSE.map((e) => (

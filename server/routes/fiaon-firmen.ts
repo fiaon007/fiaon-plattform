@@ -790,7 +790,9 @@ router.get("/agent/firmen/zu-person/:personId", requireAgent, async (req: AgentR
       FROM fiaon_firmen_log WHERE firma_id = ${firma.id}
       ORDER BY created_at DESC LIMIT 40
     `) as any[];
-    res.json({ ok: true, firma: { ...firma, mappe_firma: await mappeFirmaFuer(Number(firma.id)) }, verlauf, lead: await leadStandFuerKarte(Number(firma.id), req) });
+    // E-579: dazu der Kopf der Akte (Angebot, nächster Rückruf, letztes Gespräch) — parallel zur Stand-Leiste, wirft nie.
+    const [lead, kopf] = await Promise.all([leadStandFuerKarte(Number(firma.id), req), akteKopfFuer(firma, req)]);
+    res.json({ ok: true, firma: { ...firma, mappe_firma: await mappeFirmaFuer(Number(firma.id)) }, verlauf, lead, kopf });
   } catch (err) {
     console.error("[FIRMEN] zu-person:", err);
     res.status(500).json({ ok: false, error: "Serverfehler" });
@@ -808,12 +810,35 @@ router.get("/agent/firmen/:id", requireAgent, async (req: AgentRequest, res: Res
       FROM fiaon_firmen_log WHERE firma_id = ${firma.id}
       ORDER BY created_at DESC LIMIT 40
     `) as any[];
-    res.json({ ok: true, firma: { ...firma, mappe_firma: await mappeFirmaFuer(Number(firma.id)) }, verlauf, lead: await leadStandFuerKarte(Number(firma.id), req) });
+    // E-579: dazu der Kopf der Akte (Angebot, nächster Rückruf, letztes Gespräch) — parallel zur Stand-Leiste, wirft nie.
+    const [lead, kopf] = await Promise.all([leadStandFuerKarte(Number(firma.id), req), akteKopfFuer(firma, req)]);
+    res.json({ ok: true, firma: { ...firma, mappe_firma: await mappeFirmaFuer(Number(firma.id)) }, verlauf, lead, kopf });
   } catch (err) {
     console.error("[FIRMEN] detail:", err);
     res.status(500).json({ ok: false, error: "Serverfehler" });
   }
 });
+
+/**
+ * E-579 (17.12.2026, Team-Treffen 14./16.12.): der Kopf der Akte — Angebot (Status, gültig bis, Link), nächster Rückruf (wann,
+ * wer) und letztes Gespräch (Ergebnis, Notiz). Nur Lesen (server/lib/fiaon-akte-kopf.ts). Den Link zum Angebot gibt es nur für die
+ * Leitung und die zuständige Person (dieselbe Regel wie die Seite „Offene Angebote“, startIch → darfAngebote). Wirft nie.
+ */
+async function akteKopfFuer(firma: any, req: AgentRequest): Promise<unknown> {
+  try {
+    const [{ akteKopfFuerKarte }, { startIch }, { readChef }, { hasAdminCode }] = await Promise.all([
+      import("../lib/fiaon-akte-kopf"), import("../lib/fiaon-global-start"), import("./fiaon-chef-zugang"), import("./fiaon-admin-zugang"),
+    ]);
+    // Wie die Office-Routen von FIAON Global: In der Ansichts-Sitzung zählen Chef-Token und Verwaltungs-Code nicht.
+    const ansicht = !!req.agent?.ansicht;
+    const ich = await startIch({ agentId: Number(req.agent!.id), rolle: req.agent?.rolle, chef: !ansicht && !!readChef(req), adminCode: !ansicht && hasAdminCode(req) })
+      .catch(() => ({ darfAngebote: false }));
+    return await akteKopfFuerKarte(firma, { darfAngebote: ich.darfAngebote });
+  } catch (err) {
+    console.error("[FIRMEN] Kopf der Akte:", String(err).slice(0, 200));
+    return null;
+  }
+}
 
 /**
  * E-476 Scheibe 5: die Stand-Leiste eines Business-Leads (null = Kaltakquise) — und „geöffnet“ für Daniels Takt (zählt als

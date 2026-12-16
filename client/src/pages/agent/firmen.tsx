@@ -101,6 +101,8 @@ import { firmaBrauchbar } from "@shared/fiaon-global-lead";
 import { GLOBAL_WA_TELEFON_SATZ, TELEFON_JA_ERGEBNISSE } from "@shared/fiaon-whatsapp-erlaubnis";
 import { zweiterName } from "@shared/fiaon-firmen-suche";
 import { FirmenAngebot, type AngebotEinstellung } from "./firmen-angebot";
+import { AkteKopf } from "@/components/agent/AkteKopf";
+import type { AkteKopf as AkteKopfDaten } from "@shared/fiaon-angebotsliste";
 import "@/styles/office-firmen.css";
 
 /**
@@ -304,6 +306,8 @@ function FirmenInnen() {
   const [rueckruf, setRueckruf] = useState<{ tag: string | null; zeit: string | null } | null>(null);
   // E-487 (09.11.2026, Justin: „ALLES … WhatsApp“): das Ja zu WhatsApp, am Telefon gefragt — geht mit dem Ergebnis mit.
   const [waJa, setWaJa] = useState(false);
+  // E-579 (17.12.2026): der Kopf der Akte — Angebot, nächster Rückruf, letztes Gespräch (fertig vom Server, GET /agent/firmen/:id).
+  const [kopf, setKopf] = useState<AkteKopfDaten | null>(null);
 
   const sag = (t: string) => { setMeldung(t); setTimeout(() => setMeldung(null), 6000); };
 
@@ -318,10 +322,10 @@ function FirmenInnen() {
   }, []);
 
   const oeffnen = async (f: any) => {
-    setAktiv(f); setVerlauf(null); setNotiz(""); setLead(null); setNotizFelder({}); setFelderAuf(false); setWaJa(false);
+    setAktiv(f); setVerlauf(null); setNotiz(""); setLead(null); setKopf(null); setNotizFelder({}); setFelderAuf(false); setWaJa(false);
     setVorbereitung(null); setAngebotAuf(false); setJustin(null); setPaAuf(false);
     const r = await api(`/agent/firmen/${f.id}`);
-    if (r.ok) { setAktiv(r.json.firma); setVerlauf(r.json.verlauf || []); setLead(r.json.lead ?? null); }
+    if (r.ok) { setAktiv(r.json.firma); setVerlauf(r.json.verlauf || []); setLead(r.json.lead ?? null); setKopf(r.json.kopf ?? null); }
   };
 
   // ── E-188: DER SPRUNG AUS KALENDER UND AUFTRAG ───────────────────────────
@@ -338,7 +342,7 @@ function FirmenInnen() {
     void (async () => {
       const r = await api(firma > 0 ? `/agent/firmen/${firma}` : `/agent/firmen/zu-person/${person}`);
       if (r.ok && r.json?.firma) {
-        setAktiv(r.json.firma); setVerlauf(r.json.verlauf || []); setLead(r.json.lead ?? null);
+        setAktiv(r.json.firma); setVerlauf(r.json.verlauf || []); setLead(r.json.lead ?? null); setKopf(r.json.kopf ?? null);
       } else sag(r.json?.error || "Diese Firma wurde nicht gefunden — bitte such sie über das Suchfeld.");
     })();
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
@@ -393,7 +397,7 @@ function FirmenInnen() {
     if (wert === "erreicht_antrag") sag(`Stark! Status „Antrag läuft“ — schick ihm gleich die Info-Mail mit dem Link.${waSatz}`);
     await laden();
     const neu = await api(`/agent/firmen/${aktiv.id}`);
-    if (neu.ok) { setAktiv(neu.json.firma); setVerlauf(neu.json.verlauf || []); setLead(neu.json.lead ?? null); }
+    if (neu.ok) { setAktiv(neu.json.firma); setVerlauf(neu.json.verlauf || []); setLead(neu.json.lead ?? null); setKopf(neu.json.kopf ?? null); }
   };
 
   const infoMail = async () => {
@@ -469,7 +473,7 @@ function FirmenInnen() {
     sag(`Eingetragen: ${r.json.datumText}, ${r.json.uhrzeit} Uhr bei ${r.json.bei}. Der Lead hat die Bestätigung per Mail, dein Auftrag ist zu, ${wer}${r.json.anrufEingetragen ? " — und dein Anruf „erreicht — Termin vereinbart“ ist mit eingetragen" : ""}.${waSatz}`);
     await laden();
     const neu = await api(`/agent/firmen/${aktiv.id}`);
-    if (neu.ok) { setAktiv(neu.json.firma); setVerlauf(neu.json.verlauf || []); setLead(neu.json.lead ?? null); }
+    if (neu.ok) { setAktiv(neu.json.firma); setVerlauf(neu.json.verlauf || []); setLead(neu.json.lead ?? null); setKopf(neu.json.kopf ?? null); }
   };
 
   const linkKopierenLead = async (link: string) => {
@@ -625,6 +629,9 @@ function FirmenInnen() {
                 {(() => { const [st, ton] = STATUS_TEXT[aktiv.status] || [aktiv.status, "still"]; return <span className={`fk-marke ${ton}`}>{st}</span>; })()}
                 {rueckrufKurz(aktiv.rueckruf_um) && <span className="fk-marke warte">{rueckrufKurz(aktiv.rueckruf_um)}</span>}
               </header>
+              {/* E-579 (17.12.2026, Team-Treffen 14./16.12.): oben auf einen Blick — Angebot (Stand, gültig bis, Link), nächster Rückruf
+                  (wann, wer) und letztes Gespräch mit Notiz. Vorher stand das verstreut im Verlauf ganz unten oder nur auf anderen Seiten. */}
+              <AkteKopf kopf={kopf} />
               {/* E-476 Scheibe 5: EIN Stand je Business-Lead — Anfrage, Mail von Justin, Anrufe, Termin; darunter, was jetzt dran ist. */}
               {lead && (
                 <div className="fk-stand" aria-label="Stand dieses Business-Leads">

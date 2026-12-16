@@ -195,10 +195,16 @@ async function kartenKandidaten(personIds: number[], mails: string[], tel9: stri
   return rows.map((r) => ({ id: Number(r.id), personId: r.person_id != null ? Number(r.person_id) : null, email: r.email ? String(r.email) : null, telefon: r.telefon ? String(r.telefon) : null, updatedAt: iso(r.updated_at), status: r.status != null ? String(r.status) : null }));
 }
 
-/** Die Grundabfrage: offen, ohne Akte, ohne Kooperation. `nurId` = genau dieses Angebot. */
+/**
+ * Die Grundabfrage: offen, ohne Akte, ohne Kooperation. `nurId` = genau dieses Angebot (der Schreibweg — dort nur „offen“).
+ * E-579 (17.12.2026): Die LISTE nimmt zusätzlich „eingereicht“ mit (der Kunde hat unterschrieben, Justin entscheidet binnen sieben
+ * Tagen, E-540) — vorher fiel ein unterschriebenes Angebot aus der Liste, und im Office sah es aus, als wäre es verschwunden.
+ * Ein Ergebnis eintragen geht dort nicht (der Schreibweg bleibt bei „offen“) — die Seite zeigt stattdessen „Justin entscheidet“.
+ */
 async function angeboteLesen(nurId: number | null): Promise<any[]> {
   const { ensureAngebotTabellen } = await import("./fiaon-global-angebot");
   await ensureAngebotTabellen();
+  const stati = nurId == null ? ["offen", "eingereicht"] : ["offen"];
   return (await sqlPool`
     SELECT a.id, a.angebot_ref, a.fassung, a.status, a.kunde, a.gueltig_bis, a.person_id, a.schalter, a.created_at,
            p.primary_phone, p.primary_email,
@@ -206,7 +212,7 @@ async function angeboteLesen(nurId: number | null): Promise<any[]> {
              WHERE e->>'art' = 'kontakt' ORDER BY e->>'am' DESC LIMIT 1) AS letzter_kontakt
       FROM fiaon_global_angebote a
       LEFT JOIN fiaon_persons p ON p.id = a.person_id
-     WHERE a.status = 'offen' AND a.auftrag_ref IS NULL AND a.fassung NOT LIKE 'IA-KOOP%'
+     WHERE a.status = ANY(${stati}) AND a.auftrag_ref IS NULL AND a.fassung NOT LIKE 'IA-KOOP%'
        AND NOT EXISTS (SELECT 1 FROM fiaon_global_auftraege g WHERE g.angebot_id = a.id)
        AND (${nurId}::int IS NULL OR a.id = ${nurId}::int)
      ORDER BY a.gueltig_bis DESC NULLS LAST, a.created_at DESC
@@ -229,6 +235,12 @@ export interface AngebotOffenZeile {
   id: number; angebotRef: string; art: string;
   kunde: string; firma: string | null; email: string | null; telefon: string | null;
   gueltigBis: string | null; abgelaufen: boolean;
+  /** E-579: eingereicht (Justin entscheidet) · offen · beendet (abgelaufen) — die Reiter der Seite. */
+  gruppe: "eingereicht" | "offen" | "beendet";
+  /** E-579: bis wann Justin entscheidet (JJJJ-MM-TT) — nur bei „eingereicht“. */
+  frist: string | null;
+  /** E-579: vom Kunden unterschrieben (Status „eingereicht“, E-540) — dann gibt es keinen Ergebnis-Knopf. */
+  unterschrieben: boolean;
   letztesErgebnis: { am: string; ergebnis: KontaktErgebnis | null; text: string; wer: string; notiz: string | null; rueckrufUm: string | null } | null;
   /** Der zuletzt vereinbarte Rückruf ist heute oder schon vorbei — die Zeile steht dann oben. */
   rueckruf: "heute" | "ueberfaellig" | null;
@@ -245,17 +257,31 @@ export async function angeboteOffen(): Promise<AngebotOffenZeile[]> {
   const tel9 = Array.from(new Set(kontakte.map((k) => telefonSchluessel(k.telefon)).filter((t): t is string => !!t)));
   const karten = await kartenKandidaten(pids, mails, tel9);
   const heute = berlinToday();
+  const [{ angebotGruppe }, { kapitalCAnfrageAus, kapitalCAnfrageWartet }] = await Promise.all([
+    import("../../shared/fiaon-angebotsliste"), import("../../shared/fiaon-global-angebot-kapital-c-anfrage"),
+  ]);
   return angeboteSortieren(rows.map((a, i): AngebotOffenZeile => {
     const k = kontakte[i];
     const personId = a.person_id != null ? Number(a.person_id) : null;
     const karte = karteZuordnen({ personId, email: k.email, telefon: k.telefon }, karten);
     const lk = alsObjekt(a.letzter_kontakt);
     const rueckrufUm = lk.am && lk.ergebnis === "rueckruf" && lk.rueckrufUm ? String(lk.rueckrufUm) : null;
+    // E-579: die Gruppe der Liste (eingereicht · offen · beendet = abgelaufen) und bis wann Justin entscheidet.
+    const status = angebotStatusAus({ status: a.status, gueltig_bis: a.gueltig_bis, schalter: a.schalter }, heute);
+    const sch = alsObjekt(a.schalter);
+    const zurPruefung = String(a.status) === "offen" && kapitalCAnfrageWartet(sch);
+    const gruppe = angebotGruppe({ status, zurPruefung });
+    const frist = gruppe !== "eingereicht" ? null
+      : String(a.status) === "eingereicht" ? isoTag(alsObjekt(sch.pruefung).bindungBis) : (kapitalCAnfrageAus(sch)?.faelligAm ?? null);
     return {
       id: Number(a.id), angebotRef: String(a.angebot_ref), art: angebotArt(a.fassung),
       kunde: k.name, firma: k.firma, email: k.email, telefon: k.telefon,
       gueltigBis: isoTag(a.gueltig_bis),
-      abgelaufen: angebotStatusAus({ status: a.status, gueltig_bis: a.gueltig_bis, schalter: a.schalter }, heute) === "abgelaufen",
+      abgelaufen: status === "abgelaufen",
+      gruppe: gruppe === "eingereicht" ? "eingereicht" : status === "abgelaufen" ? "beendet" : "offen",
+      frist,
+      // E-540: ein unterschriebener Auftrag — Ergebnis eintragen geht nicht mehr (Justin nimmt an oder lehnt ab).
+      unterschrieben: String(a.status) === "eingereicht",
       letztesErgebnis: lk.am ? {
         am: String(lk.am), ergebnis: kontaktErgebnisLesen(lk.ergebnis), text: String(lk.was ?? ""), wer: String(lk.wer ?? ""),
         notiz: lk.notiz ? String(lk.notiz) : null, rueckrufUm: lk.rueckrufUm ? String(lk.rueckrufUm) : null,

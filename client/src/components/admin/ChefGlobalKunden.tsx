@@ -33,6 +33,7 @@ import ChefGlobalGespraeche from "./ChefGlobalGespraeche";
 import ChefGlobalZugaenge from "./ChefGlobalZugaenge";
 import { Rundgang } from "@/components/agent/Rundgang";
 import { RUNDGAENGE } from "@/pages/agent/rundgaenge";
+import { sucheLesen, suchePasst } from "@shared/fiaon-angebotsliste";
 import "@/styles/office-rundgang.css";
 import "@/styles/chef-global-kunden.css";
 
@@ -96,9 +97,12 @@ export default function ChefGlobalKunden() {
     uns: zeilen.filter((z) => passt("uns", z.lage.gruppe)).length, wartet: zeilen.filter((z) => passt("wartet", z.lage.gruppe)).length, alle: zeilen.length,
   };
   const s = suche.trim().toLowerCase();
+  // E-579 (17.12.2026): tolerante Namenssuche (shared/fiaon-angebotsliste.ts) — vorher fand „Nachname Vorname“, „Muller“ für „Müller“
+  // oder ein Bindestrich nichts, weil der ganze Text am Stück verglichen wurde.
+  const q = sucheLesen(suche);
   const sichtbar = zeilen
     .filter((z) => passt(filter, z.lage.gruppe))
-    .filter((z) => !s || [z.m.llc, z.m.firma, z.m.kunde, z.m.ref, z.m.email].some((x) => String(x ?? "").toLowerCase().includes(s)))
+    .filter((z) => suchePasst([z.m.llc, z.m.firma, z.m.kunde, z.m.ref, z.m.email], q))
     .sort((a, b) => Number(b.lage.neu) - Number(a.lage.neu));
 
   const waehlen = (ref: string) => navigate(`${PFAD}?akte=${encodeURIComponent(ref)}`);

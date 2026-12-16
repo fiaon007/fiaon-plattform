@@ -561,7 +561,7 @@ titel("L  E-556 Runde 5 (Gegenprüfung 4): Office-Texte ohne „Justin liest/fü
   ok(!/Paket-Idee:/.test(lw.replace(/^\s*\/\/.*$/gm, "")) && /– Passender Weg: /.test(lw), "Runde 5: Anruf-Karte und „Termin steht“ ohne „Paket-Idee“ — der passende Weg");
   // Global-Liste im Office: Spalte „Leistung“.
   const gl = lies("client/src/pages/agent/global.tsx");
-  ok(/<span>Firma<\/span><span>Leistung<\/span>/.test(gl) && /placeholder="Firma, Ort, Referenz, Leistung …"/.test(gl) && /data-titel="Leistung"/.test(gl) && !/<span>Paket<\/span>|data-titel="Paket"/.test(gl),
+  ok(/<span>Firma<\/span><span>Leistung<\/span>/.test(gl) && /placeholder="Firma, (Name, )?Ort, Referenz, Leistung …"/.test(gl) /* E-579: „Name“ dazu (Namenssuche) */ && /data-titel="Leistung"/.test(gl) && !/<span>Paket<\/span>|data-titel="Paket"/.test(gl),
     "Runde 5: Global-Liste — Spalte und Suchfeld „Leistung“ statt „Paket“");
   // Kundenmails rund um „Mein Auftrag“: die Zeile heißt „Leistung“ (englisch „Service“), nie mehr „Paket:“ / „Package:“.
   const { mailRendern } = await import("../server/mail/motor");

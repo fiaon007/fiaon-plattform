@@ -561,7 +561,12 @@ export const RUNDGANG_CALENDAR: RundgangSchritt[] = [
       // 29.10.2026 (E-458 Nr. 11) mitgezogen: Erinnerungen und Ergebnis-Pflicht beim Global-Gespräch.
       + "Das Unternehmen bekommt am Vortag und eine Stunde vorher eine Erinnerung. Ist das Gespräch vorbei, fragt die Karte "
       + "nach dem Ergebnis: „Stattgefunden“, „Nicht erreicht“ (das Unternehmen bekommt einmal eine Mail mit dem Link für eine "
-      + "neue Zeit) oder „Verschoben“. Ohne Eintrag bekommst du eine halbe Stunde nach dem Ende die Aufgabe „Ergebnis fehlt“, "
+      + "neue Zeit) oder „Verschoben“. "
+      // 17.12.2026 (E-580) mitgezogen: Verschieben öffnet gleich das Feld mit der alten Zeit, Fehler stehen im Fenster.
+      + "„Verschoben“ (und „Verschieben“ im Termin) öffnet gleich das Feld mit der bisherigen Zeit — du änderst nur Tag oder Uhrzeit "
+      + "und speicherst. Klappt es nicht (zum Beispiel liegt zu der Zeit schon ein Termin), steht der Grund rot im Fenster. "
+      + "Auch ein Termin auf „nicht erschienen — offen“ lässt sich verschieben, wenn der Kunde eine neue Zeit nennt. "
+      + "Ohne Eintrag bekommst du eine halbe Stunde nach dem Ende die Aufgabe „Ergebnis fehlt“, "
       + "am nächsten Werktag um 9 Uhr erfährt es die Leitung — „verpasst“ setzt das System nicht mehr von selbst. "
       // 09.11.2026 (E-490 F6) mitgezogen: der Haken „schon persönlich angeschrieben“ (Nachbesserung: auch keine WhatsApp).
       + "Wurde das Unternehmen schon persönlich angeschrieben, setz bei „Nicht erreicht“ den Haken „Kunde schon persönlich angeschrieben — "

@@ -5,6 +5,19 @@ Jede Änderung am System bekommt hier einen Eintrag im selben Commit:
 
 ---
 
+## 17.12.2026 — E-580 (Punkt 2): Termine verschieben geht wieder
+
+- **Warum:** Meeting 16.12. (Team): „Das Verschieben von Terminen funktioniert aktuell nicht.“ Nachgestellt am echten
+  Termin-Dialog: Der Knopf „Verschoben“ öffnete das Fenster ohne das Zeitfeld, das Feld war leer (die Vorbelegung mit der alten Zeit
+  wurde beim Öffnen sofort wieder gelöscht — am Laptop blieb „Speichern“ grau), und lehnte der Server ab, stand der Grund verdeckt hinter
+  dem Fenster oben auf der Seite.
+- **Was jetzt gilt:** „Verschoben“/„Verschieben“ öffnen das Feld mit der bisherigen Zeit; ein Fehler steht rot im Fenster; „Verschieben“
+  steht nur an Terminen, die sich verschieben lassen (eine Regel für Knopf und Server: `shared/fiaon-termin-verschieben.ts`). Neu: ein
+  Termin auf „nicht erschienen — offen“ lässt sich verschieben und ist danach wieder gebucht.
+- **Wo:** Office › Calendar › Termin. Prüfstand `scripts/pruef-termin-verschieben-e580.ts`.
+
+---
+
 ## 17.12.2026 — E-579: Angebotsliste mit Suche und Reitern, Kopf der Kundenakte
 
 - **Warum:** Team-Treffen 14.12. und 16.12.: Die Angebotsliste war sehr unübersichtlich, eine Namenssuche fehlte bzw. fand

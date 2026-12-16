@@ -28,6 +28,8 @@ import { anrufHinweisSie, ABSAGE_HINWEIS_SIE } from "../../shared/fiaon-termin-t
 import { nennform, nennformSql } from "@shared/fiaon-mitarbeiter-name";
 import { LIMIT_PFAD, LIMIT_QUELLE } from "@shared/fiaon-limit-gespraech";
 import { absoluteUrl } from "../fiaon-base-url";
+// E-580: EINE Regel, welcher Termin sich verschieben lässt — derselbe Satz für Knopf (calendar.tsx) und Server.
+import { terminVerschiebbar } from "@shared/fiaon-termin-verschieben";
 
 const router = Router();
 
@@ -1202,21 +1204,16 @@ router.post("/agent/termine/:id/verschieben", requireAgent, async (req: AgentReq
     if (!neu || Number.isNaN(new Date(neu).getTime())) {
       return res.status(400).json({ ok: false, error: "Die neue Zeit ist nicht lesbar." });
     }
-    if (new Date(neu).getTime() < Date.now() - 60_000) {
-      return res.status(400).json({ ok: false, error: "Die neue Zeit liegt in der Vergangenheit." });
-    }
 
     const [t] = (await sqlPool`
-      SELECT t.id, t.person_id, t.agent_id, t.beginn, t.dauer_min, t.quelle, t.status, t.storno_token,
-             -- E-265: Nennform für die Kundenmail zur verschobenen Zeit.
-             (SELECT ${sqlPool.unsafe(nennformSql("ag"))} FROM fiaon_agents ag
-               WHERE ag.id = t.agent_id) AS agent_vorname
-      FROM fiaon_termine t WHERE t.id = ${id}
+      SELECT t.id, t.agent_id, t.quelle, t.status, t.erledigt_am, t.abgesagt_am FROM fiaon_termine t WHERE t.id = ${id}
     `) as any[];
     if (!t) return res.status(404).json({ ok: false, error: "Termin nicht gefunden." });
-    if (t.status !== "gebucht") {
-      return res.status(400).json({ ok: false, error: "Dieser Termin ist nicht mehr offen." });
-    }
+    // E-580 (17.12.2026): EINE Regel für Knopf und Server (shared/fiaon-termin-verschieben.ts). Vorher stand hier nur
+    // „status = gebucht“ mit „Dieser Termin ist nicht mehr offen.“ — auch bei „Nicht erschienen — offen“ (der 12-Stunden-Lauf),
+    // wo der Kunde am Telefon gerade eine neue Zeit nennt. Jetzt geht der Termin dort wieder auf „gebucht“.
+    const darf = terminVerschiebbar({ status: t.status, quelle: t.quelle, erledigtAm: t.erledigt_am, abgesagt: !!t.abgesagt_am });
+    if (!darf.ok) return res.status(400).json({ ok: false, error: darf.grund });
 
     // Wer darf? Der eigene Termin — oder die Leitung. Ein fremder Kalender ist
     // niemandes Sache.
@@ -1238,87 +1235,119 @@ router.post("/agent/termine/:id/verschieben", requireAgent, async (req: AgentReq
       return res.json({ ok: true, beginn: erg.beginn, meldung: erg.meldung, hinweis: erg.hinweis });
     }
 
-    const alt = t.beginn;
-    try {
-      await sqlPool`UPDATE fiaon_termine SET beginn = ${neu}, erinnert_am = NULL WHERE id = ${id}`;
-    } catch (err: any) {
-      // 23P01 = exclusion_violation: die neue Zeit überschneidet einen anderen
-      // Termin. Seit dem 25.08.2026 verbietet die Datenbank das selbst.
-      if (String(err?.code) === "23P01") {
-        return res.status(409).json({
-          ok: false,
-          error: `Zu dieser Zeit läuft schon ein Termin — ein Gespräch dauert ${t.dauer_min ?? 20} Minuten. `
-            + "Bitte eine andere Zeit wählen.",
-        });
-      }
-      if (String(err?.code) === "23505") {
-        return res.status(409).json({ ok: false, error: "Diese Zeit ist bereits vergeben." });
-      }
-      throw err;
-    }
-
-    const wann = (d: any) => new Date(d).toLocaleString("de-DE",
-      { timeZone: "Europe/Berlin", weekday: "short", day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" });
-
-    const [ap] = (await sqlPool`
-      SELECT ref FROM fiaon_applications
-      WHERE person_id = ${t.person_id} AND merged_into IS NULL
-      ORDER BY created_at DESC LIMIT 1
-    `) as any[];
-    if (ap) {
-      await sqlPool`
-        INSERT INTO fiaon_contact_log (person_id, agent_id, agent_name, type, note, ref, created_at)
-        VALUES (${t.person_id}, ${req.agent!.id}, ${req.agent!.name}, 'system',
-                ${`Termin verschoben: ${wann(alt)} → ${wann(neu)}.`}, ${ap.ref}, NOW())
-      `.catch(() => {});
-    }
-
-    // Der Kunde erfährt die neue Zeit. Misslingt die Mail, ist der Termin
-    // trotzdem verschoben — aber die Antwort sagt es, damit der Mitarbeiter
-    // von sich aus anruft.
-    // 18.09.2026: dieselbe Bestätigung wie nach einer Buchung (siehe
-    // bestaetigungSenden) — vorher ein Handversand, den die Rollenprüfung für
-    // jeden außer der Verwaltung ablehnte, und dem Uhrzeit und Storno-Link fehlten.
-    let mailOk = false;
-    try {
-      // Vertretung (01.10.2026, Gegenprüfung): Liegt die NEUE Zeit bei einem Abwesenden vor „bis",
-      // ruft der Vertreter an — die Bestätigung nennt ihn, wie nach jeder Buchung (anruferFuer).
-      let anrufer = String(t.agent_vorname || "Ihr Ansprechpartner");
-      try {
-        const { anruferFuer } = await import("../lib/fiaon-abwesenheit");
-        anrufer = await anruferFuer(Number(t.agent_id), neu, anrufer, sqlPool, t.quelle);
-      } catch { /* ohne Abwesenheit: der Gebuchte */ }
-      const erg = await bestaetigungSenden({
-        personId: Number(t.person_id),
-        agentVorname: anrufer,
-        datumText: berlinDatumText(neu),
-        uhrzeit: berlinUhrzeit(neu),
-        quelle: String(t.quelle || ""),
-        stornoToken: String(t.storno_token || ""),
-      }, {
-        zusatz: { verschoben_von: wann(alt) },
-        verlaufText: `Terminbestätigung nach dem Verschieben versandt (${berlinDatumText(neu)} um ${berlinUhrzeit(neu)} Uhr).`,
-        ausgeloestVon: req.agent!.name,
-        ausgeloestAgentId: req.agent!.id,
-      });
-      mailOk = erg?.status === "versandt";
-    } catch (e) {
-      console.error("[TERMIN] Bestätigung nach dem Verschieben:", e);
-    }
-
-    res.json({
-      ok: true,
-      beginn: neu,
-      meldung: `Verschoben auf ${wann(neu)}.`,
-      hinweis: mailOk
-        ? "Der Kunde hat die neue Zeit per Mail bekommen."
-        : "Die Bestätigungsmail ging nicht raus — bitte den Kunden kurz selbst informieren.",
-    });
+    const erg = await privatTerminVerschieben(id, new Date(neu), { id: req.agent!.id, name: req.agent!.name });
+    if (!erg.ok) return res.status(erg.status).json({ ok: false, error: erg.error });
+    res.json({ ok: true, beginn: erg.beginn, meldung: erg.meldung, hinweis: erg.hinweis });
   } catch (err) {
     console.error("[TERMIN] verschieben:", err);
     res.status(500).json({ ok: false, error: "Serverfehler" });
   }
 });
+
+/**
+ * E-580 (17.12.2026): Der Privat-Weg des Verschiebens als Funktion (Route oben, Prüfstand scripts/pruef-termin-verschieben-e580.ts).
+ * Die Zugriffsprüfung macht der Aufrufer. Neue Zeit in der Zukunft (eine Minute Toleranz), Regel terminVerschiebbar, Überschneidung
+ * verbietet die Datenbank selbst (23P01). Ein „Nicht erschienen — offen“ (verpasst, ohne erledigt_am) geht wieder auf „gebucht“.
+ * Danach: Zeile im Kontaktverlauf, die Terminbestätigung mit der neuen Zeit (misslingt sie, sagt der Hinweis es).
+ */
+export async function privatTerminVerschieben(
+  id: number, neu: Date, wer: { id: number | null; name: string },
+): Promise<{ ok: true; beginn: Date; meldung: string; hinweis: string; wiederOffen: boolean } | { ok: false; status: number; error: string }> {
+  if (Number.isNaN(neu.getTime())) return { ok: false, status: 400, error: "Die neue Zeit ist nicht lesbar." };
+  if (neu.getTime() < Date.now() - 60_000) return { ok: false, status: 400, error: "Die neue Zeit liegt in der Vergangenheit." };
+  const [t] = (await sqlPool`
+    SELECT t.id, t.person_id, t.agent_id, t.beginn, t.dauer_min, t.quelle, t.status, t.storno_token, t.erledigt_am, t.abgesagt_am,
+           -- E-265: Nennform für die Kundenmail zur verschobenen Zeit.
+           (SELECT ${sqlPool.unsafe(nennformSql("ag"))} FROM fiaon_agents ag
+             WHERE ag.id = t.agent_id) AS agent_vorname
+    FROM fiaon_termine t WHERE t.id = ${id}
+  `) as any[];
+  if (!t) return { ok: false, status: 404, error: "Termin nicht gefunden." };
+  const darf = terminVerschiebbar({ status: t.status, quelle: t.quelle, erledigtAm: t.erledigt_am, abgesagt: !!t.abgesagt_am });
+  if (!darf.ok) return { ok: false, status: 400, error: darf.grund };
+
+  const alt = t.beginn;
+  try {
+    // Dieselbe Regel noch einmal im UPDATE — hat ein Kollege den Termin eben abgeschlossen, schreibt hier nichts.
+    const r = (await sqlPool`
+      UPDATE fiaon_termine SET beginn = ${neu}, erinnert_am = NULL, status = 'gebucht', updated_at = NOW()
+       WHERE id = ${id}
+         AND (status = 'gebucht' OR (status = 'verpasst' AND erledigt_am IS NULL AND quelle <> 'global'))
+         AND abgesagt_am IS NULL
+      RETURNING id`) as any[];
+    if (!r.length) return { ok: false, status: 409, error: "Der Termin hat sich eben geändert — bitte den Kalender neu laden." };
+  } catch (err: any) {
+    // 23P01 = exclusion_violation: die neue Zeit überschneidet einen anderen
+    // Termin. Seit dem 25.08.2026 verbietet die Datenbank das selbst.
+    if (String(err?.code) === "23P01") {
+      return {
+        ok: false, status: 409,
+        error: `Zu dieser Zeit läuft schon ein Termin — ein Gespräch dauert ${t.dauer_min ?? 20} Minuten. Bitte eine andere Zeit wählen.`,
+      };
+    }
+    if (String(err?.code) === "23505") return { ok: false, status: 409, error: "Diese Zeit ist bereits vergeben." };
+    throw err;
+  }
+
+  const wann = (d: any) => new Date(d).toLocaleString("de-DE",
+    { timeZone: "Europe/Berlin", weekday: "short", day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" });
+
+  const [ap] = (await sqlPool`
+    SELECT ref FROM fiaon_applications
+    WHERE person_id = ${t.person_id} AND merged_into IS NULL
+    ORDER BY created_at DESC LIMIT 1
+  `) as any[];
+  if (ap) {
+    await sqlPool`
+      INSERT INTO fiaon_contact_log (person_id, agent_id, agent_name, type, note, ref, created_at)
+      VALUES (${t.person_id}, ${wer.id}, ${wer.name}, 'system',
+              ${`Termin verschoben: ${wann(alt)} → ${wann(neu)}.${darf.wiederOeffnen ? " (War als „nicht erschienen“ markiert — wieder offen.)" : ""}`}, ${ap.ref}, NOW())
+    `.catch((e) => console.error(`[TERMIN] Verschieben von Termin ${id} nicht im Verlauf vermerkt:`, String(e).slice(0, 160)));
+  }
+
+  // Der Kunde erfährt die neue Zeit. Misslingt die Mail, ist der Termin
+  // trotzdem verschoben — aber die Antwort sagt es, damit der Mitarbeiter
+  // von sich aus anruft.
+  // 18.09.2026: dieselbe Bestätigung wie nach einer Buchung (siehe
+  // bestaetigungSenden) — vorher ein Handversand, den die Rollenprüfung für
+  // jeden außer der Verwaltung ablehnte, und dem Uhrzeit und Storno-Link fehlten.
+  let mailOk = false;
+  try {
+    // Vertretung (01.10.2026, Gegenprüfung): Liegt die NEUE Zeit bei einem Abwesenden vor „bis",
+    // ruft der Vertreter an — die Bestätigung nennt ihn, wie nach jeder Buchung (anruferFuer).
+    let anrufer = String(t.agent_vorname || "Ihr Ansprechpartner");
+    try {
+      const { anruferFuer } = await import("../lib/fiaon-abwesenheit");
+      anrufer = await anruferFuer(Number(t.agent_id), neu, anrufer, sqlPool, t.quelle);
+    } catch { /* ohne Abwesenheit: der Gebuchte */ }
+    const erg = await bestaetigungSenden({
+      personId: Number(t.person_id),
+      agentVorname: anrufer,
+      datumText: berlinDatumText(neu),
+      uhrzeit: berlinUhrzeit(neu),
+      quelle: String(t.quelle || ""),
+      stornoToken: String(t.storno_token || ""),
+    }, {
+      zusatz: { verschoben_von: wann(alt) },
+      verlaufText: `Terminbestätigung nach dem Verschieben versandt (${berlinDatumText(neu)} um ${berlinUhrzeit(neu)} Uhr).`,
+      ausgeloestVon: wer.name,
+      ausgeloestAgentId: wer.id,
+    });
+    mailOk = erg?.status === "versandt";
+  } catch (e) {
+    console.error("[TERMIN] Bestätigung nach dem Verschieben:", e);
+  }
+
+  return {
+    ok: true,
+    beginn: neu,
+    wiederOffen: darf.wiederOeffnen,
+    meldung: `Verschoben auf ${wann(neu)}.`,
+    hinweis: mailOk
+      ? "Der Kunde hat die neue Zeit per Mail bekommen."
+      : "Die Bestätigungsmail ging nicht raus — bitte den Kunden kurz selbst informieren.",
+  };
+}
 
 // ═══════════════════════════════════════════════════════════════════════════
 // TERMIN ÜBERGEBEN — EINE FUNKTION, ZWEI TÜREN (05.09.2026, E-126)

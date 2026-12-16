@@ -169,6 +169,8 @@ select.ca-feld option{color:#0f172a}
 .ca-zu{width:40px;height:40px;border-radius:12px;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.06);color:#cbd5e1;display:grid;place-items:center;cursor:pointer;flex:0 0 40px}
 .ca-dialog-zeile{display:flex;align-items:center;gap:10px;font-size:14px;color:#e5e7eb;padding:8px 0;border-top:1px solid rgba(255,255,255,.07)}
 .ca-dialog-zeile svg{color:#93c5fd;flex:0 0 auto}
+/* E-580: der Grund, warum der Server eine Aktion im Dialog abgelehnt hat — im Dialog, nicht verdeckt oben auf der Seite (kein Blau, E-567). */
+.ca-dialog-fehler{margin:12px 0 0;padding:10px 14px;border-radius:12px;background:rgba(248,113,113,.12);border:1px solid rgba(248,113,113,.38);color:#fecaca;font-size:13.5px;line-height:1.45}
 .ca-dialog-zeile small{color:#9ca3af;font-size:12.5px}
 .ca-notiz{margin:10px 0 0;padding:12px 14px;border-radius:14px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08);font-size:13.5px;line-height:1.55;color:#cbd5e1;white-space:pre-wrap;overflow-wrap:anywhere}
 .ca-dialog-aktionen{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}

@@ -253,7 +253,12 @@ titel("A7 · E-490 F6: „Nicht erreicht“ mit dem Haken „Kunde schon persön
     !/NICHT_ERREICHT_FRAGE/.test(cal) && (cal.match(/\{OHNE_MAIL_HAKEN\}/g) ?? []).length === 3 && /onNichtZustande\("nicht_erschienen", \{ ohneMail \}\)/.test(cal)
     && /onVerpasst\(\{ ohneMail \}\)/.test(cal) && /GLOBAL_GRUENDE_MIT_MAIL\.includes\(g\.key\) \? \{ ohneMail \} : \{\}/.test(cal)
     && cal.indexOf("{OHNE_MAIL_HAKEN}", cal.indexOf("Warum kam das Gespräch nicht zustande?")) < cal.indexOf("{GLOBAL_GRUENDE.map(", cal.indexOf("Warum kam das Gespräch nicht zustande?")));
-  ok("Kalender: beim Öffnen steht der Haken immer auf aus", (cal.match(/setOhneMail\(false\)/g) ?? []).length >= 4);
+  // E-580 (17.12.2026): Der Dialog setzte beim Öffnen per useEffect alles zurück — das löschte auch den Startmodus „verschieben“
+  // und die vorbelegte Zeit (der Verschieben-Fehler aus dem Team). Er ist weg; „aus beim Öffnen“ garantiert jetzt der frische Zustand
+  // jeder Dialog-Instanz (key = Termin + Modus) mit useState(false) — plus die Zurücksetzer an den Knöpfen.
+  ok("Kalender: beim Öffnen steht der Haken immer auf aus",
+    (cal.match(/setOhneMail\(false\)/g) ?? []).length >= 3 && (cal.match(/\[ohneMail, setOhneMail\] = useState\(false\)/g) ?? []).length >= 2
+    && /<Detail key=\{`\$\{tKey\(detail\)\}:\$\{detailModus \?\? ""\}`\}/.test(cal));
   const RG = await import("../client/src/pages/agent/rundgaenge");
   const satz = (l: { text?: string; tipp?: string }[]) => l.map((s) => `${s.text ?? ""} ${s.tipp ?? ""}`).join(" ");
   ok("Rundgänge nachgezogen (Kalender und Chefbüro › Global-Kunden › Gespräche)",

@@ -51,6 +51,8 @@ import { KALENDER_TEXT, kalenderZustandSatz, type KalenderAboSicht } from "@shar
 import { ZeichenSchliessen } from "@/lib/fiaon-zeichen";
 import "@/styles/office-rundgang.css";
 import { TeamKalender } from "./calendar-team";
+// E-580 (17.12.2026): welcher Termin sich verschieben lässt und die bisherige Zeit fürs Feld — dieselbe Regel wie der Server.
+import { terminVerschiebbar, berlinFeldWert } from "@shared/fiaon-termin-verschieben";
 
 // ── Zeit in Europe/Berlin (nie über toISOString, AGENTS.md) ─────────────────
 interface Teile { y: number; m: number; d: number; h: number; min: number; wd: number }
@@ -187,6 +189,8 @@ interface Termin {
   payment_status: string; phone: string | null; phone_country_code: string | null; contact_phone: string | null;
   art?: "verlauf" | "termin"; schluessel?: string; status?: string; abgesagt?: boolean; absageText?: string | null;
   buchungsquelle?: string; person_id?: number | null; quelle?: string; dauer_min?: number | null;
+  /** E-580: gesetzt, sobald ein Mensch das Ergebnis eingetragen hat (fiaon_termine.erledigt_am) — entscheidet über „Verschieben“. */
+  erledigt_am?: string | null;
   // ── WER HAT GEBUCHT? (24.08.2026) ────────────────────────────────────────
   // VORHER leitete die Anzeige das aus `quelle === "termin"` ab — und das ist
   // nur die DATENQUELLE (fiaon_termine statt Verlauf). Ein vom Mitarbeiter
@@ -374,7 +378,12 @@ function CalendarInnen() {
   const [detail, setDetail] = useState<Termin | null>(null);
   // E-458 Nr. 11: „Verschoben“ (Global-Gespräch) öffnet den Dialog gleich beim Verschieben.
   const [detailModus, setDetailModus] = useState<"verschieben" | null>(null);
-  useEffect(() => { if (!detail) setDetailModus(null); }, [detail]);
+  // E-580 (17.12.2026, Team: „Verschieben funktioniert nicht“): Lehnt der Server eine Aktion im Dialog ab, steht der
+  // Grund IM Dialog. Vorher nur oben auf der Seite (.ca-meldung) — verdeckt vom Dialog-Schleier und nach 4,5 s weg.
+  const [dialogFehler, setDialogFehler] = useState<string | null>(null);
+  useEffect(() => { if (!detail) setDetailModus(null); setDialogFehler(null); }, [detail]);
+  /** Eine abgelehnte Aktion: oben melden UND im offenen Dialog zeigen. */
+  const fehlerZeigen = (text: string) => { flash(text, true); setDialogFehler(text); };
   const verschiebenOeffnen = (a: Termin) => { setDetailModus("verschieben"); setDetail(a); };
   const [anlegen, setAnlegen] = useState(false);
   // E-263 (29.09.2026): das Blatt „In meinen Kalender" (Kalender-Abo).
@@ -501,7 +510,7 @@ function CalendarInnen() {
       ? await api(`/agent/termine/${a.id}/ergebnis`, { method: "POST", body: JSON.stringify({ ergebnis: "erledigt" }) })
       : await api(`/agent/calendar/${a.id}/done`, { method: "POST" });
     setBusy(null);
-    if (r.ok) { flash(r.json?.hinweis || "Termin als erledigt markiert."); entfernen(a); setDetail(null); laden(); } else flash(r.json?.error || "Das hat nicht geklappt.", true);
+    if (r.ok) { flash(r.json?.hinweis || "Termin als erledigt markiert."); entfernen(a); setDetail(null); laden(); } else fehlerZeigen(r.json?.error || "Das hat nicht geklappt.");
   };
 
   /** Der Termin, für den gerade das Ergebnis gefragt wird. */
@@ -577,7 +586,7 @@ function CalendarInnen() {
     setBusy(tKey(a));
     const r = await api(`/agent/termine/${a.id}/ergebnis`, { method: "POST", body: JSON.stringify({ ergebnis: "verpasst", ...(ohneMail ? { ohneMail: true } : {}) }) });
     setBusy(null);
-    if (r.ok) { flash(r.json?.hinweis || "Als nicht erschienen vermerkt."); entfernen(a); setDetail(null); laden(); } else flash(r.json?.error || "Das hat nicht geklappt.", true);
+    if (r.ok) { flash(r.json?.hinweis || "Als nicht erschienen vermerkt."); entfernen(a); setDetail(null); laden(); } else fehlerZeigen(r.json?.error || "Das hat nicht geklappt.");
   };
   // ── ZWEI ARTEN, ZWEI WEGE (25.08.2026) ──────────────────────────────────
   // Daniel und Florentine: „Eine Funktion zum Verschieben fehlt."
@@ -589,13 +598,13 @@ function CalendarInnen() {
   // NACHHER entscheidet die ART, welcher Weg genommen wird — der Knopf steht
   // bei beiden.
   const verschieben = async (a: Termin, wert: string) => {
-    setBusy(tKey(a));
+    setBusy(tKey(a)); setDialogFehler(null);
     const r = a.art === "termin"
       ? await api(`/agent/termine/${a.id}/verschieben`, { method: "POST", body: JSON.stringify({ beginn: wert }) })
       : await api(`/agent/calendar/${a.id}/reschedule`, { method: "POST", body: JSON.stringify({ scheduledAt: wert }) });
     setBusy(null);
     if (r.ok) { flash(r.json?.hinweis ? `${r.json.meldung} ${r.json.hinweis}` : (r.json?.meldung || "Termin verschoben.")); setDetail(null); laden(); return true; }
-    flash(r.json?.error || "Das hat nicht geklappt.", true); return false;
+    fehlerZeigen(r.json?.error || "Das hat nicht geklappt."); return false;
   };
   const uebergeben = async (a: Termin, agentId: number, grund: string, trotzdem = false): Promise<boolean> => {
     setBusy(tKey(a));
@@ -610,14 +619,14 @@ function CalendarInnen() {
       }
       return false;
     }
-    flash(r.json?.error || "Die Übergabe hat nicht geklappt.", true); return false;
+    fehlerZeigen(r.json?.error || "Die Übergabe hat nicht geklappt."); return false;
   };
   const absagen = async (a: Termin) => {
     if (a.art !== "termin") return;
     setBusy(tKey(a));
     const r = await api(`/agent/termine/${a.id}/absagen`, { method: "POST" });
     setBusy(null);
-    if (r.ok) { flash("Termin abgesagt – der Kunde wird informiert."); setDetail(null); laden(); } else flash(r.json?.error || "Das hat nicht geklappt.", true);
+    if (r.ok) { flash("Termin abgesagt – der Kunde wird informiert."); setDetail(null); laden(); } else fehlerZeigen(r.json?.error || "Das hat nicht geklappt.");
   };
 
   // ── Glas-Popover im Wochenraster (Hover = flüchtig, Klick = fest) ────────
@@ -888,7 +897,7 @@ function CalendarInnen() {
                  onDetails={() => { setDetail(popover.a); setPopover(null); }} />
       )}
       {detail && (
-        <Detail key={`${tKey(detail)}:${detailModus ?? ""}`} startModus={detailModus}
+        <Detail key={`${tKey(detail)}:${detailModus ?? ""}`} startModus={detailModus} fehler={dialogFehler}
                 a={detail} busy={busy === tKey(detail)} ausser={!inVerfuegbarkeit(tZeit(detail))} onZu={() => setDetail(null)}
                 onErledigt={() => erledigt(detail)} onVerpasst={(o) => verpasst(detail, o)} onVerschieben={(w) => verschieben(detail, w)}
                 onUebergeben={(id, g) => uebergeben(detail, id, g)} onAbsagen={() => absagen(detail)} />
@@ -1157,11 +1166,13 @@ function Popover({ a, fest, links, oben, ausser, onZu, onHalten, onLoslassen, on
 }
 
 // ── Detail-Dialog mit allen Aktionen ─────────────────────────────────────────
-function Detail({ a, busy, ausser, onZu, onErledigt, onVerpasst, onVerschieben, onUebergeben, onAbsagen, startModus }: {
+function Detail({ a, busy, ausser, onZu, onErledigt, onVerpasst, onVerschieben, onUebergeben, onAbsagen, startModus, fehler }: {
   a: Termin; busy: boolean; ausser: boolean; onZu: () => void; onErledigt: () => void; onVerpasst: (opt?: { ohneMail?: boolean }) => void;
   onVerschieben: (wert: string) => Promise<boolean>; onUebergeben: (agentId: number, grund: string) => Promise<boolean>; onAbsagen: () => void;
   /** E-458 Nr. 11: „Verschoben“ beim Global-Gespräch öffnet gleich das Feld für die neue Zeit. */
   startModus?: "verschieben" | null;
+  /** E-580: der Grund, warum der Server die letzte Aktion abgelehnt hat — steht im Dialog. */
+  fehler?: string | null;
 }) {
   // E-490 F6: „nicht_erreicht“ = die Rückfrage beim Global-Gespräch, mit dem Haken „schon persönlich angeschrieben“.
   const [modus, setModus] = useState<null | "verschieben" | "uebergeben" | "absagen" | "nicht_erreicht">(startModus ?? null);
@@ -1185,25 +1196,25 @@ function Detail({ a, busy, ausser, onZu, onErledigt, onVerpasst, onVerschieben, 
   // der andere stimmt schon. Ein leeres Feld verlangt beides neu und
   // verzeiht keinen Fehler.
   // ══════════════════════════════════════════════════════════════════════════
-  const [wert, setWert] = useState(() => {
-    try {
-      const d = new Date(a.scheduled_at ?? "");
-      if (isNaN(d.getTime())) return "";
-      // Berliner Wandzeit im Format, das `datetime-local` erwartet.
-      const t = new Intl.DateTimeFormat("sv-SE", {
-        timeZone: "Europe/Berlin", year: "numeric", month: "2-digit", day: "2-digit",
-        hour: "2-digit", minute: "2-digit", hour12: false,
-      }).format(d);
-      return t.replace(" ", "T").slice(0, 16);
-    } catch { return ""; }
-  });
+  // Berliner Wandzeit im Format, das `datetime-local` erwartet (shared/fiaon-termin-verschieben.ts, nur formatToParts).
+  const [wert, setWert] = useState(() => berlinFeldWert(a.scheduled_at ?? null));
   const [kollegen, setKollegen] = useState<{ id: number; name: string; rolle: string; zustaendig?: boolean; imDienst?: boolean | null; listeVoll?: boolean; mandate?: number; mandateMax?: number }[]>([]);
   const [soll, setSoll] = useState<string | null>(null);
   const [agentId, setAgentId] = useState("");
   const [grund, setGrund] = useState("");
   const tel = tPhone(a); const d = tZeit(a); const istTermin = a.art === "termin"; const gebucht = istTermin && !a.abgesagt && a.status !== "verpasst";
   const mara = tMara(a);
-  useEffect(() => { setModus(null); setWert(""); setAgentId(""); setGrund(""); setOhneMail(false); }, [a]);
+  // ══════════════════════════════════════════════════════════════════════════
+  // E-580 (17.12.2026): HIER STAND EIN „ZURÜCKSETZEN BEI NEUEM TERMIN“ — UND ES LIEF SCHON BEIM ÖFFNEN
+  //
+  // useEffect(() => { setModus(null); setWert(""); … }, [a]) lief nach dem ERSTEN Zeichnen. Damit war (1) der Startmodus
+  // „verschieben“ (Knopf „Verschoben“ an der Zeile) sofort wieder weg und (2) die Vorbelegung mit der bisherigen Zeit
+  // (26.08.2026, Punkt 7 aus dem Team-Feedback) sofort wieder leer — am Laptop blieb „Speichern“ grau, bis Tag UND Uhrzeit neu
+  // getippt waren. Das Zurücksetzen braucht es nicht: Der Dialog trägt key = Termin + Modus (unten), ein anderer Termin
+  // ist eine neue Instanz mit frischem Zustand. Nachgestellt und abgesichert im Prüfstand pruef-termin-verschieben-e580.
+  // ══════════════════════════════════════════════════════════════════════════
+  // E-580: „Verschieben“ nur, wo es der Server auch tut (abgesagt / abgeschlossen → nicht; „nicht erschienen — offen“ → ja).
+  const verschiebbar = istTermin ? terminVerschiebbar({ status: a.status, quelle: a.buchungsquelle ?? null, erledigtAm: a.erledigt_am ?? null, abgesagt: a.abgesagt }) : { ok: true as const, wiederOeffnen: false };
   // Mit ?termin= sortiert der Server die Zuständigen nach oben (C12-e).
   useEffect(() => {
     if (modus !== "uebergeben") return;
@@ -1240,7 +1251,7 @@ function Detail({ a, busy, ausser, onZu, onErledigt, onVerpasst, onVerschieben, 
             {/* 25.08.2026: VORHER nur für Verlaufseinträge — bei einem echten
                 Termin fehlte der Knopf ganz (Meldung Daniel/Florentine).
                 NACHHER bei jedem. */}
-            <button type="button" className="ca-knopf still" onClick={() => setModus("verschieben")}>Verschieben</button>
+            {verschiebbar.ok && <button type="button" className="ca-knopf still" onClick={() => setModus("verschieben")}>Verschieben</button>}
             {/* E-490 F6: Beim Global-Gespräch öffnet „Nicht erreicht“ die Rückfrage mit dem Haken (Modus „nicht_erreicht“). */}
             {istTermin && !a.abgesagt && <button type="button" className="ca-knopf still" disabled={busy} onClick={() => { if (istGlobal) { setOhneMail(false); setModus("nicht_erreicht"); } else onVerpasst(); }} title={istGlobal ? globalFolge("nicht_erreicht") : "Kunde ist nicht erschienen – zählt als Fehlversuch"}>{istGlobal ? "Nicht erreicht" : "Nicht erschienen"}</button>}
             {istTermin && !a.abgesagt && <button type="button" className="ca-knopf still" disabled={busy} onClick={() => setModus("uebergeben")}><UserRoundCheck size={15} strokeWidth={1.75} /> Übergeben</button>}
@@ -1267,9 +1278,11 @@ function Detail({ a, busy, ausser, onZu, onErledigt, onVerpasst, onVerschieben, 
         )}
         {!mara && tSelbstGebucht(a) && !modus && <p className="ca-lade" style={{ marginTop: 12 }}>Diese Zeit hat der Kunde selbst gewählt. Verschieben geht — sag ihm vorher Bescheid; die neue Zeit bekommt er auch per Mail.</p>}
 
-        {modus === "verschieben" && (
+        {fehler && <p className="ca-dialog-fehler" role="alert" data-dialog-fehler>{fehler}</p>}
+        {modus === "verschieben" && !verschiebbar.ok && <p className="ca-dialog-fehler" role="alert">{verschiebbar.grund}</p>}
+        {modus === "verschieben" && verschiebbar.ok && (
           <div className="ca-form">
-            <p>{istGlobal ? `Neuer Zeitpunkt (deutsche Zeit). ${globalFolge("verschoben")}` : "Neuer Zeitpunkt (deutsche Zeit). Die Erinnerung wird erneut fällig."}</p>
+            <p>{istGlobal ? `Neuer Zeitpunkt (deutsche Zeit). ${globalFolge("verschoben")}` : "Neuer Zeitpunkt (deutsche Zeit). Die Erinnerung wird erneut fällig."}{verschiebbar.wiederOeffnen ? " Der Termin war als „nicht erschienen“ markiert und ist danach wieder offen." : ""}</p>
             <input type="datetime-local" className="ca-feld" value={wert} onChange={(e) => setWert(e.target.value)} aria-label="Neuer Zeitpunkt" />
             {/* Mitternacht ist fast nie gemeint — meist wurde die Uhrzeit
                 vergessen. Lieber nachfragen als still um 00:00 buchen. */}

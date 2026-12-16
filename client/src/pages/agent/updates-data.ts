@@ -84,6 +84,26 @@ export interface AgentUpdate {
 // Neueste zuerst.
 export const AGENT_UPDATES: AgentUpdate[] = [
   {
+    // E-580 (17.12.2026, Meeting 16.12., Team): „Verschieben funktioniert nicht“ — behoben.
+    id: "2026-12-17-e580-termin-verschieben",
+    date: "2026-12-17",
+    category: "Behoben",
+    title: "Termine verschieben geht wieder mit einem Klick",
+    summary:
+      "„Verschoben“ öffnet jetzt sofort das Feld mit der bisherigen Zeit – du änderst nur Tag oder Uhrzeit und speicherst. "
+      + "Klappt es nicht, steht der Grund rot im Fenster statt unsichtbar oben auf der Seite.",
+    changes: [
+      "Vorher war das Feld leer und „Speichern“ am Laptop grau, bis Tag UND Uhrzeit neu getippt waren.",
+      "Lehnt das System ab (zum Beispiel liegt zu der Zeit schon ein Termin), siehst du den Grund im Termin-Fenster.",
+      "„Nicht erschienen — offen“: Nennt der Kunde am Telefon eine neue Zeit, verschiebst du den Termin direkt – er ist danach wieder offen.",
+      "Abgesagte und schon abgeschlossene Termine zeigen kein „Verschieben“ mehr – dafür „Termin anlegen“.",
+    ],
+    howto: [
+      "Calendar → Termin antippen → „Verschieben“ (oder an der Zeile „Verschoben“) → Tag/Uhrzeit ändern → „Speichern“.",
+    ],
+    link: { href: "/agent/kalender", label: "Zum Calendar" },
+  },
+  {
     // E-567 (10.12.2026, Scheibe 3): fünf Räume im neuen Stil. Nicht „wichtig“ — alles geht wie vorher, nur klarer.
     id: "2026-12-10-e567-raeume-1",
     date: "2026-12-10",

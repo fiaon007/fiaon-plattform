@@ -5,6 +5,23 @@ Jede Änderung am System bekommt hier einen Eintrag im selben Commit:
 
 ---
 
+## 17.12.2026 — E-580 (Punkt 1): „Nicht mehr kontaktieren“ — Kontakt-Sperre mit Grund
+
+- **Warum:** Meeting 14.12. (Konsens): Abgelehnte Personen wurden wieder angerufen oder angeschrieben — es gab keinen Ort für
+  „nie wieder kontaktieren“ mit Grund. Vertriebssperre, Werbesperre und „kein Interesse“ an der Firmen-Karte hielten keinen Grund fest
+  und reichten nicht über Person, Karte, Angebot und Adresse; „kein Interesse“ überschrieb die nächste Website-Anfrage.
+- **Was jetzt gilt:** EINE Tabelle `fiaon_kontakt_sperren` (Migration 139, gleiche DDL zur Laufzeit) mit Pflicht-Grund (Auswahl + Worte),
+  Datum und wer; trifft über Person, Firmen-Karte, E-Mail und Telefon. Wirkung: Marke in Office und Chefbüro; raus aus „Jetzt dran“,
+  Rückruf-Erinnerungen und Lead-Takt; keine automatische Mail (Tür wie die Werbesperre, Zahlungspost bleibt) und keine WhatsApp
+  (Vorlagen und automatische Texte); an der Person Werbesperre und Vertriebssperre (nie bei Zahlern); Honorarrechner und
+  Angebots-Anlage für die Adresse gesperrt — Justin bekommt einen Hinweis statt eines Angebots, der Besucher nur einen neutralen Dank.
+  Beim Ablehnen im Prüfvorbehalt ist „Nicht mehr kontaktieren“ vorgeschlagen (Haken an). Aufheben nur durch die Leitung, mit Grund
+  (die Zeile bleibt als Protokoll; die Vertriebssperre kommt zurück, die Werbesperre nicht). Niemand wird deaktiviert oder gelöscht.
+- **Wo:** Office › Firmen (Karte), Office › Akte, Office › Global › Offene Angebote (Marke), Chefbüro › Global-Aufträge › Kontakt-Sperren
+  und › Individualangebote (Ablehnen). Prüfstand `scripts/pruef-kontakt-sperre-e580.ts`.
+
+---
+
 ## 17.12.2026 — E-580 (Punkt 2): Termine verschieben geht wieder
 
 - **Warum:** Meeting 16.12. (Team): „Das Verschieben von Terminen funktioniert aktuell nicht.“ Nachgestellt am echten

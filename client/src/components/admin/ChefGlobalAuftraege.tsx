@@ -46,11 +46,13 @@ import "@/styles/chef-mailwerk.css";
 import "@/styles/chef-global.css";
 
 const ChefGlobalAngebote = lazy(() => import("./ChefGlobalAngebote"));
+const ChefKontaktSperren = lazy(() => import("./ChefKontaktSperren"));
 // E-425: das Geschäftspartner-CRM steht im Reiter „Geschäftspartner“ über den Kooperationsverträgen (keine neue Chef-Seite).
 const ChefGeschaeftspartner = lazy(() => import("./ChefGeschaeftspartner"));
-type Reiter = "auftraege" | "angebote" | "partner";
+// E-580 (17.12.2026): Reiter „Kontakt-Sperren“ — „Nicht mehr kontaktieren“ mit Grund (kein neuer Raum, E-568).
+type Reiter = "auftraege" | "angebote" | "partner" | "sperren";
 const reiterAusAdresse = (): Reiter => {
-  try { const r = new URLSearchParams(window.location.search).get("reiter"); return r === "angebote" || r === "partner" ? r : "auftraege"; } catch { return "auftraege"; }
+  try { const r = new URLSearchParams(window.location.search).get("reiter"); return r === "angebote" || r === "partner" || r === "sperren" ? r : "auftraege"; } catch { return "auftraege"; }
 };
 
 type Status = "offen" | "bezahlt" | "gestartet" | "storniert";
@@ -110,9 +112,12 @@ export default function ChefGlobalAuftraege() {
         <button type="button" role="tab" aria-selected={reiter === "auftraege"} className={reiter === "auftraege" ? "aktiv" : ""} onClick={() => wechseln("auftraege")}>Aufträge</button>
         <button type="button" role="tab" aria-selected={reiter === "angebote"} className={reiter === "angebote" ? "aktiv" : ""} onClick={() => wechseln("angebote")}>Individualangebote</button>
         <button type="button" role="tab" aria-selected={reiter === "partner"} className={reiter === "partner" ? "aktiv" : ""} onClick={() => wechseln("partner")}>Geschäftspartner</button>
+        <button type="button" role="tab" aria-selected={reiter === "sperren"} className={reiter === "sperren" ? "aktiv" : ""} onClick={() => wechseln("sperren")} data-reiter="kontakt-sperren">Kontakt-Sperren</button>
       </div>
       {reiter === "auftraege"
         ? <AuftraegeListe />
+        : reiter === "sperren"
+          ? <Suspense fallback={<Geruest zeilen={4} />}><ChefKontaktSperren /></Suspense>
         : reiter === "partner"
           ? <Suspense fallback={<Geruest zeilen={4} />}><ChefGeschaeftspartner /><ChefGlobalAngebote nur="partner" /></Suspense>
           : <Suspense fallback={<Geruest zeilen={4} />}><ChefGlobalAngebote nur="kunden" /></Suspense>}

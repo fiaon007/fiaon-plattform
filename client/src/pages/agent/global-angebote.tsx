@@ -36,6 +36,7 @@ import "@/styles/office-pipeline.css";
 import "@/styles/office-rundgang.css";
 import "@/styles/office-global.css";
 import "@/styles/office-backoffice.css";
+import { KONTAKT_SPERRE_WORTE } from "@shared/fiaon-kontakt-sperre";
 
 interface Zeile {
   id: number; angebotRef: string; art: keyof typeof ANGEBOT_ART_TEXT;
@@ -47,6 +48,8 @@ interface Zeile {
   /** E-554 Nachbesserung: der vereinbarte Rückruf ist heute oder vorbei — die Zeile steht oben. */
   rueckruf?: "heute" | "ueberfaellig" | null;
   firmaId: number | null; cockpitLink: string | null;
+  /** E-580: „Nicht mehr kontaktieren“ (Grund, seit, von) — die Zeile steht dann unten. */
+  kontaktSperre?: string | null;
 }
 type Zustand = "laedt" | "ok" | "kein_zugriff" | "fehler";
 type Gruppe = "eingereicht" | "offen" | "beendet";
@@ -205,6 +208,8 @@ function Innen() {
                           <span className="bo-eingereicht"><i aria-hidden="true" />{z.unterschrieben ? "Unterschrieben" : "Zur Prüfung eingereicht"} — Justin entscheidet{z.frist ? ` bis ${tagWort(z.frist, heute)}` : ""}</span>
                         ) : <small>gültig bis <span className={z.abgelaufen ? "warn" : "hell"}>{tagText(z.gueltigBis)}</span>{z.abgelaufen ? " · abgelaufen" : ""}</small>}
                         {z.rueckruf && <span className={`pi-marke ${z.rueckruf === "ueberfaellig" ? "dringend" : "warn"}`} style={{ justifySelf: "start" }}>{z.rueckruf === "ueberfaellig" ? "Rückruf überfällig" : "Rückruf heute"}</span>}
+                        {/* E-580: „Nicht mehr kontaktieren“ — kein Anruf mehr; das Angebot bleibt sichtbar, bis Justin es schließt. */}
+                        {z.kontaktSperre && <span className="pi-marke dringend" data-fiaon="kontakt-sperre" style={{ justifySelf: "start", whiteSpace: "normal" }} title={z.kontaktSperre}>{KONTAKT_SPERRE_WORTE.marke} · {z.kontaktSperre}</span>}
                       </span>
                       <span className="bo-zelle bo-kontakt">
                         {z.telefon ? <a href={telLink(z.telefon)}>{z.telefon}</a> : <small>keine Telefonnummer</small>}

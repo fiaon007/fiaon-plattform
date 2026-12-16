@@ -887,6 +887,11 @@ export async function waSenden(
     frischerLead?: boolean;
     /** E-265 Nachbesserung: der volle Name des Absenders für „hier ist {{2}} von FIAON" (von bleibt die interne Marke). */
     absender?: string | null;
+    /**
+     * E-580: frei getippter Text eines Menschen im WhatsApp-Raum. Nur dann hält die Kontakt-Sperre („Nicht mehr kontaktieren“)
+     * einen TEXT nicht an — er antwortet jemandem, der selbst geschrieben hat. Vorlagen und automatische Texte hält sie immer an.
+     */
+    handschrift?: boolean;
   } = {},
   lauf: Lauf = sqlPool,
 ): Promise<SendeErgebnis> {
@@ -912,6 +917,21 @@ export async function waSenden(
   const nummer = waKanonisch(an);
   if (!nummer) return { ok: false, grund: "Keine brauchbare Nummer." };
   await waTabellen(lauf);
+
+  // ── E-580 (17.12.2026): KONTAKT-SPERRE „NICHT MEHR KONTAKTIEREN“ (mit Grund, server/lib/fiaon-kontakt-sperre.ts) ──
+  // Vor allem anderen: keine Vorlage und kein automatischer Text (Mara, Takt, Nachfass) an eine gesperrte Nummer oder Person —
+  // auch an Business-Kontakte ohne Person (Mara Business sendet mit personId null). Nur frei getippter Text eines Menschen im
+  // Raum geht (handschrift). Lässt sich die Sperre nicht prüfen, geht nichts raus (wie waVorlagenSperre).
+  if (inhalt.vorlage || zusatz.handschrift !== true) {
+    try {
+      const { kontaktSperreFinden } = await import("./fiaon-kontakt-sperre");
+      const ks = await kontaktSperreFinden({ telefon: nummer, personId: zusatz.personId ?? null }, lauf);
+      if (ks) return { ok: false, grund: `Nicht mehr kontaktieren (${ks.grundWort}) — keine WhatsApp an diesen Menschen.` };
+    } catch (e) {
+      console.error("[WHATSAPP] Kontakt-Sperre:", String((e as Error)?.message || e).slice(0, 200));
+      return { ok: false, grund: "Die Kontakt-Sperre ließ sich gerade nicht prüfen — nichts gesendet. Bitte später erneut." };
+    }
+  }
 
   // E-240 (25.09.2026): Werbesperre, Vertriebssperre, Kündigung — vor allem
   // anderen, auch vor jeder Frage an Meta (waVorlagenSperre, oben).

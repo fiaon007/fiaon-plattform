@@ -239,3 +239,12 @@
   .cb .cg-al-reiter .cg-al-bg-reiter { min-height: 40px; }
 }
 @media (prefers-reduced-motion: reduce) { .cg-al-reiter .cg-al-bg-reiter { transition: none; } }
+
+/* ── E-580: Chefbüro › Global-Aufträge › Kontakt-Sperren („Nicht mehr kontaktieren“ mit Grund) ── */
+.cg-liste { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 10px; }
+.cg-liste > .cg-zeile { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 12px; padding: 12px 14px; border-radius: 14px; border: 1px solid rgba(248, 113, 113, .35); background: rgba(248, 113, 113, .06); }
+.cg-liste > .cg-zeile > div:first-child { flex: 1 1 320px; min-width: 0; overflow-wrap: anywhere; }
+.cg-zwischen { margin: 18px 0 4px; font-weight: 500; font-size: 14px; }
+.cg-klapp { margin-top: 14px; }
+.cg-klapp > summary { cursor: pointer; font-size: 13px; }
+.cg-klapp .cg-zeile { border-color: rgba(148, 163, 184, .35); background: transparent; }

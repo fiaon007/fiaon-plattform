@@ -1163,6 +1163,8 @@ export async function nachfassSenden(anfrageId: number, opt: { jetzt?: Date; lau
     const tuer = await darfAnEmpfaenger(lage.email, EV.nachfass);
     if (!tuer.ok) {
       if (/werbesperre|unzustellbar/i.test(String(tuer.grund))) { await stoppSetzen(lage, /werbesperre/i.test(String(tuer.grund)) ? "abgemeldet" : "unzustellbar", lauf); return { ergebnis: "ausgelassen", grund: tuer.grund, stufe }; }
+      // E-580: „Nicht mehr kontaktieren“ — kein täglicher neuer Versuch, der Nachfass endet (die Sperre hebt nur die Leitung auf).
+      if (/kontakt-sperre/i.test(String(tuer.grund))) { await stoppSetzen(lage, "kontakt_sperre", lauf); return { ergebnis: "ausgelassen", grund: tuer.grund, stufe }; }
       const morgen = berlinZeitpunkt(werktagPlus(berlinZeit(jetzt).iso, 1, feiertagFuer(lage.land)), V.nachfassStunde * 60);
       await lauf`UPDATE fiaon_lead_weg SET nachfass_faellig = ${morgen}, updated_at = NOW() WHERE anfrage_id = ${anfrageId} AND stopp_am IS NULL`.catch(() => {});
       return { ergebnis: "wartet", grund: `Tür: ${tuer.grund}`, stufe };

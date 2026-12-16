@@ -49,6 +49,8 @@ import { eur, datum, datumZeit, Geruest, Fehlermeldung, useDaten, API } from "./
 import { GeburtsdatumFeld } from "@/components/GeburtsdatumFeld";
 // E-IT-G (08.10.2026): das Geburtsdatum im Angebot als drei Felder; der Text ist ISO (auch aus dem Antrag) oder halb getippt — der Server liest beides.
 import { geburtTeileAusText, geburtTextAusTeile } from "@shared/fiaon-geburtsdatum";
+// E-580 (17.12.2026): „Nicht mehr kontaktieren“ mit der Ablehnung im Prüfvorbehalt (Vorschlag) — Gründe und Texte an einer Stelle.
+import { KONTAKT_SPERRE_GRUENDE, KONTAKT_SPERRE_WORTE, SPERRE_TEXT_MIN } from "@shared/fiaon-kontakt-sperre";
 import { KOOP_EMPFEHLUNG_TEXTE } from "@shared/fiaon-koop-empfehlung";
 import {
   sucheLesen, suchePasst, angebotSuchFelder, angebotGruppe, angeboteOrdnen, sichtPasst, sichtenZaehlen, ANGEBOT_SICHTEN, tagWort, tageBis,
@@ -436,7 +438,8 @@ function KapitalAngebotBlock({ a, aktion, busy, kopieren }: {
   const [rf, setRf] = useState<{ grund: string; von: string; bis: string; text: string }>({ grund: "", von: "", bis: "", text: "" });
   // E-540: Prüfvorbehalt — welches Formular offen ist, die Eingaben und die letzte Meldung (bleibt an der Karte stehen).
   const [entscheid, setEntscheid] = useState<"annehmen" | "ablehnen" | "email" | null>(null);
-  const [abl, setAbl] = useState<{ grund: string; informieren: boolean }>({ grund: "", informieren: true });
+  // E-580: mit der Ablehnung gleich „Nicht mehr kontaktieren“ (Vorschlag: an, Grund „Auftrag nach Prüfung abgelehnt“, Worte = Ablehnungsgrund).
+  const [abl, setAbl] = useState<{ grund: string; informieren: boolean; sperre: boolean; sperreArt: string; sperreText: string }>({ grund: "", informieren: true, sperre: true, sperreArt: "abgelehnt_pruefung", sperreText: "" });
   const [neueMail, setNeueMail] = useState("");
   const [ergebnis, setErgebnis] = useState<{ rot: boolean; text: string } | null>(null);
   // E-550: Prüfung vor dem Auftrag — welches Formular offen ist, der interne Grund und der Text zum Kopieren aus der letzten Antwort.
@@ -506,7 +509,7 @@ function KapitalAngebotBlock({ a, aktion, busy, kopieren }: {
           {a.knoepfe.hinweis && <p className="cm-klartext cg-rot">{a.knoepfe.hinweis}</p>}
           <div className="cg-knoepfe cg-knoepfe-reihe">
             <span><button type="button" className="cg-knopf cg-knopf-haupt" data-knopf="kapital-annehmen" disabled={!pr || !!a.knoepfe.annehmen} aria-expanded={entscheid === "annehmen"} onClick={() => setEntscheid("annehmen")}>{PRUEF_WORTE.knopfAnnehmen}</button>{a.knoepfe.annehmen && <span className="cm-fein">{a.knoepfe.annehmen}</span>}</span>
-            <span><button type="button" className="cg-knopf cg-knopf-storno" data-knopf="kapital-ablehnen" disabled={!pr || !!a.knoepfe.ablehnen} aria-expanded={entscheid === "ablehnen"} onClick={() => { setEntscheid("ablehnen"); setAbl({ grund: "", informieren: true }); }}>{PRUEF_WORTE.knopfAblehnen}</button>{a.knoepfe.ablehnen && <span className="cm-fein">{a.knoepfe.ablehnen}</span>}</span>
+            <span><button type="button" className="cg-knopf cg-knopf-storno" data-knopf="kapital-ablehnen" disabled={!pr || !!a.knoepfe.ablehnen} aria-expanded={entscheid === "ablehnen"} onClick={() => { setEntscheid("ablehnen"); setAbl({ grund: "", informieren: true, sperre: true, sperreArt: "abgelehnt_pruefung", sperreText: "" }); }}>{PRUEF_WORTE.knopfAblehnen}</button>{a.knoepfe.ablehnen && <span className="cm-fein">{a.knoepfe.ablehnen}</span>}</span>
             <span><button type="button" className="cg-knopf" data-knopf="kapital-email" disabled={!pr || !!a.knoepfe.email} aria-expanded={entscheid === "email"} onClick={() => { setEntscheid("email"); setNeueMail(alteMail); }}>{PRUEF_WORTE.knopfEmail}</button>{a.knoepfe.email && <span className="cm-fein">{a.knoepfe.email}</span>}</span>
           </div>
           {entscheid === "annehmen" && pr && !a.knoepfe.annehmen && (
@@ -528,12 +531,26 @@ function KapitalAngebotBlock({ a, aktion, busy, kopieren }: {
                   {pr.ablehnungVorschau.map((t, i) => <p key={i} className="cm-fein">{t}</p>)}
                 </blockquote>
               )}
+              {/* E-580: „Nicht mehr kontaktieren“ gleich mit setzen — vorgeschlagen, abwählbar; Grund-Auswahl + Worte (leer = Ablehnungsgrund). */}
+              <label className="cg-haken" data-form="kontakt-sperre-vorschlag"><input type="checkbox" checked={abl.sperre} onChange={(e) => setAbl({ ...abl, sperre: e.target.checked })} /> {KONTAKT_SPERRE_WORTE.pruefVorschlag}</label>
+              {abl.sperre && (
+                <div className="cg-form" data-form="kontakt-sperre" style={{ marginTop: 0 }}>
+                  <label>{KONTAKT_SPERRE_WORTE.grundLabel}
+                    <select value={abl.sperreArt} onChange={(e) => setAbl({ ...abl, sperreArt: e.target.value })}>
+                      {KONTAKT_SPERRE_GRUENDE.map((g) => <option key={g.key} value={g.key}>{g.text}</option>)}
+                    </select>
+                  </label>
+                  <label>{KONTAKT_SPERRE_WORTE.textLabel}<textarea rows={2} value={abl.sperreText} placeholder="Leer = derselbe Text wie der Ablehnungsgrund oben" onChange={(e) => setAbl({ ...abl, sperreText: e.target.value })} /></label>
+                  <p className="cm-fein">{KONTAKT_SPERRE_WORTE.pruefVorschlagHinweis}</p>
+                </div>
+              )}
               <p className="cm-fein">{PRUEF_WORTE.ablehnenHinweis}</p>
               <div className="cg-form-knoepfe">
-                <button type="button" className="cg-knopf cg-knopf-storno" disabled={busy === `kpx${a.id}` || abl.grund.trim().length < 5} onClick={() => void entscheiden(`kpx${a.id}`, `/admin/global/angebote/${a.id}/kapital-ablehnen`, { grund: abl.grund.trim(), kundeInformieren: abl.informieren })}>{PRUEF_WORTE.ablehnenJa}</button>
+                <button type="button" className="cg-knopf cg-knopf-storno" disabled={busy === `kpx${a.id}` || abl.grund.trim().length < 5 || (abl.sperre && (abl.sperreText.trim() || abl.grund.trim()).length < SPERRE_TEXT_MIN)} onClick={() => void entscheiden(`kpx${a.id}`, `/admin/global/angebote/${a.id}/kapital-ablehnen`, { grund: abl.grund.trim(), kundeInformieren: abl.informieren, ...(abl.sperre ? { kontaktSperre: { grundArt: abl.sperreArt, grundText: abl.sperreText.trim() || abl.grund.trim() } } : {}) })}>{PRUEF_WORTE.ablehnenJa}</button>
                 <button type="button" className="cg-knopf" onClick={() => setEntscheid(null)}>{PRUEF_WORTE.abbrechen}</button>
               </div>
               {abl.grund.trim().length < 5 && <p className="cm-fein">Noch {5 - abl.grund.trim().length} Zeichen.</p>}
+              {abl.grund.trim().length >= 5 && abl.sperre && (abl.sperreText.trim() || abl.grund.trim()).length < SPERRE_TEXT_MIN && <p className="cm-fein">Für „Nicht mehr kontaktieren“ bitte den Grund in Worten (mindestens {SPERRE_TEXT_MIN} Zeichen) — oder den Haken abwählen.</p>}
             </div>
           )}
           {entscheid === "email" && pr && !a.knoepfe.email && (

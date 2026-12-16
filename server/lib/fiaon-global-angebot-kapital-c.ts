@@ -237,6 +237,9 @@ export async function kapitalCAnlegen(ein: any, wer: string): Promise<Ergebnis<{
   // E-474: mit datenVomKunden genügen Anrede, Name und E-Mail — Geburtsdatum und Anschrift trägt der Kunde auf seiner Seite ein.
   const k = kapitalCKundePruefen(ein?.kunde, parameter.datenVomKunden ? { nurKontakt: true } : {});
   if (!k.ok) return nein(`Auftraggeber: ${k.error}`);
+  // E-580 (17.12.2026): „Nicht mehr kontaktieren“ zu dieser Adresse/Nummer/Person — kein Angebot (erst die Leitung hebt auf, mit Grund).
+  const ks = await (await import("./fiaon-kontakt-sperre")).angebotAnlageSperre(k.kunde as any, ein?.personId);
+  if (ks) return nein(ks, 409);
   const pf = kapitalCParameterFehler(parameter);
   if (pf) return nein(pf);
   const buergin = kapitalBuerginAus(ein?.buergin);
@@ -2088,10 +2091,18 @@ export async function kapitalCAuftragAnnehmen(id: number, wer: string): Promise<
  * (ergebnis „abgelehnt“) — alle Verbraucher kennen den Status (410, Löschfrist, Lage). Nichts zu stornieren: Vor der Annahme gibt es
  * keine Bestellung, keine Akte, keine Rechnung. Häkchen vorbelegt an → die kurze Mitteilung geht automatisch aus welcome@ (ohne Grund).
  */
-export async function kapitalCAuftragAblehnen(id: number, ein: { grund?: unknown; kundeInformieren?: unknown } | null | undefined, wer: string): Promise<Ergebnis<{ meldung: string; schon?: true }>> {
+export async function kapitalCAuftragAblehnen(id: number, ein: { grund?: unknown; kundeInformieren?: unknown; kontaktSperre?: unknown } | null | undefined, wer: string): Promise<Ergebnis<{ meldung: string; schon?: true }>> {
   const C = KAPITAL_C_PRUEFUNG.chef;
   const grund = String(ein?.grund ?? "").replace(/\s+/g, " ").trim().slice(0, 500);
   if (grund.length < 5) return nein(C.grundFehlt, 400);
+  // E-580 (17.12.2026): Mit der Ablehnung gleich „Nicht mehr kontaktieren“ (Vorschlag im Chefbüro). Grund und Worte VOR der Ablehnung
+  // prüfen — sonst stünde die Ablehnung, und die Sperre scheiterte an einem zu kurzen Text.
+  const ksEin = ein?.kontaktSperre && typeof ein.kontaktSperre === "object" ? ein.kontaktSperre as { grundArt?: unknown; grundText?: unknown } : null;
+  if (ksEin) {
+    const { sperreEingabePruefen } = await import("@shared/fiaon-kontakt-sperre");
+    const p = sperreEingabePruefen(ksEin);
+    if (!p.ok) return nein(`„Nicht mehr kontaktieren“: ${p.error}`, 400);
+  }
   const z = await angebotLesen({ id });
   if (!z || !istKapitalCFassung(z.fassung)) return nein("Dieses Kapital-Angebot gibt es nicht.", 404);
   const pr0 = kapitalCPruefungAus(json<Record<string, unknown>>(z.schalter, {}));
@@ -2128,7 +2139,17 @@ export async function kapitalCAuftragAblehnen(id: number, ein: { grund?: unknown
   void import("./fiaon-global-pruef-vorgespraech").then((m) => m.ergebnisMeldenAuftrag({
     angebotRef: ref, name: kapitalCName(kapitalCDatenAus(z).kunde) || ref, personId: z.person_id != null ? Number(z.person_id) : null, angenommen: false, mailRaus: raus,
   })).catch((e) => console.error(`[FIAON-KAPITAL-C] ${ref}: Ergebnis melden:`, e));
-  return { ok: true, meldung: C.abgelehnt(teil) };
+  // E-580: die Sperre NACH der Mitteilung (die Ablehnungs-Mail geht noch raus) — über die eine Schreibstelle (Angebot → Adresse, Person).
+  let sperreTeil = "";
+  if (ksEin) {
+    const r = await (await import("./fiaon-kontakt-sperre")).kontaktSperreSetzen(
+      { angebotId: id, grundArt: ksEin.grundArt, grundText: ksEin.grundText, quelle: "pruefvorbehalt" }, { id: null, name: wer },
+    ).catch((err) => ({ ok: false as const, status: 500, error: fehlerText(err) }));
+    sperreTeil = r.ok
+      ? ` ${r.neu ? "„Nicht mehr kontaktieren“ gesetzt" : "„Nicht mehr kontaktieren“ stand schon"}: ${r.sperre.satz}.`
+      : ` ACHTUNG: „Nicht mehr kontaktieren“ NICHT gesetzt (${r.error}) — bitte im Chefbüro › Global-Aufträge › Kontakt-Sperren nachholen.`;
+  }
+  return { ok: true, meldung: `${C.abgelehnt(teil)}${sperreTeil}` };
 }
 
 /**

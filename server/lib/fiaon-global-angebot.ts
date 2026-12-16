@@ -510,6 +510,9 @@ export async function angebotAnlegen(ein: any, wer: string): Promise<Ergebnis<{ 
   if (!(ANGEBOT_FASSUNGEN as readonly string[]).includes(fassung)) return nein("Diese Fassung gibt es nicht.");
   const k = angebotKundePruefen(ein?.kunde);
   if (!k.ok) return nein(k.error);
+  // E-580 (17.12.2026): „Nicht mehr kontaktieren“ — kein Angebot (erst die Leitung hebt auf, mit Grund).
+  const ks = await (await import("./fiaon-kontakt-sperre")).angebotAnlageSperre(k.kunde as any, ein?.personId);
+  if (ks) return nein(ks, 409);
   const parameter = parameterAus(ein?.parameter);
   const pf = angebotParameterFehler(parameter);
   if (pf) return nein(pf);

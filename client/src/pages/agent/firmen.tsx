@@ -104,6 +104,9 @@ import { FirmenAngebot, type AngebotEinstellung } from "./firmen-angebot";
 import { AkteKopf } from "@/components/agent/AkteKopf";
 import type { AkteKopf as AkteKopfDaten } from "@shared/fiaon-angebotsliste";
 import "@/styles/office-firmen.css";
+// E-580: „Nicht mehr kontaktieren“ mit Grund (Leiste an der Karte, Marke in der Liste).
+import { KontaktSperreLeiste } from "@/components/agent/KontaktSperre";
+import { KONTAKT_SPERRE_WORTE } from "@shared/fiaon-kontakt-sperre";
 
 /**
  * E-487 (09.11.2026): Nach diesen Ergebnissen zählt das WhatsApp-Ja am Telefon — dieselbe Liste wie im Server (shared).
@@ -605,7 +608,10 @@ function FirmenInnen() {
                       const rest = [f.global_am ? "FIAON Global" : null, f.ort, f.branche].filter(Boolean).join(" · ");
                       return zweiter ? <><i>{zweiter}</i>{rest ? ` · ${rest}` : ""}</> : (rest || "—");
                     })()}</small></span>
-                    <span className={`fk-marke ${ton}`}>{rueckrufKurz(f.rueckruf_um) ?? st}</span>
+                    {/* E-580: „Nicht mehr kontaktieren“ geht vor jeden Status (in „Jetzt dran“ stehen Gesperrte gar nicht). */}
+                    {f.kontakt_gesperrt
+                      ? <span className="fk-marke ks-liste" data-fiaon="kontakt-sperre-zeile" title={KONTAKT_SPERRE_WORTE.marke}>{KONTAKT_SPERRE_WORTE.markeKurz}</span>
+                      : <span className={`fk-marke ${ton}`}>{rueckrufKurz(f.rueckruf_um) ?? st}</span>}
                   </button>
                 </li>
               );
@@ -641,6 +647,8 @@ function FirmenInnen() {
                   <p className={`fk-stand-jetzt${lead.wartetMin != null && lead.wartetMin >= 15 ? " warte" : ""}`}>{lead.jetzt}</p>
                 </div>
               )}
+              {/* E-580 (17.12.2026, Meeting 14.12.): „Nicht mehr kontaktieren“ mit Pflicht-Grund — Marke, Setzen, Aufheben (Leitung). */}
+              <KontaktSperreLeiste firmaId={Number(aktiv.id)} onGeaendert={() => void laden()} />
               {/* Runde 5 (Gegenprüfung 4, Kundensicht-Fund 9): in Warnfarbe und mit dem Grund (Vorwahl oder Mail-Endung). */}
               {atKaltHinweis && <p className="fk-pflicht fk-at-kalt" role="note" data-fiaon="firmen-at-kalt"><b>{KALTAKQUISE_AT_KARTE}</b>{atQuelleDerKarte(aktiv.telefon, aktiv.email) ? ` Erkannt an der ${atQuelleDerKarte(aktiv.telefon, aktiv.email)}.` : ""}</p>}
               <div className="fk-kontakt">

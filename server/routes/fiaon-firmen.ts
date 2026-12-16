@@ -375,6 +375,11 @@ router.get("/agent/firmen/liste", requireAgent, async (req: AgentRequest, res: R
     const filter = String(req.query.filter || "arbeit");
     // E-516: Die Lead-Mappe kennt oft den echten Firmennamen (Karte „GmbH" → Mappe „Sonnenhof Muster GmbH").
     const mappe = await leadMappeDa();
+    // E-580 (17.12.2026): Kontakt-Sperre „Nicht mehr kontaktieren“ — raus aus „Jetzt dran“, in den anderen Sichten mit Marke.
+    // Fehlt die Tabelle und lässt sie sich nicht anlegen, läuft die Liste wie vorher (ohne Marke) — nie leer wegen der Sperre.
+    const { kontaktSperreBereit, kontaktSperreSql } = await import("../lib/fiaon-kontakt-sperre");
+    const sperreDa = await kontaktSperreBereit().then(() => true).catch((e) => { console.error("[FIRMEN] Kontakt-Sperre nicht lesbar:", String(e).slice(0, 160)); return false; });
+    const gesperrtSql = sperreDa ? kontaktSperreSql({ firma: "f.id", person: "f.person_id", email: "f.email", telefon: "f.telefon" }) : "FALSE";
 
     // Arbeit = was JETZT dran ist: fällige Wiedervorlagen zuerst, dann Neues.
     // „Kein Interesse"/ungültig/Antrag sind raus; fremd zugeteilte auch.
@@ -383,7 +388,7 @@ router.get("/agent/firmen/liste", requireAgent, async (req: AgentRequest, res: R
     // um ein Gespräch zu FIAON Global bittet, wartet nicht hinter der
     // Kaltakquise von letzter Woche.
     const zeilen = await sqlPool.unsafe(`
-      SELECT f.*, x.mappe_firma,
+      SELECT f.*, x.mappe_firma, ${gesperrtSql} AS kontakt_gesperrt,
              (SELECT COUNT(*)::int FROM fiaon_firmen_log l WHERE l.firma_id = f.id AND l.art = 'anruf') AS anrufe,
              (SELECT MAX(l.created_at) FROM fiaon_firmen_log l WHERE l.firma_id = f.id) AS letzte_bewegung
       FROM fiaon_firmen_leads f
@@ -424,6 +429,7 @@ router.get("/agent/firmen/liste", requireAgent, async (req: AgentRequest, res: R
             f.status IN ('neu', 'in_arbeit', 'wiedervorlage', 'termin')
             AND (f.zustaendig_agent_id IS NULL OR f.zustaendig_agent_id = $1)
             AND (f.wiedervorlage IS NULL OR f.wiedervorlage <= ${HEUTE_BERLIN})
+            AND NOT ${gesperrtSql}
           )
         END
       ORDER BY (f.wiedervorlage IS NOT NULL AND f.wiedervorlage <= ${HEUTE_BERLIN}) DESC,
@@ -661,6 +667,10 @@ router.post("/agent/firmen/:id/mail", requireAgent, async (req: AgentRequest, re
       return res.status(400).json({ ok: false, error: "Keine gültige E-Mail-Adresse an der Firma." });
     }
     if (!gmailBereit()) return res.status(502).json({ ok: false, error: "Mail-Anbindung nicht bereit." });
+    // E-580: „Nicht mehr kontaktieren“ — keine Info-Mail (die Karte zeigt die Marke mit dem Grund).
+    const { kontaktSperreZurKarte } = await import("../lib/fiaon-kontakt-sperre");
+    const sperre = await kontaktSperreZurKarte(id).catch(() => null);
+    if (sperre) return res.status(409).json({ ok: false, error: `Nicht mehr kontaktieren: ${sperre.satz}. Keine Info-Mail.` });
     // Frequenzbremse (02.09.): auch B2B zählt ins Empfänger-Budget.
     const { darfAnEmpfaenger } = await import("../lib/fiaon-mail-frequenz");
     const frequenz = await darfAnEmpfaenger(String(firma.email).trim(), "firmen_info");

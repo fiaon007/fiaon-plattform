@@ -161,6 +161,9 @@ export async function kapitalAnlegen(ein: any, wer: string): Promise<Ergebnis<{ 
   if (!(KAPITAL_FASSUNGEN as readonly string[]).includes(fassung)) return nein("Diese Fassung des Kapital-Angebots gibt es nicht.");
   const k = firmaKundePruefen(ein?.kunde);
   if (!k.ok) return nein(k.error);
+  // E-580 (17.12.2026): „Nicht mehr kontaktieren“ — kein Angebot (Fassung C prüft dasselbe in kapitalCAnlegen).
+  const ks = await (await import("./fiaon-kontakt-sperre")).angebotAnlageSperre(k.kunde as any, ein?.personId);
+  if (ks) return nein(ks, 409);
   // E-465: neue Angebote mit Staaten-Wahl (ohne Angabe Delaware) und den ehrlichen Zeiten; Bestand läuft nie hier durch.
   const parameter = kapitalParameterAus(neuesAngebotParameter(ein?.parameter));
   const pf = kapitalParameterFehler(parameter);

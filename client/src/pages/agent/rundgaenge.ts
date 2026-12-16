@@ -106,6 +106,15 @@ export const RUNDGANG_PIPELINE: RundgangSchritt[] = [
     tipp: "Die Akte bleibt während des Telefonats offen — und das Telefon bleibt dran, auch wenn du im Office die Seite wechselst. Ändert sich etwas — Adresse, E-Mail, Paket — trägst du es sofort ein.",
   },
   {
+    // E-580 (17.12.2026, Meeting 14.12.): „Nicht mehr kontaktieren“ in der Akte (ohne `ziel`: sie steht erst in einer offenen Akte).
+    titel: "Will jemand keinen Kontakt mehr? „Nicht mehr kontaktieren“ mit Grund.",
+    text: "Oben in der Akte, unter dem Kopf, steht „Nicht mehr kontaktieren“. Wähl den Grund (zum Beispiel keine Rückmeldung, psychische "
+      + "Belastung) und schreib ihn in einem Satz dazu. Danach steht dort rot der Grund mit Datum und deinem Namen: Der Mensch fällt aus "
+      + "Anruflisten und Nachschub, bekommt keine werbenden Mails und keine WhatsApp mehr. Gelöscht oder deaktiviert wird niemand — Verträge, "
+      + "Rechnungen und Zahlungen laufen weiter.",
+    tipp: "Aufheben kann nur die Leitung, mit Grund. Bei einem zahlenden Kunden bleibt er in deinen Listen (nur keine Werbung mehr).",
+  },
+  {
     // 11.09.2026 (E-184, Team-Feedback 3): Zustimmungen gibt nur der Kunde — der Weg dorthin per Mail oder WhatsApp.
     titel: "Zustimmungen gibt nur der Kunde — du schickst ihm den Weg.",
     text: "Fehlen AGB/Datenschutz, Bonitätsprüfung oder die Vertragsannahme, zeigt die Akte die Vertragslücke mit zwei "
@@ -1489,6 +1498,18 @@ export const RUNDGANG_FIRMEN: RundgangSchritt[] = [
       + "Bei „macht den Antrag“ schreibt Mara nicht — da führt ihn die Info-Mail mit dem Link.",
     tipp: "Kein Ja, kein Haken: Ohne sein Ja schreibt Mara nie zuerst. Mit „STOPP“ kann er jederzeit aufhören.",
   },
+  // E-580 (17.12.2026, Meeting 14.12.): „Nicht mehr kontaktieren“ mit Grund — die Leiste steht oben auf jeder geöffneten Karte
+  // (ohne `ziel`: sie erscheint erst mit einer gewählten Firma).
+  {
+    titel: "Nicht mehr kontaktieren? Mit Grund festhalten.",
+    text: "Will jemand keinen Kontakt mehr, meldet sich nie zurück oder gibt es einen ernsten Grund (zum Beispiel psychische Belastung), "
+      + "klickst du oben auf der Karte „Nicht mehr kontaktieren“, wählst den Grund und schreibst ihn in einem Satz dazu. Dann steht oben rot "
+      + "„Nicht mehr kontaktieren“ mit Grund, Datum und deinem Namen. Die Firma fällt aus „Jetzt dran“ und aus den Rückruf-Erinnerungen, "
+      + "Mara und die automatischen Mails schreiben ihr nicht mehr, und der Honorarrechner erstellt ihr kein neues Angebot. "
+      + "Niemand wird gelöscht oder deaktiviert — Verträge und Zahlungen laufen weiter.",
+    tipp: "In „Meine“ und „Alle“ steht die Firma weiter, mit der Marke „gesperrt“. Aufheben kann nur die Leitung, mit Grund. "
+      + "Dasselbe gibt es in der Akte eines Privatkunden.",
+  },
   // E-476 Scheibe 5 (05.11.2026): EIN Stand je Business-Lead — die Leiste erscheint nur bei Business-Leads (ohne `ziel`).
   {
     titel: "Ein Lead, ein Stand — oben auf der Karte.",
@@ -1737,6 +1758,18 @@ export const RUNDGANG_GLOBAL_AUFTRAEGE: RundgangSchritt[] = [
       + "Mail oder Signatur und schlägt Partner, Kontakte, Konditionen, einen Verlaufseintrag und eine Aufgabe vor — gespeichert wird erst, "
       + "wenn du „Übernehmen“ drückst. Beim Tippen einer Adresse kommen Vorschläge. Darunter stehen wie bisher die Kooperationsverträge.",
     tipp: "Ist die KI aus, wertet „Aus E-Mail übernehmen“ mit festen Regeln aus (E-Mail, Telefon, Website, Adresse, Signatur) — alles andere funktioniert ohne KI.",
+  },
+  {
+    // E-580 (17.12.2026): Kontakt-Sperren. Ohne „ziel“ — es steht nur im Reiter „Kontakt-Sperren“ (und am Ablehnen im Prüfvorbehalt).
+    titel: "Kontakt-Sperren: „Nicht mehr kontaktieren“ mit Grund.",
+    text: "Im Reiter „Kontakt-Sperren“ stehen alle Menschen, die nicht mehr kontaktiert werden — mit Grund (zum Beispiel keine Rückmeldung, "
+      + "psychische Belastung), Datum und wer sie gesetzt hat. Wirkung: raus aus Anruflisten, Rückruf-Erinnerungen und Lead-Takt, keine "
+      + "automatischen Mails und WhatsApp, kein neues Angebot über den Honorarrechner (du bekommst stattdessen einen Hinweis als Aufgabe). "
+      + "Niemand wird deaktiviert, Verträge und Zahlungen bleiben. Oben setzt du eine Sperre über E-Mail oder Telefon; „Sperre aufheben“ "
+      + "geht nur mit Grund und bleibt im Protokoll. Beim Ablehnen eines Auftrags im Prüfvorbehalt ist „Auch „Nicht mehr kontaktieren“ setzen“ "
+      + "schon angehakt — Grund „Auftrag nach Prüfung abgelehnt“, die Worte sind dein Ablehnungsgrund.",
+    tipp: "Das Team setzt die Sperre im Office an der Firmen-Karte oder in der Akte („Nicht mehr kontaktieren“). Die Werbesperre an der Person bleibt "
+      + "auch nach dem Aufheben bestehen — sie hebt nur ein Mensch auf, der wieder Werbung wünscht.",
   },
   {
     // E-487 (09.11.2026): Empfehlungen und Provision. Ohne „ziel“ — der Block steht nur am angenommenen Kooperationsvertrag.
@@ -2299,6 +2332,9 @@ export const RUNDGANG_GLOBAL_ANGEBOTE: RundgangSchritt[] = [
     titel: "Wer ein Angebot hat, aber noch keinen Auftrag.",
     text: "Hier steht jedes offene Angebot: Name, Firma, Telefon, E-Mail und bis wann es gilt. Ruf an und trag danach ein, wie es lief. "
       + "Das Ergebnis bleibt intern — der Kunde sieht es nie.",
+    // E-580 (17.12.2026) mitgezogen: „Nicht mehr kontaktieren“.
+    tipp: "Steht rot „Nicht mehr kontaktieren“ an einem Angebot (mit Grund, Datum und wer), rufst du dort nicht an — diese Angebote stehen unten. "
+      + "Justin entscheidet, was aus dem Angebot wird.",
   },
   // E-579 (17.12.2026): Reiter und Suche — offen, eingereicht und abgelaufen getrennt; die Suche findet jeden Namen.
   {

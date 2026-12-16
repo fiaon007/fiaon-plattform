@@ -452,6 +452,11 @@ export async function t1Senden(anfrageId: number, opt: {
     if (z?.t1_status === "gesendet" || z?.t1_status === "nicht_noetig") return { ergebnis: "uebersprungen", grund: `schon ${z.t1_status}` };
     if (Number(z?.t1_versuche) >= V.t1Versuche) return { ergebnis: "fehler", grund: "drei Versuche" };
     if (l.istTest) { await t1Merken(anfrageId, "nicht_noetig", "Test-Anfrage", lauf); return { ergebnis: "nicht_noetig", grund: "Test-Anfrage" }; }
+    // E-580 (17.12.2026): „Nicht mehr kontaktieren“ — keine „Neuer Lead, bitte anrufen“-Meldung und damit auch keine Erinnerungsleiter.
+    const ks = await kontaktGesperrt(l, lauf);
+    // Nicht lesbar: kein Vermerk (sonst bliebe die Meldung für immer aus) — der Lauf lead_takt versucht es wieder.
+    if (ks === SPERRE_NICHT_LESBAR) return { ergebnis: "fehler", grund: "Kontakt-Sperre gerade nicht lesbar — der nächste Lauf versucht es wieder" };
+    if (ks) { await t1Merken(anfrageId, "nicht_noetig", `Kontakt-Sperre: ${ks}`, lauf); return { ergebnis: "nicht_noetig", grund: `Kontakt-Sperre (${ks})` }; }
     // E-490 Nachbesserung (Gutachten): Ein Meta-Lead, der bei Meta älter als 3 Tage ist (aus „Rückstand nachholen“ oder einem spät
     // gefundenen Formular), ist kein frischer Lead — keine „Neuer Lead, bitte in 15 Minuten anrufen“-Meldung und keine
     // Erinnerungsleiter (sie lässt „nicht nötig“ aus). Wie Willkommen und Dossier (echter Eingang, 3 Tage); der Anruf-Auftrag steht.
@@ -614,6 +619,22 @@ async function zustaendigAbwesend(agentId: number | null, jetzt: Date): Promise<
  *   · ist die zuständige Person laut Abwesenheit nicht da, bekommt sie keine 15-Minuten-Mail (die Vertretung den Rückruf);
  *   · ohne Vertretung ein gelber Hinweis im Lagezimmer — keine Aufforderung an Justin.
  */
+/**
+ * E-580 (17.12.2026): Steht für diesen Lead „Nicht mehr kontaktieren“ (Person, Karte, Mail, Telefon)? Der Grund als Wort, sonst null.
+ * Bei einer Störung: „Sperre nicht lesbar“ (der Takt meldet dann lieber nichts, als jemanden anrufen zu lassen, der gesperrt ist).
+ */
+async function kontaktGesperrt(l: Pick<TaktLage, "personId" | "firmaId" | "email" | "telefon">, lauf: Lauf): Promise<string | null> {
+  try {
+    const { kontaktSperreFinden } = await import("./fiaon-kontakt-sperre");
+    const s = await kontaktSperreFinden({ personId: l.personId, firmaId: l.firmaId, email: l.email, telefon: l.telefon }, lauf);
+    return s ? s.grundWort : null;
+  } catch (e) {
+    console.error("[LEAD-TAKT] Kontakt-Sperre nicht lesbar:", String((e as Error)?.message ?? e).slice(0, 160));
+    return SPERRE_NICHT_LESBAR;
+  }
+}
+const SPERRE_NICHT_LESBAR = "Sperre nicht lesbar";
+
 export async function eskalationenPruefen(jetzt: Date = new Date(), lauf: Lauf = sqlPool): Promise<number> {
   if (!versandErlaubt()) return 0;
   const einst = await taktEinstellungen(lauf);
@@ -634,6 +655,8 @@ export async function eskalationenPruefen(jetzt: Date = new Date(), lauf: Lauf =
     try {
       const l = await taktLageLesen(Number(k.anfrage_id), lauf);
       if (!l || !l.takt || l.abgesagt) continue;
+      // E-580: „Nicht mehr kontaktieren“ — keine Erinnerung an Daniel, keine Zeile an Justin, kein Rückruf der Vertretung.
+      if (await kontaktGesperrt(l, lauf)) continue;
       // „Wann erreichen wir Sie am besten?“ mit Tag und Uhrzeit: die Uhr läuft erst ab dann (Gutachten Betreiber, Mangel 3).
       const w = l.wunschzeit ? wunschzeitErkennen(l.wunschzeit, l.eingangAm) : null;
       const wunschAb = w ? berlinZeitpunkt(w.tag, Number(w.zeit.slice(0, 2)) * 60 + Number(w.zeit.slice(3, 5))) : null;
@@ -1582,6 +1605,11 @@ async function ketteMailSchicken(angeschlagen: readonly { alarm: KetteAlarm; neu
 export async function rueckrufErinnern(jetzt: Date = new Date(), lauf: Lauf = sqlPool): Promise<number> {
   let n = 0;
   try {
+    // E-580: ohne lesbare Kontakt-Sperre-Tabelle keine Rückruf-Erinnerung (lieber eine verpasste Erinnerung als ein Anruf bei
+    // jemandem, der nicht mehr angerufen werden will); der nächste Lauf versucht es wieder.
+    const ksMod = await import("./fiaon-kontakt-sperre");
+    await ksMod.kontaktSperreBereit(lauf);
+    const sperreSql = ksMod.kontaktSperreSql({ firma: "fiaon_firmen_leads.id", person: "fiaon_firmen_leads.person_id", email: "fiaon_firmen_leads.email", telefon: "fiaon_firmen_leads.telefon" });
     const faellig = (await lauf`
       UPDATE fiaon_firmen_leads SET rueckruf_erinnert_am = NOW()
        WHERE id IN (SELECT id FROM fiaon_firmen_leads
@@ -1589,6 +1617,8 @@ export async function rueckrufErinnern(jetzt: Date = new Date(), lauf: Lauf = sq
                        AND rueckruf_um <= ${jetzt}::timestamptz + INTERVAL '15 minutes'
                        AND rueckruf_um > ${jetzt}::timestamptz - INTERVAL '2 hours'
                        AND COALESCE(status, '') NOT IN ('kein_interesse', 'ungueltig', 'antrag')
+                       -- E-580: keine Rückruf-Erinnerung zu „Nicht mehr kontaktieren“ (die Tabelle legt rueckrufErinnern vorher an).
+                       AND NOT ${lauf.unsafe(sperreSql)}
                      ORDER BY rueckruf_um LIMIT 10 FOR UPDATE SKIP LOCKED)
        RETURNING id, firma, ansprechpartner, telefon, rueckruf_um, zustaendig_agent_id,
                  to_char(rueckruf_um AT TIME ZONE 'Europe/Berlin', 'HH24:MI') AS uhrzeit`.catch(() => [])) as any[];

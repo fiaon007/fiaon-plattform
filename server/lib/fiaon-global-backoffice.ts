@@ -245,6 +245,8 @@ export interface AngebotOffenZeile {
   /** Der zuletzt vereinbarte Rückruf ist heute oder schon vorbei — die Zeile steht dann oben. */
   rueckruf: "heute" | "ueberfaellig" | null;
   firmaId: number | null; cockpitLink: string | null;
+  /** E-580: „Nicht mehr kontaktieren“ — die Zeile der Sperre (Grund, seit, von), sonst null. Gesperrte stehen unten. */
+  kontaktSperre: string | null;
 }
 
 export async function angeboteOffen(): Promise<AngebotOffenZeile[]> {
@@ -260,7 +262,11 @@ export async function angeboteOffen(): Promise<AngebotOffenZeile[]> {
   const [{ angebotGruppe }, { kapitalCAnfrageAus, kapitalCAnfrageWartet }] = await Promise.all([
     import("../../shared/fiaon-angebotsliste"), import("../../shared/fiaon-global-angebot-kapital-c-anfrage"),
   ]);
-  return angeboteSortieren(rows.map((a, i): AngebotOffenZeile => {
+  // E-580: alle aktiven Kontakt-Sperren einmal lesen und rein zuordnen (sperreTrifft) — eine Abfrage statt einer je Zeile.
+  const { kontaktSperrenListe } = await import("./fiaon-kontakt-sperre");
+  const { sperreTrifft } = await import("../../shared/fiaon-kontakt-sperre");
+  const sperren = await kontaktSperrenListe().then((l) => l.aktiv).catch((e) => { console.error("[BACKOFFICE] Kontakt-Sperren:", String(e).slice(0, 160)); return []; });
+  const sortiert = angeboteSortieren(rows.map((a, i): AngebotOffenZeile => {
     const k = kontakte[i];
     const personId = a.person_id != null ? Number(a.person_id) : null;
     const karte = karteZuordnen({ personId, email: k.email, telefon: k.telefon }, karten);
@@ -289,8 +295,11 @@ export async function angeboteOffen(): Promise<AngebotOffenZeile[]> {
       rueckruf: rueckrufLage(rueckrufUm, heute),
       firmaId: karte?.firmaId ?? null,
       cockpitLink: cockpitLink({ firmaId: karte?.firmaId ?? null }),
+      kontaktSperre: sperren.find((s) => sperreTrifft(s, { personIds: [personId], firmaId: karte?.firmaId ?? null, email: k.email, telefon: k.telefon }))?.satz ?? null,
     };
   }));
+  // Gesperrte ans Ende — sie sind keine Anrufe mehr, das Angebot bleibt aber sichtbar (Justin schließt es selbst).
+  return [...sortiert.filter((z) => !z.kontaktSperre), ...sortiert.filter((z) => !!z.kontaktSperre)];
 }
 
 type Erg<T> = ({ ok: true } & T) | { ok: false; status: number; error: string; feld?: string };

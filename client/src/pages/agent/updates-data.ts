@@ -84,6 +84,28 @@ export interface AgentUpdate {
 // Neueste zuerst.
 export const AGENT_UPDATES: AgentUpdate[] = [
   {
+    // E-580 (17.12.2026, Meeting 14.12., Konsens): Kontakt-Sperre mit Grund.
+    id: "2026-12-17-e580-nicht-mehr-kontaktieren",
+    date: "2026-12-17",
+    category: "Neu",
+    title: "„Nicht mehr kontaktieren“ — mit Grund, für immer festgehalten",
+    summary:
+      "Will jemand keinen Kontakt mehr oder gibt es einen ernsten Grund, hältst du das jetzt an der Firmen-Karte oder in der Akte fest – "
+      + "mit Grund in Worten. Danach ruft ihn niemand mehr an, und es gehen keine automatischen Mails und WhatsApp mehr raus.",
+    changes: [
+      "Raum Firmen: Knopf „Nicht mehr kontaktieren“ oben auf der Karte, Grund wählen und in einem Satz dazuschreiben.",
+      "Die Firma fällt aus „Jetzt dran“ und aus den Rückruf-Erinnerungen; in „Meine“ und „Alle“ steht sie mit der Marke „gesperrt“.",
+      "Offene Angebote: rote Marke mit Grund, die Zeile steht unten – dort nicht mehr anrufen.",
+      "Niemand wird gelöscht oder deaktiviert – Verträge, Rechnungen und Zahlungen laufen weiter.",
+      "Aufheben kann nur die Leitung, mit Grund. Alles bleibt im Verlauf stehen.",
+    ],
+    howto: [
+      "Firmen → Firma öffnen → „Nicht mehr kontaktieren“ → Grund wählen → Satz schreiben → „Sperre setzen“.",
+      "In der Akte eines Privatkunden steht derselbe Knopf unter dem Kopf.",
+    ],
+    link: { href: "/agent/firmen", label: "Zum Raum Firmen" },
+  },
+  {
     // E-580 (17.12.2026, Meeting 16.12., Team): „Verschieben funktioniert nicht“ — behoben.
     id: "2026-12-17-e580-termin-verschieben",
     date: "2026-12-17",

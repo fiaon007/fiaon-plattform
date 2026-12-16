@@ -159,6 +159,8 @@ import {
 } from "@/components/agent/WiedervorlageWahl";
 import { handwahlErlaubt } from "@shared/fiaon-wiedervorlage";
 import { grosseKarteId, fokusKarte, neuKopfzeile } from "@shared/fiaon-pipeline-fokus";
+// E-580: „Nicht mehr kontaktieren“ mit Grund in der Akte.
+import { KontaktSperreLeiste } from "@/components/agent/KontaktSperre";
 
 
 // ── Der Kunde, wie ihn /agent/kunden/liste und /agent/crm/kunden/:id liefern ──
@@ -2884,6 +2886,9 @@ function AkteEinesMenschen({ k, onZu, onWeg, onNeu, onErledigt, onZaehler, alsSe
           fand den Verschiebe-Block nicht (er lag unten im Reiter „Gespräche") und
           den Portal-Knopf nur im Reiter „Sein Antrag". */}
       <LeitungsZeile k={k} melden={melden} onFrisch={() => void frisch()} />
+      {/* E-580 (17.12.2026, Meeting 14.12.): „Nicht mehr kontaktieren“ mit Pflicht-Grund — für jeden, der die Akte sieht;
+          aufheben nur die Leitung. Kein Kunde wird deaktiviert, Verträge und Zahlungen bleiben. */}
+      <div className="pi-kontakt-sperre"><KontaktSperreLeiste personId={k.personId} onGeaendert={() => void frisch()} /></div>
 
       {/* Reiter — direkt unter dem Kopf, im selben sticky Block */}
       <div className="pi-lade-tabs" role="tablist">

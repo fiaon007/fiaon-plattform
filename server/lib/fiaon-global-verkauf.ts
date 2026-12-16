@@ -198,6 +198,13 @@ export interface VerkaufWerk {
   vorhanden: (e: VerkaufEingabe, est: VerkaufEinstellungServer, kontext: VerkaufKontext) => Promise<Antwort | null>;
   angebot: (e: VerkaufEingabe, est: VerkaufEinstellungServer & { buergin: KapitalBuergin }, kontext: VerkaufKontext) => Promise<Antwort>;
   anfrage: (e: VerkaufEingabe, weg: VerkaufWeg, est: VerkaufEinstellungServer, kontext: VerkaufKontext, grundAus: string | null) => Promise<Antwort>;
+  /**
+   * E-580 (17.12.2026): Steht zu Adresse oder Nummer „Nicht mehr kontaktieren“? Dann die Sperre (für den Hinweis an Justin), sonst null.
+   * Freiwillig in der Werkbank (ältere Prüfstände kennen sie nicht) — WERK hat sie immer.
+   */
+  gesperrt?: (e: VerkaufEingabe) => Promise<{ id: number; satz: string } | null>;
+  /** E-580: der Hinweis an Justin statt eines Angebots (Aufgabe im Chefbüro + kurze Mail). Wirft nie in die Antwort. */
+  gesperrtMelden?: (e: VerkaufEingabe, sperre: { id: number; satz: string }, kontext: VerkaufKontext) => Promise<void>;
 }
 const WERK: VerkaufWerk = {
   einstellung: verkaufEinstellung,
@@ -205,6 +212,11 @@ const WERK: VerkaufWerk = {
   vorhanden: async (e, est, kontext) => { await ensureAngebotTabellen(); return verkaufVorhanden(e, est, kontext); },
   angebot: (e, est, kontext) => verkaufAngebot(e, est, kontext),
   anfrage: (e, weg, est, kontext, grundAus) => verkaufAnfrage(e, weg, est, kontext, grundAus),
+  gesperrt: async (e) => {
+    const { kontaktSperreFinden } = await import("./fiaon-kontakt-sperre");
+    return kontaktSperreFinden({ email: e.email, telefon: e.telefon });
+  },
+  gesperrtMelden: (e, sperre, kontext) => verkaufGesperrtMelden(e, sperre, kontext),
 };
 
 export async function verkaufStarten(body: any, kontext: VerkaufKontext, werk: VerkaufWerk = WERK): Promise<Antwort> {
@@ -218,6 +230,18 @@ export async function verkaufStarten(body: any, kontext: VerkaufKontext, werk: V
   const siegel = verkaufSiegelPruefen(body?.siegel);
   if (siegel !== "gut") return fehler(siegel === "alt" ? 409 : 400, T.fehler.netz, { code: siegel === "alt" ? "SIEGEL_ALT" : "SIEGEL" });
   if (verkaufZuViel(kontext.ip, e.email)) return fehler(429, T.fehler.zuViel);
+
+  // ── E-580 (17.12.2026): „NICHT MEHR KONTAKTIEREN“ ZU DIESER ADRESSE ODER NUMMER ─────────────────────────────────────────
+  // Kein Angebot und auch keine Anfrage (die brächte ihn zurück ins Cockpit, in den Lead-Takt und zu Mara) — stattdessen ein
+  // Hinweis an Justin (Aufgabe + kurze Mail). Der Besucher liest nur einen neutralen Dank, nichts über die Sperre und kein
+  // Versprechen („Ihr Angebot erhalten Sie per E-Mail“ wäre hier unwahr). Lässt sich die Sperre nicht lesen, läuft alles wie
+  // bisher — jedes Angebot aus dem Rechner trägt ohnehin den Prüfvorbehalt (Justin nimmt an oder lehnt ab).
+  const sperre = werk.gesperrt ? await werk.gesperrt(e).catch((x) => { console.error("[FIAON-VERKAUF] Kontakt-Sperre nicht lesbar:", x); return null; }) : null;
+  if (sperre) {
+    if (werk.gesperrtMelden) void werk.gesperrtMelden(e, sperre, kontext).catch((x) => console.error("[FIAON-VERKAUF] Hinweis zur Kontakt-Sperre:", x));
+    const { HONORARRECHNER_DANKE_NEUTRAL } = await import("@shared/fiaon-kontakt-sperre");
+    return { status: 200, body: { ok: true, art: "anfrage", weg: verkaufWeg(e), titel: T.persoenlich.titel, danke: HONORARRECHNER_DANKE_NEUTRAL[e.sprache], aus: true } };
+  }
   // Die Leitung darf den Motor selbst durchspielen (Justin will jeden Klickweg selbst gehen) — das Angebot trägt dann den Vermerk
   // „aus einem Chefbüro-Browser“ im Verlauf und in der Meldung, damit ein Probelauf als solcher erkennbar bleibt. Im
   // Probebetrieb („nurLeitung“) ist sie die Einzige, für die ein Angebot entsteht (verkaufSperrGrund).
@@ -332,6 +356,35 @@ export function verkaufGeprueftSatz(l: { ref: string; verfallen: boolean; anfrag
   return l.verfallen ? `ist der Kapital-Auftrag ${l.ref} verfallen (nicht rechtzeitig angenommen)`
     : l.anfrage ? `wurde die Anfrage zum Kapital-Angebot ${l.ref} nach der Prüfung vor dem Auftrag ${l.anfrage.abgelehnt ? "abgelehnt" : "geschlossen"}`
       : `wurde der Kapital-Auftrag ${l.ref} nach Prüfung abgelehnt`;
+}
+
+/**
+ * E-580: der Hinweis an Justin, wenn jemand mit „Nicht mehr kontaktieren“ den Honorarrechner abschickt — eine Aufgabe im Chefbüro
+ * (ein Schlüssel je Sperre und Tag, kein Doppel) und eine kurze Mail an die Meldungs-Adresse. Keine Mail an den Besucher.
+ */
+async function verkaufGesperrtMelden(e: VerkaufEingabe, sperre: { id: number; satz: string }, kontext: VerkaufKontext): Promise<void> {
+  const name = `${e.vorname} ${e.nachname}`.trim();
+  const titel = `Honorarrechner: ${name} — „Nicht mehr kontaktieren“, kein Angebot erstellt`.slice(0, 160);
+  const text = [
+    `${name} hat den Honorarrechner abgeschickt (${e.interessen.includes("kapital") ? `Kapitalrahmen ${verkaufUsd(e.usd)}` : "ohne Kapital"}).`,
+    `Zu dieser Adresse oder Nummer steht „Nicht mehr kontaktieren“: ${sperre.satz}.`,
+    "Es ist KEIN Angebot entstanden und keine Anfrage (kein Cockpit, kein Lead-Takt, keine Mail an ihn). Er las nur einen neutralen Dank.",
+    "Soll es doch ein Angebot geben: erst die Sperre aufheben (Chefbüro › Global-Aufträge › Kontakt-Sperren, mit Grund), dann das Angebot von Hand anlegen.",
+    kontext.leitung ? "Abgeschickt aus einem Chefbüro-Browser." : "",
+  ].filter(Boolean).join("\n");
+  // Höchstens ein Hinweis je Sperre und Tag: Steht die Aufgabe schon, keine zweite Mail (wer zehnmal abschickt, ist EIN Hinweis).
+  const schluessel = `kontaktsperre:honorarrechner:${sperre.id}:${berlinToday()}`;
+  const [schon] = (await sqlPool`SELECT 1 AS da FROM fiaon_betreiber_todos WHERE schluessel = ${schluessel} LIMIT 1`.catch(() => [])) as any[];
+  if (schon) return;
+  const { auftragFuerKunden } = await import("../routes/fiaon-betreiber-todo");
+  await auftragFuerKunden({
+    personId: null, ref: null, titel, text, anBetreiber: true, schluessel,
+    bereich: "konten", quelle: "global", autorName: "FIAON Global", link: CHEF_LINK,
+  }).catch((x) => console.error("[FIAON-VERKAUF] Aufgabe zur Kontakt-Sperre:", x));
+  const { eigeneMailSenden } = await import("./fiaon-brevo");
+  const { AUFRUF_MELDUNG_AN, AUFRUF_CHEF_PFAD } = await import("./fiaon-global-angebot-aufrufe");
+  const v = await eigeneMailSenden({ an: AUFRUF_MELDUNG_AN, name: "Justin", betreff: titel, text, knoepfe: [{ text: "Chefbüro", url: absoluteUrl(AUFRUF_CHEF_PFAD) }] });
+  if (!v.ok) console.warn(`[FIAON-VERKAUF] Hinweis zur Kontakt-Sperre nicht gemailt (${String(v.grund || "unbekannt").slice(0, 160)})`);
 }
 
 /** Selbstabschluss: Angebot anlegen (verkaufVorhanden ist vorher gelaufen und hat nichts gefunden). */

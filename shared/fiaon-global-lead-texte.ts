@@ -1220,7 +1220,9 @@ export type LeadStoppGrund =
   | "info_mail" | "angebot"
   // Nachbesserung E-476 (Gutachten Lead-Sicht, Mangel 8/9): Rückruf-Bitte über die Seite, neuere Anfrage derselben Adresse,
   // die Gespräche führt gerade nicht Justin (W/N sprechen in seiner Stimme von „Termin mit mir“).
-  | "rueckruf" | "neuere_anfrage" | "gespraechsperson";
+  | "rueckruf" | "neuere_anfrage" | "gespraechsperson"
+  // E-580 (17.12.2026): „Nicht mehr kontaktieren“ mit Grund (server/lib/fiaon-kontakt-sperre.ts) — die Mail-Tür lehnt ab.
+  | "kontakt_sperre";
 
 export interface LeadStoppLage {
   /** Privat-Weiche: Beschwerde/Privatkunde über das Global-Formular. */
@@ -1285,6 +1287,7 @@ export const STOPP_TEXT: Readonly<Record<LeadStoppGrund, string>> = {
   rueckruf: "bittet über die Seite um einen Rückruf",
   neuere_anfrage: "hat noch einmal angefragt (die neuere Anfrage gilt)",
   gespraechsperson: "die Gespräche führt gerade nicht Justin",
+  kontakt_sperre: "„Nicht mehr kontaktieren“ (Kontakt-Sperre mit Grund)",
 };
 
 /** Das Mail-Budget je Lead — an EINER Stelle (Gutachten 1, Mangel 9). Rein. */

@@ -900,6 +900,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
   const fiaonFirmenRoutes = await import('./routes/fiaon-firmen');
   app.use('/api/fiaon', fiaonFirmenRoutes.default);
 
+  // 🚫 Kontakt-Sperre „Nicht mehr kontaktieren“ mit Grund (E-580 Punkt 1, Meeting 14.12.2026): Office (Karte, Akte) und Chefbüro.
+  const fiaonKontaktSperreRoutes = await import('./routes/fiaon-kontakt-sperre');
+  app.use('/api/fiaon', fiaonKontaktSperreRoutes.default);
+
   // 🔎 Firmensuche im B2B-Auftrag (E-188, 17.09.2026): Firma eintippen → Register
   //    öffnet sich → Klick füllt den Bogen. Öffentlich, ohne Login. Schweiz voll,
   //    DE/AT mit Schlüssel, sonst „Website → Impressum auslesen".

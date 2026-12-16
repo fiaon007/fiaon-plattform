@@ -301,6 +301,20 @@ export async function darfAnEmpfaenger(
   if (PFLICHTMAILS.has(event)) return { ok: true, grund: null };
   if (TEAM_PRAEFIX.some((p) => event.startsWith(p))) return { ok: true, grund: null };
 
+  // ── E-580 (17.12.2026): KONTAKT-SPERRE „NICHT MEHR KONTAKTIEREN“ (mit Grund, server/lib/fiaon-kontakt-sperre.ts) ──
+  // Dieselbe Lesart wie die Werbesperre: automatisch geht nichts außer Zahlungspost aus einem laufenden Vertrag; von Hand nichts
+  // Werbliches. Die Sperre trifft über die Adresse — auch einen Business-Lead ohne Person (dort gibt es keine Werbesperre).
+  // Pflichtmails sind oben schon durch (der Mensch hat selbst gehandelt). Eine Störung lässt durch, wie die Tür sonst auch.
+  if (!ZAHLUNGSPOST.has(event) && (!opts.manuell || istWerbungImmer(event))) {
+    try {
+      const { kontaktSperreFinden } = await import("./fiaon-kontakt-sperre");
+      const ks = await kontaktSperreFinden({ email: adresse });
+      if (ks) return { ok: false, grund: `Kontakt-Sperre (nicht mehr kontaktieren): ${ks.grundWort}` };
+    } catch (err) {
+      console.error("[FREQUENZ] Kontakt-Sperre nicht lesbar, lasse durch:", err instanceof Error ? err.message : err);
+    }
+  }
+
   try {
     // ── DER HAUPTSCHALTER (Justin, 11.09.2026, E-182) ─────────────────────
     // „Es soll keine Bremse, Mahnpause oder sonstiges geben.“ Steht

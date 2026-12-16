@@ -765,7 +765,9 @@ function routen(hole: (req: any) => Blick) {
       const erg = await waSenden(
         nummer,
         vorlage ? { vorlage, werte: Array.isArray(req.body?.werte) ? req.body.werte.map(String) : undefined, knopfWert: req.body?.knopfWert ? String(req.body.knopfWert) : undefined } : { text },
-        { personId: w?.person_id ?? null, leadId: w?.lead_id ?? null, von: blick.name, absender: blick.vollName ?? null },
+        // E-580: frei getippter Text eines Menschen (keine Vorlage) — die Kontakt-Sperre hält ihn nicht an (Antwort an jemanden,
+        // der selbst geschrieben hat); jede Vorlage hält sie an.
+        { personId: w?.person_id ?? null, leadId: w?.lead_id ?? null, von: blick.name, absender: blick.vollName ?? null, handschrift: !vorlage },
       );
       if (!erg.ok) return res.status(422).json({ ok: false, error: erg.grund });
 

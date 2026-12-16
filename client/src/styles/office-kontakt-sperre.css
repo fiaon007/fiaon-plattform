@@ -1,0 +1,24 @@
+/* E-580 (17.12.2026): „Nicht mehr kontaktieren“ — Leiste an Firmen-Karte und Akte. Ohne Blau (E-567): Rot für die Sperre,
+   Grau/Graphit für alles andere; Schrift erbt die Farbe des Raums (dunkle und helle Fläche). Knöpfe ≥ 44 px am Handy. */
+.ks { display: grid; gap: 8px; margin: 10px 0; }
+.ks-marke { margin: 0; display: grid; gap: 3px; padding: 10px 14px; border-radius: 12px; border: 1px solid rgba(239, 68, 68, .45); border-left-width: 4px;
+  background: rgba(239, 68, 68, .10); font-size: 13.5px; line-height: 1.45; overflow-wrap: anywhere; }
+.ks-marke b { color: #ef4444; font-weight: 600; letter-spacing: .01em; }
+.ks-knopf { justify-self: start; min-height: 36px; padding: 8px 14px; border-radius: 10px; border: 1px solid rgba(148, 163, 184, .45); background: transparent;
+  color: inherit; font: 500 13px/1.2 'Inter', sans-serif; cursor: pointer; }
+.ks-knopf:hover:not(:disabled) { border-color: rgba(148, 163, 184, .8); }
+.ks-knopf.rot { background: #dc2626; border-color: #dc2626; color: #fff; }
+.ks-knopf:disabled { opacity: .5; cursor: not-allowed; }
+.ks-form { display: grid; gap: 8px; padding: 12px 14px; border-radius: 12px; border: 1px solid rgba(148, 163, 184, .35); background: rgba(148, 163, 184, .08); }
+.ks-form label { display: grid; gap: 4px; font-size: 12.5px; }
+.ks-form select, .ks-form textarea { width: 100%; box-sizing: border-box; padding: 8px 10px; border-radius: 10px; border: 1px solid rgba(148, 163, 184, .45);
+  background: rgba(255, 255, 255, .92); color: #1d1d1f; font: 400 14px/1.4 'Inter', sans-serif; }
+.ks-knoepfe { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.ks-fein { font-size: 12px; opacity: .8; line-height: 1.45; }
+.ks-meldung { margin: 0; padding: 8px 12px; border-radius: 10px; font-size: 13px; border: 1px solid rgba(34, 197, 94, .45); background: rgba(34, 197, 94, .10); }
+.ks-meldung.fehler { border-color: rgba(239, 68, 68, .5); background: rgba(239, 68, 68, .12); }
+@media (max-width: 640px) { .ks-knopf { min-height: 44px; } }
+/* Marke in der Firmenliste (Raum Firmen) und Abstand in der Akte */
+.fk-marke.ks-liste { background: rgba(239, 68, 68, .16); color: #fca5a5; border-color: rgba(239, 68, 68, .45); }
+.pi-kontakt-sperre { padding: 0 20px; }
+.pi-kontakt-sperre .ks { margin: 6px 0 8px; }

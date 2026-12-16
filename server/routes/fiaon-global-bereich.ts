@@ -727,7 +727,9 @@ router.get("/agent/global/backoffice", requireAgent, async (req: AgentRequest, r
 
 // (B) Offene Angebote mit Kontakt und letztem Ergebnis — für die Leitung und die in global_zustaendig_agent_id eingestellte
 //     Person (Nachbesserung 2: „führt irgendeinen Global-Auftrag“ reicht nicht mehr). Das Back Office allein reicht hier nicht.
-async function angeboteDarf(req: AgentRequest): Promise<boolean> {
+// E-578 (17.12.2026): exportiert — dieselbe Wand gilt für den Knopf „Persönliches Angebot erstellen“ im Raum Firmen
+// (POST /agent/firmen/:id/angebot, server/routes/fiaon-firmen.ts). Vorher nur hier im Haus.
+export async function angeboteDarf(req: AgentRequest): Promise<boolean> {
   const person = await wer(req);
   if (globalOfficeSiehtAlle(person)) return true;
   const lage = await globalBereichRaumLage(req.agent!.id);

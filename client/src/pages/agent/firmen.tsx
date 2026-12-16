@@ -78,6 +78,15 @@
 //     (infoMailNachJa); „Lead“ heißt hier dasselbe wie in Route und KI-Vorbereitung (Stand-Leiste oder Quelle „global“).
 //   · Land: Österreich gewinnt immer (infoMailKartenLand) — sagt es die Anfrage ODER die Karte, gilt Österreich.
 //   · Unklares Land: der Satz unter dem Knopf verspricht keinen Weg mehr, den es nicht gibt („… (Land unklar).“).
+//
+// E-578 (17.12.2026, Meeting 16.12., Justin: „bis spätestens morgen“), vorher → nachher:
+//   · Vorher gab es zum Angebot nur „Honorarrechner-Link kopieren“ (der Kunde fordert selbst an; Österreich und andere Länder bei
+//     Justin). Nachher legt die zuständige Person für FIAON Global (oder die Leitung) mit „Persönliches Angebot erstellen“ an der Karte
+//     ein persönliches Kapital-Angebot mit Prüfvorbehalt an (Klappe ./firmen-angebot.tsx: Rahmen von/bis/vorgewählt, Bundesstaat,
+//     Kontakt) und bekommt Link, „Seite öffnen“ und die Sätze für WhatsApp und Mail. Das System mailt dem Kunden nichts. Der
+//     Honorarrechner-Knopf bleibt als Zweitweg, kleiner. Wer den Knopf sieht, sagt GET /agent/firmen/angebot/einstellung.
+//   · Österreich (E-576, Justin 16.12.): Klienten aus Österreich wie alle — der Länder-Hinweis schickt sie nicht mehr „persönlich zu
+//     Justin“, sondern zum persönlichen Angebot (der Honorarrechner selbst nimmt aus Österreich weiter nur eine Anfrage an).
 // ═══════════════════════════════════════════════════════════════════════════
 import { useCallback, useEffect, useState } from "react";
 import { AgentShell } from "./shared";
@@ -91,6 +100,7 @@ import { PFLICHT_NOTIZ_ERGEBNISSE, RUECKRUF_ERGEBNISSE, RUECKRUF_ZEITEN, rueckru
 import { firmaBrauchbar } from "@shared/fiaon-global-lead";
 import { GLOBAL_WA_TELEFON_SATZ, TELEFON_JA_ERGEBNISSE } from "@shared/fiaon-whatsapp-erlaubnis";
 import { zweiterName } from "@shared/fiaon-firmen-suche";
+import { FirmenAngebot, type AngebotEinstellung } from "./firmen-angebot";
 import "@/styles/office-firmen.css";
 
 /**
@@ -155,8 +165,11 @@ const ANWEISUNG_STIL = { fontStyle: "italic", opacity: .82 } as const;
  * (lead.land vom Server, dieselbe Reihenfolge wie die Info-Mail) — sonst zeigte die Box „Deutschland“, während die Info-Mail an
  * denselben Lead in der Österreich-Fassung hinausging.
  */
+// E-578 (17.12.2026), vorher → nachher: Österreich „Dort gilt der persönliche Weg — Justin legt das Angebot an, nicht der
+// Honorarrechner“ → wie alle Klienten (E-576, Justin 16.12.); der Honorarrechner nimmt aus Österreich nur eine Anfrage an, darum
+// das persönliche Angebot an der Karte. Andere Länder bleiben persönlich bei Justin (der Vertrag kennt nur DE, AT, CH).
 const angebotLandHinweis = (land: SatzLand | null): string | null =>
-  land === "AT" ? "Anfrage, Vorwahl oder Mail-Endung deuten auf Österreich: Dort gilt der persönliche Weg — Justin legt das Angebot an, nicht der Honorarrechner."
+  land === "AT" ? "Österreich: wie alle Klienten (E-576) — der Honorarrechner nimmt dort nur eine Anfrage an. Leg das Angebot mit „Persönliches Angebot erstellen“ an."
     : land === "ANDERES" ? "Anfrage, Vorwahl oder Mail-Endung deuten auf ein Land außerhalb von Deutschland, Österreich und der Schweiz: persönlicher Weg — Justin legt das Angebot an."
       : land === null ? "Land noch unklar — erst fragen: „In welchem Land haben Sie Ihren Wohnsitz?“ Der Honorarrechner gilt nur für Deutschland und die Schweiz."
         : null;
@@ -206,6 +219,8 @@ const GLOBAL_EREIGNIS: Record<string, string> = {
   lead_meldung: "FIAON Global — Lead-Meldung an das Team",
   erinnerung: "FIAON Global — Erinnerung: der Lead wartet",
   stand: "FIAON Global — Stand korrigiert",
+  // E-578 (17.12.2026): „Persönliches Angebot erstellen“ an der Karte (Ref, Rahmen, Bundesstaat, gültig bis stehen in der Zeile).
+  angebot: "FIAON Global — persönliches Angebot angelegt",
 };
 
 const tagKurz = (iso: string) => new Date(`${iso}T12:00:00`).toLocaleDateString("de-DE", { weekday: "short", day: "2-digit", month: "2-digit" });
@@ -270,6 +285,9 @@ function FirmenInnen() {
   const [vorbereitung, setVorbereitung] = useState<any | null>(null);
   // E-556 (08.12.2026): die Klappe „Angebot gemeinsam öffnen“ (vorher: abschlussAuf/ab/abErgebnis für „Abschluss am Telefon“).
   const [angebotAuf, setAngebotAuf] = useState(false);
+  // E-578 (17.12.2026): „Persönliches Angebot erstellen“ — wer darf, Raster und Kurs (einmal je Seite) und ob die Klappe offen ist.
+  const [paEinst, setPaEinst] = useState<AngebotEinstellung | null>(null);
+  const [paAuf, setPaAuf] = useState(false);
   // E-476 Scheibe 3: „Termin bei Justin eintragen“ — Zeiten, Wahl, Pflicht-Notiz, Einschätzung, Kontakt.
   const [justin, setJustin] = useState<any | null>(null);
   const [jWahl, setJWahl] = useState<{ tag: string | null; zeit: string | null }>({ tag: null, zeit: null });
@@ -294,10 +312,14 @@ function FirmenInnen() {
     if (r.ok) { setFirmen(r.json.firmen || []); setZahlen(r.json.zahlen || {}); }
   }, [filter, suche]);
   useEffect(() => { const t = setTimeout(() => void laden(), 250); return () => clearTimeout(t); }, [laden]);
+  // E-578: Darf ich persönliche Angebote anlegen? (200 mit darf:false = Knopf aus; ein Fehler blendet ihn ebenso aus.)
+  useEffect(() => {
+    void api("/agent/firmen/angebot/einstellung").then((r) => setPaEinst(r.ok && r.json?.darf ? (r.json as AngebotEinstellung) : { darf: false }));
+  }, []);
 
   const oeffnen = async (f: any) => {
     setAktiv(f); setVerlauf(null); setNotiz(""); setLead(null); setNotizFelder({}); setFelderAuf(false); setWaJa(false);
-    setVorbereitung(null); setAngebotAuf(false); setJustin(null);
+    setVorbereitung(null); setAngebotAuf(false); setJustin(null); setPaAuf(false);
     const r = await api(`/agent/firmen/${f.id}`);
     if (r.ok) { setAktiv(r.json.firma); setVerlauf(r.json.verlauf || []); setLead(r.json.lead ?? null); }
   };
@@ -805,7 +827,8 @@ function FirmenInnen() {
               {/* E-556 (08.12.2026), vorher → nachher: „Abschluss am Telefon“ (Paket-Auswahl, Bestellformular, „EINMALPREIS“) und
                   „Auftragslink kopieren“ (je Paket) → „Angebot gemeinsam öffnen“ (die Sätze aus dem Team-Leitfaden) und
                   „Honorarrechner-Link kopieren“. Das Angebot entsteht im Honorarrechner oder persönlich bei Justin — hier
-                  legt niemand mehr einen Antrag an. */}
+                  legt niemand mehr einen Antrag an. E-578 (17.12.2026): dazu „Persönliches Angebot erstellen“ — ein Kapital-Angebot
+                  mit Prüfvorbehalt (kein Antrag, keine Bestellung); unterschreibt der Kunde, prüft Justin und nimmt an. */}
               <div className="fk-aktionen">
                 <button type="button" className="fk-knopf" disabled={laeuft === "mail" || !aktiv.email || !!mailHinweis?.gesperrt}
                         title={mailHinweis?.gesperrt ? INFO_MAIL_AT_KALT : aktiv.email ? "Info-Mail als FIAON Global mit deinem Namen (höchstens eine je Firma in sieben Tagen; nicht, wenn das Erstgespräch schon eingetragen ist). Ein Business-Lead bekommt seinen Terminlink, keine Preisliste. Die Fassung richtet sich nach dem Land (bei einem Lead zuerst aus seiner Anfrage, sonst Vorwahl oder Mail-Endung; zeigt eine davon Österreich, gilt immer Österreich) — ist es unklar, geht die vorsichtige Fassung ohne Beträge." : "Keine E-Mail hinterlegt"}
@@ -813,12 +836,23 @@ function FirmenInnen() {
                 <button type="button" className="fk-knopf gut" aria-expanded={angebotAuf} onClick={() => setAngebotAuf(!angebotAuf)}>
                   {angebotAuf ? "Angebots-Sätze zuklappen" : "Angebot gemeinsam öffnen"}
                 </button>
-                <button type="button" className="fk-knopf still" title="Für Kunden aus Deutschland und der Schweiz mit Kapital: Rahmen wählen, Honorar sehen, Angebot anfordern."
+                {/* E-578: das persönliche Angebot (zuständige Person für FIAON Global und Leitung) — der Honorarrechner bleibt als Zweitweg, kleiner. */}
+                {paEinst?.darf && (
+                  <button type="button" className="fk-knopf pa fk-pa-knopf" aria-expanded={paAuf} onClick={() => setPaAuf(!paAuf)}>
+                    {paAuf ? "Angebot zuklappen" : "Persönliches Angebot erstellen"}
+                  </button>
+                )}
+                <button type="button" className={`fk-knopf still${paEinst?.darf ? " klein" : ""}`} title="Für Kunden aus Deutschland und der Schweiz mit Kapital: Rahmen wählen, Honorar sehen, Angebot anfordern."
                         onClick={() => void honorarrechnerKopieren()}>Honorarrechner-Link kopieren</button>
               </div>
               {/* E-556 Runde 3 (Funde K2-16 und K2-1): klein unter „Info-Mail senden“ — die Fassung für diese Karte, bevor die Mail
                   draußen ist; bei unklarem Land der Hinweis, erst nach dem Wohnsitz zu fragen; nach Österreich keine Kaltakquise-Mail. */}
               {aktiv.email && mailHinweis && <p className="fk-pflicht fk-mail-fassung" role="note"><b>Info-Mail:</b> {mailHinweis.text}</p>}
+              {/* E-578: die Klappe „Persönliches Angebot“ — neu je Karte (key), Kontakt und Land aus der Karte als Vorschlag. */}
+              {paAuf && paEinst?.darf && (
+                <FirmenAngebot key={aktiv.id} firma={aktiv} land={kartenLand(aktiv, lead)} einst={paEinst} sag={sag}
+                               nachher={() => { void laden(); void api(`/agent/firmen/${aktiv.id}`).then((neu) => { if (neu.ok) { setVerlauf(neu.json.verlauf || []); setLead(neu.json.lead ?? null); } }); }} />
+              )}
 
               {/* ── E-556: „Angebot gemeinsam öffnen“ — Team-Leitfaden Abschnitt 3 (GLOBAL_ANGEBOT_OEFFNEN, shared/fiaon-global-vertrieb.ts).
                   Kundensätze normal, Anweisungen kursiv wie in der Leitfaden-Klappe. ── */}
@@ -826,7 +860,10 @@ function FirmenInnen() {
                 <div className="fk-angebot" aria-label="Angebot gemeinsam öffnen">
                   <header>
                     <b>Angebot gemeinsam öffnen</b>
-                    <small>Am besten im Erstgespräch. Der Kunde fordert sein Angebot im Honorarrechner an — du legst hier nichts an.</small>
+                    {/* E-578: vorher „… du legst hier nichts an“ → mit dem Knopf legt die zuständige Person das Angebot selbst an. */}
+                    <small>{paEinst?.darf
+                      ? "Am besten im Erstgespräch: Leg mit „Persönliches Angebot erstellen“ sein Angebot an und öffnet die Seite gemeinsam. Zweitweg: der Honorarrechner."
+                      : "Am besten im Erstgespräch. Der Kunde fordert sein Angebot im Honorarrechner an — du legst hier nichts an."}</small>
                   </header>
                   {angebotHinweis && <p className="fk-angebot-land" role="note">{angebotHinweis}</p>}
                   {GLOBAL_ANGEBOT_OEFFNEN.map((s, i) => <p key={i} style={s.kunde ? undefined : ANWEISUNG_STIL}>{s.text}</p>)}

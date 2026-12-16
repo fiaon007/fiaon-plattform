@@ -1551,16 +1551,29 @@ export const RUNDGANG_FIRMEN: RundgangSchritt[] = [
       + "Antworten auf eine Kaltakquise-Mail gehen an deine Firmenadresse.",
     tipp: "Wer „schick mir was“ sagt, bekommt die Mail UND einen festen Termin fürs Erstgespräch. Wer zögert, unterschreibt selten von allein.",
   },
+  // E-578 (17.12.2026, Meeting 16.12.): „Persönliches Angebot erstellen“ — ohne `ziel`: den Knopf sehen nur die zuständige Person für
+  // FIAON Global und die Leitung, und er erscheint erst an einer geöffneten Karte.
+  {
+    titel: "Persönliches Angebot — ein Klick, ein Link.",
+    text: "„Persönliches Angebot erstellen“ an der Karte legt das Kapital-Angebot selbst an: Rahmen von, bis und vorgewählt (der Kunde "
+      + "stellt auf seiner Seite dazwischen ein), Bundesstaat (Delaware ist Standard), Anrede, Name, E-Mail und Wohnsitz — Geburtsdatum "
+      + "und Anschrift trägt der Kunde selbst ein. Danach hast du den Link mit „Link kopieren“, „Seite öffnen“ und den fertigen Sätzen für "
+      + "WhatsApp und Mail. Das System schickt dem Kunden nichts — du schickst den Link. Unterschreibt er, prüft Justin und nimmt an.",
+    tipp: "Gibt es zur Adresse schon ein offenes Angebot, bekommst du dessen Link — ein zweites entsteht nie. Liegt schon ein "
+      + "unterschriebener, angenommener oder abgelehnter Auftrag vor, legt der Knopf nichts an und sagt dir, warum: dann mit Justin klären.",
+  },
   {
     // E-556 Runde 4 (09.12.2026, Gegenprüfung 3, Fund 11): Der Schritt davor war mit 2.181 Zeichen und sieben Themen der längste im
     // Rundgang (Justin: wenig Text, geführt werden). Der Wortlaut bleibt — ab hier steht er als eigener Schritt.
     titel: "Der Weg zum Angebot.",
-    text: "„Honorarrechner-Link kopieren“ gibt dir den Link für WhatsApp: Dort wählt der Kunde seinen Rahmen, sieht sein Honorar und "
-      + "fordert sein Angebot an — nur für Kunden aus Deutschland und der Schweiz mit Kapital. „Angebot gemeinsam öffnen“ zeigt die "
-      + "Sätze, mit denen ihr den Kunden am Telefon durch den Honorarrechner führt — nur Deutschland und Schweiz, mit Kapital, "
-      + "unter 1 Mio. US-$. Alle anderen (Österreich, andere Länder, ab 1 Mio. US-$, bestehende LLC, ohne Kapital) bekommen ihr "
-      + "Angebot persönlich von Justin. Unterschreibt der Kunde im Angebot, steht er auf „eingereicht“: Das ist noch kein Vertrag "
-      + "und keine Rechnung. Erst Justins Auftragsbestätigung macht den Vertrag.",
+    // E-578 (17.12.2026), vorher → nachher: der Honorarrechner war der einzige Weg im Raum, „Österreich … persönlich von Justin“ →
+    // erst das persönliche Angebot (Schritt davor), der Honorarrechner als Zweitweg; Österreich wie alle Klienten (E-576, 16.12.).
+    text: "Zweitweg: „Honorarrechner-Link kopieren“ gibt dir den Link für WhatsApp: Dort wählt der Kunde seinen Rahmen, sieht sein Honorar und "
+      + "fordert sein Angebot selbst an — nur für Kunden aus Deutschland und der Schweiz mit Kapital. „Angebot gemeinsam öffnen“ zeigt die "
+      + "Sätze, mit denen ihr den Kunden am Telefon durch den Honorarrechner führt. Österreich gilt seit dem 16.12. wie alle Klienten: "
+      + "Dort nimm das persönliche Angebot (der Honorarrechner nimmt aus Österreich nur eine Anfrage an). Andere Länder, ab 1 Mio. US-$, "
+      + "bestehende LLC oder ohne Kapital: Das Angebot kommt persönlich von Justin. Unterschreibt der Kunde im Angebot, steht er auf "
+      + "„eingereicht“: Das ist noch kein Vertrag und keine Rechnung. Erst Justins Auftragsbestätigung macht den Vertrag.",
   },
   {
     // E-556 (08.12.2026): Vorher „Über Konto, Karte und Rahmen entscheidet allein das Institut; die Dollar-Zahl am Paket …;

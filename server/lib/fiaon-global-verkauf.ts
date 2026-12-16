@@ -244,12 +244,13 @@ export async function verkaufStarten(body: any, kontext: VerkaufKontext, werk: V
  */
 async function verkaufVorhanden(e: VerkaufEingabe, est: VerkaufEinstellungServer, kontext: VerkaufKontext): Promise<Antwort | null> {
   const T = VERKAUF_TEXTE[e.sprache].konfig;
-  const heute = berlinToday();
+  // E-578 (17.12.2026): Die Suche selbst steht in verkaufAdresseLage (darunter) — dieselben Sperren gelten für den Knopf „Persönliches
+  // Angebot erstellen“ im Office (server/lib/fiaon-global-angebot-office.ts). Vorher → nachher: vier Abfragen hier → eine reine Lesung
+  // dort; was der Honorarrechner danach tut (Mail, Verlauf, persönlicher Weg mit Grund), ist unverändert.
+  const lage = await verkaufAdresseLage(e.email);
+  if (!lage) return null;
   // E-540: Ein Auftrag zur Prüfung (eingereicht, Prüfvorbehalt) zählt wie ein offenes Angebot — es entsteht nie ein zweites; er geht vor.
-  const [offen] = (await sqlPool`
-    SELECT id, angebot_ref, gueltig_bis, status, kunde, schalter, parameter FROM fiaon_global_angebote
-     WHERE ((status = 'offen' AND gueltig_bis >= ${heute}::date) OR status = 'eingereicht') AND fassung LIKE 'IA-KAPITAL-%-C' AND lower(kunde->>'email') = ${e.email}
-     ORDER BY (status = 'eingereicht') DESC, id DESC LIMIT 1`) as any[];
+  const offen = lage.art === "eingereicht" || lage.art === "offen" ? lage.zeile : null;
   if (offen && String(offen.status) === "eingereicht") return verkaufAuftragLiegtVor(e, offen, kontext);
   if (offen) {
     // Nie auf den Bildschirm: Wer die Adresse eintippt, ist vielleicht nicht ihr Inhaber. Der Link geht per E-Mail an sie.
@@ -264,40 +265,73 @@ async function verkaufVorhanden(e: VerkaufEingabe, est: VerkaufEinstellungServer
   // E-553 (Gegenprüfung): Zu dieser Adresse besteht schon ein angenommener Auftrag (jede Fassung) oder eine Global-Akte — kein zweites
   // Angebot auf den Bildschirm (sonst zweite Akte, zweite Bestellung, zweite Rechnung), sondern der persönliche Weg mit dem Grund für Justin.
   // Nicht verkaufAuftragLiegtVor: dessen Satz „wir prüfen ihn persönlich“ passt nicht zu einem angenommenen Auftrag.
-  const [angenommen] = (await sqlPool`
-    SELECT angebot_ref FROM fiaon_global_angebote
-     WHERE status = 'angenommen' AND lower(kunde->>'email') = ${e.email}
-     ORDER BY id DESC LIMIT 1`) as any[];
-  let akte: string | null = null;
-  if (!angenommen) {
-    try {
-      const [a] = (await sqlPool`
-        SELECT ref FROM fiaon_global_auftraege
-         WHERE status <> 'storniert' AND lower(COALESCE(email, ansprechpartner->>'email', '')) = ${e.email}
-         ORDER BY id DESC LIMIT 1`) as any[];
-      akte = a ? String(a.ref) : null;
-    } catch (x) { console.error("[FIAON-VERKAUF] Suche nach einer Global-Akte zur Adresse:", x); }
-  }
-  if (angenommen || akte) {
-    const was = angenommen ? `der angenommene Auftrag ${angenommen.angebot_ref}` : `die Global-Akte ${akte}`;
+  if (lage.art === "angenommen" || lage.art === "akte") {
+    const was = lage.art === "angenommen" ? `der angenommene Auftrag ${lage.ref}` : `die Global-Akte ${lage.ref}`;
     const r = await verkaufAnfrage(e, "abschluss", est, kontext, `zu dieser Adresse besteht schon ${was} — erst klären, ob es ein zweites Angebot geben soll`);
     return { status: 200, body: { ...r.body, titel: T.persoenlich.titel, danke: T.fehler.aus, aus: true } };
   }
+  // E-540/E-550: abgelehnt, verfallen oder nach der Prüfung vor dem Auftrag geschlossen — der persönliche Weg mit dem Grund für Justin.
+  if (lage.art !== "geprueft") return null;
+  const r = await verkaufAnfrage(e, "abschluss", est, kontext, `zu dieser Adresse ${verkaufGeprueftSatz(lage)} — erst entscheiden, ob es ein neues Angebot gibt`);
+  return { status: 200, body: { ...r.body, titel: T.persoenlich.titel, danke: T.fehler.aus, aus: true } };
+}
+
+/**
+ * E-578 (17.12.2026): Was zu einer E-Mail-Adresse schon besteht — NUR Lesen (keine Mail, kein Verlauf), damit Honorarrechner
+ * (verkaufVorhanden) und der Office-Knopf (fiaon-global-angebot-office.ts) dieselben Sperren haben. Reihenfolge wie seit E-553:
+ * eingereichter Auftrag → offenes Angebot (gültig) → angenommener Auftrag (jede Fassung) → Global-Akte → abgelehnter, verfallener oder
+ * nach der Prüfung vor dem Auftrag geschlossener Kapital-Auftrag. null = nichts davon. `email` klein geschrieben.
+ */
+export interface VerkaufAdresseZeile { id: unknown; angebot_ref: unknown; gueltig_bis: unknown; status: unknown; kunde: unknown; schalter: unknown; parameter: unknown }
+export type VerkaufAdresseLage =
+  | { art: "eingereicht"; zeile: VerkaufAdresseZeile; ref: string; gueltigBis: string }
+  | { art: "offen"; zeile: VerkaufAdresseZeile; ref: string; gueltigBis: string }
+  | { art: "angenommen"; ref: string }
+  | { art: "akte"; ref: string }
+  | { art: "geprueft"; ref: string; verfallen: boolean; anfrage: { abgelehnt: boolean } | null };
+export async function verkaufAdresseLage(emailRoh: string, heute: string = berlinToday()): Promise<VerkaufAdresseLage | null> {
+  const email = String(emailRoh ?? "").trim().toLowerCase();
+  if (!email) return null;
+  const [offen] = (await sqlPool`
+    SELECT id, angebot_ref, gueltig_bis, status, kunde, schalter, parameter FROM fiaon_global_angebote
+     WHERE ((status = 'offen' AND gueltig_bis >= ${heute}::date) OR status = 'eingereicht') AND fassung LIKE 'IA-KAPITAL-%-C' AND lower(kunde->>'email') = ${email}
+     ORDER BY (status = 'eingereicht') DESC, id DESC LIMIT 1`) as any[];
+  if (offen) {
+    const gueltigBis = offen.gueltig_bis instanceof Date ? berlinToday(offen.gueltig_bis) : String(offen.gueltig_bis).slice(0, 10);
+    return { art: String(offen.status) === "eingereicht" ? "eingereicht" : "offen", zeile: offen, ref: String(offen.angebot_ref), gueltigBis };
+  }
+  const [angenommen] = (await sqlPool`
+    SELECT angebot_ref FROM fiaon_global_angebote
+     WHERE status = 'angenommen' AND lower(kunde->>'email') = ${email}
+     ORDER BY id DESC LIMIT 1`) as any[];
+  if (angenommen) return { art: "angenommen", ref: String(angenommen.angebot_ref) };
+  try {
+    const [a] = (await sqlPool`
+      SELECT ref FROM fiaon_global_auftraege
+       WHERE status <> 'storniert' AND lower(COALESCE(email, ansprechpartner->>'email', '')) = ${email}
+       ORDER BY id DESC LIMIT 1`) as any[];
+    if (a) return { art: "akte", ref: String(a.ref) };
+  } catch (x) { console.error("[FIAON-VERKAUF] Suche nach einer Global-Akte zur Adresse:", x); }
   // E-540 (Kritik): Wurde zu dieser Adresse ein Prüf-Auftrag abgelehnt oder ist er verfallen, gibt es keinen Selbstabschluss — der
   // persönliche Weg mit dem Grund für Justin. Der Bildschirm sagt dasselbe wie beim Notschalter (nichts über die Prüfung).
   // E-550 (Justin 07.12.2026): ebenso nach einer Anfrage (Prüfung vor dem Auftrag), deren Angebot geschlossen ist — sonst umginge ein
   // abgelehnter Kunde die Prüfung über den Konfigurator (ein neues Angebot ohne Prüfung).
   const [geprueft] = (await sqlPool`
     SELECT angebot_ref, schalter FROM fiaon_global_angebote
-     WHERE status = 'zurueckgezogen' AND fassung LIKE 'IA-KAPITAL-%-C' AND lower(kunde->>'email') = ${e.email} AND (strpos(schalter::text, 'pruefung') > 0 OR strpos(schalter::text, 'pruefAnfrage') > 0)
+     WHERE status = 'zurueckgezogen' AND fassung LIKE 'IA-KAPITAL-%-C' AND lower(kunde->>'email') = ${email} AND (strpos(schalter::text, 'pruefung') > 0 OR strpos(schalter::text, 'pruefAnfrage') > 0)
      ORDER BY id DESC LIMIT 1`) as any[];
   if (geprueft) {
     const verfallen = kapitalCPruefungAus(alsObjekt(geprueft.schalter))?.ergebnis === "verfallen";
     const anfrage = !kapitalCPruefungAus(alsObjekt(geprueft.schalter)) ? kapitalCAnfrageAus(geprueft.schalter) : null;
-    const r = await verkaufAnfrage(e, "abschluss", est, kontext, `zu dieser Adresse ${verfallen ? `ist der Kapital-Auftrag ${geprueft.angebot_ref} verfallen (nicht rechtzeitig angenommen)` : anfrage ? `wurde die Anfrage zum Kapital-Angebot ${geprueft.angebot_ref} nach der Prüfung vor dem Auftrag ${anfrage.abgelehnt ? "abgelehnt" : "geschlossen"}` : `wurde der Kapital-Auftrag ${geprueft.angebot_ref} nach Prüfung abgelehnt`} — erst entscheiden, ob es ein neues Angebot gibt`);
-    return { status: 200, body: { ...r.body, titel: T.persoenlich.titel, danke: T.fehler.aus, aus: true } };
+    return { art: "geprueft", ref: String(geprueft.angebot_ref), verfallen, anfrage: anfrage ? { abgelehnt: !!anfrage.abgelehnt } : null };
   }
   return null;
+}
+/** E-578: der Grund für Justin nach einer Prüfung (Wortlaut wie seit E-540/E-550) — Honorarrechner und Office lesen denselben Satz. */
+export function verkaufGeprueftSatz(l: { ref: string; verfallen: boolean; anfrage: { abgelehnt: boolean } | null }): string {
+  return l.verfallen ? `ist der Kapital-Auftrag ${l.ref} verfallen (nicht rechtzeitig angenommen)`
+    : l.anfrage ? `wurde die Anfrage zum Kapital-Angebot ${l.ref} nach der Prüfung vor dem Auftrag ${l.anfrage.abgelehnt ? "abgelehnt" : "geschlossen"}`
+      : `wurde der Kapital-Auftrag ${l.ref} nach Prüfung abgelehnt`;
 }
 
 /** Selbstabschluss: Angebot anlegen (verkaufVorhanden ist vorher gelaufen und hat nichts gefunden). */
@@ -590,6 +624,15 @@ async function verkaufMelden(e: VerkaufEingabe, weg: VerkaufWeg, est: VerkaufEin
       bereich: "konten", quelle: "global", autorName: "FIAON Global", link: CHEF_LINK,
     }).catch((x) => console.error(`[FIAON-VERKAUF] ${angebot.ref}: Aufgabe:`, x));
   }
+  await verkaufMeldungMailen(titel, text);
+}
+
+/**
+ * Die Mail an Justin mit dem Knopf „Angebote im Chefbüro“ — EIN Weg für die Meldungen des Honorarrechners und (E-578) des
+ * Office-Knopfs „Persönliches Angebot erstellen“. Ein abgelehnter Versand ist eine ehrliche Warnung im Protokoll; die Aufrufer rufen
+ * „feuern und vergessen“ mit .catch.
+ */
+export async function verkaufMeldungMailen(titel: string, text: string): Promise<{ ok: boolean }> {
   const { eigeneMailSenden } = await import("./fiaon-brevo");
   const { AUFRUF_MELDUNG_AN, AUFRUF_CHEF_PFAD } = await import("./fiaon-global-angebot-aufrufe");
   const v = await eigeneMailSenden({
@@ -597,4 +640,5 @@ async function verkaufMelden(e: VerkaufEingabe, weg: VerkaufWeg, est: VerkaufEin
     knoepfe: [{ text: "Angebote im Chefbüro", url: absoluteUrl(AUFRUF_CHEF_PFAD) }],
   });
   if (!v.ok) console.warn(`[FIAON-VERKAUF] Meldung an ${AUFRUF_MELDUNG_AN} nicht gesendet (${String(v.grund || "unbekannt").slice(0, 160)})`);
+  return { ok: v.ok };
 }

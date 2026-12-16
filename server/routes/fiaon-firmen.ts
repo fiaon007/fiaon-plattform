@@ -73,6 +73,11 @@
 //     seine Formular-Antworten Kapital zeigen und weder ein Rahmen ab 1 Mio. US-$ noch eine bestehende US-Gesellschaft dagegen spricht.
 //   · Land einer Anfrage (T2-8, K2-16): anfrageLand liest es genau wie die Lead-Lage (landWieLeadLage) und ist exportiert — die
 //     Terminbestätigung, die Mail am Vortag und der Gründer-Termin nehmen es für den Satz über sein Vorhaben.
+//
+// ── E-578 (17.12.2026, Meeting 16.12.): DAS PERSÖNLICHE ANGEBOT AN DER KARTE — VORHER → NACHHER ───
+//   · Vorher gab es an der Karte nur den Honorarrechner-Link (der Kunde fordert selbst an). Nachher legt die zuständige Person für
+//     FIAON Global (oder die Leitung) mit POST /agent/firmen/:id/angebot ein persönliches Kapital-Angebot mit Prüfvorbehalt an und
+//     bekommt den Link zurück — ohne Mail an den Kunden. Arbeit und Sperren: server/lib/fiaon-global-angebot-office.ts.
 // ═══════════════════════════════════════════════════════════════════════════
 
 import { Router, type Response } from "express";
@@ -92,6 +97,8 @@ import { leadLand } from "@shared/fiaon-global-lead-texte";
 import { berlinToday, berlinPlusTage } from "../lib/fiaon-time";
 import { firmenSucheLesen } from "@shared/fiaon-firmen-suche";
 import { openaiFetch, istKiPause } from "../lib/fiaon-ki-pause";
+// E-578: Raster, Vorschlag und Staaten für den Knopf „Persönliches Angebot erstellen“ (rein, dieselbe Quelle wie Server und Seite).
+import { OFFICE_ANGEBOT_GUELTIG_TAGE, OFFICE_ANGEBOT_STAATEN, officeAngebotMaxUsd, officeAngebotStopps, officeAngebotVorschlag } from "@shared/fiaon-global-angebot-office";
 
 const router = Router();
 
@@ -950,6 +957,52 @@ router.post("/agent/firmen/:id/justin-termin", requireAgent, async (req: AgentRe
   } catch (err) {
     console.error("[FIRMEN] justin-termin:", err);
     res.status(500).json({ ok: false, error: "Serverfehler — der Termin ist NICHT eingetragen. Bitte noch einmal versuchen." });
+  }
+});
+
+// ═══════════════════════════════════════════════════════════════════════════
+// E-578 (17.12.2026, Meeting 16.12.): „PERSÖNLICHES ANGEBOT ERSTELLEN“ — Daniel legt an der Karte mit einem Klick ein persönliches
+// Kapital-Angebot (Fassung C, Prüfvorbehalt) nach seinen Angaben an und bekommt den Link zurück; statt des Honorarrechner-Links.
+// Vorher → nachher: nur „Honorarrechner-Link kopieren“ (der Kunde fordert selbst an; Österreich und andere Länder persönlich bei
+// Justin) → dazu dieser Weg (der Honorarrechner bleibt als Zweitweg). Wer darf: dieselbe Wand wie die offenen Angebote
+// (/agent/global/angebote: Leitung und die in global_zustaendig_agent_id eingestellte Person — angeboteDarf); nie in der Ansicht.
+// Die Arbeit: server/lib/fiaon-global-angebot-office.ts (dieselben Sperren wie der Honorarrechner, keine Mail an den Kunden).
+// GET …/angebot/einstellung sagt der Seite, ob sie den Knopf zeigt (200 mit darf:false = ausblenden), dazu Raster, Kurs, Staaten.
+// ═══════════════════════════════════════════════════════════════════════════
+router.get("/agent/firmen/angebot/einstellung", requireAgent, async (req: AgentRequest, res: Response) => {
+  try {
+    res.setHeader("Cache-Control", "private, no-store");
+    const { angeboteDarf } = await import("./fiaon-global-bereich");
+    if (!(await angeboteDarf(req))) return res.json({ ok: true, darf: false });
+    const { verkaufEinstellung } = await import("../lib/fiaon-global-verkauf");
+    const { officeAngebotSperrGrund } = await import("../lib/fiaon-global-angebot-office");
+    const est = verkaufEinstellung();
+    const maxUsd = officeAngebotMaxUsd(est.selbstMaxUsd);
+    res.json({
+      ok: true, darf: true, ansicht: !!req.agent?.ansicht, gesperrt: officeAngebotSperrGrund(est),
+      maxUsd, stopps: officeAngebotStopps(maxUsd), vorschlag: officeAngebotVorschlag(maxUsd),
+      kursUsdJeEur: est.kursUsdJeEur, kursDatum: est.kursDatum, staaten: OFFICE_ANGEBOT_STAATEN, gueltigTage: OFFICE_ANGEBOT_GUELTIG_TAGE,
+    });
+  } catch (err) {
+    console.error("[FIRMEN] angebot einstellung:", err);
+    res.status(500).json({ ok: false, error: "Serverfehler" });
+  }
+});
+
+router.post("/agent/firmen/:id/angebot", requireAgent, async (req: AgentRequest, res: Response) => {
+  try {
+    await ensureFirmen();
+    const { angeboteDarf } = await import("./fiaon-global-bereich");
+    if (!(await angeboteDarf(req))) return res.status(403).json({ ok: false, error: "Persönliche Angebote legt die zuständige Person für FIAON Global oder die Leitung an." });
+    if (req.agent?.ansicht) return res.status(403).json({ ok: false, error: "In der Ansicht lässt sich nichts anlegen." });
+    const { officeAngebotAnlegen } = await import("../lib/fiaon-global-angebot-office");
+    const erg = await officeAngebotAnlegen(req.params.id, req.body ?? {}, { id: req.agent!.id, name: req.agent!.name });
+    res.setHeader("Cache-Control", "private, no-store");
+    if (!erg.ok) { const { ok: _o, status: code, ...rest } = erg; return res.status(code).json({ ok: false, ...rest }); }
+    res.json(erg);
+  } catch (err) {
+    console.error("[FIRMEN] angebot:", err);
+    res.status(500).json({ ok: false, error: "Serverfehler — das Angebot ist NICHT angelegt. Bitte noch einmal versuchen." });
   }
 });
 

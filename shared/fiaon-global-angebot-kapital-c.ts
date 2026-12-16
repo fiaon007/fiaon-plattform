@@ -202,6 +202,12 @@ export interface KapitalCParameter {
    * Nur für Angebote mit diesem Schalter; ohne ihn bleibt der bisherige Wortlaut (offene und angenommene Verträge unverändert).
    */
   buerginMitAnnahme?: boolean;
+  /**
+   * E-575 (Justin 16.12.2026: „muss sich viel juristischer, angenommener lesen“): Seiten-Ton „Zusage“ — „nach Ziffer 4“ statt
+   * „Rechenbeispiel“, „verbindlich ist der Darlehensvertrag der Bank“ statt „über die Finanzierung entscheidet die Bank“, Fragen
+   * selbstbewusst. Nur Seite und Übersicht; der Vertragstext bleibt wortgleich. Ohne Schalter unverändert.
+   */
+  tonZusage?: boolean;
   /** Tag der letzten Registerprüfung (JJJJ-MM-TT) — steht als „Stand …“ im Satz; leer = ohne Datum */
   buerginStandAm: string;
   /**
@@ -1478,7 +1484,7 @@ export function kapitalCSeite(d: KapitalCDaten, token?: string): KapitalCSeite {
         { wert: `${par.laufzeitMinJahre}–${par.laufzeitMaxJahre} Jahre`, titel: "Laufzeit nach Ihrer Wahl" },
       ],
       garantie: G.karte,
-      rateAuge: "Ihre Monatsrate ab Monat {monat} nach Auszahlung · Rechenbeispiel",
+      rateAuge: par.tonZusage ? "Ihre Monatsrate ab Monat {monat} nach Auszahlung · nach Ziffer 4" : "Ihre Monatsrate ab Monat {monat} nach Auszahlung · Rechenbeispiel",
       rateBei: "bei {jahre} Jahren",
       rateKnopf: "Laufzeit wählen",
       knopf: par.rahmenWahl ? "Rahmen und Laufzeit wählen" : "Laufzeit wählen", knopfLeise: "Zum Vertrag", staat: par.bundesstaat,
@@ -1489,7 +1495,7 @@ export function kapitalCSeite(d: KapitalCDaten, token?: string): KapitalCSeite {
         { wann: `Monat 1–${par.ratenfreiMonate}`, titel: "Ratenfrei", text: "Ihre Gesellschaft zahlt in dieser Zeit nichts zurück." },
         { wann: `Monat 1–${par.zinsfreiMonate}`, titel: "Zinsfrei", text: `Auf die ersten ${zahlwort(par.zinsfreiMonate)} Monate fällt kein Zins an.` },
         { wann: `Ab Monat ${s1}`, titel: `${kapitalCProzent(par.zinsStartBp)} im Jahr`, text: `Danach steigt der Zins mit jedem Jahr um ${kapitalProzent(par.zinsSchrittBp)} Prozentpunkte.` },
-        { wann: `Ab Monat ${par.aufstockungAbMonat}`, titel: "Aufstocken oder umschulden", text: "Auf Wunsch beantragt Ihre Gesellschaft eine Aufstockung oder wechselt zu einer anderen Bank — die Entscheidung liegt bei der Bank. Mit der Jahresbetreuung begleiten wir Sie dabei." },
+        { wann: `Ab Monat ${par.aufstockungAbMonat}`, titel: "Aufstocken oder umschulden", text: par.tonZusage ? "Auf Wunsch beantragt Ihre Gesellschaft eine Aufstockung oder wechselt zu einer anderen Bank — den Antrag bereiten wir mit Ihrer Jahresbetreuung vollständig für Sie vor." : "Auf Wunsch beantragt Ihre Gesellschaft eine Aufstockung oder wechselt zu einer anderen Bank — die Entscheidung liegt bei der Bank. Mit der Jahresbetreuung begleiten wir Sie dabei." },
       ],
       // Erst „Sie entscheiden“ (kein Zweck, Justin 27.10.), dann der Pflichtsatz wörtlich aus der einen Quelle (E-199).
       fein: [`${KAPITAL_C_VERWENDUNG.seite} ${GLOBAL_KAPITAL_FREI.de.satz}`, GLOBAL_KAPITAL_FREI.de.steuer],
@@ -1499,7 +1505,7 @@ export function kapitalCSeite(d: KapitalCDaten, token?: string): KapitalCSeite {
       titel: "Wählen Sie Ihre Laufzeit.",
       sub: "Ihre Monatsrate sehen Sie sofort.",
       laufzeitLabel: "Laufzeit in Jahren", jahre: "Jahre", jahr: "Jahr",
-      rateAuge: "Ihre Monatsrate · Rechenbeispiel", usdPraefix: "≈", usdImMonat: "im Monat",
+      rateAuge: par.tonZusage ? "Ihre Monatsrate · nach Ziffer 4" : "Ihre Monatsrate · Rechenbeispiel", usdPraefix: "≈", usdImMonat: "im Monat",
       werte: { zinsen: "Zinsen", rueckzahlung: "Rückzahlung", zinsfreiBis: "Zinsfrei bis", zinsfreiWert: `Monat ${par.zinsfreiMonate}`, raten: "Monatsraten", letzteRate: "letzte Rate" },
       monatPraefix: "Monat",
       treppeKnopf: "Zinstreppe ansehen", treppeZu: "Zinstreppe schließen",
@@ -1508,7 +1514,7 @@ export function kapitalCSeite(d: KapitalCDaten, token?: string): KapitalCSeite {
       puenktlich: "Die Raten zahlt Ihre Gesellschaft vom Geschäftskonto an die Bank — das Geld dafür überweisen Sie ihr, am einfachsten per Dauerauftrag.",
       verantwortung: `Ihre Verantwortung: ${KAPITAL_C_VERANTWORTUNG}`,
       waehrung: `Darlehen und Raten lauten auf US-Dollar; Euro-Beträge sind Umrechnungen. Steigt der Kurs des Dollars um 10${NB}%, steigt Ihre Rate in Euro um 10${NB}%.`,
-      hinweis: "Rechenbeispiel nach den Bedingungen in Ziffer 4, auf die wir Ihre Finanzierung ausrichten; über die Finanzierung entscheidet die Bank, maßgeblich ist ihr Darlehensvertrag.",
+      hinweis: par.tonZusage ? "Berechnet nach den Konditionen in Ziffer 4 Ihres Vertrags, auf die wir Ihre Finanzierung ausrichten. Verbindlich ist der Darlehensvertrag der finanzierenden Bank." : "Rechenbeispiel nach den Bedingungen in Ziffer 4, auf die wir Ihre Finanzierung ausrichten; über die Finanzierung entscheidet die Bank, maßgeblich ist ihr Darlehensvertrag.",
       kursZeile,
       vorlesen: "{jahre} Jahre: Monatsrate {rate}, Zinsen insgesamt {zinsen}.",
     },
@@ -1588,7 +1594,7 @@ export function kapitalCSeite(d: KapitalCDaten, token?: string): KapitalCSeite {
       // Runde 2 (Kundensicht): Bürgschaft offen (verbunden, 36 Monate, Rückgriff aus Ziffer 5 Abs. 5, Registerstand mit Folge), die Frage
       // nach anderen Bedingungen der Bank an Platz 2, Raten mit Dauerauftrag und Quartalsmeldung, vorzeitige Rückzahlung.
       liste: [
-        { frage: "Was, wenn die Auszahlung nicht kommt?", antwort: [G.frage, KAPITAL_C_VERWENDUNG.rat] },
+        { frage: par.tonZusage ? "Wie bin ich abgesichert?" : "Was, wenn die Auszahlung nicht kommt?", antwort: [G.frage, KAPITAL_C_VERWENDUNG.rat] },
         { frage: "Und wenn die Bank andere Bedingungen anbietet?", antwort: [
           "Dann entscheiden Sie. Bevor Ihre Gesellschaft etwas unterschreibt, sehen Sie das Angebot der Bank schwarz auf weiß. Ein Angebot mit schlechteren Bedingungen, weiteren Sicherheiten oder Kosten für Sie muss Ihre Gesellschaft nicht annehmen — Ihre Geld-zurück-Garantie läuft dann weiter.",
           "Nur ein Angebot genau zu den Bedingungen aus Ziffer 4, ohne weitere Sicherheiten oder Kosten für Sie, lässt die Frist ruhen, solange es offensteht; lehnt Ihre Gesellschaft ein solches Angebot ab, entfällt die Geld-zurück-Garantie (Ziffer 4).",
@@ -1602,7 +1608,7 @@ export function kapitalCSeite(d: KapitalCDaten, token?: string): KapitalCSeite {
           `Ihre Gesellschaft — pünktlich zu jedem Fälligkeitstag vom Geschäftskonto an die Bank. Das Geld dafür überweisen Sie ihr, am einfachsten per Dauerauftrag; wie das steuerlich zu behandeln ist, klärt unser Partner-Steuerberater vorab mit Ihnen. Die ersten ${zahlwort(par.ratenfreiMonate)} Monate nach der Auszahlung sind ratenfrei.`,
           "Solange die Bürgschaft läuft, schicken Sie uns einmal im Quartal kurz den Stand der Rückzahlungen — eine E-Mail genügt.",
         ] },
-        { frage: "Kann ich die Laufzeit später ändern?", antwort: [`Über eine Umschuldung: Ab dem ${kapitalCOrdnung(par.aufstockungAbMonat)} Monat kann Ihre Gesellschaft zu einer anderen Bank wechseln oder eine Aufstockung beantragen — darüber entscheidet die Bank; mit der Jahresbetreuung begleiten wir Sie dabei. Was dann gilt, steht im neuen Vertrag der Bank.`] },
+        { frage: "Kann ich die Laufzeit später ändern?", antwort: [`Über eine Umschuldung: Ab dem ${kapitalCOrdnung(par.aufstockungAbMonat)} Monat kann Ihre Gesellschaft zu einer anderen Bank wechseln oder eine Aufstockung beantragen${par.tonZusage ? " — den Antrag bereiten wir mit Ihrer Jahresbetreuung vollständig für Sie vor." : " — darüber entscheidet die Bank; mit der Jahresbetreuung begleiten wir Sie dabei."} Was dann gilt, steht im neuen Vertrag der Bank.`] },
         { frage: "Kann meine Gesellschaft früher zurückzahlen?", antwort: ["Ob und wann vorzeitig zurückgezahlt werden kann, regelt der Darlehensvertrag der Bank. Diese Bedingungen zeigen wir Ihnen, bevor Ihre Gesellschaft das Angebot annimmt."] },
         { frage: "Warum Dollar?", antwort: [`Ihre Gesellschaft ist eine US-Gesellschaft: Darlehen und Raten lauten auf US-Dollar. Wir rechnen Ihnen alles in Euro um; steigt der Kurs des Dollars um 10${NB}%, steigt Ihre Rate in Euro um 10${NB}% — und umgekehrt.`] },
         ...(BT ? [BT.frageWarum] : []),
@@ -1648,7 +1654,7 @@ export function kapitalCSeite(d: KapitalCDaten, token?: string): KapitalCSeite {
             : `Mit Ihrem Zahlungseingang — auf Ihren ausdrücklichen Wunsch vor Ablauf der Widerrufsfrist (Fast-Track: Vorrang in allen Schritten — ${V.liste}). Unser Ziel ist die Auszahlung in Woche ${ziel}.`)
           : FT ? `Sofort mit Ihrem Zahlungseingang — auf Ihren ausdrücklichen Wunsch vor Ablauf der Widerrufsfrist, mit und ohne Fast-Track. Ohne Fast-Track stehen Ihre Gesellschaft, EIN und ITIN in ${KAPITAL_C_TEMPO.ohne}; mit Fast-Track Ihre Gesellschaft und EIN in ${KAPITAL_C_TEMPO.mit} (${KAPITAL_C_TEMPO.itin.replace(/\.$/, "")}), unser Ziel ist dann die Auszahlung in Woche ${zahlwort(par.zielWochen)}.` : `Mit Ihrem Zahlungseingang — auf Ihren ausdrücklichen Wunsch vor Ablauf der Widerrufsfrist (Fast-Track). Unser Ziel ist die Auszahlung in Woche ${zahlwort(par.zielWochen)}.`}${DK ? " Mit Anmeldungen und Anträgen beginnen wir, sobald Ihr Reisepass vorliegt." : ""}` },
         { titel: KAPITAL_C_GARANTIE_NAME, text: G.info },
-        { titel: "Sicherheiten und Bürgschaft", text: `Eine Bareinlage oder dingliche Sicherheit verlangen wir nicht. Die Bürgschaft gegenüber der Bank übernimmt unsere US-Partnergesellschaft, ein mit FIAON verbundenes Unternehmen (Ziffer 5)${buerginStand ? `, sobald sie im US-Register wieder als aktiv geführt wird; derzeit wird sie dort als inaktiv geführt` : ""}. ${KAPITAL_C_VERANTWORTUNG}` },
+        { titel: "Sicherheiten und Bürgschaft", text: `Eine Bareinlage oder dingliche Sicherheit verlangen wir nicht. Die Bürgschaft gegenüber der Bank übernimmt unsere US-Partnergesellschaft, ein mit FIAON verbundenes Unternehmen (Ziffer 5)${buerginStand ? (par.buerginMitAnnahme ? `, mit der Annahme Ihres Auftrags; sie bürgt, sobald sie im US-Register als aktiv geführt wird` : `, sobald sie im US-Register wieder als aktiv geführt wird; derzeit wird sie dort als inaktiv geführt`) : ""}. ${KAPITAL_C_VERANTWORTUNG}` },
         { titel: "Vertragsdauer", text: `Die Begleitung läuft ${zahlwort(par.begleitMonate)} Monate ab ${BT ? "Vertragsschluss" : "der Eintragung"}. Die Jahresbetreuung ab dem zweiten Jahr — mit der Begleitung bei einer Aufstockung oder Umschuldung — beginnt nur mit Ihrer Zahlung und verlängert sich nicht von selbst. Die Finanzierung läuft über die Laufzeit, die Sie wählen.` },
         { titel: "Widerrufsrecht", text: "Vierzehn Tage ab Vertragsschluss — Belehrung und Muster-Widerrufsformular in der Anlage. Bei einem Widerruf nach Beginn zahlen Sie die bis dahin erbrachten Leistungen anteilig." },
         { titel: "Gewährleistung und Beschwerden", text: `Es gilt die gesetzliche Mängelhaftung. Beschwerden an ${FIAON_FIRMA.email}. FIAON nimmt nicht an Streitbeilegungsverfahren vor einer Verbraucherschlichtungsstelle teil.` },
@@ -1739,7 +1745,7 @@ export function kapitalCBestellUebersicht(d: KapitalCDaten, laufzeitJahre: numbe
       { label: "Auftraggeber", wert: auftraggeber },
       ...(BT ? [{ label: "Ihre Gesellschaft", wert: BT.uebGesellschaft }] : []),
       BT ? { label: "Leistung", wert: BT.uebLeistung } : { label: "Leistung", wert: `Gründung Ihrer US-Gesellschaft (LLC) in ${par.bundesstaat} mit Adresse, Telefonnummer, Assistenz, EIN und ITIN (nach ITIN-Check); Konto und Karten vorbereitet; Begleitung bis zur Finanzierung mit Bürgschaft (Ziffer 2 bis 5)` },
-      { label: "Finanzierung", wert: `${kapitalCEur(par.betragCents)}, ausgezahlt in US-Dollar · ${par.ratenfreiMonate} Monate ratenfrei, ${par.zinsfreiMonate} Monate zinsfrei, ab Monat ${par.zinsfreiMonate + 1}: ${kapitalCProzent(par.zinsStartBp)} im Jahr, danach jedes Jahr ${kapitalProzent(par.zinsSchrittBp)} Prozentpunkte mehr — über die Finanzierung entscheidet die Bank (Ziffer 4)` },
+      { label: "Finanzierung", wert: `${kapitalCEur(par.betragCents)}, ausgezahlt in US-Dollar · ${par.ratenfreiMonate} Monate ratenfrei, ${par.zinsfreiMonate} Monate zinsfrei, ab Monat ${par.zinsfreiMonate + 1}: ${kapitalCProzent(par.zinsStartBp)} im Jahr, danach jedes Jahr ${kapitalProzent(par.zinsSchrittBp)} Prozentpunkte mehr — ${par.tonZusage ? "nach Ziffer 4, verbindlich ist der Darlehensvertrag der Bank" : "über die Finanzierung entscheidet die Bank (Ziffer 4)"}` },
       { label: KAPITAL_C_LAUFZEIT_LABEL, wert: kapitalCLaufzeitZeile(par, plan ? plan.jahre : null) },
       { label: "Ihre Verantwortung", wert: KAPITAL_C_VERANTWORTUNG },
       { label: `${KAPITAL_C_GARANTIE_NAME} (Ziffer 4)`, wert: kapitalCGarantie(par).uebersicht },
@@ -1762,7 +1768,7 @@ export function kapitalCLaufzeitZeile(k: KapitalCKonditionen, jahre: number | nu
   const plan = kapitalCPlan(k, jahre);
   const letzte = kapitalCLetzteRateAnders(plan) ? `, letzte Rate ${kapitalCEurCent(plan.letzteRateCents)}` : "";
   // Der Punkt vor „Rechenbeispiel“ hängt nie allein am Zeilenende (geschütztes Leerzeichen davor, Runde 2).
-  return `${zahlwort(plan.jahre)} Jahre · Monatsrate ${kapitalCEurCent(plan.monatsrateCents)} (${kapitalCUngefaehr(kapitalCUsd(plan.usd.monatsrate))}${letzte})${NB}· Rechenbeispiel, maßgeblich ist der Darlehensvertrag der Bank`;
+  return `${zahlwort(plan.jahre)} Jahre · Monatsrate ${kapitalCEurCent(plan.monatsrateCents)} (${kapitalCUngefaehr(kapitalCUsd(plan.usd.monatsrate))}${letzte})${NB}· ${(k as { tonZusage?: boolean }).tonZusage ? "nach Ziffer 4, verbindlich ist der Darlehensvertrag der Bank" : "Rechenbeispiel, maßgeblich ist der Darlehensvertrag der Bank"}`;
 }
 export interface KapitalCAnnahmeTexte {
   auge: string; titel: string; sub: string;
@@ -1798,7 +1804,7 @@ export function kapitalCAnnahmeTexte(d: KapitalCDaten): KapitalCAnnahmeTexte {
     titel: "Auftrag erteilen",
     sub: BT ? BT.annahmeSub : FT || DK ? `${DK ? "Ihre Angaben, " : ""}Laufzeit, Name, ${FT ? "Ihre Wahl zum Fast-Track, ein Haken" : "ein Haken"} und Ihre Unterschrift — dann ist alles auf dem Weg.` : "Laufzeit, Name, ein Haken und Ihre Unterschrift — dann ist alles auf dem Weg.",
     laufzeit: KAPITAL_C_LAUFZEIT_LABEL, laufzeitAendern: "ändern",
-    rateZeile: "Monatsrate {rate} (Rechenbeispiel)",
+    rateZeile: par.tonZusage ? "Monatsrate {rate} (nach Ziffer 4)" : "Monatsrate {rate} (Rechenbeispiel)",
     name: "Ihre Gesellschaft", nameAendern: "ändern",
     gelesen: KAPITAL_C_GELESEN_TEXT,
     gelesenVorsatz: "Mit Ihrer Unterschrift bestätigen Sie:",
@@ -2557,6 +2563,7 @@ function kapitalCParameterRoh(roh: Partial<KapitalCParameter> | null | undefined
     buergschaftMonate: zahl("buergschaftMonate", 1, 240),
     buerginAktiv: typeof r.buerginAktiv === "boolean" ? r.buerginAktiv : basis.buerginAktiv,
     ...(r.buerginMitAnnahme === true ? { buerginMitAnnahme: true } : {}),
+    ...(r.tonZusage === true ? { tonZusage: true } : {}),
     buerginStandAm: ISO.test(String(r.buerginStandAm ?? "")) ? String(r.buerginStandAm) : basis.buerginStandAm,
     unterschriftFrei: typeof r.unterschriftFrei === "boolean" ? r.unterschriftFrei : basis.unterschriftFrei,
     begleitMonate: zahl("begleitMonate", 1, 60),
@@ -3017,7 +3024,7 @@ export interface KapitalCKundenSicht {
   kundeAnrede: string;
   seite: KapitalCSeite;
   /** Die Konditionen für den Rechner im Browser (dieselbe Funktion kapitalCPlan wie Server und Vertrag) */
-  konditionen: KapitalCKonditionen & { laufzeitVorschlagJahre: number };
+  konditionen: KapitalCKonditionen & { laufzeitVorschlagJahre: number; tonZusage?: boolean };
   /** Porträt mit Stand (?v=) und — bei einem KI-Porträt — dem Hinweis am Bild (E-288, Art. 50 Abs. 4 KI-VO). */
   ansprechpartner: { kuerzel: string; name: string; rolle: string; email: string; telefon: string; portrait: string; alt?: string; kiHinweis?: string | null }[];
   uebersicht: { titel: string; zeilen: { label: string; wert: string }[] };

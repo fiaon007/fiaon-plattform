@@ -375,6 +375,8 @@ export async function kapitalCKundenSicht(token: string, z: AngebotZeile, opts: 
       betragCents: par.betragCents, ratenfreiMonate: par.ratenfreiMonate, zinsfreiMonate: par.zinsfreiMonate, zinsStartBp: par.zinsStartBp,
       zinsSchrittBp: par.zinsSchrittBp, laufzeitMinJahre: par.laufzeitMinJahre, laufzeitMaxJahre: par.laufzeitMaxJahre, kursUsdJeEur: par.kursUsdJeEur,
       laufzeitVorschlagJahre: par.laufzeitVorschlagJahre,
+      // E-575: der Seiten-Ton „Zusage“ — die Übersicht auf der Seite rechnet die Laufzeit-Zeile im Browser neu.
+      ...(par.tonZusage ? { tonZusage: true } : {}),
     },
     ansprechpartner: kapitalCAnsprechpartnerSicht(par),
     uebersicht: kapitalCBestellUebersicht(d, par.laufzeitVorschlagJahre),

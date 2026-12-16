@@ -196,6 +196,12 @@ export interface KapitalCParameter {
    * als inaktiv geführt wird und erst nach der Reaktivierung bürgt (Verbraucher, § 5a UWG). Nach dem Reinstatement: true setzen.
    */
   buerginAktiv: boolean;
+  /**
+   * E-574 (Justin 16.12.2026): Fassung „mit der Annahme“ — statt „derzeit als inaktiv geführt (Stand …)“ sagt der Satz: Mit der Annahme
+   * Ihres Auftrags steht die Bürgin bereit; sie bürgt, sobald sie im Register als aktiv geführt wird (die Bedingung bleibt offen genannt).
+   * Nur für Angebote mit diesem Schalter; ohne ihn bleibt der bisherige Wortlaut (offene und angenommene Verträge unverändert).
+   */
+  buerginMitAnnahme?: boolean;
   /** Tag der letzten Registerprüfung (JJJJ-MM-TT) — steht als „Stand …“ im Satz; leer = ohne Datum */
   buerginStandAm: string;
   /**
@@ -902,8 +908,13 @@ export const KAPITAL_C_VERANTWORTUNG = "Muss unsere Partnergesellschaft als Bür
  * Runde 2 (Kundensicht): Auf der Seite mit Folge und Schutz — bürgt sie nicht rechtzeitig, greift die Geld-zurück-Garantie, auch für
  * das Erfolgshonorar. `staat` = Bundesstaat der Bürgin („im Register von Florida“).
  */
-export function kapitalCBuerginStand(par: Pick<KapitalCParameter, "buerginAktiv" | "buerginStandAm" | "ddAbgeschlossen" | "garantieWochen">, art: "vertrag" | "seite", staat = ""): string | null {
+export function kapitalCBuerginStand(par: Pick<KapitalCParameter, "buerginAktiv" | "buerginStandAm" | "ddAbgeschlossen" | "garantieWochen" | "buerginMitAnnahme">, art: "vertrag" | "seite", staat = ""): string | null {
   if (par.buerginAktiv) return null;
+  if (par.buerginMitAnnahme) {
+    return art === "vertrag"
+      ? `Mit der Annahme Ihres Auftrags steht die Bürgin für Sie bereit; die Bürgschaft übernimmt sie, sobald sie im Register ihres Bundesstaats als aktiv geführt wird (Absatz ${kapitalCZ5(par).bedingungen}).`
+      : `Ihre Bürgschaft: Mit der Annahme Ihres Auftrags steht unsere Partnergesellschaft als Bürgin für Sie bereit; sie bürgt, sobald sie im Register ${staat ? `von ${staat}` : "ihres Bundesstaats"} als aktiv geführt wird (Ziffer 5). Bürgt sie nicht rechtzeitig, greift Ihre ${KAPITAL_C_GARANTIE_NAME}: Kommt die Auszahlung nicht binnen ${zahlwort(par.garantieWochen)} Wochen, erhalten Sie alles zurück, was Sie an uns gezahlt haben — auch das Erfolgshonorar.`;
+  }
   const stand = par.buerginStandAm ? ` (Stand ${kapitalTag(par.buerginStandAm)})` : "";
   return art === "vertrag"
     ? `Die Bürgin wird im Register ihres Bundesstaats derzeit als inaktiv geführt${stand}; die Bürgschaft übernimmt sie erst nach ihrer Reaktivierung, wenn sie dort wieder als aktiv geführt wird (Absatz ${kapitalCZ5(par).bedingungen}).`
@@ -2545,6 +2556,7 @@ function kapitalCParameterRoh(roh: Partial<KapitalCParameter> | null | undefined
     staatenFassung: typeof r.staatenFassung === "string" ? textAus(r.staatenFassung, 20) : basis.staatenFassung,
     buergschaftMonate: zahl("buergschaftMonate", 1, 240),
     buerginAktiv: typeof r.buerginAktiv === "boolean" ? r.buerginAktiv : basis.buerginAktiv,
+    ...(r.buerginMitAnnahme === true ? { buerginMitAnnahme: true } : {}),
     buerginStandAm: ISO.test(String(r.buerginStandAm ?? "")) ? String(r.buerginStandAm) : basis.buerginStandAm,
     unterschriftFrei: typeof r.unterschriftFrei === "boolean" ? r.unterschriftFrei : basis.unterschriftFrei,
     begleitMonate: zahl("begleitMonate", 1, 60),

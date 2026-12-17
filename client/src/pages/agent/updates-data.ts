@@ -94,7 +94,7 @@ export const AGENT_UPDATES: AgentUpdate[] = [
       + "Bist du im Dienst, aber nicht am Rechner, klingelt dein Handy. Neu: „Über mein Handy anrufen“ und ein Leitungstest.",
     changes: [
       "Kein Neuaufbau mehr bei jedem Anruf: Das Telefon meldet sich beim Öffnen des Office einmal an und bleibt erreichbar.",
-      "Die Hotline begrüßt Kunden mit unserer Studio-Ansage und klingelt erst beim Zuständigen, dann beim Team – im Browser oder auf dem Handy (Taste 1 zum Annehmen).",
+      "Die Hotline begrüßt Kunden mit unserer Studio-Ansage, fragt nach der Sprache (Deutsch/Englisch) und klingelt dann bei allen gleichzeitig – im Browser oder auf dem Handy (Taste 1 zum Annehmen). Wer zuerst annimmt, hat das Gespräch.",
       "Nimmt niemand ab, spricht der Kunde auf unsere Mailbox. Du bekommst eine Aufgabe mit der Abschrift.",
       "„Über mein Handy anrufen“: Erst klingelt dein Handy, du drückst die 1, dann wählt FIAON den Kunden – mit der FIAON-Nummer, nie deiner.",
       "„Leitungstest“: In 15 Sekunden siehst du, ob deine Verbindung trägt.",

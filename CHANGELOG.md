@@ -5,6 +5,14 @@ Jede Änderung am System bekommt hier einen Eintrag im selben Commit:
 
 ---
 
+## 17.12.2026 — E-585 Nachtrag 2: Hotline klingelt bei allen gleichzeitig, neue Ansage mit Sprachwahl
+
+- **Warum:** Justins Testanruf (13:48): Bei ihm klingelte nichts (sein Prüfkonto wurde wie eine Prüfstands-Attrappe übersprungen), Florentines Handy-Mailbox nahm nach 14 s ab. Justin: „Es soll bei JEDEM klingeln, wer zuerst rangeht, passt“, dazu eine Begrüßung „Herzlich willkommen bei FIAON Global …“ und die Frage nach der Sprache.
+- **Was jetzt gilt:** Neue Studio-Ansage (Caspian + Musik, ~25 s, mit Aufnahme-Hinweis) → Sprachwahl „1 Deutsch / 2 English“ (ohne Taste Deutsch) → es klingelt bei ALLEN gleichzeitig: wer das Office offen hat (Browser), wer laut Arbeitszeit Dienst hat und nicht am Rechner sitzt (Handy, „Taste 1“). Nimmt eine private Handy-Mailbox ab, klingelt es sofort noch einmal bei allen anderen (Runde 2), dann Mailbox in der gewählten Sprache. Das Prüfkonto des Chefs zählt als Mensch (wie beim Wählen). Klingelfenster und Handy-Rückfrage sagen „Anrufer spricht Englisch“. Fehler in /telefon/eingehend → HTTP 500 → Twilio nimmt den Notfall-Weg (vorher: Störungsansage und Auflegen).
+- **Wo:** `server/lib/fiaon-hotline.ts` (`hotlineZiele`, `twimlKlingeln`, `twimlHotlineStart`), `server/routes/fiaon-telefonie.ts` (`/telefon/hotline/sprache`, `nach-dial`), `client/public/ton/{begruessung_de,begruessung_en,sprachwahl,weiter_en}.wav`, `Softphone.tsx`. Prüfstand `scripts/pruef-telefon-hotline-e585.ts` 66/66.
+
+---
+
 ## 17.12.2026 — E-585: Telefon & Hotline neu — stabil, Studio-Ansage, Handy, Mailbox, Leitungstest
 
 - **Warum:** Justin (17.12.): eine Hotline mit „super perfektem“ FIAON-Tonband, die an verfügbare Mitarbeiter weiterleitet, am besten aufs Handy; das Plattform-Telefon hing, baute langsam auf und klang schlecht — das Team telefonierte seit Oktober mit Privathandys. Befund: `01_Plattform/TELEFON_BEFUND_2026-12-17_Hotline_und_Stabilitaet.md` (nicht im Repo).

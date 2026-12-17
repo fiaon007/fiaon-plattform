@@ -490,31 +490,26 @@ router.post("/telefon/eingehend", async (req: Request, res: Response) => {
       : null;
 
     const start = await twimlHotlineStart({
-      z, anrufId: callId, anrufer: von, hotlineNummer: angerufen || String(process.env.TWILIO_CALLER_ID || ""),
+      anrufId: callId, anrufer: von, hotlineNummer: angerufen || String(process.env.TWILIO_CALLER_ID || ""),
       sprache: spracheFuer(angerufen),
       aufnahmeCallback: absoluteUrl("/api/fiaon/telefon/aufnahme") + (callId ? `?anruf=${callId}` : ""),
     });
-    if (start.stufe === 3 && callId) {
-      await sqlPool`UPDATE fiaon_calls SET status = 'mailbox', updated_at = NOW() WHERE id = ${callId}`.catch(() => {});
-    }
 
     console.log(`[TELEFON] Eingehend von ${von}: ${z.person?.name ?? "unbekannt"}`
-      + ` → ${z.agentName ?? "niemand"} (${z.grundKennung})`
-      + ` · Stufe ${start.stufe} mit ${start.ziele.map((x) => `${x.art}:${x.agentId}`).join(",") || "—"}`
+      + ` → zuständig ${z.agentName ?? "niemand"} (${z.grundKennung})`
+      + (start.mitAuswahl ? " · Sprachwahl" : ` · klingelt bei ${start.ziele.map((x) => `${x.art}:${x.agentId}`).join(",") || "niemandem → Mailbox"}`)
       + `${callId ? ` · Anruf #${callId}` : ""}`);
 
     return res.send(start.xml);
   } catch (err) {
     console.error("[TELEFON] eingehend:", err);
-    // ── EIN FEHLER DARF DEN ANRUFER NICHT INS LEERE LAUFEN LASSEN ─────────
-    // Ohne diese Antwort hört der Kunde Twilios englische Standardmeldung
-    // („an application error has occurred") — das ist schlimmer als ein
-    // Besetztzeichen.
-    return res.send(`<?xml version="1.0" encoding="UTF-8"?>
-<Response>
-  <Say language="de-DE" voice="Polly.Vicki">Guten Tag. Es liegt gerade eine technische Störung vor. Wir sehen Ihren Anruf und melden uns zurück. Bitte entschuldigen Sie.</Say>
-  <Hangup/>
-</Response>`);
+    // ── E-585: BEI EINEM FEHLER ÜBERNIMMT DER NOTFALL-WEG ────────────────
+    // Vorher: „technische Störung" und Auflegen. Jetzt antwortet die Adresse
+    // mit 500 — Twilio ruft dann die voice_fallback_url der Nummer auf (Studio-
+    // Flow „FIAON Hotline Notfall-Weg": Ansage, Handys der Vertriebsleitung,
+    // Mailbox). Ist kein Notfall-Weg eingetragen, spielt Twilio seine eigene
+    // Fehlermeldung — der Hotline-Wächter meldet das stündlich.
+    return res.status(500).type("text/plain").send("Hotline-Fehler");
   }
 });
 
@@ -527,10 +522,9 @@ router.post("/telefon/eingehend/nach-dial", async (req: Request, res: Response) 
   const anrufId = Number(String(req.query?.anruf || "").replace(/\D/g, "")) || null;
   res.type("text/xml");
   try {
-    const { wurdeVerbunden, twiml, twimlDial, twimlMailbox, hotlineZiele, hotlineZustaendig, spracheFuer, HOTLINE_STUFE2_SEK } =
-      await import("../lib/fiaon-hotline");
+    const { wurdeVerbunden, twiml, twimlKlingeln, twimlMailbox, spracheFuer } = await import("../lib/fiaon-hotline");
     const verbunden = wurdeVerbunden(b);
-    // ── E-585: VERBUNDEN → FERTIG. SONST DIE NÄCHSTE STUFE, NICHT AUFLEGEN ────
+    // ── E-585: VERBUNDEN → FERTIG. SONST RUNDE 2 ODER MAILBOX, NIE AUFLEGEN ──
     // Vorher kam hier bei „niemand ran" eine leere Antwort — und Twilio legte
     // auf (nach einem <Dial> mit `action` zählt nur diese Antwort).
     if (verbunden) {
@@ -542,22 +536,28 @@ router.post("/telefon/eingehend/nach-dial", async (req: Request, res: Response) 
       }
       return res.send(twiml("<Hangup/>"));
     }
-    const sprache = spracheFuer(String(b.To || b.Called || ""));
-    if (stufe === 1) {
-      const z = await hotlineZustaendig(String(b.From || b.Caller || ""));
-      const ziele = await hotlineZiele(z, 2);
-      if (ziele.length) {
-        return res.send(twiml(twimlDial({
-          ziele, stufe: 2, sek: HOTLINE_STUFE2_SEK, anrufId,
-          anrufer: String(b.From || b.Caller || ""), hotlineNummer: String(b.To || b.Called || process.env.TWILIO_CALLER_ID || ""),
-          aufnahmeCallback: absoluteUrl("/api/fiaon/telefon/aufnahme") + (anrufId ? `?anruf=${anrufId}` : ""),
-        })));
-      }
+    const sprache = req.query?.sprache === "en" ? "en" : req.query?.sprache === "de" ? "de" : spracheFuer(String(b.To || b.Called || ""));
+    // Runde 1 „abgenommen, aber nicht verbunden" = eine private Handy-Mailbox (oder niemand drückte die 1).
+    // Das beendet alle anderen Klingelnden — also noch einmal bei allen anderen (Runde 2).
+    const dialSid = String(b.DialCallSid || "");
+    if (stufe === 1 && String(b.DialCallStatus || "") === "completed" && dialSid) {
+      let ohne: string[] = [];
+      try {
+        const { twilioClient } = await import("../lib/fiaon-aras-twilio-client");
+        const kind = await (await twilioClient()).calls(dialSid).fetch();
+        ohne = [String(kind?.to || "")].filter(Boolean);
+      } catch { /* ohne Auskunft: alle noch einmal */ }
+      const k = await twimlKlingeln({
+        anrufId, sprache, runde: 2, ohne,
+        anrufer: String(b.From || b.Caller || ""), hotlineNummer: String(b.To || b.Called || process.env.TWILIO_CALLER_ID || ""),
+        aufnahmeCallback: absoluteUrl("/api/fiaon/telefon/aufnahme") + (anrufId ? `?anruf=${anrufId}` : ""),
+      });
+      if (k.ziele.length) return res.send(k.xml);
     }
-    // Stufe 2 vorbei (oder Stufe 1 ohne Team): Mailbox.
+    // Niemand ran (oder Runde 2 vorbei): Mailbox in der gewählten Sprache.
     if (sid) {
       await sqlPool`
-        UPDATE fiaon_calls SET status = 'mailbox', updated_at = NOW()
+        UPDATE fiaon_calls SET status = 'verpasst', ergebnis = COALESCE(ergebnis, 'nicht_angenommen'), updated_at = NOW()
         WHERE twilio_sid = ${sid} AND status IN ('laeuft', 'verpasst')
       `.catch(() => {});
     }
@@ -565,8 +565,14 @@ router.post("/telefon/eingehend/nach-dial", async (req: Request, res: Response) 
     return res.send(twiml(twimlMailbox({ anrufId, sprache })));
   } catch (err) {
     console.error("[TELEFON] nach-dial:", err);
-    return res.send(`<?xml version="1.0" encoding="UTF-8"?>
+    // E-585: Nie auflegen, wenn zwischen zwei Stufen etwas klemmt (z. B. Datenbank) — die Mailbox braucht keine.
+    try {
+      const { twiml, twimlMailbox, spracheFuer } = await import("../lib/fiaon-hotline");
+      return res.send(twiml(twimlMailbox({ anrufId, sprache: req.query?.sprache === "en" ? "en" : spracheFuer(String(b.To || b.Called || "")) })));
+    } catch {
+      return res.send(`<?xml version="1.0" encoding="UTF-8"?>
 <Response/>`);
+    }
   }
 });
 
@@ -614,10 +620,40 @@ router.post("/telefon/hotline/frage", async (req: Request, res: Response) => {
     const anrufId = Number(String(req.query?.anruf || "").replace(/\D/g, "")) || null;
     const agentId = Number(String(req.query?.agent || "").replace(/\D/g, "")) || 0;
     const a = await anruferName(anrufId);
-    res.send(twimlFrage({ wer: a?.name || "einer unbekannten Nummer", anrufId, agentId }));
+    res.send(twimlFrage({ wer: a?.name || "einer unbekannten Nummer", anrufId, agentId, sprache: req.query?.sprache === "en" ? "en" : "de" }));
   } catch (err) {
     console.error("[TELEFON] hotline/frage:", err);
     res.send(`<?xml version="1.0" encoding="UTF-8"?><Response><Hangup/></Response>`);
+  }
+});
+
+/**
+ * POST /telefon/hotline/sprache — nach der Sprachwahl (1 Deutsch, 2 English; ohne Taste Deutsch):
+ * Bei Englisch erst der englische Hinweis (Aufnahme, „one moment"), dann klingelt es bei allen.
+ */
+router.post("/telefon/hotline/sprache", async (req: Request, res: Response) => {
+  if (!(await nurTwilio(req, res))) return;
+  res.type("text/xml");
+  const b = (req.body ?? {}) as any;
+  const anrufId = Number(String(req.query?.anruf || "").replace(/\D/g, "")) || null;
+  try {
+    const { twimlKlingeln, tonUrl, esc } = await import("../lib/fiaon-hotline");
+    const sprache = String(b.Digits || "") === "2" ? "en" : "de";
+    const k = await twimlKlingeln({
+      anrufId, sprache, runde: 1,
+      anrufer: String(b.From || b.Caller || ""), hotlineNummer: String(b.To || b.Called || process.env.TWILIO_CALLER_ID || ""),
+      aufnahmeCallback: absoluteUrl("/api/fiaon/telefon/aufnahme") + (anrufId ? `?anruf=${anrufId}` : ""),
+      vorspann: sprache === "en" ? `<Play>${esc(absoluteUrl("/ton/weiter_en.wav"))}</Play>` : undefined,
+    });
+    console.log(`[TELEFON] Hotline Sprache ${sprache} · klingelt bei ${k.ziele.map((x) => `${x.art}:${x.agentId}`).join(",") || "niemandem → Mailbox"}${anrufId ? ` · Anruf #${anrufId}` : ""}`);
+    if (!k.ziele.length && anrufId) {
+      await sqlPool`UPDATE fiaon_calls SET status = 'verpasst', ergebnis = COALESCE(ergebnis, 'nicht_angenommen'), updated_at = NOW() WHERE id = ${anrufId} AND status = 'laeuft'`.catch(() => {});
+    }
+    return res.send(k.xml);
+  } catch (err) {
+    console.error("[TELEFON] hotline/sprache:", err);
+    const { twiml, twimlMailbox } = await import("../lib/fiaon-hotline");
+    return res.send(twiml(twimlMailbox({ anrufId, sprache: String(b.Digits || "") === "2" ? "en" : "de" })));
   }
 });
 

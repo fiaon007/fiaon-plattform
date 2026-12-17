@@ -1558,8 +1558,10 @@ export function Softphone() {
                 ? { ...v, grund: j?.error || "Wir konnten nicht nachsehen, wer anruft." } : v);
               return;
             }
+            // E-585: Die Hotline gibt die gewählte Sprache mit (Taste 2 = English).
+            const englisch = (ruf?.customParameters as Map<string, string> | undefined)?.get?.("sprache") === "en";
             setEingehend((v) => v && v.von === von
-              ? { ...v, kunde: j.kunde, grund: j.grund, fuerMich: j.fuerMich } : v);
+              ? { ...v, kunde: j.kunde, grund: `${j.grund ?? ""}${englisch ? " · Anrufer spricht Englisch" : ""}`, fuerMich: j.fuerMich } : v);
           })
           .catch((e) => {
             console.error("[TELEFON] Anrufer nicht aufgeloest:", e);

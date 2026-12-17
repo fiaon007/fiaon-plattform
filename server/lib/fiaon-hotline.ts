@@ -7,17 +7,17 @@
 // aufs Handy." Und: „Wenn man anruft, muss es richtig cool sein — Herzlich
 // willkommen bei FIAON Global, mit Musik im Hintergrund, 100 % Profi."
 //
-// ── DER WEG EINES ANRUFS ───────────────────────────────────────────────────
-//   0. Studio-Ansage (Markenstimme Caspian + Musikbett, Datei in client/public/ton).
-//      Sie enthält den Aufnahme-Hinweis — die Hotline zeichnet auf (wie bisher).
-//   1. Der ZUSTÄNDIGE (fiaon-anruf-eingehend.ts, dazu FIAON Global über die
-//      Firmen-/Mandatsnummer): im Browser, wenn sein Telefon offen ist — sonst
-//      auf dem Handy, wenn er laut Arbeitszeit Dienst hat.
-//   2. Das TEAM: jeder, dessen Telefon im Office offen ist, und wer laut
-//      Arbeitszeit Dienst hat, auf dem Handy.
-//   3. Niemand frei → Mailbox (Studio-Ansage) → Aufnahme → Abschrift →
+// ── DER WEG EINES ANRUFS (Justin 17.12., 14:10: „es soll bei JEDEM klingeln, wer zuerst rangeht, passt") ──
+//   0. Studio-Ansage (Markenstimme Caspian + Musikbett, client/public/ton) mit
+//      Aufnahme-Hinweis, dann die Sprachwahl: 1 Deutsch, 2 English.
+//   1. ALLE GLEICHZEITIG: jeder, dessen Telefon im Office offen ist (Browser),
+//      und wer laut Arbeitszeit Dienst hat, aber nicht am Rechner sitzt (Handy,
+//      „Taste 1" zum Annehmen). Wer zuerst annimmt, hat das Gespräch.
+//   2. Hat in Runde 1 eine private Handy-Mailbox „abgenommen" (das beendet
+//      alle anderen Klingelnden), klingelt es noch einmal bei allen anderen.
+//   3. Niemand frei → Mailbox in der gewählten Sprache → Aufnahme → Abschrift →
 //      Aufgabe im Office für den Zuständigen.
-//
+
 // ── WARUM DIE STUFEN ÜBER `action` LAUFEN ──────────────────────────────────
 // Bis heute standen zwei <Dial> hintereinander in EINER Antwort, das erste mit
 // `action`. Twilio führt aber nach einem <Dial> mit `action` NUR die Antwort
@@ -43,10 +43,11 @@ import { nennform } from "@shared/fiaon-mitarbeiter-name";
 
 type Lauf = typeof sqlPool;
 
-/** So lange klingelt es beim Zuständigen (Browser oder Handy). */
-export const HOTLINE_STUFE1_SEK = 18;
-/** So lange beim Team. Kürzer als die übliche Mailbox-Schwelle der Netze (~20–25 s). */
-export const HOTLINE_STUFE2_SEK = 20;
+/** Runde 1: so lange klingeln ALLE gleichzeitig (Office im Browser + Handys im Dienst). */
+export const HOTLINE_RUNDE1_SEK = 25;
+/** Runde 2: nur, wenn in Runde 1 eine private Handy-Mailbox „abgenommen" hat — alle anderen noch einmal. */
+export const HOTLINE_RUNDE2_SEK = 15;
+export const HOTLINE_SEK: Record<1 | 2, number> = { 1: HOTLINE_RUNDE1_SEK, 2: HOTLINE_RUNDE2_SEK };
 /** Der Absender des stündlichen Hotline-Wächters — keine wählbare Nummer (+49 0… gibt es nicht). */
 export const HOTLINE_PRUEFANRUFER = "+4900000000000";
 /** Höchstens so viele Ziele in einem <Dial> — Twilio erlaubt zehn. */
@@ -103,7 +104,7 @@ export async function dienstJetzt(lauf: Lauf = sqlPool, at: Date = new Date()): 
       JOIN fiaon_agents a ON a.id = z.agent_id
      WHERE z.wochentag = ${wochentag}
        AND z.von <= ${hhmm}::time AND z.bis > ${hhmm}::time
-       AND a.active AND NOT COALESCE(a.is_test_account, FALSE)
+       AND a.active AND NOT (COALESCE(a.is_test_account, FALSE) AND NOT COALESCE(a.pruefkonto, FALSE))
        AND EXISTS (SELECT 1 FROM fiaon_praesenz p
                     WHERE p.agent_id = a.id AND p.zuletzt > NOW() - make_interval(days => ${HANDY_NUR_WENN_IM_OFFICE_TAGE}))
   `.catch(() => [])) as any[];
@@ -114,9 +115,13 @@ export async function dienstJetzt(lauf: Lauf = sqlPool, at: Date = new Date()): 
 async function amRechner(lauf: Lauf): Promise<Set<number>> {
   const ids = await praesenteAgenten(120, lauf).catch(() => [] as number[]);
   if (!ids.length) return new Set();
+  // „Sitzt jemand da?" statt „ist es als Test markiert?" — dieselbe Regel wie beim Wählen (istTestkonto,
+  // fiaon-telefonie.ts): Das Prüfkonto des Chefs hat einen Menschen dahinter und klingelt mit (Justin
+  // 17.12.: „wenn ich anrufe, läutet es nirgendwo" — sein offenes Office wurde übersprungen).
   const echte = (await lauf`
     SELECT id FROM fiaon_agents
-     WHERE id = ANY(${ids}::int[]) AND active AND NOT COALESCE(is_test_account, FALSE)
+     WHERE id = ANY(${ids}::int[]) AND active
+       AND NOT (COALESCE(is_test_account, FALSE) AND NOT COALESCE(pruefkonto, FALSE))
   `.catch(() => [])) as any[];
   return new Set(echte.map((e) => Number(e.id)));
 }
@@ -185,53 +190,47 @@ export async function hotlineBesitzer(z: { agentId: number | null }, lauf: Lauf 
 export interface Ziel { art: "browser" | "handy"; agentId: number; nummer?: string }
 
 /**
- * Wen lässt Stufe 1 bzw. 2 klingeln?
- * Browser, wenn das Telefon im Office offen ist. Handy nur, wenn derselbe
+ * Wen lässt die Hotline klingeln? ALLE, die erreichbar sind:
+ * Browser, wenn das Telefon im Office offen ist; das Handy, wenn derselbe
  * Mensch NICHT am Rechner ist und laut Arbeitszeit Dienst hat.
+ * `ohne` nimmt einzelne Ziele heraus (Runde 2: die Handy-Mailbox aus Runde 1).
  */
 export async function hotlineZiele(
-  z: { agentId: number | null; weiterAn: { agentId: number }[] }, stufe: 1 | 2, lauf: Lauf = sqlPool,
+  lauf: Lauf = sqlPool,
   vorab?: { rechner?: Set<number>; dienst?: DienstMensch[] },
+  ohne: string[] = [],
 ): Promise<Ziel[]> {
   const rechner = vorab?.rechner ?? await amRechner(lauf);
   const dienst = vorab?.dienst ?? await dienstJetzt(lauf);
+  const weg = new Set(ohne.map((x) => String(x).trim()).filter(Boolean));
   const ziele: Ziel[] = [];
-  const schon = new Set<string>();
-  const dazu = (z2: Ziel) => {
-    const k = `${z2.art}:${z2.agentId}`;
-    if (schon.has(k) || ziele.length >= MAX_ZIELE) return;
-    schon.add(k); ziele.push(z2);
-  };
-  const mensch = (id: number) => {
-    if (rechner.has(id)) { dazu({ art: "browser", agentId: id }); return; }
-    const d = dienst.find((x) => x.agentId === id);
-    if (d?.handy) dazu({ art: "handy", agentId: id, nummer: d.handy });
-  };
-  if (stufe === 1) {
-    if (z.agentId != null) mensch(z.agentId);
-    return ziele;
+  for (const id of Array.from(rechner)) {
+    if (ziele.length >= MAX_ZIELE) break;
+    if (!weg.has(`client:agent-${id}`)) ziele.push({ art: "browser", agentId: id });
   }
-  // Stufe 2: der Zuständige noch einmal, seine Vertretung, alle am Rechner, alle im Dienst.
-  if (z.agentId != null) mensch(z.agentId);
-  for (const w of z.weiterAn) mensch(Number(w.agentId));
-  for (const id of Array.from(rechner)) mensch(id);
-  for (const d of dienst) mensch(d.agentId);
+  for (const d of dienst) {
+    if (ziele.length >= MAX_ZIELE) break;
+    if (rechner.has(d.agentId) || !d.handy || weg.has(d.handy)) continue;
+    if (ziele.some((z) => z.art === "handy" && z.nummer === d.handy)) continue;
+    ziele.push({ art: "handy", agentId: d.agentId, nummer: d.handy });
+  }
   return ziele;
 }
 
 /** Ein <Dial> über die gegebenen Ziele. */
 export function twimlDial(opts: {
   ziele: Ziel[]; sek: number; stufe: 1 | 2; anrufId: number | null;
-  anrufer: string; hotlineNummer: string; aufnahmeCallback: string;
+  anrufer: string; hotlineNummer: string; aufnahmeCallback: string; sprache?: Sprache;
 }): string {
+  const sprache = opts.sprache ?? "de";
   const q = (pfad: string, extra: Record<string, string> = {}) => {
     const p = new URLSearchParams({ ...(opts.anrufId ? { anruf: String(opts.anrufId) } : {}), ...extra });
     const s = p.toString();
     return absoluteUrl(pfad) + (s ? `?${s}` : "");
   };
   const nomen = opts.ziele.map((z) => z.art === "browser"
-    ? `<Client><Identity>agent-${z.agentId}</Identity><Parameter name="anrufer" value="${esc(opts.anrufer)}"/><Parameter name="hotline" value="1"/></Client>`
-    : `<Number url="${esc(q("/api/fiaon/telefon/hotline/frage", { agent: String(z.agentId) }))}" method="POST">${esc(z.nummer)}</Number>`);
+    ? `<Client><Identity>agent-${z.agentId}</Identity><Parameter name="anrufer" value="${esc(opts.anrufer)}"/><Parameter name="hotline" value="1"/><Parameter name="sprache" value="${sprache}"/></Client>`
+    : `<Number url="${esc(q("/api/fiaon/telefon/hotline/frage", { agent: String(z.agentId), sprache }))}" method="POST">${esc(z.nummer)}</Number>`);
   // callerId = unsere Hotline-Nummer: Das Handy des Mitarbeiters zeigt „FIAON" statt einer
   // fremden Kundennummer (Twilio gibt fremde Absender nicht mehr verlässlich durch). Wer
   // anruft, sagt die Rückfrage — und im Browser steht es über den Parameter „anrufer".
@@ -239,7 +238,7 @@ export function twimlDial(opts: {
   return `<Dial timeout="${opts.sek}" answerOnBridge="true"${callerId}
         record="record-from-answer-dual"
         recordingStatusCallback="${esc(opts.aufnahmeCallback)}"
-        action="${esc(q("/api/fiaon/telefon/eingehend/nach-dial", { stufe: String(opts.stufe) }))}"
+        action="${esc(q("/api/fiaon/telefon/eingehend/nach-dial", { stufe: String(opts.stufe), sprache }))}"
         method="POST">
     ${nomen.join("\n    ")}
   </Dial>`;
@@ -261,29 +260,46 @@ export const twiml = (innen: string) => `<?xml version="1.0" encoding="UTF-8"?>
   ${innen}
 </Response>`;
 
-/** Die Antwort auf den eingehenden Anruf: Ansage, dann die erste Stufe mit Zielen — oder gleich die Mailbox. */
+/** Klingeln (Runde 1 oder 2) — oder, wenn niemand erreichbar ist, gleich die Mailbox. */
+export async function twimlKlingeln(opts: {
+  anrufId: number | null; anrufer: string; hotlineNummer: string; sprache: Sprache;
+  aufnahmeCallback: string; runde?: 1 | 2; ohne?: string[]; vorspann?: string; lauf?: Lauf;
+}): Promise<{ xml: string; ziele: Ziel[] }> {
+  const runde = opts.runde ?? 1;
+  const ziele = await hotlineZiele(opts.lauf ?? sqlPool, undefined, opts.ohne ?? []);
+  const vorspann = opts.vorspann ? `${opts.vorspann}\n  ` : "";
+  if (!ziele.length) return { ziele, xml: twiml(`${vorspann}${twimlMailbox({ anrufId: opts.anrufId, sprache: opts.sprache })}`) };
+  return {
+    ziele,
+    xml: twiml(`${vorspann}${twimlDial({
+      ziele, stufe: runde, sek: HOTLINE_SEK[runde], anrufId: opts.anrufId, sprache: opts.sprache,
+      anrufer: opts.anrufer, hotlineNummer: opts.hotlineNummer, aufnahmeCallback: opts.aufnahmeCallback,
+    })}`),
+  };
+}
+
+/**
+ * Die Antwort auf den eingehenden Anruf.
+ * Deutsche Nummer: Studio-Ansage, dann die Sprachwahl (1 Deutsch / 2 English) — Twilio fragt danach
+ * /telefon/hotline/sprache, und die klingelt bei allen. London/USA: englische Ansage, dann gleich klingeln.
+ */
 export async function twimlHotlineStart(opts: {
-  z: Zustaendigkeit; anrufId: number | null; anrufer: string; hotlineNummer: string;
+  anrufId: number | null; anrufer: string; hotlineNummer: string;
   sprache: Sprache; aufnahmeCallback: string; lauf?: Lauf;
-}): Promise<{ xml: string; stufe: 1 | 2 | 3; ziele: Ziel[] }> {
-  const lauf = opts.lauf ?? sqlPool;
-  const rechner = await amRechner(lauf);
-  const dienst = await dienstJetzt(lauf);
-  const begruessung = `<Play>${esc(tonUrl("begruessung", opts.sprache))}</Play>`;
-  for (const stufe of [1, 2] as const) {
-    const ziele = await hotlineZiele(opts.z, stufe, lauf, { rechner, dienst });
-    if (ziele.length) {
-      return {
-        stufe, ziele,
-        xml: twiml(`${begruessung}
-  ${twimlDial({
-    ziele, stufe, sek: stufe === 1 ? HOTLINE_STUFE1_SEK : HOTLINE_STUFE2_SEK, anrufId: opts.anrufId,
-    anrufer: opts.anrufer, hotlineNummer: opts.hotlineNummer, aufnahmeCallback: opts.aufnahmeCallback,
-  })}`),
-      };
-    }
+}): Promise<{ xml: string; mitAuswahl: boolean; ziele: Ziel[] }> {
+  if (opts.sprache === "en") {
+    const k = await twimlKlingeln({ ...opts, vorspann: `<Play>${esc(tonUrl("begruessung", "en"))}</Play>` });
+    return { xml: k.xml, mitAuswahl: false, ziele: k.ziele };
   }
-  return { stufe: 3, ziele: [], xml: twiml(`${begruessung}\n  ${twimlMailbox({ anrufId: opts.anrufId, sprache: opts.sprache })}`) };
+  const ziel = `${absoluteUrl("/api/fiaon/telefon/hotline/sprache")}${opts.anrufId ? `?anruf=${opts.anrufId}` : ""}`;
+  return {
+    mitAuswahl: true, ziele: [],
+    xml: twiml(`<Play>${esc(tonUrl("begruessung", "de"))}</Play>
+  <Gather numDigits="1" timeout="4" action="${esc(ziel)}" method="POST">
+    <Play>${esc(absoluteUrl("/ton/sprachwahl.wav"))}</Play>
+  </Gather>
+  <Redirect method="POST">${esc(ziel)}</Redirect>`),
+  };
 }
 
 /** Wurde der Anrufer wirklich mit jemandem verbunden? `DialBridged` ist die genaue Antwort (seit 2023). */
@@ -296,11 +312,11 @@ export function wurdeVerbunden(b: Record<string, unknown>): boolean {
 }
 
 /** Die Rückfrage am Handy des Mitarbeiters: wer anruft, „Taste 1" zum Annehmen. */
-export function twimlFrage(opts: { wer: string; anrufId: number | null; agentId: number }): string {
+export function twimlFrage(opts: { wer: string; anrufId: number | null; agentId: number; sprache?: Sprache }): string {
   const q = new URLSearchParams({ ...(opts.anrufId ? { anruf: String(opts.anrufId) } : {}), agent: String(opts.agentId) });
   const ziel = `${absoluteUrl("/api/fiaon/telefon/hotline/annehmen")}?${q.toString()}`;
   return twiml(`<Gather numDigits="1" timeout="7" action="${esc(ziel)}" method="POST">
-    <Say language="de-DE" voice="Polly.Vicki-Neural">FIAON-Hotline. Anruf von ${esc(opts.wer)}. Zum Annehmen drücken Sie die 1.</Say>
+    <Say language="de-DE" voice="Polly.Vicki-Neural">FIAON-Hotline. Anruf von ${esc(opts.wer)}.${opts.sprache === "en" ? " Der Anrufer spricht Englisch." : ""} Zum Annehmen drücken Sie die 1.</Say>
   </Gather>
   <Hangup/>`);
 }

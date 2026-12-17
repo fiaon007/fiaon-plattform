@@ -1177,6 +1177,14 @@ export const RUNDGANG_MORE: RundgangSchritt[] = [
       + "sondern unter Availability: Dort trägst du ein, wann Kunden bei dir Termine buchen können.",
     tipp: "Wer keine Zeiten hinterlegt, bekommt keine gebuchten Termine. Das ist der häufigste Grund für einen leeren Kalender.",
   },
+  // E-585 (17.12.2026): Die Handynummer im Profil wird wieder gebraucht — für die Hotline und „Über mein Handy anrufen".
+  {
+    ziel: '[data-rundgang="handy"]',
+    titel: "Dein Handy für Hotline und Anrufe.",
+    text: "Trag hier deine Handynummer ein. Bist du laut Arbeitszeit im Dienst, aber nicht am Rechner, klingelt die Hotline "
+      + "auf deinem Handy — du hörst, wer anruft, und nimmst mit der Taste 1 an. Kunden sehen deine Nummer nie.",
+    tipp: "Mit „Über mein Handy anrufen“ im Telefon telefonierst du in bester Tonqualität — auch unterwegs oder bei schwachem WLAN.",
+  },
   {
     ziel: ".mo-doks",
     titel: "Deine Unterlagen.",

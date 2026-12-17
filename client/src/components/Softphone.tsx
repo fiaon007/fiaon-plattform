@@ -68,6 +68,8 @@ interface Stand {
    * wuerde der zweite das Geraet des ersten erben.
    */
   agentId?: number | null;
+  /** E-585: die eigene Handynummer (mit Ländervorwahl) — schaltet „Über mein Handy anrufen" frei. */
+  handy?: string | null;
   /**
    * Der Tagesstand der Absendernummer.
    *
@@ -600,6 +602,14 @@ export function Softphone() {
   // Das Twilio-Gerät und die laufende Verbindung. Als Referenz, nicht als
   // Zustand: Ein neu gerendertes Gerät würde die Verbindung abreißen.
   const geraet = useRef<any>(null);
+  // ── E-585: „ÜBER MEIN HANDY", LEITUNGSTEST, MESSUNG ──────────────────────
+  /** Läuft gerade ein Gespräch über das Handy (Handy-Brücke)? */
+  const [bruecke, setBruecke] = useState<{ phase: "klingelt" | "verbunden"; handyEnde: string } | null>(null);
+  const brueckeTakt = useRef<number | null>(null);
+  const [leitung, setLeitung] = useState<{ stand: "laeuft" | "fertig" | "fehler"; text: string; gut?: boolean } | null>(null);
+  /** Wann wurde „Anrufen" gedrückt? Für die gemessene Aufbauzeit. */
+  const waehlStart = useRef(0);
+  const geraetVorbereitet = useRef(false);
   const verbindung = useRef<any>(null);
 
   // ══════════════════════════════════════════════════════════════════════════
@@ -734,6 +744,35 @@ export function Softphone() {
   }, []);
 
   useEffect(() => { void laden(); }, [laden]);
+
+  // ── E-585: DAS TELEFON MELDET SICH SOFORT AN ─────────────────────────────
+  // Kurz nach dem Laden entsteht das Twilio-Gerät und meldet sich an — damit
+  // ist dieser Browser für die Hotline erreichbar, und der erste Anruf muss
+  // nichts mehr aufbauen. Ein Mikrofon braucht die Anmeldung nicht.
+  useEffect(() => {
+    if (!stand?.bereit || stand?.testkonto || geraetVorbereitet.current) return;
+    geraetVorbereitet.current = true;
+    const t = window.setTimeout(() => void (async () => {
+      if (geraet.current) return;
+      try {
+        const r = await fetch("/api/fiaon/telefon/ausweis", {
+          method: "POST", credentials: "include", headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ nurVerlaengern: true }),
+        });
+        const j = await r.json().catch(() => null);
+        if (!j?.ok || !j.token || geraet.current) return;
+        const { Device } = await import("@twilio/voice-sdk");
+        if (geraet.current) return;
+        geraetErstellen(j.token, Device);
+      } catch (e) {
+        void fehlerMelden("geraet-vorab", e);
+      }
+    })(), 1500);
+    return () => window.clearTimeout(t);
+    // geraetErstellen/fehlerMelden lesen nur Refs und Setter.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [stand?.bereit, stand?.testkonto]);
+  useEffect(() => () => { if (brueckeTakt.current) window.clearInterval(brueckeTakt.current); }, []);
 
   // Beim ABBAU des Telefons wird aufgelegt: Ein Gespräch ohne Oberfläche kostet
   // weiter Geld und ist für den Kunden eine offene Leitung ins Nichts.
@@ -1249,113 +1288,23 @@ export function Softphone() {
     }
   };
 
-  const waehlen = async () => {
-    setMeldung(null);
-    setZustand("waehlt");
-    // `personId` ist nur noch ein VORSCHLAG aus der offenen Karte. Der Server
-    // entscheidet anhand der gewählten Nummer und schickt in `anruftPerson`
-    // zurück, wem der Anruf wirklich gehört.
-    const r = await fetch("/api/fiaon/telefon/ausweis", {
-      method: "POST", credentials: "include", headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ nummer, personId: kunde?.personId ?? null }),
-    }).catch(() => null);
-    const j = await r?.json().catch(() => null);
-    if (!j?.ok) {
-      setZustand("bereit");
-      // Der Server sperrt das Wählen, bis die Richtlinie angenommen ist
-      // (HTTP 412). Statt einer Fehlermeldung öffnet sich dann die Tafel —
-      // der Mensch soll lesen, nicht rätseln.
-      if (j?.richtlinieOffen) {
-        setRichtlinie((v: any) => ({ ...(v ?? {}), offen: true, neufassung: !!j.neufassung }));
-        setTafelOffen(true);
-        setMeldung(null);
-        return;
-      }
-      setMeldung(j?.error || "Der Anruf konnte nicht aufgebaut werden.");
-      return;
-    }
-    setCallId(j.callId);
-    setSekunden(0);
-    setOhneAufnahme(false);
-    codeGesehen.current = false;
-    // Die Wahrheit über den Anruf kommt vom Server: Er folgt der gewählten
-    // Nummer. Weicht sie von der offenen Karte ab, wird die Anzeige HIER
-    // korrigiert — sonst stünde während des Gesprächs ein falscher Name.
-    if (j.anruftPerson) {
-      setKunde({ personId: Number(j.anruftPerson.id), name: String(j.anruftPerson.name) });
-    } else if (j.zuordnungPflicht) {
-      setKunde(null);
-      setMeldung("Unbekannte Nummer — bitte im Ergebnis-Schritt zuordnen, zu wem dieser Anruf gehört.");
-    }
-
-    // ── Das Browser-SDK ──────────────────────────────────────────────────
-    // NACHGELADEN, nicht importiert: Das Paket bringt rund 300 KB mit. Wer
-    // nie telefoniert — und ohne Zugangsdaten telefoniert niemand — soll es
-    // auch nicht herunterladen müssen.
-    // ══════════════════════════════════════════════════════════════════════
-    // SCHRITT 1: DAS MIKROFON — VOR ALLEM ANDEREN
-    //
-    // ── DER FEHLER, DEN DAS BEHEBT ────────────────────────────────────────
-    // Im Panel stand „Das Telefon konnte nicht starten, und der Fehler nennt
-    // keinen Grund". Das ist mein eigener Rückfalltext für ein Fehlerobjekt,
-    // in dem nichts Brauchbares steht.
-    //
-    // Ursache: Es gab KEINEN EINZIGEN getUserMedia-Aufruf im ganzen Panel.
-    // Das Mikrofonrecht wurde nie angefragt. Twilios `connect()` fragt es
-    // intern nach — und wenn der Nutzer es nie erteilt hat, wirft das SDK
-    // einen Fehler, der je nach Browser und Fassung LEER sein kann. Genau
-    // dieser leere Fehler landete in meinem Rückfalltext.
-    //
-    // Jetzt wird zuerst gefragt, und zwar mit eigener Meldung. Ein
-    // Mikrofonrecht, das der Browser verweigert, ist kein Telefonfehler —
-    // es ist eine Einstellung, die der Mensch selbst ändern kann.
-    // ══════════════════════════════════════════════════════════════════════
-    try {
-      if (!navigator.mediaDevices?.getUserMedia) {
-        setZustand("bereit");
-        setMeldung(
-          "Dieser Browser kann kein Mikrofon freigeben. Auf dem iPhone braucht es Safari, "
-          + "auf dem Rechner Chrome, Edge oder Safari — und in jedem Fall eine "
-          + "https-Verbindung.",
-        );
-        return;
-      }
-      // Mit dem GEWÄHLTEN Gerät, nicht mit dem Standard (31.08.2026). Hier
-      // stand `{ audio: true }` — der Browser nahm sein Standardmikrofon, und
-      // das war im Video das stumme.
-      const strom = await navigator.mediaDevices.getUserMedia(tonAuflagen(geraetId));
-      // Sofort wieder freigeben: Twilio holt sich seinen eigenen Strom. Wer
-      // den hier offen lässt, hat in manchen Browsern zwei belegte Mikrofone
-      // und eine leuchtende Anzeige, die nach dem Auflegen bleibt.
-      for (const spur of strom.getTracks()) spur.stop();
-      setMikrofon("erlaubt");
-    } catch (err) {
-      setZustand("bereit");
-      setMikrofon("verweigert");
-      setMeldung(mikrofonGrund(err));
-      void fehlerMelden("mikrofon-vor-wahl", err);
-      return;
-    }
-
-    // ══════════════════════════════════════════════════════════════════════
-    // SCHRITT 2: DAS SDK
-    // ══════════════════════════════════════════════════════════════════════
-    let Device: any;
-    try {
-      ({ Device } = await import("@twilio/voice-sdk"));
-    } catch (err) {
-      // Ein fehlgeschlagenes Nachladen ist KEIN Telefonfehler: Es ist eine
-      // Netzsache oder eine veraltete Fassung im Browser-Zwischenspeicher.
-      setZustand("bereit");
-      setMeldung(
-        "Das Telefon-Modul konnte nicht geladen werden. Lade die Seite einmal hart neu "
-        + "(Strg+Umschalt+R bzw. Cmd+Umschalt+R). Bleibt es dabei, ist die Verbindung gestört.",
-      );
-      void fehlerMelden("sdk-laden", err);
-      return;
-    }
-
-    try {
+  // ══════════════════════════════════════════════════════════════════════════
+  // E-585 (17.12.2026): EIN TELEFON PRO SITZUNG — IMMER ANGEMELDET
+  //
+  // ── DER BEFUND ───────────────────────────────────────────────────────────
+  // Bis heute entstand das Twilio-Gerät erst IM Wählknopf: Jeder Anruf baute
+  // ein neues Gerät auf (Anmeldung bei Twilio, Ausweis, Signalleitung) und
+  // „Auflegen" zerstörte es wieder. Folgen: langsamer Aufbau bei jedem Anruf,
+  // und für eingehende Anrufe war niemand erreichbar, der nicht gerade selbst
+  // telefoniert hatte — die Hotline klingelte fast nie.
+  //
+  // ── JETZT ────────────────────────────────────────────────────────────────
+  // Das Gerät entsteht EINMAL, kurz nachdem das Telefon geladen ist, meldet
+  // sich an und bleibt. Jeder Anruf nutzt es; Auflegen trennt nur das
+  // Gespräch. Der Ausweis wird still verlängert (tokenWillExpire), nach dem
+  // Entsperren am Handy neu angemeldet — alles wie vorher, nur einmal.
+  // ══════════════════════════════════════════════════════════════════════════
+  const geraetErstellen = (token: string, Device: any): any => {
       // ── ALTES GERÄT WIRKLICH STILLLEGEN (05.09.2026) ─────────────────
       // Daniel, 10:03: Zwei Minuten nach einem sauberen Gespräch meldete
       // das Gerät „TransportError 31009" und danach sechsmal „Zugangsausweis
@@ -1367,9 +1316,13 @@ export function Softphone() {
       // jeder Fehler prüft, ob er vom AKTUELLEN Gerät kommt.
       try { geraet.current?.removeAllListeners?.(); } catch { /* egal */ }
       try { geraet.current?.destroy?.(); } catch { /* schon weg */ }
-      const d = new Device(j.token, {
+      const d = new Device(token, {
         // Opus zuerst: bessere Sprachqualität bei gleicher Bandbreite.
         codecPreferences: ["opus", "pcmu"] as any,
+        // ── E-585: DER NÄCHSTE TWILIO-KNOTEN ZUERST ───────────────────
+        // Frankfurt liegt am nächsten an DE/AT/CH; fällt er aus, nimmt das SDK
+        // Dublin. Vorher entschied der „roaming"-Standard je Verbindung neu.
+        edge: ["frankfurt", "dublin"],
         // ── NICHT KLINGELN, WÄHREND MAN TELEFONIERT ────────────────────
         // Der Vorgesetzte: „Irgendwie bauen, dass es smart ist und nicht
         // stört!" Genau das ist hier gemeint: Wer gerade im Gespräch ist,
@@ -1419,36 +1372,6 @@ export function Softphone() {
         }
       };
 
-      // ══════════════════════════════════════════════════════════════════════
-      // DEM SDK SAGEN, WELCHES MIKROFON ES NEHMEN SOLL (31.08.2026)
-      //
-      // ── DER HAUPTVERDÄCHTIGE, BESTÄTIGT ─────────────────────────────────
-      // Diese vier Zeilen fehlten. Das Twilio-SDK holt sich seinen eigenen
-      // Audiostrom und nimmt dafür das Gerät, das der Browser als STANDARD
-      // führt — der `getUserMedia`-Aufruf oben hat darauf keinen Einfluss, er
-      // wird ja sofort wieder freigegeben.
-      //
-      // Damit war jede Gerätewahl in der Anwendung wirkungslos: Der Balken
-      // konnte am richtigen Mikrofon messen und der Anruf trotzdem über das
-      // stumme laufen. Genau die Lage aus dem Video — „sehr leise" am Balken
-      // und beim Kunden niemand zu hören.
-      //
-      // `d.audio.setInputDevice` ist der einzige Weg, dem SDK ein Gerät
-      // vorzugeben. Ein Fehlschlag ist kein Abbruch: Dann telefoniert der Agent
-      // über den Standard — schlechter als gewollt, aber besser als kein Anruf.
-      // Er wird PROTOKOLLIERT, damit der Fall nicht unsichtbar bleibt.
-      if (geraetId && d.audio?.setInputDevice) {
-        try {
-          await d.audio.setInputDevice(geraetId);
-        } catch (e) {
-          void fehlerMelden("mikrofon-an-sdk", e);
-          setMeldung(
-            "Das gewählte Mikrofon konnte nicht an die Telefonie übergeben werden — "
-            + "der Anruf läuft über das Standardgerät. Wenn dich der Kunde nicht hört, "
-            + "leg auf und mach die Sprechprobe.",
-          );
-        }
-      }
       d.on("error", (e: any) => {
         // ── DIESE MELDUNG HAT VORRANG ───────────────────────────────────
         // Der Device-Fehler trägt den TWILIO-CODE — er ist immer genauer als
@@ -1596,7 +1519,10 @@ export function Softphone() {
       // und warum, und entscheidet. Ein Telefon, das von selbst abhebt, ist
       // ein Lautsprecher im Büro.
       d.on("incoming", (ruf: any) => {
-        const von = String(ruf?.parameters?.From || "");
+        // E-585: Die Hotline zeigt dem Handy die FIAON-Nummer als Absender — die
+        // echte Nummer des Anrufers reist deshalb als Parameter „anrufer" mit.
+        const von = String((ruf?.customParameters as Map<string, string> | undefined)?.get?.("anrufer")
+          || ruf?.parameters?.From || "");
         // ── E-408 (Scheibe 2): ÜBERGABE VON ARAS ────────────────────────
         // `From` ist hier Aras' Nummer, nicht der Kunde. Wer dran ist, steht in
         // den <Parameter> der Übergabe (personId, anruf, grund) — die Karte zeigt
@@ -1663,6 +1589,156 @@ export function Softphone() {
           void laden();
         });
       });
+      return d;
+  };
+
+  const waehlen = async () => {
+    setMeldung(null);
+    setZustand("waehlt");
+    waehlStart.current = performance.now();
+    // `personId` ist nur noch ein VORSCHLAG aus der offenen Karte. Der Server
+    // entscheidet anhand der gewählten Nummer und schickt in `anruftPerson`
+    // zurück, wem der Anruf wirklich gehört.
+    const r = await fetch("/api/fiaon/telefon/ausweis", {
+      method: "POST", credentials: "include", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ nummer, personId: kunde?.personId ?? null }),
+    }).catch(() => null);
+    const j = await r?.json().catch(() => null);
+    if (!j?.ok) {
+      setZustand("bereit");
+      // Der Server sperrt das Wählen, bis die Richtlinie angenommen ist
+      // (HTTP 412). Statt einer Fehlermeldung öffnet sich dann die Tafel —
+      // der Mensch soll lesen, nicht rätseln.
+      if (j?.richtlinieOffen) {
+        setRichtlinie((v: any) => ({ ...(v ?? {}), offen: true, neufassung: !!j.neufassung }));
+        setTafelOffen(true);
+        setMeldung(null);
+        return;
+      }
+      setMeldung(j?.error || "Der Anruf konnte nicht aufgebaut werden.");
+      return;
+    }
+    setCallId(j.callId);
+    setSekunden(0);
+    setOhneAufnahme(false);
+    codeGesehen.current = false;
+    // Die Wahrheit über den Anruf kommt vom Server: Er folgt der gewählten
+    // Nummer. Weicht sie von der offenen Karte ab, wird die Anzeige HIER
+    // korrigiert — sonst stünde während des Gesprächs ein falscher Name.
+    if (j.anruftPerson) {
+      setKunde({ personId: Number(j.anruftPerson.id), name: String(j.anruftPerson.name) });
+    } else if (j.zuordnungPflicht) {
+      setKunde(null);
+      setMeldung("Unbekannte Nummer — bitte im Ergebnis-Schritt zuordnen, zu wem dieser Anruf gehört.");
+    }
+
+    // ── Das Browser-SDK ──────────────────────────────────────────────────
+    // NACHGELADEN, nicht importiert: Das Paket bringt rund 300 KB mit. Wer
+    // nie telefoniert — und ohne Zugangsdaten telefoniert niemand — soll es
+    // auch nicht herunterladen müssen.
+    // ══════════════════════════════════════════════════════════════════════
+    // SCHRITT 1: DAS MIKROFON — VOR ALLEM ANDEREN
+    //
+    // ── DER FEHLER, DEN DAS BEHEBT ────────────────────────────────────────
+    // Im Panel stand „Das Telefon konnte nicht starten, und der Fehler nennt
+    // keinen Grund". Das ist mein eigener Rückfalltext für ein Fehlerobjekt,
+    // in dem nichts Brauchbares steht.
+    //
+    // Ursache: Es gab KEINEN EINZIGEN getUserMedia-Aufruf im ganzen Panel.
+    // Das Mikrofonrecht wurde nie angefragt. Twilios `connect()` fragt es
+    // intern nach — und wenn der Nutzer es nie erteilt hat, wirft das SDK
+    // einen Fehler, der je nach Browser und Fassung LEER sein kann. Genau
+    // dieser leere Fehler landete in meinem Rückfalltext.
+    //
+    // Jetzt wird zuerst gefragt, und zwar mit eigener Meldung. Ein
+    // Mikrofonrecht, das der Browser verweigert, ist kein Telefonfehler —
+    // es ist eine Einstellung, die der Mensch selbst ändern kann.
+    // ══════════════════════════════════════════════════════════════════════
+    try {
+      if (!navigator.mediaDevices?.getUserMedia) {
+        setZustand("bereit");
+        setMeldung(
+          "Dieser Browser kann kein Mikrofon freigeben. Auf dem iPhone braucht es Safari, "
+          + "auf dem Rechner Chrome, Edge oder Safari — und in jedem Fall eine "
+          + "https-Verbindung.",
+        );
+        return;
+      }
+      // Mit dem GEWÄHLTEN Gerät, nicht mit dem Standard (31.08.2026). Hier
+      // stand `{ audio: true }` — der Browser nahm sein Standardmikrofon, und
+      // das war im Video das stumme.
+      const strom = await navigator.mediaDevices.getUserMedia(tonAuflagen(geraetId));
+      // Sofort wieder freigeben: Twilio holt sich seinen eigenen Strom. Wer
+      // den hier offen lässt, hat in manchen Browsern zwei belegte Mikrofone
+      // und eine leuchtende Anzeige, die nach dem Auflegen bleibt.
+      for (const spur of strom.getTracks()) spur.stop();
+      setMikrofon("erlaubt");
+    } catch (err) {
+      setZustand("bereit");
+      setMikrofon("verweigert");
+      setMeldung(mikrofonGrund(err));
+      void fehlerMelden("mikrofon-vor-wahl", err);
+      return;
+    }
+
+    // ══════════════════════════════════════════════════════════════════════
+    // SCHRITT 2: DAS SDK
+    // ══════════════════════════════════════════════════════════════════════
+    let Device: any;
+    try {
+      ({ Device } = await import("@twilio/voice-sdk"));
+    } catch (err) {
+      // Ein fehlgeschlagenes Nachladen ist KEIN Telefonfehler: Es ist eine
+      // Netzsache oder eine veraltete Fassung im Browser-Zwischenspeicher.
+      setZustand("bereit");
+      setMeldung(
+        "Das Telefon-Modul konnte nicht geladen werden. Lade die Seite einmal hart neu "
+        + "(Strg+Umschalt+R bzw. Cmd+Umschalt+R). Bleibt es dabei, ist die Verbindung gestört.",
+      );
+      void fehlerMelden("sdk-laden", err);
+      return;
+    }
+
+    try {
+      // ── E-585: DAS VORHANDENE GERÄT NEHMEN ───────────────────────────
+      // Es ist seit dem Laden des Telefons angemeldet. Nur wenn es (noch)
+      // fehlt oder zerstört ist, entsteht es hier — mit dem frischen Ausweis.
+      let d = geraet.current;
+      if (!d || d.state === "destroyed") {
+        d = geraetErstellen(j.token, Device);
+      } else {
+        try { d.updateToken(j.token); } catch { /* der alte Ausweis gilt noch */ }
+      }
+      // ══════════════════════════════════════════════════════════════════════
+      // DEM SDK SAGEN, WELCHES MIKROFON ES NEHMEN SOLL (31.08.2026)
+      //
+      // ── DER HAUPTVERDÄCHTIGE, BESTÄTIGT ─────────────────────────────────
+      // Diese vier Zeilen fehlten. Das Twilio-SDK holt sich seinen eigenen
+      // Audiostrom und nimmt dafür das Gerät, das der Browser als STANDARD
+      // führt — der `getUserMedia`-Aufruf oben hat darauf keinen Einfluss, er
+      // wird ja sofort wieder freigegeben.
+      //
+      // Damit war jede Gerätewahl in der Anwendung wirkungslos: Der Balken
+      // konnte am richtigen Mikrofon messen und der Anruf trotzdem über das
+      // stumme laufen. Genau die Lage aus dem Video — „sehr leise" am Balken
+      // und beim Kunden niemand zu hören.
+      //
+      // `d.audio.setInputDevice` ist der einzige Weg, dem SDK ein Gerät
+      // vorzugeben. Ein Fehlschlag ist kein Abbruch: Dann telefoniert der Agent
+      // über den Standard — schlechter als gewollt, aber besser als kein Anruf.
+      // Er wird PROTOKOLLIERT, damit der Fall nicht unsichtbar bleibt.
+      if (geraetId && d.audio?.setInputDevice) {
+        try {
+          await d.audio.setInputDevice(geraetId);
+        } catch (e) {
+          void fehlerMelden("mikrofon-an-sdk", e);
+          setMeldung(
+            "Das gewählte Mikrofon konnte nicht an die Telefonie übergeben werden — "
+            + "der Anruf läuft über das Standardgerät. Wenn dich der Kunde nicht hört, "
+            + "leg auf und mach die Sprechprobe.",
+          );
+        }
+      }
 
       // ── „To" IST BEI TWILIO RESERVIERT ────────────────────────────────
       // Das Browser-SDK setzt `To` selbst — auf die Client-Identität, nicht
@@ -1680,6 +1756,44 @@ export function Softphone() {
       // anderen (Twilio-Abgleich 22.08.2026: 194 von 1.613 Anrufen, 132 Aufnahmen).
       const c = await d.connect({ params: { An: j.nummer, Ziel: j.nummer, Anruf: String(j.callId) } });
       verbindung.current = c;
+      // ══════════════════════════════════════════════════════════════════
+      // E-585: JEDES GESPRÄCH WIRD GEMESSEN
+      // Twilios eigene Auswertung (Voice Insights) ist im Konto aus. Das SDK
+      // liefert jede Sekunde eine Stichprobe (Sprachnote MOS, Laufzeit,
+      // Schwankung, Paketverlust in %) — der Schnitt landet beim Auflegen an
+      // der Anruf-Zeile, dazu die Zeit vom Klick bis „es klingelt".
+      // ══════════════════════════════════════════════════════════════════
+      {
+        const proben: { mos: number | null; rtt: number | null; jitter: number | null; verlust: number | null }[] = [];
+        const warnungen: string[] = [];
+        let aufbauMs: number | null = null;
+        let gesendet = false;
+        const zahl = (v: unknown) => (typeof v === "number" && Number.isFinite(v) ? v : null);
+        c.on("sample", (p: any) => {
+          if (proben.length < 7200) proben.push({ mos: zahl(p?.mos), rtt: zahl(p?.rtt), jitter: zahl(p?.jitter), verlust: zahl(p?.packetsLostFraction) });
+        });
+        c.on("ringing", () => { if (aufbauMs == null && waehlStart.current) aufbauMs = Math.round(performance.now() - waehlStart.current); });
+        c.on("accept", () => { if (aufbauMs == null && waehlStart.current) aufbauMs = Math.round(performance.now() - waehlStart.current); });
+        c.on("warning", (name: string) => { if (warnungen.length < 20 && !warnungen.includes(String(name))) warnungen.push(String(name)); });
+        const messwerteSenden = () => {
+          if (gesendet) return;
+          gesendet = true;
+          const werte = (k: "mos" | "rtt" | "jitter" | "verlust") => proben.map((p) => p[k]).filter((v): v is number => v != null);
+          const schnitt = (a: number[]) => (a.length ? a.reduce((x, y) => x + y, 0) / a.length : null);
+          const mos = werte("mos");
+          void fetch(`/api/fiaon/telefon/${j.callId}/qualitaet`, {
+            method: "POST", credentials: "include", headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              mosSchnitt: schnitt(mos), mosMin: mos.length ? Math.min(...mos) : null,
+              rttMs: schnitt(werte("rtt")), jitterMs: schnitt(werte("jitter")), verlustProzent: schnitt(werte("verlust")),
+              proben: proben.length, warnungen, aufbauMs, edge: d.edge ?? null, codec: (c as any).codec ?? null,
+            }),
+          }).catch(() => { /* Messwerte dürfen nie ein Gespräch stören */ });
+        };
+        c.on("disconnect", messwerteSenden);
+        c.on("cancel", messwerteSenden);
+        c.on("reject", messwerteSenden);
+      }
       // „accept" ist der Moment, in dem der Gegenüber abnimmt — erst dann
       // läuft die Uhr. Sonst zählt sie das Klingeln mit, und die Dauer im
       // Protokoll passt nicht zur Twilio-Abrechnung.
@@ -1807,13 +1921,122 @@ export function Softphone() {
   const auflegen = () => {
     // Erst wirklich auflegen, dann die Oberfläche umschalten. Umgekehrt sähe
     // es beendet aus, während das Gespräch weiterläuft — und weiter kostet.
+    // E-585: Läuft das Gespräch über das Handy, legt der Server bei Twilio auf.
+    if (bruecke && callId) {
+      void fetch(`/api/fiaon/telefon/${callId}/auflegen`, { method: "POST", credentials: "include" }).catch(() => null);
+      brueckeBeenden();
+      setZustand("ergebnis");
+      void laden();
+      return;
+    }
     try { verbindung.current?.disconnect?.(); } catch { /* schon getrennt */ }
-    try { geraet.current?.removeAllListeners?.(); } catch { /* egal */ }
-    try { geraet.current?.destroy?.(); } catch { /* schon weg */ }
+    // E-585: Das GERÄT bleibt — nur das Gespräch endet. Vorher wurde hier auch
+    // das Gerät zerstört: Danach war niemand mehr für eingehende Anrufe
+    // erreichbar, und der nächste Anruf baute alles neu auf.
     verbindung.current = null;
-    geraet.current = null;
     setZustand("ergebnis");
     void laden();
+  };
+
+  // ══════════════════════════════════════════════════════════════════════════
+  // E-585: „ÜBER MEIN HANDY ANRUFEN" (Handy-Brücke)
+  //
+  // Dieselben Wände wie der grüne Knopf (Richtlinie, Nummer, Zugriff) — der
+  // Server ruft danach ZUERST das Handy des Mitarbeiters an. Er nimmt ab,
+  // drückt die 1, und Twilio wählt den Kunden mit der FIAON-Nummer. Ton wie
+  // ein normales Handygespräch, auch bei schwachem WLAN; Mikrofon und
+  // Sprechprobe spielen dabei keine Rolle. Der Stand kommt alle 2 s vom Server.
+  // ══════════════════════════════════════════════════════════════════════════
+  const brueckeBeenden = () => {
+    if (brueckeTakt.current) { window.clearInterval(brueckeTakt.current); brueckeTakt.current = null; }
+    setBruecke(null);
+  };
+  const ueberHandy = async () => {
+    setMeldung(null);
+    setZustand("waehlt");
+    const r = await fetch("/api/fiaon/telefon/ausweis", {
+      method: "POST", credentials: "include", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ nummer, personId: kunde?.personId ?? null, weg: "handy" }),
+    }).catch(() => null);
+    const j = await r?.json().catch(() => null);
+    if (!j?.ok) {
+      setZustand("bereit");
+      if (j?.richtlinieOffen) {
+        setRichtlinie((v: any) => ({ ...(v ?? {}), offen: true, neufassung: !!j.neufassung }));
+        setTafelOffen(true);
+        return;
+      }
+      setMeldung(j?.error || "Der Anruf über dein Handy konnte nicht starten.");
+      return;
+    }
+    setCallId(j.callId);
+    setSekunden(0);
+    setOhneAufnahme(false);
+    if (j.anruftPerson) {
+      setKunde({ personId: Number(j.anruftPerson.id), name: String(j.anruftPerson.name) });
+    } else if (j.zuordnungPflicht) {
+      setKunde(null);
+      setMeldung("Unbekannte Nummer — bitte im Ergebnis-Schritt zuordnen, zu wem dieser Anruf gehört.");
+    }
+    setBruecke({ phase: "klingelt", handyEnde: String(j.handyEnde || "") });
+    const id = Number(j.callId);
+    let imGespraech = false;
+    const fragen = async () => {
+      const rr = await fetch(`/api/fiaon/telefon/${id}/lage`, { credentials: "include" }).catch(() => null);
+      const l = await rr?.json().catch(() => null);
+      if (!l?.ok || l.status === "gewaehlt") return;
+      if (l.status === "laeuft") {
+        setBruecke((b) => (b ? { ...b, phase: "verbunden" } : b));
+        // Mailbox-Erkennung meldet, wer abgenommen hat — erst dann läuft die Uhr.
+        if (l.angenommen && !imGespraech) { imGespraech = true; setSekunden(0); setZustand("gespraech"); }
+        else if (!imGespraech) setZustand("klingelt");
+        return;
+      }
+      brueckeBeenden();
+      if (l.status === "abgebrochen" && l.grund) setMeldung(String(l.grund).replace(/^Über das Handy: /, ""));
+      setZustand("ergebnis");
+      void laden();
+    };
+    brueckeTakt.current = window.setInterval(() => void fragen(), 2000);
+  };
+
+  // ══════════════════════════════════════════════════════════════════════════
+  // E-585: DER LEITUNGSTEST (Twilio Preflight)
+  // Ein Probeanruf an die eigene Plattform: Man hört die Hotline-Ansage, und
+  // das SDK misst Sprachnote, Laufzeit und Schwankung. Danach steht in einem
+  // Satz, ob die Leitung trägt — und wenn nicht, was zu tun ist.
+  // ══════════════════════════════════════════════════════════════════════════
+  const leitungTesten = async () => {
+    if (leitung?.stand === "laeuft") return;
+    setLeitung({ stand: "laeuft", text: "Leitungstest läuft — du hörst gleich unsere Hotline-Ansage (rund 15 Sekunden)." });
+    try {
+      const r = await fetch("/api/fiaon/telefon/leitungstest", { method: "POST", credentials: "include" });
+      const j = await r.json().catch(() => null);
+      if (!j?.ok || !j.token) { setLeitung({ stand: "fehler", text: j?.error || "Der Leitungstest konnte nicht starten." }); return; }
+      const { Device } = await import("@twilio/voice-sdk");
+      const test = (Device as any).runPreflight(j.token, { codecPreferences: ["opus", "pcmu"], edge: "frankfurt" });
+      test.on("completed", (bericht: any) => {
+        const mos = Number(bericht?.stats?.mos?.average);
+        const rtt = Number(bericht?.stats?.rtt?.average);
+        const q = String(bericht?.callQuality || "");
+        const gut = q === "excellent" || q === "great" || q === "good";
+        const wort: Record<string, string> = { excellent: "sehr gut", great: "sehr gut", good: "gut", fair: "mittel", degraded: "schwach" };
+        setLeitung({
+          stand: "fertig", gut,
+          text: `Leitung ${wort[q] ?? "gemessen"}`
+            + (Number.isFinite(mos) ? ` · Sprachnote ${mos.toFixed(1).replace(".", ",")} von 4,5` : "")
+            + (Number.isFinite(rtt) ? ` · ${Math.round(rtt)} ms` : "")
+            + (gut ? "" : " — nimm für Gespräche lieber „Über mein Handy“ oder ein anderes Netz."),
+        });
+      });
+      test.on("failed", (e: any) => {
+        setLeitung({ stand: "fehler", text: `Der Leitungstest ist fehlgeschlagen${e?.code ? ` (Fehler ${e.code})` : ""}. Prüfe dein Netz oder nimm „Über mein Handy“.` });
+        void fehlerMelden("leitungstest", e);
+      });
+    } catch (e) {
+      setLeitung({ stand: "fehler", text: "Der Leitungstest konnte nicht starten." });
+      void fehlerMelden("leitungstest", e);
+    }
   };
 
   const stummSchalten = () => {
@@ -2308,7 +2531,7 @@ export function Softphone() {
                 {zustand === "gespraech" && !ohneAufnahme && <i className="ab-rec" aria-hidden="true" />}
               </span>
             </button>
-            <button type="button" onClick={stummSchalten}
+            <button type="button" onClick={stummSchalten} disabled={!!bruecke}
                     className="ab-kopf-rund" data-an={stumm ? "1" : "0"} aria-label="Stumm">
               <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor"
                    strokeWidth={1.6} strokeLinecap="round" strokeLinejoin="round">
@@ -2860,11 +3083,44 @@ export function Softphone() {
                 : nummer.length < 4 ? "Nummer eingeben"
                 : "Anrufen"}
             </button>
+            {/* ── E-585: ÜBER MEIN HANDY ─────────────────────────────────────
+                Der zweite Weg: Die Plattform ruft erst dein Handy, dann den
+                Kunden — mit der FIAON-Nummer. Kein Mikrofon, keine Sprechprobe
+                nötig; Ton wie ein normales Handygespräch. Ohne hinterlegte
+                Nummer führt der Knopf ins Profil. */}
+            {stand.handy ? (
+              <button type="button" onClick={() => void ueberHandy()} disabled={nummer.length < 4}
+                      data-fiaon="ueber-handy" className="fi-tel-neben" style={{ width: "100%", marginTop: 8 }}>
+                Über mein Handy anrufen
+              </button>
+            ) : (
+              <button type="button" onClick={() => { setOffen(false); navigiere("/agent/more/profil"); }}
+                      data-fiaon="ueber-handy-einrichten" className="fi-tel-neben" style={{ width: "100%", marginTop: 8 }}>
+                Über mein Handy anrufen — Handynummer eintragen
+              </button>
+            )}
             {kunde && (
               <button type="button" onClick={() => { setKunde(null); setNummer(""); }}
                       className="fi-tel-neben" style={{ width: "100%", marginTop: 8 }}>
                 Anderen Kunden wählen
               </button>
+            )}
+            {/* ── E-585: LEITUNGSTEST ───────────────────────────────────────
+                Ein Probeanruf an die eigene Plattform: Man hört die Hotline-
+                Ansage, danach steht in einem Satz, ob die Leitung trägt. */}
+            <button type="button" onClick={() => void leitungTesten()} disabled={leitung?.stand === "laeuft"}
+                    data-fiaon="leitungstest" className="fi-tel-neben" style={{ width: "100%", marginTop: 8 }}>
+              {leitung?.stand === "laeuft" ? "Leitungstest läuft …" : "Leitungstest"}
+            </button>
+            {leitung && (
+              <p data-fiaon="leitungstest-ergebnis" data-gut={leitung.gut ? "1" : "0"} role="status"
+                 style={{
+                   margin: "8px 0 0", padding: "8px 11px", fontSize: 11.5, lineHeight: 1.5,
+                   color: leitung.stand === "fertig" && leitung.gut ? "rgba(191,214,247,.82)" : "rgba(255,214,170,.9)",
+                   background: "rgba(191,214,247,.06)", border: "1px solid rgba(191,214,247,.12)", borderRadius: 12,
+                 }}>
+                {leitung.text}
+              </p>
             )}
             </div>
           </div>
@@ -2964,8 +3220,17 @@ export function Softphone() {
                 Warte, bis der Kunde abhebt — sprich nicht ins Freizeichen.
               </p>
             )}
-            {zustand === "waehlt" && (
+            {zustand === "waehlt" && !bruecke && (
               <p className="fi-tel-klingelt-hinweis">Verbinde …</p>
+            )}
+            {/* E-585: der Stand des Gesprächs über das Handy */}
+            {bruecke && (
+              <p className="fi-tel-klingelt-hinweis" data-fiaon="bruecke-stand">
+                {zustand === "waehlt"
+                  ? `Dein Handy klingelt${bruecke.handyEnde ? ` (…${bruecke.handyEnde})` : ""}. Nimm ab und drück die 1.`
+                  : zustand === "klingelt" ? "Dein Handy ist verbunden — der Kunde wird angerufen."
+                  : "Das Gespräch läuft über dein Handy. Stummschalten und Lautstärke am Handy."}
+              </p>
             )}
             </div>
 
@@ -3106,7 +3371,7 @@ export function Softphone() {
                 Versehen auflegen. */}
             <div className="fi-tel-leiste">
               <div className="fi-tel-dreier">
-                <button type="button" onClick={stummSchalten}
+                <button type="button" onClick={stummSchalten} disabled={!!bruecke}
                         className="fi-tel-rund" data-an={stumm ? "1" : "0"} aria-label="Stumm"
                         title={stumm ? "Stummschaltung aufheben" : "Stummschalten"}>
                   <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor"

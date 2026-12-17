@@ -5,6 +5,21 @@ Jede Änderung am System bekommt hier einen Eintrag im selben Commit:
 
 ---
 
+## 17.12.2026 — E-585: Telefon & Hotline neu — stabil, Studio-Ansage, Handy, Mailbox, Leitungstest
+
+- **Warum:** Justin (17.12.): eine Hotline mit „super perfektem“ FIAON-Tonband, die an verfügbare Mitarbeiter weiterleitet, am besten aufs Handy; das Plattform-Telefon hing, baute langsam auf und klang schlecht — das Team telefonierte seit Oktober mit Privathandys. Befund: `01_Plattform/TELEFON_BEFUND_2026-12-17_Hotline_und_Stabilitaet.md` (nicht im Repo).
+- **Was jetzt gilt:**
+  - **Ein Telefon pro Sitzung:** Das Twilio-Gerät entsteht beim Öffnen des Office einmal, meldet sich an und bleibt (vorher: neu bei jedem Anruf, „Auflegen“ zerstörte es — eingehend war kaum jemand erreichbar). Knoten Frankfurt, Ersatz Dublin.
+  - **Hotline (089):** Studio-Ansage mit der Markenstimme und Musik (`client/public/ton/`, mit Aufnahme-Hinweis; London/USA englisch) → Stufe 1 der Zuständige (Privat wie bisher, neu auch FIAON Global über Mandat/Firmen-Lead) → Stufe 2 alle mit offenem Office-Telefon und alle laut Arbeitszeit im Dienst → sonst Mailbox → Abschrift → Aufgabe im Office. Handys nur, wenn derselbe Mensch nicht am Rechner ist, und nur mit „Taste 1“ (sonst nähme seine private Mailbox ab).
+  - **Fehler behoben:** Nach dem ersten Klingeln legte die Hotline auf (die Antwort auf `action` war leer — die zweite Stufe und die Abschlussansage waren unerreichbar). Unbekannte Anrufer standen nirgends (`agent_id` ist Pflicht) — jetzt trägt sie der Global-Zuständige bzw. die Vertriebsleitung; verpasste Anrufe bekommen eine Aufgabe.
+  - **„Über mein Handy anrufen“:** gleiche Wände wie der grüne Knopf; die Plattform ruft das Handy des Mitarbeiters, nach „1“ den Kunden mit der FIAON-Nummer. Aufnahme, Mailbox-Erkennung, Status und Akte wie beim Browser-Anruf.
+  - **Leitungstest** (Twilio Preflight) im Telefon; **jedes Gespräch wird gemessen** (Sprachnote, Laufzeit, Schwankung, Verlust, Aufbauzeit → `fiaon_calls.qualitaet`, `aufbau_ms`, Migration 141).
+  - **Profil › „Dein Handy“** wieder da (speichert mit Ländervorwahl, nur DE/AT/CH). **Guthaben-Wächter:** stündlich, rote Zeile in der Alarm-Tafel unter 30 $ Twilio-Guthaben.
+  - Twilio-Adressen der Hotline/Handy-Brücke prüfen die Twilio-Signatur. Fehlende .wav/.mp3 bekommen ein echtes 404.
+- **Wo:** `server/lib/fiaon-hotline.ts`, `server/routes/fiaon-telefonie.ts`, `client/src/components/Softphone.tsx`, `client/src/pages/agent/more.tsx`; Rundgang More + Einführung (Softphone). Prüfstände `scripts/pruef-telefon-hotline-e585.ts` (ohne DB) und `scripts/pruef-telefon-hotline-bild.ts` (Browser mit Attrappen).
+
+---
+
 ## 17.12.2026 — E-580 (Punkt 3): WhatsApp nach einem nicht erreichten Anruf (Schalter, Standard aus)
 
 - **Warum:** Meeting 16.12. (Entscheidung): Leads nach erfolglosen Anrufen über WhatsApp erreichen — im Team kommen dort viele Antworten.

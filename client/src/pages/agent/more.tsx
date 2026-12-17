@@ -155,7 +155,20 @@ function Profil({ melden }: { melden: (m: Meldung) => void }) {
   const [bank, setBank] = useState({ holder: "", iban: "", bic: "" });
   const [busy, setBusy] = useState<string | null>(null);
   const datei = useRef<HTMLInputElement>(null);
-  const laden = () => { api("/agent/profile").then((r) => { if (r.ok) { setProfil(r.json.profile); setBank((b) => ({ ...b, holder: r.json.profile.bankHolder || "" })); } else melden({ art: "schlecht", text: r.json?.error || "Profil konnte nicht geladen werden." }); }); };
+  const [handy, setHandy] = useState("");
+  const laden = () => { api("/agent/profile").then((r) => { if (r.ok) { setProfil(r.json.profile); setHandy(String(r.json.profile.phone || "")); setBank((b) => ({ ...b, holder: r.json.profile.bankHolder || "" })); } else melden({ art: "schlecht", text: r.json?.error || "Profil konnte nicht geladen werden." }); }); };
+  // E-585: die eigene Handynummer — der Server speichert sie einheitlich mit Ländervorwahl.
+  const handySpeichern = async (e: React.FormEvent) => {
+    e.preventDefault(); setBusy("handy");
+    const r = await api("/agent/profile/phone", { method: "POST", body: JSON.stringify({ phone: handy }) });
+    setBusy(null);
+    if (r.ok) {
+      setHandy(String(r.json?.phone || ""));
+      setProfil((p: any) => (p ? { ...p, phone: r.json?.phone ?? null } : p));
+      melden({ art: "gut", text: r.json?.phone ? "Handynummer gespeichert" : "Handynummer entfernt" });
+    }
+    else melden({ art: "schlecht", text: r.json?.error || "Die Handynummer konnte nicht gespeichert werden." });
+  };
   useEffect(laden, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Erreichbarkeit für Terminbuchungen (/agent/verfuegbarkeit)
@@ -203,23 +216,24 @@ function Profil({ melden }: { melden: (m: Meldung) => void }) {
         </div>
       </section>
 
-      <section className="mo-block leicht">
-        {/* 24.08.2026 (Justin): VORHER konnte hier jeder eine eigene Rufnummer
-            „für Rückrufe und das Softphone" eintragen. Sie wurde NIE benutzt:
-            Ruft ein Kunde die FIAON-Nummer an, klingelt es im BROWSER des
-            Zuständigen (Twilio ruft <Client>agent-ID</Client>) — nicht auf
-            einer hinterlegten Nummer. Das Feld hat also nur den Eindruck
-            erweckt, man müsse etwas eintragen, damit man erreichbar ist.
-            NACHHER steht dort, wie es wirklich läuft. */}
-        <div className="mo-block-kopf"><b>Rückrufe</b><small>so erreichen dich deine Kunden</small></div>
-        <p className="mo-hinweis">
-          Ruft einer deiner Kunden die FIAON-Nummer an, klingelt es <b>hier im Office</b> —
-          in dem Browserfenster, in dem du angemeldet bist. Du brauchst dafür keine eigene
-          Nummer zu hinterlegen. Wer angerufen wird, entscheidet der Fall: Bei einer offenen
-          Rate übernimmt das Forderungsmanagement, vor einem Startgespräch der Kollege mit
-          dem Termin — sonst <b>du als Betreuer</b>. Nimmt niemand ab, hört der Kunde eine
-          Ansage und der Anruf steht in deiner Inbox.
+      <section className="mo-block leicht" data-rundgang="handy">
+        {/* 24.08.2026 (Justin): Das Feld „Rufnummer" war weg, weil es nie benutzt wurde —
+            Anrufe klingelten nur im Browser.
+            E-585 (17.12.2026): Jetzt wird die Nummer WIRKLICH benutzt: Die Hotline lässt sie
+            klingeln, wenn du laut Arbeitszeit Dienst hast und dein Office-Telefon nicht offen
+            ist („Taste 1" zum Annehmen), und „Über mein Handy anrufen" ruft dich zuerst auf
+            ihr an. Kunden sehen sie nie — sie sehen immer die FIAON-Nummer. */}
+        <div className="mo-block-kopf"><b>Dein Handy</b><small>für Hotline und „Über mein Handy anrufen“</small></div>
+        <p className="mo-hinweis" style={{ marginBottom: 12 }}>
+          Ruft ein Kunde die FIAON-Hotline an, klingelt es <b>hier im Office</b>, wenn dein Telefon offen ist.
+          Bist du nicht am Rechner, aber laut <Link href="/agent/arbeitszeiten">Arbeitszeit</Link> im Dienst, klingelt
+          <b> dein Handy</b> — du hörst, wer anruft, und nimmst mit der Taste 1 an. Mit „Über mein Handy“ im Telefon
+          rufst du Kunden über dein Handy an, in bester Tonqualität. Kunden sehen immer die FIAON-Nummer, nie deine.
         </p>
+        <form onSubmit={handySpeichern} className="mo-form">
+          <input className="mo-feld mono" type="tel" inputMode="tel" autoComplete="tel" value={handy} onChange={(e) => setHandy(e.target.value)} placeholder="+49 170 1234567" aria-label="Deine Handynummer" />
+          <div><button type="submit" className="mo-knopf" disabled={busy === "handy" || (!handy && !profil.phone)}>{busy === "handy" ? "…" : !handy && profil.phone ? "Handynummer entfernen" : "Handynummer speichern"}</button></div>
+        </form>
       </section>
 
       {/* Vorher: komplettes Erreichbarkeits-Formular (Wochentage + Zeiten) direkt im Profil.

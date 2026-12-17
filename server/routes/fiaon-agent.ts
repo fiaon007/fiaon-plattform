@@ -2274,10 +2274,20 @@ router.get("/agent/profile", requireAgent, async (req: AgentRequest, res) => {
 // Telefonnummer (selbst änderbar; E-Mail/Name nur durch Admin)
 router.post("/agent/profile/phone", requireAgent, async (req: AgentRequest, res) => {
   try {
-    const phone = String(req.body?.phone || "").trim().slice(0, 40);
-    await sqlPool`UPDATE fiaon_agents SET phone = ${phone || null} WHERE id = ${req.agent!.id}`;
-    await logAgentEvent(req.agent!.id, "phone_changed", { phone });
-    res.json({ ok: true });
+    const roh = String(req.body?.phone || "").trim().slice(0, 40);
+    // E-585: Die Nummer klingelt bei der Hotline und bei „Über mein Handy anrufen" —
+    // deshalb einheitlich mit Ländervorwahl (+49/+43/+41) gespeichert, sonst abgelehnt.
+    let phone: string | null = null;
+    if (roh) {
+      const { handyNummer } = await import("../lib/fiaon-hotline");
+      phone = handyNummer(roh);
+      if (!phone) {
+        return res.status(400).json({ ok: false, error: "Bitte eine deutsche, österreichische oder Schweizer Handynummer eintragen, z. B. +49 170 1234567." });
+      }
+    }
+    await sqlPool`UPDATE fiaon_agents SET phone = ${phone} WHERE id = ${req.agent!.id}`;
+    await logAgentEvent(req.agent!.id, "phone_changed", { gesetzt: !!phone });
+    res.json({ ok: true, phone });
   } catch (err) {
     console.error("[FIAON-AGENT] phone:", err);
     res.status(500).json({ ok: false, error: "Serverfehler" });

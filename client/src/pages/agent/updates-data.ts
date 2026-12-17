@@ -84,6 +84,29 @@ export interface AgentUpdate {
 // Neueste zuerst.
 export const AGENT_UPDATES: AgentUpdate[] = [
   {
+    // E-585 (17.12.2026): Telefon immer angemeldet, Hotline mit Ansage + Handy, „Über mein Handy anrufen", Leitungstest.
+    id: "2026-12-17-e585-telefon-hotline",
+    date: "2026-12-17",
+    category: "Verbessert",
+    title: "Telefon: stabil, Hotline aufs Handy, „Über mein Handy anrufen“",
+    summary:
+      "Dein Office-Telefon ist jetzt immer angemeldet – der Anruf startet sofort, und ruft ein Kunde die FIAON-Hotline an, klingelt es bei dir. "
+      + "Bist du im Dienst, aber nicht am Rechner, klingelt dein Handy. Neu: „Über mein Handy anrufen“ und ein Leitungstest.",
+    changes: [
+      "Kein Neuaufbau mehr bei jedem Anruf: Das Telefon meldet sich beim Öffnen des Office einmal an und bleibt erreichbar.",
+      "Die Hotline begrüßt Kunden mit unserer Studio-Ansage und klingelt erst beim Zuständigen, dann beim Team – im Browser oder auf dem Handy (Taste 1 zum Annehmen).",
+      "Nimmt niemand ab, spricht der Kunde auf unsere Mailbox. Du bekommst eine Aufgabe mit der Abschrift.",
+      "„Über mein Handy anrufen“: Erst klingelt dein Handy, du drückst die 1, dann wählt FIAON den Kunden – mit der FIAON-Nummer, nie deiner.",
+      "„Leitungstest“: In 15 Sekunden siehst du, ob deine Verbindung trägt.",
+    ],
+    howto: [
+      "Trag unter Mehr › Profil › „Dein Handy“ deine Handynummer ein (z. B. +49 170 …).",
+      "Pflege deine Arbeitszeiten – nur in deinem Dienst klingelt die Hotline auf deinem Handy.",
+      "Im Telefon: Nummer eintippen, dann „Anrufen“ (Browser) oder „Über mein Handy anrufen“.",
+    ],
+    link: { href: "/agent/more/profil", label: "Zum Profil" },
+  },
+  {
     // E-580 Punkt 3 (17.12.2026, Meeting 16.12., Entscheidung): WhatsApp nach „nicht erreicht“ — hinter einem Schalter (Standard aus).
     id: "2026-12-17-e580-wa-nicht-erreicht",
     date: "2026-12-17",

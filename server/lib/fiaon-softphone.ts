@@ -693,18 +693,22 @@ export function twimlAusgehend(opts: {
  * Eine Stunde: lang genug für einen Arbeitsblock, kurz genug, dass ein
  * abgegriffener Ausweis nicht morgen noch telefoniert.
  */
-export async function zugangsAusweis(agentId: number): Promise<{ ok: boolean; token?: string; identitaet?: string; grund?: string }> {
+export async function zugangsAusweis(
+  agentId: number,
+  /** E-585: Leitungstest — eigene Identität, nicht für eingehende Anrufe erreichbar, 10 Minuten gültig. */
+  opts: { leitungstest?: boolean } = {},
+): Promise<{ ok: boolean; token?: string; identitaet?: string; grund?: string }> {
   const stand = einrichtungsStand();
   if (!stand.bereit) return { ok: false, grund: stand.hinweis };
   try {
     const twilio = await import("twilio");
     const { AccessToken } = twilio.default.jwt;
-    const identitaet = `agent-${agentId}`;
+    const identitaet = opts.leitungstest ? `leitungstest-agent-${agentId}` : `agent-${agentId}`;
     const ausweis = new AccessToken(
       process.env.TWILIO_ACCOUNT_SID!,
       process.env.TWILIO_API_KEY_SID!,
       process.env.TWILIO_API_KEY_SECRET!,
-      { identity: identitaet, ttl: 3600 },
+      { identity: identitaet, ttl: opts.leitungstest ? 600 : 3600 },
     );
     ausweis.addGrant(new AccessToken.VoiceGrant({
       outgoingApplicationSid: process.env.TWILIO_TWIML_APP_SID!,
@@ -727,7 +731,7 @@ export async function zugangsAusweis(agentId: number): Promise<{ ok: boolean; to
       // Das TwiML für eingehende Rufe wählt genau diese Kennung — deshalb muss
       // sie stabil bleiben und darf nie geraten werden.
       // ══════════════════════════════════════════════════════════════════════
-      incomingAllow: true,
+      incomingAllow: !opts.leitungstest,
     }));
     return { ok: true, token: ausweis.toJwt(), identitaet };
   } catch (err) {

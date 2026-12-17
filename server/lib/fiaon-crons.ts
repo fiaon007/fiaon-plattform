@@ -481,6 +481,17 @@ export const LAUF_FOLGEN: Record<string, { zweck: string; folge: string; fenster
     folge: "Aufnahmen liegen länger als erlaubt — ein Datenschutzverstoß, der wächst.",
     fenster: 24,
   },
+  // E-585 (17.12.2026): Guthaben-Wächter der Telefonie — liest stündlich das Twilio-Guthaben.
+  "hotline-waechter": {
+    zweck: "Stündlich prüfen: Twilio-Konto aktiv, Hotline-Nummer richtig eingestellt (Notfall-Weg, Status), Ansage erreichbar",
+    folge: "Fällt die Hotline-Ansage aus, merkt es niemand — Kunden rufen ins Leere, bis sich jemand beschwert.",
+    fenster: 3,
+  },
+  "telefon-guthaben": {
+    zweck: "Twilio-Guthaben stündlich lesen; unter 30 $ rote Zeile in der Alarm-Tafel",
+    folge: "Das Guthaben läuft unbemerkt auf 0 — dann stehen Hotline, Office-Telefon und Handy-Brücke still.",
+    fenster: 3,
+  },
   // E-379 (15.10.2026): Der Ratgeber-Lauf stand bis heute NICHT hier — sechs Wochen ohne einen Artikel fielen niemandem
   // auf. „erfolg" heißt jetzt: Für den Tag (vor 06:00: den Vortag) ist je Bereich ein Artikel erschienen. Fehlt einer,
   // schreibt der Lauf „fehler" (ratgeberLaufPruefen) — bleibt das 26 Stunden so, wird die Ampel gelb und warnt.

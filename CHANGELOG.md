@@ -5,6 +5,23 @@ Jede Änderung am System bekommt hier einen Eintrag im selben Commit:
 
 ---
 
+## 17.12.2026 — E-585 Nachtrag 3: Hotline mit Warteschleife und neuer Ansage (Server, live e03357f4)
+
+- **Warum:** Justin: „Schau, dass die Schleife länger dauert, Musik und Sprache am Anfang, seriöser, mehr WOW — mehr nach Bank, Kanzlei. Unternehmensberatung bitte zumindest.“ Dazu: Eine private Handy-Mailbox, die beim gemeinsamen <Dial> als Erste „abnahm“, beendete das Klingeln bei allen anderen.
+- **Was jetzt gilt:** Ansage v3 (6 s Orchester-Auftakt, Caspian „… Ihrer internationalen Unternehmensberatung …“, Sprachwahl im selben Musikbett). Danach wartet der Anrufer in seiner eigenen Twilio-Schlange (<Enqueue> `hotline-<Anruf>`) mit Musik und Sätzen (`/ton/warten_de|en_1–6`, je 15 s), während jedes Telefon im Team einen eigenen Ruf bekommt (Browser `client:agent-<id>?anrufer&sprache&anruf`, Handy mit „Taste 1“). Wer zuerst annimmt, holt den Anrufer ab — genau einer (bedingtes UPDATE auf `fiaon_calls.hotline_beine`); die Aufnahme startet am Kunden-Anruf, die übrigen Rufe enden. Alle Rufe vorbei oder 80 s → Mailbox; Auflegen in der Schleife → verpasst → Rückruf-Auftrag. Notschalter `HOTLINE_WARTESCHLEIFE=aus` (alter <Dial>-Weg). Prüf-Durchlauf mit `TELEFON_PRUEFZIEL` (FIAON-eigene US-Nummer, Route `/telefon/pruef-ziel`). `/telefon/stand` liefert `zuletzt` (Anrufliste). `qualitaet` wird als echtes JSON gespeichert (vorher doppelt kodiert).
+- **Wo:** `server/lib/fiaon-hotline.ts`, `server/routes/fiaon-telefonie.ts`, `db/migrations/142_telefon_hotline_warteschleife.sql`, `client/public/ton/*`. Prüfstand `scripts/pruef-hotline-warteschleife.ts` (Wegwerf-Postgres mit SSL, Twilio-Attrappe; 57/0, Sabotage erkannt), `scripts/pruef-telefon-hotline-e585.ts` 78/0.
+
+---
+
+## 17.12.2026 — E-585 Nachtrag 3: Office-Telefon ohne Pflicht-Ergebnis, Anrufliste mit Rückruf, Handy-Ansicht neu (Oberfläche)
+
+- **Warum:** Justin: „Man muss nach jedem Anruf irgendwelche Events und Ergebnisse festhalten, was ja völlig dumm ist — auch die Ansicht vom Softphone ist am Handy total beschissen. Es muss FUNKTIONIEREN.“
+- **Was jetzt gilt:** Nach dem Auflegen (ein- und ausgehend, Browser und Handy-Brücke) ist das Telefon sofort wieder bereit — kein Schritt „Wie lief es?“, kein Zähler „X ohne Ergebnis“. Oben steht eine freiwillige Karte „Letztes Gespräch“ (Name, Dauer, Ergebnis per Tipp über dieselbe geprüfte Wege-Liste, „ד schließt). Aufnahme, Abschrift und Zusammenfassung schreibt der Server ohnehin selbst in die Akte; eine Notiz aus dem Gespräch wird beim Auflegen als Notiz in die Akte geschrieben. Neu: Anrufliste „Zuletzt“ (aus `/telefon/stand` → `zuletzt`) — verpasste rot, „Nachricht“ bei Mailbox, Tipp = Nummer ins Feld, grüner Hörer = Rückruf. Die Sprechprobe sperrt nicht mehr (Sperre nur noch bei echter Stille oder verweigertem Mikrofon); das Mikrofonrecht wird beim Laden erkannt (kein „Mikrofon erlauben“ mehr, wenn es längst erlaubt ist). Am Handy: Telefon als Vollbild, eine Spalte, Text ≥ 13 px, Klingelfenster unten in der Daumenzone. Am Rechner bleibt das Telefon nach dem Gespräch in der Ecke (kein Schleier über der Akte).
+- **Gefunden und behoben:** Das Klingelfenster (z-index 300) lag UNTER dem offenen Telefon (400) und dessen Schleier — wer das Telefon offen hatte, konnte einen Anruf nicht annehmen. Jetzt z-index 470.
+- **Wo:** `client/src/components/Softphone.tsx`, `client/src/styles/softphone.css`, `client/src/styles/anruf-buehne.css`, Einführung (Telefon-Schritt), Neuigkeiten. Prüfstand `scripts/pruef-telefon-hotline-bild.ts` (Rechner + Handy), `scripts/pruef-telefon-zustand.ts` (Gruppe 1/6 angepasst), `scripts/pruef-onboarding-pflicht.ts` (freiwillige Notiz).
+
+---
+
 ## 17.12.2026 — E-585 Nachtrag 2: Hotline klingelt bei allen gleichzeitig, neue Ansage mit Sprachwahl
 
 - **Warum:** Justins Testanruf (13:48): Bei ihm klingelte nichts (sein Prüfkonto wurde wie eine Prüfstands-Attrappe übersprungen), Florentines Handy-Mailbox nahm nach 14 s ab. Justin: „Es soll bei JEDEM klingeln, wer zuerst rangeht, passt“, dazu eine Begrüßung „Herzlich willkommen bei FIAON Global …“ und die Frage nach der Sprache.

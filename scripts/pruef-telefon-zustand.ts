@@ -75,8 +75,12 @@ class Panel {
   ringing(): void { if (this.zustand !== "gespraech") this.setze("klingelt"); }
   /** SDK: `call.on("accept")` — der Mensch hebt ab. */
   accept(): void { this.sekunden = 0; this.setze("gespraech"); }
-  /** SDK: `call.on("disconnect")` */
-  disconnect(): void { this.setze("ergebnis"); }
+  /**
+   * SDK: `call.on("disconnect")`. „ergebnis" ist seit E-585 Nachtrag 3 nur noch
+   * ein Durchgang: Der Effekt in Softphone.tsx macht im selben Takt „bereit"
+   * daraus (freiwillige Karte statt Pflicht-Schritt).
+   */
+  disconnect(): void { this.setze("ergebnis"); this.setze("bereit"); }
   /** Eine Sekunde Wanduhr. */
   tick(): void { if (this.uhrLaeuft) this.sekunden += 1; }
 }
@@ -98,9 +102,9 @@ async function main(): Promise<void> {
   gleich("Nach „accept“: gespraech", p.zustand, "gespraech");
   ok("… und JETZT läuft die Uhr", p.uhrLaeuft);
   p.disconnect();
-  gleich("Nach „disconnect“: ergebnis", p.zustand, "ergebnis");
+  gleich("Nach „disconnect“: sofort wieder bereit (E-585 Nachtrag 3)", p.zustand, "bereit");
   gleich("Die ganze Folge", p.verlauf.join(" → "),
-    "waehlt → klingelt → gespraech → ergebnis");
+    "waehlt → klingelt → gespraech → ergebnis → bereit");
 
   // ═════════════════════════════════════════════════════════════════════════
   gruppe("2. ROT-PROBE: Die Uhr darf im Klingeln nicht laufen");
@@ -256,12 +260,15 @@ async function main(): Promise<void> {
   ok("Der Anrufknopf kennt die Stumm-Sperre",
     /disabled=\{[^}]*stummVerdacht/.test(knopf),
     knopf.replace(/\s+/g, " ").slice(0, 160));
-  ok("… und die Pflicht zur Sprechprobe",
-    /disabled=\{[^}]*probePflicht/.test(knopf),
-    "ohne sie kann der erste Anruf ohne jeden Nachweis rausgehen");
-  ok("… und nennt beide Gründe getrennt",
-    /Mikrofon prüfen/.test(knopf) && /Erst Sprechprobe/.test(knopf),
-    "ein Knopf, der den falschen Grund nennt, schickt jemanden auf die falsche Suche");
+  // ── E-585 NACHTRAG 3 (17.12.2026): DIE SPRECHPROBE SPERRT NICHT MEHR ────
+  // Justin: „es muss FUNKTIONIEREN — alles haben, was man braucht, und fertig."
+  // Die Probe sperrte bei JEDEM neuen Gerät auch ein einwandfreies Mikrofon.
+  // Sperren darf nur echte Stille (stummVerdacht) oder ein verweigertes
+  // Mikrofon; die Probe bleibt als Angebot im Zahnrad.
+  ok("… die Sprechprobe sperrt NICHT mehr (nur noch Angebot)",
+    !/disabled=\{[^}]*probePflicht/.test(knopf) && !/Erst Sprechprobe/.test(knopf),
+    knopf.replace(/\s+/g, " ").slice(0, 160));
+  ok("… und nennt den Stumm-Grund", /Mikrofon prüfen/.test(knopf));
   ok("Die Sperre braucht Zeit UND Pegel (kein Fehlalarm beim Öffnen)",
     /stummVerdacht\s*=[\s\S]{0,240}pegel != null[\s\S]{0,120}stilleSek >= SPERRE_NACH_SEKUNDEN/
       .test(ohneKommentar));
@@ -283,7 +290,14 @@ async function main(): Promise<void> {
       .test(ohneKommentar),
     "sonst steht er neben dem großen Namen ein zweites Mal");
   ok("Die Ansichten sind nachzählbar markiert",
-    /data-ansicht="gespraech"/.test(ohneKommentar) && /data-ansicht="ergebnis"/.test(ohneKommentar));
+    /data-ansicht="gespraech"/.test(ohneKommentar) && /data-ansicht="nach"/.test(ohneKommentar));
+  // ── E-585 NACHTRAG 3: KEIN PFLICHT-ERGEBNIS ─────────────────────────────
+  ok("Nach „ergebnis“ folgt im selben Takt „bereit“ (kein Pflicht-Schritt)",
+    /if \(zustand !== "ergebnis"\) return;[\s\S]{0,1800}?setZustand\("bereit"\)/.test(ohneKommentar));
+  ok("Der Zähler „ohne Ergebnis“ ist weg",
+    !/ohne Ergebnis — jetzt nachtragen/.test(q) && !/offeneAnzahl/.test(ohneKommentar));
+  ok("Die Anrufliste ruft mit genau dieser Nummer zurück",
+    /waehlen\(\{ nummer: z\.nummer, personId: z\.personId/.test(ohneKommentar));
 
   log(`\n══ Ergebnis: ${bestanden} bestanden, ${fehlgeschlagen} fehlgeschlagen ══\n`);
   if (fehler.length > 0) {

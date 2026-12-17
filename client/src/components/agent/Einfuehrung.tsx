@@ -175,9 +175,11 @@ function schritteFuer(rolle: string): Schritt[] {
   s.push({
     key: "softphone", lage: "rand", Icon: Phone, titel: "Das Softphone",
     absaetze: [
-      // E-585 (17.12.2026): Telefon immer angemeldet, Hotline klingelt hier, „Über mein Handy anrufen" und Leitungstest.
+      // E-585 (17.12.2026): Telefon immer angemeldet, Hotline klingelt hier, „Über mein Handy" und Leitungstest.
+      // Nachtrag 3: kein Pflicht-Ergebnis mehr, Anrufliste „Zuletzt" mit Rückruf.
       "Unten rechts schwebt dein Telefon. Es ist immer angemeldet: „Anrufen“ startet sofort im Browser – und ruft ein Kunde die FIAON-Hotline an, klingelt es bei dir.",
-      "Schwaches WLAN? Nimm „Über mein Handy anrufen“: Erst klingelt dein Handy, du drückst die 1, dann wählt FIAON den Kunden. Der „Leitungstest“ prüft deine Verbindung.",
+      "Nach dem Gespräch bist du sofort wieder frei: Aufnahme und Zusammenfassung kommen von selbst in die Akte. Ein Ergebnis hältst du mit einem Tipp fest – wenn du willst. Unter „Zuletzt“ rufst du verpasste Anrufe zurück.",
+      "Schwaches WLAN? Nimm „Über mein Handy“: Erst klingelt dein Handy, du drückst die 1, dann wählt FIAON den Kunden. Der „Leitungstest“ prüft deine Verbindung.",
       "Wichtig: Gespräche werden aufgezeichnet – sag den Satz über dem Anrufknopf. Und Kunden sprichst du am Telefon immer mit „Sie“ an.",
     ],
   });

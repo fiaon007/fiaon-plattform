@@ -355,3 +355,29 @@
 }
 .ab-lagesatz b{color:#93c5fd;font-weight:500}
 @media (prefers-reduced-motion:reduce){.fi-tel-weg::before{display:none}}
+
+/* ═══ E-585 NACHTRAG 3 (17.12.2026): DAS TELEFON AM HANDY IST EIN VOLLBILD ═══
+   VORHER: eine Lade von unten mit max. 94 % Höhe — der Rest der Seite
+   schimmerte oben durch, die Tastatur rutschte unter die Kante, und Rand
+   lag doppelt (Bühne + Telefon). NACHHER: Wählen füllt den ganzen Bildschirm
+   (wie die Telefon-App), mit Abstand zu Notch und Home-Leiste. Im Gespräch
+   bleibt die Lade (die Akte darüber bleibt bedienbar). */
+@media (max-width:700px){
+  .ab-flaeche.voll{
+    top:0;bottom:0;left:0;right:0;height:100vh;height:100dvh;max-height:none;
+    border-radius:0;border:0;
+    padding-top:env(safe-area-inset-top,0px);
+    padding-bottom:0;
+  }
+  .ab-flaeche.voll .ab-inhalt{
+    padding:2px 16px calc(18px + env(safe-area-inset-bottom,0px));
+  }
+  .ab-flaeche.konsole .ab-inhalt{padding:2px 16px 14px}
+  .ab-flaeche.voll .ab-griff{padding:8px 12px 4px 16px}
+  .ab-klein{width:36px;height:36px;border-radius:12px}
+}
+/* Nachtrag 3: Am Rechner darf die Ecke höher werden — nach dem Gespräch steht
+   dort die Wählansicht mit Karte, und der grüne Knopf soll ohne Rollen sichtbar sein. */
+@media (min-width:701px){
+  .ab-flaeche.konsole{max-height:min(calc(100vh - 120px),720px)}
+}

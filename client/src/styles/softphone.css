@@ -1380,3 +1380,241 @@
    die Geste ist dann aus. Außerhalb des Gesprächs bleibt alles wie gewohnt.
    ═══════════════════════════════════════════════════════════════════════ */
 html.fi-telefon-aktiv, html.fi-telefon-aktiv body { overscroll-behavior-y: none; }
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   E-585 NACHTRAG 3 (17.12.2026) — EIN TELEFON, DAS EINFACH FUNKTIONIERT
+   Justin: „man muss nach jedem Anruf irgendwelche Events und Ergebnisse
+   festhalten, was ja völlig dumm ist — auch die Ansicht vom Softphone ist am
+   Handy total beschissen."
+   · Kein Pflicht-Schritt nach dem Gespräch: oben eine kleine, freiwillige
+     Karte „Letztes Gespräch" (.fi-tel-nach).
+   · Neu: die Anrufliste „Zuletzt" mit Rückruf in einem Tipp (.fi-tel-liste).
+   · Zu Beginn sagen: EINE Zeile, ein Tipp zeigt den ganzen Satz.
+   · Über mein Handy + Leitungstest: zwei kleine Knöpfe nebeneinander.
+   · Handy: Vollbild, eine Spalte, kein doppelter Rand, Text ≥ 13 px,
+     Klingelfenster unten in der Daumenzone.
+   Diese Regeln stehen absichtlich ZULETZT: Sie gelten vor den älteren Lagen.
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+/* ── Karte „Letztes Gespräch" ──────────────────────────────────────────── */
+.fi-tel-nach {
+  margin: 0 0 12px; padding: 11px 12px 12px; border-radius: 16px;
+  background: linear-gradient(160deg, rgba(147,197,253,.12), rgba(255,255,255,.04));
+  box-shadow: inset 0 0 0 1px rgba(147,197,253,.22);
+  animation: fiTelNachAuf 260ms cubic-bezier(.32,.72,0,1) both;
+}
+@keyframes fiTelNachAuf { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: none; } }
+.fi-tel-nach-kopf { display: flex; align-items: center; gap: 8px; }
+.fi-tel-nach-marke {
+  flex-shrink: 0; font-size: 9.5px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase;
+  color: #93c5fd;
+}
+.fi-tel-nach-wer {
+  flex: 1 1 auto; min-width: 0; display: flex; align-items: baseline; gap: 7px;
+  font-size: 13.5px; color: #eef3fb; overflow: hidden;
+}
+.fi-tel-nach-wer b { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.fi-tel-nach-wer span { flex-shrink: 0; font-size: 12px; color: rgba(191,214,247,.7); font-variant-numeric: tabular-nums; }
+.fi-tel-nach-zu {
+  flex-shrink: 0; width: 30px; height: 30px; margin: -4px -4px -4px 0; border: 0; cursor: pointer;
+  border-radius: 999px; display: grid; place-items: center;
+  background: rgba(255,255,255,.07); color: rgba(214,231,255,.8);
+}
+.fi-tel-nach-zu:hover { background: rgba(255,255,255,.15); color: #fff; }
+.fi-tel-nach-satz { margin: 6px 0 0; font-size: 12px; line-height: 1.45; color: rgba(191,214,247,.72); }
+.fi-tel-nach-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 9px; }
+.fi-tel-nach .fi-tel-nach-chip,
+.fi-tel-nach-chip {
+  min-height: 32px; padding: 6px 12px; border: 0; cursor: pointer; border-radius: 999px;
+  font-size: 12.5px; font-weight: 500; line-height: 1.2; text-align: center;
+  color: #eef3fb; background: rgba(255,255,255,.09);
+  box-shadow: inset 0 0 0 1px rgba(255,255,255,.12);
+  transition: background 140ms, transform 100ms;
+}
+.fi-tel-nach .fi-tel-nach-chip:hover { background: rgba(255,255,255,.17); }
+.fi-tel-nach .fi-tel-nach-chip:active { transform: scale(.96); }
+.fi-tel-nach .fi-tel-nach-chip:disabled { opacity: .4; cursor: default; }
+.fi-tel-nach .fi-tel-nach-chip[data-ton="gut"] { background: rgba(52,211,153,.16); box-shadow: inset 0 0 0 1px rgba(52,211,153,.4); color: #a7f3d0; }
+.fi-tel-nach .fi-tel-nach-chip[data-ton="rot"],
+.fi-tel-nach .fi-tel-nach-chip[data-ton="warn"] { background: rgba(248,113,113,.12); box-shadow: inset 0 0 0 1px rgba(248,113,113,.34); color: #fecaca; }
+.fi-tel-nach .fi-tel-nach-chip[data-ton="leise"] { background: transparent; color: rgba(191,214,247,.8); }
+.fi-tel-nach .fi-tel-nach-chip[data-pflicht="ja"] { box-shadow: inset 0 0 0 1px rgba(252,211,77,.45); }
+.fi-tel-nach-wege { margin-top: 8px; }
+.fi-tel-nach-zurueck {
+  display: inline-flex; align-items: center; gap: 4px; padding: 2px 0; border: 0; background: none; cursor: pointer;
+  font-size: 12px; color: rgba(147,197,253,.9);
+}
+.fi-tel-nach-erledigt { margin: 6px 0 0; display: grid; gap: 2px; font-size: 12px; color: #a7f3d0; }
+.fi-tel-nach-lagesatz { margin: 6px 0 0; font-size: 12px; line-height: 1.45; color: rgba(214,231,255,.78); }
+.fi-tel-nach .fi-tel-datum { margin: 8px 0 0; height: 40px; }
+.fi-tel-nach-notiz { margin-top: 9px; }
+.fi-tel-nach-notiz .fi-tel-notiz { min-height: 56px; }
+.fi-tel-nach-notiz .fi-tel-nach-chip { margin-top: 6px; }
+
+/* ── Zu Beginn sagen: EINE Zeile ───────────────────────────────────────── */
+.fi-tel-pflichtsatz {
+  margin: 12px 0 10px; padding: 0; border-radius: 0; background: none; box-shadow: none;
+  font-style: normal; font-size: 12.5px; line-height: 1.45; color: #dbe8fb;
+}
+.fi-tel-pflichtsatz > summary {
+  display: flex; align-items: baseline; gap: 8px; min-width: 0; padding: 6px 2px;
+  border-top: 1px solid rgba(255,255,255,.09);
+}
+.fi-tel-pflichtsatz > summary::after { content: none; }
+.fi-tel-pflichtsatz .fi-tel-pflichtsatz-marke {
+  display: inline; flex-shrink: 0; margin: 0; font-size: 9.5px; color: #93c5fd;
+}
+.fi-tel-pflichtsatz-satz {
+  flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  color: rgba(219,232,251,.86);
+}
+.fi-tel-pflichtsatz[open] .fi-tel-pflichtsatz-satz { white-space: normal; }
+.fi-tel-pflichtsatz[open] > summary { margin-bottom: 0; }
+
+/* ── Die zwei Nebenwege nebeneinander ──────────────────────────────────── */
+.fi-tel-nebenzeile { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
+.fi-tel-nebenzeile .fi-tel-neben { width: 100%; height: 40px; padding: 0 10px; font-size: 12.5px; }
+.fi-tel-anderer {
+  display: block; margin: 8px auto 0; padding: 4px 8px; border: 0; background: none; cursor: pointer;
+  font-size: 12.5px; color: rgba(147,197,253,.9);
+}
+.fi-tel-leitung {
+  margin: 8px 0 0; padding: 8px 11px; border-radius: 12px; font-size: 12px; line-height: 1.5;
+  color: rgba(255,214,170,.92); background: rgba(191,214,247,.06); box-shadow: inset 0 0 0 1px rgba(191,214,247,.12);
+}
+.fi-tel-leitung[data-gut="1"] { color: rgba(191,214,247,.86); }
+
+/* ── Anrufliste „Zuletzt" ──────────────────────────────────────────────── */
+.fi-tel-liste { margin-top: 16px; padding-top: 12px; box-shadow: inset 0 1px 0 rgba(255,255,255,.08); }
+.fi-tel-liste-titel {
+  margin: 0 0 6px; font-size: 9.5px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase;
+  color: rgba(147,197,253,.85);
+}
+.fi-tel-liste ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
+.fi-tel-liste-zeile { display: flex; align-items: center; gap: 6px; }
+.fi-tel-liste-wahl {
+  flex: 1 1 auto; min-width: 0; display: flex; align-items: center; gap: 10px;
+  padding: 7px 6px; border: 0; border-radius: 12px; background: none; cursor: pointer; text-align: left;
+  color: #eef3fb; transition: background 140ms;
+}
+.fi-tel-liste-wahl:hover { background: rgba(255,255,255,.06); }
+.fi-tel-liste-pfeil {
+  flex-shrink: 0; width: 26px; height: 26px; border-radius: 999px; display: grid; place-items: center;
+  background: rgba(147,197,253,.12); color: #93c5fd;
+}
+.fi-tel-liste-pfeil[data-richtung="eingehend"] { background: rgba(52,211,153,.12); color: #6ee7b7; }
+.fi-tel-liste-zeile[data-verpasst="1"] .fi-tel-liste-pfeil { background: rgba(248,113,113,.14); color: #fca5a5; }
+.fi-tel-liste-text { min-width: 0; display: grid; gap: 1px; }
+.fi-tel-liste-text b {
+  font-size: 13.5px; font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.fi-tel-liste-text small { font-size: 12px; color: rgba(191,214,247,.66); font-variant-numeric: tabular-nums; }
+.fi-tel-liste-zeile[data-verpasst="1"] .fi-tel-liste-text b,
+.fi-tel-liste-zeile[data-verpasst="1"] .fi-tel-liste-text small { color: #fca5a5; }
+.fi-tel-liste-ruf {
+  flex-shrink: 0; width: 40px; height: 40px; border: 0; cursor: pointer; border-radius: 999px;
+  display: grid; place-items: center; color: #fff;
+  background: linear-gradient(178deg, #34d399, #10b981 58%, #059669);
+  box-shadow: 0 8px 18px -10px rgba(5,150,105,.8), inset 0 1px 0 rgba(255,255,255,.3);
+  transition: transform 110ms, filter 140ms;
+}
+.fi-tel-liste-ruf:hover:not(:disabled) { filter: brightness(1.07); }
+.fi-tel-liste-ruf:active:not(:disabled) { transform: scale(.93); }
+.fi-tel-liste-ruf:disabled { opacity: .35; cursor: default; box-shadow: none; }
+.fi-tel-liste-mehr {
+  display: block; margin: 6px auto 0; padding: 4px 10px; border: 0; background: none; cursor: pointer;
+  font-size: 12.5px; color: rgba(147,197,253,.9);
+}
+
+@media (prefers-reduced-motion: reduce) { .fi-tel-nach { animation: none; } }
+
+/* ── HANDY (≤ 700 px) ──────────────────────────────────────────────────── */
+@media (max-width: 700px) {
+  /* Ein Rand, nicht zwei: Die Bühne trägt den Rand (anruf-buehne.css). */
+  .fi-tel { padding-left: 0; padding-right: 0; flex: none; display: block; }
+  .fi-tel-statuszeile { margin-bottom: 8px; }
+  .fi-tel-status-text { font-size: 13px; }
+
+  /* Die Wählansicht ist eine einfache Spalte — die Bühne rollt, wenn die
+     Anrufliste länger ist; Tastatur und grüner Knopf passen ohne Rollen. */
+  .fi-tel-waehlen { display: block; flex: none; }
+  .fi-tel-wahl-fuss { margin-top: 0; padding-top: 0; }
+  .fi-tel-nummernzeile { margin-top: 4px; }
+  .fi-tel-anzeige { font-size: 30px; padding: 2px 44px 8px; }
+  .fi-tel-waehlen .fi-tast { margin: 4px 0 0; padding: 0; gap: 10px 14px; }
+  .fi-tel .fi-tast-taste { height: clamp(52px, 7dvh, 58px); }
+  .fi-tel .fi-tast-ziffer { font-size: 25px; }
+  .fi-tel-pflichtsatz { margin: 10px 0 8px; font-size: 13px; border: 0; padding: 0; }
+  .fi-tel-pflichtsatz .fi-tel-pflichtsatz-marke { font-size: 10px; }
+  .fi-tel-gruen { height: 56px; font-size: 16px; }
+  .fi-tel-nebenzeile .fi-tel-neben { height: 44px; font-size: 13px; }
+  .fi-tel-anderer, .fi-tel-liste-mehr { font-size: 13px; min-height: 36px; }
+  .fi-tel-nach-wer, .fi-tel-nach-satz, .fi-tel-nach-lagesatz { font-size: 13px; }
+  .fi-tel-nach .fi-tel-nach-chip { min-height: 38px; font-size: 13px; padding: 8px 13px; }
+  .fi-tel-liste-text b { font-size: 14.5px; }
+  .fi-tel-liste-text small { font-size: 13px; }
+  .fi-tel-liste-wahl { padding: 9px 4px; }
+  .fi-tel-liste-ruf { width: 44px; height: 44px; }
+  .fi-tel-meldung { font-size: 13px; }
+  .fi-tel-mik-warnung, .fi-tel-mik-hinweis, .fi-tel-mikrofon-titel { font-size: 13px; }
+
+  /* Im Gespräch: großer Name, Uhr, drei Knöpfe, Auflegen unten. */
+  .fi-tel-gross-name { font-size: 22px; }
+  .fi-tel-nummer { font-size: 13px; }
+  .fi-tel-klingelt-hinweis { font-size: 13px; }
+  .fi-tel-rund-wort { font-size: 11.5px; }
+
+  /* Das Klingelfenster: unten in der Daumenzone, groß. */
+  .fi-ein {
+    top: auto; bottom: calc(12px + env(safe-area-inset-bottom, 0px)); left: 10px; right: 10px;
+    width: auto; padding: 18px 18px 16px; border-radius: 24px;
+    animation-name: fiEinHoch;
+  }
+  @keyframes fiEinHoch { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
+  .fi-ein-marke { font-size: 10.5px; }
+  .fi-ein-nummer { font-size: 13px; }
+  .fi-ein-name { font-size: 23px; }
+  .fi-ein-grund { font-size: 14px; }
+  .fi-ein-paket, .fi-ein-vertretung { font-size: 13px; }
+  .fi-ein-tun { gap: 10px; margin-top: 16px; }
+  .fi-ein-an, .fi-ein-ab { min-height: 60px; border-radius: 18px; font-size: 16.5px; }
+}
+/* Weitergeben ist rot — eindeutig neben dem grünen Annehmen. */
+.fi-ein-ab {
+  background: linear-gradient(180deg, rgba(248,113,113,.95), rgba(220,38,38,.95));
+  color: #fff !important;
+  box-shadow: 0 8px 18px -10px rgba(220,38,38,.7), inset 0 1px 0 rgba(255,255,255,.25);
+}
+
+/* ── Mikrofon erlauben: EINE ruhige Zeile auf allen Breiten (Nachtrag 3) ──
+   Vorher am Rechner ein großer Kasten mit Erklärsatz — bei jedem Öffnen.
+   Der Satz steht nur noch da, wenn das Mikrofon wirklich gesperrt ist. */
+.fi-tel-mikrofon {
+  margin: 0 0 6px; padding: 6px 2px; gap: 9px; border-radius: 0;
+  background: none; box-shadow: none;
+}
+.fi-tel-mikrofon-marke { width: 26px; height: 26px; border-radius: 999px; background: rgba(147,197,253,.16); }
+.fi-tel-mikrofon-titel { font-size: 13px; font-weight: 400; color: #bfdbfe; }
+.fi-tel-mikrofon[data-stand="verweigert"] .fi-tel-mikrofon-titel { color: #fcd34d; }
+.fi-tel-mikrofon-text { display: none; }
+.fi-tel-mikrofon[data-stand="verweigert"] .fi-tel-mikrofon-text {
+  display: block; font-size: 12.5px; line-height: 1.4; margin-top: 2px;
+}
+@media (max-width: 700px) {
+  .fi-tel-mikrofon[data-stand="verweigert"] .fi-tel-mikrofon-text { font-size: 13px; }
+}
+
+/* ── DAS KLINGELFENSTER LIEGT ÜBER ALLEM (Nachtrag 3, gemessen 17.12.) ──────
+   VORHER: z-index 300 — unter dem Telefon (400) und unter dessen Schleier
+   (398). Wer das Telefon offen hatte (am Handy Vollbild, am Rechner die große
+   Wählansicht), SAH den Anruf nur verschwommen und konnte „Annehmen" nicht
+   tippen: Der Browsertest blieb genau dort hängen. NACHHER über Telefon (400),
+   Vollbild-Ansichten (440) und Schleier. */
+.fi-ein { z-index: 470; }
+@media (max-width: 700px) {
+  /* Kleine Großbuchstaben-Marken werden am Handy zu lesbaren 13-px-Wörtern. */
+  .fi-tel-liste-titel, .fi-tel-nach-marke,
+  .fi-tel-pflichtsatz .fi-tel-pflichtsatz-marke {
+    font-size: 13px; letter-spacing: .01em; text-transform: none; font-weight: 600;
+  }
+}

@@ -341,8 +341,10 @@ async function main(): Promise<void> {
       ok("Das Panel hat ein Notizfeld", /fi-tel-notiz/.test(sofoQuelle));
       ok("… und es ist bei „Sonstiges“ Pflicht",
         /notizPflicht: true/.test(sofoQuelle));
+      // E-585 Nachtrag 3 (17.12.2026): Der Pflicht-Schritt ist weg — die freiwillige
+      // Notiz steht jetzt als Chip „Notiz" in der Karte „Letztes Gespräch".
       ok("… und freiwillig bei allen anderen",
-        /Notiz hinzufügen/.test(sofoQuelle));
+        /Notiz hinzufügen|setNotizFuer\("frei"\)/.test(sofoQuelle));
       ok("Die Notiz wird mitgesendet", /notiz: notiz\.trim\(\) \|\| null/.test(sofoQuelle));
 
       // ═══════════════════════════════════════════════════════════════════

@@ -53,12 +53,46 @@ interface OffenerAnruf {
   id: number; nummer: string; name: string; beginn: string; dauer_sek: number | null; person_id: number | null;
 }
 
+/** E-585 Nachtrag 3: eine Zeile der Anrufliste („Zuletzt") — kommt fertig vom Server (/telefon/stand). */
+interface AnrufZeile {
+  id: number; richtung: string; nummer: string; name: string | null; personId: number | null;
+  beginn: string; dauer: number | null; status: string; nachricht: boolean;
+}
+
+/** Berliner Kalendertag (JJJJ-MM-TT) und Uhrzeit eines Zeitpunkts — über formatToParts, nie über die Gerätezeit. */
+function berlinTeile(d: Date): { tag: string; uhr: string } {
+  const t = new Intl.DateTimeFormat("de-DE", {
+    timeZone: "Europe/Berlin", year: "numeric", month: "2-digit", day: "2-digit",
+    hour: "2-digit", minute: "2-digit", hourCycle: "h23",
+  }).formatToParts(d);
+  const w = (k: string) => t.find((p) => p.type === k)?.value ?? "";
+  return { tag: `${w("year")}-${w("month")}-${w("day")}`, uhr: `${w("hour")}:${w("minute")}` };
+}
+
+/** „heute 14:32", „gestern 09:10" oder „12.12. 16:05" — Berliner Zeit. */
+export function anrufZeitKurz(iso: string, jetzt: Date = new Date()): string {
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return "";
+  const a = berlinTeile(d);
+  if (a.tag === berlinTeile(jetzt).tag) return `heute ${a.uhr}`;
+  if (a.tag === berlinTeile(new Date(jetzt.getTime() - 86_400_000)).tag) return `gestern ${a.uhr}`;
+  const [, m, t] = a.tag.split("-");
+  return `${t}.${m}. ${a.uhr}`;
+}
+
+/** Verpasst = eingehend und niemand hat gesprochen. */
+export function anrufVerpasst(z: Pick<AnrufZeile, "richtung" | "status" | "dauer">): boolean {
+  return z.richtung === "eingehend" && (z.status === "verpasst" || (!z.dauer && z.status !== "laeuft"));
+}
+
 interface Stand {
   bereit: boolean;
   abgeschaltet: boolean;
   hinweis: string;
   maxMinuten: number;
   offene: OffenerAnruf[];
+  /** E-585 Nachtrag 3: die Anrufliste (14 Tage, höchstens 20) — eingehend, ausgehend, verpasst. */
+  zuletzt?: AnrufZeile[];
   testkonto: boolean;
   /**
    * Wer ist angemeldet? Gebraucht fuer die gespeicherte Mikrofon-Wahl.
@@ -394,6 +428,33 @@ export function Softphone() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [gespraechAktiv]);
   const [callId, setCallId] = useState<number | null>(null);
+  // ══════════════════════════════════════════════════════════════════════════
+  // KEIN PFLICHT-ERGEBNIS MEHR (E-585 Nachtrag 3, 17.12.2026)
+  //
+  // Justin: „Man muss nach jedem Anruf irgendwelche Events und Ergebnisse
+  // festhalten, was ja völlig dumm ist."
+  // VORHER: Nach dem Auflegen stand der Schritt „Wie lief es?" — wählen ging
+  // erst wieder nach einem Ergebnis, und ein Zähler „X ohne Ergebnis" drängelte.
+  // NACHHER: Nach dem Auflegen ist das Telefon SOFORT wieder bereit. Oben steht
+  // eine kleine, freiwillige Karte „Letztes Gespräch" (Name, Dauer, Ergebnis
+  // per Tipp, wer will). Aufnahme, Abschrift und Zusammenfassung schreibt der
+  // Server ohnehin selbst in die Akte (anrufNachbereiten am Aufnahme-Rückruf).
+  // `nach` ist ein SCHNAPPSCHUSS des beendeten Gesprächs — wer schon die nächste
+  // Nummer tippt, ändert damit nicht, wozu das freiwillige Ergebnis gehört.
+  // ══════════════════════════════════════════════════════════════════════════
+  const [nach, setNach] = useState<{
+    callId: number | null; name: string; nummer: string; dauer: number;
+    kunde: { personId: number; name: string; rateId?: number | null } | null;
+    verbunden: boolean; mitAufnahme: boolean;
+  } | null>(null);
+  /** Hat in diesem Gespräch wirklich jemand abgehoben? (accept / angenommen / Brücke verbunden) */
+  const warVerbunden = useRef(false);
+  /** Anrufliste: die ersten fünf, auf Tipp alle. */
+  const [listeAlle, setListeAlle] = useState(false);
+  // Am Rechner bleibt das Telefon nach dem Gespräch in der Ecke (Konsole) —
+  // kein Sprung in die Mitte mit Schleier über der Akte, in der man gerade
+  // arbeitet. Erst Schließen und neu Öffnen bringt die große Wählansicht.
+  const [eckig, setEckig] = useState(false);
   const [sekunden, setSekunden] = useState(0);
   const [stumm, setStumm] = useState(false);
   const [meldung, setMeldung] = useState<string | null>(null);
@@ -468,6 +529,8 @@ export function Softphone() {
     fuerMich: boolean | null;
     /** E-408: Aras übergibt ein laufendes Gespräch (customParameters von=aras) — nach dem Annehmen öffnet sich die Akte. */
     aras?: boolean;
+    /** E-585: die Anruf-Zeile der Hotline (customParameter `anruf`) — gehört nach dem Annehmen zu diesem Gespräch. */
+    anruf?: number | null;
   } | null>(null);
   // ── E-408 (Scheibe 2): HERZSCHLAG FÜR ARAS ─────────────────────────────
   // Aras verbindet einen Kunden nur in ein Softphone, das gerade erreichbar ist
@@ -633,7 +696,6 @@ export function Softphone() {
     () => typeof window !== "undefined" && window.innerWidth <= 700,
   );
   const [gnotizOffen, setGnotizOffen] = useState(false);
-  const [offeneAuf, setOffeneAuf] = useState(false);
   const [mikroAuf, setMikroAuf] = useState(false);
   useEffect(() => {
     const messen = () => setSchmal(window.innerWidth <= 700);
@@ -642,7 +704,11 @@ export function Softphone() {
   }, []);
   // Muss der Mikrofon-Kasten offen stehen? Nur, wenn er etwas zu MELDEN hat.
   // Abgeleitet, nicht gespeichert — derselbe Grund wie bei `stummVerdacht`.
-  const mikMuss = stummVerdacht || probePflicht || !!geraetFehler || !!probeFehler
+  // E-585 Nachtrag 3: Die Sprechprobe öffnet den Kasten nicht mehr von selbst
+  // und sperrt nicht mehr — sie bleibt im Zahnrad als Angebot. Sperren darf
+  // nur, was wirklich nicht geht: echte Stille (`stummVerdacht`) oder ein
+  // verweigertes Mikrofon.
+  const mikMuss = stummVerdacht || !!geraetFehler || !!probeFehler
     || probe === "laeuft" || probe === "spielt";
   // ── EINMAL ERZWUNGEN, BLEIBT ER OFFEN (24.08.2026, Plan §4/§11) ─────────
   // VORHER galt die schmale Pegelzeile nur am Handy; am Rechner stand der
@@ -676,14 +742,44 @@ export function Softphone() {
   // (stumm_verdacht-Meldung) — das verbietet die Eiserne Regel.
   const imRuf = zustand === "waehlt" || zustand === "klingelt" || zustand === "gespraech";
 
-  // ── AUS DER PILLE ZURÜCK ZUM ERGEBNIS ────────────────────────────────────
-  // Endet das Gespräch minimiert (Auflegen auf der Pille oder der Kunde legt
-  // auf), öffnet sich das Gerät von selbst wieder: Der Ergebnis-Schritt darf
-  // nicht in einer Pille verschwinden — ein Ergebnis, das man nicht sieht,
-  // wird nicht dokumentiert. Ist das Gerät schon offen, ist das ein Leerlauf.
+  // ── NACH DEM AUFLEGEN: SOFORT WIEDER BEREIT (E-585 Nachtrag 3) ───────────
+  // VORHER öffnete sich hier das Gerät von selbst für den Pflicht-Schritt
+  // „Wie lief es?". NACHHER ist „ergebnis" nur noch ein Durchgang: Die Handler
+  // (disconnect, cancel, Fehler, Auflegen, Brücke) setzen ihn wie immer, und
+  // dieser Effekt macht daraus im selben Takt „bereit" — mit einem Schnappschuss
+  // des Gesprächs für die freiwillige Karte. Endet das Gespräch minimiert,
+  // bleibt das Telefon zu; die Karte steht beim nächsten Öffnen da.
+  // Eine Notiz, die WÄHREND des Gesprächs geschrieben wurde, geht nicht
+  // verloren: Bei bekanntem Kunden wird sie sofort als Notiz in die Akte
+  // geschrieben (dieselbe Route wie „Notiz" in der Kundenkarte).
   useEffect(() => {
-    if (zustand === "ergebnis") setOffen(true);
+    if (zustand !== "ergebnis") return;
+    const k = kunde ? { ...kunde } : null;
+    setNach({
+      callId, name: (kunde?.name || nummer || "Unbekannt"), nummer, dauer: sekunden, kunde: k,
+      verbunden: warVerbunden.current, mitAufnahme: warVerbunden.current && !ohneAufnahme,
+    });
+    setUrteil(null); setDatumFeld(null); setDatum(""); setNotizFuer(null); setNotizFehler(null);
+    setTastenOffen(false); setGnotizOffen(false);
+    const text = notiz.trim();
+    if (text && k?.personId) {
+      void fetch(`/api/fiaon/agent/crm/kunden/${k.personId}/aktivitaet`, {
+        method: "POST", credentials: "include", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ art: "notiz", notiz: text }),
+      }).then((r) => r.json()).then((j) => {
+        if (j?.ok) { setNotiz((n) => (n.trim() === text ? "" : n)); setMeldung("Deine Notiz steht in der Akte."); }
+        else setNotizFuer("frei");
+      }).catch(() => setNotizFuer("frei"));
+    } else if (text) {
+      setNotizFuer("frei");
+    }
+    setZustand("bereit");
+    // Nur der Übergang zählt; die gelesenen Werte sind der Stand GENAU in diesem Takt.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [zustand]);
+  // Konsole am Rechner nach dem Gespräch — bis das Telefon geschlossen wird.
+  useEffect(() => { if (imRuf) setEckig(true); }, [imRuf]);
+  useEffect(() => { if (!offen && !imRuf) setEckig(false); }, [offen, imRuf]);
 
   // ── DIE LAGE NACH DEM GESPRÄCH HOLEN ─────────────────────────────────────
   // Sobald aufgelegt ist, fragen wir den Server, wie der Kunde JETZT dasteht —
@@ -704,10 +800,12 @@ export function Softphone() {
   }, [zustand, kunde?.personId]);
 
   useEffect(() => {
-    if (zustand !== "ergebnis" || !kunde?.personId) { setLage(null); return; }
+    // E-585 Nachtrag 3: Die Lage gehört zur freiwilligen Karte „Letztes Gespräch"
+    // (Schnappschuss `nach`), nicht mehr zum Pflicht-Schritt.
+    const lagePerson = nach?.kunde?.personId ?? null;
+    if (!lagePerson) { setLage(null); return; }
     let an = true;
-    setUrteil(null);
-    fetch(`/api/fiaon/agent/crm/kunden/${kunde.personId}`, { credentials: "include" })
+    fetch(`/api/fiaon/agent/crm/kunden/${lagePerson}`, { credentials: "include" })
       .then((r) => r.json())
       .then((j) => {
         if (!an || !j?.ok || !j.kunde) return;
@@ -735,7 +833,29 @@ export function Softphone() {
       })
       .catch(() => { /* ohne Lage fragt die Nachbereitung eben alles */ });
     return () => { an = false; };
-  }, [zustand, kunde?.personId]);
+  }, [nach?.kunde?.personId, nach?.callId]);
+
+  // ── E-585 Nachtrag 3: IST DAS MIKROFON SCHON FREIGEGEBEN? ───────────────
+  // VORHER stand nach jedem Neuladen „Mikrofon erlauben — einmal antippen",
+  // auch wenn der Browser es längst erlaubt hatte. Wo der Browser es verrät
+  // (Chrome, Edge, Firefox), gilt der echte Stand sofort. Safari verrät es
+  // nicht — dort bleibt die eine Zeile, bis man tippt oder anruft.
+  useEffect(() => {
+    let weg = false;
+    const frage = (navigator as any).permissions?.query?.({ name: "microphone" });
+    if (!frage || typeof frage.then !== "function") return;
+    frage.then((st: any) => {
+      if (weg || !st) return;
+      const setzen = () => {
+        if (weg) return;
+        if (st.state === "granted") setMikrofon((m) => (m === "offen" ? "erlaubt" : m));
+        else if (st.state === "denied") setMikrofon("verweigert");
+      };
+      setzen();
+      try { st.onchange = setzen; } catch { /* egal */ }
+    }).catch(() => { /* nicht unterstützt */ });
+    return () => { weg = true; };
+  }, []);
 
   const laden = useCallback(async () => {
     const r = await fetch("/api/fiaon/telefon/stand", { credentials: "include" }).catch(() => null);
@@ -1114,7 +1234,6 @@ export function Softphone() {
 
   if (!stand) return null;
 
-  const offeneAnzahl = stand.offene?.length ?? 0;
 
   const richtlinieAnnehmen = async () => {
     setRiFehler(null);
@@ -1530,7 +1649,8 @@ export function Softphone() {
         const cp = ruf?.customParameters as Map<string, string> | undefined;
         const vonAras = cp?.get?.("von") === "aras";
         const arasGrund = String(cp?.get?.("grund") ?? "");
-        setEingehend({ ruf, von, kunde: null, grund: vonAras ? `Übergabe von Aras${arasGrund && arasGrund !== "wunsch" ? ` (${ARAS_GRUND[arasGrund] ?? arasGrund})` : " — der Kunde möchte mit dir sprechen"}` : null, fuerMich: vonAras ? true : null, aras: vonAras });
+        const anrufKennung = Number(cp?.get?.("anruf") || 0) || null;
+        setEingehend({ ruf, von, anruf: anrufKennung, kunde: null, grund: vonAras ? `Übergabe von Aras${arasGrund && arasGrund !== "wunsch" ? ` (${ARAS_GRUND[arasGrund] ?? arasGrund})` : " — der Kunde möchte mit dir sprechen"}` : null, fuerMich: vonAras ? true : null, aras: vonAras });
         if (vonAras) {
           void fetch(`/api/fiaon/agent/aras/uebergabe/${encodeURIComponent(String(cp?.get?.("anruf") ?? ""))}`, { credentials: "include" })
             .then((r) => r.json())
@@ -1594,8 +1714,23 @@ export function Softphone() {
       return d;
   };
 
-  const waehlen = async () => {
+  const nummerJetzt = nummer;
+  const kundeJetzt = kunde;
+  const callIdJetzt = callId;
+  /**
+   * Wählen. `ziel` (E-585 Nachtrag 3): Rückruf aus der Anrufliste — Nummer und
+   * Kunde kommen dann aus der Zeile, nicht aus dem (noch nicht neu gezeichneten)
+   * Zustand.
+   */
+  const waehlen = async (ziel?: { nummer: string; personId: number | null; name?: string | null }) => {
+    const nummer = ziel ? ziel.nummer : nummerJetzt;
+    const kunde = ziel
+      ? (ziel.personId ? { personId: ziel.personId, name: String(ziel.name || ziel.nummer) } : null)
+      : kundeJetzt;
+    if (ziel) { setNummer(ziel.nummer); setKunde(kunde); }
     setMeldung(null);
+    setNach(null);
+    warVerbunden.current = false;
     setZustand("waehlt");
     waehlStart.current = performance.now();
     // `personId` ist nur noch ein VORSCHLAG aus der offenen Karte. Der Server
@@ -1631,7 +1766,7 @@ export function Softphone() {
       setKunde({ personId: Number(j.anruftPerson.id), name: String(j.anruftPerson.name) });
     } else if (j.zuordnungPflicht) {
       setKunde(null);
-      setMeldung("Unbekannte Nummer — bitte im Ergebnis-Schritt zuordnen, zu wem dieser Anruf gehört.");
+      setMeldung("Unbekannte Nummer — keinem Kunden zugeordnet.");
     }
 
     // ── Das Browser-SDK ──────────────────────────────────────────────────
@@ -1809,7 +1944,7 @@ export function Softphone() {
         // „accept" würde die Uhr wieder anhalten.
         setZustand((z) => (z === "gespraech" ? z : "klingelt"));
       });
-      c.on("accept", () => { setSekunden(0); setZustand("gespraech"); });
+      c.on("accept", () => { setSekunden(0); warVerbunden.current = true; setZustand("gespraech"); });
       c.on("disconnect", () => { setZustand("ergebnis"); void laden(); });
       c.on("cancel", () => { setZustand("ergebnis"); void laden(); });
       c.on("reject", () => { setMeldung("Der Ruf wurde abgelehnt."); setZustand("ergebnis"); });
@@ -1955,6 +2090,8 @@ export function Softphone() {
   };
   const ueberHandy = async () => {
     setMeldung(null);
+    setNach(null);
+    warVerbunden.current = false;
     setZustand("waehlt");
     const r = await fetch("/api/fiaon/telefon/ausweis", {
       method: "POST", credentials: "include", headers: { "Content-Type": "application/json" },
@@ -1978,7 +2115,7 @@ export function Softphone() {
       setKunde({ personId: Number(j.anruftPerson.id), name: String(j.anruftPerson.name) });
     } else if (j.zuordnungPflicht) {
       setKunde(null);
-      setMeldung("Unbekannte Nummer — bitte im Ergebnis-Schritt zuordnen, zu wem dieser Anruf gehört.");
+      setMeldung("Unbekannte Nummer — keinem Kunden zugeordnet.");
     }
     setBruecke({ phase: "klingelt", handyEnde: String(j.handyEnde || "") });
     const id = Number(j.callId);
@@ -1990,7 +2127,7 @@ export function Softphone() {
       if (l.status === "laeuft") {
         setBruecke((b) => (b ? { ...b, phase: "verbunden" } : b));
         // Mailbox-Erkennung meldet, wer abgenommen hat — erst dann läuft die Uhr.
-        if (l.angenommen && !imGespraech) { imGespraech = true; setSekunden(0); setZustand("gespraech"); }
+        if (l.angenommen && !imGespraech) { imGespraech = true; warVerbunden.current = true; setSekunden(0); setZustand("gespraech"); }
         else if (!imGespraech) setZustand("klingelt");
         return;
       }
@@ -2087,10 +2224,17 @@ export function Softphone() {
   // ═══════════════════════════════════════════════════════════════════════
   // Welche Ergebnisse? Vertrieb — oder, wenn eine Rate mitkam, die des
   // Forderungsmanagements. Zwei Listen, EINE Quelle je Liste (shared/).
+  // E-585 Nachtrag 3: Das freiwillige Ergebnis gehört zum BEENDETEN Gespräch
+  // (Schnappschuss `nach`), nicht zu dem, was gerade im Wählfeld steht.
+  const kundeNach = nach ? nach.kunde : kunde;
   const ergebnisListe: { art: string; label: string; braucht: "zusage" | "termin" | null; notizPflicht: boolean }[] =
-    kunde?.rateId ? RATEN_ERGEBNISSE_PANEL : (ERGEBNISSE as any);
+    kundeNach?.rateId ? RATEN_ERGEBNISSE_PANEL : (ERGEBNISSE as any);
 
   const dokumentieren = async (art: string) => {
+    const kunde = kundeNach;
+    const callId = nach ? nach.callId : callIdJetzt;
+    const nummer = nach ? nach.nummer : nummerJetzt;
+    const vorherImFeld = nummerJetzt;
     personIdFuerAkte.current = kunde?.personId ?? null;
     // Die Kennung des Anrufs — gesetzt beim Wählen, sonst aus den offenen
     // Gesprächen dieses Menschen nachgeschlagen (eingehender Anruf).
@@ -2158,7 +2302,14 @@ export function Softphone() {
     terminVorschlagZeigen(j.terminVorschlag, kunde?.name ?? null);
     setNotiz(""); setNotizFuer(null); setNotizFehler(null);
 
-    setCallId(null);
+    if (!nach || callIdJetzt === nach.callId) setCallId(null);
+    // E-585 Nachtrag 3: Die Karte ist erledigt — sie geht zu, die Meldung bleibt stehen.
+    setNach(null);
+    setUrteil(null);
+    // Wer inzwischen schon eine andere Nummer eingetippt hat, dem wird nichts
+    // überschrieben: Der „Nächste aus der Liste" kommt nur in ein Feld, das noch
+    // die Nummer des eben beendeten Gesprächs trägt (oder leer ist).
+    const feldFrei = !vorherImFeld.trim() || vorherImFeld === nummer;
     void laden();
     // ── DIE LISTE DAHINTER ERFÄHRT ES (22.08.2026, V-3) ───────────────────
     // Vorher sah der Agent hinter dem Panel die UNVERÄNDERTE Karte: keine
@@ -2211,7 +2362,9 @@ export function Softphone() {
       window.dispatchEvent(new CustomEvent("fiaon-akte-oeffnen", { detail: { personId: zurAkte } }));
     }
 
-    if (nj?.ok && nj.kunde) {
+    if (!feldFrei) {
+      setZustand("bereit");
+    } else if (nj?.ok && nj.kunde) {
       // Die Nummer steht, der Name steht — es fehlt nur noch der Griff zum
       // grünen Knopf. Die Marke „Nächster aus deiner Liste" sagt, woher er
       // kommt: Ein Kunde, der ungefragt im Wählfeld auftaucht, verunsichert.
@@ -2235,25 +2388,203 @@ export function Softphone() {
   const cockpitDaten = gespraechsDaten && kunde
     && gespraechsDaten.personId === kunde.personId ? gespraechsDaten.kunde : null;
 
-  // ── DIE OFFENEN ANRUFE, EINMAL GEBAUT ───────────────────────────────────
-  // Sie werden an zwei Stellen gezeigt (Liste am Rechner, Vollbild-Ansicht
-  // am Handy) — zwei Abschriften derselben Zeile liefen auseinander. Der
-  // Klick tut exakt das von vorher: Kennung setzen, Nummer setzen, in den
-  // Ergebnis-Schritt. `setOffeneAuf(false)` schließt nur die Handy-Ansicht.
-  const offeneZeilen = (stand.offene ?? []).slice(0, 4).map((a) => (
-    <button key={a.id} type="button"
-            onClick={() => {
-              setCallId(a.id); setNummer(a.nummer); setZustand("ergebnis");
-              setOffeneAuf(false);
-            }}
-            className="fi-tel-offen-zeile">
-      <b>{a.name}</b>
-      <span>{new Date(a.beginn).toLocaleString("de-DE", {
-        day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit",
-        timeZone: "Europe/Berlin",
-      })}</span>
-    </button>
-  ));
+  // ══════════════════════════════════════════════════════════════════════════
+  // DIE KARTE „LETZTES GESPRÄCH" (E-585 Nachtrag 3) — freiwillig, nie sperrend
+  //
+  // Sie steht oben in der Wählansicht, solange niemand das nächste Gespräch
+  // beginnt oder sie wegklickt. Ein Tipp auf ein Ergebnis hält es fest — dieselbe
+  // geprüfte Wege-Liste wie früher (shared/fiaon-anruf-nachbereitung.ts), nur
+  // eben angeboten statt verlangt. Nichts darin hält das Wählen auf.
+  // ══════════════════════════════════════════════════════════════════════════
+  const karteSchliessen = () => {
+    setNach(null); setUrteil(null); setDatumFeld(null); setNotizFuer(null); setNotizFehler(null);
+  };
+  const notizAllein = async () => {
+    const pid = nach?.kunde?.personId;
+    const text = notiz.trim();
+    if (!pid || !text) return;
+    const r = await fetch(`/api/fiaon/agent/crm/kunden/${pid}/aktivitaet`, {
+      method: "POST", credentials: "include", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ art: "notiz", notiz: text }),
+    }).catch(() => null);
+    const j = await r?.json().catch(() => null);
+    if (j?.ok) { setNotiz(""); setNotizFuer(null); setNotizFehler(null); setMeldung("Notiz steht in der Akte."); }
+    else setNotizFehler(j?.error || "Die Notiz ist nicht gespeichert — prüf dein Netz und tipp noch einmal.");
+  };
+  const wegKlick = (e: any) => {
+    if (e.braucht && datumFeld !== e.braucht) { setDatumFeld(e.braucht); return; }
+    if (e.notizPflicht && notiz.trim().length < NOTIZ_MINDESTLAENGE) {
+      setNotizFuer(e.art);
+      setNotizFehler(notiz.trim().length > 0
+        ? `Noch etwas ausführlicher, bitte (mindestens ${NOTIZ_MINDESTLAENGE} Zeichen).`
+        : null);
+      return;
+    }
+    // „Mandat gewonnen" mit stehendem Termin verbucht das Mandat gleich mit
+    // (unverändert aus dem früheren Ergebnis-Schritt).
+    if (e.mandat && kundeNach?.personId) {
+      void fetch(`/api/fiaon/agent/vertrieb/mandat/${kundeNach.personId}`, {
+        method: "POST", credentials: "include",
+        headers: { "Content-Type": "application/json" }, body: "{}",
+      }).catch(() => null);
+    }
+    void dokumentieren(e.art);
+  };
+  const karteNach = nach && zustand === "bereit" ? (
+    <section className="fi-tel-nach" data-ansicht="nach" aria-label="Letztes Gespräch">
+      <div className="fi-tel-nach-kopf">
+        <span className="fi-tel-nach-marke">Letztes Gespräch</span>
+        <span className="fi-tel-nach-wer">
+          <b>{nach.name}</b>
+          <span>{nach.verbunden ? dauerText(nach.dauer) : "nicht verbunden"}</span>
+        </span>
+        <button type="button" className="fi-tel-nach-zu" onClick={karteSchliessen}
+                aria-label="Karte schließen" title="Schließen — es ist nichts mehr zu tun">
+          <svg width="13" height="13" viewBox="0 0 20 20" fill="none" stroke="currentColor"
+               strokeWidth={1.9} strokeLinecap="round"><path d="m5 5 10 10M15 5 5 15" /></svg>
+        </button>
+      </div>
+      {nach.mitAufnahme && (
+        <p className="fi-tel-nach-satz">
+          {nach.kunde ? "Aufnahme und Zusammenfassung landen automatisch in der Akte."
+            : "Aufgenommen — die Zusammenfassung entsteht automatisch."}
+        </p>
+      )}
+      {urteil === null ? (
+        <div className="fi-tel-nach-chips" role="group" aria-label="Ergebnis festhalten (freiwillig)">
+          <button type="button" className="fi-tel-nach-chip" data-ton="gut" onClick={() => setUrteil("gut")}>Gut gelaufen</button>
+          <button type="button" className="fi-tel-nach-chip" onClick={() => setUrteil("nicht_erreicht")}>Nicht erreicht</button>
+          <button type="button" className="fi-tel-nach-chip" data-ton="rot" onClick={() => setUrteil("schlecht")}>Kein Interesse</button>
+          {!notizFuer && (
+            <button type="button" className="fi-tel-nach-chip" data-ton="leise" onClick={() => setNotizFuer("frei")}>Notiz</button>
+          )}
+        </div>
+      ) : (
+        <div className="fi-tel-nach-wege">
+          <button type="button" className="fi-tel-nach-zurueck"
+                  onClick={() => { setUrteil(null); setDatumFeld(null); if (notizFuer !== "frei") setNotizFuer(null); }}>
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="m15 18-6-6 6-6" /></svg>
+            andere Antwort
+          </button>
+          {urteil === "gut" && lage && (lage.hatTermin || lage.hatZusage) && (
+            <p className="fi-tel-nach-erledigt">
+              {lage.hatTermin && <span>✓ Termin steht: <b>{lage.terminText}</b></span>}
+              {lage.hatZusage && <span>✓ Zahlung zugesagt für <b>{lage.zusageText}</b></span>}
+            </p>
+          )}
+          {!kundeNach?.rateId && (
+            <p className="fi-tel-nach-lagesatz">
+              {nachLageSatz({
+                lage: (lage?.art ?? "alles_gut"), hatMandat: !!lage?.hatMandat, hatTermin: !!lage?.hatTermin,
+                hatZusage: !!lage?.hatZusage, ohneKunde: !kundeNach?.personId, mitRate: !!kundeNach?.rateId,
+              } as NachEingang, lage?.vorname ?? "")}
+            </p>
+          )}
+          {datumFeld && (
+            <input type="date" value={datum} onChange={(e) => setDatum(e.target.value)}
+                   aria-label="Datum" className="fi-tel-datum" />
+          )}
+          <div className="fi-tel-nach-chips" role="group" aria-label="Was genau?">
+            {(kundeNach?.rateId
+              ? ergebnisListe.map((e) => ({ art: e.art, label: e.label, hinweis: undefined as string | undefined,
+                  braucht: e.braucht ?? null, notizPflicht: !!e.notizPflicht, mandat: false, zurAkte: false, ton: "still" as const }))
+              : nachbereitungsWege({
+                  lage: (lage?.art ?? "alles_gut"), hatMandat: !!lage?.hatMandat, hatTermin: !!lage?.hatTermin,
+                  hatZusage: !!lage?.hatZusage, ohneKunde: !kundeNach?.personId, mitRate: !!kundeNach?.rateId,
+                }, urteil ?? "gut")
+            ).map((e: any) => (
+              <button key={e.art + e.label} type="button" title={e.hinweis || undefined}
+                      onClick={() => wegKlick(e)}
+                      className="fi-tel-nach-chip fi-tel-ergebnis" data-ton={e.ton ?? "still"}
+                      data-pflicht={e.notizPflicht ? "ja" : undefined}>
+                {e.label}
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
+      {notizFuer && (
+        <div className="fi-tel-nach-notiz">
+          <textarea value={notiz} onChange={(e) => { setNotiz(e.target.value); setNotizFehler(null); }}
+                    rows={2} autoFocus={notizFuer !== "frei" || !notiz}
+                    placeholder="Was wurde besprochen oder vereinbart?"
+                    aria-label="Notiz zum Gespräch" className="fi-tel-notiz" />
+          <p className="fi-tel-notiz-fuss" data-fehler={notizFehler ? "ja" : undefined}>
+            {notizFehler
+              ?? (ergebnisListe.find((e) => e.art === notizFuer)?.notizPflicht
+                ? `Für dieses Ergebnis nötig — noch ${Math.max(0, NOTIZ_MINDESTLAENGE - notiz.trim().length)} Zeichen`
+                : nach.kunde?.personId ? "Geht mit dem Ergebnis in die Akte — oder allein:" : "Geht mit dem Ergebnis in die Akte.")}
+          </p>
+          {notizFuer === "frei" && nach.kunde?.personId && urteil === null && (
+            <button type="button" className="fi-tel-nach-chip" data-ton="gut"
+                    disabled={!notiz.trim()} onClick={() => void notizAllein()}>
+              Notiz speichern
+            </button>
+          )}
+        </div>
+      )}
+      {kundeNach?.rateId && (
+        <p className="fi-tel-notiz-fuss">Forderungsmanagement — das Ergebnis gilt für die Rate, nicht für den Vertrieb.</p>
+      )}
+    </section>
+  ) : null;
+
+  // ══════════════════════════════════════════════════════════════════════════
+  // DIE ANRUFLISTE „ZULETZT" (E-585 Nachtrag 3)
+  //
+  // Eingehend, ausgehend, verpasst — mit Rückruf in einem Tipp. Ein Tipp auf die
+  // Zeile setzt Nummer und Kunden ins Wählfeld (wie die Kundenkarte), der grüne
+  // Hörer daneben ruft sofort zurück. Verpasste stehen rot.
+  // ══════════════════════════════════════════════════════════════════════════
+  const zuletzt = (stand.zuletzt ?? []).filter((z) => z.nummer);
+  const rufSperre = mikrofon === "verweigert" || stummVerdacht;
+  const listeAnrufe = zustand === "bereit" && zuletzt.length > 0 ? (
+    <section className="fi-tel-liste" aria-label="Zuletzt">
+      <p className="fi-tel-liste-titel">Zuletzt</p>
+      <ul>
+        {zuletzt.slice(0, listeAlle ? 20 : 5).map((z) => {
+          const verpasst = anrufVerpasst(z);
+          const wer = z.name || z.nummer;
+          return (
+            <li key={z.id} className="fi-tel-liste-zeile" data-verpasst={verpasst ? "1" : "0"}>
+              <button type="button" className="fi-tel-liste-wahl"
+                      onClick={() => {
+                        setNummer(z.nummer);
+                        setKunde(z.personId ? { personId: z.personId, name: wer } : null);
+                        setAusListe(false);
+                      }}
+                      aria-label={`${wer} ins Wählfeld`}>
+                <span className="fi-tel-liste-pfeil" aria-hidden="true" data-richtung={z.richtung}>
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round">
+                    {z.richtung === "eingehend" ? <path d="M17 7 7 17M7 8v9h9" /> : <path d="M7 17 17 7M8 7h9v9" />}
+                  </svg>
+                </span>
+                <span className="fi-tel-liste-text">
+                  <b>{wer}</b>
+                  <small>
+                    {anrufZeitKurz(z.beginn)}
+                    {verpasst ? " · verpasst" : z.dauer ? ` · ${dauerText(z.dauer)}` : ""}
+                    {z.nachricht ? " · Nachricht" : ""}
+                  </small>
+                </span>
+              </button>
+              <button type="button" className="fi-tel-liste-ruf"
+                      disabled={rufSperre || !stand.bereit || !!stand.testkonto || !!richtlinie?.offen}
+                      onClick={() => void waehlen({ nummer: z.nummer, personId: z.personId, name: wer })}
+                      aria-label={`${wer} zurückrufen`} title="Zurückrufen">
+                <MarkeHoerer size={16} />
+              </button>
+            </li>
+          );
+        })}
+      </ul>
+      {zuletzt.length > 5 && (
+        <button type="button" className="fi-tel-liste-mehr" onClick={() => setListeAlle((v) => !v)}>
+          {listeAlle ? "Weniger" : `Alle ${zuletzt.length} zeigen`}
+        </button>
+      )}
+    </section>
+  ) : null;
 
   return (
     <>
@@ -2341,6 +2672,15 @@ export function Softphone() {
                       // Gesprächs erst suchen.
                       try { eingehend.ruf.accept(); } catch { /* schon weg */ }
                       setOffen(true);
+                      // E-585 Nachtrag 3: frische Uhr, die Hotline-Zeile als Kennung (sonst
+                      // hinge an der freiwilligen Karte die Kennung des VORIGEN Anrufs),
+                      // und die Karte des vorigen Gesprächs geht weg.
+                      setSekunden(0);
+                      setMeldung(null);
+                      setCallId(eingehend.anruf ?? null);
+                      warVerbunden.current = true;
+                      setNach(null);
+                      setKunde(null);
                       setZustand("gespraech");
                       // ── DIE NUMMER GEHT IMMER MIT (21.08.2026) ──────────
                       // Sie stand bis heute NUR im `if` darunter — also nur,
@@ -2396,19 +2736,8 @@ export function Softphone() {
         }}
       >
         <MarkeHoerer size={23} />
-        {/* Die Erinnerungsmarke. Nicht wegklickbar — solange ein Gespräch
-            undokumentiert ist, bleibt sie stehen. */}
-        {offeneAnzahl > 0 && (
-          <span aria-label={`${offeneAnzahl} Anrufe ohne Ergebnis`}
-                className="absolute flex items-center justify-center text-[11px] font-bold tabular-nums"
-                style={{
-                  top: -3, right: -3, minWidth: 22, height: 22, borderRadius: 999,
-                  background: "#b45309", color: "#fff", border: "2px solid #fff",
-                  boxShadow: "0 4px 10px -2px rgba(180,83,9,.6)",
-                }}>
-            {offeneAnzahl}
-          </span>
-        )}
+        {/* E-585 Nachtrag 3: Die Erinnerungsmarke „X ohne Ergebnis" ist weg — ein
+            Ergebnis ist freiwillig, und ein Zähler, der drängelt, ist keiner. */}
       </button>
       )}
       <style>{`
@@ -2513,7 +2842,9 @@ export function Softphone() {
         offen={offen || imRuf}
         groesse={
           (!offen && imRuf) ? "pille"
-            : (imRuf || zustand === "ergebnis") ? "konsole"
+            // E-585 Nachtrag 3: Am Rechner bleibt das Telefon nach dem Gespräch in
+            // der Ecke (eckig), bis es zugemacht wird — kein Schleier über der Akte.
+            : (imRuf || zustand === "ergebnis" || (eckig && !schmal)) ? "konsole"
             : "voll"
         }
         onGroesse={(g: BuehnenGroesse) => setOffen(g !== "pille")}
@@ -2722,7 +3053,8 @@ export function Softphone() {
             anwählt), im Gespräch ist er doppelt. Also nur dort, wo die
             große Ansicht ihn NICHT zeigt.
             ══════════════════════════════════════════════════════════════ */}
-        {kunde && zustand !== "waehlt" && zustand !== "klingelt" && zustand !== "gespraech" && (
+        {kunde && zustand !== "waehlt" && zustand !== "klingelt" && zustand !== "gespraech" && !wem
+          && !(nach && nummer === nach.nummer) && (
           <p className="fi-tel-kunde">{kunde.name}</p>
         )}
 
@@ -2733,7 +3065,9 @@ export function Softphone() {
             Grün: bekannte Nummer. Gelb: unbekannt — dann muss die Zuordnung
             im Ergebnis-Schritt nachgeholt werden.
             ══════════════════════════════════════════════════════════════ */}
-        {wem && zustand === "bereit" && (
+        {/* E-585 Nachtrag 3: nicht ein drittes Mal, wenn die Karte „Letztes Gespräch"
+            denselben Menschen schon nennt (Wahlwiederholung). */}
+        {wem && zustand === "bereit" && !(nach && nummer === nach.nummer) && (
           <p className="fi-tel-wem" data-unbekannt={wem.person ? undefined : "ja"}
              data-mehrdeutig={wem.mehrdeutig ? "ja" : undefined}>
             {wem.anzeige}
@@ -2791,7 +3125,7 @@ export function Softphone() {
               {geraetFehler || probeFehler
                 ? "Mikrofon prüfen — Einstellungen öffnen"
                 : stummVerdacht ? "Kein Signal vom Mikrofon — Einstellungen öffnen"
-                : "Sprechprobe nötig — Einstellungen öffnen"}
+                : "Mikrofon prüfen — Einstellungen öffnen"}
             </span>
             <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6" /></svg>
           </button>
@@ -2838,9 +3172,8 @@ export function Softphone() {
                 gesund aus. Nur das eigene Ohr entscheidet das. */}
             {probePflicht && !stummVerdacht && (
               <p className="fi-tel-mik-hinweis">
-                <b>Einmal die Sprechprobe, bitte.</b> Ein Balken kann täuschen —
-                wenn du dich selbst hörst, kommt dein Ton auch beim Kunden an.
-                Danach ist sie freiwillig.
+                <b>Tipp: einmal die Sprechprobe.</b> Wenn du dich selbst hörst,
+                kommt dein Ton auch beim Kunden an. Freiwillig — anrufen geht auch so.
               </p>
             )}
 
@@ -2962,6 +3295,7 @@ export function Softphone() {
         {/* ── Wählen ──────────────────────────────────────────────────── */}
         {stand.bereit && !stand.testkonto && zustand === "bereit" && !richtlinie?.offen && (
           <div className="fi-tel-waehlen">
+            {karteNach}
             {/* ══════════════════════════════════════════════════════════════
                 DER TAGESSTAND DER NUMMER — DEZENT, UND OHNE FOLGEN
 
@@ -3020,7 +3354,9 @@ export function Softphone() {
               )}
             </div>
 
-            <FiaonTastatur onZiffer={(z) => setNummer((n) => n + z)} />
+            {/* In der Ecke (am Rechner nach einem Gespräch) die kleine Tastatur —
+                so passen Karte, Nummer und grüner Knopf ohne Rollen hinein. */}
+            <FiaonTastatur klein={eckig && !schmal} onZiffer={(z) => setNummer((n) => n + z)} />
 
             {/* ── DER FUSS DER WÄHLANSICHT ────────────────────────────────
                 Pflichtsatz und Anrufknopf. Am Handy pinnt sich dieser Block
@@ -3041,9 +3377,13 @@ export function Softphone() {
                 Wortlaut), am Handy wie bisher offen — dort passte er schon.
                 Klasse und Platz über dem grünen Knopf sind unverändert. */}
             {richtlinie?.hinweisSatz && (
-              <details className="fi-tel-pflichtsatz" open={schmal}>
-                <summary className="fi-tel-pflichtsatz-marke">Zu Beginn sagen</summary>
-                „{richtlinie.hinweisSatz}“
+              <details className="fi-tel-pflichtsatz">
+                {/* E-585 Nachtrag 3: EINE Zeile — Marke und Wortlaut stehen in der
+                    summary (abgeschnitten, wenn zu lang); ein Tipp zeigt ihn ganz. */}
+                <summary>
+                  <span className="fi-tel-pflichtsatz-marke">Zu Beginn sagen</span>
+                  <span className="fi-tel-pflichtsatz-satz">„{richtlinie.hinweisSatz}“</span>
+                </summary>
               </details>
             )}
 
@@ -3065,12 +3405,10 @@ export function Softphone() {
                 ══════════════════════════════════════════════════════════════ */}
             <button type="button" onClick={() => void waehlen()}
                     disabled={nummer.length < 4 || mikrofon === "verweigert"
-                              || stummVerdacht || probePflicht}
+                              || stummVerdacht}
                     title={stummVerdacht
                       ? "Dein Mikrofon liefert kein Signal — der Kunde würde dich nicht hören."
-                      : probePflicht
-                        ? "Mach einmal die Sprechprobe. Wer sich selbst hört, ist sendebereit."
-                        : undefined}
+                      : undefined}
                     className="fi-tel-gruen">
               {/* Zwei Sperrgründe, zwei Aufschriften. „Mikrofon prüfen" bei
                   einem stummen Gerät wäre bei fehlender Probe falsch: Das Gerät
@@ -3081,7 +3419,6 @@ export function Softphone() {
                   gesperrten Knopf — er sah aus, als sei er kaputt. NACHHER
                   sagt jeder Sperrgrund, was fehlt. */}
               {stummVerdacht ? "Mikrofon prüfen"
-                : probePflicht ? "Erst Sprechprobe"
                 : nummer.length < 4 ? "Nummer eingeben"
                 : "Anrufen"}
             </button>
@@ -3090,41 +3427,42 @@ export function Softphone() {
                 Kunden — mit der FIAON-Nummer. Kein Mikrofon, keine Sprechprobe
                 nötig; Ton wie ein normales Handygespräch. Ohne hinterlegte
                 Nummer führt der Knopf ins Profil. */}
-            {stand.handy ? (
-              <button type="button" onClick={() => void ueberHandy()} disabled={nummer.length < 4}
-                      data-fiaon="ueber-handy" className="fi-tel-neben" style={{ width: "100%", marginTop: 8 }}>
-                Über mein Handy anrufen
+            {/* E-585 Nachtrag 3: die zwei Nebenwege als EINE Zeile nebeneinander. */}
+            <div className="fi-tel-nebenzeile">
+              {stand.handy ? (
+                <button type="button" onClick={() => void ueberHandy()} disabled={nummer.length < 4}
+                        data-fiaon="ueber-handy" className="fi-tel-neben">
+                  Über mein Handy
+                </button>
+              ) : (
+                <button type="button" onClick={() => { setOffen(false); navigiere("/agent/more/profil"); }}
+                        data-fiaon="ueber-handy-einrichten" className="fi-tel-neben"
+                        title="Über mein Handy anrufen — dafür einmal die Handynummer im Profil eintragen">
+                  Handy eintragen
+                </button>
+              )}
+              {/* ── E-585: LEITUNGSTEST ─────────────────────────────────────
+                  Ein Probeanruf an die eigene Plattform: Man hört die Hotline-
+                  Ansage, danach steht in einem Satz, ob die Leitung trägt. */}
+              <button type="button" onClick={() => void leitungTesten()} disabled={leitung?.stand === "laeuft"}
+                      data-fiaon="leitungstest" className="fi-tel-neben">
+                {leitung?.stand === "laeuft" ? "Test läuft …" : "Leitungstest"}
               </button>
-            ) : (
-              <button type="button" onClick={() => { setOffen(false); navigiere("/agent/more/profil"); }}
-                      data-fiaon="ueber-handy-einrichten" className="fi-tel-neben" style={{ width: "100%", marginTop: 8 }}>
-                Über mein Handy anrufen — Handynummer eintragen
-              </button>
-            )}
+            </div>
             {kunde && (
               <button type="button" onClick={() => { setKunde(null); setNummer(""); }}
-                      className="fi-tel-neben" style={{ width: "100%", marginTop: 8 }}>
+                      className="fi-tel-anderer">
                 Anderen Kunden wählen
               </button>
             )}
-            {/* ── E-585: LEITUNGSTEST ───────────────────────────────────────
-                Ein Probeanruf an die eigene Plattform: Man hört die Hotline-
-                Ansage, danach steht in einem Satz, ob die Leitung trägt. */}
-            <button type="button" onClick={() => void leitungTesten()} disabled={leitung?.stand === "laeuft"}
-                    data-fiaon="leitungstest" className="fi-tel-neben" style={{ width: "100%", marginTop: 8 }}>
-              {leitung?.stand === "laeuft" ? "Leitungstest läuft …" : "Leitungstest"}
-            </button>
             {leitung && (
               <p data-fiaon="leitungstest-ergebnis" data-gut={leitung.gut ? "1" : "0"} role="status"
-                 style={{
-                   margin: "8px 0 0", padding: "8px 11px", fontSize: 11.5, lineHeight: 1.5,
-                   color: leitung.stand === "fertig" && leitung.gut ? "rgba(191,214,247,.82)" : "rgba(255,214,170,.9)",
-                   background: "rgba(191,214,247,.06)", border: "1px solid rgba(191,214,247,.12)", borderRadius: 12,
-                 }}>
+                 className="fi-tel-leitung">
                 {leitung.text}
               </p>
             )}
             </div>
+            {listeAnrufe}
           </div>
         )}
 
@@ -3484,236 +3822,10 @@ export function Softphone() {
           </div>
         )}
 
-        {/* ── Ergebnis ─────────────────────────────────────────────────
-            Am Handy ist das der eigene Vollbild-Schritt nach dem Auflegen:
-            Die Ansicht ersetzt die Gesprächszonen vollständig, die Knöpfe
-            sind ≥ 52 px hoch, nichts rollt. */}
-        {zustand === "ergebnis" && (
-          <div data-ansicht="ergebnis" className="fi-tel-ergebnis-schritt">
-            {/* ── STUFE 1: EINE FRAGE, DREI ANTWORTEN ──────────────────
-                Justin: „Am Ende des Telefonats soll sowas wie Daumen rauf oder
-                Daumen runter kommen — weil ich ja während des Telefonats schon
-                am Arbeiten bin."
-                Drei große Flächen, ein Griff, kein Lesen. Erst danach wird es
-                genauer — und dann nur noch um das, was wirklich offen ist. */}
-            {urteil === null && (
-              <>
-                <p className="fi-tel-karte-text" style={{ marginBottom: 14 }}>
-                  Wie lief das Gespräch{kunde?.name ? ` mit ${String(kunde.name).split(" ")[0]}` : ""}?
-                </p>
-                <div className="ab-urteil">
-                  <button type="button" className="ab-urteil-knopf gut" onClick={() => setUrteil("gut")}>
-                    <span className="ab-urteil-zeichen" aria-hidden="true">
-                      <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
-                        <path d="M7 11v9H4a1 1 0 0 1-1-1v-7a1 1 0 0 1 1-1h3Z" />
-                        <path d="M7 11l4-7a2 2 0 0 1 3.7 1.4L14 9h4.6a2 2 0 0 1 2 2.5l-1.6 6.4A2 2 0 0 1 17 19.5H7" />
-                      </svg>
-                    </span>
-                    <b>Gut gelaufen</b>
-                    <small>Erreicht und einig geworden</small>
-                  </button>
-                  <button type="button" className="ab-urteil-knopf grau" onClick={() => setUrteil("nicht_erreicht")}>
-                    <span className="ab-urteil-zeichen" aria-hidden="true">
-                      <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
-                        <path d="M4.5 3.5h3.6l1.8 4.5-2.3 1.4a12 12 0 0 0 5.5 5.5l1.4-2.3 4.5 1.8v3.6a1.5 1.5 0 0 1-1.7 1.5A16.5 16.5 0 0 1 3 5.2 1.5 1.5 0 0 1 4.5 3.5Z" />
-                        <path d="m3 3 18 18" />
-                      </svg>
-                    </span>
-                    <b>Nicht erreicht</b>
-                    <small>Niemand dran oder Mailbox</small>
-                  </button>
-                  <button type="button" className="ab-urteil-knopf rot" onClick={() => setUrteil("schlecht")}>
-                    <span className="ab-urteil-zeichen" aria-hidden="true">
-                      <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
-                        <path d="M17 13V4h3a1 1 0 0 1 1 1v7a1 1 0 0 1-1 1h-3Z" />
-                        <path d="M17 13l-4 7a2 2 0 0 1-3.7-1.4L10 15H5.4a2 2 0 0 1-2-2.5l1.6-6.4A2 2 0 0 1 7 4.5h10" />
-                      </svg>
-                    </span>
-                    <b>Kein Interesse</b>
-                    <small>Abgelehnt oder falsche Nummer</small>
-                  </button>
-                </div>
-              </>
-            )}
-
-            {/* ── STUFE 2: WAS SCHON ERLEDIGT IST — UND WAS NOCH FEHLT ──
-                Justin: „Wenn er bereits einen Termin mit dem Kunden gebucht
-                hat, dann wäre es dumm, wenn wir ihn fragen, wann er einen
-                Termin buchen mag."
-                Was während des Gesprächs passiert ist, wird BESTÄTIGT. Gefragt
-                wird nur nach dem Rest. */}
-            {urteil !== null && (
-              <div className="ab-nach">
-                <button type="button" className="ab-zurueck" onClick={() => { setUrteil(null); setDatumFeld(null); setNotizFuer(null); }}>
-                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="m15 18-6-6 6-6" /></svg>
-                  andere Antwort
-                </button>
-                {urteil === "gut" && lage && (lage.hatTermin || lage.hatZusage) && (
-                  <div className="ab-erledigt">
-                    {lage.hatTermin && (
-                      <span><i aria-hidden="true">✓</i>Termin steht: <b>{lage.terminText}</b></span>
-                    )}
-                    {lage.hatZusage && (
-                      <span><i aria-hidden="true">✓</i>Zahlung zugesagt für <b>{lage.zusageText}</b></span>
-                    )}
-                    <small>Das hast du im Gespräch schon erledigt — danach wird nicht mehr gefragt.</small>
-                  </div>
-                )}
-              </div>
-            )}
-
-            {/* Der Lagesatz sagt, WORUM es bei diesem Menschen geht — damit
-                die Wege darunter nicht geraten werden müssen. Er kommt aus
-                derselben geprüften Datei wie die Wege selbst. */}
-            {urteil !== null && !kunde?.rateId && (
-              <p className="ab-lagesatz">
-                {nachLageSatz({
-                  lage: (lage?.art ?? "alles_gut"),
-                  hatMandat: !!lage?.hatMandat,
-                  hatTermin: !!lage?.hatTermin,
-                  hatZusage: !!lage?.hatZusage,
-                  ohneKunde: !kunde?.personId,
-                  mitRate: !!kunde?.rateId,
-                } as NachEingang, lage?.vorname ?? "")}
-              </p>
-            )}
-            {datumFeld && (
-              <input type="date" value={datum} onChange={(e) => setDatum(e.target.value)}
-                     aria-label="Datum" className="fi-tel-datum" />
-            )}
-            {/* ── DAS NOTIZFELD ──────────────────────────────────────────
-                Es erscheint, sobald ein Ergebnis eine Notiz braucht — oder
-                wenn der Mensch es selbst aufklappt. Der Text landet im
-                Verlauf der Akte UND am Anruf neben der Aufnahme. */}
-            {notizFuer && (
-              <div style={{ marginBottom: 10 }}>
-                <textarea value={notiz} onChange={(e) => { setNotiz(e.target.value); setNotizFehler(null); }}
-                          rows={3} autoFocus
-                          placeholder="Was wurde besprochen oder vereinbart?"
-                          aria-label="Notiz zum Ergebnis"
-                          className="fi-tel-notiz" />
-                <p className="fi-tel-notiz-fuss" data-fehler={notizFehler ? "ja" : undefined}>
-                  {/* Die Mindestlänge kommt aus `shared/` — hier stand die 10
-                      als Zahl, und der Server prüfte seine eigene. Zwei Zahlen
-                      für dieselbe Grenze gehen beim ersten Ändern auseinander. */}
-                  {notizFehler
-                    ?? (ergebnisListe.find((e) => e.art === notizFuer)?.notizPflicht
-                      ? `Pflicht — noch ${Math.max(0, NOTIZ_MINDESTLAENGE - notiz.trim().length)} Zeichen`
-                      : "Freiwillig. Steht danach im Verlauf der Akte.")}
-                </p>
-              </div>
-            )}
-            {kunde?.rateId && (
-              <p className="fi-tel-notiz-fuss" style={{ marginBottom: 6 }}>
-                Forderungsmanagement — das Ergebnis gilt für die Rate, nicht für den Vertrieb.
-              </p>
-            )}
-            {/* ══════════════════════════════════════════════════════════
-                DIE WEGE KOMMEN AUS DER GEPRÜFTEN ENTSCHEIDUNG
-                Justin, 24.08.2026: „Der gesamte Ablauf muss realitätsnah und
-                an die Situation angepasst werden — also prüfe das bitte
-                doppelt und dreifach, bevor es live geht."
-                Deshalb liegt die Entscheidung NICHT hier, sondern als reine
-                Funktion in shared/fiaon-anruf-nachbereitung.ts. Der Prüfstand
-                `scripts/pruef-nachbereitung.ts` schickt vor jedem Deploy alle
-                Lagen hindurch (228 Fälle, sieben Regeln) — unter anderem die,
-                dass nie nach einem Termin gefragt wird, der schon steht.
-                ══════════════════════════════════════════════════════════ */}
-            <div className="fi-tel-ergebnisse">
-              {(kunde?.rateId
-                ? ergebnisListe.map((e) => ({ art: e.art, label: e.label, hinweis: undefined as string | undefined,
-                    braucht: e.braucht ?? null, notizPflicht: !!e.notizPflicht, mandat: false, zurAkte: false, ton: "still" as const }))
-                : nachbereitungsWege({
-                    lage: (lage?.art ?? "alles_gut"),
-                    hatMandat: !!lage?.hatMandat,
-                    hatTermin: !!lage?.hatTermin,
-                    hatZusage: !!lage?.hatZusage,
-                    ohneKunde: !kunde?.personId,
-                    mitRate: !!kunde?.rateId,
-                  }, urteil ?? "gut")
-              ).map((e: any) => (
-                <button key={e.art + e.label} type="button"
-                        onClick={() => {
-                          if (e.braucht && datumFeld !== e.braucht) { setDatumFeld(e.braucht); return; }
-                          if (e.notizPflicht && notiz.trim().length < NOTIZ_MINDESTLAENGE) {
-                            setNotizFuer(e.art);
-                            setNotizFehler(notiz.trim().length > 0
-                              ? `Noch etwas ausführlicher, bitte (mindestens ${NOTIZ_MINDESTLAENGE} Zeichen).`
-                              : null);
-                            return;
-                          }
-                          // „Mandat gewonnen" mit stehendem Termin verbucht das
-                          // Mandat gleich mit. Ohne Termin führt der Weg in die
-                          // Akte — dort steht die Slot-Wahl fürs Startgespräch.
-                          // Das Softphone hat keinen `api`-Helfer — es spricht
-                          // durchgehend über `fetch`. Ein zweiter Zugangsweg
-                          // hier wäre die Gelegenheit, dass beide auseinander
-                          // laufen (Anmeldedaten, Fehlerbehandlung).
-                          if (e.mandat && kunde?.personId) {
-                            void fetch(`/api/fiaon/agent/vertrieb/mandat/${kunde.personId}`, {
-                              method: "POST", credentials: "include",
-                              headers: { "Content-Type": "application/json" }, body: "{}",
-                            }).catch(() => null);
-                          }
-                          void dokumentieren(e.art);
-                        }}
-                        className={`fi-tel-ergebnis fi-tel-weg ton-${e.ton ?? "still"}`}
-                        data-pflicht={e.notizPflicht ? "ja" : undefined}>
-                  <b>{e.label}</b>
-                  {e.hinweis && <small>{e.hinweis}</small>}
-                </button>
-              ))}
-            </div>
-            {/* Freiwillige Notiz zu JEDEM anderen Ergebnis. */}
-            {!notizFuer && (
-              <button type="button" onClick={() => setNotizFuer("frei")}
-                      className="fi-tel-notiz-auf">
-                Notiz hinzufügen
-              </button>
-            )}
-          </div>
-        )}
-
+        {/* ── E-585 Nachtrag 3: Der Pflicht-Schritt „Wie lief es?" und die Liste
+            „X ohne Ergebnis" sind weg. Das freiwillige Ergebnis steht als Karte
+            „Letztes Gespräch" oben in der Wählansicht (`karteNach`). */}
         {meldung && <p className="fi-tel-meldung">{meldung}</p>}
-
-        {/* ── Offene Gespräche ─────────────────────────────────────────
-            Am Rechner die Liste wie gehabt. Am Handy nur ein Chip — die
-            Liste würde die Wählansicht unter die Bildschirmkante drücken —
-            der eine eigene Vollbild-Ansicht öffnet. */}
-        {zustand === "bereit" && offeneAnzahl > 0 && !schmal && (
-          <div className="fi-tel-offen">
-            <p className="fi-tel-offen-titel">{offeneAnzahl} ohne Ergebnis</p>
-            {offeneZeilen}
-          </div>
-        )}
-        {zustand === "bereit" && offeneAnzahl > 0 && schmal && (
-          <button type="button" className="fi-tel-offen-chip"
-                  onClick={() => setOffeneAuf(true)}>
-            {offeneAnzahl} ohne Ergebnis — jetzt nachtragen
-          </button>
-        )}
-        {offeneAuf && schmal && zustand === "bereit" && offeneAnzahl > 0 && (
-          <div className="fi-tel-voll" role="dialog" aria-label="Anrufe ohne Ergebnis">
-            <div className="fi-tel-voll-kopf">
-              <div className="min-w-0">
-                <p className="fi-tel-voll-titel">Ohne Ergebnis</p>
-                <p className="fi-tel-voll-unter">Ein Tipp öffnet den Ergebnis-Schritt.</p>
-              </div>
-              <button type="button" onClick={() => setOffeneAuf(false)}
-                      aria-label="Schließen" className="fi-tel-zu">
-                <svg width="14" height="14" viewBox="0 0 20 20" fill="none" stroke="currentColor"
-                     strokeWidth={1.8} strokeLinecap="round"><path d="m5 5 10 10M15 5 5 15" /></svg>
-              </button>
-            </div>
-            <div className="fi-tel-voll-mitte fi-tel-voll-liste">
-              {offeneZeilen}
-            </div>
-            <button type="button" className="fi-tel-voll-zurueck"
-                    onClick={() => setOffeneAuf(false)}>
-              Zurück
-            </button>
-          </div>
-        )}
         </div>
       </AnrufBuehne>
 

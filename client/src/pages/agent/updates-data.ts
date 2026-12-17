@@ -84,6 +84,28 @@ export interface AgentUpdate {
 // Neueste zuerst.
 export const AGENT_UPDATES: AgentUpdate[] = [
   {
+    // E-585 Nachtrag 3 (17.12.2026): Justin „nach jedem Anruf Ergebnisse festhalten ist dumm — am Handy ist die Ansicht schlecht".
+    id: "2026-12-17-e585-telefon-einfach",
+    date: "2026-12-17",
+    category: "Verbessert",
+    title: "Telefon: kein Pflicht-Ergebnis mehr, Anrufliste mit Rückruf, neue Handy-Ansicht",
+    summary:
+      "Nach dem Auflegen bist du sofort wieder frei – kein „Wie lief es?“ mehr, kein Zähler „ohne Ergebnis“. "
+      + "Aufnahme und Zusammenfassung kommen von selbst in die Akte. Neu: die Anrufliste „Zuletzt“ mit Rückruf in einem Tipp.",
+    changes: [
+      "Nach dem Gespräch steht oben eine kleine Karte „Letztes Gespräch“. Ein Ergebnis hältst du dort mit einem Tipp fest – freiwillig. Das „ד schließt sie.",
+      "Eine Notiz, die du während des Gesprächs schreibst, landet nach dem Auflegen von selbst in der Akte.",
+      "„Zuletzt“: deine letzten Anrufe – verpasste in Rot, mit „Nachricht“, wenn jemand auf die Mailbox gesprochen hat. Der grüne Hörer ruft zurück.",
+      "Am Handy füllt das Telefon jetzt den ganzen Bildschirm: große Nummer, Tastatur, grüner Knopf – alles ohne Rollen. Ein Anruf erscheint unten, Annehmen liegt unter dem Daumen.",
+      "Die Sprechprobe ist nur noch ein Angebot im Zahnrad – sie sperrt das Anrufen nicht mehr.",
+      "Hotline: Der Anrufer hört jetzt Musik in einer Warteschleife, während es bei allen klingelt. Wer zuerst annimmt (im Office „Annehmen“, am Handy die 1), hat das Gespräch – eine Handy-Mailbox schnappt den Anruf niemandem mehr weg.",
+    ],
+    howto: [
+      "Telefon öffnen (unten rechts) – unter der Tastatur steht „Zuletzt“.",
+      "Verpasster Anruf? Auf den grünen Hörer daneben tippen – fertig.",
+    ],
+  },
+  {
     // E-585 (17.12.2026): Telefon immer angemeldet, Hotline mit Ansage + Handy, „Über mein Handy anrufen", Leitungstest.
     id: "2026-12-17-e585-telefon-hotline",
     date: "2026-12-17",

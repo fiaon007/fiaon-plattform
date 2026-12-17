@@ -7,8 +7,16 @@
 // sieht und anklickt:
 //   1. Profil › „Dein Handy": Nummer eintragen, speichern, Antwort sehen.
 //   2. Telefon › „Leitungstest": Knopf drücken, Ergebnissatz sehen.
-//   3. Telefon › „Über mein Handy anrufen": Knopf drücken → „Dein Handy
-//      klingelt …" → „Das Gespräch läuft über dein Handy" → Ergebnis-Schritt.
+//   3. Telefon › „Über mein Handy": Knopf drücken → „Dein Handy klingelt …"
+//      → „Das Gespräch läuft über dein Handy" → nach dem Auflegen SOFORT
+//      wieder wählbar, nur eine freiwillige Karte „Letztes Gespräch"
+//      (E-585 Nachtrag 3: kein Pflicht-Ergebnis mehr).
+//   4. Anrufliste „Zuletzt": verpasster Anruf rot, Tipp füllt die Nummer,
+//      der grüne Hörer ruft zurück.
+//   5. Eingehender Anruf: Klingelfenster (am Handy unten), Annehmen,
+//      Gesprächsansicht, Auflegen → wieder bereit.
+//   6. Handy: kein seitliches Rollen, grüner Knopf ohne Rollen sichtbar,
+//      keine Schrift unter 13 px im Telefon.
 // Aufruf: PRUEF_DIST=<vite-outDir> npx tsx scripts/pruef-telefon-hotline-bild.ts
 // ═══════════════════════════════════════════════════════════════════════════
 import { createServer } from "node:http";
@@ -17,8 +25,12 @@ import path from "node:path";
 import type { AddressInfo } from "node:net";
 import { chromium, type Route } from "playwright";
 
-const DIST = process.env.PRUEF_DIST || path.resolve("dist/public");
+// path.resolve glättet doppelte Schrägstriche ($TMPDIR endet am Mac auf „/") — sonst
+// scheitert der startsWith-Vergleich unten und jede Datei käme als index.html zurück.
+const DIST = path.resolve(process.env.PRUEF_DIST || "dist/public");
 const BILDER = process.env.PRUEF_BILDER || path.resolve("reports/pruef-hotline-bilder");
+/** Vorsilbe der Bilder, z. B. „v3-handy-" (Abnahme-Ordner). */
+const VOR = process.env.PRUEF_VORSILBE || "";
 
 let gruen = 0;
 let rot = 0;
@@ -68,7 +80,18 @@ async function main(): Promise<void> {
         : antwort(route, { ok: false, error: "Bitte eine deutsche, österreichische oder Schweizer Handynummer eintragen, z. B. +49 170 1234567." }, 400);
     }
     if (p === "/telefon/stand") {
-      return antwort(route, { ok: true, bereit: true, abgeschaltet: false, hinweis: "", maxMinuten: 60, offene: [], testkonto: false, agentId: 5, handy: "+491701234567", kontingent: null });
+      // Die Anrufliste: Fantasie-Daten (kein Kunde, keine echte Nummer).
+      const jetzt = Date.now();
+      const vor = (min: number) => new Date(jetzt - min * 60_000).toISOString();
+      const zuletzt = [
+        { id: 901, richtung: "eingehend", nummer: "+491701110001", name: "Beispiel Handel GmbH", personId: null, beginn: vor(12), dauer: null, status: "verpasst", nachricht: true },
+        { id: 902, richtung: "ausgehend", nummer: "+491701112223", name: "Erika Beispiel", personId: 1, beginn: vor(48), dauer: 134, status: "beendet", nachricht: false },
+        { id: 903, richtung: "eingehend", nummer: "+436601234500", name: null, personId: null, beginn: vor(95), dauer: 312, status: "beendet", nachricht: false },
+        { id: 904, richtung: "ausgehend", nummer: "+41791234500", name: "Max Muster", personId: 2, beginn: vor(60 * 26), dauer: null, status: "beendet", nachricht: false },
+        { id: 905, richtung: "eingehend", nummer: "+491701110009", name: null, personId: null, beginn: vor(60 * 30), dauer: null, status: "verpasst", nachricht: false },
+        { id: 906, richtung: "ausgehend", nummer: "+491701110010", name: "Muster Bau AG", personId: 3, beginn: vor(60 * 72), dauer: 61, status: "beendet", nachricht: false },
+      ];
+      return antwort(route, { ok: true, bereit: true, abgeschaltet: false, hinweis: "", maxMinuten: 60, offene: [], zuletzt, testkonto: false, agentId: 5, handy: "+491701234567", kontingent: null });
     }
     // Der Wochenplan ist vollständig — sonst legt sich die Erinnerung „Deine Verfügbarkeit fehlt" über alles.
     if (p === "/agent/arbeitszeiten") return antwort(route, { ok: true, bloecke: [{ wochentag: 1, von: "09:00", bis: "18:00" }], stundenProWoche: 40, vollstaendig: true });
@@ -98,11 +121,21 @@ async function main(): Promise<void> {
   const browser = await chromium.launch({ args: ["--use-fake-ui-for-media-stream", "--use-fake-device-for-media-stream"] });
   // PRUEF_HANDY=1: dieselben Schritte in Handygröße (390 × 844) — das Telefon ist dort Vollbild.
   const handyAnsicht = process.env.PRUEF_HANDY === "1";
+  // PRUEF_HANDY_GROESSE=360x740 (oder 375x812): andere Handygrößen.
+  const [breite, hoehe] = String(process.env.PRUEF_HANDY_GROESSE || "390x844").split("x").map(Number);
   const kontext = await browser.newContext({
-    viewport: handyAnsicht ? { width: 390, height: 844 } : { width: 1280, height: 860 },
+    viewport: handyAnsicht ? { width: breite, height: hoehe } : { width: 1280, height: 860 },
     permissions: ["microphone"], isMobile: handyAnsicht, hasTouch: handyAnsicht,
   });
+  // Rundgänge gelten als gesehen — sonst legt sich die Erklärung über die Knöpfe, die hier geprüft werden.
+  await kontext.addInitScript(() => {
+    const roh = Storage.prototype.getItem;
+    Storage.prototype.getItem = function (k: string) { return String(k).startsWith("fiaon_rundgang_") ? "ja" : roh.call(this, k); };
+  });
   const seite = await kontext.newPage();
+  // Seitenfehler sichtbar machen: Ein weißer Bildschirm ohne Grund ist kein Befund.
+  const seitenFehler: string[] = [];
+  seite.on("pageerror", (e) => { seitenFehler.push(String(e).slice(0, 300)); console.log("  SEITENFEHLER:", String(e).slice(0, 300)); });
   await seite.route("**/api/**", attrappe);
   // ── 1. Profil › Dein Handy ────────────────────────────────────────────────
   console.log("\n1. Profil › „Dein Handy“");
@@ -110,6 +143,7 @@ async function main(): Promise<void> {
   const handyFeld = seite.getByRole("textbox", { name: "Deine Handynummer" });
   const da = await handyFeld.waitFor({ timeout: 20_000 }).then(() => true).catch(() => false);
   ok("Feld „Deine Handynummer“ ist da", da);
+  if (!da) console.log("  SEITE:", (await seite.locator("body").innerText().catch(() => "")).replace(/\s+/g, " ").slice(0, 600));
   // Überlagerungen (Einführung, Rundgang) schließen, falls offen.
   for (let i = 0; i < 4; i++) {
     const zu = seite.getByRole("button", { name: /überspringen|schließen|später|verstanden/i }).first();
@@ -126,11 +160,52 @@ async function main(): Promise<void> {
   ok("Gespeichert wird die eingetippte Nummer", gesendet.some((g) => g.pfad === "/agent/profile/phone" && g.body?.phone === "0170 1234567"));
   ok("Das Feld zeigt danach die Nummer mit Ländervorwahl", (await handyFeld.inputValue()) === "+491701234567", await handyFeld.inputValue());
 
-  // ── 2. Telefon › Leitungstest ─────────────────────────────────────────────
-  console.log("\n2. Telefon › „Leitungstest“");
+  // ── 2. Telefon › Bereit: Anrufliste und Leitungstest ──────────────────────
+  console.log("\n2. Telefon › Bereit (Anrufliste) und „Leitungstest“");
   await seite.getByRole("button", { name: "Telefon öffnen" }).click();
   const test = seite.getByRole("button", { name: /^Leitungstest$/ });
   ok("Knopf „Leitungstest“ ist da", await test.waitFor({ timeout: 10_000 }).then(() => true).catch(() => false));
+  const liste = seite.locator("section.fi-tel-liste");
+  ok("Anrufliste „Zuletzt“ ist da", await liste.waitFor({ timeout: 6_000 }).then(() => true).catch(() => false));
+  ok("… mit fünf Zeilen (Rest hinter „Alle 6 zeigen“)", (await liste.locator("li").count()) === 5, String(await liste.locator("li").count()));
+  ok("… der verpasste Anruf steht rot markiert", (await liste.locator('li[data-verpasst="1"]').count()) >= 1);
+  ok("… mit „Nachricht“, wenn eine Mailbox-Nachricht da ist", /Nachricht/.test(await liste.locator("li").first().innerText().catch(() => "")));
+  ok("… und „heute“ als Zeitangabe", /heute \d{2}:\d{2}/.test(await liste.locator("li").first().innerText().catch(() => "")));
+  ok("Kein Zähler „ohne Ergebnis“ mehr", (await seite.getByText(/ohne Ergebnis/i).count()) === 0);
+  ok("Der grüne Knopf drängelt nicht mit „Erst Sprechprobe“", (await seite.getByText("Erst Sprechprobe").count()) === 0);
+  if (handyAnsicht) {
+    await seite.waitForTimeout(700); // das Telefon gleitet herein — erst danach messen
+    const ueberlauf = await seite.evaluate(() => {
+      const el = document.scrollingElement!;
+      const inhalt = document.querySelector(".ab-inhalt") as HTMLElement | null;
+      return { seite: el.scrollWidth - window.innerWidth, telefon: inhalt ? inhalt.scrollWidth - inhalt.clientWidth : 0 };
+    });
+    ok("Handy: kein seitliches Rollen (Seite und Telefon)", ueberlauf.seite <= 0 && ueberlauf.telefon <= 0, JSON.stringify(ueberlauf));
+    const fl = await seite.locator(".ab-flaeche").boundingBox();
+    ok("Handy: das Telefon füllt den ganzen Bildschirm", !!fl && fl.y <= 1 && fl.height >= hoehe - 4, JSON.stringify(fl));
+    await seite.getByRole("textbox", { name: "Rufnummer" }).fill("+49 170 1112223");
+    const gruen = await seite.locator("button.fi-tel-gruen").boundingBox();
+    ok("Handy: grüner Anrufknopf ohne Rollen sichtbar", !!gruen && gruen.y + gruen.height <= hoehe, JSON.stringify(gruen));
+    const tasten = await seite.locator(".fi-tel .fi-tast-taste").first().boundingBox();
+    ok("Handy: Tasten 52–60 px hoch", !!tasten && tasten.height >= 52 && tasten.height <= 60, JSON.stringify(tasten));
+    const klein = await seite.evaluate(() => {
+      const wurzel = document.querySelector(".ab-flaeche");
+      if (!wurzel) return ["keine Bühne"];
+      const funde: string[] = [];
+      wurzel.querySelectorAll("*").forEach((el) => {
+        const h = el as HTMLElement;
+        const eigenerText = Array.from(h.childNodes).some((n) => n.nodeType === 3 && (n.textContent || "").trim().length > 0);
+        if (!eigenerText || !h.offsetParent) return;
+        const gr = parseFloat(getComputedStyle(h).fontSize);
+        if (gr < 12.95) funde.push(`${h.className || h.tagName}: ${gr}px „${(h.textContent || "").trim().slice(0, 24)}“`);
+      });
+      return funde;
+    });
+    ok("Handy: keine Schrift unter 13 px im Telefon", klein.length === 0, klein.slice(0, 6).join(" | "));
+    await seite.getByRole("textbox", { name: "Rufnummer" }).fill("");
+  }
+  await seite.waitForTimeout(700);
+  await seite.screenshot({ path: path.join(BILDER, `${VOR}1-bereit-anrufliste.png`) });
   await test.click();
   const satz = seite.locator('[data-fiaon="leitungstest-ergebnis"]');
   await satz.waitFor({ timeout: 8_000 }).catch(() => {});
@@ -139,29 +214,91 @@ async function main(): Promise<void> {
   for (let i = 0; i < 40 && /läuft/.test(await satz.innerText().catch(() => "läuft")); i++) await seite.waitForTimeout(200);
   ok("Danach steht das Ergebnis da (hier: die Absage des Servers)", /Attrappe/.test(await satz.innerText().catch(() => "")), await satz.innerText().catch(() => "—"));
   ok("Der Leitungstest wurde beim Server angefragt", gesendet.some((g) => g.pfad === "/telefon/leitungstest"));
-  await seite.screenshot({ path: path.join(BILDER, "2-telefon-knoepfe.png") });
 
-  // ── 3. Telefon › Über mein Handy anrufen ──────────────────────────────────
-  console.log("\n3. Telefon › „Über mein Handy anrufen“");
+  // ── 3. Telefon › Über mein Handy ──────────────────────────────────────────
+  console.log("\n3. Telefon › „Über mein Handy“");
   await seite.getByRole("textbox", { name: "Rufnummer" }).fill("+49 170 1112223");
-  const handyKnopf = seite.getByRole("button", { name: "Über mein Handy anrufen" });
-  ok("Knopf „Über mein Handy anrufen“ ist da und frei", await handyKnopf.isEnabled().catch(() => false));
+  const handyKnopf = seite.getByRole("button", { name: /^Über mein Handy$/ });
+  ok("Knopf „Über mein Handy“ ist da und frei", await handyKnopf.isEnabled().catch(() => false));
   await handyKnopf.click();
   ok("Der Server bekam weg=handy mit der Nummer",
     gesendet.some((g) => g.pfad === "/telefon/ausweis" && g.body?.weg === "handy" && String(g.body?.nummer).includes("1112223")));
   const stand = seite.locator('[data-fiaon="bruecke-stand"]');
   await stand.waitFor({ timeout: 6_000 }).catch(() => {});
   ok("Anzeige „Dein Handy klingelt (…567). Nimm ab und drück die 1.“", /Dein Handy klingelt \(…567\)\. Nimm ab und drück die 1\./.test(await stand.innerText().catch(() => "")), await stand.innerText().catch(() => "—"));
-  await seite.screenshot({ path: path.join(BILDER, "3-handy-klingelt.png") });
   await seite.getByText(/Das Gespräch läuft über dein Handy/).waitFor({ timeout: 15_000 }).catch(() => {});
   ok("Danach: „Das Gespräch läuft über dein Handy“ mit Uhr", (await seite.getByText(/Das Gespräch läuft über dein Handy/).count()) > 0);
-  await seite.screenshot({ path: path.join(BILDER, "4-handy-gespraech.png") });
-  await seite.getByText("Wie lief es?").first().waitFor({ timeout: 12_000 }).catch(() => {});
-  ok("Nach dem Auflegen: Ergebnis-Schritt „Wie lief es?“", (await seite.getByText("Wie lief es?").count()) > 0);
-  await seite.screenshot({ path: path.join(BILDER, "5-ergebnis.png") });
-  const nurEine = await seite.locator("[data-ansicht]").count();
-  ok("Nur eine Hauptansicht gleichzeitig", nurEine <= 1, String(nurEine));
+  await seite.screenshot({ path: path.join(BILDER, `${VOR}3-gespraech.png`) });
+  const karte = seite.locator('[data-ansicht="nach"]');
+  await karte.waitFor({ timeout: 12_000 }).catch(() => {});
+  ok("Nach dem Auflegen: KEIN Pflicht-Schritt „Wie lief es?“", (await seite.getByText("Wie lief es?").count()) === 0);
+  ok("… sondern die freiwillige Karte „Letztes Gespräch“", (await karte.count()) === 1 && /Letztes Gespräch/i.test(await karte.innerText().catch(() => "")));
+  ok("… mit Name und dem Satz zur Akte", /Erika Beispiel/.test(await karte.innerText().catch(() => "")) && /automatisch in der Akte/.test(await karte.innerText().catch(() => "")), await karte.innerText().catch(() => "—"));
+  const wieder = seite.locator("button.fi-tel-gruen");
+  ok("… und der grüne Knopf ist SOFORT wieder frei (Wahlwiederholung)", await wieder.isEnabled().catch(() => false) && /Anrufen/.test(await wieder.innerText().catch(() => "")));
+  ok("Nur eine Hauptansicht gleichzeitig", (await seite.locator("[data-ansicht]").count()) <= 1, String(await seite.locator("[data-ansicht]").count()));
+  await seite.screenshot({ path: path.join(BILDER, `${VOR}4-nach-gespraech.png`) });
+  // Freiwillig ein Ergebnis: „Nicht erreicht“ → die Wege erscheinen in der Karte.
+  await karte.getByRole("button", { name: "Nicht erreicht" }).click();
+  ok("Ein Tipp auf „Nicht erreicht“ zeigt die genaueren Wege (freiwillig)", (await karte.locator("button.fi-tel-nach-chip").count()) >= 2);
+  await karte.getByRole("button", { name: "Karte schließen" }).click();
+  ok("Das „ד schließt die Karte, ohne etwas zu verlangen", (await seite.locator('[data-ansicht="nach"]').count()) === 0);
 
+  // ── 4. Anrufliste: Tipp = Nummer ins Feld, Hörer = Rückruf ───────────────
+  console.log("\n4. Anrufliste „Zuletzt“ › Rückruf");
+  const ersteZeile = seite.locator("section.fi-tel-liste li").first();
+  await ersteZeile.locator("button.fi-tel-liste-wahl").click();
+  ok("Tipp auf die Zeile setzt die Nummer ins Wählfeld", (await seite.getByRole("textbox", { name: "Rufnummer" }).inputValue()) === "+491701110001");
+  await seite.getByRole("button", { name: /Alle 6 zeigen/ }).click();
+  ok("„Alle 6 zeigen“ zeigt alle Zeilen", (await seite.locator("section.fi-tel-liste li").count()) === 6);
+  const vorher = gesendet.length;
+  await seite.locator("section.fi-tel-liste li").nth(2).getByRole("button", { name: /zurückrufen/ }).click();
+  await seite.waitForTimeout(600);
+  ok("Der grüne Hörer ruft sofort zurück (Ausweis mit genau dieser Nummer)",
+    gesendet.slice(vorher).some((g) => g.pfad === "/telefon/ausweis" && g.body?.nummer === "+436601234500"),
+    JSON.stringify(gesendet.slice(vorher).map((g) => g.body)));
+  ok("… und im Wählfeld steht die Rückrufnummer", (await seite.getByRole("textbox", { name: "Rufnummer" }).inputValue()) === "+436601234500");
+
+  // ── 5. Eingehender Anruf: Klingelfenster → Gespräch → Auflegen ───────────
+  console.log("\n5. Eingehender Anruf");
+  await seite.evaluate(() => (window as any).__fiaonTelefonTest?.("+491701110001"));
+  const ein = seite.locator(".fi-ein");
+  ok("Das Klingelfenster erscheint", await ein.waitFor({ timeout: 5_000 }).then(() => true).catch(() => false));
+  const an = ein.getByRole("button", { name: "Annehmen" });
+  const ab = ein.getByRole("button", { name: "Weitergeben" });
+  ok("… mit Annehmen und Weitergeben", (await an.count()) === 1 && (await ab.count()) === 1);
+  await seite.waitForTimeout(450);
+  const obenauf = await seite.evaluate(() => {
+    const k = document.querySelector(".fi-ein-an") as HTMLElement | null;
+    if (!k) return "kein Knopf";
+    const r = k.getBoundingClientRect();
+    const oben = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+    return oben && (oben === k || k.contains(oben)) ? "ja" : `verdeckt von ${(oben as HTMLElement | null)?.className || oben?.tagName} @${Math.round(r.left)},${Math.round(r.top)}`;
+  });
+  ok("Das Klingelfenster liegt OBENAUF (nichts verdeckt „Annehmen“)", obenauf === "ja", obenauf);
+  if (handyAnsicht) {
+    const b = await an.boundingBox();
+    ok("Handy: Annehmen liegt in der Daumenzone (untere Hälfte) und ist ≥ 56 px hoch", !!b && b.y > hoehe / 2 && b.height >= 56, JSON.stringify(b));
+  }
+  await seite.screenshot({ path: path.join(BILDER, `${VOR}2-klingelt.png`) });
+  await an.click();
+  const gesp = seite.locator('[data-ansicht="gespraech"]');
+  ok("Nach dem Annehmen: die Gesprächsansicht", await gesp.waitFor({ timeout: 5_000 }).then(() => true).catch(() => false));
+  ok("… mit Stumm, Tastatur, Notiz und Auflegen",
+    (await gesp.getByRole("button", { name: "Stumm" }).count()) === 1 && (await gesp.getByRole("button", { name: "Tastatur" }).count()) === 1
+    && (await gesp.getByRole("button", { name: "Notiz" }).count()) === 1 && (await gesp.getByRole("button", { name: "Auflegen" }).count()) === 1);
+  if (handyAnsicht) {
+    const rot = await gesp.getByRole("button", { name: "Auflegen" }).boundingBox();
+    ok("Handy: Auflegen ohne Rollen erreichbar", !!rot && rot.y + rot.height <= hoehe, JSON.stringify(rot));
+  }
+  await seite.screenshot({ path: path.join(BILDER, `${VOR}5-eingehend-gespraech.png`) });
+  await gesp.getByRole("button", { name: "Auflegen" }).click();
+  await seite.locator('[data-ansicht="nach"]').waitFor({ timeout: 5_000 }).catch(() => {});
+  ok("Nach dem Auflegen: sofort bereit, Karte „Letztes Gespräch“", (await seite.locator('[data-ansicht="nach"]').count()) === 1
+    && (await seite.locator('[data-ansicht="gespraech"]').count()) === 0);
+  ok("Nirgends ein Pflicht-Schritt", (await seite.getByText("Wie lief es?").count()) === 0);
+
+  ok("Keine Seitenfehler (Absturz im Browser)", seitenFehler.length === 0, seitenFehler.slice(0, 2).join(" | "));
   await browser.close();
   server.close();
   console.log(`\n${rot === 0 ? "GRÜN" : "ROT"} — ${gruen} ok, ${rot} rot · Bilder: ${BILDER}`);

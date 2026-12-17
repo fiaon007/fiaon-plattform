@@ -1019,8 +1019,12 @@ abschnitt("H", "H E-553 — Honorarrechner mit Prüfvorbehalt: ein INSERT, derse
     && C.kapitalCVertragUnterzeile(dV).includes(C.kapitalCBerlinDatum(`${C.KAPITAL_C_PRUEF_STAND}T12:00:00Z`)) && C.kapitalCZiffern(dV).find((z) => z.nr === 9)?.titel === P.vertrag.z9titel,
     "H3 Vertrag: Vertragsstand der Prüf-Fassung und Ziffer 9 „Zustandekommen, Laufzeit und Ende“", C.kapitalCVertragUnterzeile(dV));
   const at = C.kapitalCAnnahmeTexte(dV);
-  ok(at.unterKnopf.startsWith("Mit dem Klick erteilen Sie Ihren Auftrag verbindlich.") && at.unterKnopf.includes("Mit unserer Auftragsbestätigung kommt Ihr Vertrag zustande") && at.gesperrt === P.annahme.gesperrt && at.leserKnopf === P.annahme.leserKnopf
-    && C.kapitalCAngabenTexte(dV.parameter).sub === P.angabenSub, "H3 Annahme-Texte der Prüf-Fassung (Satz unter dem Knopf, „Zum Auftrag“, Reisepass erst nach der Auftragsbestätigung)");
+  // E-584 (Justin 17.12.2026): Der Honorarrechner trägt jetzt auch den Schalter unternehmer — Knopf „Prüfung starten“, der Satz unter dem
+  // Knopf sagt „zur Prüfung ein … Nehmen wir ihn an“; „Zum Auftrag“ (leserKnopf) bleibt, damit die Seite den Prüf-Modus erkennt.
+  const U = C.KAPITAL_C_UNTERNEHMER;
+  ok(dV.parameter.unternehmer === true && at.knopf === U.knopf && at.unterKnopf.startsWith("Mit Ihrer Unterschrift reichen Sie Ihren Auftrag zur Prüfung ein.") && at.unterKnopf.includes("Nehmen wir ihn an, kommt Ihr Vertrag zustande")
+    && at.gesperrt === P.annahme.gesperrt.split(U.gesperrtAlt).join(U.gesperrtNeu) && at.leserKnopf === P.annahme.leserKnopf
+    && C.kapitalCAngabenTexte(dV.parameter).sub === P.angabenSub, "H3 Annahme-Texte der Prüf-Fassung als Unternehmer (Knopf „Prüfung starten“, Satz unter dem Knopf, „Zum Auftrag“, Reisepass erst nach der Auftragsbestätigung)", JSON.stringify({ knopf: at.knopf, unter: at.unterKnopf.slice(0, 80) }));
   const sichtV = (await KS.kapitalCKundenSicht("T", zV as any, { leitung: true })).body as any;
   const sichtH = (await KS.kapitalCKundenSicht("T", zH as any, { leitung: true })).body as any;
   const unterschiede = (a: any, b: any) => Object.keys({ ...a, ...b }).filter((k) => JSON.stringify(a[k]) !== JSON.stringify(b[k]));

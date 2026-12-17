@@ -237,6 +237,11 @@ export function verkaufAngebotParameter(usd: number, e: Pick<VerkaufEinstellung,
     // zustande (binnen sieben Tagen, sonst Verfall). Beide Schalter entstehen hier zusammen in EINEM INSERT (kapitalCAnlegen: Parameter und
     // Verlauf-Marke) — es gibt kein Fenster ohne Prüfvorbehalt; die Regel „in zwei Läufen“ gilt nur fürs Nachrüsten per Skript.
     pruefVorbehalt: true,
+    // E-584 (Justin 17.12.2026, „Ja, stell die auch auf Prüfung starten um“): auch der Honorarrechner wie das persönliche Angebot —
+    // der Kunde unterschreibt und klickt „Prüfung starten“ (als Unternehmer, nie „zahlungspflichtig“); unsere Annahme schließt den
+    // Vertrag. Dazu der Bürgin-Satz „mit der Annahme“ statt „derzeit als inaktiv geführt“ (E-574, Justin 16.12.).
+    unternehmer: true,
+    buerginMitAnnahme: true,
     ddAbgeschlossen: false,
     datenVomKunden: true,
     fastTrackWahl: true,

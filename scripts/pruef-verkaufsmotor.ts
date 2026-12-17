@@ -36,6 +36,8 @@ import * as KC from "../shared/fiaon-global-angebot-kapital-c";
 import { wandPruefen } from "../shared/fiaon-wortverbote";
 import { GLOBAL_SCHAERFER, globalWortPruefenEn } from "../shared/fiaon-global-wortregeln";
 import * as SZ from "../shared/fiaon-global-saetze";
+// E-574: der Bürgin-Satz „mit der Annahme“ (shared/fiaon-global-angebot-kapital-c.ts, Ziffer 5) — Anfang wörtlich.
+const BUERGIN_MIT_ANNAHME = "Mit der Annahme Ihres Auftrags steht die Bürgin für Sie bereit";
 
 let gut = 0; let schlecht = 0;
 function ok(bedingung: unknown, was: string) {
@@ -150,8 +152,12 @@ for (const usd of [50_000, 150_000, 250_000, 950_000]) {
     ok(!/Due-Diligence-Prüfung des Auftraggebers mit positivem Ergebnis abgeschlossen/.test(vertrag), `Vertrag behauptet keine abgeschlossene Prüfung (${usd})`);
     ok(vertrag.includes(KC.kapitalCEur(par.erfolgCents)) && vertrag.includes(KC.kapitalCEur(par.betragCents)), `Vertrag nennt Honorar und Betrag des Reglers (${usd})`);
     // E-553: der Vertrag ist die Prüf-Fassung — Ziffer 9 „Zustandekommen …“ mit dem Absatz zur Auftragserteilung, kein „Rechnung bei Annahme“.
-    ok(KC.kapitalCZiffern(voll).find((z) => z.nr === 9)?.titel === KC.KAPITAL_C_PRUEFUNG.vertrag.z9titel && vertrag.includes(KC.KAPITAL_C_PRUEFUNG.vertrag.z9absatz1.slice(0, 60)) && !vertrag.includes("FIAON stellt die Rechnung bei Annahme dieses Vertrags"), `E-553 (${usd}): Vertrag in der Prüf-Fassung (Ziffer 9, Auftragserteilung, Rechnung mit der Auftragsbestätigung)`);
-    ok(vertrag.includes("derzeit als inaktiv geführt") && !/Stand \d\d\.\d\d\.\d{4}\)/.test(vertrag.slice(vertrag.indexOf("derzeit als inaktiv geführt") - 5, vertrag.indexOf("derzeit als inaktiv geführt") + 60)), `Registerstand der Bürgin offen und ohne Datum (${usd})`);
+    ok(KC.kapitalCZiffern(voll).find((z) => z.nr === 9)?.titel === KC.KAPITAL_C_PRUEFUNG.vertrag.z9titel && vertrag.includes(KC.kapitalCUnternehmerTausch(KC.KAPITAL_C_PRUEFUNG.vertrag.z9absatz1).slice(0, 60)) && !vertrag.includes("FIAON stellt die Rechnung bei Annahme dieses Vertrags"), `E-553 (${usd}): Vertrag in der Prüf-Fassung (Ziffer 9, Auftragserteilung, Rechnung mit der Auftragsbestätigung)`);
+    // E-574/E-584 (Justin 16./17.12.2026): auch im Honorarrechner der Bürgin-Satz „mit der Annahme“ — nie „derzeit als inaktiv geführt“.
+    ok(vertrag.includes(BUERGIN_MIT_ANNAHME) && !vertrag.includes("derzeit als inaktiv geführt"), `E-574 (${usd}): Bürgin „mit der Annahme“, nie „derzeit als inaktiv geführt“`);
+    // E-584 (Justin 17.12.2026): der Honorarrechner-Vertrag ist die Unternehmer-Fassung — „Prüfung starten“, nie „zahlungspflichtig“.
+    ok(par.unternehmer === true && vertrag.includes(KC.KAPITAL_C_UNTERNEHMER.ziffer1) && vertrag.includes(`„${KC.KAPITAL_C_UNTERNEHMER.knopf}“`) && !vertrag.includes("zahlungspflichtig"),
+      `E-584 (${usd}): Vertrag als Unternehmer mit „${KC.KAPITAL_C_UNTERNEHMER.knopf}“, nie „zahlungspflichtig“`);
   }
 }
 { // Deckel aus der Einstellung
@@ -640,7 +646,8 @@ const musterDaten = (() => {
 
   // 10 Im Vertrag selbst steht sie unverändert — die Wand gilt den öffentlichen Seiten, nicht dem Angebot.
   const z5 = KC.kapitalCZiffern(musterDaten).find((z) => z.nr === 5);
-  ok(z5?.titel === "Bürgschaft der US-Partnergesellschaft" && JSON.stringify(z5).includes("derzeit als inaktiv geführt"), "Vertrag der Fassung C: Ziffer 5 mit Bürgschaft und Registerstand steht unverändert im Angebot");
+  // E-574/E-584: im Honorarrechner mit dem Satz „mit der Annahme“ (Bedingung bleibt genannt) statt „derzeit als inaktiv geführt“.
+  ok(z5?.titel === "Bürgschaft der US-Partnergesellschaft" && JSON.stringify(z5).includes(BUERGIN_MIT_ANNAHME) && JSON.stringify(z5).includes("als aktiv geführt wird"), "Vertrag der Fassung C: Ziffer 5 mit Bürgschaft und Registerstand (E-574 „mit der Annahme“) steht im Angebot");
   // Der Konfigurator zeigt statt der alten Frage zur Bürgschaft die Frage nach dem Angebot — dessen Antwort führt zum vollständigen Vertrag.
   // E-510 — vorher: „bevor Sie unterschreiben“. Nachher: „bevor Sie unterzeichnen“ (ein Wort je Sache, Leitfaden 3.2).
   ok(/vollständigen Vertrag/.test(V.VERKAUF_TEXTE.de.konfig.angebotFrage.antwort) && /bevor Sie unterzeichnen/.test(V.VERKAUF_TEXTE.de.konfig.angebotFrage.antwort) && /complete agreement/.test(V.VERKAUF_TEXTE.en.konfig.angebotFrage.antwort) && /before you sign/.test(V.VERKAUF_TEXTE.en.konfig.angebotFrage.antwort), "Honorarrechner: „Was steht in meinem Angebot?“ — die Antwort nennt den vollständigen Vertrag vor der Unterschrift");

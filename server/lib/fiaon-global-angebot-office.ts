@@ -66,6 +66,14 @@ export async function officeAngebotAnlegen(
   const p = officeAngebotEingabeLesen(roh, officeAngebotMaxUsd(est.selbstMaxUsd));
   if (!p.ok) return nein(400, p.error, p.feld);
   const e = p.eingabe;
+  // E-580 (17.12.2026): „Nicht mehr kontaktieren“ an Karte, Person, Mail oder Nummer — KEIN Angebot und auch kein Link eines alten
+  // (der ginge sonst per Hand an jemanden, der nicht mehr kontaktiert werden will). Vor allem anderen, mit Grund; aufheben nur die
+  // Leitung (mit Grund). Lässt sich die Sperre nicht lesen, läuft es weiter — kapitalCAnlegen prüft sie noch einmal (angebotAnlageSperre).
+  try {
+    const { kontaktSperreFinden } = await import("./fiaon-kontakt-sperre");
+    const ks = await kontaktSperreFinden({ firmaId, personId: firma.person_id ?? null, email: e.email, telefon: e.telefon });
+    if (ks) return nein(409, `Nicht mehr kontaktieren: ${ks.satz}. Kein Angebot — aufheben kann nur die Leitung, mit Grund.`);
+  } catch (x) { console.error(`[FIAON-OFFICE-ANGEBOT] Karte ${firmaId}: Kontakt-Sperre nicht lesbar:`, x); }
   if (laeuft.has(e.email)) return nein(409, "Für diese Adresse wird gerade schon ein Angebot angelegt — einen Moment, dann noch einmal.");
   laeuft.add(e.email);
   try {

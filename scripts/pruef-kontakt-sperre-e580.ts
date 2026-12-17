@@ -75,6 +75,11 @@ abschnitt("B. Quelltext-Wache (Wirkung an jeder Tür)");
     const t = lies(datei); const a = t.indexOf(`export async function ${wo}(`);
     ok(`B12 ${wo}: prüft die Sperre vor dem INSERT`, a > 0 && t.indexOf("angebotAnlageSperre(", a) > a && t.indexOf("angebotAnlageSperre(", a) < t.indexOf("INSERT INTO fiaon_global_angebote", a));
   }
+  const off = lies("server/lib/fiaon-global-angebot-office.ts");
+  const oa = off.indexOf("export async function officeAngebotAnlegen(");
+  ok("B12b Office-Knopf „Persönliches Angebot erstellen“ (E-578): Sperre vor der Adress-Suche und vor kapitalCAnlegen",
+    oa > 0 && off.indexOf("kontaktSperreFinden({ firmaId", oa) > oa && off.indexOf("kontaktSperreFinden({ firmaId", oa) < off.indexOf("verkaufAdresseLage(e.email", oa)
+    && /if \(ks\) return nein\(409, `Nicht mehr kontaktieren: /.test(off));
   const kc = lies("server/lib/fiaon-global-angebot-kapital-c.ts");
   const ab = kc.indexOf("export async function kapitalCAuftragAblehnen(");
   ok("B13 Prüfvorbehalt: Grund der Sperre VOR der Ablehnung geprüft", ab > 0 && kc.indexOf("sperreEingabePruefen(ksEin)", ab) < kc.indexOf("UPDATE fiaon_global_angebote", ab));
@@ -246,6 +251,17 @@ if (process.argv.includes("--db")) {
     // Angebots-Anlage
     ok("D21 Angebots-Anlage: gesperrte Adresse → Satz statt Angebot", /Kein Angebot angelegt/.test(String(await L.angebotAnlageSperre({ email: mail("bau") }))));
     ok("D22 Angebots-Anlage: freie Adresse → null", (await L.angebotAnlageSperre({ email: mail("frei") })) === null);
+
+    // Der Office-Knopf „Persönliches Angebot erstellen“ (E-578) an der gesperrten Karte: 409, kein Angebot.
+    {
+      const OA = await import("../server/lib/fiaon-global-angebot-office");
+      const SV = await import("../server/lib/fiaon-global-verkauf");
+      const est = SV.verkaufEinstellungAus(JSON.stringify({ an: true, buerginRegister: "L00000000000" }));
+      const r = await OA.officeAngebotAnlegen(F1, { vonUsd: 100_000, bisUsd: 300_000, gewaehltUsd: 250_000, bundesstaat: "Delaware", anrede: "Herr",
+        vorname: "Prüf", nachname: "Muster", email: mail("bau"), telefon: telBau, land: "DE" }, { id: 0, name: "Prüfstand" }, est);
+      const [n] = (await sql`SELECT COUNT(*)::int AS n FROM fiaon_global_angebote WHERE lower(kunde->>'email') = ${mail("bau")}`.catch(() => [{ n: 0 }])) as any[];
+      ok("D21b Office-Knopf an gesperrter Karte → 409 „Nicht mehr kontaktieren“, kein Angebot", !r.ok && r.status === 409 && /Nicht mehr kontaktieren/.test(r.error) && Number(n?.n ?? 0) === 0, r);
+    }
 
     // Aufheben
     const a0 = await L.kontaktSperreAufheben(e2.ok ? e2.sperre.id : 0, "kurz", leitung);

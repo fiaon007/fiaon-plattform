@@ -491,6 +491,7 @@ export function kundentextHinweise(text: string): GlobalWorthinweis[] {
 //     (angebotArt): E-271 wie bisher; Kapital (Geld zurück nur für die Finanzierung, Ziffer 4) mit der „NIE zusagen“-Zeile aus dem
 //     Leitfaden und — beide unter [DE/CH] — dem ersten Satz von S2 sowie S7 mit der Frist-Zeile; Firmenangebot, Begleitvertrag und
 //     jede neue Art wie ohne Angebot (nichts zusagen).
+//   · E-576 (17.12.2026): die Marke [DE/CH] → [DE/AT/CH] (Österreich wie Deutschland, wie im Leitfaden).
 export interface NichtZusagen { verbote: string[]; saetze: string[]; pflicht: string[]; rollen: string[] }
 
 /** Der erste Satz eines festen Wortlauts (bis zum ersten Punkt mit Leerzeichen danach) — geholt, nicht abgetippt. */
@@ -537,12 +538,14 @@ export function nichtZusagen(opts: { angebot?: boolean } & { art?: string | null
     };
   }
   // E-556: Kapital-Angebot — Konto und Karten sagt der Vertrag nicht zu; für die Finanzierung gilt Geld zurück nach Ziffer 4
-  // (die Frist-Zeile nur bei Verträgen ab 16.11., sagt der Leitfaden gleich dazu). Die Länder-Marke [DE/CH] wie im Leitfaden:
-  // dort steht jeder Kundensatz mit S2 unter [DE/CH] bzw. [nur DE] — Österreich bekommt keinen Satz zu Anträgen bei Instituten.
+  // (die Frist-Zeile nur bei Verträgen ab 16.11., sagt der Leitfaden gleich dazu). Die Länder-Marke wie im Leitfaden.
+  // E-576 (17.12.2026), vorher → nachher: „[DE/CH] — Österreich bekommt keinen Satz zu Anträgen bei Instituten“ → [DE/AT/CH]:
+  // Österreich wie Deutschland (Justin 16.12.: „Österreich FMA Regel löschen und behandeln wie jeden Klienten“); der Satz zur
+  // Finanzierung kommt mit derselben Marke aus dem Leitfaden („„Und wenn die Finanzierung nicht kommt?“ [DE/AT/CH] …“).
   if (art === "kapital") {
     return {
       verbote: [...anweisungen(/^NIE zusagen/), GELD_ZURUECK_OHNE_KONTO, ...anweisungen(/^Die Frist-Zeile gilt nur/), ...anweisungen(/^Steuer und Recht/)],
-      saetze: [`[DE/CH] „${ANTRAG_SATZ}“`, ...kundensaetze(/^„Und wenn die Finanzierung nicht kommt/), ...kundensaetze(/^„Spare ich damit Steuern/)],
+      saetze: [`[DE/AT/CH] „${ANTRAG_SATZ}“`, ...kundensaetze(/^„Und wenn die Finanzierung nicht kommt/), ...kundensaetze(/^„Spare ich damit Steuern/)],
       pflicht: [...ANGEBOT_PFLICHTHINWEIS],
       rollen: [...ROLLEN_SAETZE],
     };

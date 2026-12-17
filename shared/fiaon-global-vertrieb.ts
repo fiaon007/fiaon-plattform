@@ -41,6 +41,20 @@
 //     weder ein Rahmen ab 1 Mio. US-$ noch eine bestehende US-Gesellschaft dagegen spricht (leadAngebotImHonorarrechner).
 //   · Unter dem Knopf „Info-Mail senden“ steht die Fassung dieser Karte (K2-16, infoMailHinweis); die Copilot-Zeile kennt die
 //     Länderregel für Konto, Karte und Finanzierung (K2-17).
+//
+// ── E-576 (17.12.2026, Justin 16.12.: „Österreich FMA Regel löschen und behandeln wie jeden Klienten“): VORHER → NACHHER ──
+//   · Team-Texte (Leitfaden, Klappe „Angebot gemeinsam öffnen“, KI-Vorbereitung, Copilot-Zeile): Vorher hatte Österreich eigene
+//     Sätze ([AT] POSITIONIERUNG-AT, S17, HONORAR-AT) und Verbote (nie Finanzierung, Konto, Karte, Beträge). Nachher hört ein
+//     Klient aus Österreich dieselben Sätze wie in Deutschland; die Marken heißen [DE/AT] (vorher [nur DE]) und [DE/AT/CH]
+//     (vorher [DE/CH]). Die Schweiz behält ihre Regel (Konto und Karte nie zusagen, KONTO-CH).
+//   · Der Weg zum Angebot: Deutschland, Österreich und Schweiz mit Kapital unter 1 Mio. US-$ → das persönliche Angebot
+//     („Persönliches Angebot erstellen“, E-578). Der Honorarrechner ist Zweitweg und gilt weiter nur für Deutschland und die
+//     Schweiz (aus Österreich nimmt er nur eine Anfrage an). Andere Länder, ab 1 Mio., bestehende LLC, ohne Kapital: Justin.
+//   · „Land unbekannt“: vorher „so vorsichtig wie Österreich“ → nachher zuerst nach dem Wohnsitz fragen.
+//   · BLEIBT: keine Kaltakquise nach Österreich (Justin 29.10.2026, E-458) — Einstieg, Sperre der Info-Mail, Hinweise.
+//   · BLEIBT (Auftrag 17.12.2026): der Inhalt der Info-Mail (vorsichtige Fassung für Österreich und ein unbekanntes Land) und die
+//     Länder-Erkennung („Österreich gewinnt immer“). Mara (Radar) liest die Leitfaden-Sätze weiter nach der alten Regel
+//     (server/lib/fiaon-radar-faden.ts, LEITFADEN_MARKEN).
 // ═══════════════════════════════════════════════════════════════════════════
 import { GLOBAL_PFLICHTHINWEIS } from "./fiaon-global";
 // E-556 Runde 2 (T10): globalStartPfad statt verkaufPfad (fiaon-global-verkauf.ts zieht den Vertragsmotor nach) — dieselben Pfade
@@ -104,15 +118,25 @@ const ANGEBOT_BEREIT = "Ihr Angebot liegt für Sie bereit. Bitte wählen Sie Ihr
  * für die Leitfaden-Klappe und die Info-Mail an ein anderes Land (dort steht er statt der Schritte zu Konten und Finanzierung).
  */
 const ANDERES_LAND_SATZ = "Für Ihren Wohnsitz besprechen wir Ihr Vorhaben persönlich.";
-/** Für welche Länder ein Schritt gilt (LAENDER_REGELN: Konten und Karten nur Deutschland, Finanzierung Deutschland und Schweiz). */
-const SCHRITT_MARKE: Readonly<Record<number, string>> = { 3: " [nur DE]", 4: " [nur DE]", 5: " [DE/CH]", 6: " [DE/CH]" };
+/**
+ * Für welche Länder ein Schritt gilt: Konten und Karten (3, 4) Deutschland und Österreich, Finanzierung (5, 6) Deutschland,
+ * Österreich und Schweiz. E-576 (17.12.2026), vorher → nachher: [nur DE] → [DE/AT], [DE/CH] → [DE/AT/CH] — Österreich wie
+ * Deutschland. Die Schweiz bleibt ohne Schritt 3 und 4 (dort KONTO-CH).
+ */
+const SCHRITT_MARKE: Readonly<Record<number, string>> = { 3: " [DE/AT]", 4: " [DE/AT]", 5: " [DE/AT/CH]", 6: " [DE/AT/CH]" };
 
 /**
  * E-556: Die Klappe „Angebot gemeinsam öffnen“ im Cockpit (Team-Leitfaden Abschnitt 3 „Angebot im Gespräch öffnen“).
  * Ersetzt „Abschluss am Telefon“ (Paket-Auswahl und Bestellformular). Steht auch im Leitfaden-Block „Angebot und Abschluss“.
+ * E-576 (17.12.2026), vorher → nachher: „Nur Deutschland und Schweiz … Österreich, andere Länder …: persönlicher Weg (Justin legt
+ * das Angebot an)“ → Deutschland, Österreich und Schweiz bekommen das persönliche Angebot (Knopf E-578); der Honorarrechner ist der
+ * Zweitweg für Deutschland und die Schweiz (aus Österreich nimmt er nur eine Anfrage an). Die Kundensätze bleiben Zeichen für Zeichen.
  */
 export const GLOBAL_ANGEBOT_OEFFNEN: LeitfadenSatz[] = [
-  intern("Nur Deutschland und Schweiz, mit Kapital, unter 1 Mio. US-$ — am besten im Erstgespräch. Österreich, andere Länder, ab 1 Mio., bestehende LLC oder ohne Kapital: persönlicher Weg (Justin legt das Angebot an)."),
+  intern("Deutschland, Österreich und Schweiz, mit Kapital, unter 1 Mio. US-$ — am besten im Erstgespräch: das persönliche Angebot. Es entsteht mit „Persönliches Angebot erstellen“ an der Karte (das dürfen die zuständige Person für FIAON Global und die Leitung); dort kommen auch der Link und fertige Sätze für WhatsApp und Mail. Andere Länder, ab 1 Mio., bestehende LLC oder ohne Kapital: persönlicher Weg (Justin legt das Angebot an)."),
+  // E-584 (17.12.2026, Justin): Beim persönlichen Angebot sieht der Kunde „Prüfung starten“ — nie „zahlungspflichtig“ vor der Entscheidung.
+  intern("Beim persönlichen Angebot klickt der Kunde auf seiner Seite „Prüfung starten“ — das kostet ihn nichts und bindet ihn nicht. Justin und die Gesprächsperson bekommen die Mail mit der Einschätzung; nach Justins Freigabe unterschreibt der Kunde auf derselben Seite, und der Vertrag steht. Danach kommt im Office der Auftrag „Ergebnis melden“."),
+  intern("Zweitweg, nur Deutschland und Schweiz: der Honorarrechner — aus Österreich nimmt er nur eine Anfrage an. Die Sätze dafür:"),
   k(`„Ihr persönliches Angebot fordern Sie auf fiaon.com im Honorarrechner an. ${weitererSatz("SCHLUSS")}“`),
   k("„Danach öffnet sich Ihr persönliches Angebot; Ihren Auftrag erteilen Sie online. Mit unserer Auftragsbestätigung kommt Ihr Vertrag zustande. Vorher zahlen Sie nichts.“"),
   // E-556 Runde 2 (T10): der Pfad aus globalStartPfad() (vorher verkaufPfad()) — gleich: fiaon.com/business/start.
@@ -137,7 +161,9 @@ export function globalLeitfaden(): LeitfadenBlock[] {
     { t: "Vor jedem Anruf", s: [
       intern("Dein Ziel im Erstanruf: ein fester Termin fürs Erstgespräch — mehr nicht. Über Preise, Bank und Kapital spricht die Gesprächsperson im Erstgespräch."),
       intern("Karte lesen (30 Sekunden): was schon war, wann und wo er sich gemeldet hat, was er im Formular angekreuzt hat (Start, Kapitalrahmen). Den Kapitalrahmen nur lesen, nie vorlesen."),
-      intern("Vorwahl +43 (Österreich) oder +41 (Schweiz)? Dann gelten die Länderregeln unten bei „Was du nie sagst“. Steht schon ein Termin? Dann nicht anrufen."),
+      // E-576 (17.12.2026), vorher → nachher: „Vorwahl +43 (Österreich) oder +41 (Schweiz)? Dann gelten die Länderregeln …“ →
+      // nur die Schweiz hat noch eine Länderregel; Österreich wie Deutschland, aber weiter ohne Kaltakquise (E-458).
+      intern("Vorwahl +41 (Schweiz)? Dann gilt die Länderregel unten bei „Was du nie sagst“. Vorwahl +43 (Österreich): dieselben Sätze wie für Deutschland — aber keine Kaltakquise. Steht schon ein Termin? Dann nicht anrufen."),
       intern("Plattform-Telefon: Gleich nach deinem Namen sagst du den Satz, der über dem grünen Knopf unter „Zu Beginn sagen“ steht. Antwort abwarten. Sagt er Nein: sofort „Ohne Aufzeichnung fortsetzen“ drücken und normal weitersprechen. Eine Aufnahme ohne Hinweis ist heimlich und strafbar (§ 201 StGB) — für dich selbst."),
     ]},
     // E-556 Runde 2 (Fund K5), vorher → nachher: Vorher kannte der Block nur den Lead („Sie hatten sich … gemeldet“) — eine
@@ -164,12 +190,14 @@ export function globalLeitfaden(): LeitfadenBlock[] {
       intern("Steht das Land nicht in der Karte:"),
       k("„In welchem Land haben Sie Ihren Wohnsitz?“"),
     ]},
+    // E-576 (17.12.2026), vorher → nachher: zwei Fassungen ([DE/CH] „… den Weg … und was er kostet“, [AT] „… wie wir Ihre
+    // US-Gesellschaft gründen“) → EINE für Deutschland, Österreich und die Schweiz. Der Honorar-Hinweis nach dem Termin bleibt
+    // [DE/CH]: Er schickt in den Honorarrechner, und der nimmt aus Österreich nur eine Anfrage an.
     { t: "Erstanruf: Nutzen und Termin", s: [
-      k(`[DE/CH] „Im Erstgespräch zeigt Ihnen ${GP} aus dem Büro von ${GRUENDER} in dreißig Minuten den Weg zu Ihrer US-Gesellschaft und was er kostet. ${ZWEI_ZEITEN}“`),
-      k(`[AT] „Im Erstgespräch zeigt Ihnen ${GP} aus dem Büro von ${GRUENDER} in dreißig Minuten, wie wir Ihre US-Gesellschaft gründen. ${ZWEI_ZEITEN}“`),
+      k(`[DE/AT/CH] „Im Erstgespräch zeigt Ihnen ${GP} aus dem Büro von ${GRUENDER} in dreißig Minuten den Weg zu Ihrer US-Gesellschaft und was er kostet. ${ZWEI_ZEITEN}“`),
       intern("Immer zwei Zeiten zwischen 9 und 12 Uhr, die früheste zuerst, binnen 24 Stunden — nachmittags nur, wenn er es selbst will. Gebucht wird mit „Termin bei Justin eintragen“: Der Knopf heißt noch so, bucht aber in die freien Zeiten der Gesprächsperson."),
       k("„Entscheiden Sie das allein, oder ist noch jemand dabei? Dann laden wir ihn gern zum Erstgespräch mit ein.“"),
-      intern("Nach dem Termin, damit er gut vorbereitet kommt (nur Deutschland und Schweiz):"),
+      intern("Nach dem Termin, damit er gut vorbereitet kommt (nur Deutschland und Schweiz — der Honorarrechner nimmt aus Österreich nur eine Anfrage an):"),
       k(`[DE/CH] „${HONORAR_VORAB}“`),
     ]},
     { t: "Erstanruf: Festmachen", s: [
@@ -179,63 +207,68 @@ export function globalLeitfaden(): LeitfadenBlock[] {
       intern(`WhatsApp nur mit diesem Satz, wörtlich vorgelesen — erst danach setzt du das Häkchen in der Karte: ${GLOBAL_WA_TELEFON_SATZ.de}`),
       intern("Fragt er im Erstanruf nach Kosten, Honorar oder Bank:"),
       k(`„Das bespricht ${GP} im Erstgespräch genau mit Ihnen. Dafür nehmen wir uns Zeit.“`),
-      intern("Österreich: nur den Termin vereinbaren — nichts zu Kapital, Konto oder Karte. Fragt er nach:"),
-      k(`[AT] „${satz("S17")}“`),
+      // E-576 (17.12.2026), vorher → nachher: „Österreich: nur den Termin vereinbaren — nichts zu Kapital, Konto oder Karte. Fragt er
+      // nach: [AT] „Ihr weiteres Vorhaben besprechen wir persönlich.“ (S17)“ → entfällt; Österreich hört den Satz darüber.
     ]},
+    // E-576 (17.12.2026), vorher → nachher: „Österreich: statt der sechs Schritte nur [AT] POSITIONIERUNG-AT“ und das Honorar
+    // [AT] HONORAR-AT ohne Betrag → entfällt; Österreich hört die sechs Schritte und das Honorar wie Deutschland ([DE/AT], [DE/AT/CH]).
     { t: "Erstgespräch: den Weg zeigen", s: [
-      intern("Für die Gesprächsperson, rund 30 Minuten: zuhören (Vorhaben, Firma, Kapital, Zeitplan), den Weg zeigen, das Honorar erklären, bei Deutschland und Schweiz das Angebot gemeinsam öffnen. „Was wir tun“ immer ganz sagen, nie kürzen."),
+      intern("Für die Gesprächsperson, rund 30 Minuten: zuhören (Vorhaben, Firma, Kapital, Zeitplan), den Weg zeigen, das Honorar erklären, bei Deutschland, Österreich und Schweiz das Angebot gemeinsam öffnen. „Was wir tun“ immer ganz sagen, nie kürzen."),
       k(`„${beleg("rolle")}“`),
       ...sechsSchritte("de", "DE").schritte.map((x) => k(`Schritt ${x.nr} · ${x.titel}${SCHRITT_MARKE[x.nr] ?? ""} — „${x.satz} ${x.bedingung}“`)),
       intern("Schweiz: ohne Schritt 3 und 4 — statt dessen:"),
       k(`[CH] „${weitererSatz("KONTO-CH")}“`),
-      intern("Österreich: statt der sechs Schritte nur:"),
-      k(`[AT] „${weitererSatz("POSITIONIERUNG-AT")}“`),
-      intern("Das Honorar (Deutschland und Schweiz) — den Euro-Betrag des Erfolgshonorars nennst du nur aus dem Angebot des Kunden:"),
-      k(`[DE/CH] „${satz("S12")}“`),
-      k(`[DE/CH] „${FAST_TRACK_SATZ}“`),
-      k(`[DE/CH] „${ZAHLUNG_SATZ}“`),
-      k(`[AT] „${weitererSatz("HONORAR-AT")}“`),
+      intern("Das Honorar (Deutschland, Österreich und Schweiz) — den Euro-Betrag des Erfolgshonorars nennst du nur aus dem Angebot des Kunden:"),
+      k(`[DE/AT/CH] „${satz("S12")}“`),
+      k(`[DE/AT/CH] „${FAST_TRACK_SATZ}“`),
+      k(`[DE/AT/CH] „${ZAHLUNG_SATZ}“`),
     ]},
     { t: "Angebot und Abschluss", s: [
       intern("In der Karte stehen diese Sätze auch hinter dem Knopf „Angebot gemeinsam öffnen“. Den Link zum Honorarrechner holst du mit „Honorarrechner-Link kopieren“."),
       ...GLOBAL_ANGEBOT_OEFFNEN,
       intern("Die Sonderwege:"),
-      k(`[DE/CH, ab 1 Mio. US-$] „${weitererSatz("MIAMI")} Senden Sie uns Ihre Anfrage; ${GRUENDER} stimmt den Termin mit Ihnen ab.“`),
+      // E-576 (17.12.2026): [DE/CH, …] → [DE/AT/CH, …] — die Sonderwege gelten für Österreich wie für Deutschland.
+      k(`[DE/AT/CH, ab 1 Mio. US-$] „${weitererSatz("MIAMI")} Senden Sie uns Ihre Anfrage; ${GRUENDER} stimmt den Termin mit Ihnen ab.“`),
       k(`[bestehende US-LLC] „Wir gründen nicht neu. ${weitererSatz("UNTERLAGEN-ZUERST")}“`),
-      k("[DE/CH, ohne Kapital] „Sie wünschen die Gesellschaft mit aktiver Betreuung, ohne Finanzierung. Senden Sie uns Ihre Anfrage; Ihr Angebot dazu erhalten Sie persönlich.“"),
+      k("[DE/AT/CH, ohne Kapital] „Sie wünschen die Gesellschaft mit aktiver Betreuung, ohne Finanzierung. Senden Sie uns Ihre Anfrage; Ihr Angebot dazu erhalten Sie persönlich.“"),
       k(`[anderes Land] „${ANDERES_LAND_SATZ} Senden Sie uns Ihre Anfrage; wir melden uns bei Ihnen.“`),
-      intern("Unterschrift heißt „eingereicht“ — noch kein Vertrag, keine Rechnung. NUR Justin nimmt an oder lehnt ab, binnen 7 Tagen; erst mit seiner Auftragsbestätigung kommt der Vertrag zustande. Bei einem Selbst-Angebot nie „freigegeben“ sagen — und nie „angenommen“ oder „Glückwunsch“ vor Justins Annahme."),
+      // E-576 (17.12.2026), vorher → nachher: „Unterschrift heißt „eingereicht“ …“ → „Beim Honorarrechner heißt die Unterschrift
+      // „eingereicht“ …“. Seit dem persönlichen Angebot (E-578) gibt es zwei Wege; dieser Satz beschreibt sicher nur den Honorarrechner.
+      intern("Beim Honorarrechner heißt die Unterschrift „eingereicht“ — noch kein Vertrag, keine Rechnung. NUR Justin nimmt an oder lehnt ab, binnen 7 Tagen; erst mit seiner Auftragsbestätigung kommt der Vertrag zustande. Bei einem Selbst-Angebot nie „freigegeben“ sagen — und nie „angenommen“ oder „Glückwunsch“ vor Justins Annahme."),
     ]},
     { t: "Einwände", s: [
       k("„Schicken Sie mir erst mal Infos.“ — „Gern. Am besten klären wir das im Erstgespräch genau für Ihren Fall. Darf ich Ihnen dafür am [Tag] um [Uhrzeit] Uhr einen Termin eintragen? Die Bestätigung kommt dann per E-Mail.“"),
       intern("Bleibt er bei „nur schriftlich“: Wunsch in die Notiz, Ergebnis-Knopf drücken, dann „Info-Mail senden“."),
       k("„Ich habe gerade keine Zeit.“ — „Verstehe. Wann darf ich Sie zurückrufen – heute Nachmittag oder morgen Vormittag?“"),
       k(`„Was kostet das?“ (im Erstanruf) — „Das bespricht ${GP} im Erstgespräch genau mit Ihnen. Dafür nehmen wir uns Zeit.“`),
-      k(`„Was kostet das?“ (im Erstgespräch) [DE/CH] — „${weitererSatz("HONORAR-SCHLUSS")} ${beleg("honorarVorab")}“`),
+      // E-576 (17.12.2026), vorher → nachher: [DE/CH] → [DE/AT/CH]; „„Was kostet das?“ [AT] — HONORAR-AT“ (ohne Betrag) entfällt.
+      k(`„Was kostet das?“ (im Erstgespräch) [DE/AT/CH] — „${weitererSatz("HONORAR-SCHLUSS")} ${beleg("honorarVorab")}“`),
       intern("Ganz erklärst du das Honorar mit dem Satz S12 (oben bei „Erstgespräch: den Weg zeigen“)."),
-      k(`„Was kostet das?“ [AT] — „${weitererSatz("HONORAR-AT")}“`),
-      k(`„Das ist mir zu teuer.“ [DE/CH] — „${weitererSatz("HONORAR-SCHLUSS")}“`),
+      k(`„Das ist mir zu teuer.“ [DE/AT/CH] — „${weitererSatz("HONORAR-SCHLUSS")}“`),
       intern("Danach den Geld-zurück-Satz mit der Frist-Zeile (bei „Und wenn die Finanzierung nicht kommt?“)."),
       k("„Ich muss es mir noch überlegen.“ — „Gern. Ihr Angebot gilt bis [Datum aus dem Angebot]. Vorher zahlen Sie nichts. Darf ich mich am [Tag] noch einmal bei Ihnen melden?“"),
       k("„Muss ich dafür in die USA reisen?“ — „Für die Gründung müssen Sie nicht in die USA reisen. Sie wählen Bundesstaat und Namen und unterzeichnen von zu Hause aus — online, und einzelne US-Formulare von Hand per Scan.“"),
       k(`„Ist das seriös?“ — „${weitererSatz("LEITSATZ")} Ihr Vertragspartner ist die ${FIRMA}, London, eingetragen im Companies House, Nr. ${FIAON_FIRMA.companyNo}. Sie zahlen erst nach unserer Auftragsbestätigung, per Rechnung und Überweisung an die ${FIRMA}. ${ersterSatz(beleg("eigentum"))}“`),
-      intern("Bei Deutschland und Schweiz danach den Geld-zurück-Satz mit der Frist-Zeile."),
-      k(`„Und wenn die Finanzierung nicht kommt?“ [DE/CH] — „${satz("S7")} ${GELD_ZURUECK.de.mittel[0]}“`),
+      intern("Bei Deutschland, Österreich und Schweiz danach den Geld-zurück-Satz mit der Frist-Zeile."),
+      k(`„Und wenn die Finanzierung nicht kommt?“ [DE/AT/CH] — „${satz("S7")} ${GELD_ZURUECK.de.mittel[0]}“`),
       intern("Die Frist-Zeile gilt nur für Verträge ab 16.11. (Fassung E-512). Hat der Kunde einen älteren Vertrag: nur den ersten Teil (S7) sagen, dann Justin fragen."),
-      k(`„Wie läuft das mit der Bank?“ [DE/CH] — „${S2_KURZ} ${satz("S5-C")}“`),
-      k(`„Bekomme ich dann sicher ein US-Konto und eine Karte?“ [nur DE] — „${satz("S2")}“`),
+      k(`„Wie läuft das mit der Bank?“ [DE/AT/CH] — „${S2_KURZ} ${satz("S5-C")}“`),
+      // E-576 (17.12.2026): [nur DE] → [DE/AT] — Konto und Karte wie in Deutschland (S2); die Schweiz bleibt bei KONTO-CH.
+      k(`„Bekomme ich dann sicher ein US-Konto und eine Karte?“ [DE/AT] — „${satz("S2")}“`),
       k(`„Bekomme ich ein US-Konto und eine Karte?“ [CH] — „${weitererSatz("KONTO-CH")}“`),
       k(`„Spare ich damit Steuern?“ — „${satz("S10")}“`),
       intern("Weitere Steuer- oder Rechtsfragen notierst du und gibst sie an Justin."),
       k(`„Passt das zu mir?“ — „${beleg("fuerWenNicht")}“`),
-      k(`„Ich wohne in Österreich. Geht das?“ — „${weitererSatz("POSITIONIERUNG-AT")}“`),
+      // E-576 (17.12.2026), vorher → nachher: die Antwort war POSITIONIERUNG-AT („… Ihr weiteres Vorhaben besprechen wir persönlich.“)
+      // → ein klares Ja: Österreich gehört dazu wie Deutschland und die Schweiz.
+      k("„Ich wohne in Österreich. Geht das?“ — „Ja, sehr gern. Wir begleiten Unternehmer aus Deutschland, Österreich und der Schweiz.“"),
     ]},
     { t: "Was du nie sagst", s: [
       intern(`NIE zusagen oder andeuten: eine Karte, ein Konto, einen Rahmen oder Dollarbetrag, einen Zinssatz, eine Frist, eine Steuerersparnis, ein Darlehen. Keine Banknamen, keine Kartennamen, keine Limits, keine Zinsen oder Prozente als Zahl. Besser: „${S2_KURZ}“`),
       intern(`Steuer und Recht beantwortest du NICHT — auch nicht „nur kurz“. Zu Steuern nur: „${satz("S10")}“ Jede weitere Frage zu Steuer, Recht, Visum oder Aufenthalt notierst du und gibst sie an Justin.`),
       intern("„bis zu …“ → den genauen Betrag aus dem Angebot."),
       intern(`„Festpreis“, „Einmalpreis“, „Pakete“ → „Alle Beträge sind Endpreise.“ Die alten Global-Pakete gibt es nicht mehr — es gibt ein Produkt: „${weitererSatz("PRODUKTNAME")}“.`),
-      intern("„garantiert“, „Garantie“, „Geld-zurück-Garantie“ → der Geld-zurück-Satz mit der Frist-Zeile (nur Deutschland und Schweiz)."),
+      intern("„garantiert“, „Garantie“, „Geld-zurück-Garantie“ → der Geld-zurück-Satz mit der Frist-Zeile (Deutschland, Österreich und Schweiz)."),
       intern(`„Die Bank entscheidet“, „Das Institut entscheidet“ — auch „entscheidet allein das Institut“ → „${satz("S5-C")}“`),
       intern(`„keine Zusage“, „unverbindlich“ → „${beleg("honorarVorab")}“`),
       intern(`„Beratung“, „beraten“, „Beratungsgespräch“ → „Erstgespräch“, „Gespräch“ oder „${beleg("rolle")}“`),
@@ -246,9 +279,12 @@ export function globalLeitfaden(): LeitfadenBlock[] {
       intern(`„Kein Abo, keine Abbuchung“ → „${ZAHLUNG_SATZ}“`),
       intern(`„Sie sind angenommen“ oder „herzlichen Glückwunsch“ vor Justins Annahme, „genehmigt“, „bewilligt“, „freigegeben“ bei einem Selbst-Angebot → „${ANGEBOT_BEREIT}“`),
       intern(`„Herr Schwarzott“ allein → „${GRUENDER}“ oder „unser Gründer ${GRUENDER}“.`),
-      intern(`Österreich: nie „Finanzierung“, „Auszahlung“, Konto, Karte, Beträge, nie „Unternehmensberatung“ → nur „${weitererSatz("POSITIONIERUNG-AT")}“, „${satz("S17")}“ und „${weitererSatz("HONORAR-AT")}“`),
+      // E-576 (17.12.2026), vorher → nachher: „Österreich: nie „Finanzierung“, „Auszahlung“, Konto, Karte, Beträge, nie
+      // „Unternehmensberatung“ → nur POSITIONIERUNG-AT, S17 und HONORAR-AT“ → Österreich wie Deutschland (wie im Rundgang „Was du
+      // NIE versprichst“); „Land unbekannt: so vorsichtig wie bei Österreich.“ → zuerst nach dem Wohnsitz fragen.
+      intern("Österreich: wie Deutschland — dieselben Sätze, dasselbe Angebot."),
       intern(`Schweiz: Konto oder Karte nie zusagen → „${weitererSatz("KONTO-CH")}“`),
-      intern("Land unbekannt: so vorsichtig wie bei Österreich."),
+      intern("Land unbekannt: zuerst nach dem Wohnsitz fragen — bis dahin nichts zu Konto, Karte und Beträgen."),
       intern(`Visum oder Aufenthalt (versprechen oder ausschließen) → „Die Frage nehme ich gern auf und gebe sie an ${GRUENDER} weiter.“`),
     ]},
   ];
@@ -600,30 +636,34 @@ export function vorbereitungKarteZeile(k: { lead: boolean; land: SatzLand | null
   return !k.lead && k.land === "AT" ? `${zeile} · ${VB_AT_KALT}` : zeile;
 }
 
+// E-576 (17.12.2026), vorher → nachher: Marken [nur DE]/[DE/CH] → [DE/AT]/[DE/AT/CH]; die Weiche „honorarrechner“ (Deutschland und
+// Schweiz) und „persoenlich“ (Österreich oder ein anderes Land) → „angebot“ (Deutschland, Österreich, Schweiz: das persönliche Angebot
+// aus dem Raum Firmen, E-578; Zweitweg Honorarrechner nur Deutschland und Schweiz) und „persoenlich“ (ein anderes Land); Österreich
+// ohne Verbote, „Land unbekannt“ nicht mehr „wie Österreich“. Der Hinweis „keine Kaltakquise nach Österreich“ (VB_AT_KALT) bleibt.
 export function globalVorbereitungSystem(): string {
   const schritte = sechsSchritte("de", "DE").schritte.map((x) => `${x.nr}. ${x.titel}${SCHRITT_MARKE[x.nr] ?? ""}: ${x.satz}`).join("\n");
   return `Du bereitest einen FIAON-Vertriebsmitarbeiter auf einen B2B-ANRUF vor — den Erstanruf bei einem Business-Lead (er hat sich selbst gemeldet) oder einen Anruf in der Kaltakquise (er hat sich NICHT gemeldet). Was davon, steht in der Nachricht unter „Kontakt“.
 DAS PRODUKT (seit 13.11.2026 genau EIN Produkt): „${weitererSatz("PRODUKTNAME")}“. ${weitererSatz("POSITIONIERUNG")}
-Was FIAON tut, in sechs Schritten ([nur DE] = nur Wohnsitz Deutschland, [DE/CH] = Deutschland und Schweiz):
+Was FIAON tut, in sechs Schritten ([DE/AT] = Wohnsitz Deutschland oder Österreich, [DE/AT/CH] = Deutschland, Österreich und Schweiz):
 ${schritte}
 Honorar — NUR Hintergrundwissen, nie Teil von Einstieg oder Einwand-Tipp (das Honorar erklärt die Gesprächsperson im Erstgespräch): ${satz("S12")} ${FAST_TRACK_SATZ}
 DIE WEICHE — welcher Weg zum Angebot passt:
-- honorarrechner: Wohnsitz Deutschland oder Schweiz, will Kapital, Kapitalrahmen unter 1 Mio. US-$ — Angebot im Honorarrechner auf fiaon.com, am besten gemeinsam im Erstgespräch.
-- persoenlich: Wohnsitz Österreich oder ein anderes Land — persönliches Angebot von ${GRUENDER}.
+- angebot: Wohnsitz Deutschland, Österreich oder Schweiz, will Kapital, Kapitalrahmen unter 1 Mio. US-$ — das persönliche Angebot („Persönliches Angebot erstellen“ im Raum Firmen), am besten gemeinsam im Erstgespräch; Zweitweg nur für Deutschland und die Schweiz: der Honorarrechner auf fiaon.com.
+- persoenlich: Wohnsitz in einem anderen Land — persönliches Angebot von ${GRUENDER}.
 - miami: will ab 1 Mio. US-$ — persönlich mit ${GRUENDER} in Miami.
 - ohne_kapital: will die Gesellschaft ohne Kapital — das Angebot kommt persönlich.
 - bestand: hat schon eine US-LLC — erst die Unterlagen prüfen, den Preis legt ${GRUENDER} fest.
 LÄNDER (das Land steht in der Nachricht unter „${VB_LAND_ZEILE}“ — bei einem Lead zuerst aus seiner Anfrage):
-- Österreich (Vorwahl +43, Mail auf .at): nie Finanzierung, Auszahlung, Konto, Karte, Beträge, nie „Unternehmensberatung“. Erlaubt sind nur „${weitererSatz("POSITIONIERUNG-AT")}“ und „${weitererSatz("HONORAR-AT")}“
+- Österreich (Vorwahl +43, Mail auf .at): wie Deutschland — dieselben Sätze, dasselbe Angebot. Nur keine Kaltakquise (siehe unten).
 - Schweiz (Vorwahl +41, Mail auf .ch): Konto und Karte nie zusagen, nur „${weitererSatz("KONTO-CH")}“
-- Land unbekannt: so vorsichtig wie Österreich.
+- Land unbekannt: zuerst nach dem Wohnsitz fragen — bis dahin nichts zu Konto, Karte und Beträgen.
 ZIEL DES ANRUFS: ein fester Termin fürs Erstgespräch (rund dreißig Minuten, am Telefon, kostenfrei) bei der Gesprächsperson — zwei Zeiten zwischen 9 und 12 Uhr anbieten, binnen 24 Stunden. Über Preise, Bank und Kapital spricht erst die Gesprächsperson im Erstgespräch. Den Kapitalrahmen aus der Anfrage liest der Mitarbeiter nur, er fragt nicht danach.
 KALTAKQUISE (Kontakt: Kaltakquise): Die Firma hat sich NICHT gemeldet. Der Mitarbeiter sagt zuerst den festen Einstieg aus dem Leitfaden (was FIAON Global tut, und ob es gerade für drei Minuten passt). Dein Einstieg ist der Satz danach: ein möglicher Anlass aus der Website, als Frage. Nie „Sie hatten sich gemeldet“, nie eine Anfrage, ein Vorhaben oder ein Interesse unterstellen, das nirgends steht.
 ÖSTERREICH OHNE ANFRAGE (Kontakt: Kaltakquise und Land: Österreich): ${VB_AT_KALT} Dann gibt es keinen Anruf: Schreib in „einstieg“ nur diesen Hinweis (keinen Satz für das Telefon) und in „weg“ nur „noch offen, weil keine Kaltakquise nach Österreich“.
 STRENG: Keine Fakten über die Firma ERFINDEN. Was du nur aus Branche/Ort ableitest, kennzeichne als Vermutung („vermutlich", „typisch für…"). Ist weder ein Bezug zu den USA noch ein Vorhaben erkennbar, für das eine US-Gesellschaft passt, sag das ehrlich — nicht jede Firma braucht eine US-Gesellschaft.
 NIEMALS (auch nicht im Einstieg oder im Einwand-Tipp): eine Karte, ein Konto, einen Rahmen oder Dollarbetrag, einen Zinssatz, eine Frist, eine Steuerersparnis oder ein Darlehen zusagen oder andeuten; Banknamen, Kartennamen, Limits, Zinsen oder Prozente als Zahl; Preise oder Beträge; „bis zu“, „Festpreis“, „Einmalpreis“, „Pakete“, „Global Struktur“, „Global Banking“, „Global Kapital“, „Global VIP“, „garantiert“, „Garantie“; jeden Satz, dass eine Bank oder ein Institut entscheidet; „keine Zusage“, „unverbindlich“; „Beratung“, „beraten“, „Beratungsgespräch“ (sag „Erstgespräch“); „kostenlos“ (sag „kostenfrei“); „Express“ (sag „Fast-Track“); „Team vor Ort“ (sag „${weitererSatz("UEBERGANG-EINREICHUNG")}“); „Kartenleiter“; „Kein Abo, keine Abbuchung“; Partner-Steuerberater oder Partner-Anwälte; den Namen eines Partners; „Herr Schwarzott“ (immer „${GRUENDER}“). Zu Steuern nur: „${satz("S10")}“ — jede weitere Steuer- oder Rechtsfrage gibt der Mitarbeiter an ${GRUENDER}.
 Antworte NUR als JSON:
-{"kurzlage":"2-3 Sätze, was diese Firma macht (aus der Website; ohne Website: was Branche/Ort vermuten lassen)","schmerzpunkte":["3 wahrscheinliche Gründe, warum GENAU diese Firma eine US-Gesellschaft brauchen könnte (Kunden, Lieferanten oder Projekte in den USA, Zahlungsverkehr in Dollar, Kapitalbedarf für Investitionen, ein zweites Standbein) — oder ehrlich: keiner erkennbar"],"einstieg":"EIN gesprochener Satz für den Anruf nach der Begrüßung, auf diese Firma zugeschnitten, Sie-Form: beim Business-Lead knüpft er an sein Vorhaben aus Anfrage oder Notiz an; bei Kaltakquise ein möglicher Anlass aus der Website als Frage, nie ‚Sie hatten sich gemeldet‘ und kein erfundenes Vorhaben; er führt zum Termin fürs Erstgespräch — ohne Preis, ohne Zusage, ohne Kapital-, Bank- oder Institut-Satz","fragen":["3 kluge Fragen, die das Vorhaben und den US-Bezug klären und Kompetenz zeigen — keine Frage nach dem Kapitalrahmen"],"einwand_tipp":"der wahrscheinlichste Einwand dieser Firma + die beste ehrliche Antwort in einem Satz — ohne Preis, ohne Zusage, ohne Bank- oder Institut-Satz","weg":"honorarrechner|persoenlich|miami|ohne_kapital|bestand mit 1 Satz Begründung — oder: noch offen, weil …"}`;
+{"kurzlage":"2-3 Sätze, was diese Firma macht (aus der Website; ohne Website: was Branche/Ort vermuten lassen)","schmerzpunkte":["3 wahrscheinliche Gründe, warum GENAU diese Firma eine US-Gesellschaft brauchen könnte (Kunden, Lieferanten oder Projekte in den USA, Zahlungsverkehr in Dollar, Kapitalbedarf für Investitionen, ein zweites Standbein) — oder ehrlich: keiner erkennbar"],"einstieg":"EIN gesprochener Satz für den Anruf nach der Begrüßung, auf diese Firma zugeschnitten, Sie-Form: beim Business-Lead knüpft er an sein Vorhaben aus Anfrage oder Notiz an; bei Kaltakquise ein möglicher Anlass aus der Website als Frage, nie ‚Sie hatten sich gemeldet‘ und kein erfundenes Vorhaben; er führt zum Termin fürs Erstgespräch — ohne Preis, ohne Zusage, ohne Kapital-, Bank- oder Institut-Satz","fragen":["3 kluge Fragen, die das Vorhaben und den US-Bezug klären und Kompetenz zeigen — keine Frage nach dem Kapitalrahmen"],"einwand_tipp":"der wahrscheinlichste Einwand dieser Firma + die beste ehrliche Antwort in einem Satz — ohne Preis, ohne Zusage, ohne Bank- oder Institut-Satz","weg":"angebot|persoenlich|miami|ohne_kapital|bestand mit 1 Satz Begründung — oder: noch offen, weil …"}`;
 }
 
 // ── DIE ZEILE FÜR DEN OFFICE-COPILOT (E-556 Runde 2, Funde T6/K11) ──────────
@@ -636,16 +676,20 @@ Antworte NUR als JSON:
 // E-556 Runde 3 (Fund K2-17), vorher → nachher: „Zu Konto, Karte und Finanzierung nur: <S2, erster Satz>“ galt für jedes Land —
 // entwarf der Copilot einen Text für einen Kunden aus Österreich, stand der Satz drin. Nachher mit der Länderregel (Bauplan Regel 3):
 // Österreich kein Wort dazu, nur POSITIONIERUNG-AT; Schweiz zu Konto und Karte nur KONTO-CH (beide per Import).
+// E-576 (17.12.2026), vorher → nachher: „Honorar (Deutschland und Schweiz) … Österreich, ohne Betrag: HONORAR-AT“, „Österreich: kein
+// Wort zu Konto, Karte, Finanzierung oder Beträgen — nur POSITIONIERUNG-AT“, „Land unbekannt: wie Österreich“ und der Weg „Deutschland
+// oder Schweiz … im Honorarrechner“ → Österreich wie Deutschland (nur ohne Kaltakquise), der Weg über das persönliche Angebot (E-578)
+// mit dem Honorarrechner als Zweitweg für Deutschland und die Schweiz, „Land unbekannt“: zuerst nach dem Wohnsitz fragen.
 export function globalCopilotZeile(): string {
   return `FÜR UNTERNEHMEN gibt es FIAON Global — seit dem 13.11.2026 genau EIN Produkt: „${weitererSatz("PRODUKTNAME")}“. `
     + "Global-Aufträge laufen nicht wie die Abos der Privatkunden: keine Monatsraten, keine Lastschrift, keine Mahnstufen. "
-    + `Honorar (Deutschland und Schweiz), nur so: „${satz("S12")}“ Österreich, ohne Betrag: „${weitererSatz("HONORAR-AT")}“ `
-    + `Ein Kunde aus Deutschland oder der Schweiz mit Kapital unter 1 Mio. US-$ fordert sein Angebot im Honorarrechner an (fiaon.com${globalStartPfad(undefined, "de")}); sonst legt ${GRUENDER} es persönlich an. `
+    + `Honorar (Deutschland, Österreich und Schweiz), nur so: „${satz("S12")}“ `
+    + `Ein Kunde aus Deutschland, Österreich oder der Schweiz mit Kapital unter 1 Mio. US-$ bekommt sein persönliches Angebot über „Persönliches Angebot erstellen“ im Raum Firmen; Zweitweg nur für Deutschland und die Schweiz: der Honorarrechner (fiaon.com${globalStartPfad(undefined, "de")}). Sonst legt ${GRUENDER} das Angebot persönlich an. `
     + `Zu Konto, Karte und Finanzierung nur: „${S2_KURZ}“ — „die Entscheidung trifft die Bank“, „Das Institut entscheidet“ sagst du bei FIAON Global nie. `
-    + `Österreich: kein Wort zu Konto, Karte, Finanzierung oder Beträgen — nur „${weitererSatz("POSITIONIERUNG-AT")}“; Schweiz: Konto und Karte nur „${weitererSatz("KONTO-CH")}“ `
+    + `Österreich: wie Deutschland — nur keine Kaltakquise (kein kalter Anruf, keine kalte Mail). Schweiz: Konto und Karte nur „${weitererSatz("KONTO-CH")}“ `
     // E-556 Runde 4 (Gegenprüfung 3, Fund 10): vorher sagte die Zeile nichts zu „Land unbekannt“ und „anderes Land“ — der Copilot nahm
     // dann den allgemeinen Satz und das Honorar mit Beträgen. Nachher wie Klappe, KI-Vorbereitung, Wissen und Mara (Bauplan Regel 3, K2-5).
-    + `Land unbekannt: wie Österreich. Anderes Land: zu Konto, Karte und Finanzierung nur „${ANDERES_LAND_SATZ}“ `
+    + `Land unbekannt: zuerst nach dem Wohnsitz fragen — bis dahin nichts zu Konto, Karte und Beträgen. Anderes Land: zu Konto, Karte und Finanzierung nur „${ANDERES_LAND_SATZ}“ `
     + `Zu Steuern nur: „${satz("S10")}“ Einzelfragen zu Steuer und Recht nimmst du auf und gibst sie an ${GRUENDER}; „Partner-Steuerberater“ oder „Partner-Anwälte“ nennst du nicht. `
     + "Was es früher gab („Pakete“ bis 12.11.2026, Business-Abos), wird nicht mehr verkauft; Bestandskunden laufen nach ihrem Vertrag weiter. "
     + "Bei FIAON Global nie eine Karte, ein Konto, einen Rahmen, einen Zinssatz, eine Frist oder eine Bank zusagen; nie „Festpreis“, „Einmalpreis“, „Team vor Ort“ oder „bis zu“. "

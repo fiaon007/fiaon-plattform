@@ -394,21 +394,18 @@ export function leadEinordnen(l: LeadLage, jetzt: Date, heute: string): LeadUrte
 /** Die Blöcke, die die Vertriebs-Ansicht als Arbeit zeigt — in der Reihenfolge des Tages. */
 export const VERTRIEB_ARBEIT: readonly LeadBlock[] = ["wartet", "rueckruf", "neu", "geplatzt", "nachfassen"];
 
-/** Landes-Hinweis für die Zeile: Österreich hat eigene Regeln (FMA, E-488) — nur den Termin vereinbaren. */
+/**
+ * Der Achtung-Hinweis einer Lead- oder Gesprächszeile: heute nur noch „Hat auf Englisch angefragt.“ (sonst null).
+ * E-576 (17.12.2026, Justin 16.12.: „Österreich FMA Regel löschen und behandeln wie jeden Klienten“), vorher → nachher: Vorher stand
+ * bei Österreich (Land, Vorwahl +43/0043 oder Mail-Endung .at) „Österreich: nur den Termin vereinbaren – nichts zu Kapital, Konto
+ * oder Karte sagen.“ (FMA, E-488) → nachher kein Länder-Hinweis mehr: Klienten aus Österreich wie aus Deutschland. Die Regel
+ * „keine Kaltakquise nach Österreich“ braucht diese Zeile nicht — beide Aufrufer (server/lib/fiaon-global-start.ts: Lead-Zeile und
+ * Gesprächszeile) zeigen nur Menschen, die sich selbst gemeldet haben oder einen Termin haben; die Karte im Raum Firmen trägt den
+ * Kaltakquise-Hinweis selbst (KALTAKQUISE_AT_KARTE). Land, Telefon und Mail bleiben in der Schnittstelle, damit die Aufrufer
+ * unverändert bleiben; gelesen werden sie nicht mehr.
+ */
 export function leadAchtung(ein: { land?: string | null; telefon?: string | null; email?: string | null; englisch?: boolean }): string | null {
-  const land = String(ein.land ?? "").trim().toLowerCase();
-  const tel = String(ein.telefon ?? "").replace(/[^\d+]/g, "");
-  // E-556 Runde 5 (09.12.2026, Gegenprüfung 4, Technik-Fund 7): auch die Mail-Endung .at — wie Cockpit, Info-Mail und Lead-Mails
-  // seit E-556 Runde 4 („Österreich gewinnt immer“). Hier ohne den Baustein shared/fiaon-global-vertrieb.ts (diese Datei lädt die Leiste
-  // jeder Office-Seite); dieselbe Mail-Endung wie infoMailLand.
-  const mail = String(ein.email ?? "").trim().toLowerCase().replace(/\.+$/, "");
-  const mailAt = mail.lastIndexOf("@") > 0 && mail.slice(mail.lastIndexOf("@") + 1).split(".").pop() === "at";
-  const at = land === "at" || land === "österreich" || land === "oesterreich" || land === "austria" || /^(\+43|0043)/.test(tel) || mailAt;
-  const teile2 = [
-    at ? "Österreich: nur den Termin vereinbaren – nichts zu Kapital, Konto oder Karte sagen." : null,
-    ein.englisch ? "Hat auf Englisch angefragt." : null,
-  ].filter(Boolean);
-  return teile2.length ? teile2.join(" ") : null;
+  return ein.englisch ? "Hat auf Englisch angefragt." : null;
 }
 
 /** Die leise zweite Zeile eines Leads: was er im Formular gewählt hat. */

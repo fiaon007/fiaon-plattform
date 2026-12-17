@@ -283,10 +283,12 @@ titel("7. „Was ich dem Kunden NICHT zusage“ — aus dem Leitfaden, nichts er
     && /^Die Frist-Zeile gilt nur für Verträge ab 16\.11\./.test(kap.verbote[2]) && /Justin fragen/.test(kap.verbote[2]) && kap.verbote[3] === n.verbote[1], kap.verbote.join(" | "));
   const s2Erster = FESTE_SAETZE.S2.de.slice(0, FESTE_SAETZE.S2.de.indexOf(". ") + 1);
   ok("K2 der erste Satz von S2 ist geholt, nicht getippt (ANTRAG_SATZ)", ANTRAG_SATZ === s2Erster && FESTE_SAETZE.S2.de.startsWith(`${ANTRAG_SATZ} `) && /Sie stellen ihn selbst\.$/.test(ANTRAG_SATZ), ANTRAG_SATZ);
-  ok("K2 Kapital: Kundensätze = [DE/CH] erster Satz von S2, [DE/CH] S7 mit der Frist-Zeile (GELD_ZURUECK.de.mittel[0]), S10",
-    kap.saetze.length === 3 && kap.saetze[0] === `[DE/CH] „${ANTRAG_SATZ}“`
-    && kap.saetze[1].includes("[DE/CH]") && kap.saetze[1].includes(FESTE_SAETZE.S7.de) && kap.saetze[1].includes(GELD_ZURUECK.de.mittel[0])
-    && /^„Spare ich damit Steuern/.test(kap.saetze[2]) && kap.saetze[2].includes(FESTE_SAETZE.S10.de), kap.saetze.join(" | "));
+  // E-576 (17.12.2026), vorher → nachher: Marke [DE/CH] („Österreich bekommt keinen Satz zu Anträgen bei Instituten“) → [DE/AT/CH]:
+  // Österreich wie Deutschland, dieselbe Marke wie im Leitfaden.
+  ok("K2 Kapital (E-576): Kundensätze = [DE/AT/CH] erster Satz von S2, [DE/AT/CH] S7 mit der Frist-Zeile (GELD_ZURUECK.de.mittel[0]), S10",
+    kap.saetze.length === 3 && kap.saetze[0] === `[DE/AT/CH] „${ANTRAG_SATZ}“`
+    && kap.saetze[1].includes("[DE/AT/CH]") && kap.saetze[1].includes(FESTE_SAETZE.S7.de) && kap.saetze[1].includes(GELD_ZURUECK.de.mittel[0])
+    && /^„Spare ich damit Steuern/.test(kap.saetze[2]) && kap.saetze[2].includes(FESTE_SAETZE.S10.de) && !/\[DE\/CH\]|\[nur DE\]/.test(kap.saetze.join(" ")), kap.saetze.join(" | "));
   ok("K2 Kapital: die Kundensätze bestehen Hauswand, Global-Regeln und die Bank-Satz-Wand", kap.saetze.every((s) => !wandPruefen(s).length && !globalWortPruefen(s).length && !radarBankVorbehalt(s)),
     kap.saetze.map((s) => [...wandPruefen(s).map((f) => f.treffer), ...globalWortPruefen(s).map((f) => f.treffer), radarBankVorbehalt(s) ?? ""].join(",")).join(" | "));
   ok("K2 Kapital: kein Institut-Satz, keine Kreditrahmen-und-Karten-Zusage", !/entscheidet|Kreditrahmen und (die )?(vereinbarten )?Karten/i.test([...kap.verbote, ...kap.saetze].join(" ")));

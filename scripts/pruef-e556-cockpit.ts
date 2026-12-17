@@ -101,7 +101,7 @@ ok((seite.match(/onClick=\{\(\) => void honorarrechnerKopieren\(\)\}/g) ?? []).l
 ok(/"Termin bei Justin eintragen"/.test(seite) && /KI-Vorbereitung/.test(seite), "„Termin bei Justin eintragen“ (Name bleibt) und „KI-Vorbereitung“ sind da");
 gleich(V.honorarrechnerUrl("de"), "https://fiaon.com/business/start", "honorarrechnerUrl(\"de\") — Pfad aus globalStartPfad() (Runde 2, T10; vorher verkaufPfad())");
 gleich(V.honorarrechnerUrl("en"), "https://fiaon.com/en/business/start", "honorarrechnerUrl(\"en\")");
-ok(V.GLOBAL_ANGEBOT_OEFFNEN.length >= 5 && V.GLOBAL_ANGEBOT_OEFFNEN[0].kunde === false && V.GLOBAL_ANGEBOT_OEFFNEN.some((s) => s.kunde), "GLOBAL_ANGEBOT_OEFFNEN: erst die Anweisung (nur DE/CH mit Kapital), dann Kundensätze");
+ok(V.GLOBAL_ANGEBOT_OEFFNEN.length >= 5 && V.GLOBAL_ANGEBOT_OEFFNEN[0].kunde === false && V.GLOBAL_ANGEBOT_OEFFNEN.some((s) => s.kunde), "GLOBAL_ANGEBOT_OEFFNEN: erst die Anweisung (E-576: das persönliche Angebot für DE/AT/CH mit Kapital, Honorarrechner als Zweitweg), dann Kundensätze");
 {
   // Der Länder-Hinweis in der Box: dieselbe Regel wie die Info-Mail (infoMailLand).
   const hinweis = seite.split("const angebotLandHinweis = ")[1]?.split(";\n")[0] ?? "";
@@ -145,7 +145,8 @@ ok(!/vorbereitung\.paket|Passendes Paket/.test(seite), "… und nie vorbereitung
   ok(/delete v\.paket;/.test(vb) && vb.indexOf("delete v.paket;") < vb.indexOf("INSERT INTO fiaon_firmen_log"), "Server: ein „paket“ des Modells fällt weg, bevor die Vorbereitung gespeichert wird");
   ok(/const system = globalVorbereitungSystem\(\);/.test(vb), "Server: die Anweisung kommt aus globalVorbereitungSystem()");
   const sys = V.globalVorbereitungSystem();
-  ok(/"weg":"honorarrechner\|persoenlich\|miami\|ohne_kapital\|bestand/.test(sys) && !/"paket":/.test(sys), "die Anweisung verlangt „weg“, nicht „paket“ (A1)");
+  // E-576 (17.12.2026): „honorarrechner“ → „angebot“ (das persönliche Angebot E-578 für Deutschland, Österreich und die Schweiz).
+  ok(/"weg":"angebot\|persoenlich\|miami\|ohne_kapital\|bestand/.test(sys) && !/"paket":/.test(sys), "die Anweisung verlangt „weg“, nicht „paket“ (A1; E-576: „angebot“ statt „honorarrechner“)");
 }
 
 // ═══════════════════════════════════════════════════════════════════════════
@@ -340,7 +341,8 @@ titel("H  Die Info-Mail, wie die Route sie baut (erfundene Firmen, *.example)");
 // ═══════════════════════════════════════════════════════════════════════════
 titel("I  Dieselben Namen wie im Leitfaden (Teil A1) und im Rundgang (Teil B): Was sie nennen, zeigt die Seite");
 {
-  const KNOEPFE = ["Angebot gemeinsam öffnen", "Honorarrechner-Link kopieren", "Info-Mail senden", "Termin bei Justin eintragen", "Passender Weg", "KI-Vorbereitung"];
+  // E-576 (17.12.2026): dazu „Persönliches Angebot erstellen“ — Leitfaden, KI-Vorbereitung und Copilot nennen den Knopf (E-578).
+  const KNOEPFE = ["Angebot gemeinsam öffnen", "Honorarrechner-Link kopieren", "Info-Mail senden", "Termin bei Justin eintragen", "Passender Weg", "KI-Vorbereitung", "Persönliches Angebot erstellen"];
   const leitfaden = V.globalLeitfaden().flatMap((b) => b.s.map((s) => s.text)).join("\n");
   const rundRoh = lies("client/src/pages/agent/rundgaenge.ts");
   const rund = (rundRoh.split("export const RUNDGANG_FIRMEN: RundgangSchritt[] = [")[1]?.split("\n];\n")[0] ?? "").split("\n").filter((z) => !z.trim().startsWith("//")).join("\n");
@@ -577,9 +579,12 @@ titel("L  E-556 Runde 5 (Gegenprüfung 4): Office-Texte ohne „Justin liest/fü
     }
   }
   // Startansicht (E-561): Österreich auch an der Mail-Endung — wie Cockpit und Info-Mail seit Runde 4.
+  // E-576 (17.12.2026), vorher → nachher: „Österreich: nur den Termin vereinbaren …“ bei Land, Vorwahl oder Mail-Endung .at → kein
+  // Länder-Hinweis mehr (Österreich wie Deutschland); die Aufrufer geben Land, Telefon und Mail weiter mit (unten), gelesen wird nur
+  // noch „englisch“.
   const ST = await import("../shared/fiaon-global-start");
-  gleich([ST.leadAchtung({ land: "DE", telefon: "+49 151 1", email: "office@firma.at" }), ST.leadAchtung({ land: null, telefon: "+49 151 1", email: "x@firma.de" })].map((x) => !!x && /Österreich/.test(x)),
-    [true, false], "Runde 5: Startansicht — „Österreich: nur den Termin vereinbaren …“ auch bei Mail-Endung .at (deutsche Nummer)");
+  gleich([ST.leadAchtung({ land: "DE", telefon: "+49 151 1", email: "office@firma.at" }), ST.leadAchtung({ land: "AT", telefon: "+43 660 1", email: "x@firma.at" }), ST.leadAchtung({ land: null, telefon: "+49 151 1", email: "x@firma.de" })],
+    [null, null, null], "Runde 5 / E-576: Startansicht — kein Österreich-Hinweis mehr (weder Land noch Vorwahl noch Mail-Endung .at)");
   ok(/achtung: leadAchtung\(\{ land: k\.land, telefon: k\.telefon, email: k\.email, englisch: k\.englisch \}\)/.test(lies("server/lib/fiaon-global-start.ts"))
     && /leadAchtung\(\{ land: k\?\.land \?\? null, telefon, email: k\?\.email \?\? null, englisch: k\?\.englisch \}\)/.test(lies("server/lib/fiaon-global-start.ts")),
     "Runde 5: Startansicht — beide Aufrufer geben die Mail-Adresse der Karte mit");

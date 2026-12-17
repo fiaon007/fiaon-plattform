@@ -271,8 +271,10 @@ ok(`Englisch: ${enTexte.length} Sätze ohne guarantee/advice/recommend/up to/Ban
 // Telefonregeln. Dazu: Länderregeln, die Schnittstellen für Teil A2 und C, der Kasten in global-logik.ts.
 titel("4. VERTRIEBSTEXTE (shared/fiaon-global-vertrieb.ts) — E-556, das eine Produkt");
 const ohneAnfuehrung = (t: string): string => t.replace(/[„“‚‘]/g, "");
-/** Länder-Marken im Leitfaden („[DE/CH]“, „[AT]“ …) und die Hinweise in Klammern — sie liest niemand vor. */
-const MARKEN = /\s*\[(?:DE\/CH|AT|CH|nur DE|bestehende US-LLC|anderes Land)[^\]]*\]\s*/g;
+/** Länder-Marken im Leitfaden („[DE/AT/CH]“, „[CH]“ …) und die Hinweise in Klammern — sie liest niemand vor. */
+// E-576 (17.12.2026): dazu [DE/AT] (vorher [nur DE]) und [DE/AT/CH] (vorher [DE/CH]); [AT] und [nur DE] bleiben erkannt, damit ein
+// Rückfall rot wird (Prüfung „keine [AT]-Marke mehr“ unten) statt still als Platzhalter durchzurutschen.
+const MARKEN = /\s*\[(?:DE\/AT\/CH|DE\/AT|DE\/CH|AT|CH|nur DE|bestehende US-LLC|anderes Land)[^\]]*\]\s*/g;
 /** Platzhalter wie im Gespräch (wie werkzeuge/leitfaden/leitfaden.mts) — erfundene Menschen, Nullnummer. */
 const IM_GESPRAECH: [RegExp, string][] = [
   [/\[Nachname\]/g, "Berger"], [/\[Ihr Name\]/g, "Max Beispiel"], [/\[Gesprächsperson\]/g, "Erika Beispiel"], [/\[Tag\]/g, "Dienstag"],
@@ -313,7 +315,7 @@ const AT_WAND = /finanzierung|auszahlung|\bkont(?:o|en)\w*|karte|kapital|kredit|
 // Route einsetzt (hier erfundene Menschen). Geprüft an jeder Stelle, an der ein Text einen Menschen nennt, und an jeder Klammer.
 /** Die Platzhalter des Leitfadens — jede andere Klammer (außer den Länder-Marken) wäre neu, vielleicht ein Name. */
 const PLATZHALTER_ERLAUBT = new Set(["Nachname", "Ihr Name", "Gesprächsperson", "Tag", "Uhrzeit", "Nummer", "gestern Abend", "so bald wie möglich", "Datum aus dem Angebot"]);
-const MARKE_ERLAUBT = /^(?:DE\/CH|AT|CH|nur DE|bestehende US-LLC|anderes Land)(?:,|$)/;
+const MARKE_ERLAUBT = /^(?:DE\/AT\/CH|DE\/AT|DE\/CH|AT|CH|nur DE|bestehende US-LLC|anderes Land)(?:,|$)/; // E-576: dazu DE/AT/CH und DE/AT
 /** Die Stellen, an denen ein Text einen Menschen nennt — und wer dort stehen darf. */
 const PERSON_STELLEN: [RegExp, readonly string[]][] = [
   [/hier ist (.+?) von FIAON/g, ["[Ihr Name]"]],
@@ -375,22 +377,30 @@ for (const { block, text } of kundensaetze) {
   regel("Leitfaden-Kundensätze: Sie-Form", !SIE_FORM.test(vorgelesen(text)), fall);
   // Wie der Leitfaden-Prüfer des Teams (werkzeuge/leitfaden/leitfaden.mts): Telefonregeln der Prüf-KI und die Worthygiene.
   const sprech = gesprochen(text);
-  // Länder: [AT] und alles ohne Marke außerhalb des Angebots-Blocks hört auch ein Kunde aus Österreich. Geprüft wird, was der
-  // Mitarbeiter SAGT (bei Einwänden die Antwort) — die Frage des Kunden („Bekomme ich ein US-Konto …?“) ist nicht unser Satz.
-  const marke = text.match(/\[(DE\/CH|AT|CH|nur DE|bestehende US-LLC|anderes Land)[^\]]*\]/)?.[1] ?? null;
+  // Länder: Geprüft wird, was der Mitarbeiter SAGT (bei Einwänden die Antwort) — die Frage des Kunden („Bekomme ich ein US-Konto …?“)
+  // ist nicht unser Satz.
+  // E-576 (17.12.2026), vorher → nachher: Vorher hörte ein Kunde aus Österreich [AT] und alles ohne Marke außerhalb des Angebots-Blocks,
+  // beides ohne Finanzierung, Konto, Karte, Kapital, Betrag (AT_WAND). Nachher hört er die Sätze für Deutschland ([DE/AT], [DE/AT/CH]);
+  // eine [AT]-Marke gibt es nicht mehr. AT_WAND bleibt für Sätze ohne Marke (die hört auch, wessen Land noch unklar ist: „bis dahin
+  // nichts zu Konto, Karte und Beträgen“), für die bestehende US-LLC und für ein anderes Land (persönlicher Weg).
+  const marke = text.match(/\[(DE\/AT\/CH|DE\/AT|DE\/CH|AT|CH|nur DE|bestehende US-LLC|anderes Land)[^\]]*\]/)?.[1] ?? null;
   regel("Leitfaden-Kundensätze: Telefonregeln (telefonRegeln) ohne Fund", telefonRegeln(sprech).length === 0, `${fall} → ${telefonRegeln(sprech).map((p) => `${p.schwere}:${p.regel}`).join(", ")}`);
   // E-556 Runde 3 (Fund K2-2), vorher → nachher: Runde 2 nahm hier „Unternehmensberatung“ aus der Worthygiene aus (der Kaltakquise-
   // Einstieg [DE/CH] war POSITIONIERUNG wörtlich). Der Einstieg kommt jetzt ohne das Wort aus — die Ausnahme ist wieder weg, jeder
   // gesprochene Satz besteht die Worthygiene wie im Leitfaden-Prüfer des Teams (werkzeuge/leitfaden/leitfaden.mts).
   regel("Leitfaden-Kundensätze: Worthygiene ohne Fund — ohne Ausnahme (K2-2)", worthygiene(sprech).length === 0, `${fall} → ${worthygiene(sprech).join(", ")}`);
   const fuerAlle = marke === null && block !== "Angebot und Abschluss";
-  if (marke === "AT" || fuerAlle || marke === "bestehende US-LLC" || marke === "anderes Land") regel("Leitfaden: Sätze für Österreich ohne Finanzierung, Konto, Karte, Kapital, Betrag, „Unternehmensberatung“", !AT_WAND.test(sprech), fall);
+  regel("Leitfaden (E-576): keine Marke [AT] oder [nur DE] mehr — Österreich hört die Sätze für Deutschland ([DE/AT], [DE/AT/CH])", marke !== "AT" && marke !== "nur DE", fall);
+  if (fuerAlle || marke === "bestehende US-LLC" || marke === "anderes Land") regel("Leitfaden: Sätze ohne Länder-Marke (Land noch unklar), für die bestehende US-LLC und für ein anderes Land ohne Finanzierung, Konto, Karte, Kapital, Betrag, „Unternehmensberatung“", !AT_WAND.test(sprech), fall);
   if (marke === "CH") regel("Leitfaden: Sätze für die Schweiz ohne Konto- und Kartenwort", !/\bkont(?:o|en)\w*|karte/i.test(sprech), fall);
-  // Die Global-Wortwand: Sätze ohne Marke gelten überall, [DE/CH] in Deutschland und der Schweiz.
+  // Die Global-Wortwand: Sätze ohne Marke gelten überall; [DE/AT] und [DE/AT/CH] wie Deutschland (Fläche „unterseite“), [DE/AT/CH],
+  // [DE/CH] und [CH] dazu in der Schweiz. E-576 (17.12.2026), vorher → nachher: Vorher liefen [AT]-Sätze über die Fläche „oesterreich“
+  // (die ORT-Regeln der Österreich-Seite auf fiaon.com) → nachher prüft sie keinen Satz mit Länder-Marke mehr; sie bleibt die strengste
+  // Fläche für Sätze ohne Marke, für die bestehende US-LLC und für ein anderes Land (wie AT_WAND oben).
   const z = vorgelesen(text);
-  if (marke === null || marke === "nur DE" || marke === "DE/CH" || marke === "bestehende US-LLC" || marke === "anderes Land") wandZeilen.unterseite.add(z);
-  if (marke === null || marke === "DE/CH" || marke === "CH" || marke === "bestehende US-LLC") wandZeilen.schweiz.add(z);
-  if (fuerAlle || marke === "AT" || marke === "bestehende US-LLC" || marke === "anderes Land") wandZeilen.oesterreich.add(z);
+  if (marke === null || marke === "DE/AT" || marke === "DE/AT/CH" || marke === "DE/CH" || marke === "bestehende US-LLC" || marke === "anderes Land") wandZeilen.unterseite.add(z);
+  if (marke === null || marke === "DE/AT/CH" || marke === "DE/CH" || marke === "CH" || marke === "bestehende US-LLC") wandZeilen.schweiz.add(z);
+  if (fuerAlle || marke === "bestehende US-LLC" || marke === "anderes Land") wandZeilen.oesterreich.add(z);
 }
 sammelAus(kundensaetze.length);
 // E-556 Runde 2 (Fund K12): vorher gegen eine Liste echter Namen geprüft → nachher ohne Klarnamen (personenFunde, oben).
@@ -400,11 +410,14 @@ sammelAus(kundensaetze.length + anweisungen.length);
   const kundenText = kundensaetze.map((x) => x.text).join("\n");
   const alles = [...kundensaetze, ...anweisungen].map((x) => x.text).join("\n");
   // Die festen Sätze stehen per Import drin — wortgleich (Bauplan Regel 1).
+  // E-576 (17.12.2026), vorher → nachher: HONORAR-AT, POSITIONIERUNG-AT (ganz) und S17 waren Pflicht (die Österreich-Fassungen) → sie
+  // stehen nicht mehr im Leitfaden (Prüfung „E-576 … Österreich-Sätze“ unten); der Kaltakquise-Einstieg behält den ersten Satz von
+  // POSITIONIERUNG-AT (Prüfung K2-2).
   const pflicht: [string, string][] = [
-    ["Rolle (beleg rolle)", beleg("rolle")], ["S12", satz("S12")], ["HONORAR-AT", weitererSatz("HONORAR-AT")], ["HONORAR-SCHLUSS", weitererSatz("HONORAR-SCHLUSS")],
+    ["Rolle (beleg rolle)", beleg("rolle")], ["S12", satz("S12")], ["HONORAR-SCHLUSS", weitererSatz("HONORAR-SCHLUSS")],
     ["Honorar vorab (beleg)", beleg("honorarVorab")], ["S7 mit der Frist-Zeile", `${satz("S7")} ${GELD_ZURUECK.de.mittel[0]}`], ["S2", satz("S2")],
     ["S5-C", satz("S5-C")], ["KONTO-CH", weitererSatz("KONTO-CH")], ["S10", satz("S10")], ["Für wen nicht (beleg)", beleg("fuerWenNicht")],
-    ["POSITIONIERUNG-AT", weitererSatz("POSITIONIERUNG-AT")], ["S17", satz("S17")], ["LEITSATZ", weitererSatz("LEITSATZ")],
+    ["LEITSATZ", weitererSatz("LEITSATZ")],
     ["MIAMI", weitererSatz("MIAMI")], ["UNTERLAGEN-ZUERST", weitererSatz("UNTERLAGEN-ZUERST")], ["SCHLUSS", weitererSatz("SCHLUSS")],
     ["Registernummer", `Companies House, Nr. ${FIAON_FIRMA.companyNo}`],
     ["Fast-Track mit Betrag aus SAETZE_BETRAEGE", `Fast-Track auf Wunsch: ${SAETZE_BETRAEGE.de.fastTrack} für Vorrang in allen Schritten. Sie wählen ihn in Ihrem Angebot.`],
@@ -440,8 +453,11 @@ sammelAus(kundensaetze.length + anweisungen.length);
     ok("Leitfaden (K2-2): Land unklar → zuerst nach dem Wohnsitz fragen (nicht mehr „die Fassung für Österreich“)", landUnklar === kalt + 3 && !b2.some((s) => /die Fassung für Österreich/.test(s.text)));
     ok("Leitfaden (K5): „Sie hatten sich … gemeldet“ steht genau einmal (nur der Lead-Satz)", kundensaetze.filter((x) => /hatten sich [^“]*gemeldet/.test(x.text)).length === 1);
   }
-  ok("Leitfaden: Nutzen und Termin für DE/CH und Österreich — mit der Gesprächsperson, zwei Zeiten", /\[DE\/CH\] „Im Erstgespräch zeigt Ihnen \[Gesprächsperson\] aus dem Büro von Justin Schwarzott in dreißig Minuten den Weg zu Ihrer US-Gesellschaft und was er kostet\. Am \[Tag\] um \[Uhrzeit\] Uhr oder am \[Tag\] um \[Uhrzeit\] Uhr ist ein Termin frei\./.test(kundenText)
-    && /\[AT\] „Im Erstgespräch zeigt Ihnen \[Gesprächsperson\] aus dem Büro von Justin Schwarzott in dreißig Minuten, wie wir Ihre US-Gesellschaft gründen\./.test(kundenText));
+  // E-576 (17.12.2026), vorher → nachher: zwei Fassungen ([DE/CH] „… den Weg … und was er kostet“, [AT] „… wie wir Ihre US-Gesellschaft
+  // gründen“) → EINE für Deutschland, Österreich und die Schweiz.
+  ok("Leitfaden (E-576): Nutzen und Termin — EINE Fassung für Deutschland, Österreich und die Schweiz, mit der Gesprächsperson, zwei Zeiten; keine Österreich-Fassung mehr",
+    /\[DE\/AT\/CH\] „Im Erstgespräch zeigt Ihnen \[Gesprächsperson\] aus dem Büro von Justin Schwarzott in dreißig Minuten den Weg zu Ihrer US-Gesellschaft und was er kostet\. Am \[Tag\] um \[Uhrzeit\] Uhr oder am \[Tag\] um \[Uhrzeit\] Uhr ist ein Termin frei\./.test(kundenText)
+    && !/wie wir Ihre US-Gesellschaft gründen/.test(kundenText) && kundensaetze.filter((x) => /„Im Erstgespräch zeigt Ihnen/.test(x.text)).length === 1);
   ok("Leitfaden: gebucht wird mit „Termin bei Justin eintragen“ — in die freien Zeiten der Gesprächsperson", anweisungen.some((x) => x.text.includes("„Termin bei Justin eintragen“") && x.text.includes("freien Zeiten der Gesprächsperson")));
   ok("Leitfaden: Plattform-Telefon nennt „Zu Beginn sagen“ und „Ohne Aufzeichnung fortsetzen“, zitiert den Aufnahme-Satz aber nicht", anweisungen.some((x) => x.text.includes("„Zu Beginn sagen“") && x.text.includes("„Ohne Aufzeichnung fortsetzen“")) && !/aufgezeichnet|Qualitätssicherung/.test(alles));
   ok("Leitfaden: WhatsApp nur mit dem Satz beim Häkchen (per Import, als Anweisung)", anweisungen.some((x) => x.text.includes(GLOBAL_WA_TELEFON_SATZ.de) && /Häkchen/.test(x.text)) && !kundensaetze.some((x) => x.text.includes(GLOBAL_WA_TELEFON_SATZ.de)));
@@ -459,6 +475,32 @@ sammelAus(kundensaetze.length + anweisungen.length);
     "Österreich:", "Schweiz:", "Land unbekannt", "Banknamen", "Limits", "Prozente als Zahl", "Visum"];
   for (const w of NIE_SOLL) regel("„Was du nie sagst“: jedes Verbot aus Bauplan Regel 2 und den Länderregeln steht drin", nie.includes(w), w);
   sammelAus(NIE_SOLL.length);
+  // ── E-576 (17.12.2026, Justin 16.12.: „Österreich FMA Regel löschen und behandeln wie jeden Klienten“) ─────────────────────────────
+  // Vorher → nachher: Österreich hatte eigene Sätze ([AT] POSITIONIERUNG-AT, S17, HONORAR-AT) und das Verbot „nie Finanzierung, Konto,
+  // Karte, Beträge“; „Land unbekannt“ hieß „so vorsichtig wie bei Österreich“ → Österreich wie Deutschland. Es bleibt: keine Kaltakquise
+  // nach Österreich (E-458, oben K2-1), und der Honorarrechner gilt weiter nur für Deutschland und die Schweiz.
+  {
+    const marken = [...alles.matchAll(/\[([^\]"\n]+)\]/g)].map((m) => m[1]).filter((m) => MARKE_ERLAUBT.test(m));
+    ok("Leitfaden (E-576): keine Marke [AT] und [nur DE] mehr; Konten und Karten [DE/AT], Finanzierung [DE/AT/CH]",
+      !marken.some((m) => /^(?:AT|nur DE)(?:,|$)/.test(m)) && marken.includes("DE/AT") && marken.includes("DE/AT/CH"), marken.join(" · "));
+    ok("Leitfaden (E-576): die sechs Schritte mit den neuen Marken — 3 und 4 [DE/AT], 5 und 6 [DE/AT/CH], 1 und 2 ohne Marke",
+      sechsSchritte("de", "DE").schritte.every((x) => kundenText.includes(`Schritt ${x.nr} · ${x.titel}${x.nr === 3 || x.nr === 4 ? " [DE/AT]" : x.nr >= 5 ? " [DE/AT/CH]" : ""} — „`)));
+    ok("Leitfaden (E-576): [DE/CH] nur noch am Honorarrechner — der nimmt aus Österreich nur eine Anfrage an",
+      kundensaetze.filter((x) => /\[DE\/CH[\],]/.test(x.text)).every((x) => /Honorarrechner/.test(x.text)) && kundensaetze.some((x) => /^\[DE\/CH\] „Ihr Honorar sehen Sie vorab im Honorarrechner/.test(x.text)));
+    ok("Leitfaden (E-576): die Österreich-Sätze POSITIONIERUNG-AT (ganz), S17 und HONORAR-AT stehen nicht mehr drin — der Kaltakquise-Einstieg behält den ersten Satz von POSITIONIERUNG-AT",
+      !alles.includes(weitererSatz("POSITIONIERUNG-AT")) && !alles.includes(satz("S17")) && !alles.includes(weitererSatz("HONORAR-AT"))
+      && kundenText.includes(`„${weitererSatz("POSITIONIERUNG-AT").split(/(?<=\.)\s+/)[0]} Passt es gerade für drei Minuten?“`));
+    ok("Leitfaden (E-576): kein Österreich-Verbot mehr — weder „nur den Termin vereinbaren“ noch „statt der sechs Schritte“ noch „Österreich: nie …“ oder „so vorsichtig wie bei Österreich“",
+      !/nur den Termin vereinbaren|statt der sechs Schritte|Österreich: nie|so vorsichtig wie (?:bei )?Österreich/.test(alles));
+    ok("Leitfaden (E-576): „Was du nie sagst“ — „Österreich: wie Deutschland — dieselben Sätze, dasselbe Angebot.“ und „Land unbekannt: zuerst nach dem Wohnsitz fragen …“",
+      nie.includes("Österreich: wie Deutschland — dieselben Sätze, dasselbe Angebot.") && nie.includes("Land unbekannt: zuerst nach dem Wohnsitz fragen — bis dahin nichts zu Konto, Karte und Beträgen."));
+    ok("Leitfaden (E-576): vor jedem Anruf — Länderregel nur noch für +41 (Schweiz); +43 (Österreich) wie Deutschland, aber keine Kaltakquise",
+      anweisungen.some((x) => x.block === "Vor jedem Anruf" && x.text.startsWith("Vorwahl +41 (Schweiz)? Dann gilt die Länderregel unten bei „Was du nie sagst“.") && x.text.includes("Vorwahl +43 (Österreich): dieselben Sätze wie für Deutschland — aber keine Kaltakquise.")));
+    ok("Leitfaden (E-576): „Ich wohne in Österreich. Geht das?“ — ein klares Ja (vorher POSITIONIERUNG-AT)",
+      kundensaetze.some((x) => x.text === "„Ich wohne in Österreich. Geht das?“ — „Ja, sehr gern. Wir begleiten Unternehmer aus Deutschland, Österreich und der Schweiz.“"));
+    ok("Leitfaden (E-576): „eingereicht“ gilt sicher nur beim Honorarrechner — die Anweisung sagt es",
+      anweisungen.some((x) => x.text.startsWith("Beim Honorarrechner heißt die Unterschrift „eingereicht“")));
+  }
   // Der Kasten „Was ich dem Kunden NICHT zusage“ (client/src/pages/agent/global-logik.ts, nichtZusagen) sucht genau diese vier Anfänge.
   const nieZu = anweisungen.filter((x) => /^NIE zusagen/.test(x.text)), steuerRecht = anweisungen.filter((x) => /^Steuer und Recht/.test(x.text));
   ok("Kasten in global-logik.ts: genau EINE Anweisung „NIE zusagen …“ (Karte, Rahmen, Zinssatz, Frist, Steuerersparnis, Darlehen, Banknamen) und EINE „Steuer und Recht …“, in dieser Reihenfolge",
@@ -473,8 +515,17 @@ sammelAus(kundensaetze.length + anweisungen.length);
 {
   const box = GLOBAL_ANGEBOT_OEFFNEN;
   const kunde = box.filter((s) => s.kunde).map((s) => s.text).join("\n");
-  ok("Angebot gemeinsam öffnen: Sätze UND Anweisungen, zuerst die Anweisung „Nur Deutschland und Schweiz …“",
-    Array.isArray(box) && box.length >= 8 && box.some((s) => s.kunde) && !box[0].kunde && box[0].text.startsWith("Nur Deutschland und Schweiz, mit Kapital, unter 1 Mio. US-$") && box[0].text.includes("persönlicher Weg (Justin legt das Angebot an)"));
+  // E-576 (17.12.2026), vorher → nachher: zuerst „Nur Deutschland und Schweiz, mit Kapital, unter 1 Mio. US-$ … Österreich, andere
+  // Länder …: persönlicher Weg“ → zuerst das persönliche Angebot für Deutschland, Österreich und die Schweiz (Knopf E-578), dann der
+  // Honorarrechner als Zweitweg nur für Deutschland und die Schweiz; die Kundensätze danach bleiben Zeichen für Zeichen.
+  ok("Angebot gemeinsam öffnen (E-576): Sätze UND Anweisungen — zuerst das persönliche Angebot für Deutschland, Österreich und Schweiz, dann der Honorarrechner als Zweitweg (nur Deutschland und Schweiz)",
+    Array.isArray(box) && box.length >= 9 && box.some((s) => s.kunde) && !box[0].kunde && !box[1].kunde
+    && box[0].text.startsWith("Deutschland, Österreich und Schweiz, mit Kapital, unter 1 Mio. US-$") && box[0].text.includes("„Persönliches Angebot erstellen“")
+    && box[0].text.includes("persönlicher Weg (Justin legt das Angebot an)") && !/^Nur Deutschland und Schweiz/.test(box[0].text)
+    // E-584 (17.12.2026): direkt nach dem persönlichen Angebot die Anweisung „Prüfung starten“ (kostet nichts, bindet nicht; Unterschrift nach der Freigabe).
+    && !box[2].kunde && box[1].text.startsWith("Beim persönlichen Angebot klickt der Kunde auf seiner Seite „Prüfung starten“") && box[1].text.includes("nach Justins Freigabe unterschreibt der Kunde")
+    && box[2].text.startsWith("Zweitweg, nur Deutschland und Schweiz: der Honorarrechner") && box[2].text.includes("aus Österreich nimmt er nur eine Anfrage an")
+    && box[3].kunde && box[3].text.startsWith("„Ihr persönliches Angebot fordern Sie auf fiaon.com im Honorarrechner an."));
   ok("Angebot gemeinsam öffnen: Honorarrechner, Auftrag online, Vertrag mit der Auftragsbestätigung, vorher zahlen Sie nichts",
     kunde.includes(`Ihr persönliches Angebot fordern Sie auf fiaon.com im Honorarrechner an. ${weitererSatz("SCHLUSS")}`)
     && kunde.includes("Danach öffnet sich Ihr persönliches Angebot; Ihren Auftrag erteilen Sie online. Mit unserer Auftragsbestätigung kommt Ihr Vertrag zustande. Vorher zahlen Sie nichts."));
@@ -773,15 +824,30 @@ for (const flaeche of ["unterseite", "schweiz", "oesterreich"] as Flaeche[]) {
   const system = globalVorbereitungSystem();
   const zeilen = system.split("\n");
   const ohneVerbote = zeilen.filter((z) => !z.startsWith("NIEMALS")).join("\n");
-  ok("KI-Vorbereitung: JSON wie bisher, aber Feld „weg“ statt „paket“ (honorarrechner|persoenlich|miami|ohne_kapital|bestand)",
-    system.includes(`"weg":"honorarrechner|persoenlich|miami|ohne_kapital|bestand mit 1 Satz Begründung — oder: noch offen, weil …"`) && !/"paket"/.test(system)
+  // E-576 (17.12.2026), vorher → nachher: „honorarrechner|persoenlich|…“ → „angebot|persoenlich|…“ (das persönliche Angebot E-578 für
+  // Deutschland, Österreich und die Schweiz; der Honorarrechner ist dort der Zweitweg). Das Cockpit zeigt „weg“ nur als Text.
+  ok("KI-Vorbereitung: JSON wie bisher, aber Feld „weg“ statt „paket“ (angebot|persoenlich|miami|ohne_kapital|bestand — E-576: „angebot“ statt „honorarrechner“)",
+    system.includes(`"weg":"angebot|persoenlich|miami|ohne_kapital|bestand mit 1 Satz Begründung — oder: noch offen, weil …"`) && !/"paket"/.test(system)
     && ["kurzlage", "schmerzpunkte", "einstieg", "fragen", "einwand_tipp"].every((f) => system.includes(`"${f}":`)) && /Antworte NUR als JSON/.test(system));
   ok("KI-Vorbereitung: kein Paketschlüssel, kein business_*", !/global_(?:struktur|banking|kapital|vip)|business_(?:starter|pro|ultra|enterprise)/.test(system));
   ok("KI-Vorbereitung: das eine Produkt, die sechs Schritte, S12 als Wissen", system.includes(`„${weitererSatz("PRODUKTNAME")}“`) && system.includes(satz("S12"))
     && sechsSchritte("de", "DE").schritte.every((x) => system.includes(`${x.nr}. ${x.titel}`) && system.includes(x.satz)) && /NUR Hintergrundwissen/.test(system));
-  ok("KI-Vorbereitung: die Weiche (Honorarrechner, persönlich, Miami, ohne Kapital, bestehende LLC)", /- honorarrechner: Wohnsitz Deutschland oder Schweiz, will Kapital, Kapitalrahmen unter 1 Mio\. US-\$/.test(system)
-    && /- persoenlich: Wohnsitz Österreich oder ein anderes Land/.test(system) && /- miami: will ab 1 Mio\. US-\$/.test(system) && /- ohne_kapital:/.test(system) && /- bestand: hat schon eine US-LLC/.test(system));
-  ok("KI-Vorbereitung: Länderregeln (Österreich, Schweiz, unbekannt wie Österreich)", system.includes(weitererSatz("POSITIONIERUNG-AT")) && system.includes(weitererSatz("HONORAR-AT")) && system.includes(weitererSatz("KONTO-CH")) && /Land unbekannt: so vorsichtig wie Österreich/.test(system));
+  ok("KI-Vorbereitung (E-576): die Weiche — persönliches Angebot für Deutschland, Österreich und Schweiz (Zweitweg Honorarrechner nur Deutschland und Schweiz), persönlich nur noch für ein anderes Land, Miami, ohne Kapital, bestehende LLC",
+    system.includes("- angebot: Wohnsitz Deutschland, Österreich oder Schweiz, will Kapital, Kapitalrahmen unter 1 Mio. US-$ — das persönliche Angebot („Persönliches Angebot erstellen“ im Raum Firmen), am besten gemeinsam im Erstgespräch; Zweitweg nur für Deutschland und die Schweiz: der Honorarrechner auf fiaon.com.")
+    && /- persoenlich: Wohnsitz in einem anderen Land — persönliches Angebot von Justin Schwarzott\./.test(system) && !/- honorarrechner:|Wohnsitz Österreich oder ein anderes Land/.test(system)
+    && /- miami: will ab 1 Mio\. US-\$/.test(system) && /- ohne_kapital:/.test(system) && /- bestand: hat schon eine US-LLC/.test(system));
+  // E-576 (17.12.2026), vorher → nachher: „Österreich: nie Finanzierung, Auszahlung, Konto, Karte, Beträge … Erlaubt sind nur
+  // POSITIONIERUNG-AT und HONORAR-AT“, „Land unbekannt: so vorsichtig wie Österreich“, Marken [nur DE]/[DE/CH] → Österreich wie
+  // Deutschland (nur keine Kaltakquise), „Land unbekannt: zuerst nach dem Wohnsitz fragen …“, Marken [DE/AT]/[DE/AT/CH]. Die Schweiz bleibt.
+  ok("KI-Vorbereitung (E-576): Länderregeln — Österreich wie Deutschland (nur keine Kaltakquise), Schweiz KONTO-CH, Land unbekannt: zuerst nach dem Wohnsitz fragen; keine Österreich-Sätze mehr",
+    system.includes("- Österreich (Vorwahl +43, Mail auf .at): wie Deutschland — dieselben Sätze, dasselbe Angebot. Nur keine Kaltakquise (siehe unten).")
+    && system.includes(`- Schweiz (Vorwahl +41, Mail auf .ch): Konto und Karte nie zusagen, nur „${weitererSatz("KONTO-CH")}“`)
+    && system.includes("- Land unbekannt: zuerst nach dem Wohnsitz fragen — bis dahin nichts zu Konto, Karte und Beträgen.")
+    && !system.includes(weitererSatz("POSITIONIERUNG-AT")) && !system.includes(weitererSatz("HONORAR-AT")) && !/so vorsichtig wie Österreich|Österreich[^\n]*: nie Finanzierung/.test(system));
+  ok("KI-Vorbereitung (E-576): die Marken der sechs Schritte — [DE/AT] und [DE/AT/CH], erklärt in der Zeile davor; kein [nur DE] und [DE/CH] mehr",
+    system.includes("Was FIAON tut, in sechs Schritten ([DE/AT] = Wohnsitz Deutschland oder Österreich, [DE/AT/CH] = Deutschland, Österreich und Schweiz):")
+    && sechsSchritte("de", "DE").schritte.every((x) => system.includes(`${x.nr}. ${x.titel}${x.nr === 3 || x.nr === 4 ? " [DE/AT]" : x.nr >= 5 ? " [DE/AT/CH]" : ""}: ${x.satz}`))
+    && !/\[nur DE\]|\[DE\/CH\]/.test(system));
   ok("KI-Vorbereitung: Ziel = fester Termin fürs Erstgespräch bei der Gesprächsperson", /ZIEL DES ANRUFS: ein fester Termin fürs Erstgespräch/.test(system) && /Gesprächsperson/.test(system));
   ok("KI-Vorbereitung: verbietet Zusagen, Preise, Banknamen, Institut-Satz, Paket- und Partner-Sätze (Bauplan Regel 2)", /^NIEMALS/m.test(system)
     && ["Banknamen", "Preise oder Beträge", "„bis zu“", "„Festpreis“", "„Einmalpreis“", "„Pakete“", "„Global VIP“", "„garantiert“", "dass eine Bank oder ein Institut entscheidet", "„keine Zusage“",
@@ -801,8 +867,9 @@ for (const flaeche of ["unterseite", "schweiz", "oesterreich"] as Flaeche[]) {
       "· Kontakt: Kaltakquise (hat sich NICHT bei uns gemeldet) · Land laut Anfrage/Vorwahl/Mail-Endung: unbekannt",
       "· Kontakt: Business-Lead (hat sich selbst bei uns gemeldet) · Land laut Anfrage/Vorwahl/Mail-Endung: Schweiz",
       "· Kontakt: Kaltakquise (hat sich NICHT bei uns gemeldet) · Land laut Anfrage/Vorwahl/Mail-Endung: ein anderes Land (außerhalb von Deutschland, Österreich und der Schweiz)"]);
-  ok("KI-Vorbereitung (T4/K21): die Anweisung liest genau diese Wörter („Kontakt“, „Land laut Anfrage/Vorwahl/Mail-Endung“, „unbekannt“ wie Österreich)",
-    /unter „Kontakt“/.test(system) && system.includes("LÄNDER (das Land steht in der Nachricht unter „Land laut Anfrage/Vorwahl/Mail-Endung“") && /Land unbekannt: so vorsichtig wie Österreich/.test(system));
+  // E-576 (17.12.2026): „unbekannt“ heißt nicht mehr „wie Österreich“, sondern „zuerst nach dem Wohnsitz fragen“.
+  ok("KI-Vorbereitung (T4/K21, E-576): die Anweisung liest genau diese Wörter („Kontakt“, „Land laut Anfrage/Vorwahl/Mail-Endung“, „unbekannt“: zuerst nach dem Wohnsitz fragen)",
+    /unter „Kontakt“/.test(system) && system.includes("LÄNDER (das Land steht in der Nachricht unter „Land laut Anfrage/Vorwahl/Mail-Endung“") && /Land unbekannt: zuerst nach dem Wohnsitz fragen/.test(system));
   // E-556 Runde 3 (Fund K2-1): Österreich OHNE Anfrage — derselbe Hinweis wie in der Leitfaden-Klappe, in der Zeile der Route und in
   // der Anweisung (wortgleich); mit Anfrage (Lead) und für jedes andere Land bleibt die Zeile wie in Runde 2 (oben Zeichen für Zeichen).
   const AT_KALT = "Österreich: keine Kaltakquise — eine Firma aus Österreich rufen wir nur an, wenn sie sich selbst gemeldet hat (Business-Lead).";
@@ -835,22 +902,32 @@ for (const flaeche of ["unterseite", "schweiz", "oesterreich"] as Flaeche[]) {
     && !/EINMALPREISE|auf eigenes Mandat|Steuerberatern und Anwälten/.test(assistent));
   const cop = globalCopilotZeile();
   const ohneZitat = cop.replace(/„[^“]*“/g, "");
-  ok("Copilot-Zeile: das eine Produkt, Honorar S12 (Österreich HONORAR-AT), erster Satz von S2, S10, Einzelfragen an Justin Schwarzott",
-    cop.includes(`„${weitererSatz("PRODUKTNAME")}“`) && cop.includes(`„${satz("S12")}“`) && cop.includes(`„${weitererSatz("HONORAR-AT")}“`)
+  // E-576 (17.12.2026), vorher → nachher: „Honorar (Deutschland und Schweiz) … Österreich, ohne Betrag: HONORAR-AT“ → S12 für
+  // Deutschland, Österreich und die Schweiz; HONORAR-AT steht nicht mehr in der Zeile.
+  ok("Copilot-Zeile (E-576): das eine Produkt, Honorar S12 für Deutschland, Österreich und Schweiz (kein HONORAR-AT mehr), erster Satz von S2, S10, Einzelfragen an Justin Schwarzott",
+    cop.includes(`„${weitererSatz("PRODUKTNAME")}“`) && cop.includes(`Honorar (Deutschland, Österreich und Schweiz), nur so: „${satz("S12")}“ `) && !cop.includes(weitererSatz("HONORAR-AT"))
     && cop.includes(`„${satz("S2").split(/(?<=\.)\s+/)[0]}“`) && !cop.includes(satz("S2")) && cop.includes(`„${satz("S10")}“`) && /Einzelfragen zu Steuer und Recht nimmst du auf und gibst sie an Justin Schwarzott/.test(cop));
+  ok("Copilot-Zeile (E-576): der Weg zum Angebot — das persönliche Angebot für Deutschland, Österreich und Schweiz, Zweitweg Honorarrechner nur Deutschland und Schweiz, sonst Justin Schwarzott",
+    cop.includes(`Ein Kunde aus Deutschland, Österreich oder der Schweiz mit Kapital unter 1 Mio. US-$ bekommt sein persönliches Angebot über „Persönliches Angebot erstellen“ im Raum Firmen; Zweitweg nur für Deutschland und die Schweiz: der Honorarrechner (fiaon.com${globalStartPfad(undefined, "de")}). Sonst legt Justin Schwarzott das Angebot persönlich an. `)
+    && !/Ein Kunde aus Deutschland oder der Schweiz/.test(cop));
   ok("Copilot-Zeile: verbotene Wörter nur in „…“ (als Verbot) — außerhalb kein Paket, Festpreis, Partner-Fachleute, Mandat, Institut-Satz, Betrag",
     e556Funde(ohneZitat).length === 0 && !radarBankVorbehalt(ohneZitat) && !/Mandat|€|EINMALIG|Global (?:Struktur|Banking|Kapital|VIP)/i.test(ohneZitat), `${e556Funde(ohneZitat).join(", ")} ${radarBankVorbehalt(ohneZitat) ?? ""}`);
   ok("Copilot-Zeile: kein alter Paketname, kein alter Paketpreis, als Personen nur Justin Schwarzott", !GLOBAL_PAKETE.some((g) => cop.includes(g.de.name) || cop.includes(globalPreisText(g.key))) && personenFunde(cop).length === 0);
   ok("Copilot-Zeile: der Satz „die Entscheidung trifft die Bank“ (Privat-Regel des Copilots) gilt für FIAON Global ausdrücklich nicht", /„die Entscheidung trifft die Bank“, „Das Institut entscheidet“ sagst du bei FIAON Global nie/.test(cop));
   // E-556 Runde 3 (Fund K2-17), vorher → nachher: „Zu Konto, Karte und Finanzierung nur: <S2, erster Satz>“ galt für jedes Land →
   // dazu die Länderregel (Bauplan Regel 3) mit den festen Sätzen per Import.
-  ok("Copilot-Zeile (K2-17): Länderregel — Österreich kein Wort zu Konto, Karte, Finanzierung oder Beträgen, nur POSITIONIERUNG-AT; Schweiz zu Konto und Karte nur KONTO-CH",
-    cop.includes(`Österreich: kein Wort zu Konto, Karte, Finanzierung oder Beträgen — nur „${weitererSatz("POSITIONIERUNG-AT")}“; Schweiz: Konto und Karte nur „${weitererSatz("KONTO-CH")}“ `)
-    && cop.indexOf("Österreich: kein Wort zu Konto") > cop.indexOf("Zu Konto, Karte und Finanzierung nur:") && cop.indexOf("Österreich: kein Wort zu Konto") < cop.indexOf("Zu Steuern nur:"));
-  // E-556 Runde 4 (Gegenprüfung 3, Fund 10): dazu „Land unbekannt“ (wie Österreich) und „anderes Land“ (der Leitfaden-Satz).
-  ok("Copilot-Zeile (Runde 4): Land unbekannt wie Österreich; anderes Land zu Konto, Karte und Finanzierung nur der Leitfaden-Satz — vor „Zu Steuern nur:“",
-    cop.includes("Land unbekannt: wie Österreich. Anderes Land: zu Konto, Karte und Finanzierung nur „Für Ihren Wohnsitz besprechen wir Ihr Vorhaben persönlich.“ ")
-    && cop.indexOf("Land unbekannt: wie Österreich.") > cop.indexOf("Schweiz: Konto und Karte nur") && cop.indexOf("Land unbekannt: wie Österreich.") < cop.indexOf("Zu Steuern nur:"));
+  // E-576 (17.12.2026), vorher → nachher: „Österreich: kein Wort zu Konto, Karte, Finanzierung oder Beträgen — nur POSITIONIERUNG-AT“
+  // → „Österreich: wie Deutschland — nur keine Kaltakquise …“; die Schweiz bleibt bei KONTO-CH.
+  ok("Copilot-Zeile (K2-17, E-576): Länderregel — Österreich wie Deutschland (nur keine Kaltakquise), kein POSITIONIERUNG-AT mehr; Schweiz zu Konto und Karte nur KONTO-CH",
+    cop.includes(`Österreich: wie Deutschland — nur keine Kaltakquise (kein kalter Anruf, keine kalte Mail). Schweiz: Konto und Karte nur „${weitererSatz("KONTO-CH")}“ `)
+    && !cop.includes(weitererSatz("POSITIONIERUNG-AT")) && !/Österreich: kein Wort/.test(cop)
+    && cop.indexOf("Österreich: wie Deutschland") > cop.indexOf("Zu Konto, Karte und Finanzierung nur:") && cop.indexOf("Österreich: wie Deutschland") < cop.indexOf("Zu Steuern nur:"));
+  // E-556 Runde 4 (Gegenprüfung 3, Fund 10): dazu „Land unbekannt“ und „anderes Land“ (der Leitfaden-Satz).
+  // E-576 (17.12.2026), vorher → nachher: „Land unbekannt: wie Österreich.“ → „Land unbekannt: zuerst nach dem Wohnsitz fragen …“.
+  ok("Copilot-Zeile (Runde 4, E-576): Land unbekannt — zuerst nach dem Wohnsitz fragen; anderes Land zu Konto, Karte und Finanzierung nur der Leitfaden-Satz — vor „Zu Steuern nur:“",
+    cop.includes("Land unbekannt: zuerst nach dem Wohnsitz fragen — bis dahin nichts zu Konto, Karte und Beträgen. Anderes Land: zu Konto, Karte und Finanzierung nur „Für Ihren Wohnsitz besprechen wir Ihr Vorhaben persönlich.“ ")
+    && !/wie Österreich/.test(cop)
+    && cop.indexOf("Land unbekannt:") > cop.indexOf("Schweiz: Konto und Karte nur") && cop.indexOf("Land unbekannt:") < cop.indexOf("Zu Steuern nur:"));
 }
 
 // ═══════════════════════════════════════════════════════════════════════════

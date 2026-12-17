@@ -112,9 +112,13 @@ gleich(b({ status: "termin" }), "neu", "Karte auf „Termin“, aber kein Termin
 gleich(S.VERTRIEB_ARBEIT, ["wartet", "rueckruf", "neu", "geplatzt", "nachfassen"], "Reihenfolge des Tages im Vertrieb");
 const alleBloecke = new Set(["wartet", "rueckruf", "neu", "geplatzt", "nachfassen", "spaeter", "ruhen", "nicht_anrufen", "termin_steht", "ergebnis_fehlt", "ohne_angebot", "angebot", "kunde", "aus"]);
 ok([{}, { anrufe: 3 }, { hatAuftrag: true }, { abgesagt: true }, { termin: termin("gebucht", "2027-01-01T10:00:00Z") }].every((x) => alleBloecke.has(b(x as any))), "jeder Lead landet in genau einem bekannten Block");
-gleich([S.leadAchtung({ land: "AT" }), S.leadAchtung({ telefon: "+43 660 1234567" }), S.leadAchtung({ land: "DE", telefon: "+49 151 1" })].map((x) => !!x && /Österreich/.test(x)), [true, true, false], "Österreich-Hinweis aus Land oder Vorwahl (E-488)");
-ok(/nichts zu Kapital, Konto oder Karte/.test(String(S.leadAchtung({ land: "Österreich" }))), "Österreich: „nur den Termin vereinbaren – nichts zu Kapital, Konto oder Karte“");
-ok(/Englisch/.test(String(S.leadAchtung({ englisch: true }))), "Anfrage auf Englisch steht in der Zeile");
+// E-576 (17.12.2026), vorher → nachher: „Österreich-Hinweis aus Land oder Vorwahl (E-488)“ und „Österreich: nur den Termin vereinbaren –
+// nichts zu Kapital, Konto oder Karte“ → kein Länder-Hinweis mehr (Justin 16.12.: „Österreich FMA Regel löschen und behandeln wie jeden
+// Klienten“). Es bleibt nur „Hat auf Englisch angefragt.“ — auch bei einem Lead aus Österreich.
+gleich([S.leadAchtung({ land: "AT" }), S.leadAchtung({ telefon: "+43 660 1234567" }), S.leadAchtung({ land: "Österreich" }), S.leadAchtung({ email: "info@firma.at" }), S.leadAchtung({ land: "DE", telefon: "+49 151 1" })],
+  [null, null, null, null, null], "E-576: kein Österreich-Hinweis mehr (Land, Vorwahl oder Mail-Endung .at) — Österreich wie Deutschland");
+ok(!/Österreich|Kapital|Konto|Karte/.test(String(S.leadAchtung({ land: "AT", telefon: "+43 660 1234567", email: "info@firma.at", englisch: true }))), "E-576: auch zusammen mit Englisch kein Wort zu Österreich, Kapital, Konto oder Karte");
+gleich([S.leadAchtung({ englisch: true }), S.leadAchtung({ land: "AT", englisch: true })], ["Hat auf Englisch angefragt.", "Hat auf Englisch angefragt."], "Anfrage auf Englisch steht in der Zeile (auch bei einem Lead aus Österreich)");
 gleich(S.leadZusatz([{ schluessel: "kapitalrahmen_ziel", frage: "Welchen Kapitalrahmen planen Sie als Ziel?", antwort: "100.000 $ – 250.000 $" }, { schluessel: "wann_starten", frage: "Wann möchten Sie starten?", antwort: "So bald wie möglich" }], "10-16 Uhr"),
   "Rahmen: 100.000 $ – 250.000 $ · Start: So bald wie möglich · Erreichbar: 10-16 Uhr", "die leise Zeile: Rahmen, Start, Erreichbarkeit aus dem Formular");
 gleich(S.leadZusatz([], null), null, "ohne Formular-Antworten keine leere Zeile");

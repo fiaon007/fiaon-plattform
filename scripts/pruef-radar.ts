@@ -1756,6 +1756,17 @@ abschnitt("E-556 · Maras Fakten nach Land, Honorar-Zeile, Platzhalter-Wand");
   ok(ch.includes(S.weitererSatz("KONTO-CH")) && !ch.includes(S.satz("S2")) && !schritte.filter((x) => x.nr === 3 || x.nr === 4).some((x) => ch.includes(x.satz)) && ch.includes(S.satz("S7")),
     "CH: KONTO-CH statt S2, ohne Schritt 3 und 4 (Konten, Kreditkarten), Geld zurück (S7) gilt");
   ok(at.includes(S.weitererSatz("POSITIONIERUNG-AT")) && at.includes(S.satz("S17")) && at.includes(S.weitererSatz("HONORAR-AT")), "AT: POSITIONIERUNG-AT, S17 und HONORAR-AT");
+  // E-576 (17.12.2026): Der Team-Leitfaden führt Österreich jetzt wie Deutschland ([DE/AT], [DE/AT/CH]; seine [AT]-Zeilen sind weg).
+  // Mara bleibt bei ihrer Österreich-Regel (Auftrag 17.12.: Mara unverändert) — die neuen Marken gelten für sie wie vorher [nur DE] und
+  // [DE/CH], die Österreich-Sätze kommen aus MARA_AT_FAKTEN (server/lib/fiaon-radar-faden.ts). Probe: zwei [DE/AT/CH]-Sätze ohne
+  // Bank- und Kontowort stehen bei Deutschland und der Schweiz, nicht bei Österreich; keine Marke bleibt als Platzhalter liegen.
+  {
+    const zahlung = "„Sie zahlen per Rechnung und Überweisung an die", teuer = `„Das ist mir zu teuer.“ — „${S.weitererSatz("HONORAR-SCHLUSS")}“`;
+    ok(de.includes(zahlung) && ch.includes(zahlung) && de.includes(teuer) && ch.includes(teuer) && !at.includes(zahlung) && !at.includes(teuer),
+      "E-576: Leitfaden-Sätze mit [DE/AT/CH] stehen in Maras Fakten für DE und CH, nicht für AT (Mara bleibt bei ihrer Österreich-Regel)");
+    ok(/"DE\/AT": \["DE"\], "DE\/AT\/CH": \["DE", "CH"\]/.test(lies("server/lib/fiaon-radar-faden.ts")) && /const aus: string\[\] = land === "AT" \? \[\.\.\.MARA_AT_FAKTEN\] : \[\];/.test(lies("server/lib/fiaon-radar-faden.ts")),
+      "E-576: LEITFADEN_MARKEN kennt [DE/AT] und [DE/AT/CH]; Österreich beginnt mit MARA_AT_FAKTEN (Quelltext)");
+  }
   ok(!/Finanzierung|Auszahlung|Kapital|Kredit|Konto|Konten|Karte|Bank|Honorarrechner|Unternehmensberatung|US-\$|Dollar/i.test(at) && !at.includes(S.satz("S7")),
     "AT: kein Wort zu Finanzierung, Kapital, Konto, Karte, kein Honorarrechner, kein Geld-zurück (FMA, E-488)");
   // Die Honorar-Zeile ersetzt „Pakete (nur bei Preisfrage): … einmalig“.

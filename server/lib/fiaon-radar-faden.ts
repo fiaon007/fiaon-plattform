@@ -746,10 +746,25 @@ const MARA_JE_ART: Partial<Record<RadarAntwortArt | "wiedervorlage", string>> = 
 // fallen heraus); Beträge stehen nur in EINER Honorar-Zeile (S12, Österreich HONORAR-AT); ein Platzhalter in Maras Antwort hält
 // sie als Entwurf an.
 
-/** Länder-Marken des Leitfadens → für welches Firmenland der Satz gilt. Eine Marke, die hier nicht steht, gilt als Platzhalter. */
+/**
+ * Länder-Marken des Leitfadens → für welches Firmenland der Satz gilt. Eine Marke, die hier nicht steht, gilt als Platzhalter.
+ * E-576 (17.12.2026): Der Team-Leitfaden führt Österreich wie Deutschland — [DE/AT] (vorher [nur DE]) und [DE/AT/CH] (vorher
+ * [DE/CH]); seine [AT]-Zeilen sind weg. Mara bleibt bei ihrer Österreich-Regel (Auftrag 17.12.2026: Mara unverändert): Für sie
+ * gelten die neuen Marken wie vorher [nur DE] und [DE/CH], und ihre Österreich-Sätze kommen aus MARA_AT_FAKTEN (unten).
+ */
 const LEITFADEN_MARKEN: Readonly<Record<string, readonly RadarLand[]>> = {
   "DE/CH": ["DE", "CH"], "nur DE": ["DE"], DE: ["DE"], CH: ["CH"], AT: ["AT"], "anderes Land": [],
+  "DE/AT": ["DE"], "DE/AT/CH": ["DE", "CH"],
 };
+/**
+ * E-576 (17.12.2026): Maras Fakten für eine Firma aus Österreich, die bis zum 16.12.2026 als [AT]-Zeilen im Team-Leitfaden standen
+ * (S17, POSITIONIERUNG-AT, HONORAR-AT und die Antwort auf „Was kostet das?“) — wörtlich wie dort. So bleibt Maras Österreich-Fassung,
+ * wie sie war.
+ */
+const MARA_AT_FAKTEN: readonly string[] = [
+  `„${satz("S17")}“`, `„${weitererSatz("POSITIONIERUNG-AT")}“`, `„${weitererSatz("HONORAR-AT")}“`,
+  `„Was kostet das?“ — „${weitererSatz("HONORAR-AT")}“`,
+];
 /** Marken ohne Land: eine Bedingung, die für jedes Land gilt — sie bleibt als Vorsatz in Klammern stehen. */
 const LEITFADEN_BEDINGUNGEN: ReadonlySet<string> = new Set(["bestehende US-LLC"]);
 /** Sätze nur fürs Telefonat oder für ein schon offenes Angebot — in Maras Mail nie ein Fakt. */
@@ -769,7 +784,8 @@ export const RADAR_PLATZHALTER = /\[[^\]]+\]/;
  */
 export function radarMaraFakten(land: RadarLand): string[] {
   const nurDeCh = new Set(GLOBAL_ANGEBOT_OEFFNEN.filter((x) => x.kunde).map((x) => x.text));
-  const aus: string[] = [];
+  // E-576: Österreich beginnt mit Maras Österreich-Sätzen (vorher die [AT]-Zeilen des Leitfadens), danach wie bisher.
+  const aus: string[] = land === "AT" ? [...MARA_AT_FAKTEN] : [];
   for (const b of globalLeitfaden()) {
     for (const x of b.s) {
       if (!x.kunde || (nurDeCh.has(x.text) && land !== "DE" && land !== "CH")) continue;

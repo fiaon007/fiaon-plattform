@@ -22,6 +22,8 @@
 // Produkt (E-509/E-510) mit seinen Beträgen aus SAETZE_BETRAEGE, der Weg zum Angebot
 // (Honorarrechner oder persönlich) und „Zum Firmen-Cockpit: Leitfaden, Angebot gemeinsam
 // öffnen“. Sätze nur aus shared/fiaon-global-saetze.ts, kein Betrag getippt.
+// E-576 (17.12.2026): Österreich wie Deutschland — „Woher das Angebot kommt“ nennt das persönliche Angebot (E-578) für
+// Deutschland, Österreich und die Schweiz, den Honorarrechner als Zweitweg; der Hinweis „Österreich: keine Beträge“ ist weg.
 //
 // E-567 (09.12.2026, neues Office): VORHER dunkle Fläche, blaue Antwort-Knöpfe ohne aria-pressed (der Knopf-Baustein
 // entstand bei jedem Zeichnen neu → Fokus weg), Ergebnis am Handy weit unten ohne Sprung, Kopier-Fehler und ein
@@ -285,17 +287,23 @@ function PaketfinderInnen() {
                     <p>Keine Karte, kein Konto, keinen Rahmen, keinen Zins und keine Frist. Für Konto, Karte und Finanzierung sagst du:</p>
                     <q className="r-tools-zitat">{GL_ANTRAG}</q>
                   </section>
+                  {/* E-576 (17.12.2026, Justin 16.12.: „Österreich FMA Regel löschen und behandeln wie jeden Klienten“), vorher → nachher:
+                      „Das Angebot fordert der Kunde im Honorarrechner an — Deutschland und Schweiz …“, „Österreich, andere Länder …: Das
+                      Angebot kommt persönlich von Justin“ und der Hinweis „Österreich: keine Beträge — dort sagst du HONORAR-AT“ →
+                      Deutschland, Österreich und Schweiz bekommen das persönliche Angebot (Knopf E-578), der Honorarrechner ist der
+                      Zweitweg für Deutschland und die Schweiz, und Österreich hört dieselben Sätze und Beträge wie Deutschland. */}
                   <section className="r-tools-abschnitt">
                     <h3>Woher das Angebot kommt</h3>
-                    <p>Das Angebot fordert der Kunde im Honorarrechner an — Deutschland und Schweiz, mit Kapital, unter 1 Mio. US-$, am besten gemeinsam im Erstgespräch.</p>
-                    <p>Österreich, andere Länder, ab 1 Mio. US-$, eine bestehende LLC oder ohne Kapital: Das Angebot kommt persönlich von Justin.</p>
+                    <p>Deutschland, Österreich und Schweiz, mit Kapital, unter 1 Mio. US-$: das persönliche Angebot, am besten gemeinsam im Erstgespräch. Es entsteht im Raum Firmen mit „Persönliches Angebot erstellen“ an der Karte (zuständige Person für FIAON Global oder Leitung).</p>
+                    <p>Zweitweg, nur Deutschland und Schweiz: Der Kunde fordert sein Angebot im Honorarrechner an. Aus Österreich nimmt der Honorarrechner nur eine Anfrage an.</p>
+                    <p>Andere Länder, ab 1 Mio. US-$, eine bestehende LLC oder ohne Kapital: Das Angebot kommt persönlich von Justin.</p>
                   </section>
-                  <p className="r-tools-hinweiszeile"><i className="on-punkt-farbe warn" aria-hidden="true" /><span><b>Österreich:</b> keine Beträge — dort sagst du „{WEITERE_SAETZE["HONORAR-AT"].de}“ Die Beträge oben sind dein Wissen für Kunden aus Deutschland und der Schweiz.</span></p>
+                  <p className="r-tools-hinweiszeile"><i className="on-punkt-farbe still" aria-hidden="true" /><span><b>Österreich:</b> seit dem 16.12. wie Deutschland — dieselben Sätze, dieselben Beträge.</span></p>
                   <div className="r-tools-knoepfe">
                     <a href={GL_RECHNER_URL} target="_blank" rel="noopener noreferrer" className="on-knopf" title={`Öffnet ${GL_RECHNER_TEXT} in einem neuen Tab`}>Honorarrechner öffnen<ArrowUpRight size={15} strokeWidth={1.8} aria-hidden="true" /></a>
                     <Link href="/agent/firmen" className="on-leise-knopf">Zum Firmen-Cockpit</Link>
                   </div>
-                  <p className="r-tools-fussnote">Honorarrechner: {GL_RECHNER_TEXT} (neuer Tab). Firmen-Cockpit: Leitfaden, Angebot gemeinsam öffnen.</p>
+                  <p className="r-tools-fussnote">Honorarrechner: {GL_RECHNER_TEXT} (neuer Tab). Firmen-Cockpit: Leitfaden, persönliches Angebot, Angebot gemeinsam öffnen.</p>
                 </div>
               </>
             ) : !e ? (

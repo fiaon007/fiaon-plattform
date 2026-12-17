@@ -1,0 +1,97 @@
+/* ═══════════════════════════════════════════════════════════════════════════════
+   E-592 (17.12.2026): der neue Tresor im Kundenportal — Klassen .tk-
+   Gruppen mit ruhiger Kopfzeile, Karten in einem Raster, Erklär-Knopf „i“ mit weichem Glas-Fenster,
+   Archiv eingeklappt. Farben und Schriften aus .gp (global-portal.css); dünne Linien, Glasblau als einziger Akzent.
+   ═══════════════════════════════════════════════════════════════════════════════ */
+.tk-wurzel { display: flex; flex-direction: column; gap: 30px; margin-top: 22px; }
+
+/* ── Gruppe ── */
+.tk-gruppe { display: flex; flex-direction: column; gap: 14px; animation: tk-hoch .6s var(--kurve) both; }
+.tk-gruppe-kopf, .tk-archiv-kopf { display: flex; align-items: flex-start; gap: 12px; }
+.tk-gruppe-symbol { flex: 0 0 auto; width: 34px; height: 34px; border-radius: 11px; display: grid; place-items: center;
+  color: var(--navy); background: linear-gradient(160deg, #fff, var(--stein)); border: 1px solid var(--linie); }
+.tk-gruppe-kopf h3, .tk-archiv-kopf h3 { margin: 0; display: flex; align-items: center; gap: 8px;
+  font: 300 21px/1.2 var(--serif); letter-spacing: -.01em; color: var(--tinte); }
+.tk-gruppe-kopf h3 i, .tk-archiv-kopf h3 i { font-style: normal; font: 500 11px/1 var(--sans); padding: 4px 8px; border-radius: 999px;
+  background: var(--stein-2); color: var(--leise); }
+.tk-gruppe-kopf p, .tk-archiv-kopf p { margin: 3px 0 0; font: 400 13px/1.5 var(--sans); color: var(--leise); }
+
+/* ── Raster und Karte ── */
+.tk-raster { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap: 12px; }
+.tk-karte { position: relative; display: flex; flex-direction: column; justify-content: space-between; gap: 14px; min-width: 0;
+  padding: 16px 16px 14px; border-radius: 18px; background: var(--papier); border: 1px solid var(--linie);
+  box-shadow: 0 1px 0 rgba(12, 26, 46, .02), 0 10px 26px -22px rgba(18, 40, 74, .35);
+  transition: transform .45s var(--kurve), box-shadow .45s var(--kurve), border-color .3s ease;
+  animation: tk-hoch .55s var(--kurve) both; animation-delay: calc(var(--i, 0) * 38ms); }
+.tk-karte:hover { transform: translateY(-2px); border-color: var(--blau-rand);
+  box-shadow: 0 1px 0 rgba(12, 26, 46, .02), 0 18px 34px -22px rgba(29, 78, 216, .35); }
+.tk-karte.tk-offen { z-index: 5; }
+.tk-karte.tk-archiv { background: linear-gradient(180deg, #fbfcfd, var(--stein)); }
+.tk-kopf { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 12px; align-items: start; }
+.tk-symbol { width: 38px; height: 38px; border-radius: 12px; display: grid; place-items: center; color: var(--blau);
+  background: var(--blau-hell); border: 1px solid var(--blau-rand); }
+.tk-archiv .tk-symbol { color: var(--leise); background: var(--stein-2); border-color: var(--linie); }
+.tk-text { min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+.tk-typ { font: 500 10.5px/1.3 var(--sans); letter-spacing: .09em; text-transform: uppercase; color: var(--blau); }
+.tk-archiv .tk-typ { color: var(--leise); }
+.tk-titel { font: 500 14.5px/1.38 var(--sans); color: var(--tinte); text-decoration: none; overflow-wrap: anywhere; }
+.tk-titel:hover, .tk-titel:focus-visible { color: var(--blau); text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; }
+.tk-unter { font: 400 12px/1.45 var(--sans); color: var(--leise); overflow-wrap: anywhere; }
+.tk-fuss { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 34px; }
+.tk-oeffnen { display: inline-flex; align-items: center; gap: 6px; min-height: 34px; padding: 0 14px; border-radius: 999px;
+  font: 500 13px/1 var(--sans); color: var(--blau); text-decoration: none; border: 1px solid var(--blau-rand); background: var(--papier);
+  transition: background .25s ease, color .25s ease, gap .3s var(--kurve); }
+.tk-oeffnen:hover, .tk-oeffnen:focus-visible { background: var(--blau); color: #fff; gap: 9px; }
+
+/* ── Erklär-Knopf und Fenster ── */
+.tk-info-wrap { position: relative; }
+.tk-info { width: 30px; height: 30px; border-radius: 999px; display: grid; place-items: center; cursor: pointer;
+  border: 1px solid var(--linie-2); background: var(--papier); color: var(--navy);
+  font: italic 400 15px/1 var(--serif); transition: background .25s ease, color .25s ease, border-color .25s ease, transform .35s var(--kurve); }
+.tk-info:hover, .tk-info:focus-visible, .tk-offen .tk-info { background: var(--navy); border-color: var(--navy); color: #fff; transform: scale(1.06); }
+.tk-info:focus-visible { outline: 2px solid var(--licht); outline-offset: 2px; }
+.tk-pop { position: absolute; top: calc(100% + 10px); right: -6px; width: min(320px, calc(100vw - 48px)); z-index: 20;
+  padding: 16px 16px 14px; border-radius: 16px; text-align: left;
+  background: rgba(255, 255, 255, .985); backdrop-filter: blur(22px) saturate(1.5); -webkit-backdrop-filter: blur(22px) saturate(1.5);
+  border: 1px solid rgba(214, 226, 251, .95); box-shadow: 0 24px 48px -24px rgba(12, 26, 46, .45), 0 2px 6px rgba(12, 26, 46, .06);
+  opacity: 0; visibility: hidden; transform: translateY(-6px) scale(.97); transform-origin: top right;
+  transition: opacity .28s var(--kurve), transform .38s var(--kurve), visibility 0s linear .38s; pointer-events: none; }
+.tk-pop::before { content: ""; position: absolute; top: -6px; right: 16px; width: 11px; height: 11px; transform: rotate(45deg);
+  background: inherit; border-left: 1px solid rgba(214, 226, 251, .95); border-top: 1px solid rgba(214, 226, 251, .95); }
+.tk-offen .tk-pop { opacity: 1; visibility: visible; transform: none; transition: opacity .28s var(--kurve), transform .38s var(--kurve), visibility 0s; pointer-events: auto; }
+.tk-pop-typ { display: block; margin-bottom: 8px; font: 300 17px/1.25 var(--serif); color: var(--tinte); }
+.tk-pop b { display: block; margin-top: 8px; font: 500 10.5px/1.3 var(--sans); letter-spacing: .09em; text-transform: uppercase; color: var(--blau); }
+.tk-pop p { margin: 3px 0 0; font: 400 13px/1.55 var(--sans); color: var(--text); }
+
+/* ── Archiv ── */
+.tk-archivgruppe { padding-top: 18px; border-top: 1px dashed var(--linie-2); }
+.tk-archiv-kopf { width: 100%; border: 0; background: none; padding: 0; cursor: pointer; text-align: left; align-items: center; }
+.tk-archiv-text { flex: 1 1 auto; min-width: 0; }
+.tk-archiv-schalter { flex: 0 0 auto; display: inline-flex; align-items: center; gap: 6px; min-height: 34px; padding: 0 14px; border-radius: 999px;
+  border: 1px solid var(--linie); background: var(--papier); font: 500 12.5px/1 var(--sans); color: var(--navy); transition: border-color .25s ease, background .25s ease; }
+.tk-archiv-kopf:hover .tk-archiv-schalter, .tk-archiv-kopf:focus-visible .tk-archiv-schalter { border-color: var(--blau-rand); background: var(--blau-hell); }
+.tk-pfeil { display: inline-block; transition: transform .4s var(--kurve); transform: translateY(-2px); }
+.tk-archivgruppe.auf .tk-pfeil { transform: translateY(1px) rotate(180deg); }
+.tk-archiv-inhalt { animation: tk-auf .5s var(--kurve) both; }
+
+@keyframes tk-hoch { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+@keyframes tk-auf { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: none; } }
+
+/* ── Telefon ── */
+@media (max-width: 640px) {
+  .tk-wurzel { gap: 24px; }
+  .tk-karte { padding: 14px 14px 12px; border-radius: 16px; }
+  .tk-kopf { gap: 10px; }
+  .tk-symbol { width: 32px; height: 32px; border-radius: 10px; }
+  .tk-symbol svg { width: 17px; height: 17px; }
+  .tk-pop { right: -4px; width: calc(100vw - 56px); }
+  .tk-archiv-kopf { flex-wrap: wrap; }
+  .tk-archiv-schalter { margin-left: 46px; }
+}
+
+/* ── Weniger Bewegung ── */
+@media (prefers-reduced-motion: reduce) {
+  .tk-gruppe, .tk-karte, .tk-archiv-inhalt { animation: none; }
+  .tk-karte, .tk-pop, .tk-info, .tk-pfeil, .tk-oeffnen { transition: none; }
+  .tk-karte:hover { transform: none; }
+}

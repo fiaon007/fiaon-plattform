@@ -53,6 +53,9 @@ import { ZUSATZ_WOERTER, globalZusatz, zusatzFreigegeben } from "@shared/fiaon-g
 import { PRIVATMANDAT_WORTE, privatAnteilText } from "@shared/fiaon-global-privatmandat";
 import "@/styles/global-rahmen.css";
 import "@/styles/global-portal.css";
+// E-592 (17.12.2026): der neue Tresor — Karten mit Erklärung je Dokument, Archiv, Animation.
+import TresorKarten, { type TresorKarte, type TresorGruppe } from "@/components/global/TresorKarten";
+import { globalDokumentErklaerung, tresorErklaerungFest, globalTresorOhneDoppelte, globalTresorGruppe } from "@shared/fiaon-global-tresor-erklaerung";
 // 22.10.2026: Apple-Glas (Justin: „Apple Design mit Glas — Glas wie im Screenshot!“) — eine Schicht über dem Portal.
 import "@/styles/global-portal-glas.css";
 
@@ -164,6 +167,9 @@ const W = {
     stand: { offen: "offen", in_arbeit: "läuft", beantragt: "läuft", erledigt: "erledigt" } as Record<string, string>,
     etappeStand: { fertig: "erledigt", jetzt: "läuft", arbeit: "läuft", offen: "kommt danach" } as Record<string, string>,
     tresorTitel: "Ihr Tresor", tresorLead: "Alle Dokumente vertraulich an einem Ort — unterschreiben direkt hier.", alle: "Alle",
+    erklWas: "Was ist das?", erklWofuer: "Wofür brauchen Sie es?", erklInfo: (x: string) => `Erklärung zu „${x}“`,
+    archivTitel: "Archiv & Vorlagen", archivText: "Mustervorlagen und frühere Fassungen – zur Vollständigkeit Ihrer Akte.",
+    archivZeigen: (n: number) => n === 1 ? "1 Dokument anzeigen" : `${n} Dokumente anzeigen`, archivVerbergen: "Einklappen",
     nachweise: "Nachweise und Sicherheiten", vertragRechnungen: "Vertrag und Rechnungen", neu: "Neu", leerMappe: "Noch leer.",
     hochladenTitel: "Unterlage hochladen", hochladenFeld: "Datei hierher ziehen oder auswählen", hochladenKlein: "PDF, JPG, PNG oder HEIC · bis 15 MB", art: "Was laden Sie hoch?", hochladen: "Hochladen", laedt: "Wird hochgeladen …",
     unterschrieben: (d: string) => `unterschrieben am ${d}`, wartet: "wartet auf Ihre Unterschrift",
@@ -250,6 +256,9 @@ const W = {
     stand: { offen: "open", in_arbeit: "under way", beantragt: "under way", erledigt: "done" } as Record<string, string>,
     etappeStand: { fertig: "done", jetzt: "under way", arbeit: "under way", offen: "still to come" } as Record<string, string>,
     tresorTitel: "Your vault", tresorLead: "Every document, confidential and in one place — sign right here.", alle: "All",
+    erklWas: "What is it?", erklWofuer: "What do you need it for?", erklInfo: (x: string) => `About “${x}”`,
+    archivTitel: "Archive & templates", archivText: "Templates and earlier versions – kept to complete your file.",
+    archivZeigen: (n: number) => n === 1 ? "Show 1 document" : `Show ${n} documents`, archivVerbergen: "Collapse",
     nachweise: "Evidence and collateral", vertragRechnungen: "Contract and invoices", neu: "New", leerMappe: "Empty for now.",
     hochladenTitel: "Upload a document", hochladenFeld: "Drop a file here or choose one", hochladenKlein: "PDF, JPG, PNG or HEIC · max. 15 MB", art: "What are you uploading?", hochladen: "Upload", laedt: "Uploading …",
     unterschrieben: (d: string) => `signed on ${d}`, wartet: "awaiting your signature",
@@ -394,7 +403,9 @@ export default function GlobalPortal({ a, gref, token, s, t, laden }: {
   const dz: Record<string, T> = a.dokumentZusatz ?? {};
   const doks: T[] = (a.dokumente ?? []).map((d: T) => ({ ...d, ...(dz[String(d.id)] ?? {}) }));
   const post = doks.filter((d) => d.art === "post");
-  const tresorDoks = doks.filter((d) => d.art !== "post");
+  // E-592: dieselbe Datei (gleicher Name, gleiche Größe) erscheint nur einmal — gelöscht wird nichts.
+  // E-592: Gründungspapiere (Beschlüsse, Übergabe, Mappe, US-Nummer) stehen bei „Ihre US-Gesellschaft“ — `gruppe` zählt für Reiter und Karten.
+  const tresorDoks: T[] = globalTresorOhneDoppelte<T>(doks.filter((d) => d.art !== "post")).map((d): T => ({ ...d, gruppe: globalTresorGruppe(d) }));
   const zuUnterschreiben = doks.filter((d) => d.unterschrift?.gefordert && !d.unterschrift?.unterschrieben);
   const schritte: T[] = a.schritte ?? [];
   const sichtbareSchritte = schritte.filter((x) => x.status !== "entfaellt");
@@ -454,14 +465,15 @@ export default function GlobalPortal({ a, gref, token, s, t, laden }: {
   // ── Tresor-Mappen ──
   const [mappe, setMappe] = useState<string>("alle");
   const mappen = useMemo(() => {
+    // E-592: dieselbe Reihenfolge wie die Gruppen im Tresor (TRESOR_REIHENFOLGE).
     const m: { key: string; titel: string; zahl: number }[] = [];
     const vertragZahl = (a.vertragUrl ? 1 : 0) + (a.rechnungUrl ? 1 : 0) + ((a.angebot?.teile ?? []).filter((x: T) => x.rechnungUrl).length);
-    if (vertragZahl) m.push({ key: "vertrag", titel: w.vertragRechnungen, zahl: vertragZahl });
-    if ((a.angebotUnterlagen ?? []).length) m.push({ key: "nachweise", titel: w.nachweise, zahl: a.angebotUnterlagen.length });
-    for (const k of GLOBAL_TRESOR) {
-      if (k.kategorie === "vertrag" || k.kategorie === "post") continue;
-      const n = tresorDoks.filter((d) => (d.kategorie ?? "sonstiges") === k.kategorie).length;
-      if (n) m.push({ key: k.kategorie, titel: s === "en" ? k.titel.en : k.titel.de, zahl: n });
+    for (const key of TRESOR_REIHENFOLGE) {
+      if (key === "vertrag") { if (vertragZahl) m.push({ key, titel: w.vertragRechnungen, zahl: vertragZahl }); continue; }
+      if (key === "nachweise") { if ((a.angebotUnterlagen ?? []).length) m.push({ key, titel: w.nachweise, zahl: a.angebotUnterlagen.length }); continue; }
+      const k = GLOBAL_TRESOR.find((x) => x.kategorie === key);
+      const n = tresorDoks.filter((d) => d.gruppe === key).length;
+      if (k && n) m.push({ key, titel: s === "en" ? k.titel.en : k.titel.de, zahl: n });
     }
     return m;
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -736,22 +748,31 @@ export default function GlobalPortal({ a, gref, token, s, t, laden }: {
   );
 
   // ── Mappen-Inhalt ──
-  const zeilenVertrag = () => (
-    <>
-      {a.vertragUrl && <DokZeile titel={t.vertragPdf} unter={t.vonFiaon} href={a.vertragUrl} los={w.dokOeffnen} />}
-      {a.rechnungUrl && <DokZeile titel={t.rechnungPdf} unter={t.vonFiaon} href={a.rechnungUrl} los={w.dokOeffnen} />}
-      {(a.angebot?.teile ?? []).filter((x: T) => x.rechnungUrl).map((x: T) => <DokZeile key={`r${x.nr}`} titel={`${ANGEBOT_MEIN_AUFTRAG.rechnung} · ${x.titel}`} unter={x.rechnungsnummer ?? ""} href={x.rechnungUrl} los={w.dokOeffnen} />)}
-    </>
-  );
+  // E-592: alle Karten des Tresors — Vertrag und Rechnungen, Nachweise des Angebots und die Dokumente, je mit Erklärung.
+  const tresorKarten: TresorKarte[] = (() => {
+    const k: TresorKarte[] = [];
+    if (a.vertragUrl) k.push({ key: "vertrag", gruppe: "vertrag", titel: t.vertragPdf, unter: t.vonFiaon, href: a.vertragUrl, erkl: tresorErklaerungFest("vertrag", s) });
+    if (a.rechnungUrl) k.push({ key: "rechnung", gruppe: "vertrag", titel: t.rechnungPdf, unter: t.vonFiaon, href: a.rechnungUrl, erkl: tresorErklaerungFest("rechnung", s) });
+    for (const x of (a.angebot?.teile ?? []).filter((y: T) => y.rechnungUrl) as T[]) k.push({ key: `r${x.nr}`, gruppe: "vertrag", titel: `${ANGEBOT_MEIN_AUFTRAG.rechnung} · ${x.titel}`, unter: x.rechnungsnummer ?? "", href: x.rechnungUrl, erkl: tresorErklaerungFest("rechnung", s) });
+    for (const u of (a.angebotUnterlagen ?? []) as T[]) k.push({ key: `n${u.id}`, gruppe: "nachweise", titel: u.titel, unter: [t.vonFiaon, u.mime === "application/pdf" ? "PDF" : (s === "en" ? "Image" : "Bild"), kb(u.groesse)].filter(Boolean).join(" · "), href: u.url, erkl: tresorErklaerungFest("nachweis", s) });
+    for (const d of tresorDoks) k.push({
+      key: `d${d.id}`, gruppe: d.gruppe, titel: d.titel || d.artText || d.name,
+      unter: [d.abgelehnt?.grund ? w.neuGrund(d.abgelehnt.grund) : "", d.titel ? "" : d.name, d.von === "kunde" ? t.vonIhnen : t.vonFiaon, tagKurz(d.am), kb(d.groesse)].filter(Boolean).join(" · "),
+      href: mitToken(`/dokument/${encodeURIComponent(String(d.id))}`),
+      erkl: globalDokumentErklaerung({ art: d.art, titel: d.titel, name: d.name }, s),
+      marke: d.abgelehnt ? { text: w.bitteNeu, ton: "st-abgelehnt" } : d.unterschrift?.gefordert ? (d.unterschrift.unterschrieben ? { text: w.unterschrieben(tagKurz(d.unterschrift.am)), ton: "gruen" } : { text: w.wartet, ton: "blau" }) : (d.von !== "kunde" && !d.gelesen && Date.now() - Date.parse(String(d.am ?? "")) < 14 * 864e5 ? { text: w.neu, ton: "blau" } : undefined),
+      aktion: d.unterschrift?.gefordert && !d.unterschrift.unterschrieben ? { text: d.unterschrift.modus === "handschriftlich" ? HANDSCHRIFT_WOERTER[s].knopf : w.unterschreiben, los: () => setDialog(d) } : undefined,
+    });
+    return k;
+  })();
+  // Reihenfolge der Gruppen: zuerst die Gesellschaft, dann Vertrag, Nachweise und die übrigen Mappen (wie die Reiter).
+  const tresorGruppen: TresorGruppe[] = TRESOR_REIHENFOLGE.map((key) => {
+    if (key === "nachweise") return { key, titel: w.nachweise, text: "" };
+    const e = GLOBAL_TRESOR.find((x) => x.kategorie === key);
+    return { key, titel: key === "vertrag" ? w.vertragRechnungen : (e ? (s === "en" ? e.titel.en : e.titel.de) : key), text: e ? (s === "en" ? e.text.en : e.text.de) : "" };
+  });
   const zeilenNachweise = () => (a.angebotUnterlagen ?? []).map((u: T) => (
     <DokZeile key={`n${u.id}`} titel={u.titel} unter={[t.vonFiaon, u.mime === "application/pdf" ? "PDF" : (s === "en" ? "Image" : "Bild"), kb(u.groesse)].filter(Boolean).join(" · ")} href={u.url} los={w.dokOeffnen} />
-  ));
-  const zeilenDok = (liste: T[]) => liste.map((d) => (
-    <DokZeile key={d.id} titel={d.titel || d.artText || d.name} los={w.dokOeffnen}
-      unter={[d.abgelehnt?.grund ? w.neuGrund(d.abgelehnt.grund) : "", d.titel ? d.name : (d.artText ? d.name : ""), d.von === "kunde" ? t.vonIhnen : t.vonFiaon, tagKurz(d.am), kb(d.groesse)].filter(Boolean).join(" · ")}
-      href={mitToken(`/dokument/${encodeURIComponent(String(d.id))}`)}
-      marke={d.abgelehnt ? { text: w.bitteNeu, ton: "st-abgelehnt" } : d.unterschrift?.gefordert ? (d.unterschrift.unterschrieben ? { text: w.unterschrieben(tagKurz(d.unterschrift.am)), ton: "gruen" } : { text: w.wartet, ton: "blau" }) : (d.von !== "kunde" && !d.gelesen && Date.now() - Date.parse(String(d.am ?? "")) < 14 * 864e5 ? { text: w.neu, ton: "blau" } : undefined)}
-      aktion={d.unterschrift?.gefordert && !d.unterschrift.unterschrieben ? { text: d.unterschrift.modus === "handschriftlich" ? HANDSCHRIFT_WOERTER[s].knopf : w.unterschreiben, los: () => setDialog(d) } : undefined} />
   ));
 
   return (
@@ -1103,12 +1124,9 @@ export default function GlobalPortal({ a, gref, token, s, t, laden }: {
                 </button>
               ))}
             </div>
-            <div className="gp-dokliste" key={mappe}>
-              {(mappe === "alle" || mappe === "vertrag") && zeilenVertrag()}
-              {(mappe === "alle" || mappe === "nachweise") && zeilenNachweise()}
-              {zeilenDok(mappe === "alle" ? tresorDoks : tresorDoks.filter((d) => (d.kategorie ?? "sonstiges") === (mappe as GlobalTresorKategorie)))}
-              {mappe !== "alle" && mappe !== "vertrag" && mappe !== "nachweise" && tresorDoks.filter((d) => (d.kategorie ?? "sonstiges") === mappe).length === 0 && <p className="gp-leise">{w.leerMappe}</p>}
-            </div>
+            <TresorKarten key={mappe} karten={tresorKarten} gruppen={tresorGruppen} mappe={mappe}
+              texte={{ was: w.erklWas, wofuer: w.erklWofuer, oeffnen: w.dokOeffnen, info: w.erklInfo, archivTitel: w.archivTitel, archivText: w.archivText, archivZeigen: w.archivZeigen, archivVerbergen: w.archivVerbergen }}
+              leer={<p className="gp-leise">{w.leerMappe}</p>} />
 
             {darfHochladen ? (
               <div id="gp-ablage" ref={ablageRef} className={`gp-ablage${zieht ? " zieht" : ""}${ablageBlick ? " gp-ablage-blick" : ""}`} data-fiaon="tresor-upload"
@@ -1477,6 +1495,9 @@ function FirmenName({ name }: { name: string }) {
     </h1>
   );
 }
+
+// E-592: Reihenfolge der Tresor-Gruppen und -Reiter — die Gesellschaft zuerst (Justin: „gut, clean geordnet“).
+const TRESOR_REIHENFOLGE = ["gesellschaft", "vertrag", "nachweise", "vollmacht", "bank", "kapital", "steuern", "identitaet", "unternehmen", "info", "sonstiges"] as const;
 
 function DokZeile({ titel, unter, href, los, marke, aktion }: {
   titel: string; unter?: string; href: string; los: string; marke?: { text: string; ton: string }; aktion?: { text: string; los: () => void };

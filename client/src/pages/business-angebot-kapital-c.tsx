@@ -529,7 +529,8 @@ function RahmenRegler({ sicht, usd, setUsd, gesperrt, onNeu, onOffen, ohneHeute 
     return () => window.clearTimeout(zeit);
   }, [usd, R.gewaehltUsd, gesperrt, senden]);
   const eurCents = kapitalCRahmenEuroCents(usd, k.kursUsdJeEur);
-  const honorarCents = kapitalCStaffelHonorarCents(usd, k.kursUsdJeEur);
+  // E-583: nach der Staffel DIESES Angebots (R.staffel aus rahmenWahl) — dieselbe Zahl, die der Server beim Speichern rechnet.
+  const honorarCents = kapitalCStaffelHonorarCents(usd, k.kursUsdJeEur, R.staffel);
   const anteil = ((usd - R.minUsd) / (R.maxUsd - R.minUsd)) * 100;
   const schieben = (roh: string) => {
     const n = Math.round(Number(roh));

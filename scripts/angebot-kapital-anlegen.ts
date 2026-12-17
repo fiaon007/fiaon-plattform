@@ -58,6 +58,11 @@
 //   berichtigt  --angaben-berichtigen --schreiben  NUR die Angaben (dieselbe Datei wie beim Anlegen, im Kunden die VOLLSTÄNDIGEN Angaben:
 //   Anrede, Name, Geburtsdatum, Geburtsort, Staatsangehörigkeit, Anschrift, E-Mail). Rahmen, Auswahl, Parameter und Bürgin bleiben, wie
 //   eingereicht und geprüft — aus der Datei zählt dabei nur der Kunde.
+// E-583 (Justin 17.12.2026): zweite Honorar-Staffel für den Regler — "rahmenWahl": { …, "staffel": "E-583" } rechnet das Erfolgshonorar
+//   flach mit 1,5 % auf den gesamten gewählten Rahmen (US-$, zum Kurs des Angebots in Euro, volle zehn Euro, mindestens wie E-505);
+//   ohne Angabe gilt E-505 (Stufen 5/3/2/1,5 %). Ein zweiter Lauf ohne "staffel" (oder mit einer unbekannten) lässt die Staffel eines
+//   offenen Angebots, wie sie ist; nur eine ausdrücklich genannte bekannte Fassung stellt um (die Ausgabe sagt „bleibt“/„wechselt“).
+//   Mit --produktion und einer anderen Staffel als E-505 wie E-540: nur, wenn die laufende Produktion genau diesen Stand fährt.
 // ═══════════════════════════════════════════════════════════════════════════
 import fs from "node:fs";
 import path from "node:path";
@@ -163,9 +168,14 @@ async function fassungC(roh: any): Promise<boolean> {
     const b = parameter.bestand;
     console.log(`Bestehende Gesellschaft (E-506): ${b.name}, ${b.bundesstaat}${b.registerNr ? `, Registernummer ${b.registerNr}` : ""}, eingetragen am ${b.eingetragenAm} — übernehmen statt neu gründen: ein Preis ${SC.kapitalCEurCent(SC.kapitalCHeuteCents(parameter))} (kein Fast-Track), Erfolgshonorar ${SC.kapitalCEurCent(parameter.erfolgCents)} bei „übernommen und bankfertig“. Seite: ${b.daten.length} Angabe(n), ${b.gut.length}× „stimmt schon“, ${b.ordnung.length}× „bringen wir in Ordnung“.`);
   } else if ((roh as any)?.parameter?.bestand !== undefined && (roh as any).parameter.bestand !== null) console.log("WARNUNG: bestand in der Datei ist ungültig (Name, Bundesstaat und eingetragenAm als JJJJ-MM-TT sind Pflicht) — das Angebot spricht von einer NEUGRÜNDUNG.");
+  // E-583 (Justin 17.12.2026): die Staffel aus der Datei — nur eine bekannte Fassung zählt („E-505“ oder „E-583“ = flach 1,5 %).
+  const staffelDatei: unknown = (roh as any)?.parameter?.rahmenWahl?.staffel;
+  const staffelGenannt = SC.kapitalCStaffelBekannt(staffelDatei);
   if (parameter.rahmenWahl) {
-    const w = parameter.rahmenWahl; const h = (usd: number) => SC.kapitalCEur(SC.kapitalCStaffelHonorarCents(usd, parameter.kursUsdJeEur));
+    const w = parameter.rahmenWahl; const h = (usd: number) => SC.kapitalCEur(SC.kapitalCStaffelHonorarCents(usd, parameter.kursUsdJeEur, w.staffel));
     console.log(`Regler (E-505): der Kunde wählt ${SC.kapitalCUsd(w.minUsd)} bis ${SC.kapitalCUsd(w.maxUsd)} in Schritten von ${SC.kapitalCUsd(w.schrittUsd)}, Stand ${SC.kapitalCUsd(w.gewaehltUsd)} · Erfolgshonorar nach Staffel: ${h(w.minUsd)} (unten) … ${h(w.gewaehltUsd)} (Stand) … ${h(w.maxUsd)} (oben) — Betrag und Honorar der Datei zählen nicht.`);
+    const rt = SC.kapitalCRahmenTexte({ ...parameter, rahmenWahl: w });
+    console.log(`Honorar-Staffel: ${w.staffel}${staffelGenannt ? " (aus der Datei)" : staffelDatei === undefined ? " (ohne Angabe — ein offenes Angebot behält beim Nachtragen seine Staffel)" : ` — ACHTUNG: „${String(staffelDatei)}“ gibt es nicht (bekannt: ${Object.keys(SC.KAPITAL_C_STAFFELN).join(", ")}); ein offenes Angebot behält seine Staffel`} · Seite: ${rt.staffelZeilen.map((z) => `${z.teil} ${z.satz}`).join(" · ")} · ${rt.staffelFuss}`);
   } else if ((roh as any)?.parameter?.rahmenWahl !== undefined && (roh as any).parameter.rahmenWahl !== null) console.log("WARNUNG: rahmenWahl in der Datei ist ungültig (Grenzen 10.000 bis 1 Mio. US-$, Schritt geht in der Spanne auf) — das Angebot hat KEINEN Regler.");
   if (parameter.fastTrackWahl) console.log(`Fast-Track nach Wahl (E-474): ohne ${SC.kapitalCEurCent(SC.kapitalCHeuteCents(parameter, false))}, mit ${SC.kapitalCEurCent(SC.kapitalCHeuteCents(parameter, true))} — der Kunde wählt auf der Seite.`);
   // E-540: Prüfvorbehalt — nur ein echtes true schaltet; false nimmt ihn weg; alles andere bleibt ohne Wirkung (darum hier sichtbar).
@@ -292,11 +302,25 @@ async function fassungC(roh: any): Promise<boolean> {
     if (!st.ok) { console.error(`ABBRUCH (E-550): Nicht belegt, dass die Produktion ${[paNachher ? "die Prüfung vor dem Auftrag" : null, klNachher ? "„Kosten leise“" : null].filter(Boolean).join(" und ")} kennt (${st.grund}) — erst committen und deployen (deploy-warten.sh), dann neu starten. Nichts geschrieben.`); await sqlPool.end(); process.exit(2); }
     console.log(`Produktion hat diesen Stand (läuft auf ${st.sha}) — die Schalter von E-550 werden dort gelesen.`);
   }
+  // E-583: die Staffel nach dem Lauf — eine bekannte aus der Datei gilt; sonst bleibt die des offenen Angebots (ein zweiter Lauf stellt
+  // sie nie still um), bei einem neuen Angebot E-505. Ein Wechsel steht hier offen in der Ausgabe.
+  const w583 = parameter.rahmenWahl;
+  const staffelVorher = vorher?.rahmenWahl?.staffel ?? null;
+  const staffelNachher = w583 ? (staffelGenannt || !staffelVorher ? w583.staffel : staffelVorher) : null;
+  if (staffelNachher && staffelVorher) console.log(staffelNachher === staffelVorher ? `Honorar-Staffel: bleibt ${staffelVorher}.` : `Honorar-Staffel: wechselt ${staffelVorher} → ${staffelNachher} (aus der Datei).`);
+  // Ein älterer Server kennt nur E-505 und rechnete jede andere Staffel still als E-505 — darum wie E-540/E-550 nur mit diesem Stand live.
+  if (produktion && staffelNachher && staffelNachher !== SC.KAPITAL_C_STAFFEL.fassung) {
+    const st = await produktionKenntStand();
+    if (!st.ok) { console.error(`ABBRUCH (E-583): Nicht belegt, dass die Produktion die Staffel ${staffelNachher} kennt (${st.grund}) — erst committen und deployen (deploy-warten.sh), dann neu starten. Ein alter Server rechnete das Erfolgshonorar nach E-505. Nichts geschrieben.`); await sqlPool.end(); process.exit(2); }
+    console.log(`Produktion hat diesen Stand (läuft auf ${st.sha}) — die Staffel ${staffelNachher} wird dort gerechnet.`);
+  }
   let id: number;
   if (offen) {
     // E-540: false in der Datei nimmt den Prüfvorbehalt ausdrücklich weg (ohne den Schlüssel behielte kapitalCAendern den Stand).
     // E-550: false in der Datei nimmt auch kostenLeise und pruefAnfrage ausdrücklich weg (ohne den Schlüssel bliebe der Stand).
-    const erg = await KC.kapitalCAendern(Number(offen.id), { kunde: k.kunde, buergin, parameter: { ...parameter, bundesstaat: roh.parameter?.bundesstaat ?? undefined, ...(prDatei === false ? { pruefVorbehalt: false } : {}), ...(paDatei === false ? { pruefAnfrage: false } : {}), ...(klDatei === false ? { kostenLeise: false } : {}) } as typeof parameter, ...(roh.gueltigBis ? { gueltigBis: roh.gueltigBis } : {}) }, "Skript angebot-kapital-anlegen");
+    // E-583: Nennt die Datei keine bekannte Staffel, geht der Regler OHNE Staffel an den Server — dann behält das Angebot seine.
+    const rahmenOhneStaffel = w583 && !staffelGenannt ? { rahmenWahl: { minUsd: w583.minUsd, maxUsd: w583.maxUsd, schrittUsd: w583.schrittUsd, gewaehltUsd: w583.gewaehltUsd } } : {};
+    const erg = await KC.kapitalCAendern(Number(offen.id), { kunde: k.kunde, buergin, parameter: { ...parameter, bundesstaat: roh.parameter?.bundesstaat ?? undefined, ...(prDatei === false ? { pruefVorbehalt: false } : {}), ...(paDatei === false ? { pruefAnfrage: false } : {}), ...(klDatei === false ? { kostenLeise: false } : {}), ...rahmenOhneStaffel } as typeof parameter, ...(roh.gueltigBis ? { gueltigBis: roh.gueltigBis } : {}) }, "Skript angebot-kapital-anlegen");
     if (!erg.ok) { console.error(`FEHLER: ${erg.error}`); await sqlPool.end(); process.exit(1); }
     id = Number(offen.id);
     const z = (await A.angebotLesen({ id }))!;
@@ -336,8 +360,16 @@ async function fassungC(roh: any): Promise<boolean> {
     }
     console.log(`Zurückgelesen (E-550): Prüfung vor dem Auftrag ${p2.pruefAnfrage === true ? `an (Antwort ${SA.kapitalCWerktageSatz(SA.kapitalCAntwortWerktage({ pruefAnfrage: true, antwortWerktage: typeof p2.antwortWerktage === "number" ? p2.antwortWerktage : undefined }))})` : "aus"} · Kosten leise ${p2.kostenLeise === true ? "an" : "aus"} · Unterschrift ${p2.unterschriftFrei === true ? "frei" : "gesperrt"}.`);
   }
-  // Die Teamfotos ans Angebot (wie A/B: firmaBilderSpeichern, nur hinter dem Link) — und sagen, welches dort noch fehlt.
+  // E-583: zurücklesen — welche Staffel steht jetzt am Angebot, und welches Erfolgshonorar rechnet der Server daraus?
   let gut = true;
+  if (staffelNachher) {
+    const z2 = await A.angebotLesen({ id });
+    const p2 = z2 ? KC.kapitalCDatenAus(z2).parameter : null;
+    const st2 = p2?.rahmenWahl?.staffel ?? null;
+    if (st2 !== staffelNachher) { console.error(`FEHLER (E-583): Am Angebot steht die Staffel ${st2 ?? "—"}, erwartet ${staffelNachher} — bitte prüfen.`); gut = false; }
+    else console.log(`Zurückgelesen: Honorar-Staffel ${st2} · Stand ${SC.kapitalCUsd(p2!.rahmenWahl!.gewaehltUsd)} · Erfolgshonorar ${SC.kapitalCEurCent(p2!.erfolgCents)}.`);
+  }
+  // Die Teamfotos ans Angebot (wie A/B: firmaBilderSpeichern, nur hinter dem Link) — und sagen, welches dort noch fehlt.
   if (bilder.length) {
     const bs = await F.firmaBilderSpeichern(id, bilder, "Skript angebot-kapital-anlegen");
     if (bs.ok) console.log(`Bilder: ${bs.gespeichert} eingespielt`); else { console.error(`FEHLER Bilder: ${bs.error}`); gut = false; }

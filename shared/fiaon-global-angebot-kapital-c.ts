@@ -267,8 +267,8 @@ export interface KapitalCParameter {
    * E-505 (Justin 12.11.2026: „er soll sich seinen Kreditrahmen selbst aussuchen können, mit einem Schieberegler“): Der Kunde wählt
    * seinen Kapitalrahmen auf der Angebotsseite selbst — in US-Dollar zwischen minUsd und maxUsd, in Schritten von schrittUsd.
    * gewaehltUsd = der Stand des Reglers (beim Anlegen der Startwert). Mit diesem Schlüssel sind betragCents (Euro zum Kurs des
-   * Angebots, volle zehn Euro) und erfolgCents (Staffel nach Rahmenhöhe, kapitalCStaffelHonorarCents) IMMER abgeleitet — eine Zahl aus
-   * der privaten Datei zählt dann nicht. Die Wahl steht im Vertrag selbst (Betrag und Erfolgshonorar), die Prüfsumme folgt ihr:
+   * Angebots, volle zehn Euro) und erfolgCents (nach rahmenWahl.staffel — E-505 Stufen, E-583 flach 1,5 % —, kapitalCStaffelHonorarCents)
+   * IMMER abgeleitet — eine Zahl aus der privaten Datei zählt dann nicht. Die Wahl steht im Vertrag selbst (Betrag und Erfolgshonorar), die Prüfsumme folgt ihr:
    * Der Kunde nimmt genau den Text an, den er nach seiner Wahl gesehen hat. Fehlt der Schlüssel (Bestand): alles wie bisher.
    */
   rahmenWahl?: KapitalCRahmenWahl;
@@ -344,7 +344,10 @@ export function kapitalCBestandStamm(b: Pick<KapitalCBestand, "name">): string {
   for (let i = 0; i < 3 && /[\s,.]*\bL\.?\s?L\.?\s?C\.?$/i.test(t); i++) t = t.replace(/[\s,.]*\bL\.?\s?L\.?\s?C\.?$/i, "").trim();
   return t;
 }
-/** `staffel` = die Fassung der Honorar-Staffel, mit der dieses Angebot rechnet (heute nur „E-505“ — siehe KAPITAL_C_STAFFEL). */
+/**
+ * `staffel` = die Fassung der Honorar-Staffel, mit der dieses Angebot rechnet: „E-505“ (KAPITAL_C_STAFFEL, Vorgabe) oder „E-583“
+ * (KAPITAL_C_STAFFEL_E583, flach 1,5 %) — siehe KAPITAL_C_STAFFELN. Eine unbekannte Fassung rechnet wie E-505.
+ */
 export interface KapitalCRahmenWahl { minUsd: number; maxUsd: number; schrittUsd: number; gewaehltUsd: number; staffel: string }
 
 // ═══════════════════════════════════════════════════════════════════════════
@@ -365,10 +368,40 @@ export const KAPITAL_C_STAFFEL = {
   mindestCents: 299_000,
   rundungCents: 1_000,
 } as const;
-/** Das Erfolgshonorar (Cent, Endpreis) für einen Rahmen in US-Dollar zum Kurs des Angebots (1 € = kurs US-$). */
-export function kapitalCStaffelHonorarCents(usd: number, kursUsdJeEur: number): number {
+// ═══════════════════════════════════════════════════════════════════════════
+// E-583 (Justin 17.12.2026): ZWEITE STAFFEL — FLACH 1,5 % AUF DEN GANZEN RAHMEN
+// Für Angebote, denen wir schriftlich „Erfolgshonorar 1,5 % der Finanzierungssumme“ zugesagt haben: EIN Satz für den gesamten
+// gewählten Rahmen (keine Stufen), gerechnet in US-Dollar, zum Kurs des Angebots in Euro, auf volle zehn Euro gerundet, nie unter
+// dem Mindesthonorar (dieselben 2.990 € wie E-505). Eine Stufe bis 1 Mio. US-$ — darüber läuft derselbe Satz weiter (wie bei
+// E-505 der letzte), also flach über jeden Rahmen. Gewählt wird sie je Angebot mit rahmenWahl.staffel = "E-583".
+// WICHTIG wie oben: Diese Zahlen NIE ändern — eine weitere Staffel bekommt wieder eine eigene Fassung daneben.
+// ═══════════════════════════════════════════════════════════════════════════
+export const KAPITAL_C_STAFFEL_E583 = {
+  fassung: "E-583",
+  stufen: [{ bisUsd: 1_000_000, bp: 150 }],
+  mindestCents: 299_000,
+  rundungCents: 1_000,
+} as const;
+/** Alle Fassungen der Staffel, nach ihrem Namen — rahmenWahl.staffel wählt eine davon. */
+export const KAPITAL_C_STAFFELN = { "E-505": KAPITAL_C_STAFFEL, "E-583": KAPITAL_C_STAFFEL_E583 } as const;
+export type KapitalCStaffelFassung = keyof typeof KAPITAL_C_STAFFELN;
+/** Ist das der Name einer Staffel, die es gibt? (Nur eigene Schlüssel — „toString“ oder „__proto__“ zählen nie.) */
+export function kapitalCStaffelBekannt(f: unknown): f is KapitalCStaffelFassung {
+  return typeof f === "string" && Object.prototype.hasOwnProperty.call(KAPITAL_C_STAFFELN, f);
+}
+/** Die Staffel zu einer Fassung — jede unbekannte (oder fehlende) rechnet wie E-505 (KAPITAL_C_STAFFEL, Bestand). */
+export function kapitalCStaffel(fassung?: string | null): (typeof KAPITAL_C_STAFFELN)[KapitalCStaffelFassung] {
+  return kapitalCStaffelBekannt(fassung) ? KAPITAL_C_STAFFELN[fassung] : KAPITAL_C_STAFFEL;
+}
+/**
+ * Das Erfolgshonorar (Cent, Endpreis) für einen Rahmen in US-Dollar zum Kurs des Angebots (1 € = kurs US-$), nach der Staffel
+ * `staffel` (Vorgabe E-505 — so rechnet z. B. der Honorarrechner der Website). Wer ein Angebot mit Regler rechnet, gibt
+ * rahmenWahl.staffel weiter (E-583).
+ */
+export function kapitalCStaffelHonorarCents(usd: number, kursUsdJeEur: number, staffel: string = KAPITAL_C_STAFFEL.fassung): number {
+  const S = kapitalCStaffel(staffel);
   const rahmen = Math.max(0, Math.round(usd));
-  const stufen = KAPITAL_C_STAFFEL.stufen;
+  const stufen = S.stufen;
   // Ganze Zahlen: Dollar · Basispunkte (das Honorar in US-Dollar ist diese Summe / 10.000) — kein Kommafehler an den Grenzen.
   let summeBp = 0; let ab = 0;
   for (const st of stufen) {
@@ -377,8 +410,8 @@ export function kapitalCStaffelHonorarCents(usd: number, kursUsdJeEur: number): 
   }
   if (rahmen > ab) summeBp += (rahmen - ab) * stufen[stufen.length - 1].bp;
   const eurCents = (summeBp / 100) / kursUsdJeEur;
-  const gerundet = Math.round(eurCents / KAPITAL_C_STAFFEL.rundungCents) * KAPITAL_C_STAFFEL.rundungCents;
-  return Math.max(KAPITAL_C_STAFFEL.mindestCents, gerundet);
+  const gerundet = Math.round(eurCents / S.rundungCents) * S.rundungCents;
+  return Math.max(S.mindestCents, gerundet);
 }
 /**
  * Der Rahmen in Euro (Cent, auf volle zehn Euro) zum Kurs des Angebots — der Vertrag lautet auf Euro, ausgezahlt wird in US-Dollar
@@ -396,6 +429,8 @@ export function kapitalCRahmenGueltig(w: Pick<KapitalCRahmenWahl, "minUsd" | "ma
  * Grenzen 10.000 bis 1 Mio. US-$, Schritt 1.000 bis 100.000, die Spanne geht im Schritt auf. Der Stand des Reglers: zuerst die
  * Wahl, die schon am Angebot steht (`basis` — ein zweiter Skriptlauf überschreibt nie, was der Kunde gewählt hat), sonst der
  * Startwert der Datei, sonst die Mitte der Spanne (auf dem Raster).
+ * E-583: die Staffel — eine BEKANNTE Fassung aus der Vorgabe (ausdrücklich genannt) gilt; fehlt sie oder ist sie unbekannt, bleibt
+ * die Staffel, die schon am Angebot steht (`basis` — ein zweiter Skriptlauf stellt sie nie still um), sonst E-505.
  */
 export function kapitalCRahmenWahlAus(roh: unknown, basis?: KapitalCRahmenWahl | null): KapitalCRahmenWahl | null {
   if (!roh || typeof roh !== "object") return null;
@@ -408,15 +443,19 @@ export function kapitalCRahmenWahlAus(roh: unknown, basis?: KapitalCRahmenWahl |
   const mitte = minUsd + Math.floor((maxUsd - minUsd) / 2 / schrittUsd) * schrittUsd;
   const start = ganz(o.gewaehltUsd);
   const gewaehltUsd = basis && kapitalCRahmenGueltig(w, basis.gewaehltUsd) ? basis.gewaehltUsd : kapitalCRahmenGueltig(w, start) ? start : mitte;
-  return { ...w, gewaehltUsd, staffel: KAPITAL_C_STAFFEL.fassung };
+  const staffel: string = kapitalCStaffelBekannt(o.staffel) ? o.staffel : basis && kapitalCStaffelBekannt(basis.staffel) ? basis.staffel : KAPITAL_C_STAFFEL.fassung;
+  return { ...w, gewaehltUsd, staffel };
 }
-/** Die Parameter mit einem gewählten Rahmen: Betrag in Euro und Erfolgshonorar nach Staffel folgen der Wahl. Ohne Regler unverändert. */
+/**
+ * Die Parameter mit einem gewählten Rahmen: Betrag in Euro und Erfolgshonorar nach der Staffel DIESES Angebots (rahmenWahl.staffel,
+ * E-583) folgen der Wahl. Ohne Regler unverändert.
+ */
 export function kapitalCRahmenAnwenden<P extends Pick<KapitalCParameter, "betragCents" | "erfolgCents" | "kursUsdJeEur" | "rahmenWahl">>(par: P, usd: number): P {
   if (!par.rahmenWahl) return par;
   return {
     ...par,
     betragCents: kapitalCRahmenEuroCents(usd, par.kursUsdJeEur),
-    erfolgCents: kapitalCStaffelHonorarCents(usd, par.kursUsdJeEur),
+    erfolgCents: kapitalCStaffelHonorarCents(usd, par.kursUsdJeEur, par.rahmenWahl.staffel),
     rahmenWahl: { ...par.rahmenWahl, gewaehltUsd: usd },
   };
 }
@@ -1387,16 +1426,24 @@ export interface KapitalCRahmenTexte {
   /** Für Vorleseprogramme: nur der Endwert (Platzhalter {usd} {eur} {honorar}). */
   vorlesen: string;
 }
-/** E-505: die Texte des Reglers — eine Quelle für Seite und Prüfstand. Nur die Stufen der Staffel, die der Regler erreicht. */
+/**
+ * E-505: die Texte des Reglers — eine Quelle für Seite und Prüfstand. Nur die Stufen der Staffel, die der Regler erreicht.
+ * E-583: Es zählt die Staffel DIESES Angebots (rahmenWahl.staffel). Eine flache Staffel (ein einziger Satz) zeigt EINE Zeile
+ * „auf den gesamten Rahmen“ und ihren eigenen Satz darunter — mit E-505 bleibt jede Zeile wortgleich wie bisher.
+ */
 export function kapitalCRahmenTexte(par: Pick<KapitalCParameter, "kursUsdJeEur" | "kursDatum" | "fastTrackWahl"> & { rahmenWahl: KapitalCRahmenWahl }): KapitalCRahmenTexte {
   const w = par.rahmenWahl;
+  const S = kapitalCStaffel(w.staffel);
+  const eineSatz = S.stufen.length === 1 ? kapitalCProzent(S.stufen[0].bp) : null;
   const zeilen: { teil: string; satz: string }[] = [];
   let ab = 0;
-  for (const st of KAPITAL_C_STAFFEL.stufen) {
+  if (eineSatz) zeilen.push({ teil: "auf den gesamten Rahmen", satz: eineSatz });
+  else for (const st of S.stufen) {
     if (w.maxUsd <= ab) break;
     zeilen.push({ teil: ab === 0 ? `für die ersten ${kapitalCUsd(st.bisUsd)}` : `für den Teil von ${kapitalCUsd(ab)} bis ${kapitalCUsd(Math.min(st.bisUsd, Math.max(w.maxUsd, ab)))}`, satz: kapitalCProzent(st.bp) });
     ab = st.bisUsd;
   }
+  const genau = `Umgerechnet zum Kurs Ihres Angebots, auf volle zehn Euro gerundet, mindestens ${kapitalCEur(S.mindestCents)}. Endpreis.`;
   return {
     auge: "Ihr Kapitalrahmen",
     titel: "Wählen Sie Ihren Rahmen.",
@@ -1414,7 +1461,9 @@ export function kapitalCRahmenTexte(par: Pick<KapitalCParameter, "kursUsdJeEur" 
     nochmal: "Noch einmal versuchen",
     staffelKnopf: "So berechnen wir das Erfolgshonorar", staffelZu: "Berechnung schließen",
     staffelZeilen: zeilen,
-    staffelFuss: `Je größer Ihr Rahmen, desto kleiner der Satz. Umgerechnet zum Kurs Ihres Angebots, auf volle zehn Euro gerundet, mindestens ${kapitalCEur(KAPITAL_C_STAFFEL.mindestCents)}. Endpreis.`,
+    staffelFuss: eineSatz
+      ? `${eineSatz} auf den gesamten Rahmen — ein fester Satz, gleich welchen Rahmen Sie wählen. ${genau}`
+      : `Je größer Ihr Rahmen, desto kleiner der Satz. ${genau}`,
     vorlesen: "Kapitalrahmen {usd}, das sind {eur}. Erfolgshonorar {honorar}.",
   };
 }

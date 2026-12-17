@@ -225,7 +225,8 @@ export function kapitalCAnfrageAuswahl(b: KapitalCAuswahlBasis, w: KapitalCAuswa
   const R = b.rahmenWahl;
   const usd = R ? (w.usd != null && kapitalCRahmenGueltig(R, w.usd) ? w.usd : R.gewaehltUsd) : null;
   const betragCents = R && usd != null ? kapitalCRahmenEuroCents(usd, b.kursUsdJeEur) : b.betragCents;
-  const erfolgCents = R && usd != null ? kapitalCStaffelHonorarCents(usd, b.kursUsdJeEur) : b.erfolgCents;
+  // E-583: nach der Staffel DIESES Angebots (rahmenWahl.staffel) — dieselbe Zahl wie Regler, Vertrag und Server.
+  const erfolgCents = R && usd != null ? kapitalCStaffelHonorarCents(usd, b.kursUsdJeEur, R.staffel) : b.erfolgCents;
   const j = w.laufzeitJahre;
   const plan = j != null && kapitalCLaufzeitGueltig(j, b) ? kapitalCPlan({ ...b, betragCents }, j) : null;
   const llc = w.llc ?? null;

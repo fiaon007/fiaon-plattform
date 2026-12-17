@@ -285,7 +285,9 @@ export async function kapitalCAendern(id: number, ein: any, wer: string): Promis
   const alt = kapitalCDatenAus(z); const altHash = kapitalCTextHash(alt);
   const neu: KapitalCDaten = { ...alt }; const geaendert: string[] = [];
   // E-465: Staaten-Fassung nur beim Anlegen, nie nachträglich. E-487: ein offenes Angebot trägt immer die aktuelle Tempo-Fassung.
-  if (ein?.parameter) { const par = { ...kapitalCParameterAus(ein.parameter, alt.parameter), staatenFassung: alt.parameter.staatenFassung, tempoFassung: KAPITAL_C_TEMPO_FASSUNG }; const f = kapitalCParameterFehler(par); if (f) return nein(f); neu.parameter = par; geaendert.push("Parameter"); }
+  if (ein?.parameter) { const par = { ...kapitalCParameterAus(ein.parameter, alt.parameter), staatenFassung: alt.parameter.staatenFassung, tempoFassung: KAPITAL_C_TEMPO_FASSUNG }; const f = kapitalCParameterFehler(par); if (f) return nein(f); neu.parameter = par; geaendert.push("Parameter");
+    // E-583: Ein Wechsel der Honorar-Staffel steht ausdrücklich im Verlauf (er ändert das Erfolgshonorar im Vertrag).
+    const sa = alt.parameter.rahmenWahl?.staffel; const sn = par.rahmenWahl?.staffel; if (sa && sn && sa !== sn) geaendert.push(`Staffel ${sa} → ${sn}`); }
   if (ein?.kunde) {
     // E-474: Bei datenVomKunden kommt aus der privaten Datei nur der Kontakt — was der Kunde schon selbst eingetragen hat (Geburtsdatum,
     // Anschrift, …), überschreibt ein zweiter Skriptlauf nie. Trägt die Datei die Angaben vollständig, gelten sie (wie bisher).

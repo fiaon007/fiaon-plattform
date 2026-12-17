@@ -87,6 +87,13 @@ export function berlinJetzt(at: Date = new Date()): { wochentag: number; hhmm: s
 
 export interface DienstMensch { agentId: number; name: string; handy: string | null }
 
+/**
+ * Nur wer in den letzten so vielen Tagen im Office war, bekommt Hotline-Anrufe aufs Handy.
+ * Gemessen am 17.12.2026: Ein Konto, das seit dem 04.09. nicht mehr im Office war, hatte noch
+ * Arbeitszeiten und eine Handynummer — ohne diese Grenze hätte die Hotline einen Ehemaligen angerufen.
+ */
+export const HANDY_NUR_WENN_IM_OFFICE_TAGE = 21;
+
 /** Wer hat JETZT laut eingetragener Arbeitszeit Dienst? (fiaon_arbeitszeiten, Office › Arbeitszeiten) */
 export async function dienstJetzt(lauf: Lauf = sqlPool, at: Date = new Date()): Promise<DienstMensch[]> {
   const { wochentag, hhmm } = berlinJetzt(at);
@@ -97,6 +104,8 @@ export async function dienstJetzt(lauf: Lauf = sqlPool, at: Date = new Date()): 
      WHERE z.wochentag = ${wochentag}
        AND z.von <= ${hhmm}::time AND z.bis > ${hhmm}::time
        AND a.active AND NOT COALESCE(a.is_test_account, FALSE)
+       AND EXISTS (SELECT 1 FROM fiaon_praesenz p
+                    WHERE p.agent_id = a.id AND p.zuletzt > NOW() - make_interval(days => ${HANDY_NUR_WENN_IM_OFFICE_TAGE}))
   `.catch(() => [])) as any[];
   return zeilen.map((z) => ({ agentId: Number(z.id), name: String(z.name ?? ""), handy: handyNummer(z.phone) }));
 }

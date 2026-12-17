@@ -88,6 +88,11 @@ async function main(): Promise<void> {
   });
   ok("Höchstens 10 Ziele in einem <Dial> (Twilio-Grenze)", viele.length === 10, String(viele.length));
 
+  const quelle = readFileSync("server/lib/fiaon-hotline.ts", "utf8");
+  const dienstSql = quelle.slice(quelle.indexOf("export async function dienstJetzt"), quelle.indexOf("/** Echte, aktive Mitarbeiter"));
+  ok("Handy nur für Mitarbeiter, die in den letzten 21 Tagen im Office waren (nie Ehemalige)",
+    /fiaon_praesenz/.test(dienstSql) && /HANDY_NUR_WENN_IM_OFFICE_TAGE/.test(dienstSql) && h.HANDY_NUR_WENN_IM_OFFICE_TAGE === 21);
+
   // ── 3. TwiML ──────────────────────────────────────────────────────────────
   titel("3. TwiML: Klingeln, Rückfrage, Mailbox, Handy-Brücke");
   const dial = h.twimlDial({

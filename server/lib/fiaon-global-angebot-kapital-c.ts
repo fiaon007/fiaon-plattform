@@ -74,7 +74,7 @@ import {
   kapitalCLaufzeitSatz, kapitalCPlan, kapitalCEurCent, kapitalCEur, kapitalCTeil2Pruefen, kapitalCMeinAuftrag, kapitalCStartAufgabe, kapitalCFristAufgabe,
   kapitalCVertragsstand, kapitalCZahlbar,
   kapitalCKundeStrenge, kapitalCAngabenPruefen, kapitalCAngabenFehlen, kapitalCMitFastTrack, kapitalCTeil1Titel, KAPITAL_C_ANGABEN, KAPITAL_C_REISEPASS,
-  KAPITAL_C_TEMPO_FASSUNG, kapitalCTempoFassungAus, kapitalCRuhenErweitert, kapitalCNeuesAngebotParameter, kapitalCBestaetigungAbsaetze, kapitalCReisepassAufgabe,
+  KAPITAL_C_TEMPO_FASSUNG, kapitalCTempoFassungAus, kapitalCRuhenErweitert, kapitalCItinEigen, kapitalCNeuesAngebotParameter, kapitalCBestaetigungAbsaetze, kapitalCReisepassAufgabe,
   kapitalCRahmenGueltig, kapitalCRahmenAnwenden, kapitalCUsd,
   kapitalCTeil1TitelFuer, kapitalCTeil2Fuer, kapitalCBestandStamm,
   // E-540: Prüfvorbehalt
@@ -1120,7 +1120,7 @@ async function kapitalCNacharbeitLauf(id: number, opt: { ausgeloestVon?: string;
   const zeilen = [
     `GESELLSCHAFT: ${namen[0] ?? "—"}${namen.length > 1 ? ` · Ausweichnamen: ${namen.slice(1).join(" · ")}` : ""} — vor der Anmeldung ${staatRegisterIntern(par.bundesstaat)} prüfen.`,
     `LAUFZEIT: ${w && kapitalCLaufzeitGueltig(w.laufzeitJahre, par) ? kapitalCLaufzeitSatz(par, w.laufzeitJahre) : "—"}.`,
-    `RECHNUNG: ${kapitalEur(kapitalCHeuteCents(par, ft))} Endpreis (${ft ? `Gründung ${kapitalEur(par.gruendungCents)} + Fast-Track ${kapitalEur(par.fastTrackCents)}` : `Gründung ${kapitalEur(par.gruendungCents)}, OHNE Fast-Track — Sofortbeginn verlangt, Gesellschaft, EIN und ITIN in drei bis fünf Wochen`})${b?.payment_reference ? ` · Zweck ${b.payment_reference} · Zahlungsseite ${absoluteUrl(`/zahlung/${b.payment_reference}?bereich=business`)}` : " — Bestellung hängt, Stundenlauf holt nach"}.`,
+    `RECHNUNG: ${kapitalEur(kapitalCHeuteCents(par, ft))} Endpreis (${ft ? `Gründung ${kapitalEur(par.gruendungCents)} + Fast-Track ${kapitalEur(par.fastTrackCents)}` : `Gründung ${kapitalEur(par.gruendungCents)}, OHNE Fast-Track — Sofortbeginn verlangt, ${kapitalCItinEigen(par) && !par.bestand ? "Gesellschaft und EIN" : "Gesellschaft, EIN und ITIN"} in drei bis fünf Wochen`})${b?.payment_reference ? ` · Zweck ${b.payment_reference} · Zahlungsseite ${absoluteUrl(`/zahlung/${b.payment_reference}?bereich=business`)}` : " — Bestellung hängt, Stundenlauf holt nach"}.`,
     best.ok
       ? `VERTRAGSBESTÄTIGUNG (§ 312f BGB): an ${d.kunde.email} abgeschickt (welcome@, Vertrag mit Annahmevermerk, Widerrufsbelehrung und Formular plus Rechnung als PDF) — Zustellung noch offen: Das System prüft stündlich bei Brevo und meldet sich, wenn sie nicht ankommt.${pr ? ` ${PI.nacharbeitBestaetigung(kapitalTag(pr.bindungBis))}` : ""}`
       : `VERTRAGSBESTÄTIGUNG (§ 312f BGB) ging NICHT raus (${best.grund ?? "unbekannt"}): Bitte Adresse prüfen und im Office „Auftragsmail nachholen“ drücken — das schickt Vertrag und Rechnung genau einmal. Nicht zusätzlich von Hand schicken (beim Zahlungseingang versucht das System es sonst noch einmal, und der Kunde bekäme sie doppelt). Erst wenn auch das Nachholen scheitert, von Hand — vor Beginn der Ausführung (Sofortbeginn ist verlangt).${pr ? ` ${PI.nacharbeitBestaetigung(kapitalTag(pr.bindungBis))}` : ""}`,

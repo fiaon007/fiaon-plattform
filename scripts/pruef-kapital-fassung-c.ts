@@ -848,8 +848,10 @@ const KS12 = await import("../server/lib/fiaon-global-angebot-kapital-c");
   // 12b — Welche Fassung gilt? Nicht angenommen → die aktuelle (ohne Schreiben); angenommen → NUR die des Annahmevermerks, ohne ihn Bestand.
   const TA = C.kapitalCTempoFassungAus;
   // E-512 (13.11.2026): die aktuelle Fassung ist jetzt „E-512“ (E-487 + erweitertes Ruhen); so angenommene E-487-Verträge bleiben E-487.
-  ok(C.KAPITAL_C_TEMPO_FASSUNG === "E-512" && TA({ angenommen: false }) === "E-512" && TA({ angenommen: false, schalter: { tempoFassung: "" } }) === "E-512"
-    && TA({ angenommen: true, schalter: { tempoFassung: "E-512" } }) === "E-512"
+  // E-590 (17.12.2026): die aktuelle Fassung ist jetzt „E-590“ (E-512 + ITIN als eigene Leistung); so angenommene E-512-Verträge bleiben E-512.
+  ok(C.KAPITAL_C_TEMPO_FASSUNG === "E-590" && TA({ angenommen: false }) === "E-590" && TA({ angenommen: false, schalter: { tempoFassung: "" } }) === "E-590"
+    && TA({ angenommen: false, schalter: { tempoFassung: "E-512" } }) === "E-590"
+    && TA({ angenommen: true, schalter: { tempoFassung: "E-512" } }) === "E-512" && TA({ angenommen: true, schalter: { tempoFassung: "E-590" } }) === "E-590"
     && TA({ angenommen: true }) === "" && TA({ angenommen: true, schalter: {} }) === "" && TA({ angenommen: true, schalter: { tempoFassung: "E-487" } }) === "E-487"
     && TA({ angenommen: true, schalter: { tempoFassung: "" } }) === "" && TA({ angenommen: true, schalter: null }) === "" && TA({ angenommen: true, schalter: { tempoFassung: 487 } }) === "",
   "kapitalCTempoFassungAus: offen → aktuell; angenommen → nur der Annahmevermerk (Text), sonst leer (Bestand)");
@@ -1007,8 +1009,8 @@ const KS12 = await import("../server/lib/fiaon-global-angebot-kapital-c");
   ok(C.kapitalCVertragsstand(C.KAPITAL_C_FASSUNG, "E-487") === "09.11.2026" && C.kapitalCVertragsstand(C.KAPITAL_C_FASSUNG, "") === "27.10.2026" && C.kapitalCVertragsstand(C.KAPITAL_C_FASSUNG) === "27.10.2026"
     && C.kapitalCVertragsstand("IA-KAPITAL-2026-12-01-C", "E-487") === "01.12.2026" && C.kapitalCVertragsstand("ohne Datum", "") === "" && C.kapitalCVertragsstand(C.KAPITAL_C_FASSUNG, "constructor") === "27.10.2026",
     "Vertragsstand: mit Tempo-Fassung der spätere Stand (09.11.2026), ohne sie wie bisher");
-  ok(C.kapitalCVertragsstand(C.KAPITAL_C_FASSUNG, "E-512") === "13.11.2026" && /Vertragsstand 13\.11\.2026$/.test(C.kapitalCVertragUnterzeile(dOffen)) && /Vertragsstand 27\.10\.2026$/.test(C.kapitalCVertragUnterzeile(KS12.kapitalCDatenAus(angenommeneZeile(FAELLE_12A[0], true))))
-    && JSON.stringify(C.kapitalCSeite(dOffen)).includes("Vertragsstand 13.11.2026") && ohneHtml(KS12.kapitalCVorschauHtml(dOffen)).includes("Vertragsstand 13.11.2026")
+  ok(C.kapitalCVertragsstand(C.KAPITAL_C_FASSUNG, "E-512") === "13.11.2026" && C.kapitalCVertragsstand(C.KAPITAL_C_FASSUNG, "E-590") === "17.12.2026" && /Vertragsstand 17\.12\.2026$/.test(C.kapitalCVertragUnterzeile(dOffen)) && /Vertragsstand 27\.10\.2026$/.test(C.kapitalCVertragUnterzeile(KS12.kapitalCDatenAus(angenommeneZeile(FAELLE_12A[0], true))))
+    && JSON.stringify(C.kapitalCSeite(dOffen)).includes("Vertragsstand 17.12.2026") && ohneHtml(KS12.kapitalCVorschauHtml(dOffen)).includes("Vertragsstand 17.12.2026")
     && /const stand = kapitalCVertragsstand\(d\.fassung, d\.parameter\.tempoFassung\);/.test(serverQuelle),
     "Unterzeile, Seite, Vorschau und PDF-Fuß: offene Angebote „Vertragsstand 09.11.2026“, vor E-487 angenommene weiter 27.10.2026 (nicht in der Prüfsumme)");
 
@@ -1035,15 +1037,23 @@ const KS12 = await import("../server/lib/fiaon-global-angebot-kapital-c");
     BS.STAATEN_ANGEBOTEN.map((s) => `${s}: imFastTrack ${BS.BUNDESSTAATEN[s].express.imFastTrack}, Anleitung ${/Fast-Track/.test(AB.ablaufStaat(s).expressHinweis ?? "")}`));
 
   // 12f — DER SATZ OHNE FAST-TRACK BLEIBT WORTGLEICH (Geschäftsentscheidung, nicht Teil von E-487).
+  // E-590: Die neue Fassung nennt ohne Fast-Track nur noch „Gesellschaft und EIN“ — der Satz der Fassungen bis E-512 bleibt dort wortgleich.
   const DBESTAND = { ...dOffen, parameter: { ...dOffen.parameter, tempoFassung: "" } };
+  const D512 = { ...dOffen, parameter: { ...dOffen.parameter, tempoFassung: "E-512" } };
   const ohneSatz = "ohne Fast-Track liegen Gesellschaft, EIN und ITIN in der Regel nach drei bis fünf Wochen vor";
+  const ohneSatz590 = "ohne Fast-Track liegen Gesellschaft und EIN in der Regel nach drei bis fünf Wochen vor";
+  const nur590 = (x: unknown) => JSON.stringify(x).split("Gesellschaft, EIN und ITIN").join("Gesellschaft und EIN");
   const ohneGarantieZeile = (_k: string, v: unknown) => (v && typeof v === "object" && typeof (v as { label?: unknown }).label === "string" && String((v as { label: string }).label).includes(C.KAPITAL_C_GARANTIE_NAME) ? undefined : v);
-  ok(C.KAPITAL_C_TEMPO.ohne === "drei bis fünf Wochen" && vOffen.includes(ohneSatz) && flach(absText(C.kapitalCZiffern(DBESTAND)).join("\n")).includes(ohneSatz)
-    && JSON.stringify(sOffen.fastTrack!.karten[0]) === JSON.stringify(C.kapitalCSeite(DBESTAND).fastTrack!.karten[0])
+  ok(C.KAPITAL_C_TEMPO.ohne === "drei bis fünf Wochen" && vOffen.includes(ohneSatz590) && !vOffen.includes(ohneSatz) && flach(absText(C.kapitalCZiffern(DBESTAND)).join("\n")).includes(ohneSatz)
+    && flach(absText(C.kapitalCZiffern(D512)).join("\n")).includes(ohneSatz)
+    && JSON.stringify(C.kapitalCSeite(D512).fastTrack!.karten[0]) === JSON.stringify(C.kapitalCSeite(DBESTAND).fastTrack!.karten[0])
+    && JSON.stringify(sOffen.fastTrack!.karten[0]) === nur590(C.kapitalCSeite(DBESTAND).fastTrack!.karten[0])
     // E-512: die Zeile der Geld-zurück-Garantie trägt in der neuen Fassung den Satz zu den Wartezeiten — hier zählt nur der Rest.
-    && JSON.stringify(C.kapitalCBestellUebersicht(dOffen, 10, false), ohneGarantieZeile) === JSON.stringify(C.kapitalCBestellUebersicht(DBESTAND, 10, false), ohneGarantieZeile)
-    && JSON.stringify(C.KAPITAL_C_BESTAETIGUNG.absaetze({ anrede: "A", angenommen: "B", llc: "C", fastTrack: false, tempoFassung: "E-487" })) === JSON.stringify(C.KAPITAL_C_BESTAETIGUNG.absaetze({ anrede: "A", angenommen: "B", llc: "C", fastTrack: false, tempoFassung: "" })),
-  "„Gesellschaft, EIN und ITIN in der Regel nach drei bis fünf Wochen“ (ohne Fast-Track): Vertrag, Karte, Übersicht und Bestätigung unverändert");
+    && JSON.stringify(C.kapitalCBestellUebersicht(D512, 10, false), ohneGarantieZeile) === JSON.stringify(C.kapitalCBestellUebersicht(DBESTAND, 10, false), ohneGarantieZeile)
+    && JSON.stringify(C.KAPITAL_C_BESTAETIGUNG.absaetze({ anrede: "A", angenommen: "B", llc: "C", fastTrack: false, tempoFassung: "E-487" })) === JSON.stringify(C.KAPITAL_C_BESTAETIGUNG.absaetze({ anrede: "A", angenommen: "B", llc: "C", fastTrack: false, tempoFassung: "" }))
+    && JSON.stringify(C.KAPITAL_C_BESTAETIGUNG.absaetze({ anrede: "A", angenommen: "B", llc: "C", fastTrack: false, tempoFassung: "E-512" })).includes("Gesellschaft, EIN und ITIN stehen in drei bis fünf Wochen")
+    && JSON.stringify(C.KAPITAL_C_BESTAETIGUNG.absaetze({ anrede: "A", angenommen: "B", llc: "C", fastTrack: false, tempoFassung: "E-590" })).includes("Ihre Gesellschaft und EIN stehen in drei bis fünf Wochen"),
+  "„Gesellschaft, EIN und ITIN in der Regel nach drei bis fünf Wochen“ (ohne Fast-Track): bis E-512 in Vertrag, Karte, Übersicht und Bestätigung unverändert; ab E-590 „Gesellschaft und EIN“");
 
   // 12g — DIE ANNAHME HÄLT DIE FASSUNG FEST: Nach der Annahme liest der Vertrag genau den Text, den der Kunde angenommen hat.
   const wahl12 = { llc: { wunsch: "MUSTER VENTURES LLC", alternative1: "", alternative2: "" }, laufzeitJahre: 10, sofortBeginn: true, fastTrack: true };
@@ -1058,8 +1068,31 @@ const KS12 = await import("../server/lib/fiaon-global-angebot-kapital-c");
 
   // 12h — NEUE ANGEBOTE: Staaten-Wahl (E-465) und die aktuelle Tempo-Fassung aus EINER Quelle (Server und Vorschau im Skript).
   const pNeu = C.kapitalCNeuesAngebotParameter({ fastTrackWahl: true });
-  ok(pNeu.tempoFassung === "E-512" && pNeu.bundesstaat === "Delaware" && pNeu.staatenFassung === "E-465" && pNeu.fastTrackWahl && C.kapitalCNeuesAngebotParameter({ bundesstaat: "FL", tempoFassung: "" }).tempoFassung === "E-512" && C.kapitalCNeuesAngebotParameter(null).bundesstaat === "Delaware",
-    "neue Angebote: E-512 und Delaware als Vorgabe (auch wenn die Datei „leer“ mitschickt)");
+  ok(pNeu.tempoFassung === "E-590" && pNeu.bundesstaat === "Delaware" && pNeu.staatenFassung === "E-465" && pNeu.fastTrackWahl && C.kapitalCNeuesAngebotParameter({ bundesstaat: "FL", tempoFassung: "" }).tempoFassung === "E-590" && C.kapitalCNeuesAngebotParameter(null).bundesstaat === "Delaware",
+    "neue Angebote: E-590 und Delaware als Vorgabe (auch wenn die Datei „leer“ mitschickt)");
+
+  // 12h2 — E-590 (17.12.2026, Justin): ITIN als eigene Leistung. Der Preis steht NUR im Vertrag (Ziffer 6 Absatz 4), nie auf der Seite;
+  // keine Zeitzusage mehr für die ITIN; wer bis E-512 unterschrieben hat, liest seinen Vertrag wortgleich (ITIN in der Vergütung).
+  {
+    const z6 = C.kapitalCZiffern(dOffen).find((z) => z.nr === 6)!; const z2 = C.kapitalCZiffern(dOffen).find((z) => z.nr === 2)!;
+    const z6t = absText([z6]).map(flach); const z2t = absText([z2]).map(flach);
+    ok(C.KAPITAL_C_ITIN_CENTS === 199_000 && C.kapitalCItinEigen(dOffen.parameter) && !C.kapitalCItinEigen(D512.parameter) && !C.kapitalCItinEigen(DBESTAND.parameter) && !C.kapitalCItinEigen(null),
+      "E-590: Schalter nur für die neue Fassung, Preis 1.990 € als eine Quelle");
+    ok(z6t.length === 5 && /^Die ITIN nach Ziffer 2 Absatz 4 ist in der Vergütung nach Absatz 1 bis 3 nicht enthalten\. Beauftragt der Auftraggeber sie, berechnet FIAON dafür einmalig 1\.990 €/.test(z6t[3]) && /Ohne diesen Auftrag fällt der Betrag nicht an\.$/.test(z6t[3]) && /^Alle Beträge sind Endpreise/.test(z6t[4]),
+      "Vertrag Ziffer 6 Absatz 4: ITIN 1.990 € nur auf gesonderten Auftrag („kann, muss nicht“), danach die Endpreise", z6t.map((x) => x.slice(0, 60)));
+    ok(/^Die persönliche US-Steuernummer des Auftraggebers \(ITIN\) gehört nicht zur Gründung\./.test(z2t[z2t.length - 2] ?? "") && /in sieben Wochen, Anträge aus dem Ausland und Anträge zwischen dem 15\. Januar und dem 30\. April in neun bis elf Wochen\./.test(z2t[z2t.length - 2] ?? "") && /Ziffer 6 Absatz 4\.$/.test(z2t[z2t.length - 2] ?? "")
+      && /Gegenüber Behörden handelt FIAON nach Ziffer 13\.$/.test(z2t[z2t.length - 1] ?? "") && !/ITIN-Check\) — der persönlichen US-Steuernummer/.test(vOffen),
+      "Vertrag Ziffer 2: ITIN nicht in der Gründung, Absatz 4 = Weg und echte Bearbeitungszeit (7 Wochen, aus dem Ausland 9–11), Absatz 5 = Behörden", z2t.slice(-2));
+    const v512 = flach(absText(C.kapitalCZiffern(D512)).join("\n"));
+    ok(!/1\.990/.test(v512) && /ITIN-Check\) — der persönlichen US-Steuernummer des Auftraggebers \(ITIN\)/.test(v512) && /entsteht während der Begleitung ein Grund für eine ITIN, beantragt FIAON sie dann/.test(v512)
+      && C.kapitalCZiffern(D512).find((z) => z.nr === 6)!.absaetze.length === 4,
+      "Fassung E-512 (so unterschrieben): ITIN bleibt in der Vergütung, kein Preis, Ziffer 6 mit vier Absätzen — wortgleich");
+    const seiteAlles = flach([sammle(sOffen, []).join(" · "), sammle(C.kapitalCBestellUebersicht(dOffen, 10, false), []).join(" · "), sammle(C.kapitalCBestellUebersicht(dOffen, 10, true), []).join(" · ")].join(" · "));
+    ok(!/1\.990/.test(seiteAlles) && !/EIN und ITIN (in|stehen)/.test(seiteAlles) && !/ITIN in drei/.test(seiteAlles) && !/DACH-Raum/.test(seiteAlles) && /bei Bedarf Ihre persönliche US-Steuernummer/.test(seiteAlles),
+      "Seite und Übersicht (E-590): kein ITIN-Preis, keine Zeitzusage für die ITIN, kein „DACH-Raum“; Kachel sagt „bei Bedarf“");
+    const vB = flach(absText(C.kapitalCZiffern({ ...dOffen, parameter: { ...dOffen.parameter, bestand: { name: "MUSTERHAUS LLC", bundesstaat: "Florida", registerNr: "L1", eingetragenAm: "2025-02-14", registerStatus: "aktiv", registerStand: "2026-11-12", daten: [], gut: [], ordnung: [] } } } as any)).join("\n"));
+    ok(!/1\.990/.test(vB) && !/gehört nicht zur Gründung/.test(vB), "Bestehende Gesellschaft (E-506): keine ITIN-Klausel, kein Preis — unverändert");
+  }
   const skript = readFileSync(path.join(WURZEL, "scripts/angebot-kapital-anlegen.ts"), "utf8");
   ok(/const parameter = SC\.kapitalCNeuesAngebotParameter\(roh\.parameter\);/.test(skript), "Skript angebot-kapital-anlegen: die Vorschau rechnet mit derselben Quelle wie der Server");
 

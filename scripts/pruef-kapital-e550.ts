@@ -54,7 +54,10 @@ const sha = (x: unknown): string => createHash("sha256").update(typeof x === "st
 // NIE ÄNDERN — die Grundlinie hängt an jedem Zeichen dieser Rechnung (Daten, Reihenfolge, Teile, Schlüssel). Gerechnet am 07.12.2026 auf dem
 // Ausgangsstand (main 97aae463, vor E-550) mit genau dieser Rechnung, in einem eigenen Prozess mit fester Umgebung. Ändert sich der Wert,
 // ändert sich ohne die neuen Schalter ein Text oder eine Antwort: Ursache suchen (… --gegen <ausgangsstand>), nie still die Zahl tauschen.
-const A2_GRUNDLINIE = "b25ec7fca21ecf6699bfd8aca83f6a4d4221e9db8693934780cddb85528080dc";
+// E-590 (17.12.2026): neue Grundlinie — Ursache: die neue Fassung „E-590“ (ITIN als eigene Leistung). Mit --gegen main 50bffbd1
+// (Grundlinie b25ec7fc…) weichen 2400 von 3840 Varianten ab, NUR nie unterschriebene Zeilen: offen 1824, abgelaufen 288, zurückgezogen
+// ohne Prüfvermerk 288. Jede angenommene oder eingereichte Zeile ist byte-gleich — der unterschriebene Wortlaut bleibt.
+const A2_GRUNDLINIE = "efd1bb08cf1073b6691fc1cf3c27f8dc62b080b378fc0b796f03039b51cb2edb";
 const A2_ANZAHL = 3840;
 const A2_MARKE = "E550-A2:";
 const A2_UMGEBUNG: Record<string, string> = {

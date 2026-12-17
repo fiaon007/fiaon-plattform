@@ -60,7 +60,11 @@ const sha = (x: unknown): string => createHash("sha256").update(typeof x === "st
 // auf dem Ausgangsstand (main 96fd37e3, vor E-540) mit genau dieser Rechnung, in einem eigenen Prozess mit fester Umgebung.
 // Ändert sich der Wert, ändert sich ohne Schalter der Text oder die Antwort eines offenen oder angenommenen Vertrags: Ursache
 // suchen (… --gegen <ausgangsstand>), nie still die Zahl tauschen.
-const A2_GRUNDLINIE = "32381d1e9e8b9aa65810a2cbfd86419eb537ca75d58598a0faa396d5fd19d274";
+// E-590 (17.12.2026): neue Grundlinie — Ursache: die neue Fassung „E-590“ (ITIN als eigene Leistung, KAPITAL_C_TEMPO_FASSUNG). Mit
+// --gegen main 50bffbd1 (Grundlinie 32381d1e…) weichen genau 2304 von 3744 Varianten ab, und zwar NUR nie unterschriebene Zeilen:
+// offen 1152, abgelaufen 576 (lesen die aktuelle Fassung), zurückgezogen ohne Prüfvermerk 576 (vor dem Einreichen zurückgezogen).
+// Alle angenommenen Zeilen („angenommen-e512“, „angenommen-alt“) sind byte-gleich — der unterschriebene Wortlaut bleibt.
+const A2_GRUNDLINIE = "8a43d4366c4d5f989e9b198fe6e5a3643bd2dd0df4ae8124a2352ade1370c0df";
 const A2_ANZAHL = 3744;
 const A2_MARKE = "E540-A2:";
 /** Dieselbe Umgebung wie pruef-mit-sperre.sh — Token und Fingerabdrücke hängen am SESSION_SECRET, also immer genau diese. */
@@ -925,13 +929,16 @@ abschnitt("N", "N Nachtrag der Gegenlese — Auftragsbestätigung im Chefbüro, 
   "D4 „Mein Auftrag“: mit Prüfvermerk der Tag der Unterschrift (eingereichtAm, auch als JSON-Text), ohne wie bisher (unterschrieben_am, sonst created_at)");
 
   // D5 — der eigene Vertragsstand der Prüf-Fassung (Unterzeile und PDF-Fuß — nicht in der Prüfsumme, C8 bleibt)
+  // E-590 (17.12.2026): die neue Fassung hat den Stand 17.12.2026 — später als die Prüf-Fassung, also vorn (mit und ohne Schalter).
   ok(C.kapitalCVertragsstand(C.KAPITAL_C_FASSUNG, "E-512", true) === "01.12.2026" && C.kapitalCVertragsstand(C.KAPITAL_C_FASSUNG, "E-512") === "13.11.2026" && C.kapitalCVertragsstand(C.KAPITAL_C_FASSUNG, "E-512", false) === "13.11.2026"
+    && C.kapitalCVertragsstand(C.KAPITAL_C_FASSUNG, "E-590", true) === "17.12.2026" && C.kapitalCVertragsstand(C.KAPITAL_C_FASSUNG, "E-590") === "17.12.2026"
     && C.kapitalCVertragsstand(C.KAPITAL_C_FASSUNG, "") === "27.10.2026" && C.kapitalCVertragsstand("IA-KAPITAL-2027-01-15-C", "E-512", true) === "15.01.2027" && C.KAPITAL_C_PRUEF_STAND === "2026-12-01",
   "D5 Vertragsstand: Prüf-Fassung mindestens 01.12.2026, ohne Schalter wie bisher (13.11.2026, 27.10.2026), eine spätere Fassung bleibt vorn");
   const dBestand = KS.kapitalCDatenAus(zeileOffen(rohOhne, KUNDE_DK));
-  ok(C.kapitalCVertragUnterzeile(dE).endsWith(" · Vertragsstand 01.12.2026") && C.kapitalCVertragUnterzeile(dBestand).endsWith(" · Vertragsstand 13.11.2026") && C.kapitalCSeite(dE).vertrag.unterzeile.endsWith("Vertragsstand 01.12.2026")
+  ok(C.kapitalCVertragUnterzeile(dE).endsWith(" · Vertragsstand 17.12.2026") && C.kapitalCVertragUnterzeile(dBestand).endsWith(" · Vertragsstand 17.12.2026") && C.kapitalCSeite(dE).vertrag.unterzeile.endsWith("Vertragsstand 17.12.2026")
+    && C.kapitalCVertragUnterzeile({ ...dE, parameter: { ...dE.parameter, tempoFassung: "E-512" } }).endsWith(" · Vertragsstand 01.12.2026") && C.kapitalCVertragUnterzeile({ ...dBestand, parameter: { ...dBestand.parameter, tempoFassung: "E-512" } }).endsWith(" · Vertragsstand 13.11.2026")
     && /const stand = kapitalCVertragsstand\(d\.fassung, d\.parameter\.tempoFassung\);/.test(kapC) && /const standFuss = d\.parameter\.pruefVorbehalt === true \? kapitalCVertragsstand\(d\.fassung, d\.parameter\.tempoFassung, true\) : stand;/.test(kapC) && /Vertragsstand \$\{standFuss\}/.test(kapC),
-  "D5 Unterzeile (Seite, Vorschau, PDF-Titel) und PDF-Fuß: Prüf-Fassung 01.12.2026, ohne Schalter 13.11.2026", C.kapitalCVertragUnterzeile(dE));
+  "D5 Unterzeile (Seite, Vorschau, PDF-Titel) und PDF-Fuß: offen 17.12.2026 (E-590); unter E-512 Prüf-Fassung 01.12.2026, ohne Schalter 13.11.2026", C.kapitalCVertragUnterzeile(dE));
 
   // D6 — Informationen vor Vertragsschluss (Garantie): „solange die Rechnung zu unserer Auftragsbestätigung nicht bezahlt ist“
   const d6: string[] = [];
@@ -1016,7 +1023,7 @@ abschnitt("H", "H E-553 — Honorarrechner mit Prüfvorbehalt: ein INSERT, derse
   // Die Marke selbst liest kapitalCPruefVorbehaltVerloren: ohne Schalter in den Parametern meldete sie „verloren“ — also steht sie im Verlauf.
   ok(KS.kapitalCPruefVorbehaltVerloren(zV as any, {}) === true && KS.kapitalCPruefVorbehaltVerloren(zV as any, dV.parameter) === false, "H3 Verlauf-Marke „an“ steht, der Schalter gilt als gesetzt (nicht „verloren“)");
   ok(C.kapitalCVertragsstand(dV.fassung, dV.parameter.tempoFassung, true) === C.kapitalCVertragsstand(dV.fassung, dV.parameter.tempoFassung, dV.parameter.pruefVorbehalt === true)
-    && C.kapitalCVertragUnterzeile(dV).includes(C.kapitalCBerlinDatum(`${C.KAPITAL_C_PRUEF_STAND}T12:00:00Z`)) && C.kapitalCZiffern(dV).find((z) => z.nr === 9)?.titel === P.vertrag.z9titel,
+    && C.kapitalCVertragUnterzeile(dV).includes(C.kapitalCVertragsstand(dV.fassung, dV.parameter.tempoFassung, true)) && C.kapitalCZiffern(dV).find((z) => z.nr === 9)?.titel === P.vertrag.z9titel,
     "H3 Vertrag: Vertragsstand der Prüf-Fassung und Ziffer 9 „Zustandekommen, Laufzeit und Ende“", C.kapitalCVertragUnterzeile(dV));
   const at = C.kapitalCAnnahmeTexte(dV);
   // E-584 (Justin 17.12.2026): Der Honorarrechner trägt jetzt auch den Schalter unternehmer — Knopf „Prüfung starten“, der Satz unter dem

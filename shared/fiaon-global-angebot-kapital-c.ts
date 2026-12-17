@@ -885,16 +885,37 @@ export const KAPITAL_C_TEMPO = {
  * E-487 (09.11.2026): die aktuelle Tempo-Fassung (Parameter tempoFassung) — Vorrang in allen Schritten, keine Zeitzusage für die EIN.
  * Eine künftige Fassung bekommt einen EIGENEN Wert und verzweigt auf genau ihn — so angenommene Verträge („E-487“) bleiben wortgleich.
  */
-export const KAPITAL_C_TEMPO_FASSUNG = "E-512";
+export const KAPITAL_C_TEMPO_FASSUNG = "E-590";
 /** E-487 (09.11.2026): die Vorrang-Fassung — so angenommene Verträge lesen sie unverändert. */
 export const KAPITAL_C_TEMPO_FASSUNG_E487 = "E-487";
+/**
+ * E-590 (17.12.2026, Justin): Die persönliche US-Steuernummer (ITIN) ist nicht mehr Teil der Gründung, sondern eine eigene Leistung
+ * auf gesonderten Auftrag — sie KANN anfallen, muss aber nicht. Grund: Die US-Steuerbehörde erteilt eine ITIN nur mit einem
+ * Steuer-Grund (in der Regel mit der ersten US-Steuererklärung) und braucht dafür nach eigenen Angaben sieben Wochen, aus dem Ausland
+ * neun bis elf —
+ * das passte weder in „Gesellschaft, EIN und ITIN in drei bis fünf Wochen“ noch in den Festpreis der Gründung.
+ *   · Vertrag: Ziffer 2 nennt die ITIN nicht mehr in der Gründung; Ziffer 2 Absatz 4 beschreibt den Weg (ITIN-Check, Antrag über eine
+ *     zugelassene Annahmestelle, echte Bearbeitungszeit); Ziffer 6 Absatz 4 nennt die Vergütung (KAPITAL_C_ITIN_CENTS), fällig erst
+ *     mit dem Auftrag. Der Preis steht NUR im Vertrag (Justin: „nirgendwo auf der Angebotsseite“).
+ *   · Seite: keine Zeitzusage mehr für die ITIN, Kachel und Frage sagen „bei Bedarf“, kein Preis.
+ *   · Alles andere wie E-512 (Vorrang, erweitertes Ruhen). Wer unter E-512 oder früher unterschrieben hat, liest seinen Vertrag
+ *     unverändert (eingefroren über schalter.tempoFassung) — dort bleibt die ITIN in der Vergütung enthalten.
+ *   · Der Preis gehört zur Fassung: ein anderer Preis = eine neue Fassung, sonst änderte sich der Wortlaut angenommener Verträge.
+ */
+export const KAPITAL_C_TEMPO_FASSUNG_E590 = "E-590";
+const KAPITAL_C_ITIN_EIGEN_FASSUNGEN: ReadonlySet<string> = new Set([KAPITAL_C_TEMPO_FASSUNG_E590]);
+export function kapitalCItinEigen(par: Partial<Pick<KapitalCParameter, "tempoFassung">> | null | undefined): boolean {
+  return KAPITAL_C_ITIN_EIGEN_FASSUNGEN.has(String(par?.tempoFassung ?? ""));
+}
+/** E-590: Vergütung der ITIN auf gesonderten Auftrag (Ziffer 6 Absatz 4) — nur im Vertrag, nie auf der Angebotsseite. */
+export const KAPITAL_C_ITIN_CENTS = 199_000;
 /**
  * E-512 (13.11.2026, Justin): Die Frist der Geld-zurück-Garantie ruht zusätzlich, solange FIAON auf eine erbetene Mitwirkung des
  * Auftraggebers wartet, solange ein Antrag bei einer Behörde oder einem Register läuft, und bei höherer Gewalt. Die Bearbeitung
  * durch das finanzierende Institut ruht bewusst NICHT — sie ist der Kern der Garantie. Gilt für jede Tempo-Fassung in dieser Menge;
  * eine künftige Fassung, die das Ruhen behält, kommt hier dazu.
  */
-const KAPITAL_C_RUHEN_FASSUNGEN: ReadonlySet<string> = new Set(["E-512"]);
+const KAPITAL_C_RUHEN_FASSUNGEN: ReadonlySet<string> = new Set(["E-512", "E-590"]);
 export function kapitalCRuhenErweitert(par: Partial<Pick<KapitalCParameter, "tempoFassung">>): boolean {
   return KAPITAL_C_RUHEN_FASSUNGEN.has(String(par.tempoFassung ?? ""));
 }
@@ -984,7 +1005,7 @@ export function kapitalCBuerginOrt(b: Pick<KapitalBuergin, "anschrift" | "bundes
  * E-487 (09.11.2026, Gutachten): der Stand je Tempo-Fassung — ein Vertrag mit der Vorrang-Fassung hat einen anderen Wortlaut als einer
  * mit „72 Stunden“ und trägt deshalb ihren Stand. Eine künftige Fassung bekommt hier ihren eigenen Eintrag.
  */
-const KAPITAL_C_TEMPO_STAND: ReadonlyMap<string, string> = new Map([[KAPITAL_C_TEMPO_FASSUNG_E487, "2026-11-09"], ["E-512", "2026-11-13"]]);
+const KAPITAL_C_TEMPO_STAND: ReadonlyMap<string, string> = new Map([[KAPITAL_C_TEMPO_FASSUNG_E487, "2026-11-09"], ["E-512", "2026-11-13"], ["E-590", "2026-12-17"]]);
 /**
  * E-540 (Gegenlese D5): der Stand der Prüf-Fassung (Ziffer 9 „Zustandekommen, Laufzeit und Ende“ und der Wortlaut-Tausch vom
  * 01.12.2026) — ein Vertrag mit Prüfvorbehalt hat einen anderen Wortlaut und trägt deshalb mindestens diesen Stand.
@@ -1145,13 +1166,15 @@ export function kapitalCZiffern(d: KapitalCDaten, opt: KapitalCDarstellung = {})
   // E-474: zwei neue Schalter, die NUR ihre Sätze ändern — ohne sie bleibt jeder Satz wortgleich (Prüfsumme des Bestands).
   //   FT = fastTrackWahl (der Kunde wählt; die Wahl steht im Annahmevermerk), DK = datenVomKunden (Reisepass erst nach der Annahme).
   const FT = par.fastTrackWahl; const DK = par.datenVomKunden;
+  // E-590: ITIN als eigene Leistung auf gesonderten Auftrag (Ziffer 2 Absatz 4, Ziffer 6 Absatz 4) — ohne die Fassung wortgleich.
+  const IE = kapitalCItinEigen(par) && !BT;
   const eingang = DK ? "dem Eingang der Vergütung nach Ziffer 6 Absatz 1 und des Reisepasses nach Ziffer 7 Absatz 1" : "dem Eingang der Vergütung nach Ziffer 6 Absatz 1";
   // E-487: Ziffer 2 Absatz 3 in der Vorrang-Fassung (offene Angebote) — Vorrang in allen Schritten, keine Zeitzusage für die
   // EIN; der Satz ohne Fast-Track bleibt wortgleich. Leere tempoFassung (vor E-487 angenommen): der Wortlaut der Annahme, unverändert.
   const V = kapitalCVorrangGilt(par) ? kapitalCVorrang(par) : null;
   const fastTrackSatz = V
     ? (FT
-      ? `Fast-Track nach Wahl des Auftraggebers: In beiden Fällen beginnt FIAON mit ${eingang} und reicht die Anmeldung beim Bundesstaat spätestens binnen fünf Werktagen ein; ohne Fast-Track liegen Gesellschaft, EIN und ITIN in der Regel nach ${KAPITAL_C_TEMPO.ohne} vor. Wählt der Auftraggeber bei der Annahme den Fast-Track (Annahmevermerk), bearbeitet FIAON den Auftrag in allen Schritten mit Vorrang: ${gross(V.vertragSchritte("diesem Eingang"))}.`
+      ? `Fast-Track nach Wahl des Auftraggebers: In beiden Fällen beginnt FIAON mit ${eingang} und reicht die Anmeldung beim Bundesstaat spätestens binnen fünf Werktagen ein; ohne Fast-Track liegen ${IE ? "Gesellschaft und EIN" : "Gesellschaft, EIN und ITIN"} in der Regel nach ${KAPITAL_C_TEMPO.ohne} vor. Wählt der Auftraggeber bei der Annahme den Fast-Track (Annahmevermerk), bearbeitet FIAON den Auftrag in allen Schritten mit Vorrang: ${gross(V.vertragSchritte("diesem Eingang"))}.`
       : `Fast-Track: FIAON bearbeitet den Auftrag in allen Schritten mit Vorrang — ${V.vertragSchritte(eingang)}.`)
     : FT
     ? `Fast-Track nach Wahl des Auftraggebers: In beiden Fällen beginnt FIAON mit ${eingang} und reicht die Anmeldung beim Bundesstaat spätestens binnen fünf Werktagen ein; ohne Fast-Track liegen Gesellschaft, EIN und ITIN in der Regel nach ${KAPITAL_C_TEMPO.ohne} vor. Wählt der Auftraggeber bei der Annahme den Fast-Track (Annahmevermerk), bearbeitet FIAON den Auftrag mit Vorrang — Anmeldung und Antrag auf die EIN laufen beschleunigt, die Unterlagen für das finanzierende Institut entstehen parallel zur Gründung; Ziel sind dann die Gesellschaft und ihre EIN binnen ${KAPITAL_C_TEMPO.mit}, die ITIN folgt so schnell wie möglich.`
@@ -1192,11 +1215,15 @@ export function kapitalCZiffern(d: KapitalCDaten, opt: KapitalCDarstellung = {})
         "das Operating Agreement und die Gründungsunterlagen in digitaler Form",
         "Registered Agent, US-Geschäftsadresse und US-Telefonnummer im ersten Jahr",
         "die Assistenz der Gesellschaft im ersten Jahr: Post, Anrufe und Termine",
-        "die Beantragung der US-Steuernummer der Gesellschaft (EIN) und — soweit die Voraussetzungen der US-Steuerbehörde vorliegen, was FIAON vorab prüft (ITIN-Check) — der persönlichen US-Steuernummer des Auftraggebers (ITIN)",
+        IE ? "die Beantragung der US-Steuernummer der Gesellschaft (EIN)" : "die Beantragung der US-Steuernummer der Gesellschaft (EIN) und — soweit die Voraussetzungen der US-Steuerbehörde vorliegen, was FIAON vorab prüft (ITIN-Check) — der persönlichen US-Steuernummer des Auftraggebers (ITIN)",
         `der Pflichtenkalender, ${angebotStaatTexte(par.bundesstaat, par.staatenFassung)?.jahrVertrag ?? "die erste Jahresmeldung der Gesellschaft beim Bundesstaat (Annual Report)"} einschließlich der Staatsgebühr und die erste jährliche US-Meldung der Gesellschaft durch einen US-CPA aus dem Partnernetz von FIAON`,
       ], "Die Gründung umfasst:"),
       p(fastTrackSatz),
-      p("Über die Eintragung entscheidet der Bundesstaat, über EIN und ITIN die US-Steuerbehörde. Liegen die Voraussetzungen für eine ITIN nicht vor, zeigt FIAON dem Auftraggeber die Wege für Konto und Karten ohne ITIN; entsteht während der Begleitung ein Grund für eine ITIN, beantragt FIAON sie dann. Gegenüber Behörden handelt FIAON nach Ziffer 13."),
+      // E-590: Absatz 4 = die ITIN auf gesonderten Auftrag, Absatz 5 = wer entscheidet; ohne die Fassung wortgleich ein Absatz.
+      ...(IE ? [
+        p("Die persönliche US-Steuernummer des Auftraggebers (ITIN) gehört nicht zur Gründung. Braucht der Auftraggeber eine ITIN, beantragt FIAON sie auf seinen gesonderten Auftrag in Textform: FIAON prüft vorab, ob die Voraussetzungen der US-Steuerbehörde vorliegen (ITIN-Check), und reicht den Antrag über eine von der US-Steuerbehörde zugelassene Annahmestelle (Certifying Acceptance Agent) ein, in der Regel zusammen mit der ersten US-Steuererklärung, für die der Auftraggeber die ITIN braucht. Die US-Steuerbehörde bearbeitet ITIN-Anträge nach eigenen Angaben in sieben Wochen, Anträge aus dem Ausland und Anträge zwischen dem 15. Januar und dem 30. April in neun bis elf Wochen. Liegen die Voraussetzungen nicht vor, zeigt FIAON dem Auftraggeber die Wege für Konto und Karten ohne ITIN. Die Vergütung regelt Ziffer 6 Absatz 4."),
+        p("Über die Eintragung entscheidet der Bundesstaat, über EIN und ITIN die US-Steuerbehörde. Gegenüber Behörden handelt FIAON nach Ziffer 13."),
+      ] : [p("Über die Eintragung entscheidet der Bundesstaat, über EIN und ITIN die US-Steuerbehörde. Liegen die Voraussetzungen für eine ITIN nicht vor, zeigt FIAON dem Auftraggeber die Wege für Konto und Karten ohne ITIN; entsteht während der Begleitung ein Grund für eine ITIN, beantragt FIAON sie dann. Gegenüber Behörden handelt FIAON nach Ziffer 13.")]),
     ] },
     { nr: 3, titel: "Konto und Karten", absaetze: [
       liste([
@@ -1235,6 +1262,8 @@ export function kapitalCZiffern(d: KapitalCDaten, opt: KapitalCDarstellung = {})
       p(verguetungSatz),
       p(BT ? BT.erfolgSatz : `Mit der erfolgreichen Gründung der Gesellschaft — ihrer Eintragung beim Bundesstaat — wird das Erfolgshonorar von ${kapitalCEur(par.erfolgCents)} fällig; es schließt die Bürgschaft nach Ziffer 5 ein. FIAON berechnet es mit Rechnung, zahlbar ${kapitalCZahlbar(par.zahlungszielTage)}. Kommt es nicht zur Eintragung, entfällt es. Im ersten Jahr zahlt der Auftraggeber damit ${erstesJahr}.`),
       p(`Ab dem zweiten Jahr nach ${BT ? "Vertragsschluss" : "der Eintragung"} betreut FIAON die Gesellschaft für ${kapitalCEur(par.jahresCents)} je Jahr (Jahresbetreuung): Registered Agent und US-Geschäftsadresse, US-Telefonnummer und Assistenz, die jährliche US-Meldung (Form 5472 mit Form 1120) durch einen US-CPA aus dem Partnernetz von FIAON, die Jahresmeldung beim Bundesstaat einschließlich der Staatsgebühr, der Pflichtenkalender, die Begleitung bei einer Aufstockung oder Umschuldung nach Ziffer 4 Absatz 2 und ein fester Ansprechpartner. Die Jahresbetreuung wird jährlich im Voraus berechnet und verlängert sich nicht von selbst: Mit der Zahlung der Jahresrechnung beginnt das jeweilige Betreuungsjahr. Bleibt die Zahlung aus, endet die Jahresbetreuung; die laufenden Kosten der Gesellschaft trägt der Auftraggeber dann selbst.`),
+      // E-590: Absatz 4 — die ITIN kann anfallen, muss aber nicht; fällig erst mit dem gesonderten Auftrag. Ohne die Fassung: kein Absatz.
+      ...(IE ? [p(`Die ITIN nach Ziffer 2 Absatz 4 ist in der Vergütung nach Absatz 1 bis 3 nicht enthalten. Beauftragt der Auftraggeber sie, berechnet FIAON dafür einmalig ${kapitalCEur(KAPITAL_C_ITIN_CENTS)} — für den ITIN-Check, den Antrag über die Annahmestelle und die US-Steuererklärung, mit der der Antrag eingereicht wird —, mit Rechnung nach dem Auftrag, zahlbar ${kapitalCZahlbar(par.zahlungszielTage)}. Ohne diesen Auftrag fällt der Betrag nicht an.`)] : []),
       p("Alle Beträge sind Endpreise; eine etwa anfallende Umsatzsteuer ist darin enthalten. Die Honorare der Partner von FIAON für die hier genannten Leistungen trägt FIAON. Zinsen und Kosten der Finanzierung richten sich nach Ziffer 4 und dem Darlehensvertrag des finanzierenden Instituts."),
     ] },
     { nr: 7, titel: "Mitwirkung des Auftraggebers", absaetze: [
@@ -1523,6 +1552,9 @@ export function kapitalCSeite(d: KapitalCDaten, token?: string): KapitalCSeite {
   // E-550 (Justin 07.12.2026): „Kosten leise“ — nur Darstellung. KL = Kästchen und „Ihr Weg“ für den Normalfall ohne Fast-Track; nur mit
   // der Wahl zum Fast-Track (bei einer bestehenden Gesellschaft gibt es keinen). Ohne den Schalter bleibt die Seite byte-gleich.
   const KL = par.kostenLeise === true && FT && !BT;
+  // E-590: ITIN auf gesonderten Auftrag — die Seite nennt sie „bei Bedarf“, ohne Zeit und ohne Preis (der steht nur im Vertrag).
+  const IE = kapitalCItinEigen(par) && !BT;
+  const gesEin = IE ? "Gesellschaft und EIN" : "Gesellschaft, EIN und ITIN";
   const seite: KapitalCSeite = {
     auftakt: {
       auge: "FIAON Global · Persönlich für Sie",
@@ -1604,7 +1636,7 @@ export function kapitalCSeite(d: KapitalCDaten, token?: string): KapitalCSeite {
           BT ? BT.kachelGesellschaft : { schluessel: "gesellschaft", titel: "Ihre US-Gesellschaft", zeile: `Gegründet in ${par.bundesstaat}, mit allen Unterlagen.`, details: ["Anmeldung beim Bundesstaat mit Staatsgebühr", "Operating Agreement und Gründungsunterlagen digital", "Pflichtenkalender, die erste Jahresmeldung beim Bundesstaat mit Staatsgebühr und die erste US-Jahresmeldung durch unseren US-Steuerberater (CPA)"] },
           { schluessel: "adresse", titel: "US-Adresse und Telefonnummer", zeile: "Eine Geschäftsadresse und eine US-Nummer für Ihre Gesellschaft.", details: ["Registered Agent und US-Geschäftsadresse", "Eigene US-Telefonnummer", "Post und Zustellungen digital in Ihrem Portal"] },
           { schluessel: "assistenz", titel: "Assistenz", zeile: "Eine Assistenz für Post, Anrufe und Termine.", details: ["Nimmt Anrufe Ihrer Gesellschaft entgegen", "Ordnet Post und Fristen", "Koordiniert Termine vor Ort — Sie müssen nicht reisen"] },
-          BT ? BT.kachelSteuer : { schluessel: "steuernummern", titel: "EIN und ITIN", zeile: "Die Steuernummer Ihrer Gesellschaft und — nach unserem ITIN-Check — Ihre persönliche US-Steuernummer.", details: [VW ? (KL ? KAPITAL_C_EIN_LEISE : "EIN-Antrag vollständig vorbereitet — mit Fast-Track am Tag der Eintragung") : "EIN-Antrag vollständig vorbereitet, mit Vorrang", "ITIN-Check vorab: Wir prüfen, ob die Voraussetzungen der US-Steuerbehörde vorliegen", "ITIN über unseren zertifizierten Partner im DACH-Raum — persönlich oder im Videotermin", "Über die Erteilung entscheidet die US-Steuerbehörde"] },
+          BT ? BT.kachelSteuer : IE ? { schluessel: "steuernummern", titel: "EIN und ITIN", zeile: "Die Steuernummer Ihrer Gesellschaft — und bei Bedarf Ihre persönliche US-Steuernummer.", details: [VW ? (KL ? KAPITAL_C_EIN_LEISE : "EIN-Antrag vollständig vorbereitet — mit Fast-Track am Tag der Eintragung") : "EIN-Antrag vollständig vorbereitet, mit Vorrang", "ITIN bei Bedarf: Wir prüfen vorab, ob die Voraussetzungen der US-Steuerbehörde vorliegen", "Antrag über eine von der US-Steuerbehörde zugelassene Annahmestelle — persönlich oder im Videotermin", "Über die Erteilung entscheidet die US-Steuerbehörde"] } : { schluessel: "steuernummern", titel: "EIN und ITIN", zeile: "Die Steuernummer Ihrer Gesellschaft und — nach unserem ITIN-Check — Ihre persönliche US-Steuernummer.", details: [VW ? (KL ? KAPITAL_C_EIN_LEISE : "EIN-Antrag vollständig vorbereitet — mit Fast-Track am Tag der Eintragung") : "EIN-Antrag vollständig vorbereitet, mit Vorrang", "ITIN-Check vorab: Wir prüfen, ob die Voraussetzungen der US-Steuerbehörde vorliegen", "ITIN über unseren zertifizierten Partner im DACH-Raum — persönlich oder im Videotermin", "Über die Erteilung entscheidet die US-Steuerbehörde"] },
         ] },
         { titel: "Konto und Karten", kacheln: [
           { schluessel: "privatkonto", titel: "Privates US-Konto", zeile: "Ihr eigenes Konto in den USA.", details: ["Antrag vollständig vorbereitet", "Wir begleiten Sie bis zur Eröffnung", "Über das Konto entscheidet das jeweilige Institut"] },
@@ -1680,7 +1712,7 @@ export function kapitalCSeite(d: KapitalCDaten, token?: string): KapitalCSeite {
         { frage: "Warum Dollar?", antwort: [`Ihre Gesellschaft ist eine US-Gesellschaft: Darlehen und Raten lauten auf US-Dollar. Wir rechnen Ihnen alles in Euro um; steigt der Kurs des Dollars um 10${NB}%, steigt Ihre Rate in Euro um 10${NB}% — und umgekehrt.`] },
         ...(BT ? [BT.frageWarum] : []),
         { frage: "Muss das Geld in den USA bleiben?", antwort: [`Nein. ${KAPITAL_C_VERWENDUNG.seite} ${GLOBAL_KAPITAL_FREI.de.satz} ${GLOBAL_KAPITAL_FREI.de.steuer} Eine US-Gesellschaft ist kein Steuermodell.`] },
-        BT ? BT.frageReisen : { frage: "Muss ich in die USA reisen?", antwort: ["Nein. Unsere Partner in den USA erledigen die Termine vor Ort; Sie steuern jeden Schritt von zu Hause. Für Ihre ITIN prüft unser zertifizierter Partner im DACH-Raum vorab die Voraussetzungen — persönlich oder im Videotermin."] },
+        BT ? BT.frageReisen : { frage: "Muss ich in die USA reisen?", antwort: [IE ? "Nein. Unsere Partner in den USA erledigen die Termine vor Ort; Sie steuern jeden Schritt von zu Hause. Brauchen Sie eine ITIN, prüfen wir vorab die Voraussetzungen und stellen den Antrag über eine von der US-Steuerbehörde zugelassene Annahmestelle — persönlich oder im Videotermin." : "Nein. Unsere Partner in den USA erledigen die Termine vor Ort; Sie steuern jeden Schritt von zu Hause. Für Ihre ITIN prüft unser zertifizierter Partner im DACH-Raum vorab die Voraussetzungen — persönlich oder im Videotermin."] },
         { frage: "Wem gehört die Gesellschaft?", antwort: ["Allein Ihnen. FIAON erwirbt keine Anteile. Eine US-Gesellschaft ist kein Steuermodell — wie sie steuerlich behandelt wird, klärt unser Partner-Steuerberater vorab mit Ihnen."] },
         // E-487: die Antwort ohne Zeitzusage für die EIN — die Schritte des Fast-Track (kapitalCVorrang), Ziel und Garantie wie bisher.
         ...(VW ? [{ frage: "Was bringt der Fast-Track?", antwort: [`${VW.frage} Unser Ziel ist dann die Auszahlung in Woche ${ziel}. Er kostet einmalig ${eurF}. Ihre Geld-zurück-Garantie bleibt mit und ohne Fast-Track bei ${achtWochen}.`] }]
@@ -1711,13 +1743,13 @@ export function kapitalCSeite(d: KapitalCDaten, token?: string): KapitalCSeite {
       sub: "Alles Wesentliche auf einen Blick (Art. 246a EGBGB).",
       zeilen: [
         { titel: "Ihr Vertragspartner", text: `${FIAON_FIRMA.name}, ${FIAON_FIRMA.strasse}, ${kapitalCOrtZeileNb()}, ${FIAON_FIRMA.land} · ${FIAON_FIRMA.register}, Nr. ${FIAON_FIRMA.companyNo} · vertreten durch ${FIAON_FIRMA.director}, Director · Telefon ${FIAON_FIRMA.telefon} · ${FIAON_FIRMA.email}` },
-        BT ? BT.infoLeistung : { titel: "Die Leistung", text: `Gründung Ihrer US-Gesellschaft (LLC) in ${par.bundesstaat} mit Adresse, Telefonnummer, Assistenz, EIN und — nach dem ITIN-Check — ITIN, im ersten Jahr mit der ersten Jahresmeldung beim Bundesstaat; Vorbereitung von privatem Konto, privaten Karten, Geschäftskonto und Firmenkarte; Begleitung bis zur Finanzierung über ${betrag} durch eine US-Bank mit der Bürgschaft unserer US-Partnergesellschaft (Ziffer 2 bis 5). Über die Finanzierung entscheidet die Bank.` },
+        BT ? BT.infoLeistung : { titel: "Die Leistung", text: `Gründung Ihrer US-Gesellschaft (LLC) in ${par.bundesstaat} mit Adresse, Telefonnummer, Assistenz${IE ? " und EIN" : ", EIN und — nach dem ITIN-Check — ITIN"}, im ersten Jahr mit der ersten Jahresmeldung beim Bundesstaat; Vorbereitung von privatem Konto, privaten Karten, Geschäftskonto und Firmenkarte; Begleitung bis zur Finanzierung über ${betrag} durch eine US-Bank mit der Bürgschaft unserer US-Partnergesellschaft (Ziffer 2 bis 5). Über die Finanzierung entscheidet die Bank.` },
         BT ? BT.infoPreise : FT ? { titel: "Die Preise", text: `Mit Ihrem Auftrag fällig ${heuteOhne} (Gründung, Konto und Karten); mit Fast-Track zusätzlich ${eurF}, zusammen ${heuteMit}; mit der Eintragung Ihrer Gesellschaft ${kapitalCEur(par.erfolgCents)} Erfolgshonorar einschließlich Bürgschaft; im ersten Jahr insgesamt ${jahrOhne} ohne oder ${jahrMit} mit Fast-Track; ab dem zweiten Jahr ${kapitalCEur(par.jahresCents)} je Jahr. Alle Beträge sind Endpreise.` } :
         { titel: "Die Preise", text: `Mit Ihrem Auftrag fällig ${kapitalCEur(kapitalCHeuteCents(par))} (Gründung, Konto und Karten ${kapitalCEur(par.gruendungCents)}, Fast-Track ${kapitalCEur(par.fastTrackCents)}); mit der Eintragung Ihrer Gesellschaft ${kapitalCEur(par.erfolgCents)} Erfolgshonorar einschließlich Bürgschaft; im ersten Jahr insgesamt ${kapitalCEur(kapitalCErstesJahrCents(par))}; ab dem zweiten Jahr ${kapitalCEur(par.jahresCents)} je Jahr. Alle Beträge sind Endpreise.` },
         { titel: "Zahlung", text: FT ? `Per Überweisung auf Rechnung, zahlbar ${kapitalCZahlbar(par.zahlungszielTage)}. Die Rechnung über ${heuteOhne} — mit Fast-Track ${heuteMit} — kommt mit der Annahme.` : `Per Überweisung auf Rechnung, zahlbar ${kapitalCZahlbar(par.zahlungszielTage)}. Die Rechnung über ${kapitalCEur(kapitalCHeuteCents(par))} kommt mit der Annahme.` },
         // E-487: mit Fast-Track der Vorrang in allen Schritten statt einer Zeit (auch ohne Wahl, dort ist der Fast-Track inklusive).
         BT ? BT.infoBeginn : { titel: "Beginn und Zeitplan", text: `${V
-          ? (FT ? `Sofort mit Ihrem Zahlungseingang — auf Ihren ausdrücklichen Wunsch vor Ablauf der Widerrufsfrist, mit und ohne Fast-Track. Ohne Fast-Track stehen Ihre Gesellschaft, EIN und ITIN in ${KAPITAL_C_TEMPO.ohne}; mit Fast-Track hat Ihr Auftrag Vorrang in allen Schritten (${V.liste}), unser Ziel ist dann die Auszahlung in Woche ${ziel}.`
+          ? (FT ? `Sofort mit Ihrem Zahlungseingang — auf Ihren ausdrücklichen Wunsch vor Ablauf der Widerrufsfrist, mit und ohne Fast-Track. Ohne Fast-Track stehen Ihre ${gesEin} in ${KAPITAL_C_TEMPO.ohne}; mit Fast-Track hat Ihr Auftrag Vorrang in allen Schritten (${V.liste}), unser Ziel ist dann die Auszahlung in Woche ${ziel}.`
             : `Mit Ihrem Zahlungseingang — auf Ihren ausdrücklichen Wunsch vor Ablauf der Widerrufsfrist (Fast-Track: Vorrang in allen Schritten — ${V.liste}). Unser Ziel ist die Auszahlung in Woche ${ziel}.`)
           : FT ? `Sofort mit Ihrem Zahlungseingang — auf Ihren ausdrücklichen Wunsch vor Ablauf der Widerrufsfrist, mit und ohne Fast-Track. Ohne Fast-Track stehen Ihre Gesellschaft, EIN und ITIN in ${KAPITAL_C_TEMPO.ohne}; mit Fast-Track Ihre Gesellschaft und EIN in ${KAPITAL_C_TEMPO.mit} (${KAPITAL_C_TEMPO.itin.replace(/\.$/, "")}), unser Ziel ist dann die Auszahlung in Woche ${zahlwort(par.zielWochen)}.` : `Mit Ihrem Zahlungseingang — auf Ihren ausdrücklichen Wunsch vor Ablauf der Widerrufsfrist (Fast-Track). Unser Ziel ist die Auszahlung in Woche ${zahlwort(par.zielWochen)}.`}${DK ? " Mit Anmeldungen und Anträgen beginnen wir, sobald Ihr Reisepass vorliegt." : ""}` },
         { titel: KAPITAL_C_GARANTIE_NAME, text: G.info },
@@ -1734,7 +1766,7 @@ export function kapitalCSeite(d: KapitalCDaten, token?: string): KapitalCSeite {
       auge: "Ihr Tempo", titel: "Mit oder ohne Fast-Track?", sub: "Sie entscheiden. Ihre Geld-zurück-Garantie gilt in beiden Fällen.",
       // Nichts ist vorgewählt (§ 312a Abs. 3 BGB): Die Karten tragen keinen Zustand — die Seite startet ohne Wahl (ft = null).
       karten: [
-        { schluessel: "ohne", titel: "Ohne Fast-Track", betrag: heuteOhne, zeile: `Wir beginnen sofort mit Ihrem Zahlungseingang. Ihre Gesellschaft, EIN und ITIN stehen in ${KAPITAL_C_TEMPO.ohne}.`, punkte: ["Gründung, Konto und Karten", `Geld-zurück-Garantie: ${achtWochen}`] },
+        { schluessel: "ohne", titel: "Ohne Fast-Track", betrag: heuteOhne, zeile: `Wir beginnen sofort mit Ihrem Zahlungseingang. Ihre ${gesEin} stehen in ${KAPITAL_C_TEMPO.ohne}.`, punkte: ["Gründung, Konto und Karten", `Geld-zurück-Garantie: ${achtWochen}`] },
         // E-487: mit Fast-Track der Vorrang in jedem Schritt (Anmeldung, Antrag auf die EIN, Unterlagen) — keine Zeit für die EIN.
         VW ? { schluessel: "mit", titel: "Mit Fast-Track", betrag: heuteMit, zeile: "Wir beginnen sofort, mit Vorrang in jedem Schritt — die Unterlagen für die Bank entstehen parallel.", punkte: [`Gründung, Konto und Karten · Fast-Track${NB}${eurF}`, VW.anmeldungKarte, VW.ein, `Unser Ziel: Auszahlung in Woche ${ziel}`, `Geld-zurück-Garantie: ${achtWochen}`] }
           : { schluessel: "mit", titel: "Mit Fast-Track", betrag: heuteMit, zeile: `Wir beginnen sofort, mit Vorrang: Ihre Gesellschaft und EIN in ${KAPITAL_C_TEMPO.mit}.`, punkte: [`Gründung, Konto und Karten · Fast-Track${NB}${eurF}`, KAPITAL_C_TEMPO.itin.replace(/\.$/, ""), `Unser Ziel: Auszahlung in Woche ${zahlwort(par.zielWochen)}`, `Geld-zurück-Garantie: ${achtWochen}`] },
@@ -1791,6 +1823,7 @@ export function kapitalCBestellUebersicht(d: KapitalCDaten, laufzeitJahre: numbe
   const plan = laufzeitJahre != null && kapitalCLaufzeitGueltig(laufzeitJahre, par) ? kapitalCPlan(par, laufzeitJahre) : null;
   const zahlbar = `Rechnung mit der Annahme, zahlbar ${kapitalCZahlbar(par.zahlungszielTage)}`;
   const BT = kapitalCBestandTexte(d);
+  const IE = kapitalCItinEigen(par) && !BT; // E-590: ITIN auf gesonderten Auftrag — ohne die Fassung wortgleich
   const faellig = BT ? BT.uebFaellig(zahlbar) : !par.fastTrackWahl
     ? `${kapitalCEur(kapitalCHeuteCents(par))} (Gründung, Konto und Karten ${kapitalCEur(par.gruendungCents)} + Fast-Track ${kapitalCEur(par.fastTrackCents)}) — ${zahlbar}`
     : fastTrack === true ? `${kapitalCEur(kapitalCHeuteCents(par, true))} (Gründung, Konto und Karten ${kapitalCEur(par.gruendungCents)} + Fast-Track ${kapitalCEur(par.fastTrackCents)}) — ${zahlbar}`
@@ -1802,7 +1835,7 @@ export function kapitalCBestellUebersicht(d: KapitalCDaten, laufzeitJahre: numbe
   // E-487: mit Fast-Track der Vorrang in allen Schritten (Ziffer 2 Absatz 3) statt einer Zeit — leere tempoFassung: Wortlaut wie bisher.
   const mitFastTrack = kapitalCVorrangGilt(par) ? "; mit Fast-Track Vorrang in allen Schritten (Ziffer 2 Absatz 3)" : `; mit Fast-Track Ihre Gesellschaft und EIN in ${KAPITAL_C_TEMPO.mit}`;
   const beginn = BT ? BT.uebBeginn : !par.fastTrackWahl ? "sofort mit Ihrem Zahlungseingang — auf Ihren ausdrücklichen Wunsch vor Ablauf der Widerrufsfrist (Fast-Track)"
-    : `sofort mit Ihrem Zahlungseingang — auf Ihren ausdrücklichen Wunsch vor Ablauf der Widerrufsfrist${fastTrack === true ? mitFastTrack : fastTrack === false ? `; Ihre Gesellschaft, EIN und ITIN in ${KAPITAL_C_TEMPO.ohne}` : ", mit und ohne Fast-Track"}`;
+    : `sofort mit Ihrem Zahlungseingang — auf Ihren ausdrücklichen Wunsch vor Ablauf der Widerrufsfrist${fastTrack === true ? mitFastTrack : fastTrack === false ? `; Ihre ${IE ? "Gesellschaft und EIN" : "Gesellschaft, EIN und ITIN"} in ${KAPITAL_C_TEMPO.ohne}` : ", mit und ohne Fast-Track"}`;
   // E-474: Solange der Kunde seine Anschrift noch nicht eingetragen hat (datenVomKunden), steht hier nur der Name mit dem Hinweis.
   const auftraggeber = k.strasse ? `${kapitalCName(k)}, ${k.strasse}, ${k.plz}${NB}${k.ort}` : `${kapitalCName(k)} — Geburtsdatum und Anschrift bitte oben eintragen`;
   const u = {
@@ -1812,7 +1845,7 @@ export function kapitalCBestellUebersicht(d: KapitalCDaten, laufzeitJahre: numbe
       { label: "Vertragspartner", wert: `${FIAON_FIRMA.name}, ${FIAON_FIRMA.strasse}, ${kapitalCOrtZeileNb()}, ${FIAON_FIRMA.land}` },
       { label: "Auftraggeber", wert: auftraggeber },
       ...(BT ? [{ label: "Ihre Gesellschaft", wert: BT.uebGesellschaft }] : []),
-      BT ? { label: "Leistung", wert: BT.uebLeistung } : { label: "Leistung", wert: `Gründung Ihrer US-Gesellschaft (LLC) in ${par.bundesstaat} mit Adresse, Telefonnummer, Assistenz, EIN und ITIN (nach ITIN-Check); Konto und Karten vorbereitet; Begleitung bis zur Finanzierung mit Bürgschaft (Ziffer 2 bis 5)` },
+      BT ? { label: "Leistung", wert: BT.uebLeistung } : { label: "Leistung", wert: `Gründung Ihrer US-Gesellschaft (LLC) in ${par.bundesstaat} mit Adresse, Telefonnummer, Assistenz${IE ? " und EIN" : ", EIN und ITIN (nach ITIN-Check)"}; Konto und Karten vorbereitet; Begleitung bis zur Finanzierung mit Bürgschaft (Ziffer 2 bis 5)` },
       { label: "Finanzierung", wert: `${kapitalCEur(par.betragCents)}, ausgezahlt in US-Dollar · ${par.ratenfreiMonate} Monate ratenfrei, ${par.zinsfreiMonate} Monate zinsfrei, ab Monat ${par.zinsfreiMonate + 1}: ${kapitalCProzent(par.zinsStartBp)} im Jahr, danach jedes Jahr ${kapitalProzent(par.zinsSchrittBp)} Prozentpunkte mehr — ${par.tonZusage ? "nach Ziffer 4, verbindlich ist der Darlehensvertrag der Bank" : "über die Finanzierung entscheidet die Bank (Ziffer 4)"}` },
       { label: KAPITAL_C_LAUFZEIT_LABEL, wert: kapitalCLaufzeitZeile(par, plan ? plan.jahre : null) },
       { label: "Ihre Verantwortung", wert: KAPITAL_C_VERANTWORTUNG },
@@ -1951,7 +1984,7 @@ export const KAPITAL_C_BESTAETIGUNG = {
       : "Im Anhang finden Sie Ihren Vertrag mit Annahmevermerk, der Widerrufsbelehrung und dem Muster-Widerrufsformular sowie die Rechnung über Gründung, Konto und Karten und den Fast-Track.",
     // E-475: mit fastTrackWahl beginnt FIAON in beiden Fällen sofort — der Satz nennt das Tempo der Wahl.
     ein.fastTrack === false
-      ? `Sie können den Vertrag binnen vierzehn Tagen ohne Angabe von Gründen widerrufen; die Einzelheiten stehen in der Widerrufsbelehrung im Anhang. Sie haben verlangt, dass wir schon vor Ablauf der Widerrufsfrist beginnen: Wir beginnen mit Ihrem Zahlungseingang, und widerrufen Sie danach, zahlen Sie für die bis dahin erbrachten Leistungen einen angemessenen Betrag. Ihre Gesellschaft, EIN und ITIN stehen in ${KAPITAL_C_TEMPO.ohne}.`
+      ? `Sie können den Vertrag binnen vierzehn Tagen ohne Angabe von Gründen widerrufen; die Einzelheiten stehen in der Widerrufsbelehrung im Anhang. Sie haben verlangt, dass wir schon vor Ablauf der Widerrufsfrist beginnen: Wir beginnen mit Ihrem Zahlungseingang, und widerrufen Sie danach, zahlen Sie für die bis dahin erbrachten Leistungen einen angemessenen Betrag. Ihre ${kapitalCItinEigen({ tempoFassung: ein.tempoFassung }) && !ein.bestand ? "Gesellschaft und EIN" : "Gesellschaft, EIN und ITIN"} stehen in ${KAPITAL_C_TEMPO.ohne}.`
       : ein.fastTrack === true && ein.tempoFassung
       ? "Sie können den Vertrag binnen vierzehn Tagen ohne Angabe von Gründen widerrufen; die Einzelheiten stehen in der Widerrufsbelehrung im Anhang. Sie haben verlangt, dass wir schon vor Ablauf der Widerrufsfrist beginnen: Wir beginnen mit Ihrem Zahlungseingang, und widerrufen Sie danach, zahlen Sie für die bis dahin erbrachten Leistungen einen angemessenen Betrag. Mit dem Fast-Track bearbeiten wir Ihren Auftrag in allen Schritten mit Vorrang (Ziffer 2 Absatz 3 Ihres Vertrags)."
       : ein.fastTrack === true
@@ -2950,7 +2983,7 @@ export function kapitalCTeil2Pruefen(
 }
 /** „Ihr Weg“ in „Mein Auftrag“ (fiaon-global-bereich.ts) — dieselben Etappen-Nummern, die Texte dieses Vertrags. */
 export const KAPITAL_C_ETAPPEN: Record<1 | 2 | 3 | 4, { titel: string; text: string }> = {
-  1: { titel: "Gründung und Dokumente", text: "Ihre LLC mit Staatsgebühr und Operating Agreement, EIN und — nach dem ITIN-Check — ITIN, US-Adresse, Telefonnummer und Assistenz. Wir bereiten alles vor und reichen ein; Sie unterschreiben, was wir Ihnen fertig zuschicken." },
+  1: { titel: "Gründung und Dokumente", text: "Ihre LLC mit Staatsgebühr und Operating Agreement, EIN, US-Adresse, Telefonnummer und Assistenz — bei Bedarf auch Ihre ITIN. Wir bereiten alles vor und reichen ein; Sie unterschreiben, was wir Ihnen fertig zuschicken." },
   2: { titel: "Alles für die Bank", text: "Geschäftskonto, Unterlagen und Bürgschaft — wir bereiten jeden Antrag vollständig vor und begleiten Sie bis zur Auszahlung." },
   3: { titel: "Konto und Karten", text: "Ihr privates US-Konto, Ihre Kreditkarten und die Firmenkarte — wir bereiten die Anträge vor, gestellt werden sie von Ihnen selbst." },
   4: { titel: "Ihre Finanzierung", text: `Die Auszahlung auf das Konto Ihrer Gesellschaft, mit der Bürgschaft unserer US-Partnergesellschaft — und Ihrer ${KAPITAL_C_GARANTIE_NAME} aus Ziffer 4.` },
@@ -3060,6 +3093,10 @@ export function kapitalCStartAufgabe(ein: {
   const bis = (werktage: number) => (passFehlt ? ` — ${KAPITAL_C_PASS_DATUM_FOLGT}` : `, also bis ${kapitalTag(plusWerktageRein(basis, werktage))}`);
   const ablage = passFehlt ? "Kommt der Reisepass, ihn in der Akte prüfen (lesbar, gültig, Name wie im Vertrag)."
     : par.datenVomKunden ? "Den Reisepass bitte in der Akte prüfen." : `Die Unterlagen nach Ziffer 7 Absatz 1 liegen vor (${unterlagen}) — bitte in der Akte ablegen, falls noch nicht geschehen.`;
+  // E-590: ITIN auf gesonderten Auftrag (Ziffer 2 Absatz 4, Ziffer 6 Absatz 4) — ohne die Fassung wortgleich.
+  const itinAufgabe = kapitalCItinEigen(par) && !par.bestand
+    ? "ITIN nur auf gesonderten Auftrag des Kunden in Textform (Ziffer 2 Absatz 4) — dann eigene Rechnung nach Ziffer 6 Absatz 4; nicht von selbst anstoßen."
+    : "ITIN nur nach ITIN-Check (Ziffer 2).";
   return {
     titel: par.bestand ? `${ohneBestaetigung ? "ERST Vertragsbestätigung senden — " : ""}Kapital-Angebot ${ein.angebotRef}: Übernahme bezahlt — bestehende ${par.bestand.name} übernehmen, NICHT neu gründen (${ein.name}, privat)`
       : `${ohneBestaetigung ? "ERST Vertragsbestätigung senden — " : ""}Kapital-Angebot ${ein.angebotRef}: Gründung bezahlt — LLC anmelden (${ein.name}, privat)`,
@@ -3068,11 +3105,11 @@ export function kapitalCStartAufgabe(ein: {
       ...(ohneBestaetigung ? [`VERTRAGSBESTÄTIGUNG FEHLT (§ 312f BGB): Die Mail mit Vertrag (PDF) und Rechnung ist nicht nachweislich beim Kunden (${ein.bestaetigung?.grund ?? "unbekannt"}). Bitte Adresse prüfen und im Office „Auftragsmail nachholen“ drücken — das schickt Vertrag und Rechnung genau einmal. Kam sie nachweislich an (Brevo „zugestellt“, oder von Hand geschickt und vom Kunden bestätigt), ist nichts zu tun. Erst wenn auch das Nachholen scheitert, von Hand schicken. Vorher nicht anmelden.`] : []),
       ft
         ? `${ein.name} hat Gründung und Fast-Track bezahlt (${kapitalEur(kapitalCHeuteCents(par))}, Teil 1${ein.zweck ? `, Verwendungszweck ${ein.zweck}` : ""}, eingegangen am ${kapitalTag(ein.bezahltAm)}). Der Auftrag läuft — Fast-Track, Sofortbeginn ausdrücklich verlangt.`
-        : `${ein.name} hat die Gründung bezahlt (${kapitalEur(kapitalCHeuteCents(par, false))}, Teil 1${ein.zweck ? `, Verwendungszweck ${ein.zweck}` : ""}, eingegangen am ${kapitalTag(ein.bezahltAm)}). Der Auftrag läuft — OHNE Fast-Track (kein Vorrang), Sofortbeginn ausdrücklich verlangt: Gesellschaft, EIN und ITIN in ${KAPITAL_C_TEMPO.ohne}.`,
+        : `${ein.name} hat die Gründung bezahlt (${kapitalEur(kapitalCHeuteCents(par, false))}, Teil 1${ein.zweck ? `, Verwendungszweck ${ein.zweck}` : ""}, eingegangen am ${kapitalTag(ein.bezahltAm)}). Der Auftrag läuft — OHNE Fast-Track (kein Vorrang), Sofortbeginn ausdrücklich verlangt: ${kapitalCItinEigen(par) && !par.bestand ? "Gesellschaft und EIN" : "Gesellschaft, EIN und ITIN"} in ${KAPITAL_C_TEMPO.ohne}.`,
       ...(ein.reisepassDa === false ? ["REISEPASS FEHLT NOCH (Ziffer 7 Absatz 1): Der Kunde lädt ihn nach der Annahme hoch (Angebotsseite oder „Mein Auftrag“). Bitte anfordern — vor dem Eingang NICHT anmelden; die Garantiefrist ruht so lange (Ziffer 4 Absatz 6)."] : []),
       V
-        ? `ANMELDUNG (Ziffer 2): ${ein.llc ?? "Wunschname siehe Annahmevermerk"} in ${par.bundesstaat} — FAST-TRACK${par.fastTrackWahl ? " gewählt" : ""} (Ziffer 2 Absatz 3): spätestens am Werktag nach ${nach} einreichen${V.express ? ", mit Express des Bundesstaats" : ""}${bis(1)}. EIN-Antrag am Tag der Eintragung — das Formular (SS-4) dafür vorher zur Unterschrift schicken; die Unterlagen für das finanzierende Institut parallel. Keine Zeit für die EIN zusagen. ${ablage} ITIN nur nach ITIN-Check (Ziffer 2).`
-        : `ANMELDUNG (Ziffer 2): ${ein.llc ?? "Wunschname siehe Annahmevermerk"} in ${par.bundesstaat} — binnen fünf Werktagen nach ${nach} einreichen${bis(5)}.${par.fastTrackWahl && ft ? ` FAST-TRACK gewählt: Gesellschaft und EIN in ${KAPITAL_C_TEMPO.mit} (Ziel) — sofort einreichen, EIN mit Vorrang; die ITIN so schnell wie möglich.` : ""} ${ablage} ITIN nur nach ITIN-Check (Ziffer 2).`,
+        ? `ANMELDUNG (Ziffer 2): ${ein.llc ?? "Wunschname siehe Annahmevermerk"} in ${par.bundesstaat} — FAST-TRACK${par.fastTrackWahl ? " gewählt" : ""} (Ziffer 2 Absatz 3): spätestens am Werktag nach ${nach} einreichen${V.express ? ", mit Express des Bundesstaats" : ""}${bis(1)}. EIN-Antrag am Tag der Eintragung — das Formular (SS-4) dafür vorher zur Unterschrift schicken; die Unterlagen für das finanzierende Institut parallel. Keine Zeit für die EIN zusagen. ${ablage} ${itinAufgabe}`
+        : `ANMELDUNG (Ziffer 2): ${ein.llc ?? "Wunschname siehe Annahmevermerk"} in ${par.bundesstaat} — binnen fünf Werktagen nach ${nach} einreichen${bis(5)}.${par.fastTrackWahl && ft ? ` FAST-TRACK gewählt: Gesellschaft und EIN in ${KAPITAL_C_TEMPO.mit} (Ziel) — sofort einreichen, EIN mit Vorrang; die ITIN so schnell wie möglich.` : ""} ${ablage} ${itinAufgabe}`,
       ein.frist ? `GELD-ZURÜCK-GARANTIE (Ziffer 4): Auszahlung über ${kapitalEur(par.betragCents)} — die ${zahlwort(par.garantieWochen)} Wochen laufen seit dem ${kapitalTag(ein.frist.beginn)}, die Frist endet am ${kapitalTag(ein.frist.ende)}.${ft ? ` Ziel mit Fast-Track: Woche ${zahlwort(par.zielWochen)}.` : ""} Kommt sie nicht, erstattet FIAON alles Gezahlte binnen ${zahlwort(par.erstattungTage)} Tagen. Ruhezeiten (Tage, um die der Kunde die Frist für Unterlagen der Bank nach Ziffer 7 Absatz 2 überschreitet; nicht angenommenes Angebot ohne weitere Sicherheiten oder Kosten) bitte mit Datum im Verlauf festhalten.` : "GELD-ZURÜCK-GARANTIE: keine Frist gesetzt.",
       `LAUFZEIT: ${ein.laufzeitJahre ? kapitalCLaufzeitSatz(par, ein.laufzeitJahre) : "—"}.`,
       ...(par.buerginAktiv ? [] : ["BÜRGIN: im Register als inaktiv vermerkt — die Bürgschaft erst nach der Reaktivierung (Ziffer 5); Reinstatement mit Beleg in die Akte."]),

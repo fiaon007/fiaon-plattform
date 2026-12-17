@@ -2,7 +2,8 @@
 // FIAON GLOBAL — „PERSÖNLICHES ANGEBOT ERSTELLEN“ AUS DEM OFFICE (Register E-578, 17.12.2026)
 //
 // Justin (Meeting 16.12.2026): Daniel soll per Klick einen direkten Angebotslink nach seinen Angaben erzeugen — statt des
-// Honorarrechner-Links ein persönliches Kapital-Angebot (Fassung C) mit Prüfvorbehalt. Der Weg (Route: POST
+// Honorarrechner-Links ein persönliches Kapital-Angebot (Fassung C) — seit E-584 (17.12.2026) mit Prüfung VOR dem Auftrag (E-550,
+// Knopf „Prüfung starten“) statt Prüfvorbehalt. Der Weg (Route: POST
 // /api/fiaon/agent/firmen/:id/angebot in server/routes/fiaon-firmen.ts):
 //   1. Karte lesen (404), Einstellung GLOBAL_VERKAUF wie der Honorarrechner (Kurs, Bürgin, Team, Deckel; Notschalter und fehlende
 //      Bürgin sperren auch hier — ohne sie entsteht nirgends ein Angebot).
@@ -12,9 +13,10 @@
 //        eingereichter Auftrag          → 409 (liegt bei Justin zur Prüfung)
 //        angenommener Auftrag / Akte    → 409 (erst mit Justin klären)
 //        abgelehnt / verfallen / Anfrage nach Prüfung geschlossen → 409 (neues Angebot nur nach Justins Entscheidung)
-//   4. kapitalCAnlegen mit officeAngebotParameter (Prüfvorbehalt + freie Unterschrift in EINEM INSERT), gültig sieben Tage.
-//   5. Verlauf am Angebot („vom Office angelegt durch …“), Zeile an der Firmen-Karte, Mail an Justin (wie der Honorarrechner mit
-//      Prüfvorbehalt: nur die Mail, keine Aufgabe — handeln muss er erst bei „Kapital-Auftrag … prüfen“).
+//   4. kapitalCAnlegen mit officeAngebotParameter (Prüfung vor dem Auftrag in EINEM INSERT), gültig sieben Tage — startet der Kunde
+//      die Prüfung, läuft das Angebot bis zu Justins Entscheidung nicht ab (E-550).
+//   5. Verlauf am Angebot („vom Office angelegt durch …“), Zeile an der Firmen-Karte, Mail an Justin (nur die Mail, keine Aufgabe —
+//      die Aufgabe kommt, wenn der Kunde „Prüfung starten“ klickt).
 //   KEINE Mail an den Kunden: Daniel schickt den Link selbst (die Sätze dafür kommen mit der Antwort zurück).
 // ═══════════════════════════════════════════════════════════════════════════
 import { sqlPool } from "./db-pool";
@@ -113,7 +115,7 @@ export async function officeAngebotAnlegen(
       return nein(erg.status >= 500 ? 500 : 400, `Das Angebot ist NICHT angelegt: ${erg.error}`);
     }
     const land = OFFICE_ANGEBOT_LAENDER.find((l) => l.kz === e.land)?.name ?? e.land;
-    const zeile = `Persönliches Angebot ${erg.ref} angelegt — Kapitalrahmen ${verkaufUsd(e.vonUsd)} bis ${verkaufUsd(e.bisUsd)}, vorgewählt ${verkaufUsd(e.gewaehltUsd)}, ${e.bundesstaat}, Wohnsitz ${land}; gültig bis ${tagDe(gueltigBis)}. Prüfvorbehalt: Unterschreibt der Kunde, prüft Justin und nimmt an. Keine Mail an den Kunden — der Link geht persönlich.`;
+    const zeile = `Persönliches Angebot ${erg.ref} angelegt — Kapitalrahmen ${verkaufUsd(e.vonUsd)} bis ${verkaufUsd(e.bisUsd)}, vorgewählt ${verkaufUsd(e.gewaehltUsd)}, ${e.bundesstaat}, Wohnsitz ${land}; gültig bis ${tagDe(gueltigBis)}. Prüfung vor dem Auftrag: Der Kunde klickt „Prüfung starten“, Justin gibt frei, dann unterschreibt der Kunde. Keine Mail an den Kunden — der Link geht persönlich.`;
     await verlaufAngebot(erg.id, wer, `Vom Office angelegt durch ${agent.name} (Raum Firmen, Karte ${firmaId}): Kapitalrahmen ${verkaufUsd(e.vonUsd)} bis ${verkaufUsd(e.bisUsd)}, vorgewählt ${verkaufUsd(e.gewaehltUsd)}; ${e.bundesstaat}; Wohnsitz ${land}. Keine Mail an den Kunden — der Link geht persönlich.`, { firmaId, agentId: agent.id });
     // Die Zeile an der Karte (art „global“, wie Buchung und Termin) — wer die Karte öffnet, sieht das Angebot im Verlauf.
     await sqlPool`

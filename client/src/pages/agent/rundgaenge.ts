@@ -36,12 +36,11 @@ const ersterSatz = (t: string): string => `${t.split(". ")[0].replace(/\.$/, "")
 const GL_PRODUKT = WEITERE_SAETZE.PRODUKTNAME.de;
 /** Konto, Karte, Finanzierung: der erste Satz von S2 (so steht er im Team-Leitfaden). */
 const GL_ANTRAG = ersterSatz(FESTE_SAETZE.S2.de);
-/** Finanzierung (nur Deutschland und Schweiz): S5-C — E-556 Runde 2, statt „Die Bank/Das Institut entscheidet“ (Team-Leitfaden Abschnitt 9). */
+/** Finanzierung (Deutschland, Österreich, Schweiz — Österreich seit E-576): S5-C — E-556 Runde 2, statt „Die Bank/Das Institut entscheidet“ (Team-Leitfaden Abschnitt 9). */
 const GL_FINANZ = FESTE_SAETZE["S5-C"].de;
 /** Steuern: S10. */
 const GL_STEUER = FESTE_SAETZE.S10.de;
-/** Österreich: S17. */
-const GL_AT = FESTE_SAETZE.S17.de;
+// E-576 (17.12.2026): „Österreich: S17“ (GL_AT) entfällt — Klienten aus Österreich hören dieselben Sätze wie in Deutschland.
 /** Schweiz, Konto und Karte: KONTO-CH. */
 const GL_CH = WEITERE_SAETZE["KONTO-CH"].de;
 /** „Alle Beträge sind Endpreise.“ — der erste Satz von HONORAR-SCHLUSS (statt „Festpreis“/„Einmalpreis“). */
@@ -1596,9 +1595,11 @@ export const RUNDGANG_FIRMEN: RundgangSchritt[] = [
     text: "„Persönliches Angebot erstellen“ an der Karte legt das Kapital-Angebot selbst an: Rahmen von, bis und vorgewählt (der Kunde "
       + "stellt auf seiner Seite dazwischen ein), Bundesstaat (Delaware ist Standard), Anrede, Name, E-Mail und Wohnsitz — Geburtsdatum "
       + "und Anschrift trägt der Kunde selbst ein. Danach hast du den Link mit „Link kopieren“, „Seite öffnen“ und den fertigen Sätzen für "
-      + "WhatsApp und Mail. Das System schickt dem Kunden nichts — du schickst den Link. Unterschreibt er, prüft Justin und nimmt an.",
+      + "WhatsApp und Mail. Das System schickt dem Kunden nichts — du schickst den Link. Auf seiner Seite klickt der Kunde „Prüfung "
+      + "starten“ — das kostet ihn nichts und bindet ihn nicht. Justin prüft und gibt frei; dann unterschreibt der Kunde auf derselben Seite.",
     tipp: "Gibt es zur Adresse schon ein offenes Angebot, bekommst du dessen Link — ein zweites entsteht nie. Liegt schon ein "
-      + "unterschriebener, angenommener oder abgelehnter Auftrag vor, legt der Knopf nichts an und sagt dir, warum: dann mit Justin klären.",
+      + "unterschriebener, angenommener oder abgelehnter Auftrag vor, legt der Knopf nichts an und sagt dir, warum: dann mit Justin klären. "
+      + "Nach Justins Entscheidung bekommt die Gesprächsperson im Office den Auftrag „Ergebnis melden“ und ruft den Kunden an.",
   },
   {
     // E-556 Runde 4 (09.12.2026, Gegenprüfung 3, Fund 11): Der Schritt davor war mit 2.181 Zeichen und sieben Themen der längste im
@@ -1610,8 +1611,9 @@ export const RUNDGANG_FIRMEN: RundgangSchritt[] = [
       + "fordert sein Angebot selbst an — nur für Kunden aus Deutschland und der Schweiz mit Kapital. „Angebot gemeinsam öffnen“ zeigt die "
       + "Sätze, mit denen ihr den Kunden am Telefon durch den Honorarrechner führt. Österreich gilt seit dem 16.12. wie alle Klienten: "
       + "Dort nimm das persönliche Angebot (der Honorarrechner nimmt aus Österreich nur eine Anfrage an). Andere Länder, ab 1 Mio. US-$, "
-      + "bestehende LLC oder ohne Kapital: Das Angebot kommt persönlich von Justin. Unterschreibt der Kunde im Angebot, steht er auf "
-      + "„eingereicht“: Das ist noch kein Vertrag und keine Rechnung. Erst Justins Auftragsbestätigung macht den Vertrag.",
+      + "bestehende LLC oder ohne Kapital: Das Angebot kommt persönlich von Justin. Beim persönlichen Angebot startet der Kunde zuerst "
+      + "die Prüfung; erst nach Justins Freigabe unterschreibt er. Beim Honorarrechner unterschreibt er gleich und steht dann auf "
+      + "„eingereicht“ — das ist noch kein Vertrag und keine Rechnung, erst Justins Auftragsbestätigung macht den Vertrag.",
   },
   {
     // E-556 (08.12.2026): Vorher „Über Konto, Karte und Rahmen entscheidet allein das Institut; die Dollar-Zahl am Paket …;
@@ -1623,12 +1625,14 @@ export const RUNDGANG_FIRMEN: RundgangSchritt[] = [
     // Finanzierung [DE/CH] S5-C wie im Team-Leitfaden (Abschnitt 5 „Wie läuft das mit der Bank?“, Abschnitt 9).
     text: "Keine Karte, kein Konto, keinen Rahmen oder Dollarbetrag als Ergebnis, keinen Zinssatz und keine Prozentzahl, keine Frist, "
       + "keine Steuerersparnis, kein Darlehen, kein Limit — und du nennst keine Bank und keine Karte beim Namen. Für Konto, Karte und "
-      + `Finanzierung sagst du: „${GL_ANTRAG}“ Bei der Finanzierung (nur Deutschland und Schweiz) dazu: „${GL_FINANZ}“ `
+      + `Finanzierung sagst du: „${GL_ANTRAG}“ Bei der Finanzierung (Deutschland, Österreich und Schweiz) dazu: „${GL_FINANZ}“ `
       + "„Das Institut entscheidet“ oder „Die Bank entscheidet“ sagst du nicht mehr — genau dafür sind diese Sätze da. "
       + "Den Kapitalrahmen wählt der Kunde selbst — als Ziel, nicht als Ergebnis. "
       + `Zu Steuern sagst du: „${GL_STEUER}“ Jede weitere Steuer- oder Rechtsfrage notierst du und gibst sie an Justin. `
       + "Partner-Steuerberater oder Partner-Anwälte nennst du nicht, bis Justin bestätigt, welche Partner unter Vertrag sind. "
-      + `Österreich: nie Finanzierung, Auszahlung, Konto, Karte oder Beträge — nur „${GL_AT}“ `
+      // E-576 (17.12.2026), vorher → nachher: „Österreich: nie Finanzierung, Auszahlung, Konto, Karte oder Beträge — nur S17“ →
+      // Österreich wie Deutschland (Justin 16.12.: „Österreich FMA Regel löschen und behandeln wie jeden Klienten“).
+      + "Klienten aus Österreich behandelst du wie Klienten aus Deutschland — dieselben Sätze, dasselbe Angebot. "
       + `Schweiz: Konto und Karte nie zusagen — „${GL_CH}“ Dazu diese Wörter nie: „bis zu“ (den Betrag aus dem Angebot), `
       + `„Festpreis“ und „Einmalpreis“ („${GL_ENDPREIS}“), „Pakete“, „garantiert“ (nur der Geld-zurück-Satz mit seiner Frist), `
       + `„Beratung“ („Erstgespräch“), „kostenlos“ („kostenfrei“), „Express“ („Fast-Track“) und „Team vor Ort“ („${GL_EINREICHUNG}“).`,
@@ -1996,8 +2000,10 @@ export const RUNDGANG_GLOBAL_AUFTRAEGE: RundgangSchritt[] = [
   // E-550 (07.12.2026) — ohne `ziel`: Der Block „Prüfung vor dem Auftrag“ steht nur an einem Kapital-Angebot mit diesem Schalter.
   {
     titel: "Prüfung vor dem Auftrag: freigeben oder ablehnen.",
-    text: "Bei manchen Kapital-Angeboten erteilt der Kunde den Auftrag nicht sofort, sondern reicht Angaben und Auswahl "
-      + "„Zur Prüfung einreichen“ ein — das ist noch keine Bestellung, es kostet nichts und bindet niemanden. Am Angebot steht dann "
+    // E-584 (17.12.2026): der Knopf heißt jetzt „Prüfung starten“ (vorher „Zur Prüfung einreichen“) — so laufen auch alle Angebote aus
+    // dem Office (Daniels Knopf „Persönliches Angebot erstellen“); nach der Entscheidung meldet die Gesprächsperson das Ergebnis (E-570).
+    text: "Bei manchen Kapital-Angeboten — und bei jedem persönlichen Angebot aus dem Office — erteilt der Kunde den Auftrag nicht sofort, "
+      + "sondern startet mit „Prüfung starten“ die Prüfung — das ist noch keine Bestellung, es kostet nichts und bindet niemanden. Am Angebot steht dann "
       + "„Zur Prüfung eingereicht — bitte entscheiden“, dazu wann eingereicht wurde, bis wann die Entscheidung zugesagt ist, die Auswahl "
       + "(Rahmen, Laufzeit, Gesellschaft, Fast-Track), die Angaben und eine Zeile mit der Prüfliste. „Freigeben“ öffnet auf der Kundenseite "
       + "die Unterschrift — die Auswahl ist schon eingetragen, erst der Klick „zahlungspflichtig“ schließt den Vertrag. „Ablehnen“ braucht "
@@ -2005,7 +2011,8 @@ export const RUNDGANG_GLOBAL_AUFTRAEGE: RundgangSchritt[] = [
     tipp: "An den Kunden geht dabei keine automatische Mail: Nach beiden Knöpfen liegt ein Entwurf in js@, und eine Aufgabe „Entscheidung senden“ "
       + "erinnert dich bis zum zugesagten Tag — lesen, selbst senden, Aufgabe erledigen. Klappt der Entwurf nicht, steht der Text zum Kopieren "
       + "(mit Betreff) am Angebot und in der Aufgabe. Ist bis zum zugesagten Tag nicht entschieden, erinnert das System einmal am Werktag danach — "
-      + "und solange du nicht entscheidest, läuft das Angebot nicht ab.",
+      + "und solange du nicht entscheidest, läuft das Angebot nicht ab. Nach deiner Entscheidung bekommt die Gesprächsperson im Office "
+      + "den Auftrag „Ergebnis melden“ und ruft den Kunden an.",
   },
   // Angebot-Aufrufe (01.10.2026, E-268) — ohne `ziel`: Der Kasten steht nur, wenn es ein Angebot gibt.
   {

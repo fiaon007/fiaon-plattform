@@ -82,9 +82,11 @@ export function einschaetzungRegel(f: PruefFall): PruefEinschaetzung {
   } else {
     gruende.push(`${notizen} Notiz${notizen === 1 ? "" : "en"} aus dem Vorgespräch liegen vor — bitte lesen (unten).`);
   }
-  if (f.land && !["DE", "CH"].includes(f.land.toUpperCase())) {
+  // E-576 (17.12.2026), vorher → nachher: Österreich war hier „rot“ („Der Honorarrechner gilt nur für Deutschland und die Schweiz“) →
+  // Klienten aus Österreich wie alle (Justin 16.12.); rot bleibt nur ein Land außerhalb von Deutschland, Österreich und der Schweiz.
+  if (f.land && !["DE", "AT", "CH"].includes(f.land.toUpperCase())) {
     ampel = "rot";
-    gruende.push(`Land ${f.land}: Der Honorarrechner gilt nur für Deutschland und die Schweiz.`);
+    gruende.push(`Land ${f.land}: Angebote machen wir für Deutschland, Österreich und die Schweiz — ein anderes Land legt Justin persönlich an.`);
   }
   if (f.rahmenUsd >= 500_000) {
     fragen.push(`Rahmen ${usd(f.rahmenUsd)}: Jahresabschlüsse oder BWA anfordern, damit der Rahmen zur Größe des Unternehmens passt.`);
@@ -94,7 +96,7 @@ export function einschaetzungRegel(f: PruefFall): PruefEinschaetzung {
 }
 
 /** Die Anweisung an die KI (System). Sie urteilt nur über das, was dasteht — sie erfindet nichts und sagt nichts zu Banken oder Zinsen. */
-export const EINSCHAETZUNG_SYSTEM = `Du arbeitest im Compliance-Team von FIAON Global. FIAON gründet für Unternehmer aus Deutschland und der Schweiz eine US-Gesellschaft (LLC) und begleitet sie auf dem Weg zu einer Unternehmensfinanzierung. Ein Kunde hat seinen Auftrag zur Prüfung eingereicht. Du bereitest die Entscheidung vor; entscheiden tut die Geschäftsführung.
+export const EINSCHAETZUNG_SYSTEM = `Du arbeitest im Compliance-Team von FIAON Global. FIAON gründet für Unternehmer aus Deutschland, Österreich und der Schweiz eine US-Gesellschaft (LLC) und begleitet sie auf dem Weg zu einer Unternehmensfinanzierung. Ein Kunde hat seinen Auftrag zur Prüfung eingereicht. Du bereitest die Entscheidung vor; entscheiden tut die Geschäftsführung.
 
 Prüfe NUR anhand der gelieferten Angaben (Angebot, Formular-Antworten, Notizen aus dem Vorgespräch):
 - Gibt es eine tatsächliche Geschäftstätigkeit (Firma, Branche, seit wann)?
@@ -147,8 +149,32 @@ export function pruefZeilen(vg: Vorgespraech, e: PruefEinschaetzung): string[] {
 export function ergebnisSchluessel(angebotRef: string): string {
   return `global:${String(angebotRef).toUpperCase()}:ergebnis-melden`;
 }
-/** Auftrag an die Gesprächsperson (du-Form). `angenommen` = Justin hat angenommen; sonst abgelehnt. */
-export function ergebnisAuftrag(e: { angenommen: boolean; name: string; ref: string; mailRaus: boolean }): { titel: string; text: string } {
+/**
+ * Auftrag an die Gesprächsperson (du-Form). `angenommen` = Justin hat angenommen; sonst abgelehnt.
+ * E-584 (17.12.2026): `stufe: "anfrage"` = Prüfung VOR dem Auftrag (E-550, Knopf „Prüfung starten“) — dann heißt es „freigegeben“ bzw.
+ * „nicht freigegeben“, und nach der Freigabe unterschreibt der Kunde erst noch selbst (die Mail dazu sendet Justin aus js@).
+ */
+export function ergebnisAuftrag(e: { angenommen: boolean; name: string; ref: string; mailRaus: boolean; stufe?: "auftrag" | "anfrage" }): { titel: string; text: string } {
+  if (e.stufe === "anfrage") {
+    if (e.angenommen) {
+      return {
+        titel: `Ergebnis melden: ${e.name} ist freigegeben — heute anrufen`.slice(0, 160),
+        text: [
+          `Justin hat die Prüfung zu ${e.ref} abgeschlossen und die Auswahl freigegeben. Die Mail mit dem Link schickt Justin selbst aus js@ (der Entwurf liegt dort).`,
+          "Ruf heute an und sag: „Gute Nachricht — Ihre Prüfung ist abgeschlossen, und wir haben Ihre Auswahl freigegeben. Auf Ihrer Angebotsseite ist schon alles eingetragen: Sie unterschreiben dort und erteilen damit Ihren Auftrag. Danach erhalten Sie Ihren Vertrag und die Rechnung über die Gründungskosten per E-Mail.“",
+          "Der Link ist derselbe wie vorher. Bleib am Telefon, bis er unterschrieben hat, und hilf bei Fragen. Dann den Ergebnis-Knopf in der Karte drücken.",
+        ].join("\n"),
+      };
+    }
+    return {
+      titel: `Ergebnis melden: ${e.name} — nicht freigegeben`.slice(0, 160),
+      text: [
+        `Justin hat die Prüfung zu ${e.ref} abgeschlossen und die Auswahl nicht freigegeben. Die Absage schickt Justin selbst aus js@ (ohne Grund).`,
+        "Ruf freundlich an und sag: „Wir haben Ihre Angaben sorgfältig geprüft und können Ihnen dieses Angebot leider nicht machen. Es ist kein Vertrag entstanden, und es entstehen Ihnen keine Kosten.“",
+        "Nenn keine Gründe aus der Prüfung. Fragt er nach: „Die Prüfung ist vertraulich; Ihre Fragen gebe ich gern an unsere Geschäftsführung weiter.“ — und schreib sie als Frage in diesen Auftrag.",
+      ].join("\n"),
+    };
+  }
   if (e.angenommen) {
     return {
       titel: `Ergebnis melden: ${e.name} ist angenommen — heute anrufen`.slice(0, 160),

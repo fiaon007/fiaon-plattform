@@ -1531,6 +1531,10 @@ export function kapitalCSeite(d: KapitalCDaten, token?: string): KapitalCSeite {
         { wert: `${par.ratenfreiMonate} Monate`, titel: "ratenfrei" },
         { wert: `${par.zinsfreiMonate} Monate`, titel: "zinsfrei" },
         { wert: `${par.laufzeitMinJahre}–${par.laufzeitMaxJahre} Jahre`, titel: "Laufzeit nach Ihrer Wahl" },
+        // E-584 (Justin 17.12.2026: „bei den Angeboten sollen auch die Zinsen angezeigt werden“): der Startzins gleich oben — die ganze
+        // Zinstreppe steht unter „Ihre Konditionen“ (Ziffer 4). „Start“, weil der Zins danach jährlich steigt. Nur im Ton „Zusage“ (E-575,
+        // alle persönlichen Angebote seit 16.12.) — ältere Angebote bleiben byte-gleich (Wachen in pruef-kapital-fassung-c und -e550).
+        ...(par.tonZusage ? [{ wert: kapitalCProzent(par.zinsStartBp), titel: `Startzins ab Monat ${par.zinsfreiMonate + 1}` }] : []),
       ],
       garantie: G.karte,
       rateAuge: par.tonZusage ? "Ihre Monatsrate ab Monat {monat} nach Auszahlung · nach Ziffer 4" : "Ihre Monatsrate ab Monat {monat} nach Auszahlung · Rechenbeispiel",

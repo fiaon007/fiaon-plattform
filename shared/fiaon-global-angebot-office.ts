@@ -3,8 +3,12 @@
 //
 // Justin (Meeting 16.12.2026, „bis spätestens morgen“): „Button für individualisierte Kundenangebote im System umsetzen: damit
 // Daniel per Klick einen direkten Angebotslink basierend auf seinen Angaben generieren kann.“ Entschieden: Statt des
-// Honorarrechner-Links bekommt der Klient ein persönliches Kapital-Angebot (Fassung C) mit Prüfvorbehalt (E-540) — er
-// unterschreibt online und reicht seinen Auftrag damit ein; Prüfung und Annahme macht danach nur Justin im Chefbüro.
+// Honorarrechner-Links bekommt der Klient ein persönliches Kapital-Angebot (Fassung C).
+// E-584 (Justin 17.12.2026: „Prüfung starten oder so, nicht verbindlich bezahlen — das schreckt ab“), vorher → nachher: Prüfvorbehalt
+// (E-540: der Kunde unterschreibt sofort mit „Auftrag zahlungspflichtig erteilen“, Justin nimmt an) → Prüfung VOR dem Auftrag (E-550,
+// zweistufig): Stufe 1 „Prüfung starten“ — keine Bestellung, keine Bindung, keine Kosten; Justin gibt im Chefbüro frei; Stufe 2 auf
+// derselben Seite: Unterschrift und der Knopf mit „zahlungspflichtig“. Fassung C schließt mit einer Privatperson (Verbrauchervertrag):
+// Ein Klick, der bindet, braucht „zahlungspflichtig“ auf dem Knopf (§ 312j Abs. 3 BGB, sonst kein Vertrag) — darum zwei Stufen.
 //
 // Diese Datei ist rein (keine Datenbank, kein Netz) — Server (server/lib/fiaon-global-angebot-office.ts), Office-Seite
 // (client/src/pages/agent/firmen-angebot.tsx) und Prüfstand (scripts/pruef-angebot-knopf-e578.ts) lesen dieselben Funktionen:
@@ -22,7 +26,9 @@ import {
   type VerkaufEinstellung,
 } from "./fiaon-global-verkauf";
 import { STAATEN_ZUR_WAHL, STAAT_VORGABE_NAME, staatAngeboten, staatName } from "./fiaon-global-bundesstaaten";
-import { kapitalCRahmenEuroCents, KAPITAL_C_BINDUNG_TAGE, type KapitalCParameter, type KapitalCLand } from "./fiaon-global-angebot-kapital-c";
+import { kapitalCRahmenEuroCents, type KapitalCParameter, type KapitalCLand } from "./fiaon-global-angebot-kapital-c";
+import { KAPITAL_C_ANFRAGE_KNOPF, KAPITAL_C_ANFRAGE_WERKTAGE, kapitalCWerktageSatz } from "./fiaon-global-angebot-kapital-c-anfrage";
+import { KAPITAL_KNOPF } from "./fiaon-global-angebot-kapital";
 
 /** So lange gilt ein Angebot aus dem Office (wie der Honorarrechner: sieben Tage). */
 export const OFFICE_ANGEBOT_GUELTIG_TAGE = VERKAUF_GUELTIG_TAGE;
@@ -121,18 +127,24 @@ export function officeAngebotEingabeLesen(roh: any, maxUsd: number): { ok: true;
 // ═══════════════════════════════════════════════════════════════════════════
 /**
  * Preise, Kurs, Bürgin-Stand, Team und Ansprechpartner wie der Honorarrechner (verkaufAngebotParameter aus der Einstellung). Dazu die
- * Schalter des Musterangebots vom 16.12.2026: Prüfvorbehalt (E-540) mit freier Unterschrift — beides in EINEM INSERT (kapitalCAnlegen),
- * der Kunde kann sofort „Auftrag zahlungspflichtig erteilen“, sein Klick reicht den Auftrag nur ein; Daten vom Kunden (E-474:
- * Geburtsdatum und Anschrift trägt er selbst ein), Fast-Track nach Wahl, Kosten leise (E-550), Bürgin-Satz „mit der Annahme“ (E-574),
- * Seiten-Ton „Zusage“ (E-575). Der Regler (E-505) zwischen „von“ und „bis“ im Raster des Vertragsmotors (10.000 US-$), der Stand =
- * „vorgewählt“; Betrag und Erfolgshonorar folgen der Wahl des Kunden. Nie die Prüfung VOR dem Auftrag (pruefAnfrage schlösse sich aus).
+ * Schalter des Musterangebots vom 16.12.2026 — seit E-584 mit Prüfung VOR dem Auftrag (pruefAnfrage, E-550) statt Prüfvorbehalt:
+ * Stufe 1 „Prüfung starten“ (keine Unterschrift, keine Bindung), nach Justins Freigabe Stufe 2 mit Unterschrift auf derselben Seite.
+ * Beides in EINEM INSERT (kapitalCAnlegen setzt die Verlauf-Marke). pruefAnfrage verlangt datenVomKunden und schließt pruefVorbehalt
+ * aus; die Unterschrift öffnet erst die Freigabe (unterschriftFrei setzt der Server). Daten vom Kunden (E-474: Geburtsdatum und
+ * Anschrift trägt er selbst ein), Fast-Track nach Wahl, Kosten leise (E-550), Bürgin-Satz „mit der Annahme“ (E-574), Seiten-Ton
+ * „Zusage“ (E-575). Der Regler (E-505) zwischen „von“ und „bis“ im Raster des Vertragsmotors (10.000 US-$), der Stand = „vorgewählt“;
+ * Betrag und Erfolgshonorar folgen der Wahl des Kunden. Entscheidung zugesagt in ein bis drei Werktagen (Vorgabe von E-550).
  */
 export function officeAngebotParameter(e: OfficeAngebotEingabe, est: Pick<VerkaufEinstellung, "kursUsdJeEur" | "kursDatum" | "buerginAktiv" | "buerginStandAm" | "team" | "selbstMaxUsd">): Partial<KapitalCParameter> {
+  // E-584: verkaufAngebotParameter bringt den Honorarrechner-Weg (Prüfvorbehalt E-553 mit freier Unterschrift) mit — der Schlüssel
+  // fällt hier ganz weg (pruefVorbehalt kennt nur „true“ oder fehlt), die Unterschrift öffnet erst Justins Freigabe.
+  const basis: Partial<KapitalCParameter> = { ...verkaufAngebotParameter(e.gewaehltUsd, est) };
+  delete basis.pruefVorbehalt;
   return {
-    ...verkaufAngebotParameter(e.gewaehltUsd, est),
+    ...basis,
     bundesstaat: e.bundesstaat,
-    unterschriftFrei: true,
-    pruefVorbehalt: true,
+    unterschriftFrei: false,
+    pruefAnfrage: true,
     datenVomKunden: true,
     fastTrackWahl: true,
     kostenLeise: true,
@@ -162,8 +174,12 @@ export function officeAngebotLandAusKarte(land: unknown): KapitalCLand | "" {
 // DIE SÄTZE ZUM KOPIEREN — für den Kunden, gesiezt (Daniel schickt den Link selbst; das System mailt nicht)
 // ═══════════════════════════════════════════════════════════════════════════
 const tagDe = (iso: string) => `${iso.slice(8, 10)}.${iso.slice(5, 7)}.${iso.slice(0, 4)}`;
-/** Ein Satz, der zum Prüfvorbehalt passt (wie die Mail des Honorarrechners, E-553) — ohne Bank-Satz, ohne Angst-Satz. */
-export const OFFICE_ANGEBOT_WEG_SATZ = "Auf Ihrer Angebotsseite wählen Sie Ihren Kapitalrahmen, die Laufzeit und den Namen Ihrer Gesellschaft und erteilen Ihren Auftrag online. Mit unserer Auftragsbestätigung kommt Ihr Vertrag zustande; vorher zahlen Sie nichts.";
+/**
+ * Der Weg in zwei Sätzen — passt zur Prüfung vor dem Auftrag (E-584): erst „Prüfung starten“, nach unserer Freigabe der Auftrag auf
+ * derselben Seite. Ohne Bank-Satz, ohne Angst-Satz; die Frist als Zahlwort (die Wortwand duldet keine Ziffernfrist).
+ * Vorher (E-578): „… und erteilen Ihren Auftrag online. Mit unserer Auftragsbestätigung kommt Ihr Vertrag zustande; vorher zahlen Sie nichts.“
+ */
+export const OFFICE_ANGEBOT_WEG_SATZ = `Auf Ihrer Angebotsseite wählen Sie Ihren Kapitalrahmen, die Laufzeit und den Namen Ihrer Gesellschaft. Mit einem Klick auf „${KAPITAL_C_ANFRAGE_KNOPF}“ prüfen wir Ihre Angaben persönlich — für Sie kostenfrei — und melden uns ${kapitalCWerktageSatz(KAPITAL_C_ANFRAGE_WERKTAGE)}. Nach unserer Freigabe erteilen Sie Ihren Auftrag auf derselben Seite; alles ist dann schon eingetragen.`;
 
 export interface OfficeAngebotKopie { whatsapp: string; mailBetreff: string; mailText: string }
 export function officeAngebotKopie(
@@ -198,7 +214,7 @@ export function officeAngebotKopie(
 }
 
 // ═══════════════════════════════════════════════════════════════════════════
-// DIE MELDUNG AN JUSTIN — intern, du (Mail wie beim Honorarrechner: mit Prüfvorbehalt nur die Mail, keine Aufgabe)
+// DIE MELDUNG AN JUSTIN — intern, du (nur die Mail, keine Aufgabe: die Aufgabe kommt erst, wenn der Kunde die Prüfung startet)
 // ═══════════════════════════════════════════════════════════════════════════
 export function officeAngebotMeldung(
   e: OfficeAngebotEingabe,
@@ -210,14 +226,14 @@ export function officeAngebotMeldung(
   const p = verkaufPreis(e.gewaehltUsd, kursUsdJeEur);
   const land = OFFICE_ANGEBOT_LAENDER.find((l) => l.kz === e.land)?.name ?? e.land;
   return {
-    titel: `Kapital-Angebot ${a.ref} vom Office angelegt (Prüfvorbehalt): ${name} · ${verkaufUsd(e.vonUsd)} bis ${verkaufUsd(e.bisUsd)}`,
+    titel: `Kapital-Angebot ${a.ref} vom Office angelegt (Prüfung vor dem Auftrag): ${name} · ${verkaufUsd(e.vonUsd)} bis ${verkaufUsd(e.bisUsd)}`,
     text: [
-      `${agentName} hat im Office (Raum Firmen, Karte ${a.firmaId}) für ${name} ein persönliches Kapital-Angebot angelegt (E-578). Es ist bis ${tagDe(a.gueltigBis)} gültig; die Unterschrift ist frei. An den Kunden ging KEINE Mail — ${agentName} schickt den Link selbst.`,
-      `PRÜFVORBEHALT (E-540): Unterschreibt ${name}, ist der Vertrag NOCH NICHT geschlossen — der Auftrag steht auf „eingereicht“, ohne Rechnung und ohne Akte, und wartet auf deine Annahme. Du nimmst binnen ${KAPITAL_C_BINDUNG_TAGE} Tagen ab der Unterschrift an (das genaue Datum steht dann in der Aufgabe „Kapital-Auftrag … prüfen“): Chefbüro › Global-Aufträge › Individualangebote › „Auftrag annehmen“. Ohne Entscheidung verfällt der Auftrag, und der Kunde bekommt eine höfliche Mail.`,
+      `${agentName} hat im Office (Raum Firmen, Karte ${a.firmaId}) für ${name} ein persönliches Kapital-Angebot angelegt (E-578). Es ist bis ${tagDe(a.gueltigBis)} gültig. An den Kunden ging KEINE Mail — ${agentName} schickt den Link selbst.`,
+      `PRÜFUNG VOR DEM AUFTRAG (E-550, seit E-584): ${name} trägt die Angaben ein und klickt „${KAPITAL_C_ANFRAGE_KNOPF}“ — das ist noch KEIN Auftrag, keine Unterschrift, keine Kosten. Dann bekommst du die Aufgabe und die Mail „Zur Prüfung (vor dem Auftrag)“ mit der Einschätzung aus dem Vorgespräch; die Gesprächsperson liest mit. Du entscheidest im Chefbüro › Global-Aufträge › Individualangebote › „Freigeben“ oder „Ablehnen“ — dem Kunden zugesagt sind ein bis drei Werktage, so lange läuft das Angebot nicht ab. Nach „Freigeben“ unterschreibt der Kunde auf derselben Seite („${KAPITAL_KNOPF}“) — damit steht der Vertrag sofort, ohne weitere Annahme.`,
       `Kapitalrahmen zur Wahl: ${verkaufUsd(e.vonUsd)} bis ${verkaufUsd(e.bisUsd)}, vorgewählt ${verkaufUsd(e.gewaehltUsd)} — Erfolgshonorar nach Staffel dort ${verkaufEur(p.erfolgCents)}, erstes Jahr ${verkaufEur(p.erstesJahrCents)} (mit Fast-Track ${verkaufEur(p.erstesJahrMitFastTrackCents)}).`,
       `Bundesstaat: ${e.bundesstaat} · Wohnsitz laut Office: ${land} · Seite im Ton „Zusage“ (E-575), Bürgin-Satz „mit der Annahme“ (E-574), Kosten leise (E-550).`,
       `Kontakt: ${e.anrede ? `${e.anrede} ` : ""}${name} · ${e.email}${e.telefon ? ` · ${e.telefon}` : ""}.`,
-      `Nach deiner Annahme: Rechnung über ${verkaufEur(VERKAUF_PREISE.gruendungCents)} (Fast-Track wählbar), Erfolgshonorar mit der Eintragung.`,
+      `Nach seiner Unterschrift: Rechnung über ${verkaufEur(VERKAUF_PREISE.gruendungCents)} (Fast-Track wählbar), Erfolgshonorar mit der Eintragung.`,
     ].join("\n\n"),
   };
 }

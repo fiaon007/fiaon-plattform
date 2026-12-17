@@ -201,6 +201,15 @@ const TEILE_NB_MAX = 36;
 function Teile({ text }: { text: string }) {
   return <>{text.split(" · ").map((t, i) => <Fragment key={`${i}-${t}`}>{i > 0 && " · "}<span className={t.length <= TEILE_NB_MAX ? "gkc-nb" : undefined}>{t}</span></Fragment>)}</>;
 }
+/**
+ * E-584 (17.12.2026, Sichtprüfung): „Danke, Herr X. Ihre Angaben sind bei uns.“ bricht zwischen den Sätzen um — vorher teilte die
+ * ausgeglichene Zeile den zweiten Satz („… Ihre“ | „Angaben sind bei uns.“). Nur vor „Ihr…“ (so beginnen beide Eingangstitel).
+ */
+function Saetze({ text }: { text: string }) {
+  const i = text.indexOf(". Ihr");
+  if (i < 0) return <>{text}</>;
+  return <><span className="gkc-satz">{text.slice(0, i + 1)}</span> <span className="gkc-satz">{text.slice(i + 2)}</span></>;
+}
 /** „Fast-Track“ in Fließtext ohne Trennung am Bindestrich. */
 function OhneTrennung({ text, wort = "Fast-Track" }: { text: string; wort?: string }) {
   const teile = text.split(wort);
@@ -486,8 +495,13 @@ function BestandGesellschaft({ b }: { b: KapitalCBestandBlock }) {
  * unterwegs — steht der Regler danach woanders, folgt die nächste. `onOffen` meldet, solange die Wahl noch nicht am Angebot steht
  * (dann wartet der Annahme-Knopf).
  */
-function RahmenRegler({ sicht, usd, setUsd, gesperrt, onNeu, onOffen, ohneHeute = false, hinweis = null }: {
+function RahmenRegler({ sicht, usd, setUsd, gesperrt, onNeu, onOffen, ohneHeute = false, hinweis = null, nurVorschau = false }: {
   sicht: KapitalCKundenSicht; usd: number; setUsd: (n: number) => void; gesperrt: boolean; onNeu: (s: KapitalCKundenSicht) => void; onOffen: (offen: boolean) => void;
+  /**
+   * E-584 (Justin 17.12.2026: „warum kann ich beim Kapitalregler nicht schieben?“): Vorschau der Leitung — der Regler bewegt sich und zeigt
+   * Rahmen und Erfolgshonorar, speichert aber NIE (vorher war er für die Leitung ganz gesperrt und wirkte kaputt).
+   */
+  nurVorschau?: boolean;
   /** E-550 „Kosten leise“: ohne die Zeile „Mit Ihrem Auftrag … Gründung, Konto und Karten …“ (Rahmen und Erfolgshonorar bleiben). */
   ohneHeute?: boolean;
   /** E-550: eingereicht bzw. freigegeben — der Regler steht fest, dieser ruhige Satz sagt warum (statt „gespeichert“). */
@@ -505,7 +519,7 @@ function RahmenRegler({ sicht, usd, setUsd, gesperrt, onNeu, onOffen, ohneHeute 
   const offen = usd !== R.gewaehltUsd || stand === "sendet";
   useEffect(() => { onOffen(offen); }, [offen, onOffen]);
   const senden = useCallback(async () => {
-    if (unterwegs.current || gesperrt) return;
+    if (unterwegs.current || gesperrt || nurVorschau) return;
     const wert = ziel.current;
     if (wert === amAngebot.current) return;
     unterwegs.current = true; setStand("sendet"); setFehler("");
@@ -521,13 +535,13 @@ function RahmenRegler({ sicht, usd, setUsd, gesperrt, onNeu, onOffen, ohneHeute 
     // Hat der Kunde inzwischen weitergeschoben, folgt genau eine weitere Anfrage mit dem letzten Stand.
     if (ziel.current !== wert) { void senden(); return; }
     setStand("gespeichert");
-  }, [R.speichern, T.fehler, falle, gesperrt]);
+  }, [R.speichern, T.fehler, falle, gesperrt, nurVorschau]);
   // Kurz nach der letzten Bewegung speichern (Maus, Finger und Pfeiltasten gleich).
   useEffect(() => {
-    if (gesperrt || usd === R.gewaehltUsd) return;
+    if (gesperrt || nurVorschau || usd === R.gewaehltUsd) return;
     const zeit = window.setTimeout(() => { void senden(); }, 450);
     return () => window.clearTimeout(zeit);
-  }, [usd, R.gewaehltUsd, gesperrt, senden]);
+  }, [usd, R.gewaehltUsd, gesperrt, nurVorschau, senden]);
   const eurCents = kapitalCRahmenEuroCents(usd, k.kursUsdJeEur);
   // E-583: nach der Staffel DIESES Angebots (R.staffel aus rahmenWahl) — dieselbe Zahl, die der Server beim Speichern rechnet.
   const honorarCents = kapitalCStaffelHonorarCents(usd, k.kursUsdJeEur, R.staffel);
@@ -563,7 +577,8 @@ function RahmenRegler({ sicht, usd, setUsd, gesperrt, onNeu, onOffen, ohneHeute 
         {!ohneHeute && <div><dt>{T.heuteLabel}</dt><dd>{kapitalCEur(R.gruendungCents)}</dd><dd className="gkc-rahmen-wert-zeile">{T.heuteZeile}</dd></div>}
       </dl>
       <p className="gaf-nur-leser" aria-live="polite">{einsetzen(T.vorlesen, { usd: kapitalCUsd(usd), eur: kapitalCEur(eurCents), honorar: kapitalCEur(honorarCents) })}</p>
-      {!hinweis && (
+      {!hinweis && nurVorschau && <p className="gkc-rahmen-stand" role="status" data-fiaon="kapital-c-rahmen-vorschau">Vorschau der Leitung — der Regler zeigt die Zahlen, gespeichert wird nichts.</p>}
+      {!hinweis && !nurVorschau && (
         <p className={`gkc-rahmen-stand ${stand}`} role="status">
           {stand === "sendet" && T.speichert}
           {stand === "gespeichert" && <><Zeichen art="haken" groesse={13} />{T.gespeichert}</>}
@@ -1146,7 +1161,7 @@ export default function BusinessAngebotKapitalC({ sicht: sichtVomServer, token, 
             <p className="gkp-plan-usd">{H.umrechnung}</p>
             <p className="gkp-plan-kurs gkc-pz-umbruch"><Punktzeile text={H.kurs} /></p>
             <div className="gkp-plan-linie" aria-hidden="true" />
-            <ul className="gkc-eck">
+            <ul className={`gkc-eck${H.eckdaten.length === 4 ? " gkc-eck-vier" : ""}`}>
               {H.eckdaten.map((x) => <li key={x.titel}><b>{x.wert}</b><span>{x.titel}</span></li>)}
             </ul>
             <button type="button" className="gkc-hero-rate" onClick={() => springen("gkc-rechner", false)}>
@@ -1174,7 +1189,7 @@ export default function BusinessAngebotKapitalC({ sicht: sichtVomServer, token, 
         <section className="gaf-abschnitt gkc-abschnitt-rechner" id="gkc-rechner" aria-label={S.rechner.auge}>
           <div className="gaf-rahmen">
             {RA && sicht.seite.rahmen && rahmenIm != null && (
-              <Auf><RahmenRegler sicht={sicht} usd={rahmenIm} setUsd={setRahmenUsd} gesperrt={!!sicht.vorschauLeitung || !!PA?.rahmenHinweis} onNeu={setSichtNeu} onOffen={setRahmenOffen}
+              <Auf><RahmenRegler sicht={sicht} usd={rahmenIm} setUsd={setRahmenUsd} gesperrt={!!PA?.rahmenHinweis} nurVorschau={!!sicht.vorschauLeitung} onNeu={setSichtNeu} onOffen={setRahmenOffen}
                 ohneHeute={KL} hinweis={PA?.rahmenHinweis ?? null} /></Auf>
             )}
             <Auf><Rechner sicht={sicht} jahre={jahreIm} setJahre={setJahre} plan={plan} hinweis={PA?.rechnerHinweis ?? null} /></Auf>
@@ -1412,7 +1427,7 @@ export default function BusinessAngebotKapitalC({ sicht: sichtVomServer, token, 
           <section className="gaf-abschnitt gaf-abschnitt-annahme gkc-abschnitt-eingang" id="annahme" aria-label={PA.eingang.titel}>
             <div className="gaf-rahmen gaf-rahmen-schmal">
               <div className="gaf-kopf gkc-eingang-kopf" id="gkc-eingang" tabIndex={-1}>
-                <h2 className="gaf-h2 gkc-fertig-titel">{PA.eingang.titel}</h2>
+                <h2 className="gaf-h2 gkc-fertig-titel"><Saetze text={PA.eingang.titel} /></h2>
                 <p className="gaf-sub">{PA.eingang.text}</p>
               </div>
               <div className="gkc-fertig-karte" data-fiaon="kapital-c-anfrage-eingang">
@@ -1590,7 +1605,7 @@ export function KapitalCFertig({ f }: { f: KapitalCFertigDaten }) {
           <div className="gaf-rahmen gaf-rahmen-schmal">
             <div className="gaf-kopf">
               <p className="gaf-auge">{P.auge}</p>
-              <h1 className="gaf-h2 gkc-fertig-titel">{f.fertigTitel}</h1>
+              <h1 className="gaf-h2 gkc-fertig-titel"><Saetze text={f.fertigTitel} /></h1>
               <p className="gaf-sub">{f.fertigText}</p>
             </div>
             {P.reisepass && <ReisepassHochladen r={P.reisepass} />}

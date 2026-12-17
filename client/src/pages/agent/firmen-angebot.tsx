@@ -2,7 +2,8 @@
 // RAUM FIRMEN — „PERSÖNLICHES ANGEBOT ERSTELLEN“ (Register E-578, 17.12.2026)
 //
 // Justin (Meeting 16.12.2026): Daniel erzeugt per Klick einen direkten Angebotslink nach seinen Angaben — statt des
-// Honorarrechner-Links ein persönliches Kapital-Angebot (Fassung C) mit Prüfvorbehalt. Die Klappe an der Anruf-Karte:
+// Honorarrechner-Links ein persönliches Kapital-Angebot (Fassung C) — seit E-584 (17.12.2026) mit Prüfung VOR dem Auftrag (Knopf
+// „Prüfung starten“, Unterschrift erst nach Justins Freigabe; vorher: Prüfvorbehalt mit sofortiger Unterschrift). Die Klappe an der Anruf-Karte:
 // Rahmen von/bis/vorgewählt (Raster wie der Honorarrechner, Euro nur zur Info), Bundesstaat, Kontakt aus der Karte (änderbar).
 // Danach: Link, „Link kopieren“, „Seite öffnen“ und die fertigen Sätze für WhatsApp und Mail (gesiezt). Das System schickt
 // dem Kunden NICHTS — Daniel schickt den Link selbst. Server: POST /api/fiaon/agent/firmen/:id/angebot (fiaon-firmen.ts).
@@ -110,7 +111,7 @@ export function FirmenAngebot({ firma, land, einst, sag, nachher }: {
           <button type="button" className="fk-pa-zweit" onClick={() => void kopieren(mail, "Mail-Text mit Betreff")}>Mail-Text kopieren</button>
         </div>
         <pre className="fk-pa-text" aria-label="WhatsApp-Text">{erg.kopie.whatsapp}</pre>
-        <p className="fk-pa-leise">Unterschreibt der Kunde, steht der Auftrag auf „eingereicht“ — Justin prüft und nimmt an. Vorher entsteht kein Vertrag und keine Rechnung.</p>
+        <p className="fk-pa-leise">Der Kunde klickt auf seiner Seite „Prüfung starten“ — das kostet ihn nichts und bindet ihn nicht. Justin prüft und gibt frei; danach unterschreibt der Kunde auf derselben Seite, und der Vertrag steht.</p>
       </div>
     );
   }
@@ -119,7 +120,7 @@ export function FirmenAngebot({ firma, land, einst, sag, nachher }: {
     <div className="fk-pa" aria-label="Persönliches Angebot" data-fiaon="firmen-angebot">
       <header>
         <b>Persönliches Angebot</b>
-        <small>Kapital-Angebot mit Prüfvorbehalt, gültig {einst.gueltigTage ?? 7} Tage. Es geht keine Mail raus — du schickst den Link.</small>
+        <small>Kapital-Angebot mit „Prüfung starten“, gültig {einst.gueltigTage ?? 7} Tage. Es geht keine Mail raus — du schickst den Link.</small>
       </header>
       {gesperrt && <p className="fk-pa-fehler" role="alert">{gesperrt}</p>}
 

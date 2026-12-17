@@ -30,16 +30,20 @@ import { llcStamm, llcVollname, llcWahlPruefen, type BegleitLlcWahl } from "./fi
 import { KAPITAL_KNOPF, kapitalTag } from "./fiaon-global-angebot-kapital";
 import {
   KAPITAL_C_ANNAHME, KAPITAL_C_LAUFZEIT_LABEL,
-  kapitalCAnrede, kapitalCGruss, kapitalCName, kapitalCEur, kapitalCEurCent, kapitalCUsd, kapitalCUngefaehr, kapitalCInUsd,
+  kapitalCAnrede, kapitalCGruss, kapitalCName, kapitalCEur, kapitalCEurCent, kapitalCUsd, kapitalCUngefaehr, kapitalCInUsd, kapitalCProzent,
   kapitalCPlan, kapitalCLaufzeitGueltig, kapitalCHeuteCents, kapitalCRahmenGueltig, kapitalCRahmenEuroCents, kapitalCStaffelHonorarCents,
   kapitalCBerlinTag, kapitalCBerlinZeit, kapitalCBerlinDatum, kapitalCTagLang, kapitalCPflichtFehlen, kapitalCBestellUebersicht,
   kapitalCBestandTexte, kapitalCTeil1TitelFuer,
   type KapitalCDaten, type KapitalCParameter, type KapitalCKonditionen, type KapitalCRahmenWahl, type KapitalCKundenSicht, type KapitalCKunde,
 } from "./fiaon-global-angebot-kapital-c";
 
-export const KAPITAL_C_ANFRAGE_FASSUNG = "E-550";
-/** Der Knopf der Stufe 1 — Justin 07.12.2026: „zur Prüfung einreichen. Nicht Zahlungspflichtig bestellen“. */
-export const KAPITAL_C_ANFRAGE_KNOPF = "Zur Prüfung einreichen";
+// E-584 (17.12.2026): neue Fassung der Stufe-1-Texte („Prüfung starten“) — Anfragen ab jetzt tragen „E-584“, ältere bleiben „E-550“.
+export const KAPITAL_C_ANFRAGE_FASSUNG = "E-584";
+/**
+ * Der Knopf der Stufe 1. Justin 07.12.2026: „zur Prüfung einreichen. Nicht Zahlungspflichtig bestellen“; Justin 17.12.2026 (E-584): „Prüfung
+ * starten oder so, nicht verbindlich bezahlen — das schreckt ab“. Vorher „Zur Prüfung einreichen“ → nachher „Prüfung starten“.
+ */
+export const KAPITAL_C_ANFRAGE_KNOPF = "Prüfung starten";
 /** Fehlt antwortWerktage, melden wir uns innerhalb von ein bis drei Werktagen. */
 export const KAPITAL_C_ANFRAGE_WERKTAGE = 3;
 
@@ -206,6 +210,8 @@ export interface KapitalCAuswahlBasis extends KapitalCKonditionen {
   erfolgLabel: string;
   /** Titel von Teil 1 mit und ohne Fast-Track (kapitalCTeil1TitelFuer) */
   teil1: { mit: string; ohne: string };
+  /** E-584: Seiten-Ton „Zusage“ (E-575) — dann heißt die Rate „nach Ziffer 4“ wie überall auf der Seite, nicht „Rechenbeispiel“. */
+  tonZusage?: boolean;
 }
 export function kapitalCAuswahlBasis(d: Pick<KapitalCDaten, "parameter">): KapitalCAuswahlBasis {
   const par = d.parameter; const BT = kapitalCBestandTexte(d);
@@ -216,10 +222,17 @@ export function kapitalCAuswahlBasis(d: Pick<KapitalCDaten, "parameter">): Kapit
     rahmenWahl: par.rahmenWahl ?? null, bestandName: par.bestand?.name ?? null,
     erfolgLabel: BT ? BT.uebErfolgLabel : "Mit der Eintragung Ihrer Gesellschaft",
     teil1: { mit: kapitalCTeil1TitelFuer(par, true), ohne: kapitalCTeil1TitelFuer(par, false) },
+    ...(par.tonZusage === true ? { tonZusage: true } : {}),
   };
 }
 export interface KapitalCAuswahlWahl { usd?: number | null; laufzeitJahre: number | null; llc?: BegleitLlcWahl | null; fastTrack?: boolean | null }
 export const KAPITAL_C_AUSWAHL_TITEL = "Ihre Auswahl";
+/** E-584: die Zeile „Ihre Konditionen“ in „Ihre Auswahl“ — ratenfrei, zinsfrei, Startzins und Schritt (Ziffer 4), wie die Kacheln der Seite. */
+export const KAPITAL_C_KONDITIONEN_LABEL = "Ihre Konditionen";
+export function kapitalCKonditionenZeile(k: Pick<KapitalCKonditionen, "ratenfreiMonate" | "zinsfreiMonate" | "zinsStartBp" | "zinsSchrittBp">): string {
+  const schritt = (k.zinsSchrittBp / 100).toLocaleString("de-DE", { maximumFractionDigits: 2 });
+  return `${k.ratenfreiMonate} Monate ratenfrei · ${k.zinsfreiMonate} Monate zinsfrei · ab Monat ${k.zinsfreiMonate + 1}: ${kapitalCProzent(k.zinsStartBp)} im Jahr, danach jährlich ${schritt} Prozentpunkte mehr`;
+}
 /** „Ihre Auswahl“: Rahmen, Laufzeit, Gesellschaft, Fast-Track ja/nein und die Beträge dieser Wahl (Endpreise). */
 export function kapitalCAnfrageAuswahl(b: KapitalCAuswahlBasis, w: KapitalCAuswahlWahl): { titel: string; zeilen: { label: string; wert: string }[] } {
   const R = b.rahmenWahl;
@@ -239,7 +252,9 @@ export function kapitalCAnfrageAuswahl(b: KapitalCAuswahlBasis, w: KapitalCAuswa
       R && usd != null
         ? { label: "Ihr Kapitalrahmen", wert: `${kapitalCUsd(usd)} · ${kapitalCEur(betragCents)}` }
         : { label: "Ihre Finanzierung", wert: `${kapitalCEur(betragCents)} · ${kapitalCUngefaehr(kapitalCUsd(kapitalCInUsd(betragCents, b.kursUsdJeEur)))}` },
-      { label: KAPITAL_C_LAUFZEIT_LABEL, wert: plan ? `${zahlwort(plan.jahre)} Jahre · Monatsrate ${kapitalCEurCent(plan.monatsrateCents)} (Rechenbeispiel)` : "bitte oben wählen" },
+      { label: KAPITAL_C_LAUFZEIT_LABEL, wert: plan ? `${zahlwort(plan.jahre)} Jahre · Monatsrate ${kapitalCEurCent(plan.monatsrateCents)} (${b.tonZusage ? "nach Ziffer 4" : "Rechenbeispiel"})` : "bitte oben wählen" },
+      // E-584 (Justin 17.12.2026: „die Zinsen und so“ im Angebot): die Konditionen nach Ziffer 4 direkt in der Zusammenfassung über dem Knopf.
+      { label: KAPITAL_C_KONDITIONEN_LABEL, wert: kapitalCKonditionenZeile(b) },
       { label: "Ihre Gesellschaft", wert: b.bestandName ?? (namen.length ? `${namen[0]}${namen.length > 1 ? ` · Ausweichnamen: ${namen.slice(1).join(", ")}` : ""}` : "bitte oben eintragen") },
       // Nachbesserung (Gegenprüfung Recht): „gewählt“ statt „dazugebucht“ — vor dem Auftrag ist nichts gebucht.
       ...(b.fastTrackWahl ? [{ label: "Fast-Track", wert: ft === true ? `gewählt — einmalig ${kapitalCEur(b.fastTrackCents)}` : ft === false ? "nicht gewählt" : "bitte wählen" }] : []),
@@ -265,36 +280,45 @@ export function kapitalCAnfrageAngaben(k: Pick<KapitalCKunde, "anrede" | "vornam
 // eine neue Fassung bekommt einen eigenen Wert (KAPITAL_C_ANFRAGE_FASSUNG).
 // ═══════════════════════════════════════════════════════════════════════════
 /** Der Satz nach dem Einreichen — Eingangsansicht und Eingangsmail (eine Quelle). Kein „Bis dahin“: verpflichtet ist der Kunde nie durch das Einreichen. */
-const eingangText = (satz: string) => `Wir prüfen Ihre Angaben jetzt intern und melden uns ${satz} mit unserer Entscheidung. Sie sind zu nichts verpflichtet und zahlen nichts — erst Ihre Unterschrift nach unserer Freigabe macht daraus einen Auftrag.`;
+const eingangText = (satz: string) => `Wir prüfen Ihre Angaben jetzt persönlich und melden uns ${satz} mit unserer Entscheidung. Sie sind zu nichts verpflichtet und zahlen nichts — erst Ihre Unterschrift nach unserer Freigabe macht daraus einen Auftrag.`;
 export const KAPITAL_C_ANFRAGE = {
   fassung: KAPITAL_C_ANFRAGE_FASSUNG,
-  // ── Stufe 1: der Bereich „Zur Prüfung einreichen“ (statt „Auftrag erteilen“) ──
+  // ── Stufe 1: der Bereich „Prüfung starten“ (statt „Auftrag erteilen“) ──
+  // E-584 (17.12.2026), vorher → nachher: „Zur Prüfung einreichen“/„Mit dem Einreichen …“/„intern“ → „Prüfung starten“/„Die Prüfung
+  // ist für Sie kostenfrei …“/„persönlich“. Die Aussage bleibt: keine Bestellung, keine Bindung, keine Zahlung (§ 312j BGB, Prüfstand E-550 Teil E).
   stufe1: {
     auge: "Ihr nächster Schritt",
-    titel: "Zur Prüfung einreichen",
+    titel: "Prüfung starten",
     // Nachbesserung (wenig Text): die Frist steht EINMAL — im Satz am Knopf, wo sie zählt.
-    sub: "Ihre Angaben und Ihre Auswahl — wir prüfen alles intern.",
+    sub: "Ihre Angaben und Ihre Auswahl — wir prüfen alles persönlich und vertraulich.",
     auswahlTitel: KAPITAL_C_AUSWAHL_TITEL,
     // Nachbesserung (Gegenprüfung Recht): Freigegeben wird die AUSWAHL — einen Auftrag gibt es erst mit der Unterschrift in Stufe 2.
-    satz: (satz: string) => `Mit dem Einreichen gehen Sie keine Verpflichtung ein und zahlen nichts. Wir prüfen Ihre Angaben intern und melden uns ${satz} mit unserer Entscheidung. Geben wir Ihre Auswahl frei, erteilen Sie Ihren Auftrag hier mit Ihrer Unterschrift — alles ist dann schon eingetragen.`,
+    satz: (satz: string) => `Die Prüfung ist für Sie kostenfrei, und Sie gehen damit keine Verpflichtung ein. Wir prüfen Ihre Angaben persönlich und melden uns ${satz} mit unserer Entscheidung. Geben wir Ihre Auswahl frei, erteilen Sie Ihren Auftrag hier mit Ihrer Unterschrift — alles ist dann schon eingetragen.`,
     knopf: KAPITAL_C_ANFRAGE_KNOPF,
-    knopfSendet: "Ihre Auswahl wird übermittelt …",
+    knopfSendet: "Ihre Prüfung wird gestartet …",
     // Der Sprung am Ende des Vertragslesers — nie der Knopf selbst (der steht unten im Bereich).
     leserKnopf: "Weiter zur Prüfung",
-    leserSatz: "Eingereicht wird unten auf der Seite — mit Ihren Angaben und Ihrer Auswahl. Der Knopf bringt Sie direkt dorthin.",
+    leserSatz: "Ihre Prüfung starten Sie unten auf der Seite — mit Ihren Angaben und Ihrer Auswahl. Der Knopf bringt Sie direkt dorthin.",
     leserSatzEingereicht: "Ihre Auswahl liegt uns zur Prüfung vor — wie es weitergeht, sehen Sie unten auf der Seite.",
-    fehltAngaben: "Bitte tragen Sie zuerst oben Ihre Angaben ein — dann können Sie einreichen.",
+    fehltAngaben: "Bitte tragen Sie zuerst oben Ihre Angaben ein — dann können Sie die Prüfung starten.",
     fehltRahmen: "Ihr gewählter Rahmen wird gerade übernommen — bitte einen Moment.",
-    gesperrt: "Dieses Angebot wird gerade vervollständigt. Ihr Ansprechpartner gibt Ihnen Bescheid, sobald Sie es zur Prüfung einreichen können.",
+    gesperrt: "Dieses Angebot wird gerade vervollständigt. Ihr Ansprechpartner gibt Ihnen Bescheid, sobald Sie die Prüfung starten können.",
     // gesperrtGrund der Unterschrift in Stufe 1 (falls eine Seite den Bereich „Auftrag erteilen“ zeigt): der Weg, kein „vervollständigt“.
-    unterschriftSpaeter: "Ihren Auftrag erteilen Sie nach unserer Prüfung — reichen Sie Ihre Auswahl dafür zuerst unten zur Prüfung ein.",
-    vorschau: "Vorschau der Leitung — einreichen kann nur der Kunde.",
+    unterschriftSpaeter: "Ihren Auftrag erteilen Sie nach unserer Prüfung — starten Sie dafür zuerst unten die Prüfung.",
+    vorschau: "Vorschau der Leitung — die Prüfung starten kann nur der Kunde.",
+    // E-584 (17.12.2026, Sichtprüfung): vor der Prüfung ist nichts gebucht — „wählen“ statt „dazubuchen“ (wie „gewählt“ in „Ihre Auswahl“).
+    fastTrackAlt: "Fast-Track dazubuchen", fastTrackNeu: "Fast-Track wählen",
   },
-  // ── Meldungen der Route „Zur Prüfung einreichen“ (Code bleibt, der Satz ist ruhig) ──
+  // E-584 (Sichtprüfung): Vor dem Auftrag heißt es nie „Annahme“ — die Seite sagt „Auftrag“ wie der Knopf in Stufe 2 (wie E-540).
+  seite: {
+    ansprechAlt: "vor der Annahme bei jeder Frage", ansprechNeu: "vor Ihrem Auftrag bei jeder Frage",
+    llcFussAlt: "nach Ihrer Annahme ein.", llcFussNeu: "nach Ihrem Auftrag ein.",
+  },
+  // ── Meldungen der Route „Prüfung starten“ (Code bleibt, der Satz ist ruhig) ──
   meldung: {
     neuLaden: "Ihre Auswahl hat sich inzwischen geändert — bitte laden Sie die Seite neu und prüfen Sie sie noch einmal.",
-    nichtMoeglich: "Ihre Auswahl lässt sich gerade nicht einreichen. Bitte laden Sie die Seite neu.",
-    roboter: "Diese Anfrage können wir nicht entgegennehmen. Bitte öffnen Sie die Seite in Ihrem Browser und reichen Sie dort ein.",
+    nichtMoeglich: "Ihre Prüfung lässt sich gerade nicht starten. Bitte laden Sie die Seite neu.",
+    roboter: "Diese Anfrage können wir nicht entgegennehmen. Bitte öffnen Sie die Seite in Ihrem Browser und starten Sie die Prüfung dort.",
     entschieden: "Über Ihre Auswahl haben wir schon entschieden — bitte laden Sie die Seite neu.",
     nichtVorgesehen: "Bei diesem Angebot erteilen Sie Ihren Auftrag direkt — bitte laden Sie die Seite neu.",
     falle: "Ihre Auswahl konnte nicht verarbeitet werden. Bitte laden Sie die Seite neu.",
@@ -317,7 +341,7 @@ export const KAPITAL_C_ANFRAGE = {
     schritteTitel: "So geht es weiter",
     // Nachbesserung (wenig Text): die Frist steht schon im Text darüber — Schritt 1 sagt nur noch, wie wir prüfen.
     schritte: (_satz: string) => [
-      { titel: "Wir prüfen Ihre Angaben", text: "Intern und vertraulich." },
+      { titel: "Wir prüfen Ihre Angaben", text: "Persönlich und vertraulich." },
       { titel: "Unsere Freigabe", text: "Geben wir Ihre Auswahl frei, ist auf Ihrer Angebotsseite schon alles eingetragen." },
       { titel: "Ihr Auftrag", text: "Mit Ihrer Unterschrift erteilen Sie ihn — dann erhalten Sie Ihren Vertrag als PDF und die Rechnung." },
     ],
@@ -344,6 +368,10 @@ export const KAPITAL_C_ANFRAGE = {
     rahmenMarke: "Wie eingereicht",
     heroKnopf: "Laufzeit wählen",
     angabenHinweis: "Ihre Angaben haben wir geprüft — für eine Änderung schreiben Sie uns bitte kurz.",
+    // E-584 (Sichtprüfung): über der Unterschrift ein warmer Satz statt der Liste „Ihre Angaben, Laufzeit, Name …“ — alles ist schon eingetragen.
+    annahmeSub: "Ihre Auswahl ist freigegeben und schon eingetragen — ein Haken und Ihre Unterschrift, dann ist alles auf dem Weg.",
+    // Derselbe Knopf heißt „Auftrag …“ — der Satz unter „sofort beginnen“ sagt es genauso (wie E-540).
+    sofortAlt: "können Sie das Angebot deshalb nicht annehmen.", sofortNeu: "können Sie den Auftrag deshalb nicht erteilen.",
   },
   // ── Angaben vor der Freigabe (Stufe 1 und eingereicht): noch kein Vertrag — Zweck „Prüfung“ (Art. 13 DSGVO) ──
   angaben: {
@@ -353,7 +381,7 @@ export const KAPITAL_C_ANFRAGE = {
     gespeichert: "Danke — Ihre Angaben sind gespeichert.",
     datenschutz: "Wir nutzen Ihre Angaben für unsere Prüfung — auch mit Sanktionslisten und öffentlichen Registern — und nach unserer Freigabe für Ihren Vertrag. Sie liegen nur in Ihrer Akte bei uns, nie öffentlich.",
     frage: "Wofür brauchen Sie meine Angaben?",
-    antwort: "Für unsere Prüfung — auch mit Sanktionslisten und öffentlichen Registern — und nach unserer Freigabe für Ihren Vertrag und die gesetzlich vorgeschriebene Identifizierung. Geburtsdatum und Anschrift tragen Sie vor dem Einreichen ein; Ihren Reisepass laden Sie erst nach Ihrem Auftrag hoch. Ihre Angaben liegen nur in Ihrer Akte bei uns.",
+    antwort: "Für unsere Prüfung — auch mit Sanktionslisten und öffentlichen Registern — und nach unserer Freigabe für Ihren Vertrag und die gesetzlich vorgeschriebene Identifizierung. Geburtsdatum und Anschrift tragen Sie ein, bevor Sie die Prüfung starten; Ihren Reisepass laden Sie erst nach Ihrem Auftrag hoch. Ihre Angaben liegen nur in Ihrer Akte bei uns.",
   },
   // ── Die automatische Mail an den Kunden nach dem Einreichen (welcome@) ──
   eingangMail: {
@@ -678,11 +706,23 @@ function angabenVorDemVertrag(body: KapitalCKundenSicht): Pick<KapitalCKundenSic
   return { angaben: { ...body.angaben, texte: { ...body.angaben.texte, titel: N.titel, sub: N.sub, fertig: N.fertig, gespeichert: N.gespeichert, datenschutz: N.datenschutz } } };
 }
 /** Die Seite je Stand: die Frage „Wofür brauchen Sie meine Angaben?“ (vor der Freigabe), Hero-Knopf und Regler-Titel (nach dem Einreichen). */
-function seiteJeStand(seite: KapitalCKundenSicht["seite"], stand: "offen" | "eingereicht" | "freigegeben", mitRahmen: boolean): KapitalCKundenSicht["seite"] {
-  const N = KAPITAL_C_ANFRAGE.angaben; const E = KAPITAL_C_ANFRAGE.eingang; const S2 = KAPITAL_C_ANFRAGE.stufe2;
+function seiteJeStand(seite0: KapitalCKundenSicht["seite"], stand: "offen" | "eingereicht" | "freigegeben", mitRahmen: boolean): KapitalCKundenSicht["seite"] {
+  const N = KAPITAL_C_ANFRAGE.angaben; const E = KAPITAL_C_ANFRAGE.eingang; const S2 = KAPITAL_C_ANFRAGE.stufe2; const SE = KAPITAL_C_ANFRAGE.seite;
+  const tausch = (t: string, alt: string, neu: string) => String(t ?? "").split(alt).join(neu);
+  // E-584 (Sichtprüfung): „vor Ihrem Auftrag“ statt „vor der Annahme“, „nach Ihrem Auftrag ein“ unter der Vorschau des Namens — in jedem Stand.
+  const seite: KapitalCKundenSicht["seite"] = {
+    ...seite0,
+    ansprechpartner: { ...seite0.ansprechpartner, sub: tausch(seite0.ansprechpartner.sub, SE.ansprechAlt, SE.ansprechNeu) },
+    llc: { ...seite0.llc, vorschauFuss: tausch(seite0.llc.vorschauFuss, SE.llcFussAlt, SE.llcFussNeu) },
+  };
   const fragen = stand === "freigegeben" ? seite.fragen
     : { ...seite.fragen, liste: seite.fragen.liste.map((f) => (f.frage === N.frage ? { ...f, antwort: [N.antwort] } : f)) };
-  if (stand === "offen") return { ...seite, fragen };
+  if (stand === "offen") {
+    // Stufe 1: „Fast-Track wählen“ — gebucht wird erst mit dem Auftrag in Stufe 2.
+    const ft = seite.fastTrack;
+    const fastTrack = ft && ft.kaestchen ? { ...ft, kaestchen: { ...ft.kaestchen, text: tausch(ft.kaestchen.text, KAPITAL_C_ANFRAGE.stufe1.fastTrackAlt, KAPITAL_C_ANFRAGE.stufe1.fastTrackNeu) } } : ft;
+    return { ...seite, fragen, fastTrack };
+  }
   const eingereicht = stand === "eingereicht";
   return {
     ...seite, fragen,
@@ -759,6 +799,8 @@ export function kapitalCAnfrageSichtErgaenzen(body: KapitalCKundenSicht, e: { d:
     ...(par.bestand ? {} : { llcVorschlag: llcStaemme }),
     ...(angaben0 ? { angaben: { ...angaben0, gesperrt: sicht.angabenHinweis ?? undefined } } : {}),
     // Eingereicht: der Sprung am Ende des Vertragslesers heißt „So geht es weiter“ (nicht „Weiter zur Prüfung“ — eingereicht ist schon).
+    // E-584 (Sichtprüfung): Stufe 2 — ein warmer Satz über der Unterschrift, „Auftrag“ statt „Angebot annehmen“ unter „sofort beginnen“.
+    ...(!eingereicht ? { annahme: { ...body.annahme, sub: KAPITAL_C_ANFRAGE.stufe2.annahmeSub, sofortUnter: String(body.annahme.sofortUnter ?? "").split(KAPITAL_C_ANFRAGE.stufe2.sofortAlt).join(KAPITAL_C_ANFRAGE.stufe2.sofortNeu) } } : {}),
     ...(eingereicht ? { annahme: { ...body.annahme, leserKnopf: KAPITAL_C_ANFRAGE.eingang.schritteTitel, leserSatz: KAPITAL_C_ANFRAGE.stufe1.leserSatzEingereicht }, annahmeBereit: false, gesperrtGrund: KAPITAL_C_ANFRAGE.eingang.text(kapitalCWerktageSatz(werktage)) } : {}),
     ...(body.fehlt ? { fehlt: fehltIntern } : {}),
     pruefAnfrage: sicht,

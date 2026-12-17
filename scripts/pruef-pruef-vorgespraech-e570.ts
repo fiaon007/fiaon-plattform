@@ -12,7 +12,10 @@ ok(r0.ampel === "gelb" && r0.quelle === "regel" && /Kein Vorgespräch/.test(r0.g
 ok(r0.fragen.some((f) => /Verwendungszweck/.test(f)) && r0.fragen.some((f) => /Reisepass/.test(f)), "fragt nach Vorhaben/Verwendungszweck und Pass");
 const r1 = S.einschaetzungRegel(fall({ vorgespraech: { ...S.VORGESPRAECH_LEER, notizen: [notiz] } }));
 ok(r1.ampel === "gelb" && /1 Notiz aus dem Vorgespräch/.test(r1.gruende[0]), "mit Notiz: gelb, nie grün ohne KI", r1);
-ok(S.einschaetzungRegel(fall({ land: "AT" })).ampel === "rot", "Österreich (kein Honorarrechner-Land): rot");
+// E-576 (17.12.2026): Österreich wie alle Klienten — vorher „rot“ (kein Honorarrechner-Land).
+ok(S.einschaetzungRegel(fall({ land: "AT" })).ampel !== "rot", "Österreich wie alle Klienten (E-576): nicht rot");
+ok(S.einschaetzungRegel(fall({ land: "US" })).ampel === "rot" && /Deutschland, Österreich und die Schweiz/.test(S.einschaetzungRegel(fall({ land: "US" })).gruende.join(" ")), "anderes Land: rot, mit Grund");
+ok(/Deutschland, Österreich und der Schweiz/.test(S.EINSCHAETZUNG_SYSTEM), "KI-Anweisung nennt Österreich (E-576)");
 ok(S.einschaetzungRegel(fall({ rahmenUsd: 600000 })).fragen.some((f) => /Jahresabschlüsse/.test(f)), "ab 500.000 $: Jahresabschlüsse/BWA anfordern");
 
 console.log("\n── 2  KI-Antwort lesen");
@@ -40,7 +43,12 @@ ok(/angenommen — heute anrufen/.test(a.titel) && /Gratuliere/.test(a.text) && 
 const b = S.ergebnisAuftrag({ angenommen: false, name: "Anna Prüfmann", ref: "FIAON-IA-X", mailRaus: false });
 ok(/nicht angenommen/.test(b.titel) && /keine Gründe/i.test(b.text) && /NICHT raus/.test(b.text) && !/Gratuliere/.test(b.text), "abgelehnt: freundlich, ohne Gründe, sagt ob Mail raus", b);
 ok(S.ergebnisSchluessel("fiaon-ia-x") === "global:FIAON-IA-X:ergebnis-melden", "Schlüssel beginnt mit „global:“ (idempotent)");
-for (const t of [a.text, b.text]) ok(!/bis zu|garantiert|Festpreis|unverbindlich|Bank entscheidet/i.test(t), "Wortwand im Auftrag eingehalten");
+// E-584 (17.12.2026): Prüfung VOR dem Auftrag — „freigegeben“ statt „angenommen“, die Unterschrift kommt erst noch.
+const c = S.ergebnisAuftrag({ angenommen: true, name: "Anna Prüfmann", ref: "FIAON-IA-X", mailRaus: false, stufe: "anfrage" });
+ok(/ist freigegeben — heute anrufen/.test(c.titel) && /unterschreiben dort/.test(c.text) && /js@/.test(c.text) && !/angenommen/.test(c.titel) && !/Gratuliere — wir haben Ihren Auftrag/.test(c.text), "Anfrage freigegeben: anrufen, er unterschreibt noch selbst, Mail aus js@", c);
+const d = S.ergebnisAuftrag({ angenommen: false, name: "Anna Prüfmann", ref: "FIAON-IA-X", mailRaus: false, stufe: "anfrage" });
+ok(/nicht freigegeben/.test(d.titel) && /keine Gründe/i.test(d.text) && /keine Kosten/.test(d.text) && !/Gratuliere/.test(d.text), "Anfrage nicht freigegeben: freundlich, ohne Gründe, keine Kosten", d);
+for (const t of [a.text, b.text, c.text, d.text]) ok(!/bis zu|garantiert|Festpreis|unverbindlich|Bank entscheidet/i.test(t), "Wortwand im Auftrag eingehalten");
 
 console.log("\n── 6  Kontaktdaten weg, Reihenfolge");
 ok(S.ohneKontakt("meldet Störung bei 015224672106 und nennt +49 151 1449 7624, mail a.b@x.de") === "meldet Störung bei [Nummer] und nennt [Nummer], mail [E-Mail]", "Nummern und Mail-Adressen geschwärzt", S.ohneKontakt("meldet Störung bei 015224672106 und nennt +49 151 1449 7624, mail a.b@x.de"));

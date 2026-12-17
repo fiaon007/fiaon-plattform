@@ -117,9 +117,10 @@ async function main() {
   const est0 = { kursUsdJeEur: 1.0733, kursDatum: "2026-12-15", buerginAktiv: false, buerginStandAm: "2026-12-16", team: [], selbstMaxUsd: 950_000 };
   const roh = O.officeAngebotParameter({ ...(gutE as any).eingabe, bundesstaat: "Florida" }, est0);
   const par = C.kapitalCNeuesAngebotParameter(roh);
-  ok("A3 Schalter: Prüfvorbehalt + freie Unterschrift, Daten vom Kunden, Fast-Track-Wahl, Kosten leise, Bürgin „mit der Annahme“, Ton „Zusage“",
-    par.pruefVorbehalt === true && par.unterschriftFrei === true && par.datenVomKunden === true && par.fastTrackWahl === true && par.kostenLeise === true
-    && par.buerginMitAnnahme === true && par.tonZusage === true && !par.pruefAnfrage && par.ddAbgeschlossen === false, par);
+  // E-584 (17.12.2026): Prüfung VOR dem Auftrag (Knopf „Prüfung starten“) statt Prüfvorbehalt — vorher pruefVorbehalt + freie Unterschrift.
+  ok("A3 Schalter: Prüfung vor dem Auftrag (kein Prüfvorbehalt, Unterschrift erst nach der Freigabe), Daten vom Kunden, Fast-Track-Wahl, Kosten leise, Bürgin „mit der Annahme“, Ton „Zusage“",
+    par.pruefAnfrage === true && !("pruefVorbehalt" in par) && par.unterschriftFrei === false && par.datenVomKunden === true && par.fastTrackWahl === true && par.kostenLeise === true
+    && par.buerginMitAnnahme === true && par.tonZusage === true && par.ddAbgeschlossen === false && !("pruefVorbehalt" in roh), par);
   ok("A3 Regler 100.000–300.000 in 10.000ern (der Kunde schiebt fein), Stand 250.000, Staffel E-505; Betrag/Honorar folgen der Wahl", JSON.stringify(par.rahmenWahl) === JSON.stringify({ minUsd: 100_000, maxUsd: 300_000, schrittUsd: 10_000, gewaehltUsd: 250_000, staffel: "E-505" })
     && par.erfolgCents === C.kapitalCStaffelHonorarCents(250_000, 1.0733) && par.betragCents === C.kapitalCRahmenEuroCents(250_000, 1.0733), par.rahmenWahl);
   ok("A2 vorgewählt nur auf dem Raster des Honorarrechners (270.000 liegt zwischen 250.000 und 300.000 — nein)", feld({ gewaehltUsd: 270_000 }) === "rahmen");
@@ -140,9 +141,12 @@ async function main() {
   for (const [w, was] of verboten) ok(`A4 Kundensätze ohne ${was}`, !w.test(alleSaetze), alleSaetze.match(w)?.[0]);
   ok("A4 Kundensätze: Wortwand leer, kein Bank-Vorbehalt (radarBankVorbehalt)", wandPruefen(alleSaetze).length === 0 && radarBankVorbehalt(alleSaetze) === null, { wand: wandPruefen(alleSaetze), bank: radarBankVorbehalt(alleSaetze) });
   ok("A4 Kundensätze gesiezt: „Ihr“, „Sie“", /\bIhr\b/.test(alleSaetze) && /\bSie\b/.test(alleSaetze));
+  ok("A4 Weg-Satz (E-584): „Prüfung starten“, kostenfrei, ein bis drei Werktage, Auftrag erst nach der Freigabe — kein „zahlungspflichtig“",
+    O.OFFICE_ANGEBOT_WEG_SATZ.includes("„Prüfung starten“") && /kostenfrei/.test(O.OFFICE_ANGEBOT_WEG_SATZ) && /innerhalb von ein bis drei Werktagen/.test(O.OFFICE_ANGEBOT_WEG_SATZ)
+    && /Nach unserer Freigabe erteilen Sie Ihren Auftrag/.test(O.OFFICE_ANGEBOT_WEG_SATZ) && !/zahlungspflichtig|Auftragsbestätigung/i.test(alleSaetze), O.OFFICE_ANGEBOT_WEG_SATZ);
   const meld = O.officeAngebotMeldung((gutE as any).eingabe, { ref: "FIAON-IA-CABCDEF", gueltigBis: "2026-12-24", firmaId: 7 }, "Prüf Daniel", 1.0733);
-  ok("A5 Meldung an Justin: Ref, Prüfvorbehalt, Rahmen, „keine Mail an den Kunden“, Annahme im Chefbüro", meld.titel.includes("FIAON-IA-CABCDEF") && meld.titel.includes("Prüfvorbehalt") && /KEINE Mail/.test(meld.text)
-    && meld.text.includes("100.000 US-$ bis 300.000 US-$") && meld.text.includes("„Auftrag annehmen“"), meld);
+  ok("A5 Meldung an Justin: Ref, Prüfung vor dem Auftrag, Rahmen, „keine Mail an den Kunden“, Freigeben/Ablehnen im Chefbüro", meld.titel.includes("FIAON-IA-CABCDEF") && meld.titel.includes("Prüfung vor dem Auftrag") && /KEINE Mail/.test(meld.text)
+    && meld.text.includes("100.000 US-$ bis 300.000 US-$") && meld.text.includes("„Freigeben“") && meld.text.includes("„Prüfung starten“") && !/Prüfvorbehalt|„Auftrag annehmen“/.test(meld.titel + meld.text), meld);
 
   // ═════════════════════════════════════════════════════════════════════════
   titel("B  Datenbank: das Angebot entsteht — mit allen Schaltern, gültigem Link, unterschreibbar");
@@ -161,13 +165,15 @@ async function main() {
   ok("B1 Zeile: offen, Fassung C, „Office · Prüf Daniel E578“, gültig sieben Tage", zA && zA.status === "offen" && /^IA-KAPITAL-.*-C$/.test(zA.fassung) && zA.erstellt_von === "Office · Prüf Daniel E578"
     && new Date(zA.gueltig_bis).toLocaleDateString("en-CA", { timeZone: "UTC" }) === berlinTag(7), { status: zA?.status, fassung: zA?.fassung, von: zA?.erstellt_von, bis: zA?.gueltig_bis });
   ok("B1 Parameter in der Datenbank: alle Schalter, Regler, Delaware, Kurs/Bürgin-Stand aus der Einstellung",
-    pA.pruefVorbehalt === true && pA.unterschriftFrei === true && pA.tonZusage === true && pA.buerginMitAnnahme === true && pA.datenVomKunden === true && pA.fastTrackWahl === true && pA.kostenLeise === true && !pA.pruefAnfrage
+    pA.pruefAnfrage === true && !pA.pruefVorbehalt && pA.unterschriftFrei === false && pA.tonZusage === true && pA.buerginMitAnnahme === true && pA.datenVomKunden === true && pA.fastTrackWahl === true && pA.kostenLeise === true
     && pA.rahmenWahl?.minUsd === 100_000 && pA.rahmenWahl?.maxUsd === 300_000 && pA.rahmenWahl?.gewaehltUsd === 250_000 && pA.bundesstaat === "Delaware" && pA.kursUsdJeEur === 1.0733 && pA.buerginStandAm === berlinTag(), pA);
   const kuA = obj(zA?.kunde);
   ok("B1 Kunde: Anrede, Name, Mail, Land — Geburtsdatum und Anschrift leer (trägt er selbst ein)", kuA.anrede === "Herr" && kuA.email === mail("a") && kuA.land === "DE" && !kuA.geburtsdatum && !kuA.strasse, kuA);
   const vA = obj(zA?.verlauf) as any[];
-  ok("B1 Verlauf: angelegt, Prüfvorbehalt-Marke „an“ (EIN INSERT), „Vom Office angelegt durch Prüf Daniel E578“",
-    Array.isArray(vA) && vA.some((x) => x.was === C.KAPITAL_C_PRUEFUNG.intern.markeAn && x.pruefVorbehalt === true) && vA.some((x) => String(x.was).startsWith("Vom Office angelegt durch Prüf Daniel E578")), vA);
+  const CA = await import("../shared/fiaon-global-angebot-kapital-c-anfrage");
+  ok("B1 Verlauf: angelegt, Marke „Prüfung vor dem Auftrag“ (EIN INSERT, E-550), keine Prüfvorbehalt-Marke, „Vom Office angelegt durch Prüf Daniel E578“",
+    Array.isArray(vA) && vA.some((x) => x.was === CA.KAPITAL_C_ANFRAGE.intern.markeAn && x.pruefAnfrage === true) && !vA.some((x) => x.was === C.KAPITAL_C_PRUEFUNG.intern.markeAn)
+    && vA.some((x) => String(x.was).startsWith("Vom Office angelegt durch Prüf Daniel E578")), vA);
   const teil = (await sql`SELECT betrag_cents FROM fiaon_global_angebot_teile WHERE angebot_id = ${zA.id} AND nr = 1`) as any[];
   // Teil 1 wie bei jedem Angebot mit Fast-Track-Wahl (kapitalCHeuteCents) — die Wahl des Kunden setzt den Betrag bei der Unterschrift.
   ok("B1 Teil 1 angelegt (Betrag wie jedes Angebot mit Fast-Track-Wahl)", teil.length === 1 && Number(teil[0].betrag_cents) === C.kapitalCHeuteCents(C.kapitalCNeuesAngebotParameter(pA)), teil);
@@ -183,11 +189,48 @@ async function main() {
     const nachher = await KS.kapitalCAngabenSpeichern(token, { vorname: "Prüf", nachname: "Mustermann-A", geburtsdatum: "1980-05-17", strasse: "Prüfweg 1", plz: "10115", ort: "Berlin", land: "DE" },
       { ip: "198.51.100.7", userAgent: "Mozilla/5.0 (Macintosh; Intel Mac OS X 14_0) AppleWebKit/605.1.15 Safari/605.1.15", leitung: false });
     const b = nachher.body as any;
-    ok("B3 nach seinen Angaben: unterschreibbar (annahmeBereit, nichts fehlt) — Knopf „Auftrag zahlungspflichtig erteilen“, Prüf-Fassung",
-      nachher.status === 200 && b.annahmeBereit === true && b.gesperrtGrund === null && String(b.annahme?.unterKnopf ?? "").includes("Mit unserer Auftragsbestätigung kommt Ihr Vertrag zustande"),
-      { status: nachher.status, bereit: b.annahmeBereit, grund: b.gesperrtGrund, fehler: b.error });
+    // E-584: nach seinen Angaben ist die Prüfung startbereit (Stufe 1) — unterschreiben kann er erst nach der Freigabe (Stufe 2).
+    ok("B3 nach seinen Angaben: „Prüfung starten“ bereit (Stufe 1 offen), Unterschrift noch zu (annahmeBereit false)",
+      nachher.status === 200 && b.pruefAnfrage?.stand === "offen" && b.pruefAnfrage?.einreichenBereit === true && b.pruefAnfrage?.einreichenGesperrt === null && b.annahmeBereit === false
+      && b.pruefAnfrage?.texte?.knopf === "Prüfung starten",
+      { status: nachher.status, stand: b.pruefAnfrage?.stand, bereit: b.pruefAnfrage?.einreichenBereit, gesperrt: b.pruefAnfrage?.einreichenGesperrt, knopf: b.pruefAnfrage?.texte?.knopf, fehler: b.error });
     const { KAPITAL_KNOPF } = await import("../shared/fiaon-global-angebot-kapital");
-    ok("B3 der Knopf heißt „Auftrag zahlungspflichtig erteilen“ (§ 312j BGB)", KAPITAL_KNOPF === "Auftrag zahlungspflichtig erteilen" && JSON.stringify(b).includes(KAPITAL_KNOPF));
+    ok("B3 Stufe 1 ohne „zahlungspflichtig“ — der Knopf mit „zahlungspflichtig“ (§ 312j BGB) bleibt für Stufe 2", KAPITAL_KNOPF === "Auftrag zahlungspflichtig erteilen" && !/zahlungspflichtig/i.test(JSON.stringify(b.pruefAnfrage ?? {})));
+    // B4 — der ganze Weg: „Prüfung starten“ → Aufgabe + Einschätzung (E-570) → „Freigeben“ → Unterschrift offen → Auftrag „Ergebnis melden“
+    const KA = await import("../server/lib/fiaon-global-angebot-kapital-c-anfrage");
+    const UA = "Mozilla/5.0 (Macintosh; Intel Mac OS X 14_0) AppleWebKit/605.1.15 Safari/605.1.15";
+    const ein = await KA.kapitalCAnfrageEinreichen(token, { laufzeitJahre: 10, llc: { wunsch: "Pruef Muster", alternative1: "", alternative2: "" }, fastTrack: true, rahmenUsd: 250_000, textHash: b.textHash, falle: "" },
+      { ip: "198.51.100.7", userAgent: UA, leitung: false } as any);
+    const eb = ein.body as any;
+    ok("B4 „Prüfung starten“ → 200, Stand „eingereicht“, Eingangsansicht", ein.status === 200 && eb.ok === true && eb.pruefAnfrage?.stand === "eingereicht" && /Ihre Angaben sind bei uns/.test(String(eb.pruefAnfrage?.eingang?.titel ?? "")),
+      { status: ein.status, fehler: eb.error, stand: eb.pruefAnfrage?.stand });
+    const warten = async <T>(f: () => Promise<T | null | undefined | false>, ms = 8000): Promise<T | null> => { const bis = Date.now() + ms; while (Date.now() < bis) { const r = await f(); if (r) return r as T; await new Promise((x) => setTimeout(x, 200)); } return null; };
+    const refA = (r1 as any).ref as string;
+    const aufgabeA = await warten(async () => ((await sql`SELECT id, titel FROM fiaon_betreiber_todos WHERE schluessel = ${`global:${refA}:kapital-anfrage`}`) as any[])[0]);
+    ok("B4 Aufgabe an Justin „… hat zur Prüfung eingereicht“ angelegt", !!aufgabeA && /zur Prüfung eingereicht/.test(String(aufgabeA.titel)), aufgabeA);
+    const einsch = await warten(async () => { const [z] = await angeboteZu("a"); return (obj(z?.verlauf) as any[]).find((x) => /^Einschätzung vor der Prüfung/.test(String(x.was))); });
+    ok("B4 Einschätzung aus dem Vorgespräch (E-570) auch bei „Prüfung starten“ — im Verlauf (Regel ohne KI im Prüfstand)", !!einsch && /Regel, ohne KI|KI/.test(String(einsch.was)), einsch);
+    const beitrag = aufgabeA ? await warten(async () => ((await sql`SELECT text FROM fiaon_betreiber_todo_beitraege WHERE todo_id = ${aufgabeA.id} AND text LIKE ${"%EINSCHÄTZUNG%"}`.catch(() => [])) as any[])[0]) : null;
+    ok("B4 Einschätzung hängt auch an der Aufgabe", !!beitrag, beitrag);
+    const zF = (await angeboteZu("a"))[0];
+    const fr = await KA.kapitalCAnfrageFreigeben(Number(zF.id), "Prüf Justin E578");
+    ok("B4 „Freigeben“ → ok, die Unterschrift ist offen (Stufe 2)", fr.ok === true, fr);
+    const l2 = await KS.kapitalCZeileFuerToken(token);
+    const s2 = "z" in l2 ? ((await KS.kapitalCKundenSicht(token, l2.z)).body as any) : {};
+    ok("B4 nach der Freigabe: Stand „freigegeben“, Knopf mit „zahlungspflichtig“ (§ 312j BGB) für den Auftrag", s2.pruefAnfrage?.stand === "freigegeben" && JSON.stringify(s2).includes(KAPITAL_KNOPF),
+      { stand: s2.pruefAnfrage?.stand });
+    const PV = await import("../server/lib/fiaon-global-pruef-vorgespraech");
+    const SV = await import("../shared/fiaon-global-pruef-vorgespraech");
+    const gp = await PV.gespraechsperson();
+    if (gp && !gp.istGruender) {
+      const melden = await warten(async () => ((await sql`SELECT zustaendig_agent_id, titel, text FROM fiaon_betreiber_todos WHERE schluessel = ${SV.ergebnisSchluessel(refA)}`) as any[])[0]);
+      ok(`B4 Auftrag „Ergebnis melden“ an die Gesprächsperson (${gp.name}): „ist freigegeben — heute anrufen“, er unterschreibt noch selbst`, !!melden && Number(melden.zustaendig_agent_id) === gp.id
+        && /ist freigegeben — heute anrufen/.test(String(melden.titel)) && /unterschreiben dort/.test(String(melden.text)), melden);
+    } else {
+      logOrig(`  —     B4 „Ergebnis melden“: im Prüfstand führt ${gp ? "der Gründer" : "niemand"} die Gespräche — kein Auftrag erwartet (wie E-570).`);
+      const melden = ((await sql`SELECT id FROM fiaon_betreiber_todos WHERE schluessel = ${SV.ergebnisSchluessel(refA)}`) as any[])[0];
+      ok("B4 ohne Gesprächsperson (oder Gründer): kein Auftrag „Ergebnis melden“", !melden, melden);
+    }
   }
 
   // ═════════════════════════════════════════════════════════════════════════
@@ -249,7 +292,11 @@ async function main() {
   // ═════════════════════════════════════════════════════════════════════════
   titel("D  Keine Kundenmail · Meldung an Justin · Karte · Sperren der Einstellung · Eingabefehler");
   await new Promise((r) => setTimeout(r, 400));
-  const mailLogNach = Number(((await sql`SELECT COUNT(*)::int AS n FROM fiaon_mail_log WHERE empfaenger LIKE ${`%@${M}.invalid`}`) as any[])[0].n);
+  // E-584: Nach „Prüfung starten“ (B4) geht automatisch die Eingangsbestätigung an den Kunden (E-550) — sie zählt hier nicht als Mail
+  // „beim Anlegen“; dafür muss es genau eine sein.
+  const mailLogNach = Number(((await sql`SELECT COUNT(*)::int AS n FROM fiaon_mail_log WHERE empfaenger LIKE ${`%@${M}.invalid`} AND event IS DISTINCT FROM 'global_kapital_c_anfrage_eingang'`) as any[])[0].n);
+  const eingangMails = Number(((await sql`SELECT COUNT(*)::int AS n FROM fiaon_mail_log WHERE empfaenger = ${mail("a")} AND event = 'global_kapital_c_anfrage_eingang'`) as any[])[0].n);
+  ok("D1 nach „Prüfung starten“: genau eine Eingangsbestätigung an den Kunden (E-550, automatisch)", eingangMails === 1, eingangMails);
   // Ein Versand an den Kunden hätte ihn als Empfänger („to“) — die Meldung an Justin nennt seine Adresse nur im Text.
   const anKunde = netz.filter((n) => /"to"\s*:\s*\[\s*\{\s*"email"\s*:\s*"[^"]*@q578\.invalid"/.test(n.body) || /@q578\.invalid/.test(n.url));
   ok("D1 keine Mail an den Kunden (Mailprotokoll leer, kein Netzaufruf an seine Adresse)", mailLogNach === mailLogVorher && anKunde.length === 0, { mailLogVorher, mailLogNach, anKunde: anKunde.map((n) => n.url) });

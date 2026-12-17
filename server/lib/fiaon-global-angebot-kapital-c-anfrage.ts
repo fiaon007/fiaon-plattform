@@ -26,7 +26,7 @@ import { angebotLesen, angebotStatusAus, angebotTokenErzeugen, angebotKundenPfad
 import { GLOBAL_ROLLEN } from "@shared/fiaon-global";
 import { istKapitalCFassung, kapitalTag } from "@shared/fiaon-global-angebot-kapital";
 import { plusTageIso } from "@shared/fiaon-global-angebot-firma";
-import { kapitalCName, kapitalCBerlinMinuten, kapitalCBerlinStempel } from "@shared/fiaon-global-angebot-kapital-c";
+import { kapitalCName, kapitalCBerlinMinuten, kapitalCBerlinStempel, kapitalCRahmenUsd, kapitalCLaufzeitGueltig, kapitalCLaufzeitSatz, type KapitalCDaten } from "@shared/fiaon-global-angebot-kapital-c";
 import {
   KAPITAL_C_ANFRAGE, KAPITAL_C_ANFRAGE_KNOPF, kapitalCAnfrageAus, kapitalCAnfrageEinreichenPruefen, kapitalCAnfrageNeu, kapitalCAnfrageEingangMail,
   kapitalCAnfrageAufgabe, kapitalCAnfrageFreigabeEntwurf, kapitalCAnfrageAblehnungEntwurf, kapitalCAnfrageEntscheidungPruefen, kapitalCWochentagLang,
@@ -133,6 +133,60 @@ async function justinMail(betreff: string, zeilen: string[], ref: string): Promi
     });
     return { ok: v.ok, grund: v.ok ? null : String(v.grund || "unbekannt").slice(0, 200) };
   } catch (e) { return { ok: false, grund: fehlerText(e) }; }
+}
+/**
+ * E-584 (17.12.2026): Die Einschätzung aus dem Vorgespräch (E-570) auch für die Prüfung VOR dem Auftrag — Formular-Antworten und Notizen der
+ * Cockpit-Karte, dazu die KI (oder die Regel, wenn die KI pausiert). Die Zeilen gehen in die Mail an js@, in den Verlauf und an die
+ * Aufgabe der Anfrage. Vorher bekam nur der Prüfvorbehalt (E-540) die Einschätzung. Wirft nie.
+ */
+async function anfrageVorgespraech(z: AngebotZeile, d: KapitalCDaten, a: KapitalCAnfrage): Promise<string[]> {
+  try {
+    const V = await import("./fiaon-global-pruef-vorgespraech");
+    const S = await import("@shared/fiaon-global-pruef-vorgespraech");
+    const vg = await V.vorgespraechLesen(d.kunde.email);
+    const par = d.parameter;
+    const jahre = a.wahl.laufzeitJahre;
+    const e = await V.pruefEinschaetzung({
+      name: kapitalCName(d.kunde) || d.ref, land: String((d.kunde as { land?: unknown }).land ?? ""),
+      rahmenUsd: a.rahmenUsd ?? kapitalCRahmenUsd(par),
+      laufzeit: jahre && kapitalCLaufzeitGueltig(jahre, par) ? kapitalCLaufzeitSatz(par, jahre) : "",
+      gesellschaft: a.wahl.llc.wunsch ?? "", vorgespraech: vg,
+    });
+    const zeilen = S.pruefZeilen(vg, e);
+    await verlaufAngebot(Number(z.id), SYSTEM, `Einschätzung vor der Prüfung (${e.quelle === "ki" ? "KI" : "Regel, ohne KI"}): ${e.ampel.toUpperCase()} — ${e.satz} · Vorgespräch: ${vg.notizen.length} Notiz(en)${vg.firmaId ? ` (Karte ${vg.firmaId})` : ""}.`).catch(() => {});
+    const [t] = (await sqlPool`SELECT id FROM fiaon_betreiber_todos WHERE schluessel = ${schluesselAufgabe(d.ref)} LIMIT 1`.catch(() => [])) as any[];
+    if (t) {
+      const { auftragBeitrag } = await import("./fiaon-auftraege");
+      await auftragBeitrag(Number(t.id), { autorArt: "system", autorName: "FIAON Global", art: "kommentar", text: zeilen.join("\n\n").slice(0, 3900) }).catch(() => false);
+    }
+    return zeilen;
+  } catch (e) {
+    console.error(`[FIAON-KAPITAL-C] ${d.ref}: Einschätzung vor der Prüfung (Anfrage):`, e);
+    return [];
+  }
+}
+/** E-584: dieselbe Mail an js@ zur Info an die Gesprächsperson (nicht an Justin selbst) — sie meldet nach der Entscheidung das Ergebnis (E-570). Wirft nie. */
+async function anfrageMitleser(betreff: string, zeilen: string[], ref: string): Promise<void> {
+  try {
+    const gp = await (await import("./fiaon-global-pruef-vorgespraech")).gespraechsperson();
+    if (!gp || gp.istGruender || !gp.email) return;
+    const vorname = gp.name.split(" ")[0] || gp.name;
+    const { eigeneMailSenden } = await import("./fiaon-brevo");
+    const v = await eigeneMailSenden({
+      an: gp.email, name: vorname, betreff: `Zur Info: ${betreff}`,
+      text: [`Hallo ${vorname}, zur Info: Der Kunde hat „${KAPITAL_C_ANFRAGE_KNOPF}“ geklickt — das ist noch kein Auftrag. Seine Angaben liegen jetzt zur Prüfung bei Justin. Sobald er entschieden hat, bekommst du im Office automatisch den Auftrag „Ergebnis melden“ — dann rufst du den Kunden an. Vorher bitte keine Zusage und kein Ergebnis nennen.`, ...zeilen]
+        .map((x) => String(x ?? "").trim()).filter(Boolean).join("\n\n"),
+      knoepfe: [],
+    } as any);
+    console.log(`[FIAON-KAPITAL-C] ${ref}: Anfrage — Mail zur Info an ${vorname} ${v.ok ? "gesendet" : `nicht gesendet (${v.grund})`}`);
+  } catch (e) { console.error(`[FIAON-KAPITAL-C] ${ref}: Anfrage — Mail an die Gesprächsperson:`, e); }
+}
+/** E-584: Nach „Freigeben“/„Ablehnen“ bekommt die Gesprächsperson den Auftrag „Ergebnis melden“ (wie E-570). Wirft nie. */
+function anfrageErgebnisMelden(z: AngebotZeile, d: KapitalCDaten, freigegeben: boolean): void {
+  void import("./fiaon-global-pruef-vorgespraech").then((m) => m.ergebnisMeldenAuftrag({
+    angebotRef: d.ref, name: kapitalCName(d.kunde) || d.ref, personId: z.person_id != null ? Number(z.person_id) : null,
+    angenommen: freigegeben, mailRaus: false, stufe: "anfrage",
+  })).catch((e) => console.error(`[FIAON-KAPITAL-C] ${d.ref}: Anfrage — Ergebnis melden:`, e));
 }
 /** Die Aufgabe an Justin (fällig GENAU am zugesagten Werktag) — mit `zusatz` hängt ein Satz an dieselbe Aufgabe (Schlüssel je Angebot). */
 async function anfrageAufgabe(z: AngebotZeile, a: KapitalCAnfrage, zusatz?: string): Promise<boolean> {
@@ -256,8 +310,13 @@ export async function kapitalCAnfrageNacharbeit(id: number, ausgeloestVon = SYST
       const name = kapitalCName(d.kunde) || d.ref;
       const auf = kapitalCAnfrageAufgabe({ ref: d.ref, d, anfrage: a, link: absoluteUrl(I.link(d.ref)) });
       const lese = await import("./fiaon-global-angebot-aufrufe").then((A) => A.annahmeLeseweg(d.ref)).catch(() => [] as string[]);
-      const v = await justinMail(I.mailBetreff({ name, ref: d.ref }), [I.mailSatz({ name, ref: d.ref, spaetestens: kapitalCWochentagLang(a.faelligAm) }), ...auf.text.split("\n").slice(1), ...lese], d.ref);
+      // E-584: wie E-570 — die Einschätzung aus dem Vorgespräch steht in der Mail, die Gesprächsperson liest mit.
+      const vorgespraech = await anfrageVorgespraech(z, d, a);
+      const betreff = I.mailBetreff({ name, ref: d.ref });
+      const satz = I.mailSatz({ name, ref: d.ref, spaetestens: kapitalCWochentagLang(a.faelligAm) });
+      const v = await justinMail(betreff, [satz, ...vorgespraech, ...auf.text.split("\n").slice(1), ...lese], d.ref);
       mail = v.ok;
+      if (v.ok) void anfrageMitleser(betreff, [satz, ...vorgespraech], d.ref);
       if (!v.ok) await anfrageMarkeZurueck(id, "pruefMailAm", marke, { pruefMailVersuche: Number(a.pruefMailVersuche ?? 0) + 1 });
       console.log(`[FIAON-KAPITAL-C] ${d.ref}: Anfrage — Mail an js@ ${v.ok ? "gesendet" : `nicht gesendet (${v.grund})`}`);
     }
@@ -365,6 +424,7 @@ export async function kapitalCAnfrageFreigeben(id: number, wer: string): Promise
   await entwurfStandSetzen(id, "freigegeben", ent.ok ? "angelegt" : `nicht angelegt: ${String(ent.grund ?? "unbekannt").slice(0, 200)}`);
   await verlaufAngebot(id, wer, ent.ok ? `Entwurf „${E.betreff}“ in js@ angelegt — Justin sendet selbst.` : `Entwurf in js@ NICHT angelegt (${ent.grund}) — Text zum Kopieren im Chefbüro und in der Aufgabe.`).catch(() => {});
   if (a) await mitteilenAufgabe(z, a, true, ent, E);
+  anfrageErgebnisMelden(z, d, true);
   return { ok: true, meldung: C.freigegeben({ bis: kapitalTag(gueltigNeu), entwurf: ent.ok ? C.entwurfDa : C.entwurfNicht(ent.grund ?? "unbekannt") }), entwurf: { ok: ent.ok, grund: ent.grund, text: ent.ok ? null : E.text }, gueltigBis: gueltigNeu };
 }
 
@@ -409,6 +469,7 @@ export async function kapitalCAnfrageAblehnen(id: number, ein: { grund?: unknown
   await entwurfStandSetzen(id, "abgelehnt", ent.ok ? "angelegt" : `nicht angelegt: ${String(ent.grund ?? "unbekannt").slice(0, 200)}`);
   await verlaufAngebot(id, wer, ent.ok ? "Höflicher Entwurf (ohne Grund) in js@ angelegt — Justin sendet selbst." : `Entwurf in js@ NICHT angelegt (${ent.grund}) — Text zum Kopieren im Chefbüro und in der Aufgabe.`).catch(() => {});
   if (a) await mitteilenAufgabe(z, a, false, ent, E);
+  anfrageErgebnisMelden(z, d, false);
   return { ok: true, meldung: C.abgelehnt(ent.ok ? C.entwurfDa : C.entwurfNicht(ent.grund ?? "unbekannt")), entwurf: { ok: ent.ok, grund: ent.grund, text: ent.ok ? null : E.text } };
 }
 

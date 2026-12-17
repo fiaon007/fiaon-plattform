@@ -97,16 +97,18 @@ export async function gespraechsperson(lauf: Lauf = sqlPool): Promise<{ id: numb
  * Nach Justins Entscheidung: Auftrag „Ergebnis melden“ an die Gesprächsperson (idempotent über den Schlüssel). Ist die Gesprächsperson
  * Justin selbst, gibt es keinen Auftrag (er hat es eben entschieden). Wirft nie.
  */
-export async function ergebnisMeldenAuftrag(e: { angebotRef: string; name: string; personId: number | null; angenommen: boolean; mailRaus: boolean; link?: string | null }): Promise<number | null> {
+export async function ergebnisMeldenAuftrag(e: { angebotRef: string; name: string; personId: number | null; angenommen: boolean; mailRaus: boolean; link?: string | null; stufe?: "auftrag" | "anfrage" }): Promise<number | null> {
   try {
     const gp = await gespraechsperson();
     if (!gp || gp.istGruender) return null;
-    const t = ergebnisAuftrag({ angenommen: e.angenommen, name: e.name, ref: e.angebotRef, mailRaus: e.mailRaus });
+    // E-584: „anfrage“ = Prüfung VOR dem Auftrag (Knopf „Prüfung starten“) — dann „freigegeben“ statt „angenommen“.
+    const t = ergebnisAuftrag({ angenommen: e.angenommen, name: e.name, ref: e.angebotRef, mailRaus: e.mailRaus, ...(e.stufe ? { stufe: e.stufe } : {}) });
+    const ergebnisWort = e.stufe === "anfrage" ? (e.angenommen ? "freigegeben (Prüfung vor dem Auftrag, E-584)" : "nicht freigegeben (Prüfung vor dem Auftrag, E-584)") : (e.angenommen ? "angenommen" : "nicht angenommen");
     const { auftragFuerKunden } = await import("../routes/fiaon-betreiber-todo");
     const r = await auftragFuerKunden({
       personId: e.personId, ref: null, agentId: gp.id, vorrang: true, dringend: true,
       titel: t.titel, text: t.text, schluessel: ergebnisSchluessel(e.angebotRef), quelle: "global", bereich: "konten",
-      autorName: "FIAON Global", ...(e.link ? { link: e.link } : {}), anlageText: `Ergebnis der Prüfung: ${e.angenommen ? "angenommen" : "nicht angenommen"} (E-570).`,
+      autorName: "FIAON Global", ...(e.link ? { link: e.link } : {}), anlageText: `Ergebnis der Prüfung: ${ergebnisWort} (E-570).`,
     } as any);
     return r?.id ? Number(r.id) : null;
   } catch (x) {

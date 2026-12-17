@@ -197,14 +197,15 @@ async function main(): Promise<void> {
 
   // ── 7. Ton-Dateien und Auslieferung ───────────────────────────────────────
   titel("7. Ansagen: Telefonfassung 8 kHz mu-law, mono — und echtes 404 statt HTML");
-  for (const n of ["begruessung_de", "begruessung_en", "mailbox_de", "mailbox_en", "sprachwahl", "weiter_en"]) {
+  for (const n of ["begruessung_de", "begruessung_en", "mailbox_de", "mailbox_en", "sprachwahl", "weiter_en",
+    ...["de", "en"].flatMap((sp) => [1, 2, 3, 4, 5, 6].map((k) => `warten_${sp}_${k}`))]) {
     const b = readFileSync(`client/public/ton/${n}.wav`);
     const riff = b.toString("ascii", 0, 4) === "RIFF" && b.toString("ascii", 8, 12) === "WAVE";
     const format = b.readUInt16LE(20); // 7 = mu-law
     const kanaele = b.readUInt16LE(22);
     const rate = b.readUInt32LE(24);
     const sek = (b.length - 44) / rate;
-    ok(`${n}.wav: RIFF/WAVE, mu-law, mono, 8000 Hz, 3–30 s`, riff && format === 7 && kanaele === 1 && rate === 8000 && sek > 3 && sek < 30,
+    ok(`${n}.wav: RIFF/WAVE, mu-law, mono, 8000 Hz, 3–50 s`, riff && format === 7 && kanaele === 1 && rate === 8000 && sek > 3 && sek < 50,
       `riff=${riff} format=${format} kanaele=${kanaele} rate=${rate} sek=${sek.toFixed(1)}`);
   }
   ok("Fehlende .wav/.mp3 bekommen 404 (server/vite.ts)", /webmanifest\|mp3\|wav\)\$/.test(readFileSync("server/vite.ts", "utf8")));

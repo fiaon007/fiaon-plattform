@@ -63,6 +63,29 @@ async function istTestkonto(agentId: number): Promise<boolean> {
 // SOFTPHONE
 // ═══════════════════════════════════════════════════════════════════════════
 
+/**
+ * Die letzten Anrufe eines Mitarbeiters (14 Tage, höchstens 20) — für die Anrufliste im Telefon.
+ * Verpasste Hotline-Anrufe stehen hier, weil die Hotline sie dem Zuständigen zuordnet (agent_id).
+ */
+async function anrufListe(agentId: number): Promise<any[]> {
+  const zeilen = (await sqlPool`
+    SELECT c.id, c.richtung, c.nummer, c.beginn, c.dauer_sek, c.status, c.person_id,
+           (c.recording_url IS NOT NULL AND c.richtung = 'eingehend' AND c.status = 'verpasst') AS nachricht,
+           NULLIF(TRIM(COALESCE(NULLIF(TRIM(CONCAT_WS(' ', p.first_name, p.last_name)), ''), p.company_name, p.contact_name, '')), '') AS name
+      FROM fiaon_calls c LEFT JOIN fiaon_persons p ON p.id = c.person_id
+     WHERE c.agent_id = ${agentId} AND c.beginn > NOW() - INTERVAL '14 days'
+       AND c.status <> 'gewaehlt'
+     ORDER BY c.beginn DESC
+     LIMIT 20
+  `.catch(() => [])) as any[];
+  return zeilen.map((z) => ({
+    id: Number(z.id), richtung: String(z.richtung ?? "ausgehend"), nummer: String(z.nummer ?? ""),
+    name: z.name ?? null, personId: z.person_id != null ? Number(z.person_id) : null,
+    beginn: z.beginn, dauer: z.dauer_sek != null ? Number(z.dauer_sek) : null,
+    status: String(z.status ?? ""), nachricht: !!z.nachricht,
+  }));
+}
+
 /** GET /telefon/stand — was die Oberfläche wissen muss, bevor sie etwas zeigt. */
 router.get("/telefon/stand", requireAgent, async (req: AgentRequest, res: Response) => {
   try {
@@ -75,6 +98,8 @@ router.get("/telefon/stand", requireAgent, async (req: AgentRequest, res: Respon
       fehlend: [],
       maxMinuten: MAX_MINUTEN,
       offene: await offeneAnrufe(req.agent!.id),
+      // E-585 Nachtrag 3: die Anrufliste im Telefon (eingehend, ausgehend, verpasst) — mit Rückruf-Knopf.
+      zuletzt: await anrufListe(req.agent!.id),
       testkonto: await istTestkonto(req.agent!.id),
       // Fuer die gespeicherte Mikrofon-Wahl im Browser: Sie gilt je Mitarbeiter,
       // nicht je Browser-Profil (zwei Menschen an einem Rechner haben zwei
@@ -465,14 +490,19 @@ router.post("/telefon/eingehend", async (req: Request, res: Response) => {
     // kein Protokoll, kein Klingeln beim Team, keine Aufgabe.
     const pruefnummer = String(process.env.TELEFON_PRUEFNUMMER || "").trim();
     const { HOTLINE_PRUEFANRUFER } = await import("../lib/fiaon-hotline");
-    if (von === HOTLINE_PRUEFANRUFER || (pruefnummer && von === pruefnummer)) {
+    // E-585 Nachtrag 3: Mit TELEFON_PRUEFZIEL läuft der Prüfanruf den GANZEN Weg (Warteschleife,
+    // Ruf an das Prüfziel statt ans Team, Annahme, Gespräch, Aufnahme) — auf dem Prüfkonto.
+    const pruefDurchlauf = !!(pruefnummer && von === pruefnummer && pruefZiel());
+    if (von === HOTLINE_PRUEFANRUFER || (pruefnummer && von === pruefnummer && !pruefDurchlauf)) {
       const { twiml, tonUrl, esc, spracheFuer } = await import("../lib/fiaon-hotline");
       const sp = spracheFuer(angerufen);
       return res.send(twiml(`<Play>${esc(tonUrl("begruessung", sp))}</Play>\n  <Play>${esc(tonUrl("mailbox", sp))}</Play>\n  <Hangup/>`));
     }
 
     // E-585: Privat wie bisher, dazu FIAON Global (Mandat oder Firmen-Lead mit Betreuer).
-    const z = await hotlineZustaendig(von);
+    const z = pruefDurchlauf
+      ? { person: null, agentId: await pruefKonto(), agentName: "Prüfkonto", grundKennung: "pruefung" } as any
+      : await hotlineZustaendig(von);
 
     // ── DER ANRUF STEHT IM PROTOKOLL, BEVOR ES KLINGELT ───────────────────
     // Auch wenn niemand rangeht: Ein verpasster Anruf ist die wichtigste
@@ -493,6 +523,7 @@ router.post("/telefon/eingehend", async (req: Request, res: Response) => {
       anrufId: callId, anrufer: von, hotlineNummer: angerufen || String(process.env.TWILIO_CALLER_ID || ""),
       sprache: spracheFuer(angerufen),
       aufnahmeCallback: absoluteUrl("/api/fiaon/telefon/aufnahme") + (callId ? `?anruf=${callId}` : ""),
+      ziele: pruefDurchlauf ? await pruefZiele() : undefined,
     });
 
     console.log(`[TELEFON] Eingehend von ${von}: ${z.person?.name ?? "unbekannt"}`
@@ -500,7 +531,10 @@ router.post("/telefon/eingehend", async (req: Request, res: Response) => {
       + (start.mitAuswahl ? " · Sprachwahl" : ` · klingelt bei ${start.ziele.map((x) => `${x.art}:${x.agentId}`).join(",") || "niemandem → Mailbox"}`)
       + `${callId ? ` · Anruf #${callId}` : ""}`);
 
-    return res.send(start.xml);
+    res.send(start.xml);
+    // Erst steht der Anrufer in der Schlange, dann klingeln die Telefone (Warteschleife).
+    if (start.beineStarten) setImmediate(() => void start.beineStarten!().catch((e) => console.error("[HOTLINE] Rufe starten:", e)));
+    return;
   } catch (err) {
     console.error("[TELEFON] eingehend:", err);
     // ── E-585: BEI EINEM FEHLER ÜBERNIMMT DER NOTFALL-WEG ────────────────
@@ -637,19 +671,25 @@ router.post("/telefon/hotline/sprache", async (req: Request, res: Response) => {
   const b = (req.body ?? {}) as any;
   const anrufId = Number(String(req.query?.anruf || "").replace(/\D/g, "")) || null;
   try {
-    const { twimlKlingeln, tonUrl, esc } = await import("../lib/fiaon-hotline");
+    const { hotlineVerbinden, esc } = await import("../lib/fiaon-hotline");
     const sprache = String(b.Digits || "") === "2" ? "en" : "de";
-    const k = await twimlKlingeln({
-      anrufId, sprache, runde: 1,
-      anrufer: String(b.From || b.Caller || ""), hotlineNummer: String(b.To || b.Called || process.env.TWILIO_CALLER_ID || ""),
+    const anrufer = String(b.From || b.Caller || "");
+    const k = await hotlineVerbinden({
+      anrufId, sprache, anrufer,
+      hotlineNummer: String(b.To || b.Called || process.env.TWILIO_CALLER_ID || ""),
       aufnahmeCallback: absoluteUrl("/api/fiaon/telefon/aufnahme") + (anrufId ? `?anruf=${anrufId}` : ""),
-      vorspann: sprache === "en" ? `<Play>${esc(absoluteUrl("/ton/weiter_en.wav"))}</Play>` : undefined,
+      // In der Warteschleife sagt der erste Teil (warten_en_1) den Aufnahme-Hinweis auf Englisch selbst;
+      // auf jedem anderen Weg (Mailbox, alter <Dial>) kommt er vorher als eigene Ansage.
+      vorspannOhneSchleife: sprache === "en" ? `<Play>${esc(absoluteUrl("/ton/weiter_en.wav"))}</Play>` : undefined,
+      ziele: pruefZiel() && anrufer === String(process.env.TELEFON_PRUEFNUMMER || "").trim() ? await pruefZiele() : undefined,
     });
-    console.log(`[TELEFON] Hotline Sprache ${sprache} · klingelt bei ${k.ziele.map((x) => `${x.art}:${x.agentId}`).join(",") || "niemandem → Mailbox"}${anrufId ? ` · Anruf #${anrufId}` : ""}`);
+    console.log(`[TELEFON] Hotline Sprache ${sprache} · ${k.weg} · ${k.ziele.map((x) => `${x.art}:${x.agentId}`).join(",") || "niemand → Mailbox"}${anrufId ? ` · Anruf #${anrufId}` : ""}`);
     if (!k.ziele.length && anrufId) {
       await sqlPool`UPDATE fiaon_calls SET status = 'verpasst', ergebnis = COALESCE(ergebnis, 'nicht_angenommen'), updated_at = NOW() WHERE id = ${anrufId} AND status = 'laeuft'`.catch(() => {});
     }
-    return res.send(k.xml);
+    res.send(k.xml);
+    if (k.beineStarten) setImmediate(() => void k.beineStarten!().catch((e) => console.error("[HOTLINE] Rufe starten:", e)));
+    return;
   } catch (err) {
     console.error("[TELEFON] hotline/sprache:", err);
     const { twiml, twimlMailbox } = await import("../lib/fiaon-hotline");
@@ -676,6 +716,204 @@ router.post("/telefon/hotline/annehmen", async (req: Request, res: Response) => 
   res.send(`<?xml version="1.0" encoding="UTF-8"?><Response/>`);
 });
 
+// ═══════════════════════════════════════════════════════════════════════════
+// E-585 NACHTRAG 3 — DIE WARTESCHLEIFE (Twilio ruft diese Adressen; Signatur Pflicht)
+// ═══════════════════════════════════════════════════════════════════════════
+const anrufKennung = (req: Request) => Number(String(req.query?.anruf || "").replace(/\D/g, "")) || 0;
+const xmlLeer = `<?xml version="1.0" encoding="UTF-8"?><Response/>`;
+const xmlAuflegen = `<?xml version="1.0" encoding="UTF-8"?><Response><Hangup/></Response>`;
+
+/** Das Prüfziel (eine FIAON-eigene Nummer, die selbst abnimmt und die 1 drückt) — nur mit ENV TELEFON_PRUEFZIEL. */
+function pruefZiel(): string | null {
+  const z = String(process.env.TELEFON_PRUEFZIEL || "").trim();
+  return /^\+[1-9]\d{6,15}$/.test(z) ? z : null;
+}
+/** Prüfanrufe gehören dem Prüfkonto (kein Kunde, kein Mitarbeiter bekommt sie). */
+async function pruefKonto(): Promise<number | null> {
+  const [a] = (await sqlPool`SELECT id FROM fiaon_agents WHERE active AND COALESCE(pruefkonto, FALSE) ORDER BY id LIMIT 1`.catch(() => [])) as any[];
+  return a ? Number(a.id) : null;
+}
+async function pruefZiele(): Promise<{ art: "handy"; agentId: number; nummer: string }[]> {
+  const z = pruefZiel();
+  return z ? [{ art: "handy", agentId: (await pruefKonto()) ?? 0, nummer: z }] : [];
+}
+
+/** POST /telefon/hotline/warten — Twilio fragt, was der wartende Anrufer hört (Musik-Teil oder <Leave/>). */
+router.post("/telefon/hotline/warten", async (req: Request, res: Response) => {
+  if (!(await nurTwilio(req, res))) return;
+  res.type("text/xml");
+  const { twimlWarten, twiml } = await import("../lib/fiaon-hotline");
+  try {
+    const [c] = (await sqlPool`SELECT hotline_beine FROM fiaon_calls WHERE id = ${anrufKennung(req)}`) as any[];
+    res.send(twimlWarten({
+      wartezeit: Number((req.body as any)?.QueueTime ?? 0), sprache: req.query?.sprache === "en" ? "en" : "de",
+      hb: c?.hotline_beine ?? null,
+    }));
+  } catch (err) {
+    console.error("[HOTLINE] warten:", err);
+    res.send(twiml("<Leave/>"));
+  }
+});
+
+/** POST /telefon/hotline/nach-warten — der Anrufer verlässt die Schlange: verbunden, aufgelegt oder Mailbox. */
+router.post("/telefon/hotline/nach-warten", async (req: Request, res: Response) => {
+  if (!(await nurTwilio(req, res))) return;
+  res.type("text/xml");
+  const b = (req.body ?? {}) as any;
+  const anrufId = anrufKennung(req);
+  const sprache = req.query?.sprache === "en" ? "en" : "de";
+  const ergebnis = String(b.QueueResult || "");
+  const { twiml, twimlMailbox, hotlineBeineBeenden } = await import("../lib/fiaon-hotline");
+  // Die Schlange gehört nur diesem Anruf — danach weg damit (Twilio hebt Schlangen sonst auf).
+  const schlange = String(b.QueueSid || "");
+  setImmediate(() => void (async () => {
+    if (anrufId) await hotlineBeineBeenden(anrufId, null).catch(() => {});
+    if (schlange) {
+      const { twilioClient } = await import("../lib/fiaon-aras-twilio-client");
+      await (await twilioClient()).queues(schlange).remove().catch(() => {});
+    }
+  })().catch(() => {}));
+  try {
+    if (ergebnis === "bridged" || ergebnis === "bridging-in-process") {
+      if (anrufId) await sqlPool`UPDATE fiaon_calls SET status = 'beendet', ende = COALESCE(ende, NOW()), updated_at = NOW() WHERE id = ${anrufId} AND status = 'laeuft'`.catch(() => {});
+      return res.send(twiml("<Hangup/>"));
+    }
+    if (ergebnis === "hangup") {
+      // Aufgelegt, bevor jemand dran war: verpasst → Rückruf-Auftrag (wie beim Auflegen ohne Warteschleife).
+      if (anrufId) {
+        const [c] = (await sqlPool`
+          UPDATE fiaon_calls SET status = 'verpasst', ergebnis = COALESCE(ergebnis, 'nicht_angenommen'),
+                 ende = COALESCE(ende, NOW()), updated_at = NOW()
+           WHERE id = ${anrufId} AND status IN ('laeuft', 'beendet') AND recording_url IS NULL
+           RETURNING id
+        `.catch(() => [])) as any[];
+        if (c) setTimeout(() => void hotlineRueckrufAuftrag(anrufId).catch((e) => console.error("[HOTLINE] Rückruf-Auftrag:", e)), 180_000);
+      }
+      console.warn(`[HOTLINE] Anruf #${anrufId}: aufgelegt in der Warteschleife (${b.QueueTime ?? "?"} s)`);
+      return res.send(xmlLeer);
+    }
+    // leave (niemand frei / Höchstzeit), error, queue-full …: Mailbox in der gewählten Sprache.
+    if (anrufId) await sqlPool`UPDATE fiaon_calls SET status = 'verpasst', ergebnis = COALESCE(ergebnis, 'nicht_angenommen'), updated_at = NOW() WHERE id = ${anrufId} AND status = 'laeuft'`.catch(() => {});
+    console.warn(`[HOTLINE] Anruf #${anrufId}: niemand frei (${ergebnis || "?"}) → Mailbox`);
+    return res.send(twiml(twimlMailbox({ anrufId: anrufId || null, sprache })));
+  } catch (err) {
+    console.error("[HOTLINE] nach-warten:", err);
+    return res.send(twiml(twimlMailbox({ anrufId: anrufId || null, sprache })));
+  }
+});
+
+/** POST /telefon/hotline/bein — ein Telefon im Team hat abgenommen (Browser: angenommen; Handy: Rückfrage). */
+router.post("/telefon/hotline/bein", async (req: Request, res: Response) => {
+  if (!(await nurTwilio(req, res))) return;
+  res.type("text/xml");
+  const anrufId = anrufKennung(req);
+  const agentId = Number(String(req.query?.agent || "").replace(/\D/g, "")) || 0;
+  const sprache = req.query?.sprache === "en" ? "en" : "de";
+  try {
+    const { twimlFrage, twimlZurSchlange, hotlineAnnehmen } = await import("../lib/fiaon-hotline");
+    const [c] = (await sqlPool`SELECT status, hotline_beine FROM fiaon_calls WHERE id = ${anrufId}`) as any[];
+    if (!c || c.status !== "laeuft" || c.hotline_beine?.angenommen != null) {
+      return res.send(`<?xml version="1.0" encoding="UTF-8"?><Response><Say language="de-DE" voice="Polly.Vicki-Neural">Der Anruf wurde bereits angenommen.</Say><Hangup/></Response>`);
+    }
+    if (req.query?.art === "handy") {
+      const a = await anruferName(anrufId);
+      return res.send(twimlFrage({ wer: a?.name || a?.nummer || "einer unbekannten Nummer", anrufId, agentId, sprache, aktion: "/api/fiaon/telefon/hotline/bein-los" }));
+    }
+    // Im Browser war der Klick auf „Annehmen" die Zusage.
+    if (await hotlineAnnehmen({ anrufId, agentId, beinSid: String((req.body as any)?.CallSid || "") })) {
+      console.log(`[HOTLINE] Anruf #${anrufId}: angenommen im Browser von #${agentId}`);
+      return res.send(twimlZurSchlange({ anrufId }));
+    }
+    return res.send(xmlAuflegen);
+  } catch (err) {
+    console.error("[HOTLINE] bein:", err);
+    return res.send(xmlAuflegen);
+  }
+});
+
+/** POST /telefon/hotline/bein-los — am Handy eine Taste gedrückt. Nur die 1 holt den Anrufer ab. */
+router.post("/telefon/hotline/bein-los", async (req: Request, res: Response) => {
+  if (!(await nurTwilio(req, res))) return;
+  res.type("text/xml");
+  const anrufId = anrufKennung(req);
+  const agentId = Number(String(req.query?.agent || "").replace(/\D/g, "")) || 0;
+  if (String((req.body as any)?.Digits ?? "") !== "1") return res.send(xmlAuflegen);
+  try {
+    const { twimlZurSchlange, hotlineAnnehmen } = await import("../lib/fiaon-hotline");
+    if (await hotlineAnnehmen({ anrufId, agentId, beinSid: String((req.body as any)?.CallSid || "") })) {
+      console.log(`[HOTLINE] Anruf #${anrufId}: angenommen am Handy von #${agentId}`);
+      return res.send(twimlZurSchlange({ anrufId }));
+    }
+    return res.send(`<?xml version="1.0" encoding="UTF-8"?><Response><Say language="de-DE" voice="Polly.Vicki-Neural">Ein Kollege hat den Anruf bereits angenommen.</Say><Hangup/></Response>`);
+  } catch (err) {
+    console.error("[HOTLINE] bein-los:", err);
+    return res.send(xmlAuflegen);
+  }
+});
+
+/**
+ * POST /telefon/hotline/bein-dial — das Abholen ist vorbei. War gar kein Gespräch (die Schlange war in
+ * den ersten Sekunden noch leer), bis zu drei Versuche; sonst auflegen.
+ */
+router.post("/telefon/hotline/bein-dial", async (req: Request, res: Response) => {
+  if (!(await nurTwilio(req, res))) return;
+  res.type("text/xml");
+  const anrufId = anrufKennung(req);
+  const versuch = Number(req.query?.versuch) || 1;
+  const dauer = Number((req.body as any)?.DialCallDuration ?? 0) || 0;
+  try {
+    if (dauer > 0 || versuch >= 3 || !anrufId) return res.send(xmlAuflegen);
+    const [c] = (await sqlPool`
+      SELECT 1 FROM fiaon_calls
+       WHERE id = ${anrufId} AND status = 'laeuft'
+         AND (hotline_beine->>'angenommen_um')::timestamptz > NOW() - INTERVAL '15 seconds'
+    `.catch(() => [])) as any[];
+    if (!c) return res.send(xmlAuflegen);
+    const { twiml, dialZurSchlange } = await import("../lib/fiaon-hotline");
+    return res.send(twiml(`<Pause length="1"/>\n  ${dialZurSchlange({ anrufId, versuch: versuch + 1 })}`));
+  } catch (err) {
+    console.error("[HOTLINE] bein-dial:", err);
+    return res.send(xmlAuflegen);
+  }
+});
+
+/** POST /telefon/hotline/bein-ende — ein Ruf ans Team ist vorbei (egal wie). Die Warteschleife zählt mit. */
+router.post("/telefon/hotline/bein-ende", async (req: Request, res: Response) => {
+  if (!(await nurTwilio(req, res))) return;
+  res.type("text/xml").send(xmlLeer);
+  const anrufId = anrufKennung(req);
+  const sid = String((req.body as any)?.CallSid || "");
+  if (!anrufId || !sid) return;
+  await sqlPool`
+    UPDATE fiaon_calls
+       SET hotline_beine = jsonb_set(COALESCE(hotline_beine, '{}'::jsonb), '{ende}',
+             COALESCE(hotline_beine->'ende', '[]'::jsonb) || to_jsonb(${sid}::text)),
+           updated_at = NOW()
+     WHERE id = ${anrufId} AND hotline_beine IS NOT NULL
+  `.catch((e) => console.error("[HOTLINE] bein-ende:", e));
+});
+
+/**
+ * POST /telefon/pruef-ziel — das Prüfziel (eine FIAON-eigene US-Nummer, ENV TELEFON_PRUEFZIEL) nimmt ab,
+ * drückt die 1 und sagt einen Satz. Nur für Rufe von unserer Hotline-Nummer; alle anderen werden abgewiesen.
+ */
+router.post("/telefon/pruef-ziel", async (req: Request, res: Response) => {
+  if (!(await nurTwilio(req, res))) return;
+  res.type("text/xml");
+  const von = String((req.body as any)?.From || "");
+  const hotline = String(process.env.TWILIO_CALLER_ID || "").trim();
+  if (!hotline || von !== hotline) return res.send(`<?xml version="1.0" encoding="UTF-8"?><Response><Reject/></Response>`);
+  res.send(`<?xml version="1.0" encoding="UTF-8"?>
+<Response>
+  <Pause length="2"/>
+  <Play digits="1"/>
+  <Pause length="3"/>
+  <Say language="de-DE" voice="Polly.Vicki-Neural">Hier ist der Prüfplatz der FIAON-Hotline. Die Verbindung steht. Ich lege gleich auf.</Say>
+  <Pause length="4"/>
+  <Hangup/>
+</Response>`);
+});
+
 /** POST /telefon/hotline/mailbox-ende — nach der Nachricht auflegen. */
 router.post("/telefon/hotline/mailbox-ende", (_req: Request, res: Response) => {
   res.type("text/xml").send(`<?xml version="1.0" encoding="UTF-8"?><Response><Hangup/></Response>`);
@@ -691,6 +929,9 @@ async function hotlineRueckrufAuftrag(anrufId: number): Promise<void> {
       FROM fiaon_calls WHERE id = ${anrufId} AND richtung = 'eingehend'
   `) as any[];
   if (!c || !c.agent_id) return;
+  // Prüfanrufe (unsere eigene Prüfnummer) erzeugen keine Aufgabe.
+  const pruef = String(process.env.TELEFON_PRUEFNUMMER || "").trim();
+  if (pruef && String(c.nummer || "") === pruef) return;
   const a = await anruferName(anrufId);
   const wer = a?.name ? `${a.name} (${c.nummer})` : String(c.nummer || "unbekannte Nummer");
   const mitNachricht = !!c.recording_url;
@@ -759,8 +1000,10 @@ router.post("/telefon/hotline/ende", async (req: Request, res: Response) => {
   setImmediate(() => void (async () => {
     const [c] = (await sqlPool`
       UPDATE fiaon_calls
-         SET status = CASE WHEN status = 'laeuft' THEN 'verpasst' ELSE status END,
-             ergebnis = CASE WHEN status IN ('laeuft', 'verpasst') THEN COALESCE(ergebnis, 'nicht_angenommen') ELSE ergebnis END,
+         SET status = CASE WHEN status = 'laeuft' AND (hotline_beine->>'angenommen') IS NOT NULL THEN 'beendet'
+                           WHEN status = 'laeuft' THEN 'verpasst' ELSE status END,
+             ergebnis = CASE WHEN status IN ('laeuft', 'verpasst') AND (hotline_beine->>'angenommen') IS NULL
+                             THEN COALESCE(ergebnis, 'nicht_angenommen') ELSE ergebnis END,
              ende = COALESCE(ende, NOW()), updated_at = NOW()
        WHERE twilio_sid = ${sid} AND richtung = 'eingehend'
        RETURNING id, status
@@ -903,7 +1146,7 @@ router.post("/telefon/:id/qualitaet", requireAgent, async (req: AgentRequest, re
     };
     const aufbau = Number.isFinite(Number(b.aufbauMs)) ? Math.max(0, Math.min(120_000, Math.round(Number(b.aufbauMs)))) : null;
     await sqlPool`
-      UPDATE fiaon_calls SET qualitaet = ${JSON.stringify(q)}::jsonb, aufbau_ms = COALESCE(aufbau_ms, ${aufbau}), updated_at = NOW()
+      UPDATE fiaon_calls SET qualitaet = ${sqlPool.json(q as any)}, aufbau_ms = COALESCE(aufbau_ms, ${aufbau}), updated_at = NOW()
        WHERE id = ${Number(req.params.id)} AND (agent_id = ${req.agent!.id} OR richtung = 'eingehend')
     `;
     res.json({ ok: true });
@@ -3261,7 +3504,7 @@ tageslauf("hotline-waechter", async () => {
     body: new URLSearchParams({ From: HOTLINE_PRUEFANRUFER, To: hotline, CallSid: "" }).toString(),
   }).then((r) => r.text()).catch(() => "");
   if (!/\/ton\/begruessung_de\.wav/.test(antwort)) gruende.push("/telefon/eingehend antwortet ohne Ansage");
-  for (const datei of ["begruessung_de", "mailbox_de"]) {
+  for (const datei of ["begruessung_de", "mailbox_de", "sprachwahl", "warten_de_1", "warten_de_3", "warten_en_1"]) {
     const r = await fetch(absoluteUrl(`/ton/${datei}.wav`), { method: "HEAD" }).catch(() => null);
     if (!r?.ok || !/audio/.test(String(r.headers.get("content-type") || ""))) gruende.push(`Ansage ${datei}.wav nicht als Ton erreichbar (${r?.status ?? "keine Antwort"})`);
   }

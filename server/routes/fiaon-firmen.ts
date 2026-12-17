@@ -642,7 +642,16 @@ export async function firmaAnrufSpeichern(id: number, body: Record<string, any>,
   const whatsapp = whatsappJaGewaehlt(body?.felder)
     ? await telefonJaMerken({ firma, anfrageId: lead.lead ? lead.anfrageId : null, ergebnis, agent: { id: agent.id, name: agent.name } })
     : null;
-  return { ok: true, status, lead: lead.lead, stand, whatsapp };
+  // E-580 Punkt 3 (17.12.2026, Meeting 16.12.): „Nicht erreicht“/„Mailbox“ → einmal die freigegebene WhatsApp „nicht erreicht“ mit seinem
+  // Link für eine neue Zeit — nur mit Schalter (Standard aus), Ja zu WhatsApp, 8–20 Uhr, höchstens 1× in 24 h, nie bei Kontakt-Sperre
+  // (Regel: shared/fiaon-wa-anruf-nicht-erreicht.ts). Wirft nie; die Seite wartet höchstens 8 Sekunden.
+  const { WA_ANRUF_NE_ERGEBNISSE } = await import("@shared/fiaon-wa-anruf-nicht-erreicht");
+  const waNichtErreicht = (WA_ANRUF_NE_ERGEBNISSE as readonly string[]).includes(ergebnis)
+    ? await import("../lib/fiaon-mara-business")
+      .then((m) => m.waNachAnrufNichtErreichtKurz({ firmaId: id, telefon: firma.telefon ?? null, personId: firma.person_id ?? null, anlass: "firmen", wer: agent.name }))
+      .catch(() => null)
+    : null;
+  return { ok: true, status, lead: lead.lead, stand, whatsapp, waNichtErreicht };
 }
 
 router.post("/agent/firmen/:id/anruf", requireAgent, async (req: AgentRequest, res: Response) => {

@@ -16,6 +16,8 @@ import "@/styles/office-rundgang.css";
 import "@/styles/chef-lead-motor.css";
 // E-IT-E (08.10.2026): Akte-Links über den einen Helfer — ohne Kennung kein Link ins Leere.
 import { akteLink } from "@/lib/akte-link";
+// E-580 Punkt 3: Texte des Schalters „nicht erreicht“ nach einem Anruf.
+import { WA_ANRUF_NE_WORTE } from "@shared/fiaon-wa-anruf-nicht-erreicht";
 
 interface Pruefpunkt { key: string; titel: string; ok: boolean | null; text: string }
 interface Kaestchen { key?: string; text?: string; is_required?: boolean }
@@ -1093,6 +1095,7 @@ const NACHHOL_WORT: Record<string, string> = {
 
 // ═══════════════════════════════════════════════════════════════════════════
 // MARA BUSINESS AUF WHATSAPP (E-481, 05.11.2026 — Justin: „alles an … vollautomatisiert“)
+// E-580 Punkt 3 (17.12.2026): dritter Schalter „nicht erreicht“ nach einem Anruf → WhatsApp (Standard aus, Hinweis auf Metas Freigabe).
 //
 // Justins digitale Assistentin für Business-Leads: begrüßt einmal mit der Wahl Telefon/E-Mail/WhatsApp (nur mit Ja zu
 // WhatsApp), beantwortet Fragen, trägt das Gespräch bei Justin ein, übergibt alles Individuelle an Justin. E-Mail bleibt
@@ -1103,6 +1106,8 @@ const NACHHOL_WORT: Record<string, string> = {
 // ═══════════════════════════════════════════════════════════════════════════
 interface MaraBusinessStand {
   an: boolean; taktAn: boolean; nummer: string | null; ab: string | null;
+  /** E-580 Punkt 3: „nicht erreicht“ nach einem Anruf → WhatsApp (Standard aus). */
+  anrufNe?: { an: boolean; vorlage: string; status: string; gesendet7: number };
   vorlagen: { name: string; kategorie: string; status: string }[];
   zahlen: { kontakte: number; willkommen7: number; mail: number; whatsapp: number; telefon: number; antworten7: number };
 }
@@ -1114,8 +1119,8 @@ function MaraBusinessKarte({ melden }: { melden: (t: string) => void }) {
   const [frage, setFrage] = useState("");
   const [test, setTest] = useState<{ antwort: string; funde: string[]; weg: string | null; uebergabe: string | null } | null>(null);
   const s = d.daten;
-  const schalten = async (welcher: "an" | "takt", an: boolean) => {
-    if (!an && !window.confirm(welcher === "an"
+  const schalten = async (welcher: "an" | "takt" | "anruf_ne", an: boolean) => {
+    if (!an && welcher !== "anruf_ne" && !window.confirm(welcher === "an"
       ? "Mara Business ausschalten?\n\nDann antwortet Mara Business-Leads auf WhatsApp nicht mehr — jede Nachricht wird eine Aufgabe für Justin."
       : "Den WhatsApp-Takt ausschalten?\n\nDann gehen keine Begrüßungen, Termin-Nachrichten, Erinnerungen und Nachfragen mehr hinaus.")) return;
     setBusy(`schalter-${welcher}`);
@@ -1128,7 +1133,7 @@ function MaraBusinessKarte({ melden }: { melden: (t: string) => void }) {
     try { const j = await senden("/chef/lead-motor/mara-business/test", { frage }); setTest(j); }
     catch (err: any) { melden(err.message); } finally { setBusy(null); }
   };
-  const schalter = (welcher: "an" | "takt", an: boolean, text: string) => (
+  const schalter = (welcher: "an" | "takt" | "anruf_ne", an: boolean, text: string) => (
     <div className="lm-reihe">
       <button className={`lm-schalter${an ? " an" : ""}`} onClick={() => schalten(welcher, !an)} disabled={!!busy} aria-pressed={an} aria-label={text}>
         <span className="lm-schalter-knopf" aria-hidden="true" />{an ? "An" : "Aus"}
@@ -1155,6 +1160,18 @@ function MaraBusinessKarte({ melden }: { melden: (t: string) => void }) {
           </div>
           {schalter("an", s.an, "Mara antwortet Business-Leads auf WhatsApp (aus: jede Nachricht wird eine Aufgabe für Justin)")}
           {schalter("takt", s.taktAn, "Begrüßung mit Wahl · Termin · Erinnerung am Vortag · „nicht erreicht“ · eine Nachfrage")}
+          {/* E-580 Punkt 3 (17.12.2026, Meeting 16.12.): „nicht erreicht“ nach einem ANRUF → einmal WhatsApp. Standard aus. */}
+          {s.anrufNe && (
+            <>
+              {schalter("anruf_ne", s.anrufNe.an, WA_ANRUF_NE_WORTE.schalter)}
+              <p className="lm-still" data-fiaon="wa-anruf-ne">
+                {WA_ANRUF_NE_WORTE.erklaerung}{" "}
+                <b>{WA_ANRUF_NE_WORTE.hinweisMeta}</b> — Stand bei Meta: {MB_STATUS[s.anrufNe.status] ?? s.anrufNe.status}
+                {s.anrufNe.status !== "APPROVED" ? " (bis zur Freigabe geht nur der Text an Leads, die gerade selbst geschrieben haben)" : ""}.
+                {` In 7 Tagen: ${s.anrufNe.gesendet7} gesendet.`}
+              </p>
+            </>
+          )}
           <table className="lm-tabelle">
             <thead><tr><th>Vorlage</th><th>Art</th><th>Stand bei Meta</th></tr></thead>
             <tbody>{s.vorlagen.map((v) => (

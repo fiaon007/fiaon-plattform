@@ -909,6 +909,19 @@ router.post("/telefon/status", async (req: Request, res: Response) => {
           WHERE id = ${ziel.id}
         `;
         if (Number(ziel.weg) === 3) console.warn(`[TELEFON] Status ohne Kennung: SID ${sid} per Fallback an Anruf ${ziel.id} (Agent ${agentAusClient}) gebunden — bitte Abgleich beachten.`);
+        // E-580 Punkt 3 (17.12.2026, Meeting 16.12.): Niemand abgenommen oder besetzt → bei einem Business-Lead mit Ja zu WhatsApp
+        // einmal die freigegebene „nicht erreicht“-WhatsApp (Schalter, 8–20 Uhr, 1× in 24 h, nie bei Kontakt-Sperre — dieselbe Regel
+        // wie der Ergebnis-Knopf). Läuft NACH der Antwort an Twilio weiter, wirft nie; Privat-Kunden haben keine Business-Nummer.
+        if (status === "no-answer" || status === "busy") {
+          const anrufId = Number(ziel.id);
+          setImmediate(() => void (async () => {
+            const [c] = (await sqlPool`SELECT person_id FROM fiaon_calls WHERE id = ${anrufId}`) as any[];
+            if (!c?.person_id) return;
+            const [f] = (await sqlPool`SELECT id, telefon FROM fiaon_firmen_leads WHERE person_id = ${c.person_id} ORDER BY updated_at DESC LIMIT 1`.catch(() => [])) as any[];
+            const { waNachAnrufNichtErreicht } = await import("../lib/fiaon-mara-business");
+            await waNachAnrufNichtErreicht({ personId: Number(c.person_id), firmaId: f?.id ? Number(f.id) : null, telefon: f?.telefon ?? null, anlass: "telefon", wer: "FIAON-Telefon" });
+          })().catch((e) => console.error("[TELEFON] „nicht erreicht“-WhatsApp:", String((e as Error)?.message ?? e).slice(0, 160))));
+        }
       } else {
         console.error(`[TELEFON] Status-Callback ohne passende Zeile: SID ${sid}, anruf=${anrufId}, From=${String(b?.From || "")} — NICHT zugeordnet (kein Raten).`);
       }

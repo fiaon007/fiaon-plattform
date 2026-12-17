@@ -385,6 +385,9 @@ export async function angebotKontaktSpeichern(
        SET verlauf = COALESCE((SELECT jsonb_agg(x ORDER BY o) FROM jsonb_array_elements(verlauf) WITH ORDINALITY AS t(x, o)
                                 WHERE x->>'kid' IS DISTINCT FROM ${kid}), '[]'::jsonb)
      WHERE id = ${id} AND jsonb_typeof(verlauf) = 'array'`.catch((err) => console.error("[BACKOFFICE] Eintrag zurücknehmen:", String(err).slice(0, 160)));
+  // E-580 Punkt 3: der Satz, wenn Mara nach „nicht erreicht“ auf WhatsApp geschrieben hat (über die Karte oder direkt, unten).
+  let waSatz = "";
+  const WA_SATZ = " Mara hat ihm einmal auf WhatsApp geschrieben (mit seinem Link für eine neue Zeit).";
   if (karte && weg) {
     // Doppel an der Karte (z. B. dieselbe Person hat zwei offene Angebote derselben Karte): gleiche Person, gleiches Ergebnis, 60 s.
     const [schon] = (await (weg.weg === "anruf"
@@ -409,11 +412,21 @@ export async function angebotKontaktSpeichern(
           await eintragZurueck();
           return { ok: false, status: erg.status, error: erg.error, ...(erg.feld ? { feld: erg.feld } : {}) };
         }
+        if ((erg as { waNichtErreicht?: { gesendet?: boolean } | null }).waNichtErreicht?.gesendet) waSatz = WA_SATZ;
       } catch (err) {
         await eintragZurueck();
         throw err;
       }
     }
+  }
+
+  // E-580 Punkt 3: „Nicht erreicht“ an einem Angebot OHNE Anruf an der Karte (keine Karte oder die Karte bekam nur eine Notiz) →
+  // derselbe Weg wie im Raum Firmen (dort läuft er über firmaAnrufSpeichern). Wirft nie, höchstens 8 Sekunden.
+  if (e === "nicht_erreicht" && !(karte && weg?.weg === "anruf")) {
+    const wa = await import("./fiaon-mara-business")
+      .then((m) => m.waNachAnrufNichtErreichtKurz({ telefon: k.telefon, personId, firmaId: karte?.firmaId ?? null, anlass: "angebot", wer: agent.name }))
+      .catch(() => null);
+    if (wa?.gesendet) waSatz = WA_SATZ;
   }
 
   // E-554 Nachbesserung: Ein Rückruf OHNE Cockpit-Karte geht sonst verloren (keine Karte = keine Wiedervorlage). Dann eine
@@ -433,10 +446,10 @@ export async function angebotKontaktSpeichern(
   }
   return {
     ok: true, karte: !!karte,
-    meldung: karte && weg?.weg === "notiz" && e !== "sonstiges"
+    meldung: (karte && weg?.weg === "notiz" && e !== "sonstiges"
       ? `Gespeichert: ${KONTAKT_TEXT[e]} — am Angebot; an der Cockpit-Karte als Notiz (die Karte ist schon weiter).${aufgabe ? " Die Erinnerung steht unter Tasks." : ""}`
       : karte ? `Gespeichert: ${KONTAKT_TEXT[e]} — am Angebot und an der Cockpit-Karte.`
       : aufgabe ? `Gespeichert: ${KONTAKT_TEXT[e]} — am Angebot. Die Erinnerung steht unter Tasks.`
-      : `Gespeichert: ${KONTAKT_TEXT[e]} — am Angebot.`,
+      : `Gespeichert: ${KONTAKT_TEXT[e]} — am Angebot.`) + waSatz,
   };
 }

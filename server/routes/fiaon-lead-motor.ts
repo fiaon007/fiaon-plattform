@@ -686,7 +686,8 @@ router.get("/chef/lead-motor/mara-business", wache, async (_req: ChefRequest, re
 router.post("/chef/lead-motor/mara-business/schalter", wache, async (req: ChefRequest, res: Response) => {
   try {
     const welcher = String(req.body?.schalter ?? "");
-    if (welcher !== "an" && welcher !== "takt") return res.status(400).json({ ok: false, error: "Unbekannter Schalter." });
+    // E-580 Punkt 3: dazu „anruf_ne“ — „nicht erreicht“ nach einem Anruf → WhatsApp (Standard aus).
+    if (welcher !== "an" && welcher !== "takt" && welcher !== "anruf_ne") return res.status(400).json({ ok: false, error: "Unbekannter Schalter." });
     const an = req.body?.an === true;
     const { mbSchalten } = await import("../lib/fiaon-mara-business");
     const s = await mbSchalten(welcher, an);

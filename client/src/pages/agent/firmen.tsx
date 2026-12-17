@@ -388,11 +388,16 @@ function FirmenInnen() {
     setNotiz(""); setNotizFelder({}); setFelderAuf(false); setRueckruf(null); setWaJa(false);
     // E-556 Runde 2 (Fund K4): Die Begrüßung ist eine feste Vorlage — führt die Gesprächsperson, geht sie erst als …_v2, sobald
     // Meta sie freigibt (vorher stand hier ohne Bedingung „Mara schreibt ihm (8–20 Uhr)“).
-    const waSatz = mitWa
+    // E-580 Punkt 3: nach „Nicht erreicht“/„Mailbox“ — hat Mara einmal auf WhatsApp geschrieben? Der Grund nur bei einer Business-Nummer
+    // (eine kalte Firmenliste ohne Ja zu WhatsApp bekommt keinen Satz), und nie „Schalter aus“.
+    const ne = r.json?.waNichtErreicht as { gesendet?: boolean; grund?: string | null; nummer?: string | null } | null | undefined;
+    const neSatz = ne?.gesendet ? " Mara hat ihm einmal auf WhatsApp geschrieben (mit seinem Link für eine neue Zeit)."
+      : ne?.nummer && ne?.grund ? ` Keine WhatsApp „nicht erreicht“: ${ne.grund}.` : "";
+    const waSatz = (mitWa
       ? (r.json?.whatsapp?.gemerkt ? ` WhatsApp-Ja ist gemerkt — ${WA_BEDINGUNG}` : ` WhatsApp-Ja NICHT gemerkt: ${r.json?.whatsapp?.grund || "bitte noch einmal"}`)
       : !(waJa && lead) ? ""
       : wert === "erreicht_antrag" ? " Das WhatsApp-Ja ist nicht gemerkt: Bei „macht den Antrag“ schreibt Mara nicht auf WhatsApp — ihn führt die Info-Mail mit dem Link."
-      : " Das WhatsApp-Ja zählt nur nach „Erreicht — Interesse“ oder „Termin vereinbart“ — es ist nicht gemerkt.";
+      : " Das WhatsApp-Ja zählt nur nach „Erreicht — Interesse“ oder „Termin vereinbart“ — es ist nicht gemerkt.") + neSatz;
     if (mitRueckruf) sag(`Festgehalten — Rückruf am ${tagKurz(rueckruf!.tag!)}${rueckruf!.zeit ? `, ${rueckruf!.zeit} Uhr (10 Minuten vorher kommt eine Mail)` : ""}. Bis dahin ist die Firma aus „Jetzt dran“ raus. Nächster Anruf.${waSatz}`);
     // E-556 (08.12.2026): Vorher „Justin liest deine Sätze vor dem Gespräch“ nach jedem „erreicht“ (auch „kein Interesse“) →
     // nachher nur nach „Interesse“/„Termin“ (die Pflicht-Notiz), und es liest, wer das Erstgespräch führt.

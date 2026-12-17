@@ -84,6 +84,26 @@ export interface AgentUpdate {
 // Neueste zuerst.
 export const AGENT_UPDATES: AgentUpdate[] = [
   {
+    // E-580 Punkt 3 (17.12.2026, Meeting 16.12., Entscheidung): WhatsApp nach „nicht erreicht“ — hinter einem Schalter (Standard aus).
+    id: "2026-12-17-e580-wa-nicht-erreicht",
+    date: "2026-12-17",
+    category: "Neu",
+    title: "Nicht erreicht? Mara schreibt einmal auf WhatsApp",
+    summary:
+      "Klickst du bei einem Business-Lead „Nicht erreicht“ oder „Mailbox“, schickt Mara ihm einmal eine kurze WhatsApp mit seinem Link für "
+      + "eine neue Zeit – sobald die Leitung es im Chefbüro einschaltet. Die Meldung nach dem Klick sagt dir, ob sie rausging.",
+    changes: [
+      "Nur bei Leads, die Ja zu WhatsApp gesagt haben, und nur zwischen 8 und 20 Uhr.",
+      "Höchstens einmal in 24 Stunden – auch wenn du öfter anrufst.",
+      "Nie bei „Nicht mehr kontaktieren“, bei STOPP oder wenn schon ein Gespräch steht.",
+      "Gilt auch für offene Angebote und für Anrufe über das FIAON-Telefon, bei denen niemand abnimmt.",
+    ],
+    howto: [
+      "Du musst nichts tun: Wie immer „Nicht erreicht“ klicken. Steht danach „Mara hat ihm einmal auf WhatsApp geschrieben“, ging sie raus.",
+    ],
+    link: { href: "/agent/firmen", label: "Zum Raum Firmen" },
+  },
+  {
     // E-580 (17.12.2026, Meeting 14.12., Konsens): Kontakt-Sperre mit Grund.
     id: "2026-12-17-e580-nicht-mehr-kontaktieren",
     date: "2026-12-17",

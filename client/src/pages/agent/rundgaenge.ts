@@ -1465,7 +1465,10 @@ export const RUNDGANG_FIRMEN: RundgangSchritt[] = [
       + "Bei einem Business-Lead (FIAON Global) gilt dazu: Bei „erreicht — Interesse“ oder „Termin vereinbart“ sind zwei, drei Sätze "
       + "Pflicht, was er selbst erzählt hat — wer das Erstgespräch führt, liest sie vorher. „Termin vereinbart“ gibt es nur mit einem Termin im "
       + "Kalender: Der Knopf öffnet dann „Termin bei Justin eintragen“. Er heißt noch so, bucht aber in die freien Zeiten der Gesprächsperson.",
-    tipp: "Trag auch „nicht erreicht“ immer ein — dein Auftrag bleibt dann offen bis zum nächsten Versuch, und Justins nächste Mail an den Lead passt dazu.",
+    tipp: "Trag auch „nicht erreicht“ immer ein — dein Auftrag bleibt dann offen bis zum nächsten Versuch, und Justins nächste Mail an den Lead passt dazu. "
+      // E-580 Punkt 3 (17.12.2026) mitgezogen: WhatsApp nach „nicht erreicht“.
+      + "Ist im Chefbüro „nicht erreicht → WhatsApp“ an, schreibt Mara einem Business-Lead mit Ja zu WhatsApp danach einmal auf WhatsApp "
+      + "(mit seinem Link für eine neue Zeit, 8–20 Uhr, höchstens einmal am Tag) — die Meldung oben sagt dir, ob es rausging.",
   },
   // E-487 (09.11.2026): Rückruf selbst eintragen — der Knopf steht direkt über den Ergebnis-Knöpfen (ohne `ziel`, er ist eingeklappt).
   {
@@ -3395,7 +3398,12 @@ export const RUNDGANG_LEAD_MOTOR: RundgangSchritt[] = [
       + "Mara mit festen Sätzen, auch in der KI-Pause; auf frei geschriebene Fragen erst, wenn die KI-Pause aus ist.",
     tipp: "Zwei Schalter (Vorgabe an). Die Tabelle zeigt den Stand jeder Business-Vorlage bei Meta; die mit „_v2“ nennen die Gesprächsperson. "
       + "Gesendet wird erst, was Meta freigegeben hat. „Mara testen“: eine Frage eintippen und Maras Antwort lesen — mit einem erfundenen "
-      + "Musterlead, nichts wird gesendet.",
+      + "Musterlead, nichts wird gesendet. "
+      // E-580 Punkt 3 (17.12.2026) mitgezogen: der dritte Schalter.
+      + "Der dritte Schalter (Vorgabe aus): Wird ein Business-Lead als „nicht erreicht“ erfasst (Raum Firmen „Nicht erreicht“/„Mailbox“, "
+      + "offenes Angebot, FIAON-Telefon ohne Abnehmen), schickt Mara ihm einmal die Vorlage fiaon_gl_nicht_erreicht mit seinem Link für eine "
+      + "neue Zeit — nur mit seinem Ja zu WhatsApp, 8–20 Uhr, höchstens einmal in 24 Stunden, nie bei „Nicht mehr kontaktieren“. "
+      + "Die Vorlage muss bei Meta freigegeben sein; der Stand steht direkt darunter.",
   },
   // E-476 Scheibe 5 (05.11.2026, Entscheidung 3A): der Takt des Erstkontakts, die Übersicht 18:30, die Lead-Wächter.
   // E-556 Runde 2 (08.12.2026): Schritt angefasst (Lead-Kette, Teil N4b) — dabei der Mitarbeiter-Name aus Titel und Text genommen

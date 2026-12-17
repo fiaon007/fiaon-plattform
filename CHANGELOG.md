@@ -5,6 +5,21 @@ Jede Änderung am System bekommt hier einen Eintrag im selben Commit:
 
 ---
 
+## 17.12.2026 — E-580 (Punkt 3): WhatsApp nach einem nicht erreichten Anruf (Schalter, Standard aus)
+
+- **Warum:** Meeting 16.12. (Entscheidung): Leads nach erfolglosen Anrufen über WhatsApp erreichen — im Team kommen dort viele Antworten.
+  Bisher schickte Mara „nicht erreicht“ nur nach einem verpassten GESPRÄCH und nur, wenn der Lead „WhatsApp“ gewählt hatte.
+- **Was jetzt gilt:** Wird ein Business-Lead als „nicht erreicht“ erfasst (Raum Firmen „Nicht erreicht“/„Mailbox“, offenes Angebot
+  „Nicht erreicht“, FIAON-Telefon ohne Abnehmen/besetzt), geht einmal die bei Meta freigegebene Vorlage `fiaon_gl_nicht_erreicht`
+  (mit seinem Link für eine neue Zeit) raus — im offenen 24-Stunden-Fenster derselbe Satz als Text. Nur mit Schalter, nur mit seinem Ja
+  zu WhatsApp, 8–20 Uhr Berliner Zeit, höchstens einmal in 24 Stunden (atomar, Spalte `anruf_ne_am`, Migration 140), nie bei
+  „Nicht mehr kontaktieren“, STOPP, „Per E-Mail“ oder einem schon gebuchten Gespräch. Keine neue Vorlage, nichts eingereicht.
+- **Wo:** Schalter Chefbüro › Lead-Motor › Karte „Mara Business“ (dritter Schalter, Standard aus, mit Meta-Stand der Vorlage). Regel
+  `shared/fiaon-wa-anruf-nicht-erreicht.ts`, Senden `waNachAnrufNichtErreicht` in `server/lib/fiaon-mara-business.ts`.
+  Prüfstand `scripts/pruef-wa-anruf-nicht-erreicht-e580.ts`.
+
+---
+
 ## 17.12.2026 — E-580 (Punkt 1): „Nicht mehr kontaktieren“ — Kontakt-Sperre mit Grund
 
 - **Warum:** Meeting 14.12. (Konsens): Abgelehnte Personen wurden wieder angerufen oder angeschrieben — es gab keinen Ort für

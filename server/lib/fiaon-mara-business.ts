@@ -183,6 +183,10 @@ export function mbSchema(lauf: Lauf = sqlPool): Promise<void> {
       // vermerkt dann nichts, der Wächter liest sie in einer eigenen Abfrage — es bleibt beim alten Rot, nie stumm).
       await lauf`ALTER TABLE fiaon_wa_global ADD COLUMN IF NOT EXISTS termin_wartet_id INTEGER`
         .catch((e: unknown) => console.error("[MARA-BUSINESS] Spalte termin_wartet_id:", String((e as Error)?.message ?? e).slice(0, 160)));
+      // E-580 Punkt 3 (17.12.2026, Migration 140): wann diese Nummer zuletzt die „nicht erreicht“-WhatsApp nach einem Anruf bekam —
+      // atomar beansprucht (höchstens einmal in 24 Stunden). Scheitert die Spalte, schickt dieser Weg nichts (waNachAnrufNichtErreicht).
+      await lauf`ALTER TABLE fiaon_wa_global ADD COLUMN IF NOT EXISTS anruf_ne_am TIMESTAMPTZ`
+        .catch((e: unknown) => console.error("[MARA-BUSINESS] Spalte anruf_ne_am:", String((e as Error)?.message ?? e).slice(0, 160)));
     })().catch((e) => { schema = null; throw e; });
   }
   return schema;
@@ -1073,6 +1077,137 @@ async function textSenden(nummer: string, text: string): Promise<{ ok: boolean }
 }
 
 // ═══════════════════════════════════════════════════════════════════════════
+// E-580 PUNKT 3 (17.12.2026, Meeting 16.12., Entscheidung): WHATSAPP NACH EINEM NICHT ERREICHTEN ANRUF
+//
+// Die Regel steht rein in shared/fiaon-wa-anruf-nicht-erreicht.ts (waAnrufNePlan). Hier: die Lage lesen, die Nummer ATOMAR
+// beanspruchen (anruf_ne_am — Ergebnis-Knopf und Telefon-Rückmeldung können gleichzeitig kommen), senden, im Verlauf der Karte
+// festhalten. Gerufen aus Raum Firmen (firmaAnrufSpeichern), offenen Angeboten (angebotKontaktSpeichern) und der Telefonie
+// (Twilio-Status no-answer/busy). Wirft nie. Der Prüfstand gibt Sender, Uhr und Freigaben hinein (nichts geht an Meta).
+// ═══════════════════════════════════════════════════════════════════════════
+export interface WaAnrufNeErgebnis { gesendet: boolean; grund: string | null; nummer: string | null; art?: "vorlage" | "text" }
+export interface WaAnrufNeOptionen {
+  lauf?: Lauf; jetzt?: Date;
+  /** Prüfstand: statt waSenden. */
+  senden?: { vorlage: (nummer: string, vorlage: string, werte: string[], knopfWert?: string) => Promise<{ ok: boolean; grund?: string; gebremst?: boolean }>; text: (nummer: string, text: string) => Promise<{ ok: boolean }> };
+  /** Prüfstand: die bei Meta freigegebenen Vorlagen (sonst freigegebeneVorlagen()). */
+  vorlagenFrei?: Set<string>;
+  /** Prüfstand: WhatsApp eingerichtet? (sonst waKonfig().bereit) */
+  waBereit?: boolean;
+}
+
+export async function waNachAnrufNichtErreicht(
+  ein: { telefon?: string | null; firmaId?: number | null; personId?: number | null; anlass: "firmen" | "angebot" | "telefon"; wer: string },
+  opt: WaAnrufNeOptionen = {},
+): Promise<WaAnrufNeErgebnis> {
+  const lauf = opt.lauf ?? sqlPool;
+  const jetzt = opt.jetzt ?? new Date();
+  const ne = await import("@shared/fiaon-wa-anruf-nicht-erreicht");
+  let firmaId = Number.isInteger(Number(ein.firmaId)) && Number(ein.firmaId) > 0 ? Number(ein.firmaId) : null;
+  const vermerken = async (text: string, ergebnis: string) => {
+    if (!firmaId) return;
+    await lauf`INSERT INTO fiaon_firmen_log (firma_id, agent_id, agent_name, art, ergebnis, notiz)
+               VALUES (${firmaId}, NULL, 'Mara', 'global', ${ergebnis}, ${text.slice(0, 2000)})`
+      .catch((e: unknown) => console.error("[MARA-BUSINESS] Verlauf „nicht erreicht“-WhatsApp:", String((e as Error)?.message ?? e).slice(0, 160)));
+  };
+  try {
+    // Der Schalter zuerst — aus = nichts lesen, nichts vermerken (Standard).
+    if (!ne.waAnrufNeSchalterAn(await einstellung(ne.WA_ANRUF_NE_SCHALTER, lauf))) return { gesendet: false, grund: "Schalter aus", nummer: null };
+    await mbSchema(lauf);
+    // Die Nummer: mitgegeben, sonst von der Karte, sonst von der Person.
+    let telefon = String(ein.telefon ?? "").trim();
+    let personId = Number.isInteger(Number(ein.personId)) && Number(ein.personId) > 0 ? Number(ein.personId) : null;
+    if (firmaId && (!telefon || !personId)) {
+      const [f] = (await lauf`SELECT telefon, person_id FROM fiaon_firmen_leads WHERE id = ${firmaId}`.catch(() => [])) as any[];
+      telefon = telefon || String(f?.telefon ?? "").trim(); personId = personId ?? (f?.person_id ? Number(f.person_id) : null);
+    }
+    if (!telefon && personId) {
+      const [p] = (await lauf`SELECT primary_phone FROM fiaon_persons WHERE id = ${personId}`.catch(() => [])) as any[];
+      telefon = String(p?.primary_phone ?? "").trim();
+    }
+    const k9 = nummerKey9(telefon);
+    const [z] = k9 ? ((await lauf`
+      SELECT nummer, optin_am, weg, anruf_ne_am FROM fiaon_wa_global WHERE RIGHT(nummer, 9) = ${k9}
+       ORDER BY (optin_am IS NOT NULL) DESC, updated_at DESC LIMIT 1`) as any[]) : [];
+    const nummer = z?.nummer ? String(z.nummer) : null;
+    const k = nummer ? await businessKontakt(nummer, null, lauf) : null;
+    if (k?.firmaId && !firmaId) firmaId = k.firmaId;
+
+    // Kontakt-Sperre (E-580 Punkt 1): lässt sie sich nicht lesen, geht nichts raus.
+    let gesperrt: string | null = null;
+    if (nummer) {
+      try {
+        const { kontaktSperreFinden } = await import("./fiaon-kontakt-sperre");
+        gesperrt = (await kontaktSperreFinden({ telefon: nummer, personId, firmaId, email: k?.email ?? null }, lauf))?.grundWort ?? null;
+      } catch { gesperrt = "Sperre gerade nicht lesbar"; }
+    }
+    // 24 Stunden: dieser Weg (anruf_ne_am) ODER Takt Schritt 4 (Vorlage oder derselbe Text) — die jüngere zählt.
+    let stunden: number | null = z?.anruf_ne_am ? (jetzt.getTime() - new Date(z.anruf_ne_am).getTime()) / 3_600_000 : null;
+    if (nummer) {
+      const [w] = (await lauf`
+        SELECT MAX(created_at) AS am FROM fiaon_whatsapp
+         WHERE nummer = ${nummer} AND richtung = 'raus' AND COALESCE(status, '') <> 'fehler'
+           AND (vorlage = ${ne.WA_ANRUF_NE_VORLAGE} OR text LIKE ${`${ne.WA_ANRUF_NE_TEXT_ANFAENGE[0]}%`} OR text LIKE ${`${ne.WA_ANRUF_NE_TEXT_ANFAENGE[1]}%`})`.catch(() => [])) as any[];
+      if (w?.am) { const h = (jetzt.getTime() - new Date(w.am).getTime()) / 3_600_000; stunden = stunden == null ? h : Math.min(stunden, h); }
+    }
+    const frei = opt.vorlagenFrei ?? await freigegebeneVorlagen().catch(() => new Set<string>());
+    const plan = ne.waAnrufNePlan({
+      schalterAn: true,
+      waBereit: opt.waBereit ?? waKonfig().bereit,
+      businessNummer: !!(nummer && k),
+      optin: !!(z?.optin_am) || !!k?.optin,
+      weg: z?.weg ? String(z.weg) : (k?.weg ?? null),
+      gesperrt,
+      auslass: nummer ? await waAuslassGrund(nummer, "folge", lauf) : null,
+      jetzt,
+      stundenSeitLetzter: stunden,
+      termin: k ? !!(await kommendesGespraech(k, lauf).catch(() => null)) : false,
+      fensterOffen: nummer ? await fensterOffen(nummer, lauf).catch(() => false) : false,
+      vorlageNutzbar: vorlageNutzbar(ne.WA_ANRUF_NE_VORLAGE, frei),
+      code: k?.code ?? null,
+    });
+    if (!plan.senden) {
+      // Nur echte Business-Leads bekommen eine Zeile (eine kalte Firmenliste ohne Ja zu WhatsApp wäre nur Rauschen).
+      if (nummer) await vermerken(`Keine WhatsApp „nicht erreicht“: ${plan.grund}.`, "wa_nicht_erreicht_nein");
+      return { gesendet: false, grund: plan.grund, nummer };
+    }
+    // Atomar beanspruchen — nur wer die Marke bekommt, sendet.
+    const [frisch] = (await lauf`
+      UPDATE fiaon_wa_global SET anruf_ne_am = ${jetzt}, updated_at = NOW()
+       WHERE nummer = ${nummer} AND (anruf_ne_am IS NULL OR anruf_ne_am < ${jetzt}::timestamptz - ${ne.WA_ANRUF_NE_ABSTAND_STUNDEN}::int * INTERVAL '1 hour')
+      RETURNING nummer`) as any[];
+    if (!frisch) return { gesendet: false, grund: "schon in den letzten 24 Stunden geschrieben", nummer };
+    const sender = opt.senden ?? { vorlage: vorlageSenden, text: textSenden };
+    let ok = false; let gebremst = false; let fehler: string | null = null;
+    if (plan.art === "text") ok = (await sender.text(nummer!, ne.waAnrufNeText(!!k?.englisch, k?.link ?? null))).ok;
+    else {
+      const r = await sender.vorlage(nummer!, ne.WA_ANRUF_NE_VORLAGE, [k?.anrede || "und willkommen"], k?.code ?? undefined);
+      ok = r.ok; gebremst = !!r.gebremst; fehler = r.grund ?? null;
+    }
+    if (!ok && gebremst) {
+      // Die Bremse hielt an (WhatsApp pausiert) — nichts ging an Meta: die Marke zurück, ein späterer Anruf darf wieder.
+      await lauf`UPDATE fiaon_wa_global SET anruf_ne_am = NULL WHERE nummer = ${nummer} AND anruf_ne_am = ${jetzt}`.catch(() => {});
+    }
+    const wie = plan.art === "text" ? "als Text (er hatte gerade selbst geschrieben)" : `Vorlage ${ne.WA_ANRUF_NE_VORLAGE} mit seinem Link für eine neue Zeit`;
+    await vermerken(ok
+      ? `WhatsApp „nicht erreicht“ gesendet — ${wie} (nach „nicht erreicht“, ${ein.wer}).`
+      : `WhatsApp „nicht erreicht“ NICHT gesendet (${fehler ?? (gebremst ? "WhatsApp gebremst" : "Fehler beim Senden")}).`, ok ? "wa_nicht_erreicht" : "wa_nicht_erreicht_fehler");
+    console.log(`[MARA-BUSINESS] „nicht erreicht“ nach Anruf (${ein.anlass}): ${ok ? "gesendet" : "nicht gesendet"} an …${String(nummer).slice(-4)}`);
+    return ok ? { gesendet: true, grund: null, nummer, art: plan.art } : { gesendet: false, grund: fehler ?? (gebremst ? "WhatsApp gebremst" : "Fehler beim Senden"), nummer };
+  } catch (e) {
+    console.error("[MARA-BUSINESS] „nicht erreicht“ nach Anruf:", String((e as Error)?.message ?? e).slice(0, 200));
+    return { gesendet: false, grund: "technischer Fehler", nummer: null };
+  }
+}
+
+/** Für die Ergebnis-Knöpfe: dieselbe Funktion mit einer Obergrenze (die Seite wartet höchstens so lange; danach läuft sie weiter). */
+export async function waNachAnrufNichtErreichtKurz(ein: Parameters<typeof waNachAnrufNichtErreicht>[0], ms = 8000): Promise<WaAnrufNeErgebnis> {
+  return Promise.race([
+    waNachAnrufNichtErreicht(ein),
+    new Promise<WaAnrufNeErgebnis>((r) => setTimeout(() => r({ gesendet: false, grund: "läuft noch im Hintergrund", nummer: null }), ms)),
+  ]);
+}
+
+// ═══════════════════════════════════════════════════════════════════════════
 // E-490 NACHBESSERUNG (Gutachten 09.11.2026): „NICHT ERREICHT“ AUF WHATSAPP — UND DER HAKEN „SCHON PERSÖNLICH ANGESCHRIEBEN“
 //
 // Schritt 4 des Takts schickt Kunden mit Weg „whatsapp“ die Nachricht „Wir haben eben versucht, Sie telefonisch zu erreichen …“,
@@ -1490,6 +1625,8 @@ export async function telefonOptinMerken(ein: { anfrageId: number; firmaId: numb
 // ═══════════════════════════════════════════════════════════════════════════
 export interface MbStand {
   an: boolean; taktAn: boolean; nummer: string | null; ab: string | null;
+  /** E-580 Punkt 3: „nicht erreicht“ nach einem Anruf → WhatsApp (Standard aus), der Meta-Stand der Vorlage, gesendet in 7 Tagen. */
+  anrufNe: { an: boolean; vorlage: string; status: string; gesendet7: number };
   vorlagen: { name: string; kategorie: string; status: string }[];
   zahlen: { kontakte: number; willkommen7: number; mail: number; whatsapp: number; telefon: number; antworten7: number };
 }
@@ -1515,14 +1652,24 @@ export async function mbStand(lauf: Lauf = sqlPool): Promise<MbStand> {
       FROM fiaon_wa_global`.catch(() => [{}])) as any[];
   const [a] = (await lauf`
     SELECT COUNT(*)::int AS n FROM fiaon_ki_nutzung WHERE dienst = ${MB_DIENST} AND created_at > NOW() - INTERVAL '7 days'`.catch(() => [{ n: 0 }])) as any[];
+  const ne = await import("@shared/fiaon-wa-anruf-nicht-erreicht");
+  const [n7] = (await lauf`SELECT COUNT(*)::int AS n FROM fiaon_wa_global WHERE anruf_ne_am > NOW() - INTERVAL '7 days'`.catch(() => [{ n: 0 }])) as any[];
+  const neStatus = vorlagen.find((v) => v.name === ne.WA_ANRUF_NE_VORLAGE)?.status ?? "noch nicht eingereicht";
   return {
+    anrufNe: { an: ne.waAnrufNeSchalterAn(await einstellung(ne.WA_ANRUF_NE_SCHALTER, lauf)), vorlage: ne.WA_ANRUF_NE_VORLAGE, status: neStatus, gesendet7: Number(n7?.n ?? 0) },
     an: await mbAn(lauf), taktAn: istAn(await einstellung(MB_SCHLUESSEL.taktAn, lauf)), nummer: await mbNummer(lauf),
     ab: (await einstellung(MB_SCHLUESSEL.ab, lauf)) || null, vorlagen,
     zahlen: { kontakte: Number(z?.kontakte ?? 0), willkommen7: Number(z?.willkommen7 ?? 0), mail: Number(z?.mail ?? 0), whatsapp: Number(z?.whatsapp ?? 0), telefon: Number(z?.telefon ?? 0), antworten7: Number(a?.n ?? 0) },
   };
 }
 
-export async function mbSchalten(welcher: "an" | "takt", an: boolean, lauf: Lauf = sqlPool): Promise<MbStand> {
+export async function mbSchalten(welcher: "an" | "takt" | "anruf_ne", an: boolean, lauf: Lauf = sqlPool): Promise<MbStand> {
+  // E-580 Punkt 3: der dritte Schalter — „nicht erreicht“ nach einem Anruf (Standard aus, gespeichert als „an“/„aus“).
+  if (welcher === "anruf_ne") {
+    const { WA_ANRUF_NE_SCHALTER } = await import("@shared/fiaon-wa-anruf-nicht-erreicht");
+    await einstellungSetzen(WA_ANRUF_NE_SCHALTER, an ? "an" : "aus", lauf);
+    return mbStand(lauf);
+  }
   await einstellungSetzen(welcher === "an" ? MB_SCHLUESSEL.an : MB_SCHLUESSEL.taktAn, an ? "1" : "0", lauf);
   return mbStand(lauf);
 }

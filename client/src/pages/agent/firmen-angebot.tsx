@@ -2,8 +2,8 @@
 // RAUM FIRMEN — „PERSÖNLICHES ANGEBOT ERSTELLEN“ (Register E-578, 17.12.2026)
 //
 // Justin (Meeting 16.12.2026): Daniel erzeugt per Klick einen direkten Angebotslink nach seinen Angaben — statt des
-// Honorarrechner-Links ein persönliches Kapital-Angebot (Fassung C) — seit E-584 (17.12.2026) mit Prüfung VOR dem Auftrag (Knopf
-// „Prüfung starten“, Unterschrift erst nach Justins Freigabe; vorher: Prüfvorbehalt mit sofortiger Unterschrift). Die Klappe an der Anruf-Karte:
+// Honorarrechner-Links ein persönliches Kapital-Angebot (Fassung C) mit Prüfvorbehalt — seit E-584 (17.12.2026) sieht der Klient den
+// Knopf „Prüfung starten“ (als Unternehmer); er unterschreibt und reicht ein, Justins Annahme schließt den Vertrag. Die Klappe an der Anruf-Karte:
 // Rahmen von/bis/vorgewählt (Raster wie der Honorarrechner, Euro nur zur Info), Bundesstaat, Kontakt aus der Karte (änderbar).
 // Danach: Link, „Link kopieren“, „Seite öffnen“ und die fertigen Sätze für WhatsApp und Mail (gesiezt). Das System schickt
 // dem Kunden NICHTS — Daniel schickt den Link selbst. Server: POST /api/fiaon/agent/firmen/:id/angebot (fiaon-firmen.ts).
@@ -111,7 +111,7 @@ export function FirmenAngebot({ firma, land, einst, sag, nachher }: {
           <button type="button" className="fk-pa-zweit" onClick={() => void kopieren(mail, "Mail-Text mit Betreff")}>Mail-Text kopieren</button>
         </div>
         <pre className="fk-pa-text" aria-label="WhatsApp-Text">{erg.kopie.whatsapp}</pre>
-        <p className="fk-pa-leise">Der Kunde klickt auf seiner Seite „Prüfung starten“ — das kostet ihn nichts und bindet ihn nicht. Justin prüft und gibt frei; danach unterschreibt der Kunde auf derselben Seite, und der Vertrag steht.</p>
+        <p className="fk-pa-leise">Der Kunde füllt alles aus, unterschreibt und klickt „Prüfung starten“. Nimmt Justin an, steht der Vertrag — der Kunde muss danach nichts mehr tun. Vorher entsteht keine Rechnung.</p>
       </div>
     );
   }

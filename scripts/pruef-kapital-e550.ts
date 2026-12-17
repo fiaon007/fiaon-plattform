@@ -244,7 +244,10 @@ async function seiteBuendeln(baum: string): Promise<SeiteModul> {
 // ═══ A4 — DIE SEITE OHNE DIE NEUEN SCHALTER (Etappe 2) ══════════════════════════════════════════════════════════
 // NIE ÄNDERN — gerechnet am 07.12.2026 mit der Seite des Ausgangsstands (97aae463, client/src/pages/business-angebot-kapital-c.tsx) und
 // genau diesen Kundensichten (vom Server dieses Baums — A2 belegt, dass sie ohne die Schalter byte-gleich zum Ausgangsstand sind).
-const A4_GRUNDLINIE = "30c08e259fbe5ba81dd508afd35d9be4a9e76bf00748a7d5ad10b4682e88ebe2";
+// E-584 (17.12.2026): neue Grundlinie — einzige Änderung gegenüber 97aae463 (30c08e25…): In der Vorschau der Leitung ist der Regler
+// beweglich und zeigt den Hinweis „gespeichert wird nichts“ (Justin: „warum kann ich beim Kapitalregler nicht schieben?“). Geprüft am
+// 17.12.: mit dem alten Regler ergibt dieselbe Rechnung wieder 30c08e25… (196 grün).
+const A4_GRUNDLINIE = "8f833f3dc6bfc3803d10f8e27c20deab81be16e6b3e9b97edb8433acc0c63442";
 const A4_ANZAHL = 96;
 async function a4Sichten(KS: any, C: any): Promise<{ key: string; sicht: unknown }[]> {
   const aus: { key: string; sicht: unknown }[] = [];

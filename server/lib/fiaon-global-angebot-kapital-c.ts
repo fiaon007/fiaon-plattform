@@ -64,7 +64,7 @@ import { globalChefMandatPfad, globalOfficeAuftragPfad } from "@shared/fiaon-glo
 import { zahlwort, plusTageIso } from "@shared/fiaon-global-angebot-firma";
 import { llcWahlPruefen } from "@shared/fiaon-global-angebot-begleit";
 import type { FirmaKunde } from "@shared/fiaon-global-angebot-firma-typen";
-import { KAPITAL_KNOPF, KAPITAL_C_FASSUNGEN, istKapitalCFassung, kapitalEur, kapitalTag, type KapitalUnterschriftVermerk } from "@shared/fiaon-global-angebot-kapital";
+import { KAPITAL_C_FASSUNGEN, istKapitalCFassung, kapitalEur, kapitalTag, type KapitalUnterschriftVermerk } from "@shared/fiaon-global-angebot-kapital";
 import { staatRegisterIntern } from "@shared/fiaon-global-bundesstaaten";
 import {
   KAPITAL_C_FASSUNG, KAPITAL_C_GUELTIG_TAGE, KAPITAL_C_TEIL1_TITEL, KAPITAL_C_TEIL2, KAPITAL_C_AUSZAHLUNG, KAPITAL_C_ANNAHME, KAPITAL_C_MARKE, KAPITAL_C_BESTAETIGUNG, kapitalCAuszahlungPruefen,
@@ -83,6 +83,7 @@ import {
   kapitalCTagLang, kapitalCRahmenUsd, kapitalCPruefKundenStand,
   type KapitalCDaten, type KapitalCKunde, type KapitalCWahl, type KapitalCAnnahmeVermerk, type KapitalCKundenSicht, type KapitalCParameter, type KapitalCPlan,
   type KapitalCPruefung,
+  kapitalCKnopf,
 } from "@shared/fiaon-global-angebot-kapital-c";
 // E-550 (Justin 07.12.2026): Prüfung vor dem Auftrag — die reinen Teile (Ablauf: ./fiaon-global-angebot-kapital-c-anfrage.ts).
 import {
@@ -926,7 +927,7 @@ export async function kapitalCAnnehmen(z: AngebotZeile, body: any, kontext: Anna
     if (neu && String(neu.status) === "offen") return fehler(409, KAPITAL_C_ANNAHME.neuLaden, { code: "GEAENDERT" });
     return fehler(409, "Das Angebot lässt sich gerade nicht annehmen. Bitte laden Sie die Seite neu.");
   }
-  await verlaufAngebot(Number(z.id), kapitalCName(d.kunde), `angenommen (${KAPITAL_KNOPF}) — Prüfsumme ${hash.slice(0, 12)}…, Laufzeit ${jahre} Jahre (Rate ${kapitalCEurCent(plan.monatsrateCents)}), LLC „${wahl.llc.wunsch}“${wahl.llc.alternative1 ? ` (Ausweich: ${[wahl.llc.alternative1, wahl.llc.alternative2].filter(Boolean).join(", ")})` : ""}, ${!d.parameter.fastTrackWahl ? "Sofortbeginn ausdrücklich verlangt" : ft ? `Fast-Track gewählt (${kapitalCEur(kapitalCHeuteCents(d.parameter, true))}), Sofortbeginn ausdrücklich verlangt` : `OHNE Fast-Track (${kapitalCEur(kapitalCHeuteCents(d.parameter, false))}), Sofortbeginn ausdrücklich verlangt`}, Unterschrift ${unterschrift.art}`);
+  await verlaufAngebot(Number(z.id), kapitalCName(d.kunde), `angenommen (${kapitalCKnopf(d.parameter)}) — Prüfsumme ${hash.slice(0, 12)}…, Laufzeit ${jahre} Jahre (Rate ${kapitalCEurCent(plan.monatsrateCents)}), LLC „${wahl.llc.wunsch}“${wahl.llc.alternative1 ? ` (Ausweich: ${[wahl.llc.alternative1, wahl.llc.alternative2].filter(Boolean).join(", ")})` : ""}, ${!d.parameter.fastTrackWahl ? "Sofortbeginn ausdrücklich verlangt" : ft ? `Fast-Track gewählt (${kapitalCEur(kapitalCHeuteCents(d.parameter, true))}), Sofortbeginn ausdrücklich verlangt` : `OHNE Fast-Track (${kapitalCEur(kapitalCHeuteCents(d.parameter, false))}), Sofortbeginn ausdrücklich verlangt`}, Unterschrift ${unterschrift.art}`);
   void import("./fiaon-global-angebot-aufrufe").then((m) => m.aufrufeAnnahmeVermerken(Number(z.id)))
     .catch((e) => console.error(`[FIAON-KAPITAL-C] ${d.ref}: Annahme in der Aufruf-Aufgabe:`, e));
   await kapitalCFertigstellen(Number(z.id)).catch((e) => console.error(`[FIAON-KAPITAL-C] ${d.ref}: Fertigstellen:`, e));
@@ -957,7 +958,7 @@ async function kapitalCEinreichen(z: AngebotZeile, d: KapitalCDaten, e: { hash: 
   }
   const par = d.parameter; const ft = kapitalCMitFastTrack(par, e.wahl);
   const pr = kapitalCPruefungAus(e.schalter);
-  await verlaufAngebot(id, kapitalCName(d.kunde), `Auftrag erteilt (${KAPITAL_KNOPF}) — Prüfvorbehalt: wartet auf die Annahme durch FIAON, bindend bis ${pr ? kapitalTag(pr.bindungBis) : "—"}; Prüfsumme ${e.hash.slice(0, 12)}…, Laufzeit ${e.jahre} Jahre (Rate ${kapitalCEurCent(e.plan.monatsrateCents)}), LLC „${e.wahl.llc.wunsch}“${e.wahl.llc.alternative1 ? ` (Ausweich: ${[e.wahl.llc.alternative1, e.wahl.llc.alternative2].filter(Boolean).join(", ")})` : ""}, ${!par.fastTrackWahl ? "Sofortbeginn ausdrücklich verlangt" : ft ? `Fast-Track gewählt (${kapitalCEur(kapitalCHeuteCents(par, true))}), Sofortbeginn ausdrücklich verlangt` : `OHNE Fast-Track (${kapitalCEur(kapitalCHeuteCents(par, false))}), Sofortbeginn ausdrücklich verlangt`}, Unterschrift ${e.unterschrift.art}`);
+  await verlaufAngebot(id, kapitalCName(d.kunde), `Auftrag erteilt (${kapitalCKnopf(d.parameter)}) — Prüfvorbehalt: wartet auf die Annahme durch FIAON, bindend bis ${pr ? kapitalTag(pr.bindungBis) : "—"}; Prüfsumme ${e.hash.slice(0, 12)}…, Laufzeit ${e.jahre} Jahre (Rate ${kapitalCEurCent(e.plan.monatsrateCents)}), LLC „${e.wahl.llc.wunsch}“${e.wahl.llc.alternative1 ? ` (Ausweich: ${[e.wahl.llc.alternative1, e.wahl.llc.alternative2].filter(Boolean).join(", ")})` : ""}, ${!par.fastTrackWahl ? "Sofortbeginn ausdrücklich verlangt" : ft ? `Fast-Track gewählt (${kapitalCEur(kapitalCHeuteCents(par, true))}), Sofortbeginn ausdrücklich verlangt` : `OHNE Fast-Track (${kapitalCEur(kapitalCHeuteCents(par, false))}), Sofortbeginn ausdrücklich verlangt`}, Unterschrift ${e.unterschrift.art}`);
   void kapitalCEingangNacharbeit(id).catch((err) => console.error(`[FIAON-KAPITAL-C] ${d.ref}: Nacharbeit des Eingangs:`, err));
   return { status: 200, body: { ok: true, status: "eingereicht", ...(await kapitalCEingereichtAntwort((await angebotLesen({ id }))!)) } };
 }
@@ -1039,7 +1040,7 @@ export async function kapitalCFertigstellen(id: number): Promise<{ ok: boolean; 
       const [pdfZeile] = (await sqlPool`SELECT vertrag_pdf FROM fiaon_global_angebote WHERE id = ${id}`) as any[];
       const firma = { art: "privat", land: k.land, name: kapitalCName(k), rechtsform: "Privatperson", registergericht: null, registernummer: null, strasse: k.strasse, plz: k.plz, ort: k.ort, ustId: null, website: null, quelleRegister: null };
       const ansprechpartner = { anrede: k.anrede, vorname: k.vorname, nachname: k.nachname, funktion: "Privatperson", email: k.email, telefon: k.telefon };
-      const bestaetigungen = { annahme: KAPITAL_KNOPF, sofortBeginn: w?.sofortBeginn ?? true, ...(d.parameter.fastTrackWahl ? { fastTrack: ft } : {}), gelesen: true, am: new Date(z.angenommen_am).toISOString(), kapitalangebot: true, kapitalPrivat: true,
+      const bestaetigungen = { annahme: kapitalCKnopf(d.parameter), sofortBeginn: w?.sofortBeginn ?? true, ...(d.parameter.fastTrackWahl ? { fastTrack: ft } : {}), gelesen: true, am: new Date(z.angenommen_am).toISOString(), kapitalangebot: true, kapitalPrivat: true,
         // E-506: bestehende Gesellschaft — „Mein Auftrag“ nennt Etappe 1 dann „Ihre Gesellschaft in Ordnung“ (etappeTextFuerAkte).
         ...(d.parameter.bestand ? { kapitalBestand: true } : {}),
         laufzeitJahre: w?.laufzeitJahre ?? null,

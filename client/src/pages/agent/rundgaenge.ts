@@ -1595,8 +1595,8 @@ export const RUNDGANG_FIRMEN: RundgangSchritt[] = [
     text: "„Persönliches Angebot erstellen“ an der Karte legt das Kapital-Angebot selbst an: Rahmen von, bis und vorgewählt (der Kunde "
       + "stellt auf seiner Seite dazwischen ein), Bundesstaat (Delaware ist Standard), Anrede, Name, E-Mail und Wohnsitz — Geburtsdatum "
       + "und Anschrift trägt der Kunde selbst ein. Danach hast du den Link mit „Link kopieren“, „Seite öffnen“ und den fertigen Sätzen für "
-      + "WhatsApp und Mail. Das System schickt dem Kunden nichts — du schickst den Link. Auf seiner Seite klickt der Kunde „Prüfung "
-      + "starten“ — das kostet ihn nichts und bindet ihn nicht. Justin prüft und gibt frei; dann unterschreibt der Kunde auf derselben Seite.",
+      + "WhatsApp und Mail. Das System schickt dem Kunden nichts — du schickst den Link. Auf seiner Seite füllt der Kunde alles aus, "
+      + "unterschreibt und klickt „Prüfung starten“. Nimmt Justin an, steht der Vertrag — der Kunde muss danach nichts mehr tun.",
     tipp: "Gibt es zur Adresse schon ein offenes Angebot, bekommst du dessen Link — ein zweites entsteht nie. Liegt schon ein "
       + "unterschriebener, angenommener oder abgelehnter Auftrag vor, legt der Knopf nichts an und sagt dir, warum: dann mit Justin klären. "
       + "Nach Justins Entscheidung bekommt die Gesprächsperson im Office den Auftrag „Ergebnis melden“ und ruft den Kunden an.",
@@ -1611,9 +1611,9 @@ export const RUNDGANG_FIRMEN: RundgangSchritt[] = [
       + "fordert sein Angebot selbst an — nur für Kunden aus Deutschland und der Schweiz mit Kapital. „Angebot gemeinsam öffnen“ zeigt die "
       + "Sätze, mit denen ihr den Kunden am Telefon durch den Honorarrechner führt. Österreich gilt seit dem 16.12. wie alle Klienten: "
       + "Dort nimm das persönliche Angebot (der Honorarrechner nimmt aus Österreich nur eine Anfrage an). Andere Länder, ab 1 Mio. US-$, "
-      + "bestehende LLC oder ohne Kapital: Das Angebot kommt persönlich von Justin. Beim persönlichen Angebot startet der Kunde zuerst "
-      + "die Prüfung; erst nach Justins Freigabe unterschreibt er. Beim Honorarrechner unterschreibt er gleich und steht dann auf "
-      + "„eingereicht“ — das ist noch kein Vertrag und keine Rechnung, erst Justins Auftragsbestätigung macht den Vertrag.",
+      + "bestehende LLC oder ohne Kapital: Das Angebot kommt persönlich von Justin. Unterschreibt der Kunde im Angebot (beim persönlichen "
+      + "Angebot heißt der Knopf „Prüfung starten“), steht er auf „eingereicht“: Das ist noch kein Vertrag und keine Rechnung. Erst Justins "
+      + "Auftragsbestätigung macht den Vertrag — der Kunde muss danach nichts mehr tun.",
   },
   {
     // E-556 (08.12.2026): Vorher „Über Konto, Karte und Rahmen entscheidet allein das Institut; die Dollar-Zahl am Paket …;
@@ -2000,9 +2000,9 @@ export const RUNDGANG_GLOBAL_AUFTRAEGE: RundgangSchritt[] = [
   // E-550 (07.12.2026) — ohne `ziel`: Der Block „Prüfung vor dem Auftrag“ steht nur an einem Kapital-Angebot mit diesem Schalter.
   {
     titel: "Prüfung vor dem Auftrag: freigeben oder ablehnen.",
-    // E-584 (17.12.2026): der Knopf heißt jetzt „Prüfung starten“ (vorher „Zur Prüfung einreichen“) — so laufen auch alle Angebote aus
-    // dem Office (Daniels Knopf „Persönliches Angebot erstellen“); nach der Entscheidung meldet die Gesprächsperson das Ergebnis (E-570).
-    text: "Bei manchen Kapital-Angeboten — und bei jedem persönlichen Angebot aus dem Office — erteilt der Kunde den Auftrag nicht sofort, "
+    // E-584 (17.12.2026): der Knopf heißt jetzt „Prüfung starten“ (vorher „Zur Prüfung einreichen“); nach der Entscheidung meldet die
+    // Gesprächsperson das Ergebnis (E-570).
+    text: "Bei manchen Kapital-Angeboten erteilt der Kunde den Auftrag nicht sofort, "
       + "sondern startet mit „Prüfung starten“ die Prüfung — das ist noch keine Bestellung, es kostet nichts und bindet niemanden. Am Angebot steht dann "
       + "„Zur Prüfung eingereicht — bitte entscheiden“, dazu wann eingereicht wurde, bis wann die Entscheidung zugesagt ist, die Auswahl "
       + "(Rahmen, Laufzeit, Gesellschaft, Fast-Track), die Angaben und eine Zeile mit der Prüfliste. „Freigeben“ öffnet auf der Kundenseite "

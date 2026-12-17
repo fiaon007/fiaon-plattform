@@ -523,7 +523,7 @@ sammelAus(kundensaetze.length + anweisungen.length);
     && box[0].text.startsWith("Deutschland, Österreich und Schweiz, mit Kapital, unter 1 Mio. US-$") && box[0].text.includes("„Persönliches Angebot erstellen“")
     && box[0].text.includes("persönlicher Weg (Justin legt das Angebot an)") && !/^Nur Deutschland und Schweiz/.test(box[0].text)
     // E-584 (17.12.2026): direkt nach dem persönlichen Angebot die Anweisung „Prüfung starten“ (kostet nichts, bindet nicht; Unterschrift nach der Freigabe).
-    && !box[2].kunde && box[1].text.startsWith("Beim persönlichen Angebot klickt der Kunde auf seiner Seite „Prüfung starten“") && box[1].text.includes("nach Justins Freigabe unterschreibt der Kunde")
+    && !box[2].kunde && box[1].text.startsWith("Beim persönlichen Angebot füllt der Kunde auf seiner Seite alles aus, unterschreibt und klickt „Prüfung starten“") && box[1].text.includes("nimmt Justin an, steht der Vertrag")
     && box[2].text.startsWith("Zweitweg, nur Deutschland und Schweiz: der Honorarrechner") && box[2].text.includes("aus Österreich nimmt er nur eine Anfrage an")
     && box[3].kunde && box[3].text.startsWith("„Ihr persönliches Angebot fordern Sie auf fiaon.com im Honorarrechner an."));
   ok("Angebot gemeinsam öffnen: Honorarrechner, Auftrag online, Vertrag mit der Auftragsbestätigung, vorher zahlen Sie nichts",

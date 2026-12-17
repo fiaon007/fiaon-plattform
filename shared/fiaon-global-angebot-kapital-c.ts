@@ -208,6 +208,15 @@ export interface KapitalCParameter {
    * selbstbewusst. Nur Seite und Übersicht; der Vertragstext bleibt wortgleich. Ohne Schalter unverändert.
    */
   tonZusage?: boolean;
+  /**
+   * E-584 (Justin 17.12.2026: „der Klient macht alles fertig inkl. Unterschrift und schickt es in die Prüfung — wenn wir annehmen, ist der
+   * Vertrag angenommen, der Klient hat danach nichts mehr zu tun“; Knopf „Prüfung starten“, nie „zahlungspflichtig“). Nur zusammen mit
+   * pruefVorbehalt: Der Klient beauftragt als Unternehmer (§ 14 BGB) für den Aufbau seines Unternehmens in den USA — damit gilt die
+   * Knopf-Pflicht „zahlungspflichtig“ (§ 312j Abs. 3 BGB, nur Verbraucherverträge) nicht, und sein Klick auf „Prüfung starten“ reicht
+   * seinen unterschriebenen Auftrag verbindlich zur Prüfung ein; unsere Annahme schließt den Vertrag. Ziffer 1 nennt die Unternehmer-
+   * Eigenschaft, die Unterschrift bestätigt sie, das Widerrufsrecht der Ziffer 10 räumt FIAON freiwillig ein. Ohne Schalter unverändert.
+   */
+  unternehmer?: true;
   /** Tag der letzten Registerprüfung (JJJJ-MM-TT) — steht als „Stand …“ im Satz; leer = ohne Datum */
   buerginStandAm: string;
   /**
@@ -1263,7 +1272,9 @@ export function kapitalCZiffern(d: KapitalCDaten, opt: KapitalCDarstellung = {})
     ] },
   ];
   // E-540: mit Prüfvorbehalt läuft das fertige Ergebnis durch die Nachbearbeitung — ohne Schalter bleibt jeder Absatz wortgleich.
-  return par.pruefVorbehalt ? kapitalCPruefZiffern(ziffern) : ziffern;
+  const zPruef = par.pruefVorbehalt ? kapitalCPruefZiffern(ziffern) : ziffern;
+  // E-584: als Unternehmer — Ziffer 1 nennt es, Ziffer 10 freiwillig, überall der Knopf „Prüfung starten“.
+  return par.unternehmer ? kapitalCUnternehmerZiffern(zPruef) : zPruef;
 }
 
 // ── HTML des Vertrags (dieselbe Gestalt wie Fassung A/B: gv-Klassen aus GLOBAL_VERTRAG_CSS/ANGEBOT_VERTRAG_CSS) ──
@@ -1302,7 +1313,7 @@ function unterschriftHtml(u: KapitalUnterschriftVermerk): string {
 }
 function annahmeBlock(d: KapitalCDaten, a: KapitalCAnnahmeVermerk | null): string {
   // E-540: mit Prüfvorbehalt ein eigener Block (Auftrags- und Annahmevermerk) — ohne Schalter bleibt dieser Code Zeichen für Zeichen.
-  if (d.parameter.pruefVorbehalt) return annahmeBlockPruef(d, a);
+  if (d.parameter.pruefVorbehalt) return d.parameter.unternehmer ? kapitalCUnternehmerTausch(annahmeBlockPruef(d, a)) : annahmeBlockPruef(d, a);
   const name = kapitalCName(d.kunde);
   const fiaon = `<div class="sig-col"><div class="gv-sig-kopf">Für FIAON</div><div class="gv-sig-feld"><span class="gv-leise">Angebot der ${escHtml(FIAON_FIRMA.name)}, vertreten durch ${escHtml(FIAON_FIRMA.director)}, Director</span></div><div class="sig-line">${escHtml(FIAON_FIRMA.name)}</div></div>`;
   const buergin = `<div class="sig-col"><div class="gv-sig-kopf">Für die Bürgin (Ziffer 5)</div><div class="gv-sig-feld"><span class="gv-leise">Beitritt der ${escHtml(d.buergin.name)}, vertreten durch ${escHtml(d.buergin.vertreter)}, ${escHtml(d.buergin.funktion)}</span></div><div class="sig-line">${escHtml(d.buergin.name)}</div></div>`;
@@ -1743,7 +1754,8 @@ export function kapitalCSeite(d: KapitalCDaten, token?: string): KapitalCSeite {
     ...(par.kostenLeise === true ? { kostenLeise: true as const } : {}),
   };
   // E-540: mit Prüfvorbehalt läuft die fertige Seite durch die Nachbearbeitung — ohne Schalter bleibt jeder Text wortgleich.
-  return par.pruefVorbehalt ? kapitalCPruefSeite(seite, d) : seite;
+  const sPruef = par.pruefVorbehalt ? kapitalCPruefSeite(seite, d) : seite;
+  return par.unternehmer ? kapitalCUnternehmerTausch(sPruef) : sPruef;
 }
 /** E-550 (Nachbesserung): Mit „Kosten leise“ nennt die Kachel „EIN und ITIN“ den Fast-Track nicht mehr (er ist ein stilles Kästchen). */
 export const KAPITAL_C_EIN_LEISE = "EIN-Antrag vollständig vorbereitet";
@@ -1815,7 +1827,8 @@ export function kapitalCBestellUebersicht(d: KapitalCDaten, laufzeitJahre: numbe
     ],
   };
   // E-540: mit Prüfvorbehalt die Zeilen zum Vertragsschluss (§ 312j Abs. 2 BGB) — ohne Schalter wortgleich (auch uebersichtJe).
-  return par.pruefVorbehalt ? kapitalCPruefUebersicht(u) : u;
+  const uPruef = par.pruefVorbehalt ? kapitalCPruefUebersicht(u) : u;
+  return par.unternehmer ? kapitalCUnternehmerTausch(uPruef) : uPruef;
 }
 /** Die Zeile „Laufzeit der Finanzierung“ der Übersicht — eine Quelle für Server (Vorschlag) und Seite (Wahl des Kunden). */
 export const KAPITAL_C_LAUFZEIT_LABEL = "Laufzeit der Finanzierung";
@@ -1890,7 +1903,8 @@ export function kapitalCAnnahmeTexte(d: KapitalCDaten): KapitalCAnnahmeTexte {
     ...(DK ? { angabenFehlen: KAPITAL_C_ANNAHME.angabenFehlen } : {}),
   };
   // E-540: mit Prüfvorbehalt „Auftrag erteilen“ statt „annehmen“ — ohne Schalter wortgleich.
-  return par.pruefVorbehalt ? kapitalCPruefAnnahmeTexte(t, d) : t;
+  const tPruef = par.pruefVorbehalt ? kapitalCPruefAnnahmeTexte(t, d) : t;
+  return par.unternehmer ? kapitalCUnternehmerAnnahmeTexte(tPruef, d) : tPruef;
 }
 export const KAPITAL_C_ANNAHME = {
   fehltLaufzeit: "Bitte wählen Sie Ihre Laufzeit.",
@@ -2545,6 +2559,70 @@ function kapitalCPruefUebersicht(u: { titel: string; zeilen: { label: string; we
     return [z];
   }) };
 }
+// ═══════════════════════════════════════════════════════════════════════════
+// E-584 — ALS UNTERNEHMER: Knopf „Prüfung starten“ (statt „Auftrag zahlungspflichtig erteilen“), sonst der Prüfvorbehalt E-540
+// ═══════════════════════════════════════════════════════════════════════════
+export const KAPITAL_C_UNTERNEHMER = {
+  knopf: "Prüfung starten",
+  knopfSendet: "Ihre Prüfung wird gestartet …",
+  titel: "Prüfung starten",
+  sub: "Ihre Angaben, Laufzeit, Name, Ihre Wahl zum Fast-Track, ein Haken und Ihre Unterschrift — dann prüfen wir Ihren Auftrag und antworten innerhalb von sieben Tagen per E-Mail.",
+  subOhneWahl: "Ihre Angaben, Laufzeit, Name, ein Haken und Ihre Unterschrift — dann prüfen wir Ihren Auftrag und antworten innerhalb von sieben Tagen per E-Mail.",
+  gelesenVorne: "Ich erteile diesen Auftrag als Unternehmer für den Aufbau meines Unternehmens in den USA.",
+  ziffer1: "Der Auftraggeber schließt diesen Vertrag als Unternehmer (§ 14 BGB) für den Aufbau seiner Geschäftstätigkeit in den USA; das bestätigt er mit seiner Unterschrift.",
+  widerrufAlt: "Der Auftraggeber kann diesen Vertrag als Verbraucher binnen vierzehn Tagen",
+  widerrufNeu: "FIAON räumt dem Auftraggeber freiwillig ein Widerrufsrecht ein: Er kann diesen Vertrag binnen vierzehn Tagen",
+  unterKnopf: (betrag: string, zahlbar: string) => `Mit Ihrer Unterschrift reichen Sie Ihren Auftrag zur Prüfung ein. Nehmen wir ihn an, kommt Ihr Vertrag zustande — Sie müssen dann nichts weiter tun. Vorher zahlen Sie nichts; mit unserer Auftragsbestätigung erhalten Sie Ihren Vertrag als PDF und die Rechnung über ${betrag}, zahlbar ${zahlbar} per Überweisung.`,
+  leserAlt: "Ihren Auftrag erteilen Sie unten auf der Seite", leserNeu: "Ihre Prüfung starten Sie unten auf der Seite",
+  gesperrtAlt: "sobald Sie Ihren Auftrag erteilen können.", gesperrtNeu: "sobald Sie die Prüfung starten können.",
+  sofortAlt: "können Sie den Auftrag deshalb nicht erteilen.", sofortNeu: "können Sie die Prüfung deshalb nicht starten.",
+} as const;
+/** Der Knopf, mit dem der Klient seinen Auftrag abgibt — für Verlauf, Vermerk und Bestätigungen (eine Quelle). */
+export function kapitalCKnopf(par: Pick<KapitalCParameter, "unternehmer" | "pruefVorbehalt">): string {
+  return par.unternehmer && par.pruefVorbehalt ? KAPITAL_C_UNTERNEHMER.knopf : KAPITAL_KNOPF;
+}
+/** Tief durch Texte (Zeichenketten, Listen, Objekte): der Knopf in Anführungszeichen → „Prüfung starten“. Rein. */
+export function kapitalCUnternehmerTausch<T>(x: T): T {
+  const alt = `„${KAPITAL_KNOPF}“`; const neu = `„${KAPITAL_C_UNTERNEHMER.knopf}“`;
+  // Im Vermerk des PDFs („Mit der Unterschrift bestätigt: „…““) steht die Unternehmer-Bestätigung mit — wie über der Unterschrift.
+  const gAlt = `„${KAPITAL_C_GELESEN_TEXT}“`; const gNeu = `„${KAPITAL_C_UNTERNEHMER.gelesenVorne} ${KAPITAL_C_GELESEN_TEXT}“`;
+  const gehe = (v: unknown): unknown => {
+    if (typeof v === "string") return v.split(alt).join(neu).split(gAlt).join(gNeu);
+    if (Array.isArray(v)) return v.map(gehe);
+    if (v && typeof v === "object") return Object.fromEntries(Object.entries(v as Record<string, unknown>).map(([k, w]) => [k, gehe(w)]));
+    return v;
+  };
+  return gehe(x) as T;
+}
+/** Ziffer 1 mit der Unternehmer-Eigenschaft, Ziffer 10 mit dem freiwilligen Widerrufsrecht, der Knopf überall „Prüfung starten“. */
+function kapitalCUnternehmerZiffern(ziffern: AngebotZiffer[]): AngebotZiffer[] {
+  const U = KAPITAL_C_UNTERNEHMER;
+  return kapitalCUnternehmerTausch(ziffern).map((z) => {
+    if (z.nr === 1) return { ...z, absaetze: [...z.absaetze.slice(0, 1), p(U.ziffer1), ...z.absaetze.slice(1)] };
+    if (z.nr === 10) return { ...z, absaetze: z.absaetze.map((a) => (a && (a as { art?: string }).art === "p" ? { ...a, text: tauschen(String((a as { text?: string }).text ?? ""), U.widerrufAlt, U.widerrufNeu) } : a)) };
+    return z;
+  });
+}
+/** Annahme-Texte als Unternehmer: Knopf und Titel „Prüfung starten“, Unternehmer-Satz vor „gelesen“, Satz unter dem Knopf ohne Bestell-Wort. */
+function kapitalCUnternehmerAnnahmeTexte(t: KapitalCAnnahmeTexte, d: KapitalCDaten): KapitalCAnnahmeTexte {
+  const U = KAPITAL_C_UNTERNEHMER; const par = d.parameter;
+  const zahlbar = kapitalCZahlbar(par.zahlungszielTage);
+  const t2 = kapitalCUnternehmerTausch(t);
+  return {
+    ...t2,
+    titel: U.titel,
+    sub: par.fastTrackWahl ? U.sub : U.subOhneWahl,
+    knopf: U.knopf,
+    knopfSendet: U.knopfSendet,
+    gelesen: `${U.gelesenVorne} ${t2.gelesen}`,
+    unterKnopf: U.unterKnopf(kapitalCEur(kapitalCHeuteCents(par)), zahlbar),
+    leserSatz: tauschen(t2.leserSatz, U.leserAlt, U.leserNeu),
+    gesperrt: tauschen(t2.gesperrt, U.gesperrtAlt, U.gesperrtNeu),
+    sofortUnter: tauschen(t2.sofortUnter, U.sofortAlt, U.sofortNeu),
+    ...(t2.unterKnopfOhne !== undefined ? { unterKnopfOhne: U.unterKnopf(kapitalCEur(kapitalCHeuteCents(par, false)), zahlbar) } : {}),
+  };
+}
+
 /** Annahme-Texte mit Prüfvorbehalt: „Auftrag erteilen“ statt „annehmen“, Satz unter dem Knopf mit Prüfung und Auftragsbestätigung. */
 function kapitalCPruefAnnahmeTexte(t: KapitalCAnnahmeTexte, d: KapitalCDaten): KapitalCAnnahmeTexte {
   const A = KAPITAL_C_PRUEFUNG.annahme; const par = d.parameter;
@@ -2620,6 +2698,7 @@ function kapitalCParameterRoh(roh: Partial<KapitalCParameter> | null | undefined
     buerginAktiv: typeof r.buerginAktiv === "boolean" ? r.buerginAktiv : basis.buerginAktiv,
     ...(r.buerginMitAnnahme === true ? { buerginMitAnnahme: true } : {}),
     ...(r.tonZusage === true ? { tonZusage: true } : {}),
+    ...(r.unternehmer === true ? { unternehmer: true as const } : {}),
     buerginStandAm: ISO.test(String(r.buerginStandAm ?? "")) ? String(r.buerginStandAm) : basis.buerginStandAm,
     unterschriftFrei: typeof r.unterschriftFrei === "boolean" ? r.unterschriftFrei : basis.unterschriftFrei,
     begleitMonate: zahl("begleitMonate", 1, 60),

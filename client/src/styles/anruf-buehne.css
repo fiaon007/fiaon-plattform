@@ -1,383 +1,276 @@
 /* ═══════════════════════════════════════════════════════════════════════════
-   DIE ANRUFBÜHNE (24.08.2026)
+   DIE ANRUFBÜHNE — Neuauftritt (E-585, 18.12.2026)
 
-   Justin: „Das gesamte Design vom Phone, und wenn man's minimiert, das soll
-   VIEL VIEL moderner, cinematischer aussehen und funktional sein — perfekt
-   bedienbar auf Handy und PC. Weg mit dem Handy, das ist unpraktisch —
-   irgendwas 3D mit guten Animationen, Farbverläufen und sowas."
+   VORHER: dunkles Navy-Glas mit blauer „Aurora", blaue Kanten, 3D-Neigung zur
+   Maus. NACHHER: die Regeln des neuen Office (E-567) — kein Blau, Weiß,
+   Milchglas, Graphit; Farbe nur als kleiner Punkt.
 
-   VORHER: ein gezeichnetes Telefon (Titanrahmen, Kantenlicht, Displaybett,
-   Glasreflex), mittig auf dem Bildschirm, hinter einem Schleier, der die Seite
-   sperrte.
-   NACHHER: eine Glaskonsole, die neben der Arbeit steht statt davor.
+   EINE dunkle Fläche: das laufende Gespräch. Sobald die Bühne die
+   Gesprächsansicht enthält, wird sie Graphit (wie der Anrufbildschirm am
+   iPhone). Alles andere ist helles Milchglas.
 
-   WIE DIE TIEFE ENTSTEHT — vier Lagen, keine davon gemalt:
-     1. AURORA    drei weiche Farbfelder, die hinter dem Glas langsam wandern.
-                  Sie sind der einzige Grund, warum die Fläche „lebt" —
-                  ein statischer Verlauf sieht nach Bild aus, ein wandernder
-                  nach Licht.
-     2. GLAS      starke Weichzeichnung mit Übersättigung. Erst die Sättigung
-                  macht aus Milchglas echtes Glas: Farben DAHINTER bleiben
-                  Farben, statt zu Grau zu verwaschen.
-     3. KANTEN    ein heller Saum oben innen, ein dunkler unten. Das ist die
-                  Rundung — ohne sie ist es ein Rechteck mit Unschärfe.
-     4. SCHATTEN  drei gestaffelt: einer nah und hart (die Kante liegt auf),
-                  einer mittel, einer sehr weit und weich (der Raum darunter).
-
-   Auf Zeigergeräten kippt die Konsole zusätzlich leicht zur Maus (--ab-neig-*
-   aus AnrufBuehne.tsx). Präfix .ab-
+   Drei Größen: voll (wählen), konsole (Ecke / im Gespräch), pille (minimiert).
+   Präfix .ab- · Ebenen: Schleier 398, Bühne 400.
    ═══════════════════════════════════════════════════════════════════════════ */
 
-/* ── Der Schleier: NUR beim Wählen ───────────────────────────────────────── */
+/* ── Farben und Kurven des Telefons ──────────────────────────────────────────
+   Mit Rückfallwerten: Das Telefon steht auch im Chefbüro, wo office-neu.css
+   nicht geladen ist. */
+.ab-flaeche, .ab-pille, .ab-schleier, .fi-ein, .fi-ri-ueber-geraet {
+  --tel-schrift: var(--on-schrift, Inter, -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, sans-serif);
+  --tel-kurve: var(--on-kurve, cubic-bezier(.16,1,.3,1));
+  --tel-feder: var(--on-feder, cubic-bezier(.34,1.3,.5,1));
+  --tel-knopf: var(--on-knopf, linear-gradient(180deg,#2c2c2e,#1d1d1f));
+  --tel-buehne: linear-gradient(180deg,#2c2c2e 0%,#1d1d1f 100%);
+  --tel-rot: #ff3b30;
+  --tel-gruen: #34c759;
+  --tel-orange: #ff9f0a;
+  /* hell */
+  --tel-tinte: var(--on-tinte, #1d1d1f);
+  --tel-text: var(--on-text, #3a3a3c);
+  --tel-leise: var(--on-leise, #6e6e73);
+  --tel-zart: #8e8e93;
+  --tel-linie: rgba(0,0,0,.06);
+  --tel-fuell: rgba(120,120,128,.1);
+  --tel-fuell-2: rgba(120,120,128,.17);
+  --tel-karte: rgba(120,120,128,.07);
+  --tel-feld: #fff;
+  --tel-feld-rand: rgba(0,0,0,.1);
+}
+/* dunkel: das laufende Gespräch, die Vollbild-Ansichten darin, Pille, Klingelkarte */
+.ab-flaeche:has(.fi-tel-gespraech), .fi-tel-gespraech, .fi-tel-voll, .ab-pille, .fi-ein {
+  --tel-tinte: #fff;
+  --tel-text: rgba(255,255,255,.8);
+  --tel-leise: rgba(255,255,255,.6);
+  --tel-zart: rgba(255,255,255,.44);
+  --tel-linie: rgba(255,255,255,.1);
+  --tel-fuell: rgba(255,255,255,.12);
+  --tel-fuell-2: rgba(255,255,255,.2);
+  --tel-karte: rgba(255,255,255,.07);
+  --tel-feld: rgba(255,255,255,.08);
+  --tel-feld-rand: rgba(255,255,255,.14);
+}
+
+/* ── Der Schleier: NUR beim Wählen — neutral, nicht blau ─────────────────── */
 .ab-schleier{
   position:fixed;inset:0;z-index:398;
-  background:rgba(3,7,18,.58);
-  backdrop-filter:blur(10px) saturate(120%);
-  -webkit-backdrop-filter:blur(10px) saturate(120%);
-  animation:abEin .3s ease both;
+  background:rgba(29,29,31,.26);
+  backdrop-filter:blur(14px) saturate(140%);
+  -webkit-backdrop-filter:blur(14px) saturate(140%);
+  animation:abEin .28s ease both;
 }
 @keyframes abEin{from{opacity:0}to{opacity:1}}
 
-/* ── Die Fläche ──────────────────────────────────────────────────────────── */
+/* ── Die Fläche: weißes Milchglas ────────────────────────────────────────── */
 .ab-flaeche{
   position:fixed;z-index:400;
   display:flex;flex-direction:column;
-  border-radius:26px;overflow:hidden;isolation:isolate;
-  background:linear-gradient(165deg,rgba(23,38,71,.72),rgba(10,19,40,.78));
-  border:1px solid rgba(255,255,255,.14);
-  backdrop-filter:blur(28px) saturate(180%);
-  -webkit-backdrop-filter:blur(28px) saturate(180%);
+  border-radius:28px;overflow:hidden;isolation:isolate;
+  font-family:var(--tel-schrift);font-size:14px;color:var(--tel-tinte);
+  -webkit-font-smoothing:antialiased;
+  background:rgba(255,255,255,.93);
+  backdrop-filter:blur(30px) saturate(150%);
+  -webkit-backdrop-filter:blur(30px) saturate(150%);
   box-shadow:
-    0 1px 2px rgba(2,6,23,.6),
-    0 16px 36px -14px rgba(2,6,23,.7),
-    0 60px 120px -40px rgba(2,6,23,.85),
-    inset 0 1px 0 rgba(255,255,255,.18),
-    inset 0 -1px 0 rgba(0,0,0,.35);
-  color:#e5e7eb;
-  transform-style:preserve-3d;
-  transition:transform .45s cubic-bezier(.2,.8,.2,1),opacity .35s ease,
-             width .45s cubic-bezier(.2,.8,.2,1),height .45s cubic-bezier(.2,.8,.2,1);
+    0 0 0 .5px rgba(0,0,0,.08),
+    0 2px 6px rgba(0,0,0,.05),
+    0 24px 60px -22px rgba(0,0,0,.3),
+    0 60px 120px -40px rgba(0,0,0,.28),
+    inset 0 1px 0 #fff;
+  transition:transform .42s var(--tel-kurve),opacity .3s ease;
 }
-.ab-flaeche[data-drin="0"]{opacity:0;transform:translateY(18px) scale(.97)}
+.ab-flaeche button,.ab-flaeche input,.ab-flaeche select,.ab-flaeche textarea{font-family:inherit}
+.ab-flaeche[data-drin="0"]{opacity:0;transform:translateY(16px) scale(.98)}
 
-/* Im Gespräch: kompakt an der Ecke, mit Perspektive und Neigung. */
+/* Ecke: links unten — rechts liegt die Akten-Lade. Ruhig, ohne Neigung. */
 .ab-flaeche.konsole{
-  /* 25.08.2026 (Florentine): Die Konsole lag rechts unten — genau AUF der
-     Akten-Lade, in der man während des Gesprächs arbeitet, und überdeckte
-     deren Knöpfe. Links unten liegt keine Lade; 92px Abstand lassen den
-     Stift darunter frei. */
   left:22px;bottom:92px;width:min(392px,calc(100vw - 36px));
   max-height:min(74vh,640px);
-  transform:perspective(1600px) rotateX(var(--ab-neig-x,.8deg)) rotateY(var(--ab-neig-y,0deg));
+  transform:none;
 }
-.ab-flaeche.konsole[data-drin="0"]{transform:perspective(1600px) translateY(26px) scale(.96)}
-.ab-flaeche.konsole:hover{
-  box-shadow:
-    0 1px 2px rgba(2,6,23,.6),
-    0 20px 44px -14px rgba(2,6,23,.75),
-    0 70px 140px -40px rgba(37,99,235,.35),
-    inset 0 1px 0 rgba(255,255,255,.22),
-    inset 0 -1px 0 rgba(0,0,0,.35);
-}
+.ab-flaeche.konsole[data-drin="0"]{transform:translateY(16px) scale(.98)}
 
-/* Beim Wählen: mittig und größer — dort arbeitet ohnehin niemand nebenher. */
+/* Wählen: mittig. */
 .ab-flaeche.voll{
   left:50%;top:50%;transform:translate(-50%,-50%);
-  width:min(420px,calc(100vw - 32px));max-height:min(88vh,760px);
+  width:min(400px,calc(100vw - 32px));max-height:min(90vh,780px);
 }
-.ab-flaeche.voll[data-drin="0"]{transform:translate(-50%,calc(-50% + 20px)) scale(.97)}
+.ab-flaeche.voll[data-drin="0"]{transform:translate(-50%,calc(-50% + 16px)) scale(.98)}
 
-/* ── Die Aurora ──────────────────────────────────────────────────────────── */
-.ab-aurora{position:absolute;inset:-40%;z-index:0;pointer-events:none;opacity:.55;filter:blur(46px)}
-.ab-aurora i{position:absolute;display:block;border-radius:50%}
-.ab-aurora-a{width:58%;height:58%;left:-6%;top:-4%;
-  background:radial-gradient(circle,rgba(37,99,235,.85),transparent 66%);
-  animation:abWandernA 22s ease-in-out infinite}
-.ab-aurora-b{width:52%;height:52%;right:-8%;top:18%;
-  background:radial-gradient(circle,rgba(14,165,233,.6),transparent 66%);
-  animation:abWandernB 27s ease-in-out infinite}
-.ab-aurora-c{width:46%;height:46%;left:22%;bottom:-10%;
-  background:radial-gradient(circle,rgba(99,102,241,.55),transparent 66%);
-  animation:abWandernC 31s ease-in-out infinite}
-@keyframes abWandernA{0%,100%{transform:translate(0,0) scale(1)}50%{transform:translate(26%,16%) scale(1.18)}}
-@keyframes abWandernB{0%,100%{transform:translate(0,0) scale(1.1)}50%{transform:translate(-22%,20%) scale(.9)}}
-@keyframes abWandernC{0%,100%{transform:translate(0,0) scale(.95)}50%{transform:translate(18%,-22%) scale(1.2)}}
+/* ── IM GESPRÄCH: die Bühne wird Graphit ─────────────────────────────────────
+   Deckend statt Glas: Eine Weichzeichnung neben WebRTC kostet am Handy Ton
+   (Klackern). Graphit braucht keinen Blur. */
+.ab-flaeche:has(.fi-tel-gespraech){
+  color:#fff;
+  background:var(--tel-buehne);
+  backdrop-filter:none;-webkit-backdrop-filter:none;
+  box-shadow:
+    0 0 0 .5px rgba(0,0,0,.5),
+    0 2px 8px rgba(0,0,0,.2),
+    0 30px 70px -24px rgba(0,0,0,.6),
+    inset 0 1px 0 rgba(255,255,255,.08);
+}
 
-/* ── Der Griff ───────────────────────────────────────────────────────────── */
+/* Die blaue Aurora ist raus — kein Blau, keine Dauer-Animation. */
+.ab-aurora{display:none}
+
+/* ── Der Griff: Strich nur am Handy, rechts zwei kleine Kreise ───────────── */
 .ab-griff{
   position:relative;z-index:1;flex:0 0 auto;
-  display:flex;align-items:center;justify-content:space-between;gap:10px;
-  padding:10px 12px 6px 16px;touch-action:none;
+  display:flex;align-items:center;justify-content:flex-end;gap:10px;
+  padding:12px 12px 2px 18px;touch-action:none;min-height:44px;
 }
-.ab-griff-strich{width:40px;height:4px;border-radius:99px;background:rgba(255,255,255,.22)}
+.ab-griff-strich{
+  display:none;position:absolute;left:50%;top:7px;transform:translateX(-50%);
+  width:36px;height:5px;border-radius:99px;background:var(--tel-fuell-2);
+}
 .ab-griff-knoepfe{display:flex;gap:6px}
 .ab-klein{
-  width:30px;height:30px;border-radius:10px;border:1px solid rgba(255,255,255,.14);
-  background:rgba(255,255,255,.07);color:#cbd5e1;
-  display:grid;place-items:center;cursor:pointer;transition:background .18s,color .18s;
+  width:30px;height:30px;border-radius:50%;border:0;cursor:pointer;
+  background:var(--tel-fuell);color:var(--tel-text);
+  display:grid;place-items:center;
+  transition:background .18s,color .18s,transform .35s var(--tel-feder);
 }
-.ab-klein:hover{background:rgba(255,255,255,.16);color:#fff}
+.ab-klein:hover{background-color:var(--tel-fuell-2);color:var(--tel-tinte)}
+.ab-klein:active{transform:scale(.9)}
+.ab-klein:focus-visible{outline:2px solid var(--tel-tinte);outline-offset:2px}
 
 .ab-inhalt{
   position:relative;z-index:1;flex:1 1 auto;min-height:0;
-  padding:4px 18px 18px;overflow-y:auto;overscroll-behavior:contain;
+  padding:2px 20px 20px;overflow-y:auto;overscroll-behavior:contain;
+  scrollbar-width:thin;scrollbar-color:rgba(0,0,0,.14) transparent;
+}
+.ab-flaeche:has(.fi-tel-gespraech) .ab-inhalt{scrollbar-color:rgba(255,255,255,.18) transparent}
+
+/* Rechner: Verkleinern und Schließen sitzen IN der Statuszeile (rechts oben),
+   statt eine eigene Zeile zu kosten — wie die Fensterknöpfe am Mac. */
+@media (min-width:701px){
+  /* Nach dem Gespräch steht hier die Wählansicht mit Karte — der Anrufknopf
+     soll ohne Rollen sichtbar sein. */
+  .ab-flaeche.konsole{max-height:min(calc(100vh - 120px),720px)}
+  .ab-griff{position:absolute;top:0;right:0;z-index:3;min-height:0;padding:14px 14px 0 0;pointer-events:none}
+  .ab-griff-knoepfe{pointer-events:auto}
+  .ab-inhalt{padding-top:12px}
 }
 
-/* ═══ MINIMIERT — die Leiste, die nie verschwindet ═════════════════════════
-   Justin: „wenn man aktuell das Phone minimiert, sieht man es nicht mehr."
-   VORHER hieß Minimieren: aus dem DOM. NACHHER bleibt diese Leiste stehen,
-   solange ein Gespräch läuft — mit laufender Zeit, Stumm und Auflegen direkt
-   darin. Man muss nichts aufklappen, um aufzulegen. */
+/* ═══ MINIMIERT — die Graphit-Kapsel, die nie verschwindet ══════════════════
+   Ohne Eintritts-Animation: Im Gespräch hält index.css alle Animationen an
+   (:root[data-gespraech] … paused). Eine angehaltene Animation mit
+   „from{opacity:0}" ließe die Kapsel unsichtbar stehen. */
 .ab-pille{
-  /* Wie die Konsole: links, damit die Akten-Lade rechts frei bleibt. */
   position:fixed;left:22px;bottom:92px;z-index:400;
-  display:flex;align-items:center;gap:12px;
-  padding:9px 14px 9px 10px;border-radius:999px;
-  background:linear-gradient(135deg,rgba(23,38,71,.86),rgba(10,19,40,.9));
-  border:1px solid rgba(147,197,253,.3);
-  backdrop-filter:blur(22px) saturate(170%);
-  -webkit-backdrop-filter:blur(22px) saturate(170%);
-  box-shadow:0 2px 6px rgba(2,6,23,.5),0 22px 48px -16px rgba(37,99,235,.5),
-             inset 0 1px 0 rgba(255,255,255,.2);
-  color:#e5e7eb;overflow:hidden;isolation:isolate;
-  animation:abPilleAuf .4s cubic-bezier(.2,.8,.2,1) both;
+  display:flex;align-items:center;gap:10px;
+  padding:7px 8px 7px 7px;border-radius:999px;
+  font-family:var(--tel-schrift);color:#fff;-webkit-font-smoothing:antialiased;
+  background:var(--tel-buehne);
+  box-shadow:
+    0 0 0 .5px rgba(0,0,0,.4),
+    0 2px 6px rgba(0,0,0,.16),
+    0 18px 44px -16px rgba(0,0,0,.55),
+    inset 0 1px 0 rgba(255,255,255,.08);
+  overflow:hidden;isolation:isolate;
   max-width:min(420px,calc(100vw - 36px));
 }
-@keyframes abPilleAuf{from{opacity:0;transform:translateY(14px) scale(.94)}to{opacity:1;transform:none}}
-.ab-pille .ab-aurora{opacity:.4;filter:blur(30px)}
-.ab-pille.schmal{left:14px;right:14px;bottom:calc(14px + env(safe-area-inset-bottom,0px));max-width:none}
-.ab-pille-inhalt{position:relative;z-index:1;flex:1 1 auto;min-width:0;
-  display:flex;align-items:center;gap:10px}
+.ab-pille button{font-family:inherit}
+.ab-pille.schmal{left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));max-width:none}
+.ab-pille-inhalt{position:relative;z-index:1;flex:1 1 auto;min-width:0;display:flex;align-items:center;gap:8px}
 .ab-pille-auf{
   position:relative;z-index:1;flex:0 0 auto;
-  width:38px;height:38px;border-radius:50%;border:0;cursor:pointer;
-  background:linear-gradient(135deg,#059669,#34d399);
+  width:44px;height:44px;border-radius:50%;border:0;cursor:pointer;
+  background:rgba(255,255,255,.12);
   display:grid;place-items:center;
-  box-shadow:0 0 0 0 rgba(52,211,153,.55);
-  animation:abPuls 2.4s ease-out infinite;
+  transition:background .18s,transform .35s var(--tel-feder);
 }
-@keyframes abPuls{0%{box-shadow:0 0 0 0 rgba(52,211,153,.5)}70%,100%{box-shadow:0 0 0 12px rgba(52,211,153,0)}}
+.ab-pille-auf:hover{background:rgba(255,255,255,.2)}
+.ab-pille-auf:active{transform:scale(.92)}
 
-/* Die Welle: fünf Striche, die atmen — sie sagt „es läuft" ohne ein Wort. */
+/* Die Welle: fünf weiße Striche. Angehalten (im Gespräch) stehen sie in
+   voller Höhe da — ein ruhiges Zeichen für „läuft". */
 .ab-welle{display:flex;align-items:center;gap:2.5px;height:16px}
-.ab-welle i{display:block;width:2.5px;border-radius:99px;background:#04231c;
+.ab-welle i{display:block;width:2.5px;border-radius:99px;background:#fff;
   animation:abWelle 1.1s ease-in-out infinite}
 .ab-welle i:nth-child(1){height:6px;animation-delay:0s}
 .ab-welle i:nth-child(2){height:11px;animation-delay:.12s}
 .ab-welle i:nth-child(3){height:16px;animation-delay:.24s}
 .ab-welle i:nth-child(4){height:11px;animation-delay:.36s}
 .ab-welle i:nth-child(5){height:6px;animation-delay:.48s}
-@keyframes abWelle{0%,100%{transform:scaleY(.45)}50%{transform:scaleY(1)}}
+@keyframes abWelle{0%,100%{transform:scaleY(1)}50%{transform:scaleY(.45)}}
+
+/* ── Inhalt der Kapsel ──────────────────────────────────────────────────── */
+.ab-kopf-name{
+  flex:1 1 auto;min-width:0;display:grid;gap:2px;text-align:left;
+  background:none;border:0;padding:0 4px 0 2px;cursor:pointer;color:inherit;min-height:44px;align-content:center;
+}
+.ab-kopf-name b{display:block;font:500 14px/1.25 var(--tel-schrift);color:#fff;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ab-kopf-name span{display:flex;align-items:center;gap:6px;
+  font:400 12.5px/1.2 var(--tel-schrift);color:rgba(255,255,255,.6);font-variant-numeric:tabular-nums}
+.ab-rec{width:6px;height:6px;border-radius:50%;background:var(--tel-rot);
+  animation:abRec 1.6s ease-in-out infinite}
+@keyframes abRec{0%,100%{opacity:1}50%{opacity:.3}}
+.ab-kopf-rund,.ab-kopf-rot{
+  flex:0 0 auto;width:40px;height:40px;border-radius:50%;border:0;cursor:pointer;
+  display:grid;place-items:center;
+  transition:background .18s,color .18s,filter .18s,transform .35s var(--tel-feder);
+}
+.ab-kopf-rund{background:rgba(255,255,255,.12);color:#fff}
+.ab-kopf-rund:hover{background:rgba(255,255,255,.2)}
+.ab-kopf-rund[data-an="1"]{background:#fff;color:#1d1d1f}
+.ab-kopf-rund:disabled{opacity:.4;cursor:default}
+.ab-kopf-rot{background:var(--tel-rot);color:#fff;box-shadow:0 8px 18px -8px rgba(255,59,48,.6)}
+.ab-kopf-rot:hover{filter:brightness(1.06)}
+.ab-kopf-rund:active,.ab-kopf-rot:active{transform:scale(.92)}
 
 @media (prefers-reduced-motion:reduce){
-  .ab-aurora i,.ab-welle i,.ab-pille-auf{animation:none}
-  .ab-flaeche,.ab-pille{transition:none}
-  .ab-flaeche.konsole{transform:none}
+  .ab-schleier,.ab-welle i,.ab-rec{animation:none}
+  .ab-flaeche,.ab-pille,.ab-klein,.ab-pille-auf,.ab-kopf-rund,.ab-kopf-rot{transition:none}
 }
 
-/* ── Handy ───────────────────────────────────────────────────────────────── */
+/* ═══ HANDY (≤ 700 px) ════════════════════════════════════════════════════
+   Wählen = ganzer Bildschirm (wie die Telefon-App), fast deckendes Milchglas.
+   Im Gespräch = ganzer Bildschirm in Graphit, Knöpfe in der Daumenzone.
+   Zur Akte: „Akte öffnen" oder Verkleinern — dann steht die Kapsel unten. */
 @media (max-width:700px){
-  /* Die Konsole ist eine Lade von unten — sie wird nur so hoch wie ihr Inhalt
-     und lässt die Akte darüber stehen und bedienbar. */
+  .ab-flaeche.voll{
+    top:0;bottom:0;left:0;right:0;width:auto;
+    height:100vh;height:100dvh;max-height:none;
+    border-radius:0;transform:none;
+    padding-top:env(safe-area-inset-top,0px);padding-bottom:0;
+    background:rgba(255,255,255,.95);box-shadow:none;
+    backdrop-filter:blur(24px) saturate(140%);-webkit-backdrop-filter:blur(24px) saturate(140%);
+  }
+  .ab-flaeche.voll[data-drin="0"]{transform:translateY(24px)}
   .ab-flaeche.konsole{
     left:0;right:0;bottom:0;width:auto;
-    max-height:min(72vh,72dvh);
-    border-radius:26px 26px 0 0;
+    max-height:min(88vh,88dvh);
+    border-radius:28px 28px 0 0;
     padding-bottom:env(safe-area-inset-bottom,0px);
     transform:none;
   }
-  .ab-flaeche.konsole[data-drin="0"]{transform:translateY(30px)}
-  .ab-flaeche.voll{
-    left:0;right:0;bottom:0;top:auto;width:auto;
-    max-height:min(94vh,94dvh);
-    border-radius:26px 26px 0 0;transform:none;
-    padding-bottom:env(safe-area-inset-bottom,0px);
+  .ab-flaeche.konsole[data-drin="0"]{transform:translateY(24px)}
+  .ab-flaeche.konsole:has(.fi-tel-gespraech){
+    top:0;height:100vh;height:100dvh;max-height:none;
+    border-radius:0;padding-top:env(safe-area-inset-top,0px);padding-bottom:0;
   }
-  .ab-flaeche.voll[data-drin="0"]{transform:translateY(30px)}
-  .ab-inhalt{padding:4px 14px 16px}
-  .ab-griff{padding:9px 10px 5px 14px}
-}
-
-/* ── Der Inhalt der minimierten Leiste ───────────────────────────────────── */
-.ab-kopf-name{
-  flex:1 1 auto;min-width:0;display:grid;gap:1px;text-align:left;
-  background:none;border:0;padding:0;cursor:pointer;color:inherit;
-}
-.ab-kopf-name b{display:block;font:500 13.5px/1.25 'Inter',sans-serif;color:#fff;
-  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.ab-kopf-name span{display:flex;align-items:center;gap:6px;
-  font:400 11.5px/1.2 'Inter',sans-serif;color:#93c5fd;font-variant-numeric:tabular-nums}
-.ab-rec{width:6px;height:6px;border-radius:50%;background:#f87171;
-  animation:abRec 1.6s ease-in-out infinite}
-@keyframes abRec{0%,100%{opacity:1}50%{opacity:.25}}
-.ab-kopf-rund,.ab-kopf-rot{
-  flex:0 0 auto;width:36px;height:36px;border-radius:50%;border:0;cursor:pointer;
-  display:grid;place-items:center;transition:filter .18s,background .18s;
-}
-.ab-kopf-rund{background:rgba(255,255,255,.1);color:#e5e7eb;border:1px solid rgba(255,255,255,.16)}
-.ab-kopf-rund[data-an="1"]{background:rgba(251,191,36,.22);border-color:rgba(251,191,36,.5);color:#fde68a}
-.ab-kopf-rund:hover{background:rgba(255,255,255,.2)}
-.ab-kopf-rot{background:linear-gradient(135deg,#dc2626,#f87171);color:#fff;
-  box-shadow:0 6px 18px -6px rgba(220,38,38,.8)}
-.ab-kopf-rot:hover{filter:brightness(1.08)}
-@media (prefers-reduced-motion:reduce){.ab-rec{animation:none}}
-
-/* ═══════════════════════════════════════════════════════════════════════════
-   DIE NACHBEREITUNG — erst eine Frage, dann nur das Offene
-   Justin: „Am Ende des Telefonats soll sowas wie Daumen rauf oder Daumen
-   runter kommen — weil ich ja während des Telefonats schon am Arbeiten bin."
-   Drei Flächen, groß genug für einen Griff ohne Hinsehen. Sie tragen Farbe,
-   damit die Hand sie unterscheidet, bevor das Auge liest.
-   ═══════════════════════════════════════════════════════════════════════════ */
-.ab-urteil{display:grid;gap:9px;margin-bottom:6px}
-.ab-urteil-knopf{
-  display:grid;grid-template-columns:46px 1fr;grid-template-rows:auto auto;
-  column-gap:14px;align-items:center;
-  padding:14px 16px;border-radius:18px;cursor:pointer;text-align:left;
-  border:1px solid rgba(255,255,255,.14);
-  background:rgba(255,255,255,.05);color:#e5e7eb;
-  transition:transform .2s cubic-bezier(.2,.8,.2,1),border-color .2s,background .2s,box-shadow .2s;
-}
-.ab-urteil-knopf:hover{transform:translateY(-2px)}
-.ab-urteil-knopf:active{transform:translateY(0) scale(.99)}
-.ab-urteil-zeichen{
-  grid-row:1/3;display:grid;place-items:center;width:46px;height:46px;border-radius:14px;
-  background:rgba(255,255,255,.07);
-}
-.ab-urteil-knopf b{font:500 15.5px/1.25 'Inter',sans-serif;color:#fff}
-.ab-urteil-knopf small{font:300 12px/1.4 'Inter',sans-serif;color:#9ca3af;margin-top:2px}
-
-.ab-urteil-knopf.gut{background:linear-gradient(135deg,rgba(5,150,105,.26),rgba(5,150,105,.06));
-  border-color:rgba(52,211,153,.45)}
-.ab-urteil-knopf.gut .ab-urteil-zeichen{background:rgba(52,211,153,.2);color:#a7f3d0}
-.ab-urteil-knopf.gut:hover{border-color:rgba(52,211,153,.85);
-  box-shadow:0 16px 34px -14px rgba(5,150,105,.7)}
-.ab-urteil-knopf.grau:hover{border-color:rgba(255,255,255,.35);
-  box-shadow:0 16px 34px -14px rgba(2,6,23,.8)}
-.ab-urteil-knopf.grau .ab-urteil-zeichen{color:#cbd5e1}
-.ab-urteil-knopf.rot{background:linear-gradient(135deg,rgba(220,38,38,.2),rgba(220,38,38,.04));
-  border-color:rgba(248,113,113,.4)}
-.ab-urteil-knopf.rot .ab-urteil-zeichen{background:rgba(248,113,113,.18);color:#fecaca}
-.ab-urteil-knopf.rot:hover{border-color:rgba(248,113,113,.8);
-  box-shadow:0 16px 34px -14px rgba(220,38,38,.6)}
-
-/* Der Weg zurück zur Frage — klein, aber immer da. Wer sich vergreift, soll
-   nicht auflegen und neu anrufen müssen. */
-.ab-nach{display:flex;flex-direction:column;gap:10px;margin-bottom:12px}
-.ab-zurueck{
-  align-self:flex-start;display:inline-flex;align-items:center;gap:5px;
-  background:none;border:0;padding:0;cursor:pointer;
-  font:400 12px/1 'Inter',sans-serif;color:#93c5fd;
-}
-.ab-zurueck:hover{color:#fff}
-
-/* Was schon erledigt ist — bestätigt, nicht gefragt. */
-.ab-erledigt{
-  display:grid;gap:5px;padding:12px 14px;border-radius:14px;
-  background:rgba(5,150,105,.14);border:1px solid rgba(52,211,153,.34);
-}
-.ab-erledigt span{display:flex;align-items:center;gap:8px;
-  font:300 12.5px/1.5 'Inter',sans-serif;color:#e5e7eb}
-.ab-erledigt span b{font-weight:500;color:#a7f3d0}
-.ab-erledigt i{flex:0 0 auto;display:grid;place-items:center;width:17px;height:17px;
-  border-radius:50%;background:rgba(52,211,153,.28);color:#a7f3d0;
-  font-style:normal;font-size:10px;font-weight:600}
-.ab-erledigt small{font:300 11.5px/1.45 'Inter',sans-serif;color:#93c5fd;margin-top:2px}
-
-@media (max-width:700px){
-  .ab-urteil-knopf{padding:13px 14px;column-gap:12px;grid-template-columns:42px 1fr}
-  .ab-urteil-zeichen{width:42px;height:42px}
-  .ab-urteil-knopf b{font-size:15px}
-}
-
-/* ── Das Zahnrad und die einzeilige Mikrofon-Warnung (24.08.2026) ──────────
-   Justin: „Mach ein Zahnrad, was als Einstellung gilt … [der Mikrofon-Kasten]
-   gehört weggeblendet und nur dort angezeigt. Wenn es notwendig ist, soll ein
-   Link angezeigt werden."
-   Das Zahnrad ist im Ruhezustand still; ist es aufgeklappt, trägt es Blau.
-   Die Warnung darunter ist EINE Zeile statt eines Kastens — sie sagt, was ist,
-   und führt mit einem Klick dorthin, wo man es ändert. */
-.fi-tel-zahnrad[data-an="1"]{background:rgba(37,99,235,.28);color:#bfdbfe}
-.fi-tel-mik-warnung{
-  display:flex;align-items:center;gap:9px;width:100%;margin-bottom:12px;
-  padding:9px 12px;border-radius:12px;cursor:pointer;text-align:left;
-  background:rgba(251,191,36,.12);border:1px solid rgba(251,191,36,.34);
-  color:#fde68a;font:400 12px/1.4 'Inter',sans-serif;
-}
-.fi-tel-mik-warnung:hover{background:rgba(251,191,36,.2);border-color:rgba(251,191,36,.6)}
-.fi-tel-mik-warnung span:nth-of-type(2){flex:1 1 auto;min-width:0}
-.fi-tel-mik-warnung-punkt{
-  flex:0 0 auto;width:7px;height:7px;border-radius:50%;background:#fbbf24;
-  animation:abRec 1.8s ease-in-out infinite;
-}
-@media (prefers-reduced-motion:reduce){.fi-tel-mik-warnung-punkt{animation:none}}
-
-/* ── Die Wege nach dem Gespräch (24.08.2026) ────────────────────────────────
-   Justin: „Das muss vom Design her cleaner aussehen … viel moderner, Glas, 3D-
-   Animationen, Farbanimationen — all sowas in allen Phasen des Telefons."
-   Jeder Weg trägt seine Beschriftung UND einen Satz darunter, der sagt, was
-   der Klick auslöst. Das ist der Unterschied zwischen elf gleich aussehenden
-   Knöpfen und einer Entscheidung, die man ohne Nachdenken trifft. */
-.fi-tel-weg{
-  display:grid;gap:2px;width:100%;text-align:left;
-  padding:12px 15px;border-radius:15px;cursor:pointer;
-  background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.13);
-  color:#e5e7eb;position:relative;overflow:hidden;
-  transition:transform .18s cubic-bezier(.2,.8,.2,1),border-color .18s,background .18s,box-shadow .18s;
-}
-.fi-tel-weg::before{
-  /* Ein Lichtstreif, der beim Überfahren durchwandert — Tiefe ohne Schatten. */
-  content:"";position:absolute;inset:0;pointer-events:none;
-  background:linear-gradient(100deg,transparent 30%,rgba(255,255,255,.1) 50%,transparent 70%);
-  transform:translateX(-100%);transition:transform .6s ease;
-}
-.fi-tel-weg:hover::before{transform:translateX(100%)}
-.fi-tel-weg:hover{transform:translateY(-1px)}
-.fi-tel-weg:active{transform:translateY(0) scale(.995)}
-.fi-tel-weg b{font:500 14px/1.3 'Inter',sans-serif;color:#fff}
-.fi-tel-weg small{font:300 11.5px/1.45 'Inter',sans-serif;color:#9ca3af}
-
-.fi-tel-weg.ton-gut{background:linear-gradient(135deg,rgba(5,150,105,.24),rgba(5,150,105,.06));
-  border-color:rgba(52,211,153,.42)}
-.fi-tel-weg.ton-gut b{color:#a7f3d0}
-.fi-tel-weg.ton-gut:hover{border-color:rgba(52,211,153,.85);box-shadow:0 14px 30px -14px rgba(5,150,105,.7)}
-.fi-tel-weg.ton-warn{background:linear-gradient(135deg,rgba(220,38,38,.16),rgba(220,38,38,.03));
-  border-color:rgba(248,113,113,.36)}
-.fi-tel-weg.ton-warn b{color:#fecaca}
-.fi-tel-weg.ton-warn:hover{border-color:rgba(248,113,113,.75);box-shadow:0 14px 30px -14px rgba(220,38,38,.6)}
-.fi-tel-weg.ton-still:hover{border-color:rgba(147,197,253,.5);box-shadow:0 14px 30px -14px rgba(2,6,23,.9)}
-
-/* Der Satz über der Auswahl: in welcher Lage steckt dieser Mensch? */
-.ab-lagesatz{
-  margin:0 0 12px;padding:10px 13px;border-radius:13px;
-  background:rgba(37,99,235,.13);border:1px solid rgba(96,165,250,.26);
-  font:300 12.5px/1.55 'Inter',sans-serif;color:#cbd5e1;
-}
-.ab-lagesatz b{color:#93c5fd;font-weight:500}
-@media (prefers-reduced-motion:reduce){.fi-tel-weg::before{display:none}}
-
-/* ═══ E-585 NACHTRAG 3 (17.12.2026): DAS TELEFON AM HANDY IST EIN VOLLBILD ═══
-   VORHER: eine Lade von unten mit max. 94 % Höhe — der Rest der Seite
-   schimmerte oben durch, die Tastatur rutschte unter die Kante, und Rand
-   lag doppelt (Bühne + Telefon). NACHHER: Wählen füllt den ganzen Bildschirm
-   (wie die Telefon-App), mit Abstand zu Notch und Home-Leiste. Im Gespräch
-   bleibt die Lade (die Akte darüber bleibt bedienbar). */
-@media (max-width:700px){
-  .ab-flaeche.voll{
-    top:0;bottom:0;left:0;right:0;height:100vh;height:100dvh;max-height:none;
-    border-radius:0;border:0;
-    padding-top:env(safe-area-inset-top,0px);
-    padding-bottom:0;
+  .ab-inhalt{padding:2px 16px calc(18px + env(safe-area-inset-bottom,0px))}
+  .ab-flaeche.konsole .ab-inhalt{padding:2px 16px 16px}
+  .ab-flaeche:has(.fi-tel-gespraech) .ab-inhalt{
+    display:flex;flex-direction:column;
+    padding:2px 18px calc(22px + env(safe-area-inset-bottom,0px));
   }
-  .ab-flaeche.voll .ab-inhalt{
-    padding:2px 16px calc(18px + env(safe-area-inset-bottom,0px));
-  }
-  .ab-flaeche.konsole .ab-inhalt{padding:2px 16px 14px}
-  .ab-flaeche.voll .ab-griff{padding:8px 12px 4px 16px}
-  .ab-klein{width:36px;height:36px;border-radius:12px}
+  .ab-griff{padding:8px 8px 0 16px;min-height:52px}
+  .ab-griff-strich{display:block}
+  /* 44 px Griff, 30 px sichtbarer Kreis (durchsichtiger Rand). */
+  .ab-klein{width:44px;height:44px;border:7px solid transparent;background-clip:padding-box}
+  .ab-kopf-rund,.ab-kopf-rot{width:44px;height:44px}
+  .ab-kopf-name span{font-size:13px}
 }
-/* Nachtrag 3: Am Rechner darf die Ecke höher werden — nach dem Gespräch steht
-   dort die Wählansicht mit Karte, und der grüne Knopf soll ohne Rollen sichtbar sein. */
-@media (min-width:701px){
-  .ab-flaeche.konsole{max-height:min(calc(100vh - 120px),720px)}
+/* Kleine Handys (iPhone SE): Verkleinern/Schließen wandern in die
+   Statuszeile — das spart eine ganze Zeile, damit Auflegen ohne Rollen
+   erreichbar bleibt. */
+@media (max-width:700px) and (max-height:700px){
+  .ab-griff{position:absolute;top:env(safe-area-inset-top,0px);right:0;z-index:3;min-height:0;padding:4px 6px 0 0;pointer-events:none}
+  .ab-griff-strich{display:none}
+  .ab-griff-knoepfe{pointer-events:auto;gap:0}
+  .ab-inhalt,.ab-flaeche.konsole .ab-inhalt,.ab-flaeche:has(.fi-tel-gespraech) .ab-inhalt{padding-top:4px}
 }

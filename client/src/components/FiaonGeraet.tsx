@@ -450,100 +450,82 @@ export function FiaonTastatur({
 }
 
 const TASTATUR_CSS = `
-/* ── ENGER AUF DEM RECHNER (24.08.2026, Plan §4/§11) ───────────────────────
-   VORHER: Kreise mit aspect-ratio 1 in einem 292-px-Raster — vier Reihen
-   waren zusammen rund 380 px hoch, und die Wählansicht wuchs am PC über die
-   Panelhöhe („am PC muss/kann ich darin scrollen"). NACHHER: flache Pillen
-   mit fester Höhe 54 px — vier Reihen sind ~243 px, die Ansicht passt bei
-   900 px Fensterhöhe ohne Rollen. Beschriftung, Reihenfolge, Rütteln und
-   das Einsinken beim Drücken sind unverändert; das Handy (≤ 700 px) hatte
-   seine flachen Tasten schon und behält sie über den Media-Block unten. */
+/* ── DIE WÄHLTASTATUR — wie am iPhone (E-585, 18.12.2026) ───────────────────
+   VORHER: dunkle Glas-Pillen auf Navy. NACHHER: runde, hellgraue Tasten auf
+   Weiß, Ziffer dünn (Inter 300), Buchstaben klein darunter; beim Drücken
+   dunkler und leicht eingesunken (Feder). Auf der dunklen Gesprächsbühne
+   sind die Tasten durchscheinend weiß. Kein Blau. */
 .fi-tast {
-  display: grid; grid-template-columns: repeat(3, 1fr);
-  gap: 9px 16px; margin: 0 auto; max-width: 286px;
-  position: relative;
+  display: grid; grid-template-columns: repeat(3, 64px);
+  justify-content: center; gap: 12px 24px;
+  margin: 8px auto 0; position: relative;
 }
-.fi-tast-klein { gap: 8px 12px; max-width: 250px; }
+.fi-tast-klein { grid-template-columns: repeat(3, 48px); gap: 8px 22px; }
 
 .fi-tast-taste {
-  position: relative;
-  height: 54px; border: 0; cursor: pointer; border-radius: 999px;
-  display: flex; flex-direction: column; align-items: center; justify-content: center;
-  gap: 1px; color: #eef3fb;
-  /* Eine Taste hat oben Licht und unten Schatten — sonst ist es ein Kreis. */
-  background: linear-gradient(178deg, rgba(255,255,255,.15) 0%, rgba(255,255,255,.075) 52%, rgba(255,255,255,.045) 100%);
-  box-shadow:
-    inset 0 1px 0 rgba(255,255,255,.24),
-    inset 0 0 0 .5px rgba(255,255,255,.08),
-    0 6px 14px -8px rgba(0,0,0,.7);
-  transition: background 120ms, box-shadow 140ms, transform 90ms;
+  position: relative; width: 64px; height: 64px; padding: 0;
+  border: 0; cursor: pointer; border-radius: 50%;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+  color: var(--tel-tinte, #1d1d1f);
+  background: rgba(120,120,128,.11);
+  font-family: var(--tel-schrift, Inter, -apple-system, BlinkMacSystemFont, system-ui, sans-serif);
+  -webkit-tap-highlight-color: transparent; user-select: none; -webkit-user-select: none;
+  transition: background 140ms, transform 320ms var(--tel-feder, cubic-bezier(.34,1.3,.5,1));
 }
-.fi-tast-klein .fi-tast-taste { height: 44px; }
-.fi-tast-taste:hover { background: linear-gradient(178deg, rgba(255,255,255,.2), rgba(255,255,255,.1)); }
-/* Beim Drücken SINKT die Taste ein und der Schatten darunter verschwindet.
-   Das ist der ganze Unterschied zwischen „Fläche" und „Knopf". */
+.fi-tast-klein .fi-tast-taste { width: 48px; height: 48px; }
+.fi-tast-taste:hover { background: rgba(120,120,128,.17); }
+/* Beim Drücken sinkt die Taste ein und wird dunkler — Fläche wird Knopf. */
 .fi-tast-taste:active {
-  transform: scale(.94);
-  background: rgba(255,255,255,.26);
-  box-shadow: inset 0 2px 6px rgba(0,0,0,.5);
+  transform: scale(.93);
+  background: rgba(120,120,128,.3);
+  box-shadow: inset 0 2px 6px rgba(0,0,0,.06);
+  transition-duration: 60ms;
 }
+.fi-tast-taste:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
 .fi-tast-ziffer {
-  font-size: 23px; font-weight: 400; line-height: 1;
-  letter-spacing: -.01em; font-variant-numeric: tabular-nums;
+  font-size: 28px; font-weight: 300; line-height: 1;
+  letter-spacing: 0; font-variant-numeric: tabular-nums;
 }
-.fi-tast-klein .fi-tast-ziffer { font-size: 20px; }
+.fi-tast-klein .fi-tast-ziffer { font-size: 21px; }
 .fi-tast-buchstaben {
-  font-size: 9.5px; font-weight: 600; letter-spacing: .16em;
-  color: rgba(191,214,247,.62); text-transform: uppercase;
+  font-size: 9px; font-weight: 500; line-height: 1; letter-spacing: .16em;
+  color: var(--tel-zart, #8e8e93); text-transform: uppercase;
 }
 .fi-tast-klein .fi-tast-buchstaben { display: none; }
 
+/* Auf der Graphit-Bühne (Gespräch): durchscheinend weiß. */
+.fi-tel-gespraech .fi-tast-taste, .fi-tel-voll .fi-tast-taste { color: #fff; background: rgba(255,255,255,.13); }
+.fi-tel-gespraech .fi-tast-taste:hover, .fi-tel-voll .fi-tast-taste:hover { background: rgba(255,255,255,.2); }
+.fi-tel-gespraech .fi-tast-taste:active, .fi-tel-voll .fi-tast-taste:active { background: rgba(255,255,255,.34); }
+.fi-tel-gespraech .fi-tast-buchstaben, .fi-tel-voll .fi-tast-buchstaben { color: rgba(255,255,255,.5); }
+
 .fi-tast-weg {
   position: absolute; right: -6px; bottom: 0;
-  width: 46px; height: 46px; border: 0; cursor: pointer; border-radius: 999px;
+  width: 46px; height: 46px; border: 0; cursor: pointer; border-radius: 50%;
   display: inline-flex; align-items: center; justify-content: center;
-  background: none; color: rgba(191,214,247,.72);
-  transition: color 140ms, transform 90ms;
+  background: none; color: var(--tel-zart, #8e8e93);
+  transition: color 140ms, transform 300ms var(--tel-feder, cubic-bezier(.34,1.3,.5,1));
 }
-.fi-tast-weg:hover { color: #eef3fb; }
+.fi-tast-weg:hover { color: var(--tel-tinte, #1d1d1f); }
 .fi-tast-weg:active { transform: scale(.9); }
 
-/* ── Handy: ruhige Pillen, Ziffer allein (24.08.2026) ──────────────────────
-   VORHER (23.08.): breite Tasten mit flex-direction:row und
-   align-items:baseline — die Ziffer stand links, die Buchstaben rechts
-   daneben auf der Grundlinie. Das Ergebnis waren asymmetrische graue Kästen;
-   Justin: „die Formatierung vom Handy ist schrecklich".
-   NACHHER: Die Ziffer steht ALLEIN und mittig, groß und leicht. Die
-   ABC-Belegung entfällt am Telefon — sie stammt aus der Zeit, als man Namen
-   auf Tasten buchstabierte; hier wählt niemand nach Buchstaben, und sie war
-   der Grund für die schiefe Optik. Volle Breite, Pillenform, gleichmäßiges
-   Raster; die Höhe wächst mit dem Bildschirm, damit die Ansicht auf einem
-   iPhone SE (375×667) genauso ohne Rollen passt wie auf einem großen Gerät. */
+/* ── Handy: runde Tasten, Ziffer allein ─────────────────────────────────────
+   Die Höhe wächst mit dem Bildschirm (52–58 px), die Breite folgt (Kreis).
+   Die Buchstaben entfallen — unter 13 px wären sie am Handy nicht lesbar. */
 @media (max-width: 700px) {
-  .fi-tast { max-width: none; gap: 9px 12px; }
-  /* 24.08.2026: VORHER gefüllte graue Kästen — genau das, was Justin
-     „veraltet" nennt. NACHHER nur ein feiner Ring um die Ziffer; die Fläche
-     entsteht erst beim Drücken. Das ist die Formensprache heutiger Geräte
-     und lässt die Tastatur leichter wirken, ohne Platz zu kosten. */
-  .fi-tast-taste {
-    aspect-ratio: auto;
-    height: clamp(46px, 6.9dvh, 56px);
-    border-radius: 999px;
-    flex-direction: row; gap: 0; align-items: center; justify-content: center;
-    background: transparent;
-    box-shadow: inset 0 0 0 1px rgba(255,255,255,.13);
-  }
-  .fi-tast-taste:active {
-    background: rgba(255,255,255,.16);
-    box-shadow: inset 0 0 0 1px rgba(147,197,253,.5);
-  }
-  .fi-tast-ziffer { font-size: 24px; font-weight: 300; letter-spacing: 0; }
+  .fi-tast { grid-template-columns: repeat(3, auto); gap: 12px 28px; margin-top: 10px; }
+  .fi-tast-taste { width: auto; height: clamp(52px, 7dvh, 58px); aspect-ratio: 1; }
+  .fi-tast-ziffer { font-size: 27px; }
   .fi-tast-buchstaben { display: none; }
+  /* Im Gespräch (Vollbild-Tastatur) ist Platz: große Tasten wie am iPhone. */
+  .fi-tel-voll .fi-tast { gap: 16px 28px; }
+  .fi-tel-voll .fi-tast-taste { height: clamp(60px, 9dvh, 76px); }
+  .fi-tel-voll .fi-tast-ziffer { font-size: 32px; }
 }
 @media (max-width: 700px) and (max-height: 620px) {
-  .fi-tast { gap: 7px 10px; }
-  .fi-tast-taste { height: 46px; }
-  .fi-tast-ziffer { font-size: 22px; }
+  .fi-tast { gap: 8px 24px; }
+  .fi-tast-taste { height: 52px; }
+  .fi-tast-ziffer { font-size: 24px; }
 }
 
 @media (prefers-reduced-motion: reduce) {

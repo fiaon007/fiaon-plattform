@@ -260,8 +260,11 @@ export function gespraechsHilfe(ein: { antworten: readonly LeadAntwort[]; temper
 /**
  * Justins Wortlaut, Wort für Wort (deutsch) — und die britische Fassung. Steht in der Datenschutzerklärung
  * (client/src/pages/privacy.tsx, Abschnitt VII a). Der Anwalt prüft ihn nachträglich; ändern nur mit Justins Wort.
+ * E-602 (Justin 19.12.2026: „Ja in die Datenschutz auf der Website und alles live stellen!“), vorher → nachher: „… Angaben zu Ihrem
+ * Unternehmen und zu Ihrer geschäftlichen Rolle darin (z. B. Handelsregister, Impressum, Presse) …“ → erweitert um die Personen-Recherche
+ * in der geschäftlichen Rolle (Ämter, Bekanntmachungen, Berufsprofile, Presse, Bewertungen, Warn-/Sanktionslisten), ohne Privates, 180 Tage.
  */
 export const LEAD_HINTERGRUND_DATENSCHUTZ = {
-  de: "Um Ihr Gespräch vorzubereiten, prüfen wir öffentlich zugängliche Angaben zu Ihrem Unternehmen und zu Ihrer geschäftlichen Rolle darin (z. B. Handelsregister, Impressum, Presse). Dienstleister für die Websuche: OpenAI.",
-  en: "To prepare for your call, we check publicly available information about your company and your business role within it (e.g. the commercial register, the company's legal notice and press coverage). Service provider for the web search: OpenAI.",
+  de: "Um Ihr Gespräch vorzubereiten, prüfen wir öffentlich zugängliche Angaben zu Ihrem Unternehmen und zu Ihnen in Ihrer geschäftlichen Rolle: Ämter in Unternehmen (Geschäftsführung, Gesellschafter, Prokura), Handelsregister- und Insolvenzbekanntmachungen, öffentliche Berufsprofile, Interviews und Presseberichte, Bewertungen Ihres Unternehmens sowie Einträge auf öffentlichen Warn- und Sanktionslisten, soweit eine Websuche sie zeigt. Private Angaben (Familie, Wohnadresse, private Profile, Gesundheit) recherchieren wir nicht. Rechtsgrundlage ist Art. 6 Abs. 1 lit. f DSGVO; kommt kein Auftrag zustande, löschen wir die Ergebnisse nach 180 Tagen. Dienstleister für die Websuche: OpenAI (USA).",
+  en: "To prepare for your call, we review publicly available information about your company and about you in your business capacity: positions held in companies (director, shareholder, authorised signatory), commercial register and insolvency notices, public professional profiles, interviews and press coverage, reviews of your company, and entries on public warning and sanctions lists as far as a web search shows them. We do not research private matters (family, home address, private profiles, health). The legal basis is Art. 6(1)(f) GDPR; if no engagement follows, we delete the results after 180 days. Service provider for the web search: OpenAI (USA).",
 } as const;

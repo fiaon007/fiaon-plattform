@@ -925,7 +925,7 @@ function Werkstatt({ melden }: { melden: (t: string) => void }) {
 interface DossierStand {
   einstellungen: {
     an: boolean; kiAn: boolean; sammelAn: boolean; ab: string | null; sammelAm: string | null; kiDeckelUsd: number; kiFristS: number; kiStundeMax?: number; anAdresse: string;
-    /** E-602: Personen-Recherche (Vorgabe aus) und Visitenkarte mit einem Faden je Lead (Vorgabe an). */
+    /** E-602: Personen-Recherche (Vorgabe seit 19.12.2026 an) und Visitenkarte mit einem Faden je Lead (Vorgabe an). */
     personAn?: boolean; karteAn?: boolean;
     sammel?: { gesendetAm: string | null; fehlversuche: number; letzterVersuch: string | null; laeuftSeit: string | null; nichtsAm?: string | null };
   };
@@ -1019,7 +1019,7 @@ function DossierKarte({ melden, zeigen }: { melden: (t: string) => void; zeigen:
           </div>
           {schalter("an", s.einstellungen.an, "Dossier-Mail an Justin")}
           {schalter("ki", s.einstellungen.kiAn, "KI-Hintergrund (Websuche mit Quellen) — erst mit dem Satz in der Datenschutzerklärung")}
-          {schalter("person", !!s.einstellungen.personAn, "Personen-Recherche (die Person als Unternehmer, jede Aussage mit Quelle) — erst mit dem ergänzten Satz in der Datenschutzerklärung")}
+          {schalter("person", !!s.einstellungen.personAn, "Personen-Recherche (die Person als Unternehmer, jede Aussage mit Quelle) — Satz in der Datenschutzerklärung steht seit 19.12.2026")}
           {schalter("karte", s.einstellungen.karteAn !== false, "Lead-Mails als Visitenkarte, eine Mail je Lead (ein Faden je Empfänger: Justin, das Team, wer das Gespräch führt)")}
           {schalter("sammel", s.einstellungen.sammelAn, s.einstellungen.sammelAm
             ? `Sammel-Mail für den Altbestand (gesendet ${zeit(s.einstellungen.sammelAm)})`

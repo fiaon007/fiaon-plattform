@@ -212,7 +212,8 @@ export async function dossierEinstellungen(lauf: Lauf = sqlPool): Promise<Dossie
   return {
     // KI nur, wenn sie ausdrücklich eingeschaltet ist (Gutachten Sicherheit 05.11.2026: erst mit dem Datenschutz-Satz).
     an: !istAus(w.get(S.an)), kiAn: istAn(w.get(S.kiAn)), sammelAn: !istAus(w.get(S.sammelAn)),
-    personAn: istAn(w.get(S.personAn)), karteAn: !istAus(w.get("lead_mail_karte_an")),
+    // E-602 (Justin 19.12.2026: „alles live stellen“): Personen-Recherche an, solange sie im Lead-Motor nicht ausdrücklich aus ist (vorher: nur mit „an“).
+    personAn: !istAus(w.get(S.personAn)), karteAn: !istAus(w.get("lead_mail_karte_an")),
     ab: w.get(S.ab) || null, sammelAm: sammel.gesendetAm, sammel,
     kiDeckelUsd: zahl(S.kiDeckelUsd, V.kiDeckelUsd, 0, 50),
     kiFristS: zahl(S.kiFristS, V.kiFristS, 60, 300),

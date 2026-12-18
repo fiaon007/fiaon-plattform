@@ -793,7 +793,8 @@ export const LEAD_KI_DECKEL_JE_LEAD_CENT = 300;
  * Laufs (rund 1,10 $ plus Suchen) — die Checks laufen nacheinander, und jeder bucht vor dem nächsten; so überzieht auch der
  * letzte Aufruf des Tages den Deckel nicht. Dazu höchstens 6 Checks je Stunde.
  */
-export const LEAD_DOSSIER_VORGABE = { kiDeckelUsd: 8, kiFristS: 150, registerMonat: 500, registerReserve: 300, schaetzungUsd: 1.2, kiStundeMax: 6 } as const;
+// E-602 (Justin 19.12.2026, mit der Personen-Recherche): Tagesdeckel vorher 8 $ → 15 $.
+export const LEAD_DOSSIER_VORGABE = { kiDeckelUsd: 15, kiFristS: 150, registerMonat: 500, registerReserve: 300, schaetzungUsd: 1.2, kiStundeMax: 6 } as const;
 
 /**
  * Darf der Hintergrund-Check JETZT die KI rufen? Vor JEDEM Aufruf: Not-Aus, dann der eigene Tagesdeckel mit einer

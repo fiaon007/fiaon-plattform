@@ -204,7 +204,8 @@ abschnitt("A6 D2 „Termin steht“ und D3 „Anruf-Karte“ (rein)");
 
 abschnitt("A7 Datenschutz-Satz (Entscheidung 4A) und Kundentexte");
 {
-  gleich(W.LEAD_HINTERGRUND_DATENSCHUTZ.de, "Um Ihr Gespräch vorzubereiten, prüfen wir öffentlich zugängliche Angaben zu Ihrem Unternehmen und zu Ihrer geschäftlichen Rolle darin (z. B. Handelsregister, Impressum, Presse). Dienstleister für die Websuche: OpenAI.", "Justins Wortlaut, Wort für Wort");
+  // E-602 (Justin 19.12.2026: „Ja in die Datenschutz auf der Website“): erweiterter Wortlaut mit der Personen-Recherche in der geschäftlichen Rolle.
+  gleich(W.LEAD_HINTERGRUND_DATENSCHUTZ.de, "Um Ihr Gespräch vorzubereiten, prüfen wir öffentlich zugängliche Angaben zu Ihrem Unternehmen und zu Ihnen in Ihrer geschäftlichen Rolle: Ämter in Unternehmen (Geschäftsführung, Gesellschafter, Prokura), Handelsregister- und Insolvenzbekanntmachungen, öffentliche Berufsprofile, Interviews und Presseberichte, Bewertungen Ihres Unternehmens sowie Einträge auf öffentlichen Warn- und Sanktionslisten, soweit eine Websuche sie zeigt. Private Angaben (Familie, Wohnadresse, private Profile, Gesundheit) recherchieren wir nicht. Rechtsgrundlage ist Art. 6 Abs. 1 lit. f DSGVO; kommt kein Auftrag zustande, löschen wir die Ergebnisse nach 180 Tagen. Dienstleister für die Websuche: OpenAI (USA).", "Justins Wortlaut, Wort für Wort (E-602)");
   ok(/OpenAI/.test(W.LEAD_HINTERGRUND_DATENSCHUTZ.en) && /commercial register/.test(W.LEAD_HINTERGRUND_DATENSCHUTZ.en) && !/\bcenter\b|\borganization\b/i.test(W.LEAD_HINTERGRUND_DATENSCHUTZ.en), "englische Fassung (britisch)");
   const privacy = lies("client/src/pages/privacy.tsx");
   ok(/LEAD_HINTERGRUND_DATENSCHUTZ\.de/.test(privacy) && /LEAD_HINTERGRUND_DATENSCHUTZ\.en/.test(privacy) && /lang="en-GB"/.test(privacy), "Datenschutzerklärung zeigt beide Fassungen (VII a Nr. 6)");

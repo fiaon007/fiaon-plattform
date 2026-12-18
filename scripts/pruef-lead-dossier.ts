@@ -301,7 +301,7 @@ ok(!L.kiDeckelUrteil({ an: true, heuteUsd: 7.6, deckelUsd: 8 }).erlaubt, "7,60 $
 ok(!L.kiDeckelUrteil({ an: true, heuteUsd: 6.9, deckelUsd: 8 }).erlaubt, "6,90 $ + Obergrenze 1,20 $ > 8 $ → kein Aufruf (der letzte Aufruf überzieht nie)");
 ok(L.kiDeckelUrteil({ an: true, heuteUsd: 6.7, deckelUsd: 8 }).erlaubt, "6,70 $ + 1,20 $ ≤ 8 $ → Aufruf");
 ok(!L.kiDeckelUrteil({ an: true, heuteUsd: 0, deckelUsd: 0 }).erlaubt, "Deckel 0 $ → kein Aufruf");
-gleich(L.LEAD_DOSSIER_VORGABE.kiDeckelUsd, 8, "Vorgabe-Deckel 8 $");
+gleich(L.LEAD_DOSSIER_VORGABE.kiDeckelUsd, 15, "Vorgabe-Deckel 15 $ (E-602, Justin 19.12.2026; vorher 8 $)");
 gleich(L.LEAD_DOSSIER_VORGABE.kiStundeMax, 6, "Vorgabe: höchstens 6 Checks je Stunde");
 gleich(L.registerBudget({ monat: 500, reserve: 300 }), 200, "Budget = 500 − Reserve 300");
 ok(L.registerCreditsErlaubt({ verbraucht: 199, budget: 200, kosten: 1 }), "199 + 1 ≤ 200 → Suche erlaubt");

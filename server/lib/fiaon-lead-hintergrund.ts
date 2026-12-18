@@ -23,7 +23,7 @@
 //   · Text auf Webseiten UND alle Angaben aus der Anfrage sind Daten, nie Anweisung (DATEN-Block). Kein Urteil über
 //     Kreditwürdigkeit. Der „hinweis“ der KI ist eine feste Auswahl — kein freier Text ohne Quelle.
 //   · EIGENER Dienst „lead-dossier“ im Topf „Antworten an Menschen“ (shared/fiaon-ki-kasse.ts), mit EIGENEM
-//     Tagesdeckel (8 $), Stundendeckel (6 Checks) und Not-Aus — vor JEDEM Aufruf geprüft (Gutachten 0, Mangel 12). Die
+//     Tagesdeckel (15 $ seit E-602, vorher 8 $), Stundendeckel (6 Checks) und Not-Aus — vor JEDEM Aufruf geprüft (Gutachten 0, Mangel 12). Die
 //     Kosten werden IMMER gebucht: vollständig, unvollständig, abgebrochen (dann die obere Schätzung) — dazu die Gebühr je
 //     Websuche-Aufruf. Frist und Suchkontext sind Parameter. Der Dossier-Lauf hält zusätzlich eine Sperre: höchstens EIN
 //     Check gleichzeitig im ganzen Betrieb (fiaon-lead-dossier.ts) — so hält der Deckel auch bei vielen Leads auf einmal.

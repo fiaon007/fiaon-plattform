@@ -100,8 +100,10 @@ abschnitt("C. „Jetzt frei“ (jetztFrei) — Testuhr in UTC, Montag 16.11.2026
 abschnitt("D. Absendernummer, Fenster, Abo-Regel");
 const softphone = await import("../server/lib/fiaon-softphone");
 {
-  const env = { TWILIO_CALLER_ID: "+493012345678", TWILIO_CALLER_ID_CH: "+41442449301", TWILIO_CALLER_ID_AT: "+43123456789" };
-  ok("D1 +41 → Schweizer Nummer", softphone.absenderFuerZiel("+41791234567", env) === "+41442449301");
+  // E-585 Nachtrag 9: Prüfwert ist eine Fantasie-Nummer — die echte alte +41 ist tot und als Absender gesperrt.
+  const env = { TWILIO_CALLER_ID: "+493012345678", TWILIO_CALLER_ID_CH: "+41440000001", TWILIO_CALLER_ID_AT: "+43123456789" };
+  ok("D1 +41 → Schweizer Nummer", softphone.absenderFuerZiel("+41791234567", env) === "+41440000001");
+  ok("D1b gesperrte +41 in der ENV → nie Absender", softphone.absenderFuerZiel("+41791234567", { TWILIO_CALLER_ID: "+493012345678", TWILIO_CALLER_ID_CH: "+41445054333" }) === "+493012345678");
   ok("D2 +43 → österreichische Nummer", softphone.absenderFuerZiel("+436641234567", env) === "+43123456789");
   ok("D3 +49 → Standard", softphone.absenderFuerZiel("+4915233559405", env) === "+493012345678");
   ok("D4 ohne CH-Nummer → Standard", softphone.absenderFuerZiel("+41791234567", { TWILIO_CALLER_ID: "+493012345678" }) === "+493012345678");
@@ -110,6 +112,16 @@ const softphone = await import("../server/lib/fiaon-softphone");
   ok("D7 +1 ohne US-Nummer → Standard", softphone.absenderFuerZiel("+13055550100", { TWILIO_CALLER_ID: "+493012345678" }) === "+493012345678");
   ok("D8 +44 → London-Hotline (E-585 Nachtrag 8)", softphone.absenderFuerZiel("+442079460000", { TWILIO_CALLER_ID: "+493012345678", TWILIO_CALLER_ID_UK: "+442000000001" }) === "+442000000001");
   ok("D9 +44 ohne UK-Nummer → Standard", softphone.absenderFuerZiel("+442079460000", { TWILIO_CALLER_ID: "+493012345678", TWILIO_CALLER_ID_US: "+15550001111" }) === "+493012345678");
+  // E-585 Nachtrag 9: Absender wählen — nur eigene Hotlines, gesperrte nie, sonst wie bisher.
+  const envW = { TWILIO_CALLER_ID: "+498941434379", TWILIO_CALLER_ID_US: "+17864225549", TWILIO_CALLER_ID_UK: "+442045382727", TWILIO_CALLER_ID_CH: "+41445054333" };
+  const liste = softphone.absenderListe(envW).map((o) => o.tel);
+  ok("D10 Absender-Liste = die vier Hotlines (DE, London, Miami, Kalifornien)", ["+498941434379", "+442045382727", "+17864225549", "+19516182692"].every((t) => liste.includes(t)), liste.join(","));
+  ok("D11 gesperrte Schweizer Nummer erscheint nie (auch nicht aus der ENV)", !liste.includes("+41445054333") && !liste.includes("+41442449301"));
+  ok("D12 gewählte eigene Hotline wird genommen (DE-Kunde, Absender Miami)", softphone.absenderGewaehlt("+4915112345678", "+17864225549", envW) === "+17864225549");
+  ok("D13 fremde Nummer als Wunsch → wie bisher nach Zielland", softphone.absenderGewaehlt("+4915112345678", "+4915199999999", envW) === "+498941434379");
+  ok("D14 gesperrte Nummer als Wunsch → wie bisher", softphone.absenderGewaehlt("+41791234567", "+41445054333", envW) === softphone.absenderFuerZiel("+41791234567", envW));
+  ok("D15 ohne Wunsch → wie bisher (UK-Kunde → London)", softphone.absenderGewaehlt("+447700900123", null, envW) === "+442045382727");
+  ok("D16 Preis ohne Twilio-Zugang → unbekannt, kein Absturz", (await softphone.minutenPreis("+4915112345678", "+498941434379", {})) === null);
 }
 const tk = await import("../server/lib/fiaon-teamkalender");
 {

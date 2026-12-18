@@ -4,6 +4,7 @@ import { useLocation } from "wouter";
 // Meldet dem Office-Rahmen, ob ein Gespräch läuft (Nachfrage vor „Abmelden“).
 import { telefon } from "@/lib/office-zustand";
 import { FiaonTastatur } from "@/components/FiaonGeraet";
+import { HalteMischer, halteSpracheFuer, type HalteSprache } from "@/lib/fiaon-halten";
 import { AnrufBuehne, type BuehnenGroesse } from "@/components/agent/AnrufBuehne";
 import { AnrufZuordnen } from "@/components/AnrufZuordnen";
 import { nachbereitungsWege, nachLageSatz, type NachEingang, type NachLage }
@@ -675,6 +676,26 @@ export function Softphone() {
   const waehlStart = useRef(0);
   const geraetVorbereitet = useRef(false);
   const verbindung = useRef<any>(null);
+  // ── E-585 NACHTRAG 9: HALTEN, ABSENDER, LAUTSPRECHER ─────────────────────
+  // Halten: der Mischer sitzt einmal je Gerät vor dem Mikrofon (lib/fiaon-halten.ts). `gehalten` = seit wann (ms).
+  const halteMischer = useRef<HalteMischer | null>(null);
+  const [gehalten, setGehalten] = useState<number | null>(null);
+  const [halteOhneMusik, setHalteOhneMusik] = useState(false);
+  const gespraechSprache = useRef<HalteSprache | null>(null);
+  // Absender: „auto“ (die Plattform wählt die günstigste passende Nummer) oder eine eigene Hotline.
+  const [absenderWahl, setAbsenderWahl] = useState<string>(() => {
+    try { return localStorage.getItem("fiaon-tel-absender") || "auto"; } catch { return "auto"; }
+  });
+  const [absenderInfo, setAbsenderInfo] = useState<{
+    fuer: string; nummer: string | null; empfohlen: string | null;
+    liste: { tel: string; anzeige: string; land: string; landDe: string; preis: number | null }[];
+  } | null>(null);
+  const [absenderOffen, setAbsenderOffen] = useState(false);
+  // Lautsprecher (Ausgabegerät) — nur wo der Browser es kann (Chrome/Edge).
+  const [lautsprecher, setLautsprecher] = useState<{ deviceId: string; label: string }[]>([]);
+  const [lautsprecherId, setLautsprecherId] = useState<string>(() => {
+    try { return localStorage.getItem("fiaon-tel-lautsprecher") || ""; } catch { return ""; }
+  });
 
   // ══════════════════════════════════════════════════════════════════════════
   // REINE DARSTELLUNG (23.08.2026) — nichts hiervon berührt Twilio
@@ -778,6 +799,30 @@ export function Softphone() {
     // Nur der Übergang zählt; die gelesenen Werte sind der Stand GENAU in diesem Takt.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [zustand]);
+  // E-585 Nachtrag 9: Nach dem Gespräch ist nichts mehr gehalten — Mischer zurück auf „sprechen“.
+  useEffect(() => {
+    if (zustand === "gespraech" || zustand === "klingelt" || zustand === "waehlt") return;
+    setGehalten(null);
+    setHalteOhneMusik(false);
+    halteMischer.current?.zuruecksetzen();
+  }, [zustand]);
+  // E-585 Nachtrag 9: Absender + Preis je Minute für die getippte Nummer (entprellt, nur im Wählfeld).
+  useEffect(() => {
+    const ziffern = nummer.replace(/\D/g, "");
+    if (zustand !== "bereit" || ziffern.length < 6 || /[a-zA-ZäöüÄÖÜß]/.test(nummer)) return;
+    let weg = false;
+    const uhr = window.setTimeout(async () => {
+      const r = await fetch(`/api/fiaon/telefon/absender?nummer=${encodeURIComponent(nummer)}`, { credentials: "include" }).catch(() => null);
+      const j = await r?.json().catch(() => null);
+      if (!weg && j?.ok && Array.isArray(j.liste)) setAbsenderInfo({ fuer: nummer, nummer: j.nummer ?? null, empfohlen: j.empfohlen ?? null, liste: j.liste });
+    }, 450);
+    return () => { weg = true; window.clearTimeout(uhr); };
+  }, [nummer, zustand]);
+  // E-585 Nachtrag 9: Namen tippen = Kunden suchen (Ziffern = Nummer wie bisher).
+  useEffect(() => {
+    setSuche(/[a-zA-ZäöüÄÖÜß]/.test(nummer) ? nummer.trim() : "");
+  }, [nummer]);
+
   // Konsole am Rechner nach dem Gespräch — bis das Telefon geschlossen wird.
   useEffect(() => { if (imRuf) setEckig(true); }, [imRuf]);
   useEffect(() => { if (!offen && !imRuf) setEckig(false); }, [offen, imRuf]);
@@ -1069,6 +1114,12 @@ export function Softphone() {
       const liste = await eingabegeraeteHolen();
       if (weg) return;
       setGeraete(liste);
+      // E-585 Nachtrag 9: die Lautsprecher dazu (Ausgabegeräte).
+      try {
+        const alle = await navigator.mediaDevices?.enumerateDevices?.();
+        if (!weg && alle) setLautsprecher(alle.filter((g) => g.kind === "audiooutput" && g.deviceId && g.deviceId !== "communications")
+          .map((g, i) => ({ deviceId: g.deviceId, label: g.label || `Lautsprecher ${i + 1}` })));
+      } catch { /* ohne Liste */ }
       // Die gespeicherte Wahl nur übernehmen, wenn das Gerät noch existiert.
       // Ein Verweis auf ein abgezogenes Headset würde jeden Anruf blockieren.
       const gemerkt = gewaehltesGeraet(stand?.agentId);
@@ -1112,7 +1163,9 @@ export function Softphone() {
   useEffect(() => {
     (window as any).__fiaonTelefonTest = (von: string) => {
       setEingehend({
-        ruf: { accept: () => {}, reject: () => {}, on: () => {} },
+        // E-585 Nachtrag 9: wie ein echter Ruf — Auflegen/Stumm/Tastatur/Halten greifen auf ihn zu.
+        ruf: { accept: () => {}, reject: () => {}, on: () => {}, mute: () => {}, sendDigits: () => {}, getRemoteStream: () => null,
+               disconnect: () => { (window as any).__fiaonTestAufgelegt = true; } },
         von, kunde: null, grund: null, fuerMich: null,
       });
       void fetch(`/api/fiaon/telefon/eingehend/wer-ist-zustaendig?von=${encodeURIComponent(von)}`,
@@ -1152,7 +1205,7 @@ export function Softphone() {
   useEffect(() => {
     if (suche.trim().length < 2) { setTreffer([]); return; }
     const uhr = window.setTimeout(async () => {
-      const r = await fetch(`/api/fiaon/telefon/suche?q=${encodeURIComponent(suche)}`,
+      const r = await fetch(`/api/fiaon/telefon/suche?q=${encodeURIComponent(suche)}&waehlen=1`,
         { credentials: "include" }).catch(() => null);
       const j = await r?.json().catch(() => null);
       setTreffer(j?.ok ? j.treffer : []);
@@ -1460,6 +1513,22 @@ export function Softphone() {
         maxCallSignalingTimeoutMs: 30_000,
       });
       geraet.current = d;
+      // ── E-585 Nachtrag 9: HALTEN ──────────────────────────────────────
+      // Der Mischer kommt einmal je Gerät vor das Mikrofon. Scheitert das, telefoniert alles wie vorher;
+      // „Halten“ schaltet dann nur stumm (und sagt das).
+      try {
+        if (!halteMischer.current) halteMischer.current = new HalteMischer();
+        const p = d.audio?.addProcessor?.(halteMischer.current);
+        if (p && typeof p.catch === "function") p.catch((e: any) => console.warn("[TELEFON] Halten ohne Musik:", e));
+      } catch (e) { console.warn("[TELEFON] Halten ohne Musik:", e); }
+      // Der gewählte Lautsprecher (falls gemerkt und vom Browser unterstützt).
+      try {
+        const lsp = localStorage.getItem("fiaon-tel-lautsprecher");
+        if (lsp && d.audio?.isOutputSelectionSupported) {
+          void d.audio.speakerDevices?.set?.(lsp)?.catch?.(() => {});
+          void d.audio.ringtoneDevices?.set?.(lsp)?.catch?.(() => {});
+        }
+      } catch { /* Standard des Browsers */ }
       // Ausweis erneuern und Anmeldung wiederholen — die Selbstheilung für
       // 20101/31204 (Ausweis nicht angenommen) und 20104 (abgelaufen).
       let heilungen = 0;
@@ -1707,6 +1776,9 @@ export function Softphone() {
         // bestimmt `dokumentieren` die Anruf-Kennung, die es beim eingehenden
         // Anruf sonst nicht gibt.
         ruf.on("disconnect", () => {
+          // E-585 Nachtrag 9: Der angenommene Ruf war nie im Verbindungs-Ref — Auflegen, Stumm und Tastatur
+          // gingen bei eingehenden Gesprächen ins Leere. Jetzt hängt er dort (siehe „Annehmen“) und geht hier wieder raus.
+          if (verbindung.current === ruf) verbindung.current = null;
           setEingehend(null);
           setZustand((z) => (z === "gespraech" || z === "klingelt" ? "ergebnis" : z));
           void laden();
@@ -1732,6 +1804,7 @@ export function Softphone() {
     setMeldung(null);
     setNach(null);
     warVerbunden.current = false;
+    gespraechSprache.current = null;
     setZustand("waehlt");
     waehlStart.current = performance.now();
     // `personId` ist nur noch ein VORSCHLAG aus der offenen Karte. Der Server
@@ -1739,7 +1812,8 @@ export function Softphone() {
     // zurück, wem der Anruf wirklich gehört.
     const r = await fetch("/api/fiaon/telefon/ausweis", {
       method: "POST", credentials: "include", headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ nummer, personId: kunde?.personId ?? null }),
+      // E-585 Nachtrag 9: die gewählte Absendernummer (Server prüft gegen die eigenen Hotlines).
+      body: JSON.stringify({ nummer, personId: kunde?.personId ?? null, absender: absenderFuer(nummer) }),
     }).catch(() => null);
     const j = await r?.json().catch(() => null);
     if (!j?.ok) {
@@ -2096,7 +2170,7 @@ export function Softphone() {
     setZustand("waehlt");
     const r = await fetch("/api/fiaon/telefon/ausweis", {
       method: "POST", credentials: "include", headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ nummer, personId: kunde?.personId ?? null, weg: "handy" }),
+      body: JSON.stringify({ nummer, personId: kunde?.personId ?? null, weg: "handy", absender: absenderFuer(nummer) }),
     }).catch(() => null);
     const j = await r?.json().catch(() => null);
     if (!j?.ok) {
@@ -2188,6 +2262,29 @@ export function Softphone() {
   /** Eine Ziffer INS GESPRÄCH senden — für Sprachmenüs der Gegenseite. */
   const tasteSenden = (t: string) => {
     try { verbindung.current?.sendDigits?.(t); } catch { /* wirkungslos */ }
+  };
+
+  /**
+   * E-585 Nachtrag 9: HALTEN. Der Kunde hört Musik und „Einen kleinen Moment bitte …“ (in seiner Sprache),
+   * du hörst ihn nicht. Fortsetzen = derselbe Knopf. Ohne Mischer: nur stumm, und das Telefon sagt es.
+   */
+  const haltenUmschalten = async () => {
+    const c = verbindung.current;
+    if (!c || bruecke || zustand !== "gespraech") return;
+    const an = gehalten == null;
+    const sprache = gespraechSprache.current ?? halteSpracheFuer(nummer);
+    let fern: MediaStream | null = null;
+    try { fern = c.getRemoteStream?.() ?? null; } catch { fern = null; }
+    const mitMusik = halteMischer.current ? await halteMischer.current.halten(an, sprache, fern) : false;
+    if (!mitMusik) { try { c.mute?.(an ? true : stumm); } catch { /* ohne Verbindung wirkungslos */ } }
+    setHalteOhneMusik(an && !mitMusik);
+    setGehalten(an ? Date.now() : null);
+  };
+
+  /** Die Absendernummer für diesen Ruf: die eigene Wahl — oder bei „auto“ die Empfehlung für genau diese Nummer. */
+  const absenderFuer = (ziel: string): string | null => {
+    if (absenderWahl !== "auto") return absenderWahl;
+    return absenderInfo && absenderInfo.fuer === ziel ? absenderInfo.empfohlen : null;
   };
 
   // ═══════════════════════════════════════════════════════════════════════
@@ -2678,6 +2775,10 @@ export function Softphone() {
                       // gleich zur Hand hat. Ohne das müsste man während des
                       // Gesprächs erst suchen.
                       try { eingehend.ruf.accept(); } catch { /* schon weg */ }
+                      // E-585 Nachtrag 9: DER FEHLER „AUFLEGEN TUT NICHTS“ — der angenommene Ruf kam nie in
+                      // `verbindung`. Auflegen, Stumm, Tastatur und Halten wirken jetzt auch hier.
+                      verbindung.current = eingehend.ruf;
+                      gespraechSprache.current = (eingehend.ruf?.customParameters as Map<string, string> | undefined)?.get?.("sprache") === "en" ? "en" : "de";
                       setOffen(true);
                       // E-585 Nachtrag 3: frische Uhr, die Hotline-Zeile als Kennung (sonst
                       // hinge an der freiwilligen Karte die Kennung des VORIGEN Anrufs),
@@ -2866,10 +2967,19 @@ export function Softphone() {
                     aria-label="Gespräch wieder groß anzeigen">
               <b>{kunde?.name ?? nummer}</b>
               <span>
-                {zustand === "gespraech" ? dauerText(sekunden)
+                {zustand === "gespraech" ? (gehalten != null ? `Gehalten · ${dauerText(sekunden)}` : dauerText(sekunden))
                   : zustand === "klingelt" ? "klingelt …" : "verbinde …"}
                 {zustand === "gespraech" && !ohneAufnahme && <i className="ab-rec" aria-hidden="true" />}
               </span>
+            </button>
+            {/* E-585 Nachtrag 9: Halten auch in der kleinen Leiste (derselbe Handler wie in der Konsole). */}
+            <button type="button" onClick={() => void haltenUmschalten()} disabled={!!bruecke || zustand !== "gespraech"}
+                    className="ab-kopf-rund" data-an={gehalten != null ? "1" : "0"}
+                    aria-label={gehalten != null ? "Fortsetzen" : "Halten"}>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                   strokeWidth={1.7} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                {gehalten != null ? <path d="M8 5.5v13l10.5-6.5Z" /> : <><path d="M9 5v14" /><path d="M15 5v14" /></>}
+              </svg>
             </button>
             <button type="button" onClick={stummSchalten} disabled={!!bruecke}
                     className="ab-kopf-rund" data-an={stumm ? "1" : "0"} aria-label="Stumm">
@@ -3210,6 +3320,26 @@ export function Softphone() {
                 </select>
               </label>
             )}
+            {/* E-585 Nachtrag 9: der Lautsprecher (Headset, Boxen) — nur wo der Browser die Wahl kann. */}
+            {lautsprecher.length > 1 && !!geraet.current?.audio?.isOutputSelectionSupported && (
+              <label className="fi-tel-mik-wahl fi-tel-lautsprecher">
+                <span>Lautsprecher</span>
+                <select value={lautsprecherId}
+                        onChange={(e) => {
+                          const v = e.target.value;
+                          setLautsprecherId(v);
+                          try { if (v) localStorage.setItem("fiaon-tel-lautsprecher", v); else localStorage.removeItem("fiaon-tel-lautsprecher"); } catch { /* egal */ }
+                          const a = geraet.current?.audio;
+                          try {
+                            void a?.speakerDevices?.set?.(v || "default")?.catch?.(() => {});
+                            void a?.ringtoneDevices?.set?.(v || "default")?.catch?.(() => {});
+                          } catch { /* Standard */ }
+                        }}>
+                  <option value="">Standard des Browsers</option>
+                  {lautsprecher.map((g) => <option key={g.deviceId} value={g.deviceId}>{g.label}</option>)}
+                </select>
+              </label>
+            )}
 
             {/* ── (ii) SPRECHPROBE ────────────────────────────────────────
                 Der einzige Beweis, den ein Mensch ohne Messtechnik führen kann:
@@ -3346,7 +3476,7 @@ export function Softphone() {
                 vorher: die letzte Ziffer. */}
             <div className="fi-tel-nummernzeile">
               <input value={nummer} onChange={(e) => setNummer(e.target.value)}
-                     inputMode="tel" placeholder="+49 …" aria-label="Rufnummer"
+                     inputMode="tel" placeholder="Nummer oder Name" aria-label="Rufnummer oder Name"
                      className="fi-tel-anzeige" />
               {nummer.length > 0 && (
                 <button type="button" className="fi-tel-loeschen"
@@ -3360,6 +3490,29 @@ export function Softphone() {
                 </button>
               )}
             </div>
+
+            {/* ── E-585 Nachtrag 9: NAMEN TIPPEN = KUNDEN FINDEN ──────────────────
+                Buchstaben im Feld suchen Kunden, Global-Klienten und Firmen (nur mit Nummer).
+                Ein Tipp setzt Nummer und Kunde — dann nur noch „Anrufen“. */}
+            {suche.trim().length >= 2 && (
+              <div className="fi-tel-suche" role="listbox" aria-label="Treffer" data-fiaon="tel-suche">
+                {treffer.filter((t: any) => String(t?.nummer || "").trim()).map((t: any) => (
+                  <button key={`${t.personId ?? "f"}-${t.firmaId ?? ""}-${t.nummer}`} type="button" role="option"
+                          aria-selected="false" className="fi-tel-suche-zeile"
+                          onClick={() => {
+                            setNummer(String(t.nummer));
+                            setKunde(t.personId ? { personId: Number(t.personId), name: String(t.name) } : null);
+                          }}>
+                    <span className="fi-tel-suche-name">{t.name}</span>
+                    {t.art && <span className="fi-tel-suche-art">{t.art}</span>}
+                    <span className="fi-tel-suche-nr">{t.nummer}</span>
+                  </button>
+                ))}
+                {!treffer.some((t: any) => String(t?.nummer || "").trim()) && (
+                  <p className="fi-tel-suche-leer">Kein Treffer mit Telefonnummer.</p>
+                )}
+              </div>
+            )}
 
             {/* In der Ecke (am Rechner nach einem Gespräch) die kleine Tastatur —
                 so passen Karte, Nummer und grüner Knopf ohne Rollen hinein. */}
@@ -3410,9 +3563,65 @@ export function Softphone() {
                 `title` nennt den Grund: Ein gesperrter Knopf ohne Begründung
                 wird als Fehler der Anwendung gemeldet, nicht als Hinweis gelesen.
                 ══════════════════════════════════════════════════════════════ */}
+            {/* ── E-585 Nachtrag 9: VON WELCHER NUMMER RUFE ICH AN? ───────────────
+                „Automatisch“ = die günstigste passende Hotline (DE-Kunde → 089, UK → London, USA → Miami).
+                Jede eigene Hotline ist wählbar; der Preis je Minute kommt live von Twilio. Wird es teurer,
+                steht es darunter. Die Wahl bleibt gemerkt. */}
+            {absenderInfo && absenderInfo.fuer === nummer && absenderInfo.liste.length > 1 && (() => {
+              const liste = absenderInfo.liste;
+              const preise = liste.map((o) => o.preis).filter((x): x is number => x != null);
+              const billigst = preise.length ? Math.min(...preise) : null;
+              const manuell = absenderWahl !== "auto" ? liste.find((o) => o.tel === absenderWahl) : undefined;
+              const gew = manuell ?? liste.find((o) => o.tel === absenderInfo.empfohlen) ?? liste[0];
+              const preisText = (x: number | null) => x == null ? "" : x < 0.01 ? "unter 0,01 $/Min" : `${x.toFixed(2).replace(".", ",")} $/Min`;
+              const teurer = gew.preis != null && billigst != null && gew.preis > billigst * 1.2;
+              const waehle = (wert: string) => {
+                setAbsenderWahl(wert);
+                try { localStorage.setItem("fiaon-tel-absender", wert); } catch { /* nur für diese Sitzung */ }
+                setAbsenderOffen(false);
+              };
+              return (
+                <div className="fi-tel-absender" data-fiaon="absender">
+                  <button type="button" className="fi-tel-absender-knopf" aria-expanded={absenderOffen}
+                          onClick={() => setAbsenderOffen((v) => !v)}>
+                    <span className="fi-tel-absender-marke">Anrufen als</span>
+                    <span className="fi-tel-absender-land">{gew.landDe}</span>
+                    <span className="fi-tel-absender-nr">{gew.anzeige}</span>
+                    {gew.preis != null && <span className="fi-tel-absender-preis">{preisText(gew.preis)}</span>}
+                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2}
+                         strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
+                  </button>
+                  {absenderOffen && (
+                    <div className="fi-tel-absender-liste" role="listbox" aria-label="Absendernummer">
+                      <button type="button" role="option" aria-selected={absenderWahl === "auto"}
+                              className="fi-tel-absender-zeile" data-gewaehlt={absenderWahl === "auto" ? "1" : "0"}
+                              onClick={() => waehle("auto")}>
+                        <span className="fi-tel-absender-land">Automatisch</span>
+                        <span className="fi-tel-absender-nr">günstigste passende Nummer</span>
+                      </button>
+                      {liste.map((o) => (
+                        <button key={o.tel} type="button" role="option" aria-selected={absenderWahl === o.tel}
+                                className="fi-tel-absender-zeile" data-gewaehlt={absenderWahl === o.tel ? "1" : "0"}
+                                data-teurer={o.preis != null && billigst != null && o.preis > billigst * 1.2 ? "1" : "0"}
+                                onClick={() => waehle(o.tel)}>
+                          <span className="fi-tel-absender-land">{o.landDe}</span>
+                          <span className="fi-tel-absender-nr">{o.anzeige}</span>
+                          <span className="fi-tel-absender-preis">{preisText(o.preis)}</span>
+                        </button>
+                      ))}
+                    </div>
+                  )}
+                  {teurer && (
+                    <p className="fi-tel-absender-hinweis" role="note">
+                      Mit dieser Nummer kostet die Minute {preisText(gew.preis)} statt {preisText(billigst)}.
+                    </p>
+                  )}
+                </div>
+              );
+            })()}
             <button type="button" onClick={() => void waehlen()}
                     disabled={nummer.length < 4 || mikrofon === "verweigert"
-                              || stummVerdacht}
+                              || stummVerdacht || /[a-zA-ZäöüÄÖÜß]/.test(nummer)}
                     title={stummVerdacht
                       ? "Dein Mikrofon liefert kein Signal — der Kunde würde dich nicht hören."
                       : undefined}
@@ -3426,6 +3635,7 @@ export function Softphone() {
                   gesperrten Knopf — er sah aus, als sei er kaputt. NACHHER
                   sagt jeder Sperrgrund, was fehlt. */}
               {stummVerdacht ? "Mikrofon prüfen"
+                : /[a-zA-ZäöüÄÖÜß]/.test(nummer) ? "Treffer wählen"
                 : nummer.length < 4 ? "Nummer eingeben"
                 : "Anrufen"}
             </button>
@@ -3503,7 +3713,7 @@ export function Softphone() {
             ══════════════════════════════════════════════════════════════════ */}
         {(zustand === "waehlt" || zustand === "klingelt" || zustand === "gespraech") && (
           <div className="fi-tel-gespraech"
-               data-ansicht="gespraech" data-zustand={zustand}>
+               data-ansicht="gespraech" data-zustand={zustand} data-gehalten={gehalten != null ? "1" : "0"}>
             {/* ── Zone 1: Kundenkontext ─────────────────────────────────── */}
             <div className="fi-tel-kontext">
               <p className="fi-tel-gross-name" data-rolle="kundenname">{kunde?.name ?? nummer}</p>
@@ -3555,6 +3765,13 @@ export function Softphone() {
                 bis zum 31.08.2026 „00:00" mit laufendem Timer — der Agent hielt
                 die Leitung für offen und sprach ins Freizeichen. */}
             <p className="fi-tel-uhr">{zustand === "gespraech" ? dauerText(sekunden) : "···"}</p>
+            {/* E-585 Nachtrag 9: gehalten — wie lange, und was der Kunde gerade hört. */}
+            {gehalten != null && zustand === "gespraech" && (
+              <p className="fi-tel-gehalten" role="status" data-fiaon="gehalten">
+                Gehalten · {dauerText(Math.max(0, Math.floor((Date.now() - gehalten) / 1000)))}
+                {" — "}{halteOhneMusik ? "du bist stumm (Musik geht in diesem Browser nicht)" : "der Kunde hört Musik"}
+              </p>
+            )}
 
             {/* ══════════════════════════════════════════════════════════════
                 DER HINWEIS IM KLINGELNDEN ZUSTAND
@@ -3606,7 +3823,7 @@ export function Softphone() {
                 jetzt in fiaon-mikrofon.ts neben der Sperrschwelle, damit beide
                 nicht auseinanderlaufen. Und nur im GESPRÄCH — im klingelnden
                 Zustand spricht niemand, da wäre die Warnung ein Fehlalarm. */}
-            {zustand === "gespraech" && stilleSek >= WARNUNG_NACH_SEKUNDEN && (
+            {zustand === "gespraech" && gehalten == null && stilleSek >= WARNUNG_NACH_SEKUNDEN && (
               <div className="fi-tel-stillwarnung" role="alert">
                 <b>Der Kunde hört dich vermutlich nicht.</b> Seit {Math.floor(stilleSek)} Sekunden
                 kommt an deinem Mikrofon nichts an. Prüfe den Stummschalter am Headset
@@ -3738,6 +3955,20 @@ export function Softphone() {
                     )))}
                   </svg>
                   <span className="fi-tel-rund-wort">Tastatur</span>
+                </button>
+                {/* E-585 Nachtrag 9: HALTEN — Kunde hört Musik, du hörst ihn nicht. Derselbe Knopf holt ihn zurück. */}
+                <button type="button" onClick={() => void haltenUmschalten()}
+                        disabled={!!bruecke || zustand !== "gespraech"}
+                        className="fi-tel-rund" data-art="halten" data-an={gehalten != null ? "1" : "0"}
+                        aria-label={gehalten != null ? "Fortsetzen" : "Halten"} data-fiaon="halten"
+                        title={gehalten != null ? "Gespräch fortsetzen" : "Kunden halten — er hört Musik"}>
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                       strokeWidth={1.6} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                    {gehalten != null
+                      ? <path d="M8 5.5v13l10.5-6.5Z" />
+                      : <><path d="M9 5v14" /><path d="M15 5v14" /></>}
+                  </svg>
+                  <span className="fi-tel-rund-wort">{gehalten != null ? "Fortsetzen" : "Halten"}</span>
                 </button>
                 <button type="button" onClick={() => setGnotizOffen((v) => !v)}
                         className="fi-tel-rund" data-an={gnotizOffen || notiz.trim() ? "1" : "0"}

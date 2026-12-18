@@ -28,6 +28,7 @@
 import { sqlPool } from "./db-pool";
 // Die EINE Tafel der Landesvorwahlen — nicht noch eine hier (31.08.2026).
 import { LAND_VORWAHL } from "./fiaon-telefon";
+import { FIAON_HOTLINES } from "@shared/fiaon-firma";
 
 type Lauf = typeof sqlPool;
 
@@ -548,11 +549,94 @@ export function absenderFuerZiel(ziel: string, env: Record<string, string | unde
   const us = String(env.TWILIO_CALLER_ID_US || "").trim();
   // E-585 Nachtrag 8 (18.12.2026): UK-Ziele (Companies House, HMRC, Banken, Klienten in Großbritannien) sehen die London-Hotline.
   const uk = String(env.TWILIO_CALLER_ID_UK || "").trim();
-  if (nr.startsWith("+41") && ABSENDER_FORM.test(ch)) return ch;
+  // E-585 Nachtrag 9: gesperrte Nummern (Schweiz/SCP, tote +41) nie als Absender — auch nicht, wenn sie in der ENV stehen.
+  if (nr.startsWith("+41") && ABSENDER_FORM.test(ch) && !ABSENDER_GESPERRT.has(ch)) return ch;
   if (nr.startsWith("+43") && ABSENDER_FORM.test(at)) return at;
   if (nr.startsWith("+1") && ABSENDER_FORM.test(us)) return us;
   if (nr.startsWith("+44") && ABSENDER_FORM.test(uk)) return uk;
   return std;
+}
+
+// ═══════════════════════════════════════════════════════════════════════════
+// E-585 NACHTRAG 9 (18.12.2026): DIE ABSENDERNUMMER WÄHLEN — MIT PREIS
+// Justin: „Wenn ich jemanden anrufe, will ich wählen können, von welcher Nummer aus — ist es bei jeder gleich teuer?“
+// Nein: Twilio rechnet bei manchen Zielen nach der Herkunft der Absendernummer (gemessen 18.12.: deutsches Handy
+// mit 089/London 0,042 $/Min, mit US-Nummer 0,376 $/Min). Darum:
+//   · Wählbar sind NUR unsere eigenen Hotlines (FIAON_HOTLINES) und die eingetragenen Länder-Absender (ENV) —
+//     nie eine fremde Nummer; gesperrte Nummern (Schweiz/SCP, tote +41) sind hart ausgeschlossen.
+//   · Ohne Wahl (oder mit unbekannter Nummer) bleibt alles wie vorher: absenderFuerZiel.
+//   · Der Preis je Minute kommt live von Twilio (Pricing v2, Ziel + Absender), 12 h zwischengespeichert.
+// ═══════════════════════════════════════════════════════════════════════════
+/** Nummern, die nie als Absender erscheinen dürfen (Inhaber fremd bzw. Nummer tot). */
+const ABSENDER_GESPERRT: ReadonlySet<string> = new Set(["+41445054333", "+41442449301"]);
+const ABSENDER_ENV = ["TWILIO_CALLER_ID", "TWILIO_CALLER_ID_UK", "TWILIO_CALLER_ID_US", "TWILIO_CALLER_ID_AT", "TWILIO_CALLER_ID_CH"] as const;
+
+export interface AbsenderOption { tel: string; anzeige: string; land: string; landDe: string }
+
+/** Alle erlaubten Absender in Anzeige-Reihenfolge (Hotlines zuerst). */
+export function absenderListe(env: Record<string, string | undefined> = process.env): AbsenderOption[] {
+  const liste: AbsenderOption[] = [];
+  const gesehen = new Set<string>();
+  for (const h of FIAON_HOTLINES) {
+    if (ABSENDER_GESPERRT.has(h.tel) || gesehen.has(h.tel)) continue;
+    gesehen.add(h.tel);
+    liste.push({ tel: h.tel, anzeige: h.anzeige, land: h.land, landDe: h.landDe });
+  }
+  for (const k of ABSENDER_ENV) {
+    const v = String(env[k] || "").trim();
+    if (!ABSENDER_FORM.test(v) || ABSENDER_GESPERRT.has(v) || gesehen.has(v)) continue;
+    gesehen.add(v);
+    liste.push({ tel: v, anzeige: v, land: k.replace("TWILIO_CALLER_ID", "").replace("_", "") || "DE", landDe: "Weitere Nummer" });
+  }
+  return liste;
+}
+
+/** Der Absender für diesen Ruf: die gewünschte Nummer, wenn sie erlaubt ist — sonst wie bisher nach Zielland. */
+export function absenderGewaehlt(ziel: string, gewuenscht: unknown, env: Record<string, string | undefined> = process.env): string {
+  const g = String(gewuenscht ?? "").trim();
+  if (g && ABSENDER_FORM.test(g) && !ABSENDER_GESPERRT.has(g) && absenderListe(env).some((o) => o.tel === g)) return g;
+  return absenderFuerZiel(ziel, env);
+}
+
+const PREIS_SPEICHER = new Map<string, { preis: number | null; bis: number }>();
+/** Preis je Minute in US-Dollar für Ziel + Absender (Twilio Pricing v2), null wenn unbekannt. */
+export async function minutenPreis(ziel: string, von: string, env: Record<string, string | undefined> = process.env): Promise<number | null> {
+  const schluessel = `${ziel}|${von}`;
+  const alt = PREIS_SPEICHER.get(schluessel);
+  if (alt && alt.bis > Date.now()) return alt.preis;
+  const sid = String(env.TWILIO_ACCOUNT_SID || ""), tok = String(env.TWILIO_AUTH_TOKEN || "");
+  if (!sid || !tok || !ABSENDER_FORM.test(ziel) || !ABSENDER_FORM.test(von)) return null;
+  let preis: number | null = null;
+  try {
+    const r = await fetch(`https://pricing.twilio.com/v2/Voice/Numbers/${encodeURIComponent(ziel)}?OriginationNumber=${encodeURIComponent(von)}`, {
+      headers: { Authorization: "Basic " + Buffer.from(`${sid}:${tok}`).toString("base64") },
+      signal: AbortSignal.timeout(4000),
+    });
+    const j = (await r.json().catch(() => ({}))) as any;
+    const p = Number(j?.outbound_call_prices?.[0]?.current_price);
+    preis = Number.isFinite(p) && p >= 0 ? p : null;
+  } catch { preis = null; }
+  if (PREIS_SPEICHER.size > 500) PREIS_SPEICHER.clear();
+  // Fehlschläge nur kurz merken — beim nächsten Tippen neu fragen.
+  PREIS_SPEICHER.set(schluessel, { preis, bis: Date.now() + (preis == null ? 60_000 : 12 * 3600_000) });
+  return preis;
+}
+
+/** Was das Telefon neben dem Anrufknopf zeigt: alle Absender mit Preis, dazu die Empfehlung. */
+export async function absenderAngebot(ziel: string, env: Record<string, string | undefined> = process.env): Promise<{
+  empfohlen: string; liste: (AbsenderOption & { preis: number | null })[];
+}> {
+  const liste = await Promise.all(absenderListe(env).map(async (o) => ({ ...o, preis: await minutenPreis(ziel, o.tel, env) })));
+  const standard = absenderFuerZiel(ziel, env);
+  const preise = liste.map((o) => o.preis).filter((p): p is number => p != null);
+  const billigst = preise.length ? Math.min(...preise) : null;
+  const std = liste.find((o) => o.tel === standard);
+  // Empfehlung: der Länder-Absender — außer er kostet deutlich mehr als die günstigste Nummer.
+  let empfohlen = std?.tel ?? liste[0]?.tel ?? standard;
+  if (billigst != null && std?.preis != null && std.preis > billigst * 1.2) {
+    empfohlen = liste.find((o) => o.preis === billigst)?.tel ?? empfohlen;
+  }
+  return { empfohlen, liste };
 }
 
 /**

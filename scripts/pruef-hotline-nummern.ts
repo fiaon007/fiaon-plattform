@@ -33,6 +33,8 @@ const ERLAUBT: Record<string, string> = {
   "shared/fiaon-global-widerruf.ts": "Belehrung angenommener Verträge (Telefon „alt“); neue Fassungen nennen die Hotline (E-594)",
   "shared/fiaon-global-angebot-kapital-c.ts": "Vertragspartner-Zeile angenommener Kapital-C-Verträge bis E-590; ab E-594 Hotline",
   "shared/fiaon-partner-crm.ts": "Filter: die eigene Nummer ist nie die eines Partners",
+  // E-585 Nachtrag 9: in der Sperrliste — die tote Nummer darf nie als Absender gewählt werden.
+  "server/lib/fiaon-softphone.ts": "Sperrliste der Absender (ABSENDER_GESPERRT): tot bzw. fremder Inhaber",
 };
 const TOT = [/\+41\s?44\s?244\s?93\s?01/, /41442449301/, /FIAON_FIRMA\.telefon\b/, /FIAON_FIRMA\.telefonTel\b/];
 

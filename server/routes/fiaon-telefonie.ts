@@ -14,7 +14,7 @@ import { ensureRolleSpalte } from "./fiaon-vertrieb";
 import {
   ansageText, aufnahmeFrist, aufnahmenAufraeumen, einrichtungsStand, MAX_MINUTEN, offeneAnrufe, telefonBereit,
   twimlAusgehend, wahlProtokoll, wahlPruefen, zugangsAusweis,
-  nummerKontingent, nummerWarnungMelden, absenderFuerZiel,
+  nummerKontingent, nummerWarnungMelden, absenderFuerZiel, absenderGewaehlt, absenderAngebot,
 } from "../lib/fiaon-softphone";
 import { DOKUMENTE, dokumentInhalt, dokumentStand, istDokumentArt } from "../lib/fiaon-dokumente";
 import { gespraechsblatt } from "../lib/fiaon-gespraechsblatt";
@@ -316,7 +316,8 @@ router.post("/telefon/ausweis", requireAgent, async (req: AgentRequest, res: Res
     // (dezenter Hinweis) und, ab dem 1,5-fachen, als Warnung an den Betreiber.
     // Es gibt in diesem Block keinen `return` mehr.
     // E-516: Schweizer Kunde → Schweizer Absendernummer (wenn eingetragen), sonst wie bisher.
-    const absender = absenderFuerZiel(pruefung.nummer!);
+    // E-585 Nachtrag 9: die im Telefon gewählte Absendernummer (nur eigene Hotlines), sonst nach Zielland.
+    const absender = absenderGewaehlt(pruefung.nummer!, req.body?.absender);
     const kontingent = await nummerKontingent(absender);
     if (kontingent.stufe === "warnung") {
       // Fire-and-forget: Eine Warnung an den Betreiber darf einen Anruf nicht
@@ -1063,7 +1064,7 @@ router.post("/telefon/bruecke/los", async (req: Request, res: Response) => {
     if (String((req.body as any)?.Digits ?? "") !== "1") {
       return res.send(`<?xml version="1.0" encoding="UTF-8"?><Response><Hangup/></Response>`);
     }
-    const [c] = (await sqlPool`SELECT nummer FROM fiaon_calls WHERE id = ${anrufId} AND status IN ('gewaehlt', 'laeuft')`) as any[];
+    const [c] = (await sqlPool`SELECT nummer, von_nummer FROM fiaon_calls WHERE id = ${anrufId} AND status IN ('gewaehlt', 'laeuft')`) as any[];
     const pruefung = c ? await wahlPruefen(String(c.nummer || "")) : { erlaubt: false } as any;
     if (!c || !pruefung.erlaubt) {
       return res.send(`<?xml version="1.0" encoding="UTF-8"?><Response><Say language="de-DE" voice="Polly.Vicki-Neural">Diese Nummer kann nicht gewählt werden.</Say><Hangup/></Response>`);
@@ -1071,7 +1072,7 @@ router.post("/telefon/bruecke/los", async (req: Request, res: Response) => {
     await sqlPool`UPDATE fiaon_calls SET status = 'laeuft', updated_at = NOW() WHERE id = ${anrufId} AND status = 'gewaehlt'`.catch(() => {});
     const mitKennung = (pfad: string) => `${absoluteUrl(pfad)}?anruf=${anrufId}`;
     res.send(twimlAusgehend({
-      an: pruefung.nummer!, von: absenderFuerZiel(pruefung.nummer!), ansage: await ansageText(),
+      an: pruefung.nummer!, von: absenderGewaehlt(pruefung.nummer!, c.von_nummer), ansage: await ansageText(),
       aufnahmeCallback: mitKennung("/api/fiaon/telefon/aufnahme"),
       statusCallback: mitKennung("/api/fiaon/telefon/status"),
       ansageUrl: absoluteUrl("/api/fiaon/telefon/ansage"),
@@ -1485,10 +1486,16 @@ router.post("/telefon/twiml", async (req: Request, res: Response) => {
         : "Es wurde keine Rufnummer übergeben. Bitte im Verwaltungsbereich die Telefon-Diagnose öffnen."
       }</Say><Hangup/></Response>`);
     }
+    // E-585 Nachtrag 9: die Absendernummer, die /telefon/ausweis für DIESE Zeile festgehalten hat (im Telefon
+    // gewählt, nur eigene Hotlines) — geprüft wird sie in absenderGewaehlt noch einmal gegen die Erlaubt-Liste.
+    const [zeileVon] = anrufId
+      ? ((await sqlPool`SELECT von_nummer FROM fiaon_calls WHERE id = ${anrufId}
+                          AND (${vonClient} = '' OR ${vonClient} = 'client:agent-' || agent_id::text)`.catch(() => [])) as any[])
+      : [];
     res.send(twimlAusgehend({
       an: pruefung.nummer!,
       // E-516: die Absendernummer nach Land des Kunden (+41 → TWILIO_CALLER_ID_CH, +43 → _AT, sonst TWILIO_CALLER_ID).
-      von: absenderFuerZiel(pruefung.nummer!),
+      von: absenderGewaehlt(pruefung.nummer!, zeileVon?.von_nummer),
       ansage: await ansageText(),
       aufnahmeCallback: mitKennung("/api/fiaon/telefon/aufnahme"),
       statusCallback: mitKennung("/api/fiaon/telefon/status"),
@@ -3007,6 +3014,27 @@ router.post("/telefon/:id/zuordnen", requireAgent, async (req: AgentRequest, res
   }
 });
 
+// ═══════════════════════════════════════════════════════════════════════════
+// GET /telefon/absender?nummer=… — E-585 Nachtrag 9: Von welcher Nummer rufe ich an, und was kostet die Minute?
+// Antwort: alle eigenen Absender mit Live-Preis (Twilio) und die Empfehlung (Länder-Absender, außer er ist deutlich
+// teurer als die günstigste Nummer). Ohne wählbare Nummer: die Liste ohne Preise.
+// ═══════════════════════════════════════════════════════════════════════════
+router.get("/telefon/absender", requireAgent, async (req: AgentRequest, res: Response) => {
+  try {
+    const roh = String(req.query.nummer || "").trim();
+    const pruefung = roh.replace(/\D/g, "").length >= 6 ? await wahlPruefen(roh).catch(() => null) : null;
+    if (!pruefung?.erlaubt || !pruefung.nummer) {
+      const { absenderListe } = await import("../lib/fiaon-softphone");
+      return res.json({ ok: true, nummer: null, empfohlen: null, liste: absenderListe().map((o) => ({ ...o, preis: null })) });
+    }
+    const angebot = await absenderAngebot(pruefung.nummer);
+    res.json({ ok: true, nummer: pruefung.nummer, ...angebot });
+  } catch (err) {
+    console.error("[TELEFON] absender:", err);
+    res.status(500).json({ ok: false, error: "Serverfehler" });
+  }
+});
+
 router.get("/telefon/suche", requireAgent, async (req: AgentRequest, res: Response) => {
   try {
     const q = String(req.query.q || "").trim();
@@ -3019,7 +3047,13 @@ router.get("/telefon/suche", requireAgent, async (req: AgentRequest, res: Respon
     const treffer = (await sqlPool`
       SELECT p.id AS person_id,
              TRIM(COALESCE(p.first_name, '') || ' ' || COALESCE(p.last_name, '')) AS name,
-             COALESCE(p.primary_phone, '') AS nummer
+             -- E-585 Nachtrag 9: Global-Klienten ohne Hauptnummer — die Nummer aus dem Mandat (Ansprechpartner).
+             COALESCE(NULLIF(p.primary_phone, ''),
+                      (SELECT g.ansprechpartner->>'telefon' FROM fiaon_global_auftraege g
+                        WHERE g.person_id = p.id AND g.status <> 'storniert'
+                          AND COALESCE(g.ansprechpartner->>'telefon', '') <> ''
+                        ORDER BY g.id DESC LIMIT 1), '') AS nummer,
+             EXISTS (SELECT 1 FROM fiaon_global_auftraege g WHERE g.person_id = p.id AND g.status <> 'storniert') AS global
       FROM fiaon_persons p
       WHERE p.merged_into_person_id IS NULL AND NOT p.is_blocked
         -- E-595: Global-Klienten haben oft keine Hauptnummer — für die Namenssuche (Anruf zuordnen) trotzdem finden.
@@ -3035,12 +3069,15 @@ router.get("/telefon/suche", requireAgent, async (req: AgentRequest, res: Respon
       LIMIT 8
     `) as any[];
     // E-595: Beim Zuordnen (alle=1) auch Firmen-Leads ohne Person — FIAON Global telefoniert vor allem mit ihnen.
-    const firmen = req.query.alle === "1" && roh.length < 4 ? (await sqlPool`
+    // E-585 Nachtrag 9: auch im Wählfeld (waehlen=1) — dort nur Firmen mit Telefonnummer.
+    const zumWaehlen = req.query.waehlen === "1";
+    const firmen = (req.query.alle === "1" || zumWaehlen) && roh.length < 4 ? (await sqlPool`
       SELECT f.id, f.firma, COALESCE(f.ansprechpartner, '') AS ap, COALESCE(f.telefon, '') AS telefon
         FROM fiaon_firmen_leads f
        WHERE f.person_id IS NULL
          AND (${nurEigene}::int IS NULL OR f.zustaendig_agent_id = ${nurEigene}::int)
          AND (f.firma ILIKE ${`%${q}%`} OR COALESCE(f.ansprechpartner, '') ILIKE ${`%${q}%`})
+         AND (${!zumWaehlen} OR COALESCE(f.telefon, '') <> '')
        ORDER BY f.updated_at DESC NULLS LAST LIMIT 6
     `.catch(() => [])) as any[] : [];
     res.json({
@@ -3048,9 +3085,9 @@ router.get("/telefon/suche", requireAgent, async (req: AgentRequest, res: Respon
       treffer: [
         ...treffer.map((t) => ({
           personId: Number(t.person_id), name: String(t.name).trim() || "Ohne Namen",
-          nummer: String(t.nummer),
+          nummer: String(t.nummer ?? ""), art: t.global ? "Global-Klient" : "Kunde",
         })),
-        ...firmen.map((f) => ({ personId: null, firmaId: Number(f.id), name: `${String(f.firma)}${f.ap ? ` · ${String(f.ap)}` : ""}`, nummer: String(f.telefon) })),
+        ...firmen.map((f) => ({ personId: null, firmaId: Number(f.id), name: `${String(f.firma)}${f.ap ? ` · ${String(f.ap)}` : ""}`, nummer: String(f.telefon), art: "Firma" })),
       ],
     });
   } catch (err) {

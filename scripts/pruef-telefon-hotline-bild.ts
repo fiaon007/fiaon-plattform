@@ -116,7 +116,23 @@ async function main(): Promise<void> {
       return antwort(route, { ok: true, dauer: null, grund: null, ...stand });
     }
     // E-595: Kundensuche fürs Zuordnen und das Zuordnen selbst.
+    if (p === "/telefon/suche" && new URL(req.url()).searchParams.get("waehlen") === "1") {
+      // E-585 Nachtrag 9: Namenssuche im Wählfeld — Treffer ohne Nummer darf das Telefon nicht zeigen.
+      return antwort(route, { ok: true, treffer: [
+        { personId: 77, name: "Karl Beispiel", nummer: "+4915112345678", art: "Kunde" },
+        { personId: 78, name: "Karla Global", nummer: "+17865550100", art: "Global-Klient" },
+        { personId: 79, name: "Ohne Nummer Beispiel", nummer: "", art: "Kunde" },
+        { personId: null, firmaId: 5, name: "Karlsson GmbH · Frau Beispiel", nummer: "+4930123456", art: "Firma" },
+      ] });
+    }
     if (p === "/telefon/suche") return antwort(route, { ok: true, treffer: [{ personId: 77, name: "Karl Beispiel", nummer: "" }] });
+    // E-585 Nachtrag 9: Absender mit Preis (Werte wie die echten Twilio-Preise vom 18.12. für ein deutsches Handy).
+    if (p === "/telefon/absender") return antwort(route, { ok: true, nummer: "+4915112345678", empfohlen: "+498941434379", liste: [
+      { tel: "+498941434379", anzeige: "+49 89 41434379", land: "DE", landDe: "Deutschland", preis: 0.042 },
+      { tel: "+442045382727", anzeige: "+44 20 4538 2727", land: "GB", landDe: "UK · London", preis: 0.042 },
+      { tel: "+17864225549", anzeige: "+1 786 422 5549", land: "US", landDe: "USA · Miami", preis: 0.3763 },
+      { tel: "+19516182692", anzeige: "+1 951 618 2692", land: "US", landDe: "USA · Kalifornien", preis: 0.3763 },
+    ] });
     if (/^\/telefon\/\d+\/zuordnen$/.test(p)) return antwort(route, { ok: true, name: "Karl Beispiel", ref: "FIAON-PRUEF-0001", inAkte: true, meldung: "Zugeordnet — das Gespräch steht jetzt in der Akte." });
     if (p === "/telefon/leitungstest") return antwort(route, { ok: false, error: "Attrappe: Im Prüfstand gibt es keinen echten Leitungstest." }, 503);
     if (req.method() === "GET" && /\/(liste|treffer|offene|zeilen|eintraege|aufgaben)/.test(p)) return antwort(route, { ok: true, liste: [], treffer: [], zeilen: [] });
@@ -220,6 +236,31 @@ async function main(): Promise<void> {
   ok("Danach steht das Ergebnis da (hier: die Absage des Servers)", /Attrappe/.test(await satz.innerText().catch(() => "")), await satz.innerText().catch(() => "—"));
   ok("Der Leitungstest wurde beim Server angefragt", gesendet.some((g) => g.pfad === "/telefon/leitungstest"));
 
+  // ── 3a. E-585 Nachtrag 9: Namen suchen, Absender wählen ────────────────────
+  console.log("\n3a. Namen suchen, Absender wählen");
+  const feld = seite.getByRole("textbox", { name: "Rufnummer" });
+  await feld.fill("Karl");
+  const suchZeilen = seite.locator('[data-fiaon="tel-suche"] .fi-tel-suche-zeile');
+  await suchZeilen.first().waitFor({ timeout: 6_000 }).catch(() => {});
+  ok("Namen tippen zeigt Treffer mit Nummer (Kunde, Global-Klient, Firma)", (await suchZeilen.count()) === 3, String(await suchZeilen.count()));
+  ok("… mit Art-Marke (Global-Klient, Firma)", (await seite.locator(".fi-tel-suche-art", { hasText: "Global-Klient" }).count()) === 1
+    && (await seite.locator(".fi-tel-suche-art", { hasText: "Firma" }).count()) === 1);
+  ok("Treffer ohne Telefonnummer erscheinen nicht", (await seite.getByText("Ohne Nummer Beispiel").count()) === 0);
+  ok("Mit Buchstaben im Feld ist der Anrufknopf gesperrt („Treffer wählen“)",
+    (await seite.getByRole("button", { name: /Treffer wählen/ }).count()) === 1 && !(await seite.getByRole("button", { name: /Treffer wählen/ }).isEnabled()));
+  await seite.screenshot({ path: path.join(BILDER, `${VOR}3a-suche.png`) });
+  await suchZeilen.first().click();
+  ok("Ein Tipp setzt die Nummer", (await feld.inputValue()) === "+4915112345678", await feld.inputValue());
+  const abs = seite.locator('[data-fiaon="absender"]');
+  await abs.waitFor({ timeout: 6_000 }).catch(() => {});
+  const absText = async () => (await abs.innerText().catch(() => "")).replace(/\s+/g, " ");
+  ok("„Anrufen als …“ über dem Anrufknopf, Empfehlung 089 mit Preis", /Anrufen als/.test(await absText()) && /\+49 89 41434379/.test(await absText()) && /0,04 \$\/Min/.test(await absText()), await absText());
+  await abs.locator(".fi-tel-absender-knopf").click();
+  ok("Die Liste zeigt Automatisch + vier eigene Nummern", (await abs.getByRole("option").count()) === 5, String(await abs.getByRole("option").count()));
+  await seite.screenshot({ path: path.join(BILDER, `${VOR}3a-absender-liste.png`) });
+  await abs.getByRole("option", { name: /Miami/ }).click();
+  ok("Miami gewählt → Hinweis: hier teurer (0,38 statt 0,04 $/Min)", /kostet die Minute 0,38 \$\/Min statt 0,04 \$\/Min/.test(await absText()), await absText());
+
   // ── 3. Telefon › Über mein Handy ──────────────────────────────────────────
   console.log("\n3. Telefon › „Über mein Handy“");
   await seite.getByRole("textbox", { name: "Rufnummer" }).fill("+49 170 1112223");
@@ -228,6 +269,10 @@ async function main(): Promise<void> {
   await handyKnopf.click();
   ok("Der Server bekam weg=handy mit der Nummer",
     gesendet.some((g) => g.pfad === "/telefon/ausweis" && g.body?.weg === "handy" && String(g.body?.nummer).includes("1112223")));
+  ok("… und die gewählte Absendernummer (Miami)",
+    gesendet.some((g) => g.pfad === "/telefon/ausweis" && g.body?.weg === "handy" && g.body?.absender === "+17864225549"));
+  // Für die übrigen Schritte wieder „Automatisch“.
+  await seite.evaluate(() => { try { localStorage.setItem("fiaon-tel-absender", "auto"); } catch { /* egal */ } });
   const stand = seite.locator('[data-fiaon="bruecke-stand"]');
   await stand.waitFor({ timeout: 6_000 }).catch(() => {});
   ok("Anzeige „Dein Handy klingelt (…567). Nimm ab und drück die 1.“", /Dein Handy klingelt \(…567\)\. Nimm ab und drück die 1\./.test(await stand.innerText().catch(() => "")), await stand.innerText().catch(() => "—"));
@@ -312,7 +357,19 @@ async function main(): Promise<void> {
     ok("Handy: Auflegen ohne Rollen erreichbar", !!rot && rot.y + rot.height <= hoehe, JSON.stringify(rot));
   }
   await seite.screenshot({ path: path.join(BILDER, `${VOR}5-eingehend-gespraech.png`) });
+  // E-585 Nachtrag 9: Halten / Fortsetzen
+  const halten = gesp.getByRole("button", { name: "Halten", exact: true });
+  ok("Knopf „Halten“ ist da und frei", (await halten.count()) === 1 && await halten.isEnabled().catch(() => false));
+  await halten.click();
+  const haltZeile = seite.locator('[data-fiaon="gehalten"]');
+  await haltZeile.waitFor({ timeout: 4_000 }).catch(() => {});
+  ok("Nach „Halten“: Anzeige „Gehalten · …“", /^Gehalten · /.test(await haltZeile.innerText().catch(() => "")), await haltZeile.innerText().catch(() => "—"));
+  ok("… und der Knopf heißt „Fortsetzen“", (await gesp.getByRole("button", { name: "Fortsetzen", exact: true }).count()) === 1);
+  await seite.screenshot({ path: path.join(BILDER, `${VOR}5b-gehalten.png`) });
+  await gesp.getByRole("button", { name: "Fortsetzen", exact: true }).click();
+  ok("Nach „Fortsetzen“: Anzeige weg, Knopf wieder „Halten“", (await haltZeile.count()) === 0 && (await gesp.getByRole("button", { name: "Halten", exact: true }).count()) === 1);
   await gesp.getByRole("button", { name: "Auflegen" }).click();
+  ok("Auflegen erreicht den ANGENOMMENEN Ruf (vorher ging es ins Leere)", await seite.evaluate(() => (window as any).__fiaonTestAufgelegt === true));
   await seite.locator('[data-ansicht="nach"]').waitFor({ timeout: 5_000 }).catch(() => {});
   ok("Nach dem Auflegen: sofort bereit, Karte „Letztes Gespräch“", (await seite.locator('[data-ansicht="nach"]').count()) === 1
     && (await seite.locator('[data-ansicht="gespraech"]').count()) === 0);

@@ -49,7 +49,7 @@ import { isoPlus, wunschzeitErkennen } from "@shared/fiaon-global-lead-texte";
 // E-556 Runde 5: das Land einer Anfrage wie der Versand der Lead-Mails (für die Feiertage des Wächters).
 import { landRohWieLeadLage } from "@shared/fiaon-global-vertrieb";
 import {
-  t1Mail, erinnerungMail, justinEskalationMail, vertretungAuftragText, eskalationPlanen, uebersichtFaellig, uebersichtMail,
+  t1Mail, erinnerungMail, justinEskalationMail, anrufWann, vertretungAuftragText, eskalationPlanen, uebersichtFaellig, uebersichtMail,
   kalenderWaechter, dienstMinuten, imDienst, feiertagDE, antwortenKurz, tagUhr, uhr, erinnerungSammelMail, justinSammelMail, t1NachtragMail,
   wLueckeUrteil, nLueckeUrteil, waLueckeUrteil, waErwartet, ketteMailPlan, ketteMerkerLesen, ketteMerkerText, ketteMail, KETTE_VORGABE, WA_TERMIN_WARTET_V2,
   type TaktMail, type UebersichtDaten, type UebersichtLead, type TelefonTeil, type EskStufe, type SammelZeile,
@@ -57,6 +57,9 @@ import {
   type KetteMailEintrag,
 } from "./fiaon-lead-takt-regeln";
 import type { EigeneMail } from "./fiaon-brevo";
+// E-602 (18.12.2026): Daniels Meldungen und Justins 60-Minuten-Zeile als Visitenkarte im Faden des Leads.
+import { karteBauen, textZuAnlass, fuerDichSatz, type KartenArt, type KartenRolle } from "./fiaon-lead-karte";
+import { leadKarteSenden, leadMailKarteAn, altFadenAus } from "./fiaon-lead-faden";
 
 type Lauf = typeof sqlPool;
 
@@ -237,6 +240,31 @@ function alsMail(m: TaktMail, an: string, name: string, antwortAn: string, kopfz
   return { an, name, betreff: m.betreff, text: m.text, knoepfe: m.knoepfe, verlinken: m.links, abschnitteFett: true, antwortAn: { email: antwortAn, name: "Justin" }, ...(kopfzeilen ? { kopfzeilen } : {}) };
 }
 
+/** Daniels alter Faden (T1 vor E-602): Betreff und Message-ID der Lead-Meldung. Rein. */
+function t1AltFaden(l: Pick<TaktLage, "takt">): { betreff: string; ids: string[] } | null {
+  return l.takt?.t1_betreff ? { betreff: String(l.takt.t1_betreff), ids: l.takt.t1_id && /^<[^<>\s]+>$/.test(String(l.takt.t1_id)) ? [String(l.takt.t1_id)] : [] } : null;
+}
+
+/**
+ * E-602: eine Takt-Meldung als Visitenkarte im Faden des Leads bei diesem Empfänger. Der Anlass kommt aus dem Text der
+ * bisherigen Meldung (dieselbe Quelle wie vorher), die Karte aus dem aktuellen Stand des Leads (leadKarteLesen).
+ */
+async function taktKarteSenden(l: TaktLage, ein: {
+  an: string; name: string; rolle: KartenRolle; vorname: string; art: KartenArt; text: string; titel?: string | null; ohne?: string[];
+  satz?: string | null; selbstUrl?: string | null; altFaden?: { betreff: string; ids: string[] } | null; jetzt: Date;
+}, lauf: Lauf): Promise<{ ok: boolean; messageId: string | null; betreff: string; grund?: string; ohneKopfzeilen?: boolean }> {
+  const { leadKarteLesen } = await import("./fiaon-lead-dossier");
+  const lk = await leadKarteLesen({ anfrageId: l.anfrageId, firmaId: l.firmaId, roh: { name: l.name, firma: l.firmaRoh, email: l.email, telefon: l.telefon } }, lauf);
+  const karte = karteBauen({ ...lk, selbstUrl: ein.selbstUrl ?? null, englisch: l.englisch });
+  const anl = textZuAnlass(ein.text, ein.ohne ?? []);
+  return leadKarteSenden({
+    lead: { firmaId: l.firmaId, anfrageId: l.anfrageId }, an: ein.an, name: ein.name, antwortAn: await justinAdresse(lauf), karte,
+    ereignis: { art: ein.art, am: ein.jetzt, titel: linksEntschaerfen(ein.titel ?? anl.titel ?? "neue Meldung"), abschnitte: anl.abschnitte },
+    fuer: { rolle: ein.rolle, vorname: ein.vorname, satz: ein.satz ?? fuerDichSatz(karte, ein.rolle, ein.vorname, ein.jetzt, { wer: lk.basis.anruf.wer, offen: lk.basis.anruf.offen }) },
+    altFaden: ein.altFaden ?? null, versand: mailSenden, lauf, jetzt: ein.jetzt,
+  });
+}
+
 // ═══════════════════════════════════════════════════════════════════════════
 // DIE LAGE EINES LEADS — ein Lesen für T1, Erinnerung, Stand, Stand-Leiste, Übersicht
 // ═══════════════════════════════════════════════════════════════════════════
@@ -409,9 +437,16 @@ async function t1Nachtrag(l: TaktLage, art: "selbst" | "gebucht" | "abgesagt" | 
   try {
     if (!versandErlaubt() || !l.takt?.t1_am) return;
     const ziel = await leadMeldungZiel(lauf, l.auftrag?.agentId ?? null);
-    const m = t1NachtragMail({ art, anzeige: leadAnzeigeName(l.firmaRoh, l.name), wer: ziel.fremd ? "Team" : ziel.fuerVorname || "Team", t1Betreff: l.takt.t1_betreff ? String(l.takt.t1_betreff) : null, wann: extra.wann ?? null, zweiteAnfrage: extra.zweiteAnfrage ?? null, cockpitUrl: cockpitUrl(l) });
+    const wer = ziel.fremd ? "Team" : ziel.fuerVorname || "Team";
+    const m = t1NachtragMail({ art, anzeige: leadAnzeigeName(l.firmaRoh, l.name), wer, t1Betreff: l.takt.t1_betreff ? String(l.takt.t1_betreff) : null, wann: extra.wann ?? null, zweiteAnfrage: extra.zweiteAnfrage ?? null, cockpitUrl: cockpitUrl(l) });
     const kopf = l.takt.t1_id && /^<[^<>\s]+>$/.test(String(l.takt.t1_id)) ? { "In-Reply-To": String(l.takt.t1_id), References: String(l.takt.t1_id) } : null;
-    const v = await mailSenden(alsMail(m, ziel.an, ziel.fuerName ?? "Team", await justinAdresse(lauf), kopf));
+    const v = await leadMailKarteAn(lauf)
+      ? await taktKarteSenden(l, {
+        an: ziel.an, name: ziel.fuerName ?? "Team", rolle: "team", vorname: wer, art: art === "abgesagt" ? "abgesagt" : art === "zweiter" ? "zweiter" : "erledigt",
+        text: m.text, altFaden: t1AltFaden(l), jetzt: new Date(),
+        satz: art === "abgesagt" ? "Bitte heute anrufen und den neuen Termin eintragen." : art === "zweiter" ? "Ein Anruf genügt — der zweite Auftrag ist geschlossen." : "Bitte nicht mehr anrufen — dein Auftrag ist geschlossen.",
+      }, lauf)
+      : await mailSenden(alsMail(m, ziel.an, ziel.fuerName ?? "Team", await justinAdresse(lauf), kopf));
     if (!v.ok) console.error(`[LEAD-TAKT] Nachtrag (${art}) zu #${l.anfrageId} nicht gesendet: ${v.grund}`);
   } catch (e) {
     console.error(`[LEAD-TAKT] Nachtrag (${art}) zu #${l.anfrageId}:`, String((e as Error)?.message ?? e).slice(0, 160));
@@ -522,14 +557,29 @@ export async function t1Senden(anfrageId: number, opt: {
          AND (t1_laeuft IS NULL OR t1_laeuft < NOW() - INTERVAL '10 minutes')
       RETURNING anfrage_id`) as any[];
     if (!frei) return { ergebnis: "uebersprungen", grund: "ein anderer Lauf sendet gerade" };
-    const v = await mailSenden(alsMail(t1, ziel.an, ziel.fuerName ?? "Team", await justinAdresse(lauf)));
+    let v: { ok: boolean; messageId: string | null; grund?: string };
+    let t1Betreff = t1.betreff;
+    if (await leadMailKarteAn(lauf)) {
+      // E-602: die Lead-Meldung als Visitenkarte — der erste Mail in Daniels Faden zu diesem Lead.
+      const w = anrufWann(jetzt);
+      const tel = telefonTeil(l.telefon);
+      const wz = l.wunschzeit ? linksEntschaerfen(l.wunschzeit).replace(/\s+/g, " ").slice(0, 80) : null;
+      const r = await taktKarteSenden(l, {
+        an: ziel.an, name: ziel.fuerName ?? "Team", rolle: "team", vorname: ziel.fremd ? "Team" : ziel.fuerVorname || "Team", art: "neu",
+        text: t1.text, ohne: ["SEINE ANTWORTEN", "SEINE NACHRICHT", "SEINE ANGABEN", "KONTAKT"], jetzt,
+        satz: `Bitte ${wz ? `zu seiner Wunschzeit (${wz})` : w.jetzt ? "jetzt" : w.text} anrufen${tel.lesbar ? `: ${tel.lesbar}` : ""} — danach das Ergebnis im Cockpit eintragen.`,
+      }, lauf);
+      v = r; t1Betreff = r.betreff;
+    } else {
+      v = await mailSenden(alsMail(t1, ziel.an, ziel.fuerName ?? "Team", await justinAdresse(lauf)));
+    }
     if (!v.ok) {
       await lauf`UPDATE fiaon_lead_takt SET t1_status = 'fehler', t1_grund = ${String(v.grund ?? "Versand fehlgeschlagen").slice(0, 300)}, t1_laeuft = NULL, updated_at = NOW() WHERE anfrage_id = ${anfrageId}`.catch(() => {});
       console.error(`[LEAD-TAKT] T1 zu Anfrage #${anfrageId} nicht gesendet: ${v.grund}`);
       return { ergebnis: "fehler", grund: v.grund ?? "Versand fehlgeschlagen" };
     }
     await lauf`
-      UPDATE fiaon_lead_takt SET t1_am = NOW(), t1_an = ${ziel.an}, t1_id = ${v.messageId}, t1_betreff = ${t1.betreff}, t1_status = 'gesendet',
+      UPDATE fiaon_lead_takt SET t1_am = NOW(), t1_an = ${ziel.an}, t1_id = ${v.messageId}, t1_betreff = ${t1Betreff}, t1_status = 'gesendet',
              t1_grund = NULL, t1_laeuft = NULL, updated_at = NOW()
        WHERE anfrage_id = ${anfrageId}`;
     await cockpitZeile(l.firmaId, "lead_meldung", `Lead-Meldung an ${ziel.fremd ? "das Team-Postfach" : ziel.fuerVorname ?? "das Team"} (${ziel.an}) — mit den Antworten im Klartext und „bitte ${l.wunschzeit ? "zu seiner Wunschzeit" : anrufWannKurz(jetzt)} anrufen“.`, lauf);
@@ -700,6 +750,7 @@ export async function eskalationenPruefen(jetzt: Date = new Date(), lauf: Lauf =
     const erste = liste[0];
     const wer = erste.ziel.fremd ? "Team" : erste.ziel.fuerVorname || "Team";
     let m: TaktMail; let kopf: Record<string, string> | null = null;
+    let karteV: { ok: boolean; messageId: string | null; grund?: string } | null = null;
     if (liste.length === 1) {
       const f = erste;
       m = erinnerungMail({
@@ -708,10 +759,19 @@ export async function eskalationenPruefen(jetzt: Date = new Date(), lauf: Lauf =
         keineMails: f.l.keineMails,
       });
       kopf = f.l.takt.t1_id && /^<[^<>\s]+>$/.test(String(f.l.takt.t1_id)) ? { "In-Reply-To": String(f.l.takt.t1_id), References: String(f.l.takt.t1_id) } : null;
+      if (await leadMailKarteAn(lauf)) {
+        // E-602: die Erinnerung als Folgemail in Daniels Faden zu diesem Lead.
+        const tel = telefonTeil(f.l.telefon);
+        karteV = await taktKarteSenden(f.l, {
+          an, name: erste.ziel.fuerName ?? "Team", rolle: "team", vorname: wer, art: "erinnerung", text: m.text, altFaden: t1AltFaden(f.l), jetzt,
+          titel: f.daniel === "e15" ? `wartet seit ${f.minuten} Minuten (Dienstzeit) auf deinen Anruf` : `Zusage offen — seit ${f.minuten} Minuten (Dienstzeit) kein Anruf eingetragen`,
+          satz: `Bitte jetzt anrufen${tel.lesbar ? `: ${tel.lesbar}` : ""} — danach das Ergebnis im Cockpit eintragen (auch „nicht erreicht“).`,
+        }, lauf);
+      }
     } else {
       m = erinnerungSammelMail(liste.map(zeileVon), wer, absoluteUrl("/agent/firmen"));
     }
-    const v = await mailSenden(alsMail(m, an, erste.ziel.fuerName ?? "Team", antwortAn, kopf));
+    const v = karteV ?? await mailSenden(alsMail(m, an, erste.ziel.fuerName ?? "Team", antwortAn, kopf));
     if (v.ok) {
       gesendet++;
       for (const f of liste) {
@@ -736,7 +796,15 @@ export async function eskalationenPruefen(jetzt: Date = new Date(), lauf: Lauf =
       minuten: f.minuten, vertretung: f.vertretung, telefon: telefonTeil(f.l.telefon), cockpitUrl: cockpitUrl(f.l),
       selbstUrl: f.l.dossierId && f.l.auftrag?.status !== "erledigt" ? selbstLink(f.l.dossierId) : null, stamm: faden.stamm,
     });
-    const v = await mailSenden(alsMail(m, antwortAn, "Justin", antwortAn, faden.kopfzeilen));
+    const wer = f.ziel.fremd ? "das Team" : f.ziel.fuerVorname || "das Team";
+    const v = await leadMailKarteAn(lauf)
+      ? await taktKarteSenden(f.l, {
+        an: antwortAn, name: "Justin", rolle: "justin", vorname: "Justin", art: "wartet", text: m.text, jetzt,
+        titel: `wartet seit ${f.minuten} Minuten (Dienstzeit) — ${wer} hat noch nicht reagiert`,
+        satz: "Keine Aufgabe für dich — nur zur Info.", altFaden: altFadenAus(faden.stamm, faden.kopfzeilen),
+        selbstUrl: f.l.dossierId && f.l.auftrag?.status !== "erledigt" ? selbstLink(f.l.dossierId) : null,
+      }, lauf)
+      : await mailSenden(alsMail(m, antwortAn, "Justin", antwortAn, faden.kopfzeilen));
     if (v.ok) { gesendet++; await cockpitZeile(f.l.firmaId, "erinnerung", `Justin informiert: Lead wartet seit ${f.minuten} Minuten (Dienstzeit)${f.vertretung ? `, ${f.vertretung} hat den Rückruf` : ""}.`, lauf); }
     else { console.error(`[LEAD-TAKT] Zeile an Justin zu #${f.l.anfrageId} nicht gesendet: ${v.grund}`); await stufeZurueck(f.l.anfrageId, "e60", lauf); }
   } else if (anJustin.length > 1) {

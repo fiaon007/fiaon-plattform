@@ -751,6 +751,10 @@ if (LOKAL_DB) {
   const { sqlPool: sql } = await import("../server/lib/db-pool");
   const G = await import("../server/lib/fiaon-global-termin");
   const D = await import("../server/lib/fiaon-lead-dossier");
+  // E-602 (18.12.2026): Dieser Prüfstand prüft den Weg VOR der Visitenkarte (Text-Mails im Rahmen, Faden „Lead: …“/„Re: …“) —
+  // er bleibt hinter dem Schalter lead_mail_karte_an = „aus“ bestehen. Die Visitenkarte und EIN Faden je Lead und Empfänger
+  // (gleicher Betreff, In-Reply-To auf die erste Mail) prüft scripts/pruef-lead-mails-e602.ts.
+  await sql`INSERT INTO fiaon_settings (key, value, updated_at) VALUES ('lead_mail_karte_an', 'aus', NOW()) ON CONFLICT (key) DO UPDATE SET value = EXCLUDED.value`;
   const LW = await import("../server/lib/fiaon-lead-weg");
   const T = await import("../server/lib/fiaon-lead-takt");
   const M = await import("../server/lib/fiaon-meta-leads");

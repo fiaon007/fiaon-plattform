@@ -233,7 +233,222 @@ ok(mP.html.includes("Sprache: ENGLISCH"), "Englisch als Hinweis");
 ok(mP.html.includes("Firma noch offen") && mP.html.includes("Freemail"), "ohne Firma: „Firma noch offen“, Freemail markiert");
 ok(mP.html.includes("keine — zu Privatpersonen recherchieren wir nicht"), "keine Recherche zu Privatpersonen — mit Grund");
 
+abschnitt("A7 Der Faden (rein): Kopfzeilen auf die erste Mail, Schlüssel, alter Faden");
+const FD = await import("../server/lib/fiaon-lead-faden");
+gleich(JSON.stringify(FD.leadSchluessel({ firmaId: 5, anfrageId: 7, terminId: 9 })), JSON.stringify(["firma:5", "anfrage:7", "termin:9"]), "Schlüssel: Firma, Anfrage, Termin");
+gleich(JSON.stringify(FD.leadSchluessel({ firmaId: null, anfrageId: 0 })), "[]", "ohne Bezug: kein Schlüssel");
+gleich(FD.fadenKopfzeilen(null), null, "erste Mail: keine Kopfzeilen");
+const z1 = FD.fadenNachVersand(null, { lead: "firma:5", an: "js@fiaon.com", betreff: "Lead · A · B", messageId: "<eins@x.invalid>" });
+const k1 = FD.fadenKopfzeilen(z1)!;
+ok(k1["In-Reply-To"] === "<eins@x.invalid>" && k1.References === "<eins@x.invalid>", "zweite Mail: In-Reply-To/References = erste");
+const z3 = FD.fadenNachVersand(FD.fadenNachVersand(z1, { lead: "firma:5", an: "js@fiaon.com", betreff: "x", messageId: "<zwei@x.invalid>" }), { lead: "firma:5", an: "js@fiaon.com", betreff: "x", messageId: "<drei@x.invalid>" });
+const k3 = FD.fadenKopfzeilen(z3)!;
+ok(k3["In-Reply-To"] === "<eins@x.invalid>" && k3.References === "<eins@x.invalid> <zwei@x.invalid> <drei@x.invalid>", `vierte Mail: In-Reply-To = erste, References = alle (${k3.References})`);
+gleich(z3.betreff, "Lead · A · B", "der Betreff bleibt der der ersten Mail");
+let viele = z1; for (let i = 0; i < 60; i++) viele = FD.fadenNachVersand(viele, { lead: "firma:5", an: "js@fiaon.com", betreff: "x", messageId: `<n${i}@x.invalid>` });
+ok(viele.ids.length <= 30 && viele.ids[0] === "<eins@x.invalid>" && viele.ersteId === "<eins@x.invalid>", "viele Mails: höchstens 30 IDs, die erste bleibt");
+ok(FD.fadenKopfzeilen(viele)!.References.split(" ").length === 10, "References: die erste und die letzten neun");
+const ohneId = FD.fadenNachVersand(null, { lead: "anfrage:1", an: "x@fiaon.com", betreff: "Lead · X", messageId: null });
+gleich(FD.fadenKopfzeilen(ohneId), null, "Brevo ohne Message-ID: der Betreff hält den Faden allein");
+gleich(FD.fadenKopfzeilen({ ersteId: "kaputt", ids: ["<a b>"] }), null, "ungültige IDs gehen nie in den Kopf");
+const alt = FD.altFadenAus("Lead: Prüfwolke Cloud GmbH · heiß", { "In-Reply-To": "<b@x.invalid>", References: "<a@x.invalid> <b@x.invalid>" });
+ok(alt?.betreff === "Lead: Prüfwolke Cloud GmbH · heiß" && alt.ids.join(" ") === "<a@x.invalid> <b@x.invalid>", "alter Faden: Betreff und IDs");
+gleich(FD.altFadenAus(null, null), null, "kein alter Faden");
+
+abschnitt("A8 Quelltext-Wände");
+const qKarte = lies("server/lib/fiaon-lead-karte.ts");
+ok(!/sqlPool|from "\.\/db-pool"|fetch\(/.test(qKarte), "die Karte ist rein (keine Datenbank, kein Netz)");
+ok(!/["`]Hallo /.test(qKarte), "die Karte schreibt kein „Hallo …“");
+const qFaden = lies("server/lib/fiaon-lead-faden.ts");
+ok(/In-Reply-To/.test(qFaden) && /LEAD_MAIL_KARTE_SCHLUESSEL = "lead_mail_karte_an"/.test(qFaden), "Faden: Kopfzeilen und Schalter");
+for (const f of ["server/lib/fiaon-lead-dossier.ts", "server/lib/fiaon-lead-weg.ts", "server/lib/fiaon-lead-takt.ts", "server/lib/fiaon-global-lead-post.ts", "server/lib/fiaon-termin-meldung.ts"]) {
+  ok(/leadKarteSenden/.test(lies(f)) && /leadMailKarteAn/.test(lies(f)), `${f}: sendet über die Visitenkarte (mit Schalter)`);
+}
+
 console.log(`\n${fehler ? "✗" : "✓"} A: ${geprueft - fehler}/${geprueft} Prüfungen grün.`);
 if (netzRufe.length) { console.log(`  ✗ Netzaufrufe: ${netzRufe.join(", ")}`); fehler++; }
-if (!LOKAL_DB) { process.exit(fehler ? 1 : 0); }
+if (!LOKAL_DB) { console.log("(Teil B übersprungen — keine lokale Prüfdatenbank)"); process.exit(fehler ? 1 : 0); }
+
+// ═══════════════════════════════════════════════════════════════════════════
+// B — LOKALE DATENBANK (Wegwerf-Kopie)
+// ═══════════════════════════════════════════════════════════════════════════
+{
+  const { randomBytes } = await import("node:crypto");
+  const { sqlPool: sql } = await import("../server/lib/db-pool");
+  const D = await import("../server/lib/fiaon-lead-dossier");
+  const H = await import("../server/lib/fiaon-lead-hintergrund");
+  const G = await import("../server/lib/fiaon-global-termin");
+  const LW = await import("../server/lib/fiaon-lead-weg");
+  const T = await import("../server/lib/fiaon-lead-takt");
+  const M = await import("../server/lib/fiaon-meta-leads");
+  const GG = await import("../server/lib/fiaon-global-gespraech");
+  const LP = await import("../server/lib/fiaon-global-lead-post");
+  const LAUF = randomBytes(3).toString("hex");
+  const DOM = `e602-${LAUF}.invalid`;
+  const mailVon = (n: number) => `e602-${LAUF}-${n}@${DOM}`;
+  const nummer = (n: number) => `+49153${String(parseInt(LAUF, 16) % 100000).padStart(5, "0")}${String(n).padStart(3, "0")}`;
+  const MELDE = `e602-${LAUF}@fiaon.com`;
+  const gesendet: any[] = [];
+  let mid = 0;
+  const attrappe = (quelle: string) => async (m: any) => { mid++; gesendet.push({ ...m, _quelle: quelle }); return { ok: true, messageId: `<e602-${LAUF}-${mid}@example.com>` }; };
+  D.dossierVersandSetzen(attrappe("dossier"));
+  T.leadTaktVersandSetzen(attrappe("takt"));
+  LW.leadWegVersandSetzen(attrappe("weg"));
+  LP.leadPostMeldungSetzen(attrappe("post"));
+  const setze = (k: string, v: string) => sql`INSERT INTO fiaon_settings (key, value, updated_at) VALUES (${k}, ${v}, NOW()) ON CONFLICT (key) DO UPDATE SET value = EXCLUDED.value`;
+
+  abschnitt("B1 Der Faden je Lead und Empfänger (echte Tabelle)");
+  await D.leadDossierSchema();
+  await FD.leadFadenSchema();
+  await sql`DELETE FROM fiaon_settings WHERE key = ${FD.LEAD_MAIL_KARTE_SCHLUESSEL}`;
+  ok(await FD.leadMailKarteAn(), "Vorgabe: Visitenkarte AN");
+  const F = 900000 + (parseInt(LAUF, 16) % 90000), A = F + 1;
+  const sende = (bezug: any, an: string, art: any = "neu", altFaden: any = null) => FD.leadKarteSenden({
+    lead: bezug, an, name: "Prüf", antwortAn: "js@fiaon.com", karte: kMax, ereignis: { art, am: JETZT, titel: "Prüfereignis" }, fuer: FUER_J, altFaden, versand: attrappe("faden"), jetzt: JETZT,
+  });
+  gesendet.length = 0;
+  const s1 = await sende({ anfrageId: A }, "js@fiaon.com");
+  const s2 = await sende({ firmaId: F, anfrageId: A }, "js@fiaon.com", "termin_steht");
+  const s3 = await sende({ firmaId: F }, "js@fiaon.com", "anruf_karte");
+  ok(s1.ok && s1.erste && !gesendet[0].kopfzeilen, "erste Mail: neuer Faden, ohne Kopfzeilen");
+  gleich(s1.betreff, "Lead · Max Prüfmann · Prüfwolke Cloud GmbH · heiß", "Betreff der ersten Mail");
+  ok(gesendet.every((m) => m.betreff === s1.betreff), "alle drei Mails: GLEICHER Betreff (kein „Re:“)");
+  ok(!s2.erste && gesendet[1].kopfzeilen?.["In-Reply-To"] === s1.messageId, "zweite Mail (mit Firma statt nur Anfrage): In-Reply-To auf die erste");
+  ok(gesendet[2].kopfzeilen?.["In-Reply-To"] === s1.messageId && gesendet[2].kopfzeilen?.References === `${s1.messageId} ${s2.messageId}`, "dritte Mail (nur Firma): In-Reply-To = erste, References = erste + zweite");
+  ok(gesendet.every((m) => m.absenderName === "FIAON Leads" && typeof m.html === "string" && m.html.startsWith("<!doctype html>") && m.antwortAn?.email === "js@fiaon.com"), "Absender „FIAON Leads“, fertiges HTML, Antwort-an js@");
+  ok(gesendet[1].html.includes(">NEU · ") && !gesendet[0].html.includes(">NEU · "), "Folgemail mit NEU-Zeile, erste ohne");
+  const s4 = await sende({ firmaId: F }, MELDE, "neu");
+  ok(s4.erste && !gesendet[3].kopfzeilen, "ein anderer Empfänger (Daniel) hat seinen EIGENEN Faden");
+  const [zeilen] = (await sql`SELECT COUNT(*)::int AS n FROM fiaon_lead_mailfaden WHERE lead = ANY(${[`firma:${F}`, `anfrage:${A}`]})`) as any[];
+  gleich(Number(zeilen?.n), 2, "zwei Fäden (Justin, Daniel) — nicht vier");
+  // Zwei Meldungen gleichzeitig zu einem neuen Lead → ein Faden
+  gesendet.length = 0;
+  const [p1, p2] = await Promise.all([sende({ firmaId: F + 5 }, "js@fiaon.com"), sende({ firmaId: F + 5 }, "js@fiaon.com", "recherche")]);
+  ok(p1.ok && p2.ok && [p1.erste, p2.erste].filter(Boolean).length === 1, "gleichzeitig: genau EINE erste Mail");
+  ok(gesendet.filter((m) => m.kopfzeilen?.["In-Reply-To"]).length === 1 && p1.betreff === p2.betreff, "… die zweite hängt sich an die erste (gleicher Betreff, Kopfzeile)");
+  // Alter Faden (vor E-602) wird übernommen
+  gesendet.length = 0;
+  const sa = await sende({ firmaId: F + 7 }, "js@fiaon.com", "termin_steht", { betreff: "Lead: Prüfwolke Cloud GmbH · heiß", ids: ["<alt-1@example.com>"] });
+  ok(!sa.erste && gesendet[0].betreff === "Lead: Prüfwolke Cloud GmbH · heiß" && gesendet[0].kopfzeilen?.["In-Reply-To"] === "<alt-1@example.com>", "alter Faden: alter Betreff, Kopfzeilen auf die alte Mail");
+  const sb = await sende({ firmaId: F + 7 }, "js@fiaon.com", "anruf_karte");
+  ok(sb.betreff === "Lead: Prüfwolke Cloud GmbH · heiß" && String(gesendet[1].kopfzeilen?.References).startsWith("<alt-1@example.com>"), "… und bleibt danach dabei");
+  // Prüfversand: eigener Betreff, kein Faden
+  gesendet.length = 0;
+  const pv = await FD.leadKarteSenden({ lead: { firmaId: F }, an: "js@fiaon.com", name: "Justin", antwortAn: "js@fiaon.com", karte: kMax, ereignis: { art: "pruefversand", am: JETZT, titel: "Prüfversand" }, fuer: FUER_J, versand: attrappe("faden"), ohneFaden: { betreff: "Prüfversand · Lead · X" } });
+  ok(pv.ok && gesendet[0].betreff === "Prüfversand · Lead · X" && !gesendet[0].kopfzeilen, "Prüfversand: eigener Betreff, keine Kopfzeilen");
+
+  abschnitt("B2 Echte Wege: Dossier an Justin, T1 an Daniel, Buchung, D2, D3 — je Empfänger EIN Faden");
+  const [kal] = (await sql`INSERT INTO fiaon_agents (name, first_name, email, active, is_test_account, rolle) VALUES ('Pruef Kalender', 'Pruef', ${`kal-${LAUF}@example.com`}, TRUE, TRUE, 'agent') RETURNING id`) as any[];
+  const [zst] = (await sql`INSERT INTO fiaon_agents (name, first_name, email, active, is_test_account, rolle) VALUES ('Pruef Vertrieb', 'Pruef', ${`vt-${LAUF}@example.com`}, TRUE, FALSE, 'agent') RETURNING id`) as any[];
+  const KAL = Number(kal.id), ZST = Number(zst.id);
+  for (const wt of [1, 2, 3, 4, 5]) await sql`INSERT INTO fiaon_agent_verfuegbarkeit (agent_id, wochentag, von, bis, aktiv) VALUES (${KAL}, ${wt}, '07:00', '20:00', TRUE), (${ZST}, ${wt}, '07:00', '20:00', TRUE)`;
+  await setze("gruender_termin_agent_id", String(KAL));
+  await setze("global_zustaendig_agent_id", String(ZST));
+  await sql`DELETE FROM fiaon_settings WHERE key = ANY(${["global_kalender_agent_id", "global_lead_pro_tag", "global_kalender_gesamt_pro_tag", "lead_meldung_an", "lead_takt_an"]})`;
+  await setze("global_termin_pro_tag", "8");
+  await setze("global_lead_meldung_an", MELDE);
+  await setze("lead_takt_ab", new Date(Date.now() - 3_600_000).toISOString());
+  await setze(L.LEAD_DOSSIER_SCHLUESSEL.an, "1");
+  await setze(L.LEAD_DOSSIER_SCHLUESSEL.kiAn, "0");
+  await setze(L.LEAD_DOSSIER_SCHLUESSEL.sammelAn, "0");
+  await setze(L.LEAD_DOSSIER_SCHLUESSEL.ab, new Date(Date.now() - 2_000).toISOString());
+  await M.metaTabellen();
+  await LW.leadWegSchema();
+  await GG.ensureGlobalGespraechSpalten();
+  await T.leadTaktBereit();
+  const kontakt = (n: number) => ({ name: `Pruef Person${n}`, vorname: "Pruef", nachname: `Person${n}`, firma: `Pruef Logistik ${LAUF} ${n} GmbH`, email: mailVon(n), telefon: nummer(n), paket: null, paketText: null, land: "DE", sprache: "de" as const });
+  const A1 = (await G.globalAnfrageAnnehmen({ kontakt: kontakt(1) as any, wunschzeit: null, text: "Prüfanfrage zu FIAON Global", ip: "198.51.100.61" })).anfrageId;
+  const fuerLead = (m: any) => String(m.betreff).includes(`Pruef Logistik ${LAUF} 1 GmbH`);
+  gesendet.length = 0;
+  const t1 = await T.t1Senden(A1);
+  gleich(t1.ergebnis, "gesendet", "T1 gesendet");
+  await D.leadDossierLauf();
+  const anDaniel = () => gesendet.filter((m) => m.an === MELDE && fuerLead(m));
+  const anJustin = () => gesendet.filter((m) => m.an === "js@fiaon.com" && fuerLead(m));
+  gleich(anDaniel().length, 1, "Daniel: eine Lead-Meldung");
+  gleich(anJustin().length, 1, "Justin: ein Dossier");
+  const d1 = anDaniel()[0], j1 = anJustin()[0];
+  ok(/^Lead · Pruef Person1 · Pruef Logistik [0-9a-f]+ 1 GmbH/.test(String(d1?.betreff)) && d1?.betreff === j1?.betreff, `Betreff „Lead · Name · Firma …“ bei beiden (${d1?.betreff})`);
+  ok(!d1?.kopfzeilen && !j1?.kopfzeilen, "beide: erste Mail ihres Fadens");
+  ok(String(d1?.html).includes("Für dich, Pruef:") && String(d1?.html).includes("anrufen") && !String(d1?.html).includes(">Ich rufe selbst an<"), "Daniel: „Für dich“ mit Anruf-Auftrag, ohne Justins Knopf");
+  ok(String(d1?.html).includes("SO GEHT") && String(d1?.html).includes("Termin bei Justin eintragen"), "Daniel: „So geht's“ aus der bisherigen Lead-Meldung bleibt");
+  ok(String(j1?.html).includes(">Ich rufe selbst an<") && String(j1?.html).includes("Auftrag an Pruef Vertrieb"), "Justin: Knopf „Ich rufe selbst an“ und wer anruft");
+  ok(String(j1?.html).includes('href="tel:+49153') && String(j1?.html).includes('href="https://wa.me/49153') && String(j1?.html).includes(`href="mailto:${mailVon(1)}"`), "Justin: tel:, wa.me und mailto oben");
+  const [tk] = (await sql`SELECT t1_betreff, t1_id FROM fiaon_lead_takt WHERE anfrage_id = ${A1}`) as any[];
+  ok(tk?.t1_betreff === d1?.betreff && tk?.t1_id, "T1-Zeile merkt den neuen Betreff und die ID");
+
+  // „Ich rufe selbst an“ → Daniels Auftrag zu, Nachtrag „Erledigt“ in SEINEM Faden.
+  const [dz] = (await sql`SELECT id FROM fiaon_lead_dossier WHERE anlass = 'anfrage' AND anlass_id = ${A1}`) as any[];
+  const sa1 = await D.selbstAnrufen(Number(dz?.id));
+  ok(sa1.ok, `„Ich rufe selbst an“ (${sa1.text})`);
+  // Buchung über den persönlichen Link → D2 und D3 in Justins Faden.
+  const a0 = await G.globalAngebotLaden();
+  const link = await LW.leadCodeSichern(A1);
+  const tag1 = a0.tage[0];
+  const b1 = tag1 ? await G.globalTerminBuchen({ kontakt: kontakt(1) as any, tag: tag1.tag, zeit: tag1.zeiten[0], thema: null, code: link!.code }) : ({ ok: false, error: "kein freier Tag" } as any);
+  ok(b1.ok, `Buchung über den Link (${b1.ok ? "ok" : b1.error})`);
+  const TID = b1.ok ? b1.terminId : 0;
+  for (let i = 0; i < 40 && anDaniel().length < 2; i++) await new Promise((r) => setTimeout(r, 100));
+  const d2Daniel = anDaniel()[1];
+  ok(!!d2Daniel && d2Daniel.betreff === d1?.betreff && d2Daniel.kopfzeilen?.["In-Reply-To"] === tk?.t1_id, "Daniel: „Erledigt“ im SELBEN Faden (gleicher Betreff, In-Reply-To auf die Lead-Meldung)");
+  ok(String(d2Daniel?.html).includes(">NEU · ") && String(d2Daniel?.html).includes("ERLEDIGT: Justin ruft") && String(d2Daniel?.html).includes("Bitte nicht mehr anrufen"), "… mit NEU-Zeile „ERLEDIGT: Justin ruft … selbst an“ und „Für dich: Bitte nicht mehr anrufen“");
+  gleich(await LW.terminStehtMelden(TID), "gesendet", "D2 gesendet");
+  await sql`UPDATE fiaon_termine SET beginn = date_trunc('minute', NOW()) + INTERVAL '50 minutes' WHERE id = ${TID}`;
+  gleich(await LW.anrufKartenSenden(new Date()), 1, "D3 gesendet");
+  const js = anJustin();
+  gleich(js.length, 3, "Justin: Dossier, „Termin steht“, Anruf-Karte");
+  ok(js.every((m) => m.betreff === j1?.betreff), "Justin: alle drei mit GLEICHEM Betreff");
+  ok(js[1]?.kopfzeilen?.["In-Reply-To"] && js[1].kopfzeilen["In-Reply-To"] === js[2]?.kopfzeilen?.["In-Reply-To"], "Justin: D2 und D3 antworten auf die erste Mail");
+  ok(String(js[2]?.kopfzeilen?.References ?? "").split(" ").length === 2, "Justin: References der Anruf-Karte = Dossier + D2");
+  ok(String(js[1]?.html).includes(">NEU · ") && String(js[1]?.html).includes("persönlichen Link gebucht"), "D2: NEU-Zeile „hat selbst über seinen persönlichen Link gebucht“");
+  ok(String(js[2]?.html).includes("FÜR DEIN GESPRÄCH") && String(js[2]?.html).includes(">Ergebnis eintragen<"), "D3: Gesprächshilfe und „Ergebnis eintragen“ bleiben");
+  ok(js.every((m) => m.html.length < 100_000), "jede Mail unter 100 KB");
+
+  abschnitt("B3 Termin-Meldung (/justin) eines Business-Leads: Visitenkarte im Faden beim Empfänger, über Brevo");
+  const TM = await import("../server/lib/fiaon-termin-meldung");
+  const [pj] = (await sql`INSERT INTO fiaon_persons (person_ref, kind, first_name, last_name, primary_email, primary_phone)
+    VALUES (${`E602J-${LAUF}`}, 'private', 'Pruef', 'Person1', ${mailVon(1)}, ${nummer(1)}) RETURNING id`) as any[];
+  const [tj] = (await sql`INSERT INTO fiaon_termine (person_id, agent_id, beginn, dauer_min, status, quelle, herkunft, notiz)
+    VALUES (${pj.id}, ${KAL}, NOW() + INTERVAL '9 days', 30, 'gebucht', 'gruender', 'gruender_seite', 'Anliegen: Prüfung') RETURNING id, beginn`) as any[];
+  const brevo: any[] = [];
+  const netzWache = globalThis.fetch;
+  process.env.BREVO_API_KEY = "attrappe-nur-pruefstand";
+  globalThis.fetch = (async (url: any, init: any) => {
+    const u = String(url?.url ?? url);
+    if (!u.startsWith("https://api.brevo.com/")) { netzRufe.push(u); throw new Error(`Prüfstand: kein Netz (${u.slice(0, 60)})`); }
+    brevo.push(init?.body ? JSON.parse(String(init.body)) : null);
+    return new Response(JSON.stringify({ messageId: `<brevo-${LAUF}-${brevo.length}@example.com>` }), { status: 201, headers: { "content-type": "application/json" } });
+  }) as any;
+  try {
+    const gm = await TM.buchungMelden(Number(tj.id), tj.beginn, "gruender");
+    ok(gm.gemeldet, `/justin-Buchung gemeldet (${gm.grund ?? "ok"})`);
+    const b1m = brevo[brevo.length - 1];
+    ok(/^Lead · Pruef Person1 · Pruef Logistik [0-9a-f]+ 1 GmbH/.test(String(b1m?.subject)) && b1m?.sender?.name === "FIAON Leads", `Brevo: Betreff „Lead · …“, Absender „FIAON Leads“ (${b1m?.subject})`);
+    ok(String(b1m?.htmlContent).includes(">NEU · ") && String(b1m?.htmlContent).includes("neuer Termin:") && String(b1m?.htmlContent).includes("Für dich, Pruef:"), "Visitenkarte mit NEU-Zeile „neuer Termin“ und „Für dich“");
+    ok(String(b1m?.textContent).startsWith("Pruef Person1 · Pruef Logistik"), "Textteil beginnt mit Name und Firma");
+    ok(!b1m?.headers, "erste Mail an diesen Empfänger: ohne Kopfzeilen");
+    const ab = await TM.absageMelden(Number(tj.id), tj.beginn, "gruender", "kunde");
+    const b2m = brevo[brevo.length - 1];
+    ok(ab.gemeldet && b2m?.subject === b1m?.subject && b2m?.headers?.["In-Reply-To"] === `<brevo-${LAUF}-${brevo.length - 1}@example.com>`, "Absage: gleicher Betreff, In-Reply-To auf die Buchungs-Mail (Brevo-Kopfzeilen)");
+    ok(String(b2m?.htmlContent).includes("Termin ABGESAGT"), "… NEU-Zeile „Termin ABGESAGT“");
+  } finally {
+    delete process.env.BREVO_API_KEY;
+    globalThis.fetch = netzWache;
+  }
+
+  abschnitt("B4 Schalter aus → der Weg vor E-602");
+  await setze(FD.LEAD_MAIL_KARTE_SCHLUESSEL, "aus");
+  ok(!(await FD.leadMailKarteAn()), "Schalter „aus“ gelesen");
+  const A2 = (await G.globalAnfrageAnnehmen({ kontakt: kontakt(2) as any, wunschzeit: null, text: "Prüfanfrage zwei", ip: "198.51.100.62" })).anfrageId;
+  gesendet.length = 0;
+  gleich((await T.t1Senden(A2)).ergebnis, "gesendet", "T1 (alt) gesendet");
+  ok(/^Neuer Lead: /.test(String(gesendet[0]?.betreff)) && !gesendet[0]?.html, "alter Weg: „Neuer Lead: …“, Text im Rahmen");
+  await sql`DELETE FROM fiaon_settings WHERE key = ${FD.LEAD_MAIL_KARTE_SCHLUESSEL}`;
+
+  D.dossierVersandSetzen(null); T.leadTaktVersandSetzen(null); LW.leadWegVersandSetzen(null); LP.leadPostMeldungSetzen(null);
+  H.hintergrundKiSetzen(null);
+  console.log(`\n${fehler ? "✗" : "✓"} A + B: ${geprueft - fehler}/${geprueft} Prüfungen grün.`);
+  if (netzRufe.length) { console.log(`  ✗ Netzaufrufe: ${netzRufe.join(", ")}`); fehler++; }
+  await sql.end({ timeout: 2 }).catch(() => {});
+}
 process.exit(fehler ? 1 : 0);

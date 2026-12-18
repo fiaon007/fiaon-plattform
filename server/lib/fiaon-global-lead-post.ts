@@ -1313,12 +1313,28 @@ async function justinMelden(lage: LeadLage, kopf: string, saetze: string[], lauf
     const an = (await dossierEinstellungen(lauf)).anAdresse;
     const anzeige = linksEntschaerfen(leadAnzeigeName(lage.firmaRoh, lage.name));
     const cockpit = absoluteUrl(lage.firmaId ? `/agent/firmen?firma=${lage.firmaId}` : "/agent/firmen");
-    const v = await anJustinSenden({
-      an, name: "Justin", betreff: faden.stamm ? fadenAntwortBetreff(faden.stamm) : `Lead: ${anzeige}`,
-      text: [kopf, "", "Hallo Justin,", "", ...saetze].join("\n"),
-      knoepfe: [{ text: "Im Firmen-Cockpit öffnen", url: cockpit }], kopfzeilen: faden.kopfzeilen ?? undefined,
-      antwortAn: { email: an, name: "Justin" }, verlinken: [cockpit], abschnitteFett: true,
-    });
+    let v: { ok: boolean; messageId: string | null; grund?: string };
+    const { leadMailKarteAn, leadKarteSenden, altFadenAus } = await import("./fiaon-lead-faden");
+    if (await leadMailKarteAn(lauf)) {
+      // E-602: die Antwort des Leads als Folgemail im Faden — oben „NEU · HH:MM“, darunter die ganze Karte.
+      const { leadKarteLesen } = await import("./fiaon-lead-dossier");
+      const { karteBauen, textZuAnlass } = await import("./fiaon-lead-karte");
+      const lk = await leadKarteLesen({ anfrageId: lage.anfrageId, firmaId: lage.firmaId, roh: { name: lage.name, firma: lage.firmaRoh, email: lage.email, telefon: lage.telefon } }, lauf);
+      const anl = textZuAnlass(saetze.join("\n\n"));
+      v = await leadKarteSenden({
+        lead: { firmaId: lage.firmaId, anfrageId: lage.anfrageId }, an, name: "Justin", antwortAn: an, karte: karteBauen({ ...lk }),
+        ereignis: { art: "lead_schreibt", am: new Date(), titel: linksEntschaerfen(kopf), abschnitte: anl.abschnitte },
+        fuer: { rolle: "justin", vorname: "Justin", satz: "Nur zur Info — keine Aufgabe für dich." },
+        altFaden: altFadenAus(faden.stamm, faden.kopfzeilen), versand: anJustinSenden, lauf,
+      });
+    } else {
+      v = await anJustinSenden({
+        an, name: "Justin", betreff: faden.stamm ? fadenAntwortBetreff(faden.stamm) : `Lead: ${anzeige}`,
+        text: [kopf, "", "Hallo Justin,", "", ...saetze].join("\n"),
+        knoepfe: [{ text: "Im Firmen-Cockpit öffnen", url: cockpit }], kopfzeilen: faden.kopfzeilen ?? undefined,
+        antwortAn: { email: an, name: "Justin" }, verlinken: [cockpit], abschnitteFett: true,
+      });
+    }
     if (!v.ok) console.error(`[LEAD-POST] Meldung an Justin (#${lage.anfrageId}) nicht gesendet: ${v.grund}`);
   } catch (e) {
     console.error(`[LEAD-POST] Meldung an Justin (#${lage.anfrageId}):`, String((e as Error)?.message ?? e).slice(0, 160));

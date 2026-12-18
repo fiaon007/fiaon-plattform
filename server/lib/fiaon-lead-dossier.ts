@@ -68,6 +68,9 @@ import {
   hintergrundPruefen, kiLage, hatNeues, type HintergrundErgebnis, type HintergrundAusgang, type HintergrundEingabe, type KiAussage,
 } from "./fiaon-lead-hintergrund";
 import type { EigeneMail } from "./fiaon-brevo";
+// E-602 (18.12.2026): die Visitenkarte und EIN Faden je Lead und Empfänger.
+import { karteBauen, karteMail, fuerDichSatz, basisAusKontakt, type KartenEreignis } from "./fiaon-lead-karte";
+import { leadKarteSenden, leadMailKarteAn, altFadenAus } from "./fiaon-lead-faden";
 
 type Lauf = typeof sqlPool;
 
@@ -1366,7 +1369,7 @@ export function kiEingabe(b: DossierBasis): HintergrundEingabe {
  * Gutachten Sicherheit 05.11.2026) — wer sie nicht bekommt, „folgt“. Der Check bucht seine Kosten, bevor die Sperre frei
  * wird; der nächste liest den Tagesstand also mit diesen Kosten.
  */
-export async function kiVersuchen(b: DossierBasis, einst: DossierEinstellungen, lauf: Lauf = sqlPool): Promise<HintergrundAusgang> {
+export async function kiVersuchen(b: DossierBasis, einst: DossierEinstellungen, lauf: Lauf = sqlPool, warten: { fristS?: number; seitenMs?: number } = {}): Promise<HintergrundAusgang> {
   const opt = { an: einst.kiAn, deckelUsd: einst.kiDeckelUsd, stundeMax: einst.kiStundeMax };
   const lage = await kiLage(opt);
   if (!lage.frei) return { ok: false, status: lage.status, grund: lage.grund, gerufen: false };
@@ -1374,7 +1377,8 @@ export async function kiVersuchen(b: DossierBasis, einst: DossierEinstellungen, 
   const wer = await sperreNehmen("ki", einst.kiFristS + 120, lauf);
   if (!wer) return { ok: false, status: "folgt", grund: "ein anderer Hintergrund-Check läuft gerade", gerufen: false };
   try {
-    return await hintergrundPruefen(kiEingabe(b), { ...opt, fristMs: einst.kiFristS * 1000 });
+    const fristS = Math.min(einst.kiFristS, warten.fristS ?? einst.kiFristS);
+    return await hintergrundPruefen(kiEingabe(b), { ...opt, fristMs: fristS * 1000, ...(warten.seitenMs ? { seitenBudgetMs: warten.seitenMs } : {}) });
   } finally {
     await sperreFrei("ki", wer, lauf);
   }
@@ -1409,6 +1413,9 @@ async function doppelVon(anfrageId: number | null, lauf: Lauf): Promise<number |
 }
 
 const KI_OFFEN = ["folgt", "pausiert", "frist", "unvollstaendig", "fehler", "anbieter", "deckel"];
+/** E-602: höchstens so lange wartet die erste Mail an Justin auf die KI (Sekunden) und aufs Nachlesen der Seiten (ms). */
+export const ERSTE_MAIL_KI_S = 140;
+export const ERSTE_MAIL_SEITEN_MS = 30_000;
 /** Wann der KI-Nachtrag wieder nachsieht — ohne Aufruf zählt kein Versuch (Gutachten Technik + Justin-Sicht). */
 function kiWarteMinuten(status: string, gerufen: boolean): number {
   if (gerufen) return 3;
@@ -1418,6 +1425,17 @@ function kiWarteMinuten(status: string, gerufen: boolean): number {
 }
 
 type VerarbeitenErgebnis = "gesendet" | "fehler" | "endgueltig" | "uebersprungen" | "doppelt";
+
+const WOHER_SATZ: Record<LeadKanal, string> = { meta: "Meta", website: "die Website", buchung: "den Global-Kalender", justin: "fiaon.com/justin" };
+/** E-602: Was passiert ist — die Zeile „NEU · HH:MM“ einer Dossier-Mail. Rein. */
+export function dossierEreignis(art: DossierArt, b: Pick<DossierBasis, "kanal" | "quelle" | "anruf">, am: Date = new Date()): KartenEreignis {
+  const plattform = b.quelle.plattform ? (PLATTFORM_TEXT[b.quelle.plattform] ?? b.quelle.plattform) : null;
+  const ueber = b.kanal === "meta" ? `Meta${plattform ? `/${plattform}` : ""}${b.quelle.anzeige ? ` (Anzeige ${b.quelle.anzeige})` : ""}` : WOHER_SATZ[b.kanal];
+  if (art === "termin") return { art: "buchung", am, titel: linksEntschaerfen(`${b.kanal === "justin" ? "Neuer Termin über fiaon.com/justin" : "Gesprächs-Buchung im Global-Kalender"}: ${b.anruf.text}`) };
+  if (art === "weitere") return { art: "weitere", am, titel: linksEntschaerfen(`weitere Anfrage über ${ueber}`) };
+  if (art === "nachtrag") return { art: "recherche", am, titel: "die Recherche ist da" };
+  return { art: "neu", am, titel: linksEntschaerfen(`neuer Lead über ${ueber}`) };
+}
 
 /** Eine Zeile beanspruchen und als EINE Mail an Justin schicken. Wirft nie. */
 async function verarbeiten(id: number, opt: { kiJetzt: boolean }, lauf: Lauf = sqlPool): Promise<VerarbeitenErgebnis> {
@@ -1471,7 +1489,10 @@ async function verarbeiten(id: number, opt: { kiJetzt: boolean }, lauf: Lauf = s
     else if (b.kiBremse) { kiStatus = "gebremst"; kiGrund = b.kiBremse; }
     else if (!opt.kiJetzt) { kiStatus = "folgt"; kiGrund = null; }
     else {
-      const aus = await kiVersuchen(b, einst, lauf);
+      // E-602: Die erste Mail wartet höchstens rund drei Minuten auf die Recherche (KI-Frist + Nachlesen der Seiten) —
+      // dann kommt sie gleich vollständig; dauert es länger, geht sie ohne, und die Recherche folgt im selben Faden.
+      // Daniels Lead-Meldung („bitte anrufen“) wartet nie darauf — sie geht über den Takt sofort.
+      const aus = await kiVersuchen(b, einst, lauf, { fristS: ERSTE_MAIL_KI_S, seitenMs: ERSTE_MAIL_SEITEN_MS });
       const gerufen = aus.ok || aus.gerufen;
       const kiKosten = aus.ok ? aus.ergebnis.kostenCents : (aus.kostenCents ?? 0);
       if (aus.ok) { ki = aus.ergebnis; kiStatus = hatNeues(aus.ergebnis) ? "fertig" : "leer"; }
@@ -1492,13 +1513,30 @@ async function verarbeiten(id: number, opt: { kiJetzt: boolean }, lauf: Lauf = s
     const leadMail = z.anlass === "anfrage"
       ? await import("./fiaon-global-lead-post").then((m) => m.leadMailHinweis(b.anfrageId, lauf)).catch(() => null)
       : null;
-    const mail = leadDossierMail(b, zeigeKi, { art, stamm: faden.stamm, erste: faden.erste, kiStatus, kiGrund, selbstUrl, leadMail });
-    const versand = await mailSenden({
-      an: einst.anAdresse, name: "Justin", betreff: mail.betreff, text: mail.text, knoepfe: mail.knoepfe,
-      kopfzeilen: faden.kopfzeilen ?? undefined, antwortAn: { email: einst.anAdresse, name: "Justin" }, verlinken: mail.links, abschnitteFett: true,
-    });
+    let versand: { ok: boolean; messageId: string | null; grund?: string; ohneKopfzeilen?: boolean };
+    let stamm: string;
+    if (await leadMailKarteAn(lauf)) {
+      // E-602: die Visitenkarte im Faden des Leads bei Justin (ein Faden von vor E-602 wird übernommen).
+      const karte = karteBauen({
+        basis: b, ki: zeigeKi, kiStatus, kiGrund, selbstUrl, leadMail,
+        kiAm: zeigeKi ? ((frueher ? isoOderNull(z.ki_am) : null) ?? new Date().toISOString()) : null,
+      });
+      const r = await leadKarteSenden({
+        lead: { firmaId: b.firmaId, anfrageId: b.anfrageId, terminId: b.terminId }, an: einst.anAdresse, name: "Justin", antwortAn: einst.anAdresse,
+        karte, ereignis: dossierEreignis(art, b), altFaden: altFadenAus(faden.stamm, faden.kopfzeilen), versand: mailSenden, lauf,
+        fuer: { rolle: "justin", vorname: "Justin", satz: fuerDichSatz(karte, "justin", "Justin", new Date(), { wer: b.anruf.wer, offen: b.anruf.offen }) },
+      });
+      versand = r;
+      stamm = r.betreff;
+    } else {
+      const mail = leadDossierMail(b, zeigeKi, { art, stamm: faden.stamm, erste: faden.erste, kiStatus, kiGrund, selbstUrl, leadMail });
+      versand = await mailSenden({
+        an: einst.anAdresse, name: "Justin", betreff: mail.betreff, text: mail.text, knoepfe: mail.knoepfe,
+        kopfzeilen: faden.kopfzeilen ?? undefined, antwortAn: { email: einst.anAdresse, name: "Justin" }, verlinken: mail.links, abschnitteFett: true,
+      });
+      stamm = faden.stamm || stammFuer(b);
+    }
     if (!versand.ok) throw new Error(`Versand: ${versand.grund ?? "unbekannt"}`);
-    const stamm = faden.stamm || stammFuer(b);
     const kiOffen = KI_OFFEN.includes(kiStatus);
     await lauf`
       UPDATE fiaon_lead_dossier SET status = 'gesendet', grund = NULL, laeuft_seit = NULL, naechster_versuch_am = NULL,
@@ -1624,11 +1662,25 @@ async function kiNachholen(z: any, lauf: Lauf): Promise<boolean> {
       // Frische Kurzfassung (Cockpit-Stand, Anruf) — die Prüfung selbst nicht noch einmal.
       try { b = { ...b, anruf: (await leadDossierBasis(zeileZuAnstoss(z), { lauf, netz: false })).anruf }; } catch { /* alte Basis reicht */ }
       const faden = await fadenLesen(b.firmaId, lauf);
-      const mail = leadDossierMail(b, aus.ergebnis, { art: "nachtrag", stamm: faden.stamm ?? z.faden_betreff });
-      const v = await mailSenden({
-        an: einst.anAdresse, name: "Justin", betreff: mail.betreff, text: mail.text, knoepfe: mail.knoepfe,
-        kopfzeilen: faden.kopfzeilen ?? undefined, antwortAn: { email: einst.anAdresse, name: "Justin" }, verlinken: mail.links, abschnitteFett: true,
-      });
+      let v: { ok: boolean; messageId: string | null; grund?: string };
+      if (await leadMailKarteAn(lauf)) {
+        // E-602: der Nachtrag ist eine Folgemail im Faden — oben „NEU · HH:MM“, darunter die ganze Karte mit der Recherche.
+        const a = aus.ergebnis.auffaelligkeiten.find((x) => !x.unbestaetigt) ?? aus.ergebnis.auffaelligkeiten[0];
+        const selbstUrl = z.anlass === "anfrage" && !z.selbst_am ? selbstLink(Number(z.id)) : null;
+        const karte = karteBauen({ basis: b, ki: aus.ergebnis, kiAm: new Date().toISOString(), selbstUrl });
+        v = await leadKarteSenden({
+          lead: { firmaId: b.firmaId, anfrageId: b.anfrageId, terminId: b.terminId }, an: einst.anAdresse, name: "Justin", antwortAn: einst.anAdresse, karte,
+          ereignis: { art: "recherche", am: new Date(), titel: a ? linksEntschaerfen(`Recherche: ${a.unbestaetigt ? "Hinweis (unbestätigt, bitte selbst prüfen)" : "ACHTUNG"} — ${a.text}`) : `die Recherche ist da${aus.ergebnis.person ? " — Firma und Person" : ""}` },
+          fuer: { rolle: "justin", vorname: "Justin", satz: a ? "Bitte vor dem Anruf lesen — der Fund steht in der Prüfung." : fuerDichSatz(karte, "justin", "Justin", new Date(), { wer: b.anruf.wer, offen: b.anruf.offen }) },
+          altFaden: altFadenAus(faden.stamm ?? z.faden_betreff, faden.kopfzeilen), versand: mailSenden, lauf,
+        });
+      } else {
+        const mail = leadDossierMail(b, aus.ergebnis, { art: "nachtrag", stamm: faden.stamm ?? z.faden_betreff });
+        v = await mailSenden({
+          an: einst.anAdresse, name: "Justin", betreff: mail.betreff, text: mail.text, knoepfe: mail.knoepfe,
+          kopfzeilen: faden.kopfzeilen ?? undefined, antwortAn: { email: einst.anAdresse, name: "Justin" }, verlinken: mail.links, abschnitteFett: true,
+        });
+      }
       mailId = v.ok ? (v.messageId ?? "") : null;
       if (!v.ok) console.error(`[LEAD-DOSSIER] Nachtrag #${z.id} nicht gesendet:`, v.grund);
     }
@@ -1662,6 +1714,8 @@ export async function leadDossierLauf(lauf: Lauf = sqlPool): Promise<boolean> {
   const endgueltig: string[] = [];
   if (einst.an) {
     await leadDossierSchema(lauf);
+    // E-602: die Faden-Tabelle steht, bevor der Buchungsweg (Termin-Meldung, ohne Tabellen-Anweisung) sie braucht.
+    await import("./fiaon-lead-faden").then((m) => m.leadFadenSchema(lauf)).catch(() => {});
     const ab = await zaehlbeginnSichern(lauf);
     if (einst.sammelAn) {
       const s = await altbestandSammelmail({ lauf, ab });
@@ -1863,6 +1917,13 @@ export async function leadDossierVorschau(anfrageId: number, opt: { lauf?: Lauf;
   // Produktion liest nur (Vorgabe false).
   const b = await leadDossierBasis({ anlass: "anfrage", anlassId: anfrageId }, { lauf, netz: opt.netz !== false, schreiben: opt.schreiben === true, jetzt: opt.jetzt });
   const mail = leadDossierMail(b, opt.ki ?? null, { art: "neu", kiStatus: opt.kiStatus ?? (opt.ki ? null : "vorschau"), kiGrund: opt.kiGrund ?? null });
+  if (await leadMailKarteAn(lauf)) {
+    // E-602: die Vorschau zeigt die Visitenkarte, wie sie rausginge (Text = ihre Textfassung).
+    const karte = karteBauen({ basis: b, ki: opt.ki ?? null, kiStatus: opt.kiStatus ?? (opt.ki ? null : "vorschau"), kiGrund: opt.kiGrund ?? null, kiAm: opt.ki ? new Date().toISOString() : null });
+    const jetzt = opt.jetzt ?? new Date();
+    const km = karteMail(karte, { ereignis: dossierEreignis("neu", b, jetzt), erste: true, jetzt, fuer: { rolle: "justin", vorname: "Justin", satz: fuerDichSatz(karte, "justin", "Justin", jetzt, { wer: b.anruf.wer, offen: b.anruf.offen }) } });
+    return { betreff: km.betreff, text: km.text, knoepfe: [], links: km.links, basis: b, html: km.html };
+  }
   const { rahmen } = await import("./fiaon-brevo");
   const html = rahmen(mail.betreff, mail.text, false, { knoepfe: mail.knoepfe, verlinken: mail.links, abschnitteFett: true });
   return { ...mail, basis: b, html };
@@ -1911,7 +1972,11 @@ export async function leadDossierPruefversand(anfrageId: number, opt: { mitKi?: 
   }
   const v = await leadDossierVorschau(anfrageId, { netz: true, schreiben: true, ki, kiStatus: opt.mitKi ? kiStatus : null, kiGrund });
   const betreff = `Prüfversand · ${v.betreff}`;
-  const erg = await mailSenden({ an: einst.anAdresse, name: "Justin", betreff, text: v.text, knoepfe: v.knoepfe, verlinken: v.links, abschnitteFett: true, antwortAn: { email: einst.anAdresse, name: "Justin" } });
+  // E-602: mit der Visitenkarte als fertigem HTML (ohne Faden — ein Prüfversand gehört in keinen Lead-Faden).
+  const karteAn = await leadMailKarteAn();
+  const erg = await mailSenden(karteAn
+    ? { an: einst.anAdresse, name: "Justin", betreff, text: v.text, html: v.html, absenderName: "FIAON Leads", antwortAn: { email: einst.anAdresse, name: "Justin" } }
+    : { an: einst.anAdresse, name: "Justin", betreff, text: v.text, knoepfe: v.knoepfe, verlinken: v.links, abschnitteFett: true, antwortAn: { email: einst.anAdresse, name: "Justin" } });
   if (!erg.ok) return { ok: false, grund: erg.grund };
   // Der Faden-Test (Gutachten Technik 05.11.2026, vor dem Scharfschalten): eine kurze zweite Mail mit In-Reply-To auf die
   // erste. Nimmt Brevo die Kopfzeilen, hängt sie in Gmail unter dem Prüfversand; sonst geht sie ohne raus — das Ergebnis
@@ -1982,4 +2047,49 @@ export async function leadFadenZuTermin(terminId: number, lauf: Lauf = sqlPool):
   const faden = await fadenLesen(Number(z.firma_id), lauf);
   const stamm = faden.stamm || (z.faden_betreff ? String(z.faden_betreff) : null);
   return stamm ? { faden, stamm } : null;
+}
+
+// ═══════════════════════════════════════════════════════════════════════════
+// E-602 — DIE KARTE EINES LEADS FÜR JEDE MELDUNG (T1, Erinnerung, Termin, Anruf-Karte, „Lead schreibt“ …)
+// ═══════════════════════════════════════════════════════════════════════════
+export interface LeadKarteStand {
+  basis: DossierBasis; ki: HintergrundErgebnis | null; kiStatus: string | null; kiGrund: string | null; kiAm: string | null;
+  dossierId: number | null; selbstAm: string | null;
+}
+
+/**
+ * Der aktuelle Stand eines Leads für die Visitenkarte: die Basis FRISCH aus der Datenbank (Bestand, Anruf, Termine — ohne
+ * Netz, ohne Schreiben) und dazu, was nur der Dossier-Lauf weiß (Register, Impressum, Fakten, Mailserver) samt Recherche.
+ * Ohne Dossier und ohne Anfrage/Termin: die nackten Kontaktdaten. Wirft nie.
+ */
+export async function leadKarteLesen(ein: { anfrageId?: number | null; terminId?: number | null; firmaId?: number | null; roh?: { name: string; firma: string; email: string; telefon: string } | null }, lauf: Lauf = sqlPool): Promise<LeadKarteStand> {
+  const a = Number(ein.anfrageId) || 0, t = Number(ein.terminId) || 0, f = Number(ein.firmaId) || 0;
+  const [d] = (await lauf`
+    SELECT id, anlass, anlass_id, basis, ki, ki_status, ki_grund, ki_am, selbst_am FROM fiaon_lead_dossier
+     WHERE (anlass = 'anfrage' AND anlass_id = ${a}) OR (anlass = 'termin' AND anlass_id = ${t}) OR (${f} > 0 AND firma_id = ${f} AND basis IS NOT NULL)
+     ORDER BY (anlass = 'anfrage' AND anlass_id = ${a}) DESC, (anlass = 'termin' AND anlass_id = ${t}) DESC, (basis IS NOT NULL) DESC, created_at DESC
+     LIMIT 1`.catch(() => [])) as any[];
+  const alt = jsonObjekt(d?.basis) as DossierBasis | null;
+  const anfrageId = a || (d?.anlass === "anfrage" ? Number(d.anlass_id) : 0) || Number(alt?.anfrageId) || 0;
+  let frisch: DossierBasis | null = null;
+  const opt = { lauf, netz: false, schreiben: false, ...(f ? { firmaId: f } : {}) };
+  if (anfrageId) frisch = await leadDossierBasis({ anlass: "anfrage", anlassId: anfrageId }, opt).catch(() => null);
+  if (!frisch && t) frisch = await leadDossierBasis({ anlass: "termin", anlassId: t }, opt).catch(() => null);
+  let basis: DossierBasis;
+  if (frisch && alt?.kontakt) {
+    basis = {
+      ...frisch, register: alt.register, impressum: alt.impressum, registerBestaetigt: alt.registerBestaetigt, fakten: alt.fakten,
+      kiErlaubt: alt.kiErlaubt, kontakt: { ...frisch.kontakt, mx: alt.kontakt.mx ?? frisch.kontakt.mx },
+    };
+  } else if (frisch) basis = frisch;
+  else if (alt?.kontakt) basis = alt;
+  else {
+    const r = ein.roh ?? { name: "", firma: "", email: "", telefon: "" };
+    basis = basisAusKontakt({ ...r, anfrageId: anfrageId || null, terminId: t || null, firmaId: f || null, cockpitUrl: absoluteUrl(f ? `/agent/firmen?firma=${f}` : "/agent/firmen") });
+  }
+  const kiOk = d && (d.ki_status === "fertig" || d.ki_status === "leer");
+  return {
+    basis, ki: kiOk ? (jsonObjekt(d.ki) as HintergrundErgebnis | null) : null, kiStatus: d?.ki_status ? String(d.ki_status) : null,
+    kiGrund: d?.ki_grund ? String(d.ki_grund) : null, kiAm: isoOderNull(d?.ki_am), dossierId: d ? Number(d.id) : null, selbstAm: isoOderNull(d?.selbst_am),
+  };
 }

@@ -491,8 +491,9 @@ async function echterRuf(body: any, signal: AbortSignal): Promise<{ ok: boolean;
  * Seiten nachlesen — über den Netzschutz (kein SSRF), robots.txt bei JEDEM Sprung (Gutachten Sicherheit 05.11.2026:
  * vorher nur für die erste Adresse, eine Weiterleitung lief ungeprüft), höchstens SEITEN_MAX.
  */
-export async function seitenLesen(urls: string[]): Promise<Map<string, string | null>> {
+export async function seitenLesen(urls: string[], budgetMs: number | null = null): Promise<Map<string, string | null>> {
   const karte = new Map<string, string | null>();
+  const start = Date.now();
   const robots = new Map<string, RobotsRegel[] | "zu">();
   const vorSprung = async (u: URL) => {
     if (u.pathname === "/robots.txt") return;
@@ -507,6 +508,8 @@ export async function seitenLesen(urls: string[]): Promise<Map<string, string | 
   };
   for (const url of urls) {
     if (karte.size >= SEITEN_MAX) break;
+    // E-602: die erste Mail wartet höchstens ~3 Minuten — nicht gelesene Seiten zählen wie unlesbare (die Aussage fällt weg).
+    if (budgetMs != null && Date.now() - start > budgetMs) break;
     const form = urlForm(url);
     if (!form || karte.has(form)) continue;
     if (seitenAttrappe) { karte.set(form, await seitenAttrappe(url).catch(() => null)); continue; }
@@ -539,6 +542,8 @@ export interface HintergrundOptionen {
   kasseFrei?: boolean;
   /** Prüfstand: keine Kostenzeile schreiben. */
   ohneBuchung?: boolean;
+  /** E-602: höchstens so lange Seiten nachlesen (ms) — die erste Mail an Justin wartet nicht länger als ~3 Minuten. */
+  seitenBudgetMs?: number;
 }
 
 export type KiLage = { frei: true } | { frei: false; status: HintergrundStatus; grund: string };
@@ -674,7 +679,7 @@ export async function hintergrundPruefen(ein: HintergrundEingabe, opt: Hintergru
       .filter((a) => a && String(a.text ?? "").trim()).map(url).filter((u) => istFirmenSeite(u, ein.domain));
     // Gelesen wird die Adresse der Websuche (nie eine, die nur die KI kennt).
     const zuLesen = Array.from(new Set([...streng, ...firma].map((u) => quelleZu(u, gelesen.quellen)).filter((u): u is string => !!u)));
-    const seiten = await seitenLesen(zuLesen);
+    const seiten = await seitenLesen(zuLesen, opt.seitenBudgetMs ?? null);
     const geprueft = aussagenPruefen(daten, {
       quellen: gelesen.quellen, zitiert: gelesen.zitiert, firmenDomain: ein.domain, firma: ein.firma, seiten, person: ein.person,
       namen: [ein.person ?? "", ...(ein.namen ?? [])].filter(Boolean),

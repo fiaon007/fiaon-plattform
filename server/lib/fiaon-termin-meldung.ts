@@ -226,6 +226,60 @@ async function melden(opts: {
     return null;
   });
 
+  // E-602 (18.12.2026): Gehört der Termin zu einem Business-Lead (/justin-Lead, Absage im Lead-Faden, jedes Global-Gespräch
+  // — auch bei Florentine), geht die Meldung als Visitenkarte in den Faden dieses Leads beim Empfänger. Alles darin wirft
+  // nie: scheitert etwas, geht die Meldung wie bisher (unten). Im Buchungsweg ohne Tabellen-Anweisung (ohneSchema).
+  const leadGespraech = await import("@shared/fiaon-lead-weg").then((m) => m.istLeadGespraech({ quelle: opts.quelle, herkunft: b.herkunft })).catch(() => false);
+  if (lead || leadAbsage || leadGespraech) {
+    try {
+      const { leadMailKarteAn, leadKarteSenden, altFadenAus } = await import("./fiaon-lead-faden");
+      if (await leadMailKarteAn(opts.lauf)) {
+        const { leadKarteLesen, dossierEinstellungen } = await import("./fiaon-lead-dossier");
+        const { karteBauen, textZuAnlass, fuerDichSatz } = await import("./fiaon-lead-karte");
+        const { linksEntschaerfen } = await import("@shared/fiaon-global-lead");
+        const { eigeneMailSenden } = await import("./fiaon-brevo");
+        const [g] = (await opts.lauf`SELECT anfrage_id, firma_id FROM fiaon_lead_gespraech WHERE termin_id = ${opts.terminId}`.catch(() => [])) as any[];
+        const anfrageId = lead?.anfrageId ?? (g?.anfrage_id ? Number(g.anfrage_id) : null);
+        const firmaId = lead?.firmaId ?? (g?.firma_id ? Number(g.firma_id) : null);
+        const lk = await leadKarteLesen({ anfrageId, firmaId, terminId: opts.terminId, roh: { name: b.kunde, firma: "", email: "", telefon: b.kundeTelefon ?? "" } }, opts.lauf);
+        const jetzt = new Date();
+        const karte = karteBauen({ ...lk, termin: opts.art === "buchung" ? { beginn: new Date(opts.beginn).toISOString(), bei: b.agentVorname, art: quelle, status: "gebucht" } : null });
+        const anl = textZuAnlass(lead ? text.replace(`\n${lead.kurz}\n`, "\n") : text);
+        const justinAn = (await dossierEinstellungen(opts.lauf)).anAdresse;
+        const r = await leadKarteSenden({
+          lead: { firmaId, anfrageId, terminId: opts.terminId }, an: b.agentMail, name: b.agentVorname,
+          antwortAn: justinAn, karte, versand: eigeneMailSenden, lauf: opts.lauf, jetzt, ohneSchema: true,
+          ereignis: {
+            art: opts.art === "buchung" ? "termin" : "abgesagt", am: jetzt, abschnitte: anl.abschnitte, links: [akte],
+            titel: linksEntschaerfen(opts.art === "buchung" ? `neuer Termin: ${wann} — ${quelle}` : `Termin ${verschoben ? "verschoben" : "ABGESAGT"}: ${wann}`),
+            knoepfe: kalender?.knoepfe ?? [], hinweis: kalender?.hinweis ?? null,
+          },
+          fuer: {
+            rolle: "gespraech", vorname: b.agentVorname,
+            satz: opts.art === "buchung" ? fuerDichSatz(karte, "gespraech", b.agentVorname, jetzt) : "Die Zeit ist bei dir wieder frei — meldet er sich nicht, ruf ihn an.",
+          },
+          // Der alte Faden (vor E-602) gehörte Justins Postfach — nur dorthin wird er übernommen.
+          altFaden: faden?.stamm && b.agentMail.trim().toLowerCase() === justinAn ? altFadenAus(faden.stamm, faden.faden.kopfzeilen) : null,
+        });
+        if (r.ok) {
+          await opts.lauf`
+            UPDATE fiaon_termine SET ${opts.lauf.unsafe(opts.art === "buchung" ? "gemeldet_buchung_am" : "gemeldet_absage_am")} = NOW(), updated_at = NOW()
+             WHERE id = ${opts.terminId}`.catch((e) => console.error(`[TERMIN-MELDUNG] Merker fuer Termin ${opts.terminId} nicht gesetzt — die Meldung geht beim naechsten Lauf ERNEUT raus:`, e));
+          if (lead) {
+            await opts.lauf`
+              INSERT INTO fiaon_lead_dossier (anlass, anlass_id, termin_id, firma_id, kanal, status, grund, faden_betreff, mail_basis_am, mail_basis_id)
+              VALUES ('termin', ${opts.terminId}, ${opts.terminId}, ${lead.firmaId}, 'justin', 'gesendet', 'Termin-Meldung /justin im Faden des Leads', ${r.betreff}, NOW(), ${r.messageId})
+              ON CONFLICT (anlass, anlass_id) DO NOTHING`.catch(() => {});
+          }
+          return { gemeldet: true };
+        }
+        console.error(`[TERMIN-MELDUNG] Visitenkarte zu Termin ${opts.terminId} nicht gesendet (${r.grund}) — die Meldung geht wie bisher.`);
+      }
+    } catch (e) {
+      console.error(`[TERMIN-MELDUNG] Visitenkarte zu Termin ${opts.terminId}:`, String((e as Error)?.message ?? e).slice(0, 160), "— die Meldung geht wie bisher.");
+    }
+  }
+
   try {
     const { eigeneMailSenden } = await import("./fiaon-brevo");
     const erg = await eigeneMailSenden({

@@ -45,6 +45,9 @@ import {
 // E-556 Runde 5: der passende Weg in der Anruf-Karte statt der „Paket-Idee“ (dieselbe Weiche wie Info-Mail und Team-Leitfaden).
 import { leadAngebotImHonorarrechner, honorarrechnerUrl } from "@shared/fiaon-global-vertrieb";
 import type { DossierBasis, Faden } from "./fiaon-lead-dossier";
+// E-602 (18.12.2026): „Termin steht“, Anruf-Karte und „Lead schreibt“ als Visitenkarte im Faden des Leads.
+import { karteBauen, fuerDichSatz, basisAusKontakt, textZuAnlass, wannKurz, type KartenEreignis, type KartenDaten } from "./fiaon-lead-karte";
+import { leadKarteSenden, leadMailKarteAn, altFadenAus } from "./fiaon-lead-faden";
 import type { HintergrundErgebnis } from "./fiaon-lead-hintergrund";
 import type { EigeneMail } from "./fiaon-brevo";
 import type { GlobalZustaendig } from "./fiaon-global-termin";
@@ -632,6 +635,36 @@ export function d3Mail(s: LeadGespraechStand, jetzt: Date = new Date()): LeadMel
   };
 }
 
+/** E-602: die Visitenkarte zu einem Lead-Gespräch (Basis aus dem Dossier, sonst aus den Kontaktdaten). Rein. */
+export function gespraechKarte(s: LeadGespraechStand): KartenDaten {
+  const basis = s.basis?.kontakt ? s.basis : basisAusKontakt({
+    name: s.name, firma: s.firma, email: s.email, telefon: s.telefon, anfrageId: s.anfrageId, terminId: s.terminId, firmaId: s.firmaId,
+    kanal: s.weg === "justin" ? "justin" : "buchung", cockpitUrl: s.cockpitUrl,
+  });
+  return karteBauen({
+    basis: { ...basis, cockpitUrl: basis.cockpitUrl ?? s.cockpitUrl }, ki: s.ki, kiStatus: s.ki ? null : (s.basis ? "folgt" : null),
+    termin: { beginn: s.beginn.toISOString(), bei: s.agentName || null, art: "Gespräch", status: s.status }, englisch: !!s.englisch,
+  });
+}
+
+/** E-602: die Abschnitte einer bisherigen Gesprächsmail (D2/D3) als Anlass — ohne das, was die Karte ohnehin zeigt. Rein. */
+export function gespraechAnlass(art: "termin_steht" | "anruf_karte", s: LeadGespraechStand, m: LeadMeldung, jetzt: Date): KartenEreignis {
+  const w = wannText(s.beginn);
+  const anl = textZuAnlass(m.text, art === "termin_steht" ? ["KURZ"] : ["SEINE ANTWORTEN", "HINTERGRUND", "QUELLEN"]);
+  // Die Einschätzung des Teams (D2 „KURZ“) steht nur hier — sie bleibt als eigene Zeile.
+  const extra = art === "termin_steht" && s.einschaetzung ? [{ titel: "EINSCHÄTZUNG DES TEAMS", zeilen: [`${EINSCHAETZUNG_WORT[s.einschaetzung]} (${linksEntschaerfen(s.eingetragenVon ?? "Team")})`] }] : [];
+  const tel = telefonTeil(s);
+  const titel = art === "termin_steht"
+    ? `${WIE_D2[s.weg](s)}: ${wannKurz(s.beginn, jetzt)}`
+    : `Anruf um ${w.uhr} Uhr — in ${Math.max(0, Math.round((s.beginn.getTime() - jetzt.getTime()) / 60_000))} Minuten${tel.lesbar ? `, ${tel.lesbar}` : ""}`;
+  const ergebnisUrl = absoluteUrl("/chef/global-kunden?gespraeche=offen");
+  return {
+    art, am: jetzt, titel: linksEntschaerfen(titel), abschnitte: [...anl.abschnitte, ...extra],
+    knoepfe: art === "anruf_karte" ? [{ text: "Ergebnis eintragen", url: ergebnisUrl, leise: true }] : [],
+    links: m.links,
+  };
+}
+
 async function anJustinAdresse(lauf: Lauf): Promise<string> {
   const { dossierEinstellungen } = await import("./fiaon-lead-dossier");
   return (await dossierEinstellungen(lauf)).anAdresse;
@@ -658,13 +691,27 @@ export async function terminStehtMelden(terminId: number, lauf: Lauf = sqlPool):
     }
     const m = d2Mail(s);
     const an = await anJustinAdresse(lauf);
-    const v = await mailSenden({
-      an, name: "Justin", betreff: m.betreff, text: m.text, knoepfe: m.knoepfe, kopfzeilen: m.kopfzeilen ?? undefined,
-      antwortAn: { email: an, name: "Justin" }, verlinken: m.links, abschnitteFett: true,
-    });
+    let v: { ok: boolean; messageId: string | null; grund?: string };
+    let stamm = s.stamm;
+    if (await leadMailKarteAn(lauf)) {
+      const jetzt = new Date();
+      const karte = gespraechKarte(s);
+      const r = await leadKarteSenden({
+        lead: { firmaId: s.firmaId, anfrageId: s.anfrageId, terminId: s.terminId }, an, name: "Justin", antwortAn: an, karte,
+        ereignis: gespraechAnlass("termin_steht", s, m, jetzt), altFaden: s.faden.erste ? null : altFadenAus(s.stamm, s.faden.kopfzeilen),
+        fuer: { rolle: "justin", vorname: "Justin", satz: fuerDichSatz(karte, "justin", "Justin", jetzt) },
+        versand: mailSenden, lauf,
+      });
+      v = r; stamm = r.betreff;
+    } else {
+      v = await mailSenden({
+        an, name: "Justin", betreff: m.betreff, text: m.text, knoepfe: m.knoepfe, kopfzeilen: m.kopfzeilen ?? undefined,
+        antwortAn: { email: an, name: "Justin" }, verlinken: m.links, abschnitteFett: true,
+      });
+    }
     if (!v.ok) throw new Error(v.grund ?? "Versand fehlgeschlagen");
     await lauf`
-      UPDATE fiaon_lead_gespraech SET d2_am = NOW(), d2_id = ${v.messageId}, d2_laeuft = NULL, faden_betreff = COALESCE(faden_betreff, ${s.stamm})
+      UPDATE fiaon_lead_gespraech SET d2_am = NOW(), d2_id = ${v.messageId}, d2_laeuft = NULL, faden_betreff = COALESCE(faden_betreff, ${stamm})
        WHERE termin_id = ${terminId}`;
     if (s.firmaId) {
       await lauf`INSERT INTO fiaon_firmen_log (firma_id, agent_id, agent_name, art, ergebnis, notiz)
@@ -716,15 +763,29 @@ export async function anrufKartenSenden(jetzt: Date = new Date(), lauf: Lauf = s
       if (!s) { await lauf`UPDATE fiaon_lead_gespraech SET d3_laeuft = NULL WHERE termin_id = ${k.id}`.catch(() => {}); continue; }
       const m = d3Mail(s, jetzt);
       const an = await anJustinAdresse(lauf);
-      const v = await mailSenden({
-        an, name: "Justin", betreff: m.betreff, text: m.text, knoepfe: m.knoepfe, kopfzeilen: m.kopfzeilen ?? undefined,
-        antwortAn: { email: an, name: "Justin" }, verlinken: m.links, abschnitteFett: true,
-      });
+      let v: { ok: boolean; messageId: string | null; grund?: string };
+      let stamm = s.stamm;
+      if (await leadMailKarteAn(lauf)) {
+        const karte = gespraechKarte(s);
+        const tel = telefonTeil(s);
+        const r = await leadKarteSenden({
+          lead: { firmaId: s.firmaId, anfrageId: s.anfrageId, terminId: s.terminId }, an, name: "Justin", antwortAn: an, karte,
+          ereignis: gespraechAnlass("anruf_karte", s, m, jetzt), altFaden: s.faden.erste ? null : altFadenAus(s.stamm, s.faden.kopfzeilen),
+          fuer: { rolle: "justin", vorname: "Justin", satz: `Du rufst um ${wannText(s.beginn).uhr} Uhr an${tel.lesbar ? ` — ${tel.lesbar}` : ""}. Danach das Ergebnis eintragen.` },
+          versand: mailSenden, lauf, jetzt,
+        });
+        v = r; stamm = r.betreff;
+      } else {
+        v = await mailSenden({
+          an, name: "Justin", betreff: m.betreff, text: m.text, knoepfe: m.knoepfe, kopfzeilen: m.kopfzeilen ?? undefined,
+          antwortAn: { email: an, name: "Justin" }, verlinken: m.links, abschnitteFett: true,
+        });
+      }
       if (!v.ok) throw new Error(v.grund ?? "Versand fehlgeschlagen");
       await lauf`
         UPDATE fiaon_lead_gespraech SET d3_am = NOW(), d3_id = ${v.messageId}, d3_laeuft = NULL,
                anfrage_id = COALESCE(anfrage_id, ${s.anfrageId}), firma_id = COALESCE(firma_id, ${s.firmaId}), person_id = COALESCE(person_id, ${s.personId}),
-               faden_betreff = COALESCE(faden_betreff, ${s.stamm})
+               faden_betreff = COALESCE(faden_betreff, ${stamm})
          WHERE termin_id = ${s.terminId}`;
       await lauf`UPDATE fiaon_termine SET agent_erinnert_am = COALESCE(agent_erinnert_am, NOW()) WHERE id = ${s.terminId}`.catch(() => {});
       gesendet++;
@@ -849,11 +910,26 @@ export async function leadAntwortVermerken(l: GlobalLeadAbsender, mail: { postfa
       "AUSZUG",
       `„${linksEntschaerfen(mail.auszug.replace(/\s+/g, " ").trim().slice(0, 600))}“`,
     ].join("\n");
-    const v = await mailSenden({
-      an, name: "Justin", betreff: faden.stamm ? fadenAntwortBetreff(faden.stamm) : `Lead schreibt: ${anzeige}`, text,
-      knoepfe: [{ text: "Im Firmen-Cockpit öffnen", url: cockpit }], kopfzeilen: faden.kopfzeilen ?? undefined,
-      antwortAn: { email: an, name: "Justin" }, verlinken: [cockpit], abschnitteFett: true,
-    });
+    let v: { ok: boolean; messageId: string | null; grund?: string };
+    if (await leadMailKarteAn(lauf)) {
+      const { leadKarteLesen } = await import("./fiaon-lead-dossier");
+      const lk = await leadKarteLesen({ anfrageId: l.anfrageId, terminId: l.terminId, firmaId: l.firmaId, roh: { name: l.name, firma: l.firma, email: mail.von, telefon: "" } }, lauf);
+      const karte = karteBauen({ ...lk });
+      const anl = textZuAnlass(text);
+      if (anl.abschnitte[0]?.zeilen[0]?.startsWith("ANTWORT DES LEADS")) anl.abschnitte.shift();
+      v = await leadKarteSenden({
+        lead: { firmaId: l.firmaId, anfrageId: l.anfrageId, terminId: l.terminId }, an, name: "Justin", antwortAn: an, karte,
+        ereignis: { art: "lead_schreibt", am: new Date(), titel: linksEntschaerfen(`er hat an ${mail.postfach} geschrieben: „${mail.betreff.slice(0, 120)}“`), abschnitte: anl.abschnitte },
+        fuer: { rolle: "justin", vorname: "Justin", satz: "Nur zur Info — Mara antwortet Business-Leads bewusst nicht; die Mail liegt im Ordner „FIAON/Global-Lead“." },
+        altFaden: altFadenAus(faden.stamm, faden.kopfzeilen), versand: mailSenden, lauf,
+      });
+    } else {
+      v = await mailSenden({
+        an, name: "Justin", betreff: faden.stamm ? fadenAntwortBetreff(faden.stamm) : `Lead schreibt: ${anzeige}`, text,
+        knoepfe: [{ text: "Im Firmen-Cockpit öffnen", url: cockpit }], kopfzeilen: faden.kopfzeilen ?? undefined,
+        antwortAn: { email: an, name: "Justin" }, verlinken: [cockpit], abschnitteFett: true,
+      });
+    }
     if (!v.ok) console.error(`[LEAD-WEG] Hinweis an Justin (Lead schreibt) nicht gesendet: ${v.grund}`);
   } catch (e) {
     console.error("[LEAD-WEG] Antwort des Leads nicht vermerkt:", String((e as Error)?.message ?? e).slice(0, 200));

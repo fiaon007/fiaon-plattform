@@ -274,3 +274,12 @@
   .ab-griff-knoepfe{pointer-events:auto;gap:0}
   .ab-inhalt,.ab-flaeche.konsole .ab-inhalt,.ab-flaeche:has(.fi-tel-gespraech) .ab-inhalt{padding-top:4px}
 }
+
+/* ═══ E-585 Nachtrag 11: VERSCHIEBEN (nur am Rechner) ═══════════════════════
+   Griff = obere Zeile (Status bzw. Gesprächskopf). Während des Ziehens kein Text markieren. */
+@media (min-width: 701px) {
+  .ab-flaeche .fi-tel-statuszeile, .ab-flaeche .fi-tel-kontext { cursor: grab; }
+  .ab-pille:not(.schmal) { cursor: grab; }
+  html.ab-zieht, html.ab-zieht * { cursor: grabbing !important; user-select: none !important; }
+  .ab-flaeche[data-verschoben="1"], .ab-pille[data-verschoben="1"] { transition: opacity .2s; }
+}

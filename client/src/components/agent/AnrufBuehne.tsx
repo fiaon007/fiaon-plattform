@@ -70,9 +70,22 @@ export function AnrufBuehne({
   );
   const [zieht, setZieht] = useState(0);
   const buehne = useRef<HTMLDivElement | null>(null);
+  // ── E-585 Nachtrag 11 (18.12.2026): VERSCHIEBEN ─────────────────────────────
+  // Justin: „Ich will das Handy verschieben können, wohin ich will.“ Am Rechner: an der oberen Zeile
+  // (Status, Gesprächskopf) greifen und ziehen; die Stelle bleibt gemerkt (je Telefon und kleine Leiste),
+  // Doppelklick auf die Zeile = zurück an den Standardplatz. Am Handy bleibt das Vollbild.
+  const [pos, setPos] = useState<{ x: number; y: number } | null>(() => positionLesen("fiaon-tel-pos"));
+  const [pillePos, setPillePos] = useState<{ x: number; y: number } | null>(() => positionLesen("fiaon-tel-pille-pos"));
+  const pille = useRef<HTMLDivElement | null>(null);
+  const zuletzt = useRef<{ x: number; y: number } | null>(null);
 
   useEffect(() => {
-    const messen = () => setSchmal(window.innerWidth <= 700);
+    const messen = () => {
+      setSchmal(window.innerWidth <= 700);
+      // Nach dem Verkleinern des Fensters darf das Telefon nicht außerhalb liegen.
+      setPos((p) => (p ? klemmen(p, buehne.current) : p));
+      setPillePos((p) => (p ? klemmen(p, pille.current) : p));
+    };
     window.addEventListener("resize", messen);
     return () => window.removeEventListener("resize", messen);
   }, []);
@@ -126,6 +139,46 @@ export function AnrufBuehne({
     el.style.removeProperty("--ab-neig-x");
   };
 
+  /** Ziehen starten — nur an der Griffzeile, nie auf Knöpfen/Feldern, nicht am Handy. */
+  const ziehenStart = (e: React.PointerEvent, art: "telefon" | "pille") => {
+    if (schmal || e.button !== 0) return;
+    const ziel = e.target as HTMLElement;
+    if (ziel.closest("button, a, input, select, textarea, summary, label, [role='option'], [contenteditable='true']")) return;
+    if (art === "telefon" && !ziel.closest(".fi-tel-statuszeile, .ab-griff, .fi-tel-voll-kopf, .fi-tel-kontext")) return;
+    const el = art === "telefon" ? buehne.current : pille.current;
+    if (!el) return;
+    const r = el.getBoundingClientRect();
+    const dx = e.clientX - r.left, dy = e.clientY - r.top;
+    const setzen = art === "telefon" ? setPos : setPillePos;
+    let bewegt = false;
+    const bewegen = (ev: PointerEvent) => {
+      if (!bewegt && Math.abs(ev.clientX - e.clientX) + Math.abs(ev.clientY - e.clientY) < 4) return;
+      bewegt = true;
+      ev.preventDefault();
+      const p = klemmen({ x: ev.clientX - dx, y: ev.clientY - dy }, el);
+      zuletzt.current = p;
+      setzen(p);
+    };
+    const los = () => {
+      window.removeEventListener("pointermove", bewegen);
+      window.removeEventListener("pointerup", los);
+      document.documentElement.classList.remove("ab-zieht");
+      if (bewegt && zuletzt.current) positionMerken(art === "telefon" ? "fiaon-tel-pos" : "fiaon-tel-pille-pos", zuletzt.current);
+    };
+    document.documentElement.classList.add("ab-zieht");
+    window.addEventListener("pointermove", bewegen, { passive: false });
+    window.addEventListener("pointerup", los);
+  };
+  const zurueckSetzen = (e: React.MouseEvent, art: "telefon" | "pille") => {
+    const ziel = e.target as HTMLElement;
+    if (ziel.closest("button, a, input, select, textarea")) return;
+    if (art === "telefon" && !ziel.closest(".fi-tel-statuszeile, .ab-griff, .fi-tel-voll-kopf, .fi-tel-kontext")) return;
+    (art === "telefon" ? setPos : setPillePos)(null);
+    positionMerken(art === "telefon" ? "fiaon-tel-pos" : "fiaon-tel-pille-pos", null);
+  };
+  const ortStil = (p: { x: number; y: number } | null): React.CSSProperties | undefined =>
+    p && !schmal ? { left: p.x, top: p.y, right: "auto", bottom: "auto", margin: 0, transform: "none" } : undefined;
+
   if (!offen) return null;
 
   /** Das wandernde Farbfeld hinter dem Glas — der „cinematische" Teil. */
@@ -138,8 +191,10 @@ export function AnrufBuehne({
   // ── MINIMIERT: die Leiste, die nie verschwindet ─────────────────────────
   if (groesse === "pille") {
     return createPortal(
-      <div className={`ab-pille${schmal ? " schmal" : ""}`} data-drin={drin ? "1" : "0"}
-           role="region" aria-label={`${titel} – minimiert`}>
+      <div ref={pille} className={`ab-pille${schmal ? " schmal" : ""}`} data-drin={drin ? "1" : "0"}
+           role="region" aria-label={`${titel} – minimiert`} data-verschoben={pillePos && !schmal ? "1" : "0"}
+           style={ortStil(pillePos)}
+           onPointerDown={(e) => ziehenStart(e, "pille")} onDoubleClick={(e) => zurueckSetzen(e, "pille")}>
         {aurora}
         <button type="button" className="ab-pille-auf" onClick={() => onGroesse("konsole")}
                 aria-label="Telefon wieder öffnen">
@@ -157,7 +212,9 @@ export function AnrufBuehne({
          data-drin={drin ? "1" : "0"}
          role="dialog" aria-modal={groesse === "voll" ? "true" : undefined} aria-label={titel}
          onMouseMove={neigen} onMouseLeave={geradeStellen}
-         style={zieht ? { transform: `translateY(${zieht}px)`, transition: "none" } : undefined}>
+         data-verschoben={pos && !schmal ? "1" : "0"}
+         onPointerDown={(e) => ziehenStart(e, "telefon")} onDoubleClick={(e) => zurueckSetzen(e, "telefon")}
+         style={zieht ? { transform: `translateY(${zieht}px)`, transition: "none" } : ortStil(pos)}>
       {aurora}
 
       {/* Der Griff: am Handy zum Ziehen, am Rechner die Knopfzeile. */}
@@ -199,4 +256,22 @@ export function AnrufBuehne({
     </>,
     document.body,
   );
+}
+
+/** Gemerkte Stelle lesen (nur am Rechner sinnvoll; fehlerhafte Werte = Standardplatz). */
+function positionLesen(schluessel: string): { x: number; y: number } | null {
+  try {
+    const j = JSON.parse(localStorage.getItem(schluessel) || "null");
+    return j && Number.isFinite(j.x) && Number.isFinite(j.y) ? { x: Number(j.x), y: Number(j.y) } : null;
+  } catch { return null; }
+}
+function positionMerken(schluessel: string, p: { x: number; y: number } | null): void {
+  try { if (p) localStorage.setItem(schluessel, JSON.stringify(p)); else localStorage.removeItem(schluessel); } catch { /* nur für diese Sitzung */ }
+}
+/** Im sichtbaren Fenster halten: mindestens 8 px Rand, oben nie unter den Fensterrand. */
+function klemmen(p: { x: number; y: number }, el: HTMLElement | null): { x: number; y: number } {
+  const b = el?.offsetWidth ?? 380, h = el?.offsetHeight ?? 120;
+  const maxX = Math.max(8, window.innerWidth - b - 8);
+  const maxY = Math.max(8, window.innerHeight - Math.min(h, 120) - 8);
+  return { x: Math.round(Math.min(Math.max(8, p.x), maxX)), y: Math.round(Math.min(Math.max(8, p.y), maxY)) };
 }

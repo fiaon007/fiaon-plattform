@@ -122,6 +122,14 @@ const softphone = await import("../server/lib/fiaon-softphone");
   ok("D14 gesperrte Nummer als Wunsch → wie bisher", softphone.absenderGewaehlt("+41791234567", "+41445054333", envW) === softphone.absenderFuerZiel("+41791234567", envW));
   ok("D15 ohne Wunsch → wie bisher (UK-Kunde → London)", softphone.absenderGewaehlt("+447700900123", null, envW) === "+442045382727");
   ok("D16 Preis ohne Twilio-Zugang → unbekannt, kein Absturz", (await softphone.minutenPreis("+4915112345678", "+498941434379", {})) === null);
+  // E-585 Nachtrag 11: USA/Kanada und UK wählbar (Justin konnte seine US-Nummer nicht anrufen), Sondernummern gesperrt.
+  const ohneDb: any = async () => [];
+  const w = (n: string) => softphone.wahlPruefen(n, ohneDb, null);
+  ok("D17 US-Handy +1 513 wählbar (auch 001… und mit Klammern)", (await w("+15135376244")).erlaubt && (await w("0015135376244")).erlaubt && (await w("+1 (513) 537-6244")).erlaubt);
+  ok("D18 UK Festnetz und Mobil wählbar", (await w("+442045382727")).erlaubt && (await w("+447700900123")).erlaubt);
+  ok("D19 US-Sondernummer 900 und Karibik (876, 809) gesperrt", !(await w("+19005550100")).erlaubt && !(await w("+18765550100")).erlaubt && !(await w("+18095550100")).erlaubt);
+  ok("D20 UK 09, 070, 087 gesperrt", !(await w("+449098790000")).erlaubt && !(await w("+447012345678")).erlaubt && !(await w("+448712345678")).erlaubt);
+  ok("D21 Frankreich weiter nur mit Freigabe; Begründung nennt die erlaubten Länder", !(await w("+33612345678")).erlaubt && /USA\/Kanada und Großbritannien/.test((await w("+33612345678")).grund || ""));
 }
 const tk = await import("../server/lib/fiaon-teamkalender");
 {

@@ -1277,3 +1277,9 @@ html body .fi-telefonknopf:focus-visible {
 }
 .fi-tel-voll .fi-tel-weiter-zeile:active { background: rgba(255,255,255,.16); }
 .fi-tel-voll .fi-tel-weiter-fuss { margin-top: 6px; text-align: center; opacity: .75; }
+
+/* E-585 Nachtrag 11: Meldung direkt über dem Anrufknopf — gut sichtbar, ruhig (Office-Regel: keine Farbflächen, Farbe nur als Punkt). */
+.fi-tel-meldung.fi-tel-meldung-knopf {
+  margin: 0 0 10px; text-align: left;
+  box-shadow: inset 0 0 0 1px rgba(0,0,0,.08), 0 8px 22px -16px rgba(0,0,0,.35);
+}

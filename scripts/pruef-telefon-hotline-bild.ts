@@ -251,6 +251,32 @@ async function main(): Promise<void> {
   ok("Danach steht das Ergebnis da (hier: die Absage des Servers)", /Attrappe/.test(await satz.innerText().catch(() => "")), await satz.innerText().catch(() => "—"));
   ok("Der Leitungstest wurde beim Server angefragt", gesendet.some((g) => g.pfad === "/telefon/leitungstest"));
 
+  // ── 2b. E-585 Nachtrag 11: Telefon verschieben (nur am Rechner) ────────────
+  if (!handyAnsicht) {
+    console.log("\n2b. Telefon verschieben");
+    const flaeche = seite.locator(".ab-flaeche").first();
+    const griff = seite.locator(".fi-tel-statuszeile").first();
+    const vor = await flaeche.boundingBox();
+    const g = await griff.boundingBox();
+    if (vor && g) {
+      const sx = g.x + 30, sy = g.y + g.height / 2;
+      await seite.mouse.move(sx, sy);
+      await seite.mouse.down();
+      await seite.mouse.move(sx - 120, sy + 60, { steps: 8 });
+      await seite.mouse.move(sx - 240, sy + 120, { steps: 8 });
+      await seite.mouse.up();
+    }
+    const nach = await flaeche.boundingBox();
+    ok("An der Statuszeile ziehen verschiebt das Telefon", !!vor && !!nach && Math.abs((vor.x - nach.x) - 240) <= 12 && Math.abs((nach.y - vor.y) - 120) <= 12, JSON.stringify({ vor, nach }));
+    ok("… die Stelle wird gemerkt", await seite.evaluate(() => !!localStorage.getItem("fiaon-tel-pos")));
+    await seite.screenshot({ path: path.join(BILDER, `${VOR}2b-verschoben.png`) });
+    await griff.dblclick({ position: { x: 30, y: 10 } });
+    await seite.waitForTimeout(700); // es gleitet sanft zurück
+    const zurueck = await flaeche.boundingBox();
+    ok("Doppelklick auf die Zeile → zurück an den Standardplatz", !!vor && !!zurueck && Math.abs(zurueck.x - vor.x) <= 4 && Math.abs(zurueck.y - vor.y) <= 4
+      && await seite.evaluate(() => !localStorage.getItem("fiaon-tel-pos")), JSON.stringify({ vor, zurueck }));
+  }
+
   // ── 3a. E-585 Nachtrag 9: Namen suchen, Absender wählen ────────────────────
   console.log("\n3a. Namen suchen, Absender wählen");
   const feld = seite.getByRole("textbox", { name: "Rufnummer" });
@@ -275,6 +301,19 @@ async function main(): Promise<void> {
   await seite.screenshot({ path: path.join(BILDER, `${VOR}3a-absender-liste.png`) });
   await abs.getByRole("option", { name: /Miami/ }).click();
   ok("Miami gewählt → Hinweis: hier teurer (0,38 statt 0,04 $/Min)", /kostet die Minute 0,38 \$\/Min statt 0,04 \$\/Min/.test(await absText()), await absText());
+  // E-585 Nachtrag 11: Lehnt der Server ab, steht die Begründung AM Anrufknopf (vorher unten außerhalb des Bildes —
+  // Justin sah nur ein Flackern).
+  await seite.getByRole("button", { name: /^Anrufen$/ }).click();
+  const meldungKnopf = seite.locator('[data-fiaon="tel-meldung"]');
+  await meldungKnopf.waitFor({ timeout: 6_000 }).catch(() => {});
+  const mBox = await meldungKnopf.boundingBox().catch(() => null);
+  const aBox = await seite.getByRole("button", { name: /^Anrufen$/ }).boundingBox().catch(() => null);
+  const hoeheFenster = seite.viewportSize()?.height ?? 800;
+  ok("Ablehnung: Begründung steht direkt über dem Anrufknopf und im Bild",
+    /Attrappe/.test(await meldungKnopf.innerText().catch(() => "")) && !!mBox && !!aBox && mBox.y < aBox.y && mBox.y >= 0 && mBox.y + mBox.height <= hoeheFenster,
+    JSON.stringify({ m: mBox, a: aBox }));
+  ok("… und der Ausweis bekam die gewählte Absendernummer", gesendet.some((g) => g.pfad === "/telefon/ausweis" && !g.body?.weg && g.body?.absender === "+17864225549"));
+  await seite.screenshot({ path: path.join(BILDER, `${VOR}3b-meldung-am-knopf.png`) });
 
   // ── 3. Telefon › Über mein Handy ──────────────────────────────────────────
   console.log("\n3. Telefon › „Über mein Handy“");

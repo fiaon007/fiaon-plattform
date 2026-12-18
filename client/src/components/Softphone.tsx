@@ -3612,6 +3612,16 @@ export function Softphone() {
                 `title` nennt den Grund: Ein gesperrter Knopf ohne Begründung
                 wird als Fehler der Anwendung gemeldet, nicht als Hinweis gelesen.
                 ══════════════════════════════════════════════════════════════ */}
+            {/* ── E-585 Nachtrag 11: DIE MELDUNG STEHT AM KNOPF ────────────────────
+                Justin 18.12.: „Wenn ich auf Anrufen klick, verschwindet das Telefon für eine Millisekunde und kommt
+                wieder.“ Der Server hatte die Nummer abgelehnt — die Begründung stand unten, außerhalb des Bildes.
+                Jetzt steht sie direkt über dem Anrufknopf und wird ins Bild geholt. */}
+            {meldung && zustand === "bereit" && (
+              <p className="fi-tel-meldung fi-tel-meldung-knopf" role="alert" data-fiaon="tel-meldung"
+                 ref={(el) => { el?.scrollIntoView?.({ block: "nearest" }); }}>
+                {meldung}
+              </p>
+            )}
             {/* ── E-585 Nachtrag 9: VON WELCHER NUMMER RUFE ICH AN? ───────────────
                 „Automatisch“ = die günstigste passende Hotline (DE-Kunde → 089, UK → London, USA → Miami).
                 Jede eigene Hotline ist wählbar; der Preis je Minute kommt live von Twilio. Wird es teurer,
@@ -4150,7 +4160,8 @@ export function Softphone() {
         {/* ── E-585 Nachtrag 3: Der Pflicht-Schritt „Wie lief es?" und die Liste
             „X ohne Ergebnis" sind weg. Das freiwillige Ergebnis steht als Karte
             „Letztes Gespräch" oben in der Wählansicht (`karteNach`). */}
-        {meldung && <p className="fi-tel-meldung">{meldung}</p>}
+        {/* E-585 Nachtrag 11: im Wählfeld steht die Meldung am Anrufknopf (siehe dort) — hier nur in den anderen Ansichten. */}
+        {meldung && zustand !== "bereit" && <p className="fi-tel-meldung">{meldung}</p>}
         </div>
       </AnrufBuehne>
 

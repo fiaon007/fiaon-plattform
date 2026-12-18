@@ -223,15 +223,56 @@ export async function wahlPruefen(
   const dach = DACH.some((d) => nummer.startsWith(d.vorwahl));
   if (dach) return { erlaubt: true, nummer, grund: null };
 
+  // E-585 Nachtrag 11 (18.12.2026): USA/Kanada und Großbritannien sind Kernziele von FIAON Global (Klienten,
+  // IRS, Banken, Registered Agents, Companies House, HMRC) — dort stehen auch unsere Hotlines. Justin konnte
+  // seine eigene US-Nummer nicht anrufen. Teure Sonder- und Betrugsnummern bleiben gesperrt (auslandWahl).
+  const ausland = auslandWahl(nummer);
+  if (ausland.erlaubt) return { erlaubt: true, nummer, grund: null };
+  if (ausland.grund) return { erlaubt: false, nummer, grund: ausland.grund };
+
   const frei = await freiliste(lauf);
   if (frei.some((f) => nummer.startsWith(f))) return { erlaubt: true, nummer, grund: null };
 
   return {
     erlaubt: false, nummer,
-    grund: `Es werden nur Nummern in Deutschland, Österreich und der Schweiz gewählt (${nummer}). `
+    grund: `Es werden nur Nummern in Deutschland, Österreich, der Schweiz, den USA/Kanada und Großbritannien gewählt (${nummer}). `
       + "Andere Ziele müssen in den Einstellungen ausdrücklich freigegeben werden — das schützt vor "
       + "teuren Fehlwahlen und vor Missbrauch eines gekaperten Zugangs.",
   };
+}
+
+// ═══════════════════════════════════════════════════════════════════════════
+// AUSLAND OHNE FREIGABE: USA/KANADA (+1) UND GROSSBRITANNIEN (+44) — E-585 Nachtrag 11
+// Gesperrt bleiben, was teuer oder ein bekanntes Betrugsziel ist:
+//   +1: Sondernummern 900/976 und die Karibik-/Übersee-Vorwahlen im +1-Raum (Rückruf-Betrug „One Ring“),
+//       z. B. Jamaika 876, Dominikanische Republik 809/829/849, Bahamas 242 …
+//   +44: 09 (Mehrwert), 070 (persönliche Weiterleitung), 076 (Pager), 087 (Sondertarif), 0118 (Auskunft).
+// ═══════════════════════════════════════════════════════════════════════════
+const NANP_GESPERRT: ReadonlySet<string> = new Set([
+  "900", "976", "242", "246", "264", "268", "284", "340", "345", "441", "473", "649", "658", "664", "670", "671",
+  "684", "721", "758", "767", "784", "809", "829", "849", "868", "869", "876",
+]);
+const UK_GESPERRT = [/^9/, /^70/, /^76/, /^87/, /^118/];
+
+export function auslandWahl(nummer: string): { erlaubt: boolean; grund: string | null } {
+  const n = String(nummer || "");
+  const us = /^\+1([2-9]\d{2})[2-9]\d{6}$/.exec(n);
+  if (us) {
+    if (NANP_GESPERRT.has(us[1])) {
+      return { erlaubt: false, grund: `Diese Vorwahl (+1 ${us[1]}) ist eine Sonder- oder Karibik-Nummer — sie wird zum Schutz vor teuren Fehlwahlen nicht gewählt.` };
+    }
+    return { erlaubt: true, grund: null };
+  }
+  if (n.startsWith("+1")) return { erlaubt: false, grund: "Das ist keine gültige Nummer in den USA oder Kanada (+1 und 10 Ziffern)." };
+  const uk = /^\+44(\d{9,10})$/.exec(n);
+  if (uk) {
+    if (UK_GESPERRT.some((r) => r.test(uk[1]))) {
+      return { erlaubt: false, grund: "Das ist eine britische Sondernummer (Mehrwert, Weiterleitung oder Pager) — sie wird zum Schutz vor teuren Fehlwahlen nicht gewählt." };
+    }
+    return { erlaubt: true, grund: null };
+  }
+  if (n.startsWith("+44")) return { erlaubt: false, grund: "Das ist keine gültige britische Nummer (+44 und 9–10 Ziffern)." };
+  return { erlaubt: false, grund: null };
 }
 
 /** Höchstdauer eines Gesprächs. Twilio rechnet je angefangener Minute. */

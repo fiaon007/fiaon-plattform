@@ -150,11 +150,17 @@ async function main(): Promise<void> {
   for (const n of ["+4917622910692", "+436601234567", "+41791234567"]) {
     ok(`DACH erlaubt: ${n}`, (await wahlPruefen(n)).erlaubt);
   }
-  const usa = await wahlPruefen("+12125550100");
-  ok("USA abgelehnt", !usa.erlaubt);
-  ok("… mit Begründung, die den Grund nennt", /Deutschland, Österreich und der Schweiz/.test(usa.grund || ""));
+  // E-585 Nachtrag 11 (18.12.2026): USA/Kanada und UK sind seit FIAON Global Kernziele — erlaubt; ihre
+  // Sondernummern (US 900/976, Karibik-Vorwahlen, UK 09/070/076/087) bleiben gesperrt.
+  ok("USA erlaubt", (await wahlPruefen("+12125550100")).erlaubt);
+  ok("UK Festnetz und Mobil erlaubt", (await wahlPruefen("+442079460000")).erlaubt && (await wahlPruefen("+447700900123")).erlaubt);
+  const sonder = await wahlPruefen("+19005550100");
+  ok("US-Sondernummer 900 abgelehnt, mit Grund", !sonder.erlaubt && /Sonder/.test(sonder.grund || ""), sonder.grund || "");
+  ok("Karibik im +1-Raum abgelehnt (Jamaika 876, Dom. Rep. 809)", !(await wahlPruefen("+18765550100")).erlaubt && !(await wahlPruefen("+18095550100")).erlaubt);
+  ok("UK-Mehrwert 09 und Weiterleitung 070 abgelehnt", !(await wahlPruefen("+449098790000")).erlaubt && !(await wahlPruefen("+447012345678")).erlaubt);
   const teuer = await wahlPruefen("+8811234567890");
   ok("Satellitennummer abgelehnt", !teuer.erlaubt);
+  ok("… mit Begründung, die die erlaubten Länder nennt", /Deutschland, Österreich, der Schweiz, den USA\/Kanada und Großbritannien/.test(teuer.grund || ""), teuer.grund || "");
 
   gleich("Höchstdauer 60 Minuten", MAX_MINUTEN, 60);
   const twiml = twimlAusgehend({

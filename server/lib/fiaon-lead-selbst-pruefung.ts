@@ -62,9 +62,12 @@ export async function selbstPruefungSchalten(an: boolean, lauf: Lauf = sqlPool):
   return selbstPruefungAn(lauf);
 }
 
-/** Der Pfad der Prüfungsseite eines Leads (Token wie jedes Angebot der Fassung C). */
+/**
+ * Der Pfad der Prüfungsseite eines Leads: „Ihr Prüfungsraum“ (client/src/pages/business-pruefung.tsx) — derselbe Token wie jede
+ * Seite der Fassung C; von dort ein Klick weiter in die Vertragsseite (/business/angebot/<token>) zu Angaben, Unterschrift und Start.
+ */
 export function selbstSeitenPfad(token: string): string {
-  return `/business/angebot/${encodeURIComponent(token)}`;
+  return `/business/pruefung/${encodeURIComponent(token)}`;
 }
 
 // ═══════════════════════════════════════════════════════════════════════════
@@ -122,11 +125,19 @@ export async function selbstSeiteSichern(lage: LeadLage, eig: Extract<SelbstEign
   const heute = berlinToday();
   const gueltigBis = new Date(Date.parse(`${heute}T12:00:00Z`) + VERKAUF_GUELTIG_TAGE * 864e5).toISOString().slice(0, 10);
   const { kapitalCAnlegen } = await import("./fiaon-global-angebot-kapital-c");
+  // Die Ansprechperson der Seite = die Person, die das Ergebnis mitteilt (dieselbe wie in der Prüf-Mail): „Gespräche führt“,
+  // wenn sie im Team der Angebotsseiten steht — dazu Justin. Sonst wie der Honorarrechner nur Justin.
+  const parameter = verkaufAngebotParameter(eig.startUsd, est);
+  try {
+    const { gespraechsLageLesen } = await import("./fiaon-global-lead-post");
+    const { ANGEBOT_ANSPRECHPARTNER } = await import("@shared/fiaon-global-angebot");
+    const gl = await gespraechsLageLesen();
+    const kz = !gl.justin && gl.name ? ANGEBOT_ANSPRECHPARTNER.find((p) => p.name === gl.name)?.kuerzel ?? null : null;
+    if (kz && kz !== "justin") parameter.ansprechpartner = [kz, "justin"];
+  } catch { /* wie der Honorarrechner: Justin */ }
   const erg = await kapitalCAnlegen({
     kunde: { art: "privat", anrede: "", vorname: eig.vorname, nachname: eig.nachname, email: lage.email, telefon: lage.telefon, land: eig.land },
-    buergin: est.buergin,
-    parameter: verkaufAngebotParameter(eig.startUsd, est),
-    gueltigBis, personId,
+    buergin: est.buergin, parameter, gueltigBis, personId,
   }, SELBST_PRUEFUNG_WER);
   if (!erg.ok) return nein(`Anlegen gescheitert: ${erg.error}`);
   const usdText = `${eig.startUsd.toLocaleString("de-DE")} US-$`;

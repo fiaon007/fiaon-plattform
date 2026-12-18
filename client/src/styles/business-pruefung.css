@@ -1,0 +1,201 @@
+/* ═══════════════════════════════════════════════════════════════════════════
+   FIAON GLOBAL — „IHR PRÜFUNGSRAUM“ (E-599, 18.12.2026) — client/src/pages/business-pruefung.tsx
+   Hell, Glasblau (#288DFA Licht, #1D4ED8 Tiefe), Navy-Text (#12284a / #0b1c36), Inter dünn. Kein Gold.
+   Bewegung: einmal hereingleiten (30 px, 0,9 s, je Block 0,12 s später), der Lichtbogen zeichnet sich einmal, die Zinstreppe
+   wächst; nur opacity/transform/stroke. prefers-reduced-motion: alles sofort da.
+   ═══════════════════════════════════════════════════════════════════════════ */
+.pr-seite {
+  --pr-navy: #12284a; --pr-tief: #0b1c36; --pr-licht: #288dfa; --pr-blau: #1d4ed8; --pr-leise: #5b6b85; --pr-linie: rgba(18, 40, 74, 0.1);
+  --pr-glas: rgba(255, 255, 255, 0.72); --pr-schatten: 0 30px 80px -40px rgba(29, 78, 216, 0.35);
+  font-family: Inter, -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, sans-serif;
+  color: var(--pr-navy); background: #f7f9fd; min-height: 100vh; overflow-x: clip; -webkit-font-smoothing: antialiased;
+}
+.pr-seite *, .pr-seite *::before, .pr-seite *::after { box-sizing: border-box; min-width: 0; }
+.pr-nur-leser { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.pr-falle { position: absolute; left: -9999px; width: 1px; height: 1px; opacity: 0; }
+.pr-marke { font-weight: 600; letter-spacing: 0.02em; font-size: 15px; margin: 0; color: var(--pr-navy); }
+.pr-marke i { font-style: italic; font-weight: 300; }
+
+/* ── Warten / Fehler ─────────────────────────────────────────────────────── */
+.pr-warten { display: grid; place-items: center; padding: 24px; background: radial-gradient(1200px 600px at 20% 0%, #e8f1ff, #f7f9fd 60%); }
+.pr-warten-karte { text-align: center; max-width: 460px; display: grid; gap: 14px; justify-items: center; }
+.pr-warten-karte h1 { font-weight: 300; font-size: clamp(26px, 4vw, 34px); margin: 0; }
+.pr-lader { width: 44px; height: 44px; border-radius: 50%; border: 2px solid rgba(40, 141, 250, 0.2); border-top-color: var(--pr-licht); animation: pr-dreh 1s linear infinite; }
+@keyframes pr-dreh { to { transform: rotate(360deg); } }
+
+/* ── Bühne ───────────────────────────────────────────────────────────────── */
+.pr-buehne { position: relative; overflow: hidden; padding: 22px max(5vw, 18px) clamp(48px, 8vw, 110px);
+  background: radial-gradient(1100px 620px at 85% -10%, rgba(40, 141, 250, 0.22), transparent 60%), radial-gradient(900px 500px at -10% 40%, rgba(29, 78, 216, 0.10), transparent 60%), linear-gradient(180deg, #f2f7ff, #f7f9fd); }
+.pr-licht { position: absolute; inset: 0; pointer-events: none; }
+.pr-licht span { position: absolute; border-radius: 50%; filter: blur(60px); opacity: 0.55; background: rgba(40, 141, 250, 0.25); width: 420px; height: 420px; }
+.pr-licht span:nth-child(1) { top: -140px; right: -80px; }
+.pr-licht span:nth-child(2) { bottom: -180px; left: 10%; background: rgba(29, 78, 216, 0.16); }
+.pr-licht span:nth-child(3) { top: 30%; right: 35%; width: 260px; height: 260px; opacity: 0.35; }
+.pr-kopf { position: relative; display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; max-width: 1180px; margin: 0 auto 40px; }
+.pr-pille { margin: 0; font-size: 13px; padding: 8px 14px; border-radius: 999px; background: var(--pr-glas); border: 1px solid rgba(255, 255, 255, 0.9);
+  box-shadow: 0 8px 24px -16px rgba(29, 78, 216, 0.5); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); color: var(--pr-leise); }
+.pr-buehne-raster { position: relative; max-width: 1180px; margin: 0 auto; display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr); gap: clamp(24px, 5vw, 64px); align-items: center; }
+.pr-auge { font-size: 13px; font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase; color: var(--pr-blau); margin: 0 0 14px; }
+.pr-titel { font-weight: 300; font-size: clamp(38px, 5.6vw, 66px); line-height: 1.04; letter-spacing: -0.02em; margin: 0 0 20px; color: var(--pr-tief); }
+.pr-lead { font-size: clamp(17px, 1.6vw, 20px); font-weight: 300; line-height: 1.55; color: var(--pr-leise); max-width: 34em; margin: 0 0 26px; }
+.pr-haken { list-style: none; padding: 0; margin: 0 0 30px; display: grid; gap: 10px; }
+.pr-haken li { display: flex; align-items: center; gap: 10px; font-size: 15.5px; }
+.pr-haken-zeichen { flex: none; width: 22px; height: 22px; border-radius: 50%; background: linear-gradient(160deg, var(--pr-licht), var(--pr-blau)); position: relative; box-shadow: 0 6px 14px -6px rgba(29, 78, 216, 0.6); }
+.pr-haken-zeichen::after { content: ""; position: absolute; left: 7px; top: 4px; width: 6px; height: 11px; border: solid #fff; border-width: 0 2px 2px 0; transform: rotate(45deg); }
+.pr-knoepfe { display: flex; gap: 14px; flex-wrap: wrap; align-items: center; }
+.pr-knopf { display: inline-flex; align-items: center; justify-content: center; min-height: 50px; padding: 0 26px; border-radius: 999px; text-decoration: none; font-weight: 400; font-size: 16px;
+  color: #fff; background: linear-gradient(160deg, var(--pr-licht), var(--pr-blau)); box-shadow: 0 16px 34px -16px rgba(29, 78, 216, 0.8); transition: transform 0.25s ease, box-shadow 0.25s ease; }
+.pr-knopf:hover { transform: translateY(-1px); box-shadow: 0 20px 40px -16px rgba(29, 78, 216, 0.9); }
+.pr-knopf:focus-visible, .pr-knopf-leise:focus-visible, .pr-jahr:focus-visible, .pr-regler:focus-visible, .pr-link:focus-visible { outline: 2px solid var(--pr-licht); outline-offset: 3px; }
+.pr-knopf-leise { color: var(--pr-blau); text-decoration: none; font-size: 15px; padding: 12px 6px; min-height: 44px; display: inline-flex; align-items: center; }
+.pr-knopf-hell { background: #fff; color: var(--pr-blau); box-shadow: 0 16px 34px -18px rgba(0, 0, 0, 0.6); }
+
+/* Der Lichtbogen */
+.pr-bogen { width: 100%; height: auto; overflow: visible; }
+.pr-bogen-schatten { fill: none; stroke: rgba(18, 40, 74, 0.08); stroke-width: 2; stroke-dasharray: 3 7; }
+.pr-bogen-linie { fill: none; stroke-width: 3.5; stroke-linecap: round; stroke-dasharray: 720; stroke-dashoffset: 720; animation: pr-zeichnen 2.4s 0.5s cubic-bezier(0.65, 0, 0.35, 1) forwards; filter: drop-shadow(0 6px 10px rgba(40, 141, 250, 0.35)); }
+.pr-bogen-punkt { fill: #fff; stroke: var(--pr-blau); stroke-width: 3; }
+.pr-bogen-ziel { opacity: 0; animation: pr-erscheinen 0.5s 2.7s ease forwards; fill: var(--pr-blau); stroke: #fff; }
+.pr-bogen-welle { fill: none; stroke: var(--pr-licht); stroke-width: 2; opacity: 0; transform-box: fill-box; transform-origin: center; animation: pr-welle 2.4s 2.9s ease-out infinite; }
+.pr-bogen-text { font-size: 13px; fill: var(--pr-leise); letter-spacing: 0.06em; text-transform: uppercase; }
+@keyframes pr-zeichnen { to { stroke-dashoffset: 0; } }
+@keyframes pr-erscheinen { to { opacity: 1; } }
+@keyframes pr-welle { 0% { opacity: 0.7; transform: scale(1); } 100% { opacity: 0; transform: scale(4); } }
+
+/* Auftritt der Bühne (einmal) */
+.pr-auftritt { opacity: 0; transform: translateY(30px); animation: pr-gleiten 0.9s calc(0.15s + var(--i, 0) * 0.12s) cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+.pr-haken li { opacity: 0; transform: translateX(-8px); animation: pr-haken 0.6s calc(0.9s + var(--j, 0) * 0.35s) ease forwards; }
+@keyframes pr-gleiten { to { opacity: 1; transform: none; } }
+@keyframes pr-haken { to { opacity: 1; transform: none; } }
+
+/* ── Bänder ──────────────────────────────────────────────────────────────── */
+.pr-band { padding: clamp(56px, 9vw, 120px) max(5vw, 18px); }
+.pr-band-glas { background: linear-gradient(180deg, #eef4ff, #f7f9fd); }
+.pr-band-tief { position: relative; background: radial-gradient(900px 500px at 90% 0%, rgba(40, 141, 250, 0.28), transparent 60%), linear-gradient(170deg, #0f2547, #0b1c36 70%); color: #eef3ff; }
+.pr-raster { max-width: 1180px; margin: 0 auto; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(28px, 5vw, 72px); align-items: center; }
+.pr-raster-eins { grid-template-columns: minmax(0, 1fr); margin-top: clamp(40px, 6vw, 72px); gap: 36px; }
+.pr-schmal { max-width: 820px; margin: 0 auto; }
+.pr-h2 { font-weight: 300; font-size: clamp(30px, 4vw, 46px); line-height: 1.08; letter-spacing: -0.015em; margin: 0 0 16px; color: var(--pr-tief); }
+.pr-h3 { font-weight: 400; font-size: 20px; margin: 0 0 18px; }
+.pr-text { font-size: 17px; line-height: 1.6; color: var(--pr-leise); margin: 0 0 18px; max-width: 36em; }
+.pr-mittel { font-size: 18px; margin: 10px 0 0; }
+.pr-klein { font-size: 13.5px; color: var(--pr-leise); margin: 6px 0 0; }
+.pr-hell { color: #f5f8ff; }
+.pr-hell-leise { color: rgba(226, 234, 255, 0.72); }
+.pr-auge-hell { color: #8cc4ff; }
+.pr-gross { font-weight: 300; font-size: clamp(36px, 4.8vw, 64px); line-height: 1.02; letter-spacing: -0.03em; margin: 0; color: var(--pr-tief); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.pr-gross.pr-hell { color: #f5f8ff; }
+.pr-glas { border-radius: 28px; padding: clamp(22px, 3.4vw, 38px); background: var(--pr-glas); border: 1px solid rgba(255, 255, 255, 0.95);
+  box-shadow: var(--pr-schatten), inset 0 1px 0 rgba(255, 255, 255, 0.9); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px); }
+.pr-glas-tief { background: rgba(255, 255, 255, 0.06); border-color: rgba(255, 255, 255, 0.14); box-shadow: 0 30px 80px -40px rgba(0, 0, 0, 0.7), inset 0 1px 0 rgba(255, 255, 255, 0.12); }
+
+/* Regler */
+.pr-regler { -webkit-appearance: none; appearance: none; width: 100%; height: 44px; background: transparent; margin: 18px 0 4px; cursor: pointer; }
+.pr-regler::-webkit-slider-runnable-track { height: 6px; border-radius: 3px; background: linear-gradient(90deg, var(--pr-licht) 0 var(--anteil), #dfe7f5 var(--anteil) 100%); }
+.pr-regler::-moz-range-track { height: 6px; border-radius: 3px; background: linear-gradient(90deg, var(--pr-licht) 0 var(--anteil), #dfe7f5 var(--anteil) 100%); }
+.pr-regler::-webkit-slider-thumb { -webkit-appearance: none; width: 28px; height: 28px; border-radius: 50%; background: #fff; border: 2px solid var(--pr-blau); margin-top: -11px; box-shadow: 0 6px 16px -6px rgba(29, 78, 216, 0.7); transition: transform 0.2s ease; }
+.pr-regler::-moz-range-thumb { width: 26px; height: 26px; border-radius: 50%; background: #fff; border: 2px solid var(--pr-blau); box-shadow: 0 6px 16px -6px rgba(29, 78, 216, 0.7); }
+.pr-regler:active::-webkit-slider-thumb { transform: scale(1.12); }
+.pr-enden { display: flex; justify-content: space-between; font-size: 13px; color: var(--pr-leise); margin: 0; }
+.pr-gespeichert { min-height: 22px; font-size: 13.5px; color: var(--pr-leise); margin: 12px 0 0; }
+.pr-gespeichert.gespeichert { color: #0f7a54; }
+.pr-gespeichert.fehler { color: #b42318; }
+.pr-link { background: none; border: 0; color: var(--pr-blau); font: inherit; text-decoration: underline; cursor: pointer; padding: 6px 2px; }
+
+/* Laufzeit */
+.pr-feld-label { font-size: 14px; margin: 22px 0 10px; color: rgba(226, 234, 255, 0.85); }
+.pr-jahre { display: flex; flex-wrap: wrap; gap: 8px; }
+.pr-jahr { min-width: 46px; min-height: 46px; border-radius: 14px; border: 1px solid rgba(255, 255, 255, 0.18); background: rgba(255, 255, 255, 0.05); color: #eef3ff; font: inherit; font-size: 16px; font-weight: 300; cursor: pointer; transition: background 0.25s ease, transform 0.25s ease, border-color 0.25s ease; }
+.pr-jahr:hover { border-color: rgba(140, 196, 255, 0.6); }
+.pr-jahr.an { background: linear-gradient(160deg, var(--pr-licht), var(--pr-blau)); border-color: transparent; transform: translateY(-2px); box-shadow: 0 12px 24px -12px rgba(40, 141, 250, 0.9); }
+.pr-werte { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; margin: 26px 0 0; padding-top: 20px; border-top: 1px solid rgba(255, 255, 255, 0.12); }
+.pr-werte dt { font-size: 12.5px; color: rgba(226, 234, 255, 0.65); margin-bottom: 4px; }
+.pr-werte dd { margin: 0; font-size: 16px; font-weight: 300; color: #f5f8ff; font-variant-numeric: tabular-nums; }
+
+/* Zinstreppe */
+.pr-treppe-balken { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(44px, 1fr); gap: 10px; align-items: end; height: 220px; overflow-x: auto; padding-bottom: 4px; }
+.pr-stufe { display: grid; grid-template-rows: auto 1fr auto; height: 100%; text-align: center; gap: 6px; }
+.pr-stufe-wert { font-size: 12.5px; color: #cfe3ff; font-variant-numeric: tabular-nums; }
+.pr-stufe-saeule { align-self: end; height: var(--h); border-radius: 10px 10px 4px 4px; background: linear-gradient(180deg, #8cc4ff, var(--pr-licht) 40%, var(--pr-blau));
+  transform-origin: bottom; transform: scaleY(0); transition: transform 1s calc(var(--i, 0) * 0.08s) cubic-bezier(0.22, 1, 0.36, 1); }
+.pr-stufe-saeule.frei { background: rgba(140, 196, 255, 0.25); border: 1px dashed rgba(140, 196, 255, 0.6); }
+.pr-stufe-monat { font-size: 11px; line-height: 1.25; color: rgba(226, 234, 255, 0.65); white-space: normal; min-height: 2.5em; }
+.pr-gleit.da .pr-stufe-saeule { transform: scaleY(1); }
+.pr-treppe-legende { font-size: 12.5px; color: rgba(226, 234, 255, 0.65); display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin: 14px 0 0; }
+.pr-punkt { width: 10px; height: 10px; border-radius: 3px; background: var(--pr-licht); display: inline-block; }
+.pr-punkt.frei { background: rgba(140, 196, 255, 0.3); border: 1px dashed rgba(140, 196, 255, 0.7); }
+
+/* Zeitleiste der Konditionen */
+.pr-zeitleiste { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); gap: 14px; }
+.pr-zeitleiste li { border-radius: 20px; padding: 18px; background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.12); display: grid; gap: 6px; }
+.pr-zeit-wann { font-size: 12px; letter-spacing: 0.06em; text-transform: uppercase; color: #8cc4ff; }
+.pr-zeit-titel { font-size: 17px; color: #f5f8ff; }
+.pr-zeit-text { font-size: 14.5px; line-height: 1.55; color: rgba(226, 234, 255, 0.72); }
+.pr-fein { font-size: 12.5px; line-height: 1.6; display: grid; gap: 6px; max-width: 900px; }
+.pr-fein p { margin: 0; }
+
+/* Investition: der Text bleibt oben (die Übersicht ist lang), am PC klebt er mit */
+#investition .pr-raster { align-items: start; }
+@media (min-width: 861px) { #investition .pr-raster > .pr-gleit:first-child { position: sticky; top: 48px; } }
+/* Investition */
+.pr-liste { margin: 8px 0 0; display: grid; }
+.pr-liste div { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: 16px; padding: 14px 0; border-bottom: 1px solid var(--pr-linie); }
+.pr-liste div:last-child { border-bottom: 0; }
+.pr-liste dt { font-size: 14px; color: var(--pr-leise); }
+.pr-liste dd { margin: 0; font-size: 15px; }
+
+/* Ablauf */
+.pr-weg { list-style: none; margin: 24px 0 0; padding: 0; display: grid; gap: 14px; position: relative; }
+.pr-weg li { display: grid; grid-template-columns: 44px minmax(0, 1fr); gap: 16px; align-items: start; padding: 18px 20px; border-radius: 22px; background: var(--pr-glas);
+  border: 1px solid rgba(255, 255, 255, 0.95); box-shadow: 0 20px 50px -36px rgba(29, 78, 216, 0.5); line-height: 1.55; font-size: 15.5px; color: var(--pr-leise); }
+.pr-weg b { color: var(--pr-navy); font-weight: 500; }
+.pr-weg-nr { width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; font-weight: 300; font-size: 18px; color: #fff; background: linear-gradient(160deg, var(--pr-licht), var(--pr-blau)); }
+
+/* Team */
+.pr-personen { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); gap: 16px; margin-top: 22px; }
+.pr-person { margin: 0; display: grid; grid-template-columns: 72px minmax(0, 1fr); gap: 14px; align-items: center; padding: 16px; border-radius: 22px; background: var(--pr-glas); border: 1px solid rgba(255, 255, 255, 0.95); box-shadow: 0 20px 50px -36px rgba(29, 78, 216, 0.5); }
+.pr-person img, .pr-kuerzel { width: 72px; height: 72px; border-radius: 50%; object-fit: cover; }
+.pr-kuerzel { display: grid; place-items: center; background: #dfe9fb; font-weight: 500; }
+.pr-person figcaption { display: grid; gap: 2px; font-size: 14px; color: var(--pr-leise); }
+.pr-person figcaption b { color: var(--pr-navy); font-weight: 500; font-size: 15.5px; }
+.pr-person a { color: var(--pr-blau); text-decoration: none; padding: 4px 0; }
+.pr-ki { font-size: 11.5px; color: var(--pr-leise); }
+.pr-hotline { margin-top: 22px; }
+.pr-hotline a { color: var(--pr-blau); text-decoration: none; white-space: nowrap; }
+
+/* Schluss */
+.pr-schluss { position: relative; overflow: hidden; padding: clamp(64px, 10vw, 130px) max(5vw, 18px); text-align: center;
+  background: radial-gradient(900px 500px at 50% 120%, rgba(40, 141, 250, 0.45), transparent 60%), linear-gradient(170deg, #1d4ed8, #0f2547 75%); color: #fff; }
+.pr-schluss .pr-schmal { position: relative; display: grid; gap: 18px; justify-items: center; }
+.pr-schluss .pr-text { margin: 0 auto; }
+.pr-fuss { padding: 28px max(5vw, 18px) 40px; font-size: 12px; line-height: 1.6; color: var(--pr-leise); max-width: 1180px; margin: 0 auto; display: grid; gap: 8px; }
+.pr-fuss p { margin: 0; }
+.pr-fuss a { color: var(--pr-leise); }
+
+/* Hereingleiten beim Scrollen (einmal) */
+.pr-gleit { opacity: 0; transform: translateY(30px); transition: opacity 0.9s cubic-bezier(0.22, 1, 0.36, 1), transform 0.9s cubic-bezier(0.22, 1, 0.36, 1); }
+.pr-raster > .pr-gleit:nth-child(2) { transition-delay: 0.12s; }
+.pr-gleit.da { opacity: 1; transform: none; }
+
+/* ── Handy ───────────────────────────────────────────────────────────────── */
+@media (max-width: 860px) {
+  .pr-buehne-raster, .pr-raster { grid-template-columns: minmax(0, 1fr); }
+  .pr-buehne-bild { order: -1; max-width: 440px; }
+  .pr-kopf { margin-bottom: 22px; }
+  .pr-werte { grid-template-columns: minmax(0, 1fr); }
+  .pr-liste div { grid-template-columns: minmax(0, 1fr); gap: 4px; }
+  .pr-pille { font-size: 12px; }
+  .pr-glas, .pr-weg li, .pr-person { backdrop-filter: none; -webkit-backdrop-filter: none; background: rgba(255, 255, 255, 0.92); }
+  .pr-glas-tief { background: rgba(255, 255, 255, 0.06); }
+}
+
+/* ── Ruhe ────────────────────────────────────────────────────────────────── */
+@media (prefers-reduced-motion: reduce) {
+  .pr-auftritt, .pr-haken li, .pr-gleit { opacity: 1; transform: none; animation: none; transition: none; }
+  .pr-bogen-linie { stroke-dashoffset: 0; animation: none; }
+  .pr-bogen-ziel { opacity: 1; animation: none; }
+  .pr-bogen-welle { display: none; }
+  .pr-stufe-saeule { transform: none; transition: none; }
+  .pr-lader { animation: none; }
+  .pr-knopf, .pr-jahr { transition: none; }
+}

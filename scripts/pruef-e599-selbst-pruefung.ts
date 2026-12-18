@@ -196,5 +196,26 @@ abschnitt("A7 Quelltext-Wände des Motors");
   ok(/selbst_fund/.test(motor) && /gemerkt && "firma" in gemerkt/.test(motor), "ein Fund wird gemerkt — die KI wird je Lead nur einmal gefragt");
 }
 
+abschnitt("A8 „Ihr Prüfungsraum“ — neue Seite, nie im Index, eine Quelle für Zahlen und Sätze");
+{
+  const seite = lies("client/src/pages/business-pruefung.tsx");
+  const app = lies("client/src/App.tsx");
+  const seo = lies("server/lib/fiaon-seiten-seo.ts");
+  const routes = lies("server/routes.ts");
+  const vertrag = lies("client/src/pages/business-angebot-kapital-c.tsx");
+  ok(/path="\/business\/pruefung\/:token" component=\{BusinessPruefungPage\}/.test(app), "Route /business/pruefung/:token");
+  ok(/'\/business\/pruefung\/\*'/.test(routes), "noindex, kein Referrer, kein Cache (X-Robots-Tag)");
+  ok(/\/\^\\\/business\\\/pruefung\\\/\[\^\/\]\+\$\/,/.test(seo) && /Ihr Prüfungsraum — FIAON Global/.test(seo), "200 statt 404 und eigener Link-Kopf (nie „Angebot“)");
+  gleich(SP.selbstSeitenPfad("X.1.ab"), "/business/pruefung/X.1.ab", "die Prüf-Mail verlinkt den Prüfungsraum");
+  ok(/kapitalCPlan\(/.test(seite) && /kapitalCStaffelHonorarCents\(/.test(seite) && /kapitalCRahmenEuroCents\(/.test(seite), "Zahlen aus denselben Funktionen wie der Vertrag");
+  ok(/sicht\.seite\.rechner|S\.rechner/.test(seite) && /S\.konditionen\.schritte/.test(seite) && /sicht\.uebersicht\.zeilen/.test(seite), "erklärende Sätze aus der Kundensicht des Servers");
+  ok(!/\bAngebot\b/.test(seite.replace(/\/\/.*$/gm, "").replace(/ANGEBOT_AUFRUF_HINWEIS|angebot-lesen|useAngebotLesen|business\/angebot|global\/angebot|fiaon-global-angebot/g, "")), "kein Wort „Angebot“ im Kundentext der Seite");
+  ok(/ANGEBOT_AUFRUF_HINWEIS/.test(seite) && /useAngebotLesen\(token/.test(seite), "Hinweis zur Protokollierung und Lese-Messung wie auf jeder persönlichen Seite");
+  ok(/hotlineFuer\("DE"\)/.test(seite) && !/p\.telefon/.test(seite), "Telefon = Hotline, nie die alten +41-Nummern");
+  ok(/prefers-reduced-motion: reduce/.test(lies("client/src/styles/business-pruefung.css")), "ruhige Bewegung respektiert");
+  ok(/kapitalCLaufzeiten\(k\)\.includes\(n\)/.test(vertrag) && /#gkc-angaben/.test(vertrag), "Vertragsseite: Laufzeit aus dem Prüfungsraum (nur gültige) und Sprung zu den Angaben");
+  ok(/status !== "offen"/.test(seite) && /location\.replace\(`\/business\/angebot\//.test(seite), "schon gestartet/angenommen → Vertragsseite mit Prüf-Erlebnis");
+}
+
 console.log(`\n${fehler ? "✗" : "✓"} E-599 Prüfstand: ${geprueft - fehler}/${geprueft} grün${fehler ? `, ${fehler} FEHLER` : ""}`);
 process.exit(fehler ? 1 : 0);

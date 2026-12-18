@@ -587,6 +587,11 @@ const LINK_SEITEN: { muster: RegExp; nurBereich?: boolean; neutral?: boolean; se
     titel: "Ihr persönliches Angebot — FIAON Global",
     beschreibung: "Ihr persönliches Angebot von FIAON Global — Vertrag und alle Einzelheiten auf einer Seite.",
     h1: "Ihr persönliches Angebot", lead: "Vertrag und alle Einzelheiten auf einer Seite." } },
+  // E-599 (18.12.2026): „Ihr Prüfungsraum“ — die neue Seite für Leads, die ihre Prüfung selbst starten (nie „Angebot“).
+  { muster: /^\/business\/pruefung\/[^/]+$/i, seite: {
+    titel: "Ihr Prüfungsraum — FIAON Global",
+    beschreibung: "Ihr Vorhaben ist für die Prüfung vorbereitet — Rahmen, Konditionen und Ablauf auf einer Seite.",
+    h1: "Ihr Prüfungsraum", lead: "Rahmen, Konditionen und Ablauf auf einer Seite." } },
   { muster: /^\/business\/gruendung\/[^/]+(\/m\/[^/]+)?$/i, seite: {
     titel: "Gründung Ihrer US-Gesellschaft — FIAON Global",
     beschreibung: "Die Angaben für Ihre US-Gesellschaft, sicher an FIAON Global übermittelt — Schritt für Schritt auf einer Seite.",
@@ -637,7 +642,7 @@ export function businessLinkSeite(pfad: string, optionen: { bereich?: "business"
 }
 
 // Persönliche Token-Seiten mit Punkt im Pfad (ref.ablauf.signatur): Angebot (auch /bestehende-gesellschaft) und Partnerbereich.
-const TOKEN_SEITE = /^\/(business\/angebot|partner)\/[A-Za-z0-9-]+\.\d{1,16}\.[0-9a-f]{16,64}(\/bestehende-gesellschaft)?\/?$/i;
+const TOKEN_SEITE = /^\/(business\/angebot|business\/pruefung|partner)\/[A-Za-z0-9-]+\.\d{1,16}\.[0-9a-f]{16,64}(\/bestehende-gesellschaft)?\/?$/i;
 /**
  * Darf der Fang-alles-Handler (routes.ts) diese Adresse selbst ausliefern? Unbekannt → ja (404-Seite). Sonst nur GET, und
  * mit Punkt im Pfad nur persönliche Token-Seiten — alles andere mit Punkt (Dateien, Bot-Proben) geht weiter wie bisher. Rein.
@@ -720,6 +725,7 @@ const BUSINESS_APP_WEGE = [
   /^\/(en\/)?business\/auftrag(\/[^/]+)?$/, // Mein Auftrag, auch mit Referenz
   /^\/business\/angebot\/[^/]+$/,            // Individualangebot mit Token (01.10.2026, E-268)
   /^\/business\/angebot\/[^/]+\/bestehende-gesellschaft$/, // bisherige US-Gesellschaft löschen oder übertragen (17.11.2026)
+  /^\/business\/pruefung\/[^/]+$/,           // E-599 (18.12.2026): „Ihr Prüfungsraum“ — Leads starten ihre Prüfung selbst
   /^\/business\/gruendung\/[^/]+(\/m\/[^/]+)?$/, // E-526: Gründungsbogen — gemeinsame und persönliche Seite (signierte Links)
   // E-423 (22.10.2026): der persönliche Zugang — Anmeldung, Passwort vergessen, Zugang einrichten, Übersicht.
   /^\/business\/(login|passwort-vergessen|zugang|konto)$/,

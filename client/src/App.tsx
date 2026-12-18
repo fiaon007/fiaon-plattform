@@ -260,6 +260,8 @@ const BusinessAuftragPage = lazy(() => import("@/pages/business-auftrag"));
 const BusinessKontoPage = lazy(() => import("@/pages/business-konto"));
 // 01.10.2026 (E-268): das persönliche Individualangebot — signierter Link, Annahme per Knopf.
 const BusinessAngebotPage = lazy(() => import("@/pages/business-angebot"));
+// E-599 (18.12.2026): „Ihr Prüfungsraum“ — Leads starten ihre Prüfung selbst (Link aus der Prüf-Mail).
+const BusinessPruefungPage = lazy(() => import("@/pages/business-pruefung"));
 // 17.11.2026: bisherige US-Gesellschaft löschen oder übertragen — die Weisung des Kunden nach der Annahme.
 const BusinessBestehendeLlcPage = lazy(() => import("@/pages/business-bestehende-llc"));
 // E-526 (17.11.2026): der Gründungsbogen — gemeinsame Seite und persönliche Seite je Gesellschafter (signierte Links).
@@ -583,6 +585,7 @@ function Router() {
       <Route path="/business/konto" component={BusinessKontoPage} />
       <Route path="/business/angebot/:token/bestehende-gesellschaft" component={BusinessBestehendeLlcPage} />
       <Route path="/business/angebot/:token" component={BusinessAngebotPage} />
+      <Route path="/business/pruefung/:token" component={BusinessPruefungPage} />
       <Route path="/business/gruendung/:bt/m/:mt" component={BusinessGruendungPage} />
       <Route path="/business/gruendung/:bt" component={BusinessGruendungPage} />
       <Route path="/partner/:token" component={KoopPartnerPage} />

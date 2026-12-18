@@ -821,9 +821,25 @@ export default function BusinessAngebotKapitalC({ sicht: sichtVomServer, token, 
   const stufe2 = PA?.stand === "freigegeben";
   // Ihr Team (wie Fassung A/B) — eine ältere Antwort ohne Team zeigt schlicht keinen Abschnitt.
   const team = S.ansprechpartner.team ?? [];
-  const [auftakt, setAuftakt] = useState<"offen" | "geht" | "vorbei">("offen");
+  // E-599: Wer aus „Ihr Prüfungsraum“ kommt (Sprung zu Angaben/Annahme), hat seine Bühne schon gesehen — kein zweiter Auftakt.
+  const [auftakt, setAuftakt] = useState<"offen" | "geht" | "vorbei">(() =>
+    typeof window !== "undefined" && (window.location.hash === "#gkc-angaben" || window.location.hash === "#annahme") ? "vorbei" : "offen");
   const [ohneBild, setOhneBild] = useState<Record<string, boolean>>({});
-  const [jahre, setJahre] = useState<number>(k.laufzeitVorschlagJahre);
+  // E-599 (18.12.2026): Aus „Ihr Prüfungsraum“ (/business/pruefung/<token>) kommt die dort gewählte Laufzeit mit (?laufzeit=N) — nur
+  // eine Laufzeit, die dieses Angebot kennt; sonst wie bisher der Vorschlag. Der Sprung zu „#gkc-angaben“ führt direkt zu Angaben,
+  // Unterschrift und „Prüfung starten“ (fehlt der Abschnitt, zur Annahme). Ohne Parameter bleibt alles wie bisher.
+  const [jahre, setJahre] = useState<number>(() => {
+    const n = Number(typeof window !== "undefined" ? new URLSearchParams(window.location.search).get("laufzeit") : NaN);
+    return kapitalCLaufzeiten(k).includes(n) ? n : k.laufzeitVorschlagJahre;
+  });
+  useEffect(() => {
+    const h = typeof window !== "undefined" ? window.location.hash : "";
+    if (h !== "#gkc-angaben" && h !== "#annahme") return;
+    const z = window.setTimeout(() => {
+      (document.getElementById(h.slice(1)) ?? document.getElementById("annahme"))?.scrollIntoView({ block: "start", behavior: "auto" });
+    }, 350);
+    return () => window.clearTimeout(z);
+  }, []);
   // E-505: der Stand des Reglers „Ihr Kapitalrahmen“ (null = Angebot ohne Regler). Rechner und Übersicht rechnen sofort mit ihm;
   // am Angebot steht er, sobald der Server geantwortet hat (rahmenOffen = noch unterwegs → der Annahme-Knopf wartet).
   const [rahmenUsd, setRahmenUsd] = useState<number | null>(sichtVomServer.rahmen?.gewaehltUsd ?? null);

@@ -1121,7 +1121,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
   // E-386: der Partnerbereich der Kooperation (/partner/<signierter Link>) — wie die Angebotsseiten nie im Index, kein Referrer.
   // E-423: die Seiten des persönlichen Zugangs (Anmeldung, Code, Zugang einrichten, Übersicht) — ebenso nie im Index.
-  app.get(['/business/auftrag', '/business/auftrag/*', '/en/business/auftrag', '/en/business/auftrag/*', '/business/angebot/*', '/partner/*',
+  app.get(['/business/auftrag', '/business/auftrag/*', '/en/business/auftrag', '/en/business/auftrag/*', '/business/angebot/*', '/business/pruefung/*', '/partner/*',
     '/business/login', '/business/passwort-vergessen', '/business/zugang', '/business/konto',
     '/en/business/login', '/en/business/forgot-password', '/en/business/access', '/en/business/account'], (_req, res, next) => {
     res.setHeader('X-Robots-Tag', 'noindex, nofollow');

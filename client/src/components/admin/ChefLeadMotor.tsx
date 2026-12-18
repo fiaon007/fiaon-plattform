@@ -925,6 +925,8 @@ function Werkstatt({ melden }: { melden: (t: string) => void }) {
 interface DossierStand {
   einstellungen: {
     an: boolean; kiAn: boolean; sammelAn: boolean; ab: string | null; sammelAm: string | null; kiDeckelUsd: number; kiFristS: number; kiStundeMax?: number; anAdresse: string;
+    /** E-602: Personen-Recherche (Vorgabe aus) und Visitenkarte mit einem Faden je Lead (Vorgabe an). */
+    personAn?: boolean; karteAn?: boolean;
     sammel?: { gesendetAm: string | null; fehlversuche: number; letzterVersuch: string | null; laeuftSeit: string | null; nichtsAm?: string | null };
   };
   kiHeuteUsd: number;
@@ -938,6 +940,7 @@ const KI_STATUS: Record<string, string> = {
   fertig: "Hintergrund belegt", leer: "nichts Verlässliches", folgt: "KI folgt", pausiert: "KI pausiert", frist: "KI zu langsam",
   unvollstaendig: "KI unvollständig", fehler: "KI-Fehler", anbieter: "KI-Rückweg ohne Quellen", deckel: "Tagesdeckel", aus: "KI aus",
   keine_firma: "kein Beleg für eine Firma", laeuft: "KI läuft", gebremst: "gebremst (viele Anfragen)", entfallen: "entfallen (KI 48 h aus)",
+  lead_deckel: "entfallen (Kostendeckel je Lead)",
 };
 const TEMPERATUR: Record<string, string> = { heiss: "heiß", warm: "warm", kalt: "kalt", offen: "offen" };
 const dollar = (usd: number) => `${usd.toLocaleString("de-DE", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} $`;
@@ -950,10 +953,12 @@ function DossierKarte({ melden, zeigen }: { melden: (t: string) => void; zeigen:
   const s = d.daten;
   const nummer = anfrage.replace(/\D/g, "");
 
-  const schalten = async (schalter: "an" | "ki" | "sammel", an: boolean) => {
+  const schalten = async (schalter: "an" | "ki" | "sammel" | "person" | "karte", an: boolean) => {
     if (schalter === "an" && an && !window.confirm("Lead-Dossier einschalten?\n\nAb jetzt kommt zu jedem neuen Business-Lead eine Mail an Justin. Leads aus der Aus-Zeit kommen nicht einzeln hinterher.")) return;
     // E-476 Nachbesserung: Die KI prüft öffentliche Firmendaten über einen Dienstleister — erst mit dem Satz in der Datenschutzerklärung.
     if (schalter === "ki" && an && !window.confirm("KI-Hintergrund einschalten?\n\nDie Websuche prüft öffentliche Angaben zur Firma und zur geschäftlichen Rolle (Dienstleister: OpenAI). Vorher muss der Satz dazu in der Datenschutzerklärung stehen.\n\nEigener Tagesdeckel, höchstens ein Check gleichzeitig.")) return;
+    // E-602: Die Personen-Recherche prüft die Person als Unternehmer — erst mit dem ergänzten Satz in der Datenschutzerklärung.
+    if (schalter === "person" && an && !window.confirm("Personen-Recherche einschalten?\n\nDie Websuche prüft zusätzlich die anfragende Person NUR als Unternehmer: Ämter in Firmen, Bekanntmachungen, Werdegang, Auftritte, Zitate, Business-Profile und Warn-/Sanktionslisten — jede Aussage mit Quelle, Privates nie. Vorher muss der ergänzte Satz in der Datenschutzerklärung stehen.\n\nKostet etwa 0,60–1,10 $ je Lead (bisher etwa 0,16 $).")) return;
     setBusy(`schalter-${schalter}`);
     try { await senden("/chef/lead-motor/dossier/schalter", { schalter, an }); melden(an ? "Eingeschaltet." : "Ausgeschaltet."); d.neu(); }
     catch (err: any) { melden(err.message); } finally { setBusy(null); }
@@ -989,7 +994,7 @@ function DossierKarte({ melden, zeigen }: { melden: (t: string) => void; zeigen:
     try { const j = await senden("/chef/lead-motor/dossier/sammel", {}); melden(`Sammel-Mail mit ${j.anzahl} Leads gesendet.`); d.neu(); }
     catch (err: any) { melden(err.message); } finally { setBusy(null); }
   };
-  const schalter = (welcher: "an" | "ki" | "sammel", an: boolean, text: string) => (
+  const schalter = (welcher: "an" | "ki" | "sammel" | "person" | "karte", an: boolean, text: string) => (
     <div className="lm-reihe">
       <button className={`lm-schalter${an ? " an" : ""}`} onClick={() => schalten(welcher, !an)} disabled={!!busy} aria-pressed={an} aria-label={text}>
         <span className="lm-schalter-knopf" aria-hidden="true" />{an ? "An" : "Aus"}
@@ -1014,6 +1019,8 @@ function DossierKarte({ melden, zeigen }: { melden: (t: string) => void; zeigen:
           </div>
           {schalter("an", s.einstellungen.an, "Dossier-Mail an Justin")}
           {schalter("ki", s.einstellungen.kiAn, "KI-Hintergrund (Websuche mit Quellen) — erst mit dem Satz in der Datenschutzerklärung")}
+          {schalter("person", !!s.einstellungen.personAn, "Personen-Recherche (die Person als Unternehmer, jede Aussage mit Quelle) — erst mit dem ergänzten Satz in der Datenschutzerklärung")}
+          {schalter("karte", s.einstellungen.karteAn !== false, "Lead-Mails als Visitenkarte, eine Mail je Lead (ein Faden für Justin, Daniel und Florentine)")}
           {schalter("sammel", s.einstellungen.sammelAn, s.einstellungen.sammelAm
             ? `Sammel-Mail für den Altbestand (gesendet ${zeit(s.einstellungen.sammelAm)})`
             : s.einstellungen.sammel?.nichtsAm

@@ -182,6 +182,7 @@ const KI_STATUS_SATZ: Record<string, string> = {
   deckel: "heute nicht mehr — der Tagesdeckel für die Recherche ist erreicht",
   aus: "ausgeschaltet (Lead-Motor: KI-Hintergrund ist aus)",
   entfallen: "entfallen — die KI war 48 Stunden nicht verfügbar",
+  lead_deckel: "entfallen — der Kostendeckel je Lead ist erreicht",
   leer: "nichts Verlässliches gefunden",
   vorschau: "in dieser Vorschau ausgeschaltet — im Betrieb steht hier die Websuche mit Quellen (oder „folgt“)",
   laeuft: "läuft gerade",

@@ -60,7 +60,7 @@ import {
   antwortenSortieren, antwortZeile, domainPasstZurFirma, metaBlockAusText, paketwunschAus, leadTemperatur, privatOderBeschwerde,
   privatUrteil, leadAnzeigeName, fadenBetreff, fadenAntwortBetreff, namenForm, firmenKern, rechtsformIm, registerBudget,
   registerCreditsErlaubt, registerMonatSchluessel, einzelDossierFaellig, sammelKandidat, anrufFenster, vorDemFenster, berlinZeit,
-  naechsterVersuchMinuten, linksEntschaerfen, leadMerkmale, ANRUF_ERGEBNIS_TEXT, LEAD_DOSSIER_SCHLUESSEL as S, LEAD_DOSSIER_VORGABE as V,
+  naechsterVersuchMinuten, linksEntschaerfen, leadMerkmale, ANRUF_ERGEBNIS_TEXT, LEAD_DOSSIER_SCHLUESSEL as S, LEAD_DOSSIER_VORGABE as V, LEAD_KI_DECKEL_JE_LEAD_CENT,
   TEMPERATUR_WORT, type LeadAntwort, type LeadKanal, type LeadTemperatur, type MetaFrageDef, type TelefonLand,
 } from "@shared/fiaon-global-lead";
 import { produktkategorie } from "@shared/fiaon-produktkategorie";
@@ -175,6 +175,10 @@ export async function sperreFrei(schluessel: string, wer: string, lauf: Lauf = s
 export interface SammelStand { gesendetAm: string | null; fehlversuche: number; letzterVersuch: string | null; laeuftSeit: string | null; nichtsAm: string | null }
 export interface DossierEinstellungen {
   an: boolean; kiAn: boolean; sammelAn: boolean; ab: string | null; sammelAm: string | null; sammel: SammelStand;
+  /** E-602: „Die Person“ mitrecherchieren (Vorgabe aus — erst mit dem Datenschutz-Satz). */
+  personAn: boolean;
+  /** E-602: Visitenkarte und ein Faden je Lead und Empfänger (Vorgabe an). */
+  karteAn: boolean;
   kiDeckelUsd: number; kiFristS: number; kiStundeMax: number; registerMonat: number; registerReserve: number; anAdresse: string;
 }
 
@@ -196,7 +200,7 @@ export function sammelStandLesen(wert: string | null | undefined): SammelStand {
 }
 
 export async function dossierEinstellungen(lauf: Lauf = sqlPool): Promise<DossierEinstellungen> {
-  const schluessel = [S.an, S.kiAn, S.sammelAn, S.ab, S.sammelAm, S.kiDeckelUsd, S.kiFristS, S.kiStundeMax, S.registerMonat, S.registerReserve, S.an_adresse];
+  const schluessel = [S.an, S.kiAn, S.sammelAn, S.ab, S.sammelAm, S.kiDeckelUsd, S.kiFristS, S.kiStundeMax, S.registerMonat, S.registerReserve, S.an_adresse, S.personAn, "lead_mail_karte_an"];
   const zeilen = (await lauf`SELECT key, value FROM fiaon_settings WHERE key = ANY(${schluessel as unknown as string[]})`.catch(() => [])) as any[];
   const w = new Map<string, string>(zeilen.map((z) => [String(z.key), String(z.value ?? "")]));
   const zahl = (k: string, vorgabe: number, min: number, max: number) => {
@@ -208,6 +212,7 @@ export async function dossierEinstellungen(lauf: Lauf = sqlPool): Promise<Dossie
   return {
     // KI nur, wenn sie ausdrücklich eingeschaltet ist (Gutachten Sicherheit 05.11.2026: erst mit dem Datenschutz-Satz).
     an: !istAus(w.get(S.an)), kiAn: istAn(w.get(S.kiAn)), sammelAn: !istAus(w.get(S.sammelAn)),
+    personAn: istAn(w.get(S.personAn)), karteAn: !istAus(w.get("lead_mail_karte_an")),
     ab: w.get(S.ab) || null, sammelAm: sammel.gesendetAm, sammel,
     kiDeckelUsd: zahl(S.kiDeckelUsd, V.kiDeckelUsd, 0, 50),
     kiFristS: zahl(S.kiFristS, V.kiFristS, 60, 300),
@@ -1117,11 +1122,12 @@ const KI_STATUS_TEXT: Record<string, string> = {
   keine_firma: "keiner",
   gebremst: "keiner",
   entfallen: "entfallen — die KI war 48 Stunden nicht verfügbar",
+  lead_deckel: "entfallen — der Kostendeckel je Lead ist erreicht",
   leer: "nichts Verlässliches gefunden",
   vorschau: "in dieser Vorschau ausgeschaltet — im Betrieb steht hier die Websuche mit Quellen (oder „folgt“)",
 };
 /** Bei diesen Zuständen sagt der Text alles — der Grund kommt nicht noch einmal in Klammern dazu (Justin-Sicht). */
-const KI_OHNE_GRUND = new Set(["folgt", "pausiert", "frist", "unvollstaendig", "anbieter", "aus", "entfallen", "leer", "vorschau"]);
+const KI_OHNE_GRUND = new Set(["folgt", "pausiert", "frist", "unvollstaendig", "anbieter", "aus", "entfallen", "leer", "vorschau", "lead_deckel"]);
 
 /** Der Text eines Zustands ohne Ergebnis — ein Satz, der Grund nur, wo er etwas sagt. Rein. */
 export function kiStatusZeile(status: string | null | undefined, grund: string | null | undefined): string {
@@ -1345,7 +1351,7 @@ function zeileZuAnstoss(z: any): DossierAnstoss {
 }
 
 /** Was die KI bekommt (Gutachten Sicherheit 05.11.2026): ohne die Namen anderer Vertreter, ohne Website-Freitext. */
-export function kiEingabe(b: DossierBasis): HintergrundEingabe {
+export function kiEingabe(b: DossierBasis, mitPerson = false): HintergrundEingabe {
   const firma = b.firma.brauchbar ? b.firma.formular : b.register.name ?? b.impressum.firmaName ?? null;
   const domain = b.kontakt.firmenDomain ?? (b.register.website ? (() => { try { return new URL(/^https?:/.test(String(b.register.website)) ? String(b.register.website) : `https://${b.register.website}`).hostname.replace(/^www\./, ""); } catch { return null; } })() : null);
   const register = b.register.status === "eindeutig"
@@ -1361,6 +1367,8 @@ export function kiEingabe(b: DossierBasis): HintergrundEingabe {
     person: b.kontakt.name || null,
     // Nur zum Maskieren vor den Wänden — geht nicht an die KI.
     namen: [b.kontakt.name, ...(b.register.vertreter ?? []).map((v) => v.replace(/\s*\(.*\)\s*$/, ""))].filter(Boolean) as string[],
+    // E-602: „Die Person“ nur mit Schalter und nur, wenn die Firma belegt ist (kiErlaubt) — nie für eine Privatperson.
+    mitPerson: mitPerson && b.kiErlaubt.erlaubt,
   };
 }
 
@@ -1371,14 +1379,17 @@ export function kiEingabe(b: DossierBasis): HintergrundEingabe {
  */
 export async function kiVersuchen(b: DossierBasis, einst: DossierEinstellungen, lauf: Lauf = sqlPool, warten: { fristS?: number; seitenMs?: number } = {}): Promise<HintergrundAusgang> {
   const opt = { an: einst.kiAn, deckelUsd: einst.kiDeckelUsd, stundeMax: einst.kiStundeMax };
-  const lage = await kiLage(opt);
+  const lage = await kiLage(einst.personAn ? { ...opt, schaetzungUsd: 1.6 } : opt);
   if (!lage.frei) return { ok: false, status: lage.status, grund: lage.grund, gerufen: false };
-  // Die Sperre hält länger als die Frist: nach der KI liest der Check noch bis zu sechs Seiten nach.
-  const wer = await sperreNehmen("ki", einst.kiFristS + 120, lauf);
+  // E-602: Mit der Personen-Recherche (mehr Suchen) bekommt ein späterer Versuch mehr Zeit (bis 240 s, höchstens 300);
+  // die erste Mail wartet trotzdem nie länger als ERSTE_MAIL_KI_S.
+  const basisS = einst.personAn ? Math.min(300, Math.max(einst.kiFristS, 240)) : einst.kiFristS;
+  const fristS = Math.min(basisS, warten.fristS ?? basisS);
+  // Die Sperre hält länger als die Frist: nach der KI liest der Check noch Seiten nach (mit Person bis zu zehn).
+  const wer = await sperreNehmen("ki", fristS + (einst.personAn ? 180 : 120), lauf);
   if (!wer) return { ok: false, status: "folgt", grund: "ein anderer Hintergrund-Check läuft gerade", gerufen: false };
   try {
-    const fristS = Math.min(einst.kiFristS, warten.fristS ?? einst.kiFristS);
-    return await hintergrundPruefen(kiEingabe(b), { ...opt, fristMs: fristS * 1000, ...(warten.seitenMs ? { seitenBudgetMs: warten.seitenMs } : {}) });
+    return await hintergrundPruefen(kiEingabe(b, einst.personAn), { ...opt, fristMs: fristS * 1000, ...(warten.seitenMs ? { seitenBudgetMs: warten.seitenMs } : {}) });
   } finally {
     await sperreFrei("ki", wer, lauf);
   }
@@ -1397,6 +1408,8 @@ async function kiDerFirma(firmaId: number, ohneId: number, person: string, lauf:
   const ki = o as HintergrundErgebnis;
   // Fragt eine zweite Person derselben Firma an, erbt sie nicht die Rolle des ersten Anfragenden (Gutachten Technik).
   if (ki.personRolle && (ki.fuerPerson ?? "") !== namenForm(person)) ki.personRolle = null;
+  // E-602: „Die Person“ ebenso — eine zweite Person derselben Firma bekommt nie die Recherche zur ersten.
+  if (ki.person && (ki.fuerPerson ?? "") !== namenForm(person)) ki.person = null;
   return { ki, status: r.ki_status === "fertig" ? "fertig" : "leer" };
 }
 
@@ -1625,7 +1638,14 @@ async function kiNachholen(z: any, lauf: Lauf): Promise<boolean> {
     await lauf`UPDATE fiaon_lead_dossier SET ki = ${lauf.json(firmaKi.ki as any)}, ki_status = ${firmaKi.status}, ki_grund = 'aus einem früheren Dossier dieser Firma', ki_am = NOW(), updated_at = NOW() WHERE id = ${z.id}`.catch(() => {});
     return true;
   }
-  const lage = await kiLage({ an: einst.kiAn, deckelUsd: einst.kiDeckelUsd, stundeMax: einst.kiStundeMax });
+  // E-602: Kostendeckel je Lead — haben die Versuche zu diesem Lead schon LEAD_KI_DECKEL_JE_LEAD_CENT gekostet, entfällt die
+  // Recherche (eine Zeile im Cockpit), statt weiter Geld zu verbrennen.
+  if (Number(z.ki_kosten_cents) >= LEAD_KI_DECKEL_JE_LEAD_CENT) {
+    await lauf`UPDATE fiaon_lead_dossier SET ki_status = 'lead_deckel', ki_grund = ${`Kostendeckel je Lead erreicht (${(Number(z.ki_kosten_cents) / 100).toFixed(2)} $)`}, ki_naechster_am = NULL, updated_at = NOW() WHERE id = ${z.id}`.catch(() => {});
+    if (b.firmaId) await lauf`INSERT INTO fiaon_firmen_log (firma_id, agent_id, agent_name, art, ergebnis, notiz) VALUES (${b.firmaId}, NULL, 'System', 'global', 'dossier', 'Recherche entfallen: Kostendeckel je Lead erreicht')`.catch(() => {});
+    return true;
+  }
+  const lage = await kiLage({ an: einst.kiAn, deckelUsd: einst.kiDeckelUsd, stundeMax: einst.kiStundeMax, ...(einst.personAn ? { schaetzungUsd: 1.6 } : {}) });
   if (!lage.frei) {
     // Nichts zählt, keine Historienzeile — nur der nächste Blick. Bei Not-Aus bleibt der alte Zustand stehen.
     await lauf`

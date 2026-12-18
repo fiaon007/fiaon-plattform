@@ -777,7 +777,15 @@ export const LEAD_DOSSIER_SCHLUESSEL = {
   an_adresse: "lead_dossier_an_adresse",
   /** Nachbesserung (Gutachten Sicherheit): höchstens so viele KI-Checks je Stunde (Vorgabe 6). */
   kiStundeMax: "lead_dossier_ki_stunde_max",
+  /**
+   * E-602 (18.12.2026): „Die Person“ mitrecherchieren (Mandate, Bekanntmachungen, Werdegang, Auftritte, Zitate,
+   * Business-Profile, Listen laut Websuche). Vorgabe AUS — erst mit dem ergänzten Satz in der Datenschutzerklärung.
+   */
+  personAn: "lead_dossier_person_an",
 } as const;
+
+/** E-602: so viel darf die Recherche zu EINEM Lead höchstens kosten (alle Versuche zusammen, Cent) — dann „entfällt“ sie. */
+export const LEAD_KI_DECKEL_JE_LEAD_CENT = 300;
 
 /**
  * Vorgaben: Tagesdeckel 8 $ (Plan, Entscheidung 4), Frist 150 s, Register frei 500 Credits/Monat, Reserve 300 für den

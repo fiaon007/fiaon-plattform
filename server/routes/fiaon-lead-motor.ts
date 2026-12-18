@@ -557,7 +557,9 @@ router.post("/chef/lead-motor/dossier/schalter", wache, async (req: ChefRequest,
     const { LEAD_DOSSIER_SCHLUESSEL: K } = await import("../../shared/fiaon-global-lead");
     const welcher = String(req.body?.schalter ?? "");
     const an = req.body?.an === true;
-    const key = welcher === "an" ? K.an : welcher === "ki" ? K.kiAn : welcher === "sammel" ? K.sammelAn : null;
+    // E-602: „person“ = Personen-Recherche (Vorgabe aus), „karte“ = Visitenkarte + ein Faden je Lead (Vorgabe an).
+    const key = welcher === "an" ? K.an : welcher === "ki" ? K.kiAn : welcher === "sammel" ? K.sammelAn
+      : welcher === "person" ? K.personAn : welcher === "karte" ? "lead_mail_karte_an" : null;
     if (!key) return res.status(400).json({ ok: false, error: "Unbekannter Schalter." });
     await dossierEinstellungSetzen(key, an ? "1" : "0");
     // Einschalten = neuer Zählbeginn: Leads aus der Aus-Zeit kommen nicht einzeln hinterher.

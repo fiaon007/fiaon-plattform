@@ -227,7 +227,7 @@ async function melden(opts: {
   });
 
   // E-602 (18.12.2026): Gehört der Termin zu einem Business-Lead (/justin-Lead, Absage im Lead-Faden, jedes Global-Gespräch
-  // — auch bei Florentine), geht die Meldung als Visitenkarte in den Faden dieses Leads beim Empfänger. Alles darin wirft
+  // — auch an die Gesprächsperson), geht die Meldung als Visitenkarte in den Faden dieses Leads beim Empfänger. Alles darin wirft
   // nie: scheitert etwas, geht die Meldung wie bisher (unten). Im Buchungsweg ohne Tabellen-Anweisung (ohneSchema).
   const leadGespraech = await import("@shared/fiaon-lead-weg").then((m) => m.istLeadGespraech({ quelle: opts.quelle, herkunft: b.herkunft })).catch(() => false);
   if (lead || leadAbsage || leadGespraech) {

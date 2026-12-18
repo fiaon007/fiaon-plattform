@@ -1020,7 +1020,7 @@ function DossierKarte({ melden, zeigen }: { melden: (t: string) => void; zeigen:
           {schalter("an", s.einstellungen.an, "Dossier-Mail an Justin")}
           {schalter("ki", s.einstellungen.kiAn, "KI-Hintergrund (Websuche mit Quellen) — erst mit dem Satz in der Datenschutzerklärung")}
           {schalter("person", !!s.einstellungen.personAn, "Personen-Recherche (die Person als Unternehmer, jede Aussage mit Quelle) — erst mit dem ergänzten Satz in der Datenschutzerklärung")}
-          {schalter("karte", s.einstellungen.karteAn !== false, "Lead-Mails als Visitenkarte, eine Mail je Lead (ein Faden für Justin, Daniel und Florentine)")}
+          {schalter("karte", s.einstellungen.karteAn !== false, "Lead-Mails als Visitenkarte, eine Mail je Lead (ein Faden je Empfänger: Justin, das Team, wer das Gespräch führt)")}
           {schalter("sammel", s.einstellungen.sammelAn, s.einstellungen.sammelAm
             ? `Sammel-Mail für den Altbestand (gesendet ${zeit(s.einstellungen.sammelAm)})`
             : s.einstellungen.sammel?.nichtsAm

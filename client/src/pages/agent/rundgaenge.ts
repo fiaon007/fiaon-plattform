@@ -3386,8 +3386,8 @@ export const RUNDGANG_LEAD_MOTOR: RundgangSchritt[] = [
       + "passt die Mail zur Firma?), was wir schon über den Kontakt wissen und wer wann anruft — mit dem Knopf „Ich rufe selbst an“, der "
       + "den Auftrag ans Team schließt. Dazu ein KI-Hintergrund mit Websuche — jede Aussage mit Quelle, sonst „unbekannt“; Privates wird "
       + "nie recherchiert. Seit E-602 kommt jede Lead-Mail als Visitenkarte (oben Name, Firma, Anrufen, WhatsApp, Mail; darunter "
-      + "Urteil, „Für dich“, eine Ampel mit acht Prüfpunkten) — und je Lead und Empfänger in EINEM Mail-Faden: Justin, Daniel und "
-      + "Florentine haben je einen, jede neue Meldung steht oben mit „NEU · Uhrzeit“.",
+      + "Urteil, „Für dich“, eine Ampel mit acht Prüfpunkten) — und je Lead und Empfänger in EINEM Mail-Faden: Justin, das Team und "
+      + "wer das Gespräch führt, haben je einen, jede neue Meldung steht oben mit „NEU · Uhrzeit“.",
     tipp: "Fünf Schalter: Dossier, KI (erst einschalten, wenn der Satz in der Datenschutzerklärung steht; eigener Tagesdeckel, höchstens "
       + "ein Check gleichzeitig), Personen-Recherche (die Person als Unternehmer — ebenfalls erst mit dem ergänzten Satz), Visitenkarte "
       + "(aus = die Mails wie vor E-602) und die einmalige Sammel-Mail für die Leads vor dem Start. „Vorschau“ zeigt die Mail zu einer "

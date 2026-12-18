@@ -14,7 +14,7 @@
 //   Meldung käme dann „von Justin an Justin“.
 //
 // ── DIE REGELN ─────────────────────────────────────────────────────────────
-//   · Ein Faden je Lead UND Empfänger (fiaon_lead_mailfaden): Justin, Daniel und Florentine haben je ihren eigenen —
+//   · Ein Faden je Lead UND Empfänger (fiaon_lead_mailfaden): Justin, das Team und wer das Gespräch führt, haben je ihren eigenen —
 //     eine Message-ID aus Justins Postfach hilft in Daniels Postfach nicht.
 //   · Der Lead: die Firma (Cockpit-Karte), sonst die Anfrage, sonst der Termin. Gesucht wird unter ALLEN bekannten
 //     Schlüsseln (eine erste Mail ohne Firma und eine spätere mit Firma bleiben im selben Faden).

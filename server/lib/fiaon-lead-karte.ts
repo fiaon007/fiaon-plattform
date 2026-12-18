@@ -18,7 +18,7 @@
 //     aus Adressen, die wir selbst bauen (tel:, wa.me aus der geprüften Nummer, mailto: nur bei gültiger Adresse, Cockpit,
 //     „Ich rufe selbst an“) oder die die Websuche geliefert und die Prüfung behalten hat (Quellen). Die Website des Leads
 //     steht als Text da, nie als Link.
-//   · Intern: Justin, Daniel und Florentine werden geduzt. Kein Bank-Satz, keine Zinszahl, keine Zusage (E-468).
+//   · Intern: Justin und das Team werden geduzt. Kein Bank-Satz, keine Zinszahl, keine Zusage (E-468).
 // Repo öffentlich: keine Kundendaten im Code — Beispiele nur im Prüfstand mit erfundenen Menschen (*.invalid).
 // ═══════════════════════════════════════════════════════════════════════════
 import {
@@ -32,7 +32,7 @@ import type { HintergrundErgebnis, KiAussage, PersonErgebnis, PersonVermutung } 
 // ═══════════════════════════════════════════════════════════════════════════
 // DIE TYPEN
 // ═══════════════════════════════════════════════════════════════════════════
-/** Wer die Mail bekommt: Justin, das Team (Daniel ruft an) oder wer das Gespräch führt (z. B. Florentine). */
+/** Wer die Mail bekommt: Justin, das Team (Daniel ruft an) oder wer das Gespräch führt (Gesprächsperson). */
 export type KartenRolle = "justin" | "team" | "gespraech";
 export type KartenArt =
   | "neu" | "weitere" | "buchung" | "recherche" | "termin_steht" | "anruf_karte" | "lead_schreibt" | "wartet"
@@ -45,7 +45,7 @@ export interface KartenAbschnitt { titel: string | null; zeilen: string[] }
 export interface KartenEreignis {
   art: KartenArt;
   am: Date;
-  /** Ein Satz: „hat selbst gebucht: heute 14:30 bei Florentine“. Schon entschärft. */
+  /** Ein Satz: „hat selbst gebucht: heute 14:30“. Schon entschärft. */
   titel: string;
   /** Der Inhalt, den nur dieser Anlass hat (Gesprächshilfe, „So geht's“, Auszug der Antwort …). Schon entschärft. */
   abschnitte?: KartenAbschnitt[];

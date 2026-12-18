@@ -115,7 +115,7 @@ function kiMax(mitPerson: boolean): HintergrundErgebnis {
 
 const FUER_J = { rolle: "justin" as const, vorname: "Justin", satz: "Nichts zu tun — Daniel ruft an." };
 const FUER_D = { rolle: "team" as const, vorname: "Daniel", satz: "Bitte jetzt anrufen: +49 151 00000123." };
-const FUER_F = { rolle: "gespraech" as const, vorname: "Florentine", satz: "Dein Gespräch heute 14:30. Danach das Ergebnis eintragen." };
+const FUER_F = { rolle: "gespraech" as const, vorname: "Gesa", satz: "Dein Gespräch heute 14:30. Danach das Ergebnis eintragen." };
 
 // ═══════════════════════════════════════════════════════════════════════════
 // A — REIN
@@ -162,8 +162,8 @@ const stamm = K.karteBetreff(kMax);
 const d2 = K.textZuAnlass("TERMIN STEHT: Freitag, 18.12. um 14:30 Uhr — hat selbst gebucht\n\nHallo Justin,\n\nMax Prüfmann spricht mit dir.\n\nWAS ER SELBST ERZÄHLT HAT\n– „will in die USA“ (Daniel, 18.12. 10:01)\n\nKURZ\nTelefon: +49 151 00000123\n\n60 Minuten vorher bekommst du die Anruf-Karte mit allem fürs Gespräch.", ["KURZ"]);
 ok(d2.titel === "TERMIN STEHT: Freitag, 18.12. um 14:30 Uhr — hat selbst gebucht" && d2.abschnitte.some((a) => a.titel === "WAS ER SELBST ERZÄHLT HAT") && !d2.abschnitte.some((a) => a.titel === "KURZ"), "textZuAnlass: Titel, Abschnitte, „Hallo …“ und doppelte Abschnitte fallen weg");
 ok(!d2.abschnitte.some((a) => a.zeilen.some((z) => /^Hallo /.test(z))), "kein „Hallo …“ im Anlass");
-const terminE = { art: "termin_steht" as const, am: new Date(JETZT.getTime() + 29 * 60_000), titel: "hat selbst gebucht: heute 14:30 bei Florentine", abschnitte: d2.abschnitte };
-const kTermin = K.karteBauen({ basis: bMax, ki: kiMax(true), kiAm: JETZT.toISOString(), termin: { beginn: "2026-12-18T13:30:00.000Z", bei: "Florentine Prüf", art: "Erstgespräch", status: "gebucht" } });
+const terminE = { art: "termin_steht" as const, am: new Date(JETZT.getTime() + 29 * 60_000), titel: "hat selbst gebucht: heute 14:30 bei Gesa", abschnitte: d2.abschnitte };
+const kTermin = K.karteBauen({ basis: bMax, ki: kiMax(true), kiAm: JETZT.toISOString(), termin: { beginn: "2026-12-18T13:30:00.000Z", bei: "Gesa Prüf", art: "Erstgespräch", status: "gebucht" } });
 const m2 = K.karteMail(kTermin, { ereignis: terminE, fuer: FUER_J, erste: false, betreff: stamm, jetzt: terminE.am });
 ablegen("2-termin-steht-justin", m2.html);
 gleich(m2.betreff, stamm, "Folgemail: genau derselbe Betreff (kein „Re:“)");
@@ -171,18 +171,27 @@ const iNeu = m2.html.indexOf(">NEU · 09:41<");
 ok(iNeu > 0 && iNeu < m2.html.indexOf(">Max Prüfmann<"), "NEU · 09:41 steht über der Karte");
 ok(m2.vorschau.startsWith("Max Prüfmann · Prüfwolke Cloud GmbH · NEU 09:41: hat selbst gebucht"), `Vorschau: Name, Firma, dann was neu ist (${m2.vorschau})`);
 ok(m2.html.includes("WAS ER SELBST ERZÄHLT HAT") && m2.html.includes("ZUM ANLASS"), "Anlass-Abschnitte stehen in der Mail");
-ok(m2.html.includes(">heute 14:30<") && m2.html.includes("bei Florentine Prüf"), "Termin in der Urteilszeile");
-const fF = K.fuerDichSatz(kTermin, "gespraech", "Florentine", terminE.am);
-ok(fF.startsWith("Dein Gespräch heute 14:30"), `Für dich, Florentine: ${fF}`);
+ok(m2.html.includes(">heute 14:30<") && m2.html.includes("bei Gesa Prüf"), "Termin in der Urteilszeile");
+const fF = K.fuerDichSatz(kTermin, "gespraech", "Gesa", terminE.am);
+ok(fF.startsWith("Dein Gespräch heute 14:30"), `Für dich, Gesa: ${fF}`);
 const fJ = K.fuerDichSatz(kTermin, "justin", "Justin", terminE.am);
-ok(fJ.startsWith("Nichts zu tun — nur zur Info. Florentine Prüf führt das Gespräch heute 14:30"), `Für dich, Justin: ${fJ}`);
+ok(fJ.startsWith("Nichts zu tun — nur zur Info. Gesa Prüf führt das Gespräch heute 14:30"), `Für dich, Justin: ${fJ}`);
 const fD = K.fuerDichSatz(kTermin, "team", "Daniel", terminE.am);
 ok(fD.startsWith("Erledigt — er hat einen Termin"), `Für dich, Daniel: ${fD}`);
-const m2f = K.karteMail(kTermin, { ereignis: terminE, fuer: { rolle: "gespraech", vorname: "Florentine", satz: fF }, erste: true, jetzt: terminE.am });
-ablegen("3-termin-steht-florentine", m2f.html);
-ok(m2f.html.includes(">NEU · 09:41<"), "auch die erste Mail an Florentine (ein Termin, kein Eingang) zeigt, was neu ist");
+const m2f = K.karteMail(kTermin, { ereignis: terminE, fuer: { rolle: "gespraech", vorname: "Gesa", satz: fF }, erste: true, jetzt: terminE.am });
+ablegen("3-termin-steht-gespraechsperson", m2f.html);
+ok(m2f.html.includes(">NEU · 09:41<"), "auch die erste Mail an Gesa (ein Termin, kein Eingang) zeigt, was neu ist");
 
-abschnitt("A4 Jede Mail-Art rendert (Justin, Daniel, Florentine)");
+// Beispiel für Daniel: die Erinnerung als Folgemail in seinem Faden (für die Fotos).
+const mD = K.karteMail(K.karteBauen({ basis: bMax, ki: kiMax(false), kiAm: JETZT.toISOString() }), {
+  ereignis: { art: "erinnerung", am: new Date(JETZT.getTime() + 15 * 60_000), titel: "wartet seit 15 Minuten (Dienstzeit) auf deinen Anruf",
+    abschnitte: [{ titel: null, zeilen: ["Max Prüfmann wartet seit 15 Minuten (Dienstzeit) auf deinen Anruf — der Auftrag ist noch nicht geöffnet.", "Nach dem Anruf das Ergebnis im Cockpit eintragen — auch „nicht erreicht“."] }] },
+  fuer: FUER_D, erste: false, betreff: stamm, jetzt: new Date(JETZT.getTime() + 15 * 60_000),
+});
+ablegen("5-erinnerung-daniel", mD.html);
+ok(mD.html.includes(">NEU · 09:27<") && mD.html.includes("Für dich, Daniel:") && !mD.html.includes(">Ich rufe selbst an<"), "Daniel: Erinnerung mit NEU-Zeile, ohne Justins Knopf");
+
+abschnitt("A4 Jede Mail-Art rendert (Justin, Daniel, Gesa)");
 const arten: Array<[import("../server/lib/fiaon-lead-karte").KartenArt, string]> = [
   ["neu", "neuer Lead"], ["weitere", "weitere Anfrage"], ["buchung", "Buchung im Global-Kalender"], ["recherche", "die Recherche ist da"],
   ["termin_steht", "Termin steht"], ["anruf_karte", "in 60 Minuten rufst du an"], ["lead_schreibt", "er hat an welcome@ geschrieben"],

@@ -865,7 +865,7 @@ export const SEO_FRAGEN: Record<string, SeoFrage[]> = {
   "/kontakt": [
     {
       "f": "Wann erreiche ich FIAON telefonisch?",
-      "a": "Werktags unter +49 89 41434379 (Deutschland), +1 786 422 5549 (USA · Miami) oder +1 951 618 2692 (USA · Kalifornien). Außerhalb der Zeiten nutzen Sie „Dringend melden“ – die Meldung liegt am nächsten Werktag als Erstes oben."
+      "a": "Werktags unter +49 89 41434379 (Deutschland), +44 20 4538 2727 (UK · London), +1 786 422 5549 (USA · Miami) oder +1 951 618 2692 (USA · Kalifornien). Außerhalb der Zeiten nutzen Sie „Dringend melden“ – die Meldung liegt am nächsten Werktag als Erstes oben."
     },
     {
       "f": "Ich bin Kunde – wo stelle ich Fragen zu meiner Akte?",
@@ -887,7 +887,7 @@ export const SEO_FRAGEN: Record<string, SeoFrage[]> = {
   "/en/contact": [
     {
       "f": "When can I reach FIAON by phone?",
-      "a": "On weekdays on +49 89 41434379 (Germany), +1 786 422 5549 (USA · Miami) or +1 951 618 2692 (USA · California). Outside those hours use “Report urgently” — the report is at the top of the list first thing on the next working day."
+      "a": "On weekdays on +49 89 41434379 (Germany), +44 20 4538 2727 (UK · London), +1 786 422 5549 (USA · Miami) or +1 951 618 2692 (USA · California). Outside those hours use “Report urgently” — the report is at the top of the list first thing on the next working day."
     },
     {
       "f": "I am a customer — where do I ask questions about my file?",
@@ -2665,7 +2665,7 @@ export const SEO_FRAGEN: Record<string, SeoFrage[]> = {
     },
     {
       "f": "Wen erreiche ich bei einer Störung?",
-      "a": "Telefonisch unter +49 89 41434379 (Deutschland), +1 786 422 5549 (USA · Miami) oder +1 951 618 2692 (USA · Kalifornien), per E-Mail an support@fiaon.com. Kunden nutzen zusätzlich „Dringend melden“ auf der Kontaktseite – die Meldung landet direkt bei der Geschäftsführung."
+      "a": "Telefonisch unter +49 89 41434379 (Deutschland), +44 20 4538 2727 (UK · London), +1 786 422 5549 (USA · Miami) oder +1 951 618 2692 (USA · Kalifornien), per E-Mail an support@fiaon.com. Kunden nutzen zusätzlich „Dringend melden“ auf der Kontaktseite – die Meldung landet direkt bei der Geschäftsführung."
     }
   ],
   "/en/status": [
@@ -2687,7 +2687,7 @@ export const SEO_FRAGEN: Record<string, SeoFrage[]> = {
     },
     {
       "f": "Who do I reach in an incident?",
-      "a": "By phone on +49 89 41434379 (Germany), +1 786 422 5549 (USA · Miami) or +1 951 618 2692 (USA · California), by e-mail at support@fiaon.com. Customers can also use “Report urgently” on the contact page – the report goes straight to the management."
+      "a": "By phone on +49 89 41434379 (Germany), +44 20 4538 2727 (UK · London), +1 786 422 5549 (USA · Miami) or +1 951 618 2692 (USA · California), by e-mail at support@fiaon.com. Customers can also use “Report urgently” on the contact page – the report goes straight to the management."
     }
   ],
   "/karriere": [

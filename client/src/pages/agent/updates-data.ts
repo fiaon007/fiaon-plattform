@@ -84,6 +84,24 @@ export interface AgentUpdate {
 // Neueste zuerst.
 export const AGENT_UPDATES: AgentUpdate[] = [
   {
+    // E-585 Nachtrag 8 (18.12.2026): Twilio hat den Firmennachweis der FIAON LTD freigegeben — London ist da.
+    id: "2026-12-18-e585-london-hotline",
+    date: "2026-12-18",
+    category: "Neu",
+    title: "Neue Hotline in London: +44 20 4538 2727",
+    summary:
+      "FIAON hat jetzt eine Nummer am Sitz der Gesellschaft in London. Sie klingelt wie die anderen Hotlines bei euch im Office und auf dem Handy "
+      + "(englische Ansage, Sprachwahl 1 Deutsch / 2 English, Warteschleife).",
+    changes: [
+      "Vier Hotlines: Deutschland +49 89 41434379, London +44 20 4538 2727, Miami +1 786 422 5549, Kalifornien +1 951 618 2692.",
+      "Die Nummer steht ab jetzt auf der Website, im Kundenportal, im Impressum, in den Mails und in neuen Kapital-Verträgen.",
+      "Rufst du eine britische Nummer (+44) an, sieht dein Gegenüber die London-Nummer.",
+    ],
+    howto: [
+      "Nichts zu tun – Anrufe auf London kommen genauso bei dir an wie die auf die 089.",
+    ],
+  },
+  {
     // E-595 (18.12.2026): Justin „nach dem Call soll das gesamte Gespräch in die Akte — KI soll es aufarbeiten, daraus Aufgaben“.
     id: "2026-12-18-e595-gespraech-in-die-akte",
     date: "2026-12-18",

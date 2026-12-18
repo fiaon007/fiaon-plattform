@@ -68,7 +68,11 @@ const sha = (x: unknown): string => createHash("sha256").update(typeof x === "st
 // „Ihr Vertragspartner“, KAPITAL_C_TEMPO_FASSUNG). Mit --gegen main 1fc0883a (Grundlinie 8a43d436…) weichen genau 2304 von 3744
 // Varianten ab, und zwar NUR nie unterschriebene Zeilen: offen 1152, abgelaufen 576, zurückgezogen 576. Alle angenommenen Zeilen
 // („angenommen-e512“ 720, „angenommen-alt“ 720) sind byte-gleich.
-const A2_GRUNDLINIE = "de01942b5a3586dbba829f281fcef956b19620f28dcfd548cc73d9ef24934cb5";
+// E-585 Nachtrag 8 (18.12.2026): neue Grundlinie — Ursache: London-Hotline (+44 20 4538 2727) in „Ihr Vertragspartner“ der Fassung
+// E-594, jetzt aus dem festgeschriebenen Stand VERTRAG_HOTLINES["2026-12-18"] statt der Live-Liste. Mit --gegen main 7278ff29
+// (Grundlinie de01942b…) weichen genau 2304 von 3744 Varianten ab, und zwar NUR nie unterschriebene Zeilen: offen 1152, abgelaufen
+// 576, zurückgezogen 576. Alle angenommenen Zeilen sind byte-gleich. In Produktion hatte bis dahin niemand E-594 angenommen.
+const A2_GRUNDLINIE = "a6693ab3abf75406e8cfb25452ea611c395b2761d683f0fb4c6929c6fd7fcc6c";
 const A2_ANZAHL = 3744;
 const A2_MARKE = "E540-A2:";
 /** Dieselbe Umgebung wie pruef-mit-sperre.sh — Token und Fingerabdrücke hängen am SESSION_SECRET, also immer genau diese. */
@@ -349,6 +353,10 @@ abschnitt("A", "A Rückwärts — ohne Schalter byte-gleich zum Ausgangsstand (m
           if (!n) { abw.push(`${a.key}: fehlt`); continue; }
           if (n.sha !== a.sha) abw.push(`${a.key}: ${Object.keys(a.teile ?? {}).filter((k) => a.teile?.[k] !== n.teile?.[k]).join(", ")}`);
         }
+        // E-585 Nachtrag 8: je Zustand zählen — so sieht man auf einen Blick, ob ein angenommener Vertrag dabei ist.
+        const jeZustand: Record<string, number> = {};
+        for (const z of abw) { const k = z.split("|")[0]; jeZustand[k] = (jeZustand[k] ?? 0) + 1; }
+        if (abw.length) console.log(`  A2 --gegen abweichend je Zustand: ${JSON.stringify(jeZustand)}`);
         ok(abw.length === 0 && alt.anzahl === neu.anzahl, `A2 --gegen: jede Variante und jeder Teil gleich wie im Ausgangsstand (${abw.length} abweichend)`, abw.slice(0, 8));
         ok(alt.gesamt === A2_GRUNDLINIE, "A2 --gegen: der Ausgangsstand ergibt die eingetragene Grundlinie", alt.gesamt);
       }

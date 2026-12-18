@@ -5,6 +5,16 @@ Jede Änderung am System bekommt hier einen Eintrag im selben Commit:
 
 ---
 
+## 18.12.2026 — E-585 Nachtrag 8: London-Hotline +44 20 4538 2727 — überall
+
+- **Warum:** Twilio hat den Firmennachweis der FIAON LTD freigegeben (20:51). Justin: „Bitte fertig machen und die UK-Nummer dann auf die Website, Signatur und überall hin.“
+- **Was jetzt gilt:** +44 20 4538 2727 gekauft (Justins Ja, 1,15 $/Monat), zeigt wie alle Hotlines auf `/telefon/eingehend` (Notfall-Weg, Status), englische Ansage + Sprachwahl — echter Prüfanruf 18.12. abgehört. `FIAON_HOTLINES` hat jetzt vier Nummern (DE, London, Miami, Kalifornien) → Website, Kontakt, Impressum, Portal, SEO-FAQ, Schema, llms.txt, Support-Wissen, Radar-Signatur. Anrufe an +44 zeigen die London-Nummer (ENV `TWILIO_CALLER_ID_UK`).
+- **Verträge:** Kapital C (Fassung E-594) liest die Nummern jetzt aus dem festgeschriebenen Stand `VERTRAG_HOTLINES["2026-12-18"]` (mit London), nie mehr live — so ändert eine spätere Nummer keinen angenommenen Vertrag. In Produktion hatte noch niemand E-594 angenommen; Prüfstand: nur offene/abgelaufene/zurückgezogene Varianten weichen ab, alle angenommenen byte-gleich. Privat-Vertrag speichert den Text bei der Unterschrift (Prüfsumme) — dort gilt die aktuelle Liste.
+- **Prüfstand repariert:** In `pruef-hotline-nummern.ts` Block (d) waren Bedingung und Name vertauscht — der Block war immer grün. Jetzt echt.
+- **Wo:** `shared/fiaon-firma.ts`, `shared/fiaon-global-angebot-kapital-c.ts`, `server/lib/fiaon-softphone.ts`, `shared/fiaon-seo-fragen.ts` (erzeugt), Prüfstände `pruef-hotline-nummern.ts` (30), `pruef-teamkalender-e516.ts` (D8/D9), `pruef-kapital-pruefvorbehalt.ts` (neue Grundlinie, Zählung je Zustand).
+
+---
+
 ## 18.12.2026 — E-595: Jedes Gespräch in die Akte — KI-Protokoll, Aufgaben, Global-Klienten erkennen, Zuordnen
 
 - **Warum:** Justin nach einem Telefonat mit einem Global-Klienten: Das Telefon sagte „gehört zu keinem Kunden“, das Gespräch hing an keiner Akte. „Nach dem Call soll das gesamte Gespräch in die Akte (KI soll es aufarbeiten) … daraus könnten sich Aufgaben ergeben.“ Befund: Die Nummer stand nirgends; `personZurNummer` kannte keine Global-Quellen; die Zusammenfassung ging nur in `fiaon_contact_log` und nur mit `ref`.

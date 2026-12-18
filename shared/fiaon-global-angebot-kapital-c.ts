@@ -88,7 +88,7 @@
 // DATENSCHUTZ: Das Repo ist öffentlich (E-242) — hier stehen KEINE Kundendaten. Alles Persönliche kommt aus der privaten
 // Angebotsdatei in die Datenbank (fiaon_global_angebote.kunde / .parameter) und nur über den persönlichen Link auf die Seite.
 // ═══════════════════════════════════════════════════════════════════════════
-import { FIAON_FIRMA, hotlinesText } from "./fiaon-firma";
+import { FIAON_FIRMA, hotlinesTextStand } from "./fiaon-firma";
 import { GLOBAL_KAPITAL_FREI, globalAgentVertrag } from "./fiaon-global";
 // E-465 (29.10.2026): Staaten-Wahl mit ehrlichen Zeiten — nur für Angebote mit staatenFassung (Bestand unverändert).
 import { angebotStaatFehler, angebotStaatTexte, staatName, staatInfo, neuesAngebotParameter } from "./fiaon-global-bundesstaaten";
@@ -1757,7 +1757,7 @@ export function kapitalCSeite(d: KapitalCDaten, token?: string): KapitalCSeite {
       titel: "Informationen vor Vertragsschluss",
       sub: "Alles Wesentliche auf einen Blick (Art. 246a EGBGB).",
       zeilen: [
-        { titel: "Ihr Vertragspartner", text: `${FIAON_FIRMA.name}, ${FIAON_FIRMA.strasse}, ${kapitalCOrtZeileNb()}, ${FIAON_FIRMA.land} · ${FIAON_FIRMA.register}, Nr. ${FIAON_FIRMA.companyNo} · vertreten durch ${FIAON_FIRMA.director}, Director · Telefon ${kapitalCHotline(par) ? hotlinesText("de", ", ") : FIAON_FIRMA.telefon} · ${FIAON_FIRMA.email}` },
+        { titel: "Ihr Vertragspartner", text: `${FIAON_FIRMA.name}, ${FIAON_FIRMA.strasse}, ${kapitalCOrtZeileNb()}, ${FIAON_FIRMA.land} · ${FIAON_FIRMA.register}, Nr. ${FIAON_FIRMA.companyNo} · vertreten durch ${FIAON_FIRMA.director}, Director · Telefon ${kapitalCHotline(par) ? hotlinesTextStand("2026-12-18", "de", ", ") : FIAON_FIRMA.telefon} · ${FIAON_FIRMA.email}` },
         BT ? BT.infoLeistung : { titel: "Die Leistung", text: `Gründung Ihrer US-Gesellschaft (LLC) in ${par.bundesstaat} mit Adresse, Telefonnummer, Assistenz${IE ? " und EIN" : ", EIN und — nach dem ITIN-Check — ITIN"}, im ersten Jahr mit der ersten Jahresmeldung beim Bundesstaat; Vorbereitung von privatem Konto, privaten Karten, Geschäftskonto und Firmenkarte; Begleitung bis zur Finanzierung über ${betrag} durch eine US-Bank mit der Bürgschaft unserer US-Partnergesellschaft (Ziffer 2 bis 5). Über die Finanzierung entscheidet die Bank.` },
         BT ? BT.infoPreise : FT ? { titel: "Die Preise", text: `Mit Ihrem Auftrag fällig ${heuteOhne} (Gründung, Konto und Karten); mit Fast-Track zusätzlich ${eurF}, zusammen ${heuteMit}; mit der Eintragung Ihrer Gesellschaft ${kapitalCEur(par.erfolgCents)} Erfolgshonorar einschließlich Bürgschaft; im ersten Jahr insgesamt ${jahrOhne} ohne oder ${jahrMit} mit Fast-Track; ab dem zweiten Jahr ${kapitalCEur(par.jahresCents)} je Jahr. Alle Beträge sind Endpreise.` } :
         { titel: "Die Preise", text: `Mit Ihrem Auftrag fällig ${kapitalCEur(kapitalCHeuteCents(par))} (Gründung, Konto und Karten ${kapitalCEur(par.gruendungCents)}, Fast-Track ${kapitalCEur(par.fastTrackCents)}); mit der Eintragung Ihrer Gesellschaft ${kapitalCEur(par.erfolgCents)} Erfolgshonorar einschließlich Bürgschaft; im ersten Jahr insgesamt ${kapitalCEur(kapitalCErstesJahrCents(par))}; ab dem zweiten Jahr ${kapitalCEur(par.jahresCents)} je Jahr. Alle Beträge sind Endpreise.` },

@@ -52,6 +52,8 @@ function dateien(rel: string): string[] {
   return out;
 }
 
+type FiaonHotlineZeile = { land: string; landDe: string; landEn: string; anzeige: string; tel: string };
+
 async function main(): Promise<void> {
   const { FIAON_HOTLINES, FIAON_FIRMA, hotlinesSatz } = await import("../shared/fiaon-firma");
 
@@ -122,6 +124,8 @@ async function main(): Promise<void> {
   // ── (d) Verträge: neue Fassungen nennen die Hotline (E-594) ───────────────
   titel("(d) Verträge: neue Fassungen mit Hotline, angenommene Fassungen wortgleich");
   {
+    // Nachtrag 8: die Aufrufe hier stehen als (Bedingung, Name) — vorher an ok(name, bedingung) übergeben, also immer grün.
+    const pr = (bedingung: boolean, name: string) => ok(name, bedingung);
     const W = await import("../shared/fiaon-global-widerruf");
     const IA = await import("../shared/fiaon-global-angebot");
     const BG = await import("../shared/fiaon-global-angebot-begleit");
@@ -131,24 +135,40 @@ async function main(): Promise<void> {
     const AW = await import("../shared/fiaon-auskunft-widerruf");
     const VP = await import("../shared/fiaon-vertrag-paket");
     const txt = (b: { abschnitte: { absaetze: string[] }[]; formular: { an: string } }) => JSON.stringify(b);
-    ok(txt(W.globalWiderrufsbelehrung("de", "hotline")).includes(`Telefon: ${FIAON_FIRMA.hotline}`) && txt(W.globalWiderrufsbelehrung("en", "hotline")).includes(`phone: ${FIAON_FIRMA.hotline}`)
+    pr(txt(W.globalWiderrufsbelehrung("de", "hotline")).includes(`Telefon: ${FIAON_FIRMA.hotline}`) && txt(W.globalWiderrufsbelehrung("en", "hotline")).includes(`phone: ${FIAON_FIRMA.hotline}`)
       && !txt(W.globalWiderrufsbelehrung("de", "hotline")).includes(FIAON_FIRMA.telefon), "Belehrung „hotline“: die Hauptnummer, nie die tote");
-    ok(txt(W.globalWiderrufsbelehrung("de")) === txt(W.globalWiderrufsbelehrung("de", "alt")) && txt(W.globalWiderrufsbelehrung("de")).includes(FIAON_FIRMA.telefon),
+    pr(txt(W.globalWiderrufsbelehrung("de")) === txt(W.globalWiderrufsbelehrung("de", "alt")) && txt(W.globalWiderrufsbelehrung("de")).includes(FIAON_FIRMA.telefon),
       "Belehrung ohne Angabe = „alt“ (kein bestehender Aufrufer ändert still seinen Wortlaut)");
     const F = W.widerrufTelefonFuerFassung;
-    ok(F(IA.ANGEBOT_FASSUNG) === "hotline" && F(BG.BEGLEIT_FASSUNG) === "hotline" && F(G.GLOBAL_VERTRAG_VERSION) === "hotline" && F(PV.ANTRAG_NEU_VERTRAG_FASSUNG) === "hotline"
+    pr(F(IA.ANGEBOT_FASSUNG) === "hotline" && F(BG.BEGLEIT_FASSUNG) === "hotline" && F(G.GLOBAL_VERTRAG_VERSION) === "hotline" && F(PV.ANTRAG_NEU_VERTRAG_FASSUNG) === "hotline"
       && F("IA-2026-10-23") === "alt" && F("IA-BEGLEIT-2026-10-23") === "alt" && F("2026-10-23") === "alt" && F("PV-2026-10-19") === "alt" && F("") === "alt",
       "Fassungen ab 2026-12-18 → Hotline; ältere → ihre bisherige Nummer");
-    ok(KC.KAPITAL_C_TEMPO_FASSUNG === "E-594" && KC.kapitalCHotline({ tempoFassung: KC.KAPITAL_C_TEMPO_FASSUNG }) && !KC.kapitalCHotline({ tempoFassung: "E-590" }),
+    pr(KC.KAPITAL_C_TEMPO_FASSUNG === "E-594" && KC.kapitalCHotline({ tempoFassung: KC.KAPITAL_C_TEMPO_FASSUNG }) && !KC.kapitalCHotline({ tempoFassung: "E-590" }),
       "Kapital C: aktuelle Tempo-Fassung E-594 mit Hotline, E-590 ohne");
-    ok(JSON.stringify(AW.AUSKUNFT_WIDERRUF).includes(FIAON_FIRMA.hotline) && !JSON.stringify(AW.AUSKUNFT_WIDERRUF).includes(FIAON_FIRMA.telefon) && !AW.AUSKUNFT_KONTAKT_ZEILE.includes(FIAON_FIRMA.telefon),
+    pr(JSON.stringify(AW.AUSKUNFT_WIDERRUF).includes(FIAON_FIRMA.hotline) && !JSON.stringify(AW.AUSKUNFT_WIDERRUF).includes(FIAON_FIRMA.telefon) && !AW.AUSKUNFT_KONTAKT_ZEILE.includes(FIAON_FIRMA.telefon),
       "Bonitätsauskunft: Belehrung und Kontaktzeile mit Hotline");
-    ok(VP.AGB_FASSUNG >= "2026-12-18" && (VP.AGB_FRUEHERE_FASSUNGEN as readonly string[]).includes("2026-10-19"), "AGB: neue Fassung, die vom 19.10.2026 im Archiv");
+    pr(VP.AGB_FASSUNG >= "2026-12-18" && (VP.AGB_FRUEHERE_FASSUNGEN as readonly string[]).includes("2026-10-19"), "AGB: neue Fassung, die vom 19.10.2026 im Archiv");
     const q = (d: string) => readFileSync(path.join(WURZEL, d), "utf8");
-    ok(/globalWiderrufsbelehrung\(d\.sprache, "hotline"\)/.test(q("server/lib/fiaon-global-vertrag.ts")) && /anlage3Html\(d\.fassung\)/.test(q("server/lib/fiaon-global-angebot-vertrag.ts"))
+    pr(/globalWiderrufsbelehrung\(d\.sprache, "hotline"\)/.test(q("server/lib/fiaon-global-vertrag.ts")) && /anlage3Html\(d\.fassung\)/.test(q("server/lib/fiaon-global-angebot-vertrag.ts"))
       && /anlageHtml\(d\.fassung\)/.test(q("shared/fiaon-global-angebot-begleit.ts")) && /kapitalCWiderrufHtml\(d\.parameter\)/.test(q("shared/fiaon-global-angebot-kapital-c.ts"))
       && /globalWiderrufsbelehrung\("de", "hotline"\)/.test(q("shared/fiaon-antrag-neu-vertrag.ts")) && /hotlinesText\("de", ", "\)/.test(q("shared/fiaon-antrag-neu-vertrag.ts")),
       "Renderer: Global (neu), Individual/Begleit/Kapital C nach Fassung, Privat (neu) — Quelltext");
+
+    // E-585 Nachtrag 8 (18.12.2026): London ist da. Kapital C wird nach der Annahme aus der Vorlage neu erzeugt — darum nennt
+    // die Fassung den FESTGESCHRIEBENEN Stand (VERTRAG_HOTLINES), nie FIAON_HOTLINES live.
+    const FF = await import("../shared/fiaon-firma");
+    const stand = FF.VERTRAG_HOTLINES["2026-12-18"];
+    pr(stand.length === 4 && stand.some((h) => h.tel === "+442045382727") && stand.every((h) => FIAON_HOTLINES.some((x) => x.tel === h.tel && x.anzeige === h.anzeige)),
+      "Vertragsstand 2026-12-18: DE, London, Miami, Kalifornien — gleich der heutigen Liste");
+    pr(/hotlinesTextStand\("2026-12-18", "de", ", "\)/.test(q("shared/fiaon-global-angebot-kapital-c.ts")) && !/hotlinesText\(/.test(q("shared/fiaon-global-angebot-kapital-c.ts")),
+      "Kapital C liest den festgeschriebenen Stand, nicht die Live-Liste");
+    // Sabotage: kommt später eine Nummer in FIAON_HOTLINES dazu, bleibt der Vertragstext gleich.
+    const vorher = FF.hotlinesTextStand("2026-12-18", "de", ", ");
+    (FIAON_HOTLINES as FiaonHotlineZeile[]).push({ land: "AT", landDe: "Österreich", landEn: "Austria", anzeige: "+43 1 000 0000", tel: "+4310000000" });
+    pr(FF.hotlinesTextStand("2026-12-18", "de", ", ") === vorher && FF.hotlinesText("de").includes("+43 1 000 0000"),
+      "neue Nummer in der Live-Liste ändert den Vertragsstand NICHT (Sabotage)");
+    (FIAON_HOTLINES as FiaonHotlineZeile[]).pop();
+    pr(FIAON_HOTLINES.some((h) => h.land === "GB" && h.tel === "+442045382727"), "London steht in FIAON_HOTLINES (Website, Portal, Mails, Schema, llms)");
   }
 
   // ── (c) Sabotage ───────────────────────────────────────────────────────────

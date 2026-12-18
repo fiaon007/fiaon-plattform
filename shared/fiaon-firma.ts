@@ -49,6 +49,9 @@ export interface FiaonHotline {
 
 export const FIAON_HOTLINES: readonly FiaonHotline[] = [
   { land: "DE", landDe: "Deutschland", landEn: "Germany", anzeige: "+49 89 41434379", tel: "+498941434379" },
+  // 18.12.2026 20:55: London gekauft (Justins Ja, 1,15 $/Monat), nachdem Twilio den Firmennachweis der FIAON LTD
+  // freigegeben hat — die Nummer am Sitz der Gesellschaft. Englische Ansage, Sprachwahl wie alle anderen.
+  { land: "GB", landDe: "UK · London", landEn: "UK · London", anzeige: "+44 20 4538 2727", tel: "+442045382727" },
   // 18.12.2026: Miami gekauft (Justins Ja, 1,15 $/Monat) — passt zu den Florida-Gesellschaften; erste US-Nummer (SS-4, Absender USA).
   { land: "US", landDe: "USA · Miami", landEn: "USA · Miami", anzeige: "+1 786 422 5549", tel: "+17864225549" },
   { land: "US", landDe: "USA · Kalifornien", landEn: "USA · California", anzeige: "+1 951 618 2692", tel: "+19516182692" },
@@ -74,6 +77,29 @@ export function hotlinesNummern(trenner = " · "): string {
 /** Die Hotline eines Landes (z. B. "US" für das SS-4 der IRS), sonst die Hauptnummer. */
 export function hotlineFuer(land: string): FiaonHotline {
   return FIAON_HOTLINES.find((h) => h.land === land) ?? FIAON_HOTLINES[0];
+}
+
+// ═══════════════════════════════════════════════════════════════════════════
+// E-585 NACHTRAG 8 (18.12.2026): DIE HOTLINES EINER VERTRAGSFASSUNG — FESTGESCHRIEBEN
+// Verträge, die nach der Annahme aus der Vorlage neu erzeugt werden (Kapital C), müssen wortgleich bleiben — auch
+// wenn später eine Nummer dazukommt oder wegfällt. Darum liest ein Vertrag NIE FIAON_HOTLINES live, sondern den
+// Stand seiner Fassung (bewusst ausgeschrieben, keine Verweise). Stand 2026-12-18 = mit London: als London gekauft
+// war (20:55), hatte noch niemand eine Fassung mit Hotline-Liste angenommen (Produktion lesend geprüft).
+// Eine neue Nummer kommt erst mit einer neuen Vertragsfassung in den Vertrag.
+// ═══════════════════════════════════════════════════════════════════════════
+export const VERTRAG_HOTLINES = {
+  "2026-12-18": [
+    { land: "DE", landDe: "Deutschland", landEn: "Germany", anzeige: "+49 89 41434379", tel: "+498941434379" },
+    { land: "GB", landDe: "UK · London", landEn: "UK · London", anzeige: "+44 20 4538 2727", tel: "+442045382727" },
+    { land: "US", landDe: "USA · Miami", landEn: "USA · Miami", anzeige: "+1 786 422 5549", tel: "+17864225549" },
+    { land: "US", landDe: "USA · Kalifornien", landEn: "USA · California", anzeige: "+1 951 618 2692", tel: "+19516182692" },
+  ],
+} as const satisfies Record<string, readonly FiaonHotline[]>;
+export type VertragHotlineStand = keyof typeof VERTRAG_HOTLINES;
+
+/** Wie hotlinesText, aber aus dem festgeschriebenen Stand einer Vertragsfassung. */
+export function hotlinesTextStand(stand: VertragHotlineStand, sprache: "de" | "en" = "de", trenner = " · "): string {
+  return VERTRAG_HOTLINES[stand].map((h) => `${h.anzeige} (${sprache === "en" ? h.landEn : h.landDe})`).join(trenner);
 }
 
 // 28.10.2026 (E-454): KI-Suchen verwechselten FIAON mit ähnlich klingenden Namen. Ein Satz, der das klärt —

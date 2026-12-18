@@ -75,7 +75,9 @@ export function Hilfe({ kundeRef, demo, ansprechpartner, vorgang, buchungsLink }
         <p>Wählen Sie eine Zeit – wir rufen Sie dann an. So erreichen Sie {ansprechpartner?.name ?? "Ihr Team"} ohne Warteschleife.</p>
         {buchungsLink ? <a className="ap-knopf still" style={{ marginTop: 12 }} href={buchungsLink}>Anruf-Termin wählen</a> : <p className="ap-fuss">Ein Terminlink liegt gerade nicht vor. Schreiben Sie uns oben – wir bieten Ihnen dann Zeiten an.</p>}
         <dl className="ap-liste" style={{ marginTop: 12 }}>
-          <dt>Telefon</dt><dd><a className="ap-link" href={`tel:${SUPPORT.telefonTel}`}>{SUPPORT.telefon}</a></dd>
+          <dt>Telefon</dt><dd>{SUPPORT.hotlines.map((h) => (
+            <div key={h.tel}><a className="ap-link" href={`tel:${h.tel}`}>{h.anzeige}</a> <span style={{ opacity: .6, fontSize: ".85em" }}>{h.landDe}</span></div>
+          ))}</dd>
           <dt>E-Mail</dt><dd><a className="ap-link" href={`mailto:${SUPPORT.email}`}>{SUPPORT.email}</a></dd>
         </dl>
       </div>

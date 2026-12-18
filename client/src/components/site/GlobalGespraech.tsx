@@ -43,7 +43,7 @@ import { useEffect, useId, useMemo, useRef, useState, type FormEvent } from "rea
 import { useWoerter, useSprache } from "@/i18n/sprache";
 import { GLOBAL_GESPRAECH_WOERTER } from "@/i18n/global";
 import { globalPaket } from "@shared/fiaon-global";
-import { FIAON_FIRMA } from "@shared/fiaon-firma";
+import { HotlineNummern } from "@/components/site/HotlineNummern";
 import { kampagne, messungsDaten, werbeKonversion } from "@/lib/werbung";
 import { visitenkarte, telefonLink } from "@shared/fiaon-visitenkarte";
 import { portraitAlt, portraitMitKi, portraitUrl, KI_PORTRAIT_HINWEIS } from "@shared/fiaon-portraits";
@@ -411,7 +411,7 @@ export default function GlobalGespraech({ paket, thema, punkte = true }: { paket
             )}
           </form>
         )}
-        {!fertig && <p className="fg-kal-direkt">{t.direkt} <a href={`tel:${FIAON_FIRMA.telefonTel}`}>{FIAON_FIRMA.telefon}</a></p>}
+        {!fertig && <p className="fg-kal-direkt">{t.direkt} <HotlineNummern en={sprache === "en"} /></p>}
       </div>
     </div>
   );

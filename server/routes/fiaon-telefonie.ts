@@ -672,7 +672,10 @@ router.post("/telefon/hotline/sprache", async (req: Request, res: Response) => {
   const anrufId = Number(String(req.query?.anruf || "").replace(/\D/g, "")) || null;
   try {
     const { hotlineVerbinden, esc } = await import("../lib/fiaon-hotline");
-    const sprache = String(b.Digits || "") === "2" ? "en" : "de";
+    // 1 = Deutsch, 2 = English, keine Taste = die Sprache der angerufenen Nummer (`std`, US/London englisch).
+    const std = req.query?.std === "en" ? "en" : "de";
+    const ziffer = String(b.Digits || "");
+    const sprache = ziffer === "2" ? "en" : ziffer === "1" ? "de" : std;
     const anrufer = String(b.From || b.Caller || "");
     const k = await hotlineVerbinden({
       anrufId, sprache, anrufer,
@@ -680,7 +683,9 @@ router.post("/telefon/hotline/sprache", async (req: Request, res: Response) => {
       aufnahmeCallback: absoluteUrl("/api/fiaon/telefon/aufnahme") + (anrufId ? `?anruf=${anrufId}` : ""),
       // In der Warteschleife sagt der erste Teil (warten_en_1) den Aufnahme-Hinweis auf Englisch selbst;
       // auf jedem anderen Weg (Mailbox, alter <Dial>) kommt er vorher als eigene Ansage.
-      vorspannOhneSchleife: sprache === "en" ? `<Play>${esc(absoluteUrl("/ton/weiter_en.wav"))}</Play>` : undefined,
+      vorspannOhneSchleife: sprache === "en" && std === "de" ? `<Play>${esc(absoluteUrl("/ton/weiter_en.wav"))}</Play>` : undefined,
+      // Englische Nummer, aber Deutsch gewählt: Der Aufnahme-Hinweis kam bisher nur auf Englisch — jetzt auf Deutsch.
+      vorspann: sprache === "de" && std === "en" ? `<Play>${esc(absoluteUrl("/ton/hinweis_de.wav"))}</Play>` : undefined,
       ziele: pruefZiel() && anrufer === String(process.env.TELEFON_PRUEFNUMMER || "").trim() ? await pruefZiele() : undefined,
     });
     console.log(`[TELEFON] Hotline Sprache ${sprache} · ${k.weg} · ${k.ziele.map((x) => `${x.art}:${x.agentId}`).join(",") || "niemand → Mailbox"}${anrufId ? ` · Anruf #${anrufId}` : ""}`);
@@ -693,7 +698,8 @@ router.post("/telefon/hotline/sprache", async (req: Request, res: Response) => {
   } catch (err) {
     console.error("[TELEFON] hotline/sprache:", err);
     const { twiml, twimlMailbox } = await import("../lib/fiaon-hotline");
-    return res.send(twiml(twimlMailbox({ anrufId, sprache: String(b.Digits || "") === "2" ? "en" : "de" })));
+    const ziffer = String(b.Digits || "");
+    return res.send(twiml(twimlMailbox({ anrufId, sprache: ziffer === "2" ? "en" : ziffer === "1" ? "de" : req.query?.std === "en" ? "en" : "de" })));
   }
 });
 
@@ -3489,14 +3495,18 @@ tageslauf("hotline-waechter", async () => {
   const gruende: string[] = [];
   const konto = (await fetch(`https://api.twilio.com/2010-04-01/Accounts/${sid}.json`, { headers: auth }).then((r) => r.json()).catch(() => null)) as any;
   if (konto?.status !== "active") gruende.push(`Twilio-Konto nicht aktiv (${konto?.status ?? "nicht lesbar"})`);
-  const nr = (await fetch(`https://api.twilio.com/2010-04-01/Accounts/${sid}/IncomingPhoneNumbers.json?PhoneNumber=${encodeURIComponent(hotline)}`, { headers: auth })
-    .then((r) => r.json()).catch(() => null)) as any;
-  const n = nr?.incoming_phone_numbers?.[0];
-  if (!n) gruende.push(`Hotline-Nummer ${hotline} nicht im Twilio-Konto`);
-  else {
-    if (!/\/api\/fiaon\/telefon\/eingehend$/.test(String(n.voice_url || ""))) gruende.push("Die Nummer zeigt nicht auf /telefon/eingehend");
-    if (!n.voice_fallback_url || /fiaon\.com/.test(String(n.voice_fallback_url))) gruende.push("Kein Notfall-Weg bei Twilio (voice_fallback_url fehlt oder zeigt auf unseren eigenen Server)");
-    if (!n.status_callback) gruende.push("Keine Status-Rückmeldung an der Nummer (verpasste Anrufe ohne Aufgabe)");
+  // E-585 Nachtrag 5: JEDE Hotline aus FIAON_HOTLINES (DE, USA, …) — nicht nur die Absendernummer.
+  const { FIAON_HOTLINES } = await import("@shared/fiaon-firma");
+  const nummern = Array.from(new Set([hotline, ...FIAON_HOTLINES.map((h) => h.tel)]));
+  for (const nummer of nummern) {
+    const nr = (await fetch(`https://api.twilio.com/2010-04-01/Accounts/${sid}/IncomingPhoneNumbers.json?PhoneNumber=${encodeURIComponent(nummer)}`, { headers: auth })
+      .then((r) => r.json()).catch(() => null)) as any;
+    const n = nr?.incoming_phone_numbers?.[0];
+    if (!n) { gruende.push(`Hotline-Nummer ${nummer} nicht im Twilio-Konto`); continue; }
+    if (n.trunk_sid) gruende.push(`${nummer}: hängt an einem SIP-Trunk (eingehend besetzt)`);
+    if (!/\/api\/fiaon\/telefon\/eingehend$/.test(String(n.voice_url || ""))) gruende.push(`${nummer} zeigt nicht auf /telefon/eingehend`);
+    if (!n.voice_fallback_url || /fiaon\.com/.test(String(n.voice_fallback_url))) gruende.push(`${nummer}: kein Notfall-Weg bei Twilio (voice_fallback_url fehlt oder zeigt auf unseren eigenen Server)`);
+    if (!n.status_callback) gruende.push(`${nummer}: keine Status-Rückmeldung (verpasste Anrufe ohne Aufgabe)`);
   }
   const { HOTLINE_PRUEFANRUFER } = await import("../lib/fiaon-hotline");
   const antwort = await fetch(absoluteUrl("/api/fiaon/telefon/eingehend"), {
@@ -3504,7 +3514,7 @@ tageslauf("hotline-waechter", async () => {
     body: new URLSearchParams({ From: HOTLINE_PRUEFANRUFER, To: hotline, CallSid: "" }).toString(),
   }).then((r) => r.text()).catch(() => "");
   if (!/\/ton\/begruessung_de\.wav/.test(antwort)) gruende.push("/telefon/eingehend antwortet ohne Ansage");
-  for (const datei of ["begruessung_de", "mailbox_de", "sprachwahl", "warten_de_1", "warten_de_3", "warten_en_1"]) {
+  for (const datei of ["begruessung_de", "begruessung_en", "mailbox_de", "sprachwahl", "hinweis_de", "warten_de_1", "warten_de_3", "warten_en_1"]) {
     const r = await fetch(absoluteUrl(`/ton/${datei}.wav`), { method: "HEAD" }).catch(() => null);
     if (!r?.ok || !/audio/.test(String(r.headers.get("content-type") || ""))) gruende.push(`Ansage ${datei}.wav nicht als Ton erreichbar (${r?.status ?? "keine Antwort"})`);
   }
@@ -3516,5 +3526,53 @@ tageslauf("hotline-waechter", async () => {
   });
   return true;
 }, 60 * 60_000, { beimStartNach: 5 * 60_000 });
+
+// ═══════════════════════════════════════════════════════════════════════════
+// E-585 NACHTRAG 5 (18.12.2026): EINMAL-HINWEIS IM PORTAL ALLER KLIENTEN
+// Justin: „eine Mail an alle Klienten, dass sie uns unter der Nummer nun erreichen.“ Hausregel (immer synchron):
+// erst Portal, dann Mail. Der Lauf schreibt EINMAL je laufendem Mandat einen sichtbaren Satz in den Verlauf — das
+// Fenster „Neu für Sie“ zeigt ihn; die Mara-Mails liegen als Entwürfe (Justin sendet). Sperre in fiaon_settings:
+// erst setzen, dann schreiben — nie doppelt, auch nicht nach einem Neustart.
+// Wer: Mandate „gestartet“, dazu „offen“ ab November (ältere „offen“ sind liegengebliebene Anfragen), keine Tests.
+// ═══════════════════════════════════════════════════════════════════════════
+tageslauf("hotline-klienten-info", async () => {
+  const KEY = "hotline_klienten_info_e585";
+  const [schon] = (await sqlPool`SELECT 1 FROM fiaon_settings WHERE key = ${KEY}`) as any[];
+  if (schon) return false;
+  // Erst schreiben, wenn JEDE genannte Nummer bei Twilio wirklich auf die Hotline zeigt — sonst nächste Stunde wieder.
+  const { FIAON_HOTLINES: alle } = await import("@shared/fiaon-firma");
+  const sid = process.env.TWILIO_ACCOUNT_SID, tok = process.env.TWILIO_AUTH_TOKEN;
+  if (!sid || !tok) return false;
+  const auth = { Authorization: "Basic " + Buffer.from(`${sid}:${tok}`).toString("base64") };
+  for (const h of alle) {
+    const j = (await fetch(`https://api.twilio.com/2010-04-01/Accounts/${sid}/IncomingPhoneNumbers.json?PhoneNumber=${encodeURIComponent(h.tel)}`, { headers: auth })
+      .then((r) => r.json()).catch(() => null)) as any;
+    const n = j?.incoming_phone_numbers?.[0];
+    if (!n || n.trunk_sid || !/\/api\/fiaon\/telefon\/eingehend$/.test(String(n.voice_url || ""))) {
+      console.warn(`[HOTLINE] Klienten-Hinweis wartet: ${h.anzeige} ist noch keine fertige Hotline.`);
+      return false;
+    }
+  }
+  const [frei] = (await sqlPool`
+    INSERT INTO fiaon_settings (key, value, updated_at) VALUES (${KEY}, ${new Date().toISOString()}, NOW())
+    ON CONFLICT (key) DO NOTHING RETURNING key
+  `) as any[];
+  if (!frei) return false;
+  const { FIAON_HOTLINES } = await import("@shared/fiaon-firma");
+  const liste = FIAON_HOTLINES.map((h) => `${h.landDe} ${h.anzeige}`).join(" · ");
+  const satz = `Sie erreichen uns jetzt auch telefonisch: ${liste}. Ihr Berater nimmt sich gern Zeit für Sie — außerhalb unserer Zeiten nimmt unsere Mailbox Ihre Nachricht entgegen, und wir rufen Sie zurück.`;
+  const refs = (await sqlPool`
+    SELECT g.ref FROM fiaon_global_auftraege g
+      LEFT JOIN fiaon_applications a ON a.ref = g.ref
+     WHERE g.ist_test_am IS NULL AND a.archived_at IS NULL
+       AND (g.status = 'gestartet' OR (g.status = 'offen' AND g.created_at >= '2026-11-01'))
+  `) as any[];
+  const { verlaufSchreiben } = await import("../lib/fiaon-global-bereich");
+  let n = 0;
+  for (const r of refs) if (await verlaufSchreiben(String(r.ref), { art: "notiz", text: satz, sichtbar: true, von: "fiaon" })) n++;
+  await sqlPool`UPDATE fiaon_settings SET value = ${`${new Date().toISOString()} · ${n} Mandate`}, updated_at = NOW() WHERE key = ${KEY}`;
+  console.log(`[HOTLINE] Klienten-Hinweis im Portal: ${n} Mandate`);
+  return n > 0;
+}, 60 * 60_000, { beimStartNach: 4 * 60_000 });
 
 export default router;

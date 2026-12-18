@@ -23,6 +23,8 @@
 // ═══════════════════════════════════════════════════════════════════════════
 
 // ── Bezeichnungen ──────────────────────────────────────────────────────────
+import { FIAON_HOTLINES } from "./fiaon-firma";
+
 export const PARTNER_ARTEN = [
   { wert: "lieferant", text: "Lieferant / Dienstleister" },
   { wert: "kooperation", text: "Kooperationspartner" },
@@ -509,7 +511,8 @@ export function regelVorschlag(quelltext: string): MailVorschlag {
   const website = webs[0] ?? (mails[0] && domainAus(mails[0]) ? `https://www.${domainAus(mails[0])}` : "");
   const tels: { telefon: string; durchwahl: string; zeile: string }[] = [];
   for (const z of zeilen) {
-    if (EIGENE_NAMEN.test(z) || /\+41 44 244/.test(z)) continue;
+    // Eigene Nummern (tote +41 und alle FIAON-Hotlines, E-585) sind nie die Nummer des Partners.
+    if (EIGENE_NAMEN.test(z) || /\+41 44 244/.test(z) || FIAON_HOTLINES.some((h) => nurZiffern(z).includes(nurZiffern(h.tel).slice(-9)))) continue;
     for (const m of z.match(TEL_MUSTER) ?? []) {
       if (/^\d{4}-\d{2}-\d{2}$/.test(m.trim()) || nurZiffern(m).length < 7 || nurZiffern(m).length > 15) continue;
       const t = telefonUndDurchwahl(m);

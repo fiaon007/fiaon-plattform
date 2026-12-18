@@ -8,6 +8,11 @@
 // Bonitätsauswertung (149 € einzeln, 74 € mit laufendem Paket, für neue
 // Paketkunden enthalten). Eine Anrechnung auf ein Paket gibt es nicht.
 // ═══════════════════════════════════════════════════════════════════════════
+import { hotlinesSatz } from "@shared/fiaon-firma";
+// E-585 (18.12.2026): alle Hotlines aus EINER Quelle (shared/fiaon-firma.ts) statt der toten +41-Nummer.
+const HOTLINES_DE = hotlinesSatz("de");
+const HOTLINES_EN = hotlinesSatz("en");
+
 export type HilfeThema = { key: string; titel: string; satz: string; fragen: { f: string; a: string }[] };
 
 const de = {
@@ -22,7 +27,7 @@ const de = {
   wonach: "Wonach suchen Sie?", suchePlatz: "z. B. kündigen, Rate, Hochladen, Mahnbescheid",
   keinTrefferA: "Kein Treffer. Fragen Sie den Assistenten auf der ", keinTrefferLink: "Kontaktseite", keinTrefferB: " – er antwortet sofort.",
   nichtDabeiTag: "Nicht dabei?", nichtDabeiTitel: "Drei Wege zu einem Menschen",
-  nichtDabeiA: "Der ", nichtDabeiLink: "Assistent auf der Kontaktseite", nichtDabeiB: " antwortet sofort und kennt die Plattform im Detail. Kunden erreichen ihre Ansprechpartnerin im Kundenbereich unter Hilfe. Alle anderen: Support +41 44 244 93 01 (werktags 9–19 Uhr) oder support@fiaon.com – Antwort innerhalb eines Werktags. Dringendes landet über „Dringend melden“ direkt bei der Geschäftsführung.",
+  nichtDabeiA: "Der ", nichtDabeiLink: "Assistent auf der Kontaktseite", nichtDabeiB: " antwortet sofort und kennt die Plattform im Detail. Kunden erreichen ihre Ansprechpartnerin im Kundenbereich unter Hilfe. Alle anderen: werktags 9–19 Uhr telefonisch unter " + HOTLINES_DE + ", sonst per E-Mail an support@fiaon.com – Antwort innerhalb eines Werktags. Dringendes landet über „Dringend melden“ direkt bei der Geschäftsführung.",
   zwischenrufA: "Lieber reden als lesen?", zwischenrufB: " 15 Minuten am Telefon, kostenlos – wählen Sie ein Zeitfenster.",
   terminBuchen: "Startgespräch buchen", werkzeuge: "Kostenlose Werkzeuge",
   themen: [
@@ -96,7 +101,7 @@ const en: typeof de = {
   wonach: "What are you looking for?", suchePlatz: "e.g. cancel, instalment, upload, court order",
   keinTrefferA: "No match. Ask the assistant on the ", keinTrefferLink: "contact page", keinTrefferB: " — it answers straight away.",
   nichtDabeiTag: "Not here?", nichtDabeiTitel: "Three ways to a person",
-  nichtDabeiA: "The ", nichtDabeiLink: "assistant on the contact page", nichtDabeiB: " answers straight away and knows the platform in detail. Customers reach their contact person in the customer area under Help. Everyone else: support +41 44 244 93 01 (weekdays 9–19 h) or support@fiaon.com — a reply within one working day. Urgent matters go straight to the management via “Report urgently”.",
+  nichtDabeiA: "The ", nichtDabeiLink: "assistant on the contact page", nichtDabeiB: " answers straight away and knows the platform in detail. Customers reach their contact person in the customer area under Help. Everyone else: by phone on weekdays 9–19 h on " + HOTLINES_EN + ", otherwise by e-mail at support@fiaon.com — a reply within one working day. Urgent matters go straight to the management via “Report urgently”.",
   zwischenrufA: "Rather talk than read?", zwischenrufB: " 15 minutes on the phone, free — choose a time slot.",
   terminBuchen: "Book a call", werkzeuge: "Free tools",
   themen: [

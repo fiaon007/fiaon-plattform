@@ -307,14 +307,13 @@ export async function twimlHotlineStart(opts: {
   anrufId: number | null; anrufer: string; hotlineNummer: string;
   sprache: Sprache; aufnahmeCallback: string; lauf?: Lauf; ziele?: Ziel[];
 }): Promise<{ xml: string; mitAuswahl: boolean; ziele: Ziel[]; beineStarten?: () => Promise<void> }> {
-  if (opts.sprache === "en") {
-    const v = await hotlineVerbinden({ ...opts, vorspann: `<Play>${esc(tonUrl("begruessung", "en"))}</Play>` });
-    return { xml: v.xml, mitAuswahl: false, ziele: v.ziele, beineStarten: v.beineStarten };
-  }
-  const ziel = `${absoluteUrl("/api/fiaon/telefon/hotline/sprache")}${opts.anrufId ? `?anruf=${opts.anrufId}` : ""}`;
+  // E-585 Nachtrag 5 (18.12.): JEDE Hotline-Nummer fragt nach der Sprache (1 Deutsch, 2 English). Die Ansage kommt in
+  // der Sprache der Nummer (089 deutsch, USA/London englisch); ohne Taste bleibt es bei dieser Sprache (`std`).
+  const q = new URLSearchParams({ ...(opts.anrufId ? { anruf: String(opts.anrufId) } : {}), ...(opts.sprache === "en" ? { std: "en" } : {}) }).toString();
+  const ziel = `${absoluteUrl("/api/fiaon/telefon/hotline/sprache")}${q ? `?${q}` : ""}`;
   return {
     mitAuswahl: true, ziele: [],
-    xml: twiml(`<Play>${esc(tonUrl("begruessung", "de"))}</Play>
+    xml: twiml(`<Play>${esc(tonUrl("begruessung", opts.sprache))}</Play>
   <Gather numDigits="1" timeout="4" action="${esc(ziel)}" method="POST">
     <Play>${esc(absoluteUrl("/ton/sprachwahl.wav"))}</Play>
   </Gather>

@@ -3,9 +3,14 @@
 // Beide Sprachen Schlüssel für Schlüssel; die Seite liest über useWoerter().
 // Der FAQ-Generator teilt an „const en".
 // ═══════════════════════════════════════════════════════════════════════════
+import { hotlinesSatz } from "@shared/fiaon-firma";
+// E-585 (18.12.2026): alle Hotlines aus EINER Quelle (shared/fiaon-firma.ts) statt der toten +41-Nummer.
+const HOTLINES_DE = hotlinesSatz("de");
+const HOTLINES_EN = hotlinesSatz("en");
+
 const de = {
   metaTitel: "Kontakt & Support",
-  metaBeschreibung: "FIAON Support: Telefon +41 44 244 93 01, E-Mail support@fiaon.com. KI-Assistent für alle Fragen zur Plattform, Dringendes direkt an die Geschäftsführung.",
+  metaBeschreibung: "FIAON Support: Telefon " + HOTLINES_DE + ", E-Mail support@fiaon.com. KI-Assistent für alle Fragen zur Plattform, Dringendes direkt an die Geschäftsführung.",
   pille: "Kontakt & Support", h1a: "Wir sind ", h1b: "erreichbar.",
   lead: "Ein Mensch am Telefon, eine Antwort per E-Mail, ein Assistent, der die Plattform kennt – und ein direkter Draht für alles, was nicht warten kann.",
   telefon: "Telefon", telefonSatz: "Werktags · Deutsch und Englisch", email: "E-Mail", emailSatz: "Antwort in der Regel am selben Werktag",
@@ -29,7 +34,7 @@ const de = {
   ],
   fragenPille: "Häufige Fragen",
   fragen: [
-    { f: "Wann erreiche ich FIAON telefonisch?", a: "Werktags unter +41 44 244 93 01. Außerhalb der Zeiten nutzen Sie „Dringend melden“ – die Meldung liegt am nächsten Werktag als Erstes oben." },
+    { f: "Wann erreiche ich FIAON telefonisch?", a: "Werktags unter " + HOTLINES_DE + ". Außerhalb der Zeiten nutzen Sie „Dringend melden“ – die Meldung liegt am nächsten Werktag als Erstes oben." },
     { f: "Ich bin Kunde – wo stelle ich Fragen zu meiner Akte?", a: "Am besten im Kundenbereich unter „Hilfe“: Dort sieht Ihre Ansprechpartnerin die Akte gleich mit. Dringendes über diese Seite mit „An meine Ansprechpartnerin“." },
     { f: "Kann der Assistent meine Zahlung oder meinen Termin prüfen?", a: "Nein – er hat keinen Zugriff auf Kundendaten. Zahlung, Termin und Unterlagen sehen Sie im Kundenbereich; bei Unstimmigkeiten hilft der Support." },
     { f: "Wie schnell reagiert die Geschäftsführung auf „Dringend“?", a: "Die Meldung erscheint sofort mit Priorität „heute“ in der Aufgabenliste der Geschäftsführung. Eine Rückmeldung erhalten Sie in der Regel am selben Werktag per Telefon oder E-Mail." },
@@ -39,7 +44,7 @@ const de = {
 
 const en: typeof de = {
   metaTitel: "Contact & support",
-  metaBeschreibung: "FIAON support: phone +41 44 244 93 01, e-mail support@fiaon.com. An AI assistant for all questions about the platform, urgent matters straight to the management.",
+  metaBeschreibung: "FIAON support: phone " + HOTLINES_EN + ", e-mail support@fiaon.com. An AI assistant for all questions about the platform, urgent matters straight to the management.",
   pille: "Contact & support", h1a: "We are ", h1b: "reachable.",
   lead: "A person on the phone, an answer by e-mail, an assistant that knows the platform — and a direct line for everything that cannot wait.",
   telefon: "Phone", telefonSatz: "Weekdays · German and English", email: "E-mail", emailSatz: "Reply usually on the same working day",
@@ -63,7 +68,7 @@ const en: typeof de = {
   ],
   fragenPille: "Frequently asked questions",
   fragen: [
-    { f: "When can I reach FIAON by phone?", a: "On weekdays on +41 44 244 93 01. Outside those hours use “Report urgently” — the report is at the top of the list first thing on the next working day." },
+    { f: "When can I reach FIAON by phone?", a: "On weekdays on " + HOTLINES_EN + ". Outside those hours use “Report urgently” — the report is at the top of the list first thing on the next working day." },
     { f: "I am a customer — where do I ask questions about my file?", a: "Best in the customer area under “Help”: there your contact person sees the file alongside. Urgent matters via this page with “To my contact person”." },
     { f: "Can the assistant check my payment or my appointment?", a: "No — it has no access to customer data. You see payment, appointment and documents in the customer area; if something does not add up, support helps." },
     { f: "How quickly does the management react to “Urgent”?", a: "The report appears immediately with priority “today” in the management's task list. You usually get a reply on the same working day by phone or e-mail." },

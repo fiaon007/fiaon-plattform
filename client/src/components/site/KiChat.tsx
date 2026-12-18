@@ -10,6 +10,7 @@
 // Server bekommt sprache "en", damit der Assistent auf Englisch antwortet.
 import { useEffect, useRef, useState } from "react";
 import { useSprache } from "@/i18n/sprache";
+import { hotlinesSatz } from "@shared/fiaon-firma";
 
 interface Nachricht { rolle: "kunde" | "assistent"; text: string }
 const VORSCHLAEGE_EN = ["What does FIAON cost and what do I get for it?", "Can a paid entry be deleted?", "How does the onboarding call work?", "Can I get a credit card despite an entry?", "What is the 100-day rule?", "How do I cancel my subscription?"];
@@ -41,8 +42,8 @@ export default function KiChat({ kompakt = false }: { kompakt?: boolean }) {
     try {
       const r = await fetch("/api/fiaon/kontakt/chat", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ nachrichten: neu.slice(-12), sprache }) });
       const j = await r.json().catch(() => null);
-      setVerlauf((v) => [...v, { rolle: "assistent", text: j?.antwort || j?.error || (en ? "Something is stuck on my side – please try again in a moment or call us: +41 44 244 93 01." : "Gerade klemmt es – bitte versuchen Sie es gleich noch einmal oder rufen Sie uns an: +41 44 244 93 01.") }]);
-    } catch { setVerlauf((v) => [...v, { rolle: "assistent", text: en ? "No connection. Our support team helps: +41 44 244 93 01 or support@fiaon.com." : "Keine Verbindung. Unser Support hilft: +41 44 244 93 01 oder support@fiaon.com." }]); }
+      setVerlauf((v) => [...v, { rolle: "assistent", text: j?.antwort || j?.error || (en ? `Something is stuck on my side – please try again in a moment or call us: ${hotlinesSatz("en")}.` : `Gerade klemmt es – bitte versuchen Sie es gleich noch einmal oder rufen Sie uns an: ${hotlinesSatz("de")}.`) }]);
+    } catch { setVerlauf((v) => [...v, { rolle: "assistent", text: en ? `No connection. Our support team helps by phone on ${hotlinesSatz("en")}, or at support@fiaon.com.` : `Keine Verbindung. Unser Support hilft telefonisch unter ${hotlinesSatz("de")} oder per E-Mail an support@fiaon.com.` }]); }
     finally { setLaeuft(false); }
   };
 

@@ -24,6 +24,7 @@ import { GLOBAL_FUSS_WOERTER, GLOBAL_WOERTER } from "@/i18n/global";
 import { globalMenue } from "@shared/fiaon-global-menue";
 import { GLOBAL_VERBUNDEN, GLOBAL_VERBUNDEN_EN } from "@shared/fiaon-global-partner";
 import { FIAON_FIRMA } from "@shared/fiaon-firma";
+import { HotlineNummern } from "@/components/site/HotlineNummern";
 import { SozialeLinks } from "@/components/site/SozialeLinks";
 import { globalStartPfad } from "@shared/fiaon-global-wege";
 import { schwesterPfad } from "@shared/fiaon-seo-seiten";
@@ -66,7 +67,8 @@ export default function GlobalFuss() {
               <a href={globalStartPfad(undefined, en ? "en" : "de")} className="gf-knopf hell">{w.beauftragen}</a>
             </div>
             <p className="gf-kontakt">
-              <a href={`tel:${FIAON_FIRMA.telefonTel}`}>{FIAON_FIRMA.telefon}</a>
+              {/* E-585 (18.12.2026): alle Hotlines statt der toten +41-Nummer — eine Quelle (FIAON_HOTLINES). */}
+              <HotlineNummern en={en} />
               <span aria-hidden="true">·</span>
               <a href={`mailto:${FIAON_FIRMA.email}`}>{FIAON_FIRMA.email}</a>
               <span aria-hidden="true">·</span>

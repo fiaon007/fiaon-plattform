@@ -211,7 +211,9 @@ abschnitt("5 IRS SS-4 und 8821: Felder aus der Akte, vollständig oder gesperrt"
   ok(IRS.ss4Belegung(zwei).felder.some((f) => f.feld.endsWith("c1_3[2]") && f.wert === true) && IRS.ss4Belegung(zwei).felder.find((f) => f.zeile === "8b")?.wert === "2", "SS-4: zwei Mitglieder → Partnership, 8b = 2");
   ok(w("10", "c1_4[0]") === true && w("11", "f1_31[0]") === "10/01/2026" && w("12", "f1_32[0]") === "December", "SS-4 Zeile 10–12: neu gegründet, Beginn, Dezember");
   ok(w("16", "c1_6[7]") === true && w("17", "f1_38[0]") === "Online retail of sporting goods", "SS-4 Zeile 16/17: Retail, Leistungen");
-  ok(String(w("Designee", "f1_40[0]")).startsWith("FIAON LTD") && w("Designee", "f1_41[0]") === "+41 44 244 93 01", "SS-4 Third Party Designee: FIAON");
+  // E-585 (18.12.2026): Die IRS ruft den Designee an — die US-Hotline in US-Schreibweise statt der toten +41-Nummer.
+  ok(String(w("Designee", "f1_40[0]")).startsWith("FIAON LTD") && w("Designee", "f1_41[0]") === IRS.fiaonDesigneeTelefon()
+    && /^\(\d{3}\) \d{3}-\d{4}$/.test(String(w("Designee", "f1_41[0]"))), "SS-4 Third Party Designee: FIAON, US-Hotline");
   ok(w("Name/Titel", "f1_44[0]") === "Max Mustermann, Sole Member" && w("Telefon", "f1_45[0]") === "+49 30 1234567", "SS-4: Name und Funktion, Telefon");
   ok(!ss4.felder.some((f) => /Signature|Datum|Date/i.test(f.zeile)), "SS-4: Unterschrift und Datum bleiben leer (von Hand)");
   ok(ss4.hinweise.some((h) => /Foreign/.test(h)) && ss4.hinweise.some((h) => /Designee-Fax leer/.test(h)), "SS-4: Hinweise für die rechtliche Prüfung (Foreign, Fax)");

@@ -106,6 +106,8 @@ const softphone = await import("../server/lib/fiaon-softphone");
   ok("D3 +49 → Standard", softphone.absenderFuerZiel("+4915233559405", env) === "+493012345678");
   ok("D4 ohne CH-Nummer → Standard", softphone.absenderFuerZiel("+41791234567", { TWILIO_CALLER_ID: "+493012345678" }) === "+493012345678");
   ok("D5 unbrauchbare CH-Nummer → Standard", softphone.absenderFuerZiel("+41791234567", { TWILIO_CALLER_ID: "+493012345678", TWILIO_CALLER_ID_CH: "044 244 93 01" }) === "+493012345678");
+  ok("D6 +1 → US-Hotline (E-585)", softphone.absenderFuerZiel("+13055550100", { TWILIO_CALLER_ID: "+493012345678", TWILIO_CALLER_ID_US: "+15550001111" }) === "+15550001111");
+  ok("D7 +1 ohne US-Nummer → Standard", softphone.absenderFuerZiel("+13055550100", { TWILIO_CALLER_ID: "+493012345678" }) === "+493012345678");
 }
 const tk = await import("../server/lib/fiaon-teamkalender");
 {

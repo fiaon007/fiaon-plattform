@@ -34,7 +34,7 @@ import { globalStartPfad, globalSeitePfad } from "@shared/fiaon-global-wege";
 import { globalSchwester } from "@shared/fiaon-global-pfade";
 import { SERIOES_PFAD } from "@shared/fiaon-serioes";
 import { BUSINESS_START, istBusinessPfad } from "@shared/fiaon-business-grenze";
-import { FIAON_FIRMA } from "@shared/fiaon-firma";
+import { HotlineNummern } from "@/components/site/HotlineNummern";
 // Jeder feste Satz und jeder Betrag kommt aus der einen Quelle — hier wird keiner getippt.
 import { SAETZE_BETRAEGE, beleg, handlung, hauptHandlung, satzLand, weitererSatz } from "@shared/fiaon-global-saetze";
 import "@/styles/global-tokens.css";
@@ -376,7 +376,8 @@ export default function GlobalNav() {
               </div>
             ))}
             <div className="gk-mobil-zeile">
-              <a href={`tel:${FIAON_FIRMA.telefonTel}`}>{FIAON_FIRMA.telefon}</a>
+              {/* E-585 (18.12.2026): alle Hotlines (je ein Tipp-zum-Anrufen) statt der toten +41-Nummer. */}
+              <HotlineNummern en={en} trenner="" />
               <a href={auftragHref}>{auftragWort}</a>
               <a href={sprachHref} hrefLang={en ? "de" : "en"} lang={en ? "de" : "en"}>{en ? "Deutsch" : "English"}</a>
             </div>

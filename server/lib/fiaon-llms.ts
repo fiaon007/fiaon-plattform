@@ -38,7 +38,7 @@ import { SAETZE_BETRAEGE, SCHRITTE_KOPF, satz, sechsSchritte, weitererSatz } fro
 import { GLOBAL_SEITEN, GLOBAL_SEITEN_EN, type GlobalSeite } from "@shared/fiaon-global-seiten";
 import { SERIOES_SEITE } from "@shared/fiaon-serioes-seite";
 import { STAATEN_STAND_TEXT, STAATEN_ZUR_WAHL } from "@shared/fiaon-global-bundesstaaten";
-import { FIAON_FIRMA, fiaonVerwechslungSatz } from "@shared/fiaon-firma";
+import { FIAON_FIRMA, FIAON_HOTLINES, fiaonVerwechslungSatz } from "@shared/fiaon-firma";
 import { SEO_BASIS, seoSeite } from "@shared/fiaon-seo-seiten";
 import { blockAlsText, GLOBAL_SEITE_WORTE } from "@shared/fiaon-global-seiten";
 import { businessArtikelPfad } from "@shared/fiaon-business-artikel";
@@ -148,7 +148,8 @@ export function llmsTxt(): string {
     "## Kontakt",
     "",
     `- E-Mail: ${FIAON_FIRMA.email}`,
-    `- Telefon: ${FIAON_FIRMA.telefon}`,
+    // E-585 (18.12.2026): alle Hotlines (Ansage, Sprachwahl Deutsch/English, Team) — eine Zeile je Land.
+    ...FIAON_HOTLINES.map((h) => `- Telefon (${h.landDe}): ${h.anzeige}`),
     `- Impressum: ${SEO_BASIS}/impressum`,
     "",
     `Stand: ${stand}`,

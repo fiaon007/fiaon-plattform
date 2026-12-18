@@ -487,6 +487,11 @@ export const LAUF_FOLGEN: Record<string, { zweck: string; folge: string; fenster
     folge: "Fällt die Hotline-Ansage aus, merkt es niemand — Kunden rufen ins Leere, bis sich jemand beschwert.",
     fenster: 3,
   },
+  "hotline-klienten-info": {
+    zweck: "EINMAL (Sperre in fiaon_settings): im Portal jedes laufenden Mandats den Satz „Sie erreichen uns jetzt auch telefonisch …“ mit allen Hotlines",
+    folge: "Klienten erfahren nicht, dass FIAON jetzt telefonisch erreichbar ist (Portal und Mail nicht synchron).",
+    fenster: 3,
+  },
   "telefon-guthaben": {
     zweck: "Twilio-Guthaben stündlich lesen; unter 30 $ rote Zeile in der Alarm-Tafel",
     folge: "Das Guthaben läuft unbemerkt auf 0 — dann stehen Hotline, Office-Telefon und Handy-Brücke still.",

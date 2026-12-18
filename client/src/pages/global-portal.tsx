@@ -58,6 +58,7 @@ import TresorKarten, { type TresorKarte, type TresorGruppe } from "@/components/
 import { globalDokumentErklaerung, tresorErklaerungFest, globalTresorOhneDoppelte, globalTresorGruppe } from "@shared/fiaon-global-tresor-erklaerung";
 // 22.10.2026: Apple-Glas (Justin: „Apple Design mit Glas — Glas wie im Screenshot!“) — eine Schicht über dem Portal.
 import "@/styles/global-portal-glas.css";
+import { HotlineNummern } from "@/components/site/HotlineNummern";
 
 type T = Record<string, any>;
 
@@ -848,7 +849,9 @@ export default function GlobalPortal({ a, gref, token, s, t, laden }: {
                   {ap && (
                     <div className="gp-widget gp-w-kontakt">
                       {ap.bild ? <img src={ap.bild} alt="" /> : <span className="gp-w-mono" aria-hidden="true">{(ap.vorname || ap.name || "F").slice(0, 1)}</span>}
-                      <div><b>{ap.name}</b><small>{w.rolle}</small></div>
+                      <div><b>{ap.name}</b><small>{w.rolle}</small>
+                        {/* E-585 (18.12.2026): unsere Hotlines — ein Tipp ruft an. */}
+                        <small className="gp-w-tel"><HotlineNummern en={s === "en"} /></small></div>
                       <button type="button" className="gp-w-knopf" onClick={() => geh("anfragen", "schreiben")}>{w.nachricht}</button>
                     </div>
                   )}
@@ -1193,6 +1196,8 @@ export default function GlobalPortal({ a, gref, token, s, t, laden }: {
           <section id="gp-anfragen" className="gp-abschnitt gp-auftauchen">
             <h2 className="gp-h2">{w.anfragenTitel}</h2>
             <p className="gp-lead">{w.anfragenLead(ap?.name || apVorname)}</p>
+            {/* E-585 (18.12.2026): Lieber sprechen? Alle Hotlines, ein Tipp ruft an. */}
+            <p className="gp-lead gp-tel-zeile">{s === "en" ? "Prefer to talk? Call us: " : "Lieber sprechen? Rufen Sie uns an: "}<HotlineNummern en={s === "en"} /></p>
             <div className="gp-faden" ref={fadenRef}>
               {nachrichten.length === 0 && <p className="gp-leise">{w.anfragenLeer}</p>}
               {nachrichten.map((n) => (

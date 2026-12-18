@@ -44,7 +44,7 @@ import { AGENDA } from "./fiaon-onboarding-agenda";
 // E-556: STAAT_WAHL_SATZ steht nicht mehr im Wissen (er sagt „Express“ und „Startgespräch“) — die Eintragungszeiten kommen
 // wörtlich aus dem Team-Leitfaden („Mit Fast-Track trägt Delaware …“), die Daten je Staat bleiben.
 import { BUNDESSTAATEN, EIN_ZEITEN, STAAT_BANKEN, STAAT_VORGABE_NAME, STAATEN_STAND_TEXT, STAATEN_ZUR_WAHL, staatenAufzaehlung } from "./fiaon-global-bundesstaaten";
-import { FIAON_FIRMA } from "./fiaon-firma";
+import { FIAON_FIRMA, FIAON_HOTLINES, hotlinesText } from "./fiaon-firma";
 import { UNTERLAGEN_GRENZEN, WEITERE_UNTERARTEN } from "./fiaon-unterlagen";
 
 // E-IT-C Nachbesserung (08.10.2026): Die Unterlagen-Regel aus derselben Quelle wie die Oberfläche —
@@ -52,9 +52,12 @@ import { UNTERLAGEN_GRENZEN, WEITERE_UNTERARTEN } from "./fiaon-unterlagen";
 const UNTERLAGEN_WISSEN = `Kontoauszug der letzten drei Monate, Ausweis — Personalausweis Vorder- und Rückseite oder die Datenseite des Reisepasses, Handyfoto genügt, auch iPhone-Fotos; jede Datei wird HINZUGEFÜGT, die bisherigen Dateien bleiben — fehlt ein Monat oder die Rückseite, einfach dazuladen statt alles neu; PDF oder Foto bis ${UNTERLAGEN_GRENZEN.mbJeDatei} MB je Datei, bis ${UNTERLAGEN_GRENZEN.dateienJeKategorie} Dateien je Unterlage; „Weitere Unterlagen“ für ${WEITERE_UNTERARTEN.map((u) => u.label).join(", ")} — keine Gesundheitsunterlagen; eine eigene, noch nicht geprüfte Datei kann der Kunde selbst entfernen`;
 
 export const SUPPORT = {
-  // Eine Quelle für die Nummer: shared/fiaon-firma.ts (19.09.2026).
-  telefon: FIAON_FIRMA.telefon,
-  telefonTel: FIAON_FIRMA.telefonTel,
+  // Eine Quelle für die Nummern: shared/fiaon-firma.ts (19.09.2026). E-585 (18.12.2026): ALLE Hotlines statt der toten
+  // +41-Nummer — `telefon` ist der Lesetext mit allen Nummern, `telefonTel` die Hauptnummer für einen einzelnen tel:-Link.
+  telefon: hotlinesText("de"),
+  telefonEn: hotlinesText("en"),
+  telefonTel: FIAON_FIRMA.hotlineTel,
+  hotlines: FIAON_HOTLINES,
   email: "support@fiaon.com",
   firma: "FIAON LTD",
   adresse: "128 City Road, London, EC1V 2NX, United Kingdom",

@@ -544,8 +544,11 @@ export function absenderFuerZiel(ziel: string, env: Record<string, string | unde
   const nr = String(ziel || "").trim();
   const ch = String(env.TWILIO_CALLER_ID_CH || "").trim();
   const at = String(env.TWILIO_CALLER_ID_AT || "").trim();
+  // E-585 Nachtrag 5 (18.12.2026): US-Ziele (IRS, Banken, Partner, Klienten in den USA) sehen unsere US-Hotline.
+  const us = String(env.TWILIO_CALLER_ID_US || "").trim();
   if (nr.startsWith("+41") && ABSENDER_FORM.test(ch)) return ch;
   if (nr.startsWith("+43") && ABSENDER_FORM.test(at)) return at;
+  if (nr.startsWith("+1") && ABSENDER_FORM.test(us)) return us;
   return std;
 }
 

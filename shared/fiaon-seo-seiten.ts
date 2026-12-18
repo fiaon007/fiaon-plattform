@@ -70,6 +70,11 @@ import { SERIOES_KOPF, SERIOES_PFAD, SERIOES_STAND, COMPANIES_HOUSE_URL } from "
 // geschickt bekommen (Termin mit Justin, Kontakt, Impressum, Datenschutz, Cookie-Einstellungen) — vorher das Privatkunden-Bild mit
 // „Das Betriebssystem für Bonität“. Nicht: /agb (AGB des Privat-Produkts) und /termin bzw. /en/book-a-call (Privat-Startgespräch).
 import { ogBusinessBild } from "./fiaon-og-business-regeln";
+import { hotlinesSatz } from "./fiaon-firma";
+// E-585 (18.12.2026): alle Hotlines aus EINER Quelle (shared/fiaon-firma.ts) statt der toten +41-Nummer.
+const HOTLINES_DE = hotlinesSatz("de");
+const HOTLINES_EN = hotlinesSatz("en");
+
 const START_BILD = ogBusinessBild("/"), START_BILD_EN = ogBusinessBild("/en");
 const START_BILD_DE: Pick<SeoSeite, "bild" | "bildAlt"> = START_BILD ? { bild: START_BILD.url, bildAlt: START_BILD.alt } : {};
 const START_BILD_ENG: Pick<SeoSeite, "bild" | "bildAlt"> = START_BILD_EN ? { bild: START_BILD_EN.url, bildAlt: START_BILD_EN.alt } : {};
@@ -821,24 +826,24 @@ export const SEO_SEITEN: Record<string, SeoSeite> = {
   "/kontakt": {
     pfad: "/kontakt", art: "unternehmen", stand: PFEILER, prio: 0.6, ...START_BILD_DE,
     titel: "Kontakt & Support: FIAON erreichen — Telefon, E-Mail",
-    beschreibung: "Schreiben Sie uns Ihr Anliegen, fragen Sie den Assistenten oder lassen Sie sich zurückrufen. Telefon +41 44 244 93 01, support@fiaon.com – werktags.",
+    beschreibung: "Schreiben Sie uns Ihr Anliegen, fragen Sie den Assistenten oder lassen Sie sich zurückrufen. Telefon " + HOTLINES_DE + ", support@fiaon.com – werktags.",
     h1: "Wir sind erreichbar.",
     lead: "Telefon, E-Mail, der FIAON-Assistent oder „Dringend melden“ direkt an die Geschäftsführung: Kunden erreichen ihre Ansprechpartnerin, Interessenten den Vertrieb. Kein Ticket, keine Warteschleife.",
     abschnitte: [
       { h2: "Fragen Sie, was Sie wollen.", text: "Pakete, Ablauf, Zahlung, Startgespräch, Ihre Rechte gegenüber SCHUFA, KSV und CRIF – der Assistent kennt die Plattform im Detail und antwortet sofort. Er sieht keine Kundendaten und ersetzt keine Rechtsberatung." },
       { h2: "Wenn es nicht warten kann.", text: "Eine Frist läuft morgen ab, eine Zahlung ist falsch zugeordnet, ein Brief der Gegenseite braucht sofort eine Antwort: Ihre Meldung landet direkt als Aufgabe mit Priorität „heute“ bei der Geschäftsführung – oder bei Ihrer Ansprechpartnerin." },
-      { h2: "Ein Mensch, der die Akte kennt.", text: "Support: Telefon +41 44 244 93 01, E-Mail support@fiaon.com. Post an FIAON LTD, 128 City Road, London, EC1V 2NX, United Kingdom." },
+      { h2: "Ein Mensch, der die Akte kennt.", text: "Support: Telefon " + HOTLINES_DE + ", E-Mail support@fiaon.com. Post an FIAON LTD, 128 City Road, London, EC1V 2NX, United Kingdom." },
     ],
     weiter: ["/fiaon-erfahrungen", "/team", "/preise", "/privatkunden"],
     krumen: [{ name: "Kontakt", pfad: "/kontakt" }],
     en: {
       pfad: "/en/contact", ...START_BILD_ENG,
       titel: "Contact & support: phone, e-mail, assistant, urgent matters",
-      beschreibung: "FIAON support: phone +41 44 244 93 01, e-mail support@fiaon.com. An assistant that knows the platform, and a direct line to the management.",
+      beschreibung: "FIAON support: phone " + HOTLINES_EN + ", e-mail support@fiaon.com. An assistant that knows the platform, and a direct line to the management.",
       h1: "We are reachable.",
       lead: "A person on the phone, an answer by e-mail, an assistant that knows the platform — and a direct line for everything that cannot wait.",
       abschnitte: [
-        { h2: "Three ways to reach us", text: "Phone +41 44 244 93 01 on weekdays, in German and English. E-mail support@fiaon.com with a reply usually on the same working day. Urgent matters straight to the management with priority today.", punkte: ["Customers reach their contact person directly in the customer area under Help", "The assistant answers questions about plans, process and rights straight away — it sees no customer data", "Post: FIAON LTD, 128 City Road, London, EC1V 2NX, United Kingdom"] },
+        { h2: "Three ways to reach us", text: "Phone " + HOTLINES_EN + " on weekdays, in German and English. E-mail support@fiaon.com with a reply usually on the same working day. Urgent matters straight to the management with priority today.", punkte: ["Customers reach their contact person directly in the customer area under Help", "The assistant answers questions about plans, process and rights straight away — it sees no customer data", "Post: FIAON LTD, 128 City Road, London, EC1V 2NX, United Kingdom"] },
       ],
       weiter: ["/termin", "/hilfe"],
       krumen: [{ name: "Contact & support", pfad: "/en/contact" }],
@@ -1088,7 +1093,7 @@ export const SEO_SEITEN: Record<string, SeoSeite> = {
       lead: "Eight topics, the same answers as on the phone and in the assistant. Search — or open the topic that is on your mind.",
       abschnitte: [
         { h2: "Eight topics", text: "Application and start, payment and instalments, report and entries, letters and deadlines, account and card, cancellation and withdrawal, privacy and security, joining the team — every answer follows the same rules as on the phone: bank-confirmed means paid, the bank decides on account and card, twelve monthly instalments, then cancellable monthly and informally." },
-        { h2: "Three ways to a person", text: "The assistant on the contact page answers straight away. Customers reach their contact person in the customer area under Help. Everyone else: support +41 44 244 93 01 on weekdays or support@fiaon.com, a reply within one working day." },
+        { h2: "Three ways to a person", text: "The assistant on the contact page answers straight away. Customers reach their contact person in the customer area under Help. Everyone else: by phone on weekdays on " + HOTLINES_EN + ", otherwise by e-mail at support@fiaon.com, a reply within one working day." },
       ],
       weiter: ["/kontakt", "/termin"],
       krumen: [{ name: "Help", pfad: "/en/help" }],
@@ -2377,7 +2382,7 @@ export const SEO_SEITEN: Record<string, SeoSeite> = {
     h1: "Impressum / Legal Notice",
     // E-530 (25.11.2026, Prüfung A14): Vertretung und Verantwortung stehen jetzt auch im Vorab-Text — vorher nur im Browser
     // (client/src/pages/impressum.tsx), Crawler lasen auf der Pflichtseite keinen Namen.
-    lead: "FIAON LTD, 128 City Road, London, EC1V 2NX, United Kingdom. Company Registration Number 17318250. Kontakt: support@fiaon.com, Telefon +41 44 244 93 01. Vertreten durch den vertretungsberechtigten Director Justin Schwarzott. Verantwortlich für redaktionelle und journalistische Inhalte (§ 18 Abs. 2 MStV): Justin Schwarzott, Anschrift wie oben.",
+    lead: "FIAON LTD, 128 City Road, London, EC1V 2NX, United Kingdom. Company Registration Number 17318250. Kontakt: support@fiaon.com, Telefon " + HOTLINES_DE + ". Vertreten durch den vertretungsberechtigten Director Justin Schwarzott. Verantwortlich für redaktionelle und journalistische Inhalte (§ 18 Abs. 2 MStV): Justin Schwarzott, Anschrift wie oben.",
     weiter: ["/privacy", "/agb", "/widerrufsbelehrung", "/kontakt"],
     krumen: [{ name: "Impressum", pfad: "/impressum" }],
   },

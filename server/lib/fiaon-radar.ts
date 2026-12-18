@@ -68,7 +68,7 @@ import {
 } from "@shared/fiaon-radar";
 import { GLOBAL_PAKETE, GLOBAL_KAPITAL_FREI, globalPreisText, globalKapital } from "@shared/fiaon-global";
 import { globalWortPruefen } from "@shared/fiaon-global-wortregeln";
-import { FIAON_FIRMA } from "@shared/fiaon-firma";
+import { FIAON_FIRMA, hotlinesNummern } from "@shared/fiaon-firma";
 import { signaturHtml, signaturText, signaturAlsText, persoenlicheMailHtml, persoenlicheMailText, maraSignatur } from "./fiaon-signatur";
 
 // ── Einstellungen ────────────────────────────────────────────────────────────
@@ -94,7 +94,8 @@ export function radarAbsender() {
   return {
     name: process.env.RADAR_ABSENDER_NAME || FIAON_FIRMA.director,
     rolle: process.env.RADAR_ABSENDER_ROLLE || "Gründer · FIAON Global",
-    telefon: process.env.RADAR_ABSENDER_TELEFON || FIAON_FIRMA.telefon,
+    // E-585 (18.12.2026): alle Hotlines statt der toten +41-Nummer (Signatur, Brief, Widerspruch-Satz).
+    telefon: process.env.RADAR_ABSENDER_TELEFON || hotlinesNummern(),
   };
 }
 const KI_ZEIT_MS = 240_000;

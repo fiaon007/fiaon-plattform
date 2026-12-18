@@ -20,7 +20,61 @@ export const FIAON_FIRMA = {
   // Widerrufsbelehrung gehört (Pflichtangabe seit 2022) und die Business-Welt sie zeigt, steht sie hier.
   telefon: "+41 44 244 93 01",
   telefonTel: "+41442449301",
+  // E-585 (18.12.2026): Die +41-Nummer oben ist seit 02.11. TOT und steht nur noch, wo angenommene Verträge
+  // wortgleich bleiben müssen. Überall sonst gilt die Hotline — die erste aus FIAON_HOTLINES.
+  hotline: "+49 89 41434379",
+  hotlineTel: "+498941434379",
 } as const;
+
+// ═══════════════════════════════════════════════════════════════════════════
+// DIE FIAON-HOTLINES (E-585 Nachtrag 5, 18.12.2026)
+//
+// Justin: „Auf JEDER Seite, wo eine Nummer steht, muss die neue Nummer stehen — so viele Nummern wie möglich,
+// nur eine Nummer ist blöd.“ Jede Nummer hier ist eine echte FIAON-Hotline bei Twilio (Ansage, Sprachwahl
+// 1 Deutsch / 2 English, Warteschleife, Team, Mailbox). Eine neue Nummer = eine Zeile hier + Twilio-Nummer
+// auf /api/fiaon/telefon/eingehend zeigen lassen (Notfall-Weg + Status-Rückmeldung wie bei der 089).
+// Reihenfolge = Anzeige-Reihenfolge; die erste ist die Hauptnummer.
+// ═══════════════════════════════════════════════════════════════════════════
+export interface FiaonHotline {
+  /** ISO-Land der Nummer. */
+  land: string;
+  /** Land zum Anzeigen. */
+  landDe: string;
+  landEn: string;
+  /** Zum Lesen (mit Leerzeichen). */
+  anzeige: string;
+  /** Für tel:-Links (E.164). */
+  tel: string;
+}
+
+export const FIAON_HOTLINES: readonly FiaonHotline[] = [
+  { land: "DE", landDe: "Deutschland", landEn: "Germany", anzeige: "+49 89 41434379", tel: "+498941434379" },
+  // 18.12.2026: Miami gekauft (Justins Ja, 1,15 $/Monat) — passt zu den Florida-Gesellschaften; erste US-Nummer (SS-4, Absender USA).
+  { land: "US", landDe: "USA · Miami", landEn: "USA · Miami", anzeige: "+1 786 422 5549", tel: "+17864225549" },
+  { land: "US", landDe: "USA · Kalifornien", landEn: "USA · California", anzeige: "+1 951 618 2692", tel: "+19516182692" },
+] as const;
+
+/** Alle Hotlines als eine Zeile: „+49 89 41434379 (Deutschland) · +1 951 618 2692 (USA)“. */
+export function hotlinesText(sprache: "de" | "en" = "de", trenner = " · "): string {
+  return FIAON_HOTLINES.map((h) => `${h.anzeige} (${sprache === "en" ? h.landEn : h.landDe})`).join(trenner);
+}
+
+/** Alle Hotlines im Satz: „+49 89 41434379 (Deutschland) oder +1 951 618 2692 (USA)“ — bei drei und mehr mit Kommas. */
+export function hotlinesSatz(sprache: "de" | "en" = "de"): string {
+  const teile = FIAON_HOTLINES.map((h) => `${h.anzeige} (${sprache === "en" ? h.landEn : h.landDe})`);
+  const oder = sprache === "en" ? " or " : " oder ";
+  return teile.length <= 1 ? (teile[0] ?? "") : `${teile.slice(0, -1).join(", ")}${oder}${teile[teile.length - 1]}`;
+}
+
+/** Nur die Nummern: „+49 89 41434379 · +1 951 618 2692“ — für knappe Stellen (Signatur, Brief). */
+export function hotlinesNummern(trenner = " · "): string {
+  return FIAON_HOTLINES.map((h) => h.anzeige).join(trenner);
+}
+
+/** Die Hotline eines Landes (z. B. "US" für das SS-4 der IRS), sonst die Hauptnummer. */
+export function hotlineFuer(land: string): FiaonHotline {
+  return FIAON_HOTLINES.find((h) => h.land === land) ?? FIAON_HOTLINES[0];
+}
 
 // 28.10.2026 (E-454): KI-Suchen verwechselten FIAON mit ähnlich klingenden Namen. Ein Satz, der das klärt —
 // für das Schema (disambiguatingDescription) und /llms.txt. Nur die Namen, keine Aussage über diese Anbieter.

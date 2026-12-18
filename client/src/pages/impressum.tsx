@@ -1,6 +1,7 @@
 import { useEffect } from "react";
 import GlassNav from "@/components/GlassNav";
 import PremiumFooter from "@/components/PremiumFooter";
+import { FIAON_HOTLINES } from "@shared/fiaon-firma";
 
 export default function ImpressumPage() {
   useEffect(() => {
@@ -83,6 +84,10 @@ export default function ImpressumPage() {
                 <h2 className="text-xl font-semibold text-gray-900 mb-4">Kontakt</h2>
                 <div className="space-y-2 text-gray-700">
                   <p>E-Mail: support@fiaon.com</p>
+                  {/* E-585 (18.12.2026): alle Hotlines aus EINER Quelle (shared/fiaon-firma.ts). */}
+                  {FIAON_HOTLINES.map((h) => (
+                    <p key={h.tel}>Telefon ({h.landDe}): <a href={`tel:${h.tel}`} className="text-blue-700 hover:underline whitespace-nowrap">{h.anzeige}</a></p>
+                  ))}
                   <p className="text-sm text-gray-500">Die Kontaktaufnahme ist in deutscher und englischer Sprache möglich.</p>
                 </div>
               </div>
@@ -259,6 +264,7 @@ export default function ImpressumPage() {
                   <p><strong>Registrar:</strong> Companies House (England and Wales)</p>
                   <p><strong>Company Registration Number:</strong> 17318250</p>
                   <p><strong>Contact:</strong> support@fiaon.com (correspondence in English and German)</p>
+                  <p><strong>Phone:</strong> {FIAON_HOTLINES.map((h, i) => <span key={h.tel}>{i > 0 ? " · " : ""}<a href={`tel:${h.tel}`} className="text-blue-700 hover:underline whitespace-nowrap">{h.anzeige}</a> ({h.landEn})</span>)}</p>
                   <p><strong>Responsible for editorial content (§ 18 (2) MStV):</strong> Justin Schwarzott, c/o FIAON LTD, 128 City Road, London, EC1V 2NX, United Kingdom</p>
                 </div>
               </div>

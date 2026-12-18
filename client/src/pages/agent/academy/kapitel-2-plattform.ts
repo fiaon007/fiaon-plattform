@@ -159,7 +159,7 @@ export const KAPITEL_2: KapitelInhalt = {
       einleitung: "fiaon.com/kontakt: Telefon, E-Mail, ein KI-Assistent, der die Plattform kennt – und „Dringend melden“.",
       bloecke: [
         ul(
-          `Support: ${SUPPORT.telefon} · ${SUPPORT.email}. Die Nummer steht auch im Kundenbereich.`,
+          `Support: ${SUPPORT.telefon} · ${SUPPORT.email}. Die Nummern stehen auch im Kundenbereich und im Kundenportal von FIAON Global.`,
           "KI-Assistent: Antwortet Interessenten und Kunden auf Fragen zu FIAON und Bonität – mit demselben Wissen, das dieser Academy zugrunde liegt (shared/fiaon-wissen.ts). Er hat keinen Zugriff auf Kundendaten und sagt das auch.",
           "„Dringend melden“: Erzeugt sofort eine Aufgabe mit Priorität „heute“ in der Liste der Geschäftsführung – oder, wenn der Kunde eingeloggt ist und „Ansprechpartner“ wählt, direkt bei dir unter Tasks.",
           "Anliegen aus dem Kundenbereich (Hilfe) landen unter Tickets – eigene Kunden zuerst, dann der Pool.",

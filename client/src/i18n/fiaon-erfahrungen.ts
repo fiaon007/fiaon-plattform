@@ -6,6 +6,11 @@
 // keine Frist in Stunden). Das Produkt ist die FIAON-Bonitätsauswertung aus
 // Ausweis und Kontoauszügen; die Datenkopie fordert der Kunde selbst an.
 // ═══════════════════════════════════════════════════════════════════════════
+import { hotlinesSatz } from "@shared/fiaon-firma";
+// E-585 (18.12.2026): alle Hotlines aus EINER Quelle (shared/fiaon-firma.ts) statt der toten +41-Nummer.
+const HOTLINES_DE = hotlinesSatz("de");
+const HOTLINES_EN = hotlinesSatz("en");
+
 const de = {
   metaTitel: "FIAON Erfahrungen: So arbeitet FIAON",
   metaBeschreibung: "FIAON Erfahrungen: bankbestätigte Zahlen, der Ablauf in drei Schritten, was wir nicht versprechen – und ein Seriositäts-Check, der für jeden Anbieter gilt.",
@@ -39,7 +44,7 @@ const de = {
   keineWarn: "Keine Warnzeichen", vonSechs: (n: number) => `${n} von 6 Warnzeichen`, genauHinsehen: (n: number) => `${n} Warnzeichen – genau hinsehen`,
   bestehtCheck: "Dieser Anbieter besteht den Check.", fingerWeg: "Finger weg – oder zumindest: nichts unterschreiben, nichts vorab zahlen.", nachfragen: "Fragen Sie nach, bevor Sie beauftragen.",
   soWir: "So beantworten wir die sechs Fragen für FIAON",
-  soWirText: "Garantie: nein. Erfolgsbeteiligung: nein, Festpreis. Kostenlose Rechte: stehen auf jeder Werkzeugseite. Impressum: FIAON LTD, Company No. 17318250, 128 City Road, London – Support +41 44 244 93 01. Zeitdruck: keiner. Laufzeit: zwölf Monatsraten, danach monatlich kündbar. Einsicht: jeder Schritt im Kundenbereich, jedes Schreiben vor dem Versand freigegeben.",
+  soWirText: "Garantie: nein. Erfolgsbeteiligung: nein, Festpreis. Kostenlose Rechte: stehen auf jeder Werkzeugseite. Impressum: FIAON LTD, Company No. 17318250, 128 City Road, London – Support " + HOTLINES_DE + ". Zeitdruck: keiner. Laufzeit: zwölf Monatsraten, danach monatlich kündbar. Einsicht: jeder Schritt im Kundenbereich, jedes Schreiben vor dem Versand freigegeben.",
   warnH2a: "Woran Sie unseriöse Anbieter ", warnH2b: "erkennen.", warnLead: "Diese Kriterien gelten für jeden in diesem Markt – auch für uns. Prüfen Sie beides.",
   warn: [
     { tag: "Warnzeichen 1", titel: "Löschgarantien", text: "„Wir löschen jeden Eintrag“ ist rechtlich unmöglich: Berechtigte, zulässig gemeldete Einträge bleiben bis zum Fristablauf. Seriös ist, wer Ihnen vorher sagt, welcher Eintrag bleibt." },
@@ -115,7 +120,7 @@ const en: typeof de = {
   keineWarn: "No warning signs", vonSechs: (n: number) => `${n} of 6 warning signs`, genauHinsehen: (n: number) => `${n} warning sign${n === 1 ? "" : "s"} — look closely`,
   bestehtCheck: "This provider passes the check.", fingerWeg: "Stay away — or at least: sign nothing, pay nothing in advance.", nachfragen: "Ask before you engage them.",
   soWir: "How we answer the six questions for FIAON",
-  soWirText: "Guarantee: no. Success fee: no, fixed price. Free rights: stated on every tool page. Legal notice: FIAON LTD, Company No. 17318250, 128 City Road, London — support +41 44 244 93 01. Time pressure: none, cancellable to the end of the month. Insight: every step in the customer area, every letter approved before sending.",
+  soWirText: "Guarantee: no. Success fee: no, fixed price. Free rights: stated on every tool page. Legal notice: FIAON LTD, Company No. 17318250, 128 City Road, London — support " + HOTLINES_EN + ". Time pressure: none, cancellable to the end of the month. Insight: every step in the customer area, every letter approved before sending.",
   warnH2a: "How to recognise ", warnH2b: "dubious providers.", warnLead: "These criteria apply to everyone in this market — including us. Check both.",
   warn: [
     { tag: "Warning sign 1", titel: "Deletion guarantees", text: "“We delete every entry” is legally impossible: justified, lawfully reported entries stay until the deadline expires. A serious provider tells you beforehand which entry stays." },

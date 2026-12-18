@@ -7,7 +7,7 @@
 // Quelle wie das PDF). Hier steht nur, was der Bildschirm sagt.
 // 19.09.2026 (E-191): auch für Privatpersonen — Widerruf, Beginn, Endpreis.
 // ═══════════════════════════════════════════════════════════════════════════
-import { FIAON_FIRMA } from "@shared/fiaon-firma";
+import { hotlinesSatz } from "@shared/fiaon-firma";
 
 const de = {
   metaTitel: "Auftrag — FIAON Global",
@@ -165,7 +165,7 @@ const de = {
   faellig: "Zahlbar bis",
   kopieren: "Kopieren",
   kopiert: "Kopiert",
-  zweckHinweis: `Bitte geben Sie den Verwendungszweck genau so an — daran erkennen wir Ihre Zahlung. Dieselbe Bankverbindung steht auf Ihrer Rechnung. Nennt Ihnen jemals eine E-Mail eine andere, rufen Sie uns an, bevor Sie überweisen: ${FIAON_FIRMA.telefon}.`,
+  zweckHinweis: `Bitte geben Sie den Verwendungszweck genau so an — daran erkennen wir Ihre Zahlung. Dieselbe Bankverbindung steht auf Ihrer Rechnung. Nennt Ihnen jemals eine E-Mail eine andere, rufen Sie uns an, bevor Sie überweisen: ${hotlinesSatz("de")}.`,
   vertragPdf: "Vertrag (PDF)",
   rechnungPdf: "Rechnung (PDF)",
   zahlungsseite: "Zahlungsseite mit QR-Code öffnen",
@@ -316,7 +316,7 @@ const en: typeof de = {
   faellig: "Payable by",
   kopieren: "Copy",
   kopiert: "Copied",
-  zweckHinweis: `Please enter the payment reference exactly as shown — that is how we identify your payment. The same bank details are on your invoice. If an email ever gives you different details, call us before you transfer: ${FIAON_FIRMA.telefon}.`,
+  zweckHinweis: `Please enter the payment reference exactly as shown — that is how we identify your payment. The same bank details are on your invoice. If an email ever gives you different details, call us before you transfer: ${hotlinesSatz("en")}.`,
   vertragPdf: "Contract (PDF)",
   rechnungPdf: "Invoice (PDF)",
   zahlungsseite: "Open payment page with QR code",

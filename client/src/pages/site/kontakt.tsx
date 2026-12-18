@@ -12,7 +12,7 @@ import { Dunkel, Block, Licht, Knopf, Auf, Glas, Fragen } from "@/components/sit
 import NeuralSphere from "@/components/home3d/NeuralSphere";
 import KiChat from "@/components/site/KiChat";
 import { SUPPORT } from "@shared/fiaon-wissen";
-import { useWoerter } from "@/i18n/sprache";
+import { useWoerter, useSprache } from "@/i18n/sprache";
 import { KONTAKT_WOERTER } from "@/i18n/kontakt";
 import "@/styles/kontakt.css";
 // E-533 (25.11.2026): dunkles Kino-Glas (nur Optik und Bewegung — Inhalte und Menü unverändert).
@@ -20,6 +20,7 @@ import "@/styles/dunkel-kino.css";
 
 export default function Kontakt() {
   const t = useWoerter(KONTAKT_WOERTER);
+  const en = useSprache() === "en";
   const [f, setF] = useState({ name: "", email: "", telefon: "", text: "", an: "geschaeftsfuehrung" as "geschaeftsfuehrung" | "ansprechpartner" });
   const [stand, setStand] = useState<{ ok: boolean; text: string } | null>(null);
   const [laeuft, setLaeuft] = useState(false);
@@ -47,7 +48,12 @@ export default function Kontakt() {
             <h1 className="dk-h1">{t.h1a}<span className="dk-verlauf">{t.h1b}</span></h1>
             <p className="dk-lead">{t.lead}</p>
             <div className="kt-wege">
-              <a href={`tel:${SUPPORT.telefonTel}`} className="kt-weg"><small>{t.telefon}</small><b>{SUPPORT.telefon}</b><span>{t.telefonSatz}</span></a>
+              {/* E-585 (18.12.2026): eine Karte, ALLE Hotlines (Land klein davor, jede Nummer ein Tipp-zum-Anrufen). */}
+              <div className="kt-weg kt-weg-tel"><small>{t.telefon}</small>
+                {SUPPORT.hotlines.map((h) => (
+                  <a key={h.tel} href={`tel:${h.tel}`} className="kt-nr"><em>{en ? h.landEn : h.landDe}</em><b>{h.anzeige}</b></a>
+                ))}
+                <span>{t.telefonSatz}</span></div>
               <a href={`mailto:${SUPPORT.email}`} className="kt-weg"><small>{t.email}</small><b>{SUPPORT.email}</b><span>{t.emailSatz}</span></a>
               <a href="#dringend" className="kt-weg hervor"><small>{t.dringend}</small><b>{t.dringendTitel}</b><span>{t.dringendSatz}</span></a>
             </div>

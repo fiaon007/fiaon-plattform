@@ -18,7 +18,7 @@
 // ═══════════════════════════════════════════════════════════════════════════
 import type { FormularKontext, Fehlend } from "./fiaon-global-us-dokumente";
 import { mitgliederVon, bundesstaatName, adresseZweizeilig } from "./fiaon-global-us-dokumente";
-import { FIAON_FIRMA } from "./fiaon-firma";
+import { FIAON_FIRMA, hotlineFuer } from "./fiaon-firma";
 
 export const IRS_FORMULARE = {
   irs_ss4: { datei: "fss4.pdf", revision: "Rev. December 2025", quelle: "https://www.irs.gov/pub/irs-pdf/fss4.pdf" },
@@ -49,9 +49,19 @@ export interface IrsBelegung { felder: IrsFeld[]; fehlend: Fehlend[]; hinweise: 
 const knapp = (v: unknown) => String(v ?? "").replace(/\s+/g, " ").trim();
 const datumUs = (iso: string | null | undefined) => (iso && /^\d{4}-\d{2}-\d{2}/.test(iso) ? `${iso.slice(5, 7)}/${iso.slice(8, 10)}/${iso.slice(0, 4)}` : "");
 
+/**
+ * Die Telefonnummer, unter der die IRS uns erreicht: die US-Hotline (E-585, 18.12.2026 — vorher die tote +41-Nummer),
+ * in US-Schreibweise „(951) 618-2692“. Gibt es keine US-Nummer, die Hauptnummer international.
+ */
+export function fiaonDesigneeTelefon(): string {
+  const h = hotlineFuer("US");
+  const m = /^\+1(\d{3})(\d{3})(\d{4})$/.exec(h.tel);
+  return m ? `(${m[1]}) ${m[2]}-${m[3]}` : h.anzeige;
+}
+
 /** Third Party Designee / Appointee: FIAON (FIAON_FIRMA) — im Mandat überschreibbar, Fax aus der Umgebung (FIAON_GLOBAL_FAX). */
 export function fiaonDesignee(fax?: string | null): { name: string; adresse: string; telefon: string; fax: string } {
-  return { name: `${FIAON_FIRMA.name} (${FIAON_FIRMA.director}, Director)`, adresse: `${FIAON_FIRMA.strasse}, ${FIAON_FIRMA.ortZeile}, ${FIAON_FIRMA.land}`, telefon: FIAON_FIRMA.telefon, fax: knapp(fax) };
+  return { name: `${FIAON_FIRMA.name} (${FIAON_FIRMA.director}, Director)`, adresse: `${FIAON_FIRMA.strasse}, ${FIAON_FIRMA.ortZeile}, ${FIAON_FIRMA.land}`, telefon: fiaonDesigneeTelefon(), fax: knapp(fax) };
 }
 
 /** IRS Form SS-4 — welche Felder woher. `umgebung.fax` = FIAON_GLOBAL_FAX. */
@@ -114,7 +124,7 @@ export function ss4Belegung(k: FormularKontext, umgebung: { fax?: string | null 
   // Third Party Designee = FIAON
   const d = fiaonDesignee(umgebung.fax);
   setz("Designee", "f1_40[0]", knapp(s4.designeeName) || d.name, "FIAON (FIAON_FIRMA) bzw. Mandat", "Name des Third Party Designee");
-  setz("Designee", "f1_41[0]", knapp(s4.designeeTelefon) || d.telefon, "FIAON_FIRMA.telefon", "Telefon des Designee");
+  setz("Designee", "f1_41[0]", knapp(s4.designeeTelefon) || d.telefon, "FIAON-US-Hotline (FIAON_HOTLINES)", "Telefon des Designee");
   setz("Designee", "f1_42[0]", knapp(s4.designeeAdresse) || d.adresse, "FIAON_FIRMA (Anschrift)", "Anschrift des Designee");
   const fax = knapp(s4.designeeFax) || d.fax;
   if (fax) setz("Designee", "f1_43[0]", fax, "FIAON_GLOBAL_FAX bzw. Mandat");

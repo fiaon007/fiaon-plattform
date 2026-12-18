@@ -26,6 +26,7 @@
 // ═══════════════════════════════════════════════════════════════════════════
 import fs from "fs";
 import path from "path";
+import { hotlinesSatz } from "../shared/fiaon-firma";
 // E-510 (13.11.2026): Die Fragen der Global-Startseite kommen aus dem geladenen Wörterbuch — manche Antworten setzen
 // ihre Beträge aus der Preisquelle ein und sind deshalb keine reine Zeichenkette mehr (das Suchmuster fände sie nicht).
 import { GLOBAL_WOERTER } from "../client/src/i18n/global";
@@ -164,7 +165,11 @@ function erzeugen(): string {
       const re = new RegExp(`\\n  ${block}: \\{`); const m = re.exec(text); if (!m) return "";
       const rest = text.slice(m.index + 1); const ende = rest.search(/\n  [a-z]+: \{/); return ende < 0 ? rest : rest.slice(0, ende);
     };
-    const quelltext = quelltextRoh;
+    // E-585 (18.12.2026): Die Wörterbücher setzen die Hotline-Nummern aus EINER Quelle ein („…" + HOTLINES_DE + "…").
+    // Für die FAQPage wird genau dieser Text aufgelöst — dieselben Worte, die der Besucher sieht.
+    const quelltext = quelltextRoh
+      .split('" + HOTLINES_DE + "').join(hotlinesSatz("de").replace(/"/g, '\\"'))
+      .split('" + HOTLINES_EN + "').join(hotlinesSatz("en").replace(/"/g, '\\"'));
     pfad = pfad.replace(/@\w+$/, "");
     // Zweisprachiges Wörterbuch: „/de-pfad|/en-pfad" — der Quelltext wird an
     // `const en` geteilt, jede Hälfte gehört zu ihrer Seite.

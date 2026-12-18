@@ -300,6 +300,26 @@ async function main(): Promise<void> {
     ok(`ohne Twilio-Signatur abgewiesen: ${p.split("?")[0]}`, r.status === 403, String(r.status));
   }
 
+  // ══ E. US-/London-Nummer: englische Ansage, dann Sprachwahl (E-585 Nachtrag 5) ══════
+  titel("E. Englische Nummer: Ansage englisch, Sprachwahl, ohne Taste Englisch, Taste 1 → Deutsch mit deutschem Hinweis");
+  const startEn = await h.twimlHotlineStart({ anrufId: 77, anrufer: "+15550000002", hotlineNummer: "+19510000000", sprache: "en", aufnahmeCallback: "x" });
+  ok("US-Nummer: englische Ansage + Sprachwahl, Standard Englisch", startEn.mitAuswahl && startEn.xml.includes("/ton/begruessung_en.wav")
+    && startEn.xml.includes("/ton/sprachwahl.wav") && startEn.xml.includes("std=en"), startEn.xml);
+  const startDe = await h.twimlHotlineStart({ anrufId: 78, anrufer: "+15550000002", hotlineNummer: "+498941434379", sprache: "de", aufnahmeCallback: "x" });
+  ok("089: deutsche Ansage + Sprachwahl, ohne std", startDe.xml.includes("/ton/begruessung_de.wav") && !startDe.xml.includes("std=en"), startDe.xml);
+  rufe.length = 0;
+  const us1 = await neuerAnruf("CAkundeUS1");
+  const ohneTaste = await twilio(`/telefon/hotline/sprache?anruf=${us1}&std=en`, { Digits: "", From: "+491709999999", To: "+19510000000", CallSid: "CAkundeUS1" });
+  ok("US-Nummer ohne Taste → Englisch in der Schleife", ohneTaste.text.includes("sprache=en") && !ohneTaste.text.includes("hinweis_de"), ohneTaste.text.slice(0, 300));
+  const us2 = await neuerAnruf("CAkundeUS2");
+  const taste1 = await twilio(`/telefon/hotline/sprache?anruf=${us2}&std=en`, { Digits: "1", From: "+491709999999", To: "+19510000000", CallSid: "CAkundeUS2" });
+  ok("US-Nummer + Taste 1 → deutscher Aufnahme-Hinweis, dann deutsche Schleife", taste1.text.includes("/ton/hinweis_de.wav") && taste1.text.includes("sprache=de")
+    && taste1.text.indexOf("hinweis_de") < taste1.text.indexOf("<Enqueue"), taste1.text.slice(0, 400));
+  const de2 = await neuerAnruf("CAkundeDE2");
+  const taste2 = await twilio(`/telefon/hotline/sprache?anruf=${de2}`, { Digits: "2", From: "+491709999999", To: "+498941434379", CallSid: "CAkundeDE2" });
+  ok("089 + Taste 2 → englische Schleife (Hinweis steckt in warten_en_1)", taste2.text.includes("sprache=en") && !taste2.text.includes("hinweis_de"), taste2.text.slice(0, 300));
+  await warte(400);
+
   // Prüf-Durchlauf: der Prüfanruf geht nur ans Prüfziel, nie ans Team.
   process.env.TELEFON_PRUEFZIEL = "+19510000000";
   rufe.length = 0;

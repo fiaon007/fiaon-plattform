@@ -6,6 +6,12 @@
 .kt-weg small{font:500 10.5px/1 'Inter',sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#93c5fd}
 .kt-weg b{font:400 17px/1.2 'Inter',sans-serif;color:#fff;letter-spacing:-.01em}
 .kt-weg span{font-size:12.5px;color:#9ca3af}
+/* E-585: die Telefon-Karte trägt alle Hotlines — je Zeile Land (klein) und Nummer, jede antippbar. */
+.kt-weg-tel{cursor:default}
+.kt-weg-tel:hover{transform:none}
+.kt-nr{display:flex;align-items:baseline;gap:10px;text-decoration:none;color:inherit;padding:2px 0}
+.kt-nr em{font:500 10.5px/1 'Inter',sans-serif;font-style:normal;letter-spacing:.12em;text-transform:uppercase;color:#93c5fd;opacity:.75;min-width:96px}
+.kt-nr:hover b{color:#bfdbfe}
 .kt-weg.hervor{background:linear-gradient(135deg,rgba(37,99,235,.22),rgba(255,255,255,.04));border-color:rgba(96,165,250,.45)}
 .kt-szene{min-height:380px}
 /* Assistent */

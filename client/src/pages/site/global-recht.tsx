@@ -52,7 +52,8 @@ function Kopf({ auge, h1, h1b, lead }: { auge: string; h1: string; h1b?: string;
 // ── /business/widerrufsbelehrung ────────────────────────────────────────────
 export function GlobalWiderrufsbelehrungSeite() {
   const en = useSprache() === "en";
-  const b = globalWiderrufsbelehrung(en ? "en" : "de");
+  // E-594: die aktuelle Belehrung mit der Hotline.
+  const b = globalWiderrufsbelehrung(en ? "en" : "de", "hotline");
   return (
     <Dunkel seite="business" sprache={en ? "en" : "de"} titel={en ? "Withdrawal instructions — FIAON Global" : "Widerrufsbelehrung — FIAON Global"} beschreibung={en ? "The withdrawal instructions for consumers who instruct FIAON Global — with the model withdrawal form." : "Die Widerrufsbelehrung für Verbraucher, die FIAON Global ein Mandat erteilen — mit Muster-Widerrufsformular."}>
       <div className="fg fd gr kino">

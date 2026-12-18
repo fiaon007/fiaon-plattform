@@ -20,7 +20,8 @@ import PremiumFooter from "@/components/PremiumFooter";
 import { globalWiderrufsbelehrung } from "@shared/fiaon-global-widerruf";
 import { AUSKUNFT_WIDERRUF } from "@shared/fiaon-auskunft-widerruf";
 
-const WB = globalWiderrufsbelehrung("de");
+// E-594 (18.12.2026): die aktuelle Belehrung — mit der Hotline (angenommene Verträge tragen ihre eigene Anlage).
+const WB = globalWiderrufsbelehrung("de", "hotline");
 
 export default function WiderrufsbelehrungPage() {
   useEffect(() => {

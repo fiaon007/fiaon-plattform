@@ -67,7 +67,8 @@ export const PAKET_MIT_AUSKUNFT_PFAD = "/antrag?src=auskunft&auskunft=1";
  * 2026-10-15 (E-365): privat ist die Leistung die FIAON-Bonitätsauswertung — Leistungszeile,
  * Endzeile, Auftrag (AUSKUNFT_AUFTRAG_FASSUNG 2026-10-15) und Leistungszeit neu.
  */
-export const BESTELL_FASSUNG = "2026-10-15";
+// E-594 (18.12.2026): Belehrung und Kontaktzeile mit der Hotline (AUSKUNFT_WIDERRUF_FASSUNG 2026-12-18).
+export const BESTELL_FASSUNG = "2026-12-18";
 
 /** Der Knopf nach § 312j Abs. 3 BGB — wörtlich, ohne Zusatz. */
 export const BESTELL_KNOPF = "Zahlungspflichtig bestellen";

@@ -849,9 +849,10 @@ const KS12 = await import("../server/lib/fiaon-global-angebot-kapital-c");
   const TA = C.kapitalCTempoFassungAus;
   // E-512 (13.11.2026): die aktuelle Fassung ist jetzt „E-512“ (E-487 + erweitertes Ruhen); so angenommene E-487-Verträge bleiben E-487.
   // E-590 (17.12.2026): die aktuelle Fassung ist jetzt „E-590“ (E-512 + ITIN als eigene Leistung); so angenommene E-512-Verträge bleiben E-512.
-  ok(C.KAPITAL_C_TEMPO_FASSUNG === "E-590" && TA({ angenommen: false }) === "E-590" && TA({ angenommen: false, schalter: { tempoFassung: "" } }) === "E-590"
-    && TA({ angenommen: false, schalter: { tempoFassung: "E-512" } }) === "E-590"
-    && TA({ angenommen: true, schalter: { tempoFassung: "E-512" } }) === "E-512" && TA({ angenommen: true, schalter: { tempoFassung: "E-590" } }) === "E-590"
+  // E-594 (18.12.2026): die aktuelle Fassung ist jetzt „E-594“ (E-590 + Hotline in Belehrung und Vertragspartner); so angenommene E-590-Verträge bleiben E-590.
+  ok(C.KAPITAL_C_TEMPO_FASSUNG === "E-594" && TA({ angenommen: false }) === "E-594" && TA({ angenommen: false, schalter: { tempoFassung: "" } }) === "E-594"
+    && TA({ angenommen: false, schalter: { tempoFassung: "E-512" } }) === "E-594" && TA({ angenommen: false, schalter: { tempoFassung: "E-590" } }) === "E-594"
+    && TA({ angenommen: true, schalter: { tempoFassung: "E-512" } }) === "E-512" && TA({ angenommen: true, schalter: { tempoFassung: "E-590" } }) === "E-590" && TA({ angenommen: true, schalter: { tempoFassung: "E-594" } }) === "E-594"
     && TA({ angenommen: true }) === "" && TA({ angenommen: true, schalter: {} }) === "" && TA({ angenommen: true, schalter: { tempoFassung: "E-487" } }) === "E-487"
     && TA({ angenommen: true, schalter: { tempoFassung: "" } }) === "" && TA({ angenommen: true, schalter: null }) === "" && TA({ angenommen: true, schalter: { tempoFassung: 487 } }) === "",
   "kapitalCTempoFassungAus: offen → aktuell; angenommen → nur der Annahmevermerk (Text), sonst leer (Bestand)");
@@ -1009,8 +1010,8 @@ const KS12 = await import("../server/lib/fiaon-global-angebot-kapital-c");
   ok(C.kapitalCVertragsstand(C.KAPITAL_C_FASSUNG, "E-487") === "09.11.2026" && C.kapitalCVertragsstand(C.KAPITAL_C_FASSUNG, "") === "27.10.2026" && C.kapitalCVertragsstand(C.KAPITAL_C_FASSUNG) === "27.10.2026"
     && C.kapitalCVertragsstand("IA-KAPITAL-2026-12-01-C", "E-487") === "01.12.2026" && C.kapitalCVertragsstand("ohne Datum", "") === "" && C.kapitalCVertragsstand(C.KAPITAL_C_FASSUNG, "constructor") === "27.10.2026",
     "Vertragsstand: mit Tempo-Fassung der spätere Stand (09.11.2026), ohne sie wie bisher");
-  ok(C.kapitalCVertragsstand(C.KAPITAL_C_FASSUNG, "E-512") === "13.11.2026" && C.kapitalCVertragsstand(C.KAPITAL_C_FASSUNG, "E-590") === "17.12.2026" && /Vertragsstand 17\.12\.2026$/.test(C.kapitalCVertragUnterzeile(dOffen)) && /Vertragsstand 27\.10\.2026$/.test(C.kapitalCVertragUnterzeile(KS12.kapitalCDatenAus(angenommeneZeile(FAELLE_12A[0], true))))
-    && JSON.stringify(C.kapitalCSeite(dOffen)).includes("Vertragsstand 17.12.2026") && ohneHtml(KS12.kapitalCVorschauHtml(dOffen)).includes("Vertragsstand 17.12.2026")
+  ok(C.kapitalCVertragsstand(C.KAPITAL_C_FASSUNG, "E-512") === "13.11.2026" && C.kapitalCVertragsstand(C.KAPITAL_C_FASSUNG, "E-590") === "17.12.2026" && C.kapitalCVertragsstand(C.KAPITAL_C_FASSUNG, "E-594") === "18.12.2026" && /Vertragsstand 18\.12\.2026$/.test(C.kapitalCVertragUnterzeile(dOffen)) && /Vertragsstand 27\.10\.2026$/.test(C.kapitalCVertragUnterzeile(KS12.kapitalCDatenAus(angenommeneZeile(FAELLE_12A[0], true))))
+    && JSON.stringify(C.kapitalCSeite(dOffen)).includes("Vertragsstand 18.12.2026") && ohneHtml(KS12.kapitalCVorschauHtml(dOffen)).includes("Vertragsstand 18.12.2026")
     && /const stand = kapitalCVertragsstand\(d\.fassung, d\.parameter\.tempoFassung\);/.test(serverQuelle),
     "Unterzeile, Seite, Vorschau und PDF-Fuß: offene Angebote „Vertragsstand 09.11.2026“, vor E-487 angenommene weiter 27.10.2026 (nicht in der Prüfsumme)");
 
@@ -1068,9 +1069,29 @@ const KS12 = await import("../server/lib/fiaon-global-angebot-kapital-c");
 
   // 12h — NEUE ANGEBOTE: Staaten-Wahl (E-465) und die aktuelle Tempo-Fassung aus EINER Quelle (Server und Vorschau im Skript).
   const pNeu = C.kapitalCNeuesAngebotParameter({ fastTrackWahl: true });
-  ok(pNeu.tempoFassung === "E-590" && pNeu.bundesstaat === "Delaware" && pNeu.staatenFassung === "E-465" && pNeu.fastTrackWahl && C.kapitalCNeuesAngebotParameter({ bundesstaat: "FL", tempoFassung: "" }).tempoFassung === "E-590" && C.kapitalCNeuesAngebotParameter(null).bundesstaat === "Delaware",
-    "neue Angebote: E-590 und Delaware als Vorgabe (auch wenn die Datei „leer“ mitschickt)");
+  ok(pNeu.tempoFassung === "E-594" && pNeu.bundesstaat === "Delaware" && pNeu.staatenFassung === "E-465" && pNeu.fastTrackWahl && C.kapitalCNeuesAngebotParameter({ bundesstaat: "FL", tempoFassung: "" }).tempoFassung === "E-594" && C.kapitalCNeuesAngebotParameter(null).bundesstaat === "Delaware",
+    "neue Angebote: E-594 und Delaware als Vorgabe (auch wenn die Datei „leer“ mitschickt)");
 
+  // 12h3 — E-594 (18.12.2026): Telefonnummer in Belehrung (Anlage) und „Ihr Vertragspartner“. Neue/offene Angebote (E-594) nennen
+  // die Hotline; so angenommene E-590-Verträge bleiben byte-gleich (Rumpf, Prüfsumme, Informationen) — sonst kein Zeichen anders.
+  {
+    const { FIAON_FIRMA: F, hotlinesText: HT } = await import("../shared/fiaon-firma");
+    const D590 = { ...dOffen, parameter: { ...dOffen.parameter, tempoFassung: "E-590" } };
+    const r594 = C.kapitalCRumpfHtml(dOffen, null), r590 = C.kapitalCRumpfHtml(D590, null);
+    const i594 = JSON.stringify(C.kapitalCSeite(dOffen).informationen), i590 = JSON.stringify(C.kapitalCSeite(D590).informationen);
+    ok(dOffen.parameter.tempoFassung === "E-594" && C.kapitalCHotline(dOffen.parameter) && !C.kapitalCHotline(D590.parameter) && !C.kapitalCHotline({ tempoFassung: "E-512" }) && !C.kapitalCHotline({ tempoFassung: "" }),
+      "E-594: nur die Fassung E-594 nennt die Hotline");
+    ok(r594.includes(`Telefon: ${F.hotline}`) && !r594.includes(F.telefon) && r590.includes(`Telefon: ${F.telefon}`) && !r590.includes(F.hotline),
+      "E-594: Belehrung (Anlage) — E-594 mit Hotline, E-590 mit ihrer bisherigen Nummer");
+    ok(i594.includes(HT("de", ", ")) && !i594.includes(F.telefon) && i590.includes(`Telefon ${F.telefon}`) && !i590.includes(F.hotline),
+      "E-594: „Ihr Vertragspartner“ — E-594 mit allen Hotlines, E-590 unverändert");
+    ok(r594.split(`Telefon: ${F.hotline}`).join("§") === r590.split(`Telefon: ${F.telefon}`).join("§"),
+      "E-594: Rumpf sonst Zeichen für Zeichen gleich wie E-590 (nur die Nummer)");
+    ok(C.kapitalCItinEigen({ tempoFassung: "E-594" }) && C.kapitalCRuhenErweitert({ tempoFassung: "E-594" }) && C.kapitalCVorrangGilt({ tempoFassung: "E-594" }),
+      "E-594 behält alles von E-590: ITIN eigene Leistung, erweitertes Ruhen, Vorrang");
+    ok(!("hotline" in C.kapitalCSeite(D590).widerruf) && C.kapitalCSeite(dOffen).widerruf.hotline === true,
+      "E-594: die Seite bekommt den Hinweis „hotline“ nur in E-594 (ältere Sicht byte-gleich)");
+  }
   // 12h2 — E-590 (17.12.2026, Justin): ITIN als eigene Leistung. Der Preis steht NUR im Vertrag (Ziffer 6 Absatz 4), nie auf der Seite;
   // keine Zeitzusage mehr für die ITIN; wer bis E-512 unterschrieben hat, liest seinen Vertrag wortgleich (ITIN in der Vergütung).
   {

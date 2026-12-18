@@ -29,9 +29,9 @@ const ORDNER = ["client/src", "server", "shared", "client/public", "client/index
 // Dort darf die tote Nummer bleiben — mit Grund.
 const ERLAUBT: Record<string, string> = {
   "shared/fiaon-firma.ts": "die Konstante selbst (FIAON_FIRMA.telefon), nur noch für Verträge",
-  "shared/fiaon-global-widerruf.ts": "Widerrufsbelehrung = Anlage angenommener Verträge (im Hash) — neue Fassung nötig",
-  "shared/fiaon-global-angebot-kapital-c.ts": "Vertragspartner-Zeile im Kapital-Vertrag C — neue Fassung nötig",
-  "shared/fiaon-auskunft-widerruf.ts": "Widerruf der Auskunfts-Beschaffung (Privat) — Vertragstext",
+  // E-594 (18.12.2026): nur noch im Zweig „alt“ — für Verträge, die so angenommen wurden und wortgleich bleiben müssen.
+  "shared/fiaon-global-widerruf.ts": "Belehrung angenommener Verträge (Telefon „alt“); neue Fassungen nennen die Hotline (E-594)",
+  "shared/fiaon-global-angebot-kapital-c.ts": "Vertragspartner-Zeile angenommener Kapital-C-Verträge bis E-590; ab E-594 Hotline",
   "shared/fiaon-partner-crm.ts": "Filter: die eigene Nummer ist nie die eines Partners",
 };
 const TOT = [/\+41\s?44\s?244\s?93\s?01/, /41442449301/, /FIAON_FIRMA\.telefon\b/, /FIAON_FIRMA\.telefonTel\b/];
@@ -118,6 +118,38 @@ async function main(): Promise<void> {
   ok("Kontaktseite: eine Karte mit allen Hotlines", /SUPPORT\.hotlines\.map/.test(quelle("client/src/pages/site/kontakt.tsx")));
   ok("Kundenbereich-Hilfe: alle Hotlines", /SUPPORT\.hotlines\.map/.test(quelle("client/src/pages/app/Hilfe.tsx")));
   ok("Impressum: alle Hotlines (DE + EN)", (quelle("client/src/pages/impressum.tsx").match(/FIAON_HOTLINES\.map/g) ?? []).length >= 2);
+
+  // ── (d) Verträge: neue Fassungen nennen die Hotline (E-594) ───────────────
+  titel("(d) Verträge: neue Fassungen mit Hotline, angenommene Fassungen wortgleich");
+  {
+    const W = await import("../shared/fiaon-global-widerruf");
+    const IA = await import("../shared/fiaon-global-angebot");
+    const BG = await import("../shared/fiaon-global-angebot-begleit");
+    const KC = await import("../shared/fiaon-global-angebot-kapital-c");
+    const G = await import("../shared/fiaon-global");
+    const PV = await import("../shared/fiaon-antrag-neu");
+    const AW = await import("../shared/fiaon-auskunft-widerruf");
+    const VP = await import("../shared/fiaon-vertrag-paket");
+    const txt = (b: { abschnitte: { absaetze: string[] }[]; formular: { an: string } }) => JSON.stringify(b);
+    ok(txt(W.globalWiderrufsbelehrung("de", "hotline")).includes(`Telefon: ${FIAON_FIRMA.hotline}`) && txt(W.globalWiderrufsbelehrung("en", "hotline")).includes(`phone: ${FIAON_FIRMA.hotline}`)
+      && !txt(W.globalWiderrufsbelehrung("de", "hotline")).includes(FIAON_FIRMA.telefon), "Belehrung „hotline“: die Hauptnummer, nie die tote");
+    ok(txt(W.globalWiderrufsbelehrung("de")) === txt(W.globalWiderrufsbelehrung("de", "alt")) && txt(W.globalWiderrufsbelehrung("de")).includes(FIAON_FIRMA.telefon),
+      "Belehrung ohne Angabe = „alt“ (kein bestehender Aufrufer ändert still seinen Wortlaut)");
+    const F = W.widerrufTelefonFuerFassung;
+    ok(F(IA.ANGEBOT_FASSUNG) === "hotline" && F(BG.BEGLEIT_FASSUNG) === "hotline" && F(G.GLOBAL_VERTRAG_VERSION) === "hotline" && F(PV.ANTRAG_NEU_VERTRAG_FASSUNG) === "hotline"
+      && F("IA-2026-10-23") === "alt" && F("IA-BEGLEIT-2026-10-23") === "alt" && F("2026-10-23") === "alt" && F("PV-2026-10-19") === "alt" && F("") === "alt",
+      "Fassungen ab 2026-12-18 → Hotline; ältere → ihre bisherige Nummer");
+    ok(KC.KAPITAL_C_TEMPO_FASSUNG === "E-594" && KC.kapitalCHotline({ tempoFassung: KC.KAPITAL_C_TEMPO_FASSUNG }) && !KC.kapitalCHotline({ tempoFassung: "E-590" }),
+      "Kapital C: aktuelle Tempo-Fassung E-594 mit Hotline, E-590 ohne");
+    ok(JSON.stringify(AW.AUSKUNFT_WIDERRUF).includes(FIAON_FIRMA.hotline) && !JSON.stringify(AW.AUSKUNFT_WIDERRUF).includes(FIAON_FIRMA.telefon) && !AW.AUSKUNFT_KONTAKT_ZEILE.includes(FIAON_FIRMA.telefon),
+      "Bonitätsauskunft: Belehrung und Kontaktzeile mit Hotline");
+    ok(VP.AGB_FASSUNG >= "2026-12-18" && (VP.AGB_FRUEHERE_FASSUNGEN as readonly string[]).includes("2026-10-19"), "AGB: neue Fassung, die vom 19.10.2026 im Archiv");
+    const q = (d: string) => readFileSync(path.join(WURZEL, d), "utf8");
+    ok(/globalWiderrufsbelehrung\(d\.sprache, "hotline"\)/.test(q("server/lib/fiaon-global-vertrag.ts")) && /anlage3Html\(d\.fassung\)/.test(q("server/lib/fiaon-global-angebot-vertrag.ts"))
+      && /anlageHtml\(d\.fassung\)/.test(q("shared/fiaon-global-angebot-begleit.ts")) && /kapitalCWiderrufHtml\(d\.parameter\)/.test(q("shared/fiaon-global-angebot-kapital-c.ts"))
+      && /globalWiderrufsbelehrung\("de", "hotline"\)/.test(q("shared/fiaon-antrag-neu-vertrag.ts")) && /hotlinesText\("de", ", "\)/.test(q("shared/fiaon-antrag-neu-vertrag.ts")),
+      "Renderer: Global (neu), Individual/Begleit/Kapital C nach Fassung, Privat (neu) — Quelltext");
+  }
 
   // ── (c) Sabotage ───────────────────────────────────────────────────────────
   titel("(c) Sabotage: eine Nummer, die nirgends eingebaut ist, wird erkannt");

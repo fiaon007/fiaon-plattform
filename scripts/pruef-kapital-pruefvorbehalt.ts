@@ -64,7 +64,11 @@ const sha = (x: unknown): string => createHash("sha256").update(typeof x === "st
 // --gegen main 50bffbd1 (Grundlinie 32381d1e…) weichen genau 2304 von 3744 Varianten ab, und zwar NUR nie unterschriebene Zeilen:
 // offen 1152, abgelaufen 576 (lesen die aktuelle Fassung), zurückgezogen ohne Prüfvermerk 576 (vor dem Einreichen zurückgezogen).
 // Alle angenommenen Zeilen („angenommen-e512“, „angenommen-alt“) sind byte-gleich — der unterschriebene Wortlaut bleibt.
-const A2_GRUNDLINIE = "8a43d4366c4d5f989e9b198fe6e5a3643bd2dd0df4ae8124a2352ade1370c0df";
+// E-594 (18.12.2026): neue Grundlinie — Ursache: die neue Fassung „E-594“ (Hotline statt der toten +41-Nummer in Belehrung und
+// „Ihr Vertragspartner“, KAPITAL_C_TEMPO_FASSUNG). Mit --gegen main 1fc0883a (Grundlinie 8a43d436…) weichen genau 2304 von 3744
+// Varianten ab, und zwar NUR nie unterschriebene Zeilen: offen 1152, abgelaufen 576, zurückgezogen 576. Alle angenommenen Zeilen
+// („angenommen-e512“ 720, „angenommen-alt“ 720) sind byte-gleich.
+const A2_GRUNDLINIE = "de01942b5a3586dbba829f281fcef956b19620f28dcfd548cc73d9ef24934cb5";
 const A2_ANZAHL = 3744;
 const A2_MARKE = "E540-A2:";
 /** Dieselbe Umgebung wie pruef-mit-sperre.sh — Token und Fingerabdrücke hängen am SESSION_SECRET, also immer genau diese. */
@@ -932,13 +936,16 @@ abschnitt("N", "N Nachtrag der Gegenlese — Auftragsbestätigung im Chefbüro, 
   // E-590 (17.12.2026): die neue Fassung hat den Stand 17.12.2026 — später als die Prüf-Fassung, also vorn (mit und ohne Schalter).
   ok(C.kapitalCVertragsstand(C.KAPITAL_C_FASSUNG, "E-512", true) === "01.12.2026" && C.kapitalCVertragsstand(C.KAPITAL_C_FASSUNG, "E-512") === "13.11.2026" && C.kapitalCVertragsstand(C.KAPITAL_C_FASSUNG, "E-512", false) === "13.11.2026"
     && C.kapitalCVertragsstand(C.KAPITAL_C_FASSUNG, "E-590", true) === "17.12.2026" && C.kapitalCVertragsstand(C.KAPITAL_C_FASSUNG, "E-590") === "17.12.2026"
+    && C.kapitalCVertragsstand(C.KAPITAL_C_FASSUNG, "E-594", true) === "18.12.2026" && C.kapitalCVertragsstand(C.KAPITAL_C_FASSUNG, "E-594") === "18.12.2026"
     && C.kapitalCVertragsstand(C.KAPITAL_C_FASSUNG, "") === "27.10.2026" && C.kapitalCVertragsstand("IA-KAPITAL-2027-01-15-C", "E-512", true) === "15.01.2027" && C.KAPITAL_C_PRUEF_STAND === "2026-12-01",
   "D5 Vertragsstand: Prüf-Fassung mindestens 01.12.2026, ohne Schalter wie bisher (13.11.2026, 27.10.2026), eine spätere Fassung bleibt vorn");
   const dBestand = KS.kapitalCDatenAus(zeileOffen(rohOhne, KUNDE_DK));
-  ok(C.kapitalCVertragUnterzeile(dE).endsWith(" · Vertragsstand 17.12.2026") && C.kapitalCVertragUnterzeile(dBestand).endsWith(" · Vertragsstand 17.12.2026") && C.kapitalCSeite(dE).vertrag.unterzeile.endsWith("Vertragsstand 17.12.2026")
+  // E-594: offene Angebote lesen jetzt die Fassung vom 18.12.2026.
+  ok(C.kapitalCVertragUnterzeile(dE).endsWith(" · Vertragsstand 18.12.2026") && C.kapitalCVertragUnterzeile(dBestand).endsWith(" · Vertragsstand 18.12.2026") && C.kapitalCSeite(dE).vertrag.unterzeile.endsWith("Vertragsstand 18.12.2026")
+    && C.kapitalCVertragUnterzeile({ ...dE, parameter: { ...dE.parameter, tempoFassung: "E-590" } }).endsWith(" · Vertragsstand 17.12.2026")
     && C.kapitalCVertragUnterzeile({ ...dE, parameter: { ...dE.parameter, tempoFassung: "E-512" } }).endsWith(" · Vertragsstand 01.12.2026") && C.kapitalCVertragUnterzeile({ ...dBestand, parameter: { ...dBestand.parameter, tempoFassung: "E-512" } }).endsWith(" · Vertragsstand 13.11.2026")
     && /const stand = kapitalCVertragsstand\(d\.fassung, d\.parameter\.tempoFassung\);/.test(kapC) && /const standFuss = d\.parameter\.pruefVorbehalt === true \? kapitalCVertragsstand\(d\.fassung, d\.parameter\.tempoFassung, true\) : stand;/.test(kapC) && /Vertragsstand \$\{standFuss\}/.test(kapC),
-  "D5 Unterzeile (Seite, Vorschau, PDF-Titel) und PDF-Fuß: offen 17.12.2026 (E-590); unter E-512 Prüf-Fassung 01.12.2026, ohne Schalter 13.11.2026", C.kapitalCVertragUnterzeile(dE));
+  "D5 Unterzeile (Seite, Vorschau, PDF-Titel) und PDF-Fuß: offen 18.12.2026 (E-594), unter E-590 17.12.2026; unter E-512 Prüf-Fassung 01.12.2026, ohne Schalter 13.11.2026", C.kapitalCVertragUnterzeile(dE));
 
   // D6 — Informationen vor Vertragsschluss (Garantie): „solange die Rechnung zu unserer Auftragsbestätigung nicht bezahlt ist“
   const d6: string[] = [];

@@ -21,7 +21,7 @@
 // Diese Datei fasst keine Datenbank an — der Prüfstand lädt sie ohne Netz.
 // ═══════════════════════════════════════════════════════════════════════════
 import { escapeHtml, wrapFiaonDocument, htmlZuPdfMitFusszeile, docHash } from "./fiaon-html-pdf";
-import { globalWiderrufsbelehrung } from "@shared/fiaon-global-widerruf";
+import { globalWiderrufsbelehrung, widerrufTelefonFuerFassung } from "@shared/fiaon-global-widerruf";
 import { GLOBAL_VERTRAG_CSS } from "./fiaon-global-vertrag";
 import { FIAON_FIRMA } from "@shared/fiaon-firma";
 import {
@@ -184,9 +184,10 @@ export function pruefberichtHtml(d: AngebotDaten, pb: Pruefbericht | null, alsAn
   </section>`;
 }
 
-function anlage3Html(): string {
+function anlage3Html(fassung: string): string {
   // Das gesetzliche Muster wörtlich (shared/fiaon-global-widerruf.ts) — nur der Titel trägt die Nummer.
-  const b = globalWiderrufsbelehrung("de");
+  // E-594: ab Fassung IA-2026-12-18 mit der Hotline; angenommene ältere Fassungen behalten ihre Nummer (wortgleich, Prüfsumme).
+  const b = globalWiderrufsbelehrung("de", widerrufTelefonFuerFassung(fassung));
   const zeile = (text: string) => `<li><span>${e(text)}</span><i aria-hidden="true"></i></li>`;
   return `
   <section class="gv-anlage" id="anlage-3" lang="de">
@@ -215,7 +216,7 @@ ${teile.join("\n")}
 <div class="gv-schluss">${letzte}${annahmeBlock(d, annahme)}</div>
 ${anlage1Html(d)}
 ${pruefberichtHtml(d, d.pruefbericht)}
-${anlage3Html()}`;
+${anlage3Html(d.fassung)}`;
 }
 
 /** Was nur dieses Angebot zusätzlich braucht (Tabellen des Prüfberichts, Präambel). */

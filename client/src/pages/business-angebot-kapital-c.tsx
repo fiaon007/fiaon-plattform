@@ -856,7 +856,9 @@ export default function BusinessAngebotKapitalC({ sicht: sichtVomServer, token, 
   useSeitenRahmen(WORTE.seitenTitel);
   const auftaktGeht = useCallback(() => setAuftakt((a) => (a === "offen" ? "geht" : a)), []);
   const auftaktEnde = useCallback(() => setAuftakt("vorbei"), []);
-  const widerruf = useMemo(() => globalWiderrufsbelehrung("de"), []);
+  // E-594: dieselbe Telefonnummer wie die Anlage des Vertrags dieser Fassung (S.widerruf.hotline vom Server).
+  const widerrufHotline = S.widerruf.hotline === true;
+  const widerruf = useMemo(() => globalWiderrufsbelehrung("de", widerrufHotline ? "hotline" : "alt"), [widerrufHotline]);
   // Nach „Angebot neu laden“ kann sich der Rahmen geändert haben — die Wahl bleibt darin (sonst wirft kapitalCPlan, die Seite wäre leer).
   const jahreIm = Math.min(k.laufzeitMaxJahre, Math.max(k.laufzeitMinJahre, Math.round(jahre)));
   useEffect(() => { if (jahreIm !== jahre) setJahre(jahreIm); }, [jahreIm, jahre]);

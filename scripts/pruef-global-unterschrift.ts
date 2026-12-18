@@ -102,9 +102,11 @@ abschnitt("1 Befugnisse: eine Quelle in jedem Global-Vertrag");
 // ═══ 2 FASSUNGEN ═════════════════════════════════════════════════════════════
 abschnitt("2 Fassungen hochgezählt, angenommene behalten ihre");
 {
-  ok(G.GLOBAL_VERTRAG_VERSION === "2026-10-23", "Paketauftrag 2026-10-23");
-  ok(IA.ANGEBOT_FASSUNG === "IA-2026-10-23" && (IA.ANGEBOT_FASSUNGEN as readonly string[]).includes("IA-2026-10-22"), "Individual IA-2026-10-23 (10-22 lesbar)");
-  ok(BG.BEGLEIT_FASSUNG === "IA-BEGLEIT-2026-10-23" && (BG.BEGLEIT_FASSUNGEN as readonly string[]).includes("IA-BEGLEIT-2026-10-22"), "Begleit IA-BEGLEIT-2026-10-23");
+  // E-594 (18.12.2026) bewusst weitergezählt: Paketauftrag, Individual und Begleit tragen die Hotline in der Widerrufsbelehrung;
+  // die Fassungen vom 23.10. bleiben lesbar (angenommene Verträge wortgleich) und tragen die Befugnisse-Ziffer weiter.
+  ok(G.GLOBAL_VERTRAG_VERSION === "2026-12-18", "Paketauftrag 2026-12-18 (E-594)");
+  ok(IA.ANGEBOT_FASSUNG === "IA-2026-12-18" && (IA.ANGEBOT_FASSUNGEN as readonly string[]).includes("IA-2026-10-23") && (IA.ANGEBOT_FASSUNGEN as readonly string[]).includes("IA-2026-10-22"), "Individual IA-2026-12-18 (10-23 und 10-22 lesbar)");
+  ok(BG.BEGLEIT_FASSUNG === "IA-BEGLEIT-2026-12-18" && (BG.BEGLEIT_FASSUNGEN as readonly string[]).includes("IA-BEGLEIT-2026-10-23") && (BG.BEGLEIT_FASSUNGEN as readonly string[]).includes("IA-BEGLEIT-2026-10-22"), "Begleit IA-BEGLEIT-2026-12-18 (10-23 lesbar)");
   ok(KA.KAPITAL_FASSUNG === "IA-KAPITAL-2026-10-23" && (KA.KAPITAL_FASSUNGEN as readonly string[]).includes("IA-KAPITAL-2026-10-22"), "Kapital IA-KAPITAL-2026-10-23");
   ok(FI.FIRMA_FASSUNG === "IA-FIRMA-2026-10-23" && (FI.FIRMA_FASSUNGEN as readonly string[]).includes("IA-FIRMA-2026-10-22"), "Firma IA-FIRMA-2026-10-23");
   for (const f of [G.GLOBAL_VERTRAG_VERSION, IA.ANGEBOT_FASSUNG, BG.BEGLEIT_FASSUNG, KA.KAPITAL_FASSUNG, FI.FIRMA_FASSUNG]) ok(B.vertragHatBefugnisse(f), `${f}: trägt die Ziffer`);

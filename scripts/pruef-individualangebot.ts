@@ -165,7 +165,8 @@ titel("1. Ziffern und Vertragssprache");
   ok(ohne.includes("Ersatz des gezahlten Betrags verlangen") && ohne.includes("§ 774 BGB"), "Rückgriff der Bürgin offen gesagt (Ziffer 8 + Anlage 1)");
   ok(ohne.includes("Weder FIAON noch die Schwarzott Global LLC verlangen vom Auftraggeber oder von der Gesellschaft Sicherheiten") && ohne.includes("übliche persönliche Haftung des Inhabers"), "keine Sicherheiten — mit dem Satz zur persönlichen Haftung");
   ok(/§ 766 BGB/.test(ohne) && /eigenhändig/.test(ohne), "Schriftform der Bürgschaftszusage genannt");
-  const wb = globalWiderrufsbelehrung("de");
+  // E-594 (18.12.2026): die aktuelle Fassung IA-2026-12-18 trägt die Belehrung mit der Hotline.
+  const wb = globalWiderrufsbelehrung("de", "hotline");
   for (const a of wb.abschnitte) for (const t of a.absaetze) ok(ohne.includes(t), `Widerrufsbelehrung wörtlich: ${t.slice(0, 40)}`);
   for (const zeile of wb.formular.zeilen) ok(ohne.includes(zeile), `Muster-Formular wörtlich: ${zeile.slice(0, 30)}`);
 }
@@ -207,7 +208,8 @@ titel("2b. „Kredit garantiert“ (E-271, Justin 01.10.2026 abends) und „Ihre
   ok(S.ANGEBOT_ZIFFER_TITEL[2] === G.vertragTitel3 && S.ANGEBOT_ZIFFER_TITEL[5] === G.vertragTitel6 && /Kreditgarantie/.test(G.vertragTitel3) && /Garantie/.test(G.vertragTitel6), "Ziffer 3 und 6 tragen die Garantie im Titel");
   ok(S.angebotVertragUnterzeile(D).includes("Kredit garantiert"), "Unterzeile: „Kredit garantiert“ (der Titel bleibt — er ist Teil der Anlage 1)");
   // Anlage 1 bleibt: ihr eigener Fassungsstand, Prüfsumme unabhängig von der Vertragsfassung.
-  ok(S.ANGEBOT_FASSUNG === "IA-2026-10-23" && (S.ANGEBOT_FASSUNGEN as readonly string[]).includes("IA-2026-10-01") && (S.ANGEBOT_FASSUNGEN as readonly string[]).includes("IA-2026-10-01-KG") && (S.ANGEBOT_FASSUNGEN as readonly string[]).includes("IA-2026-10-22") && S.ANLAGE1_FASSUNG === "IA-2026-10-01", "Fassung IA-2026-10-23 (davor 10-22 und KG lesbar); Anlage 1 bleibt IA-2026-10-01");
+  // E-594 (18.12.2026) bewusst geändert: aktuelle Fassung IA-2026-12-18 (Hotline in Anlage 3); IA-2026-10-23 bleibt lesbar.
+  ok(S.ANGEBOT_FASSUNG === "IA-2026-12-18" && (S.ANGEBOT_FASSUNGEN as readonly string[]).includes("IA-2026-10-23") && (S.ANGEBOT_FASSUNGEN as readonly string[]).includes("IA-2026-10-01") && (S.ANGEBOT_FASSUNGEN as readonly string[]).includes("IA-2026-10-01-KG") && (S.ANGEBOT_FASSUNGEN as readonly string[]).includes("IA-2026-10-22") && S.ANLAGE1_FASSUNG === "IA-2026-10-01", "Fassung IA-2026-12-18 (davor 10-23, 10-22 und KG lesbar); Anlage 1 bleibt IA-2026-10-01");
   ok(V.buergschaftPruefsumme(D) === V.buergschaftPruefsumme({ ...D, fassung: "IA-2026-10-01" }), "Anlage 1: Prüfsumme hängt nicht an der Vertragsfassung — ein unterschriebenes Original bleibt gültig");
   // Gegenproben: die Hausregel bleibt scharf, die übrigen Global-Texte bleiben ohne Garantie.
   ok(wandPruefen("Ihr Kredit ist garantiert.").length >= 1 && wandPruefen("Wir garantieren Ihnen die Karte.").length >= 1, "Hauswortwand unverändert: „garantiert/garantieren“ bleibt verboten");
@@ -636,7 +638,15 @@ titel("9. Angebot-Aufrufe — reine Regeln (01.10.2026)");
   for (const sch of ALLE_SCHALTER) ok(!V.angebotText(D, sch).includes("protokolliert") && !V.angebotVorschauHtml(D, sch).includes(S.ANGEBOT_AUFRUF_HINWEIS), `Hinweis steht nicht im Vertragstext (Schalter ${JSON.stringify(sch)})`);
   // Prüfsumme des Prüf-Angebots, gemessen mit dem Stand vor dem Nachtrag (Commit b9a79d2d) — der Nachtrag ändert sie nicht.
   // Ändert jemand später bewusst den Vertragstext, ist dieser Wert mit zu ändern.
-  ok(V.angebotTextHash(D, AUS) === PRUEFSUMME_D_VORHER, "Prüfsumme (text_hash) unverändert", V.angebotTextHash(D, AUS));
+  // E-594: PRUEFSUMME_D_VORHER ist die Summe der Fassung IA-2026-10-23 — ein so angenommenes Angebot bleibt byte-gleich.
+  ok(V.angebotTextHash({ ...D, fassung: "IA-2026-10-23" }, AUS) === PRUEFSUMME_D_VORHER, "Prüfsumme (text_hash) der Fassung IA-2026-10-23 unverändert (E-594: angenommene Angebote wortgleich)", V.angebotTextHash({ ...D, fassung: "IA-2026-10-23" }, AUS));
+  {
+    const neu = V.angebotText(D, AUS), alt = V.angebotText({ ...D, fassung: "IA-2026-10-23" }, AUS);
+    const { FIAON_FIRMA: F } = await import("../shared/fiaon-firma");
+    ok(neu.includes(`Telefon: ${F.hotline}`) && !neu.includes(F.telefon), "E-594: neue Fassung IA-2026-12-18 nennt in Anlage 3 die Hotline, nie die tote Nummer");
+    ok(alt.includes(`Telefon: ${F.telefon}`) && !alt.includes(F.hotline), "E-594: Fassung IA-2026-10-23 behält ihre Nummer (wortgleich)");
+    ok(neu.split(F.hotline).join("§") === alt.split(F.telefon).join("§").split("IA-2026-10-23").join("IA-2026-12-18"), "E-594: sonst kein Zeichen anders als Nummer und Fassung");
+  }
 }
 
 titel("10. Startgespräch — das System bucht nach der Annahme (E-273, 02.10.2026)");
@@ -751,7 +761,7 @@ titel("10. Startgespräch — das System bucht nach der Annahme (E-273, 02.10.20
   ok(/ist kein Termin frei, vereinbaren wir ihn persönlich mit Ihnen\.$/.test(T.hinweisAnnahme) && !/gleich danach/.test(T.hinweisAnnahme), "Hinweis unter dem Knopf nennt den Fall ohne freien Termin (keine unbedingte Zusage)", T.hinweisAnnahme);
   const vertragQuelle = fs.readFileSync(path.join(process.cwd(), "server/lib/fiaon-global-angebot-vertrag.ts"), "utf8");
   ok(!vertragQuelle.includes("fiaon-global-startgespraech") && !vertragQuelle.includes("startgespraech"), "der Vertrags-Renderer liest keine Startgespräch-Texte (nichts davon in text_hash)");
-  ok(V.angebotTextHash(D, AUS) === PRUEFSUMME_D_VORHER, "Prüfsumme (text_hash) nach E-273 unverändert", V.angebotTextHash(D, AUS));
+  ok(V.angebotTextHash({ ...D, fassung: "IA-2026-10-23" }, AUS) === PRUEFSUMME_D_VORHER, "Prüfsumme (text_hash) nach E-273 unverändert (Fassung IA-2026-10-23)", V.angebotTextHash({ ...D, fassung: "IA-2026-10-23" }, AUS));
 }
 
 console.log(`\nTeil 1: ${n - fehler} von ${n} Prüfungen grün.`);

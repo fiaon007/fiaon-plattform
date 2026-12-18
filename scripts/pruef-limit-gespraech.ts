@@ -234,8 +234,9 @@ for (const p of ANTRAG_NEU_PAKETE) {
     ok(html.split(SATZ_3).length === 2, `Vertrag ${p.key}: der Satz steht genau einmal`);
   }
 }
-ok(ANTRAG_NEU_LEISTUNG_FASSUNG === "AN-2026-10-15" && ANTRAG_NEU_VERTRAG_FASSUNG === "PV-2026-10-19", "Fassungen hochgezählt (AN-2026-10-15, PV-2026-10-15 seit E-365)");
-ok(vertrag("pro").includes("Vertragsfassung PV-2026-10-19"), "der Vertrag trägt die neue Fassung (E-398: PV-2026-10-19)");
+// E-594 (18.12.2026): Vertragsfassung PV-2026-12-18 (Hotline in § 1 und in der Widerrufsbelehrung), Leistungen unverändert.
+ok(ANTRAG_NEU_LEISTUNG_FASSUNG === "AN-2026-10-15" && ANTRAG_NEU_VERTRAG_FASSUNG === "PV-2026-12-18", "Fassungen hochgezählt (AN-2026-10-15 seit E-365, PV-2026-12-18 seit E-594)");
+ok(vertrag("pro").includes("Vertragsfassung PV-2026-12-18"), "der Vertrag trägt die neue Fassung (E-594: PV-2026-12-18)");
 
 // ═══════════════════════════════════════════════════════════════════════════
 abschnitt("5 · Art, Legende, Leitfaden — und Quelltext-Wachen");

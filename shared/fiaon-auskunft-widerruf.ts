@@ -48,12 +48,14 @@
 // schickt die Fassung mit jeder Bestellung, damit belegt bleibt, welche
 // Belehrung der Kunde gesehen hat.
 // ═══════════════════════════════════════════════════════════════════════════
-import { FIAON_FIRMA } from "./fiaon-firma";
+import { FIAON_FIRMA, hotlinesText } from "./fiaon-firma";
 import type { AuskunftArt } from "./fiaon-auskunft";
 
 /** Fassung der Belehrung und der Bestätigungssätze in dieser Datei. */
 // E-365 (14.10.2026): Beginn- und Leistungszeit-Satz für die Bonitätsauswertung (privat) — die Belehrung selbst ist unverändert.
-export const AUSKUNFT_WIDERRUF_FASSUNG = "2026-10-15";
+// E-594 (18.12.2026): Belehrung und Kontaktzeile nennen die Hotline statt der seit 02.11.2026 toten +41-Nummer. Gespeichert wird
+// hier kein Vertragstext (Seite + Bestätigungsmail; die Mail ist der dauerhafte Datenträger und bleibt, wie sie verschickt wurde).
+export const AUSKUNFT_WIDERRUF_FASSUNG = "2026-12-18";
 
 /** Die Anschrift der FIAON LTD, wie sie im Impressum steht. */
 export const AUSKUNFT_ANBIETER_ANSCHRIFT =
@@ -61,13 +63,13 @@ export const AUSKUNFT_ANBIETER_ANSCHRIFT =
 
 /** In der Belehrung: Name, Anschrift, Telefon und E-Mail (Gestaltungshinweis 2 des Musters). */
 export const AUSKUNFT_WIDERRUF_ANBIETER =
-  `${AUSKUNFT_ANBIETER_ANSCHRIFT}, Telefon: ${FIAON_FIRMA.telefon}, E-Mail: ${FIAON_FIRMA.email}`;
+  `${AUSKUNFT_ANBIETER_ANSCHRIFT}, Telefon: ${FIAON_FIRMA.hotline}, E-Mail: ${FIAON_FIRMA.email}`;
 
 /** Der Vertragspartner für die vorvertraglichen Informationen und die Vertragsbestätigung. */
 export const AUSKUNFT_ANBIETER_ZEILE =
   `${FIAON_FIRMA.name}, ${FIAON_FIRMA.strasse}, ${FIAON_FIRMA.ortZeile}, Vereinigtes Königreich · Company No. ${FIAON_FIRMA.companyNo}, ${FIAON_FIRMA.register} · vertreten durch den Director ${FIAON_FIRMA.director}`;
 
-export const AUSKUNFT_KONTAKT_ZEILE = `${FIAON_FIRMA.email} · Telefon ${FIAON_FIRMA.telefon}`;
+export const AUSKUNFT_KONTAKT_ZEILE = `${FIAON_FIRMA.email} · Telefon ${hotlinesText("de", ", ")}`;
 
 // ═══════════════════════════════════════════════════════════════════════════
 // DIE BELEHRUNG — das Muster, wörtlich

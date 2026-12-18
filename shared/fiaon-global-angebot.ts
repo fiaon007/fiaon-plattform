@@ -110,9 +110,11 @@ export const ANGEBOT_MARKE = "Individualangebot (01.10.2026)";
  * IA-2026-10-22 (E-422): Registered Agent über unseren Partner — Nutzung der US-Anschrift (Ziffer 10) und Freistellung (Ziffer 12).
  * IA-2026-10-23 (Option A): neue Ziffer 15 „Befugnisse von FIAON“ (shared/fiaon-global-befugnisse.ts), Schlussbestimmungen
  *   jetzt Ziffer 16; Ziffer 7: Anträge bei Instituten stellt die Gesellschaft, gegenüber Behörden handelt FIAON nach Ziffer 15.
+ * IA-2026-12-18 (E-594): Anlage 3 (Widerrufsbelehrung) nennt die Hotline statt der seit 02.11.2026 toten +41-Nummer — sonst
+ *   wortgleich mit IA-2026-10-23. Angenommene Angebote behalten ihre Fassung und damit ihre Nummer.
  */
-export const ANGEBOT_FASSUNG = "IA-2026-10-23";
-export const ANGEBOT_FASSUNGEN = ["IA-2026-10-01", "IA-2026-10-01-KG", "IA-2026-10-22", ANGEBOT_FASSUNG] as const;
+export const ANGEBOT_FASSUNG = "IA-2026-12-18";
+export const ANGEBOT_FASSUNGEN = ["IA-2026-10-01", "IA-2026-10-01-KG", "IA-2026-10-22", "IA-2026-10-23", ANGEBOT_FASSUNG] as const;
 /**
  * Anlage 1 (Bürgschaftszusage) hat ihren EIGENEN Fassungsstand: Ihr Wortlaut ist seit IA-2026-10-01 unverändert,
  * und ihre Prüfsumme steht auf dem eigenhändig unterschriebenen Original (§ 766 BGB). Ändert sich der Wortlaut

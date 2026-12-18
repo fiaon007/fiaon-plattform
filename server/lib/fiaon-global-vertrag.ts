@@ -452,7 +452,9 @@ function vertragsRumpf(d: GlobalVertragDaten): string {
  */
 function anlageWiderruf(d: GlobalVertragDaten): string {
   // Der Wortlaut steht in shared/fiaon-global-widerruf.ts — dieselbe Quelle wie /business/widerrufsbelehrung.
-  const b = globalWiderrufsbelehrung(d.sprache);
+  // E-594 (Vertragsversion 2026-12-18): mit der Hotline. Gerendert wird nur vor der Unterschrift (Vorschau, neues PDF) —
+  // unterschriebene Aufträge liegen als PDF in der Akte.
+  const b = globalWiderrufsbelehrung(d.sprache, "hotline");
   const zeile = (text: string) => `<li><span>${e(text)}</span><i aria-hidden="true"></i></li>`;
   return `
   <section class="gv-anlage" lang="${d.sprache}">

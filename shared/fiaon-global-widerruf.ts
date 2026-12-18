@@ -8,7 +8,8 @@
 // Musterwirkung greift; englisch nach Anhang I A und B der Richtlinie
 // 2011/83/EU. Nicht „verbessern": Jede Abweichung kostet die Musterwirkung.
 // Seit 2022 gehört eine Telefonnummer in die Belehrung — die Support-Nummer aus
-// shared/fiaon-firma.ts (seit 19.09.2026 dort, vorher nur in fiaon-wissen.ts).
+// shared/fiaon-firma.ts (seit 19.09.2026 dort, vorher nur in fiaon-wissen.ts); seit E-594 (18.12.2026) für neue
+// Fassungen die Hotline (Parameter `telefon`).
 // ═══════════════════════════════════════════════════════════════════════════
 import { FIAON_FIRMA } from "./fiaon-firma";
 
@@ -19,13 +20,34 @@ export interface GlobalWiderrufsbelehrung {
   formular: { titel: string; hinweis: string; an: string; zeilen: string[]; fuss: string };
 }
 
-/** Name, Anschrift, Telefon und E-Mail der FIAON LTD — so, wie sie in die Belehrung eingesetzt werden. */
-export function globalWiderrufAnbieter(sprache: "de" | "en"): string {
-  return `${FIAON_FIRMA.name}, ${FIAON_FIRMA.strasse}, ${FIAON_FIRMA.ortZeile}, ${FIAON_FIRMA.land}, ${sprache === "en" ? "phone" : "Telefon"}: ${FIAON_FIRMA.telefon}, ${sprache === "en" ? "e-mail" : "E-Mail"}: ${FIAON_FIRMA.email}`;
+// ── WELCHE TELEFONNUMMER (E-594, 18.12.2026) ─────────────────────────────
+// Bis 17.12.2026 stand hier FIAON_FIRMA.telefon (die tote +41-Nummer) — diese Nummer ist seit 02.11.2026 tot. Eine Belehrung mit
+// einer Nummer, unter der niemand erreichbar ist, ist angreifbar (die Widerrufsfrist liefe dann bis zu 12 Monate und 14 Tage).
+// Angenommene Verträge werden aus der Vorlage wortgleich neu erzeugt — sie behalten ihre Nummer („alt“, die Vorgabe, damit kein
+// bestehender Aufrufer seinen Wortlaut ändert). Neue Vertragsfassungen setzen „hotline“: die Hauptnummer der Hotline. Es bleibt
+// EINE Nummer: Das gesetzliche Muster sieht eine Telefonnummer vor, nicht eine Liste (Musterwirkung).
+export type WiderrufTelefon = "alt" | "hotline";
+function widerrufTelefonNummer(telefon: WiderrufTelefon): string {
+  return telefon === "hotline" ? FIAON_FIRMA.hotline : FIAON_FIRMA.telefon;
 }
 
-export function globalWiderrufsbelehrung(sprache: "de" | "en"): GlobalWiderrufsbelehrung {
-  const wir = globalWiderrufAnbieter(sprache);
+/** Name, Anschrift, Telefon und E-Mail der FIAON LTD — so, wie sie in die Belehrung eingesetzt werden. */
+export function globalWiderrufAnbieter(sprache: "de" | "en", telefon: WiderrufTelefon = "alt"): string {
+  return `${FIAON_FIRMA.name}, ${FIAON_FIRMA.strasse}, ${FIAON_FIRMA.ortZeile}, ${FIAON_FIRMA.land}, ${sprache === "en" ? "phone" : "Telefon"}: ${widerrufTelefonNummer(telefon)}, ${sprache === "en" ? "e-mail" : "E-Mail"}: ${FIAON_FIRMA.email}`;
+}
+
+/**
+ * Hotline ab dieser Fassung? Für Fassungen mit Datum („IA-2026-12-18“, „IA-BEGLEIT-2026-12-18“, „2026-12-18“, „PV-2026-12-18“):
+ * ab WIDERRUF_HOTLINE_AB die Hotline, davor die bisherige Nummer.
+ */
+export const WIDERRUF_HOTLINE_AB = "2026-12-18";
+export function widerrufTelefonFuerFassung(fassung: unknown): WiderrufTelefon {
+  const m = /(\d{4}-\d{2}-\d{2})/.exec(String(fassung ?? ""));
+  return m && m[1] >= WIDERRUF_HOTLINE_AB ? "hotline" : "alt";
+}
+
+export function globalWiderrufsbelehrung(sprache: "de" | "en", telefon: WiderrufTelefon = "alt"): GlobalWiderrufsbelehrung {
+  const wir = globalWiderrufAnbieter(sprache, telefon);
   return sprache === "en" ? {
     titel: "Annex — Withdrawal instructions",
     gilt: "Applies if the Client is acting as a consumer.",

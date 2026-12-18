@@ -49,7 +49,8 @@ ok(R.kapitalRuhenLage({ ...basis, verlauf: [{ was: "x" }, { ruhenBis: "2026-11-1
 console.log("── 4 Wortlaut: neu nur ab E-512 ──");
 const V = C.KAPITAL_C_VORGABEN;
 const par487 = { ...V, tempoFassung: "E-487" }; const par512 = { ...V, tempoFassung: "E-512" }; const parAlt = { ...V, tempoFassung: "" };
-ok(C.KAPITAL_C_TEMPO_FASSUNG === "E-590" && C.kapitalCRuhenErweitert({ ...V, tempoFassung: "E-590" }) && C.kapitalCRuhenErweitert(par512) && !C.kapitalCRuhenErweitert(par487) && !C.kapitalCRuhenErweitert(parAlt), "E-590 ist aktuell und behält das Ruhen von E-512; E-487 und leer lesen das alte Ruhen");
+// E-594 (18.12.2026): aktuell ist E-594 (E-590 + Hotline) — behält das Ruhen wie E-590 und E-512.
+ok(C.KAPITAL_C_TEMPO_FASSUNG === "E-594" && C.kapitalCRuhenErweitert({ ...V, tempoFassung: "E-594" }) && C.kapitalCRuhenErweitert({ ...V, tempoFassung: "E-590" }) && C.kapitalCRuhenErweitert(par512) && !C.kapitalCRuhenErweitert(par487) && !C.kapitalCRuhenErweitert(parAlt), "E-594 ist aktuell und behält das Ruhen von E-590/E-512; E-487 und leer lesen das alte Ruhen");
 const G512 = C.kapitalCGarantie(par512); const G487 = C.kapitalCGarantie(par487); const GAlt = C.kapitalCGarantie(parAlt);
 ok(/Behörde oder einem Register/.test(G512.info) && /höherer Gewalt/.test(G512.info) && /Eintragung Ihrer Gesellschaft, die EIN oder die ITIN/.test(G512.info), "E-512: Information vor Vertragsschluss nennt Mitwirkung, Behörde/Register, höhere Gewalt", G512.info);
 ok(G487.info === GAlt.info && /Die Frist ruht nur/.test(G487.info) && !/Behörde/.test(G487.info), "E-487 und Bestand: Information unverändert (ruht nur …)");

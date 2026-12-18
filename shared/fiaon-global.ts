@@ -736,7 +736,10 @@ export const GLOBAL_BUERGSCHAFT_SEITE = {
  *  (britisch = Visitenkarte) und „German Fiscal Code, AO" statt „Fiscal Code". Deutscher Text unverändert. */
 /*  2026-10-23 (Option A, Justin): neue Ziffer „Befugnisse von FIAON“ vor den Schlussbestimmungen
  *  (shared/fiaon-global-befugnisse.ts); Ziffer 4: Anträge bei Instituten stellt der Auftraggeber, gegenüber Behörden handelt FIAON. */
-export const GLOBAL_VERTRAG_VERSION = "2026-10-23";
+/*  2026-12-18 (E-594): In der Widerrufsbelehrung (Anlage für Privatpersonen) steht die Hotline (FIAON_FIRMA.hotline) statt der
+ *  seit 02.11.2026 toten +41-Nummer. Sonst kein Wort geändert. Unterschriebene Aufträge liegen als PDF in der Akte
+ *  (vertrag_pdf, vertrag_version) und werden nicht neu erzeugt — sie behalten ihren Wortlaut. */
+export const GLOBAL_VERTRAG_VERSION = "2026-12-18";
 
 // ── FIAON IST IMMER DIE GEGENSEITE (19.09.2026, Florentines Fund) ─────────────
 // Im Bestellweg ließ sich als eigenes Unternehmen „FIAON LTD" mit einer Anschrift

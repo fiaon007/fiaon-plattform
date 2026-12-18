@@ -1,5 +1,11 @@
 // ═══════════════════════════════════════════════════════════════════════════
-// ALLGEMEINE GESCHÄFTSBEDINGUNGEN — FASSUNG VOM 19.10.2026 (E-398)
+// ALLGEMEINE GESCHÄFTSBEDINGUNGEN — FASSUNG VOM 18.12.2026 (E-594)
+//
+// E-594 (18.12.2026): In § 10 (Widerrufsbelehrung) steht die Hotline (FIAON_FIRMA.hotline) statt der seit 02.11.2026 toten
+// +41-Nummer — sonst kein Wort geändert. Die Fassung vom 19.10.2026 liegt wörtlich unter
+// client/src/pages/agb-archiv/fassung-2026-10-19.tsx (fiaon.com/agb/2026-10-19).
+//
+// ── FASSUNG VOM 19.10.2026 (E-398) ─────────────────────────────────────────
 //
 // E-398 (19.10.2026), live auf Justins „go“ vom 19.10.2026 (LEXR liest den Text noch). Rechtsrecherche 19.10.2026
 // (02_Finanzen/2026-10-19_Liquiditaet-Recherche, Themen 2, 3a, 7). Neu gefasst:
@@ -57,7 +63,7 @@ import { globalWiderrufsbelehrung } from "@shared/fiaon-global-widerruf";
 import { FassungenListe } from "@/pages/agb-archiv/ArchivKopf";
 
 /** Die Widerrufsbelehrung — dieselbe Quelle wie Anlage 1 und 2 des neuen Vertrags (gesetzliches Muster, wörtlich). */
-const WB = globalWiderrufsbelehrung("de");
+const WB = globalWiderrufsbelehrung("de", "hotline");
 
 export default function AGBPage() {
   useEffect(() => {

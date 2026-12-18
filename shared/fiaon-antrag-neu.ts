@@ -35,7 +35,9 @@ export const ANTRAG_NEU_LEISTUNG_FASSUNG = "AN-2026-10-15";
 // dafür (Ausweis, Kontoauszug; eine Datenkopie nur, wenn vorhanden).
 // E-398 (19.10.2026), live auf Justins „go“ vom 19.10.2026 (LEXR liest den Text noch): § 5 Monatsentgelt statt Gesamtvergütung in Raten
 // (CCD2), § 3/§ 6/§ 7/§ 8 Mindestlaufzeit und „erstes Monatsentgelt“. Widerrufsbelehrung (§ 10, Anlage 1/2) unverändert.
-export const ANTRAG_NEU_VERTRAG_FASSUNG = "PV-2026-10-19";
+// E-594 (18.12.2026): § 1 und die Widerrufsbelehrung (Anlage 1/2) nennen die Hotline statt der seit 02.11.2026 toten
+// +41-Nummer — sonst wortgleich mit PV-2026-10-19. Angenommene Verträge liegen wörtlich in der Akte (vertrag_html + Prüfsumme).
+export const ANTRAG_NEU_VERTRAG_FASSUNG = "PV-2026-12-18";
 
 export type AntragNeuPaketKey = "start" | "pro" | "ultra" | "highend";
 export const ANTRAG_NEU_PAKET_KEYS: AntragNeuPaketKey[] = ["start", "pro", "ultra", "highend"];

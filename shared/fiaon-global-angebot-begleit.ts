@@ -25,7 +25,7 @@ import { GLOBAL_JAHRESBETREUUNG, globalAgentVertrag } from "./fiaon-global";
 import { angebotStaatFehler, angebotStaatTexte, staatName, type AngebotStaatTexte } from "./fiaon-global-bundesstaaten";
 import { FIAON_FIRMA } from "./fiaon-firma";
 import { BEFUGNISSE_TITEL, befugnisseAbsaetze } from "./fiaon-global-befugnisse";
-import { globalWiderrufsbelehrung } from "./fiaon-global-widerruf";
+import { globalWiderrufsbelehrung, widerrufTelefonFuerFassung } from "./fiaon-global-widerruf";
 import { ANGEBOT_PFLICHTHINWEIS, ANGEBOT_ANSPRECHPARTNER, ANGEBOT_ANNAHME, type AngebotAbsatz, type AngebotZiffer } from "./fiaon-global-angebot";
 import { zahlwort, monateWort } from "./fiaon-global-angebot-firma";
 import type { FirmaPhase, FirmaLeistung, FirmaFrage, FirmaAnnahmeTexte, FirmaUnterschriftEingabe } from "./fiaon-global-angebot-firma-typen";
@@ -36,8 +36,9 @@ import type { FirmaPhase, FirmaLeistung, FirmaFrage, FirmaAnnahmeTexte, FirmaUnt
 export const BEGLEIT_FASSUNG_PRAEFIX = "IA-BEGLEIT-";
 /** Eine neue Fassung = neuer Eintrag. ANGENOMMENE Angebote behalten ihre; ein OFFENES zeigt immer die aktuelle. */
 /** IA-BEGLEIT-2026-10-23 (Option A): neue Ziffer 14 „Befugnisse von FIAON“, Schlussbestimmungen jetzt Ziffer 15; Ziffer 9: Behörden. */
-export const BEGLEIT_FASSUNG = "IA-BEGLEIT-2026-10-23";
-export const BEGLEIT_FASSUNGEN = ["IA-BEGLEIT-2026-10-08-A", "IA-BEGLEIT-2026-10-22", BEGLEIT_FASSUNG] as const;
+/** IA-BEGLEIT-2026-12-18 (E-594): Die Anlage (Widerrufsbelehrung) nennt die Hotline statt der seit 02.11.2026 toten +41-Nummer — sonst wortgleich. */
+export const BEGLEIT_FASSUNG = "IA-BEGLEIT-2026-12-18";
+export const BEGLEIT_FASSUNGEN = ["IA-BEGLEIT-2026-10-08-A", "IA-BEGLEIT-2026-10-22", "IA-BEGLEIT-2026-10-23", BEGLEIT_FASSUNG] as const;
 export function istBegleitFassung(fassung: unknown): boolean {
   return String(fassung ?? "").startsWith(BEGLEIT_FASSUNG_PRAEFIX);
 }
@@ -418,8 +419,9 @@ function annahmeBlock(d: BegleitDaten, a: BegleitAnnahmeVermerk | null): string 
     <p class="gv-leise">IP-Adresse ${escHtml(a.ip)} · Prüfsumme des Vertragstextes (SHA-256): <span class="hash">${escHtml(a.hash)}</span></p>
   </div>`;
 }
-function anlageHtml(): string {
-  const b = globalWiderrufsbelehrung("de");
+function anlageHtml(fassung: string): string {
+  // E-594: ab IA-BEGLEIT-2026-12-18 mit der Hotline; angenommene ältere Fassungen behalten ihre Nummer (wortgleich, Prüfsumme).
+  const b = globalWiderrufsbelehrung("de", widerrufTelefonFuerFassung(fassung));
   const zeile = (text: string) => `<li><span>${escHtml(text)}</span><i aria-hidden="true"></i></li>`;
   return `
   <section class="gv-anlage" id="anlage" lang="de">
@@ -444,7 +446,7 @@ export function begleitRumpfHtml(d: BegleitDaten, annahme: BegleitAnnahmeVermerk
   return `<div class="gv" lang="de"><section class="gia-praeambel" id="praeambel"><h2>Präambel</h2>${begleitPraeambel(d).map((x) => `<p>${escHtml(x)}</p>`).join("")}</section>
 ${ziffern.join("\n")}
 <div class="gv-schluss">${letzte}${annahmeBlock(d, annahme)}</div>
-${anlageHtml()}</div>`;
+${anlageHtml(d.fassung)}</div>`;
 }
 export function begleitHashEingabe(d: Pick<BegleitDaten, "ref" | "fassung">, rumpfOhneAnnahme: string): string {
   return `global-angebot-begleit|${d.ref}|${d.fassung}|${rumpfOhneAnnahme}`;

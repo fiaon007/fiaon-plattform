@@ -88,7 +88,7 @@
 // DATENSCHUTZ: Das Repo ist öffentlich (E-242) — hier stehen KEINE Kundendaten. Alles Persönliche kommt aus der privaten
 // Angebotsdatei in die Datenbank (fiaon_global_angebote.kunde / .parameter) und nur über den persönlichen Link auf die Seite.
 // ═══════════════════════════════════════════════════════════════════════════
-import { FIAON_FIRMA } from "./fiaon-firma";
+import { FIAON_FIRMA, hotlinesText } from "./fiaon-firma";
 import { GLOBAL_KAPITAL_FREI, globalAgentVertrag } from "./fiaon-global";
 // E-465 (29.10.2026): Staaten-Wahl mit ehrlichen Zeiten — nur für Angebote mit staatenFassung (Bestand unverändert).
 import { angebotStaatFehler, angebotStaatTexte, staatName, staatInfo, neuesAngebotParameter } from "./fiaon-global-bundesstaaten";
@@ -885,7 +885,7 @@ export const KAPITAL_C_TEMPO = {
  * E-487 (09.11.2026): die aktuelle Tempo-Fassung (Parameter tempoFassung) — Vorrang in allen Schritten, keine Zeitzusage für die EIN.
  * Eine künftige Fassung bekommt einen EIGENEN Wert und verzweigt auf genau ihn — so angenommene Verträge („E-487“) bleiben wortgleich.
  */
-export const KAPITAL_C_TEMPO_FASSUNG = "E-590";
+export const KAPITAL_C_TEMPO_FASSUNG = "E-594";
 /** E-487 (09.11.2026): die Vorrang-Fassung — so angenommene Verträge lesen sie unverändert. */
 export const KAPITAL_C_TEMPO_FASSUNG_E487 = "E-487";
 /**
@@ -903,9 +903,20 @@ export const KAPITAL_C_TEMPO_FASSUNG_E487 = "E-487";
  *   · Der Preis gehört zur Fassung: ein anderer Preis = eine neue Fassung, sonst änderte sich der Wortlaut angenommener Verträge.
  */
 export const KAPITAL_C_TEMPO_FASSUNG_E590 = "E-590";
-const KAPITAL_C_ITIN_EIGEN_FASSUNGEN: ReadonlySet<string> = new Set([KAPITAL_C_TEMPO_FASSUNG_E590]);
+/**
+ * E-594 (18.12.2026): wortgleich mit E-590 bis auf die Telefonnummer — Widerrufsbelehrung (Anlage) und „Ihr Vertragspartner“ in den
+ * Informationen vor Vertragsschluss nennen die Hotline statt der seit 02.11.2026 toten +41-Nummer. Wer unter E-590 oder früher
+ * unterschrieben hat, liest seinen Vertrag unverändert (eingefroren über schalter.tempoFassung).
+ */
+export const KAPITAL_C_TEMPO_FASSUNG_E594 = "E-594";
+const KAPITAL_C_ITIN_EIGEN_FASSUNGEN: ReadonlySet<string> = new Set([KAPITAL_C_TEMPO_FASSUNG_E590, KAPITAL_C_TEMPO_FASSUNG_E594]);
 export function kapitalCItinEigen(par: Partial<Pick<KapitalCParameter, "tempoFassung">> | null | undefined): boolean {
   return KAPITAL_C_ITIN_EIGEN_FASSUNGEN.has(String(par?.tempoFassung ?? ""));
+}
+/** E-594: Nennt diese Fassung die Hotline (Belehrung, Vertragspartner)? Nur E-594 und künftige Fassungen in dieser Menge. */
+const KAPITAL_C_HOTLINE_FASSUNGEN: ReadonlySet<string> = new Set([KAPITAL_C_TEMPO_FASSUNG_E594]);
+export function kapitalCHotline(par: Partial<Pick<KapitalCParameter, "tempoFassung">> | null | undefined): boolean {
+  return KAPITAL_C_HOTLINE_FASSUNGEN.has(String(par?.tempoFassung ?? ""));
 }
 /** E-590: Vergütung der ITIN auf gesonderten Auftrag (Ziffer 6 Absatz 4) — nur im Vertrag, nie auf der Angebotsseite. */
 export const KAPITAL_C_ITIN_CENTS = 199_000;
@@ -915,7 +926,7 @@ export const KAPITAL_C_ITIN_CENTS = 199_000;
  * durch das finanzierende Institut ruht bewusst NICHT — sie ist der Kern der Garantie. Gilt für jede Tempo-Fassung in dieser Menge;
  * eine künftige Fassung, die das Ruhen behält, kommt hier dazu.
  */
-const KAPITAL_C_RUHEN_FASSUNGEN: ReadonlySet<string> = new Set(["E-512", "E-590"]);
+const KAPITAL_C_RUHEN_FASSUNGEN: ReadonlySet<string> = new Set(["E-512", "E-590", "E-594"]);
 export function kapitalCRuhenErweitert(par: Partial<Pick<KapitalCParameter, "tempoFassung">>): boolean {
   return KAPITAL_C_RUHEN_FASSUNGEN.has(String(par.tempoFassung ?? ""));
 }
@@ -1005,7 +1016,7 @@ export function kapitalCBuerginOrt(b: Pick<KapitalBuergin, "anschrift" | "bundes
  * E-487 (09.11.2026, Gutachten): der Stand je Tempo-Fassung — ein Vertrag mit der Vorrang-Fassung hat einen anderen Wortlaut als einer
  * mit „72 Stunden“ und trägt deshalb ihren Stand. Eine künftige Fassung bekommt hier ihren eigenen Eintrag.
  */
-const KAPITAL_C_TEMPO_STAND: ReadonlyMap<string, string> = new Map([[KAPITAL_C_TEMPO_FASSUNG_E487, "2026-11-09"], ["E-512", "2026-11-13"], ["E-590", "2026-12-17"]]);
+const KAPITAL_C_TEMPO_STAND: ReadonlyMap<string, string> = new Map([[KAPITAL_C_TEMPO_FASSUNG_E487, "2026-11-09"], ["E-512", "2026-11-13"], ["E-590", "2026-12-17"], ["E-594", "2026-12-18"]]);
 /**
  * E-540 (Gegenlese D5): der Stand der Prüf-Fassung (Ziffer 9 „Zustandekommen, Laufzeit und Ende“ und der Wortlaut-Tausch vom
  * 01.12.2026) — ein Vertrag mit Prüfvorbehalt hat einen anderen Wortlaut und trägt deshalb mindestens diesen Stand.
@@ -1321,8 +1332,9 @@ function ziffernHtml(ziffern: AngebotZiffer[]): string {
   }).join("\n");
 }
 /** Die Anlage — das gesetzliche Muster WÖRTLICH (shared/fiaon-global-widerruf.ts). */
-export function kapitalCWiderrufHtml(): string {
-  const w = globalWiderrufsbelehrung("de");
+export function kapitalCWiderrufHtml(par?: Partial<Pick<KapitalCParameter, "tempoFassung">> | null): string {
+  // E-594: mit der Hotline nur in Fassungen aus KAPITAL_C_HOTLINE_FASSUNGEN; ältere (angenommene) Verträge wortgleich.
+  const w = globalWiderrufsbelehrung("de", kapitalCHotline(par) ? "hotline" : "alt");
   return `<section class="gv-anlage" id="anlage-widerruf"><h2>${escHtml(w.titel)}</h2><p class="gv-leise">${escHtml(w.gilt)}</p>${
     w.abschnitte.map((a) => `<h3>${escHtml(a.h)}</h3>${a.absaetze.map((x) => `<p>${escHtml(x)}</p>`).join("")}`).join("")
   }<h3>${escHtml(w.formular.titel)}</h3><p>${escHtml(w.formular.hinweis)}</p><p>${escHtml(w.formular.an)}</p><ul>${w.formular.zeilen.map((z) => `<li>${escHtml(z)}</li>`).join("")}</ul><p class="gv-leise">${escHtml(w.formular.fuss)}</p></section>`;
@@ -1390,7 +1402,7 @@ export function kapitalCRumpfHtml(d: KapitalCDaten, annahme: KapitalCAnnahmeVerm
   return `<div class="gv" lang="de"><section class="gia-praeambel" id="praeambel"><h2>Präambel</h2>${kapitalCPraeambel(d).map((x) => `<p>${escHtml(x)}</p>`).join("")}</section>
 ${ziffern.join("\n")}
 <div class="gv-schluss">${letzte}${annahmeBlock(d, annahme)}</div>
-${kapitalCWiderrufHtml()}</div>`;
+${kapitalCWiderrufHtml(d.parameter)}</div>`;
 }
 export function kapitalCHashEingabe(d: Pick<KapitalCDaten, "ref" | "fassung">, rumpfOhneAnnahme: string): string {
   return `global-angebot-kapital-c|${d.ref}|${d.fassung}|${rumpfOhneAnnahme}`;
@@ -1440,7 +1452,8 @@ export interface KapitalCSeite {
   /** Ansprechpartner und darunter „Ihr Team“ (wie Fassung A/B) — leeres Team = kein Abschnitt auf der Seite. */
   ansprechpartner: { titel: string; sub: string; teamTitel: string; teamSub: string; team: KapitalTeamPerson[] };
   vertrag: { titel: string; sub: string; dokument: string; unterzeile: string; inhalt: { anker: string; marke: string; titel: string }[] };
-  widerruf: { titel: string; text: string; knopf: string };
+  /** E-594: `hotline` = die Belehrung dieser Fassung nennt die Hotline (die Seite zeigt sie wie der Vertrag). */
+  widerruf: { titel: string; text: string; knopf: string; hotline?: boolean };
   informationen: { titel: string; sub: string; zeilen: { titel: string; text: string }[] };
   pflicht: string[];
   /** „Bildnachweis: Teamfotos teils Symbolbilder.“ sobald ein Teamfoto ein Bild am Angebot ist — sonst leer (wie Fassung A/B). */
@@ -1737,12 +1750,14 @@ export function kapitalCSeite(d: KapitalCDaten, token?: string): KapitalCSeite {
       titel: "Ihr Widerrufsrecht",
       text: "Sie können den Vertrag binnen vierzehn Tagen widerrufen — ohne Angabe von Gründen. Belehrung und Muster-Widerrufsformular stehen in der Anlage.",
       knopf: "Belehrung und Formular lesen",
+      // nur gesetzt, wenn wahr — ältere Fassungen behalten ihre Sicht byte-gleich
+      ...(kapitalCHotline(par) ? { hotline: true } : {}),
     },
     informationen: {
       titel: "Informationen vor Vertragsschluss",
       sub: "Alles Wesentliche auf einen Blick (Art. 246a EGBGB).",
       zeilen: [
-        { titel: "Ihr Vertragspartner", text: `${FIAON_FIRMA.name}, ${FIAON_FIRMA.strasse}, ${kapitalCOrtZeileNb()}, ${FIAON_FIRMA.land} · ${FIAON_FIRMA.register}, Nr. ${FIAON_FIRMA.companyNo} · vertreten durch ${FIAON_FIRMA.director}, Director · Telefon ${FIAON_FIRMA.telefon} · ${FIAON_FIRMA.email}` },
+        { titel: "Ihr Vertragspartner", text: `${FIAON_FIRMA.name}, ${FIAON_FIRMA.strasse}, ${kapitalCOrtZeileNb()}, ${FIAON_FIRMA.land} · ${FIAON_FIRMA.register}, Nr. ${FIAON_FIRMA.companyNo} · vertreten durch ${FIAON_FIRMA.director}, Director · Telefon ${kapitalCHotline(par) ? hotlinesText("de", ", ") : FIAON_FIRMA.telefon} · ${FIAON_FIRMA.email}` },
         BT ? BT.infoLeistung : { titel: "Die Leistung", text: `Gründung Ihrer US-Gesellschaft (LLC) in ${par.bundesstaat} mit Adresse, Telefonnummer, Assistenz${IE ? " und EIN" : ", EIN und — nach dem ITIN-Check — ITIN"}, im ersten Jahr mit der ersten Jahresmeldung beim Bundesstaat; Vorbereitung von privatem Konto, privaten Karten, Geschäftskonto und Firmenkarte; Begleitung bis zur Finanzierung über ${betrag} durch eine US-Bank mit der Bürgschaft unserer US-Partnergesellschaft (Ziffer 2 bis 5). Über die Finanzierung entscheidet die Bank.` },
         BT ? BT.infoPreise : FT ? { titel: "Die Preise", text: `Mit Ihrem Auftrag fällig ${heuteOhne} (Gründung, Konto und Karten); mit Fast-Track zusätzlich ${eurF}, zusammen ${heuteMit}; mit der Eintragung Ihrer Gesellschaft ${kapitalCEur(par.erfolgCents)} Erfolgshonorar einschließlich Bürgschaft; im ersten Jahr insgesamt ${jahrOhne} ohne oder ${jahrMit} mit Fast-Track; ab dem zweiten Jahr ${kapitalCEur(par.jahresCents)} je Jahr. Alle Beträge sind Endpreise.` } :
         { titel: "Die Preise", text: `Mit Ihrem Auftrag fällig ${kapitalCEur(kapitalCHeuteCents(par))} (Gründung, Konto und Karten ${kapitalCEur(par.gruendungCents)}, Fast-Track ${kapitalCEur(par.fastTrackCents)}); mit der Eintragung Ihrer Gesellschaft ${kapitalCEur(par.erfolgCents)} Erfolgshonorar einschließlich Bürgschaft; im ersten Jahr insgesamt ${kapitalCEur(kapitalCErstesJahrCents(par))}; ab dem zweiten Jahr ${kapitalCEur(par.jahresCents)} je Jahr. Alle Beträge sind Endpreise.` },

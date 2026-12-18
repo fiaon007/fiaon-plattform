@@ -14,7 +14,7 @@
 //   Preise                         → shared/fiaon-pakete.ts
 //   AGB-Fassung                    → shared/fiaon-vertrag-paket.ts
 // ═══════════════════════════════════════════════════════════════════════════
-import { FIAON_FIRMA } from "./fiaon-firma";
+import { FIAON_FIRMA, hotlinesText } from "./fiaon-firma";
 import { globalWiderrufsbelehrung } from "./fiaon-global-widerruf";
 import { paketPreisCents } from "./fiaon-pakete";
 import { AGB_FASSUNG, agbAdresse } from "./fiaon-vertrag-paket";
@@ -83,7 +83,8 @@ export function antragNeuVertragHtml(d: VertragDaten): string {
   const P = antragNeuPaket(d.paketKey);
   const rate = paketPreisCents(d.paketKey);
   const gesamt = rate * 12;
-  const wb = globalWiderrufsbelehrung("de");
+  // E-594: neue Verträge (Fassung PV-2026-12-18) mit der Hotline; angenommene liegen wörtlich in der Akte.
+  const wb = globalWiderrufsbelehrung("de", "hotline");
   const angenommen = d.angenommenAm ? berlinZeit(d.angenommenAm) : "";
   const kunde = kundeZeile(d) || "[Name des Kunden]";
   const name = [d.vorname, d.nachname].filter(Boolean).join(" ") || "[Name des Kunden]";
@@ -94,7 +95,7 @@ export function antragNeuVertragHtml(d: VertragDaten): string {
   teile.push(`<p class="vt-fassung">Vertragsfassung ${esc(ANTRAG_NEU_VERTRAG_FASSUNG)}${d.bestaetigung ? BESTAETIGUNG_FASSUNG_ZEICHEN : ""} · Vorgang ${esc(d.ref)} · AGB-Fassung ${esc(AGB_FASSUNG)}</p>`);
   teile.push(`<h3>Vertrag über die FIAON-Begleitung · Paket ${esc(P?.name ?? d.paketKey)}</h3>`);
   teile.push(h("§ 1 Vertragspartner"));
-  teile.push(p(`(1) ${esc(f.name)}, ${esc(f.strasse)}, ${esc(f.ortZeile)}, Vereinigtes Königreich, eingetragen im ${esc(f.register)} unter der Company No. ${esc(f.companyNo)}, vertreten durch den Director ${esc(f.director)}, Telefon ${esc(f.telefon)}, E-Mail ${esc(f.email)} – nachfolgend „FIAON“.`));
+  teile.push(p(`(1) ${esc(f.name)}, ${esc(f.strasse)}, ${esc(f.ortZeile)}, Vereinigtes Königreich, eingetragen im ${esc(f.register)} unter der Company No. ${esc(f.companyNo)}, vertreten durch den Director ${esc(f.director)}, Telefon ${esc(hotlinesText("de", ", "))}, E-Mail ${esc(f.email)} – nachfolgend „FIAON“.`));
   teile.push(p(`(2) ${esc(kunde)} – nachfolgend „Kunde“.`));
   teile.push(h("§ 2 Vertragsgegenstand"));
   teile.push(p("(1) FIAON stellt dem Kunden für die Laufzeit dieses Vertrages den Zugang zur FIAON-Plattform (Kundenbereich mit Auswertungen und persönlichem Fahrplan) bereit und erbringt die Leistungen des Pakets nach § 3."));

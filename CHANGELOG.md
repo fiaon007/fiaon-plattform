@@ -5,6 +5,14 @@ Jede Änderung am System bekommt hier einen Eintrag im selben Commit:
 
 ---
 
+## 18.12.2026 — E-594: Verträge nennen die Hotline statt der toten +41-Nummer (neue Fassungen)
+
+- **Warum:** Die +41 44 244 93 01 ist seit 02.11.2026 tot, stand aber in der Widerrufsbelehrung und in Vertragspartner-Zeilen. Justin: „Erledige diese Aufgabe hier.“
+- **Was jetzt gilt:** Neue Fassungen nennen in der Belehrung die Hauptnummer +49 89 41434379 (Muster: eine Telefonnummer) und in Vertragspartner-/Kontaktzeilen alle Hotlines: Global-Paketauftrag 2026-12-18, Individualangebot IA-2026-12-18, Begleit IA-BEGLEIT-2026-12-18, Kapital C E-594, Privat PV-2026-12-18, AGB 2026-12-18 (alte Fassung 2026-10-19 im Archiv), Bonitätsauskunft 2026-12-18. Angenommene Verträge bleiben wortgleich (Fassung je Angebot, PDF/Prüfsumme). Offene Angebote lesen die neue Fassung von selbst. Keine Nachbelehrung (E-398).
+- **Wo:** `shared/fiaon-global-widerruf.ts` (Parameter `telefon`, `widerrufTelefonFuerFassung`), Fassungs-Konstanten in `shared/fiaon-global.ts`, `fiaon-global-angebot.ts`, `fiaon-global-angebot-begleit.ts`, `fiaon-global-angebot-kapital-c.ts`, `fiaon-antrag-neu.ts`, `fiaon-vertrag-paket.ts`, `fiaon-auskunft-widerruf.ts`; Seiten /widerrufsbelehrung, /business/recht, /agb (+ Archiv), Kapital-C-Seite. Prüfstände: kapital-fassung-c 599/0 (angenommene Varianten byte-gleich), individualangebot 962/0, global-vertrag 1288/0, global-unterschrift 172/0, hotline-nummern 25/0 u. a.
+
+---
+
 ## 18.12.2026 — E-585 Nachtrag 6: Telefon im Chefbüro auch mit der alten Inhaber-Anmeldung
 
 - **Warum:** Justin: „In /chef/cockpit kein Phone.“ Sein Chrome war im Chefbüro noch mit dem alten Inhaber-Cookie (fiaon_admin, `/chef/status` → `quelle: "alt"`, ohne Person) angemeldet — ohne Person gab es keine Office-Sitzung, also kein Telefon.

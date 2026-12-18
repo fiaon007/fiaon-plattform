@@ -17,11 +17,18 @@
 .pr-marke i { font-style: italic; font-weight: 300; }
 
 /* ── Warten / Fehler ─────────────────────────────────────────────────────── */
-.pr-warten { display: grid; place-items: center; padding: 24px; background: radial-gradient(1200px 600px at 20% 0%, #e8f1ff, #f7f9fd 60%); }
-.pr-warten-karte { text-align: center; max-width: 460px; display: grid; gap: 14px; justify-items: center; }
+.pr-warten { position: relative; overflow: hidden; display: grid; place-items: center; padding: 24px; background: radial-gradient(1200px 600px at 20% 0%, #e8f1ff, #f7f9fd 60%); }
+.pr-warten-karte { position: relative; text-align: center; max-width: 460px; display: grid; gap: 14px; justify-items: center; }
 .pr-warten-karte h1 { font-weight: 300; font-size: clamp(26px, 4vw, 34px); margin: 0; }
 .pr-lader { width: 44px; height: 44px; border-radius: 50%; border: 2px solid rgba(40, 141, 250, 0.2); border-top-color: var(--pr-licht); animation: pr-dreh 1s linear infinite; }
 @keyframes pr-dreh { to { transform: rotate(360deg); } }
+
+/* Nach dem Danke-Knopf: die Häkchen erscheinen, wenn die Seite sie freigibt */
+.pr-haken-bereit { text-align: left; margin: 6px 0 10px; }
+.pr-haken-bereit li { animation: none; transform: none; opacity: 0.28; transition: opacity 0.5s ease; }
+.pr-haken-bereit li .pr-haken-zeichen { background: #c9d6ee; box-shadow: none; transition: background 0.5s ease; }
+.pr-haken-bereit li.da { opacity: 1; }
+.pr-haken-bereit li.da .pr-haken-zeichen { background: linear-gradient(160deg, var(--pr-licht), var(--pr-blau)); }
 
 /* ── Bühne ───────────────────────────────────────────────────────────────── */
 .pr-buehne { position: relative; overflow: hidden; padding: 22px max(5vw, 18px) clamp(48px, 8vw, 110px);

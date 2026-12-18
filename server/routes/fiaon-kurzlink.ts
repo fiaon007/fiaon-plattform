@@ -170,7 +170,10 @@ router.get("/gb", async (req: Request, res: Response) => {
       })
       .catch((e) => { gbUnbekanntMerken(lid); console.error(`[GB-DANKE] Meta-Lead ${lid}:`, String(e?.message ?? e).slice(0, 200)); });
   }
-  res.redirect(302, "/#gespraech");
+  // E-599 (18.12.2026): Ist die Selbst-Prüfung an, geht es zuerst auf /business/bereit — dort öffnet sich binnen Sekunden der
+  // Prüfungsraum des Leads (oder, wenn er nicht passt, wie bisher der Kalender). Aus = wie bisher der Kalender.
+  const selbst = await import("../lib/fiaon-lead-selbst-pruefung").then((m) => m.selbstPruefungAn()).catch(() => false);
+  res.redirect(302, selbst ? "/business/bereit" : "/#gespraech");
 });
 
 // ═══════════════════════════════════════════════════════════════════════════

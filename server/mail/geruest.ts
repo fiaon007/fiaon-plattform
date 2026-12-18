@@ -72,6 +72,11 @@ export interface MailBaustein {
    * Byte, wie sie war.
    */
   signaturText?: string;
+  /**
+   * E-599 (18.12.2026): die Unterschrift (`signatur`) am Ende — nach Eckdaten, Knopf und Fußnote statt direkt hinter den Absätzen
+   * (die Prüf-Mail an einen Lead: Gruß und Unterschrift schließen den Brief). Ohne Angabe bleibt jede Mail Byte für Byte, wie sie war.
+   */
+  signaturUnten?: boolean;
   /** Der eine Knopf. Fehlt er, ist es eine reine Mitteilung. */
   knopf?: { text: string; url: string };
   /** Zweiter, leiserer Knopf unter dem ersten. */
@@ -362,13 +367,13 @@ export function mailHtml(b: MailBaustein): string {
         <tr><td style="padding:34px 34px 26px;">
             ${marke}
             <h1 style="margin:0 0 18px;font:700 25px/1.3 ${SCHRIFT};color:${NAVY};letter-spacing:-.01em;">${b.titel}</h1>
-            ${absaetze}${b.signatur ? `\n            ${b.signatur}` : ""}
+            ${absaetze}${b.signatur && !b.signaturUnten ? `\n            ${b.signatur}` : ""}
             ${leiste}
             ${daten}
             ${bild}
             ${knopf}
             ${knopf2}${kalender}
-            ${fussnote}${anhang}
+            ${fussnote}${anhang}${b.signatur && b.signaturUnten ? `\n            ${b.signatur}` : ""}
         </td></tr>
         ${ziel}
 

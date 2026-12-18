@@ -105,10 +105,23 @@ export async function selbstSeiteSichern(lage: LeadLage, eig: Extract<SelbstEign
     }
     return nein(`Die Prüfungsseite ${a?.angebot_ref ?? ""} ist ${a ? String(a.status) : "nicht mehr da"}`.trim());
   }
-  // Was zu dieser Adresse schon besteht (Honorarrechner und Office lesen dieselbe Funktion): dann keine zweite Seite.
+  // Die Zeile im Lead-Weg muss es geben, damit die Seite an der Anfrage hängt (der Danke-Knopf kommt oft vor der ersten Mail).
+  const { leadCodeSichern } = await import("./fiaon-lead-weg");
+  await leadCodeSichern(lage.anfrageId, { firmaId: lage.firmaId, lauf }).catch(() => null);
+  // Was zu dieser Adresse schon besteht (Honorarrechner und Office lesen dieselbe Funktion): dann keine zweite Seite. Ausnahme: die
+  // eigene, noch offene Seite aus diesem Weg (z. B. vom Danke-Knopf angelegt, bevor die Mail ging) — die wird verknüpft und genutzt.
   const { verkaufAdresseLage, verkaufEinstellung, verkaufSperrGrund } = await import("./fiaon-global-verkauf");
   const vorhanden = await verkaufAdresseLage(lage.email).catch(() => undefined);
   if (vorhanden === undefined) return nein("Bestand zur Adresse gerade nicht lesbar");
+  if (vorhanden?.art === "offen") {
+    const [e] = (await lauf`SELECT id, angebot_ref, gueltig_bis, erstellt_von FROM fiaon_global_angebote WHERE id = ${Number(vorhanden.zeile.id)}`.catch(() => [])) as any[];
+    if (e && String(e.erstellt_von ?? "") === SELBST_PRUEFUNG_WER) {
+      const bis = new Date(e.gueltig_bis).toISOString().slice(0, 10);
+      await lauf`UPDATE fiaon_lead_weg SET selbst_angebot_id = ${Number(e.id)}, selbst_angebot_ref = ${String(e.angebot_ref)}, selbst_am = COALESCE(selbst_am, NOW()), selbst_grund = NULL, updated_at = NOW()
+                  WHERE anfrage_id = ${lage.anfrageId} AND selbst_angebot_id IS NULL`.catch(() => {});
+      return { ok: true, seite: { id: Number(e.id), ref: String(e.angebot_ref), link: absoluteUrl(selbstSeitenPfad(angebotTokenErzeugen(String(e.angebot_ref), bis))), gueltigBis: bis, neu: false } };
+    }
+  }
   if (vorhanden) return nein(`Zur Adresse besteht schon etwas (${vorhanden.art} ${vorhanden.ref})`);
   const est = verkaufEinstellung();
   const sperre = verkaufSperrGrund(est, false, eig.startUsd);
@@ -142,9 +155,10 @@ export async function selbstSeiteSichern(lage: LeadLage, eig: Extract<SelbstEign
   if (!erg.ok) return nein(`Anlegen gescheitert: ${erg.error}`);
   const usdText = `${eig.startUsd.toLocaleString("de-DE")} US-$`;
   await verlaufAngebot(erg.id, SELBST_PRUEFUNG_WER, `Automatisch aus Anfrage #${lage.anfrageId} (Meta-Formular) angelegt — Regler auf ${usdText} (E-599).`, { anfrageId: lage.anfrageId, firmaId: lage.firmaId }).catch(() => {});
-  await lauf`
+  const verknuepft = (await lauf`
     UPDATE fiaon_lead_weg SET selbst_angebot_id = ${erg.id}, selbst_angebot_ref = ${erg.ref}, selbst_am = NOW(), selbst_grund = NULL, updated_at = NOW()
-     WHERE anfrage_id = ${lage.anfrageId}`;
+     WHERE anfrage_id = ${lage.anfrageId} RETURNING anfrage_id`) as any[];
+  if (!verknuepft.length) console.error(`[SELBST-PRUEFUNG] Anfrage #${lage.anfrageId}: ${erg.ref} angelegt, aber keine Zeile im Lead-Weg — die Mail findet sie über die Adresse.`);
   if (lage.firmaId) {
     await lauf`
       INSERT INTO fiaon_firmen_log (firma_id, agent_id, agent_name, art, ergebnis, notiz)
@@ -295,7 +309,8 @@ export async function selbstMailHtml(m: SelbstMail, absender: { signaturHtml: st
       knopf: m.knopf,
       fussnote: `${esc(m.fussnote)}<br><br>${esc(fussSatz)}`,
       signaturText: `Herzliche Grüße\n${absender.signaturText}`,
-      signatur: `<p style="margin:20px 0 8px;font-family:Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;font-size:16px;line-height:1.6;color:#1f2937;">Herzliche Grüße</p>${absender.signaturHtml}`,
+      signaturUnten: true,
+      signatur: `<p style="margin:26px 0 8px;font-family:Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;font-size:16px;line-height:1.6;color:#1f2937;">Herzliche Grüße</p>${absender.signaturHtml}`,
     },
   });
   const text = `${m.text}\n\nHerzliche Grüße\n${absender.signaturText}\n\n${fussSatz}`;

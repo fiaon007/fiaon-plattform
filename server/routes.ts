@@ -506,6 +506,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
   //    Vertragsmotor (Fassung C) oder Anfrage. Logik: server/lib/fiaon-global-verkauf.ts.
   const fiaonGlobalVerkaufRoutes = await import('./routes/fiaon-global-verkauf');
   app.use('/api/fiaon/global', fiaonGlobalVerkaufRoutes.default);
+  // 🌐 FIAON Global — Leads starten ihre Prüfung selbst (18.12.2026, E-599): der Danke-Knopf fragt hier nach dem Prüfungsraum
+  //    (GET /selbst-pruefung/bereit, liest nur das gestempelte Danke-Cookie). Logik: server/lib/fiaon-lead-selbst-pruefung.ts.
+  const fiaonLeadSelbstPruefungRoutes = await import('./routes/fiaon-lead-selbst-pruefung');
+  app.use('/api/fiaon/global', fiaonLeadSelbstPruefungRoutes.default);
   // 🌐 FIAON Global — „Mein Auftrag" (17.09.2026, E-188): der Bereich des Firmenkunden nach dem Kauf
   //    (Etappen, Dokumentenraum, Pflichtenkalender, Nachricht; ohne Login, dasselbe Token wie der Auftrag)
   //    und die Office-Routen dazu unter /agent/global (zuständige Person, Vertriebsleitung, Chef).
@@ -1121,7 +1125,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
   // E-386: der Partnerbereich der Kooperation (/partner/<signierter Link>) — wie die Angebotsseiten nie im Index, kein Referrer.
   // E-423: die Seiten des persönlichen Zugangs (Anmeldung, Code, Zugang einrichten, Übersicht) — ebenso nie im Index.
-  app.get(['/business/auftrag', '/business/auftrag/*', '/en/business/auftrag', '/en/business/auftrag/*', '/business/angebot/*', '/business/pruefung/*', '/partner/*',
+  app.get(['/business/auftrag', '/business/auftrag/*', '/en/business/auftrag', '/en/business/auftrag/*', '/business/angebot/*', '/business/pruefung/*', '/business/bereit', '/partner/*',
     '/business/login', '/business/passwort-vergessen', '/business/zugang', '/business/konto',
     '/en/business/login', '/en/business/forgot-password', '/en/business/access', '/en/business/account'], (_req, res, next) => {
     res.setHeader('X-Robots-Tag', 'noindex, nofollow');

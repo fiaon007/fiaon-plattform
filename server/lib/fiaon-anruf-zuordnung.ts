@@ -218,3 +218,15 @@ export async function akteRefFuerPerson(personId: number, lauf: Lauf = sqlPool):
   `.catch(() => [])) as any[];
   return r?.ref ?? null;
 }
+
+/** E-595 Nachtrag: Gehört die Nummer zu einem Firmen-Lead (FIAON Global, noch ohne Person)? Jüngster zuerst. */
+export async function firmaZurNummer(roh: string, lauf: Lauf = sqlPool): Promise<{ firmaId: number; firma: string; personId: number | null } | null> {
+  const kern = nummerKern(roh);
+  if (!kern) return null;
+  const [f] = (await lauf`
+    SELECT id, firma, person_id FROM fiaon_firmen_leads
+     WHERE RIGHT(REGEXP_REPLACE(COALESCE(telefon, ''), '[^0-9]', '', 'g'), 9) = ${kern}
+     ORDER BY updated_at DESC NULLS LAST, id DESC LIMIT 1
+  `.catch(() => [])) as any[];
+  return f ? { firmaId: Number(f.id), firma: String(f.firma ?? "Firma"), personId: f.person_id != null ? Number(f.person_id) : null } : null;
+}

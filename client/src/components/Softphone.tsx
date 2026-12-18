@@ -56,7 +56,7 @@ interface OffenerAnruf {
 
 /** E-585 Nachtrag 3: eine Zeile der Anrufliste („Zuletzt") — kommt fertig vom Server (/telefon/stand). */
 interface AnrufZeile {
-  id: number; richtung: string; nummer: string; name: string | null; personId: number | null;
+  id: number; richtung: string; nummer: string; name: string | null; personId: number | null; firmaId?: number | null;
   beginn: string; dauer: number | null; status: string; nachricht: boolean;
 }
 
@@ -2580,7 +2580,7 @@ export function Softphone() {
                 <MarkeHoerer size={16} />
               </button>
               {/* E-595: Nummer keinem Kunden bekannt → hier zuordnen; das Gespräch kommt dann in dessen Akte. */}
-              {!z.personId && <AnrufZuordnen anrufId={z.id} onFertig={() => void laden()} />}
+              {!z.personId && !z.firmaId && <AnrufZuordnen anrufId={z.id} onFertig={() => void laden()} />}
             </li>
           );
         })}

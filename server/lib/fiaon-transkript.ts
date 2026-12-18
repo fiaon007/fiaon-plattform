@@ -307,10 +307,23 @@ const berlinDatum = (v: unknown) => new Intl.DateTimeFormat("de-DE", { timeZone:
  */
 export async function anrufInDieAkte(callId: number, lauf: Lauf = sqlPool): Promise<boolean> {
   const [c] = (await lauf`
-    SELECT id, ref, agent_id, zusammenfassung, beginn, dauer_sek, richtung, transkript_status, ohne_aufzeichnung_am
-      FROM fiaon_calls WHERE id = ${callId}`) as any[];
-  if (!c?.ref || !c.zusammenfassung || c.ohne_aufzeichnung_am || c.transkript_status !== "fertig") return false;
+    SELECT c.id, c.ref, c.agent_id, c.zusammenfassung, c.beginn, c.dauer_sek, c.richtung, c.transkript_status, c.ohne_aufzeichnung_am, c.firma_id,
+           COALESCE(NULLIF(a.first_name, ''), a.name) AS agent_name
+      FROM fiaon_calls c LEFT JOIN fiaon_agents a ON a.id = c.agent_id WHERE c.id = ${callId}`) as any[];
+  if (!c || (!c.ref && !c.firma_id) || !c.zusammenfassung || c.ohne_aufzeichnung_am || c.transkript_status !== "fertig") return false;
   const marke = `(Anruf #${c.id} · ${berlinDatum(c.beginn)} · ${c.richtung === "eingehend" ? "eingehend" : "ausgehend"} · ${dauerText(c.dauer_sek)})`;
+  // E-595: Firmen-Lead (FIAON Global, ohne Person) — das Protokoll in den Firmenverlauf, genau einmal.
+  if (c.firma_id) {
+    const [fda] = (await lauf`SELECT 1 FROM fiaon_firmen_log WHERE firma_id = ${c.firma_id} AND notiz LIKE ${`%(Anruf #${c.id} ·%`} LIMIT 1`.catch(() => [])) as any[];
+    if (!fda) {
+      await lauf`
+        INSERT INTO fiaon_firmen_log (firma_id, agent_id, agent_name, art, ergebnis, notiz)
+        VALUES (${c.firma_id}, ${c.agent_id}, ${c.agent_name ?? "System"}, 'anruf', 'protokoll',
+                ${`Telefonat — automatisch protokolliert:\n${c.zusammenfassung}\n\n${marke}`})`.catch(() => {});
+      await lauf`UPDATE fiaon_firmen_leads SET letzter_kontakt = GREATEST(COALESCE(letzter_kontakt, '-infinity'::timestamptz), ${c.beginn}::timestamptz), updated_at = NOW() WHERE id = ${c.firma_id}`.catch(() => {});
+    }
+    if (!c.ref) return true;
+  }
   const [schon] = (await lauf`SELECT 1 FROM fiaon_contact_log WHERE ref = ${c.ref} AND note LIKE ${`%(Anruf #${c.id} ·%`} LIMIT 1`.catch(() => [])) as any[];
   if (!schon) {
     await lauf`

@@ -60,10 +60,12 @@ CREATE TABLE fiaon_persons (id INT PRIMARY KEY, first_name TEXT, last_name TEXT,
 CREATE TABLE fiaon_person_aliases (id SERIAL PRIMARY KEY, person_id INT, kind TEXT, value_norm TEXT, value_raw TEXT, feld_wert TEXT, source TEXT, quelle_person_id INT);
 CREATE TABLE fiaon_applications (ref TEXT PRIMARY KEY, person_id INT, phone TEXT, contact_phone TEXT, merged_into TEXT, archived_at TIMESTAMPTZ, gdpr_deleted_at TIMESTAMPTZ, created_at TIMESTAMPTZ DEFAULT NOW(), email TEXT);
 CREATE TABLE fiaon_leads (id SERIAL PRIMARY KEY, person_id INT, telefon TEXT);
-CREATE TABLE fiaon_firmen_leads (id SERIAL PRIMARY KEY, person_id INT, telefon TEXT);
+CREATE TABLE fiaon_firmen_leads (id SERIAL PRIMARY KEY, person_id INT, telefon TEXT, firma TEXT, letzter_kontakt TIMESTAMPTZ, updated_at TIMESTAMPTZ);
+CREATE TABLE fiaon_firmen_log (id SERIAL PRIMARY KEY, firma_id INT, agent_id INT, agent_name TEXT, art TEXT, ergebnis TEXT, notiz TEXT, created_at TIMESTAMPTZ DEFAULT NOW());
+CREATE TABLE fiaon_agents (id INT PRIMARY KEY, name TEXT, first_name TEXT);
 CREATE TABLE fiaon_global_auftraege (ref TEXT PRIMARY KEY, person_id INT, status TEXT, ansprechpartner JSONB, created_at TIMESTAMPTZ DEFAULT NOW(), updated_at TIMESTAMPTZ, zustaendig_agent_id INT);
 CREATE TABLE fiaon_calls (id SERIAL PRIMARY KEY, person_id INT, ref TEXT, agent_id INT, nummer TEXT, richtung TEXT DEFAULT 'raus', beginn TIMESTAMPTZ DEFAULT NOW(),
-  dauer_sek INT, status TEXT, zusammenfassung TEXT, transkript TEXT, transkript_status TEXT, ohne_aufzeichnung_am TIMESTAMPTZ, updated_at TIMESTAMPTZ);
+  dauer_sek INT, status TEXT, zusammenfassung TEXT, transkript TEXT, transkript_status TEXT, ohne_aufzeichnung_am TIMESTAMPTZ, updated_at TIMESTAMPTZ, firma_id INT);
 CREATE TABLE fiaon_contact_log (id SERIAL PRIMARY KEY, ref TEXT, agent_id INT, agent_name TEXT, type TEXT, note TEXT, created_at TIMESTAMPTZ DEFAULT NOW());
 CREATE TABLE fiaon_global_verlauf (id SERIAL PRIMARY KEY, ref TEXT, art TEXT, text TEXT, sichtbar BOOLEAN, agent_id INT, von TEXT, created_at TIMESTAMPTZ DEFAULT NOW());
 `;
@@ -128,6 +130,21 @@ async function main(): Promise<void> {
   const [c3] = (await sqlPool`INSERT INTO fiaon_calls (person_id, ref, agent_id, nummer, dauer_sek, status, zusammenfassung, transkript, transkript_status, ohne_aufzeichnung_am)
     VALUES (1, 'FIAON-PRUEF-0001', 928, '+491715550001', 60, 'beendet', 'Worum: geheim.', 'x', 'fertig', NOW()) RETURNING id`) as any[];
   ok("Widerspruch gegen die Aufzeichnung → nichts in die Akte", (await t.anrufInDieAkte(Number(c3.id))) === false);
+
+  titel("3b. Firmen-Lead ohne Person: Protokoll in den Firmenverlauf");
+  await sqlPool`INSERT INTO fiaon_agents (id, name, first_name) VALUES (928, 'Prüf Chef', 'Prüf')`;
+  await sqlPool`INSERT INTO fiaon_firmen_leads (id, person_id, telefon, firma) VALUES (157, NULL, '+49 30 5551212', 'Beispiel GmbH')`;
+  const fz = await z.firmaZurNummer("+49305551212");
+  ok("Firmen-Lead an der Nummer erkannt", fz?.firmaId === 157 && fz.firma === "Beispiel GmbH", JSON.stringify(fz));
+  ok("Firmen-Lead ohne Person → keine Person", (await z.personZurNummer("+49305551212")).person === null);
+  const [c4] = (await sqlPool`INSERT INTO fiaon_calls (person_id, ref, agent_id, nummer, dauer_sek, status, zusammenfassung, transkript, transkript_status, firma_id)
+    VALUES (NULL, NULL, 928, '+49305551212', 558, 'beendet', 'Worum: Gründung in Florida.', 'x', 'fertig', 157) RETURNING id`) as any[];
+  ok("anrufInDieAkte → true (Firma)", await t.anrufInDieAkte(Number(c4.id)));
+  await t.anrufInDieAkte(Number(c4.id));
+  const fl = (await sqlPool`SELECT art, notiz, agent_name FROM fiaon_firmen_log WHERE firma_id = 157`) as any[];
+  ok("genau ein Eintrag im Firmenverlauf (art anruf) mit Marke", fl.length === 1 && fl[0].art === "anruf" && fl[0].notiz.includes(`(Anruf #${c4.id} ·`) && fl[0].agent_name === "Prüf", JSON.stringify(fl));
+  const [fk] = (await sqlPool`SELECT letzter_kontakt IS NOT NULL AS da FROM fiaon_firmen_leads WHERE id = 157`) as any[];
+  ok("letzter Kontakt der Firma gesetzt", fk.da === true);
 
   titel("4. Das Protokoll als Text");
   const text = t.protokollText({ worum: "Es ging um die US-Bank.", punkte: ["Pass liegt vor", "EIN fehlt"], zusagen: ["FIAON schickt bis Freitag die Liste"], naechster_schritt: "Rückruf Montag" });

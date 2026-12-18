@@ -8,7 +8,7 @@
 // ═══════════════════════════════════════════════════════════════════════════
 import { useEffect, useRef, useState } from "react";
 
-interface Treffer { personId: number; name: string; nummer: string }
+interface Treffer { personId: number | null; firmaId?: number | null; name: string; nummer: string }
 
 export function AnrufZuordnen({ anrufId, onFertig, knopfText = "Zuordnen" }: {
   anrufId: number; onFertig?: (name: string) => void; knopfText?: string;
@@ -34,7 +34,7 @@ export function AnrufZuordnen({ anrufId, onFertig, knopfText = "Zuordnen" }: {
     setLauft(true); setMeldung(null);
     const r = await fetch(`/api/fiaon/telefon/${anrufId}/zuordnen`, {
       method: "POST", credentials: "include", headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ personId: t.personId }),
+      body: JSON.stringify(t.personId ? { personId: t.personId } : { firmaId: t.firmaId }),
     }).then((x) => x.json()).catch(() => null);
     setLauft(false);
     if (!r?.ok) { setMeldung(r?.error || "Das hat nicht geklappt — bitte noch einmal."); return; }
@@ -57,14 +57,14 @@ export function AnrufZuordnen({ anrufId, onFertig, knopfText = "Zuordnen" }: {
   return (
     <div className="fi-tel-zuordnen-feld" data-fiaon="anruf-zuordnen-feld">
       <div className="fi-tel-zuordnen-zeile">
-        <input ref={feld} value={q} onChange={(e) => setQ(e.target.value)} placeholder="Name des Kunden …"
+        <input ref={feld} value={q} onChange={(e) => setQ(e.target.value)} placeholder="Name des Kunden oder der Firma …"
                aria-label="Kunden suchen" className="fi-tel-zuordnen-eingabe" />
         <button type="button" className="fi-tel-zuordnen-zu" onClick={() => { setOffen(false); setQ(""); }} aria-label="Abbrechen">×</button>
       </div>
       {treffer.length > 0 && (
         <ul className="fi-tel-zuordnen-liste">
           {treffer.map((t) => (
-            <li key={t.personId}>
+            <li key={t.personId ? `p${t.personId}` : `f${t.firmaId}`}>
               <button type="button" disabled={lauft} onClick={() => void waehlen(t)}>
                 <b>{t.name}</b>{t.nummer ? <small>{t.nummer}</small> : null}
               </button>

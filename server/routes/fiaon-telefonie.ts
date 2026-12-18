@@ -71,8 +71,10 @@ async function anrufListe(agentId: number): Promise<any[]> {
   const zeilen = (await sqlPool`
     SELECT c.id, c.richtung, c.nummer, c.beginn, c.dauer_sek, c.status, c.person_id,
            (c.recording_url IS NOT NULL AND c.richtung = 'eingehend' AND c.status = 'verpasst') AS nachricht,
-           NULLIF(TRIM(COALESCE(NULLIF(TRIM(CONCAT_WS(' ', p.first_name, p.last_name)), ''), p.company_name, p.contact_name, '')), '') AS name
+           COALESCE(NULLIF(TRIM(COALESCE(NULLIF(TRIM(CONCAT_WS(' ', p.first_name, p.last_name)), ''), p.company_name, p.contact_name, '')), ''), f.firma) AS name,
+           c.firma_id
       FROM fiaon_calls c LEFT JOIN fiaon_persons p ON p.id = c.person_id
+      LEFT JOIN fiaon_firmen_leads f ON f.id = c.firma_id
      WHERE c.agent_id = ${agentId} AND c.beginn > NOW() - INTERVAL '14 days'
        AND c.status <> 'gewaehlt'
      ORDER BY c.beginn DESC
@@ -81,6 +83,7 @@ async function anrufListe(agentId: number): Promise<any[]> {
   return zeilen.map((z) => ({
     id: Number(z.id), richtung: String(z.richtung ?? "ausgehend"), nummer: String(z.nummer ?? ""),
     name: z.name ?? null, personId: z.person_id != null ? Number(z.person_id) : null,
+    firmaId: z.firma_id != null ? Number(z.firma_id) : null,
     beginn: z.beginn, dauer: z.dauer_sek != null ? Number(z.dauer_sek) : null,
     status: String(z.status ?? ""), nachricht: !!z.nachricht,
   }));
@@ -158,16 +161,19 @@ router.get("/telefon/wem", requireAgent, async (req: AgentRequest, res: Response
     if (!pruefung.nummer) {
       return res.json({ ok: true, nummer: null, person: null, anzeige: "Noch keine gültige Rufnummer." });
     }
-    const { personZurNummer } = await import("../lib/fiaon-anruf-zuordnung");
+    const { personZurNummer, firmaZurNummer } = await import("../lib/fiaon-anruf-zuordnung");
     const z = await personZurNummer(pruefung.nummer);
+    // E-595: Firmen-Lead ohne Person (FIAON Global) — „Du rufst <Firma> an.“
+    const firma = !z.person ? await firmaZurNummer(pruefung.nummer) : null;
     res.json({
       ok: true,
       nummer: pruefung.nummer,
       waehlbar: pruefung.erlaubt,
       grund: pruefung.grund,
       person: z.person ? { id: z.person.personId, name: z.person.name } : null,
+      firma: firma ? { id: firma.firmaId, name: firma.firma } : null,
       mehrdeutig: z.mehrdeutig,
-      anzeige: z.anzeige,
+      anzeige: firma ? `Du rufst ${firma.firma} an (Firmen-Lead).` : z.anzeige,
     });
   } catch (err) {
     console.error("[TELEFON] wem:", err);
@@ -343,6 +349,9 @@ router.post("/telefon/ausweis", requireAgent, async (req: AgentRequest, res: Res
     const ueberKarte = !zuordnung.person && !!personId && personId > 0;
     const echtePersonId = zuordnung.person?.personId ?? (ueberKarte ? personId : null);
     const akteRef = zuordnung.person?.ref ?? (ueberKarte ? await akteRefFuerPerson(personId!) : null);
+    // E-595: Gehört die Nummer zu keiner Person, aber zu einem Firmen-Lead → das Protokoll geht in dessen Firmenverlauf.
+    const { firmaZurNummer } = await import("../lib/fiaon-anruf-zuordnung");
+    const firmaTreffer = !echtePersonId ? await firmaZurNummer(pruefung.nummer!) : null;
 
     // Die Zugriffsprüfung gilt für die Person, die WIRKLICH angerufen wird.
     // Vorher wurde die offene Karte geprüft — man konnte also einen fremden
@@ -394,9 +403,10 @@ router.post("/telefon/ausweis", requireAgent, async (req: AgentRequest, res: Res
     // von einem Versehen unterscheiden.
     const [c] = (await sqlPool`
       INSERT INTO fiaon_calls (person_id, ref, agent_id, nummer, status, von_nummer,
-                               zuordnung_herkunft)
+                               zuordnung_herkunft, firma_id)
       VALUES (${echtePersonId}, ${akteRef}, ${req.agent!.id},
-              ${pruefung.nummer!}, 'gewaehlt', ${absender || null}, ${ueberKarte ? "karte" : "gewaehlt"})
+              ${pruefung.nummer!}, 'gewaehlt', ${absender || null}, ${ueberKarte ? "karte" : "gewaehlt"},
+              ${firmaTreffer?.firmaId ?? null})
       RETURNING id
     `) as any[];
     if (ueberKarte && echtePersonId) void nummerMerken(echtePersonId, pruefung.nummer!, `anruf:karte:${req.agent!.id}`).catch(() => {});
@@ -2959,12 +2969,24 @@ router.post("/telefon/:id/zuordnen", requireAgent, async (req: AgentRequest, res
   try {
     const id = Number(req.params.id);
     const personId = Number(req.body?.personId) || 0;
-    if (!id || !personId) return res.status(400).json({ ok: false, error: "Anruf und Kunde fehlen." });
+    const firmaId = Number(req.body?.firmaId) || 0;
+    if (!id || (!personId && !firmaId)) return res.status(400).json({ ok: false, error: "Anruf und Kunde fehlen." });
     const rolle = await rolleVon(req.agent!.id);
     const [c] = (await sqlPool`SELECT id, agent_id, nummer, person_id FROM fiaon_calls WHERE id = ${id}`) as any[];
     if (!c) return res.status(404).json({ ok: false, error: "Anruf nicht gefunden." });
     const leitung = ["vertriebsleiter", "admin"].includes(rolle);
     if (Number(c.agent_id) !== req.agent!.id && !leitung) return res.status(403).json({ ok: false, error: "Das ist nicht dein Anruf." });
+    // E-595: Firmen-Lead (FIAON Global, ohne Person): Anruf an die Firma, Nummer beim Lead, Protokoll in den Firmenverlauf.
+    if (!personId && firmaId) {
+      const [f] = (await sqlPool`SELECT id, firma, telefon FROM fiaon_firmen_leads WHERE id = ${firmaId}`) as any[];
+      if (!f) return res.status(404).json({ ok: false, error: "Firma nicht gefunden." });
+      await sqlPool`UPDATE fiaon_calls SET firma_id = ${firmaId}, zuordnung_herkunft = 'nachgetragen', updated_at = NOW() WHERE id = ${id}`;
+      if (!String(f.telefon ?? "").trim()) await sqlPool`UPDATE fiaon_firmen_leads SET telefon = ${String(c.nummer || "")}, updated_at = NOW() WHERE id = ${firmaId} AND COALESCE(telefon, '') = ''`.catch(() => {});
+      const { anrufInDieAkte } = await import("../lib/fiaon-transkript");
+      const akte = await anrufInDieAkte(id).catch(() => false);
+      return res.json({ ok: true, name: String(f.firma ?? "Firma"), ref: null, inAkte: akte,
+        meldung: akte ? "Zugeordnet — das Gespräch steht jetzt im Firmenverlauf." : "Zugeordnet — das Protokoll kommt in den Firmenverlauf, sobald es fertig ist." });
+    }
     if (!(await darfAnKunde(req.agent!.id, rolle, personId))) return res.status(403).json({ ok: false, error: "Nicht dein Kunde." });
     const { nummerMerken, akteRefFuerPerson } = await import("../lib/fiaon-anruf-zuordnung");
     const ref = await akteRefFuerPerson(personId);
@@ -3012,12 +3034,24 @@ router.get("/telefon/suche", requireAgent, async (req: AgentRequest, res: Respon
       ORDER BY p.priority_tier NULLS LAST, p.last_name
       LIMIT 8
     `) as any[];
+    // E-595: Beim Zuordnen (alle=1) auch Firmen-Leads ohne Person — FIAON Global telefoniert vor allem mit ihnen.
+    const firmen = req.query.alle === "1" && roh.length < 4 ? (await sqlPool`
+      SELECT f.id, f.firma, COALESCE(f.ansprechpartner, '') AS ap, COALESCE(f.telefon, '') AS telefon
+        FROM fiaon_firmen_leads f
+       WHERE f.person_id IS NULL
+         AND (${nurEigene}::int IS NULL OR f.zustaendig_agent_id = ${nurEigene}::int)
+         AND (f.firma ILIKE ${`%${q}%`} OR COALESCE(f.ansprechpartner, '') ILIKE ${`%${q}%`})
+       ORDER BY f.updated_at DESC NULLS LAST LIMIT 6
+    `.catch(() => [])) as any[] : [];
     res.json({
       ok: true,
-      treffer: treffer.map((t) => ({
-        personId: Number(t.person_id), name: String(t.name).trim() || "Ohne Namen",
-        nummer: String(t.nummer),
-      })),
+      treffer: [
+        ...treffer.map((t) => ({
+          personId: Number(t.person_id), name: String(t.name).trim() || "Ohne Namen",
+          nummer: String(t.nummer),
+        })),
+        ...firmen.map((f) => ({ personId: null, firmaId: Number(f.id), name: `${String(f.firma)}${f.ap ? ` · ${String(f.ap)}` : ""}`, nummer: String(f.telefon) })),
+      ],
     });
   } catch (err) {
     console.error("[TELEFON] suche:", err);

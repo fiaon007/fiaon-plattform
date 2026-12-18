@@ -82,10 +82,18 @@ export const esc = (t: unknown) => String(t ?? "")
   .replace(/&/g, "&amp;").replace(/</g, "&lt;")
   .replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 
-/** Nur DACH-Handys klingeln lassen — dieselbe Grenze wie beim Wählen. */
+/**
+ * Die eigene Handynummer eines Mitarbeiters (Hotline aufs Handy, „Über mein Handy anrufen“).
+ * DACH, dazu USA/Kanada (+1) und Großbritannien (+44) — E-585 Nachtrag 4 (18.12.): Justins iPhone hat eine
+ * US-Nummer. Gilt NUR für die eigenen Handys des Teams; welche Kunden gewählt werden dürfen, entscheidet weiter `wahlPruefen`.
+ */
 export function handyNummer(roh: unknown): string | null {
   const n = nummerNormalisieren(String(roh ?? ""));
-  return n && /^\+(49|43|41)\d{6,14}$/.test(n) ? n : null;
+  if (!n) return null;
+  if (/^\+(49|43|41)\d{6,14}$/.test(n)) return n;
+  if (/^\+1[2-9]\d{9}$/.test(n)) return n;
+  if (/^\+447\d{9}$/.test(n)) return n;
+  return null;
 }
 
 /** Wochentag (1 = Montag) und Uhrzeit in Berlin — über formatToParts, nie über die Server-Zeitzone. */

@@ -47,7 +47,11 @@ async function main(): Promise<void> {
   ok("USA → Englisch", h.spracheFuer("+15074315219") === "en");
   ok("0170 … → +49170 …", h.handyNummer("0170 1234567") === "+491701234567", String(h.handyNummer("0170 1234567")));
   ok("Österreich bleibt +43", h.handyNummer("+43 664 1234567") === "+436641234567", String(h.handyNummer("+43 664 1234567")));
-  ok("UK-Handy klingelt nicht (nur DACH)", h.handyNummer("+44 7700 900123") === null);
+  ok("US-Handy erlaubt (+1, E-585 Nachtrag 4)", h.handyNummer("+1 513 555 0100") === "+15135550100", String(h.handyNummer("+1 513 555 0100")));
+  ok("UK-Handy erlaubt (+44 7…)", h.handyNummer("+44 7700 900123") === "+447700900123", String(h.handyNummer("+44 7700 900123")));
+  ok("UK-Festnetz nicht (nur Handy)", h.handyNummer("+44 20 7123 4567") === null);
+  ok("andere Länder nicht (z. B. Frankreich)", h.handyNummer("+33 6 12 34 56 78") === null);
+  ok("US-Nummer mit falscher Länge nicht", h.handyNummer("+1 513 555 010") === null);
   ok("leer → null", h.handyNummer("") === null);
   const winter = h.berlinJetzt(new Date("2026-12-17T09:30:00Z"));
   ok("Do 17.12. 09:30 UTC = Do 10:30 Berlin", winter.wochentag === 4 && winter.hhmm === "10:30", JSON.stringify(winter));

@@ -2282,7 +2282,7 @@ router.post("/agent/profile/phone", requireAgent, async (req: AgentRequest, res)
       const { handyNummer } = await import("../lib/fiaon-hotline");
       phone = handyNummer(roh);
       if (!phone) {
-        return res.status(400).json({ ok: false, error: "Bitte eine deutsche, österreichische oder Schweizer Handynummer eintragen, z. B. +49 170 1234567." });
+        return res.status(400).json({ ok: false, error: "Bitte deine Handynummer mit Ländervorwahl eintragen (Deutschland, Österreich, Schweiz, USA oder Großbritannien), z. B. +49 170 1234567." });
       }
     }
     await sqlPool`UPDATE fiaon_agents SET phone = ${phone} WHERE id = ${req.agent!.id}`;

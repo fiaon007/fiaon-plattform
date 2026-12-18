@@ -79,7 +79,7 @@ async function main(): Promise<void> {
       const roh = String(body?.phone || "");
       return roh.replace(/\D/g, "").endsWith("1701234567")
         ? antwort(route, { ok: true, phone: "+491701234567" })
-        : antwort(route, { ok: false, error: "Bitte eine deutsche, österreichische oder Schweizer Handynummer eintragen, z. B. +49 170 1234567." }, 400);
+        : antwort(route, { ok: false, error: "Bitte deine Handynummer mit Ländervorwahl eintragen (Deutschland, Österreich, Schweiz, USA oder Großbritannien), z. B. +49 170 1234567." }, 400);
     }
     if (p === "/telefon/stand") {
       // Die Anrufliste: Fantasie-Daten (kein Kunde, keine echte Nummer).

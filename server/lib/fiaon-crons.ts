@@ -487,6 +487,11 @@ export const LAUF_FOLGEN: Record<string, { zweck: string; folge: string; fenster
     folge: "Fällt die Hotline-Ansage aus, merkt es niemand — Kunden rufen ins Leere, bis sich jemand beschwert.",
     fenster: 3,
   },
+  "london-hotline": {
+    zweck: "Stündlich: Hat Twilio den UK-Firmennachweis freigegeben? Dann die Londoner Hotline-Nummer kaufen und wie die 089 einstellen; gelbe Zeile zum Eintragen auf der Website",
+    folge: "Die London-Nummer (wichtig für FIAON LTD) bleibt nach der Freigabe ungekauft, bis es jemand bemerkt.",
+    fenster: 3,
+  },
   "hotline-klienten-info": {
     zweck: "EINMAL (Sperre in fiaon_settings): im Portal jedes laufenden Mandats den Satz „Sie erreichen uns jetzt auch telefonisch …“ mit allen Hotlines",
     folge: "Klienten erfahren nicht, dass FIAON jetzt telefonisch erreichbar ist (Portal und Mail nicht synchron).",

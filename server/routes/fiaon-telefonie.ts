@@ -3575,4 +3575,67 @@ tageslauf("hotline-klienten-info", async () => {
   return n > 0;
 }, 60 * 60_000, { beimStartNach: 4 * 60_000 });
 
+// ═══════════════════════════════════════════════════════════════════════════
+// E-585 NACHTRAG 7 (18.12.2026): LONDON-HOTLINE FERTIG MACHEN, SOBALD TWILIO FREIGIBT
+// Justin: „Reich das für London ein und schau, dass London fertig wird — als LTD eine der wichtigsten Sachen.“
+// Twilio verlangt für UK-Ortsnummern einen geprüften Firmennachweis (Regulatory Bundle, eingereicht 18.12.).
+// Dieser Lauf schaut stündlich nach: freigegeben → die Wunschnummer (sonst die erste freie Londoner Nummer)
+// kaufen und wie die 089 einstellen (Hotline, Notfall-Weg, Status) → gelbe Zeile in der Alarm-Tafel, damit die
+// Nummer in FIAON_HOTLINES (Website, Portal, Mails) eingetragen wird. Abgelehnt → rote Zeile mit Grund.
+// ENV: TWILIO_LONDON_BUNDLE, TWILIO_LONDON_ADRESSE, TWILIO_LONDON_WUNSCH (optional). Hat das Konto schon eine
+// +44-Nummer, tut der Lauf nichts mehr.
+// ═══════════════════════════════════════════════════════════════════════════
+tageslauf("london-hotline", async () => {
+  const sid = process.env.TWILIO_ACCOUNT_SID, tok = process.env.TWILIO_AUTH_TOKEN;
+  const bundle = String(process.env.TWILIO_LONDON_BUNDLE || "").trim();
+  const adresse = String(process.env.TWILIO_LONDON_ADRESSE || "").trim();
+  const hotline = String(process.env.TWILIO_CALLER_ID || "").trim();
+  if (!sid || !tok || !/^BU[0-9a-f]{32}$/.test(bundle) || !/^AD[0-9a-f]{32}$/.test(adresse) || !hotline) return false;
+  const auth = "Basic " + Buffer.from(`${sid}:${tok}`).toString("base64");
+  const api = async (url: string, body?: Record<string, string>) => {
+    const r = await fetch(url, { method: body ? "POST" : "GET", headers: { Authorization: auth, ...(body ? { "Content-Type": "application/x-www-form-urlencoded" } : {}) }, body: body ? new URLSearchParams(body).toString() : undefined });
+    return { status: r.status, j: (await r.json().catch(() => ({}))) as any };
+  };
+  const basis = `https://api.twilio.com/2010-04-01/Accounts/${sid}`;
+  const eigene = await api(`${basis}/IncomingPhoneNumbers.json?PageSize=50`);
+  if ((eigene.j.incoming_phone_numbers ?? []).some((n: any) => String(n.phone_number).startsWith("+44"))) return false;
+  const { alarmMelden } = await import("../lib/fiaon-system-alarme");
+  const b = await api(`https://numbers.twilio.com/v2/RegulatoryCompliance/Bundles/${bundle}`);
+  const stand = String(b.j.status || "");
+  if (stand === "twilio-rejected") {
+    await alarmMelden("telefon:london", { quelle: "telefon", stufe: "rot", titel: "London-Hotline: Twilio hat den Firmennachweis abgelehnt", link: "/chef",
+      text: `Bundle ${bundle} abgelehnt${b.j.failure_reason ? `: ${b.j.failure_reason}` : ""}. Angaben prüfen und neu einreichen (E-585).`, endetNachStunden: 48 });
+    return true;
+  }
+  if (stand !== "twilio-approved") return false;
+  // Freigegeben: Nummer kaufen — Wunschnummer, sonst die erste freie Londoner Ortsnummer.
+  const wunsch = String(process.env.TWILIO_LONDON_WUNSCH || "+442045382727").trim();
+  const frei = await api(`${basis}/AvailablePhoneNumbers/GB/Local.json?Contains=${encodeURIComponent(wunsch)}&VoiceEnabled=true`);
+  let nummer = String(frei.j.available_phone_numbers?.[0]?.phone_number || "");
+  if (!nummer) {
+    const andere = await api(`${basis}/AvailablePhoneNumbers/GB/Local.json?Contains=${encodeURIComponent("+4420")}&VoiceEnabled=true&PageSize=5`);
+    nummer = String(andere.j.available_phone_numbers?.[0]?.phone_number || "");
+  }
+  if (!nummer) {
+    await alarmMelden("telefon:london", { quelle: "telefon", stufe: "gelb", titel: "London-Hotline: Nachweis freigegeben, aber keine Londoner Nummer frei", link: "/chef", text: "Später erneut — der Lauf versucht es stündlich.", endetNachStunden: 6 });
+    return false;
+  }
+  const de = (await api(`${basis}/IncomingPhoneNumbers.json?PhoneNumber=${encodeURIComponent(hotline)}`)).j.incoming_phone_numbers?.[0];
+  if (!de?.voice_url) return false;
+  const kauf = await api(`${basis}/IncomingPhoneNumbers.json`, {
+    PhoneNumber: nummer, BundleSid: bundle, AddressSid: adresse, FriendlyName: "FIAON Hotline London (E-585)",
+    VoiceUrl: de.voice_url, VoiceMethod: "POST", VoiceFallbackUrl: de.voice_fallback_url || "", VoiceFallbackMethod: "POST",
+    StatusCallback: de.status_callback || "", StatusCallbackMethod: "POST",
+  });
+  if (kauf.status >= 300) {
+    await alarmMelden("telefon:london", { quelle: "telefon", stufe: "rot", titel: "London-Hotline: Kauf gescheitert", link: "/chef",
+      text: `Twilio ${kauf.status}: ${String(kauf.j.message || "").slice(0, 300)} (Nummer ${nummer}, E-585).`, endetNachStunden: 24 });
+    return true;
+  }
+  console.log(`[HOTLINE] London-Hotline gekauft: ${nummer}`);
+  await alarmMelden("telefon:london", { quelle: "telefon", stufe: "gelb", titel: `London-Hotline ist da: ${nummer}`, link: "/chef",
+    text: `Twilio hat den Firmennachweis freigegeben; ${nummer} ist gekauft und klingelt wie die 089 (englische Ansage, Sprachwahl, Warteschleife). Jetzt in FIAON_HOTLINES (shared/fiaon-firma.ts) eintragen und \`npx tsx scripts/seo-fragen-erzeugen.ts\` — dann steht sie überall (E-585).`, endetNachStunden: 168 });
+  return true;
+}, 60 * 60_000, { beimStartNach: 6 * 60_000 });
+
 export default router;

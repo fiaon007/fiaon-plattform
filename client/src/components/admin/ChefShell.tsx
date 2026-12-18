@@ -28,6 +28,7 @@ import {
 } from "lucide-react";
 import { seitenFuerRaum, chefPfad, type ChefSeite } from "./chef-seiten";
 import { KiPauseBand } from "./ChefKiPause";
+import { agentSitzung } from "@/lib/office-zustand";
 import { WaPauseBand } from "./ChefWaPause";
 // E-336: die Suche im Kopf (⌘K / Strg+K) — Seiten, Räume, Kunden.
 import { ChefSuche } from "./ChefSuche";
@@ -319,6 +320,28 @@ function buehneWaehlen(): ChefBuehne | null {
   } catch { return STANDARD_BUEHNE; }
 }
 
+/** Office-Sitzung derselben Person sicherstellen und melden — das Telefon (SoftphoneHost) hängt daran. */
+async function telefonImChefbuero(): Promise<void> {
+  try {
+    const lese = async (url: string, init?: RequestInit) => {
+      const r = await fetch(url, { credentials: "include", headers: { "Content-Type": "application/json" }, ...init });
+      return { ok: r.ok, json: await r.json().catch(() => null) as any };
+    };
+    const chef = await lese("/api/fiaon/chef/status");
+    const chefId = Number(chef.json?.agentId ?? 0) || null;
+    if (!chefId) return;
+    let ich = await lese("/api/fiaon/agent/me");
+    if (!(ich.ok && ich.json?.agent)) {
+      const sso = await lese("/api/fiaon/chef/office-sitzung", { method: "POST", body: "{}" });
+      if (sso.ok) ich = await lese("/api/fiaon/agent/me");
+    }
+    const agent = ich.ok ? ich.json?.agent : null;
+    // Nur die eigene Sitzung — nie eine „Ansicht als …“ oder ein fremdes Office-Konto im selben Browser.
+    if (!agent || agent.ansicht || Number(agent.id) !== chefId) return;
+    agentSitzung.setzen({ email: agent.email, name: agent.name });
+  } catch { /* ohne Telefon weiter — das Chefbüro selbst bleibt bedienbar */ }
+}
+
 export function ChefShell({ stufe, name, titel, raumKey, onAbmelden, children, ruhigeHuelle = false, vollflaeche = false, stillerGrund = false, seiteSlug = null, volltext = false }: {
   stufe: ChefStufe; name: string | null; raumKey: string;
   /** E-342: die offene Seite (/chef/s/<slug>) — markiert ihren Unterpunkt im Menü. */
@@ -348,6 +371,11 @@ export function ChefShell({ stufe, name, titel, raumKey, onAbmelden, children, r
 }) {
   const [menueOffen, setMenueOffen] = useState(false);
   useEffect(() => { setMenueOffen(false); }, [raumKey]);
+  // ── DAS TELEFON IM CHEFBÜRO (E-585 Nachtrag 4, 18.12.2026) ─────────────────
+  // Justin: „Im Chefbüro hab ich kein Telefon, da brauch ich eines.“ Dieselbe EINE Anmeldung wie in der Akte
+  // (E-352): Hat die Chefbüro-Person noch keine Office-Sitzung, bekommt sie sie still dazu. Dann meldet der
+  // Rahmen die Sitzung, und SoftphoneHost zeigt das Telefon auch unter /chef — mit Hotline, Anrufliste, Rückruf.
+  useEffect(() => { void telefonImChefbuero(); }, []);
   // E-345: die gewählte Bühne (Vorschau) — und der Film ruht, solange der Tab nicht sichtbar ist.
   const [buehne] = useState<ChefBuehne | null>(() => buehneWaehlen());
   useEffect(() => {

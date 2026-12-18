@@ -5,6 +5,14 @@ Jede Änderung am System bekommt hier einen Eintrag im selben Commit:
 
 ---
 
+## 18.12.2026 — E-585 Nachtrag 4: Telefon auch im Chefbüro
+
+- **Warum:** Justin: „Im Chefbüro hab ich kein Telefon, da brauch ich eines.“
+- **Was jetzt gilt:** Jede Chefbüro-Seite (/chef…) zeigt das Office-Telefon (Knopf unten rechts) — mit Hotline-Anrufen, Anrufliste und Rückruf. Der Rahmen (ChefShell) holt dafür still die Office-Sitzung DERSELBEN Person (E-352, `/chef/office-sitzung`) und meldet sie; SoftphoneHost lässt das Telefon jetzt auch unter /chef zu. Nie für eine „Ansicht als …“ oder ein fremdes Office-Konto.
+- **Wo:** `client/src/components/admin/ChefShell.tsx`, `client/src/components/SoftphoneHost.tsx`; Browsertest `scripts/pruef-telefon-hotline-bild.ts` Schritt 6 (Knopf sichtbar, Telefon offen mit Anrufliste; Rechner 42/42, Handy 49/49).
+
+---
+
 ## 17.12.2026 — E-585 Nachtrag 3: Hotline mit Warteschleife und neuer Ansage (Server, live e03357f4)
 
 - **Warum:** Justin: „Schau, dass die Schleife länger dauert, Musik und Sprache am Anfang, seriöser, mehr WOW — mehr nach Bank, Kanzlei. Unternehmensberatung bitte zumindest.“ Dazu: Eine private Handy-Mailbox, die beim gemeinsamen <Dial> als Erste „abnahm“, beendete das Klingeln bei allen anderen.

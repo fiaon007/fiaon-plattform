@@ -32,6 +32,7 @@ export function SoftphoneHost() {
   const [pfad] = useLocation();
   // Nur im Office — und in der EINEN Akte (/akte/…, E-315), sobald dort eine Office-Sitzung derselben Person besteht
   // (ZentraleAkte setzt sie). /admin hat sein eigenes Telefon im AdminShell.
-  if (!sitzung || !/^\/(agent|akte)(\/|$)/.test(pfad)) return null;
+  // E-585 Nachtrag 4: auch im Chefbüro (/chef…) — ChefShell meldet die Office-Sitzung derselben Person.
+  if (!sitzung || !/^\/(agent|akte|chef)(\/|$)/.test(pfad)) return null;
   return <><Suspense fallback={null}><Softphone /></Suspense><Suspense fallback={null}><TerminAusNotizHost /></Suspense></>;
 }

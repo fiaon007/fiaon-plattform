@@ -70,7 +70,9 @@ async function main(): Promise<void> {
     let body: any = null;
     try { body = req.postDataJSON(); } catch { body = req.postData(); }
     if (req.method() === "POST") gesendet.push({ pfad: p, body });
-    if (p === "/agent/me") return antwort(route, { ok: true, agent: { name: "Prüf Stand", email: "pruef@fiaon.invalid", rolle: "agent" } });
+    if (p === "/agent/me") return antwort(route, { ok: true, agent: { id: 5, name: "Prüf Stand", email: "pruef@fiaon.invalid", rolle: "agent" } });
+    // Chefbüro (E-585 Nachtrag 4): dieselbe Person ist im Chefbüro angemeldet.
+    if (p === "/chef/status") return antwort(route, { ok: true, angemeldet: true, stufe: "inhaber", agentId: 5, name: "Prüf Stand", titel: null, quelle: "chef" });
     if (p === "/agent/onboarding") return antwort(route, { ok: true, status: { complete: true } });
     if (p === "/agent/profile") return antwort(route, { ok: true, profile: { name: "Prüf Stand", email: "pruef@fiaon.invalid", phone: null, avatar: null, hasBank: false } });
     if (p === "/agent/profile/phone") {
@@ -297,6 +299,34 @@ async function main(): Promise<void> {
   ok("Nach dem Auflegen: sofort bereit, Karte „Letztes Gespräch“", (await seite.locator('[data-ansicht="nach"]').count()) === 1
     && (await seite.locator('[data-ansicht="gespraech"]').count()) === 0);
   ok("Nirgends ein Pflicht-Schritt", (await seite.getByText("Wie lief es?").count()) === 0);
+
+  // ── 6. Chefbüro: das Telefon ist auch unter /chef da (E-585 Nachtrag 4) ──
+  const chef = await kontext.newPage();
+  chef.on("pageerror", (e) => { seitenFehler.push(String(e).slice(0, 300)); console.log("  SEITENFEHLER (Chefbüro):", String(e).slice(0, 300)); });
+  // Chefbüro-Inhalte bekommen eine ehrliche Absage (500) statt eines leeren { ok: true } — die Seiten zeigen dann ihren
+  // Fehlerzustand, statt an fehlenden Listen zu stolpern. Status, Office-Sitzung und Telefon laufen über die Attrappe.
+  await chef.route("**/api/**", (route) => {
+    const p = new URL(route.request().url()).pathname.replace(/^\/api\/fiaon/, "");
+    if ((p.startsWith("/chef/") || p.startsWith("/admin/")) && p !== "/chef/status" && p !== "/chef/office-sitzung") {
+      return route.fulfill({ status: 500, contentType: "application/json", body: JSON.stringify({ ok: false, error: "Attrappe" }) });
+    }
+    return attrappe(route);
+  });
+  // Eine schlichte Chefbüro-Seite (Aufgaben): Die Startseite (Global-Lage) braucht echte Lage-Daten, die die
+  // Attrappe nicht liefert — geprüft wird hier nur, dass der Rahmen das Telefon mitbringt.
+  await chef.goto(`${basis}/chef/s/aufgaben`);
+  const knopf = chef.locator(".fi-telefonknopf").first();
+  await knopf.waitFor({ state: "visible", timeout: 20_000 }).catch(() => {});
+  // Das Chefbüro spielt beim Eintritt kurz den FIAON-Auftakt — erst danach ist die Seite frei.
+  await chef.waitForTimeout(7_000);
+  await chef.screenshot({ path: path.join(BILDER, `${VOR}6a-chefbuero.png`) });
+  ok("Chefbüro: der Telefon-Knopf ist SICHTBAR", await knopf.isVisible().catch(() => false));
+  await knopf.click().catch(() => {});
+  const chefListe = chef.locator('section[aria-label="Zuletzt"]').first();
+  await chefListe.waitFor({ state: "visible", timeout: 8_000 }).catch(() => {});
+  ok("Chefbüro: Telefon öffnet mit Tastatur und Anrufliste (sichtbar)", await chefListe.isVisible().catch(() => false));
+  await chef.waitForTimeout(1_500);
+  await chef.screenshot({ path: path.join(BILDER, `${VOR}6b-chefbuero-telefon-offen.png`) });
 
   ok("Keine Seitenfehler (Absturz im Browser)", seitenFehler.length === 0, seitenFehler.slice(0, 2).join(" | "));
   await browser.close();

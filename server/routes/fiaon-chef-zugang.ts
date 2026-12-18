@@ -340,7 +340,20 @@ router.get("/chef/status", async (req: Request, res: Response) => {
  * lässt Konten mit admin_stufe zu). Eine laufende Ansichts-Sitzung endet dabei.
  */
 router.post("/chef/office-sitzung", async (req: Request, res: Response) => {
-  const c = readChef(req);
+  let c = readChef(req);
+  // E-585 Nachtrag 6 (18.12.2026): Mit dem ALTEN Inhaber-Cookie (fiaon_admin, ohne Person — /chef/status „quelle: alt")
+  // gab es keine Office-Sitzung, also kein Telefon im Chefbüro (Justin: „in /chef/cockpit kein Phone"). Das alte Cookie
+  // IST der Inhaber — es bekommt die Office-Sitzung des aktiven Inhaber-Kontos, das zuletzt im Office war. Keine
+  // Rechte-Erweiterung: Das alte Cookie darf im Chefbüro ohnehin alles.
+  if (!c && hasAdminCode(req)) {
+    const [inh] = (await sqlPool`
+      SELECT a.id FROM fiaon_agents a
+       WHERE a.admin_stufe = 'inhaber' AND a.active AND a.zugang_gesperrt_am IS NULL
+       ORDER BY (SELECT MAX(p.zuletzt) FROM fiaon_praesenz p WHERE p.agent_id = a.id) DESC NULLS LAST, a.id DESC
+       LIMIT 1
+    `.catch(() => [])) as any[];
+    if (inh) c = { agentId: Number(inh.id), stufe: "inhaber" };
+  }
   if (!c) return res.status(401).json({ ok: false, code: "CHEF_ANMELDUNG_ERFORDERLICH", error: "Bitte im Chefbüro anmelden." });
   try {
     const [row] = (await sqlPool`SELECT id, name, email, active, admin_stufe, zugang_gesperrt_am, session_epoch FROM fiaon_agents WHERE id = ${c.agentId}`) as any[];
@@ -351,7 +364,7 @@ router.post("/chef/office-sitzung", async (req: Request, res: Response) => {
     res.clearCookie(ANSICHT_COOKIE, { path: "/" });
     issueAgentCookie(res, Number(row.id), Number(row.session_epoch ?? 0));
     void protokollSchreiben(c.agentId, c.stufe, "OFFICE_SITZUNG", "/chef/office-sitzung", `agent:${c.agentId}`, "Office-Sitzung aus der Chefbüro-Anmeldung");
-    res.json({ ok: true, agent: { name: row.name, email: row.email } });
+    res.json({ ok: true, agent: { id: Number(row.id), name: row.name, email: row.email } });
   } catch (err) {
     console.error("[CHEF] office-sitzung:", err);
     res.status(500).json({ ok: false, error: "Die Office-Sitzung ließ sich nicht öffnen." });

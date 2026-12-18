@@ -328,6 +328,26 @@ async function main(): Promise<void> {
   await chef.waitForTimeout(1_500);
   await chef.screenshot({ path: path.join(BILDER, `${VOR}6b-chefbuero-telefon-offen.png`) });
 
+  // ── 7. Chefbüro mit der ALTEN Inhaber-Anmeldung (E-585 Nachtrag 6) ──────
+  // /chef/status meldet „quelle: alt“ ohne Person, /agent/me ist erst nach /chef/office-sitzung offen.
+  const alt = await kontext.newPage();
+  let ssoAlt = false;
+  alt.on("pageerror", (e) => { seitenFehler.push(String(e).slice(0, 300)); });
+  await alt.route("**/api/**", (route) => {
+    const p = new URL(route.request().url()).pathname.replace(/^\/api\/fiaon/, "");
+    if (p === "/chef/status") return antwort(route, { ok: true, angemeldet: true, stufe: "inhaber", agentId: null, name: null, quelle: "alt" });
+    if (p === "/chef/office-sitzung") { ssoAlt = true; return antwort(route, { ok: true, agent: { id: 5, name: "Prüf Stand", email: "pruef@fiaon.invalid" } }); }
+    if (p === "/agent/me" && !ssoAlt) return antwort(route, { ok: false, error: "Nicht angemeldet" }, 401);
+    if ((p.startsWith("/chef/") || p.startsWith("/admin/"))) return route.fulfill({ status: 500, contentType: "application/json", body: JSON.stringify({ ok: false, error: "Attrappe" }) });
+    return attrappe(route);
+  });
+  await alt.context().clearCookies();
+  await alt.goto(`${basis}/chef/s/aufgaben`);
+  const altKnopf = alt.locator(".fi-telefonknopf").first();
+  await altKnopf.waitFor({ state: "visible", timeout: 20_000 }).catch(() => {});
+  ok("Chefbüro mit alter Anmeldung: Office-Sitzung geholt", ssoAlt);
+  ok("Chefbüro mit alter Anmeldung: Telefon-Knopf SICHTBAR", await altKnopf.isVisible().catch(() => false));
+
   ok("Keine Seitenfehler (Absturz im Browser)", seitenFehler.length === 0, seitenFehler.slice(0, 2).join(" | "));
   await browser.close();
   server.close();

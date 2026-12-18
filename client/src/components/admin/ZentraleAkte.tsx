@@ -83,7 +83,8 @@ export default function ZentraleAkte({ kennung: kennungFest, imFenster = false }
     let ich = await json("/api/fiaon/agent/me");
     // E-352 (14.10.2026): EINE Anmeldung. Wer im Chefbüro angemeldet ist und im Office noch nicht, bekommt die
     // Office-Sitzung derselben Person still dazu — keine zweite Anmeldung mehr vor der ganzen Akte.
-    if (!(ich.ok && ich.json?.agent) && chefId) {
+    // E-585 Nachtrag 6: auch mit der alten Inhaber-Anmeldung (quelle „alt“, ohne Person).
+    if (!(ich.ok && ich.json?.agent) && (chefId || (chef.json?.angemeldet === true && chef.json?.quelle === "alt"))) {
       const sso = await json("/api/fiaon/chef/office-sitzung", { method: "POST", body: "{}" });
       if (sso.ok) ich = await json("/api/fiaon/agent/me");
     }

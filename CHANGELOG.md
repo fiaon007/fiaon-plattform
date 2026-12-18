@@ -5,6 +5,14 @@ Jede Änderung am System bekommt hier einen Eintrag im selben Commit:
 
 ---
 
+## 18.12.2026 — E-585 Nachtrag 6: Telefon im Chefbüro auch mit der alten Inhaber-Anmeldung
+
+- **Warum:** Justin: „In /chef/cockpit kein Phone.“ Sein Chrome war im Chefbüro noch mit dem alten Inhaber-Cookie (fiaon_admin, `/chef/status` → `quelle: "alt"`, ohne Person) angemeldet — ohne Person gab es keine Office-Sitzung, also kein Telefon.
+- **Was jetzt gilt:** `/chef/office-sitzung` gibt mit dem alten Inhaber-Cookie die Office-Sitzung des aktiven Inhaber-Kontos aus, das zuletzt im Office war (keine Rechte-Erweiterung — das alte Cookie darf im Chefbüro alles). ChefShell und die Akte nutzen das; Antwort enthält jetzt die Konto-Kennung.
+- **Wo:** `server/routes/fiaon-chef-zugang.ts`, `client/src/components/admin/ChefShell.tsx`, `client/src/components/admin/ZentraleAkte.tsx`; Browsertest Schritt 7 (alte Anmeldung → Sitzung geholt, Knopf sichtbar; Rechner 44/44, Handy 51/51).
+
+---
+
 ## 18.12.2026 — E-585 Nachtrag 5: Alle Hotline-Nummern überall (Website, Texte, Portal, SEO)
 
 - **Warum:** Justin: „Tausch die Nummer auf der Website … auf JEDER erdenklichen Seite, wo eine Nummer steht, muss die neue Nummer stehen — so viele Nummern wie möglich, nur eine Nummer ist blöd.“ Die +41 44 244 93 01 ist seit 02.11. tot und stand in Fuß, Handy-Menü, Kontakt, Hilfe, Status, KI-Chat, llms.txt, Schema, SEO-Texten, Radar-Signatur und SS-4.

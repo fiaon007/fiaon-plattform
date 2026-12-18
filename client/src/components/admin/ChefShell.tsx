@@ -329,15 +329,18 @@ async function telefonImChefbuero(): Promise<void> {
     };
     const chef = await lese("/api/fiaon/chef/status");
     const chefId = Number(chef.json?.agentId ?? 0) || null;
-    if (!chefId) return;
+    // E-585 Nachtrag 6: Auch mit der ALTEN Inhaber-Anmeldung („quelle: alt“, ohne Person) — der Server gibt dann die
+    // Office-Sitzung des Inhaber-Kontos aus (Justins Chrome war noch so angemeldet: kein Telefon unter /chef/cockpit).
+    const alt = !chefId && chef.json?.angemeldet === true && chef.json?.quelle === "alt";
+    if (!chefId && !alt) return;
     let ich = await lese("/api/fiaon/agent/me");
     if (!(ich.ok && ich.json?.agent)) {
       const sso = await lese("/api/fiaon/chef/office-sitzung", { method: "POST", body: "{}" });
       if (sso.ok) ich = await lese("/api/fiaon/agent/me");
     }
     const agent = ich.ok ? ich.json?.agent : null;
-    // Nur die eigene Sitzung — nie eine „Ansicht als …“ oder ein fremdes Office-Konto im selben Browser.
-    if (!agent || agent.ansicht || Number(agent.id) !== chefId) return;
+    // Nur die eigene Sitzung — nie eine „Ansicht als …“ oder (mit Personen-Anmeldung) ein fremdes Office-Konto im selben Browser.
+    if (!agent || agent.ansicht || (chefId && Number(agent.id) !== chefId)) return;
     agentSitzung.setzen({ email: agent.email, name: agent.name });
   } catch { /* ohne Telefon weiter — das Chefbüro selbst bleibt bedienbar */ }
 }

@@ -7,20 +7,23 @@
 //   · Das Twilio-SDK lässt uns den Mikrofon-Strom vor dem Senden bearbeiten (AudioProcessor, eingebaut ab 2.10;
 //     die SDK-Doku nennt „Musik beim Halten“ ausdrücklich als Zweck). Der HalteMischer legt einen Regler auf das
 //     Mikrofon und einen zweiten auf die Halte-Musik. Halten = Mikrofon zu, Musik auf. Fortsetzen = umgekehrt.
-//   · Den Kunden hört man beim Halten nicht: Die Tonspur der Gegenseite wird im Browser stumm gestellt
-//     (`track.enabled = false` — wirkt nur auf das eigene Abspielen, nicht auf die Aufnahme bei Twilio).
+//   · Justin 18.12. abends: „Ich will den Kunden weiter hören — der Kunde soll mich nicht hören.“ Darum bleibt
+//     die Tonspur des Kunden beim Halten AN (vorher stumm gestellt); nur das eigene Mikrofon geht zu.
 //   · Die Leitung bleibt dieselbe: Die Aufnahme läuft durch (eine Datei pro Gespräch), es gibt keinen zweiten
 //     Ruf, keine Umleitung — und damit nichts, was beim Fortsetzen abreißen kann.
 //   · Geht etwas schief (kein AudioContext, Browser zickt), telefoniert alles wie vorher; Halten fällt dann auf
 //     „stumm schalten“ zurück, und das Telefon sagt das.
-// Die Musik: /ton/halten_de.mp3 bzw. halten_en.mp3 (Warteschleifen-Musik der Hotline + „Einen kleinen Moment
-// bitte – ich bin gleich wieder für Sie da.“ in der Hotline-Stimme, 58 s, läuft in Schleife).
+// Die FIAON-Warteschleife: /ton/halten_de_v2.mp3 bzw. halten_en_v2.mp3 — die Musik der Hotline-Warteschleife,
+// ~2 Minuten, darin vier verschiedene Ansagen in der Hotline-Stimme (Moment bitte · Danke für Ihre Geduld ·
+// FIAON Global in einem Satz · Bitte bleiben Sie in der Leitung), weich geschnitten, läuft in Schleife.
 // ═══════════════════════════════════════════════════════════════════════════
 
 export type HalteSprache = "de" | "en";
 
 /** Lautstärke der Musik beim Kunden (0…1). Die Datei ist auf ruhige Hintergrundmusik gepegelt. */
 const MUSIK_PEGEL = 0.9;
+/** Neue Fassung = neuer Dateiname (sonst spielt ein Browser die alte aus dem Zwischenspeicher). */
+export const HALTE_DATEI = (sprache: HalteSprache) => `/ton/halten_${sprache}_v2.mp3`;
 /** Weiche Blende in Sekunden — kein Knacken beim Umschalten. */
 const BLENDE = 0.18;
 
@@ -97,49 +100,49 @@ export class HalteMischer {
       a.loop = true;
       a.preload = "auto";
       a.crossOrigin = "anonymous";
-      a.src = `/ton/halten_${this.sprache}.mp3`;
+      a.src = HALTE_DATEI(this.sprache);
       this.musik = a;
       this.musikQuelle = this.ctx.createMediaElementSource(a);
     }
     try { this.musikQuelle?.connect(this.musikRegler); } catch { /* schon verbunden */ }
   }
 
-  private blenden(regler: GainNode | null, wert: number): void {
+  private blenden(regler: GainNode | null, wert: number, dauer = BLENDE): void {
     if (!regler || !this.ctx) return;
     const jetzt = this.ctx.currentTime;
     try {
       regler.gain.cancelScheduledValues(jetzt);
       regler.gain.setValueAtTime(regler.gain.value, jetzt);
-      regler.gain.linearRampToValueAtTime(wert, jetzt + BLENDE);
+      regler.gain.linearRampToValueAtTime(wert, jetzt + dauer);
     } catch { regler.gain.value = wert; }
   }
 
   /**
-   * Halten an/aus. Gibt zurück, ob der Kunde wirklich Musik hört (true) — sonst ist nur das Mikrofon zu.
-   * `fern` = die Tonspur der Gegenseite (Call.getRemoteStream()); sie wird beim Halten stumm gestellt.
+   * Halten an/aus. Gibt zurück, ob der Kunde wirklich die Warteschleife hört (true) — sonst ist nur das Mikrofon zu.
+   * Den Kunden hört man dabei WEITER (Justin 18.12.).
    */
-  async halten(an: boolean, sprache: HalteSprache, fern?: MediaStream | null): Promise<boolean> {
+  async halten(an: boolean, sprache: HalteSprache): Promise<boolean> {
     this.gehalten = an;
-    try { fern?.getAudioTracks().forEach((t) => { t.enabled = !an; }); } catch { /* ohne Fernspur egal */ }
     if (!this.bereit) return false;
     if (this.ctx?.state === "suspended") await this.ctx.resume().catch(() => {});
     if (an) {
       if (this.musik && this.sprache !== sprache) {
         this.sprache = sprache;
-        this.musik.src = `/ton/halten_${sprache}.mp3`;
+        this.musik.src = HALTE_DATEI(sprache);
       }
       this.sprache = sprache;
       if (this.musik) {
         try { this.musik.currentTime = 0; } catch { /* noch nicht geladen */ }
         await this.musik.play().catch(() => {});
       }
-      this.blenden(this.mikRegler, 0);
-      this.blenden(this.musikRegler, MUSIK_PEGEL);
+      // Mikrofon sofort zu, die Warteschleife weich herein (wie bei einer guten Telefonanlage).
+      this.blenden(this.mikRegler, 0, 0.12);
+      this.blenden(this.musikRegler, MUSIK_PEGEL, 0.6);
     } else {
-      this.blenden(this.musikRegler, 0);
-      this.blenden(this.mikRegler, 1);
+      this.blenden(this.musikRegler, 0, 0.25);
+      this.blenden(this.mikRegler, 1, 0.12);
       const m = this.musik;
-      window.setTimeout(() => { if (!this.gehalten) try { m?.pause(); } catch { /* egal */ } }, BLENDE * 1000 + 60);
+      window.setTimeout(() => { if (!this.gehalten) try { m?.pause(); } catch { /* egal */ } }, 320);
     }
     return true;
   }

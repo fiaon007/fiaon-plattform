@@ -2277,17 +2277,15 @@ export function Softphone() {
   };
 
   /**
-   * E-585 Nachtrag 9: HALTEN. Der Kunde hört Musik und „Einen kleinen Moment bitte …“ (in seiner Sprache),
-   * du hörst ihn nicht. Fortsetzen = derselbe Knopf. Ohne Mischer: nur stumm, und das Telefon sagt es.
+   * E-585 Nachtrag 9: HALTEN. Der Kunde hört die FIAON-Warteschleife (in seiner Sprache) und dich nicht —
+   * du hörst ihn weiter (Justin 18.12.). Fortsetzen = derselbe Knopf. Ohne Mischer: nur stumm, und das Telefon sagt es.
    */
   const haltenUmschalten = async () => {
     const c = verbindung.current;
     if (!c || bruecke || zustand !== "gespraech") return;
     const an = gehalten == null;
     const sprache = gespraechSprache.current ?? halteSpracheFuer(nummer);
-    let fern: MediaStream | null = null;
-    try { fern = c.getRemoteStream?.() ?? null; } catch { fern = null; }
-    const mitMusik = halteMischer.current ? await halteMischer.current.halten(an, sprache, fern) : false;
+    const mitMusik = halteMischer.current ? await halteMischer.current.halten(an, sprache) : false;
     if (!mitMusik) { try { c.mute?.(an ? true : stumm); } catch { /* ohne Verbindung wirkungslos */ } }
     setHalteOhneMusik(an && !mitMusik);
     setGehalten(an ? Date.now() : null);
@@ -3820,7 +3818,7 @@ export function Softphone() {
             {gehalten != null && zustand === "gespraech" && (
               <p className="fi-tel-gehalten" role="status" data-fiaon="gehalten">
                 Gehalten · {dauerText(Math.max(0, Math.floor((Date.now() - gehalten) / 1000)))}
-                {" — "}{halteOhneMusik ? "du bist stumm (Musik geht in diesem Browser nicht)" : "der Kunde hört Musik"}
+                {" — "}{halteOhneMusik ? "du bist stumm, du hörst den Kunden (Warteschleife geht in diesem Browser nicht)" : "der Kunde hört die Warteschleife, du hörst ihn weiter"}
               </p>
             )}
 
@@ -4007,12 +4005,12 @@ export function Softphone() {
                   </svg>
                   <span className="fi-tel-rund-wort">Tastatur</span>
                 </button>
-                {/* E-585 Nachtrag 9: HALTEN — Kunde hört Musik, du hörst ihn nicht. Derselbe Knopf holt ihn zurück. */}
+                {/* E-585 Nachtrag 9: HALTEN — Kunde hört die Warteschleife und dich nicht; du hörst ihn weiter. Derselbe Knopf holt ihn zurück. */}
                 <button type="button" onClick={() => void haltenUmschalten()}
                         disabled={!!bruecke || zustand !== "gespraech"}
                         className="fi-tel-rund" data-art="halten" data-an={gehalten != null ? "1" : "0"}
                         aria-label={gehalten != null ? "Fortsetzen" : "Halten"} data-fiaon="halten"
-                        title={gehalten != null ? "Gespräch fortsetzen" : "Kunden halten — er hört Musik"}>
+                        title={gehalten != null ? "Gespräch fortsetzen" : "Kunden halten — er hört die FIAON-Warteschleife, du hörst ihn weiter"}>
                   <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
                        strokeWidth={1.6} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                     {gehalten != null

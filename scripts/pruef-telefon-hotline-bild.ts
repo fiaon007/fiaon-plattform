@@ -48,6 +48,15 @@ const TYPEN: Record<string, string> = {
 
 async function main(): Promise<void> {
   if (!existsSync(path.join(DIST, "index.html"))) throw new Error(`Kein Build unter ${DIST} — erst vite build.`);
+  // ── 0. E-585 Nachtrag 9: Halten — Justin 18.12.: „Ich will den Kunden weiter hören, der Kunde soll mich nicht hören.“
+  console.log("\n0. Halten (Quelltext + Datei)");
+  {
+    const halten = readFileSync(path.resolve("client/src/lib/fiaon-halten.ts"), "utf8");
+    const telefon = readFileSync(path.resolve("client/src/components/Softphone.tsx"), "utf8");
+    ok("Beim Halten bleibt der Kunde hörbar (keine Fernspur stumm)", !/getAudioTracks|enabled\s*=\s*!an/.test(halten) && !/getRemoteStream\?\.\(\)/.test(telefon.slice(telefon.indexOf("const haltenUmschalten"), telefon.indexOf("const haltenUmschalten") + 1200)));
+    ok("… das Mikrofon geht zu (Regler auf 0)", /blenden\(this\.mikRegler, 0/.test(halten));
+    ok("Die FIAON-Warteschleife liegt im Build (DE + EN, neue Fassung)", existsSync(path.join(DIST, "ton/halten_de_v2.mp3")) && existsSync(path.join(DIST, "ton/halten_en_v2.mp3")) && /halten_\$\{sprache\}_v2\.mp3/.test(halten));
+  }
   mkdirSync(BILDER, { recursive: true });
   const server = createServer((req, res) => {
     const pfad = decodeURIComponent(String(req.url || "/").split("?")[0]);

@@ -94,7 +94,7 @@ export const AGENT_UPDATES: AgentUpdate[] = [
       "Das Telefon kann jetzt alles, was ein Büro-Telefon können muss – in neuem, ruhigem Design. "
       + "Und ein Fehler ist weg: Bei angenommenen Hotline-Anrufen gingen Auflegen, Stumm und Tastatur vorher ins Leere.",
     changes: [
-      "Halten: Der Kunde hört Musik und „Einen kleinen Moment bitte – ich bin gleich wieder für Sie da.“ (in seiner Sprache). Du hörst ihn solange nicht. Derselbe Knopf holt ihn zurück.",
+      "Halten: Der Kunde hört die FIAON-Warteschleife (Musik und Ansagen, in seiner Sprache) und hört dich nicht. Du hörst ihn weiter – so merkst du, wenn er etwas sagt. Derselbe Knopf holt ihn zurück.",
       "Weiterleiten: Tipp auf „Weiterleiten“ und wähle eine Kollegin oder einen Kollegen. Der Kunde wartet kurz, dann klingelt es dort. Nimmt niemand ab, kommt der Anruf zu dir zurück.",
       "Anrufen als: Über dem Anrufknopf wählst du, mit welcher Nummer du anrufst (Deutschland, London, Miami, Kalifornien). „Automatisch“ nimmt die günstigste passende. Der Preis pro Minute steht daneben.",
       "Namen tippen: Statt der Nummer kannst du einen Namen eintippen – Kunden, Global-Klienten und Firmen erscheinen, ein Tipp setzt die Nummer.",

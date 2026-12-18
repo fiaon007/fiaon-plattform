@@ -111,6 +111,50 @@ export interface HintergrundErgebnis {
   modell: string;
   /** Für wen die Rolle geprüft wurde (namenForm) — ein zweiter Anfragender derselben Firma erbt sie nicht. */
   fuerPerson?: string | null;
+  /**
+   * E-602 (18.12.2026): „Die Person“ — der Mensch hinter der Anfrage NUR als Unternehmer (Mandate, Bekanntmachungen,
+   * Werdegang, Auftritte, Zitate, Business-Profile, Treffer auf Warn- und Sanktionslisten laut Websuche) und daraus
+   * abgeleitet „Wie er tickt“, drei Aufhänger, „Was er wirklich will“, Risiken — jede Aussage mit Quelle, jede Ableitung
+   * als Vermutung. null/fehlt = nicht recherchiert (Schalter aus, ältere Ergebnisse).
+   */
+  person?: PersonErgebnis | null;
+}
+
+/** E-602: ein Mandat (Geschäftsführung, Gesellschafter, Prokura …) — mit Quelle. */
+export interface PersonMandat extends KiAussage {
+  firma: string;
+  rolle: string;
+  /** „seit 03/2019“, „2016–2019“ — wie die Quelle es sagt, sonst null. */
+  zeitraum: string | null;
+  status: "aktiv" | "frueher" | "unklar";
+}
+
+/** E-602: eine Ableitung aus belegten Punkten — immer eine Vermutung, mit den Quellen, auf denen sie beruht. */
+export interface PersonVermutung { text: string; belege: string[] }
+
+/** E-602: „Die Person“ (nur Geschäftsrolle; Privates ist ausgeschlossen und wird von denselben Wänden verworfen). */
+export interface PersonErgebnis {
+  kurz: KiAussage | null;
+  mandate: PersonMandat[];
+  /** Insolvenz- und Registerbekanntmachungen zu ihr und ihren Firmen. */
+  bekanntmachungen: KiAussage[];
+  werdegang: KiAussage[];
+  /** Interviews, Podcasts, Vorträge, Presse. */
+  auftritte: KiAussage[];
+  /** Wörtliche Aussagen (Ziele, Expansion, Kapital) mit Datum. */
+  zitate: KiAussage[];
+  /** Öffentliche Business-Profile (LinkedIn, XING, Firmenkanäle) — nur über Websuche-Treffer, ohne Login. */
+  social: KiAussage[];
+  /** Bewertungen ihrer Firmen (Google, kununu, Trustpilot). */
+  bewertungen: KiAussage[];
+  /** Treffer auf Sanktions-, Warn- oder Insolvenzlisten laut Websuche (art: sanktion | warnliste | insolvenz). */
+  treffer: KiAussage[];
+  wieErTickt: PersonVermutung | null;
+  wasErWill: PersonVermutung | null;
+  aufhaenger: PersonVermutung[];
+  risiken: PersonVermutung[];
+  /** Wie viele Aussagen zur Person die Prüfung verworfen hat. */
+  verworfen: number;
 }
 
 export type HintergrundStatus = "aus" | "keine_firma" | "anbieter" | "pausiert" | "folgt" | "deckel" | "fehler" | "frist" | "unvollstaendig";

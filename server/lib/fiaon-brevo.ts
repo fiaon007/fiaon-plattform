@@ -522,6 +522,13 @@ export interface EigeneMail {
   abschnitteFett?: boolean;
   /** E-499 (Maras Tagesbericht): Dateien im Anhang (PDF). Ohne Angabe bleibt jede Mail Byte für Byte, wie sie war. */
   anhaenge?: { name: string; inhalt: Buffer }[];
+  /**
+   * E-602 (18.12.2026, Lead-Mail „Visitenkarte“): fertiges HTML statt des Rahmens um den Text — der Text bleibt der
+   * Textteil der Mail. Ohne Angabe bleibt jede Mail Byte für Byte, wie sie war.
+   */
+  html?: string;
+  /** E-602: Absendername statt „FIAON“ (die internen Lead-Mails: „FIAON Leads“ — ein fester Name für einen Gmail-Filter). */
+  absenderName?: string;
 }
 
 /**
@@ -538,13 +545,13 @@ export async function eigeneMailSenden(
   const koerper = (mitKopf: boolean) => JSON.stringify({
     // Absendername ist die MARKE, nicht die Domain — im Posteingang steht
     // dann „FIAON" und nicht „welcome@fiaon.com".
-    sender: { name: "FIAON", email: "welcome@fiaon.com" },
+    sender: { name: mail.absenderName || "FIAON", email: "welcome@fiaon.com" },
     replyTo: mail.antwortAn?.email
       ? { name: mail.antwortAn.name || "FIAON", email: mail.antwortAn.email }
       : { name: "FIAON", email: "welcome@fiaon.com" },
     to: [{ email: mail.an, ...(mail.name ? { name: mail.name } : {}) }],
     subject: mail.betreff,
-    htmlContent: rahmen(mail.betreff, mail.text, mail.gruppe === true, mail),
+    htmlContent: mail.html || rahmen(mail.betreff, mail.text, mail.gruppe === true, mail),
     // Mehrteilig: Wer HTML abgeschaltet hat, sähe sonst eine leere Mail —
     // und jeder Spamfilter bewertet eine Mail ohne Textteil schlechter.
     textContent: rahmenText(mail.text, mail.gruppe === true, mail),

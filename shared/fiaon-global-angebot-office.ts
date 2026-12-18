@@ -165,15 +165,27 @@ export function officeAngebotLandAusKarte(land: unknown): KapitalCLand | "" {
 }
 
 // ═══════════════════════════════════════════════════════════════════════════
-// DIE SÄTZE ZUM KOPIEREN — für den Kunden, gesiezt (Daniel schickt den Link selbst; das System mailt nicht)
+// DIE SÄTZE FÜR DEN KUNDEN — gesiezt. E-597 (Meeting 18.12.2026, Justin): „Es ist kein Angebot, sondern die Prüfung für sein bestehendes
+// Vorhaben — ein Angebot hört sich nach Verkauf an.“ „ALLES muss sich exklusiver anfühlen, automatisierter, besser dargestellt.“
+// Vorher (E-578): „Ihr persönliches Angebot von FIAON Global“, Sätze nur zum Kopieren, das System mailte nicht. Nachher: „Ihr Vorhaben zur
+// Prüfung“, die Mail geht mit EINEM Knopf aus dem Office (officePruefMail → server officeAngebotMailSenden), WhatsApp/Mail-Text bleiben
+// als Zweitweg zum Kopieren. Das Ergebnis: Justins Wort (18.12.2026) „meist innerhalb von Stunden, ansonsten 1–3 Werktage“.
 // ═══════════════════════════════════════════════════════════════════════════
 const tagDe = (iso: string) => `${iso.slice(8, 10)}.${iso.slice(5, 7)}.${iso.slice(0, 4)}`;
 /**
- * Der Weg in zwei Sätzen (E-584): alles ausfüllen, unterschreiben, „Prüfung starten“ — nehmen wir an, steht der Vertrag. Ohne Bank-Satz,
- * ohne Angst-Satz, ohne „zahlungspflichtig“. Vorher (E-578): „… und erteilen Ihren Auftrag online. Mit unserer Auftragsbestätigung kommt
- * Ihr Vertrag zustande; vorher zahlen Sie nichts.“
+ * Der Weg in zwei Sätzen (E-584/E-597): alles wählen, unterschreiben, „Prüfung starten“ — fällt die Prüfung positiv aus, nehmen wir an, und
+ * der Vertrag steht. Ohne Bank-Satz, ohne Angst-Satz, ohne „zahlungspflichtig“. Vorher (E-584): „Auf Ihrer Angebotsseite … Nehmen wir Ihren
+ * Auftrag an, kommt Ihr Vertrag zustande — Sie müssen dann nichts weiter tun, und vorher zahlen Sie nichts.“
  */
-export const OFFICE_ANGEBOT_WEG_SATZ = `Auf Ihrer Angebotsseite wählen Sie Ihren Kapitalrahmen, die Laufzeit und den Namen Ihrer Gesellschaft, unterschreiben online und klicken auf „${KAPITAL_C_UNTERNEHMER.knopf}“. Nehmen wir Ihren Auftrag an, kommt Ihr Vertrag zustande — Sie müssen dann nichts weiter tun, und vorher zahlen Sie nichts.`;
+export const OFFICE_ANGEBOT_WEG_SATZ = `Auf Ihrer Prüfungsseite wählen Sie Ihren Kapitalrahmen, die Laufzeit und den Namen Ihrer Gesellschaft, unterschreiben online und klicken auf „${KAPITAL_C_UNTERNEHMER.knopf}“. Fällt die Prüfung positiv aus, nehmen wir Ihren Auftrag an — damit steht Ihr Vertrag, Sie müssen nichts weiter tun, und vorher zahlen Sie nichts.`;
+/** E-597: wann das Ergebnis kommt — „ich“ (Mail/WhatsApp der Gesprächsperson) oder neutral (Seite, Eingangsmail). */
+export function pruefErgebnisSatz(wer: "ich" | "ansprech"): string {
+  return wer === "ich"
+    ? "Ihr Ergebnis erhalten Sie meist schon innerhalb weniger Stunden, spätestens innerhalb von drei Werktagen — persönlich von mir."
+    : "Ihr Ergebnis erhalten Sie meist schon innerhalb weniger Stunden, spätestens innerhalb von drei Werktagen — persönlich von Ihrem Ansprechpartner.";
+}
+/** E-597: der Satz zur Compliance (Spannung, Vorrang) — Mail und WhatsApp der Gesprächsperson. */
+export const PRUEF_COMPLIANCE_SATZ = "Danach gebe ich Ihr Vorhaben mit Vorrang an unsere Compliance; sie prüft es gemeinsam mit unserer Geschäftsführung.";
 
 export interface OfficeAngebotKopie { whatsapp: string; mailBetreff: string; mailText: string }
 export function officeAngebotKopie(
@@ -191,19 +203,73 @@ export function officeAngebotKopie(
   return {
     whatsapp: [
       `Guten Tag ${kurz},`,
-      `wie besprochen erhalten Sie hier Ihr persönliches Angebot von FIAON Global:\n${a.link}`,
+      `vielen Dank für unser Telefonat! Wie besprochen hier Ihre persönliche Prüfungsseite:\n${a.link}`,
       OFFICE_ANGEBOT_WEG_SATZ,
-      `Ihr Angebot gilt bis zum ${bis}. Bei Fragen bin ich gern für Sie da.`,
+      `${PRUEF_COMPLIANCE_SATZ} ${pruefErgebnisSatz("ich")}`,
+      `Ihre Seite ist bis zum ${bis} für Sie reserviert. Bei Fragen bin ich jederzeit gern für Sie da.`,
       `Viele Grüße\n${gruss}`,
     ].join("\n\n"),
-    mailBetreff: `Ihr persönliches Angebot von FIAON Global (${a.ref})`,
+    mailBetreff: `Ihr Vorhaben zur Prüfung — FIAON Global (${a.ref})`,
     mailText: [
       `${brief},`,
-      `vielen Dank für das Gespräch. Wie besprochen erhalten Sie hier Ihr persönliches Angebot:\n${a.link}`,
+      `vielen Dank für unser Telefonat. Wie besprochen erhalten Sie hier Ihre persönliche Prüfungsseite — mit allem, was wir besprochen haben, schwarz auf weiß:\n${a.link}`,
       OFFICE_ANGEBOT_WEG_SATZ,
-      `Ihr Angebot gilt bis zum ${bis}. Dieser Link ist persönlich — bitte leiten Sie ihn nicht weiter. Bei Fragen bin ich gern für Sie da.`,
+      `${PRUEF_COMPLIANCE_SATZ} ${pruefErgebnisSatz("ich")}`,
+      `Ihre Seite ist bis zum ${bis} für Sie reserviert. Dieser Link ist persönlich — bitte leiten Sie ihn nicht weiter. Bei Fragen bin ich jederzeit gern für Sie da.`,
       `Mit freundlichen Grüßen\n${gruss}`,
     ].join("\n\n"),
+  };
+}
+
+/**
+ * E-597: DIE PRÜF-MAIL — mit einem Knopf aus dem Office (Raum Firmen › Karte › „Per E-Mail senden“). Rein: Betreff, Vorzeile, Titel,
+ * Absätze, Eckdaten-Kasten, Knopf, Fußnote und Unterschrift (Text). Gebaut wird sie im Mail-Gerüst (FIAON Global, edel) und geht über
+ * welcome@ mit dem Namen der Gesprächsperson als Absender; Antworten gehen an sie (server: officeAngebotMailSenden).
+ */
+export interface OfficePruefMail {
+  betreff: string; preheader: string; titel: string; absaetze: string[]; daten: { label: string; wert: string }[];
+  knopf: string; fussnote: string; signaturText: string; text: string;
+}
+export function officePruefMail(
+  k: { anrede: "Herr" | "Frau" | ""; vorname: string; nachname: string },
+  a: { ref: string; link: string; gueltigBis: string; rahmen: { vonUsd: number; bisUsd: number; gewaehltUsd: number } | null; bundesstaat: string },
+  absender: { name: string; rolle: string | null; telefon: string },
+): OfficePruefMail {
+  const nach = String(k.nachname || "").trim();
+  const name = `${String(k.vorname || "").trim()} ${nach}`.trim();
+  const brief = k.anrede === "Herr" && nach ? `Sehr geehrter Herr ${nach}` : k.anrede === "Frau" && nach ? `Sehr geehrte Frau ${nach}` : `Guten Tag ${name}`;
+  const wer = String(absender.name || "").trim() || "Ihr Ansprechpartner";
+  const bis = tagDe(a.gueltigBis);
+  const absaetze = [
+    `${brief}, vielen Dank für unser Telefonat. Wie besprochen erhalten Sie hier Ihre persönliche Prüfungsseite — mit allem, was wir besprochen haben, schwarz auf weiß.`,
+    OFFICE_ANGEBOT_WEG_SATZ,
+    `${PRUEF_COMPLIANCE_SATZ} ${pruefErgebnisSatz("ich")}`,
+    `Bei Fragen antworten Sie einfach auf diese E-Mail — telefonisch erreichen Sie uns unter ${absender.telefon}.`,
+  ];
+  const daten = [
+    ...(a.rahmen ? [
+      { label: "Ihr Kapitalrahmen zur Wahl", wert: `${verkaufUsd(a.rahmen.vonUsd)} bis ${verkaufUsd(a.rahmen.bisUsd)}` },
+      { label: "Vorgewählt", wert: verkaufUsd(a.rahmen.gewaehltUsd) },
+    ] : []),
+    ...(a.bundesstaat ? [{ label: "Ihre US-Gesellschaft", wert: `in ${a.bundesstaat}` }] : []),
+    { label: "Ihr Ansprechpartner", wert: absender.rolle ? `${wer} · ${absender.rolle}` : wer },
+    { label: "Für Sie reserviert bis", wert: bis },
+  ];
+  const signaturText = [wer, absender.rolle, `FIAON Global · ${absender.telefon}`].filter(Boolean).join("\n");
+  const knopf = "Zu Ihrer Prüfungsseite";
+  const fussnote = "Dieser Link ist persönlich und nur für Sie bestimmt — bitte leiten Sie ihn nicht weiter.";
+  const text = [
+    ...absaetze,
+    daten.map((d) => `${d.label}: ${d.wert}`).join("\n"),
+    `${knopf}: ${a.link}`,
+    fussnote,
+    `Herzliche Grüße\n${signaturText}`,
+  ].join("\n\n");
+  return {
+    betreff: `Ihr Vorhaben zur Prüfung — FIAON Global (${a.ref})`,
+    preheader: "Wie besprochen: Ihre persönliche Prüfungsseite — Ihr Ergebnis meist schon innerhalb weniger Stunden.",
+    titel: "Ihr Vorhaben zur Prüfung",
+    absaetze, daten, knopf, fussnote, signaturText, text,
   };
 }
 
@@ -222,7 +288,7 @@ export function officeAngebotMeldung(
   return {
     titel: `Kapital-Angebot ${a.ref} vom Office angelegt (Prüfvorbehalt, „${KAPITAL_C_UNTERNEHMER.knopf}“): ${name} · ${verkaufUsd(e.vonUsd)} bis ${verkaufUsd(e.bisUsd)}`,
     text: [
-      `${agentName} hat im Office (Raum Firmen, Karte ${a.firmaId}) für ${name} ein persönliches Kapital-Angebot angelegt (E-578). Es ist bis ${tagDe(a.gueltigBis)} gültig; die Unterschrift ist frei. An den Kunden ging KEINE Mail — ${agentName} schickt den Link selbst.`,
+      `${agentName} hat im Office (Raum Firmen, Karte ${a.firmaId}) für ${name} ein persönliches Kapital-Angebot angelegt (E-578). Es ist bis ${tagDe(a.gueltigBis)} gültig; die Unterschrift ist frei. Beim Anlegen ging KEINE Mail an den Kunden — ${agentName} schickt ihm die Prüf-Mail mit dem Knopf „Per E-Mail senden“ (E-597) oder den Link selbst.`,
       `PRÜFVORBEHALT (E-540, als Unternehmer seit E-584): ${name} füllt alles aus, unterschreibt und klickt „${KAPITAL_C_UNTERNEHMER.knopf}“ — dann steht der Auftrag auf „eingereicht“, ohne Rechnung und ohne Akte, und wartet auf deine Annahme. Du bekommst die Mail „Zur Prüfung“ mit der Einschätzung aus dem Vorgespräch; die Gesprächsperson liest mit. Du nimmst binnen ${KAPITAL_C_BINDUNG_TAGE} Tagen ab der Unterschrift an (Chefbüro › Global-Aufträge › Individualangebote › „Auftrag annehmen“) — damit ist der Vertrag geschlossen, der Kunde tut nichts mehr. Ohne Entscheidung verfällt der Auftrag, und der Kunde bekommt eine höfliche Mail.`,
       `Kapitalrahmen zur Wahl: ${verkaufUsd(e.vonUsd)} bis ${verkaufUsd(e.bisUsd)}, vorgewählt ${verkaufUsd(e.gewaehltUsd)} — Erfolgshonorar nach Staffel dort ${verkaufEur(p.erfolgCents)}, erstes Jahr ${verkaufEur(p.erstesJahrCents)} (mit Fast-Track ${verkaufEur(p.erstesJahrMitFastTrackCents)}).`,
       `Bundesstaat: ${e.bundesstaat} · Wohnsitz laut Office: ${land} · Seite im Ton „Zusage“ (E-575), Bürgin-Satz „mit der Annahme“ (E-574), Kosten leise (E-550).`,

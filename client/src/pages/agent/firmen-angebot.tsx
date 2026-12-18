@@ -15,6 +15,8 @@ import {
   type OfficeAngebotFeld, type OfficeAngebotKopie,
 } from "@shared/fiaon-global-angebot-office";
 import { verkaufUsd } from "@shared/fiaon-global-verkauf";
+import { RUECKRUF_ZEITEN, rueckrufTage } from "@shared/fiaon-lead-takt";
+import { berlinHeuteIso } from "@shared/fiaon-geburtsdatum";
 
 /** Was GET /agent/firmen/angebot/einstellung liefert (darf:false = Knopf ausblenden). */
 export interface AngebotEinstellung {
@@ -31,6 +33,13 @@ export interface AngebotEinstellung {
 }
 interface Ergebnis { neu: boolean; ref: string; link: string; gueltigBis: string; hinweis: string; kopie: OfficeAngebotKopie }
 
+/** E-597: die nächsten Werktage (Mo–Fr) ab morgen — für den Folgetermin nach der Prüf-Mail. */
+function werktageAbMorgen(heute: string, anzahl = 8): string[] {
+  return rueckrufTage(heute, 20).filter((t) => t > heute && new Date(`${t}T12:00:00Z`).getUTCDay() !== 6).slice(0, anzahl);
+}
+const WOCHENTAG = ["So.", "Mo.", "Di.", "Mi.", "Do.", "Fr.", "Sa."];
+const tagKurz = (iso: string) => `${WOCHENTAG[new Date(`${iso}T12:00:00Z`).getUTCDay()]} ${iso.slice(8, 10)}.${iso.slice(5, 7)}.`;
+const uhrBerlin = (iso: string) => { try { return new Intl.DateTimeFormat("de-DE", { timeZone: "Europe/Berlin", hour: "2-digit", minute: "2-digit" }).format(new Date(iso)); } catch { return ""; } };
 const tagDe = (iso: string | undefined) => (iso && /^\d{4}-\d{2}-\d{2}$/.test(iso) ? `${iso.slice(8, 10)}.${iso.slice(5, 7)}.${iso.slice(0, 4)}` : "");
 
 export function FirmenAngebot({ firma, land, einst, sag, nachher }: {
@@ -59,6 +68,16 @@ export function FirmenAngebot({ firma, land, einst, sag, nachher }: {
   const [laeuft, setLaeuft] = useState(false);
   const [fehler, setFehler] = useState<{ feld: OfficeAngebotFeld | null; text: string } | null>(null);
   const [erg, setErg] = useState<Ergebnis | null>(null);
+  // E-597: Prüf-Mail mit einem Knopf, danach „angekommen?“ und der Folgetermin.
+  const [sendet, setSendet] = useState(false);
+  const [mailStand, setMailStand] = useState<{ an: string; um: string; anzahl: number; antwortAn: string } | null>(null);
+  const [mailFehler, setMailFehler] = useState<string | null>(null);
+  const werktage = werktageAbMorgen(berlinHeuteIso());
+  const [folgeTag, setFolgeTag] = useState(werktage[0] ?? "");
+  const [folgeZeit, setFolgeZeit] = useState("10:00");
+  const [folgeStand, setFolgeStand] = useState<string | null>(null);
+  const [folgeFehler, setFolgeFehler] = useState<string | null>(null);
+  const [folgeLaeuft, setFolgeLaeuft] = useState(false);
 
   // „von“ und „bis“ halten „vorgewählt“ immer dazwischen — die Liste bleibt das Raster des Honorarrechners.
   const vonWaehlen = (u: number) => { setVon(u); if (bis <= u) setBis(stopps.find((x) => x > u) ?? u); if (gewaehlt < u) setGewaehlt(u); };
@@ -92,26 +111,99 @@ export function FirmenAngebot({ firma, land, einst, sag, nachher }: {
     try { await navigator.clipboard.writeText(text); sag(`${was} kopiert.`); }
     catch { sag(`Kopieren nicht möglich — bitte von Hand markieren: ${text.slice(0, 200)}`); }
   };
+  const pruefMailSenden = async () => {
+    if (!erg) return;
+    setMailFehler(null); setSendet(true);
+    try {
+      const res = await fetch(`/api/fiaon/agent/firmen/${firma.id}/angebot/mail`, {
+        method: "POST", credentials: "include", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ref: erg.ref }),
+      });
+      const j = await res.json().catch(() => null);
+      if (!res.ok || !j?.ok) { setMailFehler(j?.error || "Die Prüf-Mail ging NICHT raus. Bitte noch einmal versuchen."); return; }
+      setMailStand({ an: j.an, um: j.um, anzahl: j.anzahl, antwortAn: j.antwortAn });
+      sag(`Prüf-Mail an ${j.an} ist raus — frag ihn jetzt, ob sie angekommen ist.`);
+      nachher();
+    } catch { setMailFehler("Keine Verbindung — die Prüf-Mail ging NICHT raus. Bitte noch einmal versuchen."); }
+    finally { setSendet(false); }
+  };
+  const folgeterminEintragen = async () => {
+    setFolgeFehler(null); setFolgeLaeuft(true);
+    try {
+      const res = await fetch(`/api/fiaon/agent/firmen/${firma.id}/angebot/folgetermin`, {
+        method: "POST", credentials: "include", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ tag: folgeTag, zeit: folgeZeit }),
+      });
+      const j = await res.json().catch(() => null);
+      if (!res.ok || !j?.ok) { setFolgeFehler(j?.error || "Der Folgetermin ist NICHT eingetragen."); return; }
+      setFolgeStand(j.satz); sag("Folgetermin eingetragen — du wirst 15 Minuten vorher erinnert."); nachher();
+    } catch { setFolgeFehler("Keine Verbindung — der Folgetermin ist NICHT eingetragen."); }
+    finally { setFolgeLaeuft(false); }
+  };
   const feldFalsch = (f: OfficeAngebotFeld) => (fehler?.feld === f ? { "aria-invalid": true as const } : {});
 
   if (erg) {
     const mail = `Betreff: ${erg.kopie.mailBetreff}\n\n${erg.kopie.mailText}`;
     return (
-      <div className="fk-pa" aria-label="Persönliches Angebot" data-fiaon="firmen-angebot">
+      <div className="fk-pa" aria-label="Prüfungsseite" data-fiaon="firmen-angebot">
         <header>
-          <b>{erg.neu ? "Angebot ist angelegt" : "Angebot war schon da"}</b>
-          <small>{erg.ref} · gültig bis {tagDe(erg.gueltigBis)}</small>
+          <b>{erg.neu ? "Prüfungsseite ist angelegt" : "Prüfungsseite war schon da"}</b>
+          <small>{erg.ref} · für ihn reserviert bis {tagDe(erg.gueltigBis)}</small>
         </header>
         <p className={`fk-pa-stand${erg.neu ? " gut" : ""}`} role="status">{erg.hinweis}</p>
-        <code className="fk-pa-link">{erg.link}</code>
-        <div className="fk-pa-knoepfe">
-          <button type="button" className="fk-pa-los" onClick={() => void kopieren(erg.link, "Link")}>Link kopieren</button>
-          <a className="fk-pa-zweit" href={erg.link} target="_blank" rel="noopener noreferrer">Seite öffnen</a>
-          <button type="button" className="fk-pa-zweit" onClick={() => void kopieren(erg.kopie.whatsapp, "WhatsApp-Text")}>WhatsApp-Text kopieren</button>
-          <button type="button" className="fk-pa-zweit" onClick={() => void kopieren(mail, "Mail-Text mit Betreff")}>Mail-Text kopieren</button>
-        </div>
-        <pre className="fk-pa-text" aria-label="WhatsApp-Text">{erg.kopie.whatsapp}</pre>
-        <p className="fk-pa-leise">Der Kunde füllt alles aus, unterschreibt und klickt „Prüfung starten“. Nimmt Justin an, steht der Vertrag — der Kunde muss danach nichts mehr tun. Vorher entsteht keine Rechnung.</p>
+
+        <section className="fk-pa-schritt" aria-label="Schritt 1: Prüf-Mail senden" data-fiaon="pruefmail">
+          <b><span className="fk-pa-nr">1</span> Prüf-Mail senden — noch im Gespräch</b>
+          {!mailStand ? (
+            <>
+              <button type="button" className="fk-pa-los" disabled={sendet} onClick={() => void pruefMailSenden()}>
+                {sendet ? "Wird gesendet …" : "Per E-Mail senden"}
+              </button>
+              <p className="fk-pa-leise">Edle Mail „Ihr Vorhaben zur Prüfung“ mit deinem Namen als Absender — Antworten kommen zu dir, du bekommst eine Kopie.</p>
+            </>
+          ) : (
+            <div className="fk-pa-stand gut" role="status">
+              <p>Gesendet an <b>{mailStand.an}</b> um {uhrBerlin(mailStand.um)} Uhr{mailStand.anzahl > 1 ? ` (${mailStand.anzahl}. Mal)` : ""}.</p>
+              <p><b>Frag ihn jetzt:</b> „Ist die Mail angekommen? Betreff ‚Ihr Vorhaben zur Prüfung‘ — sonst schauen Sie bitte kurz in den Spam-Ordner.“</p>
+              {mailStand.anzahl < 3 && <button type="button" className="fk-pa-zweit" disabled={sendet} onClick={() => void pruefMailSenden()}>Nicht angekommen? Noch einmal senden</button>}
+            </div>
+          )}
+          {mailFehler && <p className="fk-pa-fehler" role="alert">{mailFehler}</p>}
+        </section>
+
+        <section className="fk-pa-schritt" aria-label="Schritt 2: Folgetermin festmachen" data-fiaon="folgetermin">
+          <b><span className="fk-pa-nr">2</span> Folgetermin festmachen</b>
+          {folgeStand ? <p className="fk-pa-stand gut" role="status">{folgeStand} — du wirst 15 Minuten vorher erinnert.</p> : (
+            <>
+              <p className="fk-pa-leise">„Ich rufe Sie mit Ihrem Ergebnis an — passt Ihnen {folgeTag ? tagKurz(folgeTag) : "der nächste Werktag"} um {folgeZeit} Uhr?“</p>
+              <div className="fk-pa-wahl" role="group" aria-label="Tag des Folgetermins">
+                {werktage.slice(0, 4).map((t) => <button key={t} type="button" aria-pressed={folgeTag === t} onClick={() => setFolgeTag(t)}>{tagKurz(t)}</button>)}
+              </div>
+              <div className="fk-pa-rahmen">
+                <label>Uhrzeit
+                  <select value={folgeZeit} onChange={(e) => setFolgeZeit(e.target.value)}>
+                    {RUECKRUF_ZEITEN.map((z) => <option key={z} value={z}>{z} Uhr</option>)}
+                  </select>
+                </label>
+              </div>
+              <button type="button" className="fk-pa-zweit" disabled={folgeLaeuft || !folgeTag} onClick={() => void folgeterminEintragen()}>
+                {folgeLaeuft ? "Trage ein …" : "Folgetermin eintragen"}
+              </button>
+            </>
+          )}
+          {folgeFehler && <p className="fk-pa-fehler" role="alert">{folgeFehler}</p>}
+        </section>
+
+        <details className="fk-pa-zweitweg">
+          <summary>Zweitweg: Link oder WhatsApp-Text kopieren</summary>
+          <code className="fk-pa-link">{erg.link}</code>
+          <div className="fk-pa-knoepfe">
+            <button type="button" className="fk-pa-zweit" onClick={() => void kopieren(erg.link, "Link")}>Link kopieren</button>
+            <a className="fk-pa-zweit" href={erg.link} target="_blank" rel="noopener noreferrer">Seite öffnen</a>
+            <button type="button" className="fk-pa-zweit" onClick={() => void kopieren(erg.kopie.whatsapp, "WhatsApp-Text")}>WhatsApp-Text kopieren</button>
+            <button type="button" className="fk-pa-zweit" onClick={() => void kopieren(mail, "Mail-Text mit Betreff")}>Mail-Text kopieren</button>
+          </div>
+          <pre className="fk-pa-text" aria-label="WhatsApp-Text">{erg.kopie.whatsapp}</pre>
+        </details>
+        <p className="fk-pa-leise">Er wählt, unterschreibt und klickt „Prüfung starten“. Justin prüft und nimmt an — meist innerhalb von Stunden, spätestens in drei Werktagen. Das Ergebnis rufst du ihm durch (Auftrag „Ergebnis melden“).</p>
       </div>
     );
   }
@@ -120,7 +212,7 @@ export function FirmenAngebot({ firma, land, einst, sag, nachher }: {
     <div className="fk-pa" aria-label="Persönliches Angebot" data-fiaon="firmen-angebot">
       <header>
         <b>Persönliches Angebot</b>
-        <small>Kapital-Angebot mit „Prüfung starten“, gültig {einst.gueltigTage ?? 7} Tage. Es geht keine Mail raus — du schickst den Link.</small>
+        <small>Prüfungsseite mit „Prüfung starten“, für ihn reserviert {einst.gueltigTage ?? 7} Tage. Danach schickst du sie mit einem Knopf per E-Mail.</small>
       </header>
       {gesperrt && <p className="fk-pa-fehler" role="alert">{gesperrt}</p>}
 
@@ -174,7 +266,7 @@ export function FirmenAngebot({ firma, land, einst, sag, nachher }: {
 
       {fehler && <p className="fk-pa-fehler" role="alert">{fehler.text}</p>}
       <button type="button" className="fk-pa-los" disabled={laeuft || !!gesperrt || !wohnsitz} onClick={() => void anlegen()}>
-        {laeuft ? "Lege an …" : `Angebot erstellen · ${verkaufUsd(von)} bis ${verkaufUsd(bis)}`}
+        {laeuft ? "Lege an …" : `Prüfungsseite erstellen · ${verkaufUsd(von)} bis ${verkaufUsd(bis)}`}
       </button>
     </div>
   );

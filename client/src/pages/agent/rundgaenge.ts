@@ -1599,15 +1599,17 @@ export const RUNDGANG_FIRMEN: RundgangSchritt[] = [
   // E-578 (17.12.2026, Meeting 16.12.): „Persönliches Angebot erstellen“ — ohne `ziel`: den Knopf sehen nur die zuständige Person für
   // FIAON Global und die Leitung, und er erscheint erst an einer geöffneten Karte.
   {
-    titel: "Persönliches Angebot — ein Klick, ein Link.",
-    text: "„Persönliches Angebot erstellen“ an der Karte legt das Kapital-Angebot selbst an: Rahmen von, bis und vorgewählt (der Kunde "
+    // E-597 (18.12.2026, Meeting): „Prüfung statt Angebot“ — die Prüf-Mail geht mit einem Knopf, danach Folgetermin.
+    titel: "Prüfungsseite — anlegen, per Mail senden, Folgetermin.",
+    text: "„Persönliches Angebot erstellen“ an der Karte legt die Prüfungsseite an: Rahmen von, bis und vorgewählt (der Kunde "
       + "stellt auf seiner Seite dazwischen ein), Bundesstaat (Delaware ist Standard), Anrede, Name, E-Mail und Wohnsitz — Geburtsdatum "
-      + "und Anschrift trägt der Kunde selbst ein. Danach hast du den Link mit „Link kopieren“, „Seite öffnen“ und den fertigen Sätzen für "
-      + "WhatsApp und Mail. Das System schickt dem Kunden nichts — du schickst den Link. Auf seiner Seite füllt der Kunde alles aus, "
-      + "unterschreibt und klickt „Prüfung starten“. Nimmt Justin an, steht der Vertrag — der Kunde muss danach nichts mehr tun.",
-    tipp: "Gibt es zur Adresse schon ein offenes Angebot, bekommst du dessen Link — ein zweites entsteht nie. Liegt schon ein "
-      + "unterschriebener, angenommener oder abgelehnter Auftrag vor, legt der Knopf nichts an und sagt dir, warum: dann mit Justin klären. "
-      + "Nach Justins Entscheidung bekommt die Gesprächsperson im Office den Auftrag „Ergebnis melden“ und ruft den Kunden an.",
+      + "und Anschrift trägt der Kunde selbst ein. Dann drückst du noch im Gespräch „Per E-Mail senden“: Der Kunde bekommt die edle Mail "
+      + "„Ihr Vorhaben zur Prüfung“ mit deinem Namen als Absender — Antworten kommen zu dir, du bekommst eine Kopie. Frag ihn sofort, ob sie "
+      + "angekommen ist, und trag den Folgetermin ein. Auf seiner Seite wählt er, unterschreibt und klickt „Prüfung starten“. "
+      + "Nimmt Justin an, steht der Vertrag — meist innerhalb von Stunden, spätestens in drei Werktagen.",
+    tipp: "Sag nie „Angebot“, sag „Prüfung“: „Ich gebe es jetzt mit Vorrang in unsere Compliance.“ Gibt es zur Adresse schon eine offene "
+      + "Prüfungsseite, bekommst du ihren Link — eine zweite entsteht nie. Link und WhatsApp-Text gibt es weiter unter „Zweitweg“. "
+      + "Nach Justins Entscheidung bekommst du im Office den Auftrag „Ergebnis melden“ und rufst den Kunden mit dem Ergebnis an.",
   },
   {
     // E-556 Runde 4 (09.12.2026, Gegenprüfung 3, Fund 11): Der Schritt davor war mit 2.181 Zeichen und sieben Themen der längste im

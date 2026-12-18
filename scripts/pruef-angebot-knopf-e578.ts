@@ -134,7 +134,7 @@ async function main() {
   ok("A4 Sätze: Anrede passt (Herr, Frau, ohne), Link, Gültigkeit, Absender", kopien[0].whatsapp.startsWith("Guten Tag Herr Muster,") && kopien[0].mailText.startsWith("Sehr geehrter Herr Muster,")
     && kopien[1].mailText.startsWith("Sehr geehrte Frau Muster,") && kopien[2].whatsapp.startsWith("Guten Tag Prüf Muster,")
     && kopien.every((k) => k.whatsapp.includes("https://fiaon.com/business/angebot/X.1.y") && k.mailText.includes("https://fiaon.com/business/angebot/X.1.y") && k.whatsapp.includes("24.12.2026") && k.whatsapp.includes("Prüf Daniel"))
-    && kopien[0].mailBetreff === "Ihr persönliches Angebot von FIAON Global (FIAON-IA-CABCDEF)", kopien[0]);
+    && kopien[0].mailBetreff === "Ihr Vorhaben zur Prüfung — FIAON Global (FIAON-IA-CABCDEF)", kopien[0]); // E-597: „Prüfung“ statt „Angebot“
   const alleSaetze = kopien.flatMap((k) => [k.whatsapp, k.mailBetreff, k.mailText]).join("\n");
   const verboten: [RegExp, string][] = [[/\bbis zu\b/i, "„bis zu“"], [/garantiert|Garantie/i, "Garantie"], [/Festpreis|Einmalpreis/i, "Festpreis"], [/unverbindlich|keine Zusage/i, "Angst-Satz"],
     [/(Bank|Institut)\w* entscheidet|entscheidet (die|das) (Bank|Institut)/i, "Bank-Satz"], [/\bdu\b|\bdein/i, "Du-Form"], [/kostenlos|Beratung/i, "kostenlos/Beratung"]];
@@ -142,7 +142,7 @@ async function main() {
   ok("A4 Kundensätze: Wortwand leer, kein Bank-Vorbehalt (radarBankVorbehalt)", wandPruefen(alleSaetze).length === 0 && radarBankVorbehalt(alleSaetze) === null, { wand: wandPruefen(alleSaetze), bank: radarBankVorbehalt(alleSaetze) });
   ok("A4 Kundensätze gesiezt: „Ihr“, „Sie“", /\bIhr\b/.test(alleSaetze) && /\bSie\b/.test(alleSaetze));
   ok("A4 Weg-Satz (E-584): unterschreiben, „Prüfung starten“, nehmen wir an, steht der Vertrag — nichts weiter tun, kein „zahlungspflichtig“",
-    O.OFFICE_ANGEBOT_WEG_SATZ.includes("unterschreiben online und klicken auf „Prüfung starten“") && /Nehmen wir Ihren Auftrag an, kommt Ihr Vertrag zustande/.test(O.OFFICE_ANGEBOT_WEG_SATZ)
+    O.OFFICE_ANGEBOT_WEG_SATZ.includes("unterschreiben online und klicken auf „Prüfung starten“") && /Fällt die Prüfung positiv aus, nehmen wir Ihren Auftrag an — damit steht Ihr Vertrag/.test(O.OFFICE_ANGEBOT_WEG_SATZ)
     && /nichts weiter tun/.test(O.OFFICE_ANGEBOT_WEG_SATZ) && !/zahlungspflichtig/i.test(alleSaetze), O.OFFICE_ANGEBOT_WEG_SATZ);
   const meld = O.officeAngebotMeldung((gutE as any).eingabe, { ref: "FIAON-IA-CABCDEF", gueltigBis: "2026-12-24", firmaId: 7 }, "Prüf Daniel", 1.0733);
   ok("A5 Meldung an Justin: Ref, Prüfvorbehalt mit „Prüfung starten“, Rahmen, „keine Mail an den Kunden“, Annahme im Chefbüro", meld.titel.includes("FIAON-IA-CABCDEF") && meld.titel.includes("Prüfvorbehalt") && meld.titel.includes("„Prüfung starten“")
@@ -364,7 +364,9 @@ async function main() {
     && post.indexOf("angeboteDarf(req)") < post.indexOf("req.agent?.ansicht") && post.indexOf("req.agent?.ansicht") < post.indexOf("officeAngebotAnlegen(") && (post.match(/status\(403\)/g) ?? []).length === 2);
   ok("E4 Route GET einstellung: ohne Recht 200 mit darf:false (Knopf aus)", /if \(!\(await angeboteDarf\(req\)\)\) return res\.json\(\{ ok: true, darf: false \}\);/.test(get));
   const lib = ohneKommentare(lies("server/lib/fiaon-global-angebot-office.ts"));
-  ok("E5 Office-Weg schickt dem Kunden nichts (kein freitextSenden/verkaufKundenMail/Gmail), nur die Meldung an Justin", !/freitextSenden|verkaufKundenMail|neueMailSenden|globalMailSenden|eigeneMailSenden/.test(lib) && /verkaufMeldungMailen\(/.test(lib));
+  // E-597 (18.12.2026): Das ANLEGEN schickt weiter nichts — die Prüf-Mail geht nur mit dem eigenen Knopf (officeAngebotMailSenden, Prüfstand e597).
+  const anlegenTeil = lib.slice(lib.indexOf("export async function officeAngebotAnlegen"), lib.indexOf("export async function officeAngebotMailSenden"));
+  ok("E5 Anlegen schickt dem Kunden nichts (kein freitextSenden/verkaufKundenMail/Gmail), nur die Meldung an Justin", anlegenTeil.length > 500 && !/freitextSenden|verkaufKundenMail|neueMailSenden|globalMailSenden|eigeneMailSenden/.test(anlegenTeil) && /verkaufMeldungMailen\(/.test(anlegenTeil));
   const seite = ohneKommentare(lies("client/src/pages/agent/firmen.tsx"));
   const klappe = ohneKommentare(lies("client/src/pages/agent/firmen-angebot.tsx"));
   ok("E6 Seite: Knopf „Persönliches Angebot erstellen“ nur mit darf, Honorarrechner bleibt (kleiner), Klappe je Karte", /\{paEinst\?\.darf && \(\s*<button[^>]*fk-pa-knopf/.test(seite) && seite.includes("Persönliches Angebot erstellen")

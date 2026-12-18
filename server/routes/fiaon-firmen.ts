@@ -1050,6 +1050,37 @@ router.post("/agent/firmen/:id/angebot", requireAgent, async (req: AgentRequest,
   }
 });
 
+// E-597 (Meeting 18.12.2026): die Prüf-Mail mit einem Knopf und der Folgetermin danach — dieselben Rechte wie „Persönliches Angebot erstellen“.
+router.post("/agent/firmen/:id/angebot/mail", requireAgent, async (req: AgentRequest, res: Response) => {
+  try {
+    await ensureFirmen();
+    const { angeboteDarf } = await import("./fiaon-global-bereich");
+    if (!(await angeboteDarf(req))) return res.status(403).json({ ok: false, error: "Die Prüf-Mail schickt die zuständige Person für FIAON Global oder die Leitung." });
+    if (req.agent?.ansicht) return res.status(403).json({ ok: false, error: "In der Ansicht lässt sich nichts senden." });
+    const { officeAngebotMailSenden } = await import("../lib/fiaon-global-angebot-office");
+    const erg = await officeAngebotMailSenden(req.params.id, req.body?.ref, { id: req.agent!.id, name: req.agent!.name });
+    res.setHeader("Cache-Control", "private, no-store");
+    if (!erg.ok) return res.status(erg.status).json({ ok: false, error: erg.error });
+    res.json(erg);
+  } catch (err) {
+    console.error("[FIRMEN] angebot/mail:", err);
+    res.status(500).json({ ok: false, error: "Serverfehler — die Prüf-Mail ging NICHT raus. Bitte noch einmal versuchen." });
+  }
+});
+router.post("/agent/firmen/:id/angebot/folgetermin", requireAgent, async (req: AgentRequest, res: Response) => {
+  try {
+    await ensureFirmen();
+    if (req.agent?.ansicht) return res.status(403).json({ ok: false, error: "In der Ansicht lässt sich nichts eintragen." });
+    const { officeAngebotFolgetermin } = await import("../lib/fiaon-global-angebot-office");
+    const erg = await officeAngebotFolgetermin(req.params.id, req.body?.tag, req.body?.zeit, { id: req.agent!.id, name: req.agent!.name });
+    if (!erg.ok) return res.status(erg.status).json({ ok: false, error: erg.error });
+    res.json(erg);
+  } catch (err) {
+    console.error("[FIRMEN] angebot/folgetermin:", err);
+    res.status(500).json({ ok: false, error: "Serverfehler — der Folgetermin ist NICHT eingetragen." });
+  }
+});
+
 /** E-554: die Notiz an einer Karte — von der Route unten und vom Ergebnis „sonstiges“ an einem offenen Angebot. */
 export async function firmaNotizSpeichern(id: number, textRoh: unknown, agent: { id: number; name: string }): Promise<FirmaSpeichernErg> {
   await ensureFirmen();

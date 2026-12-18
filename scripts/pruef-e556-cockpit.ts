@@ -352,7 +352,7 @@ titel("I  Dieselben Namen wie im Leitfaden (Teil A1) und im Rundgang (Teil B): W
     const imRundgang = rund.includes(`„${name}`);
     if (imLeitfaden || imRundgang) ok(seite.includes(name), `„${name}“ (${[imLeitfaden ? "Leitfaden" : "", imRundgang ? "Rundgang" : ""].filter(Boolean).join(" und ")}) steht auf der Seite`);
   }
-  ok(["Angebot gemeinsam öffnen", "Honorarrechner-Link kopieren"].every((n) => leitfaden.includes(`„${n}“`)), "der Leitfaden nennt beide neuen Knöpfe (Block „Angebot und Abschluss“)");
+  ok(["Angebot gemeinsam öffnen", "Honorarrechner-Link kopieren"].every((n) => leitfaden.includes(`„${n}“`)), "der Leitfaden nennt beide neuen Knöpfe (Block „Abschluss: die Prüfung“, E-597)");
   for (const alt of ["Abschluss am Telefon", "Auftragslink kopieren", "Passendes Paket"]) {
     ok(!leitfaden.includes(alt) && !rund.includes(alt), `weder Leitfaden noch Rundgang nennen „${alt}“ (gibt es auf der Seite nicht mehr)`);
   }
@@ -476,7 +476,8 @@ titel("K  E-556 Runde 3 (Teil A): keine Kaltakquise-Mail nach Österreich, die F
     V.infoMailAtKalt({ land: "DE", lead: false, erreicht: false }), V.infoMailAtKalt({ land: "CH", lead: false, erreicht: false }), V.infoMailAtKalt({ land: "ANDERES", lead: false, erreicht: false }), V.infoMailAtKalt({ land: null, lead: false, erreicht: false })],
   [true, false, false, false, false, false, false], "K2-1: gesperrt nur Österreich ohne Lead und ohne „erreicht“ — nach einem Gespräch und beim Lead bleibt die Österreich-Fassung; unklares Land geht vorsichtig hinaus");
   // Der Leitfaden und die KI-Vorbereitung sagen dasselbe (Anruf): eine Anweisung statt eines Einstiegs.
-  const b2 = V.globalLeitfaden().find((b) => b.t === "Erstanruf: Begrüßung und Bestätigung")!.s;
+  // E-597 (18.12.2026): der Block heißt jetzt „Der Anruf: Begrüßung und Einstieg“ (vorher „Erstanruf: Begrüßung und Bestätigung“).
+  const b2 = V.globalLeitfaden().find((b) => b.t === "Der Anruf: Begrüßung und Einstieg")!.s;
   ok(b2.some((s) => !s.kunde && s.text === "Österreich: keine Kaltakquise — eine Firma aus Österreich rufst du nur an, wenn sie sich selbst gemeldet hat (Business-Lead).")
     && !b2.some((s) => s.kunde && /\[AT\]/.test(s.text)) && V.vorbereitungKarteZeile({ lead: false, land: "AT" }).includes("Österreich: keine Kaltakquise") && !V.vorbereitungKarteZeile({ lead: true, land: "AT" }).includes("keine Kaltakquise"),
     "K2-1: Leitfaden-Klappe (Anweisung statt „[AT] … Passt es gerade für drei Minuten?“) und die Zeile der KI-Vorbereitung (nur ohne Anfrage)");

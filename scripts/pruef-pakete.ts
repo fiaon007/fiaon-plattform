@@ -60,7 +60,7 @@ import { VERKAUF_PREISE, verkaufEur } from "../shared/fiaon-global-verkauf-preis
 import {
   globalLeitfaden, globalInfoMail, globalVorbereitungSystem, GLOBAL_ANGEBOT_OEFFNEN, GLOBAL_FRAGEN_URL,
   honorarrechnerUrl, infoMailGespraechMit, infoMailLand, infoMailFassung, INFO_MAIL_FASSUNG_WORT, vorbereitungKarteZeile,
-  globalCopilotZeile, type InfoMailArt,
+  globalCopilotZeile, type InfoMailArt, pruefFassung,
   // E-556 Runde 3: keine Kaltakquise-Mail nach Österreich (K2-1), die Zeile unter dem Knopf (K2-16), der Weg zum Angebot nur mit
   // Kapital (K2-8), das Land einer Anfrage wie die Lead-Lage (T2-8).
   infoMailAtKalt, infoMailHinweis, INFO_MAIL_AT_KALT, INFO_MAIL_AT_KALT_KURZ, leadAngebotImHonorarrechner, landWieLeadLage,
@@ -81,6 +81,8 @@ import {
 import { verkaufPfad } from "../shared/fiaon-global-verkauf";
 import { FIAON_FIRMA } from "../shared/fiaon-firma";
 import { GLOBAL_WA_TELEFON_SATZ } from "../shared/fiaon-whatsapp-erlaubnis";
+// E-597 (18.12.2026): der Ergebnis-Satz der Prüf-Mail — der Leitfaden tippt ihn (er bindet den Vertragsmotor nicht ein), hier der Vergleich.
+import { pruefErgebnisSatz, PRUEF_COMPLIANCE_SATZ } from "../shared/fiaon-global-angebot-office";
 import { wissenFakten, globalWissen } from "../shared/fiaon-wissen";
 import { seoSeite } from "../shared/fiaon-seo-seiten";
 import { istKeinAboPaket, keinAboSql, KEIN_ABO_SQL } from "../server/lib/fiaon-kein-abo";
@@ -279,7 +281,9 @@ const MARKEN = /\s*\[(?:DE\/AT\/CH|DE\/AT|DE\/CH|AT|CH|nur DE|bestehende US-LLC|
 const IM_GESPRAECH: [RegExp, string][] = [
   [/\[Nachname\]/g, "Berger"], [/\[Ihr Name\]/g, "Max Beispiel"], [/\[Gesprächsperson\]/g, "Erika Beispiel"], [/\[Tag\]/g, "Dienstag"],
   [/\[Uhrzeit\]/g, "10"], [/\[Nummer\]/g, "030 0000000"], [/\[gestern Abend\]/g, "gestern Abend"], [/\[so bald wie möglich\]/g, "so bald wie möglich"],
-  [/\[Datum aus dem Angebot\]/g, "15.12.2026"],
+  [/\[Datum aus dem Angebot\]/g, "15.12.2026"], [/\[Datum\]/g, "15.12.2026"], // E-597: „[Datum]“ wie im Team-Wissen
+  // E-597 (18.12.2026): Name UND Rolle im Einstieg (im Meeting: die Rolle „ändert alles“).
+  [/\[Ihre Rolle\]/g, "Leitung Vertrieb"],
 ];
 /** Ein Kundensatz so, wie er klingt: ohne Marken, ohne Anführung, Platzhalter eingesetzt. */
 const vorgelesen = (t: string): string => IM_GESPRAECH.reduce((s, [re, w]) => s.replace(re, w), ohneAnfuehrung(t.replace(MARKEN, " ").replace(/\((?:im Erstanruf|im Erstgespräch)\)\s*/g, ""))).replace(/\s+/g, " ").trim();
@@ -314,11 +318,12 @@ const AT_WAND = /finanzierung|auszahlung|\bkont(?:o|en)\w*|karte|kapital|kredit|
 // die Platzhalter „[Gesprächsperson]“ und „[Ihr Name]“ sowie „Justin Schwarzott“ (Bauplan Regel 4); in der Info-Mail nur, was die
 // Route einsetzt (hier erfundene Menschen). Geprüft an jeder Stelle, an der ein Text einen Menschen nennt, und an jeder Klammer.
 /** Die Platzhalter des Leitfadens — jede andere Klammer (außer den Länder-Marken) wäre neu, vielleicht ein Name. */
-const PLATZHALTER_ERLAUBT = new Set(["Nachname", "Ihr Name", "Gesprächsperson", "Tag", "Uhrzeit", "Nummer", "gestern Abend", "so bald wie möglich", "Datum aus dem Angebot"]);
+const PLATZHALTER_ERLAUBT = new Set(["Nachname", "Ihr Name", "Gesprächsperson", "Tag", "Uhrzeit", "Nummer", "gestern Abend", "so bald wie möglich", "Datum aus dem Angebot", "Ihre Rolle", "Datum"]); // E-597: dazu „Ihre Rolle“
 const MARKE_ERLAUBT = /^(?:DE\/AT\/CH|DE\/AT|DE\/CH|AT|CH|nur DE|bestehende US-LLC|anderes Land)(?:,|$)/; // E-576: dazu DE/AT/CH und DE/AT
 /** Die Stellen, an denen ein Text einen Menschen nennt — und wer dort stehen darf. */
 const PERSON_STELLEN: [RegExp, readonly string[]][] = [
   [/hier ist (.+?) von FIAON/g, ["[Ihr Name]"]],
+  [/mein Name ist (.+?), /g, ["[Ihr Name]"]], // E-597: „Guten Tag Herr [Nachname], mein Name ist [Ihr Name], [Ihre Rolle] bei FIAON Global.“
   [/zeigt Ihnen (.+?) aus dem Büro/g, ["[Gesprächsperson]"]],
   [/aus dem Büro von (.+?) in dreißig/g, ["Justin Schwarzott"]],
   [/bespricht (.+?) im Erstgespräch/g, ["[Gesprächsperson]"]],
@@ -359,9 +364,13 @@ const wandZeilen: Record<Flaeche, Set<string>> = { unterseite: new Set(), schwei
 
 // ── 4a. Der Leitfaden (Klappe „Der Leitfaden fürs Firmengespräch“) ──────────
 const leitfaden = globalLeitfaden();
-const BLOECKE_SOLL = ["Vor jedem Anruf", "Erstanruf: Begrüßung und Bestätigung", "Erstanruf: Nutzen und Termin", "Erstanruf: Festmachen",
-  "Erstgespräch: den Weg zeigen", "Angebot und Abschluss", "Einwände", "Was du nie sagst"];
-gleich("Leitfaden: die acht Blöcke aus dem Bauplan, in dieser Reihenfolge", leitfaden.map((b) => b.t), BLOECKE_SOLL);
+// E-597 (18.12.2026, Team-Meeting), vorher → nachher: „Erstanruf: Begrüßung und Bestätigung“, „Erstanruf: Nutzen und Termin“,
+// „Erstanruf: Festmachen“, „Erstgespräch: den Weg zeigen“, „Angebot und Abschluss“ (Ziel des Erstanrufs: nur ein Termin) → der Anruf
+// ist das Gespräch: Begrüßung und Einstieg, zuhören, den Weg zeigen, Abschluss mit der Prüfungsseite; Rückruf oder Termin nur ohne Zeit.
+const BLOECKE_SOLL = ["Vor jedem Anruf", "Der Anruf: Begrüßung und Einstieg", "Der Anruf: zuhören — 90 % er, 10 % du", "Der Anruf: den Weg zeigen",
+  "Abschluss: die Prüfung", "Keine Zeit jetzt: Rückruf oder Termin", "Einwände", "Was du nie sagst"];
+const ABSCHLUSS_BLOCK = "Abschluss: die Prüfung";
+gleich("Leitfaden (E-597): die acht Blöcke des neuen Anrufs, in dieser Reihenfolge", leitfaden.map((b) => b.t), BLOECKE_SOLL);
 const kundensaetze = leitfaden.flatMap((b) => b.s.filter((s) => s.kunde).map((s) => ({ block: b.t, text: s.text })));
 const anweisungen = leitfaden.flatMap((b) => b.s.filter((s) => !s.kunde).map((s) => ({ block: b.t, text: s.text })));
 ok("Leitfaden: Kundensätze UND Anweisungen", kundensaetze.length >= 30 && anweisungen.length >= 20, `${kundensaetze.length} Kundensätze, ${anweisungen.length} Anweisungen`);
@@ -389,7 +398,7 @@ for (const { block, text } of kundensaetze) {
   // Einstieg [DE/CH] war POSITIONIERUNG wörtlich). Der Einstieg kommt jetzt ohne das Wort aus — die Ausnahme ist wieder weg, jeder
   // gesprochene Satz besteht die Worthygiene wie im Leitfaden-Prüfer des Teams (werkzeuge/leitfaden/leitfaden.mts).
   regel("Leitfaden-Kundensätze: Worthygiene ohne Fund — ohne Ausnahme (K2-2)", worthygiene(sprech).length === 0, `${fall} → ${worthygiene(sprech).join(", ")}`);
-  const fuerAlle = marke === null && block !== "Angebot und Abschluss";
+  const fuerAlle = marke === null && block !== ABSCHLUSS_BLOCK;
   regel("Leitfaden (E-576): keine Marke [AT] oder [nur DE] mehr — Österreich hört die Sätze für Deutschland ([DE/AT], [DE/AT/CH])", marke !== "AT" && marke !== "nur DE", fall);
   if (fuerAlle || marke === "bestehende US-LLC" || marke === "anderes Land") regel("Leitfaden: Sätze ohne Länder-Marke (Land noch unklar), für die bestehende US-LLC und für ein anderes Land ohne Finanzierung, Konto, Karte, Kapital, Betrag, „Unternehmensberatung“", !AT_WAND.test(sprech), fall);
   if (marke === "CH") regel("Leitfaden: Sätze für die Schweiz ohne Konto- und Kartenwort", !/\bkont(?:o|en)\w*|karte/i.test(sprech), fall);
@@ -414,44 +423,64 @@ sammelAus(kundensaetze.length + anweisungen.length);
   // stehen nicht mehr im Leitfaden (Prüfung „E-576 … Österreich-Sätze“ unten); der Kaltakquise-Einstieg behält den ersten Satz von
   // POSITIONIERUNG-AT (Prüfung K2-2).
   const pflicht: [string, string][] = [
-    ["Rolle (beleg rolle)", beleg("rolle")], ["S12", satz("S12")], ["HONORAR-SCHLUSS", weitererSatz("HONORAR-SCHLUSS")],
-    ["Honorar vorab (beleg)", beleg("honorarVorab")], ["S7 mit der Frist-Zeile", `${satz("S7")} ${GELD_ZURUECK.de.mittel[0]}`], ["S2", satz("S2")],
-    ["S5-C", satz("S5-C")], ["KONTO-CH", weitererSatz("KONTO-CH")], ["S10", satz("S10")], ["Für wen nicht (beleg)", beleg("fuerWenNicht")],
+    // E-597 (18.12.2026): S12, honorarVorab, S5-C und UNTERLAGEN-ZUERST in der Prüfungs-Fassung (pruefFassung — nur die „Angebot“-Stelle
+    // ersetzt, unten geprüft), vorher die festen Sätze selbst.
+    ["Rolle (beleg rolle)", beleg("rolle")], ["S12 (Prüfungs-Fassung)", pruefFassung(satz("S12"))], ["HONORAR-SCHLUSS", weitererSatz("HONORAR-SCHLUSS")],
+    ["Honorar vorab (beleg, Prüfungs-Fassung)", pruefFassung(beleg("honorarVorab"))], ["S7 mit der Frist-Zeile", `${satz("S7")} ${GELD_ZURUECK.de.mittel[0]}`], ["S2", satz("S2")],
+    ["S5-C (Prüfungs-Fassung)", pruefFassung(satz("S5-C"))], ["KONTO-CH", weitererSatz("KONTO-CH")], ["S10", satz("S10")], ["Für wen nicht (beleg)", beleg("fuerWenNicht")],
     ["LEITSATZ", weitererSatz("LEITSATZ")],
-    ["MIAMI", weitererSatz("MIAMI")], ["UNTERLAGEN-ZUERST", weitererSatz("UNTERLAGEN-ZUERST")], ["SCHLUSS", weitererSatz("SCHLUSS")],
+    ["MIAMI", weitererSatz("MIAMI")], ["UNTERLAGEN-ZUERST (Prüfungs-Fassung)", pruefFassung(weitererSatz("UNTERLAGEN-ZUERST"))], ["SCHLUSS", weitererSatz("SCHLUSS")],
     ["Registernummer", `Companies House, Nr. ${FIAON_FIRMA.companyNo}`],
-    ["Fast-Track mit Betrag aus SAETZE_BETRAEGE", `Fast-Track auf Wunsch: ${SAETZE_BETRAEGE.de.fastTrack} für Vorrang in allen Schritten. Sie wählen ihn in Ihrem Angebot.`],
+    // E-597: „… Sie wählen ihn in Ihrem Angebot.“ → „… auf Ihrer Prüfungsseite.“
+    ["Fast-Track mit Betrag aus SAETZE_BETRAEGE", `Fast-Track auf Wunsch: ${SAETZE_BETRAEGE.de.fastTrack} für Vorrang in allen Schritten. Sie wählen ihn auf Ihrer Prüfungsseite.`],
   ];
   for (const [name, s] of pflicht) regel("Leitfaden: die festen Sätze wortgleich aus shared/fiaon-global-saetze.ts", kundenText.includes(s), name);
-  for (const x of sechsSchritte("de", "DE").schritte) regel("Leitfaden: die sechs Schritte für Deutschland, „Was wir tun“ ganz (Satz + Bedingung)", kundenText.includes(`Schritt ${x.nr} · ${x.titel}`) && kundenText.includes(`${x.satz} ${x.bedingung}`), `Schritt ${x.nr}`);
+  for (const x of sechsSchritte("de", "DE").schritte) regel("Leitfaden: die sechs Schritte für Deutschland, „Was wir tun“ ganz (Satz + Bedingung)", kundenText.includes(`Schritt ${x.nr} · ${x.titel}`) && kundenText.includes(pruefFassung(`${x.satz} ${x.bedingung}`)), `Schritt ${x.nr}`);
   sammelAus(pflicht.length + 6);
+  // E-597: Die Prüfungs-Fassung ersetzt in jedem dieser festen Sätze genau die „Angebot“-Stelle — und sonst nichts (Bauplan Regel 1).
+  {
+    const fest = [satz("S12"), beleg("honorarVorab"), satz("S5-C"), weitererSatz("UNTERLAGEN-ZUERST"), sechsSchritte("de", "DE").schritte.find((x) => x.nr === 5)!.bedingung];
+    const ohne = [beleg("rolle"), satz("S2"), satz("S7"), satz("S10"), weitererSatz("HONORAR-SCHLUSS"), weitererSatz("KONTO-CH"), weitererSatz("MIAMI"), weitererSatz("SCHLUSS")];
+    const vorne = (a: string, b: string): number => { let i = 0; while (i < a.length && a[i] === b[i]) i++; return i; };
+    ok("Leitfaden (E-597): pruefFassung trifft S12, honorarVorab, S5-C, UNTERLAGEN-ZUERST und Schritt 5 — danach kein „Angebot“, der Anfang bis zur Ersatzstelle Zeichen für Zeichen",
+      fest.every((f) => /Angebot/.test(f) && pruefFassung(f) !== f && !/Angebot/.test(pruefFassung(f)) && vorne(f, pruefFassung(f)) >= f.lastIndexOf(". ", f.indexOf("Angebot")) )
+      && ohne.every((f) => pruefFassung(f) === f), fest.map((f) => pruefFassung(f).slice(-70)).join(" | "));
+    gleich("Leitfaden (E-597): die Prüfungs-Fassungen wie im Team-Wissen (12_Team/Team-Wissen)",
+      [pruefFassung(beleg("honorarVorab")), pruefFassung(satz("S5-C")), pruefFassung(weitererSatz("UNTERLAGEN-ZUERST"))],
+      ["Ihr Honorar steht als Betrag auf Ihrer Prüfungsseite, bevor Sie unterschreiben.", "Was FIAON für Ihre Finanzierung einbringt, steht verbindlich auf Ihrer Prüfungsseite und in Ihrem Vertrag.",
+        "Wir prüfen zuerst Ihre Unterlagen. Danach melden wir uns persönlich bei Ihnen."]);
+  }
   // E-556 Regel 1: WEITERE_SAETZE.ZAHLUNG nur mit dem ersten Satz — „Kein Abo, keine Abbuchung.“ sagt der Team-Leitfaden nicht.
   const zahlung = `Sie zahlen per Rechnung und Überweisung an die ${FIAON_FIRMA.name}.`;
   ok("Leitfaden: Zahlung = der erste Satz von WEITERE_SAETZE.ZAHLUNG, ohne „Kein Abo, keine Abbuchung“", WEITERE_SAETZE.ZAHLUNG.de.startsWith(zahlung) && kundenText.includes(zahlung) && !kundenText.includes(WEITERE_SAETZE.ZAHLUNG.de));
-  ok("Leitfaden: Erstanruf wörtlich, mit Platzhaltern statt Namen", kundenText.includes("Guten Tag Herr [Nachname], hier ist [Ihr Name] von FIAON Global.") && kundenText.includes("Passt es gerade für drei Minuten?") && kundenText.includes("In welchem Land haben Sie Ihren Wohnsitz?"));
+  // E-597 (18.12.2026), vorher → nachher: „Guten Tag Herr [Nachname], hier ist [Ihr Name] von FIAON Global.“ → Name UND Rolle.
+  ok("Leitfaden (E-597): Begrüßung wörtlich mit Name und Rolle, Platzhalter statt Namen", kundenText.includes("„Guten Tag Herr [Nachname], mein Name ist [Ihr Name], [Ihre Rolle] bei FIAON Global.“") && kundenText.includes("Passt es gerade für drei Minuten?") && kundenText.includes("In welchem Land haben Sie Ihren Wohnsitz?")
+    && !kundenText.includes("hier ist [Ihr Name] von FIAON Global"));
   // E-556 Runde 2 (Fund K5): der Einstieg für die Kaltakquise — nur feste Sätze, nie „Sie hatten sich gemeldet“.
   {
-    const b2 = leitfaden.find((b) => b.t === "Erstanruf: Begrüßung und Bestätigung")!.s;
+    // E-597 (18.12.2026): der Block heißt „Der Anruf: Begrüßung und Einstieg“; der Lead-Satz ist Justins Einstieg aus dem Meeting.
+    const b2 = leitfaden.find((b) => b.t === "Der Anruf: Begrüßung und Einstieg")!.s;
     const stelle = (re: RegExp): number => b2.findIndex((s) => re.test(s.text));
-    const leadHinweis = stelle(/^Hat er sich selbst gemeldet/), leadSatz = stelle(/^„Sie hatten sich \[gestern Abend\] bei uns gemeldet/);
+    const leadHinweis = stelle(/^Hat er sich selbst gemeldet/), leadSatz = stelle(/^\[DE\/AT\/CH\] „Herr \[Nachname\], ich habe gesehen, Sie haben sich bei uns gemeldet/);
     // E-556 Runde 3 (Funde K2-1 und K2-2), vorher → nachher: Vorher „[DE/CH] POSITIONIERUNG …“ und „[AT] POSITIONIERUNG-AT …“ als zwei
     // Einstiege, „Land noch unklar: die Fassung für Österreich“. Nachher EIN Einstieg (der erste Satz von POSITIONIERUNG-AT und die
     // Frage) ohne Marke, Österreich als Anweisung „keine Kaltakquise“, Land unklar → zuerst nach dem Wohnsitz fragen.
-    const kalt = stelle(/^Kaltakquise \(nur Deutschland und Schweiz\) — er hat sich NICHT gemeldet: nie „Sie hatten sich gemeldet“/);
+    // E-597: „nie „Sie hatten sich gemeldet““ → „nie „Sie haben sich gemeldet““ (der Lead-Satz sagt jetzt „Sie haben sich …“).
+    const kalt = stelle(/^Kaltakquise \(nur Deutschland und Schweiz\) — er hat sich NICHT gemeldet: nie „Sie haben sich gemeldet“/);
     const ERSTER_SATZ_AT = weitererSatz("POSITIONIERUNG-AT").split(/(?<=\.)\s+/)[0];
     const KALT_EINSTIEG = `„${ERSTER_SATZ_AT} Passt es gerade für drei Minuten?“`;
     const kaltSatz = b2.findIndex((s) => s.kunde && s.text === KALT_EINSTIEG);
     const kaltAt = b2.findIndex((s) => !s.kunde && s.text === "Österreich: keine Kaltakquise — eine Firma aus Österreich rufst du nur an, wenn sie sich selbst gemeldet hat (Business-Lead).");
     const landUnklar = b2.findIndex((s) => !s.kunde && s.text === "Land noch unklar: zuerst nach dem Wohnsitz fragen.");
-    ok("Leitfaden (K5): „Sie hatten sich gemeldet“ nur beim Lead — die Anweisung steht direkt davor", leadHinweis >= 0 && !b2[leadHinweis].kunde && leadSatz === leadHinweis + 1);
+    ok("Leitfaden (K5, E-597): „Sie haben sich … gemeldet“ nur beim Lead — die Anweisung steht direkt davor", leadHinweis >= 0 && !b2[leadHinweis].kunde && leadSatz === leadHinweis + 1);
     ok("Leitfaden (K2-2): Kaltakquise — Anweisung (nur Deutschland und Schweiz, nie „Sie hatten sich gemeldet“), dann EIN Einstieg: der erste Satz von POSITIONIERUNG-AT und „Passt es gerade für drei Minuten?“",
       kalt > leadSatz && !b2[kalt].kunde && kaltSatz === kalt + 1 && ERSTER_SATZ_AT === "FIAON Global gründet Ihre US-Gesellschaft, holt jede Unterlage ein und übernimmt im ersten Jahr Fristen und Meldungen.", KALT_EINSTIEG);
     ok("Leitfaden (K2-2): der Einstieg nur aus festen Sätzen — ohne „Unternehmensberatung“, ohne Finanzierung, ohne Länder-Marke; POSITIONIERUNG steht nicht mehr in der Klappe",
-      !/beratung|finanzierung|\[/i.test(KALT_EINSTIEG) && !kundensaetze.some((x) => x.text.includes(weitererSatz("POSITIONIERUNG"))) && kundensaetze.filter((x) => x.text.includes("Passt es gerade für drei Minuten?")).length === 2);
+      !/beratung|finanzierung|\[/i.test(KALT_EINSTIEG) && !kundensaetze.some((x) => x.text.includes(weitererSatz("POSITIONIERUNG"))) && kundensaetze.filter((x) => x.text.includes("Passt es gerade für drei Minuten?")).length === 1); // E-597: vorher 2 (auch der Lead-Satz)
     ok("Leitfaden (K2-1): Österreich — kein Einstieg für die Kaltakquise mehr, nur die Anweisung „keine Kaltakquise … nur, wenn sie sich selbst gemeldet hat“ (direkt nach dem Einstieg)",
       kaltAt === kalt + 2 && !kundensaetze.some((x) => /^\[AT\][^\n]*Passt es gerade/.test(x.text)));
     ok("Leitfaden (K2-2): Land unklar → zuerst nach dem Wohnsitz fragen (nicht mehr „die Fassung für Österreich“)", landUnklar === kalt + 3 && !b2.some((s) => /die Fassung für Österreich/.test(s.text)));
-    ok("Leitfaden (K5): „Sie hatten sich … gemeldet“ steht genau einmal (nur der Lead-Satz)", kundensaetze.filter((x) => /hatten sich [^“]*gemeldet/.test(x.text)).length === 1);
+    ok("Leitfaden (K5, E-597): „Sie haben sich … gemeldet“ steht genau einmal (nur der Lead-Satz), „Sie hatten sich gemeldet“ gar nicht mehr", kundensaetze.filter((x) => /haben sich [^“]*gemeldet/.test(x.text)).length === 1 && !kundensaetze.some((x) => /hatten sich [^“]*gemeldet/.test(x.text)));
   }
   // E-576 (17.12.2026), vorher → nachher: zwei Fassungen ([DE/CH] „… den Weg … und was er kostet“, [AT] „… wie wir Ihre US-Gesellschaft
   // gründen“) → EINE für Deutschland, Österreich und die Schweiz.
@@ -501,6 +530,49 @@ sammelAus(kundensaetze.length + anweisungen.length);
     ok("Leitfaden (E-576): „eingereicht“ gilt sicher nur beim Honorarrechner — die Anweisung sagt es",
       anweisungen.some((x) => x.text.startsWith("Beim Honorarrechner heißt die Unterschrift „eingereicht“")));
   }
+  // ── E-597 (18.12.2026, Team-Meeting): Der Anruf IST das Gespräch ─────────────────────────────────────────────────────────────
+  // Vorher → nachher: Ziel des Erstanrufs „ein fester Termin fürs Erstgespräch — mehr nicht“, Kosten „bespricht [Gesprächsperson] im
+  // Erstgespräch“, Compliance „antwortet innerhalb von sieben Tagen per E-Mail“ → das ganze Gespräch im ersten Anruf, die Prüfungsseite
+  // per E-Mail, Folgetermin, Ergebnis „meist innerhalb weniger Stunden, sonst innerhalb von ein bis drei Werktagen — persönlich von mir“.
+  {
+    const block = (t: string) => leitfaden.find((b) => b.t === t)?.s ?? [];
+    const vor = block("Vor jedem Anruf"), ein = block("Der Anruf: Begrüßung und Einstieg"), zu = block("Der Anruf: zuhören — 90 % er, 10 % du");
+    ok("Leitfaden (E-597): das Ziel — du führst das ganze Gespräch selbst, Prüfungsseite und Folgetermin im selben Anruf; kein „nur ein Termin“ mehr",
+      /^Dein Ziel: Du führst das ganze Gespräch selbst/.test(vor[0]?.text ?? "") && /Prüfungsseite per E-Mail/.test(vor[0]?.text ?? "") && /Folgetermin/.test(vor[0]?.text ?? "")
+      && /nie „Das klären wir im nächsten Gespräch“/.test(vor[0]?.text ?? "") && !/Termin fürs Erstgespräch — mehr nicht|spricht die Gesprächsperson im Erstgespräch/.test(alles));
+    ok("Leitfaden (E-597): Justins Einstieg wörtlich — persönlich die Zeit nehmen, nicht ins Team abgeben, „Ich schenke Ihnen jetzt zehn Minuten — worum geht es Ihnen?“",
+      kundensaetze.some((x) => x.text === "[DE/AT/CH] „Herr [Nachname], ich habe gesehen, Sie haben sich bei uns gemeldet — es ging um Ihre eigene US-Gesellschaft und Kapital. Ich wollte mir unbedingt persönlich die Zeit nehmen und Sie nicht irgendwo ins Team abgeben. Ich schenke Ihnen jetzt zehn Minuten — worum geht es Ihnen?“")
+      && anweisungen.some((x) => x.text.startsWith("„und Kapital“ nur, wenn er im Formular Kapital angekreuzt hat")));
+    const name = ein.findIndex((x) => x.kunde && x.text.includes("mein Name ist [Ihr Name], [Ihre Rolle] bei FIAON Global"));
+    const aufnahme = ein.findIndex((x) => !x.kunde && x.text.includes("„Zu Beginn sagen“"));
+    const anliegen = ein.findIndex((x) => x.kunde && x.text.includes("ich habe gesehen, Sie haben sich bei uns gemeldet"));
+    ok("Leitfaden (E-597, § 201 StGB): erst Name und Rolle, gleich danach der Aufnahme-Satz („Zu Beginn sagen“), erst dann das Anliegen",
+      name === 0 && aufnahme === name + 2 && anliegen > aufnahme && /Rolle/.test(ein[1]?.text ?? "") && /Nie eine Rolle, die du nicht hast/.test(ein[1]?.text ?? ""));
+    ok("Leitfaden (E-597): zuhören — 90 % er, 10 % du; das Persönliche aufgreifen; eine Lösung statt „nächstes Gespräch“; nur Fragen als Kundensätze",
+      /90 % er, 10 % du/.test(zu[0]?.text ?? "") && zu.some((x) => /Familie, seine Geschichte, der echte Grund für das Kapital/.test(x.text)) && zu.some((x) => /^Sei kompetent: Auf seine Fragen gibst du jetzt eine Lösung/.test(x.text))
+      && zu.filter((x) => x.kunde).length >= 4 && zu.filter((x) => x.kunde).every((x) => /\?“$/.test(x.text)));
+    // Zum Kunden nie „Angebot“ — außer in den festen Sätzen (Zeichen für Zeichen, Bauplan Regel 1; die Prüfungs-Fassung gibt Justin frei)
+    // Auch die festen Sätze (Prüfungs-Fassung, pruefFassung) und der Zweitweg Honorarrechner — der Knopf auf fiaon.com heißt noch
+    // „Angebot anfordern“, das nennt nur die Anweisung. Geprüft wird, was der Kunde HÖRT (Platzhalter eingesetzt).
+    const mitAngebot = kundensaetze.filter((x) => /angebot/i.test(vorgelesen(x.text)));
+    const angebotDarin = (t: string): boolean => /angebot/i.test(t.replace(/„(?:Persönliches Angebot erstellen|Angebot gemeinsam öffnen|Angebot anfordern)“/g, ""));
+    ok("Leitfaden (E-597): zum Kunden nie „Angebot“ — kein Kundensatz (auch nicht die festen Sätze, der Honorarrechner oder die Sonderwege)",
+      kundensaetze.length >= 30 && mitAngebot.length === 0, mitAngebot.map((x) => x.text.slice(0, 70)).join(" | "));
+    ok("Leitfaden (E-597): auch die „besseren Sätze“ in „Was du nie sagst“ (in „…“ hinter „→“) sagen nie „Angebot“",
+      nie.split("\n").every((z) => [...(z.split(" → ")[1] ?? "").matchAll(/„[^“]*“/g)].every((m) => !angebotDarin(m[0]))),
+      nie.split("\n").filter((z) => [...(z.split(" → ")[1] ?? "").matchAll(/„[^“]*“/g)].some((m) => angebotDarin(m[0]))).join(" | "));
+    ok("Leitfaden (E-597): kein Kundensatz sagt „sieben Tagen“ — das Ergebnis kommt „meist innerhalb weniger Stunden, sonst innerhalb von ein bis drei Werktagen“",
+      !/sieben Tagen/.test(kundenText) && kundenText.includes(pruefErgebnisSatz("ich")));
+    ok("Leitfaden (E-597): die Kosten erklärst du selbst — „Das bespricht [Gesprächsperson] im Erstgespräch …“ und „„Was kostet das?“ (im Erstanruf)“ sind weg",
+      !/bespricht \[Gesprächsperson\] im Erstgespräch|\(im Erstanruf\)|\(im Erstgespräch\)/.test(alles) && kundensaetze.filter((x) => /^„Was kostet das\?“/.test(x.text)).length === 1);
+    ok("„Was du nie sagst“ (E-597): „Angebot“ → „Prüfung“, „Prüfungsseite“, „Ihr Vorhaben“ und „Das klären wir im nächsten Gespräch“ → jetzt eine Lösung",
+      nie.includes("„Angebot“, „Ihr persönliches Angebot“ → „Ihre Prüfung“, „Ihre persönliche Prüfungsseite“, „Ihr Vorhaben“.") && nie.includes("„Das klären wir im nächsten Gespräch“ → jetzt eine Lösung."));
+    ok("Leitfaden (E-597): „Schicken Sie mir erst mal Infos.“ — die Prüfungsseite per E-Mail; „nur schriftlich“ bleibt bei der Info-Mail",
+      kundensaetze.some((x) => x.text === "„Schicken Sie mir erst mal Infos.“ [DE/AT/CH] — „Gern. Ich schicke Ihnen jetzt Ihre persönliche Prüfungsseite per E-Mail — mit allem, was wir besprochen haben, schwarz auf weiß. Darf ich Sie am [Tag] um [Uhrzeit] Uhr noch einmal anrufen?“")
+      && anweisungen.some((x) => x.block === "Einwände" && /„nur schriftlich“/.test(x.text) && /„Info-Mail senden“/.test(x.text)));
+    ok("Leitfaden (E-597): keine Zeit jetzt — am liebsten dein eigener Rückruf („Rückruf vereinbart?“), sonst der Termin bei der Gesprächsperson; der WhatsApp-Satz bleibt beim Häkchen",
+      anweisungen.some((x) => x.block === "Keine Zeit jetzt: Rückruf oder Termin" && /„Rückruf vereinbart\?“/.test(x.text)) && anweisungen.some((x) => x.block === "Keine Zeit jetzt: Rückruf oder Termin" && x.text.includes(GLOBAL_WA_TELEFON_SATZ.de)));
+  }
   // Der Kasten „Was ich dem Kunden NICHT zusage“ (client/src/pages/agent/global-logik.ts, nichtZusagen) sucht genau diese vier Anfänge.
   const nieZu = anweisungen.filter((x) => /^NIE zusagen/.test(x.text)), steuerRecht = anweisungen.filter((x) => /^Steuer und Recht/.test(x.text));
   ok("Kasten in global-logik.ts: genau EINE Anweisung „NIE zusagen …“ (Karte, Rahmen, Zinssatz, Frist, Steuerersparnis, Darlehen, Banknamen) und EINE „Steuer und Recht …“, in dieser Reihenfolge",
@@ -518,26 +590,60 @@ sammelAus(kundensaetze.length + anweisungen.length);
   // E-576 (17.12.2026), vorher → nachher: zuerst „Nur Deutschland und Schweiz, mit Kapital, unter 1 Mio. US-$ … Österreich, andere
   // Länder …: persönlicher Weg“ → zuerst das persönliche Angebot für Deutschland, Österreich und die Schweiz (Knopf E-578), dann der
   // Honorarrechner als Zweitweg nur für Deutschland und die Schweiz; die Kundensätze danach bleiben Zeichen für Zeichen.
-  ok("Angebot gemeinsam öffnen (E-576): Sätze UND Anweisungen — zuerst das persönliche Angebot für Deutschland, Österreich und Schweiz, dann der Honorarrechner als Zweitweg (nur Deutschland und Schweiz)",
-    Array.isArray(box) && box.length >= 9 && box.some((s) => s.kunde) && !box[0].kunde && !box[1].kunde
-    && box[0].text.startsWith("Deutschland, Österreich und Schweiz, mit Kapital, unter 1 Mio. US-$") && box[0].text.includes("„Persönliches Angebot erstellen“")
-    && box[0].text.includes("persönlicher Weg (Justin legt das Angebot an)") && !/^Nur Deutschland und Schweiz/.test(box[0].text)
-    // E-584 (17.12.2026): direkt nach dem persönlichen Angebot die Anweisung „Prüfung starten“ (kostet nichts, bindet nicht; Unterschrift nach der Freigabe).
-    && !box[2].kunde && box[1].text.startsWith("Beim persönlichen Angebot füllt der Kunde auf seiner Seite alles aus, unterschreibt und klickt „Prüfung starten“") && box[1].text.includes("nimmt Justin an, steht der Vertrag")
-    && box[2].text.startsWith("Zweitweg, nur Deutschland und Schweiz: der Honorarrechner") && box[2].text.includes("aus Österreich nimmt er nur eine Anfrage an")
-    && box[3].kunde && box[3].text.startsWith("„Ihr persönliches Angebot fordern Sie auf fiaon.com im Honorarrechner an."));
+  // E-597 (18.12.2026, Team-Meeting), vorher → nachher: box[1] „Beim persönlichen Angebot füllt der Kunde … „Prüfung starten““, box[2]
+  // der Honorarrechner → zuerst die Prüfungsseite im selben Anruf: Justins Abschluss-Satz, „Per E-Mail senden“, „Ist die Mail
+  // angekommen?“, Folgetermin, Ergebnis-Satz, „Prüfung starten“ und „Ergebnis melden“, WhatsApp nur als Zweitweg; dann der Honorarrechner.
+  const idx = (re: RegExp): number => box.findIndex((s) => re.test(s.text));
+  const iAbschluss = idx(/^\[DE\/AT\/CH\] „Ich gebe das jetzt durch unsere Compliance\./), iMail = idx(/› „Per E-Mail senden“/), iAngekommen = idx(/^„Ist die Mail angekommen\?/);
+  const iFolge = idx(/„Folgetermin eintragen“/), iFolgeSatz = idx(/^„Ich rufe Sie am \[Tag\] um \[Uhrzeit\] Uhr noch einmal an/), iErgebnis = box.findIndex((s) => s.text === `„${pruefErgebnisSatz("ich")}“`);
+  const iStart = idx(/^Auf seiner Prüfungsseite wählt der Kunde, unterschreibt und klickt „Prüfung starten“/), iWa = idx(/^Erst per E-Mail — das wirkt seriös\. WhatsApp nur als Zweitweg/);
+  const iZweit = idx(/^Zweitweg, nur Deutschland und Schweiz: der Honorarrechner/);
+  ok("Angebot gemeinsam öffnen (E-576/E-597): zuerst die Prüfungsseite für Deutschland, Österreich und Schweiz (Knopf „Persönliches Angebot erstellen“, „Per E-Mail senden“), andere Länder persönlich",
+    Array.isArray(box) && box.length >= 15 && !box[0].kunde && box[0].text.startsWith("Deutschland, Österreich und Schweiz, mit Kapital, unter 1 Mio. US-$ — noch im selben Anruf: die Prüfungsseite.")
+    && box[0].text.includes("„Persönliches Angebot erstellen“") && box[0].text.includes("„Per E-Mail senden“") && box[0].text.includes("nie „Angebot“")
+    && box[0].text.includes("persönlicher Weg (Justin legt das Angebot an)") && !/^Nur Deutschland und Schweiz/.test(box[0].text));
+  ok("Angebot gemeinsam öffnen (E-597): die Reihenfolge im Anruf — Abschluss-Satz › „Per E-Mail senden“ › „Ist die Mail angekommen?“ › Folgetermin › Ergebnis-Satz › „Prüfung starten“/„Ergebnis melden“ › WhatsApp als Zweitweg › Honorarrechner",
+    iAbschluss > 0 && box[iAbschluss].kunde && iMail === iAbschluss + 1 && !box[iMail].kunde && iAngekommen === iMail + 1 && box[iAngekommen].kunde
+    && iFolge === iAngekommen + 1 && iFolgeSatz === iFolge + 1 && box[iFolgeSatz].kunde && iErgebnis === iFolgeSatz + 1 && box[iErgebnis].kunde
+    && iStart === iErgebnis + 1 && box[iStart].text.includes("nimmt Justin an, steht der Vertrag") && box[iStart].text.includes("„Ergebnis melden“") && box[iStart].text.includes("persönlich versprochen")
+    && iWa > iStart && iZweit > iWa && box[iZweit].text.includes("aus Österreich nimmt er nur eine Anfrage an")
+    && box[iZweit + 1]?.kunde && box[iZweit + 1].text.startsWith("„Ihre persönliche Prüfungsseite fordern Sie auf fiaon.com im Honorarrechner an."),
+    JSON.stringify({ iAbschluss, iMail, iAngekommen, iFolge, iFolgeSatz, iErgebnis, iStart, iWa, iZweit }));
+  ok("Angebot gemeinsam öffnen (E-597): Justins Abschluss-Satz — Compliance, Prüfungsseite gleich per E-Mail, schwarz auf weiß, ‚Prüfung starten‘, eine halbe Stunde am Rechner, mit Vorrang",
+    box[iAbschluss]?.text === "[DE/AT/CH] „Ich gebe das jetzt durch unsere Compliance. Ich schicke Ihnen gleich per E-Mail Ihre persönliche Prüfungsseite — dort stehen Kapitalrahmen, Laufzeit und alles, was ich Ihnen erzählt habe, schwarz auf weiß. Sie wählen, unterschreiben und klicken auf ‚Prüfung starten‘. Ich bleibe jetzt noch eine halbe Stunde am Rechner und gebe es dann mit Vorrang an unsere Compliance.“"
+    && PRUEF_COMPLIANCE_SATZ.includes("mit Vorrang an unsere Compliance"));
+  {
+    // Was der Leitfaden nennt, zeigt die Klappe im Office (E-597 Scheibe 1): Knöpfe und die Frage nach der Mail — wortgleich.
+    const klappe = datei("client/src/pages/agent/firmen-angebot.tsx");
+    const frage = box[iAngekommen]?.text ?? "";
+    ok("Angebot gemeinsam öffnen (E-597): „Ist die Mail angekommen? Betreff ‚Ihr Vorhaben zur Prüfung‘ …“ steht wortgleich in der Office-Klappe (firmen-angebot.tsx)",
+      frage === "„Ist die Mail angekommen? Betreff ‚Ihr Vorhaben zur Prüfung‘ — sonst schauen Sie bitte kurz in den Spam-Ordner.“" && klappe.includes(frage));
+    for (const knopf of ["Prüfungsseite erstellen", "Per E-Mail senden", "Folgetermin eintragen", "Nicht angekommen? Noch einmal senden", "Zweitweg: Link oder WhatsApp-Text kopieren"]) {
+      regel("Angebot gemeinsam öffnen (E-597): jeder genannte Knopf steht in der Office-Klappe", box.some((s) => s.text.includes(`„${knopf}“`)) && klappe.includes(knopf), knopf);
+    }
+    sammelAus(5);
+  }
+  ok("Angebot gemeinsam öffnen (E-597): der Ergebnis-Satz ist wortgleich mit der Prüf-Mail (pruefErgebnisSatz(\"ich\"), shared/fiaon-global-angebot-office.ts)",
+    // E-597 Scheibe 2 (e1cf2687): die Zeit aus KAPITAL_C_ERGEBNIS_ZEIT — „… sonst innerhalb von ein bis drei Werktagen“.
+    pruefErgebnisSatz("ich") === "Ihr Ergebnis erhalten Sie meist schon innerhalb weniger Stunden, sonst innerhalb von ein bis drei Werktagen — persönlich von mir." && kunde.includes(pruefErgebnisSatz("ich")));
+  ok("Angebot gemeinsam öffnen (E-597): ohne „Persönliches Angebot erstellen“ kein Abschluss-Satz, sondern „Termin bei Justin eintragen“",
+    box.some((s) => !s.kunde && /^Siehst du „Persönliches Angebot erstellen“ nicht, sagst du den Abschluss-Satz nicht\./.test(s.text) && s.text.includes("„Termin bei Justin eintragen“")));
   ok("Angebot gemeinsam öffnen: Honorarrechner, Auftrag online, Vertrag mit der Auftragsbestätigung, vorher zahlen Sie nichts",
-    kunde.includes(`Ihr persönliches Angebot fordern Sie auf fiaon.com im Honorarrechner an. ${weitererSatz("SCHLUSS")}`)
-    && kunde.includes("Danach öffnet sich Ihr persönliches Angebot; Ihren Auftrag erteilen Sie online. Mit unserer Auftragsbestätigung kommt Ihr Vertrag zustande. Vorher zahlen Sie nichts."));
+    // E-597: „Ihr persönliches Angebot …“ → „Ihre persönliche Prüfungsseite …“; „Ihren Auftrag erteilen Sie online“ → „Prüfung starten“.
+    kunde.includes(`Ihre persönliche Prüfungsseite fordern Sie auf fiaon.com im Honorarrechner an. ${weitererSatz("SCHLUSS")}`)
+    && kunde.includes("Danach öffnet sich Ihre persönliche Prüfungsseite; dort wählen Sie, unterschreiben und klicken auf ‚Prüfung starten‘. Mit unserer Auftragsbestätigung kommt Ihr Vertrag zustande. Vorher zahlen Sie nichts."));
   // E-556 Runde 2 (Fund T10): der Pfad kommt aus globalStartPfad() (fiaon-global-wege.ts) — derselbe wie verkaufPfad("de").
   ok("Angebot gemeinsam öffnen: gemeinsam öffnen mit dem Pfad aus globalStartPfad() (= verkaufPfad, ohne den Vertragsmotor)", kunde.includes(`Dann öffnen Sie bitte fiaon.com${globalStartPfad(undefined, "de")} — ich bleibe am Telefon.`)
     && globalStartPfad(undefined, "de") === "/business/start" && verkaufPfad("de") === globalStartPfad(undefined, "de"));
   ok("Angebot gemeinsam öffnen: so führst du ihn — bis „Angebot anfordern“ (HANDLUNGEN)", box.some((s) => !s.kunde && s.text.includes(`Honorarübersicht › „${handlung("angebot")}“`)));
-  ok("Angebot gemeinsam öffnen: Selbst-Angebot ohne „freigegeben“, Justin prüft binnen sieben Tagen", kunde.includes("Ihr Angebot liegt für Sie bereit. Bitte wählen Sie Ihren Rahmen und unterzeichnen Sie.")
-    && kunde.includes("Danach prüft unser Compliance-Team Ihren Auftrag gemeinsam mit unserer Geschäftsführung und antwortet Ihnen innerhalb von sieben Tagen per E-Mail.") && !/freigegeben/.test(kunde));
-  ok("Angebot gemeinsam öffnen: Honorarrechner nur Delaware", kunde.includes("Ihr Angebot aus dem Honorarrechner gilt für Delaware. Florida oder Wyoming wählen Sie im Gespräch mit uns."));
-  const block6 = leitfaden.find((b) => b.t === "Angebot und Abschluss")!.s;
-  ok("Angebot gemeinsam öffnen: steht ganz im Leitfaden-Block „Angebot und Abschluss“", box.every((s) => block6.some((x) => x.text === s.text && x.kunde === s.kunde)));
+  // E-597 (18.12.2026), vorher → nachher: „… und antwortet Ihnen innerhalb von sieben Tagen per E-Mail.“ → der Ergebnis-Satz.
+  ok("Angebot gemeinsam öffnen (E-597): Selbst-Angebot ohne „freigegeben“; Compliance-Team und Geschäftsführung prüfen, das Ergebnis wie bei der Prüfungsseite",
+    kunde.includes("Ihre Prüfungsseite liegt für Sie bereit. Bitte wählen Sie Ihren Rahmen und unterschreiben Sie.")
+    && kunde.includes(`Danach prüft unser Compliance-Team Ihren Auftrag gemeinsam mit unserer Geschäftsführung. ${pruefErgebnisSatz("ich")} Mit unserer Auftragsbestätigung kommt Ihr Vertrag zustande. Vorher zahlen Sie nichts.`)
+    && !/freigegeben|sieben Tagen/.test(kunde));
+  ok("Angebot gemeinsam öffnen: Honorarrechner nur Delaware (E-597: „Ihre Prüfungsseite aus dem Honorarrechner …“)", kunde.includes("Ihre Prüfungsseite aus dem Honorarrechner gilt für Delaware. Florida oder Wyoming wählen Sie im Gespräch mit uns."));
+  const block6 = leitfaden.find((b) => b.t === "Abschluss: die Prüfung")!.s;
+  ok("Angebot gemeinsam öffnen: steht ganz im Leitfaden-Block „Abschluss: die Prüfung“ (E-597, vorher „Angebot und Abschluss“)", box.every((s) => block6.some((x) => x.text === s.text && x.kunde === s.kunde)));
   for (const s of box.filter((x) => x.kunde)) { wandZeilen.unterseite.add(vorgelesen(s.text)); wandZeilen.schweiz.add(vorgelesen(s.text)); }
 }
 
@@ -833,7 +939,8 @@ for (const flaeche of ["unterseite", "schweiz", "oesterreich"] as Flaeche[]) {
   ok("KI-Vorbereitung: das eine Produkt, die sechs Schritte, S12 als Wissen", system.includes(`„${weitererSatz("PRODUKTNAME")}“`) && system.includes(satz("S12"))
     && sechsSchritte("de", "DE").schritte.every((x) => system.includes(`${x.nr}. ${x.titel}`) && system.includes(x.satz)) && /NUR Hintergrundwissen/.test(system));
   ok("KI-Vorbereitung (E-576): die Weiche — persönliches Angebot für Deutschland, Österreich und Schweiz (Zweitweg Honorarrechner nur Deutschland und Schweiz), persönlich nur noch für ein anderes Land, Miami, ohne Kapital, bestehende LLC",
-    system.includes("- angebot: Wohnsitz Deutschland, Österreich oder Schweiz, will Kapital, Kapitalrahmen unter 1 Mio. US-$ — das persönliche Angebot („Persönliches Angebot erstellen“ im Raum Firmen), am besten gemeinsam im Erstgespräch; Zweitweg nur für Deutschland und die Schweiz: der Honorarrechner auf fiaon.com.")
+    // E-597: „… das persönliche Angebot (…), am besten gemeinsam im Erstgespräch“ → „… die Prüfungsseite (…), noch im selben Anruf per E-Mail“.
+    system.includes("- angebot: Wohnsitz Deutschland, Österreich oder Schweiz, will Kapital, Kapitalrahmen unter 1 Mio. US-$ — die Prüfungsseite („Persönliches Angebot erstellen“ im Raum Firmen), noch im selben Anruf per E-Mail; Zweitweg nur für Deutschland und die Schweiz: der Honorarrechner auf fiaon.com.")
     && /- persoenlich: Wohnsitz in einem anderen Land — persönliches Angebot von Justin Schwarzott\./.test(system) && !/- honorarrechner:|Wohnsitz Österreich oder ein anderes Land/.test(system)
     && /- miami: will ab 1 Mio\. US-\$/.test(system) && /- ohne_kapital:/.test(system) && /- bestand: hat schon eine US-LLC/.test(system));
   // E-576 (17.12.2026), vorher → nachher: „Österreich: nie Finanzierung, Auszahlung, Konto, Karte, Beträge … Erlaubt sind nur
@@ -848,7 +955,12 @@ for (const flaeche of ["unterseite", "schweiz", "oesterreich"] as Flaeche[]) {
     system.includes("Was FIAON tut, in sechs Schritten ([DE/AT] = Wohnsitz Deutschland oder Österreich, [DE/AT/CH] = Deutschland, Österreich und Schweiz):")
     && sechsSchritte("de", "DE").schritte.every((x) => system.includes(`${x.nr}. ${x.titel}${x.nr === 3 || x.nr === 4 ? " [DE/AT]" : x.nr >= 5 ? " [DE/AT/CH]" : ""}: ${x.satz}`))
     && !/\[nur DE\]|\[DE\/CH\]/.test(system));
-  ok("KI-Vorbereitung: Ziel = fester Termin fürs Erstgespräch bei der Gesprächsperson", /ZIEL DES ANRUFS: ein fester Termin fürs Erstgespräch/.test(system) && /Gesprächsperson/.test(system));
+  // E-597 (18.12.2026), vorher → nachher: „ZIEL DES ANRUFS: ein fester Termin fürs Erstgespräch … Über Preise, Bank und Kapital spricht erst
+  // die Gesprächsperson“ → das ganze Gespräch im ersten Anruf, Prüfungsseite per E-Mail, Folgetermin; Termin nur ohne Zeit.
+  ok("KI-Vorbereitung (E-597): Ziel = das ganze Gespräch selbst, Prüfungsseite per E-Mail im selben Anruf, Folgetermin am nächsten Werktag; Termin bei der Gesprächsperson nur ohne Zeit; zum Kunden nie „Angebot“",
+    /^ZIEL DES ANRUFS: Der Mitarbeiter führt das ganze Gespräch selbst/m.test(system) && /noch im selben Anruf die Prüfungsseite per E-Mail, danach ein fester Folgetermin am nächsten Werktag/.test(system)
+    && /Hat der Kunde gerade keine Zeit: ein fester Rückruf oder ein Termin bei der Gesprächsperson/.test(system) && /nie „Angebot“/.test(system)
+    && !/ZIEL DES ANRUFS: ein fester Termin|spricht erst die Gesprächsperson|führt zum Termin fürs Erstgespräch|erklärt die Gesprächsperson im Erstgespräch/.test(system));
   ok("KI-Vorbereitung: verbietet Zusagen, Preise, Banknamen, Institut-Satz, Paket- und Partner-Sätze (Bauplan Regel 2)", /^NIEMALS/m.test(system)
     && ["Banknamen", "Preise oder Beträge", "„bis zu“", "„Festpreis“", "„Einmalpreis“", "„Pakete“", "„Global VIP“", "„garantiert“", "dass eine Bank oder ein Institut entscheidet", "„keine Zusage“",
       "„unverbindlich“", "„Beratung“", "„kostenlos“", "„Express“", "„Team vor Ort“", "„Kartenleiter“", "„Kein Abo, keine Abbuchung“", "Partner-Steuerberater", "„Herr Schwarzott“"].every((w) => system.includes(w)));

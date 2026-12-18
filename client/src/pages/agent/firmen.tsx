@@ -174,7 +174,8 @@ const ANWEISUNG_STIL = { fontStyle: "italic", opacity: .82 } as const;
 // Honorarrechner“ → wie alle Klienten (E-576, Justin 16.12.); der Honorarrechner nimmt aus Österreich nur eine Anfrage an, darum
 // das persönliche Angebot an der Karte. Andere Länder bleiben persönlich bei Justin (der Vertrag kennt nur DE, AT, CH).
 const angebotLandHinweis = (land: SatzLand | null): string | null =>
-  land === "AT" ? "Österreich: wie alle Klienten (E-576) — der Honorarrechner nimmt dort nur eine Anfrage an. Leg das Angebot mit „Persönliches Angebot erstellen“ an."
+  // E-597: „Leg das Angebot … an.“ → „Leg die Prüfungsseite … an.“
+  land === "AT" ? "Österreich: wie alle Klienten (E-576) — der Honorarrechner nimmt dort nur eine Anfrage an. Leg die Prüfungsseite mit „Persönliches Angebot erstellen“ an."
     : land === "ANDERES" ? "Anfrage, Vorwahl oder Mail-Endung deuten auf ein Land außerhalb von Deutschland, Österreich und der Schweiz: persönlicher Weg — Justin legt das Angebot an."
       : land === null ? "Land noch unklar — erst fragen: „In welchem Land haben Sie Ihren Wohnsitz?“ Der Honorarrechner gilt nur für Deutschland und die Schweiz."
         : null;
@@ -880,10 +881,12 @@ function FirmenInnen() {
                 <div className="fk-angebot" aria-label="Angebot gemeinsam öffnen">
                   <header>
                     <b>Angebot gemeinsam öffnen</b>
-                    {/* E-578: vorher „… du legst hier nichts an“ → mit dem Knopf legt die zuständige Person das Angebot selbst an. */}
+                    {/* E-578: vorher „… du legst hier nichts an“ → mit dem Knopf legt die zuständige Person das Angebot selbst an.
+                        E-597 (18.12.2026, Team-Meeting), vorher → nachher: „Am besten im Erstgespräch: Leg … sein Angebot an und öffnet die
+                        Seite gemeinsam“ → noch im selben Anruf die Prüfungsseite per E-Mail (Leitfaden-Block „Abschluss: die Prüfung“). */}
                     <small>{paEinst?.darf
-                      ? "Am besten im Erstgespräch: Leg mit „Persönliches Angebot erstellen“ sein Angebot an und öffnet die Seite gemeinsam. Zweitweg: der Honorarrechner."
-                      : "Am besten im Erstgespräch. Der Kunde fordert sein Angebot im Honorarrechner an — du legst hier nichts an."}</small>
+                      ? "Noch im selben Anruf: Leg mit „Persönliches Angebot erstellen“ seine Prüfungsseite an und schick sie mit „Per E-Mail senden“. Zweitweg: der Honorarrechner."
+                      : "Die Prüfungsseite legen die zuständige Person für FIAON Global und die Leitung an — buch sonst das Gespräch mit „Termin bei Justin eintragen“. Zweitweg: der Honorarrechner."}</small>
                   </header>
                   {angebotHinweis && <p className="fk-angebot-land" role="note">{angebotHinweis}</p>}
                   {GLOBAL_ANGEBOT_OEFFNEN.map((s, i) => <p key={i} style={s.kunde ? undefined : ANWEISUNG_STIL}>{s.text}</p>)}

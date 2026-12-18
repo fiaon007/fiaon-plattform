@@ -292,9 +292,12 @@ function PaketfinderInnen() {
                       Angebot kommt persönlich von Justin“ und der Hinweis „Österreich: keine Beträge — dort sagst du HONORAR-AT“ →
                       Deutschland, Österreich und Schweiz bekommen das persönliche Angebot (Knopf E-578), der Honorarrechner ist der
                       Zweitweg für Deutschland und die Schweiz, und Österreich hört dieselben Sätze und Beträge wie Deutschland. */}
+                  {/* E-597 (18.12.2026, Team-Meeting), vorher → nachher: „Woher das Angebot kommt … das persönliche Angebot, am besten
+                      gemeinsam im Erstgespräch“ → „Wie der Kunde zu seiner Prüfung kommt“: die Prüfungsseite noch im ersten Anruf per
+                      E-Mail („Per E-Mail senden“), danach Folgetermin; zum Kunden „Prüfung“, nie „Angebot“. */}
                   <section className="r-tools-abschnitt">
-                    <h3>Woher das Angebot kommt</h3>
-                    <p>Deutschland, Österreich und Schweiz, mit Kapital, unter 1 Mio. US-$: das persönliche Angebot, am besten gemeinsam im Erstgespräch. Es entsteht im Raum Firmen mit „Persönliches Angebot erstellen“ an der Karte (zuständige Person für FIAON Global oder Leitung).</p>
+                    <h3>Wie der Kunde zu seiner Prüfung kommt</h3>
+                    <p>Deutschland, Österreich und Schweiz, mit Kapital, unter 1 Mio. US-$: die persönliche Prüfungsseite, noch im ersten Anruf. Du legst sie im Raum Firmen mit „Persönliches Angebot erstellen“ an der Karte an (zuständige Person für FIAON Global oder Leitung), schickst sie mit „Per E-Mail senden“ und machst gleich den Folgetermin fest. Zum Kunden sagst du „Prüfung“, nie „Angebot“.</p>
                     <p>Zweitweg, nur Deutschland und Schweiz: Der Kunde fordert sein Angebot im Honorarrechner an. Aus Österreich nimmt der Honorarrechner nur eine Anfrage an.</p>
                     <p>Andere Länder, ab 1 Mio. US-$, eine bestehende LLC oder ohne Kapital: Das Angebot kommt persönlich von Justin.</p>
                   </section>
@@ -303,7 +306,7 @@ function PaketfinderInnen() {
                     <a href={GL_RECHNER_URL} target="_blank" rel="noopener noreferrer" className="on-knopf" title={`Öffnet ${GL_RECHNER_TEXT} in einem neuen Tab`}>Honorarrechner öffnen<ArrowUpRight size={15} strokeWidth={1.8} aria-hidden="true" /></a>
                     <Link href="/agent/firmen" className="on-leise-knopf">Zum Firmen-Cockpit</Link>
                   </div>
-                  <p className="r-tools-fussnote">Honorarrechner: {GL_RECHNER_TEXT} (neuer Tab). Firmen-Cockpit: Leitfaden, persönliches Angebot, Angebot gemeinsam öffnen.</p>
+                  <p className="r-tools-fussnote">Honorarrechner: {GL_RECHNER_TEXT} (neuer Tab). Firmen-Cockpit: Leitfaden, Prüfungsseite („Persönliches Angebot erstellen“), Angebot gemeinsam öffnen.</p>
                 </div>
               </>
             ) : !e ? (

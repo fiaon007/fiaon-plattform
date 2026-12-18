@@ -1391,9 +1391,12 @@ export const RUNDGANG_FIRMEN: RundgangSchritt[] = [
     // 17.09.2026 (E-188): Das Cockpit verkauft FIAON Global. Die Business-Abos sind eingestellt.
     // E-556 (08.12.2026): Vorher „Team vor Ort in den USA. Vier Pakete, jedes ein EINMALPREIS“ → nachher das eine Produkt
     // (E-509/E-510) und das Ziel je Lead aus dem Team-Leitfaden (15 Minuten, Erstgespräch fest eintragen, Früh-/Abendblock).
+    // E-597 (18.12.2026, Team-Meeting), vorher → nachher: „binnen 15 Minuten anrufen und das Erstgespräch fest eintragen“ → das ganze
+    // Gespräch selbst führen und die Prüfungsseite noch im Anruf per E-Mail schicken (Leitfaden-Klappe, shared/fiaon-global-vertrieb.ts).
     text: `Hier verkaufst du FIAON Global — seit dem 13.11.2026 ein Produkt: „${GL_PRODUKT}“. FIAON gründet die `
       + "US-Gesellschaft, holt jede Unterlage ein und bereitet die Anträge vor. Dein Ziel bei jedem neuen Lead: binnen "
-      + "15 Minuten anrufen und das Erstgespräch fest eintragen. Dazu kommt die Kaltakquise: Der Ring oben zählt deine Anrufe aufs Tagesziel von 50. "
+      + "15 Minuten anrufen und das ganze Gespräch selbst führen — zuhören, den Weg zeigen und noch im Anruf die Prüfungsseite per E-Mail schicken. "
+      + "Dazu kommt die Kaltakquise: Der Ring oben zählt deine Anrufe aufs Tagesziel von 50. "
       // E-556 Runde 3 (09.12.2026, Fund K2-1): Vorher ohne Länder-Grenze → nachher wie die Leitfaden-Klappe: Österreich nie kalt.
       + "Österreich: keine Kaltakquise — eine Firma aus Österreich rufst du nur an, wenn sie sich selbst gemeldet hat. "
       // E-556 Runde 4 (09.12.2026, Gegenprüfung 3, Fund 4): Der Hinweis steht jetzt auch AUF der Karte (KALTAKQUISE_AT_KARTE).
@@ -1538,9 +1541,12 @@ export const RUNDGANG_FIRMEN: RundgangSchritt[] = [
   // „Termin steht“ geht nur an Justin, wenn er selbst führt.
   {
     ziel: ".fk-justin-knopf",
-    titel: "Interesse? Trag das Erstgespräch sofort ein.",
-    text: "Das Erstgespräch mit einem neuen Business-Lead führt die Gesprächsperson — wer das ist, stellt Justin im Chefbüro ein. "
-      + "Du rufst sofort an — und wenn er Interesse hat, klickst du „Termin bei Justin eintragen“: Der Knopf heißt noch so, bucht aber "
+    // E-597 (18.12.2026, Team-Meeting), vorher → nachher: „Interesse? Trag das Erstgespräch sofort ein.“ (der Termin war das Ziel jedes
+    // Anrufs) → nur noch, wenn er gerade keine Zeit hat oder dir „Persönliches Angebot erstellen“ fehlt; der Normalfall ist die Prüfungsseite.
+    titel: "Keine Zeit jetzt? Dann ein fester Termin.",
+    text: "Normalerweise führst du das ganze Gespräch gleich selbst und schickst noch im Anruf die Prüfungsseite (Schritt „Prüfungsseite“). "
+      + "Hat er gerade keine Zeit — oder fehlt dir der Knopf „Persönliches Angebot erstellen“ —, buchst du hier das Gespräch bei der "
+      + "Gesprächsperson (wer das ist, stellt Justin im Chefbüro ein): „Termin bei Justin eintragen“. Der Knopf heißt noch so, bucht aber "
       + "in die freien Zeiten der Gesprächsperson. Biete immer zwei Zeiten zwischen 9 und 12 Uhr an, die früheste zuerst, binnen "
       + "24 Stunden. Pflicht sind zwei, drei Sätze „Was er selbst erzählt hat“ (wer, was, wie groß, wie ernst) und deine "
       + "Einschätzung heiß, warm oder kalt — wer das Erstgespräch führt, liest das vorher (das Feld ist mit deiner Anruf-Notiz vorbefüllt). "
@@ -1573,15 +1579,18 @@ export const RUNDGANG_FIRMEN: RundgangSchritt[] = [
     // E-556 (08.12.2026): Vorher Weg 1 „Info-Mail … mit den vier Paketen und dem Link zum Auftrag“, „Auftragslink kopieren“ und
     // Weg 2 „Abschluss am Telefon“ (Global-Paket, Einmalpreis) → nachher der Normalfall Erstgespräch, die neue Info-Mail
     // (shared/fiaon-global-vertrieb.ts), „Honorarrechner-Link kopieren“ und „Angebot gemeinsam öffnen“ (Knopf-Namen aus Teil 2).
-    titel: "Interesse? Dann gibt es zwei Wege.",
+    // E-597 (18.12.2026, Team-Meeting), vorher → nachher: „Interesse? Dann gibt es zwei Wege. Weg 1 ist der Normalfall: das Erstgespräch …“
+    // → der Normalfall ist die Prüfungsseite im Anruf (Schritt danach); die Info-Mail bleibt für „lieber schriftlich“ und für Fälle ohne
+    // Prüfungsseite. Der Rest des Textes bleibt Zeichen für Zeichen.
+    titel: "Lieber schriftlich? Die Info-Mail.",
     // E-556 Runde 3 (09.12.2026, Funde K2-9/T2-6), vorher → nachher: Vorher „Das Land liest die Mail aus Vorwahl und Mail-Endung“ und
     // „Bei Kaltakquise nennt die Mail, wie wir arbeiten, das Honorar (für Österreich und bei unbekanntem Land ohne Betrag) und den Weg
     // zum Angebot“ — das war der Stand vor Runde 2. Nachher so, wie Route und Karte es tun: Land bei einem Lead zuerst aus seiner Anfrage;
     // die Fassung steht unter dem Knopf und in der Meldung; der Weg zum Angebot im Honorarrechner nur für Deutschland und die Schweiz
     // (Lead: nach „macht den Antrag“, wenn seine Anfrage dazu passt); ein anderes Land mit Honorar, ohne Konto/Karte und ohne
     // Honorarrechner; nach Österreich keine Kaltakquise-Mail (Teil A dieser Runde: K2-1, K2-5, K2-8, K2-16).
-    text: "Weg 1 ist der Normalfall: das Erstgespräch mit „Termin bei Justin eintragen“ fest eintragen. Weg 2, wenn er es lieber schriftlich will: "
-      + "„Info-Mail senden“ — die Firma bekommt sofort eine Mail als „FIAON Global“ mit deinem Namen. Unter dem Knopf steht, welche Fassung "
+    text: "Der Normalfall ist die Prüfungsseite noch im Anruf (nächster Schritt). Will er es lieber erst schriftlich — oder passt die Prüfungsseite "
+      + "nicht (ohne Kapital, anderes Land): „Info-Mail senden“ — die Firma bekommt sofort eine Mail als „FIAON Global“ mit deinem Namen. Unter dem Knopf steht, welche Fassung "
       + "rausgeht; die Meldung danach nennt sie noch einmal. Das Land kommt bei einem Lead zuerst aus seiner Anfrage, sonst aus Vorwahl und "
       + "Mail-Endung — zeigt eine davon Österreich, gilt immer Österreich; ist es unklar, geht die vorsichtige Fassung ohne Beträge. "
       + "Ein Business-Lead, der sich selbst gemeldet hat, bekommt keine Preisliste: Die Mail nennt, wer sein Erstgespräch führt, seinen "
@@ -1594,7 +1603,7 @@ export const RUNDGANG_FIRMEN: RundgangSchritt[] = [
       + "Österreich geht keine Kaltakquise-Mail — nur nach einem Gespräch mit Interesse oder an einen Lead, der sich selbst gemeldet hat "
       + "(dann die Fassung ohne Beträge); sonst ist der Knopf aus. "
       + "Antworten auf eine Kaltakquise-Mail gehen an deine Firmenadresse.",
-    tipp: "Wer „schick mir was“ sagt, bekommt die Mail UND einen festen Termin fürs Erstgespräch. Wer zögert, unterschreibt selten von allein.",
+    tipp: "Wer „schick mir was“ sagt, bekommt am besten gleich seine Prüfungsseite per E-Mail — und einen festen Folgetermin. Wer zögert, unterschreibt selten von allein.",
   },
   // E-578 (17.12.2026, Meeting 16.12.): „Persönliches Angebot erstellen“ — ohne `ziel`: den Knopf sehen nur die zuständige Person für
   // FIAON Global und die Leitung, und er erscheint erst an einer geöffneten Karte.
@@ -1606,10 +1615,14 @@ export const RUNDGANG_FIRMEN: RundgangSchritt[] = [
       + "und Anschrift trägt der Kunde selbst ein. Dann drückst du noch im Gespräch „Per E-Mail senden“: Der Kunde bekommt die edle Mail "
       + "„Ihr Vorhaben zur Prüfung“ mit deinem Namen als Absender — Antworten kommen zu dir, du bekommst eine Kopie. Frag ihn sofort, ob sie "
       + "angekommen ist, und trag den Folgetermin ein. Auf seiner Seite wählt er, unterschreibt und klickt „Prüfung starten“. "
-      + "Nimmt Justin an, steht der Vertrag — meist innerhalb von Stunden, spätestens in drei Werktagen.",
+      // E-597 Leitfaden (18.12.2026): die Zeit wie KAPITAL_C_ERGEBNIS_ZEIT (Scheibe 2) — vorher „spätestens in drei Werktagen“.
+      + "Nimmt Justin an, steht der Vertrag — meist innerhalb von Stunden, sonst in ein bis drei Werktagen.",
     tipp: "Sag nie „Angebot“, sag „Prüfung“: „Ich gebe es jetzt mit Vorrang in unsere Compliance.“ Gibt es zur Adresse schon eine offene "
       + "Prüfungsseite, bekommst du ihren Link — eine zweite entsteht nie. Link und WhatsApp-Text gibt es weiter unter „Zweitweg“. "
-      + "Nach Justins Entscheidung bekommst du im Office den Auftrag „Ergebnis melden“ und rufst den Kunden mit dem Ergebnis an.",
+      // E-597 Leitfaden (18.12.2026), vorher → nachher: „bekommst du im Office den Auftrag „Ergebnis melden““ → wie der Code es tut
+      // (ergebnisMeldenAuftrag legt ihn an die Gesprächsperson aus dem Chefbüro); angerufen wird der Kunde von dir.
+      + "Nach Justins Entscheidung kommt im Office der Auftrag „Ergebnis melden“ (heute an die Gesprächsperson) — den Kunden mit dem "
+      + "Ergebnis rufst du an: Du hast es ihm persönlich versprochen.",
   },
   {
     // E-556 Runde 4 (09.12.2026, Gegenprüfung 3, Fund 11): Der Schritt davor war mit 2.181 Zeichen und sieben Themen der längste im
@@ -1645,7 +1658,9 @@ export const RUNDGANG_FIRMEN: RundgangSchritt[] = [
       + "Klienten aus Österreich behandelst du wie Klienten aus Deutschland — dieselben Sätze, dasselbe Angebot. "
       + `Schweiz: Konto und Karte nie zusagen — „${GL_CH}“ Dazu diese Wörter nie: „bis zu“ (den Betrag aus dem Angebot), `
       + `„Festpreis“ und „Einmalpreis“ („${GL_ENDPREIS}“), „Pakete“, „garantiert“ (nur der Geld-zurück-Satz mit seiner Frist), `
-      + `„Beratung“ („Erstgespräch“), „kostenlos“ („kostenfrei“), „Express“ („Fast-Track“) und „Team vor Ort“ („${GL_EINREICHUNG}“).`,
+      + `„Beratung“ („Erstgespräch“), „kostenlos“ („kostenfrei“), „Express“ („Fast-Track“) und „Team vor Ort“ („${GL_EINREICHUNG}“). `
+      // E-597 (18.12.2026, Team-Meeting): „Es ist kein Angebot, sondern die Prüfung seines Vorhabens.“
+      + "Und zum Kunden nie „Angebot“ — sag „Prüfung“, „Prüfungsseite“ oder „Ihr Vorhaben“.",
     tipp: "Der Leitfaden über der Liste hat für jeden Einwand eine Antwort — einmal am Tag durchlesen, bis er sitzt.",
   },
 ];

@@ -769,7 +769,11 @@ const MARA_AT_FAKTEN: readonly string[] = [
 const LEITFADEN_BEDINGUNGEN: ReadonlySet<string> = new Set(["bestehende US-LLC"]);
 /** Sätze nur fürs Telefonat oder für ein schon offenes Angebot — in Maras Mail nie ein Fakt. */
 // E-556 Runde 3 (Fund T2-15): dazu „noch jemand dabei“ und „Bestätigungsmail“ (Sätze aus dem Erstanruf).
-const NUR_IM_GESPRAECH = /\bam Telefon\b|\bzurückrufen\b|\bdrei Minuten\b|Computer vor sich|\bhier ist\b|liegt für Sie bereit|ist freigegeben|noch jemand dabei|Bestätigungsmail/i;
+// E-597 (18.12.2026), vorher → nachher: dazu „am Rechner“, „Ich schicke Ihnen“, „Spam-Ordner“ und „persönlich von mir“ — der Abschluss
+// im Anruf („Ich schicke Ihnen gleich per E-Mail Ihre persönliche Prüfungsseite … Ich bleibe jetzt noch eine halbe Stunde am Rechner …“),
+// die Frage nach der Mail und „Ihr Ergebnis erhalten Sie … persönlich von mir“ sagt nur der Mensch am Telefon, nie Mara in einer Mail.
+// Sätze mit „Prüfungsseite“ allein (der Weg über den Honorarrechner, Schritt 5, S12) bleiben Fakten.
+const NUR_IM_GESPRAECH = /\bam Telefon\b|\bzurückrufen\b|\bdrei Minuten\b|Computer vor sich|\bhier ist\b|liegt für Sie bereit|ist freigegeben|noch jemand dabei|Bestätigungsmail|\bam Rechner\b|\bich schicke Ihnen\b|Spam-Ordner|persönlich von mir/i;
 /** Österreich (LAENDER_REGELN.AT, FMA): kein Wort zu Finanzierung, Kapital, Konto, Karte oder Beträgen, kein Honorarrechner. */
 const OESTERREICH_NIE = /Finanzierung|Auszahlung|Kapital|Kredit|Konto|Konten|Karte|Bank|Honorarrechner|Unternehmensberatung|€|US-\$|Dollar/i;
 /** E-556: ein Platzhalter aus dem Leitfaden („[Tag]“, „[Gesprächsperson]“ …). In Maras Antwort heißt das: nur Entwurf. */

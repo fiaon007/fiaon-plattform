@@ -50,7 +50,9 @@ export const KAPITEL_1: KapitelInhalt = {
           ["Der Wiederaufsteiger", "Nach Insolvenz, Trennung, Krankheit. Will zurück zu einem normalen Konto und einer Karte. Braucht Geduld und sichtbaren Fortschritt."],
           // E-556 (08.12.2026): Vorher „Vier Pakete zum Einmalpreis, Team vor Ort in den USA … Über Konto, Karte und Rahmen entscheidet
           // das Institut“ → nachher das eine Produkt (E-509/E-510), der Weg über Erstgespräch und Honorarrechner und der Satz aus S2.
-          ["Der Unternehmer (FIAON Global)", `Will eine eigene US-Gesellschaft für sein Vorhaben. Ein Produkt: „${WEITERE_SAETZE.PRODUKTNAME.de}“ – FIAON gründet, holt jede Unterlage ein und bereitet die Anträge vor, mit einem Ansprechpartner. Er kommt über das Erstgespräch; sein Angebot fordert er im Honorarrechner an oder bekommt es persönlich von Justin. Konto, Karte und Finanzierung sagen wir nie zu – wir sagen: „${GLOBAL_ANTRAG}“`],
+          // E-597 (18.12.2026, Team-Meeting), vorher → nachher: „Er kommt über das Erstgespräch; sein Angebot fordert er im Honorarrechner
+          // an oder bekommt es persönlich von Justin.“ → das ganze Gespräch im ersten Anruf, die Prüfungsseite noch im Anruf per E-Mail.
+          ["Der Unternehmer (FIAON Global)", `Will eine eigene US-Gesellschaft für sein Vorhaben. Ein Produkt: „${WEITERE_SAETZE.PRODUKTNAME.de}“ – FIAON gründet, holt jede Unterlage ein und bereitet die Anträge vor, mit einem Ansprechpartner. Im ersten Anruf führst du das ganze Gespräch, und noch im Anruf bekommt er seine Prüfungsseite per E-Mail (zum Kunden nie „Angebot“); Zweitweg ist der Honorarrechner, Sonderfälle legt Justin persönlich an. Konto, Karte und Finanzierung sagen wir nie zu – wir sagen: „${GLOBAL_ANTRAG}“`],
         ),
         p("Gemeinsam ist allen: Sie haben sich überwunden, jemanden anzurufen oder ein Formular auszufüllen. Scham ist der größte Gegner unseres Geschäfts – nicht die Konkurrenz. Deshalb ist der Ton das Wichtigste, was du lernst."),
         warn("Der Kunde ist kein „Schuldner“. Er ist ein Mensch mit einer Akte, die wir gemeinsam bereinigen. Dieses Wort benutzen wir intern nicht und nach außen nie."),

@@ -1922,6 +1922,9 @@ export async function kapitalCEingangNacharbeit(id: number, ausgeloestVon = PRUE
     aufgabe = await kapitalCPruefAufgabe(z, d, pr).catch((e) => { console.error(`[FIAON-KAPITAL-C] ${d.ref}: Prüf-Aufgabe:`, e); return false; });
     if (aufgabe) await pruefMarke(id, "aufgabeAm", new Date().toISOString(), "eingereicht");
   }
+  // E-599 (18.12.2026): Hat ein Lead seine automatisch angelegte Prüfungsseite selbst gestartet, ruft die Gesprächsperson mit
+  // Vorrang an (Aufgabe mit Schlüssel — kein Doppel beim Nachholen). Wirft nie; für alle anderen Angebote geschieht nichts.
+  if (z.erstellt_von === "Lead (Selbst-Prüfung)") await import("./fiaon-lead-selbst-pruefung").then((m) => m.selbstNachEingang(id)).catch((e) => console.error(`[FIAON-KAPITAL-C] ${d.ref}: Vorrang-Anruf:`, e));
   // 3. Die Mail „Zur Prüfung“ an js@ — erst die Marke beanspruchen, dann senden; scheitert sie, zurück (höchstens drei Versuche).
   let mail = false;
   if (!pr.pruefMailAm && Number(pr.pruefMailVersuche ?? 0) < 3) {

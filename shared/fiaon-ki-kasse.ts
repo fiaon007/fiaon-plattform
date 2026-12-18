@@ -164,6 +164,8 @@ const ZUORDNUNG: Readonly<Record<string, KasseBereich>> = {
   "mara-whatsapp": "menschen", "mara-anliegen": "menschen", "mara-nacharbeit": "menschen", "kontakt-chat": "menschen",
   // E-481: Mara Business antwortet Business-Leads auf WhatsApp — ein Mensch hat uns geschrieben.
   "mara-business": "menschen",
+  // E-599 (18.12.2026): der persönliche Satz zur Firma in der Prüf-Mail an einen Lead — ein Mensch hat uns gerade angefragt.
+  "lead-pruefmail": "menschen",
   "mara-aktion": "privat", "mara-auftrag": "privat",
 };
 

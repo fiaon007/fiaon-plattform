@@ -60,6 +60,8 @@ import type { GmailNachricht } from "./fiaon-gmail";
 import type { EigeneMail } from "./fiaon-brevo";
 // E-487 (09.11.2026): Empfehlung eines Partners als Lead (Willkommens-Mail „Empfehlung“, keine Flut-Regel).
 import { KOOP_EMPFEHLUNG_IP } from "@shared/fiaon-koop-empfehlung";
+// E-599 (18.12.2026): Leads starten ihre Prüfung selbst — Prüf-Mail mit fertiger Prüfungsseite statt des Termin-Links.
+import { SELBST_PRUEFUNG_WER, SELBST_PRUEFUNG_EVENT } from "@shared/fiaon-lead-selbst-pruefung";
 
 type Lauf = typeof sqlPool;
 export const LEAD_POSTFACH = "js@fiaon.com";
@@ -335,6 +337,8 @@ export interface LeadLage {
   zustaendig: { id: number; name: string; weiblich: boolean } | null;
   letzterAnruf: { ergebnis: string; am: Date; wer: string | null } | null;
   budget: { letzte24h: number; gesamt: number };
+  /** E-599: die automatisch angelegte Prüfungsseite dieses Leads (fiaon_lead_weg.selbst_angebot_id) — oder null. */
+  selbst?: { id: number; ref: string; status: string; gueltigBis: string } | null;
   /** E-487: Empfehlung eines Partners (ip KOOP_EMPFEHLUNG_IP) — wer empfohlen hat; sonst null. */
   empfehler?: { name: string; nachname: string | null; anrede: "Herr" | "Frau" | null } | null;
 }
@@ -455,7 +459,10 @@ export async function leadLageLesen(anfrageId: number, lauf: Lauf = sqlPool, jet
   const [ang] = (await lauf`
     SELECT
       BOOL_OR(LOWER(COALESCE(status, '')) IN ('angenommen', 'bezahlt')) AS angenommen,
-      BOOL_OR(LOWER(COALESCE(status, '')) NOT IN ('angenommen', 'bezahlt', 'abgelehnt', 'abgelaufen', 'storniert')) AS offen
+      -- E-599: Die eigene Prüfungsseite des Leads (automatisch, noch nicht gestartet) stoppt Willkommen und Nachfass nicht — die
+      -- Mails führen ja zu ihr. Hat er „Prüfung starten“ geklickt (eingereicht), stoppt sie wie jedes Angebot.
+      BOOL_OR(LOWER(COALESCE(status, '')) NOT IN ('angenommen', 'bezahlt', 'abgelehnt', 'abgelaufen', 'storniert')
+              AND NOT (COALESCE(erstellt_von, '') = ${SELBST_PRUEFUNG_WER} AND LOWER(COALESCE(status, '')) = 'offen')) AS offen
       FROM fiaon_global_angebote
      WHERE ${email} <> '' AND LOWER(COALESCE(CASE WHEN jsonb_typeof(kunde) = 'object' THEN kunde->>'email' END, '')) = ${email}`.catch(() => [{}])) as any[];
   const [anruf] = firmaId ? ((await lauf`
@@ -472,7 +479,7 @@ export async function leadLageLesen(anfrageId: number, lauf: Lauf = sqlPool, jet
            COUNT(*) FILTER (WHERE created_at >= ${eingang}::timestamptz)::int AS gesamt
       FROM fiaon_mail_log
      WHERE ${email} <> '' AND LOWER(TRIM(COALESCE(empfaenger, ''))) = ${email} AND status = 'versandt' AND COALESCE(art, 'echt') = 'echt'
-       AND event = ANY(${[EV.willkommen, EV.nachfass, EV.info, "global_nicht_erreicht"]})`.catch(() => [{ tag: 0, gesamt: 0 }])) as any[];
+       AND event = ANY(${[EV.willkommen, EV.nachfass, EV.info, "global_nicht_erreicht", SELBST_PRUEFUNG_EVENT]})`.catch(() => [{ tag: 0, gesamt: 0 }])) as any[];
 
   // Die zuständige Person (heute Daniel) — nie Justin selbst als „mein Kollege“.
   let zustaendig: LeadLage["zustaendig"] = null;
@@ -514,6 +521,11 @@ export async function leadLageLesen(anfrageId: number, lauf: Lauf = sqlPool, jet
     zustaendig,
     letzterAnruf: anruf ? { ergebnis: String(anruf.ergebnis ?? ""), am: new Date(anruf.created_at), wer: anruf.agent_name ?? null } : null,
     budget: { letzte24h: Number(b?.tag) || 0, gesamt: Number(b?.gesamt) || 0 },
+    selbst: await (async () => {
+      if (!w?.selbst_angebot_id) return null;
+      const [sa] = (await lauf`SELECT id, angebot_ref, status, gueltig_bis FROM fiaon_global_angebote WHERE id = ${Number(w.selbst_angebot_id)}`.catch(() => [])) as any[];
+      return sa ? { id: Number(sa.id), ref: String(sa.angebot_ref), status: String(sa.status ?? ""), gueltigBis: sa.gueltig_bis ? new Date(sa.gueltig_bis).toISOString().slice(0, 10) : "" } : null;
+    })(),
   };
 }
 
@@ -757,7 +769,7 @@ async function willkommenFehler(anfrageId: number, grund: string, lauf: Lauf, ar
 }
 
 /** Bucht ein hinausgegangenes Willkommen (Versand oder Gesendet-Abgleich). */
-async function willkommenBuchen(lage: LeadLage, gesendet: { id: string; threadId: string }, m: LeadMailText, text: string, lauf: Lauf, gespraechsperson: string | null = null): Promise<void> {
+async function willkommenBuchen(lage: LeadLage, gesendet: { id: string; threadId: string }, m: LeadMailText, text: string, lauf: Lauf, gespraechsperson: string | null = null, selbstRef: string | null = null): Promise<void> {
   const jetzt = new Date();
   const faellig = nachfassFaelligAm(jetzt, 1, lage.land);
   await lauf`
@@ -766,7 +778,12 @@ async function willkommenBuchen(lage: LeadLage, gesendet: { id: string; threadId
            nachfass_stufe = 0, nachfass_faellig = ${faellig}, updated_at = NOW()
      WHERE anfrage_id = ${lage.anfrageId}`;
   await postMerken(lage.anfrageId, { richtung: "aus", art: "willkommen", gmailId: gesendet.id, threadId: gesendet.threadId || gesendet.id, betreff: m.betreff, auszug: text }, lauf);
-  await protokollieren(EV.willkommen, lage.email, "willkommen", lage.anfrageId, m.betreff, lauf);
+  await protokollieren(selbstRef ? SELBST_PRUEFUNG_EVENT : EV.willkommen, lage.email, "willkommen", lage.anfrageId, m.betreff, lauf);
+  // E-599: die Prüf-Mail mit der Prüfungsseite statt des Willkommens.
+  if (selbstRef) {
+    await cockpitZeile(lage.firmaId, "lead_mail", `Prüf-Mail von Justin (js@) mit der persönlichen Prüfungsseite ${selbstRef} (E-599) — der Lead kann seine Prüfung selbst starten; der Termin-Link steht als zweite Wahl darin${gespraechsperson ? `, das Ergebnis teilt ${gespraechsperson} mit` : ""}.`, lauf);
+    return;
+  }
   await cockpitZeile(lage.firmaId, "lead_mail", `Willkommens-Mail von Justin (js@) mit seinem persönlichen Terminlink — ${m.sprache === "en" ? "auf Englisch" : "deutsch"}${lage.empfehler ? ", Fassung „Empfehlung“" : lage.bestandskunde ? ", Fassung „Bestandskunde“" : ""}${gespraechsperson ? ` — das Erstgespräch führt ${gespraechsperson}` : ""}.`, lauf);
 }
 
@@ -871,12 +888,19 @@ export async function willkommenSenden(anfrageId: number, opt: { jetzt?: Date; l
     // ── Die Mail ──
     const absender = await gmail().absender();
     if (!absender) return { ergebnis: "wartet", grund: "Justins Unterschrift gerade nicht lesbar (Gmail gestört)" };
-    const m = await willkommenFuer(lage, link, jetzt, { kalenderLeer: await kalenderLeer(), gespraechsperson });
+    // E-599 (18.12.2026): Passt der Lead, geht statt des Willkommens die Prüf-Mail mit seiner fertigen Prüfungsseite (gleicher
+    // Faden, gleiche Regeln, gleiche Buchung) — Not-Aus lead_selbst_pruefung_an (Vorgabe aus). Sonst die Willkommens-Mail wie bisher.
+    const sp = await import("./fiaon-lead-selbst-pruefung");
+    const selbst = await sp.selbstWeg(lage, jetzt, { lauf, terminLink: link.url, ansprechperson: gespraechsperson });
+    if (selbst.art === "warten") return { ergebnis: "wartet", grund: selbst.grund };
+    const m = selbst.art === "pruefung" ? sp.selbstMailAlsLeadMail(selbst.mail) : await willkommenFuer(lage, link, jetzt, { kalenderLeer: await kalenderLeer(), gespraechsperson });
+    const selbstRef = selbst.art === "pruefung" ? selbst.seite.ref : null;
     const funde = await leadMailPruefen(m);
     // E-487: ein Fund der Wand zählt einen Versuch und meldet sofort (willkommenFehler „wand“).
     if (funde.length) return { ergebnis: await willkommenFehler(anfrageId, `Wand: ${funde.join("; ")}`, lauf, "wand"), grund: funde.join("; ") };
-    const html = await leadMailHtml(m, absender.signaturHtml);
-    const text = await leadMailText(m, absender.signaturText);
+    const gebaut = selbst.art === "pruefung" ? await sp.selbstMailHtml(selbst.mail, absender, m.fussSatz) : null;
+    const html = gebaut ? gebaut.html : await leadMailHtml(m, absender.signaturHtml);
+    const text = gebaut ? gebaut.text : await leadMailText(m, absender.signaturText);
 
     // ── Atomar beanspruchen, dann senden ──
     const [frei] = (await lauf`
@@ -903,8 +927,8 @@ export async function willkommenSenden(anfrageId: number, opt: { jetzt?: Date; l
       }
       return { ergebnis: await willkommenFehler(anfrageId, grund, lauf, art === "unklar" ? "unklar" : "fehler"), grund };
     }
-    await willkommenBuchen(lage, gesendet, m, text, lauf, gespraechsperson);
-    console.log(`[LEAD-POST] Anfrage #${anfrageId}: Willkommen aus js@ gesendet (${m.sprache}${gespraechsperson ? ", mit Gesprächsperson" : ""})`);
+    await willkommenBuchen(lage, gesendet, m, text, lauf, gespraechsperson, selbstRef);
+    console.log(`[LEAD-POST] Anfrage #${anfrageId}: ${selbstRef ? `Prüf-Mail mit Prüfungsseite ${selbstRef}` : "Willkommen"} aus js@ gesendet (${m.sprache}${gespraechsperson ? ", mit Gesprächsperson" : ""})`);
     return { ergebnis: "gesendet", grund: null };
   } catch (err) {
     const grund = String((err as Error)?.message ?? err).slice(0, 200);
@@ -1143,7 +1167,8 @@ export async function nachfassSenden(anfrageId: number, opt: { jetzt?: Date; lau
     const gespraechsperson = gl.justin ? null : gl.name;
     // Nachbesserung (Gutachten Lead-Sicht, Mangel 5): W hat einen Anruf angekündigt, im Cockpit steht aber noch keiner — dann
     // N1 einmal um einen Werktag schieben (die Erinnerung an Daniel macht der Takt), nie eine zweite Zusage vor dem Anruf.
-    if (stufe === 1 && !opt.erzwingen && lage.zustaendig && !lage.letzterAnruf) {
+    // E-599: Die Prüf-Mail kündigt keinen Anruf an — mit eigener Prüfungsseite gilt diese Regel nicht.
+    if (stufe === 1 && !opt.erzwingen && lage.zustaendig && !lage.letzterAnruf && !lage.selbst) {
       const [verschoben] = (await lauf`SELECT nachfass_verschoben_am FROM fiaon_lead_weg WHERE anfrage_id = ${anfrageId}`.catch(() => [])) as any[];
       if (!verschoben?.nachfass_verschoben_am) {
         const spaeter = berlinZeitpunkt(werktagPlus(berlinZeit(jetzt).iso, 1, feiertagFuer(lage.land)), V.nachfassStunde * 60);
@@ -1174,7 +1199,9 @@ export async function nachfassSenden(anfrageId: number, opt: { jetzt?: Date; lau
     const link = await leadCodeSichern(anfrageId, { firmaId: lage.firmaId, lauf });
     if (!link) return { ergebnis: "fehler", grund: "kein persönlicher Link", stufe };
     // E-487 (09.11.2026): Maras WhatsApp-Link auch in N1–N3 (wie in W) — eine Störung = keine Zeile, die Mail geht trotzdem.
-    const m = nachfassFuer(stufe, lage, link, jetzt, { kalenderLeer: await kalenderLeer(), whatsapp: await maraWhatsappLink(link.url, lage.sprache), gespraechsperson });
+    // E-599: Offene, noch reservierte Prüfungsseite → N1/N2 erinnern an sie (N3 nach dem Ende der Reservierung wie bisher).
+    const selbstN = stufe <= 2 ? await (await import("./fiaon-lead-selbst-pruefung")).selbstNachfass(stufe as 1 | 2, lage, link.url, jetzt, gespraechsperson).catch(() => null) : null;
+    const m = selbstN ?? nachfassFuer(stufe, lage, link, jetzt, { kalenderLeer: await kalenderLeer(), whatsapp: await maraWhatsappLink(link.url, lage.sprache), gespraechsperson });
     const funde = await leadMailPruefen(m);
     if (funde.length) {
       // Ein fester Text, der an der Wand hängt, ist ein Fehler im Code — kein Versand, kein zweiter Versuch, ein Alarm.
@@ -1873,8 +1900,11 @@ export async function leadPostStand(lauf: Lauf = sqlPool): Promise<any> {
       FROM fiaon_lead_weg w JOIN fiaon_anfragen a ON a.id = w.anfrage_id
      WHERE w.willkommen_status IS NOT NULL
      ORDER BY w.updated_at DESC LIMIT 12`.catch(() => [])) as any[];
+  // E-599: Leads starten ihre Prüfung selbst — Schalter und die Zahlen der letzten sieben Tage.
+  const sp = await import("./fiaon-lead-selbst-pruefung");
+  const selbst = { an: await sp.selbstPruefungAn(lauf).catch(() => false), zahlen: await sp.selbstZahlen(7, lauf).catch(() => null) };
   return {
-    einstellungen, zahlen: z ?? {}, justinFuehrt: gl.justin, gespraechsperson: gl.justin ? null : gl.name,
+    einstellungen, zahlen: z ?? {}, justinFuehrt: gl.justin, gespraechsperson: gl.justin ? null : gl.name, selbst,
     letzte: letzte.map((r) => ({
       anfrageId: Number(r.anfrage_id), name: leadAnzeigeName(r.firma, r.name), willkommenAm: r.willkommen_am, willkommenStatus: r.willkommen_status,
       willkommenGrund: r.willkommen_grund, nachfassStufe: Number(r.nachfass_stufe) || 0, nachfassFaellig: r.nachfass_faellig,
@@ -1925,6 +1955,15 @@ export async function leadMailVorschau(ein: { anfrageId?: number | null; art: "w
   const { radarKarteAbsender } = await import("./fiaon-radar");
   const sig = absender ?? (() => { const k = radarKarteAbsender(null); return { name: k.name, signaturHtml: k.signaturHtml, signaturText: k.signaturText }; })();
   return { betreff: m.betreff, html: await leadMailHtml(m, sig.signaturHtml), text: await leadMailText(m, sig.signaturText), funde: await leadMailPruefen(m) };
+}
+
+/** E-599: Justins Unterschrift für eine Vorschau — echt, sonst die Karte des Radars (wie leadMailVorschau). */
+export async function gmailAbsenderFuerVorschau(): Promise<{ name: string; signaturHtml: string; signaturText: string }> {
+  const absender = await gmail().absender().catch(() => null);
+  if (absender) return absender;
+  const { radarKarteAbsender } = await import("./fiaon-radar");
+  const k = radarKarteAbsender(null);
+  return { name: k.name, signaturHtml: k.signaturHtml, signaturText: k.signaturText };
 }
 
 function leereWeg(): NonNullable<LeadLage["weg"]> {

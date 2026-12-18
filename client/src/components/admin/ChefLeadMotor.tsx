@@ -1078,6 +1078,8 @@ interface LeadMailsStand {
   zahlen: { willkommen?: number; nachfass?: number; antworten?: number; stopps?: number; fehler?: number; offen?: number };
   letzte: { anfrageId: number; name: string; willkommenAm: string | null; willkommenStatus: string | null; willkommenGrund: string | null;
     nachfassStufe: number; nachfassFaellig: string | null; stopp: string | null; antwortAm: string | null; abgemeldetAm: string | null }[];
+  /** E-599: Leads starten ihre Prüfung selbst — Schalter und Zahlen der letzten sieben Tage. */
+  selbst?: { an: boolean; zahlen: { tage: number; leads: number; bereit: number; geoeffnet: number; gestartet: number; angenommen: number; ohne: { grund: string; anzahl: number }[] } | null };
 }
 const WILLKOMMEN_STATUS: Record<string, string> = { gesendet: "Willkommen raus", ausgelassen: "kein Willkommen", fehler: "Fehler", laeuft: "sendet", unklar: "wird abgeglichen" };
 
@@ -1205,7 +1207,7 @@ function LeadMailsKarte({ melden, zeigen }: { melden: (t: string) => void; zeige
   const d = useDaten<LeadMailsStand>("/chef/lead-motor/lead-mails");
   const [busy, setBusy] = useState<string | null>(null);
   const [anfrage, setAnfrage] = useState("");
-  const [art, setArt] = useState<"willkommen" | "n1" | "n2" | "n3">("willkommen");
+  const [art, setArt] = useState<"willkommen" | "n1" | "n2" | "n3" | "pruefmail" | "pruefmail_ohne" | "p1" | "p2">("willkommen");
   const [variante, setVariante] = useState<"meta" | "website" | "bestandskunde" | "oesterreich" | "en">("meta");
   const s = d.daten;
   const nummer = anfrage.replace(/\D/g, "");
@@ -1221,7 +1223,8 @@ function LeadMailsKarte({ melden, zeigen }: { melden: (t: string) => void; zeige
     catch (err: any) { melden(err.message); } finally { setBusy(null); }
   };
 
-  const schalten = async (schalter: "willkommen" | "nachfass" | "antworten", an: boolean) => {
+  const schalten = async (schalter: "willkommen" | "nachfass" | "antworten" | "selbst_pruefung", an: boolean) => {
+    if (schalter === "selbst_pruefung" && an && !window.confirm("Prüfung selbst starten einschalten (E-599)?\n\nAb jetzt bekommt jeder NEUE passende Meta-Lead (Kapital-Wunsch, Deutschland oder Schweiz) statt der Willkommens-Mail sofort seine fertige Prüfungsseite und die Prüf-Mail aus js@ — mit dem Satz zu seiner Firma, wenn wir sie gefunden haben. Der Termin-Link steht als zweite Wahl darin.\n\nBitte vorher die Vorschau „Prüf-Mail“ lesen.")) return;
     if (schalter === "willkommen" && an && !window.confirm("Justins Willkommens-Mail einschalten?\n\nAb jetzt bekommt jeder NEUE Business-Lead zehn Minuten nach dem Formular eine Mail aus js@ (mit Justins Unterschrift und seinem Terminlink) — auch nachts.\n\nLeads von vorher bekommen keine automatische Mail. Bitte vorher den Prüfversand lesen.")) return;
     if (schalter === "nachfass" && an && !window.confirm("Nachfass einschalten?\n\nWer nicht bucht und nicht antwortet, bekommt höchstens drei kurze Mails von Justin (+1/+3/+7 Werktage, Mo–Fr 9–18 Uhr) im selben Faden.")) return;
     if (schalter === "antworten" && !an && !window.confirm("Den Antwort-Leser in js@ ausschalten?\n\nDann landen Antworten von Leads nur noch in Justins Postfach — kein Rückruf-Auftrag, keine Zeile im Cockpit.")) return;
@@ -1260,7 +1263,7 @@ function LeadMailsKarte({ melden, zeigen }: { melden: (t: string) => void; zeige
       else if (schreiben) { melden(`Nachgeholt: ${j.gesendet} Willkommens-Mails gesendet, ${j.nachfassFrei} Nachfass wieder fällig.`); d.neu(); }
     } catch (err: any) { melden(err.message); } finally { setBusy(null); }
   };
-  const schalter = (welcher: "willkommen" | "nachfass" | "antworten", an: boolean, text: string) => (
+  const schalter = (welcher: "willkommen" | "nachfass" | "antworten" | "selbst_pruefung", an: boolean, text: string) => (
     <div className="lm-reihe">
       <button className={`lm-schalter${an ? " an" : ""}`} onClick={() => schalten(welcher, !an)} disabled={!!busy} aria-pressed={an} aria-label={text}>
         <span className="lm-schalter-knopf" aria-hidden="true" />{an ? "An" : "Aus"}
@@ -1292,6 +1295,14 @@ function LeadMailsKarte({ melden, zeigen }: { melden: (t: string) => void; zeige
           {schalter("willkommen", s.einstellungen.willkommenAn, "Willkommen sofort (auch nachts, aus js@)")}
           {schalter("nachfass", s.einstellungen.nachfassAn, "Nachfass 1–3 (N1 frühestens am Werktag nach dem angekündigten Anruf, Mo–Fr 9–18 Uhr)")}
           {schalter("antworten", s.einstellungen.antwortenAn !== false, "Antworten in js@ lesen (Rückruf-Auftrag, Cockpit-Zeile) — nur mit Willkommen an")}
+          {schalter("selbst_pruefung", !!s.selbst?.an, "Prüfung selbst starten (E-599): passende Meta-Leads bekommen statt des Willkommens sofort ihre fertige Prüfungsseite — nur mit Willkommen an")}
+          {s.selbst?.zahlen && (
+            <p className="lm-ergebnis">
+              Prüfung selbst, {s.selbst.zahlen.tage} Tage: <b>{s.selbst.zahlen.leads}</b> Meta-Leads · <b>{s.selbst.zahlen.bereit}</b> Seiten bereit ·{" "}
+              <b>{s.selbst.zahlen.geoeffnet}</b> geöffnet · <b>{s.selbst.zahlen.gestartet}</b> Prüfung gestartet · <b>{s.selbst.zahlen.angenommen}</b> angenommen
+              {s.selbst.zahlen.ohne.length > 0 ? ` · ohne Seite: ${s.selbst.zahlen.ohne.map((o) => `${o.anzahl}× ${o.grund}`).join(", ")}` : ""}
+            </p>
+          )}
           <div className="lm-reihe">
             <label className="lm-etikett" htmlFor="lm-lm-ruhe">Ruhe (Min.)</label>
             <input id="lm-lm-ruhe" className="lm-feld" inputMode="numeric" placeholder={String(s.einstellungen.ruheMin)} value={ruhe} onChange={(e) => setRuhe(e.target.value)} />
@@ -1308,6 +1319,8 @@ function LeadMailsKarte({ melden, zeigen }: { melden: (t: string) => void; zeige
             <label className="lm-etikett" htmlFor="lm-lm-art">Mail</label>
             <select id="lm-lm-art" className="lm-feld" value={art} onChange={(e) => setArt(e.target.value as any)}>
               <option value="willkommen">Willkommen</option><option value="n1">Nachfass 1</option><option value="n2">Nachfass 2</option><option value="n3">Nachfass 3 (letzte)</option>
+              <option value="pruefmail">Prüf-Mail (Firma gefunden)</option><option value="pruefmail_ohne">Prüf-Mail (ohne Firma)</option>
+              <option value="p1">Prüf-Erinnerung 1</option><option value="p2">Prüf-Erinnerung 2</option>
             </select>
             <label className="lm-etikett" htmlFor="lm-lm-variante">Fassung</label>
             <select id="lm-lm-variante" className="lm-feld" value={variante} onChange={(e) => setVariante(e.target.value as any)} disabled={!!nummer}>

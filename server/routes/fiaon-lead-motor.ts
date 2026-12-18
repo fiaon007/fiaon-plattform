@@ -654,8 +654,15 @@ router.get("/chef/lead-motor/lead-mails", wache, async (_req: ChefRequest, res: 
 router.post("/chef/lead-motor/lead-mails/schalter", wache, async (req: ChefRequest, res: Response) => {
   try {
     const welcher = String(req.body?.schalter ?? "");
-    if (welcher !== "willkommen" && welcher !== "nachfass" && welcher !== "antworten") return res.status(400).json({ ok: false, error: "Unbekannter Schalter." });
     const an = req.body?.an === true;
+    // E-599: Leads starten ihre Prüfung selbst (Not-Aus, Vorgabe aus).
+    if (welcher === "selbst_pruefung") {
+      const { selbstPruefungSchalten } = await import("../lib/fiaon-lead-selbst-pruefung");
+      const jetztAn = await selbstPruefungSchalten(an);
+      console.log(`[LEAD-MOTOR] Selbst-Prüfung (E-599) ${jetztAn ? "AN" : "AUS"} (${wer(req)})`);
+      return res.json({ ok: true, schalter: welcher, an: jetztAn });
+    }
+    if (welcher !== "willkommen" && welcher !== "nachfass" && welcher !== "antworten") return res.status(400).json({ ok: false, error: "Unbekannter Schalter." });
     const { leadPostSchalten } = await import("../lib/fiaon-global-lead-post");
     const e = await leadPostSchalten(welcher, an);
     console.log(`[LEAD-MOTOR] Lead-Mails ${welcher} ${an ? "AN" : "AUS"}${welcher === "willkommen" && an ? ` — Zählbeginn ${e.ab}` : ""} (${wer(req)})`);
@@ -729,6 +736,13 @@ router.post("/chef/lead-motor/lead-mails/zahl", wache, async (req: ChefRequest, 
 router.get("/chef/lead-motor/lead-mails/vorschau", wache, async (req: ChefRequest, res: Response) => {
   try {
     const art = String(req.query.art ?? "willkommen");
+    // E-599: die Prüf-Mail (mit und ohne Firmen-Fund) und ihre Erinnerungen — ein erfundener Musterlead, nichts wird angelegt.
+    const sp = await import("../lib/fiaon-lead-selbst-pruefung");
+    if ((sp.SELBST_VORSCHAU_ARTEN as readonly string[]).includes(art)) {
+      const { gespraechsLageLesen } = await import("../lib/fiaon-global-lead-post");
+      const gl = await gespraechsLageLesen();
+      return res.json({ ok: true, ...(await sp.selbstMailVorschau(art as any, gl.justin ? null : gl.name)) });
+    }
     if (!["willkommen", "n1", "n2", "n3"].includes(art)) return res.status(400).json({ ok: false, error: "Unbekannte Mail." });
     const anfrage = Math.floor(Number(req.query.anfrage));
     const variante = String(req.query.variante ?? "meta");

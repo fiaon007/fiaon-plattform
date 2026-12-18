@@ -26,7 +26,7 @@ import {
   type VerkaufEinstellung,
 } from "./fiaon-global-verkauf";
 import { STAATEN_ZUR_WAHL, STAAT_VORGABE_NAME, staatAngeboten, staatName } from "./fiaon-global-bundesstaaten";
-import { kapitalCRahmenEuroCents, KAPITAL_C_BINDUNG_TAGE, KAPITAL_C_UNTERNEHMER, type KapitalCParameter, type KapitalCLand } from "./fiaon-global-angebot-kapital-c";
+import { kapitalCRahmenEuroCents, KAPITAL_C_BINDUNG_TAGE, KAPITAL_C_UNTERNEHMER, KAPITAL_C_ERGEBNIS_ZEIT, type KapitalCParameter, type KapitalCLand } from "./fiaon-global-angebot-kapital-c";
 
 /** So lange gilt ein Angebot aus dem Office (wie der Honorarrechner: sieben Tage). */
 export const OFFICE_ANGEBOT_GUELTIG_TAGE = VERKAUF_GUELTIG_TAGE;
@@ -180,9 +180,7 @@ const tagDe = (iso: string) => `${iso.slice(8, 10)}.${iso.slice(5, 7)}.${iso.sli
 export const OFFICE_ANGEBOT_WEG_SATZ = `Auf Ihrer Prüfungsseite wählen Sie Ihren Kapitalrahmen, die Laufzeit und den Namen Ihrer Gesellschaft, unterschreiben online und klicken auf „${KAPITAL_C_UNTERNEHMER.knopf}“. Fällt die Prüfung positiv aus, nehmen wir Ihren Auftrag an — damit steht Ihr Vertrag, Sie müssen nichts weiter tun, und vorher zahlen Sie nichts.`;
 /** E-597: wann das Ergebnis kommt — „ich“ (Mail/WhatsApp der Gesprächsperson) oder neutral (Seite, Eingangsmail). */
 export function pruefErgebnisSatz(wer: "ich" | "ansprech"): string {
-  return wer === "ich"
-    ? "Ihr Ergebnis erhalten Sie meist schon innerhalb weniger Stunden, spätestens innerhalb von drei Werktagen — persönlich von mir."
-    : "Ihr Ergebnis erhalten Sie meist schon innerhalb weniger Stunden, spätestens innerhalb von drei Werktagen — persönlich von Ihrem Ansprechpartner.";
+  return `Ihr Ergebnis erhalten Sie ${KAPITAL_C_ERGEBNIS_ZEIT} — persönlich von ${wer === "ich" ? "mir" : "Ihrem Ansprechpartner"}.`;
 }
 /** E-597: der Satz zur Compliance (Spannung, Vorrang) — Mail und WhatsApp der Gesprächsperson. */
 export const PRUEF_COMPLIANCE_SATZ = "Danach gebe ich Ihr Vorhaben mit Vorrang an unsere Compliance; sie prüft es gemeinsam mit unserer Geschäftsführung.";

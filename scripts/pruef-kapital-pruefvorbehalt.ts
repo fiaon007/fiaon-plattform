@@ -648,13 +648,15 @@ abschnitt("E", "E Zustände und Server — eingefroren, Bindung, Entscheidung, L
   // E9 — Eingangsbestätigung (§ 312i) und Ablehnung
   const M = C.kapitalCEingangMail({ ref: "FIAON-IA-CMUSTER", kunde: dE.kunde, parameter: dE.parameter, wahl, eingereichtAm: UNTERSCHRIFT.am, bindungBis: "2026-12-08", llc: "MUSTER VENTURES LLC", ansprech: { name: "Max Muster", telefon: "+49 000 000", email: "team@beispiel.example" } });
   // Gegenlese D8: kein Antwort-Datum („spätestens am …“) mehr — die Folge: bis zum Ende der Bindung die Auftragsbestätigung.
-  ok(M.betreff === "Ihr Auftrag ist bei uns eingegangen (FIAON-IA-CMUSTER)" && M.titel === "Eingangsbestätigung" && M.preheader === "Wir prüfen Ihren Auftrag persönlich und antworten innerhalb von sieben Tagen."
+  // E-597 (18.12.2026): das Prüf-Erlebnis — Betreff/Titel/Vorzeile neu, ein Absatz zur Compliance dazu; Pflichtsätze unverändert.
+  ok(M.betreff === "Ihr Vorhaben ist in der Prüfung — Eingang bestätigt (FIAON-IA-CMUSTER)" && M.titel === "Ihr Vorhaben ist in der Prüfung" && M.preheader === "Ihr Auftrag ist bei uns eingegangen — Ihr Ergebnis meist schon innerhalb weniger Stunden."
     && M.absaetze[0] === "Sehr geehrte Frau Musterfrau, vielen Dank für Ihren Auftrag. Er ist am 01.12.2026 um 14:05 Uhr bei uns eingegangen — mit Ihrer Gesellschaft MUSTER VENTURES LLC und einer Laufzeit von zehn Jahren."
-    && M.absaetze[1] === "Wir prüfen Ihren Auftrag jetzt persönlich. Nehmen wir ihn bis zum 8. Dezember 2026 an, erhalten Sie unsere Auftragsbestätigung per E-Mail — mit ihr kommt Ihr Vertrag zustande, und Sie erhalten Ihren Vertrag als PDF und die Rechnung."
-    && M.absaetze[2] === "Vorher zahlen Sie nichts. Nehmen wir Ihren Auftrag nicht an, sind Sie frei, und es entstehen Ihnen keine Kosten."
-    && M.absaetze[3] === "Im Anhang finden Sie Ihren unterschriebenen Auftrag als PDF. Diese Nachricht bestätigt den Eingang Ihres Auftrags; sie ist noch keine Annahme.",
+    && M.absaetze[1] === "Ihre Unterlagen liegen jetzt bei unserer Compliance; sie prüft Ihr Vorhaben mit Vorrang, gemeinsam mit unserer Geschäftsführung. Ihr Ergebnis erhalten Sie meist schon innerhalb weniger Stunden, sonst innerhalb von ein bis drei Werktagen — persönlich von Ihrem Ansprechpartner."
+    && M.absaetze[2] === "Nehmen wir Ihren Auftrag bis zum 8. Dezember 2026 an, erhalten Sie unsere Auftragsbestätigung per E-Mail — mit ihr kommt Ihr Vertrag zustande, und Sie erhalten Ihren Vertrag als PDF und die Rechnung."
+    && M.absaetze[3] === "Vorher zahlen Sie nichts. Nehmen wir Ihren Auftrag nicht an, sind Sie frei, und es entstehen Ihnen keine Kosten."
+    && M.absaetze[4] === "Im Anhang finden Sie Ihren unterschriebenen Auftrag als PDF. Diese Nachricht bestätigt den Eingang Ihres Auftrags; sie ist noch keine Annahme.",
   "E9 Eingangsbestätigung: Betreff, Absätze (D8: kein Antwort-Datum), Pflichtsatz „sie ist noch keine Annahme“ (Plan 4.5)", M);
-  ok(M.anhang === "FIAON_Global_Auftrag_FIAON-IA-CMUSTER.pdf" && M.knopf === "Ihren Auftrag ansehen" && M.daten.map((x) => x.label).join("|") === "Angebot|Eingegangen am|Ihre Gesellschaft|Laufzeit der Finanzierung|Fällig nach unserer Auftragsbestätigung" && /Max Muster/.test(M.fussnote),
+  ok(M.anhang === "FIAON_Global_Auftrag_FIAON-IA-CMUSTER.pdf" && M.knopf === "Ihren Auftrag ansehen" && M.daten.map((x) => x.label).join("|") === "Ihre Prüfung|Eingegangen am|Ihre Gesellschaft|Laufzeit der Finanzierung|Fällig nach unserer Auftragsbestätigung" && /Max Muster/.test(M.fussnote),
     "E9 Eingangsbestätigung: Daten, Knopf, Anhang, Ansprechpartner");
   const AB = C.kapitalCAblehnungMail({ ref: "FIAON-IA-CMUSTER", kunde: dE.kunde, eingereichtAm: UNTERSCHRIFT.am, ansprech: null });
   ok(AB.betreff === "Ihr Auftrag bei FIAON Global (FIAON-IA-CMUSTER)" && AB.absaetze[0] === "Sehr geehrte Frau Musterfrau, vielen Dank für Ihr Vertrauen und Ihren Auftrag vom 01.12.2026."
@@ -671,9 +673,9 @@ abschnitt("E", "E Zustände und Server — eingefroren, Bindung, Entscheidung, L
   ok(ant.eingereicht === true && ant.zahlungsseite === null && ant.rechnungUrl === null && ant.meinAuftrag === null && ant.privat.reisepass === null && ant.angenommenAm === null && ant.auftragRef === null && ant.teil1Bezahlt === false
     && ant.bindungBis === "2026-12-08" && ant.eingereichtAm === UNTERSCHRIFT.am && typeof ant.vertragUrl === "string" && /\/vertrag\.pdf$/.test(ant.vertragUrl),
   "B4 Eingangsantwort: keine Zahlungsseite, keine Rechnung, kein „Mein Auftrag“, kein Reisepass; Eingang, Bindung, PDF des Auftrags", ant);
-  ok(ant.fertigTitel === "Danke, Frau Musterfrau. Ihr Auftrag ist bei uns." && ant.fertigText === "Wir prüfen ihn jetzt persönlich. Nehmen wir ihn bis zum 8. Dezember 2026 an, erhalten Sie unsere Auftragsbestätigung per E-Mail an erika.musterfrau@beispiel.example — mit ihr kommt Ihr Vertrag zustande, und Sie erhalten Ihren Vertrag als PDF und die Rechnung. Sonst sind Sie frei."
+  ok(ant.fertigTitel === "Danke, Frau Musterfrau. Ihr Vorhaben ist jetzt in der Prüfung." && ant.fertigText === "Ihr Auftrag ist bei uns eingegangen und liegt jetzt bei unserer Compliance. Ihr Ergebnis erhalten Sie meist schon innerhalb weniger Stunden, sonst innerhalb von ein bis drei Werktagen — persönlich von Ihrem Ansprechpartner. Nehmen wir Ihren Auftrag bis zum 8. Dezember 2026 an, erhalten Sie unsere Auftragsbestätigung per E-Mail an erika.musterfrau@beispiel.example — mit ihr kommt Ihr Vertrag zustande, und Sie erhalten Ihren Vertrag als PDF und die Rechnung. Sonst sind Sie frei."
     && ant.fertigZahlung === "Vorher zahlen Sie nichts. Nehmen wir Ihren Auftrag nicht an, entstehen Ihnen keine Kosten.", "B4 Titel, Text (D8: kein Antwort-Datum), Zahlsatz (Plan 4.4)", ant.fertigText);
-  ok(ant.privat.eingang.schritte.length === 4 && ant.privat.eingang.schritteTitel === "So geht es weiter" && ant.privat.eingang.schritte[0].text === "Persönlich. Nehmen wir ihn bis zum 8. Dezember 2026 an, erhalten Sie unsere Auftragsbestätigung; sonst sind Sie frei." && ant.privat.dateien.vertrag === "Ihr unterschriebener Auftrag (PDF)" && ant.privat.dateien.rechnung === ""
+  ok(ant.privat.eingang.schritte.length === 4 && ant.privat.eingang.schritteTitel === "So geht es weiter" && ant.privat.eingang.schritte[0].text === "Mit Vorrang, gemeinsam mit unserer Geschäftsführung — meist schon innerhalb weniger Stunden, sonst innerhalb von ein bis drei Werktagen. Nehmen wir Ihren Auftrag bis zum 8. Dezember 2026 an, erhalten Sie unsere Auftragsbestätigung; sonst sind Sie frei." && ant.privat.dateien.vertrag === "Ihr unterschriebener Auftrag (PDF)" && ant.privat.dateien.rechnung === ""
     && ant.privat.eingang.daten.map((x: any) => x.label).join("|") === "Eingegangen am|Ihre Finanzierung|Laufzeit der Finanzierung|Fast-Track|Fällig nach unserer Auftragsbestätigung" && ant.privat.eingang.hinweis === "Eine Bestätigung des Eingangs schicken wir Ihnen per E-Mail.",
   "B4 Daten und vier Schritte (mit Reisepass, Angaben vom Kunden)", ant.privat?.eingang);
   const antOhnePass = await KS.kapitalCEingereichtAntwort({ ...zE, parameter: { ...roh, datenVomKunden: false }, kunde: KUNDE_ROH }) as any;
@@ -884,7 +886,7 @@ abschnitt("N", "N Nachtrag der Gegenlese — Auftragsbestätigung im Chefbüro, 
   "M2/M3 Stand für die Kundenseite: „wartet“ (Bindung läuft, Bestätigung nicht raus), „frei“ (Bestätigung raus), „zuSpaet“ (Bindung vorbei ohne Bestätigung oder als zu spät gemeldet)");
   const antW = await KS.kapitalCAngenommenAntwort(mitPr(zA, { bindungBis: "2099-12-31" })) as any;
   ok(antW.eingereicht === true && antW.privat?.eingang?.schritte?.length === 4 && antW.zahlungsseite === null && antW.rechnungUrl === null && antW.meinAuftrag === null && antW.vertragUrl === null
-    && antW.privat?.reisepass === null && antW.privat?.zweck === null && antW.angenommenAm === null && antW.fertigTitel === "Danke, Frau Musterfrau. Ihr Auftrag ist bei uns." && !/Willkommen|Ihr Auftrag steht|Angenommen durch/.test(JSON.stringify(antW)),
+    && antW.privat?.reisepass === null && antW.privat?.zweck === null && antW.angenommenAm === null && antW.fertigTitel === "Danke, Frau Musterfrau. Ihr Vorhaben ist jetzt in der Prüfung." && !/Willkommen|Ihr Auftrag steht|Angenommen durch/.test(JSON.stringify(antW)),
   "M3 (1) angenommen, Auftragsbestätigung noch nicht raus: weiter die Eingangsansicht — keine Zahlungsseite, keine Rechnung, kein „Mein Auftrag“, kein Vertrags-PDF mit Vermerk", { zs: antW.zahlungsseite, v: antW.vertragUrl, t: antW.fertigTitel });
   const antZ = await KS.kapitalCAngenommenAntwort(mitPr(zA, { bindungBis: "2020-01-08" })) as any;
   const antZm = await KS.kapitalCAngenommenAntwort(mitPr(zA, { bindungBis: "2099-12-31", zuSpaetAm: "2026-12-09T00:10:00.000Z" })) as any;
@@ -984,7 +986,7 @@ abschnitt("N", "N Nachtrag der Gegenlese — Auftragsbestätigung im Chefbüro, 
   const en8 = VK.verkaufAuftragVorhandenTexte("en", { anrede: "Frau", vorname: "Erika", nachname: "Musterfrau" }, "FIAON-IA-CMUSTER", prV);
   const t8 = [ant.fertigText, ...ant.privat.eingang.schritte.map((x: any) => x.text), ...M8.absaetze, ...de8.absaetze, ...en8.absaetze];
   ok(!t8.some((t) => /spätestens am|at the latest|antworten Ihnen spätestens/.test(t)) && t8.filter((t) => /bis zum 8\. Dezember 2026 an|by 8 December 2026/.test(t)).length === 5
-    && M8.absaetze[3].endsWith("sie ist noch keine Annahme.") && wandFunde([ant.fertigText, ...ant.privat.eingang.schritte.map((x: any) => x.text), ...M8.absaetze, ...de8.absaetze]).length === 0 && en8.absaetze.flatMap((t) => W.globalWortPruefenEn(t)).length === 0,
+    && M8.absaetze[4].endsWith("sie ist noch keine Annahme.") && wandFunde([ant.fertigText, ...ant.privat.eingang.schritte.map((x: any) => x.text), ...M8.absaetze, ...de8.absaetze]).length === 0 && en8.absaetze.flatMap((t) => W.globalWortPruefenEn(t)).length === 0,
   "D8 kein Antwort-Datum mehr — überall die Folge („Nehmen wir ihn bis zum … an, erhalten Sie unsere Auftragsbestätigung“); „noch keine Annahme“ bleibt; Wortwand DE/EN", t8.filter((t) => /spätestens|latest/.test(t)));
 
   // D9 — Verfall robust: Marke beim Statuswechsel, Nachholen im Stundenlauf, Entwurf und js@-Mail je einmal (Ablauf: G8, G16)

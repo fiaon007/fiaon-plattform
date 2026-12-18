@@ -2189,7 +2189,7 @@ export function kapitalCEingangMail(e: {
     betreff: M.betreff(e.ref), preheader: M.preheader, titel: M.titel,
     absaetze: M.absaetze({ anrede: kapitalCAnrede(e.kunde), eingegangen, llc: e.llc, laufzeit: plan ? `${zahlwort(plan.jahre)} Jahren` : "der gewählten Dauer", bis: kapitalCTagLang(e.bindungBis) }),
     daten: [
-      { label: "Angebot", wert: e.ref },
+      { label: "Ihre Prüfung", wert: e.ref },
       { label: KAPITAL_C_PRUEFUNG.eingang.labels.eingegangen, wert: eingegangen },
       { label: "Ihre Gesellschaft", wert: e.llc },
       ...(plan ? [{ label: KAPITAL_C_LAUFZEIT_LABEL, wert: `${zahlwort(plan.jahre)} Jahre · Monatsrate ${kapitalCEurCent(plan.monatsrateCents)} (Rechenbeispiel)` }] : []),
@@ -2219,6 +2219,9 @@ export function kapitalCVerfallMail(e: { ref: string; kunde: Pick<KapitalCKunde,
 }
 
 /** E-540 — alle neuen Texte (Plan Abschnitt 4, Korrekturen der Kritik vom 01.12.2026). Kunden gesiezt, intern geduzt. */
+/** E-597 (Justin 18.12.2026): wann der Klient sein Ergebnis bekommt — „meist innerhalb von Stunden, ansonsten 1–3 Werktage“. Eine Quelle
+ * für Prüf-Mail (Office), Eingangsansicht und Eingangsmail. Die rechtliche Bindung (sieben Tage, Ziffer 9) bleibt davon unberührt. */
+export const KAPITAL_C_ERGEBNIS_ZEIT = "meist schon innerhalb weniger Stunden, sonst innerhalb von ein bis drei Werktagen";
 export const KAPITAL_C_PRUEFUNG = {
   fassung: KAPITAL_C_PRUEF_FASSUNG,
   // ── Vertrag (zählt zur Prüfsumme) ──
@@ -2300,17 +2303,19 @@ export const KAPITAL_C_PRUEFUNG = {
   },
   // ── Nach dem Klick: Eingangsansicht der Kundenseite ──
   eingang: {
-    titel: (gruss: string) => `Danke, ${gruss}. Ihr Auftrag ist bei uns.`,
+    // E-597 (Meeting 18.12.2026), vorher → nachher: „Danke, … Ihr Auftrag ist bei uns.“ / „Wir prüfen ihn jetzt persönlich. …“ → das Prüf-Erlebnis
+    // („Ihr Vorhaben ist jetzt in der Prüfung“, Compliance, Ergebnis-Zeit); die Folge bis zum Ende der Bindung (Gegenlese D8) bleibt genannt.
+    titel: (gruss: string) => `Danke, ${gruss}. Ihr Vorhaben ist jetzt in der Prüfung.`,
     // Gegenlese D8: kein Antwort-Datum zusagen (der Verfall meldet sich erst nach dem Ende der Bindung) — die Folge zusagen.
-    text: (bis: string, email: string) => `Wir prüfen ihn jetzt persönlich. Nehmen wir ihn bis zum ${bis} an, erhalten Sie unsere Auftragsbestätigung per E-Mail an ${email} — mit ihr kommt Ihr Vertrag zustande, und Sie erhalten Ihren Vertrag als PDF und die Rechnung. Sonst sind Sie frei.`,
+    text: (bis: string, email: string) => `Ihr Auftrag ist bei uns eingegangen und liegt jetzt bei unserer Compliance. Ihr Ergebnis erhalten Sie ${KAPITAL_C_ERGEBNIS_ZEIT} — persönlich von Ihrem Ansprechpartner. Nehmen wir Ihren Auftrag bis zum ${bis} an, erhalten Sie unsere Auftragsbestätigung per E-Mail an ${email} — mit ihr kommt Ihr Vertrag zustande, und Sie erhalten Ihren Vertrag als PDF und die Rechnung. Sonst sind Sie frei.`,
     zahlung: "Vorher zahlen Sie nichts. Nehmen wir Ihren Auftrag nicht an, entstehen Ihnen keine Kosten.",
     labels: { eingegangen: "Eingegangen am", finanzierung: "Ihre Finanzierung", fastTrack: "Fast-Track", faellig: "Fällig nach unserer Auftragsbestätigung" },
     fastTrackJa: "gewählt", fastTrackNein: "nicht gewählt",
     datei: "Ihr unterschriebener Auftrag (PDF)",
     schritteTitel: "So geht es weiter",
     schritte: (bis: string, mitPass: boolean) => [
-      { titel: "Wir prüfen Ihren Auftrag", text: `Persönlich. Nehmen wir ihn bis zum ${bis} an, erhalten Sie unsere Auftragsbestätigung; sonst sind Sie frei.` },
-      { titel: "Unsere Auftragsbestätigung", text: "Per E-Mail, mit Ihrem Vertrag als PDF und der Rechnung. Damit ist Ihr Vertrag geschlossen." },
+      { titel: "Prüfung durch unsere Compliance", text: `Mit Vorrang, gemeinsam mit unserer Geschäftsführung — ${KAPITAL_C_ERGEBNIS_ZEIT}. Nehmen wir Ihren Auftrag bis zum ${bis} an, erhalten Sie unsere Auftragsbestätigung; sonst sind Sie frei.` },
+      { titel: "Ihr Ergebnis — persönlich", text: "Ihr Ansprechpartner teilt Ihnen das Ergebnis persönlich mit. Mit unserer Auftragsbestätigung per E-Mail erhalten Sie Ihren Vertrag als PDF und die Rechnung — damit ist Ihr Vertrag geschlossen." },
       { titel: "Ihre Zahlung", text: "Per Überweisung — mit Ihrem Zahlungseingang beginnen wir sofort." },
       // Kritik: „Mein Auftrag“ zuerst (der Link der Seite kann bei einer späten Annahme schon zu sein).
       ...(mitPass ? [{ titel: "Ihr Reisepass", text: "Hochladen, sobald Sie unsere Auftragsbestätigung haben — in „Mein Auftrag“ oder auf dieser Seite." }] : []),
@@ -2319,13 +2324,15 @@ export const KAPITAL_C_PRUEFUNG = {
   },
   // ── Eingangsbestätigung per Mail (welcome@, automatisch, § 312i Abs. 1 Nr. 3 BGB) ──
   eingangMail: {
-    betreff: (ref: string) => `Ihr Auftrag ist bei uns eingegangen (${ref})`,
-    preheader: "Wir prüfen Ihren Auftrag persönlich und antworten innerhalb von sieben Tagen.",
-    titel: "Eingangsbestätigung",
+    // E-597: das Prüf-Erlebnis auch in der Eingangsbestätigung — Pflichtsätze (§ 312i, „noch keine Annahme“, Folge bis zum Ende der Bindung) bleiben.
+    betreff: (ref: string) => `Ihr Vorhaben ist in der Prüfung — Eingang bestätigt (${ref})`,
+    preheader: "Ihr Auftrag ist bei uns eingegangen — Ihr Ergebnis meist schon innerhalb weniger Stunden.",
+    titel: "Ihr Vorhaben ist in der Prüfung",
     absaetze: (e: { anrede: string; eingegangen: string; llc: string; laufzeit: string; bis: string }) => [
       `${e.anrede}, vielen Dank für Ihren Auftrag. Er ist am ${e.eingegangen} bei uns eingegangen — mit Ihrer Gesellschaft ${e.llc} und einer Laufzeit von ${e.laufzeit}.`,
       // Gegenlese D8: die Folge statt eines Antwort-Datums; „sonst frei, keine Kosten“ sagt der nächste Absatz.
-      `Wir prüfen Ihren Auftrag jetzt persönlich. Nehmen wir ihn bis zum ${e.bis} an, erhalten Sie unsere Auftragsbestätigung per E-Mail — mit ihr kommt Ihr Vertrag zustande, und Sie erhalten Ihren Vertrag als PDF und die Rechnung.`,
+      `Ihre Unterlagen liegen jetzt bei unserer Compliance; sie prüft Ihr Vorhaben mit Vorrang, gemeinsam mit unserer Geschäftsführung. Ihr Ergebnis erhalten Sie ${KAPITAL_C_ERGEBNIS_ZEIT} — persönlich von Ihrem Ansprechpartner.`,
+      `Nehmen wir Ihren Auftrag bis zum ${e.bis} an, erhalten Sie unsere Auftragsbestätigung per E-Mail — mit ihr kommt Ihr Vertrag zustande, und Sie erhalten Ihren Vertrag als PDF und die Rechnung.`,
       "Vorher zahlen Sie nichts. Nehmen wir Ihren Auftrag nicht an, sind Sie frei, und es entstehen Ihnen keine Kosten.",
       "Im Anhang finden Sie Ihren unterschriebenen Auftrag als PDF. Diese Nachricht bestätigt den Eingang Ihres Auftrags; sie ist noch keine Annahme.",
     ],
@@ -2614,8 +2621,9 @@ export const KAPITAL_C_UNTERNEHMER = {
   knopf: "Prüfung starten",
   knopfSendet: "Ihre Prüfung wird gestartet …",
   titel: "Prüfung starten",
-  sub: "Ihre Angaben, Laufzeit, Name, Ihre Wahl zum Fast-Track, ein Haken und Ihre Unterschrift — dann prüfen wir Ihren Auftrag und antworten innerhalb von sieben Tagen per E-Mail.",
-  subOhneWahl: "Ihre Angaben, Laufzeit, Name, ein Haken und Ihre Unterschrift — dann prüfen wir Ihren Auftrag und antworten innerhalb von sieben Tagen per E-Mail.",
+  // E-597: vorher „— dann prüfen wir Ihren Auftrag und antworten innerhalb von sieben Tagen per E-Mail.“ (die Bindung nennen Übersicht und Ziffer 9).
+  sub: `Ihre Angaben, Laufzeit, Name, Ihre Wahl zum Fast-Track, ein Haken und Ihre Unterschrift — dann geht Ihr Vorhaben mit Vorrang in unsere Compliance. Ihr Ergebnis erhalten Sie ${KAPITAL_C_ERGEBNIS_ZEIT}.`,
+  subOhneWahl: `Ihre Angaben, Laufzeit, Name, ein Haken und Ihre Unterschrift — dann geht Ihr Vorhaben mit Vorrang in unsere Compliance. Ihr Ergebnis erhalten Sie ${KAPITAL_C_ERGEBNIS_ZEIT}.`,
   gelesenVorne: "Ich erteile diesen Auftrag als Unternehmer für den Aufbau meines Unternehmens in den USA.",
   ziffer1: "Der Auftraggeber schließt diesen Vertrag als Unternehmer (§ 14 BGB) für den Aufbau seiner Geschäftstätigkeit in den USA; das bestätigt er mit seiner Unterschrift.",
   widerrufAlt: "Der Auftraggeber kann diesen Vertrag als Verbraucher binnen vierzehn Tagen",

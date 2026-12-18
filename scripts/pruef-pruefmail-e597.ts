@@ -89,8 +89,8 @@ async function main() {
   ok("A1 Anrede (Herr/Frau), Dank fürs Telefonat, schwarz auf weiß", pm.absaetze[0].startsWith("Sehr geehrter Herr Muster, vielen Dank für unser Telefonat") && pmFrau.absaetze[0].startsWith("Sehr geehrte Frau Muster,")
     && /schwarz auf weiß/.test(pm.absaetze[0]), pm.absaetze[0]);
   ok("A1 Weg: „Prüfung starten“, positiv → Vertrag steht, nichts weiter tun, vorher nichts zahlen", pm.text.includes("„Prüfung starten“") && /damit steht Ihr Vertrag/.test(pm.text) && /nichts weiter tun/.test(pm.text) && /vorher zahlen Sie nichts/.test(pm.text));
-  ok("A1 Compliance mit Vorrang + Geschäftsführung, Ergebnis „meist … Stunden, spätestens … drei Werktagen — persönlich von mir“",
-    /mit Vorrang an unsere Compliance/.test(pm.text) && /Geschäftsführung/.test(pm.text) && /meist schon innerhalb weniger Stunden, spätestens innerhalb von drei Werktagen — persönlich von mir/.test(pm.text));
+  ok("A1 Compliance mit Vorrang + Geschäftsführung, Ergebnis „meist … Stunden, sonst ein bis drei Werktage — persönlich von mir“",
+    /mit Vorrang an unsere Compliance/.test(pm.text) && /Geschäftsführung/.test(pm.text) && /meist schon innerhalb weniger Stunden, sonst innerhalb von ein bis drei Werktagen — persönlich von mir/.test(pm.text));
   ok("A1 Eckdaten: Rahmen zur Wahl, vorgewählt, Bundesstaat, Ansprechpartner mit Rolle, reserviert bis", pm.daten.some((d) => d.wert === "100.000 US-$ bis 300.000 US-$")
     && pm.daten.some((d) => d.label === "Vorgewählt" && d.wert === "250.000 US-$") && pm.daten.some((d) => d.wert === "in Delaware")
     && pm.daten.some((d) => d.wert === "Prüf Daniel · Gesellschafter · Leitung Vertrieb") && pm.daten.some((d) => d.wert === "24.12.2026"), pm.daten);

@@ -38,6 +38,7 @@ import {
   KAPITAL_C_LAUFZEIT_LABEL, KAPITAL_C_NB, KAPITAL_C_REISEPASS, KAPITAL_C_PRUEFUNG,
   type KapitalCKundenSicht, type KapitalCAnnahmeEingabe, type KapitalCPaketKachel, type KapitalCPlan, type KapitalCBestandBlock,
   type KapitalCEingangSicht,
+  KAPITAL_C_UNTERNEHMER,
 } from "@shared/fiaon-global-angebot-kapital-c";
 import Glueckwunsch from "@/components/angebot-firma/Glueckwunsch";
 import PhasenZeitstrahl from "@/components/angebot-firma/PhasenZeitstrahl";
@@ -53,12 +54,13 @@ import "@/styles/global-angebot-kapital-c.css";
 
 const WORTE = {
   seitenTitel: "Ihr persönliches Angebot · FIAON Global",
+  seitenTitelPruefung: "Ihre persönliche Prüfungsseite · FIAON Global",
   angebot: "Angebot", gueltig: "gültig bis",
   vertragPdf: "Vertrag mit Widerrufsbelehrung (PDF)",
   vorschau: "Vorschau der Leitung.", vorschauSatz: "Annehmen kann nur der Kunde — aus dem Chefbüro heraus ist der Knopf gesperrt.", fehlt: "Für die Annahme fehlt noch:",
   impressum: "Impressum", datenschutz: "Datenschutzerklärung",
-  fehltTitel: "Bitte noch ergänzen:", neuLaden: "Angebot neu laden",
-  geaendert: "Das Angebot wurde inzwischen aktualisiert. Bitte laden Sie es neu und prüfen Sie es noch einmal.",
+  fehltTitel: "Bitte noch ergänzen:", neuLaden: "Seite neu laden",
+  geaendert: "Ihre Seite wurde inzwischen aktualisiert. Bitte laden Sie sie neu und prüfen Sie alles noch einmal.",
   allgemein: "Ihr Auftrag ließ sich gerade nicht speichern — es ist nichts verloren. Bitte tippen Sie noch einmal auf den Knopf.",
   netz: "Die Verbindung war kurz weg — Ihr Auftrag ist noch nicht angekommen. Bitte tippen Sie noch einmal auf den Knopf.",
   vorschauKnopf: "Vorschau der Leitung — annehmen kann nur der Kunde.",
@@ -853,7 +855,8 @@ export default function BusinessAngebotKapitalC({ sicht: sichtVomServer, token, 
   const [investAuf, setInvestAuf] = useState(false);
   const leserOeffnen = useRef<((anker: string | null) => void) | null>(null);
   const fehlerKasten = useRef<HTMLDivElement>(null);
-  useSeitenRahmen(WORTE.seitenTitel);
+  // E-597 (Meeting 18.12.2026, Justin: „Es ist kein Angebot, sondern die Prüfung“): Seiten mit „Prüfung starten“ heißen „Prüfungsseite“.
+  useSeitenRahmen(sicht.annahme?.knopf === KAPITAL_C_UNTERNEHMER.knopf ? WORTE.seitenTitelPruefung : WORTE.seitenTitel);
   const auftaktGeht = useCallback(() => setAuftakt((a) => (a === "offen" ? "geht" : a)), []);
   const auftaktEnde = useCallback(() => setAuftakt("vorbei"), []);
   // E-594: dieselbe Telefonnummer wie die Anlage des Vertrags dieser Fassung (S.widerruf.hotline vom Server).

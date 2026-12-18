@@ -115,6 +115,9 @@ async function main(): Promise<void> {
         : { status: "beendet", angenommen: "mensch" };
       return antwort(route, { ok: true, dauer: null, grund: null, ...stand });
     }
+    // E-595: Kundensuche fürs Zuordnen und das Zuordnen selbst.
+    if (p === "/telefon/suche") return antwort(route, { ok: true, treffer: [{ personId: 77, name: "Karl Beispiel", nummer: "" }] });
+    if (/^\/telefon\/\d+\/zuordnen$/.test(p)) return antwort(route, { ok: true, name: "Karl Beispiel", ref: "FIAON-PRUEF-0001", inAkte: true, meldung: "Zugeordnet — das Gespräch steht jetzt in der Akte." });
     if (p === "/telefon/leitungstest") return antwort(route, { ok: false, error: "Attrappe: Im Prüfstand gibt es keinen echten Leitungstest." }, 503);
     if (req.method() === "GET" && /\/(liste|treffer|offene|zeilen|eintraege|aufgaben)/.test(p)) return antwort(route, { ok: true, liste: [], treffer: [], zeilen: [] });
     return antwort(route, { ok: true });
@@ -260,6 +263,21 @@ async function main(): Promise<void> {
     gesendet.slice(vorher).some((g) => g.pfad === "/telefon/ausweis" && g.body?.nummer === "+436601234500"),
     JSON.stringify(gesendet.slice(vorher).map((g) => g.body)));
   ok("… und im Wählfeld steht die Rückrufnummer", (await seite.getByRole("textbox", { name: "Rufnummer" }).inputValue()) === "+436601234500");
+
+  // ── 4b. Unbekannte Nummer zuordnen (E-595) ───────────────────────────────
+  const zuordnenKnopf = seite.locator('[data-fiaon="anruf-zuordnen"]').first();
+  ok("Anrufliste: bei unbekannter Nummer steht „Zuordnen“", await zuordnenKnopf.isVisible().catch(() => false));
+  await zuordnenKnopf.click().catch(() => {});
+  await seite.getByRole("textbox", { name: "Kunden suchen" }).fill("Karl").catch(() => {});
+  const trefferKnopf = seite.getByRole("button", { name: /Karl Beispiel/ }).first();
+  await trefferKnopf.waitFor({ state: "visible", timeout: 5_000 }).catch(() => {});
+  const vorZuordnen = gesendet.length;
+  await trefferKnopf.click().catch(() => {});
+  await seite.waitForTimeout(600);
+  // Die erste Zeile ohne Kunden in der Attrappe ist Anruf 901 (verpasst, unbekannte Nummer).
+  ok("Zuordnen schickt den Anruf ohne Kunden (901) an Kunde 77", gesendet.slice(vorZuordnen).some((g) => g.pfad === "/telefon/901/zuordnen" && Number(g.body?.personId) === 77),
+    JSON.stringify(gesendet.slice(vorZuordnen).map((g) => g.pfad)));
+  await seite.screenshot({ path: path.join(BILDER, `${VOR}4b-zuordnen.png`) });
 
   // ── 5. Eingehender Anruf: Klingelfenster → Gespräch → Auflegen ───────────
   console.log("\n5. Eingehender Anruf");

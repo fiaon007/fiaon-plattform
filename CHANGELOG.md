@@ -5,6 +5,14 @@ Jede Änderung am System bekommt hier einen Eintrag im selben Commit:
 
 ---
 
+## 18.12.2026 — E-595: Jedes Gespräch in die Akte — KI-Protokoll, Aufgaben, Global-Klienten erkennen, Zuordnen
+
+- **Warum:** Justin nach einem Telefonat mit einem Global-Klienten: Das Telefon sagte „gehört zu keinem Kunden“, das Gespräch hing an keiner Akte. „Nach dem Call soll das gesamte Gespräch in die Akte (KI soll es aufarbeiten) … daraus könnten sich Aufgaben ergeben.“ Befund: Die Nummer stand nirgends; `personZurNummer` kannte keine Global-Quellen; die Zusammenfassung ging nur in `fiaon_contact_log` und nur mit `ref`.
+- **Was jetzt gilt:** `personZurNummer` erkennt Global-Mandate (Ansprechpartner-Telefon) und Firmen-Leads, Akte = laufendes Mandat zuerst. Unbekannte Nummer + offene Kundenkarte → der Anruf gehört zur Karte, die Nummer wird gemerkt (`nummerMerken`). Neu `POST /telefon/:id/zuordnen` + Knopf „Gehört zu …“/„Zuordnen“ im Telefon (Kundensuche findet auch Global-Klienten ohne Hauptnummer). Die KI schreibt ein Protokoll (Worum, Punkte, Zusagen, nächster Schritt, JSON) statt 3–5 Sätzen; `anrufInDieAkte` trägt es genau einmal in die Akte und bei Global zusätzlich in den internen Mandats-Verlauf; bis zu 3 Aufgaben für FIAON als Office-Aufgaben (`anruf:<id>:<n>`), nie bei Mailbox oder Kurzanrufen.
+- **Wo:** `server/lib/fiaon-anruf-zuordnung.ts`, `server/lib/fiaon-transkript.ts`, `server/routes/fiaon-telefonie.ts`, `client/src/components/AnrufZuordnen.tsx`, `Softphone.tsx`, `softphone.css`, Neuigkeiten. Prüfstand `scripts/pruef-anruf-akte-e595.ts` (Wegwerf-Postgres) 20/0; Browsertest Zuordnen Rechner 46/46, Handy 53/53.
+
+---
+
 ## 18.12.2026 — E-594: Verträge nennen die Hotline statt der toten +41-Nummer (neue Fassungen)
 
 - **Warum:** Die +41 44 244 93 01 ist seit 02.11.2026 tot, stand aber in der Widerrufsbelehrung und in Vertragspartner-Zeilen. Justin: „Erledige diese Aufgabe hier.“

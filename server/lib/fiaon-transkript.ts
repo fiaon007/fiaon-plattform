@@ -85,15 +85,27 @@ export async function transkribiere(
   }
 }
 
-const SYSTEM_ZUSAMMENFASSUNG = `Du fasst ein Telefongespräch zwischen einem FIAON-Mitarbeiter und einem Kunden zusammen.
+// ═══════════════════════════════════════════════════════════════════════════
+// DAS GESPRÄCHSPROTOKOLL (E-595, 18.12.2026)
+// Justin: „Nach dem Call soll das gesamte Gespräch in die Akte (KI soll es aufarbeiten), damit man immer 100 % genau
+// weiß, was zuletzt mit ihm gesprochen wurde — daraus könnten sich auch Aufgaben ergeben.“
+// Vorher: 3–5 Sätze. Jetzt ein Protokoll (Worum, wichtige Punkte, Zusagen, nächster Schritt) und bis zu drei Aufgaben
+// für FIAON — nur, was im Gespräch ausdrücklich vereinbart wurde. Die Abschrift selbst steht weiter vollständig am Anruf.
+// ═══════════════════════════════════════════════════════════════════════════
+const SYSTEM_ZUSAMMENFASSUNG = `Du schreibst das Protokoll eines Telefongesprächs zwischen einem FIAON-Mitarbeiter und einem Kunden oder Klienten.
 
 DU BESCHREIBST NUR, WAS GESAGT WURDE. Keine Bewertung, keine Empfehlung, keine Vermutung über Absichten oder Zahlungsfähigkeit.
 
-Struktur, 3 bis 5 Sätze in dieser Reihenfolge:
-1. Worum ging es?
-2. Welche Einwände oder Fragen kamen vom Kunden? (nur wenn welche kamen)
-3. Welche Zusagen wurden gemacht — von wem, bis wann?
-4. Was ist der ausdrücklich vereinbarte nächste Schritt?
+Antworte NUR mit JSON in genau dieser Form:
+{
+  "worum": "1 bis 3 Sätze: Worum ging es?",
+  "punkte": ["die wichtigen Inhalte und Fakten aus dem Gespräch, je ein kurzer Satz, höchstens 8"],
+  "zusagen": ["wer hat was bis wann zugesagt — je ein Satz, nur wenn es Zusagen gab"],
+  "naechster_schritt": "der ausdrücklich vereinbarte nächste Schritt, sonst leer",
+  "aufgaben": [{"titel": "eine Aufgabe für FIAON (nicht für den Kunden), als kurzer Auftrag", "faellig": "YYYY-MM-DD oder leer"}]
+}
+
+AUFGABEN: höchstens 3, nur was FIAON laut Gespräch tun soll (z. B. „Unterlagen an Herrn X schicken“, „Rückruf am Freitag“). Keine erfundenen Aufgaben; gibt es keine, ist die Liste leer. Ein Datum nur, wenn es im Gespräch genannt wurde.
 
 VERBOTEN:
 - Bewertungen ("wirkte unsicher", "scheint zahlungsunwillig")
@@ -102,16 +114,29 @@ VERBOTEN:
 - Die Wörter Beratung, Berater, beraten
 - Aussagen über Limits, Bewilligungen oder Kreditzusagen
 
-Wenn das Transkript unverständlich oder zu kurz ist, schreibe genau: "Das Gespräch war zu kurz oder zu undeutlich für eine Zusammenfassung."
+Ist das Transkript unverständlich oder zu kurz: {"worum": "Das Gespräch war zu kurz oder zu undeutlich für eine Zusammenfassung.", "punkte": [], "zusagen": [], "naechster_schritt": "", "aufgaben": []}`;
 
-Antworte NUR mit der Zusammenfassung, ohne Vorrede.`;
+export interface GespraechsAufgabe { titel: string; faellig: string | null }
+
+/** Das Protokoll als Text für Akte und Anruf (die Spalte `zusammenfassung`). */
+export function protokollText(j: { worum?: unknown; punkte?: unknown; zusagen?: unknown; naechster_schritt?: unknown }): string {
+  const liste = (x: unknown) => (Array.isArray(x) ? x : []).map((v) => String(v ?? "").trim()).filter(Boolean).slice(0, 8);
+  const teile: string[] = [String(j.worum ?? "").trim()];
+  const punkte = liste(j.punkte);
+  if (punkte.length) teile.push(`Wichtige Punkte:\n${punkte.map((p) => `• ${p}`).join("\n")}`);
+  const zusagen = liste(j.zusagen);
+  if (zusagen.length) teile.push(`Zusagen:\n${zusagen.map((p) => `• ${p}`).join("\n")}`);
+  const schritt = String(j.naechster_schritt ?? "").trim();
+  if (schritt) teile.push(`Nächster Schritt: ${schritt}`);
+  return teile.filter(Boolean).join("\n\n");
+}
 
 export async function zusammenfassen(
   transkript: string,
-): Promise<{ ok: boolean; text?: string; grund?: string; pause?: boolean }> {
+): Promise<{ ok: boolean; text?: string; aufgaben?: GespraechsAufgabe[]; grund?: string; pause?: boolean }> {
   if (!transkriptKonfiguriert()) return { ok: false, grund: "OPENAI_API_KEY fehlt." };
   if (transkript.trim().length < 40) {
-    return { ok: true, text: "Das Gespräch war zu kurz oder zu undeutlich für eine Zusammenfassung." };
+    return { ok: true, text: "Das Gespräch war zu kurz oder zu undeutlich für eine Zusammenfassung.", aufgaben: [] };
   }
   try {
     const res = await openaiFetch("transkript", "/chat/completions", {
@@ -120,10 +145,11 @@ export async function zusammenfassen(
       body: JSON.stringify({
         model: process.env.OPENAI_MODEL || "gpt-4o-mini",
         temperature: 0.2,
-        max_tokens: 320,
+        max_tokens: 900,
+        response_format: { type: "json_object" },
         messages: [
           { role: "system", content: SYSTEM_ZUSAMMENFASSUNG },
-          { role: "user", content: transkript.slice(0, 12_000) },
+          { role: "user", content: transkript.slice(0, 24_000) },
         ],
       }),
       signal: AbortSignal.timeout(60_000),
@@ -132,8 +158,18 @@ export async function zusammenfassen(
     const json = (await res.json()) as any;
     const roh = String(json?.choices?.[0]?.message?.content ?? "").trim();
     if (!roh) return { ok: false, grund: "Die Zusammenfassung war leer." };
+    let j: any = null;
+    try { j = JSON.parse(roh); } catch { j = null; }
     // Dieselbe Wand wie in der Mail-Zentrale — ein Prompt ist eine Bitte.
-    return { ok: true, text: entschaerfen(roh).text };
+    if (!j || typeof j !== "object") return { ok: true, text: entschaerfen(roh).text, aufgaben: [] };
+    const aufgaben: GespraechsAufgabe[] = (Array.isArray(j.aufgaben) ? j.aufgaben : [])
+      .map((a: any) => ({
+        titel: entschaerfen(String(a?.titel ?? "").trim()).text.slice(0, 160),
+        faellig: /^\d{4}-\d{2}-\d{2}$/.test(String(a?.faellig ?? "")) ? String(a.faellig) : null,
+      }))
+      .filter((a: GespraechsAufgabe) => a.titel.length >= 4)
+      .slice(0, 3);
+    return { ok: true, text: entschaerfen(protokollText(j)).text, aufgaben };
   } catch (err) {
     if (istKiPause(err)) return { ok: false, grund: String((err as Error).message), pause: true }; // E-246
     return { ok: false, grund: `Zusammenfassung fehlgeschlagen: ${err instanceof Error ? err.message : String(err)}` };
@@ -255,15 +291,79 @@ export async function anrufNachbereiten(
   // Widerspruch kam während der Nachbereitung: nichts in die Akte.
   if (!gesetzt) return { ok: false, grund: WIDERSPRUCH_GRUND };
 
-  // In die Akte — dort, wo der nächste Kollege ohnehin nachliest.
-  if (c.ref) {
+  // In die Akte — dort, wo der nächste Kollege ohnehin nachliest (E-595: auch ins Global-Mandat, dazu Aufgaben).
+  await anrufInDieAkte(callId, lauf).catch((e) => console.error("[TRANSKRIPT] Akte:", e));
+  await anrufAufgabenAnlegen(callId, z.aufgaben ?? [], lauf).catch((e) => console.error("[TRANSKRIPT] Aufgaben:", e));
+  return { ok: true };
+}
+
+const dauerText = (sek: unknown) => { const n = Number(sek) || 0; return n >= 60 ? `${Math.floor(n / 60)}:${String(n % 60).padStart(2, "0")} Min.` : `${n} Sek.`; };
+const berlinDatum = (v: unknown) => new Intl.DateTimeFormat("de-DE", { timeZone: "Europe/Berlin", day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit" }).format(new Date(v as any || Date.now()));
+
+/**
+ * Das fertige Protokoll eines Anrufs in die Akte schreiben — einmal je Anruf (Marke „(Anruf #id“).
+ * Akte = fiaon_contact_log der Bestellung/des Mandats; bei FIAON Global zusätzlich der interne Verlauf des Mandats.
+ * Ohne Akte (unbekannte Nummer) passiert nichts — nach dem Zuordnen ruft /telefon/:id/zuordnen diese Funktion.
+ */
+export async function anrufInDieAkte(callId: number, lauf: Lauf = sqlPool): Promise<boolean> {
+  const [c] = (await lauf`
+    SELECT id, ref, agent_id, zusammenfassung, beginn, dauer_sek, richtung, transkript_status, ohne_aufzeichnung_am
+      FROM fiaon_calls WHERE id = ${callId}`) as any[];
+  if (!c?.ref || !c.zusammenfassung || c.ohne_aufzeichnung_am || c.transkript_status !== "fertig") return false;
+  const marke = `(Anruf #${c.id} · ${berlinDatum(c.beginn)} · ${c.richtung === "eingehend" ? "eingehend" : "ausgehend"} · ${dauerText(c.dauer_sek)})`;
+  const [schon] = (await lauf`SELECT 1 FROM fiaon_contact_log WHERE ref = ${c.ref} AND note LIKE ${`%(Anruf #${c.id} ·%`} LIMIT 1`.catch(() => [])) as any[];
+  if (!schon) {
     await lauf`
       INSERT INTO fiaon_contact_log (ref, agent_id, agent_name, type, note, created_at)
       VALUES (${c.ref}, ${c.agent_id}, 'System', 'system',
-              ${`Anruf-Zusammenfassung, automatisch erstellt:\n${fassung}`}, NOW())
+              ${`Anruf-Zusammenfassung, automatisch erstellt:\n${c.zusammenfassung}\n\n${marke}`}, NOW())
     `.catch(() => {});
   }
-  return { ok: true };
+  const [mandat] = (await lauf`SELECT ref FROM fiaon_global_auftraege WHERE ref = ${c.ref} LIMIT 1`.catch(() => [])) as any[];
+  if (mandat) {
+    const [da] = (await lauf`SELECT 1 FROM fiaon_global_verlauf WHERE ref = ${c.ref} AND text LIKE ${`%(Anruf #${c.id} ·%`} LIMIT 1`.catch(() => [])) as any[];
+    if (!da) {
+      const { verlaufSchreiben } = await import("./fiaon-global-bereich");
+      await verlaufSchreiben(String(c.ref), { art: "notiz", sichtbar: false, agentId: c.agent_id != null ? Number(c.agent_id) : null,
+        text: `Telefonat — automatisch protokolliert:\n${c.zusammenfassung}\n\n${marke}` });
+    }
+  }
+  return true;
+}
+
+/** Nächster Werktag in Berlin (YYYY-MM-DD) — für Aufgaben ohne genanntes Datum. */
+function naechsterWerktag(): string {
+  const teile = new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Berlin", year: "numeric", month: "2-digit", day: "2-digit" }).formatToParts(new Date());
+  const w = (t: string) => Number(teile.find((p) => p.type === t)?.value);
+  const d = new Date(Date.UTC(w("year"), w("month") - 1, w("day") + 1));
+  while (d.getUTCDay() === 0 || d.getUTCDay() === 6) d.setUTCDate(d.getUTCDate() + 1);
+  return d.toISOString().slice(0, 10);
+}
+
+/** Die Aufgaben aus dem Gespräch als Office-Aufgaben für den, der telefoniert hat (je Aufgabe einmal: Schlüssel anruf:<id>:<n>). */
+export async function anrufAufgabenAnlegen(callId: number, aufgaben: GespraechsAufgabe[], lauf: Lauf = sqlPool): Promise<number> {
+  if (!aufgaben.length) return 0;
+  const [c] = (await lauf`
+    SELECT id, person_id, ref, agent_id, status, beginn, LENGTH(COALESCE(transkript, '')) AS laenge, zusammenfassung
+      FROM fiaon_calls WHERE id = ${callId}`) as any[];
+  // Nur echte Gespräche: keine Mailbox-Nachricht (die hat ihren eigenen Rückruf-Auftrag), keine Zwei-Satz-Anrufe.
+  if (!c?.agent_id || c.status === "verpasst" || Number(c.laenge) < 300) return 0;
+  const { auftragFuerKunden } = await import("../routes/fiaon-betreiber-todo");
+  let n = 0;
+  for (let i = 0; i < aufgaben.length; i++) {
+    const a = aufgaben[i];
+    await auftragFuerKunden({
+      personId: c.person_id != null ? Number(c.person_id) : null, ref: c.ref ?? null,
+      titel: `Aus dem Telefonat: ${a.titel}`.slice(0, 200),
+      text: [`Aus dem Gespräch vom ${berlinDatum(c.beginn)} (Anruf #${c.id}), automatisch erkannt.`, "", String(c.zusammenfassung ?? "").slice(0, 1500)].join("\n"),
+      faelligAm: a.faellig ?? naechsterWerktag(), dringend: false, schluessel: `anruf:${c.id}:${i + 1}`,
+      bereich: "sonstiges", quelle: "telefon", autorName: "Gesprächsprotokoll (KI)",
+      link: c.ref ? `/akte/${encodeURIComponent(String(c.ref))}` : "/agent",
+      agentId: Number(c.agent_id),
+      anlageText: "Aus dem Gesprächsprotokoll: Die KI hat diese Aufgabe im Telefonat erkannt.",
+    } as any).then(() => { n++; }).catch((e: unknown) => console.error("[TRANSKRIPT] Aufgabe:", e));
+  }
+  return n;
 }
 
 /** Der Nachlauf: Anrufe, deren Transkript offen ist oder deren Nachbereitung liegen blieb. */

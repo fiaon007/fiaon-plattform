@@ -335,9 +335,14 @@ router.post("/telefon/ausweis", requireAgent, async (req: AgentRequest, res: Res
     // dem widersprochen werden darf — und der Widerspruch steht im
     // Wahlprotokoll, damit man sieht, wie oft nebenher gewählt wird.
     // ══════════════════════════════════════════════════════════════════════
-    const { anrufZuordnen } = await import("../lib/fiaon-anruf-zuordnung");
+    const { anrufZuordnen, nummerMerken, akteRefFuerPerson } = await import("../lib/fiaon-anruf-zuordnung");
     const zuordnung = await anrufZuordnen(pruefung.nummer!, personId);
-    const echtePersonId = zuordnung.person?.personId ?? null;
+    // E-595 (18.12.2026): Kennt das System die Nummer NICHT, aber die Karte eines Kunden ist offen, gehört der Anruf zur
+    // Karte — und die Nummer wird gemerkt (vorher hing so ein Gespräch an keiner Akte). Kennt es die Nummer, gilt weiter
+    // die Nummer (Fund 16.08.2026: nebenher gewählte Nummern).
+    const ueberKarte = !zuordnung.person && !!personId && personId > 0;
+    const echtePersonId = zuordnung.person?.personId ?? (ueberKarte ? personId : null);
+    const akteRef = zuordnung.person?.ref ?? (ueberKarte ? await akteRefFuerPerson(personId!) : null);
 
     // Die Zugriffsprüfung gilt für die Person, die WIRKLICH angerufen wird.
     // Vorher wurde die offene Karte geprüft — man konnte also einen fremden
@@ -390,10 +395,11 @@ router.post("/telefon/ausweis", requireAgent, async (req: AgentRequest, res: Res
     const [c] = (await sqlPool`
       INSERT INTO fiaon_calls (person_id, ref, agent_id, nummer, status, von_nummer,
                                zuordnung_herkunft)
-      VALUES (${echtePersonId}, ${zuordnung.person?.ref ?? null}, ${req.agent!.id},
-              ${pruefung.nummer!}, 'gewaehlt', ${absender || null}, 'gewaehlt')
+      VALUES (${echtePersonId}, ${akteRef}, ${req.agent!.id},
+              ${pruefung.nummer!}, 'gewaehlt', ${absender || null}, ${ueberKarte ? "karte" : "gewaehlt"})
       RETURNING id
     `) as any[];
+    if (ueberKarte && echtePersonId) void nummerMerken(echtePersonId, pruefung.nummer!, `anruf:karte:${req.agent!.id}`).catch(() => {});
 
     if (ueberHandy && handy) {
       try {
@@ -2943,6 +2949,42 @@ async function hinweisSatz(): Promise<string> {
  * Leck — man bekäme Namen und Rufnummern von Menschen, mit denen man nichts
  * zu tun hat.
  */
+/**
+ * POST /telefon/:id/zuordnen { personId } — ein Gespräch nachträglich einem Kunden zuordnen (E-595, 18.12.2026).
+ * Justin: „Die Nummer gehört zu keinem Kunden — obwohl es Karsten Wisian war … das ganze Gespräch soll in die Akte.“
+ * Nur der eigene Anruf (oder Leitung/Admin). Setzt Person + Akte (Global-Mandat zuerst), merkt die Nummer und schreibt
+ * die fertige Zusammenfassung sofort in die Akte; ist sie noch nicht fertig, tut es die Nachbereitung.
+ */
+router.post("/telefon/:id/zuordnen", requireAgent, async (req: AgentRequest, res: Response) => {
+  try {
+    const id = Number(req.params.id);
+    const personId = Number(req.body?.personId) || 0;
+    if (!id || !personId) return res.status(400).json({ ok: false, error: "Anruf und Kunde fehlen." });
+    const rolle = await rolleVon(req.agent!.id);
+    const [c] = (await sqlPool`SELECT id, agent_id, nummer, person_id FROM fiaon_calls WHERE id = ${id}`) as any[];
+    if (!c) return res.status(404).json({ ok: false, error: "Anruf nicht gefunden." });
+    const leitung = ["vertriebsleiter", "admin"].includes(rolle);
+    if (Number(c.agent_id) !== req.agent!.id && !leitung) return res.status(403).json({ ok: false, error: "Das ist nicht dein Anruf." });
+    if (!(await darfAnKunde(req.agent!.id, rolle, personId))) return res.status(403).json({ ok: false, error: "Nicht dein Kunde." });
+    const { nummerMerken, akteRefFuerPerson } = await import("../lib/fiaon-anruf-zuordnung");
+    const ref = await akteRefFuerPerson(personId);
+    await sqlPool`
+      UPDATE fiaon_calls SET person_id = ${personId}, ref = ${ref}, zuordnung_herkunft = 'nachgetragen', updated_at = NOW()
+       WHERE id = ${id}`;
+    await nummerMerken(personId, String(c.nummer || ""), `anruf:zuordnen:${req.agent!.id}`);
+    const { anrufInDieAkte } = await import("../lib/fiaon-transkript");
+    const akte = await anrufInDieAkte(id).catch(() => false);
+    const [p] = (await sqlPool`
+      SELECT COALESCE(NULLIF(TRIM(CONCAT_WS(' ', first_name, last_name)), ''), company_name, contact_name, 'Kunde') AS name
+        FROM fiaon_persons WHERE id = ${personId}`.catch(() => [])) as any[];
+    res.json({ ok: true, name: p?.name ?? "Kunde", ref, inAkte: akte,
+      meldung: akte ? "Zugeordnet — das Gespräch steht jetzt in der Akte." : "Zugeordnet — die Zusammenfassung kommt in die Akte, sobald sie fertig ist." });
+  } catch (err) {
+    console.error("[TELEFON] zuordnen:", err);
+    res.status(500).json({ ok: false, error: "Serverfehler" });
+  }
+});
+
 router.get("/telefon/suche", requireAgent, async (req: AgentRequest, res: Response) => {
   try {
     const q = String(req.query.q || "").trim();
@@ -2958,8 +3000,11 @@ router.get("/telefon/suche", requireAgent, async (req: AgentRequest, res: Respon
              COALESCE(p.primary_phone, '') AS nummer
       FROM fiaon_persons p
       WHERE p.merged_into_person_id IS NULL AND NOT p.is_blocked
-        AND COALESCE(p.primary_phone, '') <> ''
-        AND (${nurEigene}::int IS NULL OR p.assigned_agent_id = ${nurEigene}::int)
+        -- E-595: Global-Klienten haben oft keine Hauptnummer — für die Namenssuche (Anruf zuordnen) trotzdem finden.
+        AND (COALESCE(p.primary_phone, '') <> '' OR ${req.query.alle === "1"}
+             OR EXISTS (SELECT 1 FROM fiaon_global_auftraege g WHERE g.person_id = p.id AND g.status <> 'storniert'))
+        AND (${nurEigene}::int IS NULL OR p.assigned_agent_id = ${nurEigene}::int
+             OR EXISTS (SELECT 1 FROM fiaon_global_auftraege g WHERE g.person_id = p.id AND g.zustaendig_agent_id = ${nurEigene}::int))
         AND (
           (COALESCE(p.first_name,'') || ' ' || COALESCE(p.last_name,'')) ILIKE ${`%${q}%`}
           OR (${roh.length >= 4} AND regexp_replace(COALESCE(p.primary_phone,''), '[^0-9+]', '', 'g') LIKE ${`%${roh}%`})

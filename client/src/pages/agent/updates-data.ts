@@ -84,6 +84,26 @@ export interface AgentUpdate {
 // Neueste zuerst.
 export const AGENT_UPDATES: AgentUpdate[] = [
   {
+    // E-595 (18.12.2026): Justin „nach dem Call soll das gesamte Gespräch in die Akte — KI soll es aufarbeiten, daraus Aufgaben“.
+    id: "2026-12-18-e595-gespraech-in-die-akte",
+    date: "2026-12-18",
+    category: "Neu",
+    title: "Jedes Gespräch landet in der Akte – mit Protokoll und Aufgaben",
+    summary:
+      "Nach jedem aufgenommenen Telefonat schreibt die KI ein Protokoll (Worum, wichtige Punkte, Zusagen, nächster Schritt) in die Akte des Kunden. "
+      + "Was FIAON laut Gespräch tun soll, steht als Aufgabe im Office.",
+    changes: [
+      "Global-Klienten werden jetzt an ihrer Nummer erkannt – das Gespräch kommt in die Akte ihres Mandats.",
+      "Kennt das Telefon eine Nummer nicht, tippst du nach dem Gespräch auf „Gehört zu …“ (oder in „Zuletzt“ auf „Zuordnen“) und wählst den Kunden. Die Nummer merkt sich das System für das nächste Mal.",
+      "Rufst du aus einer offenen Kundenkarte eine neue Nummer an, gehört das Gespräch zu diesem Kunden – und die Nummer wird gemerkt.",
+      "Aufnahme, vollständige Abschrift und Protokoll stehen in der Akte unter den Gesprächen.",
+    ],
+    howto: [
+      "Nach dem Gespräch: steht oben „Gehört zu …“, einmal den Kunden wählen – fertig.",
+      "Aufgaben aus dem Telefonat findest du wie alle anderen im Office unter Aufgaben.",
+    ],
+  },
+  {
     // E-585 Nachtrag 3 (17.12.2026): Justin „nach jedem Anruf Ergebnisse festhalten ist dumm — am Handy ist die Ansicht schlecht".
     id: "2026-12-17-e585-telefon-einfach",
     date: "2026-12-17",

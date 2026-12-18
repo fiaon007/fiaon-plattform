@@ -41,7 +41,7 @@ export interface NummernPerson {
   /** Die jüngste, nicht zusammengeführte Bestellung — für den Verlaufseintrag. */
   ref: string | null;
   /** Woran die Nummer erkannt wurde: Stammdaten, Alias, Bestellung oder Lead. */
-  quelle: "person" | "alias" | "bestellung" | "lead";
+  quelle: "person" | "alias" | "bestellung" | "lead" | "global";
 }
 
 export interface Zuordnung {
@@ -83,9 +83,14 @@ export async function personZurNummer(
            COALESCE(NULLIF(TRIM(CONCAT_WS(' ', p.first_name, p.last_name)), ''),
                     p.company_name, p.contact_name, 'Ohne Namen') AS name,
            p.updated_at,
-           (SELECT a.ref FROM fiaon_applications a
-             WHERE a.person_id = p.id AND a.merged_into IS NULL AND a.archived_at IS NULL
-             ORDER BY a.created_at DESC LIMIT 1) AS ref,
+           -- E-595: Hat die Person ein FIAON-Global-Mandat, gehört der Anruf in DESSEN Akte (laufendes Mandat zuerst).
+           COALESCE(
+             (SELECT g.ref FROM fiaon_global_auftraege g
+               WHERE g.person_id = p.id AND g.status <> 'storniert'
+               ORDER BY (g.status = 'gestartet') DESC, g.created_at DESC LIMIT 1),
+             (SELECT a.ref FROM fiaon_applications a
+               WHERE a.person_id = p.id AND a.merged_into IS NULL AND a.archived_at IS NULL
+               ORDER BY a.created_at DESC LIMIT 1)) AS ref,
            CASE
              WHEN p.phone_key9 = ${kern} THEN 'person'
              WHEN EXISTS (SELECT 1 FROM fiaon_person_aliases al
@@ -98,6 +103,13 @@ export async function personZurNummer(
                              AND (RIGHT(REGEXP_REPLACE(COALESCE(a2.phone, ''), '[^0-9]', '', 'g'), 9) = ${kern}
                                OR RIGHT(REGEXP_REPLACE(COALESCE(a2.contact_phone, ''), '[^0-9]', '', 'g'), 9) = ${kern}))
                THEN 'bestellung'
+             WHEN EXISTS (SELECT 1 FROM fiaon_global_auftraege g2
+                           WHERE g2.person_id = p.id
+                             AND RIGHT(REGEXP_REPLACE(COALESCE(g2.ansprechpartner->>'telefon', ''), '[^0-9]', '', 'g'), 9) = ${kern})
+               OR EXISTS (SELECT 1 FROM fiaon_firmen_leads f2
+                           WHERE f2.person_id = p.id
+                             AND RIGHT(REGEXP_REPLACE(COALESCE(f2.telefon, ''), '[^0-9]', '', 'g'), 9) = ${kern})
+               THEN 'global'
              ELSE 'lead'
            END AS quelle
     FROM fiaon_persons p
@@ -115,6 +127,14 @@ export async function personZurNummer(
         OR EXISTS (SELECT 1 FROM fiaon_leads l
                     WHERE l.person_id = p.id
                       AND RIGHT(REGEXP_REPLACE(COALESCE(l.telefon, ''), '[^0-9]', '', 'g'), 9) = ${kern})
+        -- E-595 (18.12.2026): FIAON Global — Ansprechpartner des Mandats und Firmen-Leads. Justin rief einen Global-Klienten
+        -- an, und das Telefon sagte „gehört zu keinem Kunden“: Diese Quellen fehlten.
+        OR EXISTS (SELECT 1 FROM fiaon_global_auftraege g3
+                    WHERE g3.person_id = p.id
+                      AND RIGHT(REGEXP_REPLACE(COALESCE(g3.ansprechpartner->>'telefon', ''), '[^0-9]', '', 'g'), 9) = ${kern})
+        OR EXISTS (SELECT 1 FROM fiaon_firmen_leads f3
+                    WHERE f3.person_id = p.id
+                      AND RIGHT(REGEXP_REPLACE(COALESCE(f3.telefon, ''), '[^0-9]', '', 'g'), 9) = ${kern})
       )
     ORDER BY p.updated_at DESC NULLS LAST, p.id ASC
     LIMIT 5
@@ -154,4 +174,47 @@ export async function anrufZuordnen(
   const z = await personZurNummer(nummer, lauf);
   const widerspruch = gemeint != null && z.person != null && z.person.personId !== gemeint;
   return { ...z, widerspruch, gemeint };
+}
+
+// ═══════════════════════════════════════════════════════════════════════════
+// E-595 (18.12.2026): EINE NUMMER MERKEN
+// Justin rief einen Global-Klienten unter einer Nummer an, die nirgends stand — das Gespräch hing an keiner Akte.
+// Wird ein Anruf einer Person zugeordnet (von Hand nach dem Gespräch oder über die offene Karte), merkt sich das
+// System die Nummer: als Hauptnummer, wenn die Person noch keine hat (auch beim Ansprechpartner des Global-Mandats),
+// sonst als weitere Nummer (fiaon_person_aliases). Beim nächsten Anruf erkennt personZurNummer() sie.
+// ═══════════════════════════════════════════════════════════════════════════
+export async function nummerMerken(personId: number, nummer: string, quelle: string, lauf: Lauf = sqlPool): Promise<void> {
+  const norm = String(nummer || "").replace(/[^\d+]/g, "");
+  const kern = norm.replace(/\D/g, "").slice(-9);
+  if (!personId || kern.length < 6) return;
+  const [p] = (await lauf`SELECT id, primary_phone, phone_key9 FROM fiaon_persons WHERE id = ${personId}`.catch(() => [])) as any[];
+  if (!p) return;
+  if (!String(p.primary_phone ?? "").trim()) {
+    await lauf`UPDATE fiaon_persons SET primary_phone = ${norm}, phone_key9 = ${kern}, updated_at = NOW()
+                WHERE id = ${personId} AND COALESCE(primary_phone, '') = ''`.catch(() => {});
+  } else if (String(p.phone_key9 ?? "") !== kern) {
+    await lauf`
+      INSERT INTO fiaon_person_aliases (person_id, kind, value_norm, value_raw, source)
+      SELECT ${personId}, 'phone', ${norm}, ${nummer}, ${quelle}
+       WHERE NOT EXISTS (SELECT 1 FROM fiaon_person_aliases
+                          WHERE person_id = ${personId} AND kind = 'phone'
+                            AND RIGHT(REGEXP_REPLACE(value_norm, '[^0-9]', '', 'g'), 9) = ${kern})`.catch(() => {});
+  }
+  // Global-Mandat ohne Telefon beim Ansprechpartner: dort eintragen (das Mandat zeigt die Nummer dann auch).
+  await lauf`
+    UPDATE fiaon_global_auftraege
+       SET ansprechpartner = jsonb_set(COALESCE(ansprechpartner, '{}'::jsonb), '{telefon}', to_jsonb(${norm}::text), true), updated_at = NOW()
+     WHERE person_id = ${personId} AND status <> 'storniert' AND COALESCE(ansprechpartner->>'telefon', '') = ''`.catch(() => {});
+}
+
+/** Die Akte (ref) zu einer Person: laufendes Global-Mandat zuerst, sonst die jüngste Bestellung. */
+export async function akteRefFuerPerson(personId: number, lauf: Lauf = sqlPool): Promise<string | null> {
+  const [r] = (await lauf`
+    SELECT COALESCE(
+      (SELECT g.ref FROM fiaon_global_auftraege g WHERE g.person_id = ${personId} AND g.status <> 'storniert'
+        ORDER BY (g.status = 'gestartet') DESC, g.created_at DESC LIMIT 1),
+      (SELECT a.ref FROM fiaon_applications a WHERE a.person_id = ${personId} AND a.merged_into IS NULL AND a.archived_at IS NULL
+        ORDER BY a.created_at DESC LIMIT 1)) AS ref
+  `.catch(() => [])) as any[];
+  return r?.ref ?? null;
 }

@@ -5,6 +5,7 @@ import { useLocation } from "wouter";
 import { telefon } from "@/lib/office-zustand";
 import { FiaonTastatur } from "@/components/FiaonGeraet";
 import { AnrufBuehne, type BuehnenGroesse } from "@/components/agent/AnrufBuehne";
+import { AnrufZuordnen } from "@/components/AnrufZuordnen";
 import { nachbereitungsWege, nachLageSatz, type NachEingang, type NachLage }
   from "@shared/fiaon-anruf-nachbereitung";
 import { telefonFehler, telefonFehlerText } from "@shared/fiaon-telefon-fehler";
@@ -2447,8 +2448,12 @@ export function Softphone() {
       {nach.mitAufnahme && (
         <p className="fi-tel-nach-satz">
           {nach.kunde ? "Aufnahme und Zusammenfassung landen automatisch in der Akte."
-            : "Aufgenommen — die Zusammenfassung entsteht automatisch."}
+            : "Aufgenommen — die Zusammenfassung entsteht automatisch. Ordne das Gespräch einem Kunden zu, dann steht es in seiner Akte."}
         </p>
+      )}
+      {!nach.kunde && nach.callId && nach.verbunden && (
+        <AnrufZuordnen anrufId={nach.callId} knopfText="Gehört zu …"
+                       onFertig={(name) => { setNach((v) => v ? { ...v, name, kunde: v.kunde } : v); void laden(); }} />
       )}
       {urteil === null ? (
         <div className="fi-tel-nach-chips" role="group" aria-label="Ergebnis festhalten (freiwillig)">
@@ -2574,6 +2579,8 @@ export function Softphone() {
                       aria-label={`${wer} zurückrufen`} title="Zurückrufen">
                 <MarkeHoerer size={16} />
               </button>
+              {/* E-595: Nummer keinem Kunden bekannt → hier zuordnen; das Gespräch kommt dann in dessen Akte. */}
+              {!z.personId && <AnrufZuordnen anrufId={z.id} onFertig={() => void laden()} />}
             </li>
           );
         })}

@@ -217,5 +217,21 @@ abschnitt("A8 „Ihr Prüfungsraum“ — neue Seite, nie im Index, eine Quelle 
   ok(/status !== "offen"/.test(seite) && /location\.replace\(`\/business\/angebot\//.test(seite), "schon gestartet/angenommen → Vertragsseite mit Prüf-Erlebnis");
 }
 
+abschnitt("A9 Team: Danke-Knopf, Vorrang-Anruf, Office-Liste");
+{
+  const kurz = lies("server/routes/fiaon-kurzlink.ts");
+  const bereit = lies("server/routes/fiaon-lead-selbst-pruefung.ts");
+  const start = lies("server/lib/fiaon-global-start.ts");
+  const startS = lies("shared/fiaon-global-start.ts");
+  const kc = lies("server/lib/fiaon-global-angebot-kapital-c.ts");
+  const motor = lies("server/lib/fiaon-lead-selbst-pruefung.ts");
+  ok(/res\.redirect\(302, selbst \? "\/business\/bereit" : "\/#gespraech"\)/.test(kurz), "Danke-Knopf: nur mit Schalter in den Prüfungsraum, sonst Kalender wie bisher");
+  ok(/gbCookieLesen\(/.test(bereit) && /nurFrisch: true/.test(bereit) && /leadStoppGrund\(lage\.stopp\)/.test(bereit) && /selbstPruefungEignung\(/.test(bereit), "Prüfungsraum nur über das gestempelte Cookie eines frischen Leads, mit Eignung und Stopp-Regeln");
+  ok(/leadCodeSichern\(lage\.anfrageId/.test(motor) && /=== SELBST_PRUEFUNG_WER\)/.test(motor), "früh angelegte Seite hängt an der Anfrage und wird wiedererkannt");
+  ok(/z\.erstellt_von === "Lead \(Selbst-Prüfung\)"/.test(kc) && /selbstNachEingang\(id\)/.test(kc), "nach „Prüfung starten“: Vorrang-Anruf (nur Seiten aus diesem Weg)");
+  ok(/schluessel: `global:\$\{ref\}:vorrang-anruf`/.test(motor) && /dringend: true/.test(motor), "Vorrang-Aufgabe mit Schlüssel (kein Doppel), dringend, heute");
+  ok(/mitPruefungsseite/.test(start) && /pruefungsseite\?: boolean/.test(startS) && /Prüfungsseite liegt bereit/.test(startS), "Office: Lead mit noch nicht gestarteter Prüfungsseite bleibt in der Anrufliste (mit Vermerk)");
+}
+
 console.log(`\n${fehler ? "✗" : "✓"} E-599 Prüfstand: ${geprueft - fehler}/${geprueft} grün${fehler ? `, ${fehler} FEHLER` : ""}`);
 process.exit(fehler ? 1 : 0);

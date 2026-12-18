@@ -295,7 +295,7 @@ export async function leadsLesen(jetzt: Date = new Date(), lauf: Lauf = sqlPool,
        GROUP BY 1`.catch(fehlt("die WhatsApp-Nachrichten")) as Promise<any[]> : Promise.resolve([] as any[]),
     // Angebote, die zu einer Karte gehören könnten (ohne Kooperationen, ohne zurückgezogene).
     lauf`
-      SELECT a.id, a.person_id, a.kunde, a.status, p.primary_phone, p.primary_email
+      SELECT a.id, a.person_id, a.kunde, a.status, a.erstellt_von, p.primary_phone, p.primary_email
         FROM fiaon_global_angebote a
         LEFT JOIN fiaon_persons p ON p.id = a.person_id
        WHERE a.fassung NOT LIKE 'IA-KOOP%' AND a.status IN ('offen', 'eingereicht', 'angenommen', 'abgelaufen')
@@ -319,11 +319,13 @@ export async function leadsLesen(jetzt: Date = new Date(), lauf: Lauf = sqlPool,
   // Angebot → Karte: dieselbe Zuordnung wie die Seite „Offene Angebote“ (karteZuordnen, E-554).
   const zuordnen = karten.map((f) => ({ id: Number(f.id), personId: f.person_id != null ? Number(f.person_id) : null, email: f.email || null, telefon: f.telefon ? String(f.telefon) : null, updatedAt: iso(f.updated_at) }));
   const mitAngebot = new Set<number>();
+  // E-599: die automatisch angelegte, noch nicht gestartete Prüfungsseite eines Leads — der Lead bleibt in der Anrufliste.
+  const mitPruefungsseite = new Set<number>();
   for (const a of angebote) {
     const k = angebotKontakt(a.kunde);
     const mailP = String(a.primary_email ?? "").trim().toLowerCase();
     const treffer = karteLesend({ personId: a.person_id != null ? Number(a.person_id) : null, email: k.email ?? (mailP || null), telefon: k.telefon ?? (a.primary_phone ? String(a.primary_phone) : null) }, zuordnen);
-    if (treffer) mitAngebot.add(treffer.firmaId);
+    if (treffer) (String(a.erstellt_von ?? "") === "Lead (Selbst-Prüfung)" && String(a.status) === "offen" ? mitPruefungsseite : mitAngebot).add(treffer.firmaId);
   }
   const auftragPid = new Set(auftraege.map((g) => Number(g.person_id)).filter((n) => n > 0));
   const auftragMail = new Set(auftraege.map((g) => String(g.email || "")).filter(Boolean));
@@ -360,6 +362,7 @@ export async function leadsLesen(jetzt: Date = new Date(), lauf: Lauf = sqlPool,
       nachricht, reaktionAm: reaktion,
       termin: termin ? { id: Number(termin.id), beginn: iso(termin.beginn)!, status: String(termin.status), bei: vorname(termin.bei) || null } : null,
       hatAngebot: mitAngebot.has(id),
+      pruefungsseite: !mitAngebot.has(id) && mitPruefungsseite.has(id),
       hatAuftrag: (pid != null && auftragPid.has(pid)) || (!!f.email && auftragMail.has(String(f.email))),
       wunsch, abgesagt: !!a?.abgesagt_am, selbst: !!l?.selbst || !!d?.selbst_am,
       eingangAm: iso(a?.eingang_am) ?? iso(f.global_am) ?? iso(f.created_at) ?? jetzt.toISOString(),

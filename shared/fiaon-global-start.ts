@@ -296,6 +296,11 @@ export interface LeadLage {
   /** Der maßgebliche Termin: ein gebuchter zuerst, sonst der jüngste. */
   termin: { id: number; beginn: string; status: string; bei: string | null } | null;
   hatAngebot: boolean;
+  /**
+   * E-599 (18.12.2026): Der Lead hat seine automatisch angelegte Prüfungsseite (Selbst-Prüfung), aber noch nicht gestartet — er
+   * bleibt in der Anrufliste (Hilfe-Anruf), die Zeile sagt es dazu. Gestartet zählt sie wie jedes Angebot (hatAngebot).
+   */
+  pruefungsseite?: boolean;
   hatAuftrag: boolean;
   /** Der gewählte Gesprächsweg (Mara auf WhatsApp): mail = „bitte schriftlich“. */
   wunsch: "telefon" | "mail" | "whatsapp" | null;
@@ -381,14 +386,14 @@ export function leadEinordnen(l: LeadLage, jetzt: Date, heute: string): LeadUrte
   if (n === 0) {
     const tag = startBerlinTag(l.eingangAm);
     const alter = tag ? startTageZwischen(tag, heute) : 0;
-    return u("neu", `Gemeldet ${startZeitWort(l.eingangAm, heute)} Uhr – noch nie angerufen.`, alter <= 0 ? "neu" : alter === 1 ? "1 Tag" : `${alter} Tage`, alter >= 1 ? "rot" : "warn", -zeitZahl(l.eingangAm));
+    return u("neu", `Gemeldet ${startZeitWort(l.eingangAm, heute)} Uhr – noch nie angerufen.${l.pruefungsseite ? " Seine Prüfungsseite liegt bereit (noch nicht gestartet)." : ""}`, alter <= 0 ? "neu" : alter === 1 ? "1 Tag" : `${alter} Tage`, alter >= 1 ? "rot" : "warn", -zeitZahl(l.eingangAm));
   }
   if (l.letzterAnruf?.ergebnis === "erreicht_interesse" && !spaeter) {
     return u("nachfassen", `Interesse am Telefon (${startTagWort(startBerlinTag(l.letzterAnruf.am), heute)}) – jetzt den Termin eintragen.`, "Termin?", "warn", -1e15);
   }
   if (spaeter) return u("spaeter", `Wieder dran ${startTagWort(l.wiedervorlage!, heute)} · ${versuche}${letzter ? ` · ${letzter}` : ""}`, startTagKurz(l.wiedervorlage!), "still", zeitZahl(`${l.wiedervorlage}T12:00:00Z`));
   if (!l.erreicht && n >= LEAD_VERSUCHE_HOECHSTENS) return u("ruhen", `${versuche}, nie erreicht – ruht.`, `${n}×`, "still", n);
-  return u("nachfassen", `${versuche}${letzter ? ` · ${letzter}` : ""}`, `${n}×`, n >= LEAD_VERSUCHE_HOECHSTENS - 1 ? "warn" : "still", n * 1e13 + zeitZahl(l.letzterAnruf?.am));
+  return u("nachfassen", `${versuche}${letzter ? ` · ${letzter}` : ""}${l.pruefungsseite ? " · Prüfungsseite liegt bereit" : ""}`, `${n}×`, n >= LEAD_VERSUCHE_HOECHSTENS - 1 ? "warn" : "still", n * 1e13 + zeitZahl(l.letzterAnruf?.am));
 }
 
 /** Die Blöcke, die die Vertriebs-Ansicht als Arbeit zeigt — in der Reihenfolge des Tages. */

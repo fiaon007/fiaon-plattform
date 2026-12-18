@@ -34,6 +34,7 @@ const VOR = process.env.PRUEF_VORSILBE || "";
 
 let gruen = 0;
 let rot = 0;
+const warte = (ms: number) => new Promise((r) => setTimeout(r, ms));
 function ok(name: string, bedingung: boolean, hinweis = ""): void {
   if (bedingung) { gruen++; console.log(`  ok    ${name}`); }
   else { rot++; console.log(`  ROT   ${name}${hinweis ? `  → ${hinweis}` : ""}`); }
@@ -138,7 +139,8 @@ async function main(): Promise<void> {
     if (p === "/telefon/kollegen") return antwort(route, { ok: true, kollegen: [
       { agentId: 7, name: "Zweite Beispiel", frei: true }, { agentId: 8, name: "Dritte Beispiel", frei: false } ] });
     if (p === "/telefon/4712/weiterleiten") return antwort(route, body?.an === 7 ? { ok: true, name: "Zweite Beispiel" } : { ok: false, error: "Attrappe: falscher Kollege" }, body?.an === 7 ? 200 : 409);
-    if (p === "/telefon/leitungstest") return antwort(route, { ok: false, error: "Attrappe: Im Prüfstand gibt es keinen echten Leitungstest." }, 503);
+    // Wie ein echter Server: kurz warten — sonst ist der Zwischenstand „läuft …“ weg, bevor der Test ihn liest (wackelte 2 von 4 Läufen).
+    if (p === "/telefon/leitungstest") { await warte(400); return antwort(route, { ok: false, error: "Attrappe: Im Prüfstand gibt es keinen echten Leitungstest." }, 503); }
     if (req.method() === "GET" && /\/(liste|treffer|offene|zeilen|eintraege|aufgaben)/.test(p)) return antwort(route, { ok: true, liste: [], treffer: [], zeilen: [] });
     return antwort(route, { ok: true });
   };
@@ -258,9 +260,9 @@ async function main(): Promise<void> {
   const abs = seite.locator('[data-fiaon="absender"]');
   await abs.waitFor({ timeout: 6_000 }).catch(() => {});
   const absText = async () => (await abs.innerText().catch(() => "")).replace(/\s+/g, " ");
-  ok("„Anrufen als …“ über dem Anrufknopf, Empfehlung 089 mit Preis", /Anrufen als/.test(await absText()) && /\+49 89 41434379/.test(await absText()) && /0,04 \$\/Min/.test(await absText()), await absText());
+  ok("„Anrufen als …“ über dem Anrufknopf, Empfehlung Deutschland (089) mit Preis", /Anrufen als/.test(await absText()) && /Deutschland/.test(await absText()) && /0,04 \$\/Min/.test(await absText()), await absText());
   await abs.locator(".fi-tel-absender-knopf").click();
-  ok("Die Liste zeigt Automatisch + vier eigene Nummern", (await abs.getByRole("option").count()) === 5, String(await abs.getByRole("option").count()));
+  ok("Die Liste zeigt Automatisch + vier eigene Nummern (mit voller Nummer)", (await abs.getByRole("option").count()) === 5 && /\+49 89 41434379/.test(await absText()) && /\+44 20 4538 2727/.test(await absText()), String(await abs.getByRole("option").count()));
   await seite.screenshot({ path: path.join(BILDER, `${VOR}3a-absender-liste.png`) });
   await abs.getByRole("option", { name: /Miami/ }).click();
   ok("Miami gewählt → Hinweis: hier teurer (0,38 statt 0,04 $/Min)", /kostet die Minute 0,38 \$\/Min statt 0,04 \$\/Min/.test(await absText()), await absText());

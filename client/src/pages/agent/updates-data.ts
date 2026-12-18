@@ -84,6 +84,28 @@ export interface AgentUpdate {
 // Neueste zuerst.
 export const AGENT_UPDATES: AgentUpdate[] = [
   {
+    // E-585 Nachtrag 9 (18.12.2026): Justin „das Softphone VIEL besser … Kunden in die Warteschleife mit Knopfdruck … an ALLES gedacht“.
+    id: "2026-12-18-e585-telefon-neu",
+    date: "2026-12-18",
+    category: "Neu",
+    important: true,
+    title: "Das Telefon ist neu: Halten, Weiterleiten, Nummer wählen",
+    summary:
+      "Das Telefon kann jetzt alles, was ein Büro-Telefon können muss – in neuem, ruhigem Design. "
+      + "Und ein Fehler ist weg: Bei angenommenen Hotline-Anrufen gingen Auflegen, Stumm und Tastatur vorher ins Leere.",
+    changes: [
+      "Halten: Der Kunde hört Musik und „Einen kleinen Moment bitte – ich bin gleich wieder für Sie da.“ (in seiner Sprache). Du hörst ihn solange nicht. Derselbe Knopf holt ihn zurück.",
+      "Weiterleiten: Tipp auf „Weiterleiten“ und wähle eine Kollegin oder einen Kollegen. Der Kunde wartet kurz, dann klingelt es dort. Nimmt niemand ab, kommt der Anruf zu dir zurück.",
+      "Anrufen als: Über dem Anrufknopf wählst du, mit welcher Nummer du anrufst (Deutschland, London, Miami, Kalifornien). „Automatisch“ nimmt die günstigste passende. Der Preis pro Minute steht daneben.",
+      "Namen tippen: Statt der Nummer kannst du einen Namen eintippen – Kunden, Global-Klienten und Firmen erscheinen, ein Tipp setzt die Nummer.",
+      "Lautsprecher wählbar (Zahnrad oben im Telefon), wenn dein Browser das kann.",
+    ],
+    howto: [
+      "Halten und Weiterleiten findest du im Gespräch in der Knopfreihe über dem roten Auflegen-Knopf.",
+      "Wichtig: Mit einer US-Nummer ist ein deutsches Handy etwa 9× so teuer – lass „Automatisch“ stehen, wenn es keinen Grund gibt.",
+    ],
+  },
+  {
     // E-585 Nachtrag 8 (18.12.2026): Twilio hat den Firmennachweis der FIAON LTD freigegeben — London ist da.
     id: "2026-12-18-e585-london-hotline",
     date: "2026-12-18",

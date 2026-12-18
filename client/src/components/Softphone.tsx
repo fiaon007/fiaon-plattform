@@ -2312,8 +2312,31 @@ export function Softphone() {
     const j = await r?.json().catch(() => null);
     if (!j?.ok) { setWeiterStand({ phase: "fehler", text: j?.error || "Keine Verbindung — bitte noch einmal." }); return; }
     setWeiterStand({ phase: "fertig", text: `Weitergeleitet an ${j.name}.` });
+    // Kurz stehen lassen (man sieht, dass es geklappt hat), dann zu — am Handy lag das Blatt sonst über „Auflegen“.
+    window.setTimeout(() => setWeiterOffen(false), 1500);
     setMeldung(`Weitergeleitet an ${j.name}. Der Kunde hört kurz Musik, dann klingelt es bei ${j.name}. Nimmt niemand ab, kommt er zu dir zurück.`);
   };
+
+  /** Die Kollegen-Liste — am Rechner unter der Leiste, am Handy als Vollbild (sonst rutscht Auflegen aus dem Bild). */
+  const weiterInhalt = () => (
+    <>
+      {kollegen == null && <p className="fi-tel-weiter-stand">Lädt …</p>}
+      {kollegen != null && kollegen.length === 0 && <p className="fi-tel-weiter-stand">Gerade niemand im Team erreichbar.</p>}
+      {kollegen?.map((k) => (
+        <button key={k.agentId} type="button" className="fi-tel-weiter-zeile" data-frei={k.frei ? "1" : "0"}
+                disabled={weiterStand?.phase === "laeuft" || weiterStand?.phase === "fertig"}
+                onClick={() => void weiterleitenAn(k)}>
+          <span className="fi-tel-weiter-name">{k.name}</span>
+          <span className="fi-tel-weiter-stand">{k.frei ? "am Rechner" : "nicht am Rechner"}</span>
+        </button>
+      ))}
+      {weiterStand && (
+        <p className="fi-tel-weiter-meldung" role={weiterStand.phase === "fehler" ? "alert" : "status"}
+           data-phase={weiterStand.phase}>{weiterStand.text}</p>
+      )}
+      <p className="fi-tel-weiter-fuss">Der Kunde hört kurz Musik. Nimmt niemand ab, kommt er zu dir zurück.</p>
+    </>
+  );
 
   /** Die Absendernummer für diesen Ruf: die eigene Wahl — oder bei „auto“ die Empfehlung für genau diese Nummer. */
   const absenderFuer = (ziel: string): string | null => {
@@ -2871,10 +2894,11 @@ export function Softphone() {
           // die Filterleiste, und ein Knopf, der Bedienelemente verdeckt, ist
           // kein Knopf, sondern ein Hindernis.
           right: 16, bottom: 12, width: 58, height: 58, borderRadius: 999,
-          background: "linear-gradient(160deg, #2563eb, #1d4ed8)",
+          // E-585 Nachtrag 9: Graphit statt Blau (Office-Regel E-567: kein Blau).
+          background: "linear-gradient(180deg, #3a3a3c, #1d1d1f)",
           color: "#fff",
-          boxShadow: "0 18px 40px -12px rgba(29,78,216,.65), inset 0 1px 0 rgba(255,255,255,.28)",
-          border: "1px solid rgba(255,255,255,.18)",
+          boxShadow: "0 1px 2px rgba(0,0,0,.22), 0 14px 32px -12px rgba(0,0,0,.55), inset 0 1px 0 rgba(255,255,255,.14)",
+          border: "1px solid rgba(255,255,255,.1)",
         }}
       >
         <MarkeHoerer size={23} />
@@ -2904,16 +2928,16 @@ export function Softphone() {
         }
         .fi-telefonknopf::after {
           content: ""; position: absolute; inset: -9px; border-radius: 999px;
-          background: radial-gradient(circle, rgba(37,99,235,.30), transparent 70%);
+          background: radial-gradient(circle, rgba(0,0,0,.16), transparent 70%);
           opacity: 0; transition: opacity 180ms; pointer-events: none;
         }
         .fi-telefonknopf:hover {
           transform: translateY(-5px) translateZ(30px) scale(1.07);
           box-shadow:
-            0 34px 68px -16px rgba(29,78,216,.82),
-            0 10px 24px -10px rgba(29,78,216,.5),
-            inset 0 1.5px 0 rgba(255,255,255,.42),
-            0 0 0 1px rgba(255,255,255,.24);
+            0 24px 48px -16px rgba(0,0,0,.5),
+            0 8px 18px -10px rgba(0,0,0,.35),
+            inset 0 1px 0 rgba(255,255,255,.2),
+            0 0 0 1px rgba(255,255,255,.12);
           filter: brightness(1.06);
         }
         .fi-telefonknopf:hover::after { opacity: 1; }
@@ -2921,8 +2945,8 @@ export function Softphone() {
         .fi-telefonknopf:focus-visible {
           outline: none;
           box-shadow:
-            0 0 0 3px #fff, 0 0 0 6px rgba(37,99,235,.55),
-            0 24px 50px -14px rgba(29,78,216,.7);
+            0 0 0 3px #fff, 0 0 0 6px rgba(29,29,31,.55),
+            0 18px 40px -14px rgba(0,0,0,.5);
         }
         @media (max-width: 640px) { .fi-telefonknopf { right: 14px; bottom: 76px; } }
         @media (prefers-reduced-motion: reduce) {
@@ -2937,12 +2961,12 @@ export function Softphone() {
            Komponente. */
         .fi-tel-punkt {
           width: 8px; height: 8px; border-radius: 999px; flex-shrink: 0;
-          background: rgba(191,214,247,.5);
+          background: #aeaeb2;
         }
-        .fi-tel-punkt[data-zustand="waehlt"] { background: #fcd34d; animation: fiTelPuls 1.1s ease-in-out infinite; }
-        .fi-tel-punkt[data-zustand="klingelt"] { background: #fcd34d; animation: fiTelPuls 1.1s ease-in-out infinite; }
-        .fi-tel-punkt[data-zustand="gespraech"] { background: #34d399; animation: fiTelPuls 1.6s ease-in-out infinite; }
-        .fi-tel-punkt[data-zustand="ergebnis"] { background: #fb923c; }
+        .fi-tel-punkt[data-zustand="waehlt"] { background: #ff9f0a; animation: fiTelPuls 1.1s ease-in-out infinite; }
+        .fi-tel-punkt[data-zustand="klingelt"] { background: #ff9f0a; animation: fiTelPuls 1.1s ease-in-out infinite; }
+        .fi-tel-punkt[data-zustand="gespraech"] { background: #34c759; animation: fiTelPuls 1.6s ease-in-out infinite; }
+        .fi-tel-punkt[data-zustand="ergebnis"] { background: #8e8e93; }
         @keyframes fiTelPuls {
           0%, 100% { opacity: 1; box-shadow: 0 0 0 0 currentColor; }
           50% { opacity: .55; box-shadow: 0 0 0 5px rgba(255,255,255,.06); }
@@ -3480,15 +3504,8 @@ export function Softphone() {
                 Menschen am Telefon.
                ══════════════════════════════════════════════════════════════ */}
             {stand.kontingent?.hinweis && (
-              <p data-fiaon="anruf-tagesstand"
-                 style={{
-                   margin: "0 0 12px", padding: "8px 11px",
-                   fontSize: 11.5, lineHeight: 1.5,
-                   color: "rgba(191,214,247,.62)",
-                   background: "rgba(191,214,247,.06)",
-                   border: "1px solid rgba(191,214,247,.12)",
-                   borderRadius: 12,
-                 }}>
+              /* E-585 Nachtrag 9: Aussehen in softphone.css (vorher blaue Inline-Farben, 11,5 px). */
+              <p data-fiaon="anruf-tagesstand" className="fi-tel-tagesstand">
                 {stand.kontingent.hinweis}
               </p>
             )}
@@ -4038,24 +4055,10 @@ export function Softphone() {
             </div>
 
             {/* ── E-585 Nachtrag 9 (Teil 2): AN WEN WEITERLEITEN? ─────────────── */}
-            {weiterOffen && (
+            {weiterOffen && !schmal && (
               <div className="fi-tel-weiter" role="dialog" aria-label="Weiterleiten an" data-fiaon="weiter-liste">
                 <p className="fi-tel-weiter-titel">An wen weiterleiten?</p>
-                {kollegen == null && <p className="fi-tel-weiter-stand">Lädt …</p>}
-                {kollegen != null && kollegen.length === 0 && <p className="fi-tel-weiter-stand">Gerade niemand im Team erreichbar.</p>}
-                {kollegen?.map((k) => (
-                  <button key={k.agentId} type="button" className="fi-tel-weiter-zeile" data-frei={k.frei ? "1" : "0"}
-                          disabled={weiterStand?.phase === "laeuft" || weiterStand?.phase === "fertig"}
-                          onClick={() => void weiterleitenAn(k)}>
-                    <span className="fi-tel-weiter-name">{k.name}</span>
-                    <span className="fi-tel-weiter-stand">{k.frei ? "am Rechner" : "nicht am Rechner"}</span>
-                  </button>
-                ))}
-                {weiterStand && (
-                  <p className="fi-tel-weiter-meldung" role={weiterStand.phase === "fehler" ? "alert" : "status"}
-                     data-phase={weiterStand.phase}>{weiterStand.text}</p>
-                )}
-                <p className="fi-tel-weiter-fuss">Der Kunde hört kurz Musik. Nimmt niemand ab, kommt er zu dir zurück.</p>
+                {weiterInhalt()}
               </div>
             )}
 
@@ -4096,6 +4099,24 @@ export function Softphone() {
             </div>
             <button type="button" className="fi-tel-voll-zurueck"
                     onClick={() => setTastenOffen(false)}>
+              Zurück zum Gespräch
+            </button>
+          </div>
+        )}
+        {weiterOffen && schmal && zustand === "gespraech" && (
+          <div className="fi-tel-voll" role="dialog" aria-label="Weiterleiten an">
+            <div className="fi-tel-voll-kopf">
+              <div className="min-w-0">
+                <p className="fi-tel-voll-titel">An wen weiterleiten?</p>
+                <p className="fi-tel-voll-unter">{kunde?.name ?? nummer} · {dauerText(sekunden)}</p>
+              </div>
+              <button type="button" onClick={() => setWeiterOffen(false)} aria-label="Weiterleiten schließen" className="fi-tel-zu">
+                <svg width="14" height="14" viewBox="0 0 20 20" fill="none" stroke="currentColor"
+                     strokeWidth={1.8} strokeLinecap="round"><path d="m5 5 10 10M15 5 5 15" /></svg>
+              </button>
+            </div>
+            <div className="fi-tel-voll-mitte fi-tel-weiter" data-fiaon="weiter-liste">{weiterInhalt()}</div>
+            <button type="button" className="fi-tel-voll-zurueck" onClick={() => setWeiterOffen(false)}>
               Zurück zum Gespräch
             </button>
           </div>

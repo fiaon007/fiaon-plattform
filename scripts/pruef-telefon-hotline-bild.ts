@@ -134,6 +134,10 @@ async function main(): Promise<void> {
       { tel: "+19516182692", anzeige: "+1 951 618 2692", land: "US", landDe: "USA · Kalifornien", preis: 0.3763 },
     ] });
     if (/^\/telefon\/\d+\/zuordnen$/.test(p)) return antwort(route, { ok: true, name: "Karl Beispiel", ref: "FIAON-PRUEF-0001", inAkte: true, meldung: "Zugeordnet — das Gespräch steht jetzt in der Akte." });
+    // E-585 Nachtrag 9 (Teil 2): Weiterleiten
+    if (p === "/telefon/kollegen") return antwort(route, { ok: true, kollegen: [
+      { agentId: 7, name: "Zweite Beispiel", frei: true }, { agentId: 8, name: "Dritte Beispiel", frei: false } ] });
+    if (p === "/telefon/4712/weiterleiten") return antwort(route, body?.an === 7 ? { ok: true, name: "Zweite Beispiel" } : { ok: false, error: "Attrappe: falscher Kollege" }, body?.an === 7 ? 200 : 409);
     if (p === "/telefon/leitungstest") return antwort(route, { ok: false, error: "Attrappe: Im Prüfstand gibt es keinen echten Leitungstest." }, 503);
     if (req.method() === "GET" && /\/(liste|treffer|offene|zeilen|eintraege|aufgaben)/.test(p)) return antwort(route, { ok: true, liste: [], treffer: [], zeilen: [] });
     return antwort(route, { ok: true });
@@ -326,7 +330,7 @@ async function main(): Promise<void> {
 
   // ── 5. Eingehender Anruf: Klingelfenster → Gespräch → Auflegen ───────────
   console.log("\n5. Eingehender Anruf");
-  await seite.evaluate(() => (window as any).__fiaonTelefonTest?.("+491701110001"));
+  await seite.evaluate(() => (window as any).__fiaonTelefonTest?.("+491701110001", 4712));
   const ein = seite.locator(".fi-ein");
   ok("Das Klingelfenster erscheint", await ein.waitFor({ timeout: 5_000 }).then(() => true).catch(() => false));
   const an = ein.getByRole("button", { name: "Annehmen" });
@@ -368,6 +372,18 @@ async function main(): Promise<void> {
   await seite.screenshot({ path: path.join(BILDER, `${VOR}5b-gehalten.png`) });
   await gesp.getByRole("button", { name: "Fortsetzen", exact: true }).click();
   ok("Nach „Fortsetzen“: Anzeige weg, Knopf wieder „Halten“", (await haltZeile.count()) === 0 && (await gesp.getByRole("button", { name: "Halten", exact: true }).count()) === 1);
+  // E-585 Nachtrag 9 (Teil 2): Weiterleiten
+  const weiterKnopf = gesp.getByRole("button", { name: "Weiterleiten", exact: true });
+  ok("Knopf „Weiterleiten“ ist da und frei", (await weiterKnopf.count()) === 1 && await weiterKnopf.isEnabled().catch(() => false));
+  await weiterKnopf.click();
+  const weiterListe = seite.locator('[data-fiaon="weiter-liste"]');
+  await weiterListe.locator(".fi-tel-weiter-zeile").first().waitFor({ timeout: 4_000 }).catch(() => {});
+  ok("Liste der Kollegen, „am Rechner“ sichtbar", (await weiterListe.locator(".fi-tel-weiter-zeile").count()) === 2 && /am Rechner/.test(await weiterListe.innerText().catch(() => "")));
+  await seite.screenshot({ path: path.join(BILDER, `${VOR}5c-weiterleiten.png`) });
+  await weiterListe.getByRole("button", { name: /Zweite Beispiel/ }).click();
+  await weiterListe.locator('[data-phase="fertig"]').waitFor({ timeout: 4_000 }).catch(() => {});
+  ok("Nach dem Tipp: „Weitergeleitet an …“ und Auftrag beim Server", /Weitergeleitet an Zweite Beispiel/.test(await weiterListe.innerText().catch(() => ""))
+    && gesendet.some((g) => g.pfad === "/telefon/4712/weiterleiten" && g.body?.an === 7), await weiterListe.innerText().catch(() => "—"));
   await gesp.getByRole("button", { name: "Auflegen" }).click();
   ok("Auflegen erreicht den ANGENOMMENEN Ruf (vorher ging es ins Leere)", await seite.evaluate(() => (window as any).__fiaonTestAufgelegt === true));
   await seite.locator('[data-ansicht="nach"]').waitFor({ timeout: 5_000 }).catch(() => {});

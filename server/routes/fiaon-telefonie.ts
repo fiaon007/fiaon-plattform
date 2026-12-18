@@ -916,6 +916,142 @@ router.post("/telefon/hotline/bein-ende", async (req: Request, res: Response) =>
   `.catch((e) => console.error("[HOTLINE] bein-ende:", e));
 });
 
+// ═══════════════════════════════════════════════════════════════════════════
+// E-585 NACHTRAG 9 (Teil 2): WEITERLEITEN AN EINEN KOLLEGEN — siehe server/lib/fiaon-weiterleiten.ts
+// ═══════════════════════════════════════════════════════════════════════════
+/** GET /telefon/kollegen — wer kann übernehmen? „frei“ = Office-Telefon gerade offen. */
+router.get("/telefon/kollegen", requireAgent, async (req: AgentRequest, res: Response) => {
+  try {
+    const { kollegenFuerWeiterleitung } = await import("../lib/fiaon-weiterleiten");
+    res.json({ ok: true, kollegen: await kollegenFuerWeiterleitung(req.agent!.id) });
+  } catch (err) {
+    console.error("[WEITER] kollegen:", err);
+    res.status(500).json({ ok: false, error: "Serverfehler" });
+  }
+});
+
+/** POST /telefon/:id/weiterleiten {an} — das laufende Gespräch an einen Kollegen geben. */
+router.post("/telefon/:id/weiterleiten", requireAgent, async (req: AgentRequest, res: Response) => {
+  try {
+    const anrufId = Number(req.params.id) || 0;
+    const an = Number(req.body?.an) || 0;
+    if (!anrufId || !an) return res.status(400).json({ ok: false, error: "Wen? Bitte einen Kollegen wählen." });
+    const [ich] = (await sqlPool`SELECT COALESCE(NULLIF(first_name, ''), name) AS name FROM fiaon_agents WHERE id = ${req.agent!.id}`.catch(() => [])) as any[];
+    const { weiterleiten } = await import("../lib/fiaon-weiterleiten");
+    const r = await weiterleiten({ anrufId, vonAgent: req.agent!.id, vonName: String(ich?.name ?? req.agent!.name ?? "Kollege"), anAgent: an });
+    if (!r.ok) return res.status(409).json({ ok: false, error: r.fehler });
+    res.json({ ok: true, name: r.name });
+  } catch (err) {
+    console.error("[WEITER] weiterleiten:", err);
+    res.status(500).json({ ok: false, error: "Serverfehler" });
+  }
+});
+
+/** POST /telefon/weiter/warten — die Schlange des weitergeleiteten Kunden: Musik oder <Leave/>. */
+router.post("/telefon/weiter/warten", async (req: Request, res: Response) => {
+  if (!(await nurTwilio(req, res))) return;
+  res.type("text/xml");
+  try {
+    const { twimlWeiterWarten } = await import("../lib/fiaon-weiterleiten");
+    const [c] = (await sqlPool`SELECT weiterleitung FROM fiaon_calls WHERE id = ${anrufKennung(req)}`.catch(() => [])) as any[];
+    res.send(twimlWeiterWarten({ wartezeit: Number((req.body as any)?.QueueTime ?? 0), sprache: req.query?.sprache === "en" ? "en" : "de", stand: c?.weiterleitung ?? null }));
+  } catch (err) {
+    console.error("[WEITER] warten:", err);
+    res.send(`<?xml version="1.0" encoding="UTF-8"?><Response><Leave/></Response>`);
+  }
+});
+
+/** POST /telefon/weiter/nach — die Schlange ist vorbei: verbunden (fertig), aufgelegt, oder niemand → Mailbox. */
+router.post("/telefon/weiter/nach", async (req: Request, res: Response) => {
+  if (!(await nurTwilio(req, res))) return;
+  res.type("text/xml");
+  const b = (req.body ?? {}) as any;
+  const anrufId = anrufKennung(req);
+  const sprache = req.query?.sprache === "en" ? "en" : "de";
+  const ergebnis = String(b.QueueResult || "");
+  const schlange = String(b.QueueSid || "");
+  if (schlange) setImmediate(() => void (async () => {
+    const { twilioClient } = await import("../lib/fiaon-aras-twilio-client");
+    await (await twilioClient()).queues(schlange).remove().catch(() => {});
+  })().catch(() => {}));
+  try {
+    if (ergebnis === "bridged" || ergebnis === "bridging-in-process") return res.send(xmlAuflegen);
+    await sqlPool`UPDATE fiaon_calls SET weiterleitung = weiterleitung || ${sqlPool.json({ ende: true } as any)} WHERE id = ${anrufId} AND weiterleitung IS NOT NULL`.catch(() => {});
+    if (ergebnis === "hangup") {
+      console.warn(`[WEITER] Anruf #${anrufId}: Kunde legte in der Weiterleitung auf (${b.QueueTime ?? "?"} s)`);
+      return res.send(xmlLeer);
+    }
+    console.warn(`[WEITER] Anruf #${anrufId}: niemand übernahm (${ergebnis || "?"}) → Mailbox`);
+    const { twiml, twimlMailbox } = await import("../lib/fiaon-hotline");
+    return res.send(twiml(twimlMailbox({ anrufId: anrufId || null, sprache })));
+  } catch (err) {
+    console.error("[WEITER] nach:", err);
+    return res.send(xmlAuflegen);
+  }
+});
+
+/** POST /telefon/weiter/bein — ein Telefon hat den weitergeleiteten Ruf angenommen → Kunden abholen. */
+router.post("/telefon/weiter/bein", async (req: Request, res: Response) => {
+  if (!(await nurTwilio(req, res))) return;
+  res.type("text/xml");
+  const anrufId = anrufKennung(req);
+  const neuId = Number(String(req.query?.neu || "").replace(/\D/g, "")) || 0;
+  const agentId = Number(String(req.query?.agent || "").replace(/\D/g, "")) || 0;
+  try {
+    const { weiterAnnehmen, twimlWeiterAbholen } = await import("../lib/fiaon-weiterleiten");
+    if (anrufId && neuId && await weiterAnnehmen({ anrufId, neuId, agentId })) {
+      console.log(`[WEITER] Anruf #${anrufId}: übernommen von #${agentId} (Zeile #${neuId})`);
+      return res.send(twimlWeiterAbholen(anrufId, neuId));
+    }
+    return res.send(`<?xml version="1.0" encoding="UTF-8"?><Response><Say language="de-DE" voice="Polly.Vicki-Neural">Der Anruf wurde bereits übernommen.</Say><Hangup/></Response>`);
+  } catch (err) {
+    console.error("[WEITER] bein:", err);
+    return res.send(xmlAuflegen);
+  }
+});
+
+/** POST /telefon/weiter/bein-dial — das Gespräch des Übernehmenden ist vorbei (oder die Schlange war noch leer). */
+router.post("/telefon/weiter/bein-dial", async (req: Request, res: Response) => {
+  if (!(await nurTwilio(req, res))) return;
+  res.type("text/xml");
+  const anrufId = anrufKennung(req);
+  const neuId = Number(String(req.query?.neu || "").replace(/\D/g, "")) || 0;
+  const versuch = Number(req.query?.versuch) || 1;
+  const dauer = Number((req.body as any)?.DialCallDuration ?? 0) || 0;
+  try {
+    if (dauer > 0 || versuch >= 3) {
+      if (neuId) await sqlPool`UPDATE fiaon_calls SET status = 'beendet', ende = COALESCE(ende, NOW()),
+                                 dauer_sek = COALESCE(dauer_sek, ${dauer || null}), updated_at = NOW()
+                                WHERE id = ${neuId} AND status = 'laeuft'`.catch(() => {});
+      return res.send(xmlAuflegen);
+    }
+    const { twimlWeiterAbholen } = await import("../lib/fiaon-weiterleiten");
+    const x = twimlWeiterAbholen(anrufId, neuId, versuch + 1).replace("<Response>\n  ", "<Response>\n  <Pause length=\"1\"/>\n  ");
+    return res.send(x);
+  } catch (err) {
+    console.error("[WEITER] bein-dial:", err);
+    return res.send(xmlAuflegen);
+  }
+});
+
+/** POST /telefon/weiter/bein-ende — der Ruf ans Telefon ist vorbei. Niemand angenommen → Rückweg bzw. Mailbox. */
+router.post("/telefon/weiter/bein-ende", async (req: Request, res: Response) => {
+  if (!(await nurTwilio(req, res))) return;
+  res.type("text/xml").send(xmlLeer);
+  const anrufId = anrufKennung(req);
+  const neuId = Number(String(req.query?.neu || "").replace(/\D/g, "")) || 0;
+  if (!anrufId || !neuId) return;
+  try {
+    const [c] = (await sqlPool`SELECT weiterleitung FROM fiaon_calls WHERE id = ${anrufId}`.catch(() => [])) as any[];
+    const st = c?.weiterleitung;
+    if (!st || st.angenommen != null || Number(st.neu) !== neuId) return;
+    const { weiterNiemand } = await import("../lib/fiaon-weiterleiten");
+    await weiterNiemand(anrufId, neuId);
+  } catch (err) {
+    console.error("[WEITER] bein-ende:", err);
+  }
+});
+
 /**
  * POST /telefon/pruef-ziel — das Prüfziel (eine FIAON-eigene US-Nummer, ENV TELEFON_PRUEFZIEL) nimmt ab,
  * drückt die 1 und sagt einen Satz. Nur für Rufe von unserer Hotline-Nummer; alle anderen werden abgewiesen.
@@ -1680,7 +1816,8 @@ router.post("/telefon/aufnahme", async (req: Request, res: Response) => {
             dauer_sek = COALESCE(dauer_sek, ${Number(b?.RecordingDuration ?? 0) || null}),
             updated_at = NOW()
         WHERE id = COALESCE(
-          (SELECT id FROM fiaon_calls WHERE id = ${anrufId} AND (twilio_sid IS NULL OR twilio_sid = ${sid})),
+          -- E-585 Nachtrag 9: nach dem Weiterleiten läuft die Aufnahme am Kunden-Bein für die Zeile des Kollegen.
+          (SELECT id FROM fiaon_calls WHERE id = ${anrufId} AND (twilio_sid IS NULL OR twilio_sid = ${sid} OR weiterleitung->>'kunde_sid' = ${sid})),
           (SELECT id FROM fiaon_calls WHERE twilio_sid = ${sid} ORDER BY id LIMIT 1)
         )
           AND (recording_sid IS NULL OR recording_sid = ${String(b?.RecordingSid || "")})

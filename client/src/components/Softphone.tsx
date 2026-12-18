@@ -691,6 +691,10 @@ export function Softphone() {
     liste: { tel: string; anzeige: string; land: string; landDe: string; preis: number | null }[];
   } | null>(null);
   const [absenderOffen, setAbsenderOffen] = useState(false);
+  // Weiterleiten (Teil 2): Liste der Kollegen und der Stand.
+  const [weiterOffen, setWeiterOffen] = useState(false);
+  const [kollegen, setKollegen] = useState<{ agentId: number; name: string; frei: boolean }[] | null>(null);
+  const [weiterStand, setWeiterStand] = useState<{ phase: "laeuft" | "fertig" | "fehler"; text: string } | null>(null);
   // Lautsprecher (Ausgabegerät) — nur wo der Browser es kann (Chrome/Edge).
   const [lautsprecher, setLautsprecher] = useState<{ deviceId: string; label: string }[]>([]);
   const [lautsprecherId, setLautsprecherId] = useState<string>(() => {
@@ -805,6 +809,8 @@ export function Softphone() {
     setGehalten(null);
     setHalteOhneMusik(false);
     halteMischer.current?.zuruecksetzen();
+    setWeiterOffen(false);
+    setWeiterStand(null);
   }, [zustand]);
   // E-585 Nachtrag 9: Absender + Preis je Minute für die getippte Nummer (entprellt, nur im Wählfeld).
   useEffect(() => {
@@ -1161,8 +1167,9 @@ export function Softphone() {
   // Die Attrappe erzeugt KEINEN Anruf: `accept` und `reject` tun nichts.
   // ══════════════════════════════════════════════════════════════════════════
   useEffect(() => {
-    (window as any).__fiaonTelefonTest = (von: string) => {
+    (window as any).__fiaonTelefonTest = (von: string, anruf?: number) => {
       setEingehend({
+        anruf: anruf ?? null,
         // E-585 Nachtrag 9: wie ein echter Ruf — Auflegen/Stumm/Tastatur/Halten greifen auf ihn zu.
         ruf: { accept: () => {}, reject: () => {}, on: () => {}, mute: () => {}, sendDigits: () => {}, getRemoteStream: () => null,
                disconnect: () => { (window as any).__fiaonTestAufgelegt = true; } },
@@ -1720,7 +1727,12 @@ export function Softphone() {
         const vonAras = cp?.get?.("von") === "aras";
         const arasGrund = String(cp?.get?.("grund") ?? "");
         const anrufKennung = Number(cp?.get?.("anruf") || 0) || null;
-        setEingehend({ ruf, von, anruf: anrufKennung, kunde: null, grund: vonAras ? `Übergabe von Aras${arasGrund && arasGrund !== "wunsch" ? ` (${ARAS_GRUND[arasGrund] ?? arasGrund})` : " — der Kunde möchte mit dir sprechen"}` : null, fuerMich: vonAras ? true : null, aras: vonAras });
+        // E-585 Nachtrag 9 (Teil 2): ein weitergeleiteter Anruf — wer gibt ihn mir?
+        const weiterArt = String(cp?.get?.("weiter") ?? "");
+        const weiterText = weiterArt === "zurueck"
+          ? `Zurück zu dir — ${String(cp?.get?.("von_name") ?? "Kollege")}`
+          : weiterArt ? `Weitergeleitet von ${String(cp?.get?.("von_name") ?? "Kollege")}` : null;
+        setEingehend({ ruf, von, anruf: anrufKennung, kunde: null, grund: weiterText ? weiterText : vonAras ? `Übergabe von Aras${arasGrund && arasGrund !== "wunsch" ? ` (${ARAS_GRUND[arasGrund] ?? arasGrund})` : " — der Kunde möchte mit dir sprechen"}` : null, fuerMich: vonAras ? true : null, aras: vonAras });
         if (vonAras) {
           void fetch(`/api/fiaon/agent/aras/uebergabe/${encodeURIComponent(String(cp?.get?.("anruf") ?? ""))}`, { credentials: "include" })
             .then((r) => r.json())
@@ -1751,7 +1763,7 @@ export function Softphone() {
             // E-585: Die Hotline gibt die gewählte Sprache mit (Taste 2 = English).
             const englisch = (ruf?.customParameters as Map<string, string> | undefined)?.get?.("sprache") === "en";
             setEingehend((v) => v && v.von === von
-              ? { ...v, kunde: j.kunde, grund: `${j.grund ?? ""}${englisch ? " · Anrufer spricht Englisch" : ""}`, fuerMich: j.fuerMich } : v);
+              ? { ...v, kunde: j.kunde, grund: `${weiterText ? `${weiterText}${j.grund ? " · " : ""}` : ""}${j.grund ?? ""}${englisch ? " · Anrufer spricht Englisch" : ""}`, fuerMich: weiterText ? true : j.fuerMich } : v);
           })
           .catch((e) => {
             console.error("[TELEFON] Anrufer nicht aufgeloest:", e);
@@ -2279,6 +2291,28 @@ export function Softphone() {
     if (!mitMusik) { try { c.mute?.(an ? true : stumm); } catch { /* ohne Verbindung wirkungslos */ } }
     setHalteOhneMusik(an && !mitMusik);
     setGehalten(an ? Date.now() : null);
+  };
+
+  /** E-585 Nachtrag 9 (Teil 2): die Kollegen-Liste öffnen. */
+  const weiterOeffnen = async () => {
+    setWeiterOffen((v) => !v);
+    setWeiterStand(null);
+    const r = await fetch("/api/fiaon/telefon/kollegen", { credentials: "include" }).catch(() => null);
+    const j = await r?.json().catch(() => null);
+    setKollegen(j?.ok && Array.isArray(j.kollegen) ? j.kollegen : []);
+  };
+  /** Das laufende Gespräch an einen Kollegen geben. Dein Teil endet von selbst, sobald der Kunde wartet. */
+  const weiterleitenAn = async (k: { agentId: number; name: string }) => {
+    if (!callId) { setWeiterStand({ phase: "fehler", text: "Dieses Gespräch hat noch keine Kennung — bitte kurz warten und erneut versuchen." }); return; }
+    setWeiterStand({ phase: "laeuft", text: `Leite an ${k.name} weiter …` });
+    const r = await fetch(`/api/fiaon/telefon/${callId}/weiterleiten`, {
+      method: "POST", credentials: "include", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ an: k.agentId }),
+    }).catch(() => null);
+    const j = await r?.json().catch(() => null);
+    if (!j?.ok) { setWeiterStand({ phase: "fehler", text: j?.error || "Keine Verbindung — bitte noch einmal." }); return; }
+    setWeiterStand({ phase: "fertig", text: `Weitergeleitet an ${j.name}.` });
+    setMeldung(`Weitergeleitet an ${j.name}. Der Kunde hört kurz Musik, dann klingelt es bei ${j.name}. Nimmt niemand ab, kommt er zu dir zurück.`);
   };
 
   /** Die Absendernummer für diesen Ruf: die eigene Wahl — oder bei „auto“ die Empfehlung für genau diese Nummer. */
@@ -3980,6 +4014,18 @@ export function Softphone() {
                   </svg>
                   <span className="fi-tel-rund-wort">Notiz</span>
                 </button>
+                {/* E-585 Nachtrag 9 (Teil 2): WEITERLEITEN — Kunde wartet kurz, dann klingelt der Kollege. */}
+                <button type="button" onClick={() => void weiterOeffnen()}
+                        disabled={!!bruecke || zustand !== "gespraech" || !callId}
+                        className="fi-tel-rund" data-art="weiter" data-an={weiterOffen ? "1" : "0"}
+                        aria-label="Weiterleiten" data-fiaon="weiterleiten"
+                        title="An einen Kollegen weiterleiten">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                       strokeWidth={1.6} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                    <path d="M15 5l5 5-5 5" /><path d="M20 10H9a5 5 0 0 0-5 5v4" />
+                  </svg>
+                  <span className="fi-tel-rund-wort">Weiterleiten</span>
+                </button>
               </div>
               <button type="button" onClick={auflegen} className="fi-tel-auflegen" aria-label="Auflegen">
                 <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor"
@@ -3990,6 +4036,28 @@ export function Softphone() {
                 <span className="fi-tel-auflegen-wort">Auflegen</span>
               </button>
             </div>
+
+            {/* ── E-585 Nachtrag 9 (Teil 2): AN WEN WEITERLEITEN? ─────────────── */}
+            {weiterOffen && (
+              <div className="fi-tel-weiter" role="dialog" aria-label="Weiterleiten an" data-fiaon="weiter-liste">
+                <p className="fi-tel-weiter-titel">An wen weiterleiten?</p>
+                {kollegen == null && <p className="fi-tel-weiter-stand">Lädt …</p>}
+                {kollegen != null && kollegen.length === 0 && <p className="fi-tel-weiter-stand">Gerade niemand im Team erreichbar.</p>}
+                {kollegen?.map((k) => (
+                  <button key={k.agentId} type="button" className="fi-tel-weiter-zeile" data-frei={k.frei ? "1" : "0"}
+                          disabled={weiterStand?.phase === "laeuft" || weiterStand?.phase === "fertig"}
+                          onClick={() => void weiterleitenAn(k)}>
+                    <span className="fi-tel-weiter-name">{k.name}</span>
+                    <span className="fi-tel-weiter-stand">{k.frei ? "am Rechner" : "nicht am Rechner"}</span>
+                  </button>
+                ))}
+                {weiterStand && (
+                  <p className="fi-tel-weiter-meldung" role={weiterStand.phase === "fehler" ? "alert" : "status"}
+                     data-phase={weiterStand.phase}>{weiterStand.text}</p>
+                )}
+                <p className="fi-tel-weiter-fuss">Der Kunde hört kurz Musik. Nimmt niemand ab, kommt er zu dir zurück.</p>
+              </div>
+            )}
 
             {/* ── DTMF: am Rechner unter der Leiste, am Handy Vollbild ────
                 „Wähltastatur als eigene Vollbild-Ansicht (umschalten, nicht

@@ -15,6 +15,7 @@ import { Router, type Response, type NextFunction, type Request } from "express"
 import multer from "multer";
 import { sqlPool } from "../lib/db-pool";
 import { requireChef, type ChefRequest } from "./fiaon-chef-zugang";
+import { hasAdminCode } from "./fiaon-admin-zugang";
 import {
   globalEtappeSetzen, globalNaechsterSchrittSetzen, globalBereichStichtag, globalFristAnlegen, globalFristAendern, globalFristLoeschen,
   globalNotizSchreiben, globalDokumentLesen, globalDokumentEntfernen, globalZugangSenden, globalAbschliessen, type BereichAgent, type DateiEin,
@@ -306,8 +307,15 @@ router.delete("/chef/global/mandate/:ref/dokument/:id", requireChef("leitung"), 
 });
 
 // ── Anfragen ─────────────────────────────────────────────────────────────────
+// E-604 Nachtrag (19.12.2026): Wer mit dem Inhaber-Code angemeldet ist (ohne eigenen Zugang), ist Justin — im Portal steht
+// dann „Justin Schwarzott“ (und „… ist dem Chat beigetreten“) statt „Chefbüro“. Nur für die Antwort an den Kunden.
+const INHABER_NAME = "Justin Schwarzott";
 router.post("/chef/global/mandate/:ref/antwort", requireChef("leitung"), async (req, res) => {
-  try { antwort(res, await globalMandatAntwort(ref(req), { text: req.body?.text, mitteilen: req.body?.mitteilen }, await wer(req))); }
+  try {
+    const a = await wer(req);
+    const agent = !a.id && hasAdminCode(req) ? { id: 0, name: INHABER_NAME } : a;
+    antwort(res, await globalMandatAntwort(ref(req), { text: req.body?.text, mitteilen: req.body?.mitteilen }, agent));
+  }
   catch (e) { fehler(res, "antwort", e); }
 });
 router.post("/chef/global/mandate/:ref/anfragen-gelesen", requireChef("leitung"), async (req, res) => {

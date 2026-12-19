@@ -42,6 +42,13 @@ const alt = (pfad: string): string | null => {
   try { return execFileSync("git", ["show", `${BASIS}:${pfad}`], { cwd: WURZEL, encoding: "utf8", maxBuffer: 64 * 1024 * 1024, stdio: ["ignore", "pipe", "ignore"] }); }
   catch { return null; }
 };
+// Live-Stand (Vorgabe origin/main): Was eine ANDERE Arbeit auf main schon entfernt hat (z. B. E-585 Telefon),
+// zählt nicht als Verlust dieses Umbaus — rot nur, wenn main es noch hat und der Umbau es verliert (19.12.2026).
+const LIVE = process.env.E567_LIVE || "origin/main";
+const live = (pfad: string): string | null => {
+  try { return execFileSync("git", ["show", `${LIVE}:${pfad}`], { cwd: WURZEL, encoding: "utf8", maxBuffer: 64 * 1024 * 1024, stdio: ["ignore", "pipe", "ignore"] }); }
+  catch { return null; }
+};
 const ohneKommentare = (s: string) => s.replace(/\/\*[\s\S]*?\*\//g, "").replace(/(^|[^:"'`])\/\/[^\n]*/g, "$1");
 
 function merkmale(src: string) {
@@ -80,10 +87,12 @@ for (const p of umgezogen) {
     .flatMap((b) => [`${b}.tsx`, `${b}/index.tsx`]).filter((f) => { try { statSync(f); return !alt(relative(WURZEL, f)); } catch { return false; } });
   const jetzt = [jetztSrc, ...ausgelagert.map((f) => readFileSync(f, "utf8"))].join("\n");
   const v = merkmale(vorher), n = merkmale(jetzt);
-  const fehlt = (a: Set<string>, b: Set<string>) => Array.from(a).filter((x) => !b.has(x));
-  ok(fehlt(v.api, n.api).length === 0, `${rel}: alle Server-Aufrufe noch da (${v.api.size})`, fehlt(v.api, n.api));
-  ok(fehlt(v.ziele, n.ziele).length === 0, `${rel}: alle Link-Ziele noch da (${v.ziele.size})`, fehlt(v.ziele, n.ziele));
-  ok(fehlt(v.handler, n.handler).length === 0, `${rel}: alle Handler noch verdrahtet (${v.handler.size})`, fehlt(v.handler, n.handler));
+  const liveSrc = live(rel);
+  const l = liveSrc ? merkmale(liveSrc) : null;
+  const fehlt = (a: Set<string>, b: Set<string>, nochLive?: Set<string>) => Array.from(a).filter((x) => !b.has(x) && (!nochLive || nochLive.has(x)));
+  ok(fehlt(v.api, n.api, l?.api).length === 0, `${rel}: alle Server-Aufrufe noch da (${v.api.size})`, fehlt(v.api, n.api, l?.api));
+  ok(fehlt(v.ziele, n.ziele, l?.ziele).length === 0, `${rel}: alle Link-Ziele noch da (${v.ziele.size})`, fehlt(v.ziele, n.ziele, l?.ziele));
+  ok(fehlt(v.handler, n.handler, l?.handler).length === 0, `${rel}: alle Handler noch verdrahtet (${v.handler.size})`, fehlt(v.handler, n.handler, l?.handler));
   ok(n.felder >= v.felder, `${rel}: Eingabefelder ${v.felder} → ${n.felder}`);
   // Räume: gar kein alert()/confirm(). Rahmen-Teile (z. B. shared.tsx mit dem Rückfall außerhalb der Hülle): nur kein NEUES.
   const istRaum = /useNeueSeite\(|office-neu\/bausteine/.test(jetzt);

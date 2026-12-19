@@ -184,6 +184,8 @@
 .cb.cb-apple .cb-rund { background: rgba(255, 255, 255, .10); border-color: rgba(255, 255, 255, .20); transition: background .25s, transform .35s cubic-bezier(.34, 1.56, .64, 1); }
 .cb.cb-apple .cb-rund:hover { background: rgba(255, 255, 255, .2); transform: scale(1.06); }
 .cb.cb-apple .cb-stufe { background: rgba(255, 255, 255, .10); border-color: rgba(255, 255, 255, .22); color: rgba(255, 255, 255, .88); }
+.cb.cb-apple .cb-justin-chat { background: rgba(255, 255, 255, .10); border-color: rgba(255, 255, 255, .24); color: rgba(255, 255, 255, .92); }
+.cb.cb-apple .cb-justin-chat:hover { background: rgba(255, 255, 255, .18); border-color: rgba(255, 255, 255, .38); }
 
 /* Seitenwechsel: weich einblenden — nur beim Erscheinen (backwards), danach keine Verschiebung,
    damit feste Dialoge in den Seiten an ihrem Platz bleiben. */

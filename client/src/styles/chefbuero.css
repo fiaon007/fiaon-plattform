@@ -29,6 +29,10 @@
 /* Stufen-Chip */
 .cb-stufe{display:flex;align-items:center;gap:7px;padding:7px 12px;border-radius:999px;background:linear-gradient(135deg,rgba(37,99,235,.3),rgba(37,99,235,.08));border:1px solid rgba(96,165,250,.35);color:#93c5fd;font:500 11px/1 'Inter',sans-serif;letter-spacing:.08em;text-transform:uppercase;white-space:nowrap}
 .cb-stufe .punkt{width:8px;height:8px;border-radius:50%;background:#34d399;box-shadow:0 0 0 3px rgba(52,211,153,.18)}
+/* E-608: Knopf „Justin-Chat" (nur Inhaber) — Glas, dünn, wie die Suche */
+.cb-justin-chat{display:flex;align-items:center;gap:7px;padding:7px 13px;border-radius:999px;background:rgba(255,255,255,.07);border:1px solid rgba(127,182,255,.30);color:#dbeafe;font:500 12px/1 'Inter',sans-serif;letter-spacing:.01em;white-space:nowrap;cursor:pointer;transition:background .2s,border-color .2s,color .2s,box-shadow .2s}
+.cb-justin-chat:hover{background:rgba(40,141,250,.16);border-color:rgba(127,182,255,.55);color:#fff;box-shadow:0 8px 24px -12px rgba(40,141,250,.55)}
+.cb-justin-chat:focus-visible{outline:2px solid #288DFA;outline-offset:2px}
 .cb-rund{width:36px;height:36px;border-radius:11px;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.06);color:#cbd5e1;display:grid;place-items:center;cursor:pointer;font-size:15px}
 .cb-rund:hover{background:rgba(255,255,255,.12);color:#fff}
 .cb-burger{display:none;width:40px;height:40px;border-radius:11px;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.06);color:#e5e7eb;place-items:center;cursor:pointer}
@@ -121,6 +125,8 @@
 @media(max-width:700px){
   .cb-kacheln{grid-template-columns:minmax(0, 1fr)}
   .cb-stufe{padding:6px 10px;font-size:10px}
+  .cb-justin-chat{padding:0;width:36px;height:36px;border-radius:11px;justify-content:center}
+  .cb-justin-chat span{display:none}
   .cb-anmeldung-karte{padding:28px 20px 20px}
 }
 @media(min-width:961px){.cb-schublade,.cb-schublade-hintergrund{display:none}}

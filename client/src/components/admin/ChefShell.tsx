@@ -32,6 +32,7 @@ import { agentSitzung } from "@/lib/office-zustand";
 import { WaPauseBand } from "./ChefWaPause";
 // E-336: die Suche im Kopf (⌘K / Strg+K) — Seiten, Räume, Kunden.
 import { ChefSuche } from "./ChefSuche";
+import { justinChatOeffnen } from "@/lib/justin-chat";
 import "@/styles/chefbuero.css";
 import "@/styles/chefbuero-seiten.css";
 // 08.10.2026 (Justin): Glas-Design — eine Schicht über allen Raum-Stilen, aktiv über .cb-glas (chefbuero-glas.css).
@@ -685,6 +686,14 @@ export function ChefShell({ stufe, name, titel, raumKey, onAbmelden, children, r
           <button type="button" className="cb-rund cb-suche-rund" onClick={() => setSucheOffen(true)} aria-label="Suchen">
             <Search size={16} strokeWidth={1.75} />
           </button>
+          {/* E-608 (19.12.2026): der echte Claude-Chat als eigenes Fenster — nur für den Inhaber (Justins Zugang). */}
+          {stufe === "inhaber" && (
+            <button type="button" className="cb-justin-chat" onClick={justinChatOeffnen}
+                    title="Justin-Chat öffnen — derselbe Claude-Chat wie am Mac, als eigenes Fenster" aria-label="Justin-Chat öffnen">
+              <MessageSquare size={15} strokeWidth={1.75} />
+              <span>Justin-Chat</span>
+            </button>
+          )}
           <span className="cb-stufe" title={`Angemeldet als ${titel || STUFEN_NAME[stufe]} (Stufe ${STUFEN_NAME[stufe]})`}>
             <span className="punkt" />{titel || STUFEN_NAME[stufe]}
           </span>
@@ -721,6 +730,11 @@ export function ChefShell({ stufe, name, titel, raumKey, onAbmelden, children, r
         </div>
         <nav className="cb-schublade-liste"><Liste inSchublade /></nav>
         <div className="cb-schublade-fuss">
+          {stufe === "inhaber" && (
+            <button type="button" className="cb-schublade-chat" onClick={() => { setMenueOffen(false); justinChatOeffnen(); }}>
+              <MessageSquare size={17} /><span>Justin-Chat</span>
+            </button>
+          )}
           <button type="button" onClick={onAbmelden}><LogOut size={17} /><span>Abmelden</span></button>
         </div>
       </aside>

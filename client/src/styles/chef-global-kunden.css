@@ -263,6 +263,10 @@
 .cgn-blase.kunde { align-self: flex-start; background: #fff; border: 1px solid var(--cgn-linie); border-bottom-left-radius: 6px; }
 .cgn-blase.fiaon { align-self: flex-end; background: linear-gradient(180deg, #3d9bff, var(--cgn-tiefe)); color: #fff; border-bottom-right-radius: 6px; }
 .cgn-blase small { display: block; margin-top: 4px; font: 400 11px/1.3 var(--cgn-schrift); opacity: .7; }
+/* E-604: „Name ist dem Chat beigetreten“ (wie im Portal) und fette Wörter in Antworten. */
+.cgn-beitritt { align-self: center; margin: 4px 0; font: 400 11.5px/1.3 var(--cgn-schrift); color: #6b7a90; text-align: center; }
+.cgn-beitritt span { opacity: .7; }
+.cgn-blase strong { font-weight: 650; }
 
 .cgn-ablage { display: flex; flex-direction: column; gap: 12px; padding: 16px; border-radius: 18px; border: 1px dashed rgba(40, 141, 250, .4); background: rgba(255, 255, 255, .6); }
 .cgn-ablage.zieht { background: rgba(40, 141, 250, .08); }

@@ -13,6 +13,7 @@ import { GLOBAL_STATION_FELDER, STATION_GEHEIM_ARTEN, STATION_KONTOARTEN, STATIO
 import GlobalFormulare from "@/components/global/GlobalFormulare";
 // E-571 (14.12.2026): Mandat ohne Rechnung — „Zahlung entfällt“.
 import { PRIVATMANDAT_TEAM } from "@shared/fiaon-global-privatmandat";
+import { beitrittSatz, fadenBeitritte, textTeile } from "@shared/fiaon-global-faden";
 
 /** Takt des leisen Nachladens — derselbe wie Portal und Raum „Global-Mandate“ (E-443). */
 export const NACHLADEN_MS = 60_000;
@@ -351,6 +352,7 @@ export function Nachrichten({ m, tun, fokus }: { m: T; tun: Tun; fokus: number }
   const feld = useRef<HTMLTextAreaElement | null>(null);
   const faden = useRef<HTMLDivElement | null>(null);
   const liste = m.nachrichten as T[];
+  const beitritte = fadenBeitritte(liste, (m.zustaendigkeit as T | undefined)?.portalNennt ?? null);
   useEffect(() => { if (fokus) feld.current?.focus({ preventScroll: true }); }, [fokus]);
   useEffect(() => { const f = faden.current; if (f) f.scrollTop = f.scrollHeight; }, [liste.length]);
   return (
@@ -358,16 +360,21 @@ export function Nachrichten({ m, tun, fokus }: { m: T; tun: Tun; fokus: number }
       {!m.portal?.neu && <p className="cgn-warnung">Das bisherige Portal zeigt keine Antworten — zusätzlich per Mail oder Telefon antworten.</p>}
       <div className="cgn-faden" ref={faden}>
         {liste.length === 0 && <p className="cgn-leer">Noch keine Nachricht. Schreibt der Kunde im Portal, erscheint es hier.</p>}
+        {/* E-604: wie im Portal — „Name ist dem Chat beigetreten“ vor der ersten Nachricht jeder Person außer der Ansprechperson,
+            **so** wird fett. Regeln: shared/fiaon-global-faden.ts. */}
         {liste.map((n) => (
-          <div key={n.id} className={`cgn-blase ${n.von === "kunde" ? "kunde" : "fiaon"}`}>
-            {n.text}
-            {/* E-571: Bei Kunden-Nachrichten steht der Name des angemeldeten Zugangs (zwei Personen an einem Mandat). */}
-            <small>{n.von === "kunde" ? (n.autor ? `Kunde · ${n.autor}` : "Kunde") : n.autor} · {datumZeit(n.am)}{n.von !== "kunde" ? (n.gelesen ? " · gelesen" : " · noch nicht gelesen") : ""}</small>
-          </div>
+          <Fragment key={n.id}>
+            {beitritte.has(String(n.id)) && <p className="cgn-beitritt">{beitrittSatz(beitritte.get(String(n.id))!, false)} <span>· so sieht es der Kunde</span></p>}
+            <div className={`cgn-blase ${n.von === "kunde" ? "kunde" : "fiaon"}`}>
+              {n.von === "fiaon" ? textTeile(n.text).map((x, i) => (x.fett ? <strong key={i}>{x.t}</strong> : x.t)) : n.text}
+              {/* E-571: Bei Kunden-Nachrichten steht der Name des angemeldeten Zugangs (zwei Personen an einem Mandat). */}
+              <small>{n.von === "kunde" ? (n.autor ? `Kunde · ${n.autor}` : "Kunde") : n.autor} · {datumZeit(n.am)}{n.von !== "kunde" ? (n.gelesen ? " · gelesen" : " · noch nicht gelesen") : ""}</small>
+            </div>
+          </Fragment>
         ))}
       </div>
       <div className="cgn-form">
-        <textarea ref={feld} rows={3} value={text} onChange={(e) => setText(e.target.value)} placeholder="Antwort an den Kunden — er liest sie im Portal" aria-label="Antwort an den Kunden" />
+        <textarea ref={feld} rows={3} value={text} onChange={(e) => setText(e.target.value)} placeholder="Antwort an den Kunden — er liest sie im Portal. Leerzeile = neuer Absatz, **Wort** = fett." aria-label="Antwort an den Kunden" />
         <div className="cgn-reihe zwischen">
           <label className="cgn-haken"><input type="checkbox" checked={mail} onChange={(e) => setMail(e.target.checked)} /> Per Mail Bescheid geben (ohne Inhalt)</label>
           <button type="button" className="cgn-knopf haupt" data-cgn="antworten" disabled={text.trim().length < 2 || laeuft}

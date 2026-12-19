@@ -59,6 +59,7 @@ import { globalDokumentErklaerung, tresorErklaerungFest, globalTresorOhneDoppelt
 // 22.10.2026: Apple-Glas (Justin: „Apple Design mit Glas — Glas wie im Screenshot!“) — eine Schicht über dem Portal.
 import "@/styles/global-portal-glas.css";
 import { HotlineNummern } from "@/components/site/HotlineNummern";
+import { beitrittSatz, fadenBeitritte, textTeile } from "@shared/fiaon-global-faden";
 
 type T = Record<string, any>;
 
@@ -421,6 +422,8 @@ export default function GlobalPortal({ a, gref, token, s, t, laden }: {
   const nachreichen: T[] = darfHochladen ? (a.nachreichen ?? []) : [];
   const ap = a.ansprechpartner as T | undefined;
   const apVorname = ap?.vorname || ap?.name?.split(" ")[0] || (s === "en" ? "your contact" : "Ihrem Ansprechpartner");
+  // E-604: vor der ersten Nachricht jeder Person außer der Ansprechperson steht „Name ist dem Chat beigetreten“.
+  const beitritte = fadenBeitritte(nachrichten, ap?.name ?? null);
   const g = a.gesellschaft ?? {};
   const gp: GlobalPlusKunde = a.gesellschaftPlus ?? {};
   // Die ITIN im Klartext — nur nach „Anzeigen“, für 20 Sekunden (der Server liefert sonst nur die Maske).
@@ -1200,11 +1203,16 @@ export default function GlobalPortal({ a, gref, token, s, t, laden }: {
             <p className="gp-lead gp-tel-zeile">{s === "en" ? "Prefer to talk? Call us: " : "Lieber sprechen? Rufen Sie uns an: "}<HotlineNummern en={s === "en"} /></p>
             <div className="gp-faden" ref={fadenRef}>
               {nachrichten.length === 0 && <p className="gp-leise">{w.anfragenLeer}</p>}
+              {/* E-604 (19.12.2026): Schreibt jemand anderes als die Ansprechperson, steht vorher „Name ist dem Chat beigetreten“;
+                  **so** wird in Antworten von FIAON fett (nie rohes HTML). Regeln: shared/fiaon-global-faden.ts. */}
               {nachrichten.map((n) => (
-                <div key={n.id} className={`gp-blase ${n.von}`}>
-                  <p>{n.text}</p>
-                  <small>{n.von === "kunde" ? w.sie : n.autor} · {zeit(n.am)}</small>
-                </div>
+                <Fragment key={n.id}>
+                  {beitritte.has(String(n.id)) && <p className="gp-beitritt" role="note">{beitrittSatz(beitritte.get(String(n.id))!, s === "en")}</p>}
+                  <div className={`gp-blase ${n.von}`}>
+                    <p>{n.von === "fiaon" ? textTeile(n.text).map((x, i) => (x.fett ? <strong key={i}>{x.t}</strong> : x.t)) : n.text}</p>
+                    <small>{n.von === "kunde" ? w.sie : n.autor} · {zeit(n.am)}</small>
+                  </div>
+                </Fragment>
               ))}
             </div>
             <form className="gp-schreiben" onSubmit={senden}>

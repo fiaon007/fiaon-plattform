@@ -748,7 +748,7 @@ export const SEO_SEITEN: Record<string, SeoSeite> = {
     en: {
       pfad: "/en/switzerland",
       titel: "FIAON in Switzerland: enforcement register, CRIF, Intrum",
-      beschreibung: "The debt enforcement register extract, CRIF and Intrum explained, access under Art. 25 DSG, blocking unjustified enforcements — and the path to a card.",
+      beschreibung: "The debt enforcement register extract, CRIF and Intrum explained, access under Art. 25 DSG, blocking unjustified enforcements (Art. 8a SchKG).",
       h1: "Creditworthiness in Switzerland, in plain terms.",
       lead: "Debt enforcement register, CRIF, Intrum: in Switzerland an extract from the enforcement office often decides on flat, phone and card — and five years is a long time. FIAON knows the routes to clean it up.",
       abschnitte: [
@@ -865,12 +865,12 @@ export const SEO_SEITEN: Record<string, SeoSeite> = {
     en: {
       pfad: "/en/team",
       titel: "The FIAON team: the people you reach on the phone",
-      beschreibung: "Sales, onboarding and collections — anyone who calls FIAON speaks to one of these people. Three shareholders in daily operations, one investor in Zurich.",
+      beschreibung: "Sales, onboarding and collections — anyone who calls FIAON speaks to one of these people. Three shareholders in daily operations, one investor.",
       h1: "A young legal and fintech company on its way to becoming a unicorn.",
       lead: "FIAON is a team in sales, onboarding and collections — and three shareholders who work in the business themselves. We are building the operating system for creditworthiness in Germany, Austria and Switzerland.",
       abschnitte: [
         { h2: "The people you reach on the phone", text: "Sales explains the report and finds the right plan; onboarding leads the first fifteen minutes and the first weeks; collections keeps deadlines and negotiates with creditors. Many in the team were customers themselves and passed the Academy before their first call." },
-        { h2: "Who is responsible for what", text: "Justin Schwarzott, founder and managing director: product, strategy, partners. Florentine Lombardi, shareholder: people and onboarding. Daniel Stripling, shareholder: head of sales. Investor and partner: Schwarzott Group, Zurich." },
+        { h2: "Who is responsible for what", text: "Justin Schwarzott, founder and managing director: product, strategy, partners. Florentine Lombardi, shareholder: people and onboarding. Daniel Stripling, shareholder: head of sales. Investor and partner: Schwarzott Group." },
         { h2: "What we hold to", text: "Courtesy always, no fantasy numbers, every decision on record, and a team that explains the path because it has walked it.", punkte: ["Get in touch: names, e-mail addresses and phone numbers on this page", "Careers: employed or freelance, remote in Germany, Austria and Switzerland"] },
       ],
       weiter: ["/ueber-uns", "/was-ist-fiaon"],
@@ -882,9 +882,9 @@ export const SEO_SEITEN: Record<string, SeoSeite> = {
     titel: "Karriere bei FIAON: remote in DACH, fest oder frei",
     beschreibung: "Arbeiten bei FIAON: fest angestellt oder frei, remote in Deutschland, Österreich und der Schweiz. Sieben Bereiche, Academy vor dem ersten Kundengespräch.",
     h1: "Bauen Sie mit an dem, was 100 Millionen Menschen bisher fehlt.",
-    lead: "FIAON ist ein junges, schnell wachsendes Start-up mit Sitz in London und Zürich und Kunden in Deutschland, Österreich und der Schweiz. Wir suchen immer Menschen, die Verantwortung wollen – fest angestellt oder frei, remote oder vor Ort.",
+    lead: "FIAON ist ein junges, schnell wachsendes Start-up mit Sitz in London und Kunden in Deutschland, Österreich und der Schweiz. Wir suchen immer Menschen, die Verantwortung wollen – fest angestellt oder frei, remote oder vor Ort.",
     abschnitte: [
-      { h2: "Ein Start-up, das etwas repariert.", text: "Wir bauen das Betriebssystem für Bonität: Menschen sehen, was Auskunfteien über sie speichern, ändern es – und bekommen Zugang zu Konto, Karte und Finanzierung. Das ist Arbeit mit Sinn, in einem Tempo, das nur ein junges Unternehmen hat." },
+      { h2: "Ein Start-up, das etwas repariert.", text: "Wir bauen das Betriebssystem für Bonität: Menschen sehen, was Auskunfteien über sie speichern, und ändern, was falsch ist. Das ist Arbeit mit Sinn, in einem Tempo, das nur ein junges Unternehmen hat." },
       { h2: "Wo Sie einsteigen können.", text: "Vertrieb, Onboarding, Forderungsmanagement, Kundenbetreuung, Marketing, Technik, Partner – wählen Sie einen Bereich und sehen Sie, was Sie dort tun, was Sie mitbringen und in welcher Form wir zusammenarbeiten." },
       { h2: "Remote, aber nie allein.", text: "Erst lernen, dann Kunden: Niemand spricht mit Kunden, bevor er die Academy bestanden hat. Alles in einem Portal – Softphone, Kalender, Akte, Aufträge. Feste Ansprechpartner: Florentine führt Onboarding und Einschulung, Daniel den Vertrieb." },
       { h2: "In vier Schritten zu uns.", text: "Kein Lebenslauf-Upload, kein Anschreiben. Vier kurze Schritte, drei Minuten. Danach meldet sich Florentine Lombardi persönlich bei Ihnen." },
@@ -896,9 +896,9 @@ export const SEO_SEITEN: Record<string, SeoSeite> = {
       titel: "Careers at FIAON: remote in DACH, employed or freelance",
       beschreibung: "Working at FIAON: employed or freelance, remote in Germany, Austria and Switzerland. Seven areas, academy before the first customer call.",
       h1: "Help build what 100 million people have been missing.",
-      lead: "FIAON is a young, fast-growing start-up based in London and Zurich with customers in Germany, Austria and Switzerland. We are always looking for people who want responsibility – employed or freelance, remote or on site.",
+      lead: "FIAON is a young, fast-growing start-up based in London with customers in Germany, Austria and Switzerland. We are always looking for people who want responsibility – employed or freelance, remote or on site.",
       abschnitte: [
-        { h2: "Where you can join", text: "Sales, onboarding and customer care, receivables management, marketing and content, product and engineering, legal and compliance, finance and operations – mostly remote in DACH, meetings in Zurich." },
+        { h2: "Where you can join", text: "Sales, onboarding and customer care, receivables management, marketing and content, product and engineering, legal and compliance, finance and operations – mostly remote in DACH." },
         { h2: "Employed or freelance – both regulated honestly", text: "Employment with fixed salary, equipment and a clear development path; freelance work with remuneration per deal and per collected instalment, visible in the portal. Nobody speaks to customers before passing the academy." },
         { h2: "Four steps to join us", text: "No CV upload, no cover letter: choose the area, set the framework, tell us who you are, send. Florentine Lombardi gets in touch with you personally." },
       ],
@@ -1126,7 +1126,7 @@ export const SEO_SEITEN: Record<string, SeoSeite> = {
     beschreibung: "Warum es FIAON gibt, wer dahintersteht, was seit der Gründung passiert ist und woran sich das Haus hält: Sie-Form, keine Garantien, alles im Register.",
     h1: "Der Platz, den niemand besetzt hatte.",
     lead: "Score-Apps zeigen eine Zahl. Banken entscheiden. Dazwischen stand niemand – bis FIAON. Hier steht, warum es uns gibt, was seit der Gründung passiert ist und woran wir uns halten. Mit Daten, nicht mit Gefühlen.",
-    abschnitte: [{ h2: "Warum es FIAON gibt.", text: "100 Millionen Menschen in DACH haben einen Eintrag; Score-Apps zeigen, Anwälte klagen, Schuldnerberatungen warten. FIAON besetzt den Platz dazwischen: Einsicht, Aktion, Zugang." }, { h2: "Was seit der Gründung passiert ist.", text: "2025 Gründung als FIAON LTD (Company No. 17318250); Frühjahr 2026 Plattform; 4. Juli 2026 erste bankbestätigte Zahlung; August 2026 Team, Academy, Ratgeber, Werkzeuge; 24. August 2026 Server nach Frankfurt; 2. September 2026 über 440 zahlende Kunden und 20 Werkzeuge." }, { h2: "Woran wir uns halten.", text: "Sie-Form immer, keine Fantasiezahlen, jede Entscheidung ein Eintrag im Register, wem geholfen wurde, hilft." }, { h2: "Sitz London, Betrieb in DACH.", text: "FIAON LTD im britischen Handelsregister mit öffentlichen Unterlagen; Server in Frankfurt, Support mit Schweizer Nummer, Team und Kunden in Deutschland, Österreich und der Schweiz; eine Gesellschaft im EWR ist in Vorbereitung." }],
+    abschnitte: [{ h2: "Warum es FIAON gibt.", text: "100 Millionen Menschen in DACH haben einen Eintrag; Score-Apps zeigen, Anwälte klagen, Schuldnerberatungen warten. FIAON besetzt den Platz dazwischen: Einsicht, Aktion, Zugang." }, { h2: "Was seit der Gründung passiert ist.", text: "Frühjahr 2026 Plattform; 3. Juli 2026 Eintragung als FIAON LTD (Company No. 17318250); 4. Juli 2026 erste bankbestätigte Zahlung; August 2026 Team, Academy, Ratgeber, Werkzeuge; 24. August 2026 Server nach Frankfurt; 2. September 2026 über 440 zahlende Kunden und 20 Werkzeuge." }, { h2: "Woran wir uns halten.", text: "Sie-Form immer, keine Fantasiezahlen, jede Entscheidung ein Eintrag im Register, wem geholfen wurde, hilft." }, { h2: "Sitz London, Betrieb in DACH.", text: "FIAON LTD im britischen Handelsregister mit öffentlichen Unterlagen; Server in Frankfurt, Team und Kunden in Deutschland, Österreich und der Schweiz; eine Gesellschaft im EWR ist in Vorbereitung." }],
     weiter: ["/team", "/was-ist-fiaon", "/fiaon-erfahrungen", "/transparenz", "/presse", "/investoren"],
     krumen: [{ name: "Über FIAON", pfad: "/ueber-uns" }],
     en: {
@@ -1137,8 +1137,8 @@ export const SEO_SEITEN: Record<string, SeoSeite> = {
       lead: "Score apps show a number. Banks decide. In between stood nobody — until FIAON. Here is why we exist, what has happened since we were founded and what we hold to. With data, not feelings.",
       abschnitte: [
         { h2: "Why FIAON exists", text: "100 million people in Germany, Austria and Switzerland have an entry with SCHUFA, KSV or CRIF; most do not know what it says. Score apps show the number, lawyers are there for the lawsuit, debt counselling has waiting lists. FIAON takes the place in between: insight, action, access." },
-        { h2: "Milestones since the founding", text: "Founded as FIAON LTD in 2025 (Company No. 17318250); platform built in spring 2026; first bank-confirmed payment on 4 July 2026; team, Academy, guides and tools in August 2026; servers moved to Frankfurt on 24 August 2026; over 440 paying customers and 20 free tools as of 2 September 2026. Every point can be verified in the register, the logbook or the database." },
-        { h2: "Registered in London, operating in DACH", text: "FIAON LTD is registered at Companies House with publicly available filings. Servers and database are in Frankfurt, support runs on a Swiss number, team and customers are in Germany, Austria and Switzerland, the investor in Zurich. A company in the EEA is being prepared.", punkte: ["Courtesy, always", "No fantasy numbers — the bank decides", "Every decision on record", "Those who were helped, help"] },
+        { h2: "Milestones since the founding", text: "Platform built in spring 2026; registered as FIAON LTD on 3 July 2026 (Company No. 17318250); first bank-confirmed payment on 4 July 2026; team, Academy, guides and tools in August 2026; servers moved to Frankfurt on 24 August 2026; over 440 paying customers and 20 free tools as of 2 September 2026. Every point can be verified in the register, the logbook or the database." },
+        { h2: "Registered in London, operating in DACH", text: "FIAON LTD is registered at Companies House with publicly available filings. Servers and database are in Frankfurt, team and customers are in Germany, Austria and Switzerland. A company in the EEA is being prepared.", punkte: ["Courtesy, always", "No fantasy numbers — the bank decides", "Every decision on record", "Those who were helped, help"] },
       ],
       weiter: ["/was-ist-fiaon", "/preise"],
       krumen: [{ name: "About FIAON", pfad: "/en/about" }],

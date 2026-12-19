@@ -50,7 +50,7 @@ const de = {
     "hans-juergen": { rolle: "Forderungsmanagement", titel: "Erfahrung am Telefon mit Gläubigern", text: "Hans-Jürgen verhandelt mit Inkassounternehmen und Gläubigern auf Augenhöhe: Vergleiche, Ratenpläne, Erledigungsvermerke. Er kennt die Abläufe auf der anderen Seite – und nutzt das für unsere Kunden." },
   } as Record<string, { rolle: string; titel: string; text: string }>,
   investorTag: "Investor und Partner", investorText: "Hat in FIAON investiert und damit den Aufbau ermöglicht – Partner seit dem ersten Tag.",
-  investorKompaktA: "Investor und Partner: ", investorKompaktB: ", Zürich – hat den Aufbau ermöglicht.",
+  investorKompaktA: "Investor und Partner: ", investorKompaktB: " – hat den Aufbau ermöglicht.",
   duPlatz: "Sie?", duTag: "Offene Plätze", duTitel: "Möchten Sie auch hier stehen?", duUntertitel: "Fest oder frei, remote in Deutschland, Österreich und der Schweiz",
   duText: "Ein junges Legal- und FinTech auf dem Weg zum Unicorn sucht Menschen für Vertrieb, Onboarding, Forderungsmanagement, Kundenservice, Produkt, Marketing und Recht. Bewerbung in vier Schritten.", duKnopf: "Bereiche ansehen",
 };
@@ -100,7 +100,7 @@ const en: typeof de = {
     "hans-juergen": { rolle: "Collections", titel: "Experience on the phone with creditors", text: "Hans-Jürgen negotiates with debt collectors and creditors as an equal: settlements, instalment plans, settled markers. He knows the processes on the other side — and uses that for our customers." },
   },
   investorTag: "Investor and partner", investorText: "Invested in FIAON and thereby made the build-up possible — a partner since day one.",
-  investorKompaktA: "Investor and partner: ", investorKompaktB: ", Zurich — made the build-up possible.",
+  investorKompaktA: "Investor and partner: ", investorKompaktB: " — made the build-up possible.",
   duPlatz: "You?", duTag: "Open positions", duTitel: "Would you like to be here too?", duUntertitel: "Employed or freelance, remote in Germany, Austria and Switzerland",
   duText: "A young legal and fintech company on its way to becoming a unicorn is looking for people in sales, onboarding, collections, customer service, product, marketing and legal. Application in four steps.", duKnopf: "See the areas",
 };

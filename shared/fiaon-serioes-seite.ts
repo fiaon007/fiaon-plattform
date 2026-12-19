@@ -28,7 +28,7 @@
 // Die Bankverbindung steht bewusst im Text (E-445: woran Sie uns erkennen) — immer aus BANK, nie von Hand.
 // ═══════════════════════════════════════════════════════════════════════════
 import type { GlobalSeite } from "./fiaon-global-seiten/typen";
-import { FIAON_FIRMA as F } from "./fiaon-firma";
+import { FIAON_FIRMA as F, hotlinesText, hotlinesSatz } from "./fiaon-firma";
 import { BANK, BANK_AED } from "./fiaon-bank";
 import { GLOBAL_PFLICHTHINWEIS } from "./fiaon-global";
 import { GELD_ZURUECK, SAETZE_BETRAEGE, beleg, satz, weitererSatz } from "./fiaon-global-saetze";
@@ -93,7 +93,7 @@ const de: GlobalSeite = {
     ["Zahlung", `Per Rechnung, nur per Überweisung an ${BANK.empfaenger} — kein Abo, keine Abbuchung`],
     ["Vertrag", "Auf Deutsch, nach deutschem Recht; vollständig lesbar, bevor Sie unterzeichnen"],
     ["Ihre Unterlagen", "Server in Frankfurt am Main, verschlüsselt, nach DSGVO"],
-    ["Kontakt", `${F.telefon} · ${F.email}`],
+    ["Kontakt", `${hotlinesText("de")} · ${F.email}`],
   ],
   kurz: `${weitererSatz("LEITSATZ")} FIAON Global ist die Unternehmensberatung der ${F.name}, eingetragen im Companies House (England und Wales) unter Nr. ${F.companyNo}. Ihren vollständigen Vertrag lesen Sie in Ihrem persönlichen Angebot, bevor Sie unterzeichnen. ${weitererSatz("ZAHLUNG")}`,
   bloecke: [
@@ -173,7 +173,7 @@ const de: GlobalSeite = {
     {
       typ: "text", id: "kontakt", h2: "So erreichen Sie uns",
       absaetze: [
-        `Telefonisch werktags unter ${F.telefon} (Deutsch und Englisch) und per E-Mail an ${F.email}. Das Erstgespräch dauert dreißig Minuten und ist kostenfrei. Danach begleitet ein fester Ansprechpartner Ihr Mandat.`,
+        `Telefonisch werktags unter ${hotlinesSatz("de")} (Deutsch und Englisch) und per E-Mail an ${F.email}. Das Erstgespräch dauert dreißig Minuten und ist kostenfrei. Danach begleitet ein fester Ansprechpartner Ihr Mandat.`,
         `Als Klient sehen Sie in Ihrem Portal, welcher Schritt läuft und was als Nächstes folgt. Post: ${F.name}, ${F.strasse}, ${F.ortZeile}, ${F.land}.`,
       ],
     },
@@ -189,7 +189,7 @@ const de: GlobalSeite = {
     { f: "Ist FIAON ein unseriöses Angebot oder Betrug?", a: `Nein — und Sie können es selbst prüfen. Die ${F.name} ist im Companies House (England und Wales) unter Nr. ${F.companyNo} eingetragen. Ihr Honorar und Ihren vollständigen Vertrag lesen Sie in Ihrem persönlichen Angebot, bevor Sie unterzeichnen. ${beleg("zahlung")} Erfahrungsberichte und Warnungen unter ähnlich klingenden Namen betreffen andere Unternehmen.` },
     { f: "Welche Erfahrungen machen Klienten mit FIAON Global?", a: `Ein Mandat mit festem Ansprechpartner und klaren Schritten: Vertrag vor der Unterschrift, Rechnung an die ${F.name}, im Portal „Mein Auftrag“ jeder Stand und jedes Dokument. Mehr dazu auf der Seite „Erfahrungen“. Klienten nennen wir nur mit ihrer schriftlichen Zustimmung.` },
     { f: "Wer steht hinter FIAON Global?", a: `Die ${F.name} mit Sitz in ${F.strasse}, ${F.ortZeile}, eingetragen im Companies House unter Nr. ${F.companyNo}. Geschäftsführer ist der Gründer ${F.director}. Den Eintrag können Sie ohne Anmeldung einsehen; alle Pflichtangaben stehen im Impressum. Ihr Vertragspartner ist in jedem Fall die ${F.name}. ${ROLLEN.de}` },
-    { f: "Wohin zahle ich, und woran erkenne ich eine echte Rechnung?", a: `Sie zahlen nur per Überweisung an ${BANK.empfaenger}; die Bankverbindung steht auf dieser Seite und auf jeder Rechnung, zusammen mit Ihrem Verwendungszweck. Für Zahlungen aus den Vereinigten Arabischen Emiraten nennen wir Ihnen auf Wunsch ein zweites Konto der ${BANK_AED.empfaenger} in ${BANK_AED.waehrung} (IBAN ${BANK_AED.ibanDisplay}). Andere Konten gibt es nicht. FIAON verlangt nie eine Zahlung per Gutschein, Kryptowährung, Bargeldtransfer oder auf ein privates Konto. Erhalten Sie eine solche Aufforderung im Namen von FIAON, zahlen Sie bitte nicht. Melden Sie sich bei ${F.email} oder unter ${F.telefon}.` },
+    { f: "Wohin zahle ich, und woran erkenne ich eine echte Rechnung?", a: `Sie zahlen nur per Überweisung an ${BANK.empfaenger}; die Bankverbindung steht auf dieser Seite und auf jeder Rechnung, zusammen mit Ihrem Verwendungszweck. Für Zahlungen aus den Vereinigten Arabischen Emiraten nennen wir Ihnen auf Wunsch ein zweites Konto der ${BANK_AED.empfaenger} in ${BANK_AED.waehrung} (IBAN ${BANK_AED.ibanDisplay}). Andere Konten gibt es nicht. FIAON verlangt nie eine Zahlung per Gutschein, Kryptowährung, Bargeldtransfer oder auf ein privates Konto. Erhalten Sie eine solche Aufforderung im Namen von FIAON, zahlen Sie bitte nicht. Melden Sie sich bei ${F.email} oder telefonisch unter ${F.hotline}.` },
     { f: "Was kostet FIAON Global, und verlängert sich etwas von selbst?", a: `${satz("S12")} ${saetzeVon(weitererSatz("ZAHLUNG"))[1]}` },
     { f: "Ist FIAON eine Bank oder ein Kreditvermittler?", a: `Nein. ${S8.de[0]} ${S8.de[1]} ${satz("S1")}` },
     { f: "Spare ich mit einer US-Gesellschaft Steuern?", a: `Nein. ${satz("S10")} Die Gründung melden Sie dem Finanzamt Ihres Wohnsitzlandes, in Deutschland nach § 138 AO. ${S8.de[2]}` },
@@ -223,7 +223,7 @@ const en: GlobalSeite = {
     ["Payment", `By invoice, bank transfer to ${BANK.empfaenger} only — no subscription, no direct debit`],
     ["Agreement", "In German, under German law; readable in full before you sign"],
     ["Your documents", "Servers in Frankfurt am Main, encrypted, under the GDPR"],
-    ["Contact", `${F.telefon} · ${F.email}`],
+    ["Contact", `${hotlinesText("en")} · ${F.email}`],
   ],
   kurz: `${weitererSatz("LEITSATZ", "en")} FIAON Global is the business consultancy of ${F.name}, registered in England and Wales under company number ${F.companyNo}. You read your complete agreement in your personal proposal before you sign. ${weitererSatz("ZAHLUNG", "en")}`,
   bloecke: [
@@ -302,7 +302,7 @@ const en: GlobalSeite = {
     {
       typ: "text", id: "kontakt", h2: "How to reach us",
       absaetze: [
-        `By telephone on weekdays on ${F.telefon} (German and English) and by email to ${F.email}. The initial call takes thirty minutes and is free of charge. After that, one dedicated contact leads your engagement.`,
+        `By telephone on weekdays on ${hotlinesSatz("en")} (German and English) and by email to ${F.email}. The initial call takes thirty minutes and is free of charge. After that, one dedicated contact leads your engagement.`,
         `As a client, you can see in your portal which step is under way and what follows next. Post: ${F.name}, ${F.strasse}, ${F.ortZeile}, ${F.land}.`,
       ],
     },
@@ -318,7 +318,7 @@ const en: GlobalSeite = {
     { f: "Is FIAON a scam?", a: `No — and you can check that yourself. ${F.name} is registered with Companies House (England and Wales) under company number ${F.companyNo}. You read your fee and your full contract in your personal proposal before you sign. ${beleg("zahlung", "en")} Reviews and warnings under similar-sounding names concern other companies.` },
     { f: "What do clients experience with FIAON Global?", a: `An engagement with one dedicated contact and clear steps: the contract before you sign, an invoice from ${F.name}, and in the portal “My engagement” the current status and every document. More on the page “Client experience”. We name clients only with their written consent.` },
     { f: "Who is behind FIAON Global?", a: `${F.name}, with its registered office at ${F.strasse}, ${F.ortZeile}, registered in England and Wales under company number ${F.companyNo}. The Director is the founder, ${F.director}. You can view the entry without an account; all statutory details are in the legal notice. Your contracting party is always ${F.name}. ${ROLLEN.en}` },
-    { f: "Where do I pay, and how do I recognise a genuine invoice?", a: `You pay by bank transfer only, to ${BANK.empfaenger}; the account details are on this page and on every invoice, together with your payment reference. For payments from the United Arab Emirates, we give you a second account of ${BANK_AED.empfaenger} in ${BANK_AED.waehrung} on request (IBAN ${BANK_AED.ibanDisplay}). There are no other accounts. FIAON never asks for payment by voucher, cryptocurrency, cash transfer or into a private account. If such a request reaches you in FIAON’s name, please do not pay. Contact ${F.email} or ${F.telefon}.` },
+    { f: "Where do I pay, and how do I recognise a genuine invoice?", a: `You pay by bank transfer only, to ${BANK.empfaenger}; the account details are on this page and on every invoice, together with your payment reference. For payments from the United Arab Emirates, we give you a second account of ${BANK_AED.empfaenger} in ${BANK_AED.waehrung} on request (IBAN ${BANK_AED.ibanDisplay}). There are no other accounts. FIAON never asks for payment by voucher, cryptocurrency, cash transfer or into a private account. If such a request reaches you in FIAON’s name, please do not pay. Contact ${F.email} or call ${F.hotline}.` },
     { f: "What does FIAON Global cost, and does anything renew automatically?", a: `${satz("S12", "en")} ${saetzeVon(weitererSatz("ZAHLUNG", "en"))[1]}` },
     { f: "Is FIAON a bank, or does it broker loans?", a: `No. ${S8.en[0]} ${S8.en[1]} ${satz("S1", "en")}` },
     { f: "Does a US company save me tax?", a: `No. ${satz("S10", "en")} You report the formation to the tax office in your country of residence, in Germany under section 138 AO. ${S8.en[2]}` },

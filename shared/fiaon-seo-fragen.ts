@@ -945,7 +945,7 @@ export const SEO_FRAGEN: Record<string, SeoFrage[]> = {
     },
     {
       "f": "Was macht FIAON genau?",
-      "a": "FIAON zeigt Ihnen in der Bonitätsauswertung Ihre Bonität aus Sicht einer Bank – aus Ihren eigenen Kontoauszügen. Ihre kostenlose Datenkopie von SCHUFA, KSV oder CRIF fordern Sie selbst an und laden sie hoch; FIAON erklärt jede Zeile in Klartext, prüft jeden Eintrag auf Zulässigkeit (§ 31 BDSG) und Verfristung und führt den Schriftwechsel mit Auskunfteien und Gläubigern – anwaltlich geprüfte Vorlagen, Einschreiben, Fristen, Antworten. Danach bereitet FIAON Girokonto und Kreditkarte beim Partnerinstitut vor. Über die Vergabe entscheidet die Bank."
+      "a": "FIAON zeigt Ihnen in der Bonitätsauswertung Ihre Bonität aus Sicht einer Bank – aus Ihren eigenen Kontoauszügen. Ihre kostenlose Datenkopie von SCHUFA, KSV oder CRIF fordern Sie selbst an und laden sie hoch; FIAON erklärt jede Zeile in Klartext, prüft jeden Eintrag auf Zulässigkeit (§ 31 BDSG) und Verfristung und führt den Schriftwechsel mit Auskunfteien und Gläubigern – anwaltlich geprüfte Vorlagen, Einschreiben, Fristen, Antworten. Für Kunden in Deutschland bereitet FIAON danach Girokonto und Kreditkarte beim Partnerinstitut vor. Über die Vergabe entscheidet die Bank."
     },
     {
       "f": "Was kostet FIAON?",
@@ -961,7 +961,7 @@ export const SEO_FRAGEN: Record<string, SeoFrage[]> = {
     },
     {
       "f": "Arbeitet FIAON auch in Österreich und der Schweiz?",
-      "a": "Ja. SCHUFA in Deutschland, KSV1870 und CRIF in Österreich, CRIF, Intrum und das Betreibungsregister in der Schweiz – mit den jeweiligen Rechtsgrundlagen. Rund ein Drittel unserer zahlenden Kunden kommt aus Österreich."
+      "a": "Ja. SCHUFA in Deutschland, KSV1870 und CRIF in Österreich, CRIF, Intrum und das Betreibungsregister in der Schweiz – mit den jeweiligen Rechtsgrundlagen."
     },
     {
       "f": "Wie kündige ich, wenn ich nicht zufrieden bin?",
@@ -979,7 +979,7 @@ export const SEO_FRAGEN: Record<string, SeoFrage[]> = {
     },
     {
       "f": "What exactly does FIAON do?",
-      "a": "In the credit assessment FIAON shows you your creditworthiness as a bank sees it — from your own bank statements. You request your free data copy from SCHUFA, KSV or CRIF yourself and upload it; FIAON explains every line in plain language, checks every entry for lawfulness (Section 31 BDSG) and expiry and handles the correspondence with credit bureaus and creditors — templates reviewed by lawyers, registered post, deadlines, replies. Then FIAON prepares a current account and a credit card with the partner institution. The bank decides on the issue."
+      "a": "In the credit assessment FIAON shows you your creditworthiness as a bank sees it — from your own bank statements. You request your free data copy from SCHUFA, KSV or CRIF yourself and upload it; FIAON explains every line in plain language, checks every entry for lawfulness (Section 31 BDSG) and expiry and handles the correspondence with credit bureaus and creditors — templates reviewed by lawyers, registered post, deadlines, replies. For customers in Germany, FIAON then prepares a current account and a credit card with the partner institution. The bank decides on the issue."
     },
     {
       "f": "What does FIAON cost?",
@@ -995,7 +995,7 @@ export const SEO_FRAGEN: Record<string, SeoFrage[]> = {
     },
     {
       "f": "Does FIAON also work in Austria and Switzerland?",
-      "a": "Yes. SCHUFA in Germany, KSV1870 and CRIF in Austria, CRIF, Intrum and the debt enforcement register in Switzerland — with the respective legal bases. Around a third of our paying customers are in Austria."
+      "a": "Yes. SCHUFA in Germany, KSV1870 and CRIF in Austria, CRIF, Intrum and the debt enforcement register in Switzerland — with the respective legal bases."
     },
     {
       "f": "How do I cancel if I am not satisfied?",
@@ -1405,11 +1405,11 @@ export const SEO_FRAGEN: Record<string, SeoFrage[]> = {
   "/ueber-uns": [
     {
       "f": "Warum sitzt FIAON in London, wenn die Kunden in Deutschland, Österreich und der Schweiz sind?",
-      "a": "Die Gesellschaft wurde als FIAON LTD im britischen Handelsregister gegründet (Company No. 17318250) – schnell, transparent und mit öffentlich einsehbaren Unterlagen. Der Betrieb, das Team und die Server sind in der DACH-Region: Server in Frankfurt, Support mit Schweizer Nummer, Kunden in drei Ländern. Eine Gesellschaft im EWR ist in Vorbereitung."
+      "a": "Die Gesellschaft wurde als FIAON LTD im britischen Handelsregister gegründet (Company No. 17318250) – schnell, transparent und mit öffentlich einsehbaren Unterlagen. Der Betrieb, das Team und die Server sind in der DACH-Region: Server in Frankfurt, Kunden in drei Ländern. Eine Gesellschaft im EWR ist in Vorbereitung."
     },
     {
       "f": "Wer steht hinter FIAON?",
-      "a": "Gründer und Geschäftsführer Justin Schwarzott; Geschäftsführerin Florentine Lombardi (Menschen und Onboarding); Daniel Stripling (Vertrieb) als Gesellschafter im operativen Betrieb; ein Team aus Vertrieb, Onboarding und Forderungsmanagement – viele davon selbst ehemalige Kunden. Investor und Partner: Schwarzott Group, Zürich. Namen und Gesichter stehen auf der Team-Seite."
+      "a": "Gründer und Geschäftsführer Justin Schwarzott; Geschäftsführerin Florentine Lombardi (Menschen und Onboarding); Daniel Stripling (Vertrieb) als Gesellschafter im operativen Betrieb; ein Team aus Vertrieb, Onboarding und Forderungsmanagement – viele davon selbst ehemalige Kunden. Investor und Partner: Schwarzott Group. Namen und Gesichter stehen auf der Team-Seite."
     },
     {
       "f": "Ist FIAON eine Bank, ein Inkasso oder eine Kanzlei?",
@@ -1427,11 +1427,11 @@ export const SEO_FRAGEN: Record<string, SeoFrage[]> = {
   "/en/about": [
     {
       "f": "Why is FIAON based in London when the customers are in Germany, Austria and Switzerland?",
-      "a": "The company was founded as FIAON LTD at Companies House (Company No. 17318250) — quick, transparent and with publicly available filings. Operations, team and servers are in the DACH region: servers in Frankfurt, support on a Swiss number, customers in three countries. A company in the EEA is being prepared."
+      "a": "The company was founded as FIAON LTD at Companies House (Company No. 17318250) — quick, transparent and with publicly available filings. Operations, team and servers are in the DACH region: servers in Frankfurt, customers in three countries. A company in the EEA is being prepared."
     },
     {
       "f": "Who is behind FIAON?",
-      "a": "Founder and managing director Justin Schwarzott; managing director Florentine Lombardi (people and onboarding); Daniel Stripling (sales) as shareholder in day-to-day operations; a team in sales, onboarding and collections — many of them former customers themselves. Investor and partner: Schwarzott Group, Zurich. Names and faces are on the team page."
+      "a": "Founder and managing director Justin Schwarzott; managing director Florentine Lombardi (people and onboarding); Daniel Stripling (sales) as shareholder in day-to-day operations; a team in sales, onboarding and collections — many of them former customers themselves. Investor and partner: Schwarzott Group. Names and faces are on the team page."
     },
     {
       "f": "Is FIAON a bank, a debt collector or a law firm?",
@@ -2697,7 +2697,7 @@ export const SEO_FRAGEN: Record<string, SeoFrage[]> = {
     },
     {
       "f": "Wo arbeite ich?",
-      "a": "Überwiegend remote in Deutschland, Österreich oder der Schweiz. Treffen finden in Zürich statt; Recht und Operations teils vor Ort."
+      "a": "Überwiegend remote in Deutschland, Österreich oder der Schweiz."
     },
     {
       "f": "Brauche ich Erfahrung?",
@@ -2719,7 +2719,7 @@ export const SEO_FRAGEN: Record<string, SeoFrage[]> = {
     },
     {
       "f": "Where do I work?",
-      "a": "Mostly remote in Germany, Austria or Switzerland. Meetings take place in Zurich; legal and operations partly on site."
+      "a": "Mostly remote in Germany, Austria or Switzerland."
     },
     {
       "f": "Do I need experience?",

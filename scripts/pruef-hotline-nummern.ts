@@ -36,7 +36,8 @@ const ERLAUBT: Record<string, string> = {
   // E-585 Nachtrag 9: in der Sperrliste — die tote Nummer darf nie als Absender gewählt werden.
   "server/lib/fiaon-softphone.ts": "Sperrliste der Absender (ABSENDER_GESPERRT): tot bzw. fremder Inhaber",
 };
-const TOT = [/\+41\s?44\s?244\s?93\s?01/, /41442449301/, /FIAON_FIRMA\.telefon\b/, /FIAON_FIRMA\.telefonTel\b/];
+// E-609 (19.12.2026): auch der Kurzname „F.telefon“ (import { FIAON_FIRMA as F }) — genau so hatte E-585 fünf Dateien übersehen.
+const TOT = [/\+41\s?44\s?244\s?93\s?01/, /41442449301/, /FIAON_FIRMA\.telefon\b/, /FIAON_FIRMA\.telefonTel\b/, /\bF\.telefon\b/, /\bF\.telefonTel\b/];
 
 function dateien(rel: string): string[] {
   const voll = path.join(WURZEL, rel);

@@ -36,7 +36,7 @@ import type { GlobalSeite, GlobalQuelle } from "../../typen";
 import { GLOBAL_PFLICHTHINWEIS, GLOBAL_KAPITAL_FREI } from "../../../fiaon-global";
 import { GELD_ZURUECK, SAETZE_BETRAEGE, SCHRITTE_KOPF, beleg, satz, sechsSchritte, weitererSatz } from "../../../fiaon-global-saetze";
 import { EIN_PRODUKT } from "../../ein-produkt";
-import { FIAON_FIRMA as F } from "../../../fiaon-firma";
+import { FIAON_FIRMA as F, hotlinesText } from "../../../fiaon-firma";
 import { QUELLEN_WISSEN_EN as Q, QUELLEN_STAATEN_EN, QUELLEN_RECHT_EN as R, IRS_EN } from "../../fakten-en";
 
 /** Day of first publication (E-439). */
@@ -135,7 +135,7 @@ export const SEITE: GlobalSeite = {
         ["Languages", "German and English"],
         ["Engagement", `One engagement: ${P.name}`],
         ["Fees", HONORAR],
-        ["Contact", `${F.email} · ${F.telefon}`],
+        ["Contact", `${F.email} · ${hotlinesText("en")}`],
       ],
       fuss: [`Register details as shown at Companies House, retrieved on 27 October 2026. ${beleg("honorarVorab", "en")}`],
     },

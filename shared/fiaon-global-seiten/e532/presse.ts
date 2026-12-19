@@ -10,7 +10,7 @@
 // ═══════════════════════════════════════════════════════════════════════════
 import type { GlobalSeite } from "../typen";
 import { satz, weitererSatz } from "../../fiaon-global-saetze";
-import { FIAON_FIRMA as F } from "../../fiaon-firma";
+import { FIAON_FIRMA as F, hotlinesText, hotlinesSatz } from "../../fiaon-firma";
 
 const STAND = "2026-11-25";
 const DEFINITION = weitererSatz("DEFINITION");
@@ -40,7 +40,7 @@ export const SEITE: GlobalSeite = {
     ["Gründer", `${F.director}, Director der ${F.name}`],
     ["Sitz", `${F.strasse}, ${F.ortZeile}, ${F.land}`],
     ["Pressekontakt", `${F.email}, Betreff „Presse“`],
-    ["Telefon", `${F.telefon}, werktags`],
+    ["Telefon", `${hotlinesText("de")}, werktags`],
     ["Sprachen", "Deutsch und Englisch"],
   ],
   kurz: DEFINITION,
@@ -72,7 +72,7 @@ export const SEITE: GlobalSeite = {
       typ: "text", id: "anfragen", h2: "So erreichen Sie uns",
       absaetze: [
         `Presseanfragen richten Sie an ${F.email} mit dem Betreff „Presse“ — gern mit Ihrem Thema und Ihrem Termin. Wir antworten schriftlich und nennen Ihnen, wer für ein Gespräch zur Verfügung steht.`,
-        `Telefon: ${F.telefon} (werktags, Deutsch und Englisch). Post: ${F.name}, ${F.strasse}, ${F.ortZeile}, ${F.land}.`,
+        `Telefon: ${hotlinesSatz("de")} (werktags, Deutsch und Englisch). Post: ${F.name}, ${F.strasse}, ${F.ortZeile}, ${F.land}.`,
       ],
     },
     {
@@ -95,7 +95,7 @@ export const SEITE: GlobalSeite = {
   fragen: [
     { f: "Was ist FIAON Global?", a: DEFINITION },
     { f: "Wer steht hinter FIAON?", a: `Die ${F.name} mit Sitz in ${F.strasse}, ${F.ortZeile}, eingetragen im Companies House (England und Wales) unter Nr. ${F.companyNo}. Geschäftsführer (Director) ist der Gründer ${F.director}.` },
-    { f: "Wie erreiche ich FIAON für eine Presseanfrage?", a: `Per E-Mail an ${F.email} mit dem Betreff „Presse“ oder telefonisch werktags unter ${F.telefon}. Wir antworten schriftlich, auf Deutsch oder Englisch.` },
+    { f: "Wie erreiche ich FIAON für eine Presseanfrage?", a: `Per E-Mail an ${F.email} mit dem Betreff „Presse“ oder telefonisch werktags unter ${hotlinesSatz("de")}. Wir antworten schriftlich, auf Deutsch oder Englisch.` },
     { f: "Ist FIAON eine Bank?", a: `Nein. ${satz("S8")}` },
   ],
   weiter: ["/business/was-ist-fiaon-global", "/business/erfahrungen", "/business/referenzen", "/business/partner"],

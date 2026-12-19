@@ -49,7 +49,7 @@ const PLATTFORM: [string, string][] = [
   ["/werkzeuge", "Kostenlose Werkzeuge"],
   ["/preise", "Preise & Pakete"],
   ["/kreditkarte", "Kreditkarte trotz Eintrag"],
-  ["/partnerbank-dkb", "Konto & Karte mit der DKB"],
+  ["/partnerbank-dkb", "Konto & Karte mit der DKB (für Kunden in Deutschland)"],
   ["/privatkunden", "Privatkunden Setup"],
   ["/", "FIAON Global"],
 ];

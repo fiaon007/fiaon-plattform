@@ -7,7 +7,7 @@
 import type { GlobalSeite } from "../../typen";
 import { satz, weitererSatz } from "../../../fiaon-global-saetze";
 import { globalEnPfad } from "../../../fiaon-global-pfade";
-import { FIAON_FIRMA as F } from "../../../fiaon-firma";
+import { FIAON_FIRMA as F, hotlinesText, hotlinesSatz } from "../../../fiaon-firma";
 
 const STAND = "2026-11-25";
 const DEFINITION = weitererSatz("DEFINITION", "en");
@@ -39,7 +39,7 @@ export const SEITE: GlobalSeite = {
     ["Founder", `${F.director}, Director of ${F.name}`],
     ["Registered office", `${F.strasse}, ${F.ortZeile}, ${F.land}`],
     ["Press contact", `${F.email}, subject “Press”`],
-    ["Phone", `${F.telefon}, weekdays`],
+    ["Phone", `${hotlinesText("en")}, weekdays`],
     ["Languages", "German and English"],
   ],
   kurz: DEFINITION,
@@ -71,7 +71,7 @@ export const SEITE: GlobalSeite = {
       typ: "text", id: "anfragen", h2: "How to reach us",
       absaetze: [
         `Send press enquiries to ${F.email} with the subject “Press” — ideally with your topic and your deadline. We reply in writing and tell you who is available for an interview.`,
-        `Phone: ${F.telefon} (weekdays, German and English). Post: ${F.name}, ${F.strasse}, ${F.ortZeile}, ${F.land}.`,
+        `Phone: ${hotlinesSatz("en")} (weekdays, German and English). Post: ${F.name}, ${F.strasse}, ${F.ortZeile}, ${F.land}.`,
       ],
     },
     {
@@ -94,7 +94,7 @@ export const SEITE: GlobalSeite = {
   fragen: [
     { f: "What is FIAON Global?", a: DEFINITION },
     { f: "Who is behind FIAON?", a: `${F.name}, registered office ${F.strasse}, ${F.ortZeile}, registered with Companies House (England and Wales) under No. ${F.companyNo}. The Director is the founder, ${F.director}.` },
-    { f: "How do I reach FIAON with a press enquiry?", a: `By e-mail to ${F.email} with the subject “Press”, or by phone on weekdays on ${F.telefon}. We reply in writing, in German or English.` },
+    { f: "How do I reach FIAON with a press enquiry?", a: `By e-mail to ${F.email} with the subject “Press”, or by phone on weekdays on ${hotlinesSatz("en")}. We reply in writing, in German or English.` },
     { f: "Is FIAON a bank?", a: `No. ${satz("S8", "en")}` },
   ],
   weiter: ["/business/was-ist-fiaon-global", "/business/erfahrungen", "/business/referenzen", "/business/partner"].map(globalEnPfad),

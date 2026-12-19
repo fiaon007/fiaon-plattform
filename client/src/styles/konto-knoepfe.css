@@ -1,0 +1,118 @@
+/* ═══════════════════════════════════════════════════════════════════════════
+   KONTO & KREDITKARTE — zwei Knöpfe in der Akte (E-606, 19.12.2026). Präfix .kk-
+   .kk-chef   im Chefbüro (hell, wie .cgn-)
+   .kk-office auf der dunklen Office-Bühne — matt, ohne Blau-Verlauf (Justin: kein Verlauf im Office)
+   Airwallex = KONTO in Navy, Mercury = KREDITKARTE in Graphit — so unterscheiden Team und Klient sie auf einen Blick.
+   Der Dialog ist immer hell (die Mail ist hell) und hängt am <body> (keine Zoom-Stufe des Office).
+   ═══════════════════════════════════════════════════════════════════════════ */
+.kk{display:grid;gap:10px;margin:0 0 14px}
+.kk *{box-sizing:border-box}
+.kk-kopf{display:grid;gap:2px}
+.kk-auge{font:600 11px/1.2 -apple-system,BlinkMacSystemFont,'Inter',sans-serif;letter-spacing:.12em;text-transform:uppercase}
+.kk-kopf p{margin:0;font-size:13px;line-height:1.45}
+.kk-karten{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.kk-karte{display:grid;gap:6px;align-content:start;padding:14px 16px;border-radius:16px;border-left-width:4px;border-left-style:solid}
+.kk-karte-kopf{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.kk-marke{display:inline-block;font:700 10.5px/1 -apple-system,BlinkMacSystemFont,'Inter',sans-serif;letter-spacing:.12em;padding:5px 9px;border-radius:999px;color:#fff}
+.kk-airwallex .kk-marke,.kk-marke.kk-airwallex{background:#12284a}
+.kk-mercury .kk-marke,.kk-marke.kk-mercury{background:#2e3440}
+.kk-wer{font-size:12px}
+.kk-titel{font-weight:600;font-size:15px;line-height:1.3}
+.kk-satz{font-size:12.5px;line-height:1.45}
+.kk-status{font-size:12.5px;font-variant-numeric:tabular-nums}
+.kk-knopf{justify-self:start;min-height:40px;padding:0 18px;border-radius:999px;border:1px solid transparent;font:500 13.5px/1 -apple-system,BlinkMacSystemFont,'Inter',sans-serif;cursor:pointer;color:#fff}
+.kk-knopf:disabled{opacity:.45;cursor:not-allowed}
+.kk-airwallex>.kk-knopf,.kk-knopf.kk-airwallex{background:#12284a;border-color:#2b4a7a}
+.kk-mercury>.kk-knopf,.kk-knopf.kk-mercury{background:#2e3440;border-color:#4a5263}
+.kk-knopf.still{background:transparent;color:#344054;border-color:#d0d5dd}
+.kk-link{justify-self:start;background:none;border:0;padding:2px 0;font-weight:500;font-size:12.5px;line-height:1.3;font-family:inherit;text-decoration:underline;cursor:pointer;color:inherit}
+.kk-link:disabled{opacity:.5;cursor:default}
+.kk-meldung{margin:0;padding:9px 12px;border-radius:12px;font-size:13px;line-height:1.45;background:#ecfdf3;color:#05603a;border:1px solid #abefc6}
+.kk-meldung.schlecht{background:#fef3f2;color:#b42318;border-color:#fecdca}
+.kk button:focus-visible,.kk-dialog button:focus-visible{outline:2px solid #93c5fd;outline-offset:2px}
+
+/* ── Chefbüro (hell) ── */
+.kk-chef{color:#101828}
+.kk-chef .kk-auge{color:#667085}
+.kk-chef .kk-kopf p,.kk-chef .kk-satz,.kk-chef .kk-wer{color:#475467}
+.kk-chef .kk-karte{background:#fff;border:1px solid #e4e7ec}
+.kk-chef .kk-airwallex{border-left:4px solid #12284a}
+.kk-chef .kk-mercury{border-left:4px solid #2e3440}
+.kk-chef .kk-status{color:#667085}
+.kk-chef .kk-status.gut{color:#067647}
+.kk-chef .kk-link{color:#1d4ed8}
+
+/* ── Office (dunkle Bühne, matt) ── */
+.kk-office{color:#e5e7eb}
+.kk-office .kk-auge{color:#93c5fd}
+.kk-office .kk-kopf p,.kk-office .kk-satz,.kk-office .kk-wer{color:#cbd5e1}
+.kk-office .kk-karte{background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.1)}
+.kk-office .kk-airwallex{border-left:4px solid #3d5f96}
+.kk-office .kk-mercury{border-left:4px solid #8a93a6}
+.kk-office .kk-titel{color:#fff}
+.kk-office .kk-status{color:#9ca3af}
+.kk-office .kk-status.gut{color:#86efac}
+.kk-office .kk-link{color:#93c5fd}
+.kk-office .kk-meldung{background:rgba(22,163,74,.12);color:#bbf7d0;border-color:rgba(134,239,172,.3)}
+.kk-office .kk-meldung.schlecht{background:rgba(220,38,38,.12);color:#fecaca;border-color:rgba(252,165,165,.3)}
+
+/* ── Der Dialog (immer hell) ── */
+.kk-schleier{position:fixed;inset:0;z-index:2147480000;background:rgba(15,23,42,.55);display:flex;align-items:flex-start;justify-content:center;padding:24px 16px;overflow:auto}
+.kk-dialog{width:min(1180px,100%);background:#fff;color:#101828;border-radius:20px;box-shadow:0 30px 80px rgba(2,6,23,.45);font:400 14px/1.5 -apple-system,BlinkMacSystemFont,'Inter','Segoe UI',sans-serif;display:grid;gap:0}
+.kk-dialog *{box-sizing:border-box}
+.kk-dialog-kopf{display:flex;justify-content:space-between;gap:16px;align-items:flex-start;padding:20px 22px 14px;border-bottom:1px solid #e4e7ec}
+.kk-dialog-kopf h2{margin:8px 0 2px;font-weight:500;font-size:20px;line-height:1.25;font-family:inherit;letter-spacing:-.01em}
+.kk-dialog-kopf p{margin:0;color:#475467;font-size:13px}
+.kk-zu{width:40px;height:40px;border-radius:999px;border:1px solid #d0d5dd;background:#fff;font-size:22px;line-height:1;cursor:pointer;color:#344054;flex:none}
+.kk-laedt{padding:40px 22px;color:#475467}
+.kk-dialog>.kk-meldung{margin:14px 22px 0}
+.kk-dialog-rumpf{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:18px;padding:16px 22px 22px}
+.kk-vorschau{display:grid;gap:10px;align-content:start;min-width:0}
+.kk-mailkopf{display:grid;gap:3px;font-size:12.5px;color:#344054;padding:10px 12px;border-radius:12px;background:#f6f8fb;overflow-wrap:anywhere}
+.kk-mailkopf b{display:inline-block;min-width:56px;color:#667085;font-weight:500}
+.kk-umschalter{display:flex;gap:6px}
+.kk-umschalter button{min-height:32px;padding:0 14px;border-radius:999px;border:1px solid #d0d5dd;background:#fff;color:#344054;font-weight:500;font-size:12.5px;line-height:1;font-family:inherit;cursor:pointer}
+.kk-umschalter button[aria-pressed="true"]{background:#101828;border-color:#101828;color:#fff}
+.kk-rahmen{border:1px solid #e4e7ec;border-radius:14px;background:#f3f5f8;overflow:hidden;justify-self:center;width:100%}
+.kk-rahmen.handy{width:390px;max-width:100%}
+.kk-rahmen iframe{display:block;width:100%;height:min(72vh,900px);border:0;background:#f3f5f8}
+.kk-seite{display:grid;gap:12px;align-content:start}
+.kk-block{display:grid;gap:6px;padding:12px 14px;border-radius:14px;border:1px solid #e4e7ec}
+.kk-block-titel{font-size:12px;font-weight:600;color:#344054;letter-spacing:.02em}
+.kk-taetigkeit{margin:0;font-size:13.5px;line-height:1.5;font-weight:600;color:#101828}
+.kk-reihe{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center}
+.kk-zaehler{font-size:12px;font-variant-numeric:tabular-nums;padding:3px 8px;border-radius:999px}
+.kk-zaehler.gut{background:#ecfdf3;color:#067647}
+.kk-zaehler.schlecht{background:#fef3f2;color:#b42318}
+.kk-leise{margin:0;font-size:12px;color:#667085;line-height:1.45}
+.kk-dialog .kk-link{color:#1d4ed8}
+.kk-liste{list-style:none;margin:0;padding:0;display:grid;gap:4px}
+.kk-liste li{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:8px;font-size:12.5px;line-height:1.4;padding:4px 0;border-top:1px solid #f2f4f7}
+.kk-liste li:first-child{border-top:0}
+.kk-liste li span{color:#667085}
+.kk-liste li b{font-weight:500;color:#101828;overflow-wrap:anywhere}
+.kk-liste li.fehlt b{color:#b42318}
+.kk-liste li.leer b{color:#98a2b3}
+.kk-liste li.da span::before{content:"✓ ";color:#067647}
+.kk-liste li.fehlt span::before{content:"✕ ";color:#b42318}
+.kk-rot{background:#fef3f2;border-color:#fecdca;color:#b42318}
+.kk-rot .kk-block-titel{color:#b42318}
+.kk-gelb{background:#fffaeb;border-color:#fedf89;color:#93370d}
+.kk-gelb .kk-block-titel{color:#93370d}
+.kk-rot ul,.kk-gelb ul{margin:0;padding-left:18px;font-size:12.5px;line-height:1.45;display:grid;gap:3px}
+.kk-tun{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.kk-frage{display:grid;gap:8px;padding:12px;border-radius:14px;background:#f6f8fb;width:100%}
+.kk-frage p{margin:0;font-size:13px;overflow-wrap:anywhere}
+
+@media (max-width:900px){
+  .kk-dialog-rumpf{grid-template-columns:1fr}
+}
+@media (max-width:640px){
+  .kk-karten{grid-template-columns:1fr}
+  .kk-knopf{min-height:44px;width:100%;justify-content:center}
+  .kk-schleier{padding:0}
+  .kk-dialog{border-radius:0;min-height:100%}
+  .kk-dialog-rumpf{padding:12px}
+  .kk-rahmen iframe{height:70vh}
+}
+@media (prefers-reduced-motion:reduce){.kk *{transition:none!important}}

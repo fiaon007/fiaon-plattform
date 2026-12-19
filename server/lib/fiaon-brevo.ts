@@ -529,6 +529,8 @@ export interface EigeneMail {
   html?: string;
   /** E-602: Absendername statt „FIAON“ (die internen Lead-Mails: „FIAON Leads“ — ein fester Name für einen Gmail-Filter). */
   absenderName?: string;
+  /** E-606 (19.12.2026, Konto-Mail): Empfänger in Kopie (cc). Ohne Angabe bleibt jede Mail Byte für Byte, wie sie war. */
+  kopie?: { email: string; name?: string }[];
 }
 
 /**
@@ -550,6 +552,7 @@ export async function eigeneMailSenden(
       ? { name: mail.antwortAn.name || "FIAON", email: mail.antwortAn.email }
       : { name: "FIAON", email: "welcome@fiaon.com" },
     to: [{ email: mail.an, ...(mail.name ? { name: mail.name } : {}) }],
+    ...(mail.kopie?.length ? { cc: mail.kopie.map((k) => ({ email: k.email, ...(k.name ? { name: k.name } : {}) })) } : {}),
     subject: mail.betreff,
     htmlContent: mail.html || rahmen(mail.betreff, mail.text, mail.gruppe === true, mail),
     // Mehrteilig: Wer HTML abgeschaltet hat, sähe sonst eine leere Mail —

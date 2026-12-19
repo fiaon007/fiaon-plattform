@@ -2208,6 +2208,20 @@ export const RUNDGANG_CHEF_GLOBAL_KUNDEN: RundgangSchritt[] = [
       + "„Antworten“ öffnet das Antwortfeld, „Öffnen“ zeigt das Dokument (öffnen = gesehen), „Starten“ und „Erledigt“ setzen die Station. "
       + "Darunter steht, worauf wir beim Kunden warten.",
   },
+  // E-606 (19.12.2026): die beiden Antrags-Mails über dem Fahrplan.
+  {
+    ziel: "[data-cgn='konto-knoepfe']",
+    titel: "Konto und Kreditkarte: ein Klick, eine fertige Mail.",
+    text: "Zwei Knöpfe, zwei Dinge: „Konto eröffnen · Airwallex“ (KONTO, navy) ist das US-Geschäftskonto der Gesellschaft, "
+      + "„Kreditkarte beantragen · Mercury“ (KREDITKARTE, graphit) die Firmenkreditkarte Mercury IO — das Mercury-Konto eröffnet der Klient "
+      + "nur, weil die Karte darauf läuft. Ein Klick öffnet die fertige Mail als Vorschau (PC und Handy): Link, Firmendaten, die "
+      + "englische Beschreibung der Tätigkeit und die PDFs aus dem Tresor (Certificate of Formation, EIN-Bestätigung, Operating Agreement — "
+      + "nie ein Ausweis). Die englische Beschreibung schreibt die KI beim ersten Öffnen; niemand tippt sie. Fehlt etwas, steht es rot da "
+      + "und „Senden“ bleibt grau. Nach dem Senden steht unter dem Knopf „gesendet am … von …“, die Station Konto bzw. Erste Firmenkarte "
+      + "geht auf „In Arbeit“, Florentine liest in Kopie mit.",
+    tipp: "Mercury bleibt grau („wartet auf Freigabe durch Mercury“), bis Mercurys Compliance unsere Texte bestätigt hat — dann schaltet "
+      + "der Inhaber den Knopf mit „Freigabe einschalten“ für alle Akten frei. Eine Airwallex-Mail nennt Mercury nie und umgekehrt.",
+  },
   {
     ziel: "[data-cgn='zeitlinie']",
     titel: "Der Fahrplan: unsere Stationen, intern gesteuert.",
@@ -2492,6 +2506,21 @@ export const RUNDGANG_GLOBAL_AKTE: RundgangSchritt[] = [
       + "Kontonummer, ACH- und Wire-Routing (je neun Ziffern, die Karte prüft die Prüfziffer), SWIFT/BIC (8 oder 11 Zeichen), Kontotyp, Währung "
       + "und Anschrift der Bank. Die Kontonummer wird verschlüsselt wie die ITIN und steht überall als •••• 1234; „Anzeigen“ zeigt sie 20 Sekunden "
       + "(intern im Verlauf vermerkt), „Neu eingeben“ ersetzt sie. Der Kunde sieht alles oben auf „Banken & Kapital“, zum Kopieren bereit.",
+  },
+  // E-606 (19.12.2026): oben im Reiter „Fahrplan & Werte“ die beiden Antrags-Mails.
+  {
+    ziel: '[data-reiter="fahrplan"]',
+    titel: "Konto eröffnen und Kreditkarte beantragen: zwei Knöpfe, je eine fertige Mail.",
+    text: "Oben im Reiter „Fahrplan & Werte“ stehen zwei Karten. KONTO (navy) = „Konto eröffnen · Airwallex“, das US-Geschäftskonto der "
+      + "Gesellschaft. KREDITKARTE (graphit) = „Kreditkarte beantragen · Mercury“, die Firmenkreditkarte Mercury IO — das Mercury-Konto "
+      + "eröffnet der Klient nur, weil die Karte darauf läuft. Ein Klick zeigt dir die fertige Mail, wie der Klient sie sieht (PC und Handy), "
+      + "dazu die Firmendaten, die Anhänge aus dem Tresor (gefunden oder fehlt) und die englische Beschreibung der Tätigkeit mit Zähler. "
+      + "Die Beschreibung schreibt die KI von selbst — du tippst nichts. „Senden“ fragt noch einmal nach und schickt die Mail von "
+      + "welcome@ als Mara, Florentine in Kopie. Danach steht unter dem Knopf „gesendet am … von …“, und die Station Konto bzw. Erste "
+      + "Firmenkarte steht auf „In Arbeit“.",
+    tipp: "Ist „Senden“ grau, steht rot darüber, was fehlt — meist ein PDF im Tresor (Dokumentart „Gründungsurkunde“, „EIN-Bestätigung“ "
+      + "oder „Operating Agreement“) oder ein Wert wie die Registernummer an der Station. Mercury bleibt grau, bis Mercury unsere Texte "
+      + "freigegeben hat. Reisepass und Ausweis hängen nie an — die lädt der Klient selbst hoch.",
   },
   {
     // Ohne `ziel`: Karten und Rahmen stehen nur in den Stationen „Erste Firmenkarte“, „Weitere Karten“, „Kreditrahmen“.

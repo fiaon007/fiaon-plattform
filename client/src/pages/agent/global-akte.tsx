@@ -66,6 +66,8 @@ import {
 } from "./global-logik";
 import GlobalStationen, { type StationenDaten } from "@/components/global/GlobalStationen";
 import GlobalFormulare from "@/components/global/GlobalFormulare";
+// E-606 (19.12.2026): „Konto eröffnen · Airwallex“ / „Kreditkarte beantragen · Mercury“ — eigenständiges Bauteil (Reiter „Fahrplan & Werte“).
+import KontoKnoepfe from "@/components/global/KontoKnoepfe";
 import GlobalGruendung from "./global-gruendung";
 import "@/styles/office-pipeline.css";
 import "@/styles/office-rundgang.css";
@@ -240,6 +242,8 @@ function AkteInnen() {
             <GlobalGruendung basis={basis} sichtbar={reiter === "gruendung"} onStand={setGruendungOffen} frisch={() => void laden(true)} />
           </div>
           <div className="gl-panel" role="tabpanel" id="gl-panel-fahrplan" aria-labelledby="gl-reiter-fahrplan" hidden={reiter !== "fahrplan"}>
+            {/* E-606: oben im Reiter die beiden Antrags-Mails; nicht in der beschränkten Sicht (Back Office). */}
+            {reiter === "fahrplan" && !akte.eingeschraenkt && <KontoKnoepfe basis={`/api/fiaon${basis}`} ton="office" onGesendet={() => void laden(true)} />}
             {reiter === "fahrplan" && <FahrplanAbschnitt basis={basis} akte={akte} frisch={() => void laden(true)} />}
           </div>
           <div className="gl-panel" role="tabpanel" id="gl-panel-gesellschaft" aria-labelledby="gl-reiter-gesellschaft" hidden={reiter !== "gesellschaft"}>

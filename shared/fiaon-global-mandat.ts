@@ -212,6 +212,13 @@ export interface GlobalGesellschaftPlus {
   usTelefon?: string | null;
   /** Freier Satz für den Kunden, z. B. „Annual Report bis 1. Mai fällig“. */
   hinweis?: string | null;
+  // ── E-606 (19.12.2026): die englische Tätigkeitsbeschreibung für Konto- und Kartenanträge (schreibt die KI, nie ein Mensch) ──
+  /** Business description, englisch, 80–300 Zeichen (server/lib/fiaon-global-konto-mail.ts). Nur Team und Konto-Mail — nie im Portal. */
+  taetigkeitEn?: string | null;
+  /** Woher der Satz kommt: „ki“ oder „vorlage“ (feste Vorlage, wenn die KI pausiert/gebremst/ungültig war). */
+  taetigkeitEnQuelle?: string | null;
+  /** Wann erzeugt (ISO-Zeitpunkt). */
+  taetigkeitEnAm?: string | null;
   // ── Stationen-Editor (22.10.2026) — alles optional, alte Akten bleiben lesbar ──
   /** Datum des Bestätigungsschreibens der IRS zur EIN (CP 575), YYYY-MM-DD. */
   einBriefAm?: string | null;
@@ -266,6 +273,10 @@ export const GLOBAL_GESELLSCHAFT_PLUS_FELDER: { feld: keyof GlobalGesellschaftPl
   { feld: "usAdresse", titel: { de: "US-Geschäftsadresse", en: "US business address" }, max: 300 },
   { feld: "usTelefon", titel: { de: "US-Telefonnummer", en: "US phone number" }, max: 40 },
   { feld: "hinweis", titel: { de: "Hinweis für den Kunden", en: "Note for the client" }, max: 400 },
+  // E-606: nur die Konto-Mail schreibt diese drei (globalGesellschaftPlusSetzen ändert nur, was mitgeschickt wird).
+  { feld: "taetigkeitEn", titel: { de: "Tätigkeit (englisch, für Konto und Karte)", en: "Business description" }, max: 300 },
+  { feld: "taetigkeitEnQuelle", titel: { de: "Tätigkeit englisch — Quelle", en: "Business description — source" }, max: 12 },
+  { feld: "taetigkeitEnAm", titel: { de: "Tätigkeit englisch — erzeugt am", en: "Business description — created" }, max: 40 },
 ];
 /** EIN: neun Ziffern, geschrieben 12-3456789. Alles andere → null (Fehler beim Speichern). */
 export function globalEinFormat(roh: unknown): string | null {

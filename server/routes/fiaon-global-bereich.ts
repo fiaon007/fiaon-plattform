@@ -1027,6 +1027,53 @@ router.get("/agent/global/auftraege/:ref/rechnung.pdf", requireAgent, async (req
   }
 });
 
+// ── E-606 (19.12.2026): KONTO ERÖFFNEN (Airwallex) · KREDITKARTE BEANTRAGEN (Mercury) ──────────────────────
+// Dieselben Funktionen wie im Chefbüro. Zugriff wie die übrigen Handgriffe der Akte (zuständige Person, Leitung); das Back
+// Office und der Gründungs-Weg nicht — „konto-mail“ steht nicht in BACKOFFICE_AKTIONEN (Konto und Karte sind gesperrt).
+// In der Ansicht („als Mitarbeiter sehen“) liest die Vorschau nur (keine KI, nichts gespeichert) und Senden geht nicht.
+router.get("/agent/global/auftraege/:ref/konto-mail", requireAgent, async (req: AgentRequest, res: Response) => {
+  try {
+    const z = await office(req, res, false, "konto-mail");
+    if (!z) return;
+    if (z.beschraenkt) return res.status(403).json({ ok: false, error: "Konto und Karte macht die zuständige Person oder die Leitung." });
+    const K = await import("../lib/fiaon-global-konto-mail");
+    res.setHeader("Cache-Control", "private, no-store");
+    res.json({ ok: true, status: await K.kontoMailStatus(z.ref), mercuryFrei: await K.kontoMercuryFrei(), darfFreigeben: false });
+  } catch (err) {
+    console.error("[GLOBAL-BEREICH] office konto-mail status:", err);
+    res.status(500).json({ ok: false, error: "Serverfehler" });
+  }
+});
+router.get("/agent/global/auftraege/:ref/konto-mail/:anbieter", requireAgent, async (req: AgentRequest, res: Response) => {
+  try {
+    const z = await office(req, res, false, "konto-mail");
+    if (!z) return;
+    if (z.beschraenkt) return res.status(403).json({ ok: false, error: "Konto und Karte macht die zuständige Person oder die Leitung." });
+    const { kontoAnbieter } = await import("../../shared/fiaon-konto-partner");
+    const a = kontoAnbieter(req.params.anbieter);
+    if (!a) return res.status(404).json({ ok: false, error: "Diesen Anbieter gibt es hier nicht." });
+    const K = await import("../lib/fiaon-global-konto-mail");
+    const erg = await K.kontoMailVorschau(z.ref, a, z.agent, { nurLesen: !!req.agent?.ansicht });
+    res.setHeader("Cache-Control", "private, no-store");
+    if (!erg.ok) return res.status(erg.status).json({ ok: false, error: erg.error });
+    res.json(erg);
+  } catch (err) {
+    console.error("[GLOBAL-BEREICH] office konto-mail vorschau:", err);
+    res.status(500).json({ ok: false, error: "Serverfehler" });
+  }
+});
+router.post("/agent/global/auftraege/:ref/konto-mail/:anbieter", requireAgent, aktion("konto-mail", async (ref, _b, agent, req, z) => {
+  if (z.beschraenkt) return { ok: false as const, status: 403, error: "Konto und Karte macht die zuständige Person oder die Leitung." };
+  const { kontoAnbieter } = await import("../../shared/fiaon-konto-partner");
+  const a = kontoAnbieter(req.params.anbieter);
+  if (!a) return { ok: false as const, status: 404, error: "Diesen Anbieter gibt es hier nicht." };
+  return (await import("../lib/fiaon-global-konto-mail")).kontoMailSenden(ref, a, agent);
+}));
+router.post("/agent/global/auftraege/:ref/konto-taetigkeit", requireAgent, aktion("konto-mail", async (ref, _b, agent, _req, z) => {
+  if (z.beschraenkt) return { ok: false as const, status: 403, error: "Konto und Karte macht die zuständige Person oder die Leitung." };
+  return (await import("../lib/fiaon-global-konto-mail")).taetigkeitEnErzeugen(ref, { neu: true, agent });
+}));
+
 // ── E-520 (17.11.2026): DER WÄCHTER „GRÜNDUNG BESTELLEN“ (nur im Betrieb, CRONS_AN) ─────────────────────────────
 // Alle 10 Minuten: bezahlte Gründung ohne Station „Gründung eingereicht“ → EIN Auftrag bei der Person, die bestellt;
 // Station erledigt → Auftrag zu; am nächsten Werktag 10 Uhr noch offen → Ampel + Mail an die Leitung.

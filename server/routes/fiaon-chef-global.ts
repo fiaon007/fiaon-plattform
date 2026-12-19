@@ -346,6 +346,52 @@ router.post("/chef/global/mandate/:ref/zugang-senden", requireChef("leitung"), a
   try { antwort(res, await globalZugangSenden(ref(req), await wer(req))); }
   catch (e) { fehler(res, "zugang senden", e); }
 });
+// ── E-606 (19.12.2026): KONTO ERÖFFNEN (Airwallex) · KREDITKARTE BEANTRAGEN (Mercury) ──────────────────────
+// Zwei Knöpfe in der Akte: Status beider, Vorschau der fertigen Mail (die englische Tätigkeit schreibt die KI beim ersten
+// Öffnen, nie ein Mensch), Senden. Dieselben Funktionen wie das Office (server/lib/fiaon-global-konto-mail.ts).
+router.get("/chef/global/mandate/:ref/konto-mail", requireChef("leitung"), async (req, res) => {
+  try {
+    const K = await import("../lib/fiaon-global-konto-mail");
+    res.setHeader("Cache-Control", "private, no-store");
+    res.json({ ok: true, status: await K.kontoMailStatus(ref(req)), mercuryFrei: await K.kontoMercuryFrei(), darfFreigeben: (req as ChefRequest).chef?.stufe === "inhaber" });
+  } catch (e) { fehler(res, "konto-mail status", e); }
+});
+router.get("/chef/global/mandate/:ref/konto-mail/:anbieter", requireChef("leitung"), async (req, res) => {
+  try {
+    const { kontoAnbieter } = await import("../../shared/fiaon-konto-partner");
+    const a = kontoAnbieter(req.params.anbieter);
+    if (!a) return res.status(404).json({ ok: false, error: "Diesen Anbieter gibt es hier nicht." });
+    res.setHeader("Cache-Control", "private, no-store");
+    const K = await import("../lib/fiaon-global-konto-mail");
+    antwort(res, await K.kontoMailVorschau(ref(req), a, await wer(req)));
+  } catch (e) { fehler(res, "konto-mail vorschau", e); }
+});
+router.post("/chef/global/mandate/:ref/konto-mail/:anbieter", requireChef("leitung"), async (req, res) => {
+  try {
+    const { kontoAnbieter } = await import("../../shared/fiaon-konto-partner");
+    const a = kontoAnbieter(req.params.anbieter);
+    if (!a) return res.status(404).json({ ok: false, error: "Diesen Anbieter gibt es hier nicht." });
+    const K = await import("../lib/fiaon-global-konto-mail");
+    antwort(res, await K.kontoMailSenden(ref(req), a, await wer(req)));
+  } catch (e) { fehler(res, "konto-mail senden", e); }
+});
+// „Neu erzeugen“ — die englische Tätigkeit noch einmal von der KI (sonst Vorlage); gespeichert am Mandat.
+router.post("/chef/global/mandate/:ref/konto-taetigkeit", requireChef("leitung"), async (req, res) => {
+  try {
+    const K = await import("../lib/fiaon-global-konto-mail");
+    antwort(res, await K.taetigkeitEnErzeugen(ref(req), { neu: true, agent: await wer(req) }));
+  } catch (e) { fehler(res, "konto-taetigkeit", e); }
+});
+// Die Mercury-Mail freigeben, sobald Mercurys Compliance unsere Texte bestätigt hat — nur der Inhaber.
+router.post("/chef/global/konto-mail/mercury-frei", requireChef("inhaber"), async (req, res) => {
+  try {
+    if (typeof req.body?.an !== "boolean") return res.status(400).json({ ok: false, error: "Bitte an oder aus wählen." });
+    const K = await import("../lib/fiaon-global-konto-mail");
+    const r = await K.kontoMercuryFreiSetzen(req.body.an, (await wer(req)).name);
+    res.json({ ok: true, mercuryFrei: r.an, meldung: r.meldung });
+  } catch (e) { fehler(res, "mercury-frei", e); }
+});
+
 // ── LEISTUNGEN: Zusatzdienste des Mandats (Scheibe 1 „Ihr US-Büro“, 22.10.2026) ──
 // Lesen, Rechnung ansehen und Status setzen (bezahlt von Hand · aktiv · storniert) — derselbe Server-Weg wie die
 // Zahlung (server/lib/fiaon-global-zusatz.ts). Der Kunde sieht jeden Schritt in „Ihr Büro erweitern“.

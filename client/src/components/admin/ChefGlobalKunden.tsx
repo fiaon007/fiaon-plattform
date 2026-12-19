@@ -28,6 +28,8 @@ import {
   heuteBerlin, senden, tagDe, type Tun,
 } from "./chef-global-kunden-teile";
 import GlobalStationen from "@/components/global/GlobalStationen";
+// E-606 (19.12.2026): „Konto eröffnen · Airwallex“ / „Kreditkarte beantragen · Mercury“ — eigenständiges Bauteil.
+import KontoKnoepfe from "@/components/global/KontoKnoepfe";
 import ChefGlobalEinstellungen from "./ChefGlobalEinstellungen";
 import ChefGlobalGespraeche from "./ChefGlobalGespraeche";
 import ChefGlobalZugaenge from "./ChefGlobalZugaenge";
@@ -341,6 +343,11 @@ function Akte({ gref, zurueck, onGeaendert }: { gref: string; zurueck: () => voi
           <div className="cgn-wartet"><b>Beim Kunden</b>{naechstes.wartet.map((w) => <span key={w}>{w}</span>)}</div>
         )}
       </section>
+
+      {/* E-606: die beiden Antrags-Mails an den Klienten (Konto = Airwallex, Kreditkarte = Mercury) — über dem Fahrplan. */}
+      <div data-cgn="konto-knoepfe">
+        <KontoKnoepfe basis={`${API}/chef/global/mandate/${r}`} ton="chef" freigabePfad={`${API}/chef/global/konto-mail/mercury-frei`} onGesendet={() => { neu(); onGeaendert(); }} />
+      </div>
 
       <Abschnitt id="fahrplan" titel="Fahrplan" auf={auf.fahrplan} umschalten={() => umschalten("fahrplan")}
                  kurz={`${erledigt} von ${Math.max(1, stationen.length)} Stationen erledigt · Etappe ${m.etappe ?? 0}`}>

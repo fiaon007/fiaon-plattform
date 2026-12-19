@@ -689,10 +689,20 @@ async function meldungNachfuehren(angebotId: number, melden: boolean, aufrufId: 
   // (b) die Mail an Justin — derselbe Weg wie die Termin-Meldungen (eigeneMailSenden, direkt über Brevo).
   let mailSatz: string;
   try {
-    const { eigeneMailSenden } = await import("./fiaon-brevo");
-    const mail = meldungMail(m);
-    const v = await eigeneMailSenden({ an: AUFRUF_MELDUNG_AN, name: "Justin", betreff: mail.betreff, text: mail.text, knoepfe: meldungKnoepfe() });
-    mailSatz = v.ok ? `Mail an ${AUFRUF_MELDUNG_AN} gesendet` : `Mail an ${AUFRUF_MELDUNG_AN} nicht gesendet (${String(v.grund || "unbekannt").slice(0, 160)})`;
+    // E-603 (19.12.2026): als Live-Karte im Faden des Angebots — fällt sie aus (Schalter aus, Fehler), geht der Text wie bisher.
+    const karte = await angebotKarteAn() ? await angebotKarteLesen(angebotId, aufrufId).catch((e) => { console.warn(`[FIAON-ANGEBOT] ${m.ref}: Karte nicht gebaut:`, e instanceof Error ? e.message : e); return null; }) : null;
+    if (karte) {
+      const { angebotKarteMail, karteBetreff } = await import("./fiaon-angebot-karte");
+      const betreffNeu = karteBetreff(karte.daten, karte.rahmen);
+      const k = angebotKarteMail(karte.daten, { jetzt: new Date(), betreff: betreffNeu });
+      const v = await angebotFadenSenden(m.ref, { betreffNeu, text: k.text, html: k.html, art: "geoeffnet" });
+      mailSatz = v.ok ? `Live-Karte an ${AUFRUF_MELDUNG_AN} gesendet (${k.urteil.stufe})` : `Live-Karte an ${AUFRUF_MELDUNG_AN} nicht gesendet (${String(v.grund || "unbekannt").slice(0, 160)})`;
+    } else {
+      const { eigeneMailSenden } = await import("./fiaon-brevo");
+      const mail = meldungMail(m);
+      const v = await eigeneMailSenden({ an: AUFRUF_MELDUNG_AN, name: "Justin", betreff: mail.betreff, text: mail.text, knoepfe: meldungKnoepfe() });
+      mailSatz = v.ok ? `Mail an ${AUFRUF_MELDUNG_AN} gesendet` : `Mail an ${AUFRUF_MELDUNG_AN} nicht gesendet (${String(v.grund || "unbekannt").slice(0, 160)})`;
+    }
   } catch (e) {
     mailSatz = `Mail an ${AUFRUF_MELDUNG_AN} nicht gesendet (${(e instanceof Error ? e.message : String(e)).slice(0, 160)})`;
   }
@@ -712,6 +722,11 @@ export async function annahmeMelden(m: { ref: string; name: string; art: "Indivi
   try {
     const { eigeneMailSenden } = await import("./fiaon-brevo");
     const text = [`${m.name} hat das ${m.art} ${m.ref} soeben angenommen. Erwartet: ${m.betrag}.`, ...m.zeilen.map((z) => String(z ?? "").trim()).filter(Boolean), ...(await annahmeLeseweg(m.ref))].join("\n\n");
+    // E-603: Hat das Angebot schon einen Faden (Live-Karte), kommt die Annahme hinein — mit „ANGENOMMEN“ vorn, damit die Vorschau es zeigt.
+    if (await angebotKarteAn() && await angebotHatFaden(m.ref)) {
+      const f = await angebotFadenSenden(m.ref, { betreffNeu: `Angenommen: ${m.name} — ${m.art} ${m.ref}`, text: `ANGENOMMEN — ${text}`, knoepfe: meldungKnoepfe(), art: "angenommen" });
+      return f.ok ? `Mail an ${AUFRUF_MELDUNG_AN} gesendet (im Faden des Angebots)` : `Mail an ${AUFRUF_MELDUNG_AN} nicht gesendet (${String(f.grund || "unbekannt").slice(0, 160)})`;
+    }
     const v = await eigeneMailSenden({ an: AUFRUF_MELDUNG_AN, name: "Justin", betreff: `Angenommen: ${m.name} — ${m.art} ${m.ref}`, text, knoepfe: meldungKnoepfe() });
     return v.ok ? `Mail an ${AUFRUF_MELDUNG_AN} gesendet` : `Mail an ${AUFRUF_MELDUNG_AN} nicht gesendet (${String(v.grund || "unbekannt").slice(0, 160)})`;
   } catch (e) {
@@ -745,12 +760,20 @@ export async function annahmeLeseweg(ref: string): Promise<string[]> {
 }
 
 /** Für Prüfstand und Vorschau: Titel, Aufgabentext und die Mail (Betreff, Text, HTML im FIAON-Rahmen) — ohne zu senden. */
-export async function aufrufMeldungVorschau(angebotId: number): Promise<{ titel: string; aufgabe: string; betreff: string; text: string; html: string } | null> {
+export async function aufrufMeldungVorschau(angebotId: number): Promise<{ titel: string; aufgabe: string; betreff: string; text: string; html: string; karte: { betreff: string; html: string; text: string; urteil: string } | null } | null> {
   const m = await meldungLage(angebotId);
   if (!m) return null;
   const mail = meldungMail(m);
   const { rahmen } = await import("./fiaon-brevo");
-  return { titel: meldungTitel(m), aufgabe: aufgabeText(m), betreff: mail.betreff, text: mail.text, html: rahmen(mail.betreff, mail.text, false, { knoepfe: meldungKnoepfe() }) };
+  // E-603: dazu die Live-Karte (so, wie sie heute ginge — ohne Faden, also mit neuem Betreff).
+  const k = await angebotKarteLesen(angebotId, null).catch(() => null);
+  let karte: { betreff: string; html: string; text: string; urteil: string } | null = null;
+  if (k) {
+    const { angebotKarteMail, karteBetreff } = await import("./fiaon-angebot-karte");
+    const x = angebotKarteMail(k.daten, { jetzt: new Date(), betreff: karteBetreff(k.daten, k.rahmen) });
+    karte = { betreff: x.betreff, html: x.html, text: x.text, urteil: x.urteil.stufe };
+  }
+  return { titel: meldungTitel(m), aufgabe: aufgabeText(m), betreff: mail.betreff, text: mail.text, html: rahmen(mail.betreff, mail.text, false, { knoepfe: meldungKnoepfe() }), karte };
 }
 
 /** Bei der Annahme: „angenommen" in DERSELBEN Aufgabe (bestehende Meldung bleibt; keine zweite Aufgabe, keine Mail). */
@@ -901,4 +924,253 @@ export async function aufrufeAufraeumen(): Promise<{ aufrufe: number; anschluess
     anschluesse = Number((weg as any).count ?? 0);
   }
   return { aufrufe, anschluesse, aufgaben, beitraege };
+}
+
+// ═══════════════════════════════════════════════════════════════════════════
+// E-603 (19.12.2026): DIE MELDUNG ALS LIVE-KARTE — Daten (rein) + Faden je Angebot
+// Justin: „1. Live Karte“ (Entwurf: ~/Desktop/FIAON/10_Nacharbeit/2026-12-19_Angebot-Meldung_neu/). Die Karte selbst
+// rendert server/lib/fiaon-angebot-karte.ts; hier werden die Daten gebaut (angebotKarteBauen, rein) und gelesen.
+// Schalter: fiaon_settings „angebot_mail_karte_an“ (Vorgabe an; 0/aus = reiner Text wie bis 19.12.2026).
+// ═══════════════════════════════════════════════════════════════════════════
+export const ANGEBOT_KARTE_SCHLUESSEL = "angebot_mail_karte_an";
+export const ANGEBOT_MAIL_ABSENDER = "FIAON Angebote";
+const ANGEBOT_CHEF_ANGEBOT = (ref: string) => `/chef/s/global-auftraege?reiter=angebote&angebot=${encodeURIComponent(ref)}`;
+
+/** Länder mit EINER Zeitzone — für „Ortszeit dort“ (nur wenn sie von Berlin abweicht). */
+const LAND_ZONE: Record<string, string> = {
+  TH: "Asia/Bangkok", AE: "Asia/Dubai", GB: "Europe/London", IE: "Europe/Dublin", PT: "Europe/Lisbon", TR: "Europe/Istanbul",
+  CY: "Asia/Nicosia", GR: "Europe/Athens", SG: "Asia/Singapore", IN: "Asia/Kolkata", JP: "Asia/Tokyo", KR: "Asia/Seoul",
+  VN: "Asia/Ho_Chi_Minh", PH: "Asia/Manila", MY: "Asia/Kuala_Lumpur", HK: "Asia/Hong_Kong", IL: "Asia/Jerusalem",
+  QA: "Asia/Qatar", SA: "Asia/Riyadh", EG: "Africa/Cairo", ZA: "Africa/Johannesburg", MA: "Africa/Casablanca", GE: "Asia/Tbilisi",
+  BG: "Europe/Sofia", RO: "Europe/Bucharest", UA: "Europe/Kyiv", FI: "Europe/Helsinki", LT: "Europe/Vilnius", LV: "Europe/Riga", EE: "Europe/Tallinn",
+};
+function ortszeit(land: string | null | undefined, am: Date): string | null {
+  const zone = LAND_ZONE[String(land ?? "").toUpperCase()];
+  if (!zone) return null;
+  const f = (tz: string) => new Intl.DateTimeFormat("de-DE", { timeZone: tz, hour: "2-digit", minute: "2-digit" }).format(am);
+  const dort = f(zone);
+  return dort === f("Europe/Berlin") ? null : dort;
+}
+
+const usdText = (n: number) => `${Math.round(n).toLocaleString("de-DE")} $`;
+const eurText = (cents: number) => { const e = Math.round(cents) / 100; return `${e.toLocaleString("de-DE", { minimumFractionDigits: Number.isInteger(e) ? 0 : 2, maximumFractionDigits: 2 })} €`; };
+const zahl = (v: unknown) => (Number.isFinite(Number(v)) ? Number(v) : null);
+const dauerKurz = (sek: number) => (sek < 60 ? `${Math.round(sek)} Sek.` : `${Math.round(sek / 60)} Min.`);
+const alsDatumK = (v: Date | string) => (v instanceof Date ? v : new Date(v));
+
+export interface KarteRoh {
+  angebot: { ref: string; fassung: string | null; kunde: any; parameter: any; status: string; gueltigBis: string | null; angenommenAm: Date | string | null; erstelltAm: Date | string | null; erstelltVon: string | null };
+  aufrufe: AufrufZeile[];
+  lesen: { beginn: Date | string; sekunden: number; abschnitte: Record<string, { t: string; o: number; s: number }>; tiefste: number | null; anzahl: number | null; geraet: string | null }[];
+  /** Der Aufruf, der die Meldung auslöst (sonst der neueste des Kunden). */
+  aufrufId?: number | null;
+  jetzt: Date;
+}
+
+/** Die Art des Angebots als Wort (wie in Konto/Postmeister). */
+export function angebotArtText(fassung: string | null | undefined): string {
+  const f = String(fassung ?? "");
+  return f.startsWith("IA-BEGLEIT-") ? "Begleitvertrag" : f.startsWith("IA-FIRMA-") ? "Firmenangebot" : f.startsWith("IA-KAPITAL") ? "Kapital-Angebot"
+    : f.startsWith("IA-KOOP") ? "Kooperationsvertrag" : "Individualangebot";
+}
+
+/** Alle Daten der Live-Karte aus Angebot, Aufrufen und Lesezeilen. Rein (keine Datenbank, keine Uhr). */
+export function angebotKarteBauen(r: KarteRoh): { daten: import("./fiaon-angebot-karte").AngebotKarteDaten; rahmen: string | null } | null {
+  const a = r.angebot;
+  let kunde: any = a.kunde;
+  if (typeof kunde === "string") { try { kunde = JSON.parse(kunde); if (typeof kunde === "string") kunde = JSON.parse(kunde); } catch { kunde = {}; } }
+  kunde = kunde && typeof kunde === "object" ? kunde : {};
+  let par: any = a.parameter;
+  if (typeof par === "string") { try { par = JSON.parse(par); } catch { par = {}; } }
+  par = par && typeof par === "object" ? par : {};
+  const k = meldungKunde(kunde);
+  const v = kunde.vertretung && typeof kunde.vertretung === "object" ? kunde.vertretung : {};
+  const firma = kunde.firma && typeof kunde.firma === "object" ? kunde.firma : {};
+  const erst = (...x: unknown[]) => x.map((y) => String(y ?? "").trim()).find(Boolean) || null;
+  const name = [k.vorname, k.nachname].map((x) => String(x ?? "").trim()).filter(Boolean).join(" ") || angebotKundeName(k) || "Kunde";
+
+  const zeilen = [...r.aufrufe].sort((x, y) => alsDatumK(x.am).getTime() - alsDatumK(y.am).getTime() || x.id - y.id);
+  const kundeZ = zeilen.filter((z) => !z.intern && !z.roboter && z.art !== "auswahl");
+  const s = aufrufZusammenfassung(r.aufrufe);
+  const ausl = (r.aufrufId != null ? kundeZ.find((z) => z.id === r.aufrufId) : null) ?? kundeZ[kundeZ.length - 1] ?? null;
+  if (!ausl) return null;
+
+  // Lesen: Summen je Abschnitt über alle Besuche
+  const abschn = new Map<string, { k: string; t: string; o: number; s: number }>();
+  let sekunden = 0; let tiefste: number | null = null; let anzahl: number | null = null;
+  for (const l of r.lesen) {
+    sekunden += Math.max(0, Number(l.sekunden) || 0);
+    if (l.tiefste != null) tiefste = Math.max(tiefste ?? -1, Number(l.tiefste));
+    if (l.anzahl != null) anzahl = Math.max(anzahl ?? 0, Number(l.anzahl));
+    for (const [key, w] of Object.entries(l.abschnitte || {})) {
+      const alt = abschn.get(key);
+      abschn.set(key, { k: key, t: w?.t || alt?.t || key, o: Math.min(alt?.o ?? 99, Number(w?.o ?? 99)), s: (alt?.s ?? 0) + Math.max(0, Number(w?.s) || 0) });
+    }
+  }
+  const abschnitte = Array.from(abschn.values()).filter((x) => x.s > 0).sort((x, y) => x.o - y.o);
+
+  // Besuche: Seite einzeln (mit Lesezeit), PDFs gebündelt (gleiche Art, ≤ 10 Min. Abstand)
+  type Eintrag = import("./fiaon-angebot-karte").KarteBesuch;
+  const besuche: Eintrag[] = [];
+  const genutzt = new Set<number>();
+  for (let i = 0; i < kundeZ.length; i++) {
+    const z = kundeZ[i];
+    const am = alsDatumK(z.am);
+    if (z.art === "seite") {
+      const li = r.lesen.findIndex((l, j) => !genutzt.has(j) && (l.geraet ?? null) === (z.geraet ?? null)
+        && Math.abs(alsDatumK(l.beginn).getTime() - am.getTime()) <= 10 * 60_000);
+      const l = li >= 0 ? r.lesen[li] : null;
+      if (li >= 0) genutzt.add(li);
+      const sek = l ? Number(l.sekunden) || 0 : 0;
+      const bisEnde = !!l && l.anzahl != null && l.tiefste != null && Number(l.tiefste) >= Number(l.anzahl) - 1 && sek >= 60;
+      const istAusl = z.id === ausl.id;
+      const titel = istAusl && sek < 60 ? (s.besuche > 1 ? "Wieder im Angebot" : "Angebot geöffnet")
+        : sek >= 60 ? `${dauerKurz(sek)} gelesen${bisEnde ? " — bis zum Ende" : ""}` : sek > 0 ? `Kurz reingeschaut · ${Math.round(sek)} Sek.` : "Seite geöffnet";
+      besuche.push({ am, art: "seite", titel, zeile: [z.geraet || "Gerät unbekannt", ortText(z)].join(" · "), neu: istAusl, geraete: [z.geraet || "?"] });
+      continue;
+    }
+    const gruppe = [z];
+    while (i + 1 < kundeZ.length && kundeZ[i + 1].art === z.art && alsDatumK(kundeZ[i + 1].am).getTime() - alsDatumK(gruppe[gruppe.length - 1].am).getTime() <= 10 * 60_000) {
+      gruppe.push(kundeZ[++i]);
+    }
+    const geraete = Array.from(new Set(gruppe.map((g) => g.geraet || "Gerät unbekannt")));
+    const orte = Array.from(new Set(gruppe.map((g) => ortKurz(g))));
+    const bis = alsDatumK(gruppe[gruppe.length - 1].am);
+    const n = gruppe.length;
+    const titel = z.art === "vertrag_pdf" ? "Vertrag-PDF geöffnet" : z.art === "pruefbericht_pdf" ? "Prüfbericht-PDF geöffnet" : `${AUFRUF_ART_TEXT[z.art]} geöffnet`;
+    besuche.push({
+      am, bis, art: z.art === "vertrag_pdf" ? "pdf" : "pruefbericht", titel,
+      zeile: [geraete.join(" und "), orte.join(" / "), n > 1 ? `${n} Abrufe bis ${new Intl.DateTimeFormat("de-DE", { timeZone: "Europe/Berlin", hour: "2-digit", minute: "2-digit" }).format(bis)}` : ""].filter(Boolean).join(" · "),
+      neu: gruppe.some((g) => g.id === ausl.id), geraete,
+    });
+  }
+  besuche.reverse();
+  if (a.erstelltAm) {
+    const erstAm = alsDatumK(a.erstelltAm);
+    const bisAuf = s.erster ? (alsDatumK(s.erster.am).getTime() - erstAm.getTime()) / 3_600_000 : null;
+    besuche.push({
+      am: erstAm, art: "erstellt", titel: "Angebot erstellt",
+      zeile: [a.erstelltVon || "FIAON", bisAuf == null ? "" : bisAuf < 1 ? "erstes Öffnen in unter 1 Std." : bisAuf < 48 ? `erstes Öffnen ${Math.round(bisAuf)} Std. später` : `erstes Öffnen ${Math.round(bisAuf / 24)} Tage später`].filter(Boolean).join(" · "),
+    });
+  }
+
+  // Orts-Hinweis: Landwechsel binnen 24 Std. (VPN/Reise), Stadtwechsel binnen 60 Min. (Mobilfunk)
+  const hinweise: string[] = [];
+  for (let i = kundeZ.length - 1; i > 0 && hinweise.length < 2; i--) {
+    const x = kundeZ[i - 1], y = kundeZ[i];
+    const min = (alsDatumK(y.am).getTime() - alsDatumK(x.am).getTime()) / 60_000;
+    if (x.land && y.land && x.land !== y.land && min <= 24 * 60 && !hinweise.some((h) => h.startsWith("Ort springt"))) {
+      hinweise.push(`Ort springt: ${ortKurz(x)} → ${ortKurz(y)} in ${min < 90 ? Math.round(min) + " Min." : Math.round(min / 60) + " Std."} — kann ein VPN sein oder eine Reise.`);
+    } else if (x.land && x.land === y.land && x.stadt && y.stadt && x.stadt !== y.stadt && min <= 60 && !hinweise.some((h) => h.startsWith("Ort laut"))) {
+      hinweise.push(`Ort laut Netzbetreiber: ${x.stadt} → ${y.stadt} in ${Math.round(min)} Min. ist meist das Mobilfunknetz.`);
+    }
+  }
+
+  // Das Angebot
+  const artText = angebotArtText(a.fassung);
+  const zeilenA: [string, string][] = [];
+  const staat = String(par.bundesstaat ?? "").trim();
+  zeilenA.push(["Paket", `${artText}${staat ? ` · Gesellschaft in ${staat}` : ""}`]);
+  const rw = par.rahmenWahl && typeof par.rahmenWahl === "object" ? par.rahmenWahl : null;
+  const gew = zahl(rw?.gewaehltUsd);
+  let rahmen: string | null = null;
+  if (gew) {
+    rahmen = usdText(gew);
+    const mi = zahl(rw?.minUsd), ma = zahl(rw?.maxUsd);
+    zeilenA.push(["Rahmen", `${rahmen}${mi && ma ? ` (wählbar ${usdText(mi)}–${usdText(ma)})` : ""}`]);
+  }
+  const lz = zahl(par.laufzeitVorschlagJahre);
+  if (lz) zeilenA.push(["Laufzeit-Vorschlag", `${lz} Jahre`]);
+  if (/KAPITAL/.test(String(a.fassung ?? "")) && zahl(par.gruendungCents)) {
+    zeilenA.push(["Honorar", [`Start ${eurText(Number(par.gruendungCents))}`, zahl(par.erfolgCents) ? `bei Eintragung ${eurText(Number(par.erfolgCents))}` : "", zahl(par.jahresCents) ? `ab Jahr 2 ${eurText(Number(par.jahresCents))}` : ""].filter(Boolean).join(" · ")]);
+  }
+  let restTage: number | null = null; let gueltigBis: string | null = null;
+  if (a.gueltigBis) {
+    gueltigBis = angebotTag(a.gueltigBis);
+    restTage = Math.round((Date.parse(`${a.gueltigBis}T12:00:00Z`) - Date.parse(`${berlinToday(r.jetzt)}T12:00:00Z`)) / 86_400_000);
+    zeilenA.push(["Gültig bis", `${gueltigBis}${restTage < 0 ? " · abgelaufen" : restTage === 0 ? " · läuft heute ab" : ` · noch ${restTage} ${restTage === 1 ? "Tag" : "Tage"}`}`]);
+  }
+  if (a.erstelltAm) zeilenA.push(["Erstellt", `${angebotTag(berlinToday(alsDatumK(a.erstelltAm)))}${a.erstelltVon ? ` · ${a.erstelltVon}` : ""}`]);
+  const ap = Array.isArray(par.ansprechpartner) ? par.ansprechpartner.map((x: unknown) => String(x ?? "").trim()).filter(Boolean) : [];
+  if (ap.length) zeilenA.push(["Ansprechpartner", ap.map((x: string) => x.charAt(0).toUpperCase() + x.slice(1)).join(", ")]);
+  if (par.buerginAktiv === true) zeilenA.push(["Bürgin", "aktiv"]);
+
+  const geraete = new Set(kundeZ.map((z) => z.geraet || "?")).size;
+  const amA = alsDatumK(ausl.am);
+  const titelE = ausl.art === "vertrag_pdf" ? "Vertrag als PDF geöffnet" : ausl.art === "pruefbericht_pdf" ? "Prüfbericht als PDF geöffnet" : s.besuche > 1 ? "wieder im Angebot" : "hat das Angebot geöffnet";
+  return {
+    rahmen,
+    daten: {
+      ref: a.ref, artText,
+      kunde: { name, firma: erst(firma.name), telefon: erst(v.telefon, kunde.telefon, firma.telefon), email: erst(v.email, kunde.email, firma.email) },
+      ereignis: { am: amA, titel: titelE, geraet: ausl.geraet, ort: ortKurz(ausl), besuchNr: Math.max(1, s.besuche), ortszeit: ortszeit(ausl.land, amA) },
+      zahlen: { geoeffnet: s.geoeffnet, besuche: s.besuche, vertragPdf: s.vertragPdf, pruefberichtPdf: s.pruefberichtPdf, geraete, erster: s.erster ? alsDatumK(s.erster.am) : null },
+      lesen: { sekunden, abschnitte, tiefste, anzahl },
+      besuche, ortHinweis: hinweise.length ? hinweise.join(" ") : null,
+      angebot: { zeilen: zeilenA, gueltigBis, restTage, status: a.status, angenommenAm: a.angenommenAm ? alsDatumK(a.angenommenAm) : null },
+      links: { angebot: absoluteUrl(ANGEBOT_CHEF_ANGEBOT(a.ref)), aufrufe: absoluteUrl(AUFRUF_CHEF_PFAD) },
+    },
+  };
+}
+
+/** Liest alles für die Karte eines Angebots. null = kein Angebot oder noch kein Kundenaufruf. */
+export async function angebotKarteLesen(angebotId: number, aufrufId: number | null, jetzt: Date = new Date()): Promise<ReturnType<typeof angebotKarteBauen>> {
+  const [a] = (await sqlPool`SELECT id, angebot_ref, fassung, kunde, parameter, status, gueltig_bis, angenommen_am, created_at, erstellt_von FROM fiaon_global_angebote WHERE id = ${angebotId} LIMIT 1`) as any[];
+  if (!a) return null;
+  const aufrufe = await zeilenLesen([angebotId]);
+  const [t] = (await sqlPool`SELECT to_regclass('public.fiaon_global_angebot_lesen') AS tab`) as any[];
+  const lesen = t?.tab
+    ? ((await sqlPool`SELECT beginn, sekunden, abschnitte, tiefste, anzahl, geraet FROM fiaon_global_angebot_lesen WHERE angebot_id = ${angebotId} AND NOT intern AND NOT roboter ORDER BY beginn`) as any[])
+      .map((l) => ({ ...l, sekunden: Number(l.sekunden) || 0, tiefste: l.tiefste != null ? Number(l.tiefste) : null, anzahl: l.anzahl != null ? Number(l.anzahl) : null, abschnitte: typeof l.abschnitte === "string" ? JSON.parse(l.abschnitte) : (l.abschnitte || {}) }))
+    : [];
+  const gueltigBis = a.gueltig_bis instanceof Date ? berlinToday(a.gueltig_bis) : a.gueltig_bis ? String(a.gueltig_bis).slice(0, 10) : null;
+  return angebotKarteBauen({
+    angebot: { ref: String(a.angebot_ref), fassung: a.fassung ?? null, kunde: a.kunde, parameter: a.parameter, status: String(a.status), gueltigBis, angenommenAm: a.angenommen_am ?? null, erstelltAm: a.created_at ?? null, erstelltVon: a.erstellt_von ? String(a.erstellt_von) : null },
+    aufrufe, lesen, aufrufId, jetzt,
+  });
+}
+
+/** Ist die Live-Karte an (Vorgabe) oder geht die Meldung als reiner Text wie bis 19.12.2026? */
+export async function angebotKarteAn(): Promise<boolean> {
+  const [r] = (await sqlPool`SELECT value FROM fiaon_settings WHERE key = ${ANGEBOT_KARTE_SCHLUESSEL}`.catch(() => [])) as any[];
+  return !/^(0|aus|false|nein|off)$/i.test(String(r?.value ?? "").trim());
+}
+
+/**
+ * Eine Mail an Justin im Faden des Angebots (fiaon_lead_mailfaden, Schlüssel „angebot:REF“ — dieselbe Tabelle wie die
+ * Lead-Mails E-602). Der Betreff des Fadens bleibt; ohne Faden gilt `betreffNeu`. Wirft nie.
+ */
+export async function angebotFadenSenden(ref: string, m: { betreffNeu: string; text: string; html?: string; knoepfe?: { text: string; url: string }[]; art: string }): Promise<{ ok: boolean; grund?: string; betreff: string }> {
+  const { leadFadenSchema, fadenKopfzeilen, fadenNachVersand } = await import("./fiaon-lead-faden");
+  const { eigeneMailSenden } = await import("./fiaon-brevo");
+  const lead = `angebot:${ref}`;
+  const an = AUFRUF_MELDUNG_AN.toLowerCase();
+  let zeile: { lead: string; an: string; betreff: string; ersteId: string | null; ids: string[]; mails: number } | null = null;
+  try {
+    await leadFadenSchema();
+    const [r] = (await sqlPool`SELECT lead, an, betreff, erste_id, ids, mails FROM fiaon_lead_mailfaden WHERE lead = ${lead} AND an = ${an} LIMIT 1`) as any[];
+    if (r) zeile = { lead: String(r.lead), an: String(r.an), betreff: String(r.betreff), ersteId: r.erste_id ? String(r.erste_id) : null, ids: Array.isArray(r.ids) ? r.ids.map(String) : [], mails: Number(r.mails) || 0 };
+  } catch (e) { console.warn(`[FIAON-ANGEBOT] ${ref}: Faden nicht gelesen:`, e instanceof Error ? e.message : e); }
+  const betreff = zeile?.betreff || m.betreffNeu;
+  const kopf = fadenKopfzeilen(zeile);
+  const v = await eigeneMailSenden({
+    an: AUFRUF_MELDUNG_AN, name: "Justin", betreff, text: m.text, ...(m.html ? { html: m.html.replace(/<title>[^<]*<\/title>/, `<title>${betreff.replace(/[<>&]/g, "")}</title>`) } : {}),
+    absenderName: ANGEBOT_MAIL_ABSENDER, ...(m.knoepfe ? { knoepfe: m.knoepfe } : {}), ...(kopf ? { kopfzeilen: kopf } : {}),
+  }).catch((e) => ({ ok: false, messageId: null, grund: e instanceof Error ? e.message : String(e) }));
+  if (v.ok) {
+    const neu = fadenNachVersand(zeile, { lead, an, betreff, messageId: v.messageId ?? null });
+    await sqlPool`
+      INSERT INTO fiaon_lead_mailfaden (lead, an, betreff, erste_id, ids, mails, letzte_art, letzte_am, schluessel)
+      VALUES (${lead}, ${an}, ${betreff}, ${neu.ersteId}, ${neu.ids}, ${neu.mails}, ${m.art}, NOW(), ${[lead]})
+      ON CONFLICT (lead, an) DO UPDATE SET erste_id = EXCLUDED.erste_id, ids = EXCLUDED.ids, mails = EXCLUDED.mails,
+        letzte_art = EXCLUDED.letzte_art, letzte_am = NOW(), updated_at = NOW()`
+      .catch((e) => console.warn(`[FIAON-ANGEBOT] ${ref}: Faden nicht gespeichert:`, e instanceof Error ? e.message : e));
+  }
+  return { ok: v.ok, ...(v.ok ? {} : { grund: String((v as any).grund || "unbekannt") }), betreff };
+}
+
+/** Hat das Angebot schon einen Faden bei Justin? (Dann gehen Lesebericht und Annahme hinein.) */
+export async function angebotHatFaden(ref: string): Promise<boolean> {
+  const [r] = (await sqlPool`SELECT 1 FROM fiaon_lead_mailfaden WHERE lead = ${`angebot:${ref}`} AND an = ${AUFRUF_MELDUNG_AN.toLowerCase()} LIMIT 1`.catch(() => [])) as any[];
+  return !!r;
 }

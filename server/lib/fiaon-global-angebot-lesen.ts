@@ -253,9 +253,17 @@ export async function leseberichtSenden(id: number): Promise<string | null> {
   const mail = leseberichtMail(l);
   let satz: string;
   try {
-    const { eigeneMailSenden } = await import("./fiaon-brevo");
-    const r = await eigeneMailSenden({ an: AUFRUF_MELDUNG_AN, name: "Justin", betreff: mail.betreff, text: mail.text, knoepfe: [{ text: "Alle Aufrufe ansehen", url: absoluteUrl(AUFRUF_CHEF_PFAD) }] });
-    satz = r.ok ? `Mail an ${AUFRUF_MELDUNG_AN} gesendet` : `Mail an ${AUFRUF_MELDUNG_AN} nicht gesendet (${String(r.grund || "unbekannt").slice(0, 160)})`;
+    const knoepfe = [{ text: "Alle Aufrufe ansehen", url: absoluteUrl(AUFRUF_CHEF_PFAD) }];
+    const A = await import("./fiaon-global-angebot-aufrufe");
+    // E-603: Gibt es den Faden des Angebots (Live-Karte), kommt der Lesebericht hinein — der Betreff steht vorn im Text.
+    if (await A.angebotKarteAn() && await A.angebotHatFaden(l.ref)) {
+      const f = await A.angebotFadenSenden(l.ref, { betreffNeu: mail.betreff, text: `LESEBERICHT — ${mail.betreff}\n\n${mail.text}`, knoepfe, art: "lesebericht" });
+      satz = f.ok ? `Mail an ${AUFRUF_MELDUNG_AN} gesendet (im Faden des Angebots)` : `Mail an ${AUFRUF_MELDUNG_AN} nicht gesendet (${String(f.grund || "unbekannt").slice(0, 160)})`;
+    } else {
+      const { eigeneMailSenden } = await import("./fiaon-brevo");
+      const r = await eigeneMailSenden({ an: AUFRUF_MELDUNG_AN, name: "Justin", betreff: mail.betreff, text: mail.text, knoepfe });
+      satz = r.ok ? `Mail an ${AUFRUF_MELDUNG_AN} gesendet` : `Mail an ${AUFRUF_MELDUNG_AN} nicht gesendet (${String(r.grund || "unbekannt").slice(0, 160)})`;
+    }
   } catch (e) {
     satz = `Mail an ${AUFRUF_MELDUNG_AN} nicht gesendet (${(e instanceof Error ? e.message : String(e)).slice(0, 160)})`;
   }

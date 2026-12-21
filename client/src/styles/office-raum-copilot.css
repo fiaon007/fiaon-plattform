@@ -1,0 +1,516 @@
+/* ═══════════════════════════════════════════════════════════════════════════
+   RAUM „COPILOT“ IM NEUEN OFFICE (E-567, 09.12.2026) — Präfix .r-copilot-
+   Justin: „Mischung aus B und C … es soll nichts mehr Blaues geben – nur noch hochwertigstes Design … PERFEKTE und
+   VIELE Animationen“.
+   C oben (dünner Titel, ein Satz, „Neue Sitzung“) · B darunter: eine Arbeitsfläche fester Höhe — links Sitzungen,
+   Mitte das Gespräch (nur es rollt), rechts das Wesen (die EINE dunkle Stelle), „Wartet auf dich“, „Was der Copilot
+   kann“. Handy (Raum schmaler als 760 px, Klasse .r-copilot-handy): alles untereinander, Sitzungen als Blatt.
+   Gilt nur in der Office-Tür (Wurzel .r-copilot) — das Chefbüro rendert die alte Ansicht mit office-assistent.css.
+   Zwei alte Klassen tragen die neuen Elemente weiter (Prüfstand pruef-assistent.ts): .asx-vorschlag und .asx-sitzung —
+   ihre alten Regeln werden hier vollständig überschrieben (doppelte Klasse = höhere Gewichtung).
+   Weiß, Milchglas, Grau, Graphit — Farbe nur als kleiner Punkt. Inter 200/300/400/500, nie fetter.
+   Runde 1 (10.12.2026, Prüf-Befunde): Trefferliste deckend; Spalten blenden unten weich aus statt hart zu schneiden;
+   eine gemeinsame Kante und Lesebreite in der Mitte; Hover nur auf Geräten mit Maus; Sitzungstitel in voller Breite;
+   am Handy steht das Feld im ersten Bild; Meldungen oben kommen von oben (auch im alten Rahmen oben).
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+/* ── Wurzel ───────────────────────────────────────────────────────────────── */
+.r-copilot{display:flex;flex-direction:column;gap:14px;height:calc(100dvh - 104px);min-height:600px;padding:0 4px;color:var(--on-tinte);font-family:var(--on-schrift);-webkit-font-smoothing:antialiased}
+.r-copilot,.r-copilot *,.r-copilot *::before,.r-copilot *::after,.r-copilot-blatt,.r-copilot-blatt *{box-sizing:border-box}
+.r-copilot button,.r-copilot-blatt button,.r-copilot input,.r-copilot-blatt input,.r-copilot textarea{font-family:inherit}
+.r-copilot b,.r-copilot-blatt b{font-weight:500}
+.r-copilot b.r-copilot-wartet-zahl{font-weight:200}
+.r-copilot b.r-copilot-wesen-wort{font-weight:300}
+.r-copilot em,.r-copilot-blatt em{font-style:normal}
+/* Fokus sichtbar (Tastatur) — :where hält die Gewichtung klein, damit Felder ihren eigenen Fokus-Ring behalten. */
+.r-copilot :where(button,a,summary,[tabindex]:not([tabindex="-1"])):focus-visible,
+.r-copilot-blatt :where(button):focus-visible{outline:2px solid rgba(29,29,31,.45);outline-offset:2px}
+.r-copilot-blatt .r-copilot-sitzung-waehlen:focus-visible{outline:none;border-radius:14px;box-shadow:0 0 0 4px rgba(29,29,31,.12)}
+.r-copilot-handy :where(button):focus-visible{outline:none;box-shadow:0 0 0 4px rgba(29,29,31,.12)}
+.r-copilot-karte:focus{outline:none}
+/* Runde 1: Markierter Text (z. B. der alte Name beim Umbenennen, das „…“ im Vorschlag) in Graphit statt System-Blau. */
+.r-copilot ::selection,.r-copilot-blatt ::selection{background:rgba(29,29,31,.16);color:inherit}
+/* Die Meldungen des Rahmens stehen am Rechner OBEN, solange dieser Raum offen ist — unten liegt das Eingabefeld
+   (gleiche Lösung wie im Raum WhatsApp). Am Handy stehen sie ohnehin oben. */
+@media (min-width:900px){
+  .on:has(.r-copilot:not(.r-copilot-handy)) .on-meldungen,
+  .of:has(.r-copilot:not(.r-copilot-handy)) ~ .on-meldungen{top:14px;bottom:auto;left:auto;right:24px;transform:none;width:min(440px,calc(100vw - 48px));align-items:flex-end}
+  /* Runde 1: Oben stehende Meldungen gleiten von oben herein und gehen nach oben weg (vorher kamen sie von unten). */
+  .on:has(.r-copilot:not(.r-copilot-handy)) .on-meldung,
+  .of:has(.r-copilot:not(.r-copilot-handy)) ~ .on-meldungen .on-meldung{animation-name:r-copilot-meldung-oben}
+  .on:has(.r-copilot:not(.r-copilot-handy)) .on-meldung.geht,
+  .of:has(.r-copilot:not(.r-copilot-handy)) ~ .on-meldungen .on-meldung.geht{animation-name:r-copilot-meldung-weg}
+}
+/* Im „Du siehst das Portal als …“-Modus steht oben ein Streifen (44 px) — die Fläche wird um ihn kürzer. */
+body.fi-ansicht-aktiv .r-copilot{height:calc(100dvh - 148px)}
+/* Alter Rahmen (Konten ohne Global-Rolle): der Raum steht in der hellen Fläche des alten Office (zoom .875). */
+.of .r-copilot{height:calc(var(--of-hoehe-dyn,100dvh) - 214px);min-height:560px}
+.of .r-copilot-flaeche{border-radius:18px}
+
+/* ── Seitenkopf (Baustein) ───────────────────────────────────────────────── */
+.r-copilot .on-seitenkopf{padding-top:10px}
+.r-copilot .on-titel{max-width:100%}
+.r-copilot-titel{display:block;overflow:hidden;padding-bottom:.14em;margin-bottom:-.14em;text-overflow:ellipsis;white-space:nowrap;animation:r-copilot-titel .55s var(--on-kurve) backwards}
+.r-copilot .on-unter{margin-top:8px;font-size:16px}
+.r-copilot .on-kopf-tun .on-knopf svg,.r-copilot .on-kopf-tun .on-leise-knopf svg{flex:0 0 auto}
+.r-copilot-zustand{display:inline-flex;align-items:center;gap:7px;margin-left:10px;padding:5px 11px;border-radius:999px;background:rgba(255,255,255,.8);border:1px solid rgba(0,0,0,.06);
+  font:500 12px/1 var(--on-schrift);letter-spacing:0;text-transform:none;color:var(--on-text);vertical-align:2px;transition:background .3s}
+.r-copilot-puls{animation:r-copilot-puls 1.2s ease-in-out infinite}
+.r-copilot-knopf-punkt{margin-left:2px}
+.r-copilot-sitzungen-knopf em{min-width:22px;height:22px;padding:0 7px;border-radius:999px;display:inline-grid;place-items:center;background:#f2f2f4;font:500 11.5px/1 var(--on-schrift);color:var(--on-tinte)}
+.r-copilot-zugang{animation:on-ein .4s var(--on-kurve) backwards}
+
+/* ── Die Arbeitsfläche (B) ───────────────────────────────────────────────── */
+.r-copilot-rahmen{flex:1 1 auto;min-height:0;display:flex;container:copilot / inline-size}
+.r-copilot-flaeche{--liste:252px;--seite:300px;flex:1 1 auto;min-width:0;min-height:0;display:grid;grid-template-columns:var(--liste) minmax(0,1fr) var(--seite);
+  border-radius:28px;overflow:clip;background:var(--on-glas);border:1px solid var(--on-kante);box-shadow:var(--on-schatten);
+  -webkit-backdrop-filter:blur(26px) saturate(170%);backdrop-filter:blur(26px) saturate(170%);
+  transition:grid-template-columns .4s var(--on-kurve);animation:on-hoch .7s .05s var(--on-kurve) backwards}
+.r-copilot-flaeche.liste-zu{--liste:68px}
+@container copilot (max-width:1180px){.r-copilot-flaeche{--liste:236px;--seite:276px}}
+@container copilot (max-width:980px){.r-copilot-flaeche{--liste:220px;--seite:252px}}
+
+/* Dünne, leise Rollbalken in den Spalten */
+.r-copilot-liste,.r-copilot-verlauf,.r-copilot-seite,.r-copilot-treffer{scrollbar-width:thin;scrollbar-color:rgba(0,0,0,.16) transparent}
+.r-copilot-liste::-webkit-scrollbar,.r-copilot-verlauf::-webkit-scrollbar,.r-copilot-seite::-webkit-scrollbar,.r-copilot-treffer::-webkit-scrollbar{width:8px;background:transparent}
+.r-copilot-liste::-webkit-scrollbar-thumb,.r-copilot-verlauf::-webkit-scrollbar-thumb,.r-copilot-seite::-webkit-scrollbar-thumb,.r-copilot-treffer::-webkit-scrollbar-thumb{border-radius:8px;background:rgba(0,0,0,.14);border:2px solid transparent;background-clip:padding-box}
+
+/* ── Links: Sitzungen ────────────────────────────────────────────────────── */
+.r-copilot-sitzungen{display:flex;flex-direction:column;min-width:0;min-height:0;border-right:1px solid var(--on-linie);background:rgba(246,246,248,.55);animation:on-links .6s .1s var(--on-kurve) backwards}
+.r-copilot-sitzungen-kopf{display:flex;align-items:center;gap:8px;padding:14px 12px 6px 10px}
+.r-copilot-sitzungen-kopf h2{flex:1 1 auto;min-width:0;margin:0;font:300 21px/1.2 var(--on-schrift);letter-spacing:-.01em;color:var(--on-tinte);animation:on-ein .4s var(--on-kurve) backwards}
+.r-copilot-sitzungen-zahl{font:200 26px/1 var(--on-schrift);font-variant-numeric:tabular-nums;color:var(--on-tinte)}
+.r-copilot-sitzungen-satz{display:flex;align-items:baseline;gap:8px;margin:0;padding:0 14px 10px 20px;font:400 12.5px/1.45 var(--on-schrift);color:var(--on-leise)}
+.r-copilot-sitzungen-satz.warten{padding-top:2px;color:var(--on-text)}
+.r-copilot-sitzungen-satz.warten>i{transform:translateY(-1px);animation:r-copilot-puls 1.2s ease-in-out infinite}
+.r-copilot-rund{flex:0 0 36px;width:36px;height:36px;border-radius:12px;border:0;background:transparent;color:var(--on-leise);display:grid;place-items:center;cursor:pointer;
+  transition:background .2s,color .2s,transform .2s var(--on-kurve)}
+@media (hover:hover){.r-copilot-rund:hover{background:rgba(0,0,0,.05);color:var(--on-tinte)}}
+.r-copilot-rund:active{transform:scale(.94)}
+.r-copilot-rund:disabled{opacity:.4;cursor:default;transform:none}
+.r-copilot-schiene{display:flex;flex-direction:column;align-items:center;gap:8px;padding:4px 0 12px;animation:on-ein .35s var(--on-kurve) backwards}
+.r-copilot-schiene-zahl{min-width:26px;height:22px;padding:0 7px;border-radius:999px;display:grid;place-items:center;background:rgba(0,0,0,.06);font:500 11.5px/1 var(--on-schrift);color:var(--on-tinte)}
+.r-copilot-sitzungen.zu .r-copilot-sitzungen-kopf{justify-content:center;padding:14px 0 6px}
+.r-copilot-schiene-fehler{position:relative;color:var(--on-tinte)}
+.r-copilot-schiene-fehler>i{position:absolute;top:6px;right:6px;width:7px;height:7px;flex-basis:7px}
+
+.r-copilot-liste{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;list-style:none;margin:0;padding:2px 8px 14px;display:flex;flex-direction:column;gap:2px}
+/* Runde 1: Auch die Sitzungsliste blendet oben und unten weich aus (wie Verlauf und rechte Spalte) — so sieht man, dass
+   sie rollt. Unten Luft, damit die letzte Zeile ganz über die Blende kommt. Im Handy-Blatt rollt das Blatt selbst. */
+.r-copilot-flaeche .r-copilot-liste{padding-bottom:30px;
+  -webkit-mask-image:linear-gradient(180deg,transparent 0,#000 10px,#000 calc(100% - 28px),transparent 100%);
+  mask-image:linear-gradient(180deg,transparent 0,#000 10px,#000 calc(100% - 28px),transparent 100%)}
+.r-copilot-liste-leer{margin:0;padding:8px 14px 8px 20px;font:400 13px/1.5 var(--on-schrift);color:var(--on-leise)}
+.r-copilot-liste-fehler{display:flex;flex-direction:column;align-items:flex-start;gap:8px;padding:6px 14px 10px 20px}
+
+/* Eine Sitzung (die alte Klasse .asx-sitzung bleibt für den Prüfstand — ihre Regeln hier überschrieben) */
+.r-copilot-sitzung.asx-sitzung{position:relative;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:2px;width:100%;margin:0;padding:0;border:0;border-radius:14px;
+  background:transparent;color:var(--on-tinte);font:inherit;line-height:1.3;text-align:left;cursor:default;box-shadow:none;transition:background .22s var(--on-kurve);
+  animation:on-ein .45s var(--on-kurve) backwards;animation-delay:calc(var(--i,0) * 28ms)}
+@media (hover:hover){.r-copilot-sitzung.asx-sitzung:hover{background:rgba(0,0,0,.035)}}
+.r-copilot-sitzung.asx-sitzung.gewaehlt{background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.05),0 10px 22px -14px rgba(0,0,0,.3)}
+/* Runde 1: beim Umbenennen keine Box in der Box — nur das Feld trägt einen Rand. */
+.r-copilot-sitzung.asx-sitzung.benennt{background:transparent;box-shadow:none}
+.r-copilot-sitzung.laedt .r-copilot-sitzung-waehlen small{color:var(--on-text);animation:r-copilot-laedt 1.1s ease-in-out infinite}
+.r-copilot-sitzung-waehlen{display:block;min-width:0;width:100%;margin:0;padding:10px 4px 10px 12px;border:0;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer;border-radius:14px}
+.r-copilot-sitzung-waehlen:disabled{cursor:default}
+.r-copilot-sitzung:not(.gewaehlt) .r-copilot-sitzung-waehlen:disabled{opacity:.55}
+.r-copilot-sitzung-waehlen b{display:block;font:400 13.5px/1.3 var(--on-schrift);color:var(--on-tinte);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;transition:font-weight .2s}
+.r-copilot-sitzung.gewaehlt .r-copilot-sitzung-waehlen b{font-weight:500}
+.r-copilot-sitzung-waehlen small{display:block;margin-top:3px;font:400 11.5px/1.3 var(--on-schrift);color:var(--on-zart);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-variant-numeric:tabular-nums}
+.r-copilot-sitzung-tun{display:flex;gap:0;padding-right:4px;opacity:0;transform:translateX(4px);transition:opacity .2s,transform .25s var(--on-kurve)}
+.r-copilot-sitzung:hover .r-copilot-sitzung-tun,.r-copilot-sitzung:focus-within .r-copilot-sitzung-tun,.r-copilot-sitzung.gewaehlt .r-copilot-sitzung-tun{opacity:1;transform:none}
+@media (hover:none){.r-copilot-sitzung-tun{opacity:1;transform:none}}
+@media (hover:hover){
+  /* Nur in der Liste am Rechner (.r-copilot-flaeche) — das Blatt „Sitzungen“ behält die feste Anordnung. */
+  .r-copilot-flaeche .r-copilot-sitzung.asx-sitzung{grid-template-columns:minmax(0,1fr)}
+  /* grid-row 1: Die Knöpfe beziehen sich nur auf die Zeile selbst — steht darunter ein Fehler, liegen sie nicht auf ihm.
+     Der Verlauf hinter den Knöpfen hat genau die Farbe der Zeile: ruhig, beim Überfahren, gewählt (weiß). */
+  .r-copilot-flaeche .r-copilot-sitzung-tun{position:absolute;grid-row:1 / 2;grid-column:1 / -1;right:6px;top:50%;transform:translate(4px,-50%);padding-left:22px;border-radius:0 12px 12px 0;
+    background:linear-gradient(90deg,rgba(248,248,250,0),#f8f8fa 18px)}
+  .r-copilot-flaeche .r-copilot-sitzung:hover .r-copilot-sitzung-tun{background:linear-gradient(90deg,rgba(240,240,241,0),#f0f0f1 18px)}
+  .r-copilot-flaeche .r-copilot-sitzung.gewaehlt .r-copilot-sitzung-tun{background:linear-gradient(90deg,rgba(255,255,255,0),#fff 18px)}
+  .r-copilot-flaeche .r-copilot-sitzung:hover .r-copilot-sitzung-tun,.r-copilot-flaeche .r-copilot-sitzung:focus-within .r-copilot-sitzung-tun,.r-copilot-flaeche .r-copilot-sitzung.gewaehlt .r-copilot-sitzung-tun{transform:translateY(-50%)}
+  .r-copilot-flaeche .r-copilot-sitzung.gewaehlt .r-copilot-sitzung-waehlen{padding-right:72px}
+  .r-copilot-flaeche .r-copilot-sitzung .r-copilot-zeile-fehler{grid-column:1;grid-row:2}
+}
+.r-copilot-mini{width:30px;height:30px;border:0;border-radius:9px;background:transparent;color:var(--on-leise);display:grid;place-items:center;cursor:pointer;transition:background .2s,color .2s}
+@media (hover:hover){.r-copilot-mini:not(:disabled):hover{background:rgba(0,0,0,.06);color:var(--on-tinte)}}
+.r-copilot-mini:disabled{opacity:.35;cursor:default}
+.r-copilot-umbenennen{grid-column:1 / -1;display:flex;flex-direction:column;gap:4px;padding:8px}
+.r-copilot-umbenennen input{width:100%;min-height:38px;padding:8px 11px;border-radius:11px;border:1px solid #d2d2d7;background:#fff;color:var(--on-tinte);font:400 13.5px/1.3 var(--on-schrift);transition:border-color .2s,box-shadow .2s}
+.r-copilot-umbenennen input:focus{outline:none;border-color:var(--on-licht);box-shadow:0 0 0 4px rgba(0,0,0,.07)}
+.r-copilot-umbenennen small{font:400 11.5px/1.3 var(--on-schrift);color:var(--on-zart)}
+.r-copilot-zeile-fehler{grid-column:1 / -1;padding:0 12px 10px}
+
+/* ── Mitte: das Gespräch ─────────────────────────────────────────────────── */
+.r-copilot-gespraech{--r-copilot-rand:clamp(16px,3.2cqi,34px);--r-copilot-lese:860px;position:relative;display:flex;flex-direction:column;min-width:0;min-height:0;background:rgba(255,255,255,.34)}
+
+/* Die Akte oben: anheften (Suche) oder angeheftet */
+.r-copilot-akte{position:relative;z-index:4;padding:12px var(--r-copilot-rand) 11px;border-bottom:1px solid var(--on-linie);animation:on-ein .5s .12s var(--on-kurve) backwards}
+.r-copilot-suche{position:relative}
+.r-copilot-suchfeld input{min-height:42px;padding-right:44px;background:#fff;text-overflow:ellipsis}
+.r-copilot-suchfeld input:placeholder-shown{padding-right:16px}
+.r-copilot-suchfeld input:disabled{background:#f5f5f7;cursor:progress}
+.r-copilot-suchfeld input::placeholder{color:#8e8e93}
+.r-copilot-suchfeld>svg{left:15px}
+.r-copilot .r-copilot-suche-weg{position:absolute;right:5px;width:34px;height:34px;padding:0;border:0;border-radius:50%;background:none;color:var(--on-zart);display:grid;place-items:center;cursor:pointer;transition:background .2s,color .2s}
+.r-copilot .r-copilot-suche-weg svg{position:static}
+@media (hover:hover){.r-copilot .r-copilot-suche-weg:hover{background:rgba(0,0,0,.05);color:var(--on-tinte)}}
+.r-copilot-akte-satz{margin:6px 4px 0;font:400 12px/1.4 var(--on-schrift);color:var(--on-zart);text-wrap:pretty}
+.r-copilot-suche:has(.r-copilot-treffer) .r-copilot-akte-satz{visibility:hidden}
+.r-copilot-treffer{position:absolute;left:0;right:0;top:48px;z-index:6;max-height:min(340px,52vh);overflow-y:auto;overscroll-behavior:contain;padding:6px;border-radius:18px;
+  background:#fff;border:1px solid rgba(0,0,0,.07);box-shadow:0 2px 6px rgba(0,0,0,.05),0 28px 60px -28px rgba(0,0,0,.42);
+  animation:r-copilot-auf .28s var(--on-kurve) backwards;transform-origin:top center}
+.r-copilot-treffer-leer{margin:0;padding:12px 12px;font:400 13.5px/1.45 var(--on-schrift);color:var(--on-leise)}
+.r-copilot-treffer-zeile{display:block;width:100%;min-height:52px;padding:9px 12px;border:0;border-radius:12px;background:transparent;color:var(--on-tinte);text-align:left;font:inherit;cursor:pointer;
+  transition:background .15s;animation:on-ein .3s var(--on-kurve) backwards;animation-delay:calc(var(--i,0) * 24ms)}
+.r-copilot-treffer-zeile.an{background:rgba(0,0,0,.05)}
+.r-copilot-treffer .r-copilot-treffer-leer.on-fehlertext{display:flex;align-items:baseline;gap:8px;color:#c03a3f}
+@media (hover:hover){.r-copilot-treffer-zeile:hover{background:rgba(0,0,0,.05)}}
+.r-copilot-treffer-zeile b{display:block;font:500 14px/1.3 var(--on-schrift)}
+.r-copilot-treffer-zeile small{display:block;margin-top:2px;font:400 12.5px/1.35 var(--on-schrift);color:var(--on-leise);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.r-copilot-angeheftet{display:flex;align-items:center;gap:12px;min-height:42px;animation:r-copilot-auf .4s var(--on-feder) backwards}
+.r-copilot-nadel{flex:0 0 34px;width:34px;height:34px;border-radius:12px;display:grid;place-items:center;background:var(--on-knopf);color:#fff;box-shadow:0 8px 18px -10px rgba(0,0,0,.5)}
+.r-copilot-angeheftet-text{flex:1 1 auto;min-width:0}
+.r-copilot-angeheftet-text b{display:block;font:500 14.5px/1.3 var(--on-schrift);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.r-copilot-angeheftet-nr{margin-left:8px;font:400 12.5px/1 var(--on-schrift);color:var(--on-leise);font-variant-numeric:tabular-nums}
+.r-copilot-angeheftet-text small{display:block;margin-top:2px;font:400 12.5px/1.35 var(--on-schrift);color:var(--on-leise);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.r-copilot-akte-hinweis{margin:0}
+.r-copilot-akte-fehler{margin:8px 4px 0}
+
+/* Der Verlauf: nur er rollt */
+.r-copilot-verlauf-huelle{position:relative;flex:1 1 auto;min-height:0;display:flex}
+.r-copilot-verlauf{flex:1 1 auto;min-width:0;min-height:0;display:flex;flex-direction:column;overflow-y:auto;overscroll-behavior:contain;padding:22px var(--r-copilot-rand) 18px;scroll-padding-bottom:16px}
+.r-copilot-faden{display:flex;flex-direction:column;gap:18px;width:100%;max-width:var(--r-copilot-lese);margin:0 auto;animation:r-copilot-rein .45s var(--on-kurve) backwards}
+/* Runde 1 (Rechner): Die Spalte blendet oben und unten weich aus — so sieht man, dass sie rollt (vorher harter Schnitt
+   an der Kante des Felds, am Mac ohne sichtbaren Rollbalken). Unten Luft, damit das Letzte ganz über die Blende rollt. */
+.r-copilot:not(.r-copilot-handy) .r-copilot-verlauf{padding-bottom:28px;
+  -webkit-mask-image:linear-gradient(180deg,transparent 0,#000 18px,#000 calc(100% - 24px),transparent 100%);
+  mask-image:linear-gradient(180deg,transparent 0,#000 18px,#000 calc(100% - 24px),transparent 100%)}
+.r-copilot-neuestes{position:absolute;left:50%;bottom:14px;z-index:3;display:inline-flex;align-items:center;gap:7px;min-height:38px;padding:0 16px;border-radius:999px;border:1px solid var(--on-kante);
+  background:rgba(255,255,255,.94);color:var(--on-tinte);font:500 13px/1 var(--on-schrift);cursor:pointer;transform:translateX(-50%);
+  box-shadow:0 2px 6px rgba(0,0,0,.06),0 18px 36px -18px rgba(0,0,0,.4);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);animation:r-copilot-pille .45s var(--on-feder) backwards}
+@media (hover:hover){.r-copilot-neuestes:hover{background:#fff}}
+/* Handy: fest unten in der Mitte, über Rundgang- und Telefon-Knopf */
+.r-copilot-neuestes.am-handy{position:fixed;z-index:60;bottom:calc(env(safe-area-inset-bottom) + 92px);min-height:44px;font-family:var(--on-schrift)}
+.r-copilot-verlauf{transition:opacity .25s var(--on-kurve)}
+.r-copilot-verlauf.wechselt{opacity:.5}
+
+/* Leerzustand (C): große Begrüßung + Vorschläge */
+.r-copilot-start{display:flex;flex-direction:column;align-items:flex-start;width:100%;max-width:var(--r-copilot-lese);margin:auto;padding:2px 0 4px}
+/* Runde 1: EIN großer Titel je Seite (der Seitenkopf) — der Gruß ist eine Stufe kleiner. */
+.r-copilot-gruss{margin:0;font:200 clamp(26px,2.6cqi,32px)/1.1 var(--on-schrift);letter-spacing:-.02em;color:var(--on-tinte);animation:on-hoch .7s .12s var(--on-kurve) backwards}
+.r-copilot-start-satz{max-width:620px;margin:10px 0 0;font:300 16px/1.5 var(--on-schrift);color:var(--on-text);text-wrap:pretty;animation:on-hoch .7s .18s var(--on-kurve) backwards}
+.r-copilot-vorschlaege{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,200px),1fr));gap:9px;width:100%;margin-top:18px}
+.r-copilot-vorschlag.asx-vorschlag{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:6px;min-height:0;margin:0;padding:13px 15px 13px;border-radius:18px;
+  border:1px solid rgba(255,255,255,.95);background:rgba(255,255,255,.74);color:var(--on-tinte);font:inherit;line-height:1.4;text-align:left;cursor:pointer;
+  box-shadow:inset 0 1px 0 #fff,0 1px 2px rgba(0,0,0,.04),0 16px 34px -26px rgba(0,0,0,.34);-webkit-backdrop-filter:none;backdrop-filter:none;transform:none;
+  transition:transform .32s var(--on-kurve),box-shadow .32s var(--on-kurve),background .2s;animation:on-hoch .65s var(--on-kurve) backwards;animation-delay:calc(180ms + var(--i,0) * 55ms)}
+@media (hover:hover){.r-copilot-vorschlag.asx-vorschlag:hover{background:#fff;border-color:#fff;transform:translateY(-2px);box-shadow:inset 0 1px 0 #fff,0 1px 2px rgba(0,0,0,.05),0 24px 44px -26px rgba(0,0,0,.4)}}
+.r-copilot-vorschlag.asx-vorschlag:active{transform:scale(.985)}
+.r-copilot-vorschlag-tag{font:500 11px/1.2 var(--on-schrift);letter-spacing:.14em;text-transform:uppercase;color:var(--on-zart)}
+.r-copilot-vorschlag-text{text-wrap:pretty;font:400 14px/1.45 var(--on-schrift);color:var(--on-tinte)}
+.r-copilot-vorschlag-tun{position:absolute;top:12px;right:13px;font:500 12px/1 var(--on-schrift);color:var(--on-tinte);opacity:0;transform:translateX(-4px);transition:opacity .25s,transform .3s var(--on-kurve)}
+.r-copilot-vorschlag.asx-vorschlag:focus-visible .r-copilot-vorschlag-tun{opacity:1;transform:none}
+@media (hover:hover){.r-copilot-vorschlag.asx-vorschlag:hover .r-copilot-vorschlag-tun{opacity:1;transform:none}}
+.r-copilot-vorschlaege .r-copilot-vorschlag.asx-vorschlag:nth-child(n){display:flex}
+.r-copilot-vorschlaege.kurz .r-copilot-vorschlag.asx-vorschlag.extra{display:none}
+.r-copilot-mehr{margin-top:12px}
+.r-copilot-tipp{display:flex;align-items:baseline;gap:9px;margin:14px 2px 0;font:400 13px/1.5 var(--on-schrift);color:var(--on-leise);animation:on-ein .6s .5s var(--on-kurve) backwards}
+.r-copilot-tipp>i{transform:translateY(-1px)}
+
+/* Nachrichten */
+.r-copilot-n{display:flex;flex-direction:column;align-items:flex-start;gap:10px;animation:on-ein .45s var(--on-kurve) backwards}
+.r-copilot-n.ich{align-items:flex-end}
+.r-copilot-ich-huelle{display:flex;flex-direction:column;align-items:flex-end;gap:6px;max-width:min(80%,640px)}
+.r-copilot-ich{margin:0;padding:11px 16px;border-radius:20px 20px 6px 20px;background:#ececf0;color:var(--on-tinte);font:400 15px/1.55 var(--on-schrift);white-space:pre-wrap;overflow-wrap:anywhere;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.7);animation:r-copilot-blase .45s var(--on-feder) backwards;transform-origin:bottom right}
+.r-copilot-ich-fehler{display:block;max-width:100%;font:400 12.5px/1.4 var(--on-schrift);color:var(--on-leise);text-align:right;text-wrap:pretty}
+.r-copilot-ich-fehler>i{display:inline-block;margin-right:7px;transform:translateY(-1px)}
+.r-copilot-antwort{display:flex;flex-direction:column;align-items:flex-start;gap:7px;max-width:min(100%,780px)}
+.r-copilot-wer{display:inline-flex;align-items:center;gap:7px;padding-left:2px;font:500 11px/1 var(--on-schrift);letter-spacing:.14em;text-transform:uppercase;color:var(--on-zart)}
+.r-copilot-wer svg{color:var(--on-tinte)}
+.r-copilot-text{max-width:100%;padding:13px 18px;border-radius:6px 20px 20px 20px;background:#fff;border:1px solid rgba(0,0,0,.055);box-shadow:0 1px 2px rgba(0,0,0,.03),0 14px 30px -24px rgba(0,0,0,.32);
+  font:400 15px/1.62 var(--on-schrift);color:var(--on-text);overflow-wrap:anywhere;animation:r-copilot-blase .45s var(--on-feder) backwards;transform-origin:top left}
+.r-copilot-text p{margin:0}
+.r-copilot-text p+p,.r-copilot-text p+.r-copilot-md-titel,.r-copilot-text ul+p,.r-copilot-text ol+p{margin-top:9px}
+.r-copilot-text .r-copilot-md-titel{margin-top:12px;font:500 15px/1.4 var(--on-schrift);color:var(--on-tinte)}
+.r-copilot-text .r-copilot-md-titel:first-child{margin-top:0}
+.r-copilot-text .r-copilot-md-luft{display:block;height:2px}
+.r-copilot-text ul,.r-copilot-text ol{margin:8px 0 4px;padding-left:22px;list-style:disc outside}
+.r-copilot-text ol{list-style:decimal outside}
+.r-copilot-text li{margin:4px 0;padding-left:2px}
+.r-copilot-text li::marker{color:#aeaeb2}
+.r-copilot-text b{color:var(--on-tinte)}
+.r-copilot-text code{padding:1px 6px;border-radius:6px;background:#f2f2f4;font:400 13px/1.4 ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--on-tinte)}
+.r-copilot-text.leer{padding:12px 16px}
+.r-copilot-text.schreibt>:last-child::after{content:"";display:inline-block;width:2px;height:1.05em;margin-left:3px;vertical-align:-3px;border-radius:1px;background:var(--on-tinte);animation:r-copilot-blink 1s steps(2) infinite}
+.r-copilot-denkt{display:inline-flex;align-items:center;gap:5px;font:400 13.5px/1 var(--on-schrift);color:var(--on-leise)}
+.r-copilot-denkt i{width:6px;height:6px;border-radius:50%;background:#8e8e93;animation:r-copilot-punkte 1.2s ease-in-out infinite}
+.r-copilot-denkt i:nth-child(2){animation-delay:.15s}
+.r-copilot-denkt i:nth-child(3){animation-delay:.3s}
+.r-copilot-denkt span{margin-left:6px}
+
+/* Aktionskarten */
+.r-copilot-karte{position:relative;display:flex;flex-direction:column;gap:10px;width:min(100%,680px);padding:14px 16px 15px;border-radius:20px;background:rgba(255,255,255,.95);
+  border:1px solid rgba(0,0,0,.06);box-shadow:0 1px 2px rgba(0,0,0,.035),0 18px 40px -30px rgba(0,0,0,.4);animation:on-hoch .55s var(--on-kurve) backwards;
+  transition:box-shadow .35s var(--on-kurve),background .3s}
+.r-copilot-karte.werkzeug{padding:11px 14px 12px;gap:7px;background:rgba(255,255,255,.82)}
+.r-copilot-karte.wartet{background:#fff;box-shadow:0 0 0 1px rgba(0,0,0,.13),0 24px 50px -30px rgba(0,0,0,.45)}
+.r-copilot-karte.hervor{animation:r-copilot-hervor 1.6s var(--on-kurve)}
+/* Runde 1: Eine offene Karte sagt es EINMAL („Braucht deinen Klick“ mit Punkt) — der Status-Chip daneben fällt weg
+   (das aria-label der Karte nennt den Zustand weiter). */
+.r-copilot-karte.wartet .r-copilot-status{display:none}
+.r-copilot-karte.vorbei{background:rgba(255,255,255,.9)}
+.r-copilot-karte-auge{display:inline-flex;align-items:center;gap:7px;font:500 11px/1.2 var(--on-schrift);letter-spacing:.14em;text-transform:uppercase;color:var(--on-zart)}
+.r-copilot-karte-auge::before{content:"";width:6px;height:6px;border-radius:50%;background:#f5a524;animation:r-copilot-puls 1.6s ease-in-out infinite}
+.r-copilot-karte-kopf{display:flex;align-items:center;gap:10px;min-width:0}
+.r-copilot-karte-zeichen{flex:0 0 30px;width:30px;height:30px;border-radius:10px;display:grid;place-items:center;background:#f2f2f4;color:var(--on-tinte)}
+.r-copilot-karte.werkzeug .r-copilot-karte-zeichen{flex-basis:26px;width:26px;height:26px;border-radius:9px}
+.r-copilot-karte-kopf b{flex:1 1 auto;min-width:0;font:500 14.5px/1.3 var(--on-schrift);color:var(--on-tinte);overflow-wrap:anywhere}
+.r-copilot-karte.werkzeug .r-copilot-karte-kopf b{font-size:14px}
+.r-copilot-status{flex:0 0 auto;display:inline-flex;align-items:center;gap:7px;padding:5px 10px;border-radius:999px;background:#f5f5f7;font:400 12.5px/1 var(--on-schrift);color:var(--on-text);white-space:nowrap;transition:background .3s}
+.r-copilot-status.puls i{animation:r-copilot-puls 1.1s ease-in-out infinite}
+.r-copilot-karte-satz{margin:0;font:400 14.5px/1.55 var(--on-schrift);color:var(--on-text);overflow-wrap:anywhere}
+.r-copilot-karte-warnung{display:flex;align-items:baseline;gap:9px;margin:0;padding:10px 12px;border-radius:14px;background:#fbfbfd;border:1px solid rgba(0,0,0,.05);font:400 13.5px/1.5 var(--on-schrift);color:var(--on-tinte)}
+.r-copilot-karte-warnung>i{transform:translateY(-1px)}
+.r-copilot-karte-fehler{overflow-wrap:anywhere}
+.r-copilot-karte-leise{margin:0;font:400 13px/1.5 var(--on-schrift);color:var(--on-leise)}
+.r-copilot-karte-ergebnis{margin:0;padding:10px 12px;border-radius:14px;background:#f5f5f7;font:400 13.5px/1.55 var(--on-schrift);color:var(--on-tinte);white-space:pre-wrap;overflow-wrap:anywhere;animation:on-ein .35s var(--on-kurve) backwards}
+.r-copilot-karte-gut{display:flex;align-items:baseline;gap:8px;margin:0;font:400 13px/1.45 var(--on-schrift);color:var(--on-text);animation:on-ein .35s var(--on-kurve) backwards}
+.r-copilot-karte-gut::before{content:"";flex:0 0 8px;height:8px;border-radius:50%;background:#30a46c;transform:translateY(-1px)}
+.r-copilot-vorschau-laedt{min-height:140px;border-radius:14px}
+.r-copilot-vorschau{margin:0;border-radius:16px;overflow:hidden;border:1px solid #e5e5ea;background:#fff;animation:on-ein .4s var(--on-kurve) backwards}
+.r-copilot-vorschau figcaption{padding:9px 12px;border-bottom:1px solid #f0f0f2;font:500 11px/1.2 var(--on-schrift);letter-spacing:.14em;text-transform:uppercase;color:var(--on-zart);background:#fafafa}
+.r-copilot-vorschau iframe{display:block;width:100%;height:clamp(200px,34vh,340px);border:0;background:#fff}
+.r-copilot-geheim{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;padding:10px 12px;border-radius:14px;background:#f5f5f7}
+.r-copilot-geheim>span{flex:1 0 100%;font:500 11px/1.2 var(--on-schrift);letter-spacing:.14em;text-transform:uppercase;color:var(--on-zart)}
+.r-copilot-geheim code{flex:1 1 auto;min-width:0;font:400 16px/1.3 ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.08em;color:var(--on-tinte);overflow-wrap:anywhere}
+.r-copilot-karte-tun{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:2px}
+.r-copilot-karte-tun .on-knopf,.r-copilot-karte-tun .on-leise-knopf{min-height:40px;padding:0 18px;font-size:14px}
+.r-copilot-frist{display:inline-flex;align-items:center;gap:7px;margin-left:auto;font:400 12.5px/1.3 var(--on-schrift);color:var(--on-leise);font-variant-numeric:tabular-nums}
+.r-copilot-frist.knapp{color:var(--on-tinte)}
+
+/* Das Eingabefeld unten */
+.r-copilot-eingabe{position:relative;padding:12px var(--r-copilot-rand) 13px;border-top:1px solid var(--on-linie);background:rgba(250,250,252,.66);scroll-margin-bottom:24px}
+.r-copilot-sendefehler{display:flex;align-items:center;flex-wrap:wrap;gap:8px 10px;margin:0 2px 10px;padding:10px 12px;border-radius:14px;background:#fff;border:1px solid rgba(229,72,77,.22);
+  font:400 13.5px/1.45 var(--on-schrift);color:#c03a3f;animation:r-copilot-auf .35s var(--on-feder) backwards}
+.r-copilot-sendefehler>span{flex:1 1 220px;min-width:0}
+.r-copilot-sendefehler-teil{display:block;margin-top:4px;color:var(--on-text)}
+.r-copilot-sendefehler .on-leise-knopf{flex:0 0 auto}
+.r-copilot-feld{display:flex;align-items:flex-end;gap:10px;padding:5px 5px 5px 16px;border-radius:24px;background:#fff;border:1px solid #d2d2d7;
+  box-shadow:0 1px 2px rgba(0,0,0,.03),0 12px 30px -24px rgba(0,0,0,.4);transition:border-color .2s,box-shadow .25s var(--on-kurve)}
+.r-copilot-feld:focus-within{border-color:var(--on-licht);box-shadow:0 0 0 4px rgba(0,0,0,.06),0 16px 36px -24px rgba(0,0,0,.45)}
+.r-copilot-feld.laeuft{background:#fbfbfd}
+.r-copilot-feld textarea{flex:1 1 auto;min-width:0;min-height:44px;max-height:172px;margin:0;padding:11px 0;border:0;outline:none;resize:none;background:transparent;
+  font:400 15px/1.5 var(--on-schrift);color:var(--on-tinte);overflow-y:auto}
+.r-copilot-feld textarea:focus-visible{outline:none}
+.r-copilot-feld textarea::placeholder{color:#8e8e93}
+.r-copilot-feld textarea[readonly]{cursor:progress}
+.r-copilot-senden{flex:0 0 44px;width:44px;height:44px;border-radius:50%;border:0;display:grid;place-items:center;color:#fff;background:var(--on-knopf);cursor:pointer;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.3),0 10px 20px -12px rgba(0,0,0,.5);transition:transform .25s var(--on-feder),opacity .2s,box-shadow .25s}
+@media (hover:hover){.r-copilot-senden:hover:not(:disabled){transform:translateY(-1px) scale(1.04)}}
+.r-copilot-senden:active:not(:disabled){transform:scale(.92)}
+.r-copilot-senden:disabled{opacity:.28;cursor:default;box-shadow:none}
+.r-copilot-feld.laeuft .r-copilot-senden:disabled{opacity:.9}
+.r-copilot-senden-laeuft{width:16px;height:16px;border-radius:50%;border:2px solid rgba(255,255,255,.3);border-top-color:#fff;animation:r-copilot-dreh .8s linear infinite}
+.r-copilot-hinweis{margin:8px 6px 0;font:400 12px/1.45 var(--on-schrift);color:var(--on-zart);text-wrap:pretty}
+.r-copilot-wartet-zeile{display:flex;align-items:center;gap:9px;width:100%;min-height:46px;margin:0 0 10px;padding:0 14px;border-radius:14px;border:1px solid rgba(0,0,0,.07);background:#fff;
+  color:var(--on-tinte);font:400 14px/1.3 var(--on-schrift);text-align:left;cursor:pointer;animation:r-copilot-auf .35s var(--on-feder) backwards}
+.r-copilot-wartet-zeile span{flex:1 1 auto;min-width:0}
+.r-copilot-wartet-zeile em{font:500 13px/1 var(--on-schrift);white-space:nowrap}
+
+/* ── Rechts: Wesen, Wartet auf dich, Was der Copilot kann ─────────────────── */
+.r-copilot-seite{display:flex;flex-direction:column;gap:12px;min-width:0;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:14px 14px 96px;border-left:1px solid var(--on-linie);background:rgba(246,246,248,.55);
+  -webkit-mask-image:linear-gradient(180deg,#000 calc(100% - 92px),transparent calc(100% - 12px));mask-image:linear-gradient(180deg,#000 calc(100% - 92px),transparent calc(100% - 12px))}
+
+/* Die Wesen-Kachel — die EINE dunkle Stelle */
+.r-copilot-wesen{position:relative;isolation:isolate;overflow:hidden;flex:0 0 auto;height:226px;border-radius:22px;color:#fff;
+  background:radial-gradient(90% 70% at 85% 0%,rgba(255,255,255,.13),rgba(255,255,255,0) 62%),linear-gradient(160deg,#2c2c2e 0%,#1d1d1f 55%,#0f0f11 100%);
+  box-shadow:0 26px 54px -36px rgba(0,0,0,.64);animation:on-hoch .8s .12s var(--on-kurve) backwards}
+.r-copilot-wesen.kompakt{height:196px;width:100%;margin:20px 0 2px;border-radius:24px}
+.r-copilot-wesen .asx-szene{z-index:0}
+.r-copilot-wesen-schleier{position:absolute;inset:0;z-index:1;pointer-events:none;background:linear-gradient(180deg,rgba(15,15,17,0) 34%,rgba(15,15,17,.62) 64%,rgba(15,15,17,.93) 100%)}
+.r-copilot-wesen-text{position:absolute;left:16px;right:16px;bottom:14px;z-index:2;display:flex;flex-direction:column;gap:4px}
+.r-copilot-wesen-auge{display:inline-flex;align-items:center;gap:7px;font:500 11px/1.2 var(--on-schrift);letter-spacing:.14em;text-transform:uppercase;color:rgba(255,255,255,.78)}
+.r-copilot-wesen-punkt{width:7px;height:7px;border-radius:50%;background:#aeaeb2;transition:background .4s}
+.r-copilot-wesen-punkt.gruen{background:#32d74b;box-shadow:0 0 10px rgba(50,215,75,.55)}
+.r-copilot-wesen-punkt.blau{background:#e5e5ea;box-shadow:0 0 10px rgba(255,255,255,.5);animation:r-copilot-puls 1.1s ease-in-out infinite}
+.r-copilot-wesen-punkt.rot{background:#ff6b6b;box-shadow:0 0 10px rgba(255,107,107,.6)}
+.r-copilot-wesen-wort{font:300 24px/1.15 var(--on-schrift);letter-spacing:-.01em;color:#fff;animation:r-copilot-wort .5s var(--on-kurve) backwards}
+.r-copilot-wesen-text small{font:400 12.5px/1.35 var(--on-schrift);color:rgba(255,255,255,.82);animation:r-copilot-wort .5s .06s var(--on-kurve) backwards}
+.r-copilot-wesen.kompakt .r-copilot-wesen-wort{font-size:22px}
+
+/* „Wartet auf dich“ (C: eine dünne Zahl) */
+.r-copilot-wartet{display:flex;flex-direction:column;align-items:flex-start;gap:5px;padding:15px 16px 16px;border-radius:22px;background:var(--on-glas);border:1px solid var(--on-kante);box-shadow:var(--on-schatten);
+  animation:on-hoch .7s .2s var(--on-kurve) backwards;transition:box-shadow .35s var(--on-kurve)}
+.r-copilot-wartet.an{box-shadow:var(--on-schatten),0 0 0 1px rgba(0,0,0,.12)}
+.r-copilot-wartet-auge{display:inline-flex;align-items:center;gap:7px;font:500 11px/1.3 var(--on-schrift);letter-spacing:.14em;text-transform:uppercase;color:var(--on-zart)}
+.r-copilot-wartet.an .r-copilot-wartet-auge::before{content:"";width:6px;height:6px;border-radius:50%;background:#f5a524;animation:r-copilot-puls 1.6s ease-in-out infinite}
+.r-copilot-wartet-zahl{font:200 40px/1 var(--on-schrift);letter-spacing:-.02em;font-variant-numeric:tabular-nums;color:var(--on-tinte)}
+.r-copilot-wartet small{font:400 12.5px/1.4 var(--on-schrift);color:var(--on-leise)}
+.r-copilot-wartet .on-leise-knopf{margin-top:6px}
+
+/* „Was der Copilot kann“ */
+.r-copilot-werkzeuge{border-radius:22px;background:var(--on-glas);border:1px solid var(--on-kante);box-shadow:var(--on-schatten);animation:on-hoch .7s .28s var(--on-kurve) backwards}
+.r-copilot-werkzeuge>summary{list-style:none;display:flex;align-items:center;gap:8px;min-height:50px;padding:12px 16px;cursor:pointer;border-radius:22px;transition:background .2s}
+.r-copilot-werkzeuge>summary::-webkit-details-marker{display:none}
+.r-copilot-werkzeuge[open]>summary{border-radius:22px 22px 0 0}
+@media (hover:hover){.r-copilot-werkzeuge>summary:hover{background:rgba(0,0,0,.025)}}
+.r-copilot-werkzeuge-kopf{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:3px}
+.r-copilot-werkzeuge-titel{font:400 15px/1.3 var(--on-schrift);color:var(--on-tinte)}
+.r-copilot-werkzeuge-kopf small{text-wrap:balance;font:400 12px/1.35 var(--on-schrift);color:var(--on-leise)}
+.r-copilot-werkzeuge-kopf small>span{white-space:nowrap}
+.r-copilot-werkzeuge-kopf small.r-copilot-werkzeuge-nicht{display:flex;align-items:baseline;gap:7px;color:var(--on-text)}
+.r-copilot-werkzeuge-nicht>i{transform:translateY(-1px)}
+.r-copilot-werkzeuge[open] .r-copilot-werkzeuge-auf{display:none}
+.r-copilot-pfeil{font-style:normal;font-size:18px;line-height:1;color:#aeaeb2;transition:transform .3s var(--on-kurve)}
+.r-copilot-werkzeuge[open]>summary .r-copilot-pfeil{transform:rotate(90deg)}
+.r-copilot-werkzeuge-satz{display:flex;flex-wrap:wrap;gap:6px 14px;margin:0;padding:0 16px 8px;font:400 12px/1.4 var(--on-schrift);color:var(--on-leise)}
+.r-copilot-werkzeuge-satz span{display:inline-flex;align-items:center;gap:6px}
+.r-copilot-werkzeuge-fehler{display:flex;flex-direction:column;align-items:flex-start;gap:8px;margin:0;padding:0 16px 12px}
+.r-copilot-werkzeuge ul{list-style:none;margin:0;padding:0 8px 6px}
+.r-copilot-werkzeuge li{display:grid;grid-template-columns:8px minmax(0,1fr);gap:11px;align-items:baseline;padding:9px 8px;border-top:1px solid var(--on-linie);animation:on-ein .35s var(--on-kurve) backwards;animation-delay:calc(var(--i,0) * 22ms)}
+.r-copilot-werkzeuge li>i{transform:translateY(-1px)}
+.r-copilot-werkzeuge li b{display:block;font:500 13.5px/1.3 var(--on-schrift);color:var(--on-tinte)}
+.r-copilot-werkzeuge li small{display:block;margin-top:2px;font:400 12.5px/1.45 var(--on-schrift);color:var(--on-text)}
+/* Nur der Rückfall (Werkzeug ohne Kurztext: die lange Anweisung vom Server) wird auf drei Zeilen gekürzt; ganz als Tooltip. */
+.r-copilot-werkzeuge li small.lang{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.r-copilot-werkzeuge li em{display:block;margin-top:3px;font:400 11.5px/1.3 var(--on-schrift);color:var(--on-zart)}
+.r-copilot-werkzeuge-grenze{margin:0;padding:10px 16px 14px;border-top:1px solid var(--on-linie);font:400 12px/1.45 var(--on-schrift);color:var(--on-leise)}
+
+/* „So arbeitet er“ — drei Schritte, ganz einfach */
+.r-copilot-so{padding:13px 16px 12px;border-radius:22px;background:rgba(255,255,255,.5);border:1px solid rgba(255,255,255,.9);animation:on-hoch .7s .36s var(--on-kurve) backwards}
+.r-copilot-so-auge{font:500 11px/1.3 var(--on-schrift);letter-spacing:.14em;text-transform:uppercase;color:var(--on-zart)}
+.r-copilot-so ol{list-style:none;margin:9px 0 0;padding:0;display:flex;flex-direction:column;gap:8px}
+.r-copilot-so li{display:grid;grid-template-columns:22px minmax(0,1fr);gap:10px;align-items:start;font:400 12.5px/1.45 var(--on-schrift);color:var(--on-text)}
+.r-copilot-so li>span{display:grid;place-items:center;width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 0 0 1px rgba(0,0,0,.06);font:500 11.5px/1 var(--on-schrift);color:var(--on-tinte)}
+
+/* Sehr breite Bildschirme: Akte-Leiste und Eingabefeld stehen in derselben Lesebreite wie der Verlauf, mittig. */
+.r-copilot-akte>*,.r-copilot-eingabe>*{max-width:var(--r-copilot-lese);margin-left:auto;margin-right:auto}
+.r-copilot-akte .r-copilot-treffer{max-width:var(--r-copilot-lese);margin:0 auto}
+/* Kurze Laptop-Bildschirme (Höhe unter 820 px): etwas kompakter, damit das Gespräch Platz hat. */
+@media (min-width:900px) and (max-height:940px){
+  .r-copilot:not(.r-copilot-handy) .r-copilot-tipp{display:none}
+  /* „So arbeitet er“ steht ganz in der rechten Spalte */
+  .r-copilot-wesen{height:160px}
+  .r-copilot-seite{gap:8px;padding:12px 12px 14px;-webkit-mask-image:none;mask-image:none}
+  .r-copilot-wartet{gap:3px;padding:11px 14px 12px}
+  .r-copilot-wartet-zahl{font-size:34px}
+  .r-copilot-so{padding:11px 14px 11px}
+  .r-copilot-so ol{margin-top:7px;gap:6px}
+  .r-copilot-so li{font-size:12px;line-height:1.4}
+}
+@media (min-width:900px) and (max-height:820px){
+  .r-copilot .on-seitenkopf{padding-top:2px}
+  .r-copilot .on-titel{font-size:34px}
+  .r-copilot .on-unter{margin-top:6px;font-size:15px}
+  .r-copilot-akte-satz{display:none}
+  .r-copilot-wesen{height:148px}
+  .r-copilot-gruss{font-size:clamp(24px,2.4cqi,30px)}
+  .r-copilot-start-satz{margin-top:6px;font-size:15px}
+  .r-copilot-vorschlaege{gap:7px;margin-top:12px}
+  .r-copilot-vorschlag.asx-vorschlag{padding:10px 13px;gap:4px}
+}
+
+/* ── Fenster (Blatt „Sitzungen“, „Aus der Liste nehmen?“) ─────────────────── */
+.r-copilot-blatt{display:flex;flex-direction:column;gap:10px;color:var(--on-tinte);font-family:var(--on-schrift)}
+.r-copilot-blatt .r-copilot-liste{overflow:visible;padding:2px 0 4px}
+.r-copilot-blatt .r-copilot-sitzung-tun{opacity:1;transform:none}
+.r-copilot-blatt .r-copilot-sitzungen-satz{padding:0 2px}
+.r-copilot-blatt .r-copilot-liste-leer{padding:6px 2px}
+.r-copilot-blatt-neu{align-self:stretch;min-height:46px}
+.r-copilot-blatt-gut{display:flex;align-items:baseline;gap:9px;margin:0;padding:11px 14px;border-radius:14px;background:#f5f5f7;font:400 14px/1.45 var(--on-schrift);color:var(--on-tinte);overflow-wrap:anywhere;animation:r-copilot-auf .35s var(--on-feder) backwards}
+.r-copilot-blatt-gut>i{flex:0 0 auto;transform:translateY(-1px)}
+.r-copilot-hinweis.r-copilot-fremd{display:flex;align-items:baseline;gap:8px;color:var(--on-text);animation:r-copilot-auf .35s var(--on-feder) backwards}
+.r-copilot-sitzungen-unten{width:100%;min-height:44px;margin-top:10px}
+.r-copilot-dialog-satz{margin:0;font:400 14px/1.5 var(--on-schrift);color:var(--on-text)}
+
+/* ── HANDY (Klasse .r-copilot-handy: der Raum ist schmaler als 760 px) ────── */
+.r-copilot.r-copilot-handy{height:auto;min-height:0;gap:12px;padding:0 0 132px}
+.r-copilot-handy .r-copilot-rahmen{display:block}
+.r-copilot-handy .r-copilot-flaeche{display:block;border-radius:24px}
+.r-copilot-handy .r-copilot-gespraech{background:transparent}
+.r-copilot-handy .r-copilot-titel{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.r-copilot-handy .on-unter{font-size:15px}
+.r-copilot-handy .r-copilot-akte{padding:12px 14px}
+.r-copilot-handy .r-copilot-suchfeld input{min-height:46px;font-size:16px}
+.r-copilot-handy .r-copilot-suche-weg{width:44px;height:44px;right:1px}
+.r-copilot-handy .r-copilot-abheften{min-height:44px}
+/* Am Touch-Gerät bleibt nach dem Antippen kein Schwebe-Zustand der alten Regeln (office-assistent.css) stehen */
+@media (hover:none){
+  .r-copilot-sitzung.asx-sitzung:not(.gewaehlt):hover{background:transparent}
+  .r-copilot-vorschlag.asx-vorschlag:hover{background:rgba(255,255,255,.74);border-color:rgba(255,255,255,.95);transform:none}
+}
+.r-copilot-handy .r-copilot-verlauf-huelle{display:block}
+.r-copilot-handy .r-copilot-verlauf{overflow:visible;padding:16px 14px 14px}
+.r-copilot-handy .r-copilot-start{padding:2px 0 4px}
+.r-copilot-handy .r-copilot-gruss{font-size:28px}
+.r-copilot-handy .r-copilot-start-satz{font-size:15.5px}
+/* Runde 1: Breite Handy-Ansicht (Tablet, schmaler Laptop) bekommt zwei Spalten statt langer leerer Kacheln. */
+.r-copilot-handy .r-copilot-vorschlaege{grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:8px;margin-top:4px}
+/* Ab zwei Spalten (Tablet, schmaler Laptop) passen alle sechs Vorschläge — kein „Mehr Vorschläge“ nötig. */
+@container copilot (min-width:560px){
+  .r-copilot-handy .r-copilot-vorschlaege.kurz .r-copilot-vorschlag.asx-vorschlag.extra{display:flex}
+  .r-copilot-handy .r-copilot-mehr{display:none}
+}
+/* Runde 1: Am Handy steht im Leerzustand das Feld im ersten Bild — Reihenfolge: Akte, Gruß, Feld, Vorschläge, Werkzeuge
+   (nur die Anordnung, kein anderer Ablauf). Sobald ein Auftrag läuft, steht das Feld wieder unter dem Verlauf. */
+.r-copilot-start-kopf{padding:16px 14px 2px;animation:on-ein .5s .1s var(--on-kurve) backwards}
+.r-copilot-start-kopf .r-copilot-start-satz{margin-top:8px}
+.r-copilot-gespraech.start>.r-copilot-akte{order:1}
+.r-copilot-gespraech.start>.r-copilot-start-kopf{order:2}
+.r-copilot-gespraech.start>.r-copilot-eingabe{order:3;border-top:0;background:transparent;padding-top:12px;padding-bottom:4px}
+.r-copilot-gespraech.start>.r-copilot-verlauf-huelle{order:4}
+.r-copilot-gespraech.start>.r-copilot-werkzeuge{order:5}
+.r-copilot-gespraech.start .r-copilot-verlauf{padding-top:10px}
+.r-copilot-handy .r-copilot-start .r-copilot-wesen.kompakt{margin:18px 0 2px}
+.r-copilot-handy .r-copilot-vorschlag.asx-vorschlag{min-height:0;padding:13px 15px;border-radius:18px}
+.r-copilot-handy .r-copilot-vorschlag-tun{display:none}
+.r-copilot-handy .r-copilot-mehr{min-height:44px}
+.r-copilot-handy .r-copilot-ich-huelle{max-width:88%}
+.r-copilot-handy .r-copilot-text{padding:12px 15px}
+.r-copilot-handy .r-copilot-karte{padding:13px 14px 14px;scroll-margin:84px 0 104px}
+.r-copilot-handy .r-copilot-karte-tun>.on-knopf,.r-copilot-handy .r-copilot-karte-tun>.on-leise-knopf{flex:1 1 100%;min-height:48px;font-size:15px}
+.r-copilot-handy .r-copilot-frist{margin-left:0}
+.r-copilot-handy .r-copilot-geheim .on-leise-knopf{min-height:44px;flex:1 1 40%}
+.r-copilot-handy .r-copilot-vorschau iframe{height:280px}
+.r-copilot-handy .r-copilot-eingabe{padding:10px 14px 14px;scroll-margin-bottom:108px;background:rgba(250,250,252,.8)}
+.r-copilot-handy .r-copilot-feld textarea{font-size:16px}
+.r-copilot-handy .r-copilot-sendefehler{align-items:flex-start}
+.r-copilot-handy .r-copilot-sendefehler>i{margin-top:6px}
+.r-copilot-handy .r-copilot-sendefehler>span{flex:1 1 calc(100% - 24px)}
+.r-copilot-handy .r-copilot-sendefehler .on-leise-knopf{flex:1 1 100%;min-height:44px}
+.r-copilot-handy .r-copilot-werkzeuge{margin:0 12px 14px;box-shadow:none;background:rgba(255,255,255,.62)}
+.r-copilot-handy .r-copilot-werkzeuge>summary{min-height:54px}
+.r-copilot-handy .r-copilot-werkzeuge-fehler .on-leise-knopf{min-height:44px}
+.r-copilot-handy .r-copilot-liste-fehler .on-leise-knopf{min-height:44px}
+.r-copilot-handy .r-copilot-zustand{margin-left:8px}
+@media (max-width:899px){
+  .r-copilot-blatt .r-copilot-sitzung-waehlen{min-height:56px;padding:11px 4px 11px 12px}
+  .r-copilot-blatt .r-copilot-mini{width:44px;height:44px;border-radius:12px}
+  .r-copilot-blatt .r-copilot-umbenennen input{min-height:46px;font-size:16px}
+  .r-copilot-blatt .r-copilot-liste-fehler .on-leise-knopf{min-height:44px}
+  .on-dialog:has(.r-copilot-blatt) .on-rund{width:44px;height:44px;flex-basis:44px}
+}
+
+/* ── Bewegung ─────────────────────────────────────────────────────────────── */
+@keyframes r-copilot-titel{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@keyframes r-copilot-rein{from{opacity:0;transform:translateX(16px)}to{opacity:1;transform:none}}
+@keyframes r-copilot-auf{from{opacity:0;transform:translateY(-6px) scale(.98)}to{opacity:1;transform:none}}
+@keyframes r-copilot-blase{from{opacity:0;transform:translateY(8px) scale(.96)}to{opacity:1;transform:none}}
+@keyframes r-copilot-pille{from{opacity:0;transform:translate(-50%,10px) scale(.94)}to{opacity:1;transform:translateX(-50%)}}
+@keyframes r-copilot-wort{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@keyframes r-copilot-puls{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.45;transform:scale(.8)}}
+@keyframes r-copilot-punkte{0%,80%,100%{opacity:.25;transform:translateY(0)}40%{opacity:1;transform:translateY(-3px)}}
+@keyframes r-copilot-blink{50%{opacity:0}}
+@keyframes r-copilot-dreh{to{transform:rotate(360deg)}}
+@keyframes r-copilot-meldung-oben{from{opacity:0;transform:translateY(-14px) scale(.97)}to{opacity:1;transform:none}}
+@keyframes r-copilot-meldung-weg{to{opacity:0;transform:translateY(-10px) scale(.97)}}
+@keyframes r-copilot-laedt{0%,100%{opacity:1}50%{opacity:.45}}
+@keyframes r-copilot-hervor{0%{box-shadow:0 0 0 0 rgba(29,29,31,.32),0 24px 50px -30px rgba(0,0,0,.45)}35%{box-shadow:0 0 0 7px rgba(29,29,31,.12),0 24px 50px -30px rgba(0,0,0,.45)}100%{box-shadow:0 0 0 1px rgba(0,0,0,.13),0 24px 50px -30px rgba(0,0,0,.45)}}
+@media (prefers-reduced-motion:reduce){
+  .r-copilot *,.r-copilot *::before,.r-copilot *::after,.r-copilot-blatt *{animation:none!important;transition:none!important}
+  .of:has(.r-copilot) ~ .on-meldungen .on-meldung{animation:none!important}
+}

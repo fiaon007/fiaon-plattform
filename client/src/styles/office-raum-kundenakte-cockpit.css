@@ -1,0 +1,217 @@
+/* ═══════════════════════════════════════════════════════════════════════════
+   DIE PRIVAT-AKTE ALS „COCKPIT“ (E-607 Variante B) — Präfix .r-kundenakte-ck-
+   Aufbau: client/src/pages/agent/akte-cockpit.tsx. Die Teile darin (.pi-sek, .pi-knopf, .pi-eingabe …) tragen weiter ihr Aussehen aus
+   office-raum-kundenakte.css; hier steht nur, was das Cockpit neu ordnet. Kein Blau: Weiß, Grau, Graphit, Farbe nur als Punkt.
+   ═══════════════════════════════════════════════════════════════════════════ */
+/* contain: die Breite kommt immer vom Platz, nie vom Inhalt (sonst schob die Reiterzeile die Akte am Handy aus dem Bild) */
+.r-kundenakte-ck{position:relative;contain:inline-size;min-width:0;padding:22px 26px 40px;color:var(--on-tinte);font-family:var(--on-schrift)}
+.r-kundenakte-ck [hidden]{display:none!important}
+
+/* ── Kopf: wer es ist, wo der Fall steht, die Wege zum Kunden ── */
+.r-kundenakte-ck-kopf{position:relative;display:flex;flex-wrap:wrap;align-items:flex-end;gap:16px 24px;animation:on-ein .45s var(--on-kurve) backwards;z-index:3}
+.r-kundenakte-ck-wer{flex:1 1 470px;min-width:0}
+.r-kundenakte-ck-auge{display:block;font:400 13px/1.35 var(--on-schrift);color:var(--on-leise);overflow-wrap:anywhere}
+.pi-lade .r-kundenakte-ck-kopf h2{margin:6px 0 0;font:300 clamp(30px,3vw,40px)/1.1 var(--on-schrift);letter-spacing:-.025em;color:var(--on-tinte);overflow-wrap:anywhere;text-wrap:balance}
+.pi-lade .r-kundenakte-ck-wer>p{margin:6px 0 0;max-width:62ch;font:300 16px/1.45 var(--on-schrift);color:var(--on-text);text-wrap:pretty}
+.r-kundenakte-ck-marken{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:12px}
+.r-kundenakte-ck-marken .pi-link{min-height:28px;padding:0 4px;font-size:13px}
+.r-kundenakte-ck-wege{display:flex;flex-wrap:wrap;align-items:center;gap:8px;min-width:0}
+.on .pi-lade .r-kundenakte-ck-wege .pi-knopf{min-height:42px;padding:0 16px;font-size:14px}
+.on .pi-lade .r-kundenakte-ck-wege .pi-knopf.still{font-weight:400}
+.on .pi-lade .r-kundenakte-ck-wege .r-kundenakte-ck-anruf{padding:0 22px}
+.on .pi-lade .r-kundenakte-ck-wege .r-kundenakte-ck-weg[aria-expanded="true"]{background:var(--on-tinte);border-color:var(--on-tinte);color:#fff}
+.on .pi-lade .r-kundenakte-ck-wege .r-kundenakte-pin-knopf{min-height:42px;padding:0 16px!important;font:400 14px/1.1 var(--on-schrift)}
+.on .pi-lade .r-kundenakte-ck-wege .r-kundenakte-mehr-knopf{min-height:42px;padding:0 16px 0 12px;font-size:14px;font-weight:400}
+.r-kundenakte-ck-wege .r-kundenakte-nicht-anrufbar{display:inline-flex;align-items:center;gap:8px;min-height:42px;padding:0 16px;border-radius:999px;background:#f2f2f4;font:400 13px/1.3 var(--on-schrift);color:var(--on-text)}
+.r-kundenakte-ck-wege .r-kundenakte-nicht-anrufbar::before{content:"";width:7px;height:7px;flex:0 0 7px;border-radius:50%;background:#f5a524}
+.on .pi-lade .r-kundenakte-ck-zu{position:absolute;top:0;right:0}
+.r-kundenakte-ck-kopf:has(>.r-kundenakte-ck-zu) .r-kundenakte-ck-wer{padding-right:52px}
+
+/* ── Leiste unter dem Kopf: Kontakt-Sperre, Leitung, PIN ── */
+.r-kundenakte-ck-leiste:empty{display:none}
+.r-kundenakte-ck-leiste{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin-top:14px}
+.on .pi-lade .r-kundenakte-ck-leiste .pi-leitung{flex:1 1 420px;margin:0;order:1}
+.r-kundenakte-ck-kopf .pi-kontakt-sperre{padding:0;max-width:100%}
+.r-kundenakte-ck-kopf .pi-kontakt-sperre .ks{margin:0}
+.on .pi-lade .r-kundenakte-ck-leiste .r-kundenakte-pin{flex:1 1 100%;margin:0;order:3}
+/* Ohne Sperre: ein leiser Weg oben rechts, neben der Vorgangsnummer */
+.r-kundenakte-ck-kopf .pi-kontakt-sperre:not(:has(.ks-an,.ks-form,.ks-meldung)){position:absolute;z-index:4;top:-8px;right:0}
+.r-kundenakte-ck-kopf:has(>.r-kundenakte-ck-zu) .pi-kontakt-sperre:not(:has(.ks-an,.ks-form,.ks-meldung)){right:54px}
+.on .pi-lade .pi-leitung.r-kundenakte-ck-leitung{padding:8px 12px 8px 16px;gap:8px}
+/* Gesetzte Sperre oder offenes Formular: über die ganze Breite und an erster Stelle */
+.r-kundenakte-ck-kopf .pi-kontakt-sperre:has(.ks-an,.ks-form,.ks-meldung){flex:1 1 100%}
+.r-kundenakte-ck .ks-knopf{min-height:36px;padding:0 14px;border-radius:999px;border:1px solid transparent;background:none;font:400 13px/1.2 var(--on-schrift);color:var(--on-leise);text-decoration:underline;text-decoration-color:rgba(0,0,0,.2);text-underline-offset:3px;transition:color .2s,border-color .2s,background .2s}
+.r-kundenakte-ck .ks-knopf:hover:not(:disabled){color:var(--on-tinte);border-color:transparent;text-decoration-color:currentColor}
+.r-kundenakte-ck :is(.ks-an,.ks-form) .ks-knopf{min-height:40px;border-color:#d2d2d7;background:#fff;color:var(--on-tinte);text-decoration:none}
+.r-kundenakte-ck .ks-form .ks-knopf.rot{border-color:var(--on-tinte);background:var(--on-tinte);color:#fff}
+.r-kundenakte-ck .ks-marke{padding:14px 18px;border:1px solid rgba(229,72,77,.32);border-left:4px solid #e5484d;border-radius:16px;background:#fff;color:var(--on-text);font:400 14px/1.5 var(--on-schrift)}
+.r-kundenakte-ck .ks-marke b{color:#b4232a;font:500 15px/1.35 var(--on-schrift)}
+.r-kundenakte-ck .ks-form{padding:16px 18px;gap:12px;border:1px solid var(--on-linie);border-radius:18px;background:#f7f7f9;animation:on-ein .35s var(--on-kurve) backwards}
+.r-kundenakte-ck .ks-form b{font-weight:500}
+.r-kundenakte-ck .ks-form :is(select,textarea){min-height:44px;border:1px solid #d2d2d7;border-radius:12px;background:#fff;font:400 14px/1.45 var(--on-schrift)}
+.r-kundenakte-ck .ks-fein{opacity:1;color:var(--on-leise)}
+.r-kundenakte-ck .ks-meldung{border:1px solid var(--on-linie);border-radius:14px;background:#fff;color:var(--on-tinte)}
+.r-kundenakte-ck .ks-meldung.fehler{border-color:rgba(229,72,77,.28);color:#c03a3f}
+.r-kundenakte-ck .ks-an{grid-template-columns:minmax(0,1fr) auto;align-items:center}
+.r-kundenakte-ck .ks-an>:is(.ks-form,.ks-meldung){grid-column:1/-1}
+.r-kundenakte-ck-falten{display:none}
+@media (min-width:900px){.on .pi-lade .r-kundenakte-ck-leitung .r-kundenakte-leitung-auge{display:none}.on .pi-lade .r-kundenakte-ck-leitung .pi-leitung-wahl{max-width:172px}.on .pi-lade .r-kundenakte-ck-leitung .pi-leitung-wer{flex:1 1 auto}.on .pi-lade .r-kundenakte-ck-leitung .pi-knopf{padding:0 13px;font-weight:400}}
+.on .pi-lade .r-kundenakte-ck>:is(.pi-meldung,.gm-panel){margin-top:14px}
+
+/* ── „Als Nächstes“ + vier Zahlen ── */
+.r-kundenakte-ck-oben{container-type:inline-size;margin-top:16px}
+/* In der Spalte neben der Liste: die Kachel über die ganze Breite, darunter vier Zahlen in einer Reihe. Ist viel Platz, stehen die Zahlen 2×2 daneben. */
+.r-kundenakte-ck-raster{display:grid;grid-template-columns:minmax(0,1fr);gap:12px}
+.r-kundenakte-ck-lage{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:8px;min-width:0;padding:20px 22px 20px;border-radius:22px;color:#fff;
+  background:radial-gradient(90% 80% at 92% 0%,rgba(255,255,255,.12),rgba(255,255,255,0) 62%),linear-gradient(180deg,#2c2c2e,#1d1d1f);box-shadow:0 22px 44px -28px rgba(0,0,0,.6);animation:on-hoch .6s var(--on-kurve) backwards}
+.r-kundenakte-ck-lage .auge{display:flex;align-items:center;gap:8px;font:500 11px/1.35 var(--on-schrift);letter-spacing:.14em;text-transform:uppercase;color:rgba(255,255,255,.72)}
+.r-kundenakte-ck-lage .on-punkt-farbe.blau{background:#fff}
+.r-kundenakte-ck-lage .on-punkt-farbe.still{background:#aeaeb2}
+.pi-lade .r-kundenakte-ck-lage h3{margin:0;font:300 clamp(21px,2vw,25px)/1.24 var(--on-schrift);letter-spacing:-.015em;color:#fff;text-wrap:pretty}
+.pi-lade .r-kundenakte-ck-lage p{margin:0;max-width:74ch;font:400 14px/1.5 var(--on-schrift);color:rgba(255,255,255,.76);text-wrap:pretty}
+.on .pi-lade .r-kundenakte-ck-lage :is(.pi-fussnote,.r-kundenakte-erreichbar){display:block;padding:0;border-radius:0;background:none;color:rgba(255,255,255,.62)!important;opacity:1;font:400 13px/1.45 var(--on-schrift)}
+.on .pi-lade .r-kundenakte-ck-lage .r-kundenakte-erreichbar::before{content:none}
+.r-kundenakte-ck-lage-tun{display:flex;flex-wrap:wrap;gap:8px;margin-top:auto;padding-top:8px}
+.on .pi-lade .r-kundenakte-ck-lage .r-kundenakte-ck-lage-tun .pi-knopf.riesig.riesig{min-height:46px;padding:0 20px;border:0;background:#fff;color:#1d1d1f;font:500 14.5px/1.15 var(--on-schrift);white-space:normal;text-align:center;box-shadow:0 10px 24px -14px rgba(0,0,0,.7)}
+.on .pi-lade .r-kundenakte-ck-lage .r-kundenakte-ck-lage-tun .pi-knopf.riesig.riesig:hover:not(:disabled){background:#f2f2f4}
+.on .pi-lade .r-kundenakte-ck-lage .r-kundenakte-ck-lage-tun .pi-knopf.riesig.wa.wa,
+.on .pi-lade .r-kundenakte-ck-lage .r-kundenakte-ck-lage-tun .pi-knopf.riesig.r-kundenakte-steht.r-kundenakte-steht{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.26);color:#fff;box-shadow:none}
+.on .pi-lade .r-kundenakte-ck-lage .r-kundenakte-ck-lage-tun .pi-knopf.riesig.wa.wa:hover:not(:disabled),
+.on .pi-lade .r-kundenakte-ck-lage .r-kundenakte-ck-lage-tun .pi-knopf.riesig.r-kundenakte-steht.r-kundenakte-steht:hover{background:rgba(255,255,255,.17)}
+.on .pi-lade .r-kundenakte-ck-lage .pi-knopf.r-kundenakte-steht svg{color:#6fd3a0}
+.on .pi-lade .r-kundenakte-ck-lage .pi-wa-zeichen{width:22px;height:22px;flex:0 0 22px;background:rgba(255,255,255,.16)}
+.on .pi-lade .r-kundenakte-ck-lage :is(button,a):focus-visible{outline-color:#fff}
+
+.r-kundenakte-ck-zahlen{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;min-width:0}
+.r-kundenakte-ck-zahl{position:relative;display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-start;gap:6px;min-width:0;padding:16px 18px 15px;border:1px solid rgba(0,0,0,.06);border-radius:20px;background:#fff;color:inherit;font:inherit;text-align:left;
+  box-shadow:0 1px 2px rgba(0,0,0,.03),0 14px 30px -24px rgba(0,0,0,.32);animation:on-hoch .6s var(--on-kurve) backwards;animation-delay:calc(var(--i,0) * 55ms)}
+button.r-kundenakte-ck-zahl{cursor:pointer;transition:transform .3s var(--on-kurve),box-shadow .3s,border-color .2s}
+button.r-kundenakte-ck-zahl:hover{transform:translateY(-2px);border-color:rgba(0,0,0,.12);box-shadow:0 1px 2px rgba(0,0,0,.03),0 20px 34px -22px rgba(0,0,0,.4)}
+button.r-kundenakte-ck-zahl:active{transform:scale(.985)}
+.r-kundenakte-ck-zahl .auge{font:500 11px/1.35 var(--on-schrift);letter-spacing:.13em;text-transform:uppercase;color:var(--on-zart)}
+.pi-lade .r-kundenakte-ck-zahl>b{font:200 34px/1.08 var(--on-schrift);letter-spacing:-.025em;font-variant-numeric:tabular-nums;white-space:nowrap;max-width:100%}
+@supports (font-size:1cqi){.r-kundenakte-ck-zahl:not([data-zahl="bonitaet"]){container-type:inline-size}.pi-lade .r-kundenakte-ck-zahl>b{font-size:clamp(23px,25cqi,34px);line-height:37px}}
+.r-kundenakte-ck-zahl small{display:flex;align-items:baseline;gap:7px;font:400 12.5px/1.4 var(--on-schrift);color:var(--on-leise);overflow-wrap:anywhere}
+.r-kundenakte-ck-zahl small .on-punkt-farbe{transform:translateY(-1px)}
+
+/* Bonität: die Ampel (BoniAmpel.tsx) als Zahl — antippen öffnet ihr Fenster; die ganze Kachel ist die Tippfläche */
+.r-kundenakte-ck-boni{display:block;min-width:0}
+.r-kundenakte-ck-boni:has(.ba-kapsel) .leer{display:none}
+.on .pi-lade .r-kundenakte-ck-boni button.ba-kapsel{display:block;min-height:0!important;padding:0!important;border:0;border-radius:0;background:none;color:var(--on-tinte);text-align:left}
+.on .pi-lade .r-kundenakte-ck-boni button.ba-kapsel::after{content:"";position:absolute;inset:0;border-radius:20px}
+.on .pi-lade .r-kundenakte-ck-boni button.ba-kapsel:focus-visible{outline:none}
+.on .pi-lade .r-kundenakte-ck-boni button.ba-kapsel:focus-visible::after{outline:2px solid var(--on-tinte);outline-offset:2px}
+.r-kundenakte-ck-boni :is(.ba-gehaeuse,.ba-pfeil){display:none!important}
+.on .pi-lade .r-kundenakte-ck-boni .ba-text{display:flex;flex-direction:column;align-items:flex-start;gap:6px}
+.on .pi-lade .r-kundenakte-ck-boni .ba-text b{font:200 25px/1.47 var(--on-schrift);letter-spacing:-.02em;white-space:normal;color:var(--on-tinte)}
+.on .pi-lade .r-kundenakte-ck-boni .ba-text small{display:flex;align-items:baseline;gap:7px;margin:0;font:400 12.5px/1.4 var(--on-schrift);color:var(--on-leise);letter-spacing:0}
+.on .pi-lade .r-kundenakte-ck-boni .ba-text small::before{content:"";flex:0 0 7px;width:7px;height:7px;border-radius:50%;background:#aeaeb2;transform:translateY(-1px)}
+.on .pi-lade .r-kundenakte-ck-boni .ba-kapsel.gruen .ba-text small::before{background:#30a46c}
+.on .pi-lade .r-kundenakte-ck-boni .ba-kapsel.gelb .ba-text small::before{background:#f5a524}
+.on .pi-lade .r-kundenakte-ck-boni .ba-kapsel.rot .ba-text small::before{background:#e5484d}
+.r-kundenakte-ck-zahl[data-zahl="bonitaet"]:has(.ba-kapsel)>small{display:none}
+.r-kundenakte-ck-zahl[data-zahl="bonitaet"]{transition:transform .3s var(--on-kurve),box-shadow .3s,border-color .2s}
+.r-kundenakte-ck-zahl[data-zahl="bonitaet"]:has(.ba-kapsel):hover{transform:translateY(-2px);border-color:rgba(0,0,0,.12)}
+
+@container (min-width:1020px){
+  .r-kundenakte-ck-raster{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr)}
+  .r-kundenakte-ck-zahlen{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@container (max-width:599px){
+  .r-kundenakte-ck-zahlen{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+
+/* ── Was gerade aufgeklappt ist ── */
+.r-kundenakte-ck-arbeit{display:grid;gap:12px;margin-top:12px}
+.r-kundenakte-ck-arbeit:empty{display:none}
+.on .pi-lade .r-kundenakte-ck-arbeit>.r-kundenakte-termin{padding:18px 20px;border:1px solid var(--on-linie);border-radius:20px;background:#fff}
+.r-kundenakte-ck-arbeit>.pi-stapel{max-width:none}
+.r-kundenakte-ck-arbeit .r-kundenakte-leitfaden-in-akte{min-width:0}
+
+/* ── Reiter ── */
+.on .pi-lade .r-kundenakte-ck-reiter.pi-lade-tabs{margin:18px -26px 0;padding:4px 34px 14px 26px;border-bottom:0}
+.on .pi-lade .r-kundenakte-ck-reiter .pi-tab{min-height:40px;padding:0 17px;font-size:14px}
+.r-kundenakte-ck-reiter .pi-tab em{display:inline-flex;align-items:center;gap:5px}
+.r-kundenakte-ck-reiter .pi-tab em>span{display:inline-flex;align-items:center;gap:5px}
+.on .pi-lade .r-kundenakte-ck-feld.pi-lade-koerper{padding:6px 0 0;gap:14px}
+.r-kundenakte-ck-teil{display:grid;gap:14px;min-width:0;scroll-margin-top:14px}
+.r-kundenakte-ck-teil:empty{display:none}
+.r-kundenakte-ck-sprung{display:flex;flex-wrap:wrap;gap:2px 16px}
+.r-kundenakte-ck-sprung button{min-height:32px;padding:0;border:0;background:none;font:400 13px/1.3 var(--on-schrift);color:var(--on-leise);text-decoration:underline;text-decoration-color:rgba(0,0,0,.16);text-underline-offset:4px;cursor:pointer;transition:color .2s,text-decoration-color .2s}
+.r-kundenakte-ck-sprung button:hover{color:var(--on-tinte);text-decoration-color:currentColor}
+
+/* ── Überblick: Angebot · Rückruf · letztes Gespräch (E-579) als drei helle Kacheln ── */
+.r-kundenakte-ck-kacheln{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,205px),1fr));gap:12px}
+.r-kundenakte-ck-kacheln>div{display:flex;flex-direction:column;gap:5px;min-width:0;padding:16px 18px;border:1px solid var(--on-linie);border-radius:18px;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.03)}
+.r-kundenakte-ck-kacheln .auge{margin-bottom:3px;font:500 11px/1.35 var(--on-schrift);letter-spacing:.13em;text-transform:uppercase;color:var(--on-zart)}
+.r-kundenakte-ck-kachel-zeile{display:flex;align-items:baseline;gap:8px;font:400 15px/1.4 var(--on-schrift);color:var(--on-tinte);overflow-wrap:anywhere}
+.r-kundenakte-ck-kachel-zeile i{flex:0 0 auto;transform:translateY(-1px)}
+.r-kundenakte-ck-kacheln small{font:400 13px/1.45 var(--on-schrift);color:var(--on-leise)}
+.r-kundenakte-ck-kacheln q{font:400 13.5px/1.5 var(--on-schrift);color:var(--on-text);quotes:"„" "“";overflow-wrap:anywhere}
+/* Die ARAS-Karte benutzt dieselben Kürzel wie der Akte-Kopf im Raum Firmen (.ak-zeile, .ak-text) — hier bleibt sie, wie sie ist. */
+.r-kundenakte-ck .ak .ak-zeile{display:flex;padding:0;border-top:0}
+.r-kundenakte-ck textarea.ak-text{display:block}
+
+/* ── Ergebnis eintragen: zwei Wege kompakt, darunter die Ergebnisse in einem ruhigen Raster ── */
+.on .pi-lade .r-kundenakte-ck .pi-abschluss-weg{display:grid;grid-template-columns:36px minmax(0,1fr);align-content:center;align-items:center;gap:1px 14px;min-height:76px;padding:14px 16px;border-radius:18px}
+.on .pi-lade .r-kundenakte-ck .pi-abschluss-weg svg{grid-row:1/3}
+.on .pi-lade .r-kundenakte-ck .pi-abschluss-weg b{align-self:end;font-size:16px}
+.on .pi-lade .r-kundenakte-ck .pi-abschluss-weg small{align-self:start}
+.on .pi-lade .r-kundenakte-ck .pi-ew>.pi-reihe:has(>.pi-ew-knopf){display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,180px),1fr));align-items:stretch;gap:8px}
+.on .pi-lade .r-kundenakte-ck .pi-knopf.klein.pi-ew-knopf{justify-content:center;width:100%;min-height:54px;padding:8px 14px;white-space:normal}
+.on .pi-lade .r-kundenakte-ck .pi-wv-wahl>span:first-child{font-size:11px}
+.r-kundenakte-ck-oder{display:block;margin:4px 0 10px;font:500 13px/1.4 var(--on-schrift);color:var(--on-text)}
+
+/* ── Handy ── */
+@media (max-width:899px){
+  .r-kundenakte-ck{padding:14px 12px 30px}
+  .r-kundenakte-ck-kopf{gap:14px;padding:0 4px}
+  .r-kundenakte-ck-wer{flex:1 1 100%}
+  .pi-lade .r-kundenakte-ck-kopf h2{font-size:32px}
+  .pi-lade .r-kundenakte-ck-wer>p{font-size:15px}
+  .r-kundenakte-ck-marken .pi-link{min-height:44px}
+  /* Anrufen groß, daneben „Mehr“; darunter vier gleich breite Wege */
+  .r-kundenakte-ck-wege{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));width:100%;position:relative}
+  .r-kundenakte-ck-wege>:is(.r-kundenakte-ck-anruf,.r-kundenakte-nicht-anrufbar){grid-column:1/4;grid-row:1}
+  .on .pi-lade .r-kundenakte-ck-wege>.pi-mehr{grid-column:4;grid-row:1;position:static}
+  .on .pi-lade .r-kundenakte-ck-wege .pi-knopf.r-kundenakte-ck-anruf{min-height:50px;font-size:16px}
+  .r-kundenakte-ck-wege .r-kundenakte-nicht-anrufbar{min-height:50px;justify-content:center;text-align:center}
+  .on .pi-lade .r-kundenakte-ck-wege .r-kundenakte-mehr-knopf{width:100%;min-height:50px;padding:0 6px}
+  .on .pi-lade .r-kundenakte-ck-wege :is(.r-kundenakte-ck-weg,.r-kundenakte-pin-knopf){min-height:46px!important;padding:0 4px!important;font-size:13.5px;justify-content:center;letter-spacing:-.01em}
+  .r-kundenakte-ck-weg svg{display:none}
+  .on .pi-lade .r-kundenakte-ck-wege .pi-mehr-menue{top:58px}
+  .on .pi-lade .r-kundenakte-ck-leiste .pi-leitung{flex:1 1 100%;margin:0}
+  .r-kundenakte-ck-kopf .pi-kontakt-sperre:not(:has(.ks-an,.ks-form,.ks-meldung)){top:-13px;right:2px}
+  .r-kundenakte-ck-kopf:has(>.r-kundenakte-ck-zu) .pi-kontakt-sperre:not(:has(.ks-an,.ks-form,.ks-meldung)){right:50px}
+  .r-kundenakte-ck-auge{padding-right:164px}
+  .r-kundenakte-ck-auge.mit-nummer>span{display:none}
+  .r-kundenakte-ck .ks-an{grid-template-columns:minmax(0,1fr)}
+  .r-kundenakte-ck .ks-knopf{min-height:44px;padding:0 4px}
+  .r-kundenakte-ck :is(.ks-an,.ks-form) .ks-knopf{min-height:46px;padding:0 18px}
+  .r-kundenakte-ck .ks-form :is(select,textarea){font-size:16px;min-height:46px}
+  .r-kundenakte-ck-falten{display:inline-flex;align-items:center;min-height:44px;margin-left:auto;padding:0 4px;border:0;background:none;font:500 13px/1 var(--on-schrift);color:var(--on-tinte);text-decoration:underline;text-decoration-color:rgba(0,0,0,.22);text-underline-offset:3px}
+  .on .pi-lade .pi-leitung.r-kundenakte-ck-leitung{padding:2px 12px}
+  .on .pi-lade .pi-leitung.r-kundenakte-ck-leitung.auf{padding:2px 12px 12px}
+  .on .pi-lade .r-kundenakte-ck-leitung:not(.auf)>:not(.r-kundenakte-leitung-auge,.pi-leitung-wer,.r-kundenakte-ck-falten){display:none}
+  .r-kundenakte-ck-oben{margin-top:12px}
+  .r-kundenakte-ck-raster,.r-kundenakte-ck-zahlen{gap:10px}
+  .r-kundenakte-ck-lage{padding:18px 18px 18px}
+  .pi-lade .r-kundenakte-ck-lage h3{font-size:22px}
+  .r-kundenakte-ck-lage-tun{width:100%}
+  .on .pi-lade .r-kundenakte-ck-lage .r-kundenakte-ck-lage-tun .pi-knopf.riesig.riesig{flex:1 1 auto;min-height:48px}
+  .r-kundenakte-ck-zahl{padding:14px 15px 13px;border-radius:18px}
+  .on .pi-lade .r-kundenakte-ck-boni .ba-text b{font-size:23px}
+  .on .pi-lade .r-kundenakte-ck-reiter.pi-lade-tabs{margin:12px -12px 0;padding:4px 34px 10px 12px}
+  .on .pi-lade .r-kundenakte-ck-reiter .pi-tab{min-height:44px;padding:0 16px}
+  .r-kundenakte-ck-sprung{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:0 -12px;padding:0 30px 0 14px;-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 30px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 30px),transparent)}
+  .r-kundenakte-ck-sprung::-webkit-scrollbar{display:none}
+  .r-kundenakte-ck-sprung button{flex:0 0 auto;min-height:44px;font-size:14px}
+  .on .pi-lade .r-kundenakte-ck-feld.pi-lade-koerper{gap:12px;padding:4px 0 0}
+  .r-kundenakte-ck-kacheln{gap:10px}
+  .r-kundenakte-ck-kacheln>div{padding:14px 16px}
+  .on .pi-lade .r-kundenakte-ck .pi-ew>.pi-reihe:has(>.pi-ew-knopf){grid-template-columns:repeat(2,minmax(0,1fr))}
+  .on .pi-lade .r-kundenakte-ck .pi-ew-knopf:last-of-type:nth-of-type(odd){grid-column:1/-1}
+}
+@media (prefers-reduced-motion:reduce){
+  .r-kundenakte-ck,.r-kundenakte-ck *,.r-kundenakte-ck *::before,.r-kundenakte-ck *::after{animation:none!important;transition:none!important}
+}

@@ -106,11 +106,11 @@
 // ═══════════════════════════════════════════════════════════════════════════
 import { kurzFenster } from "@shared/fiaon-erreichbarkeit";
 import { createPortal } from "react-dom";
-import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
-import { Link } from "wouter";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { Link, useLocation, useSearch } from "wouter";
 import { raumPfad } from "@shared/fiaon-wa-raum";
-// E-050: Search/Plus/RefreshCw gingen mit dem Bestand-Reiter nach bestand.tsx.
-import { Phone, X, Copy, Send, Mail, FileText, Check, ExternalLink, ChevronLeft, ChevronRight, ChevronDown, MoreHorizontal, Play } from "lucide-react";
+// E-050: Search/Plus/RefreshCw gingen mit dem Bestand-Reiter nach bestand.tsx. E-567: Search ist zurück (Reiter „Suchen“).
+import { Phone, X, Copy, Send, Mail, MessageCircle, CalendarPlus, FileText, Check, ExternalLink, ChevronLeft, ChevronRight, ChevronDown, MoreHorizontal, Search } from "lucide-react";
 import { AgentShell, api, useFragen } from "./shared";
 // E-397: Häkchen „damit erledigt“ beim Gesprächsergebnis.
 import { AuftraegeHaken } from "@/components/agent/AuftraegeHaken";
@@ -120,9 +120,8 @@ import { ereignisAusErgebnis } from "@shared/fiaon-auftrag-arten";
 import { MaraNacharbeitHaken, useMaraNacharbeit } from "@/components/agent/MaraNacharbeitHaken";
 import { nacharbeitVorschau } from "@shared/fiaon-mara-nacharbeit";
 import { akteFehlerAus } from "@/lib/akte-link";
-import { useOffice } from "./OfficeShell";
 import { ToastAnbieter, useToast, eur } from "@/lib/fiaon-ui";
-import { statusMitZahlungswahrheit, type Stufe } from "@shared/fiaon-kundenstatus";
+import { statusMitZahlungswahrheit, stufeAusTier, type Stufe } from "@shared/fiaon-kundenstatus";
 import { BANK_ANLEITUNGEN, AUSZUG_GRUNDSATZ } from "@shared/fiaon-bank-anleitungen";
 import { ERGEBNIS_TEXT, ERGEBNIS_LISTE, NOTIZ_MINDESTLAENGE } from "@shared/fiaon-kontakt-ergebnis-liste";
 import { RATEN_ERGEBNISSE, type RatenErgebnis } from "@shared/fiaon-raten-ergebnisse";
@@ -152,6 +151,13 @@ import "@/styles/office-pipeline.css";
 import { Rundgang } from "@/components/agent/Rundgang";
 import { RUNDGAENGE } from "./rundgaenge";
 import "@/styles/office-rundgang.css";
+// E-567: Bausteine des neuen Office und das eigene Aussehen dieses Raums (Präfix .r-kundenakte-).
+import { useNeueSeite, useMeldung, Seite, Seitenkopf, Dialog, Zahl, ohneBewegung } from "./office-neu/bausteine";
+import "@/styles/office-raum-kundenakte.css";
+// E-567 Teil B: die Akte im neuen Office — Office-Dialoge statt Systemfenster, Rückmeldung an der Stelle, ins Bild holen.
+import { useNeuesOffice, istNeuesOffice, useInsBild, FrageDialog, GrundDialog, useKlickStelle, StelleAnzeige, type StelleMeldung } from "./kundenakte-teile";
+// E-607: das Cockpit der Akte im neuen Office (fünf Reiter, „Als Nächstes“, vier Zahlen) — Aufbau und Reiter-Adresse.
+import { AkteCockpit, KopfKacheln, Teil, Sprungleiste, useCockpit, useAkteReiter, kopfAusAkte, hatAngefangenes, type CockpitZahl } from "./akte-cockpit";
 import { schritteFuer } from "@shared/fiaon-gespraechs-schritte";
 // E-IT-A (08.10.2026): die eine Wiedervorlage-Regel — Wahl, Vorschau, Texte.
 import {
@@ -522,11 +528,8 @@ function warumJetzt(k: Kunde): string {
 }
 
 // ── Kleine Haken ──────────────────────────────────────────────────────────
-function useMedia(q: string): boolean {
-  const [m, setM] = useState(() => typeof window !== "undefined" && window.matchMedia(q).matches);
-  useEffect(() => { const mq = window.matchMedia(q); const h = () => setM(mq.matches); mq.addEventListener("change", h); return () => mq.removeEventListener("change", h); }, [q]);
-  return m;
-}
+// E-567: useMedia (Zeiger-Neigung der großen Karte, enges 3D-Karussell, „Bewegung reduzieren“) ist mit Karussell und
+// Neigung entfallen — die Seite fragt den Bildschirm über einspaltig() / ohneBewegung() (Bausteine).
 const euro0 = (c: number) => (c / 100).toLocaleString("de-DE", { style: "currency", currency: "EUR", maximumFractionDigits: 0 });
 
 // ═══════════════════════════════════════════════════════════════════════════
@@ -621,15 +624,34 @@ function SlotWahl({ laeuft, onBuchen, onZu }: {
   );
 }
 
-// E-048 Nr. 2 → E-051 Nr. 1 (Justin 24.08.): VORHER rückten die kleinen
-// Karten in einem RASTER per FLIP-Messung nach — NACHHER sind sie ein
-// 3D-KARUSSELL (KleinesKarussell, unten bei KleineKarte): eine Karte steht
-// immer mittig vorn, die Nachbarn perspektivisch dahinter; das Nachrücken
-// nach einem Ergebnis ist eine transform-Transition, keine Messung mehr.
-// Der FLIP-Haken (useFlip) ist damit ersatzlos entfallen.
+// ═══════════════════════════════════════════════════════════════════════════
+// E-567 (09.12.2026): DIE PIPELINE IM NEUEN OFFICE — Mischung aus B und C.
+// Justin: „Mischung aus B und C … es soll nichts mehr Blaues geben … jeder Knopf, jedes Eingabefeld … 100 %
+// funktionieren … achte auch auf Scrollfehler … ALLES muss übersichtlich sein, ALLES muss erklärbar sein“.
+//
+// VORHER: dunkle Fläche. Oben die große Fokus-Karte (3D-Neigung zum Zeiger), darunter zwei 3D-Karussells
+//   „Neu für dich“ / „Wieder dran“ (Pfeile, Wischen, Punkte, ← → fensterweit — auch während des Rundgangs),
+//   „x pausiert“ als Kasten unter beiden Spalten (oft unter der Falz), die Akte als dunkle Lade über allem
+//   (Schleier, Scrollsperre — Meldungen lagen darunter). „Entfernen“ bestätigte nur ganz oben auf der Seite,
+//   ein Kalender-Sprung ins Leere kam als Systemfenster (window.alert).
+// NACHHER:
+//   C (Übersicht): dünner Titel „Pipeline“, EIN Satz aus den Zahlen des Servers, Knöpfe „Kunden suchen“,
+//     „Dein Bestand“, „+ Kunde anlegen“. Darunter Kacheln: „Als Nächstes“ (die eine dunkle Stelle: die große
+//     Karte mit „Akte öffnen“, „Anrufen“, „Aus dem Vertrieb nehmen“, Einklappen), „Neu für dich“ und „Wieder dran“
+//     (je eine dünne Zahl und die nächsten Namen), „Heute erledigt“, „Pausiert“, die Leitfäden.
+//   B (Arbeitsplatz): „‹ Übersicht“ und Reiter Neu für dich · Wieder dran · Pausiert · Suchen. Links die Liste
+//     (↑/↓ blättert), rechts DIESELBE Akte als Fläche (alsSeite: ohne Schleier, ohne Scrollsperre).
+//     Am Handy (und am schmalen Rechner): Liste → Akte mit „Zurück“.
+//   Jede Rückmeldung steht im Bild (useMeldung) UND an der Stelle der Arbeit. Keine Systemfenster mehr.
+// Logik unverändert: dieselben Aufrufe (Pfad, Methode, Körper), derselbe Takt (jede Minute, nie bei offener Akte
+//   oder im Anruf), die große Karte über grosseKarteId, ?person= / ?ref=, die Ereignisse fiaon-akte-oeffnen /
+//   fiaon-ergebnis / fiaon-anruf-stand. Neu nur in der Anzeige: ?liste= (welcher Reiter offen ist), und die
+//   vorbereitete Suche (suche → laden() mit q, 280 ms) hat endlich ein Feld — die Sätze „Du findest sie unter
+//   Kunden — dort einfach den Namen eintippen“ stimmen damit.
+// ═══════════════════════════════════════════════════════════════════════════
 
 export default function AgentPipelinePage() {
-  // E-053: Toast im Office unten mittig, dunkles Glas (ton="dunkel").
+  // E-053: Toast im Office unten mittig, dunkles Glas (ton="dunkel") — die Akte meldet darüber (Teil B stellt um).
   return <AgentShell><ToastAnbieter ton="dunkel"><PipelineInnen /></ToastAnbieter></AgentShell>;
 }
 
@@ -647,31 +669,108 @@ const GRUPPE_INFO: Record<string, { name: string; stufe: Hitze }> = {
 };
 interface Slot { gruppe: string; kunde: Kunde }
 
+// ── E-567: die Reiter des Arbeitsplatzes (B) — in der Adresse als ?liste=… ──
+type Reiter = "neu" | "wieder" | "pausiert" | "suche";
+const REITER_LISTE: Reiter[] = ["neu", "wieder", "pausiert", "suche"];
+const REITER_NAME: Record<Reiter, string> = { neu: "Neu für dich", wieder: "Wieder dran", pausiert: "Pausiert", suche: "Suchen" };
+const reiterLesen = (s: string | null): Reiter | null => ((REITER_LISTE as string[]).includes(String(s)) ? (s as Reiter) : null);
+/** Ab hier (Rechner mit wenig Breite und Handy) steht der Arbeitsplatz einspaltig: Liste → Akte mit „Zurück“. */
+const EINSPALTIG = "(max-width: 1099px)";
+const einspaltig = () => typeof window !== "undefined" && !!window.matchMedia?.(EINSPALTIG).matches;
+/** Nach oben — im Office rollt #root (index.css: html, body, #root mit overflow auto), nicht das Fenster.
+ *  window.scrollTo allein bewegt dort nichts; deshalb beides (in Ansichten, die im Fenster rollen, wirkt das zweite). */
+const nachOben = (sofort = false) => {
+  const behavior: ScrollBehavior = sofort || ohneBewegung() ? "auto" : "smooth";
+  const r = document.getElementById("root");
+  if (r && r.scrollHeight > r.clientHeight + 1) r.scrollTo({ top: 0, behavior });
+  window.scrollTo({ top: 0, behavior });
+};
+const NETZ_FEHLER = "Keine Verbindung zum Server – bitte noch einmal.";
+
+/** Das Paket in Worten — wie bisher an den Karten. */
+const paketName = (k: Kunde): string => (k.buchungen ?? []).find((b) => !b.erledigt && b.art === "paket")?.bezeichnung || k.produkt || "";
+/** E-567: der Grund in Worten — dieselben Sätze wie bisher an den kleinen Karten. */
+function zeilenGrund(k: Kunde, gruppe: string): string {
+  const info = GRUPPE_INFO[gruppe] ?? GRUPPE_INFO.lead;
+  const faellig = rueckrufFaellig(k);
+  return faellig && k.wiederGrund === "zusage" ? (k.wiederText || "Zahlung prüfen")
+    : faellig ? "Rückruf fällig"
+    : k.wiederGrund === "termin" ? "Termin heute"
+    : k.wiederGrund === "rueckruf" ? "Rückruf vereinbart"
+    : k.wiederGrund === "nicht_erreicht" ? `Nicht erreicht · ${k.versuche || 1}× versucht`
+    : k.wiederGrund === "zusage" ? (k.wiederText || "Zusage prüfen")
+    : k.wiederGrund === "rate" ? "Rate fällig"
+    : k.wiederGrund === "wiedervorlage" ? (hitzeText(k) ?? "Wieder dran")
+    : (hitzeText(k) ?? info.name);
+}
+/** E-567: Farbe nur als Punkt — rot = fällig oder Rate, warn = Zahlung gemeldet, graphit = Antrag offen, grau = Lead. */
+function zeilenPunkt(k: Kunde, gruppe?: string): string {
+  if (rueckrufFaellig(k)) return "rot";
+  const s = (gruppe ? GRUPPE_INFO[gruppe]?.stufe : undefined) ?? stufeVon(k);
+  return s === "rate" ? "rot" : s === "heiss" ? "warn" : s === "warm" ? "blau" : s === "aktiv" ? "gruen" : "still";
+}
+/** Die zweite Zeile: Paket · zuletzt versucht · erreichbar — und warum der Hörer grau ist (sichtbar, nicht nur als Tooltip). */
+function zeilenMeta(k: Kunde): string {
+  const f = kurzFenster(k.erreichbarkeit);
+  return [paketName(k) || "kein Paket", versuchText(k), f ? `erreichbar ${f}` : "", k.telefonWaehlbar ? "" : `nicht anrufbar${k.telefonHinweis ? ` – ${k.telefonHinweis}` : ""}`]
+    .filter(Boolean).join(" · ");
+}
+const Haken = () => (
+  <svg className="r-kundenakte-haken" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 12.5l4.2 4.2L19 7" /></svg>
+);
+/** Ziele des Rundgangs „Pipeline“ (rundgaenge.ts: .pi-fokus-karte, .pi-starten, .pi-trenner, .pi-kar, .pi-legende, .pi-spalten) —
+ *  sie stehen weiter an den passenden Stellen (Regel: eine Office-Änderung zieht den Rundgang mit, kein Schritt ins Leere). */
+const RG = { fokus: "pi-fokus-karte", starten: "pi-starten", trenner: "pi-trenner", kar: "pi-kar", legende: "pi-legende", spalten: "pi-spalten" } as const;
+// E-567: die leeren Listen in einfachen Worten (VORHER „der Pool schiebt nach, sobald du den Fokus abschließt“).
+const LEER_NEU = "Gerade niemand Neues. Sobald du „Als Nächstes“ abschließt, rücken neue Menschen nach.";
+const LEER_WIEDER = "Niemand wartet auf einen zweiten Versuch. Nicht erreicht, Rückrufe und Termine von heute erscheinen hier.";
+/** „· noch 2“ am Fuß einer Kachel — am Rechner stehen 5 Zeilen in der Kachel, am Handy 3 (CSS blendet die Sätze um). */
+const Weitere = ({ n }: { n: number }) => (
+  <>
+    {n > 5 && <em className="r-kundenakte-weitere breit"> · noch {n - 5}</em>}
+    {n > 3 && <em className="r-kundenakte-weitere schmal"> · noch {n - 3}</em>}
+  </>
+);
+/** ↑/↓ in einer Liste (Pausiert, Suche): der Fokus wandert von Zeile zu Zeile — Enter öffnet die Akte. */
+const fokusWandern = (e: React.KeyboardEvent<HTMLElement>) => {
+  if (e.key !== "ArrowDown" && e.key !== "ArrowUp") return;
+  const ziel = e.target as HTMLElement;
+  if (!ziel.classList.contains("r-kundenakte-waehlen")) return;
+  const alle = Array.from(e.currentTarget.querySelectorAll<HTMLElement>(".r-kundenakte-waehlen"));
+  const n = alle[alle.indexOf(ziel) + (e.key === "ArrowDown" ? 1 : -1)];
+  if (!n) return;
+  e.preventDefault();
+  n.focus();
+};
+
 function PipelineInnen() {
-  const { dunkel, titel } = useOffice();
-  useEffect(() => { dunkel(true); titel("Pipeline"); }, []); // eslint-disable-line react-hooks/exhaustive-deps
-  const fragen = useFragen();
+  // E-567: im neuen Stil. VORHER dunkel(true) + titel("Pipeline") — NACHHER meldet useNeueSeite die Seite als umgebaut
+  // und setzt den Titel; in der alten Ansicht steht sie in der hellen Fläche des alten Rahmens.
+  useNeueSeite("Pipeline");
+  // E-567 Teil B: Fenster der Akte hängen am body (Sendefenster, Rechnung, Boni-Ampel) — die Klasse gibt ihnen das neue
+  // Aussehen auch in der alten Ansicht (im neuen Rahmen trägt der body schon „on-koerper“). Vor dem ersten Zeichnen gesetzt.
+  useLayoutEffect(() => { document.body.classList.add("r-kundenakte-koerper"); return () => document.body.classList.remove("r-kundenakte-koerper"); }, []);
+  const melden = useMeldung();
+  const [, navigate] = useLocation();
+  const adresse = useSearch();
+  const listeAdresse = reiterLesen(new URLSearchParams(adresse).get("liste"));
 
   // ── E-050 (Plan §19): VORHER zwei Reiter (Arbeitsliste · Mein Bestand mit
   //    3D-Strom, Suche, Filtern, Server-Ansichten) — NACHHER ist /agent/
   //    pipeline NUR noch die Arbeitsliste; das Portfolio der Mandate wohnt im
   //    neuen Raum /agent/bestand (bestand.tsx), der Akte und Strom von hier
-  //    importiert. Die Liste (laden) bleibt UNSICHTBAR bestehen: Die Akte-Lade
+  //    importiert. Die Liste (laden) bleibt UNSICHTBAR bestehen: Die Akte
   //    (?person=) braucht die zusammengeführten Daten (inkl. Raten aus
-  //    /inkasso/liste) weiterhin. ─────────────────────────────────────────────
+  //    /inkasso/liste) weiterhin. E-567: Mit Suchbegriff liefert sie die Treffer im Reiter „Suchen“. ──
   // Arbeitsliste (E-043): genau 6 Slots vom Server.
   const [slots, setSlots] = useState<Slot[]>([]);
   // 07.09.2026 (Justin): die rechte Spalte — nicht erreicht, Rückruf fällig, Termin heute.
   const [wieder, setWieder] = useState<Slot[]>([]);
   // 23.09.2026 (E-212): Wie viele Menschen stehen HINTER den sechs Karten?
-  // VORHER wurden vier Stufen-Zähler geladen und nie angezeigt — der Verkäufer
-  // sah sechs Karten und wusste nicht, dass 400 dahinter warten.
-  // E-391: wiederAb = davon rechts Stufe A/B — für die Kopfzeile der linken Spalte.
+  // E-391: wiederAb = davon rechts Stufe A/B — für die Kopfzeile von „Neu für dich“.
   const [vorrat, setVorrat] = useState<{ neu: number; wieder: number; wiederAb: number }>({ neu: 0, wieder: 0, wiederAb: 0 });
-  // E-IT-A (08.10.2026): Kopf der rechten Spalte — „heute erledigt X · Y pausiert",
-  // und die Liste der Pausierten (ein Klick auf „Y pausiert").
+  // E-IT-A (08.10.2026): „heute erledigt X · Y pausiert" und die Liste der Pausierten.
   const [heuteStand, setHeuteStand] = useState<{ erledigt: number; pausiert: number } | null>(null);
-  const [pausiertOffen, setPausiertOffen] = useState(false);
   const [slotsLaedt, setSlotsLaedt] = useState(true);
   const [slotsFehler, setSlotsFehler] = useState<string | null>(null);
   const [fokusId, setFokusId] = useState<number | null>(null);
@@ -686,7 +785,8 @@ function PipelineInnen() {
   const [laedt, setLaedt] = useState(true);
   const [ansicht] = useState("alle");
   const [sort] = useState("arbeit");
-  const [suche] = useState("");
+  // E-567: die Suche hat ein Feld (Reiter „Suchen“) — dieselbe Abfrage wie vorbereitet (laden() mit q, 280 ms).
+  const [suche, setSuche] = useState("");
   const [nurPerson, setNurPerson] = useState<number | null>(null);
   const [rolle, setRolle] = useState<string>("agent");
   const [satz, setSatz] = useState(0.25);
@@ -700,7 +800,19 @@ function PipelineInnen() {
   // Fokus-Karte eingeklappt? Sitzungsweit gemerkt (siehe Kommentar am Einbau).
   const [fokusZu, setFokusZuRoh] = useState(() => { try { return sessionStorage.getItem("fiaon_fokus_zu") === "1"; } catch { return false; } });
   const setFokusZu = (v: boolean) => { setFokusZuRoh(v); try { sessionStorage.setItem("fiaon_fokus_zu", v ? "1" : "0"); } catch { /* egal */ } };
-  const ruhig = useMedia("(prefers-reduced-motion: reduce)");
+  // ── E-567: nur Anzeige ──
+  // „Aus dem Vertrieb nehmen?“ — der Office-Dialog statt der Rückfrage im Systemstil.
+  const [entfernenFrage, setEntfernenFrage] = useState<Kunde | null>(null);
+  const [entfernenLaeuft, setEntfernenLaeuft] = useState(false);
+  const [entfernenFehler, setEntfernenFehler] = useState<string | null>(null);
+  // Ein Kalender-Sprung (?ref=) ging ins Leere — VORHER window.alert, NACHHER ein Satz oben mit dem Weg zur Suche.
+  const [refFehler, setRefFehler] = useState<string | null>(null);
+  // Woher kam die offene Akte (Reiter + Platz)? Damit nach einem Ergebnis die nächste Zeile bereitsteht.
+  const [herkunft, setHerkunft] = useState<{ id: number; reiter: Reiter; index: number } | null>(null);
+  // Bestätigung an der Stelle der Arbeit (zusätzlich zur Meldung, die immer im Bild steht).
+  const [rueck, setRueck] = useState<{ text: string; n: number } | null>(null);
+  const anlageRef = useRef<HTMLDivElement>(null);
+  const akteRef = useRef<HTMLElement>(null);
 
   useEffect(() => {
     const p = new URLSearchParams(window.location.search);
@@ -712,21 +824,22 @@ function PipelineInnen() {
     // Florentine: „Kalender → überfälliger Termin → Akte öffnen — ich lande
     // in der Pipeline bei einem ANDEREN Kunden." Der Kalender springt bei
     // Terminen ohne person_id (Onboarding-Ereignisse) auf ?ref=… — und diese
-    // Seite las bisher nur ?person. Der Sprung landete auf der nackten
-    // Pipeline, vorn stand der Fokus-Kunde: also scheinbar „ein anderer".
+    // Seite las bisher nur ?person.
     const ref = p.get("ref");
     if (!person && ref) {
       api(`/agent/crm/person-zu-ref/${encodeURIComponent(ref)}`).then((r) => {
         if (r.ok && r.json?.personId) { setOffen(Number(r.json.personId)); setNurPerson(Number(r.json.personId)); }
-        // P3 (28.08.2026): Schlägt die Auflösung fehl, stand hier stillschweigend
-        // die normale Liste — vorn der Fokus-Kunde, also scheinbar „ein ANDERER
-        // Kunde". Jetzt sagt die Seite ehrlich, dass der Sprung ins Leere ging,
-        // statt so zu tun, als wäre der Falsche gemeint.
-        else window.alert("Die Akte aus dem Kalender-Sprung wurde nicht gefunden. Du siehst jetzt deine normale Arbeitsliste — der Kunde aus dem Termin ist NICHT die geöffnete Karte. Bitte such ihn über die Kundensuche.");
+        // P3 (28.08.2026): Schlägt die Auflösung fehl, sagt die Seite ehrlich, dass der Sprung ins Leere ging.
+        // E-567: VORHER als Systemfenster (window.alert) — NACHHER als Satz oben auf der Seite und als Meldung im Bild.
+        else {
+          const text = "Die Akte aus dem Kalender-Sprung wurde nicht gefunden. Du siehst jetzt deine normale Arbeitsliste — der Kunde aus dem Termin ist NICHT die Karte oben. Such ihn über „Kunden suchen“.";
+          setRefFehler(text);
+          melden(text, "fehler");
+        }
       }).catch(() => {});
     }
     api("/agent/provision-satz").then((r) => { if (r.ok && r.json?.satz) setSatz(Number(r.json.satz)); }).catch(() => {});
-  }, []);
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   // ── AUS DEM TELEFON IN DIE AKTE (24.08.2026) ─────────────────────────────
   // Justin: „Je nachdem, was man klickt, kommt man in die Akte."
@@ -737,7 +850,7 @@ function PipelineInnen() {
   useEffect(() => {
     const auf = (e: Event) => {
       const id = Number((e as CustomEvent).detail?.personId);
-      if (Number.isFinite(id) && id > 0) setOffen(id);
+      if (Number.isFinite(id) && id > 0) oeffnen(id);   // E-607: mit Adresse — sonst ginge die Akte mit dem Reiter des vorigen Menschen auf
     };
     window.addEventListener("fiaon-akte-oeffnen", auf as EventListener);
     return () => window.removeEventListener("fiaon-akte-oeffnen", auf as EventListener);
@@ -761,13 +874,8 @@ function PipelineInnen() {
     setGeht(new Set());
   }, []);
   useEffect(() => { void arbeitslisteLaden(); }, [arbeitslisteLaden]);
-  // E-184: Die Reihung kennt das Wunschfenster des Kunden (8–12, 12–15, 15–18,
-  // 18–20 Uhr). Damit der Wechsel um 12, 15 und 18 Uhr von selbst sichtbar
-  // wird, lädt die Liste leise nach — nur im sichtbaren Tab.
-  // E-251 (28.09.2026, Sofort-Spur): jede Minute statt alle zehn — ein Antrag von
-  // eben soll oben stehen, bevor der Mitarbeiter den nächsten Anruf beginnt; beim
-  // Zurückkehren in den Tab sofort. NIE während eines Anrufs und nie bei offener
-  // Akte: Die Karten dürfen nicht unter der Hand wegrutschen (Florentine 25.08.,
+  // E-184 / E-251: Die Liste lädt leise nach — jede Minute und beim Zurückkehren in den Tab. NIE während eines
+  // Anrufs und nie bei offener Akte: Die Karten dürfen nicht unter der Hand wegrutschen (Florentine 25.08.,
   // „Kontextverlust"). Nach jedem Gesprächsergebnis lädt die Liste ohnehin neu.
   const anrufAktiv = useRef(false);
   useEffect(() => {
@@ -896,17 +1004,14 @@ function PipelineInnen() {
     if (id != null && id < 0) return;
     setOffen(id);
     const u = new URL(window.location.href);
+    // E-607: Der Reiter der Akte (?reiter=) gehört zu EINEM Menschen — beim nächsten beginnt die Akte wieder im Überblick.
+    if (u.searchParams.get("person") !== (id ? String(id) : null)) u.searchParams.delete("reiter");
     if (id) u.searchParams.set("person", String(id)); else u.searchParams.delete("person");
     window.history.replaceState(null, "", u.toString());
   };
-  // E-047 Nr. 2: VORHER document.body — der Hintergrund scrollte am Handy
-  // trotzdem mit. NACHHER wie die Office-Schublade: #root wird gesperrt.
-  useEffect(() => {
-    const r = document.getElementById("root");
-    if (r) r.style.overflow = offen ? "hidden" : "";
-    document.body.style.overflow = offen ? "hidden" : "";
-    return () => { if (r) r.style.overflow = ""; document.body.style.overflow = ""; };
-  }, [offen]);
+  // E-567: VORHER sperrte die offene Akte den Hintergrund (#root und body overflow hidden, E-047 Nr. 2) — sie lag als
+  // Lade über der Seite. NACHHER steht sie als Fläche IN der Seite (rechts bzw. am Handy anstelle der Liste): Die Seite
+  // muss rollen können, sonst käme man am Handy nicht durch die Akte. Die Sperre ist deshalb entfallen.
 
   const entfernen = (personId: number) => {
     setListe((l) => l.filter((k) => k.personId !== personId));
@@ -920,46 +1025,34 @@ function PipelineInnen() {
   };
 
   // ── E-043: EIN Ergebnisweg – alles über den bestehenden aktivitaet-Endpunkt.
-  //    „Nicht erreicht“ löst dort die Staffel aus (fiaon-nicht-erreicht.ts),
-  //    „Nummer falsch“ die Nummern-Mail, „erreicht_abgelehnt“ die Sperre
-  //    (is_blocked → aus allen Listen und aus der Verteilung).
+  //    „erreicht_abgelehnt“ löst dort die Sperre aus (is_blocked → aus allen Listen und aus der Verteilung).
+  //    E-567: Die Rückmeldung steht zusätzlich als Meldung im Bild (VORHER nur oben auf der Seite).
   const ergebnisSchnell = async (k: Kunde, art: string, notiz?: string, zusatz?: Record<string, unknown>): Promise<boolean> => {
     const r = await api(`/agent/crm/kunden/${k.personId}/aktivitaet`, {
       method: "POST", body: JSON.stringify({ art, notiz, ...(zusatz ?? {}) }),
     });
-    if (!r.ok) { setMeldungA({ art: "schlecht", text: r.json?.error || "Nicht gespeichert. Bitte erneut versuchen." }); return false; }
-    setMeldungA({ art: "gut", text: r.json?.meldung || "Gespeichert." });
-    // E-048 Nr. 2: Karte gleitet hinaus (piGeht, 350 ms), erst DANACH füllt
-    // der Server die 6 Slots leise nach — kein Neuladen, kein Flackern; die
-    // kleinen Karten rücken per FLIP nach (useFlip). VORHER 420 ms auf eine
-    // 400-ms-Animation — NACHHER 380 ms auf 350 ms, dieselbe Reserve.
+    if (!r.ok) {
+      const text = r.json?.error || "Nicht gespeichert. Bitte erneut versuchen.";
+      setMeldungA({ art: "schlecht", text: `${k.name}: ${text}` }); melden(`${k.name}: ${text}`, "fehler");
+      return false;
+    }
+    const text = r.json?.meldung || "Gespeichert.";
+    setMeldungA({ art: "gut", text: `${k.name}: ${text}` }); melden(`${k.name}: ${text}`);
+    // E-048 Nr. 2: Die Zeile gleitet hinaus, erst DANACH füllt der Server die Liste leise nach — kein Flackern.
     setGeht((g) => new Set(g).add(k.personId));
     setFokusId(null);
     window.setTimeout(() => { void arbeitslisteLaden(true); void laden(true, true); }, 380);
     return true;
   };
-  const karteileiche = async (k: Kunde) => {
-    if (!(await fragen({
-      titel: `${k.name} aus dem Vertrieb entfernen?`,
-      text: "Der Kunde wird gesperrt: Er erscheint bei keinem Mitarbeiter mehr und die Verteilung fasst ihn nicht mehr an. Zahlungs- und Vertragsdaten bleiben erhalten – gelöscht wird nichts.",
-      folge: "Der Vorgang steht mit Grund im Kontaktprotokoll.",
-      ja: "Entfernen", gefaehrlich: true,
-    }))) return;
-    await ergebnisSchnell(k, "erreicht_abgelehnt", "Karteileiche – aus dem Vertrieb entfernt (Sperre, kein Löschen).");
-  };
+  // E-567: VORHER fragte die Rückfrage im Systemstil (useFragen) — NACHHER der Office-Dialog mit denselben Sätzen,
+  // danach derselbe Weg (ergebnisSchnell → erreicht_abgelehnt = Sperre, nichts wird gelöscht).
+  const karteileiche = (k: Kunde) => { setEntfernenFehler(null); setMeldungA(null); setEntfernenFrage(k); };
 
-  // §16a-Zählung (x/500): VORHER als Kachel „Aktive Kunden · Mandate“ hier
-  // oben — NACHHER (Justin 24.08.) wohnt die Zahl NUR noch im Bestand-Raum.
-
-  // E-050: Stufen-Chips, Filter, 3D-Strom und Tastatur-Blättern sind mit dem
-  // Bestand-Reiter nach /agent/bestand umgezogen (bestand.tsx).
+  // §16a-Zählung (x/500) wohnt seit 24.08. nur im Bestand-Raum.
   const geoeffnet = useMemo(() => liste.find((k) => k.personId === offen) || slots.find((s) => s.kunde.personId === offen)?.kunde || fremd || null, [liste, slots, offen, fremd]);
 
   // ── Arbeitsliste: welche Karte ist groß? (E-391, 16.10.2026) ─────────────
-  // VORHER: der gewählte Slot, sonst slots[0] ?? wieder[0] — die linke Spalte
-  // ging IMMER vor. Daniel sah als nächsten Anruf einen C-Lead, während rechts
-  // oben eine A-Kundin „Zahlung prüfen" wartete („wieder nur C-Kunden").
-  // NACHHER, in dieser Reihenfolge:
+  // In dieser Reihenfolge:
   //   1. Wer selbst eine Karte gewählt hat, behält sie (fokusId).
   //   2. Während eines Anrufs oder bei offener Akte bleibt die gezeigte Karte
   //      stehen, auch wenn die Liste im Hintergrund neu lädt.
@@ -977,270 +1070,609 @@ function PipelineInnen() {
     return id == null ? null : slots.find((s) => s.kunde.personId === id) ?? wieder.find((s) => s.kunde.personId === id) ?? null;
   }, [slots, wieder, fokusId, fokusVorschlag, offen]);
   useEffect(() => { gezeigterFokus.current = fokusSlot?.kunde.personId ?? null; }, [fokusSlot]);
-  // E-391: Steht links kein A/B mehr, sagt die Spalte es — und wie viele A/B rechts warten.
+  // E-391: Steht links kein A/B mehr, sagt „Neu für dich“ es — und wie viele A/B rechts warten.
   const neuKopf = useMemo(() => neuKopfzeile(slots.map((s) => s.kunde), vorrat.wiederAb), [slots, vorrat.wiederAb]);
   const kleine = useMemo(() => slots.filter((s) => s.kunde.personId !== (fokusSlot?.kunde.personId ?? -1)), [slots, fokusSlot]);
   const wiederOhneFokus = useMemo(() => wieder.filter((s) => s.kunde.personId !== (fokusSlot?.kunde.personId ?? -1)), [wieder, fokusSlot]);
 
+  // ══ E-567: ÜBERSICHT (C) ↔ ARBEITSPLATZ (B) ══════════════════════════════
+  // B steht, sobald ein Reiter gewählt ist (?liste=) oder eine Akte offen ist (?person=, Telefon, Kalender).
+  const ansichtB = listeAdresse !== null || offen !== null;
+  const reiterJetzt: Reiter = listeAdresse
+    ?? (offen != null && !slots.some((s) => s.kunde.personId === offen) && wieder.some((s) => s.kunde.personId === offen) ? "wieder" : "neu");
+  const zeilen: Slot[] = reiterJetzt === "neu" ? slots : reiterJetzt === "wieder" ? wieder : [];
+  const posIndex = offen == null ? -1 : zeilen.findIndex((s) => s.kunde.personId === offen);
+  const adresseMit = (r: Reiter | null) => {
+    const u = new URL(window.location.href);
+    if (r) u.searchParams.set("liste", r); else u.searchParams.delete("liste");
+    u.searchParams.delete("ref");   // ein Kalender-Sprung gilt einmal — wer weiterklickt, bekommt ihn beim Neuladen nicht wieder
+    return `${u.pathname}${u.search}`;
+  };
+  /** Eine Zeile wählen = nach vorn holen (wie früher der Klick auf eine kleine Karte) und ihre Akte öffnen. */
+  const zeileWaehlen = (r: Reiter, index: number, quelle: Slot[] = r === "neu" ? slots : wieder, nachVorn = true) => {
+    const s = quelle[index];
+    if (!s) return;
+    // Selbst gewählt = nach vorn geholt (wie früher der Tipp auf eine kleine Karte). Geht die erste Akte nur von selbst
+    // auf (Reiter am breiten Rechner), bleibt die große Karte, wie sie ist (grosseKarteId entscheidet weiter).
+    if (nachVorn) setFokusId(s.kunde.personId);
+    setHerkunft({ id: s.kunde.personId, reiter: r, index });
+    setRueck(null);
+    oeffnen(s.kunde.personId);
+    if (einspaltig()) nachOben();
+  };
+  /** In den Arbeitsplatz: dieser Reiter, optional gleich diese Person. Am breiten Rechner geht die erste Akte auf. */
+  const zuListe = (r: Reiter, personId?: number) => {
+    if (listeAdresse !== r) navigate(adresseMit(r));
+    setRueck(null);
+    const l = r === "neu" ? slots : r === "wieder" ? wieder : [];
+    const hier = offen != null ? l.findIndex((s) => s.kunde.personId === offen) : -1;
+    const i = personId != null ? l.findIndex((s) => s.kunde.personId === personId) : hier >= 0 ? hier : (!einspaltig() ? 0 : -1);
+    if (i >= 0 && l[i]) zeileWaehlen(r, i, l, personId != null || hier >= 0);
+    else if (personId != null) { setHerkunft(null); oeffnen(personId); }
+    else { setHerkunft(null); oeffnen(null); }
+    if (!einspaltig() || personId == null) nachOben();
+    // Der Fokus folgt dem Ortswechsel (die Kachel, in der geklickt wurde, ist weg): auf die gewählte Zeile — einspaltig auf
+    // „Zurück“ über der Akte —, ohne gewählte Person auf den Reiter. Nie bleibt er im Nichts.
+    const ziel = personId;
+    window.requestAnimationFrame(() => {
+      const el = ziel != null
+        ? (einspaltig() ? document.querySelector<HTMLElement>(".r-kundenakte-band .r-kundenakte-zurueck") : document.getElementById(`r-kundenakte-z-${ziel}`))
+        : document.getElementById(`r-kundenakte-tab-${r}`);
+      el?.focus({ preventScroll: true });
+    });
+  };
+  const zurUebersicht = () => { navigate(adresseMit(null)); setHerkunft(null); setRueck(null); oeffnen(null); nachOben(); };
+  // E-607: Zurück/Vor im Browser — steht in der Adresse ein anderer Mensch (oder keiner), folgt die Akte.
+  useEffect(() => {
+    const hier = window.location.pathname;
+    const h = () => {
+      if (window.location.pathname !== hier) return;
+      const p = Number(new URLSearchParams(window.location.search).get("person"));
+      setOffen(Number.isFinite(p) && p > 0 ? p : null);
+    };
+    window.addEventListener("popstate", h);
+    return () => window.removeEventListener("popstate", h);
+  }, []);
+  // Der Zurück-Knopf des Browsers aus dem Arbeitsplatz: Die Übersicht kommt, die Akte geht zu.
+  const vorigeListe = useRef<Reiter | null>(listeAdresse);
+  useEffect(() => {
+    if (vorigeListe.current && !listeAdresse && offen !== null && !new URLSearchParams(window.location.search).get("person")) oeffnen(null);
+    vorigeListe.current = listeAdresse;
+  }, [listeAdresse]); // eslint-disable-line react-hooks/exhaustive-deps
+  // Die nächste Zeile nach einer, die gerade geht — der Fluss reißt nicht ab.
+  const naechsteNach = (id: number): number | null => {
+    const i = zeilen.findIndex((s) => s.kunde.personId === id);
+    if (i < 0) return null;
+    return (zeilen[i + 1] ?? zeilen[i - 1])?.kunde.personId ?? null;
+  };
+  /** Der Platz, den eine Zeile hat, wenn die andere (weg) verschwunden ist. */
+  const platzNach = (bleibt: Slot, weg: number) => {
+    const b = zeilen.indexOf(bleibt); const w = zeilen.findIndex((s) => s.kunde.personId === weg);
+    return Math.max(0, w >= 0 && b > w ? b - 1 : b);
+  };
+  // Die Akte rechts bleibt stehen, während die unsichtbare Liste lädt (die Suche lädt neu) — sonst ginge
+  // Getipptes verloren. Dieselbe Person, dasselbe Bauteil (key = personId).
+  const letzteAkte = useRef<Kunde | null>(null);
+  if (geoeffnet) letzteAkte.current = geoeffnet;
+  const akteK = geoeffnet ?? (offen != null && letzteAkte.current?.personId === offen ? letzteAkte.current : null);
+  const inListe = offen != null && (slots.some((s) => s.kunde.personId === offen) || wieder.some((s) => s.kunde.personId === offen));
+  // Kam die Akte aus der Liste und steht sie dort nicht mehr (Ergebnis gespeichert)? Dann wartet der Nächste.
+  const weiterZeile = herkunft && herkunft.id === offen && herkunft.reiter === reiterJetzt && posIndex < 0 && zeilen.length
+    ? Math.min(herkunft.index, zeilen.length - 1) : -1;
+
+  // Am Rechner rollt die Akte in ihrer Spalte: beim Wechsel der Person beginnt sie oben.
+  useEffect(() => { if (akteRef.current && !einspaltig()) akteRef.current.scrollTop = 0; }, [offen]);
+  // Ein neuer Raum beginnt oben: Der Rahmen ruft dafür window.scrollTo — im Office rollt aber #root (siehe nachOben).
+  useEffect(() => { nachOben(true); }, []);
+  /** Akte zu (Zurück, ×, Esc): Die Zeile, aus der sie kam, steht wieder im Bild und hat den Fokus — nie ins Leere. */
+  const akteZu = () => {
+    const id = offen;
+    oeffnen(null);
+    window.requestAnimationFrame(() => {
+      const z = id != null ? document.getElementById(`r-kundenakte-z-${id}`) : null;
+      if (z) { z.scrollIntoView({ block: "center", behavior: "auto" }); z.focus({ preventScroll: true }); }
+      else if (einspaltig()) nachOben(true);
+    });
+  };
+  // Esc schließt die Akte wie bisher — aber nicht, wenn ein Fenster offen ist oder gerade getippt wird
+  // (VORHER ging halb Getipptes verloren, Inventur Problem 10).
+  useEffect(() => {
+    if (offen == null) return;
+    const taste = (e: KeyboardEvent) => {
+      if (e.key !== "Escape" || e.defaultPrevented) return;
+      const ziel = e.target as HTMLElement | null;
+      if (ziel && (/^(INPUT|TEXTAREA|SELECT)$/.test(ziel.tagName) || ziel.isContentEditable)) return;
+      if (document.querySelector('[role="dialog"], [aria-modal="true"], .on-schleier, .on-dialog-schleier, .ru-karte, .ba-schleier, .pi-dub-hintergrund, .pi-mehr-menue, .fi-ebene')) return;
+      akteZu();
+    };
+    window.addEventListener("keydown", taste);
+    return () => window.removeEventListener("keydown", taste);
+  }, [offen]); // eslint-disable-line react-hooks/exhaustive-deps
+  // Der Rundgang erklärt die Übersicht (Karte „Als Nächstes“, Kacheln, Leitfäden). Startet ihn jemand im Arbeitsplatz ohne
+  // offene Akte, geht es vorher zur Übersicht — sonst zeigten seine Schritte ins Leere. Mit offener Akte bleibt alles, wie es
+  // ist: Dort zeigt er auf die Akte, und nichts Getipptes geht verloren.
+  useEffect(() => {
+    if (!ansichtB || offen != null) return;
+    const h = (e: MouseEvent) => { if ((e.target as HTMLElement | null)?.closest?.(".ru-knopf")) zurUebersicht(); };
+    document.addEventListener("click", h, true);
+    return () => document.removeEventListener("click", h, true);
+  }, [ansichtB, offen]); // eslint-disable-line react-hooks/exhaustive-deps
+  // Ein Klick auf „+ Kunde anlegen“ öffnet das Formular unter dem Kopf — dorthin, damit man es sieht.
+  useEffect(() => {
+    if (anlageOffen) window.requestAnimationFrame(() => anlageRef.current?.scrollIntoView({ block: "nearest", behavior: ohneBewegung() ? "auto" : "smooth" }));
+  }, [anlageOffen]);
+  // Bestätigungen an der Stelle verschwinden nach einer Weile (die Meldung im Bild bleibt ihr eigenes Maß).
+  useEffect(() => { if (!rueck) return; const t = window.setTimeout(() => setRueck(null), 9000); return () => window.clearTimeout(t); }, [rueck]);
+  useEffect(() => { if (!meldungA) return; const t = window.setTimeout(() => setMeldungA(null), 9000); return () => window.clearTimeout(t); }, [meldungA]);
+
+  const entfernenBestaetigt = async () => {
+    const k = entfernenFrage;
+    if (!k || entfernenLaeuft) return;
+    setEntfernenLaeuft(true); setEntfernenFehler(null);
+    const warOffen = offen === k.personId;
+    const naechste = warOffen ? naechsteNach(k.personId) : null;
+    let ok = false;
+    try { ok = await ergebnisSchnell(k, "erreicht_abgelehnt", "Karteileiche – aus dem Vertrieb entfernt (Sperre, kein Löschen)."); }
+    catch { setEntfernenFehler(NETZ_FEHLER); melden(NETZ_FEHLER, "fehler"); }
+    setEntfernenLaeuft(false);
+    // Fehler: Der Dialog bleibt offen, der Grund steht darin — der Fokus kehrt auf „Ja, …“ zurück (war beim Warten gesperrt).
+    if (!ok) { window.requestAnimationFrame(() => document.querySelector<HTMLElement>(".r-kundenakte-ja")?.focus()); return; }
+    setEntfernenFrage(null);
+    // Der Knopf, der den Dialog öffnete, ist mit der Karte weg — der Fokus geht auf „Als Nächstes“ (bleibt stehen, nur der Inhalt wechselt).
+    if (!warOffen) window.requestAnimationFrame(() => document.querySelector<HTMLElement>(".r-kundenakte-naechst")?.focus({ preventScroll: true }));
+    if (warOffen) {
+      const n = naechste != null ? zeilen.find((s) => s.kunde.personId === naechste) : undefined;
+      setRueck({ text: `${k.name} ist aus dem Vertrieb genommen.${n ? ` Weiter mit ${n.kunde.name}.` : ""}`, n: Date.now() });
+      if (n) { setHerkunft({ id: n.kunde.personId, reiter: reiterJetzt, index: platzNach(n, k.personId) }); setFokusId(n.kunde.personId); oeffnen(n.kunde.personId); }
+      else oeffnen(null);
+      // Einspaltig (Handy) beginnt die nächste Akte oben — dort steht die Bestätigung (am Rechner rollt die Akte-Spalte selbst nach oben).
+      if (einspaltig()) nachOben();
+    }
+  };
+  // Nach „Kunde abgelehnt“ / Übergabe in der Akte (onWeg): VORHER ging die Lade zu — NACHHER übernimmt die nächste Zeile.
+  const nachWeg = (id: number) => {
+    const n = naechsteNach(id);
+    const s = n != null ? zeilen.find((x) => x.kunde.personId === n) : undefined;
+    entfernen(id);
+    if (s) {
+      setRueck({ text: `Erledigt. Weiter mit ${s.kunde.name}.`, n: Date.now() });
+      setHerkunft({ id: s.kunde.personId, reiter: reiterJetzt, index: platzNach(s, id) });
+      setFokusId(s.kunde.personId);
+      oeffnen(s.kunde.personId);
+    } else oeffnen(null);
+    if (einspaltig()) nachOben();
+    void arbeitslisteLaden(true);
+  };
+
+  // Der eine Satz unter dem Titel — aus den Zahlen des Servers.
+  const vorne = slots.length + wieder.length;
+  const dahinter = Math.max(0, Math.max(vorrat.neu, slots.length) + Math.max(vorrat.wieder, wieder.length) - vorne);
+  const kopfSatz = slotsLaedt ? "Einen Moment – deine Liste lädt."
+    : slotsFehler ? "Deine Liste ist gerade nicht da. Unten kannst du es noch einmal versuchen."
+    : vorne === 0 ? (rolle === "onboarding" ? "Dein Tag läuft über den Calendar." : "Gerade wartet niemand auf deinen Anruf.")
+    : `${vorne} ${vorne === 1 ? "Mensch wartet" : "Menschen warten"} auf deinen Anruf${dahinter > 0 ? ` – ${dahinter.toLocaleString("de-DE")} dahinter` : ""}.`;
+  // Ab hier „Pausiert“ öffnen = der Reiter im Arbeitsplatz (VORHER ein Kasten unter beiden Spalten).
+  const setPausiertOffen = (auf: boolean) => { if (auf) zuListe("pausiert"); else zurUebersicht(); };
+
   return (
-    <div className="pi">
-      {/* Umsatz-Leiste. VORHER (bis 23.08. abends): drei Kacheln — „Heute
-          erreichbar“, „Dein Hebel“ (groß), „Aktive Kunden“. NACHHER (Justin):
-          nur noch „Aktive Kunden x/500“; der Hebel steht als schmale Zeile
-          unter der Arbeitsliste. */}
-      {/* E-050: VORHER trug die Leiste nur die Zahl — NACHHER verlinkt sie in
-          den neuen Bestand-Raum (/agent/bestand), denn dort WOHNT das
-          Portfolio jetzt. Daneben: „Kunde anlegen“ (blieb beim Umzug hier,
-          weil ein neuer Kunde Arbeit ist, kein Mandat). */}
-      {/* VORHER (bis 24.08. früh): große Kachel „Aktive Kunden · Mandate x/500“
-          mit Balken — NACHHER (Justin 24.08.): Kachel weg; die beiden Funktionen
-          (Bestand-Link, Kunde anlegen) bleiben als stille Zeile erhalten. */}
-      <div className="pi-kopfzeile">
-        <Link href="/agent/bestand" className="pi-link">Dein Bestand → Portfolio</Link>
-        <button type="button" className="pi-link" onClick={() => setAnlageOffen((v) => !v)}>{anlageOffen ? "Anlage schließen" : "+ Kunde anlegen"}</button>
-      </div>
-      {anlageOffen && (
-        <div style={{ display: "grid", gap: 6 }}>
-          {/* 24.08.2026 (Justin): VORHER steckte KundeAnlegen in .pi-hell —
-              ein weißer Kasten mitten im dunklen Office; die Fußnote darüber
-              sagte noch einmal, was der Kopf des Bauteils ohnehin sagt.
-              NACHHER trägt das Bauteil die Office-CI selbst (.pi-anl in
-              office-pipeline.css), also fällt beides weg. aufAkte öffnet die
-              Akte in DIESEM Raum (Glas-Lade) statt über einen Seitenwechsel —
-              der alte Weg zeigte auf ?ref=, das diese Seite gar nicht liest. */}
-          <KundeAnlegen offen={anlageOffen} aufKlappen={setAnlageOffen} fertig={() => { void laden(true); void arbeitslisteLaden(true); }} aufAkte={(id) => { setAnlageOffen(false); oeffnen(id); }} />
-        </div>
-      )}
-      {/* VORHER stand hier die gelbe Kachel „x warten auf ihren Termin“ —
-          NACHHER (Justin 24.08.) ersatzlos entfernt. */}
+    <div className={`r-kundenakte${ansichtB ? " r-kundenakte-b" : ""}${ansichtB && offen != null ? " mit-akte" : ""}`} data-fiaon="pipeline">
+      <Seite className="r-kundenakte-seite">
+        {refFehler && (
+          <p className="on-hinweis r-kundenakte-hinweis" role="alert">
+            <i className="on-punkt-farbe rot" aria-hidden="true" />
+            <span>{refFehler} <button type="button" className="on-text-knopf" onClick={() => { setRefFehler(null); zuListe("suche"); }}>Kunden suchen ›</button></span>
+            <button type="button" className="r-kundenakte-hinweis-zu" onClick={() => setRefFehler(null)} aria-label="Hinweis schließen" title="Hinweis schließen"><X size={15} /></button>
+          </p>
+        )}
 
-      {/* E-050: VORHER zwei Reiter (Arbeitsliste · Mein Bestand) — NACHHER ist
-          diese Seite NUR die Arbeitsliste; der Bestand wohnt in /agent/bestand. */}
-      <>
-          {meldungA && <p className={`pi-meldung ${meldungA.art === "gut" ? "gut" : meldungA.art === "schlecht" ? "schlecht" : ""}`}>{meldungA.text}</p>}
-          {slotsFehler && <p className="pi-fehler">{slotsFehler}</p>}
-          {slotsLaedt ? (
-            <div className="pi-laedt">Lade deine Arbeitsliste …</div>
-          ) : slots.length === 0 && wieder.length === 0 && !slotsFehler ? (
-            <div className="pi-fokus-karte">
-              <span className="pi-pille">Arbeitsliste</span>
-              <h1>{rolle === "onboarding" ? "Dein Tag läuft über den Calendar." : "Alles abgearbeitet – stark."}</h1>
-              <p className="pi-fokus-warum">{rolle === "onboarding"
-                ? "Onboarding arbeitet Startgespräche, keinen Vertrieb – deine Termine stehen im Calendar."
-                : "Gerade wartet niemand auf einen Anruf. Neue Kunden rücken automatisch nach – oder schau in deinen Bestand."}</p>
-            </div>
-          ) : (
-            <section className="pi-arbeit einspaltig">
-              <div className="pi-arbeit-haupt">
-                {/* ── EINKLAPPBAR, UND ES BLEIBT EINGEKLAPPT (25.08.2026) ────
-                    Florentine: „Wenn man sie wegdrückt, erscheint sie direkt
-                    wieder." „Entfernen" nahm den KUNDEN aus der Liste — und
-                    der Nachschub stellte sofort den nächsten hin. Was sie
-                    wollte, war die KARTE kleiner haben. Das sind zwei ver-
-                    schiedene Dinge; jetzt gibt es beides: Einklappen faltet
-                    die Karte zu einer Zeile, gemerkt über die Sitzung. */}
-                {fokusSlot && fokusZu && (
-                  <button type="button" className="pi-fokus-zu-zeile" onClick={() => setFokusZu(false)}>
-                    <b>{fokusSlot.kunde.name}</b>
-                    <span>ist dein nächster Anruf — aufklappen</span>
+        {!ansichtB ? (
+          <>
+            <Seitenkopf auge="Privatkunden" titel="Pipeline" unter={kopfSatz}
+              tun={<>
+                <button type="button" className="on-leise-knopf r-kundenakte-suchknopf" onClick={() => zuListe("suche")} title="In all deinen Kunden suchen – Name, E-Mail oder Nummer">
+                  <Search size={15} strokeWidth={1.9} aria-hidden="true" /> Kunden suchen
+                </button>
+                <Link href="/agent/bestand" className="on-leise-knopf" title="Deine Mandate – das Portfolio, aus dem deine Provision kommt">Dein Bestand →</Link>
+                <button type="button" className="on-knopf" aria-expanded={anlageOffen} onClick={() => setAnlageOffen((v) => !v)}>{anlageOffen ? "Anlage schließen" : "+ Kunde anlegen"}</button>
+              </>} />
+
+            {anlageOffen && (
+              <div className="r-kundenakte-anlage" ref={anlageRef}>
+                {/* 24.08.2026: aufAkte öffnet die Akte in DIESEM Raum statt über einen Seitenwechsel. */}
+                <KundeAnlegen offen={anlageOffen} aufKlappen={setAnlageOffen} hell fertig={() => { void laden(true); void arbeitslisteLaden(true); }} aufAkte={(id) => { setAnlageOffen(false); zuListe("neu", id); }} />
+              </div>
+            )}
+
+            {meldungA && <p className={meldungA.art === "schlecht" ? "on-hinweis r-kundenakte-hinweis" : "on-gut r-kundenakte-gut"} role="status">
+              {meldungA.art === "schlecht" ? <i className="on-punkt-farbe rot" aria-hidden="true" /> : <Haken />}<span>{meldungA.text}</span>
+            </p>}
+
+            <div className={`r-kundenakte-raster${fokusSlot && fokusZu ? " zu" : ""}`}>
+              {/* ── EINKLAPPBAR, UND ES BLEIBT EINGEKLAPPT (25.08.2026) ────
+                  Florentine: „Wenn man sie wegdrückt, erscheint sie direkt wieder." Was sie wollte, war die KARTE
+                  kleiner haben — Einklappen faltet sie zu einer Zeile, gemerkt über die Sitzung. */}
+              {fokusSlot && fokusZu ? (
+                <button type="button" className={`${RG.fokus} r-kundenakte-zu-zeile`} style={{ ["--i" as any]: 0 }} onClick={() => setFokusZu(false)} aria-label={`${fokusSlot.kunde.name} ist dein nächster Anruf – Karte aufklappen`}>
+                  <span className="r-kundenakte-zu-auge">Als Nächstes</span>
+                  <b>{fokusSlot.kunde.name}</b>
+                  <span>ist dein nächster Anruf</span>
+                  <em>aufklappen <ChevronDown size={15} aria-hidden="true" /></em>
+                </button>
+              ) : (
+                <section className={`${RG.fokus} r-kundenakte-naechst${fokusSlot && geht.has(fokusSlot.kunde.personId) ? " raus" : ""}`} style={{ ["--i" as any]: 0 }} aria-label="Als Nächstes" tabIndex={-1}>
+                  {slotsLaedt ? (
+                    <div className="r-kundenakte-naechst-laedt" aria-busy="true"><span className="on-nur-leser">Deine Liste lädt …</span><i /><i /><i /></div>
+                  ) : fokusSlot ? (
+                    <NaechsteKarte key={fokusSlot.kunde.personId} k={fokusSlot.kunde} gruppe={fokusSlot.gruppe} satz={satz}
+                      onAkte={() => zuListe(slots.some((s) => s.kunde.personId === fokusSlot.kunde.personId) ? "neu" : "wieder", fokusSlot.kunde.personId)}
+                      onEntfernen={() => karteileiche(fokusSlot.kunde)} onEinklappen={() => setFokusZu(true)} />
+                  ) : slotsFehler ? (
+                    <div className="r-kundenakte-naechst-leer" role="alert">
+                      <span className="r-kundenakte-naechst-auge">Als Nächstes</span>
+                      <b>Die Liste ist gerade nicht da.</b>
+                      <p>{/[.!?]$/.test(slotsFehler) ? slotsFehler : `${slotsFehler}.`} Meist hilft ein zweiter Versuch.</p>
+                      <div className="r-kundenakte-naechst-knoepfe"><button type="button" className="r-kundenakte-weiss" onClick={() => void arbeitslisteLaden()}>Nochmal laden</button></div>
+                    </div>
+                  ) : (
+                    <div className="r-kundenakte-naechst-leer">
+                      <span className="r-kundenakte-naechst-auge">Als Nächstes</span>
+                      <b>{rolle === "onboarding" ? "Dein Tag läuft über den Calendar." : "Alles abgearbeitet – stark."}</b>
+                      <p>{rolle === "onboarding"
+                        ? "Onboarding arbeitet Startgespräche, keinen Vertrieb – deine Termine stehen im Calendar."
+                        : "Gerade wartet niemand auf einen Anruf. Neue Kunden rücken automatisch nach – oder schau in deinen Bestand."}</p>
+                      {/* E-567: der nächste sinnvolle Schritt als Knopf, statt nur als Satz. */}
+                      <div className="r-kundenakte-naechst-knoepfe">
+                        {rolle === "onboarding"
+                          ? <Link href="/agent/kalender" className="r-kundenakte-weiss">Zum Calendar</Link>
+                          : <>
+                              <button type="button" className="r-kundenakte-weiss" onClick={() => zuListe("suche")}><Search size={15} strokeWidth={1.9} aria-hidden="true" /> Kunden suchen</button>
+                              <Link href="/agent/bestand" className="r-kundenakte-glas">Dein Bestand →</Link>
+                            </>}
+                      </div>
+                    </div>
+                  )}
+                </section>
+              )}
+
+              {/* 07.09.2026 (Justin): ZWEI SPALTEN — links die neuen Kunden aus dem Pool, rechts „Wieder dran":
+                  nicht erreicht, Rückruf fällig, Termin heute. Sobald einer abgeschlossen ist, rückt der nächste nach.
+                  E-567: je eine Kachel mit dünner Zahl (der Vorrat, E-212) und den nächsten Namen. */}
+              <div className={`${RG.spalten} r-kundenakte-spalten`}>
+                <section className="r-kundenakte-kachel r-kundenakte-kachel-liste" style={{ ["--i" as any]: 1 }} aria-label="Neu für dich">
+                  <button type="button" className={`${RG.trenner} r-kundenakte-kachel-kopf`} onClick={() => zuListe("neu")} aria-label={`Neu für dich: ${vorrat.neu} – Liste öffnen`}>
+                    <span className="r-kundenakte-kachel-titel"><b>Neu für dich</b><small>noch nie angerufen</small></span>
+                    <span className="r-kundenakte-kachel-zahl"><Zahl n={Math.max(vorrat.neu, slots.length)} /></span>
                   </button>
-                )}
-                {fokusSlot && !fokusZu && (
-                  <div style={{ position: "relative" }}>
-                    <button type="button" className="pi-fokus-einklappen" title="Karte einklappen"
-                            onClick={() => setFokusZu(true)} aria-label="Fokus-Karte einklappen">−</button>
-                    <ArbeitsFokus key={fokusSlot.kunde.personId} k={fokusSlot.kunde} gruppe={fokusSlot.gruppe} satz={satz}
-                                  geht={geht.has(fokusSlot.kunde.personId)}
-                                  onAkte={() => oeffnen(fokusSlot.kunde.personId)}
-                                  onEntfernen={() => void karteileiche(fokusSlot.kunde)} />
+                  {/* E-391 (16.10.2026): Links steht kein A/B mehr — weil alle neuen A/B schon angerufen sind und
+                      deshalb rechts stehen. Ohne diesen Satz sah die Spalte aus wie „nur noch C-Kunden". */}
+                  {neuKopf && !slotsFehler && !slotsLaedt && (
+                    <div className="r-kundenakte-kopfzeile" data-fiaon="neu-kopf"><span>{neuKopf}</span></div>
+                  )}
+                  <div className={`${RG.kar} r-kundenakte-kachel-zeilen`}>
+                    {slotsLaedt ? <KachelSkelett /> : slotsFehler
+                      ? <p className="r-kundenakte-kachel-leer">Gerade nicht geladen – „Nochmal laden“ steht in der Karte „Als Nächstes“.</p>
+                      : kleine.length === 0
+                      ? <p className="r-kundenakte-kachel-leer">{LEER_NEU}</p>
+                      : kleine.slice(0, 5).map((s) => (
+                        <KleineKarte key={s.kunde.personId} s={s} raus={geht.has(s.kunde.personId)} onWaehlen={() => zuListe("neu", s.kunde.personId)} />
+                      ))}
                   </div>
-                )}
-                {/* E-047 (Justin, Screenshot): Trenner zwischen JETZT und DANACH —
-                  animierte Zeile „Deine nächsten Kunden“, Linien beidseits. */}
-              {/* 07.09.2026 (Justin): ZWEI SPALTEN — links die neuen Kunden aus dem Pool,
-                  rechts „Wieder dran": nicht erreicht, Rückruf fällig, Termin heute.
-                  Sobald einer abgeschlossen ist, rückt der nächste nach — und links
-                  bleiben immer frische Menschen. */}
-              <div className="pi-spalten">
-              <div className="pi-spalte">
-              {/* E-212: Die Zahl dahinter ist der Vorrat, nicht die Kartenzahl —
-                  „6 von 394" sagt dem Verkäufer, dass der Tag nicht zu Ende ist. */}
-              <div className="pi-trenner"><span className="linie" aria-hidden="true" /><b>Neu für dich</b>
-                {vorrat.neu > kleine.length && <span className="pi-vorrat">noch {vorrat.neu}</span>}
-                <span className="linie" aria-hidden="true" /></div>
-              {/* E-391 (16.10.2026): Links steht kein A/B mehr — weil alle neuen A/B schon
-                  angerufen sind und deshalb rechts stehen (Spaltenregel E-168/E-212). Ohne
-                  diesen Satz sah die Spalte aus wie „nur noch C-Kunden". */}
-              {neuKopf && (
-                <div className="pi-spalte-kopfzeile" data-fiaon="neu-kopf"><span>{neuKopf}</span></div>
-              )}
-              {/* E-051 Nr. 1 (Justin): VORHER ein 2-spaltiges Raster (FLIP) —
-                  NACHHER ein 3D-Karussell: eine Karte mittig vorn, Nachbarn
-                  perspektivisch dahinter; Pfeile, Wischen, Tastatur; Klick auf
-                  die Mitte holt sie in den Fokus.
-                  24.08.2026: VORHER lief am Handy die flache Wisch-Reihe —
-                  Justin sieht das Office aber vor allem am Handy und will
-                  DORT das 3D-Karussell zum Wischen. NACHHER bleibt flach nur
-                  für „Bewegung reduzieren" (Systemeinstellung). */}
-              {kleine.length === 0 ? <p className="pi-fussnote pi-spalte-leer">Gerade niemand Neues — der Pool schiebt nach, sobald du den Fokus abschließt.</p> : (
-              <KleinesKarussell kinder={kleine} geht={geht} gesperrt={offen != null} flach={ruhig}
-                                onFokus={(id) => setFokusId(id)}
-                                onAkte={(id) => oeffnen(id)}
-                                onEntfernen={(k) => void karteileiche(k)} />)}
+                  <button type="button" className="r-kundenakte-kachel-fuss" onClick={() => zuListe("neu")}>
+                    Liste öffnen<Weitere n={kleine.length} /> <span aria-hidden="true">›</span>
+                  </button>
+                </section>
+                <section className="r-kundenakte-kachel r-kundenakte-kachel-liste" style={{ ["--i" as any]: 2 }} aria-label="Wieder dran">
+                  <button type="button" className="r-kundenakte-kachel-kopf" onClick={() => zuListe("wieder")} aria-label={`Wieder dran: ${vorrat.wieder} – Liste öffnen`}>
+                    <span className="r-kundenakte-kachel-titel"><b>Wieder dran</b><small>hatten schon Kontakt</small></span>
+                    <span className="r-kundenakte-kachel-zahl"><Zahl n={Math.max(vorrat.wieder, wieder.length)} /></span>
+                  </button>
+                  <div className="r-kundenakte-kachel-zeilen">
+                    {slotsLaedt ? <KachelSkelett /> : slotsFehler
+                      ? <p className="r-kundenakte-kachel-leer">Gerade nicht geladen – „Nochmal laden“ steht in der Karte „Als Nächstes“.</p>
+                      : wiederOhneFokus.length === 0
+                      ? <p className="r-kundenakte-kachel-leer">{LEER_WIEDER}</p>
+                      : wiederOhneFokus.slice(0, 5).map((s) => (
+                        <KleineKarte key={s.kunde.personId} s={s} raus={geht.has(s.kunde.personId)} onWaehlen={() => zuListe("wieder", s.kunde.personId)} />
+                      ))}
+                  </div>
+                  <button type="button" className="r-kundenakte-kachel-fuss" onClick={() => zuListe("wieder")}>
+                    Liste öffnen<Weitere n={wiederOhneFokus.length} /> <span aria-hidden="true">›</span>
+                  </button>
+                </section>
               </div>
-              <div className="pi-spalte">
-              <div className="pi-trenner"><span className="linie" aria-hidden="true" /><b>Wieder dran</b>
-                {vorrat.wieder > wiederOhneFokus.length && <span className="pi-vorrat">noch {vorrat.wieder}</span>}
-                <span className="linie" aria-hidden="true" /></div>
-              {/* E-IT-A (08.10.2026): Was heute geschafft ist und wer bewusst wartet.
-                  „Pausiert" heißt: Die Wiedervorlage-Regel hält ihn zurück (zahlt sofort
-                  3 Werktage, nicht erreicht mit wachsendem Abstand, ab dem 6. Versuch
-                  14 Tage). Ein Klick zeigt wen — und holt ihn auf Wunsch sofort zurück. */}
-              {heuteStand && (
-                <div className="pi-spalte-kopfzeile" data-fiaon="wieder-kopf">
-                  <span>heute erledigt {heuteStand.erledigt}</span><span aria-hidden="true">·</span>
-                  <button type="button" className="pi-link" data-fiaon="pausiert-oeffnen" aria-expanded={pausiertOffen}
-                          onClick={() => setPausiertOffen((v) => !v)}>{heuteStand.pausiert} pausiert</button>
-                </div>
-              )}
-              {wiederOhneFokus.length === 0 ? <p className="pi-fussnote pi-spalte-leer">Niemand wartet auf einen zweiten Versuch — nicht erreicht, Rückrufe und heutige Termine erscheinen hier.</p> : (
-              <KleinesKarussell kinder={wiederOhneFokus} geht={geht} gesperrt={offen != null} flach={ruhig}
-                                onFokus={(id) => setFokusId(id)}
-                                onAkte={(id) => oeffnen(id)}
-                                onEntfernen={(k) => void karteileiche(k)} />)}
-              </div>
-              </div>
-              {pausiertOffen && (
-                <PausiertListe onZu={() => setPausiertOffen(false)} onAkte={(id) => oeffnen(id)}
-                               onGeaendert={() => { void arbeitslisteLaden(true); }} />
-              )}
-              </div>
-            </section>
-          )}
-          {/* E-051 Nr. 2 (Justin): VORHER standen hier die Fußzeile
-              „Höchstens 6 auf einmal – je 2 …“ und die Hebel-Zeile
-              („Jeden Tag 5 Mandate … Rechne selbst → Earnings“) — NACHHER
-              beide entfernt; die Leitfäden-Legende ist das einzige Element
-              unter der Arbeitsliste. */}
-          <LeitfadenLegende aktiv={fokusSlot ? (GRUPPE_INFO[fokusSlot.gruppe]?.stufe ?? null) : null} />
-      </>
 
-      {/* VORHER lag die Lade im Stapel-Kontext von .of-grund (z-index 1) – der
-          Office-Kopf (z-30) malte IMMER über den Akte-Kopf („oben abgeschnitten",
-          Justin 3×). NACHHER: Portal an document.body, eigener Kontext. */}
-      {offen && createPortal(
-        <>
-          <div className="pi-lade-hintergrund" onClick={() => oeffnen(null)} aria-hidden="true" />
-          {geoeffnet ? (
-            <Akte key={geoeffnet.personId} k={geoeffnet} onZu={() => oeffnen(null)}
-                  onWeg={() => { entfernen(geoeffnet.personId); oeffnen(null); void arbeitslisteLaden(true); }}
-                  onNeu={ersetzen}
-                  onErledigt={() => setErledigt((e) => new Set(e).add(geoeffnet.personId))}
-                  onZaehler={() => { void laden(true, true); void arbeitslisteLaden(true); }} />
-          ) : (
-            <aside className="pi-lade" role="dialog" aria-modal="true">
-              {/* E-049 Nr. 1: Kopf im selben sticky Glas-Block wie in der vollen Akte. */}
-              <div className="pi-lade-fest"><div className="pi-lade-kopf"><span /><h2>{laedt ? "Lade …" : (fremdFehler?.titel ?? "Akte nicht gefunden")}</h2>
-                <button type="button" className="pi-lade-zu" onClick={() => oeffnen(null)} aria-label="Schließen"><X size={18} /></button></div></div>
-              {!laedt && <div className="pi-lade-koerper"><p className="pi-fussnote">{fremdFehler?.text ?? "Dieser Kunde gehört nicht zu deinem Bestand oder die Kennung stimmt nicht."}</p></div>}
-            </aside>
-          )}
-        </>, document.body)
-      }
-      {/* 24.08.2026: Rundgang je Raum (E-063). Steht bewusst HIER am Ende der
-          Seiten-Komponente — ein erster Einbau war versehentlich in der
-          Terminauswahl gelandet, die nur beim Buchen erscheint; auf der
-          Pipeline kam deshalb gar nichts. */}
+              {/* E-IT-A (08.10.2026): Was heute geschafft ist und wer bewusst wartet. „Pausiert" heißt: Die
+                  Wiedervorlage-Regel hält ihn zurück. Ein Klick zeigt wen — und holt ihn auf Wunsch sofort zurück. */}
+              <div className="r-kundenakte-kleine" data-fiaon="wieder-kopf">
+                <div className="r-kundenakte-kachel r-kundenakte-klein" style={{ ["--i" as any]: 3 }}>
+                  <span className="r-kundenakte-klein-titel">Heute erledigt</span>
+                  <b className="r-kundenakte-klein-zahl"><Zahl n={heuteStand?.erledigt ?? 0} /></b>
+                  <small>Gespräche mit Ergebnis seit heute früh</small>
+                </div>
+                <button type="button" className="r-kundenakte-kachel r-kundenakte-klein knopf" style={{ ["--i" as any]: 4 }} data-fiaon="pausiert-oeffnen"
+                  onClick={() => setPausiertOffen(true)} aria-label={`Pausiert: ${heuteStand?.pausiert ?? 0} – Liste der Pausierten öffnen`}>
+                  <span className="r-kundenakte-klein-titel">Pausiert</span>
+                  <b className="r-kundenakte-klein-zahl"><Zahl n={heuteStand?.pausiert ?? 0} /></b>
+                  <small>kommen von selbst wieder · antippen zeigt wer ›</small>
+                </button>
+              </div>
+
+              <LeitfadenLegende aktiv={fokusSlot ? (GRUPPE_INFO[fokusSlot.gruppe]?.stufe ?? null) : null} />
+            </div>
+          </>
+        ) : (
+          <>
+            <div className="r-kundenakte-b-kopf">
+              <button type="button" className="r-kundenakte-uebersicht" onClick={zurUebersicht}>
+                <ChevronLeft size={16} strokeWidth={2} aria-hidden="true" /> Übersicht
+              </button>
+              <ReiterLeiste jetzt={reiterJetzt} zahlen={{ neu: slots.length, wieder: wieder.length, pausiert: heuteStand?.pausiert ?? null }} onWahl={(r) => { if (r !== reiterJetzt || listeAdresse !== r) zuListe(r); }} />
+            </div>
+
+            <div className={`r-kundenakte-flaeche${offen != null ? " akte-offen" : ""}`}>
+              <section className="r-kundenakte-liste" aria-label={REITER_NAME[reiterJetzt]}>
+                {(reiterJetzt === "neu" || reiterJetzt === "wieder") && (
+                  <>
+                    <header className="r-kundenakte-liste-kopf">
+                      <div>
+                        <h2>{REITER_NAME[reiterJetzt]}</h2>
+                        <p>{reiterJetzt === "neu"
+                          ? `Noch nie angerufen – neuer Antrag, kein Versuch.${vorrat.neu > slots.length ? ` ${vorrat.neu.toLocaleString("de-DE")} insgesamt, die nächsten rücken von selbst nach.` : ""}`
+                          : `Hatten schon Kontakt und brauchen dich heute wieder.${vorrat.wieder > wieder.length ? ` ${vorrat.wieder.toLocaleString("de-DE")} insgesamt.` : ""}`}</p>
+                      </div>
+                      <span className="r-kundenakte-liste-zahl"><Zahl n={zeilen.length} /></span>
+                    </header>
+                    {reiterJetzt === "neu" && neuKopf && <p className="r-kundenakte-kopfzeile links"><span>{neuKopf}</span></p>}
+                    {reiterJetzt === "wieder" && heuteStand && (
+                      <p className="r-kundenakte-kopfzeile links">
+                        <span>heute erledigt {heuteStand.erledigt}</span><span aria-hidden="true">·</span>
+                        <button type="button" className="on-text-knopf" onClick={() => setPausiertOffen(true)}>{heuteStand.pausiert} pausiert ›</button>
+                      </p>
+                    )}
+                    {slotsFehler && <p className="on-fehlertext r-kundenakte-liste-fehler" role="alert">{slotsFehler} <button type="button" className="on-text-knopf" onClick={() => void arbeitslisteLaden()}>Nochmal laden</button></p>}
+                    {slotsLaedt ? <KachelSkelett /> : zeilen.length === 0 ? (
+                      <p className="r-kundenakte-liste-leer">{slotsFehler ? "Die Liste ist gerade nicht da." : reiterJetzt === "neu" ? LEER_NEU : LEER_WIEDER}</p>
+                    ) : (
+                      <ListeB reiter={reiterJetzt} zeilen={zeilen} gewaehlt={offen} vorn={fokusSlot?.kunde.personId ?? null} geht={geht}
+                        setMitte={(i) => zeileWaehlen(reiterJetzt, i)} />
+                    )}
+                  </>
+                )}
+                {reiterJetzt === "pausiert" && (
+                  <PausiertListe gewaehlt={offen} onAkte={(id) => { setHerkunft(null); setRueck(null); oeffnen(id); if (einspaltig()) nachOben(); }}
+                    onGeaendert={() => { void arbeitslisteLaden(true); }} />
+                )}
+                {reiterJetzt === "suche" && (
+                  <SuchListe suche={suche} setSuche={setSuche} liste={liste} laedt={laedt} gewaehlt={offen}
+                    onAkte={(id) => { setHerkunft(null); setRueck(null); oeffnen(id); if (einspaltig()) nachOben(); }} />
+                )}
+              </section>
+
+              <section className="r-kundenakte-akte" ref={akteRef} id="r-kundenakte-akte" aria-label="Akte">
+                {offen == null ? (
+                  <div className="r-kundenakte-akte-leer">
+                    <span className="r-kundenakte-akte-leer-zeichen" aria-hidden="true"><FileText size={20} strokeWidth={1.6} /></span>
+                    <b>Wähle links einen Menschen.</b>
+                    <p>Seine Akte geht hier auf – mit allem für das Gespräch: anrufen, Termin, Zahlung, Ergebnis.</p>
+                    <ul>
+                      <li><i className="on-punkt-farbe still" aria-hidden="true" />Mit ↑ und ↓ blätterst du durch die Liste.</li>
+                      <li><i className="on-punkt-farbe still" aria-hidden="true" />Der Hörer in der Zeile ruft direkt an.</li>
+                      <li><i className="on-punkt-farbe still" aria-hidden="true" />Der Punkt sagt, wie dringend: rot fällig, gelb Zahlung gemeldet, dunkelgrau Antrag offen, hellgrau ein Lead.</li>
+                    </ul>
+                  </div>
+                ) : (
+                  <>
+                    <div className="r-kundenakte-band">
+                      <button type="button" className="r-kundenakte-zurueck" onClick={akteZu}>
+                        <ChevronLeft size={16} strokeWidth={2} aria-hidden="true" /> {REITER_NAME[reiterJetzt]}
+                      </button>
+                      <span className="r-kundenakte-band-auge">
+                        {posIndex >= 0 ? `${REITER_NAME[reiterJetzt]} · ${posIndex + 1} von ${zeilen.length}` : "Akte"}
+                      </span>
+                      {/* Am Rechner eine Zeile (Platz · Aus dem Vertrieb nehmen · ‹ › · ×), am Handy zwei (Zurück + ‹ › / Platz + Aus dem Vertrieb nehmen). */}
+                      {inListe && akteK && (
+                        <button type="button" className="on-text-knopf r-kundenakte-weg" onClick={() => karteileiche(akteK)} title="Karteileiche? Sperren statt löschen – mit Rückfrage.">Aus dem Vertrieb nehmen</button>
+                      )}
+                      {posIndex >= 0 && (
+                        <span className="r-kundenakte-band-pfeile">
+                          <button type="button" className="r-kundenakte-rund" disabled={posIndex <= 0} onClick={() => zeileWaehlen(reiterJetzt, posIndex - 1)} aria-label="Vorige Zeile" title="Vorige Zeile"><ChevronLeft size={16} /></button>
+                          <button type="button" className="r-kundenakte-rund" disabled={posIndex >= zeilen.length - 1} onClick={() => zeileWaehlen(reiterJetzt, posIndex + 1)} aria-label="Nächste Zeile" title="Nächste Zeile"><ChevronRight size={16} /></button>
+                        </span>
+                      )}
+                      <button type="button" className="r-kundenakte-rund r-kundenakte-schliessen" onClick={akteZu} aria-label="Akte schließen" title="Akte schließen (Esc)"><X size={16} /></button>
+                    </div>
+                    <div className="r-kundenakte-akte-innen" key={offen}>
+                      {rueck && <p className="on-gut r-kundenakte-gut" role="status"><Haken /><span>{rueck.text}</span></p>}
+                      {weiterZeile >= 0 && zeilen[weiterZeile] && (
+                        <p className="on-hinweis r-kundenakte-weiter" role="status">
+                          <i className="on-punkt-farbe gruen" aria-hidden="true" />
+                          <span>{akteK?.name ?? "Dieser Mensch"} steht nicht mehr in „{REITER_NAME[reiterJetzt]}“.</span>
+                          <button type="button" className="on-leise-knopf klein" onClick={() => zeileWaehlen(reiterJetzt, weiterZeile)}>Weiter mit {zeilen[weiterZeile].kunde.name} ›</button>
+                        </p>
+                      )}
+                      {akteK ? (
+                        <div className="r-kundenakte-akte-wurzel">
+                          <Akte key={akteK.personId} k={akteK} alsSeite onZu={akteZu}
+                            onWeg={() => nachWeg(akteK.personId)}
+                            onNeu={ersetzen}
+                            onErledigt={() => setErledigt((e) => new Set(e).add(akteK.personId))}
+                            onZaehler={() => { void laden(true, true); void arbeitslisteLaden(true); }} />
+                        </div>
+                      ) : (
+                        <div className="r-kundenakte-akte-fehlt" role={laedt ? undefined : "alert"} aria-busy={laedt || undefined}>
+                          <b>{laedt ? "Lade …" : (fremdFehler?.titel ?? "Akte nicht gefunden")}</b>
+                          {!laedt && <p>{fremdFehler?.text ?? "Dieser Kunde gehört nicht zu deinem Bestand oder die Kennung stimmt nicht."}</p>}
+                          {!laedt && <button type="button" className="on-leise-knopf" onClick={akteZu}>Schließen</button>}
+                        </div>
+                      )}
+                    </div>
+                  </>
+                )}
+              </section>
+            </div>
+          </>
+        )}
+      </Seite>
+
+      <Dialog offen={!!entfernenFrage} zu={() => { if (!entfernenLaeuft) setEntfernenFrage(null); }}
+        titel={entfernenFrage ? `${entfernenFrage.name} aus dem Vertrieb nehmen?` : "Aus dem Vertrieb nehmen?"}
+        unter="Der Kunde wird gesperrt: Er erscheint bei keinem Mitarbeiter mehr und die Verteilung fasst ihn nicht mehr an. Zahlungs- und Vertragsdaten bleiben erhalten – gelöscht wird nichts."
+        fuss={<>
+          <button type="button" className="on-leise-knopf" disabled={entfernenLaeuft} onClick={() => setEntfernenFrage(null)}>Abbrechen</button>
+          <button type="button" className="on-knopf r-kundenakte-ja" disabled={entfernenLaeuft} onClick={() => void entfernenBestaetigt()}>{entfernenLaeuft ? "Nimmt heraus …" : "Ja, aus dem Vertrieb nehmen"}</button>
+        </>}>
+        <p className="on-hinweis"><i className="on-punkt-farbe still" aria-hidden="true" />Der Vorgang steht mit Grund im Kontaktprotokoll. Für eine Karteileiche – jemand, der nie mehr angerufen werden soll.</p>
+        {(entfernenFehler || meldungA?.art === "schlecht") && <p className="on-fehlertext r-kundenakte-dialog-fehler" role="alert">{entfernenFehler ?? meldungA?.text}</p>}
+      </Dialog>
+
+      {/* 24.08.2026: Rundgang je Raum (E-063) — bewusst am Ende der Seiten-Komponente. */}
       <Rundgang raum="pipeline" titel={RUNDGAENGE.pipeline.titel} schritte={RUNDGAENGE.pipeline.schritte} />
     </div>
   );
 }
 
 // ═══════════════════════════════════════════════════════════════════════════
-// Die Fokus-Karte der Arbeitsliste — Herz des Umsatz-Raums.
+// „ALS NÄCHSTES“ — die große Karte, Herz des Umsatz-Raums (die eine dunkle Stelle der Seite).
 //
-// VORHER (E-043/E-044, bis 24.08. früh): Die Karte trug die ganze Werkbank —
-// Anrufen · Akte · Zugänge senden · Zahlungsdaten senden · Termin buchen und
-// darunter den Ergebnisweg (Mandat angenommen / nicht zustande gekommen mit
-// Gründen). Die Akte trug dieselben Knöpfe ein zweites Mal.
-// NACHHER (Justin 24.08.): Die Karte SAGT nur noch, wer dran ist und warum —
-// und hat EINEN Knopf: „Starten“. Er öffnet die Akte; dort steht alles, was
-// hier entfernt wurde, an der passenderen Stelle (Situations-Kopf mit dem
-// richtigen Primär-Knopf, „Mehr“-Menü, Mandats-Abschluss). Ein Weg statt zwei.
+// VORHER (24.08.): Die Karte SAGT, wer dran ist und warum — EIN Knopf „Starten“ öffnete die Akte; die Karte neigte
+// sich zum Zeiger (3D). NACHHER (E-567): „Akte öffnen“ (sagt, was passiert) und „Anrufen“ (derselbe Weg wie der
+// Hörer der kleinen Karten), leise „Aus dem Vertrieb nehmen“; Wert und Provision in EINER Zeile; „Warum jetzt“
+// zwei Zeilen mit „mehr“ (ein echter Knopf statt <p onClick>); Farbe nur als Punkt. Keine Neigung mehr.
 // ═══════════════════════════════════════════════════════════════════════════
-function ArbeitsFokus({ k, gruppe, satz, geht, onAkte, onEntfernen }: {
-  k: Kunde; gruppe: string; satz: number; geht: boolean;
-  onAkte: () => void;
-  onEntfernen: () => void;
+function NaechsteKarte({ k, gruppe, satz, onAkte, onEntfernen, onEinklappen }: {
+  k: Kunde; gruppe: string; satz: number; onAkte: () => void; onEntfernen: () => void; onEinklappen: () => void;
 }) {
   const info = GRUPPE_INFO[gruppe] ?? GRUPPE_INFO.lead;
-  const st = STUFE[info.stufe];
   const preis = paketPreis(k); const wert = preis * 12;
-  // E-047 Nr. 5: VORHER drei große Zähl-Kacheln („viel zu wuchtig“) —
-  // NACHHER eine schlanke Chip-Zeile ohne Zählanimation.
   const [warumAuf, setWarumAuf] = useState(false);
+  // E-607: „ganzen Satz lesen“ steht nur da, wenn der Satz wirklich abgeschnitten ist (VORHER ab 96 Zeichen — auch wenn alles zu lesen war).
+  const warumRef = useRef<HTMLParagraphElement>(null);
+  const [warumKurz, setWarumKurz] = useState(false);
+  useLayoutEffect(() => {
+    const messen = () => { const el = warumRef.current; if (el && !el.classList.contains("auf")) setWarumKurz(el.scrollHeight > el.clientHeight + 2); };
+    messen();
+    window.addEventListener("resize", messen);
+    return () => window.removeEventListener("resize", messen);
+  }, [k.personId]);
   const faellig = rueckrufFaellig(k);
-
-  // ── DIE KARTE NEIGT SICH ZUM ZEIGER (24.08.2026) ─────────────────────────
-  // Justin: „3D sein!" — Statt eines gemalten 3D-Effekts kippt die Karte
-  // wirklich: Der Zeiger bestimmt zwei Winkel, die als CSS-Variablen an die
-  // `transform` in office-pipeline.css gehen. Die Ausschläge sind klein
-  // (±5°/±7°), sonst wird der Text unruhig statt plastisch.
-  //
-  // Nur auf Geräten mit echtem Zeiger: Am Telefon gibt es kein Schweben, dort
-  // stünde die Karte nach dem ersten Tippen dauerhaft schief. Sie behält dort
-  // die feste leichte Neigung aus dem CSS — Tiefe kommt am Handy aus Schatten
-  // und Lichtkante, nicht aus Bewegung.
-  const buehne = useRef<HTMLDivElement | null>(null);
-  const zeigerDa = useMedia("(hover: hover) and (pointer: fine)");
-  const neigen = (e: React.MouseEvent) => {
-    const el = buehne.current; if (!el || !zeigerDa) return;
-    const r = el.getBoundingClientRect();
-    const x = (e.clientX - r.left) / r.width - 0.5;    // −0,5 … +0,5
-    const y = (e.clientY - r.top) / r.height - 0.5;
-    el.style.setProperty("--pi-neig-y", `${(x * 7).toFixed(2)}deg`);
-    el.style.setProperty("--pi-neig-x", `${(1.6 - y * 5).toFixed(2)}deg`);
-  };
-  const geradeStellen = () => {
-    const el = buehne.current; if (!el) return;
-    el.style.removeProperty("--pi-neig-y");
-    el.style.removeProperty("--pi-neig-x");
-  };
-
+  const warum = warumJetzt(k);
+  const fenster = k.erreichbarkeit ? (kurzFenster(k.erreichbarkeit) || k.erreichbarkeit) : "";
+  // E-IT-A: Eine offene Zusage heißt „Zahlung/Zusage prüfen“ — nicht „Rückruf fällig“.
+  const auge = faellig && k.wiederGrund === "zusage" ? (k.wiederText || "Zahlung prüfen") : faellig ? "Rückruf fällig" : (hitzeText(k) ?? "Jetzt anrufen");
+  const versuche = `${versuchText(k)}${k.nichtErreicht > 0 ? ` · ${k.nichtErreicht}× nicht erreicht` : ""}${k.wiederText && k.wiederGrund !== "nicht_erreicht" ? ` · ${k.wiederText}` : ""}`;
   return (
-    <div className="pi-fokus-buehne" ref={buehne} onMouseMove={neigen} onMouseLeave={geradeStellen}>
-    <div className={`pi-fokus-karte kompakt${geht ? " geht" : " tief"}`} style={{ ["--hitze" as string]: faellig ? "#f87171" : st.farbe }}>
-      <div className="pi-fokus-kopf">
-        {/* E-IT-A: Eine offene Zusage heißt „Zahlung/Zusage prüfen“ — nicht „Rückruf fällig“. */}
-        <span className="pi-pille">{faellig && k.wiederGrund === "zusage" ? (k.wiederText || "Zahlung prüfen") : faellig ? "Rückruf fällig" : (hitzeText(k) ?? "Jetzt anrufen")}</span>
-        <button type="button" className="pi-link" style={{ color: "#64748b" }} onClick={onEntfernen} title="Karteileiche? Sperren statt löschen – mit Rückfrage.">Entfernen</button>
+    <div className="r-kundenakte-naechst-innen">
+      <div className="r-kundenakte-naechst-kopf">
+        <span className="r-kundenakte-naechst-auge"><i className={`on-punkt-farbe ${zeilenPunkt(k, gruppe)}`} aria-hidden="true" />Als Nächstes · {auge}</span>
+        <button type="button" className="r-kundenakte-einklappen" onClick={onEinklappen} aria-label="Karte einklappen" title="Karte einklappen – sie bleibt für diese Sitzung klein">−</button>
       </div>
-      <h1>{k.name}</h1>
-      <div className="pi-fokus-stufe"><i className="pi-glut" /><b>{info.name}</b><span>· {(k.buchungen ?? []).find((b) => !b.erledigt && b.art === "paket")?.bezeichnung || k.produkt || "noch kein Paket"}{preis ? ` · ${eur(preis)} im Monat` : ""}</span></div>
-      {/* E-047 Nr. 5+6: max. 2 Zeilen mit Ausklapp; fachlich richtige Texte in warumJetzt(). */}
-      <p className={`pi-fokus-warum${warumAuf ? "" : " knapp"}`} onClick={() => setWarumAuf((v) => !v)} title={warumAuf ? "einklappen" : "ganzen Text zeigen"}>{warumJetzt(k)}</p>
-      <div className="pi-fokus-chips">
-        <span className="pi-marke">Wert: {preis ? euro0(wert) : "–"} · 12 Raten</span>
-        <span className="pi-marke gut">Deine Provision: {preis ? euro0(Math.round(wert * satz)) : "–"}</span>
-        {k.gekuendigtAm && <span className="pi-marke gekuendigt">{k.vertragBeendet ? "Vertrag beendet" : "Gekündigt"}</span>}
-        <span className="pi-marke still">{versuchText(k)}{k.nichtErreicht > 0 ? ` · ${k.nichtErreicht}× nicht erreicht` : ""}{k.wiederText && k.wiederGrund !== "nicht_erreicht" ? ` · ${k.wiederText}` : ""}</span>
-        {/* E-184: Wann will der Kunde angerufen werden? Aus dem Antrag; „jetzt außerhalb“ heißt: sein Fenster ist gerade nicht. */}
-        {k.erreichbarkeit && (
-          <span className={`pi-marke${k.hitze?.jetztErreichbar === false ? " still" : " gut"}`} title="So hat der Kunde es im Antrag angegeben.">
-            Erreichbar {kurzFenster(k.erreichbarkeit) || k.erreichbarkeit}{k.hitze?.jetztErreichbar === false ? " · jetzt außerhalb" : ""}
-          </span>
-        )}
-      </div>
-
-      {/* Justin 24.08.: EIN Knopf statt sieben — „Starten“ öffnet die Akte. */}
-      <div className="pi-fokus-knoepfe">
-        <button type="button" className="pi-knopf riesig pi-starten" onClick={onAkte}>
-          <Play size={19} strokeWidth={2} /> Starten
+      <h2 className="r-kundenakte-naechst-name">{k.name}</h2>
+      <p className="r-kundenakte-naechst-stufe">{info.name} · {paketName(k) || "noch kein Paket"}{preis ? ` · ${eur(preis)} im Monat` : ""}</p>
+      <p ref={warumRef} className={`r-kundenakte-naechst-warum${warumAuf ? " auf" : ""}`} id={`r-kundenakte-warum-${k.personId}`}>{warum}</p>
+      {(warumKurz || warumAuf) && (
+        <button type="button" className="r-kundenakte-mehr" aria-expanded={warumAuf} aria-controls={`r-kundenakte-warum-${k.personId}`} onClick={() => setWarumAuf((v) => !v)}>
+          {warumAuf ? "weniger" : "ganzen Satz lesen"}
         </button>
-        <span className="pi-starten-neben">Öffnet die Akte: anrufen, Schritt erledigen, Ergebnis festhalten.</span>
+      )}
+      <p className="r-kundenakte-naechst-fakt">
+        Wert {preis ? euro0(wert) : "–"} · 12 Raten · <b>deine Provision {preis ? euro0(Math.round(wert * satz)) : "–"}</b>
+      </p>
+      <p className="r-kundenakte-naechst-fakt leise">
+        {versuche}
+        {fenster && <span title="So hat der Kunde es im Antrag angegeben."> · erreichbar {fenster}{k.hitze?.jetztErreichbar === false ? " (jetzt außerhalb)" : ""}</span>}
+      </p>
+      {k.gekuendigtAm && <span className="r-kundenakte-naechst-chip"><i className="on-punkt-farbe rot" aria-hidden="true" />{k.vertragBeendet ? "Vertrag beendet" : "Gekündigt"}</span>}
+      <div className="r-kundenakte-naechst-knoepfe">
+        <button type="button" className={`${RG.starten} r-kundenakte-weiss`} onClick={onAkte}>Akte öffnen</button>
+        <button type="button" className="r-kundenakte-glas" disabled={!k.telefonWaehlbar} onClick={() => anrufen(k.telefonWaehlbar, k.personId, k.name)}
+          aria-label={k.telefonWaehlbar ? `${k.name} anrufen` : `${k.name} ist nicht anrufbar`}>
+          <Phone size={15} strokeWidth={1.9} aria-hidden="true" /> Anrufen
+        </button>
       </div>
+      <p className="r-kundenakte-naechst-fuss">
+        {k.telefonWaehlbar ? "Die Akte zeigt dir Schritt für Schritt, was jetzt dran ist." : `Nicht anrufbar${k.telefonHinweis ? ` – ${k.telefonHinweis}` : ""}. In der Akte nachtragen.`}
+        <button type="button" className="r-kundenakte-naechst-weg" onClick={onEntfernen} title="Karteileiche? Sperren statt löschen – mit Rückfrage.">Aus dem Vertrieb nehmen</button>
+      </p>
     </div>
+  );
+}
+
+/** Die Reiter des Arbeitsplatzes — ← → wechseln (wie überall bei Reitern), die Zahl ist die Zahl der Liste. */
+function ReiterLeiste({ jetzt, zahlen, onWahl }: { jetzt: Reiter; zahlen: { neu: number; wieder: number; pausiert: number | null }; onWahl: (r: Reiter) => void }) {
+  const tasten = (e: React.KeyboardEvent<HTMLDivElement>) => {
+    const i = REITER_LISTE.indexOf(jetzt);
+    const n = e.key === "ArrowRight" ? (i + 1) % REITER_LISTE.length : e.key === "ArrowLeft" ? (i + REITER_LISTE.length - 1) % REITER_LISTE.length : -1;
+    if (n < 0) return;
+    e.preventDefault();
+    onWahl(REITER_LISTE[n]);
+    window.requestAnimationFrame(() => document.getElementById(`r-kundenakte-tab-${REITER_LISTE[n]}`)?.focus());
+  };
+  const zahl = (r: Reiter) => (r === "neu" ? zahlen.neu : r === "wieder" ? zahlen.wieder : r === "pausiert" ? zahlen.pausiert : null);
+  // Am Handy rollt die Reiterzeile seitlich: Der gewählte Reiter rückt in die Mitte (nur diese Zeile rollt, nie die Seite).
+  const leiste = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const c = leiste.current; const b = document.getElementById(`r-kundenakte-tab-${jetzt}`);
+    if (!c || !b || c.scrollWidth <= c.clientWidth + 1) return;
+    c.scrollTo({ left: Math.max(0, b.offsetLeft - (c.clientWidth - b.offsetWidth) / 2), behavior: ohneBewegung() ? "auto" : "smooth" });
+  }, [jetzt]);
+  return (
+    <div className="r-kundenakte-reiter" role="tablist" aria-label="Listen" onKeyDown={tasten} ref={leiste}>
+      {REITER_LISTE.map((r) => (
+        <button key={r} type="button" role="tab" id={`r-kundenakte-tab-${r}`} aria-selected={r === jetzt} tabIndex={r === jetzt ? 0 : -1}
+          className={r === jetzt ? "an" : ""} onClick={() => onWahl(r)}>
+          {r === "suche" && <Search size={14} strokeWidth={2} aria-hidden="true" />}
+          {REITER_NAME[r]}{zahl(r) != null && <em>{zahl(r)}</em>}
+        </button>
+      ))}
     </div>
+  );
+}
+
+/**
+ * E-567: die Liste links im Arbeitsplatz (statt des 3D-Karussells). Eine Zeile antippen = nach vorn holen und die
+ * Akte rechts öffnen; ↑/↓ blättert (der Hörer ruft direkt an). `setMitte` heißt wie früher die Wahl der Karte vorn.
+ */
+function ListeB({ reiter, zeilen, gewaehlt, vorn, geht, setMitte }: {
+  reiter: Reiter; zeilen: Slot[]; gewaehlt: number | null; vorn: number | null; geht: Set<number>; setMitte: (i: number) => void;
+}) {
+  const gewaehltIndex = zeilen.findIndex((s) => s.kunde.personId === gewaehlt);
+  const tasten = (e: React.KeyboardEvent<HTMLUListElement>) => {
+    if (e.key !== "ArrowDown" && e.key !== "ArrowUp") return;
+    const ziel = e.target as HTMLElement;
+    if (!ziel.classList.contains("r-kundenakte-waehlen")) return;
+    e.preventDefault();
+    const jetzt = Number(ziel.dataset.i ?? -1);
+    const n = Math.max(0, Math.min(zeilen.length - 1, jetzt + (e.key === "ArrowDown" ? 1 : -1)));
+    if (n === jetzt) return;
+    // Am breiten Bildschirm geht die Akte daneben gleich mit auf. Einspaltig (Akte ersetzt die Liste) wandert nur der Fokus —
+    // geöffnet wird mit Enter, sonst verschwände die Liste bei jedem Pfeil.
+    if (!einspaltig()) setMitte(n);
+    window.requestAnimationFrame(() => document.getElementById(`r-kundenakte-z-${zeilen[n]?.kunde.personId}`)?.focus({ preventScroll: false }));
+  };
+  return (
+    <ul className="r-kundenakte-zeilen" aria-label={`${REITER_NAME[reiter]} – Menschen`} onKeyDown={tasten}>
+      {zeilen.map((s, i) => {
+        const k = s.kunde;
+        const an = k.personId === gewaehlt;
+        return (
+          <li key={k.personId} className={`r-kundenakte-zeile${an ? " an" : ""}${geht.has(k.personId) ? " raus" : ""}`} style={{ ["--i" as any]: i }}>
+            <button type="button" id={`r-kundenakte-z-${k.personId}`} data-i={i} className="r-kundenakte-waehlen" aria-current={an ? "true" : undefined}
+              aria-controls="r-kundenakte-akte" tabIndex={an || (gewaehltIndex < 0 && i === 0) ? 0 : -1} onClick={() => setMitte(i)}>
+              <i className={`on-punkt-farbe ${zeilenPunkt(k, s.gruppe)}`} aria-hidden="true" />
+              <span className="r-kundenakte-zeile-text">
+                <b>{k.name}{k.personId === vorn && <em className="r-kundenakte-vorn">als Nächstes</em>}</b>
+                <span className="grund">{zeilenGrund(k, s.gruppe)}</span>
+                <span className="meta">{zeilenMeta(k)}</span>
+              </span>
+            </button>
+            <button type="button" className="r-kundenakte-tel" disabled={!k.telefonWaehlbar} onClick={() => anrufen(k.telefonWaehlbar, k.personId, k.name)}
+              aria-label={k.telefonWaehlbar ? `${k.name} anrufen` : `${k.name} ist nicht anrufbar`} title={k.telefonWaehlbar ? `Anrufen: ${k.telefonWaehlbar}` : (k.telefonHinweis || "nicht anrufbar")}>
+              <Phone size={15} strokeWidth={1.8} />
+            </button>
+          </li>
+        );
+      })}
+    </ul>
   );
 }
 
@@ -1253,51 +1685,76 @@ function ArbeitsFokus({ k, gruppe, satz, geht, onAkte, onEntfernen }: {
 // glauben, der Kunde sei verloren (Hans-Jürgen, 27.08.: „finde sie nicht mehr").
 // Hier steht, wer wartet, bis wann und warum — und „Heute wieder dran" holt
 // ihn mit einem Klick zurück (POST /agent/crm/kunden/:id/wiedervorlage).
+// E-567: der Reiter „Pausiert“ im Arbeitsplatz. Die Bestätigung steht im Bild (useMeldung) UND oben in der Liste;
+// die nächste Zeile bekommt den Fokus, wenn die geholte verschwindet.
 // ═══════════════════════════════════════════════════════════════════════════
-function PausiertListe({ onZu, onAkte, onGeaendert }: { onZu: () => void; onAkte: (id: number) => void; onGeaendert: () => void }) {
+function PausiertListe({ gewaehlt, onAkte, onGeaendert }: { gewaehlt?: number | null; onAkte: (id: number) => void; onGeaendert: () => void }) {
+  const melden = useMeldung();
   const [liste, setListe] = useState<{ personId: number; name: string; text: string | null; grundText: string; versuche: number; letzterVersuch: string | null }[] | null>(null);
   const [fehler, setFehler] = useState<string | null>(null);
   const [laeuft, setLaeuft] = useState<number | null>(null);
-  const [meldung, setMeldung] = useState<{ art: "gut" | "schlecht"; text: string } | null>(null);
+  const [meldung, setMeldung] = useState<{ art: "gut" | "schlecht"; text: string; id?: number } | null>(null);
   const laden = useCallback(async () => {
-    const r = await api("/agent/vertrieb/pausiert");
+    let r: any;
+    try { r = await api("/agent/vertrieb/pausiert"); } catch { r = { ok: false, json: { error: NETZ_FEHLER } }; }
     if (r.ok) { setListe(r.json.personen || []); setFehler(null); }
     else setFehler(r.json?.error || "Die Liste „pausiert“ ließ sich nicht laden.");
   }, []);
   useEffect(() => { void laden(); }, [laden]);
-  const zurueckholen = async (id: number, name: string) => {
+  const zurueckholen = async (id: number, name: string, index: number) => {
     setLaeuft(id); setMeldung(null);
-    const r = await api(`/agent/crm/kunden/${id}/wiedervorlage`, { method: "POST", body: JSON.stringify({ wahl: "heute" }) });
+    let r: any;
+    try { r = await api(`/agent/crm/kunden/${id}/wiedervorlage`, { method: "POST", body: JSON.stringify({ wahl: "heute" }) }); }
+    catch { r = { ok: false, json: { error: NETZ_FEHLER } }; }
     setLaeuft(null);
-    if (!r.ok) { setMeldung({ art: "schlecht", text: r.json?.error || "Nicht gespeichert. Bitte erneut versuchen." }); return; }
-    setMeldung({ art: "gut", text: `${name}: ${r.json.meldung || "wieder dran."}` });
+    if (!r.ok) {
+      const text = r.json?.error || "Nicht gespeichert. Bitte erneut versuchen.";
+      setMeldung({ art: "schlecht", text, id }); melden(text, "fehler");
+      return;
+    }
+    const text = `${name}: ${r.json.meldung || "wieder dran."}`;
+    setMeldung({ art: "gut", text }); melden(text);
     await laden();
     onGeaendert();
+    // Die geholte Zeile ist weg — der Fokus geht auf die, die jetzt an ihrer Stelle steht (nie ins Leere).
+    window.requestAnimationFrame(() => {
+      const knoepfe = document.querySelectorAll<HTMLElement>(".r-kundenakte-pausiert .r-kundenakte-waehlen");
+      (knoepfe[Math.min(index, knoepfe.length - 1)] ?? document.querySelector<HTMLElement>(".r-kundenakte-pausiert"))?.focus({ preventScroll: false });
+    });
   };
   return (
-    <div className="pi-pausiert" data-fiaon="pausiert-liste">
-      <div className="pi-pausiert-kopf">
-        <b>Pausiert — wartet nach der Wiedervorlage-Regel</b>
-        <button type="button" className="pi-link" onClick={onZu}>schließen</button>
-      </div>
-      <p className="pi-fussnote">Diese Menschen kommen von selbst zurück, sobald ihr Tag da ist. Willst du einen früher sprechen, hol ihn mit „Heute wieder dran“ sofort unter „Wieder dran“.</p>
-      {meldung && <p className={`pi-meldung${meldung.art === "gut" ? " gut" : ""}`}>{meldung.text}</p>}
-      {fehler && <p className="pi-fehler">{fehler}</p>}
-      {liste === null && !fehler ? <p className="pi-fussnote">Lade …</p>
-        : liste && liste.length === 0 ? <p className="pi-fussnote">Gerade pausiert niemand.</p>
+    <div className="r-kundenakte-pausiert" data-fiaon="pausiert-liste" tabIndex={-1}>
+      <header className="r-kundenakte-liste-kopf">
+        <div>
+          <h2>Pausiert</h2>
+          <p>Die Wiedervorlage-Regel lässt sie kurz warten – sie kommen von selbst wieder, sobald ihr Tag da ist. Früher sprechen? „Heute wieder dran“ holt jemanden sofort unter „Wieder dran“.</p>
+        </div>
+        <span className="r-kundenakte-liste-zahl">{liste ? <Zahl n={liste.length} /> : "–"}</span>
+      </header>
+      {meldung && (meldung.art === "gut"
+        ? <p className="on-gut r-kundenakte-gut" role="status"><Haken /><span>{meldung.text}</span></p>
+        : <p className="on-fehlertext r-kundenakte-liste-fehler" role="alert">{meldung.text}</p>)}
+      {fehler && <p className="on-fehlertext r-kundenakte-liste-fehler" role="alert">{fehler} <button type="button" className="on-text-knopf" onClick={() => void laden()}>Nochmal laden</button></p>}
+      {liste === null && !fehler ? <KachelSkelett />
+        : liste && liste.length === 0 ? <p className="r-kundenakte-liste-leer">Gerade pausiert niemand.</p>
         : liste && (
-          <ul className="pi-pausiert-liste">
-            {liste.map((m) => (
-              <li key={m.personId} className="pi-pausiert-zeile">
-                <b>{m.name}</b>
-                <small>{m.text ?? m.grundText}{m.versuche > 0 ? ` · ${m.versuche}× nicht erreicht` : ""}{m.letzterVersuch ? ` · zuletzt versucht ${dtag(m.letzterVersuch)}` : ""}</small>
-                <span className="pi-pausiert-tun">
-                  <button type="button" className="pi-link" onClick={() => onAkte(m.personId)}>Akte</button>
-                  <button type="button" className="pi-knopf still klein" data-fiaon="heute-wieder-dran"
-                          disabled={laeuft === m.personId} onClick={() => void zurueckholen(m.personId, m.name)}>
-                    {laeuft === m.personId ? "…" : "Heute wieder dran"}
-                  </button>
-                </span>
+          <ul className="r-kundenakte-zeilen" aria-label="Pausiert – Menschen" onKeyDown={fokusWandern}>
+            {liste.map((m, i) => (
+              <li key={m.personId} className={`r-kundenakte-zeile pausiert${gewaehlt === m.personId ? " an" : ""}`} style={{ ["--i" as any]: i }}>
+                <button type="button" id={`r-kundenakte-z-${m.personId}`} className="r-kundenakte-waehlen" aria-current={gewaehlt === m.personId ? "true" : undefined} aria-controls="r-kundenakte-akte"
+                  onClick={() => onAkte(m.personId)} title="Akte öffnen">
+                  <i className="on-punkt-farbe still" aria-hidden="true" />
+                  <span className="r-kundenakte-zeile-text">
+                    <b>{m.name}</b>
+                    <span className="grund">{m.text ?? m.grundText}</span>
+                    <span className="meta">{[m.versuche > 0 ? `${m.versuche}× nicht erreicht` : "", m.letzterVersuch ? `zuletzt versucht ${dtag(m.letzterVersuch)}` : ""].filter(Boolean).join(" · ") || "Akte öffnen ›"}</span>
+                  </span>
+                </button>
+                <button type="button" className="on-leise-knopf klein r-kundenakte-zurueckholen" data-fiaon="heute-wieder-dran"
+                  disabled={laeuft === m.personId} onClick={() => void zurueckholen(m.personId, m.name, i)}>
+                  {laeuft === m.personId ? "Holt …" : "Heute wieder dran"}
+                </button>
+                {meldung?.art === "schlecht" && meldung.id === m.personId && <span className="on-fehlertext r-kundenakte-zeile-fehler" role="alert">{meldung.text}</span>}
               </li>
             ))}
           </ul>
@@ -1306,247 +1763,151 @@ function PausiertListe({ onZu, onAkte, onGeaendert }: { onZu: () => void; onAkte
   );
 }
 
-/** Eine der 5 kleinen Karten der Arbeitsliste. */
-function KleineKarte({ k, gruppe, geht, onFokus, onAkte, onEntfernen }: {
-  k: Kunde; gruppe: string; geht: boolean; onFokus: () => void; onAkte: () => void; onEntfernen: () => void;
-}) {
-  const info = GRUPPE_INFO[gruppe] ?? GRUPPE_INFO.lead;
-  const st = STUFE[info.stufe];
-  const faellig = rueckrufFaellig(k);
+/**
+ * Eine der kleinen Karten der Arbeitsliste — E-567: eine Zeile in den Kacheln „Neu für dich“ / „Wieder dran“ (VORHER eine
+ * 3D-Karte im Karussell). Ein Tipp öffnet die Liste mit genau diesem Menschen und holt ihn nach vorn.
+ */
+function KleineKarte({ s, raus, onWaehlen }: { s: Slot; raus: boolean; onWaehlen: () => void }) {
+  const k = s.kunde;
+  // Wie früher an der kleinen Karte: der Hörer ruft direkt an (dasselbe Ereignis ans Telefon), ohne die Akte zu öffnen.
   return (
-    <div className={`pi-ak${geht ? " geht" : ""}`} style={{ ["--hitze" as string]: faellig ? "#f87171" : st.farbe }}>
-      <button type="button" className="pi-ak-kern" onClick={onFokus} title="Nach vorn holen">
-        <span className="pi-ak-kopf"><i className="pi-glut" /><small>{faellig && k.wiederGrund === "zusage" ? (k.wiederText || "Zahlung prüfen")
-          : faellig ? "Rückruf fällig"
-          : (k as any).wiederGrund === "termin" ? "Termin heute"
-          : (k as any).wiederGrund === "rueckruf" ? "Rückruf vereinbart"
-          : (k as any).wiederGrund === "nicht_erreicht" ? `Nicht erreicht · ${(k as any).versuche || 1}× versucht`
-          : (k as any).wiederGrund === "zusage" ? (k.wiederText || "Zusage prüfen")
-          : (k as any).wiederGrund === "rate" ? "Rate fällig"
-          : (k as any).wiederGrund === "wiedervorlage" ? (hitzeText(k) ?? "Wieder dran")
-          : (hitzeText(k) ?? info.name)}</small></span>
-        <b>{k.name}</b>
-        <span className="pi-ak-fuss">{(k.buchungen ?? []).find((b) => !b.erledigt && b.art === "paket")?.bezeichnung || k.produkt || "kein Paket"} · {versuchText(k)}{kurzFenster(k.erreichbarkeit) ? ` · ${kurzFenster(k.erreichbarkeit)}` : ""}</span>
+    <div className={`r-kundenakte-kzeile${raus ? " raus" : ""}`}>
+      <button type="button" className="r-kundenakte-kzeile-wahl" onClick={onWaehlen} aria-label={`${k.name}: ${zeilenGrund(k, s.gruppe)} – Akte öffnen`}>
+        <i className={`on-punkt-farbe ${zeilenPunkt(k, s.gruppe)}`} aria-hidden="true" />
+        {/* E-607: das Zeitfenster steht in der zweiten Zeile — VORHER daneben, dadurch waren am Rechner fast alle Namen abgeschnitten. */}
+        <span><b>{k.name}</b><small>{zeilenGrund(k, s.gruppe)}{kurzFenster(k.erreichbarkeit) && <em> · {kurzFenster(k.erreichbarkeit)}</em>}</small></span>
       </button>
-      <span className="pi-ak-tun">
-        <button type="button" className="pi-knopf klein" disabled={!k.telefonWaehlbar} onClick={() => anrufen(k.telefonWaehlbar, k.personId, k.name)} title={k.telefonWaehlbar ?? "nicht anrufbar"}><Phone size={13} strokeWidth={1.75} /></button>
-        <button type="button" className="pi-knopf still klein" onClick={onAkte} title="Akte öffnen und mit diesem Kunden starten"><FileText size={13} strokeWidth={1.75} /> Starten</button>
-        <button type="button" className="pi-link" style={{ color: "#64748b", fontSize: 11 }} onClick={onEntfernen} title="Karteileiche? Sperren statt löschen – mit Rückfrage.">Entfernen</button>
-      </span>
+      <button type="button" className="r-kundenakte-ktel" disabled={!k.telefonWaehlbar} onClick={() => anrufen(k.telefonWaehlbar, k.personId, k.name)}
+        aria-label={k.telefonWaehlbar ? `${k.name} anrufen` : `${k.name} ist nicht anrufbar`} title={k.telefonWaehlbar ? `Anrufen: ${k.telefonWaehlbar}` : (k.telefonHinweis || "nicht anrufbar")}>
+        <Phone size={14} strokeWidth={1.8} />
+      </button>
     </div>
   );
 }
+function KachelSkelett() {
+  return <div className="r-kundenakte-skelett" aria-busy="true"><span className="on-nur-leser">Lädt …</span><i /><i /><i /></div>;
+}
 
-// ═══════════════════════════════════════════════════════════════════════════
-// E-051 Nr. 1 (Justin 24.08.): „Deine nächsten Kunden“ als 3D-KARUSSELL.
-//
-// VORHER: ein 2-spaltiges Raster (.pi-arbeit-klein) mit FLIP-Nachrücken.
-// NACHHER: Eine Karte steht IMMER mittig vorn (groß, scharf), die Nachbarn
-// links/rechts perspektivisch dahinter (rotateY/translateZ/scale, gedimmt).
-// Pfeile + Wischen + Pfeiltasten blättern; Klick auf eine Seitenkarte holt
-// sie in die Mitte, Klick auf die Mitte holt den Kunden nach vorn in den
-// Fokus (onFokus, wie bisher der Raster-Klick). Nach einem Ergebnis ändern
-// sich die Indizes und die Karten GLEITEN auf ihre neuen Plätze (transition
-// auf transform, 350 ms, dieselbe Kurve wie piGeht/piTief). `flach` (Handy
-// oder prefers-reduced-motion): flache Wisch-Reihe mit Scroll-Snap, die
-// Mitte zentriert — keine 3D-Bewegung.
-// ═══════════════════════════════════════════════════════════════════════════
-function KleinesKarussell({ kinder, geht, gesperrt, flach, onFokus, onAkte, onEntfernen }: {
-  kinder: Slot[]; geht: Set<number>; gesperrt: boolean; flach: boolean;
-  onFokus: (id: number) => void; onAkte: (id: number) => void; onEntfernen: (k: Kunde) => void;
+/**
+ * E-567: DIE SUCHE — das Feld, das die Sätze der Akte versprechen („Du findest sie jederzeit unter Kunden — dort
+ * einfach den Namen eintippen“). Dieselbe Abfrage wie vorbereitet: laden() mit q (280 ms nach dem Tippen), gesucht
+ * wird in ALLEN deinen Kunden (Name, E-Mail, Nummer — die Nummer formatfrei).
+ */
+function SuchListe({ suche, setSuche, liste, laedt, gewaehlt, onAkte }: {
+  suche: string; setSuche: (s: string) => void; liste: Kunde[]; laedt: boolean; gewaehlt: number | null; onAkte: (id: number) => void;
 }) {
-  const [mitte, setMitte] = useState(0);
-  // Am Handy sind die Karten schmaler, also rücken die Nachbarn enger
-  // zusammen (sonst stünde die vordere Karte allein auf weiter Flur).
-  // Der Hook steht GANZ OBEN: unterhalb der frühen Rückgaben (leere Liste,
-  // flache Fassung) wäre die Hook-Reihenfolge nicht mehr stabil.
-  const eng = useMedia("(max-width: 700px)");
-  // Justin 24.08.: „das man nach rechts und links wischen kann“ — der Zug
-  // folgt dem Finger/der Maus in Echtzeit (zieh in Karten-Anteilen), beim
-  // Loslassen rastet die nächste Karte ein.
-  const [zug, setZug] = useState(0);
-  const zieh = useRef<{ x: number; start: number; t: number; id: number } | null>(null);
-  // Erst ab 6 px Bewegung wird gezogen (07.09.2026) — Hook oben, vor jedem frühen return.
-  const ziehtSchon = useRef(false);
-  const buehne = useRef<HTMLDivElement | null>(null);
-  const flachRef = useRef<HTMLDivElement | null>(null);
-  // Rückt ein Kunde nach oder geht einer, bleibt die Mitte im gültigen Bereich.
-  useEffect(() => { setMitte((m) => Math.min(m, Math.max(0, kinder.length - 1))); }, [kinder.length]);
-  const vor = () => setMitte((m) => Math.min(kinder.length - 1, m + 1));
-  const zurueck = () => setMitte((m) => Math.max(0, m - 1));
-  // Pfeiltasten blättern das Karussell — nur solange keine Akte offen ist.
-  useEffect(() => {
-    if (flach) return;
-    const h = (e: KeyboardEvent) => {
-      if (gesperrt) return;
-      const ziel = e.target as HTMLElement | null;
-      if (ziel && /^(INPUT|TEXTAREA|SELECT)$/.test(ziel.tagName)) return;
-      if (e.key === "ArrowRight") { setMitte((m) => Math.min(kinder.length - 1, m + 1)); e.preventDefault(); }
-      if (e.key === "ArrowLeft") { setMitte((m) => Math.max(0, m - 1)); e.preventDefault(); }
-    };
-    window.addEventListener("keydown", h);
-    return () => window.removeEventListener("keydown", h);
-  }, [gesperrt, flach, kinder.length]);
-
-  if (kinder.length === 0) return null;
-
-  const karte = (s: Slot) => (
-    <KleineKarte k={s.kunde} gruppe={s.gruppe} geht={geht.has(s.kunde.personId)}
-                 onFokus={() => onFokus(s.kunde.personId)}
-                 onAkte={() => onAkte(s.kunde.personId)}
-                 onEntfernen={() => onEntfernen(s.kunde)} />
-  );
-
-  if (flach) {
-    return (
-      <div className="pi-kar-flach" ref={flachRef}>
-        {kinder.map((s) => <div key={s.kunde.personId} className="pi-kar-flach-zelle">{karte(s)}</div>)}
-      </div>
-    );
-  }
-
-  // Ein Karten-Schritt in Pixeln — daran misst sich der Zug (`eng` steht oben).
-  const SCHRITT = eng ? 150 : 210;
-  // ── KLICKS MÜSSEN DURCHKOMMEN (07.09.2026, Justin: „man kann nur den obersten
-  // Kunden annehmen … die unteren nicht") ─────────────────────────────────
-  // Vorher griff die Bühne bei JEDEM Mausdruck den Zeiger (setPointerCapture)
-  // — damit landete der Klick auf der Bühne statt auf dem Knopf der Karte:
-  // „Starten", „Anrufen", „Akte" auf den kleinen Karten liefen mit der Maus
-  // ins Leere; nur die Fokus-Karte außerhalb der Bühne reagierte. Jetzt wird
-  // erst gezogen, wenn der Zeiger sich wirklich bewegt (6 px) — ein Klick
-  // bleibt ein Klick.
-  const zugStart = (x: number, id: number) => { zieh.current = { x, start: x, t: Date.now(), id }; ziehtSchon.current = false; };
-  const zugLauf = (x: number) => {
-    if (!zieh.current) return;
-    const dx = x - zieh.current.start;
-    // An den Enden zäh laufen lassen (Gummiband), damit der Rand spürbar ist.
-    const roh = -dx / SCHRITT;
-    const ziel = mitte + roh;
-    const gebremst = ziel < 0 ? roh * 0.35 : ziel > kinder.length - 1 ? roh * 0.35 : roh;
-    setZug(gebremst);
-  };
-  const zugEnde = (x: number) => {
-    if (!zieh.current) return;
-    const dx = x - zieh.current.start;
-    const schnell = Date.now() - zieh.current.t < 400 && Math.abs(dx) > 45;
-    const schritte = schnell ? (dx < 0 ? 1 : -1) : Math.round(-dx / SCHRITT);
-    setMitte((m) => Math.max(0, Math.min(kinder.length - 1, m + schritte)));
-    setZug(0);
-    zieh.current = null;
-  };
-
-  const versatz = mitte + zug; // gebrochener Stand während des Ziehens
+  const feld = useRef<HTMLInputElement>(null);
+  useEffect(() => { feld.current?.focus({ preventScroll: true }); }, []);
+  const begriff = suche.trim();
+  const treffer = begriff.length >= 2 ? liste.filter((k) => k.personId > 0) : [];
+  const GRENZE = 60;
   return (
-    <div className="pi-kar">
-      <button type="button" className="pi-lade-zu pi-kar-pfeil" onClick={zurueck} disabled={mitte <= 0} aria-label="vorherige Karte"><ChevronLeft size={18} /></button>
-      <div className={`pi-kar-buehne${zieh.current ? " zieht" : ""}`} ref={buehne}
-           onTouchStart={(e) => zugStart(e.touches[0].clientX, 0)}
-           onTouchMove={(e) => zugLauf(e.touches[0].clientX)}
-           onTouchEnd={(e) => zugEnde(e.changedTouches[0].clientX)}
-           onPointerDown={(e) => { if (e.pointerType === "touch") return; zugStart(e.clientX, e.pointerId); }}
-           onPointerMove={(e) => {
-             if (!zieh.current || e.pointerType === "touch") return;
-             if (!ziehtSchon.current) {
-               if (Math.abs(e.clientX - zieh.current.start) < 6) return;
-               ziehtSchon.current = true;
-               try { (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId); } catch { /* egal */ }
-             }
-             zugLauf(e.clientX);
-           }}
-           onPointerUp={(e) => {
-             if (e.pointerType === "touch") return;
-             if (ziehtSchon.current) zugEnde(e.clientX); else zieh.current = null;
-             ziehtSchon.current = false;
-           }}
-           onPointerCancel={() => { setZug(0); zieh.current = null; ziehtSchon.current = false; }}>
-        {kinder.map((s, i) => {
-          const d = i - versatz; const ad = Math.abs(d);
-          const dreh = Math.max(-1, Math.min(1, d)) * -34; // Nachbarn drehen sich weg
-          return (
-            <div key={s.kunde.personId} className={`pi-kar-zelle${Math.abs(d) < 0.5 ? " mitte" : ""}${zieh.current ? " frei" : ""}`}
-                 style={{
-                   transform: `translate(-50%,-50%) translateX(${d * SCHRITT}px) translateZ(${-ad * 190}px) rotateY(${dreh}deg) scale(${Math.max(0.6, 1 - ad * 0.11)})`,
-                   opacity: Math.max(0, 1 - ad * 0.34), zIndex: 100 - Math.round(ad * 10),
-                   pointerEvents: ad > 2 ? "none" : undefined,
-                   filter: ad > 0.5 ? `blur(${Math.min(3, (ad - 0.5) * 2.2)}px)` : undefined,
-                 }}
-                 // Seitenkarte anklicken = in die Mitte drehen (die inneren
-                 // Knöpfe gehören nur der vorderen Karte).
-                 onClickCapture={Math.abs(d) >= 0.5 ? (e) => { e.preventDefault(); e.stopPropagation(); setMitte(i); } : undefined}>
-              {karte(s)}
-            </div>
-          );
-        })}
-      </div>
-      <button type="button" className="pi-lade-zu pi-kar-pfeil" onClick={vor} disabled={mitte >= kinder.length - 1} aria-label="nächste Karte"><ChevronRight size={18} /></button>
-      {/* Punkte: wo stehe ich in der Reihe? */}
-      <div className="pi-kar-punkte" aria-hidden="true">
-        {kinder.map((s, i) => <i key={s.kunde.personId} className={i === mitte ? "an" : ""} onClick={() => setMitte(i)} />)}
-      </div>
+    <div className="r-kundenakte-suche">
+      <header className="r-kundenakte-liste-kopf">
+        <div>
+          <h2>Kunden suchen</h2>
+          <p>In all deinen Kunden – Name, E-Mail oder Nummer. Die Nummer findest du in jeder Schreibweise.</p>
+        </div>
+        <span className="r-kundenakte-liste-zahl">{begriff.length >= 2 && !laedt ? <Zahl n={treffer.length} /> : ""}</span>
+      </header>
+      <label className="on-suchfeld r-kundenakte-suchfeld">
+        <Search size={16} aria-hidden="true" />
+        <input ref={feld} type="search" value={suche} onChange={(e) => setSuche(e.target.value)} placeholder="Name, E-Mail oder Nummer"
+          aria-label="Kunden suchen – Name, E-Mail oder Nummer" enterKeyHint="search" autoComplete="off"
+          onKeyDown={(e) => { if (e.key === "ArrowDown") { const z = document.querySelector<HTMLElement>(".r-kundenakte-treffer .r-kundenakte-waehlen"); if (z) { e.preventDefault(); z.focus(); } } }} />
+        {suche && <button type="button" className="r-kundenakte-suche-weg" onClick={() => { setSuche(""); feld.current?.focus(); }} aria-label="Suche leeren" title="Suche leeren"><X size={15} /></button>}
+      </label>
+      {begriff.length < 2 ? (
+        <p className="r-kundenakte-liste-leer">Tipp mindestens zwei Zeichen ein – die Treffer erscheinen hier.</p>
+      ) : laedt ? <KachelSkelett /> : treffer.length === 0 ? (
+        <p className="r-kundenakte-liste-leer">Nichts gefunden für „{begriff}“. Prüf die Schreibweise – oder such nach der Nummer.</p>
+      ) : (
+        <>
+          <ul className="r-kundenakte-zeilen r-kundenakte-treffer" aria-label="Treffer" onKeyDown={fokusWandern}>
+            {treffer.slice(0, GRENZE).map((k, i) => (
+              <li key={k.personId} className={`r-kundenakte-zeile${gewaehlt === k.personId ? " an" : ""}`} style={{ ["--i" as any]: Math.min(i, 12) }}>
+                <button type="button" id={`r-kundenakte-z-${k.personId}`} className="r-kundenakte-waehlen" aria-current={gewaehlt === k.personId ? "true" : undefined} aria-controls="r-kundenakte-akte" onClick={() => onAkte(k.personId)}>
+                  <i className={`on-punkt-farbe ${zeilenPunkt(k)}`} aria-hidden="true" />
+                  <span className="r-kundenakte-zeile-text">
+                    <b>{k.name}</b>
+                    <span className="grund">{statusMitZahlungswahrheit(k.tierGrund, k.buchungen as any) || STUFE[stufeVon(k)].name}</span>
+                    <span className="meta">{[paketName(k), k.telefon || k.email || ""].filter(Boolean).join(" · ") || "Akte öffnen ›"}</span>
+                  </span>
+                </button>
+              </li>
+            ))}
+          </ul>
+          {treffer.length > GRENZE && <p className="r-kundenakte-liste-leer">{treffer.length - GRENZE} weitere – schreib genauer, dann wird die Liste kürzer.</p>}
+        </>
+      )}
     </div>
   );
 }
 
-/** E-047: Die Leitfäden-LEGENDE — vier Aufklapp-Chips ganz unten (Klartext
- *  führt, das Kürzel steht klein dahinter); der zur Fokus-Situation passende
- *  Chip trägt einen Glut-Punkt. Nichts ist vorausgeklappt. */
+/** E-047: Die Leitfäden — vier Chips (Klartext, das Kürzel der Stufe klein dahinter); der zur großen Karte passende
+ *  trägt einen Punkt. Nichts ist vorausgeklappt. E-567: eine Kachel; der Leitfaden öffnet darunter über die ganze Breite. */
 function LeitfadenLegende({ aktiv }: { aktiv: Hitze | null }) {
   const [offenL, setOffenL] = useState<Hitze | null>(null);
-  const CHIPS: { stufe: Hitze; name: string; kurz: string }[] = [
-    { stufe: "heiss", name: "Zahlung gemeldet", kurz: "A" },
-    { stufe: "warm", name: "Antrag offen", kurz: "B" },
-    { stufe: "lead", name: "Neukunde", kurz: "C" },
-    { stufe: "rate", name: "Rate zurückholen", kurz: "" },
+  const platz = useRef<HTMLDivElement>(null);
+  useEffect(() => { if (offenL) window.requestAnimationFrame(() => platz.current?.scrollIntoView({ block: "nearest", behavior: ohneBewegung() ? "auto" : "smooth" })); }, [offenL]);
+  const CHIPS: { stufe: Hitze; name: string; kurz: string; titel: string }[] = [
+    { stufe: "heiss", name: "Zahlung gemeldet", kurz: "A", titel: "Stufe A = der Kunde hat eine Zahlung gemeldet" },
+    { stufe: "warm", name: "Antrag offen", kurz: "B", titel: "Stufe B = Antrag da, Zahlung fehlt noch" },
+    { stufe: "lead", name: "Neukunde", kurz: "C", titel: "Stufe C = registriert, noch kein Antrag" },
+    { stufe: "rate", name: "Rate zurückholen", kurz: "", titel: "Ein Kunde mit überfälliger Rate – weich einsteigen, kein Inkasso-Ton" },
   ];
   return (
-    <div className="pi-legende">
-      <div className="pi-legende-zeile">
-        <span className="linie" aria-hidden="true" />
-        <small>Leitfäden</small>
-        {CHIPS.map((c) => (
-          <button key={c.stufe} type="button" className={`pi-legende-chip${offenL === c.stufe ? " an" : ""}`}
-                  style={{ ["--hitze" as string]: STUFE[c.stufe].farbe }}
-                  aria-expanded={offenL === c.stufe}
-                  onClick={() => setOffenL(offenL === c.stufe ? null : c.stufe)}>
-            {aktiv === c.stufe && <i className="pi-glut" aria-hidden="true" title="passt zur aktuellen Fokus-Situation" />}
-            {c.name}{c.kurz && <em>{c.kurz}</em>}
-          </button>
-        ))}
-        <span className="linie" aria-hidden="true" />
-      </div>
-      {offenL && <Leitfaden key={offenL} stufe={offenL} startAuf />}
-    </div>
+    <>
+      <section className={`${RG.legende} r-kundenakte-kachel r-kundenakte-leitfaeden`} style={{ ["--i" as any]: 5 }} aria-label="Leitfäden">
+        <span className="r-kundenakte-klein-titel">Leitfäden</span>
+        <p>So führst du das Gespräch – je Lage ein Weg. Der Punkt zeigt, welcher zur Karte „Als Nächstes“ passt.</p>
+        <div className="on-wahl r-kundenakte-chips" role="group" aria-label="Leitfaden wählen">
+          {CHIPS.map((c) => (
+            <button key={c.stufe} id={`r-kundenakte-chip-${c.stufe}`} type="button" aria-pressed={offenL === c.stufe} title={c.titel} onClick={() => setOffenL(offenL === c.stufe ? null : c.stufe)}>
+              {aktiv === c.stufe && <i className="on-punkt-farbe warn" aria-hidden="true" title="passt zur Karte „Als Nächstes“" />}
+              {c.name}{c.kurz && <em>{c.kurz}</em>}
+            </button>
+          ))}
+        </div>
+      </section>
+      {offenL && <div className="r-kundenakte-leitfaden-platz" ref={platz}><Leitfaden key={offenL} stufe={offenL} startAuf onZu={() => { const war = offenL; setOffenL(null); window.requestAnimationFrame(() => document.getElementById(`r-kundenakte-chip-${war}`)?.focus({ preventScroll: true })); }} /></div>}
+    </>
   );
 }
 
-// ── Der Leitfaden der Stufe (tools/gespraech.tsx) als aufklappbare Glas-Karte ──
-function Leitfaden({ stufe, startAuf }: { stufe: Hitze; startAuf?: boolean }) {
+// ── Der Leitfaden der Stufe (tools/gespraech.tsx) als aufklappbare Karte ──
+function Leitfaden({ stufe, startAuf, onZu }: { stufe: Hitze; startAuf?: boolean; onZu?: () => void }) {
   const [auf, setAuf] = useState(!!startAuf);
   const [schritt, setSchritt] = useState<number | null>(0);
   const art = STUFE[stufe].leitfaden;
   const v = art === "reaktivierung" ? REAKTIVIERUNG : (ARTEN.find((a) => a.key === art) ?? ARTEN[0]);
   useEffect(() => { setSchritt(0); }, [art]);
   return (
-    <aside className={`pi-leitfaden${auf ? " auf" : ""}`} style={{ ["--hitze" as string]: STUFE[stufe].farbe }}>
-      <button type="button" className="pi-leitfaden-kopf" onClick={() => setAuf((a) => !a)} aria-expanded={auf}>
-        <span><small>Leitfaden</small><b>{v.label}</b></span>
-        <ChevronDown size={18} strokeWidth={1.75} className="pfeil" />
-      </button>
-      <p className="pi-leitfaden-kurz">{v.kurz}</p>
-      <div className="pi-leitfaden-koerper">
-        <ol className="pi-leitfaden-schritte">
-          {v.schritte.map((s, i) => (
-            <li key={s.titel} className={schritt === i ? "an" : ""}>
-              <button type="button" onClick={() => setSchritt(schritt === i ? null : i)}><i>{i + 1}</i><b>{s.titel}</b></button>
-              {schritt === i && <div className="pi-leitfaden-text">{s.text && <p>{s.text}</p>}{s.satz && <q>{s.satz}</q>}</div>}
-            </li>
-          ))}
-        </ol>
-        <div className="pi-leitfaden-einwaende">
-          <small>Einwände</small>
-          {v.einwaende.map((e) => <details key={e.frage}><summary>{e.frage}</summary><p>{e.antwort}</p></details>)}
-        </div>
+    <aside className={`r-kundenakte-leitfaden${auf ? " auf" : ""}`} aria-label={`Leitfaden ${v.label}`}>
+      <div className="r-kundenakte-leitfaden-kopf">
+        <button type="button" className="r-kundenakte-leitfaden-titel" onClick={() => setAuf((a) => !a)} aria-expanded={auf}>
+          <span><small>Leitfaden</small><b>{v.label}</b></span>
+          <ChevronDown size={18} strokeWidth={1.75} className="pfeil" aria-hidden="true" />
+        </button>
+        {onZu && <button type="button" className="r-kundenakte-rund" onClick={onZu} aria-label="Leitfaden schließen" title="Leitfaden schließen"><X size={15} /></button>}
       </div>
+      <p className="r-kundenakte-leitfaden-kurz">{v.kurz}</p>
+      {auf && (
+        <div className="r-kundenakte-leitfaden-koerper">
+          <ol className="r-kundenakte-leitfaden-schritte">
+            {v.schritte.map((s, i) => (
+              <li key={s.titel} className={schritt === i ? "an" : ""}>
+                <button type="button" onClick={() => setSchritt(schritt === i ? null : i)} aria-expanded={schritt === i}><i>{i + 1}</i><b>{s.titel}</b></button>
+                {schritt === i && <div className="r-kundenakte-leitfaden-text">{s.text && <p>{s.text}</p>}{s.satz && <q>{s.satz}</q>}</div>}
+              </li>
+            ))}
+          </ol>
+          <div className="r-kundenakte-leitfaden-einwaende">
+            <small>Einwände – was du sagst, wenn …</small>
+            {v.einwaende.map((e) => <details key={e.frage}><summary>{e.frage}</summary><p>{e.antwort}</p></details>)}
+          </div>
+        </div>
+      )}
     </aside>
   );
 }
@@ -1757,7 +2118,7 @@ function Sprachvermerk({ personId }: { personId: number | null }) {
     >
       {gesetzt && !offen && (
         <p className="pi-sek-satz">
-          <b style={{ color: "#fde68a" }}>{name || sprache.toUpperCase() || "Vermerk"}</b>
+          <b className="r-kundenakte-sprache" style={{ color: "#fde68a" }}>{name || sprache.toUpperCase() || "Vermerk"}</b>
           {notiz ? ` — ${notiz}` : ""}
           {stand?.von ? <span className="leise"> (eingetragen von {stand.von})</span> : null}
         </p>
@@ -1766,14 +2127,14 @@ function Sprachvermerk({ personId }: { personId: number | null }) {
         <p className="pi-sek-satz leise">Kein Vermerk. Solange hier nichts steht, gehen wir von Deutsch aus.</p>
       )}
       {offen && (
-        <div style={{ display: "grid", gap: 10, marginTop: 6 }}>
-          <label style={{ display: "grid", gap: 4, fontSize: 13 }}>
+        <div className="r-kundenakte-form" style={{ display: "grid", gap: 10, marginTop: 6 }}>
+          <label className="r-kundenakte-feld" style={{ display: "grid", gap: 4, fontSize: 13 }}>
             <span className="leise">Welche Sprache spricht dieser Mensch?</span>
             <select value={sprache} onChange={(e) => setSprache(e.target.value)} className="pi-eingabe">
               {SPRACHEN.map((s) => <option key={s.code} value={s.code}>{s.name}</option>)}
             </select>
           </label>
-          <label style={{ display: "grid", gap: 4, fontSize: 13 }}>
+          <label className="r-kundenakte-feld" style={{ display: "grid", gap: 4, fontSize: 13 }}>
             <span className="leise">Was sollte der Nächste wissen? (freiwillig)</span>
             <input
               className="pi-eingabe" value={notiz} maxLength={400}
@@ -1781,17 +2142,17 @@ function Sprachvermerk({ personId }: { personId: number | null }) {
               onChange={(e) => setNotiz(e.target.value)}
             />
           </label>
-          <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
+          <div className="pi-reihe" style={{ display: "flex", gap: 8, alignItems: "center" }}>
             <button type="button" className="pi-knopf klein" disabled={laeuft} onClick={() => void sichern()}>
               {laeuft ? "Einen Moment …" : "Vermerken"}
             </button>
-            <span className="leise" style={{ fontSize: 12 }}>
+            <span className="leise r-kundenakte-klein" style={{ fontSize: 12 }}>
               Bitte keinen Dolmetscher anbieten — das dürfen wir nicht zusagen.
             </span>
           </div>
         </div>
       )}
-      {meldung && <p className="pi-sek-satz" style={{ marginTop: 8 }}>{meldung}</p>}
+      {meldung && <p className="pi-sek-satz r-kundenakte-ort-meldung" role="status" style={{ marginTop: 8 }}>{meldung}</p>}
     </Sek>
   );
 }
@@ -1818,22 +2179,30 @@ function leitungsRechte() {
  * Kopfzeile der Leitung — in jedem Reiter: wer betreut, Betreuer ändern, Portal ansehen.
  * Für Mitarbeiter ohne Leitungsrecht bleibt sie unsichtbar.
  */
-function LeitungsZeile({ k, melden, onFrisch }: { k: Kunde; melden: (art: "gut" | "schlecht" | "info", titel: string, text?: string) => void; onFrisch: () => void }) {
+function LeitungsZeile({ k, melden, onFrisch, faltbar = false }: { faltbar?: boolean; k: Kunde; melden: (art: "gut" | "schlecht" | "info", titel: string, text?: string) => void; onFrisch: () => void }) {
   const [rechte, setRechte] = useState<{ darf: boolean; kollegen: { id: number; name: string; rolle: string }[] } | null>(null);
   const [wahl, setWahl] = useState("");
   const [busy, setBusy] = useState(false);
+  // E-567: VORHER fragte ein Systemfenster (window.prompt) nach dem Grund — NACHHER ein Office-Dialog mit Feld und Fehler am Feld.
+  const [grundFrage, setGrundFrage] = useState(false);
+  // E-607: am Handy steht im Cockpit nur „Leitung · Betreuer“ — ein Tipp klappt die Wege auf (am Rechner immer offen).
+  const [auf, setAuf] = useState(false);
+  const [grundFehler, setGrundFehler] = useState<string | null>(null);
   useEffect(() => { let an = true; void leitungsRechte().then((r) => { if (an) setRechte(r); }); return () => { an = false; }; }, []);
   if (!rechte?.darf) return null;
+  const ziel = rechte.kollegen.find((x) => String(x.id) === wahl);
   const verschieben = async () => {
-    const ziel = rechte.kollegen.find((x) => String(x.id) === wahl);
     if (!ziel) return;
-    const grund = window.prompt(`${k.name} zu ${ziel.name} verschieben — warum? (steht im Verlauf)`, "");
-    if (grund == null) return;
-    if (grund.trim().length < 5) { melden("schlecht", "Grund zu kurz", "Ein Satz reicht — er steht im Verlauf des Kunden."); return; }
+    setGrundFehler(null); setGrundFrage(true);
+  };
+  const verschiebenMitGrund = async (grund: string) => {
+    if (!ziel) return;
+    if (grund.trim().length < 5) { setGrundFehler("Ein Satz reicht — er steht im Verlauf des Kunden."); melden("schlecht", "Grund zu kurz", "Ein Satz reicht — er steht im Verlauf des Kunden."); return; }
     setBusy(true);
     const r = await api(`/agent/kunden/${k.personId}/betreuer`, { method: "POST", body: JSON.stringify({ agentId: ziel.id, grund: grund.trim() }) });
     setBusy(false);
-    if (!r.ok) { melden("schlecht", "Nicht verschoben", r.json?.error || "Der Server hat abgelehnt."); return; }
+    if (!r.ok) { setGrundFehler(r.json?.error || "Der Server hat abgelehnt."); melden("schlecht", "Nicht verschoben", r.json?.error || "Der Server hat abgelehnt."); return; }
+    setGrundFrage(false);
     melden("gut", "Betreuer geändert", `${k.name} ist jetzt bei ${ziel.name}.`);
     setWahl(""); onFrisch();
   };
@@ -1845,8 +2214,10 @@ function LeitungsZeile({ k, melden, onFrisch }: { k: Kunde; melden: (art: "gut" 
     window.open("/als-kunde", "_blank", "noopener,noreferrer");
   };
   return (
-    <div className="pi-leitung">
+    <div className={`pi-leitung${faltbar ? ` r-kundenakte-ck-leitung${auf ? " auf" : ""}` : ""}`} role="group" aria-label="Für die Leitung">
+      <span className="r-kundenakte-leitung-auge" aria-hidden="true">Leitung</span>
       <span className="pi-leitung-wer">Betreuer: <b>{k.betreuer || "niemand"}</b></span>
+      {faltbar && <button type="button" className="r-kundenakte-ck-falten" aria-expanded={auf} onClick={() => setAuf((v) => !v)}>{auf ? "weniger" : "ändern …"}</button>}
       <select className="pi-leitung-wahl" value={wahl} onChange={(e) => setWahl(e.target.value)} aria-label="Neuer Betreuer" disabled={busy}>
         <option value="">Betreuer ändern …</option>
         {rechte.kollegen.filter((x) => x.id !== k.betreuerId).map((x) => <option key={x.id} value={x.id}>{x.name} — {x.rolle}</option>)}
@@ -1854,6 +2225,10 @@ function LeitungsZeile({ k, melden, onFrisch }: { k: Kunde; melden: (art: "gut" 
       {wahl && <button type="button" className="pi-knopf klein" disabled={busy} onClick={() => void verschieben()}>{busy ? "…" : "Verschieben"}</button>}
       <button type="button" className="pi-knopf klein still" disabled={busy} onClick={() => void portal()} title="Nur-Lese-Ansicht, 30 Minuten, steht im Verlauf">Portal ansehen</button>
       <DublettenKnopf k={k} melden={melden} onFrisch={onFrisch} />
+      <GrundDialog offen={grundFrage} titel={ziel ? `${k.name} zu ${ziel.name} verschieben?` : "Betreuer ändern?"}
+        text="Der Kunde wechselt sofort den Betreuer. Schreib in einem Satz, warum."
+        feld="Warum?" platzhalter="z. B. Geschäftskunde — gehört ins Global-Team" mindest={5} pflicht ja="Jetzt verschieben"
+        laeuft={busy} fehler={grundFehler} onJa={(g) => void verschiebenMitGrund(g)} onNein={() => { setGrundFrage(false); setGrundFehler(null); }} />
     </div>
   );
 }
@@ -1955,50 +2330,46 @@ function DublettenKnopf({ k, melden, onFrisch }: { k: Kunde; melden: (art: "gut"
     ? (bleibt === "diese" ? paar.betreuerLage.wennLinksBleibt : paar.betreuerLage.wennRechtsBleibt)
     : null;
 
+  // E-567: VORHER fragte ein Systemfenster (window.confirm) — NACHHER ein zweiter Schritt im Dialog selbst: dieselben
+  // Sätze, „Ja, zusammenführen“ und „Zurück“. Der Fehler steht im Dialog, nicht nur ganz oben in der Akte.
+  const [pruefen, setPruefen] = useState(false);
+  const [dubFehler, setDubFehler] = useState<string | null>(null);
+  const knopfRef = useRef<HTMLButtonElement | null>(null);
+  const neu = useNeuesOffice(knopfRef);
+  useEffect(() => { setPruefen(false); setDubFehler(null); }, [wahl?.id, bleibt, betreuerVon, offen]);
+  const gewinnerId = wahl ? (bleibt === "diese" ? k.personId : wahl.id) : null;
+  const verliererId = wahl ? (bleibt === "diese" ? wahl.id : k.personId) : null;
+  const bleibtName = wahl ? (bleibt === "diese" ? k.name : wahl.name) : "";
+  const gehtName = wahl ? (bleibt === "diese" ? wahl.name : k.name) : "";
+  const betreuungSatz = lage?.wahlNoetig && betreuerVon != null
+    ? `Betreuung: ${(betreuerVon === k.personId ? paar?.links : paar?.rechts)?.betreuerAnzeige ?? "gewählt"} (ausdrücklich gewählt)`
+    : lage ? `Betreuung: ${lage.text}` : "";
+
   const zusammenfuehren = async () => {
-    if (!wahl) return;
-    const gewinnerId = bleibt === "diese" ? k.personId : wahl.id;
-    const verliererId = bleibt === "diese" ? wahl.id : k.personId;
-    const bleibtName = bleibt === "diese" ? k.name : wahl.name;
-    const gehtName = bleibt === "diese" ? wahl.name : k.name;
+    if (!wahl || gewinnerId == null || verliererId == null) return;
     if (lage?.wahlNoetig && betreuerVon == null) return;
     const betreuer = lage?.wahlNoetig && betreuerVon != null
       ? (betreuerVon === gewinnerId ? "gewinner" : "verlierer")
       : undefined;
-    const betreuungSatz = lage?.wahlNoetig && betreuerVon != null
-      ? `Betreuung: ${(betreuerVon === k.personId ? paar?.links : paar?.rechts)?.betreuerAnzeige ?? "gewählt"} (ausdrücklich gewählt)`
-      : lage ? `Betreuung: ${lage.text}` : "";
-    if (!window.confirm(`Zusammenführen:\n\n„${gehtName}" (${verliererId}) geht in „${bleibtName}" (${gewinnerId}) auf.\n${betreuungSatz ? `${betreuungSatz}\n` : ""}\nBestellungen, Verlauf und Unterlagen wandern mit. Das lässt sich nicht mit einem Klick rückgängig machen.`)) return;
-    setBusy(true);
+    setBusy(true); setDubFehler(null);
     const r = await api("/agent/vertrieb/dubletten/zusammenfuehren", { method: "POST", body: JSON.stringify({ gewinnerId, verliererId, ...(betreuer ? { betreuer } : {}) }) });
     setBusy(false);
     // Wettlauf: Hat inzwischen jemand einen zweiten Betreuer eingetragen, fragt
     // der Dialog jetzt — statt nur „abgelehnt" zu melden.
     if (!r.ok && r.json?.code === "betreuer_entscheidung_fehlt") {
+      setPruefen(false);
       await paarLaden(wahl.id);
       melden("info", "Bitte wählen, wer betreut", r.json?.error || "Beide Akten haben einen aktiven Betreuer.");
       return;
     }
-    if (!r.ok) { melden("schlecht", "Nicht zusammengeführt", r.json?.error || "Der Server hat abgelehnt — es wurde nichts geändert."); return; }
+    if (!r.ok) { setDubFehler(r.json?.error || "Der Server hat abgelehnt — es wurde nichts geändert."); melden("schlecht", "Nicht zusammengeführt", r.json?.error || "Der Server hat abgelehnt — es wurde nichts geändert."); return; }
     melden("gut", "Zusammengeführt", `„${gehtName}" ist jetzt Teil von „${bleibtName}".`);
     setOffen(false); setWahl(null); onFrisch();
   };
 
-  return (
+  const inhalt = (
     <>
-      <button type="button" className="pi-knopf klein still" onClick={() => setOffen(true)} title="Zwei Akten desselben Menschen zu einer machen">Dubletten zusammenführen</button>
-      {offen && (
-        <div className="pi-dub-hintergrund" role="dialog" aria-modal="true" aria-label="Dubletten zusammenführen" onClick={(e) => { if (e.target === e.currentTarget) setOffen(false); }}>
-          <div className="pi-dub">
-            <header className="pi-dub-kopf">
-              <div>
-                <h3>Dubletten zusammenführen</h3>
-                <p>Diese Akte: <b>{k.name}</b>. Suche in der gesamten Datenbank — Name, E-Mail, Nummer oder Kennung.</p>
-              </div>
-              <button type="button" className="pi-dub-zu" onClick={() => setOffen(false)} aria-label="Schließen">×</button>
-            </header>
-
-            <input className="pi-dub-feld" value={suche} onChange={(e) => setSuche(e.target.value)}
+            <input className="pi-dub-feld" value={suche} onChange={(e) => setSuche(e.target.value)} aria-label="Suchbegriff für die andere Akte"
                    placeholder="Name, E-Mail, Nummer oder Kennung" autoFocus spellCheck={false} />
 
             {laedt && <p className="pi-dub-still">Sucht …</p>}
@@ -2059,14 +2430,52 @@ function DublettenKnopf({ k, melden, onFrisch }: { k: Kunde; melden: (art: "gut"
                     </div>
                   </div>
                 )}
-                <button type="button" className="pi-knopf gross" disabled={busy || (!!lage?.wahlNoetig && betreuerVon == null)} onClick={() => void zusammenfuehren()}>
-                  {busy ? "Führt zusammen …" : "Jetzt zusammenführen"}
-                </button>
+                {!pruefen ? (
+                  <button type="button" className="pi-knopf gross" disabled={busy || (!!lage?.wahlNoetig && betreuerVon == null)} onClick={() => setPruefen(true)}>
+                    Jetzt zusammenführen
+                  </button>
+                ) : (
+                  <div className="pi-dub-pruefen r-kundenakte-dub-pruefen" role="group" aria-label="Zusammenführen bestätigen">
+                    <p className="pi-dub-frage">Wirklich zusammenführen?</p>
+                    <p className="pi-dub-still">„{gehtName}“ ({verliererId}) geht in „{bleibtName}“ ({gewinnerId}) auf.{betreuungSatz ? ` ${betreuungSatz}.` : ""}</p>
+                    <p className="pi-dub-still">Bestellungen, Verlauf und Unterlagen wandern mit. Das lässt sich nicht mit einem Klick rückgängig machen.</p>
+                    <div className="pi-reihe">
+                      <button type="button" className="pi-knopf gross" disabled={busy} onClick={() => void zusammenfuehren()}>
+                        {busy ? "Führt zusammen …" : "Ja, zusammenführen"}
+                      </button>
+                      <button type="button" className="pi-knopf still" disabled={busy} onClick={() => setPruefen(false)}>Zurück</button>
+                    </div>
+                  </div>
+                )}
                 {lage?.wahlNoetig && betreuerVon == null && (
                   <p className="pi-dub-still">Erst oben wählen, wer den Kunden künftig betreut.</p>
                 )}
+                {dubFehler && <p className="pi-dub-still r-kundenakte-dub-fehler on-fehlertext" role="alert">{dubFehler}</p>}
               </div>
             )}
+    </>
+  );
+
+  return (
+    <>
+      <button ref={knopfRef} type="button" className="pi-knopf klein still" onClick={() => setOffen(true)} title="Zwei Akten desselben Menschen zu einer machen">Dubletten zusammenführen</button>
+      {/* E-567: im neuen Office der Office-Dialog (am body, Esc, Fokus) — im Chefbüro bleibt das bisherige Fenster. */}
+      {neu ? (
+        <Dialog offen={offen} breit titel="Dubletten zusammenführen" zu={() => { if (!busy) setOffen(false); }}
+          unter={<>Diese Akte: <b className="r-kundenakte-name">{k.name}</b>. Suche in der gesamten Datenbank — Name, E-Mail, Nummer oder Kennung.</>}>
+          <div className="pi-dub r-kundenakte-dub">{inhalt}</div>
+        </Dialog>
+      ) : offen && (
+        <div className="pi-dub-hintergrund" role="dialog" aria-modal="true" aria-label="Dubletten zusammenführen" onClick={(e) => { if (e.target === e.currentTarget) setOffen(false); }}>
+          <div className="pi-dub">
+            <header className="pi-dub-kopf">
+              <div>
+                <h3>Dubletten zusammenführen</h3>
+                <p>Diese Akte: <b>{k.name}</b>. Suche in der gesamten Datenbank — Name, E-Mail, Nummer oder Kennung.</p>
+              </div>
+              <button type="button" className="pi-dub-zu" onClick={() => setOffen(false)} aria-label="Schließen">×</button>
+            </header>
+            {inhalt}
           </div>
         </div>
       )}
@@ -2111,27 +2520,27 @@ function Betreuer({ personId, aktuell, onFertig }: { personId: number | null; ak
       kopfRechts={<button type="button" className="pi-knopf klein still" onClick={() => setOffen((o) => !o)}>{offen ? "Zu" : "Verschieben"}</button>}
     >
       {offen && (
-        <div style={{ display: "grid", gap: 10, marginTop: 6 }}>
-          <label style={{ display: "grid", gap: 4, fontSize: 13 }}>
+        <div className="r-kundenakte-form" style={{ display: "grid", gap: 10, marginTop: 6 }}>
+          <label className="r-kundenakte-feld" style={{ display: "grid", gap: 4, fontSize: 13 }}>
             <span className="leise">Zu wem?</span>
             <select value={ziel} onChange={(e) => setZiel(e.target.value)} className="pi-eingabe">
               <option value="">— Kollegen wählen —</option>
               {kollegen.map((k) => <option key={k.id} value={k.id}>{k.name} · {k.rolle}</option>)}
             </select>
           </label>
-          <label style={{ display: "grid", gap: 4, fontSize: 13 }}>
+          <label className="r-kundenakte-feld" style={{ display: "grid", gap: 4, fontSize: 13 }}>
             <span className="leise">Warum? (steht im Verlauf)</span>
-            <input className="pi-eingabe" value={grund} maxLength={300} placeholder="z. B. Geschäftskunde — gehört zu Nikita" onChange={(e) => setGrund(e.target.value)} />
+            <input className="pi-eingabe" value={grund} maxLength={300} placeholder="z. B. Geschäftskunde — gehört ins Global-Team" onChange={(e) => setGrund(e.target.value)} />
           </label>
-          <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
+          <div className="pi-reihe" style={{ display: "flex", gap: 8, alignItems: "center" }}>
             <button type="button" className="pi-knopf klein" disabled={laeuft || !ziel || grund.trim().length < 5} onClick={() => void verschieben()}>
               {laeuft ? "Einen Moment …" : "Kunden verschieben"}
             </button>
-            {(!ziel || grund.trim().length < 5) && <span className="leise" style={{ fontSize: 12 }}>{!ziel ? "Bitte einen Kollegen wählen." : "Bitte den Grund in einem Satz."}</span>}
+            {(!ziel || grund.trim().length < 5) && <span className="leise r-kundenakte-klein" style={{ fontSize: 12 }}>{!ziel ? "Bitte einen Kollegen wählen." : "Bitte den Grund in einem Satz."}</span>}
           </div>
         </div>
       )}
-      {meldung && <p className="pi-sek-satz" style={{ marginTop: 8 }}>{meldung}</p>}
+      {meldung && <p className="pi-sek-satz r-kundenakte-ort-meldung" role="status" style={{ marginTop: 8 }}>{meldung}</p>}
     </Sek>
   );
 }
@@ -2261,10 +2670,11 @@ type AkteProps = {
 // bekommt das, ohne daran denken zu müssen. Prüfstand: scripts/pruef-akte-wechsel.ts.
 // ══════════════════════════════════════════════════════════════════════════
 /** E-315: Lade (Office) oder Seite (Chefbüro) — derselbe Inhalt. */
-function AkteWurzel({ alsSeite, name, children }: { alsSeite: boolean; name: string; children: ReactNode }) {
+function AkteWurzel({ alsSeite, name, children, beiKlick }: { alsSeite: boolean; name: string; children: ReactNode; beiKlick?: (e: React.MouseEvent) => void }) {
+  // E-567: beiKlick merkt sich, wo geklickt wurde — dort erscheint im neuen Office die Bestätigung (StelleAnzeige).
   return alsSeite
-    ? <section className="pi-lade pi-als-seite" aria-label={`Akte ${name}`}>{children}</section>
-    : <aside className="pi-lade" role="dialog" aria-modal="true" aria-label={`Akte ${name}`}>{children}</aside>;
+    ? <section className="pi-lade pi-als-seite" aria-label={`Akte ${name}`} onClickCapture={beiKlick}>{children}</section>
+    : <aside className="pi-lade" role="dialog" aria-modal="true" aria-label={`Akte ${name}`} onClickCapture={beiKlick}>{children}</aside>;
 }
 
 export function Akte(props: AkteProps) {
@@ -2276,15 +2686,34 @@ function AkteEinesMenschen({ k, onZu, onWeg, onNeu, onErledigt, onZaehler, alsSe
   const { zeige } = useToast();
   const [laeuft, setLaeuft] = useState<string | null>(null);
   const [meldung, setMeldung] = useState<{ art: "gut" | "schlecht" | "info"; text: string } | null>(null);
+  // ── E-567 (Teil B): RÜCKMELDUNGEN IMMER IM BILD ────────────────────────────
+  // VORHER: eine Zeile oben im Akte-Körper (oft weggerollt) und ein dunkler Toast, der unter der Akte lag.
+  // NACHHER im neuen Office: die Meldung, die immer im Bild steht (useMeldung), UND die Bestätigung direkt unter dem
+  // Knopf, der geklickt wurde (StelleAnzeige). Im Chefbüro bleibt es beim Toast und der Zeile oben.
+  const wurzelRef = useRef<HTMLDivElement | null>(null);
+  const neu = useNeuesOffice(wurzelRef);
+  const meldenOn = useMeldung();
+  const { stelle, merken: stelleMerken } = useKlickStelle();
+  const [stelleMeldung, setStelleMeldung] = useState<StelleMeldung | null>(null);
   const melden = (art: "gut" | "schlecht" | "info", titel: string, text?: string) => {
     setMeldung({ art, text: text ? `${titel} – ${text}` : titel });
-    zeige(art === "gut" ? "erfolg" : art === "schlecht" ? "fehler" : "info", titel, text);
+    const satz = text ? `${titel.replace(/[.!]$/, "")} – ${text}` : titel;
+    if (neu) {
+      meldenOn(satz, art === "schlecht" ? "fehler" : "gut");
+      setStelleMeldung((m) => ({ art: art === "schlecht" ? "fehler" : art === "info" ? "info" : "gut", text: satz, n: (m?.n ?? 0) + 1 }));
+    } else zeige(art === "gut" ? "erfolg" : art === "schlecht" ? "fehler" : "info", titel, text);
   };
-  const [reiter, setReiterRoh] = useState<string>(() => {
+  // ── E-607 (21.12.2026): DAS COCKPIT ────────────────────────────────────────
+  // Im neuen Office-Rahmen hat die Akte fünf Reiter, die in der Adresse stehen. Im Chefbüro und in der alten Ansicht bleibt
+  // alles, wie es war (acht Reiter). EIN Schalter entscheidet das: useCockpit (akte-cockpit.tsx).
+  const cockpit = useCockpit(wurzelRef, alsSeite);
+  const ckStand = useAkteReiter({ an: cockpit, personId: k.personId, start: startReiter, zusatz: (zusatzReiter ?? []).map((z) => z.key), onReiter });
+  const [reiterAlt, setReiterRoh] = useState<string>(() => {
     const alle = [...AKTE_REITER.map((t) => t.key as string), ...(zusatzReiter ?? []).map((z) => z.key)];
     return startReiter && alle.includes(startReiter) ? startReiter : "ueberblick";
   });
-  const setReiter = (key: string) => { setReiterRoh(key); onReiter?.(key); };
+  const reiter = cockpit ? ckStand.reiter : reiterAlt;
+  const setReiter = (key: string) => { if (cockpit) { ckStand.gehe(key); return; } setReiterRoh(key); onReiter?.(key); };
   // Gesprächs-Modus: läuft gerade ein Anruf mit GENAU diesem Menschen?
   const [imGespraech, setImGespraech] = useState(false);
   useEffect(() => {
@@ -2381,6 +2810,30 @@ function AkteEinesMenschen({ k, onZu, onWeg, onNeu, onErledigt, onZaehler, alsSe
   // lädt sich beim Öffnen selbst frisch (über die Nummer des Kopfs) — ohne den
   // Merker verschwände das Band nach einer Sekunde wieder.
   const [aufgegangenText] = useState<string | null>(() => k.aufgegangen?.text ?? null);
+  // ── E-567: Office-Dialoge statt Systemfenster ─────────────────────────────
+  // VORHER window.prompt (Einmal-Passwort, Konto sperren), window.confirm + window.alert („Irrtümlich?“).
+  // NACHHER dieselben Fragen im Office-Dialog — derselbe Server-Weg, der Fehler steht im Dialog.
+  const [grundFrage, setGrundFrage] = useState<null | "einmalpw" | "sperren">(null);
+  const [grundLaeuft, setGrundLaeuft] = useState(false);
+  const [grundFehler, setGrundFehler] = useState<string | null>(null);
+  const [irrtumFrage, setIrrtumFrage] = useState<number | null>(null);
+  const [irrtumLaeuft, setIrrtumLaeuft] = useState(false);
+  const [irrtumFehler, setIrrtumFehler] = useState<string | null>(null);
+  // ── E-567: Was aufgeht, rollt ins Bild (vorher öffnete vieles unterhalb des sichtbaren Bereichs) ──
+  const tabsRef = useRef<HTMLDivElement | null>(null);
+  const mehrRef = useRef<HTMLSpanElement | null>(null);
+  const mehrKnopfRef = useRef<HTMLButtonElement | null>(null);
+  const terminRef = useRef<HTMLDivElement | null>(null);
+  const freiRef = useRef<HTMLDivElement | null>(null);
+  const einmalRef = useRef<HTMLDivElement | null>(null);
+  const produktRef = useRef<HTMLDivElement | null>(null);
+  const produktDatenRef = useRef<HTMLDivElement | null>(null);
+  const leitfadenRef = useRef<HTMLDivElement | null>(null);
+  const abschlussRef = useRef<HTMLDivElement | null>(null);
+  const alleRef = useRef<HTMLDivElement | null>(null);
+  const belegRef = useRef<HTMLDivElement | null>(null);
+  const sitFeldRef = useRef<HTMLDivElement | null>(null);
+  const testRef = useRef<HTMLDivElement | null>(null);
 
   const zusage = relativ(k.zusagedatum);
   const rueckruf = k.rueckrufAm ? new Date(k.rueckrufAm) : null;
@@ -2392,6 +2845,48 @@ function AkteEinesMenschen({ k, onZu, onWeg, onNeu, onErledigt, onZaehler, alsSe
     window.addEventListener("keydown", h);
     return () => window.removeEventListener("keydown", h);
   }, [onZu, bestaetigen, sendeMenue, blatt, alsSeite]);
+  // E-567: Aufgeklapptes rollt ins Bild — Zeitenwahl, freie Nachricht, Einmal-Passwort, Produkt, Leitfaden, Abschluss-Schritte, Beleg.
+  useInsBild(terminOffen, terminRef);
+  useInsBild(freiOffen, freiRef);
+  useInsBild(!!einmalPw, einmalRef);
+  useInsBild(produktOffen && (cockpit || reiter === "ueberblick"), produktRef);
+  useInsBild(!cockpit && produktOffen && reiter === "daten", produktDatenRef);
+  useInsBild(leitfadenAuf, leitfadenRef);
+  useInsBild(abschluss === "abgelehnt" || abschlussTermin, abschlussRef);
+  useInsBild(alleErgebnisse, alleRef);
+  useInsBild(belegOffen, belegRef);
+  useInsBild(!!sitFeld, sitFeldRef);
+  useInsBild(testOffen, testRef);
+  // Das Menü selbst (nicht nur der Knopf) muss ganz ins Bild — am Handy klappt es unter dem Knopf auf.
+  const mehrMenueRef = useRef<HTMLSpanElement | null>(null);
+  useInsBild(mehrOffen, mehrMenueRef);
+  // E-567: das „Mehr“-Menü schließt auch mit Esc und mit einem Klick daneben; der Fokus kehrt zum Knopf zurück.
+  useEffect(() => {
+    if (!mehrOffen) return;
+    const taste = (e: KeyboardEvent) => {
+      if (e.key !== "Escape") return;
+      e.preventDefault(); setMehrOffen(false); mehrKnopfRef.current?.focus({ preventScroll: true });
+    };
+    const daneben = (e: MouseEvent) => { if (mehrRef.current && !mehrRef.current.contains(e.target as Node)) setMehrOffen(false); };
+    window.addEventListener("keydown", taste);
+    document.addEventListener("mousedown", daneben);
+    const t = window.setTimeout(() => mehrRef.current?.querySelector<HTMLElement>(".pi-mehr-menue button:not(:disabled), .pi-mehr-menue a")?.focus({ preventScroll: true }), 40);
+    return () => { window.removeEventListener("keydown", taste); document.removeEventListener("mousedown", daneben); window.clearTimeout(t); };
+  }, [mehrOffen]);
+  // E-567: der gewählte Reiter steht immer ganz im Bild (die Reiterzeile rollt seitlich, rechts blendet sie weich aus).
+  useEffect(() => {
+    const t = tabsRef.current; const a = t?.querySelector<HTMLElement>(".pi-tab.an");
+    if (!t || !a || t.scrollWidth <= t.clientWidth + 1) return;
+    const links = a.offsetLeft - 28, rechts = a.offsetLeft + a.offsetWidth + 44;
+    const behavior: ScrollBehavior = ohneBewegung() ? "auto" : "smooth";
+    if (links < t.scrollLeft) t.scrollTo({ left: Math.max(0, links), behavior });
+    else if (rechts > t.scrollLeft + t.clientWidth) t.scrollTo({ left: rechts - t.clientWidth, behavior });
+  }, [reiter]);
+  /** E-567: Reiterwechsel aus dem Inhalt heraus (Links, Gesprächs-Modus) — danach stehen die Reiter im Bild, nicht das Ende der Seite. */
+  const zuReiter = (key: string) => {
+    setReiter(key);
+    window.setTimeout(() => tabsRef.current?.scrollIntoView({ block: "nearest", behavior: ohneBewegung() ? "auto" : "smooth" }), 40);
+  };
 
   const frisch = async () => {
     const r = await api(`/agent/crm/kunden/${k.personId}`);
@@ -2430,6 +2925,19 @@ function AkteEinesMenschen({ k, onZu, onWeg, onNeu, onErledigt, onZaehler, alsSe
     }
     if (reiter === "dokumente") void dokuLaden();
   }, [reiter, k.personId]); // eslint-disable-line react-hooks/exhaustive-deps
+  // E-607: Im Cockpit bleiben geöffnete Reiter gebaut (Getipptes geht nicht verloren). Damit sie beim nächsten Öffnen trotzdem
+  // den neuesten Stand zeigen, laden Post und Unterlagen dann nach — die Unterlagen nur, wenn dort nichts Angefangenes steht.
+  const [postRunde, setPostRunde] = useState(0);
+  const [unterlagenRunde, setUnterlagenRunde] = useState(0);
+  const warOffen = useRef<Set<string>>(new Set());
+  useEffect(() => {
+    if (!cockpit) return;
+    if (warOffen.current.has(reiter)) {
+      if (reiter === "gespraeche") setPostRunde((n) => n + 1);
+      if (reiter === "dokumente" && !hatAngefangenes("akte-feld-dokumente")) setUnterlagenRunde((n) => n + 1);
+    }
+    warOffen.current.add(reiter);
+  }, [cockpit, reiter]);
 
   // E-IT-C (08.10.2026): Das Hochladen FÜR den Kunden wohnt in UnterlagenAkte
   // (client/src/components/unterlagen/UnterlagenAkte.tsx) — eine Datei je Anfrage, mit Balken.
@@ -2498,7 +3006,9 @@ function AkteEinesMenschen({ k, onZu, onWeg, onNeu, onErledigt, onZaehler, alsSe
    *  gelesen werden kann. */
   const mandatVerbuchen = async (terminLabel?: string, ohneTerminGrund?: string) => {
     setLaeuft("mandat");
-    await api(`/agent/vertrieb/mandat/${k.personId}`, { method: "POST", body: JSON.stringify({}) }).catch(() => null);
+    // E-567: derselbe Aufruf wie bisher — nur wird sein Ergebnis gelesen: Scheitert die Mandatsmarke, sagt die Meldung es
+    // (VORHER kam „zählt jetzt zu deinem Bestand“ auch dann).
+    const marke = await api(`/agent/vertrieb/mandat/${k.personId}`, { method: "POST", body: JSON.stringify({}) }).catch(() => null);
     // Ohne Termin bekommt der Verlauf den GRUND statt einer erfundenen Zeit.
     // Sonst stünde später ein Mandat ohne Startgespräch da und niemand wüsste,
     // ob es vergessen wurde oder gar nicht nötig war.
@@ -2510,7 +3020,9 @@ function AkteEinesMenschen({ k, onZu, onWeg, onNeu, onErledigt, onZaehler, alsSe
     // Jetzt bleibt beides: der Systemteil UND die eigenen Worte.
     const eigene = notiz.trim();
     const ok = await ergebnis("erreicht_sonstiges", { notiz: eigene ? `${systemTeil}\n${eigene}` : systemTeil });
-    if (ok) melden("gut", `Mandat angenommen – ${k.name} zählt jetzt zu deinem Bestand.`,
+    if (ok && marke && !marke.ok) melden("schlecht", "Ergebnis gespeichert – die Mandatsmarke ließ sich nicht setzen",
+      `${marke.json?.error || "Der Server hat abgelehnt."} ${k.name} zählt noch nicht zu deinem Bestand – bitte der Leitung melden.`);
+    else if (ok) melden("gut", `Mandat angenommen – ${k.name} zählt jetzt zu deinem Bestand.`,
       ohneTerminGrund ? "Ohne Startgespräch verbucht – der Grund steht im Verlauf." : undefined);
     setLaeuft(null);
     return ok;
@@ -2637,7 +3149,8 @@ function AkteEinesMenschen({ k, onZu, onWeg, onNeu, onErledigt, onZaehler, alsSe
     if (belegNotiz.trim()) daten.append("notiz", belegNotiz.trim());
     const antwort = await fetch(`/api/fiaon/agent/crm/kunden/${k.personId}/zahlungsbeleg`, { method: "POST", credentials: "include", body: daten }).then((r) => r.json()).catch(() => null);
     setLaeuft(null);
-    if (antwort?.ok) { setBelegOffen(false); setBelegDatei(null); setBelegDatum(""); setBelegNotiz(""); melden("gut", "Beleg hinterlegt", antwort.meldung || "Er steht jetzt bei der Zahlungsprüfung."); }
+    // E-567: nach dem Hinterlegen steht wieder „heute“ im Datum (VORHER leer — der nächste Beleg begann mit „Erst das Datum angeben“).
+    if (antwort?.ok) { setBelegOffen(false); setBelegDatei(null); setBelegDatum(new Date().toLocaleDateString("sv-SE", { timeZone: "Europe/Berlin" })); setBelegNotiz(""); melden("gut", "Beleg hinterlegt", antwort.meldung || "Er steht jetzt bei der Zahlungsprüfung."); }
     else melden("schlecht", "Nicht hinterlegt", antwort?.error || "Bitte erneut versuchen.");
   };
 
@@ -2717,7 +3230,7 @@ function AkteEinesMenschen({ k, onZu, onWeg, onNeu, onErledigt, onZaehler, alsSe
     return zeilen.filter((l) => l !== null).join("\n");
   };
   const perWhatsApp = () => {
-    if (!waNummer) { melden("schlecht", "Keine Nummer", "Ohne Telefonnummer gibt es keinen WhatsApp-Chat. Trag sie unter „Daten“ nach."); return; }
+    if (!waNummer) { melden("schlecht", "Keine Nummer", `Ohne Telefonnummer gibt es keinen WhatsApp-Chat. Trag sie unter „${cockpit ? "Antrag & Daten" : "Daten"}“ nach.`); return; }
     // ERST öffnen, DANN protokollieren: Ein `window.open` nach einem `await`
     // gilt dem Browser nicht mehr als Folge des Klicks und wird geblockt.
     window.open(`https://wa.me/${waNummer}?text=${encodeURIComponent(waText())}`, "_blank", "noopener,noreferrer");
@@ -2808,6 +3321,43 @@ function AkteEinesMenschen({ k, onZu, onWeg, onNeu, onErledigt, onZaehler, alsSe
     else melden("schlecht", "Nicht gemeldet", r.json?.error || "Bitte erneut versuchen.");
   };
 
+  // ── E-567: dieselben Server-Wege wie vorher hinter window.prompt / window.confirm — jetzt aus dem Office-Dialog ──
+  const einmalPasswort = async (grund: string) => {
+    const ref = (k.buchungen ?? [])[0]?.ref ?? k.zahlung?.referenz ?? null;
+    if (!ref) { setGrundFrage(null); melden("schlecht", "Keine Bestellung", "Ohne Bestellung gibt es kein Kundenkonto."); return; }
+    setGrundLaeuft(true); setGrundFehler(null);
+    const r = await api(`/agent/zugang/${encodeURIComponent(String(ref))}/einmal-passwort`, {
+      method: "POST", body: JSON.stringify({ grund }),
+    });
+    setGrundLaeuft(false);
+    if (r.ok && r.json?.passwort) {
+      setGrundFrage(null);
+      setEinmalPw({ passwort: r.json.passwort, hinweis: r.json.hinweis || "" });
+      melden("gut", "Einmal-Passwort erzeugt", "Es steht unter der Lage – genau einmal. Lies es dem Kunden vor.");
+    } else {
+      const f = r.json?.error || "Nur die Vertriebsleitung darf das.";
+      setGrundFehler(f); melden("schlecht", "Kein Einmal-Passwort", f);
+    }
+  };
+  const kontoSperre = async (sperren: boolean, grund: string) => {
+    if (sperren && !grund.trim()) { setGrundFehler("Ohne Grund wird nicht gesperrt."); melden("schlecht", "Nicht gesperrt", "Ohne Grund wird nicht gesperrt."); return; }
+    setGrundLaeuft(true); setGrundFehler(null);
+    const r = await api(`/agent/crm/kunden/${k.personId}/konto-sperre`, {
+      method: "POST", body: JSON.stringify({ sperren, grund: grund?.trim() || undefined }),
+    });
+    setGrundLaeuft(false);
+    if (r.ok) { setGrundFrage(null); setKontoGesperrt(r.json?.gesperrt === true); melden("gut", r.json?.gesperrt ? "Konto gesperrt" : "Konto freigeschaltet", r.json?.hinweis || k.name); }
+    else { const f = r.json?.error || "Bitte erneut versuchen."; setGrundFehler(f); melden("schlecht", "Nicht geändert", f); }
+  };
+  const irrtumMarkieren = async () => {
+    if (irrtumFrage == null) return;
+    setIrrtumLaeuft(true); setIrrtumFehler(null);
+    const r = await api(`/agent/log/${irrtumFrage}/void`, { method: "POST", body: "{}" });
+    setIrrtumLaeuft(false);
+    if (r.ok) { setIrrtumFrage(null); melden("gut", "Als irrtümlich markiert", "Der Eintrag bleibt durchgestrichen im Protokoll stehen."); void verlaufNachladen(); }
+    else { const f = r.json?.error || "Konnte den Eintrag nicht stornieren."; setIrrtumFehler(f); melden("schlecht", "Nicht markiert", f); }
+  };
+
   // ── Sperrgrund für „Zahlungsdaten senden“ — vom Server ──────────────────
   const buchungen = k.buchungen ?? [];
   const sperre = k.sendeGrund
@@ -2820,112 +3370,11 @@ function AkteEinesMenschen({ k, onZu, onWeg, onNeu, onErledigt, onZaehler, alsSe
   // im Reiter „Daten“ zwecklos. Trifft praktisch nur Neukunden (Gruppe C).
   const hatBestellung = !!(k.zahlung?.ref || buchungen[0]?.ref);
 
-  return (
-    <AkteWurzel alsSeite={alsSeite} name={k.name}>
-      {/* E-049 Nr. 1 (Justin, Screenshot): VORHER verschwand der Akte-Kopf
-          (Name, Status, Anrufen, Schließen) beim Scrollen — nur die Reiter
-          blieben (alte sticky-Regel griff nur auf die Tabs). NACHHER: Die
-          Lade ist selbst der Scroll-Container, Kopf UND Reiter sitzen in
-          EINEM sticky Glas-Block (.pi-lade-fest, top:0, Blur, safe-area);
-          der Inhalt scrollt darunter, nichts wird abgeschnitten. */}
-      <div className="pi-lade-fest">
-      {/* Kopf: Wer, wo er steht, ein großer Anruf-Knopf. */}
-      <div className="pi-lade-kopf">
-        <span className="pi-lade-glut" style={{ ["--hitze" as string]: STUFE[stufeVon(k)].farbe }} aria-hidden="true"><i className="pi-glut" /></span>
-        <div>
-          <h2>{k.name}</h2>
-          <div className="status">
-            <i style={{ color: k.tier === 1 ? "#fca5a5" : k.tier === 2 ? "#fcd34d" : k.tier === 0 ? "#6ee7b7" : "#cbd5e1" }}>{statusMitZahlungswahrheit(k.tierGrund, (k as any).buchungen)}</i>
-            <span>{STUFE[stufeVon(k)].name}</span>
-            <span className={`pi-marke${vollstaendig ? " gut" : " still"}`}
-                  title={akt ? `Paket ${akt.vollstaendig.paketBezahlt ? "✓" : "–"} · SCHUFA ${akt.vollstaendig.schufaBezahlt ? "✓" : "–"} · Kontoauszug ${akt.vollstaendig.kontoauszug ? "✓" : "–"} · Ausweis ${akt.vollstaendig.ausweis ? "✓" : "–"}` : undefined}>
-              Karte: {kartenText}
-            </span>
-            {/* E-213: „gekündigt" steht VOR allem anderen. Wer die Akte öffnet,
-                soll es lesen, bevor er zum Hörer greift — nicht danach. */}
-            {k.gekuendigtAm && (
-              <span className="pi-marke gekuendigt" title={`Gekündigt am ${dtag(k.gekuendigtAm)}${k.vertragEndeAm ? ` · Vertragsende ${dtag(k.vertragEndeAm)}` : " · endet mit der letzten Rate"}`}>
-                {k.vertragBeendet ? "Vertrag beendet" : "Gekündigt"}
-              </span>
-            )}
-            {/* E-202: die Boni-Ampel — ein Tipp zeigt die fünf Teile (Adresse, Einkommen, Ausgaben, Schulden, SCHUFA). */}
-            <BoniAmpelAkte personId={k.personId} name={k.name} />
-            {/* E-282: persönliche FIAON-PIN — ruhige Kennung und der Knopf zum Prüfen am Telefon. */}
-            <PinKennung stand={pinStand} offen={pinOffen} onKlick={() => setPinOffen((v) => !v)} />
-            {k.mandatSeit && <span className="pi-marke">Mandat seit {dtag(k.mandatSeit)}</span>}
-            {termin && <span className="pi-marke">Termin {terminText(k.terminAm!)}</span>}
-            {k.termin && !termin && <span className="pi-marke">{terminText(k.termin.beginn)} · {k.termin.art}</span>}
-            {/* E-IT-A (Gegenprüfung 08.10.2026, G4): Auf Stufe A ist die alte Zusage nur noch Hinweis, nicht rot — der Kunde hat seine Zahlung gemeldet. */}
-            {zusage && <span className={`pi-marke${zusage.dringend && k.tier !== 1 ? " dringend" : ""}`}
-                             title={zusage.dringend && k.tier === 1 ? "Der Kunde hat seine Zahlung inzwischen gemeldet — Eingang prüfen." : undefined}>Zusage {zusage.text}</span>}
-            {rueckruf && <span className={`pi-marke${rueckrufJetzt ? " dringend" : " warn"}`}>Rückruf {rueckruf.toLocaleDateString("de-DE", { day: "2-digit", month: "2-digit" })} {rueckruf.toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit" })}</span>}
-            {/* E-IT-A (08.10.2026): Wann ist er wieder in der Pipeline, und warum? Aus
-                derselben Regel wie die Meldung nach dem Ergebnis. „Heute wieder dran"
-                holt ihn sofort unter „Wieder dran" (Wiedervorlage von Hand, im Verlauf). */}
-            {sit?.wiedervorlage?.ruht && (
-              <span className="pi-marke still" data-fiaon="akte-ruhend" title="Ab dem 9. Fehlversuch ruht der Fall, bis der Kunde einen Termin bucht oder sich meldet.">
-                Ruhend · {sit.wiedervorlage.versuche}× nicht erreicht
-              </span>
-            )}
-            {sit?.wiedervorlage?.pausiert && !sit.wiedervorlage.ruht && sit.wiedervorlage.text && (
-              <>
-                <span className="pi-marke wieder" data-fiaon="akte-wieder-dran">{sit.wiedervorlage.text}</span>
-                <button type="button" className="pi-link" data-fiaon="akte-heute-wieder-dran" disabled={!!laeuft}
-                        onClick={() => void heuteWiederDran()}>{laeuft === "wiedervorlage" ? "…" : "Heute wieder dran"}</button>
-              </>
-            )}
-          </div>
-        </div>
-        <div className="pi-lade-kopf-tun">
-          {k.telefonWaehlbar && <button type="button" className="pi-knopf gross" onClick={() => anrufen(k.telefonWaehlbar, k.personId, k.name, sitRate?.id ?? null)}><Phone size={16} strokeWidth={1.75} /> Anrufen</button>}
-          {!alsSeite && <button type="button" className="pi-lade-zu" onClick={onZu} aria-label="Akte schließen"><X size={18} strokeWidth={1.75} /></button>}
-        </div>
-      </div>
-      {pinOffen && <PinPruefen personId={k.personId} name={k.name} stand={pinStand} onStand={setPinStand} onZu={() => setPinOffen(false)} />}
-      {/* 04.09.2026 (E-120): Für die Leitung sichtbar in JEDEM Reiter — Florentine
-          fand den Verschiebe-Block nicht (er lag unten im Reiter „Gespräche") und
-          den Portal-Knopf nur im Reiter „Sein Antrag". */}
-      <LeitungsZeile k={k} melden={melden} onFrisch={() => void frisch()} />
-      {/* E-580 (17.12.2026, Meeting 14.12.): „Nicht mehr kontaktieren“ mit Pflicht-Grund — für jeden, der die Akte sieht;
-          aufheben nur die Leitung. Kein Kunde wird deaktiviert, Verträge und Zahlungen bleiben. */}
-      <div className="pi-kontakt-sperre"><KontaktSperreLeiste personId={k.personId} onGeaendert={() => void frisch()} /></div>
-
-      {/* Reiter — direkt unter dem Kopf, im selben sticky Block */}
-      <div className="pi-lade-tabs" role="tablist">
-        {AKTE_REITER.map((t) => (
-          <button key={t.key} type="button" role="tab" aria-selected={reiter === t.key} className={`pi-tab${reiter === t.key ? " an" : ""}`} onClick={() => setReiter(t.key)}>
-            {t.label}{t.key === "aktivitaet" && akt ? <em>{akt.ereignisse.length}</em> : null}
-          </button>
-        ))}
-        {(zusatzReiter ?? []).map((z) => (
-          <button key={z.key} type="button" role="tab" aria-selected={reiter === z.key} className={`pi-tab pi-tab-zusatz${reiter === z.key ? " an" : ""}`} onClick={() => setReiter(z.key)}>
-            {z.label}
-          </button>
-        ))}
-      </div>
-      </div>
-
-      <div className="pi-lade-koerper">
-        {imGespraech && <GespraechsModus art={akt?.situation?.art ?? null} aufReiter={setReiter} />}
-        {meldung && <p className={`pi-meldung ${meldung.art === "gut" ? "gut" : meldung.art === "schlecht" ? "schlecht" : ""}`}>{meldung.text}</p>}
-        {/* E-IT-E (08.10.2026): Die Akte einer zusammengeführten Person öffnet den
-            Kopf der Kette — und sagt es. Nie still umleiten. */}
-        {aufgegangenText && <p className="pi-meldung" data-testid="akte-aufgegangen">{aufgegangenText}</p>}
-
-        {/* ═══ ÜBERBLICK — DER SITUATIONS-KOPF (E-046) ═══
-            VORHER: „Nächster Schritt“-Text aus dem tier-Hinweis + eine Reihe
-            gleichrangiger Knöpfe („Knopf-Wüste“) + volle Ergebnisliste — bei
-            überfälliger Rate stand daneben „alles bezahlt“ (Widerspruch,
-            Justin 23.08.). NACHHER: EINE Situations-Karte mit Klartext-
-            Überschrift, einer Erklärzeile und EINEM Primär-Knopf; sekundäre
-            Aktionen im „Mehr“-Menü und in den Fach-Reitern; Ergebnisse
-            situativ (3–5 passende Ausgänge, „Alle Ergebnisse“ zum Ausklappen). */}
-        {reiter === "ueberblick" && <>
-          <section className="pi-situation" style={{ ["--hitze" as string]: sitArt === "rate_ueberfaellig" || sitArt === "zusage_gebrochen" ? "#f87171" : STUFE[sitLeitfaden].farbe }}>
-            <div className="pi-situation-kopf">
-              <div className="pi-situation-text">
-                <h3>
-                  {sitArt === "rate_ueberfaellig" && sitRate ? `Rate ${sitRate.nr} · ${eur(sitRate.betragCents)} · seit ${sitRate.tage} ${sitRate.tage === 1 ? "Tag" : "Tagen"} überfällig – hol sie zurück`
+  // ═══ DIE TEILE DER AKTE (E-607, 21.12.2026) ═══
+  // Jeder Teil steht EINMAL hier und wird unten eingesetzt: im Cockpit des neuen Office (fünf Reiter) und in der bisherigen Akte
+  // (Chefbüro, alte Ansicht — acht Reiter, unverändert). Kein Teil ist doppelt geschrieben.
+  const lageTitel: ReactNode = (
+    sitArt === "rate_ueberfaellig" && sitRate ? `Rate ${sitRate.nr} · ${eur(sitRate.betragCents)} · seit ${sitRate.tage} ${sitRate.tage === 1 ? "Tag" : "Tagen"} überfällig – hol sie zurück`
                     : sitArt === "zusage_gebrochen" ? `Zusage vom ${dtag(sit?.zusageAm ?? k.zusagedatum)} nicht gehalten – fass nach`
                     : sitArt === "rueckruf_faellig" ? `Rückruf war für ${sit?.rueckrufAm ? terminText(sit.rueckrufAm) : "heute"} vereinbart – er wartet auf dich`
                     : sitArt === "bezahlt_ohne_termin" ? "Mandat da, Termin fehlt – buche das Startgespräch"
@@ -2942,10 +3391,10 @@ function AkteEinesMenschen({ k, onZu, onWeg, onNeu, onErledigt, onZaehler, alsSe
                        timeZone Europe/Berlin, keine UTC-Uhrzeit). */
                     : sitArt === "termin_heute" ? `${sit?.terminHeute ? terminText(sit.terminHeute) : "Heute"} – das Gespräch steht`
                     : sit?.naechsteRate ? `Alles läuft – nächste Rate ${eur(sit.naechsteRate.betragCents)} am ${dtag(sit.naechsteRate.faelligAm)}`
-                    : "Alles läuft – nichts fällig"}
-                </h3>
-                <p>
-                  {sitArt === "rate_ueberfaellig" ? `Weich einsteigen: vorstellen, entschuldigen, zuhören – kein Inkasso-Ton. Holst du die Rate zurück, gehören ${sitRate ? eur(Math.round(sitRate.betragCents * REAKTIVIERUNG_ANTEIL)) : "50 %"} dir.`
+                    : "Alles läuft – nichts fällig"
+  );
+  const lageSatz: ReactNode = (
+    sitArt === "rate_ueberfaellig" ? `Weich einsteigen: vorstellen, entschuldigen, zuhören – kein Inkasso-Ton. Holst du die Rate zurück, gehören ${sitRate ? eur(Math.round(sitRate.betragCents * REAKTIVIERUNG_ANTEIL)) : "50 %"} dir.`
                     : sitArt === "zusage_gebrochen" ? "Kein Vorwurf am Telefon – frag, was dazwischenkam, und vereinbare ein neues, konkretes Datum."
                     : sitArt === "rueckruf_faellig" ? "Der Kunde hat diese Zeit selbst gewählt – ruf jetzt an und knüpf ans letzte Gespräch an."
                     : sitArt === "bezahlt_ohne_termin" ? "Der Kunde hat bezahlt und wartet. Im Startgespräch aktivierst du sein Konto – vergib den nächsten freien Termin."
@@ -2956,668 +3405,1076 @@ function AkteEinesMenschen({ k, onZu, onWeg, onNeu, onErledigt, onZaehler, alsSe
                     : sitArt === "rechnung_offen" ? "Antrag und Rechnung sind da – die Zahlung fehlt noch. Ruf an, vereinbare den Termin und weise dezent darauf hin: Geht die Rechnung vor dem Termin ein, aktivierst du im Gespräch direkt."
                     : sitArt === "lead_ohne_antrag" ? "Daten aufnehmen, Paket am Telefon annehmen lassen, Zugänge senden – der Leitfaden führt dich durch."
                     : sitArt === "termin_heute" ? "Akte kurz durchsehen, pünktlich anrufen – Termintreue wird gemessen."
-                    : "Betreuter Kunde ohne offenen Schritt. Eine kurze Notiz nach jedem Kontakt hält die Akte lebendig."}
-                </p>
-                {/* E-283 (05.10.2026): „Limit-Gespräch: ab … / jetzt buchbar / gebucht …“ — derselbe Stand, den der
-                    Kunde unter „Limit-Erhöhung anfragen“ sieht (kundenSituation → limitStandText). Buchen darfst du
-                    jederzeit: Kalender → Termin anlegen → „Limit-Gespräch“. */}
-                {(sit as any)?.limit?.text && (
-                  <p className="pi-fussnote" data-fiaon="akte-limit" title="Pro, Ultra und High-End: alle drei Monate, vom Kunden im Kundenbereich gebucht. Mitarbeiter buchen es jederzeit im Kalender.">
-                    {String((sit as any).limit.text)}
-                  </p>
-                )}
-              </div>
-              {k.erreichbarkeit && (
-                <p className="pi-fussnote" style={{ color: "#93c5fd" }}
-                   title="So hat der Kunde es im Antrag angegeben.">
-                  Wunsch-Erreichbarkeit: {k.erreichbarkeit}{k.hitze?.jetztErreichbar === false ? " — gerade außerhalb seines Fensters" : ""}
-                </p>
-              )}
-              <div className="pi-situation-tun">
-                {(sitArt === "rate_ueberfaellig" || sitArt === "lead_ohne_antrag") && (
-                  k.telefonWaehlbar
-                    ? <button type="button" className="pi-knopf riesig" onClick={() => { anrufen(k.telefonWaehlbar, k.personId, k.name, sitRate?.id ?? null); setLeitfadenAuf(true); }}><Phone size={18} strokeWidth={1.75} /> Anrufen mit Leitfaden</button>
-                    : <button type="button" className="pi-knopf riesig warn" onClick={() => setLeitfadenAuf(true)}><Phone size={18} strokeWidth={1.75} /> {k.telefon ? "Vorwahl fehlt – unten ergänzen" : "Nummer fehlt – unter „Daten“"}</button>
-                )}
-                {(sitArt === "zusage_gebrochen" || sitArt === "rueckruf_faellig" || sitArt === "termin_heute") && (
-                  <button type="button" className="pi-knopf riesig" disabled={!k.telefonWaehlbar} onClick={() => anrufen(k.telefonWaehlbar, k.personId, k.name, sitRate?.id ?? null)}><Phone size={18} strokeWidth={1.75} /> Anrufen</button>
-                )}
-                {sitArt === "startgespraech_erledigt" && (
-                  <button type="button" className={`pi-knopf riesig${hatTermin ? " gut" : " still"}`} onClick={() => setTerminOffen((v) => !v)}>{hatTermin ? <><Check size={17} strokeWidth={2} /> Termin steht</> : "Support-Termin buchen"}</button>
-                )}
-                {(sitArt === "bezahlt_ohne_termin" || sitArt === "zahlung_gemeldet") && (
-                  <button type="button" className={`pi-knopf riesig${hatTermin ? " gut" : ""}`} onClick={() => setTerminOffen((v) => !v)}>{hatTermin ? <><Check size={17} strokeWidth={2} /> Termin steht</> : "Termin buchen"}</button>
-                )}
-                {sitArt === "rechnung_offen" && (
-                  <button type="button" className="pi-knopf riesig gut" disabled={!!laeuft || !!sperre} title={sperre ? sperre.grund : `Zahlungsdaten und Rechnung an ${k.email}`} onClick={() => setBestaetigen(true)}>
-                    <Send size={17} strokeWidth={1.75} /> {laeuft === "rechnung" ? "Sende …" : "Zahlungsdaten senden"}
-                  </button>
-                )}
-                {/* Der zweite Weg zum selben Ziel — steht direkt neben der Mail,
-                    weil er im Gespräch direkt nach ihr kommt: „Darf ich Ihnen
-                    das auch per WhatsApp schicken?" */}
-                {(sitArt === "rechnung_offen" || sitArt === "zusage_gebrochen" || sitArt === "rate_offen" || sitArt === "rate_ueberfaellig") && waNummer && (
-                  <button type="button" className="pi-knopf riesig wa" onClick={perWhatsApp}
-                          title={`Öffnet WhatsApp mit fertiger Nachricht an ${k.telefonWaehlbar}`}>
-                    <span className="pi-wa-zeichen" aria-hidden="true">
-                      <svg viewBox="0 0 24 24" width="17" height="17" fill="currentColor">
-                        <path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2 22l5.25-1.38a9.9 9.9 0 0 0 4.79 1.22h.01c5.46 0 9.91-4.45 9.91-9.91 0-2.65-1.03-5.14-2.9-7.01A9.82 9.82 0 0 0 12.04 2Zm0 18.13h-.01a8.2 8.2 0 0 1-4.19-1.15l-.3-.18-3.12.82.83-3.04-.2-.31a8.2 8.2 0 0 1-1.26-4.36c0-4.54 3.7-8.24 8.25-8.24 2.2 0 4.27.86 5.83 2.42a8.19 8.19 0 0 1 2.41 5.83c0 4.54-3.7 8.21-8.24 8.21Zm4.52-6.16c-.25-.12-1.47-.72-1.69-.81-.23-.08-.39-.12-.56.13-.16.24-.64.8-.79.97-.14.16-.29.19-.54.06-.25-.12-1.05-.39-1.99-1.23-.74-.66-1.23-1.47-1.38-1.72-.14-.25-.01-.38.11-.5.11-.11.25-.29.37-.43.13-.15.17-.25.25-.41.08-.17.04-.31-.02-.43-.06-.12-.56-1.34-.76-1.84-.2-.48-.4-.42-.56-.43h-.47c-.17 0-.43.06-.66.31-.22.25-.87.85-.87 2.07s.9 2.4 1.02 2.56c.12.17 1.75 2.67 4.25 3.75.59.26 1.06.41 1.42.52.6.19 1.14.16 1.57.1.48-.07 1.47-.6 1.68-1.18.21-.58.21-1.08.14-1.18-.06-.11-.22-.17-.47-.29Z"/>
-                      </svg>
-                    </span>
-                    Per WhatsApp
-                  </button>
-                )}
-                {/* Sekundäres wandert ins „Mehr“-Menü – die Knopf-Wüste ist Geschichte. */}
-                <span className="pi-mehr">
-                  <button type="button" className="pi-lade-zu" aria-label="Mehr Aktionen" aria-expanded={mehrOffen} onClick={() => setMehrOffen((v) => !v)}><MoreHorizontal size={18} strokeWidth={1.75} /></button>
-                  {mehrOffen && (
-                    <span className="pi-mehr-menue" onClick={() => setMehrOffen(false)}>
-                      <button type="button" onClick={() => setBestaetigen(true)} disabled={!!sperre}>Zahlungsdaten senden{sperre ? " (gesperrt)" : ""}</button>
-                      {/* Auch hier, damit der Weg in JEDER Lage erreichbar ist —
-                          nicht nur, wenn eine Rechnung offen steht. */}
-                      <button type="button" onClick={perWhatsApp} disabled={!waNummer}>Zahlungsdaten per WhatsApp{waNummer ? "" : " (keine Nummer)"}</button>
-                      <button type="button" onClick={() => setTerminOffen(true)}>Termin buchen</button>
-                      <button type="button" onClick={() => setProduktOffen(true)}>{buchungen.some((b) => b.offen && b.art === "paket") ? "Produkt tauschen" : "Produkt hinzufügen"}</button>
-                      <button type="button" onClick={() => {
-                        const ref = buchungen[0]?.ref ?? k.zahlung?.referenz ?? null;
-                        if (!ref) { melden("schlecht", "Keine Bestellung", "Ohne Bestellung gibt es kein Kundenkonto."); return; }
-                        const grund = window.prompt(`Einmal-Passwort für ${k.name} erzeugen?\nKurz begründen (steht im Protokoll):`);
-                        if (grund === null) return;
-                        void (async () => {
-                          const r = await api(`/agent/zugang/${encodeURIComponent(String(ref))}/einmal-passwort`, {
-                            method: "POST", body: JSON.stringify({ grund }),
-                          });
-                          if (r.ok && r.json?.passwort) setEinmalPw({ passwort: r.json.passwort, hinweis: r.json.hinweis || "" });
-                          else melden("schlecht", "Kein Einmal-Passwort", r.json?.error || "Nur die Vertriebsleitung darf das.");
-                        })();
-                      }}>Einmal-Passwort erzeugen</button>
-                      <button type="button" onClick={() => {
-                        void (async () => {
-                          const r = await api(`/agent/crm/kunden/${k.personId}/bonitaet-bestellen`, { method: "POST" });
-                          if (r.ok) melden("gut", r.json?.existing ? "Bestellung besteht bereits" : "Bonitätsauswertung bestellt",
-                            `${r.json?.hinweis || ""}${r.json?.paymentReference ? ` Verwendungszweck: ${r.json.paymentReference}` : ""}`);
-                          else melden("schlecht", "Nicht bestellt", r.json?.error || "Bitte erneut versuchen.");
-                        })();
-                      }}>Bonitätsauswertung bestellen</button>
-                      <button type="button" onClick={() => {
-                        void (async () => {
-                          const r = await api(`/agent/onboarding/person/${k.personId}/gefuehrt`, { method: "POST" });
-                          if (r.ok) melden("gut", r.json?.hinweis || "Startgespräch festgehalten", k.name);
-                          else melden("schlecht", "Nicht festgehalten", r.json?.error || "Bitte erneut versuchen.");
-                        })();
-                      }}>Startgespräch geführt ✓</button>
-                      <button type="button" onClick={() => {
-                        const sperren = !kontoGesperrt;
-                        let grund: string | null = "";
-                        if (sperren) {
-                          grund = window.prompt(`${k.name} wirklich sperren?\nBitte kurz den Grund nennen — er steht danach im Verlauf:`);
-                          if (grund === null) return;
-                          if (!grund.trim()) { melden("schlecht", "Nicht gesperrt", "Ohne Grund wird nicht gesperrt."); return; }
-                        }
-                        void (async () => {
-                          const r = await api(`/agent/crm/kunden/${k.personId}/konto-sperre`, {
-                            method: "POST", body: JSON.stringify({ sperren, grund: grund?.trim() || undefined }),
-                          });
-                          if (r.ok) { setKontoGesperrt(r.json?.gesperrt === true); melden("gut", r.json?.gesperrt ? "Konto gesperrt" : "Konto freigeschaltet", r.json?.hinweis || k.name); }
-                          else melden("schlecht", "Nicht geändert", r.json?.error || "Bitte erneut versuchen.");
-                        })();
-                      }}>{kontoGesperrt ? "Konto freischalten" : "Konto sperren"}</button>
-                      <button type="button" onClick={() => { setFreiOffen(true); setFreiVorschau(null); }}>Freie Nachricht schreiben</button>
-                      <button type="button" onClick={() => setBlatt(true)}>Gesprächsblatt</button>
-                      <button type="button" onClick={() => setSendeMenue(true)}>E-Mail senden</button>
-                      <button type="button" onClick={() => void nummerKorrektur()} disabled={!k.email}>Nummer korrigieren lassen</button>
-                      <button type="button" onClick={() => void terminlinkKopieren()}>{linkKopiert ? "Terminlink kopiert" : "Terminlink kopieren"}</button>
-                      {k.email && <a href={`mailto:${k.email}`}>eigenes Mailprogramm</a>}
-                    </span>
-                  )}
-                </span>
-              </div>
-            </div>
-            {/* 29.08.2026: Das Einmal-Passwort steht GROSS und nur einmal da —
-                der Agent liest es dem Kunden am Telefon vor. */}
-            {/* 29.08.2026: Freie Nachricht im FIAON-Design — dieselbe Server-Kette
-                wie in der Bestand-Akte (Vorschau vor dem Senden). */}
-            {freiOffen && (
-              <div className="pi-stapel" style={{ border: "1px solid rgba(148,163,184,.25)", borderRadius: 12, padding: "10px 14px" }}>
-                <input className="pi-eingabe" value={freiBetreff} onChange={(ev) => { setFreiBetreff(ev.target.value); setFreiVorschau(null); }}
-                       placeholder="Betreff — wird auch die Überschrift" style={{ width: "100%" }} />
-                <textarea className="pi-eingabe" value={freiText} onChange={(ev) => { setFreiText(ev.target.value); setFreiVorschau(null); }}
-                          rows={5} placeholder="Deine Nachricht. Die Anrede setzt das System selbst — Leerzeile = neuer Absatz."
-                          style={{ width: "100%", resize: "vertical" }} />
-                <span className="pi-reihe">
-                  <button type="button" className="pi-knopf still klein" disabled={!freiBetreff.trim() || !freiText.trim()}
-                          onClick={() => { void (async () => {
-                            const r = await api(`/agent/mail/${k.personId}/frei/vorschau`, { method: "POST", body: JSON.stringify({ betreff: freiBetreff, text: freiText }) });
-                            if (r.ok && r.json?.ok) setFreiVorschau(r.json); else melden("schlecht", "Keine Vorschau", r.json?.error || "Bitte erneut versuchen.");
-                          })(); }}>Vorschau</button>
-                  {freiVorschau && (
-                    <button type="button" className="pi-knopf klein" onClick={() => { void (async () => {
-                      const r = await api(`/agent/mail/${k.personId}/frei`, { method: "POST", body: JSON.stringify({ betreff: freiBetreff, text: freiText }) });
-                      if (r.ok && r.json?.ok) { melden("gut", "Verschickt", r.json.meldung); setFreiOffen(false); setFreiBetreff(""); setFreiText(""); setFreiVorschau(null); }
-                      else melden("schlecht", "Nicht verschickt", r.json?.meldung || r.json?.error || "Bitte erneut versuchen.");
-                    })(); }}>Jetzt senden</button>
-                  )}
-                  <button type="button" className="pi-knopf still klein" onClick={() => setFreiOffen(false)}>Abbrechen</button>
-                </span>
-                {freiVorschau && (
-                  <iframe title="Vorschau" srcDoc={freiVorschau.html} style={{ width: "100%", height: 360, border: "1px solid rgba(148,163,184,.25)", borderRadius: 10, background: "#f0f4fa" }} />
-                )}
-              </div>
+                    : "Betreuter Kunde ohne offenen Schritt. Eine kurze Notiz nach jedem Kontakt hält die Akte lebendig."
+  );
+  const marken1 = (
+    <>
+      <span className={`pi-marke${vollstaendig ? " gut" : " still"}`}
+            title={akt ? `Paket ${akt.vollstaendig.paketBezahlt ? "✓" : "–"} · SCHUFA ${akt.vollstaendig.schufaBezahlt ? "✓" : "–"} · Kontoauszug ${akt.vollstaendig.kontoauszug ? "✓" : "–"} · Ausweis ${akt.vollstaendig.ausweis ? "✓" : "–"}` : undefined}>
+        Karte: {kartenText}
+      </span>
+      {/* E-213: „gekündigt" steht VOR allem anderen. Wer die Akte öffnet,
+          soll es lesen, bevor er zum Hörer greift — nicht danach. */}
+      {k.gekuendigtAm && (
+        <span className="pi-marke gekuendigt" title={`Gekündigt am ${dtag(k.gekuendigtAm)}${k.vertragEndeAm ? ` · Vertragsende ${dtag(k.vertragEndeAm)}` : " · endet mit der letzten Rate"}`}>
+          {k.vertragBeendet ? "Vertrag beendet" : "Gekündigt"}
+        </span>
+      )}
+    </>
+  );
+  const marken2 = (
+    <>
+      {k.mandatSeit && <span className="pi-marke">Mandat seit {dtag(k.mandatSeit)}</span>}
+      {termin && <span className="pi-marke">Termin {terminText(k.terminAm!)}</span>}
+      {k.termin && !termin && <span className="pi-marke">{terminText(k.termin.beginn)} · {k.termin.art}</span>}
+      {/* E-IT-A (Gegenprüfung 08.10.2026, G4): Auf Stufe A ist die alte Zusage nur noch Hinweis, nicht rot — der Kunde hat seine Zahlung gemeldet. */}
+      {zusage && <span className={`pi-marke${zusage.dringend && k.tier !== 1 ? " dringend" : ""}`}
+                       title={zusage.dringend && k.tier === 1 ? "Der Kunde hat seine Zahlung inzwischen gemeldet — Eingang prüfen." : undefined}>Zusage {zusage.text}</span>}
+      {rueckruf && <span className={`pi-marke${rueckrufJetzt ? " dringend" : " warn"}`}>Rückruf {rueckruf.toLocaleDateString("de-DE", { day: "2-digit", month: "2-digit" })} {rueckruf.toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit" })}</span>}
+      {/* E-IT-A (08.10.2026): Wann ist er wieder in der Pipeline, und warum? Aus
+          derselben Regel wie die Meldung nach dem Ergebnis. „Heute wieder dran"
+          holt ihn sofort unter „Wieder dran" (Wiedervorlage von Hand, im Verlauf). */}
+      {sit?.wiedervorlage?.ruht && (
+        <span className="pi-marke still" data-fiaon="akte-ruhend" title="Ab dem 9. Fehlversuch ruht der Fall, bis der Kunde einen Termin bucht oder sich meldet.">
+          Ruhend · {sit.wiedervorlage.versuche}× nicht erreicht
+        </span>
+      )}
+      {sit?.wiedervorlage?.pausiert && !sit.wiedervorlage.ruht && sit.wiedervorlage.text && (
+        <>
+          <span className="pi-marke wieder" data-fiaon="akte-wieder-dran">{sit.wiedervorlage.text}</span>
+          <button type="button" className="pi-link" data-fiaon="akte-heute-wieder-dran" disabled={!!laeuft}
+                  onClick={() => void heuteWiederDran()}>{laeuft === "wiedervorlage" ? "…" : "Heute wieder dran"}</button>
+        </>
+      )}
+    </>
+  );
+  const lageLimit = (
+    <>
+      {(sit as any)?.limit?.text && (
+        <p className="pi-fussnote" data-fiaon="akte-limit" title="Pro, Ultra und High-End: alle drei Monate, vom Kunden im Kundenbereich gebucht. Mitarbeiter buchen es jederzeit im Kalender.">
+          {String((sit as any).limit.text)}
+        </p>
+      )}
+    </>
+  );
+  const lageErreichbar = (
+    <>
+      {k.erreichbarkeit && (
+        <p className="pi-fussnote r-kundenakte-erreichbar" style={{ color: "#93c5fd" }}
+           title="So hat der Kunde es im Antrag angegeben.">
+          Wunsch-Erreichbarkeit: {k.erreichbarkeit}{k.hitze?.jetztErreichbar === false ? " — gerade außerhalb seines Fensters" : ""}
+        </p>
+      )}
+    </>
+  );
+  const lageKnoepfe = (
+    <>
+      {(sitArt === "rate_ueberfaellig" || sitArt === "lead_ohne_antrag") && (
+        k.telefonWaehlbar
+          ? <button type="button" className="pi-knopf riesig" onClick={() => { anrufen(k.telefonWaehlbar, k.personId, k.name, sitRate?.id ?? null); setLeitfadenAuf(true); }}><Phone size={18} strokeWidth={1.75} /> Anrufen mit Leitfaden</button>
+          : cockpit && !k.telefon
+            ? <button type="button" className="pi-knopf riesig warn" onClick={() => { setReiter("daten"); setBearbeiten(true); setBearbeitenFokus("phone"); }}><Phone size={18} strokeWidth={1.75} /> Nummer fehlt – jetzt eintragen</button>
+            : <button type="button" className="pi-knopf riesig warn" onClick={() => setLeitfadenAuf(true)}><Phone size={18} strokeWidth={1.75} /> {k.telefon ? "Vorwahl fehlt – unten ergänzen" : "Nummer fehlt – unter „Daten“"}</button>
+      )}
+      {(sitArt === "zusage_gebrochen" || sitArt === "rueckruf_faellig" || sitArt === "termin_heute") && (
+        <button type="button" className="pi-knopf riesig" disabled={!k.telefonWaehlbar} onClick={() => anrufen(k.telefonWaehlbar, k.personId, k.name, sitRate?.id ?? null)}><Phone size={18} strokeWidth={1.75} /> Anrufen</button>
+      )}
+      {sitArt === "startgespraech_erledigt" && (
+        <button type="button" className={`pi-knopf riesig${hatTermin ? " gut r-kundenakte-steht" : " still"}`} aria-expanded={terminOffen} onClick={() => setTerminOffen((v) => !v)}>{hatTermin ? <><Check size={17} strokeWidth={2} /> Termin steht</> : "Support-Termin buchen"}</button>
+      )}
+      {(sitArt === "bezahlt_ohne_termin" || sitArt === "zahlung_gemeldet") && (
+        <button type="button" className={`pi-knopf riesig${hatTermin ? " gut r-kundenakte-steht" : ""}`} aria-expanded={terminOffen} onClick={() => setTerminOffen((v) => !v)}>{hatTermin ? <><Check size={17} strokeWidth={2} /> Termin steht</> : "Termin buchen"}</button>
+      )}
+      {sitArt === "rechnung_offen" && (
+        <button type="button" className="pi-knopf riesig gut" disabled={!!laeuft || !!sperre} title={sperre ? sperre.grund : `Zahlungsdaten und Rechnung an ${k.email}`} onClick={() => setBestaetigen(true)}>
+          <Send size={17} strokeWidth={1.75} /> {laeuft === "rechnung" ? "Sende …" : "Zahlungsdaten senden"}
+        </button>
+      )}
+      {/* Der zweite Weg zum selben Ziel — steht direkt neben der Mail,
+          weil er im Gespräch direkt nach ihr kommt: „Darf ich Ihnen
+          das auch per WhatsApp schicken?" */}
+      {(sitArt === "rechnung_offen" || sitArt === "zusage_gebrochen" || sitArt === "rate_offen" || sitArt === "rate_ueberfaellig") && waNummer && (
+        <button type="button" className="pi-knopf riesig wa" onClick={perWhatsApp}
+                title={`Öffnet WhatsApp mit fertiger Nachricht an ${k.telefonWaehlbar}`}>
+          <span className="pi-wa-zeichen" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="17" height="17" fill="currentColor">
+              <path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2 22l5.25-1.38a9.9 9.9 0 0 0 4.79 1.22h.01c5.46 0 9.91-4.45 9.91-9.91 0-2.65-1.03-5.14-2.9-7.01A9.82 9.82 0 0 0 12.04 2Zm0 18.13h-.01a8.2 8.2 0 0 1-4.19-1.15l-.3-.18-3.12.82.83-3.04-.2-.31a8.2 8.2 0 0 1-1.26-4.36c0-4.54 3.7-8.24 8.25-8.24 2.2 0 4.27.86 5.83 2.42a8.19 8.19 0 0 1 2.41 5.83c0 4.54-3.7 8.21-8.24 8.21Zm4.52-6.16c-.25-.12-1.47-.72-1.69-.81-.23-.08-.39-.12-.56.13-.16.24-.64.8-.79.97-.14.16-.29.19-.54.06-.25-.12-1.05-.39-1.99-1.23-.74-.66-1.23-1.47-1.38-1.72-.14-.25-.01-.38.11-.5.11-.11.25-.29.37-.43.13-.15.17-.25.25-.41.08-.17.04-.31-.02-.43-.06-.12-.56-1.34-.76-1.84-.2-.48-.4-.42-.56-.43h-.47c-.17 0-.43.06-.66.31-.22.25-.87.85-.87 2.07s.9 2.4 1.02 2.56c.12.17 1.75 2.67 4.25 3.75.59.26 1.06.41 1.42.52.6.19 1.14.16 1.57.1.48-.07 1.47-.6 1.68-1.18.21-.58.21-1.08.14-1.18-.06-.11-.22-.17-.47-.29Z"/>
+            </svg>
+          </span>
+          Per WhatsApp
+        </button>
+      )}
+    </>
+  );
+  const mehrTeil = (
+    <>
+      {/* Sekundäres wandert ins „Mehr“-Menü – die Knopf-Wüste ist Geschichte. */}
+      <span className="pi-mehr" ref={mehrRef}>
+        <button type="button" className="pi-lade-zu r-kundenakte-mehr-knopf" ref={mehrKnopfRef} aria-label="Mehr Aktionen" title="Mehr Aktionen: Zahlung, Zugang, Schreiben" aria-haspopup="true" aria-expanded={mehrOffen} onClick={() => setMehrOffen((v) => !v)}><MoreHorizontal size={18} strokeWidth={1.75} /><span className="r-kundenakte-mehr-wort">Mehr</span></button>
+        {/* E-567: im neuen Office klappt das Menü unter dem Knopf auf (am Handy in voller Breite) — Esc und ein Klick daneben schließen es. */}
+        {mehrOffen && (
+          <span ref={mehrMenueRef} className="pi-mehr-menue" role="group" aria-label="Weitere Aktionen" onClick={() => setMehrOffen(false)}>
+            <span className="r-kundenakte-mehr-gruppe" aria-hidden="true">Zahlung &amp; Termin</span>
+            <button type="button" onClick={() => setBestaetigen(true)} disabled={!!sperre}>Zahlungsdaten senden{sperre ? " (gesperrt)" : ""}</button>
+            {/* Auch hier, damit der Weg in JEDER Lage erreichbar ist —
+                nicht nur, wenn eine Rechnung offen steht. */}
+            <button type="button" onClick={perWhatsApp} disabled={!waNummer}>Zahlungsdaten per WhatsApp{waNummer ? "" : " (keine Nummer)"}</button>
+            <button type="button" onClick={() => setTerminOffen(true)}>Termin buchen</button>
+            <button type="button" onClick={() => setProduktOffen(true)}>{buchungen.some((b) => b.offen && b.art === "paket") ? "Produkt tauschen" : "Produkt hinzufügen"}</button>
+            <span className="r-kundenakte-mehr-gruppe" aria-hidden="true">Konto &amp; Zugang</span>
+            <button type="button" onClick={() => {
+              const ref = buchungen[0]?.ref ?? k.zahlung?.referenz ?? null;
+              if (!ref) { melden("schlecht", "Keine Bestellung", "Ohne Bestellung gibt es kein Kundenkonto."); return; }
+              // E-567: VORHER window.prompt — NACHHER der Office-Dialog mit Grund-Feld (derselbe Server-Weg).
+              setGrundFehler(null); setGrundFrage("einmalpw");
+            }}>Einmal-Passwort erzeugen</button>
+            <button type="button" onClick={() => {
+              void (async () => {
+                const r = await api(`/agent/crm/kunden/${k.personId}/bonitaet-bestellen`, { method: "POST" });
+                if (r.ok) melden("gut", r.json?.existing ? "Bestellung besteht bereits" : "Bonitätsauswertung bestellt",
+                  `${r.json?.hinweis || ""}${r.json?.paymentReference ? ` Verwendungszweck: ${r.json.paymentReference}` : ""}`);
+                else melden("schlecht", "Nicht bestellt", r.json?.error || "Bitte erneut versuchen.");
+              })();
+            }}>Bonitätsauswertung bestellen</button>
+            <button type="button" onClick={() => {
+              void (async () => {
+                const r = await api(`/agent/onboarding/person/${k.personId}/gefuehrt`, { method: "POST" });
+                if (r.ok) melden("gut", r.json?.hinweis || "Startgespräch festgehalten", k.name);
+                else melden("schlecht", "Nicht festgehalten", r.json?.error || "Bitte erneut versuchen.");
+              })();
+            }}>Startgespräch geführt ✓</button>
+            <button type="button" onClick={() => {
+              const sperren = !kontoGesperrt;
+              // E-567: Sperren fragt den Grund im Office-Dialog (VORHER window.prompt); Freischalten geht wie bisher direkt.
+              if (sperren) { setGrundFehler(null); setGrundFrage("sperren"); return; }
+              void kontoSperre(false, "");
+            }}>{kontoGesperrt ? "Konto freischalten" : "Konto sperren"}</button>
+            <span className="r-kundenakte-mehr-gruppe" aria-hidden="true">Schreiben &amp; Kontakt</span>
+            <button type="button" onClick={() => { setFreiOffen(true); setFreiVorschau(null); }}>Freie Nachricht schreiben</button>
+            <button type="button" onClick={() => setBlatt(true)}>Gesprächsblatt</button>
+            <button type="button" onClick={() => setSendeMenue(true)}>E-Mail senden</button>
+            <button type="button" onClick={() => void nummerKorrektur()} disabled={!k.email}>Nummer korrigieren lassen</button>
+            <button type="button" onClick={() => void terminlinkKopieren()}>{linkKopiert ? "Terminlink kopiert" : "Terminlink kopieren"}</button>
+            {k.email && <a href={`mailto:${k.email}`}>eigenes Mailprogramm</a>}
+          </span>
+        )}
+      </span>
+    </>
+  );
+  const freiTeil = (
+    <>
+      {/* 29.08.2026: Das Einmal-Passwort steht GROSS und nur einmal da —
+          der Agent liest es dem Kunden am Telefon vor. */}
+      {/* 29.08.2026: Freie Nachricht im FIAON-Design — dieselbe Server-Kette
+          wie in der Bestand-Akte (Vorschau vor dem Senden). */}
+      {freiOffen && (
+        <div className="pi-stapel r-kundenakte-box" ref={freiRef} style={{ border: "1px solid rgba(148,163,184,.25)", borderRadius: 12, padding: "10px 14px" }}>
+          <span className="r-kundenakte-box-titel">Freie Nachricht an {k.name}</span>
+          <span className="r-kundenakte-box-satz">Erst „Vorschau“, dann „Jetzt senden“ — so siehst du genau, was ankommt.</span>
+          <input className="pi-eingabe" value={freiBetreff} onChange={(ev) => { setFreiBetreff(ev.target.value); setFreiVorschau(null); }}
+                 aria-label="Betreff" placeholder="Betreff — wird auch die Überschrift" style={{ width: "100%" }} />
+          <textarea className="pi-eingabe" value={freiText} onChange={(ev) => { setFreiText(ev.target.value); setFreiVorschau(null); }}
+                    aria-label="Nachricht" rows={5} placeholder="Deine Nachricht. Die Anrede setzt das System selbst — Leerzeile = neuer Absatz."
+                    style={{ width: "100%", resize: "vertical" }} />
+          <span className="pi-reihe">
+            <button type="button" className="pi-knopf still klein" disabled={!freiBetreff.trim() || !freiText.trim()}
+                    onClick={() => { void (async () => {
+                      const r = await api(`/agent/mail/${k.personId}/frei/vorschau`, { method: "POST", body: JSON.stringify({ betreff: freiBetreff, text: freiText }) });
+                      if (r.ok && r.json?.ok) setFreiVorschau(r.json); else melden("schlecht", "Keine Vorschau", r.json?.error || "Bitte erneut versuchen.");
+                    })(); }}>Vorschau</button>
+            {freiVorschau && (
+              <button type="button" className="pi-knopf klein" onClick={() => { void (async () => {
+                const r = await api(`/agent/mail/${k.personId}/frei`, { method: "POST", body: JSON.stringify({ betreff: freiBetreff, text: freiText }) });
+                if (r.ok && r.json?.ok) { melden("gut", "Verschickt", r.json.meldung); setFreiOffen(false); setFreiBetreff(""); setFreiText(""); setFreiVorschau(null); }
+                else melden("schlecht", "Nicht verschickt", r.json?.meldung || r.json?.error || "Bitte erneut versuchen.");
+              })(); }}>Jetzt senden</button>
             )}
-            {einmalPw && (
-              <div className="pi-stapel" style={{ background: "rgba(37,99,235,.12)", border: "1px solid rgba(96,165,250,.4)", borderRadius: 12, padding: "10px 14px" }}>
-                <span className="pi-luecke" style={{ color: "#dbeafe", fontWeight: 600 }}>Einmal-Passwort (wird genau EINMAL angezeigt):</span>
-                <b style={{ fontSize: 22, letterSpacing: ".08em", color: "#93c5fd", userSelect: "all" }}>{einmalPw.passwort}</b>
-                <span className="pi-fussnote">{einmalPw.hinweis}</span>
-                <span className="pi-reihe"><button type="button" className="pi-knopf still klein" onClick={() => setEinmalPw(null)}>Gelesen — ausblenden</button></span>
-              </div>
-            )}
-            {sperre && sitArt === "rechnung_offen" && (
-              <div className="pi-stapel">
-                <span className="pi-luecke" style={{ color: "#fde68a" }}>{sperre.grund}</span>
-                {sperre.ziel === "stammdaten" && (
-                  <span className="pi-reihe">
-                    <input className="pi-eingabe" value={mailNachtrag} onChange={(e) => setMailNachtrag(e.target.value)} placeholder="E-Mail nachtragen" type="email" inputMode="email" style={{ minWidth: 200 }} />
-                    <button type="button" className="pi-knopf still" disabled={!!laeuft || !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(mailNachtrag.trim())} onClick={() => void mailNachtragen()}>{laeuft === "mailnachtrag" ? "Speichert …" : "Speichern"}</button>
-                  </span>
-                )}
-                {sperre.ziel === "produkt" && <button type="button" className="pi-knopf still" onClick={() => setProduktOffen(true)}>Produkt anlegen</button>}
-              </div>
-            )}
-            {!k.telefonWaehlbar && k.telefon && <NummerLandNachtragen k={k} onFertig={onNeu} />}
-            {/* E-048 Nr. 1: VORHER Datum-/Uhrzeit-Freitext — NACHHER klickbare freie Zeiten. */}
-            {terminOffen && (
-              <SlotWahl laeuft={laeuft === "termin"} onBuchen={terminBuchen} onZu={() => setTerminOffen(false)} />
-            )}
-            {produktOffen && <ProduktDunkel k={k} aufKlappen={setProduktOffen} fertig={async (m) => { melden("gut", "Produkt gespeichert", m); await frisch(); onZaehler(); }} />}
-          </section>
-
-          {leitfadenAuf && <Leitfaden stufe={sitLeitfaden} startAuf />}
-
-          {/* E-330 (12.10.2026): Die Bonitätsauswertung als großer Knopf, wo man hinschaut — für jeden Kunden mit
-              bezahlter Buchung. Ein Klick, ein Kunde (kein Sammellauf: jede Auswertung kostet). Alles Weitere
-              (Anfordern, Sichtprüfung, Verwerfen, Fassungen) bleibt im Reiter „Dokumente“. */}
-          {buchungen.some((b) => b.bezahlt) && (
-            <BonitaetsauswertungKarte personId={k.personId} name={k.name} melden={melden} onDetails={() => setReiter("dokumente")} />
+            <button type="button" className="pi-knopf still klein" onClick={() => setFreiOffen(false)}>Abbrechen</button>
+          </span>
+          {freiVorschau && (
+            <iframe title="Vorschau" className="r-kundenakte-vorschau" srcDoc={freiVorschau.html} style={{ width: "100%", height: 360, border: "1px solid rgba(148,163,184,.25)", borderRadius: 10, background: "#f0f4fa" }} />
           )}
-
-          {/* ═══ GESPRÄCH ABSCHLIESSEN (Justin 24.08.) ═══
-              VORHER: „Ergebnis festhalten“ mit 4–5 gleichrangigen Knöpfen
-              (Termin gebucht (Mandat) · Nicht erreicht · Nummer falsch ·
-              Überlegt noch · Kein Interesse) — dieselben Wege standen zusätzlich
-              in der Fokus-Karte der Pipeline.
-              NACHHER: ZWEI Wege, so wie das Gespräch wirklich endet —
-              „Mandat angenommen“ (steht kein Termin, wird er direkt hier
-              gebucht und das Mandat danach automatisch verbucht) oder
-              „Kunde abgelehnt“ (danach der Grund). Die überfällige Rate behält
-              ihre eigenen Ausgänge (Reaktivierung, E-042a) — dort gibt es kein
-              neues Mandat zu gewinnen. */}
-          <Sek titel="Gespräch abschließen" erklaer={sitArt === "rate_ueberfaellig" ? "Wie ist das Reaktivierungs-Gespräch ausgegangen?" : "Zwei Wege: Mandat angenommen oder Kunde abgelehnt."}
-               kopfRechts={<button type="button" className="pi-link" onClick={() => setAlleErgebnisse((v) => !v)}>{alleErgebnisse ? "zurück" : "anderes Ergebnis"}</button>}>
-            {!alleErgebnisse && sitArt === "rate_ueberfaellig" && sitRate && (
-              <div className="pi-ew">
-                <div className="pi-reihe">
-                  <button type="button" className={`pi-knopf klein ${sitFeld === "zahlt_am" ? "" : "still"}`} disabled={!!laeuft} onClick={() => { setSitFeld(sitFeld === "zahlt_am" ? null : "zahlt_am"); setSitDatum(tagPlus(1)); }}>Zahlt Rate am …</button>
-                  <button type="button" className={`pi-knopf klein ${sitFeld === "ausgesetzt" ? "" : "still"}`} disabled={!!laeuft} onClick={() => setSitFeld(sitFeld === "ausgesetzt" ? null : "ausgesetzt")}>Ratenpause: 1 Monat aussetzen</button>
-                  <button type="button" className="pi-knopf klein still" disabled={!!laeuft} onClick={() => void sitRatenErgebnis("nicht_erreicht")}>{laeuft === "sit-nicht_erreicht" ? "…" : "Nicht erreicht"}</button>
-                  <button type="button" className="pi-knopf klein warn" disabled={!!laeuft} onClick={() => void sitRatenErgebnis("nummer_blockiert")}>{laeuft === "sit-nummer_blockiert" ? "…" : "Kein Kontakt mehr möglich"}</button>
-                </div>
-                {sitFeld === "zahlt_am" && (
-                  <div className="pi-ew-feld">
-                    <label>Zahlt am<input type="date" className="pi-eingabe" value={sitDatum} min={heuteIso()} onChange={(e) => setSitDatum(e.target.value)} /></label>
-                    <button type="button" className="pi-knopf klein" disabled={!!laeuft} onClick={() => void sitRatenErgebnis("zahlt_am", { zusageDatum: sitDatum })}>Speichern</button>
-                  </div>
-                )}
-                {/* 18.09.2026 (Team-Feedback, Priorität 5): Hier stand eine Zahlungszusage in
-                    30 Tagen — die Rate blieb überfällig, die Mahnungen liefen weiter. Jetzt
-                    rückt die Kette wirklich um einen Monat (server/lib/fiaon-ratenpause.ts). */}
-                {sitFeld === "ausgesetzt" && (
-                  <div className="pi-ew-feld">
-                    <label>Grund<input type="text" className="pi-eingabe" value={sitGrund} maxLength={300} onChange={(e) => setSitGrund(e.target.value)} /></label>
-                    <button type="button" className="pi-knopf klein" disabled={!!laeuft || sitGrund.trim().length < 5} onClick={() => void sitRatenErgebnis("ratenpause", { notiz: sitGrund.trim() })}>{laeuft === "sit-ratenpause" ? "…" : "Pause setzen"}</button>
-                    <small className="pi-sek-neben">Alle offenen Raten rücken einen Monat, Mahnungen ruhen bis zur neuen Fälligkeit. Buch danach oben den Termin – ausgesetzt ohne Gespräch verliert den Kunden.</small>
-                  </div>
-                )}
-              </div>
-            )}
-
-            {!alleErgebnisse && sitArt !== "rate_ueberfaellig" && (
-              <div className="pi-abschluss">
-                {/* Die zwei Wege — groß, klar, nebeneinander. */}
-                {abschluss === null && !abschlussTermin && (
-                  <div className="pi-abschluss-wege">
-                    <button type="button" className="pi-abschluss-weg gut" disabled={!!laeuft} onClick={() => void mandatBuchen()}>
-                      <Check size={20} strokeWidth={2} />
-                      <b>{laeuft === "mandat" ? "Speichert …" : "Mandat angenommen"}</b>
-                      <small>{hatTermin ? "Termin steht – zählt sofort zu deinem Bestand." : "Termin fehlt noch – du buchst ihn gleich hier."}</small>
-                    </button>
-                    <button type="button" className="pi-abschluss-weg warn" disabled={!!laeuft} onClick={() => setAbschluss("abgelehnt")}>
-                      <X size={20} strokeWidth={2} />
-                      <b>Kunde abgelehnt</b>
-                      <small>Danach wählst du den Grund.</small>
-                    </button>
-                  </div>
-                )}
-
-                {/* ── Mandat ohne Termin ────────────────────────────────────
-                    24.08.2026, Justin: „Was ist aber, wenn er einen Kunden hat,
-                    mit dem er sofort ALLES macht — oder der das Mandat annimmt
-                    und es keinen weiteren Termin gibt (warum auch immer)? Und
-                    der Satz ist unpassend … denke daher immer realitätsnahe."
-
-                    VORHER stand hier „Ein Mandat zählt mit gebuchtem Termin" —
-                    das las sich wie eine Bedingung fürs Mandat und war zudem
-                    falsch: Es geht um das Startgespräch, nicht um irgendeinen
-                    Termin. Und es gab KEINEN Weg vorbei: Wer im Gespräch schon
-                    alles erledigt hatte, musste einen Termin erfinden, um sein
-                    eigenes Mandat verbuchen zu können.
-
-                    NACHHER sagt der Satz, worum es geht, und darunter steht der
-                    zweite Weg für die Fälle, in denen es keinen Termin braucht.
-                    Der Grund wird festgehalten — sonst steht später ein Mandat
-                    ohne Startgespräch da und niemand weiß, warum. */}
-                {abschlussTermin && (
-                  <div className="pi-abschluss-schritt">
-                    <p className="pi-sek-satz">
-                      Wähle die Zeit für das <b>Startgespräch</b> mit deinem neuen Kunden – dort schaltest du sein Konto frei.
-                      Sobald der Termin steht, wird das Mandat automatisch verbucht.
-                    </p>
-                    <SlotWahl laeuft={laeuft === "termin" || laeuft === "mandat"}
-                              onBuchen={async (iso, label) => {
-                                const ok = await terminBuchen(iso, label);
-                                if (!ok) return false;
-                                setAbschlussTermin(false);
-                                await mandatVerbuchen(label);
-                                return true;
-                              }}
-                              onZu={() => setAbschlussTermin(false)} />
-                    <div className="pi-ohne-termin">
-                      <span>Es braucht keinen Termin?</span>
-                      {OHNE_TERMIN.map((g) => (
-                        <button key={g.key} type="button" className="pi-knopf still klein" disabled={!!laeuft}
-                                onClick={async () => {
-                                  setAbschlussTermin(false);
-                                  await mandatVerbuchen(undefined, g.notiz);
-                                }}>{g.text}</button>
-                      ))}
-                    </div>
-                  </div>
-                )}
-
-                {/* Ablehnung: der Grund. */}
-                {abschluss === "abgelehnt" && (
-                  <div className="pi-abschluss-schritt">
-                    <p className="pi-sek-satz">Warum ist das Mandat nicht zustande gekommen?</p>
-                    <div className="pi-reihe">
-                      <button type="button" className="pi-knopf klein still" disabled={!!laeuft} onClick={async () => { if (await ergebnis("nicht_erreicht")) setAbschluss(null); }}>{laeuft === "nicht_erreicht" ? "…" : "Nicht erreicht"}</button>
-                      <button type="button" className="pi-knopf klein still" disabled={!!laeuft} onClick={async () => { if (await ergebnis("nummer_falsch")) setAbschluss(null); }}>{laeuft === "nummer_falsch" ? "…" : "Nummer falsch"}</button>
-                      <button type="button" className={`pi-knopf klein ${sitFeld === "rueckruf" ? "" : "still"}`} disabled={!!laeuft} onClick={() => setSitFeld(sitFeld === "rueckruf" ? null : "rueckruf")}>Überlegt noch – Rückruf</button>
-                      <button type="button" className="pi-knopf klein warn" disabled={!!laeuft} onClick={async () => {
-                        if (!(await fragen({
-                          titel: `Mandat nicht zustande gekommen – ${k.name} hat kein Interesse?`,
-                          text: "Der Kunde wird gesperrt: Er erscheint bei keinem Mitarbeiter mehr und die Verteilung fasst ihn nicht mehr an. Zahlungs- und Vertragsdaten bleiben erhalten.",
-                          folge: "Der Vorgang steht mit Grund im Kontaktprotokoll.", ja: "Sperren", gefaehrlich: true,
-                        }))) return;
-                        await ergebnis("erreicht_abgelehnt", { notiz: "Mandat nicht zustande gekommen – kein Interesse, vom Kunden im Gespräch erklärt." });
-                      }}>{laeuft === "erreicht_abgelehnt" ? "…" : "Kein Interesse"}</button>
-                      <button type="button" className="pi-link" onClick={() => { setAbschluss(null); setSitFeld(null); }}>zurück</button>
-                    </div>
-                    {sitFeld === "rueckruf" && (
-                      <div className="pi-ew-feld">
-                        <label>Rückruf am<input type="date" className="pi-eingabe" value={sitDatum} min={heuteIso()} onChange={(e) => setSitDatum(e.target.value)} /></label>
-                        <label>Uhrzeit<input type="time" className="pi-eingabe" value={sitZeit} step={900} onChange={(e) => setSitZeit(e.target.value)} /></label>
-                        <button type="button" className="pi-knopf klein" disabled={!!laeuft} onClick={async () => { if (await ergebnis("rueckruf_termin", { terminDatum: sitDatum, terminZeit: sitZeit, notiz: "Mandat noch offen – Kunde überlegt, Rückruf vereinbart." })) { setSitFeld(null); setAbschluss(null); } }}>Speichern</button>
-                      </div>
-                    )}
-                  </div>
-                )}
-              </div>
-            )}
-            {alleErgebnisse && <ErgebnisWahlDunkel onErgebnis={(art, zusatz) => ergebnis(art, zusatz)} laeuft={laeuft} kundeName={k.name} vorgabeDatum={datumWert} fragen={fragen} personId={k.personId}
-                                                   kontext={sit?.wiedervorlage ? { versuche: Number(sit.wiedervorlage.versuche || 0), stufeA: sit.wiedervorlage.stufeA === true, frisch: sit.wiedervorlage.frisch === true } : null} />}
-          </Sek>
-
-          {/* E-046: Bei überfälliger Rate zeigt der Zahlungsbereich die RATE —
-              VORHER stand hier „Zahlungsdaten: gesperrt – alles bezahlt“
-              neben der offenen Rate (der gemeldete Widerspruch). */}
-          {sitArt === "rate_ueberfaellig" && sitRate ? (
-            <Sek titel="Offene Rate" erklaer="Diese Rate fehlt auf dem Konto. Referenz mitgeben – so ordnet die Buchhaltung die Zahlung sofort zu."
-                 kopfRechts={<button type="button" className="pi-knopf still klein" onClick={() => void ratenKopieren()}><Copy size={13} strokeWidth={1.75} /> {kopiert ? "Kopiert" : "Bankdaten kopieren"}</button>}>
-              <p className="pi-zweck-zahl">{sitRate.referenz ?? k.zahlung?.referenz ?? "—"}</p>
-              <p className="pi-sek-satz">Rate {sitRate.nr} · {eur(sitRate.betragCents)} · fällig {sitRate.faelligAm ? dtag(sitRate.faelligAm) : "—"} · per Überweisung</p>
-              {/* 19.09.2026 (E-194): VORHER stand hier der Einzugs-Grund — meist
-                  „kein Einzug eingerichtet, bitte einrichten lassen“. NACHHER
-                  steht hier, wie der Kunde wirklich zahlt. */}
-              <p className="pi-sek-satz leise">Jede Rate zahlt der Kunde per Überweisung — Bankverbindung und Verwendungszweck stehen in seiner Zahlungsmail und im Kundenbereich.</p>
-              <p className="pi-sek-satz leise">Zahlungen bestätigt der Admin von Hand – bis dahin gilt die Rate als offen.</p>
-              <div className="pi-reihe">
-                <button type="button" className="pi-knopf still klein" disabled={laeuft === "sit-erinnerung"} onClick={() => void sitErinnerung()}>{laeuft === "sit-erinnerung" ? "…" : "Zahlungserinnerung senden"}</button>
-                <button type="button" className="pi-link" onClick={() => setReiter("zahlungen")}>Alle Raten im Reiter „Zahlungen & Raten“</button>
-              </div>
-            </Sek>
-          ) : k.zahlung?.referenz && sitArt !== "alles_gut" ? (
-            <Sek titel="Verwendungszweck" erklaer="Die erste Zahlung ist immer eine Überweisung mit dieser Referenz – so ordnet die Buchhaltung das Geld dem Kunden zu."
-                 kopfRechts={<button type="button" className="pi-knopf still klein" disabled={!k.zahlung.klartext} onClick={() => void zahlungsdatenKopieren()} title="Empfänger, IBAN, Betrag und Verwendungszweck als Text — fertig für WhatsApp"><Copy size={13} strokeWidth={1.75} /> {kopiert ? "Kopiert" : "Zahlungsdaten kopieren"}</button>}>
-              <p className="pi-zweck-zahl">{k.zahlung.referenz}</p>
-              {kopiert && <p className="pi-sek-satz gut">Empfänger, IBAN, Betrag und Verwendungszweck liegen in der Zwischenablage.</p>}
-              {/* E-049 Nr. 2: Einträge springen in „Kunde bearbeiten“ (Daten-Reiter, Feld-Fokus). */}
-              <VertragsLuecke k={k} melden={melden} onNachtragen={(feldKey) => { setReiter("daten"); setBearbeiten(true); setBearbeitenFokus(feldKey); }} />
-              {!belegOffen ? (
-                <button type="button" className="pi-link" onClick={() => setBelegOffen(true)}>Überweisungsbeleg hinterlegen</button>
-              ) : (
-                <div style={{ display: "grid", gap: 8 }}>
-                  <p className="pi-sek-satz leise">Foto oder PDF der Überweisung. Es erscheint bei der Zahlungsprüfung neben dem Bankeingang. Gebucht wird dadurch nichts.</p>
-                  <div className="pi-reihe">
-                    <label style={{ display: "grid", gap: 4, flex: "1 1 220px" }}>
-                      <span className="pi-sek-satz leise" style={{ fontSize: 11 }}>Beleg (Foto oder PDF)</span>
-                      <input type="file" accept="image/*,application/pdf" className="pi-eingabe" style={{ paddingTop: 8 }} onChange={(e) => setBelegDatei(e.target.files?.[0] ?? null)} />
-                    </label>
-                    <label style={{ display: "grid", gap: 4, flex: "0 0 170px" }}>
-                      <span className="pi-sek-satz leise" style={{ fontSize: 11 }}>Überweisungsdatum</span>
-                      <input type="date" className="pi-eingabe" value={belegDatum} onChange={(e) => setBelegDatum(e.target.value)} max={new Date().toLocaleDateString("sv-SE", { timeZone: "Europe/Berlin" })} title="Überweisungsdatum laut Beleg" />
-                    </label>
-                  </div>
-                  <div className="pi-reihe">
-                    <input className="pi-eingabe" value={belegNotiz} onChange={(e) => setBelegNotiz(e.target.value)} placeholder="Notiz (freiwillig)" />
-                    <button type="button" className="pi-knopf klein" disabled={!belegDatei || !belegDatum || !!laeuft} onClick={() => void belegHochladen()}>
-                      {laeuft === "beleg" ? "Lädt …" : !belegDatei ? "Erst eine Datei wählen" : !belegDatum ? "Erst das Datum angeben" : "Hinterlegen"}
-                    </button>
-                    <button type="button" className="pi-link" onClick={() => { setBelegOffen(false); setBelegDatei(null); }}>Abbrechen</button>
-                  </div>
-                </div>
-              )}
-            </Sek>
-          ) : null}
-
-          {(k.nichtErreicht >= 2 || k.ruhtSeit) && (
-            <Sek titel="Vorgeschichte" erklaer="Was mit diesem Kunden schon versucht wurde – damit niemand zum fünften Mal dieselbe Nummer wählt.">
-              <p className={k.ruhtSeit ? "pi-sek-satz leise" : "pi-sek-satz warn"}>
-                {k.nichtErreicht}× nicht erreicht
-                {k.letzterKontakt && `, zuletzt ${dtag(k.letzterKontakt)}`}
-                {k.terminlinkMailAm && `, Terminlink versandt ${dtag(k.terminlinkMailAm)}`}
-              </p>
-              {k.ruhtSeit && <p className="pi-sek-satz leise">Ruht bis {k.wiedervorlage ? dtag(k.wiedervorlage) : "zur Wiedervorlage"}. Nicht anrufen — er hat den Terminlink und meldet sich selbst.</p>}
-              {!k.email && (
-                <div className="pi-reihe">
-                  <p className="pi-sek-satz leise">Keine E-Mail hinterlegt — es ging keine Mail raus.</p>
-                  <button type="button" className="pi-knopf still klein" onClick={() => void terminlinkKopieren()}><Copy size={13} strokeWidth={1.75} /> {linkKopiert ? "Kopiert" : "Terminlink für WhatsApp kopieren"}</button>
-                </div>
-              )}
-            </Sek>
+        </div>
+      )}
+      {einmalPw && (
+        <div className="pi-stapel r-kundenakte-box r-kundenakte-einmal" ref={einmalRef} style={{ background: "rgba(37,99,235,.12)", border: "1px solid rgba(96,165,250,.4)", borderRadius: 12, padding: "10px 14px" }}>
+          <span className="pi-luecke r-kundenakte-einmal-titel" style={{ color: "#dbeafe", fontWeight: 600 }}>Einmal-Passwort (wird genau EINMAL angezeigt):</span>
+          <b className="r-kundenakte-einmal-pw" style={{ fontSize: 22, letterSpacing: ".08em", color: "#93c5fd", userSelect: "all" }}>{einmalPw.passwort}</b>
+          <span className="pi-fussnote">{einmalPw.hinweis}</span>
+          <span className="pi-reihe"><button type="button" className="pi-knopf still klein" onClick={() => setEinmalPw(null)}>Gelesen — ausblenden</button></span>
+        </div>
+      )}
+    </>
+  );
+  const sperreTeil = (
+    <>
+      {sperre && sitArt === "rechnung_offen" && (
+        <div className="pi-stapel r-kundenakte-box r-kundenakte-sperre">
+          <span className="pi-luecke r-kundenakte-sperre-grund" style={{ color: "#fde68a" }}>{sperre.grund}</span>
+          {sperre.ziel === "stammdaten" && (
+            <span className="pi-reihe">
+              <input className="pi-eingabe" value={mailNachtrag} onChange={(e) => setMailNachtrag(e.target.value)} placeholder="E-Mail nachtragen" aria-label="E-Mail-Adresse nachtragen" type="email" inputMode="email" style={{ minWidth: 200 }} />
+              <button type="button" className="pi-knopf still" disabled={!!laeuft || !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(mailNachtrag.trim())} onClick={() => void mailNachtragen()}>{laeuft === "mailnachtrag" ? "Speichert …" : "Speichern"}</button>
+            </span>
           )}
-
-          {/* ═══ MEIN FIAON — was der Kunde in seinem Bereich sieht ═══
-              06.09.2026 (Scheibe 7): Bisher konnte niemand im Team nachsehen,
-              was im neuen Kundenbereich steht — Weg, Ansprüche, Girokonto.
-              Genau daran scheiterten Rückfragen am Telefon. Die Karte lädt
-              selbst und trägt den einen Knopf „Girokonto eröffnet“. */}
-          {/* E-IT-B (08.10.2026): Konto & Karte auch im Überblick — Stand der Einladung und „E-Mail erneut senden“. */}
-          <KontoKarteKurz personId={k.personId} melden={melden} onAkte={() => setReiter("antrag")} onDaten={() => setReiter("daten")} />
-          {/* E-386 (16.10.2026): Partner-Termin (Kooperationsvertrag) — nur sichtbar, wenn es einen angenommenen Partner gibt. */}
-          <PartnerTerminKarte personId={k.personId} melden={melden} />
-          <KundenbereichKarte personId={k.personId} />
-          <ArasKarte personId={k.personId} melden={melden} />
-        </>}
-
-        {/* ═══ ZAHLUNGEN & RATEN ═══ */}
-        {reiter === "zahlungen" && <>
-          <Sek titel="Buchungen" erklaer="Jede Bestellung dieses Kunden – was gebucht ist, was bezahlt ist, was offen bleibt."
-               kopfRechts={auswahl.size > 0 ? (
-                 <span className="pi-reihe">
-                   <button type="button" className="pi-knopf warn klein" disabled={laeuft === "arch-auswahl"} onClick={() => void auswahlWegraeumen()}>{laeuft === "arch-auswahl" ? "Wird weggeräumt …" : `Auswahl wegräumen (${auswahl.size})`}</button>
-                   <button type="button" className="pi-link" onClick={() => setAuswahl(new Set())}>aufheben</button>
-                 </span>
-               ) : undefined}>
-            {buchungen.length === 0 && <p className="pi-sek-satz leise">Noch keine Bestellung. Unter „Überblick“ legst du ein Produkt an.</p>}
-            {buchungen.map((b) => (
-              <div key={b.ref} className={`pi-buchung${b.bezahlt ? " bezahlt" : b.erledigt ? " erledigt" : " offen"}`}>
-                <b>{b.bezeichnung}</b>
-                <span className={`art${b.art === "bonitaet" ? " zusatz" : ""}`}>{b.art === "bonitaet" ? "Zusatz" : "Paket"}</span>
-                {b.betragCents != null && <span className="betrag">{eur(b.betragCents)}</span>}
-                <span className="zustand">{b.zahlungText}</span>
-                {!b.erledigt && <a href={`/api/fiaon/agent/customers/${encodeURIComponent(b.ref)}/invoice.pdf`} target="_blank" rel="noreferrer">Rechnung (PDF) <ExternalLink size={11} /></a>}
-                <span className="rechts">gestellt {b.gestelltAm ? dtag(b.gestelltAm) : "—"}{b.faelligAm && !b.bezahlt && ` · fällig ${dtag(b.faelligAm)}`}</span>
-                {/* §16 (E-044): VORHER stand hier der Servertext k.karte.text – NACHHER die Vollständigkeits-Weiche. */}
-                {b.art !== "bonitaet" && b.bezahlt && <span className="voll">Karte: {kartenText}</span>}
-                {b.verwendungszweck && !b.bezahlt && <span className="voll mono">Verwendungszweck: {b.verwendungszweck}</span>}
-                {!b.bezahlt && !b.erledigt && buchungen.filter((x) => !x.erledigt).length > 1 && (
-                  <span className="rechts" style={{ display: "inline-flex", gap: 10, alignItems: "center" }}>
-                    <label><input type="checkbox" checked={auswahl.has(b.ref)} onChange={() => umschalten(b.ref)} aria-label={`${b.bezeichnung} zum Wegräumen auswählen`} /> wählen</label>
-                    <button type="button" className="pi-link" style={{ color: "#fcd34d" }} disabled={laeuft === `arch-${b.ref}` || laeuft === "arch-auswahl"} onClick={() => void buchungWegraeumen(b)}>{laeuft === `arch-${b.ref}` ? "…" : "Doppelt — wegräumen"}</button>
-                  </span>
-                )}
-              </div>
-            ))}
-            {offeneBuchungen.length >= 2 && (
-              <p className="pi-sek-satz" style={{ color: "#bfdbfe" }}>
-                {gemeldet.length === 1
-                  ? <>Der Kunde hat für <b style={{ color: "#fff" }}>{gemeldet[0].bezeichnung}</b> eine Zahlung gemeldet — sehr wahrscheinlich die gewollte Buchung. Die anderen kannst du wegräumen.</>
-                  : <>{offeneBuchungen.length} offene Buchungen. Frag am Telefon, welche der Kunde will — die anderen räumst du hier weg.</>}
-              </p>
-            )}
-            {offeneBuchungen.length > 0 && <p className="pi-sek-satz warn">Offen insgesamt: <b style={{ color: "#fff" }}>{eur(offeneBuchungen.reduce((s, b) => s + (b.betragCents ?? 0), 0))}</b></p>}
-          </Sek>
-          <RatenBlock k={k} melden={melden} fragen={fragen} onZaehler={onZaehler} />
-        </>}
-
-        {/* ═══ GESPRÄCHE ═══ */}
-        {reiter === "gespraeche" && <>
-          <Sek titel="Verlauf" erklaer="Jedes festgehaltene Ergebnis und jede Notiz – wer wann was mit diesem Kunden besprochen hat."
-               kopfRechts={<small className="pi-sek-neben">{wartezeit(k.letzterKontakt)}</small>}>
-            {!verlauf && <p className="pi-sek-satz leise">Lade …</p>}
-            {verlauf && verlauf.length === 0 && <p className="pi-sek-satz leise">Noch kein Eintrag.</p>}
-            {verlauf && verlauf.length > 0 && (
-              <ul className="pi-protokoll">
-                {verlauf.map((v: any, i: number) => (
-                  <li key={v.id ?? i}>
-                    <b>{new Date(v.am).toLocaleString("de-DE", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" })}</b>
-                    {" · "}<span>{v.von || v.agentName || v.agent || "System"}: {
-                      /* E-168 (Team-Feedback Punkt 7): „Erreicht – zahlt am" ohne Datum ist keine verwertbare Information. */
-                      v.ergebnis === "erreicht_zahlt_am" && v.zusagedatum ? `Erreicht — zahlt am ${dtag(v.zusagedatum)}`
-                        : (ERGEBNIS_TEXT as Record<string, string>)[String(v.ergebnis)] || (v.art === "note" ? "Notiz" : v.art)}</span>
-                    {v.notiz && <> — {v.notiz}</>}
-                    {/* „Irrtümlich erfasst?" (P12, 01.09.2026): Soft-Storno über den
-                        bestehenden Server-Weg — nicht gelöscht, sondern markiert. */}
-                    {v.meins && v.id && (
-                      <button type="button"
-                              style={{ marginLeft: 6, fontSize: 11, background: "none", border: "none", cursor: "pointer", textDecoration: "underline dotted", color: "inherit", opacity: 0.65 }}
-                              onClick={async () => {
-                                if (!window.confirm("Eintrag als irrtümlich markieren? Er wird nicht gelöscht, sondern durchgestrichen im Protokoll dokumentiert.")) return;
-                                const r = await api(`/agent/log/${v.id}/void`, { method: "POST", body: "{}" });
-                                if (r.ok) void verlaufNachladen();
-                                else window.alert(r.json?.error || "Konnte den Eintrag nicht stornieren.");
-                              }}>
-                        Irrtümlich?
-                      </button>
-                    )}
-                  </li>
-                ))}
-              </ul>
-            )}
+          {sperre.ziel === "produkt" && <button type="button" className="pi-knopf still" onClick={() => setProduktOffen(true)}>Produkt anlegen</button>}
+        </div>
+      )}
+      {!k.telefonWaehlbar && k.telefon && <NummerLandNachtragen k={k} onFertig={onNeu} />}
+    </>
+  );
+  const terminTeil = (
+    <>
+      {/* E-048 Nr. 1: VORHER Datum-/Uhrzeit-Freitext — NACHHER klickbare freie Zeiten. */}
+      {terminOffen && (
+        <div className="r-kundenakte-termin" ref={terminRef}>
+          <span className="r-kundenakte-box-titel">Termin buchen — freie Zeit antippen, dann bestätigen</span>
+          <SlotWahl laeuft={laeuft === "termin"} onBuchen={terminBuchen} onZu={() => setTerminOffen(false)} />
+        </div>
+      )}
+    </>
+  );
+  const produktTeil = (
+    <>
+      {produktOffen && <div ref={produktRef}><ProduktDunkel k={k} aufKlappen={setProduktOffen} fertig={async (m) => { melden("gut", "Produkt gespeichert", m); await frisch(); onZaehler(); }} /></div>}
+    </>
+  );
+  const leitfadenTeil = (
+    <>
+      {leitfadenAuf && <div ref={leitfadenRef} className="r-kundenakte-leitfaden-in-akte"><Leitfaden stufe={sitLeitfaden} startAuf onZu={() => setLeitfadenAuf(false)} /></div>}
+    </>
+  );
+  const bonitaetTeil = (
+    <>
+      {/* E-330 (12.10.2026): Die Bonitätsauswertung als großer Knopf, wo man hinschaut — für jeden Kunden mit
+          bezahlter Buchung. Ein Klick, ein Kunde (kein Sammellauf: jede Auswertung kostet). Alles Weitere
+          (Anfordern, Sichtprüfung, Verwerfen, Fassungen) bleibt im Reiter „Dokumente“. */}
+      {buchungen.some((b) => b.bezahlt) && (
+        <BonitaetsauswertungKarte personId={k.personId} name={k.name} melden={melden} onDetails={() => zuReiter("dokumente")} />
+      )}
+    </>
+  );
+  const abschlussTeil = (
+    <>
+      {/* ═══ GESPRÄCH ABSCHLIESSEN (Justin 24.08.) ═══
+          VORHER: „Ergebnis festhalten“ mit 4–5 gleichrangigen Knöpfen
+          (Termin gebucht (Mandat) · Nicht erreicht · Nummer falsch ·
+          Überlegt noch · Kein Interesse) — dieselben Wege standen zusätzlich
+          in der Fokus-Karte der Pipeline.
+          NACHHER: ZWEI Wege, so wie das Gespräch wirklich endet —
+          „Mandat angenommen“ (steht kein Termin, wird er direkt hier
+          gebucht und das Mandat danach automatisch verbucht) oder
+          „Kunde abgelehnt“ (danach der Grund). Die überfällige Rate behält
+          ihre eigenen Ausgänge (Reaktivierung, E-042a) — dort gibt es kein
+          neues Mandat zu gewinnen. */}
+      <Sek titel={cockpit ? "Ergebnis eintragen" : "Gespräch abschließen"} erklaer={sitArt === "rate_ueberfaellig" ? "Wie ist das Reaktivierungs-Gespräch ausgegangen?" : cockpit ? "Ein Tipp nach dem Gespräch – unter jedem Knopf steht, wann der Mensch wieder dran ist." : "Zwei Wege: Mandat angenommen oder Kunde abgelehnt."}
+           kopfRechts={cockpit ? undefined : <button type="button" className="pi-link" aria-expanded={alleErgebnisse} onClick={() => setAlleErgebnisse((v) => !v)}>{alleErgebnisse ? "zurück" : "anderes Ergebnis"}</button>}>
+        {(cockpit || !alleErgebnisse) && sitArt === "rate_ueberfaellig" && sitRate && (
+          <div className="pi-ew">
             <div className="pi-reihe">
-              <input className="pi-eingabe" value={notiz} onChange={(e) => setNotiz(e.target.value)} placeholder="Notiz hinzufügen"
-                     onKeyDown={(e) => { if (e.key === "Enter" && notiz.trim().length >= 2 && !laeuft) void ergebnis("notiz"); }} />
-              <button type="button" className="pi-knopf klein" disabled={notiz.trim().length < 2 || !!laeuft} onClick={() => void ergebnis("notiz")}>{laeuft === "notiz" ? "…" : "Speichern"}</button>
+              <button type="button" className={`pi-knopf klein ${sitFeld === "zahlt_am" ? "" : "still"}`} disabled={!!laeuft} onClick={() => { setSitFeld(sitFeld === "zahlt_am" ? null : "zahlt_am"); setSitDatum(tagPlus(1)); }}>Zahlt Rate am …</button>
+              <button type="button" className={`pi-knopf klein ${sitFeld === "ausgesetzt" ? "" : "still"}`} disabled={!!laeuft} onClick={() => setSitFeld(sitFeld === "ausgesetzt" ? null : "ausgesetzt")}>Ratenpause: 1 Monat aussetzen</button>
+              <button type="button" className="pi-knopf klein still" disabled={!!laeuft} onClick={() => void sitRatenErgebnis("nicht_erreicht")}>{laeuft === "sit-nicht_erreicht" ? "…" : "Nicht erreicht"}</button>
+              <button type="button" className="pi-knopf klein warn" disabled={!!laeuft} onClick={() => void sitRatenErgebnis("nummer_blockiert")}>{laeuft === "sit-nummer_blockiert" ? "…" : "Kein Kontakt mehr möglich"}</button>
             </div>
-          </Sek>
-          <Sek titel="Anrufe & Aufnahmen" erklaer="Jeder Anruf über das System – mit Aufnahme und Zusammenfassung, solange die Aufbewahrungsfrist läuft.">
-            {anrufe === null && <p className="pi-sek-satz leise">Lade Anrufe …</p>}
-            {anrufe && anrufe.length === 0 && <p className="pi-sek-satz leise">Noch kein Anruf über das System. Anrufe von Hand tauchen hier nicht auf – halte ihr Ergebnis im Verlauf fest.</p>}
-            {anrufe && anrufe.map((a: any) => (
-              <div key={a.id} className="pi-anruf">
-                <div className="pi-anruf-kopf">
-                  <b>{a.richtung === "eingehend" ? "Kunde rief an" : "Anruf an den Kunden"}</b>
-                  <span>{new Date(a.beginn).toLocaleString("de-DE", { timeZone: "Europe/Berlin", day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" })}{a.dauer_sek ? ` · ${Math.round(Number(a.dauer_sek) / 60)} Min` : ""}{a.agent ? ` · ${a.agent}` : ""}</span>
-                </div>
-                {a.zusammenfassung && <p className="pi-sek-satz leise">{a.zusammenfassung}</p>}
-                {a.hat_aufnahme && <AnrufPlayer anrufId={Number(a.id)} ton="dunkel" />}
-              </div>
-            ))}
-          </Sek>
-          {/* Der Sprachvermerk steht direkt hinter den Anrufen — dort wird er
-              gefüllt, gleich nachdem jemand die Barriere erlebt hat. */}
-          <Sprachvermerk personId={k.personId} />
-          <Betreuer personId={k.personId} aktuell={k.betreuer ?? null} onFertig={() => void frisch()} />
-          <Sek titel="Kein echter Kunde?" erklaer="Melden statt löschen – die Vertriebsleitung prüft, der Kunde bleibt bis zur Entscheidung in deiner Liste.">
-            {!testOffen ? (
-              <button type="button" className="pi-link" style={{ justifySelf: "start" }} onClick={() => setTestOffen(true)}>Als Testeintrag melden</button>
-            ) : (
-              <div className="pi-reihe">
-                <input className="pi-eingabe" value={testNotiz} onChange={(e) => setTestNotiz(e.target.value)} placeholder="Woran erkennst du das? (ein Satz)" />
-                <button type="button" className="pi-knopf still klein" disabled={testNotiz.trim().length < 5 || !!laeuft} onClick={() => void testeintragMelden()}>{laeuft === "test" ? "Meldet …" : "Melden"}</button>
-                <button type="button" className="pi-link" onClick={() => { setTestOffen(false); setTestNotiz(""); }}>Abbrechen</button>
+            {sitFeld === "zahlt_am" && (
+              <div className="pi-ew-feld" ref={sitFeldRef}>
+                <label>Zahlt am<input type="date" className="pi-eingabe" value={sitDatum} min={heuteIso()} onChange={(e) => setSitDatum(e.target.value)} /></label>
+                <button type="button" className="pi-knopf klein" disabled={!!laeuft} onClick={() => void sitRatenErgebnis("zahlt_am", { zusageDatum: sitDatum })}>Speichern</button>
               </div>
             )}
-          </Sek>
-        </>}
+            {/* 18.09.2026 (Team-Feedback, Priorität 5): Hier stand eine Zahlungszusage in
+                30 Tagen — die Rate blieb überfällig, die Mahnungen liefen weiter. Jetzt
+                rückt die Kette wirklich um einen Monat (server/lib/fiaon-ratenpause.ts). */}
+            {sitFeld === "ausgesetzt" && (
+              <div className="pi-ew-feld" ref={sitFeldRef}>
+                <label>Grund<input type="text" className="pi-eingabe" value={sitGrund} maxLength={300} onChange={(e) => setSitGrund(e.target.value)} /></label>
+                <button type="button" className="pi-knopf klein" disabled={!!laeuft || sitGrund.trim().length < 5} onClick={() => void sitRatenErgebnis("ratenpause", { notiz: sitGrund.trim() })}>{laeuft === "sit-ratenpause" ? "…" : "Pause setzen"}</button>
+                <small className="pi-sek-neben">Alle offenen Raten rücken einen Monat, Mahnungen ruhen bis zur neuen Fälligkeit. Buch danach oben den Termin – ausgesetzt ohne Gespräch verliert den Kunden.</small>
+              </div>
+            )}
+          </div>
+        )}
 
-        {/* ═══ E-MAILS ═══ */}
-        {reiter === "mails" && (<>
-          {/* 18.09.2026 (Team-Feedback Priorität 6): der ganze Mailverkehr — auch was der Kunde schrieb. */}
-          {/* 25.09.2026 (E-240): Die Route liefert seit dem 24.09. auch WhatsApp — der Satz sagt es jetzt. */}
-          <Sek titel="Schriftverkehr" erklaer="Jede E-Mail und WhatsApp zwischen Kunde und FIAON: was er geschrieben hat, was Mara oder du geantwortet hast, was automatisch rausging. Offene Entwürfe stehen oben.">
-            <Schriftverkehr personId={k.personId} />
-          </Sek>
-          <Sek titel="Versand" erklaer="Was an diesen Kunden rausging und was du erneut schicken kannst. Freie E-Mails mit Vorschau öffnen im Sendefenster darüber."
-               kopfRechts={<button type="button" className="pi-knopf klein" onClick={() => setSendeMenue(true)}><Mail size={13} strokeWidth={1.75} /> E-Mail senden</button>}>
-            <Versandzentrum personId={k.personId} />
-          </Sek>
-        </>)}
+        {(cockpit || !alleErgebnisse) && sitArt !== "rate_ueberfaellig" && (
+          <div className="pi-abschluss">
+            {/* Die zwei Wege — groß, klar, nebeneinander. */}
+            {abschluss === null && !abschlussTermin && (
+              <div className="pi-abschluss-wege">
+                <button type="button" className="pi-abschluss-weg gut" disabled={!!laeuft} onClick={() => void mandatBuchen()}>
+                  <Check size={20} strokeWidth={2} />
+                  <b>{laeuft === "mandat" ? "Speichert …" : "Mandat angenommen"}</b>
+                  <small>{hatTermin ? "Termin steht – zählt sofort zu deinem Bestand." : "Termin fehlt noch – du buchst ihn gleich hier."}</small>
+                </button>
+                <button type="button" className="pi-abschluss-weg warn" disabled={!!laeuft} onClick={() => setAbschluss("abgelehnt")}>
+                  <X size={20} strokeWidth={2} />
+                  <b>Kunde abgelehnt</b>
+                  <small>Danach wählst du den Grund.</small>
+                </button>
+              </div>
+            )}
 
-        {/* ═══ DOKUMENTE ═══ */}
-        {reiter === "dokumente" && (
-          <Sek titel="Dokumente" erklaer="Was zum Kunden vorliegt – Ausweis, Kontoauszug, Auskunft. Schickt der Kunde dir etwas per Mail oder WhatsApp, weil er im Portal nicht weiterkommt, lädst du es hier für ihn hoch.">
-            {doku === null && <p className="pi-sek-satz leise">Lade den Stand …</p>}
-            {doku === "fehlt" && <p className="pi-sek-satz leise">Zu diesem Kunden liegt noch keine Bestellung mit Unterlagen vor.</p>}
-            {doku && doku !== "fehlt" && (
-              <>
-                {/* E-IT-C (08.10.2026): Je Unterlage die Dateiliste mit Lese-Befund — Hinzufügen, Alles
-                    ersetzen, Entfernen (mit Grund, bleibt im Archiv), Geprüft, Neu lesen. Vorher kannte die
-                    Akte nur „Ersetzen“ (alles neu wählen) und „Löschen“ (ohne Archiv). */}
-                <UnterlagenAkte personId={k.personId} ton="dunkel" melden={(t, titel, text) => melden(t, titel, text)}
-                                onGeaendert={() => { void dokuLaden(); void frisch(); }} />
-                {/* Integration E-IT-C × E-IT-D (08.10.2026, 4a): Fehlt die Auskunft, sagt die Akte ihre Stufe („Bezahlt am … —
-                    Beschaffung wartet auf …“) statt nur „fehlt“ — derselbe Satz wie vorher in der alten Dokumentliste. */}
-                {!(doku.dokumente || []).some((d: any) => d.art === "schufa" && d.vorhanden) && auskunftStufenSatz(doku.auskunft) && (
-                  <p className="pi-sek-satz leise" data-fiaon="auskunft-stufe" style={{ marginTop: 6 }}>Bonitätsauskunft: {auskunftStufenSatz(doku.auskunft)}</p>
-                )}
-                {/* 18.09.2026 (Team-Feedback Priorität 1): Nichts geht verloren — ersetzte Fassungen bleiben abrufbar. */}
-                {Array.isArray(doku.fruehere) && doku.fruehere.length > 0 && (
-                  <p className="pi-sek-satz leise" style={{ marginTop: 6 }}>
-                    Frühere Fassungen:{" "}
-                    {doku.fruehere.map((f: any, i: number) => {
-                      const label = (doku.dokumente || []).find((d: any) => d.art === f.art)?.label ?? f.art;
-                      const am = new Date(f.am).toLocaleDateString("de-DE", { timeZone: "Europe/Berlin", day: "2-digit", month: "2-digit" });
-                      return (
-                        <span key={f.id}>
-                          {i > 0 && " · "}
-                          <a className="pi-link" href={`/api/fiaon/agent/dokumente/${k.personId}/archiv/${f.id}`} target="_blank" rel="noreferrer">{label} vom {am}</a>
-                        </span>
-                      );
-                    })}
-                  </p>
-                )}
-                {/* E-IT-D (08.10.2026, 4b/4c): FIAON Finanz- und Bonitätsauswertung — Voraussetzungen, Anfordern mit einem Klick, Entwurf, Freigabe. */}
-                <FinanzauswertungAkte personId={k.personId} melden={melden} onNeu={() => void dokuLaden()} />
-                {/* E-175: Was in der Auskunft STEHT — nicht nur, dass sie da ist. */}
-                {(doku.dokumente || []).some((d: any) => d.art === "schufa" && d.vorhanden) && doku.ref && (
-                  <BonitaetsBefund bestellRef={String(doku.ref)} melden={melden} />
-                )}
-                {/* E-178: Was im Kontoauszug STEHT — gerechnet, gegen den Saldo geprüft. */}
-                {(doku.dokumente || []).some((d: any) => d.art === "kontoauszug" && d.vorhanden) && doku.ref && (
-                  <FinanzBefund bestellRef={String(doku.ref)} melden={melden} />
-                )}
-                {/* P13 (28.08.2026): Die Bank-Anleitungen zum VORLESEN am
-                    Telefon — dieselbe Quelle wie im Kundenportal. */}
-                <details>
-                  <summary className="pi-sek-satz" style={{ cursor: "pointer", fontWeight: 600 }}>
-                    Wo findet der Kunde seine Kontoauszüge? (zum Vorlesen, je Bank)
-                  </summary>
-                  <div style={{ display: "grid", gap: 10, marginTop: 8 }}>
-                    {BANK_ANLEITUNGEN.map((b) => (
-                      <div key={b.name}>
-                        <b style={{ fontSize: 12.5 }}>{b.name}</b>
-                        <ol style={{ margin: "3px 0 0", paddingLeft: 18, fontSize: 12, opacity: .85, display: "grid", gap: 2 }}>
-                          {b.schritte.map((sch, i) => <li key={i}>{sch}</li>)}
-                        </ol>
-                      </div>
-                    ))}
-                    <p className="pi-sek-satz leise">{AUSZUG_GRUNDSATZ}</p>
+            {/* ── Mandat ohne Termin ────────────────────────────────────
+                24.08.2026, Justin: „Was ist aber, wenn er einen Kunden hat,
+                mit dem er sofort ALLES macht — oder der das Mandat annimmt
+                und es keinen weiteren Termin gibt (warum auch immer)? Und
+                der Satz ist unpassend … denke daher immer realitätsnahe."
+
+                VORHER stand hier „Ein Mandat zählt mit gebuchtem Termin" —
+                das las sich wie eine Bedingung fürs Mandat und war zudem
+                falsch: Es geht um das Startgespräch, nicht um irgendeinen
+                Termin. Und es gab KEINEN Weg vorbei: Wer im Gespräch schon
+                alles erledigt hatte, musste einen Termin erfinden, um sein
+                eigenes Mandat verbuchen zu können.
+
+                NACHHER sagt der Satz, worum es geht, und darunter steht der
+                zweite Weg für die Fälle, in denen es keinen Termin braucht.
+                Der Grund wird festgehalten — sonst steht später ein Mandat
+                ohne Startgespräch da und niemand weiß, warum. */}
+            {abschlussTermin && (
+              <div className="pi-abschluss-schritt" ref={abschlussRef}>
+                <p className="pi-sek-satz">
+                  Wähle die Zeit für das <b>Startgespräch</b> mit deinem neuen Kunden – dort schaltest du sein Konto frei.
+                  Sobald der Termin steht, wird das Mandat automatisch verbucht.
+                </p>
+                <SlotWahl laeuft={laeuft === "termin" || laeuft === "mandat"}
+                          onBuchen={async (iso, label) => {
+                            const ok = await terminBuchen(iso, label);
+                            if (!ok) return false;
+                            setAbschlussTermin(false);
+                            await mandatVerbuchen(label);
+                            return true;
+                          }}
+                          onZu={() => setAbschlussTermin(false)} />
+                <div className="pi-ohne-termin">
+                  <span>Es braucht keinen Termin?</span>
+                  {OHNE_TERMIN.map((g) => (
+                    <button key={g.key} type="button" className="pi-knopf still klein" disabled={!!laeuft}
+                            onClick={async () => {
+                              setAbschlussTermin(false);
+                              await mandatVerbuchen(undefined, g.notiz);
+                            }}>{g.text}</button>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {/* Ablehnung: der Grund. */}
+            {abschluss === "abgelehnt" && (
+              <div className="pi-abschluss-schritt" ref={abschlussRef}>
+                <p className="pi-sek-satz">Warum ist das Mandat nicht zustande gekommen?</p>
+                <div className="pi-reihe">
+                  <button type="button" className="pi-knopf klein still" disabled={!!laeuft} onClick={async () => { if (await ergebnis("nicht_erreicht")) setAbschluss(null); }}>{laeuft === "nicht_erreicht" ? "…" : "Nicht erreicht"}</button>
+                  <button type="button" className="pi-knopf klein still" disabled={!!laeuft} onClick={async () => { if (await ergebnis("nummer_falsch")) setAbschluss(null); }}>{laeuft === "nummer_falsch" ? "…" : "Nummer falsch"}</button>
+                  <button type="button" className={`pi-knopf klein ${sitFeld === "rueckruf" ? "" : "still"}`} disabled={!!laeuft} onClick={() => setSitFeld(sitFeld === "rueckruf" ? null : "rueckruf")}>Überlegt noch – Rückruf</button>
+                  <button type="button" className="pi-knopf klein warn" disabled={!!laeuft} onClick={async () => {
+                    if (!(await fragen({
+                      titel: `Mandat nicht zustande gekommen – ${k.name} hat kein Interesse?`,
+                      text: "Der Kunde wird gesperrt: Er erscheint bei keinem Mitarbeiter mehr und die Verteilung fasst ihn nicht mehr an. Zahlungs- und Vertragsdaten bleiben erhalten.",
+                      folge: "Der Vorgang steht mit Grund im Kontaktprotokoll.", ja: "Sperren", gefaehrlich: true,
+                    }))) return;
+                    await ergebnis("erreicht_abgelehnt", { notiz: "Mandat nicht zustande gekommen – kein Interesse, vom Kunden im Gespräch erklärt." });
+                  }}>{laeuft === "erreicht_abgelehnt" ? "…" : "Kein Interesse"}</button>
+                  <button type="button" className="pi-link" onClick={() => { setAbschluss(null); setSitFeld(null); }}>zurück</button>
+                </div>
+                {sitFeld === "rueckruf" && (
+                  <div className="pi-ew-feld" ref={sitFeldRef}>
+                    <label>Rückruf am<input type="date" className="pi-eingabe" value={sitDatum} min={heuteIso()} onChange={(e) => setSitDatum(e.target.value)} /></label>
+                    <label>Uhrzeit<input type="time" className="pi-eingabe" value={sitZeit} step={900} onChange={(e) => setSitZeit(e.target.value)} /></label>
+                    <button type="button" className="pi-knopf klein" disabled={!!laeuft} onClick={async () => { if (await ergebnis("rueckruf_termin", { terminDatum: sitDatum, terminZeit: sitZeit, notiz: "Mandat noch offen – Kunde überlegt, Rückruf vereinbart." })) { setSitFeld(null); setAbschluss(null); } }}>Speichern</button>
                   </div>
-                </details>
-                <p className="pi-sek-satz leise">PDF oder Foto (JPG, PNG, iPhone-HEIC) bis 50 MB je Datei, höchstens 20 je Unterlage — jede Datei wird angehängt, die Akte-Fassung bindet sie zusammen. Jeder Upload steht mit deinem Namen im Verlauf – ein Ausweis, der ohne Zutun des Kunden in der Akte auftaucht, muss erklärbar bleiben.</p>
-                <p className="pi-sek-satz leise">Vollständig heißt: Paket bezahlt, SCHUFA (74 €) bezahlt, Kontoauszug und Ausweis da – erst dann liegt der Kunde bei FIAON zur Bearbeitung. Stand: {kartenText}.</p>
-              </>
-            )}
-          </Sek>
-        )}
-
-        {/* ═══ SEIN ANTRAG ═══ */}
-        {reiter === "antrag" && <><KontoKarteAkte personId={k.personId} name={k.name} melden={melden} onProdukt={() => setProduktOffen(true)} onDaten={() => setReiter("daten")} /><AntragsBlatt antrag={antrag} name={k.name} personId={k.personId} melden={melden} onFrisch={frisch} /></>}
-
-        {/* ═══ AKTIVITÄT ═══ */}
-        {reiter === "aktivitaet" && <AktivitaetsZeit akt={akt} fehler={aktFehler} />}
-
-        {/* ═══ DATEN ═══ */}
-        {reiter === "daten" && (
-          <Sek titel="Stammdaten" erklaer="So steht der Kunde in der Akte. Jede Änderung wird mit altem und neuem Wert festgehalten."
-               kopfRechts={<button type="button" className="pi-link" onClick={() => setBearbeiten((v) => !v)}>{bearbeiten ? "Schließen" : "Kunde bearbeiten"}</button>}>
-            {/* Justin 24.08.: VORHER lief man bei Kunden OHNE Bestellung (fast
-                immer Neukunden) hier in eine Sackgasse — beim Speichern kam nur
-                die rote Meldung „Keine Bestellung – ohne Bestellung gibt es
-                keine Akte, an der die Daten hängen“. NACHHER steht der Hinweis
-                VOR dem Tippen da und trägt den Ausweg als Knopf: ein Klick legt
-                das Produkt an, danach lassen sich die Daten speichern. */}
-            {!hatBestellung && (
-              <div className="pi-sackgasse">
-                <span><b>Noch keine Bestellung</b>Die Stammdaten hängen an der Bestellung – ohne Paket gibt es nichts, woran sie hängen.</span>
-                <button type="button" className="pi-knopf klein" onClick={() => setProduktOffen(true)}>Produkt hinzufügen</button>
+                )}
               </div>
             )}
-            {produktOffen && <ProduktDunkel k={k} aufKlappen={setProduktOffen} fertig={async (m) => { melden("gut", "Produkt gespeichert", m); await frisch(); onZaehler(); }} />}
-            {bearbeiten && <KundeBearbeiten k={k} melden={melden} fokus={bearbeitenFokus} onProdukt={() => setProduktOffen(true)} onFertig={async () => { setBearbeiten(false); setBearbeitenFokus(null); await frisch(); }} />}
-            {geburtAbw && hatBestellung && <GeburtAbweichungHinweis k={k} abw={geburtAbw} melden={melden} onFertig={frisch} />}
-            {/* E-047 Nr. 4, NEUE REGEL: Jeder „fehlt“-Hinweis ist klickbar und
-                öffnet das Formular MIT Fokus auf dem fehlenden Feld. */}
-            <dl className="pi-dl">
-              {([
-                ["Adresse", [k.stammdaten?.strasse, [k.stammdaten?.plz, k.stammdaten?.ort].filter(Boolean).join(" ")].filter(Boolean).join(", ") || null, "street"],
-                ["Land", k.stammdaten?.land ? (LAND_NAME[k.stammdaten.land] || k.stammdaten.land) : null, null],
-                // E-IT-G (08.10.2026): VORHER dtag() mit zweistelligem Jahr („17.11.63“ — 1927 sah aus wie 2027).
-                ["Geburtsdatum", k.stammdaten?.geburtsdatum ? geburtsdatumMitAlter(k.stammdaten.geburtsdatum) : null, "birthdate"],
-                ["E-Mail", k.email, "email"], ["Telefon", k.telefon, "phone"],
-                ["Verwendungszweck", k.zahlung?.referenz, null],
-                ["Wiedervorlage", k.wiedervorlage ? dtag(k.wiedervorlage) : null, null],
-                ["Betreuer", k.betreuer ?? null, null],
-                ["Betreut seit", k.betreutSeit ? dtag(k.betreutSeit) : null, null],
-                ["Mandat seit", k.mandatSeit ? dtag(k.mandatSeit) : null, null],
-              ] as [string, string | null | undefined, string | null][]).map(([l, w, feldKey]) => (
-                <div key={l}><dt>{l}</dt>
-                  <dd className={w ? "" : "fehlt"}>
-                    {w || (feldKey
-                      ? <button type="button" className="pi-link" onClick={() => { setBearbeiten(true); setBearbeitenFokus(feldKey); }}>{l} fehlt – jetzt nachtragen</button>
-                      : "nicht hinterlegt")}
-                  </dd>
-                </div>
-              ))}
-            </dl>
-            {!k.telefonWaehlbar && k.telefon && <NummerLandNachtragen k={k} onFertig={onNeu} />}
-          </Sek>
+          </div>
         )}
-        {/* E-315: Zusatz-Reiter (im Chefbüro: „Verwaltung“) — Teil DERSELBEN Akte. */}
-        {(zusatzReiter ?? []).map((z) => reiter === z.key ? <div key={z.key} className="pi-zusatz-inhalt" data-reiter={z.key}>{z.inhalt}</div> : null)}
-      </div>
-
+        {(cockpit || alleErgebnisse) && <div ref={alleRef} className="r-kundenakte-alle">{cockpit && <b className="r-kundenakte-ck-oder">Oder kurz festhalten</b>}<ErgebnisWahlDunkel onErgebnis={(art, zusatz) => ergebnis(art, zusatz)} laeuft={laeuft} kundeName={k.name} vorgabeDatum={datumWert} fragen={fragen} personId={k.personId}
+                                               kontext={sit?.wiedervorlage ? { versuche: Number(sit.wiedervorlage.versuche || 0), stufeA: sit.wiedervorlage.stufeA === true, frisch: sit.wiedervorlage.frisch === true } : null} /></div>}
+      </Sek>
+    </>
+  );
+  const zweckTeil = (
+    <>
+      {/* E-046: Bei überfälliger Rate zeigt der Zahlungsbereich die RATE —
+          VORHER stand hier „Zahlungsdaten: gesperrt – alles bezahlt“
+          neben der offenen Rate (der gemeldete Widerspruch). */}
+      {sitArt === "rate_ueberfaellig" && sitRate ? (
+        <Sek titel="Offene Rate" erklaer="Diese Rate fehlt auf dem Konto. Referenz mitgeben – so ordnet die Buchhaltung die Zahlung sofort zu."
+             kopfRechts={<button type="button" className="pi-knopf still klein" onClick={() => void ratenKopieren()}><Copy size={13} strokeWidth={1.75} /> {kopiert ? "Kopiert" : "Bankdaten kopieren"}</button>}>
+          <p className="pi-zweck-zahl">{sitRate.referenz ?? k.zahlung?.referenz ?? "—"}</p>
+          <p className="pi-sek-satz">Rate {sitRate.nr} · {eur(sitRate.betragCents)} · fällig {sitRate.faelligAm ? dtag(sitRate.faelligAm) : "—"} · per Überweisung</p>
+          {/* 19.09.2026 (E-194): VORHER stand hier der Einzugs-Grund — meist
+              „kein Einzug eingerichtet, bitte einrichten lassen“. NACHHER
+              steht hier, wie der Kunde wirklich zahlt. */}
+          <p className="pi-sek-satz leise">Jede Rate zahlt der Kunde per Überweisung — Bankverbindung und Verwendungszweck stehen in seiner Zahlungsmail und im Kundenbereich.</p>
+          <p className="pi-sek-satz leise">Zahlungen bestätigt der Admin von Hand – bis dahin gilt die Rate als offen.</p>
+          <div className="pi-reihe">
+            <button type="button" className="pi-knopf still klein" disabled={laeuft === "sit-erinnerung"} onClick={() => void sitErinnerung()}>{laeuft === "sit-erinnerung" ? "…" : "Zahlungserinnerung senden"}</button>
+            <button type="button" className="pi-link" onClick={() => zuReiter("zahlungen")}>{cockpit ? "Alle offenen Raten ansehen" : "Alle Raten im Reiter „Zahlungen & Raten“"}</button>
+          </div>
+        </Sek>
+      ) : k.zahlung?.referenz && sitArt !== "alles_gut" ? (
+        <Sek titel="Verwendungszweck" erklaer="Die erste Zahlung ist immer eine Überweisung mit dieser Referenz – so ordnet die Buchhaltung das Geld dem Kunden zu."
+             kopfRechts={<button type="button" className="pi-knopf still klein" disabled={!k.zahlung.klartext} onClick={() => void zahlungsdatenKopieren()} title="Empfänger, IBAN, Betrag und Verwendungszweck als Text — fertig für WhatsApp"><Copy size={13} strokeWidth={1.75} /> {kopiert ? "Kopiert" : "Zahlungsdaten kopieren"}</button>}>
+          <p className="pi-zweck-zahl">{k.zahlung.referenz}</p>
+          {kopiert && <p className="pi-sek-satz gut">Empfänger, IBAN, Betrag und Verwendungszweck liegen in der Zwischenablage.</p>}
+          {/* E-049 Nr. 2: Einträge springen in „Kunde bearbeiten“ (Daten-Reiter, Feld-Fokus). */}
+          <VertragsLuecke k={k} melden={melden} onNachtragen={(feldKey) => { setReiter("daten"); setBearbeiten(true); setBearbeitenFokus(feldKey); }} />
+          {!belegOffen ? (
+            <button type="button" className="pi-link" aria-expanded={false} onClick={() => setBelegOffen(true)}>Überweisungsbeleg hinterlegen</button>
+          ) : (
+            <div className="r-kundenakte-box r-kundenakte-beleg" ref={belegRef} style={{ display: "grid", gap: 8 }}>
+              <span className="r-kundenakte-box-titel">Überweisungsbeleg hinterlegen</span>
+              <p className="pi-sek-satz leise">Foto oder PDF der Überweisung. Es erscheint bei der Zahlungsprüfung neben dem Bankeingang. Gebucht wird dadurch nichts.</p>
+              <div className="pi-reihe">
+                <label className="r-kundenakte-feld" style={{ display: "grid", gap: 4, flex: "1 1 220px" }}>
+                  <span className="pi-sek-satz leise" style={{ fontSize: 11 }}>Beleg (Foto oder PDF)</span>
+                  <input type="file" accept="image/*,application/pdf" className="pi-eingabe" style={{ paddingTop: 8 }} onChange={(e) => setBelegDatei(e.target.files?.[0] ?? null)} />
+                </label>
+                <label className="r-kundenakte-feld" style={{ display: "grid", gap: 4, flex: "0 0 170px" }}>
+                  <span className="pi-sek-satz leise" style={{ fontSize: 11 }}>Überweisungsdatum</span>
+                  <input type="date" className="pi-eingabe" value={belegDatum} onChange={(e) => setBelegDatum(e.target.value)} max={new Date().toLocaleDateString("sv-SE", { timeZone: "Europe/Berlin" })} title="Überweisungsdatum laut Beleg" />
+                </label>
+              </div>
+              <div className="pi-reihe">
+                <input className="pi-eingabe" value={belegNotiz} onChange={(e) => setBelegNotiz(e.target.value)} aria-label="Notiz zum Beleg (freiwillig)" placeholder="Notiz (freiwillig)" />
+                <button type="button" className="pi-knopf klein" disabled={!belegDatei || !belegDatum || !!laeuft} onClick={() => void belegHochladen()}>
+                  {laeuft === "beleg" ? "Lädt …" : !belegDatei ? "Erst eine Datei wählen" : !belegDatum ? "Erst das Datum angeben" : "Hinterlegen"}
+                </button>
+                <button type="button" className="pi-link" onClick={() => { setBelegOffen(false); setBelegDatei(null); }}>Abbrechen</button>
+              </div>
+            </div>
+          )}
+        </Sek>
+      ) : null}
+    </>
+  );
+  const vorgeschichteTeil = (
+    <>
+      {(k.nichtErreicht >= 2 || k.ruhtSeit) && (
+        <Sek titel="Vorgeschichte" erklaer="Was mit diesem Kunden schon versucht wurde – damit niemand zum fünften Mal dieselbe Nummer wählt.">
+          <p className={k.ruhtSeit ? "pi-sek-satz leise" : "pi-sek-satz warn"}>
+            {k.nichtErreicht}× nicht erreicht
+            {k.letzterKontakt && `, zuletzt ${dtag(k.letzterKontakt)}`}
+            {k.terminlinkMailAm && `, Terminlink versandt ${dtag(k.terminlinkMailAm)}`}
+          </p>
+          {k.ruhtSeit && <p className="pi-sek-satz leise">Ruht bis {k.wiedervorlage ? dtag(k.wiedervorlage) : "zur Wiedervorlage"}. Nicht anrufen — er hat den Terminlink und meldet sich selbst.</p>}
+          {!k.email && (
+            <div className="pi-reihe">
+              <p className="pi-sek-satz leise">Keine E-Mail hinterlegt — es ging keine Mail raus.</p>
+              <button type="button" className="pi-knopf still klein" onClick={() => void terminlinkKopieren()}><Copy size={13} strokeWidth={1.75} /> {linkKopiert ? "Kopiert" : "Terminlink für WhatsApp kopieren"}</button>
+            </div>
+          )}
+        </Sek>
+      )}
+    </>
+  );
+  const kontoKurzTeil = (
+    <>
+      {/* E-IT-B (08.10.2026): Konto & Karte auch im Überblick — Stand der Einladung und „E-Mail erneut senden“. */}
+      <KontoKarteKurz personId={k.personId} melden={melden} onAkte={() => zuReiter("antrag")} onDaten={() => zuReiter("daten")} />
+    </>
+  );
+  const partnerTeil = (
+    <>
+      {/* E-386 (16.10.2026): Partner-Termin (Kooperationsvertrag) — nur sichtbar, wenn es einen angenommenen Partner gibt. */}
+      <PartnerTerminKarte personId={k.personId} melden={melden} />
+    </>
+  );
+  const bereichTeil = (
+    <>
+      {/* ═══ MEIN FIAON — was der Kunde in seinem Bereich sieht ═══
+          06.09.2026 (Scheibe 7): Bisher konnte niemand im Team nachsehen,
+          was im neuen Kundenbereich steht — Weg, Ansprüche, Girokonto.
+          Genau daran scheiterten Rückfragen am Telefon. Die Karte lädt
+          selbst und trägt den einen Knopf „Girokonto eröffnet“. */}
+      {/* E-567: die Karte meldet „Kontoeröffnung gemeldet“ jetzt auch über die Meldung im Bild (vorher nur oben in der Karte). */}
+      <KundenbereichKarte personId={k.personId} melden={neu ? melden : undefined} />
+    </>
+  );
+  const arasTeil = (
+    <>
+      <ArasKarte personId={k.personId} melden={melden} />
+    </>
+  );
+  const buchungenTeil = (
+    <>
+      <Sek titel="Buchungen" erklaer="Jede Bestellung dieses Kunden – was gebucht ist, was bezahlt ist, was offen bleibt."
+           kopfRechts={auswahl.size > 0 ? (
+             <span className="pi-reihe">
+               <button type="button" className="pi-knopf warn klein" disabled={laeuft === "arch-auswahl"} onClick={() => void auswahlWegraeumen()}>{laeuft === "arch-auswahl" ? "Wird weggeräumt …" : `Auswahl wegräumen (${auswahl.size})`}</button>
+               <button type="button" className="pi-link" onClick={() => setAuswahl(new Set())}>aufheben</button>
+             </span>
+           ) : undefined}>
+        {buchungen.length === 0 && <p className="pi-sek-satz leise">Noch keine Bestellung. {cockpit ? "Oben unter „Mehr“ › „Produkt hinzufügen“ legst du eine an." : "Unter „Überblick“ legst du ein Produkt an."}</p>}
+        {buchungen.map((b) => (
+          <div key={b.ref} className={`pi-buchung${b.bezahlt ? " bezahlt" : b.erledigt ? " erledigt" : " offen"}`}>
+            <b>{b.bezeichnung}</b>
+            <span className={`art${b.art === "bonitaet" ? " zusatz" : ""}`}>{b.art === "bonitaet" ? "Zusatz" : "Paket"}</span>
+            {b.betragCents != null && <span className="betrag">{eur(b.betragCents)}</span>}
+            <span className="zustand">{b.zahlungText}</span>
+            {!b.erledigt && <a href={`/api/fiaon/agent/customers/${encodeURIComponent(b.ref)}/invoice.pdf`} target="_blank" rel="noreferrer">Rechnung (PDF) <ExternalLink size={11} /></a>}
+            <span className="rechts">gestellt {b.gestelltAm ? dtag(b.gestelltAm) : "—"}{b.faelligAm && !b.bezahlt && ` · fällig ${dtag(b.faelligAm)}`}</span>
+            {/* §16 (E-044): VORHER stand hier der Servertext k.karte.text – NACHHER die Vollständigkeits-Weiche. */}
+            {b.art !== "bonitaet" && b.bezahlt && <span className="voll">Karte: {kartenText}</span>}
+            {b.verwendungszweck && !b.bezahlt && <span className="voll mono">Verwendungszweck: {b.verwendungszweck}</span>}
+            {!b.bezahlt && !b.erledigt && buchungen.filter((x) => !x.erledigt).length > 1 && (
+              <span className="rechts" style={{ display: "inline-flex", gap: 10, alignItems: "center" }}>
+                <label className="r-kundenakte-waehle"><input type="checkbox" checked={auswahl.has(b.ref)} onChange={() => umschalten(b.ref)} aria-label={`${b.bezeichnung} zum Wegräumen auswählen`} /> wählen</label>
+                <button type="button" className="pi-link r-kundenakte-doppelt" style={{ color: "#fcd34d" }} disabled={laeuft === `arch-${b.ref}` || laeuft === "arch-auswahl"} onClick={() => void buchungWegraeumen(b)}>{laeuft === `arch-${b.ref}` ? "…" : "Doppelt — wegräumen"}</button>
+              </span>
+            )}
+          </div>
+        ))}
+        {offeneBuchungen.length >= 2 && (
+          <p className="pi-sek-satz r-kundenakte-hinweis-satz" style={{ color: "#bfdbfe" }}>
+            {gemeldet.length === 1
+              ? <>Der Kunde hat für <b className="r-kundenakte-hell" style={{ color: "#fff" }}>{gemeldet[0].bezeichnung}</b> eine Zahlung gemeldet — sehr wahrscheinlich die gewollte Buchung. Die anderen kannst du wegräumen.</>
+              : <>{offeneBuchungen.length} offene Buchungen. Frag am Telefon, welche der Kunde will — die anderen räumst du hier weg.</>}
+          </p>
+        )}
+        {offeneBuchungen.length > 0 && <p className="pi-sek-satz warn">Offen insgesamt: <b className="r-kundenakte-hell" style={{ color: "#fff" }}>{eur(offeneBuchungen.reduce((s, b) => s + (b.betragCents ?? 0), 0))}</b></p>}
+      </Sek>
+      <RatenBlock k={k} melden={melden} fragen={fragen} onZaehler={onZaehler} />
+    </>
+  );
+  const verlaufTeil = (
+    <>
+      <Sek titel="Verlauf" erklaer="Jedes festgehaltene Ergebnis und jede Notiz – wer wann was mit diesem Kunden besprochen hat."
+           kopfRechts={<small className="pi-sek-neben">{wartezeit(k.letzterKontakt)}</small>}>
+        {!verlauf && <p className="pi-sek-satz leise">Lade …</p>}
+        {verlauf && verlauf.length === 0 && <p className="pi-sek-satz leise">Noch kein Eintrag.</p>}
+        {verlauf && verlauf.length > 0 && (
+          <ul className="pi-protokoll">
+            {verlauf.map((v: any, i: number) => (
+              <li key={v.id ?? i}>
+                <b>{new Date(v.am).toLocaleString("de-DE", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" })}</b>
+                {" · "}<span>{v.von || v.agentName || v.agent || "System"}: {
+                  /* E-168 (Team-Feedback Punkt 7): „Erreicht – zahlt am" ohne Datum ist keine verwertbare Information. */
+                  v.ergebnis === "erreicht_zahlt_am" && v.zusagedatum ? `Erreicht — zahlt am ${dtag(v.zusagedatum)}`
+                    : (ERGEBNIS_TEXT as Record<string, string>)[String(v.ergebnis)] || (v.art === "note" ? "Notiz" : v.art)}</span>
+                {v.notiz && <> — {v.notiz}</>}
+                {/* „Irrtümlich erfasst?" (P12, 01.09.2026): Soft-Storno über den
+                    bestehenden Server-Weg — nicht gelöscht, sondern markiert. */}
+                {/* E-567: VORHER window.confirm + window.alert — NACHHER der Office-Dialog (derselbe Server-Weg /agent/log/:id/void). */}
+                {v.meins && v.id && (
+                  <button type="button" className="r-kundenakte-irrtum"
+                          style={{ marginLeft: 6, fontSize: 11, background: "none", border: "none", cursor: "pointer", textDecoration: "underline dotted", color: "inherit", opacity: 0.65 }}
+                          title="Eintrag als irrtümlich markieren — er bleibt durchgestrichen im Protokoll"
+                          onClick={() => { setIrrtumFehler(null); setIrrtumFrage(Number(v.id)); }}>
+                    Irrtümlich?
+                  </button>
+                )}
+              </li>
+            ))}
+          </ul>
+        )}
+        <div className="pi-reihe">
+          <input className="pi-eingabe" value={notiz} onChange={(e) => setNotiz(e.target.value)} placeholder="Notiz hinzufügen" aria-label="Notiz hinzufügen (Enter speichert)"
+                 onKeyDown={(e) => { if (e.key === "Enter" && notiz.trim().length >= 2 && !laeuft) void ergebnis("notiz"); }} />
+          <button type="button" className="pi-knopf klein" disabled={notiz.trim().length < 2 || !!laeuft} onClick={() => void ergebnis("notiz")}>{laeuft === "notiz" ? "…" : "Speichern"}</button>
+        </div>
+      </Sek>
+    </>
+  );
+  const anrufeTeil = (
+    <>
+      <Sek titel="Anrufe & Aufnahmen" erklaer="Jeder Anruf über das System – mit Aufnahme und Zusammenfassung, solange die Aufbewahrungsfrist läuft.">
+        {anrufe === null && <p className="pi-sek-satz leise">Lade Anrufe …</p>}
+        {anrufe && anrufe.length === 0 && <p className="pi-sek-satz leise">Noch kein Anruf über das System. Anrufe von Hand tauchen hier nicht auf – halte ihr Ergebnis im Verlauf fest.</p>}
+        {anrufe && anrufe.map((a: any) => (
+          <div key={a.id} className="pi-anruf">
+            <div className="pi-anruf-kopf">
+              <b>{a.richtung === "eingehend" ? "Kunde rief an" : "Anruf an den Kunden"}</b>
+              <span>{new Date(a.beginn).toLocaleString("de-DE", { timeZone: "Europe/Berlin", day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" })}{a.dauer_sek ? ` · ${Math.round(Number(a.dauer_sek) / 60)} Min` : ""}{a.agent ? ` · ${a.agent}` : ""}</span>
+            </div>
+            {a.zusammenfassung && <p className="pi-sek-satz leise">{a.zusammenfassung}</p>}
+            {a.hat_aufnahme && <AnrufPlayer anrufId={Number(a.id)} ton={neu ? "hell" : "dunkel"} />}
+          </div>
+        ))}
+      </Sek>
+    </>
+  );
+  const kundeMehrTeil = (
+    <>
+      {/* Der Sprachvermerk steht direkt hinter den Anrufen — dort wird er
+          gefüllt, gleich nachdem jemand die Barriere erlebt hat. */}
+      <Sprachvermerk personId={k.personId} />
+      <Betreuer personId={k.personId} aktuell={k.betreuer ?? null} onFertig={() => void frisch()} />
+      <Sek titel="Kein echter Kunde?" erklaer="Melden statt löschen – die Vertriebsleitung prüft, der Kunde bleibt bis zur Entscheidung in deiner Liste.">
+        {!testOffen ? (
+          <button type="button" className="pi-link" style={{ justifySelf: "start" }} onClick={() => setTestOffen(true)}>Als Testeintrag melden</button>
+        ) : (
+          <div className="pi-reihe" ref={testRef}>
+            <input className="pi-eingabe" value={testNotiz} onChange={(e) => setTestNotiz(e.target.value)} aria-label="Begründung: Woran erkennst du, dass es kein echter Kunde ist?" placeholder="Woran erkennst du das? (ein Satz)" />
+            <button type="button" className="pi-knopf still klein" disabled={testNotiz.trim().length < 5 || !!laeuft} onClick={() => void testeintragMelden()}>{laeuft === "test" ? "Meldet …" : "Melden"}</button>
+            <button type="button" className="pi-link" onClick={() => { setTestOffen(false); setTestNotiz(""); }}>Abbrechen</button>
+          </div>
+        )}
+      </Sek>
+    </>
+  );
+  const schriftTeil = (
+    <>
+      {/* 18.09.2026 (Team-Feedback Priorität 6): der ganze Mailverkehr — auch was der Kunde schrieb. */}
+      {/* 25.09.2026 (E-240): Die Route liefert seit dem 24.09. auch WhatsApp — der Satz sagt es jetzt. */}
+      <Sek titel="Schriftverkehr" erklaer="Jede E-Mail und WhatsApp zwischen Kunde und FIAON: was er geschrieben hat, was Mara oder du geantwortet hast, was automatisch rausging. Offene Entwürfe stehen oben.">
+        <Schriftverkehr personId={k.personId} frisch={postRunde} />
+      </Sek>
+    </>
+  );
+  const versandTeil = (
+    <>
+      <Sek titel="Versand" erklaer="Was an diesen Kunden rausging und was du erneut schicken kannst. Freie E-Mails mit Vorschau öffnen im Sendefenster darüber."
+           kopfRechts={<button type="button" className="pi-knopf klein" onClick={() => setSendeMenue(true)}><Mail size={13} strokeWidth={1.75} /> E-Mail senden</button>}>
+        <Versandzentrum personId={k.personId} frisch={postRunde} />
+      </Sek>
+    </>
+  );
+  const dokumenteTeil = (
+    <>
+      <Sek titel="Dokumente" erklaer="Was zum Kunden vorliegt – Ausweis, Kontoauszug, Auskunft. Schickt der Kunde dir etwas per Mail oder WhatsApp, weil er im Portal nicht weiterkommt, lädst du es hier für ihn hoch.">
+        {doku === null && <p className="pi-sek-satz leise">Lade den Stand …</p>}
+        {doku === "fehlt" && <p className="pi-sek-satz leise">Zu diesem Kunden liegt noch keine Bestellung mit Unterlagen vor.</p>}
+        {doku && doku !== "fehlt" && (
+          <>
+            {/* E-IT-C (08.10.2026): Je Unterlage die Dateiliste mit Lese-Befund — Hinzufügen, Alles
+                ersetzen, Entfernen (mit Grund, bleibt im Archiv), Geprüft, Neu lesen. Vorher kannte die
+                Akte nur „Ersetzen“ (alles neu wählen) und „Löschen“ (ohne Archiv). */}
+            <UnterlagenAkte key={unterlagenRunde} personId={k.personId} ton="dunkel" melden={(t, titel, text) => melden(t, titel, text)}
+                            onGeaendert={() => { void dokuLaden(); void frisch(); }} />
+            {/* Integration E-IT-C × E-IT-D (08.10.2026, 4a): Fehlt die Auskunft, sagt die Akte ihre Stufe („Bezahlt am … —
+                Beschaffung wartet auf …“) statt nur „fehlt“ — derselbe Satz wie vorher in der alten Dokumentliste. */}
+            {!(doku.dokumente || []).some((d: any) => d.art === "schufa" && d.vorhanden) && auskunftStufenSatz(doku.auskunft) && (
+              <p className="pi-sek-satz leise" data-fiaon="auskunft-stufe" style={{ marginTop: 6 }}>Bonitätsauskunft: {auskunftStufenSatz(doku.auskunft)}</p>
+            )}
+            {/* 18.09.2026 (Team-Feedback Priorität 1): Nichts geht verloren — ersetzte Fassungen bleiben abrufbar. */}
+            {Array.isArray(doku.fruehere) && doku.fruehere.length > 0 && (
+              <p className="pi-sek-satz leise" style={{ marginTop: 6 }}>
+                Frühere Fassungen:{" "}
+                {doku.fruehere.map((f: any, i: number) => {
+                  const label = (doku.dokumente || []).find((d: any) => d.art === f.art)?.label ?? f.art;
+                  const am = new Date(f.am).toLocaleDateString("de-DE", { timeZone: "Europe/Berlin", day: "2-digit", month: "2-digit" });
+                  return (
+                    <span key={f.id}>
+                      {i > 0 && " · "}
+                      <a className="pi-link" href={`/api/fiaon/agent/dokumente/${k.personId}/archiv/${f.id}`} target="_blank" rel="noreferrer">{label} vom {am}</a>
+                    </span>
+                  );
+                })}
+              </p>
+            )}
+            {/* E-IT-D (08.10.2026, 4b/4c): FIAON Finanz- und Bonitätsauswertung — Voraussetzungen, Anfordern mit einem Klick, Entwurf, Freigabe. */}
+            <FinanzauswertungAkte personId={k.personId} melden={melden} onNeu={() => void dokuLaden()} />
+            {/* E-175: Was in der Auskunft STEHT — nicht nur, dass sie da ist. */}
+            {(doku.dokumente || []).some((d: any) => d.art === "schufa" && d.vorhanden) && doku.ref && (
+              <BonitaetsBefund bestellRef={String(doku.ref)} melden={melden} />
+            )}
+            {/* E-178: Was im Kontoauszug STEHT — gerechnet, gegen den Saldo geprüft. */}
+            {(doku.dokumente || []).some((d: any) => d.art === "kontoauszug" && d.vorhanden) && doku.ref && (
+              <FinanzBefund bestellRef={String(doku.ref)} melden={melden} />
+            )}
+            {/* P13 (28.08.2026): Die Bank-Anleitungen zum VORLESEN am
+                Telefon — dieselbe Quelle wie im Kundenportal. */}
+            <details className="r-kundenakte-klapp">
+              <summary className="pi-sek-satz" style={{ cursor: "pointer", fontWeight: 600 }}>
+                Wo findet der Kunde seine Kontoauszüge? (zum Vorlesen, je Bank)
+              </summary>
+              <div className="r-kundenakte-banken" style={{ display: "grid", gap: 10, marginTop: 8 }}>
+                {BANK_ANLEITUNGEN.map((b) => (
+                  <div key={b.name}>
+                    <b style={{ fontSize: 12.5 }}>{b.name}</b>
+                    <ol style={{ margin: "3px 0 0", paddingLeft: 18, fontSize: 12, opacity: .85, display: "grid", gap: 2 }}>
+                      {b.schritte.map((sch, i) => <li key={i}>{sch}</li>)}
+                    </ol>
+                  </div>
+                ))}
+                <p className="pi-sek-satz leise">{AUSZUG_GRUNDSATZ}</p>
+              </div>
+            </details>
+            <p className="pi-sek-satz leise">PDF oder Foto (JPG, PNG, iPhone-HEIC) bis 50 MB je Datei, höchstens 20 je Unterlage — jede Datei wird angehängt, die Akte-Fassung bindet sie zusammen. Jeder Upload steht mit deinem Namen im Verlauf – ein Ausweis, der ohne Zutun des Kunden in der Akte auftaucht, muss erklärbar bleiben.</p>
+            <p className="pi-sek-satz leise">Vollständig heißt: Paket bezahlt, SCHUFA (74 €) bezahlt, Kontoauszug und Ausweis da – erst dann liegt der Kunde bei FIAON zur Bearbeitung. Stand: {kartenText}.</p>
+          </>
+        )}
+      </Sek>
+    </>
+  );
+  const stammdatenTeil = (
+    <>
+      <Sek titel="Stammdaten" erklaer="So steht der Kunde in der Akte. Jede Änderung wird mit altem und neuem Wert festgehalten."
+           kopfRechts={<button type="button" className="pi-link" aria-expanded={bearbeiten} onClick={() => setBearbeiten((v) => !v)}>{bearbeiten ? "Schließen" : "Kunde bearbeiten"}</button>}>
+        {/* Justin 24.08.: VORHER lief man bei Kunden OHNE Bestellung (fast
+            immer Neukunden) hier in eine Sackgasse — beim Speichern kam nur
+            die rote Meldung „Keine Bestellung – ohne Bestellung gibt es
+            keine Akte, an der die Daten hängen“. NACHHER steht der Hinweis
+            VOR dem Tippen da und trägt den Ausweg als Knopf: ein Klick legt
+            das Produkt an, danach lassen sich die Daten speichern. */}
+        {!hatBestellung && (
+          <div className="pi-sackgasse">
+            <span><b>Noch keine Bestellung</b>Die Stammdaten hängen an der Bestellung – ohne Paket gibt es nichts, woran sie hängen.</span>
+            <button type="button" className="pi-knopf klein" onClick={() => setProduktOffen(true)}>Produkt hinzufügen</button>
+          </div>
+        )}
+        {!cockpit && produktOffen && <div ref={produktDatenRef}><ProduktDunkel k={k} aufKlappen={setProduktOffen} fertig={async (m) => { melden("gut", "Produkt gespeichert", m); await frisch(); onZaehler(); }} /></div>}
+        {bearbeiten && <KundeBearbeiten k={k} melden={melden} fokus={bearbeitenFokus} neu={neu} onProdukt={() => setProduktOffen(true)} onFertig={async () => { setBearbeiten(false); setBearbeitenFokus(null); await frisch(); }} />}
+        {geburtAbw && hatBestellung && <GeburtAbweichungHinweis k={k} abw={geburtAbw} melden={melden} onFertig={frisch} />}
+        {/* E-047 Nr. 4, NEUE REGEL: Jeder „fehlt“-Hinweis ist klickbar und
+            öffnet das Formular MIT Fokus auf dem fehlenden Feld. */}
+        <dl className="pi-dl">
+          {([
+            ["Adresse", [k.stammdaten?.strasse, [k.stammdaten?.plz, k.stammdaten?.ort].filter(Boolean).join(" ")].filter(Boolean).join(", ") || null, "street"],
+            ["Land", k.stammdaten?.land ? (LAND_NAME[k.stammdaten.land] || k.stammdaten.land) : null, null],
+            // E-IT-G (08.10.2026): VORHER dtag() mit zweistelligem Jahr („17.11.63“ — 1927 sah aus wie 2027).
+            ["Geburtsdatum", k.stammdaten?.geburtsdatum ? geburtsdatumMitAlter(k.stammdaten.geburtsdatum) : null, "birthdate"],
+            ["E-Mail", k.email, "email"], ["Telefon", k.telefon, "phone"],
+            ["Verwendungszweck", k.zahlung?.referenz, null],
+            ["Wiedervorlage", k.wiedervorlage ? dtag(k.wiedervorlage) : null, null],
+            ["Betreuer", k.betreuer ?? null, null],
+            ["Betreut seit", k.betreutSeit ? dtag(k.betreutSeit) : null, null],
+            ["Mandat seit", k.mandatSeit ? dtag(k.mandatSeit) : null, null],
+          ] as [string, string | null | undefined, string | null][]).map(([l, w, feldKey]) => (
+            <div key={l}><dt>{l}</dt>
+              <dd className={w ? "" : "fehlt"}>
+                {w || (feldKey
+                  ? <button type="button" className="pi-link" onClick={() => { setBearbeiten(true); setBearbeitenFokus(feldKey); }}>{l} fehlt – jetzt nachtragen</button>
+                  : "nicht hinterlegt")}
+              </dd>
+            </div>
+          ))}
+        </dl>
+        {!k.telefonWaehlbar && k.telefon && <NummerLandNachtragen k={k} onFertig={onNeu} />}
+      </Sek>
+    </>
+  );
+  const fensterTeil = (
+    <>
       {/* E-052: VORHER öffnete hier das HELLE Versandzentrum über der dunklen
           Akte (Justins Screenshot) — NACHHER dieselbe Komponente in der
           Office-Glas-Fassung (ton="dunkel"); Logik und Endpunkte unverändert. */}
-      <SendeMenue personId={k.personId} offen={sendeMenue} onSchliessen={() => setSendeMenue(false)} onGesendet={onZaehler} ton="dunkel" />
+      {/* E-567: im neuen Office das Sendefenster hell und ohne Blau (ton="hell" + Raum-Aussehen) — im Chefbüro wie bisher dunkel. */}
+      <SendeMenue personId={k.personId} offen={sendeMenue} onSchliessen={() => setSendeMenue(false)} onGesendet={() => { onZaehler(); if (cockpit) setPostRunde((n) => n + 1); }} ton={neu ? "hell" : "dunkel"} />
       <Gespraechsblatt personId={k.personId} offen={blatt} onZu={() => setBlatt(false)} />
       {bestaetigen && (
         <RechnungBestaetigung personId={k.personId} kundeName={k.name} laeuft={laeuft === "rechnung"}
                               onAbbrechen={() => { setBestaetigen(false); setSendeFehler(null); }}
                               onSenden={(ref) => void zahlungsdaten(ref)} sendeFehler={sendeFehler} />
       )}
+      {/* E-567: die Office-Dialoge, die window.prompt / window.confirm / window.alert ersetzen. */}
+      <GrundDialog offen={grundFrage === "einmalpw"} titel={`Einmal-Passwort für ${k.name} erzeugen?`}
+        text="Das Passwort steht danach genau einmal unter der Lage — du liest es dem Kunden am Telefon vor. Nur die Vertriebsleitung darf das."
+        feld="Kurz begründen" platzhalter="z. B. Kunde kommt nicht in seinen Bereich, Passwort vergessen" ja="Passwort erzeugen"
+        laeuft={grundLaeuft} fehler={grundFehler} onJa={(g) => void einmalPasswort(g)} onNein={() => { setGrundFrage(null); setGrundFehler(null); }} />
+      <GrundDialog offen={grundFrage === "sperren"} titel={`${k.name} wirklich sperren?`}
+        text="Der Kunde kommt danach nicht mehr in seinen Bereich, bis jemand das Konto wieder freischaltet. Der Grund steht im Verlauf."
+        feld="Warum wird gesperrt?" platzhalter="z. B. Verdacht auf fremde Nutzung — Kunde hat angerufen" pflicht ja="Konto sperren"
+        laeuft={grundLaeuft} fehler={grundFehler} onJa={(g) => void kontoSperre(true, g)} onNein={() => { setGrundFrage(null); setGrundFehler(null); }} />
+      <FrageDialog offen={irrtumFrage != null} titel="Eintrag als irrtümlich markieren?"
+        text="Er wird nicht gelöscht, sondern durchgestrichen im Protokoll dokumentiert." ja="Ja, als irrtümlich markieren"
+        laeuft={irrtumLaeuft} fehler={irrtumFehler} onJa={() => void irrtumMarkieren()} onNein={() => { setIrrtumFrage(null); setIrrtumFehler(null); }} />
+      {neu && <StelleAnzeige meldung={stelleMeldung} stelle={stelle} />}
+    </>
+  );
+
+  // ═══ DAS COCKPIT (E-607 Variante B) — nur im neuen Office-Rahmen; darunter folgt unverändert die bisherige Akte ═══
+  if (cockpit) {
+    const stufeABC = stufeAusTier(k.tier);
+    const status = statusMitZahlungswahrheit(k.tierGrund, (k as any).buchungen);
+    const paketBuchung = buchungen.find((b) => !b.erledigt && b.art === "paket") ?? buchungen.find((b) => b.art === "paket") ?? buchungen[0] ?? null;
+    // „Bezahlt“: der Betrag, der auch unter „Geld“ an der bezahlten Buchung steht. Bei mehreren zählt das Paket — hier wird nichts zusammengerechnet.
+    const bezahlte = buchungen.filter((b) => b.bezahlt);
+    const bezahlt = bezahlte.find((b) => b.art === "paket") ?? bezahlte[0] ?? null;
+    const unterlagen = akt?.vollstaendig ?? null;
+    const fehlend = unterlagen ? [!unterlagen.ausweis && "Ausweis", !unterlagen.kontoauszug && "Kontoauszug"].filter(Boolean) as string[] : [];
+    const zahlen: CockpitZahl[] = [
+      { key: "stufe", auge: "Stufe", wert: stufeABC?.marke ?? (k.tier === 0 ? "Kunde" : "–"),
+        satz: stufeABC?.text ?? (k.tier === 0 ? STUFE[stufeVon(k)].name : "nicht im Vertrieb"), punkt: zeilenPunkt(k) as CockpitZahl["punkt"],
+        onKlick: () => setLeitfadenAuf((v) => !v), hilfe: leitfadenAuf ? "Leitfaden schließen" : "Leitfaden für dieses Gespräch öffnen" },
+      { key: "bezahlt", auge: "Bezahlt", wert: bezahlt ? (bezahlt.betragCents != null ? eur(bezahlt.betragCents) : "ja") : "–",
+        satz: bezahlt ? `${bezahlt.bezeichnung}${bezahlte.length > 1 ? ` · +${bezahlte.length - 1} weitere` : ""}`
+          : gemeldet.length > 0 ? "gemeldet – Eingang fehlt noch" : offeneBuchungen.length === 1 && offeneBuchungen[0].betragCents != null ? `${eur(offeneBuchungen[0].betragCents)} offen`
+          : offeneBuchungen.length > 0 ? `${offeneBuchungen.length} Buchungen offen` : "keine Bestellung",
+        punkt: bezahlt ? "gruen" : gemeldet.length > 0 ? "warn" : "still",
+        onKlick: () => zuReiter("geld"), hilfe: "Buchungen und Raten ansehen" },
+      { key: "bonitaet", auge: "Bonität", hilfe: "FIAONs eigene Einschätzung aus Antrag und Unterlagen – antippen zeigt die fünf Teile",
+        wert: <span className="r-kundenakte-ck-boni"><BoniAmpelAkte personId={k.personId} name={k.name} /><span className="leer">–</span></span>,
+        satz: <span className="r-kundenakte-ck-boni-satz">Ampel · antippen erklärt sie</span> },
+      { key: "unterlagen", auge: "Unterlagen", wert: !unterlagen ? "–" : fehlend.length === 0 ? "alle" : fehlend.length,
+        satz: aktFehler && !unterlagen ? "gerade nicht geladen" : !unterlagen ? "lädt …" : fehlend.length === 0 ? "Ausweis und Kontoauszug da" : `${fehlend.length === 1 ? "fehlt" : "fehlen"}: ${fehlend.join(", ")}`,
+        punkt: !unterlagen ? "still" : fehlend.length === 0 ? "gruen" : "rot",
+        onKlick: () => zuReiter("dokumente"), hilfe: "Dokumente ansehen und hochladen" },
+    ];
+    const kopf = kopfAusAkte({
+      paket: paketBuchung ? { ref: paketBuchung.ref, bezeichnung: paketBuchung.bezeichnung, zahlungText: paketBuchung.zahlungText, bezahlt: paketBuchung.bezahlt, gemeldet: gemeldet.includes(paketBuchung) } : null,
+      weitere: Math.max(0, buchungen.filter((b) => !b.erledigt).length - 1),
+      rueckrufAm: k.rueckrufAm, wiedervorlage: k.wiedervorlage,
+      termin: terminGebucht ?? (sit?.terminAm ? terminText(sit.terminAm) : k.terminAm ? terminText(k.terminAm)
+        : k.termin && !k.termin.erledigt && new Date(k.termin.beginn).getTime() > Date.now() ? terminText(k.termin.beginn) : null),
+      verlauf: verlauf ? verlauf.filter((v: any) => v.ergebnis).map((v: any) => ({
+        am: String(v.am), wer: v.von || v.agentName || v.agent || null, notiz: v.notiz ?? null,
+        ergebnis: v.ergebnis === "erreicht_zahlt_am" && v.zusagedatum ? `Erreicht — zahlt am ${dtag(v.zusagedatum)}` : (ERGEBNIS_TEXT as Record<string, string>)[String(v.ergebnis)] || String(v.ergebnis),
+      })) : null,
+    });
+    // Hat die Lage keinen eigenen Knopf (alles läuft), ist der nächste Schritt der Anruf zum Termin — oder eine kurze Notiz.
+    const lageHatKnopf = ["rate_ueberfaellig", "lead_ohne_antrag", "zusage_gebrochen", "rueckruf_faellig", "termin_heute", "startgespraech_erledigt", "bezahlt_ohne_termin", "zahlung_gemeldet", "rechnung_offen"].includes(sitArt)
+      || (sitArt === "rate_offen" && !!waNummer);
+    const notizSchreiben = () => {
+      setReiter("gespraeche");
+      window.setTimeout(() => { const f = document.querySelector<HTMLInputElement>(".r-kundenakte-ck [data-teil=\"verlauf\"] input.pi-eingabe"); f?.scrollIntoView({ block: "center", behavior: ohneBewegung() ? "auto" : "smooth" }); f?.focus({ preventScroll: true }); }, 160);
+    };
+    return (
+      <AkteWurzel alsSeite={alsSeite} name={k.name} beiKlick={stelleMerken}>
+        <AkteCockpit wurzelRef={wurzelRef} tabsRef={tabsRef} stand={ckStand} zusatz={zusatzReiter ?? []}
+          nummer={paketBuchung?.ref ?? null} name={k.name}
+          satz={[paketName(k) || (buchungen.length ? "" : "noch kein Paket"), status].filter(Boolean).join(" · ")}
+          marken={<>{marken1}<PinKennung stand={pinStand} offen={pinOffen} nur="marke" onKlick={() => setPinOffen((v) => !v)} />{marken2}</>}
+          wege={<>
+            {k.telefonWaehlbar
+              ? <button type="button" className="pi-knopf gross r-kundenakte-ck-anruf" title={`${k.name} anrufen (${k.telefonWaehlbar})`} onClick={() => anrufen(k.telefonWaehlbar, k.personId, k.name, sitRate?.id ?? null)}><Phone size={16} strokeWidth={1.75} aria-hidden="true" /> Anrufen</button>
+              : <span className="r-kundenakte-nicht-anrufbar" title={k.telefon ? "Nicht anrufbar – die Vorwahl fehlt. Unten ergänzen." : "Keine Nummer hinterlegt – unter „Antrag & Daten“ eintragen."}>{k.telefon ? "Vorwahl fehlt" : "Keine Nummer"}</span>}
+            <button type="button" className="pi-knopf still r-kundenakte-ck-weg" onClick={() => zuReiter("whatsapp")} title="WhatsApp: Vorlage schicken oder den Chat öffnen"><MessageCircle size={15} strokeWidth={1.75} aria-hidden="true" /> WhatsApp</button>
+            <button type="button" className="pi-knopf still r-kundenakte-ck-weg" onClick={() => setSendeMenue(true)} title={k.email ? `E-Mail an ${k.email}` : "E-Mail senden – es ist noch keine Adresse hinterlegt"}><Mail size={15} strokeWidth={1.75} aria-hidden="true" /> E-Mail</button>
+            <button type="button" className="pi-knopf still r-kundenakte-ck-weg" aria-expanded={terminOffen} onClick={() => setTerminOffen((v) => !v)} title="Freie Zeit wählen und Termin buchen"><CalendarPlus size={15} strokeWidth={1.75} aria-hidden="true" /> Termin</button>
+            <PinKennung stand={pinStand} offen={pinOffen} nur="knopf" onKlick={() => setPinOffen((v) => !v)} />
+            {mehrTeil}
+          </>}
+          schliessen={!alsSeite ? <button type="button" className="pi-lade-zu r-kundenakte-ck-zu" onClick={onZu} aria-label="Akte schließen" title="Akte schließen (Esc)"><X size={18} strokeWidth={1.75} /></button> : null}
+          sperre={<div className="pi-kontakt-sperre"><KontaktSperreLeiste personId={k.personId} onGeaendert={() => void frisch()} /></div>}
+          leiste={<>
+            <LeitungsZeile k={k} melden={melden} onFrisch={() => void frisch()} faltbar />
+            {pinOffen && <PinPruefen personId={k.personId} name={k.name} stand={pinStand} onStand={setPinStand} onZu={() => setPinOffen(false)} />}
+          </>}
+          hinweise={<>
+            {imGespraech && <GespraechsModus art={akt?.situation?.art ?? null} aufReiter={zuReiter} />}
+            {aufgegangenText && <p className="pi-meldung" data-testid="akte-aufgegangen">{aufgegangenText}</p>}
+          </>}
+          lage={{
+            punkt: sitArt === "rate_ueberfaellig" || sitArt === "zusage_gebrochen" || sitArt === "rueckruf_faellig" ? "rot"
+              : sitArt === "zahlung_gemeldet" || sitArt === "bezahlt_ohne_termin" || sitArt === "termin_heute" ? "warn"
+              : sitArt === "rechnung_offen" ? "blau" : sitArt === "lead_ohne_antrag" ? "still" : "gruen",
+            titel: lageTitel, satz: lageSatz,
+            neben: <>{lageLimit}{lageErreichbar}</>,
+            knoepfe: <>
+              {lageKnoepfe}
+              {!lageHatKnopf && (sit?.terminAm && k.telefonWaehlbar
+                ? <button type="button" className="pi-knopf riesig" onClick={() => anrufen(k.telefonWaehlbar, k.personId, k.name, sitRate?.id ?? null)}><Phone size={18} strokeWidth={1.75} /> Anrufen</button>
+                : <button type="button" className="pi-knopf riesig" onClick={notizSchreiben}><FileText size={17} strokeWidth={1.75} /> Notiz eintragen</button>)}
+            </>,
+          }}
+          zahlen={zahlen}
+          arbeit={<>{sperreTeil}{terminTeil}{freiTeil}{produktTeil}{leitfadenTeil}</>}
+          marke={{
+            gespraeche: verlauf && verlauf.length > 0 ? verlauf.length : null,
+            dokumente: fehlend.length > 0 ? <span title={`${fehlend.join(" und ")} ${fehlend.length === 1 ? "fehlt" : "fehlen"}`}><i className="on-punkt-farbe rot" aria-hidden="true" />{fehlend.length}<span className="on-nur-leser"> fehlen</span></span> : null,
+          }}
+          felder={{
+            ueberblick: <>
+              {verlauf ? <KopfKacheln kopf={kopf} /> : <KachelSkelett />}
+              {abschlussTeil}
+              {vorgeschichteTeil}
+              {bonitaetTeil}
+              {kontoKurzTeil}
+              {bereichTeil}
+            </>,
+            antrag: <>
+              <Sprungleiste ziele={[{ teil: "daten", text: "Stammdaten" }, { teil: "konto", text: "Konto & Karte" }, { teil: "antrag", text: "Sein Antrag" }]} />
+              <Teil name="daten">{stammdatenTeil}</Teil>
+              <Teil name="konto"><KontoKarteAkte personId={k.personId} name={k.name} melden={melden} onProdukt={() => setProduktOffen(true)} onRaten={() => zuReiter("geld")} onDaten={() => zuReiter("daten")} /></Teil>
+              <Teil name="antrag"><AntragsBlatt antrag={antrag} name={k.name} personId={k.personId} melden={melden} onFrisch={frisch} cockpit /></Teil>
+            </>,
+            geld: <>{zweckTeil}{buchungenTeil}</>,
+            gespraeche: <>
+              <Sprungleiste ziele={[{ teil: "verlauf", text: "Verlauf & Notiz" }, { teil: "anrufe", text: "Anrufe" }, { teil: "mails", text: "E-Mails" }, { teil: "whatsapp", text: "WhatsApp" }, { teil: "aras", text: "ARAS & Partner" }, { teil: "betreuung", text: "Sprache & Betreuer" }, { teil: "aktivitaet", text: "Alles, was passiert ist" }]} />
+              <Teil name="verlauf">{verlaufTeil}</Teil>
+              <Teil name="anrufe">{anrufeTeil}</Teil>
+              <Teil name="mails">{schriftTeil}{versandTeil}</Teil>
+              <Teil name="whatsapp"><AntragKontakt personId={k.personId} name={k.name} melden={melden} empfehlung={antrag !== null} /></Teil>
+              <Teil name="aras">{arasTeil}{partnerTeil}</Teil>
+              <Teil name="betreuung">{kundeMehrTeil}</Teil>
+              <Teil name="aktivitaet">
+                <Sek titel="Alles, was passiert ist" erklaer="Klicks, Bestellungen, Zahlungen, Mails und Anrufe – nach Tagen sortiert."><AktivitaetsZeit akt={akt} fehler={aktFehler} /></Sek>
+              </Teil>
+            </>,
+            dokumente: dokumenteTeil,
+            ...Object.fromEntries((zusatzReiter ?? []).map((z) => [z.key, <div key={z.key} className="pi-zusatz-inhalt" data-reiter={z.key}>{z.inhalt}</div>])),
+          }} />
+        {fensterTeil}
+      </AkteWurzel>
+    );
+  }
+
+  return (
+    <AkteWurzel alsSeite={alsSeite} name={k.name} beiKlick={neu ? stelleMerken : undefined}>
+      {/* E-049 Nr. 1 (Justin, Screenshot): VORHER verschwand der Akte-Kopf
+          (Name, Status, Anrufen, Schließen) beim Scrollen — nur die Reiter
+          blieben (alte sticky-Regel griff nur auf die Tabs). NACHHER: Die
+          Lade ist selbst der Scroll-Container, Kopf UND Reiter sitzen in
+          EINEM sticky Glas-Block (.pi-lade-fest, top:0, Blur, safe-area);
+          der Inhalt scrollt darunter, nichts wird abgeschnitten. */}
+      <div className="pi-lade-fest" ref={wurzelRef}>
+      {/* Kopf: Wer, wo er steht, ein großer Anruf-Knopf. */}
+      <div className="pi-lade-kopf">
+        <span className="pi-lade-glut" style={{ ["--hitze" as string]: STUFE[stufeVon(k)].farbe }} aria-hidden="true"><i className="pi-glut" /></span>
+        <div className="r-kundenakte-kopf-text">
+          {/* E-567: im neuen Office steht der Stand als kleine Augenzeile über dem Namen (Farbe nur als Punkt) — im Chefbüro unsichtbar. */}
+          <span className="r-kundenakte-kopf-auge">
+            <i className={`on-punkt-farbe ${zeilenPunkt(k)}`} aria-hidden="true" />
+            {STUFE[stufeVon(k)].name}
+          </span>
+          <h2>{k.name}</h2>
+          <p className="r-kundenakte-kopf-satz">{statusMitZahlungswahrheit(k.tierGrund, (k as any).buchungen)}</p>
+          <div className="status">
+            <i className={`r-kundenakte-tier t${k.tier}`} style={{ color: k.tier === 1 ? "#fca5a5" : k.tier === 2 ? "#fcd34d" : k.tier === 0 ? "#6ee7b7" : "#cbd5e1" }}>{statusMitZahlungswahrheit(k.tierGrund, (k as any).buchungen)}</i>
+            <span className="r-kundenakte-stufe">{STUFE[stufeVon(k)].name}</span>
+            {marken1}
+            {/* E-202: die Boni-Ampel — ein Tipp zeigt die fünf Teile (Adresse, Einkommen, Ausgaben, Schulden, SCHUFA). */}
+            <BoniAmpelAkte personId={k.personId} name={k.name} />
+            {/* E-282: persönliche FIAON-PIN — ruhige Kennung und der Knopf zum Prüfen am Telefon. */}
+            <PinKennung stand={pinStand} offen={pinOffen} onKlick={() => setPinOffen((v) => !v)} />
+            {marken2}
+          </div>
+        </div>
+        <div className="pi-lade-kopf-tun">
+          {k.telefonWaehlbar && <button type="button" className="pi-knopf gross" title={`${k.name} anrufen (${k.telefonWaehlbar})`} onClick={() => anrufen(k.telefonWaehlbar, k.personId, k.name, sitRate?.id ?? null)}><Phone size={16} strokeWidth={1.75} /> Anrufen</button>}
+          {!k.telefonWaehlbar && <span className="r-kundenakte-nicht-anrufbar">{k.telefon ? "Nicht anrufbar – Vorwahl fehlt" : "Keine Nummer hinterlegt"}</span>}
+          {!alsSeite && <button type="button" className="pi-lade-zu" onClick={onZu} aria-label="Akte schließen"><X size={18} strokeWidth={1.75} /></button>}
+        </div>
+      </div>
+      {pinOffen && <PinPruefen personId={k.personId} name={k.name} stand={pinStand} onStand={setPinStand} onZu={() => setPinOffen(false)} />}
+      {/* 04.09.2026 (E-120): Für die Leitung sichtbar in JEDEM Reiter — Florentine
+          fand den Verschiebe-Block nicht (er lag unten im Reiter „Gespräche") und
+          den Portal-Knopf nur im Reiter „Sein Antrag". */}
+      <LeitungsZeile k={k} melden={melden} onFrisch={() => void frisch()} />
+      {/* E-580 (17.12.2026, Meeting 14.12.): „Nicht mehr kontaktieren“ mit Pflicht-Grund — für jeden, der die Akte sieht;
+          aufheben nur die Leitung. Kein Kunde wird deaktiviert, Verträge und Zahlungen bleiben. */}
+      <div className="pi-kontakt-sperre"><KontaktSperreLeiste personId={k.personId} onGeaendert={() => void frisch()} /></div>
+
+      {/* Reiter — direkt unter dem Kopf, im selben sticky Block */}
+      <div className="pi-lade-tabs" role="tablist" aria-label="Bereiche der Akte" ref={tabsRef}
+           onKeyDown={(e) => {
+             // E-567: ← → wechseln den Reiter (wie in den Listen des Raums), Pos1/Ende springen an den Rand.
+             if (!["ArrowLeft", "ArrowRight", "Home", "End"].includes(e.key)) return;
+             const knoepfe = Array.from(e.currentTarget.querySelectorAll<HTMLButtonElement>("[role='tab']"));
+             const i = knoepfe.indexOf(document.activeElement as HTMLButtonElement);
+             if (i < 0) return;
+             e.preventDefault();
+             const n = e.key === "Home" ? 0 : e.key === "End" ? knoepfe.length - 1 : (i + (e.key === "ArrowRight" ? 1 : -1) + knoepfe.length) % knoepfe.length;
+             knoepfe[n].focus(); knoepfe[n].click();
+             knoepfe[n].scrollIntoView({ block: "nearest", inline: "nearest" });
+           }}>
+        {AKTE_REITER.map((t) => (
+          <button key={t.key} type="button" role="tab" aria-selected={reiter === t.key} className={`pi-tab${reiter === t.key ? " an" : ""}`} onClick={() => setReiter(t.key)}>
+            {t.label}{t.key === "aktivitaet" && akt ? <em>{akt.ereignisse.length}</em> : null}
+          </button>
+        ))}
+        {(zusatzReiter ?? []).map((z) => (
+          <button key={z.key} type="button" role="tab" aria-selected={reiter === z.key} className={`pi-tab pi-tab-zusatz${reiter === z.key ? " an" : ""}`} onClick={() => setReiter(z.key)}>
+            {z.label}
+          </button>
+        ))}
+      </div>
+      </div>
+
+      <div className="pi-lade-koerper">
+        {imGespraech && <GespraechsModus art={akt?.situation?.art ?? null} aufReiter={zuReiter} />}
+        {meldung && <p className={`pi-meldung r-kundenakte-akte-meldung ${meldung.art === "gut" ? "gut" : meldung.art === "schlecht" ? "schlecht" : ""}`}>{meldung.text}</p>}
+        {/* E-IT-E (08.10.2026): Die Akte einer zusammengeführten Person öffnet den
+            Kopf der Kette — und sagt es. Nie still umleiten. */}
+        {aufgegangenText && <p className="pi-meldung" data-testid="akte-aufgegangen">{aufgegangenText}</p>}
+
+        {/* ═══ ÜBERBLICK — DER SITUATIONS-KOPF (E-046) ═══
+            VORHER: „Nächster Schritt“-Text aus dem tier-Hinweis + eine Reihe
+            gleichrangiger Knöpfe („Knopf-Wüste“) + volle Ergebnisliste — bei
+            überfälliger Rate stand daneben „alles bezahlt“ (Widerspruch,
+            Justin 23.08.). NACHHER: EINE Situations-Karte mit Klartext-
+            Überschrift, einer Erklärzeile und EINEM Primär-Knopf; sekundäre
+            Aktionen im „Mehr“-Menü und in den Fach-Reitern; Ergebnisse
+            situativ (3–5 passende Ausgänge, „Alle Ergebnisse“ zum Ausklappen). */}
+        {reiter === "ueberblick" && <>
+          <section className="pi-situation" style={{ ["--hitze" as string]: sitArt === "rate_ueberfaellig" || sitArt === "zusage_gebrochen" ? "#f87171" : STUFE[sitLeitfaden].farbe }}>
+            <div className="pi-situation-kopf">
+              <div className="pi-situation-text">
+                {/* E-567: kleine Augenzeile „Die Lage“ mit Punkt (rot = fällig, gelb = warten auf Geld/Termin, grün = alles läuft) — im Chefbüro unsichtbar. */}
+                <span className="r-kundenakte-lage-auge">
+                  <i className={`on-punkt-farbe ${sitArt === "rate_ueberfaellig" || sitArt === "zusage_gebrochen" || sitArt === "rueckruf_faellig" ? "rot"
+                    : sitArt === "zahlung_gemeldet" || sitArt === "bezahlt_ohne_termin" || sitArt === "termin_heute" ? "warn"
+                    : sitArt === "rechnung_offen" ? "blau" : sitArt === "lead_ohne_antrag" ? "still" : "gruen"}`} aria-hidden="true" />
+                  Die Lage · was jetzt zu tun ist
+                </span>
+                <h3>
+                  {lageTitel}
+                </h3>
+                <p>
+                  {lageSatz}
+                </p>
+                {/* E-283 (05.10.2026): „Limit-Gespräch: ab … / jetzt buchbar / gebucht …“ — derselbe Stand, den der
+                    Kunde unter „Limit-Erhöhung anfragen“ sieht (kundenSituation → limitStandText). Buchen darfst du
+                    jederzeit: Kalender → Termin anlegen → „Limit-Gespräch“. */}
+                {lageLimit}
+              </div>
+              {lageErreichbar}
+              <div className="pi-situation-tun">
+                {lageKnoepfe}
+                {mehrTeil}
+              </div>
+            </div>
+            {freiTeil}
+            {sperreTeil}
+            {terminTeil}
+            {produktTeil}
+          </section>
+
+          {leitfadenTeil}
+
+          {bonitaetTeil}
+
+          {abschlussTeil}
+
+          {zweckTeil}
+
+          {vorgeschichteTeil}
+
+          {kontoKurzTeil}
+          {partnerTeil}
+          {bereichTeil}
+          {arasTeil}
+        </>}
+
+        {/* ═══ ZAHLUNGEN & RATEN ═══ */}
+        {reiter === "zahlungen" && <>
+          {buchungenTeil}
+        </>}
+
+        {/* ═══ GESPRÄCHE ═══ */}
+        {reiter === "gespraeche" && <>
+          {verlaufTeil}
+          {anrufeTeil}
+          {kundeMehrTeil}
+        </>}
+
+        {/* ═══ E-MAILS ═══ */}
+        {reiter === "mails" && (<>
+          {schriftTeil}
+          {versandTeil}
+        </>)}
+
+        {/* ═══ DOKUMENTE ═══ */}
+        {reiter === "dokumente" && dokumenteTeil}
+
+        {/* ═══ SEIN ANTRAG ═══ */}
+        {/* E-567: „Produkt ansehen“ tat hier sichtbar nichts (der Paket-Bereich steht im Überblick) — jetzt führt es dorthin und
+            öffnet ihn; „Raten ansehen“ führt zu „Zahlungen & Raten“. */}
+        {reiter === "antrag" && <><KontoKarteAkte personId={k.personId} name={k.name} melden={melden} onProdukt={() => { setProduktOffen(true); zuReiter("ueberblick"); }} onRaten={() => zuReiter("zahlungen")} onDaten={() => zuReiter("daten")} /><AntragsBlatt antrag={antrag} name={k.name} personId={k.personId} melden={melden} onFrisch={frisch} /></>}
+
+        {/* ═══ AKTIVITÄT ═══ */}
+        {reiter === "aktivitaet" && <AktivitaetsZeit akt={akt} fehler={aktFehler} />}
+
+        {/* ═══ DATEN ═══ */}
+        {reiter === "daten" && stammdatenTeil}
+        {/* E-315: Zusatz-Reiter (im Chefbüro: „Verwaltung“) — Teil DERSELBEN Akte. */}
+        {(zusatzReiter ?? []).map((z) => reiter === z.key ? <div key={z.key} className="pi-zusatz-inhalt" data-reiter={z.key}>{z.inhalt}</div> : null)}
+      </div>
+
+      {fensterTeil}
     </AkteWurzel>
   );
 }
@@ -3675,9 +4532,9 @@ function BonitaetsBefund({ bestellRef, melden }: {
   const ampel = SCHUFA_AMPEL[a?.ampel] || null;
 
   return (
-    <div style={{ marginTop: 14, border: "1px solid rgba(148,163,184,.22)", borderRadius: 12, padding: "12px 14px" }}>
-      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 10, flexWrap: "wrap" }}>
-        <b style={{ fontSize: 13 }}>Auswertung der Bonitätsauskunft</b>
+    <div className="r-kundenakte-befund" style={{ marginTop: 14, border: "1px solid rgba(148,163,184,.22)", borderRadius: 12, padding: "12px 14px" }}>
+      <div className="r-kundenakte-befund-kopf" style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 10, flexWrap: "wrap" }}>
+        <b className="r-kundenakte-befund-titel" style={{ fontSize: 13 }}>Auswertung der Bonitätsauskunft</b>
         <button type="button" className="pi-knopf still klein" disabled={laeuft} onClick={() => void neuAuswerten()}>
           {laeuft ? "Wertet aus …" : a ? "Neu auswerten" : "Jetzt auswerten"}
         </button>
@@ -3685,18 +4542,18 @@ function BonitaetsBefund({ bestellRef, melden }: {
 
       {!a && <p className="pi-sek-satz leise" style={{ marginTop: 6 }}>Noch nicht ausgewertet. Liegt eine Auskunft vor, startest du die Auswertung mit dem Knopf oben — sie dauert ein bis zwei Minuten.</p>}
       {a?.status === "laeuft" && <p className="pi-sek-satz leise" style={{ marginTop: 6 }}>Die Auswertung läuft gerade. Lade die Akte in ein bis zwei Minuten neu.</p>}
-      {a?.status === "unlesbar" && <p className="pi-sek-satz" style={{ marginTop: 6, color: "#fbbf24" }}>Nicht auswertbar — der Kunde sieht: „{a.fehler}“ Die richtige Datei lädst du oben unter „Bonitätsauskunft“ hoch; danach „Neu auswerten“.</p>}
-      {a?.status === "fehler" && <p className="pi-sek-satz" style={{ marginTop: 6, color: "#f87171" }}>Die Auswertung ist gescheitert: {a.fehler}</p>}
+      {a?.status === "unlesbar" && <p className="pi-sek-satz r-kundenakte-gelb" style={{ marginTop: 6, color: "#fbbf24" }}>Nicht auswertbar — der Kunde sieht: „{a.fehler}“ Die richtige Datei lädst du oben unter „Bonitätsauskunft“ hoch; danach „Neu auswerten“.</p>}
+      {a?.status === "fehler" && <p className="pi-sek-satz r-kundenakte-rot" style={{ marginTop: 6, color: "#f87171" }}>Die Auswertung ist gescheitert: {a.fehler}</p>}
 
       {a?.status === "fertig" && (
         <>
-          <div style={{ marginTop: 8, display: "flex", gap: 14, flexWrap: "wrap", alignItems: "baseline" }}>
-            {ampel && <span style={{ color: ampel.farbe, fontWeight: 700, fontSize: 13 }}>{ampel.wort}</span>}
+          <div className="r-kundenakte-befund-zeile" style={{ marginTop: 8, display: "flex", gap: 14, flexWrap: "wrap", alignItems: "baseline" }}>
+            {ampel && <span className={`r-kundenakte-befund-ampel a-${a?.ampel}`} style={{ color: ampel.farbe, fontWeight: 700, fontSize: 13 }}>{ampel.wort}</span>}
             <span style={{ fontSize: 12, opacity: .85 }}>
               Score: <b>{a.score != null ? String(a.score).replace(".", ",") : "nicht in der Auskunft enthalten"}</b>
             </span>
             <span style={{ fontSize: 12, opacity: .85 }}>{eintraege.length} Posten · {eintraege.filter((e) => e.offen).length} offen{a.summeOffenCents ? ` über ${euro0(a.summeOffenCents)}` : ""}</span>
-            {loeschbar.length > 0 && <span style={{ fontSize: 12, color: "#34d399" }}>{loeschbar.length} mit abgelaufener Speicherfrist</span>}
+            {loeschbar.length > 0 && <span className="r-kundenakte-gruen" style={{ fontSize: 12, color: "#34d399" }}>{loeschbar.length} mit abgelaufener Speicherfrist</span>}
             {Number(a.schreiben?.pruefen ?? 0) > 0 && <span style={{ fontSize: 12, opacity: .85 }}>{a.schreiben.pruefen} zur Prüfbitte</span>}
           </div>
           <div style={{ fontSize: 11.5, opacity: .65, marginTop: 3 }}>
@@ -3706,7 +4563,7 @@ function BonitaetsBefund({ bestellRef, melden }: {
           {a.ampelGrund && <p className="pi-sek-satz leise" style={{ marginTop: 6 }}>{a.ampelGrund}</p>}
 
           {eintraege.length > 0 && (
-            <details style={{ marginTop: 8 }}>
+            <details className="r-kundenakte-klapp" style={{ marginTop: 8 }}>
               <summary className="pi-sek-satz" style={{ cursor: "pointer", fontWeight: 600 }}>Alle {eintraege.length} Posten ansehen</summary>
               <div style={{ display: "grid", gap: 6, marginTop: 6 }}>
                 {eintraege.map((e, i) => (
@@ -3717,7 +4574,7 @@ function BonitaetsBefund({ bestellRef, melden }: {
                     {e.gemeldetAm ? ` · seit ${dtag(e.gemeldetAm)}` : ""}
                     {e.meldungen && e.meldungen > 1 ? ` · ${e.meldungen} Saldo-Meldungen` : ""}
                     {e?.loeschung ? (
-                      <span style={{ color: e.loeschung.faellig ? "#34d399" : "inherit" }}>
+                      <span className={e.loeschung.faellig ? "r-kundenakte-gruen" : undefined} style={{ color: e.loeschung.faellig ? "#34d399" : "inherit" }}>
                         {` · Frist ${e.loeschung.faellig ? "abgelaufen am" : "bis"} ${dtag(e.loeschung.am)}`}
                       </span>
                     ) : null}
@@ -3727,7 +4584,7 @@ function BonitaetsBefund({ bestellRef, melden }: {
             </details>
           )}
 
-          <div style={{ marginTop: 10, display: "flex", gap: 8, flexWrap: "wrap" }}>
+          <div className="pi-reihe" style={{ marginTop: 10, display: "flex", gap: 8, flexWrap: "wrap" }}>
             <a className="pi-knopf still klein" href={`/api/fiaon/agent/schufa/${encodeURIComponent(bestellRef)}/bericht.pdf`} target="_blank" rel="noreferrer">
               Auswertung als PDF <ExternalLink size={12} />
             </a>
@@ -3787,47 +4644,47 @@ function FinanzBefund({ bestellRef, melden }: {
   const dt = (iso: string | null) => (iso ? iso.split("-").reverse().join(".") : "—");
   const rest = (a?.einnahmenCents ?? 0) - (a?.ausgabenCents ?? 0);
   return (
-    <div style={{ marginTop: 14, border: "1px solid rgba(148,163,184,.22)", borderRadius: 12, padding: "12px 14px" }}>
-      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 10, flexWrap: "wrap" }}>
-        <b style={{ fontSize: 13 }}>Auswertung des Kontoauszugs</b>
+    <div className="r-kundenakte-befund" style={{ marginTop: 14, border: "1px solid rgba(148,163,184,.22)", borderRadius: 12, padding: "12px 14px" }}>
+      <div className="r-kundenakte-befund-kopf" style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 10, flexWrap: "wrap" }}>
+        <b className="r-kundenakte-befund-titel" style={{ fontSize: 13 }}>Auswertung des Kontoauszugs</b>
         <button type="button" className="pi-knopf still klein" disabled={laeuft} onClick={() => void neuAuswerten()}>
           {laeuft ? "Wertet aus …" : a?.status === "fertig" && Array.isArray(a.buchungen) && a.buchungen.length ? "Neu auswerten" : "Jetzt auswerten"}
         </button>
       </div>
       {!a && <p className="pi-sek-satz leise" style={{ marginTop: 6 }}>Noch nicht ausgewertet. Mit dem Knopf liest die Analyse jede Buchung und prüft sie gegen den Kontostand — ein bis zwei Minuten.</p>}
       {a?.status === "laeuft" && <p className="pi-sek-satz leise" style={{ marginTop: 6 }}>Die Auswertung läuft gerade. Lade die Akte in ein bis zwei Minuten neu.</p>}
-      {a?.status === "unlesbar" && <p className="pi-sek-satz" style={{ marginTop: 6, color: "#fbbf24" }}>Nicht auswertbar — der Kunde sieht: „{a.fehler}“</p>}
-      {a?.status === "fehler" && <p className="pi-sek-satz" style={{ marginTop: 6, color: "#f87171" }}>Die Auswertung ist gescheitert: {a.fehler}</p>}
+      {a?.status === "unlesbar" && <p className="pi-sek-satz r-kundenakte-gelb" style={{ marginTop: 6, color: "#fbbf24" }}>Nicht auswertbar — der Kunde sieht: „{a.fehler}“</p>}
+      {a?.status === "fehler" && <p className="pi-sek-satz r-kundenakte-rot" style={{ marginTop: 6, color: "#f87171" }}>Die Auswertung ist gescheitert: {a.fehler}</p>}
       {a?.status === "fertig" && (
         <>
           <div style={{ fontSize: 11.5, opacity: .7, marginTop: 4 }}>
             {[a.bank, a.zeitraumVon && a.zeitraumBis ? `${dt(a.zeitraumVon)} – ${dt(a.zeitraumBis)}` : null, Array.isArray(a.buchungen) ? `${a.buchungen.length} Buchungen` : null, a.seiten ? `${a.seiten} Seiten` : null].filter(Boolean).join(" · ")}
           </div>
           {pruef && (
-            <div style={{ marginTop: 6, fontSize: 12, color: pruef.stimmt === true ? "#34d399" : pruef.stimmt === false ? "#fbbf24" : "inherit" }}>
+            <div className={pruef.stimmt === true ? "r-kundenakte-gruen" : pruef.stimmt === false ? "r-kundenakte-gelb" : undefined} style={{ marginTop: 6, fontSize: 12, color: pruef.stimmt === true ? "#34d399" : pruef.stimmt === false ? "#fbbf24" : "inherit" }}>
               {pruef.stimmt === true ? "✓ Stimmt auf den Cent: Anfangssaldo + Buchungen = Endsaldo." : pruef.stimmt === false ? `Nicht auf den Cent bestätigt — ${pruef.hinweis || `Differenz ${euro0(Math.abs(pruef.differenzCents || 0))} zwischen Saldo und Buchungen.`} Vor dem Gespräch die Zahlen am Auszug gegenlesen. (Der Kunde sieht nur die Zahl der Buchungen.)` : "Kein Anfangs-/Endsaldo im Auszug — Summe nicht gegengerechnet."}
             </div>
           )}
-          <div style={{ marginTop: 8, display: "flex", gap: 14, flexWrap: "wrap", fontSize: 12 }}>
-            <span>Einnahmen <b style={{ color: "#34d399" }}>{euro0(a.einnahmenCents || 0)}</b></span>
+          <div className="r-kundenakte-befund-zahlen" style={{ marginTop: 8, display: "flex", gap: 14, flexWrap: "wrap", fontSize: 12 }}>
+            <span>Einnahmen <b className="r-kundenakte-zahl-gruen" style={{ color: "#34d399" }}>{euro0(a.einnahmenCents || 0)}</b></span>
             <span>Ausgaben <b>{euro0(a.ausgabenCents || 0)}</b></span>
-            <span>Bleibt <b style={{ color: rest >= 0 ? "#34d399" : "#f87171" }}>{euro0(rest)}</b></span>
+            <span>Bleibt <b className={rest >= 0 ? "r-kundenakte-zahl-gruen" : "r-kundenakte-zahl-rot"} style={{ color: rest >= 0 ? "#34d399" : "#f87171" }}>{euro0(rest)}</b></span>
             {a.gehaltCents != null && <span>Einkommen/Monat <b>{euro0(a.gehaltCents)}</b></span>}
             {(Number(a.eigenEinCents || 0) > 0 || Number(a.eigenAusCents || 0) > 0) && <span style={{ opacity: .75 }}>Umbuchungen (eigene Konten, Spartöpfe) <b>{euro0(Number(a.eigenEinCents || 0) + Number(a.eigenAusCents || 0))}</b> (nicht mitgezählt)</span>}
             {fix.length > 0 && <span>Fest/Monat <b>{euro0(fix.reduce((s: number, f: any) => s + Number(f.betragCents || 0), 0))}</b></span>}
           </div>
           {(a.dispoGenutzt || a.ruecklastschriften > 0) && (
-            <div style={{ marginTop: 6, fontSize: 12, color: "#fbbf24" }}>
+            <div className="r-kundenakte-gelb" style={{ marginTop: 6, fontSize: 12, color: "#fbbf24" }}>
               {a.dispoGenutzt ? `Konto im Minus${a.dispoTiefstCents != null ? ` (tiefster Stand ${euro0(a.dispoTiefstCents)})` : ""}` : ""}{a.dispoGenutzt && a.ruecklastschriften > 0 ? " · " : ""}{a.ruecklastschriften > 0 ? `${a.ruecklastschriften} Rücklastschrift${a.ruecklastschriften === 1 ? "" : "en"}` : ""}
             </div>
           )}
           {warn.length > 0 && (
             <div style={{ marginTop: 8, display: "grid", gap: 3 }}>
-              {warn.map((w: any, i: number) => <div key={i} style={{ fontSize: 12, color: ["inkasso", "ruecklastschrift", "gluecksspiel", "pfaendung"].includes(w.art) ? "#f87171" : "#fbbf24" }}>⚠ {w.text}</div>)}
+              {warn.map((w: any, i: number) => <div key={i} className={["inkasso", "ruecklastschrift", "gluecksspiel", "pfaendung"].includes(w.art) ? "r-kundenakte-rot" : "r-kundenakte-gelb"} style={{ fontSize: 12, color: ["inkasso", "ruecklastschrift", "gluecksspiel", "pfaendung"].includes(w.art) ? "#f87171" : "#fbbf24" }}>⚠ {w.text}</div>)}
             </div>
           )}
           {fix.length > 0 && (
-            <details style={{ marginTop: 8 }}>
+            <details className="r-kundenakte-klapp" style={{ marginTop: 8 }}>
               <summary className="pi-sek-satz" style={{ cursor: "pointer", fontWeight: 600 }}>{fix.length} feste Zahlungen ansehen</summary>
               <div style={{ display: "grid", gap: 4, marginTop: 6 }}>
                 {fix.map((f: any, i: number) => (
@@ -3837,9 +4694,9 @@ function FinanzBefund({ bestellRef, melden }: {
             </details>
           )}
           {Array.isArray(a.buchungen) && a.buchungen.length > 0 && (
-            <details style={{ marginTop: 10 }}>
+            <details className="r-kundenakte-klapp" style={{ marginTop: 10 }}>
               <summary className="pi-sek-satz" style={{ cursor: "pointer", fontWeight: 600 }}>Kontoauszug im Detail — wann was reinkommt, wofür es rausgeht, was sich sparen lässt</summary>
-              <div style={{ marginTop: 10 }}><FinanzTiefe analyse={a} dunkel /></div>
+              <div style={{ marginTop: 10 }}><FinanzTiefe analyse={a} dunkel={!istNeuesOffice()} /></div>
             </details>
           )}
           <p className="pi-sek-satz leise" style={{ marginTop: 8 }}>Der Kunde sieht dieselben Zahlen unter „Ihre Finanzen“ — und jede Buchung an ihrem Tag im Kalender, dazu die erwarteten festen Zahlungen der nächsten Monate.</p>
@@ -4265,7 +5122,7 @@ function AngabenNachtragen({ personId, antrag, melden, onFertig }: {
   );
 
   return (
-    <div className="pi-block" style={{ marginTop: 12 }}>
+    <div className="pi-block r-kundenakte-angaben" style={{ marginTop: 12 }}>
       <p className="pi-sek-satz leise" style={{ marginBottom: 12 }}>
         Was du im Gespräch erfährst, trägst du hier ein. Beträge in Euro im Monat — Punkte und
         Kommas sind egal.
@@ -4284,7 +5141,7 @@ function AngabenNachtragen({ personId, antrag, melden, onFertig }: {
         {feld("wozu", "Wofür er den Rahmen braucht", undefined, true)}
       </div>
       {bleibt !== null && (
-        <p className={`pi-sek-satz${bleibt < 0 ? "" : " leise"}`} style={{ marginTop: 10, color: bleibt < 0 ? "#fecaca" : undefined }}>
+        <p className={`pi-sek-satz${bleibt < 0 ? " r-kundenakte-bleibt minus" : " leise r-kundenakte-bleibt"}`} style={{ marginTop: 10, color: bleibt < 0 ? "#fecaca" : undefined }}>
           <b>Bleibt im Monat: {Math.round(bleibt).toLocaleString("de-DE")} €</b> — aus Einkommen minus
           Miete und festen Ausgaben. Wird mitgerechnet, nicht gespeichert: Sonst stünde die Zahl noch
           da, wenn das Einkommen sich längst geändert hat.
@@ -4383,19 +5240,19 @@ function WhatsAppSenden({ personId, name, melden }: {
         </p>
       ) : (
         <>
-          <select className="pi-eingabe" value={wahl} onChange={(e) => { setWahl(e.target.value); setWerte([]); }}>
+          <select className="pi-eingabe" value={wahl} aria-label="WhatsApp-Vorlage" onChange={(e) => { setWahl(e.target.value); setWerte([]); }}>
             <option value="">Vorlage wählen …</option>
             {nutzbare.map((x) => <option key={x.name} value={x.name}>{x.zweck}</option>)}
           </select>
           {v && (
             <>
               {Array.from({ length: v.variablen }, (_x, i) => (
-                <input key={i} className="pi-eingabe" value={werte[i] ?? ""} maxLength={120}
+                <input key={i} className="pi-eingabe" value={werte[i] ?? ""} maxLength={120} aria-label={`Platzhalter ${i + 1} der Vorlage`}
                        placeholder={v.beispiele[i] ? `z. B. ${v.beispiele[i]}` : `Platzhalter ${i + 1}`}
                        onChange={(e) => setWerte((w) => { const n = [...w]; n[i] = e.target.value; return n; })} />
               ))}
-              <p className="pi-fussnote" style={{ whiteSpace: "pre-wrap", lineHeight: 1.6 }}>{vorschau}</p>
-              <div style={{ display: "flex", gap: 8 }}>
+              <p className="pi-fussnote r-kundenakte-wa-vorschau" style={{ whiteSpace: "pre-wrap", lineHeight: 1.6 }}>{vorschau}</p>
+              <div className="pi-reihe" style={{ display: "flex", gap: 8 }}>
                 <button type="button" className="pi-knopf klein" disabled={busy} onClick={() => void senden()}>{busy ? "Sendet …" : "Jetzt senden"}</button>
                 <button type="button" className="pi-knopf still klein" onClick={() => { setWahl(""); setWerte([]); }}>Abbrechen</button>
               </div>
@@ -4428,9 +5285,10 @@ function EmpfehlungsBlock({ personId, melden }: {
   return (
     <div style={{ display: "grid", gap: 8 }}>
       <div style={{ display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap" }}>
-        <code style={{ fontSize: 12.5, color: "#93c5fd", wordBreak: "break-all" }}>{d.url}</code>
+        <code className="r-kundenakte-code" style={{ fontSize: 12.5, color: "#93c5fd", wordBreak: "break-all" }}>{d.url}</code>
+        {/* E-567: VORHER passierte bei einem Fehler gar nichts — NACHHER sagt die Meldung auch, wenn das Kopieren nicht ging. */}
         <button type="button" className="pi-knopf still klein"
-                onClick={() => { void navigator.clipboard.writeText(String(d.url)).then(() => melden("gut", "Kopiert", "Der Link liegt in der Zwischenablage.")); }}>
+                onClick={() => { void inZwischenablage(String(d.url)).then((ok) => (ok ? melden("gut", "Kopiert", "Der Link liegt in der Zwischenablage.") : melden("schlecht", "Kopieren nicht möglich", "Bitte den Link von Hand markieren und kopieren."))); }}>
           Kopieren
         </button>
       </div>
@@ -4465,6 +5323,9 @@ function KuendigungBlock({ personId, melden, onFrisch }: {
   const [alsLeitung, setAlsLeitung] = useState(false);
   // Querprüfung 08.10.2026: Antrag ohne passendes Geburtsdatum → Buchen erst nach der Prüfaufgabe oder mit Vermerk.
   const [identVermerk, setIdentVermerk] = useState("");
+  // E-567: die Eingabe rollt ins Bild, wenn ein Weg (kündigen, zurücknehmen, schließen) aufgeht.
+  const maskeRef = useRef<HTMLDivElement | null>(null);
+  useInsBild(modus !== "zu", maskeRef);
   const laden = useCallback(async () => {
     const r = await api(`/agent/kunden/${personId}/kuendigung`);
     setStand(r.ok ? r.json : { fehlt: true, error: r.json?.error });
@@ -4502,7 +5363,7 @@ function KuendigungBlock({ personId, melden, onFrisch }: {
     <div className="pi-reihe" style={{ flexDirection: "column", alignItems: "stretch", gap: 8 }}>
       <div style={{ display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap" }}>
         <span className="pi-pille">{stand.gekuendigt ? (stand.beendet ? "Vertrag beendet" : stand.art === "laufzeit" ? `Gekündigt · läuft bis ${tag(stand.vertragEndeAm)}` : "Kündigung vorgemerkt") : "Vertrag läuft"}</span>
-        <small style={{ color: "#94a3b8", fontSize: 12 }}>
+        <small className="r-kundenakte-leise-klein" style={{ color: "#94a3b8", fontSize: 12 }}>
           {stand.gekuendigt
             ? `Gekündigt am ${tag(stand.gekuendigtAm)}${stand.letzteRateNr ? ` · letzte Rate ${stand.letzteRateNr}` : ""}${stand.vertragEndeAm ? ` · Ende ${tag(stand.vertragEndeAm)}` : ""}${stand.art === "laufzeit" && !stand.beendet ? ` · Kulanz nach Zahlung${stand.kulanzRateNr ? ` von Rate ${stand.kulanzRateNr}` : ""}` : stand.art === "kulanz" ? " · aus Kulanz beendet" : ""}${stand.quelle ? ` · Quelle ${stand.quelle}` : ""}`
             : `${stand.paket || "Paket"}${stand.bezahlt ? "" : " · unbezahlt"}${stand.offeneRaten ? ` · ${stand.offeneRaten} offene Rate(n)` : ""}${stand.zurueckgenommenAm ? ` · Kündigung zurückgenommen ${tag(stand.zurueckgenommenAm)}` : ""}`}
@@ -4560,17 +5421,17 @@ function KuendigungBlock({ personId, melden, onFrisch }: {
         </span>
       )}
       {modus !== "zu" && (
-        <div style={{ display: "grid", gap: 8 }}>
-          <input className="pi-eingabe" value={grund} onChange={(e) => setGrund(e.target.value)} maxLength={300}
+        <div className="r-kundenakte-box" ref={maskeRef} style={{ display: "grid", gap: 8 }}>
+          <input className="pi-eingabe" value={grund} onChange={(e) => setGrund(e.target.value)} maxLength={300} aria-label="Grund (steht im Verlauf)"
                  placeholder={modus === "kuendigen" ? "Was hat der Kunde gesagt? (steht dauerhaft am Kunden)"
                    : modus === "schliessen" ? "Warum ist der Antrag ohne Kündigung erledigt? (steht im Verlauf)"
                    : "Was hat der Kunde gesagt — warum läuft es weiter?"} />
           {modus === "kuendigen" && !!ausAntrag && !!stand.antragUngebucht?.identitaetOffen && (
-            <input className="pi-eingabe" value={identVermerk} onChange={(e) => setIdentVermerk(e.target.value)} maxLength={300}
+            <input className="pi-eingabe" value={identVermerk} onChange={(e) => setIdentVermerk(e.target.value)} maxLength={300} aria-label="Wie hast du die Identität geprüft?"
                    placeholder="Wie hast du die Identität geprüft? (z. B. Rückruf unter der bekannten Nummer, Ausweis gesehen — steht im Verlauf)" />
           )}
           {modus === "kuendigen" && (
-            <label style={{ display: "flex", gap: 8, alignItems: "center", fontSize: 12, color: "#94a3b8" }}>
+            <label className="r-kundenakte-haken-zeile" style={{ display: "flex", gap: 8, alignItems: "center", fontSize: 12, color: "#94a3b8" }}>
               <input type="checkbox" checked={sofort} onChange={(e) => { setSofort(e.target.checked); if (!e.target.checked) setSofortGrund(""); }} />
               {stand.jahresvertrag
                 ? "Sofort beenden, offene Raten entfallen — beim Jahresvertrag nur bei Widerruf oder wichtigem Grund (Kulanz gibt es nur nach Zahlung)"
@@ -4578,13 +5439,13 @@ function KuendigungBlock({ personId, melden, onFrisch }: {
             </label>
           )}
           {modus === "kuendigen" && sofort && stand.jahresvertrag && (
-            <select className="pi-eingabe" value={sofortGrund} onChange={(e) => setSofortGrund(e.target.value as any)}>
+            <select className="pi-eingabe" value={sofortGrund} aria-label="Grund für das sofortige Ende" onChange={(e) => setSofortGrund(e.target.value as any)}>
               <option value="">Grund für das sofortige Ende wählen …</option>
               <option value="widerruf">Widerruf</option>
               <option value="wichtiger_grund">Kündigung aus wichtigem Grund</option>
             </select>
           )}
-          <div style={{ display: "flex", gap: 8 }}>
+          <div className="pi-reihe" style={{ display: "flex", gap: 8 }}>
             <button type="button" className="pi-knopf klein" disabled={busy || (modus === "kuendigen" && !!ausAntrag && !!stand.antragUngebucht?.identitaetOffen && identVermerk.trim().length < 10)} onClick={() => void senden()}>{busy ? "…" : modus === "kuendigen" ? (ausAntrag ? `Zum ${tag(stand.antragUngebucht?.am)} buchen` : "Jetzt kündigen") : modus === "schliessen" ? "Ohne Kündigung schließen" : "Konto reaktivieren"}</button>
             <button type="button" className="pi-knopf still klein" onClick={() => { setModus("zu"); setGrund(""); setAusAntrag(null); setAlsLeitung(false); setIdentVermerk(""); }}>Abbrechen</button>
           </div>
@@ -4633,7 +5494,26 @@ function PortalAnsehen({ personId, name, melden }: {
   );
 }
 
-function AntragsBlatt({ antrag, name, personId, melden, onFrisch }: {
+/** WhatsApp aus der Akte und der persönliche Empfehlungslink (E-214) — in der bisherigen Akte Teil von „Sein Antrag“, im Cockpit unter „Gespräche & Mails“. */
+function AntragKontakt({ personId, name, melden, empfehlung = true }: {
+  personId: number; name: string; melden: (art: "gut" | "schlecht" | "info", titel: string, text?: string) => void; empfehlung?: boolean;
+}) {
+  return (
+    <>
+      <Sek titel="WhatsApp schicken" erklaer="Für jeden Anlass eine freigegebene Vorlage — außerhalb von 24 Stunden lässt WhatsApp nur diese zu.">
+        <WhatsAppSenden personId={personId} name={name} melden={melden} />
+      </Sek>
+
+      {empfehlung && <Sek titel="Weiterempfehlen" erklaer="Der persönliche Link dieses Menschen. Wer darüber kommt, wird ihm zugeordnet.">
+        <EmpfehlungsBlock personId={personId} melden={melden} />
+      </Sek>}
+    </>
+  );
+}
+
+function AntragsBlatt({ antrag, name, personId, melden, onFrisch, cockpit = false }: {
+  /** E-607: im Cockpit wohnen WhatsApp und Weiterempfehlen unter „Gespräche & Mails“ (AntragKontakt) — hier dann nicht noch einmal. */
+  cockpit?: boolean;
   antrag: any | null; name: string; personId: number;
   melden: (art: "gut" | "schlecht" | "info", titel: string, text?: string) => void;
   onFrisch: () => Promise<void>;
@@ -4642,6 +5522,9 @@ function AntragsBlatt({ antrag, name, personId, melden, onFrisch }: {
   // Gesprächs nachtragbar sein. Der Schalter steht oben, damit man ihn nicht
   // sucht — aber die Maske ist zugeklappt, solange niemand sie braucht.
   const [nachtragen, setNachtragen] = useState(false);
+  // E-567: die Maske rollt ins Bild, wenn sie aufgeht.
+  const nachtragenRef = useRef<HTMLDivElement | null>(null);
+  useInsBild(nachtragen, nachtragenRef);
   if (antrag === null) {
     return (
       <Sek titel="Sein Antrag" erklaer="Alles, was dieser Mensch uns beim Antrag selbst geschrieben hat.">
@@ -4677,12 +5560,14 @@ function AntragsBlatt({ antrag, name, personId, melden, onFrisch }: {
       {/* ── Das Gesprächsblatt: Zahlen, über die wirklich geredet wird ── */}
       <Sek titel="Seine Lage in Zahlen"
            erklaer={`Das hat ${String(name).split(" ")[0] || "der Kunde"} beim Antrag selbst angegeben. Wer das vor dem Wählen liest, muss im Gespräch nichts zweimal fragen.`}
-           kopfRechts={<button type="button" className="pi-link" onClick={() => setNachtragen((v) => !v)}>
+           kopfRechts={<button type="button" className="pi-link" aria-expanded={nachtragen} onClick={() => setNachtragen((v) => !v)}>
              {nachtragen ? "Schließen" : "Angaben nachtragen"}
            </button>}>
         {nachtragen && (
-          <AngabenNachtragen personId={personId} antrag={antrag} melden={melden}
-                             onFertig={async () => { setNachtragen(false); await onFrisch(); }} />
+          <div ref={nachtragenRef}>
+            <AngabenNachtragen personId={personId} antrag={antrag} melden={melden}
+                               onFertig={async () => { setNachtragen(false); await onFrisch(); }} />
+          </div>
         )}
         <div className="pi-ab-zahlen">
           <div className="pi-ab-kachel">
@@ -4727,7 +5612,7 @@ function AntragsBlatt({ antrag, name, personId, melden, onFrisch }: {
       )}
 
       {/* ── Person ── */}
-      <Sek titel="Zur Person" erklaer="Die Angaben aus dem Antrag. Stimmt etwas nicht mehr, änderst du es unter „Daten“.">
+      <Sek titel="Zur Person" erklaer={`Die Angaben aus dem Antrag. Stimmt etwas nicht mehr, änderst du es unter „${cockpit ? "Stammdaten" : "Daten"}“.`}>
         <div className="pi-ab-liste">
           <Z was="Name laut Antrag" wert={[P.vorname, P.nachname].filter(Boolean).join(" ") || null} />
           <Z was="Geburtsdatum" wert={P.geburtsdatum ? geburtsdatumAnzeige(P.geburtsdatum) : null} />
@@ -4742,7 +5627,7 @@ function AntragsBlatt({ antrag, name, personId, melden, onFrisch }: {
         </div>
         {P.umgezogen && (
           <p className="pi-sek-satz leise" style={{ marginTop: 10 }}>
-            <b style={{ color: "#fde68a" }}>Kürzlich umgezogen.</b>{" "}
+            <b className="r-kundenakte-gelb-text" style={{ color: "#fde68a" }}>Kürzlich umgezogen.</b>{" "}
             Vorher: {[P.vorherStrasse, [P.vorherPlz, P.vorherOrt].filter(Boolean).join(" "), P.vorherLand].filter(Boolean).join(", ") || "keine frühere Anschrift hinterlegt"}.
             {" "}Bei einer Bonitätsauskunft ist die alte Anschrift wichtig — dort liegen ältere Einträge.
           </p>
@@ -4782,13 +5667,7 @@ function AntragsBlatt({ antrag, name, personId, melden, onFrisch }: {
           steht, und man landet wieder auf der Anmeldung. */}
       {/* E-214: WhatsApp aus der Akte — Florentines „Terminlink für alle, die
           ich nicht erreiche", und der Link zum Weiterempfehlen. */}
-      <Sek titel="WhatsApp schicken" erklaer="Für jeden Anlass eine freigegebene Vorlage — außerhalb von 24 Stunden lässt WhatsApp nur diese zu.">
-        <WhatsAppSenden personId={personId} name={name} melden={melden} />
-      </Sek>
-
-      <Sek titel="Weiterempfehlen" erklaer="Der persönliche Link dieses Menschen. Wer darüber kommt, wird ihm zugeordnet.">
-        <EmpfehlungsBlock personId={personId} melden={melden} />
-      </Sek>
+      {!cockpit && <AntragKontakt personId={personId} name={name} melden={melden} />}
 
       <Sek titel="Portal ansehen" erklaer="So sieht der Kunde seinen eigenen Bereich — zum Nachvollziehen, was bei ihm ankommt.">
         <PortalAnsehen personId={personId} name={name} melden={melden} />
@@ -4825,7 +5704,7 @@ function AntragsBlatt({ antrag, name, personId, melden, onFrisch }: {
       {luecken.length > 0 && (
         <p className="pi-sek-satz leise">
           Nicht angegeben hat er {luecken.length === 1 ? luecken[0] : luecken.slice(0, -1).join(", ") + " und " + luecken[luecken.length - 1]}.
-          {" "}Frag im Gespräch danach und trag es unter „Daten“ nach — beim nächsten Anruf steht es hier, und der Mensch muss es nicht wieder erzählen.
+          {" "}Frag im Gespräch danach und trag es {cockpit ? "oben mit „Angaben nachtragen“ ein" : "unter „Daten“ nach"} — beim nächsten Anruf steht es hier, und der Mensch muss es nicht wieder erzählen.
         </p>
       )}
     </>
@@ -5018,9 +5897,11 @@ function NummerLandNachtragen({ k, onFertig }: { k: Kunde; onFertig: (neu: Kunde
 }
 
 // ── Versandzentrum (GET/POST /agent/versand/:personId[/:art]) ─────────────
-function Versandzentrum({ personId }: { personId: number }) {
+function Versandzentrum({ personId, frisch = 0 }: { personId: number; /** E-607: hochzählen = neu laden, ohne neu zu bauen. */ frisch?: number }) {
   const fragen = useFragen();
   const { zeige } = useToast();
+  // E-567: im neuen Office meldet auch das Versandzentrum über die Meldung im Bild (im Chefbüro wie bisher der Toast).
+  const meldenOn = useMeldung();
   const [daten, setDaten] = useState<any>(null);
   const [busy, setBusy] = useState<string | null>(null);
   const [meldung, setMeldung] = useState<string | null>(null);
@@ -5028,7 +5909,7 @@ function Versandzentrum({ personId }: { personId: number }) {
     const r = await api(`/agent/versand/${personId}`);
     setDaten(r.ok ? r.json : { fehler: r.json?.error || "Nicht ladbar." });
   }, [personId]);
-  useEffect(() => { void laden(); }, [laden]);
+  useEffect(() => { void laden(); }, [laden, frisch]);
   const senden = async (art: string, titel: string) => {
     if (!(await fragen({ titel: `„${titel}“ jetzt erneut an den Kunden schicken?`, ja: "Senden" }))) return;
     setBusy(art);
@@ -5037,13 +5918,14 @@ function Versandzentrum({ personId }: { personId: number }) {
     if (r.json?.knoepfe) setDaten((d: any) => ({ ...d, knoepfe: r.json.knoepfe, historie: r.json.historie }));
     const text = r.json?.meldung || r.json?.error || "Bitte erneut versuchen.";
     setMeldung(`${r.ok ? "Verschickt" : "Nicht verschickt"} – ${text}`);
-    zeige(r.ok ? "erfolg" : "info", r.ok ? "Verschickt" : "Nicht verschickt", text);
+    if (istNeuesOffice()) meldenOn(`${r.ok ? "Verschickt" : "Nicht verschickt"} – ${text}`, r.ok ? "gut" : "fehler");
+    else zeige(r.ok ? "erfolg" : "info", r.ok ? "Verschickt" : "Nicht verschickt", text);
   };
   if (!daten) return <p className="leise">Lade …</p>;
   if (daten.fehler) return <p className="leise">{daten.fehler}</p>;
   return (
     <>
-      {meldung && <p className="leise" style={{ color: "#dbeafe" }}>{meldung}</p>}
+      {meldung && <p className="leise r-kundenakte-ort-meldung" role="status" style={{ color: "#dbeafe" }}>{meldung}</p>}
       <div className="pi-versand">
         {(daten.knoepfe || []).map((x: any) => (
           <button key={x.art} type="button" className="pi-knopf still klein" onClick={() => void senden(x.art, x.titel)} disabled={!x.erlaubt || busy === x.art} title={x.erlaubt ? x.zweck : (x.grund || "")}>
@@ -5089,7 +5971,7 @@ function Versandzentrum({ personId }: { personId: number }) {
 //    mehrteilige Nachnamen am letzten Leerzeichen neu geteilt.
 // 3) Ein halb geleertes Geburtsdatum löscht nichts — Speichern sagt, was fehlt.
 //    Entfernen kann nur die Leitung (eigener Knopf, Server prüft die Rolle).
-function KundeBearbeiten({ k, melden, onFertig, fokus, onProdukt }: { k: Kunde; melden: (art: "gut" | "schlecht" | "info", titel: string, text?: string) => void; onFertig: () => Promise<void>; fokus?: string | null; onProdukt?: () => void }) {
+function KundeBearbeiten({ k, melden, onFertig, fokus, onProdukt, neu = false }: { k: Kunde; melden: (art: "gut" | "schlecht" | "info", titel: string, text?: string) => void; onFertig: () => Promise<void>; fokus?: string | null; onProdukt?: () => void; neu?: boolean }) {
   const [anfang] = useState(() => ({
     firstName: (k.name || "").split(" ").slice(0, -1).join(" ") || k.name || "", lastName: (k.name || "").split(" ").slice(-1).join(""),
     email: k.email || "", phone: k.telefon || "",
@@ -5136,7 +6018,8 @@ function KundeBearbeiten({ k, melden, onFertig, fokus, onProdukt }: { k: Kunde; 
     <label className={breit ? "breit" : ""}>{label}<input ref={(el) => { felderRef.current[key] = el; }} type={typ} className="pi-eingabe" value={f[key]} onChange={(e) => setF({ ...f, [key]: e.target.value })} /></label>
   );
   return (
-    <div style={{ display: "grid", gap: 10 }}>
+    <div className="r-kundenakte-box r-kundenakte-bearbeiten" style={{ display: "grid", gap: 10 }}>
+      <span className="r-kundenakte-box-titel">Kunde bearbeiten</span>
       <div className="pi-form">
         {feld("firstName", "Vorname")}{feld("lastName", "Nachname")}
         {feld("email", "E-Mail", true, "email")}
@@ -5150,6 +6033,7 @@ function KundeBearbeiten({ k, melden, onFertig, fokus, onProdukt }: { k: Kunde; 
             <GeburtsdatumFeld
               teile={geb.teile} onTeile={(t) => { geb.setTeile(t); setGeburtFehler(false); }} kontext="akte" ergebnis={geb.erg}
               bestaetigt={geb.bestaetigt} onBestaetigen={geb.bestaetigen} variante="office" zeigeFehler={geburtFehler}
+              zeilenFarben={neu ? { gut: "#6e6e73", warn: "#1d1d1f" } : undefined}
               feldRef={(el) => { felderRef.current.birthdate = el; }} onEnter={() => void speichern()}
               zusatz={leitung && geb.startIso ? <button type="button" className="pi-link" onClick={() => setEntfernen(true)}>Geburtsdatum entfernen</button> : null}
             />
@@ -5174,12 +6058,15 @@ function KundeBearbeiten({ k, melden, onFertig, fokus, onProdukt }: { k: Kunde; 
 type GeburtAbweichung = { werte: { iso: string; anzeige: string; quellen: string[]; fremderName?: boolean }[] };
 function GeburtAbweichungHinweis({ k, abw, melden, onFertig }: { k: Kunde; abw: GeburtAbweichung; melden: (art: "gut" | "schlecht" | "info", titel: string, text?: string) => void; onFertig: () => Promise<void> }) {
   const [busy, setBusy] = useState<string | null>(null);
+  // E-567: die Rückfrage (unter 18 / ab 95) kommt als Office-Dialog — VORHER window.confirm.
+  const [frage, setFrage] = useState<{ iso: string; meldung: string } | null>(null);
   const ref = k.zahlung?.ref || k.buchungen?.[0]?.ref || null;
   if (!ref || abw.werte.length < 2) return null;
-  const nehmen = async (iso: string) => {
+  const nehmen = async (iso: string, bestaetigt = false) => {
     // Gegenprüfung 08.10.: Die Rückfrage (unter 18 / ab 95) gilt auch hier — „Stimmt so“ erst nach ausdrücklicher Bestätigung.
     const e = geburtsdatumLesen(iso, "akte");
-    if (e.stand === "pruefen" && !window.confirm(`${e.meldung}\n\n${geburtsdatumAnzeige(iso)} an Person und allen Bestellungen übernehmen?`)) return;
+    if (e.stand === "pruefen" && !bestaetigt) { setFrage({ iso, meldung: e.meldung }); return; }
+    setFrage(null);
     setBusy(iso);
     const r = await api(`/agent/customers/${encodeURIComponent(ref)}/stammdaten`, { method: "POST", body: JSON.stringify({ birthdate: iso, ...(e.stand === "pruefen" ? { geburtBestaetigt: true } : {}) }) });
     setBusy(null);
@@ -5192,13 +6079,16 @@ function GeburtAbweichungHinweis({ k, abw, melden, onFertig }: { k: Kunde; abw: 
       <span><b>Geburtsdatum weicht ab</b>{abw.werte.map((w) => `${w.anzeige} (${w.quellen.join(", ")})`).join(" · ")} — bitte laut Ausweis prüfen und das richtige übernehmen.
         {/* Gegenprüfung 08.10.: verschiedene Namen an einer Person → erst klären, nicht blind vereinheitlichen. */}
         {abw.werte.some((w) => w.fremderName) && <><br /><b data-geburt-fremder-name>{GEBURT_TEXTE.fremderName}</b></>}</span>
-      <span style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
+      <span className="pi-reihe" style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
         {abw.werte.map((w) => (
           <button key={w.iso} type="button" className="pi-knopf klein" disabled={!!busy} onClick={() => void nehmen(w.iso)}>
             {busy === w.iso ? "Übernimmt …" : `${geburtsdatumMitAlter(w.iso)} übernehmen`}
           </button>
         ))}
       </span>
+      <FrageDialog offen={!!frage} titel="Geburtsdatum wirklich übernehmen?" text={frage?.meldung}
+        folge={frage ? `${geburtsdatumAnzeige(frage.iso)} steht danach an der Person und an allen Bestellungen.` : undefined}
+        ja="Ja, übernehmen" laeuft={!!busy} onJa={() => { if (frage) void nehmen(frage.iso, true); }} onNein={() => setFrage(null)} />
     </div>
   );
 }
@@ -5248,21 +6138,22 @@ function usePinStand(personId: number): [PinStand | null | "fehler", (s: PinStan
   return [stand, (s: PinStand) => setStand(s)];
 }
 
-function PinKennung({ stand, offen, onKlick }: { stand: PinStand | null | "fehler"; offen: boolean; onKlick: () => void }) {
+function PinKennung({ stand, offen, onKlick, nur }: { stand: PinStand | null | "fehler"; offen: boolean; onKlick: () => void; /** E-607: im Cockpit stehen Kennung und Knopf an zwei Stellen. */ nur?: "marke" | "knopf" }) {
   const bekannt = stand !== null && stand !== "fehler";
   const gesperrt = bekannt && !!stand.gesperrtBis && new Date(stand.gesperrtBis).getTime() > Date.now();
   return (
     <>
-      {bekannt && (
+      {bekannt && nur !== "knopf" && (
         <span className={`pi-marke${gesperrt ? " dringend" : stand.gesetzt ? "" : " still"}`} data-fiaon="pin-kennung"
               title={stand.gesetzt ? "Der Kunde hat eine persönliche FIAON-PIN festgelegt." : "Der Kunde hat noch keine persönliche FIAON-PIN festgelegt."}>
           {gesperrt ? `PIN gesperrt bis ${pinUhr(stand.gesperrtBis)}` : stand.gesetzt ? "PIN festgelegt" : stand.unbestaetigt ? "PIN gilt ab 1. Zahlung" : "Keine PIN"}
         </span>
       )}
-      <button type="button" className="pi-marke" onClick={onKlick} aria-expanded={offen} data-fiaon="pin-pruefen-knopf"
+      {nur !== "marke" && <button type="button" className={`pi-marke r-kundenakte-pin-knopf${offen ? " an" : ""}`} onClick={onKlick} aria-expanded={offen} data-fiaon="pin-pruefen-knopf"
+              title="Persönliche FIAON-PIN des Kunden am Telefon prüfen"
               style={{ border: "1px solid rgba(96,165,250,.45)", cursor: "pointer", background: offen ? "rgba(37,99,235,.32)" : undefined }}>
         PIN prüfen
-      </button>
+      </button>}
     </>
   );
 }
@@ -5313,19 +6204,19 @@ function PinPruefen({ personId, name, stand, onStand, onZu }: {
 
   const pille = ergebnis?.art === "stimmt" ? " gut" : ergebnis?.art === "gesperrt" ? " dringend" : ergebnis?.art === "falsch" ? " warn" : " still";
   return (
-    <form onSubmit={pruefen} data-fiaon="pin-pruefen" aria-label={`PIN von ${name} prüfen`}
+    <form onSubmit={pruefen} data-fiaon="pin-pruefen" aria-label={`PIN von ${name} prüfen`} className="r-kundenakte-pin"
           style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 8, padding: "10px 20px 12px", borderBottom: "1px solid rgba(255,255,255,.08)" }}>
-      <label htmlFor={`pin-pruefen-${personId}`} style={{ flex: "1 1 100%", fontSize: 12.5, lineHeight: 1.45, color: "#9ca3af" }}>
+      <label htmlFor={`pin-pruefen-${personId}`} className="r-kundenakte-pin-satz" style={{ flex: "1 1 100%", fontSize: 12.5, lineHeight: 1.45, color: "#9ca3af" }}>
         {keinePinBekannt && pinUnbestaetigt
           ? <>{name} hat eine PIN festgelegt — sie gilt aber erst ab der ersten Zahlung (erst die Überweisung mit Namensabgleich belegt, dass der Antrag wirklich von ihm stammt). Bis dahin den Kunden anders erkennen.</>
           : keinePinBekannt
           ? <>Für {name} ist noch keine persönliche FIAON-PIN festgelegt. Der Kunde legt sie im neuen Antrag fest oder in seinem Bereich unter „Mehr → Persönliche PIN“.</>
-          : <>Lass dir die vier Ziffern der persönlichen FIAON-PIN nennen. <b style={{ color: "#e5e7eb", fontWeight: 500 }}>Nie nach der PIN einer Bankkarte fragen</b> — die vergibt allein die Bank.</>}
+          : <>Lass dir die vier Ziffern der persönlichen FIAON-PIN nennen. <b className="r-kundenakte-hell" style={{ color: "#e5e7eb", fontWeight: 500 }}>Nie nach der PIN einer Bankkarte fragen</b> — die vergibt allein die Bank.</>}
       </label>
       <input
         ref={feld}
         id={`pin-pruefen-${personId}`}
-        className="pi-eingabe"
+        className="pi-eingabe r-kundenakte-pin-feld"
         type="password"
         inputMode="numeric"
         pattern="[0-9]*"
@@ -5344,9 +6235,9 @@ function PinPruefen({ personId, name, stand, onStand, onZu }: {
       <button type="submit" className="pi-knopf klein" disabled={pin.length !== 4 || laeuft}>
         {laeuft ? "Prüfe …" : pin.length > 0 && pin.length < 4 ? `Prüfen (${pin.length}/4)` : "Prüfen"}
       </button>
-      {ergebnis && <span className={`pi-marke${pille}`} role="status" data-fiaon="pin-ergebnis" style={{ padding: "8px 12px", fontSize: 12.5 }}>{ergebnis.text}</span>}
-      <button type="button" className="pi-knopf still klein" onClick={onZu} style={{ marginLeft: "auto" }}>Schließen</button>
-      {fehler && <span className="pi-meldung schlecht" role="alert" style={{ flex: "1 1 100%" }}>{fehler}</span>}
+      {ergebnis && <span className={`pi-marke${pille} r-kundenakte-pin-ergebnis`} role="status" data-fiaon="pin-ergebnis" style={{ padding: "8px 12px", fontSize: 12.5 }}>{ergebnis.text}</span>}
+      <button type="button" className="pi-knopf still klein r-kundenakte-pin-zu" onClick={onZu} style={{ marginLeft: "auto" }}>Schließen</button>
+      {fehler && <span className="pi-meldung schlecht r-kundenakte-pin-fehler" role="alert" style={{ flex: "1 1 100%" }}>{fehler}</span>}
     </form>
   );
 }

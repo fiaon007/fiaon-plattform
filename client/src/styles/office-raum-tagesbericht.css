@@ -1,0 +1,435 @@
+/* ═══════════════════════════════════════════════════════════════════════════
+   RAUM „TAGESBERICHT“ IM NEUEN OFFICE (E-567, 09.12.2026) — Präfix .r-tagesbericht-
+   C: Kopf mit Stand + Kacheln mit dünner Zahl + „Aufgezeichnet“ · B: „Ergänzen“ (Liste links, Nachtrag rechts;
+   am Handy Liste → Nachtrag mit „Zurück zur Liste“) · „Wie war dein Tag?“ · die EINE dunkle Stelle: der Abschluss.
+   Bausteine (.on-…) aus office-neu.css / office-bausteine.css. Kein Blau: Weiß, Grau, Graphit — Farbe nur als kleiner
+   Punkt. Gilt in beiden Ansichten (in der alten steht der Raum in der hellen Fläche des alten Rahmens).
+   Ersetzt office-tagesbericht.css (.tb-, Farben für einen dunklen Grund) — die Seite lädt sie nicht mehr.
+   Prüfrunde 1 (10.12.2026): „!“ rund statt Balken, Ladefehler-Knopf rechts, Datum ohne Umbruch, Rundgang ohne Blau,
+   eigene Raster für 900–1279 px (Kacheln, Kopf, Ergänzen, Abschluss), Handy: Band, Kopfzeile bleibt sichtbar, Datum
+   ohne Systemblau, Fokus heller als Auswahl.
+   ═══════════════════════════════════════════════════════════════════════════ */
+.r-tagesbericht{color:var(--on-tinte);font-family:var(--on-schrift);-webkit-font-smoothing:antialiased;accent-color:var(--on-tinte)}
+.r-tagesbericht,.r-tagesbericht *,.r-tagesbericht *::before,.r-tagesbericht *::after{box-sizing:border-box}
+.r-tagesbericht button{font-family:inherit}
+.r-tagesbericht :is(button,a,[tabindex]:not([tabindex="-1"])):focus-visible{outline:2px solid var(--on-tinte);outline-offset:2px}
+/* Unten Platz für Rundgang- und Telefonknopf (schweben rechts unten) — der Abschluss liegt nie darunter. */
+.r-tagesbericht-seite{padding-bottom:96px}
+.r-tagesbericht .on-titel:focus{outline:none}
+/* Augenzeile als eigener Block (sonst hing ihre zweite Zeile mit 24 px Abstand lose darunter); das Datum bricht nie mitten
+   durch — passt es nicht mehr hinter „Tagesabschluss ·“, steht es ganz in der nächsten Zeile. */
+.r-tagesbericht .on-seitenkopf .on-auge{display:block;line-height:1.45}
+.r-tagesbericht-tag-ganz{white-space:nowrap}
+.r-tagesbericht-feldtitel{display:block;padding:0;font:500 12px/1.2 var(--on-schrift);color:var(--on-leise)}
+
+/* ── Kopf: der Stand (immer da — schiebt nach dem Abgeben nichts mehr nach unten) ── */
+.r-tagesbericht-status-box{display:flex;flex-direction:column;align-items:flex-end;gap:7px}
+.r-tagesbericht-status{display:inline-flex;align-items:center;gap:8px;min-height:32px;padding:0 12px;border-radius:999px;
+  background:rgba(255,255,255,.66);border:1px solid var(--on-kante);box-shadow:none;
+  font:500 12.5px/1 var(--on-schrift);color:var(--on-tinte);white-space:nowrap;animation:r-tagesbericht-pop .55s var(--on-feder) backwards}
+.r-tagesbericht-status.gruen .on-punkt-farbe{box-shadow:0 0 0 4px rgba(48,164,108,.14)}
+.r-tagesbericht-status.warn .on-punkt-farbe{animation:r-tagesbericht-puls 2.2s ease-in-out infinite}
+.r-tagesbericht-status-box small{font:400 12px/1.35 var(--on-schrift);color:var(--on-leise)}
+.r-tagesbericht-hinweis{align-items:flex-start;flex-wrap:wrap;column-gap:10px;row-gap:10px}
+.r-tagesbericht-hinweis>i{margin-top:7px;transform:none}
+.r-tagesbericht-hinweis>span{flex:1 1 320px;min-width:0}
+.r-tagesbericht-hinweis b{font-weight:500;color:var(--on-tinte)}
+.r-tagesbericht .r-tagesbericht-hinweis-knopf{flex:0 0 auto;align-self:center;margin-left:auto}
+.r-tagesbericht-dialog-text{margin:0;font:400 14px/1.5 var(--on-schrift);color:var(--on-text)}
+
+/* ── Der Rundgang in diesem Raum: Leuchtrahmen, Schleier und Tipp ohne Blau ──
+   office-rundgang.css (für alle Räume, nicht diese Datei) malt den Rahmen blau (auch im Puls), den Schleier navy und
+   erzwingt im Tipp hellgraue Schrift (!important) — auf der hellen Karte kaum lesbar (Kontrast ~1,5:1). Solange dieser
+   Raum im neuen Rahmen offen ist: Graphit und Grau, Augenzeile der Karte nicht unter 11 px. Wie im Raum „Global“.
+   (Gehört für alle Räume nach office-neu.css — im Bericht an die Hauptsitzung gemeldet.) */
+body.on-koerper:has(.r-tagesbericht) .ru-fokus{box-shadow:0 0 0 2px rgba(255,255,255,.95),0 0 0 5px rgba(29,29,31,.5),0 0 44px 6px rgba(0,0,0,.16);animation-name:r-tagesbericht-ru-puls}
+body.on-koerper:has(.r-tagesbericht) .ru-tipp{background:rgba(0,0,0,.04);border-color:rgba(0,0,0,.06);color:var(--on-text)!important}
+body.on-koerper:has(.r-tagesbericht) .ru-scheibe{background:rgba(0,0,0,.42)}
+body.on-koerper:has(.r-tagesbericht) .ru-raum{font-size:11px}
+@keyframes r-tagesbericht-ru-puls{
+  0%,100%{box-shadow:0 0 0 2px rgba(255,255,255,.95),0 0 0 5px rgba(29,29,31,.5),0 0 44px 6px rgba(0,0,0,.16)}
+  50%{box-shadow:0 0 0 2px #fff,0 0 0 7px rgba(29,29,31,.38),0 0 56px 10px rgba(0,0,0,.2)}
+}
+
+/* ── Kacheln (C): je eine dünne Zahl ── */
+.r-tagesbericht-zahlen{grid-template-columns:repeat(4,minmax(0,1fr))}
+.r-tagesbericht-kachel{min-height:118px;-webkit-backdrop-filter:blur(26px) saturate(170%);backdrop-filter:blur(26px) saturate(170%)}
+.r-tagesbericht-kachel b{margin-top:4px}
+.r-tagesbericht-kachel small{overflow-wrap:anywhere}
+
+/* ── Aufgezeichnet (nur lesen) ── */
+.r-tagesbericht .r-tagesbericht-auf .on-karte-kopf{align-items:center}
+.r-tagesbericht-stand{display:flex;align-items:center;gap:12px;font:400 12.5px/1 var(--on-schrift);color:var(--on-zart);white-space:nowrap}
+.r-tagesbericht-stand .on-leise-knopf svg{flex:0 0 auto}
+.r-tagesbericht-auf-fehler{margin:-4px 0 12px}
+.r-tagesbericht-auf-raster{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-top:1px solid var(--on-linie)}
+.r-tagesbericht-auf-spalte{min-width:0;padding:14px 20px 4px}
+.r-tagesbericht-auf-spalte:first-child{padding-left:2px}
+.r-tagesbericht-auf-spalte:last-child{padding-right:2px}
+.r-tagesbericht-auf-spalte+.r-tagesbericht-auf-spalte{border-left:1px solid var(--on-linie)}
+.r-tagesbericht-auf-spalte h3{margin:0 0 6px;font:500 11px/1.3 var(--on-schrift);letter-spacing:.14em;text-transform:uppercase;color:var(--on-zart)}
+.r-tagesbericht-auf-liste,.r-tagesbericht-auf-namen{list-style:none;margin:0;padding:0}
+.r-tagesbericht-auf-liste li{display:flex;align-items:baseline;justify-content:space-between;gap:12px;padding:9px 0;border-top:1px solid var(--on-linie);
+  font:400 13.5px/1.4 var(--on-schrift);color:var(--on-text);animation:on-ein .45s var(--on-kurve) backwards;animation-delay:calc(var(--i,0) * 35ms + 180ms)}
+.r-tagesbericht-auf-liste li:first-child,.r-tagesbericht-auf-namen li:first-child{border-top:0}
+.r-tagesbericht-auf-liste li>span{min-width:0;overflow-wrap:anywhere}
+.r-tagesbericht-auf-liste li b{flex:0 0 auto;font:300 21px/1 var(--on-schrift);font-variant-numeric:tabular-nums;color:var(--on-tinte)}
+.r-tagesbericht-auf-liste li small{display:block;margin-top:3px;font:400 12px/1.4 var(--on-schrift);color:var(--on-leise)}
+.r-tagesbericht-auf-namen li{display:flex;align-items:center;gap:10px;padding:7px 0;border-top:1px solid var(--on-linie);font:400 13.5px/1.35 var(--on-schrift);color:var(--on-tinte);
+  animation:on-ein .45s var(--on-kurve) backwards;animation-delay:calc(var(--i,0) * 35ms + 180ms)}
+.r-tagesbericht-auf-namen li>span:last-child{min-width:0;overflow-wrap:anywhere}
+.r-tagesbericht-auf-mehr{color:var(--on-leise)!important;padding-left:38px!important}
+.r-tagesbericht-auf-leer{margin:4px 0 12px;font:400 13.5px/1.5 var(--on-schrift);color:var(--on-leise)}
+.r-tagesbericht-auf-nichts{display:flex;align-items:center;gap:16px;padding:14px 2px 6px;border-top:1px solid var(--on-linie)}
+.r-tagesbericht-auf-nichts-zeichen{width:46px;height:46px;flex:0 0 46px;border-radius:50%;display:grid;place-items:center;background:rgba(0,0,0,.05);color:var(--on-tinte)}
+.r-tagesbericht-auf-nichts b{display:block;font:400 16px/1.3 var(--on-schrift);color:var(--on-tinte)}
+.r-tagesbericht-auf-nichts p{margin:3px 0 0;max-width:640px;font:400 13.5px/1.5 var(--on-schrift);color:var(--on-leise)}
+.r-tagesbericht-kreis{width:34px;height:34px;flex:0 0 34px;border-radius:50%;display:grid;place-items:center;background:#f2f2f4;border:1px solid rgba(0,0,0,.05);
+  font:500 12px/1 var(--on-schrift);letter-spacing:.02em;color:var(--on-tinte)}
+.r-tagesbericht-kreis.klein{width:28px;height:28px;flex-basis:28px;font-size:11px}
+
+/* ── Ergänzen (B): links Zahl + Liste, rechts der gewählte Nachtrag ── */
+.r-tagesbericht .r-tagesbericht-platz{grid-template-columns:minmax(330px,400px) minmax(0,1fr);min-height:500px;scroll-margin-top:16px}
+.r-tagesbericht .r-tagesbericht-liste{padding:20px 14px 18px}
+.r-tagesbericht-liste-kopf{padding:0 8px}
+.r-tagesbericht-liste-kopf h2{margin:0;font:300 24px/1.2 var(--on-schrift);letter-spacing:-.01em}
+.r-tagesbericht-liste-kopf p{margin:6px 0 0;font:400 13.5px/1.45 var(--on-schrift);color:var(--on-leise)}
+.r-tagesbericht-handy{margin:18px 4px 0;padding:14px 14px 12px;border-radius:20px;background:rgba(255,255,255,.78);border:1px solid rgba(0,0,0,.05);box-shadow:0 14px 30px -26px rgba(0,0,0,.35)}
+.r-tagesbericht-handy>label{font:500 12px/1.2 var(--on-schrift);color:var(--on-leise)}
+.r-tagesbericht-zaehlwerk{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;gap:8px;align-items:center}
+.r-tagesbericht .r-tagesbericht-zaehlwerk input{min-height:50px;padding:6px 8px;text-align:center;font:300 26px/1.1 var(--on-schrift);font-variant-numeric:tabular-nums;-moz-appearance:textfield;appearance:textfield}
+.r-tagesbericht-zaehlwerk input::-webkit-outer-spin-button,.r-tagesbericht-zaehlwerk input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+.r-tagesbericht-schritt{width:44px;height:44px;padding:0;border-radius:50%;border:1px solid #d2d2d7;background:#fff;color:var(--on-tinte);display:grid;place-items:center;cursor:pointer;
+  transition:transform .2s var(--on-feder),border-color .2s,background .2s}
+.r-tagesbericht-schritt:hover{border-color:#b9b9be;background:#fbfbfd}
+.r-tagesbericht-schritt:active{transform:scale(.9)}
+.r-tagesbericht-schritt:disabled{opacity:.38;cursor:default;transform:none}
+.r-tagesbericht-vergleich{display:flex;flex-wrap:wrap;gap:4px 16px;margin:4px 0 0;padding:10px 12px;border-radius:14px;background:#f5f5f7;font:400 13px/1.4 var(--on-schrift);color:var(--on-text);
+  animation:r-tagesbericht-auf .35s var(--on-kurve) backwards}
+.r-tagesbericht-vergleich b{margin-right:4px;font:300 19px/1 var(--on-schrift);font-variant-numeric:tabular-nums;color:var(--on-tinte)}
+.r-tagesbericht-vergleich small{flex-basis:100%;font:400 12px/1.45 var(--on-schrift);color:var(--on-leise)}
+.r-tagesbericht-nachtraege-kopf{display:flex;align-items:center;gap:10px;margin:22px 10px 6px}
+.r-tagesbericht-nachtraege-kopf h3{margin:0;font:500 11px/1.3 var(--on-schrift);letter-spacing:.14em;text-transform:uppercase;color:var(--on-zart)}
+.r-tagesbericht-anzahl{min-width:22px;height:22px;padding:0 7px;border-radius:999px;display:inline-grid;place-items:center;background:rgba(0,0,0,.07);font:500 11.5px/1 var(--on-schrift);font-variant-numeric:tabular-nums;color:var(--on-tinte)}
+.r-tagesbericht-weg{justify-content:space-between;margin:10px 4px 0;padding:8px 8px 8px 14px;font-size:13.5px;animation:r-tagesbericht-auf .35s var(--on-kurve) backwards}
+.r-tagesbericht-weg>span{min-width:0}
+.r-tagesbericht .r-tagesbericht-weg .on-text-knopf{flex:0 0 auto;padding:6px 8px;font-weight:500;text-decoration:underline;text-decoration-color:rgba(0,0,0,.3);text-underline-offset:3px}
+
+/* Zeilen der Nachträge */
+.r-tagesbericht-zeilen{display:flex;flex-direction:column;gap:2px}
+.r-tagesbericht-zeile{position:relative;display:grid;grid-template-columns:10px minmax(0,1fr) auto 10px;gap:10px;align-items:center;width:100%;min-height:58px;padding:10px 12px;
+  border:0;border-radius:14px;background:transparent;color:var(--on-tinte);text-align:left;font:inherit;cursor:pointer;
+  transition:background .22s var(--on-kurve);animation:on-ein .45s var(--on-kurve) backwards;animation-delay:calc(var(--i,0) * 30ms)}
+.r-tagesbericht-zeile+.r-tagesbericht-zeile::before{content:"";position:absolute;left:12px;right:12px;top:-1px;height:1px;background:var(--on-linie);transition:opacity .2s}
+@media (hover:hover){.r-tagesbericht-zeile:hover{background:rgba(0,0,0,.03)}}
+.r-tagesbericht-zeile.an{background:rgba(0,0,0,.06)}
+.r-tagesbericht-zeile.an::before,.r-tagesbericht-zeile.an+.r-tagesbericht-zeile::before{opacity:0}
+.r-tagesbericht-zeile>.on-punkt-farbe{transition:transform .3s var(--on-feder),background .3s}
+.r-tagesbericht-zeile.an>.on-punkt-farbe{transform:scale(1.3)}
+.r-tagesbericht-zeile.gespeichert>.on-punkt-farbe{animation:r-tagesbericht-pop .6s var(--on-feder) backwards}
+.r-tagesbericht-zeile-text{min-width:0}
+.r-tagesbericht-zeile-text b{display:block;font:500 14px/1.3 var(--on-schrift);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.r-tagesbericht-zeile-text small{display:block;margin-top:2px;font:400 12.5px/1.35 var(--on-schrift);color:var(--on-leise);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.r-tagesbericht-zeile-meta{font:400 11.5px/1.2 var(--on-schrift);color:var(--on-zart);white-space:nowrap}
+.r-tagesbericht-zeile.an .r-tagesbericht-zeile-meta{color:var(--on-tinte);font-weight:500}
+.r-tagesbericht-zeile.fehlt .r-tagesbericht-zeile-meta{color:#c03a3f}
+.r-tagesbericht-zeile.gespeichert .r-tagesbericht-zeile-meta{color:var(--on-leise)}
+.r-tagesbericht-zeile-pfeil{color:#aeaeb2;font-size:18px;line-height:1;transition:transform .25s var(--on-kurve),color .2s}
+.r-tagesbericht-zeile.an .r-tagesbericht-zeile-pfeil{color:var(--on-tinte);transform:translateX(2px)}
+.r-tagesbericht-leer{margin:4px 10px 6px;font:400 13.5px/1.5 var(--on-schrift);color:var(--on-leise)}
+.r-tagesbericht-dazu{display:flex;flex-wrap:wrap;gap:8px;margin:14px 4px 0}
+.r-tagesbericht-dazu .on-leise-knopf{flex:1 1 0;min-height:42px}
+.r-tagesbericht-tipp{display:flex;align-items:baseline;gap:9px;margin:12px 8px 0;font:400 12.5px/1.5 var(--on-schrift);color:var(--on-leise)}
+.r-tagesbericht-tipp>i{transform:translateY(-1px)}
+
+/* Der gewählte Nachtrag. Fix-Runde 1: nicht „sticky“ mit eigenem Scrollbereich (Baustein ab 1100 px) — der Nachtrag ist
+   lang, die Liste links meist kurz; sonst scrollte er auf kleinen Laptops in sich selbst und „Entfernen“ verschwand darin. */
+.r-tagesbericht .r-tagesbericht-akte{position:static;max-height:none;overflow:visible;padding:24px 28px 28px}
+.r-tagesbericht-akte-innen{display:flex;flex-direction:column;min-width:0;animation:r-tagesbericht-rein .42s var(--on-kurve) backwards}
+.r-tagesbericht-akte-auge{font-size:11px;letter-spacing:.14em}
+.r-tagesbericht-akte-titel{margin:8px 0 0;font:300 28px/1.18 var(--on-schrift);letter-spacing:-.015em;overflow-wrap:anywhere}
+.r-tagesbericht-akte-unter{margin:6px 0 0;max-width:620px;font:400 14.5px/1.5 var(--on-schrift);color:var(--on-text)}
+.r-tagesbericht-felder{display:flex;flex-direction:column;gap:20px;min-width:0;margin:20px 0 0;padding:0;border:0}
+.r-tagesbericht-felder:disabled{opacity:.6}
+.r-tagesbericht-mensch{min-width:0}
+.r-tagesbericht-suche{position:relative;display:flex;align-items:center}
+.r-tagesbericht-suche svg{position:absolute;left:15px;color:var(--on-zart);pointer-events:none}
+.r-tagesbericht-suche input{width:100%;min-height:46px;padding:0 16px 0 42px;border-radius:14px;border:1px solid #d2d2d7;background:#fff;color:var(--on-tinte);
+  font:400 15px/1 var(--on-schrift);transition:border-color .2s,box-shadow .2s}
+.r-tagesbericht-suche input:focus{outline:none;border-color:var(--on-licht);box-shadow:0 0 0 4px rgba(0,0,0,.08)}
+.r-tagesbericht-suche input[aria-invalid="true"]{border-color:#e5484d;box-shadow:0 0 0 4px rgba(229,72,77,.12)}
+.r-tagesbericht-suche input::-webkit-search-cancel-button,.r-tagesbericht-suche input::-webkit-search-decoration{-webkit-appearance:none;appearance:none;display:none}
+.r-tagesbericht-treffer{list-style:none;display:flex;flex-direction:column;gap:2px;margin:2px 0 0;padding:4px;border-radius:18px;background:rgba(255,255,255,.82);border:1px solid rgba(0,0,0,.05);
+  box-shadow:0 16px 34px -30px rgba(0,0,0,.4)}
+.r-tagesbericht-treffer-zeile{display:flex;align-items:center;gap:11px;min-height:50px;padding:7px 10px;border-radius:13px;cursor:pointer;transition:background .18s;
+  animation:on-ein .32s var(--on-kurve) backwards;animation-delay:calc(var(--i,0) * 22ms)}
+.r-tagesbericht-treffer-zeile.an{background:rgba(0,0,0,.055)}
+/* Am Touch-Gerät folgt „an“ dem Antippen/Scrollen — eine graue Zeile sähe wie gewählt aus. Pfeiltasten gibt es dort kaum. */
+@media (hover:none){.r-tagesbericht-treffer-zeile.an{background:transparent}}
+.r-tagesbericht-treffer-zeile.belegt{cursor:not-allowed;opacity:.5}
+.r-tagesbericht-treffer-text{min-width:0}
+.r-tagesbericht-treffer-text b{display:block;font:500 14px/1.25 var(--on-schrift);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.r-tagesbericht-treffer-text small{display:block;margin-top:2px;font:400 12px/1.3 var(--on-schrift);color:var(--on-leise)}
+.r-tagesbericht-nichts{margin:0;padding:12px 4px 4px;font:400 13.5px/1.45 var(--on-schrift);color:var(--on-leise)}
+.r-tagesbericht-gewaehlt{display:flex;align-items:center;gap:12px;padding:10px 10px 10px 12px;border-radius:18px;background:#fff;border:1px solid #e5e5ea;
+  box-shadow:0 14px 28px -24px rgba(0,0,0,.42);animation:r-tagesbericht-pop .45s var(--on-feder) backwards}
+.r-tagesbericht-gewaehlt-text{flex:1;min-width:0}
+.r-tagesbericht-gewaehlt-text b{display:block;font:500 15px/1.3 var(--on-schrift);overflow-wrap:anywhere}
+.r-tagesbericht-gewaehlt-text small{display:block;margin-top:2px;font:400 12.5px/1.35 var(--on-schrift);color:var(--on-leise)}
+.r-tagesbericht-gewaehlt .on-leise-knopf{flex:0 0 auto}
+.r-tagesbericht-ergebnis{display:flex;flex-direction:column;gap:10px;min-width:0}
+.r-tagesbericht-wahl{min-width:0;margin:0;padding:0;border:0}
+.r-tagesbericht-wahl>legend{margin-bottom:8px}
+.r-tagesbericht-chips{display:flex;flex-wrap:wrap;gap:8px}
+.r-tagesbericht-chip{position:relative;display:inline-flex}
+.r-tagesbericht-chip input{position:absolute;inset:0;z-index:1;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+.r-tagesbericht-chip span{display:inline-flex;align-items:center;min-height:40px;padding:0 16px;border-radius:999px;border:1px solid #d2d2d7;background:#fff;color:var(--on-tinte);
+  font:400 13.5px/1 var(--on-schrift);white-space:nowrap;transition:background .22s var(--on-kurve),border-color .2s,color .2s,transform .2s var(--on-kurve),box-shadow .25s}
+@media (hover:hover){.r-tagesbericht-chip:hover span{border-color:#b9b9be}}
+.r-tagesbericht-chip input:checked+span{background:var(--on-tinte);border-color:var(--on-tinte);color:#fff;box-shadow:0 10px 20px -12px rgba(0,0,0,.45)}
+.r-tagesbericht-chip input:active+span{transform:scale(.96)}
+.r-tagesbericht-chip input:focus-visible+span{outline:2px solid var(--on-tinte);outline-offset:2px}
+.r-tagesbericht-chip input:focus-visible:not(:checked)+span{outline:2px solid rgba(29,29,31,.22);outline-offset:2px}
+.r-tagesbericht-chip input[aria-invalid="true"]+span{border-color:#e5484d}
+.r-tagesbericht-chip input:disabled{cursor:default}
+/* „Abgelehnt“ hat Folgen (aus allen Listen) — ein kleiner gelber Punkt im Chip, wie in der Zeile links. */
+.r-tagesbericht-chip.vorsicht span::before{content:"";width:7px;height:7px;flex:0 0 7px;margin-right:8px;border-radius:50%;background:#f5a524}
+.r-tagesbericht-folge{display:flex;align-items:baseline;gap:10px;margin:0;padding:11px 14px;border-radius:14px;background:rgba(246,246,248,.95);border:1px solid rgba(0,0,0,.045);
+  font:400 13.5px/1.5 var(--on-schrift);color:var(--on-text);animation:r-tagesbericht-auf .35s var(--on-kurve) backwards}
+.r-tagesbericht-folge.vorsicht{background:#fff;border-color:#d2d2d7;color:var(--on-tinte)}
+.r-tagesbericht-folge>i{transform:translateY(-1px)}
+.r-tagesbericht-datum{display:flex;flex-direction:column;gap:6px;animation:r-tagesbericht-auf .35s var(--on-kurve) backwards}
+.r-tagesbericht .r-tagesbericht-datum input{max-width:280px}
+.r-tagesbericht input[type="date"]::-webkit-datetime-edit-day-field:focus,
+.r-tagesbericht input[type="date"]::-webkit-datetime-edit-month-field:focus,
+.r-tagesbericht input[type="date"]::-webkit-datetime-edit-year-field:focus{background:rgba(29,29,31,.1);color:var(--on-tinte);border-radius:4px;outline:none}
+.r-tagesbericht input[type="date"]::-webkit-calendar-picker-indicator{opacity:.5;cursor:pointer;transition:opacity .2s}
+.r-tagesbericht input[type="date"]::-webkit-calendar-picker-indicator:hover{opacity:.85}
+.r-tagesbericht-akte-knoepfe{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}
+.r-tagesbericht-akte-knoepfe:empty{display:none}
+.r-tagesbericht-akte-knoepfe .on-knopf,.r-tagesbericht-akte-knoepfe .on-leise-knopf{min-height:42px;padding:0 18px;font-size:14px}
+.r-tagesbericht .r-tagesbericht-fertig{display:none}
+/* Am Rechner ist „Entfernen“ allein in der Reihe — leiser, damit das Wegnehmen nicht das Auffälligste im Nachtrag ist. */
+@media (min-width:900px){
+  .r-tagesbericht .r-tagesbericht-akte-knoepfe .on-leise-knopf{min-height:36px;padding:0 14px;font-size:13px;color:var(--on-text)}
+}
+.r-tagesbericht-gespeichert{margin-top:16px}
+.r-tagesbericht-unsicher{display:flex;align-items:baseline;gap:10px;margin:16px 0 0;padding:12px 14px;border-radius:16px;background:#fff;border:1px solid rgba(0,0,0,.08);
+  font:400 14px/1.5 var(--on-schrift);color:var(--on-tinte);animation:on-meldung-ein .5s var(--on-feder) backwards}
+.r-tagesbericht-unsicher>i{transform:translateY(-1px)}
+/* Oben im Nachtrag nach einem gescheiterten Abgeben: warum man hier ist (helle Fläche, roter Kreis wie über dem Knopf). */
+.r-tagesbericht-pruefhinweis{display:flex;align-items:flex-start;gap:10px;margin:0 0 14px;padding:11px 14px;border-radius:16px;background:#fff;border:1px solid rgba(229,72,77,.28);
+  font:400 13.5px/1.45 var(--on-schrift);color:var(--on-tinte);animation:on-meldung-ein .5s var(--on-feder) backwards}
+.r-tagesbericht-pruefhinweis>span:last-child{min-width:0;flex:1 1 auto}
+.r-tagesbericht-haken{flex:0 0 16px;color:#1f7a50}
+.r-tagesbericht-zurueck{display:none;align-items:center;gap:6px;align-self:flex-start;min-height:44px;margin:0 0 14px;padding:0 16px 0 10px;border-radius:999px;border:1px solid #d2d2d7;
+  background:#fff;color:var(--on-tinte);font:400 15px/1 var(--on-schrift);cursor:pointer;transition:transform .2s var(--on-kurve),border-color .2s}
+.r-tagesbericht-zurueck:active{transform:scale(.97)}
+.r-tagesbericht-akte-leer{display:flex;flex-direction:column;align-items:flex-start;gap:8px;padding:12px 2px;color:var(--on-leise);animation:on-ein .45s var(--on-kurve) backwards}
+.r-tagesbericht-akte-leer-zeichen{width:48px;height:48px;margin-bottom:6px;border-radius:50%;display:grid;place-items:center;background:rgba(0,0,0,.05);color:var(--on-tinte)}
+.r-tagesbericht-akte-leer b{font:300 24px/1.25 var(--on-schrift);letter-spacing:-.01em;color:var(--on-tinte)}
+.r-tagesbericht-akte-leer p{margin:0;max-width:540px;font:400 14.5px/1.5 var(--on-schrift)}
+.r-tagesbericht-akte-leer ol{list-style:none;width:100%;max-width:none;margin:16px 0 0;padding:0}
+.r-tagesbericht-akte-leer li{display:flex;align-items:center;gap:12px;padding:11px 0;border-top:1px solid var(--on-linie);font:400 14px/1.45 var(--on-schrift);color:var(--on-text);
+  animation:on-ein .45s var(--on-kurve) backwards}
+.r-tagesbericht-akte-leer li:nth-child(2){animation-delay:60ms}
+.r-tagesbericht-akte-leer li:nth-child(3){animation-delay:120ms}
+.r-tagesbericht-akte-leer li span{width:24px;height:24px;flex:0 0 24px;border-radius:50%;display:grid;place-items:center;background:#f2f2f4;font:500 12px/1 var(--on-schrift);color:var(--on-tinte)}
+
+/* ── Wie war dein Tag? · Abschluss ── */
+.r-tagesbericht-ende{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(320px,1fr);gap:14px;align-items:stretch}
+/* Dieselbe Rundung wie „Ergänzen“ und der Abschluss daneben (28 px, am Handy 24 px). */
+.r-tagesbericht .r-tagesbericht-tag{border-radius:28px}
+.r-tagesbericht-stimmung{display:flex;flex-direction:column;gap:8px}
+.r-tagesbericht .r-tagesbericht-stimmung-wahl{gap:8px}
+.r-tagesbericht .r-tagesbericht-stimmung-wahl button{display:inline-flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-width:66px;min-height:60px;padding:6px 12px;border-radius:18px}
+.r-tagesbericht-stimmung-wahl button b{font:300 21px/1 var(--on-schrift);font-variant-numeric:tabular-nums}
+.r-tagesbericht-stimmung-wahl button span{font:400 11.5px/1 var(--on-schrift);color:var(--on-leise);transition:color .2s}
+.r-tagesbericht-stimmung-wahl button[aria-pressed="true"]{box-shadow:0 12px 24px -14px rgba(0,0,0,.5)}
+.r-tagesbericht-stimmung-wahl button[aria-pressed="true"] span{color:rgba(255,255,255,.82)}
+.r-tagesbericht-stimmung-wahl button:disabled{opacity:.55;cursor:default}
+.r-tagesbericht-stimmung>small{font:400 12px/1.4 var(--on-schrift);color:var(--on-zart)}
+.r-tagesbericht-texte{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:20px}
+.r-tagesbericht-breit{grid-column:1/-1}
+.r-tagesbericht .r-tagesbericht-texte textarea.on-eingabe{min-height:96px;resize:none;field-sizing:content;max-height:320px}
+.r-tagesbericht .r-tagesbericht-texte textarea.on-eingabe:disabled{opacity:.6}
+.r-tagesbericht-zaehler{display:flex;align-items:center;gap:7px;transition:color .2s}
+.r-tagesbericht-zaehler.an{color:var(--on-text)}
+
+/* Der Abschluss — die eine dunkle Stelle der Seite. overflow:clip statt hidden: Ein „hidden“-Kasten ist ein eigener
+   Scroll-Bereich und schluckt beim Hinrollen (scrollIntoView) den Abstand unten — dann läge der Knopf unter dem Telefonknopf. */
+.r-tagesbericht-abschluss{position:relative;overflow:hidden;overflow:clip;isolation:isolate;display:flex;flex-direction:column;min-width:0;padding:24px 24px 22px;border-radius:28px;color:#fff;
+  background:radial-gradient(90% 70% at 90% 0%,rgba(255,255,255,.14),rgba(255,255,255,0) 62%),linear-gradient(160deg,#2c2c2e 0%,#1d1d1f 55%,#0f0f11 100%);
+  box-shadow:0 30px 60px -40px rgba(0,0,0,.64);animation:on-hoch .8s var(--on-kurve) backwards;animation-delay:240ms}
+.r-tagesbericht-abschluss::after{content:"";position:absolute;z-index:-1;right:-30%;top:-40%;width:80%;height:80%;border-radius:50%;background:radial-gradient(closest-side,rgba(255,255,255,.1),rgba(255,255,255,0));pointer-events:none}
+.r-tagesbericht-abschluss-auge{font:500 11px/1.3 var(--on-schrift);letter-spacing:.14em;text-transform:uppercase;color:rgba(255,255,255,.82)}
+.r-tagesbericht-abschluss-titel{margin:12px 0 0;font:200 32px/1.12 var(--on-schrift);letter-spacing:-.02em;animation:on-ein .5s var(--on-kurve) backwards}
+.r-tagesbericht-abschluss-unter{margin:8px 0 0;font:400 14px/1.5 var(--on-schrift);color:rgba(255,255,255,.84)}
+.r-tagesbericht-beleg{margin:18px 0 0;padding:0;border-top:1px solid rgba(255,255,255,.12)}
+.r-tagesbericht-beleg>div{display:flex;align-items:baseline;justify-content:space-between;gap:14px;padding:10px 0;border-bottom:1px solid rgba(255,255,255,.1);
+  animation:on-ein .5s var(--on-kurve) backwards;animation-delay:calc(var(--i,0) * 45ms + 320ms)}
+.r-tagesbericht-beleg dt{font:400 13px/1.35 var(--on-schrift);color:rgba(255,255,255,.72)}
+.r-tagesbericht-beleg dd{margin:0;min-width:0;text-align:right;font:400 13.5px/1.35 var(--on-schrift);color:#fff;font-variant-numeric:tabular-nums;overflow-wrap:anywhere;
+  animation:r-tagesbericht-auf .35s var(--on-kurve) backwards}
+/* Nach dem Abgeben rollt der Fuß (Rückmeldung + Knopf) ins Bild — unten mit Abstand, damit Rundgang- und Telefonknopf
+   (schweben rechts unten) nichts davon verdecken. */
+.r-tagesbericht-abschluss-fuss{display:flex;flex-direction:column;gap:10px;margin-top:auto;padding-top:20px;scroll-margin:24px 0 150px}
+.r-tagesbericht-rueck-platz{display:flex;flex-direction:column;gap:8px}
+.r-tagesbericht-rueck-platz:empty{display:none}
+.r-tagesbericht-rueck{display:flex;align-items:flex-start;gap:10px;margin:0;padding:12px 14px;border-radius:16px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.16);
+  font:400 14px/1.45 var(--on-schrift);color:#fff;animation:on-meldung-ein .5s var(--on-feder) backwards}
+.r-tagesbericht-rueck>span:not(.r-tagesbericht-rueck-zeichen){min-width:0;flex:1 1 auto}
+.r-tagesbericht-rueck .r-tagesbericht-haken{margin-top:2px;color:#4cc38a}
+.r-tagesbericht .r-tagesbericht-rueck-zeichen{width:20px;height:20px;flex:0 0 20px;margin-top:1px;border-radius:50%;display:grid;place-items:center;background:#e5484d;color:#fff;font:500 12px/1 var(--on-schrift)}
+.r-tagesbericht-rueck-tun{flex:0 0 auto;align-self:center;min-height:32px;padding:0 13px;border-radius:999px;border:1px solid rgba(255,255,255,.4);background:transparent;color:#fff;
+  font:500 12.5px/1 var(--on-schrift);cursor:pointer;transition:background .2s}
+.r-tagesbericht-rueck-tun:hover{background:rgba(255,255,255,.12)}
+.r-tagesbericht .r-tagesbericht-rueck-tun:focus-visible{outline-color:#fff}
+.r-tagesbericht-weiss{display:inline-flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:50px;padding:0 22px;border:0;border-radius:999px;background:#fff;color:#1d1d1f;
+  font:500 15px/1 var(--on-schrift);cursor:pointer;box-shadow:0 14px 28px -14px rgba(0,0,0,.7);transition:transform .2s var(--on-kurve),background .2s,box-shadow .25s}
+.r-tagesbericht-weiss:hover{background:#f2f2f4;transform:translateY(-1px)}
+.r-tagesbericht-weiss:active{transform:scale(.98)}
+.r-tagesbericht-weiss:disabled,.r-tagesbericht-weiss[aria-disabled="true"]{opacity:.78;cursor:default;transform:none}
+.r-tagesbericht-weiss[aria-disabled="true"]:hover{background:#fff}
+.r-tagesbericht .r-tagesbericht-weiss:focus-visible{outline:2px solid #fff;outline-offset:3px}
+.r-tagesbericht-kreisel{width:16px;height:16px;flex:0 0 16px;border-radius:50%;border:2px solid rgba(0,0,0,.14);border-top-color:#1d1d1f;animation:r-tagesbericht-dreh .8s linear infinite}
+.r-tagesbericht-beleg dd small{display:block;margin-top:3px;font:400 11.5px/1.3 var(--on-schrift);color:rgba(255,255,255,.66)}
+.r-tagesbericht-versuch{font:400 12.5px/1.45 var(--on-schrift);color:rgba(255,255,255,.72)}
+.r-tagesbericht-abschluss-hinweis{font:400 12px/1.45 var(--on-schrift);color:rgba(255,255,255,.78)}
+.r-tagesbericht-spiegel{margin:2px 0 0;font:400 12.5px/1.5 var(--on-schrift);color:rgba(255,255,255,.72)}
+
+/* ── Laden, Ladefehler ── */
+.r-tagesbericht-lade{display:flex;flex-direction:column;gap:14px;padding-top:14px}
+.r-tagesbericht-lade-kopf{height:124px;max-width:640px}
+.r-tagesbericht-lade-zahlen{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.r-tagesbericht-lade-zahlen .on-skelett{height:118px}
+.r-tagesbericht-lade-gross{height:340px}
+.r-tagesbericht-ladefehler{display:flex;align-items:center;flex-wrap:wrap;gap:14px 16px;margin-top:16px;padding:20px 22px;border-radius:24px;background:var(--on-glas);border:1px solid var(--on-kante);
+  box-shadow:var(--on-schatten);animation:on-hoch .6s var(--on-kurve) backwards}
+.r-tagesbericht-ladefehler>div:not(.r-tagesbericht-ladefehler-knoepfe){flex:1 1 280px;min-width:0}
+.r-tagesbericht-ladefehler b{display:block;font:400 18px/1.3 var(--on-schrift)}
+.r-tagesbericht-ladefehler p{margin:4px 0 0;font:400 14px/1.5 var(--on-schrift);color:var(--on-text)}
+.r-tagesbericht-ladefehler-knoepfe{display:flex;flex-wrap:wrap;gap:10px;flex:0 0 auto;margin-left:auto}
+.r-tagesbericht-ladefehler-zeichen{width:40px;height:40px;flex:0 0 40px;border-radius:50%;display:grid;place-items:center;background:rgba(229,72,77,.12);color:#c03a3f;font:500 18px/1 var(--on-schrift)}
+
+/* ── Bewegung ── */
+@keyframes r-tagesbericht-rein{from{opacity:0;transform:translateX(14px)}to{opacity:1;transform:none}}
+@keyframes r-tagesbericht-auf{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
+@keyframes r-tagesbericht-pop{0%{opacity:0;transform:scale(.6)}60%{opacity:1;transform:scale(1.06)}100%{opacity:1;transform:none}}
+@keyframes r-tagesbericht-dreh{to{transform:rotate(360deg)}}
+@keyframes r-tagesbericht-puls{0%,100%{box-shadow:0 0 0 0 rgba(245,165,36,.4)}50%{box-shadow:0 0 0 5px rgba(245,165,36,0)}}
+.r-tagesbericht-dreht{animation:r-tagesbericht-dreh .9s linear infinite}
+
+/* ── Rechner mit wenig Breite ── */
+@media (max-width:1279px){
+  .r-tagesbericht .r-tagesbericht-platz{grid-template-columns:minmax(300px,350px) minmax(0,1fr)}
+  .r-tagesbericht .r-tagesbericht-akte{padding:22px 22px 26px}
+  .r-tagesbericht-ende{grid-template-columns:minmax(0,1fr)}
+  /* Bricht der Kopf um, stehen Stand-Pille und kleine Zeile links untereinander (vorher schwebte die Pille mittendrin). */
+  .r-tagesbericht-status-box{align-items:flex-start}
+}
+/* Schmaler Rechner, Fenster nicht ganz groß, iPad quer (900–1279 px): Der Abschluss steht in voller Breite — in zwei
+   Spalten: links, wie der Bericht dasteht; rechts Rückmeldung und Knopf (vorher ein 800 px breiter Knopf und über 500 px
+   zwischen Wort und Wert). Wird rechts etwas höher, wächst nur die letzte Zeile links. */
+@media (min-width:900px) and (max-width:1279px){
+  .r-tagesbericht-abschluss{display:grid;grid-template-columns:minmax(0,1fr) minmax(300px,360px);grid-template-rows:auto auto auto 1fr;column-gap:40px;align-items:start}
+  .r-tagesbericht-abschluss>*{grid-column:1}
+  .r-tagesbericht-abschluss>.r-tagesbericht-abschluss-fuss{grid-column:2;grid-row:1 / span 4;align-self:end;margin-top:0;padding-top:0}
+}
+/* 900–1199 px: Vier Kacheln wären zu schmal (Überschriften zweizeilig, Zahlen nicht auf einer Linie) — zwei je Reihe. */
+@media (min-width:900px) and (max-width:1199px){
+  .r-tagesbericht-zahlen{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+/* 900–1099 px: Liste und Nachtrag untereinander (rechts blieben sonst ~210 px — Namen und Wahl-Pillen zerfielen).
+   „Aufgezeichnet“ in zwei Spalten, „Außerdem“ darunter über die ganze Breite. */
+@media (min-width:900px) and (max-width:1099px){
+  .r-tagesbericht .r-tagesbericht-platz{grid-template-columns:minmax(0,1fr);min-height:0}
+  .r-tagesbericht .r-tagesbericht-liste{border-right:0;border-bottom:1px solid var(--on-linie)}
+  .r-tagesbericht .r-tagesbericht-akte{position:static;max-height:none;overflow:visible}
+  .r-tagesbericht-auf-raster{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .r-tagesbericht-auf-spalte:nth-child(2){padding-right:2px}
+  .r-tagesbericht-auf-spalte:nth-child(3){grid-column:1/-1;border-left:0;border-top:1px solid var(--on-linie);padding:12px 2px 6px}
+}
+/* Rechner: Im Band stehen Punkt, Satz und Knopf auf einer Mittellinie (vorher saß der Satz 7 px zu hoch). */
+@media (min-width:900px){
+  .r-tagesbericht-hinweis{align-items:center}
+  .r-tagesbericht-hinweis>i{margin-top:0}
+}
+
+/* ── TELEFON ── */
+@media (max-width:899px){
+  .r-tagesbericht-seite{padding-bottom:132px}
+  .r-tagesbericht-status-box{align-items:flex-start}
+  .r-tagesbericht-zahlen{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .r-tagesbericht-kachel{min-height:0;gap:3px;padding:12px 14px 11px;border-radius:20px}
+  /* Zwei Kacheln nebeneinander: Die Überschrift hat immer Platz für zwei Zeilen — so stehen die Zahlen auf einer Höhe. */
+  .r-tagesbericht-kachel>span{min-height:2.6em}
+  .r-tagesbericht-kachel b{margin-top:2px;font-size:28px}
+  .r-tagesbericht-kachel small{font-size:12px}
+  .r-tagesbericht .r-tagesbericht-auf .on-karte-kopf{flex-wrap:wrap}
+  .r-tagesbericht-stand{width:100%;justify-content:space-between}
+  .r-tagesbericht-stand .on-leise-knopf{min-height:44px}
+  .r-tagesbericht-auf-raster{grid-template-columns:minmax(0,1fr)}
+  .r-tagesbericht-auf-spalte,.r-tagesbericht-auf-spalte:first-child,.r-tagesbericht-auf-spalte:last-child{padding:12px 2px 6px}
+  .r-tagesbericht-auf-spalte+.r-tagesbericht-auf-spalte{border-left:0;border-top:1px solid var(--on-linie)}
+  .r-tagesbericht .r-tagesbericht-platz{grid-template-columns:minmax(0,1fr);min-height:0}
+  .r-tagesbericht .r-tagesbericht-liste{padding:16px 8px 14px}
+  .r-tagesbericht-handy{margin:14px 2px 0}
+  .r-tagesbericht-zaehlwerk{grid-template-columns:48px minmax(0,1fr) 48px}
+  .r-tagesbericht-schritt{width:48px;height:48px}
+  .r-tagesbericht-zeile{min-height:62px}
+  .r-tagesbericht-dazu .on-leise-knopf{min-height:48px;font-size:15px}
+  .r-tagesbericht .r-tagesbericht-weg .on-text-knopf{min-height:44px}
+  .r-tagesbericht .r-tagesbericht-akte{padding:18px 16px 24px}
+  .r-tagesbericht-zurueck{display:inline-flex}
+  .r-tagesbericht .r-tagesbericht-fertig{display:inline-flex}
+  .r-tagesbericht-akte-titel{font-size:25px}
+  .r-tagesbericht-akte-knoepfe>*{flex:1 1 100%}
+  .r-tagesbericht-akte-knoepfe .on-knopf,.r-tagesbericht-akte-knoepfe .on-leise-knopf{min-height:48px;font-size:15px}
+  .r-tagesbericht-suche input{min-height:48px;font-size:16px}
+  .r-tagesbericht-treffer-zeile{min-height:54px}
+  .r-tagesbericht .r-tagesbericht-gewaehlt .on-leise-knopf{min-height:44px}
+  .r-tagesbericht-chip span{min-height:44px;font-size:14px}
+  .r-tagesbericht .r-tagesbericht-datum input{max-width:none;font-size:16px}
+  .r-tagesbericht-ende{grid-template-columns:minmax(0,1fr)}
+  .r-tagesbericht .r-tagesbericht-stimmung-wahl{display:grid;grid-template-columns:repeat(5,minmax(0,1fr))}
+  .r-tagesbericht .r-tagesbericht-stimmung-wahl button{min-width:0;padding:6px 2px}
+  .r-tagesbericht-texte{grid-template-columns:minmax(0,1fr)}
+  .r-tagesbericht .r-tagesbericht-texte textarea.on-eingabe{font-size:16px}
+  .r-tagesbericht-abschluss{padding:20px 18px 18px;border-radius:24px}
+  .r-tagesbericht .r-tagesbericht-tag{border-radius:24px}
+  .r-tagesbericht-abschluss-titel{font-size:28px}
+  .r-tagesbericht-weiss{min-height:52px}
+  .r-tagesbericht-rueck-tun{min-height:44px}
+  .r-tagesbericht-abschluss-fuss{scroll-margin:90px 0 120px}
+  .r-tagesbericht-lade-zahlen{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .r-tagesbericht-ladefehler-knoepfe{width:100%}
+  .r-tagesbericht-ladefehler .on-knopf,.r-tagesbericht-ladefehler .on-leise-knopf{width:100%;min-height:48px}
+  .r-tagesbericht .r-tagesbericht-hinweis-knopf{flex:1 1 100%;min-height:44px;margin-left:0}
+  /* Band: Punkt und Satz in einer Zeile, der Knopf darunter (vorher stand der Punkt allein über dem Satz). */
+  .r-tagesbericht-hinweis>span{flex:1 1 0;min-width:0}
+  /* Ein Nachtrag öffnet oben — mit der ganzen Office-Kopfzeile (FIAON, Suche, Menü) im Bild, nicht halb abgeschnitten. */
+  .r-tagesbericht .r-tagesbericht-platz{scroll-margin-top:96px}
+  /* Leerzustand: Kreis über dem Text (daneben bekam der Text nur die halbe Breite). */
+  .r-tagesbericht-auf-nichts{flex-direction:column;align-items:flex-start;gap:10px}
+  /* Dialog „Erst den Bericht von gestern?“: Schließen-Knopf groß genug für den Daumen (der Baustein hat 36 px). */
+  .on-dialog:has(.r-tagesbericht-dialog-text) .on-rund{width:44px;height:44px;flex-basis:44px}
+  /* Der Nachtrag ersetzt am Handy alles andere — „Zurück zur Liste“ führt zurück zur Zeile. */
+  .r-tagesbericht-mit-akte .on-seitenkopf,.r-tagesbericht-mit-akte .r-tagesbericht-hinweis,.r-tagesbericht-mit-akte .r-tagesbericht-zahlen,
+  .r-tagesbericht-mit-akte .r-tagesbericht-auf,.r-tagesbericht-mit-akte .r-tagesbericht-ende{display:none}
+}
+
+/* Tablet hochkant (600–899 px): „Jetzt nachholen“ rechts neben dem Satz statt als 700 px breiter Knopf. */
+@media (min-width:600px) and (max-width:899px){
+  .r-tagesbericht .r-tagesbericht-hinweis-knopf{flex:0 0 auto;margin-left:auto}
+}
+
+@media (prefers-reduced-motion:no-preference){
+  .r-tagesbericht-haken path{stroke-dasharray:24;stroke-dashoffset:24;animation:on-haken-zeichnen .45s .15s var(--on-kurve) forwards}
+}
+@media (prefers-reduced-motion:reduce){
+  .r-tagesbericht *,.r-tagesbericht *::before,.r-tagesbericht *::after{animation:none!important;transition:none!important}
+  body.on-koerper:has(.r-tagesbericht) .ru-fokus{animation:none}
+  /* Der Lade-Kreisel ist eine Zustandsanzeige: langsam weiterdrehen (sonst wirkt er wie hängengeblieben). */
+  .r-tagesbericht .r-tagesbericht-kreisel,.r-tagesbericht .r-tagesbericht-dreht{animation:r-tagesbericht-dreh 1.6s linear infinite!important}
+}

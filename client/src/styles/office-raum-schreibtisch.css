@@ -1,0 +1,363 @@
+/* ═══════════════════════════════════════════════════════════════════════════
+   DER SCHREIBTISCH (/agent/start, alte Ansicht) IM NEUEN OFFICE-STIL (E-567, 09.12.2026) — Präfix .r-schreibtisch-
+   Für Konten ohne FIAON-Global-Rolle und für „Alte Ansicht“. Die Seite steht im ALTEN Rahmen, in seiner hellen Fläche
+   (.of-flaeche, dort mit zoom .875 am Rechner) — darum setzt der Raum Schrift, Farben und Fokus selbst (sonst nur .on).
+   C: dünner Satz, „Als Nächstes“ (die eine dunkle Stelle), Kacheln mit je einer dünnen Zahl.
+   B: Reiter, links die Liste, rechts die Einzelheiten (am Handy Liste → Einzelheiten mit „Zurück“).
+   Kein Blau: Weiß, Grau, Graphit — Farbe nur als kleiner Status-Punkt. Inter 200/300/400/500, nie 600+.
+   Bausteine (.on-…) aus office-neu.css / office-bausteine.css. Die alten Klassen .st-… sind nur noch Merker
+   (Rundgang-Ziele), ihr altes dunkles Aussehen (office-schreibtisch.css) lädt die Seite nicht mehr.
+   ═══════════════════════════════════════════════════════════════════════════ */
+.r-schreibtisch{container:st / inline-size;display:flex;flex-direction:column;gap:18px;min-width:0;width:100%;
+  color:var(--on-tinte);font-family:var(--on-schrift);-webkit-font-smoothing:antialiased}
+.r-schreibtisch,.r-schreibtisch *,.r-schreibtisch *::before,.r-schreibtisch *::after{box-sizing:border-box}
+.r-schreibtisch button{font-family:inherit}
+/* :where = ohne Gewicht — so können einzelne Teile (Zeilen, dunkle Kachel) ihren eigenen Fokusrahmen setzen. */
+.r-schreibtisch :where(button,a,[tabindex]:not([tabindex="-1"])):focus-visible{outline:2px solid var(--on-tinte);outline-offset:2px}
+.r-schreibtisch [tabindex="-1"]:focus{outline:none}
+/* Sprungziele: die Kopfzeile des alten Rahmens klebt oben (76 px, mit Termin-Band 40 px mehr) — nichts landet darunter. */
+.r-schreibtisch.alt-rahmen .r-schreibtisch-werk,.r-schreibtisch.alt-rahmen .r-schreibtisch-flaeche{scroll-margin-top:calc(92px + var(--fi-erin-hoehe,0px))}
+.r-schreibtisch.alt-rahmen :is(.r-schreibtisch-waehlen,.r-schreibtisch-zeile,.r-schreibtisch-auf,.r-schreibtisch-gruppe){scroll-margin-top:calc(92px + var(--fi-erin-hoehe,0px));scroll-margin-bottom:96px}
+.r-schreibtisch{padding-bottom:24px}
+
+/* ── C · Kopf ── */
+.r-schreibtisch-kopf{display:flex;align-items:flex-end;justify-content:space-between;gap:16px 24px;flex-wrap:wrap;padding:4px 2px 0}
+.r-schreibtisch-kopf-text{min-width:0;flex:1 1 480px}
+.r-schreibtisch-auge{display:inline-flex;align-items:center;flex-wrap:wrap;gap:6px 10px;font:500 12px/1.3 var(--on-schrift);letter-spacing:.16em;text-transform:uppercase;color:var(--on-leise);animation:on-ein .6s var(--on-kurve) backwards}
+.r-schreibtisch-auge time{font-variant-numeric:tabular-nums;letter-spacing:.1em;color:var(--on-tinte)}
+.r-schreibtisch-live{position:relative;width:7px;height:7px;flex:0 0 7px;border-radius:50%;background:#30a46c}
+.r-schreibtisch-live::after{content:"";position:absolute;inset:-4px;border-radius:50%;border:1px solid rgba(48,164,108,.55);animation:r-schreibtisch-puls 2.4s var(--on-kurve) infinite}
+.r-schreibtisch-titel{margin-top:12px;font:200 clamp(32px,3.6vw,50px)/1.07 var(--on-schrift);letter-spacing:-.03em;color:var(--on-tinte);text-wrap:balance;animation:on-hoch .8s var(--on-kurve) backwards}
+.r-schreibtisch-titel .leise{color:#8e8e93}
+.r-schreibtisch .r-schreibtisch-titel-skelett{height:52px;min-height:52px;width:min(560px,80%);margin-top:14px;border-radius:14px}
+.r-schreibtisch-unter{margin-top:12px;max-width:720px;font:300 17px/1.5 var(--on-schrift);color:var(--on-text);text-wrap:pretty;animation:on-hoch .8s .07s var(--on-kurve) backwards}
+.r-schreibtisch-unter b{font-weight:500;color:var(--on-tinte)}
+
+/* ── Ladefehler: was fehlt, warum, „Nochmal laden“ daneben ── */
+.r-schreibtisch-hinweis{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:10px 12px;padding:14px 16px;border-radius:18px;background:rgba(255,255,255,.88);
+  border:1px solid var(--on-kante);box-shadow:0 1px 2px rgba(0,0,0,.04),0 18px 40px -30px rgba(0,0,0,.35);animation:on-hoch .6s var(--on-kurve) backwards}
+.r-schreibtisch-hinweis>.on-punkt-farbe{align-self:flex-start;margin-top:6px}
+.r-schreibtisch-hinweis-text{min-width:0}
+.r-schreibtisch-hinweis-text b{display:block;font:500 14px/1.4 var(--on-schrift);color:var(--on-tinte)}
+.r-schreibtisch-hinweis-text small{display:block;margin-top:2px;font:400 13px/1.45 var(--on-schrift)}
+
+/* ── C · oben: „Als Nächstes“ + Kacheln ── */
+.r-schreibtisch-oben{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;align-items:stretch}
+.r-schreibtisch-naechst{position:relative;overflow:hidden;isolation:isolate;display:flex;flex-direction:column;min-width:0;min-height:252px;padding:22px 22px 20px;border-radius:28px;color:#fff;
+  background:radial-gradient(90% 70% at 90% 0%,rgba(255,255,255,.14),rgba(255,255,255,0) 62%),linear-gradient(160deg,#2c2c2e 0%,#1d1d1f 55%,#0f0f11 100%);
+  box-shadow:0 30px 60px -40px rgba(0,0,0,.64);animation:on-hoch .8s var(--on-kurve) backwards}
+.r-schreibtisch-naechst::after{content:"";position:absolute;z-index:-1;right:-30%;top:-40%;width:80%;height:80%;border-radius:50%;
+  background:radial-gradient(closest-side,rgba(255,255,255,.10),rgba(255,255,255,0));pointer-events:none;animation:r-schreibtisch-glanz 9s ease-in-out infinite alternate}
+.r-schreibtisch-naechst-auge{font:500 11px/1.35 var(--on-schrift);letter-spacing:.14em;text-transform:uppercase;color:rgba(255,255,255,.84)}
+.r-schreibtisch-naechst-zeit{margin-top:14px;font:200 52px/1 var(--on-schrift);letter-spacing:-.025em;font-variant-numeric:tabular-nums}
+.r-schreibtisch-naechst-titel{margin-top:12px;font:400 18px/1.3 var(--on-schrift);overflow-wrap:anywhere}
+.r-schreibtisch-naechst-titel.gross{margin-top:16px;font-size:25px;font-weight:300;letter-spacing:-.01em}
+.r-schreibtisch-naechst-text{margin-top:6px;font:400 13.5px/1.5 var(--on-schrift);color:rgba(255,255,255,.86);display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.r-schreibtisch-naechst-knoepfe{margin-top:auto;padding-top:16px;display:flex;flex-wrap:wrap;gap:8px}
+.r-schreibtisch-weiss,.r-schreibtisch-glas{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:42px;padding:0 18px;border-radius:999px;
+  font:500 13.5px/1 var(--on-schrift);text-decoration:none;white-space:nowrap;cursor:pointer;transition:transform .2s var(--on-kurve),background .2s,opacity .2s,box-shadow .25s}
+.r-schreibtisch-weiss{flex:1 1 auto;border:0;background:#fff;color:#1d1d1f;box-shadow:0 12px 24px -14px rgba(0,0,0,.6)}
+.r-schreibtisch-glas{border:1px solid rgba(255,255,255,.36);background:rgba(255,255,255,.14);color:#fff}
+@media (hover:hover){
+  .r-schreibtisch-weiss:not(:disabled):hover{background:#f2f2f4;transform:translateY(-1px)}
+  .r-schreibtisch-glas:hover{background:rgba(255,255,255,.24)}
+}
+.r-schreibtisch-weiss:active,.r-schreibtisch-glas:active{transform:scale(.97)}
+.r-schreibtisch-weiss:disabled{opacity:.5;cursor:default;transform:none}
+.r-schreibtisch .r-schreibtisch-naechst :focus-visible{outline-color:#fff}
+.r-schreibtisch-naechst-laedt{display:flex;flex-direction:column;gap:12px;margin-top:4px}
+.r-schreibtisch-naechst-laedt i{display:block;height:14px;width:42%;border-radius:8px;
+  background:linear-gradient(90deg,rgba(255,255,255,.06) 0%,rgba(255,255,255,.16) 50%,rgba(255,255,255,.06) 100%);background-size:800px 100%;animation:on-schimmer 1.4s linear infinite}
+.r-schreibtisch-naechst-laedt i:nth-child(2){height:44px;width:30%;margin-top:6px}
+.r-schreibtisch-naechst-laedt i:nth-child(3){width:64%}
+
+.r-schreibtisch-kacheln{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;align-content:stretch;min-width:0}
+.r-schreibtisch-kachel{position:relative;display:flex;flex-direction:column;gap:6px;min-width:0;min-height:119px;padding:16px 18px 14px;border-radius:24px;text-decoration:none;color:var(--on-tinte);
+  background:var(--on-glas);border:1px solid var(--on-kante);box-shadow:var(--on-schatten);-webkit-backdrop-filter:blur(26px) saturate(170%);backdrop-filter:blur(26px) saturate(170%);
+  transition:transform .35s var(--on-kurve),box-shadow .35s var(--on-kurve),background .25s;animation:on-hoch .7s var(--on-kurve) backwards;animation-delay:calc(var(--i,0) * 60ms)}
+.r-schreibtisch-kachel-titel{font:500 11px/1.3 var(--on-schrift);letter-spacing:.14em;text-transform:uppercase;color:var(--on-zart)}
+.r-schreibtisch-kachel-zahl{font:200 40px/1 var(--on-schrift);letter-spacing:-.02em;font-variant-numeric:tabular-nums;color:var(--on-tinte)}
+.r-schreibtisch-kachel-fuss{margin-top:auto;display:inline-flex;align-items:center;gap:3px;font:400 12.5px/1.2 var(--on-schrift);color:var(--on-leise);transition:color .2s}
+.r-schreibtisch-kachel-fuss .r-schreibtisch-pfeil{transition:transform .3s var(--on-kurve)}
+@media (hover:hover){
+  .r-schreibtisch-kachel:hover{transform:translateY(-3px);background:rgba(255,255,255,.88);box-shadow:inset 0 1px 0 #fff,0 1px 2px rgba(0,0,0,.04),0 30px 60px -34px rgba(0,0,0,.38)}
+  .r-schreibtisch-kachel:hover .r-schreibtisch-kachel-fuss{color:var(--on-tinte)}
+  .r-schreibtisch-kachel:hover .r-schreibtisch-kachel-fuss .r-schreibtisch-pfeil{transform:translateX(3px)}
+}
+.r-schreibtisch-kachel:active{transform:scale(.985)}
+/* Konto & Karte: eine breite Kachel unter den vier — nur, wenn es Fälle gibt. */
+.r-schreibtisch-kachel.breit{grid-column:1/-1;display:grid;grid-template-columns:auto auto minmax(0,1fr) auto;align-items:center;gap:14px;min-height:0;padding:14px 18px}
+.r-schreibtisch-kachel.breit .r-schreibtisch-kachel-zahl{font-size:34px}
+.r-schreibtisch-kachel-text{min-width:0;display:flex;flex-direction:column;gap:3px}
+.r-schreibtisch-kachel-text small{font:400 12.5px/1.4 var(--on-schrift);color:var(--on-leise)}
+.r-schreibtisch-kachel.breit .r-schreibtisch-kachel-fuss{margin-top:0}
+
+/* ── Neu von Mara ── */
+.r-schreibtisch-mara{padding:20px 22px 16px;animation-delay:.08s}
+.r-schreibtisch-mara-kopf{display:flex;align-items:flex-start;justify-content:space-between;gap:16px}
+.r-schreibtisch-mara-auge{display:inline-flex;align-items:center;gap:8px;font:500 11px/1.3 var(--on-schrift);letter-spacing:.14em;text-transform:uppercase;color:var(--on-leise)}
+.r-schreibtisch-mara-kopf h2{margin-top:8px;font:300 22px/1.25 var(--on-schrift);letter-spacing:-.01em;color:var(--on-tinte)}
+.r-schreibtisch-mara-kopf p{margin-top:6px;max-width:640px;font:400 13.5px/1.5 var(--on-schrift);color:var(--on-leise)}
+.r-schreibtisch-mara-zahl{font:200 40px/1 var(--on-schrift);font-variant-numeric:tabular-nums}
+.r-schreibtisch-mara-liste{margin-top:12px}
+.r-schreibtisch-mara-zeile{display:grid;grid-template-columns:76px minmax(0,1fr) auto;gap:14px;align-items:center;padding:13px 2px;border-top:1px solid var(--on-linie);
+  animation:on-ein .45s var(--on-kurve) backwards;animation-delay:calc(var(--i,0) * 40ms + 120ms)}
+.r-schreibtisch-mara-zeile.geht{overflow:hidden;pointer-events:none;animation:r-schreibtisch-weg .26s var(--on-kurve) forwards}
+@keyframes r-schreibtisch-weg{from{max-height:200px}to{opacity:0;transform:translateX(14px);max-height:0;padding-top:0;padding-bottom:0;border-top-color:transparent}}
+.r-schreibtisch-alt-stand{display:flex;align-items:center;flex-wrap:wrap;gap:4px 8px;margin:0;font:400 13px/1.4 var(--on-schrift);color:var(--on-text);animation:on-ein .4s var(--on-kurve) backwards}
+.r-schreibtisch-alt-stand .on-text-knopf{text-decoration:underline;text-decoration-color:rgba(0,0,0,.3);text-underline-offset:3px}
+.r-schreibtisch-naechst-klein{margin-top:10px;font:400 12.5px/1.45 var(--on-schrift);color:rgba(255,255,255,.8)}
+.r-schreibtisch-weiss[aria-disabled="true"]{opacity:.5;cursor:default}
+.r-schreibtisch-mara-zeit b{display:block;font:300 22px/1 var(--on-schrift);font-variant-numeric:tabular-nums;color:var(--on-tinte)}
+.r-schreibtisch-mara-zeit small{display:block;margin-top:5px;font:400 12px/1.2 var(--on-schrift);color:var(--on-leise)}
+.r-schreibtisch-mara-wer{min-width:0}
+.r-schreibtisch-mara-wer b{display:block;font:500 14.5px/1.3 var(--on-schrift);overflow-wrap:anywhere}
+.r-schreibtisch-mara-wer small{display:block;margin-top:3px;font:400 12.5px/1.45 var(--on-schrift);color:var(--on-leise)}
+.r-schreibtisch-mara-wer small.r-schreibtisch-mara-notiz{color:var(--on-text);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.r-schreibtisch-mara-tun{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px}
+.r-schreibtisch-mara-tun .on-leise-knopf{gap:6px}
+.r-schreibtisch-mara-fuss{display:flex;flex-wrap:wrap;align-items:center;gap:4px 14px;margin-top:2px;padding-top:10px;border-top:1px solid var(--on-linie)}
+.r-schreibtisch-mara-fuss small{font:400 12.5px/1.4 var(--on-schrift);color:var(--on-zart)}
+.r-schreibtisch .r-schreibtisch-mara-alle{text-decoration:underline;text-decoration-color:rgba(0,0,0,.25);text-underline-offset:3px;font-weight:500}
+.r-schreibtisch-mara-marke{display:inline-flex;align-items:center;margin-left:8px;padding:1px 8px;border-radius:999px;background:#ececf0;
+  font:500 11px/1.55 var(--on-schrift);letter-spacing:.02em;color:var(--on-tinte);vertical-align:1px;white-space:nowrap}
+
+/* ── B · Reiter und Listen ── */
+.r-schreibtisch-werk{display:flex;flex-direction:column;gap:12px;min-width:0}
+.r-schreibtisch-werk-kopf{display:flex;align-items:center;gap:8px 16px;flex-wrap:wrap;min-width:0}
+/* Etwas Luft im Rollbereich der Reiter, sonst schneidet er den Fokusrahmen ab. */
+.r-schreibtisch .r-schreibtisch-reiter{max-width:calc(100% + 8px);margin:-4px;padding:4px;animation:on-ein .6s .1s var(--on-kurve) backwards}
+.r-schreibtisch-reiter button{min-height:40px;padding:0 16px;font-size:14px;transition:background .25s var(--on-kurve),color .2s,transform .2s var(--on-kurve),box-shadow .25s}
+.r-schreibtisch-reiter button:active{transform:scale(.97)}
+.r-schreibtisch-reiter button em{font-variant-numeric:tabular-nums}
+/* Der gewählte Reiter bleibt Graphit — auch unter der Maus (im Baustein gewinnt :hover sonst: weiße Schrift auf Weiß). */
+.r-schreibtisch .r-schreibtisch-reiter button.an,.r-schreibtisch .r-schreibtisch-reiter button.an:hover{background:var(--on-tinte);color:#fff;box-shadow:0 10px 22px -14px rgba(0,0,0,.55)}
+.r-schreibtisch .r-schreibtisch-reiter button.an em{color:rgba(255,255,255,.72)}
+.r-schreibtisch-panel{min-width:0}
+.r-schreibtisch-panel[hidden]{display:none !important}
+/* Beim Wechsel des Reiters gleitet die Liste herein (läuft jedes Mal, wenn der Reiter sichtbar wird). */
+.r-schreibtisch .r-schreibtisch-panel>*{animation:r-schreibtisch-panel .45s var(--on-kurve) backwards}
+
+.r-schreibtisch .r-schreibtisch-flaeche{grid-template-columns:minmax(300px,390px) minmax(0,1fr);min-height:0}
+.r-schreibtisch .r-schreibtisch-liste{padding:16px 10px 16px}
+.r-schreibtisch.alt-rahmen .r-schreibtisch-akte{top:calc(92px + var(--fi-erin-hoehe,0px));max-height:calc(var(--of-hoehe,100vh) - 108px - var(--fi-erin-hoehe,0px))}
+.r-schreibtisch-akte{padding:24px 28px 28px}
+.r-schreibtisch-liste-kopf{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;align-items:start;padding:4px 10px 12px}
+.r-schreibtisch-liste-kopf-text{min-width:0}
+.r-schreibtisch-liste-kopf h2{font:300 22px/1.2 var(--on-schrift);letter-spacing:-.01em;color:var(--on-tinte)}
+.r-schreibtisch-liste-kopf p{margin-top:5px;font:400 13px/1.45 var(--on-schrift);color:var(--on-leise)}
+.r-schreibtisch-liste-zahl{font:200 34px/1 var(--on-schrift);font-variant-numeric:tabular-nums;color:var(--on-tinte)}
+.r-schreibtisch-balken{grid-column:1/-1;height:4px;margin-top:8px;border-radius:999px;background:rgba(0,0,0,.07);overflow:hidden}
+.r-schreibtisch-balken i{display:block;height:100%;border-radius:inherit;background:linear-gradient(90deg,#48484a,#1d1d1f);transition:width .6s var(--on-kurve);animation:r-schreibtisch-balken 1s .2s var(--on-kurve) backwards}
+
+.r-schreibtisch-zeilen{display:flex;flex-direction:column}
+.r-schreibtisch-zeile{position:relative;display:grid;grid-template-columns:minmax(0,1fr);align-items:center;border-radius:14px;
+  transition:background .22s var(--on-kurve);animation:on-ein .45s var(--on-kurve) backwards;animation-delay:calc(var(--i,0) * 30ms)}
+.r-schreibtisch-zeile.mit-tun{grid-template-columns:minmax(0,1fr) auto}
+.r-schreibtisch-zeile+.r-schreibtisch-zeile::before{content:"";position:absolute;left:12px;right:12px;top:0;height:1px;background:var(--on-linie);transition:opacity .2s}
+.r-schreibtisch-zeile.an::before,.r-schreibtisch-zeile.an+.r-schreibtisch-zeile::before{opacity:0}
+@media (hover:hover){.r-schreibtisch-zeile:hover{background:rgba(0,0,0,.028)}}
+.r-schreibtisch-zeile.an{background:rgba(0,0,0,.06)}
+.r-schreibtisch-zeile.leise .r-schreibtisch-zeile-text b{color:var(--on-text);font-weight:400}
+.r-schreibtisch-zeile.leise .r-schreibtisch-zeile-text small{color:var(--on-leise)}
+.r-schreibtisch-waehlen{display:grid;grid-template-columns:102px minmax(0,1fr);gap:10px;align-items:start;width:100%;min-width:0;min-height:58px;margin:0;padding:11px 12px;
+  border:0;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer}
+.r-schreibtisch-waehlen::after{content:"";position:absolute;inset:0;border-radius:14px}
+.r-schreibtisch .r-schreibtisch-waehlen:focus-visible{outline:none}
+.r-schreibtisch-waehlen:focus-visible::after{outline:2px solid var(--on-tinte);outline-offset:-2px}
+.r-schreibtisch-marke{display:grid;grid-template-columns:8px auto;column-gap:8px;row-gap:3px;align-items:center;min-width:0}
+.r-schreibtisch-marke>.on-punkt-farbe{grid-row:1;transition:transform .3s var(--on-feder)}
+.r-schreibtisch-zeile.an .r-schreibtisch-marke>.on-punkt-farbe{transform:scale(1.3)}
+.r-schreibtisch-marke b{grid-column:2;display:inline-flex;align-items:center;gap:4px;font:500 13.5px/1.25 var(--on-schrift);font-variant-numeric:tabular-nums;color:var(--on-text);white-space:nowrap}
+.r-schreibtisch-marke small{grid-column:2;min-width:0;font:400 11.5px/1.25 var(--on-schrift);color:var(--on-zart);font-variant-numeric:tabular-nums}
+.r-schreibtisch-zeile.an .r-schreibtisch-marke b{color:var(--on-tinte)}
+.r-schreibtisch-zeile-text{min-width:0}
+.r-schreibtisch-zeile-text b{display:block;font:500 14px/1.3 var(--on-schrift);color:var(--on-tinte);overflow-wrap:anywhere}
+.r-schreibtisch-zeile-text small{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;margin-top:2px;font:400 12.5px/1.4 var(--on-schrift);color:var(--on-leise)}
+.r-schreibtisch-zeile-tun{position:relative;z-index:1;display:flex;align-items:center;padding-right:10px}
+.r-schreibtisch-rund{width:38px;height:38px;flex:0 0 38px;padding:0;border-radius:50%;border:1px solid #d2d2d7;background:#fff;color:var(--on-tinte);display:grid;place-items:center;cursor:pointer;
+  transition:background .2s,color .2s,border-color .2s,transform .2s var(--on-kurve)}
+@media (hover:hover){.r-schreibtisch-rund:hover{background:var(--on-tinte);border-color:var(--on-tinte);color:#fff}}
+.r-schreibtisch-rund:active{transform:scale(.92)}
+
+.r-schreibtisch-gruppe{display:flex;flex-wrap:wrap;align-items:baseline;gap:3px 10px;margin:14px 10px 4px;padding-top:12px;border-top:1px solid var(--on-linie)}
+.r-schreibtisch-gruppe b{font:500 11px/1.3 var(--on-schrift);letter-spacing:.14em;text-transform:uppercase;color:var(--on-tinte)}
+.r-schreibtisch-gruppe small{font:400 12px/1.4 var(--on-schrift);color:var(--on-leise)}
+.r-schreibtisch-karte-gruppe>.r-schreibtisch-gruppe{margin-top:16px}
+.r-schreibtisch-auf-knoepfe{display:flex;flex-wrap:wrap;gap:8px;margin:12px 10px 0}
+.r-schreibtisch-auf{display:inline-flex;align-items:center;gap:8px;min-height:36px;padding:0 14px;border-radius:999px;border:1px solid #d2d2d7;background:#fff;color:var(--on-tinte);
+  font:400 13px/1 var(--on-schrift);cursor:pointer;transition:background .2s,border-color .2s,transform .2s var(--on-kurve)}
+.r-schreibtisch-auf i{font-style:normal;font-size:15px;line-height:1;color:var(--on-zart);transition:transform .3s var(--on-kurve)}
+.r-schreibtisch-auf[aria-expanded="true"]{background:var(--on-tinte);border-color:var(--on-tinte);color:#fff}
+.r-schreibtisch-auf[aria-expanded="true"] i{transform:rotate(90deg);color:rgba(255,255,255,.75)}
+@media (hover:hover){.r-schreibtisch-auf[aria-expanded="false"]:hover{border-color:#b9b9be;background:#fbfbfd}}
+.r-schreibtisch-auf:active{transform:scale(.97)}
+.r-schreibtisch-aufgeklappt{animation:r-schreibtisch-auf .45s var(--on-kurve) backwards}
+.r-schreibtisch-klein-hinweis{display:flex;align-items:baseline;gap:8px;margin:12px 10px 0;font:400 12.5px/1.5 var(--on-schrift);color:var(--on-leise)}
+.r-schreibtisch-klein-hinweis>.on-punkt-farbe{transform:translateY(-1px)}
+.r-schreibtisch-stand{margin:14px 10px 0;font:400 12px/1.4 var(--on-schrift);color:var(--on-zart)}
+.r-schreibtisch-leer-satz{margin:0 10px 10px;padding:10px 12px;border-radius:14px;background:rgba(0,0,0,.035);font:400 13.5px/1.5 var(--on-schrift);color:var(--on-text)}
+.r-schreibtisch .r-schreibtisch-mehr-link{display:inline-flex;align-items:center;gap:4px;margin:10px 10px 0;min-height:36px;font-weight:500}
+.r-schreibtisch-reihe{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
+.r-schreibtisch .on-leise-knopf[aria-disabled="true"],.r-schreibtisch .on-knopf[aria-disabled="true"]{opacity:.55;cursor:progress;transform:none}
+.r-schreibtisch .r-schreibtisch-panel:focus{outline:none}
+.r-schreibtisch-leer-karte{padding:18px 16px 18px}
+.r-schreibtisch-leer-karte>.on-fehlertext{margin:4px 10px 0}
+.r-schreibtisch-leer-karte>.r-schreibtisch-reihe{margin:12px 10px 0}
+
+/* ── B · Einzelheiten rechts ── */
+.r-schreibtisch-akte-innen{display:flex;flex-direction:column;min-width:0;animation:r-schreibtisch-rein .42s var(--on-kurve) backwards}
+.r-schreibtisch-zurueck{display:none;align-self:flex-start;align-items:center;gap:6px;min-height:44px;margin:0 0 14px;padding:0 16px 0 10px;border-radius:999px;border:1px solid #d2d2d7;
+  background:#fff;color:var(--on-tinte);font:400 14px/1 var(--on-schrift);cursor:pointer;transition:transform .2s var(--on-kurve),border-color .2s}
+.r-schreibtisch-akte-auge{font:500 11px/1.35 var(--on-schrift);letter-spacing:.14em;text-transform:uppercase;color:var(--on-leise)}
+.r-schreibtisch-akte-zeit{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 12px;margin-top:12px;font:200 48px/1 var(--on-schrift);letter-spacing:-.025em;font-variant-numeric:tabular-nums;color:var(--on-tinte)}
+.r-schreibtisch-akte-zeit.wort{font-size:26px;letter-spacing:-.01em}
+.r-schreibtisch-akte-zeit small{font:400 13px/1.2 var(--on-schrift);letter-spacing:0;color:var(--on-leise)}
+.r-schreibtisch-akte-titel{margin-top:12px;font:300 28px/1.18 var(--on-schrift);letter-spacing:-.015em;color:var(--on-tinte);overflow-wrap:anywhere}
+.r-schreibtisch-akte-text{margin-top:8px;font:400 15px/1.55 var(--on-schrift);color:var(--on-text)}
+.r-schreibtisch-chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.r-schreibtisch-chip-leise{display:inline-flex;align-items:center;padding:4px 10px;border-radius:999px;background:#f2f2f4;font:400 12px/1.3 var(--on-schrift);color:var(--on-text)}
+.r-schreibtisch-notiz{margin-top:16px;padding:14px 16px;border-radius:16px;background:#fff;border:1px solid #ececf0;box-shadow:0 16px 34px -28px rgba(0,0,0,.3)}
+.r-schreibtisch-notiz span{font:500 11px/1.3 var(--on-schrift);letter-spacing:.14em;text-transform:uppercase;color:var(--on-zart)}
+.r-schreibtisch-notiz p{margin-top:6px;font:400 14px/1.6 var(--on-schrift);color:var(--on-text);white-space:pre-wrap;overflow-wrap:anywhere}
+.r-schreibtisch-akte-warum{margin-top:14px;font:400 13.5px/1.55 var(--on-schrift);color:var(--on-text)}
+.r-schreibtisch-akte-warum b{font-weight:500;color:var(--on-tinte)}
+.r-schreibtisch-akte-zusatz{margin-top:8px;font:400 13px/1.5 var(--on-schrift);color:var(--on-leise)}
+.r-schreibtisch-ohne-nummer{display:flex;align-items:baseline;gap:8px;margin-top:14px;font:400 13px/1.5 var(--on-schrift);color:var(--on-leise)}
+.r-schreibtisch-knoepfe{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px}
+.r-schreibtisch-knoepfe .on-knopf,.r-schreibtisch-knoepfe .on-leise-knopf{min-height:42px;padding:0 18px;font-size:14px}
+.r-schreibtisch-tipp{display:flex;align-items:baseline;gap:9px;margin-top:16px;font:400 13px/1.5 var(--on-schrift);color:var(--on-leise)}
+.r-schreibtisch-tipp>.on-punkt-farbe{transform:translateY(-1px)}
+.r-schreibtisch-akte .on-leer{padding:56px 18px}
+
+/* ── Platzhalter beim Laden ── */
+.r-schreibtisch-skelett-karte{display:flex;flex-direction:column;gap:10px;padding:20px}
+.r-schreibtisch .r-schreibtisch-skelett{min-height:54px;border-radius:14px;animation-delay:calc(var(--i,0) * 90ms)}
+.r-schreibtisch .r-schreibtisch-skelett.kopf{min-height:28px;width:42%}
+
+/* ── Mehr für dich ── */
+.r-schreibtisch-mehr{display:flex;flex-direction:column;gap:10px;margin-top:4px}
+.r-schreibtisch-mehr-auge{padding:0 4px;font:500 11px/1.3 var(--on-schrift);letter-spacing:.14em;text-transform:uppercase;color:var(--on-zart)}
+.r-schreibtisch-mehr-raster{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.r-schreibtisch-mehr-karte{position:relative;display:flex;flex-direction:column;gap:5px;min-width:0;min-height:96px;padding:16px 40px 16px 18px;border-radius:20px;text-decoration:none;color:var(--on-tinte);
+  background:rgba(255,255,255,.7);border:1px solid var(--on-kante);box-shadow:0 1px 2px rgba(0,0,0,.03),0 18px 40px -32px rgba(0,0,0,.3);
+  transition:transform .3s var(--on-kurve),background .25s,box-shadow .3s var(--on-kurve);animation:on-hoch .7s var(--on-kurve) backwards;animation-delay:calc(var(--i,0) * 60ms + 160ms)}
+.r-schreibtisch-mehr-karte b{font:500 14px/1.25 var(--on-schrift)}
+.r-schreibtisch-mehr-karte>span{font:400 12.5px/1.45 var(--on-schrift);color:var(--on-leise)}
+.r-schreibtisch-mehr-karte>.r-schreibtisch-pfeil{position:absolute;right:16px;top:17px;color:#aeaeb2;transition:transform .3s var(--on-kurve),color .2s}
+.r-schreibtisch-mehr-karte.still{background:rgba(255,255,255,.42)}
+@media (hover:hover){
+  .r-schreibtisch-mehr-karte:hover{transform:translateY(-2px);background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.04),0 24px 48px -30px rgba(0,0,0,.36)}
+  .r-schreibtisch-mehr-karte:hover>.r-schreibtisch-pfeil{transform:translateX(3px);color:var(--on-tinte)}
+}
+.r-schreibtisch-mehr-karte:active{transform:scale(.985)}
+.r-schreibtisch-mehr-karte>.r-schreibtisch-mehr-balken{display:block;height:3px;margin-top:6px;border-radius:999px;background:rgba(0,0,0,.08);overflow:hidden}
+.r-schreibtisch-mehr-balken i{display:block;height:100%;border-radius:inherit;background:#1d1d1f;animation:r-schreibtisch-balken 1s .4s var(--on-kurve) backwards}
+
+/* ── Zeichen ── */
+.r-schreibtisch-pfeil{flex:0 0 auto}
+.r-schreibtisch-haken{flex:0 0 auto;color:#1f7a50}
+.r-schreibtisch-haken path{stroke-dasharray:24;stroke-dashoffset:24;animation:on-haken-zeichnen .45s .15s var(--on-kurve) forwards}
+.r-schreibtisch .on-leise-knopf .r-schreibtisch-haken{color:currentColor}
+
+/* ── Der Balken „Du bist in der alten Ansicht“ (aus global-start.tsx) — hier hell statt blau ── */
+.r-schreibtisch .gs-altbalken{gap:10px 16px;padding:12px 14px 12px 18px;border-radius:18px;background:rgba(255,255,255,.88);border:1px solid var(--on-kante);
+  box-shadow:0 1px 2px rgba(0,0,0,.04),0 18px 40px -30px rgba(0,0,0,.35);color:var(--on-text);font:400 13.5px/1.5 var(--on-schrift);animation:on-ein .5s var(--on-kurve) backwards}
+.r-schreibtisch .gs-altbalken p::before{content:"";display:inline-block;width:8px;height:8px;margin-right:10px;border-radius:50%;background:#636366;vertical-align:1px}
+.r-schreibtisch .gs-altbalken small{margin-top:4px;font:400 12.5px/1.4 var(--on-schrift);color:#c03a3f}
+.r-schreibtisch .gs-altbalken .pi-knopf{min-height:38px;padding:0 16px;border:0;border-radius:999px;background:var(--on-knopf);color:#fff;font:500 13.5px/1 var(--on-schrift);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.3),0 10px 22px -12px rgba(0,0,0,.45);transition:transform .2s var(--on-kurve),box-shadow .25s}
+@media (hover:hover){.r-schreibtisch .gs-altbalken .pi-knopf:not(:disabled):hover{transform:translateY(-1px)}}
+
+/* ── Die Meldung im alten Rahmen (Portal im body): über dem Termin-Band (280), unter Fenstern (320) ── */
+.on-meldungen.r-schreibtisch-meldungen{z-index:300}
+
+/* ── Bewegung ── */
+@keyframes r-schreibtisch-puls{0%{transform:scale(.55);opacity:.9}100%{transform:scale(1.7);opacity:0}}
+@keyframes r-schreibtisch-glanz{from{transform:translate(0,0)}to{transform:translate(-14%,12%)}}
+@keyframes r-schreibtisch-panel{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@keyframes r-schreibtisch-rein{from{opacity:0;transform:translateX(16px)}to{opacity:1;transform:none}}
+@keyframes r-schreibtisch-auf{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
+@keyframes r-schreibtisch-balken{from{width:0}}
+
+/* ── Schmale Fläche (die alte Leiste nimmt Platz weg): Kacheln unter „Als Nächstes“, „Mehr für dich“ zweispaltig ── */
+@container st (max-width:980px){
+  /* Konto & Karte: „Im Bestand ansehen“ unter den Text, sonst wird der Satz in der halben Breite zum Turm. */
+  .r-schreibtisch-kachel.breit{grid-template-columns:auto auto minmax(0,1fr);gap:4px 12px}
+  .r-schreibtisch-kachel.breit .r-schreibtisch-kachel-fuss{grid-column:2/-1}
+}
+@container st (max-width:860px){
+  .r-schreibtisch-mehr-raster{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@container st (max-width:720px){
+  .r-schreibtisch-oben{grid-template-columns:minmax(0,1fr)}
+  .r-schreibtisch-naechst{min-height:220px}
+}
+
+/* ── TELEFON ── */
+@media (max-width:899px){
+  .r-schreibtisch{gap:14px}
+  .r-schreibtisch.alt-rahmen :is(.r-schreibtisch-werk,.r-schreibtisch-flaeche,.r-schreibtisch-waehlen,.r-schreibtisch-zeile,.r-schreibtisch-auf,.r-schreibtisch-gruppe){scroll-margin-top:calc(76px + var(--fi-erin-hoehe,0px))}
+  .r-schreibtisch{padding-bottom:96px}
+  .r-schreibtisch-alt-stand .on-text-knopf{min-height:44px}
+  .r-schreibtisch-kopf{padding:0}
+  .r-schreibtisch-titel{font-size:32px;margin-top:10px}
+  .r-schreibtisch-unter{font-size:15.5px;margin-top:8px}
+  .r-schreibtisch-hinweis{grid-template-columns:auto minmax(0,1fr)}
+  .r-schreibtisch-hinweis .on-leise-knopf{grid-column:1/-1;width:100%;min-height:46px}
+  .r-schreibtisch-oben{grid-template-columns:minmax(0,1fr);gap:10px}
+  .r-schreibtisch-naechst{min-height:0;padding:18px;border-radius:24px}
+  .r-schreibtisch-naechst-zeit{font-size:44px;margin-top:10px}
+  .r-schreibtisch-weiss,.r-schreibtisch-glas{min-height:46px}
+  .r-schreibtisch-kacheln{gap:10px}
+  .r-schreibtisch-kachel{min-height:112px;padding:14px 14px 12px;border-radius:22px}
+  .r-schreibtisch-kachel-zahl{font-size:34px}
+  .r-schreibtisch-kachel-titel{letter-spacing:.1em}
+  .r-schreibtisch-kachel.breit{grid-template-columns:auto auto minmax(0,1fr);gap:4px 12px;padding:14px}
+  .r-schreibtisch-kachel.breit .r-schreibtisch-kachel-fuss{grid-column:2/-1}
+  .r-schreibtisch-mara{padding:16px 14px 12px}
+  .r-schreibtisch-mara-kopf h2{font-size:20px}
+  .r-schreibtisch-mara-zeile{grid-template-columns:60px minmax(0,1fr);gap:10px 12px;align-items:start}
+  .r-schreibtisch-mara-zeit{padding-top:2px}
+  .r-schreibtisch-mara-tun{grid-column:1/-1;justify-content:stretch}
+  .r-schreibtisch-mara-tun>*{flex:1 1 0}
+  .r-schreibtisch .on-knopf.klein,.r-schreibtisch .on-leise-knopf.klein,.r-schreibtisch .on-knopf,.r-schreibtisch .on-leise-knopf{min-height:44px}
+  .r-schreibtisch .on-text-knopf{min-height:44px}
+  /* Handy: die Reiter teilen sich die Breite — keiner wird am Rand abgeschnitten. */
+  .r-schreibtisch .r-schreibtisch-reiter{flex:1 1 100%;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:6px;overflow:visible}
+  .r-schreibtisch-reiter button{justify-content:center;gap:5px;min-height:44px;padding:0 4px;gap:4px;font-size:12.5px;letter-spacing:-.01em}
+  .r-schreibtisch .r-schreibtisch-reiter button em{font-size:12px}
+  /* Einzelheiten offen: die Reiter weg (wie in der Global-Startseite) — oben steht „Zurück“. */
+  .r-schreibtisch-werk:has(.r-schreibtisch-panel:not([hidden]) .r-schreibtisch-flaeche.akte-offen) .r-schreibtisch-werk-kopf{display:none}
+  /* Eine Spalte: die Liste ODER die Einzelheiten (der Baustein schaltet mit „akte-offen“ um) — ohne Höhen-Deckel. */
+  .r-schreibtisch .r-schreibtisch-flaeche{grid-template-columns:minmax(0,1fr)}
+  .r-schreibtisch.alt-rahmen .r-schreibtisch-akte{max-height:none}
+  .r-schreibtisch .r-schreibtisch-liste{padding:12px 6px}
+  .r-schreibtisch-akte{padding:16px 16px 22px}
+  .r-schreibtisch-zurueck{display:inline-flex}
+  .r-schreibtisch-waehlen{min-height:62px;padding:12px 10px;grid-template-columns:100px minmax(0,1fr);gap:8px}
+  .r-schreibtisch-zeile-tun{padding-right:8px}
+  .r-schreibtisch-rund{width:44px;height:44px;flex-basis:44px}
+  .r-schreibtisch-auf{min-height:44px}
+  .r-schreibtisch .r-schreibtisch-mehr-link{min-height:44px}
+  .r-schreibtisch-akte-zeit{font-size:42px}
+  .r-schreibtisch-akte-zeit.wort{font-size:26px}
+  .r-schreibtisch-akte-titel{font-size:25px}
+  .r-schreibtisch-knoepfe>*{flex:1 1 100%}
+  .r-schreibtisch-knoepfe .on-knopf,.r-schreibtisch-knoepfe .on-leise-knopf{min-height:48px;font-size:15px}
+  .r-schreibtisch-leer-karte{padding:14px 10px}
+  .r-schreibtisch-mehr-karte{min-height:0;padding:14px 34px 14px 14px;border-radius:18px}
+  .r-schreibtisch-mehr-karte>.r-schreibtisch-pfeil{right:12px;top:15px}
+  .r-schreibtisch .gs-altbalken{padding:12px 14px}
+  .r-schreibtisch .gs-altbalken .pi-knopf{min-height:46px}
+  .r-schreibtisch-meldungen .on-meldung button{min-width:44px;min-height:44px}
+}
+@media (max-width:420px){
+  .r-schreibtisch-mehr-raster{grid-template-columns:minmax(0,1fr)}
+}
+
+/* ── Ohne Bewegung: alles steht sofort (gilt auch in der alten Ansicht, wo .on fehlt) ── */
+@media (prefers-reduced-motion:reduce){
+  .r-schreibtisch *,.r-schreibtisch *::before,.r-schreibtisch *::after,.r-schreibtisch-meldungen,.r-schreibtisch-meldungen *{animation:none !important;transition:none !important}
+  .r-schreibtisch .r-schreibtisch-haken path,.r-schreibtisch-meldungen .on-meldung-zeichen path{stroke-dashoffset:0 !important}
+}

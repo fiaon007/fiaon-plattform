@@ -522,7 +522,7 @@ export function VertriebZugang() {
 }
 
 /** Die Lage eines Kunden — eingebettet in die Akte. */
-export function LageTafel({ personId, basis = "/agent/vertrieb/person", karteSetzbar = false }: {
+export function LageTafel({ personId, basis = "/agent/vertrieb/person", karteSetzbar = false, holen }: {
   personId: number;
   /** Darf der Betrachter den Kartenstatus pflegen? Nur die Vertriebsleitung. */
   karteSetzbar?: boolean;
@@ -533,15 +533,25 @@ export function LageTafel({ personId, basis = "/agent/vertrieb/person", karteSet
    * Parameter und keine zweite Komponente.
    */
   basis?: string;
+  /**
+   * E-567 (10.12.2026), freiwillig: Wer die Lage desselben Kunden schon geholt hat (Raum Onboarding: Karte „Als
+   * Nächstes“ und Akte zeigen oft denselben Menschen), reicht hier seinen Abruf herein — dann läuft die schwere
+   * Abfrage nur einmal. Er liefert dieselbe Antwort wie api(`${basis}/${personId}/lage`). Ohne Angabe: wie bisher.
+   */
+  holen?: (personId: number) => Promise<any>;
 }) {
   const [lage, setLage] = useState<any>(null);
   const { zeige } = useToast();
   const [karteBusy, setKarteBusy] = useState(false);
   const [karteNotiz, setKarteNotiz] = useState("");
 
-  const ladeLage = useCallback(() => {
-    api(`${basis}/${personId}/lage`).then((r) => setLage(r.ok ? r.json : { fehler: true }));
-  }, [basis, personId]);
+  // E-567: Ein Netzfehler zeigt „Lage nicht ladbar“ mit „Noch einmal“ — vorher blieb das Skelett für immer stehen.
+  // `frisch`: nach einer eigenen Änderung (Kartenstatus) immer direkt beim Server fragen, nie aus `holen`.
+  const ladeLage = useCallback((frisch?: boolean) => {
+    (holen && !frisch ? holen(personId) : api(`${basis}/${personId}/lage`))
+      .then((r: any) => setLage(r?.ok ? r.json : { fehler: true }))
+      .catch(() => setLage({ fehler: true }));
+  }, [basis, personId, holen]);
   useEffect(() => { setLage(null); ladeLage(); }, [ladeLage]);
 
   const karteSetzen = async (status: string) => {
@@ -551,17 +561,25 @@ export function LageTafel({ personId, basis = "/agent/vertrieb/person", karteSet
       method: "PATCH", body: JSON.stringify({ status, notiz: karteNotiz.trim() || null }),
     });
     setKarteBusy(false);
-    if (r.ok) { zeige("erfolg", "Kartenstatus", r.json.meldung); setKarteNotiz(""); ladeLage(); }
+    if (r.ok) { zeige("erfolg", "Kartenstatus", r.json.meldung); setKarteNotiz(""); ladeLage(true); }
     else zeige("fehler", "Nicht gespeichert", r.json?.error || "Bitte erneut versuchen.");
   };
 
   if (!lage) return <div className="space-y-2">{[0, 1, 2].map((i) => <Skelett key={i} h={18} />)}</div>;
-  if (lage.fehler) return <p className="text-[13px]" style={{ color: "var(--fi-text-still)" }}>Lage nicht ladbar.</p>;
+  // E-567: Ein Ladefehler bekommt einen Weg zurück („Noch einmal“) — derselbe Aufruf wie beim Öffnen.
+  if (lage.fehler) return (
+    <p className="text-[13px]" style={{ color: "var(--fi-text-still)" }}>
+      Lage nicht ladbar.{" "}
+      <button type="button" className="on-text-knopf r-onboarding-lt-nochmal" onClick={() => { setLage(null); ladeLage(); }}>Noch einmal</button>
+    </p>
+  );
 
+  // E-567: Die Klassen r-onboarding-lt* und data-ton sind nur Haken für das neue Office (Raum Onboarding) — ohne
+  // dessen Stilblatt wirken sie nicht; Text, Daten und Links bleiben, wie sie waren.
   return (
-    <div className="space-y-5">
-      <div>
-        <p className="text-[11px] font-semibold uppercase tracking-[.08em] mb-2" style={{ color: "var(--fi-text-still)" }}>
+    <div className="space-y-5 r-onboarding-lt">
+      <div className="r-onboarding-lt-teil">
+        <p className="text-[11px] font-semibold uppercase tracking-[.08em] mb-2 r-onboarding-lt-titel" style={{ color: "var(--fi-text-still)" }}>
           Zahlung
         </p>
         {(lage.zahlung || []).length === 0 ? (
@@ -587,7 +605,7 @@ export function LageTafel({ personId, basis = "/agent/vertrieb/person", karteSet
               </a>
             )}
             {z.bankeingaenge?.length > 0 && (
-              <span className="block mt-1 text-[11.5px]" style={{ color: "var(--fi-erfolg)" }}>
+              <span className="block mt-1 text-[11.5px]" data-ton="gruen" style={{ color: "var(--fi-erfolg)" }}>
                 {z.bankeingaenge.length} passende(r) Bankeingang — über „Zahlungen" prüfen und buchen
               </span>
             )}
@@ -595,17 +613,17 @@ export function LageTafel({ personId, basis = "/agent/vertrieb/person", karteSet
         ))}
       </div>
 
-      <div>
-        <p className="text-[11px] font-semibold uppercase tracking-[.08em] mb-2" style={{ color: "var(--fi-text-still)" }}>
+      <div className="r-onboarding-lt-teil">
+        <p className="text-[11px] font-semibold uppercase tracking-[.08em] mb-2 r-onboarding-lt-titel" style={{ color: "var(--fi-text-still)" }}>
           Unterlagen
         </p>
         {lage.dokumente?.fehlend?.length > 0 ? (
-          <p className="text-[12.5px]">
+          <p className="text-[12.5px]" data-ton="warn">
             <span className="font-semibold" style={{ color: "var(--fi-tier2)" }}>Fehlt: </span>
             {lage.dokumente.fehlend.map((d: any) => d.label).join(", ")}
           </p>
         ) : (
-          <p className="text-[12.5px]" style={{ color: "var(--fi-erfolg)" }}>Alle benötigten Unterlagen liegen vor.</p>
+          <p className="text-[12.5px]" data-ton="gruen" style={{ color: "var(--fi-erfolg)" }}>Alle benötigten Unterlagen liegen vor.</p>
         )}
         {lage.dokumente?.vorhanden?.length > 0 && (
           <p className="mt-1 text-[11.5px]" style={{ color: "var(--fi-text-still)" }}>
@@ -623,11 +641,12 @@ export function LageTafel({ personId, basis = "/agent/vertrieb/person", karteSet
           der Stand hier, mit Datum, und die Leitung pflegt ihn an Ort und
           Stelle — bis eine Kartenschnittstelle ihn automatisch setzt.
           ══════════════════════════════════════════════════════════════════ */}
-      <div>
-        <p className="text-[11px] font-semibold uppercase tracking-[.08em] mb-2" style={{ color: "var(--fi-text-still)" }}>
+      <div className="r-onboarding-lt-teil">
+        <p className="text-[11px] font-semibold uppercase tracking-[.08em] mb-2 r-onboarding-lt-titel" style={{ color: "var(--fi-text-still)" }}>
           Karte
         </p>
         <p className="text-[12.5px] font-semibold"
+           data-ton={lage.karte?.status === "zugestellt" ? "gruen" : ["zurueck", "abgelehnt"].includes(lage.karte?.status) ? "rot" : "still"}
            style={{ color: lage.karte?.status === "zugestellt" ? "var(--fi-erfolg)"
              : ["zurueck", "abgelehnt"].includes(lage.karte?.status) ? "var(--fi-tier1)"
              : lage.karte?.status ? "var(--fi-text)" : "var(--fi-text-still)" }}>
@@ -660,11 +679,11 @@ export function LageTafel({ personId, basis = "/agent/vertrieb/person", karteSet
         )}
       </div>
 
-      <div>
-        <p className="text-[11px] font-semibold uppercase tracking-[.08em] mb-2" style={{ color: "var(--fi-text-still)" }}>
+      <div className="r-onboarding-lt-teil">
+        <p className="text-[11px] font-semibold uppercase tracking-[.08em] mb-2 r-onboarding-lt-titel" style={{ color: "var(--fi-text-still)" }}>
           Zugang zum Konto
         </p>
-        <p className="text-[12.5px] font-semibold" style={{ color: lage.zugang?.kannRein ? "var(--fi-erfolg)" : "var(--fi-tier1)" }}>
+        <p className="text-[12.5px] font-semibold" data-ton={lage.zugang?.kannRein ? "gruen" : "rot"} style={{ color: lage.zugang?.kannRein ? "var(--fi-erfolg)" : "var(--fi-tier1)" }}>
           {lage.zugang?.grund}
         </p>
         {lage.zugang?.tun && (

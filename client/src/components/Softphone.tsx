@@ -1698,8 +1698,15 @@ export function Softphone() {
       method: "POST", credentials: "include",
     }).catch(() => null);
     const j = await r?.json().catch(() => null);
-    setOhneAufnahme(true);
-    setMeldung(j?.meldung || "Die Aufnahme ist beendet.");
+    // 21.12.2026: „beendet“ steht nur da, wenn es bestätigt ist. Vorher zeigte auch ein Server- oder Netzfehler „Die Aufnahme ist
+    // beendet“ — jetzt bleibt der Knopf stehen, und die Meldung sagt, was zu tun ist.
+    if (r?.ok && j?.ok && j?.gestoppt) {
+      setOhneAufnahme(true);
+      setMeldung(j.meldung || "Die Aufnahme ist beendet.");
+      return;
+    }
+    setMeldung(j?.ok && j?.meldung ? j.meldung
+      : "Die Aufnahme ist noch nicht beendet. Tipp nochmal. Klappt es wieder nicht: auflegen und vom Handy zurückrufen.");
   };
 
   // ══════════════════════════════════════════════════════════════════════════

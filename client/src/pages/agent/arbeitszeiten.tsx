@@ -111,6 +111,9 @@ const TEXT = {
   fuss: "Alle Zeiten in deutscher Zeit. Schon gebuchte Termine bleiben, auch wenn du Zeiten änderst.",
   /** Die kurze Meldung (Toast) — der genaue Stand steht am Knopf. */
   gemeldet: "Wochenplan gespeichert.",
+  gemeldetWenig: (h: string, m: string) => `Gespeichert – erst ${h} h. Dein Ziel: mindestens ${m} h.`,
+  gemeldetZwischen: "Stand von eben gespeichert – bitte noch einmal speichern.",
+  geleert: "Ganze Woche geleert – noch nicht gespeichert.",
   giltFuer: (global: boolean) => global ? "Erstgespräche werden nur in diesen Zeiten gebucht." : "Termine und Leads kommen nur in diesen Zeiten.",
   fehlt: (global: boolean, rest: string, m: string) => global ? `Trag noch ${rest} h ein – mindestens ${m} h.` : `Bis ${m} h bekommst du keine Leads.`,
   zwischendurch: { zeile: "Stand von eben gespeichert", unter: "Neue Änderungen noch nicht – bitte noch einmal speichern." },
@@ -123,6 +126,14 @@ const TEXT = {
 };
 
 type Stand = { art: "gut" | "warn" | "fehler"; text: string; unter?: string };
+
+/** Neuer Versuch, neuer Stand: alte Meldungen dieses Raums über ihr eigenes „×“ schließen — sonst steht nach einem gelungenen
+ *  Speichern bis zu 7 s lang „Nicht gespeichert“ neben „Gespeichert“. */
+function alteMeldungenZu() {
+  document.querySelectorAll<HTMLElement>(".on-meldungen .on-meldung:not(.geht)").forEach((m) => {
+    if (/Nicht gespeichert|Speichern fehlgeschlagen|noch nicht gespeichert|Wochenplan gespeichert|Gespeichert – erst|Stand von eben/.test(m.textContent ?? "")) m.querySelector<HTMLButtonElement>(":scope > button")?.click();
+  });
+}
 
 export default function AgentArbeitszeitenPage() { return <AgentShell><ArbeitszeitenInnen /></AgentShell>; }
 
@@ -207,6 +218,13 @@ function ArbeitszeitenInnen() {
     if (stand && gesendet.current && !gleich(raster, gesendet.current)) setStand(null);
     if (rueckFrisch.current) rueckFrisch.current = false; else if (rueck) setRueck(null);
   }, [raster]); // eslint-disable-line react-hooks/exhaustive-deps
+  // „Rückgängig“ erscheint unter den Knöpfen — nur wenn die Zeile nicht ganz frei im Bild steht, rückt die Seite nach.
+  useEffect(() => {
+    if (!rueck) return;
+    const el = sichtbar(".r-verfuegbarkeit-rueck");
+    const { oben, unten } = raender();
+    if (el && !ganzImBild(el, oben, unten)) el.scrollIntoView({ block: "center", behavior: ohneBewegung() ? "auto" : "smooth" });
+  }, [rueck]);
   // Die Bestätigung steht in der Stand-Zeile über dem Knopf: ins Bild holen, falls sie gerade nicht ganz zu sehen ist (Handy).
   useEffect(() => {
     if (!stand || stand.art === "fehler") return;
@@ -223,7 +241,7 @@ function ArbeitszeitenInnen() {
   }
   /** Holt den gemerkten Stand zurück; der Fokus geht an den Knopf, der die Aktion ausgelöst hat (der Knopf „Rückgängig“ verschwindet). */
   const rueckgaengig = (): Raster => {
-    const r = rueck?.raster ?? raster; rueckFrisch.current = false; setRueck(null);
+    const r = rueck?.raster ?? raster; rueckFrisch.current = false; setRueck(null); alteMeldungenZu();
     const zuvor = rueckAusloeser.current;
     window.setTimeout(() => { (zuvor?.isConnected ? zuvor : document.querySelector<HTMLElement>(".r-verfuegbarkeit-vorlagen button"))?.focus({ preventScroll: true }); }, 0);
     return r;
@@ -241,20 +259,23 @@ function ArbeitszeitenInnen() {
   const speichern = async () => {
     if (!geladen || speichert) return;
     gesendet.current = raster;
-    setSpeichert(true); setStand(null);
+    setSpeichert(true); setStand(null); alteMeldungenZu();
     try {
       const r = await api("/agent/arbeitszeiten", { method: "PUT", body: JSON.stringify({ bloecke: zuBloecken(raster) }) });
       if (r.ok) {
         const h = Number(r.json.stundenProWoche) || 0, m = Number(r.json.mindestStunden) || mindest;
         setGespeichert(gesendet.current); setAbweichung(null);
         if (gesendet.current && !gleich(rasterJetzt.current, gesendet.current)) {
-          // Während des Speicherns weiter gemalt: gespeichert ist nur der Stand vom Klick — das sagt die Stand-Zeile gelb (kein grüner Toast).
+          // Während des Speicherns weiter gemalt: gespeichert ist nur der Stand vom Klick — das sagt die Stand-Zeile gelb und die Meldung.
           setStand({ art: "warn", text: TEXT.zwischendurch.zeile, unter: TEXT.zwischendurch.unter });
+          melden(TEXT.gemeldetZwischen);
         } else if (r.json.vollstaendig) {
           setStand({ art: "gut", text: `Gespeichert – ${zahl(h)} h`, unter: TEXT.giltFuer(globalRolle) });
           melden(TEXT.gemeldet);
         } else {
-          // Gespeichert, aber unter dem Ziel: gelb am Knopf. Kein Toast — der zeigt nur einen grünen Haken (Art „warn“ fehlt im Rahmen).
+          // Gespeichert, aber unter dem Ziel: gelb am Knopf. JEDES gelungene Speichern meldet sich — sonst bliebe nach einem Netzfehler
+          // „Nicht gespeichert“ als einzige Meldung stehen, obwohl es jetzt gespeichert ist.
+          melden(TEXT.gemeldetWenig(zahl(h), zahl(m)));
           setStand({ art: "warn", text: `Gespeichert – erst ${zahl(h)} h`, unter: TEXT.fehlt(globalRolle, zahl(Math.max(0, m - h)), zahl(m)) });
         }
         // Für den Rahmen: das Fenster „Verfügbarkeit fehlt“ sieht sofort neu nach (OfficeShell hört darauf).
@@ -408,36 +429,18 @@ function ArbeitszeitenInnen() {
           )}
 
           {/* ── Schnell eintragen (Rechner und Handy): klares Ziel, vier Vorlagen, leeren ── */}
-          {/* Nach einer Schnell-Aktion steht „Rückgängig“ für den Moment in der Hinweiszeile (Rechner) bzw. als Pille rechts im
-              Kopf der Karte (Handy) — gleiche Höhe, nichts springt, nichts liegt unter dem Rundgang- oder Telefonknopf. */}
-          <Karte className={`r-verfuegbarkeit-schnell${rueck ? " mit-rueck" : ""}`} i={1}>
+          {/* Nach einer Schnell-Aktion steht „Rückgängig“ mit dem Satz, was passiert ist, direkt unter den Knöpfen, die sie auslösen
+              (vorher in der Titelzeile, 50–220 px darüber und oft außer Sicht). */}
+          <Karte className="r-verfuegbarkeit-schnell" i={1}>
             <div className="r-verfuegbarkeit-schnell-kopf">
               <div className="r-verfuegbarkeit-schnell-titel">
                 <h2>{TEXT.schnellTitel}</h2>
-                <p>
-                  <span className="r-verfuegbarkeit-hinweis-text">{TEXT.schnellHinweis}</span>
-                  {rueck && (
-                    <span className="r-verfuegbarkeit-rueck-zeile">
-                      <button type="button" className="on-text-knopf r-verfuegbarkeit-zurueck" title={`Rückgängig: ${rueck.text}`} aria-label={`Rückgängig: ${rueck.text}`}
-                              onClick={() => setRaster(rueckgaengig())}>
-                        <ZurueckZeichen />Rückgängig
-                      </button>
-                      <span className="r-verfuegbarkeit-rueck-text" aria-hidden="true">{rueck.text}</span>
-                    </span>
-                  )}
-                  {rueck && <span className="r-verfuegbarkeit-rueck-handy-text" aria-hidden="true">{rueck.text}</span>}
-                </p>
+                <p><span className="r-verfuegbarkeit-hinweis-text">{TEXT.schnellHinweis}</span></p>
               </div>
               <div className="on-segment gross r-verfuegbarkeit-wohin" role="group" aria-label="Wofür eintragen?">
                 <button type="button" aria-pressed={ziel === "woche"} onClick={() => setZiel("woche")}>Für Mo–Fr</button>
                 <button type="button" aria-pressed={ziel === "tag"} onClick={() => setZiel("tag")}>Nur {TAGE_LANG[handyTag]}</button>
               </div>
-              {rueck && (
-                <button type="button" className="on-leise-knopf r-verfuegbarkeit-zurueck-handy" title={`Rückgängig: ${rueck.text}`} aria-label={`Rückgängig: ${rueck.text}`}
-                        onClick={() => setRaster(rueckgaengig())}>
-                  <ZurueckZeichen />Rückgängig
-                </button>
-              )}
             </div>
             <div className="r-verfuegbarkeit-vorlagen" data-fiaon="az-vorlagen">
               {VORLAGEN.map(([n, bl]) => (
@@ -451,7 +454,16 @@ function ArbeitszeitenInnen() {
                       onClick={() => setRaster(mitRueckgaengig(`${TAGE_LANG[handyTag]} geleert.`, (r: Raster) => { const n = r.map((x) => x.slice()); n[handyTag] = Array(SLOTS).fill(false); return n; }))}>
                 {TAGE_LANG[handyTag]} leeren
               </button>
-              <button type="button" className="on-leise-knopf klein" disabled={!geladen} onClick={() => setRaster(mitRueckgaengig("Ganze Woche geleert.", leer()))}>Alles leeren</button>
+              <button type="button" className="on-leise-knopf klein" disabled={!geladen} onClick={() => { setRaster(mitRueckgaengig("Ganze Woche geleert.", leer())); melden(TEXT.geleert); }}>Alles leeren</button>
+              {rueck && (
+                <span className="r-verfuegbarkeit-rueck">
+                  <button type="button" className="on-leise-knopf klein r-verfuegbarkeit-zurueck" title={`Rückgängig: ${rueck.text}`} aria-label={`Rückgängig: ${rueck.text}`}
+                          onClick={() => setRaster(rueckgaengig())}>
+                    <ZurueckZeichen />Rückgängig
+                  </button>
+                  <span className="r-verfuegbarkeit-rueck-text" aria-hidden="true">{rueck.text}</span>
+                </span>
+              )}
             </div>
             <p className="on-nur-leser" role="status">{rueck ? `${rueck.text} ${TEXT.gilt}` : ""}</p>
           </Karte>

@@ -66,6 +66,7 @@
 .r-tools-kachel-text{display:block;margin-top:8px;max-width:48ch;font:400 14px/1.5 var(--on-schrift);color:var(--on-text)}
 .r-tools-kachel-fuss{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:auto;padding-top:18px;font:500 13.5px/1 var(--on-schrift)}
 .r-tools-kachel-pfeil{display:inline-flex;align-items:center;gap:5px;transition:transform .3s var(--on-kurve)}
+@media (min-width:900px){.r-tools .r-tools-unterzeile{padding-right:84px}}   /* das Zeilenende lag unter dem Telefonknopf */
 .r-tools-unterzeile{margin:2px 6px 0;font:400 12.5px/1.5 var(--on-schrift);color:var(--on-leise);animation:on-ein .6s .35s var(--on-kurve) backwards}
 
 /* ── Spalten (B): Eingaben links, Ergebnis rechts ── */
@@ -114,9 +115,11 @@
 @media (hover:hover){.r-tools-wahl:not([aria-pressed="true"]):hover{border-color:#b9b9be;box-shadow:0 10px 22px -16px rgba(0,0,0,.32);transform:translateY(-1px)}}
 .r-tools-wahl:active{transform:scale(.98)}
 .r-tools-wahlen:not(:has(small)) .r-tools-wahl{min-height:50px;align-items:center}
-.r-tools-wahl[aria-pressed="true"]{background:var(--on-tinte);border-color:var(--on-tinte);color:#fff;box-shadow:inset 0 1px 0 rgba(255,255,255,.14),0 14px 28px -16px rgba(0,0,0,.6)}
-.r-tools-wahl[aria-pressed="true"] small{color:rgba(255,255,255,.8)}
-.r-tools-wahl[aria-pressed="true"] .r-tools-wahl-haken{border-color:#fff;background:#fff;color:var(--on-tinte);transform:scale(1.06)}
+/* Prüfung 2: Gewählt = hell mit Graphit-Rand und dunklem Haken. VORHER waren gewählte Karten schwarz — im Paketfinder standen
+   so fünf dunkle Flächen im Bild, und der Vorschlag (die EINE dunkle Stelle) verlor seinen Vorrang. */
+.r-tools-wahl[aria-pressed="true"]{background:#fff;border-color:var(--on-tinte);color:var(--on-tinte);box-shadow:inset 0 0 0 1px var(--on-tinte),0 14px 28px -20px rgba(0,0,0,.35)}
+.r-tools-wahl[aria-pressed="true"] small{color:var(--on-leise)}
+.r-tools-wahl[aria-pressed="true"] .r-tools-wahl-haken{border-color:var(--on-tinte);background:var(--on-tinte);color:#fff;transform:scale(1.06)}
 
 /* Budget (Schieberegler mit großer dünner Zahl) */
 .r-tools-budget{display:flex;flex-direction:column;gap:6px;padding:16px 18px 12px;border-radius:20px;background:#fff;border:1px solid #ececf0;scroll-margin:24px}
@@ -195,6 +198,7 @@ h2.r-tools-held-gross{font-variant-numeric:normal}
 .r-tools-textknopf{display:inline-flex;align-items:center;gap:6px;min-height:32px;padding:0 2px;border:0;background:none;color:var(--on-tinte);font:500 13px/1.2 var(--on-schrift);cursor:pointer;text-decoration:underline;text-decoration-color:rgba(0,0,0,.25);text-underline-offset:3px;transition:text-decoration-color .2s}
 .r-tools-textknopf:hover{text-decoration-color:var(--on-tinte)}
 .r-tools-knoepfe{display:flex;flex-wrap:wrap;gap:10px;margin-top:4px}
+.r-tools-details>.r-tools-budget-knopf{align-self:flex-start;margin:-6px 0 -4px;text-align:left}
 .r-tools-knoepfe .on-knopf,.r-tools-knoepfe .on-leise-knopf{min-height:42px;padding:0 18px;font-size:14px}
 
 /* Leerer Ergebnis-Bereich */
@@ -219,7 +223,7 @@ h2.r-tools-held-gross{font-variant-numeric:normal}
 .r-tools-satz-fuss .on-fehlertext{flex:1 1 200px}
 .r-tools-stapel{display:flex;flex-direction:column;gap:12px;margin-top:16px}
 /* Prüfrunde: Paketfinder — die drei Sätze stehen am Rechner links unter den Fragen, dort untereinander. */
-.r-tools-spalte .r-tools-saetze{grid-template-columns:minmax(0,1fr)}
+.r-tools-spalte .r-tools-saetze,.r-tools-spalten-paket>.r-tools-karte-saetze .r-tools-saetze{grid-template-columns:minmax(0,1fr)}
 /* Prüfrunde: In der Ergebnis-Spalte steht „Kopieren“ links unter dem Text — rechts unten liegt am Rechner der Telefonknopf. */
 .r-tools-klebt .r-tools-satz-fuss{justify-content:flex-start}
 
@@ -372,6 +376,11 @@ h2.r-tools-held-gross{font-variant-numeric:normal}
 .r-tools-notiz>span em{font:400 12px/1 var(--on-schrift);font-style:normal;color:var(--on-leise);font-variant-numeric:tabular-nums;white-space:nowrap}
 .r-tools-notiz textarea{min-height:120px}
 .r-tools-speichern{display:flex;flex-direction:column;gap:10px;margin-top:12px}
+/* Prüfung 2: Der Knopf bleibt stehen — Rückmeldung (Fehler, „Gespeichert“) erscheint direkt DARUNTER, nicht darüber
+   (vorher rutschte der Knopf 48 px vom Mauszeiger weg). Unten Luft für Telefonknopf und Meldung, wenn die Seite hinrollt. */
+.r-tools-speichern>.on-knopf{order:1}
+.r-tools-speichern>.on-fehlertext,.r-tools-speichern>.r-tools-gut{order:2;scroll-margin-bottom:96px}
+.r-tools-speichern>.r-tools-fussnote{order:3}
 .r-tools-speichern .on-knopf{width:100%;min-height:46px;font-size:14.5px}
 .r-tools-dialog-text{margin:0;font:400 14.5px/1.55 var(--on-schrift);color:var(--on-text)}
 /* Prüfrunde: Der Dialog „Akte jetzt öffnen?“ hängt am <body> (außerhalb von .on und .r-tools) — dort griff kein Fokusrahmen,
@@ -480,6 +489,15 @@ h2.r-tools-held-gross{font-variant-numeric:normal}
 .r-tools-vzeile-text b{display:block;font:500 14px/1.3 var(--on-schrift);overflow-wrap:anywhere}
 .r-tools-vzeile-text small{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;margin-top:2px;font:400 12.5px/1.4 var(--on-schrift);color:var(--on-leise)}
 .r-tools-vzeile-marke{font:400 11.5px/1.3 var(--on-schrift);color:var(--on-zart);white-space:nowrap}
+/* Prüfung 2: Hörer je Zeile (am Rechner) — ruft direkt an, ohne die Zeile erst zu wählen. */
+.r-tools-vzeile-platz{position:relative}
+.r-tools-vzeile-anruf{position:absolute;top:10px;right:6px;width:36px;height:36px;padding:0;border-radius:50%;border:1px solid #e1e1e6;background:#fff;color:var(--on-tinte);display:grid;place-items:center;cursor:pointer;
+  opacity:.72;transition:opacity .2s,background .2s,border-color .2s,color .2s,transform .2s var(--on-kurve)}
+.r-tools-vzeile-platz:hover .r-tools-vzeile-anruf,.r-tools-vzeile-anruf:focus-visible,.r-tools-vzeile[aria-current="true"]+.r-tools-vzeile-anruf{opacity:1}
+.r-tools-vzeile-anruf:hover:not(:disabled){background:var(--on-tinte);border-color:var(--on-tinte);color:#fff}
+.r-tools-vzeile-anruf:active:not(:disabled){transform:scale(.94)}
+.r-tools-vzeile-anruf:disabled{opacity:.35;cursor:default}
+.r-tools-vzeile-platz>.r-tools-vzeile{padding-right:52px}
 .r-tools-vzeile[aria-current="true"] .r-tools-vzeile-marke{color:var(--on-tinte);font-weight:500}
 .r-tools .r-tools-person-spalte{padding:26px 30px 30px}
 .r-tools-person{display:flex;flex-direction:column;min-width:0;animation:r-tools-rein .42s var(--on-kurve) backwards}
@@ -527,6 +545,8 @@ h2.r-tools-held-gross{font-variant-numeric:normal}
 .r-tools-fuss{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px 16px;padding:2px 6px 0;font:400 12.5px/1.45 var(--on-schrift);color:var(--on-leise);animation:on-ein .6s .2s var(--on-kurve) backwards}
 .r-tools-fuss-rechts{display:inline-flex;align-items:center;flex-wrap:wrap;gap:10px 12px;color:var(--on-zart)}
 .r-tools-fuss .on-fehlertext{font-size:12.5px}
+/* Prüfung 2: Steht oben der Hinweis „Nicht geladen …“, wiederholt der Fuß ihn nicht (vorher bis zu 4× derselbe Fehler). */
+.r-tools-seite:has(.r-tools-ladefehler) .r-tools-fuss .on-fehlertext{display:none}
 .r-tools-dreht{animation:r-tools-drehen .9s linear infinite}
 
 @keyframes r-tools-rein{from{opacity:0;transform:translateX(14px)}to{opacity:1;transform:none}}
@@ -564,7 +584,18 @@ h2.r-tools-held-gross{font-variant-numeric:normal}
    hält rechts Abstand, damit er nichts zudeckt. */
 @media (min-width:1100px){
   .r-tools-akte .r-tools-fussnote{padding-right:64px}
+  /* Prüfung 2: Im Code steht der Vorschlag vor den drei Sätzen (Tab-Reihenfolge wie im Bild, auch einspaltig). Am Rechner:
+     links Fragen, darunter die Sätze; rechts der Vorschlag über beide Reihen (bleibt in seiner Spalte stehen). */
+  .r-tools-spalten-paket{grid-template-rows:auto 1fr}
+  .r-tools-spalten-paket>.r-tools-spalte-links{grid-column:1;grid-row:1}
+  .r-tools-spalten-paket>.r-tools-ergebnis{grid-column:2;grid-row:1/span 2}
+  .r-tools-spalten-paket>.r-tools-karte-saetze{grid-column:1;grid-row:2;align-self:start}
+  /* Gespräch: Die Gesprächsakte steht im Code zuerst — am Rechner rechts. */
+  .r-tools-gespraech>.r-tools-akte{grid-column:2;grid-row:1}
+  .r-tools-gespraech>.r-tools-spalte{grid-column:1;grid-row:1}
 }
+/* Prüfung 2 · Übersicht: Der Tipp unter den Kacheln endet vor dem runden Telefonknopf unten rechts (vorher lag „nur“ darunter). */
+@media (min-width:900px){.r-tools-unterzeile{padding-right:76px}}
 @media (max-width:1099px){
   .r-tools-spalten,.r-tools-gespraech{grid-template-columns:minmax(0,1fr)}
   .r-tools-spalten .r-tools-wahlen.drei{grid-template-columns:repeat(3,minmax(0,1fr))}
@@ -591,6 +622,8 @@ h2.r-tools-held-gross{font-variant-numeric:normal}
   /* Im Code stehen Gesprächsart und Einwände VOR dem Kunden — der Browser nahm sie sonst als Anker und schob beim
      Erscheinen der Treffer die Seite weiter (das Suchfeld rutschte oben aus dem Bild). Sie sind darum kein Anker. */
   .r-tools-gespraech .r-tools-karte-arten,.r-tools-gespraech .r-tools-karte-einwaende{overflow-anchor:none}
+  /* Prüfung 2: Einspaltig (auch Tablet 900–1099 px) springt die Seite nach der Wahl zum Leitfaden — „Andere Gesprächsart“ führt zurück. */
+  .r-tools-art-zurueck{display:inline-flex}
 }
 
 /* ── TELEFON (390 px): alles untereinander, jeder Knopf ≥ 44 px, Liste → Person mit „Zurück“ ── */
@@ -608,6 +641,9 @@ h2.r-tools-held-gross{font-variant-numeric:normal}
   .r-tools-kachel-text{margin-top:6px;font-size:14px}
   .r-tools-kachel-zeichen{width:40px;height:40px;flex-basis:40px;border-radius:13px}
   .r-tools-kachel-zahl b{font-size:36px}
+  /* Prüfung 2: Ohne Nachbarn braucht der Kopf keine Mindesthöhe — die Ratgeber-Kachel (ohne Zahl) hatte 64 px Leere. */
+  .r-tools-kachel-kopf{min-height:0}
+  .r-tools-kachel-zahl.ohne{display:none}
   .r-tools-kachel-fuss{min-height:44px;padding-top:8px}
   .r-tools-wahlen.zwei,.r-tools-wahlen.drei,.r-tools-spalten .r-tools-wahlen.drei{grid-template-columns:minmax(0,1fr)}
   .r-tools-wahl{min-height:58px}
@@ -621,6 +657,10 @@ h2.r-tools-held-gross{font-variant-numeric:normal}
   .r-tools-held-zahl>b{grid-column:2;grid-row:1}
   .r-tools-held-zahl>small{grid-column:1/-1}
   .r-tools-held-liste li>b{font-size:16px}
+  /* Prüfung 2: Der Preis der Alternative steht rechts neben Titel und Satz (vorher brach er UNTER den Satz „im Monat …“). */
+  .r-tools-alternative{flex-wrap:nowrap;align-items:flex-start}
+  .r-tools-alternative>div{flex:1 1 auto}
+  .r-tools-alternative em{flex:0 0 auto;font-size:22px;padding-top:17px}
   .r-tools-kopier{min-height:44px}
   .r-tools-grundlage summary,.r-tools-textknopf{min-height:44px}
   .r-tools-knoepfe>*{flex:1 1 100%}
@@ -630,11 +670,14 @@ h2.r-tools-held-gross{font-variant-numeric:normal}
      getrennten Wörtern („Zahlungserin-nerung“), ungleich hohen Karten und einer allein stehenden neunten. */
   .r-tools-arten{grid-template-columns:minmax(0,1fr);gap:6px}
   .r-tools-art{min-height:52px;align-items:center;padding-top:10px;padding-bottom:10px}
-  .r-tools-art .r-tools-wahl-text{flex-direction:row;align-items:baseline;gap:8px;padding-right:30px}
-  .r-tools-art b{flex:0 0 auto;padding-right:0;white-space:nowrap}
-  .r-tools-art small{flex:1 1 auto;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-wrap:nowrap}
+  /* Prüfung 2: Name und Untertitel untereinander — vorher wurde der Untertitel mit „…“ abgeschnitten (die Erklärung stand
+     nur im title, den man am Handy nicht sieht). */
+  .r-tools-art .r-tools-wahl-text{flex-direction:column;align-items:flex-start;gap:2px;padding-right:30px}
+  .r-tools-art b{padding-right:0}
+  .r-tools-art small{white-space:normal;overflow:visible;text-overflow:clip;text-wrap:pretty}
   .r-tools-art .r-tools-wahl-haken{top:calc(50% - 10px)}
-  .r-tools-wort{padding:11px 14px;font-size:13px;line-height:1.45}
+  /* Prüfung 2: dichter — so beginnen Kunde und Timer früher im ersten Bild. */
+  .r-tools-wort{padding:9px 14px;font-size:12.5px;line-height:1.45}
   .r-tools-leit-kopf h2{font-size:23px}
   .r-tools-schritt{padding:13px 12px;gap:10px}
   .r-tools-einwand summary{min-height:54px}
@@ -671,6 +714,9 @@ h2.r-tools-held-gross{font-variant-numeric:normal}
   .r-tools-flaeche:not(.r-tools-hand) .r-tools-vzeile[aria-current="true"]>i{transform:none}
   .r-tools-flaeche:not(.r-tools-hand) .r-tools-vzeile[aria-current="true"] .r-tools-vzeile-marke{color:var(--on-zart);font-weight:400}
   .r-tools-vzeile{min-height:62px;padding:12px 10px}
+  /* Am Handy: Zeile antippen, dann „Anrufen“ (das Hörer-Symbol gibt es nur am Rechner). */
+  .r-tools-vzeile-anruf{display:none}
+  .r-tools-vzeile-platz>.r-tools-vzeile{padding-right:10px}
   .r-tools .r-tools-person-spalte{padding:18px 16px 24px}
   .r-tools-person h3{font-size:25px}
   .r-tools-zurueck{display:inline-flex}
@@ -695,3 +741,5 @@ h2.r-tools-held-gross{font-variant-numeric:normal}
 @media (prefers-reduced-motion:reduce){
   .r-tools *,.r-tools *::before,.r-tools *::after{animation:none!important;transition:none!important}
 }
+/* Handy: jeder Knopf mindestens 44 px hoch (auch „Zur Pipeline“ im leeren Tages-Check) */
+@media (max-width:899px){.r-tools .on-knopf.klein,.r-tools .on-leer .on-knopf{min-height:46px}}

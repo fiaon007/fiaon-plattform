@@ -10,7 +10,7 @@
   background:rgba(255,255,255,.92);border:1px solid rgba(0,0,0,.07);box-shadow:0 1px 2px rgba(0,0,0,.04),0 10px 26px -18px rgba(0,0,0,.35);
   animation:on-hoch .45s var(--on-kurve, cubic-bezier(.2,.8,.2,1)) both}
 .fi-teamnachricht-text{flex:1;min-width:220px}
-.fi-teamnachricht-von{margin:0;font:500 10.5px/1.3 var(--on-schrift, Inter, sans-serif);letter-spacing:.14em;text-transform:uppercase;color:#6e6e73}
+.fi-teamnachricht-von{margin:0;font:500 11px/1.3 var(--on-schrift, Inter, sans-serif);letter-spacing:.14em;text-transform:uppercase;color:#6e6e73}
 .fi-teamnachricht-satz{margin:4px 0 0;font:400 14px/1.5 var(--on-schrift, Inter, sans-serif);color:#1d1d1f}
 .fi-teamnachricht-fehler{margin:6px 0 0;font:400 12.5px/1.4 var(--on-schrift, Inter, sans-serif);color:#c03a3f}
 .fi-schulung-streifen{display:flex;align-items:flex-start;gap:10px;margin:0 0 14px;padding:12px 16px;border-radius:16px;background:rgba(255,255,255,.92);
@@ -29,4 +29,444 @@ body.fi-ansicht-aktiv .on-leiste{top:60px;height:calc(100vh - 76px)}
   .fi-teamnachricht{margin:0 12px 12px;padding:14px}
   .fi-schulung-streifen{margin:0 12px 12px}
   .fi-teamnachricht .on-knopf{width:100%;justify-content:center;min-height:44px}
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   EINHEIT „GEMEINSAM“ (E-567, 10.12.2026) — Aufgaben-Karte, Auftrag-Leiste,
+   Termin-Leiste + Termin-Popup, „Daraus einen Termin machen?“, Rückfrage-Fenster, Rahmen-Fenster, Einführung.
+   Justin: „es soll nichts mehr Blaues geben – nur noch hochwertigstes Design“. Weiß, Milchglas, Grau, Graphit;
+   Farbe nur als kleiner Status-Punkt. Das Telefon steht in softphone.css + anruf-buehne.css (E-585).
+   Alles unter body.on-koerper (setzt der neue Rahmen) — alte Ansicht, Chefbüro (/admin) und /akte bleiben, wie sie waren.
+   Ausnahmen ohne .on-koerper: die Meldungs-Ebene (.r-gemeinsam-ebene) und der Sparmodus-Fix für die eigenen Teile.
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+/* ── 0 · Maße: wo beginnt der Inhalt rechts neben der Leiste? (Leiste 252 px bzw. eingeklappt 76 px + Ränder) ── */
+body.on-koerper{--r-gemeinsam-links:288px}
+body.on-koerper:has(.on.eng){--r-gemeinsam-links:112px}
+@media (max-width:899px){body.on-koerper{--r-gemeinsam-links:0px}}
+
+/* ── 1 · Sparmodus im Gespräch: Einblendungen sofort fertig statt eingefroren ─────────────────────────────────────
+   index.css hält im Gespräch ALLE Animationen an (:root[data-gespraech="1"] * {animation-play-state:paused}). Was in
+   dem Moment neu erscheint und mit opacity 0 einblendet (Raum, Leiste, Meldung, Fenster), blieb dann unsichtbar.
+   Hier laufen Animationen im Gespräch in 0,01 ms genau einmal durch: kein Dauerlauf (der Sinn des Sparmodus), aber
+   jedes Element steht sofort fertig da. */
+:root[data-gespraech="1"] body.on-koerper *,:root[data-gespraech="1"] body.on-koerper *::before,:root[data-gespraech="1"] body.on-koerper *::after,
+:root[data-gespraech="1"] :is(.fi-auf,.fi-erin,.fi-al,.fi-ein,.tt-hintergrund,.r-gemeinsam-ebene,[data-fiaon="termin-aus-notiz"]),
+:root[data-gespraech="1"] :is(.fi-auf,.fi-erin,.fi-al,.fi-ein,.tt-hintergrund,.r-gemeinsam-ebene,[data-fiaon="termin-aus-notiz"]) *{
+  animation-duration:.01ms!important;animation-delay:0s!important;animation-iteration-count:1!important;animation-play-state:running!important}
+
+/* ── 2 · Ist ein Fenster des Rahmens offen, liegt nichts Schwebendes darüber ─────────────────────────────────────
+   Der Rahmen (.on) ist ein eigener Stapel (isolation) — seine Fenster (Suche ⌘K, Handy-Menü, „Bist du noch da?“,
+   „Verfügbarkeit fehlt“, Einführung, Rückfrage in einem Raum) lagen UNTER Telefonknopf, Aufgaben-Karte, Leisten und
+   Rundgang-Knopf. Solange so ein Fenster offen ist, treten diese Teile leise zurück. Das laufende Gespräch (Konsole, Kapsel,
+   Vollbild am Handy, Klingelkarte) bleibt IMMER sichtbar und bedienbar — „Bist du noch da?“ kann mitten im Telefonat
+   kommen, Auflegen und Stumm müssen dann da sein. */
+body.on-koerper:has(.on .of-modal-hintergrund,.on .ef,.on-blatt,.on-suche,.on .agent-scope[role="dialog"][aria-modal="true"]) :is(.fi-telefonknopf,.fi-auf,.fi-al,.ru-knopf,.ab-schleier,.ab-flaeche.voll){
+  opacity:0!important;visibility:hidden!important;pointer-events:none!important;transition:opacity .22s ease,visibility 0s linear .22s!important}
+
+/* ── 3 · DAS TELEFON GEHÖRT NICHT HIERHER (21.12.2026) ──────────────────────────────────────────────────────────────
+   Telefonknopf, Wählansicht, Gespräch, Kapsel, Klingelkarte und Richtlinien-Tafel gestalten softphone.css und
+   anruf-buehne.css (E-585, 18.12.2026: hell, Graphit, kein Blau). VORHER stand hier eine zweite Gestaltung für
+   dieselben Klassen — zusammen ergab das weiße Knöpfe mit weißer Schrift. Hier steht nur noch, wer wem Platz macht. */
+
+/* ── 4 · Die Meldungs-Ebene der gemeinsamen Teile (GemeinsamMeldungen.tsx) — gilt überall, wo sie eingebaut ist ──
+   Rechner: unten in der Mitte · Handy: oben. Liegt über Telefon, Karten und Fenstern (z 480). Dieselbe Gestalt wie
+   .on-meldung im Rahmen — hier vollständig selbst beschrieben, damit sie auch in /akte stimmt. */
+.r-gemeinsam-ebene{position:fixed;left:50%;bottom:24px;z-index:480;transform:translateX(-50%);width:min(560px,calc(100vw - 24px));
+  display:flex;flex-direction:column;align-items:center;gap:10px;pointer-events:none;font-family:Inter,-apple-system,BlinkMacSystemFont,"SF Pro Text",system-ui,sans-serif;
+  transition:bottom .35s cubic-bezier(.16,1,.3,1),top .35s cubic-bezier(.16,1,.3,1)}
+.r-gemeinsam-karten,.r-gemeinsam-meldungen{display:flex;flex-direction:column;align-items:center;gap:8px;width:100%}
+.r-gemeinsam-karten:empty,.r-gemeinsam-meldungen:empty{display:none}
+.r-gemeinsam-karten>*,.r-gemeinsam-meldungen>*{pointer-events:auto}
+.r-gemeinsam-meldung{display:flex;align-items:center;gap:12px;max-width:100%;padding:12px 10px 12px 14px;border-radius:18px;box-sizing:border-box;
+  background:rgba(255,255,255,.94);border:1px solid rgba(255,255,255,.95);color:#1d1d1f;font:400 14px/1.4 Inter,-apple-system,BlinkMacSystemFont,sans-serif;
+  box-shadow:0 1px 2px rgba(0,0,0,.05),0 0 0 1px rgba(0,0,0,.04),0 22px 44px -22px rgba(0,0,0,.4);
+  -webkit-backdrop-filter:blur(22px) saturate(170%);backdrop-filter:blur(22px) saturate(170%);
+  animation:r-gemeinsam-meldung-ein .55s cubic-bezier(.34,1.3,.5,1) backwards}
+.r-gemeinsam-meldung.geht{animation:r-gemeinsam-meldung-aus .3s ease-in forwards}
+.r-gemeinsam-meldung .r-gemeinsam-meldung-zeichen{width:26px;height:26px;flex:0 0 26px;border-radius:50%;display:grid;place-items:center;background:rgba(48,164,108,.14);color:#1f7a50}
+.r-gemeinsam-meldung.fehler .r-gemeinsam-meldung-zeichen{background:rgba(229,72,77,.12);color:#c03a3f}
+.r-gemeinsam-meldung.hinweis .r-gemeinsam-meldung-zeichen{background:rgba(245,165,36,.16);color:#9a5b00}
+.r-gemeinsam-meldung .r-gemeinsam-meldung-zeichen path{stroke-dasharray:24;stroke-dashoffset:24;animation:r-gemeinsam-haken .45s .15s cubic-bezier(.16,1,.3,1) forwards}
+.r-gemeinsam-meldung-text{flex:1;min-width:0;overflow-wrap:anywhere;white-space:pre-line}
+.r-gemeinsam-meldung button{flex:0 0 auto;width:32px;height:32px;margin:0;padding:0;border:0;border-radius:50%;background:none;color:#6e6e73;font:300 20px/1 Inter,sans-serif;cursor:pointer;transition:background .2s,color .2s}
+.r-gemeinsam-meldung button:hover{background:rgba(0,0,0,.05);color:#1d1d1f}
+.r-gemeinsam-meldung button:focus-visible{outline:2px solid #1d1d1f;outline-offset:2px}
+@keyframes r-gemeinsam-meldung-ein{from{opacity:0;transform:translateY(18px) scale(.96)}to{opacity:1;transform:none}}
+@keyframes r-gemeinsam-meldung-aus{to{opacity:0;transform:translateY(10px) scale(.97)}}
+@keyframes r-gemeinsam-haken{to{stroke-dashoffset:0}}
+@media (max-width:899px){
+  .r-gemeinsam-ebene{bottom:auto;top:calc(10px + env(safe-area-inset-top,0px));flex-direction:column-reverse}
+  .r-gemeinsam-meldung{animation-name:r-gemeinsam-meldung-oben;padding:6px 6px 6px 14px}
+  .r-gemeinsam-meldung button{width:44px;height:44px}
+  @keyframes r-gemeinsam-meldung-oben{from{opacity:0;transform:translateY(-14px) scale(.96)}to{opacity:1;transform:none}}
+}
+@media (prefers-reduced-motion:reduce){
+  .r-gemeinsam-ebene,.r-gemeinsam-ebene *{animation:none!important;transition:none!important}
+  .r-gemeinsam-meldung .r-gemeinsam-meldung-zeichen path{stroke-dashoffset:0!important}
+}
+
+/* ── 5 · Platz für die Meldungen: unten liegt etwas (Gesprächs-Konsole, Kapsel, Auftrag-Leiste) → sie stehen oben ──
+   Gilt für die Meldungs-Ebene UND die Meldungen des Rahmens (.on-meldungen). Am Handy stehen beide unter der
+   Termin-Leiste statt darunter versteckt. */
+@media (min-width:900px){
+  body.on-koerper:has(.ab-flaeche.konsole,.ab-pille,.fi-al) :is(.r-gemeinsam-ebene,.on-meldungen){bottom:auto;top:calc(16px + var(--fi-erin-hoehe,0px))}
+  body.on-koerper:has(.ab-flaeche.konsole,.ab-pille,.fi-al) .r-gemeinsam-ebene{flex-direction:column-reverse}
+  /* Beim Wählen steht das Telefon in der Mitte: Meldungen und Karte weichen nach unten aus, ab 1180 px daneben nach
+     rechts oben — nie über Kopf und Knöpfe („−“, „×“) des Telefons. */
+  body.on-koerper:has(.ab-flaeche.voll) .r-gemeinsam-ebene{bottom:24px;top:auto;flex-direction:column}
+  /* Stehen Rahmen-Meldungen und gemeinsame Meldungen gleichzeitig, rücken die des Rahmens ein Stück zur Seite (nach oben). */
+  body.on-koerper:has(.r-gemeinsam-meldungen>.on-meldung):not(:has(.ab-flaeche.konsole,.ab-pille,.fi-al)) .on-meldungen{bottom:96px}
+  body.on-koerper:has(#r-gemeinsam-karten>*):not(:has(.ab-flaeche.konsole,.ab-pille,.fi-al)) .on-meldungen{bottom:236px}
+}
+@media (max-width:899px){
+  body.on-koerper:has(.fi-erin) :is(.r-gemeinsam-ebene,.on-meldungen){top:calc(10px + var(--fi-erin-hoehe,0px))}
+}
+
+@media (min-width:1180px){
+  body.on-koerper:has(.ab-flaeche.voll) .r-gemeinsam-ebene{top:24px;bottom:auto;left:auto;right:24px;transform:none;width:min(420px,calc(50vw - 240px));flex-direction:column-reverse;align-items:stretch}
+}
+@media (max-width:899px){
+  /* Handy: Das Telefon füllt den Bildschirm, oben sitzen „−“ und „×“ — darunter beginnen. */
+  body.on-koerper:has(.ab-flaeche.voll) .r-gemeinsam-ebene{top:calc(108px + env(safe-area-inset-top,0px))}
+}
+
+/* ── 6 · Bewegungen, die mehrere Teile teilen ── */
+@keyframes r-gemeinsam-blende{from{opacity:0}to{opacity:1}}
+@keyframes r-gemeinsam-atmen{0%,100%{opacity:1}50%{opacity:.35}}
+
+/* ── 7 · Platz am Ende der Seite: der letzte Knopf lässt sich frei über Telefon- und Rundgang-Knopf rollen ──
+   Die umgebauten Räume bringen diesen Platz selbst mit. Hier nur, wo er fehlt: Startseite, Kalender, Akte mit Auftrag-Leiste. */
+body.on-koerper .on-inhalt:has(.oh,.r-kalender){padding-bottom:128px}
+body.on-koerper:has(.fi-al) .on-inhalt{padding-bottom:104px}
+@media (max-width:899px){
+  body.on-koerper .on-inhalt:has(.oh,.r-kalender){padding-bottom:calc(140px + env(safe-area-inset-bottom,0px))}
+  body.on-koerper:has(.fi-al) .on-inhalt{padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))}
+}
+
+/* ═══ 11 · DIE AUFGABEN-KARTE „NEU VON MARA“ (AufgabenErinnerung.tsx) — helle Glaskarte unten rechts ═════════════
+   office-neu.css setzt schon den hellen Grund und die Variablen; hier der Rest (vorher: weißer Name auf Weiß,
+   blauer „Öffnen“-Knopf, fast unsichtbare Zeilen). Handy: eine kleine Kapsel „3 neue Aufgaben“, die aufklappt. */
+body.on-koerper .fi-auf{width:min(372px,calc(100vw - 32px));background:rgba(255,255,255,.985);border-radius:24px;border:1px solid rgba(0,0,0,.06);font-family:var(--on-schrift);color:#1d1d1f;
+  animation:r-gemeinsam-karte-ein .55s var(--on-feder) backwards}
+body.on-koerper .fi-auf[data-ruhig="1"]{animation:none}
+body.on-koerper .fi-auf[data-dringend="1"]{border-color:rgba(0,0,0,.06);box-shadow:0 2px 8px -3px rgba(0,0,0,.12),0 28px 60px -26px rgba(0,0,0,.45)}   /* Farbe nur am Punkt und im Wort „Dringend“ */
+body.on-koerper .fi-auf *{font-weight:inherit}
+body.on-koerper .fi-auf .fi-auf-kopf{padding:15px 16px 0 18px;gap:9px}
+body.on-koerper .fi-auf .fi-auf-punkt{background:#1d1d1f;box-shadow:none!important;animation:r-gemeinsam-atmen 2.2s ease-in-out infinite}
+body.on-koerper .fi-auf[data-dringend="1"] .fi-auf-punkt{background:#e5484d}
+body.on-koerper .fi-auf .fi-auf-pille{padding:0;border:0;font:500 11px/1.2 var(--on-schrift);letter-spacing:.14em;color:#6e6e73}
+body.on-koerper .fi-auf .fi-auf-zahl{display:inline-flex;align-items:baseline;gap:5px;font:400 12px/1 var(--on-schrift);color:#6e6e73}
+.fi-auf .fi-auf-zahl b{font-weight:inherit}
+body.on-koerper .fi-auf .fi-auf-zahl b{font:200 24px/1 var(--on-schrift);letter-spacing:-.02em;color:#1d1d1f;font-variant-numeric:tabular-nums}
+body.on-koerper .fi-auf .fi-auf-haupt{padding:10px 18px 16px}
+body.on-koerper .fi-auf .fi-auf-quelle{font:400 12px/1.2 var(--on-schrift);letter-spacing:0;color:#6e6e73}
+body.on-koerper .fi-auf .fi-auf-quelle.mara{padding:3px 9px;border:0;border-radius:999px;background:#f2f2f4;color:#1d1d1f}
+body.on-koerper .fi-auf .fi-auf-dringend{display:inline-flex;align-items:center;gap:6px;padding:3px 9px 3px 8px;border:0;border-radius:999px;background:#f2f2f4;color:#1d1d1f;font:500 11px/1.2 var(--on-schrift);letter-spacing:.06em}
+body.on-koerper .fi-auf .fi-auf-dringend::before{content:"";width:7px;height:7px;border-radius:50%;background:#e5484d}
+body.on-koerper .fi-auf .fi-auf-wann{font:400 12px/1.2 var(--on-schrift);color:#6e6e73}
+body.on-koerper .fi-auf .fi-auf-kunde{margin-top:10px;font:300 21px/1.22 var(--on-schrift);letter-spacing:-.01em;color:#1d1d1f}
+body.on-koerper .fi-auf .fi-auf-titel{font:400 13.5px/1.45 var(--on-schrift);color:#1d1d1f}
+body.on-koerper .fi-auf .fi-auf-auszug{font:400 13px/1.55 var(--on-schrift);color:#6e6e73}
+body.on-koerper .fi-auf .fi-auf-knoepfe{grid-template-columns:1fr 1fr;gap:8px;margin-top:14px}
+body.on-koerper .fi-auf .fi-auf-knopf{min-height:42px;border-radius:999px;background:var(--on-knopf);color:#fff;font:500 13.5px/1 var(--on-schrift);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.3),0 10px 22px -12px rgba(0,0,0,.45);transition:transform .2s var(--on-kurve),box-shadow .25s,background .2s,border-color .2s}
+body.on-koerper .fi-auf .fi-auf-knopf:hover{transform:translateY(-1px);box-shadow:inset 0 1px 0 rgba(255,255,255,.3),0 14px 26px -12px rgba(0,0,0,.5)}
+body.on-koerper .fi-auf .fi-auf-knopf.still{flex-direction:column;gap:2px;background:#fff;border:1px solid #d2d2d7;color:#1d1d1f;box-shadow:none}
+body.on-koerper .fi-auf .fi-auf-knopf.still:hover{background:#fbfbfd;border-color:#b9b9be;transform:none}
+body.on-koerper .fi-auf .fi-auf-knopf:active{transform:scale(.97)}
+.fi-auf .r-gemeinsam-auf-unter{display:none}
+body.on-koerper .fi-auf .r-gemeinsam-auf-unter{display:block;font:400 11px/1.1 var(--on-schrift);color:#6e6e73}
+body.on-koerper .fi-auf :is(.fi-auf-knopf,.fi-auf-zeile,.fi-auf-alle,.fi-auf-ton,button):focus-visible{outline:2px solid #1d1d1f;outline-offset:2px}
+body.on-koerper .fi-auf .fi-auf-liste{padding:4px 8px 6px;border-top:1px solid rgba(0,0,0,.06)}
+body.on-koerper .fi-auf .fi-auf-zeile{margin-top:2px;padding:9px 12px 10px 24px;border:0;border-radius:14px;background:transparent;position:relative;transition:background .2s;
+  animation:on-ein .4s var(--on-kurve) backwards}
+body.on-koerper .fi-auf li:nth-child(2) .fi-auf-zeile{animation-delay:.04s}body.on-koerper .fi-auf li:nth-child(3) .fi-auf-zeile{animation-delay:.08s}body.on-koerper .fi-auf li:nth-child(4) .fi-auf-zeile{animation-delay:.12s}
+body.on-koerper .fi-auf .fi-auf-zeile::before{content:"";position:absolute;left:10px;top:16px;width:6px;height:6px;border-radius:50%;background:#aeaeb2}
+body.on-koerper .fi-auf .fi-auf-zeile[data-dringend="1"]::before{background:#e5484d}
+body.on-koerper .fi-auf .fi-auf-zeile:hover{background:rgba(0,0,0,.035)}
+body.on-koerper .fi-auf .fi-auf-zeile-name{font:500 13.5px/1.35 var(--on-schrift);color:#1d1d1f}
+body.on-koerper .fi-auf .fi-auf-zeile-titel{font:400 12.5px/1.35 var(--on-schrift);color:#6e6e73}
+body.on-koerper .fi-auf .fi-auf-fuss{gap:10px;padding:10px 12px 12px 18px;border-top:1px solid rgba(0,0,0,.06)}
+body.on-koerper .fi-auf .fi-auf-alle{display:inline-flex;align-items:center;min-height:36px;color:#1d1d1f;font:500 13px/1.2 var(--on-schrift);border-bottom:0;text-decoration:underline;text-decoration-color:rgba(0,0,0,.25);text-underline-offset:3px}
+body.on-koerper .fi-auf .fi-auf-alle:hover{text-decoration-color:#1d1d1f}
+/* „Ton bei neuen Aufgaben“ als Schalter */
+body.on-koerper .fi-auf .fi-auf-ton{display:inline-flex;align-items:center;gap:9px;min-height:36px;padding:0 4px 0 10px;border-radius:999px;background:transparent;color:#3a3a3c;font:400 12.5px/1.2 var(--on-schrift)}
+body.on-koerper .fi-auf .fi-auf-ton:hover{background:rgba(0,0,0,.04)}
+body.on-koerper .fi-auf .fi-auf-ton[aria-pressed="true"]{color:#1d1d1f}
+body.on-koerper .fi-auf .fi-auf-ton .r-gemeinsam-schalter{position:relative;width:34px;height:20px;flex:0 0 34px;border-radius:999px;background:#d2d2d7;transition:background .25s var(--on-kurve)}
+body.on-koerper .fi-auf .fi-auf-ton .r-gemeinsam-schalter::after{content:"";position:absolute;left:2px;top:2px;width:16px;height:16px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25);transition:transform .3s var(--on-feder)}
+body.on-koerper .fi-auf .fi-auf-ton[aria-pressed="true"] .r-gemeinsam-schalter{background:#1d1d1f}
+body.on-koerper .fi-auf .fi-auf-ton[aria-pressed="true"] .r-gemeinsam-schalter::after{transform:translateX(14px)}
+.fi-auf .r-gemeinsam-schalter{display:none}
+body.on-koerper .fi-auf .r-gemeinsam-schalter{display:inline-block}
+/* Knopf „Einklappen“ und die Kapsel (Handy: von Anfang an · Rechner: sobald du im Raum nach unten rollst) */
+.fi-auf .r-gemeinsam-auf-zu{display:none}
+body.on-koerper .fi-auf .r-gemeinsam-auf-zu{width:36px;height:36px;margin:-8px -6px -8px 0;border:0;border-radius:50%;background:transparent;color:#6e6e73;display:grid;place-items:center;cursor:pointer}
+body.on-koerper .fi-auf .r-gemeinsam-auf-zu:hover{background:rgba(0,0,0,.05);color:#1d1d1f}
+.r-gemeinsam-auf-kapsel{display:none}
+body.on-koerper .fi-auf.r-gemeinsam-auf-klein{width:auto;max-width:300px;max-height:none;border-radius:999px;display:flex;flex-direction:row;align-items:center;overflow:visible}
+body.on-koerper .fi-auf.r-gemeinsam-auf-klein .r-gemeinsam-auf-kapsel{display:flex;align-items:center;gap:9px;min-height:44px;min-width:0;padding:0 6px 0 14px;border:0;border-radius:999px;background:none;color:#1d1d1f;font:400 14px/1.2 var(--on-schrift);cursor:pointer}
+body.on-koerper .fi-auf.r-gemeinsam-auf-klein .r-gemeinsam-auf-kapsel b{font:300 20px/1 var(--on-schrift);font-variant-numeric:tabular-nums}
+body.on-koerper .fi-auf.r-gemeinsam-auf-klein .r-gemeinsam-auf-kapsel svg{flex:0 0 14px;color:#6e6e73;transition:transform .25s var(--on-kurve)}
+body.on-koerper .fi-auf.r-gemeinsam-auf-klein .r-gemeinsam-auf-kapsel:hover svg{transform:translateY(-2px)}
+body.on-koerper .fi-auf.r-gemeinsam-auf-klein .r-gemeinsam-auf-kapsel span:not(.fi-auf-punkt){white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+body.on-koerper .fi-auf.r-gemeinsam-auf-klein .r-gemeinsam-auf-weg{width:44px;height:44px;flex:0 0 44px;border:0;border-radius:50%;background:transparent;color:#6e6e73;font:300 22px/1 var(--on-schrift);cursor:pointer;transition:background .2s,color .2s}
+body.on-koerper .fi-auf.r-gemeinsam-auf-klein .r-gemeinsam-auf-weg:hover{background:rgba(0,0,0,.05);color:#1d1d1f}
+@keyframes r-gemeinsam-karte-ein{from{opacity:0;transform:translateY(16px) scale(.97)}to{opacity:1;transform:none}}
+@media (max-width:899px){
+  body.on-koerper .fi-auf{left:12px;right:12px;width:auto;bottom:calc(max(12px, env(safe-area-inset-bottom, 0px)) + 70px);max-height:62vh}
+  body.on-koerper .fi-auf .fi-auf-knopf{min-height:46px}
+  body.on-koerper .fi-auf :is(.fi-auf-alle,.fi-auf-ton){min-height:44px}
+  body.on-koerper .fi-auf .r-gemeinsam-auf-zu{width:44px;height:44px}
+  /* Zugeklappt am Handy: die Kapsel links unten — neben Rundgang- und Telefonknopf */
+  body.on-koerper .fi-auf.r-gemeinsam-auf-klein{left:12px;right:auto;bottom:calc(max(12px, env(safe-area-inset-bottom, 0px)) + 7px);max-width:calc(100vw - 150px)}
+  body.on-koerper:has(.ab-pille) .fi-auf.r-gemeinsam-auf-klein{bottom:calc(14px + env(safe-area-inset-bottom,0px) + 72px)}
+}
+
+/* ═══ 12 · DIE AUFTRAG-LEISTE IN DER AKTE (von der Aufgaben-Karte eingebaut) — hell, unten im Inhalt ═══════════════ */
+body.on-koerper .fi-al{left:calc(var(--r-gemeinsam-links) + 2px);right:92px;bottom:16px;max-width:none;border-radius:20px;background:rgba(255,255,255,.95);border:1px solid rgba(0,0,0,.06);color:#1d1d1f;font-family:var(--on-schrift);
+  box-shadow:inset 0 1px 0 #fff,0 1px 2px rgba(0,0,0,.05),0 24px 50px -26px rgba(0,0,0,.45);-webkit-backdrop-filter:blur(24px) saturate(170%);backdrop-filter:blur(24px) saturate(170%);
+  animation:r-gemeinsam-leiste-ein .5s var(--on-kurve) backwards}
+body.on-koerper .fi-al *{font-weight:inherit}
+body.on-koerper .fi-al .fi-al-zeile{padding:10px 12px 10px 18px}
+body.on-koerper .fi-al .fi-al-text{font:400 13.5px/1.4 var(--on-schrift);color:#3a3a3c}
+body.on-koerper .fi-al .fi-al-text b{color:#1d1d1f;font-weight:500}
+body.on-koerper .fi-al .fi-al-pille{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border:0;border-radius:999px;background:#f2f2f4;color:#1d1d1f;font:500 11px/1.2 var(--on-schrift);letter-spacing:.1em}
+body.on-koerper .fi-al .fi-al-pille::before{content:"";width:7px;height:7px;border-radius:50%;background:#636366}
+body.on-koerper .fi-al[data-fertig="1"] .fi-al-pille{color:#1d1d1f}
+body.on-koerper .fi-al[data-fertig="1"] .fi-al-pille::before{background:#30a46c}
+body.on-koerper .fi-al .fi-al-trenn{color:#c7c7cc}
+body.on-koerper .fi-al .fi-al-grund{color:#6e6e73;font-size:12.5px}
+body.on-koerper .fi-al .fi-al-knopf{min-height:38px;padding:0 15px;border-radius:999px;border:1px solid #d2d2d7;background:#fff;color:#1d1d1f;font:500 13px/1 var(--on-schrift);transition:transform .2s var(--on-kurve),background .2s,border-color .2s}
+body.on-koerper .fi-al .fi-al-knopf:hover:not(:disabled){background:#fbfbfd;border-color:#b9b9be}
+body.on-koerper .fi-al .fi-al-knopf:active{transform:scale(.97)}
+body.on-koerper .fi-al :is(.fi-al-knopf.gut,.fi-al-knopf.haupt){border:0;background:var(--on-knopf);color:#fff;box-shadow:inset 0 1px 0 rgba(255,255,255,.3),0 10px 22px -12px rgba(0,0,0,.45)}
+body.on-koerper .fi-al :is(.fi-al-knopf.gut,.fi-al-knopf.haupt):hover:not(:disabled){background:var(--on-knopf);transform:translateY(-1px)}
+body.on-koerper .fi-al .fi-al-knopf.still{border-color:transparent;background:transparent;color:#1d1d1f;text-decoration:underline;text-decoration-color:rgba(0,0,0,.25);text-underline-offset:3px}
+body.on-koerper .fi-al .fi-al-knopf.still:hover{background:rgba(0,0,0,.04);border-color:transparent}
+body.on-koerper .fi-al .fi-al-zu{width:36px;height:36px;padding:0;border-radius:50%;color:#6e6e73;font:300 22px/1 var(--on-schrift);transition:background .2s,color .2s}
+body.on-koerper .fi-al .fi-al-zu:hover{background:rgba(0,0,0,.05);color:#1d1d1f}
+body.on-koerper .fi-al .fi-al-pflicht{padding:0 18px 14px}
+body.on-koerper .fi-al .fi-al-pflicht label{font:500 12.5px/1.3 var(--on-schrift);color:#3a3a3c}
+body.on-koerper .fi-al .fi-al-feld{min-height:44px;padding:10px 14px;border-radius:14px;border:1px solid #d2d2d7;background:#fff;color:#1d1d1f;font:400 14.5px/1.4 var(--on-schrift);transition:border-color .2s,box-shadow .2s}
+body.on-koerper .fi-al .fi-al-feld:focus{border-color:#636366;box-shadow:0 0 0 4px rgba(0,0,0,.08)}
+body.on-koerper .fi-al .fi-al-meldung{display:flex;align-items:center;gap:8px;padding:0 18px 12px;color:#1d1d1f;font:400 13px/1.45 var(--on-schrift)}
+body.on-koerper .fi-al .fi-al-meldung::before{content:"";width:8px;height:8px;flex:0 0 8px;border-radius:50%;background:#f5a524}
+body.on-koerper .fi-al :is(button,a):focus-visible{outline:2px solid #1d1d1f;outline-offset:2px}
+@keyframes r-gemeinsam-leiste-ein{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+/* Rechts unten stehen Telefon- und Rundgang-Knopf — die Leiste endet davor (vorher deckte sie den Rundgang-Knopf zu). */
+@media (min-width:900px){
+  body.on-koerper:has(.ru-knopf) .fi-al{right:206px}
+  body.on-koerper:has(.ru-knopf):not(:has(.fi-telefonknopf)) .fi-al{right:140px}
+}
+@media (max-width:899px){
+  body.on-koerper .fi-al{left:12px;right:12px;bottom:calc(max(12px, env(safe-area-inset-bottom, 0px)) + 70px)}
+  body.on-koerper .fi-al :is(.fi-al-knopf,.fi-al-zu){min-height:44px}
+  body.on-koerper .fi-al .fi-al-zu{width:44px;height:44px}
+  body.on-koerper .fi-al .fi-al-feld{font-size:16px}
+}
+
+/* ═══ 13 · DIE TERMIN-LEISTE (TerminErinnerung.tsx) — eine ruhige helle Zeile als erste Zeile des Inhalts ═══
+   VORHER klebte sie oben fest und deckte beim Rollen Karten und Knöpfe zu. NACHHER hängt sie sich im neuen Office in
+   einen eigenen Platz über dem Inhalt (.r-gemeinsam-erin-platz) und rollt mit. Kurz vor dem Termin kommt ohnehin das
+   Fenster in der Mitte. --fi-erin-hoehe (Versatz für klebende Akten) ist hier darum 0. */
+body.on-koerper:has(.fi-erin){--fi-erin-hoehe:0px;padding-top:0}
+.r-gemeinsam-erin-platz:empty{display:none}
+.r-gemeinsam-erin-platz{margin:0 0 14px}
+body.on-koerper .fi-erin{position:relative;z-index:1;top:auto;left:auto;right:auto;height:46px;padding:0 5px 0 16px;gap:12px;border-radius:999px;
+  background:rgba(255,255,255,.93);border:1px solid rgba(0,0,0,.06);font-family:var(--on-schrift);box-shadow:inset 0 1px 0 #fff,0 1px 2px rgba(0,0,0,.04),0 16px 34px -22px rgba(0,0,0,.42);
+  animation:r-gemeinsam-erin-ein .55s var(--on-kurve) backwards}
+body.on-koerper .fi-erin[data-ueberfaellig="1"]{background:rgba(255,255,255,.93)}
+body.on-koerper .fi-erin *{font-weight:inherit}
+body.on-koerper .fi-erin-punkt{width:8px;height:8px;background:#f5a524;box-shadow:none;animation:r-gemeinsam-atmen 1.8s ease-in-out infinite}
+body.on-koerper .fi-erin[data-ueberfaellig="1"] .fi-erin-punkt{background:#e5484d}
+body.on-koerper .fi-erin-gruppe{padding-left:10px}
+body.on-koerper .fi-erin-band{-webkit-mask-image:linear-gradient(90deg,transparent,#000 10px,#000 calc(100% - 14px),transparent);mask-image:linear-gradient(90deg,transparent,#000 10px,#000 calc(100% - 14px),transparent)}
+body.on-koerper .fi-erin-art{font:500 11px/1 var(--on-schrift);letter-spacing:.12em;color:#6e6e73!important}
+body.on-koerper .fi-erin-zeit{font:500 13px/1 var(--on-schrift);color:#1d1d1f!important;font-variant-numeric:tabular-nums}
+body.on-koerper .fi-erin-zeit[data-ueber="1"]{color:#c03a3f!important}
+body.on-koerper .fi-erin-name{font:500 13.5px/1.2 var(--on-schrift);color:#1d1d1f!important;border-bottom:1px solid rgba(0,0,0,.22);transition:border-color .2s}
+body.on-koerper .fi-erin-name:hover{border-bottom-color:#1d1d1f}
+body.on-koerper .fi-erin-notiz{font:400 12.5px/1.2 var(--on-schrift);color:#6e6e73!important}
+body.on-koerper .fi-erin-mara{padding:3px 9px;border:0;background:#f2f2f4;color:#1d1d1f!important;font:500 11px/1.2 var(--on-schrift);letter-spacing:.02em}
+body.on-koerper .fi-erin-mehr{padding:3px 9px;background:#f2f2f4;color:#1d1d1f!important;font:500 12px/1.2 var(--on-schrift)}
+body.on-koerper .fi-erin-zu{min-height:34px;padding:0 14px;border-radius:999px;border:1px solid #d2d2d7;background:#fff;color:#1d1d1f!important;font:500 12.5px/1 var(--on-schrift);transition:background .2s,border-color .2s}
+body.on-koerper .fi-erin-zu:hover{background:#fbfbfd;border-color:#b9b9be}
+body.on-koerper .fi-erin :is(a,button):focus-visible{outline:2px solid #1d1d1f;outline-offset:2px}
+@keyframes r-gemeinsam-erin-ein{from{opacity:0;transform:translateY(-12px)}to{opacity:1;transform:none}}
+@media (max-width:899px){
+  .r-gemeinsam-erin-platz{margin:0 12px 12px}
+  body.on-koerper .fi-erin{height:58px;padding:0 6px 0 16px;gap:9px}
+  /* Schmal zählt: WER (oben) und WANN (darunter). Art, „von Mara“ und Notiz stehen im Fenster und in der Akte.
+     Die ganze Zeile öffnet die Akte (der Link deckt beide Zeilen ab) — ein Ziel von 46 px Höhe. */
+  body.on-koerper :is(.fi-erin-art,.fi-erin-mara,.fi-erin-notiz){display:none}
+  body.on-koerper .fi-erin-seg{position:relative;display:flex;flex-direction:column-reverse;align-items:flex-start;justify-content:center;gap:4px;min-height:46px;min-width:0}
+  body.on-koerper .fi-erin-lauf:not(.laufend){flex:1 1 auto;min-width:0}
+  body.on-koerper .fi-erin-lauf:not(.laufend) .fi-erin-gruppe{padding-left:10px;padding-right:0}
+  body.on-koerper .fi-erin-name{display:block;max-width:min(46vw,24ch);border-bottom:0}
+  body.on-koerper .fi-erin-name::after{content:"";position:absolute;inset:0}
+  body.on-koerper .fi-erin-zeit{font:400 12px/1.2 var(--on-schrift);color:#6e6e73!important}
+  body.on-koerper .fi-erin-zu{min-height:44px}
+}
+
+/* ═══ 14 · DAS TERMIN-POPUP (5/2/1 Minute vorher) — Dialog mit großer dünner Zahl; Handy: Blatt von unten ═══════════ */
+body.on-koerper .tt-hintergrund{z-index:410;background:rgba(0,0,0,.18);-webkit-backdrop-filter:blur(6px) saturate(140%);backdrop-filter:blur(6px) saturate(140%);animation:r-gemeinsam-blende .25s ease backwards}
+body.on-koerper .tt-hintergrund .of-modal{width:min(100%,460px);padding:30px 30px 24px;border-radius:28px;background:rgba(255,255,255,.97);border:1px solid rgba(0,0,0,.06);color:#1d1d1f;font-family:var(--on-schrift);
+  box-shadow:inset 0 1px 0 #fff,0 40px 90px -40px rgba(0,0,0,.45);animation:r-gemeinsam-dialog-ein .45s var(--on-kurve) backwards}
+body.on-koerper .tt-hintergrund .of-modal *{font-weight:inherit}
+body.on-koerper .tt-hintergrund .of-modal-pille{display:inline-flex;align-items:center;gap:7px;margin-bottom:14px;padding:6px 12px;border:0;border-radius:999px;background:#f2f2f4;color:#1d1d1f;font:500 11px/1.2 var(--on-schrift);letter-spacing:.12em}
+body.on-koerper .tt-hintergrund .of-modal-pille::before{content:"";width:7px;height:7px;border-radius:50%;background:#f5a524;animation:r-gemeinsam-atmen 1.6s ease-in-out infinite}
+body.on-koerper .tt-hintergrund .of-modal h2{text-wrap:balance;font:300 clamp(26px,4vw,32px)/1.15 var(--on-schrift);letter-spacing:-.02em;color:#1d1d1f}
+body.on-koerper .tt-hintergrund .of-modal p{font:400 14.5px/1.6 var(--on-schrift);color:#3a3a3c}
+body.on-koerper .tt-hintergrund .tt-uhrzeit{color:#1d1d1f;font-weight:500}
+body.on-koerper .tt-hintergrund .of-modal p.tt-mara{color:#3a3a3c;font-size:13.5px}
+body.on-koerper .tt-hintergrund .of-modal p.tt-notiz{border:0;background:#f5f5f7;color:#3a3a3c;font-size:13.5px}
+body.on-koerper .tt-hintergrund .tt-countdown{margin:22px auto 0;font:200 68px/1 var(--on-schrift);letter-spacing:-.03em;color:#1d1d1f;font-variant-numeric:tabular-nums}
+body.on-koerper .tt-hintergrund .tt-countdown.knapp{color:#c03a3f}
+body.on-koerper .tt-hintergrund .tt-countdown small{font:500 11px/1 var(--on-schrift);letter-spacing:.16em;color:#6e6e73}
+body.on-koerper .tt-hintergrund .of-modal-knoepfe{gap:10px;margin-top:24px}
+body.on-koerper .tt-hintergrund .of-modal-knopf{min-height:50px;border-radius:999px;background:var(--on-knopf);color:#fff;font:500 14.5px/1 var(--on-schrift);box-shadow:inset 0 1px 0 rgba(255,255,255,.3),0 12px 24px -14px rgba(0,0,0,.45);transition:transform .2s var(--on-kurve),box-shadow .25s}
+body.on-koerper .tt-hintergrund .of-modal-knopf:hover:not(:disabled){transform:translateY(-1px)}
+body.on-koerper .tt-hintergrund .of-modal-knopf:disabled{opacity:.45;cursor:default;transform:none}
+body.on-koerper .tt-hintergrund .of-modal-knopf.still{background:#fff;border:1px solid #d2d2d7;color:#1d1d1f;box-shadow:none}
+body.on-koerper .tt-hintergrund .of-modal-knopf.still:hover{background:#fbfbfd;border-color:#b9b9be}
+body.on-koerper .tt-hintergrund .tt-zu{min-height:44px;color:#6e6e73;font:500 13.5px/1 var(--on-schrift)}
+body.on-koerper .tt-hintergrund .tt-zu:hover{color:#1d1d1f;background:rgba(0,0,0,.04)}
+body.on-koerper .tt-hintergrund :is(button,a):focus-visible{outline:2px solid #1d1d1f;outline-offset:2px}
+@keyframes r-gemeinsam-dialog-ein{from{opacity:0;transform:translateY(18px) scale(.98)}to{opacity:1;transform:none}}
+@media (max-width:899px){
+  body.on-koerper .tt-hintergrund{place-items:end center;padding:0}
+  body.on-koerper .tt-hintergrund .of-modal{width:100%;border-radius:28px 28px 0 0;padding:26px 20px calc(20px + env(safe-area-inset-bottom,0px));animation:on-blatt-ein .45s var(--on-kurve) backwards}
+  body.on-koerper .tt-hintergrund .tt-countdown{font-size:58px}
+}
+
+/* ═══ 15 · „DARAUS EINEN TERMIN MACHEN?“ (TerminAusNotiz.tsx) — Karte in der Meldungs-Ebene, über dem Telefon ═══════ */
+.r-gemeinsam-tan{width:min(460px,100%);box-sizing:border-box;padding:16px 18px 14px;border-radius:22px;background:rgba(255,255,255,.97);border:1px solid rgba(0,0,0,.06);color:#1d1d1f;
+  font-family:Inter,-apple-system,BlinkMacSystemFont,sans-serif;box-shadow:inset 0 1px 0 #fff,0 1px 2px rgba(0,0,0,.05),0 30px 70px -32px rgba(0,0,0,.5);
+  -webkit-backdrop-filter:blur(24px) saturate(170%);backdrop-filter:blur(24px) saturate(170%);animation:r-gemeinsam-meldung-ein .55s cubic-bezier(.34,1.3,.5,1) backwards}
+.r-gemeinsam-tan-auge{display:flex;align-items:center;gap:8px;margin:0;font:500 11px/1.2 Inter,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#6e6e73}
+.r-gemeinsam-tan-auge::before{content:"";width:8px;height:8px;border-radius:50%;background:#636366}
+.r-gemeinsam-tan h3{margin:8px 0 0;font:300 20px/1.25 Inter,sans-serif;letter-spacing:-.01em;color:#1d1d1f}
+.r-gemeinsam-tan-wann{margin:4px 0 0;font:500 14px/1.4 Inter,sans-serif;color:#1d1d1f}
+.r-gemeinsam-tan-satz{margin:6px 0 0;font:400 13px/1.5 Inter,sans-serif;color:#6e6e73}
+.r-gemeinsam-tan-knoepfe{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.r-gemeinsam-tan-knoepfe button{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:42px;padding:0 18px;border-radius:999px;font:500 13.5px/1 Inter,sans-serif;cursor:pointer;
+  transition:transform .2s cubic-bezier(.16,1,.3,1),background .2s,border-color .2s,box-shadow .25s}
+.r-gemeinsam-tan-ja{border:0;color:#fff;background:linear-gradient(180deg,#2c2c2e,#1d1d1f);box-shadow:inset 0 1px 0 rgba(255,255,255,.3),0 10px 22px -12px rgba(0,0,0,.45)}
+.r-gemeinsam-tan-ja:hover:not(:disabled){transform:translateY(-1px)}
+.r-gemeinsam-tan-nein{border:1px solid #d2d2d7;background:#fff;color:#1d1d1f}
+.r-gemeinsam-tan-nein:hover:not(:disabled){border-color:#b9b9be;background:#fbfbfd}
+.r-gemeinsam-tan-knoepfe button:active{transform:scale(.97)}
+.r-gemeinsam-tan-knoepfe button:disabled{opacity:.55;cursor:wait}
+.r-gemeinsam-tan-ausgang{display:flex;align-items:flex-start;gap:10px;margin-top:10px}
+.r-gemeinsam-tan-ausgang p{flex:1;margin:0;font:400 13.5px/1.5 Inter,sans-serif;color:#1d1d1f;display:flex;gap:9px;align-items:baseline}
+.r-gemeinsam-tan-ausgang p::before{content:"";width:8px;height:8px;flex:0 0 8px;border-radius:50%;background:#30a46c;transform:translateY(-1px)}
+.r-gemeinsam-tan-ausgang p.fehler{color:#c03a3f}
+.r-gemeinsam-tan-ausgang p.fehler::before{background:#e5484d}
+.r-gemeinsam-tan-zu{width:36px;height:36px;flex:0 0 36px;margin:-6px -6px 0 0;border:0;border-radius:50%;background:transparent;color:#6e6e73;font:300 22px/1 Inter,sans-serif;cursor:pointer;transition:background .2s,color .2s}
+.r-gemeinsam-tan-zu:hover{background:rgba(0,0,0,.05);color:#1d1d1f}
+.r-gemeinsam-tan:focus{outline:none}
+.r-gemeinsam-tan :is(button):focus-visible{outline:2px solid #1d1d1f;outline-offset:2px}
+@media (max-width:899px){
+  .r-gemeinsam-tan-knoepfe button{flex:1 1 auto;min-height:46px}
+  .r-gemeinsam-tan-zu{width:44px;height:44px;flex-basis:44px}
+}
+@media (prefers-reduced-motion:reduce){.r-gemeinsam-tan,.r-gemeinsam-tan *{animation:none!important;transition:none!important}}
+
+/* ═══ 16 · DAS RÜCKFRAGE-FENSTER („Bist du sicher?“, useFragen / ConfirmDialog aus shared.tsx) — wie der Dialog-Baustein ═══
+   Nur im neuen Rahmen (das Chefbüro behält seinen Stand bis zu seinem eigenen Umbau). Über Telefon und Karten. */
+body.on-koerper .agent-scope.fixed.inset-0[role="dialog"][aria-modal="true"]{z-index:465!important;font-family:var(--on-schrift)}
+body.on-koerper .agent-scope[role="dialog"][aria-modal="true"]>.absolute.inset-0{background:rgba(0,0,0,.18)!important;-webkit-backdrop-filter:blur(6px) saturate(140%);backdrop-filter:blur(6px) saturate(140%)}
+body.on-koerper .agent-scope[role="dialog"][aria-modal="true"]>div:last-child{max-width:440px;background:rgba(255,255,255,.97);border:1px solid rgba(0,0,0,.06);border-radius:26px;
+  box-shadow:inset 0 1px 0 #fff,0 40px 90px -40px rgba(0,0,0,.45);color:#1d1d1f;animation:r-gemeinsam-dialog-ein .35s var(--on-kurve) backwards}
+body.on-koerper .agent-scope[role="dialog"][aria-modal="true"]>div:last-child *{font-weight:inherit}
+body.on-koerper .agent-scope[role="dialog"][aria-modal="true"]>div:last-child>div{padding:22px 24px 20px}
+body.on-koerper .agent-scope[role="dialog"][aria-modal="true"] h3{font:300 22px/1.25 var(--on-schrift);letter-spacing:-.01em;color:#1d1d1f}
+body.on-koerper .agent-scope[role="dialog"][aria-modal="true"] h3+p{margin-top:8px;font:400 14px/1.55 var(--on-schrift);color:#3a3a3c}
+body.on-koerper .agent-scope[role="dialog"][aria-modal="true"] .rounded-full{background:#f5f5f7;color:#1d1d1f}
+body.on-koerper .agent-scope[role="dialog"][aria-modal="true"] .rounded-xl.border{border-color:transparent;background:#f5f5f7;border-radius:14px;color:#3a3a3c;font:400 13px/1.5 var(--on-schrift)}
+body.on-koerper .agent-scope[role="dialog"][aria-modal="true"] .mt-5>button{border-radius:999px;font:500 14px/1 var(--on-schrift);transition:transform .2s var(--on-kurve),background .2s,border-color .2s}
+body.on-koerper .agent-scope[role="dialog"][aria-modal="true"] .mt-5>button:first-child{border:1px solid #d2d2d7;background:#fff;color:#1d1d1f}
+body.on-koerper .agent-scope[role="dialog"][aria-modal="true"] .mt-5>button:first-child:hover{border-color:#b9b9be;background:#fbfbfd}
+body.on-koerper .agent-scope[role="dialog"][aria-modal="true"] .mt-5>button:last-child{border:0;background:var(--on-knopf);color:#fff;box-shadow:inset 0 1px 0 rgba(255,255,255,.3),0 12px 24px -14px rgba(0,0,0,.45)}
+body.on-koerper .agent-scope[role="dialog"][aria-modal="true"] .mt-5>button:last-child:hover:not(:disabled){transform:translateY(-1px)}
+body.on-koerper .agent-scope[role="dialog"][aria-modal="true"] .mt-5>button:active{transform:scale(.98)}
+body.on-koerper .agent-scope[role="dialog"][aria-modal="true"] :is(button,input,select,textarea):focus-visible{outline:2px solid #1d1d1f;outline-offset:2px}
+@media (max-width:639px){
+  body.on-koerper .agent-scope[role="dialog"][aria-modal="true"]>div:last-child{max-width:none;border-radius:28px 28px 0 0;animation:on-blatt-ein .4s var(--on-kurve) backwards}
+}
+
+/* ═══ 17 · DIE ZWEI FENSTER DES RAHMENS („Verfügbarkeit fehlt“, „Bist du noch da?“) — Feinschliff zum hellen Blatt ═══ */
+body.on-koerper .on .of-modal-hintergrund{-webkit-backdrop-filter:blur(6px) saturate(140%);backdrop-filter:blur(6px) saturate(140%);animation:r-gemeinsam-blende .25s ease backwards}
+body.on-koerper .on .of-modal{border-radius:28px;border-color:rgba(0,0,0,.06)}
+body.on-koerper .on .of-modal *{font-weight:inherit}
+body.on-koerper .on .of-modal-pille{display:inline-flex;align-items:center;gap:7px;padding:6px 12px;border:0;background:#f2f2f4;color:#1d1d1f;font:500 11px/1.2 var(--on-schrift);letter-spacing:.12em}
+body.on-koerper .on .of-modal-pille::before{content:"";width:7px;height:7px;border-radius:50%;background:#f5a524}
+body.on-koerper .on .of-modal-pille.blau::before{background:#636366}
+body.on-koerper .on .of-modal p{font:400 14.5px/1.6 var(--on-schrift)}
+body.on-koerper .on .of-ring-innen b{font:200 38px/1 var(--on-schrift)}
+body.on-koerper .on .of-ring-innen small{font:500 11px/1 var(--on-schrift);letter-spacing:.14em;color:#6e6e73}
+body.on-koerper .on .of-modal-knopf{font:500 14.5px/1 var(--on-schrift);transition:transform .2s var(--on-kurve),box-shadow .25s}
+body.on-koerper .on .of-modal-knopf:hover{transform:translateY(-1px)}
+body.on-koerper .on .of-modal-knopf.still:hover{transform:none;border-color:#b9b9be}
+body.on-koerper .on .of-modal :is(a,button):focus-visible{outline:2px solid #1d1d1f;outline-offset:2px}
+@media (max-width:899px){
+  body.on-koerper .on .of-modal-hintergrund{place-items:end center;padding:0}
+  body.on-koerper .on .of-modal{width:100%;border-radius:28px 28px 0 0;padding:28px 20px calc(22px + env(safe-area-inset-bottom,0px));animation:on-blatt-ein .45s var(--on-kurve) backwards}
+}
+
+/* ═══ 18 · DIE EINFÜHRUNG (Einfuehrung.tsx, Text pflegt eine andere Sitzung) — helle Karte, dünner Fortschritt ═══════ */
+body.on-koerper .ef{font-family:var(--on-schrift)}
+body.on-koerper .ef-schleier{background:rgba(0,0,0,.1)}
+body.on-koerper .ef.ef-mitte .ef-schleier{background:rgba(0,0,0,.18);-webkit-backdrop-filter:blur(6px) saturate(140%);backdrop-filter:blur(6px) saturate(140%)}
+body.on-koerper .ef-karte{width:min(460px,calc(100vw - 32px));max-height:calc(100vh - 52px);overflow-y:auto;padding:24px 24px 18px;border-radius:26px;background:rgba(255,255,255,.97);border:1px solid rgba(0,0,0,.06);color:#1d1d1f;
+  box-shadow:inset 0 1px 0 #fff,0 40px 90px -40px rgba(0,0,0,.45);-webkit-backdrop-filter:blur(24px) saturate(170%);backdrop-filter:blur(24px) saturate(170%);scrollbar-width:thin}
+body.on-koerper .ef-karte *{font-weight:inherit}
+body.on-koerper .ef.ef-rand .ef-karte{right:auto;left:calc(var(--r-gemeinsam-links) + 10px);bottom:22px}
+body.on-koerper .ef-zu{width:36px;height:36px;top:14px;right:14px;border:1px solid rgba(0,0,0,.07);background:#fff;color:#6e6e73;transition:color .2s,background .2s}
+body.on-koerper .ef-zu:hover{color:#1d1d1f;background:#fff}
+body.on-koerper .ef-bild{width:48px;height:48px;border-radius:50%;border:0;background:#f5f5f7;color:#1d1d1f}
+body.on-koerper .ef-bild::after{display:none}
+body.on-koerper .ef-pille{font:500 11px/1.2 var(--on-schrift);letter-spacing:.14em;color:#6e6e73}
+body.on-koerper .ef-karte h2{margin:8px 0 10px;font:300 25px/1.2 var(--on-schrift);letter-spacing:-.02em;color:#1d1d1f}
+body.on-koerper .ef-text p{font:400 14px/1.6 var(--on-schrift);color:#3a3a3c}
+body.on-koerper .ef-punkte{flex-wrap:nowrap;gap:4px;margin:16px 0 14px}
+body.on-koerper .ef-punkte button{flex:1 1 0;width:auto;height:14px;border-radius:0;background:transparent;position:relative;transition:none}
+body.on-koerper .ef-punkte button::before{content:"";position:absolute;left:0;right:0;top:6px;height:3px;border-radius:999px;background:#e5e5ea;transition:background .3s}
+body.on-koerper .ef-punkte button.war::before{background:#aeaeb2}
+body.on-koerper .ef-punkte button.an{width:auto;background:transparent}
+body.on-koerper .ef-punkte button.an::before{background:#1d1d1f}
+body.on-koerper .ef-knopf{min-height:46px;border-radius:999px;font:500 14px/1 var(--on-schrift);transition:transform .2s var(--on-kurve),background .2s,border-color .2s}
+body.on-koerper .ef-knopf.weiter{background:var(--on-knopf);color:#fff;box-shadow:inset 0 1px 0 rgba(255,255,255,.3),0 12px 24px -14px rgba(0,0,0,.45)}
+body.on-koerper .ef-knopf.weiter:hover{filter:none;transform:translateY(-1px)}
+body.on-koerper .ef-knopf.still{background:#fff;border:1px solid #d2d2d7;color:#1d1d1f}
+body.on-koerper .ef-knopf.still:hover{border-color:#b9b9be}
+body.on-koerper .ef-skip{display:flex;align-items:center;justify-content:center;min-height:40px;margin:10px auto 0;padding:0 16px;border-radius:999px;color:#6e6e73;font:500 13px/1 var(--on-schrift)}
+body.on-koerper .ef-skip:hover{color:#1d1d1f;background:rgba(0,0,0,.04);text-decoration:none}
+body.on-koerper .ef :is(button):focus-visible{outline:2px solid #1d1d1f;outline-offset:2px}
+@media (max-width:899px){
+  body.on-koerper .ef.ef-mitte .ef-karte,body.on-koerper .ef.ef-rand .ef-karte{left:10px;right:10px;top:auto;bottom:calc(10px + env(safe-area-inset-bottom,0px));width:auto;transform:none;max-height:calc(100dvh - 80px)}
+  body.on-koerper .ef-zu{width:44px;height:44px;top:10px;right:10px}
+  body.on-koerper .ef-punkte{display:none}
+  body.on-koerper .ef-knoepfe{margin-top:18px}
+  body.on-koerper .ef-knopf{min-height:48px}
+  body.on-koerper .ef-skip{min-height:44px}
+}
+
+/* ═══ 19 · RUNDGANG-KNOPF: links neben dem Telefonknopf — vorher lag er unter der Aufgaben-Karte (gleiche Ecke) ═══ */
+body.on-koerper .ru-knopf{background:rgba(255,255,255,.96);right:86px;bottom:calc(22px + env(safe-area-inset-bottom,0px))}
+/* Steht kein Telefonknopf da (Gespräch läuft verkleinert), rückt der Rundgang-Knopf wieder an den Rand. */
+body.on-koerper:not(:has(.fi-telefonknopf)) .ru-knopf{right:18px}
+@media (max-width:700px){
+  body.on-koerper .ru-knopf{right:84px;bottom:calc(19px + env(safe-area-inset-bottom,0px));min-height:44px;min-width:44px;justify-content:center}
+  body.on-koerper .ru-weiter,body.on-koerper .ru-still{min-height:44px}
+  body.on-koerper:has(.ab-pille) .ru-knopf{bottom:calc(14px + env(safe-area-inset-bottom,0px) + 72px)}
+  body.on-koerper:not(:has(.fi-telefonknopf)) .ru-knopf{right:14px}
+}
+
+/* ── Bewegung reduziert: die eigenen Teile stehen sofort fertig da (auch ihre Punkte, ::before/::after) ── */
+@media (prefers-reduced-motion:reduce){
+  body.on-koerper :is(.fi-auf,.fi-al,.fi-erin,.tt-hintergrund,.ef,.ru-knopf,.agent-scope[role="dialog"]),
+  body.on-koerper :is(.fi-auf,.fi-al,.fi-erin,.tt-hintergrund,.ef,.agent-scope[role="dialog"]) :is(*,*::before,*::after){animation:none!important;transition:none!important}
 }

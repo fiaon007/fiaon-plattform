@@ -429,13 +429,20 @@ function ListeInnen() {
   }, [filter, suche, gewaehlt, alle, angeboteStand, agent?.email]);
 
   const weich = (): ScrollBehavior => (ohneBewegung() ? "auto" : "smooth");
+  /** Nur so weit rollen wie nötig — unten bleiben 104 px frei: Dort stehen Telefon- und Rundgang-Knopf fest. */
+  const freiRollen = (el: HTMLElement, behavior: ScrollBehavior = "auto") => {
+    const r = el.getBoundingClientRect(), unten = window.innerHeight - 104;
+    const d = r.top < 16 ? r.top - 16 : r.bottom > unten ? Math.min(r.bottom - unten, r.top - 16) : 0;
+    if (Math.abs(d) > 1) rollbereich().scrollBy({ top: d, behavior });
+  };
   /** Die Zeile ins Bild holen (nur wenn nötig) und ihr den Fokus geben — Pfeiltasten und Enter arbeiten dann sofort weiter. */
   const zeileZeigen = (ref: string | null | undefined, block: ScrollLogicalPosition, behavior: ScrollBehavior = "auto") => {
     const el = ref ? document.getElementById(zeilenId(ref)) : null;
     if (!el) return;
     el.focus({ preventScroll: true });
     const r = el.getBoundingClientRect();
-    if (r.top < 8 || r.bottom > window.innerHeight - 24) el.scrollIntoView({ block, behavior });
+    if (r.top >= 8 && r.bottom <= window.innerHeight - 104) return;
+    if (block === "nearest") freiRollen(el, behavior); else el.scrollIntoView({ block, behavior });
   };
 
   // Handy: Per Zurück (z. B. aus der Akte) auf den Eintrag einer offenen Vorschau gekommen → die Vorschau steht wieder da.
@@ -566,7 +573,7 @@ function ListeInnen() {
     setGewaehlt(z.ref);
     const el = document.getElementById(zeilenId(z.ref));
     el?.focus({ preventScroll: true });
-    el?.scrollIntoView({ block: "nearest" });
+    if (el) freiRollen(el);
     vorschauNachWahl(z.ref);
   };
 
@@ -785,7 +792,8 @@ function ListeInnen() {
 
       {/* Das Tutorial — erklärt den Raum beim ersten Besuch, danach über das ?-Symbol. Am Handy mit offener Vorschau kein Knopf:
           Kacheln, Filter und Angebote sind dort versteckt, die Schritte zeigten ins Leere („Zurück zur Liste“ bringt ihn wieder). */}
-      <Rundgang raum="global" titel={RUNDGAENGE.global.titel} schritte={schritte} knopf={mobilAkte ? "keiner" : "fest"} />
+      {/* Nur wenn die Liste steht: ohne Zugriff, bei Fehlern und beim Laden gibt es Kacheln, Filter und Liste nicht. */}
+      {zustand === "ok" && <Rundgang raum="global" titel={RUNDGAENGE.global.titel} schritte={schritte} knopf={mobilAkte ? "keiner" : "fest"} />}
     </div>
   );
 }

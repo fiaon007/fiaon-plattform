@@ -6,7 +6,7 @@
    Rundgang- und Telefonknopf fest stehen.
    Handy (unter 900 px, wie der Rahmen): Summe → Schnell eintragen → Tages-Reiter direkt über ihrer Liste → halbe
    Stunden → Speichern unten. Tablet hochkant (600–899 px): dieselbe Spalte, mittig und höchstens 640 px breit.
-   Kein Blau: „an“ = Graphit, „aus“ = Hellgrau; Farbe nur als kleiner Punkt. Nichts klebt über dem Inhalt.
+   Kein Blau: „an“ = Grau mit Graphit-Kante, „aus“ = Hellgrau; Farbe nur als kleiner Punkt. Nichts klebt über dem Inhalt.
    Bausteine (Karte, Segment, Chip, Knöpfe, Punkte, Meldungen) kommen aus office-neu.css + office-bausteine.css.
    ═══════════════════════════════════════════════════════════════════════════ */
 .r-verfuegbarkeit{max-width:1680px;color:var(--on-tinte);font-family:var(--on-schrift)}
@@ -43,14 +43,10 @@
 .r-verfuegbarkeit-schnell-titel h2{margin:0;font:400 17px/1.3 var(--on-schrift);color:var(--on-tinte)}
 .r-verfuegbarkeit-schnell-titel p{display:flex;align-items:baseline;min-width:0;margin:3px 0 0;font:400 13px/1.45 var(--on-schrift);color:var(--on-leise);white-space:nowrap}
 .r-verfuegbarkeit-hinweis-text{min-width:0;overflow:hidden;text-overflow:ellipsis}
-.r-verfuegbarkeit-schnell.mit-rueck .r-verfuegbarkeit-hinweis-text{display:none}
-.r-verfuegbarkeit-rueck-zeile{display:flex;align-items:baseline;gap:8px;min-width:0;animation:r-verfuegbarkeit-auf .35s var(--on-feder) backwards}
-/* „Rückgängig“ (Rechner): größere Trefferfläche (35 px hoch, auch am Tablet quer) ohne dass sich die Zeile verschiebt */
-.r-verfuegbarkeit-zurueck{display:inline-flex;align-items:center;gap:5px;flex:0 0 auto;padding:8px 6px;margin:-8px -6px;border-radius:10px;font:500 13px/1.45 var(--on-schrift);color:var(--on-tinte);
-  text-decoration:underline;text-decoration-color:rgba(0,0,0,.28);text-underline-offset:3px}
-.r-verfuegbarkeit-zurueck svg{transform:translateY(1px)}
-.r-verfuegbarkeit-rueck-text{min-width:0;overflow:hidden;text-overflow:ellipsis}
-.r-verfuegbarkeit-zurueck-handy,.r-verfuegbarkeit-rueck-handy-text{display:none}
+/* „Rückgängig“ + was passiert ist: direkt neben (Rechner) bzw. unter (Handy) den Knöpfen, die es auslösen */
+.r-verfuegbarkeit-rueck{display:inline-flex;align-items:center;gap:10px;min-width:0;animation:r-verfuegbarkeit-auf .35s var(--on-feder) backwards}
+.r-verfuegbarkeit-zurueck{gap:6px;flex:0 0 auto;border-color:#b9b9be}
+.r-verfuegbarkeit-rueck-text{min-width:0;font:400 13px/1.4 var(--on-schrift);color:var(--on-text)}
 .r-verfuegbarkeit-wohin{flex:0 0 272px}
 .r-verfuegbarkeit-wohin button{overflow:hidden;text-overflow:ellipsis}
 .r-verfuegbarkeit-vorlagen{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
@@ -64,7 +60,7 @@
 @media (min-width:900px){ .r-verfuegbarkeit-nur-handy{display:none} }
 @container r-verfuegbarkeit-schnell (max-width:539px){
   .r-verfuegbarkeit-schnell-kopf{flex-wrap:wrap}
-  .r-verfuegbarkeit-schnell-titel{flex:1 1 0}                 /* Handy: „Rückgängig“ passt daneben, der Satz kürzt sich mit „…“ */
+  .r-verfuegbarkeit-schnell-titel{flex:1 1 0}                 
   .r-verfuegbarkeit-wohin{flex:1 1 100%;order:2}
   .r-verfuegbarkeit-vorlagen{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
@@ -80,8 +76,8 @@
 .r-verfuegbarkeit-raster:has(.r-verfuegbarkeit-gitter :focus-visible) .r-verfuegbarkeit-hinweis-tastatur{opacity:1;visibility:visible;color:var(--on-tinte)}
 .r-verfuegbarkeit-legende{display:flex;align-items:center;gap:14px;font:400 12px/1 var(--on-schrift);color:var(--on-leise);white-space:nowrap}
 .r-verfuegbarkeit-legende>span{display:inline-flex;align-items:center;gap:6px}
-.r-verfuegbarkeit-legende i{width:16px;height:10px;border-radius:3px;background:#e8e8ed}
-.r-verfuegbarkeit-legende i.an{background:#2c2c2e}
+.r-verfuegbarkeit-legende i{width:16px;height:10px;border-radius:3px;background:#f0f0f3;box-shadow:inset 0 0 0 1px rgba(0,0,0,.05)}
+.r-verfuegbarkeit-legende i.an{background:#d1d1d6;box-shadow:inset 3px 0 0 #1d1d1f}
 .r-verfuegbarkeit-gitter{position:relative;container:r-verfuegbarkeit-gitter / inline-size;display:grid;grid-template-columns:50px repeat(7,minmax(0,1fr));
   grid-template-rows:54px repeat(32,16px) 0;gap:2px 6px;padding-bottom:6px;user-select:none;-webkit-user-select:none;touch-action:none;-webkit-touch-callout:none}
 .r-verfuegbarkeit-ecke{display:block}
@@ -97,20 +93,24 @@
 .r-verfuegbarkeit-flaeche:has(.r-verfuegbarkeit-vorlagen:is(:hover,:focus-within)) .r-verfuegbarkeit-tagkopf.ziel:not([aria-pressed="true"]){background:rgba(0,0,0,.035);box-shadow:inset 0 -2px 0 #1d1d1f;border-radius:14px 14px 4px 4px}
 .r-verfuegbarkeit-zeit{font:400 11px/1 var(--on-schrift);color:var(--on-zart);text-align:right;padding-right:8px;font-variant-numeric:tabular-nums;transform:translateY(-5px);white-space:nowrap}
 .r-verfuegbarkeit-zeit.ende{grid-column:1;grid-row:34}
-.r-verfuegbarkeit-zelle{position:relative;display:block;width:100%;height:100%;min-width:0;margin:0;padding:0;border:0;border-radius:5px;background:#e8e8ed;cursor:pointer;
+.r-verfuegbarkeit-zelle{position:relative;display:block;width:100%;height:100%;min-width:0;margin:0;padding:0;border:0;border-radius:5px;background:#f0f0f3;cursor:pointer;
   transition:background-color .16s ease,filter .16s ease}
-.r-verfuegbarkeit-zelle.halb{background:#efeff3}
-.r-verfuegbarkeit-zelle:hover{background:#d8d8de}
-/* „an“ einen Ton weicher als die Summen-Kachel — so bleibt die Kachel die eine dunkle Stelle */
-.r-verfuegbarkeit-zelle.an{background:#2c2c2e;animation:r-verfuegbarkeit-an .3s var(--on-feder) backwards}
-.r-verfuegbarkeit-zelle.an:hover{filter:brightness(1.45)}
+.r-verfuegbarkeit-zelle.halb{background:#f5f5f7}
+.r-verfuegbarkeit-zelle:hover{background:#e3e3e8}
+/* „an“ wie ein Block im Kalender: helles Grau mit Graphit-Kante links. Vorher fünf fast schwarze Säulen — lauter als die
+   Summen-Kachel, die die EINE dunkle Stelle der Seite ist. */
+.r-verfuegbarkeit-zelle.an{background:#d1d1d6;animation:r-verfuegbarkeit-an .3s var(--on-feder) backwards}
+.r-verfuegbarkeit-zelle.an::before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;border-radius:5px 0 0 5px;background:#1d1d1f}
+.r-verfuegbarkeit-zelle.an.oben::before{top:-3px;border-top-left-radius:0}
+.r-verfuegbarkeit-zelle.an.unten::before{border-bottom-left-radius:0}
+.r-verfuegbarkeit-zelle.an:hover{background:#c7c7cc}
 /* Zusammenhängende halbe Stunden werden ein Block: innen keine Rundung, die Fuge darüber in derselben Farbe */
-.r-verfuegbarkeit-zelle.an.oben{border-top-left-radius:0;border-top-right-radius:0;box-shadow:0 -3px 0 #2c2c2e}   /* 3 px: deckt die Fuge auch unter dem Zoom der alten Ansicht */
+.r-verfuegbarkeit-zelle.an.oben{border-top-left-radius:0;border-top-right-radius:0;box-shadow:0 -3px 0 #d1d1d6}   /* 3 px: deckt die Fuge auch unter dem Zoom der alten Ansicht */
 .r-verfuegbarkeit-zelle.an.unten{border-bottom-left-radius:0;border-bottom-right-radius:0}
 /* Tastatur-Fokus: weißer Rand + Graphit-Ring — sichtbar auf hellen und auf dunklen Nachbarfeldern */
 .r-verfuegbarkeit .r-verfuegbarkeit-zelle:focus-visible,.r-verfuegbarkeit .r-verfuegbarkeit-zelle.an.oben:focus-visible{z-index:2;outline:none;box-shadow:0 0 0 2px #fff,0 0 0 4px #1d1d1f}
 .r-verfuegbarkeit-block{position:absolute;left:7px;top:50%;max-width:calc(100% - 10px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;transform:translateY(-50%);
-  font:400 11px/1 var(--on-schrift);letter-spacing:.01em;font-variant-numeric:tabular-nums;color:rgba(255,255,255,.92);pointer-events:none}
+  font:400 11px/1 var(--on-schrift);letter-spacing:.01em;font-variant-numeric:tabular-nums;color:var(--on-tinte);pointer-events:none}
 /* Schmales Raster: keine Blockschrift (sonst „9–1“ statt „9–17“) — die Stunden stehen im Tageskopf */
 @container r-verfuegbarkeit-gitter (max-width:439px){ .r-verfuegbarkeit-block{display:none} }
 .r-verfuegbarkeit-gitter.gesperrt{pointer-events:none}
@@ -177,7 +177,7 @@
 .r-verfuegbarkeit-slot{min-width:0;min-height:48px;padding:0 6px;border:1px solid #e3e3e8;border-radius:14px;background:#f5f5f7;color:var(--on-text);
   font:400 13px/1 var(--on-schrift);font-variant-numeric:tabular-nums;white-space:nowrap;cursor:pointer;transition:background .18s,color .18s,border-color .18s,transform .15s var(--on-kurve)}
 .r-verfuegbarkeit-slot i{margin:0 2px;font-style:normal;opacity:.6}
-.r-verfuegbarkeit-slot.an{background:linear-gradient(180deg,#3a3a3c,#2c2c2e);border-color:#2c2c2e;color:#fff;box-shadow:inset 0 1px 0 rgba(255,255,255,.14);animation:r-verfuegbarkeit-an .3s var(--on-feder) backwards}
+.r-verfuegbarkeit-slot.an{background:#fff;border-color:#1d1d1f;color:var(--on-tinte);font-weight:500;box-shadow:inset 4px 0 0 #1d1d1f;animation:r-verfuegbarkeit-an .3s var(--on-feder) backwards}
 .r-verfuegbarkeit-slot:active{transform:scale(.97)}
 .r-verfuegbarkeit-tag.gesperrt .r-verfuegbarkeit-slot{opacity:.55}
 
@@ -237,15 +237,12 @@
   .r-verfuegbarkeit-ziel{align-items:flex-start;margin-top:0;font-size:13px}
   .r-verfuegbarkeit-ziel>i{margin-top:5px}
   .r-verfuegbarkeit-balken{margin-top:12px}
-  /* Schnell eintragen: Kopf mit „Rückgängig“ als Pille rechts (oben in der Karte — nie unter den festen Knöpfen) */
   .r-verfuegbarkeit-schnell-kopf{min-height:44px}
-  .r-verfuegbarkeit-zurueck-handy{display:inline-flex;order:1;flex:0 0 auto;gap:6px;min-height:44px;padding:0 14px;animation:r-verfuegbarkeit-auf .35s var(--on-feder) backwards}
-  .r-verfuegbarkeit-rueck-zeile{display:none}
-  .r-verfuegbarkeit-schnell.mit-rueck .r-verfuegbarkeit-rueck-handy-text{display:block;min-width:0;overflow:hidden;text-overflow:ellipsis;color:var(--on-tinte)}
   .r-verfuegbarkeit .on-segment button{min-height:44px}
   .r-verfuegbarkeit-vorlagen .on-chip{min-height:46px;font-size:13.5px}
-  .r-verfuegbarkeit-leeren{flex-wrap:nowrap}
-  .r-verfuegbarkeit-leeren .on-leise-knopf{flex:1 1 0;min-width:0;min-height:44px;padding:0 10px;font-size:13.5px}
+  .r-verfuegbarkeit-rueck{flex:1 1 100%}
+  .r-verfuegbarkeit-leeren .on-leise-knopf.r-verfuegbarkeit-zurueck{flex:0 0 auto;padding:0 16px}
+  .r-verfuegbarkeit-leeren>.on-leise-knopf{flex:1 1 0;min-width:0;min-height:44px;padding:0 10px;font-size:13.5px}
   .r-verfuegbarkeit-stand-zahl{display:flex}
   .r-verfuegbarkeit-knopf{min-height:52px;font-size:15.5px}
   .r-verfuegbarkeit-nochmal{min-height:46px}
@@ -259,10 +256,22 @@
 @media (max-width:359px){
   .r-verfuegbarkeit-vorlagen .on-chip{padding:0 6px;font-size:12.5px}
   .r-verfuegbarkeit-leeren{flex-wrap:wrap}
-  .r-verfuegbarkeit-leeren .on-leise-knopf{flex:1 1 100%}
+  .r-verfuegbarkeit-leeren>.on-leise-knopf{flex:1 1 100%}
   .r-verfuegbarkeit-zeile{grid-template-columns:44px minmax(0,1fr) minmax(0,1fr);gap:6px}
   .r-verfuegbarkeit-slot{font-size:12px}
 }
+
+/* ── Der Rundgang in Graphit (hängt am body, darum nicht unter .r-verfuegbarkeit) — wie in Global und Team ── */
+body.on-koerper:has(.r-verfuegbarkeit) .ru-fokus{box-shadow:0 0 0 2px rgba(255,255,255,.95),0 0 0 5px rgba(29,29,31,.5),0 0 44px 6px rgba(0,0,0,.16);animation-name:r-verfuegbarkeit-ru-puls}
+body.on-koerper:has(.r-verfuegbarkeit) .ru-scheibe{background:rgba(0,0,0,.42)}
+body.on-koerper:has(.r-verfuegbarkeit) .ru-tipp{background:rgba(0,0,0,.04);border-color:rgba(0,0,0,.06);color:var(--on-text)!important}
+body.on-koerper:has(.r-verfuegbarkeit) .ru-tipp b{color:var(--on-tinte)}
+body.on-koerper:has(.r-verfuegbarkeit) .ru-raum{font-size:11px}
+@keyframes r-verfuegbarkeit-ru-puls{
+  0%,100%{box-shadow:0 0 0 2px rgba(255,255,255,.95),0 0 0 5px rgba(29,29,31,.5),0 0 44px 6px rgba(0,0,0,.16)}
+  50%{box-shadow:0 0 0 2px #fff,0 0 0 7px rgba(29,29,31,.4),0 0 56px 10px rgba(0,0,0,.2)}
+}
+@media (prefers-reduced-motion:reduce){body.on-koerper:has(.r-verfuegbarkeit) .ru-fokus{animation:none}}
 
 /* Bewegung reduziert: auch in der alten Ansicht (dort gilt die Regel aus office-neu.css nicht) */
 @media (prefers-reduced-motion:reduce){

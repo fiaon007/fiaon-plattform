@@ -20,6 +20,8 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { AMPEL_WORT, FRIST_TEXT, type Ampel, type AuswertungInhalt } from "@shared/fiaon-finanzauswertung";
 import "@/styles/office-bonitaetsauswertung.css";
+// E-567: die Rückfrage „anbieten?“ als Office-Dialog statt window.confirm (die Teile der Kundenakte).
+import { FrageDialog } from "@/pages/agent/kundenakte-teile";
 
 type Melden = (art: "gut" | "schlecht" | "info", titel: string, text?: string) => void;
 
@@ -161,6 +163,8 @@ export function BonitaetsauswertungKarte({ personId, name, melden, onDetails }: 
   const [inhalt, setInhalt] = useState<{ id: number; inhalt: AuswertungInhalt | null } | null>(null);
   const [busy, setBusy] = useState<"" | "start" | "frei">("");
   const [frage, setFrage] = useState(false);
+  const [anbietenFrage, setAnbietenFrage] = useState(false);
+  const [anbietenFehler, setAnbietenFehler] = useState<string | null>(null);
   const [sek, setSek] = useState(0);
   const startRef = useRef<number | null>(null);
 
@@ -211,14 +215,17 @@ export function BonitaetsauswertungKarte({ personId, name, melden, onDetails }: 
     else melden("schlecht", "Nicht gestartet", r.json?.error || "Bitte erneut versuchen.");
   };
   // E-365 Nachtrag: das Angebot (dieselbe Bestellung wie Akte → ⋯ → „Bonitätsauswertung bestellen“, mit Rückfrage).
+  // E-567: VORHER window.confirm — NACHHER der Office-Dialog; derselbe Aufruf (POST …/bonitaet-bestellen).
   const anbieten = async () => {
     if (busy) return;
-    if (!window.confirm(`${name || "Dem Kunden"} die Bonitätsauswertung anbieten? Er bekommt eine E-Mail zum Bestätigen mit Kauflink.`)) return;
-    setBusy("start");
+    setAnbietenFehler(null); setAnbietenFrage(true);
+  };
+  const anbietenJetzt = async () => {
+    setBusy("start"); setAnbietenFehler(null);
     const r = await api(`/agent/crm/kunden/${personId}/bonitaet-bestellen`, { method: "POST", body: "{}" });
     setBusy("");
-    if (r.ok) { melden("gut", r.json?.existing ? "Bestellung besteht bereits" : "Bonitätsauswertung angeboten", r.json?.hinweis); void laden(); }
-    else melden("schlecht", "Nicht angeboten", r.json?.error || "Bitte erneut versuchen.");
+    if (r.ok) { setAnbietenFrage(false); melden("gut", r.json?.existing ? "Bestellung besteht bereits" : "Bonitätsauswertung angeboten", r.json?.hinweis); void laden(); }
+    else { setAnbietenFehler(r.json?.error || "Bitte erneut versuchen."); melden("schlecht", "Nicht angeboten", r.json?.error || "Bitte erneut versuchen."); }
   };
   const freigeben = async () => {
     if (!entwurf || busy) return;
@@ -388,6 +395,9 @@ export function BonitaetsauswertungKarte({ personId, name, melden, onDetails }: 
           </>
         )}
       </div>
+      <FrageDialog offen={anbietenFrage} titel={`${name || "Dem Kunden"} die Bonitätsauswertung anbieten?`}
+        text="Er bekommt eine E-Mail zum Bestätigen mit Kauflink — Zahlungsdaten erst danach." ja="Ja, anbieten"
+        laeuft={busy === "start"} fehler={anbietenFehler} onJa={() => void anbietenJetzt()} onNein={() => { setAnbietenFrage(false); setAnbietenFehler(null); }} />
     </section>
   );
 }

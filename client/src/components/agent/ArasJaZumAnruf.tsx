@@ -9,9 +9,11 @@
 //   · Ja widerrufen            mit einer Rückfrage.
 // Server: server/routes/fiaon-ja-zum-anruf.ts · Regeln: server/lib/fiaon-ja-zum-anruf.ts · Sätze: shared/fiaon-ja-zum-anruf.ts.
 // ═══════════════════════════════════════════════════════════════════════════
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { api } from "@/pages/agent/shared";
 import { JA_AKTE_BESTAETIGUNG } from "@shared/fiaon-ja-zum-anruf";
+// E-567: im neuen Office rollt das Eintragen ins Bild (die Teile der Kundenakte).
+import { useInsBild } from "@/pages/agent/kundenakte-teile";
 
 type Melden = (art: "gut" | "schlecht" | "info", titel: string, text?: string) => void;
 interface Lage {
@@ -33,6 +35,8 @@ export function ArasJaZumAnruf({ personId, melden }: { personId: number; melden:
   const [rueckfrage, setRueckfrage] = useState(false);
   const [laeuft, setLaeuft] = useState<string | null>(null);
   const [fehler, setFehler] = useState<string | null>(null);
+  const dialogRef = useRef<HTMLDivElement | null>(null);
+  useInsBild(dialog, dialogRef);
 
   const laden = useCallback(async () => {
     setLadeFehler(null);
@@ -90,7 +94,7 @@ export function ArasJaZumAnruf({ personId, melden }: { personId: number; melden:
       )}
 
       {dialog && (
-        <div className="ak-maske" role="dialog" aria-label="Ja zum Anruf eintragen" data-fiaon="aras-ja-dialog">
+        <div className="ak-maske" ref={dialogRef} role="dialog" aria-label="Ja zum Anruf eintragen" data-fiaon="aras-ja-dialog">
           <label className="ak-haken">
             <input type="checkbox" checked={bestaetigt} onChange={(e) => setBestaetigt(e.target.checked)} /> {JA_AKTE_BESTAETIGUNG}
           </label>

@@ -14,6 +14,8 @@
 //   Leerstand        „Hier erscheint gleich …“ im Ergebnis-Bereich
 //   AmOrt            Bestätigung an der Stelle der Arbeit (zusätzlich zur Meldung, die immer im Bild steht)
 //   einspaltig / nachRollen  kleine Helfer: Ist die Seite einspaltig (unter 1100 px)? Aufgeklapptes ganz ins Bild holen.
+//   rollenUnterMeldungen  ins Bild rollen und oben Platz für offene Meldungen lassen (am Handy stehen sie oben)
+//   meldungenSchliessen   alte, passende Meldungen schließen (kein doppelter Fehler, kein alter Fehler neben „Gespeichert“)
 // Aussehen: client/src/styles/office-raum-tools.css (Präfix .r-tools-). Kein Blau, Farbe nur als Punkt.
 // ═══════════════════════════════════════════════════════════════════════════
 import { useEffect, useId, useRef, useState, type ReactNode, type RefObject, type SyntheticEvent } from "react";
@@ -25,6 +27,39 @@ import "@/styles/office-raum-tools.css";
 
 /** Einspaltig wie im CSS (unter 1100 px): Ergebnis und Gesprächsakte stehen dann UNTER den Eingaben, nicht daneben. */
 export const einspaltig = () => typeof window !== "undefined" && !!window.matchMedia?.("(max-width: 1099px)").matches;
+
+/** Wo enden die Meldungen oben im Bild? Am Handy stehen sie oben (dann ihr unterer Rand), am Rechner unten (dann 0). */
+const meldungenOben = () => {
+  const s = typeof document !== "undefined" ? document.querySelector<HTMLElement>(".on-meldungen")?.getBoundingClientRect() : null;
+  return s && s.height >= 8 && s.top < window.innerHeight / 2 ? s.bottom : 0;
+};
+
+/**
+ * E-567 (Prüfung 2): Rollt etwas ins Bild — und lässt dabei oben Platz für offene Meldungen. VORHER rollte die Seite am
+ * Handy den Kunden-Bereich, den Budget-Regler oder den Kopf des Ergebnisses genau unter die Meldung oben (Zahl, Feld und
+ * Überschrift waren bis zu 7 s verdeckt). NACHHER wird der Meldungs-Stapel gemessen (wie im Feed) und der Abstand oben
+ * nur für diesen Sprung vergrößert; ohne Meldung gilt der Abstand aus dem CSS.
+ */
+export function rollenUnterMeldungen(el: HTMLElement | null, block: ScrollLogicalPosition = "start") {
+  if (!el) return;
+  el.style.scrollMarginTop = "";
+  const frei = meldungenOben();
+  if (frei) {
+    const basis = parseFloat(getComputedStyle(el).scrollMarginTop) || 0;
+    if (frei + 14 > basis) el.style.scrollMarginTop = `${Math.round(frei + 14)}px`;
+  }
+  el.scrollIntoView({ block, behavior: ohneBewegung() ? "auto" : "smooth" });
+}
+
+/** Schließt offene Meldungen, deren Text passt (über ihr eigenes „×“) — so stehen nach einem neuen Versuch nicht zwei
+ *  Fehler übereinander, und nach dem Erfolg steht kein alter Fehler mehr neben „Gespeichert“. */
+export function meldungenSchliessen(passt: (text: string) => boolean) {
+  if (typeof document === "undefined") return;
+  document.querySelectorAll<HTMLElement>(".on-meldung:not(.geht)").forEach((m) => {
+    const text = m.querySelector(":scope > span:nth-of-type(2)")?.textContent ?? "";
+    if (passt(text)) m.querySelector<HTMLButtonElement>(":scope > button")?.click();
+  });
+}
 
 /** Eine neu erschienene Frage (über ihre id) ins Bild holen — nur so weit wie nötig; steht sie schon im Bild, rollt nichts. */
 export function frageZeigen(anker: string) {
@@ -195,7 +230,8 @@ export function useErgebnisZeigen(schluessel: string, ziel: RefObject<HTMLElemen
       return;
     }
     offen.current = false; angesagt.current = false;
-    if (ausserSicht) el.scrollIntoView({ block: "start", behavior: ohneBewegung() ? "auto" : "smooth" });
+    // Prüfung 2: unter offene Meldungen (am Handy oben) — sonst lag die Meldung über Chip und Paketname bzw. Datum.
+    if (ausserSicht) rollenUnterMeldungen(el, "start");
   };
   useEffect(() => {
     if (!schluessel) { offen.current = false; angesagt.current = false; return; }

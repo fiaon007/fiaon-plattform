@@ -1,0 +1,298 @@
+/* ═══════════════════════════════════════════════════════════════════════════
+   RAUM „MORE“ (Profil, Dokumente, Passwort) IM NEUEN OFFICE (E-567, 09.12.2026) — Präfix .r-more-
+   B wie die Einstellungen am Mac: links die Liste (Bereiche · „Im Office“ · Einführung · Abmelden), rechts der Bereich.
+   C auf der Übersicht: die Ich-Karte (die EINE dunkle Stelle der Seite), Kacheln mit je einer dünnen Zahl, Erste Schritte.
+   Handy (< 900 px): Übersicht + Liste untereinander; Profil, Dokumente und Passwort ganzseitig mit „Zurück“.
+   Kein Blau: Weiß, Grau, Graphit — Farbe nur als kleiner Punkt. Inter 200/300/400/500, nie fetter.
+   Gilt in beiden Ansichten (in der alten steht der Raum in der hellen Fläche des alten Rahmens).
+   Nichts klebt: die rechte Spalte läuft mit der Seite mit — keine zweite Rollfläche, lange Bereiche rollen wie die Seite.
+   Bausteine (.on-…) aus office-neu.css / office-bausteine.css.
+   ═══════════════════════════════════════════════════════════════════════════ */
+.r-more{color:var(--on-tinte);font-family:var(--on-schrift);-webkit-font-smoothing:antialiased;padding-bottom:76px}
+.r-more,.r-more *,.r-more *::before,.r-more *::after{box-sizing:border-box}
+.r-more button{font-family:inherit}
+/* Nie fetter als 500 — mit :where ohne Gewicht, damit jede Klasse (z. B. die dünne Zahl der Kacheln) gewinnt */
+:where(.r-more) :is(b,strong){font-weight:500}
+:where(.r-more) :is(h2,h3){font-weight:400}
+.r-more :is(a,button,[tabindex]:not([tabindex="-1"])):focus-visible{outline:2px solid var(--on-tinte);outline-offset:2px}
+.r-more ::selection{background:rgba(0,0,0,.12)}
+.r-more input{caret-color:var(--on-tinte)}
+/* Vom Browser ausgefüllte Felder bleiben weiß (sonst färbt Chrome sie blau-gelb) */
+.r-more input:-webkit-autofill,.r-more input:-webkit-autofill:hover,.r-more input:-webkit-autofill:focus{-webkit-box-shadow:0 0 0 40px #fff inset;-webkit-text-fill-color:var(--on-tinte);transition:background-color 9999s}
+.r-more-kopf{scroll-margin-top:16px}
+
+/* ── „Zurück“ (nur Handy, über dem Titel) ── */
+.r-more-zurueck{display:none;align-self:flex-start;align-items:center;gap:6px;min-height:44px;padding:0 18px 0 12px;border-radius:999px;border:1px solid #d2d2d7;background:#fff;
+  color:var(--on-tinte);font:400 15px/1 var(--on-schrift);text-decoration:none;transition:transform .2s var(--on-kurve),border-color .2s;animation:on-ein .45s var(--on-kurve) backwards}
+.r-more-zurueck:hover{border-color:#b9b9be;transform:translateX(-2px)}
+.r-more-zurueck:active{transform:scale(.97)}
+
+/* ── Die Fläche (B) ── */
+.r-more .r-more-flaeche{grid-template-columns:minmax(272px,316px) minmax(0,1fr);min-height:60vh}
+.r-more .r-more-liste{padding:14px 10px 12px}
+.r-more .r-more-flaeche .r-more-akte{position:static;top:auto;max-height:none;overflow:visible;align-self:stretch;padding:24px 28px 30px;container-type:inline-size}
+.r-more-akte-innen{display:flex;flex-direction:column;gap:14px;min-width:0;animation:r-more-rein .45s var(--on-kurve) backwards}
+@keyframes r-more-rein{from{opacity:0;transform:translateX(16px)}to{opacity:1;transform:none}}
+
+/* ── Die Liste links ── */
+.r-more-gruppe{margin:0;padding:16px 12px 6px;font:500 11px/1.3 var(--on-schrift);letter-spacing:.14em;text-transform:uppercase;color:var(--on-zart)}
+.r-more-liste>.r-more-gruppe:first-child,.r-more-weiter>.r-more-gruppe:first-child{padding-top:4px}
+.r-more-punkte{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:2px}
+.r-more-punkt{position:relative;display:grid;grid-template-columns:32px minmax(0,1fr) auto;gap:12px;align-items:center;width:100%;min-height:54px;padding:8px 10px;border:0;border-radius:14px;
+  background:transparent;color:var(--on-tinte);font:inherit;text-align:left;text-decoration:none;cursor:pointer;
+  transition:background .25s var(--on-kurve),box-shadow .25s var(--on-kurve),transform .2s var(--on-kurve);animation:on-ein .45s var(--on-kurve) backwards;animation-delay:calc(var(--i,0) * 32ms)}
+@media (hover:hover){.r-more-punkt:hover{background:rgba(0,0,0,.035)}}
+.r-more-punkt:active{transform:scale(.99)}
+/* Der gewählte Bereich: weiße, leicht erhabene Pille (wie die Leiste) — auch unter der Maus */
+.r-more-punkt.an,.r-more-punkt.an:hover{background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.06),0 8px 18px -10px rgba(0,0,0,.28)}
+.r-more-punkt:disabled{cursor:default;opacity:.6;transform:none}
+.r-more-zeichen{width:32px;height:32px;border-radius:10px;display:grid;place-items:center;background:rgba(118,118,128,.1);color:#3a3a3c;transition:background .25s var(--on-kurve),color .25s}
+.r-more-punkt.an .r-more-zeichen{background:var(--on-tinte);color:#fff}
+.r-more-punkt-text{min-width:0}
+.r-more-punkt-text b{display:block;font:500 14px/1.3 var(--on-schrift);color:var(--on-tinte)}
+.r-more-punkt-text small{display:block;margin-top:2px;font:400 12.5px/1.35 var(--on-schrift);color:var(--on-leise)}
+.r-more-punkt-ende{display:flex;align-items:center;gap:8px}
+.r-more-punkt em{min-width:22px;height:20px;padding:0 7px;border-radius:999px;display:grid;place-items:center;background:rgba(0,0,0,.07);color:var(--on-tinte);font:500 11px/1 var(--on-schrift);font-style:normal;font-variant-numeric:tabular-nums}
+.r-more-pfeil{color:#aeaeb2;font-size:18px;line-height:1;transition:transform .25s var(--on-kurve),color .2s}
+@media (hover:hover){.r-more-punkt:hover .r-more-pfeil,a.r-more-schritt-link:hover .r-more-pfeil{transform:translateX(2px);color:var(--on-tinte)}}
+.r-more-punkt.an .r-more-pfeil{color:var(--on-tinte)}
+.r-more-liste-fuss{margin-top:10px;padding-top:8px;border-top:1px solid var(--on-linie);display:flex;flex-direction:column;gap:2px}
+.r-more-liste-fuss .r-more-fehler{margin:2px 10px 8px 54px}
+
+/* ── Gesicht (Foto oder Initialen) ── */
+.r-more-gesicht{position:relative;display:grid;place-items:center;flex:0 0 auto;overflow:hidden;border-radius:50%;background:var(--on-knopf);color:#fff;font:500 12px/1 var(--on-schrift)}
+.r-more-gesicht img{display:block;width:100%;height:100%;object-fit:cover}
+.r-more-gesicht.klein{width:32px;height:32px}
+.r-more-gesicht.gross{width:88px;height:88px;font:300 30px/1 var(--on-schrift);letter-spacing:.02em}
+
+/* ── Übersicht (C): Ich-Karte + Kacheln ── */
+.r-more-start-raster{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.r-more-ich{grid-column:1/-1;position:relative;overflow:hidden;isolation:isolate;display:grid;grid-template-columns:auto minmax(0,1fr);gap:16px 18px;align-items:center;padding:22px 24px;border-radius:26px;color:#fff;text-decoration:none;
+  background:radial-gradient(90% 80% at 92% 0%,rgba(255,255,255,.14),rgba(255,255,255,0) 62%),linear-gradient(160deg,#2c2c2e 0%,#1d1d1f 55%,#0f0f11 100%);
+  box-shadow:0 30px 60px -40px rgba(0,0,0,.64);transition:transform .35s var(--on-kurve),box-shadow .35s var(--on-kurve);
+  animation:on-hoch .7s var(--on-kurve) backwards;animation-delay:calc(var(--i,0) * 60ms)}
+.r-more-ich::after{content:"";position:absolute;z-index:-1;right:-24%;top:-46%;width:70%;height:90%;border-radius:50%;background:radial-gradient(closest-side,rgba(255,255,255,.09),rgba(255,255,255,0));pointer-events:none}
+@media (hover:hover){.r-more-ich:hover{transform:translateY(-2px);box-shadow:0 36px 70px -40px rgba(0,0,0,.7)}}
+.r-more-ich:active{transform:scale(.995)}
+.r-more-ich:focus-visible{outline-offset:3px}
+.r-more-ich .r-more-gesicht{width:76px;height:76px;background:rgba(255,255,255,.14);box-shadow:0 0 0 1px rgba(255,255,255,.22);color:#fff;font:300 26px/1 var(--on-schrift);transition:transform .4s var(--on-feder)}
+@media (hover:hover){.r-more-ich:hover .r-more-gesicht{transform:scale(1.04)}}
+.r-more-ich-text{display:flex;flex-direction:column;min-width:0}
+.r-more-ich-auge{font:500 11px/1.3 var(--on-schrift);letter-spacing:.14em;text-transform:uppercase;color:rgba(255,255,255,.74)}
+.r-more-ich-text b{margin-top:6px;font:300 28px/1.12 var(--on-schrift);letter-spacing:-.015em;color:#fff;overflow-wrap:anywhere}
+.r-more-ich-text small{margin-top:4px;font:400 14px/1.4 var(--on-schrift);color:rgba(255,255,255,.78);overflow-wrap:anywhere}
+.r-more-ich-fuss{grid-column:1/-1;display:flex;align-items:flex-end;justify-content:space-between;flex-wrap:wrap;gap:12px}
+.r-more-rollen{display:flex;flex-wrap:wrap;gap:6px}
+.r-more-rollen i{font-style:normal;padding:5px 11px;border-radius:999px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.16);font:500 12px/1.2 var(--on-schrift);color:#fff}
+.r-more-ich-knopf{margin-left:auto;display:inline-flex;align-items:center;gap:6px;min-height:38px;padding:0 16px;border-radius:999px;background:#fff;color:#1d1d1f;font:500 13.5px/1 var(--on-schrift);box-shadow:0 12px 24px -14px rgba(0,0,0,.6);transition:background .2s,transform .25s var(--on-kurve)}
+@media (hover:hover){.r-more-ich:hover .r-more-ich-knopf{background:#f2f2f4;transform:translateX(2px)}}
+
+.r-more .r-more-kachel{position:relative;min-height:112px;padding-right:34px;background:#fff;border-color:#ececf0;color:var(--on-tinte);text-decoration:none;box-shadow:0 16px 34px -28px rgba(0,0,0,.3);
+  transition:transform .35s var(--on-kurve),box-shadow .35s var(--on-kurve),border-color .25s}
+@media (hover:hover){.r-more .r-more-kachel:hover{transform:translateY(-2px);border-color:#e0e0e5;box-shadow:0 1px 2px rgba(0,0,0,.04),0 26px 50px -30px rgba(0,0,0,.34)}}
+.r-more .r-more-kachel:active{transform:scale(.985)}
+.r-more-kachel>i.on-punkt-farbe{position:absolute;top:19px;right:18px}
+.r-more-kachel.mit-punkt>span:first-child{padding-right:12px}
+.r-more .r-more-kachel b{display:flex;align-items:baseline;gap:2px;margin-top:4px}
+.r-more-kachel .r-more-von{font:300 20px/1 var(--on-schrift);letter-spacing:0;text-transform:none;color:var(--on-leise)}
+.r-more-kachel-pfeil{position:absolute;right:16px;bottom:14px;font-style:normal;font-size:18px;line-height:1;color:#aeaeb2;transition:transform .25s var(--on-kurve),color .2s}
+@media (hover:hover){.r-more-kachel:hover .r-more-kachel-pfeil{transform:translateX(3px);color:var(--on-tinte)}}
+/* Breite Spalte: Ich-Karte links über zwei Reihen, die Kacheln rechts übereinander (wie die Startseite) */
+@container (min-width:620px){
+  .r-more-start-raster{grid-template-columns:minmax(0,1.5fr) minmax(0,1fr)}
+  /* …und dort wie eine Mitgliedskarte: Bild oben, Name darunter, Rolle und „Profil öffnen“ am unteren Rand */
+  .r-more-ich{grid-column:1;grid-row:1/span 2;display:flex;flex-direction:column;align-items:flex-start;gap:14px;padding:24px 26px 22px}
+  .r-more-ich .r-more-gesicht{width:64px;height:64px;font-size:22px}
+  .r-more-ich-fuss{margin-top:auto;width:100%}
+}
+
+/* ── Weiße Blöcke in der rechten Spalte ── */
+.r-more-block{min-width:0;padding:18px 20px 20px;border-radius:20px;background:#fff;border:1px solid #ececf0;box-shadow:0 16px 34px -28px rgba(0,0,0,.3);
+  animation:on-hoch .6s var(--on-kurve) backwards;animation-delay:calc(var(--i,0) * 60ms + 60ms)}
+.r-more-block.still{background:rgba(255,255,255,.74)}
+.r-more-block-kopf{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:12px}
+.r-more-block-kopf h2{margin:0;font:400 17px/1.3 var(--on-schrift);color:var(--on-tinte)}
+.r-more-block-kopf p{margin:4px 0 0;font:400 13px/1.45 var(--on-schrift);color:var(--on-leise)}
+.r-more-block-zahl{display:flex;align-items:baseline;gap:2px;flex:0 0 auto;font:200 30px/1 var(--on-schrift);font-variant-numeric:tabular-nums;color:var(--on-tinte);white-space:nowrap}
+.r-more-block-zahl small{font:300 17px/1 var(--on-schrift);color:var(--on-leise)}
+/* links: rechts unten liegen die festen Knöpfe des Rahmens (Rundgang, Telefon) */
+.r-more-block-fuss{display:flex;justify-content:flex-start;margin-top:8px}
+.r-more-text{margin:0;font:400 14px/1.6 var(--on-schrift);color:var(--on-text)}
+.r-more-text+.r-more-text{margin-top:6px}
+.r-more-text b{color:var(--on-tinte)}
+.r-more-text a{color:var(--on-tinte);text-decoration:underline;text-decoration-color:rgba(0,0,0,.3);text-decoration-thickness:1px;text-underline-offset:3px;transition:text-decoration-color .2s}
+.r-more-text a:hover{text-decoration-color:var(--on-tinte)}
+.r-more-klein{margin:0;font:400 12.5px/1.5 var(--on-schrift);color:var(--on-leise)}
+.r-more-leer{margin:0;padding:6px 0 2px;font:400 13.5px/1.55 var(--on-schrift);color:var(--on-leise)}
+.r-more-paar{display:grid;grid-template-columns:minmax(0,1fr);gap:14px}
+.r-more-paar .r-more-knopf-unten{padding-top:14px}
+/* Das Handy-Feld hat viel Text und ein Formular, der Zeiten-Block nur einen Knopf: untereinander, das Handy zuerst (E-585) */
+.r-more-paar>[data-rundgang="handy"]{order:-1}
+@container (min-width:620px){.r-more-paar>[data-rundgang="handy"] .on-feld{max-width:360px}}
+
+/* ── Rückmeldungen direkt am Knopf ── */
+.r-more-gut{margin-top:12px}
+/* Rollt eine Rückmeldung ins Bild, bleibt Platz für die Meldungen des Rahmens (Rechner unten, Handy oben) */
+.r-more-gut,.r-more-fehler{scroll-margin:96px 0 112px}
+.r-more :is(.r-more-gut,.r-more-fehler,h2):focus{outline:none}
+.r-more-konto{scroll-margin-top:16px}
+.r-more-ohne-konto{margin-bottom:16px}
+.r-more-vergessen-fuss{margin-top:14px}
+.on-formular>.r-more-gut,.on-formular>.r-more-fehler{margin-top:0}
+.r-more-haken{flex:0 0 16px;color:#1f7a50}
+.r-more-haken path{stroke-dasharray:24;stroke-dashoffset:24;animation:on-haken-zeichnen .45s .15s var(--on-kurve) forwards}
+.r-more-fehler{display:flex;align-items:baseline;gap:8px;margin-top:10px}
+.r-more-fehler>i{transform:translateY(-1px)}
+.r-more-nur{margin-top:12px;align-items:center}
+.r-more-ladefehler{align-items:center;flex-wrap:wrap}
+.r-more-ladefehler>span{flex:1 1 200px}
+.r-more-skelett{display:flex;flex-direction:column;gap:14px}
+.r-more-skelett .on-skelett{min-height:150px;border-radius:20px}
+.r-more-skelett .on-skelett+.on-skelett{min-height:220px}
+.r-more-laedt{margin:0;display:flex;flex-direction:column;gap:8px}
+.r-more-laedt i{display:block;height:44px;border-radius:12px;background:linear-gradient(90deg,#f4f4f6 0%,#fbfbfc 50%,#f4f4f6 100%);background-size:800px 100%;animation:on-schimmer 1.4s linear infinite}
+
+/* ── Erste Schritte ── */
+.r-more-fortschritt{height:4px;margin:0 0 8px;border-radius:999px;background:#ececf0;overflow:hidden}
+.r-more-fortschritt>i{display:block;height:100%;border-radius:inherit;background:linear-gradient(90deg,#3a3a3c,#1d1d1f);transform-origin:left center;transition:width .9s var(--on-kurve);animation:r-more-wachsen 1.1s .2s var(--on-kurve) backwards}
+@keyframes r-more-wachsen{from{transform:scaleX(0)}to{transform:none}}
+.r-more-schritt-liste{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}
+.r-more-schritt{display:grid;grid-template-columns:24px minmax(0,1fr) auto;gap:12px;align-items:center;min-height:50px;padding:6px 0;border-top:1px solid var(--on-linie);
+  animation:on-ein .45s var(--on-kurve) backwards;animation-delay:calc(var(--i,0) * 40ms + 140ms)}
+.r-more-schritt:first-child{border-top:0}
+.r-more-schritt-punkt{width:22px;height:22px;border-radius:50%;border:1.5px solid #c7c7cc;background:#fff;display:grid;place-items:center;color:#fff;transition:background .25s var(--on-kurve),border-color .25s}
+.r-more-schritt-punkt.an{border-color:var(--on-tinte);background:var(--on-tinte)}
+.r-more-schritt-punkt .r-more-haken{color:#fff;flex-basis:13px}
+.r-more-schritt-text{display:flex;align-items:center;gap:8px;min-width:0;min-height:38px;font:400 14px/1.4 var(--on-schrift);color:var(--on-tinte);text-decoration:none;overflow-wrap:anywhere}
+.r-more-schritt.fertig .r-more-schritt-text{color:var(--on-leise)}
+.r-more-schritt-text small{flex:0 0 auto;padding:3px 8px;border-radius:999px;background:#f2f2f4;font:500 11px/1.2 var(--on-schrift);color:var(--on-text)}
+a.r-more-schritt-link:hover{text-decoration:underline;text-decoration-color:rgba(0,0,0,.25);text-underline-offset:3px}
+.r-more-leise-knopf{color:var(--on-leise)}
+.r-more-leise-knopf:hover{color:var(--on-tinte)}
+.r-more-leise-knopf:disabled{opacity:.55;cursor:default;text-decoration:none}
+
+/* ── Profil: Foto und Name ── */
+.r-more-foto-zeile{display:grid;grid-template-columns:auto minmax(0,1fr);gap:20px;align-items:center}
+.r-more-foto-knopf{padding:0;border:0;cursor:pointer;box-shadow:0 0 0 1px rgba(0,0,0,.04);transition:transform .35s var(--on-feder),box-shadow .3s}
+@media (hover:hover){.r-more-foto-knopf:not(:disabled):hover{transform:scale(1.03);box-shadow:0 14px 30px -16px rgba(0,0,0,.45)}}
+.r-more-foto-knopf:disabled{cursor:default}
+.r-more-foto-schleier{position:absolute;inset:0;display:grid;place-items:center;background:rgba(0,0,0,.42);color:#fff;opacity:0;transition:opacity .25s}
+.r-more-foto-knopf:not(:disabled):hover .r-more-foto-schleier,.r-more-foto-knopf:focus-visible .r-more-foto-schleier{opacity:1}
+.r-more-foto-knopf.laedt .r-more-foto-schleier{opacity:1;animation:r-more-puls 1.2s ease-in-out infinite}
+@keyframes r-more-puls{50%{background:rgba(0,0,0,.24)}}
+.r-more-foto-text{display:flex;flex-direction:column;gap:3px;min-width:0}
+.r-more-foto-text>b{font:300 22px/1.2 var(--on-schrift);letter-spacing:-.01em;overflow-wrap:anywhere}
+.r-more-foto-text>small{font:400 13.5px/1.45 var(--on-schrift);color:var(--on-text);overflow-wrap:anywhere}
+.r-more-foto-text>small.r-more-klein{font-size:12.5px;color:var(--on-leise)}
+.r-more-knoepfe{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;margin:10px 0 4px}
+.r-more-knoepfe .on-leise-knopf svg{color:var(--on-leise)}
+.r-more-dialog-bild{display:flex;justify-content:center;padding:4px 0 2px}
+.r-more-dialog-bild img{width:76px;height:76px;border-radius:50%;object-fit:cover;box-shadow:0 12px 26px -14px rgba(0,0,0,.42)}
+.r-more-dialog-text{margin:0;font:400 14px/1.55 var(--on-schrift);color:#3a3a3c}
+
+/* ── Profil: Konto für Auszahlungen ── */
+.r-more-hinterlegt{display:flex;align-items:center;gap:12px;margin:0 0 16px;padding:12px 14px;border-radius:16px;background:#f7f7f9;border:1px solid #ececf0;animation:on-ein .45s var(--on-kurve) backwards}
+.r-more-hinterlegt b{display:block;font:500 15px/1.3 var(--on-schrift);letter-spacing:.04em;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.r-more-hinterlegt small{display:block;margin-top:2px;font:400 12.5px/1.4 var(--on-schrift);color:var(--on-leise);overflow-wrap:anywhere}
+.r-more-formular-titel{margin:0;font:500 11px/1.3 var(--on-schrift);letter-spacing:.14em;text-transform:uppercase;color:var(--on-zart)}
+.r-more-ziffern{font-variant-numeric:tabular-nums;letter-spacing:.03em}
+.r-more .on-feld>span{color:var(--on-text)}
+.r-more .on-formular-fuss small{font:400 12.5px/1.4 var(--on-schrift);color:var(--on-leise)}
+
+/* ── Dokumente ── */
+.r-more-doks{display:flex;flex-direction:column;gap:14px;min-width:0}
+.r-more-dok-liste{list-style:none;margin:0;padding:0}
+.r-more-dok{display:grid;grid-template-columns:36px minmax(0,1fr) auto;gap:4px 12px;align-items:center;padding:12px 0;border-top:1px solid var(--on-linie);
+  animation:on-ein .45s var(--on-kurve) backwards;animation-delay:calc(var(--i,0) * 40ms + 120ms)}
+.r-more-dok:first-child{border-top:0;padding-top:2px}
+.r-more-dok:last-child{padding-bottom:0}
+.r-more-dok-zeichen{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:#f2f2f4;color:var(--on-tinte)}
+.r-more-dok-text{min-width:0}
+.r-more-dok-text b{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;font:500 14px/1.35 var(--on-schrift);overflow-wrap:anywhere}
+.r-more-dok-text small{display:block;margin-top:3px;font:400 12.5px/1.45 var(--on-schrift);color:var(--on-leise);overflow-wrap:anywhere}
+.r-more-dok-text small.r-more-pruef{font-size:11.5px;color:var(--on-zart);font-variant-numeric:tabular-nums}
+.r-more-dok-text .on-marke-chip{font-size:11px;padding:3px 9px}
+.r-more-betrag{color:var(--on-tinte);font-weight:500;font-variant-numeric:tabular-nums}
+.r-more-dok-ohne{font:400 12px/1.3 var(--on-schrift);color:var(--on-zart);white-space:nowrap}
+.r-more-dok .on-leise-knopf svg{color:var(--on-leise)}
+.r-more-dok .on-leise-knopf[aria-expanded="true"]{background:var(--on-tinte);border-color:var(--on-tinte);color:#fff}
+.r-more-lesen{scroll-margin:96px 0 112px;grid-column:1/-1;margin:8px 0 2px;max-height:360px;overflow:auto;padding:14px 16px;border-radius:14px;background:#f7f7f9;border:1px solid #ececf0;
+  font:400 13.5px/1.6 var(--on-schrift);color:var(--on-text);animation:r-more-auf .35s var(--on-kurve) backwards}
+@keyframes r-more-auf{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
+.r-more-lesen :is(h1,h2,h3,h4,h5){margin:14px 0 6px;font:500 14px/1.35 var(--on-schrift);color:var(--on-tinte)}
+.r-more-lesen :is(b,strong,th){font-weight:500;color:var(--on-tinte)}
+.r-more-lesen :is(p,li){margin:0 0 8px}
+.r-more-lesen :is(ul,ol){margin:0 0 8px;padding-left:20px}
+.r-more-lesen a{color:var(--on-tinte);text-decoration:underline;text-underline-offset:2px}
+.r-more-lesen>:first-child{margin-top:0}
+
+/* ── Passwort ── */
+.r-more-regeln{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:6px}
+.r-more-regeln li{display:inline-flex;align-items:center;gap:7px;padding:6px 11px;border-radius:999px;background:#f5f5f7;font:400 12.5px/1.2 var(--on-schrift);color:var(--on-leise);transition:background .25s,color .25s,box-shadow .25s}
+.r-more-regeln li.an{background:#fff;color:var(--on-tinte);box-shadow:inset 0 0 0 1px #e5e5ea}
+.r-more-regeln .on-punkt-farbe{transition:background .25s,transform .35s var(--on-feder)}
+.r-more-regeln li.an .on-punkt-farbe{transform:scale(1.2)}
+.r-more-gleich{display:inline-flex;align-items:center;gap:7px;font:400 12.5px/1.3 var(--on-schrift);color:var(--on-leise)}
+.r-more-schalter{display:inline-flex;align-items:center;gap:10px;min-height:36px;padding:0;border:0;background:none;color:var(--on-text);font:400 13.5px/1.2 var(--on-schrift);cursor:pointer}
+.r-more-schalter>i{position:relative;flex:0 0 38px;width:38px;height:22px;border-radius:999px;background:#e5e5ea;transition:background .25s var(--on-kurve)}
+.r-more-schalter>i::after{content:"";position:absolute;top:2px;left:2px;width:18px;height:18px;border-radius:50%;background:#fff;box-shadow:0 2px 4px rgba(0,0,0,.2);transition:transform .3s var(--on-feder)}
+.r-more-schalter[aria-checked="true"]>i{background:var(--on-tinte)}
+.r-more-schalter[aria-checked="true"]>i::after{transform:translateX(16px)}
+
+/* ── „Weiter in deinem Konto“ (nur Handy, unter einem Bereich) ── */
+.r-more-weiter{display:none}
+
+/* ── Rechner, schmal ── */
+@media (max-width:1279px){
+  .r-more .r-more-flaeche{grid-template-columns:minmax(240px,286px) minmax(0,1fr)}
+  .r-more .r-more-flaeche .r-more-akte{padding:22px 22px 28px}
+}
+
+/* ── HANDY ── */
+@media (max-width:899px){
+  .r-more{padding-bottom:128px}
+  .r-more .r-more-nur-rechner{display:none}
+  .r-more-unter .r-more-zurueck{display:inline-flex}
+  .r-more .r-more-flaeche{display:flex;flex-direction:column;gap:14px;min-height:0;border-radius:0;background:transparent;border:0;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none;overflow:visible;animation:none}
+  .r-more .r-more-flaeche .r-more-akte{display:block;order:-1;padding:0}
+  .r-more-unter .r-more-flaeche .r-more-liste{display:none}
+  .r-more .r-more-liste,.r-more .r-more-weiter{padding:12px 8px;border:1px solid var(--on-kante);border-radius:24px;background:var(--on-glas);box-shadow:var(--on-schatten);
+    -webkit-backdrop-filter:blur(26px) saturate(170%);backdrop-filter:blur(26px) saturate(170%);animation:on-hoch .6s var(--on-kurve) backwards}
+  .r-more .r-more-weiter{display:block;animation-delay:.18s}
+  .r-more-punkt{min-height:58px}
+  .r-more-liste-fuss .r-more-fehler{margin-left:12px}
+  .r-more-ich{padding:20px;border-radius:24px}
+  .r-more-ich .r-more-gesicht{width:64px;height:64px;font-size:22px}
+  .r-more-ich-text b{font-size:24px}
+  .r-more-ich-knopf{min-height:44px}
+  .r-more .r-more-kachel{min-height:120px;padding:14px 30px 14px 14px}
+  .r-more .r-more-kachel b{font-size:32px}
+  .r-more .r-more-kachel small{font-size:12px}
+  .r-more-block{padding:16px;border-radius:20px}
+  .r-more :is(.on-knopf,.on-leise-knopf,.on-text-knopf){min-height:44px}
+  .r-more .on-text-knopf{padding:6px 4px}
+  .r-more-schalter{min-height:44px}
+  .r-more-text a{display:inline-block;padding:13px 0;margin:-13px 0}
+  .r-more-schritt{grid-template-columns:24px minmax(0,1fr);row-gap:4px}
+  .r-more-schritt>.on-leise-knopf{grid-column:2;justify-self:start}
+  .r-more-schritt-text{min-height:44px}
+  .r-more-foto-zeile{grid-template-columns:auto minmax(0,1fr);gap:16px;align-items:start}
+  .r-more-gesicht.gross{width:72px;height:72px;font-size:24px}
+  .r-more-foto-text>b{font-size:20px}
+  .r-more-dok{grid-template-columns:36px minmax(0,1fr);align-items:start}
+  .r-more-dok>.on-leise-knopf,.r-more-dok>.r-more-dok-ohne{grid-column:2;justify-self:start;margin-top:6px}
+  .r-more-lesen{max-height:52vh}
+  .r-more-regeln{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+  .r-more .on-formular-fuss>small{flex:1 1 100%}
+}
+
+/* ── Ohne Bewegung (gilt auch in der alten Ansicht, dort fehlt die Regel aus office-neu.css) ── */
+@media (prefers-reduced-motion:reduce){
+  .r-more *,.r-more *::before,.r-more *::after{animation:none!important;transition:none!important}
+  .r-more [class*="haken"] path{stroke-dashoffset:0!important}
+}
+
+/* ── Fehler direkt unter dem Feld (E-567: „Fehler am Feld“) ── */
+.r-more-feld-fehler{display:flex;align-items:baseline;gap:7px;margin:0;font:400 12.5px/1.45 var(--on-schrift);font-style:normal;color:#c03a3f;animation:on-ein .35s var(--on-kurve) backwards}
+.r-more-feld-fehler>i{transform:translateY(-1px)}
+.r-more-regeln-titel{margin:2px 0 -6px}

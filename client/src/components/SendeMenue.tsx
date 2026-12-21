@@ -1,5 +1,8 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { FiaonEbene } from "./FiaonEbene";
+// E-567: Rückfrage als Office-Dialog (über dem Fenster, Esc schließt nur ihn) und die Meldung, die immer im Bild steht.
+import { FrageDialog } from "@/pages/agent/kundenakte-teile";
+import { useMeldung } from "@/pages/agent/office-neu/bausteine";
 
 // ═══════════════════════════════════════════════════════════════════════════
 // „E-MAIL SENDEN" — ein Menü, zwei Geräte
@@ -56,7 +59,7 @@ export function MarkeBrief({ size = 16 }: { size?: number }) {
 function Ampel({ e, dunkel }: { e: EventZeile; dunkel?: boolean }) {
   const farbe = e.erlaubt ? (dunkel ? "#34d399" : "#059669") : (dunkel ? "#fcd34d" : "#94a3b8");
   return (
-    <span className="inline-flex items-center gap-1.5 shrink-0" title={e.erlaubt ? "sendbar" : (e.grund || "")}
+    <span className="inline-flex items-center gap-1.5 shrink-0 r-kundenakte-ampel" data-ampel={e.erlaubt ? "an" : "aus"} title={e.erlaubt ? "sendbar" : (e.grund || "")}
           style={dunkel ? { padding: "4px 9px", borderRadius: 999, background: e.erlaubt ? "rgba(16,185,129,.14)" : "rgba(217,119,6,.14)" } : undefined}>
       <span aria-hidden="true" style={{ width: 7, height: 7, borderRadius: 99, background: farbe }} />
       <span className="text-[11px] font-semibold" style={{ color: farbe }}>
@@ -86,7 +89,16 @@ export function SendeMenue({
   const dunkel = ton === "dunkel";
   const [daten, setDaten] = useState<{ events: EventZeile[]; historie: HistorieZeile[] } | null>(null);
   const [busy, setBusy] = useState<string | null>(null);
-  const [meldung, setMeldung] = useState<{ art: "gut" | "schlecht"; text: string } | null>(null);
+  const [meldung, setMeldung] = useState<{ art: "gut" | "schlecht"; text: string; type?: string } | null>(null);
+  // E-567: VORHER fragte confirm() (Systemfenster) — NACHHER der Office-Dialog; die Rückmeldung steht an der Mail, die gesendet wurde.
+  const [frage, setFrage] = useState<EventZeile | null>(null);
+  const meldenOn = useMeldung();
+  const meldungRef = useRef<HTMLParagraphElement | null>(null);
+  useEffect(() => {
+    if (!meldung) return;
+    const t = window.setTimeout(() => meldungRef.current?.scrollIntoView({ block: "nearest", behavior: "smooth" }), 60);
+    return () => window.clearTimeout(t);
+  }, [meldung]);
   const [vorschau, setVorschau] = useState<string | null>(null);
   const [ladeFehler, setLadeFehler] = useState<string | null>(null);
 
@@ -127,10 +139,10 @@ export function SendeMenue({
   // fühlt sich auf dem Bildschirm wie eine Falle an.
   useEffect(() => {
     if (!offen) return;
-    const zu = (e: KeyboardEvent) => { if (e.key === "Escape") onSchliessen(); };
+    const zu = (e: KeyboardEvent) => { if (e.key === "Escape" && !frage) onSchliessen(); };
     window.addEventListener("keydown", zu);
     return () => window.removeEventListener("keydown", zu);
-  }, [offen, onSchliessen]);
+  }, [offen, onSchliessen, frage]);
 
   const nachGruppe = useMemo(() => {
     const m = new Map<string, EventZeile[]>();
@@ -138,8 +150,9 @@ export function SendeMenue({
     return m;
   }, [daten]);
 
-  const senden = async (e: EventZeile) => {
-    if (!confirm(`„${e.label}" jetzt an den Kunden schicken?`)) return;
+  const senden = async (e: EventZeile) => { setFrage(e); };
+  const sendenJetzt = async (e: EventZeile) => {
+    setFrage(null);
     setBusy(e.type);
     const r = await fetch(`${basis}/${personId}/${e.type}`, {
       method: "POST", credentials: "include",
@@ -147,7 +160,9 @@ export function SendeMenue({
     }).catch(() => null);
     const j = await r?.json().catch(() => null);
     setBusy(null);
-    setMeldung({ art: j?.ok ? "gut" : "schlecht", text: j?.meldung || j?.error || "Unbekannter Fehler." });
+    const text = j?.meldung || j?.error || "Unbekannter Fehler.";
+    setMeldung({ art: j?.ok ? "gut" : "schlecht", text, type: e.type });
+    meldenOn(`${j?.ok ? "Gesendet" : "Nicht gesendet"} – ${text}`, j?.ok ? "gut" : "fehler");
     void laden();
     onGesendet?.();
   };
@@ -196,11 +211,11 @@ export function SendeMenue({
           Das eigene Innenmaß bleibt: Die Ebene bringt ihres mit, aber die
           Kacheln brauchen etwas mehr Luft an den Seiten.
           ══════════════════════════════════════════════════════════════════ */}
-      <div className="px-0.5 sm:px-1.5">
+      <div className="px-0.5 sm:px-1.5 r-kundenakte-ebene">
         {/* E-052: Meldungs- und Fehlerflächen in der Dunkel-Fassung mit
-            lesbaren Dunkel-Farben — hell unverändert. */}
-        {meldung && (
-          <p className="mb-3 px-3 py-2.5 rounded-xl text-[12.5px] font-semibold"
+            lesbaren Dunkel-Farben — hell unverändert. E-567: oben nur noch, wenn die Mail nicht mehr in der Liste steht. */}
+        {meldung && !(daten?.events || []).some((x) => x.type === meldung.type) && (
+          <p ref={meldungRef} className="mb-3 px-3 py-2.5 rounded-xl text-[12.5px] font-semibold r-kundenakte-sende-meldung" role="status"
              style={meldung.art === "gut"
                ? (dunkel ? { background: "rgba(16,185,129,.14)", color: "#a7f3d0" } : { background: "rgba(5,150,105,.08)", color: "#047857" })
                : (dunkel ? { background: "rgba(217,119,6,.16)", color: "#fde68a" } : { background: "rgba(217,119,6,.08)", color: "#b45309" })}>
@@ -266,6 +281,15 @@ export function SendeMenue({
                       {busy === e.type ? "…" : "Senden"}
                     </button>
                   </div>
+                  {/* E-567: die Rückmeldung steht an dieser Mail — direkt unter ihrem Knopf (VORHER oben im Fenster). */}
+                  {meldung?.type === e.type && (
+                    <p ref={meldungRef} className="mt-2.5 px-3 py-2.5 rounded-xl text-[12.5px] font-semibold r-kundenakte-sende-meldung" role="status"
+                       style={meldung.art === "gut"
+                         ? (dunkel ? { background: "rgba(16,185,129,.14)", color: "#a7f3d0" } : { background: "rgba(5,150,105,.08)", color: "#047857" })
+                         : (dunkel ? { background: "rgba(217,119,6,.16)", color: "#fde68a" } : { background: "rgba(217,119,6,.08)", color: "#b45309" })}>
+                      {meldung.text}
+                    </p>
+                  )}
                 </div>
               ))}
             </div>
@@ -315,6 +339,8 @@ export function SendeMenue({
         kinder={inhalt}
       />
       {vorschau && <MailVorschau event={vorschau} personId={personId} basis={basis} onZu={() => setVorschau(null)} ton={ton} />}
+      <FrageDialog offen={!!frage} titel={frage ? `„${frage.label}“ jetzt an den Kunden schicken?` : "Jetzt schicken?"}
+        text={frage?.klartext} ja="Ja, jetzt senden" onJa={() => { if (frage) void sendenJetzt(frage); }} onNein={() => setFrage(null)} />
     </>
   );
 }
@@ -376,8 +402,8 @@ export function MailVorschau({ event, personId, basis = "/api/fiaon/agent/mail",
           </div>
           <div className="flex items-center gap-1.5 shrink-0">
             {(["desktop", "handy"] as const).map((g) => (
-              <button key={g} type="button" onClick={() => setGeraet(g)}
-                      className="px-3 py-1.5 rounded-xl text-[12px] font-semibold"
+              <button key={g} type="button" onClick={() => setGeraet(g)} aria-pressed={geraet === g}
+                      className={`px-3 py-1.5 rounded-xl text-[12px] font-semibold r-kundenakte-geraet${geraet === g ? " an" : ""}`}
                       style={geraet === g
                         ? { background: dunkel ? "linear-gradient(135deg,#2563eb,#3b82f6)" : "var(--fi-primaer)", color: "#fff" }
                         : { background: dunkel ? "rgba(255,255,255,.07)" : "rgba(15,23,42,.05)", color: "var(--fi-text-leise)" }}>
@@ -391,7 +417,7 @@ export function MailVorschau({ event, personId, basis = "/api/fiaon/agent/mail",
           </div>
         </div>
       }
-      kinder={<VorschauInhalt daten={daten} geraet={geraet} />}
+      kinder={<div className="r-kundenakte-ebene"><VorschauInhalt daten={daten} geraet={geraet} /></div>}
     />
   );
 }

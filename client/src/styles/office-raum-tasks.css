@@ -1,0 +1,312 @@
+/* ═══════════════════════════════════════════════════════════════════════════
+   RAUM „TASKS“ IM NEUEN OFFICE (E-567, 09.12.2026) — Präfix .r-tasks-
+   C: ein Satz + Kacheln mit dünner Zahl · B: Liste links, Akte rechts (am Handy Liste → Akte mit „‹ Liste“).
+   Bausteine (.on-…) aus office-neu.css / office-bausteine.css. Kein Blau: Weiß, Grau, Graphit — Farbe nur als kleiner Punkt.
+   Gilt in beiden Ansichten (in der alten steht der Raum in der hellen Fläche des alten Rahmens).
+   Die Akte rechts bleibt in ihrer Spalte stehen (Baustein .on-arbeitsplatz-akte, Bauanleitung §4) — sonst klebt nichts.
+   Nachprüfung 1 (10.12.): immer vier Kacheln, Zeilen mit Knöpfen in eigener Reihe, Geister-Zeile beim Weggehen,
+   Blende an den Reitern (Handy), Platz für die festen Knöpfe unten rechts, 900–1100 px eigene Spalten.
+   ═══════════════════════════════════════════════════════════════════════════ */
+.r-tasks{color:var(--on-tinte);font-family:var(--on-schrift);-webkit-font-smoothing:antialiased}
+.r-tasks,.r-tasks *,.r-tasks *::before,.r-tasks *::after{box-sizing:border-box}
+.r-tasks button{font-family:inherit}
+.r-tasks :is(button,a,[tabindex]:not([tabindex="-1"])):focus-visible{outline:2px solid var(--on-tinte);outline-offset:2px}
+.r-tasks [tabindex="-1"]:focus{outline:none}
+/* Unten rechts liegen Rundgang- und Telefonknopf (fest) — der Fuß darf am Ende darüber hinaus rollen. */
+.r-tasks-seite{padding-bottom:72px}
+
+/* ── Kacheln (C): je eine dünne Zahl, antippen wählt den Reiter. Immer vier in einer Reihe (Rechner). ── */
+.r-tasks-zahlen{grid-template-columns:repeat(4,minmax(0,1fr))}
+.r-tasks-kachel{position:relative;min-height:112px;-webkit-backdrop-filter:blur(26px) saturate(170%);backdrop-filter:blur(26px) saturate(170%);transition:transform .35s var(--on-kurve),box-shadow .35s var(--on-kurve),background .25s}
+.r-tasks-kachel>i{position:absolute;top:19px;right:18px}
+.r-tasks-kachel.mit-punkt>span{padding-right:16px}
+.r-tasks-kachel b{margin-top:4px}
+.r-tasks-kachel.fehlt b{color:#aeaeb2}
+.r-tasks-kachel small{text-wrap:pretty}
+@media (hover:hover){.r-tasks-kachel:hover{background:rgba(255,255,255,.86);box-shadow:inset 0 1px 0 #fff,0 1px 2px rgba(0,0,0,.04),0 28px 56px -34px rgba(0,0,0,.36)}}
+.r-tasks-kachel:active{transform:scale(.985)}
+
+/* ── Reiter ── */
+.r-tasks-reiter{animation:on-ein .6s .12s var(--on-kurve) backwards;scroll-margin-top:12px}
+.r-tasks-reiter button{min-height:40px;padding:0 16px;font-size:14px}
+.r-tasks-reiter button em{font-variant-numeric:tabular-nums}
+.r-tasks-reiter-punkt{margin-left:-2px}
+/* Der gewählte Reiter bleibt Graphit — auch unter der Maus (im Baustein schlägt :hover sonst [aria-selected]: weiße Schrift auf Weiß). */
+.r-tasks .r-tasks-reiter button.an,.r-tasks .r-tasks-reiter button.an:hover{background:var(--on-tinte);color:#fff}
+.r-tasks .r-tasks-reiter button.an em{color:rgba(255,255,255,.72)}
+/* Passt nicht alles in die Breite: weiche Blende an der Seite, an der es weitergeht (data-rand setzt tasks.tsx). */
+.r-tasks-reiter[data-rand="rechts"]{-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 30px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 30px),transparent)}
+.r-tasks-reiter[data-rand="links"]{-webkit-mask-image:linear-gradient(90deg,transparent,#000 30px);mask-image:linear-gradient(90deg,transparent,#000 30px)}
+.r-tasks-reiter[data-rand="beide"]{-webkit-mask-image:linear-gradient(90deg,transparent,#000 30px,#000 calc(100% - 30px),transparent);mask-image:linear-gradient(90deg,transparent,#000 30px,#000 calc(100% - 30px),transparent)}
+
+/* ── Arbeitsplatz (B) ── */
+.r-tasks-panel{min-width:0;display:flex;flex-direction:column;gap:12px}
+.r-tasks-panel>.on-arbeitsplatz,.r-tasks-panel>.on-karte{animation:on-ein .45s var(--on-kurve) backwards}
+.r-tasks .r-tasks-flaeche{grid-template-columns:minmax(330px,420px) minmax(0,1fr);min-height:56vh}
+.r-tasks .r-tasks-flaeche-auftraege{grid-template-columns:minmax(340px,430px) minmax(0,1fr)}
+.r-tasks .r-tasks-liste{padding:16px 10px 14px}
+.r-tasks-liste-kopf{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;align-items:start;padding:4px 10px 12px}
+.r-tasks-liste-kopf h2{margin:0;font:300 22px/1.2 var(--on-schrift);letter-spacing:-.01em}
+.r-tasks-liste-kopf p{margin:5px 0 0;font:400 13px/1.45 var(--on-schrift);color:var(--on-leise)}
+.r-tasks-liste-zahl{font:200 34px/1 var(--on-schrift);font-variant-numeric:tabular-nums}
+.r-tasks-sort{margin:0 10px 10px}
+.r-tasks-suche{margin:0 10px 10px}
+.r-tasks-suche input{padding-right:42px;font-size:14px}
+.r-tasks-suche input::-webkit-search-cancel-button,.r-tasks-suche input::-webkit-search-decoration{-webkit-appearance:none;appearance:none;display:none}
+.r-tasks .r-tasks-suche-weg{position:absolute;right:6px;width:32px;height:32px;padding:0;border:0;border-radius:50%;background:none;color:var(--on-zart);display:grid;place-items:center;cursor:pointer;transition:background .2s,color .2s}
+.r-tasks .r-tasks-suche-weg svg{position:static}
+.r-tasks .r-tasks-suche-weg:hover{background:rgba(0,0,0,.05);color:var(--on-tinte)}
+.r-tasks-nichts{margin:6px 12px 10px;font:400 13.5px/1.5 var(--on-schrift);color:var(--on-leise)}
+.r-tasks-liste>.r-tasks-info{margin:0 8px 10px}
+
+/* Zeilen: der Wähl-Knopf deckt die ganze Zeile ab (::after) — „Akte“, „Erledigt“ und der Haken liegen darüber. */
+.r-tasks-tabelle,.r-tasks-vliste{display:flex;flex-direction:column;margin:0;padding:0;list-style:none}
+.r-tasks-azeile,.r-tasks-vzeile{position:relative;border-radius:14px;transition:background .22s var(--on-kurve);animation:on-ein .45s var(--on-kurve) backwards;animation-delay:calc(var(--i,0) * 28ms)}
+.r-tasks-azeile+.r-tasks-azeile::before,.r-tasks-vzeile+.r-tasks-vzeile::before{content:"";position:absolute;left:12px;right:12px;top:0;height:1px;background:var(--on-linie);transition:opacity .2s}
+@media (hover:hover){.r-tasks-azeile:hover,.r-tasks-vzeile:hover{background:rgba(0,0,0,.028)}}
+.r-tasks-azeile.an,.r-tasks-vzeile.an{background:rgba(0,0,0,.06)}
+.r-tasks-azeile.an::before,.r-tasks-azeile.an+.r-tasks-azeile::before,.r-tasks-vzeile.an::before,.r-tasks-vzeile.an+.r-tasks-vzeile::before{opacity:0}
+.r-tasks-waehlen{display:block;min-width:0;margin:0;padding:0;border:0;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer}
+.r-tasks-waehlen::after{content:"";position:absolute;inset:0;border-radius:14px}
+.r-tasks-waehlen:focus-visible{outline:none}
+.r-tasks-waehlen:focus-visible::after{outline:2px solid var(--on-tinte);outline-offset:-2px}
+.r-tasks-waehlen b{display:block;font:500 14px/1.3 var(--on-schrift);overflow-wrap:break-word;hyphens:auto}
+
+/* Aufträge: Name + Status · worum es geht · Eingang · die Knöpfe in eigener Reihe (nichts wird abgeschnitten) */
+.r-tasks-azeile{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"kunde status" "art art" "eingang eingang" "tun tun" "fehler fehler";column-gap:12px;row-gap:3px;align-items:start;padding:11px 12px 12px}
+.r-tasks-a-kunde{grid-area:kunde;display:flex;align-items:flex-start;gap:10px;min-width:0}
+.r-tasks-a-kunde>.on-punkt-farbe{flex:0 0 auto;margin-top:5px;transition:transform .3s var(--on-feder)}
+.r-tasks-azeile.an .r-tasks-a-kunde>.on-punkt-farbe{transform:scale(1.3)}
+.r-tasks-a-art{grid-area:art;min-width:0;padding-left:18px;font:400 12.5px/1.4 var(--on-schrift);color:var(--on-text);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:break-word}
+.r-tasks-a-eingang{grid-area:eingang;min-width:0;padding-left:18px;font:400 12px/1.4 var(--on-schrift);color:var(--on-leise);font-variant-numeric:tabular-nums;overflow-wrap:break-word}
+.r-tasks-a-status{grid-area:status;justify-self:end;align-self:start;display:flex;align-items:center;gap:8px;padding-top:2px;font:400 11.5px/1.3 var(--on-schrift);color:var(--on-zart);white-space:nowrap}
+.r-tasks-azeile.an .r-tasks-a-status{color:var(--on-tinte);font-weight:500}
+.r-tasks-a-tun{grid-area:tun;position:relative;z-index:1;display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-start;padding:8px 0 0 18px}
+.r-tasks-a-tun:empty{display:none}
+.r-tasks-a-fehler{grid-area:fehler;position:relative;z-index:1;padding:6px 0 0 18px;scroll-margin:16px 0 130px}
+.r-tasks-a-akte{min-width:64px}
+.r-tasks-fest{white-space:nowrap}
+.r-tasks-entwurf{flex:0 0 auto;padding:3px 8px;border-radius:999px;background:#f2f2f4;font:500 11px/1.2 var(--on-schrift);font-style:normal;color:var(--on-text);white-space:nowrap}
+.r-tasks-trenner{display:flex;align-items:center;gap:10px;padding:18px 12px 8px;font:500 11px/1.3 var(--on-schrift);letter-spacing:.14em;text-transform:uppercase;color:var(--on-zart)}
+.r-tasks-trenner::after{content:"";flex:1;height:1px;background:var(--on-linie)}
+/* „Erledigt“ in der Zeile (Klasse bleibt wörtlich — Prüfstand E-IT-F). Immer der weiße Knopf: Hauptknopf ist nur der in der Akte. */
+.r-tasks .ta-knopf{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:34px;min-width:100px;padding:0 14px;border-radius:999px;border:1px solid #d2d2d7;background:#fff;color:var(--on-tinte);font:500 13px/1 var(--on-schrift);white-space:nowrap;cursor:pointer;transition:transform .2s var(--on-kurve),background .2s,border-color .2s,color .2s,box-shadow .25s}
+.r-tasks .ta-knopf:hover{border-color:#b9b9be;background:#fbfbfd}
+.r-tasks .ta-knopf:active{transform:scale(.97)}
+.r-tasks .ta-knopf:disabled{opacity:.55;cursor:default;transform:none}
+
+/* Aufgaben, Hinweise, Erledigtes */
+.r-tasks-vzeile{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px;align-items:start;padding:10px 12px 11px 6px}
+.r-tasks-haken{position:relative;z-index:1;width:36px;height:36px;margin:-5px 0 -5px;padding:0;border:0;border-radius:50%;background:none;display:grid;place-items:center;cursor:pointer}
+.r-tasks-haken-kreis{width:22px;height:22px;border-radius:50%;border:1.5px solid #c7c7cc;background:#fff;display:grid;place-items:center;color:transparent;transition:border-color .2s,background .25s var(--on-kurve),color .2s,transform .25s var(--on-feder)}
+.r-tasks-haken:hover .r-tasks-haken-kreis{border-color:var(--on-tinte);color:#aeaeb2}
+.r-tasks-haken:active .r-tasks-haken-kreis{transform:scale(.86)}
+.r-tasks-haken.an .r-tasks-haken-kreis{border-color:var(--on-tinte);background:var(--on-tinte);color:#fff}
+.r-tasks-haken:disabled{cursor:default;opacity:.6}
+.r-tasks-zeichen,.r-tasks-erl-zeichen{width:36px;height:26px;display:grid;place-items:center;color:var(--on-zart)}
+.r-tasks-erl-zeichen>svg{width:22px;height:22px;padding:4px;border-radius:50%;background:#f2f2f4;color:var(--on-tinte)}
+.r-tasks-v-text{min-width:0;padding-top:3px}
+.r-tasks-v-text .r-tasks-waehlen b{font-weight:400;font-size:14px;line-height:1.4;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.r-tasks-vzeile.an .r-tasks-waehlen b{font-weight:500}
+.r-tasks-v-meta{display:block;margin-top:4px;font:400 12px/1.45 var(--on-schrift);color:var(--on-leise)}
+.r-tasks-v-frist{display:inline-flex;align-items:center;gap:6px;color:var(--on-text);white-space:nowrap}
+.r-tasks-gruppe{padding:16px 12px 6px;font:500 11px/1.3 var(--on-schrift);letter-spacing:.14em;text-transform:uppercase;color:var(--on-zart)}
+.r-tasks-gruppe:first-child{padding-top:4px}
+
+/* Eine Zeile, die gerade geht (abgehakt, erledigt, zurückgegeben): kurz bleibt sie stehen — Haken voll, Text blass und
+   durchgestrichen —, dann klappt sie weich zu. Nicht bedienbar. (Ohne Bewegung entsteht sie gar nicht.) */
+.r-tasks-azeile.geht,.r-tasks-vzeile.geht{pointer-events:none;overflow:hidden;min-height:0;animation:r-tasks-weg .32s .45s var(--on-kurve) forwards}
+.r-tasks-azeile.geht b,.r-tasks-vzeile.geht b{text-decoration:line-through;text-decoration-color:rgba(29,29,31,.4)}
+.r-tasks-azeile.geht>*,.r-tasks-vzeile.geht .r-tasks-v-text{opacity:.42}
+.r-tasks-vzeile.geht .r-tasks-haken-kreis{animation:r-tasks-haken-voll .34s var(--on-feder) both}
+@keyframes r-tasks-weg{to{height:0;padding-top:0;padding-bottom:0;opacity:0}}
+@keyframes r-tasks-haken-voll{0%{transform:scale(.8);background:#fff;border-color:#c7c7cc;color:transparent}60%{transform:scale(1.12)}100%{transform:none;background:var(--on-tinte);border-color:var(--on-tinte);color:#fff}}
+
+/* ── Die Akte rechts ── */
+.r-tasks .r-tasks-akte{padding:24px 28px 30px}
+.r-tasks-akte-innen{display:flex;flex-direction:column;min-width:0;animation:r-tasks-rein .42s var(--on-kurve) backwards}
+.r-tasks-akte-kopf{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.r-tasks-akte-kopf .on-auge,.r-tasks-akte-innen>.on-auge{padding-top:4px;font-size:11px;letter-spacing:.14em}
+.r-tasks-schliessen{flex:0 0 34px;width:34px;height:34px;margin:-6px -8px 0 0;border:1px solid rgba(0,0,0,.06);border-radius:50%;background:rgba(255,255,255,.7);color:var(--on-leise);display:grid;place-items:center;cursor:pointer;transition:background .2s,color .2s,transform .3s var(--on-kurve)}
+.r-tasks-schliessen:hover{background:#fff;color:var(--on-tinte);transform:rotate(90deg)}
+.r-tasks-titel{margin:8px 0 0;font:300 28px/1.18 var(--on-schrift);letter-spacing:-.015em;overflow-wrap:break-word;hyphens:auto}
+.r-tasks-vtext{margin:8px 0 0;font:300 22px/1.4 var(--on-schrift);letter-spacing:-.005em;white-space:pre-wrap;overflow-wrap:break-word}
+.r-tasks-unter{margin:6px 0 0;font:400 15px/1.5 var(--on-schrift);color:var(--on-text)}
+.r-tasks-kunde{margin:10px 0 0;font:400 14.5px/1.5 var(--on-schrift);color:var(--on-text)}
+.r-tasks-kunde b{font-weight:500;color:var(--on-tinte)}
+.r-tasks-chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.r-tasks-chip-leise{display:inline-flex;align-items:center;padding:4px 10px;border-radius:999px;background:#f2f2f4;font:400 12px/1.3 var(--on-schrift);color:var(--on-text)}
+.r-tasks-tel{align-self:flex-start;margin-top:12px;font-variant-numeric:tabular-nums}
+.r-tasks-text{margin:18px 0 0;font:400 15px/1.6 var(--on-schrift);color:var(--on-text);white-space:pre-wrap;overflow-wrap:anywhere}
+.r-tasks-link{align-self:flex-start;margin-top:14px}
+.r-tasks-block{margin-top:18px;padding:16px 18px;border-radius:18px;background:#fff;border:1px solid #ececf0;box-shadow:0 16px 34px -28px rgba(0,0,0,.3)}
+.r-tasks-block h3{margin:0 0 10px;font:500 11px/1.3 var(--on-schrift);letter-spacing:.14em;text-transform:uppercase;color:var(--on-zart)}
+.r-tasks-block p{margin:0;font:400 14.5px/1.55 var(--on-schrift);color:var(--on-text);white-space:pre-wrap;overflow-wrap:anywhere}
+.r-tasks-strecke{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:9px}
+.r-tasks-strecke li{display:grid;grid-template-columns:22px minmax(0,1fr);gap:10px;align-items:start;font:400 14px/1.5 var(--on-schrift);color:var(--on-text);overflow-wrap:anywhere}
+.r-tasks-strecke li>span{display:grid;place-items:center;width:22px;height:22px;border-radius:50%;background:#f2f2f4;font:500 11.5px/1 var(--on-schrift);color:var(--on-tinte)}
+.r-tasks-strecke li:last-child{color:var(--on-leise)}
+/* Die Lage (Justin fragt dich …) steht direkt unter den Chips — das Wichtigste zuerst. */
+.r-tasks-lage{display:flex;align-items:baseline;gap:10px;margin:14px 0 0;font:400 14px/1.5 var(--on-schrift);color:var(--on-tinte);overflow-wrap:anywhere}
+.r-tasks-chips+.r-tasks-lage{margin-top:16px}
+.r-tasks-lage>i{transform:translateY(-1px)}
+.r-tasks-lage b{font-weight:500}
+.r-tasks-lage-tun{padding:2px 0;white-space:nowrap}
+.r-tasks-knoepfe{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}
+.r-tasks-knoepfe .on-knopf,.r-tasks-knoepfe .on-leise-knopf{min-height:42px;padding:0 18px;font-size:14px}
+.r-tasks-fehler{margin-top:10px}
+.r-tasks-tipp{display:flex;align-items:baseline;gap:9px;margin:16px 0 0;font:400 13px/1.5 var(--on-schrift);color:var(--on-leise)}
+.r-tasks-tipp>i{transform:translateY(-1px)}
+.r-tasks-info{margin:0 0 16px}
+.r-tasks-info .on-text-knopf{padding:2px 0}
+
+/* Formular in der Akte */
+.r-tasks-form{display:flex;flex-direction:column;gap:14px;margin-top:22px;padding:18px;border-radius:20px;background:rgba(246,246,248,.94);border:1px solid rgba(0,0,0,.045);scroll-margin:16px;animation:on-ein .35s var(--on-kurve) backwards}
+.r-tasks-form h3{margin:0;font:500 15px/1.3 var(--on-schrift)}
+.r-tasks-form-hinweis{margin:-6px 0 0;font:400 13px/1.5 var(--on-schrift);color:var(--on-leise)}
+.r-tasks-schnell button{min-height:36px;font-size:13px}
+.r-tasks-form .on-eingabe{font-size:14.5px}
+.r-tasks-form .r-tasks-fehler{margin-top:-4px}
+.r-tasks-form-reihe{display:flex;flex-wrap:wrap;gap:10px}
+.r-tasks-form-reihe .on-knopf,.r-tasks-form-reihe .on-leise-knopf{min-height:42px;padding:0 18px;font-size:14px}
+
+/* Zeitleiste */
+.r-tasks-zl-knopf{display:flex;align-items:center;gap:8px;width:100%;min-height:46px;margin-top:24px;padding:0 2px;border:0;border-top:1px solid var(--on-linie);background:none;color:var(--on-text);font:500 13px/1 var(--on-schrift);text-align:left;cursor:pointer;transition:color .2s}
+.r-tasks-zl-knopf:hover{color:var(--on-tinte)}
+.r-tasks-zl-pfeil{flex:0 0 auto;transition:transform .3s var(--on-kurve)}
+.r-tasks-zl-knopf.auf .r-tasks-zl-pfeil{transform:rotate(180deg)}
+.r-tasks-neu-marke{margin-left:auto;display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:999px;background:#f2f2f4;font:500 11.5px/1 var(--on-schrift);font-style:normal;color:var(--on-tinte)}
+.r-tasks-zeitleiste{display:flex;flex-direction:column;gap:8px;padding:4px 0 6px;animation:on-ein .35s var(--on-kurve) backwards}
+.r-tasks-blase{max-width:88%;padding:10px 13px;border-radius:16px;font:400 13.5px/1.45 var(--on-schrift);white-space:pre-wrap;overflow-wrap:anywhere}
+.r-tasks-blase.betreiber{align-self:flex-start;background:#fff;border:1px solid #e5e5ea;color:var(--on-tinte);border-bottom-left-radius:5px}
+.r-tasks-blase.agent{align-self:flex-end;background:#e9e9ee;color:var(--on-tinte);border-bottom-right-radius:5px}
+.r-tasks-blase.system{align-self:center;max-width:100%;padding:2px 0;background:none;color:var(--on-zart);font-size:12px;text-align:center}
+.r-tasks-blase strong{display:flex;align-items:center;gap:6px;margin-bottom:4px;font:500 11px/1.2 var(--on-schrift);letter-spacing:.1em;text-transform:uppercase;color:var(--on-text)}
+.r-tasks-blase.frage strong::before,.r-tasks-blase.ergebnis strong::before{content:"";flex:0 0 6px;width:6px;height:6px;border-radius:50%;background:#f5a524}
+.r-tasks-blase.ergebnis strong::before{background:#30a46c}
+.r-tasks-blase small{display:block;margin-top:4px;font:400 11px/1.3 var(--on-schrift);color:var(--on-leise)}
+
+/* Rückmeldung an der Stelle der Arbeit (zusätzlich zur Meldung, die immer im Bild steht) */
+.r-tasks-gut{align-items:center}
+.r-tasks-gut>span{flex:1 1 auto;min-width:0}
+.r-tasks-akte .r-tasks-gut{margin:0 0 16px}
+.r-tasks-haken-zeichen{flex:0 0 16px;color:#1f7a50}
+.r-tasks-gut-zu{flex:0 0 28px;width:28px;height:28px;margin:-4px -6px -4px 0;padding:0;border:0;border-radius:50%;background:none;color:var(--on-zart);display:grid;place-items:center;cursor:pointer;transition:background .2s,color .2s}
+.r-tasks-gut-zu:hover{background:rgba(0,0,0,.05);color:var(--on-tinte)}
+.r-tasks-gut-tun{flex:0 0 auto;white-space:nowrap}
+/* Die Spur (grüne Zeile in der Liste) braucht es nur am Handy — am Rechner steht die Rückmeldung oben in der Akte. */
+.r-tasks-spur{display:none}
+.r-tasks-spur-zeile{list-style:none}
+
+/* Leer, Laden, Fehler */
+.r-tasks-akte-leer{display:flex;flex-direction:column;align-items:flex-start;gap:8px;padding:12px 2px;color:var(--on-leise);animation:on-ein .45s var(--on-kurve) backwards}
+.r-tasks-akte-leer-zeichen{width:46px;height:46px;margin-bottom:6px;border-radius:50%;display:grid;place-items:center;background:rgba(0,0,0,.05);color:var(--on-tinte)}
+.r-tasks-akte-leer b{font:300 24px/1.25 var(--on-schrift);letter-spacing:-.01em;color:var(--on-tinte)}
+.r-tasks-akte-leer p{margin:0;font:400 14.5px/1.5 var(--on-schrift)}
+.r-tasks-akte-leer ul{list-style:none;width:100%;max-width:560px;margin:16px 0 0;padding:0}
+.r-tasks-akte-leer li{display:flex;align-items:baseline;gap:10px;padding:11px 0;border-top:1px solid var(--on-linie);font:400 14px/1.45 var(--on-schrift);color:var(--on-text)}
+.r-tasks-akte-leer li>i{transform:translateY(-1px)}
+.r-tasks-lade{display:grid;gap:10px}
+.r-tasks-lade .on-skelett{min-height:72px}
+.r-tasks-lade .on-skelett:first-of-type{min-height:132px}
+.r-tasks-ladefehler{display:flex;align-items:center;flex-wrap:wrap;gap:12px 14px;padding:16px 18px;border-radius:20px;background:rgba(255,255,255,.82);border:1px solid var(--on-kante);box-shadow:var(--on-schatten);animation:on-ein .4s var(--on-kurve) backwards}
+.r-tasks-ladefehler>div{flex:1 1 240px;min-width:0}
+.r-tasks-ladefehler b{display:block;font:500 14.5px/1.3 var(--on-schrift)}
+.r-tasks-ladefehler p{margin:3px 0 0;font:400 13.5px/1.45 var(--on-schrift);color:var(--on-text)}
+.r-tasks-leerkarte{padding:10px 20px}
+.r-tasks-leerkarte .r-tasks-gut{margin:10px 0 0}
+.r-tasks-leerkarte .on-leer .on-leise-knopf{margin-top:6px}
+
+/* Am Rechner unsichtbar: „‹ Liste“ (zurück) — am Handy steht sie oben in der Akte, mit dem Namen der Liste */
+.r-tasks-zurueck{display:none;align-items:center;gap:6px;min-height:44px;margin:0 0 14px;padding:0 16px 0 10px;border-radius:999px;border:1px solid #d2d2d7;background:#fff;color:var(--on-tinte);font:400 15px/1 var(--on-schrift);cursor:pointer;transition:transform .2s var(--on-kurve),border-color .2s}
+.r-tasks-zurueck:active{transform:scale(.97)}
+
+/* ── Fuß: „Aktualisieren“ links neben „Stand“ (rechts unten liegen Rundgang- und Telefonknopf) ── */
+.r-tasks-fuss{display:flex;align-items:center;justify-content:flex-start;flex-wrap:wrap;gap:10px 18px;padding:2px 6px 0;font:400 12.5px/1.45 var(--on-schrift);color:var(--on-leise);animation:on-ein .6s .2s var(--on-kurve) backwards}
+.r-tasks-fuss-stand{display:inline-flex;align-items:center;gap:12px;color:var(--on-zart)}
+
+@keyframes r-tasks-rein{from{opacity:0;transform:translateX(14px)}to{opacity:1;transform:none}}
+
+/* ── Rechner mit wenig Breite ── */
+@media (max-width:1279px){
+  .r-tasks .r-tasks-flaeche{grid-template-columns:minmax(290px,350px) minmax(0,1fr)}
+  .r-tasks .r-tasks-flaeche-auftraege{grid-template-columns:minmax(300px,360px) minmax(0,1fr)}
+  .r-tasks .r-tasks-akte{padding:22px 22px 28px}
+}
+/* 900–1100 px (iPad quer, kleines Fenster): die Liste schmaler, damit die Akte Platz hat */
+@media (min-width:900px) and (max-width:1100px){
+  .r-tasks .r-tasks-flaeche,.r-tasks .r-tasks-flaeche-auftraege{grid-template-columns:minmax(250px,280px) minmax(0,1fr)}
+  .r-tasks .r-tasks-akte{padding:20px 18px 26px}
+  .r-tasks-titel{font-size:24px}
+  .r-tasks-kachel{min-height:104px;padding:14px 15px}
+  .r-tasks-kachel b{font-size:32px}
+}
+
+/* ── TELEFON ── */
+@media (max-width:899px){
+  .r-tasks-seite{padding-bottom:132px}
+  /* Kacheln: zwei Spalten, nur was es gibt (Nullen fallen weg, tasks.tsx) — eine einzelne letzte Kachel nimmt die ganze Breite. */
+  .r-tasks-zahlen{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .r-tasks-kachel:last-child:nth-child(odd){grid-column:1/-1}
+  .r-tasks-kachel{min-height:0;gap:3px;padding:12px 14px 11px;border-radius:20px}
+  .r-tasks-kachel b{margin-top:2px;font-size:28px}
+  .r-tasks-kachel small{font-size:12px}
+  .r-tasks-kachel:not([data-unter]) small{display:none}
+  .r-tasks-kachel>i{top:14px;right:14px}
+  .r-tasks-reiter{gap:4px;scroll-margin-top:96px;scroll-padding-inline:30px}
+  .r-tasks-reiter button{min-height:44px;padding:0 12px;gap:6px}
+  .r-tasks .r-tasks-flaeche,.r-tasks .r-tasks-flaeche-auftraege{grid-template-columns:minmax(0,1fr);min-height:0}
+  .r-tasks .r-tasks-liste{padding:12px 6px}
+  .r-tasks-sort,.r-tasks-suche{margin:0 8px 10px}
+  .r-tasks-suche input{font-size:16px;padding-right:50px}
+  .r-tasks .r-tasks-suche-weg{right:1px;width:44px;height:44px}
+  .r-tasks-nichts .on-text-knopf{min-height:44px}
+  /* Der Name hat die ganze Breite, der Status steht rechts in der Eingangszeile, die Knöpfe darunter. */
+  .r-tasks-azeile{grid-template-areas:"kunde kunde" "art art" "eingang status" "tun tun" "fehler fehler";padding:12px}
+  .r-tasks-a-status{padding-top:0}
+  /* Knöpfe der Zeile links unter dem Text — rechts liegen am Handy Rundgang- und Telefonknopf darüber. */
+  .r-tasks-a-tun{padding:8px 0 0 18px}
+  /* Der Wähl-Knopf selbst ist ≥ 44 px hoch (die ganze Zeile ist ohnehin seine Fläche) — ohne die Zeile zu verlängern. */
+  .r-tasks-a-kunde .r-tasks-waehlen,.r-tasks-v-text .r-tasks-waehlen{padding:13px 0;margin:-13px 0}
+  .r-tasks .ta-knopf,.r-tasks .r-tasks-a-akte{min-height:44px;min-width:112px;font-size:14px}
+  .r-tasks-haken{width:44px;height:44px;margin:-9px -4px -9px 0}
+  .r-tasks-vzeile{min-height:60px;padding:12px 12px 12px 6px}
+  .r-tasks-azeile.geht,.r-tasks-vzeile.geht{min-height:0}
+  .r-tasks-waehlen b{font-size:15px}
+  .r-tasks-zurueck{display:inline-flex}
+  .r-tasks-schliessen{display:none}
+  .r-tasks .r-tasks-akte{padding:18px 16px 24px}
+  .r-tasks-titel{font-size:24px}
+  .r-tasks-vtext{font-size:19px}
+  .r-tasks-knoepfe>*{flex:1 1 100%}
+  .r-tasks-knoepfe .on-knopf,.r-tasks-knoepfe .on-leise-knopf{min-height:48px;font-size:15px}
+  .r-tasks-form{padding:16px 14px;scroll-margin:96px 16px 140px}
+  .r-tasks-form .on-eingabe{font-size:16px}
+  .r-tasks-form-reihe>*{flex:1 1 100%}
+  .r-tasks-form-reihe .on-knopf,.r-tasks-form-reihe .on-leise-knopf{min-height:48px;font-size:15px}
+  .r-tasks-schnell button{min-height:44px}
+  .r-tasks .r-tasks-tel,.r-tasks .r-tasks-link{min-height:44px}
+  .r-tasks-gut-zu{flex-basis:44px;width:44px;height:44px;margin:-12px -10px -12px 0}
+  .r-tasks-gut{flex-wrap:wrap;row-gap:0}
+  .r-tasks-gut>span{flex:1 1 calc(100% - 80px)}
+  .r-tasks-gut-zu{order:2}
+  .r-tasks-gut-tun{order:3;min-height:44px;margin-left:26px}
+  /* Die Spur steht am Platz der erledigten Zeile. Muss die Seite doch rollen, bleibt sie unter der Meldung (oben) und über
+     Rundgang- und Telefonknopf (unten). */
+  .r-tasks-spur{display:flex;margin:4px 4px 8px;scroll-margin-top:96px;scroll-margin-bottom:140px}
+  .r-tasks-a-fehler{scroll-margin:96px 0 140px}
+  .r-tasks-info .on-text-knopf,.r-tasks-ladefehler .on-leise-knopf,.r-tasks-leerkarte .on-leise-knopf,.r-tasks-fuss .on-leise-knopf{min-height:44px}
+  /* Der Textknopf im Hinweis steht am Handy in einer eigenen Zeile (44 px hoch, ohne die Zeilen davor auseinanderzuziehen). */
+  .r-tasks-info .on-text-knopf,.r-tasks-lage-tun{display:flex;align-items:center;min-height:44px;margin-top:2px}
+  /* Die Akte ersetzt am Handy Kopf, Kacheln, Reiter und Liste — „‹ Liste“ führt zurück. */
+  .r-tasks-mit-akte .on-seitenkopf,.r-tasks-mit-akte .r-tasks-zahlen,.r-tasks-mit-akte .r-tasks-reiter,.r-tasks-mit-akte .r-tasks-fuss,.r-tasks-mit-akte .r-tasks-ladefehler{display:none}
+  /* Läuft der Rundgang, zeigt er auf die Reiter — dann stehen sie auch bei offener Akte da (sonst zeigt er ins Leere). */
+  body:has(.ru[role="dialog"]) .r-tasks-mit-akte .r-tasks-reiter{display:flex}
+}
+
+@media (prefers-reduced-motion:no-preference){
+  .r-tasks-haken-zeichen path{stroke-dasharray:24;stroke-dashoffset:24;animation:on-haken-zeichnen .45s .15s var(--on-kurve) forwards}
+}
+@media (prefers-reduced-motion:reduce){
+  .r-tasks *,.r-tasks *::before,.r-tasks *::after{animation:none!important;transition:none!important}
+}

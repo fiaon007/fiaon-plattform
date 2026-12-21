@@ -5,6 +5,14 @@ Jede Änderung am System bekommt hier einen Eintrag im selben Commit:
 
 ---
 
+## 21.12.2026 — E-567/E-607: Das neue Office ist fertig — alle Räume hell und ruhig, die Kundenakte als „Cockpit“
+
+- **Warum:** Justin 09.12./19.12./21.12.: jede Seite im Office einheitlich, hochwertig, ohne Blau, jeder Knopf geht, nichts springt, alles erklärt. Für die Kundenakte wählte er Vorschlag B „Cockpit“.
+- **Was jetzt gilt:** Aufgaben, Back Office, Offene Angebote, Firmen, Kalender, WhatsApp, Academy, Skripte, Schulung, Wallet, Tagesbericht, More, Copilot, Mails, Präsentation, alte Startseite, Startgespräche, Anmeldung, Zugang einrichten, Passwort und die Pflicht-Schranke für neue Mitarbeiter laufen im neuen Aussehen. Die Kundenakte (Privat) zeigt oben Name, Stand, alle Wege zum Kunden, die dunkle Karte „Als Nächstes“, vier Zahlen (Stufe, Bezahlt, Bonität, Unterlagen) und fünf Reiter; der Reiter steht in der Adresse. Im Chefbüro bleibt die Akte vorerst wie bisher. Alle Funktionen, Server-Wege und Rechte sind unverändert.
+- **Sicherheit Telefon:** „Ohne Aufzeichnung fortsetzen“ meldet „beendet“ nur noch, wenn Twilio den Stopp bestätigt; der Server stoppt die Aufnahme jetzt über die richtige Adresse (Anruf › Aufnahme). Vorher kam „beendet“ auch bei einem Fehler. Gespeichert ist keine solche Aufnahme mehr (alle nach Frist gelöscht).
+- **Kleinere Fehler:** Mail-Galerie im Office lud nie (Route wurde abgefangen), „Bist du noch da?“ unterbricht kein laufendes Gespräch mehr, eine gute Meldung räumt alte Fehlermeldungen weg.
+- **Wo:** `client/src/pages/agent/*` (Räume), `akte-cockpit.tsx`, `client/src/styles/office-raum-*.css`, `server/routes/fiaon-telefonie.ts` (ohne-aufzeichnung), `server/routes/fiaon-mail.ts` (Galerie), Rundgänge in `rundgaenge.ts`. Prüfstände: `pruef-e567-raeume.ts`, `pruef-e561-startansicht.ts`, `pruef-angebotsliste-e579.ts`.
+
 ## 21.12.2026 — E-616: Das Portal gratuliert zur eingetragenen Gesellschaft
 
 - **Warum:** War eine Gesellschaft frisch eingetragen, begrüßte das Fenster den Kunden nur mit „Neu für Sie“. Zwei Unterlagen zur Unterschrift hießen dort beide gleich, und beim Formular SS-4 stand „direkt hier im Portal“, obwohl es mit Stift unterschrieben wird.

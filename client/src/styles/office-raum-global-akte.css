@@ -1,0 +1,641 @@
+/* ═══════════════════════════════════════════════════════════════════════════
+   RAUM „GLOBAL-AKTE“ (/agent/global/:ref) IM NEUEN OFFICE (E-567, 09.12.2026) — Präfix .r-global-akte-
+   E-607 (21.12.2026) COCKPIT: Kopf (Firmenname, ein Satz, Kontakt-Knöpfe) · „Als Nächstes“ (die eine dunkle Stelle) + vier dünne
+   Zahlen · fünf Reiter, in zwei davon Unter-Reiter. Am Handy dieselbe Seite: Zahlen 2×2, die Reiter wischt man waagerecht.
+   Regeln: kein Blau (Weiß, Grau, Graphit), Farbe nur als kleiner Punkt, Inter 200–500, nichts klebt, Handy ≥ 44 px.
+   Achtung Namen: Der Raum „Global“ (office-raum-global.css) benutzt .r-global-akte, -auf, -auge, -innen, -titel, -unter
+   für seine Vorschau — diese sechs Namen gibt es hier NICHT. Alles Eigene hängt unter .r-global-akte-raum bzw. am Dialog
+   (.r-global-akte-dialog, per Portal an <body>). Fremde Klassen, die als Rundgang-Ziel oder für Prüfskripte am Element
+   bleiben (.gl-knoepfe, .gl-etappen, .gl-nicht, .gl-textknopf.rot, .pi-knopf.still, .gst …), werden mit mehr Klassen überstimmt.
+   ═══════════════════════════════════════════════════════════════════════════ */
+.r-global-akte-raum{font-family:var(--on-schrift);color:var(--on-tinte);padding-bottom:104px}
+.r-global-akte-raum.im-alten-rahmen{padding:0 0 64px}
+:where(.r-global-akte-raum,.r-global-akte-dialog) :where(h1,h2,h3,h4,h5,h6,p,dl,dd,ul,ol,figure){margin:0}
+:where(.r-global-akte-raum,.r-global-akte-dialog) :where(h1,h2,h3,h4,h5,h6,th,dt,summary){font-weight:500}
+/* <b>/<strong>: Tailwind setzt „bolder“ (= 700) mit einem Element-Wähler — hier gleich stark, aber später geladen: nie über 500.
+   Klassen wie .on-kennzahl b (dünne Zahl, 200) sind stärker und bleiben, wie sie sind. */
+:where(.r-global-akte-raum,.r-global-akte-dialog) :is(b,strong){font-weight:500}
+:where(.r-global-akte-raum,.r-global-akte-dialog) em{font-style:normal}
+.r-global-akte-raum :focus-visible,.r-global-akte-dialog :focus-visible{outline:2px solid #1d1d1f;outline-offset:2px}
+.r-global-akte-raum [hidden]{display:none!important}
+/* Felder haben ihren eigenen Fokus-Rahmen (.on-eingabe) — kein zweiter Umriss darum. */
+.r-global-akte-raum .on-eingabe:focus-visible,.r-global-akte-dialog .on-eingabe:focus-visible{outline:none}
+
+/* ── Häkchen: ein ruhiges Kästchen in Graphit (Handy: 44 px Tippfläche, sichtbar bleibt das Kästchen) ── */
+.r-global-akte-raum input[type="checkbox"],.r-global-akte-dialog input[type="checkbox"]{-webkit-appearance:none;appearance:none;flex:0 0 22px;width:22px;height:22px;margin:0;border:0;border-radius:7px;cursor:pointer;
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='22' height='22' viewBox='0 0 22 22'%3E%3Crect x='.75' y='.75' width='20.5' height='20.5' rx='6.25' fill='%23ffffff' stroke='%23aeaeb2' stroke-width='1.5'/%3E%3C/svg%3E") center/22px 22px no-repeat;
+  transition:transform .2s var(--on-feder),opacity .2s}
+.r-global-akte-raum input[type="checkbox"]:checked,.r-global-akte-dialog input[type="checkbox"]:checked{
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='22' height='22' viewBox='0 0 22 22'%3E%3Crect width='22' height='22' rx='7' fill='%231d1d1f'/%3E%3Cpath d='M6.2 11.4l3.1 3.1 6.5-6.6' fill='none' stroke='%23ffffff' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")}
+.r-global-akte-raum input[type="checkbox"]:disabled,.r-global-akte-dialog input[type="checkbox"]:disabled{opacity:.45;cursor:default}
+.r-global-akte-raum input[type="checkbox"]:active:not(:disabled),.r-global-akte-dialog input[type="checkbox"]:active:not(:disabled){transform:scale(.88)}
+.r-global-akte-raum input[type="checkbox"]:focus-visible,.r-global-akte-dialog input[type="checkbox"]:focus-visible{outline:2px solid #1d1d1f;outline-offset:2px}
+
+/* ═══ C · DER KOPF ═══ */
+.r-global-akte-kopf{display:flex;flex-direction:column;align-items:flex-start;padding:10px 0 0;min-width:0}
+.r-global-akte-kopf-reihe{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:16px 28px;width:100%}
+.r-global-akte-kopf-text{flex:1 1 380px;min-width:0}
+.r-global-akte-kopf-tun{display:flex;flex-direction:column;align-items:flex-end;min-width:0;max-width:100%}
+.r-global-akte-kopf-tun>.r-global-akte-erklaert{text-align:right}
+.r-global-akte-ortzeile{display:flex;align-items:center;flex-wrap:wrap;gap:8px 14px;animation:on-ein .5s var(--on-kurve) backwards}
+.r-global-akte-zurueck{display:inline-flex;align-items:center;gap:6px;min-height:38px;padding:0 16px 0 10px;border-radius:999px;border:1px solid #d2d2d7;background:#fff;color:var(--on-tinte);
+  font:400 13.5px/1 var(--on-schrift);text-decoration:none;transition:transform .25s var(--on-kurve),border-color .2s,box-shadow .25s}
+.r-global-akte-ref{font:500 11.5px/1.2 var(--on-schrift);letter-spacing:.14em;text-transform:uppercase;color:var(--on-tinte);overflow-wrap:anywhere}
+.r-global-akte-zeit{font:400 12.5px/1.2 var(--on-schrift);color:var(--on-zart)}
+.r-global-akte-neu,.r-global-akte-textknopf{border:0;background:none;padding:6px 4px;min-height:32px;font:500 12.5px/1 var(--on-schrift);color:var(--on-tinte);cursor:pointer;
+  text-decoration:underline;text-decoration-color:rgba(0,0,0,.25);text-underline-offset:3px;transition:text-decoration-color .2s}
+.r-global-akte-neu:hover,.r-global-akte-textknopf:hover{text-decoration-color:rgba(0,0,0,.7)}
+.r-global-akte-neu:disabled{color:var(--on-leise);cursor:progress}
+.r-global-akte-name.on-titel{margin-top:14px;max-width:100%;overflow-wrap:anywhere}
+.r-global-akte-satz.on-unter{margin-top:10px}
+.r-global-akte-chips:empty{display:none}
+.r-global-akte-warnzeile{display:flex;align-items:baseline;gap:9px;margin-top:12px;font:400 13.5px/1.5 var(--on-schrift);color:var(--on-tinte)}
+.r-global-akte-erklaert{margin-top:10px;font:400 12px/1.5 var(--on-schrift);color:var(--on-zart)}
+.r-global-akte-kopf>.on-fehlertext{margin-top:12px}
+.r-global-akte-chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;animation:on-ein .6s .1s var(--on-kurve) backwards}
+.r-global-akte-chips .on-marke-chip,.r-global-akte-block-kopf .on-marke-chip{white-space:normal;padding:5px 11px;font-size:12px;line-height:1.35}
+.r-global-akte-hinweise{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px;max-width:820px;animation:on-ein .6s .14s var(--on-kurve) backwards}
+.r-global-akte-hinweise li{display:flex;align-items:baseline;gap:9px;font:400 13px/1.5 var(--on-schrift);color:var(--on-text)}
+.r-global-akte-hinweise li>i,.r-global-akte-wand li>i,.r-global-akte-folge>i{transform:translateY(-1px)}
+.r-global-akte-raum .gl-knoepfe{display:flex;flex-wrap:wrap;align-items:center;gap:8px;animation:on-ein .6s .16s var(--on-kurve) backwards}
+.r-global-akte-raum .gl-knoepfe .on-knopf,.r-global-akte-raum .gl-knoepfe .on-leise-knopf{min-height:42px;padding:0 17px;font-size:14px}
+/* „Akte als ZIP“: bleibt .pi-knopf.still (Prüfskript E-554) — sieht aus wie jeder leise Knopf. */
+.r-global-akte-raum .gl-knoepfe a.pi-knopf.still{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:42px;padding:0 18px;border-radius:999px;border:1px solid #d2d2d7;
+  background:#fff;color:var(--on-tinte);box-shadow:none;font:500 14px/1.1 var(--on-schrift);text-decoration:none;white-space:nowrap;cursor:pointer;
+  transition:transform .2s var(--on-kurve),border-color .2s,background .2s}
+.r-global-akte-raum .gl-knoepfe a.pi-knopf.still:active{transform:scale(.97)}
+.r-global-akte-raum .gl-knoepfe a.pi-knopf.still[aria-busy]{color:var(--on-leise);cursor:progress}
+.r-global-akte-textlink{display:inline-flex;align-items:center;gap:4px;min-height:42px;padding:0 4px;font:500 13.5px/1 var(--on-schrift);color:var(--on-tinte);
+  text-decoration:underline;text-decoration-color:rgba(0,0,0,.25);text-underline-offset:3px}
+.r-global-akte-gruende{list-style:none;margin:10px 0 0;padding:0;display:flex;flex-direction:column;gap:3px;font:400 12.5px/1.5 var(--on-schrift);color:var(--on-leise)}
+.r-global-akte-kopf>.r-global-akte-gut,.r-global-akte-kopf>.r-global-akte-fehler{margin-top:12px}
+
+/* ═══ C · DIE KACHELN ═══ */
+.r-global-akte-kacheln{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px}
+.r-global-akte-naechst.on-kennzahl{grid-column:span 2;position:relative;overflow:hidden;min-height:170px;padding:18px 20px;border-radius:24px;gap:8px}
+.r-global-akte-naechst.on-kennzahl::after{content:"";position:absolute;right:-30%;top:-45%;width:80%;height:85%;border-radius:50%;background:radial-gradient(closest-side,rgba(255,255,255,.1),rgba(255,255,255,0));pointer-events:none}
+.r-global-akte-naechst.on-kennzahl b.r-global-akte-naechst-titel{font:300 21px/1.25 var(--on-schrift);letter-spacing:-.01em}
+.r-global-akte-naechst.on-kennzahl small{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
+.r-global-akte-weiss{position:relative;z-index:1;align-self:flex-start;display:inline-flex;align-items:center;gap:6px;margin-top:auto;min-height:38px;padding:0 14px 0 16px;border:0;border-radius:999px;
+  background:#fff;color:#1d1d1f;font:500 13px/1 var(--on-schrift);text-decoration:none;cursor:pointer;box-shadow:0 12px 24px -14px rgba(0,0,0,.6);transition:transform .25s var(--on-kurve),background .2s}
+.r-global-akte-weiss svg{transition:transform .25s var(--on-kurve)}
+.r-global-akte-weiss:active{transform:scale(.97)}
+.r-global-akte-kachel.on-kennzahl{min-height:170px;padding:16px 18px 14px;border-radius:24px;gap:5px;-webkit-backdrop-filter:blur(26px) saturate(170%);backdrop-filter:blur(26px) saturate(170%)}
+.r-global-akte-kachel.on-kennzahl>span{display:flex;align-items:center;gap:7px}
+.r-global-akte-kachel.on-kennzahl b{display:flex;align-items:baseline;gap:4px;margin-top:8px;font-size:38px}
+.r-global-akte-kachel.on-kennzahl b em{font:300 14px/1 var(--on-schrift);letter-spacing:0;color:var(--on-leise)}
+.r-global-akte-kachel.on-kennzahl b.r-global-akte-kachel-wort{font-size:30px;line-height:1.1}
+.r-global-akte-kachel.on-kennzahl small{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
+.r-global-akte-kachel-fuss{display:inline-flex;align-items:center;gap:3px;margin-top:auto;padding-top:6px;font:500 12.5px/1 var(--on-schrift);font-style:normal;color:var(--on-tinte);transition:transform .3s var(--on-kurve)}
+button.r-global-akte-kachel:active{transform:scale(.985)}
+
+/* ═══ DIE REITER ═══ */
+.r-global-akte-platz{display:flex;flex-direction:column;gap:16px;min-width:0;scroll-margin-top:14px;animation:on-hoch .7s .08s var(--on-kurve) backwards}
+.r-global-akte-reiter{position:relative;align-self:flex-start;display:flex;gap:4px;max-width:100%;padding:4px;border-radius:16px;background:rgba(118,118,128,.12);overflow-x:auto;scrollbar-width:none;overscroll-behavior-x:contain}
+.r-global-akte-reiter::-webkit-scrollbar,.r-global-akte-unter-reiter::-webkit-scrollbar{display:none}
+.r-global-akte-reiter>button{flex:0 0 auto;display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:0 18px;border:0;border-radius:12px;background:transparent;color:var(--on-text);
+  font:400 14px/1 var(--on-schrift);white-space:nowrap;cursor:pointer;transition:background .25s var(--on-kurve),box-shadow .3s var(--on-kurve),color .2s,transform .2s var(--on-kurve)}
+.r-global-akte-reiter>button:active{transform:scale(.98)}
+.r-global-akte-reiter>button.an{background:#fff;color:var(--on-tinte);font-weight:500;box-shadow:0 1px 2px rgba(0,0,0,.06),0 6px 14px -6px rgba(0,0,0,.22)}
+.r-global-akte-reiter em,.r-global-akte-unter-reiter em{display:inline-flex;align-items:center;gap:6px;font:400 12px/1 var(--on-schrift);color:var(--on-leise);font-variant-numeric:tabular-nums}
+.r-global-akte-reiter>button:focus-visible,.r-global-akte-unter-reiter>button:focus-visible{outline-offset:-2px}
+/* Unter-Reiter: leiser als die Reiter — nur Text mit feinem Strich, damit man die zwei Stufen nie verwechselt. */
+.r-global-akte-unter-reiter{position:relative;display:flex;gap:26px;max-width:100%;padding:0 2px;border-bottom:1px solid var(--on-linie);overflow-x:auto;scrollbar-width:none;overscroll-behavior-x:contain;scroll-margin-top:14px}
+.r-global-akte-unter-reiter>button{position:relative;flex:0 0 auto;display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0;border:0;background:none;color:var(--on-leise);font:400 15px/1 var(--on-schrift);white-space:nowrap;cursor:pointer;transition:color .2s}
+.r-global-akte-unter-reiter>button::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:2px;border-radius:2px 2px 0 0;background:var(--on-tinte);transform:scaleX(0);transition:transform .35s var(--on-kurve)}
+.r-global-akte-unter-reiter>button.an{color:var(--on-tinte);font-weight:500}
+.r-global-akte-unter-reiter>button.an::after{transform:none}
+/* Was im Reiter steht */
+.r-global-akte-inhalt{display:flex;flex-direction:column;gap:18px;min-width:0;min-height:62vh}
+.r-global-akte-tafel{display:flex;flex-direction:column;gap:16px;min-width:0;animation:r-global-akte-rein .45s var(--on-kurve) backwards}
+.r-global-akte-ueberblick{display:grid;grid-template-columns:minmax(0,1fr) 352px;gap:16px;align-items:start}
+.r-global-akte-spalte{display:flex;flex-direction:column;gap:16px;min-width:0}
+.r-global-akte-hoch{align-self:center;display:inline-flex;align-items:center;gap:8px;min-height:44px;margin-top:6px;padding:0 16px;border:0;border-radius:999px;background:none;color:var(--on-leise);font:400 13px/1 var(--on-schrift);cursor:pointer;transition:color .2s,background .2s}
+.r-global-akte-hoch svg{transform:rotate(90deg)}
+
+/* Der Kasten „Was ich dem Kunden NICHT zusage“ (bleibt .gl-nicht: Ziel des Rundgangs) */
+.r-global-akte-raum .gl-nicht.r-global-akte-nicht{display:flex;flex-direction:column;gap:12px;margin:0;padding:20px 22px 12px;border-radius:22px;scroll-margin:20px;
+  background:#fff;border:1px solid rgba(0,0,0,.06);box-shadow:0 1px 2px rgba(0,0,0,.03),0 16px 34px -28px rgba(0,0,0,.3);animation:on-ein .5s .3s var(--on-kurve) backwards}
+.r-global-akte-raum .gl-nicht.r-global-akte-nicht h2{display:flex;align-items:center;gap:9px;margin:0;font:400 17px/1.3 var(--on-schrift);color:var(--on-tinte)}
+.r-global-akte-raum .gl-nicht.r-global-akte-nicht ul{margin:0;padding-left:18px;list-style:disc;display:flex;flex-direction:column;gap:7px;font:400 13px/1.55 var(--on-schrift);color:var(--on-text)}
+.r-global-akte-raum .gl-nicht.r-global-akte-nicht li::marker{color:#aeaeb2}
+.r-global-akte-raum .gl-nicht.r-global-akte-nicht details{border-top:1px solid var(--on-linie);font-size:13px;color:var(--on-text)}
+.r-global-akte-raum .gl-nicht.r-global-akte-nicht details ul{margin:2px 0 10px;color:var(--on-text);animation:on-ein .3s var(--on-kurve) backwards}
+
+/* Aufklapper: „Mehr dazu“, die Klappen im Kasten, „Erledigt (n)“ */
+.r-global-akte-raum .gl-nicht.r-global-akte-nicht summary,.r-global-akte-mehr>summary,.r-global-akte-erledigt>summary{list-style:none;display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:40px;padding:6px 2px;
+  font:500 13px/1.3 var(--on-schrift);color:var(--on-tinte);cursor:pointer}
+.r-global-akte-raum .gl-nicht.r-global-akte-nicht summary::-webkit-details-marker,.r-global-akte-mehr>summary::-webkit-details-marker,.r-global-akte-erledigt>summary::-webkit-details-marker{display:none}
+.r-global-akte-raum .gl-nicht.r-global-akte-nicht summary::after,.r-global-akte-mehr>summary::after,.r-global-akte-erledigt>summary::after{content:"›";flex:0 0 auto;color:#aeaeb2;font-size:18px;line-height:1;transition:transform .25s var(--on-kurve)}
+.r-global-akte-raum .gl-nicht.r-global-akte-nicht details[open]>summary::after,.r-global-akte-mehr[open]>summary::after,.r-global-akte-erledigt[open]>summary::after{transform:rotate(90deg)}
+.r-global-akte-mehr{border-top:1px solid var(--on-linie);padding-top:2px}
+.r-global-akte-mehr>summary{justify-content:flex-start;color:var(--on-leise)}
+.r-global-akte-mehr p{margin:2px 0 6px;max-width:760px;font:400 13px/1.6 var(--on-schrift);color:var(--on-text);animation:on-ein .3s var(--on-kurve) backwards}
+
+/* Der gewählte Bereich */
+.r-global-akte-panel{display:flex;flex-direction:column;gap:16px;min-width:0;animation:r-global-akte-rein .45s var(--on-kurve) backwards}
+.r-global-akte-tafel>.r-global-akte-panel:not([role]){animation:none}
+.r-global-akte-bereich-kopf h2{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.r-global-akte-bereich-kopf{position:relative;padding:0 2px}
+.r-global-akte-bereich-kopf p{max-width:760px;font:300 15px/1.5 var(--on-schrift);color:var(--on-text)}
+
+/* Abschnitt (eine weiße Karte im Bereich) */
+.r-global-akte-block{display:flex;flex-direction:column;gap:14px;min-width:0;padding:20px 22px;border-radius:22px;background:#fff;border:1px solid rgba(0,0,0,.06);
+  box-shadow:0 1px 2px rgba(0,0,0,.03),0 18px 40px -34px rgba(0,0,0,.32);scroll-margin:20px;animation:on-hoch .55s var(--on-kurve) backwards}
+.r-global-akte-panel>.r-global-akte-block:nth-child(3),.r-global-akte-panel>*>.r-global-akte-block:nth-child(2){animation-delay:.05s}
+.r-global-akte-panel>.r-global-akte-block:nth-child(4),.r-global-akte-panel>*>.r-global-akte-block:nth-child(3){animation-delay:.1s}
+.r-global-akte-panel>.r-global-akte-block:nth-child(5){animation-delay:.15s}
+.r-global-akte-block-kopf{display:flex;align-items:flex-start;justify-content:space-between;flex-wrap:wrap;gap:10px 16px}
+.r-global-akte-block-kopf>div{flex:1 1 260px;min-width:0}
+.r-global-akte-block-kopf h3,.r-global-akte-block>h3{font:400 17px/1.3 var(--on-schrift);color:var(--on-tinte)}
+.r-global-akte-block-kopf h3>span{outline:none}
+.r-global-akte-block-kopf p{margin-top:4px;font:400 13.5px/1.5 var(--on-schrift);color:var(--on-leise)}
+.r-global-akte-felder{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.r-global-akte-felder>.breit{grid-column:1 / -1}
+.r-global-akte-felder .on-feld small{font:400 12px/1.4 var(--on-schrift);color:var(--on-zart)}
+.r-global-akte-haken-unten{align-self:end}
+.r-global-akte-tun{display:flex;flex-wrap:wrap;align-items:center;gap:10px 12px}
+.r-global-akte-tun .on-knopf.klein,.r-global-akte-tun .on-leise-knopf.klein{min-height:36px}
+.r-global-akte-grund{font:400 12.5px/1.45 var(--on-schrift);color:var(--on-leise)}
+.r-global-akte-grund.warn{color:#c03a3f}
+.r-global-akte-leise{font:400 13px/1.55 var(--on-schrift);color:var(--on-leise)}
+.r-global-akte-marke-leise{font:400 12.5px/1.35 var(--on-schrift);color:var(--on-leise)}
+.r-global-akte-block-kopf>.r-global-akte-marke-leise{white-space:nowrap;padding-top:3px}
+.r-global-akte-gut.on-gut{animation:on-meldung-ein .5s var(--on-feder) backwards}
+.r-global-akte-gut>span{flex:1 1 auto;min-width:0}
+.r-global-akte-haken{flex:0 0 auto;color:#1f7a50}
+.r-global-akte-haken path{stroke-dasharray:24;stroke-dashoffset:24;animation:on-haken-zeichnen .45s .12s var(--on-kurve) forwards}
+.r-global-akte-fehler.on-fehlertext{animation:on-ein .3s var(--on-kurve) backwards}
+/* Löschen, Entfernen, Abschließen im Dialog: weißer Knopf mit rotem Wort — nie wie ein normales „Speichern“. */
+.on-dialog .on-knopf.r-global-akte-gefahr{background:#fff;color:#c03a3f;border:1px solid rgba(229,72,77,.35);box-shadow:none}
+.r-global-akte-gefahr-text,.r-global-akte-raum .gl-textknopf.rot{display:inline-flex;align-items:center;justify-content:center;min-height:36px;padding:0 12px;border:0;border-radius:999px;background:transparent;
+  color:var(--on-text);font:500 13px/1 var(--on-schrift);text-decoration:none;cursor:pointer;transition:background .2s,color .2s}
+.r-global-akte-gefahr-text:disabled,.r-global-akte-raum .gl-textknopf.rot:disabled{opacity:.45;cursor:default}
+
+/* Hinweise der Wortwand (Kundentexte) */
+.r-global-akte-wand{list-style:none;margin:0;padding:12px 14px;border-radius:16px;background:#f7f7f9;border:1px solid rgba(0,0,0,.06);display:flex;flex-direction:column;gap:5px;
+  font:400 13px/1.5 var(--on-schrift);color:var(--on-text);animation:on-ein .3s var(--on-kurve) backwards}
+.r-global-akte-wand li:first-child{display:flex;align-items:baseline;gap:8px;color:var(--on-tinte)}
+
+/* Etappen-Leiste (bleibt .gl-etappen: Ziel des Rundgangs) */
+.r-global-akte-raum .gl-etappen{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.r-global-akte-etappe{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:5px;min-height:108px;padding:14px 14px 13px;border-radius:18px;border:1px solid #e5e5ea;background:#fff;
+  color:var(--on-tinte);text-align:left;font:inherit;cursor:pointer;transition:transform .3s var(--on-kurve),box-shadow .3s var(--on-kurve),border-color .2s,background .2s;
+  animation:on-hoch .5s var(--on-kurve) backwards;animation-delay:calc(var(--i,0) * 50ms + 80ms)}
+.r-global-akte-etappe:active:not(:disabled){transform:scale(.98)}
+.r-global-akte-etappe:disabled{cursor:default}
+.r-global-akte-etappe small{display:inline-flex;align-items:center;gap:7px;font:500 11px/1.2 var(--on-schrift);letter-spacing:.12em;text-transform:uppercase;color:var(--on-zart)}
+.r-global-akte-etappe b{font:500 14px/1.3 var(--on-schrift);overflow-wrap:anywhere}
+.r-global-akte-etappe span{margin-top:auto;font:400 12.5px/1.3 var(--on-schrift);color:var(--on-leise)}
+.r-global-akte-etappe.jetzt{border-color:var(--on-tinte);box-shadow:0 0 0 1px var(--on-tinte),0 16px 30px -22px rgba(0,0,0,.45)}
+.r-global-akte-etappe.jetzt span{color:var(--on-tinte);font-weight:500}
+.r-global-akte-etappe.jetzt small i{animation:r-global-akte-puls 2.4s ease-in-out infinite}
+.r-global-akte-etappe.fertig{background:#fafafb}
+.r-global-akte-etappe.ausser{opacity:.5}
+
+/* Angebot: Teile */
+.r-global-akte-teile{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}
+.r-global-akte-teile li{display:grid;grid-template-columns:10px minmax(0,1fr);gap:12px;align-items:baseline;padding:10px 0;border-top:1px solid var(--on-linie)}
+.r-global-akte-teile li:first-child{border-top:0}
+.r-global-akte-teile b{display:block;font:500 14px/1.35 var(--on-schrift)}
+.r-global-akte-teile small{display:block;margin-top:2px;font:400 12.5px/1.45 var(--on-schrift);color:var(--on-leise)}
+
+/* Pflichtenkalender */
+.r-global-akte-fristen{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.r-global-akte-frist{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:6px 14px;align-items:center;padding:12px 14px;border-radius:16px;background:#fafafb;border:1px solid rgba(0,0,0,.05);
+  transition:background .3s,border-color .3s,opacity .3s;animation:on-ein .4s var(--on-kurve) backwards;animation-delay:calc(var(--i,0) * 30ms)}
+.r-global-akte-frist.erledigt{opacity:.75}
+.r-global-akte-frist.erledigt .r-global-akte-frist-text b{text-decoration:line-through;text-decoration-color:rgba(0,0,0,.3)}
+.r-global-akte-frist.neu{animation:r-global-akte-blitz 1.6s var(--on-kurve)}
+.r-global-akte-frist-haken{display:flex;align-items:center;justify-content:center;min-width:26px;min-height:26px;cursor:pointer}
+.r-global-akte-frist-text{min-width:0}
+.r-global-akte-frist-text b{display:block;font:500 14px/1.35 var(--on-schrift);overflow-wrap:anywhere}
+.r-global-akte-frist-unter{display:flex;flex-wrap:wrap;gap:3px 12px;margin-top:3px;font:400 12.5px/1.45 var(--on-schrift);color:var(--on-leise)}
+.r-global-akte-lage{display:inline-flex;align-items:center;gap:6px;color:var(--on-tinte)}
+.r-global-akte-frist-tun{display:flex;align-items:center;gap:6px}
+.r-global-akte-frist-form{grid-column:1 / -1;display:grid;grid-template-columns:minmax(0,2fr) minmax(160px,1fr);gap:12px;margin-top:6px;padding:14px;border-radius:14px;background:#fff;
+  border:1px solid rgba(0,0,0,.06);scroll-margin:24px;animation:on-ein .3s var(--on-kurve) backwards}
+.r-global-akte-frist-form>.breit{grid-column:1 / -1}
+.r-global-akte-frist-meldung{grid-column:1 / -1}
+.r-global-akte-frist-meldung:empty{display:none}
+/* Die Bestätigung an der Stelle, an der die abgehakte Frist stand (mit „Rückgängig“) */
+.r-global-akte-frist-geist{list-style:none}
+.r-global-akte-frist-geist>.on-gut{min-height:54px;padding:10px 14px;border-radius:16px}
+.r-global-akte-frist-geist>.on-fehlertext{margin:8px 2px 0}
+.r-global-akte-gut:focus,.r-global-akte-fehler:focus{outline:none}
+.r-global-akte-gut:focus-visible{outline:2px solid #1d1d1f;outline-offset:2px}
+.r-global-akte-erledigt{border-top:1px solid var(--on-linie)}
+.r-global-akte-erledigt>summary{justify-content:flex-start;color:var(--on-leise)}
+.r-global-akte-erledigt[open]>.r-global-akte-fristen{padding-bottom:4px;animation:on-ein .3s var(--on-kurve) backwards}
+.r-global-akte-frist-neu{display:flex;flex-direction:column;gap:12px;padding:16px;border-radius:18px;background:#f7f7f9;border:1px dashed rgba(0,0,0,.14)}
+.r-global-akte-frist-neu h4{font:500 14px/1.3 var(--on-schrift);color:var(--on-tinte)}
+
+/* Dokumente */
+.r-global-akte-unterlagen,.r-global-akte-doks{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}
+.r-global-akte-unterlagen li{display:grid;grid-template-columns:10px minmax(0,1fr) auto;gap:12px;align-items:baseline;padding:11px 2px;border-top:1px solid var(--on-linie);
+  animation:on-ein .4s var(--on-kurve) backwards;animation-delay:calc(var(--i,0) * 30ms)}
+.r-global-akte-unterlagen li:first-child,.r-global-akte-doks li:first-child{border-top:0}
+.r-global-akte-unterlagen b,.r-global-akte-doks b{display:block;font:500 14px/1.35 var(--on-schrift);overflow-wrap:anywhere}
+.r-global-akte-unterlagen small,.r-global-akte-doks small{display:block;margin-top:2px;font:400 12.5px/1.45 var(--on-schrift);color:var(--on-leise)}
+.r-global-akte-unterlagen em{font:400 12.5px/1 var(--on-schrift);color:var(--on-leise);white-space:nowrap}
+.r-global-akte-unterlagen li.da em{color:var(--on-tinte)}
+.r-global-akte-upload{display:flex;flex-direction:column;gap:12px}
+.r-global-akte-upload-reihe{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:14px}
+.r-global-akte-datei{position:relative;display:flex;align-items:center;gap:10px;min-height:44px;padding:0 14px;border-radius:14px;border:1px dashed #aeaeb2;background:#fafafb;color:var(--on-leise);
+  font:400 14px/1.3 var(--on-schrift);cursor:pointer;overflow:hidden;transition:border-color .2s,background .2s,color .2s}
+.r-global-akte-datei.gewaehlt{border-style:solid;border-color:#d2d2d7;background:#fff;color:var(--on-tinte)}
+.r-global-akte-datei>svg{flex:0 0 auto}
+.r-global-akte-datei>span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.r-global-akte-datei>input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+.r-global-akte-datei>input:disabled{cursor:default}
+.r-global-akte-datei:focus-within{outline:2px solid #1d1d1f;outline-offset:2px}
+.r-global-akte-datei:has(input[aria-invalid="true"]){border-style:solid;border-color:#e5484d;box-shadow:0 0 0 4px rgba(229,72,77,.12)}
+.r-global-akte-lade-knopf{position:relative;overflow:hidden}
+.r-global-akte-lade-knopf>span{position:relative}
+.r-global-akte-lade-balken{position:absolute;left:0;top:0;bottom:0;width:var(--anteil,0%);background:rgba(255,255,255,.2);transition:width .2s linear}
+.r-global-akte-doks li{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 14px;padding:12px 2px;border-top:1px solid var(--on-linie);
+  animation:on-ein .4s var(--on-kurve) backwards;animation-delay:calc(var(--i,0) * 30ms)}
+.r-global-akte-dok-text{flex:1 1 260px;min-width:0}
+.r-global-akte-dok-tun{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.r-global-akte-sicht{display:inline-flex;align-items:center;gap:6px;font:400 12.5px/1 var(--on-schrift);color:var(--on-leise)}
+
+/* Notiz und Verlauf */
+.r-global-akte-schalter{position:relative;display:flex;align-items:center;gap:14px;min-height:58px;padding:10px 14px;border-radius:16px;background:#f5f5f7;cursor:pointer;transition:background .25s}
+.r-global-akte-schalter>input[type="checkbox"]{position:absolute;inset:0;z-index:1;width:100%;height:100%;margin:0;opacity:0;border-radius:16px;cursor:pointer}
+.r-global-akte-schalter-bahn{position:relative;flex:0 0 46px;width:46px;height:28px;border-radius:999px;background:#d1d1d6;transition:background .25s}
+.r-global-akte-schalter-bahn>i{position:absolute;top:2px;left:2px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 2px 6px rgba(0,0,0,.2);transition:transform .3s var(--on-feder)}
+.r-global-akte-schalter>input:checked+.r-global-akte-schalter-bahn{background:#1d1d1f}
+.r-global-akte-schalter>input:checked+.r-global-akte-schalter-bahn>i{transform:translateX(18px)}
+.r-global-akte-schalter>input:focus-visible+.r-global-akte-schalter-bahn{outline:2px solid #1d1d1f;outline-offset:3px}
+.r-global-akte-schalter-text{min-width:0}
+.r-global-akte-schalter-text b{display:flex;align-items:center;gap:8px;font:500 14px/1.3 var(--on-schrift);color:var(--on-tinte)}
+.r-global-akte-schalter-text small{display:block;margin-top:2px;font:400 12.5px/1.4 var(--on-schrift);color:var(--on-leise)}
+.gl-ab-notiz.fuer-kunde .r-global-akte-schalter{box-shadow:inset 0 0 0 1px rgba(0,0,0,.1)}
+.r-global-akte-legende{display:flex;flex-wrap:wrap;gap:6px 16px;font:400 12.5px/1.4 var(--on-schrift);color:var(--on-leise)}
+.r-global-akte-legende span{display:inline-flex;align-items:center;gap:6px}
+.r-global-akte-verlauf{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}
+.r-global-akte-verlauf li{display:grid;grid-template-columns:10px minmax(0,1fr) auto;gap:4px 12px;align-items:baseline;padding:11px 0;border-top:1px solid var(--on-linie)}
+.r-global-akte-verlauf li:first-child{border-top:0}
+.r-global-akte-verlauf p{font:400 14px/1.5 var(--on-schrift);color:var(--on-tinte);overflow-wrap:anywhere;white-space:pre-wrap}
+.r-global-akte-verlauf small>span+span::before{content:"·";margin:0 7px;color:#c7c7cc}
+.r-global-akte-verlauf small{display:flex;flex-wrap:wrap;gap:3px 0;margin-top:3px;font:400 12px/1.4 var(--on-schrift);color:var(--on-zart)}
+.r-global-akte-verlauf time{font:400 12px/1.3 var(--on-schrift);color:var(--on-zart);white-space:nowrap;font-variant-numeric:tabular-nums}
+
+/* Kontakt & Vertrag, „Auf einen Blick“ */
+.r-global-akte-paare.schmal>div{grid-template-columns:78px minmax(0,1fr);padding:9px 0}
+.r-global-akte-paare.schmal dd{display:flex;align-items:baseline;gap:8px}
+.gl-ab-blick .r-global-akte-hinweise{padding-top:14px;border-top:1px solid var(--on-linie)}
+.r-global-akte-paare{display:flex;flex-direction:column}
+.r-global-akte-paare>div{display:grid;grid-template-columns:150px minmax(0,1fr);gap:12px;padding:11px 0;border-top:1px solid var(--on-linie)}
+.r-global-akte-paare>div:first-child{border-top:0;padding-top:2px}
+.r-global-akte-paare dt{font:400 13px/1.45 var(--on-schrift);color:var(--on-leise)}
+.r-global-akte-paare dd{font:400 14px/1.45 var(--on-schrift);color:var(--on-tinte);overflow-wrap:anywhere}
+.r-global-akte-paare dd a{color:var(--on-tinte);text-decoration:underline;text-decoration-color:rgba(0,0,0,.25);text-underline-offset:3px}
+.r-global-akte-tel-zeile{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px}
+.r-global-akte-tel-feld{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;animation:on-ein .3s var(--on-kurve) backwards}
+.r-global-akte-tel-feld>.on-eingabe{flex:1 1 200px;width:auto}
+.r-global-akte-paare dd>.r-global-akte-grund{display:block;margin-top:6px}
+.r-global-akte-paare dd>.r-global-akte-gut,.r-global-akte-paare dd>.r-global-akte-fehler{margin-top:10px}
+
+/* Ruhige Kästen und Laden */
+.r-global-akte-still{display:flex;flex-direction:column;align-items:flex-start;gap:12px;padding:26px 28px 28px;border-radius:26px;background:rgba(255,255,255,.86);border:1px solid var(--on-kante);
+  box-shadow:var(--on-schatten);animation:on-hoch .6s var(--on-kurve) backwards}
+.r-global-akte-still>b{font:300 22px/1.25 var(--on-schrift);letter-spacing:-.01em;color:var(--on-tinte)}
+.r-global-akte-still>p{max-width:680px;font:400 14.5px/1.6 var(--on-schrift);color:var(--on-text)}
+.r-global-akte-still .on-knopf,.r-global-akte-still .on-leise-knopf{min-height:42px;padding:0 18px}
+.r-global-akte-laedt{display:flex;flex-direction:column;gap:14px}
+.r-global-akte-skelett-titel{height:120px;max-width:640px}
+.r-global-akte-skelett-reihe{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px}
+.r-global-akte-skelett-reihe .on-skelett{height:150px;border-radius:24px}
+.r-global-akte-skelett-reiter{height:48px;max-width:680px;border-radius:16px}
+.r-global-akte-skelett-platz{height:min(50vh,420px);border-radius:22px}
+
+/* ═══ GRÜNDUNG BESTELLEN (global-gruendung.tsx) ═══ */
+.r-global-akte-gr{display:flex;flex-direction:column;gap:14px;min-width:0}
+.r-global-akte-gr-stand{display:flex;align-items:flex-start;gap:10px;margin:0;padding:14px 16px;border-radius:18px;background:#fff;border:1px solid rgba(0,0,0,.06);
+  font:400 14px/1.55 var(--on-schrift);color:var(--on-text);animation:on-ein .4s var(--on-kurve) backwards}
+.r-global-akte-gr-stand>svg{flex:0 0 auto;margin-top:3px;color:var(--on-leise)}
+.r-global-akte-gr-stand>i{margin-top:7px}
+.r-global-akte-gr-stand b{color:var(--on-tinte)}
+.r-global-akte-gr-stand.heute{border-color:rgba(0,0,0,.14);box-shadow:0 12px 28px -22px rgba(0,0,0,.35)}
+.r-global-akte-gr-stand.fertig>svg{color:#1f7a50}
+.r-global-akte-gr-schritte{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:12px}
+.r-global-akte-gr-schritt{display:flex;flex-direction:column;gap:10px;min-width:0;padding:16px 18px;border-radius:20px;background:#fff;border:1px solid rgba(0,0,0,.06);
+  box-shadow:0 1px 2px rgba(0,0,0,.03),0 16px 34px -30px rgba(0,0,0,.3);transition:border-color .3s,background .3s;animation:on-hoch .5s var(--on-kurve) backwards;animation-delay:calc(var(--i,0) * 40ms)}
+.r-global-akte-gr-schritt.ab{background:#fafafb}
+.r-global-akte-gr-kopf{display:flex;align-items:center;gap:12px;min-width:0}
+.r-global-akte-gr-kopf h4{flex:1;min-width:0;font:500 15px/1.3 var(--on-schrift);color:var(--on-tinte)}
+.r-global-akte-gr-nr{flex:0 0 28px;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;border:1px solid #d2d2d7;background:#fff;font:500 12.5px/1 var(--on-schrift);
+  color:var(--on-tinte);font-variant-numeric:tabular-nums;transition:background .3s,border-color .3s,color .3s}
+.r-global-akte-gr-schritt.ab .r-global-akte-gr-nr{background:#1d1d1f;border-color:#1d1d1f;color:#fff}
+.r-global-akte-gr-haken{flex:0 0 auto;display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:0 6px;font:400 13px/1 var(--on-schrift);color:var(--on-text);cursor:pointer}
+.r-global-akte-gr-gespeichert{display:inline-flex;align-items:center;gap:4px;font:500 12px/1 var(--on-schrift);color:#1f7a50;animation:on-meldung-ein .4s var(--on-feder) backwards}
+.r-global-akte-gr-text{font:400 14px/1.6 var(--on-schrift);color:var(--on-text)}
+.r-global-akte-gr-felder{display:flex;flex-direction:column;border-radius:14px;border:1px solid rgba(0,0,0,.07);overflow:hidden}
+.r-global-akte-gr-felder>div{display:grid;grid-template-columns:minmax(120px,34%) minmax(0,1fr);gap:10px;align-items:center;padding:9px 12px;background:#fafafb}
+.r-global-akte-gr-felder>div+div{border-top:1px solid rgba(0,0,0,.06)}
+.r-global-akte-gr-felder dt{font:400 12.5px/1.4 var(--on-schrift);color:var(--on-leise)}
+.r-global-akte-gr-felder dd{display:flex;flex-wrap:wrap;align-items:center;gap:8px;min-width:0}
+.r-global-akte-gr-wert{font:500 13.5px/1.45 var(--on-schrift);color:var(--on-tinte);overflow-wrap:anywhere;user-select:all}
+.r-global-akte-gr-felder .fehlt .r-global-akte-gr-wert{font-weight:400;font-style:italic;color:var(--on-leise)}
+.r-global-akte-gr-felder em{flex-basis:100%;font:400 12px/1.4 var(--on-schrift);color:var(--on-leise)}
+.r-global-akte-gr-kopie{display:inline-flex;align-items:center;gap:6px;min-height:32px;padding:0 12px;border-radius:999px;border:1px solid #d2d2d7;background:#fff;color:var(--on-tinte);
+  font:500 12.5px/1 var(--on-schrift);cursor:pointer;transition:background .2s,border-color .2s,transform .2s var(--on-kurve)}
+.r-global-akte-gr-kopie:active{transform:scale(.96)}
+.r-global-akte-gr-kopie.an{background:#1d1d1f;border-color:#1d1d1f;color:#fff}
+.r-global-akte-gr-hinweis{display:flex;align-items:flex-start;gap:9px;margin:0;padding:10px 12px;border-radius:14px;background:#f7f7f9;font:400 13px/1.55 var(--on-schrift);color:var(--on-text)}
+.r-global-akte-gr-hinweis>svg{flex:0 0 auto;margin-top:2px;color:var(--on-leise)}
+.r-global-akte-gr-hinweis.warnung>svg{color:#b26b00}
+.r-global-akte-gr-links{display:flex;flex-wrap:wrap;gap:8px 16px;margin:0}
+.r-global-akte-gr-links a{display:inline-flex;align-items:center;gap:6px;min-height:32px;font:500 13.5px/1.4 var(--on-schrift);color:var(--on-tinte);text-decoration:underline;text-decoration-color:rgba(0,0,0,.25);text-underline-offset:3px}
+.r-global-akte-gr-beleg{display:flex;flex-direction:column;gap:10px;padding:18px;border-radius:20px;background:#fff;border:1px solid var(--on-tinte);box-shadow:0 18px 40px -30px rgba(0,0,0,.4);scroll-margin:24px}
+.r-global-akte-gr-beleg h4{font:500 15px/1.3 var(--on-schrift);color:var(--on-tinte)}
+.r-global-akte-gr-zeile{display:flex;flex-wrap:wrap;align-items:flex-end;gap:10px}
+.r-global-akte-gr-zeile>.on-feld{flex:1 1 220px;min-width:0}
+.r-global-akte-gr-zeile input{text-transform:uppercase;letter-spacing:.06em}
+.r-global-akte-gr-zeile>.on-knopf{min-height:44px}
+.r-global-akte-gr .on-skelett{min-height:120px}
+
+/* ═══ DER DIALOG (per Portal an <body>) ═══ */
+.r-global-akte-dialog{display:flex;flex-direction:column;gap:14px;font-family:var(--on-schrift);color:var(--on-tinte)}
+.r-global-akte-dialog-felder{display:flex;flex-direction:column;gap:14px}
+.r-global-akte-dialog-felder>p{margin:0;font:400 13px/1.55 var(--on-schrift);color:var(--on-leise)}
+.r-global-akte-dialog-felder textarea.on-eingabe{min-height:120px}
+.r-global-akte-folge{display:flex;align-items:baseline;gap:9px;margin:0;padding:12px 14px;border-radius:14px;background:#f5f5f7;font:400 13.5px/1.5 var(--on-schrift);color:var(--on-text)}
+
+/* ═══ DIE GETEILTEN WERKZEUGE (Stationen-Editor, Dokumente & Unterschriften — auch im Chefbüro) ═══
+   Nur hier im Raum hell und ohne Blau: Farben über die Variablen des Werkzeugs, feste Blautöne einzeln überstimmt. */
+.r-global-akte-raum .gst.hell{--gst-text:#3a3a3c;--gst-stark:#1d1d1f;--gst-leise:#6e6e73;--gst-still:#8e8e93;--gst-linie:rgba(0,0,0,.08);--gst-flaeche:#f7f7f9;--gst-karte:#fff;--gst-eingabe:#fff;
+  --gst-hell:#1d1d1f;--gst-licht:#1d1d1f;--gst-blau:#1d1d1f;--gst-gruen:#1f7a50;--gst-gruen-flaeche:rgba(48,164,108,.1);--gst-rot:#c03a3f;--gst-rot-flaeche:rgba(229,72,77,.07);--gst-blau-flaeche:rgba(0,0,0,.045);
+  font-family:var(--on-schrift);gap:16px}
+.r-global-akte-raum .gst.hell .gst-kopf{border-radius:20px;background:#fff;border-color:rgba(0,0,0,.06);box-shadow:0 1px 2px rgba(0,0,0,.03)}
+.r-global-akte-raum .gst.hell .gst-auge{font:500 11px/1.2 var(--on-schrift);letter-spacing:.14em;color:var(--on-zart)}
+.r-global-akte-raum .gst.hell .gst-kopf-zahl b{font-weight:200}
+.r-global-akte-raum .gst.hell .gst-balken i.st-in_arbeit,.r-global-akte-raum .gst.hell .gst-balken i.st-beantragt{background:#aeaeb2}
+.r-global-akte-raum .gst.hell .gst-balken i.st-erledigt{background:#1d1d1f}
+.r-global-akte-raum .gst.hell .gst-karte{border-radius:20px;border-color:rgba(0,0,0,.07);scroll-margin:16px}
+.r-global-akte-raum .gst.hell .gst-karte.auf{border-color:rgba(0,0,0,.16);box-shadow:0 20px 40px -28px rgba(0,0,0,.35)}
+.r-global-akte-raum .gst.hell .gst-karte.geaendert{border-style:dashed;border-color:rgba(0,0,0,.32)}
+.r-global-akte-raum .gst.hell .gst-karte-kopf{min-height:58px;padding:14px 22px}
+.r-global-akte-raum .gst.hell .gst-inhalt{padding:2px 22px 20px}
+.r-global-akte-raum .gst.hell .gst-kopf{padding:18px 22px}
+.r-global-akte-raum .gst.hell .gfo-inhalt{padding:2px 22px 20px}
+.r-global-akte-raum .gst.hell .gfo-angaben .gfo-inhalt{padding-top:18px}
+.r-global-akte-raum .gst.hell .gfo-angaben .gst-auge{margin-top:0}
+.r-global-akte-raum .gst.hell .gst-karte.st-in_arbeit .gst-punkt,.r-global-akte-raum .gst.hell .gst-karte.st-beantragt .gst-punkt{border-color:#1d1d1f;background:rgba(0,0,0,.05);box-shadow:0 0 0 4px rgba(0,0,0,.05)}
+.r-global-akte-raum .gst.hell .gst-karte.st-erledigt .gst-punkt{border-color:transparent;background:#1d1d1f}
+.r-global-akte-raum .gst.hell .gst-karte:not(.st-in_arbeit):not(.st-beantragt):not(.st-erledigt) .gst-punkt{border-color:#c7c7cc}
+.r-global-akte-raum .gst.hell .gst-pille{border-color:transparent;background:#f2f2f4;color:var(--on-tinte);display:inline-flex;align-items:center;gap:6px}
+.r-global-akte-raum .gst.hell .gst-pille.blau::before,.r-global-akte-raum .gst.hell .gst-pille.gruen::before,.r-global-akte-raum .gst.hell .gst-pille.rot::before{content:"";width:7px;height:7px;border-radius:50%;background:#636366}
+.r-global-akte-raum .gst.hell .gst-pille.gruen::before{background:#30a46c}
+.r-global-akte-raum .gst.hell .gst-pille.rot::before{background:#e5484d}
+.r-global-akte-raum .gst.hell .gst-zustand.gut{color:var(--on-tinte)}
+.r-global-akte-raum .gst.hell .gst-segment{border:0;background:rgba(118,118,128,.12);border-radius:12px}
+.r-global-akte-raum .gst.hell .gst-segment button{min-height:32px;color:var(--on-text);font:400 12.5px/1 var(--on-schrift);border-radius:9px}
+.r-global-akte-raum .gst.hell .gst-segment button.an,.r-global-akte-raum .gst.hell .gst-segment button.an.st-erledigt{background:#fff;color:var(--on-tinte);font-weight:500;box-shadow:0 3px 8px rgba(0,0,0,.12),0 3px 1px rgba(0,0,0,.04)}
+.r-global-akte-raum .gst.hell .gst-label{font:500 12px/1.3 var(--on-schrift);color:var(--on-leise)}
+.r-global-akte-raum .gst.hell .gst-intern{font:500 11px/1 var(--on-schrift);letter-spacing:.06em}
+.r-global-akte-raum .gst.hell .gst-feld input,.r-global-akte-raum .gst.hell .gst-feld select,.r-global-akte-raum .gst.hell .gst-feld textarea,.r-global-akte-raum .gst.hell .gst-dokument input[type="file"]{
+  min-height:42px;padding:9px 12px;border-radius:12px;border-color:#d2d2d7;font:400 14.5px/1.4 var(--on-schrift)}
+.r-global-akte-raum .gst.hell .gst-feld input:focus,.r-global-akte-raum .gst.hell .gst-feld select:focus,.r-global-akte-raum .gst.hell .gst-feld textarea:focus{border-color:#636366;box-shadow:0 0 0 4px rgba(0,0,0,.08)}
+.r-global-akte-raum .gst.hell .gst-feld.fehler input,.r-global-akte-raum .gst.hell .gst-feld.fehler textarea,.r-global-akte-raum .gst.hell .gst-feld.fehler select{border-color:#e5484d;box-shadow:0 0 0 4px rgba(229,72,77,.12)}
+.r-global-akte-raum .gst.hell .gst-warnung{border-left-color:#aeaeb2}
+.r-global-akte-raum .gst.hell .gst-geheim code{border-radius:12px;border-color:#d2d2d7}
+.r-global-akte-raum .gst.hell .gst-geheim button,.r-global-akte-raum .gst.hell .gst-mini button{min-height:34px;padding:0 12px;border-radius:999px;border-color:#d2d2d7;background:#fff;color:var(--on-tinte);font:500 12.5px/1 var(--on-schrift)}
+.r-global-akte-raum .gst.hell .gst-knopf{min-height:38px;padding:0 18px;border-radius:999px;background:var(--on-knopf);box-shadow:inset 0 1px 0 rgba(255,255,255,.3),0 10px 22px -12px rgba(0,0,0,.45);font:500 13.5px/1 var(--on-schrift)}
+.r-global-akte-raum .gst.hell .gst-knopf.leise{background:#fff;border-color:#d2d2d7;color:var(--on-tinte);box-shadow:none}
+.r-global-akte-raum .gst.hell .gst-knopf:disabled{opacity:.5;box-shadow:none}
+.r-global-akte-raum .gst.hell .gst-kapital,.r-global-akte-raum .gst.hell .gst-dokument{border-radius:16px}
+/* Rückmeldungen des Werkzeugs: „flex: 1 1 260px“ (für die Fußzeile gedacht) machte sie in Spalten 260 px HOCH — hier nur in der Fußzeile breit. */
+.r-global-akte-raum .gst.hell .gst-meldung{flex:0 0 auto}
+.r-global-akte-raum .gst.hell .gst-fuss>.gst-meldung{flex:1 1 260px}
+.r-global-akte-raum .gst.hell p.gst-meldung.gut{color:var(--on-tinte);display:flex;align-items:baseline;gap:8px}
+.r-global-akte-raum .gst.hell p.gst-meldung.gut::before{content:"";flex:0 0 8px;width:8px;height:8px;border-radius:50%;background:#30a46c;transform:translateY(-1px)}
+.r-global-akte-raum .gst.hell div.gst-meldung{display:flex;flex-direction:column;align-items:flex-start;gap:8px;padding:12px 14px;border-radius:16px;background:#fff;border:1px solid rgba(0,0,0,.07);
+  color:var(--on-tinte);animation:on-meldung-ein .45s var(--on-feder) backwards}
+.r-global-akte-raum .gst.hell div.gst-meldung.schlecht{color:#c03a3f;border-color:rgba(229,72,77,.25)}
+.r-global-akte-raum .gst.hell div.gst-meldung .gfo-fehlt{color:var(--on-text)}
+.r-global-akte-raum .gst.hell .gst-scan{min-height:32px;align-items:center;border-radius:999px;color:var(--on-tinte)}
+.r-global-akte-raum .gst.hell .gfo-fehlend{background:#f7f7f9;border-color:rgba(0,0,0,.07);color:var(--on-text)}
+.r-global-akte-raum .gst.hell .gfo-fehlend b{display:flex;align-items:center;gap:8px;font-weight:500;color:var(--on-tinte)}
+.r-global-akte-raum .gst.hell .gfo-fehlend b::before{content:"";flex:0 0 8px;width:8px;height:8px;border-radius:50%;background:#e5484d}
+.r-global-akte-raum .gst.hell .gfo-pruefung.gut{background:#f7f7f9;color:var(--on-text)}
+.r-global-akte-raum .gst.hell .gfo-tabelle th{font-weight:500}
+.r-global-akte-raum .gst.hell .gfo-fiaon,.r-global-akte-raum .gst.hell .gfo-freigabe{border-radius:14px;border-color:rgba(0,0,0,.14)}
+.r-global-akte-raum .gst.hell .gst-haken{min-height:36px;font:400 13px/1.35 var(--on-schrift);color:var(--on-text)}
+/* Datei-Felder des Werkzeugs: der Knopf „Datei auswählen“ als leiser Office-Knopf (statt des grauen Knopfs des Browsers) */
+.r-global-akte-raum .gst.hell input[type="file"]{color:var(--on-leise);font:400 13px/1.3 var(--on-schrift);cursor:pointer}
+.r-global-akte-raum .gst.hell input[type="file"]::file-selector-button{margin-right:12px;min-height:30px;padding:0 14px;border-radius:999px;border:1px solid #d2d2d7;background:#fff;
+  color:var(--on-tinte);font:500 12.5px/1 var(--on-schrift);cursor:pointer;transition:border-color .2s,background .2s}
+.r-global-akte-raum .gst.hell input[type="file"]:hover::file-selector-button{border-color:#b9b9be;background:#fbfbfd}
+.r-global-akte-raum .gst.hell .gst-scan input[type="file"]{max-width:100%}
+
+/* Die Rückmeldung direkt unter dem geklickten Knopf des Werkzeugs (wenn seine eigene weit oben steht) */
+.r-global-akte-nah{flex:1 1 100%;display:block;width:100%;scroll-margin:24px}
+.r-global-akte-nah>p{margin:4px 0 0}
+.r-global-akte-raum .gst.hell .gst-knoepfe:has(>.r-global-akte-nah){flex-wrap:wrap;justify-content:flex-end;width:100%}
+.r-global-akte-raum .gst.hell .gst-fuss .r-global-akte-nah{text-align:right}
+.r-global-akte-raum .gst.hell .gst-knoepfe>.gst-knopf{flex-shrink:0}
+
+/* ═══ KONTEN & KARTEN (KontoKnoepfe, E-606 — das Bauteil gehört einer anderen Sitzung: hier nur Farben und Ruhe) ═══
+   Das Office gibt es dort nur dunkel; in diesem Raum ist es hell und ohne Blau. Der Dialog hängt am <body>. */
+.r-global-akte-raum .gl-ab-konten:not(:has(.kk)){display:none}
+.r-global-akte-raum .gl-ab-konten{gap:4px}
+.r-global-akte-raum .kk.kk-office{margin:0;gap:14px;color:var(--on-tinte);font-family:var(--on-schrift)}
+.r-global-akte-raum .kk-office .kk-auge{display:none}
+.r-global-akte-raum .kk-office .kk-kopf p{font:400 13.5px/1.5 var(--on-schrift);color:var(--on-leise)}
+.r-global-akte-raum .kk-office .kk-karten{gap:12px}
+.r-global-akte-raum .kk-office .kk-karte{grid-template-columns:minmax(0,1fr) auto;gap:4px 16px;align-content:start;padding:16px 18px;border:0;border-radius:18px;background:#f5f5f7}
+.r-global-akte-raum .kk-office .kk-karte>*{grid-column:1}
+.r-global-akte-raum .kk-office .kk-karte-kopf{gap:7px}
+.r-global-akte-raum .kk-office .kk-marke{padding:0;border-radius:0;background:none;color:var(--on-zart);font:500 11px/1.3 var(--on-schrift);letter-spacing:.14em}
+.r-global-akte-raum .kk-office .kk-wer{font:400 12.5px/1.3 var(--on-schrift);color:var(--on-leise)}
+.r-global-akte-raum .kk-office .kk-titel{font:400 16px/1.3 var(--on-schrift);color:var(--on-tinte)}
+.r-global-akte-raum .kk-office .kk-satz{font:400 13px/1.5 var(--on-schrift);color:var(--on-leise)}
+.r-global-akte-raum .kk-office .kk-status{display:flex;align-items:baseline;gap:8px;margin-top:4px;font:400 13px/1.4 var(--on-schrift);color:var(--on-text)}
+.r-global-akte-raum .kk-office .kk-status::before{content:"";flex:0 0 8px;width:8px;height:8px;border-radius:50%;background:#aeaeb2;transform:translateY(-1px)}
+.r-global-akte-raum .kk-office .kk-status.gut{color:var(--on-tinte)}
+.r-global-akte-raum .kk-office .kk-status.gut::before{background:#30a46c}
+.r-global-akte-raum .kk-office .kk-karte>.kk-knopf{grid-column:1 / -1;justify-self:start;margin-top:10px;min-height:42px;padding:0 18px;border:0;background:var(--on-knopf);color:#fff;font:500 14px/1.1 var(--on-schrift);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.3),0 10px 22px -12px rgba(0,0,0,.45);transition:transform .2s var(--on-kurve)}
+.r-global-akte-raum .kk-office .kk-karte>.kk-knopf:active:not(:disabled){transform:scale(.98)}
+.r-global-akte-raum .kk-office .kk-karte>.kk-knopf:disabled{opacity:1;background:#e5e5ea;color:var(--on-leise);box-shadow:none}
+.r-global-akte-raum .kk-office .kk-link{color:var(--on-tinte)}
+.r-global-akte-raum .kk-office .kk-meldung{padding:11px 14px;border-radius:14px;background:#f5f5f7;border:1px solid rgba(0,0,0,.06);color:var(--on-tinte);font:400 13.5px/1.5 var(--on-schrift)}
+.r-global-akte-raum .kk-office .kk-meldung.schlecht{background:#fff;color:#c03a3f;border-color:rgba(229,72,77,.25)}
+.r-global-akte-raum .kk button:focus-visible{outline:2px solid #1d1d1f}
+/* Der Mail-Dialog — nur, solange diese Akte offen ist */
+body:has(.r-global-akte-raum) .kk-schleier{background:rgba(29,29,31,.42);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+body:has(.r-global-akte-raum) .kk-dialog{border-radius:26px;color:#1d1d1f;font-family:Inter,system-ui,sans-serif;box-shadow:0 40px 90px -30px rgba(0,0,0,.5)}
+body:has(.r-global-akte-raum) .kk-dialog-kopf{padding:24px 26px 18px;border-bottom-color:rgba(0,0,0,.07)}
+body:has(.r-global-akte-raum) .kk-dialog-kopf h2{font-weight:300;font-size:26px;letter-spacing:-.015em}
+body:has(.r-global-akte-raum) .kk-dialog-kopf p,body:has(.r-global-akte-raum) .kk-laedt,body:has(.r-global-akte-raum) .kk-dialog .kk-leise,body:has(.r-global-akte-raum) .kk-liste li span,body:has(.r-global-akte-raum) .kk-mailkopf b{color:#6e6e73}
+body:has(.r-global-akte-raum) .kk-dialog .kk-marke{padding:0;border-radius:0;background:none;color:#6e6e73;font:500 11px/1.3 Inter,sans-serif;letter-spacing:.14em}
+body:has(.r-global-akte-raum) .kk-dialog .kk-zu{width:44px;height:44px;border:0;background:#f2f2f4;color:#3a3a3c}
+body:has(.r-global-akte-raum) .kk-dialog :is(.kk-mailkopf,.kk-frage){background:#f5f5f7;color:#3a3a3c}
+body:has(.r-global-akte-raum) .kk-dialog :is(.kk-rahmen,.kk-rahmen iframe){background:#f5f5f7;border-color:rgba(0,0,0,.08)}
+body:has(.r-global-akte-raum) .kk-dialog :is(.kk-block,.kk-rot,.kk-gelb){padding:16px 18px;border-radius:18px;background:#fff;border-color:rgba(0,0,0,.08);color:#3a3a3c}
+body:has(.r-global-akte-raum) .kk-dialog :is(.kk-block-titel,.kk-rot .kk-block-titel,.kk-gelb .kk-block-titel){display:flex;align-items:center;gap:8px;font:500 12.5px/1.35 Inter,sans-serif;letter-spacing:0;color:#1d1d1f}
+body:has(.r-global-akte-raum) .kk-dialog :is(.kk-rot,.kk-gelb) .kk-block-titel::before{content:"";flex:0 0 8px;width:8px;height:8px;border-radius:50%;background:#e5484d}
+body:has(.r-global-akte-raum) .kk-dialog .kk-gelb .kk-block-titel::before{background:#f5a524}
+body:has(.r-global-akte-raum) .kk-dialog .kk-taetigkeit{font-weight:400;color:#1d1d1f}
+body:has(.r-global-akte-raum) .kk-dialog .kk-zaehler{background:#f2f2f4;color:#3a3a3c}
+body:has(.r-global-akte-raum) .kk-dialog .kk-zaehler.schlecht{color:#c03a3f}
+body:has(.r-global-akte-raum) .kk-dialog .kk-liste li{border-top-color:rgba(0,0,0,.06)}
+body:has(.r-global-akte-raum) .kk-dialog .kk-liste li b{color:#1d1d1f}
+body:has(.r-global-akte-raum) .kk-dialog .kk-liste li.fehlt b{color:#c03a3f}
+body:has(.r-global-akte-raum) .kk-dialog .kk-liste li.leer b{color:#8e8e93}
+body:has(.r-global-akte-raum) .kk-dialog .kk-link{color:#1d1d1f}
+body:has(.r-global-akte-raum) .kk-dialog .kk-umschalter{gap:2px;padding:2px;border-radius:12px;background:rgba(118,118,128,.12);justify-self:start}
+body:has(.r-global-akte-raum) .kk-dialog .kk-umschalter button{border:0;border-radius:10px;background:transparent;color:#3a3a3c;font-weight:400}
+body:has(.r-global-akte-raum) .kk-dialog .kk-umschalter button[aria-pressed="true"]{background:#fff;color:#1d1d1f;font-weight:500;box-shadow:0 3px 8px rgba(0,0,0,.12)}
+body:has(.r-global-akte-raum) .kk-dialog .kk-knopf{min-height:44px;border:0;background:linear-gradient(#2c2c2e,#1d1d1f);font:500 14px/1 Inter,sans-serif}
+body:has(.r-global-akte-raum) .kk-dialog .kk-knopf.still{background:#fff;color:#1d1d1f;border:1px solid #d2d2d7}
+body:has(.r-global-akte-raum) .kk-dialog .kk-knopf:disabled{opacity:.45}
+body:has(.r-global-akte-raum) .kk-dialog .kk-meldung.schlecht{background:#fff;color:#c03a3f;border-color:rgba(229,72,77,.3)}
+body:has(.r-global-akte-raum) .kk-dialog button:focus-visible{outline:2px solid #1d1d1f}
+
+/* ── Bewegung ── */
+@keyframes r-global-akte-rein{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@keyframes r-global-akte-blitz{0%{background:#fff;box-shadow:0 0 0 2px rgba(0,0,0,.18)}100%{background:#fafafb;box-shadow:0 0 0 0 rgba(0,0,0,0)}}
+@keyframes r-global-akte-puls{0%,100%{box-shadow:0 0 0 0 rgba(99,99,102,.35)}50%{box-shadow:0 0 0 5px rgba(99,99,102,0)}}
+
+/* Hover nur, wo es eine Maus gibt — am Handy bliebe der Zustand nach dem Tippen stehen. */
+@media (hover:hover){
+  .r-global-akte-zurueck:hover{border-color:#b9b9be;transform:translateX(-2px);box-shadow:0 6px 16px -10px rgba(0,0,0,.3)}
+  .r-global-akte-raum .gl-knoepfe a.pi-knopf.still:hover{border-color:#b9b9be;background:#fbfbfd}
+  .r-global-akte-weiss:hover{background:#f2f2f4;transform:translateY(-1px)}
+  .r-global-akte-weiss:hover svg,.r-global-akte-textlink:hover svg{transform:translateX(2px)}
+  button.r-global-akte-kachel:hover{background:rgba(255,255,255,.84);box-shadow:inset 0 1px 0 #fff,0 1px 2px rgba(0,0,0,.038),0 30px 60px -34px rgba(0,0,0,.375)}
+  button.r-global-akte-kachel:hover .r-global-akte-kachel-fuss{transform:translateX(3px)}
+  .r-global-akte-reiter>button:not(.an):hover{background:rgba(255,255,255,.55)}
+  .r-global-akte-unter-reiter>button:hover{color:var(--on-tinte)}
+  .r-global-akte-hoch:hover{color:var(--on-tinte);background:rgba(0,0,0,.04)}
+  .on-dialog .on-knopf.r-global-akte-gefahr:hover:not(:disabled){background:rgba(229,72,77,.05)}
+  .r-global-akte-etappe:hover:not(:disabled){transform:translateY(-2px);border-color:#c7c7cc;box-shadow:0 14px 28px -20px rgba(0,0,0,.35)}
+  .r-global-akte-etappe.jetzt:hover:not(:disabled){border-color:var(--on-tinte)}
+  .r-global-akte-gefahr-text:hover:not(:disabled),.r-global-akte-raum .gl-textknopf.rot:hover:not(:disabled){background:rgba(229,72,77,.08);color:#c03a3f}
+  .r-global-akte-datei:hover{border-color:#8e8e93;background:#fff;color:var(--on-tinte)}
+  .r-global-akte-gr-kopie:not(.an):hover{border-color:#b9b9be;background:#fbfbfd}
+  .r-global-akte-raum .gst.hell .gst-karte:hover{border-color:rgba(0,0,0,.14);box-shadow:0 12px 26px -20px rgba(0,0,0,.3)}
+  .r-global-akte-raum .gst.hell .gst-geheim button:hover,.r-global-akte-raum .gst.hell .gst-mini button:hover{border-color:#b9b9be}
+  .r-global-akte-raum .gst.hell .gst-knopf:hover:not(:disabled){box-shadow:inset 0 1px 0 rgba(255,255,255,.3),0 14px 26px -12px rgba(0,0,0,.5)}
+  .r-global-akte-raum .gst.hell .gst-knopf.leise:hover:not(:disabled){box-shadow:none;border-color:#b9b9be;background:#fbfbfd}
+}
+
+/* ── Rechner: zwei Spalten, wo zwei Dinge nebeneinander Sinn ergeben ── */
+@media (min-width:1100px){
+  .r-global-akte-panel.zwei{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}
+  .r-global-akte-panel.zwei>:is(.r-global-akte-bereich-kopf,.gl-ab-doks){grid-column:1 / -1}
+  .r-global-akte-panel.verlauf{display:grid;grid-template-columns:minmax(320px,.8fr) minmax(0,1.4fr);align-items:start}
+}
+/* ── Rechner mit wenig Breite ── */
+@media (max-width:1279px){
+  .r-global-akte-kacheln{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .r-global-akte-naechst.on-kennzahl{grid-column:1 / -1;min-height:0}
+  .r-global-akte-ueberblick{grid-template-columns:minmax(0,1fr) 300px}
+  .r-global-akte-raum .gl-etappen{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .r-global-akte-skelett-reihe{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+
+/* ── TELEFON ── */
+@media (max-width:1099px){
+  .r-global-akte-ueberblick{grid-template-columns:minmax(0,1fr)}
+}
+@media (max-width:899px){
+  .r-global-akte-raum{padding-bottom:96px}
+  .r-global-akte-kopf{padding:4px 0 0}
+  .r-global-akte-ortzeile{gap:2px 12px;width:100%}
+  .r-global-akte-ortzeile .r-global-akte-zurueck{border:0;background:none;padding:0 4px 0 0}
+  .r-global-akte-neu{margin-left:auto}
+  .r-global-akte-kopf-reihe{gap:14px}
+  .r-global-akte-kopf-text{flex-basis:100%}
+  .r-global-akte-kopf-tun{width:100%;align-items:stretch}
+  .r-global-akte-kopf-tun>.r-global-akte-erklaert{text-align:left}
+  .r-global-akte-zurueck,.r-global-akte-neu,.r-global-akte-textknopf{min-height:44px}
+  .r-global-akte-name.on-titel{font-size:32px;margin-top:4px}
+  .r-global-akte-satz.on-unter{margin-top:6px;font-size:15px}
+  .r-global-akte-chips{margin-top:10px;gap:6px}
+  .r-global-akte-raum .gl-knoepfe{width:100%}
+  /* Erste Reihe: Anrufen groß, E-Mail daneben. Zweite Reihe: die drei Papier-Knöpfe gleich breit. */
+  .r-global-akte-raum .gl-knoepfe>.on-knopf,.r-global-akte-raum .gl-knoepfe>.on-leise-knopf,.r-global-akte-raum .gl-knoepfe>a.pi-knopf.still{flex:1 1 28%;min-width:0;min-height:48px;padding:0 10px;font-size:13px;line-height:1.2;white-space:normal;text-align:center}
+  .r-global-akte-raum .gl-knoepfe>.on-knopf:first-child{flex:1 1 58%;font-size:15px}
+  .r-global-akte-raum .gl-knoepfe>.on-knopf:first-child+.on-leise-knopf{flex:0 1 32%;font-size:14px}
+  .r-global-akte-textlink{flex:1 1 100%;justify-content:center;min-height:44px}
+  .r-global-akte-kacheln{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .r-global-akte-kachel.on-kennzahl{min-height:128px;padding:14px 15px 12px;border-radius:22px}
+  .r-global-akte-kachel.on-kennzahl b{font-size:34px}
+  .r-global-akte-kachel.on-kennzahl b.r-global-akte-kachel-wort{font-size:26px}
+  .r-global-akte-naechst.on-kennzahl{padding:16px 18px;border-radius:22px}
+  .r-global-akte-weiss{min-height:44px}
+  .r-global-akte-skelett-reihe{grid-template-columns:repeat(2,minmax(0,1fr))}
+
+  .r-global-akte-platz{gap:14px;scroll-margin-top:8px}
+  /* Die Reiter wischt man waagerecht bis an den Bildrand: weiße Pillen, die gewählte in Graphit (wie im Entwurf). */
+  .r-global-akte-reiter{align-self:stretch;gap:6px;max-width:none;margin:0 -12px;padding:2px 12px;border-radius:0;background:none;-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 40px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 40px),transparent)}
+  .r-global-akte-reiter>button{min-height:44px;padding:0 16px;border-radius:999px;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.05)}
+  .r-global-akte-reiter>button.an{background:var(--on-tinte);color:#fff;box-shadow:none}
+  .r-global-akte-reiter>button.an em{color:rgba(255,255,255,.78)}
+  .r-global-akte-reiter>button:last-child{margin-right:26px}
+  .r-global-akte-unter-reiter{gap:22px;-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent)}
+  .r-global-akte-unter-reiter>button:last-child{margin-right:26px}
+  .r-global-akte-spalte,.r-global-akte-tafel,.r-global-akte-panel,.r-global-akte-ueberblick{gap:12px}
+  .r-global-akte-raum .gl-nicht.r-global-akte-nicht{padding:16px 14px 8px;border-radius:20px}
+  .r-global-akte-still .on-knopf,.r-global-akte-still .on-leise-knopf{min-height:48px;width:100%}
+  .r-global-akte-hoch{min-height:48px}
+  .r-global-akte-raum .kk-office .kk-karten{grid-template-columns:minmax(0,1fr)}
+  .r-global-akte-raum .kk-office .kk-karte{padding:14px}
+  .r-global-akte-raum .kk-office .kk-karte>.kk-knopf{justify-self:stretch;min-height:48px;width:100%}
+  .r-global-akte-raum .kk-office .kk-link,body:has(.r-global-akte-raum) .kk-dialog :is(.kk-link,.kk-umschalter button){min-height:44px}
+  .r-global-akte-block{padding:16px 14px;border-radius:20px}
+  .r-global-akte-felder,.r-global-akte-upload-reihe,.r-global-akte-frist-form{grid-template-columns:minmax(0,1fr)}
+  .r-global-akte-tun>.on-knopf,.r-global-akte-tun>.on-leise-knopf{flex:1 1 100%;min-height:48px}
+  .r-global-akte-tun .on-knopf.klein,.r-global-akte-tun .on-leise-knopf.klein,.r-global-akte-block-kopf .on-knopf.klein,.r-global-akte-raum .on-leise-knopf.klein{min-height:44px}
+  .r-global-akte-block-kopf>.on-knopf{flex:1 1 100%}
+  .r-global-akte-frist{grid-template-columns:auto minmax(0,1fr);padding:12px}
+  .r-global-akte-frist-tun{grid-column:1 / -1;flex-wrap:wrap}
+  .r-global-akte-frist-tun>*{flex:1 1 0}
+  .r-global-akte-gefahr-text,.r-global-akte-raum .gl-textknopf.rot{min-height:44px;border:1px solid #d2d2d7;background:#fff}
+  .r-global-akte-doks li{align-items:stretch}
+  .r-global-akte-dok-tun{width:100%}
+  .r-global-akte-dok-tun>a,.r-global-akte-dok-tun>button{flex:1 1 0}
+  .r-global-akte-paare>div{grid-template-columns:minmax(0,1fr);gap:2px}
+  .r-global-akte-paare dd a{display:inline-flex;align-items:center;min-height:44px}
+  .r-global-akte-verlauf li{grid-template-columns:10px minmax(0,1fr)}
+  .r-global-akte-verlauf time{grid-column:2;grid-row:2}
+  .r-global-akte-raum .gl-nicht.r-global-akte-nicht summary,.r-global-akte-mehr>summary,.r-global-akte-erledigt>summary{min-height:44px}
+  .r-global-akte-gr-felder>div{grid-template-columns:minmax(0,1fr);gap:4px}
+  .r-global-akte-gr-zeile>.on-knopf{flex:1 1 100%;min-height:48px}
+  .r-global-akte-gr-kopie,.r-global-akte-gr-links a,.r-global-akte-gr-haken{min-height:44px}
+  .r-global-akte-gr-kopf{flex-wrap:wrap}
+  /* Häkchen: 44 px Tippfläche, das Kästchen bleibt 22 px (die Fläche ragt per negativem Rand über) */
+  .r-global-akte-raum input[type="checkbox"],.r-global-akte-dialog input[type="checkbox"]{flex-basis:44px;width:44px;height:44px;margin:-11px}
+  .r-global-akte-raum .r-global-akte-schalter>input[type="checkbox"]{width:100%;height:100%;margin:0}
+  /* Die geteilten Werkzeuge am Handy: jede Tippfläche 44 px, Tabellen rollen in sich */
+  .r-global-akte-raum .gst.hell .gst-segment button,.r-global-akte-raum .gst.hell .gst-knopf,.r-global-akte-raum .gst.hell .gst-geheim button,.r-global-akte-raum .gst.hell .gst-mini button,
+  .r-global-akte-raum .gst.hell .gst-feld input,.r-global-akte-raum .gst.hell .gst-feld select,.r-global-akte-raum .gst.hell .gst-dokument input[type="file"],.r-global-akte-raum .gst.hell .gst-scan,
+  .r-global-akte-raum .gst.hell .gfo-knoepfe a,.r-global-akte-raum .gst.hell .gst-haken,.r-global-akte-raum .gst.hell .gst-dokument a{min-height:44px}
+  .r-global-akte-raum .gst.hell .gst-dokument a{display:inline-flex;align-items:center}
+  /* Knöpfe in der Karte untereinander, volle Breite (wie überall im Office am Handy) */
+  .r-global-akte-raum .gst.hell .gfo-knoepfe{flex-direction:column;align-items:stretch;width:100%;margin-left:0}
+  .r-global-akte-raum .gst.hell .gfo-knoepfe>a.gst-knopf{justify-content:center}
+  .r-global-akte-raum .gst.hell .gst-kopf,.r-global-akte-raum .gst.hell .gst-karte-kopf{padding:14px}
+  .r-global-akte-raum .gst.hell .gfo-inhalt{padding:2px 14px 14px}
+  .r-global-akte-nah{flex-basis:auto}
+  .r-global-akte-raum .gst.hell .gfo-knoepfe>.gst-knopf{width:100%}
+  .r-global-akte-raum .gst.hell .gfo-fiaon,.r-global-akte-raum .gst.hell .gfo-freigabe{display:flex;flex-direction:column;align-items:stretch;width:100%}
+  .r-global-akte-raum .gst.hell .gfo-fiaon>.gst-knopf,.r-global-akte-raum .gst.hell .gfo-freigabe>.gst-knopf{width:100%}
+  .r-global-akte-raum .gst.hell .gst-fuss>.gst-knoepfe{width:100%;margin-left:0}
+  .r-global-akte-raum .gst.hell .gst-fuss>.gst-knoepfe>.gst-knopf{flex:1 1 0}
+  .r-global-akte-raum .gst.hell .gst-dokument-zeile>.gst-knopf{flex:1 1 100%}
+  .r-global-akte-raum .gst.hell .gfo-tabelle{display:block;max-width:100%;overflow-x:auto}
+  .r-global-akte-raum .gst.hell .gst-inhalt{padding:2px 14px 14px}
+  /* Bausteine: „.on-dialog.breit“ schlägt am Handy „width:100%“ (Blatt 24 px zu schmal) — für die Dialoge dieses Raums volle Breite. */
+  .on-dialog.breit:has(.r-global-akte-dialog){width:100%}
+}
+
+/* ── Ohne Bewegung: auch in der alten Ansicht alles still (im neuen Rahmen macht es office-neu.css) ── */
+@media (prefers-reduced-motion:reduce){
+  .r-global-akte-haken path{stroke-dashoffset:0}
+  .r-global-akte-raum,.r-global-akte-raum *,.r-global-akte-raum *::before,.r-global-akte-raum *::after,.r-global-akte-dialog *{animation:none!important;transition:none!important}
+}

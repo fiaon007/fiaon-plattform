@@ -1,0 +1,684 @@
+/* ═══════════════════════════════════════════════════════════════════════════
+   RAUM „ONBOARDING“ (Startgespräche Privat) IM NEUEN OFFICE (E-567, 09.12.2026) — Präfix .r-onboarding-
+   C: großer dünner Titel, die EINE dunkle Karte „Als Nächstes“, Kacheln mit je einer dünnen Zahl (= Filter).
+   B: Arbeitsplatz — links die Liste nach Tagen, rechts die Akte des gewählten Termins (Handy: Liste → Akte mit „Zurück“).
+   Kein Blau: Weiß, Milchglas, Grau, Graphit — Farbe nur als kleiner Punkt. Inter 200/300/400/500, nie 600+.
+   Gilt in beiden Ansichten (in der alten steht der Raum in der hellen Fläche des alten Rahmens).
+   Geteilte Teile werden NUR in einem Rahmen dieses Raums umgefärbt — außerhalb bleiben sie, wie sie waren:
+     .r-onboarding           der Raum selbst
+     .r-onboarding-portal    Inhalt der Dialoge des Raums (der Dialog-Baustein hängt selbst am body)
+     .r-onboarding-zusage    die Verpflichtungserklärung (Portal am body, Bauteil aus vertrieb-zusage.tsx)
+     .r-onboarding-ck        das Gesprächs-Cockpit in Hell (Kopf, Körper, Fuß; Cockpit hängt per FiaonEbene am body)
+   ═══════════════════════════════════════════════════════════════════════════ */
+.r-onboarding{color:var(--on-tinte);font-family:var(--on-schrift);-webkit-font-smoothing:antialiased}
+.r-onboarding,.r-onboarding *,.r-onboarding *::before,.r-onboarding *::after{box-sizing:border-box}
+.r-onboarding button{font-family:inherit}
+.r-onboarding :is(button,a,summary,[tabindex]:not([tabindex="-1"])):focus-visible{outline:2px solid var(--on-tinte);outline-offset:2px}
+/* Felder zeigen den Fokus mit ihrem eigenen ruhigen Ring (Rand + Schein), nicht mit dem harten Umriss */
+.r-onboarding :is(input:not([type="checkbox"]),select,textarea):focus-visible{outline:none}
+.r-onboarding [tabindex="-1"]:focus{outline:none}
+
+/* Nachprüfung: keine Witwen (ein Wort allein in der letzten Zeile) in Sätzen und Hinweisen */
+.r-onboarding :is(p,small,.r-onboarding-naechst-text,.on-unter,.r-onboarding-tipp,.r-onboarding-gut-text){text-wrap:pretty}
+
+/* ── Kopf: rechts ein leiser Hinweis, woher die Zahlen kommen — nur Text (sah vorher aus wie ein Knopf) ── */
+.r-onboarding-umfang{display:inline-flex;align-items:center;gap:8px;padding:0;font:400 12.5px/1.3 var(--on-schrift);color:var(--on-leise);white-space:nowrap}
+
+/* ═══ C · „Als Nächstes“ und die Kacheln ═══════════════════════════════════════════════════════════════════════ */
+.r-onboarding-oben{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));grid-auto-rows:minmax(150px,auto);gap:14px}
+
+/* Die EINE dunkle Stelle der Seite */
+.r-onboarding-naechst{grid-column:span 2;grid-row:span 2;position:relative;overflow:hidden;display:flex;flex-direction:column;min-width:0;min-height:314px;padding:24px 24px 18px;border-radius:28px;color:#fff;
+  background:radial-gradient(90% 70% at 90% 0%,rgba(255,255,255,.14),rgba(255,255,255,0) 62%),linear-gradient(160deg,#2c2c2e 0%,#1d1d1f 55%,#0f0f11 100%);
+  box-shadow:0 30px 60px -40px rgba(0,0,0,.64);animation:on-hoch .8s var(--on-kurve) backwards}
+.r-onboarding-naechst::after{content:"";position:absolute;right:-30%;top:-40%;width:80%;height:80%;border-radius:50%;background:radial-gradient(closest-side,rgba(255,255,255,.1),rgba(255,255,255,0));pointer-events:none;
+  animation:r-onboarding-schein 9s ease-in-out infinite alternate}
+.r-onboarding .r-onboarding-naechst-innen{position:relative;z-index:1;display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;flex-wrap:nowrap;gap:0;flex:1;min-height:0}
+.r-onboarding-naechst-auge{font:500 11px/1.3 var(--on-schrift);letter-spacing:.14em;text-transform:uppercase;color:rgba(255,255,255,.8)}
+.r-onboarding-countdown{display:flex;align-items:center;gap:12px;margin-top:16px;font:200 clamp(34px,3.2vw,46px)/1.04 var(--on-schrift);letter-spacing:-.025em;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.r-onboarding-countdown.lang{font-size:clamp(28px,2.35vw,34px)}
+.r-onboarding-countdown .on-punkt-farbe{width:10px;height:10px;flex:0 0 10px;animation:r-onboarding-puls 1.8s ease-out infinite}
+.r-onboarding-naechst-name{margin-top:14px;font:400 19px/1.3 var(--on-schrift);overflow-wrap:anywhere}
+.r-onboarding-naechst-name.gross{margin-top:18px;font:300 25px/1.22 var(--on-schrift);letter-spacing:-.01em}
+.r-onboarding-naechst-zeit{display:flex;align-items:center;flex-wrap:wrap;gap:6px 10px;margin-top:6px;font:400 13.5px/1.45 var(--on-schrift);color:rgba(255,255,255,.86);font-variant-numeric:tabular-nums}
+.r-onboarding-naechst-art{display:inline-flex;align-items:center;gap:6px;padding:3px 9px;border-radius:999px;background:rgba(255,255,255,.12);font:500 11px/1.3 var(--on-schrift);font-style:normal;color:#fff}
+.r-onboarding-naechst-art i{width:6px;height:6px;border-radius:50%;background:#aeaeb2}
+.r-onboarding-naechst-text{margin-top:8px;font:400 13.5px/1.5 var(--on-schrift);color:rgba(255,255,255,.76);display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.r-onboarding-naechst-knoepfe{margin-top:auto;padding-top:18px;display:flex;flex-wrap:wrap;gap:8px}
+/* Oben der große weiße Knopf über die ganze Breite, darunter „Anrufen“ und „Akte“ nebeneinander — bei jeder Breite gleich */
+.r-onboarding-naechst-knoepfe>*{flex:1 1 calc(50% - 4px)}
+.r-onboarding-naechst-knoepfe>.r-onboarding-weiss{flex-basis:100%}
+.r-onboarding-weiss,.r-onboarding-glas{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 18px;border-radius:999px;font:500 14px/1 var(--on-schrift);text-decoration:none;white-space:nowrap;cursor:pointer;
+  transition:transform .2s var(--on-kurve),background .2s,box-shadow .25s,border-color .2s}
+.r-onboarding-weiss{flex:1 1 auto;border:0;background:#fff;color:#1d1d1f;box-shadow:0 12px 24px -14px rgba(0,0,0,.6)}
+.r-onboarding-glas{border:1px solid rgba(255,255,255,.34);background:rgba(255,255,255,.12);color:#fff}
+/* Nachprüfung: Hover nur mit Maus — am Handy blieb der weiße Knopf nach dem Tippen grau und angehoben */
+@media (hover:hover){
+  .r-onboarding-weiss:hover{background:#f2f2f4;transform:translateY(-1px)}
+  .r-onboarding-glas:hover{background:rgba(255,255,255,.22);border-color:rgba(255,255,255,.5)}
+  .r-onboarding-naechst-leise:hover{color:#fff;text-decoration-color:rgba(255,255,255,.75)}
+}
+.r-onboarding-weiss:active,.r-onboarding-glas:active{transform:scale(.97)}
+.r-onboarding-weiss:disabled{opacity:.6;cursor:default;transform:none}
+.r-onboarding-naechst-leise{align-self:flex-start;margin:8px 0 -6px -2px;min-height:36px;padding:4px 2px;border:0;background:none;color:rgba(255,255,255,.72);font:400 13px/1.2 var(--on-schrift);cursor:pointer;
+  text-decoration:underline;text-decoration-color:rgba(255,255,255,.3);text-underline-offset:3px;transition:color .2s,text-decoration-color .2s}
+/* Nachprüfung: Der Tastatur-Fokus auf der dunklen Karte ist WEISS (vorher graphit auf graphit — die allgemeine Regel
+   oben war stärker). Spezifität 0,5,0 schlägt sie. */
+.r-onboarding .r-onboarding-naechst :is(button,a,[tabindex]:not([tabindex="-1"])):focus-visible{outline:2px solid #fff;outline-offset:3px}
+.r-onboarding-naechst-leer{display:flex;flex-direction:column;flex:1;min-height:0}
+.r-onboarding-naechst-laedt{display:flex;flex-direction:column;gap:14px;padding-top:4px}
+.r-onboarding-naechst-laedt i{display:block;height:12px;border-radius:8px;background:linear-gradient(90deg,rgba(255,255,255,.06),rgba(255,255,255,.16),rgba(255,255,255,.06));background-size:400px 100%;animation:on-schimmer 1.4s linear infinite}
+.r-onboarding-naechst-laedt i:nth-child(1){width:42%}
+.r-onboarding-naechst-laedt i:nth-child(2){width:72%;height:40px}
+.r-onboarding-naechst-laedt i:nth-child(3){width:56%}
+
+/* Die Kacheln: je eine dünne Zahl und eine Zeile, die sagt, was sie zählt. Antippen = Filter für die Liste.
+   Nachprüfung: Die Beschriftung hat Platz für zwei Zeilen und die volle Breite, die Zahl steht in festem Abstand darunter
+   (Punkt bzw. Haken rechts in ihrer Zeile) — so stehen alle Zahlen einer Reihe auf einer Linie. */
+.r-onboarding-kachel{position:relative;display:flex;flex-direction:column;gap:6px;min-width:0;min-height:150px;padding:17px 18px 15px;border-radius:28px;border:1px solid var(--on-kante);text-align:left;font:inherit;color:var(--on-tinte);
+  background:var(--on-glas);box-shadow:var(--on-schatten);-webkit-backdrop-filter:blur(26px) saturate(170%);backdrop-filter:blur(26px) saturate(170%);
+  animation:on-hoch .7s var(--on-kurve) backwards;animation-delay:calc(var(--i,0) * 60ms);
+  transition:transform .35s var(--on-kurve),box-shadow .35s var(--on-kurve),background .25s,border-color .25s}
+button.r-onboarding-kachel{cursor:pointer}
+@media (hover:hover){button.r-onboarding-kachel:hover{transform:translateY(-3px);background:rgba(255,255,255,.88);box-shadow:inset 0 1px 0 #fff,0 1px 2px rgba(0,0,0,.04),0 30px 60px -34px rgba(0,0,0,.38)}}
+button.r-onboarding-kachel:active{transform:scale(.985)}
+.r-onboarding-kachel>span{min-height:2.7em;font:500 11px/1.35 var(--on-schrift);letter-spacing:.14em;text-transform:uppercase;color:var(--on-zart)}
+.r-onboarding-kachel>b{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:12px;font:200 40px/1 var(--on-schrift);letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.r-onboarding-kachel-zahl{min-width:0}
+.r-onboarding-kachel>b>i{flex:0 0 auto}
+.r-onboarding-kachel>small{margin-top:auto;font:400 12.5px/1.4 var(--on-schrift);color:var(--on-leise)}
+.r-onboarding-kachel.an{background:#fff;border-color:var(--on-tinte);box-shadow:0 0 0 1px var(--on-tinte),0 24px 48px -30px rgba(0,0,0,.45)}
+.r-onboarding-kachel.an>span{color:var(--on-tinte)}
+.r-onboarding-kachel-an{flex:0 0 22px;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;background:var(--on-tinte);color:#fff;font-style:normal;
+  animation:r-onboarding-plopp .45s var(--on-feder) backwards}
+.r-onboarding-kachel.still{background:rgba(255,255,255,.5);box-shadow:inset 0 1px 0 rgba(255,255,255,.9),0 1px 2px rgba(0,0,0,.03);-webkit-backdrop-filter:none;backdrop-filter:none}
+
+/* Ziel des Gesprächs: eine ruhige Zeile */
+.r-onboarding-ziel{align-items:baseline;animation:on-ein .6s .18s var(--on-kurve) backwards}
+.r-onboarding-ziel b{font-weight:500;color:var(--on-tinte)}
+
+/* ═══ B · Arbeitsplatz ═══════════════════════════════════════════════════════════════════════════════════════════ */
+.r-onboarding-flaeche-anker{display:flex;flex-direction:column;gap:12px;min-width:0;scroll-margin-top:14px}
+/* .ob-block bleibt als Rundgang-Ziel — sein altes dunkles Glas wird hier aufgehoben */
+.r-onboarding .r-onboarding-flaeche{grid-template-columns:minmax(330px,410px) minmax(0,1fr);min-height:56vh;padding:0;border-radius:28px;color:var(--on-tinte);
+  background:var(--on-glas);border:1px solid var(--on-kante);box-shadow:var(--on-schatten);-webkit-backdrop-filter:blur(26px) saturate(170%);backdrop-filter:blur(26px) saturate(170%)}
+.r-onboarding .r-onboarding-flaeche-wartende{grid-template-columns:minmax(350px,430px) minmax(0,1fr)}
+.r-onboarding .r-onboarding-liste{padding:16px 10px 16px}
+.r-onboarding-liste-kopf{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;align-items:start;padding:4px 10px 12px}
+.r-onboarding-liste-kopf h2{margin:0;font:300 22px/1.2 var(--on-schrift);letter-spacing:-.01em}
+.r-onboarding-liste-kopf p{margin:5px 0 0;font:400 13px/1.45 var(--on-schrift);color:var(--on-leise)}
+.r-onboarding-liste-zahl{font:200 34px/1 var(--on-schrift);font-variant-numeric:tabular-nums}
+.r-onboarding .r-onboarding-zuruecksetzen{grid-column:1/-1;justify-self:start;margin-top:8px;gap:6px;animation:r-onboarding-plopp .4s var(--on-feder) backwards}
+@media (hover:hover){.r-onboarding .r-onboarding-zuruecksetzen:hover{border-color:#b9b9be;background:#fbfbfd}}
+
+.r-onboarding-zeilen{display:flex;flex-direction:column}
+.r-onboarding-tag{display:flex;align-items:center;gap:10px;padding:16px 12px 6px;font:500 11px/1.3 var(--on-schrift);letter-spacing:.14em;text-transform:uppercase;color:var(--on-zart)}
+.r-onboarding-tag::after{content:"";flex:1;height:1px;background:var(--on-linie)}
+.r-onboarding-zeilen>div:first-child>.r-onboarding-tag{padding-top:4px}
+.r-onboarding-tag.heute{color:var(--on-tinte)}
+.r-onboarding-zeile{position:relative;display:grid;grid-template-columns:52px minmax(0,1fr) auto;gap:12px;align-items:center;width:100%;min-height:60px;padding:10px 12px;border:0;border-radius:14px;background:transparent;
+  color:var(--on-tinte);text-align:left;font:inherit;cursor:pointer;transition:background .22s var(--on-kurve);animation:on-ein .45s var(--on-kurve) backwards;animation-delay:calc(var(--i,0) * 28ms)}
+.r-onboarding-zeile+.r-onboarding-zeile::before{content:"";position:absolute;left:12px;right:12px;top:0;height:1px;background:var(--on-linie);transition:opacity .2s}
+@media (hover:hover){.r-onboarding-zeile:hover{background:rgba(0,0,0,.028)}}
+.r-onboarding-zeile.an{background:rgba(0,0,0,.06)}
+.r-onboarding-zeile.an::before,.r-onboarding-zeile.an+.r-onboarding-zeile::before{opacity:0}
+.r-onboarding-zeile:active{transform:scale(.995)}
+.r-onboarding-zeit{display:flex;flex-direction:column;gap:3px}
+.r-onboarding-zeit b{font:300 19px/1 var(--on-schrift);letter-spacing:-.01em;font-variant-numeric:tabular-nums}
+.r-onboarding-zeit small{font:400 11.5px/1.2 var(--on-schrift);color:var(--on-zart)}
+.r-onboarding-zeile-text{min-width:0}
+.r-onboarding-zeile-text b{display:block;font:500 14px/1.3 var(--on-schrift);overflow-wrap:anywhere}
+.r-onboarding-zeile-text small{display:block;margin-top:2px;font:400 12.5px/1.4 var(--on-schrift);color:var(--on-leise);font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.r-onboarding-stand{display:inline-flex;align-items:center;gap:6px;font:400 11.5px/1.3 var(--on-schrift);color:var(--on-zart);white-space:nowrap}
+.r-onboarding-stand small{margin-left:-3px;font:inherit;font-variant-numeric:tabular-nums}
+.r-onboarding-stand .on-punkt-farbe{transition:transform .3s var(--on-feder)}
+.r-onboarding-zeile.an .r-onboarding-stand,.r-onboarding-wzeile.an .r-onboarding-stand{color:var(--on-tinte)}
+.r-onboarding-zeile.an .r-onboarding-stand .on-punkt-farbe,.r-onboarding-wzeile.an .r-onboarding-stand .on-punkt-farbe{transform:scale(1.25)}
+
+/* ── Die Akte rechts ── (unten Luft: Rundgang- und Telefon-Knopf liegen fest unten rechts — das Ende der Akte, Notiz
+   und Verlauf, lässt sich darüber hinaus rollen und liegt nie unter ihnen) */
+.r-onboarding .r-onboarding-akte{padding:24px 28px 110px}
+.r-onboarding-akte-innen{display:flex;flex-direction:column;min-width:0;animation:r-onboarding-rein .42s var(--on-kurve) backwards}
+.r-onboarding-akte-auge{font-size:11px;letter-spacing:.14em}
+.r-onboarding-titel{margin:8px 0 0;font:300 30px/1.15 var(--on-schrift);letter-spacing:-.015em;overflow-wrap:anywhere}
+.r-onboarding-zeitzeile{margin:8px 0 0;font:400 15px/1.5 var(--on-schrift);color:var(--on-text);font-variant-numeric:tabular-nums}
+.r-onboarding-zeitzeile .dran{color:var(--on-tinte);font-weight:500}
+.r-onboarding-chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.r-onboarding-chips .on-marke-chip{white-space:normal}
+.r-onboarding-chip-leise{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:999px;background:#f2f2f4;font:400 12px/1.3 var(--on-schrift);color:var(--on-text);overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+.r-onboarding-chip-leise>i{width:7px;height:7px;flex:0 0 7px;border-radius:50%;background:#aeaeb2}
+.r-onboarding-knoepfe{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px}
+.r-onboarding-knoepfe .on-knopf,.r-onboarding-knoepfe .on-leise-knopf{min-height:42px;padding:0 18px;font-size:14px}
+.r-onboarding-tipp{display:flex;align-items:baseline;gap:9px;margin:14px 0 0;font:400 13px/1.5 var(--on-schrift);color:var(--on-leise)}
+.r-onboarding-tipp>i{transform:translateY(-1px)}
+.r-onboarding-weitere{margin-top:20px;padding:16px 18px 18px;border-radius:20px;background:rgba(246,246,248,.94);border:1px solid rgba(0,0,0,.045);animation:on-ein .45s .05s var(--on-kurve) backwards}
+.r-onboarding-weitere h3{margin:0 0 12px;font:500 14px/1.35 var(--on-schrift);color:var(--on-tinte)}
+.r-onboarding-weitere-reihe{display:flex;flex-wrap:wrap;gap:8px}
+.r-onboarding-weitere-reihe .on-leise-knopf{min-height:40px;font-size:13.5px}
+.r-onboarding-weitere-reihe .on-leise-knopf[aria-expanded="true"]{background:var(--on-tinte);border-color:var(--on-tinte);color:#fff}
+.r-onboarding-weitere-satz{margin:12px 0 0;font:400 13px/1.55 var(--on-schrift);color:var(--on-leise)}
+.r-onboarding-weitere .r-onboarding-gut{margin:12px 0 0}
+.r-onboarding-ne-platz{scroll-margin:16px}
+.r-onboarding-block{margin-top:16px;padding:16px 18px 18px;border-radius:20px;background:#fff;border:1px solid #ececf0;box-shadow:0 16px 34px -28px rgba(0,0,0,.3);scroll-margin:16px;animation:on-ein .45s var(--on-kurve) backwards}
+.r-onboarding-block:nth-of-type(2){animation-delay:.04s}
+.r-onboarding-block:nth-of-type(3){animation-delay:.08s}
+.r-onboarding-block>h3{margin:0 0 12px;font:500 11px/1.3 var(--on-schrift);letter-spacing:.14em;text-transform:uppercase;color:var(--on-zart)}
+.r-onboarding-block .on-feld small{margin-top:2px}
+.r-onboarding-notiz-hinweis[data-fehlt="ja"]{color:var(--on-tinte)}
+.r-onboarding-notiz-hinweis[data-fehlt="ja"]::before{content:"";display:inline-block;width:7px;height:7px;margin-right:7px;border-radius:50%;background:#f5a524;vertical-align:1px}
+.r-onboarding-form-reihe{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;margin-top:12px}
+.r-onboarding-block .r-onboarding-gut{margin:12px 0 0}
+.r-onboarding-leise{margin:0;font:400 13.5px/1.5 var(--on-schrift);color:var(--on-leise)}
+.r-onboarding-verlauf-fehler{margin:0;font:400 13.5px/1.5 var(--on-schrift);color:#c03a3f}
+.r-onboarding-verlauf-fehler .on-text-knopf{padding:2px 0;margin-left:4px}
+/* Nachprüfung: KEINE eigene Rollfläche mehr (vorher 360 px mit „contain“ in der selbst rollenden Akte — Mausrad und
+   Finger blieben hängen). Die neuesten Einträge stehen da, der Rest kommt mit „Alle n Einträge zeigen“. */
+.r-onboarding-verlauf{margin:0}
+.r-onboarding .r-onboarding-verlauf-mehr{margin-top:10px;padding:4px 0;color:var(--on-tinte);text-decoration:underline;text-decoration-color:rgba(0,0,0,.3);text-underline-offset:3px}
+.r-onboarding-verlauf li{animation:on-ein .4s var(--on-kurve) backwards;animation-delay:calc(var(--i,0) * 30ms)}
+.r-onboarding-verlauf li>i{transform:translateY(-1px)}
+.r-onboarding-verlauf b{display:block;font:500 13.5px/1.35 var(--on-schrift)}
+.r-onboarding-verlauf p{margin:3px 0 0;font:400 13.5px/1.5 var(--on-schrift);color:var(--on-text);white-space:pre-wrap;overflow-wrap:anywhere}
+.r-onboarding-gespraech{margin:0;font:400 14px/1.6 var(--on-schrift);color:var(--on-text);white-space:pre-wrap;overflow-wrap:anywhere}
+
+/* Die Lage des Kunden (LageTafel aus vertrieb-service.tsx — nur hier umgefärbt, Wortlaut unverändert) */
+.r-onboarding-lage{--fi-text:#1d1d1f;--fi-text-leise:#3a3a3c;--fi-text-still:#6e6e73;--fi-linie:rgba(0,0,0,.06);--fi-primaer:#1d1d1f;--fi-erfolg:#1d1d1f;--fi-tier1:#1d1d1f;--fi-tier2:#1d1d1f;
+  color:var(--on-tinte);font-family:var(--on-schrift)}
+.r-onboarding .r-onboarding-lage .r-onboarding-lt{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:10px}
+.r-onboarding .r-onboarding-lage .r-onboarding-lt>.r-onboarding-lt-teil{margin:0;padding:13px 14px 14px;border-radius:16px;background:#f7f7f9;border:1px solid rgba(0,0,0,.04);font:400 13px/1.5 var(--on-schrift)}
+.r-onboarding .r-onboarding-lage .r-onboarding-lt-titel{margin:0 0 6px;font:500 11px/1.3 var(--on-schrift);letter-spacing:.14em;text-transform:uppercase;color:var(--on-zart)}
+.r-onboarding-lage .font-semibold{font-weight:500}
+.r-onboarding-lage [class*="text-[12.5px]"]{font-size:13px}
+.r-onboarding-lage [class*="text-[11.5px]"]{font-size:12px}
+.r-onboarding-lage a{color:var(--on-tinte);text-decoration:underline;text-decoration-color:rgba(0,0,0,.25);text-underline-offset:3px;transition:text-decoration-color .2s}
+@media (hover:hover){.r-onboarding-lage a:hover{text-decoration-color:var(--on-tinte)}}
+.r-onboarding-lage [data-ton]::before{content:"";display:inline-block;width:7px;height:7px;margin-right:7px;border-radius:50%;background:#aeaeb2;vertical-align:1px}
+.r-onboarding-lage [data-ton="gruen"]::before{background:#30a46c}
+.r-onboarding-lage [data-ton="warn"]::before{background:#f5a524}
+.r-onboarding-lage [data-ton="rot"]::before{background:#e5484d}
+.r-onboarding-lage .r-onboarding-lt-nochmal{margin-left:6px;padding:2px 0}
+/* „Noch einmal“ und „Kopieren“ sehen aus wie das, was sie sind: anklickbar */
+.r-onboarding :is(.r-onboarding-lt-nochmal,.r-onboarding-verlauf-fehler .on-text-knopf){color:var(--on-tinte);text-decoration:underline;text-decoration-color:rgba(0,0,0,.3);text-underline-offset:3px}
+/* Die Trennlinie unter einer Bestellung nur ZWISCHEN Bestellungen — unter der letzten stand sie verwaist */
+.r-onboarding .r-onboarding-lage .r-onboarding-lt-teil>div:last-child{box-shadow:none !important;padding-bottom:0}
+.r-onboarding .r-onboarding-lage .r-onboarding-lt-teil>div:first-of-type{padding-top:0}
+
+/* ── Die Rückmeldung an der Stelle der Arbeit (zusätzlich zur Meldung, die immer im Bild steht) ── */
+.r-onboarding-gut{align-items:flex-start;gap:10px;margin:0 0 16px;scroll-margin:16px}
+.r-onboarding-gut.oben{margin:0}
+.r-onboarding-gut-zeichen{flex:0 0 22px;width:22px;height:22px;margin-top:-1px;border-radius:50%;display:grid;place-items:center;background:rgba(48,164,108,.14);color:#1f7a50}
+.r-onboarding-gut.warn .r-onboarding-gut-zeichen{background:rgba(245,165,36,.16)}
+.r-onboarding-gut.fehler .r-onboarding-gut-zeichen{background:rgba(229,72,77,.12);color:#c03a3f}
+.r-onboarding-gut-text{flex:1 1 auto;min-width:0;overflow-wrap:anywhere}
+.r-onboarding-gut-text b{font-weight:500}
+.r-onboarding-gut.fehler .r-onboarding-gut-text{color:#c03a3f}
+.r-onboarding-gut-tun{flex:0 0 auto;padding:0;white-space:nowrap}
+.r-onboarding-gut-zu{flex:0 0 28px;width:28px;height:28px;margin:-4px -6px -4px 0;padding:0;border:0;border-radius:50%;background:none;color:var(--on-zart);display:grid;place-items:center;cursor:pointer;transition:background .2s,color .2s,transform .3s var(--on-kurve)}
+@media (hover:hover){.r-onboarding-gut-zu:hover{background:rgba(0,0,0,.05);color:var(--on-tinte);transform:rotate(90deg)}}
+
+/* ── Steht rechts, solange nichts gewählt ist: wie der Raum funktioniert ── */
+.r-onboarding-akte-leer{display:flex;flex-direction:column;align-items:flex-start;gap:8px;padding:12px 2px;color:var(--on-leise);animation:on-ein .45s var(--on-kurve) backwards}
+.r-onboarding-akte-leer-zeichen{width:46px;height:46px;margin-bottom:6px;border-radius:50%;display:grid;place-items:center;background:rgba(0,0,0,.05);color:var(--on-tinte)}
+.r-onboarding-akte-leer b{font:300 24px/1.25 var(--on-schrift);letter-spacing:-.01em;color:var(--on-tinte)}
+.r-onboarding-akte-leer p{margin:0;font:400 14.5px/1.5 var(--on-schrift)}
+.r-onboarding-akte-leer ul{list-style:none;width:100%;max-width:560px;margin:16px 0 0;padding:0}
+.r-onboarding-akte-leer li{display:flex;align-items:baseline;gap:10px;padding:11px 0;border-top:1px solid var(--on-linie);font:400 14px/1.45 var(--on-schrift);color:var(--on-text)}
+.r-onboarding-akte-leer li>i{transform:translateY(-1px)}
+
+/* ── Laden, Ladefehler ── */
+.r-onboarding-lade{display:grid;gap:10px;padding:4px 6px}
+.r-onboarding-lade .on-skelett{min-height:58px;border-radius:14px;background:linear-gradient(90deg,rgba(0,0,0,.035) 0%,rgba(0,0,0,.07) 50%,rgba(0,0,0,.035) 100%);background-size:800px 100%}
+.r-onboarding-lade.klein{padding:0}
+.r-onboarding-lade.klein .on-skelett{min-height:40px}
+.r-onboarding-ladefehler{display:flex;align-items:center;flex-wrap:wrap;gap:12px 14px;margin:4px 6px;padding:16px 18px;border-radius:20px;background:rgba(255,255,255,.88);border:1px solid rgba(0,0,0,.06);animation:on-ein .4s var(--on-kurve) backwards}
+.r-onboarding-ladefehler>div{flex:1 1 220px;min-width:0}
+.r-onboarding-ladefehler b{display:block;font:500 14.5px/1.3 var(--on-schrift)}
+.r-onboarding-ladefehler p{margin:3px 0 0;font:400 13.5px/1.45 var(--on-schrift);color:var(--on-text)}
+
+/* ── Wartende: Filter, Sammelversand (Leitung), Zeilen mit Haken ── */
+.r-onboarding-filter{display:flex;flex-direction:column;gap:10px;padding:0 10px 12px}
+.r-onboarding-filter .on-segment button{white-space:normal;line-height:1.2;padding:6px 10px}
+.r-onboarding-chips-reihe{display:flex;flex-wrap:wrap;gap:6px}
+.r-onboarding-chips-reihe .on-chip{min-height:34px;font-size:12.5px}
+@media (hover:hover){.r-onboarding-chips-reihe .on-chip:not([aria-pressed="true"]):hover{border-color:#b9b9be;background:#fbfbfd}}
+/* Nachprüfung: eigener ruhiger Pfeil statt des System-Pfeils (am Handy war das ein dicker schwarzer Pfeil) */
+.r-onboarding-betreuer select{appearance:none;-webkit-appearance:none;min-height:42px;padding-top:8px;padding-right:40px;padding-bottom:8px;font-size:14px;cursor:pointer;
+  background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%236e6e73' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") no-repeat right 14px center}
+/* Handy: Betreuer und Sammelversand hinter einer beschrifteten Klappe (am Rechner gibt es die Klappe nicht) */
+.r-onboarding-werkzeug{display:flex;flex-direction:column;animation:on-ein .35s var(--on-kurve) backwards}
+.r-onboarding-werkzeug>.r-onboarding-betreuer{margin:0 10px 12px}
+.r-onboarding-werkzeug-knopf{display:flex;align-items:center;justify-content:space-between;gap:12px;width:calc(100% - 12px);min-height:56px;margin:0 6px 10px;padding:8px 14px;border-radius:18px;
+  border:1px solid rgba(0,0,0,.05);background:rgba(246,246,248,.94);color:var(--on-tinte);font:inherit;text-align:left;cursor:pointer;transition:background .2s,border-color .2s}
+.r-onboarding-werkzeug-knopf b{display:block;font:500 14px/1.3 var(--on-schrift)}
+.r-onboarding-werkzeug-knopf small{display:block;margin-top:2px;font:400 12.5px/1.35 var(--on-schrift);color:var(--on-leise)}
+.r-onboarding-werkzeug-knopf svg{flex:0 0 auto;color:var(--on-leise);transition:transform .3s var(--on-kurve)}
+.r-onboarding-werkzeug-knopf[aria-expanded="true"]{background:#fff;border-color:#d2d2d7}
+.r-onboarding-werkzeug-knopf[aria-expanded="true"] svg{transform:rotate(180deg)}
+.r-onboarding-werkzeug-knopf:active{transform:scale(.99)}
+.r-onboarding-sammel{display:flex;flex-direction:column;gap:10px;margin:0 6px 10px;padding:10px 12px 12px;border-radius:18px;background:rgba(246,246,248,.94);border:1px solid rgba(0,0,0,.045);scroll-margin:16px}
+.r-onboarding-sammel-knoepfe{display:flex;flex-wrap:wrap;gap:8px}
+.r-onboarding-sammel-satz{margin:0;font:400 12px/1.45 var(--on-schrift);color:var(--on-zart)}
+.r-onboarding-sammel-ende{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin:10px 6px 0;padding:10px 12px;border-radius:16px;background:rgba(246,246,248,.94);font:400 13px/1.3 var(--on-schrift);color:var(--on-text);animation:on-ein .3s var(--on-kurve) backwards;scroll-margin:16px}
+.r-onboarding-sammel-ende .on-fehlertext{flex:1 1 100%;margin:0}
+.r-onboarding-haken-zeile{display:flex;align-items:center;gap:4px;min-height:44px;font:400 13.5px/1.3 var(--on-schrift);color:var(--on-text);cursor:pointer}
+/* Der Haken: 44 px zum Treffen, 22 px zum Sehen */
+.r-onboarding-haken{appearance:none;-webkit-appearance:none;flex:0 0 44px;width:44px;height:44px;margin:-8px 0 -8px -10px;padding:0;border:0;border-radius:12px;cursor:pointer;
+  background:center/22px 22px no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 22 22'%3E%3Crect x='.75' y='.75' width='20.5' height='20.5' rx='6.25' fill='%23fff' stroke='%23c7c7cc' stroke-width='1.5'/%3E%3C/svg%3E");
+  transition:transform .22s var(--on-feder)}
+@media (hover:hover){.r-onboarding-haken:hover:not(:disabled){background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 22 22'%3E%3Crect x='.75' y='.75' width='20.5' height='20.5' rx='6.25' fill='%23fff' stroke='%236e6e73' stroke-width='1.5'/%3E%3C/svg%3E")}}
+.r-onboarding-haken:checked,.r-onboarding-haken:checked:hover:not(:disabled){background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 22 22'%3E%3Crect width='22' height='22' rx='7' fill='%231d1d1f'/%3E%3Cpath d='M6.2 11.4l3.1 3.1 6.5-6.7' fill='none' stroke='%23fff' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")}
+.r-onboarding-haken:active:not(:disabled){transform:scale(.88)}
+.r-onboarding-haken:disabled{opacity:.45;cursor:default}
+.r-onboarding .r-onboarding-haken:focus-visible{outline:2px solid var(--on-tinte);outline-offset:-7px}
+.r-onboarding-wzeile{position:relative;display:grid;grid-template-columns:minmax(0,1fr);align-items:center;border-radius:14px;transition:background .22s var(--on-kurve);animation:on-ein .45s var(--on-kurve) backwards;animation-delay:calc(var(--i,0) * 28ms)}
+.r-onboarding-wzeile.mit-wahl{grid-template-columns:44px minmax(0,1fr);padding-left:2px}
+.r-onboarding-wzeile+.r-onboarding-wzeile::before{content:"";position:absolute;left:12px;right:12px;top:0;height:1px;background:var(--on-linie);transition:opacity .2s}
+@media (hover:hover){.r-onboarding-wzeile:hover{background:rgba(0,0,0,.028)}}
+.r-onboarding-wzeile.gewaehlt{background:rgba(0,0,0,.035)}
+.r-onboarding-wzeile.an{background:rgba(0,0,0,.06)}
+.r-onboarding-wzeile.an::before,.r-onboarding-wzeile.an+.r-onboarding-wzeile::before{opacity:0}
+.r-onboarding-wzeile .r-onboarding-haken{position:relative;z-index:1;margin:0}
+.r-onboarding-waehlen{display:flex;flex-direction:column;gap:2px;min-width:0;min-height:62px;padding:10px 12px;border:0;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer}
+.r-onboarding-wzeile.mit-wahl .r-onboarding-waehlen{padding-left:4px}
+.r-onboarding-waehlen::after{content:"";position:absolute;inset:0;border-radius:14px}
+.r-onboarding .r-onboarding-waehlen:focus-visible{outline:none}
+.r-onboarding-waehlen:focus-visible::after{outline:2px solid var(--on-tinte);outline-offset:-2px}
+.r-onboarding-waehlen b{font:500 14px/1.3 var(--on-schrift);overflow-wrap:anywhere}
+.r-onboarding-waehlen small{font:400 12.5px/1.4 var(--on-schrift);color:var(--on-leise);overflow-wrap:anywhere}
+.r-onboarding-waehlen .r-onboarding-stand{margin-top:3px;white-space:normal}
+.r-onboarding-fakten{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:0 20px;margin:18px 0 0}
+.r-onboarding-fakten>div{padding:10px 0;border-top:1px solid var(--on-linie)}
+.r-onboarding-fakten dt{font:500 11px/1.3 var(--on-schrift);letter-spacing:.12em;text-transform:uppercase;color:var(--on-zart)}
+.r-onboarding-fakten dd{margin:3px 0 0;font:400 14px/1.45 var(--on-schrift);color:var(--on-tinte);overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+.r-onboarding-link{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;margin:16px 0 0;padding:12px 14px;border-radius:16px;background:#f5f5f7;font:400 13px/1.45 var(--on-schrift);color:var(--on-text);animation:on-ein .35s var(--on-kurve) backwards}
+.r-onboarding-link code{font:400 12.5px/1.45 ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--on-tinte);word-break:break-all}
+.r-onboarding-link .on-text-knopf{display:inline-flex;align-items:center;gap:5px;padding:4px 0}
+.r-onboarding-link.oben{margin:8px 0 0;padding:0;background:none}
+
+/* ── Dialoge des Raums (Portal am body) ── */
+.r-onboarding-portal{font-family:var(--on-schrift);color:var(--on-tinte)}
+.r-onboarding-portal :is(button,a,summary):focus-visible{outline:2px solid var(--on-tinte);outline-offset:2px}
+.r-onboarding-portal :is(input:not([type="checkbox"]),select,textarea):focus-visible{outline:none}
+.r-onboarding-dialog-punkte{list-style:none;margin:0;padding:0}
+.r-onboarding-dialog-punkte li{display:flex;align-items:baseline;gap:10px;padding:10px 0;border-top:1px solid var(--on-linie);font:400 14px/1.5 var(--on-schrift);color:var(--on-text)}
+.r-onboarding-dialog-punkte li:first-child{border-top:0;padding-top:2px}
+.r-onboarding-dialog-punkte li>i{transform:translateY(-1px)}
+.r-onboarding-dialog-notiz{margin-top:12px;overflow-wrap:anywhere}
+.r-onboarding-portal .r-onboarding-leise{margin-top:12px}
+.r-onboarding-sammel-inhalt>.r-onboarding-leise{margin-top:0}
+.r-onboarding-sammel-inhalt{display:flex;flex-direction:column;gap:12px}
+.r-onboarding-namen{margin:0;max-height:132px;overflow-y:auto;padding:12px 14px;border-radius:14px;background:#f5f5f7;font:400 13px/1.6 var(--on-schrift);color:var(--on-text);overscroll-behavior:contain}
+.r-onboarding-details{border-radius:14px;border:1px solid var(--on-linie);background:#fff}
+.r-onboarding-details summary{display:flex;align-items:center;gap:10px;min-height:46px;padding:0 14px;cursor:pointer;list-style:none;font:500 13.5px/1.3 var(--on-schrift);color:var(--on-tinte)}
+.r-onboarding-details summary::-webkit-details-marker{display:none}
+.r-onboarding-details summary::before{content:"";flex:0 0 7px;width:7px;height:7px;margin-top:-3px;border-right:1.5px solid currentColor;border-bottom:1.5px solid currentColor;transform:rotate(-45deg);transition:transform .25s var(--on-kurve),margin .25s}
+.r-onboarding-details[open] summary::before{transform:rotate(45deg);margin-top:-5px}
+.r-onboarding-details ul{margin:0;padding:0 14px 12px 34px;max-height:220px;overflow-y:auto;font:400 13px/1.6 var(--on-schrift);color:var(--on-text);overscroll-behavior:contain}
+.r-onboarding-details ul b{font-weight:500;color:var(--on-tinte)}
+
+/* ═══ „Kunde nicht erschienen“ (NichtErschienen.tsx) — im Raum, im Dialog und im hellen Cockpit ═══════════════════ */
+:is(.r-onboarding,.r-onboarding-portal,.r-onboarding-ck) .ob-ne{display:flex;flex-direction:column;gap:12px;margin-top:14px;padding:16px;border-top:0;border-radius:18px;background:#fff;border:1px solid #ececf0;
+  font-family:var(--on-schrift);color:var(--on-tinte);animation:on-ein .35s var(--on-kurve) backwards}
+.r-onboarding-portal .ob-ne{margin-top:0;padding:0;border:0;background:none;animation:none}
+:is(.r-onboarding,.r-onboarding-portal,.r-onboarding-ck) .ob-ne-frage{font:500 14px/1.35 var(--on-schrift);letter-spacing:0;text-transform:none;color:var(--on-tinte)}
+:is(.r-onboarding,.r-onboarding-portal,.r-onboarding-ck) .ob-ne-wege{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+:is(.r-onboarding,.r-onboarding-portal,.r-onboarding-ck) .ob-ne-weg{display:flex;flex-direction:column;align-items:flex-start;gap:3px;min-height:64px;padding:12px 14px;border-radius:16px;background:#fff;border:1px solid #d2d2d7;
+  color:var(--on-tinte);-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:none;transition:background .22s,border-color .22s,color .22s,transform .22s var(--on-kurve)}
+:is(.r-onboarding,.r-onboarding-portal,.r-onboarding-ck) .ob-ne-weg b{font:500 13.5px/1.3 var(--on-schrift);color:inherit}
+:is(.r-onboarding,.r-onboarding-portal,.r-onboarding-ck) .ob-ne-weg small{font:400 12px/1.4 var(--on-schrift);color:var(--on-leise)}
+@media (hover:hover){:is(.r-onboarding,.r-onboarding-portal,.r-onboarding-ck) .ob-ne-weg:not(.an):hover{transform:translateY(-1px);border-color:#b9b9be}}
+:is(.r-onboarding,.r-onboarding-portal,.r-onboarding-ck) .ob-ne-weg:active{transform:scale(.98)}
+:is(.r-onboarding,.r-onboarding-portal,.r-onboarding-ck) :is(.ob-ne-weg.an,.ob-ne-weg.still.an){background:var(--on-tinte);border-color:var(--on-tinte);color:#fff}
+:is(.r-onboarding,.r-onboarding-portal,.r-onboarding-ck) .ob-ne-weg.an small{color:rgba(255,255,255,.8)}
+:is(.r-onboarding,.r-onboarding-portal,.r-onboarding-ck) .ob-ne-schritt{display:flex;flex-direction:column;gap:10px;padding:14px;border-radius:16px;background:#f5f5f7;border:0;animation:on-ein .3s var(--on-kurve) backwards}
+:is(.r-onboarding,.r-onboarding-portal,.r-onboarding-ck) .ob-ne-satz{font:400 13.5px/1.55 var(--on-schrift);color:var(--on-text)}
+:is(.r-onboarding,.r-onboarding-portal,.r-onboarding-ck) .ob-ne .ob-feld{width:100%;min-height:84px;padding:11px 14px;border-radius:14px;border:1px solid #d2d2d7;background:#fff;color:var(--on-tinte);font:400 14.5px/1.45 var(--on-schrift);color-scheme:light;transition:border-color .2s,box-shadow .2s}
+:is(.r-onboarding,.r-onboarding-portal,.r-onboarding-ck) .ob-ne .ob-feld:focus{border-color:#636366;box-shadow:0 0 0 4px rgba(0,0,0,.08)}
+:is(.r-onboarding,.r-onboarding-portal,.r-onboarding-ck) .ob-ne .ob-feld[aria-invalid="true"]{border-color:#e5484d;box-shadow:0 0 0 4px rgba(229,72,77,.12)}
+:is(.r-onboarding,.r-onboarding-portal,.r-onboarding-ck) .ob-ne .ob-feld::placeholder{color:#8e8e93}
+:is(.r-onboarding,.r-onboarding-portal,.r-onboarding-ck) .ob-ne-zaehler{font:400 12px/1.4 var(--on-schrift);color:var(--on-zart)}
+:is(.r-onboarding,.r-onboarding-portal,.r-onboarding-ck) .ob-ne-zaehler[data-fehlt="ja"]{color:var(--on-tinte)}
+:is(.r-onboarding,.r-onboarding-portal,.r-onboarding-ck) .ob-ne-zaehler[data-fehlt="ja"]::before{content:"";display:inline-block;width:7px;height:7px;margin-right:7px;border-radius:50%;background:#f5a524;vertical-align:1px}
+:is(.r-onboarding,.r-onboarding-portal,.r-onboarding-ck) .ob-ne .ob-knopf{min-height:42px;padding:0 18px;border:0;border-radius:999px;background:var(--on-knopf);color:#fff;font:500 13.5px/1.1 var(--on-schrift);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.3),0 10px 22px -12px rgba(0,0,0,.45);transition:transform .2s var(--on-kurve),box-shadow .25s}
+@media (hover:hover){:is(.r-onboarding,.r-onboarding-portal,.r-onboarding-ck) .ob-ne .ob-knopf:hover:not(:disabled){transform:translateY(-1px)}}
+:is(.r-onboarding,.r-onboarding-portal,.r-onboarding-ck) .ob-ne .ob-knopf:disabled{opacity:.5;box-shadow:none}
+:is(.r-onboarding,.r-onboarding-portal,.r-onboarding-ck) .ob-ne-zurueck{min-height:40px;padding:0 4px;color:var(--on-leise);font:400 13px/1 var(--on-schrift)}
+:is(.r-onboarding,.r-onboarding-portal,.r-onboarding-ck) .ob-ne-zurueck:hover{color:var(--on-tinte)}
+:is(.r-onboarding,.r-onboarding-portal,.r-onboarding-ck) .ob-ne>.ob-ne-zurueck{align-self:flex-start}
+:is(.r-onboarding,.r-onboarding-portal,.r-onboarding-ck) .ob-ne-fehler{padding:0;border:0;background:none;color:#c03a3f;font:400 13px/1.45 var(--on-schrift)}
+
+/* ═══ Die Verpflichtungserklärung: dahinter ein ruhiger Satz, die Tafel selbst in Weiß und Graphit ═══════════════ */
+.r-onboarding-sperre{display:flex;flex-direction:column;align-items:flex-start;gap:8px;max-width:680px;padding:22px 24px;border-radius:24px;background:var(--on-glas);border:1px solid var(--on-kante);box-shadow:var(--on-schatten);
+  animation:on-hoch .7s .1s var(--on-kurve) backwards}
+.r-onboarding-sperre-zeichen{width:44px;height:44px;margin-bottom:4px;border-radius:50%;display:grid;place-items:center;background:rgba(0,0,0,.05);color:var(--on-tinte)}
+.r-onboarding-sperre b{font:400 18px/1.3 var(--on-schrift)}
+.r-onboarding-sperre p{margin:0;font:400 14px/1.55 var(--on-schrift);color:var(--on-text)}
+.r-onboarding-zusage{--fi-primaer:#1d1d1f;--fi-primaer-hell:#3a3a3c;--fi-gradient-hell:#3a3a3c;--fi-verlauf-primaer:linear-gradient(180deg,#2c2c2e,#1d1d1f);--fi-text:#1d1d1f;--fi-text-leise:#3a3a3c;--fi-text-still:#6e6e73;
+  --fi-linie:rgba(0,0,0,.08);--fi-seite:#f5f5f7;--fi-karte:#fff;--fi-tier1:#c03a3f;--fi-tier2:#3a3a3c;--fi-glas:rgba(255,255,255,.88);--fi-glas-linie:rgba(0,0,0,.06);--fi-glanzkante:inset 0 1px 0 rgba(255,255,255,.3);
+  font-family:var(--on-schrift);color:var(--on-tinte)}
+.r-onboarding-zusage>.fixed:first-child{background:rgba(242,242,245,.6) !important;-webkit-backdrop-filter:blur(18px) saturate(160%) !important;backdrop-filter:blur(18px) saturate(160%) !important}
+.r-onboarding-zusage [role="dialog"]{border-radius:28px !important;border:1px solid rgba(255,255,255,.95) !important;background:rgba(255,255,255,.98) !important;
+  box-shadow:0 1px 2px rgba(0,0,0,.05),0 40px 90px -40px rgba(0,0,0,.45),inset 0 1px 0 #fff !important}
+.r-onboarding-zusage #zusage-titel{font:200 clamp(26px,3vw,36px)/1.12 var(--on-schrift);letter-spacing:-.025em}
+.r-onboarding-zusage .fi-gradient-text{background:none;-webkit-text-fill-color:currentColor;animation:none;color:var(--on-tinte)}
+.r-onboarding-zusage .fi-glas>div[style]{background:var(--on-linie) !important}
+.r-onboarding-zusage .font-bold,.r-onboarding-zusage .font-semibold{font-weight:500}
+/* Nichts unter 11 px — die Augenzeilen der Tafel standen auf 10,5 px */
+.r-onboarding-zusage [class*="text-[10.5px]"]{font-size:11px}
+.r-onboarding-zusage .zt-kachel{background:#fff !important;border-color:#ececf0 !important;box-shadow:0 12px 28px -24px rgba(0,0,0,.3)}
+.r-onboarding-zusage .fi-primaerknopf{border-radius:999px;padding:0 22px;font-weight:500;box-shadow:inset 0 1px 0 rgba(255,255,255,.3),0 10px 22px -12px rgba(0,0,0,.45)}
+.r-onboarding-zusage .fi-primaerknopf:hover{box-shadow:inset 0 1px 0 rgba(255,255,255,.3),0 14px 26px -12px rgba(0,0,0,.5)}
+.r-onboarding-zusage input:not([type="checkbox"]){border-radius:14px;font-family:var(--on-schrift)}
+.r-onboarding-zusage input:not([type="checkbox"]):focus{border-color:#636366 !important;box-shadow:0 0 0 4px rgba(0,0,0,.08)}
+.r-onboarding-zusage input[type="checkbox"]{appearance:none;-webkit-appearance:none;flex:0 0 44px;width:44px;height:44px;margin:-13px -8px -13px -12px;border:0;border-radius:12px;cursor:pointer;
+  background:center/22px 22px no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 22 22'%3E%3Crect x='.75' y='.75' width='20.5' height='20.5' rx='6.25' fill='%23fff' stroke='%23c7c7cc' stroke-width='1.5'/%3E%3C/svg%3E")}
+.r-onboarding-zusage input[type="checkbox"]:checked{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 22 22'%3E%3Crect width='22' height='22' rx='7' fill='%231d1d1f'/%3E%3Cpath d='M6.2 11.4l3.1 3.1 6.5-6.7' fill='none' stroke='%23fff' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")}
+.r-onboarding-zusage input[type="checkbox"]:disabled{opacity:.45;cursor:default}
+.r-onboarding-zusage a[href]{display:inline-flex;align-items:center;min-height:44px}
+.r-onboarding-zusage :is(button,a):focus-visible{outline:2px solid var(--on-tinte);outline-offset:2px}
+.r-onboarding-zusage input[type="checkbox"]:focus-visible{outline:2px solid var(--on-tinte);outline-offset:-8px}
+
+/* ═══ DAS GESPRÄCHS-COCKPIT IN HELL (OnboardingCockpit.tsx, Marker .r-onboarding-ck) ═══════════════════════════════
+   Die dunkle Fassung (alte Ansicht, Telefon im alten Rahmen) bleibt unverändert im Cockpit selbst (COCKPIT_CSS). */
+.fi-ebene-schleier:has(+ .fi-ebene-buehne .r-onboarding-ck){background:rgba(238,238,241,.6);-webkit-backdrop-filter:blur(20px) saturate(150%);backdrop-filter:blur(20px) saturate(150%)}
+.fi-ebene:has(.r-onboarding-ck){background:#fbfbfd;color:var(--on-tinte);font-family:var(--on-schrift);
+  box-shadow:0 1px 2px rgba(0,0,0,.05),0 60px 140px -40px rgba(0,0,0,.42),0 0 0 1px rgba(0,0,0,.06),inset 0 1px 0 #fff}
+.fi-ebene:has(.r-onboarding-ck) .fi-ebene-kopf{background:rgba(255,255,255,.82);box-shadow:inset 0 -1px 0 rgba(0,0,0,.06),0 10px 22px -20px rgba(0,0,0,.4)}
+.fi-ebene:has(.r-onboarding-ck) .fi-ebene-koerper{background:#fbfbfd}
+.fi-ebene:has(.r-onboarding-ck) .fi-ebene-fuss{background:rgba(255,255,255,.86);box-shadow:inset 0 1px 0 rgba(0,0,0,.06),0 -12px 24px -22px rgba(0,0,0,.4)}
+.fi-ebene:has(.r-onboarding-ck) .fi-ebene-grabber span{background:rgba(0,0,0,.16)}
+.fi-ebene:has(.r-onboarding-ck) :is(button,a):focus-visible{outline:2px solid var(--on-tinte);outline-offset:2px}
+/* Felder: eigener ruhiger Ring (Rand + Schein) statt des blauen Umrisses der dunklen Fassung */
+.fi-ebene:has(.r-onboarding-ck) :is(input:not([type="checkbox"]),textarea,select):focus-visible{outline:none}
+/* Kopf */
+.fi-ebene .r-onboarding-ck .fi-ob-ueber{font:500 11px/1.3 var(--on-schrift);letter-spacing:.14em;color:var(--on-leise)}
+.fi-ebene .r-onboarding-ck .fi-ob-titel{margin-top:8px;font:300 28px/1.15 var(--on-schrift);letter-spacing:-.02em;color:var(--on-tinte)}
+.fi-ebene .r-onboarding-ck .fi-ob-unter{margin-top:5px;font:400 13.5px/1.5 var(--on-schrift);color:var(--on-leise)}
+.fi-ebene .r-onboarding-ck .fi-ob-nummer{background:#f5f5f7;border:1px solid rgba(0,0,0,.06);color:var(--on-tinte);transition:border-color .2s,background .2s}
+.fi-ebene .r-onboarding-ck .fi-ob-nummer:hover{border-color:#b9b9be;background:#fff}
+.fi-ebene .r-onboarding-ck .fi-ob-nummer-knopf{min-height:44px;background:var(--on-knopf);font-size:13.5px;box-shadow:inset 0 1px 0 rgba(255,255,255,.3),0 10px 22px -12px rgba(0,0,0,.45);transition:transform .2s var(--on-kurve)}
+@media (hover:hover){.fi-ebene .r-onboarding-ck .fi-ob-nummer-knopf:hover{transform:translateY(-1px)}}
+.fi-ebene .r-onboarding-ck .fi-ob-nummer-knopf:active{transform:scale(.97)}
+/* Nachprüfung: Der Platz für „Schließen“ nur neben den ersten Zeilen — die Nummer und alles darunter gehen bis zum Rand */
+.fi-ebene .r-onboarding-ck.fi-ob-kopf{padding-right:0}
+.fi-ebene .r-onboarding-ck :is(.fi-ob-ueber,.fi-ob-titel,.fi-ob-unter){padding-right:118px}
+.fi-ebene .r-onboarding-ck .fi-ob-schritt{scroll-margin-top:12px}
+.fi-ebene .r-onboarding-ck .fi-ob-nummer-fehlt{display:flex;align-items:baseline;gap:9px;background:#fff;border:1px solid rgba(0,0,0,.08);color:var(--on-tinte);font-size:13px}
+.fi-ebene .r-onboarding-ck .fi-ob-nummer-fehlt::before{content:"";flex:0 0 8px;width:8px;height:8px;border-radius:50%;background:#f5a524;transform:translateY(-1px)}
+.fi-ebene .r-onboarding-ck .fi-ob-schliessen{background:#fff;border:1px solid #d2d2d7;color:var(--on-tinte)}
+.fi-ebene .r-onboarding-ck .fi-ob-schliessen:hover{border-color:#b9b9be;background:#fbfbfd}
+/* Körper */
+.fi-ebene .r-onboarding-ck .fi-ob-uhr{background:#fff;border:1px solid rgba(0,0,0,.08);color:var(--on-tinte);font-weight:300}
+.fi-ebene .r-onboarding-ck .fi-ob-uhr[data-ueber="ja"]{background:#fff;border-color:rgba(0,0,0,.08);color:var(--on-tinte)}
+.fi-ebene .r-onboarding-ck .fi-ob-uhr[data-ueber="ja"]::before{content:"";flex:0 0 8px;width:8px;height:8px;margin-right:10px;border-radius:50%;background:#f5a524;animation:r-onboarding-puls 1.8s ease-out infinite}
+.fi-ebene .r-onboarding-ck .fi-ob-blatt{color:var(--on-tinte);text-decoration:underline;text-decoration-color:rgba(0,0,0,.25);text-underline-offset:3px}
+.fi-ebene .r-onboarding-ck .fi-ob-blatt:hover{text-decoration-color:var(--on-tinte)}
+.fi-ebene .r-onboarding-ck .fi-ob-balken-halter{height:4px;background:#e5e5ea}
+.fi-ebene .r-onboarding-ck .fi-ob-balken{background:var(--on-tinte)}
+.fi-ebene .r-onboarding-ck .fi-ob-balken-text{color:var(--on-leise);font-size:12px}
+.fi-ebene .r-onboarding-ck .fi-ob-stamm{background:#fff;border:1px solid #ececf0;border-radius:18px;padding:14px 16px}
+.fi-ebene .r-onboarding-ck .fi-ob-stamm-t{font:500 11px/1.4 var(--on-schrift);letter-spacing:.12em;color:var(--on-zart)}
+.fi-ebene .r-onboarding-ck .fi-ob-stamm-w{font:400 13.5px/1.45 var(--on-schrift);color:var(--on-tinte)}
+.fi-ebene .r-onboarding-ck .fi-ob-np-titel{font:500 11px/1.4 var(--on-schrift);letter-spacing:.14em;color:var(--on-leise)}
+.fi-ebene .r-onboarding-ck .fi-ob-np-feld{background:#fff;border:1px solid #d2d2d7;color:var(--on-tinte);border-radius:14px;font:400 14.5px/1.55 var(--on-schrift);color-scheme:light;transition:border-color .2s,box-shadow .2s}
+.fi-ebene .r-onboarding-ck .fi-ob-np-feld::placeholder{color:#8e8e93}
+.fi-ebene .r-onboarding-ck .fi-ob-np-feld:focus{border-color:#636366;box-shadow:0 0 0 4px rgba(0,0,0,.08)}
+.fi-ebene .r-onboarding-ck .fi-ob-np-knopf{min-height:42px;padding:0 18px;border-radius:999px;background:#fff;border:1px solid #d2d2d7;color:var(--on-tinte);font:500 13.5px/1 var(--on-schrift);transition:border-color .2s,background .2s,transform .2s var(--on-kurve)}
+.fi-ebene .r-onboarding-ck .fi-ob-np-knopf:hover:not(:disabled){border-color:#b9b9be;background:#fbfbfd}
+.fi-ebene .r-onboarding-ck .fi-ob-np-knopf:active:not(:disabled){transform:scale(.97)}
+.fi-ebene .r-onboarding-ck .fi-ob-np-meldung{display:inline-flex;align-items:baseline;gap:8px;color:var(--on-text);font-size:13px}
+.fi-ebene .r-onboarding-ck .fi-ob-np-meldung::before{content:"";flex:0 0 8px;width:8px;height:8px;border-radius:50%;background:#f5a524;transform:translateY(-1px)}
+.fi-ebene .r-onboarding-ck .fi-ob-np-meldung[data-gut="ja"]::before{background:#30a46c}
+.fi-ebene .r-onboarding-ck .fi-ob-np-fehlt{background:#fff;border:1px solid rgba(0,0,0,.08);border-radius:16px}
+.fi-ebene .r-onboarding-ck .fi-ob-np-fehlt-satz{display:flex;align-items:baseline;gap:9px;color:var(--on-tinte);font-size:13.5px}
+.fi-ebene .r-onboarding-ck .fi-ob-np-fehlt-satz::before{content:"";flex:0 0 7px;width:7px;height:7px;border-radius:50%;background:#f5a524;transform:translateY(-1px)}
+.fi-ebene .r-onboarding-ck .fi-ob-np-fehlt-fuss{color:var(--on-leise);font-size:12.5px}
+.fi-ebene .r-onboarding-ck .fi-ob-np-vorschlag{background:#f5f5f7;border:1px solid rgba(0,0,0,.05);border-radius:16px}
+.fi-ebene .r-onboarding-ck .fi-ob-np-vorschlag-titel{color:var(--on-tinte);font-weight:500;font-size:12.5px}
+.fi-ebene .r-onboarding-ck .fi-ob-np-vorschlag-text{color:var(--on-text);font-size:13.5px}
+.fi-ebene .r-onboarding-ck .fi-ob-np-uebernehmen{min-height:38px;padding:0 16px;border-radius:999px;background:#fff;border:1px solid #d2d2d7;color:var(--on-tinte);font-weight:500;font-size:13px}
+.fi-ebene .r-onboarding-ck .fi-ob-np-uebernehmen:hover{border-color:#b9b9be}
+.fi-ebene .r-onboarding-ck .fi-ob-schritt{background:#fff;border:1px solid #ececf0;-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:0 12px 28px -24px rgba(0,0,0,.3);transition:border-color .25s,box-shadow .3s var(--on-kurve)}
+.fi-ebene .r-onboarding-ck .fi-ob-schritt[data-auf="ja"]{border-color:#c7c7cc;box-shadow:0 20px 40px -28px rgba(0,0,0,.38)}
+.fi-ebene .r-onboarding-ck .fi-ob-schritt[data-getan="ja"]{border-color:#ececf0;background:#fcfcfd}
+.fi-ebene .r-onboarding-ck .fi-ob-haken{border:1.5px solid #c7c7cc;background:#fff;color:var(--on-tinte);border-radius:50%;transition:background .25s var(--on-kurve),border-color .2s,color .2s,transform .25s var(--on-feder)}
+.fi-ebene .r-onboarding-ck .fi-ob-haken:hover{border-color:var(--on-tinte)}
+.fi-ebene .r-onboarding-ck .fi-ob-haken:active{transform:scale(.88)}
+.fi-ebene .r-onboarding-ck .fi-ob-haken[data-an="ja"]{background:var(--on-tinte);border-color:var(--on-tinte);color:#fff}
+.fi-ebene .r-onboarding-ck .fi-ob-nr{color:var(--on-text)}
+.fi-ebene .r-onboarding-ck .fi-ob-schritt-titel{color:var(--on-tinte);font-weight:400}
+.fi-ebene .r-onboarding-ck .fi-ob-schritt[data-getan="ja"] .fi-ob-schritt-titel>span:first-child{color:var(--on-leise)}
+.fi-ebene .r-onboarding-ck .fi-ob-pflicht{border:0;background:#f2f2f4;color:var(--on-leise);font-size:11px;letter-spacing:.1em}
+.fi-ebene .r-onboarding-ck .fi-ob-mahnt{gap:6px;border:0;background:#f2f2f4;color:var(--on-tinte);font-size:11px;letter-spacing:.1em}
+.fi-ebene .r-onboarding-ck .fi-ob-mahnt::before{content:"";width:7px;height:7px;border-radius:50%;background:#f5a524}
+.fi-ebene .r-onboarding-ck .fi-ob-schritt-koerper{border-top-color:var(--on-linie)}
+.fi-ebene .r-onboarding-ck .fi-ob-zweck{color:var(--on-leise);font-weight:400;font-size:13.5px}
+.fi-ebene .r-onboarding-ck .fi-ob-punkte li{color:var(--on-text);font-weight:400;font-size:14px}
+.fi-ebene .r-onboarding-ck .fi-ob-punkte li b{font-weight:500;color:var(--on-tinte)}
+.fi-ebene .r-onboarding-ck .fi-ob-punkte li::before{background:var(--on-tinte);opacity:.5}
+.fi-ebene .r-onboarding-ck .fi-ob-kern-titel{color:var(--on-zart);font-size:11px}
+.fi-ebene .r-onboarding-ck .fi-ob-notiz{background:#fff;border:1px solid #d2d2d7;color:var(--on-tinte);color-scheme:light;transition:border-color .2s,box-shadow .2s}
+.fi-ebene .r-onboarding-ck .fi-ob-notiz::placeholder{color:#8e8e93}
+.fi-ebene .r-onboarding-ck .fi-ob-notiz:focus{border-color:#636366;box-shadow:0 0 0 4px rgba(0,0,0,.08)}
+.fi-ebene .r-onboarding-ck .fi-ob-notiz-fuss{color:var(--on-zart);font-size:12px}
+.fi-ebene .r-onboarding-ck .fi-ob-notiz-fuss[data-fehlt="ja"]{color:var(--on-tinte)}
+.fi-ebene .r-onboarding-ck .fi-ob-notiz-fuss[data-fehlt="ja"]::before{content:"";display:inline-block;width:7px;height:7px;margin-right:7px;border-radius:50%;background:#f5a524;vertical-align:1px}
+.fi-ebene .r-onboarding-ck .fi-ob-lage{background:#f5f5f7;border:1px solid rgba(0,0,0,.04)}
+.fi-ebene .r-onboarding-ck .fi-ob-lage-titel{color:var(--on-zart);font-size:11px}
+.fi-ebene .r-onboarding-ck .fi-ob-lage-zeile{color:var(--on-text);font-weight:400;font-size:13.5px}
+.fi-ebene .r-onboarding-ck .fi-ob-lage-zeile[data-warn="ja"]{color:var(--on-tinte)}
+.fi-ebene .r-onboarding-ck .fi-ob-lage-zeile[data-warn="ja"]::before{content:"";display:inline-block;width:7px;height:7px;margin-right:8px;border-radius:50%;background:#f5a524;vertical-align:1px}
+/* Die Kernbotschaft (KernbotschaftKarte.tsx, helle Fassung) — Wortlaut unverändert, nur Gewicht und Farbe: Farbe als Punkt */
+.fi-ebene .r-onboarding-ck [data-fiaon="kernbotschaft"]{background:#fff !important;box-shadow:inset 0 0 0 1px #ececf0 !important;font-family:var(--on-schrift)}
+.fi-ebene .r-onboarding-ck [data-fiaon="kernbotschaft"]>p:first-child{font-weight:300 !important;color:var(--on-tinte) !important;letter-spacing:-.005em !important}
+.fi-ebene .r-onboarding-ck [data-fiaon="kernbotschaft"]>div>div{background:#f7f7f9 !important;box-shadow:inset 0 0 0 1px rgba(0,0,0,.04) !important}
+.fi-ebene .r-onboarding-ck [data-fiaon="kernbotschaft"]>div>div>p{display:flex;align-items:center;gap:8px;font-weight:500 !important;color:var(--on-tinte) !important}
+.fi-ebene .r-onboarding-ck [data-fiaon="kernbotschaft"]>div>div>p::before{content:"";flex:0 0 8px;width:8px;height:8px;border-radius:50%;background:#30a46c}
+.fi-ebene .r-onboarding-ck [data-fiaon="kernbotschaft"]>div>div:nth-child(2)>p::before{background:#e5484d}
+.fi-ebene .r-onboarding-ck [data-fiaon="kernbotschaft"] li{color:var(--on-text) !important;font-weight:400 !important}
+.fi-ebene .r-onboarding-ck [data-fiaon="kernbotschaft"] li:last-child{color:var(--on-tinte) !important;font-weight:500 !important}
+.fi-ebene .r-onboarding-ck [data-fiaon="kernbotschaft"]>p:last-child{color:var(--on-leise) !important}
+/* Selbstauskunft und Anspruchs-Check (office-ansprueche.css, dunkel) — hell */
+.fi-ebene .r-onboarding-ck .fi-ac-kopf{color:var(--on-leise)}
+.fi-ebene .r-onboarding-ck .fi-ac-stufe{background:#e5e5ea}
+.fi-ebene .r-onboarding-ck .fi-ac-stufe[data-an="fertig"]{background:var(--on-tinte)}
+.fi-ebene .r-onboarding-ck .fi-ac-stufe[data-an="jetzt"]{background:#8e8e93}
+.fi-ebene .r-onboarding-ck .fi-ac-frage{color:var(--on-tinte);font-weight:300}
+.fi-ebene .r-onboarding-ck .fi-ac-warum{color:var(--on-leise);font-weight:400}
+.fi-ebene .r-onboarding-ck .fi-ac-bestaetigen{background:#f5f5f7;border:1px solid rgba(0,0,0,.05)}
+.fi-ebene .r-onboarding-ck .fi-ac-bestaetigen p{color:var(--on-text);font-weight:400}
+.fi-ebene .r-onboarding-ck .fi-ac-bestaetigen b{color:var(--on-tinte)}
+.fi-ebene .r-onboarding-ck .fi-ac-quelle{color:var(--on-leise)}
+.fi-ebene .r-onboarding-ck .fi-ac-knopf{border-radius:999px;background:var(--on-knopf);color:#fff;box-shadow:inset 0 1px 0 rgba(255,255,255,.3),0 10px 22px -12px rgba(0,0,0,.45)}
+.fi-ebene .r-onboarding-ck .fi-ac-knopf:hover{filter:none}
+.fi-ebene .r-onboarding-ck .fi-ac-knopf.still{background:#fff;border-color:#d2d2d7;color:var(--on-tinte);box-shadow:none}
+.fi-ebene .r-onboarding-ck .fi-ac-knopf.still:hover{border-color:#b9b9be;background:#fbfbfd}
+.fi-ebene .r-onboarding-ck .fi-ac-knopf[data-gewaehlt="ja"]{background:var(--on-tinte);border-color:var(--on-tinte);color:#fff}
+.fi-ebene .r-onboarding-ck .fi-ac-text-knopf{color:var(--on-tinte);text-decoration:underline;text-decoration-color:rgba(0,0,0,.25);text-underline-offset:3px;font-size:13px}
+.fi-ebene .r-onboarding-ck .fi-ac-feld>span{color:var(--on-leise)}
+.fi-ebene .r-onboarding-ck .fi-ac-feld input{background:#fff;border:1px solid #d2d2d7;color:var(--on-tinte);color-scheme:light}
+.fi-ebene .r-onboarding-ck .fi-ac-feld input::placeholder{color:#8e8e93}
+.fi-ebene .r-onboarding-ck .fi-ac-feld input:focus{border-color:#636366;box-shadow:0 0 0 4px rgba(0,0,0,.08)}
+.fi-ebene .r-onboarding-ck .fi-ac-summe{background:#fff;border:1px solid #ececf0}
+.fi-ebene .r-onboarding-ck .fi-ac-summe .zahl{color:var(--on-tinte);font-weight:200}
+.fi-ebene .r-onboarding-ck .fi-ac-summe .zahl small{color:var(--on-leise)}
+.fi-ebene .r-onboarding-ck .fi-ac-summe p{color:var(--on-text);font-weight:400}
+.fi-ebene .r-onboarding-ck .fi-ac-wortlaut{background:#f5f5f7;border:1px solid rgba(0,0,0,.05);color:var(--on-tinte);font-weight:400}
+.fi-ebene .r-onboarding-ck .fi-ac-wortlaut b{color:var(--on-leise)}
+.fi-ebene .r-onboarding-ck .fi-ac-befund{background:#fff;border:1px solid #ececf0}
+.fi-ebene .r-onboarding-ck .fi-ac-befund-kopf h4{color:var(--on-tinte)}
+.fi-ebene .r-onboarding-ck .fi-ac-stempel{gap:6px;border-color:rgba(0,0,0,.1);color:var(--on-leise)}
+.fi-ebene .r-onboarding-ck .fi-ac-stempel[data-ton]{color:var(--on-tinte);border-color:rgba(0,0,0,.12)}
+.fi-ebene .r-onboarding-ck .fi-ac-stempel[data-ton]::before{content:"";width:6px;height:6px;border-radius:50%;background:#30a46c}
+.fi-ebene .r-onboarding-ck .fi-ac-stempel[data-ton="warn"]::before{background:#f5a524}
+.fi-ebene .r-onboarding-ck .fi-ac-betrag{color:var(--on-tinte);font-weight:200}
+.fi-ebene .r-onboarding-ck .fi-ac-betrag small{color:var(--on-leise)}
+.fi-ebene .r-onboarding-ck .fi-ac-betrag[data-offen="ja"]{color:var(--on-leise)}
+.fi-ebene .r-onboarding-ck .fi-ac-begruendung{color:var(--on-text);font-weight:400}
+.fi-ebene .r-onboarding-ck .fi-ac-fakten dt{color:var(--on-zart)}
+.fi-ebene .r-onboarding-ck .fi-ac-fakten dd{color:var(--on-text);font-weight:400}
+.fi-ebene .r-onboarding-ck .fi-ac-fakten a{color:var(--on-tinte)}
+.fi-ebene .r-onboarding-ck .fi-ac-hinweis{display:flex;align-items:baseline;gap:9px;background:#fff;border:1px solid rgba(0,0,0,.08);color:var(--on-text)}
+.fi-ebene .r-onboarding-ck .fi-ac-hinweis::before{content:"";flex:0 0 7px;width:7px;height:7px;border-radius:50%;background:#aeaeb2;transform:translateY(-1px)}
+.fi-ebene .r-onboarding-ck .fi-ac-fehler{background:rgba(229,72,77,.06);border:1px solid rgba(229,72,77,.22);color:#c03a3f}
+.fi-ebene .r-onboarding-ck .fi-ac-ruhe{color:var(--on-leise);font-weight:400}
+.fi-ebene .r-onboarding-ck .fi-ac-laden{background:#f5f5f7;border:1px solid rgba(0,0,0,.04)}
+/* Nichts unter 11 px (die dunkle Fassung hat hier 10 / 10,5 px) */
+.fi-ebene .r-onboarding-ck :is(.fi-ac-kopf,.fi-ac-kopf span,.fi-ac-wortlaut b,.fi-ac-stempel,.fi-ac-fakten dt,.fi-ac-quelle,.fi-ac-feld>span){font-size:11px}
+/* Fuß */
+.fi-ebene .r-onboarding-ck .fi-ob-fehler{background:rgba(229,72,77,.06);border:1px solid rgba(229,72,77,.22);color:#c03a3f;font-size:13px}
+.fi-ebene .r-onboarding-ck .fi-ob-knopf-still{background:#fff;border:1px solid #d2d2d7;color:var(--on-tinte);transition:border-color .2s,background .2s,transform .2s var(--on-kurve)}
+.fi-ebene .r-onboarding-ck .fi-ob-knopf-still:hover:not(:disabled){border-color:#b9b9be;background:#fbfbfd}
+.fi-ebene .r-onboarding-ck .fi-ob-knopf-still[aria-expanded="true"]{background:var(--on-tinte);border-color:var(--on-tinte);color:#fff}
+.fi-ebene .r-onboarding-ck .fi-ob-knopf-haupt{background:#f2f2f4;border:1px solid transparent;color:var(--on-text);box-shadow:none;transition:background .25s,color .2s,box-shadow .3s,transform .2s var(--on-kurve)}
+.fi-ebene .r-onboarding-ck .fi-ob-knopf-haupt[data-bereit="ja"]{background:var(--on-knopf);border-color:transparent;color:#fff;box-shadow:inset 0 1px 0 rgba(255,255,255,.3),0 14px 30px -14px rgba(0,0,0,.5)}
+@media (hover:hover){.fi-ebene .r-onboarding-ck .fi-ob-knopf-haupt:hover:not(:disabled){transform:translateY(-1px)}}
+.fi-ebene .r-onboarding-ck .fi-ob-knopf-haupt:active:not(:disabled),.fi-ebene .r-onboarding-ck .fi-ob-knopf-still:active:not(:disabled){transform:scale(.97)}
+.fi-ebene .r-onboarding-ck .fi-ob-fuss-hinweis{color:var(--on-leise);font-weight:400;font-size:12.5px}
+
+/* ── Fuß der Seite ── */
+.r-onboarding-fuss{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px 16px;padding:2px 6px 0;font:400 12.5px/1.45 var(--on-schrift);color:var(--on-zart);animation:on-ein .6s .2s var(--on-kurve) backwards}
+.r-onboarding-fuss .on-leise-knopf{gap:7px}
+
+/* Am Rechner unsichtbar: „Zurück zur Liste“ — am Handy steht es oben in der Akte */
+.r-onboarding-zurueck{display:none;align-self:flex-start;align-items:center;gap:6px;min-height:44px;margin:0 0 14px;padding:0 16px 0 10px;border-radius:999px;border:1px solid #d2d2d7;background:#fff;color:var(--on-tinte);font:400 15px/1 var(--on-schrift);cursor:pointer;transition:transform .2s var(--on-kurve),border-color .2s}
+.r-onboarding-zurueck:active{transform:scale(.97)}
+
+/* ── Bewegung ── */
+@keyframes r-onboarding-rein{from{opacity:0;transform:translateX(14px)}to{opacity:1;transform:none}}
+@keyframes r-onboarding-plopp{from{opacity:0;transform:scale(.6)}to{opacity:1;transform:none}}
+@keyframes r-onboarding-schein{from{transform:translate3d(0,0,0)}to{transform:translate3d(-7%,9%,0)}}
+@keyframes r-onboarding-puls{0%{box-shadow:0 0 0 0 rgba(245,165,36,.55)}70%{box-shadow:0 0 0 9px rgba(245,165,36,0)}100%{box-shadow:0 0 0 0 rgba(245,165,36,0)}}
+@media (prefers-reduced-motion:no-preference){
+  .r-onboarding-gut-zeichen path{stroke-dasharray:24;stroke-dashoffset:24;animation:on-haken-zeichnen .45s .15s var(--on-kurve) forwards}
+}
+
+/* ── Rechner mit wenig Breite ── */
+@media (max-width:1279px){
+  .r-onboarding-oben{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .r-onboarding-naechst{grid-column:1/-1;grid-row:auto;min-height:0}
+  .r-onboarding .r-onboarding-flaeche{grid-template-columns:minmax(290px,350px) minmax(0,1fr)}
+  .r-onboarding .r-onboarding-flaeche-wartende{grid-template-columns:minmax(310px,370px) minmax(0,1fr)}
+  .r-onboarding .r-onboarding-akte{padding:22px 22px 110px}
+}
+/* Nachprüfung: Zwischen 900 und 1279 px geht die dunkle Karte über die volle Breite — die Knöpfe bleiben handlich
+   (vorher eine 740 px lange Pille) */
+@media (min-width:900px) and (max-width:1279px){
+  .r-onboarding-naechst-knoepfe{max-width:460px}
+}
+
+/* ── TELEFON ── */
+@media (max-width:899px){
+  .r-onboarding-seite{padding-bottom:140px}
+  .r-onboarding-umfang{white-space:normal}
+  .r-onboarding-oben{grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:auto;gap:10px}
+  .r-onboarding-naechst{grid-column:1/-1;padding:18px 18px 14px;border-radius:24px}
+  .r-onboarding-countdown{margin-top:12px;font-size:36px}
+  .r-onboarding-naechst-knoepfe>*{flex:1 1 calc(50% - 4px);min-height:48px}
+  .r-onboarding-naechst-knoepfe .r-onboarding-weiss{flex-basis:100%}
+  .r-onboarding-naechst-leise{min-height:44px;margin-bottom:-4px}
+  .r-onboarding-kachel{min-height:0;gap:4px;padding:13px 14px 12px;border-radius:22px}
+  .r-onboarding-kachel>b{margin-top:8px;font-size:30px}
+  .r-onboarding-kachel>small{font-size:12px}
+  /* Bestätigung über der Liste: nicht unter die Meldung oben (Handy) und nicht unter die festen Knöpfe unten rollen */
+  .r-onboarding-gut{scroll-margin-top:110px;scroll-margin-bottom:140px}
+  /* Die drei Einladungs-Filter in einer Reihe (vorher stand „Egal“ allein in einer eigenen Zeile) */
+  .r-onboarding-chips-reihe{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+  .r-onboarding-chips-reihe .on-chip{justify-content:center;padding:0 8px;white-space:normal;text-align:center;line-height:1.2}
+  .r-onboarding .r-onboarding-flaeche,.r-onboarding .r-onboarding-flaeche-wartende{grid-template-columns:minmax(0,1fr);min-height:0;border-radius:24px}
+  .r-onboarding .r-onboarding-liste{padding:12px 6px}
+  .r-onboarding .r-onboarding-akte{padding:16px 16px 24px}
+  .r-onboarding-zurueck{display:inline-flex}
+  .r-onboarding-titel{font-size:25px}
+  .r-onboarding-zeile{min-height:66px}
+  .r-onboarding-waehlen{min-height:66px}
+  .r-onboarding-zeile-text small{white-space:normal}
+  .r-onboarding .r-onboarding-zuruecksetzen{min-height:44px}
+  .r-onboarding-chips-reihe .on-chip{min-height:44px}
+  .r-onboarding-betreuer select{min-height:46px;font-size:16px}
+  .r-onboarding .r-onboarding-sammel-knoepfe>*{flex:1 1 100%;min-height:46px;font-size:14.5px}
+  .r-onboarding .r-onboarding-sammel-ende .on-knopf{flex:1 1 100%;min-height:46px}
+  .r-onboarding-knoepfe>*{flex:1 1 100%}
+  .r-onboarding-knoepfe .on-knopf,.r-onboarding-knoepfe .on-leise-knopf{min-height:48px;font-size:15px}
+  .r-onboarding-weitere{padding:14px}
+  .r-onboarding-weitere-reihe>*,.r-onboarding-weitere-reihe .on-leise-knopf{flex:1 1 100%;min-height:48px;font-size:15px}
+  .r-onboarding-block{padding:14px}
+  .r-onboarding-block .on-eingabe{font-size:16px}
+  .r-onboarding-form-reihe .on-leise-knopf{flex:1 1 100%;min-height:48px}
+  .r-onboarding-gut{flex-wrap:wrap;row-gap:2px}
+  .r-onboarding-gut-text{flex:1 1 calc(100% - 80px)}
+  .r-onboarding-gut-zu{order:2;flex-basis:44px;width:44px;height:44px;margin:-11px -10px -11px 0}
+  .r-onboarding-gut-tun{order:3;min-height:44px;margin-left:32px}
+  .r-onboarding .r-onboarding-fuss .on-leise-knopf{min-height:44px}
+  .r-onboarding .r-onboarding-ladefehler .on-leise-knopf{min-height:46px;flex:1 1 100%}
+  .r-onboarding :is(.on-text-knopf,.r-onboarding-lage a){display:inline-flex;align-items:center;min-height:44px}
+  .r-onboarding-link .on-text-knopf{min-height:44px}
+  .r-onboarding-details summary{min-height:48px}
+  :is(.r-onboarding,.r-onboarding-portal,.r-onboarding-ck) .ob-ne .ob-knopf{flex:1 1 100%;min-height:48px}
+  :is(.r-onboarding,.r-onboarding-portal,.r-onboarding-ck) .ob-ne-zurueck{min-height:44px}
+  :is(.r-onboarding,.r-onboarding-portal,.r-onboarding-ck) .ob-ne .ob-feld{font-size:16px}
+  /* Das Schließen-× der Dialoge des Raums: 44 px zum Treffen (der Baustein hat am Handy nur 36 px) */
+  .on-dialog:has(.r-onboarding-portal) .on-dialog-kopf .on-rund{width:44px;height:44px;flex-basis:44px}
+  /* ── Die Verpflichtungserklärung am Handy: der Text, den man lesen MUSS, bekommt den Platz ──
+     Vorher: Titel 4 Zeilen, Lesefeld bei 375×667 nur 56 px (1,5 Zeilen), „Später entscheiden“ angeschnitten.
+     Das Lesefeld (.zt-koerper) bleibt der Rollbereich — an seinem Rollen hängt die Lesesperre. */
+  .r-onboarding-zusage .fi-buehne{padding:6px}
+  .r-onboarding-zusage [role="dialog"]{max-height:calc(100dvh - 12px) !important;border-radius:24px !important}
+  .r-onboarding-zusage [role="dialog"]>div:first-child{padding:16px 20px 10px}
+  .r-onboarding-zusage [role="dialog"]>div:first-child>div:last-child{display:none}
+  .r-onboarding-zusage #zusage-titel{font-size:21px;line-height:1.18}
+  .r-onboarding-zusage .zt-koerper{padding:16px 20px 18px}
+  .r-onboarding-zusage [role="dialog"]>div:last-child{padding:12px 20px calc(12px + env(safe-area-inset-bottom))}
+  .r-onboarding-zusage .fi-primaerknopf{min-height:44px}
+  /* Erst lesen: Solange der Text nicht bis zum Ende gelesen ist, sind Haken, Name und Knopf ohnehin gesperrt — am
+     Handy stehen sie dann noch nicht da (der Satz „Bitte bis zum Ende lesen …“ sagt es). Am Ende erscheinen sie. */
+  .r-onboarding-zusage [role="dialog"]>div:last-child:has(input[type="checkbox"]:disabled)>label,
+  .r-onboarding-zusage [role="dialog"]>div:last-child:has(input[type="checkbox"]:disabled)>div:has(input:not([type="checkbox"])){display:none}
+  .r-onboarding-zusage [role="dialog"]>div:last-child>label,
+  .r-onboarding-zusage [role="dialog"]>div:last-child>div:has(input:not([type="checkbox"])){animation:on-ein .45s var(--on-kurve) backwards}
+  /* Die Akte ersetzt am Handy Kopf, Karte, Kacheln und Liste — „Zurück zur Liste“ führt zurück. */
+  .r-onboarding-mit-akte .on-seitenkopf,.r-onboarding-mit-akte .r-onboarding-oben,.r-onboarding-mit-akte .r-onboarding-ziel,.r-onboarding-mit-akte .r-onboarding-fuss,
+  .r-onboarding-mit-akte .r-onboarding-flaeche-anker>.r-onboarding-gut{display:none}
+  /* Cockpit (hell) am Handy: jede Fläche ≥ 44 px */
+  .fi-ebene .r-onboarding-ck .fi-ob-haken{width:44px;height:44px;margin:-6px 0}
+  .fi-ebene .r-onboarding-ck .fi-ob-schritt-titel{min-height:44px}
+  .fi-ebene .r-onboarding-ck .fi-ob-np-knopf,.fi-ebene .r-onboarding-ck .fi-ob-np-uebernehmen{min-height:46px}
+  .fi-ebene .r-onboarding-ck .fi-ob-np-feld{font-size:16px}
+  .fi-ebene .r-onboarding-ck .fi-ac-text-knopf{display:inline-flex;align-items:center;min-height:44px}
+  .fi-ebene .r-onboarding-ck .fi-ac-fakten a{display:inline-flex;align-items:center;min-height:44px}
+  .fi-ebene .r-onboarding-ck .fi-ac-knopf{min-height:44px}
+}
+/* ── Das Cockpit (hell) am schmalen Telefon: mehr Platz für die Arbeit im rollenden Teil ──
+   Vorher: 28-px-Titel (hob die Handy-Größen der dunklen Fassung auf), Nummer und „Anrufen“ untereinander, und der Platz
+   für „Schließen“ wurde dem ganzen Kopf abgezogen (Kante 56 px versetzt). */
+@media (max-width:639px){
+  .fi-ebene .r-onboarding-ck .fi-ob-titel{font-size:23px}
+  .fi-ebene .r-onboarding-ck :is(.fi-ob-ueber,.fi-ob-titel){padding-right:56px}
+  .fi-ebene .r-onboarding-ck .fi-ob-unter{padding-right:0}
+  .fi-ebene .r-onboarding-ck .fi-ob-nummer-zeile{flex-wrap:nowrap;gap:8px;margin-top:12px}
+  .fi-ebene .r-onboarding-ck .fi-ob-nummer{width:auto;flex:1 1 auto;min-width:0;justify-content:flex-start;padding:0 12px;font-size:16px}
+  .fi-ebene .r-onboarding-ck .fi-ob-nummer-knopf{flex:0 0 auto}
+  .fi-ebene .r-onboarding-ck .fi-ob-fuss-hinweis{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  .fi-ebene .r-onboarding-ck .fi-ob-stamm{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 14px}
+}
+@media (max-width:460px){
+  .fi-ebene .r-onboarding-ck .fi-ob-titel{font-size:21px}
+}
+/* Niedrige Telefone (z. B. 375×667): die feste Fußleiste des Cockpits kompakter — der rollende Teil (die Arbeit) behält
+   Platz. Der rote Satz „Es fehlt noch …“ zeigt zwei Zeilen; der erste fehlende Schritt steht ohnehin offen im Bild. */
+@media (max-width:639px) and (max-height:760px){
+  .fi-ebene .fi-ob-fuss.r-onboarding-ck{gap:8px}
+  .fi-ebene .r-onboarding-ck .fi-ob-fehler{padding:8px 12px 0;border:0;border-bottom:8px solid transparent;outline:1px solid rgba(229,72,77,.22);outline-offset:-1px;font-size:12.5px;line-height:1.45;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  .fi-ebene .r-onboarding-ck .fi-ob-fuss-zeile{gap:8px}
+  .fi-ebene .r-onboarding-ck .fi-ob-knopf-haupt{min-height:46px}
+  .fi-ebene .r-onboarding-ck .fi-ob-knopf-still{min-height:44px}
+}
+@media (max-width:560px){
+  :is(.r-onboarding,.r-onboarding-portal,.r-onboarding-ck) .ob-ne-wege{grid-template-columns:minmax(0,1fr)}
+}
+/* Bewegung reduzieren: auch die Pseudo-Elemente in Dialogen, im Cockpit und in der Erklärung (Nachprüfung) */
+@media (prefers-reduced-motion:reduce){
+  .r-onboarding *,.r-onboarding *::before,.r-onboarding *::after,.r-onboarding-portal *,.r-onboarding-portal *::before,.r-onboarding-portal *::after,
+  .r-onboarding-ck *,.r-onboarding-ck *::before,.r-onboarding-ck *::after,.r-onboarding-zusage *,.r-onboarding-zusage *::before,.r-onboarding-zusage *::after{animation:none!important;transition:none!important}
+}

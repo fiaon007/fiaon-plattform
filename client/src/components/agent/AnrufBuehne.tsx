@@ -47,12 +47,21 @@
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
+import { telefon } from "@/lib/office-zustand";
 import "@/styles/anruf-buehne.css";
 
 export type BuehnenGroesse = "voll" | "konsole" | "pille";
 
+/** E-567: Liegt gerade ein anderes Fenster über allem? Dann gehören Escape und Tab diesem Fenster, nicht dem Telefon. */
+function anderesFensterOffen(): boolean {
+  if (typeof document === "undefined") return false;
+  return !!document.querySelector(
+    ".on-dialog, .agent-scope[role='dialog'][aria-modal='true'], .fi-ebene, .ru-karte, .ef, .fi-tel-voll, .on-suche, .on-blatt, .tt-hintergrund, .of-modal-hintergrund, .r-gemeinsam-tan",
+  );
+}
+
 export function AnrufBuehne({
-  offen, groesse, onZu, onGroesse, kopf, children, titel,
+  offen, groesse, onZu, onGroesse, kopf, children, titel, imGespraech: vonAussen,
 }: {
   offen: boolean;
   /** `voll` = wählen · `konsole` = im Gespräch · `pille` = minimiert. */
@@ -63,6 +72,9 @@ export function AnrufBuehne({
   kopf?: ReactNode;
   children: ReactNode;
   titel: string;
+  /** E-567: Läuft gerade ein Gespräch? Nur für die Beschriftung des Knopfs „−“ (Verkleinern vs. Zuklappen).
+   *  Nicht angegeben: Der Stand des Telefons gilt (office-zustand). */
+  imGespraech?: boolean;
 }) {
   const [drin, setDrin] = useState(false);
   const [schmal, setSchmal] = useState(
@@ -111,15 +123,46 @@ export function AnrufBuehne({
 
   // Escape: aus der Wählansicht heraus zumachen, im Gespräch nur verkleinern.
   // Ein versehentliches Escape darf kein laufendes Gespräch beenden.
+  // E-567: Liegt ein anderes Fenster obenauf (Rückfrage, Dialog, Termin-Popup, Rundgang, Einführung, Suche …), gehört das
+  // Escape DIESEM Fenster — vorher schloss ein Druck zwei Dinge auf einmal (Fenster zu UND Telefon verkleinert).
   useEffect(() => {
     if (!offen) return;
     const taste = (e: KeyboardEvent) => {
       if (e.key !== "Escape") return;
+      if (e.defaultPrevented || anderesFensterOffen()) return;
       if (groesse === "voll") onZu(); else onGroesse("pille");
     };
     window.addEventListener("keydown", taste);
     return () => window.removeEventListener("keydown", taste);
   }, [offen, groesse, onZu, onGroesse]);
+
+  // ── E-567: DIE WÄHLANSICHT IST EIN FENSTER — der Fokus geht hinein und beim Schließen dorthin zurück ──────────────
+  // Vorher blieb der Tastatur-Fokus hinter dem Schleier (auf dem runden Knopf oder in der Akte). Jetzt springt er auf
+  // die Fläche selbst (kein Eingabefeld — am Handy ginge sonst die Tastatur auf), Tab bleibt im Fenster.
+  useEffect(() => {
+    if (!offen || groesse !== "voll") return;
+    const vorher = document.activeElement as HTMLElement | null;
+    const t = window.setTimeout(() => {
+      const el = buehne.current;
+      if (el && !el.contains(document.activeElement)) el.focus({ preventScroll: true });
+    }, 60);
+    const tab = (e: KeyboardEvent) => {
+      const el = buehne.current;
+      if (e.key !== "Tab" || !el || anderesFensterOffen()) return;
+      const f = Array.from(el.querySelectorAll<HTMLElement>("a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), summary, [tabindex]:not([tabindex='-1'])"))
+        .filter((x) => x.offsetParent !== null);
+      if (!f.length) return;
+      const erstes = f[0], letztes = f[f.length - 1];
+      if (e.shiftKey && (document.activeElement === erstes || document.activeElement === el)) { e.preventDefault(); letztes.focus(); }
+      else if (!e.shiftKey && document.activeElement === letztes) { e.preventDefault(); erstes.focus(); }
+    };
+    window.addEventListener("keydown", tab);
+    return () => {
+      window.clearTimeout(t);
+      window.removeEventListener("keydown", tab);
+      if (vorher && document.contains(vorher) && !buehne.current?.contains(vorher)) vorher.focus?.({ preventScroll: true });
+    };
+  }, [offen, groesse]);
 
   // Die Konsole neigt sich zum Zeiger — nur auf Geräten mit echtem Zeiger.
   // Am Telefon stünde sie nach der ersten Berührung dauerhaft schief.
@@ -206,11 +249,16 @@ export function AnrufBuehne({
     );
   }
 
+  // E-567: Der Knopf „−“ sagt, was er wirklich tut — im Gespräch verkleinert er (das Gespräch läuft weiter),
+  // sonst klappt er das Telefon nur zu (beim Ergebnis geht es über den runden Knopf weiter).
+  const imGespraech = vonAussen ?? (groesse !== "voll" && telefon.gespraechLaeuft());
+  const kleinText = imGespraech ? "Verkleinern – das Gespräch läuft weiter" : "Zuklappen – später geht es hier weiter";
   const inhalt = (
     <div ref={buehne}
          className={`ab-flaeche ${groesse}${schmal ? " schmal" : ""}`}
          data-drin={drin ? "1" : "0"}
          role="dialog" aria-modal={groesse === "voll" ? "true" : undefined} aria-label={titel}
+         tabIndex={-1}
          onMouseMove={neigen} onMouseLeave={geradeStellen}
          data-verschoben={pos && !schmal ? "1" : "0"}
          onPointerDown={(e) => ziehenStart(e, "telefon")} onDoubleClick={(e) => zurueckSetzen(e, "telefon")}
@@ -227,13 +275,15 @@ export function AnrufBuehne({
            onTouchEnd={() => {
              // Ziehen VERKLEINERT, es beendet nichts. Ein laufendes Gespräch
              // darf niemals an einer Wischgeste hängen.
-             if (zieht > 100) onGroesse(groesse === "voll" ? "konsole" : "pille");
+             // E-567: In der Wählansicht (kein Gespräch) klappt das Ziehen das Telefon zu — vorher federte es nur zurück
+             // (onGroesse("konsole") setzte „offen“ wieder auf true).
+             if (zieht > 100) { if (groesse === "voll") onZu(); else onGroesse("pille"); }
              setZieht(0);
            }}>
         <span className="ab-griff-strich" aria-hidden="true" />
         <div className="ab-griff-knoepfe">
           <button type="button" className="ab-klein" onClick={() => onGroesse("pille")}
-                  title="Verkleinern – das Gespräch läuft weiter" aria-label="Verkleinern">
+                  title={kleinText} aria-label={imGespraech ? "Verkleinern" : "Zuklappen"}>
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="M5 12h14" /></svg>
           </button>
           <button type="button" className="ab-klein" onClick={onZu}
@@ -251,7 +301,9 @@ export function AnrufBuehne({
     <>
       {/* Der Schleier NUR beim Wählen. Im Gespräch bleibt die Akte offen —
           das ist der Kern des Umbaus. */}
-      {groesse === "voll" && <div className="ab-schleier" onClick={() => onGroesse("konsole")} aria-hidden="true" />}
+      {/* E-567: Ein Klick auf den Schleier klappt die Wählansicht zu (vorher tat er nichts — onGroesse("konsole")
+          setzte „offen“ wieder auf true). Der Schleier steht nur beim Wählen, nie im Gespräch. */}
+      {groesse === "voll" && <div className="ab-schleier" onClick={() => (groesse === "voll" ? onZu() : onGroesse("konsole"))} aria-hidden="true" />}
       {inhalt}
     </>,
     document.body,

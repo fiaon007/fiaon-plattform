@@ -1,0 +1,696 @@
+/* ═══════════════════════════════════════════════════════════════════════════
+   WHATSAPP IM NEUEN OFFICE (E-567, 09.12.2026) — Präfix .r-whatsapp-
+   Justin: „es soll nichts mehr Blaues geben – nur noch hochwertigstes Design“. Hell, Milchglas, Graphit; Farbe nur als
+   kleiner Punkt (grün = frei schreiben, rot = Fehler). Inter 200/300/400/500, nie 600+.
+   B = Arbeitsplatz: Liste links · Chat · Kontaktinfo rechts. Die Seite rollt nicht — nur Liste, Verlauf, Kontaktinfo.
+   Die Teile aus components/whatsapp (ChatKopf, Verlauf, Eingabe, Vorlagen-Blatt, Medien, Avatar) bringen ihr dunkles
+   Kleid aus whatsapp-raum.css mit (Chefbüro, alte Ansicht) — HIER bekommen sie unter .r-whatsapp das helle.
+   Rundgang-Ziele bleiben: .wr-liste, .wr-filter, .wr-eingabe, .wr-schalter, .wr-menue-knopf, .wr-fall-knopf.
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+/* ── 1 · Die Höhe: der Raum nimmt die Resthöhe des Fensters, die Seite rollt nicht ─────────────────────────────────
+   --r-whatsapp-luft = padding-top des body (Terminleiste, „Du siehst das Portal als …“), gemessen in whatsapp-neu.tsx. */
+.on:has(.r-whatsapp){height:calc(100vh - var(--r-whatsapp-luft,0px));height:calc(100dvh - var(--r-whatsapp-luft,0px));min-height:0;
+  grid-template-rows:minmax(0,1fr);padding-bottom:16px}
+.on:has(.r-whatsapp)>.on-leiste{height:auto;max-height:none;align-self:stretch;top:0}
+.on:has(.r-whatsapp)>div:has(>.on-inhalt){display:flex;flex-direction:column;min-height:0}
+.on:has(.r-whatsapp) .on-inhalt{flex:1 1 auto;min-height:0;display:flex;flex-direction:column}
+/* AgentShell legt .agent-scope um den Raum, die Hülle dazu drei Ebenen „on-alt-aus“ (display:contents, ohne eigene Box) —
+   für das Layout ist .agent-scope deshalb direkt ein Flex-Kind von .on-inhalt, egal wie viele dieser Ebenen dazwischen stehen. */
+.on:has(.r-whatsapp) .agent-scope:has(>.r-whatsapp){flex:1 1 auto;min-height:0;display:flex;flex-direction:column}
+/* Kein Eintritt mit Transform um den Raum: sonst stünden die festen Teile (Handy-Chat) kurz falsch. Der Raum bewegt seine Teile selbst. */
+.agent-scope:has(>.r-whatsapp),.on-inhalt>.r-whatsapp{animation:none}
+
+/* ── 2 · Wurzel und Farben (die alten --wr-Werte hell, damit auch die wiederverwendeten Teile hell werden) ───────── */
+.r-whatsapp{
+  --wr-blau:#1d1d1f;--wr-blau-tief:#1d1d1f;--wr-blau-hell:#3a3a3c;
+  --wr-buehne:#f5f5f7;--wr-rahmen:#fff;--wr-flaeche:#fff;--wr-flaeche-2:#f2f2f4;--wr-flaeche-3:#e8e8ed;
+  --wr-linie:rgba(0,0,0,.07);--wr-text:#1d1d1f;--wr-text-2:#3a3a3c;--wr-leise:#6e6e73;--wr-still:#6e6e73;
+  --wr-gut:#1f7a50;--wr-offen:#30a46c;--wr-warn:#b4690e;--wr-rot:#c03a3f;
+  --wr-b-kunde:#fff;--wr-b-team:#e7e7ec;--wr-b-mara:#f1f1f5;--wr-b-fehler:#fff;--wr-b-auto:#fafafb;--wr-gelesen:#1d1d1f;
+  --wr-f:1;
+  --r-wa-ecke:84px;            /* Platz für den Telefonknopf unten rechts (Softphone: 58 px, rechts 16, unten 12) */
+  flex:1 1 auto;min-height:0;min-width:0;display:flex;flex-direction:column;gap:14px;padding:2px 4px 0;
+  color:var(--on-tinte);font-family:var(--on-schrift);color-scheme:light}
+.r-whatsapp.r-whatsapp-gross{--wr-f:1.15}
+:where(.r-whatsapp) p,:where(.r-whatsapp) h2,:where(.r-whatsapp) h3{margin:0}
+:where(.r-whatsapp) b,:where(.r-whatsapp) strong{font-weight:500}
+.r-whatsapp svg{flex:none}
+.r-whatsapp button{-webkit-tap-highlight-color:transparent}
+:where(.r-whatsapp) a{color:inherit}
+/* Textfelder zeigen den Fokus mit Rand + weichem Ring — ohne zweiten schwarzen Umriss darüber. */
+.r-whatsapp :is(input[type=search],input[type=text],textarea):focus-visible{outline:none}
+/* Markierter Text und Schreibmarke: Graphit statt Browser-Blau (auch in den Fenstern, die im body hängen). */
+.r-whatsapp ::selection,.on-dialog:has(.r-whatsapp-start,.r-whatsapp-wechsel-notiz) ::selection{background:rgba(29,29,31,.16);color:inherit}
+.r-whatsapp :is(input,textarea),.r-whatsapp-start input{caret-color:#1d1d1f}
+/* Lade-Platzhalter: auf der weißen Glasfläche wären die weißen Streifen unsichtbar. */
+.r-whatsapp .on-skelett,.r-whatsapp-start .on-skelett{background:linear-gradient(90deg,rgba(0,0,0,.045) 0%,rgba(0,0,0,.085) 50%,rgba(0,0,0,.045) 100%);background-size:800px 100%}
+.r-whatsapp-klein{font:400 calc(12.5px * var(--wr-f,1)) / 1.5 var(--on-schrift);color:var(--on-leise)}
+
+/* ── 3 · Kopf: dünner Titel, ein Satz, „Neues Gespräch“ und „Ansicht“ ───────────────────────────────────────────── */
+.r-whatsapp .on-seitenkopf{position:relative;z-index:5;padding:4px 4px 0;gap:14px 20px;align-items:flex-end}
+.r-whatsapp .on-titel{margin-top:6px;font-size:clamp(28px,2.5vw,36px)}
+.r-whatsapp .on-unter{margin-top:6px;font-size:14px;line-height:1.5;max-width:880px}
+.r-whatsapp .on-kopf-tun{gap:8px}
+.r-whatsapp-neu-knopf svg,.r-whatsapp-ansicht-knopf svg{margin-left:-2px}
+.r-whatsapp-menue-halter{position:relative}
+.r-whatsapp-ansicht-knopf.an{background:#f5f5f7;border-color:#b9b9be}
+.r-whatsapp-menue{position:absolute;right:0;top:calc(100% + 8px);z-index:40;width:min(320px,calc(100vw - 32px));padding:6px;border-radius:20px;
+  background:#fff;border:1px solid var(--on-kante);box-shadow:0 1px 2px rgba(0,0,0,.05),0 30px 60px -30px rgba(0,0,0,.42);
+  display:flex;flex-direction:column;gap:2px;transform-origin:top right;animation:r-whatsapp-menue-auf .22s var(--on-kurve) backwards}
+.r-whatsapp-menue-punkt{display:grid;grid-template-columns:20px minmax(0,1fr) 16px;gap:12px;align-items:center;width:100%;min-height:52px;padding:8px 12px;
+  border:0;border-radius:14px;background:transparent;color:var(--on-tinte);text-align:left;cursor:pointer;transition:background .2s}
+.r-whatsapp-menue-punkt>svg{color:#8e8e93}
+.r-whatsapp-menue-punkt b{display:block;font:500 calc(14px * var(--wr-f,1)) / 1.25 var(--on-schrift)}
+.r-whatsapp-menue-punkt small{display:block;margin-top:2px;font:400 calc(12px * var(--wr-f,1)) / 1.35 var(--on-schrift);color:var(--on-leise)}
+.r-whatsapp-menue-punkt:focus-visible{background:rgba(0,0,0,.045)}
+.r-whatsapp-menue-punkt:focus-visible{outline:2px solid var(--on-tinte);outline-offset:-2px}
+.r-whatsapp-menue-haken{font:500 14px/1 var(--on-schrift);color:var(--on-tinte);text-align:right}
+.r-whatsapp-menue-fuss{padding:8px 12px 6px;font:400 12px/1.4 var(--on-schrift);color:var(--on-leise);border-top:1px solid var(--on-linie);margin-top:4px}
+@keyframes r-whatsapp-menue-auf{from{opacity:0;transform:translateY(-6px) scale(.98)}to{opacity:1;transform:none}}
+
+/* ── 4 · WhatsApp-Bremse: ruhige Zeile mit Punkt ───────────────────────────────────────────────────────────────── */
+.r-whatsapp-bremse{flex:none;align-items:baseline;animation:on-ein .5s var(--on-kurve) backwards}
+.r-whatsapp-bremse b{font-weight:500;color:var(--on-tinte)}
+
+/* ── 5 · Der Arbeitsplatz: Liste · Chat · Kontaktinfo auf EINER Glasfläche ─────────────────────────────────────── */
+.r-whatsapp-platz{flex:1 1 auto;min-height:0;min-width:0;display:grid;grid-template-rows:minmax(0,1fr);
+  grid-template-columns:clamp(300px,31%,384px) minmax(0,1fr);
+  border-radius:28px;overflow:clip;background:var(--on-glas);border:1px solid var(--on-kante);box-shadow:var(--on-schatten);
+  -webkit-backdrop-filter:blur(26px) saturate(170%);backdrop-filter:blur(26px) saturate(170%);
+  animation:on-hoch .7s var(--on-kurve) backwards;transition:grid-template-columns .34s var(--on-kurve)}
+.r-whatsapp-platz.mit-fall{grid-template-columns:clamp(290px,26%,360px) minmax(0,1fr) clamp(300px,27%,360px)}
+.r-whatsapp-platz.liste-schmal{grid-template-columns:84px minmax(0,1fr)}
+.r-whatsapp-platz.liste-schmal.mit-fall{grid-template-columns:84px minmax(0,1fr) clamp(300px,30%,360px)}
+.r-whatsapp-schmal .r-whatsapp-platz{grid-template-columns:minmax(0,1fr)}
+/* Wenig Platz am Rechner: der offene Chat steht an der Stelle der Liste (kein Vollbild wie am Handy). */
+.r-whatsapp-platz.nur-chat>.r-whatsapp-liste{display:none!important}
+/* Meldungen im Bild — in diesem Raum am Rechner OBEN in der Mitte (die Seite rollt hier nie, oben ist also immer im Bild).
+   Unten lägen sie über dem Feld, über dem roten „Nicht gesendet“ direkt darüber und über dem Vorlagen-Blatt. Am Handy stehen
+   sie ohnehin oben. Die Terminleiste oben (body padding-top) bleibt frei. */
+@media (min-width:900px){ .on:has(.r-whatsapp) .on-meldungen{top:calc(var(--r-whatsapp-luft,0px) + 14px);bottom:auto} }
+/* Läuft ein Gespräch am Telefon (Pille unten rechts), bleibt unten Platz. */
+body:has(.fi-tel-pille) .r-whatsapp-platz{margin-bottom:58px}
+
+/* ── 6 · Die Liste ──────────────────────────────────────────────────────────────────────────────────────────────── */
+.r-whatsapp .wr-liste.r-whatsapp-liste{display:flex;flex-direction:column;min-height:0;min-width:0;background:transparent;border-right:1px solid var(--on-linie)}
+.r-whatsapp-schmal .wr-liste.r-whatsapp-liste{border-right:0}
+.r-whatsapp-liste-oben{flex:none;display:flex;flex-direction:column;gap:10px;padding:14px 12px 8px}
+.r-whatsapp-suche input{min-height:40px;font-size:calc(14px * var(--wr-f,1))}
+/* Das eingebaute × der Suchfelder ist blau — weg damit (die Liste hat ihr eigenes ×). */
+.r-whatsapp input[type=search]::-webkit-search-cancel-button,.r-whatsapp input[type=search]::-webkit-search-decoration{-webkit-appearance:none;appearance:none;display:none}
+.r-whatsapp-suche input{padding-right:40px}
+.r-whatsapp-such-weg{position:absolute;right:4px;top:50%;transform:translateY(-50%);width:34px;height:34px;border:0;border-radius:50%;background:transparent;
+  color:var(--on-leise);display:grid;place-items:center;cursor:pointer;transition:background .2s,color .2s}
+.r-whatsapp .on-suchfeld .r-whatsapp-such-weg svg{position:static;color:currentColor}
+.r-whatsapp .wr-filter.r-whatsapp-filter{padding:0;min-width:0;display:flex;flex-direction:column;gap:7px}
+.r-whatsapp-reiter.on-reiter{flex-wrap:wrap;overflow:visible;gap:6px;padding:0}
+.r-whatsapp-reiter.on-reiter button{min-height:32px;padding:0 12px;font-size:calc(13px * var(--wr-f,1));background:rgba(255,255,255,.7);border-color:rgba(0,0,0,.05)}
+.r-whatsapp-reiter.on-reiter button.an{background:var(--on-tinte);border-color:var(--on-tinte);color:#fff;box-shadow:0 6px 14px -8px rgba(0,0,0,.5)}
+.r-whatsapp-reiter.on-reiter button:disabled{opacity:.45;cursor:default}
+/* In der schmaleren Liste etwas engere Knöpfe — sie brechen um, damit am Rechner immer ALLE fünf Filter zu sehen sind. */
+.r-whatsapp-platz.mit-fall .r-whatsapp-reiter.on-reiter button,.r-whatsapp-mittel .r-whatsapp-reiter.on-reiter button{padding:0 10px;font-size:calc(12.5px * var(--wr-f,1))}
+.r-whatsapp-filter-satz{padding:0 2px;font:400 calc(12.5px * var(--wr-f,1)) / 1.45 var(--on-schrift);color:var(--on-leise);min-height:1.45em}
+.r-whatsapp-zeilen{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:2px 8px 14px;scrollbar-width:thin}
+.r-whatsapp-zeilen-liste{display:flex;flex-direction:column;gap:2px}
+
+.r-whatsapp-zeile{position:relative;display:flex;align-items:center;gap:12px;width:100%;min-height:68px;padding:10px 10px 10px 10px;border:0;border-radius:18px;
+  background:transparent;color:var(--on-tinte);text-align:left;font:inherit;cursor:pointer;
+  transition:background .25s var(--on-kurve),box-shadow .25s var(--on-kurve),transform .2s var(--on-kurve);
+  animation:on-ein .45s var(--on-kurve) backwards;animation-delay:calc(var(--i,0) * 28ms)}
+.r-whatsapp-zeile+.r-whatsapp-zeile::before{content:"";position:absolute;left:66px;right:12px;top:-1px;height:1px;background:var(--on-linie);transition:opacity .2s}
+.r-whatsapp-zeile.an::before,.r-whatsapp-zeile.an+.r-whatsapp-zeile::before{opacity:0}
+.r-whatsapp-zeile:active{transform:scale(.992)}
+.r-whatsapp-zeile.an{background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.06),0 10px 22px -14px rgba(0,0,0,.3)}
+.r-whatsapp-zeile:focus-visible{outline:2px solid var(--on-tinte);outline-offset:-2px}
+.r-whatsapp-zeile-text{display:flex;flex-direction:column;gap:3px;min-width:0;flex:1}
+.r-whatsapp-zeile-kopf,.r-whatsapp-zeile-unten{display:flex;align-items:center;gap:6px;min-width:0}
+.r-whatsapp-zeile-name{font:400 calc(14.5px * var(--wr-f,1)) / 1.3 var(--on-schrift);color:var(--on-tinte);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.r-whatsapp-zeile.ungelesen .r-whatsapp-zeile-name{font-weight:500}
+.r-whatsapp-zeile-zeit{margin-left:auto;padding-left:6px;flex:none;font:400 calc(12px * var(--wr-f,1)) / 1 var(--on-schrift);color:var(--on-leise);font-variant-numeric:tabular-nums;white-space:nowrap}
+.r-whatsapp-zeile.ungelesen .r-whatsapp-zeile-zeit{color:var(--on-tinte);font-weight:500}
+.r-whatsapp-vorschau{display:flex;align-items:center;gap:4px;min-width:0;flex:1;font:400 calc(13px * var(--wr-f,1)) / 1.35 var(--on-schrift);color:var(--on-leise);white-space:nowrap;overflow:hidden}
+.r-whatsapp-vorschau em{font-style:normal;color:var(--on-text);flex:none}
+.r-whatsapp-vorschau.auto em{font-style:italic;color:var(--on-leise)}
+.r-whatsapp-vorschau-text{overflow:hidden;text-overflow:ellipsis;min-width:0}
+.r-whatsapp-zeile.ungelesen .r-whatsapp-vorschau{color:var(--on-text)}
+.r-whatsapp-vz,.r-whatsapp-vz-haken{color:#8e8e93;flex:none}
+.r-whatsapp-vz.fehler{color:#c03a3f}
+.r-whatsapp-vz-haken.gelesen{color:var(--on-tinte)}
+.r-whatsapp-liest{display:inline-flex;color:var(--on-tinte);flex:none}
+.r-whatsapp-zeile-zeichen{display:flex;align-items:center;gap:6px;flex:none;margin-left:6px}
+.r-whatsapp-wer{display:inline-flex;color:#8e8e93}
+.r-whatsapp-wer.mara{color:#6e6e73}
+.r-whatsapp-zahl{display:inline-grid;place-items:center;min-width:20px;height:20px;padding:0 6px;border-radius:999px;background:var(--on-tinte);color:#fff;
+  font:500 11.5px/1 var(--on-schrift);font-variant-numeric:tabular-nums;animation:r-whatsapp-pop .4s var(--on-feder) backwards}
+@keyframes r-whatsapp-pop{from{transform:scale(.4);opacity:0}to{transform:none;opacity:1}}
+.r-whatsapp-stufe{display:inline-flex;align-items:center;gap:5px;flex:none;padding:3px 8px 3px 7px;border-radius:999px;background:rgba(0,0,0,.045);
+  font:500 11px/1 var(--on-schrift);letter-spacing:.02em;color:var(--on-text)}
+.r-whatsapp-stufe .on-punkt-farbe{width:6px;height:6px;flex-basis:6px}
+
+/* Laden, leer, Fehler, Ende */
+.r-whatsapp-geruest{display:flex;flex-direction:column;gap:4px;padding:4px 2px}
+.r-whatsapp-geruest-zeile{display:flex;gap:12px;align-items:center;padding:10px}
+.r-whatsapp-geruest-zeile>.on-skelett{width:44px;height:44px;min-height:0;border-radius:50%;flex:none}
+.r-whatsapp-geruest-zeile>span:last-child{flex:1;display:flex;flex-direction:column;gap:8px}
+.r-whatsapp-geruest-zeile i.on-skelett{display:block;height:10px;min-height:0;border-radius:6px}
+.r-whatsapp-geruest-zeile i.on-skelett:first-child{width:56%}
+.r-whatsapp-geruest-zeile i.on-skelett:last-child{width:82%;opacity:.7}
+.r-whatsapp-leer,.r-whatsapp-liste-fehler{display:flex;flex-direction:column;align-items:center;gap:8px;padding:34px 18px 22px;text-align:center;animation:on-ein .45s var(--on-kurve) backwards}
+.r-whatsapp-leer b,.r-whatsapp-liste-fehler b{font:400 calc(15.5px * var(--wr-f,1)) / 1.35 var(--on-schrift);color:var(--on-tinte)}
+.r-whatsapp-leer p,.r-whatsapp-liste-fehler p{max-width:320px;font:400 calc(13px * var(--wr-f,1)) / 1.5 var(--on-schrift);color:var(--on-leise)}
+.r-whatsapp-leer .on-leise-knopf,.r-whatsapp-liste-fehler .on-leise-knopf{margin-top:6px}
+.r-whatsapp-leer-zeichen{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;background:rgba(0,0,0,.05);color:var(--on-tinte);margin-bottom:2px}
+.r-whatsapp-leer-zeichen svg{width:20px;height:20px}
+.r-whatsapp-leer-zeichen.fehler{background:rgba(229,72,77,.1);color:#c03a3f}
+.r-whatsapp-liste-hakt{display:flex;align-items:center;gap:8px;margin:0;padding:7px 12px;border-radius:14px;background:rgba(255,255,255,.85);border:1px solid var(--on-linie);
+  font:400 12.5px/1.4 var(--on-schrift);color:var(--on-text);animation:on-ein .35s var(--on-kurve) backwards}
+.r-whatsapp-liste-hakt span{flex:1;min-width:0}
+.r-whatsapp-mehr{display:flex;flex-direction:column;align-items:center;gap:8px;padding:14px 12px 4px;text-align:center}
+.r-whatsapp-rund-knopf.hakt{color:#c03a3f;border-color:rgba(229,72,77,.45)}
+.r-whatsapp-ende{padding:14px 14px 6px;text-align:center;font:400 12.5px/1.5 var(--on-schrift);color:var(--on-leise)}
+
+/* Die Schiene (Liste schmal) */
+.r-whatsapp-liste.schmal .r-whatsapp-zeilen{display:flex;flex-direction:column;align-items:center;gap:6px;padding:8px 0 14px}
+.r-whatsapp-schiene-kopf{flex:none;display:flex;justify-content:center;padding:14px 0 10px;border-bottom:1px solid var(--on-linie)}
+.r-whatsapp-rund{position:relative;width:60px;height:60px;flex:none;border:0;border-radius:20px;background:transparent;display:grid;place-items:center;cursor:pointer;
+  transition:background .25s var(--on-kurve),box-shadow .25s var(--on-kurve);animation:on-ein .45s var(--on-kurve) backwards;animation-delay:calc(var(--i,0) * 28ms)}
+.r-whatsapp-rund.an{background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.06),0 10px 22px -14px rgba(0,0,0,.3)}
+.r-whatsapp-rund>.r-whatsapp-zahl{position:absolute;top:3px;right:3px}
+.r-whatsapp-rund-knopf{width:44px;height:44px;flex:none;border-radius:50%;border:1px solid #d2d2d7;background:#fff;color:var(--on-tinte);display:grid;place-items:center;cursor:pointer;transition:background .2s,border-color .2s}
+.r-whatsapp-rund-knopf.fehler{color:#c03a3f}
+.r-whatsapp-rund-geruest{width:44px;height:44px;border-radius:50%;background:rgba(0,0,0,.05)}
+
+/* Was die Zeichen bedeuten */
+.r-whatsapp-legende{margin:16px 4px 4px;border-top:1px solid var(--on-linie);padding-top:6px}
+.r-whatsapp-legende>summary{list-style:none;display:flex;align-items:center;justify-content:space-between;min-height:40px;padding:8px 10px;border-radius:12px;
+  font:400 calc(12.5px * var(--wr-f,1)) / 1.3 var(--on-schrift);color:var(--on-leise);cursor:pointer;transition:background .2s,color .2s}
+.r-whatsapp-legende>summary::-webkit-details-marker{display:none}
+.r-whatsapp-legende>summary i{font-style:normal;font-size:16px;transition:transform .25s var(--on-kurve)}
+.r-whatsapp-legende[open]>summary i{transform:rotate(90deg)}
+.r-whatsapp-legende-liste{list-style:none;margin:4px 0 0;padding:0 6px 6px;display:flex;flex-direction:column;gap:9px;animation:on-ein .3s var(--on-kurve) backwards}
+.r-whatsapp-legende-liste li{display:grid;grid-template-columns:28px minmax(0,1fr);gap:10px;align-items:start;font:400 calc(12.5px * var(--wr-f,1)) / 1.45 var(--on-schrift);color:var(--on-text)}
+.r-whatsapp-legende-liste b{font-weight:500;color:var(--on-tinte)}
+.r-whatsapp-legende-zeichen{display:grid;place-items:center;min-height:20px;color:var(--on-tinte)}
+.r-whatsapp-legende-zeichen .r-whatsapp-zahl{animation:none}
+.r-whatsapp-legende-punkt{width:11px;height:11px;border-radius:50%;background:#30a46c;box-shadow:0 0 0 2.5px #fff,0 0 0 3.5px rgba(0,0,0,.06)}
+.r-whatsapp-legende.offen{margin:18px 0 0;padding:16px 18px;border:1px solid var(--on-linie);border-radius:20px;background:rgba(255,255,255,.7);text-align:left;max-width:440px}
+.r-whatsapp-legende-titel{margin-bottom:10px;font:500 11px/1.3 var(--on-schrift);letter-spacing:.14em;text-transform:uppercase;color:var(--on-leise)}
+/* Ohne offenes Gespräch steht die Erklärung schon groß rechts im leeren Chat — dann nicht noch einmal unten in der Liste
+   (am Handy gibt es den leeren Chat nicht, dort bleibt sie in der Liste). */
+.r-whatsapp:not(.r-whatsapp-chat-offen):not(.r-whatsapp-schmal) .r-whatsapp-liste .r-whatsapp-legende{display:none}
+
+/* ── 7 · Der Chat ──────────────────────────────────────────────────────────────────────────────────────────────── */
+.r-whatsapp .wr-chat.r-whatsapp-chat{background:transparent;min-width:0;min-height:0}
+.r-whatsapp .wr-chat.r-whatsapp-chat>.r-whatsapp-chat-fehler{grid-row:2;grid-column:1}
+.r-whatsapp-nichts{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:10px;padding:34px 28px;text-align:center;min-height:0;overflow-y:auto;
+  background:radial-gradient(60% 50% at 50% 30%,rgba(255,255,255,.75),rgba(255,255,255,0) 70%)}
+.r-whatsapp-nichts>:first-child{margin-top:auto}
+.r-whatsapp-nichts>:last-child{margin-bottom:auto}
+.r-whatsapp-nichts-zeichen{width:72px;height:72px;border-radius:24px;display:grid;place-items:center;background:#fff;color:var(--on-tinte);
+  box-shadow:inset 0 1px 0 #fff,0 1px 2px rgba(0,0,0,.05),0 20px 40px -24px rgba(0,0,0,.35);margin-bottom:6px;animation:on-hoch .7s var(--on-kurve) backwards}
+.r-whatsapp-nichts h2{font:300 calc(24px * var(--wr-f,1)) / 1.2 var(--on-schrift);letter-spacing:-.015em;color:var(--on-tinte);animation:on-hoch .7s .05s var(--on-kurve) backwards}
+.r-whatsapp-nichts>p{max-width:46ch;font:400 calc(14px * var(--wr-f,1)) / 1.55 var(--on-schrift);color:var(--on-text);animation:on-hoch .7s .1s var(--on-kurve) backwards}
+.r-whatsapp-nichts .r-whatsapp-legende{animation:on-hoch .7s .15s var(--on-kurve) backwards}
+.r-whatsapp-chat-fehler{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:30px;text-align:center;background:#f5f5f7}
+.r-whatsapp-chat-fehler b{font:400 calc(17px * var(--wr-f,1)) / 1.3 var(--on-schrift);color:var(--on-tinte)}
+.r-whatsapp-chat-fehler p{max-width:42ch;font:400 calc(13.5px * var(--wr-f,1)) / 1.5 var(--on-schrift);color:var(--on-text)}
+.r-whatsapp-chat-fehler .on-leise-knopf{margin-top:6px}
+
+/* Der Chat-Kopf (components/whatsapp/ChatKopf.tsx) */
+.r-whatsapp .wr-chat-kopf{min-height:64px;padding:10px 12px 10px 14px;gap:8px;background:rgba(255,255,255,.55);border-bottom:1px solid var(--on-linie);
+  -webkit-backdrop-filter:none;backdrop-filter:none}
+.r-whatsapp .wr-chat-person{border-radius:14px;transition:background .2s}
+.r-whatsapp .wr-chat-wer b{font:500 calc(15.5px * var(--wr-f,1)) / 1.25 var(--on-schrift);color:var(--on-tinte)}
+.r-whatsapp .wr-chat-wer small{font:400 calc(12.5px * var(--wr-f,1)) / 1.35 var(--on-schrift);color:var(--on-leise)}
+.r-whatsapp .wr-termin-kurz{color:var(--on-tinte)}
+.r-whatsapp .wr-termin-chip{border:0;background:rgba(0,0,0,.045);color:var(--on-tinte);font:400 calc(12.5px * var(--wr-f,1)) / 1 var(--on-schrift);padding:7px 12px}
+.r-whatsapp .wr-termin-chip svg{color:#1f7a50}
+.r-whatsapp .wr-stufe{display:inline-flex;align-items:center;gap:5px;padding:3px 8px 3px 7px;border:0;border-radius:999px;background:rgba(0,0,0,.045);
+  font:500 11px/1 var(--on-schrift);letter-spacing:.02em;color:var(--on-text)}
+.r-whatsapp .wr-stufe::before{content:"";width:6px;height:6px;border-radius:50%;background:#aeaeb2;flex:none}
+.r-whatsapp .wr-stufe.stufe-kunde::before{background:#30a46c}
+.r-whatsapp .wr-stufe.stufe-a::before{background:#636366}
+.r-whatsapp .wr-stufe.stufe-b::before{background:#f5a524}
+.r-whatsapp .wr-zurueck{width:44px;height:44px;margin-left:-8px;border-radius:50%;color:var(--on-tinte);transition:background .2s}
+.r-whatsapp .wr-ikon{width:40px;height:40px;color:var(--on-text);transition:background .2s,color .2s,transform .2s var(--on-kurve)}
+.r-whatsapp .wr-ikon:active{transform:scale(.94)}
+.r-whatsapp .wr-ikon.an{background:var(--on-tinte);color:#fff}
+/* Mara-Schalter: an (Graphit-Bahn) · pausiert (halb) · aus (hell) */
+.r-whatsapp .wr-schalter{height:36px;padding:0 9px 0 11px;margin-right:4px;gap:8px;border:1px solid #d2d2d7;background:#fff;color:var(--on-text);
+  font:400 calc(13px * var(--wr-f,1)) / 1 var(--on-schrift);transition:border-color .2s,background .2s,opacity .2s}
+.r-whatsapp .wr-schalter.an{color:var(--on-tinte);border-color:#b9b9be}
+.r-whatsapp .wr-schalter-wort em{color:var(--on-leise)}
+.r-whatsapp .wr-schalter-bahn{width:36px;height:22px;background:#e5e5ea;transition:background .3s var(--on-kurve)}
+.r-whatsapp .wr-schalter-bahn i{top:2px;left:2px;width:18px;height:18px;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25);transition:transform .35s var(--on-feder),background .2s}
+.r-whatsapp .an>.wr-schalter-bahn{background:var(--on-tinte)}
+.r-whatsapp .an>.wr-schalter-bahn i{transform:translateX(14px);background:#fff}
+.r-whatsapp .pause>.wr-schalter-bahn{background:#aeaeb2}
+.r-whatsapp .pause>.wr-schalter-bahn i{transform:translateX(7px)}
+.r-whatsapp-mara-laeuft .wr-schalter{opacity:.6;pointer-events:none}
+.r-whatsapp-mara-laeuft .wr-schalter-bahn i{animation:r-whatsapp-puls .9s ease-in-out infinite}
+@keyframes r-whatsapp-puls{0%,100%{opacity:1}50%{opacity:.35}}
+
+/* Der Verlauf (components/whatsapp/Verlauf.tsx): ruhiger, heller Grund mit zartem Muster in Graphit */
+.r-whatsapp .wr-verlauf-rahmen{animation:r-whatsapp-auf .4s var(--on-kurve) backwards}
+@keyframes r-whatsapp-auf{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.r-whatsapp .wr-verlauf{padding:14px 5% 16px;background-color:#f4f4f6;
+  background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='320' height='320' viewBox='0 0 320 320'><g fill='none' stroke='%231d1d1f' stroke-opacity='.035' stroke-width='1.3' stroke-linecap='round' stroke-linejoin='round'><path d='M28 30h30a7 7 0 0 1 7 7v16a7 7 0 0 1-7 7H44l-9 8v-8h-7a7 7 0 0 1-7-7V37a7 7 0 0 1 7-7z'/><rect x='118' y='22' width='44' height='28' rx='5'/><path d='M118 31h44M126 42h10'/><path d='M244 26c1.2 8.5 5.5 12.8 14 14-8.5 1.2-12.8 5.5-14 14-1.2-8.5-5.5-12.8-14-14 8.5-1.2 12.8-5.5 14-14z'/><path d='M150 128l8 8 16-16M166 136l16-16'/><path d='M252 104h18l9 9v26a4 4 0 0 1-4 4h-23a4 4 0 0 1-4-4v-31a4 4 0 0 1 4-4z'/><rect x='34' y='214' width='38' height='32' rx='5'/><path d='M34 225h38M44 208v10M62 208v10'/><rect x='140' y='220' width='30' height='24' rx='5'/><path d='M145 220v-6a10 10 0 0 1 20 0v6'/><path d='M244 228l5 5 9-9'/><circle cx='104' cy='176' r='2.2'/><circle cx='214' cy='170' r='2.2'/><circle cx='300' cy='70' r='2.2'/></g></svg>");
+  background-size:320px 320px}
+.r-whatsapp .wr-verlauf-laedt span{background:#aeaeb2}
+.r-whatsapp .wr-tag{margin:16px 0 10px}
+.r-whatsapp .wr-tag span,.r-whatsapp .wr-hinweis-zeile span{padding:5px 12px;border-radius:999px;background:rgba(255,255,255,.92);color:var(--on-leise);
+  font:400 calc(12px * var(--wr-f,1)) / 1.3 var(--on-schrift);box-shadow:0 1px 2px rgba(0,0,0,.06)}
+.r-whatsapp .wr-ungelesen-streifen{background:transparent;margin:14px 0 10px;position:relative}
+.r-whatsapp .wr-ungelesen-streifen::before{content:"";position:absolute;left:0;right:0;top:50%;height:1px;background:rgba(0,0,0,.08)}
+.r-whatsapp .wr-ungelesen-streifen span{position:relative;padding:5px 14px;border-radius:999px;background:#fff;color:var(--on-tinte);font:500 calc(12px * var(--wr-f,1)) / 1.3 var(--on-schrift);box-shadow:0 1px 2px rgba(0,0,0,.08)}
+/* Neue Nachrichten (8-Sekunden-Takt, eigenes Senden) gleiten weich herein. */
+.r-whatsapp .wr-reihe{animation:r-whatsapp-auf .32s var(--on-kurve) backwards}
+/* „Nicht zugestellt“: die Zeit steht unter der Fehlerzeile — der Platzhalter im Text gäbe nur eine leere Zeile. */
+.r-whatsapp .wr-blase.fehler>.wr-text .wr-platz{display:none}
+/* Blasen: Kunde weiß links · Team hellgrau rechts · Mara zart mit „KI“ */
+.r-whatsapp .wr-stapel{font-size:calc(15px * var(--wr-f,1))}
+.r-whatsapp .wr-blase{border-radius:16px;color:var(--on-tinte);font:400 calc(15px * var(--wr-f,1)) / 1.45 var(--on-schrift);
+  box-shadow:0 1px 1.5px rgba(0,0,0,.08)}
+.r-whatsapp .wr-blase.kunde{box-shadow:0 1px 1.5px rgba(0,0,0,.08),inset 0 0 0 1px rgba(0,0,0,.035)}
+.r-whatsapp .wr-blase.mensch{color:var(--on-tinte)}
+.r-whatsapp .wr-blase.mara{color:var(--on-tinte);box-shadow:0 1px 1.5px rgba(0,0,0,.06),inset 0 0 0 1px rgba(0,0,0,.06)}
+.r-whatsapp .wr-blase.fehler{box-shadow:inset 0 0 0 1px rgba(229,72,77,.45)}
+.r-whatsapp .wr-blase.auto{color:var(--on-text)}
+.r-whatsapp .wr-blase.sticker{background:transparent;box-shadow:none}
+.r-whatsapp .wr-reihe.rein .wr-blase.zipfel{border-top-left-radius:5px}
+.r-whatsapp .wr-reihe.raus .wr-blase.zipfel{border-top-right-radius:5px}
+.r-whatsapp .wr-blase.zipfel::before{display:none}
+.r-whatsapp .wr-fuss{color:#8e8e93;font:400 calc(11.5px * var(--wr-f,1)) / 1 var(--on-schrift)}
+.r-whatsapp .wr-blase.mensch .wr-fuss{color:#7c7c80}
+.r-whatsapp .wr-haken,.r-whatsapp .wr-blase.mensch .wr-haken{color:#aeaeb2}
+.r-whatsapp .wr-haken.gelesen,.r-whatsapp .wr-blase.mensch .wr-haken.gelesen{color:var(--on-tinte)}
+.r-whatsapp .wr-haken.fehler{color:#c03a3f}
+.r-whatsapp .wr-fehlertext{color:#c03a3f;font:400 calc(12.5px * var(--wr-f,1)) / 1.4 var(--on-schrift)}
+.r-whatsapp .wr-absender{color:var(--on-tinte);font:500 calc(12.5px * var(--wr-f,1)) / 1.3 var(--on-schrift)}
+.r-whatsapp .wr-blase.mensch .wr-absender{color:var(--on-tinte)}
+.r-whatsapp .wr-ki{border:1px solid rgba(0,0,0,.18);color:var(--on-text);font:500 11px/15px var(--on-schrift);letter-spacing:.06em}
+.r-whatsapp .wr-vorlage-marke,.r-whatsapp .wr-automarke,.r-whatsapp .wr-knopfmarke{color:var(--on-leise);font:400 calc(12px * var(--wr-f,1)) / 1.3 var(--on-schrift)}
+.r-whatsapp .wr-vorlage-kopf{font-weight:500;color:var(--on-tinte)}
+.r-whatsapp .wr-vorlage-fuss{color:var(--on-leise)}
+.r-whatsapp .wr-mehr,.r-whatsapp .wr-blase.mensch .wr-mehr{color:var(--on-tinte);font:500 calc(13px * var(--wr-f,1)) / 1.3 var(--on-schrift);text-decoration:underline;text-decoration-color:rgba(0,0,0,.25);text-underline-offset:3px}
+.r-whatsapp .wr-vk,.r-whatsapp .wr-reihe[data-absender="mensch"] .wr-vk{background:#fff;color:var(--on-tinte);border-radius:12px;box-shadow:0 1px 1.5px rgba(0,0,0,.08),inset 0 0 0 1px rgba(0,0,0,.04);font:400 calc(14px * var(--wr-f,1)) / 1.25 var(--on-schrift)}
+.r-whatsapp .wr-vk svg{color:var(--on-leise)}
+.r-whatsapp .wr-reaktion{background:#fff;box-shadow:0 0 0 2px #f4f4f6,0 1px 3px rgba(0,0,0,.1)}
+.r-whatsapp .wr-neu-pille{border:1px solid rgba(0,0,0,.06);background:rgba(255,255,255,.96);color:var(--on-tinte);font:500 calc(13px * var(--wr-f,1)) / 1 var(--on-schrift);
+  box-shadow:0 12px 26px -14px rgba(0,0,0,.45);animation:r-whatsapp-pop .4s var(--on-feder) backwards}
+/* Medien (components/whatsapp/Medien.tsx) */
+.r-whatsapp .wr-medien-platz,.r-whatsapp .wr-dok-karte,.r-whatsapp .wr-blase.mensch .wr-medien-platz,.r-whatsapp .wr-blase.mensch .wr-dok-karte{background:rgba(0,0,0,.04);color:var(--on-tinte)}
+.r-whatsapp .wr-medien-zeichen,.r-whatsapp .wr-ton-zeichen{background:#fff;color:var(--on-tinte);box-shadow:inset 0 0 0 1px rgba(0,0,0,.06)}
+.r-whatsapp .wr-medien-wort b{color:var(--on-tinte);font-weight:500}
+.r-whatsapp .wr-medien-wort small,.r-whatsapp .wr-ton-teil small{color:var(--on-leise)}
+.r-whatsapp .wr-medien-wort a{color:var(--on-tinte);text-decoration:underline;text-decoration-color:rgba(0,0,0,.25);text-underline-offset:3px}
+.r-whatsapp .wr-medien-fehler{color:#c03a3f}
+.r-whatsapp .wr-dok-laden{color:var(--on-leise)}
+.r-whatsapp .wr-video{background:#ececf0}
+.r-whatsapp .wr-foto{background:rgba(0,0,0,.04)}
+/* Foto oder Video ließ sich nicht laden: dann steht der Platzhalter in der Blase — die Zeit gehört darunter, nicht darauf. */
+.r-whatsapp .wr-blase.nur-bild:has(.wr-medien-platz){padding:4px 4px 22px}
+.r-whatsapp .wr-blase.nur-bild:has(.wr-medien-platz) .wr-fuss{right:9px;bottom:4px;color:#8e8e93;text-shadow:none}
+.r-whatsapp .wr-textknopf{color:var(--on-tinte);font-weight:500;text-decoration:underline;text-decoration-color:rgba(0,0,0,.25);text-underline-offset:3px}
+/* Maras interne Schritte (components/whatsapp/InterneSchritte.tsx) */
+.r-whatsapp .wr-intern-kopf{background:rgba(255,255,255,.82);color:var(--on-leise);border-radius:999px;padding:5px 12px;box-shadow:0 1px 2px rgba(0,0,0,.05);
+  font:400 calc(12px * var(--wr-f,1)) / 1.3 var(--on-schrift);transition:background .2s,color .2s}
+.r-whatsapp .wr-intern-funke{color:#8e8e93}
+.r-whatsapp .wr-intern-wer{color:var(--on-text);font-weight:500}
+.r-whatsapp .wr-intern.rot .wr-intern-text{color:var(--on-text)}
+.r-whatsapp .wr-intern-punkt{background:#e5484d}
+.r-whatsapp .wr-intern-liste{background:rgba(255,255,255,.94);border-radius:16px;box-shadow:0 1px 2px rgba(0,0,0,.05),0 14px 30px -24px rgba(0,0,0,.35);
+  font:400 calc(13px * var(--wr-f,1)) / 1.45 var(--on-schrift);animation:on-ein .3s var(--on-kurve) backwards}
+.r-whatsapp .wr-intern-liste>li{color:var(--on-text)}
+.r-whatsapp .wr-intern-liste>li>time{color:var(--on-leise)}
+.r-whatsapp .wr-intern-liste>li.ton-rot{color:#c03a3f}
+.r-whatsapp .wr-intern-liste>li.ton-warn{color:#b4690e}
+.r-whatsapp .wr-intern-liste>li.ton-gut .wr-intern-zeichen{color:#1f7a50}
+.r-whatsapp .wr-intern-satz small{color:var(--on-leise)}
+.r-whatsapp .wr-pruefmarke{border-color:rgba(0,0,0,.12);color:var(--on-text);font:400 calc(11.5px * var(--wr-f,1)) / 1.2 var(--on-schrift)}
+.r-whatsapp .wr-pruefmarke.ok{color:#1f7a50;border-color:rgba(48,164,108,.4)}
+.r-whatsapp .wr-pruefmarke.fehler{color:#c03a3f;border-color:rgba(229,72,77,.45)}
+.r-whatsapp .wr-pruefliste{border-top-color:var(--on-linie)}
+.r-whatsapp .wr-pruefliste li.gut>span[aria-hidden]{color:#1f7a50}
+/* Was die Nachprüfung bestätigt hat, steht ruhig da — rot nur, was fehlt. */
+.r-whatsapp .wr-pruefliste li.gut{color:var(--on-text)}
+.r-whatsapp .wr-pruefliste li.fehler{color:#c03a3f}
+
+/* Die Eingabe (components/whatsapp/Eingabe.tsx) */
+.r-whatsapp .wr-eingabe{background:rgba(255,255,255,.66);border-top:1px solid var(--on-linie);padding:8px 14px calc(12px + env(safe-area-inset-bottom,0px))}
+.r-whatsapp-platz:not(.mit-fall) .r-whatsapp-chat .wr-eingabe{padding-right:var(--r-wa-ecke)}
+.r-whatsapp .wr-lage{padding:0 4px 8px;gap:12px;font:400 calc(12.5px * var(--wr-f,1)) / 1.35 var(--on-schrift);color:var(--on-leise)}
+.r-whatsapp .wr-lage-offen,.r-whatsapp .r-whatsapp-lage-fenster.offen{color:var(--on-text)}
+.r-whatsapp .wr-lage-zu,.r-whatsapp .r-whatsapp-lage-fenster.zu{color:var(--on-text)}
+.r-whatsapp-lage-fenster .on-punkt-farbe{width:7px;height:7px;flex-basis:7px;box-shadow:0 0 0 3px rgba(48,164,108,.16)}
+.r-whatsapp .r-whatsapp-lage-fenster{padding-left:3px}
+.r-whatsapp-lage-liest{color:var(--on-tinte)}
+.r-whatsapp-uebernehmen-fehler{white-space:normal}
+.r-whatsapp .wr-lage:has(.r-whatsapp-uebernehmen-fehler){flex-wrap:wrap;row-gap:3px}
+.r-whatsapp .r-whatsapp-lage-rechts:has(.r-whatsapp-uebernehmen-fehler){flex-wrap:wrap;overflow:visible}
+.r-whatsapp-lage-mara{color:var(--on-text)}
+.r-whatsapp .r-whatsapp-uebernehmen{padding:2px 4px;font-weight:500;text-decoration:underline;text-decoration-color:rgba(0,0,0,.3);text-underline-offset:3px;font-size:inherit}
+.r-whatsapp .wr-zeile-eingabe{grid-template-columns:44px minmax(0,1fr) 44px;gap:8px}
+.r-whatsapp .wr-plus{width:44px;height:44px;color:var(--on-text);transition:background .2s,color .2s}
+.r-whatsapp .wr-plus.an{background:var(--on-tinte);color:#fff}
+.r-whatsapp .wr-feld-text{min-height:44px;padding:11px 18px;border-radius:22px;border:1px solid #d2d2d7;background:#fff;color:var(--on-tinte);
+  font:400 max(16px,calc(15px * var(--wr-f,1))) / 1.4 var(--on-schrift);transition:border-color .2s,box-shadow .2s}
+.r-whatsapp .wr-feld-text::placeholder{color:#8e8e93}
+.r-whatsapp .wr-feld-text:focus{border-color:#8e8e93;box-shadow:0 0 0 4px rgba(0,0,0,.07)}
+.r-whatsapp .wr-zaehler{color:var(--on-leise)}
+.r-whatsapp .wr-zaehler.knapp{color:#c03a3f}
+.r-whatsapp .wr-senden{width:44px;height:44px;background:var(--on-knopf);color:#fff;box-shadow:inset 0 1px 0 rgba(255,255,255,.25),0 10px 20px -12px rgba(0,0,0,.55);
+  transition:opacity .2s,transform .2s var(--on-kurve),background .2s}
+.r-whatsapp .wr-senden:not(:disabled):active{transform:scale(.92)}
+.r-whatsapp .wr-senden:disabled{opacity:1;background:#e5e5ea;color:#aeaeb2;box-shadow:none}
+.r-whatsapp .wr-senden-dreht{border-color:rgba(255,255,255,.35);border-top-color:#fff}
+.r-whatsapp .wr-zu-schloss{width:44px;height:44px;color:var(--on-leise)}
+.r-whatsapp .wr-zu-zeile{grid-template-columns:44px minmax(0,1fr)}
+.r-whatsapp .wr-zu-feld{border:1px dashed #c7c7cc;background:#fff;color:var(--on-text);font:400 calc(13.5px * var(--wr-f,1)) / 1.35 var(--on-schrift);transition:border-color .2s,box-shadow .2s}
+.r-whatsapp .wr-zu-feld b{color:var(--on-tinte);font-weight:500}
+.r-whatsapp .wr-zu-feld em{background:var(--on-knopf);color:#fff;font:500 calc(13px * var(--wr-f,1)) / 1 var(--on-schrift);padding:10px 15px}
+.r-whatsapp .wr-sende-fehler{border:1px solid rgba(229,72,77,.35);background:#fff;color:var(--on-tinte);border-radius:16px;box-shadow:0 10px 24px -18px rgba(0,0,0,.35);
+  font:400 calc(13.5px * var(--wr-f,1)) / 1.4 var(--on-schrift);animation:on-meldung-ein .45s var(--on-feder) backwards}
+.r-whatsapp .wr-sende-fehler>svg{color:#c03a3f}
+.r-whatsapp .wr-sende-fehler b{color:#c03a3f;font-weight:500}
+.r-whatsapp .wr-sende-fehler .wr-ikon{color:var(--on-leise);width:36px;height:36px}
+
+/* Das Vorlagen-Blatt (components/whatsapp/VorlagenBlatt.tsx) */
+.r-whatsapp .wr-blatt{left:12px;right:12px;bottom:calc(100% + 8px);border-radius:22px;border:1px solid rgba(0,0,0,.06);background:#fff;
+  box-shadow:0 1px 2px rgba(0,0,0,.05),0 34px 70px -34px rgba(0,0,0,.45);animation:r-whatsapp-blatt-auf .3s var(--on-kurve) backwards}
+@keyframes r-whatsapp-blatt-auf{from{opacity:0;transform:translateY(12px) scale(.985)}to{opacity:1;transform:none}}
+.r-whatsapp .wr-blatt-kopf{border-bottom-color:var(--on-linie);padding:10px 10px 10px 12px}
+.r-whatsapp .wr-blatt-suche input{min-height:42px;padding:9px 14px 9px 40px;border-radius:999px;border:1px solid #d2d2d7;background:#fff;color:var(--on-tinte);font:400 max(16px,calc(14px * var(--wr-f,1))) / 1.3 var(--on-schrift)}
+.r-whatsapp .wr-blatt-suche input:focus{border-color:#8e8e93;box-shadow:0 0 0 4px rgba(0,0,0,.07);outline:none}
+.r-whatsapp .wr-blatt-suche input::placeholder{color:#8e8e93}
+.r-whatsapp .wr-such-lupe{color:#8e8e93}
+.r-whatsapp .wr-blatt-titel{color:var(--on-leise);font:500 calc(12.5px * var(--wr-f,1)) / 1.35 var(--on-schrift);margin:4px 6px 8px}
+.r-whatsapp .wr-blatt-links{border-bottom-color:var(--on-linie)}
+.r-whatsapp .wr-blatt-linkreihe button{min-height:36px;border:1px solid #d2d2d7;background:#fff;color:var(--on-tinte);font:400 calc(13px * var(--wr-f,1)) / 1 var(--on-schrift);transition:border-color .2s,background .2s}
+.r-whatsapp .wr-blatt-linkreihe button span{color:var(--on-leise)}
+.r-whatsapp .wr-blatt-linkreihe button.empfohlen{background:var(--on-tinte);border-color:var(--on-tinte);color:#fff}
+.r-whatsapp .wr-blatt-linkreihe button.empfohlen span{color:rgba(255,255,255,.75)}
+.r-whatsapp .wr-blatt-links .wr-still,.r-whatsapp .wr-blatt .wr-leer{color:var(--on-leise)}
+.r-whatsapp .wr-karte{border-radius:16px;transition:background .2s}
+.r-whatsapp .wr-karte{position:relative}
+.r-whatsapp .wr-karte+.wr-karte{border-top-color:transparent}
+.r-whatsapp .wr-karte+.wr-karte::before{content:"";position:absolute;top:-1px;left:12px;right:12px;height:1px;background:var(--on-linie)}
+.r-whatsapp .wr-karte-inhalt b{font:500 calc(14.5px * var(--wr-f,1)) / 1.3 var(--on-schrift);color:var(--on-tinte)}
+.r-whatsapp .wr-karte-zweck{color:var(--on-leise)}
+.r-whatsapp .wr-karte-text{color:var(--on-leise)}
+.r-whatsapp .wr-karte.auf .wr-karte-text{background:#f1f1f5;color:var(--on-tinte);border-radius:16px 5px 16px 16px;box-shadow:inset 0 0 0 1px rgba(0,0,0,.05)}
+.r-whatsapp .wr-karte.passt-nicht .wr-karte-inhalt b{color:var(--on-leise)}
+.r-whatsapp .wr-karte-senden{min-height:36px;border:1px solid #d2d2d7;background:#fff;color:var(--on-tinte);font:500 calc(13px * var(--wr-f,1)) / 1 var(--on-schrift);transition:border-color .2s,background .2s,transform .2s var(--on-kurve)}
+.r-whatsapp .wr-karte.auf .wr-karte-senden:not(.wr-karte-ansehen){background:var(--on-knopf);border-color:transparent;color:#fff;box-shadow:inset 0 1px 0 rgba(255,255,255,.25),0 10px 20px -12px rgba(0,0,0,.5)}
+.r-whatsapp .wr-karte-ansehen{color:var(--on-tinte)}
+
+/* Das runde Bild (components/whatsapp/Avatar.tsx): hell, Graphit-Initialen, derselbe Mensch hat denselben Ton.
+   Auch im Fenster „Neues Gespräch“ (hängt im body, außerhalb von .r-whatsapp — erkannt an .r-whatsapp-start). */
+:is(.r-whatsapp,.r-whatsapp-start) .wr-avatar{width:44px;height:44px;color:var(--on-tinte);background:#ececf0;box-shadow:inset 0 0 0 1px rgba(0,0,0,.04);font:400 calc(15px * var(--wr-f,1)) / 1 var(--on-schrift);letter-spacing:.02em}
+:is(.r-whatsapp,.r-whatsapp-start) .wr-avatar.ton-0{background:linear-gradient(160deg,#f2f2f5,#e3e3e8)}
+:is(.r-whatsapp,.r-whatsapp-start) .wr-avatar.ton-1{background:linear-gradient(160deg,#ededf0,#dcdce1)}
+:is(.r-whatsapp,.r-whatsapp-start) .wr-avatar.ton-2{background:linear-gradient(160deg,#f4f3f1,#e5e3df)}
+:is(.r-whatsapp,.r-whatsapp-start) .wr-avatar.ton-3{background:linear-gradient(160deg,#efeff2,#e0e0e5)}
+:is(.r-whatsapp,.r-whatsapp-start) .wr-avatar.ton-4{background:linear-gradient(160deg,#f1f1f1,#e2e2e2)}
+:is(.r-whatsapp,.r-whatsapp-start) .wr-avatar.ton-leer{background:#f2f2f4;color:#8e8e93}
+:is(.r-whatsapp,.r-whatsapp-start) .wr-avatar.g-s{width:36px;height:36px;font-size:calc(13px * var(--wr-f,1))}
+:is(.r-whatsapp,.r-whatsapp-start) .wr-avatar.g-m{width:40px;height:40px}
+:is(.r-whatsapp,.r-whatsapp-start) .wr-avatar.g-xl{width:76px;height:76px;font:300 calc(26px * var(--wr-f,1)) / 1 var(--on-schrift)}
+.r-whatsapp .r-whatsapp-zeile .wr-avatar.g-m{width:46px;height:46px;font-size:calc(16px * var(--wr-f,1))}
+.r-whatsapp .r-whatsapp-rund .wr-avatar.g-m{width:44px;height:44px}
+:is(.r-whatsapp,.r-whatsapp-start) .wr-offen-punkt{width:12px;height:12px;background:#30a46c;box-shadow:0 0 0 2.5px #fff}
+
+/* ── 8 · Kontaktinfo: Spalte rechts oder Schublade über dem Chat ───────────────────────────────────────────────── */
+.r-whatsapp-kontakt{display:flex;flex-direction:column;min-height:0;min-width:0;background:rgba(255,255,255,.5);border-left:1px solid var(--on-linie)}
+.r-whatsapp-kontakt.spalte{padding-bottom:var(--r-wa-ecke);animation:r-whatsapp-von-rechts .45s var(--on-kurve) backwards}
+.r-whatsapp-kontakt.schublade{position:absolute;top:0;right:0;bottom:0;z-index:9;width:min(392px,100%);border-left:0;background:#fff;
+  box-shadow:-24px 0 60px -36px rgba(0,0,0,.45),-1px 0 0 rgba(0,0,0,.06);animation:r-whatsapp-von-rechts .38s var(--on-kurve) backwards}
+.r-whatsapp-kontakt.schublade.geht{animation:r-whatsapp-nach-rechts .2s ease-in forwards;pointer-events:none}
+@keyframes r-whatsapp-nach-rechts{to{opacity:0;transform:translateX(26px)}}
+@keyframes r-whatsapp-von-rechts{from{opacity:0;transform:translateX(26px)}to{opacity:1;transform:none}}
+.r-whatsapp-kontakt-leiste{flex:none;display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:64px;padding:10px 12px 10px 20px;border-bottom:1px solid var(--on-linie)}
+.r-whatsapp-kontakt-leiste b{font:400 calc(15px * var(--wr-f,1)) / 1.2 var(--on-schrift);color:var(--on-tinte)}
+.r-whatsapp-kontakt-inhalt{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:0 0 calc(18px + var(--r-wa-ecke));scrollbar-width:thin}
+/* Als Spalte bleibt die Ecke unten rechts frei (Telefonknopf) — dort liegt nie ein Schalter oder Feld darunter. */
+.r-whatsapp-kontakt.spalte .r-whatsapp-kontakt-inhalt{padding-bottom:18px}
+.r-whatsapp-kontakt.schublade .r-whatsapp-kontakt-inhalt{scroll-padding-bottom:calc(18px + var(--r-wa-ecke))}
+.r-whatsapp-kontakt-laedt{display:flex;flex-direction:column;align-items:center;gap:12px;padding:28px 20px}
+.r-whatsapp-kontakt-laedt .on-skelett{width:100%;min-height:0;height:14px;border-radius:8px}
+.r-whatsapp-kontakt-laedt .on-skelett.rund{width:76px;height:76px;border-radius:50%}
+.r-whatsapp-kontakt-kopf{display:flex;flex-direction:column;align-items:center;gap:6px;padding:24px 20px 16px;text-align:center}
+.r-whatsapp-kontakt-kopf .wr-avatar{animation:on-hoch .55s var(--on-kurve) backwards}
+.r-whatsapp-kontakt-kopf h2{margin-top:8px;font:300 calc(21px * var(--wr-f,1)) / 1.2 var(--on-schrift);letter-spacing:-.01em;color:var(--on-tinte);overflow-wrap:anywhere}
+.r-whatsapp-kontakt-nummer{font:400 calc(13.5px * var(--wr-f,1)) / 1.3 var(--on-schrift);color:var(--on-leise);font-variant-numeric:tabular-nums}
+.r-whatsapp-marken{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin-top:6px}
+.r-whatsapp-kontakt-tun{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;padding:0 18px 18px}
+.r-whatsapp-kontakt-tun .on-knopf,.r-whatsapp-kontakt-tun .on-leise-knopf{min-height:38px;padding:0 15px}
+/* In der Spalte: drei gleiche Kacheln nebeneinander, Zeichen über Wort. */
+.r-whatsapp-kontakt.spalte .r-whatsapp-kontakt-tun{display:grid;grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr)}
+.r-whatsapp-kontakt.spalte .r-whatsapp-kontakt-tun>*{flex-direction:column;justify-content:center;min-height:60px;padding:8px 2px;gap:5px;font-size:calc(11.5px * var(--wr-f,1));border-radius:16px;white-space:normal}
+.r-whatsapp-kontakt-block{display:flex;flex-direction:column;gap:9px;margin:0 14px;padding:16px 6px;border-top:1px solid var(--on-linie)}
+.r-whatsapp-kontakt-block h3{font:500 11px/1.3 var(--on-schrift);letter-spacing:.14em;text-transform:uppercase;color:var(--on-leise)}
+.r-whatsapp-fakten{gap:14px}
+.r-whatsapp-fakten-gruppe{display:flex;flex-direction:column;gap:8px}
+.r-whatsapp-fakten dl{margin:0;display:flex;flex-direction:column;gap:7px}
+.r-whatsapp-fakten dl>div{display:grid;grid-template-columns:minmax(96px,38%) minmax(0,1fr);gap:10px;align-items:baseline}
+.r-whatsapp-fakten dt{font:400 calc(12.5px * var(--wr-f,1)) / 1.4 var(--on-schrift);color:var(--on-leise)}
+.r-whatsapp-fakten dd{margin:0;font:400 calc(13.5px * var(--wr-f,1)) / 1.4 var(--on-schrift);color:var(--on-tinte);overflow-wrap:anywhere}
+.r-whatsapp-termin::before{content:"";display:inline-block;width:7px;height:7px;margin-right:7px;border-radius:50%;background:#30a46c;vertical-align:1px}
+.r-whatsapp-mara-zeile{display:flex;align-items:center;gap:10px;width:100%;min-height:48px;padding:8px 12px;border:1px solid #d2d2d7;border-radius:16px;background:#fff;
+  color:var(--on-tinte);text-align:left;cursor:pointer;transition:border-color .2s,box-shadow .2s,opacity .2s}
+.r-whatsapp-mara-zeile>svg{color:#8e8e93}
+.r-whatsapp-mara-zeile.an>svg{color:var(--on-tinte)}
+.r-whatsapp-mara-wort{flex:1;min-width:0;font:400 calc(14px * var(--wr-f,1)) / 1.3 var(--on-schrift)}
+.r-whatsapp-schalter{position:relative;width:36px;height:22px;flex:none;border-radius:999px;background:#e5e5ea;transition:background .3s var(--on-kurve)}
+.r-whatsapp-schalter i{position:absolute;top:2px;left:2px;width:18px;height:18px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25);transition:transform .35s var(--on-feder)}
+.r-whatsapp-mara-zeile.an .r-whatsapp-schalter{background:var(--on-tinte)}
+.r-whatsapp-mara-zeile.an .r-whatsapp-schalter i{transform:translateX(14px)}
+.r-whatsapp-mara-zeile.pause .r-whatsapp-schalter{background:#aeaeb2}
+.r-whatsapp-mara-zeile.pause .r-whatsapp-schalter i{transform:translateX(7px)}
+.r-whatsapp-mara-zeile.laeuft,.r-whatsapp-mara-zeile:disabled{opacity:.65;cursor:progress}
+.r-whatsapp-mara-zeile.laeuft .r-whatsapp-schalter i{animation:r-whatsapp-puls .9s ease-in-out infinite}
+.r-whatsapp-schritte-haken{position:relative;min-height:44px}
+.r-whatsapp-ergebnis>.on-knopf,.r-whatsapp-ergebnis>.on-leise-knopf{align-self:flex-start}
+.r-whatsapp-ergebnis-wahl{display:flex;flex-direction:column;gap:8px;scroll-margin:14px;animation:on-ein .3s var(--on-kurve) backwards}
+.r-whatsapp-ergebnis-wahl .on-wahl button{min-height:38px;font-size:calc(13.5px * var(--wr-f,1))}
+.r-whatsapp-ergebnis-wahl .on-wahl button:disabled{opacity:.5;cursor:progress}
+.r-whatsapp-kontakt .on-gut{padding:10px 12px;font-size:calc(13.5px * var(--wr-f,1))}
+.r-whatsapp-haken{flex:0 0 15px;color:#1f7a50}
+.r-whatsapp-haken path{stroke-dasharray:24;stroke-dashoffset:24;animation:on-haken-zeichnen .45s .12s var(--on-kurve) forwards}
+.r-whatsapp-notiz .on-feld>span{font:500 12px/1.2 var(--on-schrift);color:var(--on-leise)}
+.r-whatsapp-notiz textarea.on-eingabe{min-height:84px;font-size:max(16px,calc(14.5px * var(--wr-f,1)))}
+@media (min-width:900px){ .r-whatsapp-notiz textarea.on-eingabe{font-size:calc(14.5px * var(--wr-f,1))} }
+.r-whatsapp-notiz-fuss{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:34px}
+.r-whatsapp-notiz-fuss small{font:400 12px/1.4 var(--on-schrift);color:var(--on-leise);font-variant-numeric:tabular-nums}
+.r-whatsapp-gesichert{display:inline-flex;align-items:center;gap:6px;font:500 12.5px/1 var(--on-schrift);color:var(--on-tinte);animation:on-meldung-ein .45s var(--on-feder) backwards}
+.r-whatsapp-kontakt-hinweis{display:flex;align-items:baseline;gap:9px;margin:4px 20px 0;padding:14px 0 0;border-top:1px solid var(--on-linie);
+  font:400 calc(12.5px * var(--wr-f,1)) / 1.5 var(--on-schrift);color:var(--on-leise)}
+.r-whatsapp-kontakt-hinweis i{transform:translateY(-1px)}
+
+/* ── 9 · Neues Gespräch und Rückfrage (Baustein „Dialog“) ──────────────────────────────────────────────────────── */
+.r-whatsapp-start{display:flex;flex-direction:column;gap:12px}
+.r-whatsapp-start-suche input{min-height:46px;font-size:max(16px,14.5px)}
+/* Das Fenster hängt im body (außerhalb von .r-whatsapp): das blaue Browser-× des Suchfelds weg, dafür unser eigenes ×. */
+.r-whatsapp-start-suche input{padding-right:46px}
+.r-whatsapp-start-suche input[type=search]::-webkit-search-cancel-button,.r-whatsapp-start-suche input[type=search]::-webkit-search-decoration{-webkit-appearance:none;appearance:none;display:none}
+.on-suchfeld .r-whatsapp-such-weg svg{position:static;color:currentColor}
+/* Fokus-Ring im Fenster: der Rahmen setzt ihn nur innerhalb von .on — das Fenster hängt im body, sonst wäre er browser-blau. */
+.on-dialog:has(.r-whatsapp-start,.r-whatsapp-wechsel-notiz) :focus-visible{outline:2px solid #1d1d1f;outline-offset:2px}
+.on-dialog:has(.r-whatsapp-start,.r-whatsapp-wechsel-notiz) .on-suchfeld input:focus-visible{outline:none}
+.on-dialog .r-whatsapp-ziel:focus-visible{outline:none}
+.r-whatsapp-treffer-liste{display:flex;flex-direction:column;gap:2px;max-height:min(46vh,360px);overflow-y:auto}
+.r-whatsapp-treffer{display:flex;align-items:center;gap:12px;width:100%;min-height:56px;padding:9px 12px;border:0;border-radius:16px;background:transparent;color:var(--on-tinte);
+  text-align:left;font:inherit;cursor:pointer;transition:background .2s;animation:on-ein .35s var(--on-kurve) backwards}
+.r-whatsapp-treffer.frei{border:1px dashed #b9b9be;background:#fff}
+.r-whatsapp-treffer-text{display:flex;flex-direction:column;gap:2px;min-width:0;flex:1}
+.r-whatsapp-treffer-text b{font:500 14.5px/1.3 var(--on-schrift)}
+.r-whatsapp-treffer-text small{font:400 12.5px/1.35 var(--on-schrift);color:var(--on-leise)}
+.r-whatsapp-treffer-tun{flex:none;font:500 13px/1 var(--on-schrift);color:var(--on-tinte)}
+.r-whatsapp-ziel{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 14px;border-radius:16px;background:#f5f5f7;font:400 14.5px/1.35 var(--on-schrift);outline:none}
+.r-whatsapp-ziel b{font-weight:500}
+.r-whatsapp-ziel small{color:var(--on-leise);font-size:12.5px}
+.r-whatsapp-ziel:focus-visible{box-shadow:0 0 0 2px var(--on-tinte)}
+.r-whatsapp-start-vorlagen{display:flex;flex-direction:column;gap:10px;max-height:min(52vh,460px);overflow-y:auto;padding:2px}
+.r-whatsapp-start-karte{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px 14px;align-items:start;padding:14px;border-radius:18px;background:#fff;
+  border:1px solid #ececf0;box-shadow:0 14px 30px -26px rgba(0,0,0,.3);animation:on-ein .35s var(--on-kurve) backwards}
+.r-whatsapp-start-karte-text{display:flex;flex-direction:column;gap:4px;min-width:0}
+.r-whatsapp-start-karte-text b{font:500 14.5px/1.3 var(--on-schrift)}
+.r-whatsapp-start-karte-text small{font:400 12.5px/1.4 var(--on-schrift);color:var(--on-leise)}
+.r-whatsapp-vorschau-blase{margin-top:6px;padding:9px 12px;border-radius:16px 5px 16px 16px;background:#f1f1f5;box-shadow:inset 0 0 0 1px rgba(0,0,0,.05);
+  font:400 13.5px/1.5 var(--on-schrift);color:var(--on-tinte);white-space:pre-wrap;overflow-wrap:anywhere}
+/* Je Vorlage ein heller Knopf — erst unter der Maus und beim Senden wird er dunkel (sonst stehen lauter schwarze Balken da). */
+.r-whatsapp-start-karte .on-knopf{background:#fff;color:var(--on-tinte);border:1px solid #d2d2d7;box-shadow:none;transition:background .2s,color .2s,border-color .2s}
+.r-whatsapp-start-karte .on-knopf[aria-busy=true]{background:var(--on-knopf);color:#fff;border-color:transparent}
+@media (hover:hover){ .r-whatsapp-start-karte .on-knopf:not(:disabled):hover{background:var(--on-knopf);color:#fff;border-color:transparent} }
+.r-whatsapp-start-karte{scroll-margin-bottom:calc(16px + env(safe-area-inset-bottom,0px))}
+.r-whatsapp-start-karte-fehler{grid-column:1 / -1}
+.r-whatsapp-start-fehler{display:flex;flex-direction:column;align-items:flex-start;gap:8px}
+.r-whatsapp-start-laedt{display:flex;flex-direction:column;gap:10px}
+.r-whatsapp-start-laedt .on-skelett{min-height:86px}
+.r-whatsapp-wechsel-notiz{padding:12px 14px;border-radius:16px;background:#f5f5f7;font:400 14px/1.5 var(--on-schrift);color:var(--on-text);overflow-wrap:anywhere}
+
+/* ── 10 · Handy: der offene Chat als Vollfläche (folgt der Tastatur) ───────────────────────────────────────────── */
+.r-whatsapp-vollflaeche{position:fixed;left:0;right:0;top:calc(var(--wr-vv-top,0px) + var(--r-whatsapp-luft,0px));height:calc(var(--wr-vv-h,100dvh) - var(--r-whatsapp-luft,0px));
+  z-index:110;display:flex;flex-direction:column;background:#f5f5f7;animation:r-whatsapp-schieben .38s var(--on-kurve) backwards}
+@keyframes r-whatsapp-schieben{from{transform:translateX(100%)}to{transform:none}}
+.r-whatsapp-vollflaeche>.r-whatsapp-chat{flex:1 1 auto;height:100%;border-radius:0}
+.r-whatsapp-vollflaeche .wr-chat-kopf{padding-top:calc(8px + env(safe-area-inset-top,0px));background:rgba(255,255,255,.92)}
+.r-whatsapp-vollflaeche .r-whatsapp-kontakt.schublade{width:100%;box-shadow:none}
+.r-whatsapp-vollflaeche .r-whatsapp-kontakt-leiste{padding-top:calc(10px + env(safe-area-inset-top,0px))}
+.r-whatsapp-vollflaeche .r-whatsapp-kontakt-inhalt{padding-bottom:calc(24px + env(safe-area-inset-bottom,0px))}
+.r-whatsapp-vollflaeche .wr-eingabe{padding-right:14px}
+body:has(.fi-tel-pille) .r-whatsapp-vollflaeche{padding-bottom:64px}
+/* Offener Chat am Handy: auch die Aufgaben-Karte ruht (Telefon- und Rundgangknopf blendet html.wr-vollbild aus). */
+html.r-whatsapp-vollbild .fi-auf{display:none!important}
+@media (max-width:899px){
+  html.r-whatsapp-dialog .fi-telefonknopf,html.r-whatsapp-dialog .fi-auf{display:none!important}
+}
+
+/* ── 10b · Der Rundgang in diesem Raum: Leuchtrahmen und Tipp ohne Blau ───────────────────────────────────────────
+   office-rundgang.css (für alle Räume, nicht meine Datei) malt den Rahmen blau und erzwingt im Tipp hellgraue Schrift
+   (!important) — auf der hellen Karte kaum lesbar. Solange der Raum offen ist: Graphit-Ring, dunkle Tipp-Schrift.
+   (Gehört eigentlich in office-neu.css für alle Räume — im Bericht gemeldet.) */
+body:has(.r-whatsapp) .ru-fokus{box-shadow:0 0 0 2px rgba(255,255,255,.95),0 0 0 5px rgba(29,29,31,.5),0 0 44px 6px rgba(0,0,0,.16);animation-name:r-whatsapp-ru-puls}
+body:has(.r-whatsapp) .ru-tipp{background:rgba(0,0,0,.04);border-color:rgba(0,0,0,.06);color:var(--on-text)!important}
+@keyframes r-whatsapp-ru-puls{
+  0%,100%{box-shadow:0 0 0 2px rgba(255,255,255,.95),0 0 0 5px rgba(29,29,31,.5),0 0 44px 6px rgba(0,0,0,.16)}
+  50%{box-shadow:0 0 0 2px rgba(255,255,255,1),0 0 0 7px rgba(29,29,31,.38),0 0 56px 10px rgba(0,0,0,.2)}
+}
+
+/* ── 11 · Sehr breiter Chat: ruhige Lesebreite (wie im alten Raum) ─────────────────────────────────────────────── */
+@container wrchat (max-width:720px){
+  .r-whatsapp .wr-lage{flex-wrap:wrap;row-gap:3px}
+}
+@container wrchat (max-width:479.98px){
+  .r-whatsapp .wr-chat-kopf{gap:2px;padding-left:8px;padding-right:6px}
+  .r-whatsapp .wr-chat-person{gap:8px;padding-inline:2px}
+  .r-whatsapp .wr-chat-person .wr-avatar.g-m{width:34px;height:34px;font-size:13px}
+  /* Im schmalen Chat steht kein Wort „Mara“ mehr am Schalter — der Funke (wie in „Was die Zeichen bedeuten“) bleibt. */
+  .r-whatsapp :is(.wr-schalter,.wr-schalter.an,.wr-schalter:hover){padding:0 6px;gap:4px;margin-right:0;border-color:transparent;background:transparent}
+  /* Der Name ist das Wichtigste: die Stufe steht in Liste und Kontaktinfo, lange Namen laufen über zwei Zeilen. */
+  .r-whatsapp .wr-chat-name .wr-stufe{display:none}
+  .r-whatsapp .wr-chat-wer b{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;line-height:1.2;overflow-wrap:anywhere}
+}
+@container wrchat (max-width:350px){
+  /* Sehr kleine Handys: das runde Bild weicht dem Namen. */
+  .r-whatsapp .wr-chat-person .wr-avatar{display:none}
+  .r-whatsapp .wr-chat-person{padding-left:0}
+}
+@container wrchat (min-width:1180px){
+  .r-whatsapp .wr-verlauf{padding-inline:calc((100cqi - 1100px) / 2)}
+}
+/* Hover nur, wo es eine Maus gibt — am Handy bleibt sonst die zuletzt getippte Zeile grau „hängen“. */
+@media (hover:hover){
+  .r-whatsapp-menue-punkt:hover{background:rgba(0,0,0,.045)}
+  .r-whatsapp-such-weg:hover{background:rgba(0,0,0,.05);color:var(--on-tinte)}
+  .r-whatsapp-zeile:not(.an):hover{background:rgba(0,0,0,.035)}
+  .r-whatsapp-rund:not(.an):hover{background:rgba(0,0,0,.04)}
+  .r-whatsapp-rund-knopf:hover{border-color:#b9b9be;background:#fbfbfd}
+  .r-whatsapp-legende>summary:hover{background:rgba(0,0,0,.035);color:var(--on-tinte)}
+  .r-whatsapp button.wr-chat-person:hover{background:rgba(0,0,0,.035)}
+  .r-whatsapp .wr-zurueck:hover{background:rgba(0,0,0,.05)}
+  .r-whatsapp .wr-ikon:not(.an):hover{background:rgba(0,0,0,.05);color:var(--on-tinte)}
+  .r-whatsapp .wr-schalter:hover{border-color:#b9b9be}
+  .r-whatsapp .wr-intern-kopf:hover{background:#fff;color:var(--on-tinte)}
+  .r-whatsapp .wr-plus:not(.an):hover{background:rgba(0,0,0,.05);color:var(--on-tinte)}
+  .r-whatsapp .wr-senden:not(:disabled):not(:active):hover{transform:translateY(-1px)}
+  .r-whatsapp .wr-zu-feld:hover{border-color:#8e8e93;box-shadow:0 8px 18px -14px rgba(0,0,0,.35)}
+  .r-whatsapp .wr-blatt-linkreihe button:not(.empfohlen):hover{border-color:#8e8e93}
+  .r-whatsapp .wr-karte:hover{background:rgba(0,0,0,.03)}
+  .r-whatsapp .wr-karte-senden:hover{border-color:#8e8e93}
+  .r-whatsapp-mara-zeile:hover{border-color:#b9b9be;box-shadow:0 8px 18px -14px rgba(0,0,0,.35)}
+  .r-whatsapp-treffer:hover{background:rgba(0,0,0,.04)}
+  .r-whatsapp-treffer.frei:hover{border-color:#8e8e93}
+  .r-whatsapp .wr-dok-karte:hover{background:rgba(0,0,0,.07)}
+}
+/* Am Handy setzt der Raum den Fokus selbst auf „Zurück“ (für Vorleseprogramme) — ohne sichtbaren Ring. */
+@media (hover:none){ .r-whatsapp .wr-zurueck:focus-visible{outline:none} }
+@media (hover:hover){
+  .r-whatsapp .wr-chat-person:focus-visible,.r-whatsapp .wr-ikon:focus-visible,.r-whatsapp .wr-schalter:focus-visible{outline:2px solid var(--on-tinte);outline-offset:2px}
+}
+
+/* ── 12 · Laptop mit wenig Breite ───────────────────────────────────────────────────────────────────────────────── */
+@media (max-width:1279px){
+  .r-whatsapp .on-unter{font-size:13.5px}
+}
+
+/* ── 13 · TELEFON (Rahmen ab 899 px abwärts) ────────────────────────────────────────────────────────────────────── */
+@media (max-width:899px){
+  .on:has(.r-whatsapp){padding-bottom:calc(10px + env(safe-area-inset-bottom,0px))}
+  .r-whatsapp{gap:10px;padding:0}
+  .r-whatsapp .on-seitenkopf{padding:4px 2px 0;gap:10px}
+  .r-whatsapp .on-titel{font-size:30px;margin-top:4px}
+  .r-whatsapp .on-unter{display:none}
+  .r-whatsapp.r-whatsapp-nicht-bereit .on-unter{display:block}
+  /* Meldungen unter den Kopf des offenen Chats: Name, Mara-Schalter, „Zurück“ und „×“ bleiben frei und antippbar. */
+  html.r-whatsapp-vollbild .on-meldungen{top:calc(var(--wr-vv-top,0px) + var(--r-whatsapp-luft,0px) + env(safe-area-inset-top,0px) + 74px)}
+  .r-whatsapp-ergebnis-wahl .on-wahl button{min-height:46px}
+  .r-whatsapp .wr-zu-zeile{grid-template-columns:minmax(0,1fr)}
+  .r-whatsapp .wr-zu-schloss{display:none}
+  .r-whatsapp .wr-zu-feld{flex-direction:column;align-items:stretch;gap:10px;padding:12px;border-radius:20px;text-align:center}
+  .r-whatsapp .wr-zu-feld em{display:grid;place-items:center;min-height:44px}
+  .r-whatsapp .on-kopf-tun{width:100%;flex-wrap:nowrap}
+  .r-whatsapp .on-kopf-tun>.r-whatsapp-neu-knopf{flex:1 1 auto;min-height:46px}
+  .r-whatsapp-menue-halter{flex:0 0 auto}
+  .r-whatsapp-ansicht-knopf{min-height:46px}
+  .r-whatsapp-menue{width:min(340px,calc(100vw - 24px))}
+  .r-whatsapp-menue-punkt{min-height:56px}
+  .r-whatsapp-platz{border-radius:24px}
+  .r-whatsapp-liste-oben{padding:12px 10px 6px}
+  .r-whatsapp-reiter.on-reiter{flex-wrap:nowrap;overflow-x:auto;margin:0 -10px;padding:0 10px;scroll-padding:0 10px;
+    -webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent)}
+  .r-whatsapp-reiter.on-reiter button{min-height:44px;padding:0 14px;font-size:14px;flex:none}
+  .r-whatsapp-reiter.on-reiter button:last-child{margin-right:24px}
+  .r-whatsapp-suche input{min-height:46px;font-size:16px}
+  .r-whatsapp-such-weg{width:44px;height:44px;right:1px}
+  .r-whatsapp-zeilen{padding:2px 6px calc(90px + env(safe-area-inset-bottom,0px))}
+  .r-whatsapp-zeile{min-height:72px}
+  .r-whatsapp-mehr .on-leise-knopf,.r-whatsapp-leer .on-leise-knopf,.r-whatsapp-liste-fehler .on-leise-knopf,.r-whatsapp-chat-fehler .on-leise-knopf,.r-whatsapp-nichts .on-knopf{min-height:46px}
+  .r-whatsapp-liste-hakt .on-text-knopf{min-height:44px}
+  .r-whatsapp-legende>summary{min-height:46px}
+  /* Im Handy-Chat: jedes Tippziel mindestens 44 px */
+  .r-whatsapp .wr-ikon,.r-whatsapp .wr-sende-fehler .wr-ikon{width:44px;height:44px}
+  .r-whatsapp .wr-schalter{height:44px;min-width:44px;justify-content:center}
+  .r-whatsapp .wr-chat-person{min-height:48px}
+  .r-whatsapp .wr-mehr{display:inline-flex;align-items:center;min-height:44px}
+  .r-whatsapp .wr-intern-kopf{min-height:44px}
+  .r-whatsapp button.wr-pruefmarke{min-height:44px;display:inline-flex;align-items:center}
+  .r-whatsapp .wr-neu-pille{min-height:44px}
+  .r-whatsapp .wr-medien-wort a,.r-whatsapp .wr-textknopf{display:inline-flex;align-items:center;min-height:44px}
+  .r-whatsapp .r-whatsapp-uebernehmen{min-height:44px;display:inline-flex;align-items:center}
+  .r-whatsapp .wr-blatt{left:0;right:0;bottom:100%;border-radius:24px 24px 0 0;border-bottom:0;box-shadow:0 -24px 50px -24px rgba(0,0,0,.4);max-height:min(70dvh,calc(100cqh - 130px))}
+  .r-whatsapp .wr-blatt-griff{display:block;background:rgba(0,0,0,.15)}
+  .r-whatsapp .wr-blatt-linkreihe button,.r-whatsapp .wr-karte-senden{min-height:44px}
+  .r-whatsapp .wr-blatt-suche input{min-height:46px}
+  .r-whatsapp .wr-stapel{max-width:88%}
+  .r-whatsapp .wr-verlauf{padding:10px 10px 14px}
+  /* Kontaktinfo am Handy */
+  .r-whatsapp-kontakt-zu.on-rund{width:44px;height:44px;flex-basis:44px}
+  .r-whatsapp-kontakt-tun{flex-direction:column;align-items:stretch}
+  .r-whatsapp-kontakt-tun .on-knopf,.r-whatsapp-kontakt-tun .on-leise-knopf{min-height:46px}
+  .r-whatsapp-ergebnis>.on-knopf,.r-whatsapp-ergebnis>.on-leise-knopf{align-self:stretch;min-height:46px}
+  .r-whatsapp-notiz-fuss .on-knopf{min-height:44px}
+  .r-whatsapp-mara-zeile{min-height:52px}
+  .r-whatsapp-schritte-haken input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+  .r-whatsapp-schritte-haken{padding-left:34px}
+  .r-whatsapp-schritte-haken::before{content:"";position:absolute;left:0;top:50%;width:22px;height:22px;margin-top:-11px;border-radius:7px;border:1.5px solid #aeaeb2;background:#fff}
+  .r-whatsapp-schritte-haken:has(input:checked)::before{background:var(--on-tinte) url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='M5 12.5l4.2 4.2L19 7' fill='none' stroke='white' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/></svg>") center/14px no-repeat;border-color:var(--on-tinte)}
+  .r-whatsapp-schritte-haken:has(input:focus-visible)::before{outline:2px solid var(--on-tinte);outline-offset:2px}
+  /* Fenster (Neues Gespräch, Rückfrage) als Blatt von unten */
+  /* Die Fenster hängen im body (Baustein „Dialog“), also außerhalb von .r-whatsapp — erkannt an ihrem Inhalt. */
+  .on-dialog:has(.r-whatsapp-start,.r-whatsapp-wechsel-notiz) .on-rund{width:44px;height:44px;flex-basis:44px}
+  .on-dialog:has(.r-whatsapp-start,.r-whatsapp-wechsel-notiz) .on-text-knopf{min-height:44px}
+  .r-whatsapp-start-karte{grid-template-columns:minmax(0,1fr)}
+  .r-whatsapp-start-karte .on-knopf{min-height:46px;width:100%}
+  .r-whatsapp-treffer-liste,.r-whatsapp-start-vorlagen{max-height:none}
+}
+/* Tablet hochkant: „Neues Gespräch“ bleibt ein Knopf und wird kein Balken über die ganze Breite. */
+@media (min-width:600px) and (max-width:899px){
+  .r-whatsapp .on-kopf-tun{width:auto}
+  .r-whatsapp .on-kopf-tun>.r-whatsapp-neu-knopf{flex:0 0 auto}
+}
+@media (prefers-reduced-motion:reduce){
+  .r-whatsapp *,.r-whatsapp *::before,.r-whatsapp *::after{animation:none!important;transition:none!important}
+  .r-whatsapp-haken path{stroke-dashoffset:0}
+}

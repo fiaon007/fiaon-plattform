@@ -1,0 +1,249 @@
+/* ═══════════════════════════════════════════════════════════════════════════
+   DIE TÜR INS OFFICE (E-567, 10.12.2026) — Präfix .r-login-
+   Anmeldung /agent · Zugang einrichten /agent/setup/:token · Passwort /agent/passwort (+ die Wartefläche von /agent).
+   Diese Seiten stehen VOR dem Office: kein Rahmen, keine Leiste, keine Office-Meldungen — und sie sehen für alle gleich aus.
+   Eine helle, ruhige Fläche (derselbe Verlauf wie .on::before), EINE weiße Glas-Karte, Graphit-Knöpfe.
+   Kein Blau, kein Foto, keine Kugel. Farbe nur als kleiner Punkt: rot = Fehler, grün = erfüllt, orange = Hinweis.
+   Inter 200/300/400/500, nie 600+. Keine dunkle Fläche (der Knopf „Anmelden“ ist die einzige Graphit-Stelle).
+   Jede Rückmeldung steht IN der Karte direkt über dem Knopf — Knopf und Meldung sind immer zusammen im Bild.
+   Bewegung: gestaffelter Eintritt (--i), Wörter steigen aus einer Maske, weicher Kartentausch, ein Fehler rüttelt kurz,
+   ein Licht wandert sehr langsam über die Fläche. prefers-reduced-motion schaltet alles ab (eigene Regel ganz unten —
+   die aus office-neu.css gilt nur unter .on). Handy (< 900 px): Karte im ersten Bild, Felder 16 px (kein iPhone-Zoom),
+   jede Tippfläche ≥ 44 px.
+   ═══════════════════════════════════════════════════════════════════════════ */
+.r-login{position:relative;isolation:isolate;min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;
+  background:#f5f5f7;color:var(--on-tinte);font-family:var(--on-schrift);-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;overflow-x:clip}
+.r-login,.r-login *,.r-login *::before,.r-login *::after{box-sizing:border-box}
+.r-login button,.r-login input{font-family:inherit}
+.r-login b,.r-login strong{font-weight:500}
+.r-login ::selection{background:rgba(29,29,31,.14)}
+/* Die Fläche: derselbe weiche Verlauf wie im Office — dazu ein Licht, das sehr langsam wandert */
+.r-login::before{content:"";position:fixed;inset:0;z-index:-2;pointer-events:none;
+  background:radial-gradient(70vmax 46vmax at 100% -8%,rgba(255,255,255,.95),rgba(255,255,255,0) 60%),
+             radial-gradient(60vmax 44vmax at -10% 62%,rgba(0,0,0,.028),rgba(0,0,0,0) 62%),
+             linear-gradient(180deg,#f7f7f9 0%,#ededf0 100%)}
+.r-login::after{content:"";position:fixed;z-index:-1;pointer-events:none;left:6vw;top:-36vmax;width:82vmax;height:82vmax;border-radius:50%;
+  background:radial-gradient(closest-side,rgba(255,255,255,.9),rgba(255,255,255,0));will-change:transform;animation:r-login-licht 28s ease-in-out infinite alternate}
+@keyframes r-login-licht{from{transform:translate3d(-14vmax,0,0) scale(1)}to{transform:translate3d(20vmax,9vmax,0) scale(1.16)}}
+/* Der Raum-Hintergrund der Website (FiaonRaum, blaue Verläufe + Video) liegt hinter JEDER Seite — vor der Tür ist er ganz aus
+   (wie im Chefbüro: body:has(.cb-ruhig) .fi-raum). Spart Video und Grafikarbeit auf der ersten Seite für alle. */
+body:has(.r-login) .fi-raum{display:none}
+.r-login :is(a,button):focus-visible{outline:2px solid var(--on-tinte);outline-offset:3px}
+.r-login input:focus-visible{outline:none}
+.r-login [tabindex="-1"]:focus{outline:none}
+
+/* ── Kopf: Marke links, „Zur Website“ rechts ── */
+.r-login-kopf{display:flex;align-items:center;justify-content:space-between;gap:16px;width:100%;max-width:1120px;margin:0 auto;padding:20px clamp(18px,4vw,40px) 0;
+  animation:on-ein .6s var(--on-kurve) backwards}
+.r-login .r-login-marke{padding:0 4px 0 0;min-height:44px;gap:11px;border-radius:12px}
+.r-login .r-login-marke b{font-size:19px}
+.r-login .r-login-marke span{padding:5px 9px;font-size:11px;color:var(--on-tinte)}
+.r-login-website{display:inline-flex;align-items:center;gap:6px;min-height:40px;margin-right:-14px;padding:0 14px;border-radius:999px;color:var(--on-text);
+  font:400 14px/1 var(--on-schrift);text-decoration:none;transition:background .2s,color .2s}
+.r-login-website:hover{background:rgba(0,0,0,.045);color:var(--on-tinte)}
+.r-login-website svg{transition:transform .3s var(--on-kurve)}
+.r-login-website:hover svg{transform:translate(2px,-2px)}
+
+/* ── Die Bühne: links Begrüßung + Regeln, rechts die Karte (eine Spalte: Setup, Passwort, Mitteilungen) ── */
+.r-login-buehne{flex:1 0 auto;display:grid;grid-template-columns:minmax(0,1fr) 420px;grid-template-areas:"gruss karte" "regeln karte";
+  column-gap:clamp(48px,6vw,96px);row-gap:30px;align-content:center;width:100%;max-width:1120px;margin:0 auto;padding:44px clamp(18px,4vw,40px) 52px}
+.r-login-buehne.r-login-einspaltig{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:26px}
+.r-login-gruss{grid-area:gruss;align-self:end;min-width:0}
+/* Die Karte steht oben bündig mit dem Titel und wächst nach unten — so springt nichts, wenn eine Meldung dazukommt. */
+.r-login-platz{grid-area:karte;align-self:start;margin-top:34px;min-width:0;scroll-margin:24px}
+.r-login-einspaltig .r-login-platz{align-self:center;width:100%;max-width:440px;margin-top:0}
+.r-login-regeln{grid-area:regeln;align-self:start;min-width:0}
+
+/* ── Begrüßung (C): Augenzeile, großer dünner Titel, ein Satz ── */
+.r-login-auge{display:inline-flex;align-items:center;gap:9px;font:500 12px/1.3 var(--on-schrift);letter-spacing:.16em;text-transform:uppercase;color:var(--on-tinte);
+  font-variant-numeric:tabular-nums;animation:on-ein .6s .08s var(--on-kurve) backwards}
+.r-login .r-login-titel{margin:14px 0 0;font:200 clamp(46px,5vw,68px)/1.04 var(--on-schrift);letter-spacing:-.035em;color:var(--on-tinte);text-wrap:balance}
+.r-login-wort{display:inline-block;overflow:hidden;vertical-align:top;padding:0 .03em .13em;margin:0 -.03em -.13em}
+.r-login-wort>span{display:inline-block;animation:r-login-steigen .95s var(--on-kurve) backwards;animation-delay:calc(140ms + var(--i,0) * 75ms)}
+.r-login-titel .leise{color:#86868b}
+@keyframes r-login-steigen{from{transform:translateY(110%)}to{transform:none}}
+.r-login-satz{margin:18px 0 0;max-width:31em;font:300 18px/1.5 var(--on-schrift);color:var(--on-text);text-wrap:pretty;animation:on-hoch .8s .36s var(--on-kurve) backwards}
+
+/* ── „Was hier gilt“: vier kleine Glas-Kärtchen mit grauem Punkt ── */
+.r-login-regeln-kopf{margin:0 0 10px;font:500 11px/1.3 var(--on-schrift);letter-spacing:.14em;text-transform:uppercase;color:var(--on-leise);animation:on-ein .6s .42s var(--on-kurve) backwards}
+.r-login-regel-liste{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.r-login-regel{display:grid;grid-template-columns:7px minmax(0,1fr);column-gap:11px;row-gap:4px;align-items:start;align-content:start;padding:14px 16px 15px;border-radius:18px;
+  background:rgba(255,255,255,.56);border:1px solid rgba(255,255,255,.9);box-shadow:0 1px 2px rgba(0,0,0,.025),0 14px 30px -26px rgba(0,0,0,.25);
+  transition:background .25s,transform .35s var(--on-kurve),box-shadow .35s var(--on-kurve);animation:on-hoch .7s var(--on-kurve) backwards;animation-delay:calc(460ms + var(--i,0) * 70ms)}
+@media (hover:hover){.r-login-regel:hover{background:rgba(255,255,255,.88);transform:translateY(-2px);box-shadow:0 1px 2px rgba(0,0,0,.03),0 20px 36px -26px rgba(0,0,0,.3)}}
+.r-login-regel>.on-punkt-farbe{width:7px;height:7px;flex-basis:7px;margin-top:6px}
+.r-login-regel b{font:500 14px/1.3 var(--on-schrift);color:var(--on-tinte)}
+.r-login-regel p{grid-column:2;margin:0;font:400 13px/1.5 var(--on-schrift);color:var(--on-text)}
+.r-login-antrag{display:flex;align-items:center;flex-wrap:wrap;gap:10px 12px;margin-top:18px;font:400 14px/1.4 var(--on-schrift);color:var(--on-text);
+  animation:on-ein .6s .8s var(--on-kurve) backwards}
+.r-login-antrag .on-leise-knopf svg{transition:transform .3s var(--on-kurve)}
+.r-login-antrag .on-leise-knopf:hover svg{transform:translate(2px,-2px)}
+.r-login .r-login-sprung{display:none}
+
+/* ── DIE Karte (weißes Glas) ── */
+/* Endet die Karte direkt am Knopf (ohne Fußzeile und ohne leisen Link), ist unten so viel Luft wie oben. */
+.r-login-karte:not(:has(.r-login-karte-fuss,.r-login-leise)){padding-bottom:30px}
+.r-login-karte{position:relative;padding:30px 30px 18px;border-radius:30px;background:rgba(255,255,255,.8);border:1px solid var(--on-kante);
+  box-shadow:inset 0 1px 0 #fff,0 1px 2px rgba(0,0,0,.04),0 12px 24px -16px rgba(0,0,0,.12),0 34px 60px -36px rgba(0,0,0,.3);
+  -webkit-backdrop-filter:blur(28px) saturate(170%);backdrop-filter:blur(28px) saturate(170%);animation:on-hoch .85s .2s var(--on-kurve) backwards}
+.r-login-innen{animation:r-login-tausch .45s var(--on-kurve) backwards}
+@keyframes r-login-tausch{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.r-login-karte-kopf h2{margin:0;font:300 28px/1.15 var(--on-schrift);letter-spacing:-.02em;color:var(--on-tinte)}
+.r-login-karte-kopf p{margin:7px 0 0;font:400 14px/1.5 var(--on-schrift);color:var(--on-leise);text-wrap:pretty}
+.r-login-karte-kopf p b{color:var(--on-tinte);overflow-wrap:anywhere}
+
+/* Felder */
+.r-login-form{display:flex;flex-direction:column;gap:14px;margin-top:22px}
+.r-login-feld{display:flex;flex-direction:column;gap:7px;min-width:0}
+.r-login-feld>label{align-self:flex-start;font:500 12.5px/1.2 var(--on-schrift);color:var(--on-text);transition:color .2s}
+.r-login-feld:focus-within>label{color:var(--on-tinte)}
+.r-login .r-login-eingabe{min-height:50px;padding:12px 16px;border-radius:15px;background:rgba(255,255,255,.96);font-size:15.5px;line-height:1.4;
+  transition:border-color .2s,box-shadow .25s var(--on-kurve),background .2s}
+.r-login .r-login-eingabe::placeholder{color:#a1a1a6;opacity:1}
+.r-login .r-login-eingabe:hover:not(:focus):not([aria-invalid="true"]){border-color:#b9b9be}
+.r-login-pw{position:relative}
+.r-login .r-login-pw .r-login-eingabe{padding-right:54px}
+.r-login-auge-knopf{position:absolute;right:3px;top:50%;width:44px;height:44px;margin-top:-22px;padding:0;border:0;border-radius:12px;background:transparent;color:#8e8e93;
+  display:grid;place-items:center;cursor:pointer;transition:background .2s,color .2s}
+.r-login-auge-knopf:hover{background:rgba(0,0,0,.05);color:var(--on-tinte)}
+.r-login-auge-knopf>span{display:grid;place-items:center;animation:r-login-auge .32s var(--on-kurve) backwards}
+@keyframes r-login-auge{from{opacity:0;transform:scale(.6) rotate(-25deg)}to{opacity:1;transform:none}}
+.r-login-feststell{display:flex;align-items:center;gap:8px;margin:0;font:400 12.5px/1.4 var(--on-schrift);color:var(--on-text);animation:on-ein .3s var(--on-kurve) backwards}
+/* Autofill: kein gelber/blauer Browser-Hintergrund */
+.r-login input:-webkit-autofill,.r-login input:-webkit-autofill:hover,.r-login input:-webkit-autofill:active{
+  -webkit-text-fill-color:#1d1d1f!important;-webkit-box-shadow:0 0 0 1000px #fff inset!important;box-shadow:0 0 0 1000px #fff inset!important;caret-color:#1d1d1f;transition:background-color 9999s ease-out 0s}
+.r-login input:-webkit-autofill:focus{-webkit-text-fill-color:#1d1d1f!important;-webkit-box-shadow:0 0 0 1000px #fff inset,0 0 0 4px rgba(0,0,0,.08)!important;
+  box-shadow:0 0 0 1000px #fff inset,0 0 0 4px rgba(0,0,0,.08)!important;caret-color:#1d1d1f;transition:background-color 9999s ease-out 0s}
+
+/* Live-Liste der Passwort-Regeln: Punkt grau → grün */
+.r-login-liste{list-style:none;margin:0;padding:12px 14px;border-radius:16px;background:rgba(242,242,245,.78);border:1px solid rgba(0,0,0,.035);display:grid;gap:8px}
+.r-login-liste li{display:flex;align-items:center;gap:10px;min-width:0;font:400 13.5px/1.35 var(--on-schrift);color:var(--on-leise);transition:color .25s}
+.r-login-liste li.ok{color:var(--on-tinte)}
+.r-login-liste .on-punkt-farbe{transition:background-color .25s,transform .45s var(--on-feder)}
+.r-login-liste li.ok .on-punkt-farbe{transform:scale(1.25)}
+
+/* Rückmeldungen IN der Karte (über dem Knopf) */
+.r-login .r-login-meldung{display:flex;align-items:flex-start;gap:11px;margin:0;padding:12px 14px;border-radius:16px;background:#fff;border:1px solid rgba(0,0,0,.07);
+  box-shadow:0 10px 24px -18px rgba(0,0,0,.32);font:400 14px/1.45 var(--on-schrift);color:var(--on-tinte);animation:r-login-melden .5s var(--on-feder) backwards}
+.r-login-meldung{scroll-margin:16px 0 130px}
+.r-login-ansage:empty{height:0;margin-top:-14px}
+.r-login-meldung>.on-punkt-farbe{margin-top:6px;transition:background-color .25s}
+.r-login-meldung-text{min-width:0;flex:1;overflow-wrap:anywhere}
+.r-login-meldung-text>small{display:block;margin-top:5px;font:400 13px/1.5 var(--on-schrift);color:var(--on-text)}
+.r-login .r-login-meldung.fehler{border-color:rgba(229,72,77,.3);animation:r-login-melden .5s var(--on-feder) backwards,r-login-ruetteln .44s .1s ease-in-out}
+.r-login .r-login-meldung .r-login-meldung-satz{margin:0;font:inherit}
+.r-login .r-login-meldung.fehler .r-login-meldung-satz{color:#c03a3f;transition:color .25s}
+/* Schon korrigiert: grau, aber der Platz bleibt bis zum nächsten Absenden (die Seite springt beim Tippen nicht) */
+.r-login .r-login-meldung.erledigt{border-color:rgba(0,0,0,.06);background:rgba(255,255,255,.6);box-shadow:none}
+.r-login .r-login-meldung.erledigt .r-login-meldung-satz{color:var(--on-leise)}
+.r-login-meldung-knopf-reihe{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.r-login .r-login-meldung-knopf.on-leise-knopf{min-height:40px}
+@keyframes r-login-melden{from{opacity:0;transform:translateY(-6px) scale(.98)}to{opacity:1;transform:none}}
+@keyframes r-login-ruetteln{0%,100%{translate:0}20%{translate:-6px}40%{translate:5px}60%{translate:-3px}80%{translate:2px}}
+.r-login-haken{flex:0 0 22px;width:22px;height:22px;margin-top:-1px;border-radius:50%;display:grid;place-items:center;background:rgba(48,164,108,.14);color:#1f7a50}
+.r-login-haken path{stroke-dasharray:24;stroke-dashoffset:0;animation:r-login-zeichnen .5s .18s var(--on-kurve) backwards}
+@keyframes r-login-zeichnen{from{stroke-dashoffset:24}to{stroke-dashoffset:0}}
+
+/* Knöpfe */
+.r-login .r-login-los{width:100%;min-height:52px;margin-top:2px;gap:10px;font-size:15px;letter-spacing:.005em}
+.r-login .r-login-los svg{flex:0 0 17px;transition:transform .35s var(--on-kurve)}
+.r-login .r-login-los:hover:not(:disabled) svg{transform:translateX(4px)}
+.r-login .r-login-los[aria-busy="true"]{opacity:.9;cursor:progress}
+.r-login .on-leise-knopf.r-login-los{color:var(--on-tinte)}
+.r-login-kreisel{width:17px;height:17px;flex:0 0 17px;border-radius:50%;border:2px solid rgba(255,255,255,.32);border-top-color:#fff;animation:r-login-dreh .75s linear infinite}
+.r-login-kreisel.dunkel{border-color:rgba(0,0,0,.12);border-top-color:var(--on-tinte)}
+@keyframes r-login-dreh{to{transform:rotate(360deg)}}
+.r-login-leise{align-self:center;display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:0 16px;border:0;border-radius:999px;background:none;
+  color:var(--on-text);font:400 14px/1.2 var(--on-schrift);text-decoration:none;cursor:pointer;transition:background .2s,color .2s}
+.r-login-leise:hover{background:rgba(0,0,0,.045);color:var(--on-tinte)}
+.r-login-karte-fuss{margin:12px 0 0;padding-top:14px;border-top:1px solid var(--on-linie);font:400 12.5px/1.5 var(--on-schrift);color:var(--on-leise);text-align:center;text-wrap:balance}
+.r-login-karte-fuss svg{display:inline-block;margin:0 6px 0 0;vertical-align:-2px;color:#8e8e93}
+
+/* Einladung prüfen (Skelett) und ungültige Einladung */
+.r-login-pruefen{display:flex;flex-direction:column;gap:12px;margin-top:22px}
+.r-login-skelett{height:50px;border-radius:15px;background:linear-gradient(90deg,rgba(0,0,0,.035) 0%,rgba(0,0,0,.075) 50%,rgba(0,0,0,.035) 100%);background-size:800px 100%;
+  animation:on-schimmer 1.4s linear infinite}
+.r-login-skelett.kurz{height:22px;width:62%;border-radius:999px}
+.r-login-pruefen p{display:flex;align-items:center;justify-content:center;gap:10px;margin:6px 0 0;font:400 13.5px/1.4 var(--on-schrift);color:var(--on-leise)}
+.r-login-ungueltig{display:flex;flex-direction:column;gap:12px;margin-top:22px}
+.r-login-karte>.r-login-ungueltig:first-child,.r-login-karte>.r-login-pruefen:first-child{margin-top:0}
+.r-login-erklaerung{margin:0;font:400 14px/1.55 var(--on-schrift);color:var(--on-text);text-wrap:balance}
+
+/* Kopf über der Karte (eine Spalte) */
+.r-login-mitte-kopf{width:100%;max-width:720px;text-align:center}
+.r-login .r-login-mitte-kopf .r-login-titel{font-size:clamp(38px,4vw,52px)}
+.r-login-mitte-kopf .r-login-satz{margin-left:auto;margin-right:auto;font-size:17px}
+
+/* ── Mitteilung statt Karte: Großes Update · Zugang gesperrt · Zugang beendet ── */
+.r-login-mitteilung{width:100%;max-width:700px;padding:clamp(28px,4vw,46px);border-radius:32px;text-align:center;background:rgba(255,255,255,.8);border:1px solid var(--on-kante);
+  box-shadow:inset 0 1px 0 #fff,0 1px 2px rgba(0,0,0,.04),0 12px 24px -16px rgba(0,0,0,.12),0 34px 60px -36px rgba(0,0,0,.3);
+  -webkit-backdrop-filter:blur(28px) saturate(170%);backdrop-filter:blur(28px) saturate(170%);animation:on-hoch .85s .1s var(--on-kurve) backwards}
+.r-login .r-login-mitteilung .r-login-titel{margin-top:16px;font-size:clamp(34px,4.2vw,52px)}
+.r-login-mitteilung-text{margin:18px auto 0;max-width:36em;font:300 17px/1.6 var(--on-schrift);color:var(--on-text);text-wrap:pretty;animation:on-hoch .8s .3s var(--on-kurve) backwards}
+.r-login-grund{display:inline-flex;align-items:flex-start;gap:10px;max-width:100%;margin:20px 0 0;text-align:left;padding:12px 14px;border-radius:16px;background:#fff;border:1px solid rgba(0,0,0,.06);
+  font:400 15px/1.45 var(--on-schrift);color:var(--on-tinte);overflow-wrap:anywhere;animation:on-ein .6s .26s var(--on-kurve) backwards}
+.r-login-grund>.on-punkt-farbe{margin-top:6px}
+.r-login-chips{list-style:none;display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin:22px 0 0;padding:0}
+.r-login-chip{display:inline-flex;align-items:center;gap:8px;min-height:34px;padding:0 13px;border-radius:999px;background:rgba(255,255,255,.92);border:1px solid rgba(0,0,0,.06);
+  font:400 13px/1.25 var(--on-schrift);color:var(--on-text);animation:on-ein .5s var(--on-kurve) backwards;animation-delay:calc(380ms + var(--i,0) * 70ms)}
+.r-login-mitteilung-fuss{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin-top:26px;animation:on-ein .6s .6s var(--on-kurve) backwards}
+.r-login .r-login-mitteilung-fuss .on-leise-knopf{min-height:46px;padding:0 20px;font-size:14px}
+.r-login-puls{position:relative}
+.r-login-puls::after{content:"";position:absolute;inset:0;border-radius:50%;background:inherit;animation:r-login-puls 2.2s ease-out infinite}
+@keyframes r-login-puls{from{transform:scale(1);opacity:.6}to{transform:scale(3);opacity:0}}
+
+/* ── Fuß ── */
+.r-login-fuss{width:100%;max-width:1120px;margin:0 auto;padding:16px clamp(18px,4vw,40px) 24px;text-align:center;font:400 12.5px/1.6 var(--on-schrift);color:#5c5c61;
+  animation:on-ein .7s .7s var(--on-kurve) backwards}
+.r-login-fuss a{color:var(--on-tinte);text-decoration:underline;text-decoration-color:rgba(0,0,0,.22);text-underline-offset:3px;transition:text-decoration-color .2s}
+.r-login-fuss a:hover{text-decoration-color:currentColor}
+
+/* ── Wartefläche von /agent (Anmeldung wird geprüft): hell wie die Tür, kein Dunkel-Hell-Blitz ── */
+.r-login-warten{align-items:center;justify-content:center}
+.r-login-warten-zeichen{display:flex;align-items:center;gap:12px;font:400 14px/1 var(--on-schrift);color:var(--on-leise);animation:on-ein .5s var(--on-kurve) backwards}
+
+/* ── Schmaler Rechner / Tablet: eine Spalte (Begrüßung → Karte → Regeln) ── */
+@media (max-width:1023px){
+  .r-login-buehne{grid-template-columns:minmax(0,1fr);grid-template-areas:"gruss" "karte" "regeln";max-width:620px;row-gap:22px;align-content:start}
+  .r-login-gruss{align-self:start}
+  .r-login-platz{align-self:stretch;margin-top:0}
+  .r-login .r-login-sprung{display:inline-flex}
+}
+/* ── TELEFON ── */
+@media (max-width:899px){
+  .r-login-kopf{padding:12px 14px 0}
+  .r-login-website{min-height:44px;margin-right:-12px;padding:0 12px}
+  .r-login-buehne{padding:12px 16px 26px;row-gap:18px}
+  .r-login-buehne.r-login-einspaltig{justify-content:flex-start;gap:18px;padding-top:20px}
+  .r-login .r-login-titel{margin-top:10px;font-size:36px}
+  .r-login .r-login-mitte-kopf .r-login-titel{font-size:34px}
+  .r-login-satz{display:none}
+  .r-login-mitte-kopf .r-login-satz{display:block;margin-top:10px;font-size:15.5px}
+  .r-login-karte{padding:22px 18px 12px;border-radius:26px}
+  .r-login-karte:not(:has(.r-login-karte-fuss,.r-login-leise)){padding-bottom:22px}
+  .r-login-karte-kopf h2{font-size:25px}
+  .r-login-form,.r-login-pruefen,.r-login-ungueltig{margin-top:18px}
+  .r-login .r-login-eingabe{min-height:50px;font-size:16px}
+  .r-login .r-login-los{min-height:52px;font-size:15.5px}
+  .r-login .on-leise-knopf{min-height:44px}
+  .r-login .r-login-meldung-knopf.on-leise-knopf{min-height:44px}
+  .r-login-regel-liste{grid-template-columns:minmax(0,1fr)}
+  .r-login-antrag>span{flex:1 1 100%}
+  .r-login-antrag>.on-leise-knopf{flex:1 1 0;min-width:0;min-height:46px;padding:0 12px}
+  .r-login-trenner{display:none}
+  .r-login-trenner+span{display:block}
+  .r-login-mitteilung{padding:24px 18px;border-radius:26px}
+  .r-login .r-login-mitteilung .r-login-titel{font-size:32px}
+  .r-login-mitteilung-text{font-size:15.5px}
+  .r-login-mitteilung-fuss>*{flex:1 1 100%;min-height:48px}
+  .r-login-chips{flex-direction:column;align-items:stretch}
+  .r-login-chip{justify-content:flex-start;min-height:42px;text-align:left}
+  .r-login-fuss{padding-bottom:calc(18px + env(safe-area-inset-bottom))}
+  .r-login-fuss a{display:inline-flex;align-items:center;min-height:44px;padding:0 4px}
+}
+@media (max-width:389px){
+  .r-login .r-login-los{white-space:normal;text-align:center;line-height:1.25;padding:10px 18px}
+}
+@media (prefers-reduced-motion:reduce){
+  .r-login::after,.r-login *,.r-login *::before,.r-login *::after{animation:none!important;transition:none!important}
+}

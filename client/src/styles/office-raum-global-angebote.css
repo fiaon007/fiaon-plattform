@@ -1,0 +1,368 @@
+/* ═══════════════════════════════════════════════════════════════════════════
+   RAUM „OFFENE ANGEBOTE“ (/agent/global-angebote) IM NEUEN OFFICE (E-567, 09.12.2026) — Präfix .r-global-angebote-
+   C oben: vier Kacheln mit dünner Zahl, die zugleich die Liste filtern.
+   B darunter: links Suche + Liste (rollt in ihrer Spalte), rechts die Akte mit allen Knöpfen, Formular, Kontakt, „Zuletzt“.
+   Handy: Liste → Akte als eigene Seite, „Alle Angebote“ steht über der Karte (wie im Vorbild).
+   Regeln: kein Blau (Weiß, Grau, Graphit), Farbe nur als kleiner Punkt, Inter 200–500, nichts klebt — die Akte steht
+   still neben der Liste (nicht sticky: unten rechts liegen Rundgang- und Telefon-Knopf). Bewegung aus bei „weniger
+   Bewegung“, auch in der alten Ansicht. Die Klasse .bo-tafel am Arbeitsplatz ist nur das Ziel des Rundgangs (ohne Regeln).
+   Bausteine: office-neu.css + office-bausteine.css (.on-…).
+   Fix-Runde 1 (10.12.2026): Zeilen schrumpfen nicht mehr (Text lag übereinander), weiche Kanten an der rollenden Liste,
+   gewählte Kachel ≠ Fokus, Felder ohne Doppelring, Rundgang ohne Blau, Handy kompakter (Kacheln, Wahl-Knöpfe 2 × 2,
+   Zurück über der Karte), Dialog-Regeln über den Dialog selbst (er hängt am <body>, die alte Hülle blieb leer).
+   ═══════════════════════════════════════════════════════════════════════════ */
+.on-seite.r-global-angebote{padding-bottom:104px;font-family:var(--on-schrift);color:var(--on-tinte)}
+/* Alte Ansicht: Der Raum steht in der hellen Fläche des alten Rahmens — die bringt ihren eigenen Rand mit. */
+.on-seite.r-global-angebote.im-alten-rahmen{padding:0 0 64px}
+.r-global-angebote :focus-visible{outline:2px solid #1d1d1f;outline-offset:2px}
+/* Felder zeigen nur den grauen Halo des Systems — kein zweiter schwarzer Ring (im Fehler kein Doppelring aus Schwarz und Rot). */
+.r-global-angebote .on-eingabe:focus-visible{outline:none}
+/* Sätze, die das Programm in den Fokus nimmt (grüner Satz, „nicht mehr offen“): ohne Ring nach einem Mausklick. */
+.r-global-angebote .on-gut:focus:not(:focus-visible),.r-global-angebote-weg:focus:not(:focus-visible){outline:none}
+.r-global-angebote em{font-style:normal}
+/* Kein Blau beim Antippen (Chrome auf Android) und beim Markieren (z. B. Telefon, E-Mail zum Kopieren). */
+.r-global-angebote :is(button,a,[role="option"]){-webkit-tap-highlight-color:transparent}
+.r-global-angebote ::selection{background:rgba(29,29,31,.16);color:inherit}
+
+/* ── Der Rundgang in diesem Raum: Leuchtrahmen, Schleier und Tipp ohne Blau ──
+   office-rundgang.css (für alle Räume, nicht diese Datei) malt den Rahmen blau, den Schleier navy und erzwingt im Tipp
+   hellgraue Schrift (!important) — auf der hellen Karte des neuen Rahmens kaum lesbar. Nur im neuen Rahmen (body.on-koerper);
+   in der alten Ansicht ist die Rundgang-Karte dunkel, dort passt der helle Tipp. (Gehört dauerhaft für alle Räume in
+   office-neu.css — im Bericht gemeldet.) */
+body.on-koerper:has(.r-global-angebote) .ru-fokus{box-shadow:0 0 0 2px rgba(255,255,255,.95),0 0 0 5px rgba(29,29,31,.5),0 0 44px 6px rgba(0,0,0,.16);animation-name:r-global-angebote-ru-puls}
+body.on-koerper:has(.r-global-angebote) .ru-tipp{background:rgba(0,0,0,.04);border-color:rgba(0,0,0,.06);color:var(--on-text)!important}
+body.on-koerper:has(.r-global-angebote) .ru-scheibe{background:rgba(0,0,0,.4)}
+body.on-koerper:has(.r-global-angebote) .ru-raum{font-size:11px}
+@keyframes r-global-angebote-ru-puls{
+  0%,100%{box-shadow:0 0 0 2px rgba(255,255,255,.95),0 0 0 5px rgba(29,29,31,.5),0 0 44px 6px rgba(0,0,0,.16)}
+  50%{box-shadow:0 0 0 2px #fff,0 0 0 7px rgba(29,29,31,.38),0 0 56px 10px rgba(0,0,0,.2)}
+}
+
+/* ── Kopf: Zurück zu Global, Aktualisieren, Stand ── */
+.r-global-angebote-tun{display:flex;flex-direction:column;align-items:flex-end;gap:8px}
+.r-global-angebote-tun-reihe{display:flex;flex-wrap:wrap;gap:10px;justify-content:flex-end}
+.r-global-angebote-tun .on-leise-knopf{min-height:40px}
+.r-global-angebote-zu-global.on-leise-knopf{padding-left:12px}
+.r-global-angebote-pfeil{flex:0 0 auto;transition:transform .25s var(--on-kurve)}
+.r-global-angebote-dreh{flex:0 0 auto;transition:transform .45s var(--on-kurve)}
+.r-global-angebote-dreh.an{animation:r-global-angebote-drehen .9s linear infinite}
+/* Laden läuft: Knopf nur aria-disabled (der Fokus bleibt am Knopf), sieht aber ausgeschaltet aus. */
+.r-global-angebote-neu[aria-disabled="true"],.r-global-angebote-nochmal[aria-disabled="true"],.r-global-angebote-neuladen[aria-disabled="true"]{opacity:.62;cursor:progress;transform:none}
+.r-global-angebote-stand{display:inline-flex;align-items:center;gap:7px;min-height:18px;margin:0;font:400 12.5px/1.35 var(--on-schrift);color:var(--on-zart);text-align:right;animation:on-blende .4s ease backwards}
+.r-global-angebote-stand.gut{color:var(--on-tinte);animation:on-meldung-ein .5s var(--on-feder) backwards}
+.r-global-angebote-stand-fehler{max-width:380px;text-align:right;animation:on-ein .35s var(--on-kurve) backwards}
+/* Haken: Graphit (Leer-Zustände, Kachel „Wird gezeigt“) — grün nur dort, wo etwas geklappt hat. */
+.r-global-angebote-haken{flex:0 0 auto;color:var(--on-tinte)}
+.r-global-angebote-gut .r-global-angebote-haken,.r-global-angebote-stand.gut .r-global-angebote-haken,.r-global-angebote-zaehler.gut .r-global-angebote-haken{color:#1f7a50}
+.r-global-angebote-haken path{stroke-dasharray:24;stroke-dashoffset:24;animation:on-haken-zeichnen .45s .12s var(--on-kurve) forwards}
+
+/* ── Laden ── */
+.r-global-angebote-laedt{display:flex;flex-direction:column;gap:14px}
+.r-global-angebote-laedt-kacheln{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.r-global-angebote-skelett-kachel{height:150px;border-radius:24px}
+.r-global-angebote-skelett-platz{height:min(62vh,520px);border-radius:28px}
+
+/* ── Ruhige Kästen: kein Zugriff, Ladefehler ── */
+.r-global-angebote-still{display:flex;flex-direction:column;align-items:flex-start;gap:12px;padding:26px 28px 28px;border-radius:26px;
+  background:var(--on-glas);border:1px solid var(--on-kante);box-shadow:var(--on-schatten);
+  -webkit-backdrop-filter:blur(26px) saturate(170%);backdrop-filter:blur(26px) saturate(170%);animation:on-hoch .7s var(--on-kurve) backwards}
+.r-global-angebote-still-zeichen{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;background:rgba(0,0,0,.05);color:var(--on-tinte)}
+.r-global-angebote-still>b{font:300 22px/1.25 var(--on-schrift);letter-spacing:-.01em;color:var(--on-tinte)}
+.r-global-angebote-still>p{margin:0;max-width:680px;font:400 14.5px/1.6 var(--on-schrift);color:var(--on-text)}
+/* „Auch der Versuch um … ging nicht“ bleibt rot (vorher schlug die Grau-Regel darüber die Fehlerfarbe). */
+.r-global-angebote-still>p.on-fehlertext{font-size:13.5px;color:#c03a3f;animation:on-ein .35s var(--on-kurve) backwards}
+.r-global-angebote-still .on-knopf,.r-global-angebote-still .on-leise-knopf{min-height:42px;padding:0 18px;margin-top:2px}
+
+/* ═══ C · DIE KACHELN (zugleich Filter) ═══ */
+.r-global-angebote-kacheln.on-kennzahlen{grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.r-global-angebote-kachel.on-kennzahl{position:relative;min-height:150px;padding:18px 20px 16px;border-radius:24px;gap:4px;
+  -webkit-backdrop-filter:blur(26px) saturate(170%);backdrop-filter:blur(26px) saturate(170%);
+  transition:transform .35s var(--on-kurve),box-shadow .35s var(--on-kurve),background .25s}
+.r-global-angebote-kachel.on-kennzahl>span{padding-right:22px}
+.r-global-angebote-kachel-punkt{position:absolute;top:21px;right:20px;transition:transform .35s var(--on-feder)}
+.r-global-angebote-kachel.on-kennzahl b{margin-top:8px;font-size:44px;font-weight:200;line-height:1}
+.r-global-angebote-kachel-fuss{display:inline-flex;align-items:center;gap:6px;margin-top:auto;padding-top:10px;font:500 12.5px/1.2 var(--on-schrift);color:var(--on-tinte);transition:transform .3s var(--on-kurve)}
+.r-global-angebote-kachel-fuss>i{font-style:normal;font-size:15px;line-height:1}
+.r-global-angebote-kachel.on-kennzahl:active{transform:scale(.985)}
+/* Gewählt = weiße, leicht erhabene Kachel mit Graphit-Balken unten (wächst beim Wechsel heraus).
+   Der Tastatur-Fokus ist ein eigener Ring mit Abstand — so sieht man „gewählt“ und „Fokus“ getrennt. */
+.r-global-angebote-kachel.on-kennzahl::after{content:"";position:absolute;left:24px;right:24px;bottom:0;height:3px;border-radius:3px 3px 0 0;background:var(--on-tinte);
+  transform:scaleX(0);transform-origin:left center;opacity:0;transition:transform .5s var(--on-kurve),opacity .25s;pointer-events:none}
+.r-global-angebote-kachel[aria-pressed="true"]{background:#fff;box-shadow:inset 0 1px 0 #fff,0 0 0 1px rgba(0,0,0,.1),0 24px 48px -30px rgba(0,0,0,.42)}
+.r-global-angebote-kachel[aria-pressed="true"]::after{transform:none;opacity:1}
+.r-global-angebote-kachel.on-kennzahl:focus-visible{outline:2px solid #1d1d1f;outline-offset:4px}
+.r-global-angebote-kachel[aria-pressed="true"] .r-global-angebote-kachel-fuss{transform:none}
+/* Hover nur, wo es eine Maus gibt — am Handy bliebe der Zustand nach dem Tippen stehen. */
+@media (hover:hover){
+  .r-global-angebote-kachel.on-kennzahl:hover{transform:translateY(-3px);background:rgba(255,255,255,.86);box-shadow:inset 0 1px 0 #fff,0 1px 2px rgba(0,0,0,.038),0 30px 60px -34px rgba(0,0,0,.375)}
+  .r-global-angebote-kachel[aria-pressed="true"]:hover{background:#fff;box-shadow:inset 0 1px 0 #fff,0 0 0 1px rgba(0,0,0,.1),0 30px 60px -34px rgba(0,0,0,.42)}
+  .r-global-angebote-kachel:hover .r-global-angebote-kachel-fuss{transform:translateX(3px)}
+  .r-global-angebote-kachel:hover .r-global-angebote-kachel-punkt{transform:scale(1.35)}
+  .r-global-angebote-zu-global:hover .r-global-angebote-pfeil{transform:translateX(-3px)}
+  .r-global-angebote-neu:not([aria-disabled="true"]):hover .r-global-angebote-dreh{transform:rotate(-40deg)}
+  .r-global-angebote-zeile:hover::before,.r-global-angebote-zeile:hover+.r-global-angebote-zeile::before{opacity:0}
+}
+@media (hover:none){
+  .r-global-angebote-kachel.on-kennzahl:hover{transform:none}
+  .r-global-angebote-zeile.on-zeile:not(.an):hover{background:transparent}
+}
+/* Rückruf überfällig: ein leiser Ring um den roten Punkt. */
+.r-global-angebote-zeile>.r-global-angebote-puls{position:relative}
+.r-global-angebote-puls::after{content:"";position:absolute;inset:-4px;border-radius:50%;border:1.5px solid rgba(229,72,77,.5);animation:r-global-angebote-puls 2.4s var(--on-kurve) infinite;pointer-events:none}
+
+/* ═══ B · DER ARBEITSPLATZ ═══ */
+.r-global-angebote-platz.on-arbeitsplatz{min-height:min(62vh,640px);scroll-margin-top:12px}
+/* Etwas breitere Liste am großen Rechner: Die fünf Reiter passen dann auch mit zweistelligen Zahlen in eine Reihe. */
+@media (min-width:1280px){.r-global-angebote .r-global-angebote-platz.on-arbeitsplatz{grid-template-columns:minmax(300px,420px) minmax(0,1fr)}}
+.r-global-angebote-platz.leer{grid-template-columns:minmax(0,1fr);min-height:0}
+/* Erster Auftritt (.erst, gut 1 s): erst Kopf und Kacheln, dann die Fläche, dann Zeile für Zeile, zuletzt die Akte —
+   vorher erschien die große Fläche vor den Kacheln darüber. Danach (Kachel, Suche) ohne Wartezeit. */
+.r-global-angebote-platz.on-arbeitsplatz.erst{animation-delay:.28s}
+.r-global-angebote-platz.erst .r-global-angebote-zeile.on-zeile{animation-delay:calc(.36s + var(--i,0) * 32ms)}
+.r-global-angebote-platz.erst .r-global-angebote-akte-innen{animation-delay:.44s}
+.r-global-angebote-platz.erst .r-global-angebote-chip.on-marke-chip{animation-delay:.56s}
+.r-global-angebote-platz.erst .r-global-angebote-fakt{animation-delay:.6s}
+.r-global-angebote-platz.erst .r-global-angebote-fakt+.r-global-angebote-fakt{animation-delay:.64s}
+.r-global-angebote-platz.erst .r-global-angebote-zuletzt{animation-delay:.68s}
+.r-global-angebote-liste.on-arbeitsplatz-liste{display:flex;flex-direction:column;min-width:0;padding:16px 10px 14px}
+.r-global-angebote-suche{position:relative;margin:0 4px}
+.r-global-angebote-suche input{min-height:42px;padding-right:46px}
+.r-global-angebote-suche input:focus-visible{outline:none}
+.r-global-angebote-suche input::placeholder{color:#8e8e93;opacity:1}
+.r-global-angebote-suche input::-webkit-search-cancel-button,.r-global-angebote-suche input::-webkit-search-decoration{-webkit-appearance:none;appearance:none;display:none}
+.r-global-angebote-suche-leeren{position:absolute;right:3px;top:50%;width:36px;height:36px;margin-top:-18px;display:grid;place-items:center;border:0;border-radius:50%;background:transparent;color:var(--on-leise);cursor:pointer;transition:background .2s,color .2s;animation:on-blende .2s ease backwards}
+.r-global-angebote-suche-leeren:hover{background:rgba(0,0,0,.06);color:var(--on-tinte)}
+/* Die Reiter nach Stand (E-579): EINE ruhige Reihe — graue Schiene, gewählt = weiße, erhabene Pille. Der volle Name steht im Satz
+   darunter und im Tooltip. Passt die Reihe nicht (Handy, große Zahlen), wischt man seitlich; der Rand blendet dort weich aus. */
+.r-global-angebote-reiter{display:flex;flex-wrap:nowrap;margin:10px 4px 0;padding:3px;border-radius:12px;background:rgba(118,118,128,.12);overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none;scroll-snap-type:x proximity}
+.r-global-angebote-reiter::-webkit-scrollbar{display:none}
+.r-global-angebote-reiter button{flex:1 0 auto;display:inline-flex;align-items:center;justify-content:center;gap:4px;min-height:32px;padding:0 6px;border:0;border-radius:9px;background:transparent;color:var(--on-text);
+  font:400 12.5px/1 var(--on-schrift);white-space:nowrap;cursor:pointer;scroll-snap-align:center;transition:background .25s var(--on-kurve),color .2s,box-shadow .25s,transform .2s var(--on-kurve)}
+.r-global-angebote-reiter button small{font:400 11.5px/1 var(--on-schrift);font-variant-numeric:tabular-nums;color:var(--on-leise)}
+.r-global-angebote-reiter button[aria-pressed="true"]{background:#fff;color:var(--on-tinte);font-weight:500;box-shadow:0 3px 8px rgba(0,0,0,.1),0 1px 1px rgba(0,0,0,.05)}
+.r-global-angebote-reiter button:active{transform:scale(.97)}
+.r-global-angebote-reiter button:focus-visible{outline-offset:-2px}
+@media (hover:hover){.r-global-angebote-reiter button:not([aria-pressed="true"]):hover{background:rgba(255,255,255,.55);color:var(--on-tinte)}}
+.r-global-angebote-reiter[data-rand="rechts"]{-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 26px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 26px),transparent)}
+.r-global-angebote-reiter[data-rand="links"]{-webkit-mask-image:linear-gradient(90deg,transparent,#000 26px);mask-image:linear-gradient(90deg,transparent,#000 26px)}
+.r-global-angebote-reiter[data-rand="beide"]{-webkit-mask-image:linear-gradient(90deg,transparent,#000 26px,#000 calc(100% - 26px),transparent);mask-image:linear-gradient(90deg,transparent,#000 26px,#000 calc(100% - 26px),transparent)}
+.r-global-angebote-satz{margin:12px 8px 8px;min-height:19px;font:400 12.5px/1.5 var(--on-schrift);color:var(--on-leise)}
+.r-global-angebote-satz b{font-weight:500;color:var(--on-tinte)}
+.r-global-angebote-satz .on-text-knopf{padding:2px;font-size:12.5px;text-decoration:underline;text-decoration-color:rgba(0,0,0,.25);text-underline-offset:3px}
+.r-global-angebote-liste>.r-global-angebote-gut{margin:0 6px 10px}
+
+/* Die Liste — rollt in ihrer Spalte, damit die Akte daneben im Bild bleibt (nichts klebt). */
+.r-global-angebote-zeilen{position:relative;display:flex;flex-direction:column;gap:2px;max-height:max(320px,calc(100vh - 300px));overflow-y:auto;padding:6px 2px;scrollbar-width:thin;scrollbar-color:rgba(0,0,0,.18) transparent}
+.r-global-angebote-zeilen::-webkit-scrollbar{width:8px}
+.r-global-angebote-zeilen::-webkit-scrollbar-thumb{background:rgba(0,0,0,.16);border-radius:8px}
+/* Die Zeilen behalten ihre volle Höhe (vorher schrumpften sie in der rollenden Spalte auf 62 px — der Text lag über der nächsten). */
+.r-global-angebote-zeilen>.r-global-angebote-zeile{flex:0 0 auto}
+/* Weiche Kanten, wo die Spalte noch weiterrollt (data-oben/data-unten setzt die Seite) — statt halber Zeichen an einer harten Kante. */
+.r-global-angebote-zeilen[data-oben]{-webkit-mask-image:linear-gradient(180deg,transparent 0,#000 18px);mask-image:linear-gradient(180deg,transparent 0,#000 18px)}
+.r-global-angebote-zeilen[data-unten]{-webkit-mask-image:linear-gradient(180deg,#000 calc(100% - 22px),transparent 100%);mask-image:linear-gradient(180deg,#000 calc(100% - 22px),transparent 100%)}
+.r-global-angebote-zeilen[data-oben][data-unten]{-webkit-mask-image:linear-gradient(180deg,transparent 0,#000 18px,#000 calc(100% - 22px),transparent 100%);mask-image:linear-gradient(180deg,transparent 0,#000 18px,#000 calc(100% - 22px),transparent 100%)}
+.r-global-angebote-zeile.on-zeile{position:relative;grid-template-columns:10px minmax(0,1fr) auto;align-items:start;gap:11px;min-height:62px;padding:12px;scroll-margin:16px 0 20px;transition:background .22s,transform .2s var(--on-kurve)}
+.r-global-angebote-zeile.on-zeile+.r-global-angebote-zeile.on-zeile{box-shadow:none}
+.r-global-angebote-zeile+.r-global-angebote-zeile::before{content:"";position:absolute;left:33px;right:12px;top:-2px;height:1px;background:var(--on-linie);transition:opacity .2s;pointer-events:none}
+.r-global-angebote-zeile.an::before,.r-global-angebote-zeile.an+.r-global-angebote-zeile::before{opacity:0}
+.r-global-angebote-zeile>i{margin-top:6px;transition:transform .3s var(--on-feder)}
+.r-global-angebote-zeile.an>i{transform:scale(1.25)}
+/* Sehr lange Namen: höchstens zwei Zeilen in der Liste (ganz stehen sie in der Akte und im Tooltip). */
+.r-global-angebote-zeile .on-zeile-text b{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.r-global-angebote-zeile .on-zeile-text small{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+/* Gesperrt („Nicht mehr kontaktieren“): roter Ring statt vollem Punkt. */
+.r-global-angebote .r-global-angebote-gesperrt{background:transparent;box-shadow:inset 0 0 0 2px #e5484d}
+.r-global-angebote-zeile:active{transform:scale(.992)}
+.r-global-angebote-zeile:focus-visible{outline-offset:-2px}
+.r-global-angebote-marke.on-zeile-meta{flex-direction:column;align-items:flex-end;gap:5px;padding-top:2px;font:400 12px/1.3 var(--on-schrift);color:var(--on-zart);transition:color .2s}
+.r-global-angebote-zeile.an .r-global-angebote-marke{color:var(--on-tinte);font-weight:500}
+.r-global-angebote-entwurf{display:inline-flex;padding:2px 8px;border-radius:999px;background:rgba(0,0,0,.07);font:500 11px/1.4 var(--on-schrift);color:var(--on-tinte);animation:on-blende .3s ease backwards}
+.r-global-angebote-legende{list-style:none;margin:12px 0 0;padding:12px 8px 0;display:flex;flex-wrap:wrap;gap:6px 14px;border-top:1px solid var(--on-linie);font:400 12px/1.4 var(--on-schrift);color:var(--on-leise)}
+.r-global-angebote-legende li{display:inline-flex;align-items:center;gap:6px}
+.r-global-angebote-tasten{margin:8px 8px 0;font:400 12px/1.4 var(--on-schrift);color:var(--on-zart)}
+.r-global-angebote-leer.on-leer{grid-column:1 / -1;padding:44px 18px;animation:on-ein .45s var(--on-kurve) backwards}
+.r-global-angebote-leer.klein{padding:30px 14px}
+.r-global-angebote-leer .on-leer-zeichen{color:var(--on-tinte)}
+.r-global-angebote-leer .on-leise-knopf{margin-top:6px}
+.r-global-angebote-andere{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:8px;margin:0}
+.r-global-angebote-andere>span{flex:1 1 100%}
+.r-global-angebote-andere .on-leise-knopf{margin:0}
+
+/* ── „Nicht mehr offen“: das gewählte Angebot ist nach dem Neuladen weg (Rechner: in der Akte · Handy: über der Liste) ── */
+.r-global-angebote-weg{display:flex;align-items:flex-start;gap:12px;margin:0;padding:14px 16px;border-radius:18px;background:#fff;border:1px solid rgba(0,0,0,.06);
+  box-shadow:0 10px 24px -18px rgba(0,0,0,.35);animation:on-meldung-ein .5s var(--on-feder) backwards}
+.r-global-angebote-weg.in-liste{display:none;margin:0 6px 10px}
+.r-global-angebote-weg-zeichen{flex:0 0 30px;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:rgba(0,0,0,.05);color:var(--on-tinte)}
+.r-global-angebote-weg-text{display:flex;flex-direction:column;align-items:flex-start;gap:4px;min-width:0;padding-top:4px}
+.r-global-angebote-weg-text b{font:500 14.5px/1.35 var(--on-schrift);color:var(--on-tinte);overflow-wrap:anywhere}
+.r-global-angebote-weg-text p{margin:0;font:400 13.5px/1.5 var(--on-schrift);color:var(--on-text)}
+.r-global-angebote-weg-text .on-leise-knopf{margin-top:6px}
+
+/* ── Die Akte rechts ── */
+.r-global-angebote-akte.on-arbeitsplatz-akte{position:static;max-height:none;overflow:visible;padding:26px 30px 30px;scroll-margin-top:16px}
+/* container: Die Knöpfe ordnen sich nach der Breite der Akte (nicht des Fensters) — siehe unten. */
+.r-global-angebote-akte-innen{display:flex;flex-direction:column;container:ga-akte / inline-size;animation:r-global-angebote-rein .45s var(--on-kurve) backwards}
+.r-global-angebote-akte-leer{margin:0;padding:48px 12px;text-align:center;font:400 14px/1.5 var(--on-schrift);color:var(--on-leise)}
+/* Handy: „Alle Angebote“ über der Karte (auf dem Rechner unsichtbar — dort stehen Liste und Akte nebeneinander). */
+.r-global-angebote-zurueck{display:none}
+.r-global-angebote-gut.on-gut{margin:0 0 16px}
+.r-global-angebote-gut>span{min-width:0}
+.r-global-angebote-gut small{display:block;margin-top:2px;font:400 12.5px/1.45 var(--on-schrift);color:var(--on-leise)}
+.r-global-angebote-akte-auge{display:inline-flex;align-items:center;flex-wrap:wrap;gap:6px;font:500 11px/1.3 var(--on-schrift);letter-spacing:.14em;text-transform:uppercase;color:var(--on-tinte)}
+.r-global-angebote-nr{letter-spacing:.06em;font-variant-numeric:tabular-nums;color:var(--on-leise)}
+.r-global-angebote-akte-titel{margin:10px 0 0;font:300 32px/1.12 var(--on-schrift);letter-spacing:-.018em;color:var(--on-tinte);overflow-wrap:anywhere;outline:none}
+.r-global-angebote-akte-unter{margin:6px 0 0;font:400 15.5px/1.5 var(--on-schrift);color:var(--on-text)}
+.r-global-angebote-chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.r-global-angebote-chip.on-marke-chip{white-space:normal;padding:5px 11px;font-size:12px;line-height:1.35;animation:on-blende .4s .1s ease backwards}
+.r-global-angebote-knoepfe{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px}
+.r-global-angebote-knoepfe .on-knopf,.r-global-angebote-knoepfe .on-leise-knopf{min-height:44px;padding:0 20px;font-size:14px}
+/* Unterschrieben: statt „Ergebnis eintragen“ ein ganzer Satz unter den Knöpfen (die Klasse bo-hinweis hat im neuen Office keine Regeln). */
+.r-global-angebote-knoepfe .bo-hinweis{flex:1 1 100%;grid-column:1 / -1;font:400 13px/1.5 var(--on-schrift);color:var(--on-leise)}
+.r-global-angebote-fehlt{list-style:none;margin:12px 0 0;padding:0;display:flex;flex-direction:column;gap:4px;font:400 13px/1.5 var(--on-schrift);color:var(--on-leise)}
+.r-global-angebote-fehlt li{display:flex;gap:9px}
+.r-global-angebote-fehlt li::before{content:"";flex:0 0 5px;height:5px;margin-top:8px;border-radius:50%;background:#c7c7cc}
+.r-global-angebote-fakten{margin:22px 0 0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 24px}
+.r-global-angebote-fakt{min-width:0;padding:12px 0;border-top:1px solid var(--on-linie);animation:on-ein .45s var(--on-kurve) backwards}
+.r-global-angebote-fakt+.r-global-angebote-fakt{animation-delay:.04s}
+.r-global-angebote-fakt dt{font:500 11px/1.3 var(--on-schrift);letter-spacing:.12em;text-transform:uppercase;color:var(--on-zart)}
+.r-global-angebote-fakt dd{margin:4px 0 0;font:400 14.5px/1.45 var(--on-schrift);color:var(--on-tinte);overflow-wrap:anywhere;user-select:text;-webkit-user-select:text}
+.r-global-angebote-fakt .leise{color:var(--on-zart)}
+.r-global-angebote-zuletzt{margin-top:12px;padding:14px 16px 16px;border-radius:18px;background:rgba(0,0,0,.035);animation:on-ein .45s .06s var(--on-kurve) backwards}
+.r-global-angebote-zuletzt h3{margin:0 0 8px;font:500 11px/1.3 var(--on-schrift);letter-spacing:.14em;text-transform:uppercase;color:var(--on-zart)}
+.r-global-angebote-zuletzt-was{display:flex;align-items:baseline;gap:9px;margin:0;font:400 15px/1.45 var(--on-schrift);color:var(--on-tinte)}
+.r-global-angebote-zuletzt-was>i{transform:translateY(-1px)}
+.r-global-angebote-zuletzt-wer{margin:3px 0 0 17px;font:400 12.5px/1.45 var(--on-schrift);color:var(--on-leise)}
+.r-global-angebote-zuletzt-notiz{margin:10px 0 0 17px;padding:0 0 0 12px;border-left:2px solid rgba(0,0,0,.12);font:400 14px/1.6 var(--on-schrift);color:var(--on-text);white-space:pre-wrap;overflow-wrap:anywhere}
+.r-global-angebote-zuletzt-leer{margin:0;font:400 14px/1.5 var(--on-schrift);color:var(--on-leise)}
+
+/* ── Das Ergebnis-Formular ── */
+/* scroll-margin unten: Springt ein Fehler ins Bild (zeigeFehler, Mitte), bleibt Platz über Rundgang- und Telefon-Knopf.
+   container: Die Wahl-Knöpfe ordnen sich nach der Breite des Formulars (2 × 2, wenn es eng wird). */
+.r-global-angebote-form{display:flex;flex-direction:column;gap:14px;margin-top:18px;padding:18px;border-radius:20px;background:rgba(246,246,248,.94);border:1px solid rgba(0,0,0,.05);
+  container:ga-form / inline-size;scroll-margin:16px 16px 132px;outline:none;transform-origin:top center;animation:r-global-angebote-auf .42s var(--on-kurve) backwards}
+.r-global-angebote-form h3{margin:0;font:500 15px/1.3 var(--on-schrift);color:var(--on-tinte)}
+/* Tag und Uhrzeit nebeneinander, wenn Platz ist — sonst untereinander (nie abgeschnittene Auswahl). */
+.r-global-angebote-reihe{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:12px;align-items:start;animation:on-ein .3s var(--on-kurve) backwards}
+/* Tag + sein Fehlersatz in einer Zelle: der Satz steht immer direkt unter dem Feld. */
+.r-global-angebote-zelle{display:flex;flex-direction:column;gap:6px;min-width:0}
+.r-global-angebote-zelle>.r-global-angebote-fehler{margin-top:0}
+/* Auswahlfelder mit eigenem, ruhigem Pfeil (statt des System-Pfeils dicht am Rand). */
+.r-global-angebote-form select.on-eingabe{-webkit-appearance:none;appearance:none;padding-right:42px;cursor:pointer;
+  background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%236e6e73' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E") no-repeat right 16px center/12px}
+.r-global-angebote-pflicht{font-weight:500;color:var(--on-tinte)}
+.r-global-angebote-fehler{margin-top:-6px;animation:on-ein .3s var(--on-kurve) backwards}
+.r-global-angebote-zaehler{display:inline-flex;align-items:center;gap:6px;margin:-6px 0 0;font:400 12.5px/1.4 var(--on-schrift);color:var(--on-leise)}
+.r-global-angebote-zahl{font-variant-numeric:tabular-nums}
+.r-global-angebote-zaehler.gut{color:var(--on-tinte)}
+.r-global-angebote-hinweis{margin:0;font:400 13px/1.5 var(--on-schrift);color:var(--on-leise)}
+.r-global-angebote-fehlerzeile{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;animation:on-ein .3s var(--on-kurve) backwards}
+.r-global-angebote-fuss{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+.r-global-angebote-fuss .on-knopf,.r-global-angebote-fuss .on-leise-knopf{min-height:44px;padding:0 20px;font-size:14px}
+.r-global-angebote-warum{font:400 12.5px/1.4 var(--on-schrift);color:var(--on-leise);animation:on-blende .3s ease backwards}
+.r-global-angebote-dialog-satz{margin:0;font:400 14px/1.55 var(--on-schrift);color:var(--on-text)}
+/* Schmales Formular (Laptop bis ~1300 px, Handy): die vier Ergebnis-Knöpfe als ruhiges 2 × 2-Raster, gleich breit. */
+@container ga-form (max-width:519px){
+  .r-global-angebote-wahl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+  .r-global-angebote-wahl button{width:100%;padding:6px 10px;white-space:normal;line-height:1.2}
+}
+/* Schmale Akte am Rechner: die Knöpfe in zwei gleich breiten Spalten (vorher rutschte einer allein in eine zweite Reihe). */
+@media (min-width:900px){
+  @container ga-akte (max-width:659px){
+    .r-global-angebote-knoepfe{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+  }
+}
+
+/* ── Der Dialog „Eintrag verwerfen?“ ──
+   Der Baustein Dialog hängt sich selbst an <body> (außerhalb von .on und dieser Seite) — die Regeln greifen deshalb über
+   den Satz darin, nicht über eine Hülle (die alte Hülle blieb leer, der ×-Knopf war am Handy nur 36 px). */
+.on-dialog:has(.r-global-angebote-dialog-satz) :focus-visible{outline:2px solid #1d1d1f;outline-offset:2px}
+.on-dialog:has(.r-global-angebote-dialog-satz) :is(button,a){-webkit-tap-highlight-color:transparent}
+/* Lange Kundennamen im Knopf „Zu …“ brechen um, statt über den Rand zu ragen. */
+.on-dialog:has(.r-global-angebote-dialog-satz) .on-dialog-fuss .on-knopf{white-space:normal;line-height:1.25;padding-top:10px;padding-bottom:10px;text-align:center;overflow-wrap:anywhere}
+
+/* ── Bewegung ── */
+@keyframes r-global-angebote-rein{from{opacity:0;transform:translateX(16px)}to{opacity:1;transform:none}}
+@keyframes r-global-angebote-seite{from{opacity:0;transform:translateX(24px)}to{opacity:1;transform:none}}
+@keyframes r-global-angebote-auf{from{opacity:0;transform:translateY(-8px) scale(.985)}to{opacity:1;transform:none}}
+@keyframes r-global-angebote-drehen{to{transform:rotate(360deg)}}
+@keyframes r-global-angebote-puls{0%{opacity:.9;transform:scale(.55)}70%{opacity:0;transform:scale(1.5)}100%{opacity:0;transform:scale(1.5)}}
+
+/* ── Rechner mit wenig Breite ── */
+@media (max-width:1279px){
+  .r-global-angebote-kacheln.on-kennzahlen,.r-global-angebote-laedt-kacheln{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .r-global-angebote-akte.on-arbeitsplatz-akte{padding:22px 24px 26px}
+}
+/* Schmaler Rechner: Die Knöpfe rutschen unter die Überschrift — dann stehen sie links, wie der Text darüber. */
+@media (max-width:1099px){
+  .r-global-angebote-tun{align-items:flex-start}
+  .r-global-angebote-tun-reihe{justify-content:flex-start}
+  .r-global-angebote-stand,.r-global-angebote-stand-fehler{text-align:left}
+  .r-global-angebote-fakten{grid-template-columns:minmax(0,1fr)}
+}
+
+/* ── TELEFON ── */
+@media (max-width:899px){
+  .on-seite.r-global-angebote{padding-bottom:96px}
+  .r-global-angebote-tun{width:100%;align-items:stretch}
+  .r-global-angebote-tun-reihe{justify-content:stretch}
+  .r-global-angebote-tun .r-global-angebote-tun-reihe>*{flex:1 1 0;min-height:46px}
+  .r-global-angebote-stand,.r-global-angebote-stand-fehler{max-width:none}
+  .r-global-angebote-kacheln.on-kennzahlen,.r-global-angebote-laedt-kacheln{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  /* Kompakte Kacheln: Name und Zahl. Die Zahl sitzt unten in der Kachel — bricht ein Name in zwei Zeilen um, wächst die ganze
+     Reihe mit, und beide Zahlen stehen trotzdem auf einer Höhe. Was die Zahl heißt, steht im Satz über der Liste und im
+     Vorlese-Text (aria-label). So beginnt die Liste früher (vorher lag sie unter dem Bildrand). */
+  .r-global-angebote-kachel.on-kennzahl{min-height:0;padding:12px 14px 14px;border-radius:20px;gap:2px}
+  .r-global-angebote-kachel.on-kennzahl small,.r-global-angebote-kachel-fuss{display:none}
+  .r-global-angebote-kachel-punkt{top:15px;right:14px}
+  .r-global-angebote-kachel.on-kennzahl b{font-size:34px;margin-top:auto;padding-top:8px}
+  .r-global-angebote-kachel.on-kennzahl::after{left:20px;right:20px}
+  .r-global-angebote-skelett-kachel{height:96px;border-radius:20px}
+  .r-global-angebote-platz.on-arbeitsplatz{min-height:0}
+  .r-global-angebote-liste.on-arbeitsplatz-liste{padding:12px 6px}
+  .r-global-angebote-suche input{min-height:46px;font-size:16px}
+  .r-global-angebote-suche-leeren{width:44px;height:44px;margin-top:-22px;right:1px}
+  .r-global-angebote-reiter{margin:10px 4px 0;border-radius:14px}
+  .r-global-angebote-reiter button{min-height:44px;padding:0 11px;border-radius:11px;font-size:13.5px}
+  .r-global-angebote-reiter button small{font-size:12px}
+  /* „Suche leeren“ steht am Handy als × im Feld (44 px) und im Leer-Zustand — kein dritter, kleiner Textknopf, der die Zeile verschiebt. */
+  .r-global-angebote-satz .on-text-knopf{display:none}
+  .r-global-angebote-zeilen{max-height:none;overflow:visible;padding:2px}
+  .r-global-angebote-zeile.on-zeile{min-height:64px;padding:13px 10px}
+  .r-global-angebote-zeile+.r-global-angebote-zeile::before{left:31px;right:10px}
+  .r-global-angebote-legende{gap:6px 12px;padding:12px 6px 0}
+  .r-global-angebote-tasten{display:none}
+  .r-global-angebote-leer .on-leise-knopf{min-height:46px}
+  .r-global-angebote-weg.in-liste{display:flex}
+  .r-global-angebote-weg-text .on-leise-knopf{min-height:44px}
+  /* Die Akte als eigene Seite: Kopf und Kacheln treten zurück, oben „Alle Angebote“ (außerhalb der Karte). */
+  .r-global-angebote.akte-offen>.on-seitenkopf,.r-global-angebote.akte-offen>.r-global-angebote-kacheln{display:none}
+  .r-global-angebote-zurueck{display:inline-flex;align-items:center;gap:6px;align-self:flex-start;min-height:44px;margin:4px 0 0;padding:0 18px 0 12px;border-radius:999px;
+    border:1px solid #d2d2d7;background:#fff;color:var(--on-tinte);font:400 15px/1 var(--on-schrift);cursor:pointer;transition:transform .2s var(--on-kurve);animation:on-ein .4s var(--on-kurve) backwards}
+  .r-global-angebote-zurueck:active{transform:scale(.97)}
+  .r-global-angebote-akte.on-arbeitsplatz-akte{padding:18px 18px 22px;scroll-margin-top:84px}
+  .r-global-angebote-akte-innen{animation-name:r-global-angebote-seite}
+  .r-global-angebote-akte-titel{font-size:27px}
+  .r-global-angebote-knoepfe>*{flex:1 1 100%}
+  .r-global-angebote-knoepfe .on-knopf,.r-global-angebote-knoepfe .on-leise-knopf{min-height:48px;font-size:15px}
+  .r-global-angebote-knoepfe>.bo-hinweis{flex-basis:auto}
+  .r-global-angebote-anrufen.on-knopf{min-height:52px;font-size:16px}
+  .r-global-angebote-form{padding:14px;scroll-margin:84px 16px 100px}
+  .r-global-angebote-reihe{grid-template-columns:minmax(0,1fr)}
+  .r-global-angebote-fuss>.on-knopf,.r-global-angebote-fuss>.on-leise-knopf{flex:1 1 100%;min-height:48px}
+  /* „Erst ein Ergebnis wählen.“ direkt über „Speichern“ — dem Knopf, den der Satz erklärt (vorher unter „Abbrechen“). */
+  .r-global-angebote-warum{order:-1;flex:1 1 100%;text-align:left}
+  .r-global-angebote-fehlerzeile .on-leise-knopf{min-height:44px}
+  .r-global-angebote-still{padding:20px 18px 22px;border-radius:22px}
+  .r-global-angebote-still>b{font-size:20px}
+  .r-global-angebote-still .on-knopf,.r-global-angebote-still .on-leise-knopf{align-self:stretch;min-height:48px;font-size:15px}
+  /* Dialog am Handy (Blatt von unten): Schließen-Knopf mindestens 44 px. */
+  .on-dialog:has(.r-global-angebote-dialog-satz) .on-rund{width:44px;height:44px;flex-basis:44px}
+}
+
+/* „Weniger Bewegung“: alles steht still — auch in der alten Ansicht, wo .on die Regel nicht liefert. */
+@media (prefers-reduced-motion:reduce){
+  .r-global-angebote *,.r-global-angebote *::before,.r-global-angebote *::after{animation:none!important;transition:none!important}
+  .r-global-angebote-haken path{stroke-dashoffset:0}
+  .r-global-angebote-puls::after{display:none}
+  body.on-koerper:has(.r-global-angebote) .ru-fokus{animation:none}
+}

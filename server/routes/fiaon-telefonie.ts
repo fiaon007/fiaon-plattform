@@ -3669,17 +3669,27 @@ router.post("/telefon/:id/ohne-aufzeichnung", requireAgent, async (req: AgentReq
         { headers: { Authorization: kopf }, signal: AbortSignal.timeout(8000) },
       ).catch(() => null);
       const j = await r?.json().catch(() => null) as any;
-      for (const rec of j?.recordings ?? []) {
-        await fetch(
+      // 21.12.2026: Gestoppt wird unter /Calls/<Anruf>/Recordings/<Aufnahme>. Vorher ging der Aufruf an /Recordings/<Aufnahme> —
+      // dort kann Twilio nur lesen und löschen; die Antwort wurde nicht geprüft, und es hieß trotzdem „beendet“.
+      // `gestoppt` heißt jetzt: Es gab eine Aufnahme, und keine davon läuft noch (von Twilio bestätigt).
+      const aufnahmen = (j?.recordings ?? []) as any[];
+      let laeuftNoch = 0;
+      for (const rec of aufnahmen) {
+        if (["completed", "stopped", "absent", "failed"].includes(String(rec.status))) continue;
+        const s = await fetch(
           `https://api.twilio.com/2010-04-01/Accounts/${process.env.TWILIO_ACCOUNT_SID}`
-          + `/Recordings/${rec.sid}.json`,
+          + `/Calls/${c.twilio_sid}/Recordings/${rec.sid}.json`,
           {
             method: "POST", headers: { Authorization: kopf, "Content-Type": "application/x-www-form-urlencoded" },
             body: "Status=stopped", signal: AbortSignal.timeout(8000),
           },
         ).catch(() => null);
-        gestoppt = true;
+        if (!s?.ok) {
+          laeuftNoch++;
+          console.error(`[TELEFON] Aufnahme-Stopp nicht bestätigt (Anruf ${id}, HTTP ${s?.status ?? "keine Antwort"})`);
+        }
       }
+      gestoppt = !!r?.ok && aufnahmen.length > 0 && laeuftNoch === 0;
     }
 
     console.log(`[TELEFON] Aufnahme auf Kundenwunsch beendet (Anruf ${id}, Twilio ${gestoppt ? "gestoppt" : "nicht erreicht"})`);
@@ -3687,8 +3697,8 @@ router.post("/telefon/:id/ohne-aufzeichnung", requireAgent, async (req: AgentReq
       ok: true, gestoppt,
       meldung: gestoppt
         ? "Die Aufnahme ist beendet. Am Anruf steht, dass der Kunde widersprochen hat."
-        : "Am Anruf steht, dass der Kunde widersprochen hat. Die Aufnahme konnte nicht "
-          + "bestätigt gestoppt werden — bitte dem Vorgesetzten Bescheid geben.",
+        : "Am Anruf steht, dass der Kunde widersprochen hat. Die Aufnahme läuft aber vielleicht noch — "
+          + "tipp nochmal. Klappt es wieder nicht: auflegen, vom Handy zurückrufen und der Leitung Bescheid geben.",
     });
   } catch (err) {
     console.error("[TELEFON] ohne-aufzeichnung:", err);

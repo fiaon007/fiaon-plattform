@@ -50,7 +50,7 @@ const STATUS: Record<string, string> = {
   failed: "nicht gesendet",
 };
 
-export function Schriftverkehr({ personId }: { personId: number }) {
+export function Schriftverkehr({ personId, frisch = 0 }: { personId: number; /** E-607: hochzählen = neu laden, ohne eine offene Antwort zu verlieren. */ frisch?: number }) {
   const [zeilen, setZeilen] = useState<Zeile[] | null>(null);
   const [fehler, setFehler] = useState<string | null>(null);
   const [offen, setOffen] = useState<number | null>(null);
@@ -58,29 +58,30 @@ export function Schriftverkehr({ personId }: { personId: number }) {
     let aktiv = true;
     void fetch(`/api/fiaon/agent/schriftverkehr/${personId}`, { credentials: "include" })
       .then((r) => r.json().catch(() => null))
-      .then((j) => { if (!aktiv) return; if (j?.ok) setZeilen(j.zeilen); else setFehler(j?.error || "Der Schriftverkehr konnte nicht geladen werden."); });
+      .then((j) => { if (!aktiv) return; if (j?.ok) { setZeilen(j.zeilen); setFehler(null); } else setFehler(j?.error || "Der Schriftverkehr konnte nicht geladen werden."); });
     return () => { aktiv = false; };
-  }, [personId]);
+  }, [personId, frisch]);
 
-  if (fehler) return <p className="pi-sek-satz leise">{fehler}</p>;
+  if (fehler && !zeilen) return <p className="pi-sek-satz leise">{fehler}</p>;
   if (!zeilen) return <p className="pi-sek-satz leise">Lade den Schriftverkehr …</p>;
   if (zeilen.length === 0) return <p className="pi-sek-satz leise">Mit diesem Kunden gab es noch keinen Mail- oder WhatsApp-Verkehr.</p>;
   const sortiert = [...zeilen.filter((z) => z.offen), ...zeilen.filter((z) => !z.offen)];
   return (
-    <div style={{ display: "grid", gap: 6 }}>
+    // E-567: Klassen für das neue Office (Präfix .r-kundenakte-sv-) — die Inline-Werte bleiben für das Chefbüro.
+    <div className="r-kundenakte-sv" style={{ display: "grid", gap: 6 }}>
       {sortiert.slice(0, 60).map((z) => (
-        <div key={`${z.art}-${z.id}`} style={{ border: "1px solid var(--fi-rand, #e5e9f0)", borderRadius: 10, padding: "8px 10px", background: z.offen ? "rgba(217,119,6,.06)" : "transparent" }}>
-          <div style={{ display: "flex", gap: 8, alignItems: "baseline", flexWrap: "wrap" }}>
-            <span style={{ fontSize: 11, fontWeight: 700, letterSpacing: ".06em", textTransform: "uppercase", color: z.art === "ein" ? "#b45309" : "var(--fi-text-still, #64748b)" }}>
+        <div key={`${z.art}-${z.id}`} className={`r-kundenakte-sv-zeile ${z.art}${z.offen ? " offen" : ""}${z.dringend ? " dringend" : ""}`} style={{ border: "1px solid var(--fi-rand, #e5e9f0)", borderRadius: 10, padding: "8px 10px", background: z.offen ? "rgba(217,119,6,.06)" : "transparent" }}>
+          <div className="r-kundenakte-sv-kopf" style={{ display: "flex", gap: 8, alignItems: "baseline", flexWrap: "wrap" }}>
+            <span className="r-kundenakte-sv-etikett" style={{ fontSize: 11, fontWeight: 700, letterSpacing: ".06em", textTransform: "uppercase", color: z.art === "ein" ? "#b45309" : "var(--fi-text-still, #64748b)" }}>
               {etikett(z)}
             </span>
-            <span style={{ fontSize: 11.5, color: "var(--fi-text-still, #64748b)" }}>{zeit(z.am)}</span>
-            <span style={{ fontSize: 11.5, fontWeight: 600, color: z.offen ? "#b45309" : "var(--fi-text-still, #64748b)" }}>{STATUS[z.status] ?? z.status}{z.dringend ? " · dringend" : ""}</span>
+            <span className="r-kundenakte-sv-zeit" style={{ fontSize: 11.5, color: "var(--fi-text-still, #64748b)" }}>{zeit(z.am)}</span>
+            <span className="r-kundenakte-sv-status" style={{ fontSize: 11.5, fontWeight: 600, color: z.offen ? "#b45309" : "var(--fi-text-still, #64748b)" }}>{STATUS[z.status] ?? z.status}{z.dringend ? " · dringend" : ""}</span>
           </div>
-          {betreffZeile(z) && <div style={{ fontSize: 13, fontWeight: 600, marginTop: 2 }}>{betreffZeile(z)}</div>}
-          {z.text && <div style={{ fontSize: 12.5, color: "var(--fi-text-still, #64748b)", marginTop: 2 }}>{z.text}</div>}
+          {betreffZeile(z) && <div className="r-kundenakte-sv-betreff" style={{ fontSize: 13, fontWeight: 600, marginTop: 2 }}>{betreffZeile(z)}</div>}
+          {z.text && <div className="r-kundenakte-sv-text" style={{ fontSize: 12.5, color: "var(--fi-text-still, #64748b)", marginTop: 2 }}>{z.text}</div>}
           {z.art === "ein" && z.kanal !== "whatsapp" && (
-            <button type="button" className="pi-link" style={{ marginTop: 4 }} onClick={() => setOffen(offen === z.id ? null : z.id)}>
+            <button type="button" className="pi-link" style={{ marginTop: 4 }} aria-expanded={offen === z.id} onClick={() => setOffen(offen === z.id ? null : z.id)}>
               {offen === z.id ? "schließen" : z.offen ? "Mail und Entwurf öffnen" : "Mail öffnen"}
             </button>
           )}

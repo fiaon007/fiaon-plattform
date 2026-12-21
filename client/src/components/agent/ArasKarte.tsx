@@ -16,13 +16,15 @@
 //   · Ja zum Anruf (E-408 Scheibe 3) — eigene Komponente ArasJaZumAnruf: was gilt, eintragen, Mara fragt, widerrufen.
 // Server: server/routes/fiaon-aras-akte.ts (+ fiaon-aras-briefing-chat.ts) · Lage: server/lib/fiaon-aras-akte.ts.
 // ═══════════════════════════════════════════════════════════════════════════
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { api } from "@/pages/agent/shared";
 import { AnrufPlayer } from "@/components/AnrufPlayer";
 import { ArasBriefingChat, BriefingKurz } from "@/components/agent/ArasBriefingChat";
 import { ArasJaZumAnruf } from "@/components/agent/ArasJaZumAnruf";
 import type { BriefingSicht } from "@shared/fiaon-aras-briefing-chat";
 import "@/styles/office-aras.css";
+// E-567: im neuen Office rollen Chat und Abgabe-Maske ins Bild, wenn sie aufgehen (die Teile der Kundenakte).
+import { useInsBild, istNeuesOffice } from "@/pages/agent/kundenakte-teile";
 
 type Melden = (art: "gut" | "schlecht" | "info", titel: string, text?: string) => void;
 interface OffenPunkt { art: string; label: string; satz: string }
@@ -57,6 +59,10 @@ export function ArasKarte({ personId, melden }: { personId: number; melden: Meld
   const [sperrGrund, setSperrGrund] = useState("");
   const [offenId, setOffenId] = useState<number | null>(null);
   const [urteilGrund, setUrteilGrund] = useState("");
+  const chatRef = useRef<HTMLDivElement | null>(null);
+  const maskeRef = useRef<HTMLDivElement | null>(null);
+  useInsBild(chat, chatRef);
+  useInsBild(abgebenOffen && !chat, maskeRef);
 
   const laden = useCallback(async () => {
     const [r, b] = await Promise.all([api(`/agent/kunden/${personId}/aras`), api(`/agent/kunden/${personId}/aras/briefings`)]);
@@ -121,10 +127,10 @@ export function ArasKarte({ personId, melden }: { personId: number; melden: Meld
       {/* E-408 Scheibe 3 (22.10.2026): Ja zum Anruf — was gilt, eintragen, Mara fragen lassen, widerrufen. */}
       <ArasJaZumAnruf personId={personId} melden={melden} />
 
-      {chat && <ArasBriefingChat personId={personId} melden={melden} onZu={() => setChat(false)} onGeaendert={() => void laden()} />}
+      {chat && <div ref={chatRef} className="ak-chat-platz"><ArasBriefingChat personId={personId} melden={melden} onZu={() => setChat(false)} onGeaendert={() => void laden()} /></div>}
 
       {abgebenOffen && !chat && (
-        <div className="ak-maske">
+        <div className="ak-maske" ref={maskeRef}>
           <p className="ak-satz">ARAS übernimmt in <b>einem</b> Anruf, in dieser Reihenfolge:</p>
           {l.offen.map((p) => (
             <label key={p.art} className="ak-haken">
@@ -177,7 +183,7 @@ export function ArasKarte({ personId, melden }: { personId: number; melden: Meld
                       {b ? <BriefingKurz b={b} /> : v.auftragVon && <p className="ak-still">Auftrag von {v.auftragVon}</p>}
                       {v.zusammenfassung && <p>{v.zusammenfassung}</p>}
                       <p className="ak-still">KI-Hinweis {v.kiHinweis ? "gesagt" : "fehlte"} · Aufnahme {v.aufnahme === "ja" ? "mit Ja" : v.aufnahme === "nein" ? "abgelehnt" : "nicht gefragt"}</p>
-                      {v.hatAufnahme && <AnrufPlayer anrufId={v.callId} ton="dunkel" />}
+                      {v.hatAufnahme && <AnrufPlayer anrufId={v.callId} ton={istNeuesOffice() ? "hell" : "dunkel"} />}
                       {v.transkript && v.transkript.length > 0 && (
                         <details className="ak-transkript"><summary>Gespräch nachlesen</summary>
                           {v.transkript.map((t, i) => <p key={i}><b>{t.wer === "kunde" ? "Kunde" : "ARAS"}:</b> {t.text}</p>)}
@@ -202,7 +208,7 @@ export function ArasKarte({ personId, melden }: { personId: number; melden: Meld
 
       <div className="ak-block ak-zwei">
         <div className="ak-feld">Was ARAS wissen muss
-          <textarea className="pi-eingabe ak-text" rows={2} maxLength={300} value={notiz} onChange={(e) => setNotiz(e.target.value)} placeholder="z. B. „nur abends erreichbar“, „spricht wenig Deutsch“" />
+          <textarea className="pi-eingabe ak-text" rows={2} maxLength={300} value={notiz} onChange={(e) => setNotiz(e.target.value)} aria-label="Was ARAS wissen muss" placeholder="z. B. „nur abends erreichbar“, „spricht wenig Deutsch“" />
           <div className="ak-tun">
             <button type="button" className="pi-knopf klein still" disabled={laeuft === "notiz" || notiz === (l.notiz.text ?? "")} onClick={() => void tun("notiz", `/agent/kunden/${personId}/aras/notiz`, { text: notiz }, "Gespeichert")}>Speichern</button>
             {l.notiz.von && <small className="ak-still">zuletzt {l.notiz.von}{l.notiz.am ? `, ${zeit(l.notiz.am)}` : ""}</small>}
@@ -216,7 +222,7 @@ export function ArasKarte({ personId, melden }: { personId: number; melden: Meld
             </>
           ) : (
             <>
-              <input className="pi-eingabe" value={sperrGrund} maxLength={200} onChange={(e) => setSperrGrund(e.target.value)} placeholder="Grund (freiwillig)" />
+              <input className="pi-eingabe" value={sperrGrund} maxLength={200} onChange={(e) => setSperrGrund(e.target.value)} aria-label="Grund, warum ARAS für diesen Kunden aus ist (freiwillig)" placeholder="Grund (freiwillig)" />
               <div className="ak-tun"><button type="button" className="pi-knopf klein still" disabled={laeuft === "schalter"} onClick={() => void tun("schalter", `/agent/kunden/${personId}/aras/schalter`, { aus: true, grund: sperrGrund }, "ARAS ist für diesen Kunden aus", () => setSperrGrund(""))}>ARAS für diesen Kunden aus</button></div>
             </>
           )}

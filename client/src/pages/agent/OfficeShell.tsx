@@ -396,7 +396,7 @@ export function OfficeShell({ children, agent, rolle, zaehler, onRefresh, logout
   }, []);
   useEffect(() => {
     if (praesenz !== "da") { setNochDa(false); return; }
-    const i = setInterval(() => { if (!nochDa && Date.now() - letzteAktivitaet.current >= INAKTIV_NACH) { setRest(COUNTDOWN); setNochDa(true); } }, 5_000);
+    const i = setInterval(() => { if (!nochDa && document.documentElement.dataset.gespraech !== "1" && Date.now() - letzteAktivitaet.current >= INAKTIV_NACH) { setRest(COUNTDOWN); setNochDa(true); } }, 5_000);
     return () => clearInterval(i);
   }, [praesenz, nochDa]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => {

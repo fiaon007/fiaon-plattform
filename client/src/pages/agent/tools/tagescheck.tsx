@@ -25,6 +25,12 @@
 // Nächste an derselben Stelle und sagt es; am Handy geht die Person zu, du landest an derselben Stelle der Liste.
 // Jede Fläche sagt selbst, wenn sie alte Daten zeigt („Stand 14:02 – Neu laden ging gerade nicht“); oben steht nur, was
 // noch NIE geladen werden konnte. „Neu laden“ ist nur nach deinem Klick kurz gesperrt.
+//
+// E-567 Prüfung 2 (19.12.2026): VORHER stand ein Ladefehler bis zu 4× im Bild (Hinweis oben, Karte, Meldung, Fuß), nach
+// einem Klick auf „Neu laden“ kam eine zweite fast gleiche Meldung dazu; jede Zeile der Liste brauchte 2 Klicks zum
+// Anrufen; der Knopf hieß „Calendar“ ohne Erklärung. NACHHER: Beim Öffnen sagt es der Hinweis oben (keine zusätzliche
+// Meldung), eine Meldung kommt nur, wenn ein späteres Nachladen scheitert oder du klickst — und ersetzt dann die alte;
+// am Rechner hat jede Zeile ein Hörer-Symbol (derselbe Anruf wie „Anrufen“); „Zum Calendar“ mit Erklärung.
 // ═══════════════════════════════════════════════════════════════════════════
 import { Fragment, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { Link } from "wouter";
@@ -34,7 +40,7 @@ import { useNeueSeite, useMeldung, Seite, Seitenkopf, Karte, Leer, Zahl, istHand
 import { maraMarke } from "@shared/fiaon-mara-marke";
 import { ARTEN } from "@shared/fiaon-leitfaeden";
 import { berlinStunde } from "../zeit";
-import { ToolsReiter } from "./tools-teile";
+import { ToolsReiter, rollenUnterMeldungen, meldungenSchliessen } from "./tools-teile";
 
 const ZIEL = 5;
 const heuteBerlin = () => new Date().toLocaleDateString("sv-SE", { timeZone: "Europe/Berlin" });
@@ -67,6 +73,8 @@ const PUNKT: Record<Vorschlag["grund"], string> = { rueckruf: "warn", zusage: "w
 /** „So gehst du vor“: der Kurzsatz des passenden Leitfadens (dieselbe Quelle wie der Gesprächs-Begleiter). */
 const leitKurz = (key: string) => ARTEN.find((a) => a.key === key)?.kurz ?? "";
 const LEIT: Record<Vorschlag["grund"], string> = { rueckruf: leitKurz("rueckruf"), zusage: leitKurz("rueckruf"), A: leitKurz("stufe_a"), B: leitKurz("stufe_b") };
+/** Meldungen des Tages-Checks (Lade-Fehler und „Neu geladen“) — eine neue ersetzt die alte. */
+const tagesMeldung = (t: string) => t.startsWith("Tages-Check:") || t.startsWith("Neu laden ging nicht") || t.startsWith("Neu geladen") || t.startsWith("Keine Verbindung – dein Tag");
 const zeit = (d: Date) => d.toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit", timeZone: "Europe/Berlin" });
 
 /** Wo rollt die Seite? (im Office: #root; sonst das Dokument) */
@@ -128,7 +136,7 @@ function TagescheckInnen() {
     const jetzt = new Date();
     setStandJe((st) => { const n = { ...st }; for (const q of QUELLEN) if (ok[q]) n[q] = jetzt; return n; });
     const nie = QUELLEN.filter((q) => !neu[q]);
-    setFehltGanz(!nie.length ? null : keineVerbindung ?? `Nicht geladen: ${nie.map((q) => (q === "start" && startFehler ? `${NAME.start} (${startFehler})` : NAME[q])).join(" · ")}. Darum fehlen hier gerade Zahlen oder Namen – tipp oben auf „Neu laden“.`);
+    setFehltGanz(!nie.length ? null : keineVerbindung ?? `Nicht geladen: ${nie.map((q) => (q === "start" && startFehler ? `${NAME.start} (${startFehler})` : NAME[q])).join(" · ")} – tipp oben auf „Neu laden“.`);
   };
 
   // Der Knopf „Neu laden“ übergibt sein Klick-Ereignis — der Start und der 2-Minuten-Takt rufen ohne Argument. So meldet
@@ -152,29 +160,36 @@ function TagescheckInnen() {
       api(`/agent/leistung?from=${encodeURIComponent(von)}`), api("/agent/kunden/liste?limit=500"),
     ]).then(([s, t, z, l, k]) => {
       if (!aktiv.current) return;
+      const warDa = geladen.current;
       const fehlt: string[] = [];
       if (s.ok) setStart(s.json); else fehlt.push(s.json?.error ? `Zahlen und Rückrufe (${s.json.error})` : "Zahlen und Rückrufe");
       if (t.ok) setTermine(t.json.termine || []); else fehlt.push("Termine");
       if (z.ok) setTickets((z.json.meine || 0) + (z.json.pool || 0)); else fehlt.push("Anliegen");
       if (l.ok) setLeistung(l.json); else fehlt.push("Kontakte und Abschlüsse");
       if (k.ok) setKunden(k.json.kunden || []); else fehlt.push("Kundenliste");
-      merken({ start: !!s.ok, termine: !!t.ok, tickets: !!z.ok, leistung: !!l.ok, kunden: !!k.ok }, s.ok ? undefined : s.json?.error);
+      const ok: Record<Quelle, boolean> = { start: !!s.ok, termine: !!t.ok, tickets: !!z.ok, leistung: !!l.ok, kunden: !!k.ok };
+      merken(ok, s.ok ? undefined : s.json?.error);
       const text = fehlt.length ? `Nicht geladen: ${fehlt.join(" · ")}. Darum fehlen hier gerade Zahlen oder Namen – tipp oben auf „Neu laden“.` : null;
       setFehler(text);
       if (fehlt.length < 5) setStand(new Date());
       setLaedt(false); handFertig();
       // Prüfrunde: Nach deinem Klick sagt die Meldung „Neu laden ging nicht“ — so stehen nicht zwei gleiche Meldungen übereinander.
+      // Prüfung 2: VORHER kam beim Öffnen zusätzlich zum Hinweis oben eine Meldung, und nach einem Klick stand eine zweite fast
+      // gleiche darüber. NACHHER meldet sich das leise Nachladen nur, wenn Daten, die schon da waren, jetzt alt sind (sonst
+      // sagt es der Hinweis oben, an der Stelle); jede neue Meldung ersetzt die alte des Tages-Checks.
       const was = fehlt.map((f) => f.replace(/ \(.*\)$/, "")).join(", ");
-      if (text && (vonHand || text !== letzterFehler.current)) melden(vonHand ? `Neu laden ging nicht (${was}) – versuch es gleich noch einmal.` : `Tages-Check: nicht alles geladen (${was}).`, "fehler");
-      else if (!text && vonHand) melden("Neu geladen – dein Tag ist aktuell.");
+      const jetztAlt = QUELLEN.some((q) => !ok[q] && warDa[q]);
+      if (text && (vonHand || (text !== letzterFehler.current && jetztAlt))) { meldungenSchliessen(tagesMeldung); melden(vonHand ? `Neu laden ging nicht (${was}) – versuch es gleich noch einmal.` : `Tages-Check: nicht alles geladen (${was}).`, "fehler"); }
+      else if (!text && vonHand) { meldungenSchliessen(tagesMeldung); melden("Neu geladen – dein Tag ist aktuell."); }
       letzterFehler.current = text;
       fokusZurueck();
     }).catch(() => {
       if (!aktiv.current) return;
       const text = "Keine Verbindung – dein Tag konnte nicht geladen werden.";
+      const warDa = geladen.current;
       merken(NICHTS, undefined, text);
       setFehler(text); setLaedt(false); handFertig();
-      if (vonHand || text !== letzterFehler.current) melden(text, "fehler");
+      if (vonHand || (text !== letzterFehler.current && QUELLEN.some((q) => warDa[q]))) { meldungenSchliessen(tagesMeldung); melden(text, "fehler"); }
       letzterFehler.current = text;
       fokusZurueck();
     });
@@ -272,7 +287,7 @@ function TagescheckInnen() {
     if (istHandy()) {
       setAkteOffen(true);
       window.requestAnimationFrame(() => {
-        flaecheRef.current?.scrollIntoView({ block: "start", behavior: ohneBewegung() ? "auto" : "smooth" });
+        rollenUnterMeldungen(flaecheRef.current, "start");
         flaecheRef.current?.querySelector<HTMLElement>(".r-tools-zurueck")?.focus({ preventScroll: true });
       });
     }
@@ -422,11 +437,17 @@ function TagescheckInnen() {
                   return (
                     <Fragment key={v.personId}>
                       {weg && weg.idx === i && wegZeile}
-                      <li>
+                      <li className="r-tools-vzeile-platz">
                         <button type="button" id={`r-tools-v-${v.personId}`} className="r-tools-vzeile" aria-current={an ? "true" : undefined} onClick={() => waehlen(v)} style={{ ["--i" as any]: i }}>
                           <i className={`on-punkt-farbe ${PUNKT[v.grund]}`} aria-hidden="true" />
                           <span className="r-tools-vzeile-text"><b>{v.name}</b><small>{v.text}</small></span>
                           <span className="r-tools-vzeile-marke">{GRUND[v.grund]}</span>
+                        </button>
+                        {/* Prüfung 2: Am Rechner ruft das Hörer-Symbol direkt an (derselbe Anruf wie „Anrufen“ rechts) — vorher
+                            hatte jede Zeile ihren eigenen Knopf; ohne Symbol waren es 2 Klicks. Am Handy: Zeile antippen, dann „Anrufen“. */}
+                        <button type="button" className="r-tools-vzeile-anruf" disabled={!v.nummer} onClick={() => anrufen(v.nummer, v.personId, v.name)}
+                          aria-label={v.nummer ? `${v.name} anrufen` : `${v.name}: keine wählbare Nummer`} title={v.nummer ? `${v.name} anrufen` : "Keine wählbare Nummer hinterlegt – in der Akte nachtragen"}>
+                          <Phone size={15} strokeWidth={1.75} aria-hidden="true" />
                         </button>
                       </li>
                     </Fragment>
@@ -528,7 +549,7 @@ function TagescheckInnen() {
             )}
             <div className="r-tools-knoepfe">
               <Link href="/agent/pipeline" className="on-leise-knopf">Zur Pipeline</Link>
-              <Link href="/agent/kalender" className="on-leise-knopf">Calendar</Link>
+              <Link href="/agent/kalender" className="on-leise-knopf" title="Öffnet den Calendar mit allen deinen Terminen">Zum Calendar</Link>
             </div>
             <p className="r-tools-fussnote">Kontakte und erreichte Kunden zählen, was du heute als Ergebnis gebucht hast. Ein Anruf ohne Ergebnis zählt nicht – buche ihn in der Akte.</p>
           </Karte>

@@ -1,34 +1,26 @@
 // ═══════════════════════════════════════════════════════════════════════════
-// /agent — Mitarbeiter-Anmeldung, Neubau (23.08.2026, Justin: „Start Mitarbeiter-
-// Umbau — wir starten beim Login, VIEL besser, moderner, mehrere Sektionen,
-// hochwertigstes Design, Higgsfield für 3D.")
+// /agent — Mitarbeiter-Anmeldung („die Tür ins Office“)
 //
-// Eigene dunkle Bühne (kein GlassNav, keine Website-Fußzeile): Cockpit-Bild
-// (Higgsfield, 08_Medien_Higgsfield/Bilder_Website/cockpit-mitarbeiter.png),
-// NeuralSphere, Glas-Formular. Darunter: Was dich erwartet · Dein Tag ·
-// Kennzahlen · Regeln · Zugang. Gleiche API wie bisher (/agent/login,
-// /agent/forgot-password). Du-Form — intern.
+// 23.08.2026: eigene dunkle Bühne (Foto, Kugel, Werbe-Blöcke). E-567 (10.12.2026, Justin: „es soll nichts mehr
+// Blaues geben – nur noch hochwertigstes Design“): helle, ruhige Fläche wie im neuen Office. Links Begrüßung und
+// „Was hier gilt“, rechts EINE weiße Glas-Karte (Anmelden ⇄ Passwort vergessen). Die Sonder-Zustände (Großes Update,
+// Zugang gesperrt, Zugang beendet) stehen als Mitteilungs-Karte da. Am Handy: Karte im ersten Bild.
+// Gleiche API und gleiche Antwort-Zweige wie bisher (/agent/login, /agent/forgot-password). Neu: klare Sätze bei
+// Netz- und Serverfehlern, Fehler am Feld mit Cursor hinein, nach jedem Wechsel Sprung nach oben bzw. ins Feld.
+// Teile und Aussehen: ./anmeldung-teile.tsx + styles/office-raum-login.css. Du-Form — intern.
 // ═══════════════════════════════════════════════════════════════════════════
 import { useEffect, useRef, useState } from "react";
-import { Phone, Users, FileText, ClipboardList, BookOpen, Headset, ShieldCheck, ArrowRight, Eye, EyeOff } from "lucide-react";
-import NeuralSphere from "@/components/home3d/NeuralSphere";
+import { ArrowRight, ArrowUpRight, ShieldCheck } from "lucide-react";
 import { api } from "./shared";
-import "@/styles/agent-anmeldung.css";
-import { FiaonWortmarke } from "@/components/marke/FiaonWortmarke";
+import { ohneBewegung } from "./office-neu/bausteine";
+import { TuerHuelle, Titel, Meldung, Ansage, Mitteilung, Kreisel, AugeKnopf, zeigeMeldung, uhrzeitJetzt, FeststellHinweis, useFeststelltaste, einfach, nachOben, zumFeld, grussWieStart, KEINE_VERBINDUNG, SERVER_WEG } from "./anmeldung-teile";
 
-const BEREICHE = [
-  { Icon: Phone, titel: "Vertrieb", text: "Leads, Rückrufe, Gesprächsleitfaden und Abschluss in einem Bildschirm. Jeder Anruf läuft über das Softphone im Browser – mit Aufzeichnung." },
-  { Icon: Users, titel: "Onboarding", text: "Startgespräche mit fester Agenda, Unterlagen-Status, Freischaltung. Du siehst, was der Kunde sieht – und schaltest frei, wenn alles da ist." },
-  { Icon: FileText, titel: "Forderungsmanagement", text: "Schreiben an Gläubiger und Auskunfteien, Fristen, Antworten. Vorbereitet von der Plattform, freigegeben vom Kunden, versendet von dir." },
-  { Icon: ClipboardList, titel: "Aufgaben", text: "Übergaben aus der Geschäftsführung landen in deiner Liste – mit Frist, Kontext und Rückkanal. Nichts geht in Chats verloren." },
-  { Icon: Headset, titel: "Telefon & Termine", text: "Eingehende Anrufe werden dir zugeordnet, Termine erinnern dich von selbst, verpasste Gespräche tauchen als Rückruf wieder auf." },
-  { Icon: BookOpen, titel: "Wissen & Updates", text: "Jede Neuerung der Plattform steht im Update-Protokoll – kurz, mit Bildern, nach Bereich sortiert. Du musst nichts erraten." },
-];
-const TAG = [
-  ["Anmelden", "Dein Cockpit zeigt Rückrufe, Termine und offene Aufgaben des Tages – sortiert nach Dringlichkeit."],
-  ["Arbeiten", "Anrufen, Startgespräche führen, Schreiben versenden – alles aus der Kundenakte heraus, mit Verlauf."],
-  ["Verbuchen", "Abschlüsse und Freischaltungen werden sofort gebucht; deine Provision siehst du in Echtzeit."],
-  ["Übergeben", "Was nicht in deinen Bereich gehört, gibst du weiter – mit einem Klick, nachvollziehbar für alle."],
+/** „Was hier gilt“ — vier kurze Regeln (die alte Hauswand plus die schärferen Global-Regeln, E-188). */
+const REGELN: [string, string][] = [
+  ["Persönlicher Zugang", "Dein Zugang gehört nur dir. Nicht teilen – jede Aktion trägt deinen Namen."],
+  ["Kundendaten bleiben hier", "Nichts in privaten Chats oder Notizen. Alles zum Kunden steht in seiner Akte."],
+  ["Worte, die wir nicht benutzen", "Keine Garantie, kein Zinssatz, keine Frist mit Zahl, kein Bankname als Versprechen."],
+  ["Der Kunde wird gesiezt", "In jedem Gespräch und jeder Nachricht. Das Office sagt „du“ zu dir – der Kunde hört immer „Sie“."],
 ];
 
 export default function Anmeldung({ onLogin }: { onLogin: (a: { name: string; email: string }) => void }) {
@@ -45,13 +37,36 @@ export default function Anmeldung({ onLogin }: { onLogin: (a: { name: string; em
   const [uhr, setUhr] = useState(() => new Date());
   useEffect(() => { if (!umbau && !gesperrt) return; const i = setInterval(() => setUhr(new Date()), 1000); return () => clearInterval(i); }, [umbau, gesperrt]);
   const formular = useRef<HTMLDivElement>(null);
+  // E-567: die Felder (Cursor hinein), das Feld mit dem Fehler, der Absende-Knopf (Fokus nach Netzfehlern), der Titel der Mitteilung.
+  const emailFeld = useRef<HTMLInputElement>(null);
+  const pwFeld = useRef<HTMLInputElement>(null);
+  const linkFeld = useRef<HTMLInputElement>(null);
+  const los = useRef<HTMLButtonElement>(null);
+  const titel = useRef<HTMLHeadingElement>(null);
+  const [fehlerFeld, setFehlerFeld] = useState<"email" | "password" | null>(null);
+  const [fehlerNr, setFehlerNr] = useState(0);
+  const [erledigt, setErledigt] = useState(false); // Feld schon korrigiert → Satz grau, Platz bleibt
+  const [gesendet, setGesendet] = useState({ nr: 0, um: "" }); // jeder Versand zählt: neue Uhrzeit, neue Bewegung, Fokus
+  const feststell = useFeststelltaste();
 
   useEffect(() => { document.title = "Mitarbeiter-Anmeldung · FIAON"; }, []);
 
+  /** Fehler zeigen: Satz direkt über dem Knopf, Feld rot umrandet, Cursor hinein (Effekt unten). */
+  const fehlerAn = (text: string, feld: "email" | "password" | null = null) => { setInfo(null); setFehler(text); setErledigt(false); setFehlerFeld(feld); setFehlerNr((n) => n + 1); };
+  /** Sobald du das markierte Feld änderst, wird sein Fehler grau (weg erst beim nächsten Absenden — sonst springt die Seite beim Tippen). */
+  const fehlerWeg = (feld: "email" | "password") => { if (fehlerFeld === feld) { setErledigt(true); setFehlerFeld(null); } };
+
   const anmelden = async (e: React.FormEvent) => {
-    e.preventDefault(); setLaeuft(true); setFehler(null);
-    const r = await api("/agent/login", { method: "POST", body: JSON.stringify(form) });
-    setLaeuft(false);
+    e.preventDefault();
+    // E-567: Trägt der Browser die Daten selbst ein (Autofill), meldet er das der Seite nicht immer — dann zählt, was im Feld steht.
+    const daten = { email: form.email || emailFeld.current?.value || "", password: form.password || pwFeld.current?.value || "" };
+    if (daten.email !== form.email || daten.password !== form.password) setForm(daten);
+    if (!daten.email || !daten.password) { fehlerAn(!daten.email ? "Bitte gib deine E-Mail ein." : "Bitte gib dein Passwort ein.", !daten.email ? "email" : "password"); return; }
+    setLaeuft(true); setErledigt(true); setFehlerFeld(null); // alter Satz bleibt grau stehen, bis die Antwort da ist (kein Sprung)
+    let r: any;
+    try { r = await api("/agent/login", { method: "POST", body: JSON.stringify(daten) }); }
+    catch { setLaeuft(false); fehlerAn(KEINE_VERBINDUNG); return; }
+    setLaeuft(false); setFehler(null);
     if (r.ok) { onLogin(r.json.agent); window.location.reload(); }
     else if (r.json?.umbau) { setUmbauName(String(r.json?.vorname || "")); setUmbau(true); }
     // 13.09.2026 (Justin): Gekündigt UND die Unterlagen liegen bereit → der
@@ -62,15 +77,65 @@ export default function Anmeldung({ onLogin }: { onLogin: (a: { name: string; em
       window.location.assign(`/mitarbeiter/abschluss/${encodeURIComponent(r.json.abschlussToken)}`);
     }
     else if (r.json?.gesperrt) { setGesperrt({ vorname: String(r.json?.vorname || ""), grund: r.json?.grund ? String(r.json.grund) : null, gekuendigt: r.json?.gekuendigt === true }); }
-    else setFehler(r.json?.error || "Anmeldung fehlgeschlagen – bitte E-Mail und Passwort prüfen.");
+    // E-567: Antwort ohne JSON (z. B. 502 beim Ausliefern) ist KEIN falsches Passwort.
+    else fehlerAn(r.json ? (r.json.error || "Anmeldung fehlgeschlagen – bitte E-Mail und Passwort prüfen.") : SERVER_WEG, r.status === 401 ? "password" : r.status === 400 ? (!daten.email ? "email" : "password") : null);
   };
   const zuruecksetzen = async (e: React.FormEvent) => {
-    e.preventDefault(); setLaeuft(true);
-    const r = await api("/agent/forgot-password", { method: "POST", body: JSON.stringify({ email: form.email }) });
-    setLaeuft(false);
+    e.preventDefault();
+    const email = form.email || linkFeld.current?.value || "";
+    if (email !== form.email) setForm((f) => ({ ...f, email }));
+    if (!email) { fehlerAn("Bitte gib deine E-Mail ein – an sie schicken wir den Link.", "email"); return; }
+    setLaeuft(true); setErledigt(true); setFehlerFeld(null); // alter Satz bleibt grau stehen, bis die Antwort da ist (kein Sprung)
+    let r: any;
+    try { r = await api("/agent/forgot-password", { method: "POST", body: JSON.stringify({ email }) }); }
+    catch { setLaeuft(false); fehlerAn(KEINE_VERBINDUNG); return; }
+    setLaeuft(false); setFehler(null);
+    if (!r.json) { fehlerAn(SERVER_WEG); return; }
     setInfo(r.json?.message || "Falls ein Konto existiert, ist eine E-Mail mit dem Link unterwegs.");
+    setGesendet((g) => ({ nr: g.nr + 1, um: uhrzeitJetzt() }));
   };
-  const zumFormular = () => formular.current?.scrollIntoView({ behavior: "smooth", block: "center" });
+  const zumFormular = () => {
+    formular.current?.scrollIntoView({ behavior: ohneBewegung() ? "auto" : "smooth", block: "center" });
+    // E-567: der Cursor steht danach gleich im Feld (vorher blieb der Fokus unten am Knopf).
+    window.setTimeout(() => (vergessen ? linkFeld.current : emailFeld.current)?.focus({ preventScroll: true }), ohneBewegung() ? 0 : 320);
+  };
+
+  // E-567: Fehler → an die Stelle rollen, Cursor ins markierte Feld; falsches Passwort gleich markiert (zum Neu-Tippen).
+  // Ohne Feld (Netz, Server): Fokus zurück auf den Knopf, damit die Tastatur dort weitermacht.
+  useEffect(() => {
+    if (!fehlerNr) return;
+    const aufraeumen = zeigeMeldung(formular.current, () => los.current);
+    const t = window.setTimeout(() => { if (fehlerFeld === "password") pwFeld.current?.select(); }, 80);
+    return () => { aufraeumen(); window.clearTimeout(t); };
+  }, [fehlerNr]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // E-567: nach „Link schicken“ bleibt der Fokus am Knopf (während des Sendens war er gesperrt und hat ihn verloren).
+  useEffect(() => { if (gesendet.nr) los.current?.focus({ preventScroll: true }); }, [gesendet.nr]);
+
+  // E-567: Sonder-Zustand (Update, gesperrt, beendet) → nach oben, Fokus auf die Überschrift.
+  // Zurück zur Anmeldung → Karte in den Blick, Cursor ins E-Mail-Feld.
+  const sonder = umbau || !!gesperrt;
+  const warSonder = useRef(false);
+  useEffect(() => {
+    if (sonder === warSonder.current) return;
+    warSonder.current = sonder;
+    if (sonder) { nachOben(); const t = window.setTimeout(() => titel.current?.focus({ preventScroll: true }), 40); return () => window.clearTimeout(t); }
+    const t = window.setTimeout(() => zumFeld(emailFeld.current), 40);
+    return () => window.clearTimeout(t);
+  }, [sonder]);
+
+  // E-567: „Passwort vergessen?“ ⇄ „Zurück zur Anmeldung“ → Cursor ins passende Feld der neuen Karte.
+  const warVergessen = useRef(vergessen);
+  useEffect(() => {
+    if (warVergessen.current === vergessen) return;
+    warVergessen.current = vergessen;
+    const t = window.setTimeout(() => {
+      const feld = vergessen ? linkFeld.current : form.email ? pwFeld.current : emailFeld.current;
+      feld?.focus({ preventScroll: true });
+      if (feld && feld === pwFeld.current) feld.select(); // das alte Passwort ist markiert: Lostippen ersetzt es
+    }, 40);
+    return () => window.clearTimeout(t);
+  }, [vergessen]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // 07.09.2026 (Justin): Kündigung — der Abschluss steht genau hier, wo sich der
   // Mitarbeiter anmelden wollte. Kein „vorübergehend", kein „zurück zur Anmeldung".
@@ -78,143 +143,136 @@ export default function Anmeldung({ onLogin }: { onLogin: (a: { name: string; em
   // (Weiterleitung in `anmelden`). Dieser Schirm ist nur noch die Wartestellung,
   // bis die Leitung die Kündigung in der Mitarbeiter-Akte ausgesprochen hat.
   if (gesperrt?.gekuendigt) return (
-    <div className="aa aa-umbau">
-      <div className="aa-bild" aria-hidden="true"><img src="/office/flur.jpg" alt="" decoding="async" /><div className="aa-schleier" /></div>
-      <header className="aa-kopf"><a href="/" className="aa-wort"><FiaonWortmarke /></a><span className="aa-marke">Mitarbeiterbereich</span></header>
-      <section className="aa-umbau-buehne">
-        <div className="aa-kugel" aria-hidden="true"><NeuralSphere variant="calm" className="absolute inset-0" /></div>
-        <span className="aa-pille">Zugang beendet · {uhr.toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit" })} Uhr</span>
-        <h1>{gesperrt.vorname ? <>Deine Zeit bei FIAON ist beendet, <span className="aa-verlauf">{gesperrt.vorname}.</span></> : <>Deine Zeit bei FIAON ist <span className="aa-verlauf">beendet.</span></>}</h1>
-        <p>Deine Kündigungsunterlagen werden gerade vorbereitet und erscheinen hier. Du musst dafür nichts tun — melde dich einfach in den nächsten Tagen noch einmal an. Deine Kunden und Termine sind an die Leitung übergeben. Fragen: Florentine oder Daniel.</p>
-        <div className="aa-umbau-punkte">{["Kündigungsunterlagen erscheinen hier", "Offene Provisionen werden ausgezahlt", "Kunden und Termine sind übergeben"].map((p) => <span key={p}>{p}</span>)}</div>
-      </section>
-    </div>
+    <TuerHuelle mitte>
+      <Mitteilung
+        ref={titel}
+        punkt="still"
+        auge={<>Zugang beendet · {uhr.toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit" })} Uhr</>}
+        titel={gesperrt.vorname ? "Deine Zeit bei FIAON ist beendet," : "Deine Zeit bei FIAON ist"}
+        leise={gesperrt.vorname ? `${gesperrt.vorname}.` : "beendet."}
+        punkte={["Kündigungsunterlagen erscheinen hier", "Offene Provisionen werden ausgezahlt", "Kunden und Termine sind übergeben"]}
+      >
+        Deine Kündigungsunterlagen werden gerade vorbereitet und erscheinen hier. Du musst dafür nichts tun – melde dich einfach in den nächsten Tagen noch einmal an. Deine Kunden und Termine sind an die Leitung übergeben. Fragen beantwortet dir die Leitung.
+      </Mitteilung>
+    </TuerHuelle>
   );
   if (gesperrt) return (
-    <div className="aa aa-umbau">
-      <div className="aa-bild" aria-hidden="true"><img src="/office/flur.jpg" alt="" decoding="async" /><div className="aa-schleier" /></div>
-      <header className="aa-kopf"><a href="/" className="aa-wort"><FiaonWortmarke /></a><span className="aa-marke">Mitarbeiterbereich</span></header>
-      <section className="aa-umbau-buehne">
-        <div className="aa-kugel" aria-hidden="true"><NeuralSphere variant="calm" className="absolute inset-0" /></div>
-        <span className="aa-pille">Zugang gesperrt · {uhr.toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit" })} Uhr</span>
-        <h1>{gesperrt.vorname ? <>Dein Zugang ist gerade gesperrt, <span className="aa-verlauf">{gesperrt.vorname}.</span></> : <>Dein Zugang ist <span className="aa-verlauf">gerade gesperrt.</span></>}</h1>
-        <p>{gesperrt.grund ? `Grund: ${gesperrt.grund}.` : "Bis auf Weiteres — die Leitung meldet sich bei dir."} Deine Kunden, Termine und dein Verlauf bleiben erhalten; niemand nimmt dir etwas weg. Melde dich bei Florentine oder Daniel, wenn du Fragen hast.</p>
-        <div className="aa-umbau-punkte">{["Nichts geht verloren", "Kein Nachschub in der Zwischenzeit", "Die Leitung gibt den Zugang wieder frei"].map((p) => <span key={p}>{p}</span>)}</div>
-        <button type="button" className="aa-leise" onClick={() => setGesperrt(null)}>Zurück zur Anmeldung</button>
-      </section>
-    </div>
+    <TuerHuelle mitte>
+      <Mitteilung
+        ref={titel}
+        punkt="warn"
+        auge={<>Zugang gesperrt · {uhr.toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit" })} Uhr</>}
+        titel={gesperrt.vorname ? "Dein Zugang ist gerade gesperrt," : "Dein Zugang ist"}
+        leise={gesperrt.vorname ? `${gesperrt.vorname}.` : "gerade gesperrt."}
+        grund={gesperrt.grund ? `Grund: ${gesperrt.grund}.` : "Bis auf Weiteres – die Leitung meldet sich bei dir."}
+        punkte={["Nichts geht verloren", "In der Zeit bekommst du keine neuen Kunden", "Die Leitung gibt den Zugang wieder frei"]}
+        fuss={<button type="button" className="on-leise-knopf" onClick={() => setGesperrt(null)}>Zurück zur Anmeldung</button>}
+      >
+        Deine Kunden, Termine und dein Verlauf bleiben erhalten – niemand nimmt dir etwas weg. Wenn du Fragen hast, melde dich bei der Leitung.
+      </Mitteilung>
+    </TuerHuelle>
   );
   if (umbau) return (
-    <div className="aa aa-umbau">
-      <div className="aa-bild" aria-hidden="true"><img src="/office/flur.jpg" alt="" decoding="async" /><div className="aa-schleier" /></div>
-      <header className="aa-kopf"><a href="/" className="aa-wort"><FiaonWortmarke /></a><span className="aa-marke">Mitarbeiterbereich</span></header>
-      <section className="aa-umbau-buehne">
-        <div className="aa-kugel" aria-hidden="true"><NeuralSphere variant="calm" className="absolute inset-0" /></div>
-        <span className="aa-pille">Großes Update · {uhr.toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit", second: "2-digit" })} Uhr</span>
-        <h1>{umbauName ? <>Wir bauen gerade für dich um, <span className="aa-verlauf">{umbauName}.</span></> : <>Wir bauen gerade <span className="aa-verlauf">euer neues Büro.</span></>}</h1>
-        <p>Das FIAON-Office wird komplett neu – cinematisch, schneller, mit eigenem Schreibtisch, Kundenbuch, Kasse und Gehaltsrechner. Dein Zugang wird freigeschaltet, sobald dein Raum fertig ist. Seid gespannt.</p>
-        <div className="aa-umbau-punkte">{["Ein Betreuer, ein Kunde", "Provision auf jede bezahlte Rate", "Termine in deinen Arbeitszeiten", "Neues Telefon"].map((p) => <span key={p}>{p}</span>)}</div>
-        <button type="button" className="aa-leise" onClick={() => setUmbau(false)}>Zurück</button>
-      </section>
-    </div>
+    <TuerHuelle mitte>
+      <Mitteilung
+        ref={titel}
+        punkt="blau"
+        auge={<>Großes Update · {uhr.toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit", second: "2-digit" })} Uhr</>}
+        titel={umbauName ? "Wir bauen gerade für dich um," : "Wir bauen gerade"}
+        leise={umbauName ? `${umbauName}.` : "euer neues Büro."}
+        punkte={["Dein Passwort stimmt", "Die Leitung schaltet dich frei", "Danach einfach neu anmelden"]}
+        fuss={<button type="button" className="on-leise-knopf" onClick={() => setUmbau(false)}>Zurück zur Anmeldung</button>}
+      >
+        Das FIAON-Office wird gerade neu gebaut – schneller und übersichtlicher. Dein Zugang wird freigeschaltet, sobald dein Bereich fertig ist.
+      </Mitteilung>
+    </TuerHuelle>
   );
 
   return (
-    <div className="aa">
-      <div className="aa-bild" aria-hidden="true"><img src="/kino/cockpit.jpg" alt="" decoding="async" {...({ fetchpriority: "high" } as any)} /><div className="aa-schleier" /></div>
+    <TuerHuelle>
+      <section className="r-login-gruss" aria-labelledby="r-login-titel">
+        <span className="r-login-auge">{grussWieStart()} · Nur für Mitarbeiter</span>
+        <Titel id="r-login-titel" text="Willkommen im Office." />
+        <p className="r-login-satz">Hier arbeitest du mit deinen Kunden, Terminen und Aufgaben. Melde dich mit deiner FIAON-E-Mail an.</p>
+      </section>
 
-      <header className="aa-kopf">
-        <a href="/" className="aa-wort"><FiaonWortmarke /></a>
-        <span className="aa-marke">Mitarbeiterbereich</span>
-        <nav className="aa-kopf-links"><a href="/karriere">Zugang beantragen</a><a href="/">Zur Website</a></nav>
-      </header>
-
-      <section className="aa-hero">
-        <div className="aa-hero-text">
-          <span className="aa-pille">Nur für autorisierte Mitarbeiter</span>
-          <h1>Dein <span className="aa-verlauf">Cockpit.</span></h1>
-          <p>Leads, Startgespräche, Schreiben, Telefon, Aufgaben – alles an einem Ort, so gebaut, dass du den Kunden siehst und nicht die Software.</p>
-          <div className="aa-punkte">{["Softphone im Browser", "Akte mit Verlauf", "Provision in Echtzeit", "Aufgaben mit Frist"].map((p) => <span key={p}>{p}</span>)}</div>
-        </div>
-
-        <div className="aa-form-huelle" ref={formular}>
-          <div className="aa-kugel" aria-hidden="true"><NeuralSphere variant="calm" className="absolute inset-0" /></div>
-          <div className="aa-form">
-            <div className="aa-form-kopf">
-              <b>{vergessen ? "Passwort zurücksetzen" : "Anmelden"}</b>
-              <small>{vergessen ? "Wir schicken dir einen Link an deine Login-E-Mail." : "Mit deiner FIAON-Login-E-Mail."}</small>
+      <div className="r-login-platz" ref={formular}>
+        <div className="r-login-karte">
+          <div className="r-login-innen" key={vergessen ? "vergessen" : "anmelden"}>
+            <div className="r-login-karte-kopf">
+              <h2>{vergessen ? "Passwort zurücksetzen" : "Anmelden"}</h2>
+              <p>{vergessen ? "Wir schicken dir einen Link an deine E-Mail. Mit ihm legst du ein neues Passwort fest." : "Mit deiner FIAON-E-Mail und deinem Passwort."}</p>
             </div>
             {vergessen ? (
-              <form onSubmit={zuruecksetzen}>
-                <label><span>Login-E-Mail</span><input type="email" autoComplete="username" value={form.email} onChange={(e) => setForm((f) => ({ ...f, email: e.target.value }))} placeholder="vorname@fiaon.com" /></label>
-                {info && <p className="aa-info">{info}</p>}
-                <button type="submit" className="aa-knopf" disabled={laeuft || !form.email}>{laeuft ? "Sende …" : "Link anfordern"}<ArrowRight size={16} /></button>
-                <button type="button" className="aa-leise" onClick={() => { setVergessen(false); setInfo(null); }}>Zurück zur Anmeldung</button>
+              <form onSubmit={zuruecksetzen} className="r-login-form">
+                <div className="r-login-feld">
+                  <label htmlFor="r-login-link-email">E-Mail</label>
+                  <input
+                    id="r-login-link-email" ref={linkFeld} className="on-eingabe r-login-eingabe"
+                    type="email" name="email" inputMode="email" autoComplete="username" autoCapitalize="none" autoCorrect="off" spellCheck={false}
+                    value={form.email} onChange={(e) => setForm((f) => ({ ...f, email: e.target.value }))} placeholder="vorname@fiaon.com" onInput={() => fehlerWeg("email")}
+                    aria-invalid={fehlerFeld === "email" || undefined} aria-describedby={fehler ? "r-login-meldung" : info ? "r-login-info" : undefined}
+                  />
+                </div>
+                <Ansage>{info && <Meldung key={gesendet.nr} art="gut" id="r-login-info" zusatz={`Gesendet um ${gesendet.um} Uhr. Der Link gilt 1\u00A0Stunde. Schau auch im Spam-Ordner nach.`}>{info}</Meldung>}</Ansage>
+                {fehler && <Meldung key={fehlerNr} art="fehler" id="r-login-meldung" erledigt={erledigt}>{einfach(fehler)}</Meldung>}
+                <button ref={los} type="submit" className="on-knopf r-login-los" disabled={laeuft} aria-busy={laeuft || undefined}>
+                  {laeuft ? <><Kreisel />Sende …</> : <>{info ? "Noch einmal schicken" : "Link schicken"}<ArrowRight size={17} aria-hidden="true" /></>}
+                </button>
+                <button type="button" className="r-login-leise" onClick={() => { setVergessen(false); setInfo(null); setFehler(null); setFehlerFeld(null); }}>Zurück zur Anmeldung</button>
               </form>
             ) : (
-              <form onSubmit={anmelden}>
-                <label><span>E-Mail</span><input type="email" autoComplete="username" value={form.email} onChange={(e) => setForm((f) => ({ ...f, email: e.target.value }))} placeholder="vorname@fiaon.com" autoFocus /></label>
-                <label><span>Passwort</span>
-                  <div className="aa-pw"><input type={zeigen ? "text" : "password"} autoComplete="current-password" value={form.password} onChange={(e) => setForm((f) => ({ ...f, password: e.target.value }))} placeholder="••••••••" /><button type="button" onClick={() => setZeigen(!zeigen)} aria-label={zeigen ? "Passwort verbergen" : "Passwort anzeigen"}>{zeigen ? <EyeOff size={17} /> : <Eye size={17} />}</button></div>
-                </label>
-                {fehler && <p className="aa-fehler">{fehler}</p>}
-                <button type="submit" className="aa-knopf" disabled={laeuft || !form.email || !form.password}>{laeuft ? "Anmelden …" : "Anmelden"}<ArrowRight size={16} /></button>
-                <button type="button" className="aa-leise" onClick={() => { setVergessen(true); setFehler(null); }}>Passwort vergessen?</button>
+              <form onSubmit={anmelden} className="r-login-form">
+                <div className="r-login-feld">
+                  <label htmlFor="r-login-email">E-Mail</label>
+                  <input
+                    id="r-login-email" ref={emailFeld} className="on-eingabe r-login-eingabe"
+                    type="email" name="email" inputMode="email" autoComplete="username" autoCapitalize="none" autoCorrect="off" spellCheck={false}
+                    value={form.email} onChange={(e) => setForm((f) => ({ ...f, email: e.target.value }))} placeholder="vorname@fiaon.com" autoFocus onInput={() => fehlerWeg("email")}
+                    aria-invalid={fehlerFeld === "email" || undefined} aria-describedby={fehler ? "r-login-meldung" : undefined}
+                  />
+                </div>
+                <div className="r-login-feld">
+                  <label htmlFor="r-login-passwort">Passwort</label>
+                  <div className="r-login-pw">
+                    <input
+                      id="r-login-passwort" ref={pwFeld} className="on-eingabe r-login-eingabe"
+                      type={zeigen ? "text" : "password"} name="password" autoComplete="current-password"
+                      value={form.password} onChange={(e) => setForm((f) => ({ ...f, password: e.target.value }))} placeholder="••••••••" onInput={() => fehlerWeg("password")}
+                      onKeyDown={feststell.pruefen} onKeyUp={feststell.pruefen} onBlur={feststell.aus}
+                      aria-invalid={fehlerFeld === "password" || undefined} aria-describedby={fehler ? "r-login-meldung" : undefined}
+                    />
+                    <AugeKnopf zeigen={zeigen} onClick={() => setZeigen(!zeigen)} />
+                  </div>
+                  <FeststellHinweis an={feststell.an} />
+                </div>
+                {fehler && <Meldung key={fehlerNr} art="fehler" id="r-login-meldung" erledigt={erledigt}>{einfach(fehler)}</Meldung>}
+                <button ref={los} type="submit" className="on-knopf r-login-los" disabled={laeuft} aria-busy={laeuft || undefined}>
+                  {laeuft ? <><Kreisel />Anmelden …</> : <>Anmelden<ArrowRight size={17} aria-hidden="true" /></>}
+                </button>
+                <button type="button" className="r-login-leise" onClick={() => { setVergessen(true); setFehler(null); setFehlerFeld(null); }}>Passwort vergessen?</button>
               </form>
             )}
-            <div className="aa-form-fuss"><ShieldCheck size={14} /> Persönlicher Zugang · Sitzungen werden protokolliert</div>
+            <p className="r-login-karte-fuss"><ShieldCheck size={14} aria-hidden="true" /><span>Persönlicher Zugang</span><span className="r-login-trenner"> · </span><span>Sitzungen werden protokolliert</span></p>
           </div>
         </div>
-      </section>
+      </div>
 
-      <section className="aa-block">
-        <div className="aa-rahmen">
-          <span className="aa-pille">Was dich erwartet</span>
-          <h2>Ein Cockpit, <span className="aa-verlauf">sechs Räume.</span></h2>
-          <div className="aa-raster">
-            {BEREICHE.map((b, i) => <div key={b.titel} className="aa-karte" style={{ animationDelay: `${i * 60}ms` }}><span className="aa-symbol"><b.Icon size={20} strokeWidth={1.75} /></span><h3>{b.titel}</h3><p>{b.text}</p></div>)}
-          </div>
+      <section className="r-login-regeln" aria-labelledby="r-login-regeln-titel">
+        <h2 id="r-login-regeln-titel" className="r-login-regeln-kopf">Was hier gilt</h2>
+        <ul className="r-login-regel-liste">
+          {REGELN.map(([t, x], i) => (
+            <li key={t} className="r-login-regel" style={{ ["--i" as string]: i } as React.CSSProperties}>
+              <i className="on-punkt-farbe still" aria-hidden="true" /><b>{t}</b><p>{x}</p>
+            </li>
+          ))}
+        </ul>
+        <div className="r-login-antrag">
+          <span>Noch kein Zugang? Auf der Karriereseite bewirbst du dich in drei Minuten.</span>
+          <a className="on-leise-knopf" href="/karriere">Zugang beantragen<ArrowUpRight size={15} aria-hidden="true" /></a>
+          <button type="button" className="on-leise-knopf r-login-sprung" onClick={zumFormular}>Zur Anmeldung</button>
         </div>
       </section>
-
-      <section className="aa-block licht">
-        <div className="aa-rahmen">
-          <span className="aa-pille">Dein Tag</span>
-          <h2>Vier Schritte, <span className="aa-verlauf">kein Chaos.</span></h2>
-          <ol className="aa-schritte">{TAG.map(([t, x], i) => <li key={t}><span>{i + 1}</span><div><b>{t}</b><p>{x}</p></div></li>)}</ol>
-        </div>
-      </section>
-
-      <section className="aa-block">
-        <div className="aa-rahmen">
-          <div className="aa-zahlen">
-            {[["7", "Bereiche – Vertrieb bis Finanzen"], ["3", "Länder: DE · AT · CH"], ["1", "fester Ansprechpartner je Kunde"], ["0", "Excel-Listen, die jemand pflegen muss"]].map(([w, l]) => <div key={l}><b>{w}</b><small>{l}</small></div>)}
-          </div>
-        </div>
-      </section>
-
-      <section className="aa-block licht">
-        <div className="aa-rahmen">
-          <span className="aa-pille">Regeln</span>
-          <h2>Was hier <span className="aa-verlauf">gilt.</span></h2>
-          <div className="aa-regeln">
-            {[["Persönlicher Zugang", "Dein Login ist deiner. Kein Teilen, kein gemeinsames Konto – jede Aktion trägt deinen Namen."],
-              ["Kundendaten bleiben hier", "Nichts in WhatsApp, nichts in privaten Notizen. Alles, was zum Kunden gehört, steht in seiner Akte."],
-              ["Worte, die wir nicht benutzen", "Keine „Garantie“, keine „Beratung“, kein „Score verbessern“. Wir beschaffen, erklären, übernehmen, versenden."],
-              ["Der Kunde wird gesiezt", "In jedem Gespräch, in jeder Nachricht. Das Portal spricht dich mit Du an – der Kunde dich nicht."]].map(([t, x]) => <div key={t} className="aa-regel"><b>{t}</b><p>{x}</p></div>)}
-          </div>
-        </div>
-      </section>
-
-      <section className="aa-block">
-        <div className="aa-rahmen aa-abschluss">
-          <h2>Bereit? <span className="aa-verlauf">Dann rein.</span></h2>
-          <p>Noch keinen Zugang? Fest oder frei, remote in DACH – auf der Karriereseite dauert die Bewerbung drei Minuten.</p>
-          <div className="aa-knoepfe"><button type="button" className="aa-knopf" onClick={zumFormular}>Zum Login<ArrowRight size={16} /></button><a className="aa-knopf still" href="/karriere">Zugang beantragen</a></div>
-        </div>
-      </section>
-
-      <footer className="aa-fuss">FIAON LTD · Mitarbeiterbereich · Probleme beim Anmelden? <a href="mailto:support@fiaon.com">support@fiaon.com</a></footer>
-    </div>
+    </TuerHuelle>
   );
 }

@@ -6,6 +6,7 @@
 // ═══════════════════════════════════════════════════════════════════════════
 
 import { Router, type Request, type Response } from "express";
+import type { NextFunction } from "express";
 import { sqlPool } from "../lib/db-pool";
 import { ZAHLUNGSPOST_FREIGABE_EVENT } from "../lib/fiaon-mail-frequenz";
 import { darfAnKunde, rolleVon } from "../lib/fiaon-kundenzugriff";
@@ -288,7 +289,9 @@ router.post("/admin/mail/alle-pruefen", async (req: Request, res: Response) => {
 // reparieren, und eine Stelle vergisst man.
 
 /** GET /agent/mail/:personId — das Sende-Menü: Ereignisse, Ampel, Historie. */
-router.get("/agent/mail/:personId", requireAgent, async (req: AgentRequest, res: Response) => {
+router.get("/agent/mail/:personId", requireAgent, async (req: AgentRequest, res: Response, next: NextFunction) => {
+  // E-567 (21.12.2026): /agent/mail/galerie steht weiter unten — ohne diesen Durchlass fing diese Route sie ab (403 für alle).
+  if (req.params.personId === "galerie") return next();
   try {
     const personId = Number(req.params.personId);
     // Die Rolle kommt als Text, ungefiltert. Der enge Typ `Rolle` war genau

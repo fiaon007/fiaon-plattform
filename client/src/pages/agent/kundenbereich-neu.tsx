@@ -13,19 +13,24 @@
 // 19.09.2026 (E-194): Zahlungswege nachgezogen. „Rate zahlen“ kennt nur noch
 // die Überweisung (mit GiroCode); Sofortzahlung per Bank-App und automatischer
 // Einzug sind mit dem Ende der Zusammenarbeit mit dem Zahlungsdienst entfallen.
+//
+// ── E-567 (09.12.2026): im neuen Office-Stil ───────────────────────────────
+// Justin: „es soll nichts mehr Blaues geben – nur noch hochwertigstes Design … ALLES muss erklärbar sein“.
+// VORHER: alles inline mit festen Farben (Navy-Kopf, blaue Knöpfe, oranger Kasten, blaue Schaubilder). „Weg eines
+//   Klicks“ und das Architektur-Bild musste man am Handy seitlich wischen — ohne Hinweis. Kein Rundgang.
+// NACHHER: Seitenkopf mit „Demo öffnen“ / „Login ansehen“ (neuer Tab), vier Blickwinkel als Segment, Karten im
+//   Raster. „Weg eines Klicks“ als umbrechende Schritte, das Schaubild in Graphit/Grau — am Handy als Schichten
+//   untereinander. Ein Rundgang erklärt die Seite (Schritte unten in dieser Datei, Raum „kundenbereich-neu“).
+//   Inhalt unverändert (Stand 06.09.2026 — den prüft Justin, nicht der Umbau).
 // ═══════════════════════════════════════════════════════════════════════════
 import { useEffect, useState } from "react";
 import { AgentShell } from "./shared";
 import { useOffice } from "./OfficeShell";
+import { Rundgang, type RundgangSchritt } from "@/components/agent/Rundgang";
+import { useNeueSeite, Seite, Seitenkopf } from "./office-neu/bausteine";
+import "@/styles/office-raum-sonstige.css";
 
 export default function AgentKundenbereichNeuPage() { return <AgentShell><Innen /></AgentShell>; }
-
-const GRUND = "#F7F9FC";
-const TEXT = "#0F172A";
-const LEISE = "#475569";
-const LINIE = "#E2E8F0";
-const BLAU = "#2563EB";
-const NAVY = "#0B1B3A";
 
 type Ebene = "kunde" | "team" | "technik" | "zeit";
 
@@ -67,150 +72,230 @@ const ZEIT: { wann: string; was: string }[] = [
   { wann: "06.09., 09:40", was: "Justin gibt Anträge frei; Mitteilungs-Schlüssel gesetzt; Bericht-Mail an; 24 zahlende Kunden entsperrt; Datenschutzerklärung ergänzt." },
 ];
 
+const EBENEN: { k: Ebene; text: string; satz: string }[] = [
+  { k: "kunde", text: "Für den Kunden", satz: "Was der Kunde auf seinem Handy sieht – und warum es das gibt." },
+  { k: "team", text: "Für dich im Team", satz: "Was bei dir ankommt, wenn der Kunde im Bereich etwas tut." },
+  { k: "technik", text: "Technik (für Neugierige)", satz: "Wie der Bereich gebaut ist. Für deine Arbeit brauchst du diesen Teil nicht." },
+  { k: "zeit", text: "Wann was", satz: "Wann welcher Teil live ging." },
+];
+
+// E-567: Diese Seite hatte als einziger Raum keinen Rundgang (Rundgang-Pflicht E-063). Die Schritte stehen hier, weil
+// rundgaenge.ts im Umbau nicht angefasst wird — die Hauptsitzung kann sie dorthin umziehen.
+const RUNDGANG_WAS_NEU: RundgangSchritt[] = [
+  {
+    titel: "Was ist neu: der Kundenbereich „Mein FIAON“.",
+    text: "Diese Seite erklärt den Kundenbereich auf dem Handy des Kunden: was er dort sieht, was bei dir im Team daraus wird und wie es gebaut ist. "
+      + "Hier kannst du nichts verändern – es ist eine reine Erklär-Seite.",
+    tipp: "Lies einmal „Für den Kunden“ und „Für dich im Team“. Dann kannst du fast jede Frage zum Kundenbereich beantworten.",
+  },
+  {
+    ziel: "[data-fiaon='wn-links']",
+    titel: "Selbst ausprobieren: Demo und Login.",
+    text: "„Demo öffnen“ zeigt den Kundenbereich mit einem Vorführkonto – ohne echte Daten. „Login ansehen“ zeigt die Anmeldeseite, "
+      + "die der Kunde sieht. Beides öffnet sich in einem neuen Tab.",
+    tipp: "Öffne die Demo auf deinem Handy, wenn du sie einem Kunden am Telefon erklärst.",
+  },
+  {
+    ziel: "[data-fiaon='wn-ebenen']",
+    titel: "Vier Blickwinkel auf denselben Bereich.",
+    text: "„Für den Kunden“: was er sieht und warum. „Für dich im Team“: was bei dir ankommt. „Technik“: wie es gebaut ist – für Neugierige. "
+      + "„Wann was“: wann welcher Teil live ging.",
+  },
+  {
+    ziel: "[data-fiaon='wn-inhalt']",
+    titel: "Hier steht der gewählte Blickwinkel.",
+    text: "Jede Karte erklärt einen Teil in ganzen Sätzen. Unter „Warum“ steht, wofür es den Teil gibt – das hilft dir, wenn ein Kunde nachfragt.",
+  },
+];
+
 function Innen() {
+  useNeueSeite("What's new");
   const { titel } = useOffice();
   const [ebene, setEbene] = useState<Ebene>("kunde");
-  useEffect(() => { titel("What's new"); return () => titel(null); }, [titel]);
+  useEffect(() => () => titel(null), [titel]);
 
   const knopf = (k: Ebene, text: string) => (
-    <button type="button" onClick={() => setEbene(k)} aria-pressed={ebene === k}
-      style={{ padding: "10px 16px", borderRadius: 999, border: `1px solid ${ebene === k ? BLAU : LINIE}`, background: ebene === k ? BLAU : "#fff", color: ebene === k ? "#fff" : TEXT, fontWeight: 600, fontSize: 14, cursor: "pointer" }}>
+    <button key={k} type="button" onClick={() => setEbene(k)} aria-pressed={ebene === k}>
       {text}
     </button>
   );
+  const jetzt = EBENEN.find((e) => e.k === ebene);
 
   return (
-    <div style={{ maxWidth: 980, margin: "0 auto", padding: "8px 16px 48px", color: TEXT }}>
-      <section style={{ background: `linear-gradient(135deg, ${NAVY}, #16305f)`, color: "#fff", borderRadius: 22, padding: "28px 26px", marginBottom: 18 }}>
-        <div style={{ fontSize: 12, letterSpacing: ".14em", textTransform: "uppercase", opacity: .75 }}>Was ist neu · Stand 06.09.2026</div>
-        <h1 style={{ fontSize: 30, lineHeight: 1.15, margin: "8px 0 10px", fontWeight: 700 }}>Mein FIAON — der neue Kundenbereich</h1>
-        <p style={{ margin: 0, fontSize: 16, lineHeight: 1.55, opacity: .9, maxWidth: 720 }}>
-          Der Kunde sieht auf dem Handy, wo er steht, was als Nächstes dran ist und wer sich kümmert. Jeder Klick von ihm wird bei dir ein Auftrag mit Namen, Frist und Link. Nichts davon verspricht eine Karte — und alles hat einen Not-Aus.
-        </p>
-        <div style={{ display: "flex", gap: 10, flexWrap: "wrap", marginTop: 16 }}>
-          <a href="/app/demo" target="_blank" rel="noreferrer" style={{ background: "#fff", color: NAVY, padding: "10px 16px", borderRadius: 12, fontWeight: 700, fontSize: 14, textDecoration: "none" }}>Demo auf dem Handy öffnen → fiaon.com/app/demo</a>
-          <a href="/app/login" target="_blank" rel="noreferrer" style={{ background: "rgba(255,255,255,.12)", color: "#fff", padding: "10px 16px", borderRadius: 12, fontWeight: 600, fontSize: 14, textDecoration: "none", border: "1px solid rgba(255,255,255,.25)" }}>Das neue Login</a>
-        </div>
-      </section>
-
-      <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginBottom: 16 }}>
-        {knopf("kunde", "Für den Kunden")}{knopf("team", "Für dich im Team")}{knopf("technik", "Technik")}{knopf("zeit", "Wann was")}
-      </div>
-
-      {ebene === "kunde" && (
-        <div style={{ display: "grid", gap: 12 }}>
-          <Fluss />
-          {KUNDE.map((k) => (
-            <article key={k.reiter} style={{ background: "#fff", border: `1px solid ${LINIE}`, borderRadius: 16, padding: "16px 18px" }}>
-              <h2 style={{ margin: 0, fontSize: 17, fontWeight: 700 }}>{k.reiter}</h2>
-              <p style={{ margin: "6px 0 8px", fontSize: 14.5, lineHeight: 1.55 }}>{k.was}</p>
-              <p style={{ margin: 0, fontSize: 13.5, lineHeight: 1.5, color: LEISE }}><b style={{ color: TEXT }}>Warum:</b> {k.warum}</p>
-            </article>
-          ))}
-        </div>
-      )}
-
-      {ebene === "team" && (
-        <div style={{ display: "grid", gap: 12 }}>
-          {TEAM.map((t) => (
-            <article key={t.titel} style={{ background: "#fff", border: `1px solid ${LINIE}`, borderRadius: 16, padding: "16px 18px" }}>
-              <div style={{ display: "flex", justifyContent: "space-between", gap: 12, alignItems: "baseline", flexWrap: "wrap" }}>
-                <h2 style={{ margin: 0, fontSize: 17, fontWeight: 700 }}>{t.titel}</h2>
-                <span style={{ fontSize: 12.5, color: BLAU, fontWeight: 600 }}>{t.wo}</span>
-              </div>
-              <p style={{ margin: "6px 0 0", fontSize: 14.5, lineHeight: 1.55 }}>{t.text}</p>
-            </article>
-          ))}
-          <article style={{ background: "#FFF7ED", border: "1px solid #FDBA74", borderRadius: 16, padding: "16px 18px" }}>
-            <h2 style={{ margin: 0, fontSize: 16, fontWeight: 700 }}>Drei Sätze, die immer gelten</h2>
-            <ol style={{ margin: "8px 0 0", paddingLeft: 20, fontSize: 14.5, lineHeight: 1.6 }}>
-              <li>Der Kunde sieht sofort, was du einträgst — schreib es so, wie du es ihm am Telefon sagen würdest.</li>
-              <li>Sag, was wir tun und bis wann du dich meldest. Nie, was ein Brief „bedeutet“, nie, was ein Amt entscheiden wird.</li>
-              <li>Fristen entstehen nur durch dich beim Versand. Der Fristenwächter erfindet keine.</li>
-            </ol>
-          </article>
-        </div>
-      )}
-
-      {ebene === "technik" && (
-        <div style={{ display: "grid", gap: 12 }}>
-          <Architektur />
-          {TECHNIK.map((t) => (
-            <article key={t.bereich} style={{ background: "#fff", border: `1px solid ${LINIE}`, borderRadius: 16, padding: "16px 18px" }}>
-              <h2 style={{ margin: 0, fontSize: 17, fontWeight: 700 }}>{t.bereich}</h2>
-              <ul style={{ margin: "8px 0 0", paddingLeft: 18, fontSize: 14, lineHeight: 1.6, color: LEISE }}>
-                {t.details.map((d, i) => <li key={i} style={{ marginBottom: 4 }}>{d}</li>)}
-              </ul>
-            </article>
-          ))}
-        </div>
-      )}
-
-      {ebene === "zeit" && (
-        <div style={{ background: "#fff", border: `1px solid ${LINIE}`, borderRadius: 16, overflow: "hidden" }}>
-          {ZEIT.map((z, i) => (
-            <div key={i} style={{ display: "grid", gridTemplateColumns: "120px 1fr", gap: 12, padding: "12px 18px", borderTop: i ? `1px solid ${LINIE}` : "none", fontSize: 14.5, lineHeight: 1.5 }}>
-              <span style={{ color: BLAU, fontWeight: 700, fontVariantNumeric: "tabular-nums" }}>{z.wann}</span>
-              <span>{z.was}</span>
+    <>
+      <Rundgang raum="kundenbereich-neu" titel="What's new" schritte={RUNDGANG_WAS_NEU} />
+      <Seite className="r-sonstige r-sonstige-wn">
+        <Seitenkopf
+          auge="Was ist neu · Stand 06.09.2026"
+          titel="Mein FIAON – der neue Kundenbereich"
+          unter="Der Kunde sieht auf dem Handy, wo er steht, was als Nächstes dran ist und wer sich kümmert. Jeder Klick von ihm wird bei dir ein Auftrag mit Namen, Frist und Link. Nichts davon verspricht eine Karte — und alles hat einen Not-Aus."
+          tun={(
+            <div className="r-sonstige-wn-links" data-fiaon="wn-links">
+              <a className="on-knopf" href="/app/demo" target="_blank" rel="noreferrer" title="Den Kundenbereich mit dem Vorführkonto öffnen (neuer Tab, keine echten Daten)">
+                Demo öffnen <Extern />
+              </a>
+              <a className="on-leise-knopf" href="/app/login" target="_blank" rel="noreferrer" title="Die Anmeldeseite des Kunden ansehen (neuer Tab)">
+                Login ansehen <Extern />
+              </a>
+              <small>Beides öffnet in einem neuen Tab · die Demo zeigt keine echten Daten · Adresse für den Kunden: fiaon.com/app/demo</small>
             </div>
-          ))}
-          <div style={{ padding: "12px 18px", borderTop: `1px solid ${LINIE}`, fontSize: 13, color: LEISE, background: GRUND }}>
-            Alle Teile wurden von der Berater-Sitzung gebaut, von TFO geprüft und live gestellt. Entscheidungen stehen im Register ab E-150.
+          )}
+        />
+
+        <div className="r-sonstige-wn-wahl">
+          <div className="on-segment gross r-sonstige-wn-ebenen" role="group" aria-label="Blickwinkel wählen" data-fiaon="wn-ebenen">
+            {EBENEN.map((e) => knopf(e.k, e.text))}
           </div>
+          {jetzt && <p className="r-sonstige-wn-satz" aria-live="polite">{jetzt.satz}</p>}
         </div>
-      )}
-    </div>
+
+        <div className="r-sonstige-wn-inhalt" data-fiaon="wn-inhalt" key={ebene}>
+          {ebene === "kunde" && (
+            <>
+              <Fluss />
+              <div className="on-raster zwei r-sonstige-wn-raster">
+                {KUNDE.map((k, i) => (
+                  <article key={k.reiter} className="on-karte r-sonstige-wn-karte" style={{ ["--i" as any]: i + 1 }}>
+                    <span className="r-sonstige-wn-nr" aria-hidden="true">{String(i + 1).padStart(2, "0")}</span>
+                    <h2>{k.reiter}</h2>
+                    <p>{k.was}</p>
+                    <p className="r-sonstige-wn-warum"><span>Warum</span>{k.warum}</p>
+                  </article>
+                ))}
+              </div>
+            </>
+          )}
+
+          {ebene === "team" && (
+            <>
+              <div className="on-raster zwei r-sonstige-wn-raster">
+                {TEAM.map((t, i) => (
+                  <article key={t.titel} className="on-karte r-sonstige-wn-karte" style={{ ["--i" as any]: i }}>
+                    <h2>{t.titel}</h2>
+                    <p>{t.text}</p>
+                    <span className="on-marke-chip r-sonstige-wn-wo"><i className="on-punkt-farbe blau" aria-hidden="true" />Wo: {t.wo}</span>
+                  </article>
+                ))}
+              </div>
+              <section className="r-sonstige-wn-regeln" aria-labelledby="r-sonstige-wn-regeln-h">
+                <div className="r-sonstige-wn-regeln-kopf"><i className="on-punkt-farbe warn" aria-hidden="true" /><h2 id="r-sonstige-wn-regeln-h">Drei Sätze, die immer gelten</h2></div>
+                <ol>
+                  <li>Der Kunde sieht sofort, was du einträgst — schreib es so, wie du es ihm am Telefon sagen würdest.</li>
+                  <li>Sag, was wir tun und bis wann du dich meldest. Nie, was ein Brief „bedeutet“, nie, was ein Amt entscheiden wird.</li>
+                  <li>Fristen entstehen nur durch dich beim Versand. Der Fristenwächter erfindet keine.</li>
+                </ol>
+              </section>
+            </>
+          )}
+
+          {ebene === "technik" && (
+            <>
+              <Architektur />
+              <div className="on-raster zwei r-sonstige-wn-raster">
+                {TECHNIK.map((t, i) => (
+                  <article key={t.bereich} className="on-karte r-sonstige-wn-karte" style={{ ["--i" as any]: i + 1 }}>
+                    <h2>{t.bereich}</h2>
+                    <ul className="r-sonstige-wn-liste">
+                      {t.details.map((d, j) => <li key={j}>{d}</li>)}
+                    </ul>
+                  </article>
+                ))}
+              </div>
+            </>
+          )}
+
+          {ebene === "zeit" && (
+            <section className="on-karte r-sonstige-wn-zeitkarte" aria-label="Wann welcher Teil live ging">
+              <ol className="r-sonstige-wn-zeit">
+                {ZEIT.map((z, i) => (
+                  <li key={i} style={{ ["--i" as any]: i }}>
+                    <time>{z.wann}</time>
+                    <i aria-hidden="true" />
+                    <p>{z.was}</p>
+                  </li>
+                ))}
+              </ol>
+              <p className="r-sonstige-wn-herkunft">
+                Alle Teile wurden von der Berater-Sitzung gebaut, von TFO geprüft und live gestellt. Entscheidungen stehen im Register ab E-150.
+              </p>
+            </section>
+          )}
+        </div>
+      </Seite>
+    </>
   );
+}
+
+function Extern() {
+  return <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false"><path d="M14 4.5h5.5V10M19.5 4.5l-8 8M17 13.5v5a1 1 0 0 1-1 1H5.5a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1h5" /></svg>;
 }
 
 /** Der Weg eines Klicks — vom Kunden bis zurück zum Kunden. */
 function Fluss() {
   const schritte = ["Kunde tippt", "Bereich", "Auftrag bei dir", "Du handelst", "Kunde sieht es"];
   return (
-    <div style={{ background: "#fff", border: `1px solid ${LINIE}`, borderRadius: 16, padding: "14px 18px", overflowX: "auto" }}>
-      <div style={{ display: "flex", alignItems: "center", gap: 8, minWidth: 620 }}>
+    <section className="on-karte r-sonstige-wn-fluss" aria-labelledby="r-sonstige-wn-fluss-h" style={{ ["--i" as any]: 0 }}>
+      <div className="on-karte-kopf"><div><h2 id="r-sonstige-wn-fluss-h">Der Weg eines Klicks</h2><p>Vom Kunden bis zurück zum Kunden – in fünf Schritten.</p></div></div>
+      <ol className="r-sonstige-fluss">
         {schritte.map((s, i) => (
-          <div key={s} style={{ display: "flex", alignItems: "center", gap: 8 }}>
-            <div style={{ padding: "10px 14px", borderRadius: 12, background: i === 2 ? BLAU : GRUND, color: i === 2 ? "#fff" : TEXT, fontWeight: 600, fontSize: 13.5, whiteSpace: "nowrap", border: `1px solid ${i === 2 ? BLAU : LINIE}` }}>{s}</div>
-            {i < schritte.length - 1 && <span aria-hidden="true" style={{ color: LEISE }}>→</span>}
-          </div>
+          <li key={s} className={i === 2 ? "an" : undefined} style={{ ["--i" as any]: i }}>
+            <span aria-hidden="true">{i + 1}</span>{s}
+          </li>
         ))}
-      </div>
-      <p style={{ margin: "10px 0 0", fontSize: 13, color: LEISE }}>Brief, Antrag, Anliegen, Bescheid: immer derselbe Weg. Der Kunde sieht unter Vorgänge, wo seine Sache liegt und bis wann.</p>
-    </div>
+      </ol>
+      <p className="r-sonstige-wn-fuss">Brief, Antrag, Anliegen, Bescheid: immer derselbe Weg. Der Kunde sieht unter Vorgänge, wo seine Sache liegt und bis wann.</p>
+    </section>
   );
 }
 
-/** Die Schichten — was mit wem spricht. */
+/** Die Schichten — was mit wem spricht. Rechner: Schaubild mit Pfeilen; Handy: dieselben Schichten untereinander. */
 function Architektur() {
-  const box = (x: number, y: number, w: number, h: number, t: string, sub: string, dunkel = false) => (
+  const TINTE = "#1d1d1f"; const LEISE = "#6e6e73"; const LINIE = "#d2d2d7"; const PFEIL = "#8e8e93";
+  // Unterzeilen zweizeilig, wo sie sonst über den Kasten liefen; die Linien laufen zwischen den Kästen (E-567).
+  const box = (x: number, y: number, w: number, t: string, sub: string[], dunkel = false) => (
     <g key={t}>
-      <rect x={x} y={y} width={w} height={h} rx={12} fill={dunkel ? NAVY : "#fff"} stroke={dunkel ? NAVY : LINIE} />
-      <text x={x + w / 2} y={y + 24} textAnchor="middle" fontSize={13} fontWeight={700} fill={dunkel ? "#fff" : TEXT}>{t}</text>
-      <text x={x + w / 2} y={y + 42} textAnchor="middle" fontSize={11} fill={dunkel ? "rgba(255,255,255,.75)" : LEISE}>{sub}</text>
+      <rect x={x} y={y} width={w} height={66} rx={14} fill={dunkel ? TINTE : "#fff"} stroke={dunkel ? TINTE : LINIE} />
+      <text x={x + w / 2} y={y + (sub.length > 1 ? 23 : 28)} textAnchor="middle" fontSize={13} fontWeight={500} fill={dunkel ? "#fff" : TINTE}>{t}</text>
+      {sub.map((zeile, i) => (
+        <text key={zeile} x={x + w / 2} y={y + (sub.length > 1 ? 41 : 46) + i * 14} textAnchor="middle" fontSize={11} fill={dunkel ? "rgba(255,255,255,.78)" : LEISE}>{zeile}</text>
+      ))}
     </g>
   );
-  const pfeil = (x1: number, y1: number, x2: number, y2: number) => <line key={`${x1}-${y1}-${x2}`} x1={x1} y1={y1} x2={x2} y2={y2} stroke={LEISE} strokeWidth={1.5} markerEnd="url(#p)" />;
+  const pfeil = (x1: number, y1: number, x2: number, y2: number) => <line key={`${x1}-${y1}-${x2}-${y2}`} x1={x1} y1={y1} x2={x2} y2={y2} stroke={PFEIL} strokeWidth={1.5} markerEnd="url(#r-sonstige-pfeil)" />;
+  const kasten = (t: string, sub: string, dunkel = false) => (
+    <div className={`r-sonstige-kasten${dunkel ? " dunkel" : ""}`}><b>{t}</b><small>{sub}</small></div>
+  );
+  const runter = <span className="r-sonstige-schicht-pfeil" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"><path d="M12 4v15M6 13l6 6 6-6" /></svg></span>;
   return (
-    <div style={{ background: "#fff", border: `1px solid ${LINIE}`, borderRadius: 16, padding: "12px 12px 6px", overflowX: "auto" }}>
-      <svg viewBox="0 0 900 230" width="100%" style={{ minWidth: 640, display: "block" }} role="img" aria-label="Architektur des Kundenbereichs">
-        <defs><marker id="p" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill={LEISE} /></marker></defs>
-        {box(20, 30, 180, 56, "Handy des Kunden", "/app · React · Service Worker")}
-        {box(20, 130, 180, 56, "Öffentlich", "/app/login · /app/demo · Unterschrift-Link")}
-        {box(300, 30, 200, 56, "Server /api/fiaon", "Express · requireKunde · Wortwand", true)}
-        {box(300, 130, 200, 56, "Läufe", "Fristenwächter · Monatsbericht · Push")}
-        {box(600, 30, 140, 56, "Postgres", "11 neue Tabellen")}
-        {box(600, 130, 140, 56, "Mailwerk", "mailSenden · Brevo")}
-        {box(770, 80, 110, 56, "Team", "Aufträge · Vorgang-Seite")}
-        {pfeil(200, 58, 298, 58)}
-        {pfeil(200, 158, 298, 70)}
-        {pfeil(500, 58, 598, 58)}
-        {pfeil(400, 86, 400, 128)}
-        {pfeil(500, 158, 598, 158)}
-        {pfeil(500, 70, 768, 100)}
-        {pfeil(500, 150, 768, 118)}
+    <section className="on-karte r-sonstige-wn-architektur" aria-labelledby="r-sonstige-wn-arch-h" style={{ ["--i" as any]: 0 }}>
+      <div className="on-karte-kopf"><div><h2 id="r-sonstige-wn-arch-h">Die Schichten</h2><p>Was mit wem spricht.</p></div></div>
+      <svg className="r-sonstige-arch-gross" viewBox="0 0 900 240" width="100%" role="img" aria-label="Architektur des Kundenbereichs">
+        <defs><marker id="r-sonstige-pfeil" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill={PFEIL} /></marker></defs>
+        {box(20, 28, 190, "Handy des Kunden", ["/app · React", "Service Worker"])}
+        {box(20, 150, 190, "Öffentlich", ["/app/login · /app/demo", "Unterschrift-Link"])}
+        {box(300, 28, 210, "Server /api/fiaon", ["Express · requireKunde", "Wortwand"], true)}
+        {box(300, 150, 210, "Läufe", ["Fristenwächter · Monatsbericht", "Push"])}
+        {box(590, 14, 150, "Postgres", ["11 neue Tabellen"])}
+        {box(590, 164, 150, "Mailwerk", ["mailSenden · Brevo"])}
+        {box(770, 89, 112, "Team", ["Aufträge", "Vorgang-Seite"])}
+        {pfeil(210, 61, 298, 61)}
+        {pfeil(210, 183, 298, 78)}
+        {pfeil(510, 61, 588, 61)}
+        {pfeil(405, 94, 405, 148)}
+        {pfeil(510, 183, 588, 183)}
+        {pfeil(506, 94, 768, 114)}
+        {pfeil(506, 150, 768, 130)}
       </svg>
-      <p style={{ margin: "6px 6px 4px", fontSize: 13, color: LEISE }}>Der Server ist die einzige Wahrheit. Der Browser rechnet nichts selbst — außer dem Weg (shared/fiaon-rahmenweg.ts), und den rechnet er mit derselben Funktion, die später auch die Akte nutzt.</p>
-    </div>
+      <div className="r-sonstige-schichten" role="img" aria-label="Architektur des Kundenbereichs, von oben nach unten">
+        <div className="r-sonstige-schicht">{kasten("Handy des Kunden", "/app · React · Service Worker")}{kasten("Öffentlich", "/app/login · /app/demo · Unterschrift-Link")}</div>
+        {runter}
+        <div className="r-sonstige-schicht eins">{kasten("Server /api/fiaon", "Express · requireKunde · Wortwand", true)}</div>
+        {runter}
+        <div className="r-sonstige-schicht">{kasten("Postgres", "11 neue Tabellen")}{kasten("Läufe", "Fristenwächter · Monatsbericht · Push")}</div>
+        {runter}
+        <div className="r-sonstige-schicht">{kasten("Mailwerk", "mailSenden · Brevo")}{kasten("Team", "Aufträge · Vorgang-Seite")}</div>
+      </div>
+      <p className="r-sonstige-wn-fuss">Der Server ist die einzige Wahrheit. Der Browser rechnet nichts selbst — außer dem Weg (shared/fiaon-rahmenweg.ts), und den rechnet er mit derselben Funktion, die später auch die Akte nutzt.</p>
+    </section>
   );
 }

@@ -24,7 +24,10 @@
 // (`/agent/crm/kunden/:id/rechnung-vorschau`), die nichts sendet. Eine Vorschau,
 // die schon etwas auslöst, macht den zweiten Klick zur Lüge.
 // ═══════════════════════════════════════════════════════════════════════════
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
+// E-567: das neue Aussehen im Office (Präfix .r-kundenakte-rb-, nur unter dem neuen Rahmen wirksam).
+import "@/styles/office-raum-kundenakte.css";
 
 export interface RechnungVorschau {
   ok: boolean;
@@ -76,6 +79,22 @@ export function RechnungBestaetigung({
   const [neueMail, setNeueMail] = useState("");
   const [traegtNach, setTraegtNach] = useState(false);
   const [nachtragFehler, setNachtragFehler] = useState<string | null>(null);
+  // ── E-567: DAS FENSTER HÄNGT AM BODY ─────────────────────────────────────
+  // VORHER stand es als festes Fenster IN der Akte — in einer Glasfläche (backdrop-filter) wird position:fixed
+  // an diese Fläche gebunden statt an den Bildschirm. NACHHER per Portal am body; Esc schließt (außer beim Senden),
+  // der Fokus springt hinein und beim Schließen dorthin zurück, wo er war.
+  const blattRef = useRef<HTMLDivElement | null>(null);
+  const laeuftRef = useRef(laeuft);
+  laeuftRef.current = laeuft;
+  const abbrechenRef = useRef(onAbbrechen);
+  abbrechenRef.current = onAbbrechen;
+  useEffect(() => {
+    const vorher = document.activeElement as HTMLElement | null;
+    const t = window.setTimeout(() => blattRef.current?.focus({ preventScroll: true }), 30);
+    const taste = (e: KeyboardEvent) => { if (e.key === "Escape" && !laeuftRef.current) { e.preventDefault(); abbrechenRef.current(); } };
+    window.addEventListener("keydown", taste);
+    return () => { window.clearTimeout(t); window.removeEventListener("keydown", taste); vorher?.focus?.({ preventScroll: true }); };
+  }, []);
 
   // ══════════════════════════════════════════════════════════════════════════
   // DIE VORSCHAU SAGT, WARUM SIE NICHT KAM (19.08.2026)
@@ -181,19 +200,22 @@ export function RechnungBestaetigung({
     await laden();
   };
 
-  return (
-    <div className="fixed inset-0 z-[400] flex items-end sm:items-center justify-center p-3"
+  if (typeof document === "undefined") return null;
+  return createPortal(
+    <div className="fixed inset-0 z-[400] flex items-end sm:items-center justify-center p-3 r-kundenakte-rb"
          style={{ background: "rgba(15,23,42,.5)", backdropFilter: "blur(3px)" }}
-         role="dialog" aria-modal="true" aria-label="Zahlungsdaten senden">
-      <div className="w-full max-w-[430px] bg-white rounded-2xl border border-slate-200 p-4 sm:p-5"
+         role="dialog" aria-modal="true" aria-label="Zahlungsdaten senden"
+         onMouseDown={(e) => { if (e.target === e.currentTarget && !laeuft) onAbbrechen(); }}>
+      <div ref={blattRef} tabIndex={-1} className="w-full max-w-[430px] bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 r-kundenakte-rb-blatt"
            style={{ boxShadow: "0 24px 60px -20px rgba(15,23,42,.4)" }}>
-        <h2 className="text-[15px] font-bold text-slate-900">Das bekommt {kundeName}</h2>
+        <span className="r-kundenakte-rb-auge">Zahlungsdaten senden</span>
+        <h2 className="text-[15px] font-bold text-slate-900 r-kundenakte-rb-titel">Das bekommt {kundeName}</h2>
 
         {!v && !fehler && (
           <p className="text-[12.5px] text-slate-500 mt-2">Wird geprüft …</p>
         )}
         {fehler && (
-          <p className="text-[12.5px] mt-2" style={{ color: "#b91c1c" }}>{fehler}</p>
+          <p className="text-[12.5px] mt-2 r-kundenakte-rb-fehlertext" role="alert" style={{ color: "#b91c1c" }}>{fehler}</p>
         )}
 
         {v && (
@@ -210,7 +232,7 @@ export function RechnungBestaetigung({
                 dem Telefon niemand (AGENTS.md). Jetzt gibt es in JEDEM
                 Sperrfall einen Satz. */}
             {(v.hinweis || !v.moeglich) && (
-              <p className="text-[12.5px] mt-2.5 px-3 py-2 rounded-xl leading-relaxed"
+              <p className={`text-[12.5px] mt-2.5 px-3 py-2 rounded-xl leading-relaxed r-kundenakte-rb-hinweis${v.weitereOffen > 0 || !v.moeglich ? " warn" : ""}`}
                  data-fiaon="rechnung-hinweis"
                  style={v.weitereOffen > 0 || !v.moeglich
                    ? { background: "rgba(180,83,9,.09)", border: "1px solid rgba(180,83,9,.28)", color: "#92400e" }
@@ -229,7 +251,7 @@ export function RechnungBestaetigung({
                 SOLL, gehört auch dann auf den Bildschirm, wenn es gerade nicht
                 rausgehen kann. */}
             {(v.paket || v.betragCents != null || v.verwendungszweck || v.ref) && (
-              <div className="mt-3 text-[13px]" data-fiaon="rechnung-vorschau-angaben">
+              <div className="mt-3 text-[13px] r-kundenakte-rb-angaben" data-fiaon="rechnung-vorschau-angaben">
                 {([
                   ["Paket", v.paket ?? "— ohne Paketnamen —", null],
                   ["Betrag", v.betragText ?? geld(v.betragCents) ?? "wird jetzt gesetzt",
@@ -248,10 +270,10 @@ export function RechnungBestaetigung({
                        className="flex items-baseline justify-between gap-3 py-1.5 border-b border-slate-100 last:border-0">
                     <span className="text-[11.5px] uppercase tracking-[.06em] text-slate-400 shrink-0">{k}</span>
                     <span className="text-right">
-                      <span className={`font-semibold break-all ${v.empfaenger || k !== "An" ? "text-slate-900" : ""}`}
+                      <span className={`font-semibold break-all r-kundenakte-rb-wert${v.empfaenger || k !== "An" ? " text-slate-900" : " fehlt"}`}
                             style={!v.empfaenger && k === "An" ? { color: "#b45309" } : undefined}>{w}</span>
                       {marke && (
-                        <span className="block text-[11px] font-semibold mt-0.5"
+                        <span className={`block text-[11px] font-semibold mt-0.5 r-kundenakte-rb-marke${k === "Betrag" ? " warn" : ""}`}
                               data-fiaon={k === "Betrag" ? "betrag-warnmarke" : "empfaenger-quelle"}
                               style={{ color: k === "Betrag" ? "#b45309" : "#64748b" }}>
                           {marke}
@@ -275,25 +297,26 @@ export function RechnungBestaetigung({
                 <div className="flex flex-wrap gap-1.5 mt-1.5">
                   <input value={neueMail} onChange={(e) => setNeueMail(e.target.value)}
                          placeholder="E-Mail nachtragen" type="email" inputMode="email"
-                         aria-label="E-Mail nachtragen"
-                         className="flex-1 min-w-[180px] px-2.5 py-2 text-[12.5px] rounded-xl border border-slate-200" />
+                         aria-label="E-Mail nachtragen" aria-invalid={nachtragFehler ? true : undefined}
+                         onKeyDown={(e) => { if (e.key === "Enter" && !traegtNach && /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(neueMail.trim())) void nachtragen(); }}
+                         className="flex-1 min-w-[180px] px-2.5 py-2 text-[12.5px] rounded-xl border border-slate-200 r-kundenakte-rb-feld" />
                   <button type="button"
                           disabled={traegtNach
                             || !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(neueMail.trim())}
                           onClick={() => void nachtragen()}
-                          className="px-3 py-2 rounded-xl text-[12px] font-semibold bg-white border border-slate-300 text-slate-700 disabled:opacity-40">
+                          className="px-3 py-2 rounded-xl text-[12px] font-semibold bg-white border border-slate-300 text-slate-700 disabled:opacity-40 r-kundenakte-rb-leise">
                     {traegtNach ? "Speichert …" : "Speichern"}
                   </button>
                 </div>
                 {nachtragFehler && (
-                  <p className="text-[11.5px] mt-1" style={{ color: "#b91c1c" }}>{nachtragFehler}</p>
+                  <p className="text-[11.5px] mt-1 r-kundenakte-rb-fehlertext" role="alert" style={{ color: "#b91c1c" }}>{nachtragFehler}</p>
                 )}
               </div>
             )}
 
             <div className="flex gap-2 mt-4">
               <button type="button" onClick={onAbbrechen}
-                      className="flex-1 px-3 py-2.5 rounded-xl text-[13px] font-semibold bg-white border border-slate-200 text-slate-600">
+                      className="flex-1 px-3 py-2.5 rounded-xl text-[13px] font-semibold bg-white border border-slate-200 text-slate-600 r-kundenakte-rb-leise">
                 Abbrechen
               </button>
               {/* ── DER GESPERRTE KNOPF MUSS GESPERRT AUSSEHEN ──────────────
@@ -308,7 +331,7 @@ export function RechnungBestaetigung({
                       onClick={() => void onSenden(v.ref ?? null)}
                       data-fiaon="rechnung-senden"
                       title={v.moeglich ? undefined : (v.hinweis ?? "Senden ist nicht möglich.")}
-                      className="flex-1 px-3 py-2.5 rounded-xl text-[13px] font-bold"
+                      className={`flex-1 px-3 py-2.5 rounded-xl text-[13px] font-bold r-kundenakte-rb-senden${v.moeglich && !laeuft ? " an" : ""}`}
                       style={v.moeglich && !laeuft
                         ? { background: "#1d4ed8", color: "#fff" }
                         : { background: "#f1f5f9", color: "#94a3b8",
@@ -321,7 +344,7 @@ export function RechnungBestaetigung({
                 dorthin, wo der Finger war — nicht in einen Kurzhinweis, der
                 verschwindet, während der Agent dem Kunden zuhört. */}
             {sendeFehler && (
-              <p className="text-[12.5px] mt-3 px-3 py-2 rounded-xl leading-relaxed font-semibold"
+              <p className="text-[12.5px] mt-3 px-3 py-2 rounded-xl leading-relaxed font-semibold r-kundenakte-rb-sendefehler"
                  data-fiaon="rechnung-sendefehler" role="alert"
                  style={{
                    background: "rgba(185,28,28,.08)",
@@ -330,13 +353,14 @@ export function RechnungBestaetigung({
                 Nicht versandt: {sendeFehler}
               </p>
             )}
-            <p className="text-[11px] text-slate-400 mt-2 leading-relaxed">
+            <p className="text-[11px] text-slate-400 mt-2 leading-relaxed r-kundenakte-rb-fuss">
               Der Server prüft die Bestellung noch einmal. Wurde sie zwischenzeitlich
               getauscht, wird der Versand abgelehnt statt falsch ausgeführt.
             </p>
           </>
         )}
       </div>
-    </div>
+    </div>,
+    document.body,
   );
 }

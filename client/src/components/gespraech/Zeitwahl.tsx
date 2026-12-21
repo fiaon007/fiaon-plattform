@@ -89,7 +89,7 @@ export function Zeitwahl({ slots, tag, setTag, wert, setWert, ohne }: {
               </div>
             ))}
           </>
-        ) : <p className="zw-leer">Wählen Sie links einen Tag, dann sehen Sie hier die freien Zeiten.</p>}
+        ) : <p className="zw-leer">Wählen Sie einen Tag, dann sehen Sie hier die freien Zeiten.</p>}
       </div>
     </div>
   );

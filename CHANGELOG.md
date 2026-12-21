@@ -5,6 +5,16 @@ Jede Änderung am System bekommt hier einen Eintrag im selben Commit:
 
 ---
 
+## 21.12.2026 — E-617: Terminseite beim Vorsorge-Partner, „Ihr Terminbuch“ für den Partner, neue Mails
+
+- **Warum:** Die Selbstbuchung (E-487) war gebaut, aber bis heute kam kein einziger Termin zustande: Die Mail war nie freigegeben, und die Karte im Kundenbereich erschien nur ohne überfällige Rate, also bei fast niemandem. Dazu fehlten Foto, Direktkontakt, Verschieben, Kalender, Ergebnis und Erinnerungen. Ein abgesagter Termin blieb beim Partner stehen und sperrte seine Uhrzeit.
+- **Was jetzt gilt:** Die Seite `/gespraech/<persönlicher Link>` (alte Links `/vorsorge/…` gelten weiter) zeigt den Partner mit Foto, Themen als Fragen des Kunden, Kalender mit freien Zeiten und eine Terminkarte, die sich mitschreibt. Der Kunde bucht bis zu vier Themen, gibt auf Wunsch eine Nachricht oder eine andere Nummer mit, verschiebt und sagt selbst ab. Der Partner hat „Ihr Terminbuch“: nächster Termin groß, Tag für Tag, Wochenkalender, Kalender-Abo, eigene Zeiten je Wochentag mit Pausen und Urlaub, Profil mit Foto, Ergebnis mit einem Klick. Beide bekommen Mails mit Kalenderdatei, der Kunde eine Erinnerung am Vortag und eine Stunde vorher, der Partner morgens seinen Tag.
+- **Regeln:** „Finanzierung“ und „Eigene vier Wände“ erscheinen nur, wenn der Partner die Erlaubnis bestätigt (§ 34k, § 34i GewO), dann mit dem Satz „Achtung! Kreditaufnahme kostet Geld.“. Nichts verknüpft einen Kredit mit einer Versicherung (§ 492a BGB, § 7a VVG). FIAON erfährt nur, ob das Gespräch stattfand. An Kunden gehen nur Büroanschrift und das, was der Partner im Profil hinterlegt, nie seine Vertragsanschrift. Neuer Einwilligungstext, Fassung KOOP-EW-SELBST-2026-12-21. Auf Terminseite und Partnerbereich läuft keine Messung.
+- **Versand:** Maras Einladung (neu geschrieben) und eine Erinnerung nach sieben Tagen bleiben AUS, bis Justin im Mailwerk freigibt; neuer Kreis „Alle zahlenden Kunden“. Hinweis am Knopf: Rechtlich sicher ist die Karte im Kundenbereich.
+- **Wo:** `client/src/pages/vorsorge.tsx`, `client/src/pages/partner-raum.tsx`, `client/src/components/gespraech/`, `shared/fiaon-partner-gespraech.ts`, `server/lib/fiaon-partner-gespraech.ts`, Migration 147, Prüfstand `scripts/pruef-partner-gespraech.ts`. Foto: Chefbüro › Geschäftspartner › Dokumente (Art „Foto für die Terminseite“) oder Partnerbereich › Mein Profil.
+
+---
+
 ## 21.12.2026 — E-616: Das Portal gratuliert zur eingetragenen Gesellschaft
 
 - **Warum:** War eine Gesellschaft frisch eingetragen, begrüßte das Fenster den Kunden nur mit „Neu für Sie“. Zwei Unterlagen zur Unterschrift hießen dort beide gleich, und beim Formular SS-4 stand „direkt hier im Portal“, obwohl es mit Stift unterschrieben wird.

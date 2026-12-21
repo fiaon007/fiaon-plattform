@@ -7,6 +7,9 @@
 // Namen, Nummern und Adressen sind ausgedacht (Telefon 0000-Bereich, E-Mail @beispiel.de).
 // ═══════════════════════════════════════════════════════════════════════════
 import { NETZ_PREISE, type NetzBereich } from "@shared/fiaon-partnernetz";
+import { GESPRAECH_THEMEN } from "@shared/fiaon-partner-gespraech";
+import { koopBeginnzeiten, koopTagPlus, koopTerminTagMoeglich, type KoopZeiten } from "@shared/fiaon-koop-lieferung";
+import type { Gespraech, VorsorgeSicht } from "@/pages/partner-raum";
 
 const VOR = ["Sarah", "Thomas", "Lena", "Jonas", "Miriam", "Daniel", "Aylin", "Marco", "Julia", "Kevin", "Nadine", "Patrick", "Svenja", "Mehmet", "Katrin", "Florian", "Ivana", "Tobias", "Melanie", "Sebastian", "Anja", "Lukas", "Elif", "Stefan", "Carina", "Dominik", "Jessica", "René", "Sandra", "Marcel"];
 const NACH = ["Krüger", "Meier", "Becker", "Wolf", "Schulz", "Hoffmann", "Yilmaz", "Neumann", "Lange", "Schmitt", "Braun", "Zimmermann", "Hartmann", "Koch", "Richter", "Klein", "Petrović", "Schröder", "Weber", "Fuchs", "Keller", "Lorenz", "Demir", "Vogel", "Frank", "Berger", "Kaiser", "Engel", "Busch", "Seidel"];
@@ -116,5 +119,68 @@ export function demoSicht(bereich: NetzBereich, jetzt = new Date()): any {
     },
     gruende: GRUENDE,
     kontakte, rechnungen, verlauf,
+    ...(bereich === "vorsorge" ? { vorsorge: demoTerminbuch(jetzt), berechnungAusgesetzt: true, rechnungen: [], stand: demoStand(jetzt) } : {}),
+  };
+}
+
+// ═══════════════════════════════════════════════════════════════════════════
+// E-617: „Ihr Terminbuch“ mit erfundenen Beispieldaten — Demo-Zugang und Vorschau.
+// ═══════════════════════════════════════════════════════════════════════════
+const DEMO_ZEITEN: KoopZeiten = {
+  tage: [1, 2, 3, 4, 5, 6], von: "09:00", bis: "20:00", dauerMin: 60, pufferMin: 0, arten: ["telefon", "video", "vor_ort"],
+  woche: { 1: [{ von: "09:00", bis: "12:00" }, { von: "13:00", bis: "19:00" }], 2: [{ von: "10:00", bis: "20:00" }], 3: [{ von: "09:00", bis: "12:00" }, { von: "13:00", bis: "19:00" }], 4: [{ von: "10:00", bis: "20:00" }], 5: [{ von: "09:00", bis: "15:00" }], 6: [{ von: "10:00", bis: "13:00" }] },
+};
+const DEMO_LEUTE: [string, string[], string, string | null][] = [
+  ["Sarah Krüger", ["familie", "sparen"], "telefon", "Wir bekommen im Frühjahr unser zweites Kind."], ["Thomas Meier", ["altersvorsorge"], "video", null], ["Aylin Demir", ["finanzierung", "absicherung"], "telefon", "Ich plane ein Auto und möchte vorher alles sauber durchsprechen."],
+  ["Jonas Becker", ["ueberblick"], "vor_ort", "Bringe meinen Ordner mit."], ["Miriam Wolf", ["zusatz"], "telefon", null], ["Marco Petrović", ["immobilie", "absicherung"], "video", "Wir schauen uns gerade Wohnungen an."],
+  ["Lena Hoffmann", ["sparen", "altersvorsorge"], "telefon", null], ["Mehmet Yilmaz", ["absicherung"], "telefon", "Am liebsten nach der Arbeit."], ["Nadine Schulz", ["familie"], "vor_ort", null], ["Florian Richter", ["finanzierung"], "telefon", null], ["Katrin Vogel", ["altersvorsorge", "ueberblick"], "video", null], ["Tobias Lange", ["sparen"], "telefon", null],
+];
+/** Berliner Wandzeit → ISO (Winter/Sommer über formatToParts). */
+function berlinIso(tag: string, min: number): string {
+  const roh = new Date(`${tag}T${String(Math.floor(min / 60)).padStart(2, "0")}:${String(min % 60).padStart(2, "0")}:00Z`);
+  const h = Number(new Intl.DateTimeFormat("de-DE", { timeZone: "Europe/Berlin", hour: "2-digit", hour12: false }).formatToParts(roh).find((p) => p.type === "hour")?.value);
+  return new Date(roh.getTime() - ((h - Math.floor(min / 60) + 24) % 24) * 3600e3).toISOString();
+}
+const demoStand = (jetzt: Date) => ({
+  angebotId: 0, ref: "FIAON-IA-KDEMO01", partnerName: "Muster", aktiv: true, sperre: null, ruht: null, startRahmen: null, woche: { geliefert: 7, wunsch: 25, montag: "" }, monat: { monat: jetzt.toISOString().slice(0, 7), geliefert: 12 },
+  ersatzOffen: 0, zeiten: DEMO_ZEITEN, themen: [], preisCents: 0, zeitenText: "",
+});
+export function demoTerminbuch(jetzt = new Date(), profil?: Partial<VorsorgeSicht["profil"]>): VorsorgeSicht {
+  const heute = new Intl.DateTimeFormat("sv-SE", { timeZone: "Europe/Berlin" }).format(jetzt);
+  const titel = (k: string) => GESPRAECH_THEMEN.find((t) => t.key === k)?.titel ?? k;
+  const g: Gespraech[] = []; const belegt = new Set<string>();
+  const setzen = (i: number, iso: string, rest: Partial<Gespraech> = {}) => {
+    const [name, themen, art, nachricht] = DEMO_LEUTE[i % DEMO_LEUTE.length]; belegt.add(iso);
+    g.push({
+      id: 900 + g.length, name, telefon: `0157 0000 ${String(2100 + i * 37).slice(-4)}`, email: `${name.toLowerCase().replace(/[^a-z ]/g, "").replace(" ", ".")}@beispiel.de`, themen: themen.map(titel), nachricht,
+      termin: iso, dauerMin: 60, art, artText: art === "video" ? "Video" : art === "vor_ort" ? "In Ihrem Büro" : "Telefon", abgesagt: false, abgesagtVon: null, ergebnis: null, neu: false,
+      gebuchtAm: new Date(jetzt.getTime() - (i + 1) * 5 * 3600e3).toISOString(), verschobenVon: null, keinKontakt: false, ics: "#",
+      einwilligung: { am: jetzt.toISOString(), selbst: true, wortlaut: "Ich möchte ein kostenloses Gespräch … (Beispiel)" }, ...rest,
+    });
+  };
+  // Heute: einer in einer guten halben Stunde (auf die nächste halbe Stunde gerundet), dann die nächsten Tage in den freien Zeiten.
+  const gleich = new Date(Math.ceil((jetzt.getTime() + 25 * 60e3) / 1800e3) * 1800e3);
+  const st = Number(new Intl.DateTimeFormat("de-DE", { timeZone: "Europe/Berlin", hour: "2-digit", hour12: false }).formatToParts(gleich).find((p) => p.type === "hour")?.value);
+  // Abends und nachts wirkt ein Termin „in 30 Minuten“ falsch: Dann beginnt das Buch morgen.
+  const spaet = st < 8 || st >= 20;
+  if (!spaet) setzen(0, gleich.toISOString(), { neu: true });
+  let i = spaet ? 0 : 1;
+  for (let n = 1; n <= 14 && i < 10; n++) {
+    const tag = koopTagPlus(heute, n); const m = koopBeginnzeiten(DEMO_ZEITEN, tag);
+    for (const k of [[1, 4], [2], [0, 3, 6], [5]][n % 4]) if (m[k] != null && i < 10) { setzen(i, berlinIso(tag, m[k]), i === 2 || i === 4 ? { neu: true } : i === 5 ? { verschobenVon: "kunde" } : {}); i++; }
+  }
+  let zurueck = 1;
+  for (const [j, r] of ([[10, null], [11, "gefuehrt"], [6, "folgetermin"], [8, "gefuehrt"], [3, "nicht_erreicht"]] as [number, string | null][])) {
+    let tag = koopTagPlus(heute, -zurueck); while (!koopBeginnzeiten(DEMO_ZEITEN, tag).length) tag = koopTagPlus(heute, -(++zurueck));
+    const m = koopBeginnzeiten(DEMO_ZEITEN, tag); setzen(j, berlinIso(tag, m[(j * 2) % m.length]), { ergebnis: r }); zurueck++;
+  }
+  const frei: VorsorgeSicht["frei"] = [];
+  for (let n = 1; n <= 21; n++) { const tag = koopTagPlus(heute, n); if (koopTerminTagMoeglich(tag, heute)) for (const m of koopBeginnzeiten(DEMO_ZEITEN, tag)) { const iso = berlinIso(tag, m); if (!belegt.has(iso)) frei.push({ iso, tag, zeit: `${String(Math.floor(m / 60)).padStart(2, "0")}:${String(m % 60).padStart(2, "0")}` }); } }
+  const p = { name: "Max Muster", herrFrau: "Herr Muster", rolle: "selbstständiger Vermögensberater, Partner von FIAON", foto: null, vorstellung: null, telefon: "0157 00000000", email: "max.muster@beispiel.de", buero: { strasse: "Musterstraße 1", plzOrt: "40000 Musterstadt", karte: "#" }, angaben: null, ...profil };
+  return {
+    neu: true, profil: p,
+    profilEingabe: { rolle: p.rolle.split(",")[0], vorstellung: p.vorstellung ?? "", telefon: p.telefon ?? "", email: p.email ?? "", meldungAn: "", video: "", angaben: p.angaben ?? "", finanzierungOk: true, themenAus: [] },
+    themenAlle: GESPRAECH_THEMEN.map((t) => ({ key: t.key, titel: t.titel, frage: t.frage, erlaubnis: !!t.erlaubnis })),
+    seiteVorschau: "#", kalenderAbo: { webcal: "#", adresse: "https://www.fiaon.com/kalender", google: "#" }, frei, gespraeche: g,
   };
 }

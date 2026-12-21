@@ -904,6 +904,8 @@ function Router() {
       <Route path="/termin/:token" component={TerminPage} />
       <Route path="/zustimmung/:token" component={ZustimmungPage} />
       <Route path="/unterlagen/:token" component={UnterlagenLinkPage} />
+      {/* E-617: /gespraech/<persönlicher Link> ist die neue Adresse; /vorsorge/… aus älteren Mails gilt weiter. */}
+      <Route path="/gespraech/:token" component={VorsorgePage} />
       <Route path="/vorsorge/:token" component={VorsorgePage} />
       <Route path="/mitarbeiter/abschluss/:token" component={MitarbeiterAbschlussPage} />
       <Route path="/zahlung/:paymentRef/danke" component={ZahlungDankePage} />

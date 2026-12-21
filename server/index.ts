@@ -74,6 +74,8 @@ app.use((req, res, next) => {
         .replace(/\/unterlagen\/\d+\.\d+\.[^/?]+/, "/unterlagen/…")
         // E-487 (09.11.2026): der persönliche Vorsorge-Link (Token im Pfad, server/routes/fiaon-koop.ts).
         .replace(/\/koop\/vorsorge\/[^/?]+/, "/koop/vorsorge/…")
+        // E-617: der Partnerbereich — der Link ohne Ablauf ist der Schlüssel zu Namen und Nummern seiner Kunden.
+        .replace(/\/koop\/partner\/[^/?]+/, "/koop/partner/…")
         // „Mein Auftrag" (Kunde) und die Office-/Leitungsrouten dazu: dieselbe Nummer, derselbe Schutz.
         .replace(/\/global\/(auftrag|mein-auftrag|auftraege|angebot)\/[^/?]+/, "/global/$1/…")
         // E-526 (17.11.2026): der Gründungsbogen — gemeinsamer UND persönlicher Link im Pfad.
@@ -84,7 +86,7 @@ app.use((req, res, next) => {
       // E-423: auch die Chefbüro-Wege (/chef/global/…) — „Nur Link erzeugen“ antwortet mit dem Einladungslink.
       // E-487: die Vorsorge-Seite antwortet mit Name und Terminen des Kunden — nur die Anfrage-Zeile ins Protokoll.
       const ohneAntwort = /\/api\/fiaon\/((agent|admin|chef)\/)?global\//.test(path) || /\/zugang-uebergabe(\/|$)/i.test(path)
-        || /\/api\/fiaon\/koop\/vorsorge\//.test(path);
+        || /\/api\/fiaon\/koop\/(vorsorge|partner)\//.test(path);
       let logLine = `${req.method} ${pfadOhneToken} ${res.statusCode} in ${duration}ms`;
       if (capturedJsonResponse && !ohneAntwort) {
         logLine += ` :: ${JSON.stringify(capturedJsonResponse)}`;

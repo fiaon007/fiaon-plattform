@@ -111,11 +111,11 @@ export default function MailwerkVorsorge({ testAdresse }: { testAdresse: string 
   return (
     <section className="cz-block mv" data-mailwerk-vorsorge>
       <header>
-        <h2>Ihr Vorsorge-Überblick — Maras Einladung</h2>
+        <h2>Terminseite beim Vorsorge-Partner — Maras Einladung</h2>
         <p>
           Eine Mail je Kunde mit persönlichem Link (30 Tage): Themen festhalten und auf Wunsch selbst einen Termin beim
           Vorsorge-Partner buchen. <b>Sie geht erst raus, wenn du freigibst</b> — höchstens {stand.heute.deckel} am Tag,
-          {" "}{stand.fenster}, gleichmäßig über den Tag, je Mensch genau eine.
+          {" "}{stand.fenster}, je Mensch eine und nach sieben Tagen höchstens eine Erinnerung.
         </p>
       </header>
 
@@ -180,6 +180,8 @@ export default function MailwerkVorsorge({ testAdresse }: { testAdresse: string 
       </div>
       {gesperrtGrund && (!e.an || !darf) && <p className="cm-fein mv-grund">{gesperrtGrund}</p>}
       {wartetGrund && <p className="cm-fein mv-grund">{wartetGrund}</p>}
+      {/* E-617 (Rechtsprüfung 21.12.2026): § 7 Abs. 3 UWG deckt nur EIGENE ähnliche Leistungen — vor dem Knopf sichtbar. */}
+      <p className="cm-fein mv-grund">Gut zu wissen: Der sichere Weg ist die Karte im Kundenbereich, sie läuft ohne diese Mail. Die Mail selbst ist Werbung an Kunden ohne eigenes Ja, dabei bleibt ein Abmahn-Risiko.</p>
       <p className="cm-fein">
         Vorschau und Prüfversand senden nie an Kunden — dort führen Knopf und Abmeldelink auf die Vorschau-Seite; der Prüfversand
         geht nur an die gespeicherte Testadresse und trägt den Beispielnamen Max Mustermann. Nie an A, B

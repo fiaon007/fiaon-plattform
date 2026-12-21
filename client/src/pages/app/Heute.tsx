@@ -166,9 +166,10 @@ export function Heute({ b, rw, basis, post, demo, briefAn = true }: { b: Bereich
         </Link>
       )}
 
-      {/* E-386 (16.10.2026): Vorsorge und Absicherung — ein kostenloses Partner-Gespräch. Ruhig, nur wenn Zahlung und Raten
-          in Ordnung sind; ob die Karte überhaupt erscheint, entscheidet der Server (Partner aktiv, keine Sperre, kein Global). */}
-      {b.stufe.bezahlt && !rw.raten.ueberfaellig && <PartnerGespraechKarte kundeRef={b.kunde.ref} demo={demo} />}
+      {/* E-386/E-617: das kostenlose Partner-Gespräch. Ob die Karte erscheint, entscheidet der Server (Partner aktiv, keine Sperre,
+          kein Global). E-617 (21.12.2026): auch mit überfälliger Rate — vorher sahen sie deshalb fast keine Kunden, und
+          genau dort helfen Ordnung und ein guter Rat. */}
+      {b.stufe.bezahlt && <PartnerGespraechKarte kundeRef={b.kunde.ref} demo={demo} />}
 
       <section className="ap-abschnitt ap-auf v4">
         <div className="ap-karte" style={{ display: "flex", alignItems: "center", gap: 14 }}>

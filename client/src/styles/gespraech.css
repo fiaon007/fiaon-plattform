@@ -1,0 +1,215 @@
+/* ═══════════════════════════════════════════════════════════════════════════
+   DIE TERMINSEITE BEIM PARTNER (E-617, 21.12.2026) — /gespraech/<persönlicher Link>, dazu Terminkarte (.tk) und Zeitwahl (.zw)
+
+   Der Grund des Auftakts trägt die Farben vom rechten Rand des Porträts (warmes Studiograu): So steht der Mensch im Raum der
+   Seite, das Foto bleibt unverändert und wird nur zugeschnitten. Navy kommt aus dem Anzug, das feine Karo der Terminkarte
+   aus seinem Stoff. Blau (#1D4ED8/#288DFA) heißt nur: hier handeln, das ist gewählt. Schrift Inter, dünn und groß.
+   Handy zuerst: 16 px Rand, Felder ab 16 px, Ziele ab 44 px, keine klebenden Leisten.
+   ═══════════════════════════════════════════════════════════════════════════ */
+.gs, .tk, .zw {
+  --navy: #14213d; --tiefe: #0d1830; --tinte: #14213d; --leise: #56617a; --blau: #1d4ed8; --licht: #288dfa;
+  --linie: rgba(20, 33, 61, .14); --weich: cubic-bezier(.22, .8, .2, 1);
+  box-sizing: border-box;
+}
+.gs *, .gs *::before, .gs *::after, .tk *, .zw * { box-sizing: border-box; min-width: 0; }
+.gs {
+  color-scheme: light; min-height: 100vh; min-height: 100dvh; background: #fff; color: var(--tinte); overflow-x: clip;
+  font-family: Inter, system-ui, -apple-system, "Segoe UI", sans-serif; font-size: 17px; line-height: 1.55; font-weight: 400; -webkit-font-smoothing: antialiased;
+}
+.gs button { font: inherit; color: inherit; cursor: pointer; }
+.gs a { color: inherit; }
+.gs h1, .gs h2, .gs p, .gs blockquote { margin: 0; }
+.gs :focus-visible { outline: 2px solid var(--licht); outline-offset: 3px; border-radius: 6px; }
+
+/* ── Auftakt ─────────────────────────────────────────────────────────────── */
+.gs-vorschau { padding: 10px 16px; text-align: center; font-size: 14px; background: var(--navy); color: #dbe6fb; }
+.gs-auftakt { position: relative; background: #e1e5e8; overflow: hidden; }
+.gs-bild { height: min(106vw, 520px); overflow: hidden; }
+.gs-bild img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 6%; animation: gs-bild 1.8s var(--weich) both; transform-origin: 60% 30%; }
+@keyframes gs-bild { from { transform: scale(1.07); opacity: 0; } to { transform: none; opacity: 1; } }
+.gs-worte { position: relative; padding: 0 16px 40px; display: grid; gap: 28px; }
+.gs-marke { position: absolute; left: 16px; top: calc(-1 * min(106vw, 520px) + 20px); color: var(--navy); line-height: 0; }
+.ohne-foto .gs-marke { position: static; padding-top: 24px; }
+.gs-text { display: grid; gap: 18px; justify-items: start; padding-top: 28px; }
+.gs-gebucht .gs-text { justify-items: stretch; }
+.gs-text > * { animation: gs-auf .9s var(--weich) both; }
+.gs-text > :nth-child(2) { animation-delay: .08s; } .gs-text > :nth-child(3) { animation-delay: .16s; } .gs-text > :nth-child(4) { animation-delay: .24s; }
+@keyframes gs-auf { from { opacity: 0; transform: translateY(22px); } to { opacity: 1; transform: none; } }
+.gs-gruss { font-size: 17px; color: #3b465e; }
+.gs h1 { font-weight: 300; font-size: clamp(38px, 10.6vw, 74px); line-height: 1.02; letter-spacing: -.035em; text-wrap: balance; color: var(--tiefe); }
+.gs-lead { max-width: 33em; font-size: clamp(17px, 1.5vw, 20px); line-height: 1.55; font-weight: 300; color: #2b3650; }
+.gs-wer { display: grid; gap: 2px; padding-top: 18px; border-top: 1px solid var(--linie); font-size: 15px; color: #3b465e; }
+.gs-wer b { font-weight: 500; font-size: 17px; color: var(--tiefe); }
+
+.gs-tun { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 22px; }
+.gs-tun.leise { gap: 4px 26px; }
+.gs-knopf {
+  display: inline-flex; align-items: center; justify-content: center; min-height: 54px; padding: 0 28px; border: 0; border-radius: 999px; text-decoration: none;
+  background: var(--blau); color: #fff !important; font-size: 17px; font-weight: 500; letter-spacing: -.01em; transition: background .2s, transform .2s var(--weich), box-shadow .2s;
+  box-shadow: 0 14px 30px -14px rgba(29, 78, 216, .75);
+}
+.gs-knopf:hover { background: #1a45c0; transform: translateY(-1px); }
+.gs-knopf:active { transform: translateY(1px); }
+.gs-knopf:disabled { background: #c3cbdb; box-shadow: none; transform: none; cursor: default; }
+.gs-knopf.still { background: transparent; color: var(--navy) !important; box-shadow: inset 0 0 0 1px rgba(20, 33, 61, .28); }
+.gs-knopf.still:hover { background: rgba(255, 255, 255, .5); }
+.gs-knopf.breit { width: 100%; min-height: 60px; }
+.gs-naechste { display: grid; gap: 1px; justify-items: start; min-height: 54px; padding: 4px 0; border: 0; background: none; text-align: left; font-size: 16px; font-weight: 500; }
+.gs-naechste span { font-size: 14px; font-weight: 400; color: #3b465e; }
+.gs-naechste:hover { color: var(--blau); }
+.gs-leise { min-height: 44px; padding: 0; border: 0; background: none; font-size: 16px; color: var(--blau); text-decoration: underline; text-decoration-color: rgba(29, 78, 216, .35); text-underline-offset: 5px; }
+.gs-leise:hover { text-decoration-color: currentColor; }
+.gs-leise:disabled { color: var(--leise); text-decoration: none; cursor: default; }
+.gs-hinweis { padding: 14px 18px; border-radius: 14px; background: rgba(255, 255, 255, .6); }
+.gs-meldung { padding: 12px 16px; border-radius: 12px; font-size: 16px; }
+.gs-meldung.gut { background: #e7f0ff; color: #173a8f; } .gs-meldung.schlecht { background: #fdeceb; color: #8d1f17; }
+.gs-blatt { display: grid; gap: 20px; padding: 20px; border-radius: 20px; background: #fff; box-shadow: 0 30px 60px -40px rgba(13, 24, 48, .5); }
+
+/* ── Buchen ──────────────────────────────────────────────────────────────── */
+.gs-buchung { padding: 56px 16px 64px; scroll-margin-top: 0; }
+.gs-innen { max-width: 1180px; margin: 0 auto; }
+.gs-schritte { display: grid; gap: 72px; }
+.gs-schritt { display: grid; gap: 22px; scroll-margin-top: 28px; justify-items: stretch; }
+.gs h2 { font-weight: 300; font-size: clamp(28px, 7vw, 42px); line-height: 1.1; letter-spacing: -.028em; color: var(--tiefe); text-wrap: balance; }
+.gs-fein { margin-top: -12px !important; color: var(--leise); }
+.gs-fragen { display: grid; border-top: 1px solid var(--linie); }
+.gs-fragen button {
+  position: relative; display: grid; grid-template-columns: 28px minmax(0, 1fr); gap: 2px 16px; align-items: center; min-height: 76px; padding: 16px 0; border: 0; border-bottom: 1px solid var(--linie);
+  background: none; text-align: left; transition: padding .35s var(--weich), color .2s;
+}
+.gs-fragen svg { grid-row: 1 / span 2; color: #a9b3c6; transition: color .2s; }
+.gs-fragen svg circle { fill: transparent; transition: fill .25s; }
+.gs-fragen svg path { stroke-dasharray: 100; stroke-dashoffset: 100; transition: stroke-dashoffset .35s .05s var(--weich); }
+.gs-frage { font-size: clamp(19px, 5vw, 25px); line-height: 1.25; font-weight: 300; letter-spacing: -.015em; }
+.gs-thema { grid-column: 2; font-size: 15px; color: var(--leise); transition: color .2s; }
+.gs-fragen .an { color: var(--blau); }
+.gs-fragen .an svg { color: var(--blau); } .gs-fragen .an svg circle { fill: var(--blau); } .gs-fragen .an svg path { stroke-dashoffset: 0; }
+.gs-fragen .an .gs-thema { color: var(--blau); }
+.gs-fragen button:disabled { opacity: .4; cursor: default; }
+.gs-kredit { font-size: 15px; font-weight: 500; }
+.gs-arten { display: flex; flex-wrap: wrap; gap: 8px; }
+.gs-arten button { display: grid; justify-items: center; align-content: center; min-height: 52px; padding: 6px 22px; border: 1px solid var(--linie); border-radius: 999px; background: #fff; font-size: 16px; line-height: 1.2; transition: background .2s, color .2s, border-color .2s; }
+.gs-arten small { font-size: 13px; opacity: .75; }
+.gs-arten button:hover { border-color: var(--navy); }
+.gs-arten .an { background: var(--navy); border-color: var(--navy); color: #fff; }
+.gs-schritt.wartet > :not(h2) { opacity: .45; }
+.gs-schritt { transition: opacity .3s; }
+.gs-feld { display: grid; gap: 4px; } .gs-feld > .gs-leise { justify-self: start; }
+.gs-feld label { display: grid; gap: 8px; font-size: 15px; color: #3b465e; }
+.gs-feld input, .gs-feld textarea { width: 100%; padding: 14px 16px; border: 1px solid rgba(20, 33, 61, .28); border-radius: 14px; background: #fff; color: var(--tinte); font: 400 17px/1.45 Inter, system-ui, sans-serif; resize: vertical; }
+.gs-feld input[aria-invalid="true"] { border-color: #b3261e; }
+.gs-feld small { font-size: 14px; color: var(--leise); }
+.gs-ja { display: grid; gap: 16px; padding: 22px; border-radius: 20px; background: #f1f3f5; }
+.gs-ja p { font-size: 16px; line-height: 1.6; color: #2b3650; }
+.gs-ja label { display: flex; gap: 14px; align-items: center; min-height: 44px; font-size: 17px; cursor: pointer; }
+.gs-ja input { flex: none; width: 26px; height: 26px; margin: 0; accent-color: var(--blau); cursor: pointer; }
+.gs-karte-seite { display: none; }
+
+/* ── Zeitwahl ────────────────────────────────────────────────────────────── */
+.zw { display: grid; gap: 28px; color: var(--tinte); }
+.zw button { font: inherit; color: inherit; cursor: pointer; }
+.zw-kopf { display: flex; align-items: center; justify-content: space-between; min-height: 44px; margin-bottom: 8px; }
+.zw-kopf b { font-weight: 500; font-size: 18px; }
+.zw-kopf button { width: 44px; height: 44px; border: 0; border-radius: 50%; background: none; display: inline-grid; place-items: center; }
+.zw-kopf button:hover:not(:disabled) { background: #eef1f6; } .zw-kopf button:disabled { opacity: .25; cursor: default; }
+.zw-raster { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; justify-items: center; }
+.zw-raster small { padding: 6px 0; font-size: 13px; color: var(--leise); }
+.zw-raster button { width: 100%; max-width: 54px; aspect-ratio: 1; border: 0; border-radius: 50%; background: #eaf1ff; color: var(--blau); font-size: 17px; font-weight: 500; font-variant-numeric: tabular-nums; transition: background .2s, color .2s, transform .2s var(--weich); }
+.zw-raster button:hover:not(:disabled) { background: #d5e3ff; }
+.zw-raster button:disabled { background: none; color: #a4adbd; font-weight: 400; cursor: default; }
+.zw-raster .an, .zw-raster .an:hover:not(:disabled) { background: var(--blau); color: #fff; transform: scale(1.04); }
+.zw-zeiten { display: grid; gap: 18px; align-content: start; }
+.zw-tag { margin: 0; min-height: 44px; display: flex; align-items: center; font-size: 18px; font-weight: 500; }
+.zw-zeiten small { display: block; margin-bottom: 8px; font-size: 14px; color: var(--leise); }
+.zw-reihe { display: grid; grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); gap: 8px; }
+.zw-reihe button { min-height: 50px; border: 1px solid var(--linie); border-radius: 14px; background: #fff; font-size: 17px; font-variant-numeric: tabular-nums; transition: background .18s, color .18s, border-color .18s; }
+.zw-reihe button:hover { border-color: var(--blau); color: var(--blau); }
+.zw-reihe .an, .zw-reihe .an:hover { background: var(--blau); border-color: var(--blau); color: #fff; }
+.zw-leer { margin: 0; color: var(--leise); }
+
+/* ── Die Terminkarte ─────────────────────────────────────────────────────── */
+.tk {
+  position: relative; display: grid; gap: 22px; padding: 22px; border-radius: 22px; color: #fff; overflow: hidden; font-family: Inter, system-ui, sans-serif;
+  background:
+    repeating-linear-gradient(90deg, rgba(140, 175, 235, .11) 0 1px, transparent 1px 46px),
+    repeating-linear-gradient(0deg, rgba(140, 175, 235, .11) 0 1px, transparent 1px 46px),
+    linear-gradient(155deg, #1c2c50 0%, #101c38 62%, #0c162d 100%);
+  box-shadow: 0 34px 60px -34px rgba(13, 24, 48, .75), inset 0 1px 0 rgba(255, 255, 255, .14);
+}
+.tk-kopf { display: flex; align-items: center; gap: 14px; }
+.tk-kopf small { display: block; font-size: 14px; color: #a9bbdd; } .tk-kopf b { font-weight: 500; font-size: 18px; letter-spacing: -.01em; }
+.tk-foto { width: 46px; height: 46px; border-radius: 50%; object-fit: cover; object-position: 58% 13%; flex: none; }
+.tk-siegel { width: 44px; height: 44px; margin-left: auto; color: #8fc0ff; }
+.tk-siegel circle, .tk-siegel path { stroke-dasharray: 100; animation: tk-zeichnen .9s .25s var(--weich) both; } .tk-siegel path { animation-delay: .8s; animation-duration: .5s; }
+@keyframes tk-zeichnen { from { stroke-dashoffset: 100; } to { stroke-dashoffset: 0; } }
+.tk-wann { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: end; gap: 14px; min-height: 76px; }
+.tk-tag { font-size: 78px; line-height: .86; font-weight: 300; letter-spacing: -.055em; font-variant-numeric: tabular-nums; }
+.tk-monat { display: block; font-size: 16px; line-height: 1.35; color: #cfdcf4; padding-bottom: 1px; }
+.tk-uhr { font-size: 30px; line-height: 1; font-weight: 300; letter-spacing: -.02em; font-variant-numeric: tabular-nums; padding-bottom: 3px; }
+.tk-themen { display: flex; flex-wrap: wrap; gap: 8px; min-height: 34px; align-items: center; }
+.tk-themen span { padding: 6px 13px; border-radius: 999px; font-size: 15px; line-height: 1.35; background: rgba(150, 185, 245, .17); }
+.tk-fuss { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 4px 16px; padding-top: 16px; border-top: 1px solid rgba(255, 255, 255, .14); font-size: 15px; color: #cfdcf4; }
+.tk-linie { display: block; height: 1px; margin: 12px 0; background: rgba(255, 255, 255, .3); width: 100%; } .tk-linie.kurz { width: 54px; } .tk-linie.mittel { width: 60%; } .tk-linie.rechts { margin-left: auto; }
+.tk-schreibt { animation: tk-schreibt .55s var(--weich) both; }
+@keyframes tk-schreibt { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+.tk-gross { padding: 26px; } .tk-gross .tk-tag { font-size: clamp(70px, 20vw, 118px); } .tk-gross .tk-uhr { font-size: clamp(30px, 8.4vw, 44px); }
+
+/* ── Satz, Ablauf, Direktkontakt, Fuß ────────────────────────────────────── */
+.gs-satz { max-width: 900px; margin: 0 auto !important; padding: 24px 16px 72px; }
+.gs-satz p { font-size: clamp(25px, 6vw, 40px); line-height: 1.25; font-weight: 300; letter-spacing: -.025em; text-wrap: balance; } .gs-satz cite { display: block; margin-top: 18px; font-style: normal; color: var(--leise); }
+.gs-ablauf { display: grid; gap: 34px; padding: 56px 16px; background: linear-gradient(180deg, #e2e7eb, #dfe3e6); }
+.gs-ablauf h2 { font-size: 24px; margin-bottom: 8px; } .gs-ablauf p { max-width: 32em; color: #2b3650; }
+.gs-direkt { padding: 64px 16px; color: #fff; background:
+    repeating-linear-gradient(90deg, rgba(140, 175, 235, .07) 0 1px, transparent 1px 92px), repeating-linear-gradient(0deg, rgba(140, 175, 235, .07) 0 1px, transparent 1px 92px), linear-gradient(160deg, #1a2a4d, #0c162d); }
+.gs-direkt h2 { color: #fff; }
+.gs-wege { display: grid; margin-top: 28px; border-top: 1px solid rgba(255, 255, 255, .2); }
+.gs-wege a { display: grid; gap: 4px; padding: 20px 0; border-bottom: 1px solid rgba(255, 255, 255, .2); text-decoration: none; transition: color .2s; }
+.gs-wege a:hover { color: #9cc7ff; } .gs-wege small { font-size: 15px; color: #a9bbdd; } .gs-wege b { font-weight: 300; font-size: clamp(19px, 5.2vw, 27px); line-height: 1.25; letter-spacing: -.02em; overflow-wrap: anywhere; }
+.gs-fuss { display: grid; gap: 14px; justify-items: start; padding: 36px 16px 48px; font-size: 14px; color: var(--leise); } .gs-fuss p { max-width: 72em; } .gs-fuss .gs-leise { font-size: 14px; }
+.gs-recht { display: flex; gap: 22px; font-size: 14px; } .gs-recht a { text-decoration: underline; text-underline-offset: 4px; color: var(--leise); display: inline-flex; align-items: center; min-height: 44px; }
+
+/* ── Kein Gespräch buchbar, Link abgelaufen ──────────────────────────────── */
+.gs-still { display: grid; align-content: space-between; gap: 40px; padding: 28px 16px; background: linear-gradient(180deg, #d6d7d2, #e2e7eb); color: var(--navy); }
+.gs-still > div { display: grid; gap: 18px; justify-items: start; max-width: 640px; } .gs-still h1 { font-size: clamp(34px, 8vw, 56px); }
+.gs-laedt { font-size: 20px; font-weight: 300; }
+
+@media (min-width: 700px) {
+  .gs-fragen button { grid-template-columns: 28px minmax(0, 1fr) auto; min-height: 72px; } .gs-fragen svg { grid-row: 1; } .gs-thema { grid-column: 3; }
+  .gs-fragen button:hover:not(:disabled) { padding-left: 10px; }
+  .zw { grid-template-columns: minmax(0, 390px) minmax(0, 1fr); gap: 48px; }
+  .gs-ablauf { grid-template-columns: repeat(3, minmax(0, 1fr)); padding: 72px max(32px, calc((100vw - 1180px) / 2)); }
+  .gs-direkt { padding: 88px max(32px, calc((100vw - 1180px) / 2)); } .gs-wege { grid-template-columns: repeat(3, minmax(0, auto)); justify-content: space-between; gap: 0 40px; } .gs-wege a { border-bottom: 0; }
+  .gs-fuss { padding-inline: max(32px, calc((100vw - 1180px) / 2)); }
+  .gs-buchung { padding: 96px max(32px, calc((100vw - 1180px) / 2)); }
+  .gs-knopf.breit { width: auto; justify-self: start; }
+  .gs-blatt { padding: 28px; }
+}
+@media (min-width: 680px) {
+  .gs h1 { font-size: clamp(42px, 6vw, 74px); }
+  /* Das Foto steht links bündig: Der angeschnittene Arm endet am Fensterrand, rechts geht der Fotohintergrund in den Seitengrund über. */
+  .gs-auftakt { display: grid; grid-template-columns: auto minmax(0, 1fr); min-height: min(860px, 100svh); background: linear-gradient(180deg, #d6d7d2 0%, #dfdfdf 33%, #dfe3e6 67%, #e2e7eb 100%); }
+  .gs-bild { height: 100%; max-height: 900px; width: min(42vw, 600px); position: relative; }
+  .gs-bild img { position: absolute; inset: 0; object-position: 56% 0; }
+  .gs-worte { padding: 34px clamp(24px, 6vw, 110px) 34px clamp(24px, 4vw, 72px); grid-template-rows: auto 1fr auto; }
+  .gs-marke, .ohne-foto .gs-marke { position: static; justify-self: end; padding: 0; }
+  .gs-text { align-content: center; padding-top: 0; gap: 24px; max-width: 720px; }
+  .gs-wer { grid-template-columns: auto 1fr; gap: 14px; align-items: baseline; }
+  .gs-auftakt.ohne-foto { grid-template-columns: minmax(0, 1fr); } .ohne-foto .gs-worte { padding-inline: max(32px, calc((100vw - 1180px) / 2)); }
+  .gs-gebucht .tk-gross { max-width: 520px; }
+}
+@media (min-width: 1100px) {
+  .gs-innen { display: grid; grid-template-columns: minmax(0, 1fr) 350px; gap: 72px; align-items: start; }
+  .gs-karte-seite { display: block; position: sticky; top: 40px; }
+  .gs-karte-handy { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .gs *, .gs *::before, .tk *, .zw * { animation: none !important; transition: none !important; }
+}
+
+/* ── Die Karte im Kundenbereich (/app › Heute) ───────────────────────────── */
+.gk-termin { display: block; text-decoration: none; }
+.gk { display: grid; grid-template-columns: 116px minmax(0, 1fr); overflow: hidden; border-radius: 22px; background: linear-gradient(180deg, #d6d7d2, #e2e7eb); color: #14213d; text-decoration: none; font-family: Inter, system-ui, sans-serif; }
+.gk img { width: 116px; height: 100%; min-height: 200px; object-fit: cover; object-position: 58% 8%; }
+.gk-text { display: grid; gap: 8px; align-content: center; justify-items: start; padding: 20px 20px 20px 18px; font-size: 15px; line-height: 1.45; }
+.gk-text b { font-size: 20px; line-height: 1.2; font-weight: 400; letter-spacing: -.015em; } .gk-text small { font-size: 14px; color: #3b465e; }
+.gk-text i { margin-top: 6px; padding: 11px 20px; border-radius: 999px; background: #1d4ed8; color: #fff; font-style: normal; font-weight: 500; }

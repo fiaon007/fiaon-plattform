@@ -4,7 +4,13 @@
 // Justin (09.11.2026): „für alle Privatkunden eine Mail, ob wer … mit der passenden Absicherung absichern will, und direkt
 // einen Termin beim Partner buchen“. Die Mail wirbt für FIAONs EIGENE Leistung, den Vorsorge-Überblick im Kundenbereich
 // (§ 7 Abs. 3 UWG: eigene ähnliche Leistung) — der Partner erscheint erst auf der persönlichen Seite, mit Namen, Rolle und
-// der Einwilligung im Wortlaut (server/lib/fiaon-vorsorge.ts). Deshalb steht hier kein Partnername.
+// der Einwilligung im Wortlaut (server/lib/fiaon-vorsorge.ts). Deshalb steht hier kein Partnername. E-617 (21.12.2026): neue Worte, eine Erinnerung.
+//
+// ── RECHTSLAGE (E-617, geprüft 21.12.2026) ────────────────────────────────
+// § 7 Abs. 3 UWG erlaubt Werbung per E-Mail ohne Einwilligung nur für EIGENE ähnliche Leistungen; auch mittelbare Werbung für
+// Dritte zählt (BGH VI ZR 225/17, EuGH C-654/23 Rn. 48). Der Umweg über die eigene Themenseite trägt also ein Restrisiko. Darum
+// bleibt der Versand AUS, bis Justin ihn bewusst freigibt; der sichere Weg ist die Karte im Kundenbereich und das Gespräch, das der
+// Kunde selbst beginnt.
 //
 // ── DAS IST WERBUNG — MIT ALLEM, WAS DAZUGEHÖRT ───────────────────────────
 // · Abmeldepflicht (ABMELDEPFLICHT im Motor): persönlicher Abmeldelink im Fuß und One-Click-Kopfzeilen (List-Unsubscribe,
@@ -31,22 +37,43 @@ ${signaturHtml(MARA_KARTE)}
 
 export const VORSORGE_VORLAGEN: Record<string, MailBaustein> = {
   vorsorge_ueberblick: {
-    betreff: "Neu in Ihrem Kundenbereich: Ihr Vorsorge-Überblick",
-    preheader: "In wenigen Minuten festhalten, was Ihnen wichtig ist — freiwillig und kostenlos.",
-    titel: "Ihr Vorsorge-Überblick",
+    betreff: "Eine Stunde nur für Ihre Pläne",
+    preheader: "Vorsorge, Sparen, Familie: Suchen Sie sich in Ruhe einen kostenlosen Termin aus.",
+    titel: "Worüber möchten Sie einmal in Ruhe sprechen?",
     marke: "Neu in Ihrem Kundenbereich",
+    kopfSatz: "Ihre Themenseite",
     absaetze: [
       "Guten Tag {{params.vorname}} {{params.nachname}}, hier ist Mara, die digitale Assistentin von FIAON.",
-      "Zu geordneten Finanzen gehört auch die Frage, was passiert, wenn etwas Unvorhergesehenes geschieht — im Beruf, bei der Gesundheit oder in der Familie.",
-      "Dafür gibt es in Ihrem Kundenbereich jetzt Ihren <b>Vorsorge-Überblick</b>. In wenigen Minuten halten Sie fest, welche Themen Ihnen wichtig sind, etwa Altersvorsorge, die Absicherung Ihrer Familie oder eine Krankenzusatzversicherung.",
-      "Wenn Sie möchten, buchen Sie dort direkt einen Termin für ein kostenloses Gespräch mit einem selbstständigen Partner aus dem FIAON-Partnernetzwerk. Wer das Gespräch führt, sehen Sie, bevor Sie etwas bestätigen.",
-      "Alles ist freiwillig und unverbindlich. FIAON berät nicht zu Versicherungen oder Geldanlagen und empfiehlt keine Produkte — Sie entscheiden in Ruhe. Ihre FIAON-Leistungen hängen davon nicht ab.",
+      "Manche Fragen schiebt man lange vor sich her. <b>Reicht das später einmal? Ist für die Familie gesorgt? Wie bleibt am Monatsende mehr übrig?</b>",
+      "Dafür gibt es jetzt Ihre persönliche Themenseite. Sie tippen an, was Sie beschäftigt, und suchen sich auf Wunsch gleich einen Termin für ein kostenloses Gespräch aus, zu einer Zeit, die Ihnen passt.",
+      "Wer das Gespräch führt, sehen Sie auf der Seite mit Bild, bevor Sie etwas bestätigen. Alles ist freiwillig, und Ihre FIAON-Leistungen sind davon unabhängig.",
       "Freundliche Grüße",
     ],
     signatur: KARTE_HTML,
     signaturText: "Mara Lindner\nDigitale Assistentin · FIAON Welcome-Team\nwelcome@fiaon.com",
-    knopf: { text: "Vorsorge-Überblick öffnen", url: "{{params.link}}" },
-    fussnote: `Der Link ist persönlich und 30 Tage gültig — bitte geben Sie ihn nicht weiter. ${WIDERSPRUCH_SATZ} Den Abmeldelink finden Sie ganz unten in dieser E-Mail.`,
+    knopf: { text: "Meine Themenseite öffnen", url: "{{params.link}}" },
+    fussnote: `Der Link ist persönlich und 30 Tage gültig, bitte geben Sie ihn nicht weiter. ${WIDERSPRUCH_SATZ} Den Abmeldelink finden Sie ganz unten in dieser E-Mail.`,
     abmeldeUrl: "{{params.abmelde_url}}",
+    rechtsSatz: "FIAON empfiehlt keine Versicherungen oder Geldanlagen und bekommt dafür keine Provision.",
+  },
+  // E-617 (21.12.2026): die eine Erinnerung — sieben Tage später, nur ohne Termin und ohne „kein Interesse“.
+  vorsorge_erinnerung: {
+    betreff: "Ihre Themenseite ist noch für Sie offen",
+    preheader: "Zwei Minuten, ein Thema, ein kostenloser Termin nach Ihrem Wunsch.",
+    titel: "Ihre Themenseite wartet noch auf Sie",
+    marke: "Kleine Erinnerung",
+    kopfSatz: "Ihre Themenseite",
+    absaetze: [
+      "Guten Tag {{params.vorname}} {{params.nachname}}, hier ist noch einmal Mara, die digitale Assistentin von FIAON.",
+      "Vor einer Woche habe ich Ihnen Ihre Themenseite geschickt. Falls es im Alltag untergegangen ist: Sie ist weiter für Sie offen. Ein Thema antippen, eine Zeit aussuchen, fertig.",
+      "Wenn Sie gerade anderes im Kopf haben, ist das völlig in Ordnung. Dann hören Sie dazu nichts mehr von mir.",
+      "Freundliche Grüße",
+    ],
+    signatur: KARTE_HTML,
+    signaturText: "Mara Lindner\nDigitale Assistentin · FIAON Welcome-Team\nwelcome@fiaon.com",
+    knopf: { text: "Thema und Zeit aussuchen", url: "{{params.link}}" },
+    fussnote: `Der Link ist persönlich, bitte geben Sie ihn nicht weiter. ${WIDERSPRUCH_SATZ} Den Abmeldelink finden Sie ganz unten in dieser E-Mail.`,
+    abmeldeUrl: "{{params.abmelde_url}}",
+    rechtsSatz: "FIAON empfiehlt keine Versicherungen oder Geldanlagen und bekommt dafür keine Provision.",
   },
 };

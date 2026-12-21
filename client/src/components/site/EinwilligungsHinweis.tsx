@@ -38,7 +38,9 @@ const INTERN = /^\/(agent|admin|chef|akte|Admindashboard|admindashboard|onboardi
 // die Vereinbarung mit Name, Anschrift und E-Mail des Gastes und die Liste der Unterlagen im Bild, und kurz der
 // Einladungscode in der Adresse. Kein Clarity, kein Pixel, kein Analytics, kein Hinweis.
 // 17.11.2026 (E-526): Ebenso der Gründungsbogen (/business/gruendung/…) — Geburtsdatum, Reisepass und Unterschrift im Bild.
-const OHNE_MESSUNG = /^\/(business\/angebot|business\/gruendung|zugang\/uebergabe|auszahlung-ausfuehren|datenraum\/(zugang|raum))(\/|$)/;
+// 21.12.2026 (E-617): Ebenso die persönliche Terminseite (/gespraech/…, /vorsorge/…) und der Partnerbereich (/partner/<Link>) — dort
+// stehen Namen, Nummern und Themen von Kunden im Bild, und der Link in der Adresse ist der Schlüssel.
+const OHNE_MESSUNG = /^\/(business\/angebot|business\/gruendung|zugang\/uebergabe|auszahlung-ausfuehren|datenraum\/(zugang|raum)|gespraech|vorsorge|partner\/FIAON-IA-[^/]+)(\/|$)/;
 
 export default function EinwilligungsHinweis() {
   // Auf Business-Seiten öffnen die Rechtsseiten im Rahmen von FIAON Global (lib/bereich.ts).

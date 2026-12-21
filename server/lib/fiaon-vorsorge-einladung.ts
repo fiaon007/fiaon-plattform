@@ -44,7 +44,7 @@ import {
 } from "./fiaon-mail-frequenz";
 import {
   VORSORGE_KREISE, VORSORGE_KREIS_TEXT, VORSORGE_SCHALTER, VORSORGE_SPERRGRUND_TEXT, VORSORGE_TAGESDECKEL, VORSORGE_SENDE_AB_MIN, VORSORGE_SENDE_BIS_MIN,
-  VORSORGE_FASSUNG, imVorsorgeKreis, vorsorgeEinstellungenAus, vorsorgeEmpfaenger, vorsorgeHeuteNicht, vorsorgeKreisAus, vorsorgeLaufDeckel,
+  VORSORGE_FASSUNG, imVorsorgeKreis, vorsorgeEinstellungenAus, vorsorgeEmpfaenger, vorsorgeHeuteNicht, vorsorgeErinnerungFaellig, vorsorgeKreisAus, vorsorgeLaufDeckel,
   vorsorgeSendezeit, vorsorgeSperrgrund, vorsorgeRollenZeile, vorsorgePartnerName, vorsorgePartnerBuchbar,
   type VorsorgeEinstellungen, type VorsorgeKreis, type VorsorgeMerkmale, type VorsorgeRuecksicht, type VorsorgeSperrgrund,
 } from "@shared/fiaon-vorsorge";
@@ -55,6 +55,10 @@ type Lauf = typeof sqlPool;
 
 /** Der Ereignisname — Vorlage server/mail/vorlagen/vorsorge.ts, Tür in make-webhook.ts, Register in make-events-registry.ts. */
 export const VORSORGE_EVENT = "vorsorge_ueberblick" as const;
+/** E-617: die EINE Erinnerung (sieben Tage später) — dieselbe Freigabe, dieselbe Tür, derselbe Tagesdeckel. */
+export const VORSORGE_ERINNERUNG_EVENT = "vorsorge_erinnerung" as const;
+export type VorsorgeMailArt = "erste" | "erinnerung";
+const eventFuer = (art: VorsorgeMailArt) => (art === "erinnerung" ? VORSORGE_ERINNERUNG_EVENT : VORSORGE_EVENT);
 /** Werbliche Mails (Rücksicht 20 h) — dieselbe Liste wie im Auskunft-Takt (WERBLICHE_EVENTS) plus dessen Angebot. */
 const WERBLICH = [
   "auskunft_angebot", "lead_followup", "lead_application_link", "lead_willkommen", "followup_48h", "antrag_erinnerung", "mara_aktion",
@@ -178,6 +182,10 @@ SELECT b.person_id, b.ref, b.vorname, b.nachname, b.email, b.aktiv_am, b.land,
                   AND COALESCE(mv.art, 'echt') = 'echt')
         OR COALESCE(b.email IN (SELECT LOWER(TRIM(mx.empfaenger)) FROM fiaon_mail_log mx WHERE mx.event = '${VORSORGE_EVENT}' AND mx.status = 'versandt'
                                  AND COALESCE(mx.art, 'echt') = 'echt' AND mx.empfaenger IS NOT NULL), FALSE)) AS versandt,
+       (SELECT MIN(ma.created_at) FROM fiaon_mail_log ma WHERE ma.person_id = b.person_id AND ma.event = '${VORSORGE_EVENT}' AND ma.status = 'versandt'
+          AND COALESCE(ma.art, 'echt') = 'echt') AS versandt_am,
+       EXISTS (SELECT 1 FROM fiaon_mail_log er WHERE er.person_id = b.person_id AND er.event = '${VORSORGE_ERINNERUNG_EVENT}' AND er.status = 'versandt'
+                 AND COALESCE(er.art, 'echt') = 'echt') AS erinnert,
        EXISTS (SELECT 1 FROM fiaon_mail_log m6 WHERE m6.person_id = b.person_id AND COALESCE(m6.art, 'echt') = 'echt' AND m6.status = 'versandt'
                  AND m6.created_at > NOW() - INTERVAL '6 hours') AS mail_6h,
        EXISTS (SELECT 1 FROM fiaon_mail_log w20 WHERE (w20.person_id = b.person_id OR LOWER(TRIM(w20.empfaenger)) = b.email)
@@ -206,6 +214,7 @@ export function menschAus(z: any): VorsorgeMensch {
       werbesperre: ja(z.werbesperre), abgemeldet: ja(z.abgemeldet), stopp: ja(z.stopp), unzustellbar: ja(z.unzustellbar), dsgvo: ja(z.dsgvo),
       global: ja(z.global), keinInteresse: ja(z.kein_interesse), widerrufen: ja(z.widerrufen), kontaktKuerzlich: ja(z.kontakt_kuerzlich),
       rateUeberfaellig: ja(z.rate_ueberfaellig), storniert: ja(z.storniert), nachStichtag: ja(z.nach_stichtag), versandt: ja(z.versandt),
+      versandtAm: z.versandt_am ? new Date(z.versandt_am).toISOString() : null, erinnert: ja(z.erinnert),
     },
     ruecksicht: { mail6h: ja(z.mail_6h), werbung20h: ja(z.werbung_20h), fehlversuch24h: ja(z.fehlversuch_24h), fehlversuche: Number(z.fehlversuche ?? 0) },
   };
@@ -261,14 +270,16 @@ export const VORSORGE_KEIN_TERMIN = "Sperre: Gerade ist bei keinem Vorsorge-Part
  * Jeder Grund beginnt mit „Sperre:“ — ein Urteil über den Menschen, keine Störung des Versands (außer VORSORGE_KEIN_TERMIN:
  * Das betrifft alle, der Takt hält dann an).
  */
-export async function vorsorgeSperre(personId: number, kreis: VorsorgeKreis): Promise<string | null> {
+export async function vorsorgeSperre(personId: number, kreis: VorsorgeKreis, art: VorsorgeMailArt = "erste"): Promise<string | null> {
   if (!Number.isInteger(personId) || personId <= 0) return "Sperre: ohne Person kein Vorsorge-Überblick.";
   const [m] = await menschenLesen([personId]);
   if (!m) return "Sperre: kein bezahltes Stufenpaket (A, B, C) — kein Vorsorge-Überblick.";
-  const grund = vorsorgeSperrgrund(m.merkmale);
+  const grund = vorsorgeSperrgrund(m.merkmale, kreis);
   if (grund) return `Sperre: ${VORSORGE_SPERRGRUND_TEXT[grund]} — kein Vorsorge-Überblick.`;
   if (!imVorsorgeKreis(kreis, m.merkmale)) return `Sperre: nicht im Kreis „${VORSORGE_KREIS_TEXT[kreis].titel}“ (erster Antrag vor dem Widerspruchs-Hinweis) — kein Vorsorge-Überblick.`;
-  if (m.merkmale.versandt) return "Sperre: hat den Vorsorge-Überblick schon bekommen — je Mensch genau eine Mail.";
+  if (art === "erinnerung") {
+    if (!vorsorgeErinnerungFaellig(m.merkmale, kreis)) return "Sperre: keine Erinnerung fällig (erste Mail fehlt, zu früh, zu spät oder schon erinnert).";
+  } else if (m.merkmale.versandt) return "Sperre: hat den Vorsorge-Überblick schon bekommen — je Mensch genau eine Mail.";
   const { koopKandidat } = await import("./fiaon-koop-lieferung");
   const k = await koopKandidat(personId);
   if (!k) return "Sperre: Akte fehlt — kein Vorsorge-Überblick.";
@@ -284,11 +295,11 @@ export async function vorsorgeSperre(personId: number, kreis: VorsorgeKreis): Pr
  * DIE TÜR IM MAIL-MOTOR (make-webhook.ts): Ohne Freigabe geht keine echte Mail dieses Ereignisses raus — auch nicht von
  * Hand —, und mit Freigabe nur an Menschen im eingestellten Kreis ohne Sperre. Prüfversände (test: true) prüft die Tür nicht.
  */
-export async function vorsorgeTuerSperre(personId: number | null): Promise<string | null> {
+export async function vorsorgeTuerSperre(personId: number | null, art: VorsorgeMailArt = "erste"): Promise<string | null> {
   if (!personId) return "Sperre: Vorsorge-Überblick nur an bekannte Kunden — ohne Person nicht.";
   const e = await vorsorgeEinstellungen();
   if (!e.an) return "Sperre: Die Mail „Ihr Vorsorge-Überblick“ ist nicht freigegeben (Chefbüro › Mailwerk) — nicht verschickt.";
-  return vorsorgeSperre(personId, e.kreis);
+  return vorsorgeSperre(personId, e.kreis, art);
 }
 
 /** Die Nutzlast der Mail — `vorschau`: Knopf und Abmeldelink zeigen auf die Vorschau-Seite, nie auf einen Kundenlink. */
@@ -319,7 +330,7 @@ const heuteNicht = new Map<number, string>();
 export async function vorsorgeHeuteVersandt(lauf: Lauf = sqlPool): Promise<number> {
   const [z] = (await lauf`
     SELECT COUNT(*)::int AS n FROM fiaon_mail_log
-     WHERE event = ${VORSORGE_EVENT} AND status = 'versandt' AND COALESCE(art, 'echt') = 'echt'
+     WHERE event = ANY(${[VORSORGE_EVENT, VORSORGE_ERINNERUNG_EVENT]}) AND status = 'versandt' AND COALESCE(art, 'echt') = 'echt'
        AND created_at >= date_trunc('day', NOW() AT TIME ZONE 'Europe/Berlin') AT TIME ZONE 'Europe/Berlin'`) as any[];
   return Number(z?.n ?? 0);
 }
@@ -329,6 +340,14 @@ export async function vorsorgeKandidaten(kreis: VorsorgeKreis, limit: number, op
   const alle = await menschenLesen(opts.nurPersonen ?? null);
   return alle
     .filter((m) => vorsorgeEmpfaenger(m.merkmale, kreis) && (opts.ruecksicht === false || !vorsorgeHeuteNicht(m.ruecksicht)))
+    .slice(0, Math.max(0, limit));
+}
+
+/** E-617: wer heute die eine Erinnerung bekommt — älteste Einladung zuerst. */
+export async function vorsorgeErinnerungen(kreis: VorsorgeKreis, limit: number, opts: { ruecksicht?: boolean; nurPersonen?: number[] | null; jetzt?: Date } = {}): Promise<VorsorgeMensch[]> {
+  return (await menschenLesen(opts.nurPersonen ?? null))
+    .filter((m) => vorsorgeErinnerungFaellig(m.merkmale, kreis, opts.jetzt) && (opts.ruecksicht === false || !vorsorgeHeuteNicht(m.ruecksicht)))
+    .sort((a, b) => String(a.merkmale.versandtAm).localeCompare(String(b.merkmale.versandtAm)))
     .slice(0, Math.max(0, limit));
 }
 
@@ -352,7 +371,10 @@ export async function vorsorgeTakt(opts: { jetzt?: Date; trocken?: boolean; nurP
     if (platz <= 0) return leer("dieser Lauf hat keinen Platz (gleichmäßig über den Tag)");
     const tag = berlinToday(opts.jetzt ?? new Date());
     for (const [id, t] of Array.from(heuteNicht)) if (t !== tag) heuteNicht.delete(id);
-    const faelle = (await vorsorgeKandidaten(e.kreis, platz + 10 + heuteNicht.size, { nurPersonen: opts.nurPersonen }))
+    // E-617: zuerst die fälligen Erinnerungen, dann neue Einladungen — beide in einem Deckel.
+    const erinnern = await vorsorgeErinnerungen(e.kreis, platz + 10 + heuteNicht.size, { nurPersonen: opts.nurPersonen, jetzt: opts.jetzt });
+    const neue = await vorsorgeKandidaten(e.kreis, platz + 10 + heuteNicht.size, { nurPersonen: opts.nurPersonen });
+    const faelle = [...erinnern.map((f) => ({ ...f, mailArt: "erinnerung" as VorsorgeMailArt })), ...neue.map((f) => ({ ...f, mailArt: "erste" as VorsorgeMailArt }))]
       .filter((f) => opts.trocken || !heuteNicht.has(f.personId));
     const erg: VorsorgeTaktErgebnis = { geprueft: faelle.length, mails: 0, uebersprungen: 0, gruende: {}, deckel: platz, ...(opts.trocken ? { plan: [] } : {}) };
     const zaehle = (g: string) => { const s = g.slice(0, 140); erg.gruende[s] = (erg.gruende[s] ?? 0) + 1; erg.uebersprungen++; };
@@ -368,15 +390,15 @@ export async function vorsorgeTakt(opts: { jetzt?: Date; trocken?: boolean; nurP
       if (!(await nochAn())) { erg.grund = "angehalten — Rest nicht gesendet"; break; }
       if (adressenImLauf.has(f.email)) { zaehle("Adresse in diesem Lauf schon angeschrieben"); continue; }
       try {
-        const nein = await vorsorgeSperre(f.personId, e.kreis);
+        const nein = await vorsorgeSperre(f.personId, e.kreis, f.mailArt);
         // Kein freier Termin mehr (Wunschmenge eben erreicht …) betrifft alle — anhalten, niemanden für heute überspringen.
         if (nein === VORSORGE_KEIN_TERMIN) { erg.grund = "kein freier Termin mehr beim Partner — Rest nicht gesendet"; break; }
         if (nein) { heuteNicht.set(f.personId, tag); zaehle(nein); continue; }
         adressenImLauf.add(f.email);
         const nutzlast = await vorsorgeNutzlast(f);
-        const v = await versendenUndProtokollieren(VORSORGE_EVENT, nutzlast, {
+        const v = await versendenUndProtokollieren(eventFuer(f.mailArt), nutzlast, {
           personId: f.personId, verlaufRef: f.ref,
-          verlaufText: `Vorsorge-Überblick: Maras Einladung per E-Mail (Kreis „${VORSORGE_KREIS_TEXT[e.kreis].titel}“, persönlicher Link ${VORSORGE_LINK_TAGE} Tage gültig). Werbung für die FIAON-eigene Leistung, ohne Partnernamen.`,
+          verlaufText: `Themenseite: Maras ${f.mailArt === "erinnerung" ? "Erinnerung" : "Einladung"} per E-Mail (Kreis „${VORSORGE_KREIS_TEXT[e.kreis].titel}“, persönlicher Link ${VORSORGE_LINK_TAGE} Tage gültig). Werbung für die FIAON-eigene Leistung, ohne Partnernamen.`,
         });
         if (v.status === "versandt") { erg.mails++; platz--; fehlerInFolge = 0; }
         else if (v.grund === VORSORGE_KEIN_TERMIN) { erg.grund = "kein freier Termin mehr beim Partner — Rest nicht gesendet"; break; }
@@ -442,14 +464,14 @@ export async function vorsorgeChefStand(): Promise<VorsorgeChefStand> {
     vorsorgeEinstellungen(), menschenLesen(), vorsorgeHeuteVersandt(), koopVorsorgePartner(), protokollLesen(),
     sqlPool`SELECT value FROM fiaon_settings WHERE key = 'mail_test_adresse'` as Promise<any[]>,
   ]);
-  const kreise: VorsorgeChefStand["kreise"] = { gruen: { gesamt: 0, offen: 0, versandt: 0 }, gruen_gelb: { gesamt: 0, offen: 0, versandt: 0 } };
+  const kreise: VorsorgeChefStand["kreise"] = { gruen: { gesamt: 0, offen: 0, versandt: 0 }, gruen_gelb: { gesamt: 0, offen: 0, versandt: 0 }, alle: { gesamt: 0, offen: 0, versandt: 0 } };
   const gesperrt = new Map<VorsorgeSperrgrund, number>();
-  const naechste: VorsorgeChefStand["naechste"] = { gruen: [], gruen_gelb: [] };
+  const naechste: VorsorgeChefStand["naechste"] = { gruen: [], gruen_gelb: [], alle: [] };
   for (const m of menschen) {
     const g = vorsorgeSperrgrund(m.merkmale);
-    if (g) { gesperrt.set(g, (gesperrt.get(g) ?? 0) + 1); continue; }
+    if (g) gesperrt.set(g, (gesperrt.get(g) ?? 0) + 1);
     for (const k of VORSORGE_KREISE) {
-      if (!imVorsorgeKreis(k, m.merkmale)) continue;
+      if (vorsorgeSperrgrund(m.merkmale, k) !== null || !imVorsorgeKreis(k, m.merkmale)) continue;
       kreise[k].gesamt++;
       if (m.merkmale.versandt) kreise[k].versandt++;
       else {
@@ -551,7 +573,7 @@ export async function vorsorgePruefversand(anRoh: unknown): Promise<{ ok: true; 
  * senden). Ist beim aktiven Partner gerade kein Termin frei, geht Freigeben trotzdem — der Takt wartet dann (partnerBuchbar).
  */
 export async function vorsorgeFreigeben(kreisRoh: unknown, wer: string): Promise<{ ok: true; vorher: VorsorgeEinstellungen; nachher: VorsorgeEinstellungen; offen: number } | { ok: false; error: string }> {
-  if (!(VORSORGE_KREISE as readonly string[]).includes(String(kreisRoh ?? ""))) return { ok: false, error: "Bitte zuerst einen Kreis wählen: Grün oder Grün + Gelb." };
+  if (!(VORSORGE_KREISE as readonly string[]).includes(String(kreisRoh ?? ""))) return { ok: false, error: "Bitte zuerst einen Kreis wählen." };
   const kreis = vorsorgeKreisAus(kreisRoh);
   if (!(await partnerAktiv())) return { ok: false, error: "Es gibt keinen aktiven Vorsorge-Partner — ohne Partner hätte die Seite nichts zu buchen." };
   const offen = (await vorsorgeKandidaten(kreis, 100_000, { ruecksicht: false })).length;

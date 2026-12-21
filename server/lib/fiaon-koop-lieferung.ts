@@ -24,21 +24,23 @@ import { readFileSync } from "node:fs";
 import path from "node:path";
 import { createHmac, timingSafeEqual } from "node:crypto";
 import { sqlPool } from "./db-pool";
-import { berlinToday, berlinZeitpunkt, berlinDatum, zeitZuMinuten, minutenZuZeit, formatBerlin } from "./fiaon-time";
+import { berlinToday, berlinZeitpunkt, berlinDatum, minutenZuZeit, formatBerlin } from "./fiaon-time";
 import { absoluteUrl } from "../fiaon-base-url";
 import { angebotLesen, type AngebotZeile } from "./fiaon-global-angebot";
 import { koopDatenAus, koopWahlAus } from "./fiaon-global-angebot-koop";
 import { koopEur, koopPartnerName, koopPartnerAnrede, koopPartnerGruss, koopModellVon, koopLiefertKontakte, KOOP_BEREICH, type KoopDaten } from "@shared/fiaon-global-angebot-koop";
 import {
   KOOP_EINWILLIGUNG_FASSUNG, KOOP_EINWILLIGUNG_FRAGE, KOOP_INTERESSE, KOOP_RECHNUNG_PAKET, KOOP_REKLAMATION_GRUENDE,
-  koopEinwilligungText, koopEinwilligungFassung, koopNotizGesperrt, koopPartnerImSatz, koopTerminArtText, koopZeitenAus, koopZeitenText, koopTerminTagMoeglich,
-  koopFeiertage, koopTagPlus, koopWochentag, koopWocheMontag, koopMonatText, koopMonatEnde, koopVormonat, koopKuerzel,
+  koopEinwilligungText, koopEinwilligungFassung, koopNotizGesperrt, koopPartnerImSatz, koopTerminArtText, koopZeitenAus, koopZeitenText, koopTerminTagMoeglich, koopBeginnzeiten,
+  koopTagPlus, koopWocheMontag, koopMonatText, koopMonatEnde, koopVormonat, koopKuerzel,
   koopReklamationGrundText, KOOP_STATUS_TEXT,
   type KoopZeiten, type KoopTerminArt, type KoopLieferStand, type KoopReklamationGrund, type KoopReklamationWahl, type KoopKontaktStatus,
   type KoopKanal,
 } from "@shared/fiaon-koop-lieferung";
 // E-487 (09.11.2026): die Selbstbuchung — Wortlaut in Ich-Form und seine Fassung (eine Quelle für Seite, Karte und Server).
-import { VORSORGE_FASSUNG, vorsorgeEinwilligungText, vorsorgeWortlaut } from "@shared/fiaon-vorsorge";
+import { VORSORGE_FASSUNG, VORSORGE_TEXTE, vorsorgeEinwilligungText, vorsorgeWortlaut } from "@shared/fiaon-vorsorge";
+// E-617 (21.12.2026): Terminseite und Partnerbereich — Themen, Profil, Ergebnis (Ablauf: server/lib/fiaon-partner-gespraech.ts).
+import { gespraechThemenAus, gespraechThemenFuer, gespraechThemenText, gespraechNummerPruefen, GESPRAECH_NACHRICHT_MAX } from "@shared/fiaon-partner-gespraech";
 
 type Lauf = any;
 // E-487 (09.11.2026): `code` — eine Kennung je Ablehnung, damit die Selbstbuchung dem Kunden einen eigenen Satz zeigt
@@ -89,6 +91,17 @@ export function ensureKoopTabellen(): Promise<void> {
          WHERE table_schema = 'public' AND table_name = 'fiaon_koop_kontakte' AND column_name IN ('anschrift', 'abschluss_am', 'abschluss_art', 'kein_abschluss_am')`) as any[];
       if (Number(sp?.n) < 4) {
         const sql = readFileSync(path.resolve(process.cwd(), "db", "migrations", "112_koop_modelle.sql"), "utf8");
+        await sqlPool.begin(async (tx: any) => {
+          await tx`SET LOCAL lock_timeout = '3s'`;
+          await tx.unsafe(sql);
+        });
+      }
+      // E-617: Themenliste, Verschieben, Absage, Ergebnis, Erinnerungen — dieselbe Prüfung, dieselbe Datei wie die Migration.
+      const [sg] = (await sqlPool`
+        SELECT COUNT(*)::int AS n FROM information_schema.columns
+         WHERE table_schema = 'public' AND table_name = 'fiaon_koop_kontakte' AND column_name IN ('themen', 'abgesagt_am', 'ergebnis', 'erinnert_stunde_am')`) as any[];
+      if (Number(sg?.n) < 4) {
+        const sql = readFileSync(path.resolve(process.cwd(), "db", "migrations", "147_partner_gespraech.sql"), "utf8");
         await sqlPool.begin(async (tx: any) => {
           await tx`SET LOCAL lock_timeout = '3s'`;
           await tx.unsafe(sql);
@@ -270,19 +283,23 @@ export async function koopFreieTermine(z: AngebotZeile, l: Lauf = sqlPool, jetzt
   const zeiten = zeitenAus(z);
   if (!zeiten) return [];
   const heute = berlinToday(jetzt);
-  const belegt = new Set(((await l`
-    SELECT termin_beginn FROM fiaon_koop_kontakte WHERE angebot_id = ${Number(z.id)} AND status IN ('geplant', 'uebermittelt')
-       AND termin_beginn > NOW()`) as any[]).map((r) => new Date(r.termin_beginn).toISOString()));
-  const von = zeitZuMinuten(zeiten.von)!; const bis = zeitZuMinuten(zeiten.bis)!;
+  // E-617: Ein abgesagter Termin gibt seine Zeit wieder frei (vorher blieb sie nach einem Widerruf gesperrt).
+  const belegt = ((await l`
+    SELECT termin_beginn, termin_dauer_min FROM fiaon_koop_kontakte WHERE angebot_id = ${Number(z.id)} AND status IN ('geplant', 'uebermittelt')
+       AND abgesagt_am IS NULL AND termin_beginn > NOW() - INTERVAL '1 day'`) as any[])
+    .map((r) => ({ beginn: new Date(r.termin_beginn).getTime(), ende: new Date(r.termin_beginn).getTime() + Number(r.termin_dauer_min || 60) * 60_000 }));
   const aus: KoopSlot[] = [];
   for (let n = 1; n <= HORIZONT_TAGE; n++) {
     const tag = koopTagPlus(heute, n);
-    if (!zeiten.tage.includes(koopWochentag(tag)) || koopFeiertage(Number(tag.slice(0, 4))).has(tag)) continue;
     if (!koopTerminTagMoeglich(tag, heute)) continue;
-    for (let m = von; m + zeiten.dauerMin <= bis; m += zeiten.dauerMin) {
-      const iso = berlinZeitpunkt(tag, m).toISOString();
-      if (belegt.has(iso)) continue;
-      aus.push({ iso, tag, zeit: minutenZuZeit(m), text: formatBerlin(new Date(iso)) });
+    // E-617: Fenster je Wochentag, Luft zwischen Terminen, Urlaub — die eine Regel in shared/fiaon-koop-lieferung.ts.
+    for (const m of koopBeginnzeiten(zeiten, tag)) {
+      const beginn = berlinZeitpunkt(tag, m);
+      const iso = beginn.toISOString();
+      // Belegt ist, was sich ÜBERSCHNEIDET — nach einer neuen Termindauer liegen alte Termine nicht mehr auf demselben Raster.
+      const ende = beginn.getTime() + zeiten.dauerMin * 60_000;
+      if (belegt.some((x) => beginn.getTime() < x.ende && ende > x.beginn)) continue;
+      aus.push({ iso, tag, zeit: minutenZuZeit(m), text: formatBerlin(beginn) });
     }
   }
   return aus;
@@ -370,7 +387,7 @@ export async function koopOffenerTermin(personId: number, l: Lauf = sqlPool): Pr
       FROM fiaon_koop_kontakte k
       JOIN fiaon_koop_einwilligungen e ON e.id = k.einwilligung_id AND e.widerrufen_am IS NULL
       JOIN fiaon_global_angebote g ON g.id = k.angebot_id
-     WHERE k.person_id = ${personId} AND k.status IN ('geplant', 'uebermittelt') AND k.termin_beginn > NOW()
+     WHERE k.person_id = ${personId} AND k.status IN ('geplant', 'uebermittelt') AND k.abgesagt_am IS NULL AND k.termin_beginn > NOW()
      ORDER BY k.termin_beginn LIMIT 1`) as any[];
   if (!t) return null;
   return { id: Number(t.id), termin_beginn: new Date(t.termin_beginn), termin_art: String(t.termin_art ?? ""), thema: String(t.thema ?? ""), partner: t.partner };
@@ -380,10 +397,16 @@ export async function koopOffenerTermin(personId: number, l: Lauf = sqlPool): Pr
 export async function koopExklusivBelegt(personId: number, thema: string, monate: number, l: Lauf = sqlPool): Promise<{ am: string; bis: string } | null> {
   return exklusivBelegt(personId, thema, monate, l);
 }
-async function exklusivBelegt(personId: number, thema: string, monate: number, l: Lauf): Promise<{ am: string; bis: string } | null> {
+/**
+ * E-617: `ausserAngebot` — die Exklusivität schützt vor einem ZWEITEN Partner. Beim selben Partner darf der Kunde wieder buchen
+ * (nach einer Absage oder für ein weiteres Gespräch); so ein Kontakt wird nicht noch einmal berechnet (koopKontaktAnlegen).
+ * Ohne Angabe gilt wie bisher jeder Partner. Die Themen der Terminseite stehen als Liste in `themen`.
+ */
+async function exklusivBelegt(personId: number, thema: string, monate: number, l: Lauf, ausserAngebot: number | null = null): Promise<{ am: string; bis: string } | null> {
   const [r] = (await l`
     SELECT created_at FROM fiaon_koop_kontakte
-     WHERE person_id = ${personId} AND LOWER(thema) = LOWER(${thema}) AND status <> 'storniert'
+     WHERE person_id = ${personId} AND (LOWER(thema) = LOWER(${thema}) OR COALESCE(themen, '[]'::jsonb) ? ${thema}) AND status <> 'storniert'
+       AND (${ausserAngebot}::int IS NULL OR angebot_id <> ${ausserAngebot}::int)
        AND created_at > NOW() - make_interval(months => ${monate}::int)
      ORDER BY created_at DESC LIMIT 1`) as any[];
   if (!r) return null;
@@ -451,6 +474,10 @@ export async function koopAkteLage(personId: number): Promise<Record<string, unk
 // ═══════════════════════════════════════════════════════════════════════════
 export interface KoopKontaktEingabe {
   angebotId: number; thema: string; termin: string; art: string; notiz?: string;
+  /** E-617, nur Selbstbuchung: die gewählten Themen der Terminseite (Schlüssel aus GESPRAECH_THEMEN) — statt `thema`. */
+  themen?: string[];
+  /** E-617, nur Selbstbuchung: „Bitte rufen Sie mich unter dieser Nummer an“ — gilt für diesen Termin, die Akte bekommt einen Hinweis. */
+  telefon?: string | null;
   /** Der Mitarbeiter hat den Text vorgelesen und der Kunde hat „Ja“ gesagt — bzw. (Selbstbuchung) das Kästchen gesetzt. */
   einwilligung: boolean;
   /** Bestätigungen für fehlende Akten-Angaben (Wohnsitz Deutschland, volljährig). */
@@ -480,7 +507,10 @@ export async function koopKontaktAnlegen(personId: number, ein: KoopKontaktEinga
   if (!koopLiefertKontakte(d.parameter.bereich)) return nein("Dieser Partner empfiehlt FIAON Kunden — ihm werden keine Kontakte übermittelt.", 409, "partner");
   // E-487: Selbst gebucht wird nur bei Vorsorge (Modell „kontakt“) — der Wortlaut in Ich-Form gibt es nur dafür.
   if (selbst && d.parameter.bereich !== "vorsorge") return nein("Selbst buchen geht nur bei einem Vorsorge-Partner.", 409, "partner");
-  const thema = d.parameter.themen.find((t) => t === String(ein.thema ?? ""));
+  // E-617: Die Selbstbuchung wählt ein bis vier Themen der Terminseite; die Akte bleibt bei einem Thema aus dem Vertrag.
+  const erlaubteThemen = gespraechThemenFuer(schalterAus(z).profil);
+  const themen = selbst ? gespraechThemenAus(ein.themen, erlaubteThemen) : [];
+  const thema = selbst ? gespraechThemenText(themen) : d.parameter.themen.find((t) => t === String(ein.thema ?? ""));
   if (!thema) return nein("Bitte ein Thema aus der Liste des Partners wählen.", 400, "thema");
   const kandidat = await koopKandidat(personId, sqlPool, jetzt);
   if (!kandidat) return nein("Diese Akte gibt es nicht.", 404, "kandidat");
@@ -488,11 +518,12 @@ export async function koopKontaktAnlegen(personId: number, ein: KoopKontaktEinga
   const bestaetigt = Array.isArray(ein.bestaetigt) ? ein.bestaetigt.map(String) : [];
   const fehlt = kandidat.bestaetigen.filter((b) => !bestaetigt.includes(b));
   if (fehlt.length) return nein(fehlt.includes("wohnsitz_de") ? "Bitte bestätigen: Der Kunde wohnt in Deutschland." : "Bitte bestätigen: Der Kunde ist volljährig.", 400, "bestaetigen");
-  // E-487: Bei der Selbstbuchung gibt es keine Notiz — es geht nur, was im Wortlaut steht.
-  const notiz = selbst ? "" : String(ein.notiz ?? "").replace(/\r/g, "").trim().slice(0, 600);
+  // E-617: Der Kunde darf dem Partner eine kurze Nachricht mitgeben — sie steht im Wortlaut der Einwilligung.
+  const notiz = String(ein.notiz ?? "").replace(/\r/g, "").trim().slice(0, selbst ? GESPRAECH_NACHRICHT_MAX : 600);
   // Gesundheit, Einkommen, Bonität gehören nicht in die Übermittlung (Ziffer 3 Absatz 2).
   const bereich = d.parameter.bereich; const modell = koopModellVon(bereich);
   if (koopNotizGesperrt(notiz, bereich)) {
+    if (selbst) return nein("Bitte lassen Sie Angaben zu Gesundheit, Einkommen oder Schulden hier weg — das besprechen Sie persönlich.", 400, "notiz");
     return nein(bereich === "recht" || bereich === "steuern"
       ? "Die Notiz geht an die Kanzlei — bitte nichts zu Gesundheit hineinschreiben."
       : "Die Notiz geht an den Partner — bitte nichts zu Gesundheit, Einkommen, Schulden oder Bonität hineinschreiben.", 400, "notiz");
@@ -504,7 +535,7 @@ export async function koopKontaktAnlegen(personId: number, ein: KoopKontaktEinga
   const termin = new Date(String(ein.termin ?? ""));
   if (Number.isNaN(termin.getTime())) return nein("Bitte einen Termin wählen.", 400, "termin");
   const wortlaut = selbst
-    ? vorsorgeWortlaut(vorsorgeEinwilligungText(d.partner, thema), bestaetigt)
+    ? vorsorgeWortlaut(vorsorgeEinwilligungText(d.partner, themen, { rolle: schalterAus(z).rolle, nachricht: !!notiz }), bestaetigt)
     : `${koopEinwilligungText(d.partner, thema, bereich)} ${KOOP_EINWILLIGUNG_FRAGE} — Antwort des Kunden: Ja.`;
   const ewFassung = selbst ? VORSORGE_FASSUNG : koopEinwilligungFassung(bereich);
   const kanal: KoopKanal = selbst ? "kundenbereich" : "telefon";
@@ -513,6 +544,10 @@ export async function koopKontaktAnlegen(personId: number, ein: KoopKontaktEinga
   // Je Kontakt berechnet wird nur Vorsorge; Abschlüsse bekommen ihren Preis bei der Meldung, der Partnerplatz nie je Kontakt.
   // E-419: „Berechnung ausgesetzt“ (Justin an den ersten Partner 22.10.: „verrechnen tun wir einstweilen nichts“) — Kontakte kosten 0 €.
   const kontaktPreis = modell === "kontakt" && !koopBerechnungAusgesetzt(schalterAus(z)) ? d.parameter.preisCents : 0;
+
+  const nummer = selbst ? gespraechNummerPruefen(ein.telefon) : { ok: true as const, nummer: null };
+  if (!nummer.ok) return nein("Bitte prüfen Sie die Telefonnummer.", 400, "telefon");
+  const telefon = nummer.nummer ?? kandidat.telefon;
 
   let ergebnis: { id: number; ersatz: boolean } | { fehler: string; status: number; code: string };
   try {
@@ -531,7 +566,8 @@ export async function koopKontaktAnlegen(personId: number, ein: KoopKontaktEinga
       // Der Termin muss einer der freien Termine sein (Zeiten, Werktag-Regel, nicht belegt) — neu gerechnet unter der Sperre.
       const frei = await koopFreieTermine(z, tx, jetzt);
       if (!frei.some((s) => s.iso === termin.toISOString())) return { fehler: "Dieser Termin ist nicht (mehr) frei — bitte einen anderen wählen.", status: 409, code: "nicht_frei" };
-      const belegt = await exklusivBelegt(personId, thema, d.parameter.exklusivMonate, tx);
+      let belegt: { am: string; bis: string } | null = null;
+      for (const t of selbst ? themen : [thema]) belegt = belegt ?? await exklusivBelegt(personId, t, d.parameter.exklusivMonate, tx, selbst ? Number(z.id) : null);
       if (belegt) return { fehler: `Zum Thema „${thema}“ wurde dieser Kunde am ${formatBerlin(belegt.am, false)} schon übermittelt — exklusiv bis ${formatBerlin(belegt.bis, false)}.`, status: 409, code: "exklusiv" };
       const [e] = (await tx`
         INSERT INTO fiaon_koop_einwilligungen (person_id, art, angebot_id, thema, kanal, wortlaut, fassung, erteilt_am, erteilt_von, agent_id, ip, user_agent)
@@ -547,12 +583,16 @@ export async function koopKontaktAnlegen(personId: number, ein: KoopKontaktEinga
            ORDER BY k.reklamiert_am LIMIT 1`) as any[];
         ersatzFuer = r ? Number(r.id) : null;
       }
+      // E-617: Ein weiteres Gespräch beim selben Partner innerhalb der Frist ist kein neuer Kontakt — es kostet ihn nichts.
+      const [schon] = selbst ? (await tx`
+        SELECT 1 AS ja FROM fiaon_koop_kontakte WHERE person_id = ${personId} AND angebot_id = ${Number(z.id)} AND status = 'uebermittelt'
+           AND created_at > NOW() - make_interval(months => ${d.parameter.exklusivMonate}::int) LIMIT 1`) as any[] : [];
       const [k] = (await tx`
         INSERT INTO fiaon_koop_kontakte (angebot_id, person_id, einwilligung_id, thema, termin_beginn, termin_dauer_min, termin_art, notiz,
-                                         vorname, nachname, telefon, email, anschrift, status, preis_cents, ersatz_fuer_id, angelegt_von, agent_id, created_at)
+                                         vorname, nachname, telefon, email, anschrift, status, preis_cents, ersatz_fuer_id, angelegt_von, agent_id, created_at, themen, geaendert_am)
         VALUES (${Number(z.id)}, ${personId}, ${Number(e.id)}, ${thema}, ${termin}, ${zeitenRoh.dauerMin}, ${art}, ${notiz || null},
-                ${kandidat.vorname}, ${kandidat.nachname}, ${kandidat.telefon}, ${kandidat.email}, ${modell === "abschluss" ? kandidat.anschrift : null}, 'geplant', ${kontaktPreis},
-                ${ersatzFuer}, ${wer.name}, ${wer.agentId}, ${jetzt})
+                ${kandidat.vorname}, ${kandidat.nachname}, ${telefon}, ${kandidat.email}, ${modell === "abschluss" ? kandidat.anschrift : null}, 'geplant', ${schon ? 0 : kontaktPreis},
+                ${ersatzFuer}, ${wer.name}, ${wer.agentId}, ${jetzt}, ${themen.length ? tx.json(themen as any) : null}, ${jetzt})
         RETURNING id`) as any[];
       return { id: Number(k.id), ersatz: ersatzFuer != null };
     });
@@ -564,13 +604,13 @@ export async function koopKontaktAnlegen(personId: number, ein: KoopKontaktEinga
   const wieErteilt = selbst
     ? `Einwilligung im FIAON-Kundenbereich selbst erteilt (${ein.quelle === "link" ? "über den persönlichen Link aus der E-Mail" : "im Kundenbereich"}, Fassung ${ewFassung})`
     : `Einwilligung am Telefon erteilt (Fassung ${ewFassung})`;
-  await verlauf(personId, `Partner-Termin (Kooperation ${d.ref}): ${thema} am ${formatBerlin(termin)} (${koopTerminArtText(art)}) mit ${koopPartnerImSatz(d.partner)}. ${wieErteilt}.${ergebnis.ersatz ? " Ersatz für einen reklamierten Kontakt." : ""}`, wer);
+  await verlauf(personId, `Partner-Termin (Kooperation ${d.ref}): ${thema} am ${formatBerlin(termin)} (${koopTerminArtText(art)}) mit ${koopPartnerImSatz(d.partner)}. ${wieErteilt}.${ergebnis.ersatz ? " Ersatz für einen reklamierten Kontakt." : ""}${nummer.nummer ? ` Der Kunde bittet um Anruf unter ${nummer.nummer} — bitte die Nummer in der Akte prüfen.` : ""}`, wer);
   const u = await koopUebermitteln(ergebnis.id);
   return {
     ok: true, id: ergebnis.id, uebermittelt: u.ok,
     meldung: selbst
       // E-487: Diesen Satz liest der KUNDE (Sie-Form, ohne Betriebsinterna).
-      ? (u.ok ? "Gebucht — Sie bekommen gleich eine Bestätigung per E-Mail." : "Gebucht — die Bestätigung kommt in Kürze per E-Mail.")
+      ? (u.ok ? VORSORGE_TEXTE.gebuchtText : "Die Bestätigung kommt in Kürze per E-Mail.")
       : u.ok ? `Übermittelt an ${koopPartnerImSatz(d.partner)} — der Kunde bekommt eine Bestätigung per E-Mail.` : `Gespeichert. Die Mail an den Partner ging noch nicht raus (${u.grund}) — der Stundenlauf versucht es erneut.`,
   };
 }
@@ -633,13 +673,17 @@ export async function koopUebermitteln(kontaktId: number): Promise<{ ok: boolean
     return { ok: false, grund: "zu spät" };
   }
   const brief = partnerBriefText(d, k, ew, koopPartnerLink(z));
-  const r = await freitext(d.partner.email, brief.betreff, brief.text, { anrede: `${koopPartnerAnrede(d.partner)},`, event: "koop_kontakt_partner", personId: z.person_id != null ? Number(z.person_id) : null });
-  if (!r.ok) {
+  // E-617: Vorsorge-Partner bekommen die neue Termin-Mail (Terminkarte, Kalenderdatei, Knopf in den Partnerbereich).
+  const r = d.parameter.bereich === "vorsorge" ? await (await import("./fiaon-partner-gespraech")).partnerTerminMail(z, k, ew, "neu") : await freitext(d.partner.email, brief.betreff, brief.text, { anrede: `${koopPartnerAnrede(d.partner)},`, event: "koop_kontakt_partner", personId: z.person_id != null ? Number(z.person_id) : null });
+  // E-617: Bei der Terminseite ist der Partnerbereich selbst die Übermittlung — klemmt nur die Mail, steht der Termin trotzdem sofort
+  // dort; die Mail holt gespraechLauf alle zehn Minuten nach (mail_fehler).
+  const imBereich = d.parameter.bereich === "vorsorge" && k.themen != null;
+  if (!r.ok && !imBereich) {
     await sqlPool`UPDATE fiaon_koop_kontakte SET mail_fehler = ${String(r.grund ?? "unbekannt").slice(0, 300)}, mail_versuche = mail_versuche + 1 WHERE id = ${kontaktId}`;
     return { ok: false, grund: r.grund ?? "Mail nicht angenommen" };
   }
   await sqlPool`
-    UPDATE fiaon_koop_kontakte SET status = 'uebermittelt', uebermittelt_am = NOW(), mail_message_id = ${r.messageId}, mail_fehler = NULL,
+    UPDATE fiaon_koop_kontakte SET status = 'uebermittelt', uebermittelt_am = NOW(), mail_message_id = ${r.messageId}, mail_fehler = ${r.ok ? null : String(r.grund ?? "unbekannt").slice(0, 300)},
            mail_versuche = mail_versuche + 1,
            -- E-390: Nur Vorsorge wird je übermitteltem Kontakt berechnet; Abschlüsse bekommen den Monat bei der Meldung.
            abrechnung_monat = CASE WHEN ${koopModellVon(d.parameter.bereich) === "kontakt"} THEN to_char(NOW() AT TIME ZONE 'Europe/Berlin', 'YYYY-MM') ELSE NULL END
@@ -651,6 +695,11 @@ export async function koopUebermitteln(kontaktId: number): Promise<{ ok: boolean
 async function koopKundeBestaetigen(kontaktId: number, d: KoopDaten): Promise<void> {
   const [k] = (await sqlPool`UPDATE fiaon_koop_kontakte SET kunde_mail_am = NOW() WHERE id = ${kontaktId} AND kunde_mail_am IS NULL RETURNING *`) as any[];
   if (!k?.email) return;
+  // E-617: Vorsorge — die Bestätigung trägt Terminkarte, Kalender, Direktkontakt und den Weg zum Verschieben.
+  if (d.parameter.bereich === "vorsorge") {
+    const z = await angebotLesen({ id: Number(k.angebot_id) });
+    if (z) { await (await import("./fiaon-partner-gespraech")).kundeTerminMail(z, k, "gebucht"); return; }
+  }
   // E-487: Selbst gebucht? Dann sagt die Bestätigung „Sie haben … gebucht“ statt „wie besprochen“.
   const [ew] = (await sqlPool`SELECT kanal FROM fiaon_koop_einwilligungen WHERE id = ${Number(k.einwilligung_id)}`) as any[];
   const brief = koopKundeBestaetigungText(d, k, String(ew?.kanal ?? "telefon") === "kundenbereich" ? "kundenbereich" : "telefon");
@@ -703,6 +752,10 @@ export async function koopWiderruf(personId: number, wer: { name: string; kanal:
   const st = (await sqlPool`
     UPDATE fiaon_koop_kontakte SET status = 'storniert', storniert_am = NOW(), storniert_grund = 'Einwilligung widerrufen'
      WHERE person_id = ${personId} AND status = 'geplant' RETURNING id`) as any[];
+  // E-617: Der Termin entfällt sichtbar — im Partnerbereich, in seinem Kalender-Abo, und die Zeit ist für andere wieder frei.
+  await sqlPool`
+    UPDATE fiaon_koop_kontakte SET abgesagt_am = NOW(), abgesagt_von = 'kunde', geaendert_am = NOW(), kal_sequenz = kal_sequenz + 1
+     WHERE person_id = ${personId} AND abgesagt_am IS NULL AND ergebnis IS NULL AND termin_beginn > NOW()`;
   // Ziffer 8: Die andere Partei erfährt den Widerruf binnen drei Werktagen — wir sagen es sofort, jedem Partner, der den
   // Kunden in den letzten sechs Monaten bekommen hat und dessen Einwilligung mit DIESEM Aufruf endet.
   // E-487 Nachbesserung (09.11.2026, Gutachten): Vorher bekam jeder Partner der letzten sechs Monate bei JEDEM Aufruf eine neue
@@ -710,7 +763,7 @@ export async function koopWiderruf(personId: number, wer: { name: string; kanal:
   // nach „kein Kontakt mehr“ des Partners). Ein Widerruf wird jetzt genau einmal gemeldet.
   const beendet = w.map((r) => Number(r.id)).filter((n) => Number.isInteger(n) && n > 0);
   const offen = beendet.length ? (await sqlPool`
-    SELECT DISTINCT ON (angebot_id) id, angebot_id, vorname, nachname, thema, termin_beginn FROM fiaon_koop_kontakte
+    SELECT DISTINCT ON (angebot_id) * FROM fiaon_koop_kontakte
      WHERE person_id = ${personId} AND einwilligung_id = ANY(${beendet}::bigint[]) AND status IN ('uebermittelt', 'reklamiert')
        AND uebermittelt_am > NOW() - INTERVAL '6 months'
      ORDER BY angebot_id, uebermittelt_am DESC`) as any[] : [];
@@ -719,6 +772,12 @@ export async function koopWiderruf(personId: number, wer: { name: string; kanal:
     const z = await angebotLesen({ id: Number(k.angebot_id) });
     if (!z) continue;
     const d = koopDatenAus(z);
+    // E-617: Steht der Termin noch bevor, bekommt ein Vorsorge-Partner die Absage im neuen Gewand (mit „aus dem Kalender entfernen“).
+    if (d.parameter.bereich === "vorsorge" && new Date(k.termin_beginn) > new Date()) {
+      const r = await (await import("./fiaon-partner-gespraech")).partnerTerminMail(z, k, null, "abgesagt");
+      if (r.ok) informiert++;
+      continue;
+    }
     const r = await freitext(d.partner.email, `Widerruf: ${k.vorname} ${k.nachname} wünscht keinen Kontakt mehr`, [
       `${k.vorname} ${k.nachname} hat die Einwilligung zur Kontaktaufnahme widerrufen (Thema „${k.thema}“, Termin ${formatBerlin(new Date(k.termin_beginn))}).`,
       "Bitte kontaktieren Sie den Interessenten nicht mehr und löschen Sie seine Daten, soweit keine Kundenbeziehung besteht und keine Aufbewahrungspflicht gilt (Ziffer 8). Ein bereits vereinbarter Termin entfällt.",
@@ -802,9 +861,12 @@ export async function koopPartnerSicht(z: AngebotZeile, jetzt = new Date()): Pro
     };
   }
   const stand = await koopLieferStand(z, sqlPool, jetzt);
+  // E-617: mit dem Stand der Einwilligung — ein widerrufener Termin steht im Partnerbereich als „abgesagt“, nicht mehr wie offen.
   const kontakte = (await sqlPool`
-    SELECT * FROM fiaon_koop_kontakte WHERE angebot_id = ${Number(z.id)} AND status IN ('uebermittelt', 'reklamiert')
-     ORDER BY termin_beginn DESC LIMIT 200`) as any[];
+    SELECT k.*, e.erteilt_am AS ew_am, e.kanal AS ew_kanal, e.wortlaut AS ew_wortlaut, e.widerrufen_am
+      FROM fiaon_koop_kontakte k LEFT JOIN fiaon_koop_einwilligungen e ON e.id = k.einwilligung_id
+     WHERE k.angebot_id = ${Number(z.id)} AND k.status IN ('uebermittelt', 'reklamiert')
+     ORDER BY k.termin_beginn DESC LIMIT 400`) as any[];
   const rechnungen = (await sqlPool`
     SELECT r.*, a.invoice_number, a.payment_reference, a.payment_status, a.payment_due_date
       FROM fiaon_koop_rechnungen r LEFT JOIN fiaon_applications a ON a.ref = r.ref
@@ -827,8 +889,12 @@ export async function koopPartnerSicht(z: AngebotZeile, jetzt = new Date()): Pro
   }) : [];
   // E-419: Empfehlungen des Partners an FIAON mit Provision — scheitert das Lesen, fehlt nur dieser Teil.
   const empfehlungen = await import("./fiaon-koop-empfehlung").then((m) => m.koopEmpfehlungSicht(z)).catch((e) => { console.error("[KOOP] Empfehlungen:", e); return null; });
+  // E-617: Vorsorge bekommt den neuen Partnerbereich (client/src/pages/partner-raum.tsx) — scheitert der Zusatz, bleibt die alte Seite.
+  const vorsorge = d.parameter.bereich === "vorsorge"
+    ? await import("./fiaon-partner-gespraech").then((m) => m.partnerSichtVorsorge(z, kontakte, jetzt)).catch((e) => { console.error("[KOOP] Partnerbereich Vorsorge:", e); return null; }) : null;
   return {
     ok: true,
+    vorsorge,
     verlauf,
     // E-432 (28.10.2026): Der Partner bekommt von seinen Empfehlungen nur, was er für seine Provision braucht (Tippgeber-Vereinbarung
     // Ziffer 5 Abs. 1) — interne Notiz, Telefon, E-Mail und die Personennummer bleiben im Haus (vorher standen sie im JSON der Seite,
@@ -872,7 +938,9 @@ export async function koopPartnerSicht(z: AngebotZeile, jetzt = new Date()): Pro
 }
 export async function koopZeitenSetzen(z: AngebotZeile, roh: unknown, wer: string): Promise<Ergebnis<{ zeitenText: string }>> {
   if (!koopLiefertKontakte(koopDatenAus(z).parameter.bereich)) return nein("In dieser Vereinbarung gibt es keine Termine.", 409);
-  const p = koopZeitenAus(roh);
+  // E-617: Wer ohne Fenster je Tag oder ohne freie Zeiten speichert (ältere Seite), löscht sie nicht.
+  const alt = zeitenAus(z); const neu = (roh ?? {}) as Record<string, unknown>;
+  const p = koopZeitenAus({ ...neu, pausen: neu.pausen ?? alt?.pausen, pufferMin: neu.pufferMin ?? alt?.pufferMin });
   if (!p.ok) return nein(p.error);
   await sqlPool`UPDATE fiaon_global_angebote SET schalter = COALESCE(schalter, '{}'::jsonb) || ${jsonb({ zeiten: p.zeiten })}, updated_at = NOW() WHERE id = ${Number(z.id)}`;
   const { verlaufAngebot } = await import("./fiaon-global-angebot");
@@ -954,7 +1022,11 @@ export async function koopReklamieren(z: AngebotZeile, kontaktId: number, ein: {
 }
 /** Der Partner meldet: Der Interessent wünscht keinen Kontakt mehr (Ziffer 5) — das ist ein Widerruf gegenüber dem Partner. */
 export async function koopKeinKontakt(z: AngebotZeile, kontaktId: number): Promise<Ergebnis<{ meldung: string }>> {
-  const [k] = (await sqlPool`UPDATE fiaon_koop_kontakte SET kein_kontakt_am = COALESCE(kein_kontakt_am, NOW()) WHERE id = ${kontaktId} AND angebot_id = ${Number(z.id)} RETURNING person_id`) as any[];
+  const [k] = (await sqlPool`UPDATE fiaon_koop_kontakte SET kein_kontakt_am = COALESCE(kein_kontakt_am, NOW()),
+           abgesagt_am = CASE WHEN termin_beginn > NOW() THEN COALESCE(abgesagt_am, NOW()) ELSE abgesagt_am END,
+           abgesagt_von = CASE WHEN termin_beginn > NOW() THEN COALESCE(abgesagt_von, 'kunde') ELSE abgesagt_von END,
+           geaendert_am = NOW(), kal_sequenz = kal_sequenz + 1
+     WHERE id = ${kontaktId} AND angebot_id = ${Number(z.id)} RETURNING person_id`) as any[];
   if (!k) return nein("Diesen Kontakt gibt es nicht.", 404);
   await sqlPool`
     UPDATE fiaon_koop_einwilligungen SET widerrufen_am = NOW(), widerruf_kanal = 'partner', widerruf_von = ${koopPartnerName(koopDatenAus(z).partner)}

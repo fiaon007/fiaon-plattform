@@ -736,6 +736,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // 🤝 E-386: Lieferstrecke der Partner-Kooperation — Übermittlungen nachholen, Partnerbereich-Mail nach der Annahme,
   //    Monatsrechnung für jeden abgeschlossenen Monat (genau einmal je Partner und Monat), eine Zahlungserinnerung.
   import('./lib/fiaon-crons').then(({ tageslauf }) => {
+    // E-617: Gespräch beim Vorsorge-Partner — Erinnerungen an den Kunden (Vortag, eine Stunde vorher), Morgenüberblick an den Partner.
+    tageslauf('koop_gespraech', async () => await (await import('./lib/fiaon-partner-gespraech')).gespraechLauf(), 10 * 60 * 1000, { beimStartNach: 240_000 });
     tageslauf('koop_liefer_lauf', async () => await (await import('./lib/fiaon-koop-lieferung')).koopLieferLauf(), 60 * 60 * 1000, { beimStartNach: 720_000 });
     // 🛡 E-487 (09.11.2026): Maras Mail „Ihr Vorsorge-Überblick“ — alle 30 Minuten, 09–19 Uhr Berlin, höchstens 60 am Tag,
     //    je Mensch eine. Tut NICHTS, bis Justin im Chefbüro › Mailwerk freigibt (vorsorge_mail_an = 1).
@@ -1107,7 +1109,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
   // E-487 (09.11.2026): „Ihr Vorsorge-Überblick“ (/vorsorge/<persönlicher Link>) — der Link bucht im Namen des Kunden:
   // nie im Index, kein Referer an fremde Hosts, nichts im Zwischenspeicher.
-  app.get(['/vorsorge', '/vorsorge/*'], (_req, res, next) => {
+  // E-617: /gespraech/<persönlicher Link> ist die neue Adresse derselben Seite (alte Links /vorsorge/… gelten weiter).
+  app.get(['/vorsorge', '/vorsorge/*', '/gespraech', '/gespraech/*'], (_req, res, next) => {
     res.setHeader('X-Robots-Tag', 'noindex, nofollow');
     res.setHeader('Referrer-Policy', 'no-referrer');
     res.setHeader('Cache-Control', 'private, no-store');

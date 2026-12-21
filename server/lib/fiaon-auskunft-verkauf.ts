@@ -906,7 +906,7 @@ const WERBLICHE_EVENTS = [
   "konto_karte_einladung",
   // E-487 (09.11.2026): Maras Mail „Ihr Vorsorge-Überblick“ an zahlende Kunden — umgekehrt wartet ihr Takt ebenso 20 h
   // nach einem Auskunft-Angebot (server/lib/fiaon-vorsorge-einladung.ts).
-  "vorsorge_ueberblick",
+  "vorsorge_ueberblick", "vorsorge_erinnerung",
 ];
 
 /**

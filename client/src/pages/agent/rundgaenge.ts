@@ -4168,14 +4168,14 @@ export const RUNDGANG_MAILWERK: RundgangSchritt[] = [
   },
   {
     ziel: "[data-mailwerk-vorsorge]",
-    titel: "Ihr Vorsorge-Überblick: Justins Knopf.",
-    text: "Maras Einladung an zahlende Kunden in Deutschland: ein persönlicher Link, dort Themen festhalten und auf Wunsch selbst einen Termin beim Vorsorge-Partner buchen. Ohne Justins Freigabe geht keine einzige Mail raus — „Freigeben“ kann nur der Inhaber drücken.",
+    titel: "Die Terminseite: Justins Knopf.",
+    text: "Maras Einladung an zahlende Kunden in Deutschland: ein persönlicher Link, dort Themen antippen und selbst einen Termin beim Vorsorge-Partner buchen, nach sieben Tagen höchstens eine Erinnerung. Ohne Justins Freigabe geht keine einzige Mail raus — „Freigeben“ kann nur der Inhaber drücken.",
     tipp: "Erst „Vorschau ansehen“ und „Prüfversand“ — dann freigeben. „Anhalten“ stoppt sofort, auch mitten im Lauf, und darf auch die Geschäftsführung.",
   },
   {
     ziel: ".mv-kreise",
-    titel: "Grün oder Grün + Gelb.",
-    text: "Grün: Kunden, bei denen der Widerspruchs-Hinweis schon im Antrag stand. Grün + Gelb: alle zahlenden, ungekündigten Kunden in Deutschland ohne Sperre. Die große Zahl ist, wer die Mail noch nicht hat — je Mensch gibt es genau eine.",
+    titel: "Drei Kreise.",
+    text: "Grün: Kunden, bei denen der Widerspruchs-Hinweis schon im Antrag stand. Grün + Gelb: alle zahlenden, ungekündigten Kunden in Deutschland ohne Sperre. Alle zahlenden Kunden: dazu, wer eine überfällige Rate hat. Die große Zahl ist, wer die Mail noch nicht hat — je Mensch gibt es genau eine.",
   },
   {
     ziel: ".mv-tun",

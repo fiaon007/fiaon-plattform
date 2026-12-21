@@ -466,6 +466,12 @@ const ZUSATZ: Partial<Record<MakeEventType, EventZusatz>> = {
     klartext: "Werbung (FIAON-eigene Leistung): Maras Einladung zum Vorsorge-Überblick mit persönlichem Link (30 Tage) — dort auf Wunsch ein Termin beim Vorsorge-Partner. Nur nach Freigabe im Mailwerk, je Mensch einmal, nur bezahlt, Deutschland, ungekündigt, ohne Sperre.",
     vonHand: false, pflichtFelder: ["link", "abmelde_url"],
   },
+  // E-617 (21.12.2026): die eine Erinnerung dazu.
+  vorsorge_erinnerung: {
+    gruppe: "konto", zielgruppe: "kunde", rollen: ["admin"],
+    klartext: "Werbung (FIAON-eigene Leistung): Maras eine Erinnerung an die Themenseite, sieben Tage nach der Einladung, nur ohne Termin und ohne „kein Interesse“. Nur nach Freigabe im Mailwerk.",
+    vonHand: false, pflichtFelder: ["link", "abmelde_url"],
+  },
   auskunft_angebot: {
     gruppe: "dokumente", zielgruppe: "kunde", rollen: ["admin", "vertriebsleiter", "agent", "onboarding", "inkasso"],
     klartext: "Werbung: das Angebot der Bonitätsauskunft (Preis je Paketstand, Auskunfteien je Land, Knopf zum Beauftragen). Nie an Käufer, nie bei Werbe- oder Vertriebssperre oder Kündigung; automatisch nur an Kunden ab dem 02.09.2026 (§ 7 Abs. 3 UWG).",

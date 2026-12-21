@@ -6,14 +6,15 @@
 //
 // ── DIE ZWEI TÜREN ZUM SELBEN WEG ─────────────────────────────────────────
 //   · Kundenbereich /app › Heute (angemeldet, requireKunde) — die Karte PartnerGespraechKarte
-//   · persönlicher Link /vorsorge/<personId>.<ablauf>.<signatur> (ohne Anmeldung, 30 Tage, noindex, gedrosselt) — der Knopf
+//   · persönlicher Link /gespraech/<personId>.<ablauf>.<signatur> (E-617; /vorsorge/… gilt weiter) (ohne Anmeldung, 30 Tage, noindex, gedrosselt) — der Knopf
 //     in Maras Mail. Muster terminTokenErzeugen/terminTokenPruefen (fiaon-termine.ts) mit EIGENEM Präfix „vorsorge.“ im
 //     signierten Text: Ein Termin-Link öffnet hier nichts und umgekehrt.
 // Beide lesen vorsorgeLage und buchen über vorsorgeBuchen → koopKontaktAnlegen mit Kanal „kundenbereich“, IP und
 // Browser-Kennung. Danach wie in der Akte: koopUebermitteln (Mail an den Partner) und koopKundeBestaetigen.
 //
 // ── WAS NIE PASSIERT ──────────────────────────────────────────────────────
-//   · Keine Finanzdaten auf der Seite, keine Notiz an den Partner — nur Name, Kontakt, Thema, Termin (Wortlaut).
+//   · Keine Finanzdaten auf der Seite. An den Partner gehen nur Name, Kontakt, Themen, Termin und die Nachricht, die der Kunde
+//     selbst schreibt (E-617) — alles steht im Wortlaut der Einwilligung.
 //   · Kein Kästchen ist vorangekreuzt; ohne „einwilligung: true“ vom Kunden entsteht nichts.
 //   · Die Sperren von koopKandidat gelten (Werbesperre, Vertriebssperre, Global, AT/CH, minderjährig, Test, ohne Kontakt);
 //     dazu: nur Kunden mit bezahltem Stufenpaket. Ein Kunde liest nie einen Satz für Mitarbeiter (vorsorgeFehlerText).
@@ -27,18 +28,19 @@ import { sqlPool } from "./db-pool";
 import { absoluteUrl } from "../fiaon-base-url";
 import { formatBerlin } from "./fiaon-time";
 import { produktkategorieSql } from "@shared/fiaon-produktkategorie";
-import { koopPartnerImSatz, koopTerminArtText } from "@shared/fiaon-koop-lieferung";
-import { KOOP_THEMEN } from "@shared/fiaon-global-angebot-koop-modelle";
+import { koopTerminArtText } from "@shared/fiaon-koop-lieferung";
+import { gespraechGoogleLink, gespraechTelefonMaske, gespraechThemenAus, gespraechThemenFuer, gespraechThemenText, GESPRAECH_THEMEN } from "@shared/fiaon-partner-gespraech";
 import {
-  VORSORGE_FASSUNG, VORSORGE_TEXTE, vorsorgeFehlerText, vorsorgePartnerName, vorsorgeRollenZeile, vorsorgeThemenAus,
-  type VorsorgeLage, type VorsorgePartner, type VorsorgeStand,
+  VORSORGE_FASSUNG, VORSORGE_TEXTE, vorsorgeFehlerText,
+  type VorsorgeLage, type VorsorgePartner, type VorsorgeStand, type VorsorgeTermin,
 } from "@shared/fiaon-vorsorge";
 import {
-  ensureKoopTabellen, koopKandidat, koopVorsorgePartner, koopLieferStand, koopFreieTermine, koopExklusivBelegt, koopKontaktAnlegen,
+  ensureKoopTabellen, koopKandidat, koopVorsorgePartner, koopLieferStand, koopFreieTermine, koopKontaktAnlegen,
   koopWiderruf, koopInteresseVermerken, koopSchalterAus, koopOffenerTermin, type KoopSperrCode,
 } from "./fiaon-koop-lieferung";
 import { koopDatenAus } from "./fiaon-global-angebot-koop";
-import type { AngebotZeile } from "./fiaon-global-angebot";
+import { angebotLesen, type AngebotZeile } from "./fiaon-global-angebot";
+import { gespraechProfil, terminIcsPfad, terminVerschieben, terminWorte } from "./fiaon-partner-gespraech";
 
 export type VorsorgeQuelle = "link" | "kundenbereich";
 export type VorsorgeKontext = "karte" | "seite";
@@ -83,12 +85,12 @@ export function vorsorgeTokenPruefen(token: unknown, jetzt = Date.now()): Vorsor
 }
 /** Der Knopf in Maras Mail. */
 export function vorsorgeLink(personId: number): string {
-  return absoluteUrl(`/vorsorge/${vorsorgeTokenErzeugen(personId)}`);
+  return absoluteUrl(`/gespraech/${vorsorgeTokenErzeugen(personId)}`);
 }
 /** Die Vorschau für Chefbüro und Prüfversand: echter Partner, „Max Mustermann“, nichts wird gespeichert (7 Tage). */
 export function vorsorgeVorschauLink(jetzt = Date.now()): string {
   const exp = jetzt + VORSCHAU_TTL_MS;
-  return absoluteUrl(`/vorsorge/v.${exp}.${signatur(`vorsorge-vorschau.${exp}`)}`);
+  return absoluteUrl(`/gespraech/v.${exp}.${signatur(`vorsorge-vorschau.${exp}`)}`);
 }
 
 // ═══════════════════════════════════════════════════════════════════════════
@@ -136,9 +138,9 @@ export async function ueberblickLesen(personId: number): Promise<{ themen: strin
   return { themen: themenListe(r?.themen), am: r?.gespeichert_am ? new Date(r.gespeichert_am).toISOString() : null };
 }
 /** Speichert die Auswahl (nur Themen aus `erlaubt`). Eine Änderung steht im Verlauf der Akte — für den Betreuer. */
-export async function ueberblickSpeichern(personId: number, themenRoh: unknown, erlaubt: readonly string[], quelle: VorsorgeQuelle): Promise<{ themen: string[]; geaendert: boolean }> {
+export async function ueberblickSpeichern(personId: number, themenRoh: unknown, erlaubt: typeof GESPRAECH_THEMEN, quelle: VorsorgeQuelle): Promise<{ themen: string[]; geaendert: boolean }> {
   await ensureVorsorgeTabellen();
-  const themen = vorsorgeThemenAus(themenRoh, erlaubt);
+  const themen = gespraechThemenAus(themenRoh, erlaubt);
   const alt = await ueberblickLesen(personId);
   const geaendert = alt.am === null || alt.themen.join("|") !== themen.join("|");
   await sqlPool`
@@ -146,7 +148,7 @@ export async function ueberblickSpeichern(personId: number, themenRoh: unknown, 
     VALUES (${personId}, ${sqlPool.json(themen as any)}, ${quelle}, NOW(), NOW())
     ON CONFLICT (person_id) DO UPDATE SET themen = EXCLUDED.themen, quelle = EXCLUDED.quelle, gespeichert_am = NOW(), geaendert_am = NOW()`;
   if (geaendert) {
-    await verlaufNotiz(personId, `Vorsorge-Überblick ${themen.length ? `gespeichert: ${themen.join(" · ")}` : "geleert"} (${quelle === "link" ? "über den persönlichen Link aus der E-Mail" : "im Kundenbereich"}). FIAON fragt nur das Thema — keine Empfehlung.`);
+    await verlaufNotiz(personId, `Themen für das Partner-Gespräch ${themen.length ? `gemerkt: ${gespraechThemenText(themen)}` : "geleert"} (${quelle === "link" ? "über den persönlichen Link aus der E-Mail" : "im Kundenbereich"}). FIAON fragt nur das Thema — keine Empfehlung.`);
   }
   return { themen, geaendert };
 }
@@ -172,42 +174,51 @@ export async function hatBezahltesPaket(personId: number): Promise<boolean> {
   return !!r;
 }
 
-/** Die Themen der aktiven Vorsorge-Partner (Reihenfolge des ersten), ohne Partner die Vorgabe. */
-function themenAusPartnern(zeilen: AngebotZeile[]): string[] {
-  const aus: string[] = [];
-  for (const z of zeilen) for (const t of koopDatenAus(z).parameter.themen) if (!aus.includes(t)) aus.push(t);
-  return aus.length ? aus : [...KOOP_THEMEN.vorsorge];
+/** E-617: die Themen der Terminseite, die mindestens ein aktiver Partner anbietet (ohne Partner alle). */
+async function themenAusPartnern(zeilen: AngebotZeile[]): Promise<typeof GESPRAECH_THEMEN> {
+  const an = new Set<string>();
+  for (const z of zeilen) for (const t of gespraechThemenFuer(koopSchalterAus(z).profil)) an.add(t.key);
+  return an.size ? GESPRAECH_THEMEN.filter((t) => an.has(t.key)) : GESPRAECH_THEMEN;
 }
 
 async function partnerFuerKunde(z: AngebotZeile, jetzt: Date): Promise<VorsorgePartner> {
   const d = koopDatenAus(z);
   const stand = await koopLieferStand(z, sqlPool, jetzt);
-  const termine = stand.sperre ? [] : (await koopFreieTermine(z, sqlPool, jetzt)).slice(0, 240);
+  const termine = stand.sperre ? [] : (await koopFreieTermine(z, sqlPool, jetzt)).slice(0, 400);
+  const i = await gespraechProfil(z);
   return {
-    angebotId: Number(z.id),
-    name: vorsorgePartnerName(d.partner),
-    rolle: vorsorgeRollenZeile(koopSchalterAus(z).rolle, d.partner.anrede),
+    angebotId: Number(z.id), profil: i.profil, rolleRoh: i.rolleRoh, verguetet: i.verguetet,
     partnerFuerText: { anrede: d.partner.anrede, vorname: d.partner.vorname, nachname: d.partner.nachname, firma: d.partner.firma },
     arten: (stand.zeiten?.arten ?? []).map((key) => ({ key, text: koopTerminArtText(key) })),
     dauerMin: stand.zeiten?.dauerMin ?? 60,
     termine,
     // „voll“ = der Partner nimmt gerade nichts an (Wunschmenge, Start-Rahmen, Ruhen) — ohne Zeiten ist es „keine Zeiten“.
     voll: !!stand.sperre && !!stand.zeiten,
-    themen: d.parameter.themen,
+    themen: gespraechThemenFuer(i.eigen).map((t) => ({ key: t.key, titel: t.titel, frage: t.frage })),
   };
 }
 
 /**
  * Der Stand des Kunden. Gutachten 09.11. (E-487 Nachbesserung): Der Termin kommt aus koopOffenerTermin — ein übermittelter Termin,
- * dessen Einwilligung widerrufen ist („Termin nicht mehr gewünscht“, „Kein Gespräch gewünscht“, Widerruf in der Akte, „kein
- * Kontakt mehr“ vom Partner), ist kein gebuchter Termin mehr.
+ * dessen Einwilligung widerrufen ist („Termin absagen“, „Kein Interesse“, Widerruf in der Akte, „kein Kontakt mehr“ vom Partner),
+ * ist kein gebuchter Termin mehr. E-617: mit Kalender, Direktkontakt und der Möglichkeit zu verschieben.
  */
-async function standLesen(personId: number): Promise<{ stand: VorsorgeStand; termin: VorsorgeLage["termin"] }> {
+async function standLesen(personId: number, mitTermin = true): Promise<{ stand: VorsorgeStand; termin: VorsorgeTermin | null }> {
   const t = await koopOffenerTermin(personId);
   if (t) {
+    if (!mitTermin) return { stand: "termin", termin: null };
+    const [k] = (await sqlPool`SELECT * FROM fiaon_koop_kontakte WHERE id = ${t.id}`) as any[];
+    const z = await angebotLesen({ id: Number(k.angebot_id) });
+    if (!z) return { stand: "termin", termin: null };
+    const i = await gespraechProfil(z);
+    const beginn = new Date(k.termin_beginn); const ende = new Date(beginn.getTime() + Number(k.termin_dauer_min) * 60_000);
     return {
       stand: "termin",
-      termin: { text: formatBerlin(t.termin_beginn), art: koopTerminArtText(t.termin_art), thema: t.thema, partner: koopPartnerImSatz(json<any>(t.partner, {})) },
+      termin: {
+        id: t.id, angebotId: Number(z.id), iso: beginn.toISOString(), dauerMin: Number(k.termin_dauer_min), text: formatBerlin(beginn), art: koopTerminArtText(k.termin_art), artKey: String(k.termin_art),
+        themen: String(k.thema ?? ""), profil: i.profil, ics: terminIcsPfad(t.id, "kunde"), google: gespraechGoogleLink(terminWorte(k, i, "kunde", vorsorgeLink(personId)), beginn, ende),
+        verschiebbar: k.status === "uebermittelt", nachricht: k.notiz ?? null, video: i.video,
+      },
     };
   }
   const [e] = (await sqlPool`SELECT art, widerrufen_am FROM fiaon_koop_einwilligungen WHERE person_id = ${personId} AND art IN ('interesse', 'abgelehnt') ORDER BY erteilt_am DESC LIMIT 1`) as any[];
@@ -235,26 +246,25 @@ export async function vorsorgeLage(personId: number, opts: { kontext: VorsorgeKo
   ]);
   const leer: VorsorgeLage = {
     ok: true, zeigen: false, buchbar: false, hinweis: VORSORGE_TEXTE.nichtMoeglich, vorschau: false,
-    name: kandidat ? `${kandidat.vorname} ${kandidat.nachname}`.trim() : "",
-    themen: themenAusPartnern(partnerZeilen), ueberblick, partner: [], termin: null, stand: "frage",
-    bestaetigen: kandidat?.bestaetigen ?? [], belegt: {}, fassung: VORSORGE_FASSUNG,
+    name: kandidat ? `${kandidat.vorname} ${kandidat.nachname}`.trim() : "", vorname: kandidat?.vorname ?? "", telefonMaske: gespraechTelefonMaske(kandidat?.telefon),
+    ueberblick, partner: [], termin: null, stand: "frage", bestaetigen: kandidat?.bestaetigen ?? [], fassung: VORSORGE_FASSUNG,
+    seite: opts.kontext === "karte" ? vorsorgeLink(personId).replace(/^https?:\/\/[^/]+/, "") : null,
   };
-  if (!kandidat || !(await hatBezahltesPaket(personId))) return leer;
+  if (!kandidat) return leer;
+  const { stand, termin } = await standLesen(personId);
+  // E-617: Ein stehender Termin ist immer zu sehen, zu verschieben und abzusagen — auch wenn ihn das Team am Telefon vereinbart hat
+  // (ohne Stufenpaket) oder inzwischen eine Sperre dazukam. Neu buchen lässt sich dann nichts.
+  const darfBuchen = (await hatBezahltesPaket(personId)) && !kandidat.sperrCodes.some((c) => c !== "kontakt");
+  if (termin && !darfBuchen) {
+    const seins = partnerZeilen.filter((z) => Number(z.id) === termin.angebotId);
+    return { ...leer, zeigen: true, hinweis: null, stand, termin, partner: await Promise.all(seins.map((z) => partnerFuerKunde(z, jetzt))) };
+  }
+  if (!(await hatBezahltesPaket(personId))) return leer;
   const hart = kandidat.sperrCodes.filter((c) => c !== "kontakt");
   if (hart.length) return { ...leer, hinweis: hinweisFuer(hart) };
-  const { stand, termin } = await standLesen(personId);
   if (opts.kontext === "karte" && (!partnerZeilen.length || stand === "abgelehnt")) return { ...leer, hinweis: null, stand };
   const partner: VorsorgePartner[] = [];
   for (const z of partnerZeilen) partner.push(await partnerFuerKunde(z, jetzt));
-  const belegt: Record<string, string> = {};
-  for (const z of partnerZeilen) {
-    const d = koopDatenAus(z);
-    for (const t of d.parameter.themen) {
-      if (belegt[t]) continue;
-      const b = await koopExklusivBelegt(personId, t, d.parameter.exklusivMonate);
-      if (b) belegt[t] = `Zu diesem Thema haben Sie am ${formatBerlin(b.am, false)} schon ein Gespräch gebucht.`;
-    }
-  }
   const kontaktFehlt = kandidat.sperrCodes.includes("kontakt");
   const offen = partner.filter((p) => !p.voll && p.termine.length > 0);
   const buchbar = !kontaktFehlt && stand !== "termin" && offen.length > 0;
@@ -263,10 +273,10 @@ export async function vorsorgeLage(personId: number, opts: { kontext: VorsorgeKo
       : !partner.length ? VORSORGE_TEXTE.keinPartner
         : !offen.length ? (partner.some((p) => p.voll) ? VORSORGE_TEXTE.voll : VORSORGE_TEXTE.keineZeiten)
           : null;
-  return { ...leer, zeigen: true, buchbar, hinweis, stand, termin, partner, belegt };
+  return { ...leer, zeigen: true, buchbar, hinweis, stand, termin, partner };
 }
 
-/** Die Vorschau (Chefbüro, Prüfversand): der echte Partner mit seinen freien Zeiten, ein erfundener Kunde, nichts gespeichert. */
+/** Die Vorschau (Chefbüro, Partnerbereich, Prüfversand): der echte Partner mit seinen freien Zeiten, ein erfundener Kunde, nichts gespeichert. */
 export async function vorsorgeVorschauLage(jetzt = new Date()): Promise<VorsorgeLage> {
   await ensureVorsorgeTabellen();
   const zeilen = await koopVorsorgePartner(jetzt);
@@ -276,8 +286,8 @@ export async function vorsorgeVorschauLage(jetzt = new Date()): Promise<Vorsorge
   return {
     ok: true, zeigen: true, buchbar: offen.length > 0,
     hinweis: !partner.length ? VORSORGE_TEXTE.keinPartner : !offen.length ? VORSORGE_TEXTE.voll : null,
-    vorschau: true, name: "Max Mustermann", themen: themenAusPartnern(zeilen), ueberblick: { themen: [], am: null },
-    partner, termin: null, stand: "frage", bestaetigen: [], belegt: {}, fassung: VORSORGE_FASSUNG,
+    vorschau: true, name: "Max Mustermann", vorname: "Max", telefonMaske: "•••• 4567", ueberblick: { themen: [], am: null },
+    partner, termin: null, stand: "frage", bestaetigen: [], fassung: VORSORGE_FASSUNG, seite: null,
   };
 }
 
@@ -294,7 +304,7 @@ export async function vorsorgeUeberblickSpeichern(personId: number, themenRoh: u
   if (!k || !(await hatBezahltesPaket(personId)) || k.sperrCodes.some((c) => c !== "kontakt")) {
     return { ok: false, status: 409, error: k ? hinweisFuer(k.sperrCodes.filter((c) => c !== "kontakt")) : VORSORGE_TEXTE.nichtMoeglich };
   }
-  const erlaubt = themenAusPartnern(await koopVorsorgePartner(jetzt));
+  const erlaubt = await themenAusPartnern(await koopVorsorgePartner(jetzt));
   await ueberblickSpeichern(personId, themenRoh, erlaubt, meta.quelle);
   return { ok: true, meldung: VORSORGE_TEXTE.gespeichert, lage: await vorsorgeLage(personId, { kontext: kontextVon(meta.quelle), jetzt }) };
 }
@@ -318,13 +328,13 @@ export async function vorsorgeBuchen(personId: number, roh: Record<string, unkno
   if (k.sperrCodes.length) return { ok: false, status: 409, error: hinweisFuer(k.sperrCodes) };
   // Gutachten 09.11.: Die Seite bietet „Termin buchen“ nur ohne offenen Termin an — der Server hält dieselbe Regel (zweiter Tab,
   // direkter Aufruf des Links). Der Kern prüft sie noch einmal unter der Personen-Sperre (zwei Klicks im selben Augenblick).
-  if ((await standLesen(personId)).stand === "termin") {
+  if ((await standLesen(personId, false)).stand === "termin") {
     const lage = await vorsorgeLage(personId, { kontext: kontextVon(meta.quelle), jetzt }).catch(() => undefined);
     return { ok: false, status: 409, error: vorsorgeFehlerText("termin_offen"), lage };
   }
-  const thema = String(roh.thema ?? "");
+  const themen = gespraechThemenAus(roh.themen);
   const r = await koopKontaktAnlegen(personId, {
-    angebotId, thema, termin: String(roh.termin ?? ""), art: String(roh.art ?? ""), einwilligung: true,
+    angebotId, thema: "", themen, notiz: typeof roh.nachricht === "string" ? roh.nachricht : "", telefon: typeof roh.telefon === "string" ? roh.telefon : null, termin: String(roh.termin ?? ""), art: String(roh.art ?? ""), einwilligung: true,
     bestaetigt: Array.isArray(roh.bestaetigt) ? (roh.bestaetigt as unknown[]).map(String) : [],
     kanal: "kundenbereich", ip: meta.ip, userAgent: meta.userAgent, quelle: meta.quelle,
   }, { name: `${`${k.vorname} ${k.nachname}`.trim() || "Kunde"} (${meta.quelle === "link" ? "persönlicher Link" : "Kundenbereich"})`, agentId: null }, jetzt);
@@ -333,8 +343,7 @@ export async function vorsorgeBuchen(personId: number, roh: Record<string, unkno
     return { ok: false, status: r.status, error: vorsorgeFehlerText(r.code, k.bestaetigen), lage };
   }
   // Das gebuchte Thema gehört zum Überblick; eine offene Aufgabe „Kunde wünscht ein Gespräch“ hat sich erledigt.
-  const alt = await ueberblickLesen(personId);
-  if (!alt.themen.includes(thema)) await ueberblickSpeichern(personId, [...alt.themen, thema], themenAusPartnern(partnerZeilen), meta.quelle).catch((e) => console.error("[VORSORGE] Überblick ergänzen:", e));
+  await ueberblickSpeichern(personId, themen, await themenAusPartnern(partnerZeilen), meta.quelle).catch((e) => console.error("[VORSORGE] Themen merken:", e));
   await rueckrufAuftraegeSchliessen(personId, meta.quelle);
   return { ok: true, meldung: r.meldung, lage: await vorsorgeLage(personId, { kontext: kontextVon(meta.quelle), jetzt }) };
 }
@@ -359,10 +368,26 @@ async function rueckrufAuftraegeSchliessen(personId: number, quelle: VorsorgeQue
   } catch (e) { console.error("[VORSORGE] Aufgabe schließen:", e); }
 }
 
-/** „Kein Gespräch gewünscht“ — ein gebuchter Termin wird vorher abgesagt (Widerruf, der Partner erfährt es). */
+/**
+ * E-617: Der Kunde verschiebt seinen Termin selbst. Die Einwilligung gilt weiter (derselbe Partner, dieselben Themen); der Partner
+ * erfährt die neue Zeit sofort. Nur der eigene, offene Termin.
+ */
+export async function vorsorgeVerschieben(personId: number, roh: Record<string, unknown>, meta: VorsorgeMeta): Promise<{ ok: true; meldung: string; lage: VorsorgeLage } | { ok: false; status: number; error: string; lage?: VorsorgeLage }> {
+  await ensureVorsorgeTabellen();
+  const t = await koopOffenerTermin(personId);
+  const [k] = t ? (await sqlPool`SELECT angebot_id FROM fiaon_koop_kontakte WHERE id = ${t.id}`) as any[] : [];
+  const z = k ? await angebotLesen({ id: Number(k.angebot_id) }) : null;
+  const lage = () => vorsorgeLage(personId, { kontext: kontextVon(meta.quelle), jetzt: meta.jetzt });
+  if (!t || !z) return { ok: false, status: 404, error: "Diesen Termin gibt es nicht mehr. Bitte buchen Sie einen neuen.", lage: await lage().catch(() => undefined) };
+  const r = await terminVerschieben(z, t.id, { termin: roh.termin, art: roh.art }, "kunde", personId, meta.jetzt);
+  if (!r.ok) return { ok: false, status: r.status, error: r.error, lage: await lage().catch(() => undefined) };
+  return { ok: true, meldung: r.meldung, lage: await lage() };
+}
+
+/** „Kein Interesse“ — ein gebuchter Termin wird vorher abgesagt (Widerruf, der Partner erfährt es). */
 export async function vorsorgeKeinInteresse(personId: number, name: string, meta: VorsorgeMeta): Promise<VorsorgeLage> {
   await ensureVorsorgeTabellen();
-  const { stand } = await standLesen(personId);
+  const { stand } = await standLesen(personId, false);
   const von = `${name || "Kunde"} (${meta.quelle === "link" ? "persönlicher Link" : "Kundenbereich"})`;
   if (stand === "termin") await koopWiderruf(personId, { name: von, kanal: "kundenbereich", grund: "Kein Gespräch mehr gewünscht (Vorsorge-Überblick)" });
   await koopInteresseVermerken(personId, { ja: false, kanal: "kundenbereich", von, ip: meta.ip, userAgent: meta.userAgent });

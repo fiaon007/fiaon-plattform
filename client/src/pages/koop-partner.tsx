@@ -13,6 +13,8 @@
 // E-507 (12.11.2026): Modell „empfehlung“ (Empfehlungspartner von FIAON Global) — dieselbe Seite als „Ihre Partnerseite“: nur
 // Empfehlungen, Provision, Gutschriften und Bankverbindung. Stand der Lieferung, Zeiten, Menge, Termine und Rechnungen gibt es
 // bei diesem Partner nicht (FIAON übermittelt ihm nie Kontakte) und werden nicht gezeigt.
+// E-617 (21.12.2026): Vorsorge-Partner sehen den neuen Partnerbereich „Ihr Terminbuch“ (partner-raum.tsx) — hier bleiben der Link,
+// das Laden und Speichern und die Bausteine Empfehlungen, Auszahlungen, Rechnungen, die er mitbenutzt. Alle anderen Modelle wie bisher.
 // ═══════════════════════════════════════════════════════════════════════════
 import { useCallback, useEffect, useState } from "react";
 import { useRoute } from "wouter";
@@ -20,6 +22,7 @@ import { KOOP_TERMIN_ARTEN, KOOP_ZEITEN_DAUER, type KoopLieferStand } from "@sha
 import { NETZ_BEREICHE, NETZ_BEREICH_NAME, NETZ_PFAD, type NetzBereich } from "@shared/fiaon-partnernetz";
 import { demoSicht } from "@/lib/koop-partner-demo";
 import { KOOP_EMPFEHLUNG_TEXTE } from "@shared/fiaon-koop-empfehlung";
+import PartnerRaum, { type VorsorgeSicht } from "@/pages/partner-raum";
 import "@/styles/koop-partner.css";
 
 interface Kontakt {
@@ -37,6 +40,8 @@ interface Sicht {
   modell?: "kontakt" | "abschluss" | "platz" | "empfehlung"; einheit?: string; kontakteTitel?: string; sparten?: { name: string; betrag: string }[];
   // E-419: Empfehlungen an FIAON mit Provision; „Berechnung ausgesetzt“ = Kontakte vorerst ohne Berechnung.
   empfehlungen?: Empfehlungen | null; berechnungAusgesetzt?: boolean;
+  // E-617: Vorsorge-Partner bekommen „Ihr Terminbuch“ (client/src/pages/partner-raum.tsx).
+  vorsorge?: VorsorgeSicht | null;
   demo?: boolean; demoBereich?: NetzBereich; demoWorte?: { kontakteTitel: string; einheit: string; partner: string; gruss: string; modell: string; platz?: boolean; ohneZeiten?: boolean };
 }
 interface Empfehlungen {
@@ -171,6 +176,36 @@ function JahrInZahlen({ v, einheit, platz = false }: { v: NonNullable<Sicht["ver
     </section>
   );
 }
+/** Die Monatsrechnungen (nur, wenn FIAON etwas berechnet). */
+function IhreRechnungen({ sicht, einheit }: { sicht: Sicht; einheit: string }) {
+  return (
+    <section className="kpb-karte">
+      <h2>Ihre Rechnungen</h2>
+      {sicht.rechnungen.length === 0 ? <p className="kpb-fein">{sicht.berechnungAusgesetzt ? "Für die Zusammenarbeit berechnen wir derzeit nichts — hier erscheint keine Rechnung." : "Die erste Rechnung kommt am Ersten des Folgemonats — mit Aufstellung jedes Kontakts."}</p> : (
+        <ul className="kpb-rechnungen">
+          {sicht.rechnungen.map((r) => (
+            <li key={r.monat}>
+              <span><b>{r.monatText}</b> · {r.anzahl} {einheit}{r.gutschrift ? ` · Gutschrift ${r.gutschrift}` : ""}</span>
+              <span>{r.nummer ? `${r.nummer} · ` : ""}{r.betrag} · <em className={r.status === "bezahlt" ? "gut" : r.status === "offen" ? "offen" : ""}>{r.status}{r.faellig && r.status === "offen" ? ` bis ${r.faellig}` : ""}</em></span>
+              <span className="kpb-reihe">{r.pdf && <a href={r.pdf} target="_blank" rel="noreferrer">PDF</a>}{r.zahlung && <a href={r.zahlung}>Bezahlen</a>}</span>
+            </li>
+          ))}
+        </ul>
+      )}
+    </section>
+  );
+}
+function DemoBand({ bereich }: { bereich: NetzBereich }) {
+  return (
+    <div className="kpb-demoband" role="note">
+      <div><b>Demo-Zugang</b><span>So sieht Ihr Partnerbereich aus — mit erfundenen Beispieldaten. Nichts hier wird gespeichert.</span></div>
+      <div className="kpb-reihe">
+        {NETZ_BEREICHE.map((b) => <a key={b} href={`/partner/demo?bereich=${b}`} className={`kpb-chip${b === bereich ? " an" : ""}`}>{NETZ_BEREICH_NAME[b].de}</a>)}
+      </div>
+      <a className="kpb-knopf" href={`${NETZ_PFAD.de[bereich]}#bewerbung`}>Jetzt bewerben</a>
+    </div>
+  );
+}
 const TAGE = [{ n: 1, t: "Mo" }, { n: 2, t: "Di" }, { n: 3, t: "Mi" }, { n: 4, t: "Do" }, { n: 5, t: "Fr" }, { n: 6, t: "Sa" }, { n: 7, t: "So" }];
 
 export default function KoopPartnerPage() {
@@ -246,21 +281,33 @@ export default function KoopPartnerPage() {
       </main>
     );
   }
+  // E-617: „Ihr Terminbuch“ für Vorsorge-Partner.
+  if (sicht.vorsorge) {
+    const mitMeldung = async (was: string, pfad: string, body: unknown) => {
+      const j = await senden(was, pfad, body);
+      if (j) setMeldung(pfad === "/zeiten" ? "Gespeichert. Kunden sehen ab sofort diese Zeiten." : pfad === "/wunsch" ? "Gespeichert." : (j.meldung ?? j.begruendung ?? "Gespeichert."));
+      return j;
+    };
+    return (
+      <PartnerRaum v={sicht.vorsorge} gruss={sicht.gruss} ref_={sicht.ref} zeiten={sicht.stand.zeiten} wunschWoche={sicht.stand.woche.wunsch} sperre={sicht.stand.sperre}
+        meldung={meldung} laeuft={laeuft} senden={mitMeldung} demo={demo} laden={laden}
+        demoBand={demo ? <DemoBand bereich={demoBereich} /> : null}
+        reklamation={sicht.berechnungAusgesetzt ? null : { gruende: sicht.gruende, je: Object.fromEntries(sicht.kontakte.map((k) => [k.id, { bis: k.reklamierbarBis, stand: k.reklamation ? `Reklamation (${k.reklamation.grund}): ${k.reklamation.begruendung}` : null }])) }}
+        empfehlungen={<>
+          {sicht.empfehlungen && <IhreEmpfehlungen e={sicht.empfehlungen} laeuft={laeuft} senden={async (was, pfad, body) => { const j = await senden(was, pfad, body); if (j) setMeldung("Danke. Ihre Empfehlung steht in Ihrer Liste, wir melden uns bei der Person."); return j; }} />}
+          {sicht.empfehlungen && sicht.empfehlungen.prozent != null && <IhreAuszahlungen e={sicht.empfehlungen} token={token} laeuft={laeuft} senden={async (was, pfad, body) => { const j = await senden(was, pfad, body); if (j) setMeldung(`Gespeichert: ${j.maske}. Ihre Provisionen überweisen wir auf dieses Konto.`); return j; }} />}
+          {(!sicht.berechnungAusgesetzt || sicht.rechnungen.length > 0) && <IhreRechnungen sicht={sicht} einheit={sicht.einheit ?? "Kontakte"} />}
+          {!sicht.empfehlungen && <section className="kpb-karte"><h2>Kennen Sie jemanden?</h2><p className="kpb-fein">Sie möchten uns jemanden empfehlen? Schreiben Sie an support@fiaon.com.</p></section>}
+        </>} />
+    );
+  }
   const s = sicht.stand;
   const einheit = sicht.demoWorte?.einheit ?? sicht.einheit ?? "Kontakte";
   const zeigen = alle ? sicht.kontakte : sicht.kontakte.slice(0, 12);
   return (
     <main className={`kpb${demo ? " kpb-demo" : ""}`}>
       <div className="kpb-rahmen">
-        {demo && (
-          <div className="kpb-demoband" role="note">
-            <div><b>Demo-Zugang</b><span>So sieht Ihr Partnerbereich aus — mit erfundenen Beispieldaten. Nichts hier wird gespeichert.</span></div>
-            <div className="kpb-reihe">
-              {NETZ_BEREICHE.map((b) => <a key={b} href={`/partner/demo?bereich=${b}`} className={`kpb-chip${b === demoBereich ? " an" : ""}`}>{NETZ_BEREICH_NAME[b].de}</a>)}
-            </div>
-            <a className="kpb-knopf" href={`${NETZ_PFAD.de[demoBereich]}#bewerbung`}>Jetzt bewerben</a>
-          </div>
-        )}
+        {demo && <DemoBand bereich={demoBereich} />}
         <p className="kpb-marke">FIAON · Partner-Kooperation</p>
         <h1>Willkommen in Ihrem Partnerbereich, {sicht.gruss}.</h1>
         <p className="kpb-lead">{sicht.modell === "abschluss" || sicht.demoWorte?.ohneZeiten ? "Hier geben Sie Ihre Zeiten frei, sehen jeden Kunden und melden Abschlüsse mit einem Klick." : sicht.modell === "platz" || sicht.demoWorte?.platz ? "Hier geben Sie Ihre Zeiten frei und sehen jeden Termin und jede Rechnung." : "Hier geben Sie Ihre Zeiten frei, sehen jeden Termin und reklamieren mit einem Klick."} {demo ? `${sicht.partner} · ${sicht.preis}` : sicht.berechnungAusgesetzt ? `Vertrag ${sicht.ref} · für die Zusammenarbeit berechnen wir derzeit nichts` : `Vertrag ${sicht.ref} · ${sicht.preis}${sicht.modell && sicht.modell !== "kontakt" ? "" : " netto je Kontakt"}`}.</p>
@@ -359,20 +406,7 @@ export default function KoopPartnerPage() {
           {sicht.kontakte.length > 12 && <button type="button" className="kpb-knopf still" onClick={() => setAlle((a) => !a)}>{alle ? "Weniger zeigen" : `Alle ${sicht.kontakte.length} anzeigen`}</button>}
         </section>
 
-        <section className="kpb-karte">
-          <h2>Ihre Rechnungen</h2>
-          {sicht.rechnungen.length === 0 ? <p className="kpb-fein">{sicht.berechnungAusgesetzt ? "Für die Zusammenarbeit berechnen wir derzeit nichts — hier erscheint keine Rechnung." : "Die erste Rechnung kommt am Ersten des Folgemonats — mit Aufstellung jedes Kontakts."}</p> : (
-            <ul className="kpb-rechnungen">
-              {sicht.rechnungen.map((r) => (
-                <li key={r.monat}>
-                  <span><b>{r.monatText}</b> · {r.anzahl} {einheit}{r.gutschrift ? ` · Gutschrift ${r.gutschrift}` : ""}</span>
-                  <span>{r.nummer ? `${r.nummer} · ` : ""}{r.betrag} · <em className={r.status === "bezahlt" ? "gut" : r.status === "offen" ? "offen" : ""}>{r.status}{r.faellig && r.status === "offen" ? ` bis ${r.faellig}` : ""}</em></span>
-                  <span className="kpb-reihe">{r.pdf && <a href={r.pdf} target="_blank" rel="noreferrer">PDF</a>}{r.zahlung && <a href={r.zahlung}>Bezahlen</a>}</span>
-                </li>
-              ))}
-            </ul>
-          )}
-        </section>
+        <IhreRechnungen sicht={sicht} einheit={einheit} />
         <p className="kpb-fuss">FIAON LTD · 128 City Road, London · Fragen: support@fiaon.com · Bitte geben Sie diesen Link nicht weiter.</p>
       </div>
     </main>

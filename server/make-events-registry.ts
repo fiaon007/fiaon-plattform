@@ -1341,14 +1341,29 @@ export const MAKE_EVENT_REGISTRY: MakeEventDef[] = [
   {
     type: "vorsorge_ueberblick",
     label: "Ihr Vorsorge-Überblick (Mara, Werbung)",
-    description: "WERBUNG für die FIAON-eigene Leistung „Ihr Vorsorge-Überblick“ an zahlende Kunden in Deutschland (ungekündigt; Kreis „gruen“ nur mit Widerspruchs-Hinweis bei der Erhebung, „gruen_gelb“ ohne diese Grenze — vorsorge_mail_kreis). Absender FIAON Welcome mit Maras Karte, ohne Partnernamen; ein Knopf zur persönlichen Seite /vorsorge/<signierter Link> (30 Tage): Themen festhalten und auf Wunsch selbst einen Termin beim Vorsorge-Partner buchen (Einwilligung im Wortlaut erst dort). Geht NUR über den Takt (server/lib/fiaon-vorsorge-einladung.ts) und NUR, wenn im Chefbüro › Mailwerk freigegeben ist (vorsorge_mail_an = 1) — je Mensch genau eine, höchstens 60 am Tag, 09–19 Uhr. Abmeldelink und Widerspruchs-Hinweis Pflicht; die Tür lehnt ohne Freigabe, außerhalb des Kreises und bei jeder Sperre ab.",
+    description: "WERBUNG für die FIAON-eigene Leistung „Ihr Vorsorge-Überblick“ an zahlende Kunden in Deutschland (ungekündigt; Kreis „gruen“ nur mit Widerspruchs-Hinweis bei der Erhebung, „gruen_gelb“ ohne diese Grenze — vorsorge_mail_kreis). Absender FIAON Welcome mit Maras Karte, ohne Partnernamen; ein Knopf zur persönlichen Seite /gespraech/<signierter Link> (30 Tage): Themen festhalten und auf Wunsch selbst einen Termin beim Vorsorge-Partner buchen (Einwilligung im Wortlaut erst dort). Geht NUR über den Takt (server/lib/fiaon-vorsorge-einladung.ts) und NUR, wenn im Chefbüro › Mailwerk freigegeben ist (vorsorge_mail_an = 1) — je Mensch genau eine und höchstens eine Erinnerung (vorsorge_erinnerung), höchstens 60 am Tag, 09–19 Uhr. Abmeldelink und Widerspruchs-Hinweis Pflicht; die Tür lehnt ohne Freigabe, außerhalb des Kreises und bei jeder Sperre ab.",
     customerBound: false,
     example: {
       email: "max.mustermann@example.com",
       person_id: 4711,
       vorname: "Max",
       nachname: "Mustermann",
-      link: "https://www.fiaon.com/vorsorge/4711.1799999999000.0f3a9b7c2e4d0f3a9b7c2e4d0f3a9b7c",
+      link: "https://www.fiaon.com/gespraech/4711.1799999999000.0f3a9b7c2e4d0f3a9b7c2e4d0f3a9b7c",
+      abmelde_url: "https://www.fiaon.com/api/fiaon/abmelden/p/4711.0f3a9b7c2e4d",
+    },
+  },
+  // ── E-617 (21.12.2026): die eine Erinnerung zum Vorsorge-Überblick ───────
+  {
+    type: "vorsorge_erinnerung",
+    label: "Erinnerung: Ihre Themenseite (Mara, Werbung)",
+    description: "Die EINE Erinnerung zu „Ihr Vorsorge-Überblick“: sieben Tage nach der ersten Mail, nur wenn kein Termin gebucht und nichts abgelehnt ist. Dieselbe Freigabe (Chefbüro › Mailwerk), derselbe Kreis, dieselben Sperren, derselbe Tagesdeckel. Abmeldelink Pflicht.",
+    customerBound: false,
+    example: {
+      email: "max.mustermann@example.com",
+      person_id: 4711,
+      vorname: "Max",
+      nachname: "Mustermann",
+      link: "https://www.fiaon.com/gespraech/4711.1799999999000.0f3a9b7c2e4d0f3a9b7c2e4d0f3a9b7c",
       abmelde_url: "https://www.fiaon.com/api/fiaon/abmelden/p/4711.0f3a9b7c2e4d",
     },
   },

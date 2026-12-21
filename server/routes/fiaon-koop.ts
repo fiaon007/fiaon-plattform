@@ -24,6 +24,9 @@
 //   POST /koop/partner/:token/kontakt/:id/reklamation { grund, wahl, text? }
 //   POST /koop/partner/:token/kontakt/:id/kein-kontakt
 //   POST /koop/partner/:token/kontakt/:id/abschluss    { sparte } — Energie/Telefon (E-390)
+//   E-617 (21.12.2026), Vorsorge: POST …/kontakt/:id/verschieben { termin, art? } | /absagen | /ergebnis { ergebnis }
+//     POST …/gesehen · …/profil { rolle, vorstellung, telefon, email, meldungAn, video, themenAus } · …/foto { foto: base64 }
+//     GET  …/kalender.ics (Abo)   GET /koop/termin/<id>.<kunde|partner>.<sig>.ics   GET /koop/foto/<id>.<sig>.jpg
 // ═══════════════════════════════════════════════════════════════════════════
 import { Router, type Request, type Response } from "express";
 import { requireAgent, type AgentRequest } from "./fiaon-agent";
@@ -133,8 +136,8 @@ router.post("/kunde/:ref/app/partner-gespraech", requireKunde, async (req: Kunde
 });
 
 // ── E-487: Vorsorge-Überblick und Selbstbuchung — Kundenbereich ────────────
-type VorsorgeAktion = "ueberblick" | "buchen" | "kein-interesse" | "absagen";
-const VORSORGE_AKTIONEN: VorsorgeAktion[] = ["ueberblick", "buchen", "kein-interesse", "absagen"];
+type VorsorgeAktion = "ueberblick" | "buchen" | "verschieben" | "kein-interesse" | "absagen";
+const VORSORGE_AKTIONEN: VorsorgeAktion[] = ["ueberblick", "buchen", "verschieben", "kein-interesse", "absagen"];
 /** Eine Handlung des Kunden — derselbe Weg für Kundenbereich und persönlichen Link. Antwort: { ok, meldung, lage } oder { ok: false, error }. */
 async function vorsorgeHandlung(aktion: VorsorgeAktion, personId: number, name: string, req: Request, quelle: "link" | "kundenbereich"): Promise<{ status: number; body: Record<string, unknown> }> {
   const V = await import("../lib/fiaon-vorsorge");
@@ -146,6 +149,10 @@ async function vorsorgeHandlung(aktion: VorsorgeAktion, personId: number, name: 
   }
   if (aktion === "buchen") {
     const r = await V.vorsorgeBuchen(personId, b, meta);
+    return r.ok ? { status: 200, body: r } : { status: r.status, body: { ok: false, error: r.error, lage: r.lage ?? null } };
+  }
+  if (aktion === "verschieben") {
+    const r = await V.vorsorgeVerschieben(personId, b, meta);
     return r.ok ? { status: 200, body: r } : { status: r.status, body: { ok: false, error: r.error, lage: r.lage ?? null } };
   }
   if (aktion === "kein-interesse") {
@@ -307,6 +314,91 @@ router.post("/koop/partner/:token/kontakt/:id/kein-kontakt", async (req: Request
     const r = await koopKeinKontakt(z, Number(req.params.id));
     return r.ok ? res.json(r) : res.status(r.status).json(r);
   } catch (err) { console.error("[KOOP] Kein Kontakt:", err); res.status(500).json({ ok: false, error: "Ließ sich nicht speichern." }); }
+});
+
+// ── E-617: Partnerbereich Vorsorge — Verschieben, Absagen, Ergebnis, Gesehen, Profil, Foto, Kalender-Abo ──────────────────
+router.post("/koop/partner/:token/kontakt/:id/verschieben", async (req: Request, res: Response) => {
+  try {
+    const z = await partner(req, res); if (!z) return;
+    const { terminVerschieben } = await import("../lib/fiaon-partner-gespraech");
+    const r = await terminVerschieben(z, Number(req.params.id), { termin: req.body?.termin, art: req.body?.art }, "partner");
+    return r.ok ? res.json(r) : res.status(r.status).json(r);
+  } catch (err) { console.error("[GESPRÄCH] Verschieben:", err); res.status(500).json({ ok: false, error: "Der Termin ließ sich gerade nicht verschieben." }); }
+});
+router.post("/koop/partner/:token/kontakt/:id/absagen", async (req: Request, res: Response) => {
+  try {
+    const z = await partner(req, res); if (!z) return;
+    const { partnerAbsagen } = await import("../lib/fiaon-partner-gespraech");
+    const r = await partnerAbsagen(z, Number(req.params.id));
+    return r.ok ? res.json(r) : res.status(r.status).json(r);
+  } catch (err) { console.error("[GESPRÄCH] Absagen:", err); res.status(500).json({ ok: false, error: "Der Termin ließ sich gerade nicht absagen." }); }
+});
+router.post("/koop/partner/:token/kontakt/:id/ergebnis", async (req: Request, res: Response) => {
+  try {
+    const z = await partner(req, res); if (!z) return;
+    const { ergebnisSetzen } = await import("../lib/fiaon-partner-gespraech");
+    const r = await ergebnisSetzen(z, Number(req.params.id), req.body?.ergebnis ?? null);
+    return r.ok ? res.json(r) : res.status(r.status).json(r);
+  } catch (err) { console.error("[GESPRÄCH] Ergebnis:", err); res.status(500).json({ ok: false, error: "Das Ergebnis ließ sich gerade nicht speichern." }); }
+});
+router.post("/koop/partner/:token/gesehen", async (req: Request, res: Response) => {
+  try {
+    const z = await partner(req, res); if (!z) return;
+    await (await import("../lib/fiaon-partner-gespraech")).gesehenSetzen(z);
+    res.json({ ok: true });
+  } catch (err) { console.error("[GESPRÄCH] Gesehen:", err); res.status(500).json({ ok: false }); }
+});
+router.post("/koop/partner/:token/profil", async (req: Request, res: Response) => {
+  try {
+    const z = await partner(req, res); if (!z) return;
+    const r = await (await import("../lib/fiaon-partner-gespraech")).profilSetzen(z, req.body, wer(z));
+    return r.ok ? res.json(r) : res.status(r.status).json(r);
+  } catch (err) { console.error("[GESPRÄCH] Profil:", err); res.status(500).json({ ok: false, error: "Ihr Profil ließ sich gerade nicht speichern." }); }
+});
+router.post("/koop/partner/:token/foto", async (req: Request, res: Response) => {
+  try {
+    const z = await partner(req, res); if (!z) return;
+    const r = await (await import("../lib/fiaon-partner-gespraech")).fotoSetzen(z, req.body?.foto, wer(z));
+    return r.ok ? res.json(r) : res.status(r.status).json(r);
+  } catch (err) { console.error("[GESPRÄCH] Foto:", err); res.status(500).json({ ok: false, error: "Ihr Foto ließ sich gerade nicht speichern." }); }
+});
+// Das Abo fragt alle Viertelstunde — eigene Drossel, damit sein Kalender die Seite nie aussperrt.
+const kalenderDrossel = fensterDrossel(120, 10 * 60_000);
+router.get("/koop/partner/:token/kalender.ics", async (req: Request, res: Response) => {
+  try {
+    if (kalenderDrossel(ipVon(req) ?? "?")) return res.status(429).end();
+    const z = await koopAngebotAusToken(req.params.token);
+    if (!z) return res.status(404).end();
+    const ics = await (await import("../lib/fiaon-partner-gespraech")).partnerKalenderFeed(z);
+    res.setHeader("Content-Type", "text/calendar; charset=utf-8");
+    res.setHeader("Cache-Control", "private, max-age=300");
+    res.setHeader("X-Robots-Tag", "noindex, nofollow");
+    res.send(ics);
+  } catch (err) { console.error("[GESPRÄCH] Kalender-Abo:", err); res.status(500).end(); }
+});
+// Einzelne Kalenderdatei und Foto: signierte Adressen, ohne Anmeldung (Mails, Terminseite).
+router.get("/koop/termin/:datei", async (req: Request, res: Response) => {
+  try {
+    if (kalenderDrossel(ipVon(req) ?? "?")) return res.status(429).end();
+    const t = await (await import("../lib/fiaon-partner-gespraech")).terminIcs(req.params.datei);
+    if (!t) return res.status(404).end();
+    res.setHeader("Content-Type", "text/calendar; charset=utf-8");
+    res.setHeader("Content-Disposition", `inline; filename="${t.dateiname}"`);
+    res.setHeader("Cache-Control", "private, no-store");
+    res.setHeader("X-Robots-Tag", "noindex, nofollow");
+    res.send(t.ics);
+  } catch (err) { console.error("[GESPRÄCH] Kalenderdatei:", err); res.status(500).end(); }
+});
+router.get("/koop/foto/:datei", async (req: Request, res: Response) => {
+  try {
+    const f = await (await import("../lib/fiaon-partner-gespraech")).gespraechFotoLesen(req.params.datei);
+    if (!f) return res.status(404).end();
+    res.setHeader("Content-Type", f.mime);
+    res.setHeader("Cache-Control", "public, max-age=86400");
+    res.setHeader("X-Robots-Tag", "noindex, nofollow");
+    res.setHeader("X-Content-Type-Options", "nosniff");
+    res.send(f.inhalt);
+  } catch (err) { console.error("[GESPRÄCH] Foto lesen:", err); res.status(500).end(); }
 });
 
 export default router;

@@ -203,7 +203,7 @@ export const ABMELDEPFLICHT = new Set<string>([
   "antrag_erinnerung",
   // E-487 (09.11.2026): „Ihr Vorsorge-Überblick“ — Werbung an zahlende Kunden (§ 7 Abs. 3 UWG), persönlicher Abmeldelink und
   // One-Click-Kopfzeilen Pflicht.
-  "vorsorge_ueberblick",
+  "vorsorge_ueberblick", "vorsorge_erinnerung",
 ]);
 
 /**

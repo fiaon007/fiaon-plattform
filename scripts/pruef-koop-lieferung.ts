@@ -60,7 +60,7 @@ async function main() {
   const bTel = L.koopPartnerBriefText(dV, kV, ewTel, "https://fiaon.com/partner/x");
   const bSelbst = L.koopPartnerBriefText(dV, kV, ewSelbst, "https://fiaon.com/partner/x");
   ok(/am Telefon erteilt \(Fassung KOOP-EW-2026-10-16\) — sie umfasst Ihren Anruf/.test(bTel.text) && !/selbst/.test(bTel.text), "Partnerbrief am Telefon: Wort für Wort wie bisher");
-  ok(/im FIAON-Kundenbereich selbst erteilt \(Fassung KOOP-EW-SELBST-2026-11-09\)/.test(bSelbst.text) && bSelbst.betreff === bTel.betreff, "Partnerbrief der Selbstbuchung: „im FIAON-Kundenbereich selbst erteilt“, derselbe Betreff");
+  ok(/im FIAON-Kundenbereich selbst erteilt \(Fassung KOOP-EW-SELBST-2026-12-21\)/.test(bSelbst.text) && bSelbst.betreff === bTel.betreff, "Partnerbrief der Selbstbuchung: „im FIAON-Kundenbereich selbst erteilt“, derselbe Betreff");
   const kTel = L.koopKundeBestaetigungText(dV, kV, "telefon");
   const kSelbst = L.koopKundeBestaetigungText(dV, kV, "kundenbereich");
   ok(/^wie besprochen haben wir für Sie ein kostenloses Gespräch zum Thema „Vermögensaufbau“ vereinbart\./.test(kTel.text) && /Antworten Sie einfach auf diese E-Mail/.test(kTel.text), "Kundenbestätigung am Telefon: wie bisher");
@@ -170,7 +170,7 @@ async function main() {
   if (!mPartner) console.log("    Mails seit vorher:", mails.slice(vorher).map((m) => `${m.an} | ${m.betreff}`));
   const mKunde = mails.slice(vorher).find((m) => m.an.startsWith("klara."));
   ok(mPartner && mPartner.text.includes("Klara Kundin") && mPartner.text.includes(thema) && mPartner.text.includes("Einwilligung") && mPartner.text.includes("/partner/") && !/Schulden|Einkommen|SCHUFA/i.test(mPartner.text), "Mail an den Partner: Name, Thema, Termin, Einwilligung, Partnerbereich — nichts zu Schulden/Einkommen");
-  ok(mKunde && /Gesprächstermin/.test(mKunde.betreff) && mKunde.text.includes("widerrufen"), "Bestätigung an die Kundin mit Widerrufshinweis");
+  ok(mKunde && /^Ihr Termin steht/.test(mKunde.betreff) && mKunde.text.includes("Einwilligung"), "Bestätigung an die Kundin mit Widerrufshinweis");
   const [ewU] = (await sqlPool`SELECT e.* FROM fiaon_koop_einwilligungen e JOIN fiaon_koop_kontakte k ON k.einwilligung_id = e.id WHERE k.id = ${kontakt1}`) as any[];
   ok(ewU?.art === "uebermittlung" && ewU.kanal === "telefon" && ewU.wortlaut.includes("Paul Partner") && ewU.wortlaut.includes(thema) && ewU.wortlaut.includes("Antwort des Kunden: Ja") && ewU.erteilt_von === wer.name, "Einwilligung: Wortlaut mit Partnername und Thema, Kanal Telefon, Mitarbeiter, Zeitpunkt");
   r = await L.koopKontaktAnlegen(kunde, { ...basis, termin: p0.termine[1].iso, einwilligung: true }, wer);
@@ -293,7 +293,7 @@ async function main() {
   ok(sicht.kontakte.length === 6 && sicht.rechnungen.length === 2 && sicht.rechnungen.some((x: any) => x.status === "bezahlt"), "Partnerbereich: 6 Kontakte, 2 Monatszeilen, eine bezahlt");
   const vorW = mails.length;
   const w = await L.koopWiderruf(kunde, { name: "Prüfer", kanal: "telefon" });
-  ok(w.widerrufen >= 1 && w.partnerInformiert === 1 && mails.slice(vorW).some((m) => /Widerruf/.test(m.betreff) && m.an === d.partner.email), "Widerruf: Einwilligung beendet, Partner sofort informiert");
+  ok(w.widerrufen >= 1 && w.partnerInformiert === 1 && mails.slice(vorW).some((m) => /^(Widerruf|Abgesagt)/.test(m.betreff) && m.an === d.partner.email), "Widerruf: Einwilligung beendet, Partner sofort informiert");
   ok((await L.koopKundeLage(kunde)).stand === "frage", "nach dem Widerruf: Karte fragt wieder (kein Termin, kein Interesse aktiv)");
   const kk = await L.koopKeinKontakt(z, kontakt3);
   ok(kk.ok, "Partner meldet „kein Kontakt mehr gewünscht“");

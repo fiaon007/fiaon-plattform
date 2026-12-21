@@ -60,6 +60,8 @@ export const DOKUMENT_ARTEN = [
   { wert: "preisblatt", text: "Preisblatt" },
   { wert: "rechnung", text: "Rechnung" },
   { wert: "korrespondenz", text: "Korrespondenz" },
+  // E-617: das Foto des Vorsorge-Partners für die Terminseite — das jüngste gilt (server/lib/fiaon-partner-gespraech.ts).
+  { wert: "foto", text: "Foto für die Terminseite" },
   { wert: "sonstiges", text: "Sonstiges" },
 ] as const;
 export type DokumentArt = (typeof DOKUMENT_ARTEN)[number]["wert"];

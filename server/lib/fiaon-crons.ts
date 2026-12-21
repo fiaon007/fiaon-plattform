@@ -514,6 +514,12 @@ export const LAUF_FOLGEN: Record<string, { zweck: string; folge: string; fenster
     folge: "Kontakte erreichen den Partner nicht, und die Monatsrechnung für gelieferte Kontakte entsteht nicht — Geld bleibt liegen.",
     fenster: 3,
   },
+  // E-617 (21.12.2026): Gespräch beim Vorsorge-Partner.
+  koop_gespraech: {
+    zweck: "Gespräch beim Vorsorge-Partner: Erinnerung an den Kunden (Vortag, eine Stunde vorher) und Morgenüberblick an den Partner, alle 10 Minuten",
+    folge: "Kunden vergessen ihren Termin, und der Partner beginnt den Tag ohne seine Liste.",
+    fenster: 2,
+  },
   // E-487 (09.11.2026): Ohne diesen Lauf bleibt eine Partner-Empfehlung ohne Person — ihre Zahlungen zählen nicht für die Provision.
   koop_empfehlung_zuordnen: {
     zweck: "Partner-Empfehlungen ohne Person zuordnen (Anfrage, E-Mail, Telefon, Name, Angebot); unklare Fälle als Aufgabe an Justin; alte Empfehlungen mit Telefon einmal an die zuständige Person",

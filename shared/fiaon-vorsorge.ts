@@ -7,6 +7,8 @@
 //      FIAON fragt nur das Thema und empfiehlt nichts (nur Tippgeber, § 34d GewO). Nie mit Finanzierung verknüpft.
 //   2. Auf Wunsch ein kostenloses Gespräch beim Partner (Lieferstrecke E-386) — selbst gebucht, mit eigener Einwilligung im
 //      Wortlaut (Ich-Form, Kästchen NIE vorangekreuzt), Kanal „kundenbereich“, IP und Browser-Kennung.
+//      E-617 (21.12.2026): die neue Terminseite — Themen (shared/fiaon-partner-gespraech.ts), Foto und Direktkontakt des Partners,
+//      Verschieben und Absagen durch den Kunden, Nachricht an den Partner, Kalendereintrag.
 //   3. Maras Mail „Ihr Vorsorge-Überblick“ (server/mail/vorlagen/vorsorge.ts) — geht erst, wenn Justin im Chefbüro ›
 //      Mailwerk freigibt; je Mensch genau eine, höchstens 60 am Tag, 09–19 Uhr Berlin.
 // Diese Datei hält die Texte und die REINEN Regeln, die Seite, Kundenbereich, Server und Prüfstand gleich lesen
@@ -14,32 +16,38 @@
 // DATENSCHUTZ: Das Repo ist öffentlich (E-242) — hier stehen KEINE Partner- oder Kundendaten.
 // ═══════════════════════════════════════════════════════════════════════════
 import { koopPartnerImSatz } from "./fiaon-koop-lieferung";
+import { gespraechThemenImSatz, type GespraechProfil } from "./fiaon-partner-gespraech";
 
 // ═══════════════════════════════════════════════════════════════════════════
 // DIE EINWILLIGUNG DER SELBSTBUCHUNG
 // ═══════════════════════════════════════════════════════════════════════════
 /** Fassung des Wortlauts unten — steht an jeder gespeicherten Einwilligung. Neuer Text = neue Fassung. */
-export const VORSORGE_FASSUNG = "KOOP-EW-SELBST-2026-11-09";
+export const VORSORGE_FASSUNG = "KOOP-EW-SELBST-2026-12-21";
 
 export type VorsorgePartnerText = { anrede?: string; vorname?: string; nachname?: string; firma?: string };
 
 /**
- * DER WORTLAUT, den der Kunde selbst liest und mit einem eigenen, nicht vorangekreuzten Kästchen bestätigt — die Ich-Form
- * von koopEinwilligungText (shared/fiaon-koop-lieferung.ts) für Vorsorge (Art. 6 Abs. 1 Buchst. a, Art. 7 DSGVO; § 7 Abs. 2
- * Nr. 1 UWG). Er nennt den Empfänger mit Namen, die Daten, den Zweck, die Kontaktwege und den Widerruf. Eine Notiz gibt es
- * bei der Selbstbuchung nicht — es geht nur, was hier steht.
+ * DER WORTLAUT, den der Kunde selbst liest und mit einem eigenen, nicht vorangekreuzten Kästchen bestätigt (Art. 6 Abs. 1
+ * Buchst. a, Art. 7 DSGVO; § 7 Abs. 2 Nr. 1 UWG). Er nennt den Empfänger mit Namen, die Daten, den Zweck, die Kontaktwege, was
+ * FIAON zurück erfährt, und den Widerruf. E-617 (21.12.2026): mehrere Themen, die freiwillige Nachricht und die Rückmeldung „ob das
+ * Gespräch stattgefunden hat“ — kürzer als vorher; dass FIAON nicht berät und keine Provision bekommt, steht daneben
+ * (VORSORGE_TEXTE.fiaonSatz), nicht im Ja selbst.
  */
-export function vorsorgeEinwilligungText(partner: VorsorgePartnerText, thema: string): string {
+export function vorsorgeEinwilligungText(partner: VorsorgePartnerText, themen: readonly string[], opts: { rolle?: unknown; nachricht?: boolean } = {}): string {
   const frau = partner.anrede === "Frau";
-  const wer = frau ? "einer selbstständigen Beraterin und Partnerin von FIAON" : "einem selbstständigen Berater und Partner von FIAON";
-  const an = frau ? "an die Beraterin" : "an den Berater";
-  const dass = frau ? "die Beraterin" : "der Berater";
+  // Die Rolle im Dativ: „selbstständiger Vermögensberater“ → „selbstständigem Vermögensberater“ (bei Frau „…e …in“ → „…er …in“).
+  const rolle = vorsorgeRolle(opts.rolle, partner.anrede);
+  const rolleSatz = frau ? rolle.replace(/^(\S+?)e(\s)/, "$1er$2") : rolle.replace(/^(\S+?)er(\s)/, "$1em$2");
+  const an = frau ? "sie" : "ihn";
+  const er = frau ? "Sie" : "Er";
+  const von = frau ? "ihr" : "ihm";
+  const daten = ["meinen Namen", "meine Telefonnummer", "meine E-Mail-Adresse", themen.length > 1 ? "meine Themen" : "mein Thema", "den Termin", ...(opts.nachricht ? ["meine Nachricht"] : [])];
   return [
-    `Ich möchte ein kostenloses Gespräch zum Thema „${thema}“ mit ${koopPartnerImSatz(partner)}, ${wer}.`,
-    `Dafür übermittelt FIAON meinen Vor- und Nachnamen, meine Telefonnummer, meine E-Mail-Adresse, mein Wunschthema und den gebuchten Termin ${an}.`,
-    `Ich willige ein, dass ${dass} mich zu diesem Gespräch telefonisch und per E-Mail kontaktiert.`,
-    "FIAON berät nicht zu Versicherungen oder Geldanlagen und erhält keine Provision. Meine FIAON-Leistungen hängen nicht davon ab.",
-    "Ich kann die Einwilligung jederzeit mit Wirkung für die Zukunft widerrufen — formlos, z. B. an support@fiaon.com oder telefonisch bei FIAON.",
+    `Ich möchte ein kostenloses Gespräch über ${gespraechThemenImSatz(themen)} mit ${koopPartnerImSatz(partner)}, ${rolleSatz} und ${frau ? "Partnerin" : "Partner"} von FIAON.`,
+    `Dafür gibt FIAON ${daten.slice(0, -1).join(", ")} und ${daten[daten.length - 1]} an ${an} weiter.`,
+    `${er} darf mich zu diesem Gespräch anrufen und mir dazu E-Mails schreiben.`,
+    `FIAON erfährt von ${von} nur, ob das Gespräch stattgefunden hat.`,
+    "Ich kann mein Ja jederzeit für die Zukunft widerrufen, zum Beispiel per E-Mail an support@fiaon.com.",
   ].join(" ");
 }
 
@@ -87,71 +95,65 @@ export function vorsorgeRolleGueltig(roh: unknown): boolean {
 }
 
 // ═══════════════════════════════════════════════════════════════════════════
-// DER ÜBERBLICK: nur Themen aus der Liste
-// ═══════════════════════════════════════════════════════════════════════════
-/** Nur Themen aus `erlaubt`, jedes einmal, in der Reihenfolge der Liste. Alles andere fällt still weg. */
-export function vorsorgeThemenAus(roh: unknown, erlaubt: readonly string[]): string[] {
-  const gewaehlt = new Set((Array.isArray(roh) ? roh : []).map((t) => String(t ?? "")));
-  return erlaubt.filter((t) => gewaehlt.has(t));
-}
-
-// ═══════════════════════════════════════════════════════════════════════════
 // DIE TEXTE (Sie-Form; kein „bis zu“, kein Bank-Satz, keine Verknüpfung mit Finanzierung, FIAON empfiehlt nichts)
 // ═══════════════════════════════════════════════════════════════════════════
 export const VORSORGE_TEXTE = {
-  titel: "Ihr Vorsorge-Überblick",
-  lead: "Halten Sie in wenigen Minuten fest, welche Vorsorge-Themen Ihnen wichtig sind. Wenn Sie möchten, buchen Sie danach direkt ein kostenloses Gespräch.",
-  karteTitel: "Ihr Vorsorge-Überblick",
-  karteText: "Halten Sie fest, welche Vorsorge-Themen Ihnen wichtig sind — und buchen Sie auf Wunsch direkt ein kostenloses Gespräch. Ihre FIAON-Leistungen hängen davon nicht ab.",
-  schritt1: "Was ist Ihnen wichtig?",
-  /** In der Karte steht „Ihr Vorsorge-Überblick“ schon als Titel — dort heißt Schritt 1 schlicht so. */
-  schritt1Marke: "Ihre Themen",
-  schritt1Hinweis: "Mehrfachauswahl möglich. FIAON fragt nur das Thema und empfiehlt keine Produkte.",
-  speichern: "Überblick speichern",
-  gespeichert: "Gespeichert — Ihr Vorsorge-Überblick liegt in Ihrem Kundenbereich.",
-  ueberblickLeer: "Noch nichts ausgewählt.",
-  schritt2: "Kostenloses Gespräch dazu?",
-  schritt2Text: "Sprechen Sie mit einem Partner von FIAON — kostenlos und unverbindlich. Sie entscheiden danach in Ruhe.",
-  gewuenscht: "Sie hatten ein Gespräch gewünscht — hier wählen Sie direkt Thema und Termin.",
-  oeffnen: "Ja, Termin wählen",
-  themaFrage: "Zu welchem Thema?",
+  /** E-617: Die Seite heißt nach dem, was der Kunde bekommt. */
+  titel: "Ihr persönliches Gespräch",
+  karteTitel: "Ein Gespräch nur für Ihre Pläne",
+  karteText: "Ihr Thema, Ihre Zeit: Suchen Sie sich in zwei Minuten einen kostenlosen Termin aus.",
+  karteKnopf: "Termin aussuchen",
+  gespeichert: "Gemerkt. Ihre Themen stehen beim nächsten Besuch schon bereit.",
+  schritt1: "Worüber möchten Sie sprechen?",
+  schritt1Hinweis: "Tippen Sie an, was zu Ihnen passt, höchstens vier Themen.",
+  merken: "Themen merken, Termin später aussuchen",
+  gemerkt: "Themen gemerkt",
+  zeitFrage: "Wann passt es Ihnen?",
   artFrage: "Wie möchten Sie sprechen?",
-  zeitFrage: "Wählen Sie Ihren Termin",
-  keineZeiten: "In den nächsten drei Wochen ist gerade kein Termin frei. Bitte schauen Sie in ein paar Tagen wieder vorbei.",
-  einwilligungTitel: "Ihre Einwilligung",
+  letzterSchritt: "Alles richtig so?",
+  keineZeiten: "In den nächsten drei Wochen ist gerade kein Termin frei. Schauen Sie in ein paar Tagen wieder vorbei oder nehmen Sie direkt Kontakt auf.",
   einwilligungKaestchen: "Ja, damit bin ich einverstanden.",
-  gehtAn: "Geht an",
   knopf: "Termin buchen",
   bucht: "Wird gebucht …",
-  gebuchtTitel: "Ihr Termin ist gebucht",
-  gebuchtText: "Sie bekommen gleich eine Bestätigung per E-Mail.",
-  absagen: "Termin nicht mehr gewünscht",
-  abgesagt: "Erledigt — der Termin ist abgesagt, und der Partner weiß Bescheid.",
-  keinInteresse: "Kein Gespräch gewünscht",
-  keinInteresseDanke: "In Ordnung — wir fragen nicht mehr danach. Ihr Vorsorge-Überblick bleibt gespeichert.",
-  voll: "Gerade sind alle Gesprächsplätze vergeben. Bitte schauen Sie in ein paar Tagen wieder vorbei — Ihr Überblick bleibt gespeichert.",
+  gebuchtTitel: "Ihr Termin steht.",
+  gebuchtText: "Die Bestätigung ist auf dem Weg in Ihr Postfach.",
+  verschieben: "Termin verschieben",
+  verschoben: "Verschoben. Die neue Bestätigung ist auf dem Weg in Ihr Postfach.",
+  absagen: "Termin absagen",
+  abgesagt: "Erledigt. Der Termin ist abgesagt, und Ihr Gesprächspartner weiß Bescheid.",
+  keinInteresse: "Kein Interesse, bitte nicht mehr danach fragen",
+  keinInteresseDanke: "In Ordnung, wir fragen nicht mehr danach. Die Seite bleibt für Sie offen.",
+  voll: "Gerade sind alle Gesprächsplätze vergeben. Schauen Sie in ein paar Tagen wieder vorbei oder nehmen Sie direkt Kontakt auf.",
   // E-487 Nachbesserung (09.11.2026): Je Kunde ein offener Termin — auch der Server lehnt einen zweiten ab (Tab, Link).
-  terminOffen: "Sie haben schon einen Gesprächstermin gebucht. Für einen neuen Termin sagen Sie den bisherigen bitte zuerst ab.",
-  keinPartner: "Gerade ist kein Gespräch buchbar. Ihr Überblick bleibt gespeichert.",
+  terminOffen: "Sie haben schon einen Termin. Sie können ihn verschieben oder absagen.",
+  keinPartner: "Gerade ist kein Gespräch buchbar. Schauen Sie gern in ein paar Tagen wieder vorbei.",
   nichtMoeglich: "Ein Gespräch über FIAON ist für Ihr Konto gerade nicht möglich. Bei Fragen erreichen Sie uns unter support@fiaon.com.",
-  nurDeutschland: "Gespräche mit unseren Partnern gibt es derzeit nur bei Wohnsitz in Deutschland.",
-  kontaktFehlt: "Für ein Gespräch brauchen wir Ihre Telefonnummer und Ihre E-Mail-Adresse. Schreiben Sie uns kurz an support@fiaon.com — dann ergänzen wir sie.",
-  fiaonSatz: "FIAON berät nicht zu Versicherungen oder Geldanlagen und empfiehlt keine Produkte. Das Gespräch führt der Partner. Ihre FIAON-Leistungen hängen davon nicht ab.",
-  vorschau: "Vorschau — so sieht der Kunde seine Seite. Gespeichert oder gebucht wird hier nichts.",
-  linkAbgelaufen: "Dieser Link ist abgelaufen. Ihren Vorsorge-Überblick finden Sie jederzeit in Ihrem Kundenbereich.",
+  nurDeutschland: "Diese Gespräche gibt es derzeit nur bei Wohnsitz in Deutschland.",
+  kontaktFehlt: "Für einen Termin brauchen wir Ihre Telefonnummer und Ihre E-Mail-Adresse. Schreiben Sie uns kurz an support@fiaon.com, dann ergänzen wir sie.",
+  /** Wer hier was tut — steht auf der Seite, in der Karte und in der Bestätigung. */
+  fiaonSatz: "FIAON macht den Termin, das Gespräch führt Ihr Gesprächspartner selbst. FIAON empfiehlt keine Produkte und bekommt dafür keine Provision. Ihre FIAON-Leistungen sind davon unabhängig.",
+  vorschau: "Vorschau: So sieht der Kunde seine Seite. Gebucht wird hier nichts.",
+  linkAbgelaufen: "Dieser Link ist abgelaufen. In Ihrem Kundenbereich finden Sie jederzeit einen neuen.",
   linkUngueltig: "Dieser Link funktioniert nicht. Bitte nutzen Sie den Knopf aus unserer E-Mail oder Ihren Kundenbereich.",
   fehler: "Das hat gerade nicht geklappt. Bitte versuchen Sie es in einer Minute noch einmal.",
 } as const;
+
+/** Wer hier was tut. Berechnet FIAON dem Partner einen Betrag je Termin, steht es da (§ 5a Abs. 4 UWG) — nie eine Provision. */
+export function vorsorgeFiaonSatz(verguetet: boolean): string {
+  return verguetet ? VORSORGE_TEXTE.fiaonSatz.replace("und bekommt dafür keine Provision.", "und bekommt keine Provision, sondern vom Gesprächspartner einen festen Betrag je Termin.") : VORSORGE_TEXTE.fiaonSatz;
+}
 
 /** Kundentexte zu den Fehler-Kennungen des Kerns (koopKontaktAnlegen) — nie ein interner Satz an Kunden. */
 export function vorsorgeFehlerText(code: string | undefined, bestaetigen: readonly string[] = []): string {
   switch (code) {
     case "einwilligung": return "Bitte setzen Sie zuerst das Häkchen bei Ihrer Einwilligung.";
-    case "thema": return "Bitte wählen Sie ein Thema aus der Liste.";
+    case "thema": return "Bitte wählen Sie mindestens ein Thema.";
+    case "notiz": return "Bitte lassen Sie Angaben zu Gesundheit, Einkommen oder Schulden hier weg. Das besprechen Sie persönlich.";
+    case "telefon": return "Bitte prüfen Sie die Telefonnummer.";
     case "art": return "Bitte wählen Sie, wie Sie sprechen möchten.";
     case "termin": case "nicht_frei": return "Dieser Termin ist gerade vergeben worden. Bitte wählen Sie einen anderen.";
     case "sperre": return VORSORGE_TEXTE.voll;
-    case "exklusiv": return "Zu diesem Thema haben Sie schon ein Gespräch gebucht.";
+    case "exklusiv": return "Zu einem dieser Themen haben Sie schon ein Gespräch bei einem anderen Partner.";
     case "termin_offen": return VORSORGE_TEXTE.terminOffen;
     case "bestaetigen": return bestaetigen.includes("wohnsitz_de") ? "Bitte bestätigen Sie noch, dass Sie in Deutschland wohnen." : "Bitte bestätigen Sie noch, dass Sie volljährig sind.";
     case "partner": return "Dieses Gespräch ist gerade nicht buchbar. Bitte laden Sie die Seite neu.";
@@ -176,18 +178,25 @@ export function vorsorgePartnerBuchbar(partner: readonly { sperre: string | null
 export interface VorsorgeSlot { iso: string; tag: string; zeit: string; text: string }
 export interface VorsorgePartner {
   angebotId: number;
-  /** „Herr Max Muster“ */
-  name: string;
-  /** „selbstständiger Berater, Partner von FIAON“ */
-  rolle: string;
+  /** E-617: Name, Foto, Rolle, Vorstellung, Direktkontakt und Büro — aus der Partner-Akte und seinem Profil. */
+  profil: GespraechProfil;
   /** Für den Wortlaut der Einwilligung (dieselbe Funktion im Browser und im Server). */
   partnerFuerText: VorsorgePartnerText;
+  /** Die Rolle ohne „Partner von FIAON“ — für den Wortlaut. */
+  rolleRoh: string;
+  /** FIAON berechnet diesem Partner einen Betrag je Termin (vorsorgeFiaonSatz). */
+  verguetet: boolean;
   arten: { key: string; text: string }[];
   dauerMin: number;
   termine: VorsorgeSlot[];
   /** Gerade keine neuen Gespräche (Wunschmenge der Woche, Ruhen …) — der Kunde liest VORSORGE_TEXTE.voll. */
   voll: boolean;
-  themen: string[];
+  themen: { key: string; titel: string; frage: string }[];
+}
+/** E-617: der gebuchte Termin auf der Seite — mit Kalender und Direktkontakt. */
+export interface VorsorgeTermin {
+  id: number; angebotId: number; iso: string; dauerMin: number; text: string; art: string; artKey: string;
+  themen: string; profil: GespraechProfil; ics: string; google: string; verschiebbar: boolean; nachricht: string | null; video: string | null;
 }
 export type VorsorgeStand = "frage" | "gewuenscht" | "termin" | "abgelehnt";
 export interface VorsorgeLage {
@@ -201,16 +210,17 @@ export interface VorsorgeLage {
   /** Vorschau aus dem Chefbüro: nichts wird gespeichert. */
   vorschau: boolean;
   name: string;
-  themen: string[];
+  /** E-617: Vorname für die Begrüßung; die Nummer nur in Teilen (der Link kann weitergegeben werden). */
+  vorname: string;
+  telefonMaske: string;
   ueberblick: { themen: string[]; am: string | null };
   partner: VorsorgePartner[];
-  /** partner steht im Satz („Herrn …“/„Frau …“) — die Seite zeigt „Mit Herrn …“. */
-  termin: { text: string; art: string; thema: string; partner: string } | null;
+  termin: VorsorgeTermin | null;
   stand: VorsorgeStand;
   bestaetigen: ("wohnsitz_de" | "volljaehrig")[];
-  /** Thema → Kundentext, wenn es schon gebucht ist (Exklusivität). */
-  belegt: Record<string, string>;
   fassung: string;
+  /** E-617: die Terminseite (persönlicher Link) — die Karte im Kundenbereich führt dorthin. */
+  seite: string | null;
 }
 
 // ═══════════════════════════════════════════════════════════════════════════
@@ -219,11 +229,13 @@ export interface VorsorgeLage {
 // Die Datenbank liefert je Mensch mit bezahltem Stufenpaket nur FAKTEN (server/lib/fiaon-vorsorge-einladung.ts,
 // merkmaleSql). WER angeschrieben wird, entscheidet allein diese Funktion — für Zählung, Vorschau, Takt und Tür gleich.
 // ═══════════════════════════════════════════════════════════════════════════
-export type VorsorgeKreis = "gruen" | "gruen_gelb";
-export const VORSORGE_KREISE: readonly VorsorgeKreis[] = ["gruen", "gruen_gelb"];
+/** E-617: „alle“ = Grün + Gelb und dazu Kunden mit einer offenen, überfälligen Rate (alle anderen Sperren gelten weiter). */
+export type VorsorgeKreis = "gruen" | "gruen_gelb" | "alle";
+export const VORSORGE_KREISE: readonly VorsorgeKreis[] = ["gruen", "gruen_gelb", "alle"];
 /** Unbekannt oder leer heißt der ENGERE Kreis. */
 export function vorsorgeKreisAus(roh: unknown): VorsorgeKreis {
-  return String(roh ?? "").trim().toLowerCase() === "gruen_gelb" ? "gruen_gelb" : "gruen";
+  const k = String(roh ?? "").trim().toLowerCase();
+  return k === "gruen_gelb" || k === "alle" ? k : "gruen";
 }
 
 /** Die Einstellungen in fiaon_settings — EXAKT diese Namen. Geschrieben nur über „Freigeben“/„Anhalten“ im Mailwerk. */
@@ -255,6 +267,10 @@ export const VORSORGE_KREIS_TEXT: Record<VorsorgeKreis, { titel: string; text: s
   gruen_gelb: {
     titel: "Grün + Gelb",
     text: "Bezahlt, Deutschland, ungekündigt — auch Kunden, deren erster Antrag vor dem Widerspruchs-Hinweis lag.",
+  },
+  alle: {
+    titel: "Alle zahlenden Kunden",
+    text: "Grün + Gelb und dazu Kunden mit einer überfälligen Rate. Gesperrte, Abgemeldete und Gekündigte bleiben außen vor.",
   },
 };
 
@@ -294,6 +310,9 @@ export interface VorsorgeMerkmale {
   nachStichtag: boolean;
   /** Hat die Mail schon bekommen (Person oder Adresse) — je Mensch genau eine. */
   versandt: boolean;
+  /** E-617: wann (für die eine Erinnerung) und ob sie schon raus ist */
+  versandtAm: string | null;
+  erinnert: boolean;
 }
 
 export type VorsorgeSperrgrund =
@@ -330,8 +349,11 @@ export function vorsorgeLandOk(land: unknown): boolean {
   return l === "" || ["DE", "DEU", "DEUTSCHLAND", "GERMANY"].includes(l);
 }
 
-/** Der erste Grund, warum dieser Mensch die Mail NIE bekommt — null = keiner. Reihenfolge = Wichtigkeit in der Zählung. */
-export function vorsorgeSperrgrund(m: VorsorgeMerkmale): VorsorgeSperrgrund | null {
+/**
+ * Der erste Grund, warum dieser Mensch die Mail NIE bekommt — null = keiner. Reihenfolge = Wichtigkeit in der Zählung.
+ * E-617: Im Kreis „alle“ ist die überfällige Rate kein Grund (Justins Wahl im Mailwerk); jede andere Sperre bleibt.
+ */
+export function vorsorgeSperrgrund(m: VorsorgeMerkmale, kreis: VorsorgeKreis = "gruen"): VorsorgeSperrgrund | null {
   if (!m.bezahlt) return "nicht_bezahlt";
   if (m.test) return "test";
   if (m.dsgvo) return "dsgvo";
@@ -350,19 +372,27 @@ export function vorsorgeSperrgrund(m: VorsorgeMerkmale): VorsorgeSperrgrund | nu
   if (m.keinInteresse) return "kein_interesse";
   if (m.widerrufen) return "widerrufen";
   if (m.kontaktKuerzlich) return "kontakt";
-  if (m.rateUeberfaellig) return "rate_ueberfaellig";
+  if (m.rateUeberfaellig && kreis !== "alle") return "rate_ueberfaellig";
   if (m.storniert) return "storniert";
   return null;
 }
 
 /** Der Kreis: „gruen“ nur mit Hinweis bei der Erhebung, „gruen_gelb“ alle ohne Sperrgrund. */
 export function imVorsorgeKreis(kreis: VorsorgeKreis, m: Pick<VorsorgeMerkmale, "nachStichtag">): boolean {
-  return kreis === "gruen_gelb" || m.nachStichtag === true;
+  return kreis === "gruen_gelb" || kreis === "alle" || m.nachStichtag === true;
 }
 
 /** Darf diese Mail (noch) an diesen Menschen — ohne Sperrgrund, im Kreis, noch nie bekommen? */
 export function vorsorgeEmpfaenger(m: VorsorgeMerkmale, kreis: VorsorgeKreis): boolean {
-  return vorsorgeSperrgrund(m) === null && imVorsorgeKreis(kreis, m) && !m.versandt;
+  return vorsorgeSperrgrund(m, kreis) === null && imVorsorgeKreis(kreis, m) && !m.versandt;
+}
+/** E-617: die EINE Erinnerung — sieben bis 21 Tage nach der ersten Mail (der Link gilt 30), ohne Sperre, ohne Termin, nie zweimal. */
+export const VORSORGE_ERINNERUNG_NACH_TAGEN = 7;
+export const VORSORGE_ERINNERUNG_BIS_TAGE = 21;
+export function vorsorgeErinnerungFaellig(m: VorsorgeMerkmale, kreis: VorsorgeKreis, jetzt: Date = new Date()): boolean {
+  if (!m.versandt || m.erinnert || !m.versandtAm || vorsorgeSperrgrund(m, kreis) !== null || !imVorsorgeKreis(kreis, m)) return false;
+  const tage = (jetzt.getTime() - new Date(m.versandtAm).getTime()) / 864e5;
+  return tage >= VORSORGE_ERINNERUNG_NACH_TAGEN && tage <= VORSORGE_ERINNERUNG_BIS_TAGE;
 }
 
 /** Rücksicht des Tages — nur für den Versand, nie für die Zählung. null = heute ja. */

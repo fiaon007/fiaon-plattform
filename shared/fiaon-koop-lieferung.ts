@@ -116,6 +116,10 @@ export const KOOP_INTERESSE = {
 // ═══════════════════════════════════════════════════════════════════════════
 // FREIGEGEBENE ZEITEN DES PARTNERS (Ziffer 4: „gibt FIAON die Zeiten frei“)
 // ═══════════════════════════════════════════════════════════════════════════
+/** E-617: ein Zeitfenster „HH:MM“–„HH:MM“ (Europe/Berlin). */
+export interface KoopFenster { von: string; bis: string }
+/** E-617: Zeiten, in denen der Partner nicht kann — ganze Tage oder ein Stück eines Tages. */
+export interface KoopPause { id: string; von: string; bis: string; vonZeit?: string | null; bisZeit?: string | null }
 export interface KoopZeiten {
   /** ISO-Wochentage 1 = Montag … 7 = Sonntag */
   tage: number[];
@@ -126,27 +130,106 @@ export interface KoopZeiten {
   dauerMin: number;
   /** Welche Terminarten der Partner anbietet */
   arten: KoopTerminArt[];
+  /**
+   * E-617 (21.12.2026): eigene Fenster je Wochentag („1“ … „7“), auch mehrere am Tag (Mittagspause). Fehlt es, gilt `von`–`bis`
+   * an allen `tage`. Mit `woche` sind `tage`, `von`, `bis` daraus abgeleitet (ältere Leser bleiben richtig).
+   */
+  woche?: Record<string, KoopFenster[]>;
+  /** E-617: Luft zwischen zwei Terminen in Minuten. */
+  pufferMin?: number;
+  /** E-617: Urlaub und gesperrte Zeiten. */
+  pausen?: KoopPause[];
 }
 export const KOOP_ZEITEN_DAUER = [30, 45, 60, 90] as const;
+export const KOOP_ZEITEN_PUFFER = [0, 15, 30] as const;
 const HHMM = /^([01]\d|2[0-3]):([0-5]\d)$/;
+const TAG_ISO = /^\d{4}-\d{2}-\d{2}$/;
 function minuten(hhmm: string): number { const m = hhmm.match(HHMM); return m ? Number(m[1]) * 60 + Number(m[2]) : -1; }
 /** Prüft und glättet die Zeiten aus dem Partnerbereich. null + Grund bei Unsinn. */
 export function koopZeitenAus(roh: unknown): { ok: true; zeiten: KoopZeiten } | { ok: false; error: string } {
   const r = (roh ?? {}) as Record<string, unknown>;
-  const tage = Array.isArray(r.tage) ? Array.from(new Set((r.tage as unknown[]).map(Number).filter((t) => Number.isInteger(t) && t >= 1 && t <= 7))).sort() : [];
-  const von = String(r.von ?? ""); const bis = String(r.bis ?? "");
   const dauerMin = Number(r.dauerMin);
   const arten = Array.isArray(r.arten) ? Array.from(new Set((r.arten as unknown[]).map(String).filter((a) => KOOP_TERMIN_ARTEN.some((x) => x.key === a)))) as KoopTerminArt[] : [];
+  let tage = Array.isArray(r.tage) ? Array.from(new Set((r.tage as unknown[]).map(Number).filter((t) => Number.isInteger(t) && t >= 1 && t <= 7))).sort() : [];
+  let von = String(r.von ?? ""); let bis = String(r.bis ?? "");
+  // E-617: Fenster je Wochentag — geprüft, sortiert, ohne Überschneidung; tage/von/bis folgen daraus.
+  let woche: Record<string, KoopFenster[]> | undefined;
+  if (r.woche && typeof r.woche === "object" && !Array.isArray(r.woche)) {
+    woche = {};
+    for (let t = 1; t <= 7; t++) {
+      const liste = (r.woche as Record<string, unknown>)[String(t)];
+      if (!Array.isArray(liste) || !liste.length) continue;
+      const f = liste.slice(0, 4).map((x: any) => ({ von: String(x?.von ?? ""), bis: String(x?.bis ?? "") }));
+      if (f.some((x) => !HHMM.test(x.von) || !HHMM.test(x.bis))) return { ok: false, error: "Bitte Uhrzeiten im Format HH:MM angeben." };
+      f.sort((a, b) => minuten(a.von) - minuten(b.von));
+      for (let i = 0; i < f.length; i++) {
+        if (minuten(f[i].bis) <= minuten(f[i].von)) return { ok: false, error: `${TAG_LANG[t]}: Das Ende liegt vor dem Beginn.` };
+        if (i && minuten(f[i].von) < minuten(f[i - 1].bis)) return { ok: false, error: `${TAG_LANG[t]}: Zwei Zeitfenster überschneiden sich.` };
+      }
+      woche[String(t)] = f;
+    }
+    const alle = Object.values(woche).flat();
+    tage = Object.keys(woche).map(Number).sort();
+    if (alle.length) {
+      von = alle.reduce((m, x) => (minuten(x.von) < minuten(m) ? x.von : m), alle[0].von);
+      bis = alle.reduce((m, x) => (minuten(x.bis) > minuten(m) ? x.bis : m), alle[0].bis);
+    }
+  }
   if (!tage.length) return { ok: false, error: "Bitte mindestens einen Wochentag wählen." };
   if (!HHMM.test(von) || !HHMM.test(bis)) return { ok: false, error: "Bitte Uhrzeiten im Format HH:MM angeben." };
   if (!(KOOP_ZEITEN_DAUER as readonly number[]).includes(dauerMin)) return { ok: false, error: "Bitte eine Termindauer wählen." };
-  if (minuten(bis) - minuten(von) < dauerMin) return { ok: false, error: "Zwischen Beginn und Ende muss mindestens ein Termin Platz haben." };
+  const passt = woche ? Object.values(woche).flat().some((x) => minuten(x.bis) - minuten(x.von) >= dauerMin) : minuten(bis) - minuten(von) >= dauerMin;
+  if (!passt) return { ok: false, error: "Zwischen Beginn und Ende muss mindestens ein Termin Platz haben." };
   if (!arten.length) return { ok: false, error: "Bitte mindestens eine Terminart wählen (Telefon, Video oder vor Ort)." };
-  return { ok: true, zeiten: { tage, von, bis, dauerMin, arten } };
+  const pufferMin = (KOOP_ZEITEN_PUFFER as readonly number[]).includes(Number(r.pufferMin)) ? Number(r.pufferMin) : 0;
+  const pausen: KoopPause[] = [];
+  for (const [i, x] of (Array.isArray(r.pausen) ? r.pausen : []).slice(0, 60).entries()) {
+    const pv = String((x as any)?.von ?? ""); const pb = String((x as any)?.bis ?? "") || pv;
+    if (!TAG_ISO.test(pv) || !TAG_ISO.test(pb)) return { ok: false, error: "Bitte für jede freie Zeit einen Tag wählen." };
+    if (pb < pv) return { ok: false, error: "Bei einer freien Zeit liegt das Ende vor dem Beginn." };
+    const vz = String((x as any)?.vonZeit ?? ""); const bz = String((x as any)?.bisZeit ?? "");
+    const mitZeit = HHMM.test(vz) && HHMM.test(bz);
+    if ((vz || bz) && !mitZeit) return { ok: false, error: "Bitte bei einer freien Zeit Beginn und Ende angeben — oder beides leer lassen für ganze Tage." };
+    if (mitZeit && minuten(bz) <= minuten(vz)) return { ok: false, error: "Bei einer freien Zeit liegt das Ende vor dem Beginn." };
+    pausen.push({ id: String((x as any)?.id ?? "").replace(/[^A-Za-z0-9_-]/g, "").slice(0, 24) || `p${i + 1}`, von: pv, bis: pb, vonZeit: mitZeit ? vz : null, bisZeit: mitZeit ? bz : null });
+  }
+  return { ok: true, zeiten: { tage, von, bis, dauerMin, arten, ...(woche ? { woche } : {}), ...(pufferMin ? { pufferMin } : {}), ...(pausen.length ? { pausen } : {}) } };
+}
+const TAG_LANG = ["", "Montag", "Dienstag", "Mittwoch", "Donnerstag", "Freitag", "Samstag", "Sonntag"];
+/** E-617: Heiligabend und Silvester sind kein Feiertag, aber kein Tag für ein erstes Gespräch. */
+const RUHETAGE = new Set(["12-24", "12-31"]);
+/**
+ * E-617: Die Beginnzeiten (Minuten seit Mitternacht) an einem Tag — Fenster des Wochentags, Luft zwischen Terminen, Urlaub und
+ * gesperrte Stunden, ohne Feiertage. EINE Regel für Seite, Akte, Partnerbereich und die Prüfung unter der Sperre.
+ */
+export function koopBeginnzeiten(z: KoopZeiten, tag: string): number[] {
+  if (koopFeiertage(Number(tag.slice(0, 4))).has(tag) || RUHETAGE.has(tag.slice(5))) return [];
+  const w = String(koopWochentag(tag));
+  const fenster = z.woche ? (z.woche[w] ?? []) : z.tage.includes(Number(w)) ? [{ von: z.von, bis: z.bis }] : [];
+  const pausen = (z.pausen ?? []).filter((p) => p.von <= tag && tag <= p.bis);
+  if (pausen.some((p) => !p.vonZeit)) return [];
+  const aus: number[] = [];
+  for (const f of fenster) {
+    for (let m = minuten(f.von); m + z.dauerMin <= minuten(f.bis); m += z.dauerMin + (z.pufferMin ?? 0)) {
+      if (pausen.some((p) => m < minuten(p.bisZeit!) && m + z.dauerMin > minuten(p.vonZeit!))) continue;
+      aus.push(m);
+    }
+  }
+  return aus;
 }
 const TAG_KURZ = ["", "Mo", "Di", "Mi", "Do", "Fr", "Sa", "So"];
 export function koopZeitenText(z: KoopZeiten | null): string {
   if (!z) return "noch keine Zeiten freigegeben";
+  // E-617: verschiedene Fenster je Tag — je Tag genannt, gleiche Tage zusammengefasst.
+  if (z.woche) {
+    const gruppen: { tage: number[]; text: string }[] = [];
+    for (const t of z.tage) {
+      const text = (z.woche[String(t)] ?? []).map((f) => `${f.von}–${f.bis}`).join(" und ");
+      const g = gruppen.find((x) => x.text === text);
+      if (g) g.tage.push(t); else gruppen.push({ tage: [t], text });
+    }
+    return `${gruppen.map((g) => `${g.tage.map((t) => TAG_KURZ[t]).join(", ")} ${g.text}`).join(" · ")} Uhr · ${z.dauerMin} Min. · ${z.arten.map(koopTerminArtText).join(", ")}`;
+  }
   const tage = z.tage.map((t) => TAG_KURZ[t]).join(", ");
   return `${tage} · ${z.von}–${z.bis} Uhr · ${z.dauerMin} Min. · ${z.arten.map(koopTerminArtText).join(", ")}`;
 }

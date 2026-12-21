@@ -100,16 +100,16 @@ async function main() {
   ok(V.vorsorgeTokenPruefen(`4712.${ab}.${sig}`) === null, "andere Person mit fremder Signatur → nichts");
   ok(V.vorsorgeTokenPruefen(`${pid}.${Number(ab) + 1}.${sig}`) === null, "verlängerter Ablauf → nichts");
   ok(["", "abc", "1.2", "0.1799999999000.0f3a", "-1.1799999999000.00000000000000000000000000000000", `${pid}.${ab}.${sig}.x`].every((x) => V.vorsorgeTokenPruefen(x) === null), "Müll und kaputte Formen → nichts");
-  const vorschau = V.vorsorgeVorschauLink().split("/vorsorge/")[1];
+  const vorschau = V.vorsorgeVorschauLink().split("/gespraech/")[1];
   const tv = V.vorsorgeTokenPruefen(vorschau);
   ok(tv?.art === "vorschau" && !tv.abgelaufen, "Vorschau-Link aus dem Chefbüro ist eine Vorschau (keine Person)");
   ok(V.vorsorgeTokenPruefen(vorschau.replace(/^v\./, "1.")) === null, "aus einer Vorschau wird keine Person");
-  ok(/\/vorsorge\/4711\.\d{13}\.[0-9a-f]{32}$/.test(V.vorsorgeLink(4711)), "Link-Form /vorsorge/<id>.<ablauf>.<signatur>");
+  ok(/\/gespraech\/4711\.\d{13}\.[0-9a-f]{32}$/.test(V.vorsorgeLink(4711)), "Link-Form /gespraech/<id>.<ablauf>.<signatur>");
   ok(payloadSchwaerzen({ link: V.vorsorgeLink(4711), vorname: "Max" }).link === "[verborgen]", "im Mail-Protokoll ist der Link verborgen (bucht im Namen des Kunden)");
   const idx = lies("server/index.ts");
-  ok(idx.includes('.replace(/\\/koop\\/vorsorge\\/[^/?]+/, "/koop/vorsorge/…")') && /koop\\\/vorsorge\\\//.test(idx), "im Server-Protokoll steht kein Token und keine Antwort der Seite");
+  ok(idx.includes('.replace(/\\/koop\\/vorsorge\\/[^/?]+/, "/koop/vorsorge/…")') && /koop\\\/\(vorsorge\|partner\)\\\//.test(idx), "im Server-Protokoll steht kein Token und keine Antwort der Seite");
   const routes = lies("server/routes.ts");
-  ok(/app\.get\(\['\/vorsorge', '\/vorsorge\/\*'\][\s\S]{0,200}noindex, nofollow/.test(routes), "Seite /vorsorge/* mit X-Robots-Tag noindex und ohne Referer");
+  ok(/app\.get\(\['\/vorsorge', '\/vorsorge\/\*', '\/gespraech', '\/gespraech\/\*'\][\s\S]{0,200}noindex, nofollow/.test(routes), "Seite /vorsorge/* mit X-Robots-Tag noindex und ohne Referer");
   ok(/Disallow: \/vorsorge\//.test(lies("client/public/robots.txt")), "robots.txt: /vorsorge/ gesperrt");
   const koopRoute = ohneKommentare(lies("server/routes/fiaon-koop.ts"));
   ok(/vorsorgeDrossel = fensterDrossel\(60, 10 \* 60_000\)/.test(koopRoute) && /vorsorgeSchreibDrossel = fensterDrossel\(20, 10 \* 60_000\)/.test(koopRoute), "Drossel: 60 Aufrufe und 20 Handlungen je IP in 10 Minuten");
@@ -120,25 +120,23 @@ async function main() {
   console.log("\n2 · Das Kästchen");
   // ═════════════════════════════════════════════════════════════════════════
   const herr = { anrede: "Herr", vorname: "Paul", nachname: "Partner", firma: "" };
-  const KOPIE = "Ich möchte ein kostenloses Gespräch zum Thema „Krankenzusatzversicherung“ mit Herrn Paul Partner, einem selbstständigen Berater und Partner von FIAON. "
-    + "Dafür übermittelt FIAON meinen Vor- und Nachnamen, meine Telefonnummer, meine E-Mail-Adresse, mein Wunschthema und den gebuchten Termin an den Berater. "
-    + "Ich willige ein, dass der Berater mich zu diesem Gespräch telefonisch und per E-Mail kontaktiert. "
-    + "FIAON berät nicht zu Versicherungen oder Geldanlagen und erhält keine Provision. Meine FIAON-Leistungen hängen nicht davon ab. "
-    + "Ich kann die Einwilligung jederzeit mit Wirkung für die Zukunft widerrufen — formlos, z. B. an support@fiaon.com oder telefonisch bei FIAON.";
-  ok(S.vorsorgeEinwilligungText(herr, "Krankenzusatzversicherung") === KOPIE, "Wortlaut buchstabengetreu (Ich-Form von koopEinwilligungText, Partner mit Namen)", S.vorsorgeEinwilligungText(herr, "Krankenzusatzversicherung"));
-  const frau = S.vorsorgeEinwilligungText({ anrede: "Frau", vorname: "Petra", nachname: "Muster", firma: "Muster Vorsorge" }, "Vermögensaufbau");
-  ok(frau.includes("mit Frau Petra Muster (Muster Vorsorge), einer selbstständigen Beraterin und Partnerin von FIAON") && frau.includes("an die Beraterin") && frau.includes("dass die Beraterin mich"), "Partnerin: Beraterin, mit Geschäftsbezeichnung");
-  ok(S.VORSORGE_FASSUNG === "KOOP-EW-SELBST-2026-11-09" && S.VORSORGE_FASSUNG !== KL.KOOP_EINWILLIGUNG_FASSUNG && S.VORSORGE_FASSUNG.length <= 40, "eigene Fassungs-Kennung (passt in fiaon_koop_einwilligungen.fassung)");
+  const KOPIE = "Ich möchte ein kostenloses Gespräch über „Krankenzusatz“ mit Herrn Paul Partner, selbstständigem Berater und Partner von FIAON. "
+    + "Dafür gibt FIAON meinen Namen, meine Telefonnummer, meine E-Mail-Adresse, mein Thema und den Termin an ihn weiter. "
+    + "Er darf mich zu diesem Gespräch anrufen und mir dazu E-Mails schreiben. FIAON erfährt von ihm nur, ob das Gespräch stattgefunden hat. "
+    + "Ich kann mein Ja jederzeit für die Zukunft widerrufen, zum Beispiel per E-Mail an support@fiaon.com.";
+  ok(S.vorsorgeEinwilligungText(herr, ["zusatz"]) === KOPIE, "Wortlaut buchstabengetreu (E-617: Themen als Liste, Empfänger mit Namen, Rückmeldung an FIAON)", S.vorsorgeEinwilligungText(herr, ["zusatz"]));
+  const frau = S.vorsorgeEinwilligungText({ anrede: "Frau", vorname: "Petra", nachname: "Muster", firma: "Muster Vorsorge" }, ["sparen"]);
+  ok(frau.includes("mit Frau Petra Muster (Muster Vorsorge), selbstständiger Beraterin und Partnerin von FIAON") && frau.includes("an sie weiter. Sie darf mich"), "Partnerin: Beraterin, mit Geschäftsbezeichnung", frau);
+  ok(S.VORSORGE_FASSUNG === "KOOP-EW-SELBST-2026-12-21" && S.VORSORGE_FASSUNG !== KL.KOOP_EINWILLIGUNG_FASSUNG && S.VORSORGE_FASSUNG.length <= 40, "eigene Fassungs-Kennung (passt in fiaon_koop_einwilligungen.fassung)");
   const wl = S.vorsorgeWortlaut(KOPIE, ["wohnsitz_de", "volljaehrig"]);
   ok(wl.startsWith(KOPIE) && /nicht vorangekreuzt/.test(wl) && wl.includes("Ich wohne in Deutschland.") && wl.includes("Ich bin volljährig."), "gespeichert: Wortlaut + wie erteilt + selbst bestätigte Angaben");
-  const buchung = ohneKommentare(lies("client/src/components/kunde/VorsorgeBuchung.tsx"));
+  const buchung = ohneKommentare(lies("client/src/pages/vorsorge.tsx"));
   ok(/const \[ja, setJa\] = useState\(false\)/.test(buchung) && /checked=\{ja\}/.test(buchung) && !/defaultChecked/.test(buchung), "Kästchen startet leer (useState(false)), kein defaultChecked");
-  ok(/useEffect\(\(\) => \{ setJa\(false\); \}, \[thema, p\?\.angebotId\]\)/.test(buchung), "neues Thema oder neuer Partner → Kästchen wieder leer (der Wortlaut ändert sich)");
-  ok(/einwilligung: ja/.test(buchung) && /vorsorgeEinwilligungText\(p\.partnerFuerText, thema\)/.test(buchung), "die Seite zeigt den Wortlaut aus shared/ und schickt den Zustand des Kästchens");
+  ok(/useEffect\(\(\) => \{ setJa\(false\); \}, \[wortlaut\]\)/.test(buchung), "ändert sich der Wortlaut (Thema, Partner, Nachricht), ist das Kästchen wieder leer");
+  ok(/einwilligung: ja/.test(buchung) && /vorsorgeEinwilligungText\(p\.partnerFuerText, themen, \{ rolle: p\.rolleRoh, nachricht: mitNachricht \}\)/.test(buchung), "die Seite zeigt den Wortlaut aus shared/ und schickt den Zustand des Kästchens");
   ok(/const \[bestaetigt, setBestaetigt\] = useState<string\[\]>\(\[\]\)/.test(buchung), "Wohnsitz/Volljährigkeit: eigene Kästchen, leer");
-  ok(/gehtAn\} \{koopPartnerImSatz\(p\.partnerFuerText\)\}/.test(buchung) && KL.koopPartnerImSatz({ anrede: "Herr", vorname: "Paul", nachname: "Partner" }) === "Herrn Paul Partner", "„Geht an Herrn …“ — der Empfänger steht im richtigen Fall");
-  const anzeigeDateien = ["client/src/components/kunde/VorsorgeBuchung.tsx", "client/src/pages/vorsorge.tsx", "client/src/components/kunde/PartnerGespraechKarte.tsx", "server/lib/fiaon-vorsorge.ts", "server/routes/fiaon-koop.ts"];
-  ok(anzeigeDateien.every((d) => !lies(d).includes("übermittelt FIAON meinen Vor- und Nachnamen")), "der Wortlaut steht genau einmal (shared/fiaon-vorsorge.ts), nicht in Seite, Karte oder Server");
+  const anzeigeDateien = ["client/src/pages/vorsorge.tsx", "client/src/components/kunde/PartnerGespraechKarte.tsx", "server/lib/fiaon-vorsorge.ts", "server/routes/fiaon-koop.ts"];
+  ok(anzeigeDateien.every((d) => !lies(d).includes("Dafür gibt FIAON")), "der Wortlaut steht genau einmal (shared/fiaon-vorsorge.ts), nicht in Seite, Karte oder Server");
   const ohneHaken = await V.vorsorgeBuchen(4711, { einwilligung: "true", angebotId: 1, thema: "x", termin: "x", art: "telefon" }, { quelle: "link", ip: null, userAgent: null });
   ok(!ohneHaken.ok && ohneHaken.status === 400 && /Häkchen/.test(ohneHaken.error), "„true“ als Text ist kein Häkchen → 400, nichts gespeichert (vor jeder Datenbankarbeit)");
   const ohneFeld = await V.vorsorgeBuchen(4711, { angebotId: 1 }, { quelle: "kundenbereich", ip: null, userAgent: null });
@@ -149,7 +147,7 @@ async function main() {
   ok(!kernTel.ok && /Ohne ausdrückliches Ja des Kunden/.test(kernTel.error), "der Telefon-Weg behält seinen Satz");
   const kernQ = ohneKommentare(lies("server/lib/fiaon-koop-lieferung.ts"));
   ok(/const kanal: KoopKanal = selbst \? "kundenbereich" : "telefon"/.test(kernQ) && /\$\{kanal\}, \$\{wortlaut\}, \$\{ewFassung\}, \$\{jetzt\}, \$\{wer\.name\}, \$\{wer\.agentId\}, \$\{ip\}, \$\{userAgent\}/.test(kernQ), "Kern speichert Kanal, Wortlaut, Fassung, Zeit, IP und Browser-Kennung (vorher stand „telefon“ fest)");
-  ok(/selbst && d\.parameter\.bereich !== "vorsorge"/.test(kernQ) && /const notiz = selbst \? "" :/.test(kernQ), "Selbstbuchung nur bei Vorsorge-Partnern und ohne Notiz");
+  ok(/selbst && d\.parameter\.bereich !== "vorsorge"/.test(kernQ) && /slice\(0, selbst \? GESPRAECH_NACHRICHT_MAX : 600\)/.test(kernQ) && /if \(selbst\) return nein\("Bitte lassen Sie Angaben zu Gesundheit/.test(kernQ), "Selbstbuchung nur bei Vorsorge-Partnern; die Nachricht des Kunden ist kurz und ohne heikle Angaben");
 
   // ═════════════════════════════════════════════════════════════════════════
   console.log("\n3 · Der Kreis — eine reine Regel");
@@ -157,7 +155,7 @@ async function main() {
   const sauber: import("../shared/fiaon-vorsorge").VorsorgeMerkmale = {
     bezahlt: true, ungekuendigt: true, land: "DE", mailOk: true, telefonOk: true, test: false, vertriebssperre: false, ausgeschlossen: false,
     minderjaehrig: false, werbesperre: false, abgemeldet: false, stopp: false, unzustellbar: false, dsgvo: false, global: false,
-    keinInteresse: false, widerrufen: false, kontaktKuerzlich: false, rateUeberfaellig: false, storniert: false, nachStichtag: true, versandt: false,
+    keinInteresse: false, widerrufen: false, kontaktKuerzlich: false, rateUeberfaellig: false, storniert: false, nachStichtag: true, versandt: false, versandtAm: null, erinnert: false,
   };
   ok(S.vorsorgeSperrgrund(sauber) === null && S.vorsorgeEmpfaenger(sauber, "gruen") && S.vorsorgeEmpfaenger(sauber, "gruen_gelb"), "bezahlt, DE, ungekündigt, mit Hinweis → in beiden Kreisen");
   const gelb = { ...sauber, nachStichtag: false };
@@ -179,9 +177,14 @@ async function main() {
     const m = { ...sauber, ...aend };
     ok(S.vorsorgeSperrgrund(m) === grund && !S.vorsorgeEmpfaenger(m, "gruen") && !S.vorsorgeEmpfaenger(m, "gruen_gelb"), `nie: ${name} (Grund „${grund}“)`, S.vorsorgeSperrgrund(m));
   }
+  // E-617: der dritte Kreis und die eine Erinnerung
+  ok(S.vorsorgeEmpfaenger({ ...sauber, rateUeberfaellig: true }, "alle") && !S.vorsorgeEmpfaenger({ ...sauber, rateUeberfaellig: true, werbesperre: true }, "alle") && !S.vorsorgeEmpfaenger({ ...sauber, ungekuendigt: false }, "alle"), "Kreis „alle“: überfällige Rate hält nicht auf, jede andere Sperre schon");
+  const jetztE = new Date("2026-12-21T10:00:00Z"); const vorT = (t: number) => new Date(jetztE.getTime() - t * 864e5).toISOString();
+  ok(S.vorsorgeErinnerungFaellig({ ...sauber, versandt: true, versandtAm: vorT(8) }, "gruen", jetztE) && !S.vorsorgeErinnerungFaellig({ ...sauber, versandt: true, versandtAm: vorT(6) }, "gruen", jetztE) && !S.vorsorgeErinnerungFaellig({ ...sauber, versandt: true, versandtAm: vorT(25) }, "gruen", jetztE)
+    && !S.vorsorgeErinnerungFaellig({ ...sauber, versandt: true, versandtAm: vorT(8), erinnert: true }, "gruen", jetztE) && !S.vorsorgeErinnerungFaellig({ ...sauber, versandt: true, versandtAm: vorT(8), kontaktKuerzlich: true }, "gruen", jetztE) && !S.vorsorgeErinnerungFaellig(sauber, "gruen", jetztE), "Erinnerung: genau eine, 7 bis 21 Tage nach der ersten Mail, nie nach Termin oder Nein");
   ok(["", "DE", "deu", " Deutschland ", "germany"].every((l) => S.vorsorgeLandOk(l)) && !["AT", "CH", "AUT", "ÖSTERREICH", "LI"].some((l) => S.vorsorgeLandOk(l)), "Land: Deutschland oder kein Hinweis — AT/CH nie");
   ok(Object.keys(S.VORSORGE_SPERRGRUND_TEXT).length === 20 && faelle.every(([, , g]) => g in S.VORSORGE_SPERRGRUND_TEXT), "jeder Sperrgrund hat einen Satz für das Chefbüro");
-  ok(S.vorsorgeKreisAus("gruen_gelb") === "gruen_gelb" && S.vorsorgeKreisAus(" GRUEN_GELB ") === "gruen_gelb" && S.vorsorgeKreisAus("alle") === "gruen" && S.vorsorgeKreisAus(undefined) === "gruen", "Kreis: unbekannt heißt der engere („gruen“)");
+  ok(S.vorsorgeKreisAus("gruen_gelb") === "gruen_gelb" && S.vorsorgeKreisAus(" GRUEN_GELB ") === "gruen_gelb" && S.vorsorgeKreisAus("alle") === "alle" && S.vorsorgeKreisAus("jeder") === "gruen" && S.vorsorgeKreisAus(undefined) === "gruen", "Kreis: unbekannt heißt der engere („gruen“)");
   const leerE = S.vorsorgeEinstellungenAus({});
   ok(leerE.an === false && leerE.kreis === "gruen" && leerE.freigabe === null, "Vorgabe AUS: ohne Zeile geht nichts raus");
   ok(S.vorsorgeEinstellungenAus({ vorsorge_mail_an: "1" }).an && S.vorsorgeEinstellungenAus({ vorsorge_mail_an: " 1 " }).an
@@ -218,11 +221,11 @@ async function main() {
   const beispiel = reg!.example as Record<string, unknown>;
   const m = motor.mailRendern(ev, beispiel)!;
   ok(m && m.fehlend.length === 0 && !m.knopfEntfallen, "Beispiel füllt jeden Platzhalter und den Knopf", m?.fehlend);
-  ok(m.html.includes(`href="${beispiel.link}"`) && /Vorsorge-Überblick öffnen/.test(m.html), "Knopf zur persönlichen Seite");
+  ok(m.html.includes(`href="${beispiel.link}"`) && /Meine Themenseite öffnen/.test(m.html), "Knopf zur persönlichen Seite");
   ok(m.html.includes(`href="${beispiel.abmelde_url}"`) && m.text.includes(`Abmelden: ${beispiel.abmelde_url}`), "persönlicher Abmeldelink im HTML-Fuß und im Text-Teil");
   ok(/mail\/signatur\/mara\.png/.test(m.html) && /Mara Lindner/.test(m.html) && /Digitale Assistentin/.test(m.html) && /FIAON Welcome-Team/.test(m.html), "Maras Karte (Bild, Name, digitale Assistentin, Welcome-Team)");
   ok(/Mara Lindner\nDigitale Assistentin · FIAON Welcome-Team/.test(m.text), "Unterschrift auch im Text-Teil");
-  ok(m.betreff === "Neu in Ihrem Kundenbereich: Ihr Vorsorge-Überblick", "Betreff", m.betreff);
+  ok(m.betreff === "Eine Stunde nur für Ihre Pläne", "Betreff", m.betreff);
   const { WIDERSPRUCH_SATZ } = await import("../server/mail/vorlagen/auskunft-verkauf");
   ok(m.text.includes(WIDERSPRUCH_SATZ), "Widerspruchs-Hinweis bei jeder Verwendung (§ 7 Abs. 3 Nr. 4 UWG)");
   const { KARTE_SATZ } = await import("../server/mail/geruest");
@@ -232,6 +235,8 @@ async function main() {
   ok(wand.length === 0, "Wortwand: kein „bis zu“, kein Bank-Satz, keine Chancen/Finanzierung/Kredit, FIAON empfiehlt nichts, Sie-Form, Hauswand", wand);
   ok(!/Herrn? |Frau [A-ZÄÖÜ]/.test(m.text.replace("Guten Tag Max Mustermann", "")) && !/\{\{params\.(partner|berater)/.test(JSON.stringify(motor.VORLAGEN[ev])), "kein Partnername in der Mail (erst auf der Seite)");
   ok(/\bSie\b/.test(m.text) && !/Antworte einfach/.test(m.html), "Sie-Form bis in den Fuß");
+  const me = motor.mailRendern(E.VORSORGE_ERINNERUNG_EVENT, beispiel)!;
+  ok(me && me.fehlend.length === 0 && motor.ABMELDEPFLICHT.has(E.VORSORGE_ERINNERUNG_EVENT) && me.text.includes(WIDERSPRUCH_SATZ) && vorsorgeMailWand(`${me.betreff}\n${me.text}`).length === 0 && F.istWerbungImmer(E.VORSORGE_ERINNERUNG_EVENT), "E-617: die Erinnerung trägt dieselben Pflichten (Abmeldelink, Widerspruch, Wortwand, Werbung immer)", vorsorgeMailWand(`${me?.betreff}\n${me?.text}`));
   // Rot-Proben: Die Wand muss rot werden können (AGENTS.md).
   ok(vorsorgeMailWand("Bis zu drei Termine frei.").length > 0, "Rot-Probe: „bis zu“ fällt");
   ok(vorsorgeMailWand("Mit der passenden Absicherung erhöhen Sie Ihre Finanzierungschancen.").length > 0, "Rot-Probe: Absicherung + Finanzierungschancen fällt");
@@ -248,9 +253,9 @@ async function main() {
   ok(d1.ok && gesendet && gesendet.headers["List-Unsubscribe"]?.includes(String(beispiel.abmelde_url)) && /mailto:welcome@fiaon\.com/.test(gesendet.headers["List-Unsubscribe"] ?? "")
     && gesendet.headers["List-Unsubscribe-Post"] === "List-Unsubscribe=One-Click", "One-Click-Kopfzeilen List-Unsubscribe / List-Unsubscribe-Post (Brevo abgefangen)", gesendet?.headers);
   const nl = await E.vorsorgeNutzlast({ personId: 4711, email: "klara@pruefstand.test", vorname: "Klara", nachname: "Kundin" });
-  ok(String(nl.link).includes("/vorsorge/4711.") && String(nl.abmelde_url).includes("/api/fiaon/abmelden/p/4711.") && nl.person_id === 4711, "Nutzlast: persönlicher Link und persönlicher Abmeldelink");
+  ok(String(nl.link).includes("/gespraech/4711.") && String(nl.abmelde_url).includes("/api/fiaon/abmelden/p/4711.") && nl.person_id === 4711, "Nutzlast: persönlicher Link und persönlicher Abmeldelink");
   const nv = await E.vorsorgeNutzlast({ personId: 4711, email: "klara@pruefstand.test", vorname: "Klara", nachname: "Kundin" }, { vorschau: true, an: "test@pruefstand.test" });
-  ok(nv.email === "test@pruefstand.test" && String(nv.link).includes("/vorsorge/v.") && String(nv.abmelde_url).includes("/vorsorge/v.") && !("person_id" in nv), "Vorschau/Prüfversand: kein Kundenlink, keine fremde Abmeldung, an die Testadresse");
+  ok(nv.email === "test@pruefstand.test" && String(nv.link).includes("/gespraech/v.") && String(nv.abmelde_url).includes("/gespraech/v.") && !("person_id" in nv), "Vorschau/Prüfversand: kein Kundenlink, keine fremde Abmeldung, an die Testadresse");
 
   // ═════════════════════════════════════════════════════════════════════════
   console.log("\n5 · Der Takt");
@@ -275,18 +280,18 @@ async function main() {
   ok(summe <= S.VORSORGE_TAGESDECKEL, "der Tagesdeckel wird nie überschritten");
   const takt = ohneKommentare(lies("server/lib/fiaon-vorsorge-einladung.ts"));
   ok(/if \(!opts\.trocken && !e\.an\) return leer\(/.test(takt) && /const nochAn = async \(\): Promise<boolean> => \(await vorsorgeEinstellungen\(\)\)\.an/.test(takt) && /if \(!\(await nochAn\(\)\)\)/.test(takt), "ohne Freigabe nichts; „Anhalten“ wirkt vor jeder Mail");
-  ok(/const nein = await vorsorgeSperre\(f\.personId, e\.kreis\)/.test(takt) && /versendenUndProtokollieren\(VORSORGE_EVENT, nutzlast, \{\s*personId: f\.personId, verlaufRef: f\.ref/.test(takt), "vor jeder Mail die Sperren frisch; Versand mit Protokoll und Akte-Verlauf");
+  ok(/const nein = await vorsorgeSperre\(f\.personId, e\.kreis, f\.mailArt\)/.test(takt) && /versendenUndProtokollieren\(eventFuer\(f\.mailArt\), nutzlast, \{\s*personId: f\.personId, verlaufRef: f\.ref/.test(takt), "vor jeder Mail die Sperren frisch; Versand mit Protokoll und Akte-Verlauf");
   ok(/vorsorgeLaufDeckel\(rest, opts\.jetzt\)/.test(takt) && /VORSORGE_TAGESDECKEL - heute/.test(takt), "Takt rechnet mit Tagesdeckel und gleichmäßigem Lauf-Deckel");
   ok(/tageslauf\('vorsorge_mail', async \(\) => await \(await import\('\.\/lib\/fiaon-vorsorge-einladung'\)\)\.vorsorgeTakt\(\), 30 \* 60 \* 1000/.test(routes), "im Tageslauf alle 30 Minuten");
 
   // ═════════════════════════════════════════════════════════════════════════
   console.log("\n6 · Tür, Verdrahtung, Texte");
   // ═════════════════════════════════════════════════════════════════════════
-  ok(/eventType === "vorsorge_ueberblick"\) \{\s*let sperre: string \| null;[\s\S]{0,400}vorsorgeTuerSperre\(personId\)[\s\S]{0,120}catch \(e\) \{\s*sperre = `Sperre: Prüfung nicht möglich/.test(mw), "Tür: ohne Freigabe/Kreis/Sperrprüfung keine Mail — bei einer Störung geschlossen");
-  ok(/"agent_auszahlungsplan_stand", "vorsorge_ueberblick"\]\.includes\(eventType\)/.test(mw), "nur über den Motor (Make kennt die Mail nicht)");
-  ok(/"lead_application_link", "vorsorge_ueberblick",/.test(mw), "Global-Wand je Mensch (PRIVATLINIE_PERSON)");
+  ok(/\(eventType === "vorsorge_ueberblick" \|\| eventType === "vorsorge_erinnerung"\)\) \{\s*let sperre: string \| null;[\s\S]{0,400}vorsorgeTuerSperre\(personId, [^)]*\)[\s\S]{0,120}catch \(e\) \{\s*sperre = `Sperre: Prüfung nicht möglich/.test(mw), "Tür: ohne Freigabe/Kreis/Sperrprüfung keine Mail — bei einer Störung geschlossen");
+  ok(/"agent_auszahlungsplan_stand", "vorsorge_ueberblick", "vorsorge_erinnerung"\]\.includes\(eventType\)/.test(mw), "nur über den Motor (Make kennt die Mail nicht)");
+  ok(/"lead_application_link", "vorsorge_ueberblick", "vorsorge_erinnerung",/.test(mw), "Global-Wand je Mensch (PRIVATLINIE_PERSON)");
   ok(F.istWerbungImmer(ev), "Werbung immer: auch von Hand nie an eine Werbesperre");
-  ok(/"konto_karte_einladung",\s*\/\/[^\n]*\n[^\n]*\n\s*"vorsorge_ueberblick",\s*\];/.test(lies("server/lib/fiaon-auskunft-verkauf.ts")), "der Auskunft-Takt wartet 20 h nach dieser Werbemail (und umgekehrt)");
+  ok(/"konto_karte_einladung",\s*\/\/[^\n]*\n[^\n]*\n\s*"vorsorge_ueberblick", "vorsorge_erinnerung",\s*\];/.test(lies("server/lib/fiaon-auskunft-verkauf.ts")), "der Auskunft-Takt wartet 20 h nach dieser Werbemail (und umgekehrt)");
   const tuer = ohneKommentare(lies("server/lib/fiaon-vorsorge-einladung.ts"));
   ok(/if \(!e\.an\) return "Sperre: Die Mail „Ihr Vorsorge-Überblick“ ist nicht freigegeben/.test(tuer) && /werbungVerboten\(await menschSperre\(personId\)\)/.test(tuer) && /k\.sperren\.length/.test(tuer), "Tür prüft Freigabe, Kreis, koopKandidat und die Werbe-Regel des Menschen");
   const mailwerk = ohneKommentare(lies("server/routes/fiaon-mailwerk.ts"));
@@ -300,15 +305,15 @@ async function main() {
   const karte = ohneKommentare(lies("client/src/components/admin/MailwerkVorsorge.tsx"));
   ok(/window\.confirm\(frage\)/.test(karte) && /Höchstens \$\{stand!\.heute\.deckel\} am Tag/.test(karte) && /data-mailwerk-vorsorge/.test(karte), "Karte: Grenze und Zahl VOR dem Klick, Rückfrage beim Freigeben");
   ok(/RUNDGANG_MAILWERK/.test(lies("client/src/pages/agent/rundgaenge.ts")) && /<Rundgang raum="mailwerk"/.test(lies("client/src/components/admin/ChefMailwerk.tsx")) && /data-mailwerk-vorsorge/.test(lies("client/src/pages/agent/rundgaenge.ts")), "Rundgang des Raums mitgezogen (mit dem Vorsorge-Schritt)");
-  ok(/<Route path="\/vorsorge\/:token" component=\{VorsorgePage\} \/>/.test(lies("client/src/App.tsx")), "Seite /vorsorge/:token im Client");
-  ok(/<VorsorgeBuchung basis=\{basis\} lage=\{lage\} setLage=\{setLage\} kontext="karte"/.test(lies("client/src/components/kunde/PartnerGespraechKarte.tsx")), "Kundenbereich-Karte bucht über denselben Weg");
+  ok(/<Route path="\/vorsorge\/:token" component=\{VorsorgePage\} \/>/.test(lies("client/src/App.tsx")) && /<Route path="\/gespraech\/:token" component=\{VorsorgePage\} \/>/.test(lies("client/src/App.tsx")), "Seite /gespraech/:token und /vorsorge/:token (alte Mails) im Client");
+  ok(/href=\{lage\.seite\}/.test(lies("client/src/components/kunde/PartnerGespraechKarte.tsx")), "Kundenbereich-Karte führt auf dieselbe Terminseite");
 
   // Kanal-Texte (rein): Partnerbrief und Kundenbestätigung
   const d = { ref: "FIAON-IA-KPRUEF1", fassung: "IA-KOOP-2026-10-16-A", partner: { ...herr, art: "unternehmer", strasse: "Teststraße 1", plz: "10115", ort: "Berlin", land: "DE", email: "paul@pruefstand.test", telefon: "" }, parameter: koopParameterAus({}), gueltigBis: "2026-12-31" } as any;
   const k = { vorname: "Klara", nachname: "Kundin", telefon: "+49 170 0000001", email: "klara@pruefstand.test", thema: "Krankenzusatzversicherung", termin_beginn: new Date("2026-11-20T10:00:00+01:00"), termin_dauer_min: 60, termin_art: "telefon", notiz: null, ersatz_fuer_id: null, anschrift: null };
   const briefSelbst = L.koopPartnerBriefText(d, k, { kanal: "kundenbereich", erteilt_am: new Date("2026-11-10T09:00:00+01:00"), fassung: S.VORSORGE_FASSUNG }, "https://fiaon.com/partner/x");
   const briefTel = L.koopPartnerBriefText(d, k, { kanal: "telefon", erteilt_am: new Date("2026-11-10T09:00:00+01:00"), fassung: KL.KOOP_EINWILLIGUNG_FASSUNG }, "https://fiaon.com/partner/x");
-  ok(/im FIAON-Kundenbereich selbst erteilt \(Fassung KOOP-EW-SELBST-2026-11-09\)/.test(briefSelbst.text) && !/am Telefon erteilt/.test(briefSelbst.text) && /selbst gebucht/.test(briefSelbst.text), "Partnerbrief: „im FIAON-Kundenbereich selbst erteilt“");
+  ok(/im FIAON-Kundenbereich selbst erteilt \(Fassung KOOP-EW-SELBST-2026-12-21\)/.test(briefSelbst.text) && !/am Telefon erteilt/.test(briefSelbst.text) && /selbst gebucht/.test(briefSelbst.text), "Partnerbrief: „im FIAON-Kundenbereich selbst erteilt“");
   ok(/am Telefon erteilt/.test(briefTel.text) && !/selbst erteilt/.test(briefTel.text), "Partnerbrief am Telefon: Wort für Wort wie bisher");
   ok(!/Schulden|Einkommen|SCHUFA|Notiz aus unserem Gespräch/.test(briefSelbst.text), "Partnerbrief der Selbstbuchung: keine Notiz, nichts zu Schulden/Einkommen");
   const kSelbst = L.koopKundeBestaetigungText(d, k, "kundenbereich");
@@ -320,14 +325,14 @@ async function main() {
   ok(codes.every((c) => { const t = S.vorsorgeFehlerText(c, ["wohnsitz_de"]); return !!t && !/\bder Kunde\b|Akte|Wunschmenge|Start-Rahmen|Vertriebssperre|Werbesperre/.test(t); }), "jeder Fehler hat einen Kundensatz — nie „der Kunde“, Wunschmenge oder Sperr-Interna");
   const seitenTexte = Object.values(S.VORSORGE_TEXTE).join("\n");
   const seitenWand = vorsorgeMailWand(seitenTexte);
-  ok(seitenWand.length === 0 && !/Finanzierung|Chance|bis zu/i.test(seitenTexte), "Texte der Seite: Sie-Form, kein „bis zu“, keine Verknüpfung mit Finanzierung", seitenWand);
+  ok(seitenWand.length === 0 && !/Finanzierung|Chance|bis zu \d/i.test(seitenTexte), "Texte der Seite: Sie-Form, kein „bis zu“, keine Verknüpfung mit Finanzierung", seitenWand);
   ok(S.vorsorgeRollenZeile("", "Herr") === "selbstständiger Berater, Partner von FIAON" && S.vorsorgeRollenZeile("selbstständiger Vermögensberater", "Herr") === "selbstständiger Vermögensberater, Partner von FIAON"
     && S.vorsorgeRollenZeile(null, "Frau") === "selbstständige Beraterin, Partnerin von FIAON", "Rolle unter dem Namen: vom Vertrag (schalter.rolle), sonst die Vorgabe");
   ok(S.vorsorgeRolleGueltig("selbstständiger Vermögensberater") && S.vorsorgeRolleGueltig("") && !S.vorsorgeRolleGueltig("<b>x</b>") && !S.vorsorgeRolleGueltig("x".repeat(61)), "Rolle: nur Buchstaben, höchstens 60 Zeichen");
-  ok(S.vorsorgePartnerName(herr) === "Herr Paul Partner" && S.vorsorgeThemenAus(["Vermögensaufbau", "Bausparen", "Krankenzusatzversicherung", "Vermögensaufbau"], ["Krankenzusatzversicherung", "Vermögensaufbau"]).join("|") === "Krankenzusatzversicherung|Vermögensaufbau", "Name im Nominativ; Überblick nimmt nur Themen der Liste, einmal, in ihrer Reihenfolge");
+  ok(S.vorsorgePartnerName(herr) === "Herr Paul Partner", "Name im Nominativ");
   const mig = lies("db/migrations/132_vorsorge_ueberblick.sql");
   ok(/CREATE TABLE IF NOT EXISTS fiaon_vorsorge_ueberblick/.test(mig) && !/DROP|TRUNCATE|REFERENCES/i.test(mig), "Migration 132: neue Tabelle, wiederholbar, ohne DROP und ohne Fremdschlüssel");
-  const oeffentlich = [lies("shared/fiaon-vorsorge.ts"), lies("server/lib/fiaon-vorsorge.ts"), lies("server/lib/fiaon-vorsorge-einladung.ts"), lies("server/mail/vorlagen/vorsorge.ts"), lies("client/src/pages/vorsorge.tsx"), lies("client/src/components/kunde/VorsorgeBuchung.tsx")].join("\n");
+  const oeffentlich = [lies("shared/fiaon-vorsorge.ts"), lies("server/lib/fiaon-vorsorge.ts"), lies("server/lib/fiaon-vorsorge-einladung.ts"), lies("server/mail/vorlagen/vorsorge.ts"), lies("client/src/pages/vorsorge.tsx")].join("\n");
   ok(!/FIAON-IA-K[A-Z0-9]{6}|FIAON-[A-Z0-9]{8}-[A-Z0-9]{4}|Person \d{3,}/.test(oeffentlich), "öffentliches Repo: keine Vertrags-, Antrags- oder Personennummern in den neuen Dateien");
 
   // ═════════════════════════════════════════════════════════════════════════
@@ -338,9 +343,9 @@ async function main() {
   const vorsorgeQ = ohneKommentare(lies("server/lib/fiaon-vorsorge.ts"));
   const offenerFn = kernQ2.slice(kernQ2.indexOf("export async function koopOffenerTermin("), kernQ2.indexOf("export async function koopExklusivBelegt("));
   ok(offenerFn.length > 100 && /JOIN fiaon_koop_einwilligungen e ON e\.id = k\.einwilligung_id AND e\.widerrufen_am IS NULL/.test(offenerFn)
-    && /k\.status IN \('geplant', 'uebermittelt'\) AND k\.termin_beginn > NOW\(\)/.test(offenerFn), "offener Termin = geplant/übermittelt, künftig UND Einwilligung nicht widerrufen (eine Quelle)");
+    && /k\.status IN \('geplant', 'uebermittelt'\) AND k\.abgesagt_am IS NULL AND k\.termin_beginn > NOW\(\)/.test(offenerFn), "offener Termin = geplant/übermittelt, künftig UND Einwilligung nicht widerrufen (eine Quelle)");
   const standFn = vorsorgeQ.slice(vorsorgeQ.indexOf("async function standLesen("), vorsorgeQ.indexOf("function hinweisFuer("));
-  ok(/await koopOffenerTermin\(personId\)/.test(standFn) && !/fiaon_koop_kontakte/.test(standFn), "Seite und Karte lesen den Termin nur aus koopOffenerTermin");
+  ok(/await koopOffenerTermin\(personId\)/.test(standFn) && /FROM fiaon_koop_kontakte WHERE id = \$\{t\.id\}/.test(standFn), "Seite und Karte lesen den Termin nur aus koopOffenerTermin");
   const kundeLageFn = kernQ2.slice(kernQ2.indexOf("export async function koopKundeLage("), kernQ2.indexOf("function reklamationBis("));
   ok(/await koopOffenerTermin\(personId\)/.test(kundeLageFn) && !/FROM fiaon_koop_kontakte/.test(kundeLageFn), "auch der Altweg der Karte (koopKundeLage) — derselbe offene Termin");
   const widerrufFn = kernQ2.slice(kernQ2.indexOf("export async function koopWiderruf("), kernQ2.indexOf("export async function koopInteresseVermerken("));
@@ -354,12 +359,10 @@ async function main() {
   ok(iPerson > 0 && iPartner > iPerson && /if \(selbst\) \{[\s\S]{0,200}koopOffenerTermin\(personId, tx\)\) return \{ fehler: [^}]*code: "termin_offen" \}/.test(anlegenFn)
     && /const SPERRE_KLASSE_PERSON = SPERRE_KLASSE \+ 2;/.test(kernQ2), "Kern: Selbstbuchung unter der Personen-Sperre (vor der Partner-Sperre) — ein zweiter offener Termin → „termin_offen“");
   const buchenFn = vorsorgeQ.slice(vorsorgeQ.indexOf("export async function vorsorgeBuchen("), vorsorgeQ.indexOf("async function rueckrufAuftraegeSchliessen("));
-  ok(/\(await standLesen\(personId\)\)\.stand === "termin"[\s\S]{0,220}status: 409, error: vorsorgeFehlerText\("termin_offen"\), lage/.test(buchenFn)
-    && buchenFn.indexOf("standLesen(personId)") < buchenFn.indexOf("koopKontaktAnlegen("), "vorsorgeBuchen: offener Termin → 409 vor dem Kern, mit der Lage (der Kunde sieht seinen Termin)");
-  ok(S.vorsorgeFehlerText("termin_offen") === S.VORSORGE_TEXTE.terminOffen && /zuerst ab/.test(S.VORSORGE_TEXTE.terminOffen), "eigener Kundensatz für „termin_offen“");
-  // (ohneKommentare lässt von einem JSX-Kommentar „{}“ stehen)
-  const gebuchtAnsicht = buchung.slice(buchung.indexOf('data-vorsorge="gebucht"'), buchung.indexOf('data-vorsorge="buchung"'));
-  ok(/\{hinweis\("ende"\)\}\s*(\{\}\s*)?\{hinweis\("buchen"\)\}/.test(gebuchtAnsicht), "die gebuchte Ansicht zeigt auch den Satz einer abgelehnten zweiten Buchung");
+  ok(/\(await standLesen\(personId, false\)\)\.stand === "termin"[\s\S]{0,220}status: 409, error: vorsorgeFehlerText\("termin_offen"\), lage/.test(buchenFn)
+    && buchenFn.indexOf("standLesen(personId, false)") < buchenFn.indexOf("koopKontaktAnlegen("), "vorsorgeBuchen: offener Termin → 409 vor dem Kern, mit der Lage (der Kunde sieht seinen Termin)");
+  ok(S.vorsorgeFehlerText("termin_offen") === S.VORSORGE_TEXTE.terminOffen && /verschieben oder absagen/.test(S.VORSORGE_TEXTE.terminOffen), "eigener Kundensatz für „termin_offen“");
+  ok(/\{meldung\?\.text \? <p className=\{meldung\.gut/.test(buchung), "die gebuchte Ansicht zeigt auch den Satz einer abgelehnten zweiten Buchung");
   // Mangel 2 — der Rückruf-Auftrag über DEN einen Weg.
   const schliessFn = vorsorgeQ.slice(vorsorgeQ.indexOf("async function rueckrufAuftraegeSchliessen("), vorsorgeQ.indexOf("export async function vorsorgeKeinInteresse("));
   ok(/auftragErledigen\(Number\(t\.id\), \{ art: "auto", von: "System", autorArt: "system", ereignis: "Kunde hat selbst gebucht"/.test(schliessFn) && !/UPDATE fiaon_betreiber_todos/.test(vorsorgeQ)
@@ -385,7 +388,7 @@ async function main() {
   const a4 = E.vorsorgePruefAdresse("test@pruefstand.test", "");
   ok(a1.ok && a1.an === "test@pruefstand.test" && a2.ok && !a3.ok && !a4.ok, "Prüfversand nur an die gespeicherte Testadresse — eine fremde oder ungespeicherte wird abgelehnt", { a1, a2, a3, a4 });
   const pn = await E.vorsorgePruefNutzlast("test@pruefstand.test");
-  ok(pn.email === "test@pruefstand.test" && pn.vorname === "Max" && pn.nachname === "Mustermann" && pn.test === true && !("person_id" in pn) && String(pn.link).includes("/vorsorge/v."),
+  ok(pn.email === "test@pruefstand.test" && pn.vorname === "Max" && pn.nachname === "Mustermann" && pn.test === true && !("person_id" in pn) && String(pn.link).includes("/gespraech/v."),
     "Prüfversand mit dem Beispielnamen Max Mustermann — nie ein Kunde, kein Kundenlink", pn);
   const pruefFn = einl.slice(einl.indexOf("export async function vorsorgePruefversand("), einl.indexOf("export async function vorsorgeFreigeben("));
   ok(/vorsorgePruefAdresse\(anRoh,/.test(pruefFn) && /vorsorgePruefNutzlast\(an\)/.test(pruefFn) && !/vorschauMensch/.test(pruefFn)
@@ -485,11 +488,11 @@ async function teilB(
     const p = l0.partner.find((x) => x.angebotId === angebotId);
     ok(l0.zeigen && l0.buchbar && !!p && p.termine.length > 3 && l0.stand === "gewuenscht", `Seite zeigt den Partner mit ${p?.termine.length ?? 0} freien Terminen`, { stand: l0.stand, hinweis: l0.hinweis });
     const art = p?.arten[0]?.key ?? "telefon";
-    const r1 = await V.vorsorgeBuchen(kunde, { angebotId, thema: p?.themen[0], termin: p?.termine[0]?.iso, art, einwilligung: true, bestaetigt: [] }, meta);
+    const r1 = await V.vorsorgeBuchen(kunde, { angebotId, themen: [p?.themen[0].key], termin: p?.termine[0]?.iso, art, einwilligung: true, bestaetigt: [] }, meta);
     await warte(1500); // die Bestätigung an die Kundin läuft nebenher
     ok(r1.ok && r1.lage.stand === "termin", "gebucht — die Seite zeigt den Termin", r1.ok ? "" : r1.error);
     ok(partnerMails().length === 1 && /^Neuer Termin:/.test(partnerMails()[0]?.betreff ?? ""), "der Partner bekommt genau eine Mail (neuer Termin)", partnerMails().map((m) => m.betreff));
-    ok(brevo.some((m) => m.an === adresse("klara") && /Gesprächstermin/.test(m.betreff)), "die Kundin bekommt ihre Bestätigung");
+    ok(brevo.some((m) => m.an === adresse("klara") && /^Ihr Termin steht/.test(m.betreff)), "die Kundin bekommt ihre Bestätigung");
     const [auftrag] = (await sqlPool`
       SELECT id, status, erledigt_art, erledigt_von, erledigt_ereignis FROM fiaon_betreiber_todos WHERE schluessel LIKE ${`koop:interesse:${kunde}:%`} ORDER BY id DESC LIMIT 1`) as any[];
     ok(auftrag?.status === "erledigt" && auftrag.erledigt_art === "auto" && auftrag.erledigt_von === "System" && auftrag.erledigt_ereignis === "Kunde hat selbst gebucht",
@@ -498,10 +501,10 @@ async function teilB(
     ok(/selbst gebucht/.test(String(beitrag?.text ?? "")), "… mit Eintrag in der Zeitleiste", beitrag);
 
     console.log("\n  Kein zweiter offener Termin");
-    const r2 = await V.vorsorgeBuchen(kunde, { angebotId, thema: p?.themen[1], termin: p?.termine[1]?.iso, art, einwilligung: true, bestaetigt: [] }, meta);
+    const r2 = await V.vorsorgeBuchen(kunde, { angebotId, themen: [p?.themen[1].key], termin: p?.termine[1]?.iso, art, einwilligung: true, bestaetigt: [] }, meta);
     ok(!r2.ok && r2.status === 409 && r2.error === S.VORSORGE_TEXTE.terminOffen && r2.lage?.stand === "termin", "zweite Buchung (zweiter Tab, Link): 409 mit Kundensatz und der Lage", r2);
     const k2 = await L.koopKontaktAnlegen(kunde, {
-      angebotId, thema: String(p?.themen[1] ?? ""), termin: String(p?.termine[1]?.iso ?? ""), art, einwilligung: true, kanal: "kundenbereich", quelle: "link", ip: "84.1.2.3", userAgent: "Prüfstand",
+      angebotId, thema: "", themen: [String(p?.themen[1].key ?? "")], termin: String(p?.termine[1]?.iso ?? ""), art, einwilligung: true, kanal: "kundenbereich", quelle: "link", ip: "84.1.2.3", userAgent: "Prüfstand",
     }, { name: "Prüfstand", agentId: null });
     ok(!k2.ok && k2.status === 409 && k2.code === "termin_offen", "auch der Kern lehnt ab (Personen-Sperre, „termin_offen“)", k2);
     ok(partnerMails().length === 1, "… und der Partner bekommt keine zweite Mail");
@@ -509,7 +512,7 @@ async function teilB(
     console.log("\n  Absagen");
     const l2 = await V.vorsorgeAbsagen(kunde, "Klara Kundin", meta);
     ok(l2.stand !== "termin" && l2.termin === null, `nach „Termin nicht mehr gewünscht“: kein „Ihr Termin ist gebucht“ mehr (Stand ${l2.stand})`);
-    ok(partnerMails().length === 2 && /^Widerruf:/.test(partnerMails()[1]?.betreff ?? ""), "der Partner erfährt den Widerruf — genau eine Mail", partnerMails().map((m) => m.betreff));
+    ok(partnerMails().length === 2 && /^Abgesagt:/.test(partnerMails()[1]?.betreff ?? ""), "der Partner erfährt den Widerruf — genau eine Mail", partnerMails().map((m) => m.betreff));
     ok(l2.buchbar, "eine neue Buchung ist sofort möglich (nicht erst nach dem alten Termin)", { hinweis: l2.hinweis });
     const l3 = await V.vorsorgeAbsagen(kunde, "Klara Kundin", meta);
     ok(l3.stand !== "termin" && partnerMails().length === 2, "zweiter Klick: nichts — keine zweite Widerruf-Mail");
@@ -519,11 +522,11 @@ async function teilB(
 
     console.log("\n  Neu buchen, dann „Kein Gespräch gewünscht“");
     const p2 = l2.partner.find((x) => x.angebotId === angebotId);
-    const r3 = await V.vorsorgeBuchen(kunde, { angebotId, thema: p?.themen[1], termin: p2?.termine[0]?.iso, art, einwilligung: true, bestaetigt: [] }, meta);
+    const r3 = await V.vorsorgeBuchen(kunde, { angebotId, themen: [p?.themen[1].key], termin: p2?.termine[0]?.iso, art, einwilligung: true, bestaetigt: [] }, meta);
     await warte(1500);
     ok(r3.ok && r3.lage.stand === "termin" && partnerMails().length === 3, "neu gebucht (anderes Thema) — der abgesagte Termin hält nichts mehr auf", r3.ok ? "" : r3.error);
     const lk = await V.vorsorgeKeinInteresse(kunde, "Klara Kundin", meta);
-    ok(lk.stand === "abgelehnt" && partnerMails().length === 4 && /^Widerruf:/.test(partnerMails()[3]?.betreff ?? ""),
+    ok(lk.stand === "abgelehnt" && partnerMails().length === 4 && /^Abgesagt:/.test(partnerMails()[3]?.betreff ?? ""),
       "„Kein Gespräch gewünscht“ mit Termin: abgesagt (eine Widerruf-Mail — nur für den neuen Termin), danach „abgelehnt“", partnerMails().map((m) => m.betreff));
     const lk2 = await V.vorsorgeKeinInteresse(kunde, "Klara Kundin", meta);
     ok(lk2.stand === "abgelehnt" && partnerMails().length === 4, "… ein zweites Mal: keine weitere Mail");

@@ -152,6 +152,7 @@ async function teilB() {
     brevoAus = false; ok(an("paul").filter((m) => /Karl/.test(m.betreff)).length === 0, "Mailversand gestört: der Termin steht trotzdem …"); await P.gespraechLauf(new Date()); ok(an("paul").filter((m) => /^Neuer Termin: Karl/.test(m.betreff)).length === 1, "… und die Mail kommt mit dem nächsten Lauf nach"); await P.gespraechLauf(new Date()); ok(an("paul").filter((m) => /^Neuer Termin: Karl/.test(m.betreff)).length === 1, "… genau einmal");
     const sicht = (await L.koopPartnerSicht(await vertrag())) as any; const g = sicht.vorsorge?.gespraeche ?? [];
     ok(g.length === 4 && g.filter((x: any) => x.abgesagt).length === 3 && g.find((x: any) => !x.abgesagt)?.neu, "sieht vier Termine, drei als abgesagt, einen neuen", g.map((x: any) => [x.name, x.abgesagt, x.abgesagtVon]));
+    const vt = V.vorsorgeTokenPruefen(String(sicht.vorsorge.seiteVorschau).split("/gespraech/")[1]); ok(vt?.art === "vorschau" && !vt.abgelaufen, "„Ihre Terminseite ansehen“ führt auf eine gültige Vorschau", sicht.vorsorge.seiteVorschau);
     ok(!JSON.stringify(sicht.vorsorge).includes("person"), "keine Personen-Nummer im Partnerbereich");
     const feed = await P.partnerKalenderFeed(await vertrag()); ok((feed.match(/BEGIN:VEVENT/g) ?? []).length === 1 && feed.includes("Karl Zweiter") && !feed.includes("Klara"), "Kalender-Abo: nur der stehende Termin");
     const [k3] = (await sqlPool`SELECT * FROM fiaon_koop_kontakte WHERE person_id = ${karl}`) as any[];

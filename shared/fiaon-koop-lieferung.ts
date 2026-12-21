@@ -183,7 +183,9 @@ export function koopZeitenAus(roh: unknown): { ok: true; zeiten: KoopZeiten } | 
   if (!arten.length) return { ok: false, error: "Bitte mindestens eine Terminart wählen (Telefon, Video oder vor Ort)." };
   const pufferMin = (KOOP_ZEITEN_PUFFER as readonly number[]).includes(Number(r.pufferMin)) ? Number(r.pufferMin) : 0;
   const pausen: KoopPause[] = [];
-  for (const [i, x] of (Array.isArray(r.pausen) ? r.pausen : []).slice(0, 60).entries()) {
+  const pausenRoh: any[] = (Array.isArray(r.pausen) ? r.pausen : []).slice(0, 60);
+  for (let i = 0; i < pausenRoh.length; i++) {
+    const x = pausenRoh[i];
     const pv = String((x as any)?.von ?? ""); const pb = String((x as any)?.bis ?? "") || pv;
     if (!TAG_ISO.test(pv) || !TAG_ISO.test(pb)) return { ok: false, error: "Bitte für jede freie Zeit einen Tag wählen." };
     if (pb < pv) return { ok: false, error: "Bei einer freien Zeit liegt das Ende vor dem Beginn." };

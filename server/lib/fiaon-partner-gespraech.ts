@@ -402,7 +402,7 @@ export async function partnerSichtVorsorge(z: AngebotZeile, zeilen: any[], jetzt
     profil: i.profil,
     profilEingabe: { rolle: i.rolleRoh, vorstellung: lesbar(p.vorstellung), telefon: lesbar(p.telefon) || i.profil.telefon || "", email: lesbar(p.email) || i.profil.email || "", meldungAn: lesbar(p.meldungAn), video: lesbar(p.video), angaben: lesbar(p.angaben), finanzierungOk: p.finanzierungOk === true, themenAus: Array.isArray(p.themenAus) ? p.themenAus.map(String) : [] },
     themenAlle: GESPRAECH_THEMEN.map((t) => ({ key: t.key, titel: t.titel, frage: t.frage, erlaubnis: !!t.erlaubnis })),
-    seiteVorschau: vorsorgeVorschauLink(jetzt),
+    seiteVorschau: vorsorgeVorschauLink(jetzt.getTime()),
     kalenderAbo: { webcal: abo.replace(/^https?:/, "webcal:"), adresse: abo, google: `https://calendar.google.com/calendar/r?cid=${encodeURIComponent(abo.replace(/^https?:/, "webcal:"))}` },
     frei: (await koopFreieTermine(z, sqlPool, jetzt)).slice(0, 400),
     gespraeche: zeilen.map((k) => ({

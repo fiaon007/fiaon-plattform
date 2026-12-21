@@ -127,7 +127,7 @@ async function main() {
   ok(S.vorsorgeEinwilligungText(herr, ["zusatz"]) === KOPIE, "Wortlaut buchstabengetreu (E-617: Themen als Liste, Empfänger mit Namen, Rückmeldung an FIAON)", S.vorsorgeEinwilligungText(herr, ["zusatz"]));
   const frau = S.vorsorgeEinwilligungText({ anrede: "Frau", vorname: "Petra", nachname: "Muster", firma: "Muster Vorsorge" }, ["sparen"]);
   ok(frau.includes("mit Frau Petra Muster (Muster Vorsorge), selbstständiger Beraterin und Partnerin von FIAON") && frau.includes("an sie weiter. Sie darf mich"), "Partnerin: Beraterin, mit Geschäftsbezeichnung", frau);
-  ok(S.VORSORGE_FASSUNG === "KOOP-EW-SELBST-2026-12-21" && S.VORSORGE_FASSUNG !== KL.KOOP_EINWILLIGUNG_FASSUNG && S.VORSORGE_FASSUNG.length <= 40, "eigene Fassungs-Kennung (passt in fiaon_koop_einwilligungen.fassung)");
+  ok(S.VORSORGE_FASSUNG === "KOOP-EW-SELBST-2026-12-21" && String(S.VORSORGE_FASSUNG) !== KL.KOOP_EINWILLIGUNG_FASSUNG && S.VORSORGE_FASSUNG.length <= 40, "eigene Fassungs-Kennung (passt in fiaon_koop_einwilligungen.fassung)");
   const wl = S.vorsorgeWortlaut(KOPIE, ["wohnsitz_de", "volljaehrig"]);
   ok(wl.startsWith(KOPIE) && /nicht vorangekreuzt/.test(wl) && wl.includes("Ich wohne in Deutschland.") && wl.includes("Ich bin volljährig."), "gespeichert: Wortlaut + wie erteilt + selbst bestätigte Angaben");
   const buchung = ohneKommentare(lies("client/src/pages/vorsorge.tsx"));

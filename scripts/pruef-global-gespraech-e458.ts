@@ -251,14 +251,18 @@ titel("A7 · E-490 F6: „Nicht erreicht“ mit dem Haken „Kunde schon persön
   const cal = quelle("client/src/pages/agent/calendar.tsx");
   ok("Kalender: „Nicht erreicht“ fragt in der Karte und im Dialog mit dem Haken; die Gründe des X tragen ihn VOR der Auswahl",
     !/NICHT_ERREICHT_FRAGE/.test(cal) && (cal.match(/\{OHNE_MAIL_HAKEN\}/g) ?? []).length === 3 && /onNichtZustande\("nicht_erschienen", \{ ohneMail \}\)/.test(cal)
-    && /onVerpasst\(\{ ohneMail \}\)/.test(cal) && /GLOBAL_GRUENDE_MIT_MAIL\.includes\(g\.key\) \? \{ ohneMail \} : \{\}/.test(cal)
+    // E-567 (21.12.2026): neue Struktur des Kalenders — Karte und Dialog sind EINE Akte; der Haken des „Nicht erreicht?“-Formulars heißt ohneMailD.
+    && /onVerpasst\(\{ ohneMail: ohneMailD \}\)/.test(cal) && /GLOBAL_GRUENDE_MIT_MAIL\.includes\(g\.key\) \? \{ ohneMail \} : \{\}/.test(cal)
     && cal.indexOf("{OHNE_MAIL_HAKEN}", cal.indexOf("Warum kam das Gespräch nicht zustande?")) < cal.indexOf("{GLOBAL_GRUENDE.map(", cal.indexOf("Warum kam das Gespräch nicht zustande?")));
   // E-580 (17.12.2026): Der Dialog setzte beim Öffnen per useEffect alles zurück — das löschte auch den Startmodus „verschieben“
   // und die vorbelegte Zeit (der Verschieben-Fehler aus dem Team). Er ist weg; „aus beim Öffnen“ garantiert jetzt der frische Zustand
   // jeder Dialog-Instanz (key = Termin + Modus) mit useState(false) — plus die Zurücksetzer an den Knöpfen.
+  // E-567 (21.12.2026): neue Struktur des Kalenders — beide Haken (ohneMail, ohneMailD) starten mit useState(false) in der Akte,
+  // jeder öffnende Knopf setzt seinen zurück, und jede Akte ist frisch je Termin (key = tKey(a)).
   ok("Kalender: beim Öffnen steht der Haken immer auf aus",
-    (cal.match(/setOhneMail\(false\)/g) ?? []).length >= 3 && (cal.match(/\[ohneMail, setOhneMail\] = useState\(false\)/g) ?? []).length >= 2
-    && /<Detail key=\{`\$\{tKey\(detail\)\}:\$\{detailModus \?\? ""\}`\}/.test(cal));
+    (cal.match(/setOhneMail\(false\)/g) ?? []).length >= 3 && /setOhneMailD\(false\); setModus\("nicht_erreicht"\)/.test(cal)
+    && /\[ohneMail, setOhneMail\] = useState\(false\)/.test(cal) && /\[ohneMailD, setOhneMailD\] = useState\(false\)/.test(cal)
+    && /<Akte key=\{tKey\(a\)\}/.test(cal));
   const RG = await import("../client/src/pages/agent/rundgaenge");
   const satz = (l: { text?: string; tipp?: string }[]) => l.map((s) => `${s.text ?? ""} ${s.tipp ?? ""}`).join(" ");
   ok("Rundgänge nachgezogen (Kalender und Chefbüro › Global-Kunden › Gespräche)",

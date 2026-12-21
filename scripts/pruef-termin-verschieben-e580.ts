@@ -54,19 +54,41 @@ abschnitt("B. Quelltext-Wache (der Fehler darf nicht zurückkommen)");
   const cal = calRoh.split("\n").filter((z) => !/^\s*(\/\/|\*|\/\*)/.test(z)).join("\n");
   ok("B1 kein Zurücksetzen beim Öffnen (useEffect setModus(null); setWert(\"\") … [a])",
     !/useEffect\(\(\)\s*=>\s*\{\s*setModus\(null\);\s*setWert\(""\)/.test(cal));
-  ok("B2 Startmodus „verschieben“ kommt an (useState(startModus …))", /useState<[^>]*"verschieben"[^>]*>\(startModus \?\? null\)/.test(cal));
+  // E-567 (21.12.2026): neue Struktur des Kalenders — die Akte führt EIN Formular (AkteForm, darin „verschieben“), startet mit
+  // startModus, und „Verschoben“ (Global-Gespräch, Ergebnis fehlt) öffnet das Feld direkt in der Akte.
+  ok("B2 Startmodus „verschieben“ kommt an (useState<AkteForm>(startModus …), „Verschoben“ öffnet das Feld)",
+    /type AkteForm = [^;\n]*"verschieben"/.test(cal) && /useState<AkteForm>\(startModus \?\? null\)/.test(cal)
+    && /onClick=\{\(\) => setModus\("verschieben"\)\}>Verschoben<\/button>/.test(cal));
   ok("B3 Vorbelegung über berlinFeldWert", /useState\(\(\) => berlinFeldWert\(a\.scheduled_at/.test(cal));
-  ok("B4 die Seite reicht den Fehler in den Dialog (fehler={dialogFehler})", /fehler=\{dialogFehler\}/.test(cal));
-  ok("B5 der Dialog zeigt ihn (role=alert)", /className="ca-dialog-fehler" role="alert"/.test(cal));
+  // E-567 (21.12.2026): neue Struktur des Kalenders — ein abgelehntes Verschieben landet über rueck(…, true) in fehlerAm
+  // (je Termin), und die Seite reicht genau diesen Fehler in die Akte des Termins.
+  ok("B4 die Seite reicht den Fehler in die Akte (fehler={fehlerAm … tKey(a) …})",
+    /fehler=\{fehlerAm\?\.key === tKey\(a\) \? fehlerAm\.text : null\}/.test(cal)
+    && /if \(warn\) \{[^\n]*setFehlerAm\(\{ key: tKey\(a\), text/.test(cal)
+    && /const verschieben = async \(a: Termin, wert: string\)[\s\S]{0,900}rueck\(a, r\.json\?\.error \|\| "Das hat nicht geklappt\.", true\)/.test(cal));
+  // E-567 (21.12.2026): neue Struktur des Kalenders — FehlerText (role=alert) steht als fehlerHier IM Verschieben-Formular.
+  const teile = readFileSync("client/src/pages/agent/calendar-teile.tsx", "utf8");
+  const verschForm = cal.split('{modus === "verschieben" && verschiebbar.ok && (')[1]?.split("onVerschieben(wert)")[0] ?? "";
+  ok("B5 die Akte zeigt ihn im Verschieben-Formular (role=alert)",
+    /<p className="on-fehlertext r-kalender-fehler" role="alert"/.test(teile)
+    && /const fehlerHier = fehler \? <div[^\n]*<FehlerText text=\{fehler\} \/>/.test(cal)
+    && /\{fehlerHier\}/.test(verschForm));
   ok("B6 „Verschieben“ nur, wo es der Server tut (terminVerschiebbar)", /\{verschiebbar\.ok && <button[^\n]*>Verschieben<\/button>\}/.test(cal));
-  ok("B7 Dialog hat key = Termin + Modus (frischer Zustand je Termin)", /<Detail key=\{`\$\{tKey\(detail\)\}:\$\{detailModus \?\? ""\}`\}/.test(cal));
+  // E-567 (21.12.2026): neue Struktur des Kalenders — die Akte hat key = Termin (im Blatt und in der Liste dieselbe akteFuer).
+  // Der Modus gehörte in den key, solange verschiebenOeffnen den Startmodus von außen setzte; tut das wieder jemand
+  // (setDetailModus("verschieben")), muss der Modus zurück in den key.
+  ok("B7 Akte hat key = Termin (frischer Zustand je Termin)",
+    /<Akte key=\{tKey\(a\)\}/.test(cal) && /akteFuer\(detail, true\)/.test(cal) && /akteFuer\(gewaehlt, false\)/.test(cal)
+    && (!/setDetailModus\("verschieben"\)/.test(cal) || /<Akte key=\{`[^`]*detailModus/.test(cal)));
   const route = readFileSync("server/routes/fiaon-termin.ts", "utf8");
   ok("B8 Route nutzt dieselbe Regel (terminVerschiebbar)", (route.match(/terminVerschiebbar\(/g) ?? []).length >= 2);
   ok("B9 kein altes „status !== gebucht“ mehr in der Verschieben-Route",
     !/router\.post\("\/agent\/termine\/:id\/verschieben"[\s\S]{0,1600}t\.status !== "gebucht"/.test(route));
-  const css = readFileSync("client/src/styles/office-calendar.css", "utf8");
-  const zeile = css.split("\n").find((z) => z.startsWith(".ca-dialog-fehler")) ?? "";
-  ok("B10 Fehlerzeile ohne Blau (E-567)", !!zeile && !/#93c5fd|#60a5fa|#3b82f6|rgba\(96, ?165, ?250|rgba\(59, ?130, ?246/i.test(zeile), zeile);
+  // E-567 (21.12.2026): neue Struktur des Kalenders — der Raum lädt office-raum-kalender.css, die Fehlerzeile ist .r-kalender-fehler.
+  const css = readFileSync("client/src/styles/office-raum-kalender.css", "utf8");
+  const zeile = css.split("\n").find((z) => z.startsWith(".r-kalender-fehler{")) ?? "";
+  ok("B10 Fehlerzeile ohne Blau (E-567)", /import "@\/styles\/office-raum-kalender\.css";/.test(calRoh)
+    && !!zeile && !/#93c5fd|#60a5fa|#3b82f6|rgba\(96, ?165, ?250|rgba\(59, ?130, ?246/i.test(zeile), zeile);
 }
 
 if (process.argv.includes("--db")) {

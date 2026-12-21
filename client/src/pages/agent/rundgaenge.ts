@@ -476,12 +476,16 @@ export const RUNDGANG_BESTAND: RundgangSchritt[] = [
     text: "„Überfällig“ zeigt dir, wo Geld fehlt. „Termin fällig“ zeigt, mit wem du heute sprichst. "
       + "„Konto & Karte nachfassen“ zeigt die, bei denen die Einladung unserer Partnerbank nicht ankam oder "
       + "nach fünf Tagen nicht geklickt ist — der Anruf, auf den die ganze Betreuung hinausläuft. Gekündigte und "
-      + "Gesperrte stehen dort nicht. „Alle“ ist dein ganzer Bestand.",
+      // E-567 (21.12.2026): Die übrigen Filter liegen hinter „Mehr Filter“ (bestand.tsx, FILTER mit mehr: true).
+      + "Gesperrte stehen dort nicht. „Alle“ ist dein ganzer Bestand. Die übrigen Filter liegen hinter „Mehr Filter“: "
+      + "Bezahlt mit offenem oder erledigtem Startgespräch, Nicht bezahlt, Girokonto beantragt, Girokonto möglich.",
   },
   {
+    // E-567 (21.12.2026): Vorher „Eine Karte je Mensch“ → nachher eine Zeile; antippen öffnet rechts die Akte, Hörer und Umschlag in der Zeile.
     ziel: ".be-karte",
-    titel: "Eine Karte je Mensch.",
-    text: "Name, Monatsrate, wie viele Raten schon bezahlt sind, wann du zuletzt gesprochen hast. "
+    titel: "Eine Zeile je Mensch.",
+    text: "Zeile antippen öffnet rechts die Akte; Hörer und Umschlag stehen direkt in der Zeile — anrufen oder eine E-Mail schreiben. "
+      + "Name, Monatsrate, wie viele Raten schon bezahlt sind, wann du zuletzt gesprochen hast. "
       + "Jede Rate zahlt der Kunde per Überweisung — die Zahlungsdaten bekommt er mit jeder "
       + "Zahlungsmail, und sie stehen in seinem Kundenbereich.",
     tipp: "Seit 19.09.2026 gibt es keine Lastschrift mehr: Jede Rate zahlt der Kunde per Überweisung (Daten in der Zahlungsmail und im Kundenbereich). "
@@ -569,14 +573,8 @@ export const RUNDGANG_BESTAND: RundgangSchritt[] = [
       + "und übergeben“ bei dir, die sich mit Freigabe oder Verwerfen von selbst erledigt; der Kunde bekommt sofort Mail und PDF.",
     tipp: "Die Auskunft-Kachel sagt jetzt, wo eine bezahlte Auskunft steht („wartet auf die Auftragsbestätigung“) — im Gespräch um den Klick in der Mail bitten. Der Haken im Antrag heißt „Einwilligung Datenübermittlung“: Das ist keine Bestellung.",
   },
-  {
-    // 09.09.2026 (E-168): Der Menüpunkt ist weg — der Filter bleibt als Nachschlagewerk.
-    titel: "Der Filter „Nicht erreicht“ ist dein Nachschlagewerk.",
-    text: "Der Filter zeigt alle Menschen, die du (oder ein Kollege) nicht erreicht habt — mit Versuchen "
-      + "und Wiedervorlage. Anrufen tust du sie aus der Pipeline: Sobald die Wiedervorlage fällig ist, "
-      + "stehen sie rechts unter „Wieder dran“. Hier schaust du nur nach, wenn du jemanden suchst.",
-    tipp: "Der Menüpunkt „Nicht erreicht“ im Office öffnet genau diesen Filter.",
-  },
+  // E-567 (21.12.2026): Schritt „Der Filter „Nicht erreicht“ ist dein Nachschlagewerk.“ gestrichen — den Filter gibt es im
+  // Bestand nicht (bestand.tsx, FILTER: Alle, Überfällig, Termin fällig, Konto & Karte nachfassen + „Mehr Filter“).
 ];
 
 export const RUNDGANG_CALENDAR: RundgangSchritt[] = [
@@ -770,8 +768,9 @@ export const RUNDGANG_ONBOARDING: RundgangSchritt[] = [
 export const RUNDGANG_COLLECTIONS: RundgangSchritt[] = [
   {
     // P15/P16 (01.09.2026): Suche + sichtbare Zusagen.
+    // E-567 (21.12.2026): Vorher „Oben gibt es jetzt eine Kundensuche“ → nachher steht sie über der Liste.
     titel: "Suchen statt scrollen — und Zusagen im Blick.",
-    text: "Oben gibt es jetzt eine Kundensuche (Name, Telefon in jedem Format, E-Mail oder "
+    text: "Über der Liste steht die Kundensuche (Name, Telefon in jedem Format, E-Mail oder "
       + "Referenz) — sie findet auch Kunden, die gerade eine Zusage gegeben haben. Und das "
       + "vierte Fenster „Zusagen offen“ zeigt jeden, der ein Zahlungsdatum genannt hat: "
       + "Eine Zusage ist eine Stufe (Zahlung ausstehend), kein Verschwinden.",
@@ -797,18 +796,20 @@ export const RUNDGANG_COLLECTIONS: RundgangSchritt[] = [
       + "Schreibt er Mara, wann er zahlt, steht seine Rate unter „Zusagen offen“.",
   },
   {
+    // E-567 (21.12.2026): jetzt vier Kacheln mit Zahl — dazu „Zusagen offen“ (Namen aus collections.tsx).
     ziel: ".co-fenster",
-    titel: "Überfällig, heute, nächste sieben Tage.",
-    text: "Fang immer bei „Überfällig“ an — dort liegt das Geld, das schon fehlt. „Nächste 7 Tage“ "
+    titel: "Überfällig, heute, nächste sieben Tage, Zusagen.",
+    text: "Oben stehen vier Kacheln mit Zahl: „Überfällig“, „Heute fällig“, „Nächste 7 Tage“ und „Zusagen offen“. Ein Klick "
+      + "filtert die Liste. Fang immer bei „Überfällig“ an — dort liegt das Geld, das schon fehlt. „Nächste 7 Tage“ "
       + "ist für den ruhigen Nachmittag: ein kurzer Anruf vorher verhindert die Hälfte der "
-      + "Rückstände.",
+      + "Rückstände. „Zusagen offen“ zeigt jeden, der ein Zahlungsdatum genannt hat.",
   },
   {
+    // E-567 (21.12.2026): Vorher „Die Bänder oben …“ → nachher Zeile antippen, rechts Fall mit Hinweisen und Akte.
     ziel: ".co-karte",
-    titel: "Eine Karte je Mensch, nicht je Rate.",
-    text: "Hat jemand mehrere Raten offen, siehst du trotzdem nur eine Karte — sonst rufst du "
-      + "denselben Menschen dreimal an. Die Bänder oben sagen dir, was los ist: Anruf-Pflicht, "
-      + "gebrochene Zusage, eine Zusage mit Datum oder ein zweites Abo.",
+    titel: "Eine Zeile je Mensch, nicht je Rate.",
+    text: "Hat jemand mehrere Raten offen, siehst du trotzdem nur eine Zeile — sonst rufst du "
+      + "denselben Menschen dreimal an. Antippen zeigt rechts den Fall mit den Hinweisen und darunter die Akte.",
   },
 ];
 
@@ -1341,19 +1342,22 @@ export const RUNDGANG_VERTRIEB: RundgangSchritt[] = [
     tipp: "Die fünf Bereiche folgen dem Arbeitstag, nicht der Technik: Lage · Kunden · Team · Geld · Ordnung.",
   },
   {
+    // E-567 (21.12.2026): Vorher „Ist die Seite leer, ist wirklich nichts offen“ → nachher immer sechs Kacheln, bei 0 grau.
     ziel: ".lt-punkte",
     titel: "Die Lage zeigt nur, was eine Entscheidung braucht.",
     text: "Keine Kachelwand mit allen Zahlen, die es gibt — nur die, zu denen du etwas TUN musst: "
-      + "Menschen ohne Betreuer, gebrochene Zusagen, bezahlte Kunden ohne Startgespräch. Ist die "
-      + "Seite leer, ist wirklich nichts offen.",
+      + "Menschen ohne Betreuer, gebrochene Zusagen, bezahlte Kunden ohne Startgespräch. Es stehen immer "
+      + "sechs Kacheln da; steht eine auf 0, ist sie grau. Jede öffnet die passende Liste.",
     tipp: "Jeder Punkt ist anklickbar und führt genau dorthin, wo man ihn abarbeitet.",
   },
   {
+    // E-567 (21.12.2026): „verzeiht Tippfehler“ gestrichen (der Server sucht nach Wortteilen); „auch bezahlte Kunden“
+    // richtiggestellt — unter „Alle“ nur Stufe 1–3, Bezahlte unter „Bezahlt“ (vertrieb.tsx, KUNDEN_FILTER).
     ziel: ".lt-such-feld",
     titel: "Die Suche geht über die GANZE Kartei.",
-    text: "Name, E-Mail, Telefon, Vorgangsnummer oder Verwendungszweck — und sie verzeiht "
-      + "Tippfehler im Namen. Anders als in deiner eigenen Arbeitsliste ist hier niemand "
-      + "ausgeblendet: auch bezahlte Kunden, auch gesperrte, auch die ohne Betreuer.",
+    text: "Name, E-Mail, Telefon, Vorgangsnummer oder Verwendungszweck — ein Teil des Wortes reicht. "
+      + "Anders als in deiner eigenen Arbeitsliste findest du hier jeden Kunden: Unter „Alle“ stehen alle in "
+      + "Arbeit (Stufe 1 bis 3), Bezahlte unter „Bezahlt“, dazu eigene Filter für Gesperrte, die ohne Betreuer und das Archiv.",
     tipp: "Jede Zeile öffnet DIESELBE Akte wie in Pipeline und Bestand. Es gibt nur eine Akte im ganzen Haus.",
   },
   {
@@ -1365,8 +1369,9 @@ export const RUNDGANG_VERTRIEB: RundgangSchritt[] = [
       + "passiert, und beide liefen mit der Zeit auseinander.",
   },
   {
+    // E-567 (21.12.2026): „Testeinträge“ gestrichen — der Bereich zeigt Dubletten und die Befunde der Bestandswache.
     titel: "Ordnung ist die Arbeit, die sonst liegen bleibt.",
-    text: "Dubletten, Testeinträge und die Befunde der Bestandswache. Ein Mensch, der zweimal in "
+    text: "Dubletten und die Befunde der Bestandswache. Ein Mensch, der zweimal in "
       + "der Kartei steht, bekommt zwei Rechnungen und zwei Anrufe. „Jetzt suchen“ zeigt die Paare "
       + "mit Grund und Betreuung beider Seiten. Zusammenführen ist NICHT umkehrbar — deshalb steht "
       + "der Knopf dafür in der Akte, wo du beide Seiten vollständig siehst, und nicht in der Trefferliste. "
@@ -4424,7 +4429,8 @@ export const RUNDGAENGE: Record<string, { titel: string; schritte: RundgangSchri
   firmen:      { titel: "Firmenkunden", schritte: RUNDGANG_FIRMEN },
   pipeline:    { titel: "Pipeline",     schritte: RUNDGANG_PIPELINE },
   vertrieb:    { titel: "Leitung",      schritte: RUNDGANG_VERTRIEB },
-  bestand:     { titel: "Mein Bestand", schritte: RUNDGANG_BESTAND },
+  // E-567 (21.12.2026): Titel „Mein Bestand“ → „Bestand“.
+  bestand:     { titel: "Bestand",      schritte: RUNDGANG_BESTAND },
   calendar:    { titel: "Calendar",     schritte: RUNDGANG_CALENDAR },
   onboarding:  { titel: "Onboarding",   schritte: RUNDGANG_ONBOARDING },
   collections: { titel: "Collections",  schritte: RUNDGANG_COLLECTIONS },

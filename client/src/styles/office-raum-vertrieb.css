@@ -1,0 +1,107 @@
+/* ═══════════════════════════════════════════════════════════════════════════
+   RAUM „LEITUNG“ (/agent/vertrieb) IM NEUEN OFFICE (E-567, 21.12.2026) — Präfix .r-vertrieb-
+   C: Titel + ein Satz + Kacheln (Lage, Team) · Reiter · B: der Akte-Platz (office-raum-akteplatz.css) für Kunden und Geld.
+   Kein Blau: Weiß, Grau, Graphit — Farbe nur als kleiner Punkt.
+   ═══════════════════════════════════════════════════════════════════════════ */
+.r-vertrieb{color:var(--on-tinte);font-family:var(--on-schrift);-webkit-font-smoothing:antialiased}
+.r-vertrieb,.r-vertrieb *,.r-vertrieb *::before,.r-vertrieb *::after{box-sizing:border-box}
+.r-vertrieb button{font-family:inherit}
+.r-vertrieb :is(button,a,summary):focus-visible{outline:2px solid var(--on-tinte);outline-offset:2px}
+.r-vertrieb-seite{padding-bottom:84px}
+.r-vertrieb .on-seitenkopf{padding-top:10px}
+.r-vertrieb-stand{font:400 12.5px/1.3 var(--on-schrift);color:var(--on-zart);font-variant-numeric:tabular-nums}
+.r-vertrieb-dreh.an{animation:r-vertrieb-drehen .9s linear infinite}
+@keyframes r-vertrieb-drehen{to{transform:rotate(360deg)}}
+.r-vertrieb-reiter{scroll-margin-top:12px;animation:on-ein .5s .1s var(--on-kurve) backwards}
+.r-vertrieb-reiter button{min-height:40px;padding:0 18px;font-size:14px}
+.r-vertrieb .r-vertrieb-reiter button.an,.r-vertrieb .r-vertrieb-reiter button.an:hover{background:var(--on-tinte);color:#fff}
+.r-vertrieb-satz{margin:-6px 6px 0;font:400 13px/1.45 var(--on-schrift);color:var(--on-leise)}
+.r-vertrieb-bereich{display:flex;flex-direction:column;gap:14px;animation:on-ein .45s var(--on-kurve) backwards}
+.r-vertrieb-leise{margin:0;font:400 13.5px/1.5 var(--on-schrift);color:var(--on-leise)}
+.r-vertrieb-rot{color:#c03a3f}
+
+/* ── Kacheln ── */
+.r-vertrieb-kacheln{grid-template-columns:repeat(3,minmax(0,1fr))}
+.r-vertrieb-kachel{min-height:142px;transition:transform .35s var(--on-kurve),box-shadow .35s var(--on-kurve),background .25s}
+.r-vertrieb-kachel>span{display:flex;align-items:center;gap:8px}
+.r-vertrieb-kachel small{text-wrap:pretty}
+.r-vertrieb-kachel.ruhig b{color:#aeaeb2}
+.r-vertrieb-kachel-fuss{margin-top:auto;padding-top:6px;font:500 12.5px/1.2 var(--on-schrift);font-style:normal;color:var(--on-tinte);transition:transform .3s var(--on-kurve)}
+.r-vertrieb-kachel.ruhig .r-vertrieb-kachel-fuss{color:var(--on-zart);font-weight:400}
+@media (hover:hover){button.r-vertrieb-kachel:hover{background:rgba(255,255,255,.86)} button.r-vertrieb-kachel:hover .r-vertrieb-kachel-fuss{transform:translateX(3px)}}
+button.r-vertrieb-kachel:active{transform:scale(.985)}
+.r-vertrieb-punkte,.r-vertrieb-team-kurz,.r-vertrieb-befunde,.r-vertrieb-team,.r-vertrieb-dubletten{list-style:none;margin:0;padding:0}
+.r-vertrieb-punkte li{display:flex;align-items:baseline;gap:10px;padding:9px 0;border-top:1px solid var(--on-linie);font:400 14px/1.5 var(--on-schrift);color:var(--on-text)}
+.r-vertrieb-punkte li:first-child{border-top:0}
+.r-vertrieb-team-kurz li{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-top:1px solid var(--on-linie);font:400 13.5px/1.4 var(--on-schrift)}
+.r-vertrieb-team-kurz li:first-child{border-top:0}
+.r-vertrieb-team-kurz b{font-weight:500}
+.r-vertrieb-team-kurz span{color:var(--on-leise);white-space:nowrap}
+
+/* ── Team ── */
+.r-vertrieb-team li{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(70px,.4fr) minmax(0,1fr) auto;gap:12px;align-items:center;padding:12px 4px;border-top:1px solid var(--on-linie)}
+.r-vertrieb-team li:first-child{border-top:0}
+.r-vertrieb-team-wer b{display:flex;align-items:center;gap:8px;font:500 14px/1.3 var(--on-schrift)}
+.r-vertrieb-team-wer small,.r-vertrieb-team-zahl small{display:block;margin-top:2px;font:400 12.5px/1.4 var(--on-schrift);color:var(--on-leise)}
+.r-vertrieb-team-zahl b{font:200 24px/1 var(--on-schrift);font-variant-numeric:tabular-nums}
+
+/* ── Listen (Kunden, Geld) ── */
+.r-vertrieb-liste{display:flex;flex-direction:column;min-width:0}
+.r-vertrieb-wahl{margin:0 10px 10px}
+.r-vertrieb-wahl>span,.r-vertrieb-betreuer>span{font-size:11px}
+.r-vertrieb-wahl .on-eingabe,.r-vertrieb-betreuer .on-eingabe{min-height:38px;padding:7px 10px;font-size:13px;border-radius:12px}
+.r-vertrieb-chips{display:flex;flex-wrap:wrap;gap:6px;margin:0 10px 10px}
+.r-vertrieb-chips .on-chip{min-height:32px;padding:0 12px;font-size:12.5px}
+.r-vertrieb-zaehler{display:flex;flex-direction:column;gap:2px;margin:0 12px 8px;font:400 12.5px/1.45 var(--on-schrift);color:var(--on-leise)}
+.r-vertrieb-zaehler b{font:500 13px/1.3 var(--on-schrift);color:var(--on-tinte)}
+.r-vertrieb-listen-fehler{margin:0 12px 10px}
+.r-vertrieb-marke{display:inline-block;padding:2px 9px;border-radius:999px;background:#f2f2f4;font:500 11px/1.5 var(--on-schrift);color:var(--on-tinte)}
+.r-vertrieb-fuss{margin:14px 12px 4px;font:400 12.5px/1.5 var(--on-schrift);color:var(--on-leise)}
+
+/* Die Leitungs-Leiste über der Akte */
+.r-vertrieb-leiste{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;padding:10px 16px;border-radius:18px;background:#f7f7f9;border:1px solid var(--on-linie)}
+.r-vertrieb-leiste-auge{flex:0 0 auto;font:500 11px/1.3 var(--on-schrift);letter-spacing:.14em;text-transform:uppercase;color:var(--on-zart)}
+.r-vertrieb-betreuer{flex:1 1 240px;max-width:360px;flex-direction:row;align-items:center;gap:8px}
+.r-vertrieb-betreuer .on-eingabe{flex:1 1 auto}
+.r-vertrieb-leiste .on-leise-knopf{min-height:38px}
+.r-vertrieb-dialog-fehler{margin-top:10px}
+
+/* ── Ordnung ── */
+.r-vertrieb-befunde li{display:grid;grid-template-columns:56px minmax(0,1fr) auto;gap:12px;align-items:baseline;padding:10px 0;border-top:1px solid var(--on-linie)}
+.r-vertrieb-befunde li:first-child{border-top:0}
+.r-vertrieb-befunde b{font:200 26px/1 var(--on-schrift);font-variant-numeric:tabular-nums}
+.r-vertrieb-befunde span{display:flex;align-items:baseline;gap:9px;font:400 14px/1.5 var(--on-schrift);color:var(--on-text)}
+.r-vertrieb-dubletten{display:flex;flex-direction:column;gap:8px;margin-top:10px}
+.r-vertrieb-dubletten li{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.8fr) minmax(0,1fr) auto;gap:10px;align-items:center;padding:10px;border-radius:16px;background:#f7f7f9}
+.r-vertrieb-dub-seite{display:flex;flex-direction:column;align-items:flex-start;gap:2px;min-width:0;padding:8px 10px;border:1px solid transparent;border-radius:12px;background:#fff;color:var(--on-tinte);font:inherit;text-align:left;cursor:pointer;transition:border-color .2s}
+.r-vertrieb-dub-seite:hover{border-color:#d2d2d7}
+.r-vertrieb-dub-seite small{font:500 10.5px/1 var(--on-schrift);letter-spacing:.14em;color:var(--on-zart)}
+.r-vertrieb-dub-seite b{font:500 13.5px/1.3 var(--on-schrift);overflow-wrap:anywhere}
+.r-vertrieb-dub-seite span{font:400 12px/1.3 var(--on-schrift);color:var(--on-leise);overflow-wrap:anywhere}
+.r-vertrieb-dub-mitte{display:flex;flex-direction:column;gap:2px;font:400 12.5px/1.4 var(--on-schrift);color:var(--on-text)}
+.r-vertrieb-dub-mitte em{font-style:normal;font-weight:500;color:var(--on-tinte)}
+
+@media (max-width:1279px){ .r-vertrieb-team li{grid-template-columns:minmax(0,1fr) auto;} .r-vertrieb-team-zahl{display:none} }
+@media (max-width:899px){
+  .r-vertrieb-seite{padding-bottom:120px}
+  .r-vertrieb-reiter button{min-height:44px}
+  .r-vertrieb-kacheln,.r-vertrieb-kacheln.drei{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .r-vertrieb-kachel{min-height:0;padding:13px 14px 12px}
+  .r-vertrieb-kachel b{font-size:30px}
+  .r-vertrieb-kachel small{font-size:12px}
+  .r-vertrieb-wahl,.r-vertrieb-chips{margin-left:6px;margin-right:6px}
+  .r-vertrieb-chips .on-chip{min-height:44px;font-size:13.5px}
+  .r-vertrieb-wahl .on-eingabe,.r-vertrieb-betreuer .on-eingabe{min-height:44px;font-size:16px}
+  .r-vertrieb-leiste .on-leise-knopf{min-height:44px;flex:1 1 100%}
+  .r-vertrieb-betreuer{max-width:none;flex-basis:100%}
+  .r-vertrieb .on-text-knopf{min-height:44px}
+  .r-vertrieb-team li .on-leise-knopf{min-height:44px}
+  .r-vertrieb-dubletten li{grid-template-columns:minmax(0,1fr)}
+  .r-vertrieb-dub-seite{min-height:44px}
+  .r-vertrieb-dubletten li .on-leise-knopf{min-height:44px}
+  .r-vertrieb-befunde li{grid-template-columns:44px minmax(0,1fr)}
+  .r-vertrieb-befunde li .on-text-knopf{grid-column:2}
+}
+@media (prefers-reduced-motion:reduce){
+  .r-vertrieb *,.r-vertrieb *::before,.r-vertrieb *::after{animation:none!important;transition:none!important}
+}

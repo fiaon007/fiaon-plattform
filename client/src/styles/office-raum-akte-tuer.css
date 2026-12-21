@@ -1,0 +1,37 @@
+/* ═══════════════════════════════════════════════════════════════════════════
+   DIE TÜR ZUR AKTE (/akte/<Kennung>) IM NEUEN STIL (E-567, 21.12.2026) — Präfix .r-akte-tuer-
+   Kein Arbeitsraum, ein kurzes Zwischenblatt: heller Grund, EINE Glas-Karte in der Mitte. Kein Blau.
+   Die Tür hängt nicht im Office-Rahmen (.on) — Fokus und „Bewegung reduzieren“ regelt sie darum selbst.
+   ═══════════════════════════════════════════════════════════════════════════ */
+.r-akte-tuer{min-height:100vh;min-height:100dvh;display:grid;place-items:center;padding:24px 16px;box-sizing:border-box;
+  background:radial-gradient(70vmax 46vmax at 100% -8%,rgba(255,255,255,.95),rgba(255,255,255,0) 60%),linear-gradient(180deg,#f7f7f9 0%,#ededf0 100%);
+  font-family:var(--on-schrift);color:var(--on-tinte);-webkit-font-smoothing:antialiased}
+.r-akte-tuer *,.r-akte-tuer *::before,.r-akte-tuer *::after{box-sizing:border-box}
+.r-akte-tuer-karte{width:min(440px,100%);display:flex;flex-direction:column;gap:12px;padding:28px 28px 26px;border-radius:28px;
+  background:rgba(255,255,255,.78);border:1px solid rgba(255,255,255,.95);box-shadow:var(--on-schatten);
+  -webkit-backdrop-filter:blur(26px) saturate(170%);backdrop-filter:blur(26px) saturate(170%);animation:on-hoch .6s var(--on-kurve) backwards}
+.r-akte-tuer-karte:focus{outline:none}
+.r-akte-tuer-auge{font:500 11px/1.3 var(--on-schrift);letter-spacing:.16em;text-transform:uppercase;color:var(--on-zart)}
+.r-akte-tuer-karte h1{display:flex;align-items:baseline;gap:10px;margin:0;font:200 32px/1.12 var(--on-schrift);letter-spacing:-.02em;color:var(--on-tinte)}
+.r-akte-tuer-karte h1 .on-punkt-farbe{transform:translateY(-6px)}
+.r-akte-tuer-karte p{margin:0;font:400 15px/1.5 var(--on-schrift);color:var(--on-text)}
+.r-akte-tuer-linie{display:block;min-height:14px;border-radius:8px}
+.r-akte-tuer-linie.kurz{width:62%}
+.r-akte-tuer-knoepfe{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:6px}
+.r-akte-tuer-wahl{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:6px}
+.r-akte-tuer-weg{display:flex;flex-direction:column;align-items:flex-start;gap:4px;min-height:84px;padding:16px 18px;border-radius:20px;border:1px solid #d2d2d7;background:#fff;
+  color:var(--on-tinte);font:inherit;text-align:left;text-decoration:none;cursor:pointer;transition:transform .25s var(--on-kurve),border-color .2s,box-shadow .25s}
+.r-akte-tuer-weg b{font:400 18px/1.2 var(--on-schrift)}
+.r-akte-tuer-weg small{font:400 13px/1.3 var(--on-schrift);color:var(--on-leise)}
+.r-akte-tuer-weg.haupt{border-color:transparent;color:#fff;background:linear-gradient(160deg,#2c2c2e 0%,#1d1d1f 60%,#0f0f11 100%);box-shadow:0 14px 30px -18px rgba(0,0,0,.6)}
+.r-akte-tuer-weg.haupt small{color:rgba(255,255,255,.78)}
+.r-akte-tuer-weg:hover{transform:translateY(-2px)}
+.r-akte-tuer :is(a,button):focus-visible{outline:2px solid var(--on-tinte);outline-offset:2px}
+@media (max-width:899px){
+  .r-akte-tuer-karte{padding:22px 18px 20px;border-radius:24px}
+  .r-akte-tuer-karte h1{font-size:28px}
+  .r-akte-tuer-wahl{grid-template-columns:1fr}
+  .r-akte-tuer-knoepfe>*{flex:1 1 100%;min-height:48px}
+  .r-akte-tuer-weg{min-height:64px}
+}
+@media (prefers-reduced-motion:reduce){.r-akte-tuer *{animation:none!important;transition:none!important}}

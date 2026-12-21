@@ -5,6 +5,12 @@ Jede Änderung am System bekommt hier einen Eintrag im selben Commit:
 
 ---
 
+## 21.12.2026 — E-567: Bestand, Collections, Leitung und Akte-Tür im neuen Office
+
+- **Warum:** Die letzten vier Räume liefen noch im alten dunklen Look.
+- **Was jetzt gilt:** Liste links, Akte rechts (gemeinsamer Platz `akte-platz.tsx`), Filter und gewählte Person in der Adresse (`?filter=`, `?person=`, `?bereich=`), Berliner Tag bei „Termin fällig“ und „Meine Zeiten“, Ladefehler mit eigener Karte, Erklärung der Leitung als helles Blatt ohne Lade-Schleife. Die Akte-Tür nennt den echten Grund statt immer „Bitte anmelden“. Geldrechnung, Mahnlogik und Server-Wege unverändert.
+- **Wo:** `client/src/pages/agent/{bestand,collections,vertrieb,vertrieb-zusage,akte-platz}.tsx`, `client/src/pages/akte-tuer.tsx`, `office-raum-{bestand,collections,vertrieb,akte-tuer,akteplatz}.css`, Rundgänge; Prüfstände `pruef-termin-verschieben-e580.ts` und `pruef-global-gespraech-e458.ts` auf den neuen Kalender umgestellt.
+
 ## 21.12.2026 — E-567/E-607: Das neue Office ist fertig — alle Räume hell und ruhig, die Kundenakte als „Cockpit“
 
 - **Warum:** Justin 09.12./19.12./21.12.: jede Seite im Office einheitlich, hochwertig, ohne Blau, jeder Knopf geht, nichts springt, alles erklärt. Für die Kundenakte wählte er Vorschlag B „Cockpit“.

@@ -385,7 +385,8 @@ abschnitt("A9 E-487 Nachbesserung (Gutachten 09.11.2026): kein leeres Verspreche
   gleich(await MBS.waAuslassGrund(N9, "begruessung", fakeLauf({})), null, "nichts spricht dagegen → null (die Begrüßung darf)");
   ok(/STOPP/.test(String(await MBS.waAuslassGrund(N9, "begruessung", fakeLauf({ stopp: true })))) && /STOPP/.test(String(await MBS.waAuslassGrund(N9, "folge", fakeLauf({ stopp: true })))), "STOPP (jemals, auch vor der Anfrage) → ausgelassen, für alles");
   ok(/kein WhatsApp/.test(String(await MBS.waAuslassGrund(N9, "folge", fakeLauf({ unzustellbar: true })))), "Meta 131026 („kein WhatsApp“, auch nachträglich vom Status-Webhook) → ausgelassen, auch für die Terminnachricht");
-  gleich(await MBS.waAuslassGrund(N9, "folge", fakeLauf({ abbestellt: true, werbegrenze: true, verlauf: true, privat: true })), null, "Terminnachricht: Werbung abbestellt, Werbegrenze, Verlauf, Privatkunde halten sie nicht an (ein Text im offenen Fenster darf hinaus)");
+  gleich(await MBS.waAuslassGrund(N9, "folge", fakeLauf({ abbestellt: true, werbegrenze: true, verlauf: true })), null, "Terminnachricht: Werbung abbestellt, Werbegrenze, Verlauf, Privatkunde halten sie nicht an (ein Text im offenen Fenster darf hinaus)");
+  ok(/Privatkunde/.test(String(await MBS.waAuslassGrund(N9, "folge", fakeLauf({ privat: true })))), "Terminnachricht: zahlender Privatkunde → ausgelassen, wie businessKontakt im Takt (21.12.: sonst meldet der Wächter ihn alle vier Stunden rot)");
   ok(/abbestellt/.test(String(await MBS.waAuslassGrund(N9, "begruessung", fakeLauf({ abbestellt: true })))), "Begrüßung: Werbung abbestellt (131050) → ausgelassen");
   ok(/Werbegrenze/.test(String(await MBS.waAuslassGrund(N9, "begruessung", fakeLauf({ werbegrenze: true })))), "Begrüßung: Metas Werbegrenze (131049, 7 Tage) → ausgelassen");
   ok(/Verlauf/.test(String(await MBS.waAuslassGrund(N9, "begruessung", fakeLauf({ verlauf: true })))), "Begrüßung: schon ein WhatsApp-Verlauf (30 Tage) → ausgelassen (wie vorher schonWa)");
@@ -396,7 +397,8 @@ abschnitt("A9 E-487 Nachbesserung (Gutachten 09.11.2026): kein leeres Verspreche
   const ag9 = mbs9.split("export async function waAuslassGrund(")[1]?.split("\n}\n")[0] ?? "";
   ok(/NOT EXISTS \(SELECT 1 FROM fiaon_whatsapp wl/.test(ag9) && /wl\.richtung = 'rein' AND wl\.created_at > wu\.created_at/.test(ag9) && /GREATEST\(wl\.zugestellt_am, wl\.gelesen_am\) > wu\.created_at/.test(ag9), "131026 wie WA_GESPERRTE_NUMMERN_SQL (E-244): wieder frei, sobald er schreibt oder eine Nachricht zugestellt wurde");
   ok(/NOT \(COALESCE\(wv\.vorlage, ''\) LIKE 'fiaon_gl_%' AND COALESCE\(wv\.status, ''\) = 'fehler'\)/.test(ag9), "Verlauf ohne Maras eigene gescheiterte Business-Vorlage (ein Fehlschlag ist kein Gespräch — der Wächter zeigt ihn gelb)");
-  ok(ag9.indexOf('if (art === "folge") return null;') > ag9.indexOf("s?.unzustellbar") && ag9.indexOf('if (art === "folge") return null;') < ag9.indexOf("s?.abbestellt"), "Reihenfolge: STOPP und 131026 für alles, der Rest nur vor der Begrüßung");
+  const folge9 = ag9.indexOf('if (art === "folge") return (await zahlenderPrivatkunde(nummer, null, lauf))');
+  ok(folge9 > ag9.indexOf("s?.unzustellbar") && folge9 < ag9.indexOf("s?.abbestellt"), "Reihenfolge: STOPP, 131026 und zahlender Privatkunde für alles, der Rest nur vor der Begrüßung (21.12.)");
 
   // 3. Der Takt fragt dieselbe Prüfung; die Bremse ist kein Versuch.
   const takt9 = mbs9.split("export async function waGlobalTakt(")[1]?.split("\nlet letzterPuls")[0] ?? "";

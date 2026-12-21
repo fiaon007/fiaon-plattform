@@ -46,10 +46,16 @@ if (p.abo || istGlobalPaket(p.key) || istAngebotsPaket(p.key) || !p.eingestellt 
 }
 const { sqlPool } = await import("../server/lib/db-pool");
 const [v] = (await sqlPool`
-  SELECT ref, type, first_name, last_name, company_name, contact_name, email, billing_email, street, zip, city, country, person_id
-    FROM fiaon_applications WHERE ref = ${vorlage} LIMIT 1`) as any[];
+  SELECT a.ref, a.type, a.first_name, a.last_name, a.company_name, a.contact_name, a.email, a.billing_email, a.person_id,
+         -- 21.12.2026: die HEUTIGE Anschrift der Person, sonst die der alten Bestellung. Ein Kunde war umgezogen, die Rechnung trug die alte Adresse.
+         -- Nur als ganzer Satz (Straße, PLZ, Ort zusammen) — nie die neue Straße mit der alten PLZ.
+         CASE WHEN n.voll THEN p.street ELSE a.street END AS street, CASE WHEN n.voll THEN p.zip ELSE a.zip END AS zip,
+         CASE WHEN n.voll THEN p.city ELSE a.city END AS city, CASE WHEN n.voll THEN COALESCE(p.country, a.country) ELSE a.country END AS country
+    FROM fiaon_applications a LEFT JOIN fiaon_persons p ON p.id = a.person_id
+    CROSS JOIN LATERAL (SELECT COALESCE(TRIM(p.street), '') <> '' AND COALESCE(TRIM(p.zip), '') <> '' AND COALESCE(TRIM(p.city), '') <> '' AS voll) n
+   WHERE a.ref = ${vorlage} LIMIT 1`) as any[];
 if (!v) { console.error(`ABBRUCH: Vorlage ${vorlage} nicht gefunden.`); await sqlPool.end(); process.exit(2); }
-console.log(`Kunde: ${v.first_name} ${v.last_name} · Person ${v.person_id ?? "—"} · ${v.city ?? ""} (${v.country ?? ""})`);
+console.log(`Kunde: ${v.first_name} ${v.last_name} · Person ${v.person_id ?? "—"} · ${v.zip ?? ""} ${v.city ?? ""} (${v.country ?? ""})`);
 console.log(`Rechnung: ${p.label} · ${(p.preisCents / 100).toFixed(2)} € · „${name} — ${p.rechnung.beschreibung}“ · Zahlungsziel ${tage} Tage`);
 
 // Schon da? (dieselbe Person, dasselbe Paket, nicht storniert)

@@ -1053,7 +1053,9 @@ export async function waAuslassGrund(nummer: string, art: "begruessung" | "folge
                  WHERE wv.nummer = ${nummer} AND wv.created_at > NOW() - INTERVAL '30 days'
                    AND NOT (COALESCE(wv.vorlage, '') LIKE 'fiaon_gl_%' AND COALESCE(wv.status, '') = 'fehler')) AS verlauf`) as any[];
     if (s?.unzustellbar) return "auf WhatsApp nicht erreichbar (Meta: kein WhatsApp)";
-    if (art === "folge") return null;
+    // 21.12.2026 (Alarm „WhatsApp hängt #159“): Auch Terminnachricht und Erinnerung gehen nie an einen zahlenden Privatkunden — businessKontakt gibt
+    // dem Takt dort null. Nur diese Prüfung wusste es nicht: Der Wächter „Lead-Kette“ meldete den Fall rot, alle vier Stunden mit Mail an Justin.
+    if (art === "folge") return (await zahlenderPrivatkunde(nummer, null, lauf)) ? "zahlender Privatkunde (Mara Privat ist zuständig)" : null;
     if (s?.abbestellt) return "hat Werbung auf WhatsApp abbestellt (Meta)";
     if (s?.werbegrenze) return "Metas Werbegrenze für diese Nummer (7 Tage Pause)";
     if (s?.verlauf) return "schon ein WhatsApp-Verlauf (30 Tage)";

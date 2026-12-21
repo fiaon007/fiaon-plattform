@@ -5,6 +5,14 @@ Jede Änderung am System bekommt hier einen Eintrag im selben Commit:
 
 ---
 
+## 21.12.2026 — Fehlalarm „WhatsApp hängt“ und alte Anschrift auf Einzelrechnungen
+
+- **Warum:** Ein Lead, der auch zahlender Privatkunde ist, bekommt bewusst keine Global-WhatsApp. Der Wächter kannte die Regel bei Terminen nicht und mailte alle vier Stunden „Lead-Kette rot“. Und eine Einzelrechnung nahm die Anschrift aus der alten Bestellung statt die heutige der Person.
+- **Was jetzt gilt:** Takt und Wächter prüfen dieselbe Regel, der Alarm bleibt in diesem Fall aus. Einzelrechnungen tragen die heutige Anschrift (nur als ganzer Satz aus Straße, PLZ und Ort).
+- **Wo:** `waAuslassGrund` in `server/lib/fiaon-mara-business.ts`, `scripts/einzelrechnung-anlegen.ts`, Prüfstand `scripts/pruef-mara-business.ts`.
+
+---
+
 ## 21.12.2026 — E-611 Nachbesserung: „Leads anrufen“ nach der Gegenprüfung
 
 - **Warum:** Vier Prüfer sind die neue Anrufseite mit echten Handgriffen durchgegangen (Doppelklick, weitertippen beim Auflegen, KI-Pause, Handy). Manches hätte Menschen angerufen, die niemand anrufen wollte, oder Justins Eintrag überschrieben.

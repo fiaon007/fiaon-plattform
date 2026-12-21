@@ -160,6 +160,12 @@ export const PAKETE: Paket[] = [
   // Wie llc_fasttrack: Einmalkauf, Art privat (kein Global-Start), Zahlungsseite global.
   { key: "llc_loeschung",       label: "Behördliche Löschung US-Gesellschaft", preisCents: 13263, art: "privat", abo: false, eingestellt: true,
     rechnung: { beschreibung: "Behördliche Löschung Vor-Gesellschaft (Wyoming) — offizielle Abmeldung und Löschung der bestehenden US-Gesellschaft zur Bereinigung des ITIN-Antragsprozesses — 149,00 USD zum EZB-Referenzkurs vom 26.10.2026 (1 € = 1,1234 USD), Fremdkosten ohne Aufschlag weiterberechnet", zeitraum: "einmalig" }, zahlungsseite: "global" },
+  // E-612 (21.12.2026): der Weg für die persönliche US-Steuernummer (ITIN) — Justin: „eine Rechnung von 259 € für den Weg“.
+  // Eigene Leistung von FIAON (kein durchlaufender Fremdposten, darum nicht in KOOP_DURCHLAUF_SCHLUESSEL). Berechnet wird die
+  // Arbeit, nicht das Ergebnis: Der Text nennt keine Erteilung und keine Frist, darüber befindet der IRS. Nur für Verträge,
+  // in denen die ITIN nicht enthalten ist (Kapital-Fassung C vor E-590 enthält sie). Bauart wie kapital_fasttrack.
+  { key: "itin_weg",            label: "ITIN – Antrag und Weg zum IRS", preisCents: 25900, art: "privat", abo: false, eingestellt: true,
+    rechnung: { beschreibung: "Antrag auf Ihre persönliche US-Steuernummer (ITIN): Vorbereitung der Unterlagen und der Weg zur US-Steuerbehörde (IRS) durch unsere Agenten in den USA", zeitraum: "einmalig" }, zahlungsseite: "global" },
   // ── MONATSRECHNUNG DER PARTNER-KOOPERATION (16.10.2026, E-386) ─────────────
   // Der Kooperationsvertrag (E-384) rechnet je übermitteltem Kontakt zum Monatsende ab — der Betrag steht im Vertrag
   // (Preis je Kontakt × Anzahl, abzüglich Gutschriften) und nie im Katalog: `preisJeAngebot` (keine Preis-Abschrift, die

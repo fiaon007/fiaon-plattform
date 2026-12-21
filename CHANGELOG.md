@@ -13,7 +13,15 @@ Jede Änderung am System bekommt hier einen Eintrag im selben Commit:
 - **Die KI schlägt vor:** Allein eintragen darf sie erst mit dem neuen Schalter unter der Liste (Vorgabe: aus). Ein neueres Ergebnis gewinnt immer, einen Rückruf vom Team ersetzt sie nie, und fällt eine Zusage durch die Prüfung, steht sie als Satz bei Justin. Beträge, Unterlagen-Listen und Bank-Sätze in Mails erkennt der Code jetzt in jeder Schreibweise, auch auf Englisch.
 - **Lead-Mails:** Hat Justin selbst angerufen, schreibt die Nachfass-Mail „ich habe versucht, Sie anzurufen“ (vorher „mein Kollege …“). Solange ein Ergebnis fehlt, geht keine Nachfass-Mail hinaus. Ein Termin von früher bekommt nicht mehr das Ergebnis des heutigen Anrufs.
 - **Telefon, für alle:** Ein Fehler am Rechner beendet keinen Anruf über das Handy mehr; eine Notiz aus „Letztes Gespräch“ wird vor dem nächsten Anruf gespeichert; ein zweites „Anrufen“ öffnet das verkleinerte Telefon und sagt, warum nichts passiert.
-- **Wo:** wie beim Eintrag darunter, dazu `db/migrations/146_global_dialer_nachbesserung.sql`, `shared/fiaon-global-lead-texte.ts`, `server/lib/fiaon-global-lead-post.ts`, `server/lib/fiaon-lead-takt.ts`, `server/routes/fiaon-firmen.ts`. Neuer Prüfstand `scripts/pruef-global-dialer-hand.ts` (die echte Seite mit dem echten Telefon, nur Twilio und Server als Attrappe).
+- **Wo:** wie beim ersten Eintrag zu E-611 (weiter unten), dazu `db/migrations/146_global_dialer_nachbesserung.sql`, `shared/fiaon-global-lead-texte.ts`, `server/lib/fiaon-global-lead-post.ts`, `server/lib/fiaon-lead-takt.ts`, `server/routes/fiaon-firmen.ts`. Neuer Prüfstand `scripts/pruef-global-dialer-hand.ts` (die echte Seite mit dem echten Telefon, nur Twilio und Server als Attrappe).
+
+---
+
+## 21.12.2026 — E-612: Rechnungsposten „ITIN – Antrag und Weg zum IRS“ (259 €)
+
+- **Warum:** Justin: „eine Rechnung von 259 € für den Weg“ — für die persönliche US-Steuernummer (ITIN) gab es keinen Posten.
+- **Was jetzt gilt:** Neuer Katalogeintrag `itin_weg` (259 €, einmalig, in keiner Auswahl, Zahlungsseite Global). Der Text nennt die Arbeit, keine Erteilung und keine Frist.
+- **Wo:** `shared/fiaon-pakete.ts`, Prüfstand `scripts/pruef-pakete.ts`. Rechnung anlegen: `scripts/einzelrechnung-anlegen.ts --paket itin_weg`.
 
 ---
 

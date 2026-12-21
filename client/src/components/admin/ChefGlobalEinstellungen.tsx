@@ -109,14 +109,14 @@ export default function ChefGlobalEinstellungen() {
       <div className="cge-feld">
         <span className="cge-titel"><UserRound size={15} strokeWidth={1.75} /> Website-Gespräche führt</span>
         <b className="cge-wert">{s.zustaendig?.name ?? "niemand"}</b>
-        <small><a href="/chef/rueckholung">ändern</a></small>
+        <small><a href="/chef/global-regeln">ändern</a></small>
       </div>
 
       {/* E-458 Nr. 11: die Vertretung — bekommt „Ergebnis fehlt“, wenn die Person der Gespräche nicht da ist. */}
       <div className="cge-feld" data-fiaon="global-vertretung">
         <span className="cge-titel"><UserRound size={15} strokeWidth={1.75} /> Vertretung</span>
         <b className="cge-wert">{s.vertretung?.name ?? "keine"}</b>
-        <small title="Ist die Person der Gespräche abwesend, inaktiv oder gesperrt, bekommt die Vertretung die Aufgabe „Ergebnis fehlt“. Ohne Vertretung geht sie an die Leitung."><a href="/chef/rueckholung">festlegen</a></small>
+        <small title="Ist die Person der Gespräche abwesend, inaktiv oder gesperrt, bekommt die Vertretung die Aufgabe „Ergebnis fehlt“. Ohne Vertretung geht sie an die Leitung."><a href="/chef/global-regeln">festlegen</a></small>
       </div>
 
       <div className="cge-feld breit">

@@ -148,7 +148,7 @@ async function main() {
   const warnNutzung = (css.match(/var\(--k-warn\)/g) ?? []).length;
   ok(warnNutzung === 1 && /\.ki-punkt\.gelb, \.ki-punkt\.warn \{ background: var\(--k-warn\)/.test(css), "Gelb nur noch als kleiner Ampel-Punkt", warnNutzung);
   ok(/\.ki-warn-t \{ color: var\(--k-licht-text\); \}/.test(css), "Hinweis-Text in Glasblau statt Gold");
-  ok(/ruhigeHuelle=\{!!seite\?\.ruhig \|\| \(!istSeite && raum\.key === "ki"\)/.test(quelle("client/src/pages/chef.tsx")), "/chef/ki läuft in der ruhigen Hülle (kein Alpen-Film unter dem Glas)");
+  ok(!/<video/.test(quelle("client/src/components/admin/ChefShell.tsx")), "/chef/ki: kein Film unter der Seite (E-568: im ganzen Chefbüro nicht mehr)");
   ok(!/#fcd34d|#fbbf24/i.test(quelle("client/src/components/admin/ChefMaraHeute.tsx")), "Lagezimmer-Karte ohne Gold-Schrift");
 
   });

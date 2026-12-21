@@ -1295,9 +1295,9 @@ function LeadMailsKarte({ melden, zeigen }: { melden: (t: string) => void; zeige
             </p>
           </div>
           {s.justinFuehrt === false && (s.gespraechsperson ? (
-            <p className="lm-hinweis">Die Erstgespräche führt gerade {s.gespraechsperson} (Chefbüro › Rückholung › FIAON Global, „Gespräche führt“). Die Lead-Mails gehen weiter von Justin aus js@ und nennen {s.gespraechsperson} als Gesprächsperson; der Terminlink bucht in diesem Kalender.</p>
+            <p className="lm-hinweis">Die Erstgespräche führt gerade {s.gespraechsperson} (Chefbüro › Einstellungen › Regeln Global, „Gespräche führt“). Die Lead-Mails gehen weiter von Justin aus js@ und nennen {s.gespraechsperson} als Gesprächsperson; der Terminlink bucht in diesem Kalender.</p>
           ) : (
-            <p className="lm-hinweis">Die Gespräche führt gerade nicht Justin (Chefbüro › Rückholung › FIAON Global, „Gespräche führt“), und die Person hat keinen Namen, der in eine Mail taugt (nur Buchstaben, keine Ziffern oder Klammern) — im Konto berichtigen oder jemand anderen wählen. Solange wartet die Willkommens-Mail; die Anruf-Aufträge stehen trotzdem.</p>
+            <p className="lm-hinweis">Die Gespräche führt gerade nicht Justin (Chefbüro › Einstellungen › Regeln Global, „Gespräche führt“), und die Person hat keinen Namen, der in eine Mail taugt (nur Buchstaben, keine Ziffern oder Klammern) — im Konto berichtigen oder jemand anderen wählen. Solange wartet die Willkommens-Mail; die Anruf-Aufträge stehen trotzdem.</p>
           ))}
           {schalter("willkommen", s.einstellungen.willkommenAn, "Willkommen sofort (auch nachts, aus js@)")}
           {schalter("nachfass", s.einstellungen.nachfassAn, "Nachfass 1–3 (N1 frühestens am Werktag nach dem angekündigten Anruf, Mo–Fr 9–18 Uhr)")}
@@ -1489,7 +1489,7 @@ function TaktKarte({ melden, zeigen }: { melden: (t: string) => void; zeigen: (b
             <p className="lm-still">
               Jeder neue Business-Lead geht als kurze Lead-Meldung an <b>{s.meldung?.an ?? "—"}</b>
               {s.meldung ? (s.meldung.quelle === "einstellung" ? " (eingetragen)" : ` (Vorgabe${s.meldung.karte ? `: Visitenkarte ${s.meldung.karte}` : ""})`) : ""} — nie an eine
-              private Adresse; ändern unter Chefbüro › Rückholung › FIAON Global. Reagiert niemand, erinnert das System {s.meldung?.fuer?.split(" ")[0] ?? "die zuständige Person"} nach{" "}
+              private Adresse; ändern unter Chefbüro › Einstellungen › Regeln Global. Reagiert niemand, erinnert das System {s.meldung?.fuer?.split(" ")[0] ?? "die zuständige Person"} nach{" "}
               {s.vorgaben.erinnerungMin} Minuten (Dienstzeit Mo–Fr {s.vorgaben.dienst}), schreibt dir nach {s.vorgaben.justinMin} Minuten eine Zeile im Faden des Leads und gibt
               der Vertretung den Rückruf; nach {s.vorgaben.zusageMin} Minuten ohne eingetragenen Anruf schlägt der Zusage-Wächter an. Um 18:30 kommt die Übersicht.
               {s.einstellungen.ab ? ` Zählbeginn: ${zeit(s.einstellungen.ab)} — ältere Leads bekommen keine Meldung.` : ""}

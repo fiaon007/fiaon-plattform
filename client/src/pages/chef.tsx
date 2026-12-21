@@ -1,23 +1,18 @@
 // ═══════════════════════════════════════════════════════════════════════════
-// /chef — das Chefbüro (24.08.2026)
-// Bezug: CHEFBUERO_PLAN_2026-08-24.md §2.2/§2.3 (E-053), Scheiben 1+2.
+// /chef — das EINE Chefbüro (E-568, 21.12.2026; vorher 24.08.2026, E-053)
 //
-// NEUE Routen /chef und /chef/<raum> im Parallelbetrieb: die bestehende helle
-// AdminShell unter /admin bleibt unangetastet, jede Kachel hier führt auf die
-// bestehenden Seiten. Davor liegt die persönliche Anmeldung (ChefAnmeldung):
-// /chef/status entscheidet — das alte fiaon_admin-Cookie zählt im Übergang
-// als angemeldeter Inhaber.
-//
-// Verdrahtung (App.tsx, macht Justin/der Betreiber):
-//   <Route path="/chef" component={ChefPage} />
-//   <Route path="/chef/:raum" component={ChefPage} />
+// Adressen: /chef → Heute · /chef/<raum> → ein eigener Raum · /chef/s/<slug> → eine übernommene Seite · /akte/<Kennung>
+// → die EINE Kundenakte. Wo jede davon im Menü steht, sagt chefbuero-raeume.ts (ortFinden). Davor liegt die persönliche
+// Anmeldung (ChefAnmeldung): /chef/status entscheidet — das alte fiaon_admin-Cookie zählt als angemeldeter Inhaber.
+// Verdrahtung in App.tsx: /chef, /chef/:raum, /chef/s/:seite, /akte/:kennung (pages/akte-tuer.tsx).
 // ═══════════════════════════════════════════════════════════════════════════
-import { useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useLocation } from "wouter";
 import { Lock } from "lucide-react";
 import ChefAnmeldung, { type ChefStatus } from "@/components/admin/ChefAnmeldung";
-import { ChefShell, ChefRaumSeite, ChefSeitenRahmen, RaumWege, CHEF_RAEUME, raumErlaubt, STUFEN_NAME, type ChefStufe } from "@/components/admin/ChefShell";
+import { ChefShell, ChefRaumSeite, ChefSeitenRahmen, WeiterImRaum, CHEF_RAEUME, raumErlaubt, STUFEN_NAME, type ChefStufe } from "@/components/admin/ChefShell";
 import { SEITE_NACH_SLUG } from "@/components/admin/chef-seiten";
+import { ortFinden } from "@/components/admin/chefbuero-raeume";
 // 26.08.2026: Das Lagezimmer ist keine Kachelliste mehr, sondern der Raum, in
 // dem die Zahlen des Unternehmens stehen. Die uebrigen sieben Raeume bleiben
 // Kachellisten auf die bestehenden /admin-Seiten — dort ist eine Liste richtig.
@@ -37,7 +32,10 @@ import { Suspense, lazy } from "react";
 const ChefGlobal = lazy(() => import("@/components/admin/ChefGlobal"));
 // E-455: der eigene Raum „Global-Kunden“ im Global-CI — dieselben Daten, eigener Aufbau.
 const ChefGlobalKunden = lazy(() => import("@/components/admin/ChefGlobalKunden"));
-// E-508: die Global-Lage — der erste Raum, /chef öffnet ihn.
+// E-568: die Startseite „Heute“ (/chef) und die Übersicht des abgeschirmten Privatkunden-Bereichs (/chef/privat).
+const ChefHeute = lazy(() => import("@/components/admin/ChefHeute"));
+const ChefPrivat = lazy(() => import("@/components/admin/ChefPrivat"));
+// E-508: die Global-Lage — der Reiter „Lage & Zahlen“ (/chef/cockpit).
 const ChefGlobalLage = lazy(() => import("@/components/admin/ChefGlobalLage"));
 // E-409: der Raum „KI-Team“ öffnet auf „Heute“ (Mara und Aras) — dieselbe Seite wie /chef/s/ki-heute.
 const ChefKiHeute = lazy(() => import("@/components/admin/ChefKiHeute"));
@@ -49,6 +47,8 @@ const ChefKiHeute = lazy(() => import("@/components/admin/ChefKiHeute"));
  * waere kein Verzeichnis, sondern eine Liste von Enttaeuschungen.
  */
 const EIGENE_SEITE: Record<string, (stufe: ChefStufe) => JSX.Element> = {
+  heute: (stufe) => <Suspense fallback={<div className="cl-geruest"><span /><span /><span /><span /></div>}><ChefHeute stufe={stufe} /></Suspense>,
+  privat: (stufe) => <Suspense fallback={<div className="cl-geruest"><span /><span /></div>}><ChefPrivat stufe={stufe} /></Suspense>,
   werkzeuge: () => <ChefWerkzeuge />,
   kundenliste: () => <ChefKundenliste />,
   zahlungen: () => <ChefZahlungen />,
@@ -56,6 +56,7 @@ const EIGENE_SEITE: Record<string, (stufe: ChefStufe) => JSX.Element> = {
   besucher: () => <ChefBesucher />,
   wert: () => <ChefZahlen />,
   rueckholung: () => <ChefRueckholung />,
+  "global-regeln": () => <ChefRueckholung nur="global" />,
   ki: () => <Suspense fallback={<div className="cl-geruest"><span /><span /><span /><span /></div>}><div className="cbs-eigen"><ChefKiHeute /></div></Suspense>,
   global: () => <Suspense fallback={<div className="cl-geruest"><span /><span /><span /><span /></div>}><ChefGlobal /></Suspense>,
   "global-kunden": () => <Suspense fallback={<div className="cl-geruest"><span /><span /><span /><span /></div>}><ChefGlobalKunden /></Suspense>,
@@ -64,14 +65,33 @@ const EIGENE_SEITE: Record<string, (stufe: ChefStufe) => JSX.Element> = {
 
 const STUFEN: ChefStufe[] = ["inhaber", "geschaeftsfuehrung", "leitung"];
 
+/**
+ * E-568: /chef/<raum> und /chef/s/<seite> sind verschiedene Routen — die Seite entsteht beim Wechsel neu. Ohne diesen Merker
+ * fragte sie jedes Mal neu nach der Anmeldung und zeigte kurz „Einen Moment …“. Die Rechte prüft weiter der Server bei jedem Aufruf.
+ */
+let gemerkterStatus: ChefStatus | null = null;
+
 export default function ChefPage() {
   const [location, navigate] = useLocation();
-  const [status, setStatus] = useState<ChefStatus | null>(null);
+  const [status, setStatusRoh] = useState<ChefStatus | null>(() => gemerkterStatus);
+  const setStatus = (st: ChefStatus | null) => { gemerkterStatus = st; setStatusRoh(st); };
+  // Mit gemerktem Status steht die Seite sofort — gefragt wird trotzdem, still im Hintergrund: Ist die Anmeldung abgelaufen
+  // oder wurde in einem anderen Tab abgemeldet, kommt die Anmeldung (ChefAnmeldung) wieder, nie ein alter Stand.
+  // Bei jedem Ortswechsel einmal — eine kleine Antwort, kein Warten für den Nutzer.
+  useEffect(() => {
+    if (!gemerkterStatus) return;
+    let weg = false;
+    fetch("/api/fiaon/chef/status", { credentials: "include" })
+      .then((r) => r.json())
+      .then((j) => { if (!weg && !(j?.ok && j.angemeldet)) setStatus(null); })
+      .catch(() => { /* ohne Netz bleibt die Seite stehen — jeder Aufruf prüft der Server ohnehin */ });
+    return () => { weg = true; };
+  }, [location]); // eslint-disable-line react-hooks/exhaustive-deps
   // Gratulations-Popup (28.08.2026): Bei den ersten sieben Anmeldungen sehen
   // Träger eines neuen Titels ihn als Gratulation — der Server zählt mit.
   const [gratulation, setGratulation] = useState<{ titel: string; mal: number } | null>(null);
 
-  // Raum aus der URL: /chef → Lagezimmer, /chef/<raum> → dieser Raum,
+  // Raum aus der URL: /chef → Heute, /chef/<raum> → dieser Raum,
   // /chef/s/<slug> → eine übernommene Seite innerhalb ihres Raums.
   const stuecke = location.split("?")[0].split("/").filter(Boolean);
   // E-315 (09.10.2026): Die EINE Akte hat die neutrale Adresse /akte/<Kennung> (Tür: pages/akte-tuer.tsx). Im Chefbüro
@@ -83,31 +103,35 @@ export default function ChefPage() {
   const teil = istSeite ? (seite?.raum ?? "") : (stuecke[1] || "");
   const raum = CHEF_RAEUME.find((r) => r.key === teil) ?? CHEF_RAEUME[0];
 
+  // Die Suchangaben beim Betreten der Adresse (…?tab=zugang, ?reiter=partner) — sie entscheiden, welcher Reiter markiert ist.
+  const suche = useMemo(() => (typeof window === "undefined" ? "" : window.location.search), [location]);
+
   if (!status) {
     return <ChefAnmeldung onAngemeldet={(st) => { setStatus(st); if (st.gratulation) setGratulation(st.gratulation); }} />;
   }
   const stufe: ChefStufe = STUFEN.includes(status.stufe as ChefStufe) ? (status.stufe as ChefStufe) : "leitung";
+  // E-568: Raum, Reiter und Bereich zur Adresse. Nur beim Ortswechsel bestimmt — wer IN einer Seite filtert, bleibt, wo er ist.
+  const ort = ortFinden(location, suche, stufe);
 
   const abmelden = () => {
+    gemerkterStatus = null; // sofort vergessen — auch wenn die Abmeldung beim Server noch unterwegs ist
     fetch("/api/fiaon/chef/abmelden", { method: "POST", credentials: "include" })
       .catch(() => {})
       .finally(() => { setStatus(null); navigate("/chef"); });
   };
 
   return (
-    <ChefShell stufe={stufe} name={status.name} titel={(status as any).titel ?? null} raumKey={raum.key} onAbmelden={abmelden}
-               ruhigeHuelle={!!seite?.ruhig || (!istSeite && raum.key === "ki") || (!istSeite && raum.key === "global-kunden") || (!istSeite && raum.key === "cockpit") /* E-508: die Global-Lage ist ein helles Blatt auf dem Standbild;  E-455: helle Tafel auf dem Standbild, kein Film;  E-252: nur Seiten mit `ruhig`; E-409 Fund 18: auch /chef/ki (Heute) — kein Alpen-Film unter dem Glas */}
+    <ChefShell stufe={stufe} name={status.name} titel={(status as any).titel ?? null} ort={ort} raumKey={raum.key} onAbmelden={abmelden}
                vollflaeche={!!seite?.vollflaeche /* E-IT-H: nur Seiten mit `vollflaeche` (heute /chef/s/whatsapp) */}
-               stillerGrund={!!seite?.stillerGrund /* Aras-Cockpit 20.10.2026: kein Foto hinter den Daten (heute /chef/s/aras) */}
                seiteSlug={seite?.slug ?? null} volltext={!!seite?.volltext /* E-342: Kurzmodus aus, wo langer Text Inhalt ist */}>
       {istSeite && !seite ? (
         <div className="cb-hinweis" role="status">
           <b>Diese Seite gibt es hier nicht.</b>
           <p>
-            Der Verweis „{slug}" führt ins Leere. Über das Register findest du
+            Der Verweis „{slug}" führt ins Leere. Im Verzeichnis findest du
             jede Funktion des Hauses — durchsuchbar, auch nach Nebenworten.
           </p>
-          <p style={{ marginTop: 12 }}><a className="cw-knopf" href="/chef/register">Zum Register</a></p>
+          <p style={{ marginTop: 12 }}><a className="cw-knopf" href="/chef/register">Zum Verzeichnis</a></p>
         </div>
       ) : istSeite && seite ? (
         // Reicht die Stufe für DIESE Seite? Der Raum allein genügt nicht —
@@ -118,7 +142,7 @@ export default function ChefPage() {
             <p>Diese Seite gibt es erst ab Stufe {STUFEN_NAME[seite.mindest]} — deine Stufe ist {STUFEN_NAME[stufe]}.</p>
           </div>
         ) : (
-          <ChefSeitenRahmen seite={seite} raum={CHEF_RAEUME.find((r) => r.key === seite.raum)} stufe={stufe}>
+          <ChefSeitenRahmen seite={seite} ort={ort} stufe={stufe}>
             <Suspense fallback={<div className="cl-geruest"><span /><span /><span /><span /><span /><span /></div>}>
               <seite.Seite />
             </Suspense>
@@ -126,10 +150,9 @@ export default function ChefPage() {
         )
       ) : raumErlaubt(raum, stufe) ? (
         raum.key === "lage"
-          ? <ChefLagezimmer name={status.name} />
+          ? <><ChefLagezimmer name={status.name} /><WeiterImRaum ort={ort} stufe={stufe} /></>
           : EIGENE_SEITE[raum.key]
-            // E-342: Hat ein Raum mit eigener Seite weitere Seiten (Global: Angebote & Aufträge, Firmen-Radar), steht die Wegeleiste darüber.
-            ? <>{<RaumWege raum={raum} stufe={stufe} aktivSlug={null} />}{EIGENE_SEITE[raum.key](stufe)}</>
+            ? <>{EIGENE_SEITE[raum.key](stufe)}<WeiterImRaum ort={ort} stufe={stufe} /></>
             : <ChefRaumSeite raum={raum} stufe={stufe} />
       ) : (
         <div className="cb-hinweis" role="status">

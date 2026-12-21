@@ -506,7 +506,8 @@ function WhatsappForm({ m, fertig, abbrechen }: { m: Mandant; fertig: (meldung: 
   );
 }
 
-function MandantKarte({ m, heute, darfVerlaengern, neu, markiert }: { m: Mandant; heute: string; darfVerlaengern: boolean; neu: () => void; markiert: boolean }) {
+/** E-568: auch die Startseite „Heute“ (ChefHeute) öffnet diese Karte — dieselben Knöpfe, dieselben Wege. */
+export function MandantKarte({ m, heute, darfVerlaengern, neu, markiert }: { m: Mandant; heute: string; darfVerlaengern: boolean; neu: () => void; markiert: boolean }) {
   const [form, setForm] = useState<"notiz" | "verlaengern" | "nachfass" | "whatsapp" | null>(null);
   const [meldung, setMeldung] = useState<string | null>(null);
   const [kopiert, setKopiert] = useState(false);
@@ -725,7 +726,7 @@ const STEUER_WEGE: { titel: string; satz: string; ziel: string }[] = [
   { titel: "Akten der Mandanten", satz: "Fahrplan, Dokumente, Nachrichten, Fristen, Zugang zum Portal.", ziel: "/chef/global-kunden" },
   // E-526 (17.11.2026): Gründungsbögen — gemeinsam gründen, jeder Gesellschafter unterschreibt selbst.
   { titel: "Gründungsbögen", satz: "Mehrere Gesellschafter gründen gemeinsam — anlegen, Angaben und Unterschriften je Person.", ziel: "/chef/s/gruendungsboegen" },
-  { titel: "Gespräche und Kalender", satz: "Wer die Gespräche führt, wie viele am Tag, Vertretung.", ziel: "/chef/rueckholung" },
+  { titel: "Gespräche und Kalender", satz: "Wer die Gespräche führt, wie viele am Tag, Vertretung.", ziel: "/chef/global-regeln" },
   { titel: "Anfragen und Lead-Mails", satz: "Dossier an dich, Willkommens- und Nachfass-Mails, KI-Hintergrund.", ziel: "/chef/s/lead-motor" },
   { titel: "Partner und Empfehlungen", satz: "Partner-Akten, Aufgaben, Kooperationen, Provision.", ziel: "/chef/s/geschaeftspartner?reiter=partner" },
   { titel: "Firmen-Radar", satz: "Persönliche Mails an Firmen und Partner — Automatik und Tagesmenge.", ziel: "/chef/s/firmen-radar" },
@@ -885,7 +886,6 @@ export default function ChefGlobalLage() {
             <News />
             <Steuerung l={daten} zuFixkosten={() => { document.querySelector("[data-cgl='fixkosten']")?.scrollIntoView({ behavior: ruhig() ? "auto" : "smooth", block: "center" }); document.querySelector<HTMLButtonElement>("[data-cgl='fixkosten-aendern']")?.click(); }} />
             <footer className="cgl-fuss">
-              <span>Privatkunden: <Link href="/chef/lage">Lagezimmer Privat</Link></span>
               <span>Hier sendet nichts von allein. Mails gehen nur als Entwurf, Rechnungen nur mit deinem Wort.</span>
             </footer>
           </>

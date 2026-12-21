@@ -7,8 +7,11 @@
 // Das Feld im Kopf war seit dem 24.08. eine Attrappe („kommt in einer späteren
 // Scheibe"). Jetzt öffnet es — per Klick oder ⌘K / Strg+K — diese Palette:
 //
-//   · SEITEN und RÄUME aus derselben Quelle wie Menü und Register
-//     (chef-seiten.tsx, CHEF_RAEUME). Gesucht wird in Name, Erklärung und
+// E-568 (21.12.2026): FIAON Global zuerst — Firmenkunden, Räume und Seiten; alles Private steht zuletzt unter seiner
+// eigenen Überschrift „Privatkunden“.
+//
+//   · SEITEN und RÄUME aus derselben Quelle wie das Menü
+//     (chefbuero-raeume.ts, Namen und Nebenworte aus chef-seiten.tsx). Gesucht wird in Name, Erklärung und
 //     Nebenworten; „ue" und „ü" sind dasselbe. Was die Stufe nicht öffnen darf,
 //     erscheint gar nicht erst.
 //   · MENSCHEN über GET /api/fiaon/chef/suche — Name, Mail, Telefon, Firma,
@@ -22,8 +25,9 @@ import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { useLocation } from "wouter";
 import { Search, CornerDownLeft, UserRound, History, ArrowRight } from "lucide-react";
-import { CHEF_SEITEN, chefPfad } from "./chef-seiten";
+import { SEITE_NACH_SLUG } from "./chef-seiten";
 import type { ChefRaum, ChefStufe } from "./ChefShell";
+import { CHEFBUERO, PRIVAT_LABEL, tabKey, tabPfad } from "./chefbuero-raeume";
 import { akteLink } from "@/lib/akte-link";
 import "@/styles/chefbuero-suche.css";
 
@@ -38,6 +42,8 @@ interface Treffer {
   /** Raum-Schlüssel — daraus kommt das Zeichen der Zeile. */
   raum?: string;
   marken?: Marke[];
+  /** Gehört in den Bereich Privatkunden — steht immer unter dessen Überschrift, ganz unten. */
+  privat?: boolean;
   /** Nur intern für die Rangfolge. */
   wert?: number;
 }
@@ -79,10 +85,13 @@ function hervor(text: string, woerter: string[]): ReactNode {
   return teile.map((t, i) => (i % 2 === 1 ? <mark key={i}>{t}</mark> : t));
 }
 
-export function ChefSuche({ offen, schliessen, raeume, darf }: {
+export function ChefSuche({ offen, schliessen, raeume, zeichen, darf }: {
   offen: boolean;
   schliessen: () => void;
+  /** Die alten Räume — Namen und Sätze der Seiten ohne eigenen Slug. */
   raeume: ChefRaum[];
+  /** Das Zeichen je Raum (Schlüssel aus chefbuero-raeume.ts). */
+  zeichen: Record<string, any>;
   /** Darf diese Stufe etwas mit dieser Mindeststufe öffnen? */
   darf: (mindest?: ChefStufe) => boolean;
 }) {
@@ -132,24 +141,18 @@ export function ChefSuche({ offen, schliessen, raeume, darf }: {
   }, [q, offen]);
 
   // ── Alles, was diese Stufe öffnen darf: Räume und Seiten.
-  const verzeichnis = useMemo<Treffer[]>(() => {
-    const raumVon = new Map(raeume.map((r) => [r.key, r]));
-    const r: Treffer[] = raeume.filter((x) => darf(x.mindest)).map((x) => ({
-      id: `raum-${x.key}`, art: "raum" as const, titel: x.label, satz: x.satz, ort: "Raum",
-      // E-508: /chef öffnet die Global-Lage (Raum „cockpit“); das Lagezimmer Privat hat seine eigene Adresse /chef/lage.
-      pfad: x.key === "cockpit" ? "/chef" : `/chef/${x.key}`, raum: x.key,
-    }));
-    const s: Treffer[] = CHEF_SEITEN
-      .filter((x) => x.raum && x.slug !== "akte")
-      .filter((x) => { const rm = raumVon.get(x.raum); return !!rm && darf(rm.mindest) && darf(x.mindest); })
-      .map((x) => ({
-        id: `seite-${x.slug}`, art: "seite" as const, titel: x.label, satz: x.satz,
-        ort: raumVon.get(x.raum)?.label, pfad: chefPfad(x), raum: x.raum,
-        // Die Nebenworte werden mitgesucht, aber nicht angezeigt.
-        auch: x.auch ?? "",
-      } as Treffer & { auch: string }));
-    return [...r, ...s];
-  }, [raeume, darf]);
+  const verzeichnis = useMemo<Treffer[]>(() => CHEFBUERO.flatMap((r) => r.tabs
+    .filter((t) => !t.nurOffen && darf(t.mindest))
+    .map((t, i) => {
+      const seite = t.slug ? SEITE_NACH_SLUG.get(t.slug) : undefined;
+      const alt = t.raum ? raeume.find((x) => x.key === t.raum) : undefined;
+      return {
+        id: `tab-${tabKey(t)}`, art: (i === 0 ? "raum" : "seite") as "raum" | "seite", titel: i === 0 ? r.label : t.label,
+        satz: i === 0 ? r.satz : seite?.satz ?? alt?.satz ?? r.satz, ort: i === 0 ? undefined : r.label, pfad: tabPfad(t), raum: r.key, privat: r.bereich === "privat",
+        // Nebenworte und die früheren Namen werden mitgesucht, aber nicht angezeigt.
+        auch: [t.label, seite?.label, alt?.label, seite?.auch, r.label].filter(Boolean).join(" "),
+      } as Treffer & { auch: string };
+    })), [raeume, darf]);
 
   const seitenTreffer = useMemo<Treffer[]>(() => {
     if (!woerter.length) return [];
@@ -171,7 +174,7 @@ export function ChefSuche({ offen, schliessen, raeume, darf }: {
       if (t.art === "raum") wert += 3;
       bewertet.push({ ...t, wert: wert - i / 1000 });
     });
-    return bewertet.sort((a, b) => (b.wert ?? 0) - (a.wert ?? 0)).slice(0, 7);
+    return bewertet.sort((a, b) => (b.wert ?? 0) - (a.wert ?? 0)).filter((t, i, l) => l.slice(0, i).filter((x) => !!x.privat === !!t.privat).length < 7);
   }, [woerter, q, verzeichnis]);
 
   const kundenTreffer = useMemo<Treffer[]>(() => {
@@ -195,14 +198,14 @@ export function ChefSuche({ offen, schliessen, raeume, darf }: {
       const satz = [p.firma && p.firma !== p.name ? p.firma : null, p.email, p.ort, p.ref].filter(Boolean).join(" · ");
       return {
         id: `kunde-${p.id}`, art: "kunde" as const, titel: p.name, satz: satz || `Person ${p.id}`,
-        ort: p.mitarbeiter ? `bei ${p.mitarbeiter.split(" ")[0]}` : undefined,
+        ort: p.mitarbeiter ? `bei ${p.mitarbeiter.split(" ")[0]}` : undefined, privat: true,
         pfad: akteLink(p.id, "chef") ?? `/akte/${p.id}`, marken,
       };
     });
     if (gesamt > personen.length) {
       z.push({
         id: "mehr-kunden", art: "mehr", titel: `Alle ${gesamt.toLocaleString("de-DE")} Treffer in der Kundenliste`,
-        satz: "Mit Filtern, Sortierung und Geldspalten.", pfad: `/chef/kundenliste?q=${encodeURIComponent(q.trim())}`, raum: "kundenliste",
+        satz: "Mit Filtern, Sortierung und Geldspalten.", privat: true, pfad: `/chef/kundenliste?q=${encodeURIComponent(q.trim())}`, raum: "p-kunden",
       });
     }
     return z;
@@ -211,17 +214,17 @@ export function ChefSuche({ offen, schliessen, raeume, darf }: {
   // Abschnitte in der Reihenfolge, in der sie stehen — und die flache Liste für die Pfeiltasten.
   const abschnitte = useMemo(() => {
     if (!woerter.length) {
-      const raeumeListe = verzeichnis.filter((t) => t.art === "raum");
       return [
         ...(zuletzt.length ? [{ key: "zuletzt", titel: "Zuletzt geöffnet", eintraege: zuletzt }] : []),
-        { key: "raeume", titel: "Räume", eintraege: raeumeListe },
+        { key: "raeume", titel: "Räume", eintraege: verzeichnis.filter((t) => t.art === "raum" && !t.privat) },
       ];
     }
-    // Sieht die Eingabe nach einem Menschen aus (Ziffern, @, Referenz), kommen die Kunden zuerst.
+    // Sieht die Eingabe nach einem Menschen aus (Ziffern, @, Referenz), kommen die Firmenkunden vor den Räumen.
     const kundenZuerst = /[@\d]|fiaon-/i.test(q);
-    const seiten = { key: "seiten", titel: "Seiten", eintraege: seitenTreffer };
-    const kunden = { key: "kunden", titel: "Kunden", eintraege: kundenTreffer };
-    return (kundenZuerst ? [kunden, seiten] : [seiten, kunden]).filter((a) => a.eintraege.length > 0);
+    const seiten = { key: "seiten", titel: "Räume & Seiten", eintraege: seitenTreffer.filter((t) => !t.privat) };
+    const global = { key: "global", titel: "Firmenkunden · FIAON Global", eintraege: kundenTreffer.filter((t) => !t.privat) };
+    const privat = { key: "kunden", titel: PRIVAT_LABEL, eintraege: [...kundenTreffer.filter((t) => t.privat), ...seitenTreffer.filter((t) => t.privat).slice(0, 4)] };
+    return [...(kundenZuerst || global.eintraege.length ? [global, seiten] : [seiten]), privat].filter((a) => a.eintraege.length > 0);
   }, [woerter.length, zuletzt, verzeichnis, q, seitenTreffer, kundenTreffer]);
 
   const flach = useMemo(() => abschnitte.flatMap((a) => a.eintraege), [abschnitte]);
@@ -247,7 +250,6 @@ export function ChefSuche({ offen, schliessen, raeume, darf }: {
   };
 
   if (!offen || typeof document === "undefined") return null;
-  const zeichenVon = new Map(raeume.map((r) => [r.key, r.Icon]));
   const sucheKunden = q.trim().length >= 2;
   let nr = -1;
 
@@ -258,7 +260,7 @@ export function ChefSuche({ offen, schliessen, raeume, darf }: {
           <Search size={18} strokeWidth={1.75} aria-hidden="true" />
           <input
             ref={feld} value={q} onChange={(e) => setQ(e.target.value)} onKeyDown={taste}
-            placeholder="Seite, Funktion oder Kunde — Name, Mail, Telefon, Referenz"
+            placeholder="Kunde, Firma, Raum oder Funktion"
             autoComplete="off" spellCheck={false} aria-label="Suchbegriff"
             role="combobox" aria-expanded="true" aria-controls="cbk-liste"
             aria-activedescendant={flach[aktiv] ? `cbk-${flach[aktiv].id}` : undefined}
@@ -279,7 +281,7 @@ export function ChefSuche({ offen, schliessen, raeume, darf }: {
                 const Zeichen = t.art === "kunde" ? UserRound
                   : t.art === "mehr" ? ArrowRight
                   : a.key === "zuletzt" && !t.raum ? History
-                  : (t.raum && zeichenVon.get(t.raum)) || Search;
+                  : (t.raum && zeichen[t.raum]) || Search;
                 return (
                   <button
                     key={`${a.key}-${t.id}`} type="button" id={`cbk-${t.id}`} data-nr={meine}
@@ -317,7 +319,7 @@ export function ChefSuche({ offen, schliessen, raeume, darf }: {
           <span><kbd>↑</kbd><kbd>↓</kbd> wählen</span>
           <span><kbd>↵</kbd> öffnen</span>
           <span><kbd>Esc</kbd> schließen</span>
-          <span className="cbk-fuss-rechts">Seiten · Räume · Kunden</span>
+          <span className="cbk-fuss-rechts">Firmenkunden · Räume · Privatkunden</span>
         </div>
       </div>
     </div>,

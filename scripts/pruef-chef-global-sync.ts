@@ -330,7 +330,7 @@ for (const w of ["„ersetzt“", "nur Arten, die der Kunde selbst einreicht", "
   ok(/document\.visibilityState !== "visible"/.test(koerper(shell, "    const holen = () => {")) && /addEventListener\("visibilitychange", holen\)/.test(shell), "nur bei sichtbarem Tab, sofort beim Zurückkehren");
   ok(/addEventListener\("chef-global-geaendert", holen\)/.test(shell) && /dispatchEvent\(new Event\("chef-global-geaendert"\)\)/.test(chef), "Global-Raum meldet Änderungen → Zahl lädt sofort nach");
   ok(/removeEventListener\("chef-global-geaendert", holen\)/.test(shell) && /window\.clearInterval\(uhr\)/.test(shell), "Uhr und Lauscher werden abgebaut");
-  ok(/r\.key === "global" && globalNeu > 0 && \(\s*<em className="cb-zahl"/.test(shell), "Zahl nur am Punkt „Global-Mandate“ und nur, wenn > 0");
+  ok(/r\.key === "kunden" \? globalNeu/.test(shell) && /n > 0 && <em className="cb-zahl"/.test(shell), "Zahl am Raum „Kunden“ (E-568, FIAON Global) und nur, wenn > 0");
   ok(/\.cb-punkt \.cb-zahl\{/.test(shellCss) && /\.cb\.cb-schmal \.cb-leiste \.cb-punkt \.cb-zahl\{position:absolute/.test(shellCss), "Pille im offenen und im eingeklappten Menü");
 
   abschnitt("E-451 B Der Weg des Kunden");

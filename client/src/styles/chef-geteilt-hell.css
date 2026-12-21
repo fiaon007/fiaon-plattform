@@ -1,0 +1,411 @@
+/* ═══════════════════════════════════════════════════════════════════════════
+   GETEILTE RÄUME IM CHEFBÜRO, HELL (E-568, 21.12.2026)
+   WhatsApp (whatsapp-raum.css) und Copilot (office-assistent.css) und die Boni-Ampel laufen auch im Office und sind dunkel gebaut.
+   Hier steht dieselbe Gestaltung in Weiß, Grau und Graphit — nur unter .cbn. Nur Farben, kein Aufbau.
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+/* ── whatsapp-raum.css ── */
+.cbn .wr, body.cbn-koerper > :not([id='root']) .wr, .cbn .wr-tokens, body.cbn-koerper > :not([id='root']) .wr-tokens {
+  --wr-blau: #1d1d1f;
+  --wr-blau-tief: #1d1d1f;
+  --wr-blau-hell: #1d1d1f;
+  --wr-buehne: #1d1d1f;
+  --wr-rahmen: #1d1d1f;
+  --wr-flaeche: #fff;
+  --wr-flaeche-2: #fff;
+  --wr-flaeche-3: #fff;
+  --wr-linie: rgba(0, 0, 0, .08);
+  --wr-text: #1d1d1f;
+  --wr-text-2: #3a3a3c;
+  --wr-leise: #6e6e73;
+  --wr-still: #6e6e73;
+  --wr-gut: #1f7a50;
+  --wr-offen: #1f7a50;
+  --wr-warn: #b3363b;
+  --wr-rot: #b3363b;
+  --wr-b-kunde: #1d1d1f;
+  --wr-b-team: #1d1d1f;
+  --wr-b-mara: #1d1d1f;
+  --wr-b-fehler: #b3363b;
+  --wr-b-auto: #1d1d1f;
+  --wr-gelesen: #1d1d1f;
+  color-scheme: light;
+}
+.cbn .wr .wr-bremse, body.cbn-koerper > :not([id='root']) .wr .wr-bremse { border: 1px solid rgba(229, 72, 77, .3);
+  background: rgba(229, 72, 77, .12);
+}
+.cbn .wr-raum, body.cbn-koerper > :not([id='root']) .wr-raum {
+  box-shadow: 0 18px 50px rgba(0, 0, 0, .162), 0 1px 0 rgba(255, 255, 255, .7) inset;
+}
+.cbn .wr-avatar.ton-0, body.cbn-koerper > :not([id='root']) .wr-avatar.ton-0 { background: linear-gradient(135deg, #2c2c2e, #1d1d1f); }
+.cbn .wr-avatar.ton-1, body.cbn-koerper > :not([id='root']) .wr-avatar.ton-1 { background: linear-gradient(135deg, #2c2c2e, #1d1d1f); }
+.cbn .wr-avatar.ton-2, body.cbn-koerper > :not([id='root']) .wr-avatar.ton-2 { background: linear-gradient(135deg, #2c2c2e, #1d1d1f); }
+.cbn .wr-avatar.ton-3, body.cbn-koerper > :not([id='root']) .wr-avatar.ton-3 { background: linear-gradient(135deg, #2c2c2e, #48484a); }
+.cbn .wr-avatar.ton-4, body.cbn-koerper > :not([id='root']) .wr-avatar.ton-4 { background: linear-gradient(135deg, #2c2c2e, #1d1d1f); }
+.cbn .wr-avatar.ton-leer, body.cbn-koerper > :not([id='root']) .wr-avatar.ton-leer { background: #fff; color: #6e6e73; }
+.cbn .wr-suchfeld input:focus, body.cbn-koerper > :not([id='root']) .wr-suchfeld input:focus, .cbn .wr-feld:focus, body.cbn-koerper > :not([id='root']) .wr-feld:focus, .cbn .wr-blatt-suche input:focus, body.cbn-koerper > :not([id='root']) .wr-blatt-suche input:focus { border-color: rgba(0, 0, 0, .15); background: #fff; }
+.cbn .wr-chips button.an, body.cbn-koerper > :not([id='root']) .wr-chips button.an { background: rgba(0, 0, 0, .08); border-color: rgba(0, 0, 0, .34); color: #1d1d1f; }
+.cbn .wr-zeile.an, body.cbn-koerper > :not([id='root']) .wr-zeile.an { background: rgba(0, 0, 0, .08); }
+.cbn .wr-zeile.ungelesen .wr-zeile-name, body.cbn-koerper > :not([id='root']) .wr-zeile.ungelesen .wr-zeile-name { color: #1d1d1f; }
+.cbn .wr-zeile.ungelesen .wr-zeile-zeit, body.cbn-koerper > :not([id='root']) .wr-zeile.ungelesen .wr-zeile-zeit { color: #1d1d1f; }
+.cbn .wr-vz-haken.gelesen, body.cbn-koerper > :not([id='root']) .wr-vz-haken.gelesen { color: #1d1d1f; }
+.cbn .wr-liest, body.cbn-koerper > :not([id='root']) .wr-liest { color: #1d1d1f; }
+.cbn .wr-wer-antwortet.mara, body.cbn-koerper > :not([id='root']) .wr-wer-antwortet.mara { color: #1d1d1f; }
+.cbn .wr-wer-antwortet.mensch, body.cbn-koerper > :not([id='root']) .wr-wer-antwortet.mensch { color: #6e6e73; }
+.cbn .wr-stufe, body.cbn-koerper > :not([id='root']) .wr-stufe { border: 1px solid rgba(0, 0, 0, .13);
+}
+.cbn .wr-stufe.stufe-kunde, body.cbn-koerper > :not([id='root']) .wr-stufe.stufe-kunde { color: #1f7a50; border-color: rgba(48, 164, 108, .32); }
+.cbn .wr-stufe.stufe-a, body.cbn-koerper > :not([id='root']) .wr-stufe.stufe-a { color: #1d1d1f; border-color: rgba(0, 0, 0, .15); }
+.cbn .wr-stufe.stufe-b, body.cbn-koerper > :not([id='root']) .wr-stufe.stufe-b { color: #1d1d1f; border-color: rgba(0, 0, 0, .15); }
+.cbn .wr-rund.an, body.cbn-koerper > :not([id='root']) .wr-rund.an { background: rgba(0, 0, 0, .08); box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .135); }
+.cbn .wr-menue, body.cbn-koerper > :not([id='root']) .wr-menue { background: #fff; box-shadow: 0 18px 44px rgba(0, 0, 0, .198);
+}
+.cbn .wr-chat, body.cbn-koerper > :not([id='root']) .wr-chat { background: #fff;
+}
+.cbn .wr-nichts, body.cbn-koerper > :not([id='root']) .wr-nichts {
+  background: #fff;
+}
+.cbn .wr-nichts-bild, body.cbn-koerper > :not([id='root']) .wr-nichts-bild {
+  background: rgba(0, 0, 0, .035); box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .036), 0 20px 50px rgba(0, 0, 0, .054); }
+.cbn .wr-chat-kopf, body.cbn-koerper > :not([id='root']) .wr-chat-kopf {
+  background: #fff; -webkit-backdrop-filter: none; backdrop-filter: none;
+}
+.cbn .wr-termin-chip, body.cbn-koerper > :not([id='root']) .wr-termin-chip {
+  border: 1px solid rgba(48, 164, 108, .26); background: rgba(48, 164, 108, .06);
+}
+.cbn .wr-ikon.an, body.cbn-koerper > :not([id='root']) .wr-ikon.an { color: #1d1d1f; background: rgba(0, 0, 0, .08); }
+.cbn .wr-schalter.an, body.cbn-koerper > :not([id='root']) .wr-schalter.an { border-color: rgba(0, 0, 0, .34); }
+.cbn .wr-schalter-bahn, body.cbn-koerper > :not([id='root']) .wr-schalter-bahn { background: #fff; }
+.cbn .wr-schalter-bahn i, body.cbn-koerper > :not([id='root']) .wr-schalter-bahn i { background: #aeaeb2; }
+.cbn .pause > .wr-schalter-bahn, body.cbn-koerper > :not([id='root']) .pause > .wr-schalter-bahn { background: rgba(0, 0, 0, .07); }
+.cbn .wr-verlauf, body.cbn-koerper > :not([id='root']) .wr-verlauf {
+  background-color: #fff;
+  background-image:
+    radial-gradient(ellipse at 50% -10%, rgba(0, 0, 0, .022), transparent 55%),
+    url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='320' height='320' viewBox='0 0 320 320'><g fill='none' stroke='%237fb2ff' stroke-opacity='.05' stroke-width='1.4' stroke-linecap='round' stroke-linejoin='round'><path d='M28 30h30a7 7 0 0 1 7 7v16a7 7 0 0 1-7 7H44l-9 8v-8h-7a7 7 0 0 1-7-7V37a7 7 0 0 1 7-7z'/><rect x='118' y='22' width='44' height='28' rx='5'/><path d='M118 31h44M126 42h10'/><path d='M244 26c1.2 8.5 5.5 12.8 14 14-8.5 1.2-12.8 5.5-14 14-1.2-8.5-5.5-12.8-14-14 8.5-1.2 12.8-5.5 14-14z'/><path d='M62 118h7l3.5 9.5-4.5 3a25 25 0 0 0 12.5 12.5l3-4.5 9.5 3.5v7a4.5 4.5 0 0 1-5 4.5A37.5 37.5 0 0 1 57.5 123a4.5 4.5 0 0 1 4.5-5z'/><path d='M150 128l8 8 16-16M166 136l16-16'/><path d='M252 104h18l9 9v26a4 4 0 0 1-4 4h-23a4 4 0 0 1-4-4v-31a4 4 0 0 1 4-4z'/><path d='M268 104v10h11M256 124h16M256 132h11'/><rect x='34' y='214' width='38' height='32' rx='5'/><path d='M34 225h38M44 208v10M62 208v10'/><rect x='140' y='220' width='30' height='24' rx='5'/><path d='M145 220v-6a10 10 0 0 1 20 0v6'/><path d='M250 206l20 7v13c0 12-8.5 19-20 23-11.5-4-20-11-20-23v-13z'/><path d='M244 228l5 5 9-9'/><circle cx='104' cy='176' r='2.2'/><circle cx='214' cy='170' r='2.2'/><circle cx='300' cy='70' r='2.2'/><circle cx='12' cy='160' r='2.2'/><circle cx='190' cy='290' r='2.2'/><circle cx='96' cy='292' r='2.2'/><path d='M206 74c.6 4 2.6 6 6.6 6.6-4 .6-6 2.6-6.6 6.6-.6-4-2.6-6-6.6-6.6 4-.6 6-2.6 6.6-6.6zM118 268c.6 4 2.6 6 6.6 6.6-4 .6-6 2.6-6.6 6.6-.6-4-2.6-6-6.6-6.6 4-.6 6-2.6 6.6-6.6z'/></g></svg>");
+}
+.cbn .wr-verlauf-laedt span, body.cbn-koerper > :not([id='root']) .wr-verlauf-laedt span { background: rgba(0, 0, 0, .07); }
+.cbn .wr-tag span, body.cbn-koerper > :not([id='root']) .wr-tag span, .cbn .wr-hinweis-zeile span, body.cbn-koerper > :not([id='root']) .wr-hinweis-zeile span { color: #3a3a3c;
+  background: #fff; box-shadow: 0 1px 1px rgba(0, 0, 0, .09);
+}
+.cbn .wr-ungelesen-streifen, body.cbn-koerper > :not([id='root']) .wr-ungelesen-streifen { background: rgba(0, 0, 0, .035); }
+.cbn .wr-ungelesen-streifen span, body.cbn-koerper > :not([id='root']) .wr-ungelesen-streifen span { color: #1d1d1f; background: #fff; }
+.cbn .wr-blase, body.cbn-koerper > :not([id='root']) .wr-blase { color: #1d1d1f;
+  box-shadow: 0 1px 1px rgba(0, 0, 0, .108);
+}
+.cbn .wr-blase.mensch, body.cbn-koerper > :not([id='root']) .wr-blase.mensch { color: #1d1d1f; }
+.cbn .wr-blase.mara, body.cbn-koerper > :not([id='root']) .wr-blase.mara { color: #1d1d1f; box-shadow: 0 1px 1px rgba(0, 0, 0, .108), inset 0 0 0 1px rgba(0, 0, 0, .048); }
+.cbn .wr-blase.fehler, body.cbn-koerper > :not([id='root']) .wr-blase.fehler { box-shadow: inset 0 0 0 1px rgba(229, 72, 77, .25); }
+.cbn .wr-blase.auto, body.cbn-koerper > :not([id='root']) .wr-blase.auto { color: #3a3a3c; }
+.cbn .wr-fuss, body.cbn-koerper > :not([id='root']) .wr-fuss { color: #6e6e73;
+}
+.cbn .wr-blase.mensch .wr-fuss, body.cbn-koerper > :not([id='root']) .wr-blase.mensch .wr-fuss { color: #3a3a3c; }
+.cbn .wr-haken, body.cbn-koerper > :not([id='root']) .wr-haken { color: #6e6e73; }
+.cbn .wr-blase.mensch .wr-haken, body.cbn-koerper > :not([id='root']) .wr-blase.mensch .wr-haken { color: #3a3a3c; }
+.cbn .wr-fehlertext, body.cbn-koerper > :not([id='root']) .wr-fehlertext { color: #b3363b; }
+.cbn .wr-blase.mensch .wr-absender, body.cbn-koerper > :not([id='root']) .wr-blase.mensch .wr-absender { color: #1d1d1f; }
+.cbn .wr-ki, body.cbn-koerper > :not([id='root']) .wr-ki {
+  border: 1px solid rgba(0, 0, 0, .15);
+}
+.cbn .wr-vorlage-marke, body.cbn-koerper > :not([id='root']) .wr-vorlage-marke { color: #1d1d1f; }
+.cbn .wr-blase.mensch .wr-mehr, body.cbn-koerper > :not([id='root']) .wr-blase.mensch .wr-mehr { color: #1d1d1f; }
+.cbn .wr-vorlage-bild, body.cbn-koerper > :not([id='root']) .wr-vorlage-bild { background: #fff; }
+.cbn .wr-vorlage-kopf, body.cbn-koerper > :not([id='root']) .wr-vorlage-kopf { font-weight: 500; color: #1d1d1f; }
+.cbn .wr-vorlage-fuss, body.cbn-koerper > :not([id='root']) .wr-vorlage-fuss { color: #6e6e73; }
+.cbn .wr-vk, body.cbn-koerper > :not([id='root']) .wr-vk {
+  box-shadow: 0 1px 1px rgba(0, 0, 0, .108);
+}
+.cbn .wr-reihe[data-absender="mensch"] .wr-vk, body.cbn-koerper > :not([id='root']) .wr-reihe[data-absender="mensch"] .wr-vk { color: #fff; }
+.cbn .wr-blase.nur-bild .wr-fuss, body.cbn-koerper > :not([id='root']) .wr-blase.nur-bild .wr-fuss { color: #1d1d1f; text-shadow: none; }
+.cbn .wr-foto, body.cbn-koerper > :not([id='root']) .wr-foto { background: #fff; }
+.cbn .wr-video, body.cbn-koerper > :not([id='root']) .wr-video { background: #fff; }
+.cbn .wr-ton-zeichen, body.cbn-koerper > :not([id='root']) .wr-ton-zeichen { background: rgba(0, 0, 0, .035); }
+.cbn .wr-medien-platz, body.cbn-koerper > :not([id='root']) .wr-medien-platz, .cbn .wr-dok-karte, body.cbn-koerper > :not([id='root']) .wr-dok-karte {
+  background: rgba(0, 0, 0, .045);
+}
+.cbn .wr-medien-zeichen, body.cbn-koerper > :not([id='root']) .wr-medien-zeichen { background: rgba(0, 0, 0, .035); }
+.cbn .wr-medien-fehler, body.cbn-koerper > :not([id='root']) .wr-medien-fehler { color: #b3363b; }
+.cbn .wr-blase.mensch .wr-medien-platz, body.cbn-koerper > :not([id='root']) .wr-blase.mensch .wr-medien-platz, .cbn .wr-blase.mensch .wr-dok-karte, body.cbn-koerper > :not([id='root']) .wr-blase.mensch .wr-dok-karte { background: rgba(0, 0, 0, .038); }
+.cbn .wr-reaktion, body.cbn-koerper > :not([id='root']) .wr-reaktion {
+  background: #fff; box-shadow: 0 0 0 2px rgba(0, 0, 0, .3);
+}
+.cbn .wr-neu-pille, body.cbn-koerper > :not([id='root']) .wr-neu-pille {
+  border: 1px solid rgba(0, 0, 0, .15); background: #fff; color: #1d1d1f;
+  box-shadow: 0 8px 22px rgba(0, 0, 0, .18);
+}
+.cbn .wr-intern-kopf, body.cbn-koerper > :not([id='root']) .wr-intern-kopf { background: #fff; color: #6e6e73;
+}
+.cbn .wr-intern-funke, body.cbn-koerper > :not([id='root']) .wr-intern-funke { color: #1d1d1f; }
+.cbn .wr-intern-wer, body.cbn-koerper > :not([id='root']) .wr-intern-wer { color: #3a3a3c; }
+.cbn .wr-intern.rot .wr-intern-text, body.cbn-koerper > :not([id='root']) .wr-intern.rot .wr-intern-text { color: #b3363b; }
+.cbn .wr-intern-liste, body.cbn-koerper > :not([id='root']) .wr-intern-liste { background: #fff;
+}
+.cbn .wr-pruefmarke.ok, body.cbn-koerper > :not([id='root']) .wr-pruefmarke.ok { border-color: rgba(48, 164, 108, .34); }
+.cbn .wr-pruefmarke.fehler, body.cbn-koerper > :not([id='root']) .wr-pruefmarke.fehler { border-color: rgba(229, 72, 77, .42); }
+.cbn .wr-eingabe, body.cbn-koerper > :not([id='root']) .wr-eingabe { background: #fff;
+}
+.cbn .wr-sende-fehler, body.cbn-koerper > :not([id='root']) .wr-sende-fehler {
+  border: 1px solid rgba(229, 72, 77, .35); background: rgba(229, 72, 77, .12); color: #b3363b;
+}
+.cbn .wr-sende-fehler b, body.cbn-koerper > :not([id='root']) .wr-sende-fehler b { color: #1d1d1f; }
+.cbn .wr-sende-fehler .wr-ikon, body.cbn-koerper > :not([id='root']) .wr-sende-fehler .wr-ikon { color: #b3363b; }
+.cbn .wr-lage-punkt, body.cbn-koerper > :not([id='root']) .wr-lage-punkt { box-shadow: 0 0 0 3px rgba(48, 164, 108, .15); }
+.cbn .wr-lage-offen, body.cbn-koerper > :not([id='root']) .wr-lage-offen { color: #1f7a50; }
+.cbn .wr-lage-mara, body.cbn-koerper > :not([id='root']) .wr-lage-mara { color: #1d1d1f; }
+.cbn .wr-lage-liest, body.cbn-koerper > :not([id='root']) .wr-lage-liest { color: #1d1d1f; }
+.cbn .wr-plus.an, body.cbn-koerper > :not([id='root']) .wr-plus.an { color: #1d1d1f; background: rgba(0, 0, 0, .08); }
+.cbn .wr-feld-text, body.cbn-koerper > :not([id='root']) .wr-feld-text { background: #fff;
+}
+.cbn .wr-feld-text:focus, body.cbn-koerper > :not([id='root']) .wr-feld-text:focus { border-color: rgba(0, 0, 0, .15); }
+.cbn .wr-senden, body.cbn-koerper > :not([id='root']) .wr-senden {
+  box-shadow: 0 6px 16px rgba(0, 0, 0, .105); }
+.cbn .wr-senden-dreht, body.cbn-koerper > :not([id='root']) .wr-senden-dreht { border: 2px solid rgba(0, 0, 0, .13); }
+.cbn .wr-zu-feld, body.cbn-koerper > :not([id='root']) .wr-zu-feld { border: 1px dashed rgba(0, 0, 0, .13); background: #fff;
+}
+.cbn .wr-blatt, body.cbn-koerper > :not([id='root']) .wr-blatt { background: #fff; box-shadow: 0 18px 50px rgba(0, 0, 0, .18);
+}
+.cbn .wr-blatt-griff, body.cbn-koerper > :not([id='root']) .wr-blatt-griff { background: rgba(0, 0, 0, .08); }
+.cbn .wr-blatt-linkreihe button.empfohlen, body.cbn-koerper > :not([id='root']) .wr-blatt-linkreihe button.empfohlen { border-color: rgba(0, 0, 0, .15); background: rgba(0, 0, 0, .039); color: #1d1d1f; }
+.cbn .wr-karte.auf .wr-karte-text, body.cbn-koerper > :not([id='root']) .wr-karte.auf .wr-karte-text, .cbn .wr-karte-text.lang, body.cbn-koerper > :not([id='root']) .wr-karte-text.lang { color: #1d1d1f;
+}
+.cbn .wr-karte-senden, body.cbn-koerper > :not([id='root']) .wr-karte-senden { border: 1px solid rgba(0, 0, 0, .15);
+}
+@container wr (max-width: 759.98px) {
+  .cbn .wr-blatt, body.cbn-koerper > :not([id='root']) .wr-blatt { box-shadow: 0 -14px 40px rgba(0, 0, 0, .198); }
+}
+.cbn .wr-person-inhalt, body.cbn-koerper > :not([id='root']) .wr-person-inhalt { background: #fff; }
+.cbn .wr-marke, body.cbn-koerper > :not([id='root']) .wr-marke {
+  border: 1px solid rgba(0, 0, 0, .13);
+}
+.cbn .wr-marke.warn, body.cbn-koerper > :not([id='root']) .wr-marke.warn { border-color: rgba(229, 72, 77, .3); }
+.cbn .wr-marke.stufe-kunde, body.cbn-koerper > :not([id='root']) .wr-marke.stufe-kunde { color: #1f7a50; border-color: rgba(48, 164, 108, .32); }
+.cbn .wr-marke.stufe-a, body.cbn-koerper > :not([id='root']) .wr-marke.stufe-a { color: #1d1d1f; border-color: rgba(0, 0, 0, .15); }
+.cbn .wr-marke.stufe-b, body.cbn-koerper > :not([id='root']) .wr-marke.stufe-b { color: #1d1d1f; border-color: rgba(0, 0, 0, .15); }
+.cbn .wr-mara-zeile.pause > svg, body.cbn-koerper > :not([id='root']) .wr-mara-zeile.pause > svg { color: #1d1d1f; }
+.cbn .wr-notiz textarea:focus, body.cbn-koerper > :not([id='root']) .wr-notiz textarea:focus { border-color: rgba(0, 0, 0, .15); }
+.cbn .wr-klein[aria-pressed="true"], body.cbn-koerper > :not([id='root']) .wr-klein[aria-pressed="true"] { border-color: rgba(0, 0, 0, .34); color: #1d1d1f; background: rgba(0, 0, 0, .08); }
+.cbn .wr-meldung, body.cbn-koerper > :not([id='root']) .wr-meldung {
+  border: 1px solid rgba(0, 0, 0, .15); background: #fff;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, .18);
+}
+.cbn .wr-schleier, body.cbn-koerper > :not([id='root']) .wr-schleier { background: rgba(0, 0, 0, .26); }
+.cbn .wr-fenster, body.cbn-koerper > :not([id='root']) .wr-fenster { background: #fff; box-shadow: 0 30px 80px rgba(0, 0, 0, .198);
+}
+.cbn .wr-treffer-zeile.wr-frei, body.cbn-koerper > :not([id='root']) .wr-treffer-zeile.wr-frei { border: 1px dashed rgba(0, 0, 0, .15); background: rgba(0, 0, 0, .035); }
+@media (hover: hover) {
+  .cbn .wr-zeile:hover, body.cbn-koerper > :not([id='root']) .wr-zeile:hover { background: rgba(0, 0, 0, .045); }
+  .cbn .wr-zeile.an:hover, body.cbn-koerper > :not([id='root']) .wr-zeile.an:hover { background: rgba(0, 0, 0, .08); }
+  .cbn .wr-ikon:hover, body.cbn-koerper > :not([id='root']) .wr-ikon:hover, .cbn .wr-plus:hover, body.cbn-koerper > :not([id='root']) .wr-plus:hover, .cbn .wr-such-weg:hover, body.cbn-koerper > :not([id='root']) .wr-such-weg:hover { background: rgba(0, 0, 0, .045); }
+  .cbn .wr-chips button:not(.an):not(:disabled):hover, body.cbn-koerper > :not([id='root']) .wr-chips button:not(.an):not(:disabled):hover { background: #fafafc; }
+  .cbn .wr-menue-punkt:hover, body.cbn-koerper > :not([id='root']) .wr-menue-punkt:hover { background: rgba(0, 0, 0, .035); }
+  .cbn button.wr-chat-person:hover, body.cbn-koerper > :not([id='root']) button.wr-chat-person:hover { background: rgba(0, 0, 0, .045); }
+  .cbn .wr-knopf:hover, body.cbn-koerper > :not([id='root']) .wr-knopf:hover, .cbn .wr-klein:hover, body.cbn-koerper > :not([id='root']) .wr-klein:hover, .cbn .wr-schalter:hover, body.cbn-koerper > :not([id='root']) .wr-schalter:hover, .cbn .wr-aktion:hover, body.cbn-koerper > :not([id='root']) .wr-aktion:hover, .cbn .wr-blatt-linkreihe button:hover, body.cbn-koerper > :not([id='root']) .wr-blatt-linkreihe button:hover, .cbn .wr-karte-senden:hover, body.cbn-koerper > :not([id='root']) .wr-karte-senden:hover { border-color: rgba(0, 0, 0, .15); }
+  .cbn .wr-karte:hover, body.cbn-koerper > :not([id='root']) .wr-karte:hover { background: rgba(0, 0, 0, .035); }
+  .cbn .wr-intern-kopf:hover, body.cbn-koerper > :not([id='root']) .wr-intern-kopf:hover { background: #fafafc; color: #3a3a3c; }
+  .cbn .wr-treffer-zeile:hover, body.cbn-koerper > :not([id='root']) .wr-treffer-zeile:hover { background: rgba(0, 0, 0, .045); }
+  .cbn .wr-zu-feld:hover, body.cbn-koerper > :not([id='root']) .wr-zu-feld:hover { border-color: rgba(0, 0, 0, .15); }
+  .cbn .wr-dok-karte:hover, body.cbn-koerper > :not([id='root']) .wr-dok-karte:hover { background: #fafafc; }
+}
+
+/* ── office-assistent.css ── */
+.cbn .asx-buehne, body.cbn-koerper > :not([id='root']) .asx-buehne {
+  background:
+    #fff;
+  border: 1px solid rgba(0, 0, 0, .15);
+  box-shadow: 0 40px 90px -50px rgba(0, 0, 0, .3), inset 0 1px 0 rgba(255, 255, 255, .7);
+  color: #1d1d1f;
+}
+.cbn .asx-schleier, body.cbn-koerper > :not([id='root']) .asx-schleier {
+  background: linear-gradient(180deg, transparent 40%, rgba(0, 0, 0, .26) 62%, rgba(0, 0, 0, .26) 100%);
+}
+.cbn .asx-leiste, body.cbn-koerper > :not([id='root']) .asx-leiste {
+  border-right: 1px solid rgba(0, 0, 0, .15);
+  background: #fff;
+  backdrop-filter: none;
+}
+.cbn .asx-leiste-kopf b, body.cbn-koerper > :not([id='root']) .asx-leiste-kopf b { color: #6e6e73; font-weight: 500; }
+.cbn .asx-sitzung, body.cbn-koerper > :not([id='root']) .asx-sitzung { color: #1d1d1f;
+}
+.cbn .asx-sitzung:hover, body.cbn-koerper > :not([id='root']) .asx-sitzung:hover { background: rgba(0, 0, 0, .035); }
+.cbn .asx-sitzung.an, body.cbn-koerper > :not([id='root']) .asx-sitzung.an { background: rgba(0, 0, 0, .08); box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .105); }
+.cbn .asx-mini, body.cbn-koerper > :not([id='root']) .asx-mini { color: #6e6e73;
+}
+.cbn .asx-mini:hover, body.cbn-koerper > :not([id='root']) .asx-mini:hover { color: #1d1d1f; background: rgba(0, 0, 0, .05); }
+.cbn .asx-kopf h1, body.cbn-koerper > :not([id='root']) .asx-kopf h1 { font-weight: 500; color: #1d1d1f; }
+.cbn .asx-chip, body.cbn-koerper > :not([id='root']) .asx-chip {
+  background: rgba(0, 0, 0, .05); border: 1px solid rgba(0, 0, 0, .15);
+  color: #1d1d1f; font-weight: 500;
+}
+.cbn .asx-knopf-still, body.cbn-koerper > :not([id='root']) .asx-knopf-still {
+  border: 1px solid rgba(0, 0, 0, .15); color: #1d1d1f; font-weight: 500;
+}
+.cbn .asx-knopf-still:hover, body.cbn-koerper > :not([id='root']) .asx-knopf-still:hover { background: rgba(0, 0, 0, .035); }
+.cbn .asx-deck .gruss, body.cbn-koerper > :not([id='root']) .asx-deck .gruss { color: #1d1d1f; font-weight: 500; }
+.cbn .asx-deck h2, body.cbn-koerper > :not([id='root']) .asx-deck h2 {
+  text-shadow: none;
+}
+.cbn .asx-deck h2 .verlauf, body.cbn-koerper > :not([id='root']) .asx-deck h2 .verlauf {
+  background: linear-gradient(90deg, #1d1d1f, #48484a);
+  -webkit-background-clip: text; background-clip: text;
+}
+.cbn .asx-deck .satz, body.cbn-koerper > :not([id='root']) .asx-deck .satz { color: #6e6e73; }
+.cbn .asx-vorschlag, body.cbn-koerper > :not([id='root']) .asx-vorschlag {
+  border: 1px solid rgba(0, 0, 0, .15);
+  background: #fff; color: #3a3a3c;
+  backdrop-filter: none;
+}
+.cbn .asx-vorschlag:hover, body.cbn-koerper > :not([id='root']) .asx-vorschlag:hover { background: rgba(0, 0, 0, .056); border-color: rgba(0, 0, 0, .15); }
+.cbn .asx-vorschlag b, body.cbn-koerper > :not([id='root']) .asx-vorschlag b { color: #1d1d1f; }
+.cbn .asx-nachricht.nutzer .asx-blase, body.cbn-koerper > :not([id='root']) .asx-nachricht.nutzer .asx-blase {
+  background: linear-gradient(135deg, #2c2c2e, #1d1d1f);
+  box-shadow: 0 10px 26px -14px rgba(0, 0, 0, .22);
+  border: 1px solid rgba(0, 0, 0, .2);
+}
+.cbn .asx-nachricht.assistent .asx-blase, body.cbn-koerper > :not([id='root']) .asx-nachricht.assistent .asx-blase {
+  background: #fff; border: 1px solid rgba(0, 0, 0, .15);
+  backdrop-filter: none;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .7);
+}
+.cbn .asx-tippt, body.cbn-koerper > :not([id='root']) .asx-tippt { background: #6e6e73; }
+.cbn .asx-karte, body.cbn-koerper > :not([id='root']) .asx-karte {
+  background: #fff;
+  border: 1px solid rgba(0, 0, 0, .15);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .7), 0 14px 34px -22px rgba(0, 0, 0, .3);
+  backdrop-filter: none;
+}
+.cbn .asx-karte .kopf b, body.cbn-koerper > :not([id='root']) .asx-karte .kopf b { font-weight: 500; }
+.cbn .asx-karte .stand, body.cbn-koerper > :not([id='root']) .asx-karte .stand { font-weight: 500;
+}
+.cbn .asx-karte .stand.geplant, body.cbn-koerper > :not([id='root']) .asx-karte .stand.geplant { background: rgba(0, 0, 0, .039); color: #1d1d1f; }
+.cbn .asx-karte .stand.laeuft, body.cbn-koerper > :not([id='root']) .asx-karte .stand.laeuft { background: rgba(245, 165, 36, .112); color: #8a5a00; }
+.cbn .asx-karte .stand.erledigt, body.cbn-koerper > :not([id='root']) .asx-karte .stand.erledigt { background: rgba(48, 164, 108, .112); color: #1f7a50; }
+.cbn .asx-karte .stand.fehlgeschlagen, body.cbn-koerper > :not([id='root']) .asx-karte .stand.fehlgeschlagen, .cbn .asx-karte .stand.abgelaufen, body.cbn-koerper > :not([id='root']) .asx-karte .stand.abgelaufen { background: rgba(229, 72, 77, .112); color: #b3363b; }
+.cbn .asx-karte .stand.offen, body.cbn-koerper > :not([id='root']) .asx-karte .stand.offen { background: rgba(0, 0, 0, .08); color: #1d1d1f; }
+.cbn .asx-karte .satz, body.cbn-koerper > :not([id='root']) .asx-karte .satz { color: #3a3a3c; }
+.cbn .asx-karte .warnung, body.cbn-koerper > :not([id='root']) .asx-karte .warnung { color: #8a5a00; }
+.cbn .asx-karte .fehler, body.cbn-koerper > :not([id='root']) .asx-karte .fehler { color: #b3363b; }
+.cbn .asx-karte .ergebnis, body.cbn-koerper > :not([id='root']) .asx-karte .ergebnis { color: #3a3a3c; }
+.cbn .asx-ausfuehren, body.cbn-koerper > :not([id='root']) .asx-ausfuehren { font-weight: 500;
+  background: linear-gradient(135deg, #2c2c2e, #1d1d1f);
+  box-shadow: 0 12px 26px -12px rgba(0, 0, 0, .22);
+}
+.cbn .asx-abbrechen, body.cbn-koerper > :not([id='root']) .asx-abbrechen {
+  border: 1px solid rgba(0, 0, 0, .15); font-weight: 500; color: #1d1d1f;
+}
+.cbn .asx-abbrechen:hover, body.cbn-koerper > :not([id='root']) .asx-abbrechen:hover { background: rgba(0, 0, 0, .035); }
+.cbn .asx-vorschau, body.cbn-koerper > :not([id='root']) .asx-vorschau { border: 1px solid rgba(0, 0, 0, .15); }
+.cbn .asx-feld, body.cbn-koerper > :not([id='root']) .asx-feld {
+  background: #fff;
+  border: 1px solid rgba(0, 0, 0, .15);
+  box-shadow: 0 18px 44px -26px rgba(0, 0, 0, .3), inset 0 1px 0 rgba(255, 255, 255, .7);
+  backdrop-filter: none;
+}
+.cbn .asx-feld:focus-within, body.cbn-koerper > :not([id='root']) .asx-feld:focus-within { border-color: rgba(0, 0, 0, .15); box-shadow: 0 18px 44px -22px rgba(0, 0, 0, .22), inset 0 1px 0 rgba(255, 255, 255, .7); }
+.cbn .asx-feld textarea, body.cbn-koerper > :not([id='root']) .asx-feld textarea {
+  color: #1d1d1f;
+}
+.cbn .asx-feld textarea::placeholder, body.cbn-koerper > :not([id='root']) .asx-feld textarea::placeholder { color: #6e6e73; }
+.cbn .asx-senden, body.cbn-koerper > :not([id='root']) .asx-senden {
+  background: linear-gradient(135deg, #2c2c2e, #1d1d1f);
+  box-shadow: 0 10px 24px -10px rgba(0, 0, 0, .22);
+}
+.cbn .asx-eingabe .hinweis, body.cbn-koerper > :not([id='root']) .asx-eingabe .hinweis { color: #6e6e73; }
+.cbn .asx-legende, body.cbn-koerper > :not([id='root']) .asx-legende {
+  border: 1px solid rgba(0, 0, 0, .15); background: #fff;
+  backdrop-filter: none;
+}
+.cbn .asx-legende summary, body.cbn-koerper > :not([id='root']) .asx-legende summary { font-weight: 500; color: #3a3a3c; }
+.cbn .asx-legende li, body.cbn-koerper > :not([id='root']) .asx-legende li { color: #3a3a3c; }
+.cbn .asx-legende .stufe, body.cbn-koerper > :not([id='root']) .asx-legende .stufe { font-weight: 500; }
+.cbn .asx-legende .stufe.frei, body.cbn-koerper > :not([id='root']) .asx-legende .stufe.frei { background: rgba(48, 164, 108, .105); color: #1f7a50; }
+.cbn .asx-legende .stufe.bestaetigen, body.cbn-koerper > :not([id='root']) .asx-legende .stufe.bestaetigen { background: rgba(245, 165, 36, .105); color: #8a5a00; }
+.cbn .asx-suche input, body.cbn-koerper > :not([id='root']) .asx-suche input {
+  border: 1px solid rgba(0, 0, 0, .15);
+  background: #fff; color: #1d1d1f;
+}
+.cbn .asx-suche input:focus, body.cbn-koerper > :not([id='root']) .asx-suche input:focus { border-color: rgba(0, 0, 0, .15); }
+.cbn .asx-treffer, body.cbn-koerper > :not([id='root']) .asx-treffer { border: 1px solid rgba(0, 0, 0, .15);
+  background: #fff; box-shadow: 0 24px 60px -24px rgba(0, 0, 0, .3);
+}
+.cbn .asx-treffer button, body.cbn-koerper > :not([id='root']) .asx-treffer button { color: #1d1d1f;
+  border-bottom: 1px solid rgba(0, 0, 0, .15);
+}
+.cbn .asx-treffer button:hover, body.cbn-koerper > :not([id='root']) .asx-treffer button:hover { background: rgba(0, 0, 0, .056); }
+.cbn .asx-treffer .leer, body.cbn-koerper > :not([id='root']) .asx-treffer .leer { color: #6e6e73; }
+.cbn .asx-fehlerband, body.cbn-koerper > :not([id='root']) .asx-fehlerband {
+  border: 1px solid rgba(229, 72, 77, .4); background: rgba(229, 72, 77, .12);
+  color: #b3363b;
+}
+@media (max-width: 760px) {
+  .cbn .asx-leiste, body.cbn-koerper > :not([id='root']) .asx-leiste {
+    background: #fff;
+  }
+}
+
+/* ── boni-ampel.css ── */
+.cbn .ba-kapsel, body.cbn-koerper > :not([id='root']) .ba-kapsel {
+  --ba-ton: #1f7a50;
+  background:
+    #fff;
+  color: #1d1d1f;
+  box-shadow: 0 1px 0 rgba(255, 255, 255, .7) inset, 0 8px 20px rgba(0, 0, 0, .108);
+}
+.cbn .ba-kapsel.gruen, body.cbn-koerper > :not([id='root']) .ba-kapsel.gruen { --ba-ton: #1f7a50; }
+.cbn .ba-kapsel.gelb, body.cbn-koerper > :not([id='root']) .ba-kapsel.gelb { --ba-ton: #8a5a00; }
+.cbn .ba-kapsel.rot, body.cbn-koerper > :not([id='root']) .ba-kapsel.rot { --ba-ton: #b3363b; }
+.cbn .ba-gehaeuse, body.cbn-koerper > :not([id='root']) .ba-gehaeuse {
+  background: #fff;
+  border: 1px solid rgba(0, 0, 0, .08);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, .18) inset;
+}
+.cbn .ba-licht.rot, body.cbn-koerper > :not([id='root']) .ba-licht.rot { background: #e5484d; }
+.cbn .ba-licht.gelb, body.cbn-koerper > :not([id='root']) .ba-licht.gelb { background: #f5a524; }
+.cbn .ba-licht.gruen, body.cbn-koerper > :not([id='root']) .ba-licht.gruen { background: #30a46c; }
+.cbn .ba-licht.an.rot, body.cbn-koerper > :not([id='root']) .ba-licht.an.rot { box-shadow: 0 0 10px 2px rgba(229, 72, 77, .25); }
+.cbn .ba-licht.an.gelb, body.cbn-koerper > :not([id='root']) .ba-licht.an.gelb { box-shadow: 0 0 10px 2px rgba(245, 165, 36, .25); }
+.cbn .ba-licht.an.gruen, body.cbn-koerper > :not([id='root']) .ba-licht.an.gruen { box-shadow: 0 0 10px 2px rgba(48, 164, 108, .25); }
+.cbn .ba-text small, body.cbn-koerper > :not([id='root']) .ba-text small { color: #6e6e73; }
+.cbn .ba-pfeil, body.cbn-koerper > :not([id='root']) .ba-pfeil { stroke: #6e6e73; }
+.cbn .ba-details, body.cbn-koerper > :not([id='root']) .ba-details {
+  border: 1px solid rgba(0, 0, 0, .08);
+  background: #fff;
+}
+.cbn .ba-satz, body.cbn-koerper > :not([id='root']) .ba-satz { color: #3a3a3c; }
+.cbn .ba-teile li, body.cbn-koerper > :not([id='root']) .ba-teile li { --ba-teil: #1f7a50; }
+.cbn .ba-teile li.gelb, body.cbn-koerper > :not([id='root']) .ba-teile li.gelb { --ba-teil: #8a5a00; }
+.cbn .ba-teile li.rot, body.cbn-koerper > :not([id='root']) .ba-teile li.rot { --ba-teil: #b3363b; }
+.cbn .ba-zeile b, body.cbn-koerper > :not([id='root']) .ba-zeile b { color: #1d1d1f; }
+.cbn .ba-zeile em, body.cbn-koerper > :not([id='root']) .ba-zeile em { color: #6e6e73; }
+.cbn .ba-balken, body.cbn-koerper > :not([id='root']) .ba-balken { background: rgba(0, 0, 0, .08); }
+.cbn .ba-teile p, body.cbn-koerper > :not([id='root']) .ba-teile p { color: #6e6e73; }
+.cbn .ba-quelle, body.cbn-koerper > :not([id='root']) .ba-quelle {
+  color: #3a3a3c;
+  background: #fff;
+  border: 1px solid rgba(0, 0, 0, .08);
+}
+.cbn .ba-quelle.kontoauszug, body.cbn-koerper > :not([id='root']) .ba-quelle.kontoauszug, .cbn .ba-quelle.schufa, body.cbn-koerper > :not([id='root']) .ba-quelle.schufa { color: #1d1d1f; border-color: rgba(0, 0, 0, .15); background: rgba(0, 0, 0, .035); }
+.cbn .ba-quelle.annahme, body.cbn-koerper > :not([id='root']) .ba-quelle.annahme { color: #6e6e73; }
+.cbn .ba-deckel, body.cbn-koerper > :not([id='root']) .ba-deckel { color: #8a5a00; }
+.cbn .ba-fuss, body.cbn-koerper > :not([id='root']) .ba-fuss { color: #6e6e73; }
+.cbn .ba-schleier, body.cbn-koerper > :not([id='root']) .ba-schleier {
+  background: rgba(0, 0, 0, .26);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+.cbn .ba-fenster, body.cbn-koerper > :not([id='root']) .ba-fenster {
+  border: 1px solid rgba(0, 0, 0, .08);
+  background: #fff;
+  box-shadow: 0 -20px 60px rgba(0, 0, 0, .18);
+  color: #1d1d1f;
+}
+.cbn .ba-fenster-kopf span, body.cbn-koerper > :not([id='root']) .ba-fenster-kopf span { color: #6e6e73; }
+.cbn .ba-fenster-kopf b, body.cbn-koerper > :not([id='root']) .ba-fenster-kopf b { color: #1d1d1f; }
+.cbn .ba-zu, body.cbn-koerper > :not([id='root']) .ba-zu {
+  border: 1px solid rgba(0, 0, 0, .08);
+  background: #fff;
+  color: #1d1d1f;
+}
+
+/* ── WhatsApp: Flächen und Blasen hell (die Umrechnung macht aus den dunklen Werten Graphit — hier gilt Papier) ── */
+.cbn .wr, body.cbn-koerper > :not([id='root']) .wr { --wr-rahmen: #fff; --wr-buehne: #f5f5f7; --wr-b-kunde: #fff; --wr-b-team: #e9e9ec; --wr-b-mara: #f0f0f2; --wr-b-auto: #f5f5f7; --wr-b-fehler: rgba(229, 72, 77, .08); }
+.cbn .wr-blase, body.cbn-koerper > :not([id='root']) .wr-blase { box-shadow: 0 1px 1px rgba(0, 0, 0, .06); }

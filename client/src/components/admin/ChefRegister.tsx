@@ -21,63 +21,39 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "wouter";
 import { Search, X, ArrowUpRight, Lock } from "lucide-react";
-import { CHEF_SEITEN, chefPfad, type ChefSeite } from "./chef-seiten";
-import { CHEF_RAEUME, type ChefStufe } from "./ChefShell";
+import { SEITE_NACH_SLUG } from "./chef-seiten";
+import { CHEF_RAEUME } from "./ChefShell";
+import { CHEFBUERO, PRIVAT_LABEL, bereichName, stufeReicht, tabKey, tabPfad, type ChefStufe } from "./chefbuero-raeume";
 import { zahl } from "./chef-teile";
 
-const RANG: Record<string, number> = { inhaber: 3, geschaeftsfuehrung: 2, leitung: 1 };
-
-/** Was das Chefbüro selbst mitbringt — keine übernommene Seite, eigener Raum. */
-const EIGENE: (ChefSeite & { eigen: true })[] = [
-  { slug: "", label: "Lagezimmer", satz: "Alle Zahlen des Unternehmens auf einen Blick.", raum: "lage", auch: "umsatz zahlen dashboard start", Seite: null as any, eigen: true },
-  { slug: "werkzeuge", label: "Werkstatt", satz: "Frag die Zahlen, Wahrheits-Check, Maschinenraum, Sprung, Freigaben, Posteingang.", raum: "werkzeuge", auch: "wahrheit mailbox cron lauf freigabe tickets anfragen", Seite: null as any, eigen: true },
-  { slug: "kundenliste", label: "Alle Kunden", satz: "Der gesamte Bestand — eine Person, eine Zeile.", raum: "kundenliste", auch: "liste bestand personen suchen", Seite: null as any, eigen: true },
-  { slug: "besucher", label: "Besucher", satz: "Wer kommt, woher, welche Kampagne — und was daraus wird: Besuch → Antrag → bezahlt. Dazu Wut-Klicks aus Clarity.", raum: "besucher", auch: "clarity besucher traffic seiten scroll kampagne utm herkunft trichter conversion live analytics reichweite", Seite: null as any, eigen: true },
-  { slug: "zahlungen", label: "Zahlungszentrale", satz: "Jeder Eingang mit allen Angaben, gegengeprüft.", raum: "zahlungen", mindest: "geschaeftsfuehrung", auch: "umsatz eingang provision", Seite: null as any, eigen: true },
-  { slug: "global", label: "Global-Mandate", satz: "Die Firmenkunden — Gründung, Tresor, Post, Anfragen, Banken & Kapital.", raum: "global", auch: "global firmenkunde llc mandat tresor post vollmacht anfrage bank kapital funding steuer ein", Seite: null as any, eigen: true },
-  // E-336: fehlte bis heute im Register.
-  { slug: "wert", label: "Verdienst & Wert", satz: "Verdient, monatlich (MRR), Vertragsbestand ×12 und der Unternehmenswert.", raum: "wert", mindest: "geschaeftsfuehrung", auch: "mrr umsatz bewertung unternehmenswert verdient geld", Seite: null as any, eigen: true },
-  { slug: "rueckholung", label: "Rückholung", satz: "Offene Anträge zurückholen — fünf Segmente, Zustellbarkeit, Schalter, Wirkung.", raum: "rueckholung", mindest: "geschaeftsfuehrung", auch: "rueckhol offene antraege mahnung frequenz bremse segmente", Seite: null as any, eigen: true },
-];
+// E-568 (21.12.2026): Das Verzeichnis kommt jetzt aus demselben Plan wie das Menü (chefbuero-raeume.ts) — jeder Reiter genau
+// einmal, FIAON Global zuerst, die Privatkunden zuletzt. Namen, Sätze und Nebenworte der Seiten stehen in chef-seiten.tsx.
+interface Eintrag { key: string; label: string; satz: string; auch: string; pfad: string; mindest: ChefStufe; frueher: string }
+const RAEUME = CHEFBUERO.map((r) => ({
+  raum: r,
+  eintraege: r.tabs.filter((t) => !t.nurOffen).map((t): Eintrag => {
+    const seite = t.slug ? SEITE_NACH_SLUG.get(t.slug) : undefined;
+    const alt = t.raum ? CHEF_RAEUME.find((x) => x.key === t.raum) : undefined;
+    return { key: tabKey(t), label: t.label, satz: seite?.satz ?? alt?.satz ?? r.satz, auch: seite?.auch ?? "", pfad: tabPfad(t), mindest: t.mindest, frueher: seite?.label ?? alt?.label ?? "" };
+  }),
+}));
+const NAME: Record<ChefStufe, string> = { inhaber: "Inhaber", geschaeftsfuehrung: "Geschäftsführung", leitung: "Leitung" };
 
 export default function ChefRegister({ stufe }: { stufe: string }) {
   const [q, setQ] = useState("");
   const feld = useRef<HTMLInputElement | null>(null);
-  useEffect(() => { feld.current?.focus(); }, []);
+  useEffect(() => { feld.current?.focus({ preventScroll: true }); }, []);
 
-  const meine = RANG[stufe] ?? 1;
-
-  // Alles, was diese Stufe öffnen darf — eigene Räume zuerst, dann die
-  // übernommenen Seiten in der Reihenfolge der Räume.
-  const alles = useMemo(() => {
-    const eigen = EIGENE.map((e) => ({ ...e, pfad: e.slug ? `/chef/${e.slug}` : "/chef" }));
-    const uebernommen = CHEF_SEITEN
-      .filter((s) => s.raum)                       // die Einzelakte ist kein Registereintrag
-      .map((s) => ({ ...s, pfad: chefPfad(s), eigen: false as const }));
-    return [...eigen, ...uebernommen].filter((s) => !s.mindest || meine >= RANG[s.mindest]);
-  }, [meine]);
-
-  const verborgen = useMemo(() => {
-    const eigen = EIGENE.length + CHEF_SEITEN.filter((s) => s.raum).length;
-    return eigen - alles.length;
-  }, [alles.length]);
+  const alles = useMemo(() => RAEUME.map((g) => ({ ...g, eintraege: g.eintraege.filter((e) => stufeReicht(stufe as ChefStufe, e.mindest)) })), [stufe]);
+  const gesamt = alles.reduce((n, g) => n + g.eintraege.length, 0);
+  const verborgen = RAEUME.reduce((n, g) => n + g.eintraege.length, 0) - gesamt;
 
   const gruppen = useMemo(() => {
     const t = q.trim().toLowerCase();
-    const passt = (s: (typeof alles)[number]) => !t
-      || s.label.toLowerCase().includes(t)
-      || s.satz.toLowerCase().includes(t)
-      || (s.auch ?? "").toLowerCase().includes(t)
-      || (CHEF_RAEUME.find((r) => r.key === s.raum)?.label ?? "").toLowerCase().includes(t);
-
-    // Die Reihenfolge der Räume bestimmt die Reihenfolge der Abschnitte —
-    // wer die Leiste kennt, findet sich im Register sofort zurecht.
-    return CHEF_RAEUME
-      .map((r) => ({
-        raum: r,
-        eintraege: alles.filter((s) => s.raum === r.key && passt(s)),
-      }))
-      .filter((g) => g.eintraege.length > 0);
+    return alles.map((g) => ({
+      ...g,
+      eintraege: g.eintraege.filter((e) => !t || [e.label, e.frueher, e.satz, e.auch, g.raum.label, bereichName(g.raum.bereich)].some((x) => x.toLowerCase().includes(t))),
+    })).filter((g) => g.eintraege.length > 0);
   }, [q, alles]);
 
   const gefunden = gruppen.reduce((s, g) => s + g.eintraege.length, 0);
@@ -88,9 +64,8 @@ export default function ChefRegister({ stufe }: { stufe: string }) {
         <p className="cl-augenbraue">Register</p>
         <h1>Alles, was diese Plattform kann</h1>
         <p className="cl-untertitel">
-          {zahl(alles.length)} Funktionen, nach Räumen geordnet — und jede läuft
-          hier im Chefbüro. Such nach dem Wort, das dir einfällt, auch wenn es
-          im Namen nicht vorkommt.
+          {zahl(gesamt)} Seiten, nach Räumen geordnet. Such nach dem Wort, das dir
+          einfällt — auch wenn es im Namen nicht vorkommt.
         </p>
       </header>
 
@@ -107,23 +82,23 @@ export default function ChefRegister({ stufe }: { stufe: string }) {
           ? (gefunden === 0
               ? "Dazu findet sich nichts. Vielleicht heißt es hier anders — versuch ein anderes Wort."
               : <><b>{zahl(gefunden)}</b> {gefunden === 1 ? "Treffer" : "Treffer"}</>)
-          : <>{zahl(alles.length)} Funktionen für deine Stufe
-              {verborgen > 0 && <> · {verborgen} weitere sind der Geschäftsführung vorbehalten</>}</>}
+          : <>{zahl(gesamt)} Seiten für deine Stufe
+              {verborgen > 0 && <> · {verborgen} weitere öffnen sich erst ab einer höheren Stufe</>}</>}
       </p>
 
       {gruppen.map((g) => (
         <section key={g.raum.key} className="cr-gruppe">
-          <h2>{g.raum.label}</h2>
+          <h2>{g.raum.bereich === "privat" ? `${PRIVAT_LABEL} · ${g.raum.label}` : g.raum.label}</h2>
           <p className="cr-gruppensatz">{g.raum.satz}</p>
           <div className="cr-eintraege">
             {g.eintraege.map((e) => (
-              <Link key={e.pfad + e.label} href={e.pfad} className={`cr-eintrag${e.eigen ? " eigen" : ""}`}>
+              <Link key={e.key} href={e.pfad} className="cr-eintrag">
                 <span>
                   <b>
                     {e.label}
-                    {e.mindest && <i title={`Nur ab Stufe ${e.mindest}`}><Lock size={12} strokeWidth={1.9} /></i>}
+                    {e.mindest !== "leitung" && <i title={`Ab Stufe ${NAME[e.mindest]}`}><Lock size={12} strokeWidth={1.9} /></i>}
                   </b>
-                  <em>{e.satz}</em>
+                  <em>{e.satz}{e.frueher && e.frueher !== e.label ? ` · früher „${e.frueher}“` : ""}</em>
                 </span>
                 <ArrowUpRight size={15} strokeWidth={1.7} aria-hidden="true" />
               </Link>

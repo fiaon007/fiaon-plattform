@@ -3,20 +3,20 @@
    Schrift, Haarlinien statt Kästen, eine Farbe als Akzent, Zahlen tabellarisch. */
 
 .pv {
-  --pv-text: #e7ecf4;
-  --pv-text-2: #b9c4d5;
-  --pv-leise: #8292a8;
-  --pv-still: #5d6c83;
-  --pv-linie: rgba(148, 163, 184, .14);
-  --pv-flaeche: rgba(148, 163, 184, .05);
-  --pv-blau: #288dfa;
-  --pv-blau-hell: #93c5fd;
-  --pv-gruen: #6ee7b7;
-  --pv-gelb: #fcd34d;
+  --pv-text: #1d1d1f;
+  --pv-text-2: #3a3a3c;
+  --pv-leise: #6e6e73;
+  --pv-still: #6e6e73;
+  --pv-linie: rgba(0, 0, 0, .08);
+  --pv-flaeche: #fff;
+  --pv-blau: #1d1d1f;
+  --pv-blau-hell: #1d1d1f;
+  --pv-gruen: #1f7a50;
+  --pv-gelb: #8a5a00;
   display: grid; gap: 18px; padding-bottom: 90px;
   color: var(--pv-text-2);
   font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-  color-scheme: dark;
+  color-scheme: light;
 }
 .pv h1 { margin: 0; font-size: 26px; font-weight: 300; letter-spacing: -.02em; color: var(--pv-text); }
 .pv p { margin: 0; }
@@ -35,8 +35,8 @@
   font: inherit; font-size: 13px; cursor: pointer;
 }
 .pv-schalter span { width: 9px; height: 9px; border-radius: 50%; background: var(--pv-gelb); }
-.pv-schalter.an { color: var(--pv-gruen); border-color: rgba(110, 231, 183, .35); }
-.pv-schalter.an span { background: #10b981; box-shadow: 0 0 8px rgba(16, 185, 129, .55); }
+.pv-schalter.an { color: var(--pv-gruen); border-color: rgba(48, 164, 108, .35); }
+.pv-schalter.an span { background: #30a46c; box-shadow: 0 0 8px rgba(48, 164, 108, .25); }
 
 .pv-zahlen { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border-bottom: 1px solid var(--pv-linie); }
 .pv-zahl { display: grid; gap: 4px; padding: 16px 18px; border-left: 1px solid var(--pv-linie); min-width: 0; }
@@ -61,13 +61,13 @@
   padding: 8px 14px; border-radius: 99px; border: 1px solid var(--pv-linie);
   background: transparent; color: var(--pv-leise); font: inherit; font-size: 12.5px; cursor: pointer;
 }
-.pv-reiter button.an { background: rgba(40, 141, 250, .16); border-color: rgba(147, 197, 253, .4); color: var(--pv-blau-hell); }
+.pv-reiter button.an { background: rgba(0, 0, 0, .08); border-color: rgba(0, 0, 0, .34); color: var(--pv-blau-hell); }
 
 .pv-knopf, .pv-klein {
-  padding: 8px 14px; border-radius: 99px; border: 1px solid var(--pv-linie); background: rgba(148, 163, 184, .09);
+  padding: 8px 14px; border-radius: 99px; border: 1px solid var(--pv-linie); background: #fff;
   color: var(--pv-text-2); font: inherit; font-size: 12.5px; cursor: pointer;
 }
-.pv-knopf.voll { background: linear-gradient(135deg, #1e40af, #2563eb); color: #fff; border-color: transparent; }
+.pv-knopf.voll { background: linear-gradient(135deg, #2c2c2e, #1d1d1f); color: #fff; border-color: transparent; }
 .pv-klein { padding: 6px 11px; font-size: 11.5px; color: var(--pv-still); }
 .pv-knopf:disabled, .pv-klein:disabled { opacity: .5; cursor: default; }
 
@@ -90,13 +90,13 @@
 
 .pv-meldung {
   position: fixed; left: 50%; bottom: 22px; transform: translateX(-50%); z-index: 60;
-  padding: 11px 18px; border-radius: 14px; border: 1px solid rgba(147, 197, 253, .35);
-  background: rgba(15, 26, 45, .95); color: var(--pv-text); font-size: 13px; max-width: min(90vw, 620px);
+  padding: 11px 18px; border-radius: 14px; border: 1px solid rgba(0, 0, 0, .15);
+  background: #fff; color: var(--pv-text); font-size: 13px; max-width: min(90vw, 620px);
 }
 
 @media (hover: hover) {
   .pv-tabelle tbody tr:hover { background: var(--pv-flaeche); }
-  .pv-knopf:hover, .pv-klein:hover, .pv-schalter:hover { border-color: rgba(147, 197, 253, .5); }
+  .pv-knopf:hover, .pv-klein:hover, .pv-schalter:hover { border-color: rgba(0, 0, 0, .15); }
 }
 @media (max-width: 900px) {
   .pv-zahlen { grid-template-columns: repeat(2, minmax(0, 1fr)); }

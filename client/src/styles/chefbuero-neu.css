@@ -1,0 +1,255 @@
+/* ═══════════════════════════════════════════════════════════════════════════
+   DAS EINE CHEFBÜRO (E-568, 21.12.2026) — Rahmen .cbn und das Dach über allen übernommenen Seiten
+   Leiste, Suche, Blatt und Knöpfe kommen aus office-neu.css (gleiche Klassen wie im Office). Hier steht nur, was das
+   Chefbüro zusätzlich braucht: Bereiche zum Aufklappen, der leise Eintrag „Privatkunden“, Kopf und Reiter je Raum.
+   Regeln wie im Office: kein Blau; Weiß, #f5f5f7, Graphit; Farbe nur als kleiner Punkt; Inter 200–500; nichts klebt;
+   Knöpfe am Handy ≥ 44 px; „Bewegung reduzieren“ schaltet alles ab. Lädt als letzte Datei (ChefShell).
+   ═══════════════════════════════════════════════════════════════════════════ */
+.cb.cbn{background:#f5f5f7;color:var(--on-tinte);font-family:var(--on-schrift);overflow:visible}
+.cbn-spalte{min-width:0;display:flex;flex-direction:column}
+.cbn .on-inhalt{animation:none;padding:6px 4px 40px}
+.cbn .on-inhalt>*{animation:none}
+.cbn .cb-szene{animation:cbn-szene .5s var(--on-kurve) backwards;min-width:0}
+/* Der Planeten-Film der Anwendung läuft hier nicht unsichtbar mit. */
+body:has(.cbn) .fi-raum{display:none}
+
+/* ── Leiste ── */
+.cbn .cb-leiste{gap:2px;width:auto;max-height:none}
+.cbn .on-marke span{letter-spacing:.12em}
+.cbn .on-leiste .on-punkt{min-height:35px;padding:7px 12px}
+.cbn .on-leiste .on-gruppe-titel{padding:9px 12px 5px}
+.cbn .on-punkt.cbn-zu{opacity:.42;cursor:default}
+.cbn .on-punkt.cbn-zu:hover{background:transparent;color:var(--on-text)}
+.cbn .on-punkt .cbn-raus{flex:0 0 14px}
+.cbn .on-punkt .cb-zahl{position:static;box-shadow:none;background:rgba(0,0,0,.07);color:var(--on-tinte)}
+.cbn-bereich{display:flex;flex-direction:column;gap:2px}
+.cbn-bereich-liste{display:flex;flex-direction:column;gap:2px}
+.cbn-bereich-knopf+.cbn-bereich-liste{animation:cbn-auf .32s var(--on-kurve) backwards;padding-bottom:4px}
+.cbn-bereich-knopf{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;min-height:35px;margin-top:2px;padding:7px 12px;border:0;border-radius:12px;background:transparent;
+  color:var(--on-leise);font:400 14px/1.2 var(--on-schrift);text-align:left;cursor:pointer;transition:background .2s,color .2s}
+.cbn-bereich+.cbn-bereich>.cbn-bereich-knopf{margin-top:0}
+.cbn-bereich-knopf:hover{background:rgba(0,0,0,.04);color:var(--on-tinte)}
+.cbn-bereich-knopf.hier{color:var(--on-tinte)}
+.cbn-bereich-knopf .cbn-pfeil{color:#aeaeb2;transition:transform .28s var(--on-kurve)}
+.cbn-bereich-knopf[aria-expanded="true"] .cbn-pfeil{transform:rotate(90deg)}
+.cbn-nur-eng{display:none}
+/* Nach den zwei offenen Bereichen eine feine Linie — danach kommt, was man seltener braucht. */
+.cbn-bereich:nth-child(3){margin-top:7px;padding-top:6px;border-top:1px solid var(--on-linie)}
+.cbn .on-fuss{gap:8px;padding-top:8px}
+.cbn-privat{display:flex;align-items:center;gap:9px;min-height:32px;padding:6px 10px;border-radius:10px;color:#86868b;font:400 12.5px/1.2 var(--on-schrift);text-decoration:none;transition:background .2s,color .2s}
+.cbn-privat:hover{background:rgba(0,0,0,.035);color:var(--on-text)}
+.cbn-privat span{flex:1}
+.cbn-privat em{display:inline-flex;align-items:center;gap:5px;font:400 11.5px/1 var(--on-schrift);font-style:normal;color:#6e6e73;font-variant-numeric:tabular-nums}
+.cbn-privat em i{width:6px;height:6px;border-radius:50%;background:#f5a524}
+.cbn-zurueck{color:var(--on-tinte)}
+.cbn .cb-stufe{display:inline-flex;align-items:center;gap:6px;margin-top:3px;padding:0;border:0;background:none;color:var(--on-leise);font:400 12px/1.2 var(--on-schrift);letter-spacing:0;text-transform:none;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cbn .cb-stufe .punkt{width:7px;height:7px;flex:0 0 7px;border-radius:50%;background:#30a46c;box-shadow:none}
+.cbn .cb-suche{min-width:0;border-radius:12px}
+
+/* eingeklappt */
+.cbn.eng .cbn-bereich-knopf{justify-content:center;padding:9px 0}
+.cbn.eng .cbn-bereich-knopf span,.cbn.eng .cbn-bereich-knopf .cbn-pfeil{display:none}
+.cbn.eng .cbn-nur-eng{display:block;color:#8e8e93}
+.cbn.eng .on-leiste .cbn-bereich-knopf[aria-expanded="true"]{display:none}
+.cbn.eng .on-leiste .on-punkt .cbn-raus,.cbn.eng .on-leiste .on-punkt.cbn-zu svg:last-child{display:none}
+.cbn.eng .on-leiste .on-punkt .cb-zahl{position:absolute}
+.cbn.eng .on-leiste .cbn-privat{justify-content:center;padding:6px 0;position:relative}
+.cbn.eng .on-leiste .cbn-privat span{display:none}
+.cbn.eng .on-leiste .cbn-privat em{position:absolute;top:0;right:2px;font-size:0}
+
+/* ── Kopf je Raum ── */
+.cbn-kopf{display:flex;align-items:flex-end;justify-content:space-between;gap:16px 24px;flex-wrap:wrap;padding:12px 4px 0}
+.cbn-kopf-text{min-width:0;flex:1 1 380px;animation:cbn-hoch .55s var(--on-kurve) backwards}
+.cbn-titel{font:200 clamp(28px,2.9vw,40px)/1.08 var(--on-schrift);letter-spacing:-.025em;color:var(--on-tinte)}
+.cbn-kopf p{margin:8px 0 0;font:300 16px/1.45 var(--on-schrift);color:var(--on-leise)}
+.cbn-kopf-tun{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.cbn .cb-justin-chat{display:inline-flex;align-items:center;gap:8px;min-height:34px;padding:0 14px;border-radius:999px;border:1px solid #d2d2d7;background:#fff;color:var(--on-tinte);font:500 13px/1.1 var(--on-schrift);letter-spacing:0;cursor:pointer;box-shadow:none;transition:border-color .2s,background .2s,transform .2s var(--on-kurve)}
+.cbn .cb-justin-chat:hover{border-color:#b9b9be;background:#fbfbfd;color:var(--on-tinte);box-shadow:none}
+.cbn .cb-justin-chat:active{transform:scale(.97)}
+.cbn-reiter{display:flex;gap:4px;width:max-content;max-width:100%;margin:18px 4px 0;padding:3px;border-radius:14px;background:rgba(118,118,128,.1);overflow-x:auto;scrollbar-width:none;animation:cbn-ein .5s .06s var(--on-kurve) backwards}
+.cbn-reiter::-webkit-scrollbar{display:none}
+.cbn-reiterzeile{display:flex;align-items:center;gap:8px 14px;flex-wrap:wrap;margin:18px 4px 0}
+.cbn-reiterzeile>.cbn-reiter{margin:0}
+.cbn-verweis{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 14px;border-radius:999px;border:1px solid #d2d2d7;background:#fff;color:var(--on-tinte);font:400 13.5px/1 var(--on-schrift);text-decoration:none;transition:border-color .2s,background .2s}
+.cbn-verweis:hover{border-color:#b9b9be;background:#fbfbfd}
+.cbn-verweis svg{color:#8e8e93}
+.cbn-reiter a{flex:0 0 auto;display:inline-flex;align-items:center;min-height:34px;padding:0 15px;border-radius:11px;color:var(--on-text);font:400 13.5px/1 var(--on-schrift);text-decoration:none;white-space:nowrap;transition:background .25s var(--on-kurve),color .2s,box-shadow .25s}
+.cbn-reiter a:hover{color:var(--on-tinte);background:rgba(255,255,255,.5)}
+.cbn-reiter a.an{background:#fff;color:var(--on-tinte);font-weight:500;box-shadow:0 1px 2px rgba(0,0,0,.06),0 6px 14px -8px rgba(0,0,0,.28)}
+.cbn .cb-szene{margin-top:20px}
+.cbn .on-inhalt>:is(.kip-band,.wap-band){margin-top:16px}
+.cbn-ort{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:4px 4px 6px;padding:8px 14px;border-radius:14px;background:#ececef;font:400 13px/1.4 var(--on-schrift);color:var(--on-leise)}
+.cbn-ort a{display:inline-flex;align-items:center;gap:7px;color:var(--on-tinte);font-weight:500;text-decoration:none}
+.cbn-ort a:hover{text-decoration:underline;text-underline-offset:3px}
+
+/* ── Kacheln (Privat-Übersicht, alte Kachel-Adressen) ── */
+.cbn-kacheln{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,290px),1fr));gap:14px;align-items:start}
+.cbn-kachel{display:flex;align-items:center;gap:12px;min-width:0;padding:18px 20px;border-radius:22px;background:#fff;border:1px solid rgba(0,0,0,.05);box-shadow:0 1px 2px rgba(0,0,0,.03),0 18px 40px -34px rgba(0,0,0,.35);color:var(--on-tinte);text-decoration:none;
+  animation:cbn-hoch .55s var(--on-kurve) backwards;animation-delay:calc(var(--i,0) * 45ms);transition:transform .3s var(--on-kurve),box-shadow .3s}
+a.cbn-kachel:hover{transform:translateY(-2px);box-shadow:0 1px 2px rgba(0,0,0,.04),0 24px 46px -32px rgba(0,0,0,.45)}
+.cbn-kachel span{flex:1;min-width:0}
+.cbn-kachel b{display:block;font:400 16.5px/1.3 var(--on-schrift)}
+.cbn-kachel small{display:block;margin-top:4px;font:400 13px/1.45 var(--on-schrift);color:var(--on-leise)}
+.cbn-kachel svg{flex:0 0 auto;color:#aeaeb2}
+.cbn-kachel.raum{display:block}
+.cbn-kachel.raum ul{list-style:none;margin:12px -8px -6px;padding:0}
+.cbn-kachel.raum li a{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:38px;padding:7px 8px;border-radius:10px;color:var(--on-text);font:400 14px/1.3 var(--on-schrift);text-decoration:none;transition:background .2s,color .2s}
+.cbn-kachel.raum li+li a{box-shadow:0 -1px 0 rgba(0,0,0,.05)}
+.cbn-kachel.raum li a:hover{background:#f5f5f7;color:var(--on-tinte);box-shadow:none}
+.cbn-leise{margin:20px 4px 0;font:400 13px/1.6 var(--on-schrift);color:var(--on-leise)}
+.cbn-leise a{color:var(--on-tinte)}
+.cbn-privatseite{display:grid;grid-template-columns:minmax(0,1fr);gap:18px}
+.cbn-privatseite .on-suchfeld{max-width:720px}
+.cbn-privatseite .on-suchfeld input{min-height:50px;padding-right:112px;font-size:15px}
+.cbn-privatseite .on-suchfeld svg{left:16px}
+.cbn-privatseite .on-suchfeld .on-knopf{position:absolute;right:7px}
+.cbn-weiter{display:flex;justify-content:flex-end;margin:30px 4px 0}
+.cbn-weiter a{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 16px;border-radius:999px;color:var(--on-leise);font:400 13.5px/1 var(--on-schrift);text-decoration:none;transition:background .2s,color .2s}
+.cbn-weiter a b{font-weight:500;color:var(--on-tinte)}
+.cbn-weiter a:hover{background:#fff;color:var(--on-tinte)}
+.cbn.cb-voll .cbn-weiter{display:none}
+
+/* ── Handy-Blatt ── */
+.cbn .on-schleier{touch-action:none}
+.cbn .cb-schublade.offen{overscroll-behavior:contain;top:auto;right:0;transform:none;width:auto;display:block;border:0;background:rgba(251,251,253,.98)}
+.cbn-blatt-kopf{display:flex;align-items:center;gap:10px;padding:0 4px 10px}
+.cbn-blatt-liste{display:flex;flex-direction:column;gap:2px}
+.cbn-blatt-fuss{display:flex;flex-direction:column;gap:6px;margin-top:14px;padding-top:12px;border-top:1px solid var(--on-linie)}
+.cbn .cb-schublade-chat{display:flex;align-items:center;justify-content:center;gap:9px;width:100%;min-height:46px;border-radius:14px;border:1px solid #d2d2d7;background:#fff;color:var(--on-tinte);font:500 14.5px/1 var(--on-schrift);cursor:pointer}
+.cbn-blatt-fuss .cbn-privat{min-height:44px;font-size:13.5px}
+.cbn-blatt-liste .cbn-nur-eng{display:none!important}
+.cbn-blatt-liste .cbn-bereich-knopf{min-height:48px;font-size:15.5px;justify-content:space-between;padding:8px 12px}
+.cbn-blatt-liste .cbn-bereich-knopf span,.cbn-blatt-liste .cbn-bereich-knopf .cbn-pfeil{display:inline-block}
+
+/* ── Vollfläche (WhatsApp): der Raum füllt das Fenster, gerollt wird nur im Inhalt ── */
+.cb.cbn.cb-voll{display:grid;height:100vh;height:100dvh;min-height:0;padding-top:16px;padding-bottom:0}
+.cbn.cb-voll>*:not(.on-leiste):not(.on-schleier):not(.on-blatt){min-height:0}
+.cbn.cb-voll .cbn-spalte{min-height:0;height:100%}
+.cbn.cb-voll .on-inhalt{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;padding-bottom:16px}
+.cbn.cb-voll .cbn-kopf{padding-top:0;align-items:center}
+.cbn.cb-voll .cbn-titel{font-size:24px;font-weight:300}
+.cbn.cb-voll .cbn-kopf p{display:none}
+.cbn.cb-voll .cbn-reiter{margin-top:10px}
+.cbn.cb-voll .cb-szene{margin-top:12px}
+
+/* ═══ DAS DACH ÜBER DEN ÜBERNOMMENEN SEITEN ═══════════════════════════════════
+   Der Raumkopf ist der Titel. Eigene Überschriften der Seiten werden zur ruhigen Zwischenüberschrift — eine Hierarchie. */
+.cbn .cb-szene :is(.cbs,.cbs-eigen,.cl,.cz,.cga,.cgl,.cgn,.cgr,.mara,.ki,.kt,.lm,.tk,.cr) h1:not([class*="riesen"]):not([class*="zahl"]){font-family:var(--on-schrift)!important;font-weight:300!important;font-size:clamp(20px,1.9vw,25px)!important;line-height:1.2!important;letter-spacing:-.015em!important;color:var(--on-tinte)!important}
+.cbn .cb-szene{color:var(--on-text)}
+.cbn :is(.cbs,.cbs-eigen){color:var(--on-text)}
+/* Karten der Admin-Seiten: weiß, ruhige Kante, ein weicher Schatten. */
+.cbn .cbs .bg-white{background-color:#fff}
+.cbn .cbs :is(.bg-white.rounded-2xl,.bg-white.rounded-xl){border-color:rgba(0,0,0,.06);box-shadow:0 1px 2px rgba(0,0,0,.03),0 18px 40px -34px rgba(0,0,0,.35)}
+.cbn .cbs :is(.shadow,.shadow-sm,.shadow-md,.shadow-lg,.shadow-xl){box-shadow:0 1px 2px rgba(0,0,0,.04),0 18px 36px -28px rgba(0,0,0,.4)}
+.cbn .cbs .min-h-screen{min-height:0;background:transparent!important}
+.cbn .cbs .admin-flaeche{background:transparent!important}
+/* Schrift: nichts wird fett — Überschriften und Zahlen tragen über Größe, nicht über Gewicht. */
+.cbn :is(.cbs,.cbs-eigen,.cl,.cz) :is(.font-bold,.font-extrabold,.font-black,.font-semibold){font-weight:500}
+:where(.cbn .cb-szene) :is(b,strong,th,h2,h3,h4){font-weight:500}
+.cbn .cb-szene :is([style*="font-weight: 600"],[style*="font-weight: 650"],[style*="font-weight: 700"],[style*="font-weight: 750"],[style*="font-weight: 800"],[style*="font-weight: 850"],[style*="font-weight: 900"]){font-weight:500!important}
+.cbn .cbs :is(input,select,textarea):not([type="checkbox"]):not([type="radio"]):not([type="range"]){background-color:#fff;border-color:#d2d2d7;color:var(--on-tinte)}
+.cbn .cbs :is(input,select,textarea):focus{border-color:#636366;outline:none;box-shadow:0 0 0 4px rgba(0,0,0,.07)}
+.cbn :is(input[type="checkbox"],input[type="radio"],input[type="range"],progress){accent-color:#1d1d1f}
+.cbn ::selection{background:rgba(0,0,0,.14)}
+.cbn .cb-szene :focus-visible{outline-color:#1d1d1f}
+.cbn .cbs tbody tr:hover{background-color:rgba(0,0,0,.022)}
+.cbn .cbs thead,.cbn .cbs th{color:var(--on-leise)}
+
+/* admin-3d.css: dieselben Karten ohne Blaustich */
+.cbn{--a3-linie:rgba(0,0,0,.07);--a3-linie-stark:rgba(0,0,0,.16);--a3-licht:inset 0 1px 0 #fff;--a3-tief-1:0 1px 2px rgba(0,0,0,.03);--a3-tief-2:0 14px 30px -22px rgba(0,0,0,.35);--a3-tief-3:0 26px 54px -30px rgba(0,0,0,.45)}
+.cbn .a3-hero{background:radial-gradient(90% 80% at 90% 0%,rgba(255,255,255,.13),rgba(255,255,255,0) 62%),linear-gradient(160deg,#2c2c2e 0%,#1d1d1f 55%,#0f0f11 100%);box-shadow:0 26px 60px -34px rgba(0,0,0,.6)}
+.cbn .a3-kachel{background:#fff}
+.cbn .a3-tafel-kopf{background:#fafafb}
+.cbn .a3-balken>span,.cbn .a3-balken[data-ton]>span{background:#1d1d1f;box-shadow:none}
+.cbn .a3-balken[data-ton="hell"]>span{background:#aeaeb2}
+.cbn .a3-rang,.cbn .a3-rang[data-platz]{background:#f2f2f4;color:#1d1d1f;box-shadow:none}
+.cbn .a3-knopf{background:#fff;border-color:#d2d2d7;color:var(--on-tinte)}
+.cbn .a3-knopf:hover{background:#fbfbfd;border-color:#b9b9be}
+.cbn .a3-knopf:is([data-art="haupt"],[data-ton="haupt"],[data-haupt],.haupt){background:var(--on-knopf);border-color:transparent;color:#fff}
+.cbn .a3-reiter{background:rgba(118,118,128,.1);border-color:transparent}
+.cbn .a3-reiter>button[data-an="1"]{color:#1d1d1f;box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.cbn .a3-kachel[data-ton]::before{display:none}
+.cbn .a3-kachel[data-ton="warnung"]::after{content:"";position:absolute;top:14px;right:14px;width:7px;height:7px;border-radius:50%;background:#e5484d}
+.cbn .a3-hinweis{border-color:rgba(0,0,0,.07)}
+
+/* Handy-Karten je Tabellenzeile (.hk) und Rollhinweis im hellen Ton */
+.cbn table.hk>tbody>tr{background:#fff}
+
+/* Die Seiten beginnen an derselben Kante wie Titel und Reiter — kein eigener Rand, keine schmale Mitte. */
+.cbn .cbs :is(.max-w-5xl,.max-w-6xl,.max-w-7xl,[class*="max-w-["],.max-w-screen-xl,.max-w-screen-2xl).mx-auto{max-width:none;padding-left:0;padding-right:0;padding-top:0}
+.cbn .cbs :is(.max-w-2xl,.max-w-3xl,.max-w-4xl).mx-auto:not([role="dialog"] *){margin-left:0;padding-left:0;padding-right:0;padding-top:0}
+/* Einzelne Räume, die im breiteren, hellen Rahmen eine Korrektur brauchen */
+.cbn .cgn-tafel,.cbn .cgl-blatt{background:#fff;border-color:rgba(0,0,0,.05)}
+.cbn .cge{grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr))}
+.cbn .cge-feld.breit{grid-column:1/-1}
+.cbn .pf{height:auto;min-height:0;grid-template-rows:none;grid-auto-rows:auto}
+.cbn .pf-koerper{min-height:60vh}
+.cbn .asx-buehne canvas{filter:grayscale(1) invert(1);opacity:.55}
+.cbn .cz-monat i{background:#1d1d1f;box-shadow:none}
+.cbn .cz-monat i em{background:#aeaeb2}
+
+/* Dunkle Flächen, die dunkel bleiben (Konsole der Diagnose, Kopf der Buchhaltung): darin ist Nebentext hell. */
+.cbn :is(.bg-slate-900,.bg-gray-900,.bg-\[\#0b0f17\],.bg-\[\#0e131d\]) :is(.text-slate-300,.text-slate-400,.text-slate-500,.text-slate-600,.text-gray-400,.text-gray-500){color:#aeaeb2!important}
+/* Die Academy-Bühne ist dunkel gebaut — hier als Ganzes in Hell und Grau gedreht. */
+.cbn [data-fiaon="academy-start"]{filter:invert(1) grayscale(1) brightness(1.08);border-radius:28px;overflow:hidden;min-height:0!important}
+.cbn [data-fiaon="academy-start"]>[aria-hidden="true"]{display:none}
+.cbn .cb-szene .cbs [data-fiaon="academy-start"] h1:not([class*="x"]):not([class*="y"]){color:#fff!important}
+.cbn :is(.ck-suche,.pf-suche) input:focus-visible,.cbk .cbk-feld input:focus-visible{outline:none!important}
+.cbn .ki-buehne,.cbn .mara-glas,.cbn .mara-band{background:#fff;border-color:rgba(0,0,0,.06)}
+
+.cbn .cr :is(.cr-segment,.cr-chips,.cr-haupt) button.an{color:#1d1d1f!important}
+.cbn .wr-raum{border-color:rgba(0,0,0,.07)}
+.cbn .kk-airwallex>.kk-knopf,.cbn .kk-knopf.kk-airwallex{background:#1d1d1f;border-color:#1d1d1f}
+.cbn .kk-chef .kk-link{color:#1d1d1f}
+.cbn .cgr-ring,.cbn .cgr-kreis{background-color:#f2f2f4}
+
+.cbn .asx-schleier{background:linear-gradient(180deg,rgba(255,255,255,0) 40%,rgba(255,255,255,.7) 62%,rgba(255,255,255,.97) 100%)}
+.cbn .asx-leiste span[style]{color:#6e6e73!important}
+
+.cbn .cm-an{background:#fff;border-color:#d2d2d7;color:#6e6e73}
+.cbn :is(.cm-an.ja,.cm-an-ja){background:rgba(48,164,108,.12);border-color:rgba(48,164,108,.4);color:#1f7a50}
+.cbn .mara-chip{display:inline-flex;align-items:center}
+/* Schwebende Knöpfe der Seiten stehen über dem Telefon, nicht darunter. */
+.cbn .cbs .fixed.bottom-6.right-6{bottom:112px}
+
+/* ── Bewegung ── */
+@keyframes cbn-szene{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@keyframes cbn-ein{from{opacity:0}to{opacity:1}}
+@keyframes cbn-hoch{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+@keyframes cbn-auf{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
+
+@media (max-width:899px){
+  .cb.cbn{overflow:clip}
+  .cbn .on-inhalt{padding:0 14px 40px}
+  .cbn-kopf{padding:10px 2px 0;gap:12px}
+  .cbn-titel{font-size:30px}
+  .cbn-kopf p{font-size:15px;margin-top:6px}
+  .cbn-kopf-tun{display:none}
+  .cbn-reiter{width:auto;max-width:none;margin:14px -14px 0;padding:3px 14px;border-radius:0;background:transparent;scroll-padding-inline:14px}
+  .cbn-reiter a{min-height:44px;background:rgba(118,118,128,.1);border-radius:999px;padding:0 17px;font-size:14.5px}
+  .cbn-reiter a.an{background:#fff}
+  .cbn-reiterzeile{margin:14px 0 0}
+  .cbn-reiterzeile>.cbn-reiter{margin:0 -14px}
+  .cbn-verweis{min-height:44px}
+  .cbn .on-punkt{min-height:46px}
+  .cbn .cb-szene{margin-top:16px}
+  .cbn-ort{margin:2px 0 4px;padding:4px 14px;min-height:44px}
+  .cbn-ort span{display:none}
+  .cbn-ort a{min-height:44px;flex:1}
+  .cbn-kachel{border-radius:20px;padding:16px 18px}
+  .cbn-kachel.raum li a{min-height:46px;font-size:15px}
+  .cbn-weiter{justify-content:stretch}.cbn-weiter a{min-height:46px;width:100%;justify-content:center;background:#fff}
+  .cbn .cb-burger{display:grid}
+  .cb.cbn.cb-voll{padding:0;display:flex;flex-direction:column}
+  .cbn.cb-voll .cbn-spalte{flex:1 1 auto}
+  .cbn.cb-voll .on-inhalt{padding-bottom:calc(10px + env(safe-area-inset-bottom))}
+  .cbn.cb-voll .cbn-kopf{display:none}
+  .cbn .cb-szene :is(select,textarea,input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"])){min-height:44px!important;font-size:16px}
+  .cbn-leise a,.cbn .cr-global-weg a{display:inline-flex;align-items:center;min-height:44px}
+  .cbn .cb-szene :is(button,summary,a[class*="knopf"],[role="button"],[role="tab"]):not([role="switch"]):not([class*="h-"]):not([class*="punkt"]){min-height:44px}
+}
+@media (prefers-reduced-motion:reduce){.cbn .cb-szene,.cbn-kopf-text,.cbn-reiter,.cbn-kachel,.cbn-bereich-knopf+.cbn-bereich-liste{animation:none}}
+.cbn .cr-global-weg{margin:0 4px;font:400 13px/1.5 var(--on-schrift);color:var(--on-leise)}
+.cbn .cr-global-weg a{color:var(--on-tinte)}
+/* Die Kundenakte im Chefbüro: nichts klebt, weiße Fläche wie jede Karte. */
+.cbn .pi-als-seite .pi-lade-fest{position:static;top:auto}

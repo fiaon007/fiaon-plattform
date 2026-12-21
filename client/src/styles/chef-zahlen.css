@@ -6,68 +6,68 @@
    ═══════════════════════════════════════════════════════════════════════════ */
 
 .cz { display: grid; gap: 34px; max-width: 1060px; margin: 0 auto; padding: 6px 0 60px; }
-.cz-laedt, .cz-fehler { padding: 60px 0; text-align: center; color: rgba(226, 232, 240, .65); font-size: 14px; }
-.cz-fehler { color: #fda4af; }
+.cz-laedt, .cz-fehler { padding: 60px 0; text-align: center; color: #6e6e73; font-size: 14px; }
+.cz-fehler { color: #b3363b; }
 
 /* ── Der Wert-Hero: die eine Navy-Glas-Bühne ─────────────────────────────── */
 .cz-hero {
   position: relative; overflow: hidden; text-align: center;
   padding: 46px 28px 40px; border-radius: 26px;
-  background: linear-gradient(160deg, rgba(15, 32, 68, .78), rgba(9, 18, 40, .86));
-  border: 1px solid rgba(96, 165, 250, .22);
-  backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
-  box-shadow: 0 30px 80px rgba(2, 6, 23, .55), inset 0 1px 0 rgba(148, 197, 253, .18);
+  background: #fff;
+  border: 1px solid rgba(0, 0, 0, .15);
+  backdrop-filter: none; -webkit-backdrop-filter: none;
+  box-shadow: 0 30px 80px rgba(0, 0, 0, .198), inset 0 1px 0 rgba(0, 0, 0, .054);
 }
 .cz-hero-schein {
   position: absolute; inset: -40% -20% auto; height: 130%; pointer-events: none;
-  background: radial-gradient(60% 55% at 50% 0%, rgba(59, 130, 246, .28), transparent 70%);
+  background: radial-gradient(60% 55% at 50% 0%, rgba(0, 0, 0, .02), transparent 70%);
 }
 .cz-augenbraue {
-  margin: 0 0 10px; font-size: 11.5px; font-weight: 700; letter-spacing: .14em;
-  text-transform: uppercase; color: rgba(147, 197, 253, .85);
+  margin: 0 0 10px; font-size: 11.5px; font-weight: 500; letter-spacing: .14em;
+  text-transform: uppercase; color: #1d1d1f;
 }
 .cz-wert {
   position: relative; margin: 0; font-size: clamp(44px, 7.5vw, 76px); line-height: 1.04;
-  font-weight: 800; letter-spacing: -0.02em; color: #f8fafc;
+  font-weight: 500; letter-spacing: -0.02em; color: #1d1d1f;
   font-variant-numeric: tabular-nums;
-  text-shadow: 0 0 44px rgba(59, 130, 246, .35);
+  text-shadow: none;
 }
-.cz-spanne { margin: 12px 0 0; font-size: 13.5px; color: rgba(203, 213, 225, .75); }
+.cz-spanne { margin: 12px 0 0; font-size: 13.5px; color: #6e6e73; }
 .cz-hero-zeile {
   display: flex; flex-wrap: wrap; justify-content: center; gap: 14px 46px;
-  margin-top: 30px; padding-top: 24px; border-top: 1px solid rgba(148, 197, 253, .14);
+  margin-top: 30px; padding-top: 24px; border-top: 1px solid rgba(0, 0, 0, .15);
 }
 .cz-hero-zeile > div { display: grid; gap: 3px; min-width: 150px; }
-.cz-hero-zeile b { font-size: 22px; color: #e2e8f0; font-variant-numeric: tabular-nums; }
-.cz-hero-zeile span { font-size: 12px; color: rgba(148, 163, 184, .85); }
+.cz-hero-zeile b { font-size: 22px; color: #1d1d1f; font-variant-numeric: tabular-nums; }
+.cz-hero-zeile span { font-size: 12px; color: #6e6e73; }
 
 /* ── Blöcke: dunkle, ruhige Tafeln — bewusst KEIN zweites Glas ───────────── */
 .cz-block {
   padding: 26px 26px 22px; border-radius: 22px;
-  background: rgba(10, 16, 32, .58); border: 1px solid rgba(148, 163, 184, .12);
+  background: #fff; border: 1px solid rgba(0, 0, 0, .08);
 }
 .cz-block > header { margin-bottom: 18px; }
-.cz-block > header h2 { margin: 0; font-size: 19px; color: #f1f5f9; letter-spacing: -.01em; }
-.cz-block > header p { margin: 5px 0 0; font-size: 13px; color: rgba(148, 163, 184, .9); max-width: 68ch; }
+.cz-block > header h2 { margin: 0; font-size: 19px; color: #1d1d1f; letter-spacing: -.01em; }
+.cz-block > header p { margin: 5px 0 0; font-size: 13px; color: #6e6e73; max-width: 68ch; }
 
 .cz-karten { display: grid; gap: 14px; }
 .cz-karten.drei { grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); }
 .cz-karte {
   display: grid; gap: 4px; padding: 18px 18px 16px; border-radius: 16px;
-  background: rgba(15, 23, 42, .55); border: 1px solid rgba(148, 163, 184, .12);
+  background: #fff; border: 1px solid rgba(0, 0, 0, .08);
 }
 .cz-karte small {
-  font-size: 11px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase;
-  color: rgba(148, 163, 184, .85);
+  font-size: 11px; font-weight: 500; letter-spacing: .1em; text-transform: uppercase;
+  color: #6e6e73;
 }
-.cz-karte b { font-size: 26px; color: #f8fafc; font-variant-numeric: tabular-nums; }
-.cz-karte span { font-size: 12.5px; color: rgba(148, 163, 184, .9); }
-.cz-karte.szenario b { color: #bfdbfe; }
+.cz-karte b { font-size: 26px; color: #1d1d1f; font-variant-numeric: tabular-nums; }
+.cz-karte span { font-size: 12.5px; color: #6e6e73; }
+.cz-karte.szenario b { color: #1d1d1f; }
 .cz-karte.szenario.mitte {
-  border-color: rgba(96, 165, 250, .45);
-  background: linear-gradient(160deg, rgba(30, 58, 138, .32), rgba(15, 23, 42, .55));
+  border-color: rgba(0, 0, 0, .15);
+  background: #fff;
 }
-.cz-karte.szenario.mitte b { color: #f8fafc; }
+.cz-karte.szenario.mitte b { color: #1d1d1f; }
 
 /* ── Monatsbalken ────────────────────────────────────────────────────────── */
 .cz-monate {
@@ -78,42 +78,42 @@
 .cz-monat i {
   display: flex; flex-direction: column; justify-content: flex-start;
   width: min(58px, 80%); border-radius: 9px 9px 4px 4px; overflow: hidden;
-  background: linear-gradient(180deg, #3b82f6, #1d4ed8);
-  box-shadow: 0 6px 22px rgba(37, 99, 235, .3);
+  background: linear-gradient(180deg, #2c2c2e, #1d1d1f);
+  box-shadow: 0 6px 22px rgba(0, 0, 0, .09);
 }
-.cz-monat i em { display: block; background: rgba(191, 219, 254, .85); }
-.cz-monat.laufend i { background: linear-gradient(180deg, rgba(59, 130, 246, .55), rgba(29, 78, 216, .55)); outline: 1px dashed rgba(147, 197, 253, .5); outline-offset: 2px; }
-.cz-monat b { font-size: 12.5px; color: #e2e8f0; font-variant-numeric: tabular-nums; white-space: nowrap; }
-.cz-monat span { font-size: 11px; color: rgba(148, 163, 184, .85); white-space: nowrap; }
+.cz-monat i em { display: block; background: #f5f5f7; }
+.cz-monat.laufend i { background: linear-gradient(180deg, rgba(0, 0, 0, .07), rgba(0, 0, 0, .07)); outline: 1px dashed rgba(0, 0, 0, .15); outline-offset: 2px; }
+.cz-monat b { font-size: 12.5px; color: #1d1d1f; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.cz-monat span { font-size: 11px; color: #6e6e73; white-space: nowrap; }
 
 /* ── Vertragsbestand / Abo-Motor ─────────────────────────────────────────── */
 .cz-vertrag { display: grid; gap: 16px; }
 .cz-vertrag-zahlen { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; }
 .cz-vertrag-zahlen > div {
   display: grid; gap: 3px; padding: 16px; border-radius: 14px;
-  background: rgba(15, 23, 42, .55); border: 1px solid rgba(148, 163, 184, .12);
+  background: #fff; border: 1px solid rgba(0, 0, 0, .08);
 }
-.cz-vertrag-zahlen small { font-size: 11px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: rgba(148, 163, 184, .85); }
-.cz-vertrag-zahlen b { font-size: 24px; color: #f8fafc; font-variant-numeric: tabular-nums; }
-.cz-vertrag-zahlen span { font-size: 12.5px; color: rgba(148, 163, 184, .9); }
+.cz-vertrag-zahlen small { font-size: 11px; font-weight: 500; letter-spacing: .1em; text-transform: uppercase; color: #6e6e73; }
+.cz-vertrag-zahlen b { font-size: 24px; color: #1d1d1f; font-variant-numeric: tabular-nums; }
+.cz-vertrag-zahlen span { font-size: 12.5px; color: #6e6e73; }
 .cz-leiste { display: flex; gap: 6px; }
 .cz-leiste i {
   flex: 1; height: 14px; border-radius: 5px;
-  background: rgba(51, 65, 85, .6); border: 1px solid rgba(148, 163, 184, .15);
+  background: #fff; border: 1px solid rgba(0, 0, 0, .08);
 }
-.cz-leiste i.voll { background: linear-gradient(90deg, #2563eb, #3b82f6); border-color: rgba(96, 165, 250, .5); }
-.cz-leiste i.teil { background: linear-gradient(90deg, #2563eb 50%, rgba(51, 65, 85, .6) 50%); }
+.cz-leiste i.voll { background: linear-gradient(90deg, #2c2c2e, #1d1d1f); border-color: rgba(0, 0, 0, .2); }
+.cz-leiste i.teil { background: linear-gradient(90deg, #2c2c2e 50%, #fff 50%); }
 
 .cz-pakete { display: grid; gap: 9px; margin-top: 20px; }
 .cz-paket { display: grid; grid-template-columns: minmax(140px, 220px) 1fr auto; gap: 12px; align-items: center; }
-.cz-paket .name { font-size: 13px; color: #e2e8f0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.cz-paket i { display: block; height: 10px; border-radius: 5px; background: rgba(51, 65, 85, .5); overflow: hidden; }
-.cz-paket i em { display: block; height: 100%; border-radius: 5px; background: linear-gradient(90deg, #1d4ed8, #60a5fa); }
-.cz-paket .zahl { font-size: 12px; color: rgba(148, 163, 184, .9); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.cz-paket .name { font-size: 13px; color: #1d1d1f; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cz-paket i { display: block; height: 10px; border-radius: 5px; background: #fff; overflow: hidden; }
+.cz-paket i em { display: block; height: 100%; border-radius: 5px; background: linear-gradient(90deg, #2c2c2e, #48484a); }
+.cz-paket .zahl { font-size: 12px; color: #6e6e73; font-variant-numeric: tabular-nums; white-space: nowrap; }
 
-.cz-fuss { margin: 14px 2px 0; font-size: 12.5px; line-height: 1.55; color: rgba(148, 163, 184, .85); max-width: 90ch; }
-.cz-fuss b { color: #e2e8f0; }
-.cz-stand { margin: 0; text-align: center; font-size: 12px; color: rgba(100, 116, 139, .9); max-width: 90ch; justify-self: center; }
+.cz-fuss { margin: 14px 2px 0; font-size: 12.5px; line-height: 1.55; color: #6e6e73; max-width: 90ch; }
+.cz-fuss b { color: #1d1d1f; }
+.cz-stand { margin: 0; text-align: center; font-size: 12px; color: #6e6e73; max-width: 90ch; justify-self: center; }
 
 @media (max-width: 640px) {
   .cz-monate { gap: 8px; height: 150px; }
@@ -127,52 +127,52 @@
 .czz-suche {
   display: flex; align-items: center; gap: 8px; flex: 1; min-width: 240px;
   padding: 9px 14px; border-radius: 999px;
-  background: rgba(2, 6, 23, .45); border: 1px solid rgba(148, 163, 184, .18);
-  color: rgba(148, 163, 184, .8);
+  background: #fff; border: 1px solid rgba(0, 0, 0, .13);
+  color: #6e6e73;
 }
-.czz-suche:focus-within { border-color: rgba(96, 165, 250, .5); }
+.czz-suche:focus-within { border-color: rgba(0, 0, 0, .15); }
 .czz-suche input {
   flex: 1; min-width: 0; border: 0; background: transparent; outline: none;
-  color: #e2e8f0; font-size: 13.5px;
+  color: #1d1d1f; font-size: 13.5px;
 }
-.czz-suche input::placeholder { color: #475569; }
-.czz-suche button { border: 0; background: transparent; color: #64748b; cursor: pointer; display: flex; }
-.czz-suche button:hover { color: #e2e8f0; }
+.czz-suche input::placeholder { color: #6e6e73; }
+.czz-suche button { border: 0; background: transparent; color: #6e6e73; cursor: pointer; display: flex; }
+.czz-suche button:hover { color: #1d1d1f; }
 
-.czz-tab-huelle { overflow-x: auto; margin-top: 12px; border-radius: 14px; border: 1px solid rgba(148, 163, 184, .12); }
+.czz-tab-huelle { overflow-x: auto; margin-top: 12px; border-radius: 14px; border: 1px solid rgba(0, 0, 0, .08); }
 .czz-tab { width: 100%; border-collapse: collapse; font-size: 13px; min-width: 640px; }
 .czz-tab th {
-  text-align: left; padding: 11px 14px; font-size: 10.5px; font-weight: 700;
-  letter-spacing: .09em; text-transform: uppercase; color: rgba(148, 163, 184, .8);
-  background: rgba(15, 23, 42, .6); border-bottom: 1px solid rgba(148, 163, 184, .14);
+  text-align: left; padding: 11px 14px; font-size: 10.5px; font-weight: 500;
+  letter-spacing: .09em; text-transform: uppercase; color: #6e6e73;
+  background: #fff; border-bottom: 1px solid rgba(0, 0, 0, .08);
   white-space: nowrap;
 }
 .czz-tab th.r, .czz-tab td.r { text-align: right; }
 .czz-tab td {
-  padding: 11px 14px; border-bottom: 1px solid rgba(148, 163, 184, .08);
-  color: #e2e8f0; vertical-align: top;
+  padding: 11px 14px; border-bottom: 1px solid rgba(0, 0, 0, .08);
+  color: #1d1d1f; vertical-align: top;
 }
 .czz-tab tbody tr { transition: background .15s ease; }
-.czz-tab tbody tr:hover { background: rgba(37, 99, 235, .07); }
-.czz-tab tbody tr.warn { background: rgba(251, 191, 36, .045); }
-.czz-tab tbody tr.warn:hover { background: rgba(251, 191, 36, .09); }
-.czz-tab td.leise { color: rgba(148, 163, 184, .9); }
-.czz-tab td a { color: #93c5fd; text-decoration: none; }
+.czz-tab tbody tr:hover { background: rgba(0, 0, 0, .035); }
+.czz-tab tbody tr.warn { background: rgba(245, 165, 36, .06); }
+.czz-tab tbody tr.warn:hover { background: rgba(245, 165, 36, .063); }
+.czz-tab td.leise { color: #6e6e73; }
+.czz-tab td a { color: #1d1d1f; text-decoration: none; }
 .czz-tab td a:hover { text-decoration: underline; text-underline-offset: 3px; }
-.czz-tab td b { font-variant-numeric: tabular-nums; color: #f8fafc; }
+.czz-tab td b { font-variant-numeric: tabular-nums; color: #1d1d1f; }
 .czz-marke {
   display: block; margin-top: 3px; font-style: normal; font-size: 10.5px;
-  font-weight: 700; letter-spacing: .05em; text-transform: uppercase;
+  font-weight: 500; letter-spacing: .05em; text-transform: uppercase;
 }
-.czz-marke.rot { color: #fda4af; }
-.czz-marke.gelb { color: #fcd34d; }
+.czz-marke.rot { color: #b3363b; }
+.czz-marke.gelb { color: #8a5a00; }
 
 .czz-blaettern { display: flex; align-items: center; justify-content: center; gap: 16px; margin-top: 14px; }
 .czz-blaettern button {
   display: inline-flex; align-items: center; gap: 5px; padding: 8px 14px;
-  border-radius: 10px; border: 1px solid rgba(148, 163, 184, .18);
-  background: rgba(15, 23, 42, .5); color: #cbd5e1; font-size: 12.5px; cursor: pointer;
+  border-radius: 10px; border: 1px solid rgba(0, 0, 0, .13);
+  background: #fff; color: #3a3a3c; font-size: 12.5px; cursor: pointer;
 }
-.czz-blaettern button:hover:not(:disabled) { border-color: rgba(96, 165, 250, .4); color: #fff; }
+.czz-blaettern button:hover:not(:disabled) { border-color: rgba(0, 0, 0, .15); color: #1d1d1f; }
 .czz-blaettern button:disabled { opacity: .35; cursor: default; }
-.czz-blaettern span { font-size: 12.5px; color: rgba(148, 163, 184, .85); }
+.czz-blaettern span { font-size: 12.5px; color: #6e6e73; }

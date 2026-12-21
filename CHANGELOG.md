@@ -5,6 +5,13 @@ Jede Änderung am System bekommt hier einen Eintrag im selben Commit:
 
 ---
 
+## 21.12.2026 — E-568: EIN Chefbüro, 100 % auf FIAON Global
+
+- **Warum:** Justin 09.12.: „fasse mir ALLE Seiten für mein Chefbüro zusammen … jede auch nur kleinste Funktion“; 21.12.: „100 % ausgelegt auf Global … muss wirklich geil sein, um darin arbeiten zu können … Privatkunden … eine eigene Seite, abgeschirmt“.
+- **Was jetzt gilt:** Ein Rahmen wie das neue Office (hell, ohne Blau): Leiste mit sechs Bereichen Heute · FIAON Global · Geld · KI & Automatik · Team · System, jeder Raum mit Reitern, jede alte Adresse öffnet den richtigen Raum und Reiter. „Heute“ zeigt oben die dunkle Karte „Als Nächstes“, darunter wer wartet (Prüfungen, Gespräche, Rückrufe, Leads, Fristen), jede Zeile mit Anrufen/WhatsApp/Mail/Akte. Privatkunden: ein stiller Eintrag ganz unten mit eigenem Bereich (eigene Leiste, Suche, „Zurück zum Chefbüro“). ⌘K zeigt Firmenkunden zuerst. Die Global-Regeln (Gespräche, Provision, Steuer) stehen unter Einstellungen › Regeln Global. /admin-Seiten mit Zwilling im Chefbüro öffnen dort, aber nur für dort Angemeldete mit passender Stufe. Rechte, Stufen, PIN/TAN, Geldwege und Server unverändert.
+- **Sicherheit:** Die alte Liste /api/nda/admin/acceptances war ohne Anmeldung erreichbar (zuletzt leer) — abgeschaltet (410).
+- **Wo:** `client/src/components/admin/{chefbuero-raeume.ts,ChefShell,ChefHeute,ChefPrivat,AdminUmzug}.tsx`, `client/src/pages/chef.tsx`, `client/src/App.tsx` (eine Stelle), `client/src/styles/chefbuero-neu.css`, `chef-heute.css`, `chef-geteilt-hell.css`, `chefbuero-neutral.css` (erzeugt mit `scripts/chefbuero-neutral-bauen.ts`), Prüfstand `scripts/pruef-e568-chefbuero.ts`.
+
 ## 21.12.2026 — E-567: Bestand, Collections, Leitung und Akte-Tür im neuen Office
 
 - **Warum:** Die letzten vier Räume liefen noch im alten dunklen Look.

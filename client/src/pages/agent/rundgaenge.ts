@@ -1953,7 +1953,7 @@ export const RUNDGANG_GLOBAL_AUFTRAEGE: RundgangSchritt[] = [
     ziel: ".cg-knopf-zustaendig",
     titel: "Zuständig ändern.",
     text: "Die offene Aufgabe wandert mit, die neue Person bekommt eine Mail und steht ab dann als Ansprechpartner in den Kundenmails. "
-      + "Wer NEUE Aufträge bekommt, steht bei den Schaltern im Raum Rückholung (FIAON Global) — dort auch Provisionssatz und "
+      + "Wer NEUE Aufträge bekommt, steht bei den Schaltern im Chefbüro unter Einstellungen › Regeln Global — dort auch Provisionssatz und "
       + "Umsatzsteuer-Modus der Rechnung.",
   },
   {
@@ -2227,7 +2227,7 @@ export const RUNDGANG_CHEF_GLOBAL_KUNDEN: RundgangSchritt[] = [
       + "„Nicht erreicht“ fragt in einer Zeile nach: Wurde das Unternehmen schon persönlich angeschrieben, setz den Haken „Kunde schon "
       + "persönlich angeschrieben — keine Mail und keine WhatsApp“ — dann geht keine zweite Nachricht raus, und der Verlauf vermerkt es.",
     tipp: "Eine halbe Stunde nach dem Gespräch bekommt die zuständige Person die Aufgabe „Ergebnis fehlt“ — ist sie nicht da, die Vertretung. "
-      + "Steht am nächsten Werktag um 9 Uhr noch nichts da, erinnert dich das System. Die Vertretung legst du unter Rückholung › FIAON Global fest.",
+      + "Steht am nächsten Werktag um 9 Uhr noch nichts da, erinnert dich das System. Die Vertretung legst du unter Chefbüro › Einstellungen › Regeln Global fest.",
   },
   // 17.11.2026 (Wunsch Florentine) mitgezogen: „Kundenakte öffnen“ neben jedem Gespräch.
   {
@@ -2254,7 +2254,7 @@ export const RUNDGANG_CHEF_GLOBAL_KUNDEN: RundgangSchritt[] = [
       + "Das Ergebnis trägt ein, wer das Gespräch geführt hat — hier oder im Kalender. Die Gesprächsperson bekommt dazu eine halbe "
       + "Stunde nach dem Gespräch die Aufgabe „Ergebnis fehlt“; bei deinen eigenen Lead-Gesprächen fragt am nächsten Werktag um 9 Uhr "
       + "die zuständige Person bei dir nach. Kein ARAS-Anruf für Leads — die Erinnerungen an den Lead kommen per Mail.",
-    tipp: "Wer die Gespräche führt und wie viele es am Tag sein dürfen (Lead-Gespräche und gesamt), steht unter Rückholung › FIAON Global. "
+    tipp: "Wer die Gespräche führt und wie viele es am Tag sein dürfen (Lead-Gespräche und gesamt), steht unter Chefbüro › Einstellungen › Regeln Global. "
       // E-476 Scheibe 5 (05.11.2026, Entscheidung 3A) mitgezogen: die Adresse für Daniels Lead-Meldungen und die Übersicht.
       // E-556 (08.12.2026): Vorher mit dem Vornamen des Erstkontakts → nachher ohne Mitarbeiter-Namen (öffentliches Repo, Bauplan Regel 4).
       + "Dort steht auch „Lead-Meldungen an“: Die Meldungen zu jedem Lead (und die Erinnerung, wenn ein Lead wartet) gehen an diese "
@@ -3532,7 +3532,7 @@ export const RUNDGANG_LEAD_MOTOR: RundgangSchritt[] = [
       + "Schluss ist bei Termin, Antwort, „keine Mails\u201c, einem Anruf-Ergebnis im Cockpit oder wenn er Kunde wird. Antworten "
       + "landen bei Justin; das Cockpit bekommt eine Zeile, die zuständige Person EINEN Rückruf-Auftrag (keinen bei Termin oder wenn "
       + "Justin selbst im Faden schreibt). „kein Interesse\u201c heißt auch: kein Anruf mehr. Führt gerade jemand anderes die Erstgespräche "
-      + "(Rückholung › FIAON Global), gehen die Mails trotzdem aus js@ und nennen diese Person; nur ohne mailtauglichen Namen wartet "
+      + "(Chefbüro › Einstellungen › Regeln Global), gehen die Mails trotzdem aus js@ und nennen diese Person; nur ohne mailtauglichen Namen wartet "
       + "die Willkommens-Mail. Höchstens 20 Willkommens-Mails am Tag (einstellbar) — darüber schlägt der Lead-Wächter an.",
     tipp: "Zwei Schalter, Vorgabe aus (dazu der Not-Aus „Antworten in js@ lesen“). Erst den Prüfversand lesen, dann einschalten: Das Einschalten setzt den Zählbeginn — "
       + "Leads von vorher bekommen nie eine automatische Mail (für sie gibt es Entwürfe in js@ per Skript). „Vorschau“ zeigt jede "
@@ -3576,7 +3576,7 @@ export const RUNDGANG_LEAD_MOTOR: RundgangSchritt[] = [
   {
     ziel: ".lm-takt",
     titel: "Der Takt des Erstkontakts: kein Lead wartet mehr unbemerkt.",
-    text: "Jeder neue Business-Lead geht als kurze Lead-Meldung an die Adresse „Lead-Meldungen an“ (Rückholung › FIAON Global, heute "
+    text: "Jeder neue Business-Lead geht als kurze Lead-Meldung an die Adresse „Lead-Meldungen an“ (Chefbüro › Einstellungen › Regeln Global, heute "
       + "die Firmenadresse des Erstkontakts) — nie an eine private; ein zweiter Eingang desselben Leads bekommt keine zweite. Reagiert niemand "
       + "(Auftrag nicht geöffnet, kein Anruf), erinnert das System diese Adresse nach 15 Minuten in der Dienstzeit (Mo–Fr 9–18 Uhr; mehrere "
       + "Leads in EINER Mail), schreibt dir nach 60 Minuten eine Zeile und gibt der Vertretung den Rückruf; nach 120 Minuten ohne "

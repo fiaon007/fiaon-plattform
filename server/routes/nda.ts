@@ -233,6 +233,9 @@ router.get("/verify", async (req: Request, res: Response) => {
 // GET /api/nda/admin/acceptances — admin list (protectable later)
 // ---------------------------------------------------------------------------
 router.get("/admin/acceptances", async (req: Request, res: Response) => {
+  // E-568 (21.12.2026): abgeschaltet. Die Liste (Name, E-Mail, Firma, IP) war ohne jede Anmeldung abrufbar; es gibt keinen
+  // Aufrufer mehr. Wer sie braucht, liest sie im Chefbüro über die Datenbank. Der Rest unten bleibt als Nachweis stehen.
+  return res.status(410).json({ ok: false, message: "Abgeschaltet." });
   try {
     const limit = Math.min(parseInt(req.query.limit as string) || 200, 500);
     const offset = parseInt(req.query.offset as string) || 0;

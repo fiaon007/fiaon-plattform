@@ -528,6 +528,8 @@ export interface RufLage {
   art: "heute" | "ab" | "persoenlich" | "versucht";
   /** Bei „ab“: der Tag (Berlin), an dem er ab 9 Uhr anruft. */
   abTag?: Date | null;
+  /** E-611 (21.12.2026): Justin hat selbst angerufen (nur bei „versucht“) — die Mail kommt aus js@, also „ich“ statt „mein Kollege …“. */
+  selbst?: boolean;
 }
 
 /**
@@ -548,6 +550,10 @@ function rufMitGespraechsperson(r: RufLage, sprache: LeadSprache, gp: string | n
  */
 export function rufSatz(r: RufLage, sprache: LeadSprache, gp?: string | null): string {
   const en = sprache === "en";
+  if (r.selbst && r.art === "versucht") {
+    return en ? "I have already tried to call you and will gladly get in touch again personally."
+      : "Ich habe schon versucht, Sie anzurufen, und melde mich gern noch einmal persönlich bei Ihnen.";
+  }
   if (!r.kollege) {
     return en ? "If you have not chosen a time by then, we will get in touch with you personally."
       : "Falls Sie bis dahin noch keinen Termin gewählt haben, melden wir uns persönlich bei Ihnen.";
@@ -889,8 +895,11 @@ export interface NachfassEingang {
   /** Wann das Willkommen hinausging. */
   willkommenAm: Date;
   jetzt: Date;
-  /** Hat die zuständige Person angerufen und ihn nicht erreicht (nicht erreicht/Mailbox)? Dann sagt N1 genau das. */
-  anrufVersuch?: { am: Date; kollege: string; weiblich?: boolean } | null;
+  /**
+   * Hat jemand angerufen und ihn nicht erreicht (nicht erreicht/Mailbox)? Dann sagt N1 genau das. E-611 (21.12.2026): genannt wird, wer WIRKLICH
+   * angerufen hat (`selbst` = Justin, die Mail ist von ihm) — vorher stand dort immer die zuständige Person, auch wenn Justin angerufen hatte.
+   */
+  anrufVersuch?: { am: Date; kollege: string; weiblich?: boolean; selbst?: false } | { am: Date; selbst: true } | null;
   /** Was wir von ihm haben: Formular-Antworten, eine Nachricht — oder nichts. */
   angaben: "antworten" | "nachricht" | null;
   /** Brauchbarer Firmenname (für N3) — sonst null. Steht nur ohne Adresse im Text (firmaFuerText). */
@@ -939,7 +948,10 @@ export function nachfassText(stufe: 1 | 2 | 3, e: NachfassEingang): LeadMailText
   // E-556 Runde 2: das Land (fehlt `land`, gilt Deutschland wie vorher).
   const fassung = landFassung(e.land !== undefined ? leadLand(e.land) : "DE");
   if (stufe === 1) {
-    if (e.anrufVersuch) {
+    if (e.anrufVersuch?.selbst) {
+      const wann = tagBezug(e.anrufVersuch.am, e.jetzt, e.sprache).wort;
+      bloecke.push({ art: "absatz", text: en ? `I tried to call you ${wann}, unfortunately without luck.` : `ich habe ${wann} versucht, Sie anzurufen, leider ohne Glück.` });
+    } else if (e.anrufVersuch) {
       const wer = en ? `my colleague ${e.anrufVersuch.kollege}` : `${e.anrufVersuch.weiblich ? "meine Kollegin" : "mein Kollege"} ${e.anrufVersuch.kollege}`;
       const wann = tagBezug(e.anrufVersuch.am, e.jetzt, e.sprache).wort;
       bloecke.push({ art: "absatz", text: en ? `My colleague ${e.anrufVersuch.kollege} tried to call you ${wann}, unfortunately without luck.` : `${wer} hat ${wann} versucht, Sie anzurufen, leider ohne Glück.` });

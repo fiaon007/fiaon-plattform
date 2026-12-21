@@ -20,6 +20,10 @@
 // EIN GESPRÄCH, EIN ERGEBNIS: Justins Klick, die KI und die Technik wollen dasselbe Feld. Wer bucht, holt sich zuerst den Anspruch
 // (UPDATE … WHERE ergebnis IS NULL RETURNING) — nur einer bekommt ihn. Justins Wahl darf danach berichtigen, was KI oder Technik
 // eingetragen haben; die alte Anruf-Zeile wird dabei zur Notiz, damit nie zwei Anrufe für ein Gespräch zählen.
+//
+// UND EIN SPÄTERES ERGEBNIS SCHLÄGT EIN FRÜHERES: KI und Technik tragen nichts ein, wenn an der Karte seit dem Gespräch schon jemand etwas
+// eingetragen hat oder ein neueres Gespräch lief (spaeterSchonEingetragen). Vorher machte eine KI, die erst nach ihrer Pause las, aus Justins
+// Nein wieder ein „Interesse“.
 // ═══════════════════════════════════════════════════════════════════════════
 import { sqlPool } from "./db-pool";
 import { berlinToday, berlinPlusTage, parseBerlinInput } from "./fiaon-time";
@@ -28,10 +32,11 @@ import { kapitalCAnfrageWartet } from "@shared/fiaon-global-angebot-kapital-c-an
 import { SELBST_PRUEFUNG_WER } from "@shared/fiaon-lead-selbst-pruefung";
 import { firmaBrauchbar, landAusTelefon, protokollOhneRahmen, PROTOKOLL_WORT } from "@shared/fiaon-global-lead";
 import {
-  DIALER_GRUPPEN, DIALER_ERGEBNIS_TEXT, DIALER_MAIL_LIEGT, dialerEinordnen, dialerSortieren, dialerGruppenZaehlen, dialerTerminWaehlen, dialerEinstieg, dialerErgebnisPlan, dialerRueckrufPruefen,
+  DIALER_GRUPPEN, DIALER_ERGEBNIS_TEXT, DIALER_MAIL_LIEGT, DIALER_TAG_AB_STD, dialerEinordnen, dialerSortieren, dialerGruppenZaehlen, dialerTerminWaehlen, dialerEinstieg, dialerNachtRest, dialerRueckrufPruefen, dialerRuhetag,
   type DialerAnruf, type DialerAngebot, type DialerEreignis, type DialerErgebnis, type DialerKey, type DialerKi, type DialerKiStatus,
   type DialerLage, type DialerLead, type DialerListe, type DialerOffen, type DialerZeile,
 } from "@shared/fiaon-global-dialer";
+import { istFeiertag } from "@shared/fiaon-feiertage";
 import { websiteKandidaten, suchLinks, websiteSauber, hostAus, type WebsiteKandidat } from "@shared/fiaon-lead-website";
 
 type Lauf = typeof sqlPool;
@@ -112,6 +117,9 @@ export function dialerBereit(): Promise<void> {
         // log_id: die eine Anruf-Zeile im Firmenverlauf, die zu diesem Gespräch gehört. Nur damit lässt sich ein Ergebnis der KI
         // berichtigen, ohne dass zwei Anrufe für ein Gespräch dastehen.
         await tx`ALTER TABLE fiaon_dialer_anruf ADD COLUMN IF NOT EXISTS log_id INTEGER`;
+        // Gleich Migration 146: liegt das Gespräch gerade vor Justin, hat er „Später entscheiden“ geklickt, welche Aufträge schloss sein Ergebnis.
+        await tx`ALTER TABLE fiaon_dialer_anruf ADD COLUMN IF NOT EXISTS offen_bis TIMESTAMPTZ, ADD COLUMN IF NOT EXISTS spaeter_am TIMESTAMPTZ,
+          ADD COLUMN IF NOT EXISTS auftraege_zu JSONB NOT NULL DEFAULT '[]'::jsonb`;
         await tx`ALTER TABLE fiaon_firmen_leads
           ADD COLUMN IF NOT EXISTS rueckruf_agent_id INTEGER,
           ADD COLUMN IF NOT EXISTS website_stufe TEXT,
@@ -141,6 +149,41 @@ export async function dialerAnrufAnlegen(ein: { callId: number; firmaId: number 
     ON CONFLICT (call_id) DO NOTHING`;
 }
 
+/**
+ * Wartet an dieser Karte noch ein Gespräch auf sein Ergebnis — oder läuft gerade eines? Dann geht keine automatische Nachfass-Mail hinaus
+ * (nachfassSenden, fiaon-global-lead-post.ts). Verlangt der Lead, nicht mehr kontaktiert zu werden, wartet sie ohne Frist, bis Justin entschieden hat.
+ */
+export async function dialerGespraechOffen(firmaId: number, lauf: Lauf = sqlPool): Promise<boolean> {
+  const [z] = (await lauf`
+    SELECT 1 AS da FROM fiaon_dialer_anruf d JOIN fiaon_calls c ON c.id = d.call_id
+     WHERE d.firma_id = ${firmaId} AND d.uebernommen_am IS NULL
+       AND (d.ki->>'keinKontakt' = 'true'
+         OR (c.status IN ('gewaehlt', 'laeuft') AND c.beginn > NOW() - INTERVAL '75 minutes')
+         OR (d.ergebnis IS NULL AND c.status = 'beendet' AND d.created_at > NOW() - INTERVAL '14 days'
+             AND NOT EXISTS (SELECT 1 FROM fiaon_firmen_log l WHERE l.firma_id = d.firma_id AND l.art = 'anruf' AND l.created_at >= c.beginn)))
+     LIMIT 1`.catch(() => [])) as any[];
+  return !!z;
+}
+
+// ═══════════════════════════════════════════════════════════════════════════
+// DARF DIE KI ALLEIN EINTRAGEN? — der Schalter (fiaon_settings „dialer_ki_allein“, Vorgabe: aus)
+//
+// Lesen, protokollieren und vorschlagen tut die KI immer. Ein Ergebnis ohne Justins Klick bucht sie erst, wenn er den Schalter auf der Seite
+// umlegt — nachdem gemessen ist, wie gut sie echte Gespräche liest.
+// ═══════════════════════════════════════════════════════════════════════════
+export const KI_ALLEIN_SCHLUESSEL = "dialer_ki_allein";
+export async function dialerKiAlleinAn(lauf: Lauf = sqlPool): Promise<boolean> {
+  const [z] = (await lauf`SELECT value FROM fiaon_settings WHERE key = ${KI_ALLEIN_SCHLUESSEL}`.catch(() => [])) as any[];
+  return String(z?.value ?? "").trim() === "an";
+}
+export async function dialerEinstellung(body: any): Promise<DialerErg<{ kiAllein: boolean; meldung: string }>> {
+  if (typeof body?.kiAllein !== "boolean") return nein(400, "Bitte „an“ oder „aus“ wählen.");
+  await sqlPool`
+    INSERT INTO fiaon_settings (key, value, updated_at) VALUES (${KI_ALLEIN_SCHLUESSEL}, ${body.kiAllein ? "an" : "aus"}, NOW())
+    ON CONFLICT (key) DO UPDATE SET value = EXCLUDED.value, updated_at = NOW()`;
+  return { ok: true, kiAllein: body.kiAllein, meldung: body.kiAllein ? "Die KI trägt Eindeutiges jetzt allein ein." : "Die KI schlägt nur noch vor." };
+}
+
 // ═══════════════════════════════════════════════════════════════════════════
 // LESEN: EINE ABFRAGE JE QUELLE, NIE JE LEAD
 // ═══════════════════════════════════════════════════════════════════════════
@@ -160,7 +203,11 @@ export interface Roh {
   website: { karte: string | null; falsch: string[]; eigeneWorte: string; notizen: string; dossiers: any[]; mails: string[]; firmaRoh: string; ort: string | null };
   anfrageId: number | null;
 }
-export interface Bestand { jetzt: Date; heute: string; zeilen: Roh[]; luecken: string[]; hinweisSatz: string; frei: string }
+export interface Bestand {
+  jetzt: Date; heute: string; zeilen: Roh[]; luecken: string[]; hinweisSatz: string; frei: string; kiAllein: boolean;
+  /** Angebot → Karte: Bekam ein Angebot erst nach dem Anruf eine Karte, gehört das Gespräch jetzt dorthin. */
+  karteZuAngebot: Map<number, number>;
+}
 
 const RUECKRUF_IM_TEXT = "Rückruf vereinbart:";
 /** So beginnt eine Anruf-Notiz an einem Angebot ohne Karte — dort gibt es kein Anruf-Protokoll, nur Notizen (siehe notizAmAngebot). */
@@ -238,7 +285,7 @@ export async function dialerBestand(opt: { nur?: DialerKey | null; jetzt?: Date 
       const { kontaktSperrenListe } = await import("./fiaon-kontakt-sperre");
       return (await kontaktSperrenListe({ limit: 500 }, lauf)).aktiv as any[];
     })().catch(fehlt("die Kontakt-Sperren")),
-    lauf`SELECT key, value FROM fiaon_settings WHERE key IN ('telefon_hinweis_satz', 'telefon_freiliste')`.catch(fehlt("die Einstellungen")) as Promise<any[]>,
+    lauf`SELECT key, value FROM fiaon_settings WHERE key IN ('telefon_hinweis_satz', 'telefon_freiliste', ${KI_ALLEIN_SCHLUESSEL})`.catch(fehlt("die Einstellungen")) as Promise<any[]>,
   ]);
   const einstellung = (k: string) => String(einst.find((z) => z.key === k)?.value ?? "").trim();
   const { HINWEIS_VORGABE } = await import("./fiaon-telefon-zusage");
@@ -285,7 +332,11 @@ export async function dialerBestand(opt: { nur?: DialerKey | null; jetzt?: Date 
     .filter((l) => l[0].status !== "angenommen");
 
   // ── Welche Leads brauchen die zweite Welle? ──
-  const wahl = opt.nur ? dialerKeyLesen(opt.nur) : null;
+  const karteZuAngebot = new Map(angebote.flatMap((a) => (a.firmaId !== null ? [[a.id, a.firmaId] as const] : [])));
+  const roheWahl = opt.nur ? dialerKeyLesen(opt.nur) : null;
+  // Ein Angebot, das inzwischen eine Karte hat, ist unter seinem alten Schlüssel (a9) nicht verschwunden — es steht jetzt an der Karte.
+  const umgezogen = roheWahl?.angebotId ? karteZuAngebot.get(roheWahl.angebotId) : undefined;
+  const wahl = umgezogen ? dialerKeyLesen(`k${umgezogen}`) : roheWahl;
   const kartenJetzt = wahl ? karten.filter((f) => Number(f.id) === wahl.firmaId) : karten;
   const ohneJetzt = wahl ? ohneKarte.filter((l) => l.some((a) => a.id === wahl.angebotId)) : ohneKarte;
   const ids = zahlen(kartenJetzt.map((f) => f.id));
@@ -293,11 +344,11 @@ export async function dialerBestand(opt: { nur?: DialerKey | null; jetzt?: Date 
   const pids = zahlen([...kartenJetzt.map((f) => f.person_id), ...angebote.filter((a) => angebotIds.includes(a.id)).map((a) => a.personId)]);
   const mails = Array.from(new Set([...kartenJetzt.map((f) => String(f.email || "")), ...angebote.filter((a) => angebotIds.includes(a.id)).map((a) => a.email ?? "")].filter(Boolean)));
   const nummern = Array.from(new Set([...kartenJetzt.map((f) => telefonSchluessel(f.telefon)), ...ohneJetzt.flat().map((a) => telefonSchluessel(a.telefon))].filter((x): x is string => !!x)));
-  const leer: Bestand = { jetzt, heute, zeilen: [], luecken, hinweisSatz: satz.length > 10 ? satz : HINWEIS_VORGABE, frei: einstellung("telefon_freiliste") };
+  const leer: Bestand = { jetzt, heute, zeilen: [], luecken, hinweisSatz: satz.length > 10 ? satz : HINWEIS_VORGABE, frei: einstellung("telefon_freiliste"), kiAllein: einstellung(KI_ALLEIN_SCHLUESSEL) === "an", karteZuAngebot };
   if (!ids.length && !ohneJetzt.length) return leer;
 
   // ── Welle 2 ──
-  const [log, anfragen, dossiers, termine, wa, auftraege, worte, aufrufe, gelesen, notizen] = await Promise.all([
+  const [log, anfragen, dossiers, termine, wa, auftraege, worte, aufrufe, gelesen, notizen, gespraeche] = await Promise.all([
     // Anrufe OHNE Zeitfenster und OHNE Protokoll. Das Protokoll (art protokoll, im Altbestand anruf/protokoll) zählt nur als Beleg für ein
     // Gespräch — sonst hieße das letzte Ergebnis „protokoll“, und jedes Gespräch zählte doppelt.
     lauf`
@@ -401,6 +452,12 @@ export async function dialerBestand(opt: { nur?: DialerKey | null; jetzt?: Date 
        WHERE bezug_art = 'angebot' AND entfernt_am IS NULL AND bezug_id = ANY(${ohneJetzt.flat().map((a) => String(a.id))}::text[])
          AND (text LIKE 'Anruf: %' OR text LIKE ${`${WEBSITE_FALSCH}%`} OR text LIKE ${`${WEBSITE_JA}%`} OR COALESCE(wiedervorlage_text, '') LIKE ${`${RUECKRUF_IM_TEXT}%`})
        ORDER BY erstellt_am DESC LIMIT 400`.catch(fehlt("die Notizen zu Angeboten")) as Promise<any[]> : Promise.resolve([] as any[]),
+    // Gespräche von dieser Seite, deren Ergebnis noch fehlt: Der Verlauf kennt sie nicht, telefoniert ist trotzdem (KI-Pause, „Weiter ohne Ergebnis“).
+    lauf`
+      SELECT d.firma_id, d.angebot_id, c.beginn FROM fiaon_dialer_anruf d JOIN fiaon_calls c ON c.id = d.call_id
+       WHERE d.ergebnis IS NULL AND d.uebernommen_am IS NULL AND c.status = 'beendet' AND d.created_at > NOW() - INTERVAL '14 days'
+         AND (d.firma_id = ANY(${ids}::int[]) OR d.angebot_id = ANY(${angebotIds}::int[]))
+       ORDER BY c.beginn DESC`.catch(fehlt("die Gespräche ohne Ergebnis")) as Promise<any[]>,
   ]);
 
   // ── Zusammensetzen ──
@@ -435,6 +492,12 @@ export async function dialerBestand(opt: { nur?: DialerKey | null; jetzt?: Date 
     return waMs >= mailMs ? { am: iso(w.rein_am)!, kanal: "whatsapp", text: w.rein_text ? String(w.rein_text) : null } : { am: iso(a.antwort_offen_am)!, kanal: "mail", text: a.antwort_text ? String(a.antwort_text) : null };
   };
 
+  const ohneErgebnisAus = (firmaId: number | null, ang: readonly AngebotRoh[]): DialerLage["ohneErgebnis"] => {
+    const g = gespraeche.find((x) => (zahl(x.firma_id) ? Number(x.firma_id) === firmaId : ang.some((a) => a.id === Number(x.angebot_id))));
+    const am = iso(g?.beginn);
+    return am ? { am } : null;
+  };
+
   const zeilen: Roh[] = [];
   for (const f of kartenJetzt) {
     const id = Number(f.id);
@@ -444,6 +507,8 @@ export async function dialerBestand(opt: { nur?: DialerKey | null; jetzt?: Date 
     const personIds = zahlen([personId, ...eigene.map((x) => x.personId)]);
     const letzter = l.letzter ? objekt(l.letzter) : null;
     const letzterAnruf = letzter?.am ? { ergebnis: String(letzter.ergebnis ?? ""), am: iso(letzter.am)!, von: vorname(letzter.von) } : null;
+    const gespraech = ohneErgebnisAus(id, eigene);
+    const ohneErgebnis = gespraech && ms(gespraech.am) > ms(letzterAnruf?.am) ? gespraech : null;
     const termin = terminAus(termine.filter((t) => Number(t.firma_id) === id || (!zahl(t.firma_id) && personId !== null && Number(t.person_id) === personId)));
     const ansprech = text(f.ansprechpartner, 120), firmaRoh = text(ds.find((d) => d.anzeige)?.anzeige || f.firma, 160);
     // Ein Rückruf an einem Angebot (Seite „Offene Angebote“) gilt, solange danach niemand mehr angerufen hat.
@@ -462,15 +527,15 @@ export async function dialerBestand(opt: { nur?: DialerKey | null; jetzt?: Date 
       status: String(f.status || "neu"),
       hatAuftrag: auftrag.hatAuftrag, auftragZahlungOffen: auftrag.zahlungOffen,
       angebote: eigene.map(angebotFuerLage),
-      anrufe: Number(l.anrufe) || 0, jeErreicht: !!l.erreicht, jeInteresse: !!l.interesse,
-      letzterAnruf, letztesKeinInteresseAm: iso(l.kein_interesse_am),
+      anrufe: (Number(l.anrufe) || 0) + (ohneErgebnis ? 1 : 0), jeErreicht: !!l.erreicht, jeInteresse: !!l.interesse,
+      letzterAnruf, ohneErgebnis, letztesKeinInteresseAm: iso(l.kein_interesse_am),
       gespraechGefuehrt: !!l.gefuehrt_am || termin?.status === "erledigt", hatProtokoll: !!l.protokoll,
       termin: termin ? { beginn: termin.beginn, status: termin.status } : null,
       rueckrufUm: iso(f.rueckruf_um) ?? (rueckruf?.zeit ? iso(parseBerlinInput(`${rueckruf.tag}T${rueckruf.zeit}`)) : null),
       rueckrufTag: f.rueckruf_um ? null : vereinbart ? wiedervorlage : rueckruf && !rueckruf.zeit ? rueckruf.tag : null,
       wiedervorlage,
-      nachrichtOffen: nachrichtAus(f.telefon, a, Math.max(ms(l.regung_am), ms(letzterAnruf?.am))),
-      selbstVorgemerkt: selbstMs > 0 && selbstMs > Math.max(ms(l.kontakt_am), ms(l.gefuehrt_am), ms(letzterAnruf?.am)),
+      nachrichtOffen: nachrichtAus(f.telefon, a, Math.max(ms(l.regung_am), ms(letzterAnruf?.am), ms(ohneErgebnis?.am))),
+      selbstVorgemerkt: selbstMs > 0 && selbstMs > Math.max(ms(l.kontakt_am), ms(l.gefuehrt_am), ms(letzterAnruf?.am), ms(ohneErgebnis?.am)),
       wunschweg: /E-Mail/i.test(weg) ? "mail" : /WhatsApp/i.test(weg) ? "whatsapp" : /Telefon/i.test(weg) ? "telefon" : null,
       eingangAm: iso(a?.eingang_am) ?? iso(f.global_am) ?? iso(f.created_at) ?? jetzt.toISOString(),
     };
@@ -499,6 +564,8 @@ export async function dialerBestand(opt: { nur?: DialerKey | null; jetzt?: Date 
       ...eigeneNotizen.flatMap((n) => { const m = ANRUF_NOTIZ.exec(String(n.text ?? "")); return m ? [{ am: iso(n.erstellt_am)!, ergebnis: String(ERGEBNIS_AUS_TEXT.get(m[1])), von: vorname(n.erstellt_von) }] : []; }),
     ].sort((x, y) => y.am.localeCompare(x.am));
     const letzterAnruf = anrufe[0] ?? null;
+    const gespraech = ohneErgebnisAus(null, l);
+    const ohneErgebnis = gespraech && ms(gespraech.am) > ms(letzterAnruf?.am) ? gespraech : null;
     const amAngebot = l.map((x) => x.kontakte[0]).find((k) => k?.ergebnis === "rueckruf" && ms(k.am) + 120_000 >= ms(letzterAnruf?.am));
     const alsNotiz = eigeneNotizen.find((n) => !n.erledigt_am && String(n.wiedervorlage_text ?? "").startsWith(RUECKRUF_IM_TEXT) && ms(n.erstellt_am) + 120_000 >= ms(letzterAnruf?.am));
     const rueckruf = rueckrufTeile(amAngebot?.rueckrufUm) ?? (alsNotiz ? rueckrufTeile(`${tagText(alsNotiz.wiedervorlage_am)} ${/(\d{2}:\d{2}) Uhr/.exec(String(alsNotiz.wiedervorlage_text))?.[1] ?? ""}`) : null);
@@ -515,12 +582,12 @@ export async function dialerBestand(opt: { nur?: DialerKey | null; jetzt?: Date 
         // Ohne Karte gibt es keinen Status — „kein Interesse“ und „falsche Nummer“ stehen nur in der letzten Anruf-Notiz.
         status: letzterAnruf?.ergebnis === "erreicht_kein_interesse" ? "kein_interesse" : letzterAnruf?.ergebnis === "nummer_falsch" ? "ungueltig" : null,
         hatAuftrag: auftrag.hatAuftrag, auftragZahlungOffen: auftrag.zahlungOffen, angebote: l.map(angebotFuerLage),
-        anrufe: anrufe.length, jeErreicht: anrufe.some((x) => x.ergebnis.startsWith("erreicht")), jeInteresse: anrufe.some((x) => x.ergebnis === "erreicht_interesse" || x.ergebnis === "erreicht_termin"),
-        letzterAnruf, letztesKeinInteresseAm: letztesNein?.am ?? null, gespraechGefuehrt: false, hatProtokoll: false,
+        anrufe: anrufe.length + (ohneErgebnis ? 1 : 0), jeErreicht: anrufe.some((x) => x.ergebnis.startsWith("erreicht")), jeInteresse: anrufe.some((x) => x.ergebnis === "erreicht_interesse" || x.ergebnis === "erreicht_termin"),
+        letzterAnruf, ohneErgebnis, letztesKeinInteresseAm: letztesNein?.am ?? null, gespraechGefuehrt: false, hatProtokoll: false,
         termin: termin ? { beginn: termin.beginn, status: termin.status } : null,
         rueckrufUm: rueckruf?.zeit ? iso(parseBerlinInput(`${rueckruf.tag}T${rueckruf.zeit}`)) : null, rueckrufTag: rueckruf && !rueckruf.zeit ? rueckruf.tag : null,
         wiedervorlage: letzterAnruf && plusTage ? berlinPlusTage(plusTage, new Date(letzterAnruf.am)) : null,
-        nachrichtOffen: nachrichtAus(h.telefon, null, ms(letzterAnruf?.am)), selbstVorgemerkt: false, wunschweg: null, eingangAm: l.map((x) => x.erstelltAm).filter(Boolean).sort()[0] ?? jetzt.toISOString(),
+        nachrichtOffen: nachrichtAus(h.telefon, null, Math.max(ms(letzterAnruf?.am), ms(ohneErgebnis?.am))), selbstVorgemerkt: false, wunschweg: null, eingangAm: l.map((x) => x.erstelltAm).filter(Boolean).sort()[0] ?? jetzt.toISOString(),
       },
       website: {
         karte: eigeneNotizen.map((n) => String(n.text ?? "")).find((t) => t.startsWith(WEBSITE_JA))?.slice(WEBSITE_JA.length).trim() ?? null,
@@ -565,13 +632,24 @@ const LAND_ZONEN: Readonly<Record<string, string>> = {
   TR: "Europe/Istanbul", UA: "Europe/Kyiv", RU: "Europe/Moscow", AE: "Asia/Dubai", SA: "Asia/Riyadh", QA: "Asia/Qatar", IL: "Asia/Jerusalem", EG: "Africa/Cairo", ZA: "Africa/Johannesburg",
   IN: "Asia/Kolkata", TH: "Asia/Bangkok", SG: "Asia/Singapore", HK: "Asia/Hong_Kong", CN: "Asia/Shanghai", JP: "Asia/Tokyo", AU: "Australia/Sydney", BR: "America/Sao_Paulo", MX: "America/Mexico_City",
 };
-/** „dort 03:40“ — nur, wenn die Uhr beim Lead wirklich anders geht als hier. */
-export function dialerOrtszeit(nummer: string | null, land: string | null, jetzt: Date): string | null {
+/** Seine Zeitzone — null, wenn seine Uhr geht wie unsere (oder wir sie nicht kennen). */
+function zoneFuer(nummer: string | null, land: string | null, jetzt: Date): string | null {
   const us = /^\+1(\d{3})/.exec(String(nummer ?? ""))?.[1];
   const zone = us ? US_ZONEN.find(([, l]) => l.includes(us))?.[0] ?? "America/New_York" : LAND_ZONEN[String(land ?? "")] ?? null;
-  if (!zone) return null;
-  const dort = wanduhr(jetzt, zone);
-  return dort.uhr === wanduhr(jetzt).uhr ? null : `dort ${dort.uhr}`;
+  return !zone || wanduhr(jetzt, zone).uhr === wanduhr(jetzt).uhr ? null : zone;
+}
+/** „dort 03:40“ — nur, wenn die Uhr beim Lead wirklich anders geht als hier. */
+export function dialerOrtszeit(nummer: string | null, land: string | null, jetzt: Date): string | null {
+  const zone = zoneFuer(nummer, land, jetzt);
+  return zone ? `dort ${wanduhr(jetzt, zone).uhr}` : null;
+}
+/** Ist es dort Nacht? Dann der Satz, ab wann es bei uns wieder passt — sonst null. Neun Uhr morgens hier heißt in Florida drei Uhr nachts. */
+export function dialerNachtruhe(nummer: string | null, land: string | null, jetzt: Date): string | null {
+  const zone = zoneFuer(nummer, land, jetzt);
+  const rest = zone ? dialerNachtRest(wanduhr(jetzt, zone).minuten) : null;
+  if (rest === null) return null;
+  const ab = wanduhr(new Date(jetzt.getTime() + rest * 60_000));
+  return `Wieder dran ${ab.tag === wanduhr(jetzt).tag ? "heute" : "morgen"} ab ${ab.uhr} (dort ${String(DIALER_TAG_AB_STD).padStart(2, "0")}:00)`;
 }
 
 // ── Aus der Lage wird die Zeile ─────────────────────────────────────────────
@@ -587,8 +665,11 @@ export async function dialerZeilen(b: Bestand): Promise<DialerZeile[]> {
   const aus: DialerZeile[] = [];
   for (const r of b.zeilen) {
     const w = r.telefon ? await wahlPruefen(landAusTelefon(r.telefon).e164 ?? r.telefon, ausSpeicher, r.land) : { erlaubt: false, nummer: null, grund: "Keine Telefonnummer hinterlegt." };
+    const urteil = dialerEinordnen(r.lage, b.jetzt, b.heute);
+    // Eine zugesagte Uhrzeit gilt auch nachts: Die hat er selbst genannt.
+    const nacht = urteil.faelligUm ? null : dialerNachtruhe(w.nummer, r.land, b.jetzt);
     aus.push({
-      ...dialerEinordnen(r.lage, b.jetzt, b.heute),
+      ...urteil, ...(nacht && urteil.dran ? { dran: false, wiederAm: nacht } : {}), nachts: nacht !== null,
       key: r.key, firmaId: r.firmaId, angebotId: r.angebotId, personId: r.personId, firma: r.firma, name: r.name, telefon: r.telefon,
       waehlbar: w.erlaubt ? w.nummer : null,
       // Der Grund der Telefon-Prüfung erklärt am Kundendatensatz; hier zählt nur, was Justin tun kann.
@@ -613,7 +694,7 @@ export async function dialerListe(wer: DialerWer, opt: { jetzt?: Date } = {}, la
   return {
     ok: true,
     gruppen: dialerGruppenZaehlen(zeilen),
-    zeilen, heute, offen, hinweisSatz: b.hinweisSatz, luecken: b.luecken,
+    zeilen, heute, offen, hinweisSatz: b.hinweisSatz, luecken: b.luecken, kiAllein: b.kiAllein,
   };
 }
 
@@ -630,29 +711,43 @@ async function heuteLesen(wer: DialerWer, lauf: Lauf): Promise<DialerListe["heut
   return { angerufen: Number(z?.n) || 0, erreicht: Number(z?.erreicht) || 0, interesse: Number(z?.interesse) || 0 };
 }
 
+/** Damit ist der Lead fertig — was die KI sonst noch vorschlägt, zählt danach nicht mehr. */
+const NEIN: readonly string[] = ["erreicht_kein_interesse", "nummer_falsch"];
 /**
- * Gespräche, bei denen noch ein Klick fehlt: kein Ergebnis, oder die KI hat etwas vorgeschlagen, das nur Justin auslösen darf. Was
- * die KI oder die Technik schon ganz erledigt hat („nicht erreicht“), wartet auf niemanden.
+ * Gespräche, bei denen noch ein Klick fehlt: kein Ergebnis (auch wenn die KI noch schreibt oder Pause macht — sonst verschwände das Gespräch), oder
+ * die KI hat etwas vorgeschlagen, das nur Justin auslösen darf. Was die KI oder die Technik schon ganz erledigt hat („nicht erreicht“), wartet auf
+ * niemanden. `ueberholt` = an der Karte steht seit dem Gespräch schon ein neueres Ergebnis: Dann fehlt keins mehr, nur eine Mail kann noch offen sein.
  */
 function brauchtKlick(z: any): boolean {
   if (z.uebernommen_am) return false;
   const ki = kiAus(z.ki);
-  if (!z.ergebnis) return z.ki_status !== "wartet" && z.ki_status !== "laeuft" && String(z.status) === "beendet";
+  if (!z.ergebnis) return String(z.status) === "beendet" && (!z.ueberholt || !!ki && (ki.keinKontakt || !!ki.mail || !!ki.whatsapp));
   if (!ki) return false;
+  if (ki.keinKontakt) return true;
+  // Justins Nein gilt auch für die Folgen: kein Rückruf, keine Mail, kein Gespräch, das oben noch einmal auf ihn wartet.
+  if (z.ergebnis_von === "justin" && NEIN.includes(String(z.ergebnis))) return false;
+  const erledigt = liste(z.erledigt).map(String);
   const andere = ki.sicher && ki.ergebnis !== null && ki.ergebnis !== z.ergebnis && z.ergebnis_von !== "justin";
-  const rueckrufOffen = !!ki.rueckruf && !liste(z.erledigt).some((s) => /^Rückruf /.test(String(s)));
-  return andere || !!ki.mail || !!ki.whatsapp || !!ki.website || ki.keinKontakt || rueckrufOffen;
+  const rueckrufDa = erledigt.some((s) => /^Rückruf /.test(s));
+  return andere || (!!ki.mail && !erledigt.includes(DIALER_MAIL_LIEGT)) || !!ki.whatsapp || !!ki.website || (!!ki.rueckruf && !rueckrufDa)
+    || ki.offen.some((s) => !(rueckrufDa && /Rückruf/.test(s)));
 }
 async function offenLesen(b: Bestand, lauf: Lauf): Promise<DialerOffen[]> {
   const z = (await lauf`
-    SELECT d.call_id, d.firma_id, d.angebot_id, d.ergebnis, d.ergebnis_von, d.ki_status, d.ki, d.erledigt, d.uebernommen_am, c.status, c.beginn
+    SELECT d.call_id, d.firma_id, d.angebot_id, d.ergebnis, d.ergebnis_von, d.ki_status, d.ki, d.erledigt, d.uebernommen_am, c.status, c.beginn,
+           (EXISTS (SELECT 1 FROM fiaon_firmen_log l WHERE l.firma_id = d.firma_id AND l.art = 'anruf' AND l.agent_id IS NOT NULL AND l.created_at >= c.beginn)
+            OR EXISTS (SELECT 1 FROM fiaon_dialer_anruf d2 JOIN fiaon_calls c2 ON c2.id = d2.call_id
+                        WHERE d2.ergebnis IS NOT NULL AND c2.beginn > c.beginn AND (d2.firma_id = d.firma_id OR (d.firma_id IS NULL AND d2.angebot_id = d.angebot_id)))) AS ueberholt
       FROM fiaon_dialer_anruf d JOIN fiaon_calls c ON c.id = d.call_id
-     WHERE d.uebernommen_am IS NULL AND d.created_at > NOW() - INTERVAL '14 days' AND d.ki_status IN ('fertig', 'entfaellt', 'fehler')
-     ORDER BY c.beginn DESC LIMIT 60`) as any[];
+     WHERE d.uebernommen_am IS NULL AND d.created_at > NOW() - INTERVAL '14 days'
+       AND (d.ki_status IN ('fertig', 'entfaellt', 'fehler') OR (d.ergebnis IS NULL AND c.status = 'beendet'))
+     ORDER BY c.beginn DESC LIMIT 80`) as any[];
   return z.filter(brauchtKlick).map((r) => {
-    const roh = b.zeilen.find((x) => (zahl(r.firma_id) ? x.firmaId === Number(r.firma_id) : x.angebote.some((a) => a.id === Number(r.angebot_id)) && x.firmaId === null));
-    return { callId: Number(r.call_id), key: roh?.key ?? (zahl(r.firma_id) ? `k${Number(r.firma_id)}` as DialerKey : `a${Number(r.angebot_id) || 0}` as DialerKey),
-      titel: roh?.name || roh?.firma || "Gespräch", am: iso(r.beginn) ?? "", ergebnis: (r.ergebnis ?? null) as DialerErgebnis | null };
+    const firmaId = zahl(r.firma_id) ?? b.karteZuAngebot.get(Number(r.angebot_id)) ?? null;
+    const roh = b.zeilen.find((x) => (firmaId ? x.firmaId === firmaId : x.angebote.some((a) => a.id === Number(r.angebot_id)) && x.firmaId === null));
+    return { callId: Number(r.call_id), key: roh?.key ?? (firmaId ? `k${firmaId}` as DialerKey : `a${Number(r.angebot_id) || 0}` as DialerKey),
+      titel: roh?.name || roh?.firma || "Gespräch", am: iso(r.beginn) ?? "", ergebnis: (r.ergebnis ?? null) as DialerErgebnis | null,
+      ...(!r.ergebnis && ["wartet", "laeuft"].includes(String(r.ki_status)) ? { kiLaeuft: true } : {}) };
   });
 }
 
@@ -720,7 +815,7 @@ async function verlaufLesen(r: Roh, lauf: Lauf): Promise<{ ereignisse: DialerEre
   const nummer = telefonSchluessel(r.telefon);
   const angebotIds = r.angebote.map((a) => a.id);
   const still = (e: unknown) => { console.error("[DIALER] Verlauf:", String(e).slice(0, 160)); return [] as any[]; };
-  const [log, post, wa, notizen] = await Promise.all([
+  const [log, post, wa, notizen, gespraeche] = await Promise.all([
     r.firmaId ? lauf`SELECT art, ergebnis, notiz, agent_name, agent_id, created_at FROM fiaon_firmen_log WHERE firma_id = ${r.firmaId} ORDER BY created_at DESC, id DESC LIMIT 200`.catch(still) as Promise<any[]> : Promise.resolve([] as any[]),
     r.firmaId ? lauf`
       SELECT p.richtung, p.art, p.betreff, p.auszug, p.am FROM fiaon_lead_post p
@@ -735,9 +830,20 @@ async function verlaufLesen(r: Roh, lauf: Lauf): Promise<{ ereignisse: DialerEre
        WHERE entfernt_am IS NULL AND COALESCE(text, '') <> ''
          AND ((bezug_art = 'angebot' AND bezug_id = ANY(${angebotIds.map(String)}::text[])) OR (bezug_art = 'anfrage' AND bezug_id = ${String(r.anfrageId ?? 0)}))
        ORDER BY erstellt_am DESC LIMIT 40`.catch(still) as Promise<any[]> : Promise.resolve([] as any[]),
+    // Gespräche zu einem Angebot OHNE Karte stehen in keinem Verlauf (das Protokoll geht sonst an die Karte) — hier kommen sie direkt vom Anruf.
+    angebotIds.length ? lauf`
+      SELECT c.beginn, c.dauer_sek, c.zusammenfassung, d.ki->>'notiz' AS ki_notiz FROM fiaon_dialer_anruf d JOIN fiaon_calls c ON c.id = d.call_id
+       WHERE d.firma_id IS NULL AND d.angebot_id = ANY(${angebotIds}::int[]) AND c.status = 'beendet' AND c.ohne_aufzeichnung_am IS NULL
+         AND (COALESCE(c.zusammenfassung, '') <> '' OR COALESCE(d.ki->>'notiz', '') <> '')
+       ORDER BY c.beginn DESC LIMIT 20`.catch(still) as Promise<any[]> : Promise.resolve([] as any[]),
   ]);
 
   const aus: DialerEreignis[] = [];
+  for (const g of gespraeche) {
+    const am = iso(g.beginn), sek = Number(g.dauer_sek) || 0;
+    const teile = [String(g.ki_notiz ?? "").trim(), String(g.zusammenfassung ?? "").trim()].filter(Boolean);
+    if (am && teile.length) aus.push({ am, art: "gespraech", titel: `${PROTOKOLL_WORT}${sek ? ` · ${sek >= 60 ? `${Math.floor(sek / 60)}:${String(sek % 60).padStart(2, "0")} Min.` : `${sek} Sek.`}` : ""}`, text: teile.join("\n\n"), von: null });
+  }
   const anrufe = log.filter((l) => l.art === "anruf" && l.ergebnis !== "protokoll");
   const termine = log.filter((l) => l.ergebnis === "termin_gebucht");
   for (const l of log) {
@@ -846,7 +952,13 @@ async function angebotLinks(l: readonly AngebotRoh[]): Promise<Map<number, strin
 // BUCHEN — ein Ergebnis, eine Stelle
 // ═══════════════════════════════════════════════════════════════════════════
 type Von = "justin" | "ki" | "technik";
-interface Buchung { ergebnis: DialerErgebnis; notiz: string | null; rueckruf: { tag: string; zeit: string | null } | null; temperatur?: string | null }
+interface Buchung {
+  ergebnis: DialerErgebnis; notiz: string | null; rueckruf: { tag: string; zeit: string | null } | null; temperatur?: string | null;
+  /** Berichtigt gerade ein „Kein Interesse“ oder „Falsche Nummer“ — dann gilt der Stand der Karte nicht mehr. */
+  nahmNeinZurueck?: boolean;
+  /** Wann telefoniert wurde (ohne = jetzt) — nur ein Termin vom selben Tag bekommt dieses Ergebnis. */
+  gespraechAm?: string | null;
+}
 
 /** Ein Anruf, ein Vorgang nach dem anderen: Justins Klick, die KI und der Takt laufen im selben Prozess und dürfen sich nie überholen. */
 const schlange = new Map<string, Promise<unknown>>();
@@ -859,7 +971,8 @@ function nacheinander<T>(schluessel: string, fn: () => Promise<T>): Promise<T> {
 
 const WT = ["So", "Mo", "Di", "Mi", "Do", "Fr", "Sa"];
 const mitWochentag = (tag: string) => `${WT[new Date(`${tag}T12:00:00Z`).getUTCDay()]} ${datumKurz(tag)}`;
-const rueckrufWort = (r: { tag: string; zeit: string | null }) => `Rückruf ${mitWochentag(r.tag)}${r.zeit ? ` ${r.zeit}` : ""} eingetragen`;
+const rueckrufWort = (r: { tag: string; zeit: string | null }) => `Rückruf ${mitWochentag(r.tag)}${r.zeit ? ` ${r.zeit}` : ""}${dialerRuhetag(r.tag) === "Feiertag" ? " (Feiertag)" : ""} eingetragen`;
+const fremdSatz = (f: { tag: string; bleibt: boolean } | null | undefined): string[] => (!f ? [] : [f.bleibt ? "Der Rückruf aus dem Team bleibt stehen" : `Ersetzt den Rückruf des Teams vom ${mitWochentag(f.tag)}`]);
 const seite = (key: DialerKey) => `/chef/s/global-anrufen?lead=${key}`;
 const buchErgebnis = (v: unknown): DialerErgebnis | null => (Object.prototype.hasOwnProperty.call(DIALER_ERGEBNIS_TEXT, String(v ?? "")) ? (String(v) as DialerErgebnis) : null);
 
@@ -885,7 +998,7 @@ async function aufgabeAnlegen(e: { schluessel: string; titel: string; text: stri
 /** Der nächste Werktag in Berlin — für Aufgaben ohne genannten Tag. */
 function naechsterWerktag(ab: Date = new Date()): string {
   const d = new Date(`${berlinToday(ab)}T12:00:00Z`);
-  do { d.setUTCDate(d.getUTCDate() + 1); } while (d.getUTCDay() === 0 || d.getUTCDay() === 6);
+  do { d.setUTCDate(d.getUTCDate() + 1); } while (d.getUTCDay() === 0 || d.getUTCDay() === 6 || istFeiertag("DE", d.toISOString().slice(0, 10)));
   return d.toISOString().slice(0, 10);
 }
 
@@ -894,6 +1007,11 @@ const anrufText = (b: Buchung) => `Anruf: ${DIALER_ERGEBNIS_TEXT[b.ergebnis]}${b
 
 /** Ein gebuchtes Global-Gespräch, das schon angefangen hat oder vorbei ist, aber noch kein Ergebnis trägt. */
 const terminWartet = (t: Roh["termin"]): boolean => !!t && t.status === "gebucht" && t.quelle === "global" && t.personId !== null && ms(t.beginn) <= Date.now();
+/**
+ * Gehört der Anruf zu diesem Termin? Nur am selben Tag. „Interesse“ von heute belegt nicht, dass das Gespräch von vor vierzig Tagen stattfand, und
+ * „nicht erreicht“ nicht, dass er damals nicht erschien — ein älterer Termin bleibt im Kalender, wie er ist (dort steht „Ergebnis fehlt“).
+ */
+const vomSelbenTag = (t: NonNullable<Roh["termin"]>, gespraechAm: string | null | undefined): boolean => berlinToday(new Date(t.beginn)) === berlinToday(gespraechAm ? new Date(gespraechAm) : new Date());
 /**
  * Dem Gespräch im Kalender sein Ergebnis geben — ohne Mail an den Lead. Solange es auf „gebucht“ steht, bliebe der Stand der Anfrage auf
  * „Termin“, egal was am Anruf eingetragen wird.
@@ -911,15 +1029,24 @@ async function terminNachtragen(t: NonNullable<Roh["termin"]>, ergebnis: DialerE
 
 /**
  * Ein Ergebnis eintragen — an der richtigen Stelle, genau einmal:
- *   1. Ein gebuchtes Gespräch, dessen Zeit gekommen oder vorbei ist, bekommt sein Ergebnis (terminNachtragen) — nur auf Justins Klick: KI und
- *      Technik fassen den Kalender nicht an.
+ *   1. Ein gebuchtes Gespräch von heute, dessen Zeit gekommen oder vorbei ist, bekommt sein Ergebnis (terminNachtragen) — nur auf Justins Klick: KI
+ *      und Technik fassen den Kalender nicht an.
  *   2. Karte, die schon weiter ist (Termin steht bevor, Antrag, Klient) → nur eine Notiz; ein Anruf-Ergebnis würfe sie zurück.
  *   3. Karte mit sicher zugeordnetem, offenem Angebot → angebotKontaktSpeichern: schreibt Angebot UND Karte, sonst nichts dazu.
  *   4. Jede andere Karte → firmaAnrufSpeichern (derselbe Weg wie im Office: Status, Wiedervorlage, Lead-Stand, Auftrag).
  *   5. Angebot ohne Karte → am Angebot; ist es nicht mehr offen, als Gesprächsnotiz in der Global-Lage.
  * Nirgends geht eine Mail oder WhatsApp an den Lead, und niemand wird zum Zuständigen (Optionen aus E-611 an firmaAnrufSpeichern).
  */
-async function buchen(key: DialerKey, b: Buchung, von: Von, wer: DialerWer): Promise<DialerErg<{ saetze: string[]; logId: number | null }>> {
+interface Gebucht {
+  saetze: string[]; logId: number | null;
+  /** Fehlt noch der Satz, wann der Lead wieder dran ist? Er kommt erst, wenn alles steht — aus der frisch gelesenen Lage, nicht aus dem Plan. */
+  standFehlt: boolean;
+  /** Ab dieser Zeile im Firmenverlauf gehört alles zu dieser Buchung (null = kein Firmenverlauf). */
+  abLogId: number | null;
+  /** Anruf-Aufträge, die sich dadurch geschlossen haben. */
+  auftraegeZu: number[];
+}
+async function buchen(key: DialerKey, b: Buchung, von: Von, wer: DialerWer): Promise<DialerErg<Gebucht>> {
   const bestand = await dialerBestand({ nur: key });
   const r = bestand.zeilen[0];
   if (!r) return nein(404, "Diesen Lead gibt es nicht mehr. Bitte lade die Seite neu.");
@@ -930,6 +1057,8 @@ async function buchen(key: DialerKey, b: Buchung, von: Von, wer: DialerWer): Pro
   const [vorher] = r.firmaId ? ((await sqlPool`SELECT COALESCE(MAX(id), 0)::int AS id, (SELECT status FROM fiaon_firmen_leads WHERE id = ${r.firmaId}) AS status FROM fiaon_firmen_log WHERE firma_id = ${r.firmaId}`) as any[]) : [];
   const kartenStatus = String(vorher?.status ?? "");
   const t = r.termin;
+  const abLogId = r.firmaId ? Number(vorher?.id) || 0 : null;
+  let auftraegeZu: number[] = [];
   const nurNotiz = kartenStatus === "antrag" || kartenStatus === "kunde" || (kartenStatus === "termin" && !!t && t.status === "gebucht" && ms(t.beginn) > jetztMs);
 
   // „Termin vereinbart“ verlangt einen Termin im Kalender. Hat Justin stattdessen einen Tag genannt, ist das sein Rückruf.
@@ -943,9 +1072,17 @@ async function buchen(key: DialerKey, b: Buchung, von: Von, wer: DialerWer): Pro
     }
   }
 
-  if (von === "justin" && terminWartet(t)) saetze.push(await terminNachtragen(t!, ergebnis, wer, !!r.firmaId && !nurNotiz));
+  if (von === "justin" && terminWartet(t)) {
+    saetze.push(vomSelbenTag(t!, b.gespraechAm) ? await terminNachtragen(t!, ergebnis, wer, !!r.firmaId && !nurNotiz)
+      : `Der Termin vom ${datumKurz(berlinToday(new Date(t!.beginn)))} bleibt ohne Ergebnis im Kalender`);
+  }
 
-  const plan = dialerErgebnisPlan(r.lage, ergebnis);
+  // „Nicht erreicht“ lässt den Stand der Karte stehen. Gilt der nicht mehr, muss sie zurück in die Reihe: ein Nein, das gerade berichtigt wird oder
+  // über das eine neue Nachricht hinweggegangen ist, und ein Termin, der vorbei ist.
+  const urteil = dialerEinordnen(r.lage, bestand.jetzt, bestand.heute);
+  const wiederOeffnen = ["kein_interesse", "ungueltig"].includes(kartenStatus)
+    ? !!b.nahmNeinZurueck || !["abgelehnt", "falsche_nummer"].includes(urteil.gruppe) : kartenStatus === "termin" && !nurNotiz;
+  const optsKarte = { ...opts, wiederOeffnen };
   const mitRueckruf = b.rueckruf && ["erreicht_interesse", "nicht_erreicht", "mailbox"].includes(ergebnis) ? b.rueckruf : null;
   const alsAufgabe = async (rr: { tag: string; zeit: string | null }) => {
     const { rueckrufSatz } = await import("@shared/fiaon-lead-takt");
@@ -963,33 +1100,36 @@ async function buchen(key: DialerKey, b: Buchung, von: Von, wer: DialerWer): Pro
     } else {
       const anDieKarte = async () => firmaAnrufSpeichern(r.firmaId!, {
         ergebnis, notiz: b.notiz, einschaetzung: b.temperatur ?? null, ...(mitRueckruf ? { wiedervorlage: mitRueckruf.tag, rueckrufZeit: mitRueckruf.zeit ?? "" } : {}),
-      }, wer, opts);
+      }, wer, optsKarte);
+      const vonDerKarte = (erg: { fremderRueckruf?: unknown; stand?: unknown }) => {
+        // An die Karte passt nur EIN Rückruf: Trägt Justin seinen ein, ersetzt er den des Teams — das soll er wissen, nicht erst der Kollege merken.
+        saetze.push(...fremdSatz(erg.fremderRueckruf as { tag: string; bleibt: boolean } | undefined));
+        auftraegeZu = zahlen(liste((erg.stand as { geschlossen?: unknown } | null | undefined)?.geschlossen));
+      };
       const amAngebot = ergebnis === "erreicht_interesse" ? (mitRueckruf ? "rueckruf" : "erreicht") : ergebnis === "nicht_erreicht" && !mitRueckruf ? "nicht_erreicht" : null;
       // Nach dem Gesprächs-Ergebnis steht die Karte nicht mehr auf „Termin“ — sonst schriebe der Weg über das Angebot nur eine Notiz.
       const [jetzt] = (await sqlPool`SELECT status FROM fiaon_firmen_leads WHERE id = ${r.firmaId}`) as any[];
       if (offenesAngebot && amAngebot && !(KARTE_NUR_NOTIZ as readonly string[]).includes(String(jetzt?.status ?? ""))) {
         const { angebotKontaktSpeichern } = await import("./fiaon-global-backoffice");
-        const erg = await angebotKontaktSpeichern(offenesAngebot.id, { ergebnis: amAngebot, notiz: b.notiz, tag: mitRueckruf?.tag, zeit: mitRueckruf?.zeit ?? "" }, wer, opts);
+        const erg = await angebotKontaktSpeichern(offenesAngebot.id, { ergebnis: amAngebot, notiz: b.notiz, tag: mitRueckruf?.tag, zeit: mitRueckruf?.zeit ?? "" }, wer, optsKarte);
         if (!erg.ok) return nein(erg.status, erg.error, erg.feld);
         saetze.push("Steht auch am Angebot");
+        if (erg.anKarte) vonDerKarte(erg.anKarte);
         // Die Karte schreibt er mit — außer er hält den Vermerk für einen Doppelklick oder ordnet das Angebot einer anderen Karte zu. Ohne
         // Anruf an DIESER Karte bliebe der Lead „nie angerufen“ und käme sofort wieder.
         const [da] = (await sqlPool`SELECT 1 AS da FROM fiaon_firmen_log WHERE firma_id = ${r.firmaId} AND agent_id = ${wer.id} AND id > ${Number(vorher?.id) || 0} AND art = 'anruf' LIMIT 1`) as any[];
-        if (!da) { const k = await anDieKarte(); if (!k.ok) return nein(k.status, k.error, k.feld); }
+        if (!da) { const k = await anDieKarte(); if (!k.ok) return nein(k.status, k.error, k.feld); vonDerKarte(k as any); }
       } else {
         const erg = await anDieKarte();
         if (!erg.ok) return nein(erg.status, erg.error, erg.feld);
-        const fremd = (erg as any).fremderRueckruf as { tag: string; bleibt: boolean } | undefined;
-        // An die Karte passt nur EIN Rückruf: Trägt Justin seinen ein, ersetzt er den des Teams — das soll er wissen, nicht erst der Kollege merken.
-        if (fremd) saetze.push(fremd.bleibt ? "Der Rückruf aus dem Team bleibt stehen" : `Ersetzt den Rückruf des Teams vom ${mitWochentag(fremd.tag)}`);
+        vonDerKarte(erg as any);
       }
       if (mitRueckruf) saetze.push(rueckrufWort(mitRueckruf));
-      else if (plan.standardWiedervorlageTage) saetze.push(`Wieder dran am ${mitWochentag(berlinPlusTage(plan.standardWiedervorlageTage))}`);
     }
     const [zeile] = (await sqlPool`
       SELECT id FROM fiaon_firmen_log WHERE firma_id = ${r.firmaId} AND agent_id = ${wer.id} AND id > ${Number(vorher?.id) || 0} AND art IN ('anruf', 'notiz')
        ORDER BY (art = 'anruf') DESC, id DESC LIMIT 1`) as any[];
-    return { ok: true, saetze, logId: zahl(zeile?.id) };
+    return { ok: true, saetze, logId: zahl(zeile?.id), standFehlt: !nurNotiz && !mitRueckruf, abLogId, auftraegeZu };
   }
 
   // ── Angebot ohne Karte ──
@@ -1008,8 +1148,20 @@ async function buchen(key: DialerKey, b: Buchung, von: Von, wer: DialerWer): Pro
     if (!erg.ok) return nein(erg.status, erg.error);
   }
   if (mitRueckruf) saetze.push(rueckrufWort(mitRueckruf));
-  else if (plan.standardWiedervorlageTage) saetze.push(`Wieder dran am ${mitWochentag(berlinPlusTage(plan.standardWiedervorlageTage))}`);
-  return { ok: true, saetze, logId: null };
+  return { ok: true, saetze, logId: null, standFehlt: !mitRueckruf, abLogId: null, auftraegeZu };
+}
+
+/**
+ * Wann ist der Lead wieder dran? Gelesen, nachdem alles eingetragen ist — vorher kam der Satz aus dem Plan und versprach „Wieder dran am Di 22.12.“,
+ * während die Karte noch unter „Kein Interesse“ stand oder auf dem Rückruf eines Kollegen drei Tage später.
+ */
+async function wiederDranSatz(key: DialerKey, ergebnis: DialerErgebnis): Promise<string | null> {
+  if (NEIN.includes(ergebnis)) return null;
+  const b = await dialerBestand({ nur: key });
+  const r = b.zeilen[0];
+  if (!r) return null;
+  const u = dialerEinordnen(r.lage, b.jetzt, b.heute);
+  return u.wiederAm ?? (["abgelehnt", "falsche_nummer", "gesperrt"].includes(u.gruppe) ? `Bleibt unter „${DIALER_GRUPPEN.find((g) => g.key === u.gruppe)!.titel}“` : null);
 }
 
 /**
@@ -1055,10 +1207,12 @@ interface AnrufZeile {
   status: string; beginn: string | null; ende: string | null; dauerSek: number | null; angenommen: string | null; transkriptStatus: string | null; hatTranskript: boolean; hatAufnahme: boolean;
   ohneAufzeichnung: boolean; protokoll: string | null; ergebnis: DialerErgebnis | null; ergebnisVon: Von | null; ergebnisAm: string | null; kiStatus: DialerKiStatus; kiGrund: string | null; kiVersuche: number;
   ki: DialerKi | null; erledigt: string[]; uebernommenAm: string | null;
+  /** So lange liegt das Gespräch gerade vor Justin (die Seite meldet sich) · er hat „Später entscheiden“ geklickt · seine Zeile im Verlauf. */
+  offenBis: string | null; spaeterAm: string | null; logId: number | null;
 }
 function kiAus(v: unknown): DialerKi | null {
   const o = objekt(v);
-  return Object.keys(o).length ? ({ ergebnis: null, sicher: false, beleg: null, notiz: "", temperatur: null, rueckruf: null, mail: null, whatsapp: null, website: null, keinKontakt: false, ...o, aufgaben: liste(o.aufgaben) } as DialerKi) : null;
+  return Object.keys(o).length ? ({ ergebnis: null, sicher: false, beleg: null, notiz: "", temperatur: null, rueckruf: null, mail: null, whatsapp: null, website: null, keinKontakt: false, ...o, aufgaben: liste(o.aufgaben), offen: liste(o.offen).map(String) } as DialerKi) : null;
 }
 async function anrufZeile(callId: number): Promise<AnrufZeile | null> {
   if (!Number.isInteger(callId) || callId <= 0) return null;
@@ -1073,13 +1227,50 @@ async function anrufZeile(callId: number): Promise<AnrufZeile | null> {
     dauerSek: z.dauer_sek == null ? null : Number(z.dauer_sek), angenommen: z.angenommen_von ?? null, transkriptStatus: z.transkript_status ?? null, hatTranskript: !!z.hat_transkript, hatAufnahme: !!z.hat_aufnahme,
     ohneAufzeichnung: !!z.ohne_aufzeichnung_am || z.transkript_status === "entfaellt", protokoll: z.ohne_aufzeichnung_am ? null : z.zusammenfassung ?? null, ergebnis: buchErgebnis(z.ergebnis), ergebnisVon: (z.ergebnis_von ?? null) as Von | null,
     ergebnisAm: iso(z.ergebnis_am), kiStatus: String(z.ki_status) as DialerKiStatus, kiGrund: z.ki_grund ?? null, kiVersuche: Number(z.ki_versuche) || 0, ki: kiAus(z.ki), erledigt: liste(z.erledigt).map(String), uebernommenAm: iso(z.uebernommen_am),
+    offenBis: iso(z.offen_bis), spaeterAm: iso(z.spaeter_am), logId: zahl(z.log_id),
   };
 }
-async function erledigtMerken(callId: number, saetze: string[], opt: { ersetzen?: boolean } = {}): Promise<string[]> {
+/**
+ * Bekam das Angebot erst nach dem Anruf eine Lead-Karte, gehört das Gespräch jetzt dorthin — samt Protokoll. Ohne das hinge es an einem Schlüssel,
+ * den es in der Reihe nicht mehr gibt, und ließe sich nie abschließen.
+ */
+async function zurKarteNachziehen(a: AnrufZeile): Promise<AnrufZeile> {
+  if (a.firmaId || !a.angebotId) return a;
+  const firmaId = (await dialerBestand({ nur: a.key })).karteZuAngebot.get(a.angebotId) ?? null;
+  if (!firmaId) return a;
+  await sqlPool`UPDATE fiaon_dialer_anruf SET firma_id = ${firmaId}, updated_at = NOW() WHERE call_id = ${a.callId} AND firma_id IS NULL`;
+  await sqlPool`UPDATE fiaon_calls SET firma_id = ${firmaId} WHERE id = ${a.callId} AND firma_id IS NULL`;
+  await (await import("./fiaon-transkript")).anrufInDieAkte(a.callId).catch((e) => console.error("[DIALER] Protokoll zur Karte:", String(e).slice(0, 160)));
+  return { ...a, firmaId, key: `k${firmaId}` };
+}
+/**
+ * Steht an der Karte (oder am Angebot) seit diesem Gespräch schon ein Ergebnis, das ein Mensch eingetragen hat, oder lief ein neueres Gespräch? Dann
+ * hat, was KI oder Technik zu diesem hier noch wissen, nichts mehr zu melden.
+ */
+async function spaeterSchonEingetragen(a: AnrufZeile): Promise<boolean> {
+  if (!a.beginn) return false;
+  const [neuer] = (await sqlPool`
+    SELECT 1 AS da FROM fiaon_dialer_anruf d JOIN fiaon_calls c ON c.id = d.call_id
+     WHERE d.call_id <> ${a.callId} AND c.beginn > ${a.beginn} AND c.status NOT IN ('abgebrochen', 'fehlgeschlagen')
+       AND ((${a.firmaId}::int IS NOT NULL AND d.firma_id = ${a.firmaId}) OR (${a.firmaId}::int IS NULL AND d.angebot_id = ${a.angebotId})) LIMIT 1`) as any[];
+  if (neuer) return true;
+  if (a.firmaId) {
+    const [z] = (await sqlPool`
+      SELECT 1 AS da FROM fiaon_firmen_log
+       WHERE firma_id = ${a.firmaId} AND art = 'anruf' AND COALESCE(ergebnis, '') <> 'protokoll' AND agent_id IS NOT NULL AND created_at >= ${a.beginn} LIMIT 1`) as any[];
+    return !!z;
+  }
+  const r = (await dialerBestand({ nur: a.key })).zeilen[0];
+  return !!r?.lage.letzterAnruf && ms(r.lage.letzterAnruf.am) >= ms(a.beginn);
+}
+/** Sätze, die nur bis zur nächsten Buchung stimmen. */
+const STAND_SATZ = /^Wieder dran |^Bleibt unter |^Steht auch |^Der Rückruf aus dem Team |^Ersetzt den Rückruf |^Der Termin vom /;
+const BRETT_SATZ = /Aufgaben? auf deinem Brett$/;
+async function erledigtMerken(callId: number, saetze: string[], opt: { ersetzen?: boolean; ohne?: RegExp } = {}): Promise<string[]> {
   const [z] = (await sqlPool`SELECT erledigt FROM fiaon_dialer_anruf WHERE call_id = ${callId}`) as any[];
   // Nach einer Berichtigung gelten die alten Sätze nicht mehr („Nicht erreicht eingetragen“ neben „Interesse eingetragen“).
-  const alt = opt.ersetzen ? liste(z?.erledigt).map(String).filter((s) => !/ eingetragen$|^Wieder dran |^Steht auch /.test(s)) : liste(z?.erledigt).map(String);
-  const neu = Array.from(new Set([...alt, ...saetze])).slice(-14);
+  const alt = opt.ersetzen ? liste(z?.erledigt).map(String).filter((s) => !/ eingetragen$/.test(s) && !STAND_SATZ.test(s)) : liste(z?.erledigt).map(String);
+  const neu = Array.from(new Set([...alt.filter((s) => !opt.ohne?.test(s)), ...saetze])).slice(-14);
   await sqlPool`UPDATE fiaon_dialer_anruf SET erledigt = ${sqlPool.json(neu as any)}, updated_at = NOW() WHERE call_id = ${callId}`;
   return neu;
 }
@@ -1088,27 +1279,60 @@ async function erledigtMerken(callId: number, saetze: string[], opt: { ersetzen?
  * Das Ergebnis EINES Gesprächs eintragen. Der Anspruch kommt zuerst: Nur wer das leere Feld bekommt, bucht. Justin darf danach überschreiben —
  * KI und Technik nie. Scheitert das Buchen, wird der Anspruch zurückgegeben, sonst wäre das Feld belegt und nichts eingetragen.
  */
-async function anrufBuchen(a: AnrufZeile, b: Buchung, von: Von, wer: DialerWer): Promise<DialerErg<{ erledigt: string[]; doppelt: boolean }>> {
-  const [anspruch] = (await sqlPool`
-    WITH alt AS (SELECT call_id, ergebnis, ergebnis_von, ergebnis_am, log_id FROM fiaon_dialer_anruf WHERE call_id = ${a.callId} FOR UPDATE)
-    UPDATE fiaon_dialer_anruf d SET ergebnis = ${b.ergebnis}, ergebnis_von = ${von}, ergebnis_am = NOW(), updated_at = NOW()
-      FROM alt
-     WHERE d.call_id = alt.call_id AND (alt.ergebnis IS NULL OR (${von === "justin"}::boolean AND alt.ergebnis <> ${b.ergebnis}))
-    RETURNING alt.ergebnis AS alt_ergebnis, alt.ergebnis_von AS alt_von, alt.ergebnis_am AS alt_am, alt.log_id AS alt_log`) as any[];
-  if (!anspruch) return { ok: true, erledigt: a.erledigt, doppelt: true };
-  const zurueck = () => sqlPool`
-    UPDATE fiaon_dialer_anruf SET ergebnis = ${anspruch.alt_ergebnis ?? null}, ergebnis_von = ${anspruch.alt_von ?? null}, ergebnis_am = ${anspruch.alt_am ?? null}, updated_at = NOW()
-     WHERE call_id = ${a.callId} AND ergebnis = ${b.ergebnis} AND ergebnis_von = ${von}`.catch((e) => console.error("[DIALER] Anspruch zurückgeben:", String(e).slice(0, 160)));
-  const berichtigt = !!anspruch.alt_ergebnis;
-  let wiederherstellen: (() => Promise<void>) | null = null;
-  try {
-    if (berichtigt) wiederherstellen = await vermerkZuruecknehmen(a, anspruch.alt_am, wer);
-    const erg = await buchen(a.key, b, von, wer);
-    if (!erg.ok) { await wiederherstellen?.(); await zurueck(); return erg; }
-    await sqlPool`UPDATE fiaon_dialer_anruf SET log_id = ${erg.logId} WHERE call_id = ${a.callId}`;
-    if (berichtigt) await alteZeileZurNotiz({ ergebnis: String(anspruch.alt_ergebnis), logId: zahl(anspruch.alt_log) }, a.firmaId);
-    return { ok: true, doppelt: false, erledigt: await erledigtMerken(a.callId, erg.saetze, { ersetzen: berichtigt }) };
-  } catch (e) { await wiederherstellen?.().catch(() => {}); await zurueck(); throw e; }
+async function anrufBuchen(roh: AnrufZeile, b: Buchung, von: Von, wer: DialerWer): Promise<DialerErg<{ erledigt: string[]; doppelt: boolean }>> {
+  const a = await zurKarteNachziehen(roh);
+  // Auch je Lead nacheinander: „Schon gesprochen? Ergebnis eintragen“ läuft ohne Anruf-Kennung und dürfte die KI sonst mitten in der Prüfung überholen.
+  return nacheinander(`lead:${a.key}`, async () => {
+    if (von !== "justin" && !a.ergebnis && await spaeterSchonEingetragen(a)) return { ok: true, erledigt: a.erledigt, doppelt: true };
+    const [anspruch] = (await sqlPool`
+      WITH alt AS (SELECT call_id, ergebnis, ergebnis_von, ergebnis_am, log_id, auftraege_zu FROM fiaon_dialer_anruf WHERE call_id = ${a.callId} FOR UPDATE)
+      UPDATE fiaon_dialer_anruf d SET ergebnis = ${b.ergebnis}, ergebnis_von = ${von}, ergebnis_am = NOW(), updated_at = NOW()
+        FROM alt
+       WHERE d.call_id = alt.call_id AND (alt.ergebnis IS NULL OR (${von === "justin"}::boolean AND alt.ergebnis <> ${b.ergebnis}))
+      RETURNING alt.ergebnis AS alt_ergebnis, alt.ergebnis_von AS alt_von, alt.ergebnis_am AS alt_am, alt.log_id AS alt_log, alt.auftraege_zu AS alt_auftraege`) as any[];
+    if (!anspruch) return { ok: true, erledigt: a.erledigt, doppelt: true };
+    const zurueck = () => sqlPool`
+      UPDATE fiaon_dialer_anruf SET ergebnis = ${anspruch.alt_ergebnis ?? null}, ergebnis_von = ${anspruch.alt_von ?? null}, ergebnis_am = ${anspruch.alt_am ?? null}, updated_at = NOW()
+       WHERE call_id = ${a.callId} AND ergebnis = ${b.ergebnis} AND ergebnis_von = ${von}`.catch((e) => console.error("[DIALER] Anspruch zurückgeben:", String(e).slice(0, 160)));
+    const berichtigt = !!anspruch.alt_ergebnis;
+    let wiederherstellen: (() => Promise<void>) | null = null;
+    try {
+      if (berichtigt) wiederherstellen = await vermerkZuruecknehmen(a, anspruch.alt_am, wer);
+      const erg = await buchen(a.key, { ...b, gespraechAm: a.beginn, nahmNeinZurueck: berichtigt && NEIN.includes(String(anspruch.alt_ergebnis)) }, von, wer);
+      if (!erg.ok) { await wiederherstellen?.(); await zurueck(); return erg; }
+      const zuvorZu = zahlen(liste(anspruch.alt_auftraege));
+      const wiederAuf = berichtigt && ["nicht_erreicht", "mailbox"].includes(b.ergebnis);
+      if (wiederAuf) await auftraegeWiederAuf(zuvorZu, b.ergebnis, a.firmaId, wer);
+      const auftraegeZu = Array.from(new Set([...(wiederAuf ? [] : zuvorZu), ...erg.auftraegeZu]));
+      await sqlPool`UPDATE fiaon_dialer_anruf SET log_id = ${erg.logId}, auftraege_zu = ${sqlPool.json(auftraegeZu as any)} WHERE call_id = ${a.callId}`;
+      if (berichtigt) await alteZeileZurNotiz({ ergebnis: String(anspruch.alt_ergebnis), logId: zahl(anspruch.alt_log) }, a.firmaId);
+      await aufGespraechDatieren(a, erg.abLogId, wer);
+      const stand = erg.standFehlt ? await wiederDranSatz(a.key, b.ergebnis).catch(() => null) : null;
+      return { ok: true, doppelt: false, erledigt: await erledigtMerken(a.callId, [...erg.saetze, ...(stand ? [stand] : [])], { ersetzen: berichtigt }) };
+    } catch (e) { await wiederherstellen?.().catch(() => {}); await zurueck(); throw e; }
+  });
+}
+
+/**
+ * Kommt das Ergebnis erst lange nach dem Gespräch (KI-Pause, „später entscheiden“), stehen seine Zeilen im Verlauf trotzdem dort, wo telefoniert wurde.
+ * Mit der Zeit von jetzt wäre ein altes „Mailbox“ der jüngste Anruf: Es verdeckte das Gespräch danach, und die Nachfass-Mails liefen wieder an.
+ */
+async function aufGespraechDatieren(a: AnrufZeile, abLogId: number | null, wer: DialerWer): Promise<void> {
+  if (abLogId === null || !a.firmaId || !a.beginn || Date.now() - ms(a.ende ?? a.beginn) < 10 * 60_000) return;
+  await sqlPool`
+    UPDATE fiaon_firmen_log SET created_at = ${a.beginn}
+     WHERE firma_id = ${a.firmaId} AND agent_id = ${wer.id} AND id > ${abLogId} AND created_at > ${a.beginn}`.catch((e) => console.error("[DIALER] Zeit im Verlauf:", String(e).slice(0, 160)));
+}
+
+/** Justins Berichtigung auf „nicht erreicht“: Der Anruf-Auftrag, den das falsche Ergebnis geschlossen hat, geht still wieder auf — ohne Mail. */
+async function auftraegeWiederAuf(ids: readonly number[], ergebnis: DialerErgebnis, firmaId: number | null, wer: DialerWer): Promise<void> {
+  if (!ids.length) return;
+  const { auftragWiederOeffnen } = await import("./fiaon-auftraege");
+  const [f] = firmaId ? ((await sqlPool`SELECT wiedervorlage::text AS wv FROM fiaon_firmen_leads WHERE id = ${firmaId}`.catch(() => [])) as any[]) : [];
+  for (const id of ids) {
+    const auf = await auftragWiederOeffnen(id, `${vorname(wer.name) ?? "Justin"} hat das Ergebnis berichtigt: ${DIALER_ERGEBNIS_TEXT[ergebnis]}`).catch((e) => { console.error("[DIALER] Auftrag wieder öffnen:", String(e).slice(0, 160)); return false; });
+    if (auf && f?.wv) await sqlPool`UPDATE fiaon_betreiber_todos SET faellig_am = ${f.wv}::date WHERE id = ${id}`.catch(() => {});
+  }
 }
 
 const unbekannt = () => nein(404, "Diesen Anruf gibt es auf dieser Seite nicht.");
@@ -1120,68 +1344,138 @@ export async function dialerErgebnis(callId: number, body: any, wer: DialerWer):
   if (!p.ergebnis) return nein(400, "Bitte ein Ergebnis wählen.", "ergebnis");
   const ergebnis = p.ergebnis;
   return nacheinander(`call:${callId}`, async () => {
-    const a = await anrufZeile(callId);
-    if (!a) return unbekannt();
+    const gelesen = await anrufZeile(callId);
+    if (!gelesen) return unbekannt();
+    const a = await zurKarteNachziehen(gelesen);
     const erg = await anrufBuchen(a, { ergebnis, notiz: p.notiz, rueckruf: p.rueckruf }, "justin", wer);
     if (!erg.ok) return erg;
     // Dieselbe Wahl, die KI oder Technik schon eingetragen hatten: Jetzt ist es Justins — samt seiner Notiz und seinem Rückruf.
-    const erledigt = erg.doppelt ? await nachtragen(a, p, wer) : erg.erledigt;
+    let erledigt = erg.doppelt ? await nachtragen(a, p, wer) : erg.erledigt;
+    // Nach einem Nein hat er mit diesem Lead nichts mehr zu tun — auch nicht, was die KI aus dem Gespräch schon auf sein Brett gelegt hatte.
+    if (NEIN.includes(ergebnis)) { await aufgabenVomBrett(a, new Set()); erledigt = await erledigtMerken(callId, [], { ohne: BRETT_SATZ }); }
     return { ok: true, erledigt, doppelt: erg.doppelt, meldung: erg.doppelt ? "Steht schon da." : `${erledigt.slice(-3).join(" · ")}.` };
   });
 }
 
 /** Das Ergebnis steht schon — Notiz und Rückruf kommen dazu, ohne einen zweiten Anruf zu zählen. */
-async function nachtragen(a: AnrufZeile, p: { notiz: string | null; rueckruf: Buchung["rueckruf"] }, wer: DialerWer, opt: { rueckrufGilt?: boolean } = {}): Promise<string[]> {
+async function nachtragen(roh: AnrufZeile, p: { notiz: string | null; rueckruf: Buchung["rueckruf"] }, wer: DialerWer, opt: { formularGilt?: boolean } = {}): Promise<string[]> {
+  const a = await zurKarteNachziehen(roh);
   const saetze: string[] = [];
+  const vonKi = a.ergebnisVon === "ki";
   const bestaetigt = (await sqlPool`UPDATE fiaon_dialer_anruf SET ergebnis_von = 'justin' WHERE call_id = ${a.callId} AND ergebnis IS NOT NULL AND ergebnis_von <> 'justin' RETURNING ergebnis`) as any[];
   if (bestaetigt.length) {
-    // KI und Technik lassen den Kalender in Ruhe. Bestätigt Justin ihr Ergebnis, bekommt auch der Termin seines — der Stand der Karte bleibt,
-    // wie der Anruf ihn gesetzt hat (der Weg über den Termin schriebe die Wiedervorlage auf heute zurück).
+    // KI und Technik lassen den Kalender in Ruhe. Bestätigt Justin ihr Ergebnis, bekommt auch der Termin von heute seines — der Stand der Karte
+    // bleibt, wie der Anruf ihn gesetzt hat (der Weg über den Termin schriebe die Wiedervorlage auf heute zurück).
     const r = (await dialerBestand({ nur: a.key })).zeilen[0];
-    if (r && terminWartet(r.termin)) {
+    if (r && terminWartet(r.termin) && vomSelbenTag(r.termin!, a.beginn)) {
       const [vor] = a.firmaId ? ((await sqlPool`SELECT status, wiedervorlage::text AS wv FROM fiaon_firmen_leads WHERE id = ${a.firmaId}`) as any[]) : [];
       saetze.push(await terminNachtragen(r.termin!, bestaetigt[0].ergebnis as DialerErgebnis, wer, false));
       if (vor) await sqlPool`UPDATE fiaon_firmen_leads SET status = ${vor.status}, wiedervorlage = ${vor.wv}::date WHERE id = ${a.firmaId}`;
     }
   }
+  // Hatte die KI das Ergebnis schon eingetragen und Justin ändert ihren Text, gilt SEINER — überall, wo ihrer steht. Als zweite Notiz daneben
+  // stünde der falsche Betrag weiter am Anruf, an der Karte und unter „Was er uns gesagt hat“.
+  const alt = vonKi ? a.ki?.notiz?.trim() ?? "" : "";
+  if (alt && p.notiz !== alt && (p.notiz || opt.formularGilt)) {
+    if (await notizErsetzen(a, alt, p.notiz ?? "", wer)) saetze.push("Notiz berichtigt");
+  }
   // Doppelklick-sicher: Derselbe Text landet nur einmal im Verlauf (auch nicht noch einmal, wenn er schon am Anruf steht). Der Anruf-Weg fasst
   // Leerraum zusammen, deshalb vergleicht auch die Suche ohne ihn.
-  if (p.notiz && a.firmaId) {
-    const [da] = (await sqlPool`
+  if (p.notiz) {
+    const suche = text(p.notiz, 400);
+    const [da] = a.firmaId ? (await sqlPool`
       SELECT 1 AS da FROM fiaon_firmen_log
-       WHERE firma_id = ${a.firmaId} AND created_at > NOW() - INTERVAL '14 days' AND POSITION(${text(p.notiz, 400)}::text IN REGEXP_REPLACE(COALESCE(notiz, ''), '\\s+', ' ', 'g')) > 0 LIMIT 1`) as any[];
-    if (!da) {
+       WHERE firma_id = ${a.firmaId} AND created_at > NOW() - INTERVAL '14 days' AND POSITION(${suche}::text IN REGEXP_REPLACE(COALESCE(notiz, ''), '\\s+', ' ', 'g')) > 0 LIMIT 1`) as any[]
+      : (await sqlPool`
+      SELECT 1 AS da FROM fiaon_global_notizen
+       WHERE bezug_art = 'angebot' AND bezug_id = ${String(a.angebotId)} AND entfernt_am IS NULL AND POSITION(${suche}::text IN REGEXP_REPLACE(COALESCE(text, ''), '\\s+', ' ', 'g')) > 0
+      UNION ALL
+      SELECT 1 FROM fiaon_global_angebote g, jsonb_array_elements(CASE WHEN jsonb_typeof(g.verlauf) = 'array' THEN g.verlauf ELSE '[]'::jsonb END) x
+       WHERE g.id = ${a.angebotId} AND POSITION(${suche}::text IN REGEXP_REPLACE(COALESCE(x->>'notiz', ''), '\\s+', ' ', 'g')) > 0 LIMIT 1`) as any[];
+    if (!da && a.firmaId) {
       const { firmaNotizSpeichern } = await import("../routes/fiaon-firmen");
       const n = await firmaNotizSpeichern(a.firmaId, p.notiz, wer);
       if (n.ok) saetze.push("Notiz eingetragen");
+    } else if (!da && a.angebotId) {
+      // Ein Angebot ohne Karte hat keinen Firmenverlauf. Die Notiz steht am Angebot — direkt in der Notiz-Tabelle, denn der Weg über die Global-Lage
+      // bewegte updated_at, und der Kunde könnte gerade unterschreiben.
+      await sqlPool`
+        INSERT INTO fiaon_global_notizen (bezug_art, bezug_id, art, text, erstellt_von, erstellt_agent_id)
+        VALUES ('angebot', ${String(a.angebotId)}, 'notiz', ${p.notiz.slice(0, 2000)}, ${wer.name}, ${wer.id})`;
+      saetze.push("Notiz eingetragen");
     }
   }
   const da = a.erledigt.find((s) => /^Rückruf .* eingetragen$/.test(s)) ?? null;
+  const satzWeg = (satz: string) => sqlPool`UPDATE fiaon_dialer_anruf SET erledigt = COALESCE((SELECT jsonb_agg(x) FROM jsonb_array_elements(erledigt) x WHERE x <> to_jsonb(${satz}::text)), '[]'::jsonb) WHERE call_id = ${a.callId}`;
+  let standWeg = false;
   if (p.rueckruf && a.ergebnis && ["erreicht_interesse", "nicht_erreicht", "mailbox"].includes(a.ergebnis)) {
-    if (rueckrufWort(p.rueckruf) !== da && await rueckrufSetzen(a, p.rueckruf, wer)) {
-      if (da) await sqlPool`UPDATE fiaon_dialer_anruf SET erledigt = COALESCE((SELECT jsonb_agg(x) FROM jsonb_array_elements(erledigt) x WHERE x <> to_jsonb(${da}::text)), '[]'::jsonb) WHERE call_id = ${a.callId}`;
-      saetze.push(rueckrufWort(p.rueckruf));
+    if (rueckrufWort(p.rueckruf) !== da) {
+      const gesetzt = await rueckrufSetzen(a, p.rueckruf, wer);
+      if (gesetzt.ok) {
+        if (da) await satzWeg(da);
+        // „Wieder dran am …“ und „Der Rückruf aus dem Team bleibt stehen“ stimmten bis eben.
+        standWeg = true;
+        saetze.push(...fremdSatz(gesetzt.fremd ? { tag: gesetzt.fremd.tag, bleibt: false } : null), rueckrufWort(p.rueckruf));
+      }
     }
-  } else if (opt.rueckrufGilt && !p.rueckruf && da && a.firmaId) {
+  } else if (opt.formularGilt && !p.rueckruf && da && a.firmaId) {
     // Justin hat das Datum der KI weggeklickt — dann darf es nicht heimlich stehen bleiben. Nur der eigene Rückruf, nie einer aus dem Team.
     const weg = (await sqlPool`UPDATE fiaon_firmen_leads SET rueckruf_um = NULL, rueckruf_agent_id = NULL, wiedervorlage = ${berlinPlusTage(1)}::date, updated_at = NOW() WHERE id = ${a.firmaId} AND rueckruf_agent_id = ${wer.id} RETURNING id`) as any[];
-    if (weg.length) await sqlPool`UPDATE fiaon_dialer_anruf SET erledigt = COALESCE((SELECT jsonb_agg(x) FROM jsonb_array_elements(erledigt) x WHERE x <> to_jsonb(${da}::text)), '[]'::jsonb) WHERE call_id = ${a.callId}`;
+    if (weg.length) await satzWeg(da);
   }
-  return erledigtMerken(a.callId, saetze);
+  return erledigtMerken(a.callId, saetze, standWeg ? { ohne: STAND_SATZ } : {});
 }
 
-/** Einen Rückruf eintragen, wenn das Ergebnis schon steht. Er gehört Justin — die Erinnerung kommt zu ihm. */
-async function rueckrufSetzen(z: { key: DialerKey; firmaId: number | null; angebotId: number | null }, rr: { tag: string; zeit: string | null }, wer: DialerWer): Promise<boolean> {
+/**
+ * Den Text der KI durch Justins ersetzen: an der Anruf-Zeile, unter „Was er selbst erzählt hat“, in der Notiz der Karte und am Vermerk des Angebots.
+ * Der Anruf-Weg fasst Leerraum zusammen, deshalb wird in beiden Schreibweisen gesucht. updated_at des Angebots bleibt unberührt.
+ */
+async function notizErsetzen(a: AnrufZeile, alt: string, neu: string, wer: DialerWer): Promise<boolean> {
+  if (alt.length < 8) return false;
+  let n = 0;
+  const kurz140 = (t: string) => (t.length > 140 ? `${t.slice(0, 139)}…` : t);
+  for (const v of Array.from(new Set([alt, alt.replace(/\s+/g, " ").trim()]))) {
+    if (a.firmaId) {
+      n += ((await sqlPool`
+        UPDATE fiaon_firmen_log SET notiz = REPLACE(notiz, ${v}, ${neu})
+         WHERE firma_id = ${a.firmaId} AND POSITION(${v}::text IN COALESCE(notiz, '')) > 0
+           AND (id = ${a.logId ?? 0} OR (art = 'global' AND ergebnis = 'erzaehlt' AND agent_id = ${wer.id} AND notiz = ${v})) RETURNING id`) as any[]).length;
+      if (!neu) await sqlPool`DELETE FROM fiaon_firmen_log WHERE firma_id = ${a.firmaId} AND art = 'global' AND ergebnis = 'erzaehlt' AND agent_id = ${wer.id} AND COALESCE(notiz, '') = ''`;
+      // In der Notiz der Karte hängen alle Anrufe aneinander — ersetzt wird nur die jüngste Stelle.
+      const [f] = (await sqlPool`SELECT notiz FROM fiaon_firmen_leads WHERE id = ${a.firmaId}`) as any[];
+      const roh = String(f?.notiz ?? ""), i = roh.lastIndexOf(v);
+      if (i >= 0) await sqlPool`UPDATE fiaon_firmen_leads SET notiz = ${`${roh.slice(0, i)}${neu}${roh.slice(i + v.length)}`} WHERE id = ${a.firmaId} AND notiz = ${roh}`;
+    }
+    const v1000 = v.slice(0, 1000), neu1 = neu.replace(/\s+/g, " ").trim().slice(0, 1000);
+    n += ((await sqlPool.unsafe(`
+      UPDATE fiaon_global_angebote g SET verlauf = (
+        SELECT jsonb_agg(CASE WHEN x->>'art' = 'kontakt' AND x->>'agentId' = $1 AND x->>'notiz' LIKE '%' || $6 || '%'
+                              THEN x || jsonb_build_object('notiz', REPLACE(x->>'notiz', $2, $3), 'was', REPLACE(COALESCE(x->>'was', ''), $4, $5)) ELSE x END ORDER BY o)
+          FROM jsonb_array_elements(g.verlauf) WITH ORDINALITY AS q(x, o))
+       WHERE jsonb_typeof(g.verlauf) = 'array' AND ($7::int IS NOT NULL AND g.id = $7::int OR $8::int IS NOT NULL AND EXISTS (SELECT 1 FROM jsonb_array_elements(g.verlauf) y WHERE y->>'firmaId' = $8::int::text))
+         AND EXISTS (SELECT 1 FROM jsonb_array_elements(g.verlauf) y WHERE y->>'art' = 'kontakt' AND y->>'agentId' = $1 AND y->>'notiz' LIKE '%' || $6 || '%')
+      RETURNING g.id`, [String(wer.id), v1000, neu1, kurz140(v1000), kurz140(neu1), v1000.replace(/[\\%_]/g, "\\$&"), a.angebotId, a.firmaId])) as any[]).length;
+    if (!a.firmaId && a.angebotId) {
+      n += ((await sqlPool`UPDATE fiaon_global_notizen SET text = REPLACE(text, ${v}, ${neu}) WHERE bezug_art = 'angebot' AND bezug_id = ${String(a.angebotId)} AND erstellt_agent_id = ${wer.id}
+        AND entfernt_am IS NULL AND text LIKE 'Anruf: %' AND POSITION(${v}::text IN text) > 0 RETURNING id`) as any[]).length;
+    }
+  }
+  return n > 0;
+}
+
+/** Einen Rückruf eintragen, wenn das Ergebnis schon steht. Er gehört Justin — die Erinnerung kommt zu ihm. `fremd` = den hat er dabei ersetzt. */
+async function rueckrufSetzen(z: { key: DialerKey; firmaId: number | null; angebotId: number | null }, rr: { tag: string; zeit: string | null }, wer: DialerWer): Promise<{ ok: boolean; fremd: { tag: string } | null }> {
   const { rueckrufSatz } = await import("@shared/fiaon-lead-takt");
   const satz = rueckrufSatz(rr.tag, rr.zeit);
   if (!z.firmaId) {
     const { lageNotizSchreiben } = await import("./fiaon-chef-global-lage");
     const [a] = (await sqlPool`SELECT status FROM fiaon_global_angebote WHERE id = ${z.angebotId}`) as any[];
     // Am offenen Angebot nie über die Global-Lage: Sie bewegt updated_at, und der Kunde könnte gerade unterschreiben.
-    if (a && a.status !== "offen") return (await lageNotizSchreiben({ bezugArt: "angebot", bezugId: String(z.angebotId), text: "", wiedervorlageAm: rr.tag, wiedervorlageText: satz }, wer)).ok;
+    if (a && a.status !== "offen") return { ok: (await lageNotizSchreiben({ bezugArt: "angebot", bezugId: String(z.angebotId), text: "", wiedervorlageAm: rr.tag, wiedervorlageText: satz }, wer)).ok, fremd: null };
     const { angebotKontaktSpeichern } = await import("./fiaon-global-backoffice");
-    return (await angebotKontaktSpeichern(Number(z.angebotId), { ergebnis: "rueckruf", notiz: "", tag: rr.tag, zeit: rr.zeit ?? "" }, wer, { ohneWhatsApp: true, rueckrufAgentId: wer.id, ohneBesitz: true, notizPflicht: false })).ok;
+    return { ok: (await angebotKontaktSpeichern(Number(z.angebotId), { ergebnis: "rueckruf", notiz: "", tag: rr.tag, zeit: rr.zeit ?? "" }, wer, { ohneWhatsApp: true, rueckrufAgentId: wer.id, ohneBesitz: true, notizPflicht: false })).ok, fremd: null };
   }
+  const fremd = await fremderRueckrufAn(z.firmaId, wer);
   const ge = (await sqlPool.unsafe(`
     UPDATE fiaon_firmen_leads SET
       status = CASE WHEN status IN ('neu', 'in_arbeit', 'wiedervorlage') THEN 'wiedervorlage' ELSE status END,
@@ -1189,9 +1483,16 @@ async function rueckrufSetzen(z: { key: DialerKey; firmaId: number | null; angeb
       rueckruf_um = CASE WHEN $3::text IS NULL THEN NULL ELSE (($2::date + $3::time) AT TIME ZONE 'Europe/Berlin') END,
       rueckruf_agent_id = $4::int, rueckruf_erinnert_am = NULL, updated_at = NOW()
     WHERE id = $1 RETURNING id`, [z.firmaId, rr.tag, rr.zeit, wer.id])) as any[];
-  if (!ge.length) return false;
+  if (!ge.length) return { ok: false, fremd: null };
   await sqlPool`INSERT INTO fiaon_firmen_log (firma_id, agent_id, agent_name, art, notiz) VALUES (${z.firmaId}, ${wer.id}, ${wer.name}, 'notiz', ${satz})`;
-  return true;
+  if (fremd) await (await import("../routes/fiaon-firmen")).rueckrufErsetztVermerken(z.firmaId, fremd, rr, wer);
+  return { ok: true, fremd };
+}
+/** Steht an der Karte ein künftiger Rückruf, der jemand anderem gehört? */
+async function fremderRueckrufAn(firmaId: number, wer: DialerWer) {
+  const { fremderRueckrufLesen } = await import("../routes/fiaon-firmen");
+  const [firma] = (await sqlPool`SELECT * FROM fiaon_firmen_leads WHERE id = ${firmaId}`) as any[];
+  return firma ? fremderRueckrufLesen(firma, wer.id, true) : null;
 }
 
 /** „Übernehmen und weiter“: Ergebnis, Notiz, Rückruf, Aufgaben, Nachfass — ein Klick, ein Vorgang. Ein zweiter Klick ändert nichts. */
@@ -1199,8 +1500,9 @@ export async function dialerUebernehmen(callId: number, body: any, wer: DialerWe
   const p = rumpfLesen(body);
   if (!p.ok) return p;
   return nacheinander(`call:${callId}`, async () => {
-    const a = await anrufZeile(callId);
-    if (!a) return unbekannt();
+    const gelesen = await anrufZeile(callId);
+    if (!gelesen) return unbekannt();
+    const a = await zurKarteNachziehen(gelesen);
     if (a.uebernommenAm) return { ok: true, erledigt: a.erledigt, doppelt: true, meldung: "Schon übernommen." };
     const ergebnis = p.ergebnis ?? a.ergebnis ?? a.ki?.ergebnis ?? null;
     if (!ergebnis) return nein(400, "Bitte ein Ergebnis wählen.", "ergebnis");
@@ -1210,20 +1512,14 @@ export async function dialerUebernehmen(callId: number, body: any, wer: DialerWe
     const rueckruf = p.rueckruf ?? (ausKi && a.ki?.rueckruf ? { tag: a.ki.rueckruf.tag, zeit: a.ki.rueckruf.zeit } : null);
     const erg = await anrufBuchen(a, { ergebnis, notiz, rueckruf, temperatur: a.ki?.temperatur ?? null }, "justin", wer);
     if (!erg.ok) return erg;
-    let erledigt = erg.doppelt ? await nachtragen({ ...a, ergebnis }, { notiz, rueckruf }, wer, { rueckrufGilt: !ausKi }) : erg.erledigt;
+    let erledigt = erg.doppelt ? await nachtragen({ ...a, ergebnis }, { notiz, rueckruf }, wer, { formularGilt: !ausKi }) : erg.erledigt;
     const saetze: string[] = [];
     if (a.ki && Array.isArray(body?.aufgaben)) {
       const wahl = new Set<number>(body.aufgaben.map(Number).filter((n: number) => Number.isInteger(n) && n >= 0));
-      const { auftragErledigen } = await import("./fiaon-auftraege");
       await aufgabenAusKi(a, wahl);
-      // Was Justin abwählt, verschwindet von seinem Brett — die KI hatte es schon angelegt.
-      for (let i = 0; i < a.ki.aufgaben.length; i++) {
-        if (wahl.has(i)) continue;
-        const [t] = (await sqlPool`SELECT id FROM fiaon_betreiber_todos WHERE schluessel = ${`dialer:${callId}:${i + 1}`} AND status <> 'erledigt'`.catch(() => [])) as any[];
-        if (t?.id) await auftragErledigen(Number(t.id), { art: "auto", von: wer.name, autorArt: "system", ergebnis: "Nach dem Gespräch abgewählt.", ereignis: "Leads anrufen" }).catch(() => false);
-      }
+      await aufgabenVomBrett(a, wahl);
       const n = Array.from(wahl).filter((i) => i < a.ki!.aufgaben.length).length;
-      if (n !== a.ki.aufgaben.length) erledigt = erledigt.filter((s) => !/Aufgaben? auf deinem Brett$/.test(s));
+      if (n !== a.ki.aufgaben.length) erledigt = erledigt.filter((s) => !BRETT_SATZ.test(s));
       if (n) saetze.push(n === 1 ? "1 Aufgabe auf deinem Brett" : `${n} Aufgaben auf deinem Brett`);
     }
     if (body?.nachfassStoppen === true) saetze.push(...await nachfassBeenden(a, wer));
@@ -1253,6 +1549,15 @@ async function nachfassBeenden(a: AnrufZeile, wer: DialerWer): Promise<string[]>
   return saetze;
 }
 
+/** Was Justin nicht will, verschwindet von seinem Brett — die KI hatte es schon angelegt. `behalten` = Nummern in ki.aufgaben. */
+async function aufgabenVomBrett(a: AnrufZeile, behalten: Set<number>): Promise<void> {
+  const { auftragErledigen } = await import("./fiaon-auftraege");
+  for (let i = 0; i < (a.ki?.aufgaben.length ?? 0); i++) {
+    if (behalten.has(i)) continue;
+    const [t] = (await sqlPool`SELECT id FROM fiaon_betreiber_todos WHERE schluessel = ${`dialer:${a.callId}:${i + 1}`} AND status <> 'erledigt'`.catch(() => [])) as any[];
+    if (t?.id) await auftragErledigen(Number(t.id), { art: "auto", von: "Leads anrufen", autorArt: "system", ergebnis: "Nach dem Gespräch abgewählt.", ereignis: "Leads anrufen" }).catch(() => false);
+  }
+}
 /** Die Aufgaben der KI auf Justins Brett — je Gespräch und Aufgabe genau einmal (Schlüssel), auch bei einem zweiten Lauf. */
 async function aufgabenAusKi(a: AnrufZeile, wahl?: Set<number>): Promise<number> {
   if (!a.ki?.aufgaben.length) return 0;
@@ -1281,29 +1586,42 @@ async function werZum(a: AnrufZeile): Promise<DialerWer> {
   return dialerHandelnder(null);
 }
 
+/** Je Gespräch höchstens EIN Wecker — das Nachsehen und der Takt rufen beide hier herein. */
+const wecker = new Map<number, ReturnType<typeof setTimeout>>();
+function spaeterNochmal(callId: number, nachMs: number): void {
+  if (wecker.has(callId)) return;
+  const uhr = setTimeout(() => { wecker.delete(callId); void dialerKiHandeln(callId).catch((e) => console.error("[DIALER] Nachtrag:", String(e).slice(0, 160))); }, nachMs);
+  (uhr as { unref?: () => void }).unref?.();
+  wecker.set(callId, uhr);
+}
+
 /**
- * Die KI ist fertig: Aufgaben auf Justins Brett, seine Notiz an die Karte — und nur, wenn er 90 Sekunden nach dem Ende kein Ergebnis gewählt
- * hat und die Sache eindeutig ist, auch das Ergebnis (Interesse, Mailbox, nicht erreicht). „Kein Interesse“, „falsche Nummer“, ein Termin und
- * alles nach außen warten auf seinen Klick. Mehrfach gerufen ändert nichts.
+ * Die KI ist fertig: Aufgaben auf Justins Brett, seine Notiz an die Karte. Das Ergebnis trägt sie nur ein, wenn ALLES davon stimmt:
+ *   · Der Schalter „KI trägt allein ein“ ist an (Vorgabe: aus).
+ *   · Es ist eindeutig, und nichts ist unterwegs weggefallen (ki.offen): Interesse, Mailbox oder nicht erreicht. „Kein Interesse“, „falsche Nummer“,
+ *     ein Termin und alles nach außen warten auf seinen Klick.
+ *   · Justin sitzt nicht mehr davor: 90 Sekunden seit dem Ende UND seit er das Gespräch zuletzt offen hatte; „Später entscheiden“ heißt nie.
+ *   · Sie ersetzt keinen Rückruf, den ein Kollege zugesagt hat, und an der Karte steht seither kein neueres Ergebnis (anrufBuchen).
+ * Mehrfach gerufen ändert nichts.
  */
 export async function dialerKiHandeln(callId: number): Promise<void> {
   await nacheinander(`call:${callId}`, async () => {
-    const a = await anrufZeile(callId);
-    if (!a?.ki || a.kiStatus !== "fertig" || a.uebernommenAm) return;
+    const roh = await anrufZeile(callId);
+    if (!roh?.ki || roh.kiStatus !== "fertig" || roh.uebernommenAm) return;
+    const a: AnrufZeile & { ki: DialerKi } = { ...(await zurKarteNachziehen(roh)), ki: roh.ki };
     const wer = await werZum(a);
-    if (a.ki.aufgaben.length && !a.erledigt.some((s) => /Aufgaben? auf deinem Brett$/.test(s))) {
+    const nachNein = a.ergebnisVon === "justin" && NEIN.includes(String(a.ergebnis));
+    if (a.ki.aufgaben.length && !nachNein && !a.erledigt.some((s) => BRETT_SATZ.test(s))) {
       const n = await aufgabenAusKi(a);
       if (n) a.erledigt = await erledigtMerken(callId, [n === 1 ? "1 Aufgabe auf deinem Brett" : `${n} Aufgaben auf deinem Brett`]);
     }
     if (!a.ergebnis) {
-      if (!a.ki.sicher || !a.ki.ergebnis || !KI_ALLEIN.includes(a.ki.ergebnis) || a.ki.keinKontakt) return;
-      const rest = (ms(a.ende) || Date.now()) + VORRANG_MS - Date.now();
-      if (rest > 0) {
-        // Der Takt findet es auch — so steht es aber schon da, wenn Justin zwei Leads weiter ist.
-        const uhr = setTimeout(() => void dialerKiHandeln(callId).catch((e) => console.error("[DIALER] Nachtrag:", String(e).slice(0, 160))), rest + 500);
-        (uhr as { unref?: () => void }).unref?.();
-        return;
-      }
+      if (a.spaeterAm || !a.ki.sicher || !a.ki.ergebnis || !KI_ALLEIN.includes(a.ki.ergebnis) || a.ki.keinKontakt || a.ki.offen.length) return;
+      if (!(await dialerKiAlleinAn())) return;
+      const rest = Math.max(ms(a.ende) || Date.now(), ms(a.offenBis)) + VORRANG_MS - Date.now();
+      // Der Takt findet es auch — so steht es aber schon da, wenn Justin zwei Leads weiter ist.
+      if (rest > 0) return spaeterNochmal(callId, rest + 500);
+      if (a.ki.rueckruf && a.firmaId && await fremderRueckrufAn(a.firmaId, wer)) return;
       const erg = await anrufBuchen(a, { ergebnis: a.ki.ergebnis, notiz: a.ki.notiz || null, rueckruf: a.ki.rueckruf ? { tag: a.ki.rueckruf.tag, zeit: a.ki.rueckruf.zeit } : null, temperatur: a.ki.temperatur }, "ki", wer);
       if (!erg.ok) console.error(`[DIALER] Anruf ${callId}: KI-Ergebnis nicht eingetragen —`, erg.error.slice(0, 160));
       return;
@@ -1318,7 +1636,21 @@ export async function dialerKiHandeln(callId: number): Promise<void> {
   });
 }
 
+/**
+ * Die Seite sagt, ob das Gespräch gerade vor Justin liegt (alle 20 Sekunden, und beim Verlassen). Solange es offen ist, trägt die KI nichts ein — er
+ * liest vielleicht gerade ihren Text und berichtigt ihn. „Später entscheiden“ heißt: Dieses Gespräch entscheidet nur er.
+ */
+export async function dialerOffenMelden(callId: number, body: any): Promise<DialerErg> {
+  await dialerBereit();
+  const ge = (await sqlPool`
+    UPDATE fiaon_dialer_anruf SET offen_bis = CASE WHEN ${body?.offen === true}::boolean THEN NOW() + INTERVAL '45 seconds' ELSE LEAST(offen_bis, NOW()) END,
+           spaeter_am = CASE WHEN ${body?.spaeter === true}::boolean THEN COALESCE(spaeter_am, NOW()) ELSE spaeter_am END
+     WHERE call_id = ${zahl(callId) ?? 0} RETURNING call_id`) as any[];
+  return ge.length ? { ok: true } : unbekannt();
+}
+
 const SATZ = {
+  pause: "Die KI macht gerade Pause und liest das Gespräch danach. Du kannst das Ergebnis auch gleich selbst eintragen.",
   ohne: "Ohne Aufzeichnung — trag das Ergebnis bitte selbst ein.",
   widerspruch: "Er wollte keine Aufzeichnung — trag das Ergebnis bitte selbst ein.",
   abschrift: "Die Abschrift hat nicht geklappt — trag das Ergebnis bitte selbst ein.",
@@ -1368,7 +1700,7 @@ export async function dialerOhneKiAbschliessen(callId: number): Promise<"lesen" 
 }
 
 /** Was die KI über den Lead wissen muss, um das Gespräch zu verstehen — ohne Nummer und Mailadresse. */
-export async function dialerKontextFuerKi(callId: number): Promise<{ transkript: string; beginn: Date; lead: string; angenommen: string | null; dauerSek: number | null } | null> {
+export async function dialerKontextFuerKi(callId: number): Promise<{ transkript: string; beginn: Date; lead: string; land: string | null; angenommen: string | null; dauerSek: number | null } | null> {
   const a = await anrufZeile(callId);
   const [c] = (await sqlPool`SELECT transkript FROM fiaon_calls WHERE id = ${callId} AND ohne_aufzeichnung_am IS NULL`) as any[];
   if (!a || !c?.transkript) return null;
@@ -1381,7 +1713,7 @@ export async function dialerKontextFuerKi(callId: number): Promise<{ transkript:
     ...(lead?.angebote ?? []).slice(0, 2).map((x) => `Angebot: ${x.status}${x.gueltigBis ? `, gültig bis ${datumLang(x.gueltigBis)}` : ""}`),
     ...(lead?.verlauf ?? []).filter((e) => ms(e.am) < beginn.getTime() - 60_000 && ["anruf", "gespraech", "termin"].includes(e.art)).slice(0, 4).map((e) => `Vorher (${datumLang(berlinToday(new Date(e.am)))}): ${e.titel}${e.text ? ` — ${text(e.text, 220)}` : ""}`),
   ].filter(Boolean);
-  return { transkript: String(c.transkript), beginn, lead: zeilen.join("\n"), angenommen: a.angenommen, dauerSek: a.dauerSek };
+  return { transkript: String(c.transkript), beginn, lead: zeilen.join("\n"), land: lead?.land ?? null, angenommen: a.angenommen, dauerSek: a.dauerSek };
 }
 
 // ═══════════════════════════════════════════════════════════════════════════
@@ -1400,9 +1732,11 @@ export async function dialerAnruf(callId: number): Promise<DialerAnruf | null> {
   }
   const angenommen = ["mensch", "mailbox", "fax", "unklar"].includes(String(a.angenommen)) ? (a.angenommen as DialerAnruf["angenommen"]) : null;
   const kiStatus: DialerKiStatus = a.kiStatus === "wartet" && a.transkriptStatus === "laeuft" ? "laeuft" : a.kiStatus;
+  // Macht die KI Pause, bleibt schon die Abschrift liegen. „Die KI schreibt mit …“ stünde dann stundenlang da.
+  const pause = kiStatus === "wartet" && a.status === "beendet" && !a.kiGrund && await import("./fiaon-ki-pause").then((m) => m.kiPausiert()).catch(() => false);
   return {
     ok: true, callId, key: a.key, status: a.status, dauerSek: a.dauerSek, angenommen, transkriptStatus: a.transkriptStatus, protokoll: a.protokoll, kiStatus,
-    kiHinweis: a.kiStatus === "entfaellt" || a.kiStatus === "fehler" || a.kiGrund ? a.kiGrund : null, ki: a.kiStatus === "fertig" ? a.ki : null,
+    kiHinweis: a.kiStatus === "entfaellt" || a.kiStatus === "fehler" || a.kiGrund ? a.kiGrund : pause ? SATZ.pause : null, ki: a.kiStatus === "fertig" ? a.ki : null,
     ergebnis: a.ergebnis && a.ergebnisVon && a.ergebnisAm ? { wert: a.ergebnis, von: a.ergebnisVon, am: a.ergebnisAm } : null, erledigt: a.erledigt, uebernommenAm: a.uebernommenAm,
   };
 }
@@ -1410,7 +1744,7 @@ export async function dialerAnruf(callId: number): Promise<DialerAnruf | null> {
 // ═══════════════════════════════════════════════════════════════════════════
 // OHNE ANRUF ÜBER DIESE SEITE (Justins eigenes Handy) · WEBSITE · MAIL-ENTWURF
 // ═══════════════════════════════════════════════════════════════════════════
-const zuletztGebucht = new Map<string, { ergebnis: string; am: number; erledigt: string[] }>();
+const zuletztGebucht = new Map<string, { ergebnis: string; am: number; erledigt: string[]; logId: number | null }>();
 export async function dialerLeadErgebnis(keyRoh: unknown, body: any, wer: DialerWer): Promise<DialerErg<{ erledigt: string[]; doppelt: boolean; meldung: string }>> {
   const k = dialerKeyLesen(keyRoh);
   if (!k) return nein(404, "Diesen Lead gibt es nicht.");
@@ -1419,6 +1753,14 @@ export async function dialerLeadErgebnis(keyRoh: unknown, body: any, wer: Dialer
   if (!p.ergebnis) return nein(400, "Bitte ein Ergebnis wählen.", "ergebnis");
   const ergebnis = p.ergebnis;
   await dialerBereit();
+  // Wartet noch ein Gespräch von eben auf sein Ergebnis („Weiter ohne Ergebnis“, dann doch), gehört Justins Eintrag dorthin — sonst zählte dasselbe
+  // Gespräch zweimal, und die KI trüge später ihr eigenes Ergebnis daneben.
+  const [wartend] = (await sqlPool`
+    SELECT d.call_id FROM fiaon_dialer_anruf d JOIN fiaon_calls c ON c.id = d.call_id
+     WHERE d.ergebnis IS NULL AND d.uebernommen_am IS NULL AND d.agent_id = ${wer.id} AND c.status = 'beendet' AND c.beginn > NOW() - INTERVAL '2 hours'
+       AND ((${k.firmaId}::int IS NOT NULL AND d.firma_id = ${k.firmaId}) OR (d.firma_id IS NULL AND ${k.angebotId}::int IS NOT NULL AND d.angebot_id = ${k.angebotId}))
+     ORDER BY c.beginn DESC LIMIT 1`) as any[];
+  if (wartend) return dialerErgebnis(Number(wartend.call_id), body, wer);
   return nacheinander(`lead:${k.key}`, async () => {
     // Ohne Anruf-Kennung gibt es keinen Anspruch in der Datenbank — ein zweiter Klick binnen einer Minute ist derselbe Klick.
     const alt = zuletztGebucht.get(k.key);
@@ -1427,11 +1769,16 @@ export async function dialerLeadErgebnis(keyRoh: unknown, body: any, wer: Dialer
       const [da] = (await sqlPool`SELECT 1 AS da FROM fiaon_firmen_log WHERE firma_id = ${k.firmaId} AND agent_id = ${wer.id} AND art = 'anruf' AND ergebnis = ${ergebnis} AND created_at > NOW() - INTERVAL '60 seconds' LIMIT 1`) as any[];
       if (da) return { ok: true, erledigt: [`${DIALER_ERGEBNIS_TEXT[ergebnis]} eingetragen`], doppelt: true, meldung: "Steht schon da." };
     }
-    const erg = await buchen(k.key, { ergebnis, notiz: p.notiz, rueckruf: p.rueckruf }, "justin", wer);
+    // Kurz nach einem versehentlichen „Kein Interesse“ das Richtige getippt: Dann gilt das Nein nicht mehr, und seine Zeile wird zur Notiz.
+    const nahmNeinZurueck = !!alt && Date.now() - alt.am < 10 * 60_000 && NEIN.includes(alt.ergebnis);
+    const erg = await buchen(k.key, { ergebnis, notiz: p.notiz, rueckruf: p.rueckruf, nahmNeinZurueck }, "justin", wer);
     if (!erg.ok) return erg;
+    if (nahmNeinZurueck) await alteZeileZurNotiz({ ergebnis: alt!.ergebnis, logId: alt!.logId }, k.firmaId);
+    const stand = erg.standFehlt ? await wiederDranSatz(k.key, ergebnis).catch(() => null) : null;
+    const saetze = [...erg.saetze, ...(stand ? [stand] : [])];
     if (zuletztGebucht.size > 200) zuletztGebucht.clear();
-    zuletztGebucht.set(k.key, { ergebnis, am: Date.now(), erledigt: erg.saetze });
-    return { ok: true, erledigt: erg.saetze, doppelt: false, meldung: `${erg.saetze.join(" · ")}.` };
+    zuletztGebucht.set(k.key, { ergebnis, am: Date.now(), erledigt: saetze, logId: erg.logId });
+    return { ok: true, erledigt: saetze, doppelt: false, meldung: `${saetze.join(" · ")}.` };
   });
 }
 
@@ -1495,8 +1842,9 @@ export async function dialerEntwurf(callId: number, body: any, wer: DialerWer, o
   if (roh.length < 20) return nein(400, "Der Text ist zu kurz.", "text");
   if (roh.length > 6000) return nein(400, "Der Text ist zu lang für eine Mail.", "text");
   return nacheinander(`call:${callId}`, async () => {
-    const a = await anrufZeile(callId);
-    if (!a) return unbekannt();
+    const gelesen = await anrufZeile(callId);
+    if (!gelesen) return unbekannt();
+    const a = await zurKarteNachziehen(gelesen);
     if (a.erledigt.includes(DIALER_MAIL_LIEGT)) return { ok: true, erledigt: a.erledigt, doppelt: true, meldung: "Der Entwurf liegt schon in js@ unter „Entwürfe“." };
     const r = (await dialerBestand({ nur: a.key })).zeilen[0];
     if (!r) return nein(404, "Diesen Lead gibt es nicht mehr.");
@@ -1504,21 +1852,19 @@ export async function dialerEntwurf(callId: number, body: any, wer: DialerWer, o
     const an = String(r.email ?? "").trim();
     if (!/^[^@\s<>,;]+@[^@\s<>,;]+\.[^@\s<>,;]+$/.test(an)) return nein(409, "Am Lead steht keine gültige Mailadresse.");
 
-    // Dieselbe Wand wie für den Vorschlag der KI — auch, wenn Justin den Text geändert hat. Beträge prüft hier niemand mehr: Er weiß, was er schreibt.
+    // Dieselbe Wand wie für den Vorschlag der KI — auch, wenn Justin den Text geändert hat. Ein Betrag, der im Gespräch nicht fiel: Hat ER ihn
+    // hineingeschrieben, weiß er, was er tut, und die Meldung sagt es ihm noch einmal. Stammt er von der KI, geht der Text so nicht hinaus.
     const [c] = (await sqlPool`SELECT transkript FROM fiaon_calls WHERE id = ${callId}`) as any[];
-    const { leadTextFunde, istEnglisch } = await import("./fiaon-global-dialer-ki");
-    const funde = leadTextFunde(`${betreff}\n${roh}`, String(c?.transkript ?? ""), { mitRueckruf: true }).filter((f) => !/Betrag, der im Gespräch nicht fiel|Meeting-Vorschlag/.test(f));
+    const { leadTextFunde, fremdeBetraege, istEnglisch, mailTeile } = await import("./fiaon-global-dialer-ki");
+    const transkript = String(c?.transkript ?? "");
+    const vonDerKi = new Set(a.ki?.mail ? fremdeBetraege(`${a.ki.mail.betreff}\n${a.ki.mail.text}`, transkript) : []);
+    const betraege = fremdeBetraege(`${betreff}\n${roh}`, transkript);
+    const funde = leadTextFunde(`${betreff}\n${roh}`, transkript, { mitRueckruf: true, ohneBetraege: true }).filter((f) => !/Meeting-Vorschlag/.test(f));
+    for (const b of betraege) if (vonDerKi.has(b)) funde.push(`„${b}“: Betrag, der im Gespräch nicht fiel`);
     if (funde.length) return nein(422, `So geht der Text nicht: ${funde.slice(0, 3).join(" · ")}`, "text");
 
     // Anrede, Absätze, Gruß — der Name darunter kommt aus der echten Signatur.
-    const englisch = istEnglisch(roh);
-    const teile = roh.split(/\n\s*\n/).map((x) => x.trim()).filter(Boolean);
-    const anrede = /^(guten|sehr|hallo|liebe|dear|hello|hi)\b[^\n]{0,90}$/i.test(teile[0]?.split("\n")[0] ?? "") ? teile[0].split("\n")[0] : englisch ? "Hello," : "Guten Tag,";
-    if (teile[0]?.startsWith(anrede)) { const rest = teile[0].slice(anrede.length).trim(); if (rest) teile[0] = rest; else teile.shift(); }
-    const GRUSS = /^((?:viele|beste|freundliche|herzliche|schöne)\s+grü(?:ß|ss)e|mit\s+freundlichen\s+grü(?:ß|ss)en|(?:best|kind|warm)\s+regards)\b/i;
-    const letzte = teile[teile.length - 1] ?? "";
-    const gruss = GRUSS.exec(letzte)?.[1] ?? (englisch ? "Best regards" : "Viele Grüße");
-    if (GRUSS.test(letzte)) teile.pop();
+    const { anrede, absaetze: teile, gruss } = mailTeile(roh, istEnglisch(roh));
     if (!teile.length) return nein(400, "Zwischen Anrede und Gruß steht kein Text.", "text");
 
     let entwurfId = "";
@@ -1545,7 +1891,7 @@ export async function dialerEntwurf(callId: number, body: any, wer: DialerWer, o
     }
     if (!entwurfId) return nein(502, "Gmail hat keinen Entwurf zurückgemeldet. Bitte im Postfach nachsehen.");
     if (r.firmaId) await sqlPool`INSERT INTO fiaon_firmen_log (firma_id, agent_id, agent_name, art, notiz) VALUES (${r.firmaId}, ${wer.id}, ${wer.name}, 'notiz', ${`Mail als Entwurf in js@ abgelegt: ${betreff}`})`.catch(() => {});
-    return { ok: true, doppelt: false, erledigt: await erledigtMerken(callId, [DIALER_MAIL_LIEGT]), meldung: `Der Entwurf an ${an} liegt in js@ unter „Entwürfe“. Lies ihn kurz und schick ihn selbst.` };
+    return { ok: true, doppelt: false, erledigt: await erledigtMerken(callId, [DIALER_MAIL_LIEGT]), meldung: `Der Entwurf an ${an} liegt in js@ unter „Entwürfe“. ${betraege.length ? `Achtung: ${betraege.map((b) => `„${b}“`).join(", ")} fiel im Gespräch nicht. ` : ""}Lies ihn kurz und schick ihn selbst.` };
   });
 }
 

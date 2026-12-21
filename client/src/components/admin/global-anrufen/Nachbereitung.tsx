@@ -9,22 +9,25 @@
 //   · MIT KI — ist sie fertig, steht alles vorausgefüllt da, jeder Vorschlag mit dem Satz aus dem Gespräch. EIN Knopf
 //     „Übernehmen und weiter“ bucht. Was Justin angefasst hat, überschreibt die KI nicht mehr (zustand.ts, `hand`).
 // Mails werden hier nur als Entwurf in js@ abgelegt, nie gesendet.
+//
+// WAS HIER ANGEFASST IST, BLEIBT: Wahl, Aufgaben und Mailtext liegen je Gespräch im Speicher (speicher.ts) — ein Blick auf einen anderen
+// Lead wirft nichts weg. Und solange das Gespräch vor ihm liegt, sagt die Seite es dem Server: Dann trägt die KI nichts allein ein.
 // ═══════════════════════════════════════════════════════════════════════════
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { Link } from "wouter";
 import { ZeichenHaken } from "@/lib/fiaon-zeichen";
-import { DIALER_ERGEBNIS_TEXT, DIALER_MAIL_LIEGT, type DialerAnruf, type DialerLead, type DialerZeile } from "@shared/fiaon-global-dialer";
+import { DIALER_ERGEBNIS_TEXT, DIALER_MAIL_LIEGT, dialerRuhetag, type DialerAnruf, type DialerLead, type DialerZeile } from "@shared/fiaon-global-dialer";
 import { ruhig } from "../chef-teile";
-import { DIENST, holen, notizSichern, senden } from "./netz";
-import { dialer, titelVon } from "./speicher";
+import { DIENST, holen, melden, notizSichern, senden } from "./netz";
+import { dialer, titelVon, useRuht, type MailFeld } from "./speicher";
 import { berlinJetzt, tagPlus, tagWort, webAdresse } from "./formate";
 import {
-  ABFRAGE_TAKT_MS, RUECKRUF_HOECHSTENS_TAGE, WAHLEN, WAHL_TERMIN, ansichtAus, ergebnisRumpf, formularFehlt, formularFuellen, formularStart,
-  gespraechsZeile, nochFragen, quittungZeilen, rueckrufErlaubt, rueckrufSchnell, rueckrufZeiten, uebernehmenRumpf,
+  RUECKRUF_HOECHSTENS_TAGE, WAHLEN, WAHL_TERMIN, abfrageIn, ansichtAus, ergebnisRumpf, formularFehlt, formularFuellen, formularStart,
+  gespraechsZeile, quittungZeilen, rueckrufErlaubt, rueckrufSchnell, rueckrufZeiten, uebernehmenRumpf,
   type Ansicht, type EndeKurz, type ErgebnisRumpf, type Formular, type Rueckruf, type Wahl,
 } from "./zustand";
 
-/** Fragt den Anruf alle 3 s ab, höchstens zwei Minuten — danach meldet er sich oben in der Leiste. */
+/** Fragt den Anruf zwei Minuten lang alle 3 s ab, danach alle 15 s — wer hier sitzen bleibt, bekommt das Ergebnis der KI auch bei einem langen Gespräch. */
 function useAnruf(callId: number | null) {
   const [anruf, setAnruf] = useState<DialerAnruf | null>(null);
   const [wartet, setWartet] = useState(0);
@@ -40,7 +43,8 @@ function useAnruf(callId: number | null) {
       const sek = (Date.now() - start) / 1000;
       if (r.ok) setAnruf(r.daten);
       setWartet(sek);
-      if (nochFragen(r.ok ? r.daten : null, sek)) uhr = window.setTimeout(() => void fragen(), ABFRAGE_TAKT_MS);
+      const naechste = abfrageIn(r.ok ? r.daten : null, sek);
+      if (naechste !== null) uhr = window.setTimeout(() => void fragen(), naechste);
     };
     void fragen();
     return () => { weg = true; window.clearTimeout(uhr); };
@@ -54,14 +58,21 @@ const KOPF: Record<Ansicht, { titel: string; satz: string }> = {
   niemand: { titel: "Nicht zustande gekommen", satz: "Ein Tipp speichert und öffnet den Nächsten." },
   technik: { titel: "Schon eingetragen", satz: "War es anders? Dann tipp auf das Richtige." },
   ohne: { titel: "Wie lief es?", satz: "Ein Tipp speichert und öffnet den Nächsten." },
-  spaeter: { titel: "Kommt später", satz: "Die KI braucht länger. Ich melde mich oben, sobald es da ist." },
+  spaeter: { titel: "Kommt später", satz: "Die KI braucht länger. Sobald sie fertig ist, steht es hier. Bist du schon weiter, meldet es sich oben." },
   fertig: { titel: "Erledigt", satz: "Dieses Gespräch ist eingetragen." },
 };
 const HINWEIS_OHNE = "Ohne Aufzeichnung kann die KI nichts lesen. Trag das Ergebnis bitte selbst ein.";
 const HINWEIS_FEHLER = "Die KI konnte das Gespräch gerade nicht lesen. Sie versucht es von selbst noch einmal.";
 
-export interface Quittung { key: string; titel: string; zeilen: string[]; /** Die KI ist mit diesem Gespräch durch — es kommt nichts mehr nach. */ kiFertig: boolean }
-interface MailFeld { betreff: string; text: string; ablegen: boolean }
+export interface Quittung {
+  key: string; titel: string; zeilen: string[];
+  /** Das Gespräch dazu — „Ändern“ öffnet genau dieses und berichtigt es, statt einen zweiten Anruf einzutragen. */
+  callId: number | null;
+  /** Die KI ist mit diesem Gespräch durch — es kommt nichts mehr nach. */
+  kiFertig: boolean;
+}
+/** So oft sagt die Seite dem Server, dass das Gespräch noch vor ihm liegt. */
+const OFFEN_TAKT_MS = 20_000;
 
 /** Tag und Uhrzeit für den Rückruf: drei schnelle Knöpfe, dahinter die freie Wahl. */
 function RueckrufWahl({ wert, uebernehmen, laeuft }: { wert: Rueckruf | null; uebernehmen: (r: Rueckruf) => void; laeuft: boolean }) {
@@ -71,13 +82,14 @@ function RueckrufWahl({ wert, uebernehmen, laeuft }: { wert: Rueckruf | null; ue
   const [tag, setTag] = useState(wert?.tag ?? tagPlus(heute, 1));
   const [zeit, setZeit] = useState(wert?.zeit ?? "10:00");
   const zeiten = rueckrufZeiten(tag, jetzt);
+  const ruhetag = dialerRuhetag(tag);
   const gueltig = tag >= heute && tag <= tagPlus(heute, RUECKRUF_HOECHSTENS_TAGE) && (zeit === "" || zeiten.includes(zeit));
   return (
     <div className="cga-rueckruf" data-cga="rueckruf-wahl" role="group" aria-label="Wann zurückrufen?">
       <span className="cga-frage">Wann rufst du zurück?</span>
       <div className="cga-chips">
         {rueckrufSchnell(jetzt).map((s) => (
-          <button key={s.key} type="button" className="cga-chip" disabled={laeuft} aria-pressed={wert?.tag === s.tag && wert?.zeit === s.zeit} onClick={() => uebernehmen({ tag: s.tag, zeit: s.zeit })}>{s.text}</button>
+          <button key={s.key} type="button" className="cga-chip" disabled={laeuft} aria-pressed={wert?.tag === s.tag && wert?.zeit === s.zeit} onClick={() => uebernehmen({ tag: s.tag, zeit: s.zeit })}>{s.text}{dialerRuhetag(s.tag) ? ` (${dialerRuhetag(s.tag)})` : ""}</button>
         ))}
         <button type="button" className="cga-chip" aria-expanded={frei} disabled={laeuft} onClick={() => setFrei((v) => !v)}>Tag und Uhrzeit …</button>
       </div>
@@ -93,6 +105,7 @@ function RueckrufWahl({ wert, uebernehmen, laeuft }: { wert: Rueckruf | null; ue
           <button type="button" className="cga-knopf" disabled={!gueltig || laeuft} onClick={() => uebernehmen({ tag, zeit: zeit || null })}>Nehmen</button>
         </div>
       )}
+      {frei && ruhetag && <p className="cga-leise"><i className="cga-punkt warn" aria-hidden="true" />{tagWort(tag, heute)} ist ein {ruhetag}. Passt das wirklich?</p>}
     </div>
   );
 }
@@ -116,7 +129,8 @@ export function Nachbereitung({ callId, zeile, lead, ende, dauerSek, notizStart,
   onGeaendert: () => void;
 }) {
   const { anruf, wartet, setAnruf } = useAnruf(callId);
-  const [f, setF] = useState<Formular>(() => formularStart(notizStart));
+  const gemerkt = dialer.formular(callId);
+  const [f, setF] = useState<Formular>(() => gemerkt?.f ?? formularStart(notizStart));
   const [laeuft, setLaeuft] = useState<string | null>(null);
   const [fehler, setFehler] = useState<string | null>(null);
   const [rueckrufAuf, setRueckrufAuf] = useState(false);
@@ -127,7 +141,8 @@ export function Nachbereitung({ callId, zeile, lead, ende, dauerSek, notizStart,
   const kiFertig = callId === null || (!!anruf && anruf.kiStatus !== "wartet" && anruf.kiStatus !== "laeuft");
   // Der Lead hat die Mail am Telefon verlangt: „Übernehmen“ legt sie mit ab (nur als Entwurf), außer Justin nimmt den Haken weg. Nach einem
   // Nein oder „nicht mehr kontaktieren“ geht nichts mit. Vorher blieb sie zugeklappt liegen und war mit dem nächsten Lead vergessen.
-  const [mailHand, setMailHand] = useState<MailFeld | null>(null);
+  const [mailHand, setMailHand] = useState<MailFeld | null>(() => gemerkt?.mail ?? null);
+  useEffect(() => { if (callId !== null) dialer.formularMerken(callId, { f, mail: mailHand }); }, [callId, f, mailHand]);
   const mail: MailFeld | null = mailHand ?? (ki?.mail ? { betreff: ki.mail.betreff, text: ki.mail.text, ablegen: true } : null);
   const mailLiegt = !!anruf?.erledigt.includes(DIALER_MAIL_LIEGT);
   const mailPasst = f.wahl !== "kein_interesse" && f.wahl !== "nummer_falsch" && !(ki?.keinKontakt && f.nachfassStoppen);
@@ -135,7 +150,8 @@ export function Nachbereitung({ callId, zeile, lead, ende, dauerSek, notizStart,
   const mailFehlt = ansicht === "fertig" && fehler !== null;
   const kopf = mailFehlt ? { titel: "Fast erledigt", satz: "Alles ist eingetragen. Nur die Mail fehlt noch." } : callId === null ? { titel: "Wie lief es?", satz: "Ein Tipp speichert und öffnet den Nächsten." } : KOPF[ansicht];
   const unterSatz = ansicht === "ohne" && callId !== null ? anruf?.kiHinweis || (anruf?.kiStatus === "fehler" ? HINWEIS_FEHLER : HINWEIS_OHNE)
-    : ansicht === "niemand" && anruf?.kiHinweis ? anruf.kiHinweis
+    : (ansicht === "niemand" || ansicht === "spaeter") && anruf?.kiHinweis ? anruf.kiHinweis
+    : ansicht === "vorschlag" && ki && ki.offen.length > 0 ? "Etwas ist offen geblieben. Lies es bitte kurz, dann übernimm den Rest."
     : ansicht === "technik" && anruf?.ergebnis ? `${DIALER_ERGEBNIS_TEXT[anruf.ergebnis.wert]}. ${kopf.satz}` : kopf.satz;
 
   useEffect(() => { if (anruf) setF((v) => formularFuellen(v, anruf)); }, [anruf]);
@@ -145,6 +161,27 @@ export function Nachbereitung({ callId, zeile, lead, ende, dauerSek, notizStart,
     if (callId !== null) block.current?.scrollIntoView({ block: "start", behavior: ruhig() ? "auto" : "smooth" });
   }, [callId]);
   useEffect(() => { if (mailFehlt) block.current?.scrollIntoView({ block: "start", behavior: ruhig() ? "auto" : "smooth" }); }, [mailFehlt]);
+
+  // ── Liegt das Gespräch gerade vor ihm? Alle 20 Sekunden ein Wort an den Server, beim Weggehen noch eines. „Später entscheiden“ sagt mehr: Dieses
+  //    Gespräch entscheidet nur er. ──
+  const spaeterMarke = useRef(false);
+  useEffect(() => {
+    if (callId === null) return;
+    const pfad = `${DIENST}/anruf/${callId}/offen`;
+    const da = () => { if (document.visibilityState === "visible") melden(pfad, { offen: true }); };
+    da();
+    const uhr = window.setInterval(da, OFFEN_TAKT_MS);
+    return () => { window.clearInterval(uhr); melden(pfad, { offen: false, ...(spaeterMarke.current ? { spaeter: true } : {}) }); };
+  }, [callId]);
+
+  // ── Hat er bis eben mitgeschrieben, tippt er hier weiter: Der Cursor steht am Ende seiner Notiz, noch bevor der nächste Buchstabe kommt. ──
+  const notizFeld = useRef<HTMLTextAreaElement | null>(null);
+  useLayoutEffect(() => {
+    const el = notizFeld.current;
+    if (callId === null || !el || !dialer.schriebEben(callId)) return;
+    el.focus({ preventScroll: true });
+    el.setSelectionRange(el.value.length, el.value.length);
+  }, [callId]);
 
   // Ein leeres Feld gilt vor der KI als unberührt — ihre Notiz darf hinein. Löscht Justin danach ihren Text, bleibt er weg.
   const notizSetzen = (text: string) => { setF((v) => ({ ...v, notiz: text, hand: { ...v.hand, notiz: mitKi || text.trim().length > 0 } })); if (live) dialer.notiz(text); };
@@ -170,7 +207,8 @@ export function Nachbereitung({ callId, zeile, lead, ende, dauerSek, notizStart,
       j = m;
     }
     setLaeuft(null);
-    onFertig({ key: zeile.key, titel: titelVon(zeile), zeilen: quittungZeilen(j, rumpf, heute), kiFertig });
+    if (callId !== null) dialer.formularVergessen(callId);
+    onFertig({ key: zeile.key, titel: titelVon(zeile), zeilen: quittungZeilen(j, rumpf, heute), kiFertig, callId });
   };
   const schnell = (w: Wahl, r: Rueckruf | null) => void buchen(w, ergebnisPfad, ergebnisRumpf(w, f.notiz, r));
 
@@ -212,12 +250,18 @@ export function Nachbereitung({ callId, zeile, lead, ende, dauerSek, notizStart,
       setLaeuft(null);
       if (!j.ok) { setFehler(`Die Notiz ist noch nicht gespeichert. ${j.error ?? ""}`.trim()); return; }
       if (live) dialer.notiz("");
+      // Sie steht jetzt am Lead: Kommt er zu diesem Gespräch zurück, darf sie nicht noch einmal mitgehen.
+      dialer.formularMerken(callId, { f: { ...f, notiz: "", hand: { ...f.hand, notiz: false } }, mail: mailHand });
     }
+    spaeterMarke.current = mitKi;
     onSpaeter(kiFertig);
   };
   useEffect(() => { spaeterRef.current = () => void spaeter(); return () => { spaeterRef.current = null; }; });
 
   const wahlen = useMemo(() => (f.wahl === "termin" || ki?.ergebnis === "erreicht_termin" ? [...WAHLEN, WAHL_TERMIN] : [...WAHLEN]), [f.wahl, ki]);
+  /** Schon übernommen und doch falsch? Dann zeigt „Ergebnis ändern“ die Wahl noch einmal — jeder Tipp berichtigt dieses eine Gespräch. */
+  const [aendern, setAendern] = useState(false);
+  const ruht = useRuht();
   const nachfassZeigen = mitKi && (ki?.keinKontakt || ((f.wahl === "kein_interesse" || f.wahl === "nummer_falsch") && !!lead?.nachfass?.laeuft));
 
   return (
@@ -230,8 +274,12 @@ export function Nachbereitung({ callId, zeile, lead, ende, dauerSek, notizStart,
 
       <div className="cga-nach-koerper">
         {anruf && anruf.erledigt.length > 0 && <Haken zeilen={anruf.erledigt} />}
+        {ki && ki.offen.length > 0 && ansicht !== "fertig" && (
+          <ul className="cga-auffaellig offen" data-cga="offen" role="status">{ki.offen.map((o, i) => <li key={i} data-volltext><i className="cga-punkt warn" aria-hidden="true" /><span>{o}</span></li>)}</ul>
+        )}
 
-        {ansicht !== "fertig" && (
+        {ansicht === "fertig" && !aendern && !mailFehlt && callId !== null && <p><button type="button" className="cga-text" onClick={() => setAendern(true)} data-cga="aendern">Ergebnis ändern</button></p>}
+        {(ansicht !== "fertig" || aendern) && (
           <>
             <div className="cga-chips ergebnis" role="group" aria-label="Ergebnis" data-cga="ergebnis">
               {wahlen.map((w) => (
@@ -239,13 +287,16 @@ export function Nachbereitung({ callId, zeile, lead, ende, dauerSek, notizStart,
               ))}
             </div>
             {mitKi && ki?.beleg && !f.hand.wahl && <Beleg text={ki.beleg} />}
-            {mitKi && !ki?.sicher && !f.hand.wahl && <p className="cga-leise"><i className="cga-punkt warn" aria-hidden="true" />Die KI ist sich nicht sicher. Schau kurz drauf.</p>}
+            {mitKi && !ki?.sicher && ki?.offen.length === 0 && !f.hand.wahl && <p className="cga-leise"><i className="cga-punkt warn" aria-hidden="true" />Die KI ist sich nicht sicher. Schau kurz drauf.</p>}
 
             {rueckrufAuf && <RueckrufWahl wert={f.rueckruf} uebernehmen={rueckrufNehmen} laeuft={laeuft !== null} />}
             {mitKi && !rueckrufAuf && rueckrufErlaubt(f.wahl) && f.rueckruf && (
               <div className="cga-vorschlag-zeile" data-cga="rueckruf">
-                <div><b>Rückruf {tagWort(f.rueckruf.tag, heute)}{f.rueckruf.zeit ? `, ${f.rueckruf.zeit} Uhr` : ""}</b>{ki?.rueckruf && !f.hand.rueckruf && <Beleg text={ki.rueckruf.beleg} />}</div>
+                <div><b>{f.wahl === "termin" ? "Genannt war" : "Rückruf"} {tagWort(f.rueckruf.tag, heute)}{f.rueckruf.zeit ? `, ${f.rueckruf.zeit} Uhr` : ""}{dialerRuhetag(f.rueckruf.tag, zeile.land) ? ` · ${dialerRuhetag(f.rueckruf.tag, zeile.land)}, wirklich?` : ""}</b>
+                  {ki?.rueckruf && !f.hand.rueckruf && <Beleg text={ki.rueckruf.beleg} />}
+                  {f.wahl === "termin" && <small>Steht der Termin noch nicht im Kalender, wird daraus dein Rückruf.</small>}</div>
                 <span className="cga-reihe">
+                  {f.wahl === "termin" && lead?.officeLink?.startsWith("/") && <Link href={lead.officeLink} className="cga-text" data-cga="termin-eintragen">Termin eintragen</Link>}
                   <button type="button" className="cga-text" onClick={() => setRueckrufAuf(true)}>Ändern</button>
                   <button type="button" className="cga-text sacht" onClick={() => setF((v) => ({ ...v, rueckruf: null, wahl: v.wahl === "rueckruf" ? "interesse" : v.wahl, hand: { ...v.hand, rueckruf: true, wahl: true } }))}>Ohne</button>
                 </span>
@@ -254,7 +305,7 @@ export function Nachbereitung({ callId, zeile, lead, ende, dauerSek, notizStart,
 
             <label className="cga-feld">
               <span>Notiz{mitKi && !f.hand.notiz ? " (von der KI)" : ""}</span>
-              <textarea rows={mitKi ? 4 : 2} value={f.notiz} onChange={(e) => notizSetzen(e.target.value)} placeholder="Wenn du magst: ein Satz dazu." data-cga="notiz" />
+              <textarea ref={notizFeld} rows={mitKi ? 4 : 2} value={f.notiz} onChange={(e) => notizSetzen(e.target.value)} placeholder="Wenn du magst: ein Satz dazu." data-cga="notiz" />
             </label>
             {mitKi && f.hand.notiz && ki?.notiz && !f.notiz.includes(ki.notiz) && (
               <button type="button" className="cga-text" onClick={() => notizSetzen(`${f.notiz.trim()}${f.notiz.trim() ? "\n\n" : ""}${ki.notiz}`)}>Notiz der KI dazunehmen</button>
@@ -293,7 +344,7 @@ export function Nachbereitung({ callId, zeile, lead, ende, dauerSek, notizStart,
         <footer className="cga-nach-fuss">
           {mitKi && <button type="button" className="cga-knopf voll gross" disabled={laeuft !== null} onClick={uebernehmen} data-cga="uebernehmen">{laeuft === "uebernehmen" ? "Trägt ein …" : "Übernehmen und weiter"}</button>}
           {(ansicht === "fertig" || ansicht === "technik") && <button type="button" className="cga-knopf voll gross" disabled={laeuft !== null} onClick={() => void spaeter()} data-cga="naechster">Weiter zum Nächsten</button>}
-          {onNochmal && (ansicht === "niemand" || ansicht === "technik") && <button type="button" className="cga-knopf" disabled={laeuft !== null} onClick={onNochmal} data-cga="nochmal">Noch einmal anrufen</button>}
+          {onNochmal && (ansicht === "niemand" || ansicht === "technik") && <button type="button" className="cga-knopf" disabled={laeuft !== null} data-ruht={ruht ? "1" : undefined} onClick={onNochmal} data-cga="nochmal">Noch einmal anrufen</button>}
           {ansicht !== "fertig" && ansicht !== "technik" && (
             <button type="button" className="cga-text sacht" disabled={laeuft !== null} onClick={() => void spaeter()} data-cga="spaeter"
                     title={callId === null ? undefined : "Das Protokoll kommt von selbst in den Verlauf. Was offen bleibt, steht oben in der Leiste."}>

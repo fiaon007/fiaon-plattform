@@ -66,17 +66,16 @@ export const telefon = {
 // Bewusst NICHT enthalten: Mikrofon und Richtlinie. Beides klärt sich erst beim Klick, und das Telefon sagt dann selbst, was
 // fehlt (Ereignis „fiaon-anruf-abgelehnt“). Auch ein laufendes Gespräch macht das Telefon nicht „nicht bereit“ — dafür gibt
 // es `telefon.gespraechLaeuft()` und „fiaon-anruf-stand“.
-let bereit = false;
-const bereitHoerer = new Set<() => void>();
-export const telefonBereit = {
-  lesen: (): boolean => bereit,
-  setzen(b: boolean) {
-    if (bereit === b) return;
-    bereit = b;
-    bereitHoerer.forEach((h) => h());
-  },
-  abonnieren(h: () => void) {
-    bereitHoerer.add(h);
-    return () => { bereitHoerer.delete(h); };
-  },
-};
+function schalter() {
+  let an = false;
+  const h = new Set<() => void>();
+  return {
+    lesen: (): boolean => an,
+    setzen(b: boolean) { if (an === b) return; an = b; h.forEach((x) => x()); },
+    abonnieren(x: () => void) { h.add(x); return () => { h.delete(x); }; },
+  };
+}
+export const telefonBereit = schalter();
+// Klingelt gerade ein ANRUFER bei uns (das Klingelfenster steht offen)? Wer jetzt wählt, wirft ihn wortlos aus der Leitung — die Anrufseite
+// sperrt so lange ihren Knopf und die Taste Enter.
+export const telefonKlingelt = schalter();

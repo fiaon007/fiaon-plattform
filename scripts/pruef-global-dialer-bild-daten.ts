@@ -32,8 +32,10 @@ const zeile = (t: Partial<DialerZeile> & Pick<DialerZeile, "key">, l: Partial<Di
   LAGEN.set(t.key, lage);
   return {
     firmaId: t.key.startsWith("k") ? Number(t.key.slice(1)) : null, angebotId: t.key.startsWith("a") ? Number(t.key.slice(1)) : null, personId: null,
-    firma: null, name: null, telefon: "+491701110001", waehlbar: "+491701110001", nummerGrund: null, land: "DE", ortszeit: null, englisch: false, temperatur: null,
+    firma: null, name: null, telefon: "+491701110001", waehlbar: "+491701110001", nummerGrund: null, land: "DE", ortszeit: null, nachts: false, englisch: false, temperatur: null,
     website: null, zustaendig: "Nora", ...t, eingangAm, versuche: lage.anrufe, letzterAnruf: lage.letzterAnruf, ...dialerEinordnen(lage, new Date(), tagIn(0)),
+    // Wie auf dem Server: Ist es dort Nacht, ist der Lead gerade nicht dran.
+    ...(t.nachts ? { dran: false, wiederAm: "Wieder dran heute ab 14:00 (dort 08:00)" } : {}),
   };
 };
 const angebot = (t: Partial<DialerAngebot> & Pick<DialerAngebot, "id" | "status">): DialerAngebot => ({
@@ -63,7 +65,7 @@ export const ZEILEN: DialerZeile[] = [
   zeile({ key: "k103", name: "Erika Beispiel", firma: "Beispielwerk Logistik GmbH", telefon: "+491701110003", waehlbar: "+491701110003", temperatur: "warm", website: seite("beispielwerk-logistik.invalid", "wahrscheinlich", "Domain seiner Mailadresse, passt zum Firmennamen") },
     { angebote: ANGEBOT.k103, anrufe: 3, jeErreicht: true, jeInteresse: true, letzterAnruf: anruf("erreicht_interesse", 4) }),
   zeile({ key: "k105", name: "Lars Lehmbeispiel", firma: "Muster Consulting" }, { angebote: ANGEBOT.k105, anrufe: 1, letzterAnruf: anruf("mailbox", 0, 0.2) }),
-  zeile({ key: "a7", name: "Sam Sample", firma: "Sample Ventures LLC", telefon: "+17865550100", waehlbar: "+17865550100", land: "US", ortszeit: "dort 03:40", englisch: true, zustaendig: null, eingangAm: vor(2) }, { angebote: ANGEBOT.a7 }),
+  zeile({ key: "a7", name: "Sam Sample", firma: "Sample Ventures LLC", telefon: "+17865550100", waehlbar: "+17865550100", land: "US", ortszeit: "dort 03:40", nachts: true, englisch: true, zustaendig: null, eingangAm: vor(2) }, { angebote: ANGEBOT.a7 }),
   zeile({ key: "k104", name: "Karl Mustermann-Beispielhausen", firma: LANG, telefon: "+41791110004", waehlbar: "+41791110004", land: "CH" },
     { angebote: ANGEBOT.k104, anrufe: 4, letzterAnruf: anruf("nicht_erreicht", 6), letztesKeinInteresseAm: null }),
   zeile({ key: "k106", name: "Tom Testfall", firma: "Testfall Media" }, { anrufe: 2, termin: { beginn: vor(6), status: "verpasst" }, letzterAnruf: anruf("nicht_erreicht", 4) }),
@@ -80,7 +82,7 @@ export const ZEILEN: DialerZeile[] = [
 export function listeAntwort(art: "voll" | "leer" | "luecke" = "voll", offen: DialerListe["offen"] = []): DialerListe {
   const zeilen = dialerSortieren(art === "leer" ? ZEILEN.filter((z) => !z.dran) : ZEILEN);
   return {
-    ok: true, zeilen, gruppen: dialerGruppenZaehlen(zeilen), heute: { angerufen: 12, erreicht: 5, interesse: 2 }, offen,
+    ok: true, zeilen, gruppen: dialerGruppenZaehlen(zeilen), heute: { angerufen: 12, erreicht: 5, interesse: 2 }, offen, kiAllein: false,
     hinweisSatz: "Dieses Gespräch wird zur Qualitätssicherung aufgezeichnet.", luecken: art === "luecke" ? ["die Termine"] : [],
   };
 }
@@ -124,9 +126,12 @@ export const KI: DialerKi = {
   temperatur: "heiss", rueckruf: { tag: tagIn(2), zeit: "14:00", beleg: "Rufen Sie am Mittwoch um zwei an, dann ist mein Partner dabei" },
   aufgaben: [{ titel: "Beispielrechnung für 300.000 USD vorbereiten", faellig: tagIn(1), beleg: "Können Sie mir das einmal für dreihunderttausend zeigen?" }],
   mail: { betreff: "Unser Gespräch heute", text: "Guten Tag Mia Muster,\n\nvielen Dank für das gute Gespräch. Wie besprochen melde ich mich am Mittwoch um 14:00 Uhr, wenn auch Ihr Partner dabei ist.\n\nBis dahin bereite ich die Beispielrechnung vor.\n\nViele Grüße", warum: "Bestätigt den Rückruf am Mittwoch" },
-  whatsapp: null, website: null, keinKontakt: false,
+  whatsapp: null, website: null, keinKontakt: false, offen: [],
 };
-export function anrufAntwort(callId: number, stand: "laeuft" | "fertig" | "technik" | "uebernommen"): DialerAnruf {
+export function anrufAntwort(callId: number, stand: "laeuft" | "fertig" | "technik" | "uebernommen" | "offen" | "pause"): DialerAnruf {
+  // Zwei Zusagen fielen durch die Prüfung: Sie stehen als Sätze da, und nichts gilt als „sicher“.
+  if (stand === "offen") return { ...anrufAntwort(callId, "fertig"), ki: { ...KI, sicher: false, rueckruf: null, mail: null, offen: ["Zusage verpasst: Er wollte am Fr 18.12. um 14:00 einen Rückruf. Ruf ihn bitte heute an.", "Er wollte eine Mail. Der Entwurf der KI ging nicht durch die Wortregeln, schreib sie bitte selbst."] } };
+  if (stand === "pause") return { ...anrufAntwort(callId, "laeuft"), kiStatus: "wartet", kiHinweis: "Die KI macht gerade Pause und liest das Gespräch danach. Du kannst das Ergebnis auch gleich selbst eintragen." };
   if (stand === "uebernommen") return { ...anrufAntwort(callId, "fertig"), ergebnis: { wert: "erreicht_interesse", von: "justin", am: vor(0) }, erledigt: ["Interesse eingetragen", "1 Aufgabe auf deinem Brett"], uebernommenAm: vor(0) };
   return {
     ok: true, callId, key: "k101", status: "beendet", dauerSek: stand === "technik" ? null : 252, angenommen: stand === "technik" ? null : "mensch", transkriptStatus: stand === "fertig" ? "fertig" : "offen",

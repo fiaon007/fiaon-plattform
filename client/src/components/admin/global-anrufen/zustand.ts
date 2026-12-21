@@ -10,14 +10,15 @@
 // doppelt, zu spät oder von einem anderen Gespräch (die Hotline klingelt auf demselben Gerät). Ohne feste Übergänge
 // spränge die Seite mitten im Gespräch zum nächsten Lead oder hielte einen Hotline-Anruf für ihren eigenen.
 // Drei Regeln, die hier stehen und nirgends sonst:
-//   1. Zu Ende ist ein Gespräch NUR mit „fiaon-anruf-ende“ — „aktiv: false“ allein reicht nie.
+//   1. Zu Ende ist ein Gespräch NUR mit „fiaon-anruf-ende“ — „aktiv: false“ allein reicht nie. (Bleibt das Ende ganz aus, weil das Telefon
+//      abgebaut wurde, räumt „verloren“ auf — erst nach zwei Sekunden Stille.)
 //   2. Gewählt wird nur mit Klick; während eines Gesprächs nimmt die Maschine kein zweites an.
 //   3. Justins Hand gewinnt: Was er im Formular angefasst hat, überschreibt die KI nicht mehr.
 // ═══════════════════════════════════════════════════════════════════════════
 import {
   DIALER_ERGEBNIS_TEXT, DIALER_GRUPPEN, DIALER_QUELLE, dialerSortieren,
   type AnrufAbgelehntDetail, type AnrufEndeDetail, type AnrufStandDetail, type DialerAnruf, type DialerErgebnis,
-  type DialerGruppe, type DialerKey, type DialerOffen, type DialerZeile,
+  type DialerGruppe, type DialerKey, type DialerLead, type DialerOffen, type DialerZeile,
 } from "@shared/fiaon-global-dialer";
 import { berlinJetzt, dauerWort, tagPlus, tagWort, uhrAusMinuten, uhrzeit } from "./formate";
 
@@ -64,6 +65,10 @@ export type Ereignis =
   | { art: "ende"; detail: AnrufEndeDetail; jetzt: number }
   | { art: "abgelehnt"; detail: AnrufAbgelehntDetail }
   | { art: "keine-antwort" }
+  /** Das Telefon ist weg, ohne sich zu verabschieden (Seite verlassen, abgemeldet). */
+  | { art: "verloren"; jetzt: number }
+  /** Ein Angebot hat inzwischen eine Karte: Das Gespräch gehört jetzt unter deren Schlüssel. */
+  | { art: "umzug"; von: DialerKey; nach: DialerKey }
   | { art: "notiz"; text: string }
   /** `kiFertig`: Zu diesem Gespräch kommt von der KI nichts mehr — es ist gelesen, oder es gibt nichts zu lesen. */
   | { art: "weiter"; jetzt: number; kiFertig?: boolean }
@@ -74,7 +79,42 @@ const RANG: Record<Phase, number> = { bereit: 0, waehlt: 1, klingelt: 2, gesprae
 export const amTelefon = (p: Phase): boolean => p === "waehlt" || p === "klingelt" || p === "gespraech";
 
 export const SATZ_KEINE_ANTWORT = "Das Telefon hat nicht reagiert. Versuch es bitte noch einmal.";
+export const SATZ_VERLOREN = "Die Verbindung zum Telefon ist weg. Der Anruf ist beendet.";
 export const SATZ_FRUEH_AUFGELEGT = "Aufgelegt, bevor es geklingelt hat. Nichts eingetragen.";
+
+/** Wir wissen nur, dass es vorbei ist: War es verbunden, liest die KI trotzdem mit. */
+const alsBeendet = (z: Zustand, jetzt: number): Zustand => {
+  const verbunden = z.phase === "gespraech";
+  return { ...z, phase: "nachbereitung", fremd: false, hinweis: null, endeAm: jetzt, dauerSek: verbunden && z.beginn ? Math.max(0, Math.round((jetzt - z.beginn) / 1000)) : 0, verbunden, mitAufnahme: verbunden };
+};
+
+/** So lange gilt ein gemerktes Gespräch nach dem Neuladen (Stunden). */
+const GEMERKT_STD = 12;
+/** Was über das Neuladen hinweg im Tab liegen bleibt — am iPhone wirft Safari einen Tab auch von selbst weg. */
+export function merkzettel(z: Zustand, jetzt: number): string | null {
+  if (z.phase === "bereit" && !z.rettung) return null;
+  const { phase, ziel, callId, beginn, endeAm, dauerSek, verbunden, mitAufnahme, notiz, rettung } = z;
+  return JSON.stringify({ phase, ziel, callId, beginn, endeAm, dauerSek, verbunden, mitAufnahme, notiz, rettung, am: jetzt });
+}
+/**
+ * Nach dem Neuladen: Das beendete Gespräch steht wieder zum Eintragen da, samt Mitschrift. Lief es noch, hat das Neuladen es beendet. Ohne
+ * Anruf-Kennung bleibt wenigstens der geschriebene Text („nicht gespeichert“).
+ */
+export function ausMerkzettel(roh: string | null, start: Zustand, jetzt: number): Zustand {
+  let m: any = null;
+  try { m = roh ? JSON.parse(roh) : null; } catch { m = null; }
+  if (!m || typeof m !== "object" || !(jetzt - Number(m.am) < GEMERKT_STD * 3_600_000)) return start;
+  const rettung = m.rettung?.text ? { titel: String(m.rettung.titel ?? ""), text: String(m.rettung.text) } : null;
+  const ziel = m.ziel && /^[ka]\d+$/.test(String(m.ziel.key)) ? m.ziel as Ziel : null;
+  const notiz = String(m.notiz ?? "");
+  if (!ziel) return { ...start, rettung };
+  if (!Number.isInteger(m.callId) || m.callId <= 0) return { ...start, rettung: rettung ?? (notiz.trim() ? { titel: ziel.titel, text: notiz.trim() } : null) };
+  const z: Zustand = {
+    ...start, rettung, ziel, callId: m.callId, notiz, bestaetigt: true, phase: m.phase, beginn: Number(m.beginn) || null, endeAm: Number(m.endeAm) || null,
+    dauerSek: Number.isFinite(m.dauerSek) && m.dauerSek !== null ? Number(m.dauerSek) : null, verbunden: m.verbunden === true, mitAufnahme: m.mitAufnahme === true,
+  };
+  return m.phase === "nachbereitung" ? z : amTelefon(m.phase) ? alsBeendet(z, Number(m.am)) : { ...start, rettung };
+}
 
 /** Das verlassene Gespräch merken, bis der Server es unter „wartet auf dich“ führt. */
 function mitNachlauf(z: Zustand, jetzt: number, kiFertig = false): Nachlauf[] {
@@ -131,6 +171,13 @@ export function weiterschalten(z: Zustand, e: Ereignis): Zustand {
       // `ziel` bleibt stehen: Meldet sich das Telefon doch noch, gehört der Anruf weiter zu diesem Lead.
       return vonVorn(z, { ziel: z.ziel, hinweis: { key: z.ziel.key, text: SATZ_KEINE_ANTWORT } });
 
+    case "umzug":
+      return z.ziel?.key !== e.von || e.von === e.nach ? z : { ...z, ziel: { ...z.ziel, key: e.nach, firmaId: e.nach.startsWith("k") ? Number(e.nach.slice(1)) : z.ziel.firmaId } };
+
+    case "verloren":
+      if (!amTelefon(z.phase) || !z.ziel) return z;
+      return z.callId === null ? vonVorn(z, { ziel: z.ziel, hinweis: { key: z.ziel.key, text: SATZ_VERLOREN } }) : alsBeendet(z, e.jetzt);
+
     case "notiz":
       return z.notiz === e.text ? z : { ...z, notiz: e.text };
 
@@ -143,9 +190,13 @@ export function weiterschalten(z: Zustand, e: Ereignis): Zustand {
   }
 }
 
-/** Wie viele verlassene Gespräche die KI noch schreibt: jünger als 2,5 Minuten und noch nicht in der Liste „wartet auf dich“. */
+/** Wie viele verlassene Gespräche die KI noch schreibt: jünger als 2,5 Minuten und vom Server noch nicht als fertig gemeldet. */
 export function nachlaufOffen(nachlauf: readonly Nachlauf[], offen: readonly DialerOffen[], jetzt: number): Nachlauf[] {
-  return nachlauf.filter((n) => jetzt - n.seit < 150_000 && !offen.some((o) => o.callId === n.callId));
+  return nachlauf.filter((n) => jetzt - n.seit < 150_000 && !offen.some((o) => o.callId === n.callId && !o.kiLaeuft));
+}
+/** Was oben „auf dich wartet“: alles vom Server, außer dem Gespräch vor ihm und denen, bei denen die KI gerade noch schreibt. */
+export function wartende(offen: readonly DialerOffen[], nachlauf: readonly Nachlauf[], ohne: readonly (number | null)[]): DialerOffen[] {
+  return offen.filter((o) => !ohne.includes(o.callId) && !(o.kiLaeuft && nachlauf.some((n) => n.callId === o.callId)));
 }
 
 // ── Die Reihe ────────────────────────────────────────────────────────────────
@@ -173,15 +224,38 @@ export function reiheHalten(alt: readonly Platz[], neu: readonly DialerZeile[]):
 }
 
 export type Filter = DialerGruppe | null;
-/** Ohne Filter: alle, die jetzt dran sind. Mit Filter: die ganze Gruppe, auch wer erst später wieder dran ist. */
-export function reiheFiltern(reihe: readonly Platz[], filter: Filter): Platz[] {
-  return filter ? reihe.filter((p) => p.gruppe === filter) : reihe.filter((p) => istAnrufbar(p.gruppe) && p.zeile.dran);
+/**
+ * Ohne Filter: alle, die jetzt dran sind. Mit Filter: die ganze Gruppe, auch wer erst später wieder dran ist. `bleibt`: der Lead, an dem gerade
+ * gearbeitet wird — er behält seinen Platz, auch wenn die Technik „nicht erreicht“ schon eingetragen hat und er damit nicht mehr dran ist.
+ */
+export function reiheFiltern(reihe: readonly Platz[], filter: Filter, bleibt: DialerKey | null = null): Platz[] {
+  return filter ? reihe.filter((p) => p.gruppe === filter) : reihe.filter((p) => (istAnrufbar(p.gruppe) && p.zeile.dran) || p.zeile.key === bleibt);
 }
 
-/** Der nächste Lead nach diesem: erst weiter unten, dann von vorn. Übersprungene und nicht wählbare Nummern kommen nicht dran. */
-export function naechsterLead(reihe: readonly Platz[], key: DialerKey | null, uebersprungen: ReadonlySet<string>): DialerKey | null {
+/** So frisch muss ein heißer neuer Lead sein, damit er vorgeht (Minuten seit dem Eingang). */
+const EILIG_NEU_MIN = 60;
+/**
+ * Wer geht jedem anderen vor? Zuerst ein zugesagter Rückruf, dessen Uhrzeit da ist, dann ein heißer Lead, der sich eben erst gemeldet hat. Sonst liefe
+ * „Nächster“ nach unten weiter, während oben jemand auf seinen Anruf wartet.
+ */
+export function eiligerLead(reihe: readonly Platz[], key: DialerKey | null, uebersprungen: ReadonlySet<string>, jetzt: number): { zeile: DialerZeile; warum: "rueckruf" | "neu" } | null {
+  const frei = reihe.map((p) => p.zeile).filter((z) => z.key !== key && z.dran && istAnrufbar(z.gruppe) && z.waehlbar !== null && !uebersprungen.has(z.key));
+  const rueckruf = frei.filter((z) => z.faelligUm).sort((a, b) => Date.parse(a.faelligUm!) - Date.parse(b.faelligUm!))[0];
+  if (rueckruf) return { zeile: rueckruf, warum: "rueckruf" };
+  const neu = frei.filter((z) => z.gruppe === "neu" && z.temperatur === "heiss" && jetzt - Date.parse(z.eingangAm) < EILIG_NEU_MIN * 60_000)[0];
+  return neu ? { zeile: neu, warum: "neu" } : null;
+}
+
+/**
+ * Der nächste Lead nach diesem: zuerst, wer eilig ist, dann weiter unten, dann von vorn. Übersprungene und nicht wählbare Nummern kommen nicht dran.
+ * `danach`: wer beim letzten Mal unter ihm stand — steht der Lead selbst nicht mehr in der Reihe, geht es trotzdem dort weiter und nicht von vorn.
+ */
+export function naechsterLead(reihe: readonly Platz[], key: DialerKey | null, uebersprungen: ReadonlySet<string>, opt: { jetzt?: number; danach?: readonly DialerKey[] } = {}): DialerKey | null {
+  const eilig = opt.jetzt !== undefined ? eiligerLead(reihe, key, uebersprungen, opt.jetzt) : null;
+  if (eilig) return eilig.zeile.key;
   const i = key ? reihe.findIndex((p) => p.zeile.key === key) : -1;
-  const folge = i < 0 ? reihe : [...reihe.slice(i + 1), ...reihe.slice(0, i)];
+  const ab = i < 0 && opt.danach ? reihe.findIndex((p) => p.zeile.key === opt.danach!.find((k) => reihe.some((q) => q.zeile.key === k))) : -1;
+  const folge = i >= 0 ? [...reihe.slice(i + 1), ...reihe.slice(0, i)] : ab > 0 ? [...reihe.slice(ab), ...reihe.slice(0, ab)] : reihe;
   return folge.find(({ zeile: z }) => z.key !== key && z.dran && istAnrufbar(z.gruppe) && z.waehlbar !== null && !uebersprungen.has(z.key))?.zeile.key ?? null;
 }
 
@@ -198,26 +272,32 @@ export function heuteSchonAngerufen(z: Pick<DialerZeile, "letzterAnruf">, jetzt:
 // ── Die Nachbereitung ────────────────────────────────────────────────────────
 export const ABFRAGE_TAKT_MS = 3_000;
 export const ABFRAGE_HOECHSTENS_SEK = 120;
+/** Danach fragt die Seite nur noch gelegentlich — lange Gespräche brauchen länger, und er sitzt vielleicht noch davor. */
+export const ABFRAGE_SPAETER_MS = 15_000;
+const ABFRAGE_ENDE_SEK = 60 * 60;
 
-/** schreibt = KI läuft · vorschlag = KI fertig · niemand = nicht abgenommen · technik = schon gebucht · ohne = keine KI · spaeter · fertig */
+/** schreibt = KI läuft · vorschlag = KI fertig · niemand = nicht abgenommen · technik = steht schon da · ohne = keine KI · spaeter · fertig */
 export type Ansicht = "schreibt" | "vorschlag" | "niemand" | "technik" | "ohne" | "spaeter" | "fertig";
 export interface EndeKurz { verbunden: boolean; mitAufnahme: boolean }
 
 export function ansichtAus(a: DialerAnruf | null, wartetSek: number, ende: EndeKurz | null): Ansicht {
   if (a?.uebernommenAm) return "fertig";
   if (a?.kiStatus === "fertig" && a.ki) return "vorschlag";
-  if (a?.ergebnis?.von === "technik") return "technik";
+  // Eingetragen von der Technik — oder von Justin, der zum Berichtigen zurückkommt.
+  if (a?.ergebnis?.von === "technik" || a?.ergebnis?.von === "justin") return "technik";
   if (ende && !ende.verbunden) return "niemand";
   if (a && (a.kiStatus === "entfaellt" || a.kiStatus === "fehler" || a.kiStatus === "fertig")) return "ohne";
   if (ende && !ende.mitAufnahme) return "ohne";
+  // Die KI macht Pause: „schreibt mit …“ wäre falsch.
+  if (a?.kiHinweis && a.kiStatus === "wartet") return "spaeter";
   return wartetSek >= ABFRAGE_HOECHSTENS_SEK ? "spaeter" : "schreibt";
 }
 
-/** Lohnt sich noch eine Abfrage? Nach zwei Minuten meldet sich das Gespräch oben in der Leiste. */
-export function nochFragen(a: DialerAnruf | null, wartetSek: number): boolean {
-  if (wartetSek >= ABFRAGE_HOECHSTENS_SEK) return false;
-  if (!a) return true;
-  return !a.uebernommenAm && a.ergebnis?.von !== "technik" && (a.kiStatus === "wartet" || a.kiStatus === "laeuft");
+/** In wie vielen Millisekunden lohnt sich die nächste Abfrage? null = nie mehr. Zwei Minuten lang alle drei Sekunden, danach alle fünfzehn. */
+export function abfrageIn(a: DialerAnruf | null, wartetSek: number): number | null {
+  if (wartetSek >= ABFRAGE_ENDE_SEK) return null;
+  if (a && (a.uebernommenAm || a.ergebnis?.von === "technik" || (a.kiStatus !== "wartet" && a.kiStatus !== "laeuft"))) return null;
+  return wartetSek < ABFRAGE_HOECHSTENS_SEK ? ABFRAGE_TAKT_MS : ABFRAGE_SPAETER_MS;
 }
 
 export type Wahl = "interesse" | "rueckruf" | "nicht_erreicht" | "mailbox" | "kein_interesse" | "nummer_falsch" | "termin";
@@ -242,8 +322,11 @@ export function wahlAusErgebnis(e: DialerErgebnis | null, mitRueckruf: boolean):
   if (e === "erreicht_termin") return "termin";
   return WAHLEN.find((x) => x.ergebnis === e)?.key ?? null;
 }
-/** Nur hier nimmt der Server einen Rückruf an (shared/fiaon-lead-takt.ts, RUECKRUF_ERGEBNISSE). */
-export const rueckrufErlaubt = (w: Wahl | null): boolean => w === "interesse" || w === "rueckruf" || w === "nicht_erreicht" || w === "mailbox";
+/**
+ * Nur hier nimmt der Server einen Rückruf an (shared/fiaon-lead-takt.ts, RUECKRUF_ERGEBNISSE). „Termin vereinbart“ gehört dazu: Steht der Termin noch
+ * nicht im Kalender, macht der Server aus der genannten Zeit einen Rückruf — ohne sie endete „Übernehmen“ dort immer mit einem Fehler.
+ */
+export const rueckrufErlaubt = (w: Wahl | null): boolean => w === "interesse" || w === "rueckruf" || w === "nicht_erreicht" || w === "mailbox" || w === "termin";
 
 export interface Rueckruf { tag: string; zeit: string | null }
 export interface Formular {
@@ -335,4 +418,19 @@ export const RUECKRUF_HOECHSTENS_TAGE = 120;
 /** „Gespräch · 4:12“ bzw. „Anruf“ — die Augenzeile der Nachbereitung. */
 export function gespraechsZeile(dauerSek: number | null, verbunden: boolean): string {
   return verbunden && dauerSek ? `Gespräch · ${dauerWort(dauerSek)}` : "Anruf";
+}
+
+// ── Wer ist das? ─────────────────────────────────────────────────────────────
+/** Antworten, die allein nichts sagen. */
+const LEER = /^(beides|noch offen|etwas anderes|sp[äa]ter|keine angabe|ich informiere mich)/i;
+/**
+ * Eine Zeile unter dem Namen: was die Firma macht, was er vorhat, welcher Rahmen. Alles steht auch weiter unten — hier sieht Justin es in zwei
+ * Sekunden, und im Gespräch muss er nicht danach rollen.
+ */
+export function kurzProfil(lead: Pick<DialerLead, "check" | "antworten">): string[] {
+  const satz = String(lead.check?.firma ?? "").split(/(?<=[.!?])\s/)[0].replace(/[.\s]+$/, "").trim();
+  const antwort = (re: RegExp) => lead.antworten.find((a) => re.test(a.frage) && a.antwort.trim() && !LEER.test(a.antwort.trim()))?.antwort.trim() ?? "";
+  const rahmen = antwort(/kapitalrahmen/i);
+  const vorhaben = lead.antworten.find((a) => /\bplanen\b|wof[üu]r|vorhaben/i.test(a.frage) && !/kapitalrahmen/i.test(a.frage) && a.antwort.trim() && !LEER.test(a.antwort.trim()))?.antwort.trim() ?? "";
+  return [satz, vorhaben, rahmen].filter(Boolean).map((t) => (t.length > 90 ? `${t.slice(0, 89).trimEnd()}…` : t));
 }

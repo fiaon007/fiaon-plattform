@@ -923,7 +923,11 @@ async function auftraegeDerFirma(firmaId: number | null, ohne: number, lauf: Lau
   return zeilen.map((z) => ({ id: Number(z.id), status: String(z.status), anfrageId: Number(z.anfrage_id) }));
 }
 
-export interface StandErgebnis { anfrageId: number | null; anfrageStatus: string | null; auftrag: "geschlossen" | "offen" | "wieder_offen" | "neu" | null }
+export interface StandErgebnis {
+  anfrageId: number | null; anfrageStatus: string | null; auftrag: "geschlossen" | "offen" | "wieder_offen" | "neu" | null;
+  /** E-611: die Aufträge, die genau dieses Ereignis geschlossen hat — berichtigt Justin sein Ergebnis, gehen genau diese wieder auf. */
+  geschlossen?: number[];
+}
 
 /**
  * DER EINE STAND (Plan 5.1): nach jedem Ereignis am Lead — Anruf-Ergebnis, Buchung, Cockpit-Knopf, Gesprächsergebnis,
@@ -959,6 +963,7 @@ export async function leadStandSetzen(ein: {
     const offene = [l.auftrag, l.rueckruf, antwortAuftrag ? { id: Number(antwortAuftrag.id), status: String(antwortAuftrag.status) } : null, ...weitere]
       .filter((x): x is { id: number; status: string } => !!x && x.status !== "erledigt");
     const auftragWarOffen = !!l.auftrag && l.auftrag.status !== "erledigt";
+    const geschlossen: number[] = [];
     if (folge === "schliessen") {
       let hauptZu = false;
       for (const a of offene) {
@@ -966,7 +971,7 @@ export async function leadStandSetzen(ein: {
           art: "auto", von: wer, autorArt: ein.wer?.id ? "agent" : "system", autorAgentId: ein.wer?.id ?? null,
           ergebnis: `${ergebnisSatz}. Der Auftrag ist damit erfüllt — der Stand steht im Firmen-Cockpit.`, ereignis: "Stand im Firmen-Cockpit",
         }, lauf).catch(() => false);
-        if (zu) { auftrag = "geschlossen"; if (l.auftrag && a.id === l.auftrag.id) hauptZu = true; }
+        if (zu) { auftrag = "geschlossen"; geschlossen.push(a.id); if (l.auftrag && a.id === l.auftrag.id) hauptZu = true; }
       }
       // Nachbesserung (Gutachten Betreiber, Mangel 2): schließt sich der Auftrag von selbst (Justin ruft selbst an, er hat selbst
       // gebucht), bekommt die Meldeadresse einen Nachtrag im Faden der Lead-Meldung — sonst ruft Daniel trotzdem an.
@@ -1014,7 +1019,7 @@ export async function leadStandSetzen(ein: {
         } catch (e) { console.error(`[LEAD-STAND] Auftrag zu #${anfrageId}:`, String((e as Error)?.message ?? e).slice(0, 160)); }
       }
     }
-    return { anfrageId, anfrageStatus: stand, auftrag };
+    return { anfrageId, anfrageStatus: stand, auftrag, ...(geschlossen.length ? { geschlossen } : {}) };
   } catch (err) {
     console.error("[LEAD-STAND]", String((err as Error)?.message ?? err).slice(0, 200));
     return leer;

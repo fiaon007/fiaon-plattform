@@ -48,6 +48,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Link } from "wouter";
+import { telefon } from "@/lib/office-zustand";
 import { maraMarke } from "@shared/fiaon-mara-marke";
 import "@/styles/office-termintreue.css";
 
@@ -277,10 +278,12 @@ export function TerminErinnerung() {
 
   const anrufen = () => {
     if (!popup?.telefon) return;
+    // E-611: Läuft schon ein Gespräch, wählt das Telefon nicht (es sagt warum). Dann bleibt die Erinnerung stehen — sonst wäre der Termin vergessen.
+    const besetzt = telefon.gespraechLaeuft();
     window.dispatchEvent(new CustomEvent("fiaon-anrufen", {
       detail: { nummer: popup.telefon, personId: popup.personId, name: popup.name },
     }));
-    setPopup(null);
+    if (!besetzt) setPopup(null);
   };
 
   const popupMara = popup ? maraMarke(popup.herkunft) : null;

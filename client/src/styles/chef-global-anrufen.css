@@ -78,7 +78,9 @@
 .cga-stand { margin-top: 8px; max-width: 680px; font: 300 18px/1.42 var(--cga-schrift); letter-spacing: -.012em; color: var(--cga-text); text-wrap: pretty; }
 .cga-lead-kopf h2 { margin-top: 16px; font: 200 clamp(32px, 3.6vw, 46px)/1.06 var(--cga-schrift); letter-spacing: -.032em; color: var(--cga-tinte); overflow-wrap: anywhere; }
 .cga-firma { margin-top: 6px; font: 300 20px/1.3 var(--cga-schrift); letter-spacing: -.012em; color: var(--cga-text); overflow-wrap: anywhere; }
-.cga-website { display: flex; flex-direction: column; gap: 7px; margin-top: 16px; }
+/* Kurzprofil und Website halten ihren Platz frei: Kommen sie eine Sekunde nach dem Namen, rutscht darunter nichts weg. */
+.cga-kurz { margin-top: 10px; min-height: 21px; max-width: 680px; font: 400 14px/1.5 var(--cga-schrift); color: var(--cga-leise); text-wrap: pretty; }
+.cga-website { display: flex; flex-direction: column; gap: 7px; margin-top: 16px; min-height: 64px; }
 .cga-website form { max-width: 440px; }
 .cga-website form input { flex: 1 1 200px; }
 .cga-website-grund { font: 400 12.5px/1.5 var(--cga-schrift); color: var(--cga-leise); }
@@ -91,6 +93,9 @@
 .cga-knopf:hover { background: var(--cga-papier); }
 .cga-knopf:active { transform: scale(.98); }
 .cga-knopf:disabled { opacity: .5; cursor: default; transform: none; }
+/* Eben erst an dieser Stelle erschienen: Der Knopf nimmt einen Moment lang nichts an und sieht auch so aus. */
+.cga-knopf[data-ruht] { opacity: .74; cursor: default; }
+.cga-knopf[data-ruht]:active { transform: none; }
 .cga-knopf.voll { border-color: transparent; background: linear-gradient(180deg, #2c2c2e, #1d1d1f); color: #fff; box-shadow: 0 14px 28px -16px rgba(0, 0, 0, .6), inset 0 1px 0 rgba(255, 255, 255, .14); }
 .cga-knopf.voll:hover { background: linear-gradient(180deg, #3a3a3c, #2c2c2e); }
 .cga-knopf.hell { border-color: transparent; background: #fff; color: var(--cga-tinte); box-shadow: 0 18px 36px -18px rgba(0, 0, 0, .8); }
@@ -144,6 +149,8 @@
 .cga-anruf small { font: 400 13px/1.4 var(--cga-schrift); color: rgba(255, 255, 255, .66); }
 .cga-ortszeit { font-weight: 500; color: #fff; }
 .cga-anruf-tun { display: flex; flex-direction: column; align-items: stretch; gap: 6px; min-width: 210px; }
+.cga-anruf-tun.paar { flex-direction: row; align-items: center; justify-content: flex-end; gap: 10px; }
+.cga-pflicht { font: 400 14.5px/1.5 var(--cga-schrift); color: #fff; text-wrap: pretty; }
 .cga-anruf-hinweis { position: relative; padding-left: 18px; font: 400 13.5px/1.45 var(--cga-schrift); color: rgba(255, 255, 255, .88); }
 .cga-anruf-hinweis .cga-punkt { position: absolute; left: 0; top: 7px; }
 .cga-anruf-hinweis .cga-text { margin-left: 10px; }
@@ -243,6 +250,14 @@
 .cga-langtext + .cga-antworten, .cga-langtext + .cga-langtext { margin-top: 12px; }
 .cga-antworten dt { font: 400 12.5px/1.4 var(--cga-schrift); color: var(--cga-leise); }
 .cga-antworten dd { margin-top: 2px; font: 400 14.5px/1.45 var(--cga-schrift); color: var(--cga-tinte); overflow-wrap: anywhere; }
+.cga-auffaellig.offen { margin-top: 0; padding: 14px 16px; border-radius: 16px; background: var(--cga-papier); color: var(--cga-tinte); }
+.cga-auffaellig.offen li { display: flex; align-items: baseline; }
+.cga-schalter { flex: none; padding: 14px 18px 18px; border-top: 1px solid var(--cga-linie); }
+.cga-schalter b { font-weight: 400; font-size: 13px; }
+.cga-schalter .cga-beleg { margin-top: 1px; font-size: 12px; }
+.cga-meldungen:empty { display: none; }
+.cga-meldungen { padding: 16px 30px 0; }
+.cga-meldungen > :last-child { margin-bottom: 14px; }
 .cga-auffaellig { display: flex; flex-direction: column; gap: 6px; margin-top: 12px; font: 400 14px/1.5 var(--cga-schrift); color: var(--cga-text); }
 .cga-auffaellig .cga-punkt { margin-right: 10px; vertical-align: 1px; }
 
@@ -306,6 +321,8 @@
   .cga-haken { grid-template-columns: 24px minmax(0, 1fr); }
   .cga input[type="text"], .cga input[type="date"], .cga select, .cga textarea { min-height: 46px; font-size: 16px; }
   .cga-zeile { min-height: 60px; padding-block: 12px; }
+  .cga-meldungen { padding: 14px 18px 0; }
+  .cga-schalter { padding-bottom: 6px; border-top: 0; }
   .cga-anruf-gross.nummer { font-size: 28px; }
 }
 @media (max-width: 640px) {
@@ -328,6 +345,14 @@
   .cga-anruf { padding: 20px 18px 14px; border-radius: 22px; }
   .cga-anruf-tun { flex: 1 1 100%; }
   .cga-knopf.gross { width: 100%; min-height: 56px; }
+  /* Nebeneinander, nie untereinander: „Anrufen“ darf nie dort liegen, wo eben noch „Überspringen“ war. */
+  .cga-anruf-tun.paar { gap: 8px; }
+  .cga-anruf-tun.paar .cga-knopf { width: auto; min-height: 56px; padding: 0 14px; }
+  .cga-anruf-tun.paar .cga-knopf.gross { flex: 1 1 auto; }
+  .cga-kurz { min-height: 42px; }
+  .cga-website { min-height: 118px; }
+  /* Der runde Telefon-Knopf lag über Text, auch über der einzigen roten Meldung. Diese Seite hat ihren eigenen „Anrufen“-Knopf. */
+  body:has(.cga.mit-lead) .fi-telefonknopf { display: none !important; }
   .cga-nach { border-radius: 22px; }
   .cga-nach-kopf { padding: 20px 18px 18px; }
   .cga-nach-koerper { padding: 18px 18px 20px; }

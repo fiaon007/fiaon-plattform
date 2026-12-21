@@ -3,8 +3,9 @@
 //
 // Ohne Datenbank, ohne Twilio, ohne echten Anruf: Die gebaute Oberfläche (vite build) kommt von einem kleinen Server, JEDE
 // Anfrage an /api/** beantwortet eine Attrappe (erfundene Leads: pruef-global-dialer-bild-daten.ts), alles andere im Netz ist
-// gesperrt. „fiaon-anrufen“ fängt der Prüfstand ab, bevor das Telefon es hört, und spielt dessen Meldungen selbst — so ist
-// belegt, dass die Seite nur auf Klick wählt.
+// gesperrt. „fiaon-anrufen“ geht an das echte Telefon; nur der Ausweis bleibt unterwegs (kein Twilio) — so steht auf den Fotos das
+// Telefon, das Justin sieht, nicht ein eingehender Testruf. Was danach käme (klingelt, Gespräch, Ende), meldet der Prüfstand selbst.
+// Das ganze Gespräch mit Telefon steht in pruef-global-dialer-hand.ts.
 //
 // Fotos am Rechner (1440 × 900) und am Handy (390 × 844): neuer Lead · Angebot draußen · abgelaufen · im Gespräch (Telefon links
 // unten) · Nachbereitung wartet / mit KI · Rückruf-Wahl · ohne Website · leere Reihe · Fehler.
@@ -32,7 +33,7 @@ const TYPEN: Record<string, string> = {
 const PFAD = "/chef/s/global-anrufen";
 
 /** Was der Server gerade antwortet — je Lauf umschaltbar. */
-interface Lage { liste: "voll" | "leer" | "luecke" | "fehler"; offen: ReturnType<typeof listeAntwort>["offen"]; anruf: "laeuft" | "fertig" | "technik" | "uebernommen"; mailFehler?: boolean; gesendet: { pfad: string; body: any }[] }
+interface Lage { liste: "voll" | "leer" | "luecke" | "fehler"; offen: ReturnType<typeof listeAntwort>["offen"]; anruf: Parameters<typeof anrufAntwort>[1]; mailFehler?: boolean; gesendet: { pfad: string; body: any }[] }
 
 async function lauf(browser: Browser, basis: string, handy: boolean): Promise<void> {
   const wo = handy ? "handy" : "rechner";
@@ -44,10 +45,11 @@ async function lauf(browser: Browser, basis: string, handy: boolean): Promise<vo
   await kontext.addInitScript(() => {
     const roh = Storage.prototype.getItem;
     Storage.prototype.getItem = function (k: string) { return String(k).startsWith("fiaon_rundgang_") ? "ja" : roh.call(this, k); };
-    // Zuerst angemeldet = zuerst gerufen: Das Telefon bekommt den Wählauftrag nie zu sehen.
+    // Zuerst angemeldet = zuerst gerufen.
     (window as any).__auftraege = [];
-    window.addEventListener("fiaon-anrufen", (e) => { (window as any).__auftraege.push((e as CustomEvent).detail); e.stopImmediatePropagation(); });
-    window.addEventListener("fiaon-auflegen", (e) => { (window as any).__aufgelegt = true; e.stopImmediatePropagation(); });
+    window.addEventListener("fiaon-anrufen", (e) => { (window as any).__auftraege.push((e as CustomEvent).detail); });
+    // Die Seite hört nur, was der Prüfstand meldet: Das Telefon bleibt bei „Verbinde …“ stehen, sein Stand widerspräche dem Spiel.
+    for (const n of ["fiaon-anruf-stand", "fiaon-anruf-ende", "fiaon-anruf-abgelehnt"]) window.addEventListener(n, (e) => { if (!(e as CustomEvent).detail?.gespielt) e.stopImmediatePropagation(); });
   });
   const seite = await kontext.newPage();
   const konsole: string[] = [];
@@ -78,7 +80,7 @@ async function lauf(browser: Browser, basis: string, handy: boolean): Promise<vo
     if (p === "/chef/status") return antwort(route, { ok: true, angemeldet: true, stufe: "inhaber", agentId: 5, name: "Prüf Stand", titel: null, quelle: "chef" });
     if (p === "/telefon/stand") return antwort(route, { ok: true, bereit: true, abgeschaltet: false, hinweis: "", maxMinuten: 60, offene: [], zuletzt: [], testkonto: false, agentId: 5, handy: null, kontingent: null });
     if (p === "/telefon/richtlinie") return antwort(route, { ok: true, offen: false, hinweisSatz: "Dieses Gespräch wird zur Qualitätssicherung aufgezeichnet." });
-    if (p === "/telefon/ausweis") return antwort(route, { ok: false, error: "Attrappe: kein Twilio im Prüfstand." }, 503);
+    if (p === "/telefon/ausweis") return; // bleibt unterwegs
     if (p === "/telefon/eingehend/wer-ist-zustaendig") return antwort(route, { ok: true, kunde: { id: 1, name: "Mia Muster" }, grund: null, fuerMich: true });
     if (p === "/agent/arbeitszeiten") return antwort(route, { ok: true, bloecke: [{ wochentag: 1, von: "09:00", bis: "18:00" }], stundenProWoche: 40, vollstaendig: true });
     if (p === "/agent/rundgaenge") return antwort(route, { ok: true, gesehen: ["chef-global-anrufen"] });
@@ -132,7 +134,7 @@ async function lauf(browser: Browser, basis: string, handy: boolean): Promise<vo
   };
   const cga = (n: string) => seite.locator(`[data-cga="${n}"]`).first();
   const auftraege = () => seite.evaluate(() => (window as any).__auftraege as any[]);
-  const melden = (name: string, detail: Record<string, unknown>) => seite.evaluate(([n, d]) => window.dispatchEvent(new CustomEvent(n as string, { detail: d })), [name, detail] as const);
+  const melden = (name: string, detail: Record<string, unknown>) => seite.evaluate(([n, d]) => window.dispatchEvent(new CustomEvent(n as string, { detail: { ...(d as object), gespielt: true } })), [name, detail] as const);
   const stand = (phase: string, callId: number | null) => melden("fiaon-anruf-stand", { aktiv: phase !== "bereit", personId: null, phase, callId, nummer: "+491701110001", firmaId: 101, quelle: "global-dialer" });
 
   // ── 1. Die Liste mit einem neuen Lead ─────────────────────────────────────
@@ -143,6 +145,7 @@ async function lauf(browser: Browser, basis: string, handy: boolean): Promise<vo
     await seite.locator('[data-key="k101"]').click();
     await seite.locator(".cga-zurueck").waitFor({ timeout: 5_000 }).catch(() => {});
     ok("Handy: ein Tipp öffnet den Lead, die Liste ist weg", !(await cga("liste").isVisible()) && (await seite.locator(".cga-zurueck").isVisible()));
+    ok("Handy: der runde Telefon-Knopf liegt nicht über dem offenen Lead", !(await seite.locator(".fi-telefonknopf").first().isVisible().catch(() => false)));
     ok("Handy: der Lead beginnt oben", (await seite.locator(".cga-zurueck").boundingBox())!.y >= 0);
   }
   ok("Reihenfolge: Rückruf vor Neu vor Angebot vor Abgelaufen", handy || /Rückruf[\s\S]*Neu[\s\S]*Angebot drau(ß|ss)en[\s\S]*Angebot abgelaufen/i.test(await cga("liste").innerText()));
@@ -187,19 +190,19 @@ async function lauf(browser: Browser, basis: string, handy: boolean): Promise<vo
   await oeffne("?lead=k101");
   for (let i = 0; i < 40 && !(await anrufen.isEnabled().catch(() => false)); i++) await seite.waitForTimeout(300);
   ok("Bis hierher hat die Seite nie von selbst gewählt", (await auftraege()).length === 0);
+  // Rückt der Knopf beim Laden noch, ruhen er und die Tasten einen Moment (Sperrzeit) — ein Mensch braucht länger, bis er den Namen gelesen hat.
+  await seite.waitForTimeout(1_300);
   if (handy) await anrufen.click(); else await seite.keyboard.press("Enter");
   const a = await auftraege();
   ok(`${handy ? "Ein Tipp" : "Enter"} = genau EIN Wählauftrag, sofort, mit Karte und Herkunft`, a.length === 1 && a[0].sofort === true && a[0].firmaId === 101 && a[0].nummer === "+491701110001" && a[0].quelle === "global-dialer", a);
   await stand("waehlt", null); await stand("klingelt", 8801);
   ok("Es klingelt …", /Es klingelt/.test(await cga("anruf-stand").innerText()));
-  // Das echte Telefon daneben: der eingebaute Testruf öffnet die Gesprächsansicht, ohne eine Leitung aufzubauen.
-  await seite.evaluate(() => (window as any).__fiaonTelefonTest?.("+491701110001", 4712));
-  await seite.locator(".fi-ein").getByRole("button", { name: "Annehmen" }).click({ timeout: 6_000 }).catch(() => {});
+  await foto("6-klingelt");
   await stand("gespraech", 8801);
   await seite.waitForTimeout(2_300);
   ok("Im Gespräch läuft die Uhr", /^0:0[1-9]/.test(await cga("anruf-stand").innerText()), await cga("anruf-stand").innerText());
-  await foto(handy ? "6-gespraech-telefon" : "6-gespraech");
-  if (handy) { await seite.getByRole("button", { name: "Verkleinern" }).first().click({ timeout: 4_000 }).catch(() => {}); await foto("6-gespraech"); }
+  ok("Der Satz zur Aufzeichnung steht auch im Gespräch", /Sag zuerst: „Dieses Gespräch wird/.test(await cga("pflichtsatz").innerText()));
+  if (handy) ok("Handy: Das Telefon ist die kleine Leiste, der Lead bleibt lesbar", (await seite.locator(".ab-pille").count()) === 1 && (await seite.locator(".ab-flaeche").count()) === 0);
   else {
     const t = await seite.locator(".ab-flaeche.konsole").first().boundingBox();
     const r = await cga("anruf").boundingBox();
@@ -219,13 +222,13 @@ async function lauf(browser: Browser, basis: string, handy: boolean): Promise<vo
   }
 
   // ── 4. Nachbereitung ──────────────────────────────────────────────────────
-  // Der Testruf im Telefon endet zuerst; seine eigene Meldung (ohne Herkunft) darf die Seite nicht beeindrucken.
-  await seite.locator(".ab-pille").first().click({ timeout: 1_500 }).catch(() => {});
-  await seite.locator('[data-ansicht="gespraech"]').getByRole("button", { name: "Auflegen" }).click({ timeout: 4_000 }).catch(() => {});
-  await seite.getByRole("button", { name: "Karte schließen" }).click({ timeout: 2_500 }).catch(() => {});
-  await seite.keyboard.press("Escape");
-  await seite.addStyleTag({ content: ".ab-flaeche,.ab-schleier,.ab-pille{display:none!important}" });
+  // Ein fremdes Gespräch endet (Meldung ohne unsere Herkunft): Das darf die Seite nicht beeindrucken.
+  await melden("fiaon-anruf-ende", { callId: 4712, firmaId: null, angebotId: null, personId: 1, nummer: "+491701110099", dauerSek: 20, verbunden: true, mitAufnahme: true, weg: "browser", quelle: null });
   ok("Das Ende eines fremden Gesprächs beendet unseres nicht", (await cga("nachbereitung").count()) === 0 && (await cga("anruf-stand").count()) === 1);
+  // Jetzt ist auch das Telefon frei.
+  await seite.evaluate(() => window.dispatchEvent(new CustomEvent("fiaon-auflegen")));
+  await seite.waitForTimeout(300);
+  ok("Danach räumt das Telefon seinen Platz", (await seite.locator(".ab-flaeche, .ab-pille").count()) === 0);
   await stand("bereit", null);
   await melden("fiaon-anruf-ende", { callId: 8801, firmaId: 101, angebotId: null, personId: null, nummer: "+491701110001", dauerSek: 252, verbunden: true, mitAufnahme: true, weg: "browser", quelle: "global-dialer" });
   await cga("nachbereitung").waitFor({ timeout: 4_000 }).catch(() => {});
@@ -259,10 +262,25 @@ async function lauf(browser: Browser, basis: string, handy: boolean): Promise<vo
   ok("… genau EIN Entwurf, und niemand behauptet, die KI schreibe noch", lage.gesendet.filter((g) => g.pfad.endsWith("/anruf/8801/entwurf")).length === 1 && (await seite.getByText("Die KI schreibt noch").count()) === 0);
   await foto("12-naechster"); await messen("Nächster Lead");
 
+  // ── 4b. Was die Gegenprüfung ergab: verworfene Zusagen, KI-Pause, Nacht ───
+  for (const [art, name, satz] of [["offen", "16-zusage-offen", /Zusage verpasst[\s\S]*Er wollte eine Mail/], ["pause", "17-ki-pause", /Die KI macht gerade Pause/]] as const) {
+    lage.anruf = art;
+    await oeffne("?lead=k101&anruf=8801");
+    await cga("nachbereitung").waitFor({ timeout: 5_000 }).catch(() => {});
+    await seite.waitForTimeout(400);
+    ok(art === "offen" ? "Verworfene Zusagen stehen als Sätze da" : "KI-Pause: Der Grund steht da, nicht „schreibt mit …“", satz.test(await cga("nachbereitung").innerText()) && !/Die KI schreibt mit/.test(await cga("nachbereitung").innerText()), await cga("nachbereitung").innerText());
+    await cga("nachbereitung").scrollIntoViewIfNeeded(); await foto(name); await messen(name);
+  }
+  await oeffne("?lead=a7");
+  ok("Nacht beim Lead: Die Karte warnt, „Trotzdem anrufen“ statt Enter", /Nacht/.test(await cga("nachts").innerText()) && /Trotzdem anrufen/.test(await cga("anrufen").innerText()));
+  await foto("18-nacht"); await messen("Nacht");
+  if (!handy) { await cga("ki-schalter").scrollIntoViewIfNeeded(); await foto("19-ki-schalter"); ok("Der Schalter steht unter der Liste und ist aus", !(await cga("ki-schalter").locator("input").isChecked())); }
+
   // ── 5. Schnellwahl, Leiste „wartet auf dich“ ──────────────────────────────
   lage.anruf = "laeuft";
   await oeffne("?lead=k101");
   for (let i = 0; i < 40 && !(await anrufen.isEnabled().catch(() => false)); i++) await seite.waitForTimeout(300);
+  await seite.waitForTimeout(1_300);
   await anrufen.click(); await stand("klingelt", 8802);
   await melden("fiaon-anruf-ende", { callId: 8802, firmaId: 101, angebotId: null, personId: null, nummer: "+491701110001", dauerSek: 0, verbunden: false, mitAufnahme: false, weg: "browser", quelle: "global-dialer" });
   await cga("nachbereitung").waitFor({ timeout: 4_000 }).catch(() => {});
@@ -308,7 +326,7 @@ async function lauf(browser: Browser, basis: string, handy: boolean): Promise<vo
   await seite.getByRole("button", { name: "Nochmal versuchen" }).first().click();
   ok("… und danach ist die Reihe wieder da", await seite.locator('[data-cga="zeile"]').first().waitFor({ timeout: 5_000 }).then(() => true).catch(() => false));
 
-  ok("Nichts wurde gesendet, was hinausgeht (nur Ergebnis, Entwurf, Website, Gültigkeit)", lage.gesendet.filter((g) => g.pfad.startsWith("/chef/")).every((g) => /\/(ergebnis|uebernehmen|entwurf|website|gueltigkeit)$/.test(g.pfad) || g.pfad === "/chef/office-sitzung"), lage.gesendet.map((g) => g.pfad));
+  ok("Nichts wurde gesendet, was hinausgeht (nur Ergebnis, Entwurf, Website, Gültigkeit, „liegt vor mir“)", lage.gesendet.filter((g) => g.pfad.startsWith("/chef/")).every((g) => /\/(ergebnis|uebernehmen|entwurf|website|gueltigkeit|offen)$/.test(g.pfad) || g.pfad === "/chef/office-sitzung"), lage.gesendet.map((g) => g.pfad));
   ok("Keine Fehler in der Konsole", konsole.length === 0, konsole.slice(0, 3));
   await kontext.close();
 }

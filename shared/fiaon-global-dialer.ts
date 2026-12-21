@@ -96,6 +96,11 @@ export interface DialerLage {
   jeErreicht: boolean;
   jeInteresse: boolean;
   letzterAnruf: { ergebnis: string; am: string; von: string | null } | null;
+  /**
+   * Ein Gespräch von dieser Seite, zu dem noch niemand ein Ergebnis eingetragen hat (Beginn des Gesprächs). Der Firmenverlauf kennt es nicht —
+   * ohne diese Angabe hieße der Lead weiter „noch nie kontaktiert“ und stünde gleich wieder in der Reihe.
+   */
+  ohneErgebnis?: { am: string } | null;
   letztesKeinInteresseAm: string | null;
   gespraechGefuehrt: boolean;
   hatProtokoll: boolean;
@@ -125,6 +130,8 @@ export interface DialerUrteil {
   rang: number;
   /** Ab DIALER_VERSUCHE_RUHT Versuchen ohne Gespräch. */
   ruht: boolean;
+  /** Ein zugesagter Rückruf mit Uhrzeit, der JETZT fällig ist (Zeitpunkt, sonst null) — er geht jedem anderen Lead vor. */
+  faelligUm: string | null;
 }
 
 export interface DialerZeile extends DialerUrteil {
@@ -141,6 +148,8 @@ export interface DialerZeile extends DialerUrteil {
   land: string | null;
   /** Uhrzeit beim Lead, falls er nicht in Mitteleuropa sitzt („dort 03:40“), sonst null. */
   ortszeit: string | null;
+  /** Beim Lead ist es gerade vor 8 oder nach 20 Uhr — die Reihe überspringt ihn, und Enter wählt nicht. */
+  nachts: boolean;
   englisch: boolean;
   temperatur: "heiss" | "warm" | "kalt" | null;
   website: WebsiteKandidat | null;
@@ -188,9 +197,12 @@ export interface DialerListe {
   hinweisSatz: string;
   /** Teile, die beim Laden fehlten — ehrlich anzeigen statt „0“. */
   luecken: string[];
+  /** Darf die KI ein eindeutiges Ergebnis allein eintragen, wenn Justin weitergezogen ist? Vorgabe: nein. */
+  kiAllein: boolean;
 }
 
-export interface DialerOffen { callId: number; key: DialerKey; titel: string; am: string; ergebnis: DialerErgebnis | null }
+/** `kiLaeuft`: Das Ergebnis fehlt, und die KI hat das Gespräch noch nicht gelesen (sie schreibt noch oder macht Pause). */
+export interface DialerOffen { callId: number; key: DialerKey; titel: string; am: string; ergebnis: DialerErgebnis | null; kiLaeuft?: boolean }
 
 /** Was die KI aus der Abschrift liest — jede Handlung mit Beleg aus dem Gespräch. */
 export interface DialerKi {
@@ -208,6 +220,11 @@ export interface DialerKi {
   website: string | null;
   /** Der Lead will keinen Anruf / keine Mails mehr. */
   keinKontakt: boolean;
+  /**
+   * Was er wollte, die Prüfung aber nicht durchließ (Rückruf ohne passenden Beleg, verpasster Tag, Mail an der Wortwand) — als fertige Sätze an
+   * Justin. Solange hier etwas steht, trägt die KI nichts allein ein: Eine Zusage darf nie still verschwinden.
+   */
+  offen: string[];
 }
 
 export type DialerKiStatus = "wartet" | "laeuft" | "fertig" | "fehler" | "entfaellt";
@@ -272,6 +289,8 @@ export interface AnrufAbgelehntDetail { grund: string; firmaId: number | null; a
 
 /** So lange gilt ein Angebot nach dem letzten Öffnen als „eben gelesen“ — solche Leads stehen in ihrer Gruppe oben. */
 export const DIALER_FRISCH_GEOEFFNET_STD = 72;
+/** Vor 8 und ab 20 Uhr Ortszeit wird bei einem Lead in einer anderen Zeitzone nicht angerufen. */
+export const DIALER_TAG_AB_STD = 8, DIALER_TAG_BIS_STD = 20;
 /** So viele Minuten vor der zugesagten Uhrzeit rückt ein Rückruf in die Reihe (kurz nach der Erinnerungs-Mail). */
 export const DIALER_RUECKRUF_VORLAUF_MIN = 10;
 /** Karten, die schon weiter sind: Dort landet ein Ergebnis nur als Notiz (gleich KARTE_NUR_NOTIZ, fiaon-global-backoffice.ts). */
@@ -291,6 +310,7 @@ function berlin(roh: Date | string): { tag: string; uhr: string } | null {
   for (const p of BERLIN.formatToParts(d)) t[p.type] = p.value;
   return { tag: `${t.year}-${t.month}-${t.day}`, uhr: `${t.hour}:${t.minute}` };
 }
+const gross = (s: string): string => s.charAt(0).toUpperCase() + s.slice(1);
 const uhrzeit = (roh: Date | string): string => berlin(roh)?.uhr ?? "";
 /** Zeitpunkt in Millisekunden, null statt NaN. */
 function zeitMs(roh: string | null | undefined): number | null {
@@ -301,6 +321,7 @@ function zeitMs(roh: string | null | undefined): number | null {
 /** Der Berliner Tag eines Zeitpunkts — ein reiner Tag (JJJJ-MM-TT) bleibt, was er ist. */
 const berlinTag = (roh: string | null | undefined): string => (roh && ISO_TAG.test(roh) ? roh : roh ? berlin(roh)?.tag ?? "" : "");
 const tagMitte = (tag: string): number => Date.parse(`${tag}T12:00:00Z`);
+const tagUtc = (tag: string): Date => new Date(tagMitte(tag));
 
 const WOCHENTAG = ["So", "Mo", "Di", "Mi", "Do", "Fr", "Sa"];
 /** „24.12.“ — mit Jahr, wenn der Tag mehr als ein halbes Jahr weg ist und das Datum sonst zweideutig wäre. */
@@ -339,6 +360,15 @@ const vonWem = (von: string | null | undefined): string => (vorname(von) ? ` von
 const malWort = (n: number, was: string): string => (n === 1 ? `Einmal ${was}` : `${n}× ${was}`);
 
 // ── DIE BAUSTEINE DER LAGE ───────────────────────────────────────────────────────────────────────────────────
+/**
+ * Gesprochen, aber noch kein Ergebnis eingetragen? Steht an der Karte ein späterer Anruf mit Ergebnis, ist das Gespräch überholt — dann zählt der.
+ */
+function offenesGespraech(l: DialerLage): { am: string; ms: number } | null {
+  const ms = zeitMs(l.ohneErgebnis?.am);
+  if (ms === null || !l.ohneErgebnis) return null;
+  const letzter = zeitMs(letzterVersuch(l)?.am);
+  return letzter !== null && letzter >= ms ? null : { am: l.ohneErgebnis.am, ms };
+}
 /** Der letzte Anruf mit einem echten Ergebnis. „protokoll“ ist das Schriftstück der KI zum selben Gespräch, kein eigener Versuch. */
 const letzterVersuch = (l: DialerLage): DialerLage["letzterAnruf"] => (l.letzterAnruf && l.letzterAnruf.ergebnis !== "protokoll" ? l.letzterAnruf : null);
 
@@ -376,13 +406,15 @@ const frischGeoeffnet = (a: DialerAngebot, jetzt: Date): boolean => {
  * eingelöst — sonst stünde derselbe Lead nach jedem Versuch sofort wieder oben.
  */
 function rueckrufLage(l: DialerLage): { tag: string; ms: number | null; uhr: string | null } | null {
-  const angerufenAm = zeitMs(l.letzterAnruf?.am);
+  // Auch ein Gespräch, dessen Ergebnis noch fehlt, löst die Zusage ein.
+  const gesprochenAm = offenesGespraech(l);
+  const angerufenAm = Math.max(zeitMs(l.letzterAnruf?.am) ?? 0, gesprochenAm?.ms ?? 0) || null;
   const ms = l.rueckrufUm && !ISO_TAG.test(l.rueckrufUm) ? zeitMs(l.rueckrufUm) : null;
   if (ms !== null && l.rueckrufUm) return angerufenAm !== null && angerufenAm > ms ? null : { tag: berlinTag(l.rueckrufUm), ms, uhr: uhrzeit(l.rueckrufUm) };
   const tag = l.rueckrufUm && ISO_TAG.test(l.rueckrufUm) ? l.rueckrufUm : l.rueckrufTag;
   if (!tag || !ISO_TAG.test(tag)) return null;
   // Nur mit Tag: Der Anruf am selben Tag kann der sein, in dem er vereinbart wurde — erst ein Anruf an einem späteren Tag löst ihn ein.
-  return l.letzterAnruf && berlinTag(l.letzterAnruf.am) > tag ? null : { tag, ms: null, uhr: null };
+  return (l.letzterAnruf && berlinTag(l.letzterAnruf.am) > tag) || (gesprochenAm && berlinTag(gesprochenAm.am) > tag) ? null : { tag, ms: null, uhr: null };
 }
 
 /**
@@ -402,6 +434,12 @@ function absageUeberholt(l: DialerLage, heute: string): boolean {
 /** Wollte er es lieber schriftlich — und hat noch niemand mit ihm gesprochen? */
 const willSchriftlich = (l: DialerLage): boolean => (l.wunschweg === "mail" || l.wunschweg === "whatsapp") && !l.jeErreicht && !l.gespraechGefuehrt;
 
+/** Kam an einem Tag NACH diesem Termin ein Gespräch zustande? (Am selben Tag gehört der Anruf zum Termin und trägt sein Ergebnis.) */
+function gesprochenNach(l: DialerLage, beginn: string): boolean {
+  const v = letzterVersuch(l);
+  return !!v && v.ergebnis.startsWith("erreicht") && berlinTag(v.am) > berlinTag(beginn);
+}
+
 function gruppeBestimmen(l: DialerLage, jetzt: Date, heute: string): DialerGruppe {
   const status = String(l.status ?? "").trim().toLowerCase();
   // Ein Angebot ohne Karte hat keinen Karten-Status: Dort sagt das letzte Ergebnis, ob Schluss ist.
@@ -419,13 +457,14 @@ function gruppeBestimmen(l: DialerLage, jetzt: Date, heute: string): DialerGrupp
   if (l.nachrichtOffen || (rueckruf && rueckruf.tag <= heute) || l.selbstVorgemerkt) return "rueckruf";
   if (l.angebote.some((a) => angebotGueltig(a, heute))) return "angebot";
   if (l.angebote.some((a) => angebotVorbei(a, heute))) return "abgelaufen";
-  // Alles, was nicht „erledigt“ ist und nicht mehr bevorsteht: verpasst, abgesagt oder gebucht ohne Ergebnis.
-  if (l.termin && l.termin.status !== "erledigt") return "geplatzt";
+  // Alles, was nicht „erledigt“ ist und nicht mehr bevorsteht: verpasst, abgesagt oder gebucht ohne Ergebnis. Hat an einem späteren Tag jemand
+  // mit ihm gesprochen, zählt das Gespräch — der alte Termin bleibt im Kalender, wie er ist, sagt aber nichts mehr darüber, wo der Lead steht.
+  if (l.termin && l.termin.status !== "erledigt" && !(l.termin.status === "gebucht" && gesprochenNach(l, l.termin.beginn))) return "geplatzt";
 
   // „Erreicht“ ohne Interesse und ohne Absage gibt es nur nach „Termin vereinbart“ — auch das war ein Gespräch.
   const gesprochen = l.gespraechGefuehrt || l.termin?.status === "erledigt" || l.jeInteresse || (l.jeErreicht && !l.letztesKeinInteresseAm);
   // Ein Protokoll ohne eingetragenes Ergebnis belegt ein Telefonat: Der Lead ist nicht mehr neu.
-  if (gesprochen || (l.hatProtokoll && l.anrufe === 0)) return "interesse";
+  if (gesprochen || (l.hatProtokoll && l.anrufe === 0) || offenesGespraech(l)) return "interesse";
   // Wer „bitte per Mail“ gewählt hat, ist auch ohne Anruf nicht „neu“: Er hat geantwortet und will nicht angerufen werden.
   if (willSchriftlich(l)) return "schriftlich";
   if (l.anrufe === 0) return "neu";
@@ -575,6 +614,9 @@ function standRueckruf(l: DialerLage, heute: string): string {
  */
 function dranBestimmen(l: DialerLage, gruppe: DialerGruppe, jetzt: Date, heute: string): { dran: boolean; wiederAm: string | null } {
   if (!istAnrufbar(gruppe)) return { dran: false, wiederAm: null };
+  // Mit ihm ist gesprochen, nur das Ergebnis fehlt: Er kommt nicht noch einmal an die Reihe, solange Justin es nicht eingetragen hat (das Gespräch
+  // steht oben unter „wartet auf dich“). Schreibt er danach, zählt die Nachricht.
+  if (offenesGespraech(l) && !l.nachrichtOffen) return { dran: false, wiederAm: null };
   const wieder = (tag: string, uhr: string | null): string => {
     const n = startTageZwischen(heute, tag);
     return `Wieder dran ${n === 0 ? "heute" : n === 1 ? "morgen" : `am ${mitWochentag(tag, heute)}`}${uhr ? ` um ${uhr}` : ""}`;
@@ -623,7 +665,7 @@ function rangBestimmen(l: DialerLage, gruppe: DialerGruppe, jetzt: Date, heute: 
       return (a && frischGeoeffnet(a, jetzt) ? 0 : BLOCK) - (a?.gueltigBis ? tagMitte(a.gueltigBis) : 0);
     }
     case "geplatzt": return neuesteZuerst(l.termin?.beginn);
-    case "interesse": return neuesteZuerst(l.termin?.beginn, l.letzterAnruf?.am);
+    case "interesse": return neuesteZuerst(l.termin?.beginn, l.letzterAnruf?.am, l.ohneErgebnis?.am);
     // Wenige Versuche zuerst; bei gleich vielen der, der am längsten nichts von uns gehört hat (wie in der Vertriebs-Ansicht).
     case "nicht_erreicht": return Math.min(500, Math.max(0, l.anrufe)) * 1e13 + (zeitMs(l.letzterAnruf?.am) ?? 0);
     case "termin": return zeitMs(l.termin?.beginn) ?? 0;
@@ -641,12 +683,19 @@ export function dialerEinordnen(lage: DialerLage, jetzt: Date, heute: string): D
   const gruppe = gruppeBestimmen(lage, jetzt, heute);
   // Nur hier: Wer ein Angebot oder einen Termin hatte, ist auch nach sieben Versuchen einen Anruf wert.
   const ruht = gruppe === "nicht_erreicht" && !lage.jeErreicht && lage.anrufe >= DIALER_VERSUCHE_RUHT;
+  const dran = dranBestimmen(lage, gruppe, jetzt, heute);
+  const offen = istAnrufbar(gruppe) ? offenesGespraech(lage) : null;
+  const sonst = standBauen(lage, gruppe, ruht, jetzt, heute);
+  const ohneErgebnis = offen ? `${gross(vergangenMitUhr(offen.am, heute))} angerufen, Ergebnis fehlt` : "";
+  const rueckruf = gruppe === "rueckruf" && dran.dran ? rueckrufLage(lage) : null;
   return {
     gruppe,
-    stand: standBauen(lage, gruppe, ruht, jetzt, heute),
-    ...dranBestimmen(lage, gruppe, jetzt, heute),
+    // Unter „Interesse“ wäre der übliche Satz dazu nur geraten — dort genügt, dass gesprochen wurde.
+    stand: !ohneErgebnis ? sonst : gruppe === "interesse" && !lage.jeInteresse && !lage.jeErreicht ? ohneErgebnis : `${ohneErgebnis} · ${sonst}`,
+    ...dran,
     rang: rangBestimmen(lage, gruppe, jetzt, heute),
     ruht,
+    faelligUm: rueckruf?.ms != null ? new Date(rueckruf.ms).toISOString() : null,
   };
 }
 
@@ -788,23 +837,41 @@ export function dialerErgebnisPlan(lage: DialerLage, ergebnis: DialerErgebnis): 
 
 /**
  * Prüft einen Rückruf aus dem Formular oder aus dem Gespräch. Der Tag nach derselben Regel wie im Office (rueckrufLesen: ab heute, höchstens
- * 120 Tage, kein 31.02.); die Uhrzeit wird auf die halbe Stunde gerundet und muss zwischen 08:00 und 20:00 liegen. „14“, „14.30“ und „14:30 Uhr“
- * gelten. `heute` ist der Berliner Kalendertag; mit `jetzt` dazu fällt auch eine Uhrzeit heraus, die heute schon vorbei ist. Rein.
+ * 120 Tage, kein 31.02.); die Uhrzeit muss zwischen 08:00 und 20:00 liegen und wird auf die halbe Stunde ABgerundet: „viertel nach drei“ heißt
+ * 15:00, nie 15:30 — lieber ein paar Minuten zu früh als nach der vereinbarten Zeit. Was genannt war, steht dann in `genannt`. „14“, „14.30“ und
+ * „14:30 Uhr“ gelten. `heute` ist der Berliner Kalendertag; mit `jetzt` dazu fällt auch eine Uhrzeit heraus, die heute schon vorbei ist. Rein.
  */
-export function dialerRueckrufPruefen(tag: unknown, zeit: unknown, heute: string, jetzt?: Date): { ok: boolean; tag?: string; zeit?: string | null; fehler?: string } {
+export function dialerRueckrufPruefen(tag: unknown, zeit: unknown, heute: string, jetzt?: Date): { ok: boolean; tag?: string; zeit?: string | null; genannt?: string; fehler?: string } {
   const zeitRoh = String(zeit ?? "").trim();
-  let uhr = "";
+  let uhr = "", genannt = "";
   if (zeitRoh) {
     const m = /^(\d{1,2})(?:[:.](\d{2}))?(?::\d{2})?\s*(?:uhr|h)?$/i.exec(zeitRoh);
     const minuten = m ? Number(m[1]) * 60 + Number(m[2] ?? 0) : NaN;
     if (!m || Number(m[2] ?? 0) > 59 || minuten >= 24 * 60) return { ok: false, fehler: "Die Uhrzeit für den Rückruf ist ungültig — bitte neu wählen." };
-    const rund = Math.round(minuten / 30) * 30;
+    const rund = Math.floor(minuten / 30) * 30;
     uhr = `${String(Math.floor(rund / 60)).padStart(2, "0")}:${rund % 60 ? "30" : "00"}`;
+    if (rund !== minuten) genannt = `${String(Math.floor(minuten / 60)).padStart(2, "0")}:${String(minuten % 60).padStart(2, "0")}`;
     if (!RUECKRUF_ZEITEN.includes(uhr)) return { ok: false, fehler: `Ein Rückruf geht nur zwischen ${RUECKRUF_ZEITEN[0]} und ${RUECKRUF_ZEITEN[RUECKRUF_ZEITEN.length - 1]} Uhr.` };
   }
   const r = rueckrufLesen(tag, uhr, heute);
   if (r.fehler) return { ok: false, fehler: r.fehler };
   if (!r.tag) return { ok: false, fehler: "Bitte den Tag für den Rückruf wählen." };
   if (r.zeit && jetzt && r.tag === heute && r.zeit <= uhrzeit(jetzt)) return { ok: false, fehler: "Diese Uhrzeit ist heute schon vorbei — bitte eine spätere wählen." };
-  return { ok: true, tag: r.tag, zeit: r.zeit };
+  return { ok: true, tag: r.tag, zeit: r.zeit, ...(genannt ? { genannt } : {}) };
+}
+
+/** Sonntag oder Feiertag (Deutschland und das Land des Leads)? Dann fragt die Seite nach, und die KI trägt nichts allein ein. Rein. */
+export function dialerRuhetag(tag: string, land?: string | null): "Sonntag" | "Feiertag" | null {
+  if (!ISO_TAG.test(tag)) return null;
+  if (istFeiertag("DE", tag) || ((land === "AT" || land === "CH") && istFeiertag(land, tag))) return "Feiertag";
+  return tagUtc(tag).getUTCDay() === 0 ? "Sonntag" : null;
+}
+
+/**
+ * Ist es beim Lead gerade Nacht? `ortMinuten` = seine Uhrzeit in Minuten seit Mitternacht. Zurück kommt, in wie vielen Minuten es dort acht Uhr ist
+ * (null = es ist Tag). Rein.
+ */
+export function dialerNachtRest(ortMinuten: number): number | null {
+  const ab = DIALER_TAG_AB_STD * 60, bis = DIALER_TAG_BIS_STD * 60;
+  return ortMinuten >= ab && ortMinuten < bis ? null : (ab - ortMinuten + 1440) % 1440;
 }

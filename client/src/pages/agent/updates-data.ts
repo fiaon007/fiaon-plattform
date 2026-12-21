@@ -108,12 +108,14 @@ export const AGENT_UPDATES: AgentUpdate[] = [
     category: "Behoben",
     title: "Telefon: Ein Klick zu viel stört kein Gespräch mehr",
     summary:
-      "Vier kleine Fehler im Telefon sind weg. Bedient wird es wie vorher.",
+      "Sechs kleine Fehler im Telefon sind weg. Bedient wird es wie vorher.",
     changes: [
       "Klickst du mitten im Gespräch noch einmal auf „Anrufen“, passiert nichts mehr. Vorher verschwand der Auflegen-Knopf, und das alte Gespräch lief unsichtbar weiter.",
       "Legst du bei „Verbinde …“ auf, klingelt es beim Kunden auch wirklich nicht mehr.",
       "Deine Notiz aus dem Gespräch bleibt bei diesem Kunden und wandert nicht mehr zum nächsten. „Stumm“ ist bei jedem neuen Anruf aus.",
       "Rufst du einen Firmen-Lead an, steht sein Firmenname im Telefon statt „Unbekannte Nummer“.",
+      "Klickst du bei verkleinertem Telefon noch einmal auf „Anrufen“, geht es auf und sagt dir, dass du gerade sprichst.",
+      "Schreibst du nach dem Gespräch noch eine Notiz und nimmst dann den nächsten Anruf an, wird sie vorher gespeichert.",
     ],
   },
   {

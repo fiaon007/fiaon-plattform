@@ -321,7 +321,7 @@ export async function angebotKontaktSpeichern(
   ein: { ergebnis?: unknown; notiz?: unknown; tag?: unknown; zeit?: unknown },
   agent: { id: number; name: string },
   opts?: import("../routes/fiaon-firmen").FirmaAnrufOptionen,
-): Promise<Erg<{ meldung: string; karte: boolean; doppelt?: boolean }>> {
+): Promise<Erg<{ meldung: string; karte: boolean; doppelt?: boolean; anKarte?: { fremderRueckruf?: { tag: string; bleibt: boolean }; stand?: { geschlossen?: number[] } | null } }>> {
   const e = kontaktErgebnisLesen(ein.ergebnis);
   if (!e) return { ok: false, status: 400, error: "Bitte ein Ergebnis wählen." };
   if (!Number.isInteger(id) || id <= 0) return { ok: false, status: 404, error: "Dieses Angebot gibt es nicht." };
@@ -390,6 +390,8 @@ export async function angebotKontaktSpeichern(
      WHERE id = ${id} AND jsonb_typeof(verlauf) = 'array'`.catch((err) => console.error("[BACKOFFICE] Eintrag zurücknehmen:", String(err).slice(0, 160)));
   // E-580 Punkt 3: der Satz, wenn Mara nach „nicht erreicht“ auf WhatsApp geschrieben hat (über die Karte oder direkt, unten).
   let waSatz = "";
+  // E-611: was an der Karte geschah (ersetzter Rückruf eines Kollegen, geschlossene Aufträge) — nur für Justins Anrufseite, die danach fragt.
+  let anKarte: { fremderRueckruf?: { tag: string; bleibt: boolean }; stand?: { geschlossen?: number[] } | null } | undefined;
   const WA_SATZ = " Mara hat ihm einmal auf WhatsApp geschrieben (mit seinem Link für eine neue Zeit).";
   if (karte && weg) {
     // Doppel an der Karte (z. B. dieselbe Person hat zwei offene Angebote derselben Karte): gleiche Person, gleiches Ergebnis, 60 s.
@@ -415,6 +417,7 @@ export async function angebotKontaktSpeichern(
           await eintragZurueck();
           return { ok: false, status: erg.status, error: erg.error, ...(erg.feld ? { feld: erg.feld } : {}) };
         }
+        if (opts) anKarte = { fremderRueckruf: (erg as any).fremderRueckruf, stand: (erg as any).stand ?? null };
         if ((erg as { waNichtErreicht?: { gesendet?: boolean } | null }).waNichtErreicht?.gesendet) waSatz = WA_SATZ;
       } catch (err) {
         await eintragZurueck();
@@ -451,7 +454,7 @@ export async function angebotKontaktSpeichern(
     aufgabe = !!a2?.id;
   }
   return {
-    ok: true, karte: !!karte,
+    ok: true, karte: !!karte, ...(anKarte ? { anKarte } : {}),
     meldung: (karte && weg?.weg === "notiz" && e !== "sonstiges"
       ? `Gespeichert: ${KONTAKT_TEXT[e]} — am Angebot; an der Cockpit-Karte als Notiz (die Karte ist schon weiter).${aufgabe ? " Die Erinnerung steht unter Tasks." : ""}`
       : karte ? `Gespeichert: ${KONTAKT_TEXT[e]} — am Angebot und an der Cockpit-Karte.`

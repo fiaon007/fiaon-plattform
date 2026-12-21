@@ -23,6 +23,7 @@ import { build } from "esbuild";
 import { chromium, type Page, type Route } from "playwright";
 import { DIALER_QUELLE } from "../shared/fiaon-global-dialer";
 import { telefonBereit } from "../client/src/lib/office-zustand";
+import { TWILIO_ATTRAPPE } from "./pruef-dialer-attrappe";
 
 const BAUM = path.resolve(import.meta.dirname, "..");
 const GEGEN = process.env.E611_GEGEN ? path.resolve(process.env.E611_GEGEN) : null;
@@ -37,38 +38,6 @@ function ok(name: string, bedingung: boolean, hinweis: unknown = ""): void {
   fehler.push(name);
   console.log(`  ROT   ${name}${hinweis !== "" ? `  → ${typeof hinweis === "string" ? hinweis : JSON.stringify(hinweis)}` : ""}`);
 }
-
-// ── Die Twilio-Attrappe ─────────────────────────────────────────────────────
-// Sie benimmt sich an den drei Stellen wie das echte SDK (2.18.3), auf die es ankommt: `connect` wartet, ein zweites
-// `connect` während eines Anrufs wirft, und das Ende eines Anrufs kommt als Ereignis NACH `disconnect()` — nicht darin.
-const TWILIO_ATTRAPPE = `
-  class Sender {
-    constructor() { this.h = {}; }
-    on(n, f) { (this.h[n] = this.h[n] || []).push(f); return this; }
-    removeAllListeners() { this.h = {}; return this; }
-    emit(n, ...a) { const l = this.h[n] || []; if (n === "error" && !l.length) throw new Error("error ohne Zuhörer"); l.slice().forEach((f) => f(...a)); }
-  }
-  const T = (window.__tel = window.__tel || { anrufe: [], geraete: [], mikrofone: [], connectFehler: null, connectHalten: null, endeNach: 30 });
-  export class Device extends Sender {
-    constructor(token) {
-      super(); this.token = token; this.state = "registered"; this.aktiv = null; this.edge = "frankfurt";
-      this.audio = { addProcessor: async () => {}, isOutputSelectionSupported: false, setInputDevice: async (id) => { T.mikrofone.push(id); } };
-      T.geraete.push(this);
-    }
-    async register() {} updateToken(t) { this.token = t; } destroy() { this.state = "destroyed"; }
-    async connect(o) {
-      if (this.aktiv) throw new Error("A Call is already active");
-      if (T.connectHalten) await T.connectHalten;
-      if (T.connectFehler) throw T.connectFehler;
-      const c = new Sender(); const d = this;
-      c.params = o.params; c.zu = false; c.getrennt = 0; c.stumm = null;
-      c.mute = (b) => { c.stumm = b; }; c.sendDigits = () => {}; c.getRemoteStream = () => null;
-      c.ende = () => { if (c.zu) return; c.zu = true; d.aktiv = null; c.emit("disconnect", c); };
-      c.disconnect = () => { c.getrennt += 1; setTimeout(c.ende, T.endeNach); };
-      d.aktiv = c; T.anrufe.push(c); return c;
-    }
-  }
-`;
 
 async function buendeln(): Promise<{ js: string; css: string }> {
   const r = await build({
@@ -433,9 +402,19 @@ async function main(): Promise<void> {
 
     // ═══════════════════════════════════════════════════════════════════════
     titel("7. Notiz und Stumm wandern nicht zum nächsten Lead");
+    // Auf der Anrufseite schreibt Justin rechts beim Lead mit („Mitschreiben“): Dort hat das Telefon keinen zweiten Notiz-Knopf.
+    const ausAkte = (mehr: Record<string, unknown> = {}) => lead({ quelle: null, ...mehr });
+    await abschnitt(async () => {
+      const { seite, zu } = await oeffnen();
+      await rufen(seite, lead());
+      await bis(seite, async () => (await anrufe(seite)) === 1);
+      await amRuf(seite, "accept"); await warte(seite);
+      ok("Anruf von der Anrufseite: Stumm ist da, ein zweites Notizfeld nicht", (await seite.locator('.fi-tel-rund[aria-label="Stumm"]').count()) === 1 && (await seite.locator('.fi-tel-rund[aria-label="Notiz"]').count()) === 0);
+      await zu();
+    });
     await abschnitt(async () => {
       const { seite, lage, zu } = await oeffnen();
-      await rufen(seite, lead());
+      await rufen(seite, ausAkte());
       await bis(seite, async () => (await anrufe(seite)) === 1);
       await amRuf(seite, "accept"); await warte(seite);
       await seite.locator('.fi-tel-rund[aria-label="Stumm"]').click();
@@ -445,7 +424,7 @@ async function main(): Promise<void> {
       await amRuf(seite, "ende"); await warte(seite, 250);
       const n = lage.gesendet.filter((g) => /\/notiz$/.test(g.pfad));
       ok("Die Notiz aus dem Telefon steht an der Firmenkarte", n.length === 1 && n[0].pfad === "/agent/firmen/501/notiz" && n[0].body?.text === "Rückruf nach dem Urlaub", n);
-      await rufen(seite, lead({ nummer: LEAD2, firmaId: 502, personId: 7, name: "Erika Muster" }));
+      await rufen(seite, ausAkte({ nummer: LEAD2, firmaId: 502, personId: 7, name: "Erika Muster" }));
       await bis(seite, async () => (await anrufe(seite)) === 2);
       await amRuf(seite, "accept"); await warte(seite);
       ok("Nächster Lead: Stumm ist aus — in der Anzeige und auf der Leitung",
@@ -457,13 +436,16 @@ async function main(): Promise<void> {
     });
     await abschnitt(async () => {
       const { seite, zu } = await oeffnen({ lage: { notiz: { status: 500, json: { ok: false, error: "x" } } } });
-      await rufen(seite, lead());
+      await rufen(seite, ausAkte());
       await bis(seite, async () => (await anrufe(seite)) === 1);
       await amRuf(seite, "accept"); await warte(seite);
       await seite.locator('.fi-tel-rund[aria-label="Notiz"]').click();
       await seite.locator(".fi-tel-gnotiz textarea").fill("Wichtiger Satz"); await warte(seite);
       await amRuf(seite, "ende"); await warte(seite, 300);
-      ok("Lässt sich die Notiz nicht speichern, zeigt das Telefon sie noch einmal", /NICHT gespeichert.*Wichtiger Satz/s.test(await seite.locator(".fi-tel").innerText().catch(() => "")));
+      ok("Lässt sich die Notiz nicht speichern, steht sie in „Letztes Gespräch“", (await seite.locator('[data-ansicht="nach"] textarea').inputValue().catch(() => "")) === "Wichtiger Satz");
+      await rufen(seite, ausAkte({ nummer: LEAD2, firmaId: 502 }));
+      await bis(seite, async () => (await anrufe(seite)) === 2); await warte(seite, 300);
+      ok("… und beim nächsten Anruf zeigt das Telefon sie noch einmal, statt sie zu verlieren", /NICHT gespeichert.*Wichtiger Satz/s.test(await seite.locator(".fi-tel").innerText().catch(() => "")), await seite.locator(".fi-tel").innerText().catch(() => ""));
       await zu();
     });
 
@@ -582,7 +564,9 @@ async function main(): Promise<void> {
       await rufen(seite, lead());
       await bis(seite, async () => (await anrufe(seite)) === 1);
       await amRuf(seite, "accept"); await warte(seite, 700);
-      ok("Handy: Gespräch als Konsole, ohne Schleier", (await seite.locator(".ab-flaeche.konsole").count()) === 1 && (await seite.evaluate(() => (window as any).__schleier)) === 0);
+      ok("Handy: Das Gespräch läuft in der kleinen Leiste, der Lead bleibt lesbar", (await seite.locator(".ab-flaeche").count()) === 0 && (await seite.locator(".ab-pille").count()) === 1 && (await seite.evaluate(() => (window as any).__schleier)) === 0);
+      await seite.evaluate((d) => (window as any).__rufen(d), { nummer: LEAD2, personId: 7, name: "Erika Muster" }); await warte(seite, 400);
+      ok("… ein Klick von einer anderen Stelle öffnet es und nennt den Grund", (await seite.locator(".ab-flaeche").count()) === 1 && /Du telefonierst gerade/.test(await seite.locator("body").innerText()));
       if (BILD) await seite.screenshot({ path: path.join(BILD, "handy.png") });
       await amRuf(seite, "ende"); await warte(seite, 250);
       ok("… danach ist die Seite wieder frei", (await seite.locator(".ab-flaeche, .ab-pille").count()) === 0);

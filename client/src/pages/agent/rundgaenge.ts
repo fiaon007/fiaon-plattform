@@ -4212,14 +4212,15 @@ export const RUNDGANG_GLOBAL_ANRUFEN: RundgangSchritt[] = [
     ziel: "[data-cga='filter']",
     titel: "Die Reihenfolge zum Anrufen.",
     text: "Oben stehen versprochene Rückrufe, dann neue Leads (die neuesten zuerst), dann Angebote, die draußen sind, dann abgelaufene. "
-      + "Danach geplatzte Termine, Interesse ohne Angebot und alle, die noch niemand erreicht hat. Ein Tipp zeigt nur eine Gruppe.",
+      + "Danach geplatzte Termine, Interesse ohne Angebot und alle, die noch niemand erreicht hat. Ein Tipp zeigt nur eine Gruppe. "
+      + "Ist die Uhrzeit eines Rückrufs da, geht er vor.",
     tipp: "Unter „Weitere“ liegen Klienten, gebuchte Termine und Absagen. Die ruft die Reihe nicht an, aber du findest jeden wieder.",
   },
   {
     ziel: "[data-cga='lead-kopf']",
     titel: "Der Stand in einem Satz.",
     text: "Der Satz über dem Namen sagt dir, woran ihr seid: noch nie kontaktiert, Angebot seit vier Tagen draußen, Termin geplatzt. "
-      + "Darunter der Mensch, seine Firma und wann er kam.",
+      + "Darunter der Mensch, seine Firma und in einer Zeile, was er macht und vorhat.",
   },
   {
     ziel: "[data-cga='website']",
@@ -4230,16 +4231,23 @@ export const RUNDGANG_GLOBAL_ANRUFEN: RundgangSchritt[] = [
   {
     ziel: "[data-cga='anruf']",
     titel: "Ein Klick, und es klingelt.",
-    text: "Das Telefon wandert im Gespräch nach links unten, der Lead bleibt rechts lesbar. In der dunklen Karte steht, womit du einsteigst, "
-      + "und du kannst mitschreiben. Klickst du dich zu einem anderen Lead, steht oben, mit wem du gerade sprichst.",
-    tipp: "Sag am Anfang den Satz zur Aufzeichnung, der unter dem Knopf steht. Ohne Aufzeichnung kann die KI nichts mitschreiben.",
+    text: "Am Rechner wandert das Telefon im Gespräch nach links unten, am Handy wird es eine kleine Leiste. Der Lead bleibt lesbar. In der dunklen "
+      + "Karte steht, womit du einsteigst, und du kannst mitschreiben. Ist es beim Lead gerade Nacht, sagt die Karte das, und die Reihe lässt ihn aus.",
+    tipp: "Sag am Anfang den Satz zur Aufzeichnung. Er steht auch im Gespräch oben in der Karte. Ohne Aufzeichnung kann die KI nichts mitschreiben.",
   },
   {
     titel: "Nach dem Auflegen: ein Tipp genügt.",
     text: "Tipp auf Interesse, Rückruf, Nicht erreicht oder was passt. Das ist sofort gespeichert, und der Nächste steht da. Wartest du ein paar "
       + "Sekunden, legt dir die KI Notiz, Rückruf, Aufgaben und eine Mail fertig hin, jedes mit dem Satz aus dem Gespräch. Dann trägt "
       + "„Übernehmen und weiter“ alles ein.",
-    tipp: "Bist du schon weiter, meldet sich das Gespräch oben: „1 Gespräch wartet auf dich“. Mails landen als Entwurf in Gmail. Gesendet wird nichts.",
+    tipp: "Vertippt? „Ändern“ neben „Eingetragen bei …“ berichtigt genau dieses Gespräch. Bist du schon weiter, meldet sich das Gespräch oben: "
+      + "„1 Gespräch wartet auf dich“. Mails landen als Entwurf in Gmail. Gesendet wird nichts.",
+  },
+  {
+    ziel: "[data-cga='ki-schalter']",
+    titel: "Die KI schlägt vor. Eintragen darfst nur du.",
+    text: "So ist es eingestellt. Legst du den Haken um, trägt sie Interesse, Mailbox und „nicht erreicht“ selbst ein, wenn du ohne Ergebnis "
+      + "weitergezogen bist. Dein Klick gewinnt immer, und einen Rückruf vom Team ersetzt sie nie.",
   },
   {
     ziel: "[data-cga='verlauf']",

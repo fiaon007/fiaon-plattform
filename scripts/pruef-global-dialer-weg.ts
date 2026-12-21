@@ -12,6 +12,12 @@
 //   W5  abgelaufenes Angebot: verlängern, danach anrufen                      W12 KI trägt allein nach (nur Eindeutiges)
 //   W6  gesperrt                                                              W13 Website, Mail-Entwurf, Takt
 //   W7  nicht abgenommen: Technik trägt ein, Justin berichtigt                W14 Zugang, falsche Eingaben, nichts ging hinaus
+//   Nach der Gegenprüfung (21.12.2026):
+//   W15 Wer hat angerufen? Der Satz in der Nachfass-Mail                      W20 KI kommt zu spät: Ein neueres Ergebnis gewinnt
+//   W16 Ein Nein wird berichtigt oder überholt                                W21 Das Formular ist offen, „Später entscheiden“, der Schalter
+//   W17 Gespräch ohne Ergebnis: Reihe, Leiste, Nachfass, KI-Pause             W22 Justins Text ersetzt den der KI, sein Nein auch die Folgen
+//   W18 Angebot ohne Karte: Notiz, Protokoll — und die Karte kommt später     W23 Der Rückruf eines Kollegen auf allen drei Wegen
+//   W19 Der Anruf-Auftrag geht nach einer Berichtigung wieder auf
 //
 //   createdb -T fiaon_pruefstand fiaon_pruefstand_e611w      (Prüfstand-Server: ~/Developer/.pruefstand-pg18/starten.sh)
 //   bash …/pruef-mit-sperre.sh <arbeitskopie> DATABASE_URL='postgresql://fiaon@127.0.0.1:54329/fiaon_pruefstand_e611w?sslmode=require' \
@@ -82,6 +88,7 @@ for (const f of ["088_global_angebot_aufrufe.sql", "116_global_angebot_lesen.sql
 const F = await import("../server/routes/fiaon-firmen");
 await F.firmaAnrufSpeichern(0, { ergebnis: "mailbox" }, { id: 0, name: "Prüfstand" }).catch(() => null); // legt die Firmen-Tabellen an
 await einspielen("145_global_dialer.sql");
+await einspielen("146_global_dialer_nachbesserung.sql");
 const TK = await import("../server/lib/fiaon-lead-takt");
 await TK.leadTaktBereit();
 await (await import("../server/lib/fiaon-meta-leads")).metaTabellen();
@@ -192,6 +199,11 @@ const bisFertig = async (callId: number, fertig: (a: any) => boolean = (a) => ["
 };
 const gespraech = async (key: string) => { const z = await inListe(key); const r = await waehlen(z); await verbinden(r, z); await ende(r, "completed"); await aufnahme(r); return r; };
 
+/** Als hätte er vor drei Minuten aufgelegt und die KI vor zwei Minuten fertig gelesen. */
+const spaeter = (id: number) => sql.unsafe(`UPDATE fiaon_calls SET ende = NOW() - INTERVAL '3 minutes' WHERE id = ${id}; UPDATE fiaon_dialer_anruf SET ki_am = NOW() - INTERVAL '2 minutes', created_at = NOW() - INTERVAL '5 minutes', offen_bis = NULL WHERE call_id = ${id}`);
+const kiAllein = async (an: boolean) => (await ruf(`${SEITE}/einstellung`, { kiAllein: an })).j;
+const wartet = async (callId: number) => ((await liste()).offen as any[]).find((o) => o.callId === callId);
+
 const morgen = berlinPlusTage(1), in4 = berlinPlusTage(4);
 const SATZ = { rueckruf: "Rufen Sie mich morgen um zehn an", aufgabe: "Prüfen Sie bitte, ob meine alte LLC geht", mail: "Schicken Sie mir den Ablauf per Mail", schluss: "Rufen Sie hier nie wieder an", nein: "Ich habe kein Interesse mehr" };
 abschrift = `Guten Tag, hier spricht die Prüfperson. Wir haben über die Gesellschaft in den Vereinigten Staaten gesprochen. ${Object.values(SATZ).join(". ")}. ${"Und dann ging es noch um den Zeitplan. ".repeat(6)}`;
@@ -268,10 +280,23 @@ abschnitt("W3 Karte auf Termin");
   const [rr] = await aufgaben(`dialer-rueckruf:${k.key}:%`);
   ok(rr && rr.zustaendig_agent_id === null && /09:30/.test(rr.text ?? ""), "der Rückruf ist eine Aufgabe auf Justins Brett", rr);
 
+  // Vor vierzig Tagen: Was heute am Telefon war, belegt nicht, was damals war. (Termine werden rückwärts gesetzt, der Kalender lässt das sonst nicht zu.)
+  const p0 = await person(30, "Eva"), k0 = await karte(30, { person: p0, status: "termin" }), t0 = await terminZu(k0, p0, "-40 days");
+  const alt = async () => ((await sql`SELECT status, verpasst_grund FROM fiaon_termine WHERE id = ${t0}`) as any[])[0];
+  const r0 = await gespraech(k0.key); await bisFertig(r0.callId);
+  const e0 = await ruf(`${SEITE}/anruf/${r0.callId}/ergebnis`, { ergebnis: "nicht_erreicht" });
+  ok((await alt()).status === "gebucht" && (await karteLesen(k0.id)).status === "wiedervorlage" && e0.j.erledigt.some((s: string) => /^Der Termin vom .* bleibt ohne Ergebnis im Kalender$/.test(s)), "uralter Termin: „nicht erreicht“ von heute macht ihn nicht zu „nicht erschienen“, die Karte geht trotzdem in die Reihe", { a: await alt(), e: e0.j });
+  const e00 = await ruf(`${SEITE}/anruf/${r0.callId}/ergebnis`, { ergebnis: "erreicht_interesse" });
+  ok((await alt()).status === "gebucht" && (await inListe(k0.key)).gruppe === "interesse", "… und „Interesse“ von heute macht ihn nicht zu „geführt“; der Lead steht unter „Interesse“", { a: await alt(), e: e00.j });
+
+  const HEUTE_VORHIN = new Date(Date.now() - 3 * 3_600_000);
   const p2 = await person(33, "Uwe"), k2 = await karte(33, { person: p2, status: "termin" });
-  const t2 = await terminZu(k2, p2, "-1 day");
+  // Der Termin von heute Vormittag. Kurz nach Mitternacht gibt es den nicht — dann wäre es der von gestern, und der Fall unten entfällt.
+  const heuteNoch = berlinToday(HEUTE_VORHIN) === berlinToday();
+  if (!heuteNoch) console.log("  (kurz nach Mitternacht: der Termin „von heute“ lässt sich nicht nachstellen)");
+  const t2 = await terminZu(k2, p2, heuteNoch ? "-3 hours" : "-1 minute");
   const z2 = await inListe(k2.key);
-  ok(z2.gruppe === "geplatzt" && z2.dran && /Ergebnis fehlt$/.test(z2.stand), "vergangener Termin ohne Ergebnis: geplatzt, dran", z2);
+  if (heuteNoch) ok(z2.gruppe === "geplatzt" && z2.dran && /Ergebnis fehlt$/.test(z2.stand), "vergangener Termin ohne Ergebnis: geplatzt, dran", z2);
   const mailsDavor = teamMails.length;
   const r2 = await waehlen(z2); await verbinden(r2, z2); await ende(r2, "no-answer", { klingeln: 25 });
   const a2 = await anruf(r2.callId);
@@ -280,13 +305,13 @@ abschnitt("W3 Karte auf Termin");
   const e2 = await ruf(`${SEITE}/anruf/${r2.callId}/ergebnis`, { ergebnis: "nicht_erreicht" });
   const [tt] = (await sql`SELECT status, notiz FROM fiaon_termine WHERE id = ${t2}`) as any[];
   const log2 = await verlauf(k2.id);
-  ok(e2.j.ok && tt.status === "verpasst" && log2.filter((x) => x.art === "anruf").length === 1 && (await karteLesen(k2.id)).wv === berlinPlusTage(2), "Justin bestätigt: der Termin bekommt sein Ergebnis, ein Anruf, in zwei Tagen wieder", { e2: e2.j, tt });
+  if (heuteNoch) ok(e2.j.ok && tt.status === "verpasst" && log2.filter((x) => x.art === "anruf").length === 1 && (await karteLesen(k2.id)).wv === berlinPlusTage(2), "Justin bestätigt: der Termin bekommt sein Ergebnis, ein Anruf, in zwei Tagen wieder", { e2: e2.j, tt });
   ok(!/angeschrieben/.test(String(tt.notiz ?? "")) && !log2.some((x) => /angeschrieben/.test(String(x.notiz ?? ""))), "nirgends steht „schon persönlich angeschrieben“ — er hat angerufen", { n: tt.notiz, l: log2.map((x) => x.notiz) });
   await warte(150);
   const auftragTeam = (await aufgaben(`global-anfrage:${k2.anfrage}`)).filter((x) => x.status !== "erledigt");
   ok(teamMails.length === mailsDavor && auftragTeam.length === 0, "kein neuer Auftrag „bitte heute anrufen“ und keine Mail ans Team", { m: teamMails.slice(mailsDavor).map((m) => m.betreff), auftragTeam: auftragTeam.map((x) => x.titel) });
   const [anf] = (await sql`SELECT status FROM fiaon_anfragen WHERE id = ${k2.anfrage}`) as any[];
-  ok(anf.status !== "termin", "der Stand der Anfrage zieht nach", anf);
+  if (heuteNoch) ok(anf.status !== "termin", "der Stand der Anfrage zieht nach", anf);
 }
 
 abschnitt("W4 Angebot ohne Karte");
@@ -432,8 +457,10 @@ abschnitt("W12 Die KI trägt allein nach — nur, was eindeutig ist");
   const k = await karte(12), r = await gespraech(k.key);
   await bisFertig(r.callId);
   ok((await anruf(r.callId)).ergebnis === null && (await verlauf(k.id, "anruf")).length === 0, "direkt nach dem Auflegen hat Justin das erste Wort");
-  const spaeter = (id: number) => sql.unsafe(`UPDATE fiaon_calls SET ende = NOW() - INTERVAL '3 minutes' WHERE id = ${id}; UPDATE fiaon_dialer_anruf SET ki_am = NOW() - INTERVAL '2 minutes', created_at = NOW() - INTERVAL '5 minutes' WHERE call_id = ${id}`);
-  await spaeter(r.callId); await K.dialerKiTakt(); await K.dialerKiTakt();
+  await spaeter(r.callId); await K.dialerKiTakt(); await D.dialerKiHandeln(r.callId);
+  ok((await liste()).kiAllein === false && (await anruf(r.callId)).ergebnis === null && !!(await wartet(r.callId)), "der Schalter ist ab Werk aus: Die KI schlägt vor und bucht nichts, das Gespräch wartet oben");
+  ok((await kiAllein(true)).ok && (await liste()).kiAllein === true && (await ruf(`${SEITE}/einstellung`, { kiAllein: "ja" })).status === 400, "der Schalter lässt sich auf der Seite umlegen");
+  await K.dialerKiTakt(); await K.dialerKiTakt();
   const a = await anruf(r.callId), f = await karteLesen(k.id);
   ok(a.ergebnis?.von === "ki" && a.ergebnis.wert === "erreicht_interesse" && f.rum === `${morgen} 10:00` && f.rueckruf_agent_id === CHEF && (await verlauf(k.id, "anruf")).length === 1, "nach 90 Sekunden trägt sie Interesse und Rückruf einmal ein", { a: a.ergebnis, f: f.rum });
   for (const [n, was, x] of [
@@ -485,14 +512,201 @@ abschnitt("W13 Website, Mail-Entwurf, Störung der KI");
   ok(zu.kiStatus === "fehler" && /selbst ein/.test(zu.kiHinweis), "bricht der letzte Versuch mittendrin ab, hängt nichts für immer", zu);
 }
 
+abschnitt("W15 Wer hat angerufen? Der Satz in der Nachfass-Mail");
+{
+  const LP = await import("../server/lib/fiaon-global-lead-post");
+  const LINK = { url: "https://fiaon.com/g/AbCdEfGh23", bis: null };
+  const satz = async (k: { anfrage: number }) => { const l = (await LP.leadLageLesen(k.anfrage))!; return LP.nachfassFuer(1, l, LINK, new Date()).bloecke.map((b: any) => b.text ?? "").join("\n"); };
+  const k = await karte(15);
+  const r = await waehlen(await inListe(k.key)); await ende(r, "no-answer", { klingeln: 25 }); await anruf(r.callId);
+  ok(/^ich habe heute versucht, Sie anzurufen, leider ohne Glück\./m.test(await satz(k)) && !/Vera/.test(await satz(k)), "Justin hat angerufen: Seine Mail sagt „ich“, nicht „mein Kollege Vera“", await satz(k));
+  await F.firmaAnrufSpeichern(k.id, { ergebnis: "mailbox" }, { id: TEAM, name: "Vera Vertrieb" }, { notizPflicht: false });
+  ok(/Vera Vertrieb hat heute versucht, Sie anzurufen/.test(await satz(k)), "hat das Team angerufen, steht dessen Name da", await satz(k));
+  await sql`UPDATE fiaon_firmen_log SET agent_id = NULL WHERE firma_id = ${k.id} AND art = 'anruf'`;
+  ok(!/versucht, Sie anzurufen/.test(await satz(k)), "ohne Person im Verlauf behauptet die Mail keinen Anruf", await satz(k));
+}
+
+abschnitt("W16 Ein Nein wird berichtigt oder überholt");
+{
+  const wa = (n: number, text: string) => sql`INSERT INTO fiaon_whatsapp (nummer, richtung, typ, text, created_at) VALUES (${nummer(n).slice(1)}, 'rein', 'text', ${text}, NOW() - INTERVAL '10 minutes')`;
+  const a = await karte(16);
+  await ruf(`${SEITE}/lead/${a.key}/ergebnis`, { ergebnis: "erreicht_kein_interesse" });
+  await sql`UPDATE fiaon_firmen_log SET created_at = NOW() - INTERVAL '3 days' WHERE firma_id = ${a.id}`;
+  await wa(16, "Doch Interesse, bitte rufen Sie an");
+  ok((await inListe(a.key)).gruppe === "rueckruf", "nach dem Nein schreibt er: wieder oben unter „Rückruf“");
+  const ra = await waehlen(await inListe(a.key)); await verbinden(ra, { waehlbar: nummer(16) }); await ende(ra, "completed"); await anruf(ra.callId);
+  const ea = await ruf(`${SEITE}/anruf/${ra.callId}/ergebnis`, { ergebnis: "mailbox" }), za = await inListe(a.key), fa = await karteLesen(a.id);
+  ok(fa.status === "wiedervorlage" && za.gruppe !== "abgelehnt" && za.wiederAm && ea.j.erledigt.includes(za.wiederAm), "Mailbox: Der Lead bleibt in der Reihe, und die Quittung sagt dasselbe wie die Liste", { s: fa.status, za, e: ea.j.erledigt });
+  for (const [n, falsch, richtig] of [[161, "nummer_falsch", "mailbox"], [162, "erreicht_kein_interesse", "nicht_erreicht"]] as const) {
+    const k = await karte(n), r = await gespraech(k.key); await bisFertig(r.callId);
+    await ruf(`${SEITE}/anruf/${r.callId}/ergebnis`, { ergebnis: falsch });
+    const e = await ruf(`${SEITE}/anruf/${r.callId}/ergebnis`, { ergebnis: richtig }), z = await inListe(k.key);
+    const [anf] = (await sql`SELECT status FROM fiaon_anfragen WHERE id = ${k.anfrage}`) as any[];
+    ok(z.gruppe === "nicht_erreicht" && z.versuche === 1 && (await karteLesen(k.id)).status === "wiedervorlage" && anf.status === "in_arbeit" && e.j.erledigt.includes(z.wiederAm), `„${falsch}“ auf „${richtig}“ berichtigt: Karte, Reihe und Anfrage stimmen`, { z, e: e.j, anf });
+  }
+  const c = await karte(163);
+  await ruf(`${SEITE}/lead/${c.key}/ergebnis`, { ergebnis: "erreicht_kein_interesse" });
+  await sql`UPDATE fiaon_firmen_log SET created_at = NOW() - INTERVAL '3 days' WHERE firma_id = ${c.id}`;
+  const rc = await gespraech(c.key); await bisFertig(rc.callId);
+  const ec = await ruf(`${SEITE}/anruf/${rc.callId}/ergebnis`, { ergebnis: "mailbox" });
+  ok((await inListe(c.key)).gruppe === "abgelehnt" && ec.j.erledigt.includes("Bleibt unter „Kein Interesse“") && !ec.j.erledigt.some((s: string) => /^Wieder dran/.test(s)), "ein gültiges Nein bleibt eines, und niemand verspricht „Wieder dran am …“", ec.j);
+}
+
+abschnitt("W17 Gespräch ohne Ergebnis");
+{
+  kiAntwort = ki({ ergebnis: "erreicht_kein_interesse", beleg: SATZ.nein, rueckruf: null, aufgaben: [], keinKontakt: { beleg: SATZ.schluss } });
+  const k = await karte(17), r = await gespraech(k.key); await bisFertig(r.callId);
+  const z = await inListe(k.key);
+  ok(!z.dran && z.gruppe !== "neu" && /^Heute \d\d:\d\d angerufen, Ergebnis fehlt/.test(z.stand) && z.versuche === 1, "ohne Ergebnis weiter: nicht noch einmal dran, nicht „neu“, der Satz sagt es", z);
+  ok(await D.dialerGespraechOffen(k.id), "so lange geht keine Nachfass-Mail hinaus — schon gar nicht nach „rufen Sie nie wieder an“");
+  await ruf(`${SEITE}/anruf/${r.callId}/ergebnis`, { ergebnis: "nicht_erreicht" });
+  ok(await D.dialerGespraechOffen(k.id) && !!(await wartet(r.callId)), "„nicht mehr kontaktieren“ hält sie auch danach an, bis Justin entschieden hat");
+  await ruf(`${SEITE}/anruf/${r.callId}/uebernehmen`, { ergebnis: "nicht_erreicht", aufgaben: [], nachfassStoppen: false });
+  ok(!(await D.dialerGespraechOffen(k.id)), "… danach ist der Weg wieder frei");
+  kiAntwort = ki();
+  // KI-Pause: Schon die Abschrift bleibt liegen.
+  const { kiPauseZwischenspeicherLeeren } = await import("../server/lib/fiaon-ki-pause");
+  await setze("ki_pause", JSON.stringify({ an: true, art: "hand", seit: new Date().toISOString(), von: "Prüfstand", anbieter: "openai" })); kiPauseZwischenspeicherLeeren();
+  const k2 = await karte(171), z2 = await inListe(k2.key), r2 = await waehlen(z2); await verbinden(r2, z2); await ende(r2, "completed"); await aufnahme(r2); await warte(300);
+  const a2 = await anruf(r2.callId), o2 = await wartet(r2.callId), n2 = await inListe(k2.key);
+  ok(a2.kiStatus === "wartet" && /Pause/.test(a2.kiHinweis ?? ""), "KI-Pause: Das Gespräch sagt, warum nichts kommt", a2);
+  ok(o2?.kiLaeuft === true && !n2.dran && n2.gruppe !== "neu", "… es steht oben, und der Lead ist nicht „noch nie kontaktiert“", { o2, n2 });
+  await sql`DELETE FROM fiaon_settings WHERE key = 'ki_pause'`; kiPauseZwischenspeicherLeeren();
+}
+
+abschnitt("W18 Angebot ohne Karte: Notiz und Protokoll — und die Karte kommt später");
+{
+  const a = await angebot(18), z = await inListe(a.key);
+  const r = await waehlen(z); await verbinden(r, z); await ende(r, "no-answer", { klingeln: 25 }); await anruf(r.callId);
+  const e = await ruf(`${SEITE}/anruf/${r.callId}/ergebnis`, { ergebnis: "nicht_erreicht", notiz: "Sekretariat: ab 14 Uhr wieder da" });
+  const v = async (key: string) => ((await ruf(`${SEITE}/lead/${key}`)).j.lead.verlauf as any[]);
+  ok(e.j.erledigt.includes("Notiz eingetragen") && (await v(a.key)).some((x) => /ab 14 Uhr/.test(x.text ?? "")), "die Notiz nach „nicht erreicht“ steht am Angebot", { e: e.j, v: (await v(a.key)).map((x) => [x.titel, x.text]) });
+  await ruf(`${SEITE}/anruf/${r.callId}/ergebnis`, { ergebnis: "nicht_erreicht", notiz: "Sekretariat: ab 14 Uhr wieder da" });
+  ok((await v(a.key)).filter((x) => /ab 14 Uhr/.test(x.text ?? "")).length === 1 && ((await sql`SELECT updated_at::text AS u FROM fiaon_global_angebote WHERE id = ${a.id}`) as any[])[0].u === a.u, "… genau einmal, updated_at unberührt");
+  const b = await angebot(181), rb = await gespraech(b.key);
+  await ruf(`${SEITE}/anruf/${rb.callId}/ergebnis`, { ergebnis: "erreicht_interesse" }); await bisFertig(rb.callId);
+  ok((await v(b.key)).some((x) => x.art === "gespraech" && /US-Gesellschaft/.test(x.text ?? "") && /Fertighäuser/.test(x.text ?? "")), "schnell getippt: Protokoll und Notiz der KI stehen trotzdem in der Zeitleiste", (await v(b.key)).map((x) => [x.art, x.titel]));
+
+  const c = await angebot(182), rc = await gespraech(c.key); await bisFertig(rc.callId);
+  const k = await karte(182); // dieselbe Mail und Nummer: Das Angebot bekommt nach dem Anruf eine Karte
+  const o = await wartet(rc.callId), l = await ruf(`${SEITE}/lead/${c.key}`);
+  ok(o?.key === k.key && l.j.lead.key === k.key && l.j.angefragt === c.key, "Karte kam erst nach dem Anruf: Leiste und alter Link führen zur Karte", { o, l: l.j.lead?.key, a: l.j.angefragt });
+  const ec = await ruf(`${SEITE}/anruf/${rc.callId}/ergebnis`, { ergebnis: "erreicht_interesse" });
+  ok(ec.j.ok && (await verlauf(k.id, "anruf")).length === 1 && (await verlauf(k.id, "protokoll")).length === 1 && (await anrufLesen(rc.callId)).firma_id === k.id, "… und das Ergebnis landet samt Protokoll an der Karte", { e: ec.j, l: (await verlauf(k.id)).map((x) => [x.art, x.ergebnis]) });
+}
+
+abschnitt("W19 Der Anruf-Auftrag geht nach einer Berichtigung wieder auf");
+{
+  const { auftragFuerKunden } = await import("../server/routes/fiaon-betreiber-todo");
+  const k = await karte(19);
+  await auftragFuerKunden({ personId: null, ref: null, titel: "Bitte anrufen", text: "Prüfstand", faelligAm: berlinToday(), schluessel: `global-anfrage:${k.anfrage}`, quelle: "global", bereich: "sonstiges", agentId: TEAM, autorName: "Prüfstand", anlageText: "Prüfstand" } as any);
+  const auftrag = async () => (await aufgaben(`global-anfrage:${k.anfrage}`))[0];
+  const r = await gespraech(k.key); await bisFertig(r.callId);
+  await ruf(`${SEITE}/anruf/${r.callId}/ergebnis`, { ergebnis: "erreicht_interesse" });
+  ok((await auftrag()).status === "erledigt", "„Interesse“ schließt den Auftrag des Teams");
+  const m = teamMails.length;
+  await ruf(`${SEITE}/anruf/${r.callId}/ergebnis`, { ergebnis: "nicht_erreicht" }); await warte(100);
+  const t = await auftrag();
+  ok(t.status !== "erledigt" && t.zustaendig_agent_id === TEAM && teamMails.length === m, "auf „nicht erreicht“ berichtigt: Er ist wieder offen, ohne Mail ans Team", { s: t.status, z: t.zustaendig_agent_id, m: teamMails.length - m });
+}
+
+abschnitt("W20 Die KI kommt zu spät: Ein neueres Ergebnis gewinnt");
+{
+  await kiAllein(true);
+  const k = await karte(20), r = await gespraech(k.key); await bisFertig(r.callId);
+  const e = await ruf(`${SEITE}/lead/${k.key}/ergebnis`, { ergebnis: "erreicht_kein_interesse" });
+  await spaeter(r.callId); await K.dialerKiTakt(); await D.dialerKiHandeln(r.callId);
+  ok(e.j.ok && (await karteLesen(k.id)).status === "kein_interesse" && (await verlauf(k.id, "anruf")).length === 1 && (await anruf(r.callId)).ergebnis?.von === "justin", "„Weiter ohne Ergebnis“, dann doch eingetragen: Es ist dasselbe Gespräch, die KI bucht nichts daneben", { e: e.j, l: (await verlauf(k.id)).map((x) => [x.art, x.ergebnis]) });
+
+  const k2 = await karte(201);
+  kiAntwort = 500; const alt = await gespraech(k2.key); await bisFertig(alt.callId);
+  await sql`UPDATE fiaon_calls SET beginn = NOW() - INTERVAL '40 minutes', ende = NOW() - INTERVAL '38 minutes' WHERE id = ${alt.callId}`;
+  kiAntwort = ki(); const neu = await gespraech(k2.key); await bisFertig(neu.callId);
+  await ruf(`${SEITE}/anruf/${neu.callId}/uebernehmen`, { ergebnis: "erreicht_kein_interesse", aufgaben: [], nachfassStoppen: false });
+  await sql`UPDATE fiaon_dialer_anruf SET ki_naechster_am = NOW() - INTERVAL '1 minute', created_at = NOW() - INTERVAL '40 minutes' WHERE call_id = ${alt.callId}`;
+  await K.dialerKiTakt(); await spaeter(alt.callId); await sql`UPDATE fiaon_calls SET ende = NOW() - INTERVAL '38 minutes' WHERE id = ${alt.callId}`; await K.dialerKiTakt(); await D.dialerKiHandeln(alt.callId);
+  ok((await anruf(alt.callId)).kiStatus === "fertig" && (await karteLesen(k2.id)).status === "kein_interesse" && (await inListe(k2.key)).gruppe === "abgelehnt", "das ältere Gespräch wird erst danach gelesen: Justins Nein bleibt", { s: (await karteLesen(k2.id)).status });
+  ok(!(await wartet(alt.callId)), "… und das überholte Gespräch wartet auf niemanden");
+
+  const k3 = await karte(202), r3 = await gespraech(k3.key); await bisFertig(r3.callId);
+  await sql`UPDATE fiaon_calls SET beginn = NOW() - INTERVAL '5 hours', ende = NOW() - INTERVAL '290 minutes' WHERE id = ${r3.callId}`;
+  await K.dialerKiTakt(); await sql`UPDATE fiaon_dialer_anruf SET ki_am = NOW() - INTERVAL '2 minutes', created_at = NOW() - INTERVAL '5 hours' WHERE call_id = ${r3.callId}`; await K.dialerKiTakt();
+  const [l3] = await verlauf(k3.id, "anruf"), c3 = await anrufLesen(r3.callId);
+  ok(l3 && new Date(l3.created_at).getTime() === new Date(c3.beginn).getTime(), "spät nachgetragen: Die Zeile steht, wo telefoniert wurde, nicht bei „jetzt“", { l: l3?.created_at, c: c3.beginn });
+}
+
+abschnitt("W21 Das Formular ist offen, „Später entscheiden“");
+{
+  const k = await karte(21), r = await gespraech(k.key); await bisFertig(r.callId); await spaeter(r.callId);
+  await ruf(`${SEITE}/anruf/${r.callId}/offen`, { offen: true });
+  await D.dialerKiHandeln(r.callId); await K.dialerKiTakt();
+  ok((await anruf(r.callId)).ergebnis === null, "Justin liest noch: Die KI bucht nichts, auch nicht nach 90 Sekunden");
+  await ruf(`${SEITE}/anruf/${r.callId}/offen`, { offen: false });
+  await sql`UPDATE fiaon_dialer_anruf SET offen_bis = NOW() - INTERVAL '2 minutes' WHERE call_id = ${r.callId}`; await K.dialerKiTakt();
+  ok((await anruf(r.callId)).ergebnis?.von === "ki", "… 90 Sekunden, nachdem er weitergezogen ist, trägt sie ein");
+  const k2 = await karte(211), r2 = await gespraech(k2.key); await bisFertig(r2.callId);
+  await ruf(`${SEITE}/anruf/${r2.callId}/offen`, { offen: false, spaeter: true }); await spaeter(r2.callId); await K.dialerKiTakt(); await D.dialerKiHandeln(r2.callId);
+  ok((await anruf(r2.callId)).ergebnis === null && !!(await wartet(r2.callId)), "„Später entscheiden“: Das entscheidet nur er, das Gespräch wartet oben");
+  // Was die Prüfung nicht durchließ, darf nicht still verschwinden.
+  kiAntwort = ki({ rueckruf: { tag: morgen, zeit: "10:00", beleg: "Rufen Sie mich morgen um 10 an" } });
+  const k3 = await karte(212), r3 = await gespraech(k3.key), a3 = await bisFertig(r3.callId); await spaeter(r3.callId); await K.dialerKiTakt();
+  ok(a3.ki.offen.length === 1 && /Rückruf/.test(a3.ki.offen[0]) && (await anruf(r3.callId)).ergebnis === null && !!(await wartet(r3.callId)), "Rückruf ohne passenden Beleg: nichts gebucht, er steht als Frage bei Justin", a3.ki.offen);
+  await ruf(`${SEITE}/anruf/${r3.callId}/ergebnis`, { ergebnis: "mailbox" });
+  ok(!!(await wartet(r3.callId)), "… auch, wenn er schnell etwas anderes getippt hat");
+  kiAntwort = ki();
+}
+
+abschnitt("W22 Justins Text ersetzt den der KI, sein Nein auch die Folgen");
+{
+  const FALSCH = "Will im Januar gründen und hat ein Budget von 50.000 Euro genannt. Sein Partner redet mit.", RICHTIG = "Will im Januar gründen und hat ein Budget von 5.000 Euro genannt. Sein Partner redet mit.";
+  kiAntwort = ki({ notiz: FALSCH });
+  const k = await karte(22), r = await gespraech(k.key); await bisFertig(r.callId); await spaeter(r.callId); await K.dialerKiTakt();
+  ok((await anruf(r.callId)).ergebnis?.von === "ki", "die KI hat ihren Text schon eingetragen");
+  await ruf(`${SEITE}/anruf/${r.callId}/uebernehmen`, { ergebnis: "erreicht_interesse", notiz: RICHTIG, rueckrufTag: morgen, rueckrufZeit: "10:00", aufgaben: [], nachfassStoppen: false });
+  const l = await verlauf(k.id), f = await karteLesen(k.id), lead = (await ruf(`${SEITE}/lead/${k.key}`)).j.lead;
+  ok(!l.some((x) => /50\.000/.test(x.notiz ?? "")) && !/50\.000/.test(f.notiz ?? "") && /5\.000/.test(f.notiz) && lead.erzaehlt === RICHTIG && l.filter((x) => (x.notiz ?? "").includes(RICHTIG) && x.art !== "global").length === 1, "Anruf-Zeile, Karte und „Was er uns gesagt hat“ zeigen Justins Betrag, keine zweite Notiz", { l: l.map((x) => [x.art, x.notiz]), f: f.notiz, e: lead.erzaehlt });
+  const b = await angebot(221), rb = await gespraech(b.key); await bisFertig(rb.callId); await spaeter(rb.callId); await K.dialerKiTakt();
+  await ruf(`${SEITE}/anruf/${rb.callId}/uebernehmen`, { ergebnis: "erreicht_interesse", notiz: RICHTIG, rueckrufTag: morgen, rueckrufZeit: "10:00", aufgaben: [], nachfassStoppen: false });
+  const [an] = (await sql`SELECT verlauf::text AS v, updated_at::text AS u FROM fiaon_global_angebote WHERE id = ${b.id}`) as any[];
+  ok(!/50\.000/.test(an.v) && /5\.000/.test(an.v) && an.u === b.u, "… genauso am Angebot ohne Karte", an.v);
+  kiAntwort = ki();
+  kiDauerMs = 300;
+  const k2 = await karte(222), r2 = await gespraech(k2.key);
+  await ruf(`${SEITE}/anruf/${r2.callId}/ergebnis`, { ergebnis: "erreicht_kein_interesse" }); kiDauerMs = 0; await bisFertig(r2.callId); await D.dialerKiHandeln(r2.callId);
+  ok((await aufgaben(`dialer:${r2.callId}:%`)).length === 0 && !(await wartet(r2.callId)), "nach seinem „Kein Interesse“ legt die KI keine Aufgabe an, und oben wartet nichts");
+  const k3 = await karte(223), r3 = await gespraech(k3.key); await bisFertig(r3.callId);
+  await ruf(`${SEITE}/anruf/${r3.callId}/ergebnis`, { ergebnis: "nummer_falsch" });
+  ok((await aufgaben(`dialer:${r3.callId}:%`)).every((t) => t.status === "erledigt") && !(await wartet(r3.callId)), "lag die Aufgabe schon da, verschwindet sie mit dem Nein");
+}
+
+abschnitt("W23 Der Rückruf eines Kollegen auf allen drei Wegen");
+{
+  const team = async (id: number, tag = in4) => { await F.firmaAnrufSpeichern(id, { ergebnis: "nicht_erreicht", wiedervorlage: tag, rueckrufZeit: "10:00", notiz: null }, { id: TEAM, name: "Vera Vertrieb" }, { notizPflicht: false, rueckrufAgentId: TEAM } as any); await sql`UPDATE fiaon_firmen_log SET created_at = NOW() - INTERVAL '1 day' WHERE firma_id = ${id}`; };
+  const hinweis = async (id: number) => (await verlauf(id, "notiz")).some((x) => /^Rückruf übernommen\. Vorher: Vera am .* um 10:00 Uhr\. Jetzt: Prüfchef am /.test(x.notiz ?? ""));
+  const a = await karte(23); await angebot(23); await team(a.id);
+  const ra = await gespraech(a.key); await bisFertig(ra.callId);
+  const ea = await ruf(`${SEITE}/anruf/${ra.callId}/ergebnis`, { ergebnis: "erreicht_interesse", rueckrufTag: morgen, rueckrufZeit: "10:00" });
+  ok(ea.j.erledigt.includes("Steht auch am Angebot") && ea.j.erledigt.some((s: string) => /^Ersetzt den Rückruf des Teams vom /.test(s)) && (await hinweis(a.id)), "über das Angebot: Die Quittung sagt, dass er ihn ersetzt, der Kollege liest es im Verlauf", ea.j);
+  const b = await karte(231); await team(b.id);
+  const zb = await inListe(b.key), rb = await waehlen(zb); await verbinden(rb, zb); await ende(rb, "no-answer", { klingeln: 25 });
+  const tb = await anruf(rb.callId);
+  ok(tb.erledigt.includes("Der Rückruf aus dem Team bleibt stehen") && tb.erledigt.includes((await inListe(b.key)).wiederAm), "die Technik lässt ihn stehen und nennt SEINEN Tag", tb.erledigt);
+  const eb = await ruf(`${SEITE}/anruf/${rb.callId}/ergebnis`, { ergebnis: "nicht_erreicht", rueckrufTag: morgen, rueckrufZeit: "11:00" });
+  ok(!eb.j.erledigt.some((s: string) => /bleibt stehen|^Wieder dran/.test(s)) && eb.j.erledigt.some((s: string) => /^Ersetzt den Rückruf des Teams/.test(s)) && (await hinweis(b.id)) && (await karteLesen(b.id)).rum === `${morgen} 11:00`, "bestätigt er mit eigenem Rückruf, stimmt die Quittung wieder", eb.j);
+  const c = await karte(232); await team(c.id);
+  const rc = await gespraech(c.key); await bisFertig(rc.callId); await spaeter(rc.callId); await K.dialerKiTakt(); await D.dialerKiHandeln(rc.callId);
+  ok((await anruf(rc.callId)).ergebnis === null && (await karteLesen(c.id)).rum === `${in4} 10:00` && !!(await wartet(rc.callId)), "die KI ersetzt ihn nie allein: Das Gespräch wartet auf Justin", { a: (await anruf(rc.callId)).ergebnis, f: (await karteLesen(c.id)).rum });
+  await kiAllein(false);
+}
+
 abschnitt("W14 Zugang, falsche Eingaben, nichts ging hinaus");
 {
   const [c] = (await sql`SELECT call_id FROM fiaon_dialer_anruf ORDER BY call_id DESC LIMIT 1`) as any[];
   const [f] = (await sql`SELECT id FROM fiaon_firmen_leads ORDER BY id DESC LIMIT 1`) as any[];
-  const wege: [string, unknown][] = [["", undefined], [`/lead/k${f.id}`, undefined], [`/anruf/${c.call_id}`, undefined], [`/anruf/${c.call_id}/ergebnis`, {}], [`/anruf/${c.call_id}/uebernehmen`, {}], [`/anruf/${c.call_id}/entwurf`, {}], [`/lead/k${f.id}/ergebnis`, {}], [`/lead/k${f.id}/website`, {}]];
+  const wege: [string, unknown][] = [["", undefined], [`/lead/k${f.id}`, undefined], [`/anruf/${c.call_id}`, undefined], [`/anruf/${c.call_id}/ergebnis`, {}], [`/anruf/${c.call_id}/uebernehmen`, {}], [`/anruf/${c.call_id}/entwurf`, {}], [`/lead/k${f.id}/ergebnis`, {}], [`/lead/k${f.id}/website`, {}], [`/anruf/${c.call_id}/offen`, {}], ["/einstellung", {}]];
   const niemand: number[] = [], team: number[] = [];
   for (const [p, b] of wege) { niemand.push((await ruf(SEITE + p, b, "niemand")).status); team.push((await ruf(SEITE + p, b, "team")).status); }
-  ok(niemand.every((s) => s === 401) && team.every((s) => s === 403), "alle acht Adressen: ohne Anmeldung 401, Geschäftsführung 403", { niemand, team });
+  ok(niemand.every((s) => s === 401) && team.every((s) => s === 403), "alle zehn Adressen: ohne Anmeldung 401, Geschäftsführung 403", { niemand, team });
   const k = await karte(14);
   for (const b of [{}, { ergebnis: "x" }, { ergebnis: "mailbox", rueckrufTag: "2020-01-01" }, { ergebnis: "mailbox", rueckrufTag: morgen, rueckrufZeit: "23:00" }, { ergebnis: "erreicht_termin" }]) {
     const e = await ruf(`${SEITE}/lead/${k.key}/ergebnis`, b);

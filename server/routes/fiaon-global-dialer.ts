@@ -11,7 +11,8 @@
 import { Router, type Response } from "express";
 import { requireChef, chefProtokoll, type ChefRequest } from "./fiaon-chef-zugang";
 import {
-  dialerAnruf, dialerEntwurf, dialerErgebnis, dialerHandelnder, dialerKeyLesen, dialerLead, dialerLeadErgebnis, dialerListe, dialerUebernehmen, dialerWebsite, type DialerErg,
+  dialerAnruf, dialerEinstellung, dialerEntwurf, dialerErgebnis, dialerHandelnder, dialerKeyLesen, dialerLead, dialerLeadErgebnis, dialerListe, dialerOffenMelden, dialerUebernehmen,
+  dialerWebsite, type DialerErg,
 } from "../lib/fiaon-global-dialer";
 
 const router = Router();
@@ -40,7 +41,8 @@ router.get("/chef/global-anrufen/lead/:key", wache, async (req: ChefRequest, res
     ohneSpeicher(res);
     const lead = await dialerLead(req.params.key);
     if (!lead) return res.status(404).json({ ok: false, error: "Diesen Lead gibt es hier nicht." });
-    res.json({ ok: true, lead });
+    // `angefragt`: Ein Angebot, das inzwischen eine Karte hat, kommt unter seinem neuen Schlüssel zurück — die Seite stellt dann ihre Adresse um.
+    res.json({ ok: true, lead, angefragt: dialerKeyLesen(req.params.key)?.key ?? null });
   } catch (e) { fehler(res, "Lead", e); }
 });
 router.get("/chef/global-anrufen/anruf/:callId", wache, async (req: ChefRequest, res: Response) => {
@@ -73,6 +75,19 @@ router.post("/chef/global-anrufen/anruf/:callId/entwurf", wache, async (req: Che
     if (erg.ok && !erg.doppelt) void chefProtokoll(req, `anruf:${callId(req)}`, "Mail-Entwurf in js@");
     antwort(res, erg);
   } catch (e) { fehler(res, "Entwurf", e); }
+});
+
+/** Liegt das Gespräch gerade vor Justin? Ohne Protokoll: Die Seite meldet sich alle 20 Sekunden. */
+router.post("/chef/global-anrufen/anruf/:callId/offen", wache, async (req: ChefRequest, res: Response) => {
+  try { antwort(res, await dialerOffenMelden(callId(req), req.body ?? {})); }
+  catch (e) { fehler(res, "Offen", e); }
+});
+router.post("/chef/global-anrufen/einstellung", wache, async (req: ChefRequest, res: Response) => {
+  try {
+    const erg = await dialerEinstellung(req.body ?? {});
+    if (erg.ok) void chefProtokoll(req, "leads-anrufen", `KI trägt allein ein: ${erg.kiAllein ? "an" : "aus"}`);
+    antwort(res, erg);
+  } catch (e) { fehler(res, "Einstellung", e); }
 });
 
 // ── Am Lead ohne Anruf über diese Seite ─────────────────────────────────────

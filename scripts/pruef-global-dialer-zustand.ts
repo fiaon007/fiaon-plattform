@@ -10,8 +10,8 @@ import { readFileSync } from "node:fs";
 import path from "node:path";
 import type { AnrufEndeDetail, AnrufStandDetail, DialerAnruf, DialerKi, DialerZeile } from "../shared/fiaon-global-dialer";
 import {
-  SATZ_FRUEH_AUFGELEGT, SATZ_KEINE_ANTWORT, START, ansichtAus, ergebnisRumpf, formularFehlt, formularFuellen, formularStart, heuteSchonAngerufen,
-  naechsterLead, nachlaufOffen, nochFragen, quittungZeilen, reiheFiltern, reiheHalten, reiheOrdnen, rueckrufSchnell, rueckrufZeiten, uebernehmenRumpf,
+  SATZ_FRUEH_AUFGELEGT, SATZ_KEINE_ANTWORT, SATZ_VERLOREN, START, abfrageIn, ansichtAus, ausMerkzettel, eiligerLead, kurzProfil, merkzettel, wartende, ergebnisRumpf, formularFehlt, formularFuellen, formularStart, heuteSchonAngerufen,
+  naechsterLead, nachlaufOffen, quittungZeilen, reiheFiltern, reiheHalten, reiheOrdnen, rueckrufSchnell, rueckrufZeiten, uebernehmenRumpf,
   wahlAusErgebnis, weiterschalten, type Zustand,
 } from "../client/src/components/admin/global-anrufen/zustand";
 import { berlinJetzt, dauerWort, leseWort, nummerLesbar, tagWort, webAdresse, zeitWort } from "../client/src/components/admin/global-anrufen/formate";
@@ -46,6 +46,9 @@ ok("Eine verspätete Stand-Meldung auch nicht", weiterschalten(nach, stand({ pha
 const frei = weiterschalten(nach, { art: "weiter", jetzt: T0 + 210_000 });
 ok("Weiter → bereit, die Notiz wandert NICHT zum Nächsten", frei.phase === "bereit" && frei.notiz === "" && frei.ziel === null);
 ok("… das verlassene Gespräch steht im Nachlauf", frei.nachlauf.length === 1 && frei.nachlauf[0].callId === 88);
+const offenO = (callId: number, kiLaeuft?: boolean) => ({ callId, key: "k1" as const, titel: "x", am: "", ergebnis: null, ...(kiLaeuft ? { kiLaeuft } : {}) });
+ok("… solange die KI noch schreibt, steht es dort und nicht doppelt unter „wartet auf dich“", nachlaufOffen(frei.nachlauf, [offenO(88, true)], T0 + 211_000).length === 1 && wartende([offenO(88, true)], frei.nachlauf, []).length === 0);
+ok("… nach dem Neuladen kennt die Seite den Nachlauf nicht: Dann wartet es oben, auch wenn die KI noch schreibt", wartende([offenO(88, true), offenO(89)], [], [null, 89]).map((o) => o.callId).join() === "88");
 ok("… bis der Server es unter „wartet auf dich“ führt", nachlaufOffen(frei.nachlauf, [{ callId: 88, key: "k1", titel: "x", am: "", ergebnis: null }], T0 + 211_000).length === 0
   && nachlaufOffen(frei.nachlauf, [], T0 + 211_000).length === 1 && nachlaufOffen(frei.nachlauf, [], T0 + 900_000).length === 0);
 
@@ -78,10 +81,29 @@ ok("KI schon fertig oder ohne Aufnahme: kein „die KI schreibt noch nach“", w
 ok("Nicht abgenommen: kein „die KI schreibt noch nach“", weiterschalten(weiterschalten(waehlt, ende({ verbunden: false, dauerSek: 0 })), { art: "weiter", jetzt: T0 }).nachlauf.length === 0);
 ok("Neuer Anruf aus der Nachbereitung: das alte Gespräch geht in den Nachlauf", weiterschalten(nach, { art: "anrufen", ziel: ziel2, jetzt: T0 }).nachlauf[0]?.callId === 88);
 
+const weg = weiterschalten(spricht, { art: "verloren", jetzt: T0 + 63_000 });
+ok("Das Telefon verschwindet ohne Abschied: Aus „Im Gespräch“ wird die Nachbereitung", weg.phase === "nachbereitung" && weg.callId === 88 && weg.verbunden && weg.dauerSek === 60, weg);
+ok("… ohne Anruf-Kennung ein klarer Satz, nichts bleibt für immer belegt", (() => { const z = weiterschalten(waehlt, { art: "verloren", jetzt: T0 }); return z.phase === "bereit" && z.hinweis?.text === SATZ_VERLOREN; })());
+ok("Bekommt das Angebot während des Gesprächs eine Karte, zieht das Gespräch mit um", (() => { const z = weiterschalten(nach, { art: "umzug", von: "k1", nach: "k55" }); return z.ziel?.key === "k55" && z.ziel.firmaId === 55 && z.callId === 88 && z.phase === "nachbereitung" && weiterschalten(nach, { art: "umzug", von: "a9", nach: "k55" }) === nach; })());
+ok("… in der Nachbereitung ändert „verloren“ nichts", weiterschalten(nach, { art: "verloren", jetzt: T0 }) === nach);
+
+console.log("\n2b. Neu geladen");
+{
+  const zurueck = (z: Zustand, spaeterMs = 5_000) => ausMerkzettel(merkzettel(z, T0 + 220_000), START, T0 + 220_000 + spaeterMs);
+  const n = zurueck(nach);
+  ok("Nach dem Auflegen neu geladen: Gespräch, Dauer und Mitschrift sind wieder da", n.phase === "nachbereitung" && n.callId === 88 && n.ziel?.key === "k1" && n.dauerSek === 190 && n.notiz === "Will Unterlagen" && n.mitAufnahme);
+  const g = zurueck({ ...spricht, notiz: "Will 300.000" });
+  ok("Mitten im Gespräch neu geladen: Es ist beendet und wartet auf sein Ergebnis", g.phase === "nachbereitung" && g.verbunden && g.notiz === "Will 300.000" && (g.dauerSek ?? 0) > 200, g);
+  const o = zurueck({ ...waehlt, notiz: "Schon getippt" });
+  ok("Ohne Anruf-Kennung bleibt wenigstens der Text stehen", o.phase === "bereit" && o.rettung?.text === "Schon getippt");
+  ok("Nach zwölf Stunden, mit kaputtem oder leerem Zettel: von vorn", zurueck(nach, 13 * 3_600_000) === START && ausMerkzettel("{kaputt", START, T0) === START && ausMerkzettel(null, START, T0) === START && ausMerkzettel('{"phase":"nachbereitung","callId":"x","am":1e15}', START, T0).phase === "bereit");
+  ok("Ist nichts offen, bleibt kein Zettel liegen", merkzettel(START, T0) === null);
+}
+
 console.log("\n3. Die Reihe");
 const zeile = (key: string, t: Partial<DialerZeile>): DialerZeile => ({
   key: key as DialerZeile["key"], firmaId: Number(key.slice(1)), angebotId: null, personId: null, firma: "Muster GmbH", name: "Mia Muster", telefon: "+49170", waehlbar: "+491701110003",
-  nummerGrund: null, land: "DE", ortszeit: null, englisch: false, temperatur: null, website: null, eingangAm: "2026-12-20T08:00:00Z", versuche: 0, letzterAnruf: null, zustaendig: null,
+  nummerGrund: null, land: "DE", ortszeit: null, nachts: false, faelligUm: null, englisch: false, temperatur: null, website: null, eingangAm: "2026-12-20T08:00:00Z", versuche: 0, letzterAnruf: null, zustaendig: null,
   gruppe: "neu", stand: "", dran: true, wiederAm: null, rang: 0, ruht: false, ...t,
 });
 const zeilen = [
@@ -98,6 +120,16 @@ ok("Nächster nach k2 ist k1", naechsterLead(dran, "k2", new Set()) === "k1");
 ok("Übersprungene und nicht wählbare Nummern fallen aus", naechsterLead(dran, "k1", new Set(["k3"])) === "k5");
 ok("Am Ende geht es von vorn weiter", naechsterLead(dran, "k6", new Set()) === "k7");
 ok("Alle übersprungen → niemand", naechsterLead(dran, "k7", new Set(["k1", "k2", "k3", "k5", "k6"])) === null);
+ok("Der Lead in Arbeit behält seinen Platz, auch wenn er nicht mehr dran ist", (() => {
+  const r2 = reiheHalten(reihe, zeilen.map((z) => (z.key === "k3" ? { ...z, dran: false } : z)));
+  return keys(reiheFiltern(r2, null, "k3")) === "k7 k2 k1 k3 k8 k5 k6" && naechsterLead(reiheFiltern(r2, null, "k3"), "k3", new Set()) === "k5" && keys(reiheFiltern(r2, null)) === "k7 k2 k1 k8 k5 k6";
+})());
+ok("Ist er ganz weg, geht es bei seinem Nachfolger weiter, nicht von vorn", naechsterLead(dran.filter((p) => p.zeile.key !== "k1"), "k1", new Set(), { danach: ["k3", "k8", "k5"] }) === "k3" && naechsterLead(dran.filter((p) => p.zeile.key !== "k1"), "k1", new Set()) === "k7");
+{
+  const mitRuf = reiheFiltern(reiheOrdnen([...zeilen, zeile("k20", { gruppe: "rueckruf", faelligUm: "2026-12-21T09:35:00Z" }), zeile("k21", { gruppe: "neu", rang: 9, temperatur: "heiss", eingangAm: "2026-12-21T09:20:00Z" })]), null);
+  ok("Ein fälliger Rückruf mit Uhrzeit geht jedem anderen vor", naechsterLead(mitRuf, "k5", new Set(), { jetzt: T0 }) === "k20" && eiligerLead(mitRuf, "k5", new Set(), T0)?.warum === "rueckruf");
+  ok("… danach ein heißer Lead von eben, sonst die Reihe", naechsterLead(mitRuf, "k5", new Set(["k20"]), { jetzt: T0 }) === "k21" && naechsterLead(mitRuf, "k5", new Set(["k20", "k21"]), { jetzt: T0 }) === "k6" && eiligerLead(mitRuf, "k20", new Set(["k21"]), T0) === null);
+}
 const gehalten = reiheHalten(reihe, zeilen.map((z) => (z.key === "k2" ? { ...z, gruppe: "nicht_erreicht" as const, stand: "neu" } : z)));
 ok("Im Gespräch bleibt jeder auf seinem Platz, der Inhalt wird frisch", keys(gehalten) === keys(reihe) && gehalten[1].gruppe === "neu" && gehalten[1].zeile.stand === "neu");
 ok("Heute schon angerufen: wann, von wem, wie", heuteSchonAngerufen({ letzterAnruf: { ergebnis: "mailbox", am: "2026-12-21T08:12:00Z", von: "Nora" } }, T0) === "Heute um 09:12 schon angerufen von Nora: Mailbox.",
@@ -109,12 +141,15 @@ console.log("\n4. Die Nachbereitung");
 const ki: DialerKi = {
   ergebnis: "erreicht_interesse", sicher: true, beleg: "Das klingt gut", notiz: "Will im Januar starten.", temperatur: "warm", rueckruf: { tag: "2026-12-23", zeit: "14:00", beleg: "Mittwoch um zwei passt" },
   aufgaben: [{ titel: "Unterlagen schicken", faellig: null, beleg: "Schicken Sie mir das" }, { titel: "Zahlen prüfen", faellig: "2026-12-22", beleg: "Schauen Sie noch mal" }],
-  mail: null, whatsapp: null, website: null, keinKontakt: false,
+  mail: null, whatsapp: null, website: null, keinKontakt: false, offen: [],
 };
 const anruf = (t: Partial<DialerAnruf>): DialerAnruf => ({ ok: true, callId: 88, key: "k1", status: "beendet", dauerSek: 190, angenommen: "mensch", transkriptStatus: null, protokoll: null, kiStatus: "wartet", kiHinweis: null, ki: null, ergebnis: null, erledigt: [], uebernommenAm: null, ...t });
 const E = { verbunden: true, mitAufnahme: true };
-ok("KI läuft → „schreibt“, nach zwei Minuten „später“", ansichtAus(anruf({}), 10, E) === "schreibt" && ansichtAus(anruf({}), 121, E) === "spaeter" && !nochFragen(anruf({}), 121));
-ok("KI fertig → Vorschlag, keine weitere Abfrage", ansichtAus(anruf({ kiStatus: "fertig", ki }), 10, E) === "vorschlag" && !nochFragen(anruf({ kiStatus: "fertig", ki }), 10));
+ok("KI läuft → „schreibt“, nach zwei Minuten „später“", ansichtAus(anruf({}), 10, E) === "schreibt" && ansichtAus(anruf({}), 121, E) === "spaeter");
+ok("… gefragt wird weiter, nur seltener — wer sitzen bleibt, bekommt das Ergebnis trotzdem", abfrageIn(anruf({}), 10) === 3_000 && abfrageIn(anruf({}), 121) === 15_000 && abfrageIn(null, 121) === 15_000 && abfrageIn(anruf({}), 4_000) === null);
+ok("KI-Pause: nie „Die KI schreibt mit …“", ansichtAus(anruf({ kiHinweis: "Die KI macht gerade Pause." }), 3, E) === "spaeter");
+ok("Von Justin schon eingetragen (er kommt zum Ändern zurück): „Schon eingetragen“", ansichtAus(anruf({ kiStatus: "laeuft", ergebnis: { wert: "erreicht_kein_interesse", von: "justin", am: "" } }), 1, null) === "technik");
+ok("KI fertig → Vorschlag, keine weitere Abfrage", ansichtAus(anruf({ kiStatus: "fertig", ki }), 10, E) === "vorschlag" && abfrageIn(anruf({ kiStatus: "fertig", ki }), 10) === null);
 ok("Nicht abgenommen → nie „Die KI schreibt mit“", ansichtAus(anruf({}), 1, { verbunden: false, mitAufnahme: false }) === "niemand");
 ok("Schon von der Technik gebucht → so gezeigt", ansichtAus(anruf({ ergebnis: { wert: "nicht_erreicht", von: "technik", am: "" } }), 5, { verbunden: false, mitAufnahme: false }) === "technik");
 ok("Ohne Aufnahme → gleich die Schnellwahl", ansichtAus(anruf({ kiStatus: "entfaellt" }), 5, E) === "ohne" && ansichtAus(null, 1, { verbunden: true, mitAufnahme: false }) === "ohne");
@@ -128,6 +163,12 @@ ok("Was schon gebucht ist, geht der KI vor", formularFuellen(leer, anruf({ kiSta
 ok("Unsichere KI ohne Ergebnis → Justin wählt", formularFuellen(leer, anruf({ kiStatus: "fertig", ki: { ...ki, ergebnis: null, sicher: false, rueckruf: null } })).wahl === null);
 ok("Übernehmen schickt genau das Gezeigte", JSON.stringify(uebernehmenRumpf(voll)) === JSON.stringify({ ergebnis: "erreicht_interesse", notiz: ki.notiz, rueckrufTag: "2026-12-23", rueckrufZeit: "14:00", aufgaben: [0, 1], nachfassStoppen: false }), uebernehmenRumpf(voll));
 ok("Kein Interesse schickt kein Rückruf-Datum mit", !("rueckrufTag" in ergebnisRumpf("kein_interesse", "", { tag: "2026-12-23", zeit: null })));
+ok("„Termin vereinbart“ schickt die genannte Zeit mit — daraus macht der Server einen Rückruf, wenn der Termin noch fehlt", (() => {
+  const t = formularFuellen(leer, anruf({ kiStatus: "fertig", ki: { ...ki, ergebnis: "erreicht_termin" } })), r = uebernehmenRumpf(t);
+  return t.wahl === "termin" && r?.ergebnis === "erreicht_termin" && r.rueckrufTag === "2026-12-23" && r.rueckrufZeit === "14:00";
+})());
+ok("Wer ist das? Firma, Vorhaben und Rahmen in einer Zeile, ohne leere Antworten", kurzProfil({ check: { firma: "Logistiker mit eigener Flotte. Seit 2014 am Markt.", person: null, auffaellig: [] }, antworten: [{ frage: "Was planen Sie?", antwort: "Ein zweites Lager" }, { frage: "Gewünschter Kapitalrahmen", antwort: "250.000 bis 500.000 USD" }, { frage: "Wann?", antwort: "Bald" }] }).join("|") === "Logistiker mit eigener Flotte|Ein zweites Lager|250.000 bis 500.000 USD"
+  && kurzProfil({ check: null, antworten: [{ frage: "Was planen Sie?", antwort: "Beides" }] }).length === 0);
 ok("Rückruf ohne Datum lässt sich nicht übernehmen", uebernehmenRumpf({ ...voll, rueckruf: null }) === null && /wann/i.test(formularFehlt({ ...voll, rueckruf: null }) ?? ""));
 ok("Kein Kontakt mehr → Haken „Nachfass stoppen“ ist gesetzt", formularFuellen(leer, anruf({ kiStatus: "fertig", ki: { ...ki, keinKontakt: true } })).nachfassStoppen);
 ok("Interesse mit Datum heißt Rückruf, ohne Datum Interesse", wahlAusErgebnis("erreicht_interesse", true) === "rueckruf" && wahlAusErgebnis("erreicht_interesse", false) === "interesse" && wahlAusErgebnis(null, true) === null);

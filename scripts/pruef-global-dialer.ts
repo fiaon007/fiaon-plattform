@@ -107,6 +107,22 @@ gruppe({ anrufe: 2, jeErreicht: true, letztesKeinInteresseAm: "2026-12-01T10:00:
   gleich([D.dialerTerminWaehlen([], JETZT), D.dialerTerminWaehlen([{ beginn: "kaputt", status: "gebucht" }], JETZT)], [null, null], "kein Termin, kaputte Zeit: null");
 }
 
+// Gesprochen, aber noch niemand hat das Ergebnis eingetragen (KI-Pause, „Weiter ohne Ergebnis“) — der Verlauf kennt das Gespräch nicht.
+{
+  const eben = { ohneErgebnis: { am: "2026-12-21T08:12:00Z" }, anrufe: 1 };
+  const u = urteil(eben);
+  gleich([u.gruppe, u.dran, u.wiederAm, u.stand], ["interesse", false, null, "Heute 09:12 angerufen, Ergebnis fehlt"], "Ergebnis fehlt: nie „neu“, nicht noch einmal dran, der Satz sagt es");
+  gleich([urteil({ ...eben, angebote: [angebot()] })].map((x) => [x.gruppe, x.dran, x.stand]), [["angebot", false, "Heute 09:12 angerufen, Ergebnis fehlt · Angebot seit 6 Tagen draußen, gültig bis Do 24.12., noch nicht geöffnet"]], "… mit Angebot bleibt die Gruppe, der Satz nennt beides");
+  gleich([urteil({ ...eben, rueckrufUm: "2026-12-21T08:00:00Z" })].map((x) => [x.gruppe, x.dran]), [["interesse", false]], "… der Rückruf von heute ist damit eingelöst");
+  gleich([urteil({ ...eben, nachrichtOffen: { am: "2026-12-21T08:40:00Z", kanal: "whatsapp", text: null } })].map((x) => [x.gruppe, x.dran]), [["rueckruf", true]], "… schreibt er danach, ist er wieder dran");
+  gleich([urteil({ ...eben, letzterAnruf: anruf("nicht_erreicht", "2026-12-21T08:30:00Z") })].map((x) => [x.gruppe, x.stand]), [["nicht_erreicht", "Einmal nicht erreicht, heute von Mia"]], "… steht danach ein Ergebnis da, zählt das");
+  gleich([urteil({ ...eben, gesperrt: true }).stand, urteil({ ...eben, status: "kunde" }).stand], ["Kontakt gesperrt", "Schon Klient"], "… beim Nachsehen steht nur der Stand");
+}
+gruppe({ status: "termin", termin: { beginn: "2026-11-11T10:45:00Z", status: "gebucht" }, anrufe: 6, letzterAnruf: anruf("nicht_erreicht") }, "geplatzt", "uralter Termin, seither nur Versuche: „Ergebnis fehlt“ bleibt wahr");
+gruppe({ termin: { beginn: "2026-11-11T10:45:00Z", status: "gebucht" }, anrufe: 6, jeErreicht: true, jeInteresse: true, letzterAnruf: anruf("erreicht_interesse", "2026-12-21T08:00:00Z") }, "interesse", "… danach gesprochen: das Gespräch zählt, der alte Termin sagt nichts mehr");
+gruppe({ termin: { beginn: "2026-12-21T07:00:00Z", status: "gebucht" }, anrufe: 1, jeErreicht: true, jeInteresse: true, letzterAnruf: anruf("erreicht_interesse", "2026-12-21T08:30:00Z") }, "geplatzt", "… am selben Tag gehört der Anruf zum Termin (der bekommt sein Ergebnis)");
+gleich([urteil({ rueckrufUm: "2026-12-21T08:30:00Z", anrufe: 1, letzterAnruf: anruf("mailbox") }).faelligUm, urteil({ rueckrufUm: "2026-12-21T15:00:00Z", anrufe: 1, letzterAnruf: anruf("mailbox") }).faelligUm, urteil({ rueckrufTag: HEUTE, anrufe: 1, letzterAnruf: anruf("mailbox") }).faelligUm], ["2026-12-21T08:30:00.000Z", null, null], "faelligUm: nur ein Rückruf mit Uhrzeit, die jetzt da ist");
+
 // ── B ───────────────────────────────────────────────────────────────────────
 console.log("\n── B  Der Satz „Stand“");
 stand({}, "Noch nie kontaktiert, seit gestern 18:20 da");
@@ -205,7 +221,7 @@ console.log("\n── D  Die Reihe");
 let nr = 0;
 const zeile = (key: string, x: Partial<DialerLage> = {}): DialerZeile => {
   const l = lage(x); nr++;
-  return { ...D.dialerEinordnen(l, JETZT, HEUTE), key: key as DialerZeile["key"], firmaId: nr, angebotId: null, personId: null, firma: null, name: null, telefon: "", waehlbar: null, nummerGrund: null, land: null, ortszeit: null, englisch: false, temperatur: null, website: null, eingangAm: l.eingangAm, versuche: l.anrufe, letzterAnruf: l.letzterAnruf, zustaendig: null };
+  return { ...D.dialerEinordnen(l, JETZT, HEUTE), key: key as DialerZeile["key"], firmaId: nr, angebotId: null, personId: null, firma: null, name: null, telefon: "", waehlbar: null, nummerGrund: null, land: null, ortszeit: null, nachts: false, englisch: false, temperatur: null, website: null, eingangAm: l.eingangAm, versuche: l.anrufe, letzterAnruf: l.letzterAnruf, zustaendig: null };
 };
 const folge = (z: DialerZeile[]) => D.dialerSortieren(z).map((x) => x.key);
 gleich(D.DIALER_GRUPPEN.filter((g) => g.anrufbar).map((g) => g.key), ["rueckruf", "neu", "angebot", "abgelaufen", "geplatzt", "interesse", "nicht_erreicht"], "Reihenfolge zum Anrufen: Rückruf, neu, Angebot, abgelaufen, geplatzt, Interesse, nicht erreicht");
@@ -306,8 +322,11 @@ gleich(plan({ status: null, angebote: [angebot()] }, "nicht_erreicht"), [false, 
 const r = (tag: unknown, zeit: unknown, heute = HEUTE, jetzt?: Date) => { const x = D.dialerRueckrufPruefen(tag, zeit, heute, jetzt); return x.ok ? [x.tag, x.zeit] : x.fehler; };
 gleich(r("2026-12-24", "14:00"), ["2026-12-24", "14:00"], "Tag und Uhrzeit");
 gleich(r("2026-12-24", null), ["2026-12-24", null], "nur Tag");
-gleich([r("2026-12-24", "14:10"), r("2026-12-24", "14:15"), r("2026-12-24", "14.45"), r("2026-12-24", "9"), r("2026-12-24", "14:30 Uhr"), r("2026-12-24", "07:50"), r("2026-12-24", "20:10")].map((x) => (Array.isArray(x) ? x[1] : x)), ["14:00", "14:30", "15:00", "09:00", "14:30", "08:00", "20:00"], "auf die halbe Stunde gerundet, „9“ und „14:30 Uhr“ gelten");
-ok(["21:00", "06:00", "20:20"].every((z) => /zwischen 08:00 und 20:00/.test(String(r("2026-12-24", z)))), "vor 8 und nach 20 Uhr: klarer Satz");
+gleich([r("2026-12-24", "14:10"), r("2026-12-24", "14:15"), r("2026-12-24", "14.45"), r("2026-12-24", "9"), r("2026-12-24", "14:30 Uhr"), r("2026-12-24", "07:50"), r("2026-12-24", "20:10")].map((x) => (Array.isArray(x) ? x[1] : x)), ["14:00", "14:00", "14:30", "09:00", "14:30", "Ein Rückruf geht nur zwischen 08:00 und 20:00 Uhr.", "20:00"], "auf die halbe Stunde ABgerundet (nie nach der genannten Zeit), „9“ und „14:30 Uhr“ gelten");
+gleich([D.dialerRueckrufPruefen("2026-12-24", "15:15", HEUTE).genannt, D.dialerRueckrufPruefen("2026-12-24", "15:30", HEUTE).genannt], ["15:15", undefined], "was genannt war, steht dabei");
+gleich([D.dialerRuhetag("2026-12-25"), D.dialerRuhetag("2026-12-27"), D.dialerRuhetag("2026-12-24"), D.dialerRuhetag("2026-12-24", "AT"), D.dialerRuhetag("2026-12-28")], ["Feiertag", "Sonntag", null, "Feiertag", null], "Sonntag und Feiertag, auch im Land des Leads");
+gleich([219, 479, 480, 1199, 1200].map(D.dialerNachtRest), [261, 1, null, null, 720], "vor 8 und ab 20 Uhr Ortszeit ist Nacht, mit den Minuten bis acht Uhr dort");
+ok(["21:00", "06:00", "20:30"].every((z) => /zwischen 08:00 und 20:00/.test(String(r("2026-12-24", z)))), "vor 8 und nach 20 Uhr: klarer Satz");
 ok(["25:00", "14:75", "nachmittags", "24:00"].every((z) => /ungültig/.test(String(r("2026-12-24", z)))), "unlesbare Uhrzeit: klarer Satz");
 ok(/Vergangenheit/.test(String(r("2026-12-20", "14:00"))) && /höchstens 120 Tage/.test(String(r("2027-04-21", null))) && Array.isArray(r("2027-04-20", null)), "nicht in der Vergangenheit, höchstens 120 Tage");
 ok(["2026-02-31", "24.12.2026", "Freitag", "2026-12-24; DROP"].every((t) => /ungültig/.test(String(r(t, null)))) && /Tag für den Rückruf wählen/.test(String(r("", null))), "kein 31.02., kein Fließtext, leerer Tag gemeldet");

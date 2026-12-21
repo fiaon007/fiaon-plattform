@@ -2,7 +2,7 @@
 // LEADS ANRUFEN — was über den EINEN Lead dasteht (E-611, 21.12.2026)
 //
 // Justin: „so, dass ich genau weiß, was der ehemalige Stand ist … und immer Link der Website.“
-// Von oben nach unten: Stand · Name · Website → (Anruf-Karte) → Angebot → Was bisher war → Antworten → Lead-Check.
+// Von oben nach unten: Stand · Name · wer ist das? · Website → (Anruf-Karte) → Angebot → Was bisher war → Antworten → Lead-Check.
 // Eine vermutete Website heißt immer „vermutlich“ und nennt ihren Grund — als Tatsache steht nur da, was belegt ist.
 // ═══════════════════════════════════════════════════════════════════════════
 import { useEffect, useRef, useState, type ReactNode } from "react";
@@ -12,6 +12,7 @@ import { LAGE_GUELTIGKEIT_MAX_TAGE } from "@shared/fiaon-chef-global-lage";
 import { DIALER_GRUPPEN, type DialerAngebot, type DialerEreignis, type DialerGruppe, type DialerLead, type DialerZeile } from "@shared/fiaon-global-dialer";
 import { DIENST, holen, senden } from "./netz";
 import { titelVon } from "./speicher";
+import { kurzProfil } from "./zustand";
 import { amTag, berlinJetzt, leseWort, mehrzahl, tagPlus, tagWort, webAdresse, zeitWort } from "./formate";
 
 /** Farbe nur als kleiner Punkt; Rot nur, wo etwas abgelaufen oder gesperrt ist. */
@@ -38,6 +39,8 @@ export function LeadKopf({ zeile, lead, kopfRef, onGeaendert }: { zeile: DialerZ
       <p className="cga-stand" data-cga="stand" data-volltext>{zeile.stand}{!zeile.dran && zeile.wiederAm ? ` · ${zeile.wiederAm}` : ""}</p>
       <h2 ref={kopfRef} tabIndex={-1}>{titelVon(zeile)}</h2>
       {zeile.name && zeile.firma && zeile.firma !== zeile.name && <p className="cga-firma">{zeile.firma}</p>}
+      {/* Der Platz ist von Anfang an da: Kommt die Zeile nach, rutscht darunter nichts. */}
+      {(!lead || kurzProfil(lead).length > 0) && <p className="cga-kurz" data-cga="kurz">{lead ? kurzProfil(lead).map((t, i, l) => <span key={i} className="cga-stueck">{t}{i < l.length - 1 ? " · " : ""}</span>) : "\u00a0"}</p>}
       <Website zeile={zeile} lead={lead} onGeaendert={onGeaendert} />
     </header>
   );

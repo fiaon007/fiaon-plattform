@@ -5,6 +5,18 @@ Jede Änderung am System bekommt hier einen Eintrag im selben Commit:
 
 ---
 
+## 21.12.2026 — E-611 Nachbesserung: „Leads anrufen“ nach der Gegenprüfung
+
+- **Warum:** Vier Prüfer sind die neue Anrufseite mit echten Handgriffen durchgegangen (Doppelklick, weitertippen beim Auflegen, KI-Pause, Handy). Manches hätte Menschen angerufen, die niemand anrufen wollte, oder Justins Eintrag überschrieben.
+- **Nie der falsche Anruf:** „Anrufen“, „Auflegen“ und die Tasten ruhen kurz, sobald an ihrer Stelle etwas anderes erscheint. Wer beim Auflegen des Kunden noch mitschreibt, tippt in der Notiz weiter. „Überspringen“ steht neben „Anrufen“, nie darunter. Klingelt gerade jemand an, wählt die Seite nicht. Ist es beim Lead Nacht, überspringt ihn die Reihe.
+- **Nichts geht verloren:** Nach dem Neuladen steht das Gespräch samt Mitschrift wieder da. Gespräche ohne Ergebnis stehen oben, auch in einer KI-Pause, und der Lead gilt nicht mehr als „noch nie kontaktiert“. „Ändern“ in der Quittung berichtigt genau dieses Gespräch. Ein fälliger Rückruf geht vor.
+- **Die KI schlägt vor:** Allein eintragen darf sie erst mit dem neuen Schalter unter der Liste (Vorgabe: aus). Ein neueres Ergebnis gewinnt immer, einen Rückruf vom Team ersetzt sie nie, und fällt eine Zusage durch die Prüfung, steht sie als Satz bei Justin. Beträge, Unterlagen-Listen und Bank-Sätze in Mails erkennt der Code jetzt in jeder Schreibweise, auch auf Englisch.
+- **Lead-Mails:** Hat Justin selbst angerufen, schreibt die Nachfass-Mail „ich habe versucht, Sie anzurufen“ (vorher „mein Kollege …“). Solange ein Ergebnis fehlt, geht keine Nachfass-Mail hinaus. Ein Termin von früher bekommt nicht mehr das Ergebnis des heutigen Anrufs.
+- **Telefon, für alle:** Ein Fehler am Rechner beendet keinen Anruf über das Handy mehr; eine Notiz aus „Letztes Gespräch“ wird vor dem nächsten Anruf gespeichert; ein zweites „Anrufen“ öffnet das verkleinerte Telefon und sagt, warum nichts passiert.
+- **Wo:** wie beim Eintrag darunter, dazu `db/migrations/146_global_dialer_nachbesserung.sql`, `shared/fiaon-global-lead-texte.ts`, `server/lib/fiaon-global-lead-post.ts`, `server/lib/fiaon-lead-takt.ts`, `server/routes/fiaon-firmen.ts`. Neuer Prüfstand `scripts/pruef-global-dialer-hand.ts` (die echte Seite mit dem echten Telefon, nur Twilio und Server als Attrappe).
+
+---
+
 ## 21.12.2026 — E-611: „Leads anrufen“ — Justins Anrufseite für FIAON Global
 
 - **Warum:** Justin: „Mach mir eine eigene Seite mit Dialer … von den Global Leads, aber so, dass ich genau weiß, was der ehemalige Stand ist: neuer Lead (noch nie kontaktiert, neueste zuerst), Angebot draußen, abgelaufen … und immer Link der Website … jedes Gespräch durch die KI erfasst und Handlungen damit gemacht werden.“ Vorher standen die Leads über Pipeline, Angebotsliste und Akte verteilt; abgelaufene Angebote zeigte keine Liste, und das Telefon brauchte je Lead mehrere Klicks.

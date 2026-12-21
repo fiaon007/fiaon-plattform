@@ -321,6 +321,7 @@ export async function leadMailPruefen(m: LeadMailText, opt: { maraNummer?: strin
 // ═══════════════════════════════════════════════════════════════════════════
 // DIE LAGE EINES LEADS — ein Lesen für Willkommen, Nachfass, Info-Mail, Vorschau
 // ═══════════════════════════════════════════════════════════════════════════
+export type LeadAnrufer = { ich: true } | { ich: false; name: string; weiblich: boolean };
 export interface LeadLage {
   anfrageId: number; firmaId: number | null; name: string; email: string; telefon: string; firmaRoh: string; firmaBrauchbar: boolean;
   sprache: LeadSprache; kanal: "meta" | "website"; antworten: LeadAntwort[]; mitNachricht: boolean; paketName: string | null;
@@ -335,7 +336,11 @@ export interface LeadLage {
   } | null;
   stopp: LeadStoppLage;
   zustaendig: { id: number; name: string; weiblich: boolean } | null;
-  letzterAnruf: { ergebnis: string; am: Date; wer: string | null } | null;
+  /**
+   * `anrufer` (E-611): wer diesen Anruf wirklich geführt hat — „ich“ = das Konto des Inhabers (die Mails kommen aus js@). null = ohne Person im
+   * Verlauf, dann behauptet die Mail keinen Versuch. Fehlt das Feld (alte Aufrufer), gilt die zuständige Person wie bisher.
+   */
+  letzterAnruf: { ergebnis: string; am: Date; wer: string | null; anrufer?: LeadAnrufer | null } | null;
   budget: { letzte24h: number; gesamt: number };
   /** E-599: die automatisch angelegte Prüfungsseite dieses Leads (fiaon_lead_weg.selbst_angebot_id) — oder null. */
   selbst?: { id: number; ref: string; status: string; gueltigBis: string } | null;
@@ -369,6 +374,19 @@ export async function antwortenDerAnfrage(anfrageId: number | null | undefined, 
 export async function antwortenZumTermin(terminId: number, lauf: Lauf = sqlPool): Promise<LeadAntwort[]> {
   const [g] = (await lauf`SELECT anfrage_id FROM fiaon_lead_gespraech WHERE termin_id = ${terminId} AND anfrage_id IS NOT NULL`.catch(() => [])) as any[];
   return g?.anfrage_id ? antwortenDerAnfrage(Number(g.anfrage_id), lauf) : [];
+}
+
+/**
+ * E-611 (21.12.2026): Wer hat diesen Anruf geführt? Seit Justin von seiner Anrufseite selbst anruft, ist das nicht mehr von allein die zuständige
+ * Person: Nach seiner Mailbox stand in seiner eigenen Mail „mein Kollege Daniel hat gestern versucht, Sie anzurufen“.
+ */
+async function anruferLesen(anruf: { agent_id?: unknown; agent_name?: unknown }, lauf: Lauf): Promise<LeadAnrufer | null> {
+  const id = Number(anruf.agent_id) || 0;
+  if (!id) return null;
+  if (id === (await gruenderId()) || (await (await import("./fiaon-inhaber-konto")).istInhaberKonto(id, lauf))) return { ich: true };
+  const [a] = (await lauf`SELECT name, anrede FROM fiaon_agents WHERE id = ${id}`.catch(() => [])) as any[];
+  const name = String(a?.name || anruf.agent_name || "").trim();
+  return name ? { ich: false, name, weiblich: String(a?.anrede ?? "") === "Frau" } : null;
 }
 
 async function gruenderId(): Promise<number> {
@@ -466,9 +484,10 @@ export async function leadLageLesen(anfrageId: number, lauf: Lauf = sqlPool, jet
       FROM fiaon_global_angebote
      WHERE ${email} <> '' AND LOWER(COALESCE(CASE WHEN jsonb_typeof(kunde) = 'object' THEN kunde->>'email' END, '')) = ${email}`.catch(() => [{}])) as any[];
   const [anruf] = firmaId ? ((await lauf`
-    SELECT ergebnis, agent_name, created_at FROM fiaon_firmen_log
+    SELECT ergebnis, agent_id, agent_name, created_at FROM fiaon_firmen_log
      WHERE firma_id = ${firmaId} AND art = 'anruf' AND created_at > ${eingang}::timestamptz
      ORDER BY created_at DESC LIMIT 1`.catch(() => [])) as any[]) : [];
+  const anrufer = anruf ? await anruferLesen(anruf, lauf) : null;
   const [info] = firmaId ? ((await lauf`
     SELECT 1 AS ja FROM fiaon_firmen_log
      WHERE firma_id = ${firmaId} AND art = 'mail' AND created_at > COALESCE(${d(w?.willkommen_am)}::timestamptz, ${eingang}::timestamptz) LIMIT 1`.catch(() => [])) as any[]) : [];
@@ -519,7 +538,7 @@ export async function leadLageLesen(anfrageId: number, lauf: Lauf = sqlPool, jet
       neuere: !!f?.neuere,
     },
     zustaendig,
-    letzterAnruf: anruf ? { ergebnis: String(anruf.ergebnis ?? ""), am: new Date(anruf.created_at), wer: anruf.agent_name ?? null } : null,
+    letzterAnruf: anruf ? { ergebnis: String(anruf.ergebnis ?? ""), am: new Date(anruf.created_at), wer: anruf.agent_name ?? null, anrufer } : null,
     budget: { letzte24h: Number(b?.tag) || 0, gesamt: Number(b?.gesamt) || 0 },
     selbst: await (async () => {
       if (!w?.selbst_angebot_id) return null;
@@ -555,11 +574,21 @@ export function nachfassFaelligAm(willkommenAm: Date, stufe: 1 | 2 | 3, land: st
   return berlinZeitpunkt(tag, V.nachfassStunde * 60);
 }
 
+/** Der letzte Anruf blieb ohne Gespräch: wann, und wer war es? Genannt wird der Anrufer selbst, nie die Zuständigkeit (E-611). Rein. */
+function anrufVersuchVon(lage: Pick<LeadLage, "zustaendig" | "letzterAnruf">): { am: Date; selbst: true } | { am: Date; selbst: false; kollege: string; weiblich: boolean } | null {
+  const l = lage.letzterAnruf;
+  if (!l || !["nicht_erreicht", "mailbox"].includes(l.ergebnis)) return null;
+  const wer = l.anrufer === undefined ? (lage.zustaendig ? { ich: false as const, name: lage.zustaendig.name, weiblich: lage.zustaendig.weiblich } : null) : l.anrufer;
+  return !wer ? null : wer.ich ? { am: l.am, selbst: true } : { am: l.am, selbst: false, kollege: wer.name, weiblich: wer.weiblich };
+}
+
 /** Wer ruft an, und wann — nur im Dienst eine Uhrzeit (Gutachten 1, Mangel 3). */
 export async function rufLageFuer(lage: Pick<LeadLage, "zustaendig" | "letzterAnruf" | "land">, jetzt: Date): Promise<RufLage> {
   const z = lage.zustaendig;
+  const versuch = anrufVersuchVon(lage);
+  if (versuch?.selbst) return { kollege: null, art: "versucht", selbst: true };
   if (!z) return { kollege: null, art: "persoenlich" };
-  if (lage.letzterAnruf && ["nicht_erreicht", "mailbox"].includes(lage.letzterAnruf.ergebnis)) return { kollege: z.name, weiblich: z.weiblich, art: "versucht" };
+  if (versuch) return { kollege: versuch.kollege, weiblich: versuch.weiblich, art: "versucht" };
   const feiertag = feiertagFuer(lage.land);
   const b = berlinZeit(jetzt);
   const heuteDienst = istWerktag(b.iso, feiertag) && b.stunde >= V.fensterVon && b.stunde < V.fensterBis - 1;
@@ -650,9 +679,8 @@ const OHNE_GESPRAECHSPERSON = "Die Gespräche führt gerade nicht Justin, Gespr�
 const NACHHOL_MERKMAL = "führt gerade nicht Justin";
 
 export function nachfassFuer(stufe: 1 | 2 | 3, lage: LeadLage, link: { url: string; bis?: Date | null }, jetzt: Date, opt: { kalenderLeer?: boolean; whatsapp?: { url: string } | null; gespraechsperson?: string | null } = {}): LeadMailText {
-  const versuch = lage.letzterAnruf && ["nicht_erreicht", "mailbox"].includes(lage.letzterAnruf.ergebnis) && lage.zustaendig
-    && (!lage.weg?.willkommenAm || lage.letzterAnruf.am > lage.weg.willkommenAm)
-    ? { am: lage.letzterAnruf.am, kollege: lage.zustaendig.name, weiblich: lage.zustaendig.weiblich } : null;
+  const v = anrufVersuchVon(lage);
+  const versuch = v && (!lage.weg?.willkommenAm || v.am > lage.weg.willkommenAm) ? v : null;
   return nachfassText(stufe, {
     sprache: lage.sprache, name: lage.name, link: linkTeil(link), willkommenAm: lage.weg?.willkommenAm ?? lage.eingangAm, jetzt,
     anrufVersuch: stufe === 1 ? versuch : null,
@@ -1159,6 +1187,14 @@ export async function nachfassSenden(anfrageId: number, opt: { jetzt?: Date; lau
     if (!imSendefenster(jetzt, feiertagFuer(lage.land))) return { ergebnis: "wartet", grund: "außerhalb Mo–Fr 9–18 Uhr", stufe };
     const stopp = leadStoppGrund(lage.stopp);
     if (stopp) { await stoppSetzen(lage, stopp, lauf); return { ergebnis: "ausgelassen", grund: STOPP_TEXT[stopp], stufe }; }
+    // E-611: Justin hat mit ihm gesprochen, das Ergebnis fehlt noch (oder der Lead hat verlangt, nicht mehr kontaktiert zu werden, und Justin hat noch
+    // nicht entschieden). Bis dahin geht keine Mail hinaus — sie könnte dem Gespräch von eben widersprechen. Einen Werktag später fragt er wieder
+    // (nicht alle zehn Minuten: Sonst hielte der Wächter der Verkaufsläufe die wartende Mail für eine, die nicht hinausgeht).
+    if (lage.firmaId && await (await import("./fiaon-global-dialer")).dialerGespraechOffen(lage.firmaId, lauf)) {
+      const morgen = berlinZeitpunkt(werktagPlus(berlinZeit(jetzt).iso, 1, feiertagFuer(lage.land)), V.nachfassStunde * 60);
+      await lauf`UPDATE fiaon_lead_weg SET nachfass_faellig = ${morgen}, updated_at = NOW() WHERE anfrage_id = ${anfrageId} AND stopp_am IS NULL`.catch(() => {});
+      return { ergebnis: "wartet", grund: "Gespräch von der Anrufseite, das Ergebnis fehlt noch", stufe };
+    }
     // Nachbesserung (Gutachten Lead-Sicht, Mangel 9): N spricht in Justins Stimme. E-554 (08.12.2026): Führt gerade jemand
     // anderes die Gespräche, geht N mit dem Namen der Gesprächsperson (wie W); nur ohne ermittelbare Person endet der Nachfass
     // wie vorher (der Anruf-Auftrag bleibt).

@@ -337,7 +337,7 @@ export async function globalLeadFortschreiben(ein: {
 export async function globalLeadStandSetzen(ein: {
   firmaId?: number | null; anfrageId?: number | null; ereignis: import("@shared/fiaon-lead-takt").LeadStandEreignis;
   wer?: { id: number | null; name: string } | null; wiedervorlage?: string | null;
-}): Promise<{ anfrageId: number | null; anfrageStatus: string | null; auftrag: string | null }> {
+}): Promise<{ anfrageId: number | null; anfrageStatus: string | null; auftrag: string | null; geschlossen?: number[] }> {
   try {
     const { leadStandSetzen } = await import("../lib/fiaon-lead-takt");
     return await leadStandSetzen(ein);
@@ -584,12 +584,19 @@ export interface FirmaAnrufOptionen {
   ohneBesitz?: boolean;
   /** false = keine Pflicht-Notiz ab 40 Zeichen: Die Schnellwahl geht sofort, das Protokoll trägt die KI nach. */
   notizPflicht?: boolean;
+  /**
+   * „Nicht erreicht“ und „Mailbox“ lassen den Stand der Karte sonst stehen. Gilt der nicht mehr — ein Nein oder „falsche Nummer“, das gerade berichtigt
+   * wird oder über das eine neue Nachricht hinweggegangen ist, ein Termin, der längst vorbei ist —, geht die Karte zurück auf Wiedervorlage. Sonst
+   * stünde der Lead weiter unter „Kein Interesse“ und käme nie wieder dran.
+   */
+  wiederOeffnen?: boolean;
 }
 /**
  * E-611: Steht an der Karte ein KÜNFTIGER Rückruf, der einer anderen Person gehört? Mit Uhrzeit (rueckruf_um) oder nur mit Tag — dann
  * ist die Wiedervorlage selbst der Rückruf; das ist sie nur, wenn der jüngste Anruf ihn vereinbart hat („Rückruf vereinbart: …“).
  */
-async function fremderRueckrufLesen(firma: any, agentId: number, vonAnrufseite: boolean): Promise<{ tag: string; um: string | null; agentId: number } | null> {
+export interface FremderRueckruf { tag: string; um: string | null; agentId: number }
+export async function fremderRueckrufLesen(firma: any, agentId: number, vonAnrufseite: boolean): Promise<FremderRueckruf | null> {
   const eingetragen = Number(firma.rueckruf_agent_id) || 0;
   const um = firma.rueckruf_um ? new Date(firma.rueckruf_um) : null;
   let tag: string;
@@ -610,6 +617,21 @@ async function fremderRueckrufLesen(firma: any, agentId: number, vonAnrufseite: 
     }
   }
   return gehoert > 0 && gehoert !== Number(agentId) ? { tag, um: um ? um.toISOString() : null, agentId: gehoert } : null;
+}
+
+/**
+ * E-611: An die Karte passt nur EIN Rückruf. Ersetzt Justin den eines Kollegen, bekommt der keine Erinnerung mehr — deshalb steht es im Verlauf der
+ * Karte, mit dem alten und dem neuen Tag. Wirft nie: Die Zeile ist ein Hinweis, der Rückruf selbst steht schon.
+ */
+export async function rueckrufErsetztVermerken(firmaId: number, alt: FremderRueckruf, neu: { tag: string; zeit: string | null }, agent: { id: number; name: string }): Promise<void> {
+  const [k] = (await sqlPool`SELECT name FROM fiaon_agents WHERE id = ${alt.agentId}`.catch(() => [])) as any[];
+  const vor = (n: unknown) => String(n ?? "").trim().split(/\s+/)[0] || "das Team";
+  const wann = (tag: string, uhr: string | null) => `am ${tag.slice(8, 10)}.${tag.slice(5, 7)}.${uhr ? ` um ${uhr} Uhr` : ""}`;
+  const altUhr = alt.um ? new Intl.DateTimeFormat("de-DE", { timeZone: "Europe/Berlin", hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).formatToParts(new Date(alt.um)).filter((p) => p.type === "hour" || p.type === "minute").map((p) => p.value).join(":") : null;
+  await sqlPool`
+    INSERT INTO fiaon_firmen_log (firma_id, agent_id, agent_name, art, notiz)
+    VALUES (${firmaId}, ${agent.id}, ${agent.name}, 'notiz', ${`Rückruf übernommen. Vorher: ${vor(k?.name)} ${wann(alt.tag, altUhr)}. Jetzt: ${vor(agent.name)} ${wann(neu.tag, neu.zeit)}.`})`
+    .catch((e) => console.error("[FIRMEN] Rückruf übernommen:", String((e as Error)?.message ?? e).slice(0, 160)));
 }
 
 export async function firmaAnrufSpeichern(id: number, body: Record<string, any>, agent: { id: number; name: string }, opts?: FirmaAnrufOptionen): Promise<FirmaSpeichernErg> {
@@ -672,7 +694,7 @@ export async function firmaAnrufSpeichern(id: number, body: Record<string, any>,
     : ergebnis === "erreicht_termin" ? "termin"
     : ergebnis === "erreicht_kein_interesse" ? "kein_interesse"
     : ergebnis === "nummer_falsch" ? "ungueltig"
-    : eigenerRueckruf || (bleibtTag && ["neu", "in_arbeit", "wiedervorlage"].includes(String(firma.status))) ? "wiedervorlage"
+    : eigenerRueckruf || (bleibtTag && ["neu", "in_arbeit", "wiedervorlage"].includes(String(firma.status))) || (opts?.wiederOeffnen && (ergebnis === "nicht_erreicht" || ergebnis === "mailbox")) ? "wiedervorlage"
     : ergebnis === "erreicht_interesse" ? "in_arbeit"
     : firma.status === "neu" ? "in_arbeit" : firma.status;
 
@@ -703,9 +725,11 @@ export async function firmaAnrufSpeichern(id: number, body: Record<string, any>,
     VALUES (${id}, ${agent.id}, ${agent.name}, 'anruf', ${ergebnis}, ${notiz})
     RETURNING id
   `) as any[];
+  // E-611: Justin ersetzt den Rückruf eines Kollegen — das steht im Verlauf, sonst wartet der Kollege auf eine Erinnerung, die nicht mehr kommt.
+  if (opts && fremd && eigenerRueckruf) await rueckrufErsetztVermerken(id, fremd, eigenerRueckruf, agent);
   // E-476 Scheibe 5: Was er selbst erzählt hat, steht in „Termin steht“ und in der Anruf-Karte an Justin — und der EINE
   // Stand zieht nach (Anfrage, Anruf-Auftrag, Rückruf der Vertretung).
-  let stand: { anfrageStatus: string | null; auftrag: string | null } | null = null;
+  let stand: { anfrageStatus: string | null; auftrag: string | null; geschlossen?: number[] } | null = null;
   if (lead.lead) {
     if (erzaehlt) {
       const { erzaehltVermerken } = await import("../lib/fiaon-lead-weg");

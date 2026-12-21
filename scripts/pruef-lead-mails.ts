@@ -300,6 +300,8 @@ abschnitt("A4 Wer ruft an — der Wochentag, nie eine Zusage ohne Dienst");
   gleich(T.rufSatz({ kollege: "Daniel Beispiel", art: "ab", abTag: MO }, "de"), "Falls Sie bis dahin noch keinen Termin gewählt haben, ruft Sie mein Kollege Daniel Beispiel am Montag ab 9 Uhr kurz an.", "nachts/Wochenende: der Wochentag");
   gleich(T.rufSatz({ kollege: "Daniela Beispiel", weiblich: true, art: "persoenlich" }, "de"), "Falls Sie bis dahin noch keinen Termin gewählt haben, meldet sich meine Kollegin Daniela Beispiel persönlich bei Ihnen.", "abwesend/unbekannt: persönlich, „meine Kollegin“");
   gleich(T.rufSatz({ kollege: "Daniel Beispiel", art: "versucht" }, "de"), "Mein Kollege Daniel Beispiel hat schon versucht, Sie anzurufen, und meldet sich gern noch einmal persönlich bei Ihnen.", "schon angerufen: ehrlich");
+  // E-611: Justin ruft selbst an, und die Mail kommt von ihm — vorher stand dort die zuständige Person, die gar nicht angerufen hatte.
+  ok(/^Ich habe schon versucht, Sie anzurufen/.test(T.rufSatz({ kollege: null, art: "versucht", selbst: true }, "de")) && /^I have already tried to call you/.test(T.rufSatz({ kollege: null, art: "versucht", selbst: true }, "en")), "Justin hat selbst angerufen: „ich“, deutsch und britisch", [T.rufSatz({ kollege: null, art: "versucht", selbst: true }, "de"), T.rufSatz({ kollege: null, art: "versucht", selbst: true }, "en")]);
   gleich(T.rufSatz({ kollege: null, art: "heute" }, "de"), "Falls Sie bis dahin noch keinen Termin gewählt haben, melden wir uns persönlich bei Ihnen.", "niemand zuständig: „wir“");
   gleich(T.rufSatz({ kollege: "Daniel Beispiel", art: "ab", abTag: null }, "de"), "Falls Sie bis dahin noch keinen Termin gewählt haben, meldet sich mein Kollege Daniel Beispiel persönlich bei Ihnen.", "„ab“ ohne Tag: persönlich");
   gleich(T.rufSatz({ kollege: "Daniel Beispiel", art: "ab", abTag: MO }, "en"), "If you have not chosen a time by then, my colleague Daniel Beispiel will give you a quick call on Monday from 9 am (German time).", "britisch mit deutscher Zeit");
@@ -322,6 +324,8 @@ abschnitt("A5 N1 · N2 · N3 — im selben Faden, mit dem Link, mit Wissen");
   ok(klar(n1w).includes("ob meine Nachricht vom Donnerstag angekommen ist."), "N1 nach dem Wochenende: „vom Donnerstag“");
   const n1a = N(1, { anrufVersuch: { am: new Date("2026-11-06T08:30:00Z"), kollege: "Daniel Beispiel" } }); faelle.push(["N1 nach Anrufversuch", n1a]);
   ok(klar(n1a).includes("mein Kollege Daniel Beispiel hat heute versucht, Sie anzurufen, leider ohne Glück.") && !klar(n1a).includes("kurz nachgefragt"), "N1 nach „nicht erreicht“: sagt genau das (übernimmt die Info-Mail)");
+  const n1as = N(1, { anrufVersuch: { am: new Date("2026-11-06T08:30:00Z"), selbst: true } }); faelle.push(["N1 Justin selbst", n1as]);
+  ok(klar(n1as).includes("ich habe heute versucht, Sie anzurufen, leider ohne Glück.") && !/mein(e)? Kolleg/.test(klar(n1as)), "N1 nach Justins eigenem Versuch: „ich habe …“", klar(n1as).slice(0, 300));
   const n1aw = N(1, { anrufVersuch: { am: new Date("2026-11-06T08:30:00Z"), kollege: "Daniela Beispiel", weiblich: true } }); faelle.push(["N1 Kollegin", n1aw]);
   ok(klar(n1aw).includes("meine Kollegin Daniela Beispiel hat heute versucht"), "N1: „meine Kollegin“");
   const n2 = N(2); faelle.push(["N2", n2]);

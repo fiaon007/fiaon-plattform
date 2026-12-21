@@ -2695,6 +2695,8 @@ export const RUNDGANG_CHEF_GLOBAL_LAGE: RundgangSchritt[] = [
       + "„Verlängern“ (ändert nur das Datum, keine Mail), „Notiz & Wiedervorlage“ und „Akte & Unterlagen“. "
       // E-508 Scheibe 3 (12.11.2026): Nachfassen als Entwurf.
       + "„Nachfassen“ zeigt dir eine kurze persönliche Mail und legt sie auf deinen Klick als Entwurf in js@ ab — gesendet wird nie von hier. "
+      // E-615 (21.12.2026): das Angebot über das eigene WhatsApp.
+      + "„Per WhatsApp“ zeigt dir den fertigen Text zum Ändern und öffnet dein eigenes WhatsApp mit dem Chat des Kunden, senden tippst du dort selbst. "
       // E-540: Prüfvorbehalt — der unterschriebene Auftrag steht bei „Wir sind dran“, bis ihr entschieden habt.
       + "Ein unterschriebener Auftrag mit Prüfung („Unterschrieben · bitte prüfen“) steht bei „Wir sind dran“, ab dem vorletzten Tag der Bindung rot; "
       + "„Annehmen oder ablehnen“ führt zu den Knöpfen im Angebot. "

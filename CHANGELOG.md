@@ -5,6 +5,14 @@ Jede Änderung am System bekommt hier einen Eintrag im selben Commit:
 
 ---
 
+## 21.12.2026 — E-615: Das Angebot über das eigene WhatsApp schicken
+
+- **Warum:** Justin schickt Angebote per Mail und wollte sie genauso leicht über sein eigenes WhatsApp schicken, menschlich geschrieben, ohne Aufzählung und ohne Emojis.
+- **Was jetzt gilt:** An der Karte des Mandanten steht neben „Nachfassen“ der Knopf „Per WhatsApp“. Er zeigt den fertigen Text zum Lesen und Ändern (Gruß nach Uhrzeit, Dank für ein Gespräch von heute oder gestern, Link, gültig bis) und öffnet dann WhatsApp auf dem Gerät mit dem Chat des Kunden. Senden tippt man dort selbst, die Plattform schickt nichts. „Nicht mehr kontaktieren“ sperrt auch diesen Weg. Am Angebot steht danach, dass WhatsApp geöffnet wurde. Nur für den Inhaber.
+- **Wo:** Chefbüro › Global-Lage › Mandanten. `shared/fiaon-angebot-whatsapp.ts`, `lageWhatsappVorschau`/`lageWhatsappVermerken` in `server/lib/fiaon-chef-global-lage.ts`, Prüfstand `scripts/pruef-angebot-whatsapp.ts`.
+
+---
+
 ## 21.12.2026 — Links mit einer Klammer am Ende führen auf die richtige Seite
 
 - **Warum:** Ein Kunde landete wiederholt auf „Diese Seite existiert nicht“. In einer Mail stand der Login-Link in Klammern, und die Klammer rutschte mit in die Adresse (`/business/login)`). Verschickte Mails lassen sich nicht ändern.

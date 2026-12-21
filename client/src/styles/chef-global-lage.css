@@ -240,8 +240,9 @@
 }
 .cgl-knopf:hover, .cgl a.cgl-knopf:hover { border-color: var(--cgl-navy); background: rgba(18, 40, 74, .03); }
 .cgl-knopf[aria-expanded="true"] { border-color: var(--cgl-navy); background: rgba(18, 40, 74, .05); }
-.cgl-knopf.voll { background: var(--cgl-navy); border-color: var(--cgl-navy); color: #fff; }
-.cgl-knopf.voll:hover { background: var(--cgl-tinte); }
+/* Auch als Link (E-615): „.cgl a.cgl-knopf“ oben wiegt schwerer als „.voll“ allein. */
+.cgl-knopf.voll, .cgl a.cgl-knopf.voll { background: var(--cgl-navy); border-color: var(--cgl-navy); color: #fff; }
+.cgl-knopf.voll:hover, .cgl a.cgl-knopf.voll:hover { background: var(--cgl-tinte); }
 .cgl-knopf.klein { height: 30px; padding: 0 11px; font-size: 12.5px; border-radius: 8px; }
 /* Der eine Hauptknopf der Karte (Nachfassen): blau umrandet, ohne Fläche. */
 .cgl-knopf.haupt { border-color: var(--cgl-blau); color: var(--cgl-blau); }
@@ -326,6 +327,9 @@
 .cgl-mail dt { font: 500 10px/1.9 var(--cgl-schrift); letter-spacing: .1em; text-transform: uppercase; color: var(--cgl-still); }
 .cgl-mail dd { font-size: 13.5px; color: var(--cgl-tinte); overflow-wrap: anywhere; }
 .cgl-mail-text { margin: 12px 0 0; padding: 14px 16px; border-radius: 10px; background: #fff; border: 1px solid var(--cgl-linie); white-space: pre-wrap; overflow-wrap: anywhere; font: 400 13.5px/1.6 var(--cgl-schrift); color: var(--cgl-tinte); max-height: 320px; overflow-y: auto; }
+/* E-615: die WhatsApp zum Lesen und Ändern — hoch genug, dass der ganze Text ohne Scrollen zu sehen ist. */
+.cgl-wa-feld { margin-top: 12px; }
+.cgl .cgl-wa-feld textarea { min-height: 340px; line-height: 1.6; }
 .cgl-form-zeile { display: grid; grid-template-columns: minmax(150px, 190px) minmax(0, 1fr); gap: 12px; margin-top: 12px; }
 .cgl-form-zeile:first-child { margin-top: 0; }
 /* In der schmalen Karte stehen Tag und Stichwort untereinander. */

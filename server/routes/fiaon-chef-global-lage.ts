@@ -12,7 +12,7 @@ import { Router, type Request, type Response } from "express";
 import { sqlPool } from "../lib/db-pool";
 import { requireChef, chefProtokoll, type ChefRequest } from "./fiaon-chef-zugang";
 import {
-  globalLageLesen, lageNotizSchreiben, lageWiedervorlageErledigen, lageFixkostenSetzen, lageGueltigkeitSetzen, lageNachfassVorschau, lageNachfassAblegen, type LageWer,
+  globalLageLesen, lageNotizSchreiben, lageWiedervorlageErledigen, lageFixkostenSetzen, lageGueltigkeitSetzen, lageNachfassVorschau, lageNachfassAblegen, lageWhatsappVorschau, lageWhatsappVermerken, type LageWer,
 } from "../lib/fiaon-chef-global-lage";
 
 const router = Router();
@@ -86,6 +86,19 @@ router.post("/chef/global-lage/angebot/:id/nachfassen", requireChef("inhaber"), 
     if (erg.ok) void chefProtokoll(req, `angebot:${req.params.id}`, `Nachfass-Entwurf ${erg.entwurfId}`);
     antwort(res, erg);
   } catch (e) { fehler(res, "nachfassen", e); }
+});
+
+// ── Per WhatsApp (E-615): der Text zum Lesen und Ändern; der Klick öffnet Justins eigenes WhatsApp. Gesendet wird hier nie. ──
+router.get("/chef/global-lage/angebot/:id/whatsapp", requireChef("inhaber"), async (req: ChefRequest, res: Response) => {
+  try { res.setHeader("Cache-Control", "private, no-store"); antwort(res, await lageWhatsappVorschau(Number(req.params.id))); }
+  catch (e) { fehler(res, "whatsapp vorschau", e); }
+});
+router.post("/chef/global-lage/angebot/:id/whatsapp", requireChef("inhaber"), async (req: ChefRequest, res: Response) => {
+  try {
+    const erg = await lageWhatsappVermerken(Number(req.params.id), await wer(req));
+    if (erg.ok) void chefProtokoll(req, `angebot:${req.params.id}`, "WhatsApp mit dem Angebot geöffnet");
+    antwort(res, erg);
+  } catch (e) { fehler(res, "whatsapp", e); }
 });
 
 // ═══════════════════════════════════════════════════════════════════════════

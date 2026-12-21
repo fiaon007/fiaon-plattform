@@ -22,6 +22,7 @@ import {
   type FeedArt, type FeedEintrag, type FeedTag, type LageAntwort, type LageFixkosten, type LageAuftragswert,
   type LagePhase, type LageWartet, type LagePartnerBlock, type LageTermin,
 } from "@shared/fiaon-chef-global-lage";
+import { whatsappZiel } from "@shared/fiaon-angebot-whatsapp";
 import { NEWS_THEMA_NAME, NEWS_THEMEN, NEWS_KI_DECKEL_MAX_USD, type NewsAntwort, type NewsMeldung, type NewsThema, type KursStand, type NewsEinstellungen } from "@shared/fiaon-chef-news";
 import { Rundgang } from "@/components/agent/Rundgang";
 import { RUNDGAENGE } from "@/pages/agent/rundgaenge";
@@ -463,8 +464,50 @@ function NachfassForm({ m, fertig, abbrechen }: { m: Mandant; fertig: (meldung: 
   );
 }
 
+/**
+ * Per WhatsApp (E-615): den fertigen Text lesen und ändern, dann öffnet der Knopf Justins eigenes WhatsApp mit dem Chat des Kunden.
+ * Ein echter Link (kein window.open nach dem Warten) — sonst hält der Browser das Fenster für Werbung und blockt es.
+ */
+function WhatsappForm({ m, fertig, abbrechen }: { m: Mandant; fertig: (meldung: string) => void; abbrechen: () => void }) {
+  const [v, setV] = useState<{ name: string; nummer: string | null; nummerText: string | null; text: string } | null>(null);
+  const [text, setText] = useState("");
+  const [fehler, setFehler] = useState<string | null>(null);
+  useEffect(() => {
+    let weg = false;
+    fetch(`${API}/chef/global-lage/angebot/${m.angebotId}/whatsapp`, { credentials: "include" })
+      .then(async (r) => { const j = await r.json().catch(() => null); if (weg) return; if (r.ok && j?.ok) { setV(j); setText(String(j.text)); } else setFehler(j?.error || "Der Text ließ sich nicht laden."); })
+      .catch(() => { if (!weg) setFehler("Keine Verbindung zum Server."); });
+    return () => { weg = true; };
+  }, [m.angebotId]);
+  const geoeffnet = async () => {
+    const j = await senden(`/chef/global-lage/angebot/${m.angebotId}/whatsapp`);
+    // Der Chat ist da schon offen — ein Fehler beim Vermerk ändert daran nichts, er wird nur gesagt.
+    fertig(j.ok ? String(j.meldung) : "WhatsApp ist geöffnet. Der Vermerk am Angebot ließ sich nicht speichern.");
+  };
+  return (
+    <div className="cgl-form" data-cgl="whatsapp-form">
+      {!v && !fehler && <p className="cgl-form-hinweis">Lädt den Text …</p>}
+      {v && (
+        <>
+          <dl className="cgl-mail"><div><dt>An</dt><dd>{v.name}{v.nummerText ? ` · ${v.nummerText}` : ""}</dd></div></dl>
+          <label className="cgl-wa-feld"><span>Deine Nachricht<i>du kannst alles ändern</i></span>
+            <textarea rows={14} value={text} onChange={(e) => setText(e.target.value)} />
+          </label>
+          <p className="cgl-form-hinweis">{v.nummer ? "Der Knopf öffnet dein eigenes WhatsApp mit seinem Chat. Senden tippst du dort selbst." : "Am Angebot steht keine Nummer. WhatsApp fragt dich gleich, an wen die Nachricht gehen soll."}</p>
+        </>
+      )}
+      {fehler && <p className="cgl-fehler" role="alert">{fehler}</p>}
+      <div className="cgl-form-fuss">
+        <span className="cgl-schnell" />
+        <button type="button" className="cgl-knopf" onClick={abbrechen}>Abbrechen</button>
+        {v && text.trim() !== "" && <a className="cgl-knopf voll" data-cgl="whatsapp-oeffnen" href={whatsappZiel(v.nummer, text.trim())} target="_blank" rel="noopener noreferrer" onClick={() => void geoeffnet()}>In WhatsApp öffnen</a>}
+      </div>
+    </div>
+  );
+}
+
 function MandantKarte({ m, heute, darfVerlaengern, neu, markiert }: { m: Mandant; heute: string; darfVerlaengern: boolean; neu: () => void; markiert: boolean }) {
-  const [form, setForm] = useState<"notiz" | "verlaengern" | "nachfass" | null>(null);
+  const [form, setForm] = useState<"notiz" | "verlaengern" | "nachfass" | "whatsapp" | null>(null);
   const [meldung, setMeldung] = useState<string | null>(null);
   const [kopiert, setKopiert] = useState(false);
   const w = m.wert;
@@ -504,6 +547,8 @@ function MandantKarte({ m, heute, darfVerlaengern, neu, markiert }: { m: Mandant
       {meldung && <p className="cgl-ok" role="status">{meldung}</p>}
       <div className="cgl-knoepfe">
         {m.nachfass && <button type="button" className="cgl-knopf haupt" aria-expanded={form === "nachfass"} onClick={() => setForm(form === "nachfass" ? null : "nachfass")}>Nachfassen</button>}
+        {/* E-615: derselbe Kreis wie „Nachfassen“ — nur der Inhaber, nur solange das Angebot offen oder gerade abgelaufen ist. */}
+        {m.nachfass && <button type="button" className="cgl-knopf" data-cgl="whatsapp" aria-expanded={form === "whatsapp"} onClick={() => setForm(form === "whatsapp" ? null : "whatsapp")}>Per WhatsApp</button>}
         {m.link && <a className="cgl-knopf" href={m.link} target="_blank" rel="noopener noreferrer">Angebot ansehen</a>}
         {m.link && <button type="button" className="cgl-knopf" onClick={() => void kopieren()}>{kopiert ? "Kopiert" : "Link kopieren"}</button>}
         {m.kannVerlaengern && darfVerlaengern && <button type="button" className="cgl-knopf" aria-expanded={form === "verlaengern"} onClick={() => setForm(form === "verlaengern" ? null : "verlaengern")}>Verlängern</button>}
@@ -516,6 +561,7 @@ function MandantKarte({ m, heute, darfVerlaengern, neu, markiert }: { m: Mandant
       {form === "notiz" && <NotizForm bezugArt={bezugArt} bezugId={bezugId} name={m.name} heute={heute} fertig={fertig} abbrechen={() => setForm(null)} />}
       {form === "verlaengern" && <VerlaengernForm m={m} heute={heute} fertig={fertig} abbrechen={() => setForm(null)} />}
       {form === "nachfass" && <NachfassForm m={m} fertig={fertig} abbrechen={() => setForm(null)} />}
+      {form === "whatsapp" && <WhatsappForm m={m} fertig={fertig} abbrechen={() => setForm(null)} />}
       {m.meilensteinOffen && m.ziele.angebot && (
         <p className="cgl-meilenstein">
           <b>Achtung, Rechnung:</b> {m.meilensteinKnopf ? `Der Knopf „${m.meilensteinKnopf}“` : "Der Meilenstein-Knopf"} im Angebot stellt sofort die Rechnung

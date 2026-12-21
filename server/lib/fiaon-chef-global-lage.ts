@@ -21,6 +21,7 @@ import { angebotListe, angebotLesen, verlaufAngebot } from "./fiaon-global-angeb
 import { globalMandateListe } from "./fiaon-global-mandat";
 import { globalNotizSchreiben } from "./fiaon-global-bereich";
 import { PROTOKOLL_WORT, protokollOhneRahmen } from "../../shared/fiaon-global-lead";
+import { angebotWhatsappText } from "../../shared/fiaon-angebot-whatsapp";
 import {
   LAGE_FIXKOSTEN_SCHLUESSEL, LAGE_FIXKOSTEN_VORGABE_CENTS,
   lageAngebotAus, mandantenBauen, auftragswertRechnen, fixkostenRechnen, fixkostenPruefen, gueltigkeitPruefen, notizPruefen,
@@ -671,4 +672,89 @@ export async function lageNachfassAblegen(id: number, wer: LageWer, opt: { ableg
   }
   await verlaufAngebot(id, wer.name, "Nachfass-Mail als Entwurf in js@ abgelegt");
   return { ok: true, entwurfId, meldung: `Der Entwurf an ${b.an} liegt in js@ unter „Entwürfe“. Bitte lesen, wenn nötig anpassen und selbst senden.` };
+}
+
+// ═══════════════════════════════════════════════════════════════════════════
+// PER WHATSAPP (E-615, 21.12.2026) — Justins eigenes WhatsApp: Text zum Lesen und Ändern, der Klick öffnet seinen Chat.
+// Die Plattform sendet nichts und weiß deshalb auch nur „geöffnet“, nie „gesendet“ — genau so steht es im Verlauf.
+// ═══════════════════════════════════════════════════════════════════════════
+export type WhatsappVorschau = { name: string; nummer: string | null; nummerText: string | null; text: string; artName: string };
+
+/** Hat Justin heute oder gestern länger mit dieser Nummer gesprochen? Eine Störung heißt „nein“ — der Text stimmt auch ohne Dank. */
+async function gespraechMitJustin(e164: string | null, heute: string): Promise<"heute" | "gestern" | null> {
+  if (!e164) return null;
+  try {
+    const [c] = (await sqlPool`
+      SELECT to_char(c.beginn AT TIME ZONE 'Europe/Berlin', 'YYYY-MM-DD') AS tag
+        FROM fiaon_calls c JOIN fiaon_agents a ON a.id = c.agent_id
+       WHERE a.name = 'Justin Schwarzott' AND c.dauer_sek >= 120 AND c.beginn > NOW() - INTERVAL '2 days'
+         AND (c.nummer = ${e164} OR c.von_nummer = ${e164})
+       ORDER BY c.beginn DESC LIMIT 1`) as any[];
+    return c?.tag === heute ? "heute" : c?.tag === tagPlus(heute, -1) ? "gestern" : null;
+  } catch (e) { console.error("[GLOBAL-LAGE] Gespräch zur WhatsApp:", String(e).slice(0, 160)); return null; }
+}
+
+/** Der fertige Text samt Nummer — legt nichts an und sendet nichts. `stunde` nur für den Prüfstand. */
+export async function lageWhatsappVorschau(id: number, opt: { stunde?: number } = {}): Promise<Erg<WhatsappVorschau>> {
+  if (!Number.isInteger(id) || id <= 0) return nein(400, "Das Angebot ist nicht lesbar.");
+  const heute = berlinToday();
+  const g = await grundlageLesen();
+  const m = mandantenBauen(g.angebote, g.akten, heute).find((x) => x.angebotId === id);
+  if (!m) return nein(404, "Zu diesem Angebot gibt es keinen Mandanten in der Lage.");
+  const art = nachfassArt(m, heute);
+  if (!art) return nein(409, "Das gibt es nur, solange das Angebot offen oder gerade abgelaufen ist.");
+  const roh = (g.roh.find((e) => Number(e.id) === id) ?? {}) as Record<string, any>;
+  const kunde = (roh.kunde ?? {}) as Record<string, any>;
+  // Bei einer Firma schreiben wir der Person, die sie vertritt.
+  const person = kunde.vertretung && typeof kunde.vertretung === "object" ? kunde.vertretung as Record<string, any> : kunde;
+  const { nummerE164, telefonText } = await import("@shared/fiaon-angaben-aendern");
+  const personId = Number(roh.personId) > 0 ? Number(roh.personId) : null;
+  let nummer = nummerE164(String(person.telefon || kunde.telefon || ""), null);
+  if (!nummer && personId) {
+    const [p] = (await sqlPool`SELECT primary_phone FROM fiaon_persons WHERE id = ${personId} LIMIT 1`.catch(() => [])) as any[];
+    nummer = nummerE164(String(p?.primary_phone ?? ""), null);
+  }
+  // „Nicht mehr kontaktieren“ (E-580) gilt auch für Justins eigenes WhatsApp. Lässt sich die Sperre nicht lesen, bleibt der Weg zu.
+  try {
+    const { kontaktSperreFinden } = await import("./fiaon-kontakt-sperre");
+    if (await kontaktSperreFinden({ personId, email: person.email || kunde.email, telefon: nummer })) return nein(409, "Hier steht „Nicht mehr kontaktieren“ — deshalb gibt es keine Nachricht.");
+  } catch (e) {
+    console.error("[GLOBAL-LAGE] Kontaktsperre zur WhatsApp:", String(e).slice(0, 160));
+    return nein(503, "Die Kontaktsperre ließ sich gerade nicht prüfen — bitte gleich noch einmal.");
+  }
+  const par = (roh.parameter ?? {}) as Record<string, any>;
+  const { berlinMinutenVon } = await import("./fiaon-global-gespraech-regeln");
+  const text = angebotWhatsappText({
+    art, kunde: person, stunde: opt.stunde ?? Math.floor(berlinMinutenVon(new Date()) / 60), link: art === "abgelaufen" ? null : m.link, gueltigBis: m.gueltigBis,
+    pruefung: par.pruefVorbehalt === true && par.unternehmer === true, gespraech: await gespraechMitJustin(nummer, heute),
+  });
+  // Dieselbe Wand wie beim Nachfassen: keine Lücke im Text, keine verbotene Aussage.
+  const { platzhalterWache } = await import("@shared/fiaon-global-lead-texte");
+  const { globalWortPruefen } = await import("@shared/fiaon-global-wortregeln");
+  const luecken = platzhalterWache(text); const funde = globalWortPruefen(text);
+  if (luecken.length || funde.length) {
+    console.error("[GLOBAL-LAGE] WhatsApp-Text hält die Wand nicht:", luecken.join(", "), funde.map((f) => f.treffer).join(", "));
+    return nein(422, "Der Text hält die Wortregeln nicht ein — bitte über „Nachfassen“ gehen.");
+  }
+  return { ok: true, name: m.name, nummer, nummerText: nummer ? telefonText(nummer) : null, text, artName: NACHFASS_ART_NAME[art] };
+}
+
+/** Justin hat den Chat geöffnet — eine Zeile im Verlauf des Angebots und eine Notiz an der Karte, damit niemand doppelt schreibt. */
+export async function lageWhatsappVermerken(id: number, wer: LageWer): Promise<Erg<{ meldung: string }>> {
+  if (!Number.isInteger(id) || id <= 0) return nein(400, "Das Angebot ist nicht lesbar.");
+  const [a] = (await sqlPool`SELECT id FROM fiaon_global_angebote WHERE id = ${id} LIMIT 1`) as any[];
+  if (!a) return nein(404, "Dieses Angebot gibt es nicht.");
+  const vermerk = "WhatsApp an den Kunden mit dem Angebot geöffnet (eigenes WhatsApp, Senden dort von Hand).";
+  // Zweimal kurz hintereinander geklickt ist ein Vorgang, nicht zwei.
+  const [schon] = (await sqlPool`
+    SELECT 1 AS da FROM fiaon_global_angebote WHERE id = ${id} AND verlauf->-1->>'was' = ${vermerk}
+       AND (verlauf->-1->>'am')::timestamptz > NOW() - INTERVAL '10 minutes'`) as any[];
+  if (!schon) {
+    await verlaufAngebot(id, wer.name, vermerk);
+    if (await tabelleDa("fiaon_global_notizen")) {
+      await sqlPool`INSERT INTO fiaon_global_notizen (bezug_art, bezug_id, art, text, erstellt_von, erstellt_agent_id) VALUES ('angebot', ${String(id)}, 'notiz', ${vermerk}, ${wer.name}, ${wer.id})`
+        .catch((e) => console.error("[GLOBAL-LAGE] Vermerk zur WhatsApp:", String(e).slice(0, 160)));
+    }
+  }
+  return { ok: true, meldung: "WhatsApp ist geöffnet. Dort nur noch auf „Senden“ tippen." };
 }

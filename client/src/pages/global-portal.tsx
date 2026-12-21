@@ -47,7 +47,7 @@ const GlobalFach = lazy(() => import("./global-portal-fach"));
 const GlobalDienste = lazy(() => import("./global-portal-dienste"));
 // E-456 (29.10.2026): „Neu für Sie" — das Fenster beim Öffnen, wenn FIAON seit dem letzten Besuch etwas bereitgestellt hat.
 const PortalNeuigkeiten = lazy(() => import("./global-portal-neuigkeiten"));
-import type { GlobalNeuigkeit, GlobalNeuigkeitZiel } from "@shared/fiaon-global-neuigkeiten";
+import type { GlobalNeuigkeit, GlobalNeuigkeitFeier, GlobalNeuigkeitZiel } from "@shared/fiaon-global-neuigkeiten";
 import { ZUSATZ_WOERTER, globalZusatz, zusatzFreigegeben } from "@shared/fiaon-global-zusatz";
 // E-571 (14.12.2026): Mandat ohne Rechnung — ruhiger Satz statt Rechnungsliste, eigener Name der Seite, Gesellschafter.
 import { PRIVATMANDAT_WORTE, privatAnteilText } from "@shared/fiaon-global-privatmandat";
@@ -547,14 +547,14 @@ export default function GlobalPortal({ a, gref, token, s, t, laden }: {
   // Einmal je Öffnen des Portals: Der Server liefert, was seit dem letzten „Gesehen" neu ist. Das Fenster öffnet beim
   // ersten Laden (nicht beim Auffrischen jede Minute). In der Vorschau der Leitung nur mit ?neuigkeiten=zeigen —
   // und dort wird nie etwas vermerkt (Server und Seite).
-  const neuDaten = a.neuigkeiten as { liste: GlobalNeuigkeit[]; weitere: number; stand: string } | undefined;
+  const neuDaten = a.neuigkeiten as { liste: GlobalNeuigkeit[]; weitere: number; feier?: GlobalNeuigkeitFeier; stand: string } | undefined;
   const [neuOffen, setNeuOffen] = useState(false);
   const neuEntschieden = useRef(false);
   useEffect(() => {
     if (neuEntschieden.current || !neuDaten) return;
     neuEntschieden.current = true;
     const wunsch = new URLSearchParams(window.location.search).get("neuigkeiten") === "zeigen";
-    if (neuDaten.liste?.length && (!vorschau || wunsch)) setNeuOffen(true);
+    if ((neuDaten.liste?.length || neuDaten.feier) && (!vorschau || wunsch)) setNeuOffen(true);
   }, [neuDaten, vorschau]);
   const neuGesehen = () => {
     if (vorschau || !neuDaten) return;
@@ -1448,7 +1448,7 @@ export default function GlobalPortal({ a, gref, token, s, t, laden }: {
 
       {neuOffen && neuDaten && (
         <Suspense fallback={null}>
-          <PortalNeuigkeiten liste={neuDaten.liste} weitere={neuDaten.weitere ?? 0} s={s} vorschau={vorschau}
+          <PortalNeuigkeiten liste={neuDaten.liste} weitere={neuDaten.weitere ?? 0} feier={neuDaten.feier} name={a.gruss?.nachname ? name : ""} s={s} vorschau={vorschau}
             onZu={() => { neuGesehen(); setNeuOffen(false); }}
             onZiel={(z: GlobalNeuigkeitZiel) => { neuGesehen(); setNeuOffen(false); geh(z); }} />
         </Suspense>

@@ -69,6 +69,8 @@ export interface NeuigkeitenQuelle {
   dokumente: {
     id: number; von: "kunde" | "fiaon"; art: string; titel?: string | null; am: string; sichtbar: boolean; gelesen: boolean;
     unterschriftGefordert?: boolean; unterschrieben?: boolean;
+    /** Welche Pflichtunterlage es ist (us_operating_agreement, irs_ss4 …) und ob mit Stift auf Papier unterschrieben wird. */
+    pflichtKey?: string | null; handschriftlich?: boolean;
     /** E-443: abgelehnt (bitte neu) — nur zählen, solange die Ablehnung offen ist. */
     abgelehntAm?: string | null; abgelehntGrund?: string | null; ablehnungOffen?: boolean;
   }[];
@@ -77,7 +79,18 @@ export interface NeuigkeitenQuelle {
   plus: GlobalPlusKunde;
 }
 
+/** Die Gesellschaft ist frisch eingetragen: Das Fenster beginnt mit einem Glückwunsch, nicht mit „Neu für Sie“. */
+export interface GlobalNeuigkeitFeier { art: "eingetragen"; firma: string | null; registernummer: string | null }
+/** Nur das Fenster im Portal feiert (nie die Neuigkeiten-Mail). Eine übernommene, ältere Gesellschaft bekommt keinen Glückwunsch. */
+export interface NeuigkeitenFenster { firma?: string | null; gegruendetAm?: string | null; jetzt: string }
+/** So jung ist eine Gesellschaft, zu deren Eintragung wir gratulieren (Tage seit dem Gründungstag). */
+export const GLOBAL_FEIER_TAGE = 120;
+/** Unter dem Glückwunsch stehen höchstens so viele Zeilen — das Fenster passt auf einen Blick, der Rest liegt im Portal. */
+export const GLOBAL_FEIER_ZEILEN = 3;
+
 export interface NeuigkeitenErgebnis {
+  /** Gesetzt = Glückwunsch im Kopf; die Zeile „Ihre Gesellschaft ist eingetragen“ steht dann dort und nicht noch einmal in der Liste. */
+  feier?: GlobalNeuigkeitFeier;
   liste: GlobalNeuigkeit[];
   /** Wie viele weitere es gibt, die nicht mehr ins Fenster passen. */
   weitere: number;
@@ -107,7 +120,7 @@ const TX = {
   adresse_privat: { titel: { de: "Ihre private US-Adresse steht", en: "Your private US address is in place" }, satz: { de: "Zum Nachschlagen unter Nummer & Adressen.", en: "Find it under number & addresses." }, gross: { de: "Private US-Adresse", en: "Private US address" } },
   agent: { titel: { de: "Ihre Anschrift für Behördenpost steht", en: "Your address for official mail is in place" }, satz: { de: "Hier nimmt der Registered Agent amtliche Post für Ihre Gesellschaft entgegen.", en: "This is where the registered agent receives official mail for your company." }, gross: { de: "Anschrift des Registered Agent", en: "Registered agent address" } },
   eingetragen: { titel: { de: "Ihre Gesellschaft ist eingetragen", en: "Your company is registered" }, satz: { de: "Sie ist im Register des Bundesstaats aktiv. Die Registernummer steht in Ihren Firmendaten.", en: "It is active in the state register. The register number is in your company details." }, gross: { de: "Registernummer", en: "Register number" } },
-  urkunde: { titel: { de: "Ihre Gründungsurkunde liegt bereit", en: "Your formation certificate is ready" }, satz: { de: "Die Articles of Organization Ihrer Gesellschaft — sicher in Ihrem Tresor.", en: "Your company's Articles of Organization — safely stored in your vault." } },
+  urkunde: { titel: { de: "Ihre Gründungsurkunde liegt bereit", en: "Your formation certificate is ready" }, satz: { de: "Die amtliche Urkunde des Bundesstaats — sicher in Ihrem Tresor.", en: "The official certificate from the state — safely stored in your vault." } },
   ein: { titel: { de: "Ihre EIN ist da", en: "Your EIN has arrived" }, satz: { de: "Die US-Steuernummer Ihrer Gesellschaft — zum Kopieren in Ihren Firmendaten.", en: "Your company's US tax number — ready to copy in your company details." }, gross: { de: "EIN Ihrer Gesellschaft", en: "Your company's EIN" } },
   einBrief: { titel: { de: "Ihr EIN-Schreiben liegt bereit", en: "Your EIN letter is ready" }, satz: { de: "Die Bestätigung der US-Steuerbehörde — sicher in Ihrem Tresor.", en: "The confirmation from the US tax authority — safely stored in your vault." } },
   itin: { titel: { de: "Ihre ITIN ist da", en: "Your ITIN has arrived" }, satz: { de: "Ihre persönliche US-Steuernummer ist sicher hinterlegt — sichtbar nach „Anzeigen“ in Ihren Firmendaten.", en: "Your personal US tax number is stored securely — shown after “Show” in your company details." } },
@@ -126,7 +139,11 @@ const TX = {
   mitteilung: { titel: { de: "Eine Mitteilung für Sie", en: "A message for you" }, satz: { de: "Ihr Ansprechpartner hat etwas für Sie notiert.", en: "Your contact has left a note for you." } },
   dokument: { titel: (n: number): Paar => (n === 1 ? { de: "Ein neues Dokument im Tresor", en: "A new document in your vault" } : { de: `${n} neue Dokumente im Tresor`, en: `${n} new documents in your vault` }) },
   post: { titel: (n: number): Paar => (n === 1 ? { de: "Neue Post für Ihre Gesellschaft", en: "New mail for your company" } : { de: `${n} neue Briefe für Ihre Gesellschaft`, en: `${n} new letters for your company` }), satz: { de: "Für Sie eingescannt — in Ihrem Briefkasten.", en: "Scanned for you — in your mailbox." } },
-  unterschrift: { titel: (x: string): Paar => ({ de: `Bitte unterschreiben: ${x}`, en: `Please sign: ${x}` }), allein: { de: "Ein Dokument wartet auf Ihre Unterschrift", en: "A document is waiting for your signature" }, satz: { de: "Liegt bereit — Sie unterschreiben direkt hier im Portal.", en: "Ready for you — sign directly here in the portal." } },
+  unterschrift: { titel: (x: string): Paar => ({ de: `Bitte unterschreiben: ${x}`, en: `Please sign: ${x}` }), allein: { de: "Ein Dokument wartet auf Ihre Unterschrift", en: "A document is waiting for your signature" }, satz: { de: "Liegt bereit — Sie unterschreiben direkt hier im Portal.", en: "Ready for you — sign directly here in the portal." },
+    // Formulare der US-Steuerbehörde: nie digital (E-427) — „direkt hier im Portal“ wäre falsch.
+    kurzDigital: (f: string): Paar => ({ de: `${f}: Sie unterschreiben direkt hier im Portal.`, en: `${f}: sign directly here in the portal.` }),
+    kurzHand: (f: string): Paar => ({ de: `${f}: ausdrucken, mit Stift unterschreiben, als PDF hochladen.`, en: `${f}: print, sign with a pen, upload as a PDF.` }),
+    satzHand: { de: "Ausdrucken, mit Stift unterschreiben, als PDF hochladen.", en: "Print, sign with a pen, upload as a PDF." } },
   bitteNeu: { titel: (x: string): Paar => ({ de: `Bitte neu einreichen: ${x}`, en: `Please submit again: ${x}` }), satz: { de: "Laden Sie die Unterlage bitte noch einmal im Tresor hoch.", en: "Please upload the document again in your vault." } },
   // E-534 (25.11.2026): Die Seite heißt im Portal „Nachrichten“ — Fenster und Info-Mail sagen dasselbe Wort.
   antwort: { titel: (n: number): Paar => (n === 1 ? { de: "Neue Antwort auf Ihre Nachricht", en: "New reply to your message" } : { de: `${n} neue Antworten auf Ihre Nachrichten`, en: `${n} new replies to your messages` }), satz: { de: "Von Ihrem Ansprechpartner — im Gesprächsverlauf.", en: "From your contact — in the conversation." } },
@@ -196,12 +213,19 @@ function feldErkennen(text: string): string | null {
   return null;
 }
 
+// Zwei Unterlagen zugleich zur Unterschrift hießen beide „Ein Dokument wartet auf Ihre Unterschrift“ (ihre Titel sind lang).
+// Diese zwei kommen fast immer zusammen — sie heißen, wie der Kunde sie kennt.
+const PFLICHT_NAME: Record<string, { titel: Paar; formular: Paar }> = {
+  us_operating_agreement: { titel: { de: "Ihr Gesellschaftsvertrag", en: "your operating agreement" }, formular: { de: "Operating Agreement", en: "Operating Agreement" } },
+  irs_ss4: { titel: { de: "Antrag auf Ihre EIN", en: "your EIN application" }, formular: { de: "Formular SS-4", en: "Form SS-4" } },
+};
+
 // ── DER BAU ──────────────────────────────────────────────────────────────────
 /**
  * Aus den Quellen die Liste fürs Fenster: je Thema eine Zeile (die stärkste Quelle gewinnt, der jüngste Zeitpunkt
  * zählt), sortiert: erst was der Kunde tun muss, dann Antworten, dann alles Übrige — jüngstes zuerst.
  */
-export function globalNeuigkeitenBauen(q: NeuigkeitenQuelle, s: BereichSprache, max: number = GLOBAL_NEUIGKEITEN_MAX): NeuigkeitenErgebnis {
+export function globalNeuigkeitenBauen(q: NeuigkeitenQuelle, s: BereichSprache, max: number = GLOBAL_NEUIGKEITEN_MAX, fenster?: NeuigkeitenFenster): NeuigkeitenErgebnis {
   const grenze = Date.parse(q.grenze);
   const neu = (am: string | null | undefined) => { const v = am ? Date.parse(am) : NaN; return Number.isFinite(v) && (!Number.isFinite(grenze) || v > grenze); };
   const p = q.plus ?? {};
@@ -297,9 +321,15 @@ export function globalNeuigkeitenBauen(q: NeuigkeitenQuelle, s: BereichSprache, 
       // („Ergänzung zu Ihrem Auftrag – …") wandert in den Satz, damit die Zeile kurz bleibt.
       const name = d.titel && globalNeuigkeitSatzSauber(d.titel) ? kurz(d.titel, 120) : globalDokumentArtText(d.art, s);
       const lang = name.length > 38;
+      const weg = t(d.handschriftlich ? TX.unterschrift.satzHand : TX.unterschrift.satz, s);
+      const bekannt = d.pflichtKey ? PFLICHT_NAME[d.pflichtKey] : undefined;
+      if (bekannt) {
+        dazu(`unterschrift:${d.id}`, 50, { art: "unterschrift", titel: t(TX.unterschrift.titel(t(bekannt.titel, s)), s), satz: t(d.handschriftlich ? TX.unterschrift.kurzHand(t(bekannt.formular, s)) : TX.unterschrift.kurzDigital(t(bekannt.formular, s)), s), ziel: "tresor", am: d.am, handeln: true });
+        continue;
+      }
       dazu(`unterschrift:${d.id}`, 50, {
         art: "unterschrift", titel: lang ? t(TX.unterschrift.allein, s) : t(TX.unterschrift.titel(name), s),
-        satz: lang ? `${name}. ${t(TX.unterschrift.satz, s)}` : t(TX.unterschrift.satz, s), ziel: "tresor", am: d.am, handeln: true,
+        satz: lang ? `${name}. ${weg}` : weg, ziel: "tresor", am: d.am, handeln: true,
       });
       continue;
     }
@@ -330,12 +360,22 @@ export function globalNeuigkeitenBauen(q: NeuigkeitenQuelle, s: BereichSprache, 
     themen.delete("konto");
   }
 
+  // Der Glückwunsch: nur im Fenster, nur zu einer frisch gegründeten Gesellschaft. Die Zeile wandert aus der Liste in den Kopf.
+  let feier: GlobalNeuigkeitFeier | undefined;
+  if (fenster && themen.has("eingetragen")) {
+    const gegruendet = Date.parse(String(fenster.gegruendetAm ?? "")); const alter = (Date.parse(fenster.jetzt) - gegruendet) / 86_400_000;
+    if (Number.isFinite(alter) && alter >= -1 && alter <= GLOBAL_FEIER_TAGE) {
+      feier = { art: "eingetragen", firma: String(fenster.firma ?? "").trim() || null, registernummer: p.aktenzeichen ? String(p.aktenzeichen) : null };
+      themen.delete("eingetragen");
+    }
+  }
+
   // Reihenfolge: handeln → Antwort → Rest; je Gruppe das Jüngste zuerst.
   const gruppe = (n: GlobalNeuigkeit) => (n.handeln ? 0 : n.art === "antwort" ? 1 : 2);
   const alle = Array.from(themen.values()).map((x) => x.n)
     .sort((a, b) => (gruppe(a) - gruppe(b)) || b.am.localeCompare(a.am) || a.id.localeCompare(b.id));
-  const grenzeMax = Math.max(1, Math.floor(max));
-  return { liste: alle.slice(0, grenzeMax), weitere: Math.max(0, alle.length - grenzeMax) };
+  const grenzeMax = Math.max(1, Math.floor(feier ? Math.min(max, GLOBAL_FEIER_ZEILEN) : max));
+  return { liste: alle.slice(0, grenzeMax), weitere: Math.max(0, alle.length - grenzeMax), ...(feier ? { feier } : {}) };
 }
 
 // ── DIE WÖRTER DES FENSTERS ──────────────────────────────────────────────────
@@ -344,12 +384,16 @@ export const GLOBAL_NEUIGKEITEN_WOERTER = {
     titel: "Neu für Sie", lead: "Seit Ihrem letzten Besuch ist das hier für Sie bereit.", leadEins: "Seit Ihrem letzten Besuch.",
     ansehen: "Ansehen", verstanden: "Verstanden", schliessen: "Schließen",
     weitere: (n: number) => (n === 1 ? "Eine weitere Neuigkeit finden Sie im Portal." : `${n} weitere Neuigkeiten finden Sie im Portal.`),
+    feierTitel: (name: string) => (name ? `Herzlichen Glückwunsch, ${name}!` : "Herzlichen Glückwunsch!"), feierLead: "Ihre US-Gesellschaft ist offiziell eingetragen.",
+    feierFirma: "Ihre Gesellschaft", feierRegister: (nr: string) => `Registernummer ${nr}`, feierListe: "Das liegt jetzt für Sie bereit",
     zuTun: "Für Sie zu tun", vorschau: "Vorschau — so sieht der Kunde das Fenster. Schließen vermerkt nichts.",
   },
   en: {
     titel: "New for you", lead: "Since your last visit, this is ready for you.", leadEins: "Since your last visit.",
     ansehen: "View", verstanden: "Got it", schliessen: "Close",
     weitere: (n: number) => (n === 1 ? "One more update is waiting in your portal." : `${n} more updates are waiting in your portal.`),
+    feierTitel: (name: string) => (name ? `Congratulations, ${name}!` : "Congratulations!"), feierLead: "Your US company is officially registered.",
+    feierFirma: "Your company", feierRegister: (nr: string) => `File number ${nr}`, feierListe: "Ready for you now",
     zuTun: "For you to do", vorschau: "Preview — this is how the client sees the window. Closing records nothing.",
   },
 } as const;

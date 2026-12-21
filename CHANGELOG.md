@@ -5,6 +5,12 @@ Jede Änderung am System bekommt hier einen Eintrag im selben Commit:
 
 ---
 
+## 21.12.2026 — E-616: Das Portal gratuliert zur eingetragenen Gesellschaft
+
+- **Warum:** War eine Gesellschaft frisch eingetragen, begrüßte das Fenster den Kunden nur mit „Neu für Sie“. Zwei Unterlagen zur Unterschrift hießen dort beide gleich, und beim Formular SS-4 stand „direkt hier im Portal“, obwohl es mit Stift unterschrieben wird.
+- **Was jetzt gilt:** Das Fenster sagt „Herzlichen Glückwunsch, Herr …!“, zeigt die Gesellschaft groß mit Registernummer und darunter höchstens drei Zeilen, die Unterschriften zuerst. Gesellschaftsvertrag und EIN-Antrag haben eigene Namen und den richtigen Weg. Übernommene, ältere Gesellschaften bekommen keinen Glückwunsch, die Neuigkeiten-Mail bleibt wie bisher.
+- **Wo:** Portal des Kunden beim Öffnen. `shared/fiaon-global-neuigkeiten.ts`, `client/src/pages/global-portal-neuigkeiten.tsx`, Prüfstand `scripts/pruef-portal-neuigkeiten.ts`. Vorschau: Akte im Chefbüro mit `?vorschau=neu&neuigkeiten=zeigen`.
+
 ## 21.12.2026 — E-615: Das Angebot über das eigene WhatsApp schicken
 
 - **Warum:** Justin schickt Angebote per Mail und wollte sie genauso leicht über sein eigenes WhatsApp schicken, menschlich geschrieben, ohne Aufzählung und ohne Emojis.

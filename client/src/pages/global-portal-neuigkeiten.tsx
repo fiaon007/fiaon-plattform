@@ -8,19 +8,22 @@
 // Genau EINE Neuigkeit: ihr Wert groß und dünn (die US-Nummer, die EIN …). Mehrere: je eine ruhige Zeile mit Titel,
 // Satz und „Ansehen". Die Liste baut der Server (shared/fiaon-global-neuigkeiten.ts) — hier steht nur die Bühne.
 //
+// Glückwunsch (21.12.2026): Ist die Gesellschaft frisch eingetragen (`feier`), begrüßt das Fenster den Kunden mit Namen,
+// zeigt seine Gesellschaft groß und darunter, was für ihn bereitliegt.
+//
 // Tastatur: Esc schließt, Tab bleibt im Fenster, der Fokus kehrt danach dorthin zurück, wo er war. Bewegung nur
 // über transform/opacity, und gar keine bei „Bewegung reduzieren".
 // ═══════════════════════════════════════════════════════════════════════════
 import { useCallback, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { GLOBAL_NEUIGKEITEN_WOERTER, type GlobalNeuigkeit, type GlobalNeuigkeitZiel } from "@shared/fiaon-global-neuigkeiten";
+import { GLOBAL_NEUIGKEITEN_WOERTER, type GlobalNeuigkeit, type GlobalNeuigkeitFeier, type GlobalNeuigkeitZiel } from "@shared/fiaon-global-neuigkeiten";
 import "@/styles/global-portal-neuigkeiten.css";
 
 const ruhig = () => typeof window !== "undefined" && !!window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
 const FOKUSSIERBAR = 'button:not([disabled]), a[href], [tabindex]:not([tabindex="-1"])';
 
-export default function PortalNeuigkeiten({ liste, weitere, s, vorschau, onZiel, onZu }: {
-  liste: GlobalNeuigkeit[]; weitere: number; s: "de" | "en"; vorschau: boolean;
+export default function PortalNeuigkeiten({ liste, weitere, feier, name = "", s, vorschau, onZiel, onZu }: {
+  liste: GlobalNeuigkeit[]; weitere: number; feier?: GlobalNeuigkeitFeier; /** „Herr Muster“ — nur für den Glückwunsch. */ name?: string; s: "de" | "en"; vorschau: boolean;
   /** „Ansehen": Fenster zu (als gesehen vermerkt) und auf die Seite der Neuigkeit. */
   onZiel: (ziel: GlobalNeuigkeitZiel) => void;
   /** „Verstanden", Esc oder Klick daneben: Fenster zu (als gesehen vermerkt). */
@@ -29,7 +32,8 @@ export default function PortalNeuigkeiten({ liste, weitere, s, vorschau, onZiel,
   const w = GLOBAL_NEUIGKEITEN_WOERTER[s];
   const blatt = useRef<HTMLDivElement>(null);
   const [geht, setGeht] = useState(false);
-  const eins = liste.length === 1 ? liste[0] : null;
+  // Mit Glückwunsch steht oben schon die Gesellschaft — dann bleibt auch eine einzelne Neuigkeit eine ruhige Zeile.
+  const eins = !feier && liste.length === 1 ? liste[0] : null;
 
   // Erst ausblenden, dann schließen — das Blatt sinkt sanft weg statt zu verschwinden.
   const schliessen = useCallback((danach: () => void) => {
@@ -73,12 +77,21 @@ export default function PortalNeuigkeiten({ liste, weitere, s, vorschau, onZiel,
   return createPortal(
     <div className={`gpneu-schleier${geht ? " gpneu-geht" : ""}`} data-fiaon="portal-neuigkeiten"
       onMouseDown={(e) => { if (e.target === e.currentTarget) schliessen(onZu); }}>
-      <div ref={blatt} className={`gpneu-blatt${eins ? " gpneu-eins" : ""}`} role="dialog" aria-modal="true"
+      <div ref={blatt} className={`gpneu-blatt${eins ? " gpneu-eins" : ""}${feier ? " gpneu-feier" : ""}`} role="dialog" aria-modal="true"
         aria-labelledby="gpneu-titel" aria-describedby="gpneu-lead" tabIndex={-1}>
         <span className="gpneu-griff" aria-hidden="true" />
         <p className="gpneu-auge">FIAON Global</p>
-        <h2 id="gpneu-titel" className="gpneu-titel">{w.titel}</h2>
-        <p id="gpneu-lead" className="gpneu-lead">{eins ? w.leadEins : w.lead}</p>
+        <h2 id="gpneu-titel" className="gpneu-titel">{feier ? w.feierTitel(name) : w.titel}</h2>
+        <p id="gpneu-lead" className="gpneu-lead">{feier ? w.feierLead : eins ? w.leadEins : w.lead}</p>
+
+        {feier && (
+          <button type="button" className="gpneu-firma" onClick={() => schliessen(() => onZiel("gesellschaft"))} data-fiaon="neuigkeit-glueckwunsch">
+            <span className="gpneu-gross-titel">{w.feierFirma}</span>
+            {feier.firma && <span className="gpneu-gross-wert gpneu-firma-name">{feier.firma}</span>}
+            {feier.registernummer && <span className="gpneu-firma-nr">{w.feierRegister(feier.registernummer)}</span>}
+          </button>
+        )}
+        {feier && liste.length > 0 && <p className="gpneu-zwischen">{w.feierListe}</p>}
 
         {eins ? (
           <div className="gpneu-buehne">
@@ -91,7 +104,7 @@ export default function PortalNeuigkeiten({ liste, weitere, s, vorschau, onZiel,
             <p className="gpneu-eins-titel">{eins.handeln && <span className="gpneu-sr">{w.zuTun}: </span>}{eins.titel}</p>
             <p className="gpneu-eins-satz">{eins.satz}</p>
           </div>
-        ) : (
+        ) : liste.length === 0 ? null : (
           <ul className="gpneu-liste">
             {liste.map((n, i) => (
               <li key={n.id} className={`gpneu-zeile${n.handeln ? " gpneu-handeln" : ""}`} style={{ ["--i" as any]: i }}>

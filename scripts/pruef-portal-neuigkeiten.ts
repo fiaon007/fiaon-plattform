@@ -89,7 +89,7 @@ kopf("3  Mehrere: Nummer + Articles + EIN, ohne Doppelte");
   ok(ein?.gross?.wert === "12-3456789" && ein?.ziel === "gesellschaft", "EIN: der Wert gewinnt gegen Schreiben und „Erledigt“ (Ziel Firmendaten)", ein);
   ok(ein?.am === vor(2), "EIN: Zeitpunkt = jüngste Quelle (das Schreiben)", ein?.am);
   const urk = e.liste.find((x) => x.art === "urkunde");
-  ok(urk?.ziel === "tresor" && /Gründungsurkunde/.test(urk.titel) && /Articles of Organization/.test(urk.satz), "Urkunde → Tresor, nennt die Articles of Organization", urk);
+  ok(urk?.ziel === "tresor" && /Gründungsurkunde/.test(urk.titel) && /amtliche Urkunde des Bundesstaats/.test(urk.satz), "Urkunde → Tresor, nennt die amtliche Urkunde des Bundesstaats", urk);
   ok(e.liste.map((x) => x.art).join(",") === "ein,urkunde,telefon", "Reihenfolge: jüngstes zuerst", e.liste.map((x) => x.art));
   ok(!e.liste.some((x) => /Nächster Schritt|hochgeladen/.test(x.titel + x.satz)), "„Nächster Schritt“ und eigene Uploads erscheinen nicht");
   // Nur das EIN-Schreiben neu (Wert älter) → Zeile führt in den Tresor.
@@ -292,6 +292,38 @@ kopf("9  E-534: Nachrichten und Upload sofort sichtbar");
   ok(/\.gp-glas \.gp-sperr-knopf \{[^}]*min-height: 46px/.test(glas) && /\.gp-glas \.gp-sperr-knopf \{ min-height: 48px/.test(glas), "Knöpfe groß genug zum Tippen (≥ 46 px, Handy 48 px)");
   // Der Kopfkommentar der Glas-Datei sagt selbst „kein Gold“ — geprüft wird nur der Stil, ohne Kommentare.
   ok(!/\b(gold|#d4af37|#c9a227)\b/i.test(glas.replace(/\/\*[\s\S]*?\*\//g, "")), "kein Gold");
+}
+
+// ── 10 GLÜCKWUNSCH zur frischen Gesellschaft; SS-4 nie „direkt hier im Portal“ ─────────────────────────
+kopf("10  Glückwunsch zur Eintragung, Namen der Unterschriften");
+{
+  const q = { ...leer(), plus: { ...PLUS, aktenzeichen: "12345678" }, verlauf: [{ id: vid++, art: "schritt", text: "Erledigt: Gesellschaft eingetragen.", am: vor(1) }],
+    dokumente: [doc("operating_agreement", vor(1), { unterschriftGefordert: true, titel: "Operating Agreement – MUSTER VENTURES LLC", pflichtKey: "us_operating_agreement" }),
+      doc("steuer", vor(1), { unterschriftGefordert: true, titel: "IRS Form SS-4 – Antrag auf die EIN der MUSTER VENTURES LLC", pflichtKey: "irs_ss4", handschriftlich: true })] };
+  const f = { firma: "MUSTER VENTURES LLC", gegruendetAm: vor(24 * 10).slice(0, 10), jetzt: JETZT };
+  const e = globalNeuigkeitenBauen(q, "de", undefined, f);
+  ok(e.feier?.firma === "MUSTER VENTURES LLC" && e.feier.registernummer === "12345678", "frisch gegründet → Glückwunsch mit Firma und Registernummer", e.feier);
+  ok(!e.liste.some((n) => n.art === "eingetragen"), "die Zeile „eingetragen“ steht nicht noch einmal in der Liste");
+  ok(e.liste.length === 2 && e.liste.every((n) => n.handeln) && new Set(e.liste.map((n) => n.titel)).size === 2, "zwei Unterschriften, zwei verschiedene Titel", e.liste.map((n) => n.titel));
+  const ss4 = e.liste.find((n) => /SS-4/.test(n.satz)); const oa = e.liste.find((n) => /Operating Agreement/.test(n.satz));
+  ok(!!ss4 && /mit Stift/.test(ss4.satz) && !/direkt hier/.test(ss4.satz), "SS-4: mit Stift, nie „direkt hier im Portal“", ss4);
+  ok(!!oa && /direkt hier im Portal/.test(oa.satz), "Gesellschaftsvertrag: direkt im Portal", oa);
+  const viel = globalNeuigkeitenBauen({ ...q, dokumente: [...q.dokumente, doc("gruendungsurkunde", vor(1)), doc("info", vor(1))], verlauf: [...q.verlauf, station("usAdresse", vor(1))] }, "de", undefined, f);
+  ok(viel.liste.length === 3 && viel.weitere === 2 && viel.liste.filter((n) => n.handeln).length === 2, "mit Glückwunsch höchstens drei Zeilen, die Unterschriften zuerst, der Rest gezählt", { n: viel.liste.length, w: viel.weitere });
+  const mail = globalNeuigkeitenBauen(q, "de");
+  ok(!mail.feier && mail.liste.some((n) => n.art === "eingetragen"), "ohne Fenster (Neuigkeiten-Mail): kein Glückwunsch, die Zeile bleibt");
+  const alt = globalNeuigkeitenBauen(q, "de", undefined, { ...f, gegruendetAm: "2019-05-04" });
+  ok(!alt.feier && alt.liste.some((n) => n.art === "eingetragen"), "ältere, übernommene Gesellschaft: kein Glückwunsch");
+  ok(!globalNeuigkeitenBauen(q, "de", undefined, { ...f, gegruendetAm: null }).feier, "ohne Gründungstag: kein Glückwunsch");
+  const ohne = globalNeuigkeitenBauen({ ...leer(), plus: PLUS, verlauf: [station("usTelefon", vor(1))] }, "de", undefined, f);
+  ok(!ohne.feier, "ohne Eintragung im Zeitraum: kein Glückwunsch");
+  for (const s of ["de", "en"] as const) {
+    const w = GLOBAL_NEUIGKEITEN_WOERTER[s];
+    ok(w.feierTitel(s === "de" ? "Herr Muster" : "Mr Muster").includes("Muster") && !/[,\s]!$/.test(w.feierTitel("")) && !/undefined|null/.test(w.feierTitel("")), `${s}: Glückwunsch mit und ohne Namen sauber`, w.feierTitel(""));
+  }
+  const fenster = readFileSync("client/src/pages/global-portal-neuigkeiten.tsx", "utf8"); const seite = readFileSync("client/src/pages/global-portal.tsx", "utf8");
+  ok(/feier \? w\.feierTitel\(name\)/.test(fenster) && /onZiel\("gesellschaft"\)/.test(fenster), "Fenster: Glückwunsch im Titel, die Karte führt zu den Firmendaten");
+  ok(/neuDaten\.liste\?\.length \|\| neuDaten\.feier/.test(seite), "Seite: öffnet auch, wenn nur der Glückwunsch neu ist");
 }
 
 console.log(`\nERGEBNIS: ${gut} grün, ${rot.length} rot`);

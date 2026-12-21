@@ -96,6 +96,29 @@
 .gpneu-eins-titel { margin: 18px 0 0; font: 400 18px/1.35 var(--gn-ap); color: var(--gn-navy); letter-spacing: -.005em; }
 .gpneu-eins-satz { margin: 6px 0 0; font: 400 15px/1.5 var(--gn-ap); color: var(--gn-leise); }
 
+/* ── Glückwunsch: die frisch eingetragene Gesellschaft groß, darunter was bereitliegt ── */
+.gpneu-feier { max-height: min(94vh, 860px); padding-bottom: 0; }
+.gpneu-feier .gpneu-titel { font-size: clamp(29px, 6.4vw, 36px); line-height: 1.12; text-wrap: balance; }
+.gpneu-firma {
+  display: flex; flex-direction: column; align-items: flex-start; gap: 8px; width: 100%; box-sizing: border-box;
+  margin: 22px 0 0; padding: 20px 22px; border-radius: 22px; text-align: left; cursor: pointer;
+  border: 1px solid rgba(40, 141, 250, .16);
+  background: linear-gradient(150deg, rgba(255, 255, 255, .92), rgba(226, 239, 255, .72));
+  box-shadow: inset 0 1px 0 #fff, 0 18px 34px -28px rgba(29, 78, 216, .55);
+  animation: gpneu-hoch .8s var(--gn-sanft) .24s both;
+  transition: border-color .25s var(--gn-sanft), box-shadow .25s var(--gn-sanft);
+}
+.gpneu-firma:hover { border-color: rgba(40, 141, 250, .34); }
+.gpneu-firma:focus-visible { outline: 2px solid var(--gn-licht); outline-offset: 3px; }
+.gpneu-firma-name { font-size: clamp(24px, 6.2vw, 32px); line-height: 1.14; white-space: normal; overflow-wrap: anywhere; }
+.gpneu-firma-nr { font: 400 14px/1.4 var(--gn-ap); color: var(--gn-leise); font-variant-numeric: tabular-nums; }
+/* Der Knopf bleibt auch auf kleinen Bildschirmen unten sichtbar, der Inhalt läuft weich dahinter aus. */
+.gpneu-feier .gpneu-fuss {
+  position: sticky; bottom: 0; margin: 10px -34px 0; padding: 18px 34px 26px;
+  background: linear-gradient(180deg, rgba(231, 240, 254, 0) 0%, rgba(231, 240, 254, .94) 34%, rgba(231, 240, 254, .98) 100%);
+}
+.gpneu-zwischen { margin: 24px 0 -8px; font: 400 14px/1.4 var(--gn-ap); color: var(--gn-leise); animation: gpneu-hoch .8s var(--gn-sanft) .28s both; }
+
 /* ── Mehrere: je eine ruhige Zeile ───────────────────────────────────────── */
 .gpneu-liste { list-style: none; margin: 22px 0 0; padding: 0; border-bottom: 1px solid var(--gn-linie); }
 .gpneu-zeile {
@@ -173,13 +196,16 @@
   .gpneu-link { padding: 0 14px; }
   .gpneu-fuss { flex-direction: column-reverse; align-items: stretch; gap: 6px; margin-top: 22px; }
   .gpneu-haupt, .gpneu-leise { width: 100%; }
+  .gpneu-feier { max-height: 92vh; max-height: 92dvh; padding-bottom: 0; }
+  .gpneu-feier .gpneu-fuss { margin: 8px -22px 0; padding: 18px 22px calc(18px + env(safe-area-inset-bottom, 0px)); }
+  .gpneu-firma { margin-top: 18px; padding: 16px 18px; }
   .gpneu-geht .gpneu-blatt { animation: gpneu-blatt-weg .26s ease-in both; }
 }
 @keyframes gpneu-blatt-hoch { from { transform: translateY(100%); } to { transform: none; } }
 @keyframes gpneu-blatt-weg { from { transform: none; } to { transform: translateY(100%); } }
 
 @media (prefers-reduced-motion: reduce) {
-  .gpneu-schleier, .gpneu-blatt, .gpneu-auge, .gpneu-titel, .gpneu-lead, .gpneu-buehne, .gpneu-zeile, .gpneu-fuss, .gpneu-gross-wert,
+  .gpneu-schleier, .gpneu-blatt, .gpneu-auge, .gpneu-titel, .gpneu-lead, .gpneu-buehne, .gpneu-zeile, .gpneu-fuss, .gpneu-gross-wert, .gpneu-firma, .gpneu-zwischen,
   .gpneu-geht, .gpneu-geht .gpneu-blatt { animation: none !important; }
   .gpneu-gross-wert { background-position: 50% 0; background: none; -webkit-text-fill-color: currentColor; }
   .gpneu-link, .gpneu-haupt, .gpneu-leise { transition: none; }

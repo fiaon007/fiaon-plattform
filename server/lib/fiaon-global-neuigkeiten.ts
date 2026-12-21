@@ -14,7 +14,8 @@ import { sqlPool } from "./db-pool";
 import { ensureGlobalBereich } from "./fiaon-global-bereich";
 import { globalAblehnungOffen, type BereichSprache, type GlobalDokumentStand } from "@shared/fiaon-global-bereich";
 import { globalPlusFuerKunde } from "@shared/fiaon-global-stationen";
-import { globalNeuigkeitenBauen, globalNeuigkeitenGrenze, type GlobalNeuigkeit, type NeuigkeitenQuelle } from "@shared/fiaon-global-neuigkeiten";
+import { unterschriftModus } from "@shared/fiaon-global-akte";
+import { globalNeuigkeitenBauen, globalNeuigkeitenGrenze, type GlobalNeuigkeit, type GlobalNeuigkeitFeier, type NeuigkeitenQuelle } from "@shared/fiaon-global-neuigkeiten";
 
 const iso = (v: unknown): string | null => (v ? new Date(v as any).toISOString() : null);
 function json<T>(v: unknown, leer: T): T {
@@ -22,7 +23,7 @@ function json<T>(v: unknown, leer: T): T {
   try { return (JSON.parse(String(v ?? "")) as T) ?? leer; } catch { return leer; }
 }
 
-export interface NeuigkeitenSicht { liste: GlobalNeuigkeit[]; weitere: number; stand: string; seit: string }
+export interface NeuigkeitenSicht { liste: GlobalNeuigkeit[]; weitere: number; feier?: GlobalNeuigkeitFeier; stand: string; seit: string }
 
 /** Die Neuigkeiten des Kunden seit seinem letzten „Gesehen" — für GET /global/mein-auftrag/:ref (neues Portal). */
 export async function globalNeuigkeitenKunde(ref: string, sprache: BereichSprache, jetzt: Date = new Date()): Promise<NeuigkeitenSicht | null> {
@@ -30,11 +31,13 @@ export async function globalNeuigkeitenKunde(ref: string, sprache: BereichSprach
   const { ensureGlobalMandat } = await import("./fiaon-global-mandat");
   await ensureGlobalMandat();
   const [akte] = (await sqlPool`
-    SELECT neuigkeiten_gesehen_am, created_at, gesellschaft_plus FROM fiaon_global_auftraege WHERE ref = ${ref} LIMIT 1`) as any[];
+    SELECT neuigkeiten_gesehen_am, created_at, gesellschaft, gesellschaft_plus FROM fiaon_global_auftraege WHERE ref = ${ref} LIMIT 1`) as any[];
   if (!akte) return null;
   const stand = jetzt.toISOString();
   const seit = globalNeuigkeitenGrenze({ gesehenAm: iso(akte.neuigkeiten_gesehen_am), akteSeit: iso(akte.created_at), jetzt: stand });
-  const erg = globalNeuigkeitenBauen(await globalNeuigkeitenQuelleLesen(ref, seit, akte.gesellschaft_plus), sprache);
+  const g = json<{ name?: string; gegruendetAm?: string }>(akte.gesellschaft, {});
+  const erg = globalNeuigkeitenBauen(await globalNeuigkeitenQuelleLesen(ref, seit, akte.gesellschaft_plus), sprache, undefined,
+    { firma: g.name ?? null, gegruendetAm: g.gegruendetAm ?? null, jetzt: stand });
   return { ...erg, stand, seit };
 }
 
@@ -47,7 +50,7 @@ export async function globalNeuigkeitenQuelleLesen(ref: string, seit: string, ge
     sqlPool`SELECT id, art, text, created_at FROM fiaon_global_verlauf
              WHERE ref = ${ref} AND sichtbar = TRUE AND created_at > ${seit} ORDER BY created_at DESC, id DESC LIMIT 200` as Promise<any[]>,
     // Alle Dokumente der Akte (ohne Inhalt): „bitte neu" ist nur offen, solange nichts Gleichartiges nachkam (globalAblehnungOffen).
-    sqlPool`SELECT id, von, art, titel, created_at, sichtbar_fuer_kunde, kunde_gelesen_am, unterschrift_gefordert, unterschrieben_am, abgelehnt_am, abgelehnt_grund
+    sqlPool`SELECT id, von, art, titel, created_at, sichtbar_fuer_kunde, kunde_gelesen_am, unterschrift_gefordert, unterschrieben_am, abgelehnt_am, abgelehnt_grund, pflicht_key, unterschrift_art
               FROM fiaon_global_dokumente WHERE ref = ${ref} AND geloescht_am IS NULL ORDER BY created_at DESC, id DESC LIMIT 500` as Promise<any[]>,
     sqlPool`SELECT id, von, created_at, gelesen_kunde_am FROM fiaon_global_nachrichten
              WHERE ref = ${ref} AND von = 'fiaon' AND created_at > ${seit} ORDER BY created_at DESC LIMIT 100` as Promise<any[]>,
@@ -59,7 +62,7 @@ export async function globalNeuigkeitenQuelleLesen(ref: string, seit: string, ge
     dokumente: dokumente.map((d, i) => ({
       id: Number(d.id), von: d.von === "kunde" ? "kunde" as const : "fiaon" as const, art: String(d.art), titel: d.titel ?? null, am: iso(d.created_at)!,
       sichtbar: d.von === "kunde" || !!d.sichtbar_fuer_kunde, gelesen: !!d.kunde_gelesen_am,
-      unterschriftGefordert: !!d.unterschrift_gefordert, unterschrieben: !!d.unterschrieben_am,
+      unterschriftGefordert: !!d.unterschrift_gefordert, unterschrieben: !!d.unterschrieben_am, pflichtKey: d.pflicht_key ?? null, handschriftlich: unterschriftModus(d.pflicht_key, d.unterschrift_art) === "handschriftlich",
       abgelehntAm: iso(d.abgelehnt_am), abgelehntGrund: d.abgelehnt_grund ?? null, ablehnungOffen: d.abgelehnt_am ? globalAblehnungOffen(stand443[i], stand443) : false,
     })),
     nachrichten: nachrichten.map((n) => ({ id: Number(n.id), von: "fiaon" as const, am: iso(n.created_at)!, gelesen: !!n.gelesen_kunde_am })),

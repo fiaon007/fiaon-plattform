@@ -5,6 +5,17 @@ Jede Änderung am System bekommt hier einen Eintrag im selben Commit:
 
 ---
 
+## 21.12.2026 — E-611: „Leads anrufen“ — Justins Anrufseite für FIAON Global
+
+- **Warum:** Justin: „Mach mir eine eigene Seite mit Dialer … von den Global Leads, aber so, dass ich genau weiß, was der ehemalige Stand ist: neuer Lead (noch nie kontaktiert, neueste zuerst), Angebot draußen, abgelaufen … und immer Link der Website … jedes Gespräch durch die KI erfasst und Handlungen damit gemacht werden.“ Vorher standen die Leads über Pipeline, Angebotsliste und Akte verteilt; abgelaufene Angebote zeigte keine Liste, und das Telefon brauchte je Lead mehrere Klicks.
+- **Was jetzt gilt:** Neue Seite im Chefbüro (nur Inhaber). Links die Reihe in fester Ordnung (Rückruf, Neu, Angebot draußen, Abgelaufen, Termin geplatzt, Interesse, Nicht erreicht), rechts EIN Lead: Stand als Satz, Name, Website-Knopf (belegt mit Haken, sonst „Vermutlich“ mit Grund, sonst Google-Suche), Angebot mit Laufzeit und Öffnungen, alles Bisherige, Antworten, Lead-Check.
+- **Anrufen:** Ein Klick (oder Enter) und es klingelt; von selbst wählt die Seite nie. Im Gespräch steht das Telefon links unten, der Lead bleibt lesbar, Mitschreiben geht in der Karte. Nach dem Auflegen speichert ein Tipp das Ergebnis und öffnet den Nächsten. Ist die KI fertig, stehen Ergebnis, Notiz, Rückruf, Aufgaben und eine Mail vorausgefüllt da, jeder Vorschlag mit dem Satz aus dem Gespräch; „Übernehmen und weiter“ trägt alles ein und legt die Mail als Entwurf in js@ (Haken abwählbar). Gesendet wird nie etwas.
+- **Dazu repariert:** Das KI-Protokoll zählte als zweiter Anruf und verdeckte das echte Ergebnis (es heißt jetzt „Gesprächsprotokoll“); Gespräche mit Leads, die schon eine Person haben, verloren ihr Protokoll; Aufgaben aus Justins Gesprächen landeten beim Mitarbeiter; frühes Auflegen beim Wählen hinterließ einen Anruf im Hintergrund.
+- **Telefon, für alle:** Ein zweites „Anrufen“ im Gespräch startet nichts mehr und sagt es; Notiz und „Stumm“ sind bei jedem neuen Anruf frisch; bei Firmen steht der Firmenname im Telefon. Ein Rückruf gehört jetzt einer Person: Justins Ergebnis löscht den Rückruf des Teams nicht und umgekehrt, und die Erinnerung geht an den, der ihn zugesagt hat. Aufnahmen holt der Server nur noch bei api.twilio.com ab.
+- **Wo:** `/chef/s/global-anrufen` (Menü „Global-Mandate“ › „Leads anrufen“, Wegweiser in der Global-Lage). Seite: `client/src/components/admin/ChefGlobalAnrufen.tsx` und `client/src/components/admin/global-anrufen/` (Zustandsmaschine rein in `zustand.ts`), `client/src/styles/chef-global-anrufen.css`. Vertrag und Regeln: `shared/fiaon-global-dialer.ts`, `shared/fiaon-lead-website.ts`. Server: `server/routes/fiaon-global-dialer.ts`, `server/lib/fiaon-global-dialer.ts`, `server/lib/fiaon-global-dialer-ki.ts`, `db/migrations/145_global_dialer.sql`. Telefon: `client/src/components/Softphone.tsx`, `client/src/lib/office-zustand.ts`. Prüfstände: `scripts/pruef-global-dialer.ts` (Regeln), `pruef-global-dialer-zustand.ts` (Seite ohne Browser), `pruef-global-dialer-bild.ts` (Fotos Rechner und Handy), `pruef-dialer-telefon.ts`, `pruef-dialer-server.ts`, `pruef-global-dialer-ki.ts` (was die KI darf), `pruef-global-dialer-weg.ts` (der ganze Weg mit Wegwerf-Datenbank).
+
+---
+
 ## 18.12.2026 — E-585 Nachtrag 8: London-Hotline +44 20 4538 2727 — überall
 
 - **Warum:** Twilio hat den Firmennachweis der FIAON LTD freigegeben (20:51). Justin: „Bitte fertig machen und die UK-Nummer dann auf die Website, Signatur und überall hin.“

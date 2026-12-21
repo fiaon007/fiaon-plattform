@@ -343,6 +343,13 @@ export async function taktLageLesen(anfrageId: number, lauf: Lauf = sqlPool): Pr
            (ARRAY_AGG(ergebnis ORDER BY created_at DESC))[1] AS ergebnis, MAX(created_at) AS am,
            (ARRAY_AGG(agent_name ORDER BY created_at DESC))[1] AS wer
       FROM fiaon_firmen_log WHERE firma_id = ${firma.id} AND art = 'anruf' AND created_at > ${eingangAm}::timestamptz - INTERVAL '5 minutes'`.catch(() => [])) as any[]) : [];
+  // E-611: Das Gesprächsprotokoll der KI ist eine eigene Art und zählt nicht als Anruf (vorher doppelt gezählt, und das letzte
+  // Ergebnis hieß „protokoll“). Steht aber NUR ein Protokoll da — gesprochen, Ergebnis noch nicht eingetragen —, gilt das als der
+  // eine Anruf: sonst mahnt die Leiter „noch kein Anruf“, und das Team ruft jemanden an, mit dem Justin gerade gesprochen hat.
+  const [pr] = firma && !(Number(an?.n) > 0) ? ((await lauf`
+    SELECT created_at AS am, agent_name AS wer FROM fiaon_firmen_log
+     WHERE firma_id = ${firma.id} AND art = 'protokoll' AND created_at > ${eingangAm}::timestamptz - INTERVAL '5 minutes'
+     ORDER BY created_at DESC LIMIT 1`.catch(() => [])) as any[]) : [];
   // Der Termin: ein Lead-Gespräch an dieser Anfrage oder Firma — sonst ein Global-/Gründer-Termin der Person (auch aus der
   // Zeit vor E-476, ohne Zeile in fiaon_lead_gespraech). „Gebucht“ zählt ohne Zeitgrenze: Ein vergangenes Gespräch ohne
   // Ergebnis bleibt „Termin“, bis das Ergebnis eingetragen ist (dafür gibt es die Aufgabe „Ergebnis fehlt“).
@@ -372,8 +379,9 @@ export async function taktLageLesen(anfrageId: number, lauf: Lauf = sqlPool): Pr
     rueckruf: rr ? { id: Number(rr.id), status: String(rr.status) } : null,
     takt: takt ?? null,
     w: w ? { status: w.willkommen_status ?? null, am: d(w.willkommen_am), grund: w.willkommen_grund ?? null, versuche: Number(w.willkommen_versuche) || 0 } : null,
-    anrufeN: Number(an?.n) || 0, ersterAnruf: d(an?.erster),
-    letzterAnruf: an?.am ? { ergebnis: String(an.ergebnis ?? ""), am: new Date(an.am), wer: an.wer ? String(an.wer) : null } : null,
+    anrufeN: Number(an?.n) || (pr ? 1 : 0), ersterAnruf: d(an?.erster) ?? d(pr?.am),
+    letzterAnruf: an?.am ? { ergebnis: String(an.ergebnis ?? ""), am: new Date(an.am), wer: an.wer ? String(an.wer) : null }
+      : pr ? { ergebnis: "protokoll", am: new Date(pr.am), wer: pr.wer ? String(pr.wer) : null } : null,
     termin: tm ? { id: Number(tm.id), beginn: new Date(tm.beginn), status: String(tm.status), bei: tm.bei ? String(tm.bei) : null } : null,
     terminGebucht: tm?.status === "gebucht", gefuehrt: tm?.status === "erledigt",
     firmaStatus: firma?.status ?? null, firmaQuelle: firma?.quelle ?? null,
@@ -1061,6 +1069,8 @@ export async function leadStandAnsicht(firmaId: number, lauf: Lauf = sqlPool, je
   else if (l.anrufeN === 0) naechster = `Jetzt: anrufen${l.wunschzeit ? ` (Wunschzeit: ${linksEntschaerfen(l.wunschzeit).slice(0, 60)})` : ""}${l.englisch ? " — auf Englisch" : ""}${wartetMin != null && wartetMin > 0 ? ` — wartet seit ${wartetMin} Min. (Dienstzeit)` : ""}.`;
   else if (["nicht_erreicht", "mailbox"].includes(l.letzterAnruf!.ergebnis)) naechster = "Nächster Versuch laut Wiedervorlage — trag jeden Versuch ein.";
   else if (l.letzterAnruf!.ergebnis === "erreicht_interesse") naechster = "Interesse: „Termin bei Justin eintragen“.";
+  // E-611: gesprochen, aber noch kein Ergebnis — das sagt die Leiste, statt nur „in Arbeit“.
+  else if (l.letzterAnruf!.ergebnis === "protokoll") naechster = `${l.letzterAnruf!.wer || "Jemand"} hat mit ihm gesprochen — das Protokoll steht im Verlauf, das Ergebnis fehlt noch.`;
   else naechster = `Stand: ${ANFRAGE_STAND_WORT[stand] ?? stand}.`;
   return { anfrageId, status: stand, statusWort: ANFRAGE_STAND_WORT[stand] ?? stand, schritte, jetzt: naechster, wartetMin, terminGebucht: l.terminGebucht, pflichtNotiz: true, englisch: l.englisch };
 }
@@ -1669,6 +1679,10 @@ async function ketteMailSchicken(angeschlagen: readonly { alarm: KetteAlarm; neu
 // ═══════════════════════════════════════════════════════════════════════════
 // E-487 (09.11.2026): DER EINGETRAGENE RÜCKRUF — 10 bis 15 Minuten vor der Uhrzeit eine kurze Mail an die zuständige Person
 // (Lead-Meldungen-Adresse wie T1), einmal je Eintrag (rueckruf_erinnert_am, beansprucht vor dem Senden). Wirft nie.
+// E-611 (21.12.2026): Gehört der Rückruf einer bestimmten Person (rueckruf_agent_id — Justin trägt ihn auf seiner Anrufseite ein),
+// geht die Erinnerung an SIE. Vorher bekam sie immer die zuständige Person: Justin sagte „ich rufe Freitag um zwei an“, und um
+// 13:50 Uhr erinnerte die Mail Daniel. Der Inhaber bekommt sie an seine Lead-Adresse (wie alle Lead-Meldungen an ihn), mit dem
+// Knopf zu seiner Anrufseite; ohne Eintrag bleibt alles wie bisher.
 // ═══════════════════════════════════════════════════════════════════════════
 export async function rueckrufErinnern(jetzt: Date = new Date(), lauf: Lauf = sqlPool): Promise<number> {
   let n = 0;
@@ -1689,14 +1703,18 @@ export async function rueckrufErinnern(jetzt: Date = new Date(), lauf: Lauf = sq
                        AND NOT ${lauf.unsafe(sperreSql)}
                      ORDER BY rueckruf_um LIMIT 10 FOR UPDATE SKIP LOCKED)
        RETURNING id, firma, ansprechpartner, telefon, rueckruf_um, zustaendig_agent_id,
+                 NULLIF(to_jsonb(fiaon_firmen_leads)->>'rueckruf_agent_id', '')::int AS rueckruf_agent_id,
                  to_char(rueckruf_um AT TIME ZONE 'Europe/Berlin', 'HH24:MI') AS uhrzeit`.catch(() => [])) as any[];
     if (!faellig.length) return 0;
     const antwortAn = await justinAdresse(lauf);
     const basis = String(process.env.APP_BASE_URL || "https://fiaon.com").replace(/\/+$/, "").replace("://www.", "://");
+    const { istInhaberKonto } = await import("./fiaon-inhaber-konto");
     for (const f of faellig) {
-      const ziel = await leadMeldungZiel(lauf, f.zustaendig_agent_id ? Number(f.zustaendig_agent_id) : null);
+      const gehoert = Number(f.rueckruf_agent_id) || Number(f.zustaendig_agent_id) || null;
+      const anInhaber = !!f.rueckruf_agent_id && (await istInhaberKonto(Number(f.rueckruf_agent_id), lauf));
+      const ziel = anInhaber ? { an: antwortAn, fuerName: "Justin", fuerVorname: "Justin" } : await leadMeldungZiel(lauf, gehoert);
       const wer = [String(f.ansprechpartner ?? "").trim(), String(f.firma ?? "").trim()].filter(Boolean).join(", ") || `Firma #${f.id}`;
-      const url = `${basis}/agent/firmen?firma=${Number(f.id)}`;
+      const url = basis + (anInhaber ? "/chef/s/global-anrufen?lead=k" : "/agent/firmen?firma=") + Number(f.id);
       const m: TaktMail = {
         betreff: `Rückruf um ${f.uhrzeit} Uhr: ${wer}`.slice(0, 160),
         text: [
@@ -1704,9 +1722,10 @@ export async function rueckrufErinnern(jetzt: Date = new Date(), lauf: Lauf = sq
           "",
           `um ${f.uhrzeit} Uhr steht dein eingetragener Rückruf an: ${wer}${f.telefon ? ` · Telefon ${String(f.telefon).trim()}` : ""}.`,
           "",
-          "Ein Klick öffnet die Firma im Cockpit — mit deiner Notiz und dem Verlauf. Danach wie immer das Ergebnis klicken.",
+          anInhaber ? "Ein Klick öffnet den Lead auf deiner Anrufseite — mit deiner Notiz, dem Verlauf und dem Knopf „Anrufen“."
+            : "Ein Klick öffnet die Firma im Cockpit — mit deiner Notiz und dem Verlauf. Danach wie immer das Ergebnis klicken.",
         ].join("\n"),
-        knoepfe: [{ text: "Firma im Cockpit öffnen", url }],
+        knoepfe: [{ text: anInhaber ? "Lead öffnen" : "Firma im Cockpit öffnen", url }],
         links: [url],
       };
       const v = await mailSenden(alsMail(m, ziel.an, ziel.fuerName ?? "Team", antwortAn)).catch(() => ({ ok: false }) as { ok: boolean });

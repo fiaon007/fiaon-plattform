@@ -60,7 +60,7 @@ import {
   antwortenSortieren, antwortZeile, domainPasstZurFirma, metaBlockAusText, paketwunschAus, leadTemperatur, privatOderBeschwerde,
   privatUrteil, leadAnzeigeName, fadenBetreff, fadenAntwortBetreff, namenForm, firmenKern, rechtsformIm, registerBudget,
   registerCreditsErlaubt, registerMonatSchluessel, einzelDossierFaellig, sammelKandidat, anrufFenster, vorDemFenster, berlinZeit,
-  naechsterVersuchMinuten, linksEntschaerfen, leadMerkmale, ANRUF_ERGEBNIS_TEXT, LEAD_DOSSIER_SCHLUESSEL as S, LEAD_DOSSIER_VORGABE as V, LEAD_KI_DECKEL_JE_LEAD_CENT,
+  naechsterVersuchMinuten, linksEntschaerfen, leadMerkmale, ANRUF_ERGEBNIS_TEXT, PROTOKOLL_ART, PROTOKOLL_WORT, protokollOhneRahmen, LEAD_DOSSIER_SCHLUESSEL as S, LEAD_DOSSIER_VORGABE as V, LEAD_KI_DECKEL_JE_LEAD_CENT,
   TEMPERATUR_WORT, type LeadAntwort, type LeadKanal, type LeadTemperatur, type MetaFrageDef, type TelefonLand,
 } from "@shared/fiaon-global-lead";
 import { produktkategorie } from "@shared/fiaon-produktkategorie";
@@ -790,7 +790,7 @@ async function bestandLesen(e: Eingang, firmaId: number | null, lauf: Lauf): Pro
        ORDER BY created_at DESC LIMIT 1`.catch(() => [])) as any[];
     cockpit = {
       status: f?.status ?? null,
-      letzte: l ? `${berlinKurz(l.created_at)} ${l.agent_name || "System"}: ${l.art === "anruf" ? (ANRUF_ERGEBNIS_TEXT[String(l.ergebnis)] ?? String(l.ergebnis ?? "").replace(/_/g, " ")) : String(l.ergebnis ?? l.art)}${l.notiz ? ` — ${linksEntschaerfen(String(l.notiz).slice(0, 140))}` : ""}` : null,
+      letzte: l ? `${berlinKurz(l.created_at)} ${l.agent_name || "System"}: ${l.art === "anruf" ? (ANRUF_ERGEBNIS_TEXT[String(l.ergebnis)] ?? String(l.ergebnis ?? "").replace(/_/g, " ")) : l.art === PROTOKOLL_ART ? PROTOKOLL_WORT : String(l.ergebnis ?? l.art)}${l.notiz ? ` — ${linksEntschaerfen((l.art === PROTOKOLL_ART ? protokollOhneRahmen(l.notiz) : String(l.notiz)).slice(0, 140))}` : ""}` : null,
       // Gutachten Justin-Sicht: „termin“ im Cockpit, aber kein kommender Termin im Kalender.
       terminOhneKalender: f?.status === "termin" && !termineB.some((t) => t.kommend),
     };
@@ -853,9 +853,10 @@ async function anrufLesen(e: Eingang, firmaId: number | null, lauf: Lauf, jetzt:
     return { wer, text: e.termin ? `Termin ${berlinMitTag(e.termin.beginn)} Uhr${e.termin.agent ? ` bei ${e.termin.agent}` : ""} (${e.termin.status}).` : "Termin gebucht.", auftrag, offen: false };
   }
   const name = a?.zustaendig_name || wer;
+  // E-611: Das Gesprächsprotokoll zählt nur, solange noch kein Ergebnis eingetragen ist — sonst gilt der jüngste Anruf.
   const [anruf] = firmaId ? ((await lauf`
-    SELECT ergebnis, agent_name, created_at FROM fiaon_firmen_log
-     WHERE firma_id = ${firmaId} AND art = 'anruf' ORDER BY created_at DESC LIMIT 1`.catch(() => [])) as any[]) : [];
+    SELECT CASE WHEN art = 'protokoll' THEN 'protokoll' ELSE ergebnis END AS ergebnis, agent_name, created_at FROM fiaon_firmen_log
+     WHERE firma_id = ${firmaId} AND art IN ('anruf', 'protokoll') ORDER BY (art = 'anruf') DESC, created_at DESC LIMIT 1`.catch(() => [])) as any[]) : [];
   const faellig = a?.faellig_am ? String(a.faellig_am instanceof Date ? a.faellig_am.toISOString() : a.faellig_am).slice(0, 10) : null;
   return {
     ...anrufTextBauen({

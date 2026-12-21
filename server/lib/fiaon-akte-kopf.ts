@@ -19,7 +19,7 @@ import { sqlPool } from "./db-pool";
 import { berlinToday } from "./fiaon-time";
 import { angebotKontakt, telefonSchluessel, kontaktErgebnisLesen, KONTAKT_TEXT, ANGEBOT_ART_TEXT, angebotArt } from "../../shared/fiaon-global-backoffice";
 import { kapitalCAnfrageAus, kapitalCAnfrageWartet } from "../../shared/fiaon-global-angebot-kapital-c-anfrage";
-import { ANRUF_ERGEBNIS_TEXT } from "../../shared/fiaon-global-lead";
+import { ANRUF_ERGEBNIS_TEXT, PROTOKOLL_WORT, protokollOhneRahmen } from "../../shared/fiaon-global-lead";
 import { globalOfficeAuftragPfad } from "../../shared/fiaon-global-wege";
 import {
   angebotGruppe, kopfAngebotWaehlen, kopfAngebotZeile, naechsterRueckruf, letztesGespraech, vornameAus, tagWort,
@@ -31,6 +31,8 @@ export type { AkteKopf };
 export interface KopfKarte {
   id: number; person_id?: unknown; email?: unknown; telefon?: unknown; status?: unknown;
   wiedervorlage?: unknown; rueckruf_um?: unknown;
+  /** E-611: wem der Rückruf gehört (Justins Anrufseite) — leer = der zuständigen Person wie bisher. */
+  rueckruf_agent_id?: unknown;
 }
 
 // ── kleine Helfer ────────────────────────────────────────────────────────────
@@ -62,6 +64,11 @@ const berlinTagVon = (isoText: string): string | null => { const d = new Date(is
 const RUECKRUF_IM_TEXT = /Rückruf vereinbart:/;
 /** Statusse der Karte, in denen die Wiedervorlage noch etwas bedeutet (wie die Arbeitsliste im Raum Firmen). */
 const KARTE_LAEUFT = new Set(["neu", "in_arbeit", "wiedervorlage", "termin"]);
+/**
+ * E-611: „kein Interesse“ und „Nummer falsch“ — dort steht kein Rückruf mehr im Kopf. Nötig, weil der Rückruf einer ANDEREN Person
+ * seither in der Datenbank stehen bleibt (firmaAnrufSpeichern); vorher löschte ihn jedes Ergebnis.
+ */
+const KARTE_ZU = new Set(["kein_interesse", "ungueltig"]);
 
 /** Gehört das Angebot (Kontakt) zu dieser Karte? Nur zum Lesen. */
 export function angebotGehoertZurKarte(
@@ -110,11 +117,12 @@ export async function akteKopfFuerKarte(karte: KopfKarte, opts: { darfAngebote: 
                                        OR REGEXP_REPLACE(a.kunde::text, '\\D', '', 'g') LIKE ${`%${t9 ?? "-"}%`})))
        ORDER BY a.id DESC
        LIMIT 20`.catch(fehlt("die Angebote")) as Promise<any[]> : Promise.resolve([] as any[]),
-    // Die Anrufe der Karte (die letzten 10) — Ergebnis, Notiz, wer.
+    // Die Anrufe der Karte (die letzten 10) — Ergebnis, Notiz, wer. E-611: dazu die Gesprächsprotokolle (eigene Art) — sie sind nur
+    // zu sehen, wenn sie das jüngste Gespräch sind; Ergebnis und Rückruf kommen immer aus dem jüngsten Anruf.
     sqlPool`
-      SELECT ergebnis, notiz, agent_name, created_at FROM fiaon_firmen_log
-       WHERE firma_id = ${firmaId} AND art = 'anruf'
-       ORDER BY created_at DESC LIMIT 10`.catch(fehlt("die Anrufe")) as Promise<any[]>,
+      SELECT art, ergebnis, notiz, agent_name, created_at FROM fiaon_firmen_log
+       WHERE firma_id = ${firmaId} AND art IN ('anruf', 'protokoll')
+       ORDER BY created_at DESC LIMIT 20`.catch(fehlt("die Anrufe")) as Promise<any[]>,
     // Der nächste gebuchte Termin: über das Lead-Gespräch (Termin ↔ Firma) oder über die Person (Global, Gründer).
     sqlPool`
       SELECT t.id, t.beginn, ag.name AS bei
@@ -167,6 +175,10 @@ export async function akteKopfFuerKarte(karte: KopfKarte, opts: { darfAngebote: 
   for (const l of log) {
     const am = iso(l.created_at);
     if (!am) continue;
+    if (l.art === "protokoll") {
+      gespraeche.push({ am, ergebnis: PROTOKOLL_WORT, wer: vornameAus(l.agent_name), notiz: protokollOhneRahmen(l.notiz) || null, quelle: "karte" });
+      continue;
+    }
     const e = String(l.ergebnis ?? "");
     gespraeche.push({ am, ergebnis: `Anruf: ${ANRUF_ERGEBNIS_TEXT[e] ?? (e || "ohne Ergebnis")}`, wer: vornameAus(l.agent_name), notiz: l.notiz ? String(l.notiz) : null, quelle: "karte" });
   }
@@ -181,12 +193,15 @@ export async function akteKopfFuerKarte(karte: KopfKarte, opts: { darfAngebote: 
 
   // ── Rückrufe: an der Karte (mit Uhrzeit oder ohne), an einem offenen Angebot, sonst die Wiedervorlage ──
   const rueckrufe: KopfRueckrufEin[] = [];
-  const letzterAnruf = log[0] ?? null;
+  const letzterAnruf = log.find((l) => l.art !== "protokoll") ?? null;
   const vereinbartVon = letzterAnruf && RUECKRUF_IM_TEXT.test(String(letzterAnruf.notiz ?? "")) ? vornameAus(letzterAnruf.agent_name) : null;
   const rUm = karte.rueckruf_um ? new Date(String(karte.rueckruf_um instanceof Date ? karte.rueckruf_um.toISOString() : karte.rueckruf_um)) : null;
   const kStatus = String(karte.status ?? "");
-  if (rUm && !Number.isNaN(rUm.getTime())) {
-    rueckrufe.push({ tag: berlinToday(rUm), zeit: berlinUhr(rUm), wer: vereinbartVon ?? vornameAus(letzterAnruf?.agent_name), quelle: "karte" });
+  if (rUm && !Number.isNaN(rUm.getTime()) && !KARTE_ZU.has(kStatus)) {
+    // E-611: Gehört der Rückruf einer bestimmten Person, steht IHR Name da — ein späterer Anruf eines Kollegen ändert das nicht.
+    const rVon = Number(karte.rueckruf_agent_id) || 0;
+    const [ra] = rVon > 0 ? ((await sqlPool`SELECT name FROM fiaon_agents WHERE id = ${rVon}`.catch(() => [])) as any[]) : [];
+    rueckrufe.push({ tag: berlinToday(rUm), zeit: berlinUhr(rUm), wer: vornameAus(ra?.name) ?? vereinbartVon ?? vornameAus(letzterAnruf?.agent_name), quelle: "karte" });
   } else if (KARTE_LAEUFT.has(kStatus) && isoTag(karte.wiedervorlage)) {
     rueckrufe.push({ tag: isoTag(karte.wiedervorlage)!, zeit: null, wer: vereinbartVon, quelle: vereinbartVon ? "karte" : "wiedervorlage" });
   }

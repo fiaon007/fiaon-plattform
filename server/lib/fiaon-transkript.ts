@@ -34,15 +34,32 @@ export function transkriptKonfiguriert(): boolean {
 }
 
 /**
+ * E-611 (21.12.2026): Liegt diese Aufnahme wirklich bei Twilio? Beim Abholen gehen die Zugangsdaten des Twilio-Kontos mit —
+ * VORHER an jede Adresse, die in recording_url stand, und dorthin schrieb der öffentliche Rückruf /telefon/aufnahme alles, was
+ * ankam. NACHHER nur https://api.twilio.com (ohne eigenen Port, ohne Zugangsdaten in der Adresse); gemessen am 21.12.2026: alle
+ * gespeicherten Aufnahmen liegen dort. Rein.
+ */
+export function istTwilioAufnahme(adresse: unknown): boolean {
+  try {
+    const u = new URL(String(adresse ?? "").trim());
+    return u.protocol === "https:" && u.hostname === "api.twilio.com" && !u.port && !u.username && !u.password;
+  } catch { return false; }
+}
+
+/**
  * Audio → Text.
  *
  * @param quelle URL der Aufnahme (Twilio liefert sie als MP3/WAV).
+ * @param opts.sprache „de“ (Vorgabe) oder „erkennen“ — dann hört Whisper die Sprache selbst heraus (E-611: englische Leads).
  */
 export async function transkribiere(
-  quelle: string,
+  quelle: string, opts: { sprache?: "de" | "erkennen" } = {},
 ): Promise<{ ok: boolean; text?: string; grund?: string; pause?: boolean }> {
   if (!transkriptKonfiguriert()) {
     return { ok: false, grund: "Für die Transkription fehlt der Schlüssel OPENAI_API_KEY." };
+  }
+  if (!istTwilioAufnahme(quelle)) {
+    return { ok: false, grund: "Die Aufnahme liegt nicht bei Twilio — sie wird nicht abgeholt." };
   }
   try {
     // Twilio-Aufnahmen liegen hinter Basic-Auth des Kontos.
@@ -64,7 +81,7 @@ export async function transkribiere(
     const form = new FormData();
     form.append("file", new Blob([bytes], { type: "audio/mpeg" }), "anruf.mp3");
     form.append("model", "whisper-1");
-    form.append("language", "de");
+    if (opts.sprache !== "erkennen") form.append("language", "de");
     const res = await openaiFetch("transkript", "/audio/transcriptions", {
       method: "POST",
       headers: { Authorization: `Bearer ${process.env.OPENAI_API_KEY}` },
@@ -176,23 +193,76 @@ export async function zusammenfassen(
   }
 }
 
+// „Da“ wird gemerkt, „nicht da“ nicht (die Tabelle kommt mit Migration 145). Gefragt wird im Katalog statt mit einer Abfrage, die
+// scheitert: In einer Transaktion risse die sonst alles mit, was der Aufrufer schon getan hat.
+let dialerTabelleDa = false;
+/**
+ * E-611: Kam dieser Anruf von Justins Anrufseite (/chef/s/global-anrufen)? Dann steht zu ihm eine Zeile in fiaon_dialer_anruf, und
+ * Folgen (Aufgaben, Ergebnis, Rückruf, WhatsApp) bestimmt DIESE Seite — nicht zusätzlich die allgemeine Kette. Wirft nie.
+ */
+export async function istDialerAnruf(callId: number, lauf: Lauf = sqlPool): Promise<boolean> {
+  if (!dialerTabelleDa) {
+    const [t] = (await lauf`SELECT to_regclass('public.fiaon_dialer_anruf') IS NOT NULL AS da`.catch(() => [])) as any[];
+    if (!t?.da) return false;
+    dialerTabelleDa = true;
+  }
+  const [z] = (await lauf`SELECT 1 AS ja FROM fiaon_dialer_anruf WHERE call_id = ${callId} LIMIT 1`.catch(() => [])) as any[];
+  return !!z;
+}
+
+/** E-611: Hat der Lead zu diesem Anruf auf Englisch angefragt? Nur bei einem Firmen-Lead — alle anderen Gespräche bleiben „de“. */
+async function abschriftSprache(callId: number, lauf: Lauf): Promise<"de" | "erkennen"> {
+  const [c] = (await lauf`SELECT to_jsonb(k)->>'firma_id' AS firma_id FROM fiaon_calls k WHERE k.id = ${callId}`.catch(() => [])) as any[];
+  if (!c?.firma_id) return "de";
+  const [z] = (await lauf`
+    SELECT (a.text ~ '(^|\\n)Sprache:\\s*Englisch') AS englisch
+      FROM (SELECT firma_id, anfrage_id FROM fiaon_lead_weg
+            UNION SELECT firma_id, anfrage_id FROM fiaon_lead_takt
+            UNION SELECT firma_id, anfrage_id FROM fiaon_lead_gespraech WHERE anfrage_id IS NOT NULL) x
+      JOIN fiaon_anfragen a ON a.id = x.anfrage_id AND a.art = 'global'
+     WHERE x.firma_id = ${Number(c.firma_id)}
+     ORDER BY a.created_at DESC LIMIT 1`.catch(() => [])) as any[];
+  return z?.englisch ? "erkennen" : "de";
+}
+
 /**
  * Der ganze Weg für einen Anruf: Aufnahme holen, transkribieren,
  * zusammenfassen, in die Akte schreiben.
  *
  * Wirft nie. Jeder Fehlerpfad hinterlässt einen nachvollziehbaren Zustand am
  * Anruf-Datensatz, aus dem sich der Vorgang wiederholen lässt.
+ *
+ * E-611: Ist der Anruf danach ENTSCHIEDEN (Protokoll da, gescheitert oder widersprochen), erfährt es Justins Anrufseite — sie liest
+ * die Abschrift aus und schlägt Ergebnis, Rückruf und Aufgaben vor. Nicht bei „liegt noch“ (KI-Pause, läuft gerade): Dann kommt
+ * derselbe Anruf über den Takt noch einmal hier vorbei. Das Anstoßen wird nicht abgewartet und kann die Kette nie stören.
  */
 export async function anrufNachbereiten(
   callId: number, lauf: Lauf = sqlPool,
   /** nurOffen: nur greifen, wenn der Anruf noch 'offen' ist (oder 'laeuft' seit 15 Min.) — der Takt nimmt nie einen, der inzwischen fertig ist. */
   opts: { nurOffen?: boolean } = {},
 ): Promise<{ ok: boolean; grund?: string }> {
+  const { liegt, ...erg } = await nachbereiten(callId, lauf, opts);
+  if (!liegt) dialerAnstossen(callId);
+  return erg;
+}
+
+/** Läuft nebenher und deshalb immer über den Pool — die Verbindung des Aufrufers kann längst zurückgegeben sein. */
+function dialerAnstossen(callId: number): void {
+  void (async () => {
+    if (!(await istDialerAnruf(callId))) return;
+    await (await import("./fiaon-global-dialer-ki")).firmenAnrufAuswerten(callId);
+  })().catch((e) => console.error(`[TRANSKRIPT] Anrufseite, Anruf ${callId}:`, String((e as Error)?.message ?? e).slice(0, 200)));
+}
+
+/** `liegt` = der Anruf ist noch nicht entschieden (unbekannt, KI-Pause, wird gerade bearbeitet). */
+async function nachbereiten(
+  callId: number, lauf: Lauf, opts: { nurOffen?: boolean },
+): Promise<{ ok: boolean; grund?: string; liegt?: boolean }> {
   const [c] = (await lauf`
     SELECT id, person_id, ref, recording_url, transkript, agent_id, transkript_status, ohne_aufzeichnung_am
       FROM fiaon_calls WHERE id = ${callId}
   `) as any[];
-  if (!c) return { ok: false, grund: "Anruf nicht gefunden." };
+  if (!c) return { ok: false, grund: "Anruf nicht gefunden.", liegt: true };
   // ── DATENSCHUTZ (Nachprüfung 27.09.2026, E-246) ──────────────────────────
   // Hat der Kunde der Aufzeichnung widersprochen (ohne_aufzeichnung_am bzw.
   // transkript_status 'entfaellt'), wird NICHTS abgeschrieben, zusammengefasst
@@ -219,7 +289,7 @@ export async function anrufNachbereiten(
     await lauf`
       UPDATE fiaon_calls SET transkript_status = 'offen', transkript_grund = ${grund.slice(0, 300)}, updated_at = NOW()
        WHERE id = ${callId} AND transkript_status IS DISTINCT FROM 'entfaellt' AND ohne_aufzeichnung_am IS NULL`;
-    return { ok: false, grund };
+    return { ok: false, grund, liegt: true };
   };
   if (await kiPausiert()) return liegenLassen(kiPauseMeldung((await kiPauseLesen()).art));
 
@@ -234,11 +304,11 @@ export async function anrufNachbereiten(
        AND transkript_status IS DISTINCT FROM 'entfaellt' AND ohne_aufzeichnung_am IS NULL
        AND (${!opts.nurOffen}::boolean OR transkript_status = 'offen' OR transkript_status = 'laeuft')
     RETURNING id`) as any[];
-  if (!anspruch) return { ok: false, grund: "Dieser Anruf wird gerade schon nachbereitet." };
+  if (!anspruch) return { ok: false, grund: "Dieser Anruf wird gerade schon nachbereitet.", liegt: true };
 
   let text = c.transkript as string | null;
   if (!text) {
-    const t = await transkribiere(String(c.recording_url));
+    const t = await transkribiere(String(c.recording_url), { sprache: await abschriftSprache(callId, lauf) });
     if (!t.ok && t.pause) return liegenLassen(t.grund ?? "KI pausiert");
     if (!t.ok) {
       await lauf`
@@ -312,14 +382,18 @@ export async function anrufInDieAkte(callId: number, lauf: Lauf = sqlPool): Prom
       FROM fiaon_calls c LEFT JOIN fiaon_agents a ON a.id = c.agent_id WHERE c.id = ${callId}`) as any[];
   if (!c || (!c.ref && !c.firma_id) || !c.zusammenfassung || c.ohne_aufzeichnung_am || c.transkript_status !== "fertig") return false;
   const marke = `(Anruf #${c.id} · ${berlinDatum(c.beginn)} · ${c.richtung === "eingehend" ? "eingehend" : "ausgehend"} · ${dauerText(c.dauer_sek)})`;
-  // E-595: Firmen-Lead (FIAON Global, ohne Person) — das Protokoll in den Firmenverlauf, genau einmal.
+  // E-595: Firmen-Lead (FIAON Global) — das Protokoll in den Firmenverlauf, genau einmal.
+  // E-611, vorher → nachher: art 'anruf' mit ergebnis 'protokoll' → eigene art 'protokoll' ohne Ergebnis. Die Zeile kommt Sekunden bis
+  // Tage nach dem Ergebnis-Klick und war dann „der jüngste Anruf“: Der Nachfass lief trotz „Interesse“ weiter, die Stand-Leiste
+  // zeigte „protokoll“, jeder Anruf zählte doppelt. Ihre Zeit ist jetzt der BEGINN des Gesprächs statt „jetzt“ — sie steht im Verlauf
+  // da, wo gesprochen wurde, und ein spätes Protokoll (KI-Pause) sieht nicht aus wie eine Reaktion auf eine neuere Nachricht.
   if (c.firma_id) {
     const [fda] = (await lauf`SELECT 1 FROM fiaon_firmen_log WHERE firma_id = ${c.firma_id} AND notiz LIKE ${`%(Anruf #${c.id} ·%`} LIMIT 1`.catch(() => [])) as any[];
     if (!fda) {
       await lauf`
-        INSERT INTO fiaon_firmen_log (firma_id, agent_id, agent_name, art, ergebnis, notiz)
-        VALUES (${c.firma_id}, ${c.agent_id}, ${c.agent_name ?? "System"}, 'anruf', 'protokoll',
-                ${`Telefonat — automatisch protokolliert:\n${c.zusammenfassung}\n\n${marke}`})`.catch(() => {});
+        INSERT INTO fiaon_firmen_log (firma_id, agent_id, agent_name, art, ergebnis, notiz, created_at)
+        VALUES (${c.firma_id}, ${c.agent_id}, ${c.agent_name ?? "System"}, 'protokoll', NULL,
+                ${`Telefonat — automatisch protokolliert:\n${c.zusammenfassung}\n\n${marke}`}, COALESCE(${c.beginn}::timestamptz, NOW()))`.catch((e) => console.error("[TRANSKRIPT] Firmenverlauf:", String(e).slice(0, 160)));
       await lauf`UPDATE fiaon_firmen_leads SET letzter_kontakt = GREATEST(COALESCE(letzter_kontakt, '-infinity'::timestamptz), ${c.beginn}::timestamptz), updated_at = NOW() WHERE id = ${c.firma_id}`.catch(() => {});
     }
     if (!c.ref) return true;
@@ -353,14 +427,23 @@ function naechsterWerktag(): string {
   return d.toISOString().slice(0, 10);
 }
 
-/** Die Aufgaben aus dem Gespräch als Office-Aufgaben für den, der telefoniert hat (je Aufgabe einmal: Schlüssel anruf:<id>:<n>). */
+/**
+ * Die Aufgaben aus dem Gespräch als Office-Aufgaben für den, der telefoniert hat (je Aufgabe einmal: Schlüssel anruf:<id>:<n>).
+ * E-611: Hat der Inhaber telefoniert, kommen sie auf SEIN Brett — vorher bekam sie der erste Vertriebsleiter, weil Justins Konto als
+ * Testkonto in keiner Zuteilung vorkommt. Bei einem Anruf von Justins Anrufseite legt diese Funktion NICHTS an: Dort liest die Seite
+ * selbst die Aufgaben aus dem Gespräch (sonst stünde jede doppelt da).
+ */
 export async function anrufAufgabenAnlegen(callId: number, aufgaben: GespraechsAufgabe[], lauf: Lauf = sqlPool): Promise<number> {
   if (!aufgaben.length) return 0;
   const [c] = (await lauf`
-    SELECT id, person_id, ref, agent_id, status, beginn, LENGTH(COALESCE(transkript, '')) AS laenge, zusammenfassung
+    SELECT id, person_id, ref, agent_id, status, beginn, LENGTH(COALESCE(transkript, '')) AS laenge, zusammenfassung, firma_id
       FROM fiaon_calls WHERE id = ${callId}`) as any[];
   // Nur echte Gespräche: keine Mailbox-Nachricht (die hat ihren eigenen Rückruf-Auftrag), keine Zwei-Satz-Anrufe.
   if (!c?.agent_id || c.status === "verpasst" || Number(c.laenge) < 300) return 0;
+  if (await istDialerAnruf(callId, lauf)) return 0;
+  const { istInhaberKonto } = await import("./fiaon-inhaber-konto");
+  const inhaber = await istInhaberKonto(Number(c.agent_id), lauf);
+  const link = await aufgabenLink(c, inhaber, lauf);
   const { auftragFuerKunden } = await import("../routes/fiaon-betreiber-todo");
   let n = 0;
   for (let i = 0; i < aufgaben.length; i++) {
@@ -371,12 +454,28 @@ export async function anrufAufgabenAnlegen(callId: number, aufgaben: GespraechsA
       text: [`Aus dem Gespräch vom ${berlinDatum(c.beginn)} (Anruf #${c.id}), automatisch erkannt.`, "", String(c.zusammenfassung ?? "").slice(0, 1500)].join("\n"),
       faelligAm: a.faellig ?? naechsterWerktag(), dringend: false, schluessel: `anruf:${c.id}:${i + 1}`,
       bereich: "sonstiges", quelle: "telefon", autorName: "Gesprächsprotokoll (KI)",
-      link: c.ref ? `/akte/${encodeURIComponent(String(c.ref))}` : "/agent",
-      agentId: Number(c.agent_id),
+      link,
+      ...(inhaber ? { anBetreiber: true } : { agentId: Number(c.agent_id) }),
       anlageText: "Aus dem Gesprächsprotokoll: Die KI hat diese Aufgabe im Telefonat erkannt.",
     } as any).then(() => { n++; }).catch((e: unknown) => console.error("[TRANSKRIPT] Aufgabe:", e));
   }
   return n;
+}
+
+/**
+ * Wohin die Aufgabe führt: zur Akte; ohne Akte zur Lead-Karte — für den Inhaber auf seiner Anrufseite (nur Leads von FIAON Global
+ * stehen dort), sonst im Raum Firmen. Vorher führte eine Aufgabe zu einem Lead nur auf die Startseite.
+ */
+async function aufgabenLink(c: { ref?: unknown; firma_id?: unknown }, inhaber: boolean, lauf: Lauf): Promise<string> {
+  if (c.ref) return `/akte/${encodeURIComponent(String(c.ref))}`;
+  const firmaId = Number(c.firma_id) || 0;
+  if (!firmaId) return "/agent";
+  if (inhaber) {
+    const [f] = (await lauf`
+      SELECT (global_am IS NOT NULL OR COALESCE(quelle, '') = 'global') AS global FROM fiaon_firmen_leads WHERE id = ${firmaId}`.catch(() => [])) as any[];
+    if (f?.global) return `/chef/s/global-anrufen?lead=k${firmaId}`;
+  }
+  return `/agent/firmen?firma=${firmaId}`;
 }
 
 /** Der Nachlauf: Anrufe, deren Transkript offen ist oder deren Nachbereitung liegen blieb. */

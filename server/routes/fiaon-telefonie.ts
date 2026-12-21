@@ -18,7 +18,11 @@ import {
 } from "../lib/fiaon-softphone";
 import { DOKUMENTE, dokumentInhalt, dokumentStand, istDokumentArt } from "../lib/fiaon-dokumente";
 import { gespraechsblatt } from "../lib/fiaon-gespraechsblatt";
-import { anrufNachbereiten } from "../lib/fiaon-transkript";
+import { anrufNachbereiten, istDialerAnruf, istTwilioAufnahme } from "../lib/fiaon-transkript";
+import type { NummernPerson } from "../lib/fiaon-anruf-zuordnung";
+import { landAusTelefon } from "@shared/fiaon-global-lead";
+import { angebotKontakt } from "@shared/fiaon-global-backoffice";
+import { DIALER_QUELLE } from "@shared/fiaon-global-dialer";
 import { ergebnisNachbereiten, istErgebnis } from "../lib/fiaon-kontakt-ergebnis";
 import { absoluteUrl } from "../fiaon-base-url";
 import { sorgeFuerAkte } from "../lib/fiaon-akte-anker";
@@ -181,6 +185,113 @@ router.get("/telefon/wem", requireAgent, async (req: AgentRequest, res: Response
   }
 });
 
+// ═══════════════════════════════════════════════════════════════════════════
+// E-611 (21.12.2026): DER ANRUF ZU EINER LEAD-KARTE — die Karte sagt, wem er gehört
+//
+// Seit dem 16.08.2026 folgt jeder Anruf der gewählten NUMMER, weil die offene Kundenkarte oft nicht zur Nummer passte. Für Leads von
+// FIAON Global ist das die falsche Richtung: Dieselbe Handynummer steht oft auch an einer anderen Person (21.12.2026
+// nachgesehen), und dann hing das Gespräch über die US-Firma an einer Privatakte — oder, ohne Bestellung, an gar keiner.
+//
+// NACHHER: Schickt die Oberfläche die Karte mit (firmaId, oder ein Angebot ohne Karte), gilt die KARTE — aber nur, wenn die gewählte
+// Nummer wirklich ihre ist. Damit bleibt die Regel vom 16.08. gewahrt (nie eine Aufnahme an der falschen Akte): Passt die Nummer
+// nicht, wird nicht gewählt. Die Person ist die der Karte oder niemand, nie eine fremde mit derselben Nummer; eine Akte (ref) gibt
+// es nur beim Global-Mandat, nie die Privatbestellung.
+// ═══════════════════════════════════════════════════════════════════════════
+interface KartenZiel {
+  ok: true;
+  firma: { firmaId: number; firma: string } | null;
+  person: NummernPerson | null;
+  /** So heißt der Lead in der Anzeige. */
+  name: string;
+  /** Die Nummer, wie sie geprüft wird — international, sobald die Karte das hergibt („0049 …“, „+49 (0) …“). */
+  nummer: string;
+  /** Das Land für eine national geschriebene Nummer — nur, was irgendwo steht, nie geraten. */
+  land: string | null;
+}
+type KartenFehler = { ok: false; code: number; grund: string };
+
+/** Dieselbe Nummer? Die letzten neun Ziffern — bei kürzeren (Ortsnummern) die ganze ohne führende Null. Rein. */
+export function gleicheNummer(a: unknown, b: unknown): boolean {
+  const kern = (v: unknown) => String(v ?? "").replace(/\D/g, "").replace(/^0+/, "");
+  const x = kern(a), y = kern(b);
+  if (x.length < 6 || y.length < 6) return false;
+  if (x.length >= 9 && y.length >= 9) return x.slice(-9) === y.slice(-9);
+  return x.length > y.length ? x.endsWith(y) : y.endsWith(x);
+}
+
+async function kartenZiel(ein: { firmaId: number | null; angebotId: number | null; nummer: string }): Promise<KartenZiel | KartenFehler> {
+  let firma: KartenZiel["firma"] = null;
+  let name = "";
+  let telefon = "";
+  let email: string | null = null;
+  let personRoh: number | null = null;
+  let ort: string | null = null;
+  if (ein.firmaId) {
+    const [f] = (await sqlPool`SELECT id, firma, ansprechpartner, telefon, email, person_id, ort FROM fiaon_firmen_leads WHERE id = ${ein.firmaId}`) as any[];
+    if (!f) return { ok: false, code: 404, grund: "Diesen Lead gibt es nicht mehr. Bitte lade die Seite neu." };
+    firma = { firmaId: Number(f.id), firma: String(f.firma ?? "").trim() || "Firma" };
+    name = String(f.ansprechpartner ?? "").trim() || firma.firma;
+    telefon = String(f.telefon ?? "").trim();
+    email = f.email ? String(f.email) : null;
+    personRoh = f.person_id != null ? Number(f.person_id) : null;
+    ort = f.ort ? String(f.ort) : null;
+  } else {
+    // Ein Angebot ohne Lead-Karte: der Kontakt steht im Angebot, sonst an seiner Person.
+    const [a] = (await sqlPool`
+      SELECT a.id, a.kunde, a.person_id, p.primary_phone, p.primary_email
+        FROM fiaon_global_angebote a LEFT JOIN fiaon_persons p ON p.id = a.person_id WHERE a.id = ${ein.angebotId}`) as any[];
+    if (!a) return { ok: false, code: 404, grund: "Dieses Angebot gibt es nicht mehr. Bitte lade die Seite neu." };
+    const k = angebotKontakt(a.kunde);
+    name = k.name !== "—" ? k.name : k.firma ?? "Kontakt zum Angebot";
+    telefon = k.telefon ?? String(a.primary_phone ?? "").trim();
+    email = k.email ?? (a.primary_email ? String(a.primary_email) : null);
+    personRoh = a.person_id != null ? Number(a.person_id) : null;
+  }
+  if (!telefon) return { ok: false, code: 400, grund: `Bei ${name} steht keine Telefonnummer.` };
+  if (!gleicheNummer(ein.nummer, telefon)) {
+    return { ok: false, code: 400, grund: `Diese Nummer steht nicht bei ${name}. Bitte lade den Lead neu und ruf von dort an.` };
+  }
+
+  // „Nicht mehr kontaktieren“ (E-580) ist eine Wand. Lässt sich die Sperre nicht lesen, wird nicht gewählt: Ein zweiter Klick kostet
+  // nichts, ein Anruf bei jemandem, der keinen mehr will, schon.
+  try {
+    const { kontaktSperreFinden } = await import("../lib/fiaon-kontakt-sperre");
+    const sperre = await kontaktSperreFinden({ firmaId: ein.firmaId, personId: personRoh, email, telefon });
+    if (sperre) return { ok: false, code: 403, grund: `Nicht mehr kontaktieren: ${sperre.satz}.` };
+  } catch (e) {
+    console.error("[TELEFON] Kontakt-Sperre vor dem Wählen:", String((e as Error)?.message ?? e).slice(0, 160));
+    return { ok: false, code: 503, grund: "Die Kontakt-Sperre ließ sich gerade nicht prüfen. Bitte gleich noch einmal klicken." };
+  }
+
+  let person: KartenZiel["person"] = null;
+  let personLand: string | null = null;
+  if (personRoh) {
+    const { personWurzel } = await import("../lib/fiaon-auftraege");
+    const id = (await personWurzel(personRoh).catch(() => null)) ?? personRoh;
+    const [p] = (await sqlPool`
+      SELECT p.id, p.country,
+             COALESCE(NULLIF(TRIM(CONCAT_WS(' ', p.first_name, p.last_name)), ''), p.company_name, p.contact_name) AS name,
+             (SELECT g.ref FROM fiaon_global_auftraege g
+               WHERE g.person_id = p.id AND g.status <> 'storniert'
+               ORDER BY (g.status = 'gestartet') DESC, g.created_at DESC LIMIT 1) AS ref
+        FROM fiaon_persons p WHERE p.id = ${id}`) as any[];
+    if (p) {
+      person = { personId: Number(p.id), name: String(p.name ?? "").trim() || name, ref: p.ref ?? null, quelle: "global" };
+      personLand = p.country ? String(p.country) : null;
+    }
+  }
+
+  // Das Land zählt nur für eine national geschriebene Nummer („0170 …“): Anfrage, Karte (bei Global steht es im Feld „ort“), Person.
+  const [anfrage] = ein.firmaId ? ((await sqlPool`
+    SELECT a.land FROM fiaon_lead_weg w JOIN fiaon_anfragen a ON a.id = w.anfrage_id
+     WHERE w.firma_id = ${ein.firmaId} AND COALESCE(a.land, '') <> '' ORDER BY a.created_at DESC LIMIT 1`.catch(() => [])) as any[]) : [];
+  const land = [anfrage?.land, ort, personLand].map((l) => String(l ?? "").trim().toUpperCase()).find((l) => /^[A-Z]{2}$/.test(l)) ?? null;
+  return {
+    ok: true, firma, person, name, land,
+    nummer: landAusTelefon(ein.nummer).e164 ?? landAusTelefon(telefon).e164 ?? ein.nummer,
+  };
+}
+
 /**
  * POST /telefon/ausweis — der kurzlebige Zugang für das Browser-SDK.
  *
@@ -278,14 +389,22 @@ router.post("/telefon/ausweis", requireAgent, async (req: AgentRequest, res: Res
     // Vorwahl zu einer unvollständigen Nummer passt. Fehlt er, verweigert
     // `wahlPruefen` — und das ist die richtige Richtung.
     let kundenLand: string | null = null;
-    const vorschlagId = Number(req.body?.personId) || 0;
+    // E-611: Kommt der Anruf von einer Lead-Karte (oder einem Angebot ohne Karte), gilt die Karte — geprüft in kartenZiel.
+    const ausDialer = req.body?.quelle === DIALER_QUELLE && ["vertriebsleiter", "admin"].includes(rolle);
+    const firmaIdBody = Number(req.body?.firmaId) || null;
+    const angebotIdBody = Number(req.body?.angebotId) || null;
+    const karte = firmaIdBody || angebotIdBody
+      ? await kartenZiel({ firmaId: firmaIdBody, angebotId: angebotIdBody, nummer: nummerRoh }) : null;
+    if (karte && !karte.ok) return ablehnen(karte.grund, karte.code);
+    const vorschlagId = karte ? 0 : Number(req.body?.personId) || 0;
+    if (karte) kundenLand = karte.land;
     if (vorschlagId > 0) {
       const [pl] = (await sqlPool`
         SELECT country FROM fiaon_persons WHERE id = ${vorschlagId}
       `.catch(() => [])) as any[];
       kundenLand = pl?.country ?? null;
     }
-    const pruefung = await wahlPruefen(nummerRoh, sqlPool, kundenLand);
+    const pruefung = await wahlPruefen(karte ? karte.nummer : nummerRoh, sqlPool, kundenLand);
     if (!pruefung.erlaubt) return ablehnen(pruefung.grund!, 400);
 
     // ══════════════════════════════════════════════════════════════════════
@@ -343,16 +462,20 @@ router.post("/telefon/ausweis", requireAgent, async (req: AgentRequest, res: Res
     // Wahlprotokoll, damit man sieht, wie oft nebenher gewählt wird.
     // ══════════════════════════════════════════════════════════════════════
     const { anrufZuordnen, nummerMerken, akteRefFuerPerson } = await import("../lib/fiaon-anruf-zuordnung");
-    const zuordnung = await anrufZuordnen(pruefung.nummer!, personId);
+    const zuordnung: Awaited<ReturnType<typeof anrufZuordnen>> = karte
+      ? { person: karte.person, mehrdeutig: false, kandidaten: [], anzeige: `Du rufst ${karte.name} an.`, widerspruch: false, gemeint: personId }
+      : await anrufZuordnen(pruefung.nummer!, personId);
     // E-595 (18.12.2026): Kennt das System die Nummer NICHT, aber die Karte eines Kunden ist offen, gehört der Anruf zur
     // Karte — und die Nummer wird gemerkt (vorher hing so ein Gespräch an keiner Akte). Kennt es die Nummer, gilt weiter
     // die Nummer (Fund 16.08.2026: nebenher gewählte Nummern).
-    const ueberKarte = !zuordnung.person && !!personId && personId > 0;
+    const ueberKarte = !karte && !zuordnung.person && !!personId && personId > 0;
     const echtePersonId = zuordnung.person?.personId ?? (ueberKarte ? personId : null);
     const akteRef = zuordnung.person?.ref ?? (ueberKarte ? await akteRefFuerPerson(personId!) : null);
     // E-595: Gehört die Nummer zu keiner Person, aber zu einem Firmen-Lead → das Protokoll geht in dessen Firmenverlauf.
+    // E-611: ebenso, wenn die Person gar keine Akte hat (Lead mit Person, ohne Bestellung, ohne Mandat) — vorher stand das
+    // Gespräch dann in keinem Verlauf. Mit Lead-Karte steht die Firma fest.
     const { firmaZurNummer } = await import("../lib/fiaon-anruf-zuordnung");
-    const firmaTreffer = !echtePersonId ? await firmaZurNummer(pruefung.nummer!) : null;
+    const firmaTreffer = karte ? karte.firma : !echtePersonId || !akteRef ? await firmaZurNummer(pruefung.nummer!) : null;
 
     // Die Zugriffsprüfung gilt für die Person, die WIRKLICH angerufen wird.
     // Vorher wurde die offene Karte geprüft — man konnte also einen fremden
@@ -406,11 +529,23 @@ router.post("/telefon/ausweis", requireAgent, async (req: AgentRequest, res: Res
       INSERT INTO fiaon_calls (person_id, ref, agent_id, nummer, status, von_nummer,
                                zuordnung_herkunft, firma_id)
       VALUES (${echtePersonId}, ${akteRef}, ${req.agent!.id},
-              ${pruefung.nummer!}, 'gewaehlt', ${absender || null}, ${ueberKarte ? "karte" : "gewaehlt"},
+              ${pruefung.nummer!}, 'gewaehlt', ${absender || null}, ${ueberKarte || karte ? "karte" : "gewaehlt"},
               ${firmaTreffer?.firmaId ?? null})
       RETURNING id
     `) as any[];
     if (ueberKarte && echtePersonId) void nummerMerken(echtePersonId, pruefung.nummer!, `anruf:karte:${req.agent!.id}`).catch(() => {});
+    // E-611: Von Justins Anrufseite? Dann bekommt der Anruf seine Zeile dort (KI, Ergebnis, Vorschläge). Sie entsteht VOR dem Wählen,
+    // damit jeder spätere Schritt weiß, wohin er gehört — aber ein Anruf wartet nie länger als anderthalb Sekunden darauf.
+    if (ausDialer) {
+      const anlegen = import("../lib/fiaon-global-dialer")
+        .then((m) => m.dialerAnrufAnlegen({
+          callId: Number(c.id), firmaId: firmaTreffer?.firmaId ?? null, angebotId: angebotIdBody, agentId: req.agent!.id,
+          ...(typeof req.body?.gruppe === "string" ? { gruppe: req.body.gruppe } : {}),
+        }))
+        .catch((e) => console.error(`[TELEFON] Anrufseite, Anruf ${Number(c.id)}:`, String((e as Error)?.message ?? e).slice(0, 200)));
+      await Promise.race([anlegen, new Promise((r) => setTimeout(r, 1500))]);
+    }
+    const anruftFirma = firmaTreffer ? { id: firmaTreffer.firmaId, name: firmaTreffer.firma } : null;
 
     if (ueberHandy && handy) {
       try {
@@ -440,7 +575,8 @@ router.post("/telefon/ausweis", requireAgent, async (req: AgentRequest, res: Res
         anruftPerson: zuordnung.person
           ? { id: zuordnung.person.personId, name: zuordnung.person.name, ref: zuordnung.person.ref }
           : null,
-        anzeige: zuordnung.anzeige, mehrdeutig: zuordnung.mehrdeutig, zuordnungPflicht: zuordnung.person == null,
+        anruftFirma,
+        anzeige: zuordnung.anzeige, mehrdeutig: zuordnung.mehrdeutig, zuordnungPflicht: !karte && zuordnung.person == null,
       });
     }
 
@@ -453,9 +589,11 @@ router.post("/telefon/ausweis", requireAgent, async (req: AgentRequest, res: Res
       anruftPerson: zuordnung.person
         ? { id: zuordnung.person.personId, name: zuordnung.person.name, ref: zuordnung.person.ref }
         : null,
+      // E-611: die Lead-Karte, zu der das Gespräch gehört — auch wenn sie nur über die Nummer gefunden wurde.
+      anruftFirma,
       anzeige: zuordnung.anzeige,
       mehrdeutig: zuordnung.mehrdeutig,
-      zuordnungPflicht: zuordnung.person == null,
+      zuordnungPflicht: !karte && zuordnung.person == null,
     });
   } catch (err) {
     console.error("[TELEFON] ausweis:", err);
@@ -1256,9 +1394,19 @@ router.get("/telefon/:id/lage", requireAgent, async (req: AgentRequest, res: Res
   }
 });
 
-/** POST /telefon/:id/auflegen — ein Gespräch über das Handy aus dem Office heraus beenden. */
+/**
+ * POST /telefon/:id/auflegen — ein Gespräch über das Handy aus dem Office heraus beenden.
+ * E-611: auch ein Wählversuch, der noch gar nicht bei Twilio ist (im Browser früh aufgelegt, Mikrofon verweigert). Die Zeile wird
+ * „abgebrochen“ statt für immer „gewaehlt“ zu bleiben, und kommt der Ruf doch noch bei
+ * Twilio an, legt /telefon/twiml auf — niemand wird angerufen, nachdem der Mensch schon aufgelegt hat.
+ */
 router.post("/telefon/:id/auflegen", requireAgent, async (req: AgentRequest, res: Response) => {
   try {
+    const [verworfen] = (await sqlPool`
+      UPDATE fiaon_calls SET status = 'abgebrochen', ende = NOW(), updated_at = NOW()
+       WHERE id = ${Number(req.params.id)} AND agent_id = ${req.agent!.id} AND status = 'gewaehlt' AND twilio_sid IS NULL
+       RETURNING id`) as any[];
+    if (verworfen) return res.json({ ok: true });
     const [c] = (await sqlPool`
       SELECT twilio_sid FROM fiaon_calls WHERE id = ${Number(req.params.id)} AND agent_id = ${req.agent!.id}
     `) as any[];
@@ -1625,9 +1773,13 @@ router.post("/telefon/twiml", async (req: Request, res: Response) => {
     // E-585 Nachtrag 9: die Absendernummer, die /telefon/ausweis für DIESE Zeile festgehalten hat (im Telefon
     // gewählt, nur eigene Hotlines) — geprüft wird sie in absenderGewaehlt noch einmal gegen die Erlaubt-Liste.
     const [zeileVon] = anrufId
-      ? ((await sqlPool`SELECT von_nummer FROM fiaon_calls WHERE id = ${anrufId}
+      ? ((await sqlPool`SELECT von_nummer, status, twilio_sid FROM fiaon_calls WHERE id = ${anrufId}
                           AND (${vonClient} = '' OR ${vonClient} = 'client:agent-' || agent_id::text)`.catch(() => [])) as any[])
       : [];
+    // E-611: im Browser schon wieder aufgelegt, bevor Twilio fragte → nicht mehr wählen (siehe /telefon/:id/auflegen).
+    if (zeileVon?.status === "abgebrochen" && !zeileVon.twilio_sid) {
+      return res.send(`<?xml version="1.0" encoding="UTF-8"?><Response><Hangup/></Response>`);
+    }
     res.send(twimlAusgehend({
       an: pruefung.nummer!,
       // E-516: die Absendernummer nach Land des Kunden (+41 → TWILIO_CALLER_ID_CH, +43 → _AT, sonst TWILIO_CALLER_ID).
@@ -1777,6 +1929,8 @@ router.post("/telefon/status", async (req: Request, res: Response) => {
           setImmediate(() => void (async () => {
             const [c] = (await sqlPool`SELECT person_id FROM fiaon_calls WHERE id = ${anrufId}`) as any[];
             if (!c?.person_id) return;
+            // E-611: Bei einem Anruf von Justins Anrufseite schreibt niemand von allein — er entscheidet nach dem Versuch selbst.
+            if (await istDialerAnruf(anrufId)) return;
             const [f] = (await sqlPool`SELECT id, telefon FROM fiaon_firmen_leads WHERE person_id = ${c.person_id} ORDER BY updated_at DESC LIMIT 1`.catch(() => [])) as any[];
             const { waNachAnrufNichtErreicht } = await import("../lib/fiaon-mara-business");
             await waNachAnrufNichtErreicht({ personId: Number(c.person_id), firmaId: f?.id ? Number(f.id) : null, telefon: f?.telefon ?? null, anlass: "telefon", wer: "FIAON-Telefon" });
@@ -1803,6 +1957,12 @@ router.post("/telefon/aufnahme", async (req: Request, res: Response) => {
     // Aufnahme an der falschen Zeile ist ein Datenschutzfall — die
     // Zusammenfassung eines fremden Gesprächs in der Akte eines Kunden.
     const anrufId = Number(String(req.query?.anruf || "").replace(/\D/g, "")) || null;
+    // E-611: Diese Adresse holt der Server später mit den Twilio-Zugangsdaten ab — und dieser Rückruf ist öffentlich. Deshalb kommt
+    // nur eine Aufnahme hinein, die wirklich bei Twilio liegt; alles andere wird abgewiesen und nirgends gespeichert.
+    if (url && !istTwilioAufnahme(url)) {
+      console.error(`[TELEFON] Aufnahme-Rückruf mit fremder Adresse abgewiesen (CallSid ${sid.slice(0, 40)}, anruf=${anrufId ?? "—"}).`);
+      return res.status(400).json({ ok: false });
+    }
     if (sid && url) {
       // `recording_url` wird NIE überschrieben: Hängt an der Zeile schon eine
       // andere Aufnahme (anderer RecordingSid), ist das ein Konfliktfall —
@@ -2201,6 +2361,8 @@ router.get("/telefon/:id/aufnahme", requireAgent, async (req: AgentRequest, res:
     const quelle = String(c.recording_url).endsWith(".mp3")
       ? String(c.recording_url)
       : `${c.recording_url}.mp3`;
+    // E-611: dieselbe Wand wie bei der Abschrift — die Zugangsdaten gehen nur an Twilio.
+    if (!istTwilioAufnahme(quelle)) return res.status(502).json({ ok: false, error: "Diese Aufnahme liegt nicht bei Twilio und lässt sich nicht abspielen." });
     // ── DAS ZEITLIMIT GILT NUR BIS ZUR ANTWORT (30.08.2026) ──────────────
     // VORHER galt AbortSignal.timeout(25_000) fuer den ganzen fetch — also
     // AUCH fuer das Streamen des MP3-Koerpers. Eine 6-MB-Aufnahme uebers

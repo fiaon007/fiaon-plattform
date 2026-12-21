@@ -313,11 +313,14 @@ type Erg<T> = ({ ok: true } & T) | { ok: false; status: number; error: string; f
  * die Seite zeigt den Satz am Feld. Doppel (gleiche Person, gleiches Ergebnis binnen 60 Sekunden — Doppelklick, zweiter Tab)
  * werden abgefangen: am Angebot im UPDATE selbst, an der Karte über ihr Protokoll.
  * Karten, die schon weiter sind (Termin, Antrag, Kunde — KARTE_NUR_NOTIZ), bekommen nur eine Notiz; ein Rückruf wird dann eine Aufgabe.
+ * E-611 (21.12.2026): `opts` reicht die Optionen von Justins Anrufseite an firmaAnrufSpeichern weiter (keine WhatsApp, der Rückruf
+ * gehört ihm, keine Pflicht-Notiz). Ohne `opts` — so ruft die Seite „Offene Angebote“ — bleibt alles, wie es war.
  */
 export async function angebotKontaktSpeichern(
   id: number,
   ein: { ergebnis?: unknown; notiz?: unknown; tag?: unknown; zeit?: unknown },
   agent: { id: number; name: string },
+  opts?: import("../routes/fiaon-firmen").FirmaAnrufOptionen,
 ): Promise<Erg<{ meldung: string; karte: boolean; doppelt?: boolean }>> {
   const e = kontaktErgebnisLesen(ein.ergebnis);
   if (!e) return { ok: false, status: 400, error: "Bitte ein Ergebnis wählen." };
@@ -406,7 +409,7 @@ export async function angebotKontaktSpeichern(
           ? await firmaAnrufSpeichern(karte.firmaId, {
             ergebnis: weg.ergebnis, notiz: notiz || null,
             ...(weg.mitRueckruf && rueckruf ? { wiedervorlage: rueckruf.tag, rueckrufZeit: rueckruf.zeit ?? "" } : {}),
-          }, agent)
+          }, agent, opts)
           : await firmaNotizSpeichern(karte.firmaId, e === "sonstiges" ? `Zum Angebot: ${notiz}` : `Zum Angebot: ${kontaktWas(e, notiz, rueckrufText)}`, agent);
         if (!erg.ok) {
           await eintragZurueck();
@@ -423,7 +426,7 @@ export async function angebotKontaktSpeichern(
   // E-580 Punkt 3: „Nicht erreicht“ an einem Angebot OHNE Anruf an der Karte (keine Karte oder die Karte bekam nur eine Notiz) →
   // derselbe Weg wie im Raum Firmen (dort läuft er über firmaAnrufSpeichern). Wirft nie, höchstens 8 Sekunden.
   if (e === "nicht_erreicht" && !(karte && weg?.weg === "anruf")) {
-    const wa = await import("./fiaon-mara-business")
+    const wa = opts?.ohneWhatsApp ? null : await import("./fiaon-mara-business")
       .then((m) => m.waNachAnrufNichtErreichtKurz({ telefon: k.telefon, personId, firmaId: karte?.firmaId ?? null, anlass: "angebot", wer: agent.name }))
       .catch(() => null);
     if (wa?.gesendet) waSatz = WA_SATZ;
@@ -435,8 +438,11 @@ export async function angebotKontaktSpeichern(
   let aufgabe = false;
   if (!rueckrufAnKarte && rueckruf) {
     const { auftragFuerKunden } = await import("../routes/fiaon-betreiber-todo");
+    // E-611: Der Rückruf des Inhabers kommt auf SEIN Brett — sein Konto ist in keiner Zuteilung, die Aufgabe landete sonst beim Team.
+    const { istInhaberKonto } = await import("./fiaon-inhaber-konto");
+    const inhaber = await istInhaberKonto(agent.id);
     const a2 = await auftragFuerKunden({
-      personId, ref: null, faelligAm: rueckruf.tag, agentId: agent.id, vorrang: true,
+      personId, ref: null, faelligAm: rueckruf.tag, ...(inhaber ? { anBetreiber: true } : { agentId: agent.id, vorrang: true }),
       titel: `Rückruf zum Angebot ${String(a.angebot_ref)}: ${k.name}`.slice(0, 160),
       text: [rueckrufText, k.telefon ? `Telefon: ${k.telefon}` : "", notiz ? `Notiz: ${notiz}` : ""].filter(Boolean).join("\n"),
       schluessel: `global-angebot-rueckruf:${id}:${rueckruf.tag}`, quelle: "global", bereich: "sonstiges",

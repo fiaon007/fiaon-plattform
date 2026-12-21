@@ -84,6 +84,39 @@ export interface AgentUpdate {
 // Neueste zuerst.
 export const AGENT_UPDATES: AgentUpdate[] = [
   {
+    // E-611 (21.12.2026): Justins Anrufseite für die Global-Leads. Hier steht nur, was das Team davon merkt.
+    id: "2026-12-21-e611-gespraechsprotokoll-lead",
+    date: "2026-12-21",
+    category: "Verbessert",
+    title: "Lead-Karte: Das Gesprächsprotokoll steht jetzt richtig im Verlauf",
+    summary:
+      "Nach einem aufgenommenen Telefonat mit einem Firmen-Lead schreibt die KI ein Protokoll in die Karte. Es heißt dort jetzt "
+      + "„Gesprächsprotokoll“ und zählt nicht mehr als eigener Anruf.",
+    changes: [
+      "Vorher stand das Protokoll als zweiter Anruf im Verlauf. Dadurch stimmte die Zahl der Versuche nicht, und das letzte Ergebnis war verdeckt.",
+      "Jetzt siehst du beides sauber getrennt: den Anruf mit deinem Ergebnis und darunter das Gesprächsprotokoll.",
+      "Justin ruft Global-Leads jetzt auch selbst an. Hat er einen Rückruf vereinbart, steht sein Name dabei. Diesen Anruf macht er.",
+    ],
+    howto: [
+      "Office › Firmenkunden: Öffne einen Lead und sieh in den Verlauf. Zu tun ist nichts.",
+    ],
+  },
+  {
+    // E-611 (21.12.2026): was beim Umbau am gemeinsamen Telefon für alle besser wurde (client/src/components/Softphone.tsx).
+    id: "2026-12-21-e611-telefon-sauber",
+    date: "2026-12-21",
+    category: "Behoben",
+    title: "Telefon: Ein Klick zu viel stört kein Gespräch mehr",
+    summary:
+      "Vier kleine Fehler im Telefon sind weg. Bedient wird es wie vorher.",
+    changes: [
+      "Klickst du mitten im Gespräch noch einmal auf „Anrufen“, passiert nichts mehr. Vorher verschwand der Auflegen-Knopf, und das alte Gespräch lief unsichtbar weiter.",
+      "Legst du bei „Verbinde …“ auf, klingelt es beim Kunden auch wirklich nicht mehr.",
+      "Deine Notiz aus dem Gespräch bleibt bei diesem Kunden und wandert nicht mehr zum nächsten. „Stumm“ ist bei jedem neuen Anruf aus.",
+      "Rufst du einen Firmen-Lead an, steht sein Firmenname im Telefon statt „Unbekannte Nummer“.",
+    ],
+  },
+  {
     // E-585 Nachtrag 9 (18.12.2026): Justin „das Softphone VIEL besser … Kunden in die Warteschleife mit Knopfdruck … an ALLES gedacht“.
     id: "2026-12-18-e585-telefon-neu",
     date: "2026-12-18",

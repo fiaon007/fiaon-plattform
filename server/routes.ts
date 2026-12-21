@@ -1420,6 +1420,14 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // 🧭 E-508 (12.11.2026): Chefbüro › Global-Lage — Auftragswert, Fixkosten-Deckung, „Wir warten auf“, nächster Schritt je
   //    Mandant und der Feed der Woche in EINER Antwort; dazu Notiz/Wiedervorlage und „Gültig bis“ verlängern.
   app.use('/api/fiaon', (await import('./routes/fiaon-chef-global-lage')).default);
+  // 📞 E-611 (21.12.2026): Chefbüro › Leads anrufen — Justins Anrufseite für FIAON Global: die Reihe, der eine Lead, das Ergebnis nach dem
+  //    Gespräch. Nur Stufe Inhaber. Gesendet wird von dort nichts (Mails nur als Entwurf in js@).
+  app.use('/api/fiaon', (await import('./routes/fiaon-global-dialer')).default);
+  //    Der Takt dazu, alle 5 Minuten: Gespräche, deren Auswertung liegen blieb (KI-Pause, Neustart), Anrufe ohne Aufnahme, eindeutige Ergebnisse,
+  //    die Justin offen ließ. Mehrfachläufe schließt der atomare Anspruch je Anruf aus; Historienzeile nur bei Arbeit (nurMitErgebnis).
+  import('./lib/fiaon-crons').then(({ tageslauf }) => {
+    tageslauf('global_dialer_ki', async () => await (await import('./lib/fiaon-global-dialer-ki')).dialerKiTakt(), 5 * 60 * 1000, { beimStartNach: 200_000, nurMitErgebnis: true });
+  });
   // 📰 E-508 Scheibe 2: amtliche News für die Global-Lage — alle drei Stunden abrufen (Fed, EZB, Federal Register, USCIS,
   //    FMA, FINMA), danach kurze deutsche Fassungen über die KI-Weiche (Dienst „chef-news“, eigener Tagesdeckel). Nichts an Kunden.
   import('./lib/fiaon-crons').then(({ tageslauf }) => {

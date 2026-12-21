@@ -149,8 +149,15 @@ function ensureFirmen(): Promise<void> {
           ADD COLUMN IF NOT EXISTS paketwunsch TEXT,
           ADD COLUMN IF NOT EXISTS global_am TIMESTAMPTZ,
           ADD COLUMN IF NOT EXISTS rueckruf_um TIMESTAMPTZ,
-          ADD COLUMN IF NOT EXISTS rueckruf_erinnert_am TIMESTAMPTZ`;
+          ADD COLUMN IF NOT EXISTS rueckruf_erinnert_am TIMESTAMPTZ,
+          -- E-611 (gleich Migration 145): wem der Rückruf gehört, und die geprüfte Website (Justins Anrufseite).
+          ADD COLUMN IF NOT EXISTS rueckruf_agent_id INTEGER,
+          ADD COLUMN IF NOT EXISTS website_stufe TEXT,
+          ADD COLUMN IF NOT EXISTS website_quelle TEXT,
+          ADD COLUMN IF NOT EXISTS website_am TIMESTAMPTZ`;
       });
+      // E-611 (gleich Migration 145): Protokolle, die während des Umstiegs noch in der alten Schreibweise dazukamen.
+      await sqlPool`UPDATE fiaon_firmen_log SET art = 'protokoll', ergebnis = NULL WHERE art = 'anruf' AND ergebnis = 'protokoll'`.catch(() => {});
       await sqlPool`CREATE INDEX IF NOT EXISTS fiaon_firmen_person_idx ON fiaon_firmen_leads (person_id) WHERE person_id IS NOT NULL`;
     })().catch((e) => { bereit = null; throw e; });
   }
@@ -364,6 +371,14 @@ async function mappeFirmaFuer(firmaId: number): Promise<string | null> {
   return m?.anzeige ? String(m.anzeige) : null;
 }
 
+/** E-611: der Vorname der Person, der der eingetragene Rückruf gehört (Justins Anrufseite) — null = der zuständigen wie bisher; wirft nie. */
+async function rueckrufVon(firma: { rueckruf_agent_id?: unknown }): Promise<string | null> {
+  const id = Number(firma.rueckruf_agent_id) || 0;
+  if (id <= 0) return null;
+  const [a] = (await sqlPool`SELECT split_part(name, ' ', 1) AS vorname FROM fiaon_agents WHERE id = ${id}`.catch(() => [])) as any[];
+  return a?.vorname ? String(a.vorname) : null;
+}
+
 const HEUTE_BERLIN = `(NOW() AT TIME ZONE 'Europe/Berlin')::date`;
 
 // ── Die Tagesliste + Zähler ─────────────────────────────────────────────────
@@ -389,6 +404,7 @@ router.get("/agent/firmen/liste", requireAgent, async (req: AgentRequest, res: R
     // Kaltakquise von letzter Woche.
     const zeilen = await sqlPool.unsafe(`
       SELECT f.*, x.mappe_firma, ${gesperrtSql} AS kontakt_gesperrt,
+             (SELECT split_part(ra.name, ' ', 1) FROM fiaon_agents ra WHERE ra.id = f.rueckruf_agent_id) AS rueckruf_von,
              (SELECT COUNT(*)::int FROM fiaon_firmen_log l WHERE l.firma_id = f.id AND l.art = 'anruf') AS anrufe,
              (SELECT MAX(l.created_at) FROM fiaon_firmen_log l WHERE l.firma_id = f.id) AS letzte_bewegung
       FROM fiaon_firmen_leads f
@@ -555,7 +571,48 @@ async function telefonJaMerken(ein: { firma: any; anfrageId: number | null; erge
 // (/agent/global-angebote, server/lib/fiaon-global-backoffice.ts) GENAU diesen Weg, wenn das Angebot einer Karte
 // zugeordnet ist. Dann zählt der Anruf (art='anruf'), und die Karte taucht nicht als „nie angerufen“ wieder auf.
 export type FirmaSpeichernErg = { ok: true; [k: string]: unknown } | { ok: false; status: number; error: string; feld?: string; [k: string]: unknown };
-export async function firmaAnrufSpeichern(id: number, body: Record<string, any>, agent: { id: number; name: string }): Promise<FirmaSpeichernErg> {
+/**
+ * E-611 (21.12.2026): Optionen für Justins Anrufseite (/chef/s/global-anrufen). Ohne Optionen gilt Wort für Wort der Weg der
+ * Mitarbeiter — der Raum Firmen und die Seite „Offene Angebote“ rufen die Funktion ohne sie auf.
+ */
+export interface FirmaAnrufOptionen {
+  /** Keine „nicht erreicht“-WhatsApp auslösen (auch wenn der Schalter an ist) — Justin entscheidet selbst, wann geschrieben wird. */
+  ohneWhatsApp?: boolean;
+  /** Wem ein neu eingetragener Rückruf gehört: Diese Person bekommt die Erinnerung (rueckrufErinnern). Ohne = die zuständige. */
+  rueckrufAgentId?: number | null;
+  /** Einen Lead ohne Zuständigen nicht dem Anrufer zuschreiben. */
+  ohneBesitz?: boolean;
+  /** false = keine Pflicht-Notiz ab 40 Zeichen: Die Schnellwahl geht sofort, das Protokoll trägt die KI nach. */
+  notizPflicht?: boolean;
+}
+/**
+ * E-611: Steht an der Karte ein KÜNFTIGER Rückruf, der einer anderen Person gehört? Mit Uhrzeit (rueckruf_um) oder nur mit Tag — dann
+ * ist die Wiedervorlage selbst der Rückruf; das ist sie nur, wenn der jüngste Anruf ihn vereinbart hat („Rückruf vereinbart: …“).
+ */
+async function fremderRueckrufLesen(firma: any, agentId: number, vonAnrufseite: boolean): Promise<{ tag: string; um: string | null; agentId: number } | null> {
+  const eingetragen = Number(firma.rueckruf_agent_id) || 0;
+  const um = firma.rueckruf_um ? new Date(firma.rueckruf_um) : null;
+  let tag: string;
+  let gehoert = eingetragen;
+  if (um) {
+    if (um.getTime() <= Date.now()) return null;
+    tag = berlinToday(um);
+    if (!gehoert && vonAnrufseite) gehoert = Number(firma.zustaendig_agent_id) || 0;
+  } else {
+    if (firma.status !== "wiedervorlage" || !firma.wiedervorlage || (!eingetragen && !vonAnrufseite)) return null;
+    // DATE kommt als Mitternacht UTC — in Berlin derselbe Tag.
+    tag = berlinToday(new Date(firma.wiedervorlage));
+    if (tag <= berlinToday()) return null;
+    if (!gehoert) {
+      const [l] = (await sqlPool`
+        SELECT agent_id, notiz FROM fiaon_firmen_log WHERE firma_id = ${firma.id} AND art = 'anruf' ORDER BY created_at DESC, id DESC LIMIT 1`.catch(() => [])) as any[];
+      if (/Rückruf vereinbart:/.test(String(l?.notiz ?? ""))) gehoert = Number(l.agent_id) || 0;
+    }
+  }
+  return gehoert > 0 && gehoert !== Number(agentId) ? { tag, um: um ? um.toISOString() : null, agentId: gehoert } : null;
+}
+
+export async function firmaAnrufSpeichern(id: number, body: Record<string, any>, agent: { id: number; name: string }, opts?: FirmaAnrufOptionen): Promise<FirmaSpeichernErg> {
   await ensureFirmen();
   const ergebnis = String(body?.ergebnis || "");
   if (!ERGEBNISSE.has(ergebnis)) return { ok: false, status: 400, error: "Unbekanntes Ergebnis" };
@@ -571,13 +628,17 @@ export async function firmaAnrufSpeichern(id: number, body: Record<string, any>,
   let erzaehlt: string | null = null;
   if (lead.lead) {
     const { anrufNotizPruefen, TERMIN_OHNE_KALENDER } = await import("@shared/fiaon-lead-takt");
-    const p = anrufNotizPruefen({ ergebnis, istLead: true, text: body?.notiz, felder: body?.felder, einschaetzung: body?.einschaetzung });
+    const { ERZAEHLT_MIN } = await import("@shared/fiaon-lead-weg");
+    const ohnePflicht = opts?.notizPflicht === false;
+    const p = anrufNotizPruefen({ ergebnis, istLead: !ohnePflicht, text: body?.notiz, felder: body?.felder, einschaetzung: body?.einschaetzung });
     if (!p.ok) return { ok: false, status: 400, error: p.error, feld: p.feld };
     if (ergebnis === "erreicht_termin" && !(await takt.terminGebuchtFuerFirma(id))) {
       return { ok: false, status: 400, error: TERMIN_OHNE_KALENDER, feld: "termin", ohneTermin: true };
     }
     notiz = p.text;
-    erzaehlt = p.erzaehlt;
+    // E-611: Ohne Pflicht-Notiz ist ein kurzer Vermerk („ruft Freitag zurück“) nicht „was er selbst erzählt hat“ — erst ab der Länge,
+    // die sonst Pflicht wäre.
+    erzaehlt = ohnePflicht ? (/^erreicht_/.test(ergebnis) && (p.text?.length ?? 0) >= ERZAEHLT_MIN ? p.text : null) : p.erzaehlt;
   }
 
   // E-487 (09.11.2026): Rückruf selbst eintragen — Tag (heute bis 120 Tage) und auf Wunsch Uhrzeit, nur bei „Erreicht —
@@ -588,9 +649,20 @@ export async function firmaAnrufSpeichern(id: number, body: Record<string, any>,
   const eigenerRueckruf = rr.tag && (RUECKRUF_ERGEBNISSE as readonly string[]).includes(ergebnis) ? { tag: rr.tag, zeit: rr.zeit } : null;
   if (eigenerRueckruf) notiz = [notiz, rueckrufSatz(eigenerRueckruf.tag, eigenerRueckruf.zeit)].filter(Boolean).join(" — ").slice(0, 2000);
 
+  // ── E-611: DER RÜCKRUF EINER ANDEREN PERSON BLEIBT ─────────────────────────────────────────────────────────────
+  // Vorher löschte JEDES Ergebnis ohne neuen Rückruf den eingetragenen: Justins „nicht erreicht“ wischte die Zusage „Daniel ruft
+  // Freitag um zehn an“ weg — und umgekehrt. Ein künftiger Rückruf bleibt jetzt stehen, wenn er jemand anderem gehört. Wem er
+  // gehört, steht in rueckruf_agent_id. Ist das leer (alle Rückrufe der Mitarbeiter), gehört er der zuständigen Person — das zählt nur
+  // gegenüber Justins Anrufseite (opts); unter den Mitarbeitern bleibt es, wie es war: das nächste Ergebnis räumt ihn auf.
+  const fremd = await fremderRueckrufLesen(firma, agent.id, !!opts);
+  const rueckrufBleibt = !!fremd && !eigenerRueckruf;
+  // Bleibt er und ist der Lead noch offen, bleibt auch sein Tag die Wiedervorlage — sonst stünde der Lead schon morgen wieder oben.
+  const bleibtTag = rueckrufBleibt && (RUECKRUF_ERGEBNISSE as readonly string[]).includes(ergebnis) ? fremd!.tag : null;
+
   // Wiedervorlage: Termin/Interesse → morgen; nicht erreicht → +2 Tage
   // (Staffel per Anrufzahl wäre die nächste Scheibe); Mailbox → +1. Ein eingetragener Rückruf geht vor.
   const wv = eigenerRueckruf ? eigenerRueckruf.tag
+    : bleibtTag ? bleibtTag
     : ergebnis === "nicht_erreicht" ? "+2"
     : ergebnis === "mailbox" ? "+1"
     : ergebnis === "erreicht_interesse" ? "+1"
@@ -600,14 +672,14 @@ export async function firmaAnrufSpeichern(id: number, body: Record<string, any>,
     : ergebnis === "erreicht_termin" ? "termin"
     : ergebnis === "erreicht_kein_interesse" ? "kein_interesse"
     : ergebnis === "nummer_falsch" ? "ungueltig"
-    : eigenerRueckruf ? "wiedervorlage"
+    : eigenerRueckruf || (bleibtTag && ["neu", "in_arbeit", "wiedervorlage"].includes(String(firma.status))) ? "wiedervorlage"
     : ergebnis === "erreicht_interesse" ? "in_arbeit"
     : firma.status === "neu" ? "in_arbeit" : firma.status;
 
   await sqlPool.unsafe(`
     UPDATE fiaon_firmen_leads SET
       status = $2,
-      zustaendig_agent_id = COALESCE(zustaendig_agent_id, $3),
+      zustaendig_agent_id = COALESCE(zustaendig_agent_id, $3::int),
       letzter_kontakt = NOW(),
       wiedervorlage = CASE
         WHEN $4::text IS NULL THEN NULL
@@ -615,16 +687,22 @@ export async function firmaAnrufSpeichern(id: number, body: Record<string, any>,
         WHEN $4 = '+2' THEN ${HEUTE_BERLIN} + 2
         ELSE $4::date END,
       notiz = CASE WHEN $5::text IS NULL THEN notiz ELSE CONCAT_WS(E'\n', NULLIF(notiz, ''), $5) END,
-      rueckruf_um = CASE WHEN $6::text IS NULL OR $7::text IS NULL THEN NULL
+      rueckruf_um = CASE WHEN $8::boolean THEN rueckruf_um
+                         WHEN $6::text IS NULL OR $7::text IS NULL THEN NULL
                          ELSE (($6::date + $7::time) AT TIME ZONE 'Europe/Berlin') END,
-      rueckruf_erinnert_am = NULL,
+      rueckruf_agent_id = CASE WHEN $8::boolean THEN COALESCE(rueckruf_agent_id, $9::int) ELSE $9::int END,
+      rueckruf_erinnert_am = CASE WHEN $8::boolean THEN rueckruf_erinnert_am ELSE NULL END,
       updated_at = NOW()
     WHERE id = $1
-  `, [id, status, agent.id, wv, notiz, eigenerRueckruf?.tag ?? null, eigenerRueckruf?.zeit ?? null]);
-  await sqlPool`
+  `, [id, status, opts?.ohneBesitz ? null : agent.id, wv, notiz, eigenerRueckruf?.tag ?? null, eigenerRueckruf?.zeit ?? null,
+    rueckrufBleibt,
+    // Bleibt ein Rückruf nur mit Tag stehen, wird vermerkt, wem er gehört — der jüngste Anruf (gleich dieser hier) sagt es dann nicht mehr.
+    rueckrufBleibt ? (fremd!.um ? null : fremd!.agentId) : eigenerRueckruf ? (Number(opts?.rueckrufAgentId) || null) : null]);
+  const [logZeile] = (await sqlPool`
     INSERT INTO fiaon_firmen_log (firma_id, agent_id, agent_name, art, ergebnis, notiz)
     VALUES (${id}, ${agent.id}, ${agent.name}, 'anruf', ${ergebnis}, ${notiz})
-  `;
+    RETURNING id
+  `) as any[];
   // E-476 Scheibe 5: Was er selbst erzählt hat, steht in „Termin steht“ und in der Anruf-Karte an Justin — und der EINE
   // Stand zieht nach (Anfrage, Anruf-Auftrag, Rückruf der Vertretung).
   let stand: { anfrageStatus: string | null; auftrag: string | null } | null = null;
@@ -646,11 +724,19 @@ export async function firmaAnrufSpeichern(id: number, body: Record<string, any>,
   // Link für eine neue Zeit — nur mit Schalter (Standard aus), Ja zu WhatsApp, 8–20 Uhr, höchstens 1× in 24 h, nie bei Kontakt-Sperre
   // (Regel: shared/fiaon-wa-anruf-nicht-erreicht.ts). Wirft nie; die Seite wartet höchstens 8 Sekunden.
   const { WA_ANRUF_NE_ERGEBNISSE } = await import("@shared/fiaon-wa-anruf-nicht-erreicht");
-  const waNichtErreicht = (WA_ANRUF_NE_ERGEBNISSE as readonly string[]).includes(ergebnis)
+  const waNichtErreicht = !opts?.ohneWhatsApp && (WA_ANRUF_NE_ERGEBNISSE as readonly string[]).includes(ergebnis)
     ? await import("../lib/fiaon-mara-business")
       .then((m) => m.waNachAnrufNichtErreichtKurz({ firmaId: id, telefon: firma.telefon ?? null, personId: firma.person_id ?? null, anlass: "firmen", wer: agent.name }))
       .catch(() => null)
     : null;
+  // E-611: Die Anrufseite bekommt dazu die Kennung der Anruf-Zeile (sie hängt ihr Gespräch daran — nie zwei Anrufe für eines) und was
+  // mit dem künftigen Rückruf einer anderen Person geschah (`bleibt: false` = durch den neuen ersetzt).
+  if (opts) {
+    return {
+      ok: true, status, lead: lead.lead, stand, whatsapp, waNichtErreicht, logId: logZeile?.id != null ? Number(logZeile.id) : null,
+      ...(fremd ? { fremderRueckruf: { ...fremd, bleibt: rueckrufBleibt } } : {}),
+    };
+  }
   return { ok: true, status, lead: lead.lead, stand, whatsapp, waNichtErreicht };
 }
 
@@ -811,7 +897,7 @@ router.get("/agent/firmen/zu-person/:personId", requireAgent, async (req: AgentR
     `) as any[];
     // E-579: dazu der Kopf der Akte (Angebot, nächster Rückruf, letztes Gespräch) — parallel zur Stand-Leiste, wirft nie.
     const [lead, kopf] = await Promise.all([leadStandFuerKarte(Number(firma.id), req), akteKopfFuer(firma, req)]);
-    res.json({ ok: true, firma: { ...firma, mappe_firma: await mappeFirmaFuer(Number(firma.id)) }, verlauf, lead, kopf });
+    res.json({ ok: true, firma: { ...firma, mappe_firma: await mappeFirmaFuer(Number(firma.id)), rueckruf_von: await rueckrufVon(firma) }, verlauf, lead, kopf });
   } catch (err) {
     console.error("[FIRMEN] zu-person:", err);
     res.status(500).json({ ok: false, error: "Serverfehler" });
@@ -831,7 +917,7 @@ router.get("/agent/firmen/:id", requireAgent, async (req: AgentRequest, res: Res
     `) as any[];
     // E-579: dazu der Kopf der Akte (Angebot, nächster Rückruf, letztes Gespräch) — parallel zur Stand-Leiste, wirft nie.
     const [lead, kopf] = await Promise.all([leadStandFuerKarte(Number(firma.id), req), akteKopfFuer(firma, req)]);
-    res.json({ ok: true, firma: { ...firma, mappe_firma: await mappeFirmaFuer(Number(firma.id)) }, verlauf, lead, kopf });
+    res.json({ ok: true, firma: { ...firma, mappe_firma: await mappeFirmaFuer(Number(firma.id)), rueckruf_von: await rueckrufVon(firma) }, verlauf, lead, kopf });
   } catch (err) {
     console.error("[FIRMEN] detail:", err);
     res.status(500).json({ ok: false, error: "Serverfehler" });

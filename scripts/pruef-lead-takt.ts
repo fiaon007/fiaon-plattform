@@ -326,7 +326,9 @@ abschnitt("A10 E-487 Rückruf selbst eintragen (rein)");
   const anruf10 = route.split('router.post("/agent/firmen/:id/anruf"')[1]?.split("\n});\n")[0] ?? "";
   ok(/rueckrufLesen\(body\?\.wiedervorlage, body\?\.rueckrufZeit, berlinToday\(\)\)/.test(speichern10) && /firmaAnrufSpeichern\(Number\(req\.params\.id\), req\.body \?\? \{\}/.test(anruf10)
     && !/String\((?:req\.)?body\??\.wiedervorlage\)\.slice\(0, 10\)/.test(route), "Anruf-Route prüft den Rückruf (kein ungeprüfter Text mehr als Datum) — seit E-554 in firmaAnrufSpeichern");
-  ok(/AT TIME ZONE 'Europe\/Berlin'\) END,\s*rueckruf_erinnert_am = NULL/.test(route), "Rückruf-Uhrzeit wird als Berliner Zeit gespeichert, Erinnerung neu gestellt");
+  // E-611 (21.12.2026): nur die ERWARTUNG nachgezogen — „rueckruf_erinnert_am = NULL“ gilt weiter bei jedem Ergebnis, außer der künftige
+  // Rückruf einer ANDEREN Person bleibt stehen (dann auch ihr Erinnerungs-Merker). Das Verhalten prüft scripts/pruef-dialer-server.ts, B6.
+  ok(/AT TIME ZONE 'Europe\/Berlin'\) END,\s*rueckruf_agent_id = [^\n]+\s*rueckruf_erinnert_am = CASE WHEN \$8::boolean THEN rueckruf_erinnert_am ELSE NULL END/.test(route), "Rückruf-Uhrzeit wird als Berliner Zeit gespeichert, Erinnerung neu gestellt");
   const takt = lies("server/lib/fiaon-lead-takt.ts");
   ok(/if \(versandErlaubt\(\)\) gearbeitet \+= await rueckrufErinnern\(jetzt, lauf\)/.test(takt) && /FOR UPDATE SKIP LOCKED/.test(takt), "Erinnerung im Takt, beansprucht vor dem Senden (keine Doppelmail)");
   const seite = lies("client/src/pages/agent/firmen.tsx");

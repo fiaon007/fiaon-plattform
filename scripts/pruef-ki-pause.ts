@@ -122,7 +122,8 @@ globalThis.fetch = (async (eingabe: any, init?: any) => {
     if (u.endsWith("/labels")) return json(200, methode === "POST" ? { id: "L1" } : { labels: [] });
     return json(200, {});
   }
-  if (u.startsWith("https://api.twilio.pruef.invalid/")) return new Response(new Uint8Array(4096), { status: 200 });
+  // E-611 (21.12.2026): die Attrappe steht jetzt unter der echten Twilio-Adresse — nur von dort holt der Server Aufnahmen (istTwilioAufnahme).
+  if (u.startsWith("https://api.twilio.com/pruefstand/")) return new Response(new Uint8Array(4096), { status: 200 });
   FREMD.push(u);
   throw new Error(`Prüfstand: kein Netz (${u})`);
 }) as typeof fetch;
@@ -190,7 +191,7 @@ try {
   await sql`INSERT INTO fiaon_whatsapp (richtung, nummer, typ, text, status, empfangen_am, created_at) VALUES ('rein', ${NUMMER}, 'text', 'Hallo, wann kommt meine Karte?', 'empfangen', NOW() - INTERVAL '10 minutes', NOW() - INTERVAL '10 minutes')`;
   await sql`INSERT INTO fiaon_whatsapp (richtung, nummer, typ, text, status, empfangen_am, created_at) VALUES ('rein', ${NUMMER_ALT}, 'text', 'Bitte um Rückruf wegen meiner Rate', 'empfangen', NOW() - INTERVAL '25 hours', NOW() - INTERVAL '25 hours')`;
   const [c] = (await sql`INSERT INTO fiaon_calls (agent_id, nummer, richtung, beginn, status, transkript_status, recording_url, person_id, ref)
-            VALUES (9001, '4915900246099', 'ausgehend', NOW() - INTERVAL '20 minutes', 'beendet', 'offen', 'https://api.twilio.pruef.invalid/rec.mp3', ${personId}, ${REF}) RETURNING id`) as any[];
+            VALUES (9001, '4915900246099', 'ausgehend', NOW() - INTERVAL '20 minutes', 'beendet', 'offen', 'https://api.twilio.com/pruefstand/rec.mp3', ${personId}, ${REF}) RETURNING id`) as any[];
   callId = Number(c.id);
   const { auftragTabellen } = await import("../server/lib/fiaon-mara-auftrag");
   await auftragTabellen();
@@ -526,7 +527,7 @@ try {
             VALUES (${REF_S2}, ${personS}, 'private', 'submitted', 'pro', 'FIAON Pro (Standard)', 'FIAON-P246SB-1', 'pending_payment', 59.99, 'Prüf', 'E246 Auskunft', 'pruef246s@kunde.invalid', NOW() - INTERVAL '1 day')`;
   const neuerAnruf = async (felder: { status: string; grund?: string | null; widerspruch?: boolean; aktualisiertVorMin?: number }) => {
     const [x] = (await sql`INSERT INTO fiaon_calls (agent_id, nummer, richtung, beginn, status, transkript_status, transkript_grund, recording_url, person_id, ref, ohne_aufzeichnung_am, updated_at)
-      VALUES (9001, '4915900246098', 'ausgehend', NOW() - INTERVAL '40 minutes', 'beendet', ${felder.status}, ${felder.grund ?? null}, 'https://api.twilio.pruef.invalid/rec2.mp3', ${personS}, ${REF_S},
+      VALUES (9001, '4915900246098', 'ausgehend', NOW() - INTERVAL '40 minutes', 'beendet', ${felder.status}, ${felder.grund ?? null}, 'https://api.twilio.com/pruefstand/rec2.mp3', ${personS}, ${REF_S},
               ${felder.widerspruch ? new Date() : null}, NOW() - (${felder.aktualisiertVorMin ?? 0} || ' minutes')::interval) RETURNING id`) as any[];
     extraCalls.push(Number(x.id));
     return Number(x.id);

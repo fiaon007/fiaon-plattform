@@ -1105,6 +1105,13 @@ export async function globalTerminErgebnis(ein: {
    * wo sonst die Mail „nicht erreicht“ ginge (nicht erreicht, Nummer falsch).
    */
   ohneMail?: boolean;
+  /**
+   * E-611 (21.12.2026): Das Ergebnis kommt von Justins Anrufseite — er hat gerade selbst angerufen. Immer zusammen mit `ohneMail`: An den Lead
+   * geht nichts, aber der Satz „schon persönlich angeschrieben“ entfällt. Er hat angerufen, nicht geschrieben. Und bei „nicht zustande“ geht der
+   * Auftrag des Mitarbeiters nicht mit „bitte heute anrufen“ (samt Mail an ihn) wieder auf — der Versuch ist ja eben passiert.
+   * `standFolgt` = der Aufrufer trägt gleich danach den Anruf an der Karte ein, und der zieht den Stand der Anfrage nach.
+   */
+  vonAnrufseite?: { standFolgt: boolean };
 }): Promise<{ hinweis: string }> {
   const wann = `${berlinDatumText(ein.beginn)}, ${berlinUhrzeit(ein.beginn)} Uhr`;
   const notiz = ein.notiz ? String(ein.notiz).trim().slice(0, 2000) : "";
@@ -1114,7 +1121,7 @@ export async function globalTerminErgebnis(ein: {
     : `Erstgespräch kam nicht zustande — ${grundText}.`;
   const mailGrund = nichtErreichtMailGrund(ein.ergebnis, ein.grund);
   const ohneMail = mailGrund && ein.ohneMail === true;
-  const ohneMailSatz = ohneMail ? ohneMailVermerk(ein.agent.name) : "";
+  const ohneMailSatz = ohneMail && !ein.vonAnrufseite ? ohneMailVermerk(ein.agent.name) : "";
 
   // E-490 Nachbesserung (Gutachten): Haken „schon persönlich angeschrieben“ → auch keine WhatsApp „nicht erreicht“ (Takt-Schritt 4).
   // VOR dem Stand „verpasst“ gesetzt — sonst könnte der Takt genau dazwischen schicken.
@@ -1155,7 +1162,13 @@ export async function globalTerminErgebnis(ein: {
   await globalErgebnisAufgabenSchliessen(ein.terminId, { ergebnis: ohneMailSatz ? `${vermerk} ${ohneMailSatz}` : vermerk, wer: ein.agent.name, auchGespraech: true });
   // E-476 Scheibe 5: EIN Stand — nach einem LEAD-Gespräch ziehen Anfrage und Anruf-Auftrag mit (nicht erreicht → Daniels
   // Auftrag geht wieder auf). Startgespräche zahlender Kunden bleiben unberührt. Wirft nie.
-  await leadStandNachGespraech(ein.terminId, lead.firmaId, ein.ergebnis === "erledigt" ? "gespraech_gefuehrt" : keinInteresse ? "gespraech_kein_interesse" : "gespraech_nicht_zustande", ein.agent);
+  if (ein.vonAnrufseite && ein.ergebnis === "verpasst" && !keinInteresse) {
+    // E-611: derselbe Stand wie nach einem Anruf im Raum Firmen — der Auftrag bleibt, wie er ist, niemand bekommt eine Mail.
+    if (!ein.vonAnrufseite.standFolgt && lead.firmaId) {
+      const { globalLeadStandSetzen } = await import("../routes/fiaon-firmen");
+      await globalLeadStandSetzen({ firmaId: lead.firmaId, ereignis: ein.grund === "nummer_falsch" ? "anruf:nummer_falsch" : "anruf:nicht_erreicht", wer: ein.agent });
+    }
+  } else await leadStandNachGespraech(ein.terminId, lead.firmaId, ein.ergebnis === "erledigt" ? "gespraech_gefuehrt" : keinInteresse ? "gespraech_kein_interesse" : "gespraech_nicht_zustande", ein.agent);
 
   const wo = lead.firmaId ? " Die Firma steht im Firmen-Cockpit" : " Im Firmen-Cockpit gibt es zu diesem Kontakt keine Firma";
   if (ein.ergebnis === "erledigt") {

@@ -20,6 +20,7 @@ import { produktkategorieSql } from "./fiaon-produktkategorie";
 import { angebotListe, angebotLesen, verlaufAngebot } from "./fiaon-global-angebot";
 import { globalMandateListe } from "./fiaon-global-mandat";
 import { globalNotizSchreiben } from "./fiaon-global-bereich";
+import { PROTOKOLL_WORT, protokollOhneRahmen } from "../../shared/fiaon-global-lead";
 import {
   LAGE_FIXKOSTEN_SCHLUESSEL, LAGE_FIXKOSTEN_VORGABE_CENTS,
   lageAngebotAus, mandantenBauen, auftragswertRechnen, fixkostenRechnen, fixkostenPruefen, gueltigkeitPruefen, notizPruefen,
@@ -211,7 +212,9 @@ async function feedGespraeche(f: Fenster): Promise<(FeedEintrag | null)[]> {
       FROM fiaon_firmen_log l LEFT JOIN fiaon_firmen_leads fl ON fl.id = l.firma_id
      WHERE l.created_at >= ${f.von} AND l.created_at < ${f.bis}
        AND ((l.art = 'global' AND l.ergebnis IN ('gespraech_gefuehrt', 'gespraech_nicht_zustande', 'erzaehlt', 'termin_gebucht'))
-         OR (l.art = 'anruf' AND l.ergebnis IS NOT NULL))
+         OR (l.art = 'anruf' AND l.ergebnis IS NOT NULL)
+         -- E-611: das Gesprächsprotokoll der KI (eigene Art) — vorher zählte es hier als „Anruf ohne Gespräch“.
+         OR l.art = 'protokoll')
      ORDER BY l.created_at ASC`) as any[];
   const aus: (FeedEintrag | null)[] = [];
   const gesehen = new Set<string>();
@@ -237,6 +240,11 @@ async function feedGespraeche(f: Fenster): Promise<(FeedEintrag | null)[]> {
       gesehen.add(doppelt);
       const titel = e === "erreicht_termin" ? "Erreicht — Termin vereinbart" : e === "erreicht_interesse" ? "Erreicht — Interesse" : e === "erreicht_kein_interesse" ? "Erreicht — kein Interesse" : "Erreicht";
       aus.push(eintrag(`log:${r.id}`, r.created_at, "anruf", wer, `${titel}${r.agent_name ? ` (${r.agent_name})` : ""}`, { text: notiz || null, laut: !!notiz || e !== "erreicht_kein_interesse" }));
+      continue;
+    }
+    if (r.art === "protokoll") {
+      // Leise: Das Ergebnis des Anrufs hat seine eigene Zeile, das Protokoll soll die Gespräche der Woche nicht doppelt zählen.
+      aus.push(eintrag(`log:${r.id}`, r.created_at, "gespraech", wer, `${PROTOKOLL_WORT}${r.agent_name ? ` (${r.agent_name})` : ""}`, { text: kurzText(protokollOhneRahmen(r.notiz), 600) || null, laut: false }));
       continue;
     }
     if (r.ergebnis === "termin_gebucht") { aus.push(eintrag(`log:${r.id}`, r.created_at, "termin", wer, "Termin gebucht", { text: notiz || null })); continue; }

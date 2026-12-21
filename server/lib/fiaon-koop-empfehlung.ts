@@ -188,13 +188,14 @@ export interface KoopEmpfehlungSicht {
  * E-487: die Spuren je Empfehlung für die Stufe — das erste Mal Kontakt (Willkommens-Mail, Anruf/Mail im Cockpit, erledigter
  * Anruf-Auftrag), Gespräch (Lead-Gespräch, Global-Termin der Person), Angebot (Angebot oder Bestellung der Person) und „kein
  * Interesse“ (Anfrage, Lead-Mails, Firmen-Karte). Alles ab dem Meldetag minus 30 Tage. LEAST übergeht NULL.
+ * E-611: Ein protokolliertes Gespräch ist Kontakt, auch ohne eingetragenes Ergebnis (eigene Art „protokoll“).
  */
 const STUFEN_SQL = `
   SELECT e.id,
     LEAST(
       (SELECT w.willkommen_am FROM fiaon_lead_weg w WHERE e.anfrage_id IS NOT NULL AND w.anfrage_id = e.anfrage_id),
       (SELECT MIN(l.created_at) FROM fiaon_firmen_log l JOIN fiaon_lead_weg w ON w.firma_id = l.firma_id
-        WHERE e.anfrage_id IS NOT NULL AND w.anfrage_id = e.anfrage_id AND l.art IN ('anruf', 'mail') AND l.created_at >= e.gemeldet_am),
+        WHERE e.anfrage_id IS NOT NULL AND w.anfrage_id = e.anfrage_id AND l.art IN ('anruf', 'protokoll', 'mail') AND l.created_at >= e.gemeldet_am),
       (SELECT MIN(t.erledigt_am) FROM fiaon_betreiber_todos t
         WHERE t.status = 'erledigt' AND t.schluessel IN ('global-anfrage:' || COALESCE(e.anfrage_id, 0)::text, 'koop-empfehlung-anruf:' || e.id::text))
     ) AS kontakt_am,

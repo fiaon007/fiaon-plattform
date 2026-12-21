@@ -222,9 +222,13 @@ export async function leadsLesen(jetzt: Date = new Date(), lauf: Lauf = sqlPool,
   };
   const karten = (await lauf`
     SELECT f.id, f.firma, f.ansprechpartner, f.telefon, LOWER(COALESCE(f.email, '')) AS email, f.ort, f.status, f.zustaendig_agent_id,
-           f.wiedervorlage::text AS wiedervorlage, f.rueckruf_um, f.person_id, f.created_at, f.global_am, f.updated_at, ag.name AS zustaendig_name
+           f.wiedervorlage::text AS wiedervorlage, f.rueckruf_um, f.person_id, f.created_at, f.global_am, f.updated_at, ag.name AS zustaendig_name,
+           rr.name AS rueckruf_name
       FROM fiaon_firmen_leads f
       LEFT JOIN fiaon_agents ag ON ag.id = f.zustaendig_agent_id
+      -- E-611: wem der Rückruf gehört (nur gesetzt, wenn Justin ihn von seiner Anrufseite einträgt). Über to_jsonb, damit die
+      -- Liste auch ohne die neue Spalte (Migration 145) lädt.
+      LEFT JOIN fiaon_agents rr ON rr.id = NULLIF(to_jsonb(f)->>'rueckruf_agent_id', '')::int
      WHERE (f.global_am IS NOT NULL OR COALESCE(f.quelle, '') = 'global')
        AND f.status IN ('neu', 'in_arbeit', 'wiedervorlage', 'termin')
      ORDER BY f.id DESC
@@ -243,6 +247,8 @@ export async function leadsLesen(jetzt: Date = new Date(), lauf: Lauf = sqlPool,
              COALESCE(BOOL_OR(art = 'anruf' AND ergebnis LIKE 'erreicht%'), FALSE) AS erreicht,
              (ARRAY_AGG(ergebnis ORDER BY created_at DESC) FILTER (WHERE art = 'anruf'))[1] AS letztes,
              MAX(created_at) FILTER (WHERE art = 'anruf') AS letzter_am,
+             -- E-611: Das Gesprächsprotokoll ist kein Anruf-Ergebnis (art 'protokoll', Zeit = Beginn des Gesprächs).
+             MAX(created_at) FILTER (WHERE art = 'protokoll') AS protokoll_am,
              MAX(created_at) FILTER (WHERE agent_id IS NOT NULL
                                         OR (art = 'global' AND ergebnis IN ('termin_gebucht', 'termin_eingetragen', 'termin_verschoben'))) AS regung_am,
              (ARRAY_AGG(notiz ORDER BY created_at DESC) FILTER (WHERE art = 'global' AND ergebnis = 'gespraechsweg'))[1] AS weg,
@@ -353,12 +359,16 @@ export async function leadsLesen(jetzt: Date = new Date(), lauf: Lauf = sqlPool,
     const wegText = String(l?.weg ?? "");
     const wunsch: LeadLage["wunsch"] = /E-Mail/i.test(wegText) ? "mail" : /WhatsApp/i.test(wegText) ? "whatsapp" : /Telefon/i.test(wegText) ? "telefon" : null;
     const pid = f.person_id != null ? Number(f.person_id) : null;
+    // E-611: Es gibt ein Gesprächsprotokoll, aber noch gar kein eingetragenes Ergebnis → einmal telefoniert, nicht „noch nie
+    // angerufen“ (sonst ruft das Team jemanden an, mit dem gerade gesprochen wurde). Sobald ein Ergebnis steht, zählt nur das.
+    const nurProtokoll = !(Number(l?.anrufe) > 0) && !!l?.protokoll_am;
     const lage: LeadLage = {
       firmaId: id, status: String(f.status || "neu"),
-      anrufe: Number(l?.anrufe) || 0, erreicht: !!l?.erreicht,
-      letzterAnruf: l?.letzter_am ? { ergebnis: String(l.letztes ?? ""), am: iso(l.letzter_am)! } : null,
+      anrufe: nurProtokoll ? 1 : Number(l?.anrufe) || 0, erreicht: !!l?.erreicht,
+      letzterAnruf: l?.letzter_am ? { ergebnis: String(l.letztes ?? ""), am: iso(l.letzter_am)! }
+        : nurProtokoll ? { ergebnis: "protokoll", am: iso(l!.protokoll_am)! } : null,
       wiedervorlage: /^\d{4}-\d{2}-\d{2}/.test(String(f.wiedervorlage ?? "")) ? String(f.wiedervorlage).slice(0, 10) : null,
-      rueckrufUm: iso(f.rueckruf_um),
+      rueckrufUm: iso(f.rueckruf_um), rueckrufVon: vorname(f.rueckruf_name) || null,
       nachricht, reaktionAm: reaktion,
       termin: termin ? { id: Number(termin.id), beginn: iso(termin.beginn)!, status: String(termin.status), bei: vorname(termin.bei) || null } : null,
       hatAngebot: mitAngebot.has(id),

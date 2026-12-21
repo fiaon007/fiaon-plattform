@@ -901,7 +901,26 @@ export function vorDemFenster(abTag: string, jetzt: Date = new Date()): boolean 
 export const ANRUF_ERGEBNIS_TEXT: Readonly<Record<string, string>> = {
   erreicht_interesse: "erreicht, Interesse", erreicht_termin: "erreicht, Termin vereinbart", erreicht_antrag: "erreicht, macht den Antrag",
   erreicht_kein_interesse: "erreicht, kein Interesse", nicht_erreicht: "nicht erreicht", mailbox: "Mailbox", nummer_falsch: "Nummer falsch",
+  // E-611: kein Ergebnis-Knopf — steht nur da, wo ein Gespräch protokolliert, aber noch kein Ergebnis eingetragen ist.
+  protokoll: "Gespräch protokolliert",
 };
+
+/**
+ * E-611 (21.12.2026): Das Gesprächsprotokoll der KI ist im Firmenverlauf eine EIGENE Art (fiaon_firmen_log.art = „protokoll“, ohne
+ * Ergebnis). VORHER (E-595) stand es als art „anruf“, Ergebnis „protokoll“ da und kam meist NACH dem Ergebnis-Klick: Jede Stelle, die
+ * den jüngsten Anruf liest, sah dann „protokoll“ statt „Interesse“, und jeder Anruf zählte doppelt. Wer Anrufe zählt oder das letzte
+ * Ergebnis braucht, liest weiter art „anruf“ — das Protokoll ist nur der Beleg, DASS gesprochen wurde.
+ */
+export const PROTOKOLL_ART = "protokoll";
+export const PROTOKOLL_WORT = "Gesprächsprotokoll";
+
+/** Der reine Protokolltext — ohne die Kopfzeile „Telefonat — automatisch protokolliert:“ und ohne die Anruf-Marke am Ende. Rein. */
+export function protokollOhneRahmen(notiz: unknown): string {
+  return String(notiz ?? "")
+    .replace(/^\s*Telefonat — automatisch protokolliert:\s*/, "")
+    .replace(/\s*\(Anruf #\d+ ·[^)]*\)\s*$/, "")
+    .trim();
+}
 
 /**
  * Wartezeit vor dem nächsten Versandversuch (Gutachten Technik 05.11.2026): 2, 15, 60 Minuten — sonst war ein Dossier

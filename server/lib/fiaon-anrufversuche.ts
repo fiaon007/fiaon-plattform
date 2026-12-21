@@ -87,8 +87,11 @@ const ERREICHT_ERGEBNIS = (outcome: string, notiz: string) => `CASE WHEN ${outco
  * ±90 s neben einer anderen Zeile an denselben Menschen — Person 13324 hatte 14
  * in 48 Sekunden und stand mit „16 Versuche" am Ende der Liste. Die ersten zehn
  * Minuten zählt sie mit (der Anruf kann gerade laufen).
+ * E-611 (21.12.2026): Legt der Mensch auf, bevor der Anruf bei Twilio ist, heißt die Zeile jetzt gleich „abgebrochen“ (POST
+ * /telefon/:id/auflegen) statt für immer „gewaehlt“ — auch sie ging nie raus (keine SID) und ist kein Versuch.
  */
-const HAENGT = (c: string) => `(${c}.status = 'gewaehlt' AND ${c}.twilio_sid IS NULL AND ${c}.beginn < NOW() - INTERVAL '10 minutes')`;
+const HAENGT = (c: string) => `((${c}.status = 'gewaehlt' AND ${c}.twilio_sid IS NULL AND ${c}.beginn < NOW() - INTERVAL '10 minutes')
+         OR (${c}.status = 'abgebrochen' AND ${c}.twilio_sid IS NULL))`;
 
 /**
  * Wählvorgänge an denselben Menschen, die weniger als so viele Minuten auf den

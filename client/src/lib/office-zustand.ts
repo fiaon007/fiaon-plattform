@@ -57,3 +57,26 @@ export const telefon = {
     return window.confirm("Du bist gerade im Gespräch. Wirklich abmelden? Das Gespräch wird damit beendet.");
   },
 };
+
+// ── E-611 (21.12.2026): IST DAS TELEFON BEREIT? ────────────────────────────
+// Die Anrufseite im Chefbüro (/chef/s/global-anrufen) wählt mit EINEM Klick. Das Telefon wird aber nachgeladen und holt erst
+// seinen Stand — ein Klick davor ginge ins Leere, und niemand sähe warum. Deshalb meldet das Softphone hier, sobald es
+// geladen, eingerichtet und für dieses Konto freigegeben ist; die Seite sperrt ihren Knopf bis dahin.
+//
+// Bewusst NICHT enthalten: Mikrofon und Richtlinie. Beides klärt sich erst beim Klick, und das Telefon sagt dann selbst, was
+// fehlt (Ereignis „fiaon-anruf-abgelehnt“). Auch ein laufendes Gespräch macht das Telefon nicht „nicht bereit“ — dafür gibt
+// es `telefon.gespraechLaeuft()` und „fiaon-anruf-stand“.
+let bereit = false;
+const bereitHoerer = new Set<() => void>();
+export const telefonBereit = {
+  lesen: (): boolean => bereit,
+  setzen(b: boolean) {
+    if (bereit === b) return;
+    bereit = b;
+    bereitHoerer.forEach((h) => h());
+  },
+  abonnieren(h: () => void) {
+    bereitHoerer.add(h);
+    return () => { bereitHoerer.delete(h); };
+  },
+};

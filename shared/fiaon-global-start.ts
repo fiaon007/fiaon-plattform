@@ -289,6 +289,8 @@ export interface LeadLage {
   wiedervorlage: string | null;
   /** ISO — ein eingetragener Rückruf mit Uhrzeit. */
   rueckrufUm: string | null;
+  /** E-611: Der Rückruf gehört einer bestimmten Person (Justins Anrufseite) — ihr Vorname; leer = der zuständigen Person wie bisher. */
+  rueckrufVon?: string | null;
   /** Die letzte Nachricht VOM Lead (WhatsApp oder Mail). */
   nachricht: { am: string; kanal: "whatsapp" | "mail"; text: string | null } | null;
   /** Unsere letzte Regung danach: Anruf, eigene Nachricht, Termin eingetragen (ISO). */
@@ -326,6 +328,8 @@ export interface LeadUrteil {
 const ANRUF_WORT: Readonly<Record<string, string>> = {
   erreicht_interesse: "erreicht, Interesse", erreicht_termin: "Termin vereinbart", erreicht_antrag: "macht den Antrag",
   erreicht_kein_interesse: "kein Interesse", nicht_erreicht: "nicht erreicht", mailbox: "Mailbox", nummer_falsch: "Nummer falsch",
+  // E-611: gesprochen, aber noch ohne eingetragenes Ergebnis (nur das Protokoll der KI steht im Verlauf).
+  protokoll: "Gespräch protokolliert",
 };
 const zeitZahl = (iso: string | null | undefined): number => {
   const t = iso ? new Date(iso).getTime() : NaN;
@@ -370,7 +374,9 @@ export function leadEinordnen(l: LeadLage, jetzt: Date, heute: string): LeadUrte
   // Ein eingetragener Rückruf, der heute oder schon vorbei ist.
   if (l.rueckrufUm && startBerlinTag(l.rueckrufUm) <= heute) {
     const tag = startBerlinTag(l.rueckrufUm);
-    return u("rueckruf", tag === heute ? `Rückruf vereinbart: heute ${startUhr(l.rueckrufUm)} Uhr.` : `Rückruf war vereinbart: ${startZeitWort(l.rueckrufUm, heute)} Uhr.`,
+    // E-611: Gehört der Rückruf jemand anderem (Justin von seiner Anrufseite), steht das dabei — sonst rufen zwei an.
+    const wer = l.rueckrufVon ? ` ${l.rueckrufVon} ruft selbst an.` : "";
+    return u("rueckruf", (tag === heute ? `Rückruf vereinbart: heute ${startUhr(l.rueckrufUm)} Uhr.` : `Rückruf war vereinbart: ${startZeitWort(l.rueckrufUm, heute)} Uhr.`) + wer,
       tag === heute ? startUhr(l.rueckrufUm) : "überfällig", tag === heute ? "warn" : "rot", zeitZahl(l.rueckrufUm));
   }
   if (t && t.status === "erledigt") return u("ohne_angebot", `Gespräch geführt ${startTagWort(startBerlinTag(t.beginn), heute)} – noch kein Angebot.`, startTagKurz(startBerlinTag(t.beginn)), "blau", -terminZeit);

@@ -141,8 +141,10 @@ async function main(): Promise<void> {
     VALUES (NULL, NULL, 928, '+49305551212', 558, 'beendet', 'Worum: Gründung in Florida.', 'x', 'fertig', 157) RETURNING id`) as any[];
   ok("anrufInDieAkte → true (Firma)", await t.anrufInDieAkte(Number(c4.id)));
   await t.anrufInDieAkte(Number(c4.id));
-  const fl = (await sqlPool`SELECT art, notiz, agent_name FROM fiaon_firmen_log WHERE firma_id = 157`) as any[];
-  ok("genau ein Eintrag im Firmenverlauf (art anruf) mit Marke", fl.length === 1 && fl[0].art === "anruf" && fl[0].notiz.includes(`(Anruf #${c4.id} ·`) && fl[0].agent_name === "Prüf", JSON.stringify(fl));
+  // E-611 (21.12.2026): nur die ERWARTUNG nachgezogen — das Protokoll ist eine eigene Art ohne Ergebnis (vorher art „anruf“, Ergebnis
+  // „protokoll“: es zählte als zweiter Anruf und verdeckte das echte Ergebnis). Ausführlich: scripts/pruef-dialer-server.ts.
+  const fl = (await sqlPool`SELECT art, ergebnis, notiz, agent_name FROM fiaon_firmen_log WHERE firma_id = 157`) as any[];
+  ok("genau ein Eintrag im Firmenverlauf (art protokoll, ohne Ergebnis) mit Marke", fl.length === 1 && fl[0].art === "protokoll" && fl[0].ergebnis === null && fl[0].notiz.includes(`(Anruf #${c4.id} ·`) && fl[0].agent_name === "Prüf", JSON.stringify(fl));
   const [fk] = (await sqlPool`SELECT letzter_kontakt IS NOT NULL AS da FROM fiaon_firmen_leads WHERE id = 157`) as any[];
   ok("letzter Kontakt der Firma gesetzt", fk.da === true);
 

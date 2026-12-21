@@ -4198,6 +4198,57 @@ export const RUNDGANG_MAILWERK: RundgangSchritt[] = [
   },
 ];
 
+// ── /chef/s/global-anrufen (21.12.2026, E-611) ───────────────────────────────
+// Ziele: [data-cga='filter'|'liste'|'lead-kopf'|'website'|'anruf'|'verlauf'] (ChefGlobalAnrufen.tsx und global-anrufen/). Was erst nach
+// einem Gespräch erscheint, hat bewusst kein Ziel.
+export const RUNDGANG_GLOBAL_ANRUFEN: RundgangSchritt[] = [
+  {
+    titel: "Hier rufst du deine Global-Leads an. Einen nach dem anderen.",
+    text: "Links steht die Reihe, rechts immer genau ein Lead mit allem, was bisher war. Du klickst „Anrufen“, sprichst, tippst an, wie es "
+      + "lief, und der Nächste steht da. Von selbst wählt die Seite nie.",
+    tipp: "Am Rechner geht es ohne Maus: Enter ruft an, N springt zum Nächsten.",
+  },
+  {
+    ziel: "[data-cga='filter']",
+    titel: "Die Reihenfolge zum Anrufen.",
+    text: "Oben stehen versprochene Rückrufe, dann neue Leads (die neuesten zuerst), dann Angebote, die draußen sind, dann abgelaufene. "
+      + "Danach geplatzte Termine, Interesse ohne Angebot und alle, die noch niemand erreicht hat. Ein Tipp zeigt nur eine Gruppe.",
+    tipp: "Unter „Weitere“ liegen Klienten, gebuchte Termine und Absagen. Die ruft die Reihe nicht an, aber du findest jeden wieder.",
+  },
+  {
+    ziel: "[data-cga='lead-kopf']",
+    titel: "Der Stand in einem Satz.",
+    text: "Der Satz über dem Namen sagt dir, woran ihr seid: noch nie kontaktiert, Angebot seit vier Tagen draußen, Termin geplatzt. "
+      + "Darunter der Mensch, seine Firma und wann er kam.",
+  },
+  {
+    ziel: "[data-cga='website']",
+    titel: "Die Website, immer mit einem Klick.",
+    text: "Mit Haken ist sie belegt. Steht „Vermutlich“ davor, steht der Grund darunter, und du sagst Ja oder Nein. Kennen wir keine, "
+      + "sucht der Knopf bei Google. Findest du sie selbst, trag sie ein. Beim nächsten Mal steht sie da.",
+  },
+  {
+    ziel: "[data-cga='anruf']",
+    titel: "Ein Klick, und es klingelt.",
+    text: "Das Telefon wandert im Gespräch nach links unten, der Lead bleibt rechts lesbar. In der dunklen Karte steht, womit du einsteigst, "
+      + "und du kannst mitschreiben. Klickst du dich zu einem anderen Lead, steht oben, mit wem du gerade sprichst.",
+    tipp: "Sag am Anfang den Satz zur Aufzeichnung, der unter dem Knopf steht. Ohne Aufzeichnung kann die KI nichts mitschreiben.",
+  },
+  {
+    titel: "Nach dem Auflegen: ein Tipp genügt.",
+    text: "Tipp auf Interesse, Rückruf, Nicht erreicht oder was passt. Das ist sofort gespeichert, und der Nächste steht da. Wartest du ein paar "
+      + "Sekunden, legt dir die KI Notiz, Rückruf, Aufgaben und eine Mail fertig hin, jedes mit dem Satz aus dem Gespräch. Dann trägt "
+      + "„Übernehmen und weiter“ alles ein.",
+    tipp: "Bist du schon weiter, meldet sich das Gespräch oben: „1 Gespräch wartet auf dich“. Mails landen als Entwurf in Gmail. Gesendet wird nichts.",
+  },
+  {
+    ziel: "[data-cga='verlauf']",
+    titel: "Was bisher war.",
+    text: "Jeder Anruf, jede Mail, jeder Termin, das Neueste zuerst. Protokolle klappst du mit „lesen“ auf. Ist ein Angebot draußen, siehst du darüber, "
+      + "wie lange es gilt und ob es geöffnet wurde. Verlängern geht gleich dort.",
+  },
+];
+
 // ── /chef/s/gruendungsboegen (17.11.2026, E-526) ─────────────────────────────
 export const RUNDGANG_GRUENDUNGSBOEGEN: RundgangSchritt[] = [
   {
@@ -4226,6 +4277,8 @@ export const RUNDGANG_GRUENDUNGSBOEGEN: RundgangSchritt[] = [
 ];
 
 export const RUNDGAENGE: Record<string, { titel: string; schritte: RundgangSchritt[] }> = {
+  // E-611 (21.12.2026): Chefbüro › Leads anrufen.
+  globalAnrufen: { titel: "Leads anrufen", schritte: RUNDGANG_GLOBAL_ANRUFEN },
   // E-526 (17.11.2026): Chefbüro › Gründungsbögen.
   gruendungsboegen: { titel: "Gründungsbögen", schritte: RUNDGANG_GRUENDUNGSBOEGEN },
   // E-487 (09.11.2026): Chefbüro › Mailwerk.

@@ -89,6 +89,8 @@ export async function versucheHeute(personId: number, lauf: Lauf = sqlPool): Pro
         FROM fiaon_calls c
        WHERE c.person_id = ${personId} AND c.richtung = 'raus'
          AND NOT (c.status = 'gewaehlt' AND c.twilio_sid IS NULL AND c.beginn < NOW() - INTERVAL '10 minutes')
+         -- E-611: früh aufgelegt, bevor der Anruf bei Twilio war — ging nie raus, kein Versuch (wie in fiaon-anrufversuche.ts).
+         AND NOT (c.status = 'abgebrochen' AND c.twilio_sid IS NULL)
          AND c.beginn > NOW() - INTERVAL '60 days'
     )
     SELECT COUNT(*) FILTER (WHERE neu = 1 AND (beginn AT TIME ZONE 'Europe/Berlin')::date = (NOW() AT TIME ZONE 'Europe/Berlin')::date)::int AS heute,

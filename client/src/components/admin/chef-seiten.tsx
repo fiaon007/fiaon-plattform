@@ -63,6 +63,8 @@ const KiEinstellungen = lazy(() => import("@/components/admin/ChefKiEinstellunge
 const Dubletten = lazy(() => import("@/pages/admin-dubletten"));
 const GlobalAuftraege = lazy(() => import("@/components/admin/ChefGlobalAuftraege"));
 const FirmenRadar = lazy(() => import("@/components/admin/ChefRadar"));
+// E-611 (21.12.2026): Leads anrufen — Justins Anrufseite für die Global-Leads.
+const GlobalAnrufen = lazy(() => import("@/components/admin/ChefGlobalAnrufen"));
 // E-526 (17.11.2026): Gründungsbögen — mehrere Gesellschafter gründen gemeinsam, jeder unterschreibt selbst.
 const Gruendungsboegen = lazy(() => import("@/components/admin/ChefGruendungsboegen"));
 // 21.09.2026 (E-201): Justins eigene Anrufseite — nur Stufe Inhaber.
@@ -226,6 +228,10 @@ export const CHEF_SEITEN: ChefSeite[] = [
   // E-408 (20.10.2026) → E-409 × E-408: Aras’ Probe wohnt jetzt in KI-Team › Aras (Reiter „Probe“). Die alte Adresse leitet
   // weiter (raum "" = keine Kachel, kein Reiter — wie „auskunft“ oben).
   { slug: "aras-probe", label: "Aras-Probe (jetzt in KI-Team › Aras)", satz: "Umgezogen in den Raum „KI-Team“.", Seite: ArasProbeUmzug, raum: "", mindest: "inhaber", eigenesDesign: true },
+  // E-611 (21.12.2026): Justins Anrufseite für die Global-Leads — ausdrücklich als eigene Seite bestellt („Mach mir eine eigene
+  // Seite mit Dialer“). Erste Zeile des Raums, damit sie im Menü und in der Wegeleiste vorn steht. `volltext`, weil der Kurzmodus
+  // sonst Protokolle und Notizen der KI auf zwei Zeilen kürzt. Kein `vollflaeche` (das darf nur der WhatsApp-Raum).
+  { slug: "global-anrufen", label: "Leads anrufen", kurz: "Leads anrufen", satz: "Global-Leads der Reihe nach anrufen.", Seite: GlobalAnrufen, raum: "global", mindest: "inhaber", eigenesDesign: true, ruhig: true, volltext: true, auch: "dialer anrufen telefon softphone leads global rückruf rueckruf wiedervorlage angebot abgelaufen verlängern verlaengern termin website gespräch gespraech ki protokoll warteschlange nächster naechster reihe" },
   // 19.09.2026: Firmen-Radar — täglich 50 passende Firmen, Scan der Website, persönliche erste Mail.
   // Justin: „aber nicht bei Nikita, Admin!" — deshalb hier und erst ab Geschäftsführung.
   { slug: "firmen-radar", label: "Firmen-Radar", satz: "Firmen und Partner — persönliche Mails jede Stunde, Mo–Fr 07–19.", Seite: FirmenRadar, raum: "global", mindest: "geschaeftsfuehrung", auch: "radar akquise neukunden firmen b2b global kaltakquise mail leads suche partner kooperation mail-motor postfach" },

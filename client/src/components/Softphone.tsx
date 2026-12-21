@@ -1,8 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { terminVorschlagZeigen } from "@/components/agent/TerminAusNotiz";
 import { useLocation } from "wouter";
-// Meldet dem Office-Rahmen, ob ein Gespräch läuft (Nachfrage vor „Abmelden“).
-import { telefon } from "@/lib/office-zustand";
+// Meldet dem Office-Rahmen, ob ein Gespräch läuft (Nachfrage vor „Abmelden“) — und seit E-611, ob das Telefon wählen kann.
+import { telefon, telefonBereit } from "@/lib/office-zustand";
 import { FiaonTastatur } from "@/components/FiaonGeraet";
 import { HalteMischer, halteSpracheFuer, type HalteSprache } from "@/lib/fiaon-halten";
 import { AnrufBuehne, type BuehnenGroesse } from "@/components/agent/AnrufBuehne";
@@ -12,6 +12,10 @@ import { nachbereitungsWege, nachLageSatz, type NachEingang, type NachLage }
 import { telefonFehler, telefonFehlerText } from "@shared/fiaon-telefon-fehler";
 import { ERGEBNIS_LISTE, NOTIZ_MINDESTLAENGE } from "@shared/fiaon-kontakt-ergebnis-liste";
 import { RATEN_ERGEBNISSE } from "@shared/fiaon-raten-ergebnisse";
+// E-611: der Vertrag mit der Anrufseite im Chefbüro — vier Fensterereignisse, die Typen stehen an EINER Stelle.
+import {
+  DIALER_QUELLE, type AnrufAbgelehntDetail, type AnrufEndeDetail, type AnrufenDetail, type AnrufStandDetail,
+} from "@shared/fiaon-global-dialer";
 // Die sieben Schritte des Startgesprächs — DAS Bauteil, nicht eine zweite
 // Fassung davon. Es wird nur gerendert, wenn ein eigener Termin vorliegt.
 import { OnboardingCockpit } from "@/components/agent/OnboardingCockpit";
@@ -181,6 +185,57 @@ export function MarkeFunke({ size = 16 }: { size?: number }) {
   );
 }
 
+// ═══════════════════════════════════════════════════════════════════════════
+// E-611 (21.12.2026): WEN RUFE ICH AN, UND FÜR WEN?
+//
+// Bis heute kannte das Telefon nur die NUMMER und die PERSON aus der Kundenkarte. Ein Lead von FIAON Global ist oft keine
+// Person, sondern eine Firmenkarte — das Telefon zeigte dann „Unbekannte Nummer“, und ein Protokoll fand den Weg nicht.
+// ═══════════════════════════════════════════════════════════════════════════
+
+/** Womit gewählt wird, wenn es nicht aus dem Wählfeld kommt (Anrufliste, Anrufseite). */
+interface WaehlZiel {
+  nummer: string; personId: number | null; name?: string | null; rateId?: number | null;
+  firmaId?: number | null; angebotId?: number | null; quelle?: string | null;
+}
+
+/**
+ * Der Zusammenhang neben Nummer und Person: Firma, Angebot, Herkunft.
+ *
+ * `nummer` steht mit drin, damit sich der Zusammenhang nicht verselbständigen kann: Wer danach eine andere Nummer tippt, ruft
+ * nicht mehr diese Firma an. Verglichen wird beim Lesen (`zielJetzt`) — dieselbe Bauart wie bei `gespraechsDaten`.
+ */
+interface RufZiel {
+  nummer: string; firmaId: number | null; firmaName: string | null; angebotId: number | null; quelle: string | null; name: string | null;
+}
+
+/** Ein SELBST gewählter Anruf vom Klick bis zur Schlussmeldung. Als Ref: Zuhörer und Rückrufe lesen immer den frischen Stand. */
+interface EigenerRuf {
+  callId: number | null; firmaId: number | null; angebotId: number | null; personId: number | null;
+  nummer: string; quelle: string | null; weg: "browser" | "handy";
+  /** Wann abgehoben wurde (ms) — die Dauer kommt aus der Uhr der Maschine, nicht aus gezählten Takten. */
+  seit: number | null;
+  /** Steht ein Grund im Telefon, den man lesen muss? Dann bleibt es nach dem Ende offen. */
+  hinweis: boolean;
+}
+
+const LEITUNG_BELEGT = "Du telefonierst gerade. Leg erst auf, dann geht der nächste Anruf raus.";
+
+function rufZielAus(z: WaehlZiel): RufZiel | null {
+  if (!z.firmaId && !z.angebotId && !z.quelle) return null;
+  return {
+    nummer: z.nummer, firmaId: z.firmaId ?? null, firmaName: null, angebotId: z.angebotId ?? null,
+    quelle: z.quelle ?? null, name: String(z.name ?? "").trim() || null,
+  };
+}
+
+const kennung = (v: unknown): number | null => (Number(v) > 0 ? Number(v) : null);
+
+function ereignisSenden(
+  ...[name, detail]: ["fiaon-anruf-stand", AnrufStandDetail] | ["fiaon-anruf-ende", AnrufEndeDetail] | ["fiaon-anruf-abgelehnt", AnrufAbgelehntDetail]
+): void {
+  window.dispatchEvent(new CustomEvent(name, { detail }));
+}
+
 function dauerText(sek: number): string {
   const m = Math.floor(sek / 60);
   const s = sek % 60;
@@ -325,7 +380,7 @@ export function Softphone() {
   // hat und nebenher eine andere Nummer eintippt, hätte sonst geglaubt, er
   // ruft den Kunden auf der Karte an — und die Aufnahme landete dort.
   const [wem, setWem] = useState<{
-    person: { id: number; name: string } | null; anzeige: string; mehrdeutig: boolean;
+    person: { id: number; name: string } | null; firma: { id: number; name: string } | null; anzeige: string; mehrdeutig: boolean;
   } | null>(null);
   // ── AUTO-ADVANCE ────────────────────────────────────────────────────────
   // Wen haben wir in dieser Sitzung schon dokumentiert? Ohne diese Liste
@@ -447,6 +502,8 @@ export function Softphone() {
   const [nach, setNach] = useState<{
     callId: number | null; name: string; nummer: string; dauer: number;
     kunde: { personId: number; name: string; rateId?: number | null } | null;
+    /** E-611: das Gespräch gehört zu einer Firmenkarte — dann gibt es nichts zuzuordnen. */
+    firma: string | null;
     verbunden: boolean; mitAufnahme: boolean;
   } | null>(null);
   /** Hat in diesem Gespräch wirklich jemand abgehoben? (accept / angenommen / Brücke verbunden) */
@@ -702,6 +759,153 @@ export function Softphone() {
   });
 
   // ══════════════════════════════════════════════════════════════════════════
+  // E-611 (21.12.2026): EIN KLICK WÄHLT — UND JEDER ANRUF HAT GENAU EIN ENDE
+  //
+  // Justins Anrufseite telefoniert eine Reihe von Leads durch: Klick, es klingelt, Ergebnis, nächster. Dafür fehlten dem
+  // Telefon drei Dinge, und zwei davon waren schon vorher Fehler für alle:
+  //
+  //   1. EIN ZWEITER ANRUF WÄHREND EINES GESPRÄCHS. „fiaon-anrufen“ setzte die Ansicht ungeprüft auf „bereit“: Der alte
+  //      Anruf lief unsichtbar weiter, der Auflegen-Knopf war weg. Jetzt fasst der Hörer dann nichts an und sagt es.
+  //   2. DER GEISTER-ANRUF. Wer bei „Verbinde …“ auflegte, beendete nur die Anzeige — das Wählen lief im Hintergrund weiter
+  //      und rief den Menschen trotzdem an. Jetzt trägt jeder Versuch eine Laufnummer (`rufLauf`): Auflegen zählt sie weiter,
+  //      und jeder Schritt danach (auch der letzte vor `d.connect`) prüft, ob er noch gemeint ist.
+  //   3. DIE SEITE ERFUHR NICHTS. Jetzt endet jeder selbst gewählte Anruf mit GENAU EINER Schlussmeldung:
+  //      „fiaon-anruf-ende“, wenn er unterwegs war (auch besetzt, nicht angenommen, abgebrochen) — oder
+  //      „fiaon-anruf-abgelehnt“ mit einem Satz, wenn er gar nicht zustande kam. `eigenerRuf` ist der Merker dafür: Wer
+  //      meldet, leert ihn; ein zweites Mal gibt es damit nicht.
+  //
+  // Alles hier liest nur Refs und Setter — die Funktionen dürfen deshalb auch in alten Zuhörern (Twilio-Gerät) hängen.
+  // ══════════════════════════════════════════════════════════════════════════
+  const [rufZiel, setRufZiel] = useState<RufZiel | null>(null);
+  const zielJetzt = rufZiel && rufZiel.nummer === nummer ? rufZiel : null;
+  const ausDialer = zielJetzt?.quelle === DIALER_QUELLE;
+  const rufLauf = useRef(0);
+  const eigenerRuf = useRef<EigenerRuf | null>(null);
+  /** `waehlen` und `auflegen` entstehen erst hinter dem frühen Ausstieg — der Zuhörer erreicht sie über diese Refs. */
+  const sofortRef = useRef<((ziel: WaehlZiel) => void) | null>(null);
+  const auflegenRef = useRef<(() => void) | null>(null);
+
+  /**
+   * Dem Server sagen, dass dieser Anruf nicht (mehr) gewählt wird. Beim Handy-Weg ist das Pflicht: Dort hat der Server das
+   * Handy schon angerufen, während hier noch „Verbinde …“ stand.
+   */
+  const anrufVerwerfen = (id: number | null) => {
+    if (!id) return;
+    void fetch(`/api/fiaon/telefon/${id}/auflegen`, { method: "POST", credentials: "include" }).catch(() => null);
+  };
+  const endeMelden = (ruf: EigenerRuf, mitAufnahme: boolean) => {
+    const verbunden = warVerbunden.current && ruf.seit != null;
+    ereignisSenden("fiaon-anruf-ende", {
+      callId: ruf.callId, firmaId: ruf.firmaId, angebotId: ruf.angebotId, personId: ruf.personId, nummer: ruf.nummer || null,
+      dauerSek: verbunden ? Math.max(0, Math.round((Date.now() - (ruf.seit as number)) / 1000)) : 0,
+      verbunden, mitAufnahme: verbunden && mitAufnahme, weg: ruf.weg, quelle: ruf.quelle,
+    });
+  };
+  /**
+   * Der Anruf kam nicht zustande: im Telefon zeigen (wie bisher) UND hinausmelden.
+   * `kurz` = der Satz für die Seite, wenn die Meldung im Telefon länger ist. `meldung` null = das Telefon zeigt schon etwas
+   * Besseres (Richtlinien-Tafel, Meldung mit Twilio-Code).
+   */
+  const anrufScheitern = (meldung: string | null, kurz: string, danach: "bereit" | "ergebnis" = "bereit") => {
+    const ruf = eigenerRuf.current;
+    eigenerRuf.current = null;
+    rufLauf.current += 1;
+    zustandRef.current = danach;
+    setZustand(danach);
+    if (meldung) setMeldung(meldung);
+    // Die Oberfläche sagt „vorbei“, also muss auch die Leitung zu sein — sonst klingelt es weiter, und niemand sieht es.
+    const rest = verbindung.current;
+    verbindung.current = null;
+    try { rest?.disconnect?.(); } catch { /* schon getrennt */ }
+    if (!rest) anrufVerwerfen(ruf?.callId ?? null);
+    if (ruf) ereignisSenden("fiaon-anruf-abgelehnt", { grund: kurz, firmaId: ruf.firmaId, angebotId: ruf.angebotId, quelle: ruf.quelle });
+  };
+  /**
+   * Alles, was vor JEDEM Wählen frisch sein muss — EINE Stelle für den grünen Knopf und „Über mein Handy“.
+   *
+   * Notiz und Stumm standen vorher nicht dabei: Eine Notiz ohne erkannten Kunden blieb im Feld und landete nach dem nächsten
+   * Gespräch in DESSEN Akte; „Stumm an“ blieb stehen, obwohl die neue Leitung offen war — ein Klick darauf schaltete dann
+   * verkehrt herum. Zurück kommt die Frage, die nach jedem `await` gestellt wird: Bin ich noch gemeint?
+   */
+  const wahlBeginnen = (
+    weg: "browser" | "handy", nummer: string, kunde: { personId: number } | null, kontext: RufZiel | null,
+  ): { ruf: EigenerRuf; veraltet: () => boolean } => {
+    const lauf = ++rufLauf.current;
+    const ruf: EigenerRuf = {
+      callId: null, firmaId: kontext?.firmaId ?? null, angebotId: kontext?.angebotId ?? null, personId: kunde?.personId ?? null,
+      nummer, quelle: kontext?.quelle ?? null, weg, seit: null, hinweis: false,
+    };
+    eigenerRuf.current = ruf;
+    // Sofort in die Ref, nicht erst nach dem Zeichnen: Ein zweiter Klick im selben Augenblick muss „belegt“ sehen.
+    zustandRef.current = "waehlt";
+    warVerbunden.current = false;
+    gespraechSprache.current = null;
+    waehlStart.current = performance.now();
+    setMeldung(null);
+    setNach(null);
+    setCallId(null);
+    setSekunden(0);
+    setOhneAufnahme(false);
+    setStumm(false);
+    setNotiz(""); setNotizFuer(null); setNotizFehler(null);
+    setRufZiel(kontext);
+    setZustand("waehlt");
+    return { ruf, veraltet: () => rufLauf.current !== lauf };
+  };
+  /**
+   * Wem gehört der Anruf wirklich? Der Server folgt der gewählten Nummer (und seit E-611 der mitgeschickten Firmenkarte).
+   * Weicht das von der offenen Karte ab, wird die Anzeige HIER berichtigt — sonst stünde im Gespräch ein falscher Name.
+   */
+  const zuordnungUebernehmen = (j: any, ruf: EigenerRuf, kontext: RufZiel | null) => {
+    const firmaId = kennung(j.anruftFirma?.id) ?? kontext?.firmaId ?? null;
+    const firmaName = String(j.anruftFirma?.name ?? "").trim() || null;
+    ruf.callId = kennung(j.callId);
+    ruf.firmaId = firmaId;
+    setCallId(ruf.callId);
+    if (firmaId || kontext) {
+      setRufZiel({
+        nummer: ruf.nummer, firmaId, firmaName, angebotId: kontext?.angebotId ?? null, quelle: kontext?.quelle ?? null, name: kontext?.name ?? null,
+      });
+    }
+    if (j.anruftPerson) {
+      ruf.personId = Number(j.anruftPerson.id);
+      setKunde({ personId: Number(j.anruftPerson.id), name: String(j.anruftPerson.name) });
+    } else if (j.zuordnungPflicht) {
+      ruf.personId = null;
+      setKunde(null);
+      // Eine Firma ist nicht „unbekannt“ — und bei einem Lead ohne Karte kennt ihn die Anrufseite.
+      if (!firmaId && !kontext) setMeldung("Unbekannte Nummer — keinem Kunden zugeordnet.");
+    }
+  };
+
+  /**
+   * Eine Notiz aus dem Gespräch sofort dorthin schreiben, wo das Gespräch hingehört: in die Akte des Menschen oder an die
+   * Firmenkarte. Klappt es nicht, darf sie nicht verschwinden — normalerweise steht sie dann in der Karte „Letztes Gespräch“.
+   * Bei der Anrufseite gibt es diese Karte nicht, deshalb zeigt das Telefon den Text selbst (`ohneKarte`).
+   */
+  const notizSichern = (text: string, wohin: { firmaId: number } | { personId: number }, ohneKarte: boolean) => {
+    const anFirma = "firmaId" in wohin;
+    const verloren = () => {
+      if (!ohneKarte) { setNotizFuer("frei"); return; }
+      setOffen(true); setEckig(true);
+      setMeldung(`Deine Notiz ist NICHT gespeichert. Trag sie bitte beim Lead ein: „${text}“`);
+    };
+    void fetch(anFirma ? `/api/fiaon/agent/firmen/${wohin.firmaId}/notiz` : `/api/fiaon/agent/crm/kunden/${wohin.personId}/aktivitaet`, {
+      method: "POST", credentials: "include", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(anFirma ? { text } : { art: "notiz", notiz: text }),
+    }).then((r) => r.json()).then((j) => {
+      if (!j?.ok) { verloren(); return; }
+      setNotiz((n) => (n.trim() === text ? "" : n));
+      if (!ohneKarte) setMeldung(anFirma ? "Deine Notiz steht bei der Firma." : "Deine Notiz steht in der Akte.");
+    }).catch(verloren);
+  };
+
+  // Fertig heißt: geladen, eingerichtet, kein Testkonto. Beim Abmelden (Abbau) ist das Telefon wieder weg.
+  const kannWaehlen = !!stand?.bereit && !stand?.testkonto;
+  useEffect(() => { telefonBereit.setzen(kannWaehlen); }, [kannWaehlen]);
+  useEffect(() => () => telefonBereit.setzen(false), []);
+
+  // ══════════════════════════════════════════════════════════════════════════
   // REINE DARSTELLUNG (23.08.2026) — nichts hiervon berührt Twilio
   //
   // Der Vorgesetzte: „Am Handy ist es eine Katastrophe zu bedienen — man muss
@@ -768,6 +972,27 @@ export function Softphone() {
   // (stumm_verdacht-Meldung) — das verbietet die Eiserne Regel.
   const imRuf = zustand === "waehlt" || zustand === "klingelt" || zustand === "gespraech";
 
+  // ── DAS SIGNAL FÜR DEN GESPRÄCHS-MODUS (25.08.2026, §10) ────────────────
+  // Die Akte zeigt während eines laufenden Anrufs einen Schrittgeber („genau
+  // eine Sache"). Dafür muss sie wissen, DASS telefoniert wird und MIT WEM —
+  // ohne das Telefon zu importieren. Ein Fenster-Ereignis ist die lose
+  // Kopplung: dieselbe Bauart wie „fiaon-akte-oeffnen" in der Gegenrichtung.
+  //
+  // E-611: `aktiv` und `personId` bedeuten dasselbe wie immer; dazu Phase, Kennung, Nummer, Firma und Herkunft. Ohne laufenden
+  // Anruf sind die neuen Felder leer — sonst meldete jeder Tastendruck im Wählfeld einen neuen „Stand“. Der Effekt steht VOR
+  // dem nächsten, damit „kein Anruf mehr“ immer vor „fiaon-anruf-ende“ ankommt.
+  const standPhase = imRuf ? (zustand as "waehlt" | "klingelt" | "gespraech") : "bereit";
+  const standCallId = imRuf ? callId : null;
+  const standNummer = imRuf ? (nummer || null) : null;
+  const standFirma = imRuf ? (zielJetzt?.firmaId ?? null) : null;
+  const standQuelle = imRuf ? (zielJetzt?.quelle ?? null) : null;
+  useEffect(() => {
+    ereignisSenden("fiaon-anruf-stand", {
+      aktiv: standPhase !== "bereit", personId: kunde?.personId ?? null,
+      phase: standPhase, callId: standCallId, nummer: standNummer, firmaId: standFirma, quelle: standQuelle,
+    });
+  }, [standPhase, kunde?.personId, standCallId, standNummer, standFirma, standQuelle]);
+
   // ── NACH DEM AUFLEGEN: SOFORT WIEDER BEREIT (E-585 Nachtrag 3) ───────────
   // VORHER öffnete sich hier das Gerät von selbst für den Pflicht-Schritt
   // „Wie lief es?". NACHHER ist „ergebnis" nur noch ein Durchgang: Die Handler
@@ -778,28 +1003,34 @@ export function Softphone() {
   // Eine Notiz, die WÄHREND des Gesprächs geschrieben wurde, geht nicht
   // verloren: Bei bekanntem Kunden wird sie sofort als Notiz in die Akte
   // geschrieben (dieselbe Route wie „Notiz" in der Kundenkarte).
+  //
+  // E-611: Gehört das Gespräch zu einer Firmenkarte, geht die Notiz dorthin (vorher blieb sie liegen). Kam der Anruf von
+  // der Anrufseite, gibt es hier KEINE Karte und keinen „Nächsten aus der Liste“ — Ergebnis und Reihe führt die Seite, und
+  // eine zweite Frage nach demselben Gespräch wäre eine zu viel. Das Telefon räumt dann seinen Platz (es liegt über der
+  // Reihe), außer es steht ein Grund darin, den man lesen muss.
   useEffect(() => {
     if (zustand !== "ergebnis") return;
+    const ruf = eigenerRuf.current;
+    eigenerRuf.current = null;
     const k = kunde ? { ...kunde } : null;
-    setNach({
-      callId, name: (kunde?.name || nummer || "Unbekannt"), nummer, dauer: sekunden, kunde: k,
+    const firma = zielJetzt?.firmaId ? { id: zielJetzt.firmaId, name: zielJetzt.firmaName } : null;
+    setNach(ausDialer ? null : {
+      callId, name: (kunde?.name || firma?.name || nummer || "Unbekannt"), nummer, dauer: sekunden, kunde: k, firma: firma?.name ?? null,
       verbunden: warVerbunden.current, mitAufnahme: warVerbunden.current && !ohneAufnahme,
     });
     setUrteil(null); setDatumFeld(null); setDatum(""); setNotizFuer(null); setNotizFehler(null);
     setTastenOffen(false); setGnotizOffen(false);
     const text = notiz.trim();
-    if (text && k?.personId) {
-      void fetch(`/api/fiaon/agent/crm/kunden/${k.personId}/aktivitaet`, {
-        method: "POST", credentials: "include", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ art: "notiz", notiz: text }),
-      }).then((r) => r.json()).then((j) => {
-        if (j?.ok) { setNotiz((n) => (n.trim() === text ? "" : n)); setMeldung("Deine Notiz steht in der Akte."); }
-        else setNotizFuer("frei");
-      }).catch(() => setNotizFuer("frei"));
-    } else if (text) {
-      setNotizFuer("frei");
+    if (text && firma && (ausDialer || !k)) notizSichern(text, { firmaId: firma.id }, ausDialer);
+    else if (text && k) notizSichern(text, { personId: k.personId }, ausDialer);
+    else if (text) setNotizFuer("frei");
+    setMeldung((m) => (m === LEITUNG_BELEGT ? null : m));
+    if (ausDialer && ruf && !ruf.hinweis) {
+      setOffen(false); setMeldung(null);
+      setNummer(""); setKunde(null); setRufZiel(null);
     }
     setZustand("bereit");
+    if (ruf) endeMelden(ruf, !ohneAufnahme);
     // Nur der Übergang zählt; die gelesenen Werte sind der Stand GENAU in diesem Takt.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [zustand]);
@@ -837,20 +1068,6 @@ export function Softphone() {
   // Sobald aufgelegt ist, fragen wir den Server, wie der Kunde JETZT dasteht —
   // nach allem, was der Mitarbeiter währenddessen in der Akte getan hat.
   // Daraus entscheidet sich, was die Nachbereitung überhaupt noch fragt.
-  // ── DAS SIGNAL FÜR DEN GESPRÄCHS-MODUS (25.08.2026, §10) ────────────────
-  // Die Akte zeigt während eines laufenden Anrufs einen Schrittgeber („genau
-  // eine Sache"). Dafür muss sie wissen, DASS telefoniert wird und MIT WEM —
-  // ohne das Telefon zu importieren. Ein Fenster-Ereignis ist die lose
-  // Kopplung: dieselbe Bauart wie „fiaon-akte-oeffnen" in der Gegenrichtung.
-  useEffect(() => {
-    window.dispatchEvent(new CustomEvent("fiaon-anruf-stand", {
-      detail: {
-        aktiv: zustand === "gespraech" || zustand === "waehlt" || zustand === "klingelt",
-        personId: kunde?.personId ?? null,
-      },
-    }));
-  }, [zustand, kunde?.personId]);
-
   useEffect(() => {
     // E-585 Nachtrag 3: Die Lage gehört zur freiwilligen Karte „Letztes Gespräch"
     // (Schnappschuss `nach`), nicht mehr zum Pflicht-Schritt.
@@ -958,16 +1175,46 @@ export function Softphone() {
   }, []);
 
   // Von außen anrufen: Die Kundenkarte schickt ein Ereignis mit Kontext.
+  //
+  // E-611: Läuft schon ein Anruf (auch ein angenommener), wird NICHTS angefasst — vorher sprang die Ansicht auf „bereit“, der
+  // alte Anruf lief unsichtbar weiter und war nicht mehr aufzulegen. Mit `sofort` wählt das Ereignis selbst; ohne füllt es
+  // wie immer nur das Wählfeld. Die Abhängigkeiten sind leer, deshalb liest der Hörer ausschließlich Refs.
   useEffect(() => {
+    const laeuft = () => zustandRef.current === "waehlt" || zustandRef.current === "klingelt" || zustandRef.current === "gespraech";
     const hoer = (e: Event) => {
-      const d = (e as CustomEvent).detail || {};
-      setNummer(String(d.nummer || ""));
-      setKunde(d.personId ? { personId: Number(d.personId), name: String(d.name || ""), rateId: d.rateId ? Number(d.rateId) : null } : null);
+      const d = ((e as CustomEvent).detail || {}) as Partial<AnrufenDetail>;
+      const ziel: WaehlZiel = {
+        nummer: String(d.nummer || ""), personId: kennung(d.personId), name: d.name ?? null, rateId: kennung(d.rateId),
+        firmaId: kennung(d.firmaId), angebotId: kennung(d.angebotId), quelle: d.quelle ? String(d.quelle) : null,
+      };
+      const ablehnen = (grund: string) => ereignisSenden("fiaon-anruf-abgelehnt",
+        { grund, firmaId: ziel.firmaId ?? null, angebotId: ziel.angebotId ?? null, quelle: ziel.quelle ?? null });
+      if (laeuft()) {
+        // Auch im Telefon steht es — auf den übrigen Seiten hört niemand das Ereignis. Eine Warnung zur Leitung geht vor.
+        setMeldung((m) => (m && /wackelt|Verbindungswarnung/.test(m) ? m : LEITUNG_BELEGT));
+        ablehnen(LEITUNG_BELEGT);
+        return;
+      }
+      if (d.sofort && !sofortRef.current) {
+        ablehnen("Das Telefon lädt noch. Versuch es in ein paar Sekunden noch einmal.");
+        return;
+      }
+      setNummer(ziel.nummer);
+      setKunde(ziel.personId ? { personId: ziel.personId, name: String(ziel.name || ""), rateId: ziel.rateId } : null);
+      setRufZiel(rufZielAus(ziel));
+      // Für die Anrufseite gleich in der Ecke: Die große Wählansicht legt einen Schleier über den Lead, den man gerade liest.
+      if (ziel.quelle === DIALER_QUELLE) setEckig(true);
       setOffen(true);
       setZustand("bereit");
+      if (d.sofort) sofortRef.current?.(ziel);
     };
+    const auf = () => { if (laeuft()) auflegenRef.current?.(); };
     window.addEventListener("fiaon-anrufen", hoer);
-    return () => window.removeEventListener("fiaon-anrufen", hoer);
+    window.addEventListener("fiaon-auflegen", auf);
+    return () => {
+      window.removeEventListener("fiaon-anrufen", hoer);
+      window.removeEventListener("fiaon-auflegen", auf);
+    };
   }, []);
 
   // Die Stammdaten des Menschen, der GERADE in der Leitung ist. Die
@@ -1286,7 +1533,7 @@ export function Softphone() {
         .then((r) => r.json())
         .then((j) => {
           if (abgebrochen || !j?.ok) return;
-          setWem({ person: j.person ?? null, anzeige: String(j.anzeige || ""), mehrdeutig: !!j.mehrdeutig });
+          setWem({ person: j.person ?? null, firma: j.firma ?? null, anzeige: String(j.anzeige || ""), mehrdeutig: !!j.mehrdeutig });
         })
         .catch(() => {});
     }, 350);
@@ -1606,6 +1853,9 @@ export function Softphone() {
         const leitungsFehler = [31009, 31005, 53000, 53001, 53405].includes(code);
         const mittenImGespraech = zustandRef.current === "gespraech" || zustandRef.current === "klingelt";
         const beimWaehlen = zustandRef.current === "waehlt";
+        // E-611: Gemeint ist DIESER Wählversuch. Bis die Heilung aufgibt, kann längst der nächste laufen.
+        const laufDamals = rufLauf.current;
+        const FEHLER_KURZ = "Das Telefon konnte keine Verbindung aufbauen. Der Grund steht im Telefon.";
         if (ausweisFehler && !mittenImGespraech) {
           // Ein abgelehnter Ausweis zwischen zwei Gesprächen ist kein Grund
           // für eine rote Wand: frischen Ausweis holen, neu anmelden, fertig.
@@ -1613,8 +1863,9 @@ export function Softphone() {
           setMeldung("Verbindung wird erneuert …");
           void ausweisErneuern(`Fehler ${code}`).then((ok) => {
             if (ok || geraet.current !== d) return;
-            setMeldung(telefonFehlerText(e));
-            if (beimWaehlen) setZustand("ergebnis");
+            if (beimWaehlen && rufLauf.current === laufDamals && zustandRef.current === "waehlt") {
+              anrufScheitern(telefonFehlerText(e), FEHLER_KURZ, "ergebnis");
+            } else setMeldung(telefonFehlerText(e));
           });
           return;
         }
@@ -1626,13 +1877,13 @@ export function Softphone() {
           setMeldung((m) => m ?? "Verbindung zu Twilio unterbrochen — wird neu aufgebaut.");
           return;
         }
-        setMeldung(mittenImGespraech
-          ? "Verbindungswarnung: " + telefonFehlerText(e) + " — das Gespräch läuft weiter, solange du es hörst."
-          : telefonFehlerText(e));
         // Ohne laufendes Gespräch ändert ein Gerätefehler die Ansicht nur
         // beim Wählen — dort wartet der Mensch sonst auf einen Ruf, der nie
         // kommt. In Ruhe (bereit/ergebnis) bleibt alles, wie es war.
-        if (beimWaehlen) setZustand("ergebnis");
+        if (beimWaehlen) { anrufScheitern(telefonFehlerText(e), FEHLER_KURZ, "ergebnis"); return; }
+        setMeldung(mittenImGespraech
+          ? "Verbindungswarnung: " + telefonFehlerText(e) + " — das Gespräch läuft weiter, solange du es hörst."
+          : telefonFehlerText(e));
       });
       d.on("registered", () => {
         if (geraet.current !== d) return;
@@ -1790,9 +2041,12 @@ export function Softphone() {
         ruf.on("disconnect", () => {
           // E-585 Nachtrag 9: Der angenommene Ruf war nie im Verbindungs-Ref — Auflegen, Stumm und Tastatur
           // gingen bei eingehenden Gesprächen ins Leere. Jetzt hängt er dort (siehe „Annehmen“) und geht hier wieder raus.
-          if (verbindung.current === ruf) verbindung.current = null;
+          // E-611: Nur der Ruf, der gerade die Leitung IST, darf sie beenden. Kam sein Ende verspätet (man hat selbst aufgelegt
+          // und schon den nächsten gewählt), schaltete es sonst den neuen Anruf auf „vorbei“.
+          const warDran = verbindung.current === ruf;
+          if (warDran) verbindung.current = null;
           setEingehend(null);
-          setZustand((z) => (z === "gespraech" || z === "klingelt" ? "ergebnis" : z));
+          if (warDran) setZustand((z) => (z === "gespraech" || z === "klingelt" ? "ergebnis" : z));
           void laden();
         });
       });
@@ -1802,64 +2056,64 @@ export function Softphone() {
   const nummerJetzt = nummer;
   const kundeJetzt = kunde;
   const callIdJetzt = callId;
+  /** Der Server hat das Wählen abgelehnt — für beide Wege dieselbe Antwort. */
+  const ausweisAbgelehnt = (j: any, sonst: string) => {
+    // Der Server sperrt das Wählen, bis die Richtlinie angenommen ist
+    // (HTTP 412). Statt einer Fehlermeldung öffnet sich dann die Tafel —
+    // der Mensch soll lesen, nicht rätseln.
+    if (j?.richtlinieOffen) {
+      setRichtlinie((v: any) => ({ ...(v ?? {}), offen: true, neufassung: !!j.neufassung }));
+      setTafelOffen(true);
+      anrufScheitern(null, "Bitte nimm zuerst die Telefon-Richtlinie an. Sie ist im Telefon schon offen.");
+      return;
+    }
+    anrufScheitern(j?.error || sonst, j?.error || sonst);
+  };
+
+  /**
+   * E-611: Sofort wählen, ohne zweiten Klick. Es gelten dieselben Sperren wie am grünen Knopf — nur dass hier niemand den
+   * grauen Knopf sieht: Deshalb wird jeder Grund gesagt, im Telefon und an die Seite, die gewählt hat.
+   */
+  const sofortWaehlen = (ziel: WaehlZiel) => {
+    const grund = !stand.bereit ? (stand.hinweis || "Das Telefon ist noch nicht freigeschaltet.")
+      : stand.testkonto ? "Testkonten können nicht telefonieren."
+      : ziel.nummer.replace(/\D/g, "").length < 4 || /[a-zA-ZäöüÄÖÜß]/.test(ziel.nummer) ? "Diese Nummer lässt sich nicht wählen."
+      : stummVerdacht ? "Dein Mikrofon liefert kein Signal — du würdest nicht gehört. Prüf es im Telefon und ruf dann noch einmal an."
+      : null;
+    if (!grund) { void waehlen(ziel); return; }
+    setMeldung(grund);
+    ereignisSenden("fiaon-anruf-abgelehnt",
+      { grund, firmaId: ziel.firmaId ?? null, angebotId: ziel.angebotId ?? null, quelle: ziel.quelle ?? null });
+  };
+
+  /**
+   * E-611: Über welches Mikrofon läuft dieser Ruf?
+   *
+   * Die gemerkte Wahl wurde bisher erst geladen, wenn das Telefon OFFEN ist — man öffnete es ja immer vor dem Wählen. Beim
+   * Sofort-Wählen fällt das weg: Der erste Anruf wäre über das Standardgerät gelaufen statt über das gewählte Headset.
+   * Ist die Liste schon da, gilt die Wahl im Telefon. Ein abgezogenes Gerät wird nie übernommen (es würde jeden Anruf sperren).
+   */
+  const mikrofonFuerRuf = async (): Promise<string | null> => {
+    if (geraetId || geraete.length > 0) return geraetId;
+    const gemerkt = gewaehltesGeraet(stand?.agentId);
+    if (!gemerkt) return null;
+    return (await eingabegeraeteHolen()).some((g) => g.deviceId === gemerkt) ? gemerkt : null;
+  };
+
   /**
    * Wählen. `ziel` (E-585 Nachtrag 3): Rückruf aus der Anrufliste — Nummer und
    * Kunde kommen dann aus der Zeile, nicht aus dem (noch nicht neu gezeichneten)
-   * Zustand.
+   * Zustand. E-611: genauso das Sofort-Wählen der Anrufseite, samt Firma und Angebot.
    */
-  const waehlen = async (ziel?: { nummer: string; personId: number | null; name?: string | null }) => {
+  const waehlen = async (ziel?: WaehlZiel) => {
     const nummer = ziel ? ziel.nummer : nummerJetzt;
     const kunde = ziel
-      ? (ziel.personId ? { personId: ziel.personId, name: String(ziel.name || ziel.nummer) } : null)
+      ? (ziel.personId ? { personId: ziel.personId, name: String(ziel.name || ziel.nummer), rateId: ziel.rateId ?? null } : null)
       : kundeJetzt;
+    const kontext = ziel ? rufZielAus(ziel) : zielJetzt;
     if (ziel) { setNummer(ziel.nummer); setKunde(kunde); }
-    setMeldung(null);
-    setNach(null);
-    warVerbunden.current = false;
-    gespraechSprache.current = null;
-    setZustand("waehlt");
-    waehlStart.current = performance.now();
-    // `personId` ist nur noch ein VORSCHLAG aus der offenen Karte. Der Server
-    // entscheidet anhand der gewählten Nummer und schickt in `anruftPerson`
-    // zurück, wem der Anruf wirklich gehört.
-    const r = await fetch("/api/fiaon/telefon/ausweis", {
-      method: "POST", credentials: "include", headers: { "Content-Type": "application/json" },
-      // E-585 Nachtrag 9: die gewählte Absendernummer (Server prüft gegen die eigenen Hotlines).
-      body: JSON.stringify({ nummer, personId: kunde?.personId ?? null, absender: absenderFuer(nummer) }),
-    }).catch(() => null);
-    const j = await r?.json().catch(() => null);
-    if (!j?.ok) {
-      setZustand("bereit");
-      // Der Server sperrt das Wählen, bis die Richtlinie angenommen ist
-      // (HTTP 412). Statt einer Fehlermeldung öffnet sich dann die Tafel —
-      // der Mensch soll lesen, nicht rätseln.
-      if (j?.richtlinieOffen) {
-        setRichtlinie((v: any) => ({ ...(v ?? {}), offen: true, neufassung: !!j.neufassung }));
-        setTafelOffen(true);
-        setMeldung(null);
-        return;
-      }
-      setMeldung(j?.error || "Der Anruf konnte nicht aufgebaut werden.");
-      return;
-    }
-    setCallId(j.callId);
-    setSekunden(0);
-    setOhneAufnahme(false);
-    codeGesehen.current = false;
-    // Die Wahrheit über den Anruf kommt vom Server: Er folgt der gewählten
-    // Nummer. Weicht sie von der offenen Karte ab, wird die Anzeige HIER
-    // korrigiert — sonst stünde während des Gesprächs ein falscher Name.
-    if (j.anruftPerson) {
-      setKunde({ personId: Number(j.anruftPerson.id), name: String(j.anruftPerson.name) });
-    } else if (j.zuordnungPflicht) {
-      setKunde(null);
-      setMeldung("Unbekannte Nummer — keinem Kunden zugeordnet.");
-    }
+    const { ruf, veraltet } = wahlBeginnen("browser", nummer, kunde, kontext);
 
-    // ── Das Browser-SDK ──────────────────────────────────────────────────
-    // NACHGELADEN, nicht importiert: Das Paket bringt rund 300 KB mit. Wer
-    // nie telefoniert — und ohne Zugangsdaten telefoniert niemand — soll es
-    // auch nicht herunterladen müssen.
     // ══════════════════════════════════════════════════════════════════════
     // SCHRITT 1: DAS MIKROFON — VOR ALLEM ANDEREN
     //
@@ -1877,34 +2131,67 @@ export function Softphone() {
     // Jetzt wird zuerst gefragt, und zwar mit eigener Meldung. Ein
     // Mikrofonrecht, das der Browser verweigert, ist kein Telefonfehler —
     // es ist eine Einstellung, die der Mensch selbst ändern kann.
+    //
+    // ── UND SEIT E-611 WIRKLICH ZUERST ────────────────────────────────────
+    // Der Schritt stand NACH dem Ausweis. Der Ausweis legt aber die Anruf-Zeile
+    // an: Ein gesperrtes Mikrofon hinterließ jedes Mal einen Anruf, den es nie
+    // gab und der für immer auf „gewählt“ stand.
     // ══════════════════════════════════════════════════════════════════════
+    let mikId: string | null = null;
     try {
       if (!navigator.mediaDevices?.getUserMedia) {
-        setZustand("bereit");
-        setMeldung(
-          "Dieser Browser kann kein Mikrofon freigeben. Auf dem iPhone braucht es Safari, "
+        const satz = "Dieser Browser kann kein Mikrofon freigeben. Auf dem iPhone braucht es Safari, "
           + "auf dem Rechner Chrome, Edge oder Safari — und in jedem Fall eine "
-          + "https-Verbindung.",
-        );
+          + "https-Verbindung.";
+        anrufScheitern(satz, satz);
         return;
       }
+      mikId = await mikrofonFuerRuf();
+      if (veraltet()) return;
       // Mit dem GEWÄHLTEN Gerät, nicht mit dem Standard (31.08.2026). Hier
       // stand `{ audio: true }` — der Browser nahm sein Standardmikrofon, und
       // das war im Video das stumme.
-      const strom = await navigator.mediaDevices.getUserMedia(tonAuflagen(geraetId));
+      const strom = await navigator.mediaDevices.getUserMedia(tonAuflagen(mikId));
       // Sofort wieder freigeben: Twilio holt sich seinen eigenen Strom. Wer
       // den hier offen lässt, hat in manchen Browsern zwei belegte Mikrofone
       // und eine leuchtende Anzeige, die nach dem Auflegen bleibt.
       for (const spur of strom.getTracks()) spur.stop();
       setMikrofon("erlaubt");
     } catch (err) {
-      setZustand("bereit");
       setMikrofon("verweigert");
-      setMeldung(mikrofonGrund(err));
       void fehlerMelden("mikrofon-vor-wahl", err);
+      if (veraltet()) return;
+      anrufScheitern(mikrofonGrund(err), mikrofonGrund(err));
       return;
     }
+    if (veraltet()) return;
 
+    // ══════════════════════════════════════════════════════════════════════
+    // DER AUSWEIS — erst hier entsteht der Anruf beim Server
+    // ══════════════════════════════════════════════════════════════════════
+    // `personId` ist nur noch ein VORSCHLAG aus der offenen Karte. Der Server
+    // entscheidet anhand der gewählten Nummer und schickt in `anruftPerson`
+    // zurück, wem der Anruf wirklich gehört. `firmaId` (E-611) ist mehr als ein
+    // Vorschlag: Der Server prüft, dass die Nummer zu genau dieser Karte gehört.
+    const r = await fetch("/api/fiaon/telefon/ausweis", {
+      method: "POST", credentials: "include", headers: { "Content-Type": "application/json" },
+      // E-585 Nachtrag 9: die gewählte Absendernummer (Server prüft gegen die eigenen Hotlines).
+      body: JSON.stringify({
+        nummer, personId: kunde?.personId ?? null, absender: absenderFuer(nummer),
+        firmaId: ruf.firmaId, angebotId: ruf.angebotId, quelle: ruf.quelle,
+      }),
+    }).catch(() => null);
+    const j = await r?.json().catch(() => null);
+    // E-611: Inzwischen aufgelegt? Dann wird nicht gewählt — und die eben angelegte Zeile ist kein Anruf.
+    if (veraltet()) { if (j?.ok) anrufVerwerfen(kennung(j.callId)); return; }
+    if (!j?.ok) { ausweisAbgelehnt(j, "Der Anruf konnte nicht aufgebaut werden."); return; }
+    codeGesehen.current = false;
+    zuordnungUebernehmen(j, ruf, kontext);
+
+    // ── Das Browser-SDK ──────────────────────────────────────────────────
+    // NACHGELADEN, nicht importiert: Das Paket bringt rund 300 KB mit. Wer
+    // nie telefoniert — und ohne Zugangsdaten telefoniert niemand — soll es
+    // auch nicht herunterladen müssen.
     // ══════════════════════════════════════════════════════════════════════
     // SCHRITT 2: DAS SDK
     // ══════════════════════════════════════════════════════════════════════
@@ -1914,14 +2201,16 @@ export function Softphone() {
     } catch (err) {
       // Ein fehlgeschlagenes Nachladen ist KEIN Telefonfehler: Es ist eine
       // Netzsache oder eine veraltete Fassung im Browser-Zwischenspeicher.
-      setZustand("bereit");
-      setMeldung(
+      void fehlerMelden("sdk-laden", err);
+      if (veraltet()) return;
+      anrufScheitern(
         "Das Telefon-Modul konnte nicht geladen werden. Lade die Seite einmal hart neu "
         + "(Strg+Umschalt+R bzw. Cmd+Umschalt+R). Bleibt es dabei, ist die Verbindung gestört.",
+        "Das Telefon-Modul konnte nicht geladen werden. Lade die Seite einmal neu.",
       );
-      void fehlerMelden("sdk-laden", err);
       return;
     }
+    if (veraltet()) return;
 
     try {
       // ── E-585: DAS VORHANDENE GERÄT NEHMEN ───────────────────────────
@@ -1951,9 +2240,9 @@ export function Softphone() {
       // vorzugeben. Ein Fehlschlag ist kein Abbruch: Dann telefoniert der Agent
       // über den Standard — schlechter als gewollt, aber besser als kein Anruf.
       // Er wird PROTOKOLLIERT, damit der Fall nicht unsichtbar bleibt.
-      if (geraetId && d.audio?.setInputDevice) {
+      if (mikId && d.audio?.setInputDevice) {
         try {
-          await d.audio.setInputDevice(geraetId);
+          await d.audio.setInputDevice(mikId);
         } catch (e) {
           void fehlerMelden("mikrofon-an-sdk", e);
           setMeldung(
@@ -1963,6 +2252,8 @@ export function Softphone() {
           );
         }
       }
+      // E-611: DIE LETZTE SCHWELLE. Ab der nächsten Zeile klingelt es bei einem Menschen.
+      if (veraltet()) return;
 
       // ── „To" IST BEI TWILIO RESERVIERT ────────────────────────────────
       // Das Browser-SDK setzt `To` selbst — auf die Client-Identität, nicht
@@ -1979,7 +2270,17 @@ export function Softphone() {
       // Agenten, die binnen Sekunden wählten, bekam jeder die Aufnahme des
       // anderen (Twilio-Abgleich 22.08.2026: 194 von 1.613 Anrufen, 132 Aufnahmen).
       const c = await d.connect({ params: { An: j.nummer, Ziel: j.nummer, Anruf: String(j.callId) } });
+      // E-611: `connect` wartet selbst auf die Signalleitung. Wer in diesem Moment aufgelegt hat, konnte nichts trennen — es gab
+      // ja noch keine Verbindung. Der Zuhörer für „error“ muss dran sein: ohne ihn wirft das SDK beim Trennen.
+      if (veraltet()) {
+        c.on("error", () => {});
+        try { c.disconnect(); } catch { /* schon zu */ }
+        return;
+      }
       verbindung.current = c;
+      // Mit dem eigenen Ruf verwirft das SDK jeden noch klingelnden eingehenden — ohne Ereignis. Das Fenster bliebe sonst stehen,
+      // und „Annehmen“ nähme einen Ruf an, den es nicht mehr gibt (und ließe den eigenen unsichtbar weiterlaufen).
+      setEingehend(null);
       // ══════════════════════════════════════════════════════════════════
       // E-585: JEDES GESPRÄCH WIRD GEMESSEN
       // Twilios eigene Auswertung (Voice Insights) ist im Konto aus. Das SDK
@@ -2026,15 +2327,27 @@ export function Softphone() {
       // Ereignis überhaupt. Bis zum 31.08.2026 wurde es nicht ausgewertet — der
       // Zustand sprang direkt auf „im Gespräch".
       c.on("ringing", () => {
+        if (veraltet()) return;
         // Nicht zurückschalten, wenn schon abgehoben wurde: Die Reihenfolge der
         // SDK-Ereignisse ist nicht garantiert, und ein „klingelt" NACH einem
         // „accept" würde die Uhr wieder anhalten.
         setZustand((z) => (z === "gespraech" ? z : "klingelt"));
       });
-      c.on("accept", () => { setSekunden(0); warVerbunden.current = true; setZustand("gespraech"); });
-      c.on("disconnect", () => { setZustand("ergebnis"); void laden(); });
-      c.on("cancel", () => { setZustand("ergebnis"); void laden(); });
-      c.on("reject", () => { setMeldung("Der Ruf wurde abgelehnt."); setZustand("ergebnis"); });
+      c.on("accept", () => { if (veraltet()) return; setSekunden(0); warVerbunden.current = true; ruf.seit = Date.now(); setZustand("gespraech"); });
+      // ── DAS ENDE GEHÖRT ZU GENAU DIESEM ANRUF (E-611) ─────────────────────
+      // Das SDK meldet das Ende auch dann, wenn man selbst aufgelegt hat — und manchmal erst, wenn schon der nächste gewählt
+      // ist. Ohne die Laufnummer schaltete so ein Nachzügler den NEUEN Anruf auf „vorbei“, während er weiterklingelte.
+      const vorbei = (satz: string | null = null) => {
+        void laden();
+        if (veraltet()) return;
+        rufLauf.current += 1;
+        if (verbindung.current === c) verbindung.current = null;
+        if (satz) { ruf.hinweis = true; setMeldung(satz); }
+        setZustand("ergebnis");
+      };
+      c.on("disconnect", () => vorbei());
+      c.on("cancel", () => vorbei());
+      c.on("reject", () => vorbei("Der Ruf wurde abgelehnt."));
 
       // ══════════════════════════════════════════════════════════════════════
       // ICE- UND VERBINDUNGSSTATUS AM ANRUF PROTOKOLLIEREN (30.08.2026)
@@ -2115,7 +2428,10 @@ export function Softphone() {
       // Aussage aber in code/description/explanation. In Produktion stand
       // deshalb „Das Telefon konnte nicht starten: undefined".
       void fehlerMelden("connect", err);
-      if (codeGesehen.current) { setZustand("ergebnis"); return; }
+      // Schon aufgelegt — oder das Gerät hat den genaueren Fehler bereits gemeldet (dann ist dieser Lauf zu Ende).
+      if (veraltet()) return;
+      const kurz = "Das Telefon konnte keine Verbindung aufbauen. Der Grund steht im Telefon.";
+      if (codeGesehen.current) { anrufScheitern(null, kurz, "ergebnis"); return; }
       const f = telefonFehler(err);
       // ── EIN LEERER WURF IST EINE EIGENE AUSSAGE ───────────────────────
       // Gemessen: Der geworfene Wert war `undefined` — kein Objekt, keine
@@ -2126,7 +2442,7 @@ export function Softphone() {
       // Vorher endete der Weg bei „der Fehler nennt keinen Grund". Das war
       // ehrlich und nutzlos. Jetzt stehen die drei Ursachen da, die es sein
       // können — und die Reihenfolge ist nach Häufigkeit sortiert.
-      setMeldung(err === undefined || err === null
+      anrufScheitern(err === undefined || err === null
         ? "Das Telefon hat die Verbindung zu Twilio nicht aufbauen können und keinen Grund "
           + "genannt. Die drei häufigsten Ursachen, in dieser Reihenfolge:\n\n"
           + "1. Eine Firewall blockt WebRTC (UDP 10000–20000). Probiere ein anderes Netz — "
@@ -2137,12 +2453,14 @@ export function Softphone() {
           + "(Strg+Umschalt+R bzw. Cmd+Umschalt+R)."
         : f.code === null && !/Twilio-Fehler/.test(f.titel)
           ? `${telefonFehlerText(err)}\n\nRohfassung: ${f.roh.slice(0, 300)}`
-          : telefonFehlerText(err));
-      setZustand("ergebnis");
+          : telefonFehlerText(err), kurz, "ergebnis");
     }
   };
 
   const auflegen = () => {
+    // E-611: Zuerst die Laufnummer — ab hier darf kein wartender Schritt mehr wählen.
+    const ruf = eigenerRuf.current;
+    rufLauf.current += 1;
     // Erst wirklich auflegen, dann die Oberfläche umschalten. Umgekehrt sähe
     // es beendet aus, während das Gespräch weiterläuft — und weiter kostet.
     // E-585: Läuft das Gespräch über das Handy, legt der Server bei Twilio auf.
@@ -2153,6 +2471,8 @@ export function Softphone() {
       void laden();
       return;
     }
+    // Aufgelegt, bevor es eine Leitung gab: Beim Server steht der Anruf dann schon als „gewählt“ — er soll erfahren, dass nichts kam.
+    if (!verbindung.current) anrufVerwerfen(ruf?.callId ?? null);
     try { verbindung.current?.disconnect?.(); } catch { /* schon getrennt */ }
     // E-585: Das GERÄT bleibt — nur das Gespräch endet. Vorher wurde hier auch
     // das Gerät zerstört: Danach war niemand mehr für eingehende Anrufe
@@ -2175,51 +2495,54 @@ export function Softphone() {
     if (brueckeTakt.current) { window.clearInterval(brueckeTakt.current); brueckeTakt.current = null; }
     setBruecke(null);
   };
+  /** Ein eigener Wählversuch, der einem angenommenen Anruf Platz macht. Ein Gespräch auf dem Handy bleibt stehen — dort hat man es in der Hand. */
+  const eigenenRufAbloesen = () => {
+    const ruf = eigenerRuf.current;
+    if (!ruf) return;
+    eigenerRuf.current = null;
+    rufLauf.current += 1;
+    if (ruf.weg === "handy") brueckeBeenden();
+    else {
+      if (!verbindung.current) anrufVerwerfen(ruf.callId);
+      try { verbindung.current?.disconnect?.(); } catch { /* schon getrennt */ }
+      verbindung.current = null;
+    }
+    endeMelden(ruf, !ohneAufnahme);
+  };
   const ueberHandy = async () => {
-    setMeldung(null);
-    setNach(null);
-    warVerbunden.current = false;
-    setZustand("waehlt");
+    const kontext = zielJetzt;
+    const { ruf, veraltet } = wahlBeginnen("handy", nummer, kunde, kontext);
     const r = await fetch("/api/fiaon/telefon/ausweis", {
       method: "POST", credentials: "include", headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ nummer, personId: kunde?.personId ?? null, weg: "handy", absender: absenderFuer(nummer) }),
+      body: JSON.stringify({
+        nummer, personId: kunde?.personId ?? null, weg: "handy", absender: absenderFuer(nummer),
+        firmaId: ruf.firmaId, angebotId: ruf.angebotId, quelle: ruf.quelle,
+      }),
     }).catch(() => null);
     const j = await r?.json().catch(() => null);
-    if (!j?.ok) {
-      setZustand("bereit");
-      if (j?.richtlinieOffen) {
-        setRichtlinie((v: any) => ({ ...(v ?? {}), offen: true, neufassung: !!j.neufassung }));
-        setTafelOffen(true);
-        return;
-      }
-      setMeldung(j?.error || "Der Anruf über dein Handy konnte nicht starten.");
-      return;
-    }
-    setCallId(j.callId);
-    setSekunden(0);
-    setOhneAufnahme(false);
-    if (j.anruftPerson) {
-      setKunde({ personId: Number(j.anruftPerson.id), name: String(j.anruftPerson.name) });
-    } else if (j.zuordnungPflicht) {
-      setKunde(null);
-      setMeldung("Unbekannte Nummer — keinem Kunden zugeordnet.");
-    }
+    // E-611: Hier ist der Geister-Anruf besonders lästig — mit der Antwort klingelt das Handy schon. Also beim Server auflegen.
+    if (veraltet()) { if (j?.ok) anrufVerwerfen(kennung(j.callId)); return; }
+    if (!j?.ok) { ausweisAbgelehnt(j, "Der Anruf über dein Handy konnte nicht starten."); return; }
+    zuordnungUebernehmen(j, ruf, kontext);
     setBruecke({ phase: "klingelt", handyEnde: String(j.handyEnde || "") });
     const id = Number(j.callId);
     let imGespraech = false;
     const fragen = async () => {
       const rr = await fetch(`/api/fiaon/telefon/${id}/lage`, { credentials: "include" }).catch(() => null);
       const l = await rr?.json().catch(() => null);
+      // Aufgelegt, während die Antwort unterwegs war: Sie gehört zu einem Anruf, den es hier nicht mehr gibt.
+      if (veraltet()) return;
       if (!l?.ok || l.status === "gewaehlt") return;
       if (l.status === "laeuft") {
         setBruecke((b) => (b ? { ...b, phase: "verbunden" } : b));
         // Mailbox-Erkennung meldet, wer abgenommen hat — erst dann läuft die Uhr.
-        if (l.angenommen && !imGespraech) { imGespraech = true; warVerbunden.current = true; setSekunden(0); setZustand("gespraech"); }
+        if (l.angenommen && !imGespraech) { imGespraech = true; warVerbunden.current = true; ruf.seit = Date.now(); setSekunden(0); setZustand("gespraech"); }
         else if (!imGespraech) setZustand("klingelt");
         return;
       }
+      rufLauf.current += 1;
       brueckeBeenden();
-      if (l.status === "abgebrochen" && l.grund) setMeldung(String(l.grund).replace(/^Über das Handy: /, ""));
+      if (l.status === "abgebrochen" && l.grund) { ruf.hinweis = true; setMeldung(String(l.grund).replace(/^Über das Handy: /, "")); }
       setZustand("ergebnis");
       void laden();
     };
@@ -2541,6 +2864,14 @@ export function Softphone() {
   const cockpitDaten = gespraechsDaten && kunde
     && gespraechsDaten.personId === kunde.personId ? gespraechsDaten.kunde : null;
 
+  // ── E-611: WER STEHT GROSS IM GESPRÄCH? ─────────────────────────────────
+  // Der Mensch, sonst die Firma, erst zuletzt die Nummer. Ein Lead ohne Personen-Akte stand hier bis heute als nackte
+  // Nummer. Kennt man beide, steht die Firma klein darunter.
+  const werName = kunde?.name || zielJetzt?.name || zielJetzt?.firmaName || nummer;
+  const werFirma = zielJetzt?.firmaName && zielJetzt.firmaName !== werName ? zielJetzt.firmaName : null;
+  // Bei einem Angebot ohne Karte und ohne Person gibt es keinen Ort für eine Notiz aus dem Telefon — dann lieber keinen Knopf.
+  const notizMoeglich = !ausDialer || !!zielJetzt?.firmaId || !!kunde;
+
   // ══════════════════════════════════════════════════════════════════════════
   // DIE KARTE „LETZTES GESPRÄCH" (E-585 Nachtrag 3) — freiwillig, nie sperrend
   //
@@ -2600,10 +2931,11 @@ export function Softphone() {
       {nach.mitAufnahme && (
         <p className="fi-tel-nach-satz">
           {nach.kunde ? "Aufnahme und Zusammenfassung landen automatisch in der Akte."
+            : nach.firma ? "Die Zusammenfassung landet automatisch im Verlauf dieser Firma."
             : "Aufgenommen — die Zusammenfassung entsteht automatisch. Ordne das Gespräch einem Kunden zu, dann steht es in seiner Akte."}
         </p>
       )}
-      {!nach.kunde && nach.callId && nach.verbunden && (
+      {!nach.kunde && !nach.firma && nach.callId && nach.verbunden && (
         <AnrufZuordnen anrufId={nach.callId} knopfText="Gehört zu …"
                        onFertig={(name) => { setNach((v) => v ? { ...v, name, kunde: v.kunde } : v); void laden(); }} />
       )}
@@ -2708,6 +3040,7 @@ export function Softphone() {
                       onClick={() => {
                         setNummer(z.nummer);
                         setKunde(z.personId ? { personId: z.personId, name: wer } : null);
+                        setRufZiel(null);
                         setAusListe(false);
                       }}
                       aria-label={`${wer} ins Wählfeld`}>
@@ -2744,6 +3077,11 @@ export function Softphone() {
       )}
     </section>
   ) : null;
+
+  // E-611: Jede Zeichnung legt die frische Fassung bereit — der Zuhörer von „fiaon-anrufen“ ist nur einmal entstanden und sähe
+  // sonst für immer Nummer, Mikrofon und Absender von damals. Keine Haken: Hinter dem frühen Ausstieg wären sie verboten.
+  sofortRef.current = sofortWaehlen;
+  auflegenRef.current = auflegen;
 
   return (
     <>
@@ -2829,6 +3167,8 @@ export function Softphone() {
                       // Das Telefon geht auf, damit man Notizen und Ergebnis
                       // gleich zur Hand hat. Ohne das müsste man während des
                       // Gesprächs erst suchen.
+                      // E-611: Wer selbst gerade wählt und hier annimmt, hat sich entschieden — der eigene Versuch endet zuerst.
+                      eigenenRufAbloesen();
                       try { eingehend.ruf.accept(); } catch { /* schon weg */ }
                       // E-585 Nachtrag 9: DER FEHLER „AUFLEGEN TUT NICHTS“ — der angenommene Ruf kam nie in
                       // `verbindung`. Auflegen, Stumm, Tastatur und Halten wirken jetzt auch hier.
@@ -2842,8 +3182,13 @@ export function Softphone() {
                       setMeldung(null);
                       setCallId(eingehend.anruf ?? null);
                       warVerbunden.current = true;
+                      zustandRef.current = "gespraech";
                       setNach(null);
                       setKunde(null);
+                      setRufZiel(null);
+                      // E-611: auch hier frisch — Notiz, Stumm und „ohne Aufnahme“ gehörten zum vorigen Gespräch.
+                      setNotiz(""); setNotizFuer(null); setNotizFehler(null);
+                      setStumm(false); setOhneAufnahme(false);
                       setZustand("gespraech");
                       // ── DIE NUMMER GEHT IMMER MIT (21.08.2026) ──────────
                       // Sie stand bis heute NUR im `if` darunter — also nur,
@@ -3021,7 +3366,7 @@ export function Softphone() {
           <>
             <button type="button" className="ab-kopf-name" onClick={() => setOffen(true)}
                     aria-label="Gespräch wieder groß anzeigen">
-              <b>{kunde?.name ?? nummer}</b>
+              <b>{werName}</b>
               <span>
                 {zustand === "gespraech" ? (gehalten != null ? `Gehalten · ${dauerText(sekunden)}` : dauerText(sekunden))
                   : zustand === "klingelt" ? "klingelt …" : "verbinde …"}
@@ -3241,7 +3586,7 @@ export function Softphone() {
         {/* E-585 Nachtrag 3: nicht ein drittes Mal, wenn die Karte „Letztes Gespräch"
             denselben Menschen schon nennt (Wahlwiederholung). */}
         {wem && zustand === "bereit" && !(nach && nummer === nach.nummer) && (
-          <p className="fi-tel-wem" data-unbekannt={wem.person ? undefined : "ja"}
+          <p className="fi-tel-wem" data-unbekannt={wem.person || wem.firma ? undefined : "ja"}
              data-mehrdeutig={wem.mehrdeutig ? "ja" : undefined}>
             {wem.anzeige}
           </p>
@@ -3551,6 +3896,7 @@ export function Softphone() {
                           onClick={() => {
                             setNummer(String(t.nummer));
                             setKunde(t.personId ? { personId: Number(t.personId), name: String(t.name) } : null);
+                            setRufZiel(null);
                           }}>
                     <span className="fi-tel-suche-name">{t.name}</span>
                     {t.art && <span className="fi-tel-suche-art">{t.art}</span>}
@@ -3726,7 +4072,7 @@ export function Softphone() {
               </button>
             </div>
             {kunde && (
-              <button type="button" onClick={() => { setKunde(null); setNummer(""); }}
+              <button type="button" onClick={() => { setKunde(null); setRufZiel(null); setNummer(""); }}
                       className="fi-tel-anderer">
                 Anderen Kunden wählen
               </button>
@@ -3775,10 +4121,11 @@ export function Softphone() {
                data-ansicht="gespraech" data-zustand={zustand} data-gehalten={gehalten != null ? "1" : "0"}>
             {/* ── Zone 1: Kundenkontext ─────────────────────────────────── */}
             <div className="fi-tel-kontext">
-              <p className="fi-tel-gross-name" data-rolle="kundenname">{kunde?.name ?? nummer}</p>
-              {kunde && <p className="fi-tel-nummer">{nummer}</p>}
-              {(cockpitDaten?.paket || cockpitDaten?.zahlungsstand || cockpitDaten?.kundeSeit || kunde) && (
+              <p className="fi-tel-gross-name" data-rolle="kundenname">{werName}</p>
+              {werName !== nummer && <p className="fi-tel-nummer">{nummer}</p>}
+              {(cockpitDaten?.paket || cockpitDaten?.zahlungsstand || cockpitDaten?.kundeSeit || kunde || werFirma) && (
                 <div className="fi-tel-kontext-zeile">
+                  {werFirma && <span className="fi-tel-chip" data-rolle="firma">{werFirma}</span>}
                   {cockpitDaten?.paket && <span className="fi-tel-chip">{cockpitDaten.paket}</span>}
                   {cockpitDaten?.zahlungsstand && (
                     <span className="fi-tel-chip fi-tel-chip-leise">{cockpitDaten.zahlungsstand}</span>
@@ -3792,8 +4139,10 @@ export function Softphone() {
                       Tab der einzige Weg, bei dem Gespräch und Akte zusammen
                       bleiben (vorher: neuer Tab, als Notlösung gegen den
                       Aufräum-Effekt). Strg/Cmd-Klick öffnet weiter einen
-                      neuen Tab. */}
-                  {kunde && (
+                      neuen Tab.
+                      E-611: nicht im Anruf von der Anrufseite — der Lead steht dort schon
+                      offen, und der Link führte aus dem Chefbüro hinaus. */}
+                  {kunde && !ausDialer && (
                     <a className="fi-tel-akte"
                        href={`/agent/kunden?person=${kunde.personId}`}
                        onClick={(e) => {
@@ -3890,7 +4239,7 @@ export function Softphone() {
               </div>
             )}
 
-            {kunde && (() => {
+            {kunde && !ausDialer && (() => {
               // DIE WAND: Es werden nur Daten gezeigt, die zu DIESEM Kunden
               // gehören. Solange die Kennung nicht übereinstimmt, steht
               // „Wird geladen …" da — nie die Daten des vorigen Gesprächs.
@@ -4029,9 +4378,9 @@ export function Softphone() {
                   </svg>
                   <span className="fi-tel-rund-wort">{gehalten != null ? "Fortsetzen" : "Halten"}</span>
                 </button>
-                <button type="button" onClick={() => setGnotizOffen((v) => !v)}
+                <button type="button" onClick={() => setGnotizOffen((v) => !v)} disabled={!notizMoeglich}
                         className="fi-tel-rund" data-an={gnotizOffen || notiz.trim() ? "1" : "0"}
-                        aria-label="Notiz" title="Notiz zum Gespräch">
+                        aria-label="Notiz" title={notizMoeglich ? "Notiz zum Gespräch" : "Die Notiz bitte rechts beim Lead eintragen"}>
                   <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
                        strokeWidth={1.6} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                     <path d="M12 20h9" />
@@ -4093,7 +4442,7 @@ export function Softphone() {
               <div className="min-w-0">
                 <p className="fi-tel-voll-titel">Ziffern ins Gespräch</p>
                 <p className="fi-tel-voll-unter">
-                  {kunde?.name ?? nummer}{zustand === "gespraech" ? ` · ${dauerText(sekunden)}` : ""}
+                  {werName}{zustand === "gespraech" ? ` · ${dauerText(sekunden)}` : ""}
                 </p>
               </div>
               <button type="button" onClick={() => setTastenOffen(false)}
@@ -4116,7 +4465,7 @@ export function Softphone() {
             <div className="fi-tel-voll-kopf">
               <div className="min-w-0">
                 <p className="fi-tel-voll-titel">An wen weiterleiten?</p>
-                <p className="fi-tel-voll-unter">{kunde?.name ?? nummer} · {dauerText(sekunden)}</p>
+                <p className="fi-tel-voll-unter">{werName} · {dauerText(sekunden)}</p>
               </div>
               <button type="button" onClick={() => setWeiterOffen(false)} aria-label="Weiterleiten schließen" className="fi-tel-zu">
                 <svg width="14" height="14" viewBox="0 0 20 20" fill="none" stroke="currentColor"
@@ -4136,7 +4485,7 @@ export function Softphone() {
               <div className="min-w-0">
                 <p className="fi-tel-voll-titel">Notiz</p>
                 <p className="fi-tel-voll-unter">
-                  {kunde?.name ?? nummer}{zustand === "gespraech" ? ` · ${dauerText(sekunden)}` : ""}
+                  {werName}{zustand === "gespraech" ? ` · ${dauerText(sekunden)}` : ""}
                 </p>
               </div>
               <button type="button" onClick={() => setGnotizOffen(false)}

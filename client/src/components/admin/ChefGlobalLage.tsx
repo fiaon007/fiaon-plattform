@@ -673,6 +673,8 @@ function News() {
 // ═══════════════════════════════════════════════════════════════════════════
 /** Wo man für FIAON Global was einstellt — jede Zeile führt an die Stelle, an der es heute bedienbar ist. */
 const STEUER_WEGE: { titel: string; satz: string; ziel: string }[] = [
+  // E-611 (21.12.2026): Justins Anrufseite — ganz oben, weil /chef hier landet.
+  { titel: "Leads anrufen", satz: "Neue Leads, Angebote, Rückrufe. Der Reihe nach, mit einem Klick.", ziel: "/chef/s/global-anrufen" },
   { titel: "Angebote", satz: "Anlegen, zurückziehen, Meilensteine, Unterlagen zum Angebot.", ziel: "/chef/s/global-auftraege?reiter=angebote" },
   { titel: "Akten der Mandanten", satz: "Fahrplan, Dokumente, Nachrichten, Fristen, Zugang zum Portal.", ziel: "/chef/global-kunden" },
   // E-526 (17.11.2026): Gründungsbögen — gemeinsam gründen, jeder Gesellschafter unterschreibt selbst.

@@ -291,7 +291,7 @@ async function main(): Promise<void> {
   // Geblieben ist die Stelle, wo es zählt: im catch von connect().
   ok("Eine Meldung MIT Twilio-Code hat Vorrang",
     /codeGesehen\.current = true/.test(sQ2)
-    && /if \(codeGesehen\.current\) \{ setZustand\("ergebnis"\); return; \}/.test(sQ2));
+    && /if \(codeGesehen\.current\) \{ anrufScheitern\(null, kurz, "ergebnis"\); return; \}/.test(sQ2)); // E-611: gleiche Wirkung, dazu die Absage an die Seite, die gewählt hat
   ok("… und der Merker wird bei jedem Wahlversuch zurückgesetzt",
     /codeGesehen\.current = false;/.test(sQ2));
   ok("Browser-Fehler werden an den Server gemeldet",

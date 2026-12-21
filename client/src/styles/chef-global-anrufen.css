@@ -1,0 +1,345 @@
+/* ═══════════════════════════════════════════════════════════════════════════
+   CHEFBÜRO › LEADS ANRUFEN (E-611, 21.12.2026) — Klassen .cga- (nur hier)
+   Regeln seit E-567/E-568: KEIN BLAU. Weiß, #f5f5f7, Graphit #1d1d1f; Farbe nur als kleiner Punkt; Inter 200–300 für Titel,
+   400 Text, 500 Augenzeilen und Knöpfe, nie 600+. EINE dunkle Fläche: die Anruf-Karte (und an ihrem Platz der Kopf der
+   Nachbereitung). Das Blatt ist deckend — kein backdrop-filter über dem Standbild (Lüfter, Telefonton).
+   DREI FALLEN: (1) Im Gespräch hält index.css jede Animation an (:root[data-gespraech="1"]) — eine Einblendung ab opacity 0
+   bliebe unsichtbar stehen; hier ist sie dann ganz aus. (2) overflow: clip statt hidden, sonst klebt die Liste nicht. (3) Nie eine Klasse „leise“:
+   chefbuero-glas.css färbt sie im ganzen Chefbüro mit !important blaugrau — darum heißt sie hier „sacht“.
+   ═══════════════════════════════════════════════════════════════════════════ */
+.cga {
+  --cga-schrift: Inter, -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, sans-serif;
+  --cga-tinte: #1d1d1f;
+  --cga-text: #3a3a3c;
+  --cga-leise: #6e6e73;
+  --cga-linie: rgba(0, 0, 0, .07);
+  --cga-linie-2: #d2d2d7;
+  --cga-papier: #f5f5f7;
+  --cga-gruen: #30a46c;
+  --cga-warn: #f5a524;
+  --cga-rot: #e5484d;
+  --cga-still: #aeaeb2;
+  --cga-kurve: cubic-bezier(.16, 1, .3, 1);
+  position: relative; isolation: isolate; color: var(--cga-tinte); color-scheme: light;
+  font: 400 14px/1.5 var(--cga-schrift); letter-spacing: -.003em; -webkit-font-smoothing: antialiased;
+}
+.cga *, .cga *::before, .cga *::after { box-sizing: border-box; }
+:where(.cga) :where(h1, h2, h3, p, ol, ul, dl, dd, fieldset, figure) { margin: 0; padding: 0; border: 0; }
+:where(.cga) :where(ol, ul) { list-style: none; }
+.cga button, .cga input, .cga select, .cga textarea { font-family: inherit; letter-spacing: inherit; }
+.cga :focus-visible { outline: 2px solid var(--cga-tinte); outline-offset: 2px; }
+.cga h2:focus { outline: none; }
+.cga ::selection { background: rgba(0, 0, 0, .14); }
+
+/* ── Das Blatt und der Kopf ────────────────────────────────────────────────── */
+.cga-blatt { scroll-margin-top: 10px; border-radius: 28px; overflow: clip; background: linear-gradient(180deg, #fff 0%, #fbfbfc 40%, var(--cga-papier) 100%); border: 1px solid rgba(255, 255, 255, .85); box-shadow: 0 44px 96px -44px rgba(0, 0, 0, .6), inset 0 1px 0 #fff; }
+.cga-kopf { display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: 6px 24px; padding: 26px 30px 18px; border-bottom: 1px solid var(--cga-linie); }
+.cga-kopf h1 { font: 200 34px/1.1 var(--cga-schrift); letter-spacing: -.028em; color: var(--cga-tinte); }
+.cga-kopf-rechts { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 20px; }
+.cga-heute { font: 400 13px/1.4 var(--cga-schrift); color: var(--cga-leise); }
+.cga-heute b { font: 300 17px/1 var(--cga-schrift); color: var(--cga-tinte); font-variant-numeric: tabular-nums; }
+.cga-wartet, .cga-luecken { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 14px; padding: 12px 30px; border-bottom: 1px solid var(--cga-linie); font: 400 13px/1.4 var(--cga-schrift); color: var(--cga-text); }
+.cga-wartet { background: #fff; }
+.cga-wartet > b { display: inline-flex; align-items: center; gap: 9px; font: 400 14px/1.3 var(--cga-schrift); color: var(--cga-tinte); }
+.cga-luecken { column-gap: 9px; padding-block: 9px; color: var(--cga-leise); }
+
+/* ── Zwei Spalten: links die Reihe, rechts der EINE Lead (so herum, wegen des Telefons links unten) ─────────── */
+.cga-raum { display: grid; grid-template-columns: 360px minmax(0, 1fr); align-items: start; min-height: 640px; }
+.cga-liste { position: sticky; top: 14px; align-self: start; display: flex; flex-direction: column; min-width: 0; height: calc(100vh - 28px); max-height: 1100px; border-right: 1px solid var(--cga-linie); }
+.cga-filter { padding: 16px 16px 12px; }
+.cga-zeilen { position: relative; flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 0 10px 28px; scrollbar-width: thin; scrollbar-color: rgba(0, 0, 0, .18) transparent; }
+.cga-zeilen h3 { display: flex; align-items: center; gap: 8px; padding: 18px 12px 6px; font: 500 11px/1.3 var(--cga-schrift); letter-spacing: .12em; text-transform: uppercase; color: var(--cga-leise); }
+.cga-zeilen h3 em { font-style: normal; font-weight: 400; letter-spacing: 0; text-transform: none; margin-left: auto; font-variant-numeric: tabular-nums; }
+.cga-zeile { position: relative; display: flex; flex-direction: column; gap: 2px; width: 100%; padding: 11px 12px; border: 0; border-radius: 14px; background: transparent; color: inherit; text-align: left; cursor: pointer; transition: background .2s; }
+.cga-zeile + .cga-zeile::before { content: ""; position: absolute; left: 12px; right: 12px; top: 0; height: 1px; background: var(--cga-linie); }
+.cga-zeile:hover { background: rgba(0, 0, 0, .03); }
+.cga-zeile.an { background: #fff; box-shadow: 0 1px 2px rgba(0, 0, 0, .05), 0 16px 34px -24px rgba(0, 0, 0, .4); }
+.cga-zeile.an::before, .cga-zeile.an + .cga-zeile::before { opacity: 0; }
+.cga-zeile-name { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; min-width: 0; }
+.cga-zeile-name b { min-width: 0; font: 500 14px/1.3 var(--cga-schrift); color: var(--cga-tinte); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cga-zeile-name em { flex: none; font: 500 11px/1 var(--cga-schrift); font-style: normal; color: var(--cga-text); }
+.cga-zeile small { font: 400 12.5px/1.4 var(--cga-schrift); color: var(--cga-leise); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere; }
+.cga-zeile small.firma { -webkit-line-clamp: 1; color: var(--cga-text); }
+.cga-zeile small .cga-punkt { margin-right: 7px; vertical-align: 1px; }
+.cga-zeile.blass b { font-weight: 400; color: var(--cga-leise); }
+.cga-leer-klein { padding: 26px 14px; color: var(--cga-leise); font: 400 13.5px/1.5 var(--cga-schrift); }
+
+.cga-lead { min-width: 0; padding: 26px 34px 96px; }
+.cga-lead-inhalt { display: flex; flex-direction: column; gap: 26px; max-width: 860px; }
+.cga-lead-inhalt > * { animation: cga-hoch .55s var(--cga-kurve) backwards; }
+.cga-lead-inhalt > *:nth-child(2) { animation-delay: .05s; }
+.cga-lead-inhalt > *:nth-child(3) { animation-delay: .1s; }
+.cga-lead-inhalt > *:nth-child(n+4) { animation-delay: .14s; }
+.cga-zurueck { display: none; }
+
+/* ── Kopf des Leads ────────────────────────────────────────────────────────── */
+.cga-auge { display: inline-flex; align-items: center; gap: 9px; font: 500 11.5px/1.3 var(--cga-schrift); letter-spacing: .13em; text-transform: uppercase; color: var(--cga-leise); }
+.cga-auge.hell { color: rgba(255, 255, 255, .66); }
+.cga-stand { margin-top: 8px; max-width: 680px; font: 300 18px/1.42 var(--cga-schrift); letter-spacing: -.012em; color: var(--cga-text); text-wrap: pretty; }
+.cga-lead-kopf h2 { margin-top: 16px; font: 200 clamp(32px, 3.6vw, 46px)/1.06 var(--cga-schrift); letter-spacing: -.032em; color: var(--cga-tinte); overflow-wrap: anywhere; }
+.cga-firma { margin-top: 6px; font: 300 20px/1.3 var(--cga-schrift); letter-spacing: -.012em; color: var(--cga-text); overflow-wrap: anywhere; }
+.cga-website { display: flex; flex-direction: column; gap: 7px; margin-top: 16px; }
+.cga-website form { max-width: 440px; }
+.cga-website form input { flex: 1 1 200px; }
+.cga-website-grund { font: 400 12.5px/1.5 var(--cga-schrift); color: var(--cga-leise); }
+.cga-website-grund .cga-text { margin-left: 8px; }
+.cga-daten { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 20px; margin: -8px 0 0; font: 400 13px/1.5 var(--cga-schrift); color: var(--cga-leise); overflow-wrap: anywhere; }
+
+/* ── Knöpfe, Chips, Punkte ─────────────────────────────────────────────────── */
+.cga-reihe { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 14px; }
+.cga-knopf { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 38px; max-width: 100%; padding: 0 17px; border-radius: 999px; border: 1px solid var(--cga-linie-2); background: #fff; color: var(--cga-tinte); font: 500 13.5px/1.2 var(--cga-schrift); text-decoration: none; cursor: pointer; transition: background .2s, transform .2s var(--cga-kurve), box-shadow .2s, opacity .2s; }
+.cga-knopf:hover { background: var(--cga-papier); }
+.cga-knopf:active { transform: scale(.98); }
+.cga-knopf:disabled { opacity: .5; cursor: default; transform: none; }
+.cga-knopf.voll { border-color: transparent; background: linear-gradient(180deg, #2c2c2e, #1d1d1f); color: #fff; box-shadow: 0 14px 28px -16px rgba(0, 0, 0, .6), inset 0 1px 0 rgba(255, 255, 255, .14); }
+.cga-knopf.voll:hover { background: linear-gradient(180deg, #3a3a3c, #2c2c2e); }
+.cga-knopf.hell { border-color: transparent; background: #fff; color: var(--cga-tinte); box-shadow: 0 18px 36px -18px rgba(0, 0, 0, .8); }
+.cga-knopf.hell:hover { background: #ececee; }
+.cga-knopf.dunkel { border-color: rgba(255, 255, 255, .28); background: rgba(255, 255, 255, .08); color: #fff; }
+.cga-knopf.dunkel:hover { background: rgba(255, 255, 255, .16); }
+.cga-knopf.blass { border-color: transparent; background: transparent; color: rgba(255, 255, 255, .74); font-weight: 400; }
+.cga-knopf.blass:hover { background: rgba(255, 255, 255, .08); color: #fff; }
+.cga-knopf.gross { min-height: 54px; padding: 0 28px; font-size: 16px; }
+.cga kbd { padding: 3px 6px; border-radius: 6px; border: 1px solid currentColor; opacity: .42; font: 400 10.5px/1 var(--cga-schrift); }
+.cga-text { display: inline; min-height: 0; padding: 0; border: 0; background: none; color: var(--cga-tinte); font: 400 13px/1.5 var(--cga-schrift); text-decoration: underline; text-decoration-color: rgba(0, 0, 0, .25); text-underline-offset: 4px; cursor: pointer; transition: text-decoration-color .2s, color .2s; }
+.cga-text:hover { text-decoration-color: currentColor; }
+.cga-text:disabled { opacity: .5; cursor: default; }
+.cga-text.sacht { color: var(--cga-leise); }
+.cga-text.sacht:hover { color: var(--cga-tinte); }
+.cga-text.hell { color: rgba(255, 255, 255, .78); text-decoration-color: rgba(255, 255, 255, .3); }
+.cga-text.hell:hover { color: #fff; }
+.cga-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.cga-chip { display: inline-flex; align-items: center; gap: 7px; min-height: 32px; padding: 0 12px; border-radius: 999px; border: 1px solid var(--cga-linie-2); background: #fff; color: var(--cga-tinte); font: 400 13px/1.2 var(--cga-schrift); cursor: pointer; transition: background .2s, border-color .2s, color .2s; }
+.cga-chip:hover { border-color: #a1a1a6; }
+.cga-chip em { font-style: normal; color: var(--cga-leise); font-variant-numeric: tabular-nums; }
+.cga-chip[aria-pressed="true"] { background: var(--cga-tinte); border-color: var(--cga-tinte); color: #fff; }
+.cga-chip[aria-pressed="true"] em { color: rgba(255, 255, 255, .7); }
+.cga-chip[aria-busy="true"] { opacity: .6; }
+.cga-chip:disabled { cursor: default; }
+.cga-chip.sacht { background: transparent; color: var(--cga-leise); }
+.cga-chips.ergebnis { gap: 8px; }
+.cga-chips.ergebnis .cga-chip { min-height: 42px; padding: 0 18px; font-size: 14.5px; }
+.cga-punkt { flex: none; display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: var(--cga-still); }
+.cga-punkt.voll { background: var(--cga-tinte); }
+.cga-punkt.gruen, .cga-punkt.live { background: var(--cga-gruen); }
+.cga-punkt.warn { background: var(--cga-warn); }
+.cga-punkt.rot { background: var(--cga-rot); }
+.cga-punkt.warn-ring { background: transparent; box-shadow: inset 0 0 0 1.6px var(--cga-warn); }
+.cga-punkt.gruen-ring { background: transparent; box-shadow: inset 0 0 0 1.6px var(--cga-gruen); }
+.cga-chip[aria-pressed="true"] .cga-punkt.voll { background: #fff; }
+.cga-punkt.live { box-shadow: 0 0 0 4px rgba(48, 164, 108, .2); }
+.cga-leise { font: 400 13px/1.5 var(--cga-schrift); color: var(--cga-leise); }
+.cga-leise .cga-punkt { margin-right: 8px; vertical-align: 1px; }
+.cga-fehler { font: 400 13px/1.45 var(--cga-schrift); color: #c03a3f; }
+.cga-langtext { font: 400 14px/1.6 var(--cga-schrift); color: var(--cga-text); white-space: pre-line; overflow-wrap: anywhere; text-wrap: pretty; }
+.cga-nur-vorlesen { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* ── DIE ANRUF-KARTE — die eine dunkle Fläche ──────────────────────────────── */
+.cga-anruf, .cga-nach-kopf { background: radial-gradient(90% 90% at 92% 0%, rgba(255, 255, 255, .13), rgba(255, 255, 255, 0) 62%), linear-gradient(160deg, #2c2c2e 0%, #1d1d1f 55%, #0f0f11 100%); color: #fff; }
+.cga-anruf { display: flex; flex-direction: column; gap: 16px; padding: 24px 26px 20px; border-radius: 26px; box-shadow: 0 34px 64px -36px rgba(0, 0, 0, .75), inset 0 1px 0 rgba(255, 255, 255, .14); }
+.cga-anruf-reihe { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 18px 28px; }
+.cga-anruf-text { min-width: 0; flex: 1 1 260px; }
+.cga-anruf-gross { margin: 8px 0 6px; font: 200 38px/1.1 var(--cga-schrift); letter-spacing: -.025em; font-variant-numeric: tabular-nums; color: #fff; }
+.cga-anruf-gross.nummer { font-size: clamp(26px, 2.8vw, 34px); letter-spacing: -.015em; overflow-wrap: anywhere; }
+.cga-anruf small { font: 400 13px/1.4 var(--cga-schrift); color: rgba(255, 255, 255, .66); }
+.cga-ortszeit { font-weight: 500; color: #fff; }
+.cga-anruf-tun { display: flex; flex-direction: column; align-items: stretch; gap: 6px; min-width: 210px; }
+.cga-anruf-hinweis { position: relative; padding-left: 18px; font: 400 13.5px/1.45 var(--cga-schrift); color: rgba(255, 255, 255, .88); }
+.cga-anruf-hinweis .cga-punkt { position: absolute; left: 0; top: 7px; }
+.cga-anruf-hinweis .cga-text { margin-left: 10px; }
+.cga-einstieg { padding-top: 15px; border-top: 1px solid rgba(255, 255, 255, .12); font: 300 16px/1.5 var(--cga-schrift); color: rgba(255, 255, 255, .92); text-wrap: pretty; }
+.cga-anruf-fuss { display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: 6px 20px; font: 400 12.5px/1.5 var(--cga-schrift); color: rgba(255, 255, 255, .62); }
+.cga-anruf-fuss p { flex: 1 1 300px; min-width: 0; }
+.cga-anruf-fuss .cga-text { font-size: 12.5px; }
+.cga-mitschrift { display: flex; flex-direction: column; gap: 7px; font: 500 11.5px/1.3 var(--cga-schrift); letter-spacing: .02em; color: rgba(255, 255, 255, .66); }
+.cga .cga-mitschrift textarea { background: rgba(255, 255, 255, .07); border-color: rgba(255, 255, 255, .16); color: #fff; }
+.cga .cga-mitschrift textarea::placeholder { color: rgba(255, 255, 255, .5); }
+.cga .cga-mitschrift textarea:focus { border-color: rgba(255, 255, 255, .5); box-shadow: 0 0 0 4px rgba(255, 255, 255, .08); }
+.cga-anruf :focus-visible { outline-color: #fff; }
+
+/* ── NACHBEREITUNG — am selben Platz ───────────────────────────────────────── */
+.cga-nach { scroll-margin-top: 28px; border-radius: 26px; background: #fff; box-shadow: 0 1px 2px rgba(0, 0, 0, .05), 0 34px 64px -40px rgba(0, 0, 0, .5); overflow: clip; }
+.cga-nach-kopf { padding: 22px 26px 20px; }
+.cga-nach-kopf h3 { display: flex; align-items: center; gap: 16px; margin-top: 8px; font: 200 28px/1.2 var(--cga-schrift); letter-spacing: -.022em; }
+.cga-nach-kopf p { margin-top: 6px; font: 400 13.5px/1.5 var(--cga-schrift); color: rgba(255, 255, 255, .74); }
+.cga-welle { display: inline-flex; align-items: center; gap: 3px; height: 20px; }
+.cga-welle i { width: 2.5px; height: 20px; border-radius: 2px; background: #fff; transform: scaleY(.28); animation: cga-welle 1.1s ease-in-out infinite; }
+.cga-welle i:nth-child(2) { animation-delay: .12s; } .cga-welle i:nth-child(3) { animation-delay: .24s; } .cga-welle i:nth-child(4) { animation-delay: .36s; } .cga-welle i:nth-child(5) { animation-delay: .48s; }
+.cga-nach-koerper { display: flex; flex-direction: column; gap: 18px; padding: 22px 26px 24px; }
+.cga-nach-fuss { display: flex; align-items: center; flex-wrap: wrap; gap: 12px 20px; padding-top: 2px; }
+.cga-frage { display: block; margin-bottom: 9px; font: 400 14px/1.4 var(--cga-schrift); color: var(--cga-text); }
+.cga-rueckruf { padding: 16px 18px; border-radius: 18px; background: var(--cga-papier); }
+.cga-rueckruf-frei { display: flex; align-items: flex-end; flex-wrap: wrap; gap: 10px 14px; margin-top: 12px; }
+.cga-rueckruf-frei label { display: flex; flex-direction: column; gap: 5px; font: 400 12.5px/1.3 var(--cga-schrift); color: var(--cga-leise); }
+.cga-vorschlag-zeile { display: flex; align-items: flex-start; justify-content: space-between; flex-wrap: wrap; gap: 6px 18px; padding: 13px 0 0; border-top: 1px solid var(--cga-linie); }
+.cga-vorschlag-zeile > div { min-width: 0; flex: 1 1 260px; }
+.cga-vorschlag-zeile b { display: block; font: 500 14px/1.4 var(--cga-schrift); overflow-wrap: anywhere; }
+.cga-vorschlag-zeile small { font: 400 12.5px/1.45 var(--cga-schrift); color: var(--cga-leise); }
+.cga-beleg { display: block; margin-top: 3px; quotes: "„" "“"; font: 400 13px/1.5 var(--cga-schrift); color: var(--cga-leise); text-wrap: pretty; }
+.cga-chips.ergebnis + .cga-beleg { margin-top: -8px; }
+.cga-aufgaben { display: flex; flex-direction: column; gap: 10px; min-width: 0; padding-top: 13px; border-top: 1px solid var(--cga-linie); }
+.cga-aufgaben legend { float: left; width: 100%; padding: 0 0 2px; font: 500 12.5px/1.3 var(--cga-schrift); color: var(--cga-leise); }
+.cga-haken { display: grid; grid-template-columns: 20px minmax(0, 1fr); gap: 11px; align-items: start; cursor: pointer; }
+.cga-haken b { font: 500 14px/1.4 var(--cga-schrift); }
+.cga-haken small { color: var(--cga-leise); font: 400 13px/1.4 var(--cga-schrift); }
+.cga input[type="checkbox"] { width: 18px; height: 18px; margin: 1px 0 0; accent-color: var(--cga-tinte); }
+.cga-hakenliste { display: flex; flex-wrap: wrap; gap: 5px 18px; font: 400 13.5px/1.45 var(--cga-schrift); color: var(--cga-text); }
+.cga-hakenliste li { display: inline-flex; align-items: center; gap: 7px; }
+.cga-hakenliste svg { flex: none; color: var(--cga-gruen); }
+
+/* ── Felder ────────────────────────────────────────────────────────────────── */
+.cga-feld { display: flex; flex-direction: column; gap: 6px; min-width: 0; font: 400 12.5px/1.3 var(--cga-schrift); color: var(--cga-leise); }
+.cga input[type="text"], .cga input[type="date"], .cga select, .cga textarea { width: 100%; min-width: 0; min-height: 42px; padding: 9px 14px; border-radius: 14px; border: 1px solid var(--cga-linie-2); background: #fff; color: var(--cga-tinte); font: 400 14px/1.5 var(--cga-schrift); transition: border-color .2s, box-shadow .2s; }
+.cga textarea { resize: vertical; }
+.cga input::placeholder, .cga textarea::placeholder { color: #8e8e93; }
+.cga input[type="text"]:focus, .cga input[type="date"]:focus, .cga select:focus, .cga textarea:focus { outline: none; border-color: #636366; box-shadow: 0 0 0 4px rgba(0, 0, 0, .07); }
+.cga-rueckruf-frei input, .cga-rueckruf-frei select { min-width: 140px; }
+
+/* ── Zum Aufklappen (Mail, WhatsApp, Protokoll) ────────────────────────────── */
+.cga-falte { padding-top: 13px; border-top: 1px solid var(--cga-linie); }
+.cga summary { display: flex; align-items: baseline; gap: 10px; cursor: pointer; list-style: none; font: 500 14px/1.4 var(--cga-schrift); color: var(--cga-tinte); }
+.cga summary::-webkit-details-marker { display: none; }
+.cga-falte > summary::after { content: ""; flex: none; width: 7px; height: 7px; margin-left: auto; border-right: 1.5px solid var(--cga-leise); border-bottom: 1.5px solid var(--cga-leise); transform: translateY(-3px) rotate(45deg); transition: transform .25s; }
+.cga-falte[open] > summary::after { transform: translateY(1px) rotate(-135deg); }
+.cga-falte summary small { min-width: 0; font: 400 13px/1.4 var(--cga-schrift); color: var(--cga-leise); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cga-falte > summary > span { flex: none; }
+.cga-falte > .cga-langtext { margin-top: 10px; }
+.cga-mail { padding-top: 15px; border-top: 1px solid var(--cga-linie); }
+.cga-mail-titel b { font: 500 14px/1.45 var(--cga-schrift); }
+.cga-mail .cga-falte { margin-left: 31px; padding-top: 0; border-top: 0; }
+.cga-mail .cga-falte > summary { width: fit-content; gap: 9px; margin-top: 6px; font: 400 13px/1.4 var(--cga-schrift); color: var(--cga-leise); }
+.cga-mail .cga-mail-titel + .cga-falte { margin-left: 0; }
+.cga-falte-inhalt { display: flex; flex-direction: column; gap: 12px; margin-top: 12px; }
+
+/* ── Abschnitte darunter ───────────────────────────────────────────────────── */
+.cga-abschnitt { padding-top: 22px; border-top: 1px solid var(--cga-linie); }
+.cga-abschnitt > header { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
+.cga-abschnitt h3 { font: 300 20px/1.3 var(--cga-schrift); letter-spacing: -.015em; color: var(--cga-tinte); }
+.cga-angebot { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px 20px; padding: 16px 18px; border-radius: 20px; background: #fff; border: 1px solid var(--cga-linie); }
+.cga-angebot + .cga-angebot { margin-top: 8px; }
+.cga-angebot-text { min-width: 0; flex: 1 1 280px; }
+.cga-angebot-text b { display: block; font: 500 14.5px/1.4 var(--cga-schrift); }
+.cga-angebot-text b .cga-punkt { margin-right: 9px; vertical-align: 1px; }
+.cga-angebot-text b span { font-weight: 400; color: var(--cga-text); }
+.cga-angebot-text small { display: block; margin-top: 3px; font: 400 13px/1.45 var(--cga-schrift); color: var(--cga-leise); }
+.cga-stueck { display: inline-block; white-space: pre-wrap; }
+.cga-angebot-form { flex: 1 1 100%; display: flex; flex-direction: column; align-items: flex-start; gap: 10px; padding-top: 14px; border-top: 1px solid var(--cga-linie); }
+.cga-angebot > .cga-leise, .cga-angebot > .cga-fehler { flex: 1 1 100%; }
+.cga-zeitleiste { display: flex; flex-direction: column; margin-bottom: 8px; }
+.cga-zeitleiste li { position: relative; display: grid; grid-template-columns: 7px minmax(0, 1fr) auto; gap: 14px; align-items: baseline; padding: 10px 0; }
+.cga-zeitleiste li::before { content: ""; position: absolute; left: 3px; top: 26px; bottom: -10px; width: 1px; background: var(--cga-linie-2); }
+.cga-zeitleiste li:last-child::before { display: none; }
+.cga-zeitleiste li.gespraech .cga-punkt, .cga-zeitleiste li.anruf .cga-punkt { background: var(--cga-tinte); }
+.cga-zeitleiste li.angebot .cga-punkt, .cga-zeitleiste li.termin .cga-punkt { background: var(--cga-gruen); }
+.cga-zeitleiste b { font: 500 14px/1.45 var(--cga-schrift); }
+.cga-zeitleiste summary, .cga-zeitleiste-kopf { display: block; font: 400 14px/1.45 var(--cga-schrift); color: var(--cga-leise); }
+.cga-zeitleiste summary b, .cga-zeitleiste-kopf b { color: var(--cga-tinte); }
+.cga-von::before { content: "\00a0·\00a0"; }
+.cga-zeitleiste summary::after { content: "lesen"; margin-left: 10px; font-size: 13px; color: var(--cga-leise); text-decoration: underline; text-underline-offset: 4px; text-decoration-color: rgba(0, 0, 0, .25); }
+.cga-zeitleiste details[open] > summary::after { content: "zuklappen"; }
+.cga-zeitleiste .cga-langtext { margin-top: 3px; font-size: 13.5px; }
+.cga-zeitleiste time { font: 400 12.5px/1.4 var(--cga-schrift); color: var(--cga-leise); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.cga-antworten { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: 14px 28px; }
+.cga-langtext + .cga-antworten, .cga-langtext + .cga-langtext { margin-top: 12px; }
+.cga-antworten dt { font: 400 12.5px/1.4 var(--cga-schrift); color: var(--cga-leise); }
+.cga-antworten dd { margin-top: 2px; font: 400 14.5px/1.45 var(--cga-schrift); color: var(--cga-tinte); overflow-wrap: anywhere; }
+.cga-auffaellig { display: flex; flex-direction: column; gap: 6px; margin-top: 12px; font: 400 14px/1.5 var(--cga-schrift); color: var(--cga-text); }
+.cga-auffaellig .cga-punkt { margin-right: 10px; vertical-align: 1px; }
+
+/* ── Zeilen über dem Lead: am Telefon, eingetragen ─────────────────────────── */
+.cga-amtelefon, .cga-quittung { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px 20px; max-width: 860px; margin-bottom: 22px; padding: 12px 16px; border-radius: 18px; background: #fff; border: 1px solid var(--cga-linie); font: 400 14px/1.45 var(--cga-schrift); color: var(--cga-text); animation: cga-hoch .4s var(--cga-kurve) backwards; }
+.cga-amtelefon b { font-weight: 500; color: var(--cga-tinte); }
+.cga-amtelefon .cga-punkt { margin-right: 11px; vertical-align: 1px; }
+.cga-quittung { justify-content: flex-start; }
+.cga-quittung .cga-text { font-size: 14px; }
+
+.cga-durch { display: grid; justify-items: center; align-content: center; gap: 10px; min-height: 440px; text-align: center; }
+.cga-durch h2 { font: 200 40px/1.1 var(--cga-schrift); letter-spacing: -.03em; }
+.cga-durch p { max-width: 420px; text-wrap: balance; font: 300 17px/1.5 var(--cga-schrift); color: var(--cga-text); }
+.cga-durch .cga-reihe { justify-content: center; margin-top: 12px; }
+.cga-durch .cga-punkt { margin-right: 12px; vertical-align: 2px; }
+.cga-fehlerblock { display: flex; flex-direction: column; align-items: flex-start; gap: 12px; padding: 22px 16px; }
+.cga-fehlerblock p { font: 400 14px/1.5 var(--cga-schrift); color: var(--cga-text); }
+.cga-fehlerblock .cga-punkt { margin-right: 10px; vertical-align: 1px; }
+.cga-geruest { display: grid; gap: 12px; padding: 18px 16px; }
+.cga-geruest span { height: 46px; border-radius: 14px; background: linear-gradient(90deg, #f0f0f2 0%, #fafafb 50%, #f0f0f2 100%); background-size: 700px 100%; animation: cga-schimmer 1.4s linear infinite; }
+
+/* ── Bewegung ──────────────────────────────────────────────────────────────── */
+@keyframes cga-hoch { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+@keyframes cga-welle { 0%, 100% { transform: scaleY(.28); } 50% { transform: scaleY(1); } }
+@keyframes cga-schimmer { from { background-position: -700px 0; } to { background-position: 700px 0; } }
+/* Im Gespräch: keine Animation, statt einer angehaltenen (Falle 1). */
+:root[data-gespraech="1"] .cga *, :root[data-gespraech="1"] .cga *::before, :root[data-gespraech="1"] .cga *::after { animation: none !important; }
+@media (prefers-reduced-motion: reduce) {
+  .cga *, .cga *::before, .cga *::after { animation: none !important; transition: none !important; }
+}
+
+/* ── Schmal: Liste → Lead (Telefon und kleines Fenster) ────────────────────── */
+@media (hover: none), (max-width: 960px) { .cga kbd { display: none; } }
+@media (max-width: 1240px) { .cga-raum { grid-template-columns: 320px minmax(0, 1fr); } .cga-lead { padding: 24px 24px 96px; } }
+@media (max-width: 960px) {
+  .cga-raum { grid-template-columns: minmax(0, 1fr); min-height: 0; }
+  .cga-liste { position: static; height: auto; max-height: none; border-right: 0; padding-bottom: 96px; }
+  .cga-zeilen { overflow: visible; }
+  .cga.mit-lead .cga-liste { display: none; }
+  .cga:not(.mit-lead) .cga-lead { display: none; }
+  .cga.mit-lead .cga-kopf { display: none; }
+  .cga-lead { padding: 6px 18px 112px; }
+  .cga-zurueck { display: inline-flex; align-items: center; min-height: 44px; margin-bottom: 6px; padding: 0 8px 0 0; border: 0; background: none; cursor: pointer; color: var(--cga-tinte); font: 400 16px/1 var(--cga-schrift); }
+  /* Am Handy ist jede Tippfläche 44 px hoch — auch die leisen Textknöpfe. */
+  .cga-knopf, .cga-chip { min-height: 44px; }
+  .cga-chips.ergebnis .cga-chip { min-height: 48px; }
+  .cga-text { display: inline-flex; align-items: center; min-height: 44px; }
+  .cga summary { min-height: 44px; align-items: center; }
+  /* Titel in die erste, „wer · lesen“ in die zweite Zeile — immer, damit Punkt und Datum an der ersten Zeile stehen. */
+  .cga-zeitleiste summary { display: flex; flex-wrap: wrap; align-content: center; gap: 0 10px; }
+  .cga-zeitleiste summary b { flex: 1 1 100%; }
+  .cga-zeitleiste summary .cga-von::before { content: none; }
+  .cga-zeitleiste summary::after { margin-left: 0; }
+  .cga-zeitleiste li { align-items: start; }
+  .cga-zeitleiste li .cga-punkt { margin-top: 7px; }
+  .cga-zeitleiste li:has(summary) .cga-punkt { margin-top: 9px; }
+  .cga-zeitleiste li:has(summary) time { margin-top: 3px; }
+  .cga-zeitleiste li:has(summary)::before { top: 28px; }
+  .cga-haken { min-height: 44px; }
+  .cga input[type="checkbox"] { width: 22px; height: 22px; }
+  .cga-haken { grid-template-columns: 24px minmax(0, 1fr); }
+  .cga input[type="text"], .cga input[type="date"], .cga select, .cga textarea { min-height: 46px; font-size: 16px; }
+  .cga-zeile { min-height: 60px; padding-block: 12px; }
+  .cga-anruf-gross.nummer { font-size: 28px; }
+}
+@media (max-width: 640px) {
+  .cga-blatt { border-radius: 24px; }
+  .cga-kopf { position: relative; padding: 20px 18px 16px; }
+  .cga-kopf-rechts > .cga-text { position: absolute; right: 18px; top: 16px; }
+  .cga-kopf h1 { font-size: 30px; }
+  .cga-wartet, .cga-luecken { padding-inline: 18px; }
+  .cga-wartet .cga-chips { flex: 1 1 100%; min-width: 0; flex-wrap: nowrap; align-items: center; overflow-x: auto; scrollbar-width: none; }
+  .cga-wartet .cga-chip, .cga-wartet .cga-chips .cga-leise { flex: none; }
+  /* Eine Zeile zum Wischen statt vier Reihen Filter vor dem ersten Lead. */
+  .cga-filter { padding: 12px 0; }
+  .cga-filter .cga-chips { flex-wrap: nowrap; overflow-x: auto; padding: 0 16px; scrollbar-width: none; }
+  .cga-filter .cga-chips::-webkit-scrollbar { display: none; }
+  .cga-filter .cga-chip { flex: none; }
+  .cga-lead-inhalt { gap: 20px; }
+  .cga-website { margin-top: 14px; gap: 2px; }
+  .cga-website[data-stufe="bestaetigt"] > .cga-website-grund { display: none; }
+  .cga-lead-kopf h2 { font-size: 34px; }
+  .cga-anruf { padding: 20px 18px 14px; border-radius: 22px; }
+  .cga-anruf-tun { flex: 1 1 100%; }
+  .cga-knopf.gross { width: 100%; min-height: 56px; }
+  .cga-nach { border-radius: 22px; }
+  .cga-nach-kopf { padding: 20px 18px 18px; }
+  .cga-nach-koerper { padding: 18px 18px 20px; }
+  .cga-chips.ergebnis { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .cga-chips.ergebnis .cga-chip { justify-content: center; padding: 0 10px; }
+  .cga-rueckruf .cga-chips .cga-chip { flex: 1 1 auto; justify-content: center; }
+  .cga-rueckruf-frei label { flex: 1 1 130px; }
+  .cga-nach-fuss { justify-content: center; }
+  .cga-website .cga-reihe > .cga-knopf { flex: 1 1 100%; }
+  .cga-angebot { padding: 16px; }
+  .cga-angebot-form, .cga-angebot-form .cga-chips { width: 100%; }
+  .cga-angebot-form .cga-chip { flex: 1 1 100%; justify-content: center; }
+  .cga-mail .cga-falte { margin-left: 0; }
+  .cga-angebot .cga-reihe > .cga-knopf { flex: 1 1 auto; }
+}

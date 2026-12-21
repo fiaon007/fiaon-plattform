@@ -277,6 +277,9 @@ export async function officeAngebotFolgetermin(firmaIdRoh: unknown, tagRoh: unkn
     WHERE id = $1
     RETURNING rueckruf_um`, [firmaId, rr.tag, rr.zeit, agent.id])) as any[];
   if (!zeilen.length) return { ok: false, status: 404, error: "Firma nicht gefunden." };
+  // E-611: Stand vorher ein Rückruf von Justins Anrufseite da, gehört der neue wieder der zuständigen Person — sonst ginge die
+  // Erinnerung an ihn. Eigener Schritt: Er darf den Folgetermin nie aufhalten.
+  await sqlPool`UPDATE fiaon_firmen_leads SET rueckruf_agent_id = NULL WHERE id = ${firmaId} AND rueckruf_agent_id IS NOT NULL`.catch(() => {});
   await sqlPool`
     INSERT INTO fiaon_firmen_log (firma_id, agent_id, agent_name, art, ergebnis, notiz)
     VALUES (${firmaId}, ${agent.id}, ${agent.name}, 'notiz', 'folgetermin', ${satz})`.catch((x) => console.error(`[FIAON-OFFICE-PRUEFMAIL] Karte ${firmaId}: Folgetermin-Verlauf:`, x));

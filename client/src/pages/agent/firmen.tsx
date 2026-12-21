@@ -248,9 +248,13 @@ const verlaufZeit = (iso: unknown): string => {
     .formatToParts(d).map((x) => [x.type, x.value]));
   return `${p.day}.${p.month}. · ${p.hour}:${p.minute}`;
 };
-/** E-516: was der Eintrag sagt — Anruf-Ergebnis, Info-Mail, Global-Ereignis oder Notiz. */
+/**
+ * E-516: was der Eintrag sagt — Anruf-Ergebnis, Info-Mail, Global-Ereignis oder Notiz. E-611 (21.12.2026): das Gesprächsprotokoll der
+ * KI hat eine eigene Art; vorher stand es als „Anruf“ mit dem rohen Wort „protokoll“ da und zählte als zweiter Anruf.
+ */
 const verlaufWas = (v: { art?: string; ergebnis?: string }): string =>
-  v.art === "anruf" ? (ERGEBNIS_KNOEPFE.find(([w]) => w === v.ergebnis)?.[1] || String(v.ergebnis ?? "Anruf"))
+  v.art === "protokoll" ? "Gesprächsprotokoll"
+    : v.art === "anruf" ? (ERGEBNIS_KNOEPFE.find(([w]) => w === v.ergebnis)?.[1] || String(v.ergebnis ?? "Anruf"))
     : v.art === "mail" ? "Info-Mail versendet"
     : v.art === "global" ? (GLOBAL_EREIGNIS[String(v.ergebnis ?? "")] || "FIAON Global")
     : "Notiz";
@@ -268,6 +272,12 @@ const rueckrufKurz = (iso: unknown): string | null => {
   const tag = new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Berlin", year: "numeric", month: "2-digit", day: "2-digit" }).format(d);
   const zeit = new Intl.DateTimeFormat("de-DE", { timeZone: "Europe/Berlin", hour: "2-digit", minute: "2-digit" }).format(d);
   return tag === berlinHeute() ? `Rückruf ${zeit}` : `Rückruf ${tagKurz(tag)}, ${zeit}`;
+};
+
+/** E-611: Hat Justin den Rückruf auf seiner Anrufseite vereinbart, steht sein Name dabei — dann ruft nicht noch jemand an. */
+const rueckrufMarke = (f: { rueckruf_um?: unknown; rueckruf_von?: string | null }): string | null => {
+  const kurz = rueckrufKurz(f.rueckruf_um);
+  return kurz && f.rueckruf_von ? `${kurz} · ${f.rueckruf_von}` : kurz;
 };
 
 export default function AgentFirmenPage() { return <AgentShell><FirmenInnen /></AgentShell>; }
@@ -617,7 +627,7 @@ function FirmenInnen() {
                     {/* E-580: „Nicht mehr kontaktieren“ geht vor jeden Status (in „Jetzt dran“ stehen Gesperrte gar nicht). */}
                     {f.kontakt_gesperrt
                       ? <span className="fk-marke ks-liste" data-fiaon="kontakt-sperre-zeile" title={KONTAKT_SPERRE_WORTE.marke}>{KONTAKT_SPERRE_WORTE.markeKurz}</span>
-                      : <span className={`fk-marke ${ton}`}>{rueckrufKurz(f.rueckruf_um) ?? st}</span>}
+                      : <span className={`fk-marke ${ton}`}>{rueckrufMarke(f) ?? st}</span>}
                   </button>
                 </li>
               );
@@ -639,7 +649,7 @@ function FirmenInnen() {
                   <small>{[aktiv.ansprechpartner, zweiterName(firmaAnzeige(aktiv), aktiv.mappe_firma) ? `Firma laut Anfrage: ${zweiterName(firmaAnzeige(aktiv), aktiv.mappe_firma)}` : null, aktiv.ort, aktiv.branche].filter(Boolean).join(" · ") || "—"}</small>
                 </div>
                 {(() => { const [st, ton] = STATUS_TEXT[aktiv.status] || [aktiv.status, "still"]; return <span className={`fk-marke ${ton}`}>{st}</span>; })()}
-                {rueckrufKurz(aktiv.rueckruf_um) && <span className="fk-marke warte">{rueckrufKurz(aktiv.rueckruf_um)}</span>}
+                {rueckrufMarke(aktiv) && <span className="fk-marke warte">{rueckrufMarke(aktiv)}</span>}
               </header>
               {/* E-579 (17.12.2026, Team-Treffen 14./16.12.): oben auf einen Blick — Angebot (Stand, gültig bis, Link), nächster Rückruf
                   (wann, wer) und letztes Gespräch mit Notiz. Vorher stand das verstreut im Verlauf ganz unten oder nur auf anderen Seiten. */}

@@ -214,6 +214,8 @@ export const KI_DIENSTE: readonly KiDienst[] = [
   { dienst: "schufa", label: "Auskunft-Analyse", wer: "haus" },
   { dienst: "gespraechsanalyse", label: "Gesprächsanalyse", wer: "haus" },
   { dienst: "gespraechsblatt", label: "Gesprächsblatt", wer: "haus" },
+  // E-611 (21.12.2026): Ergebnis, Rückruf und Aufgaben aus Justins Telefonaten mit Business-Leads (/chef/s/global-anrufen).
+  { dienst: "global-dialer", label: "Leads anrufen", wer: "haus" },
   { dienst: "notiz-analyse", label: "Notiz-Analyse", wer: "haus" },
   { dienst: "mail-ki", label: "Mail-KI", wer: "haus" },
   { dienst: "ki-pause", label: "KI-Probe", wer: "haus" },

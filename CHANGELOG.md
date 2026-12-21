@@ -5,6 +5,14 @@ Jede Änderung am System bekommt hier einen Eintrag im selben Commit:
 
 ---
 
+## 21.12.2026 — E-612: Rechnungsposten „ITIN – Antrag und Weg zum IRS“ (259 €)
+
+- **Warum:** Justin: „eine Rechnung von 259 € für den Weg“ — für die persönliche US-Steuernummer (ITIN) gab es keinen Posten.
+- **Was jetzt gilt:** Neuer Katalogeintrag `itin_weg` (259 €, einmalig, in keiner Auswahl, Zahlungsseite Global). Der Text nennt die Arbeit, keine Erteilung und keine Frist.
+- **Wo:** `shared/fiaon-pakete.ts`, Prüfstand `scripts/pruef-pakete.ts`. Rechnung anlegen: `scripts/einzelrechnung-anlegen.ts --paket itin_weg`.
+
+---
+
 ## 21.12.2026 — E-611: „Leads anrufen“ — Justins Anrufseite für FIAON Global
 
 - **Warum:** Justin: „Mach mir eine eigene Seite mit Dialer … von den Global Leads, aber so, dass ich genau weiß, was der ehemalige Stand ist: neuer Lead (noch nie kontaktiert, neueste zuerst), Angebot draußen, abgelaufen … und immer Link der Website … jedes Gespräch durch die KI erfasst und Handlungen damit gemacht werden.“ Vorher standen die Leads über Pipeline, Angebotsliste und Akte verteilt; abgelaufene Angebote zeigte keine Liste, und das Telefon brauchte je Lead mehrere Klicks.

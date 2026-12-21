@@ -132,3 +132,4 @@
   .pr-zeiten { grid-template-columns: minmax(0, 1fr) 350px; gap: 80px; }
 }
 @media (prefers-reduced-motion: reduce) { .pr *, .pr-blatt, .pr-blatt::backdrop { animation: none !important; transition: none !important; } }
+.pr > .kpb-demoband { border: 0; border-radius: 0; }

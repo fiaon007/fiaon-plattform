@@ -102,7 +102,7 @@ export default function PartnerRaum({ v, gruss, ref_, zeiten, wunschWoche, sperr
       {demoBand}
       <header className="pr-auftakt">
         <div className="pr-innen">
-          <div className="pr-leiste"><FiaonWortmarke dekorativ hoehe={20} /><a href={v.seiteVorschau} target="_blank" rel="noreferrer">Ihre Terminseite ansehen</a></div>
+          <div className="pr-leiste"><FiaonWortmarke dekorativ hoehe={20} />{v.seiteVorschau !== "#" && <a href={v.seiteVorschau} target="_blank" rel="noreferrer">Ihre Terminseite ansehen</a>}</div>
           <div className={`pr-buehne${naechster ? "" : " leer"}`}>
             <div className="pr-worte">
               <h1>{stunde < 11 ? "Guten Morgen" : stunde < 18 ? "Guten Tag" : "Guten Abend"}, {gruss}.</h1>
@@ -461,7 +461,7 @@ function Profil({ v, senden, laeuft }: { v: VorsorgeSicht; senden: Senden; laeuf
         <div className="pr-bild">{v.profil.foto ? <img src={v.profil.foto} alt="Ihr Foto auf der Terminseite" /> : <span>Noch kein Foto</span>}<div><b>{v.profil.name}</b><small>{f.rolle}</small></div></div>
         <label className="pr-knopf still pr-datei"><input type="file" accept="image/jpeg,image/png" onChange={(e) => { void wahl(e.target.files?.[0]); e.target.value = ""; }} />{laeuft === "foto" ? "Wird geladen …" : "Anderes Foto wählen"}</label>
         {fotoFehler && <p className="pr-meldung schlecht" role="alert">{fotoFehler}</p>}
-        <a className="pr-leise" href={v.seiteVorschau} target="_blank" rel="noreferrer">Terminseite ansehen</a>
+        {v.seiteVorschau !== "#" && <a className="pr-leise" href={v.seiteVorschau} target="_blank" rel="noreferrer">Terminseite ansehen</a>}
         {v.profil.buero && <p className="pr-fein">Ihr Büro: {v.profil.buero.strasse}, {v.profil.buero.plzOrt}. Stimmt die Adresse nicht mehr, schreiben Sie uns kurz.</p>}
       </aside>
     </section>

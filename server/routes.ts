@@ -1182,6 +1182,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
     // Ordner genommen; ihre alte Adresse (alte Mails, geteilte Links) führt dauerhaft auf die Startseite.
     '/global/konzept/fiaon_global_konzept_2026-10.pdf': '/',
   };
+  // 21.12.2026: „/business/login)“ aus einer alten Mail führt auf /business/login — die Klammer rutschte beim Kunden mit in den Link.
+  {
+    const { linkSatzzeichenUmleiten } = await import('./lib/fiaon-link-umleitung');
+    app.use(linkSatzzeichenUmleiten);
+  }
   // 29.10.2026 (E-461): auch /business//, /en/business/// (doppelte Schrägstriche) gehen per 301 auf die Startseite —
   // die Route oben trifft nur /business und /business/; vorher kam dort die nackte App-Hülle mit index,follow (Gegenprüfung).
   app.get(/^\/(en\/)?(business|global)\/{2,}$/i, (req, res) => {

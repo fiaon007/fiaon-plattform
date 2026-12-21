@@ -5,6 +5,14 @@ Jede Änderung am System bekommt hier einen Eintrag im selben Commit:
 
 ---
 
+## 21.12.2026 — Links mit einer Klammer am Ende führen auf die richtige Seite
+
+- **Warum:** Ein Kunde landete wiederholt auf „Diese Seite existiert nicht“. In einer Mail stand der Login-Link in Klammern, und die Klammer rutschte mit in die Adresse (`/business/login)`). Verschickte Mails lassen sich nicht ändern.
+- **Was jetzt gilt:** Hängt an einer Seitenadresse ein Satzzeichen (Klammer, Punkt, Komma, Anführungszeichen), leitet der Server auf die Adresse ohne das Zeichen weiter. Schnittstellen, Bau-Dateien und fremde Adressen sind ausgenommen.
+- **Wo:** `shared/fiaon-link-satzzeichen.ts`, `server/lib/fiaon-link-umleitung.ts`, `server/routes.ts`, Prüfstand `scripts/pruef-link-satzzeichen.ts`.
+
+---
+
 ## 21.12.2026 — Fehlalarm „WhatsApp hängt“ und alte Anschrift auf Einzelrechnungen
 
 - **Warum:** Ein Lead, der auch zahlender Privatkunde ist, bekommt bewusst keine Global-WhatsApp. Der Wächter kannte die Regel bei Terminen nicht und mailte alle vier Stunden „Lead-Kette rot“. Und eine Einzelrechnung nahm die Anschrift aus der alten Bestellung statt die heutige der Person.

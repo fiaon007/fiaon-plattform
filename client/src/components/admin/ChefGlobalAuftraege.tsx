@@ -107,13 +107,14 @@ export default function ChefGlobalAuftraege() {
   };
   return (
     <div className="cg" data-fiaon="global-auftraege">
-      <Rundgang raum="global-auftraege" titel="Global-Aufträge" schritte={RUNDGAENGE.globalAuftraege.schritte} />
-      <div className="cg-filter cg-reiter" role="tablist" aria-label="Global-Aufträge">
+      {reiter !== "partner" && <Rundgang raum="global-auftraege" titel="Global-Aufträge" schritte={RUNDGAENGE.globalAuftraege.schritte} />}
+      {/* „Partner“ ist ein eigener Raum im Menü: dort stehen die Reiter der Aufträge nicht noch einmal. */}
+      {reiter !== "partner" && <div className="cg-filter cg-reiter" role="tablist" aria-label="Global-Aufträge">
         <button type="button" role="tab" aria-selected={reiter === "auftraege"} className={reiter === "auftraege" ? "aktiv" : ""} onClick={() => wechseln("auftraege")}>Aufträge</button>
         <button type="button" role="tab" aria-selected={reiter === "angebote"} className={reiter === "angebote" ? "aktiv" : ""} onClick={() => wechseln("angebote")}>Individualangebote</button>
-        <button type="button" role="tab" aria-selected={reiter === "partner"} className={reiter === "partner" ? "aktiv" : ""} onClick={() => wechseln("partner")}>Geschäftspartner</button>
+        <button type="button" role="tab" aria-selected={false} className="" onClick={() => wechseln("partner")}>Geschäftspartner</button>
         <button type="button" role="tab" aria-selected={reiter === "sperren"} className={reiter === "sperren" ? "aktiv" : ""} onClick={() => wechseln("sperren")} data-reiter="kontakt-sperren">Kontakt-Sperren</button>
-      </div>
+      </div>}
       {reiter === "auftraege"
         ? <AuftraegeListe />
         : reiter === "sperren"

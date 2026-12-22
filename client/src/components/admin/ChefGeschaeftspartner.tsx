@@ -9,8 +9,9 @@
 // Kooperationsverträge (ChefGlobalAngebote nur="partner").
 //   · Suche sofort beim Tippen (Name, Kontakte, E-Mails, Telefon, Tags, Verlauf).
 //   · Filter Art und Status, Archiv.
-//   · Partnerkarte → Akte als Schublade: Überblick, Kontakte, Verlauf,
-//     Dokumente, Aufgaben. „Was steht an?“ denkt mit (ohne KI immer, mit KI
+//   · 22.12.2026: Liste links, Akte rechts (auf schmalen Fenstern Akte als Schublade). Gruppen Aktiv · In Bewegung ·
+//     Wartet · Pausiert; in jeder Gruppe steht das Neueste oben, dazu die letzte echte Nachricht des Partners.
+//   · Akte: Überblick, Kontakte, Verlauf, Dokumente, Aufgaben. „Was steht an?“ denkt mit (ohne KI immer, mit KI
 //     zusätzlich ein kurzer Satz).
 //   · „Aus E-Mail übernehmen“: Vorschau zum Prüfen — gespeichert wird erst mit
 //     „Übernehmen“. Ohne KI werten Regeln aus, und die Seite sagt warum.
@@ -27,6 +28,7 @@ import {
   type Kondition, type LageHinweis, type MailVorschlag, type Treffer, type AdressVorschlag,
 } from "@shared/fiaon-partner-crm";
 import "@/styles/chef-partner-crm.css";
+import "@/styles/chef-partner-raum.css";
 // E-489 (09.11.2026): der Datenraum für Investoren als Reiter der Akte — erst geladen, wenn er geöffnet wird.
 const ChefDatenraum = lazy(() => import("./ChefDatenraum"));
 
@@ -36,7 +38,7 @@ type Karte = {
   hauptkontakt: { name: string; rolle: string; email: string; telefon: string; durchwahl: string } | null; kontakte: number;
   naechsteAufgabe: { titel: string; faelligAm: string | null; ueberfaellig: boolean } | null; offeneAufgaben: number; ueberfaellig: number;
   letzteAktivitaet: { am: string; typ: string; titel: string } | null; betreuer: string | null; angebotRef: string | null; personId: number | null;
-  fund: string | null; archiviert: boolean;
+  angelegtAm?: string | null; fund: string | null; archiviert: boolean;
 };
 type Kontakt = {
   id: number; firmaId: number | null; firmaName: string | null; name: string; rolle: string; email: string; telefon: string; mobil: string; durchwahl: string;
@@ -113,7 +115,7 @@ export default function ChefGeschaeftspartner() {
   const [q, setQ] = useState("");
   const [qAktiv, setQAktiv] = useState("");
   const [art, setArt] = useState("");
-  const [status, setStatus] = useState("");
+  const [sicht, setSicht] = useState<Sicht>("alle");
   const [archiv, setArchiv] = useState(false);
   const [liste, setListe] = useState<Liste | null>(null);
   const [fehler, setFehler] = useState<string | null>(null);
@@ -137,14 +139,13 @@ export default function ChefGeschaeftspartner() {
     const p = new URLSearchParams();
     if (qAktiv) p.set("q", qAktiv);
     if (art) p.set("art", art);
-    if (status) p.set("status", status);
     if (archiv) p.set("archiv", "1");
     holen(`/chef/partner-crm${p.toString() ? `?${p}` : ""}`).then((j) => {
       if (weg) return;
       if (j.ok) { setListe(j as Liste); setFehler(null); } else setFehler(j.error || "Die Partnerliste ließ sich nicht laden.");
     }).finally(() => { if (!weg) setLaedt(false); });
     return () => { weg = true; };
-  }, [qAktiv, art, status, archiv, runde]);
+  }, [qAktiv, art, archiv, runde]);
 
   const neuLaden = useCallback(() => setRunde((r) => r + 1), []);
   const setSchublade = useCallback((s: Schublade | null) => {
@@ -165,53 +166,69 @@ export default function ChefGeschaeftspartner() {
     if (r.ok) { neuLaden(); setSchublade({ art: "akte", id: Number(r.id) }); }
   };
 
+  const breit = useBreit();
+  const gruppen = useMemo(() => gruppieren((liste?.firmen ?? []).filter((f) => SICHTEN.find((s) => s.wert === sicht)!.passt(f)), !!qAktiv), [liste, sicht, qAktiv]);
+  // Breites Fenster: rechts steht immer eine Akte — die gewählte, sonst die oberste der Liste.
+  const gewaehlt = schublade?.art === "akte" ? schublade.id : null;
+  const letzte = useRef<number | null>(null);
+  if (gewaehlt != null) letzte.current = gewaehlt;
+  const sichtbar = gruppen.flatMap((g) => g.firmen);
+  const offenId = gewaehlt ?? (sichtbar.some((f) => f.id === letzte.current) ? letzte.current : sichtbar[0]?.id ?? null);
+
   if (fehler && !liste) return <Fehlermeldung text={fehler} erneut={neuLaden} />;
   if (!liste) return <Geruest zeilen={5} />;
   const ki = liste.ki;
 
   return (
-    <div className="gp" data-fiaon="partner-crm">
+    <div className="gp gpn" data-fiaon="partner-crm">
       {meldung && <div className={`cm-meldung ${meldung.gut ? "" : "cg-rot"}`} role="status">{meldung.text}</div>}
 
-      <section className="cz-block">
-        <div className="gp-kopf-zeile">
-          <header>
-            <h2>Geschäftspartner</h2>
-            <p>Alle Partner mit Kontakten, Verlauf, Verträgen und Aufgaben — an einem Ort, durchsuchbar.</p>
-          </header>
-          <div className="gp-knoepfe">
-            <button type="button" className="cg-knopf cg-knopf-haupt gp-bg-haupt" onClick={() => setSchublade({ art: "firma-neu" })}>Neuer Partner</button>
-            <button type="button" className="cg-knopf" onClick={() => setSchublade({ art: "kontakt-neu" })}>Neuer Kontakt</button>
-            <button type="button" className="cg-knopf" onClick={() => setSchublade({ art: "mail" })} title={ki.bereit ? "KI liest die Mail und schlägt alles vor" : `KI aus: ${ki.grund ?? ""} — Regeln werten trotzdem aus`}>Aus E-Mail übernehmen</button>
-          </div>
-        </div>
-        <div className="gp-zahlen">
-          <span><b>{liste.zaehler.gesamt}</b>Partner</span>
-          <span><b>{liste.zaehler.aktiv}</b>aktiv</span>
-          <span className={liste.zaehler.ueberfaellig ? "gp-rot" : ""}><b>{liste.zaehler.ueberfaellig}</b>mit überfälliger Aufgabe</span>
-          {!ki.bereit && <span className="gp-gelb">KI gerade aus — {ki.grund} Alles andere funktioniert.</span>}
-        </div>
-      </section>
-
-      <section className="cz-block">
+      <div className="gpn-kopf">
         <div className="gp-suche">
           <Lupe />
-          <input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Suchen: Name, Kontakt, E-Mail, Telefon, Tag, Verlauf …" aria-label="Partner suchen" />
+          <input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Name, Kontakt, E-Mail, Verlauf …" aria-label="Partner suchen" />
         </div>
-        <div className="gp-filterzeile">
-          <div className="cg-filter" role="group" aria-label="Art">
-            <button type="button" className={art === "" ? "aktiv" : ""} onClick={() => setArt("")}>Alle Arten</button>
-            {PARTNER_ARTEN.map((a) => <button key={a.wert} type="button" className={art === a.wert ? "aktiv" : ""} onClick={() => setArt(art === a.wert ? "" : a.wert)}>{a.text}</button>)}
-          </div>
-          <span className="gp-trenner" aria-hidden="true" />
-          <div className="cg-filter" role="group" aria-label="Status">
-            <button type="button" className={status === "" ? "aktiv" : ""} onClick={() => setStatus("")}>Jeder Status</button>
-            {PARTNER_STATUS.map((s) => <button key={s.wert} type="button" className={status === s.wert ? "aktiv" : ""} onClick={() => setStatus(status === s.wert ? "" : s.wert)}>{s.text}</button>)}
-            <button type="button" className={archiv ? "aktiv" : ""} onClick={() => setArchiv(!archiv)}>Archiv</button>
-          </div>
+        <select value={art} onChange={(e) => setArt(e.target.value)} aria-label="Art">
+          <option value="">Alle Arten</option>
+          {PARTNER_ARTEN.map((a) => <option key={a.wert} value={a.wert}>{a.text}</option>)}
+        </select>
+        <div className="gp-knoepfe">
+          <button type="button" className="cg-knopf" onClick={() => setSchublade({ art: "mail" })} title={ki.bereit ? "KI liest die Mail und schlägt alles vor" : `KI aus: ${ki.grund ?? ""} — Regeln werten trotzdem aus`}>Aus E-Mail</button>
+          <button type="button" className="cg-knopf" onClick={() => setSchublade({ art: "kontakt-neu" })}>Neuer Kontakt</button>
+          <button type="button" className="cg-knopf cg-knopf-haupt gp-bg-haupt" onClick={() => setSchublade({ art: "firma-neu" })}>Neuer Partner</button>
         </div>
-        {fehler && <p className="gp-fein gp-rot" role="alert">{fehler}</p>}
-      </section>
+      </div>
+      {fehler && <p className="gp-fein gp-rot" role="alert">{fehler}</p>}
+      {!ki.bereit && <p className="gp-fein gp-gelb">KI gerade aus — {ki.grund} Alles andere funktioniert.</p>}
+
+      <div className="gpn-zwei">
+        <div className="gpn-liste" aria-busy={laedt}>
+          <div className="gpn-filter" role="group" aria-label="Anzeigen">
+            {SICHTEN.map((s) => (
+              <button key={s.wert} type="button" className={sicht === s.wert ? "an" : ""} aria-pressed={sicht === s.wert} onClick={() => setSicht(s.wert)}>
+                {s.text}<span>{liste.firmen.filter((f) => s.passt(f)).length}</span>
+              </button>
+            ))}
+            <button type="button" className={archiv ? "an" : ""} aria-pressed={archiv} onClick={() => setArchiv(!archiv)}>Archiv</button>
+          </div>
+          {gruppen.length === 0 && (
+            <div className="gp-leer">
+              {qAktiv || art || sicht !== "alle" ? "Nichts gefunden — Suche oder Filter lockern." : archiv ? "Das Archiv ist leer." : "Noch kein Partner. Leg den ersten an — oder füg eine Mail ein und lass sie auswerten."}
+            </div>
+          )}
+          {gruppen.map((g) => (
+            <section key={g.titel} className="gpn-gruppe" aria-label={g.titel}>
+              <h2>{g.titel}<span>{g.firmen.length}</span></h2>
+              {g.firmen.map((f) => <PartnerZeile key={f.id} f={f} an={breit && f.id === offenId} oeffnen={() => setSchublade({ art: "akte", id: f.id })} />)}
+            </section>
+          ))}
+        </div>
+        {breit && offenId != null && (
+          <aside key={offenId} className="gpn-akte gp" aria-label="Partner-Akte" data-fiaon="partner-akte">
+            <AkteAnsicht id={offenId} startTab={schublade?.art === "akte" ? schublade.tab : undefined} liste={liste} schliessen={() => setSchublade(null)} geaendert={neuLaden} oeffne={setSchublade} />
+          </aside>
+        )}
+      </div>
 
       {liste.koopOhneAkte.length > 0 && !archiv && (
         <div className="gp-streifen" data-fiaon="koop-ohne-akte">
@@ -223,16 +240,6 @@ export default function ChefGeschaeftspartner() {
               <button type="button" className="cg-knopf" disabled={busy === `koop${k.angebotId}`} onClick={() => ausKoop(k)}>Als Partner-Akte anlegen</button>
             </div>
           ))}
-        </div>
-      )}
-
-      {liste.firmen.length === 0 ? (
-        <div className="gp-leer">
-          {qAktiv || art || status ? "Nichts gefunden — Suche oder Filter lockern." : archiv ? "Das Archiv ist leer." : "Noch kein Partner. Leg den ersten an — oder füg eine Mail ein und lass sie auswerten."}
-        </div>
-      ) : (
-        <div className="gp-karten" aria-busy={laedt}>
-          {liste.firmen.map((f) => <PartnerKarte key={f.id} f={f} oeffnen={() => setSchublade({ art: "akte", id: f.id })} />)}
         </div>
       )}
 
@@ -253,7 +260,7 @@ export default function ChefGeschaeftspartner() {
         </section>
       )}
 
-      {schublade && (
+      {schublade && !(breit && schublade.art === "akte") && (
         <SchubladeRahmen schliessen={() => setSchublade(null)}>
           {schublade.art === "akte" && (
             <AkteAnsicht key={schublade.id} id={schublade.id} startTab={schublade.tab} liste={liste} schliessen={() => setSchublade(null)}
@@ -277,40 +284,47 @@ export default function ChefGeschaeftspartner() {
   );
 }
 
-// ── Partnerkarte ───────────────────────────────────────────────────────────
-function PartnerKarte({ f, oeffnen }: { f: Karte; oeffnen: () => void }) {
-  const hk = f.hauptkontakt;
+// ── Liste: Gruppen und Zeilen ──────────────────────────────────────────────
+type Sicht = "alle" | "aktiv" | "neu" | "faellig";
+const tageHer = (iso: string | null | undefined) => (iso ? Math.round((new Date(`${heuteIso()}T12:00:00`).getTime() - new Date(`${iso}T12:00:00`).getTime()) / 86_400_000) : 9999);
+const istNeu = (f: Karte) => tageHer(f.angelegtAm) <= 14;
+const zuletzt = (f: Karte) => [f.letzteAktivitaet?.am ?? "", f.angelegtAm ?? ""].sort().pop() ?? "";
+const SICHTEN: { wert: Sicht; text: string; passt: (f: Karte) => boolean }[] = [
+  { wert: "alle", text: "Alle", passt: () => true },
+  { wert: "aktiv", text: "Aktiv", passt: (f) => f.status === "aktiv" },
+  { wert: "neu", text: "Neu", passt: istNeu },
+  { wert: "faellig", text: "Überfällig", passt: (f) => f.ueberfaellig > 0 },
+];
+/** Neuestes oben. Bei einer Suche eine einzige Gruppe — dann zählt der Treffer, nicht der Stand. */
+function gruppieren(firmen: Karte[], suche: boolean): { titel: string; firmen: Karte[] }[] {
+  const nachTag = [...firmen].sort((a, b) => zuletzt(b).localeCompare(zuletzt(a)) || b.id - a.id);
+  if (suche) return nachTag.length ? [{ titel: "Treffer", firmen: nachTag }] : [];
+  const ruht = (f: Karte) => f.status === "pausiert" || f.status === "beendet";
+  const inBewegung = (f: Karte) => tageHer(zuletzt(f)) <= 14;
+  return [
+    { titel: "Aktiv", firmen: nachTag.filter((f) => f.status === "aktiv") },
+    { titel: "In Bewegung", firmen: nachTag.filter((f) => f.status === "gespraech" && inBewegung(f)) },
+    { titel: "Länger still", firmen: nachTag.filter((f) => f.status === "gespraech" && !inBewegung(f)) },
+    { titel: "Pausiert und beendet", firmen: nachTag.filter(ruht) },
+  ].filter((g) => g.firmen.length > 0);
+}
+/** Platz für zwei Spalten? Sonst öffnet die Akte als Schublade. */
+function useBreit(): boolean {
+  const [breit, setBreit] = useState(() => typeof window !== "undefined" && window.matchMedia("(min-width: 1180px)").matches);
+  useEffect(() => {
+    const m = window.matchMedia("(min-width: 1180px)"); const neu = () => setBreit(m.matches);
+    neu(); m.addEventListener("change", neu); return () => m.removeEventListener("change", neu);
+  }, []);
+  return breit;
+}
+function PartnerZeile({ f, an, oeffnen }: { f: Karte; an: boolean; oeffnen: () => void }) {
+  const tag = f.letzteAktivitaet?.am ?? f.angelegtAm;
   return (
-    <button type="button" className="gp-karte" onClick={oeffnen} data-partner={f.id}>
-      <div className="gp-karte-kopf">
-        <div>
-          <h3>{f.name}</h3>
-          <span className="gp-art">{textFuer(PARTNER_ARTEN, f.art)}{f.ort ? ` · ${f.ort}` : ""}{f.landCode ? ` (${f.landCode})` : ""}</span>
-        </div>
-        <StatusMarke status={f.status} />
-      </div>
-      {f.fund && <span className="gp-fund">{f.fund}</span>}
-      <p className="gp-zeile">
-        {hk ? <><b>{hk.name}</b>{hk.rolle ? ` · ${hk.rolle}` : ""}<br />{[hk.email, telefonZeile(hk.telefon, hk.durchwahl)].filter(Boolean).join(" · ") || "ohne Kontaktweg"}</> : <span className="gp-gelb">Noch kein Ansprechpartner</span>}
-        {f.kontakte > 1 ? <span className="gp-fein"> · +{f.kontakte - 1} weitere</span> : null}
-      </p>
-      <p className={`gp-zeile ${f.naechsteAufgabe?.ueberfaellig ? "gp-rot" : ""}`}>
-        {f.naechsteAufgabe
-          ? <>Nächster Schritt: <b>{f.naechsteAufgabe.titel}</b>{f.naechsteAufgabe.faelligAm ? ` · ${f.naechsteAufgabe.ueberfaellig ? "überfällig seit" : "bis"} ${datum(f.naechsteAufgabe.faelligAm)}` : ""}{f.offeneAufgaben > 1 ? ` (+${f.offeneAufgaben - 1})` : ""}</>
-          : <span className="gp-fein">Keine offene Aufgabe</span>}
-      </p>
-      <p className="gp-zeile gp-fein">
-        {f.letzteAktivitaet ? <>Zuletzt {seitTag(f.letzteAktivitaet.am)} · {textFuer(VERLAUF_TYPEN, f.letzteAktivitaet.typ)}: {f.letzteAktivitaet.titel}</> : "Noch kein Verlauf"}
-      </p>
-      {(f.vertraulich || f.tags.length > 0 || f.angebotRef || f.personId || f.betreuer) && (
-        <div className="gp-karte-fuss">
-          {f.vertraulich && <span className="gp-tag gp-vertraulich">vertraulich</span>}
-          {f.angebotRef && <span className="gp-tag">Kooperation {f.angebotRef}</span>}
-          {f.personId && <span className="gp-tag">Auch Kunde · #{f.personId}</span>}
-          {f.betreuer && <span className="gp-tag">{f.betreuer}</span>}
-          {f.tags.slice(0, 4).map((t) => <span key={t} className="gp-tag">{t}</span>)}
-        </div>
-      )}
+    <button type="button" className={`gpn-zeile gp-bg-zeile${an ? " an" : ""}${f.ueberfaellig > 0 ? " rot" : ""}`} aria-current={an || undefined} onClick={oeffnen} data-partner={f.id}>
+      <span className="gpn-name"><b>{f.name}</b>{istNeu(f) && <i>neu</i>}</span>
+      <time>{tag ? seitTag(tag) : ""}</time>
+      <span className="gpn-stand">{f.fund ?? f.letzteAktivitaet?.titel ?? f.naechsteAufgabe?.titel ?? "Noch kein Eintrag"}</span>
+      {f.ueberfaellig > 0 && <em>{f.ueberfaellig} überfällig</em>}
     </button>
   );
 }
@@ -339,7 +353,7 @@ function PanelKopf({ titel, unter, rechts, schliessen, children }: { titel: Reac
     <div className="gp-panel-kopf">
       <div className="gp-panel-titel">
         <div><h2>{titel}</h2>{unter && <p className="gp-fein">{unter}</p>}</div>
-        <div className="gp-knoepfe">{rechts}<button type="button" className="cg-knopf" onClick={schliessen}>Schließen</button></div>
+        <div className="gp-knoepfe">{rechts}<button type="button" className="cg-knopf gpn-zu" onClick={schliessen}>Schließen</button></div>
       </div>
       {children ?? <div style={{ height: 14 }} />}
     </div>
@@ -655,6 +669,8 @@ function UeberblickTab({ akte, liste, tun, zuTab }: { akte: Akte; liste: Liste; 
     setLage(r.ok ? { text: r.text ?? null, hinweis: r.hinweis ?? null, laedt: false } : { text: null, hinweis: r.error || "Nicht ladbar.", laedt: false });
   };
   const hk = akte.kontakte.find((k) => k.haupt) ?? akte.kontakte[0];
+  // Das letzte echte Ereignis — Statuswechsel und abgehakte Aufgaben stehen nur im Verlauf.
+  const neuestes = akte.verlauf.find((v) => !/^(Status|Erledigt): /.test(v.titel));
 
   if (bearbeiten) {
     return (
@@ -669,6 +685,14 @@ function UeberblickTab({ akte, liste, tun, zuTab }: { akte: Akte; liste: Liste; 
   }
   return (
     <>
+      {neuestes && (
+        <div className="gpn-zuletzt" data-fiaon="letzte-nachricht">
+          <small>{textFuer(VERLAUF_TYPEN, neuestes.typ)} · {seitTag(neuestes.am)}</small>
+          <h3>{neuestes.titel}</h3>
+          {neuestes.text && <p>{neuestes.text.length > 420 ? `${neuestes.text.slice(0, 420).trimEnd()} …` : neuestes.text}</p>}
+          <button type="button" className="gp-link" onClick={() => zuTab("verlauf")}>Ganzer Verlauf</button>
+        </div>
+      )}
       <div className="gp-feld-block" data-fiaon="was-steht-an">
         <div className="gp-feld-kopf">
           <h3>Was steht an?</h3>
@@ -689,14 +713,14 @@ function UeberblickTab({ akte, liste, tun, zuTab }: { akte: Akte; liste: Liste; 
       <div className="gp-feld-block">
         <div className="gp-feld-kopf"><h3>Stammdaten</h3><button type="button" className="cg-knopf" onClick={() => { setW(firmaWerteAus(f)); setBearbeiten(true); }}>Bearbeiten</button></div>
         <dl className="gp-daten">
-          <div><dt>Hauptkontakt</dt><dd>{hk ? <>{hk.name}{hk.rolle ? ` · ${hk.rolle}` : ""}{hk.email ? <><br /><a href={`mailto:${hk.email}`}>{hk.email}</a></> : null}{hk.telefon ? <><br />{telefonZeile(hk.telefon, hk.durchwahl)}</> : null}</> : <button type="button" className="gp-link" onClick={() => zuTab("kontakte")}>Kontakt hinzufügen</button>}</dd></div>
-          <div><dt>Haupt-E-Mail</dt><dd>{f.email ? <a href={`mailto:${f.email}`}>{f.email}</a> : "—"}</dd></div>
-          <div><dt>Telefon</dt><dd>{f.telefon ? <a href={`tel:${f.telefon.replace(/[^\d+]/g, "")}`}>{f.telefon}</a> : "—"}</dd></div>
-          <div><dt>Website</dt><dd>{f.website ? <a href={f.website} target="_blank" rel="noreferrer">{f.website.replace(/^https?:\/\//, "")}</a> : "—"}</dd></div>
-          <div><dt>Anschrift</dt><dd>{adressZeile(f) || "—"}</dd></div>
-          <div><dt>Zuständig bei uns</dt><dd>{f.betreuer ?? "—"}</dd></div>
-          <div><dt>Register · Steuer</dt><dd>{[f.registerNr && `Register ${f.registerNr}`, f.steuerNr && `Steuer ${f.steuerNr}`, f.ustId && `USt-IdNr. ${f.ustId}`].filter(Boolean).join("\n") || "—"}</dd></div>
-          <div><dt>Tags</dt><dd>{f.tags.length ? f.tags.join(", ") : "—"}</dd></div>
+          <div><dt>Ansprechpartner</dt><dd>{hk ? <>{hk.name}{hk.rolle ? ` · ${hk.rolle}` : ""}{hk.email ? <><br /><a href={`mailto:${hk.email}`}>{hk.email}</a></> : null}{hk.telefon ? <><br />{telefonZeile(hk.telefon, hk.durchwahl)}</> : null}</> : <button type="button" className="gp-link" onClick={() => zuTab("kontakte")}>Kontakt hinzufügen</button>}</dd></div>
+          {f.email && <div><dt>Haupt-E-Mail</dt><dd><a href={`mailto:${f.email}`}>{f.email}</a></dd></div>}
+          {f.telefon && <div><dt>Telefon</dt><dd><a href={`tel:${f.telefon.replace(/[^\d+]/g, "")}`}>{f.telefon}</a></dd></div>}
+          {f.website && <div><dt>Website</dt><dd><a href={f.website} target="_blank" rel="noreferrer">{f.website.replace(/^https?:\/\//, "")}</a></dd></div>}
+          {adressZeile(f) && <div><dt>Anschrift</dt><dd>{adressZeile(f)}</dd></div>}
+          {f.betreuer && <div><dt>Zuständig bei uns</dt><dd>{f.betreuer}</dd></div>}
+          {(f.registerNr || f.steuerNr || f.ustId) && <div><dt>Register · Steuer</dt><dd>{[f.registerNr && `Register ${f.registerNr}`, f.steuerNr && `Steuer ${f.steuerNr}`, f.ustId && `USt-IdNr. ${f.ustId}`].filter(Boolean).join("\n")}</dd></div>}
+          {f.tags.length > 0 && <div><dt>Tags</dt><dd>{f.tags.join(", ")}</dd></div>}
           <div><dt>Angelegt</dt><dd>{datumZeit(f.erstelltAm)}{f.erstelltVon ? ` von ${f.erstelltVon}` : ""}</dd></div>
         </dl>
         {f.leistung && <dl className="gp-daten"><div><dt>Leistung für FIAON</dt><dd>{f.leistung}</dd></div></dl>}

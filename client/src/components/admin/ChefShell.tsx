@@ -15,7 +15,7 @@
 // Rechte: Die Oberfläche blendet aus, der Server erzwingt. CHEF_RAEUME bleibt die Liste der Adressen /chef/<raum>.
 // ═══════════════════════════════════════════════════════════════════════════
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
-import { Link, useLocation } from "wouter";
+import { Link, useLocation, useSearch } from "wouter";
 import {
   Gem, ArrowLeft, PanelLeftClose, PanelLeftOpen, Sun, UserRound,
   LayoutDashboard, Landmark, Users, Handshake, Send, GraduationCap, FileText,
@@ -416,7 +416,9 @@ export function ChefShell({ stufe, name, titel, ort, raumKey, onAbmelden, childr
   vollflaeche?: boolean;
 }) {
   const [pfad] = useLocation();
-  useBildlauf(pfad);
+  // Auch ein Reiter (?reiter=…) ist ein neuer Ort: oben anfangen. Andere Angaben (Filter, offene Akte) rollen nicht.
+  const reiter = new URLSearchParams(useSearch()).get("reiter") ?? "";
+  useBildlauf(`${pfad}|${reiter}`);
   const [menueOffen, setMenueOffen] = useState(false);
   useEffect(() => { setMenueOffen(false); }, [pfad]);
   // Das Blatt am Handy: der Hintergrund rollt nicht mit, Esc schließt.

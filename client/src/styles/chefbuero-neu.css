@@ -9,12 +9,16 @@
 .cbn-spalte{min-width:0;display:flex;flex-direction:column}
 .cbn .on-inhalt{animation:none;padding:6px 4px 40px}
 .cbn .on-inhalt>*{animation:none}
-.cbn .cb-szene{animation:cbn-szene .5s var(--on-kurve) backwards;min-width:0}
+/* Ein Klick, eine Bewegung: Der Inhalt blendet einmal kurz ein. Kopf, Reiter und Karten kommen nicht einzeln hinterher. */
+.cbn .cb-szene{animation:cbn-ein .16s ease-out backwards;min-width:0}
+.cbn .cb-szene :is(.cbs-huelle,.cga-lead-inhalt>*,.cgn-naechstes,.cgn-akte>*,.cgl-kopf,.cgl-wege,.cgl-wert,.cgl-fix,.cgl-mitte>*,.cgl-abschnitt,.cgr-kachel,.cgr-mandat,.cgr-reiter-inhalt,.ch-next,.ch-gruppe,.ch-zahl,.cbn-kachel){animation:none}
+/* Rundgang: Die Praxis-Box hatte noch die helle Schrift des dunklen Looks und war kaum lesbar. */
+.cbn-koerper .ru-tipp{background:rgba(0,0,0,.04);border-color:rgba(0,0,0,.06);color:var(--on-text)!important}
 /* Der Planeten-Film der Anwendung läuft hier nicht unsichtbar mit. */
 body:has(.cbn) .fi-raum{display:none}
 
 /* ── Leiste ── */
-.cbn .cb-leiste{gap:2px;width:auto;max-height:none}
+.cbn .cb-leiste{top:16px;gap:2px;width:auto;max-height:none}
 .cbn .on-marke span{letter-spacing:.12em}
 .cbn .on-leiste .on-punkt{min-height:35px;padding:7px 12px}
 .cbn .on-leiste .on-gruppe-titel{padding:9px 12px 5px}
@@ -59,14 +63,14 @@ body:has(.cbn) .fi-raum{display:none}
 
 /* ── Kopf je Raum ── */
 .cbn-kopf{display:flex;align-items:flex-end;justify-content:space-between;gap:16px 24px;flex-wrap:wrap;padding:12px 4px 0}
-.cbn-kopf-text{min-width:0;flex:1 1 380px;animation:cbn-hoch .55s var(--on-kurve) backwards}
+.cbn-kopf-text{min-width:0;flex:1 1 380px}
 .cbn-titel{font:200 clamp(28px,2.9vw,40px)/1.08 var(--on-schrift);letter-spacing:-.025em;color:var(--on-tinte)}
 .cbn-kopf p{margin:8px 0 0;font:300 16px/1.45 var(--on-schrift);color:var(--on-leise)}
 .cbn-kopf-tun{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .cbn .cb-justin-chat{display:inline-flex;align-items:center;gap:8px;min-height:34px;padding:0 14px;border-radius:999px;border:1px solid #d2d2d7;background:#fff;color:var(--on-tinte);font:500 13px/1.1 var(--on-schrift);letter-spacing:0;cursor:pointer;box-shadow:none;transition:border-color .2s,background .2s,transform .2s var(--on-kurve)}
 .cbn .cb-justin-chat:hover{border-color:#b9b9be;background:#fbfbfd;color:var(--on-tinte);box-shadow:none}
 .cbn .cb-justin-chat:active{transform:scale(.97)}
-.cbn-reiter{display:flex;gap:4px;width:max-content;max-width:100%;margin:18px 4px 0;padding:3px;border-radius:14px;background:rgba(118,118,128,.1);overflow-x:auto;scrollbar-width:none;animation:cbn-ein .5s .06s var(--on-kurve) backwards}
+.cbn-reiter{display:flex;gap:4px;width:max-content;max-width:100%;margin:18px 4px 0;padding:3px;border-radius:14px;background:rgba(118,118,128,.1);overflow-x:auto;scrollbar-width:none}
 .cbn-reiter::-webkit-scrollbar{display:none}
 .cbn-reiterzeile{display:flex;align-items:center;gap:8px 14px;flex-wrap:wrap;margin:18px 4px 0}
 .cbn-reiterzeile>.cbn-reiter{margin:0}
@@ -85,7 +89,7 @@ body:has(.cbn) .fi-raum{display:none}
 /* ── Kacheln (Privat-Übersicht, alte Kachel-Adressen) ── */
 .cbn-kacheln{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,290px),1fr));gap:14px;align-items:start}
 .cbn-kachel{display:flex;align-items:center;gap:12px;min-width:0;padding:18px 20px;border-radius:22px;background:#fff;border:1px solid rgba(0,0,0,.05);box-shadow:0 1px 2px rgba(0,0,0,.03),0 18px 40px -34px rgba(0,0,0,.35);color:var(--on-tinte);text-decoration:none;
-  animation:cbn-hoch .55s var(--on-kurve) backwards;animation-delay:calc(var(--i,0) * 45ms);transition:transform .3s var(--on-kurve),box-shadow .3s}
+  transition:transform .3s var(--on-kurve),box-shadow .3s}
 a.cbn-kachel:hover{transform:translateY(-2px);box-shadow:0 1px 2px rgba(0,0,0,.04),0 24px 46px -32px rgba(0,0,0,.45)}
 .cbn-kachel span{flex:1;min-width:0}
 .cbn-kachel b{display:block;font:400 16.5px/1.3 var(--on-schrift)}
@@ -213,9 +217,7 @@ a.cbn-kachel:hover{transform:translateY(-2px);box-shadow:0 1px 2px rgba(0,0,0,.0
 .cbn .cbs .fixed.bottom-6.right-6{bottom:112px}
 
 /* ── Bewegung ── */
-@keyframes cbn-szene{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
 @keyframes cbn-ein{from{opacity:0}to{opacity:1}}
-@keyframes cbn-hoch{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
 @keyframes cbn-auf{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
 
 @media (max-width:899px){
@@ -248,7 +250,7 @@ a.cbn-kachel:hover{transform:translateY(-2px);box-shadow:0 1px 2px rgba(0,0,0,.0
   .cbn-leise a,.cbn .cr-global-weg a{display:inline-flex;align-items:center;min-height:44px}
   .cbn .cb-szene :is(button,summary,a[class*="knopf"],[role="button"],[role="tab"]):not([role="switch"]):not([class*="h-"]):not([class*="punkt"]){min-height:44px}
 }
-@media (prefers-reduced-motion:reduce){.cbn .cb-szene,.cbn-kopf-text,.cbn-reiter,.cbn-kachel,.cbn-bereich-knopf+.cbn-bereich-liste{animation:none}}
+@media (prefers-reduced-motion:reduce){.cbn .cb-szene,.cbn-bereich-knopf+.cbn-bereich-liste{animation:none}}
 .cbn .cr-global-weg{margin:0 4px;font:400 13px/1.5 var(--on-schrift);color:var(--on-leise)}
 .cbn .cr-global-weg a{color:var(--on-tinte)}
 /* Die Kundenakte im Chefbüro: nichts klebt, weiße Fläche wie jede Karte. */

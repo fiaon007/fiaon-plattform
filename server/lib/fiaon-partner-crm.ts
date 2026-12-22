@@ -220,6 +220,8 @@ export interface PartnerKarte {
   hauptkontakt: { name: string; rolle: string; email: string; telefon: string; durchwahl: string } | null; kontakte: number;
   naechsteAufgabe: { titel: string; faelligAm: string | null; ueberfaellig: boolean } | null; offeneAufgaben: number; ueberfaellig: number;
   letzteAktivitaet: { am: string; typ: string; titel: string } | null; betreuer: string | null; angebotRef: string | null; personId: number | null;
+  /** Tag, an dem die Akte angelegt wurde: neue Partner stehen in der Liste vorn. */
+  angelegtAm: string | null;
   /** Warum diese Karte zur Suche passt, wenn nicht über den Namen (z. B. „Kontakt: …“). */
   fund: string | null; archiviert: boolean;
 }
@@ -254,12 +256,13 @@ export async function partnerListe(ein: { q?: unknown; art?: unknown; status?: u
       LEFT JOIN LATERAL (SELECT * FROM fiaon_partner_kontakte k WHERE k.firma_id = f.id AND k.entfernt_am IS NULL ORDER BY k.haupt DESC, k.id ASC LIMIT 1) hk ON TRUE
       LEFT JOIN LATERAL (SELECT titel, faellig_am FROM fiaon_partner_aufgaben t WHERE t.firma_id = f.id AND t.entfernt_am IS NULL AND t.erledigt_am IS NULL
                           ORDER BY t.faellig_am ASC NULLS LAST, t.id ASC LIMIT 1) na ON TRUE
-      LEFT JOIN LATERAL (SELECT am, typ, titel FROM fiaon_partner_verlauf v WHERE v.firma_id = f.id AND v.entfernt_am IS NULL ORDER BY v.am DESC, v.id DESC LIMIT 1) lv ON TRUE
+      LEFT JOIN LATERAL (SELECT am, typ, titel FROM fiaon_partner_verlauf v WHERE v.firma_id = f.id AND v.entfernt_am IS NULL
+                          ORDER BY (v.titel LIKE 'Status: %' OR v.titel LIKE 'Erledigt: %') ASC, v.am DESC, v.id DESC LIMIT 1) lv ON TRUE
      WHERE ${ein.archiv ? lauf`f.archiviert_am IS NOT NULL` : lauf`f.archiviert_am IS NULL`}
        AND ${art ? lauf`f.art = ${art}` : lauf`TRUE`}
        AND ${status ? lauf`f.status = ${status}` : lauf`TRUE`}
        AND ${bed}
-     ORDER BY (f.status = 'beendet') ASC, ueber DESC, COALESCE(lv.am, f.created_at::date) DESC, f.name ASC
+     ORDER BY (f.status = 'beendet') ASC, GREATEST(COALESCE(lv.am, f.created_at::date), f.created_at::date) DESC, f.id DESC
      LIMIT 300`) as any[];
 
   // Fundstelle für die Anzeige: Traf der Name nicht, welcher Kontakt bzw. Eintrag trug die Suche?
@@ -285,7 +288,7 @@ export async function partnerListe(ein: { q?: unknown; art?: unknown; status?: u
     naechsteAufgabe: z.na_titel ? { titel: z.na_titel, faelligAm: iso(z.na_faellig), ueberfaellig: !!(iso(z.na_faellig) && iso(z.na_faellig)! < heute) } : null,
     letzteAktivitaet: z.lv_am ? { am: iso(z.lv_am)!, typ: z.lv_typ, titel: z.lv_titel } : null,
     betreuer: z.betreuer_name ?? null, angebotRef: z.angebot_ref ?? null, personId: z.person_id != null ? Number(z.person_id) : null,
-    fund: fundstellen.get(Number(z.id)) ?? null, archiviert: !!z.archiviert_am,
+    angelegtAm: iso(z.created_at), fund: fundstellen.get(Number(z.id)) ?? null, archiviert: !!z.archiviert_am,
   }));
 
   // Einzelkontakte (ohne Firma) — bei Suche nur die treffenden, sonst alle.

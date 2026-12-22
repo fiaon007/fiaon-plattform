@@ -149,14 +149,15 @@ function Terminseite({ basis, lage, setLage }: { basis: string; lage: VorsorgeLa
         </div>
       </header>
 
+      {/* Der Satz des Partners steht gleich unter dem Auftakt, vor der Buchung. */}
+      {profil.vorstellung && <blockquote className="gs-satz"><p>{profil.vorstellung}</p><cite>{profil.name}</cite></blockquote>}
+
       {!lage.termin && lage.buchbar && p && (
         <section className="gs-buchung" ref={buchung} aria-label="Termin buchen">
           <Buchen key={`${p.angebotId}`} lage={lage} p={p} liste={liste} setAngebotId={setAngebotId} wunsch={wunsch} handlung={handlung} meldung={meldung}
             fertig={() => window.setTimeout(() => hin(oben.current), 60)} />
         </section>
       )}
-
-      {profil.vorstellung && <blockquote className="gs-satz"><p>{profil.vorstellung}</p><cite>{profil.name}</cite></blockquote>}
 
       <section className="gs-ablauf" aria-label="So läuft das Gespräch">
         <div><h2>Erst wird zugehört</h2><p>Sie erzählen, was gerade ansteht und was Sie sich wünschen. Mehr braucht es zum Start nicht.</p></div>
@@ -175,7 +176,7 @@ function Terminseite({ basis, lage, setLage }: { basis: string; lage: VorsorgeLa
 
       <footer className="gs-fuss">
         <p>{vorsorgeFiaonSatz(!!p?.verguetet)}</p>
-        {profil.angaben && <p>Angaben zu {profil.herrFrau}: {profil.angaben}</p>}
+        {profil.angaben && <p>Angaben zu {profil.herrFrau.replace(/^Herr /, "Herrn ")}: {profil.angaben}</p>}
         {!lage.termin && lage.stand !== "abgelehnt" && !ende && (
           <button type="button" className="gs-leise" onClick={() => void handlung("kein-interesse", {}).then((ok) => ok && setEnde(true))}>{T.keinInteresse}</button>
         )}

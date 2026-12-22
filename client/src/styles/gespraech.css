@@ -155,7 +155,7 @@
 .tk-gross { padding: 26px; } .tk-gross .tk-tag { font-size: clamp(70px, 20vw, 118px); } .tk-gross .tk-uhr { font-size: clamp(30px, 8.4vw, 44px); }
 
 /* ── Satz, Ablauf, Direktkontakt, Fuß ────────────────────────────────────── */
-.gs-satz { max-width: 900px; margin: 0 auto !important; padding: 24px 16px 72px; }
+.gs-satz { max-width: 900px; margin: 0 auto !important; padding: 64px 16px 40px; }
 .gs-satz p { font-size: clamp(25px, 6vw, 40px); line-height: 1.25; font-weight: 300; letter-spacing: -.025em; text-wrap: balance; } .gs-satz cite { display: block; margin-top: 18px; font-style: normal; color: var(--leise); }
 .gs-ablauf { display: grid; gap: 34px; padding: 56px 16px; background: linear-gradient(180deg, #e2e7eb, #dfe3e6); }
 .gs-ablauf h2 { font-size: 24px; margin-bottom: 8px; } .gs-ablauf p { max-width: 32em; color: #2b3650; }

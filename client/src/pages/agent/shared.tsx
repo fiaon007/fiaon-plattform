@@ -648,6 +648,24 @@ function Ladeflaeche({ haengt, was }: { haengt: boolean; was: string }) {
   );
 }
 
+/** Die Schranke, wenn der Server nicht sagen konnte, ob das Onboarding fertig ist (22.12.2026). Nie das Office. */
+function ZugangNichtGeprueft({ nochmal }: { nochmal: () => void }) {
+  return (
+    <div className={MOTIV_OFFICE.klasse} style={{ padding: 16 }}>
+      <div className="on-karte" style={{ maxWidth: 460, width: "100%", padding: "22px 22px 20px", background: "#fff", borderRadius: 18, boxShadow: "0 1px 2px rgba(0,0,0,.05), 0 12px 32px rgba(0,0,0,.08)" }} data-fiaon="shell-zugang-fehler" role="alert">
+        <p style={{ fontSize: 16, fontWeight: 500, color: "#1d1d1f", margin: 0 }}>Dein Zugang ließ sich gerade nicht prüfen.</p>
+        <p style={{ fontSize: 13.5, lineHeight: 1.55, color: "#6e6e73", margin: "8px 0 0" }}>
+          Der Server hat nicht sauber geantwortet. Sobald er antwortet, geht es genau hier weiter – meistens reicht ein zweiter Versuch.
+        </p>
+        <div style={{ display: "flex", flexWrap: "wrap", gap: 8, marginTop: 16 }}>
+          <button type="button" onClick={nochmal} className="on-knopf">Nochmal laden</button>
+          <a href="/agent" className="on-leise-knopf">Zur Anmeldung</a>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 /**
  * Shell: prüft die Anmeldung, zeigt Kopfzeile + Navigation (Desktop oben,
  * Mobile als Bottom-Bar). Nicht angemeldet ⇒ Redirect auf /agent (Login).
@@ -742,16 +760,40 @@ function AgentShellInnen({ children, onRefresh }: { children: ReactNode; onRefre
     agentSitzung.setzen(onboardingComplete ? { email: agent.email, name: agent.name } : null);
   }, [checked, agent, onboardingComplete]);
 
+  // ── FEHLER HEISST SCHRANKE, NICHT OFFICE (22.12.2026) ─────────────────────────────────────────────────────
+  // VORHER: Antwortete /agent/onboarding nicht (Netz weg, 500, 502), setzte die Hülle „fertig“ — ein neuer Mitarbeiter
+  // stand im Office statt vor der Pflicht-Schranke (die Daten schützt der Server trotzdem, aber jede Seite lief in 403).
+  // NACHHER: Ohne klare Antwort bleibt die Schranke zu, mit „Nochmal laden“. Einzige Ausnahme: Dieser Tab hat für DIESES
+  // Konto schon „fertig“ vom Server gehört (Raumwechsel) — ein kurzer Wackler wirft dann niemanden heraus, und ein
+  // laufendes Gespräch bleibt stehen (die Telefon-Sitzung hängt an diesem Wert).
+  const [onboardingFehler, setOnboardingFehler] = useState(false);
+  const [onboardingVersuch, setOnboardingVersuch] = useState(0);
   useEffect(() => {
-    if (!agent) { setOnboardingComplete(null); return; }
+    if (!agent) { setOnboardingComplete(null); setOnboardingFehler(false); return; }
+    let aktiv = true;
+    const schonBestaetigt = huellenMerker?.agent?.email === agent.email && huellenMerker.onboarding === true;
+    const fehlgeschlagen = () => {
+      if (!aktiv) return;
+      if (schonBestaetigt) { setOnboardingComplete(true); setOnboardingFehler(false); return; }
+      setOnboardingComplete(null);   // nie einen alten Wert (anderes Konto) stehen lassen
+      setOnboardingFehler(true);
+    };
+    setOnboardingFehler(false);
     api("/agent/onboarding")
       .then((r) => {
-        const fertig = r.ok ? !!r.json.status?.complete : true;
+        if (!aktiv) return;
+        if (!r.ok || typeof r.json?.status?.complete !== "boolean") { fehlgeschlagen(); return; }
+        const fertig = r.json.status.complete === true;
         setOnboardingComplete(fertig);
         if (huellenMerker && huellenMerker.agent.email === agent.email) huellenMerker.onboarding = fertig;
       })
-      .catch(() => setOnboardingComplete(true));
-  }, [agent]);
+      .catch(fehlgeschlagen);
+    return () => { aktiv = false; };
+  }, [agent, onboardingVersuch]);
+
+  // Die Zähler, Rolle und Marken unten fragen Office-Wege ab. Die sind hinter der Pflicht-Schranke gesperrt (403) —
+  // also starten sie erst, wenn das Onboarding bestätigt fertig ist (vorher: schon mit der Anmeldung, 403 + Konsolenfehler).
+  const imOffice = !!agent && onboardingComplete === true;
 
   // ══════════════════════════════════════════════════════════════════════════
   // DER LADERING BRAUCHT EINE ZEITGRENZE (19.08.2026)
@@ -777,15 +819,15 @@ function AgentShellInnen({ children, onRefresh }: { children: ReactNode; onRefre
   const [anliegenOffen, setAnliegenOffen] = useState(0);
   const [ladenZaeh, setLadenZaeh] = useState(false);
   useEffect(() => {
-    if (checked && onboardingComplete !== null) { setLadenZaeh(false); return; }
+    if (checked && (onboardingComplete !== null || onboardingFehler)) { setLadenZaeh(false); return; }
     const uhr = setTimeout(() => setLadenZaeh(true), 12_000);
     return () => clearTimeout(uhr);
-  }, [checked, onboardingComplete]);
+  }, [checked, onboardingComplete, onboardingFehler]);
 
   // Ungelesene Space-Beiträge. Alle zwei Minuten — häufiger wäre Unruhe für
   // eine Zahl, die niemand sekundengenau braucht.
   useEffect(() => {
-    if (!agent) return;
+    if (!agent || !imOffice) return;
     const holeAnliegen = () => api("/agent/tickets/zaehler")
       .then((r) => { if (r.ok) setAnliegenOffen((r.json.meine || 0) + (r.json.pool || 0)); }).catch(() => {});
     holeAnliegen();
@@ -798,19 +840,19 @@ function AgentShellInnen({ children, onRefresh }: { children: ReactNode; onRefre
     // E-567: Der Team-Raum meldet „agent-space-gelesen“ — dann die Zahl an der Leiste sofort neu holen (vorher bis zu 2 Min. alt).
     window.addEventListener("agent-space-gelesen", hole);
     return () => { clearInterval(t); clearInterval(ta); window.removeEventListener("agent-anliegen-geaendert", holeAnliegen); window.removeEventListener("agent-space-gelesen", hole); };
-  }, [agent, location]);
+  }, [agent, imOffice, location]);
 
   // Nav-Badge: Tickets mit ungelesener Vorgesetzten-Antwort. Aktualisiert beim
   // Öffnen eines Threads (Event 'agent-feedback-read') und alle 60 s.
   useEffect(() => {
-    if (!agent) return;
+    if (!agent || !imOffice) return;
     const fetchState = () => api("/agent/feedback/state").then((r) => { if (r.ok) setFbUnread(r.json.unread); }).catch(() => {});
     fetchState();
     const onRead = () => fetchState();
     window.addEventListener("agent-feedback-read", onRead);
     const iv = setInterval(fetchState, 60_000);
     return () => { window.removeEventListener("agent-feedback-read", onRead); clearInterval(iv); };
-  }, [agent]);
+  }, [agent, imOffice]);
 
   // Zaehler am Menue-Ausloeser: ungelesene Neuerungen + Akten, die bald
   // zurueck in die Kartei laufen. Beides darf nicht untergehen, nur weil die
@@ -823,7 +865,7 @@ function AgentShellInnen({ children, onRefresh }: { children: ReactNode; onRefre
   }, []);
 
   useEffect(() => {
-    if (!agent) return;
+    if (!agent || !imOffice) return;
     // Quelle ist das CRM-Dashboard, NICHT mehr /agent/kartei/status: Die Kartei
     // ist abgeschaltet und antwortet dort mit 410. Ein Poll alle zwei Minuten
     // gegen einen 410er hätte den Zähler still auf 0 stehen lassen.
@@ -867,10 +909,10 @@ function AgentShellInnen({ children, onRefresh }: { children: ReactNode; onRefre
     window.addEventListener("fiaon-ergebnis", holen);
     window.addEventListener("focus", holen);
     return () => { clearInterval(iv); window.removeEventListener("fiaon-ergebnis", holen); window.removeEventListener("focus", holen); };
-  }, [agent]);
+  }, [agent, imOffice]);
 
   useEffect(() => {
-    if (!agent) return;
+    if (!agent || !imOffice) return;
     // ══════════════════════════════════════════════════════════════════════
     // DIE ROLLE HAT EINEN ZWEITEN WEG (19.08.2026)
     //
@@ -909,12 +951,12 @@ function AgentShellInnen({ children, onRefresh }: { children: ReactNode; onRefre
           + `(HTTP ${r?.status ?? "?"}). Die Startseite zeigt gerade keine Zahlen.`);
       }
     })();
-  }, [agent]);
+  }, [agent, imOffice]);
 
   // Zugewiesene Aufgaben: heute fällig + überfällig. Aktualisiert alle zwei
   // Minuten und sofort, wenn der Agent auf der Aufgabenseite abhakt.
   useEffect(() => {
-    if (!agent) return;
+    if (!agent || !imOffice) return;
     const holen = () => api("/agent/vermerke/zahlen")
       .then((r) => { if (r.ok) setAufgabenFaellig((r.json.heute || 0) + (r.json.ueberfaellig || 0) + (r.json.auftraege || 0)); })
       .catch(() => {});
@@ -924,7 +966,7 @@ function AgentShellInnen({ children, onRefresh }: { children: ReactNode; onRefre
     window.addEventListener("focus", geaendert);
     const iv = setInterval(holen, 120_000);
     return () => { window.removeEventListener("agent-aufgaben-geaendert", geaendert); window.removeEventListener("focus", geaendert); clearInterval(iv); };
-  }, [agent]);
+  }, [agent, imOffice]);
 
   // Menue schliesst sich beim Seitenwechsel — sonst bleibt es nach einem
   // Zurueck-Tipp des Browsers offen stehen.
@@ -1025,6 +1067,9 @@ function AgentShellInnen({ children, onRefresh }: { children: ReactNode; onRefre
 
   // Onboarding-Status wird noch geladen → kurzer Ladezustand (kein Kurz-Aufblitzen
   // von Kundendaten, bevor das Gate greift).
+  if (onboardingComplete === null && onboardingFehler) {
+    return <ZugangNichtGeprueft nochmal={() => setOnboardingVersuch((n) => n + 1)} />;
+  }
   if (onboardingComplete === null) {
     return <Ladeflaeche haengt={ladenZaeh} was="Dein Zugang" />;
   }

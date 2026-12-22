@@ -2,6 +2,8 @@ import { useState, useEffect, useRef } from "react";
 import { FileText, Download } from "lucide-react";
 import { PageIntro } from "@/components/admin/PageHelp";
 import { KUNDENSTATUS, zahlungsstatusText } from "@shared/fiaon-kundenstatus";
+// E-568 (22.12.): Global | Privat | Alle — im Chefbüro öffnet die Seite mit ?kreis=global; ohne Angabe wie bisher alle.
+import ChefKreisWahl, { useKreis, kreisAnhang, kreisWort } from "@/components/admin/ChefKreisWahl";
 
 // ═══════════════════════════════════════════════════════════════════
 // /admin/rechnungen — read-only Übersicht des Rechnungs-Nummernkreises
@@ -40,10 +42,11 @@ export default function AdminRechnungenPage() {
   const [q, setQ] = useState("");
   const [loading, setLoading] = useState(true);
   const timer = useRef<ReturnType<typeof setTimeout>>();
+  const [kreis, kreisSetzen] = useKreis();
 
   const load = (query: string) => {
     setLoading(true);
-    fetch(`/api/fiaon/admin/invoices?q=${encodeURIComponent(query)}`, { credentials: "include" })
+    fetch(`/api/fiaon/admin/invoices?q=${encodeURIComponent(query)}${kreisAnhang(kreis)}`, { credentials: "include" })
       .then((r) => r.json())
       .then((j) => { if (j?.ok) setRows(j.data); })
       .finally(() => setLoading(false));
@@ -54,7 +57,7 @@ export default function AdminRechnungenPage() {
     clearTimeout(timer.current);
     timer.current = setTimeout(() => load(q.trim()), 250);
     return () => clearTimeout(timer.current);
-  }, [q]);
+  }, [q, kreis]);
 
   return (
     <div className="max-w-5xl mx-auto px-4 sm:px-6 py-8">
@@ -69,6 +72,10 @@ export default function AdminRechnungenPage() {
         ]}
       />
 
+      <ChefKreisWahl kreis={kreis} onWahl={kreisSetzen} hinweis={{
+        global: "Nur Rechnungen zu FIAON-Global-Aufträgen (Firmenkunden).",
+        privat: "Nur Rechnungen zu Privat-Anträgen (Pakete, Bonitätsauskünfte).",
+      }} />
       <input
         type="text"
         value={q}
@@ -93,7 +100,7 @@ export default function AdminRechnungenPage() {
               )}
               {!loading && rows.length === 0 && (
                 <tr><td colSpan={6} className="px-4 py-10 text-center text-[13px] text-slate-400">
-                  {q ? "Keine Treffer." : "Noch keine Rechnungen erzeugt."}
+                  {q ? "Keine Treffer." : kreis !== "alle" ? `Keine Rechnungen (${kreisWort(kreis)}). „Alle“ zeigt alle.` : "Noch keine Rechnungen erzeugt."}
                 </td></tr>
               )}
               {!loading && rows.map((r) => (

@@ -67,7 +67,7 @@ export function titelFuer(pfad: string): string | null {
     [/^\/agent\/(gehalt|verdienst)/, "Earnings"],
     [/^\/agent\/wallet/, "Wallet"],
     [/^\/agent\/arbeitszeiten/, "Availability"],
-    [/^\/agent\/vertrieb/, "Management"],
+    [/^\/agent\/vertrieb/, "Leitung"],
     [/^\/agent\/(more|profil)/, "More"],
     [/^\/agent\/mails/, "Mails"],
     [/^\/agent\/praesentation/, "Präsentation"],

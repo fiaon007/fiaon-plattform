@@ -26,6 +26,8 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import "@/styles/chef-postfach.css";
 // E-IT-E (08.10.2026): Akte-Links über den einen Helfer — ohne Kennung kein Link ins Leere.
 import { akteLink } from "@/lib/akte-link";
+// E-568 (22.12.): Global | Privat | Alle — aus dem Menü öffnet das Postfach mit ?kreis=global (Merkmal: Global-Kunde, E-272).
+import ChefKreisWahl, { useKreis, kreisWort } from "./ChefKreisWahl";
 
 type Ordner = "offen" | "gesendet" | "geordnet" | "kein_kunde" | "alle";
 
@@ -85,6 +87,7 @@ function euro(v: unknown): string {
 
 export default function ChefPostfach() {
   const [ordner, setOrdner] = useState<Ordner>("offen");
+  const [kreis, kreisSetzen] = useKreis();
   const [postfach, setPostfach] = useState("");
   const [suche, setSuche] = useState("");
   const [liste, setListe] = useState<any[]>([]);
@@ -129,7 +132,7 @@ export default function ChefPostfach() {
 
   const laden = useCallback(async (leise = false) => {
     try {
-      const p = new URLSearchParams({ ordner, ...(postfach ? { postfach } : {}), ...(suche ? { suche } : {}) });
+      const p = new URLSearchParams({ ordner, ...(postfach ? { postfach } : {}), ...(suche ? { suche } : {}), ...(kreis !== "alle" ? { kreis } : {}) });
       const [l, k] = await Promise.all([
         // E-167: bis zu 100 statt 40 Zeilen laden, damit „Alle markieren“ wirklich alle wartenden Entwürfe trifft.
         hole(`/admin/postmeister/postfach?${p}&limit=100`),
@@ -142,7 +145,7 @@ export default function ChefPostfach() {
     } catch (e: any) {
       if (!leise) setFehler(String(e?.message || e));
     }
-  }, [ordner, postfach, suche]);
+  }, [ordner, postfach, suche, kreis]);
 
   useEffect(() => { void laden(); }, [laden]);
   useEffect(() => {
@@ -323,9 +326,9 @@ export default function ChefPostfach() {
       {/* ── Zahlenband ─────────────────────────────────────────────────── */}
       <div className="pf-band">
         <h1>Postfach</h1>
-        <div className="pf-kz"><b>{kopf?.zahlen?.offen ?? zaehler.offen ?? 0}</b><span>warten auf dich</span></div>
-        <div className="pf-kz warn"><b>{kopf?.zahlen?.dringend ?? zaehler.dringend ?? 0}</b><span>dringend</span></div>
-        <div className="pf-kz"><b>{kopf?.zahlen?.heute_gesendet ?? 0}</b><span>heute beantwortet</span></div>
+        <div className="pf-kz"><b>{kreis !== "alle" ? (zaehler.offen ?? 0) : (kopf?.zahlen?.offen ?? zaehler.offen ?? 0)}</b><span>warten auf dich{kreis !== "alle" ? ` · ${kreisWort(kreis)}` : ""}</span></div>
+        <div className="pf-kz warn"><b>{kreis !== "alle" ? (zaehler.dringend ?? 0) : (kopf?.zahlen?.dringend ?? zaehler.dringend ?? 0)}</b><span>dringend{kreis !== "alle" ? ` · ${kreisWort(kreis)}` : ""}</span></div>
+        <div className="pf-kz"><b>{kopf?.zahlen?.heute_gesendet ?? 0}</b><span>heute beantwortet{kreis !== "alle" ? " · alle Kunden" : ""}</span></div>
         {/* E-458: echte Dollar (Listenpreis, wie OpenAI abrechnet) — vorher „€“ aus der ≈ 3,3-mal zu billigen Hausrechnung. */}
         <div className="pf-kz" title="Echte Dollar zu Listenpreis seit 0 Uhr Berlin — die ganze Kasse: Chefbüro › KI-Team › Einstellungen & Kasse"><b>{typeof kopf?.kostenHeuteEuro === "number" ? kopf.kostenHeuteEuro.toFixed(2).replace(".", ",") + " $" : "—"}</b><span>Modellkosten heute</span></div>
         <div className="pf-band-rechts">
@@ -389,6 +392,10 @@ export default function ChefPostfach() {
       {/* ── Zwei Spalten. Zwei Scrollbereiche. Mehr nicht. ─────────────── */}
       <div className="pf-koerper">
         <div className="pf-liste">
+          <ChefKreisWahl kreis={kreis} onWahl={(k) => { kreisSetzen(k); setOffenId(null); setDetail(null); setMarkiert([]); }} hinweis={{
+            global: "Nur Mails von FIAON-Global-Kunden. Mails ohne erkannten Kunden stehen unter „Alle“.",
+            privat: "Nur Mails von Privatkunden. Mails ohne erkannten Kunden stehen unter „Alle“.",
+          }} />
           <div className="pf-reiter" role="tablist">
             {ORDNER.map((o) => (
               <button key={o.key} type="button" role="tab" aria-selected={ordner === o.key}
@@ -407,7 +414,7 @@ export default function ChefPostfach() {
             )}
           </div>
           <div className="pf-rollen">
-            {liste.length === 0 && <div className="pf-leer">Nichts in diesem Ordner.</div>}
+            {liste.length === 0 && <div className="pf-leer">{kreis !== "alle" ? `Nichts in diesem Ordner (${kreisWort(kreis)}).` : "Nichts in diesem Ordner."}</div>}
             {liste.map((z) => {
               const an = z.id === offenId;
               const marken: { t: string; ton: string }[] = [];

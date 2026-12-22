@@ -41,6 +41,7 @@ const router = Router();
 
 /** Echte Kunden: keine Prüfstand-Referenzen, keine als Test markierten Personen. */
 import { ECHT, IST_AUSKUNFT, IST_GLOBAL, OHNE_RATEN, OHNE_TEILZAHLUNG, TEIL_ZAEHLT, UMSATZ_QUELLE_SQL } from "../lib/fiaon-umsatz-quelle";
+import { kreisAus, kreisBestellungSql } from "../lib/fiaon-kreis-filter";
 
 // ═══════════════════════════════════════════════════════════════════════════
 // FIAON GLOBAL IST UMSATZ — ABER KEIN ABO (17.09.2026, E-188)
@@ -317,7 +318,11 @@ router.get("/chef/zahlungszentrale", requireChef("geschaeftsfuehrung"), async (r
         OR a.ref ILIKE $${n} OR a.payment_reference ILIKE $${n}
       )`);
     }
-    const suche = suchTeile.length ? ` AND ${suchTeile.join(" AND ")}` : "";
+    // E-568 (22.12.): optional ?kreis=global|privat — schränkt nur die LISTE ein (Bestellzeile, produktkategorieSql).
+    // Ohne kreis bleibt jede Abfrage Zeichen für Zeichen wie vorher; der Kopf (umsatzBausteine) bleibt immer ungefiltert.
+    const kreis = kreisAus(req.query.kreis);
+    const kreisSql = kreis ? ` AND ${kreisBestellungSql(kreis, "a")}` : "";
+    const suche = (suchTeile.length ? ` AND ${suchTeile.join(" AND ")}` : "") + kreisSql;
     const offset = (seite - 1) * proSeite;
 
     let zeilen: any[] = [];
@@ -407,6 +412,7 @@ router.get("/chef/zahlungszentrale", requireChef("geschaeftsfuehrung"), async (r
         LEFT JOIN fiaon_applications a ON a.ref = t.matched_ref
         LEFT JOIN fiaon_persons p ON p.id = a.person_id
        WHERE TRUE ${suche.replace(/a\.ref ILIKE/g, "t.matched_ref ILIKE").replace(/a\.payment_reference ILIKE/g, "t.txn_id ILIKE")}`;
+      // (kreis: die Bedingung hängt an a = der zugeordneten Bestellung — Eingänge ohne Bestellung stehen nur unter „Alle“.)
       const [[s1], rows] = await Promise.all([
         sqlPool.unsafe(`SELECT COUNT(*)::int AS n,
           COALESCE(SUM(t.amount_cents) FILTER (WHERE NOT t.applied),0)::bigint AS summe ${BASIS}`, werte) as Promise<any[]>,
@@ -434,6 +440,7 @@ router.get("/chef/zahlungszentrale", requireChef("geschaeftsfuehrung"), async (r
         monatCents: kopf.monatCents, jahrCents: kopf.jahrCents,
       },
       zeilen,
+      ...(kreis ? { kreis } : {}),
     });
   } catch (err) {
     console.error("[CHEF-ZAHLUNGSZENTRALE]", err);

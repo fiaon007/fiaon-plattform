@@ -731,7 +731,7 @@ export const RUNDGANG_ONBOARDING: RundgangSchritt[] = [
     // „nicht erschienen“ hängt am gewählten Grund (befunde/onboarding.json).
     ziel: ".ob-block",
     titel: "Wartende, Termine, Erledigte.",
-    text: "Die Kacheln oben sind Filter. Links die Liste, rechts alles zum gewählten Termin. "
+    text: "Die Kacheln oben sind Filter. Unter „Heute erledigt“ holt „Auch frühere“ die erledigten Gespräche der letzten 30 Tage, „Nur heute“ führt zurück. Links die Liste, rechts alles zum gewählten Termin. "
       + "Wer bezahlt hat und noch keinen Termin hat, steht bei den Wartenden — dort schickst du "
       + "mit einem Klick die Einladung, und der Kunde wählt seine Zeit selbst. Erscheint jemand "
       + "nicht, meldest du das; was er bekommt, hängt am gewählten Grund. "
@@ -881,7 +881,9 @@ export const RUNDGANG_DASHBOARD: RundgangSchritt[] = [
     // hängt am Office-Rahmen, nicht an einer Seite — der Rahmen hat keinen eigenen
     // Rundgang, deshalb steht sie hier neben Maras Terminen. Ohne Karte (nichts
     // ungelesen) zeigt der Rundgang diesen Schritt mittig.
-    ziel: ".fi-auf",
+    // E-567 (22.12.): Liste statt Einzelziel — ohne Karte zeigt der Schritt auf den Telefonknopf (dort erscheint
+    // sie), ohne Telefon auf den Rundgang-Knopf unten rechts. So zeigt er nie ins Leere (vorher bei Konten ohne Karte).
+    ziel: ".fi-auf, .fi-telefonknopf, .ru-knopf",
     titel: "Maras Aufgaben kommen zu dir.",
     text: "Legt Mara eine Aufgabe für dich an — ein Kunde hat geschrieben oder will auf WhatsApp einen Menschen "
       + "sprechen —, erscheint unten rechts über dem Telefonknopf die Karte „Neu von Mara“, auf jeder Seite im Office. "
@@ -937,7 +939,7 @@ export const RUNDGANG_TASKS: RundgangSchritt[] = [
     text: "Ein Klick auf die Zeile öffnet den Auftrag rechts (am Handy ganzer Bildschirm, „‹ Aufträge“ führt zurück) – mit Erledigt, "
       + "Erledigt mit Satz, Rückfrage an Justin, Notiz schreiben, An Justin zurückgeben, Akte öffnen. Dort siehst du auch den ganzen "
       + "Text, die Schritte („Strecke“), eine Frage von Justin und die Zeitleiste. „Akte öffnen“ öffnet den Kunden direkt — ohne dass "
-      + "ein laufendes Gespräch abbricht.",
+      + "ein laufendes Gespräch abbricht. Hängt eine Kundenmail an der Aufgabe, steht dort „E-Mail ansehen“: Kundenmail, Anhänge und Maras Antwort auf einen Blick.",
   },
   {
     // E-553 (08.12.2026): Team-PDF an der Aufgabe. Ohne `ziel`: der Knopf steht nur an Aufträgen mit PDF.
@@ -3426,10 +3428,10 @@ export const RUNDGANG_WHATSAPP: RundgangSchritt[] = [
   {
     ziel: ".wr-schalter",
     titel: "Mara und du am selben Tisch.",
-    text: "Der kleine Schalter im Chat-Kopf sagt, ob Mara in diesem Gespräch selbst antwortet (blau = an). Sobald du hier "
-      + "schreibst, pausiert sie automatisch — du hast das letzte Wort. Im Verlauf erkennst du jeden Absender: Kunde links, "
-      + "Mara rechts im tiefen Blau mit dem Zeichen „KI“, das Team rechts im hellen Blau mit Namen. Die Häkchen wie bei "
-      + "WhatsApp: ✓ gesendet, ✓✓ zugestellt, ✓✓ hell = gelesen, ! = nicht zugestellt. Vorlagen tragen oben „Vorlage · …“ "
+    text: "Der kleine Schalter im Chat-Kopf sagt, ob Mara in diesem Gespräch selbst antwortet (dunkle Bahn = an). Sobald du hier "
+      + "schreibst, pausiert sie automatisch — du hast das letzte Wort. Im Verlauf erkennst du jeden Absender: Kunde links "
+      + "in Weiß, Mara rechts in zartem Hellgrau mit feinem Rand und dem Zeichen „KI“, das Team rechts in Grau mit Namen. "
+      + "Die Häkchen wie bei WhatsApp: ✓ gesendet, ✓✓ grau = zugestellt, ✓✓ dunkel = gelesen, ! = nicht zugestellt. Vorlagen tragen oben „Vorlage · …“ "
       + "und darunter die Knöpfe, die der Kunde sieht. "
       // 24.09.2026 (E-236) · 28.09.2026 (E-248): Maras Handlungen gebündelt statt als Kastenflut.
       + "Was Mara intern getan hat — Zeiten geholt, Rückruf eingetragen, an einen Menschen übergeben, eine Antwort "

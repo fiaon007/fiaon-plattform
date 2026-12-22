@@ -157,7 +157,7 @@ function schritteFuer(rolle: string): Schritt[] {
   s.push({
     key: "bestand", lage: "rand", ziel: "/agent/pipeline", Icon: Layers, titel: "Mein Bestand – dein Kunde bleibt dein Kunde",
     absaetze: [
-      "Der zweite Reiter zeigt deine betreuten Kunden. Du begleitest jeden über alle 12 Raten – und jede bankbestätigte Rate bringt dir Provision, Monat für Monat.",
+      "Der Raum „Bestand“ im Menü zeigt deine betreuten Kunden. Du begleitest jeden über alle 12 Raten – und jede bankbestätigte Rate bringt dir Provision, Monat für Monat.",
       "Dein Bestand darf auf bis zu 500 Kunden wachsen; erst danach musst du abgeben.",
       "Du kannst einen Kunden jederzeit freiwillig an einen Kollegen übergeben – damit geht aber auch der Provisionsanspruch an ihn über. Provision folgt der Betreuung.",
     ],

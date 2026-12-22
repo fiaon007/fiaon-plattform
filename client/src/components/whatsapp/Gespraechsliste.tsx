@@ -24,7 +24,7 @@
 // die leere Liste „In allen Gesprächen suchen". „Ältere Gespräche laden" je 200
 // bis 1.000, danach der Weg über die Suche. Die Schiene (nur Bilder) bleibt.
 // ═══════════════════════════════════════════════════════════════════════════
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { LISTEN_FILTER, STANDARD_FILTER, liestMit, wirksamerFilter, type ListenFilter } from "@shared/fiaon-wa-raum";
 import { hakenStufe, listenVorschau, listenZeit, nummerLesbar, stufeKlasse, type Gespraech, type MedienArt } from "./wr-format";
 import { Avatar } from "./Avatar";
@@ -108,7 +108,7 @@ function RaumMenue({ wahl, onSchmal }: { wahl: RaumMenueWahl; onSchmal?: () => v
 
 export function Gespraechsliste({
   liste, gewaehlt, onWaehlen, suche, setSuche, filter, setFilter, onNeu, ich, schmal = false, onSchmal, mehr = false, onMehr, gekappt = false,
-  kopf, menue,
+  kopf, menue, zusatz,
 }: {
   liste: Gespraech[] | null; gewaehlt: string | null; onWaehlen: (nummer: string) => void;
   suche: string; setSuche: (s: string) => void; filter: ListenFilter; setFilter: (f: ListenFilter) => void;
@@ -124,6 +124,8 @@ export function Gespraechsliste({
   /** Unsere Nummer und wessen Gespräche (Kopf der Liste). */
   kopf: { nummer: string | null; bereit: boolean; alles: boolean } | null;
   menue: RaumMenueWahl;
+  /** E-568: ein Zusatz unter den Filtern (im Chefbüro der Schalter Global | Privat | Alle) — fehlt im Office. */
+  zusatz?: ReactNode;
 }) {
   const jetzt = Date.now();
 
@@ -219,6 +221,7 @@ export function Gespraechsliste({
         {sucht && wirksam !== filter && (
           <p className="wr-still wr-filter-hinweis">Die Suche läuft über alle deine Gespräche, auch die ohne Antwort.</p>
         )}
+        {zusatz && <div className="wr-kreis">{zusatz}</div>}
       </div>
       <div className="wr-zeilen">
         {!liste ? (

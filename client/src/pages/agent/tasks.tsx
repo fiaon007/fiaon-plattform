@@ -49,6 +49,7 @@ import { AgentShell, api } from "./shared";
 import { Rundgang } from "@/components/agent/Rundgang";
 import { RUNDGAENGE } from "./rundgaenge";
 import { useNeueSeite, useMeldung, Seite, Seitenkopf, Karte, Leer, Zahl, zeigeFehler, istHandy, ohneBewegung } from "./office-neu/bausteine";
+import { PostmeisterMail } from "@/components/agent/PostmeisterMail";
 import "@/styles/office-raum-tasks.css";
 
 interface Vermerk {
@@ -188,6 +189,9 @@ function auftragPunkt(a: Auftrag): string { return a.dringend ? "rot" : tonPunkt
 /** Punkt nur für den Status (in der Akte; „dringend“ steht dort als eigener Chip). */
 function statusPunkt(a: Auftrag): string { return tonPunkt(auftragStatus(a).ton); }
 const fristText = (v: Vermerk) => v.faelligAm ? (v.ueberfaellig ? `überfällig seit ${tag(v.faelligAm)}` : v.heuteFaellig ? "heute fällig" : `bis ${tag(v.faelligAm)}`) : "ohne Frist";
+/** Aufgaben aus dem Postfach tragen die Marke [Mail #123] — ALLE Marken, neueste zuerst (wie /agent/aufgaben-alt). */
+const mailIdsAus = (text: string): number[] =>
+  Array.from(new Set(Array.from(String(text || "").matchAll(/\[Mail #(\d+)\]/g)).map((m) => Number(m[1])))).sort((a, b) => b - a);
 const fristPunkt = (v: Vermerk) => v.ueberfaellig || v.dringend ? "rot" : v.heuteFaellig ? "blau" : "still";
 
 // ── Zeichen: selbst gezeichnet, 1,5-px-Strich, currentColor (AGENTS.md: keine Icon-Bibliotheken) ──
@@ -896,6 +900,11 @@ function VermerkAkte({ v, akt }: { v: Vermerk; akt: VAktionen }) {
   const fehlerRef = useRef<HTMLParagraphElement>(null);
   // Ein Fehler steht direkt am Knopf — dorthin scrollen und den Fokus setzen (der Knopf war während des Klicks gesperrt).
   useEffect(() => { if (kundeFehler?.id === v.id) zeigeFehler(fehlerRef.current); }, [kundeFehler]); // eslint-disable-line react-hooks/exhaustive-deps
+  // E-567: Aufgabe aus dem Postfach — die ganze Kundenmail mit Maras Antwort/Entwurf direkt hier (vorher nur in /agent/aufgaben-alt).
+  const mailIds = useMemo(() => mailIdsAus(v.text), [v.text]);
+  const [mailOffen, setMailOffen] = useState(false);
+  const mailRef = useRef<HTMLDivElement>(null);
+  useEffect(() => { if (mailOffen) mailRef.current?.scrollIntoView({ block: "nearest", behavior: ohneBewegung() ? "auto" : "smooth" }); }, [mailOffen]);
   return (
     <div className="r-tasks-akte-innen">
       <span className="on-auge">{aufgabe ? (offen ? "Aufgabe der Verwaltung" : "Aufgabe · erledigt") : "Hinweis · nur zum Lesen"}</span>
@@ -907,7 +916,7 @@ function VermerkAkte({ v, akt }: { v: Vermerk; akt: VAktionen }) {
         {v.kunde && <span className="r-tasks-chip-leise">Kunde: {v.kunde}</span>}
         <span className="r-tasks-chip-leise">von {v.autorName} · {zeit(v.createdAt)}</span>
       </div>
-      {(aufgabe && v.meins) || v.ref ? (
+      {(aufgabe && v.meins) || v.ref || mailIds.length > 0 ? (
         <div className="r-tasks-knoepfe">
           {aufgabe && v.meins && (
             <button type="button" className={offen ? "on-knopf" : "on-leise-knopf"} disabled={busy === v.id} onClick={() => void abhaken(v)}>
@@ -919,9 +928,20 @@ function VermerkAkte({ v, akt }: { v: Vermerk; akt: VAktionen }) {
               {oeffnet === v.id ? "Öffne …" : "Akte öffnen"}
             </button>
           )}
+          {mailIds.length > 0 && (
+            <button type="button" className="on-leise-knopf r-tasks-mail-knopf" aria-expanded={mailOffen} aria-controls={mailOffen ? `r-tasks-mail-${v.id}` : undefined}
+                    title="Die E-Mail des Kunden mit Maras Antwort oder Entwurf" onClick={() => setMailOffen((o) => !o)}>
+              {mailOffen ? (mailIds.length > 1 ? "E-Mails schließen" : "E-Mail schließen") : mailIds.length > 1 ? `${mailIds.length} E-Mails ansehen` : "E-Mail ansehen"}
+            </button>
+          )}
         </div>
       ) : null}
       {kundeFehler?.id === v.id && <p className="on-fehlertext r-tasks-fehler" role="alert" ref={fehlerRef} tabIndex={-1}>{kundeFehler.text}</p>}
+      {mailOffen && mailIds.length > 0 && (
+        <div id={`r-tasks-mail-${v.id}`} ref={mailRef} className="r-tasks-mail" role="region" aria-label={mailIds.length > 1 ? "E-Mails des Kunden" : "E-Mail des Kunden"}>
+          {mailIds.map((id) => <PostmeisterMail key={id} id={id} />)}
+        </div>
+      )}
       {/* Nachprüfung 1: bei Hinweisen kein Tipp (der Listenkopf sagt schon „nur zum Lesen“); bei erledigten Aufgaben der
           passende Satz statt „Nur du kannst … abhaken“. */}
       {aufgabe && (

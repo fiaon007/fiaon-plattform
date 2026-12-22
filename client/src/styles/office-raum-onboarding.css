@@ -682,3 +682,7 @@ button.r-onboarding-kachel:active{transform:scale(.985)}
   .r-onboarding *,.r-onboarding *::before,.r-onboarding *::after,.r-onboarding-portal *,.r-onboarding-portal *::before,.r-onboarding-portal *::after,
   .r-onboarding-ck *,.r-onboarding-ck *::before,.r-onboarding-ck *::after,.r-onboarding-zusage *,.r-onboarding-zusage *::before,.r-onboarding-zusage *::after{animation:none!important;transition:none!important}
 }
+
+/* E-567: Chips im Listenkopf („Alle offenen“, „Auch frühere“ / „Nur heute“) nebeneinander, am Handy umbrechend. */
+.r-onboarding-kopf-chips{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.r-onboarding-kopf-chips .r-onboarding-zuruecksetzen{grid-column:auto}

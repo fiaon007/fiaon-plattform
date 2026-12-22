@@ -274,3 +274,8 @@ textarea.on-eingabe{min-height:92px;resize:vertical}
 }
 /* E-567: Hülle des Alt-Raums, wenn die Seite schon neu ist — die Ebenen bleiben (kein Neu-Einhängen), wirken aber nicht. */
 .on-alt-aus{display:contents}
+
+/* E-567 (22.12.): Der neue Rahmen gilt für alle Konten. Der blaue Raum-Hintergrund der App (FiaonRaum, CI-Blau-Wäsche +
+   Film) liegt hinter der deckenden Office-Fläche und ist nie zu sehen — abschalten spart Film und Grafikarbeit und
+   verhindert, dass beim Über-Rollen am Handy Blau durchscheint (wie Chefbüro/Anmeldung: body:has(.cbn) .fi-raum). */
+body.on-koerper .fi-raum{display:none}

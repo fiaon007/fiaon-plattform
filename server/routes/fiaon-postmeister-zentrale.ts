@@ -13,6 +13,7 @@
 
 import { Router, type Request, type Response } from "express";
 import { sqlPool } from "../lib/db-pool";
+import { kreisAus, kreisPersonSql } from "../lib/fiaon-kreis-filter";
 import { kiPausiert } from "../lib/fiaon-ki-pause";
 import { akteLesen, kundenlageBerechnen } from "../lib/fiaon-postmeister-dossier";
 import { postmeisterSchema, kostenHeute } from "../lib/fiaon-postmeister-schema";
@@ -88,6 +89,10 @@ router.get("/admin/postmeister/postfach", async (req: Request, res: Response) =>
     if (postfach) { werte.push(postfach); wo.push(`pm.postfach = $${werte.length}`); }
     if (suche) { werte.push(`%${suche}%`); wo.push(`(pm.betreff ILIKE $${werte.length} OR pm.von ILIKE $${werte.length} OR pm.zusammenfassung ILIKE $${werte.length} OR pm.ref ILIKE $${werte.length})`); }
     if (vor) { werte.push(vor); wo.push(`pm.id < $${werte.length}`); }
+    // E-568 (22.12.): optional ?kreis=global|privat (Chefbüro) — Merkmal an der Person (globalKundeSql, E-272).
+    // Mails ohne Kunde stehen nur unter „Alle“. Ohne kreis: dieselbe Abfrage wie bisher.
+    const kreis = kreisAus(req.query.kreis);
+    if (kreis) wo.push(kreisPersonSql(kreis, "pm.person_id"));
 
     const zeilen = (await sqlPool.unsafe(`
       SELECT pm.id, pm.postfach, pm.thread_id, pm.von, pm.betreff, pm.empfangen_am, pm.text,
@@ -105,7 +110,17 @@ router.get("/admin/postmeister/postfach", async (req: Request, res: Response) =>
        LIMIT ${grenze}
     `, werte)) as any[];
 
-    const [z] = (await sqlPool`
+    const [z] = (kreis
+      // Mit kreis zählen die Ordner nur die Mails dieses Kreises (dieselben Zählregeln).
+      ? await sqlPool.unsafe(`
+      SELECT COUNT(*) FILTER (WHERE pm.aktion IN ('entwurf','fehler','versand_wartet','versand_fehlgeschlagen'))::int AS offen,
+             COUNT(*) FILTER (WHERE pm.aktion IN ('gesendet','auto_beantwortet'))::int AS gesendet,
+             COUNT(*) FILTER (WHERE pm.aktion = 'ignoriert')::int AS kein_kunde,
+             COUNT(*) FILTER (WHERE pm.aktion IN ('geordnet','vorgeordnet'))::int AS geordnet,
+             COUNT(*) FILTER (WHERE pm.aktion = 'entwurf' AND pm.dringend)::int AS dringend
+        FROM fiaon_postmeister pm
+       WHERE ${kreisPersonSql(kreis, "pm.person_id")}`)
+      : await sqlPool`
       SELECT COUNT(*) FILTER (WHERE aktion IN ('entwurf','fehler','versand_wartet','versand_fehlgeschlagen'))::int AS offen,
              COUNT(*) FILTER (WHERE aktion IN ('gesendet','auto_beantwortet'))::int AS gesendet,
              COUNT(*) FILTER (WHERE aktion = 'ignoriert')::int AS kein_kunde,
@@ -117,6 +132,7 @@ router.get("/admin/postmeister/postfach", async (req: Request, res: Response) =>
     res.json({
       ok: true,
       ordner,
+      ...(kreis ? { kreis } : {}),
       zaehler: { offen: z?.offen ?? 0, gesendet: z?.gesendet ?? 0, kein_kunde: z?.kein_kunde ?? 0, geordnet: z?.geordnet ?? 0, dringend: z?.dringend ?? 0 },
       naechsterCursor: zeilen.length === grenze ? zeilen[zeilen.length - 1].id : null,
       zeilen: zeilen.map((r) => ({

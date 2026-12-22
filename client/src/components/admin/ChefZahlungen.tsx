@@ -21,6 +21,8 @@ import { Search, X, ChevronLeft, ChevronRight, ExternalLink } from "lucide-react
 import "@/styles/chef-zahlen.css";
 // E-IT-E (08.10.2026): Akte-Links über den einen Helfer — ohne Kennung kein Link ins Leere.
 import { akteLink } from "@/lib/akte-link";
+// E-568 (22.12.): Global | Privat | Alle — aus dem Menü öffnet die Seite mit ?kreis=global.
+import ChefKreisWahl, { useKreis, kreisAnhang, kreisWort } from "./ChefKreisWahl";
 
 interface Zeile {
   am: string | null; cents: number; art: string; ref: string | null;
@@ -57,6 +59,7 @@ export default function ChefZahlungen() {
   const [d, setD] = useState<Antwort | null>(null);
   const [laedt, setLaedt] = useState(true);
   const [fehler, setFehler] = useState<string | null>(null);
+  const [kreis, kreisSetzen] = useKreis();
 
   // Erst tippen lassen, dann suchen — sonst eine Abfrage je Tastendruck.
   useEffect(() => { const t = setTimeout(() => { setSuche(q); setSeite(1); }, 320); return () => clearTimeout(t); }, [q]);
@@ -65,13 +68,13 @@ export default function ChefZahlungen() {
     let weg = false;
     setLaedt(true);
     const pfad = `/api/fiaon/chef/zahlungszentrale?sicht=${sicht}&seite=${seite}`
-      + (suche ? `&q=${encodeURIComponent(suche)}` : "");
+      + (suche ? `&q=${encodeURIComponent(suche)}` : "") + kreisAnhang(kreis);
     fetch(pfad, { credentials: "include" })
       .then((r) => r.json())
       .then((j) => { if (weg) return; setLaedt(false); if (j.ok) { setD(j); setFehler(null); } else setFehler(j.error || "Nicht geladen."); })
       .catch(() => { if (!weg) { setLaedt(false); setFehler("Keine Verbindung."); } });
     return () => { weg = true; };
-  }, [sicht, seite, suche]);
+  }, [sicht, seite, suche, kreis]);
 
   const aktiv = SICHTEN.find((s) => s.key === sicht) ?? SICHTEN[0];
 
@@ -79,11 +82,11 @@ export default function ChefZahlungen() {
     <div className="cz">
       {/* ── Der Kopf: vier Summen aus dem einen Umsatz-Baustein ─────────── */}
       <section className="cz-block">
-        <header><h2>Zahlungslage</h2><p>Dieselben Zahlen wie im Lagezimmer und im Wert-Raum — eine Quelle, eine Wahrheit.</p></header>
+        <header><h2>Zahlungslage — alle Eingänge</h2><p>Die vier Summen zählen immer alles: Global und Privat zusammen. Dieselben Zahlen wie im Lagezimmer und im Wert-Raum — der Schalter unten ändert nur die Liste.</p></header>
         <div className="cz-karten drei" style={{ gridTemplateColumns: "repeat(auto-fit, minmax(180px, 1fr))" }}>
           <article className="cz-karte"><small>Heute</small><b>{d ? eur(d.kopf.heuteCents) : "…"}</b><span>bankbestätigt eingegangen</span></article>
           <article className="cz-karte"><small>7 Tage</small><b>{d ? eur(d.kopf.wocheCents) : "…"}</b><span>rollierende Woche</span></article>
-          <article className="cz-karte"><small>Laufender Monat</small><b>{d ? eur(d.kopf.monatCents) : "…"}</b><span>Raten + Auskünfte</span></article>
+          <article className="cz-karte"><small>Laufender Monat</small><b>{d ? eur(d.kopf.monatCents) : "…"}</b><span>alle Eingänge</span></article>
           <article className="cz-karte"><small>{new Date().getFullYear()}</small><b>{d ? eur(d.kopf.jahrCents) : "…"}</b><span>Jahr bis heute</span></article>
         </div>
       </section>
@@ -106,7 +109,17 @@ export default function ChefZahlungen() {
             {q && <button type="button" onClick={() => setQ("")} aria-label="Suche leeren"><X size={14} strokeWidth={2} /></button>}
           </div>
         </div>
-        <p className="cz-fuss" style={{ marginTop: 10 }}>{aktiv.satz}</p>
+        <div style={{ marginTop: 12 }}>
+          <ChefKreisWahl kreis={kreis} onWahl={(k) => { kreisSetzen(k); setSeite(1); }} hinweis={{
+            global: sicht === "bankbuch"
+              ? "Nur Eingänge, die einem FIAON-Global-Auftrag zugeordnet sind. Eingänge ohne Zuordnung stehen unter „Alle“."
+              : "Nur Zahlungen zu FIAON-Global-Aufträgen (Firmenkunden).",
+            privat: sicht === "bankbuch"
+              ? "Nur Eingänge, die einem Privat-Antrag zugeordnet sind. Eingänge ohne Zuordnung stehen unter „Alle“."
+              : "Nur Zahlungen zu Privat-Anträgen (Raten, Bonitätsauskünfte).",
+          }} />
+        </div>
+        <p className="cz-fuss" style={{ marginTop: 4 }}>{aktiv.satz}</p>
 
         {fehler && <p className="cz-fehler" role="alert">{fehler}</p>}
         {!fehler && (
@@ -114,6 +127,7 @@ export default function ChefZahlungen() {
             {laedt ? "Wird geladen …" : d && (
               <>
                 <b>{d.gesamt.toLocaleString("de-DE")}</b> {d.gesamt === 1 ? "Eintrag" : "Einträge"}
+                {kreis !== "alle" && <> ({kreisWort(kreis)})</>}
                 {sicht === "eingegangen" && <> · zusammen <b>{eur(d.summeCents)}</b></>}
                 {sicht === "offen" && <> · davon überfällig <b>{eur(d.summeCents)}</b></>}
                 {sicht === "bankbuch" && d.summeCents > 0 && <> · unverbucht <b>{eur(d.summeCents)}</b></>}
@@ -151,7 +165,7 @@ export default function ChefZahlungen() {
               ))}
               {!laedt && (d?.zeilen ?? []).length === 0 && (
                 <tr><td colSpan={5} className="leise" style={{ textAlign: "center", padding: "26px 0" }}>
-                  {suche ? "Kein Treffer für diese Suche." : "Hier liegt nichts."}
+                  {suche ? "Kein Treffer für diese Suche." : kreis !== "alle" ? `Hier liegt nichts (${kreisWort(kreis)}). „Alle“ zeigt alles.` : "Hier liegt nichts."}
                 </td></tr>
               )}
             </tbody>

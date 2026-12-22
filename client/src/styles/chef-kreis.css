@@ -1,0 +1,32 @@
+/* ═══════════════════════════════════════════════════════════════════════════
+   Schalter „Global | Privat | Alle“ (E-568, 22.12.2026) — ChefKreisWahl.tsx.
+   Weiß, Grau, Graphit; kein Blau. Am Handy jeder Knopf mindestens 44 px hoch.
+   ═══════════════════════════════════════════════════════════════════════════ */
+.ckw { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; margin: 0 0 12px; }
+.ckw-wahl {
+  display: inline-flex; gap: 4px; padding: 4px; border-radius: 999px;
+  background: #fff; border: 1px solid rgba(0, 0, 0, .13);
+}
+.ckw-knopf {
+  min-height: 32px; padding: 7px 16px; border: 0; border-radius: 999px; cursor: pointer;
+  font: 500 12.5px/1 'Inter', system-ui, sans-serif; letter-spacing: .02em;
+  color: #6e6e73; background: transparent;
+  transition: color .18s ease, background .18s ease, box-shadow .18s ease;
+}
+.ckw-knopf:hover { color: #1d1d1f; }
+.ckw-knopf:focus-visible { outline: 2px solid #1d1d1f; outline-offset: 2px; }
+.ckw-knopf.an { color: #fff; background: linear-gradient(180deg, #2c2c2e, #1d1d1f); box-shadow: 0 4px 16px rgba(0, 0, 0, .12); }
+.ckw-satz { margin: 0; font: 400 12.5px/1.45 'Inter', system-ui, sans-serif; color: #6e6e73; }
+@media (max-width: 760px) {
+  .ckw { width: 100%; }
+  .ckw-wahl { display: flex; width: 100%; }
+  .ckw-knopf { flex: 1 1 0; min-height: 44px; }
+}
+@media (prefers-reduced-motion: reduce) { .ckw-knopf { transition: none; } }
+
+/* Im Postfach steht der Schalter oben in der Liste. */
+.pf-liste > .ckw { padding: 10px 12px 0; margin: 0 0 6px; }
+
+/* Im WhatsApp-Raum (Chefbüro) steht der Schalter unter den Filtern der Liste. */
+.wr-kreis { padding: 8px 16px 0; }
+.wr-kreis .ckw { margin: 0; }

@@ -21,6 +21,7 @@
 // ═══════════════════════════════════════════════════════════════════════════
 import { Router, type Response } from "express";
 import { sqlPool } from "../lib/db-pool";
+import { kreisAus, kreisPersonSql } from "../lib/fiaon-kreis-filter";
 import { requireAgent, type AgentRequest } from "./fiaon-agent";
 import { requireChef, type ChefRequest } from "./fiaon-chef-zugang";
 import {
@@ -373,7 +374,7 @@ async function sichtMenge(blick: Blick): Promise<BetreuerMenge> {
  * unabhängige Regel). Fällt dort eine heraus, ist das ein Fehler in der
  * SQL-Fassung — sie wird nicht gezeigt und laut geloggt (Datenschutz zuerst).
  */
-async function gespraecheLaden(blick: Blick, opts: { suche?: string; filter?: string; grenze?: unknown } = {}): Promise<{ gespraeche: any[]; mehr: boolean }> {
+async function gespraecheLaden(blick: Blick, opts: { suche?: string; filter?: string; grenze?: unknown; kreis?: unknown } = {}): Promise<{ gespraeche: any[]; mehr: boolean }> {
   const s = sucheZerlegen(opts.suche);
   // E-IT-H (Gegenprüfung): Wer sucht, sucht in ALLEN eigenen Gesprächen — „Mit Antwort" gilt dann nicht (shared).
   const filter = wirksamerFilter(opts.filter, s.text);
@@ -383,6 +384,10 @@ async function gespraecheLaden(blick: Blick, opts: { suche?: string; filter?: st
   const muster = s.muster ?? "";
   const z1 = s.ziffern[0] ?? "";
   const z2 = s.ziffern[1] ?? z1;
+  // E-568 (22.12.): optional ?kreis=global|privat (Chefbüro) — Merkmal an der Person des Gesprächs oder ihres Leads
+  // (globalKundeSql, E-272). Gespräche ohne Person stehen nur unter „Alle“. Ohne kreis: leeres Stück, Abfrage wie bisher.
+  const kreis = kreisAus(opts.kreis);
+  const kreisStueck = kreis ? sqlPool.unsafe(`AND ${kreisPersonSql(kreis, "COALESCE(p.id, le.person_id)")}`) : sqlPool``;
   const zeilen = (await sqlPool`
     WITH letzte AS (
       SELECT DISTINCT ON (w.nummer) w.nummer, w.id, w.richtung, w.text, w.vorlage, w.status, w.von, w.typ, w.auto_antwort,
@@ -417,6 +422,7 @@ async function gespraecheLaden(blick: Blick, opts: { suche?: string; filter?: st
          -- 20.10.2026 „Wartet": Die LETZTE Nachricht kam vom Kunden — keine Autoantwort, keine bloße Reaktion (👍).
          -- Seitdem hat niemand geantwortet, weder Mara noch das Team.
          AND (${filter !== "wartet"} OR (l.richtung = 'rein' AND l.auto_antwort IS NOT TRUE AND COALESCE(l.typ, 'text') <> 'reaction'))
+         ${kreisStueck}
     ), treffer AS (
       SELECT * FROM auswahl a
        WHERE (${s.muster === null} OR a.namenstreffer
@@ -558,7 +564,7 @@ function routen(hole: (req: any) => Blick) {
       }
       // E-IT-H (08.10.2026): Sicht, Filter und Suche VOR der Grenze; „Ältere Gespräche laden" erhöht die Grenze.
       const { gespraeche, mehr } = await gespraecheLaden(blick, {
-        suche: String(req.query.suche ?? ""), filter: String(req.query.filter ?? ""), grenze: req.query.limit,
+        suche: String(req.query.suche ?? ""), filter: String(req.query.filter ?? ""), grenze: req.query.limit, kreis: req.query.kreis,
       });
       const k = waKonfig();
       res.json({

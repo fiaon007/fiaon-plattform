@@ -128,6 +128,36 @@ ok(/privat\]\.filter\(\(a\) => a\.eintraege\.length > 0\)/.test(suche) && /titel
 
 ok(tabPfad(tabs.find(({ t }) => t.slug === "termine")!.t) === "/chef/s/termine?quelle=global" && /global: "FIAON Global/.test(lies("server/routes/fiaon-termin-zentrale.ts")), "Termine gehen mit dem vorhandenen Filter „FIAON Global“ auf");
 
+// G (22.12.): Global | Privat | Alle — die umgebauten Seiten öffnen aus dem Menü mit ?kreis=global, der Server filtert
+// nur mit Parameter (ohne bleibt der alte Weg), der Kopf der Zahlungen bleibt aus der einen Umsatz-Quelle.
+const KREIS_SEITEN: [string, (t: ChefTab) => boolean, string][] = [
+  ["Zahlungen", (t) => t.raum === "zahlungen", "/chef/zahlungen?kreis=global"],
+  ["Rechnungen", (t) => t.slug === "rechnungen", "/chef/s/rechnungen?kreis=global"],
+  ["Gebuchte Zahlungen", (t) => t.slug === "verbuchungen", "/chef/s/verbuchungen?kreis=global"],
+  ["Postfach", (t) => t.slug === "postmeister", "/chef/s/postmeister?kreis=global"],
+  ["WhatsApp", (t) => t.slug === "whatsapp", "/chef/s/whatsapp?kreis=global"],
+];
+for (const [name, f, pfad] of KREIS_SEITEN) {
+  const t = tabs.find(({ t }) => f(t))?.t;
+  ok(!!t && tabPfad(t) === pfad && ortFinden(pfad.split("?")[0], pfad.split("?")[1]).tab === t, `${name} öffnet aus dem Menü mit „Global“ (${pfad})`);
+}
+const filterQ = lies("server/lib/fiaon-kreis-filter.ts");
+ok(/return k === "global" \|\| k === "privat" \? k : null;/.test(filterQ) && /if \(!kreis\) return "";/.test(filterQ) && !/UMSATZ_QUELLE_SQL|umsatzBausteine\(/.test(code(filterQ)), "Kreis-Filter: nur global|privat, sonst nichts — rechnet keinen Umsatz");
+const zahlenQ = lies("server/routes/fiaon-chef-zahlen.ts");
+ok(/const kreisSql = kreis \? ` AND \$\{kreisBestellungSql\(kreis, "a"\)\}` : "";/.test(zahlenQ) && /const kopf = await umsatzBausteine\(\);/.test(zahlenQ) && /\.\.\.\(kreis \? \{ kreis \} : \{\}\)/.test(zahlenQ), "Zahlungszentrale: Filter nur an der Liste, Kopf aus umsatzBausteine, ohne kreis unverändert");
+const hubQ = lies("server/routes/fiaon-admin-hub.ts");
+ok(/const kreis = kreisAus\(req\.query\.kreis\);\s*if \(kreis\) \{[\s\S]{0,1200}return res\.json\(\{ ok: true, data: rows, kreis \}\);\s*\}/.test(hubQ), "Rechnungen: eigener Zweig nur mit kreis — der alte Weg bleibt darunter unverändert");
+ok(/AND a\.completed_at IS NOT NULL\$\{kreisSql\}/.test(hubQ) && /const kreisSql = kreis \? ` AND \$\{kreisBestellungSql\(kreis, "a"\)\}` : "";/.test(hubQ), "Verbuchungen: ohne kreis dieselbe SQL-Zeichenkette");
+const pmQ = lies("server/routes/fiaon-postmeister-zentrale.ts");
+ok(/if \(kreis\) wo\.push\(kreisPersonSql\(kreis, "pm\.person_id"\)\);/.test(pmQ), "Postfach: Filter nur mit kreis (Merkmal Global-Kunde)");
+const waQ = lies("server/routes/fiaon-whatsapp-postfach.ts");
+ok(/const kreisStueck = kreis \? sqlPool\.unsafe\(/.test(waQ) && /: sqlPool``;/.test(waQ), "WhatsApp: Filter nur mit kreis, sonst ein leeres Stück");
+const raumQ = lies("client/src/components/whatsapp/WhatsAppRaum.tsx");
+ok(/const mitKreis = basis\.startsWith\("\/chef"\);/.test(raumQ) && /const kreis = mitKreis \? kreisWahl : "alle";/.test(raumQ), "WhatsApp: Schalter nur im Chefbüro — das Office fragt wie bisher");
+const wahlQ = lies("client/src/components/admin/ChefKreisWahl.tsx");
+ok(/k === "alle" \? "" : `&kreis=\$\{k\}`/.test(wahlQ) && /return k === "global" \|\| k === "privat" \? k : "alle";/.test(wahlQ), "Schalter: ohne Angabe „Alle“ (alte Links wie bisher), „Alle“ schickt keinen Parameter");
+ok(/Zahlungslage — alle Eingänge/.test(lies("client/src/components/admin/ChefZahlungen.tsx")), "Zahlungen: der Kopf sagt ehrlich „alle Eingänge“");
+
 const post = CHEFBUERO.find((r) => r.key === "post");
 ok(!!post?.verweise?.some((v) => v.pfad === "/chef/s/mail-zentrale" && v.mindest === "leitung") && ortFinden("/chef/s/mail-zentrale").raum?.bereich === "privat", "Mail-Zentrale: wohnt privat, „Post & WhatsApp“ zeigt einen Link dorthin");
 ok(CHEFBUERO.every((r) => (r.verweise ?? []).every((v) => { const o = ortFinden(v.pfad.split("?")[0]); return !!o.tab && o.raum !== r && o.tab.mindest === v.mindest; })), "jeder Verweis zeigt auf einen Reiter anderswo, mit dessen Stufe");
@@ -159,6 +189,10 @@ ok(!/(?:bg|text|border|ring)-(?:blue|sky|indigo|cyan|violet|purple)-\d/.test(she
 ok(bauen() === readFileSync(ZIEL, "utf8"), "chefbuero-neutral.css passt zum Quelltext", "npx tsx scripts/chefbuero-neutral-bauen.ts laufen lassen");
 const neu = lies("client/src/styles/chefbuero-neu.css") + lies("client/src/styles/chef-heute.css");
 ok((neu.match(/prefers-reduced-motion/g) ?? []).length >= 2 && !/font-weight:\s*[6-9]00|font:\s*[6-9]00/.test(ohneKommentar(neu).replace(/\[[^\]]*\]/g, "")), "Bewegung abschaltbar, nichts fetter als 500");
+
+// E-568 (22.12.2026): Verbuchungen — gefilterte Geldsummen wären eine neue Rechnung neben der Umsatz-Quelle; Summen nur unter „Alle“.
+{ const v = lies("client/src/pages/admin-verbuchungen.tsx");
+  ok(/\{kreis === "alle" && <div className="grid[^"]*">\s*<Kpi/.test(v) && /\{kreis === "alle" && <section/.test(v), "Verbuchungen: Umsatz-, Provisions- und Netto-Summen nur unter „Alle“"); }
 
 console.log(`\nE-568 Chefbüro: ${gut} ok, ${rot.length} rot`);
 process.exit(rot.length ? 1 : 0);

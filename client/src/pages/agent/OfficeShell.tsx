@@ -130,7 +130,7 @@ export const RAEUME: Raum[] = [
   { href: "/agent/gehalt", label: "Earnings", Icon: Calculator, match: ["/agent/gehalt"], szene: "kasse", gruppe: "ich" },
   { href: "/agent/wallet", label: "Wallet", Icon: Wallet, match: ["/agent/wallet", "/agent/verdienst", "/agent/auszahlung", "/agent/partner-programm", "/agent/leistung"], szene: "kasse", gruppe: "ich" },
   { href: "/agent/arbeitszeiten", label: "Availability", Icon: Clock, match: ["/agent/arbeitszeiten"], szene: "schreibtisch", gruppe: "ich" },
-  { href: "/agent/vertrieb", label: "Management", Icon: LayoutDashboard, match: ["/agent/vertrieb"], szene: "flur", gruppe: "mehr", nurRolle: "vertriebsleiter" },
+  { href: "/agent/vertrieb", label: "Leitung", Icon: LayoutDashboard, match: ["/agent/vertrieb"], szene: "flur", gruppe: "mehr", nurRolle: "vertriebsleiter" },
   { href: "/agent/more", label: "More", Icon: MoreHorizontal, match: ["/agent/more", "/agent/mehr", "/agent/profil", "/agent/dokumente", "/agent/passwort"], szene: "schreibtisch", gruppe: "mehr" },
 ];
 const GRUPPEN: Record<Raum["gruppe"], string> = { arbeit: "Workspace", team: "Team", ich: "Me", mehr: "" };
@@ -471,7 +471,12 @@ export function OfficeShell({ children, agent, rolle, zaehler, onRefresh, logout
   const initialen = String(agent.name || "?").split(/\s+/).map((t) => t[0]).join("").slice(0, 2).toUpperCase();
   const vorname = String(agent.name || "").split(" ")[0];
   const stunde = new Date().getHours(); const gruss = stunde < 11 ? "Guten Morgen" : stunde < 18 ? "Guten Tag" : "Guten Abend";
-  const neuerRahmen = start.stand === "global";
+  // E-567 (22.12.2026, Justin: „ALLES einheitlich … nichts mehr Blaues“): Der neue Rahmen gilt für JEDES Konto.
+  // VORHER nur mit Global-Rolle (stand „global“); „ohne“, „alt“ und „laedt“ bekamen den alten blauen Rahmen.
+  // NACHHER: „ohne“ und „alt“ sehen in der Leiste alle erlaubten Räume (sichtbar = erlaubt, nichts eingeklappt) und die
+  // bisherige Startseite „Schreibtisch“; der Schalter (nur mit Global-Rolle) führt in beide Richtungen. Der alte Rahmen
+  // unten bleibt als Code stehen, wird aber nicht mehr gezeichnet.
+  const neuerRahmen: boolean = true;
   const ctx: OfficeCtx = { dunkel: setDunkel, vollflaeche: setVoll, titel: setTitel, praesenz, setPraesenz, start, neu: setNeuSeite, vorname, neuerRahmen };
   const passt = (r: Raum) => r.match.some((m) => m === "/agent" ? location === "/agent" : location === m || location.startsWith(m + "/") || location.startsWith(m + "?"));
   const aktivNeu = erlaubt.find(passt) ?? null;
@@ -547,8 +552,9 @@ export function OfficeShell({ children, agent, rolle, zaehler, onRefresh, logout
       {neuerRahmen ? (
         <NeuRahmen agent={agent} raeume={sichtbar} privat={privatRaeume} aktivHref={aktivNeu?.href ?? null} zaehler={zaehler} gruppen={GRUPPEN}
                    praesenz={praesenz === "telefon" ? "da" : praesenz} praesenzListe={WAEHLBAR.map((k) => ({ key: k, label: PRAESENZ[k][0], farbe: PRAESENZ[k][1] }))}
-                   setPraesenz={setPraesenz} logout={logout} banner={banner} ansicht={{ waehlen: (alt) => void ansichtWaehlen(alt), wechselt, fehler: wechselFehler }}
-                   ohneMarke={(href) => href === "/agent/aufgaben"} unten={<>{modale}<Einfuehrung rolle={rolle} start={start} raeume={sichtbar.map((r) => r.href)} /></>}>
+                   setPraesenz={setPraesenz} logout={logout} banner={banner} onRefresh={onRefresh}
+                   ansicht={{ waehlen: (alt) => void ansichtWaehlen(alt), wechselt, fehler: wechselFehler, stand: start.stand === "global" || start.stand === "alt" ? start.stand : null }}
+                   ohneMarke={(href) => start.stand === "global" && href === "/agent/aufgaben"} unten={<>{modale}<Einfuehrung rolle={rolle} start={start} raeume={sichtbar.map((r) => r.href)} /></>}>
           <AltRaum szene={szene} dunkel={dunkel} voll={voll} aus={neuSeite}>{children}</AltRaum>
         </NeuRahmen>
       ) : (

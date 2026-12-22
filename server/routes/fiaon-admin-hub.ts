@@ -20,6 +20,7 @@ import { MAKE_EVENT_REGISTRY, getEventDef } from "../make-events-registry";
 import { signInvoiceUrl } from "../fiaon-invoice";
 import { berlinToday } from "../lib/fiaon-time";
 import { produktkategorieSql } from "../lib/fiaon-produktkategorie";
+import { kreisAus, kreisBestellungSql } from "../lib/fiaon-kreis-filter";
 import { KIND_AUSZAHLUNGSPLAN } from "../lib/fiaon-buchhaltung";
 
 const router = Router();
@@ -1234,6 +1235,24 @@ router.get("/admin/invoices", async (req, res) => {
   try {
     const q = String(req.query.q || "").trim();
     const like = `%${q}%`;
+    // E-568 (22.12.): optional ?kreis=global|privat (Chefbüro). Eigener Zweig — ohne kreis läuft unten der alte Weg unverändert.
+    const kreis = kreisAus(req.query.kreis);
+    if (kreis) {
+      const suchSql = q.length >= 2
+        ? `AND (invoice_number ILIKE $1 OR payment_reference ILIKE $1 OR ref ILIKE $1
+                OR first_name ILIKE $1 OR last_name ILIKE $1 OR company_name ILIKE $1
+                OR email ILIKE $1 OR contact_email ILIKE $1)`
+        : "";
+      const rows = await sqlPool.unsafe(`
+          SELECT ref, payment_reference, invoice_number, invoice_date, amount_due, payment_status,
+                 first_name, last_name, contact_name, company_name, email, contact_email
+          FROM fiaon_applications a
+          WHERE invoice_number IS NOT NULL AND merged_into IS NULL
+            AND ${kreisBestellungSql(kreis, "a")} ${suchSql}
+          ORDER BY invoice_number DESC
+          LIMIT 200`, q.length >= 2 ? [like] : []);
+      return res.json({ ok: true, data: rows, kreis });
+    }
     const rows = q.length >= 2
       ? await sqlPool`
           SELECT ref, payment_reference, invoice_number, invoice_date, amount_due, payment_status,
@@ -1304,6 +1323,10 @@ router.get("/admin/bookings", async (req, res) => {
   try {
     const range = String(req.query.range || "today");
     const cond = BOOKING_RANGES[range] || BOOKING_RANGES.today;
+    // E-568 (22.12.): optional ?kreis=global|privat (Chefbüro) — nur die Auswahl der Zahlungen; leer = SQL wie bisher.
+    // Summen und „je Mitarbeiter“ rechnen dann über genau die gezeigten Zahlungen (dieselbe Rechnung wie ohne Filter).
+    const kreis = kreisAus(req.query.kreis);
+    const kreisSql = kreis ? ` AND ${kreisBestellungSql(kreis, "a")}` : "";
     // Nur whitelisted Ausdrücke werden eingesetzt — keine Nutzereingabe im SQL.
     const rows = await sqlPool.unsafe(`
       WITH b AS (
@@ -1326,7 +1349,7 @@ router.get("/admin/bookings", async (req, res) => {
         ) c ON TRUE
         WHERE a.payment_status = 'paid'
           AND a.merged_into IS NULL
-          AND a.completed_at IS NOT NULL
+          AND a.completed_at IS NOT NULL${kreisSql}
       )
       SELECT ref, payment_reference, invoice_number, pack_name, amount_due,
              completed_at, assigned_agent_id, agent_name, commission_cents, rate_bp,
@@ -1399,6 +1422,7 @@ router.get("/admin/bookings", async (req, res) => {
       byAgent,
       bookings,
       vatMode: (process.env.INVOICE_VAT_MODE || "none").toLowerCase(),
+      ...(kreis ? { kreis } : {}),
     });
   } catch (err) {
     console.error("[FIAON-HUB] bookings:", err);

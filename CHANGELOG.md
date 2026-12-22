@@ -5,6 +5,12 @@ Jede Änderung am System bekommt hier einen Eintrag im selben Commit:
 
 ---
 
+## 22.12.2026 — E-567/E-568: Neuer Rahmen für alle Konten, alte Seiten umgeleitet, Global-Sicht im Chefbüro
+
+- **Warum:** Justin: „mach alles fertig“ — einheitlich, nichts Blaues, Chefbüro 100 % Global.
+- **Was jetzt gilt:** Auch Konten ohne Global-Rolle und die „Alte Ansicht“ laufen im hellen Office-Rahmen; kein Menüpunkt fehlt, der Ansicht-Schalter geht in beide Richtungen. 14 alte „-alt“-Seiten leiten auf den neuen Raum um (Suche und Sprungmarke reisen mit); dafür neu: „E-Mail ansehen“ in Aufgaben, „Auch frühere“ bei den Startgesprächen. Sechs alte Seiten bleiben, bis ihr neuer Raum alles kann (alte Startseite, Kundenliste-Ansichten, Mail-Zentrale, zwei Academy-Seiten, Verdienst). Im Chefbüro öffnen Zahlungen, Rechnungen, Verbuchungen, Postfach und WhatsApp mit „Global“ und haben den Schalter „Global | Privat | Alle“ (Server: freiwilliger Parameter `kreis`, ohne ihn antwortet jeder Weg wie bisher); Geldsummen bleiben aus der einen Umsatz-Quelle und stehen bei Verbuchungen nur unter „Alle“. Tab-Titel „Leitung“ statt „Management“.
+- **Wo:** `client/src/pages/agent/OfficeShell.tsx`, `OfficeNeuRahmen.tsx`, `client/src/App.tsx` (AltSeiteWeiter), `tasks.tsx`, `onboarding-raum.tsx`, `server/lib/fiaon-kreis-filter.ts`, `ChefKreisWahl.tsx`, Routen `fiaon-chef-zahlen.ts`, `fiaon-admin-hub.ts`, `fiaon-postmeister-zentrale.ts`, `fiaon-whatsapp-postfach.ts`; Prüfstand `pruef-e568-chefbuero.ts`.
+
 ## 21.12.2026 — E-568: EIN Chefbüro, 100 % auf FIAON Global
 
 - **Warum:** Justin 09.12.: „fasse mir ALLE Seiten für mein Chefbüro zusammen … jede auch nur kleinste Funktion“; 21.12.: „100 % ausgelegt auf Global … muss wirklich geil sein, um darin arbeiten zu können … Privatkunden … eine eigene Seite, abgeschirmt“.

@@ -88,7 +88,9 @@ const sgErledigt = (t: SgTermin) => t.status === "erledigt" || t.status === "ver
 // P10 (01.09.2026): Gespräch geführt, aber Onboarding noch nicht dokumentiert —
 // dieser Kunde ist NICHT fertig; er bleibt im Raum, bis das Cockpit abschließt.
 const sgZuDokumentieren = (t: SgTermin) => t.status === "erledigt" && !t.onboardingAbgeschlossenAm && !t.abgesagtAm;
-type Filter = "offen" | "heute" | "erledigt" | "noshow" | "wartende" | "dokumentieren";
+// E-567: „alleErledigt“ = alle abgeschlossenen der letzten 30 Tage (vorher nur in /agent/startgespraeche-alt). Keine Kachel —
+// die Kachel „Heute erledigt“ zählt weiter nur heute; die Ansicht öffnet sich über „Auch frühere“ in der Liste.
+type Filter = "offen" | "heute" | "erledigt" | "alleErledigt" | "noshow" | "wartende" | "dokumentieren";
 
 // ── E-567: Rückmeldung an der Stelle der Arbeit (zusätzlich zur Meldung, die immer im Bild steht) ─────────────────
 type Ton = "gruen" | "warn" | "rot" | "blau" | "still";
@@ -219,6 +221,7 @@ const ANSICHT: Record<Filter, { titel: string; hinweis: string }> = {
   offen: { titel: "Offene Startgespräche", hinweis: "Nach Tag sortiert – Überfälliges zuerst. Eine Zeile antippen zeigt alles dazu." },
   heute: { titel: "Heute geplant", hinweis: "Alle Startgespräche von heute – offene und erledigte." },
   erledigt: { titel: "Heute erledigt", hinweis: "Heute geführte und verpasste Gespräche, mit Uhrzeit." },
+  alleErledigt: { titel: "Alle erledigten", hinweis: "Geführte, verpasste und abgesagte Gespräche der letzten 30 Tage – das Neueste oben." },
   noshow: { titel: "Heute nicht erschienen", hinweis: "Heute ausgeblieben – mit Uhrzeit. Was der Kunde bekommt, hängt am gewählten Grund." },
   dokumentieren: { titel: "Zu dokumentieren", hinweis: "Das Gespräch fand statt, die Doku fehlt. Erst der Abschluss im Cockpit bringt die Vergütung." },
   wartende: { titel: "Wartet auf Gespräch", hinweis: "Bezahlt, aber noch kein Startgespräch. Einladen, anrufen – oder die Akte öffnen." },
@@ -308,17 +311,20 @@ function OnboardingInnen() {
     .sort((a, b) => +new Date(b.erledigtAm ?? b.beginn) - +new Date(a.erledigtAm ?? a.beginn)), [termine]);
   const erledigte = useMemo(() => termine.filter((t) => sgErledigt(t) && amHeute(t.erledigtAm ?? t.abgesagtAm))
     .sort((a, b) => +new Date(b.erledigtAm ?? b.beginn) - +new Date(a.erledigtAm ?? a.beginn)), [termine, heuteBerlin]); // eslint-disable-line react-hooks/exhaustive-deps
+  const alleErledigten = useMemo(() => termine.filter(sgErledigt)
+    .sort((a, b) => +new Date(b.erledigtAm ?? b.abgesagtAm ?? b.beginn) - +new Date(a.erledigtAm ?? a.abgesagtAm ?? a.beginn)), [termine]);
   const heutige = useMemo(() => termine.filter((t) => t.heute), [termine]);
   const noshows = useMemo(() => termine.filter((t) => t.status === "verpasst" && amHeute(t.erledigtAm)), [termine, heuteBerlin]); // eslint-disable-line react-hooks/exhaustive-deps
   // Das Herz der Seite: der nächste offene Termin (überfällige zuerst — die sind JETZT dran).
   const naechster = offene.find((t) => t.status === "gebucht") ?? null;
 
-  const liste = filter === "erledigt" ? erledigte : filter === "heute" ? heutige : filter === "noshow" ? noshows : filter === "dokumentieren" ? zuDokumentieren : offene;
+  const liste = filter === "erledigt" ? erledigte : filter === "alleErledigt" ? alleErledigten : filter === "heute" ? heutige : filter === "noshow" ? noshows : filter === "dokumentieren" ? zuDokumentieren : offene;
   const tage = useMemo(() => {
     const map = new Map<string, SgTermin[]>();
     for (const t of liste) { const l = map.get(t.datum) || []; l.push(t); map.set(t.datum, l); }
-    return Array.from(map.entries()).sort((a, b) => a[0].localeCompare(b[0]));
-  }, [liste]);
+    // „Alle erledigten“ blickt zurück: der jüngste Tag oben. Alle anderen Ansichten: der früheste Tag oben.
+    return Array.from(map.entries()).sort((a, b) => (filter === "alleErledigt" ? b[0].localeCompare(a[0]) : a[0].localeCompare(b[0])));
+  }, [liste, filter]);
   // Die Reihenfolge, wie man sie sieht (nach Tagen) — für die Pfeiltasten und das Nachrücken.
   const reihe = useMemo(() => tage.flatMap(([, dl]) => dl), [tage]);
   const aktuell = filter === "wartende" ? null : reihe.find((t) => t.id === gewaehlt) ?? reihe[0] ?? null;
@@ -345,7 +351,7 @@ function OnboardingInnen() {
         cockpitVon.current = "auto";
         setCockpit(t);
         const ansicht: Filter | null = sgZuDokumentieren(t) ? "dokumentieren" : !sgErledigt(t) ? "offen"
-          : amHeute(t.erledigtAm ?? t.abgesagtAm) ? "erledigt" : t.heute ? "heute" : null;
+          : amHeute(t.erledigtAm ?? t.abgesagtAm) ? "erledigt" : t.heute ? "heute" : "alleErledigt";
         if (ansicht) { setFilterRoh(ansicht); setGewaehlt(t.id); autoCockpit.current = t.id; }
       }
       setAutoGeoeffnet(true);
@@ -546,10 +552,10 @@ function OnboardingInnen() {
             </div>
           </section>
           {kacheln.map((k, i) => {
-            const an = filter === k.k;
+            const an = filter === k.k || (k.k === "erledigt" && filter === "alleErledigt");
             return (
               <button key={k.k} type="button" title={k.hinweis} className={`r-onboarding-kachel${an ? " an" : ""}`} style={{ ["--i" as any]: i + 1 }}
-                      onClick={() => setFilter(filter === k.k ? "offen" : k.k)} aria-pressed={an}
+                      onClick={() => setFilter(an ? "offen" : k.k)} aria-pressed={an}
                       aria-label={`${k.label}: ${bekannt(k.k) ? (k.wert ?? 0) : "noch nicht geladen"}. ${an ? "Filter aufheben" : "Als Liste zeigen"}.`}>
                 <span>{k.label}</span>
                 {/* Nachprüfung: Punkt bzw. Haken stehen rechts in der Zeile der Zahl — so hat die Beschriftung die volle
@@ -592,9 +598,23 @@ function OnboardingInnen() {
                     <div><h2>{ansicht.titel}</h2><p>{ansicht.hinweis}</p></div>
                     <span className="r-onboarding-liste-zahl" aria-label={laedt || fehler ? "Anzahl noch nicht bekannt" : `${listeAnzahl ?? 0} Einträge`}>{laedt || fehler ? "–" : <Zahl n={listeAnzahl ?? 0} />}</span>
                     {filter !== "offen" && (
-                      <button type="button" className="on-chip r-onboarding-zuruecksetzen" onClick={() => setFilter("offen")} aria-label="Filter aufheben – alle offenen Startgespräche zeigen">
-                        Alle offenen <X size={13} strokeWidth={2} aria-hidden="true" />
-                      </button>
+                      <div className="r-onboarding-kopf-chips">
+                        <button type="button" className="on-chip r-onboarding-zuruecksetzen" onClick={() => setFilter("offen")} aria-label="Filter aufheben – alle offenen Startgespräche zeigen">
+                          Alle offenen <X size={13} strokeWidth={2} aria-hidden="true" />
+                        </button>
+                        {/* E-567: Ältere Gespräche ohne Umweg über die einzelne Akte — die Daten kommen mit derselben Liste (30 Tage). */}
+                        {filter === "erledigt" && (
+                          <button type="button" className="on-chip r-onboarding-zuruecksetzen" onClick={() => setFilter("alleErledigt")}
+                                  title="Geführte, verpasste und abgesagte Gespräche der letzten 30 Tage" aria-label={`Auch frühere erledigte Gespräche zeigen – ${laedt || fehler ? "Anzahl noch nicht bekannt" : `${alleErledigten.length} in den letzten 30 Tagen`}`}>
+                            Auch frühere{!laedt && !fehler ? ` · ${alleErledigten.length}` : ""} <ChevronRight size={13} strokeWidth={2} aria-hidden="true" />
+                          </button>
+                        )}
+                        {filter === "alleErledigt" && (
+                          <button type="button" className="on-chip r-onboarding-zuruecksetzen" onClick={() => setFilter("erledigt")} aria-label="Nur die heute erledigten Gespräche zeigen">
+                            Nur heute
+                          </button>
+                        )}
+                      </div>
                     )}
                   </header>
                   {laedt ? (
@@ -605,8 +625,8 @@ function OnboardingInnen() {
                       <button type="button" className="on-leise-knopf" disabled={laedtNeu} onClick={() => void neuLaden()}><RotateCw size={15} strokeWidth={1.8} aria-hidden="true" />{laedtNeu ? "Lädt …" : "Noch einmal laden"}</button>
                     </div>
                   ) : tage.length === 0 ? (
-                    <Leer titel={filter === "erledigt" ? "Heute noch nichts abgeschlossen." : filter === "noshow" ? "Heute ist niemand ausgeblieben." : filter === "heute" ? "Heute steht kein Startgespräch an." : filter === "dokumentieren" ? "Alles dokumentiert." : "Kein offenes Startgespräch."}
-                          text={filter === "erledigt" ? "Geführte und verpasste Gespräche von heute stehen hier – mit Haken und Uhrzeit." : filter === "noshow" ? "Gut so." : filter === "heute" ? "Die nächsten Termine stehen unter „Alle offenen“." : filter === "dokumentieren" ? "Jedes geführte Gespräch ist abgeschlossen – die Vergütung ist gebucht." : `Bezahlte Kunden werden beim ersten Login eingeladen und wählen ihre Zeit selbst.${erledigte.length ? ` ${erledigte.length} heute bearbeitete stehen unter „Heute erledigt“.` : ""}`} />
+                    <Leer titel={filter === "alleErledigt" ? "In den letzten 30 Tagen nichts abgeschlossen." : filter === "erledigt" ? "Heute noch nichts abgeschlossen." : filter === "noshow" ? "Heute ist niemand ausgeblieben." : filter === "heute" ? "Heute steht kein Startgespräch an." : filter === "dokumentieren" ? "Alles dokumentiert." : "Kein offenes Startgespräch."}
+                          text={filter === "alleErledigt" ? "Geführte, verpasste und abgesagte Gespräche stehen hier – mit Tag und Uhrzeit." : filter === "erledigt" ? `Geführte und verpasste Gespräche von heute stehen hier – mit Haken und Uhrzeit.${alleErledigten.length ? ` Frühere: „Auch frühere“ oben.` : ""}` : filter === "noshow" ? "Gut so." : filter === "heute" ? "Die nächsten Termine stehen unter „Alle offenen“." : filter === "dokumentieren" ? "Jedes geführte Gespräch ist abgeschlossen – die Vergütung ist gebucht." : `Bezahlte Kunden werden beim ersten Login eingeladen und wählen ihre Zeit selbst.${erledigte.length ? ` ${erledigte.length} heute bearbeitete stehen unter „Heute erledigt“.` : ""}`} />
                   ) : (
                     <div key={filter} className="r-onboarding-zeilen" role="listbox" aria-label={`${ansicht.titel} – Termine`} onKeyDown={tasten}>
                       {tage.map(([datum, dl]) => (

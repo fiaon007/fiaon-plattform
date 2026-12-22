@@ -110,13 +110,9 @@ const AgentPortalPage = lazy(() => import("@/pages/agent"));
 const AkteTuerPage = lazy(() => import("@/pages/akte-tuer"));
 const AgentSetupPage = lazy(() => import("@/pages/agent/setup"));
 const AgentPasswortPage = lazy(() => import("@/pages/agent/passwort"));
-const AgentProfilPage = lazy(() => import("@/pages/agent/profil"));
-const AgentAuszahlungPage = lazy(() => import("@/pages/agent/auszahlung"));
 const AgentSkriptePage = lazy(() => import("@/pages/agent/skripte"));
 const AgentMailsPage = lazy(() => import("@/pages/agent/mails"));
 const AgentWhatsAppPage = lazy(() => import("@/pages/agent/whatsapp"));
-const AgentKalenderPage = lazy(() => import("@/pages/agent/kalender"));
-const AgentPartnerProgrammPage = lazy(() => import("@/pages/agent/partner-programm"));
 // Nachgeladen statt statisch importiert: Die Seite wird nur von den Agenten
 // gebraucht und würde das Hauptbündel für alle anderen Besucher vergrössern.
 const TerminPage = lazy(() => import("@/pages/termin"));
@@ -156,25 +152,19 @@ const ScpDatenraum = lazy(() => import("@/pages/scp-datenraum"));
 // dort gesucht hätte, hätte sie gefunden und geändert — ohne Wirkung.
 // `scripts/pruef-ergebnis-eine-liste.ts` hält die Zahl der Fassungen jetzt fest.
 // ══════════════════════════════════════════════════════════════════════════
-const AgentAufgabenPage = lazy(() => import("@/pages/agent/aufgaben"));
-const AgentAnliegenPage = lazy(() => import("@/pages/agent/anliegen"));
 const AgentStartPage = lazy(() => import("@/pages/agent/start"));
 const AgentKundenNeuPage = lazy(() => import("@/pages/agent/kunden-neu"));
 const AdminTerminePage = lazy(() => import("@/pages/admin-termine"));
 const AdminSchulungPage = lazy(() => import("@/pages/admin-schulung"));
 const AgentSpacePage = lazy(() => import("@/pages/agent/space"));
-const AgentInkassoPage = lazy(() => import("@/pages/agent/inkasso"));
 const AdminTeamZentralePage = lazy(() => import("@/pages/admin-team-zentrale"));
 const MailZentralePage = lazy(() => import("@/pages/mail-zentrale"));
-const AgentStartgespraechePage = lazy(() => import("@/pages/agent/startgespraeche"));
 const AgentVertriebPage = lazy(() => import("@/pages/agent/vertrieb"));
 const AgentVerdienstPage = lazy(() => import("@/pages/agent/verdienst"));
 const AgentGehaltPage = lazy(() => import("@/pages/agent/gehalt"));
 const AgentFlurPage = lazy(() => import("@/pages/agent/flur"));
 const AgentSchreibtischPage = lazy(() => import("@/pages/agent/schreibtisch"));
 const AgentArbeitszeitenPage = lazy(() => import("@/pages/agent/arbeitszeiten"));
-const AgentUpdatesPage = lazy(() => import("@/pages/agent/updates"));
-const AgentFeedbackPage = lazy(() => import("@/pages/agent/feedback"));
 // Office-Räume (23.08.2026, Plan §4): native dunkle Räume; alte Seiten bleiben unter -alt erreichbar
 const AgentCalendarPage = lazy(() => import("@/pages/agent/calendar"));
 const AgentTasksPage = lazy(() => import("@/pages/agent/tasks"));
@@ -198,7 +188,6 @@ const AgentPaketfinderPage = lazy(() => import("@/pages/agent/tools/paketfinder"
 const AgentGespraechPage = lazy(() => import("@/pages/agent/tools/gespraech"));
 const AgentRechtPage = lazy(() => import("@/pages/agent/tools/recht"));
 const AgentTagescheckPage = lazy(() => import("@/pages/agent/tools/tagescheck"));
-const AgentMehrPage = lazy(() => import("@/pages/agent/mehr"));
 const AgentAcademyPage = lazy(() => import("@/pages/agent/academy"));
 const AgentKundenbereichNeuPage = lazy(() => import("@/pages/agent/kundenbereich-neu"));
 const AgentAcademyNeuPage = lazy(() => import("@/pages/agent/academy/index")); // Ausbildung (E-040)
@@ -215,8 +204,6 @@ const AdminDublettenPage = lazy(() => import("@/pages/admin-dubletten"));
 const AdminKuendigungenPage = lazy(() => import("@/pages/admin-kuendigungen"));
 const AdminInvestorenPage = lazy(() => import("@/pages/admin-investoren"));
 const AdminBuchhaltungPage = lazy(() => import("@/pages/admin-buchhaltung"));
-const AgentLeistungPage = lazy(() => import("@/pages/agent/leistung"));
-const AgentDokumentePage = lazy(() => import("@/pages/agent/dokumente"));
 const AdminVertraegePage = lazy(() => import("@/pages/admin-vertraege"));
 const AdminFahrplanPage = lazy(() => import("@/pages/admin-fahrplan"));
 const AdminKarteiPage = lazy(() => import("@/pages/admin-kartei"));
@@ -419,6 +406,16 @@ function StartbuehneWeg() {
     })), rest);
   }, []);
   return null;
+}
+
+// ── E-567 (22.12.2026): ALTE „-alt“-SEITEN FÜHREN IN DEN NEUEN RAUM ──────────────
+// Jede Funktion der alten Seite steht im neuen Raum (Abgleich: 10_Nacharbeit/…/alt-seiten-umleitungsplan.json).
+// Die Dateien bleiben im Repository (space.tsx und mail-zentrale.tsx laufen weiter unter /admin/…). Suchteil (?…) und
+// Sprungmarke (#…) gehen mit — ein Lesezeichen wie /agent/kalender-alt?person=12 landet genau dort. `replace`: Die alte
+// Adresse verschwindet aus dem Verlauf, der Zurück-Knopf führt nicht wieder in die Umleitung.
+function AltSeiteWeiter({ nach }: { nach: string }) {
+  const rest = typeof window !== "undefined" ? `${window.location.search}${window.location.hash}` : "";
+  return <Redirect to={`${nach}${rest}`} replace />;
 }
 
 function Router() {
@@ -711,18 +708,18 @@ function Router() {
       <Route path="/agent/setup/:token" component={AgentSetupPage} />
       <Route path="/agent/passwort" component={AgentPasswortPage} />
       <Route path="/agent/profil"><Redirect to="/agent/more/profil" /></Route>
-      <Route path="/agent/profil-alt" component={AgentProfilPage} />
+      <Route path="/agent/profil-alt">{() => <AltSeiteWeiter nach="/agent/more/profil" />}</Route>
       <Route path="/agent/auszahlung"><Redirect to="/agent/wallet/auszahlung" /></Route>
-      <Route path="/agent/auszahlung-alt" component={AgentAuszahlungPage} />
+      <Route path="/agent/auszahlung-alt">{() => <AltSeiteWeiter nach="/agent/wallet/auszahlung" />}</Route>
       <Route path="/agent/skripte" component={AgentSkriptePage} />
       <Route path="/agent/mails" component={AgentMailsPage} />
       {/* 23.09.2026 (E-210): Der WhatsApp-Raum für die Mitarbeiter. */}
       <Route path="/agent/whatsapp" component={AgentWhatsAppPage} />
       <Route path="/agent/assistent">{() => <AgentAssistentPage />}</Route>
       <Route path="/agent/kalender" component={AgentCalendarPage} />
-      <Route path="/agent/kalender-alt" component={AgentKalenderPage} />
+      <Route path="/agent/kalender-alt">{() => <AltSeiteWeiter nach="/agent/kalender" />}</Route>
       <Route path="/agent/partner-programm"><Redirect to="/agent/wallet/partner" /></Route>
-      <Route path="/agent/partner-programm-alt" component={AgentPartnerProgrammPage} />
+      <Route path="/agent/partner-programm-alt">{() => <AltSeiteWeiter nach="/agent/wallet/partner" />}</Route>
       {/* Offene Kartei (neu) — löst /agent/leads und /agent/kunden ab. */}
       {/* Die Arbeitsseite, die die offene Kartei abloest: zugewiesene Kunden
           nach Dringlichkeit statt gemeinsamer Bestand. */}
@@ -738,9 +735,9 @@ function Router() {
           hat, bekommt vom Server 404 und die Seite zeigt „gibt es nicht". */}
       <Route path="/agent/inkasso" component={AgentCollectionsPage} />
       <Route path="/agent/collections" component={AgentCollectionsPage} />
-      <Route path="/agent/inkasso-alt" component={AgentInkassoPage} />
+      <Route path="/agent/inkasso-alt">{() => <AltSeiteWeiter nach="/agent/inkasso" />}</Route>
       <Route path="/agent/space">{() => <AgentSpaceNeuPage />}</Route>
-      <Route path="/agent/space-alt">{() => <AgentSpacePage />}</Route>
+      <Route path="/agent/space-alt">{() => <AltSeiteWeiter nach="/agent/space" />}</Route>
       {/* Mail-Zentrale — Team und Vorgesetzter. Die Rolle entscheidet der Server:
           ein Teammitglied sieht nur eigene Kunden und darf an höchstens zehn. */}
       <Route path="/agent/mail-zentrale"><Redirect to="/agent/inbox" /></Route>
@@ -761,13 +758,13 @@ function Router() {
           Dinge mit demselben Namen sind eine Fehlerquelle mit Ansage. */}
       <Route path="/agent/onboarding" component={AgentOnboardingRaumPage} />
       <Route path="/agent/startgespraeche" component={AgentOnboardingRaumPage} />
-      <Route path="/agent/startgespraeche-alt" component={AgentStartgespraechePage} />
+      <Route path="/agent/startgespraeche-alt">{() => <AltSeiteWeiter nach="/agent/startgespraeche" />}</Route>
       <Route path="/agent/vertrieb" component={AgentVertriebPage} />
       {/* Aufgaben und Hinweise, die die Verwaltung dem Mitarbeiter zuweist. */}
       <Route path="/agent/aufgaben" component={AgentTasksPage} />
-      <Route path="/agent/aufgaben-alt" component={AgentAufgabenPage} />
+      <Route path="/agent/aufgaben-alt">{() => <AltSeiteWeiter nach="/agent/aufgaben" />}</Route>
       <Route path="/agent/anliegen" component={AgentTicketsPage} />
-      <Route path="/agent/anliegen-alt" component={AgentAnliegenPage} />
+      <Route path="/agent/anliegen-alt">{() => <AltSeiteWeiter nach="/agent/anliegen" />}</Route>
       {/* Die Kartei ist abgeschaltet. Beide Pfade zeigen NICHT mehr auf sie,
           sondern leiten weiter — ein Lesezeichen darf nicht auf einer Seite
           landen, deren Endpunkte mit 410 antworten. Die Seiten selbst bleiben
@@ -840,12 +837,12 @@ function Router() {
       <Route path="/agent/flur" component={AgentFlurPage} />
       <Route path="/agent/arbeitszeiten" component={AgentArbeitszeitenPage} />
       <Route path="/agent/updates" component={AgentFeedPage} />
-      <Route path="/agent/updates-alt" component={AgentUpdatesPage} />
+      <Route path="/agent/updates-alt">{() => <AltSeiteWeiter nach="/agent/updates" />}</Route>
       <Route path="/agent/feedback" component={AgentFeedPage} />
-      <Route path="/agent/feedback-alt" component={AgentFeedbackPage} />
+      <Route path="/agent/feedback-alt">{() => <AltSeiteWeiter nach="/agent/feedback" />}</Route>
       <Route path="/agent/mehr"><Redirect to="/agent/more" /></Route>
       <Route path="/agent/more/:bereich?" component={AgentMorePage} />
-      <Route path="/agent/mehr-alt" component={AgentMehrPage} />
+      <Route path="/agent/mehr-alt">{() => <AltSeiteWeiter nach="/agent/more" />}</Route>
       {/* ── DIE ACADEMY FÜR DAS TEAM (28.08.2026) ──────────────────────────
           Jede Rolle bekommt IHRE Reise. Die Filterung liegt im SERVER
           (fiaon-academy.ts): Wer die Adresse einer fremden Reise eintippt,
@@ -864,7 +861,7 @@ function Router() {
       <Route path="/agent/academy-alt" component={AgentAcademyPage} />
       <Route path="/agent/academy-alt/:reise" component={AgentAcademyPage} />
       <Route path="/agent/dokumente"><Redirect to="/agent/more/dokumente" /></Route>
-      <Route path="/agent/dokumente-alt" component={AgentDokumentePage} />
+      <Route path="/agent/dokumente-alt">{() => <AltSeiteWeiter nach="/agent/more/dokumente" />}</Route>
       <Route path="/admin/agent-portal" component={admin(AdminAgentPortalPage)} />
       <Route path="/admin/team" component={admin(AdminTeamZentralePage)} />
       {/* ── ZWEITER WEG ENTFERNT (10.08.2026) ──────────────────────────
@@ -890,7 +887,7 @@ function Router() {
       <Route path="/admin/changelog" component={admin(AdminChangelogPage)} />
       <Route path="/admin/diagnose" component={admin(AdminDiagnosePage)} />
       <Route path="/agent/leistung"><Redirect to="/agent/wallet/leistung" /></Route>
-      <Route path="/agent/leistung-alt" component={AgentLeistungPage} />
+      <Route path="/agent/leistung-alt">{() => <AltSeiteWeiter nach="/agent/wallet/leistung" />}</Route>
       {/* Terminbuchung — oeffentlich, kein Login. Das signierte Token im Pfad
           ist der Ausweis (Muster der signierten Rechnungs-Links). */}
       {/* Die Schleuse in die Kundensicht (Verwaltung/Leitung, Nur-Ansicht). */}

@@ -310,3 +310,29 @@
 @media (prefers-reduced-motion:reduce){
   .r-tasks *,.r-tasks *::before,.r-tasks *::after{animation:none!important;transition:none!important}
 }
+
+/* ── E-567: Kundenmail an einer Aufgabe ([Mail #id]) — PostmeisterMail im Stil des Raums (ohne Blau, ohne Fett) ── */
+.r-tasks-mail{display:flex;flex-direction:column;gap:12px;margin-top:18px;animation:r-tasks-rein .42s var(--on-kurve) backwards}
+.r-tasks-mail>div{margin:0!important;padding:18px 20px!important;border:1px solid var(--on-linie)!important;border-radius:18px!important;background:rgba(255,255,255,.72)!important;box-shadow:inset 0 1px 0 #fff,0 1px 2px rgba(0,0,0,.03);font:400 14px/1.55 var(--on-schrift)!important;color:var(--on-text)!important}
+.r-tasks-mail>p{margin:0!important;font:400 13px/1.5 var(--on-schrift)!important;color:var(--on-leise)}
+.r-tasks-mail .font-semibold,.r-tasks-mail b{font-weight:500!important}
+.r-tasks-mail p.uppercase{margin-top:16px!important;font:500 11px/1.4 var(--on-schrift)!important;letter-spacing:.14em!important;color:var(--on-leise)!important}
+.r-tasks-mail>div>p.uppercase:first-child{margin-top:0!important}
+.r-tasks-mail>div>p:nth-child(2) b{font:300 19px/1.3 var(--on-schrift);letter-spacing:-.01em;color:var(--on-tinte)}
+.r-tasks-mail .text-slate-500{color:var(--on-leise)!important;font-size:13px!important}
+.r-tasks-mail pre{margin-top:10px!important;font:400 14px/1.6 var(--on-schrift)!important;color:var(--on-text)!important;overflow-wrap:anywhere}
+.r-tasks-mail a[style*="rgb(37, 99, 235)"]{color:var(--on-tinte)!important;text-decoration:underline;text-underline-offset:3px;text-decoration-color:rgba(0,0,0,.25)}
+.r-tasks-mail p[style*="rgb(37, 99, 235)"]{color:var(--on-tinte)!important}
+.r-tasks-mail textarea{margin-top:6px;padding:12px 14px!important;border:1px solid var(--on-linie)!important;border-radius:14px!important;font:400 14px/1.55 var(--on-schrift)!important;color:var(--on-text)!important;background:#fff!important}
+.r-tasks-mail textarea:focus{outline:none;border-color:#8e8e93!important;box-shadow:0 0 0 4px rgba(0,0,0,.06)}
+.r-tasks-mail button{min-height:42px;padding:0 18px!important;border-radius:999px!important;font:500 14px/1 var(--on-schrift)!important;transition:transform .18s var(--on-feder),background-color .18s}
+.r-tasks-mail button[style*="rgb(37, 99, 235)"]{background:var(--on-tinte)!important;color:#fff!important}
+.r-tasks-mail button:not([style]){border:1px solid var(--on-linie)!important;color:var(--on-tinte)!important}
+@media (hover:hover){.r-tasks-mail button:not(:disabled):hover{transform:translateY(-1px)}}
+.r-tasks-mail button:active:not(:disabled){transform:scale(.98)}
+@media (max-width:899px){
+  .r-tasks-mail>div{padding:16px!important}
+  .r-tasks-mail button{flex:1 1 100%;min-height:48px;font-size:15px!important}
+  .r-tasks-mail textarea{font-size:16px!important}
+  .r-tasks-mail a{display:inline-flex;align-items:center;min-height:44px;margin-right:14px!important}
+}

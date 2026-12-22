@@ -2,6 +2,8 @@ import { useState, useEffect, useCallback } from "react";
 import { Link } from "wouter";
 import { TrendingUp, Banknote, Wallet, Receipt, Users, ChevronRight, Download } from "lucide-react";
 import { PageIntro } from "@/components/admin/PageHelp";
+// E-568 (22.12.): Global | Privat | Alle — im Chefbüro öffnet die Seite mit ?kreis=global; ohne Angabe wie bisher alle.
+import ChefKreisWahl, { useKreis, kreisAnhang, kreisWort } from "@/components/admin/ChefKreisWahl";
 
 // ═══════════════════════════════════════════════════════════════════
 // /admin/verbuchungen — Tagesfinanzen auf einen Blick (read-only).
@@ -65,16 +67,19 @@ export default function AdminVerbuchungenPage() {
   const [range, setRange] = useState("today");
   const [data, setData] = useState<BookingsResponse | null>(null);
   const [loading, setLoading] = useState(true);
+  const [kreis, kreisSetzen] = useKreis();
 
   const load = useCallback((r: string) => {
     setLoading(true);
-    fetch(`/api/fiaon/admin/bookings?range=${encodeURIComponent(r)}`, { credentials: "include" })
+    fetch(`/api/fiaon/admin/bookings?range=${encodeURIComponent(r)}${kreisAnhang(kreis)}`, { credentials: "include" })
       .then((res) => res.json())
       .then((j) => { if (j?.ok) setData(j); })
       .finally(() => setLoading(false));
-  }, []);
+  }, [kreis]);
 
   useEffect(() => { load(range); }, [range, load]);
+  // Hinter jeder Summe steht, was sie enthält („nur Global“) — gerechnet wird wie immer: über die gezeigten Zahlungen.
+  const nur = kreis === "alle" ? "" : ` · ${kreisWort(kreis)}`;
 
   const rangeLabel = RANGES.find((r) => r.key === range)?.label || "Heute";
   const t = data?.totals;
@@ -114,23 +119,38 @@ export default function AdminVerbuchungenPage() {
         </div>
       </div>
 
+      <ChefKreisWahl kreis={kreis} onWahl={kreisSetzen} hinweis={{
+        global: "Nur Zahlungen zu FIAON-Global-Aufträgen. Summen stehen nur unter „Alle“.",
+        privat: "Nur Zahlungen zu Privat-Anträgen. Summen stehen nur unter „Alle“.",
+      }} />
+
+      {/* E-568 (22.12.2026, Hausregel „jede Geldzahl aus der einen Umsatz-Quelle“): Gefilterte Umsatz-, Provisions- und
+          Netto-Summen wären eine neue Rechnung neben fiaon-umsatz-quelle.ts — darum zeigen „Global“ und „Privat“ nur die
+          Zahlungen selbst; alle Summen stehen unter „Alle“, genau wie bisher. */}
+      {kreis !== "alle" && (
+        <p className="mb-6 rounded-2xl border border-slate-200 bg-white px-4 py-3 text-[13px] text-slate-500">
+          Umsatz, Provisionen und Netto stehen unter „Alle“ — dort wird wie immer über alle bestätigten Zahlungen gerechnet.{" "}
+          <button type="button" className="underline underline-offset-2 text-slate-700" onClick={() => kreisSetzen("alle")}>Zu „Alle“</button>
+        </p>
+      )}
+
       {/* KPI-Kacheln */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 mb-6">
-        <Kpi icon={TrendingUp} label="Umsatz (brutto)" value={t ? eur(t.revenueCents) : "—"} sub={t ? `${t.count} Verbuchung(en)` : ""} loading={loading} />
-        <Kpi icon={Banknote} label="Provisionen (Team)" value={t ? eur(t.commissionCents) : "—"} sub="an Mitarbeiter" loading={loading} />
+      {kreis === "alle" && <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 mb-6">
+        <Kpi icon={TrendingUp} label={`Umsatz (brutto)${nur}`} value={t ? eur(t.revenueCents) : "—"} sub={t ? `${t.count} Verbuchung(en)` : ""} loading={loading} />
+        <Kpi icon={Banknote} label={`Provisionen (Team)${nur}`} value={t ? eur(t.commissionCents) : "—"} sub="an Mitarbeiter" loading={loading} />
         <Kpi
           icon={Wallet}
-          label="Netto für uns"
+          label={`Netto für uns${nur}`}
           value={t ? eur(t.netCents) : "—"}
           sub={marginPct != null ? `${marginPct}% Marge` : "Umsatz − Provisionen"}
           loading={loading}
           accent
         />
-        <Kpi icon={Receipt} label="Verbuchungen" value={t ? String(t.count) : "—"} sub={rangeLabel} loading={loading} />
-      </div>
+        <Kpi icon={Receipt} label={`Verbuchungen${nur}`} value={t ? String(t.count) : "—"} sub={rangeLabel} loading={loading} />
+      </div>}
 
-      {/* Team-Aufschlüsselung */}
-      <section className="mb-6">
+      {/* Team-Aufschlüsselung (Geldsummen je Mitarbeiter — nur unter „Alle“, siehe oben) */}
+      {kreis === "alle" && <section className="mb-6">
         <h2 className="text-[11px] font-semibold uppercase tracking-[.14em] text-slate-400 mb-2.5 flex items-center gap-1.5">
           <Users size={13} /> Provision je Mitarbeiter
         </h2>
@@ -162,10 +182,10 @@ export default function AdminVerbuchungenPage() {
           </div>
         ) : (
           <p className="text-[13px] text-slate-400 bg-white border border-slate-200 rounded-2xl px-4 py-6 text-center">
-            Keine bestätigten Zahlungen in diesem Zeitraum.
+            Keine bestätigten Zahlungen in diesem Zeitraum{nur ? ` (${kreisWort(kreis)})` : ""}.
           </p>
         )}
-      </section>
+      </section>}
 
       {/* Buchungstabelle */}
       <section>
@@ -185,7 +205,7 @@ export default function AdminVerbuchungenPage() {
                   <tr><td colSpan={9} className="px-4 py-10 text-center text-[13px] text-slate-400">Lädt …</td></tr>
                 )}
                 {!loading && data && data.bookings.length === 0 && (
-                  <tr><td colSpan={9} className="px-4 py-10 text-center text-[13px] text-slate-400">Keine bestätigten Zahlungen in diesem Zeitraum.</td></tr>
+                  <tr><td colSpan={9} className="px-4 py-10 text-center text-[13px] text-slate-400">Keine bestätigten Zahlungen in diesem Zeitraum{nur ? ` (${kreisWort(kreis)})` : ""}.</td></tr>
                 )}
                 {!loading && data?.bookings.map((b) => (
                   <tr key={b.ref} className="border-b border-slate-50 hover:bg-slate-50/60 transition-colors">

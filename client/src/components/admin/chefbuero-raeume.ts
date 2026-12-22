@@ -54,7 +54,10 @@ export interface ChefTab {
   kreis: Kreis;
   /** Der feste Filter der Seite (wie `suche` in chef-seiten.tsx) — steht beim Öffnen in der Adresse. */
   suche?: string;
-  /** Womit die Seite aus dem Menü aufgeht: ein vorhandener Filter der Seite, vorgewählt auf FIAON Global. Direkte Links bleiben ohne. */
+  /**
+   * Womit die Seite aus dem Menü aufgeht: ein vorhandener Filter der Seite, vorgewählt auf FIAON Global. Direkte Links bleiben ohne.
+   * „kreis=global“ = der Schalter Global | Privat | Alle (ChefKreisWahl.tsx, Server: server/lib/fiaon-kreis-filter.ts).
+   */
   start?: string;
   /** Weitere alte Adressen, die hierher gehören: Slugs, die nur noch weiterleiten, und Räume mit derselben Seite. */
   auchSlugs?: string[];
@@ -88,8 +91,8 @@ export const CHEFBUERO: ChefbueroRaum[] = [
   { key: "post", bereich: "heute", label: "Post & WhatsApp", satz: "Nachrichten lesen und antworten.", verweise: [
     { label: "Mail-Zentrale (Privatkunden)", pfad: "/chef/s/mail-zentrale", mindest: L },
   ], tabs: [
-    { label: "WhatsApp", slug: "whatsapp", mindest: L, kreis: "gemischt" },
-    { label: "Postfach", slug: "postmeister", mindest: I, kreis: "gemischt" },
+    { label: "WhatsApp", satz: "Vorgewählt: FIAON Global. Der Schalter zeigt auch „Privat“ oder „Alle“.", slug: "whatsapp", mindest: L, kreis: "gemischt", start: "kreis=global" },
+    { label: "Postfach", satz: "Vorgewählt: FIAON Global. Der Schalter zeigt auch „Privat“ oder „Alle“.", slug: "postmeister", mindest: I, kreis: "gemischt", start: "kreis=global" },
   ] },
   { key: "termine", bereich: "heute", label: "Termine", satz: "Vorgewählt sind die Firmengespräche. „Quelle: Alle“ zeigt auch die Privatkunden.", tabs: [
     { label: "Termine", slug: "termine", mindest: L, kreis: "gemischt", start: "quelle=global" },
@@ -129,14 +132,14 @@ export const CHEFBUERO: ChefbueroRaum[] = [
     { label: "Kontoabgleich", slug: "kontoabgleich", mindest: G, kreis: "gemischt" },
   ] },
   { key: "zahlungen", bereich: "geld", label: "Zahlungen", satz: "Offene und bezahlte Beträge und Rechnungen. Firmen und Privat.", tabs: [
-    { label: "Alle Zahlungen", raum: "zahlungen", mindest: G, kreis: "gemischt" },
+    { label: "Alle Zahlungen", satz: "Vorgewählt: FIAON Global. Die vier Summen oben zählen immer alle Eingänge.", raum: "zahlungen", mindest: G, kreis: "gemischt", start: "kreis=global" },
     { label: "Prüfen & freischalten", slug: "zahlungen-verwalten", mindest: G, kreis: "gemischt" },
-    { label: "Rechnungen", slug: "rechnungen", mindest: G, kreis: "gemischt" },
+    { label: "Rechnungen", satz: "Vorgewählt: FIAON Global. Der Schalter zeigt auch „Privat“ oder „Alle“.", slug: "rechnungen", mindest: G, kreis: "gemischt", start: "kreis=global" },
   ] },
   { key: "ueberblick", bereich: "geld", label: "Verdienst & Wert", satz: "Was FIAON insgesamt verdient, ausgibt und wert ist.", tabs: [
     { label: "Verdienst & Wert", raum: "wert", mindest: G, kreis: "gemischt" },
     { label: "Finanzen & Sales", slug: "finanzen", mindest: G, kreis: "gemischt" },
-    { label: "Gebuchte Zahlungen", slug: "verbuchungen", mindest: G, kreis: "gemischt" },
+    { label: "Gebuchte Zahlungen", satz: "Vorgewählt: FIAON Global. Der Schalter zeigt auch „Privat“ oder „Alle“.", slug: "verbuchungen", mindest: G, kreis: "gemischt", start: "kreis=global" },
     { label: "Buchungsjournal", slug: "buchhaltung", mindest: G, kreis: "gemischt" },
   ] },
   { key: "auszahlungen", bereich: "geld", label: "Auszahlungen", satz: "Jeder Mitarbeiter bekommt sein Geld — belegt und einmal.", tabs: [
@@ -287,7 +290,7 @@ export const stufeReicht = (stufe: ChefStufe, mindest?: ChefStufe): boolean => !
 /** Die Adresse eines Reiters — immer die gewohnte. */
 export function tabPfad(t: ChefTab): string {
   if (t.adresse) return t.adresse;
-  if (t.raum) return t.raum === "heute" ? "/chef" : `/chef/${t.raum}`;
+  if (t.raum) return t.raum === "heute" ? "/chef" : `/chef/${t.raum}${t.start ? `?${t.start}` : ""}`;
   const q = t.suche ?? t.start;
   return `/chef/s/${t.slug}${q ? `?${q}` : ""}`;
 }

@@ -11,11 +11,12 @@
 // · MELDUNGEN stehen IMMER im sichtbaren Bild (unten am Rechner, oben am Handy), egal wohin gescrollt ist:
 //   useMeldung().melden("Gespeichert.") — dazu bleibt die Bestätigung an der Stelle, an der man geklickt hat.
 // · Räume, die noch nicht umgebaut sind, laufen unverändert in ihrer dunklen Fläche (AltRaum) im neuen Rahmen.
-// Die alte Ansicht nutzt diesen Rahmen nie — sie bleibt, wie sie war.
+// E-567 (22.12., Justin: „ALLES einheitlich … nichts mehr Blaues“): Dieser Rahmen gilt jetzt für JEDES Konto — auch
+// ohne Global-Rolle und in der „Alten Ansicht“ (dort zeigt die Leiste alle Räume, der Schalter führt zurück).
 // ═══════════════════════════════════════════════════════════════════════════
 import { createContext, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { Link, useLocation } from "wouter";
-import { Search, Menu, X, LogOut, Compass, PanelLeftClose, PanelLeftOpen } from "lucide-react";
+import { Search, Menu, X, LogOut, Compass, PanelLeftClose, PanelLeftOpen, RefreshCw } from "lucide-react";
 import type { Raum } from "./OfficeShell";
 import { START_TEXT } from "@shared/fiaon-global-start";
 import { standbildMerken, standbildAus } from "./OfficeStandbild";
@@ -133,8 +134,12 @@ export interface NeuRahmenProps {
   setPraesenz: (p: any) => void;
   logout: (e: React.MouseEvent) => void;
   banner?: ReactNode;
-  ansicht: { waehlen: (alt: boolean) => void; wechselt: boolean; fehler: boolean };
+  /** E-567 (22.12.): `stand` = welche Ansicht gerade gilt. „global“/„alt“ zeigen den Schalter (in beide Richtungen);
+   *  null = Konto ohne Global-Rolle — kein Schalter. Fehlt `stand`, gilt „global“ (wie bisher). */
+  ansicht: { waehlen: (alt: boolean) => void; wechselt: boolean; fehler: boolean; stand?: "global" | "alt" | null };
   ohneMarke: (href: string) => boolean;
+  /** Der Knopf „Aktualisieren“ (wie im alten Rahmen) — nur, wenn die Seite ihn anbietet. */
+  onRefresh?: () => void;
   children: ReactNode;
   unten?: ReactNode;
 }
@@ -221,11 +226,18 @@ export function NeuRahmen(p: NeuRahmenProps) {
       )}
     </>
   );
+  // E-567 (22.12.): Der Rahmen gilt jetzt für ALLE — auch in der alten Ansicht. Der Schalter zeigt, was gilt, und führt
+  // in beide Richtungen. Konten ohne Global-Rolle (stand null) sehen keinen Schalter (wie im alten Rahmen).
+  const ansichtStand = p.ansicht.stand === undefined ? "global" : p.ansicht.stand;
+  const imAlten = ansichtStand === "alt";
+  const ansichtKnoepfe = (
+    <>
+      <button type="button" aria-pressed={!imAlten} disabled={p.ansicht.wechselt} title={START_TEXT.schalterNeu} onClick={() => { if (imAlten) p.ansicht.waehlen(false); }}>{START_TEXT.schalterNeu}</button>
+      <button type="button" aria-pressed={imAlten} disabled={p.ansicht.wechselt} title={START_TEXT.schalterAlt} onClick={() => { if (!imAlten) p.ansicht.waehlen(true); }}>{START_TEXT.schalterAlt}</button>
+    </>
+  );
   const ansichtSchalter = (
-    <div className="on-segment" role="group" aria-label={START_TEXT.schalterTitel}>
-      <button type="button" aria-pressed="true" disabled={p.ansicht.wechselt}>{START_TEXT.schalterNeu}</button>
-      <button type="button" aria-pressed="false" disabled={p.ansicht.wechselt} onClick={() => p.ansicht.waehlen(true)}>{START_TEXT.schalterAlt}</button>
-    </div>
+    <div className="on-segment" role="group" aria-label={START_TEXT.schalterTitel}>{ansichtKnoepfe}</div>
   );
   const ich = (
     <div className="on-ich">
@@ -246,8 +258,10 @@ export function NeuRahmen(p: NeuRahmenProps) {
     ...p.raeume.map((r) => ({ key: r.href, titel: r.label, unter: p.gruppen[r.gruppe] || "Mehr", href: r.href, Icon: r.Icon, gruppe: "Räume" })),
     ...p.privat.map((r) => ({ key: r.href, titel: r.label, unter: "Privat (alt)", href: r.href, Icon: r.Icon, gruppe: "Privat (alt)" })),
     { key: "tun-einfuehrung", titel: "Einführung starten", unter: "Das Office in zwei Minuten erklärt", tun: einfuehrung, Icon: Compass, gruppe: "Aktionen" },
-    { key: "tun-alt", titel: START_TEXT.schalterAlt, unter: "Zur bisherigen Startseite wechseln", tun: () => p.ansicht.waehlen(true), gruppe: "Aktionen" },
-  ], [p.raeume, p.privat, p.gruppen]); // eslint-disable-line react-hooks/exhaustive-deps
+    ...(ansichtStand === "global" ? [{ key: "tun-alt", titel: START_TEXT.schalterAlt, unter: "Zur bisherigen Startseite wechseln", tun: () => p.ansicht.waehlen(true), gruppe: "Aktionen" }] : []),
+    ...(ansichtStand === "alt" ? [{ key: "tun-neu", titel: START_TEXT.schalterNeu, unter: "Zurück zu deinem Tag für FIAON Global", tun: () => p.ansicht.waehlen(false), gruppe: "Aktionen" }] : []),
+    ...(p.onRefresh ? [{ key: "tun-aktualisieren", titel: "Aktualisieren", unter: "Die Zahlen dieser Seite neu laden", tun: p.onRefresh, gruppe: "Aktionen" }] : []),
+  ], [p.raeume, p.privat, p.gruppen, ansichtStand, p.onRefresh]); // eslint-disable-line react-hooks/exhaustive-deps
 
   return (
     <MeldungCtx.Provider value={melden}>
@@ -264,12 +278,17 @@ export function NeuRahmen(p: NeuRahmenProps) {
           <nav className="on-leiste-liste" aria-label="Räume">{liste}</nav>
           <div className="on-fuss">
             {ich}
-            <div className="on-fuss-ansicht" style={{ display: "flex", flexDirection: "column", gap: 6, padding: "0 4px" }}>
-              <span className="on-gruppe-titel" style={{ padding: "4px 2px 0" }}>{START_TEXT.schalterTitel}</span>
-              {ansichtSchalter}
-              {p.ansicht.fehler && <small style={{ color: "#c03a3f", fontSize: 12 }} role="alert">{START_TEXT.wechselFehler}</small>}
+            {ansichtStand && (
+              <div className="on-fuss-ansicht" style={{ display: "flex", flexDirection: "column", gap: 6, padding: "0 4px" }}>
+                <span className="on-gruppe-titel" style={{ padding: "4px 2px 0" }}>{START_TEXT.schalterTitel}</span>
+                {ansichtSchalter}
+                {p.ansicht.fehler && <small style={{ color: "#c03a3f", fontSize: 12 }} role="alert">{START_TEXT.wechselFehler}</small>}
+              </div>
+            )}
+            <div className="on-fuss-zeile">
+              <button type="button" className="on-leise-knopf klein" onClick={einfuehrung} title="Einführung" aria-label="Einführung"><Compass size={15} aria-hidden="true" /><span>Einführung</span></button>
+              {p.onRefresh && <button type="button" className="on-leise-knopf klein" onClick={p.onRefresh} title="Aktualisieren" aria-label="Aktualisieren"><RefreshCw size={15} aria-hidden="true" /><span>Aktualisieren</span></button>}
             </div>
-            <div className="on-fuss-zeile"><button type="button" className="on-leise-knopf klein" onClick={einfuehrung} title="Einführung" aria-label="Einführung"><Compass size={15} aria-hidden="true" /><span>Einführung</span></button></div>
           </div>
         </aside>
 
@@ -294,12 +313,15 @@ export function NeuRahmen(p: NeuRahmenProps) {
               </div>
               <nav style={{ display: "flex", flexDirection: "column", gap: 2 }}>{liste}</nav>
               <div style={{ display: "flex", flexDirection: "column", gap: 8, marginTop: 14, paddingTop: 12, borderTop: "1px solid var(--on-linie)" }}>
-                <span className="on-gruppe-titel" style={{ padding: "0 4px" }}>{START_TEXT.schalterTitel}</span>
-                <div className="on-segment gross" role="group" aria-label={START_TEXT.schalterTitel}>
-                  <button type="button" aria-pressed="true" disabled={p.ansicht.wechselt}>{START_TEXT.schalterNeu}</button>
-                  <button type="button" aria-pressed="false" disabled={p.ansicht.wechselt} onClick={() => p.ansicht.waehlen(true)}>{START_TEXT.schalterAlt}</button>
-                </div>
+                {ansichtStand && (
+                  <>
+                    <span className="on-gruppe-titel" style={{ padding: "0 4px" }}>{START_TEXT.schalterTitel}</span>
+                    <div className="on-segment gross" role="group" aria-label={START_TEXT.schalterTitel}>{ansichtKnoepfe}</div>
+                    {p.ansicht.fehler && <small style={{ color: "#c03a3f", fontSize: 12, padding: "0 4px" }} role="alert">{START_TEXT.wechselFehler}</small>}
+                  </>
+                )}
                 <button type="button" className="on-leise-knopf" style={{ minHeight: 46 }} onClick={einfuehrung}><Compass size={16} aria-hidden="true" />Einführung</button>
+                {p.onRefresh && <button type="button" className="on-leise-knopf" style={{ minHeight: 46 }} onClick={() => { setMenue(false); p.onRefresh?.(); }}><RefreshCw size={16} aria-hidden="true" />Aktualisieren</button>}
               </div>
             </div>
           </>

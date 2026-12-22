@@ -85,6 +85,8 @@ import {
   type ListenFilter, type RaumAnsicht,
 } from "@shared/fiaon-wa-raum";
 import { Gespraechsliste } from "./Gespraechsliste";
+// E-568 (22.12.): Im Chefbüro Global | Privat | Alle (aus dem Menü vorgewählt: Global). Im Office ohne Schalter, wie bisher.
+import ChefKreisWahl, { useKreis, kreisAnhang } from "@/components/admin/ChefKreisWahl";
 import { ChatKopf } from "./ChatKopf";
 import { Verlauf } from "./Verlauf";
 import { Eingabe, TEXT_GRENZE } from "./Eingabe";
@@ -109,6 +111,9 @@ export default function WhatsAppRaum({ basis, telefon }: {
 }) {
   const API = `/api/fiaon${basis}`;
   const mitSoftphone = (telefon ?? (basis.startsWith("/agent") ? "softphone" : "tel")) === "softphone";
+  const mitKreis = basis.startsWith("/chef");
+  const [kreisWahl, kreisSetzen] = useKreis();
+  const kreis = mitKreis ? kreisWahl : "alle";
 
   const [liste, setListe] = useState<Gespraech[] | null>(null);
   const [kopf, setKopf] = useState<{ nummer: string | null; bereit: boolean; ich: number | null; alles: boolean } | null>(null);
@@ -164,12 +169,12 @@ export default function WhatsAppRaum({ basis, telefon }: {
   const listeLaden = useCallback(async () => {
     const nr = ++listenAnfrage.current;
     try {
-      const r = await fetch(`${API}/gespraeche?suche=${encodeURIComponent(sucheFest)}&filter=${filter}&limit=${grenze}`, { credentials: "include" });
+      const r = await fetch(`${API}/gespraeche?suche=${encodeURIComponent(sucheFest)}&filter=${filter}&limit=${grenze}${kreisAnhang(kreis)}`, { credentials: "include" });
       const j = await r.json();
       if (nr !== listenAnfrage.current) return;
       if (j?.ok) { setListe(j.gespraeche); setMehr(!!j.mehr); setKopf({ nummer: j.nummer, bereit: j.bereit, ich: j.ich, alles: j.alles }); }
     } catch { /* stiller Fehlschlag, der nächste Takt holt es */ }
-  }, [API, sucheFest, filter, grenze]);
+  }, [API, sucheFest, filter, grenze, kreis]);
 
   const chatLaden = useCallback(async (nummer: string, leise = false) => {
     if (!leise) setChat(null);
@@ -526,6 +531,12 @@ export default function WhatsAppRaum({ basis, telefon }: {
           mehr={listenEnde(mehr, grenze) === "mehr"} gekappt={listenEnde(mehr, grenze) === "gekappt"}
           onMehr={() => setGrenze((g) => Math.min(LISTE_GRENZE.max, g + LISTE_GRENZE.schritt))}
           kopf={kopf}
+          zusatz={mitKreis ? (
+            <ChefKreisWahl kreis={kreis} onWahl={(k) => { kreisSetzen(k); setGrenze(LISTE_GRENZE.start); }} hinweis={{
+              global: "Nur Gespräche mit FIAON-Global-Kunden. Nummern ohne erkannten Kunden stehen unter „Alle“.",
+              privat: "Nur Gespräche mit Privatkunden. Nummern ohne erkannten Kunden stehen unter „Alle“.",
+            }} />
+          ) : undefined}
           menue={{
             schriftGross: ansicht.schrift === "gross",
             onSchrift: () => setAnsicht((a) => ({ ...a, schrift: a.schrift === "gross" ? "normal" : "gross" })),

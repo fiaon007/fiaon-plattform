@@ -21,6 +21,7 @@
 import { Router, type Request, type Response, type NextFunction } from "express";
 import { createHmac, timingSafeEqual } from "crypto";
 import { readChef } from "./fiaon-chef-zugang";
+import { zugangsCode, zugangsCodeFehltWarnen } from "../lib/fiaon-zugangscode";
 
 const COOKIE = "fiaon_admin";
 /** 30 Tage: lange genug, dass man den Code im Alltag nie wieder tippt. */
@@ -33,10 +34,11 @@ function secret(): string {
 
 /**
  * Der Code kommt aus der Umgebung, damit er ohne Deploy wechselbar ist.
- * Der Vorgabewert hält das System auch ohne gesetzte Variable geschlossen.
+ * 22.12.2026: Kein fester Ersatzwert mehr in Produktion — ohne Variable ist die Tür zu
+ * (`null`, siehe server/lib/fiaon-zugangscode.ts). Lokal gilt der Entwicklungs-Code.
  */
-function expectedCode(): string {
-  return String(process.env.ADMIN_ACCESS_CODE || "20032017").trim();
+function expectedCode(): string | null {
+  return zugangsCode();
 }
 
 /**
@@ -59,6 +61,8 @@ function issueToken(): string {
 
 /** Prüft das Cookie: Ablauf, Signatur und Code-Fingerabdruck müssen passen. */
 export function hasAdminCode(req: Request): boolean {
+  // Ohne gültigen Code (Produktion ohne Variable) zählt auch kein altes Cookie.
+  if (expectedCode() === null) return false;
   const token = (req as any).cookies?.[COOKIE];
   if (typeof token !== "string") return false;
   const [expStr, sig] = token.split(".");
@@ -137,7 +141,9 @@ router.post("/oeffnen", (req: Request, res: Response) => {
   }
 
   const eingabe = String((req.body as any)?.code ?? "").replace(/\D/g, "");
-  if (eingabe.length === CODE_LENGTH && equalStr(eingabe, expectedCode())) {
+  const soll = expectedCode();
+  if (soll === null) zugangsCodeFehltWarnen();
+  if (soll !== null && eingabe.length === CODE_LENGTH && equalStr(eingabe, soll)) {
     attempts.delete(key);
     res.cookie(COOKIE, issueToken(), {
       httpOnly: true,

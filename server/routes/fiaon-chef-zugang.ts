@@ -35,6 +35,7 @@ import { createHmac, timingSafeEqual } from "crypto";
 import bcrypt from "bcryptjs";
 import { sqlPool } from "../lib/db-pool";
 import { hasAdminCode } from "./fiaon-admin-zugang";
+import { zugangsCode, zugangsCodeFehltWarnen } from "../lib/fiaon-zugangscode";
 
 const COOKIE = "fiaon_chef";
 /** 12 Stunden: ein Arbeitstag. Wer morgens kommt, meldet sich einmal an. */
@@ -49,9 +50,12 @@ function secret(): string {
   return process.env.SESSION_SECRET || "fiaon-dev-admin-zugang-secret";
 }
 
-/** Derselbe Code wie beim alten Gate — er bleibt die Einbruchs-Bremse des Inhabers. */
-function chefCode(): string {
-  return String(process.env.ADMIN_ACCESS_CODE || "20032017").trim();
+/**
+ * Derselbe Code wie beim alten Gate — er bleibt die Einbruchs-Bremse des Inhabers.
+ * 22.12.2026: `null` = Produktion ohne Variable → Inhaber-Zugang zu (fail closed), siehe fiaon-zugangscode.ts.
+ */
+function chefCode(): string | null {
+  return zugangsCode();
 }
 
 // ── Cookie: agentId.stufe.exp.signatur ──────────────────────────────────────
@@ -260,7 +264,9 @@ router.post("/chef/anmelden", async (req: Request, res: Response) => {
         // Kein Fehlversuch: Die Oberfläche fragt jetzt erst nach dem Code.
         return res.status(428).json({ ok: false, code: "CODE_NOETIG", error: "Für den Inhaber-Zugang ist zusätzlich der Chef-Code nötig." });
       }
-      if (!equalStr(code, chefCode())) {
+      const soll = chefCode();
+      if (soll === null) zugangsCodeFehltWarnen();
+      if (soll === null || !equalStr(code, soll)) {
         const sperre = fehlversuch(key);
         console.warn(`[CHEF-ZUGANG] Fehlversuch (Code) für ${email}`);
         return res.status(401).json({ ok: false, code: "CODE_FALSCH", wartezeitMs: sperre, error: "Chef-Code falsch." });

@@ -1889,10 +1889,10 @@ export const RUNDGANG_GLOBAL_AUFTRAEGE: RundgangSchritt[] = [
     // E-487 Nachbesserung (09.11.2026, Gutachten): das Feld „Bezeichnung auf der Kundenseite“. Ohne „ziel“ — es steht nur bei
     // angenommenen Kooperationsverträgen im Bereich Vorsorge (ChefGlobalAngebote.tsx, data-koop-rolle).
     titel: "Vorsorge-Partner: wie er auf der Kundenseite heißt.",
-    text: "Bei einem angenommenen Vorsorge-Vertrag steht unter „Lieferung“ das Feld „Bezeichnung auf der Kundenseite“. Was dort steht, liest "
-      + "der Kunde unter dem Namen des Partners, wenn er im „Vorsorge-Überblick“ selbst einen Termin bucht — mit dem Zusatz „Partner von FIAON“. "
+    text: "Bei einem angenommenen Vorsorge-Vertrag steht unter „Lieferung“ das Feld „Bezeichnung auf der Terminseite“. Was dort steht, liest "
+      + "der Kunde auf der Terminseite unter dem Namen des Partners — mit dem Zusatz „Partner von FIAON“. "
       + "Leer heißt „selbstständiger Berater“. Höchstens 60 Zeichen (Buchstaben, Leerzeichen, Bindestrich, Punkt, „&“); gespeichert wird mit „Bezeichnung speichern“.",
-    tipp: "Die Einwilligung, die der Kunde ankreuzt, nennt den Partner immer „selbstständigen Berater“ — die Bezeichnung ändert nur die Zeile unter dem Namen.",
+    tipp: "Die Einwilligung, die der Kunde ankreuzt, nennt den Partner mit genau dieser Bezeichnung. Der Partner kann sie auch selbst in seinem Terminbuch unter „Mein Profil“ ändern.",
   },
   {
     // E-489 (09.11.2026): der Datenraum für Investoren — ein Reiter in der Partner-Akte, ohne „ziel“ (die Akte ist eine Schublade).

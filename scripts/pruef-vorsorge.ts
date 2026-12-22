@@ -397,7 +397,7 @@ async function main() {
   const rg = lies("client/src/pages/agent/rundgaenge.ts");
   const rgAb = rg.indexOf("export const RUNDGANG_GLOBAL_AUFTRAEGE");
   const rgGlobal = rg.slice(rgAb, rg.indexOf("export const", rgAb + 10));
-  ok(rgAb > 0 && /Bezeichnung auf der Kundenseite/.test(rgGlobal), "Rundgang Geschäftspartner: das Feld „Bezeichnung auf der Kundenseite“");
+  ok(rgAb > 0 && /Bezeichnung auf der Terminseite/.test(rgGlobal), "Rundgang Geschäftspartner: das Feld „Bezeichnung auf der Terminseite“");
   // Mangel 7 — Freigeben nur Inhaber
   ok(/router\.post\("\/chef\/mailwerk\/vorsorge\/freigeben", requireChef\("inhaber"\)/.test(mailwerk) && /router\.post\("\/chef\/mailwerk\/vorsorge\/anhalten", requireChef\("geschaeftsfuehrung"\)/.test(mailwerk)
     && /darfFreigeben: req\.chef\?\.stufe === "inhaber"/.test(mailwerk), "Freigeben nur Inhaber, Anhalten auch die Geschäftsführung; die Karte erfährt es (darfFreigeben)");

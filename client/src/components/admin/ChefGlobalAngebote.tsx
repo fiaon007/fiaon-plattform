@@ -291,14 +291,14 @@ function KoopAngebotBlock({ a, aktion, busy, kopieren }: { a: KoopAngebot; busy:
           <p className="cm-klartext">Angenommen am {datumZeit(a.angenommenAm)} · IP {a.ip ?? "—"} · Prüfsumme {a.textHash?.slice(0, 16)}… · {a.lieferung?.bereich === "empfehlung" ? "Empfehlungen trägt der Partner auf seiner Partnerseite ein; seine Provision rechnet die Gutschrift zum Monatsanfang ab." : "Kontakte halten Mitarbeiter in der Akte unter „Partner-Termin“ fest; Rechnung automatisch am Monatsersten."}</p>
           {a.lieferung?.bereich === "vorsorge" && (
             <div className="cg-form cg-form-breit" data-koop-rolle>
-              <label>Bezeichnung auf der Kundenseite „Ihr Vorsorge-Überblick“
+              <label>Bezeichnung auf der Terminseite „Ihr persönliches Gespräch“
                 <input value={rolle} maxLength={60} placeholder="leer = „selbstständiger Berater“" onChange={(ev) => setRolle(ev.target.value)} />
               </label>
               <div className="cg-form-knoepfe">
                 <button type="button" className="cg-knopf cg-knopf-haupt" disabled={busy === `kr${a.id}` || rolle.trim() === (a.lieferung?.rolle ?? "")}
                   onClick={() => aktion(`kr${a.id}`, `/admin/global/angebote/${a.id}/koop/provision`, { rolle: rolle.trim() })}>Bezeichnung speichern</button>
               </div>
-              <span className="cm-fein">Steht unter dem Namen des Partners, wenn ein Kunde selbst bucht: „{rolle.trim() || "selbstständiger Berater"}, Partner von FIAON“. Die Einwilligung nennt ihn weiter „selbstständigen Berater“.</span>
+              <span className="cm-fein">Steht auf der Terminseite unter dem Namen des Partners: „{rolle.trim() || "selbstständiger Berater"}, Partner von FIAON“. Die Einwilligung des Kunden nennt ihn genauso. Der Partner kann sie auch selbst unter „Mein Profil“ ändern.</span>
             </div>
           )}
         </div>

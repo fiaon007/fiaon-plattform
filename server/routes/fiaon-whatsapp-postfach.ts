@@ -582,7 +582,7 @@ function routen(hole: (req: any) => Blick) {
         // E-IT-H (08.10.2026): Der Direktsprung aus der Akte (?nummer=…) trifft auch Nummern, mit denen es
         // noch gar kein Gespräch gibt — dann ehrlich sagen statt „gehört einem anderen Betreuer".
         const [da] = (await sqlPool`SELECT 1 AS da FROM fiaon_whatsapp WHERE nummer = ${nummer} LIMIT 1`) as any[];
-        if (!da) return res.status(404).json({ ok: false, error: "Mit dieser Nummer gibt es noch kein WhatsApp-Gespräch. Ein neues beginnst du über das Plus neben der Suche." });
+        if (!da) return res.status(404).json({ ok: false, error: "Mit dieser Nummer gibt es noch kein WhatsApp-Gespräch. Ein neues beginnst du oben mit „Neues Gespräch“." }); // 22.12.2026: beide Räume nennen den Knopf so (vorher „das Plus neben der Suche“)
         return res.status(403).json({ ok: false, error: "Dieses Gespräch gehört einem anderen Betreuer." });
       }
 

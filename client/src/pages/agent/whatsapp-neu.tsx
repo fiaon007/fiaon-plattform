@@ -191,9 +191,9 @@ export function WhatsAppNeu() {
         if (!leise) {
           // E-IT-H: Gehört das Gespräch einem anderen oder gibt es noch keins (Direktsprung aus Akte oder Aufgabe),
           // steht nicht ewig „Lädt …" — der Raum geht zurück zur Liste.
-          // Der Satz des Servers nennt bei 404 noch „das Plus neben der Suche“ (alter Raum) — hier heißt der Knopf anders.
+          // Seit 22.12.2026 nennt der Server bei 404 selbst den Knopf „Neues Gespräch“ — eine Quelle für beide Räume.
           if (r.status === 403 || r.status === 404) {
-            melden(r.status === 404 ? "Mit dieser Nummer gibt es noch kein WhatsApp-Gespräch. Ein neues beginnst du oben mit „Neues Gespräch“." : text, "fehler");
+            melden(text, "fehler");
             setGewaehlt((g) => (g === nummer ? null : g));
           }
           else setChatFehler({ nummer, text });

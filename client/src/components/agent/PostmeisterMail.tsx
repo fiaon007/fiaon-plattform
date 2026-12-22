@@ -56,7 +56,7 @@ export function PostmeisterMail({ id }: { id: number }) {
   if (fehler) return <p className="mt-2 text-[12px]" style={{ color: "#b45309" }}>{fehler}</p>;
   if (!mail) return <p className="mt-2 text-[12px] text-slate-400">E-Mail wird geladen …</p>;
   return (
-    <div className="mt-3 rounded-xl border border-slate-200 bg-slate-50/70 p-3 text-[12.5px] text-slate-700">
+    <div className="pm-mail mt-3 rounded-xl border border-slate-200 bg-slate-50/70 p-3 text-[12.5px] text-slate-700">
       <p className="text-[11px] uppercase tracking-[.08em] font-semibold text-slate-400 mb-1">E-Mail des Kunden</p>
       <p><b>{mail.betreff || "(kein Betreff)"}</b></p>
       <p className="text-slate-500">von {mail.von} · {zeit(mail.empfangenAm)} · an {mail.postfach}</p>
@@ -66,7 +66,7 @@ export function PostmeisterMail({ id }: { id: number }) {
           Anhänge:{" "}
           {mail.anhaenge.map((a: any) => (
             <a key={a.idx} href={`/api/fiaon/agent/postmeister/${id}/anhang/${a.idx}`} target="_blank" rel="noreferrer"
-               className="font-semibold mr-2" style={{ color: ACCENT }}>{a.name}</a>
+               className="pm-anhang font-semibold mr-2" style={{ color: ACCENT }}>{a.name}</a>
           ))}
         </p>
       )}
@@ -87,7 +87,7 @@ export function PostmeisterMail({ id }: { id: number }) {
             className="w-full rounded-lg border border-slate-200 bg-white p-2 text-[12.5px] leading-relaxed text-slate-800" />
           <div className="mt-2 flex flex-wrap gap-2">
             <button type="button" disabled={laeuft || text.trim().length < 10} onClick={() => void handeln("senden")}
-              className="px-3 py-1.5 rounded-lg text-[12px] font-semibold text-white disabled:opacity-50" style={{ background: ACCENT }}>
+              className="pm-senden px-3 py-1.5 rounded-lg text-[12px] font-semibold text-white disabled:opacity-50" style={{ background: ACCENT }}>
               {laeuft ? "…" : "So an den Kunden senden"}
             </button>
             <button type="button" disabled={laeuft} onClick={() => void handeln("erledigt")}
@@ -97,7 +97,7 @@ export function PostmeisterMail({ id }: { id: number }) {
           </div>
         </>
       )}
-      {meldung && <p className="mt-2 text-[12px] font-semibold" style={{ color: ACCENT }}>{meldung}</p>}
+      {meldung && <p className="pm-meldung mt-2 text-[12px] font-semibold" style={{ color: ACCENT }}>{meldung}</p>}
     </div>
   );
 }

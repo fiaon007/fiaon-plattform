@@ -470,3 +470,12 @@ body.on-koerper:not(:has(.fi-telefonknopf)) .ru-knopf{right:18px}
   body.on-koerper :is(.fi-auf,.fi-al,.fi-erin,.tt-hintergrund,.ef,.ru-knopf,.agent-scope[role="dialog"]),
   body.on-koerper :is(.fi-auf,.fi-al,.fi-erin,.tt-hintergrund,.ef,.agent-scope[role="dialog"]) :is(*,*::before,*::after){animation:none!important;transition:none!important}
 }
+
+/* E-567 (22.12.2026): Kundenmail in Akte und Aufgaben (PostmeisterMail) im neuen Rahmen ohne Blau. Die Farbe steht dort als
+   Inline-Stil (ACCENT) — darum !important, nur unter .on; die alte Ansicht außerhalb bleibt unverändert. */
+.on .pm-mail{border-color:var(--on-linie,#e5e5ea)!important;background:#f7f7f9!important;color:#3a3a3c}
+.on .pm-mail .pm-anhang{color:#1d1d1f!important;font-weight:500;text-decoration:underline;text-underline-offset:2px}
+.on .pm-mail .pm-senden{background:linear-gradient(180deg,#2c2c2e,#1d1d1f)!important;font-weight:500;border-radius:999px;min-height:36px}
+.on .pm-mail .pm-meldung{color:#1d1d1f!important;font-weight:500}
+.on .pm-mail .font-semibold{font-weight:500}
+@media (max-width:760px){.on .pm-mail .pm-senden{min-height:44px}}

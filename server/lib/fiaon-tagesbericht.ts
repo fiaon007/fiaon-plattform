@@ -360,7 +360,18 @@ export async function berichtAbgeben(
             ${e.stimmung != null ? Math.max(1, Math.min(5, Math.round(e.stimmung))) : null})
     ON CONFLICT (agent_id, tag) DO UPDATE SET
       aufzeichnung = EXCLUDED.aufzeichnung, anrufe_selbst = EXCLUDED.anrufe_selbst,
-      nachgetragen = EXCLUDED.nachgetragen, zusagen = EXCLUDED.zusagen,
+      -- Anhängen, nie ersetzen (22.12.2026): Das Office schickt beim zweiten Speichern
+      -- nur die NEUEN Zeilen. Vorher überschrieb das die Liste → die Leitung sah 0 Nachträge.
+      -- Gleiche Zeile (gleicher Mensch + gleiches Ergebnis/Datum) steht nur einmal da;
+      -- die Reihenfolge bleibt die des ersten Eintrags.
+      nachgetragen = (SELECT COALESCE(jsonb_agg(x.e ORDER BY x.o), '[]'::jsonb) FROM (
+          SELECT t.e, MIN(t.o) AS o FROM jsonb_array_elements(
+            CASE WHEN jsonb_typeof(fiaon_tagesbericht.nachgetragen) = 'array' THEN fiaon_tagesbericht.nachgetragen ELSE '[]'::jsonb END
+            || EXCLUDED.nachgetragen) WITH ORDINALITY AS t(e, o) GROUP BY t.e) x),
+      zusagen = (SELECT COALESCE(jsonb_agg(x.e ORDER BY x.o), '[]'::jsonb) FROM (
+          SELECT t.e, MIN(t.o) AS o FROM jsonb_array_elements(
+            CASE WHEN jsonb_typeof(fiaon_tagesbericht.zusagen) = 'array' THEN fiaon_tagesbericht.zusagen ELSE '[]'::jsonb END
+            || EXCLUDED.zusagen) WITH ORDINALITY AS t(e, o) GROUP BY t.e) x),
       gut = EXCLUDED.gut, schlecht = EXCLUDED.schlecht, verbesserung = EXCLUDED.verbesserung,
       stimmung = EXCLUDED.stimmung, abgegeben_am = NOW()`;
 

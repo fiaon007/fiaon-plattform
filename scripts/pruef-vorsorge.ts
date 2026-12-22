@@ -296,7 +296,7 @@ async function main() {
   ok(/if \(!e\.an\) return "Sperre: Die Mail „Ihr Vorsorge-Überblick“ ist nicht freigegeben/.test(tuer) && /werbungVerboten\(await menschSperre\(personId\)\)/.test(tuer) && /k\.sperren\.length/.test(tuer), "Tür prüft Freigabe, Kreis, koopKandidat und die Werbe-Regel des Menschen");
   const mailwerk = ohneKommentare(lies("server/routes/fiaon-mailwerk.ts"));
   ok(["/chef/mailwerk/vorsorge\"", "/chef/mailwerk/vorsorge/vorschau", "/chef/mailwerk/vorsorge/pruefversand", "/chef/mailwerk/vorsorge/freigeben", "/chef/mailwerk/vorsorge/anhalten"].every((p) => mailwerk.includes(p))
-    && (mailwerk.match(/requireChef\("geschaeftsfuehrung"\)/g) ?? []).length >= 7 && (mailwerk.match(/requireChef\("inhaber"\)/g) ?? []).length === 1, "Chefbüro › Mailwerk: Stand, Vorschau, Prüfversand, Anhalten — Leitung; Freigeben — Inhaber");
+    && (mailwerk.match(/requireChef\("geschaeftsfuehrung"\)/g) ?? []).length >= 7 && (mailwerk.match(/requireChef\("inhaber"\)/g) ?? []).length === 2 && /router\.post\("\/chef\/mailwerk\/vorsorge\/seite", requireChef\("inhaber"\)/.test(mailwerk), "Chefbüro › Mailwerk: Stand, Vorschau, Prüfversand, Anhalten — Leitung; Freigeben und Seite öffnen — Inhaber");
   ok(/chefProtokoll\(req, "vorsorge-mail:freigabe"/.test(mailwerk) && /chefProtokoll\(req, "vorsorge-mail:anhalten"/.test(mailwerk), "wer freigibt oder anhält, steht im Protokoll");
   const vorschauFn = takt.slice(takt.indexOf("export async function vorsorgeVorschau("), takt.indexOf("export async function vorsorgePruefversand("));
   ok(vorschauFn.length > 100 && /mailRendern\(VORSORGE_EVENT/.test(vorschauFn) && !/mailDirektSenden|versendenUndProtokollieren|fetch\(/.test(vorschauFn), "die Vorschau rendert nur — kein Versandaufruf");
@@ -484,6 +484,7 @@ async function teilB(
     await L.koopInteresseVermerken(kunde, { ja: true, kanal: "kundenbereich", von: "Klara Kundin (Kundenbereich)", ip: "84.1.2.3", userAgent: "Prüfstand" });
     const [auftragVorher] = (await sqlPool`SELECT status FROM fiaon_betreiber_todos WHERE schluessel LIKE ${`koop:interesse:${kunde}:%`} ORDER BY id DESC LIMIT 1`) as any[];
     ok(auftragVorher && auftragVorher.status !== "erledigt", "vorher: Rückruf-Auftrag „Kunde wünscht ein Gespräch“ offen");
+    await sqlPool`INSERT INTO fiaon_settings (key, value, updated_at) VALUES ('gespraech_kunden_an', '1', NOW()) ON CONFLICT (key) DO UPDATE SET value = '1'`;
     const l0 = await V.vorsorgeLage(kunde, { kontext: "seite" });
     const p = l0.partner.find((x) => x.angebotId === angebotId);
     ok(l0.zeigen && l0.buchbar && !!p && p.termine.length > 3 && l0.stand === "gewuenscht", `Seite zeigt den Partner mit ${p?.termine.length ?? 0} freien Terminen`, { stand: l0.stand, hinweis: l0.hinweis });
@@ -549,7 +550,7 @@ async function teilB(
   } finally {
     // Schalter zurück, nur eigene Zeilen weg.
     try {
-      await sqlPool`DELETE FROM fiaon_settings WHERE key = ANY(${schalterKeys})`;
+      await sqlPool`DELETE FROM fiaon_settings WHERE key = ANY(${[...schalterKeys, 'gespraech_kunden_an']})`;
       for (const z of altSchalter) {
         await sqlPool`INSERT INTO fiaon_settings (key, value, updated_at) VALUES (${String(z.key)}, ${z.value}, NOW())
                       ON CONFLICT (key) DO UPDATE SET value = ${z.value}, updated_at = NOW()`;

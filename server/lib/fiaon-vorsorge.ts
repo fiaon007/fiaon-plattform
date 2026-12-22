@@ -31,7 +31,7 @@ import { produktkategorieSql } from "@shared/fiaon-produktkategorie";
 import { koopTerminArtText } from "@shared/fiaon-koop-lieferung";
 import { gespraechGoogleLink, gespraechTelefonMaske, gespraechThemenAus, gespraechThemenFuer, gespraechThemenText, GESPRAECH_THEMEN } from "@shared/fiaon-partner-gespraech";
 import {
-  VORSORGE_FASSUNG, VORSORGE_TEXTE, vorsorgeFehlerText,
+  VORSORGE_FASSUNG, VORSORGE_SEITE_SCHALTER, VORSORGE_TEXTE, vorsorgeFehlerText,
   type VorsorgeLage, type VorsorgePartner, type VorsorgeStand, type VorsorgeTermin,
 } from "@shared/fiaon-vorsorge";
 import {
@@ -174,6 +174,14 @@ export async function hatBezahltesPaket(personId: number): Promise<boolean> {
   return !!r;
 }
 
+/** E-617: Ist die Terminseite für Kunden geöffnet? Nur „1“ öffnet; fehlt die Zeile oder klemmt das Lesen, bleibt sie zu. */
+export async function vorsorgeSeiteOffen(): Promise<boolean> {
+  try {
+    const [r] = (await sqlPool`SELECT value FROM fiaon_settings WHERE key = ${VORSORGE_SEITE_SCHALTER}`) as any[];
+    return String(r?.value ?? "").trim() === "1";
+  } catch { return false; }
+}
+
 /** E-617: die Themen der Terminseite, die mindestens ein aktiver Partner anbietet (ohne Partner alle). */
 async function themenAusPartnern(zeilen: AngebotZeile[]): Promise<typeof GESPRAECH_THEMEN> {
   const an = new Set<string>();
@@ -260,6 +268,8 @@ export async function vorsorgeLage(personId: number, opts: { kontext: VorsorgeKo
     return { ...leer, zeigen: true, hinweis: null, stand, termin, partner: await Promise.all(seins.map((z) => partnerFuerKunde(z, jetzt))) };
   }
   if (!(await hatBezahltesPaket(personId))) return leer;
+  // E-617: Bis Justin die Seite für Kunden öffnet, zeigt sie nur einen stehenden Termin (oben) — die Karte bleibt still.
+  if (!(await vorsorgeSeiteOffen())) return { ...leer, hinweis: opts.kontext === "karte" ? null : VORSORGE_TEXTE.keinPartner };
   const hart = kandidat.sperrCodes.filter((c) => c !== "kontakt");
   if (hart.length) return { ...leer, hinweis: hinweisFuer(hart) };
   if (opts.kontext === "karte" && (!partnerZeilen.length || stand === "abgelehnt")) return { ...leer, hinweis: null, stand };
@@ -323,6 +333,7 @@ export async function vorsorgeBuchen(personId: number, roh: Record<string, unkno
   const partnerZeilen = await koopVorsorgePartner(jetzt);
   if (!partnerZeilen.some((z) => Number(z.id) === angebotId)) return { ok: false, status: 404, error: vorsorgeFehlerText("partner") };
   if (!(await hatBezahltesPaket(personId))) return { ok: false, status: 409, error: VORSORGE_TEXTE.nichtMoeglich };
+  if (!(await vorsorgeSeiteOffen())) return { ok: false, status: 409, error: VORSORGE_TEXTE.keinPartner };
   const k = await koopKandidat(personId, sqlPool, jetzt);
   if (!k) return { ok: false, status: 404, error: VORSORGE_TEXTE.nichtMoeglich };
   if (k.sperrCodes.length) return { ok: false, status: 409, error: hinweisFuer(k.sperrCodes) };

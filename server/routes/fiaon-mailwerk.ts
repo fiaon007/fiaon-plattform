@@ -264,6 +264,24 @@ router.post("/chef/mailwerk/vorsorge/freigeben", requireChef("inhaber"), async (
   }
 });
 
+// E-617 (22.12.2026): Die Terminseite für Kunden öffnen oder schließen — NUR INHABER. Ein stehender Termin bleibt immer zu sehen.
+router.post("/chef/mailwerk/vorsorge/seite", requireChef("inhaber"), async (req: ChefRequest, res: Response) => {
+  try {
+    const an = req.body?.an === true;
+    const { sqlPool } = await import("../lib/db-pool");
+    const { VORSORGE_SEITE_SCHALTER } = await import("@shared/fiaon-vorsorge");
+    await sqlPool`INSERT INTO fiaon_settings (key, value, updated_at) VALUES (${VORSORGE_SEITE_SCHALTER}, ${an ? "1" : "0"}, NOW())
+                  ON CONFLICT (key) DO UPDATE SET value = ${an ? "1" : "0"}, updated_at = NOW()`;
+    if (!an) await (await import("../lib/fiaon-vorsorge-einladung")).vorsorgeAnhalten(await chefName(req));
+    const satz = an ? "Terminseite für Kunden geöffnet: Karte im Kundenbereich sichtbar, Buchen möglich." : "Terminseite für Kunden geschlossen (Mail damit ebenfalls angehalten).";
+    await chefProtokoll(req, "vorsorge-mail:seite", `${satz} — ${await chefName(req)}`);
+    res.json({ ok: true, meldung: satz });
+  } catch (err) {
+    console.error("[MAILWERK] Terminseite:", err);
+    res.status(500).json({ ok: false, error: "Das ging gerade nicht — bitte gleich noch einmal." });
+  }
+});
+
 router.post("/chef/mailwerk/vorsorge/anhalten", requireChef("geschaeftsfuehrung"), async (req: ChefRequest, res: Response) => {
   try {
     const V = await import("../lib/fiaon-vorsorge-einladung");

@@ -29,6 +29,7 @@ interface Stand {
   partner: { name: string; rolle: string; freieTermine: number; sperre: string | null }[];
   naechste: Record<VorsorgeKreis, { name: string; mail: string }[]>;
   trichter: { versandt: number; geoeffnet: number; ueberblick: number; gebucht: number };
+  seiteOffen?: boolean;
   protokoll: { zeit: string; text: string; wer: string }[];
   /** Gutachten 09.11.: nur der Inhaber gibt frei. */
   darfFreigeben?: boolean;
@@ -100,6 +101,14 @@ export default function MailwerkVorsorge({ testAdresse }: { testAdresse: string 
     setMeldung({ text: r.ok ? r.json.meldung : `Nicht freigegeben: ${r.json?.error ?? "Netzwerkfehler"}`, gut: r.ok });
     laden();
   }
+  async function seite(an: boolean) {
+    if (an && !window.confirm("Terminseite jetzt für Kunden öffnen?\n\nZahlende Kunden in Deutschland sehen dann im Kundenbereich die Karte und können selbst einen Termin buchen. Eine Mail geht dadurch nicht raus.")) return;
+    setBusy("seite"); setMeldung(null);
+    const r = await posten("/chef/mailwerk/vorsorge/seite", { an });
+    setBusy(null);
+    setMeldung({ text: r.ok ? r.json.meldung : `Ging nicht: ${r.json?.error ?? "Netzwerkfehler"}`, gut: r.ok });
+    laden();
+  }
   async function anhalten() {
     setBusy("halt"); setMeldung(null);
     const r = await posten("/chef/mailwerk/vorsorge/anhalten", {});
@@ -121,6 +130,11 @@ export default function MailwerkVorsorge({ testAdresse }: { testAdresse: string 
 
       {meldung && <div className={`mv-meldung${meldung.gut ? "" : " schlecht"}`} role="status">{meldung.text}</div>}
 
+      <div className="mv-status">
+        <span className={`mv-an${stand.seiteOffen ? " ja" : ""}`}>{stand.seiteOffen ? "SEITE OFFEN" : "SEITE ZU"}</span>
+        <span>{stand.seiteOffen ? "Kunden sehen die Karte im Kundenbereich und buchen selbst." : "Kunden sehen noch nichts. Der Partner sieht alles in seinem Bereich und in der Vorschau."}</span>
+        {darf && <button type="button" className={`mv-knopf${stand.seiteOffen ? " warn" : " haupt"}`} disabled={busy === "seite"} onClick={() => void seite(!stand.seiteOffen)}>{stand.seiteOffen ? "Für Kunden schließen" : "Für Kunden öffnen"}</button>}
+      </div>
       <div className="mv-status">
         <span className={`mv-an${e.an ? " ja" : ""}`}>{e.an ? "FREIGEGEBEN" : "AUS"}</span>
         <span>

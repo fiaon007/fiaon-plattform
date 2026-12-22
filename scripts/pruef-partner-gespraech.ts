@@ -106,6 +106,12 @@ async function teilB() {
     ok(!!pr.foto && !!(await P.gespraechFotoLesen(pr.foto.split("/").pop()!)) && !(await P.gespraechFotoLesen(pr.foto.split("/").pop()!.replace(/\.[0-9a-f]/, ".0"))), "Foto nur mit gültiger Signatur");
     const zs = await L.koopZeitenSetzen(await vertrag(), { dauerMin: 60, arten: ["telefon", "video", "vor_ort"], woche: Object.fromEntries([1, 2, 3, 4, 5, 6, 7].map((t) => [t, [{ von: "09:00", bis: "12:00" }, { von: "13:00", bis: "18:00" }]])) }, "Paul"); ok(zs.ok, "Zeiten mit Mittagspause gespeichert", zs);
 
+    console.log("\nB1b — Seite für Kunden zu (Vorgabe)");
+    await sqlPool`DELETE FROM fiaon_settings WHERE key = 'gespraech_kunden_an'`;
+    const zu = await V.vorsorgeLage(klara, { kontext: "karte" }); ok(!zu.zeigen && !zu.buchbar, "solange die Seite zu ist: keine Karte im Kundenbereich");
+    const zuB = await V.vorsorgeBuchen(klara, { angebotId, themen: ["sparen"], termin: "x", art: "telefon", einwilligung: true }, { quelle: "link", ip: null, userAgent: null }); ok(!zuB.ok, "… und keine Buchung über einen Link");
+    ok((await V.vorsorgeVorschauLage()).buchbar, "die Vorschau für den Partner läuft trotzdem");
+    await sqlPool`INSERT INTO fiaon_settings (key, value, updated_at) VALUES ('gespraech_kunden_an', '1', NOW()) ON CONFLICT (key) DO UPDATE SET value = '1'`;
     console.log("\nB2 — Kundin bucht zwei Themen, mit Nachricht und anderer Nummer");
     const meta = { quelle: "link" as const, ip: "84.1.2.3", userAgent: "Prüfstand" };
     let lage = await V.vorsorgeLage(klara, { kontext: "seite" }); const p = lage.partner.find((x) => x.angebotId === angebotId)!;
@@ -172,6 +178,7 @@ async function teilB() {
     ok((await P.ergebnisSetzen(await vertrag(), Number(k3.id), "gefuehrt")).ok && !(await P.ergebnisSetzen(await vertrag(), Number(k3.id), "abschluss")).ok, "Ergebnis eingetragen; nur bekannte Ergebnisse");
     const [vl] = (await sqlPool`SELECT note FROM fiaon_contact_log WHERE person_id = ${karl} ORDER BY id DESC LIMIT 1`) as any[]; ok(/Gespräch geführt \(Meldung des Partners, ohne Inhalte\)/.test(vl?.note ?? ""), "steht in der Akte, ohne Inhalte", vl?.note);
   } finally {
+    await sqlPool`DELETE FROM fiaon_settings WHERE key = 'gespraech_kunden_an'`.catch(() => null);
     if (angebotId) for (const t of ["fiaon_koop_kontakte", "fiaon_koop_einwilligungen"]) await sqlPool.unsafe(`DELETE FROM ${t} WHERE angebot_id = ${angebotId}`);
     if (firmaId) { await sqlPool`DELETE FROM fiaon_partner_verlauf WHERE firma_id = ${firmaId}`; await sqlPool`DELETE FROM fiaon_partner_dokumente WHERE firma_id = ${firmaId}`; await sqlPool`DELETE FROM fiaon_partner_firmen WHERE id = ${firmaId}`; }
     if (ids.length) { for (const t of ["fiaon_vorsorge_ueberblick", "fiaon_koop_einwilligungen", "fiaon_contact_log", "fiaon_applications"]) await sqlPool.unsafe(`DELETE FROM ${t} WHERE person_id = ANY('{${ids.join()}}'::int[])`); }

@@ -240,6 +240,12 @@ export function vorsorgeKreisAus(roh: unknown): VorsorgeKreis {
 
 /** Die Einstellungen in fiaon_settings — EXAKT diese Namen. Geschrieben nur über „Freigeben“/„Anhalten“ im Mailwerk. */
 export const VORSORGE_SCHALTER = { an: "vorsorge_mail_an", kreis: "vorsorge_mail_kreis", freigabe: "vorsorge_mail_freigabe" } as const;
+/**
+ * E-617 (22.12.2026): Die Terminseite für Kunden — VORGABE ZU. Solange sie zu ist, zeigt der Kundenbereich keine Karte, ein
+ * persönlicher Link bucht nichts, und Maras Mail lässt sich nicht freigeben. Ein stehender Termin bleibt immer zu sehen. Die Vorschau
+ * und der Partnerbereich laufen davon unabhängig (so sieht der Partner alles vorher). Geschrieben nur über das Mailwerk (Inhaber).
+ */
+export const VORSORGE_SEITE_SCHALTER = "gespraech_kunden_an" as const;
 export interface VorsorgeFreigabe { am: string; von: string; kreis: VorsorgeKreis; angehaltenAm: string | null; angehaltenVon: string | null }
 export interface VorsorgeEinstellungen { an: boolean; kreis: VorsorgeKreis; freigabe: VorsorgeFreigabe | null }
 /**

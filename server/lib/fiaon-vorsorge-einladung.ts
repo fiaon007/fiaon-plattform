@@ -299,6 +299,7 @@ export async function vorsorgeTuerSperre(personId: number | null, art: VorsorgeM
   if (!personId) return "Sperre: Vorsorge-Überblick nur an bekannte Kunden — ohne Person nicht.";
   const e = await vorsorgeEinstellungen();
   if (!e.an) return "Sperre: Die Mail „Ihr Vorsorge-Überblick“ ist nicht freigegeben (Chefbüro › Mailwerk) — nicht verschickt.";
+  if (!(await (await import("./fiaon-vorsorge")).vorsorgeSeiteOffen())) return "Sperre: Die Terminseite ist für Kunden noch zu (Chefbüro › Mailwerk) — nicht verschickt.";
   return vorsorgeSperre(personId, e.kreis, art);
 }
 
@@ -435,6 +436,8 @@ export interface VorsorgeChefStand {
   partner: { name: string; rolle: string; freieTermine: number; sperre: string | null }[];
   naechste: Record<VorsorgeKreis, { name: string; mail: string }[]>;
   trichter: { versandt: number; geoeffnet: number; ueberblick: number; gebucht: number };
+  /** E-617: die Terminseite für Kunden offen? */
+  seiteOffen: boolean;
   protokoll: { zeit: string; text: string; wer: string }[];
   testAdresse: string;
 }
@@ -504,6 +507,7 @@ export async function vorsorgeChefStand(): Promise<VorsorgeChefStand> {
     partner, naechste,
     trichter: { versandt: Number(t?.versandt ?? 0), geoeffnet: Number(t?.geoeffnet ?? 0), ueberblick: Number(t?.ueberblick ?? 0), gebucht: Number(t?.gebucht ?? 0) },
     protokoll, testAdresse: String(test?.[0]?.value ?? "").trim(),
+    seiteOffen: await (await import("./fiaon-vorsorge")).vorsorgeSeiteOffen(),
   };
 }
 
@@ -576,6 +580,8 @@ export async function vorsorgeFreigeben(kreisRoh: unknown, wer: string): Promise
   if (!(VORSORGE_KREISE as readonly string[]).includes(String(kreisRoh ?? ""))) return { ok: false, error: "Bitte zuerst einen Kreis wählen." };
   const kreis = vorsorgeKreisAus(kreisRoh);
   if (!(await partnerAktiv())) return { ok: false, error: "Es gibt keinen aktiven Vorsorge-Partner — ohne Partner hätte die Seite nichts zu buchen." };
+  const { vorsorgeSeiteOffen } = await import("./fiaon-vorsorge");
+  if (!(await vorsorgeSeiteOffen())) return { ok: false, error: "Erst die Terminseite für Kunden öffnen (Knopf darüber) — sonst führt die Mail auf eine geschlossene Seite." };
   const offen = (await vorsorgeKandidaten(kreis, 100_000, { ruecksicht: false })).length;
   if (!offen) return { ok: false, error: `Im Kreis „${VORSORGE_KREIS_TEXT[kreis].titel}“ wartet niemand mehr auf die Mail.` };
   const vorher = await vorsorgeEinstellungen();

@@ -1858,10 +1858,11 @@ export const RUNDGANG_GLOBAL_AUFTRAEGE: RundgangSchritt[] = [
     titel: "Geschäftspartner: jeder Partner mit allem, was dazugehört.",
     text: "Im Reiter „Geschäftspartner“ steht oben das Partner-CRM: Lieferanten, Kooperationspartner, Banken, Kanzleien. Das Suchfeld findet "
       + "sofort Namen, Kontakte, E-Mails, Telefonnummern, Tags und Verlaufseinträge. Ein Klick auf eine Karte öffnet die Akte: Überblick mit "
-      + "„Was steht an?“, Kontakte, Verlauf, Dokumente (Verträge mit Gültigkeit) und Aufgaben. „Aus E-Mail übernehmen“ liest eine eingefügte "
+      + "„Was steht an?“, E-Mails, Kontakte, Verlauf, Dokumente (Verträge mit Gültigkeit) und Aufgaben. „E-Mails“ zeigt den ganzen Mailwechsel "
+      + "mit allen Anhängen und füllt sich alle 15 Minuten von selbst (nur für den Inhaber). „Aus E-Mail ergänzen“ liest eine eingefügte "
       + "Mail oder Signatur und schlägt Partner, Kontakte, Konditionen, einen Verlaufseintrag und eine Aufgabe vor — gespeichert wird erst, "
       + "wenn du „Übernehmen“ drückst. Beim Tippen einer Adresse kommen Vorschläge. Darunter stehen wie bisher die Kooperationsverträge.",
-    tipp: "Ist die KI aus, wertet „Aus E-Mail übernehmen“ mit festen Regeln aus (E-Mail, Telefon, Website, Adresse, Signatur) — alles andere funktioniert ohne KI.",
+    tipp: "Ist die KI aus, wertet „Aus E-Mail ergänzen“ mit festen Regeln aus (E-Mail, Telefon, Website, Adresse, Signatur) — alles andere funktioniert ohne KI.",
   },
   {
     // E-580 (17.12.2026): Kontakt-Sperren. Ohne „ziel“ — es steht nur im Reiter „Kontakt-Sperren“ (und am Ablehnen im Prüfvorbehalt).

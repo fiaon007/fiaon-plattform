@@ -27,10 +27,15 @@ import {
   PARTNER_ARTEN, PARTNER_STATUS, VERLAUF_TYPEN, DOKUMENT_ARTEN, LAND_NAMEN, textFuer, firmenTreffer,
   type Kondition, type LageHinweis, type MailVorschlag, type Treffer, type AdressVorschlag,
 } from "@shared/fiaon-partner-crm";
+import { anzeigeName, lesefassung, zitatTrennen } from "@shared/fiaon-partner-post";
+import { groesse, hochladen, holen, senden, type Antwort } from "./partner-netz";
 import "@/styles/chef-partner-crm.css";
 import "@/styles/chef-partner-raum.css";
 // E-489 (09.11.2026): der Datenraum für Investoren als Reiter der Akte — erst geladen, wenn er geöffnet wird.
 const ChefDatenraum = lazy(() => import("./ChefDatenraum"));
+// E-627 (22.12.2026): der ganze Mailwechsel mit Anhängen. Kommt nur vom Server, wenn der Angemeldete ihn sehen darf (akte.post).
+const ChefPartnerPost = lazy(() => import("./ChefPartnerPost"));
+const PostDokumente = lazy(() => import("./ChefPartnerPost").then((m) => ({ default: m.PostDokumente })));
 
 // ── Antwortformen (wie der Server sie liefert) ─────────────────────────────
 type Karte = {
@@ -59,37 +64,20 @@ type Firma = {
 type Verlauf = { id: number; typ: string; am: string; titel: string; text: string; autor: string | null; kontaktId: number | null; dokumentId: number | null; dokumentTitel: string | null; erstelltAm: string };
 type Dokument = { id: number; art: string; titel: string; dateiname: string; mime: string; groesse: number; gueltigAb: string | null; gueltigBis: string | null; notiz: string; hochgeladenVon: string | null; erstelltAm: string };
 type Aufgabe = { id: number; titel: string; notiz: string; faelligAm: string | null; zustaendig: string; erledigtAm: string | null; erledigtVon: string | null; erstelltVon: string | null };
-type Akte = { firma: Firma; kontakte: Kontakt[]; verlauf: Verlauf[]; dokumente: Dokument[]; aufgaben: Aufgabe[]; koop: { id: number; ref: string; status: string; angenommenAm: string | null } | null; hinweise: LageHinweis[] };
-type Antwort = { ok: boolean; error?: string; meldung?: string; [k: string]: any };
+/** null = darf die Mails nicht sehen; anzahl 0 = es gibt keine. */
+type Post = { anzahl: number; dateien: number; am?: string; betreff?: string; von?: string; richtung?: "ein" | "aus"; anfang?: string };
+type Akte = { firma: Firma; kontakte: Kontakt[]; verlauf: Verlauf[]; dokumente: Dokument[]; aufgaben: Aufgabe[]; koop: { id: number; ref: string; status: string; angenommenAm: string | null } | null; hinweise: LageHinweis[]; post: Post | null };
 type Meldung = { gut: boolean; text: string } | null;
 type Schublade = { art: "akte"; id: number; tab?: Reiter } | { art: "firma-neu" } | { art: "kontakt-neu"; firmaId?: number | null; kontakt?: Kontakt } | { art: "mail"; firmaId?: number | null };
-type Reiter = "ueberblick" | "kontakte" | "verlauf" | "dokumente" | "aufgaben" | "datenraum";
+type Reiter = "ueberblick" | "post" | "kontakte" | "verlauf" | "dokumente" | "aufgaben" | "datenraum";
 
-// ── Netz ───────────────────────────────────────────────────────────────────
-async function holen(pfad: string): Promise<Antwort> {
-  try {
-    const r = await fetch(`${API}${pfad}`, { credentials: "include" });
-    const j = await r.json().catch(() => null);
-    if (r.status === 401) return { ok: false, error: "Die Anmeldung ist abgelaufen. Bitte neu anmelden." };
-    return j ?? { ok: false, error: `Antwort ${r.status} ohne Inhalt.` };
-  } catch { return { ok: false, error: "Keine Verbindung zum Server." }; }
-}
-async function senden(pfad: string, body: unknown): Promise<Antwort> {
-  try {
-    const r = await fetch(`${API}${pfad}`, { method: "POST", credentials: "include", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body ?? {}) });
-    return (await r.json().catch(() => null)) ?? { ok: false, error: `Antwort ${r.status} ohne Inhalt.` };
-  } catch { return { ok: false, error: "Keine Verbindung zum Server." }; }
-}
-async function hochladen(pfad: string, form: FormData): Promise<Antwort> {
-  try {
-    const r = await fetch(`${API}${pfad}`, { method: "POST", credentials: "include", body: form });
-    return (await r.json().catch(() => null)) ?? { ok: false, error: `Antwort ${r.status} ohne Inhalt.` };
-  } catch { return { ok: false, error: "Keine Verbindung zum Server." }; }
-}
+// ── Tage ───────────────────────────────────────────────────────────────────
 const heuteIso = () => {
   const t = new Date(); const z = (n: number) => String(n).padStart(2, "0");
   return `${t.getFullYear()}-${z(t.getMonth() + 1)}-${z(t.getDate())}`;
 };
+/** Zeitpunkt → Tag am Gerät, zum Vergleich mit den Tagesangaben im Verlauf. */
+const isoTagVon = (zeit: string) => { const t = new Date(zeit); const z = (n: number) => String(n).padStart(2, "0"); return `${t.getFullYear()}-${z(t.getMonth() + 1)}-${z(t.getDate())}`; };
 /** Für reine Tagesangaben (Verlauf): heute, gestern, vor n Tagen — keine Uhrzeit, die es nicht gibt. */
 const seitTag = (iso: string) => {
   const t = Math.round((new Date(`${heuteIso()}T12:00:00`).getTime() - new Date(`${iso}T12:00:00`).getTime()) / 86_400_000);
@@ -98,7 +86,6 @@ const seitTag = (iso: string) => {
   if (t < 60) return `vor ${t} Tagen`;
   return `am ${datum(iso)}`;
 };
-const groesse = (b: number) => (b >= 1024 * 1024 ? `${(b / 1024 / 1024).toLocaleString("de-DE", { maximumFractionDigits: 1 })} MB` : `${Math.max(1, Math.round(b / 1024))} KB`);
 const telefonZeile = (t: string, dw: string) => [t, dw ? `Durchwahl ${dw}` : ""].filter(Boolean).join(" · ");
 const adressZeile = (a: { strasse?: string; hausnummer?: string; adresszusatz?: string; plz?: string; ort?: string; region?: string; landCode?: string }) =>
   [[a.strasse, a.hausnummer].filter(Boolean).join(" "), a.adresszusatz, [a.plz, a.ort].filter(Boolean).join(" "), a.region, a.landCode ? LAND_NAMEN[a.landCode] ?? a.landCode : ""].filter(Boolean).join(", ");
@@ -123,10 +110,10 @@ export default function ChefGeschaeftspartner() {
   const [runde, setRunde] = useState(0);
   const [meldung, setMeldung] = useState<Meldung>(null);
   const [schublade, setSchubladeRoh] = useState<Schublade | null>(() => {
-    // E-489: ?akte=datenraum öffnet die Akte gleich im Reiter „Datenraum“ (Link aus der Meldung „NDA unterschrieben“).
+    // E-489: ?akte=datenraum öffnet die Akte gleich im Reiter „Datenraum“ (Link aus der Meldung „NDA unterschrieben“), ?akte=post die E-Mails.
     try {
       const q = new URLSearchParams(window.location.search); const id = Number(q.get("partner"));
-      return id > 0 ? { art: "akte", id, ...(q.get("akte") === "datenraum" ? { tab: "datenraum" as Reiter } : {}) } : null;
+      return id > 0 ? { art: "akte", id, ...(q.get("akte") === "datenraum" || q.get("akte") === "post" ? { tab: q.get("akte") as Reiter } : {}) } : null;
     } catch { return null; }
   });
   const [busy, setBusy] = useState<string | null>(null);
@@ -624,8 +611,8 @@ function AkteAnsicht({ id, startTab, liste, schliessen, geaendert, oeffne }: {
   const f = akte.firma;
   const offen = akte.aufgaben.filter((a) => !a.erledigtAm).length;
   const tabs: [Reiter, string, number | null][] = [
-    ["ueberblick", "Überblick", null], ["kontakte", "Kontakte", akte.kontakte.length], ["verlauf", "Verlauf", akte.verlauf.length],
-    ["dokumente", "Dokumente", akte.dokumente.length], ["aufgaben", "Aufgaben", offen], ["datenraum", "Datenraum", null],
+    ["ueberblick", "Überblick", null], ...(akte.post ? [["post", "E-Mails", akte.post.anzahl] as [Reiter, string, number]] : []), ["kontakte", "Kontakte", akte.kontakte.length], ["verlauf", "Verlauf", akte.verlauf.length],
+    ["dokumente", "Dokumente", akte.dokumente.length + (akte.post?.dateien ?? 0)], ["aufgaben", "Aufgaben", offen], ["datenraum", "Datenraum", null],
   ];
   return (
     <>
@@ -642,6 +629,7 @@ function AkteAnsicht({ id, startTab, liste, schliessen, geaendert, oeffne }: {
       <div className="gp-panel-inhalt">
         {meldung && <div className={`cm-meldung ${meldung.gut ? "" : "cg-rot"}`} role="status">{meldung.text}</div>}
         {tab === "ueberblick" && <UeberblickTab akte={akte} liste={liste} tun={tun} zuTab={setTab} />}
+        {tab === "post" && akte.post && <Suspense fallback={<Geruest zeilen={6} />}><ChefPartnerPost key={f.id} firmaId={f.id} geaendert={() => { setRunde((x) => x + 1); geaendert(); }} /></Suspense>}
         {tab === "kontakte" && <KontakteTab akte={akte} tun={tun} />}
         {tab === "verlauf" && <VerlaufTab akte={akte} tun={tun} />}
         {tab === "dokumente" && <DokumenteTab akte={akte} tun={tun} />}
@@ -672,6 +660,10 @@ function UeberblickTab({ akte, liste, tun, zuTab }: { akte: Akte; liste: Liste; 
   // Das letzte echte Ereignis — Statuswechsel und abgehakte Aufgaben stehen nur im Verlauf.
   const neuestes = akte.verlauf.find((v) => !/^(Status|Erledigt): /.test(v.titel));
 
+  // Ist die letzte Mail so jung wie der letzte Eintrag oder jünger, steht sie oben: Das sind die echten Worte, nicht unsere Notiz.
+  const mail = akte.post?.am && isoTagVon(akte.post.am) >= (neuestes?.am ?? "") ? akte.post : null;
+  const mailText = mail ? lesefassung(zitatTrennen(mail.anfang ?? "").neu) : "";
+
   if (bearbeiten) {
     return (
       <>
@@ -685,7 +677,14 @@ function UeberblickTab({ akte, liste, tun, zuTab }: { akte: Akte; liste: Liste; 
   }
   return (
     <>
-      {neuestes && (
+      {mail ? (
+        <div className="gpn-zuletzt" data-fiaon="letzte-nachricht">
+          <small>E-Mail {mail.richtung === "aus" ? "von uns" : `von ${anzeigeName(mail.von ?? "")}`} · {datumZeit(mail.am)}</small>
+          <h3>{mail.betreff}</h3>
+          <p>{mailText.length > 420 ? `${mailText.slice(0, 420).trimEnd()} …` : mailText}</p>
+          <button type="button" className="gp-link" onClick={() => zuTab("post")}>Alle E-Mails</button>
+        </div>
+      ) : neuestes && (
         <div className="gpn-zuletzt" data-fiaon="letzte-nachricht">
           <small>{textFuer(VERLAUF_TYPEN, neuestes.typ)} · {seitTag(neuestes.am)}</small>
           <h3>{neuestes.titel}</h3>
@@ -882,6 +881,7 @@ function DokumenteTab({ akte, tun }: { akte: Akte; tun: Tun }) {
   const [w, setW] = useState({ art: "vertrag", titel: "", gueltigAb: "", gueltigBis: "", notiz: "" });
   const [datei, setDatei] = useState<File | null>(null);
   const [busy, setBusy] = useState(false);
+  const [neu, setNeu] = useState(false);
   const feld = useRef<HTMLInputElement | null>(null);
   const heute = heuteIso();
   const ablegen = async () => {
@@ -893,11 +893,12 @@ function DokumenteTab({ akte, tun }: { akte: Akte; tun: Tun }) {
     fd.append("datei", datei);
     const r = await tun(hochladen("/chef/partner-crm/dokument", fd));
     setBusy(false);
-    if (r.ok) { setW({ art: w.art, titel: "", gueltigAb: "", gueltigBis: "", notiz: "" }); setDatei(null); if (feld.current) feld.current.value = ""; }
+    if (r.ok) { setW({ art: w.art, titel: "", gueltigAb: "", gueltigBis: "", notiz: "" }); setDatei(null); setNeu(false); if (feld.current) feld.current.value = ""; }
   };
   return (
     <>
-      <div className="gp-feld-block" data-fiaon="dokument-neu">
+      {!neu && <div className="gp-form-knoepfe" data-fiaon="dokument-neu"><button type="button" className="cg-knopf" onClick={() => setNeu(true)}>Dokument ablegen</button></div>}
+      {neu && <div className="gp-feld-block" data-fiaon="dokument-neu">
         <h3>Dokument ablegen</h3>
         <div className="gp-raster">
           <label className="gp-breit">Datei (PDF, JPG, PNG, HEIC — bis 15 MB)<input ref={feld} type="file" accept=".pdf,.jpg,.jpeg,.png,.heic,application/pdf,image/*" onChange={(e) => { const d = e.target.files?.[0] ?? null; setDatei(d); if (d && !w.titel) setW({ ...w, titel: d.name.replace(/\.[a-z0-9]+$/i, "") }); }} /></label>
@@ -910,10 +911,11 @@ function DokumenteTab({ akte, tun }: { akte: Akte; tun: Tun }) {
         <div className="gp-form-knoepfe">
           <button type="button" className="cg-knopf cg-knopf-haupt" disabled={busy || !datei} onClick={ablegen}>{busy ? "Lädt hoch …" : "Ablegen"}</button>
           {!datei && <span className="gp-fein">Erst eine Datei wählen.</span>}
+          <button type="button" className="cg-knopf" disabled={busy} onClick={() => { setNeu(false); setDatei(null); }}>Abbrechen</button>
           <span className="gp-fein">Ein Eintrag im Verlauf entsteht von selbst.</span>
         </div>
-      </div>
-      {akte.dokumente.length === 0 ? <p className="gp-leer">Noch kein Dokument.</p> : (
+      </div>}
+      {akte.dokumente.length === 0 && (akte.post?.dateien ?? 0) > 0 ? null : akte.dokumente.length === 0 ? <p className="gp-leer">Noch kein Dokument.</p> : (
         <ul className="gp-liste">
           {akte.dokumente.map((d) => {
             const abgelaufen = !!d.gueltigBis && d.gueltigBis < heute;
@@ -935,6 +937,7 @@ function DokumenteTab({ akte, tun }: { akte: Akte; tun: Tun }) {
           })}
         </ul>
       )}
+      {akte.post && akte.post.dateien > 0 && <Suspense fallback={null}><PostDokumente firmaId={akte.firma.id} /></Suspense>}
     </>
   );
 }

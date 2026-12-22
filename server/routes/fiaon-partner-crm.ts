@@ -18,11 +18,15 @@
 //   POST /chef/partner-crm/uebernehmen         bestätigter Vorschlag → speichern (eine Transaktion)
 //   GET  /chef/partner-crm/firma/:id/lage      „Was steht an?“
 //   GET  /chef/partner-crm/adresse?q=          Adressvorschläge beim Tippen
+//   GET  /chef/partner-crm/firma/:id/post      E-Mails: Gespräche und Dateien (nur Inhaber) · /post/:postId ein Gespräch
+//   POST /chef/partner-crm/firma/:id/post/abgleich   dieses Partners Postfächer sofort absuchen
+//   GET  /chef/partner-crm/post-datei/:id      eine Datei aus einer E-Mail
 // ═══════════════════════════════════════════════════════════════════════════
 import { Router, type Request, type Response, type NextFunction } from "express";
 import multer from "multer";
 import { sqlPool } from "../lib/db-pool";
 import { requireChef, type ChefRequest } from "./fiaon-chef-zugang";
+import { likeMuster, suchWoerter } from "@shared/fiaon-partner-crm";
 import { GLOBAL_DATEI_MAX_BYTES, globalDateinameKopf, globalMimeAuslieferbar } from "../lib/fiaon-global-bereich-regeln";
 import {
   partnerListe, partnerAkte, firmaAnlegen, firmaAendern, firmaArchivieren, kontaktSpeichern, kontaktEntfernen, verlaufAnlegen, verlaufEntfernen,
@@ -31,6 +35,9 @@ import {
 
 const router = Router();
 const wache = requireChef("leitung");
+// E-627: Die Mails stammen auch aus Justins eigenem Postfach. Lesen kann sie deshalb nur die Stufe „inhaber“.
+const postWache = requireChef("inhaber");
+const siehtPost = (req: Request) => (req as ChefRequest).chef?.stufe === "inhaber";
 
 /** Wer im Chefbüro handelt — Name für Verlauf und „erstellt von“. */
 async function wer(req: Request): Promise<string> {
@@ -66,11 +73,14 @@ router.get("/chef/partner-crm", wache, async (req, res) => {
   try {
     res.setHeader("Cache-Control", "private, no-store");
     const { kiStand } = await import("../lib/fiaon-partner-crm-ki");
+    const post = siehtPost(req) ? await import("../lib/fiaon-partner-post") : null;
+    const treffer = post && req.query.q ? await post.postTreffer(suchWoerter(req.query.q).map(likeMuster)) : undefined;
     const [liste, mitarbeiter, ki] = await Promise.all([
-      partnerListe({ q: req.query.q, art: req.query.art, status: req.query.status, archiv: req.query.archiv === "1" }),
+      partnerListe({ q: req.query.q, art: req.query.art, status: req.query.status, archiv: req.query.archiv === "1", postTreffer: treffer }),
       partnerMitarbeiter(),
       kiStand(),
     ]);
+    if (post) liste.firmen = post.listeMitPost(liste.firmen, await post.postLetzte());
     res.json({ ok: true, ...liste, mitarbeiter, ki });
   } catch (e) { fehler(res, "liste", e); }
 });
@@ -80,7 +90,9 @@ router.get("/chef/partner-crm/firma/:id", wache, async (req, res) => {
     res.setHeader("Cache-Control", "private, no-store");
     const akte = await partnerAkte(idAus(req.params.id));
     if (!akte) return res.status(404).json({ ok: false, error: "Diesen Partner gibt es nicht." });
-    res.json({ ok: true, akte });
+    const id = idAus(req.params.id);
+    const post = siehtPost(req) ? (await (await import("../lib/fiaon-partner-post")).postLetzte([id])).get(id) ?? { anzahl: 0 } : null;
+    res.json({ ok: true, akte: { ...akte, post } });
   } catch (e) { fehler(res, "akte", e); }
 });
 
@@ -92,6 +104,48 @@ router.get("/chef/partner-crm/firma/:id/lage", wache, async (req, res) => {
     const { lageZusammenfassen } = await import("../lib/fiaon-partner-crm-ki");
     res.json({ ok: true, ...(await lageZusammenfassen(akte)) });
   } catch (e) { fehler(res, "lage", e); }
+});
+
+// ── E-Mails (E-627) ──────────────────────────────────────────────────────────
+router.get("/chef/partner-crm/firma/:id/post", postWache, async (req, res) => {
+  try {
+    res.setHeader("Cache-Control", "private, no-store");
+    const { postUebersicht } = await import("../lib/fiaon-partner-post");
+    res.json({ ok: true, ...(await postUebersicht(idAus(req.params.id))) });
+  } catch (e) { fehler(res, "post", e); }
+});
+router.get("/chef/partner-crm/firma/:id/post/:postId", postWache, async (req, res) => {
+  try {
+    res.setHeader("Cache-Control", "private, no-store");
+    const { postGespraech } = await import("../lib/fiaon-partner-post");
+    const g = await postGespraech(idAus(req.params.id), idAus(req.params.postId));
+    if (!g) return res.status(404).json({ ok: false, error: "Dieses Gespräch gibt es nicht." });
+    res.json({ ok: true, gespraech: g });
+  } catch (e) { fehler(res, "post lesen", e); }
+});
+router.post("/chef/partner-crm/firma/:id/post/abgleich", postWache, async (req, res) => {
+  try {
+    const { partnerPostLauf } = await import("../lib/fiaon-partner-post");
+    const e = await partnerPostLauf({ firmaId: idAus(req.params.id), maxMs: 40_000 });
+    if (e.grund) return res.status(409).json({ ok: false, error: e.grund });
+    const neu = e.neu + e.verknuepft ? `${Math.max(e.neu, e.verknuepft)} neue ${Math.max(e.neu, e.verknuepft) === 1 ? "Mail" : "Mails"}` : "Nichts Neues";
+    res.json({ ok: true, meldung: e.zeitAus ? `${neu} — der Rest kommt in den nächsten Minuten von selbst.` : `${neu}. Alles ist auf Stand.` });
+  } catch (e) { fehler(res, "post abgleichen", e); }
+});
+router.get("/chef/partner-crm/post-datei/:id", postWache, async (req, res) => {
+  try {
+    const { postDatei } = await import("../lib/fiaon-partner-post");
+    const d = await postDatei(idAus(req.params.id));
+    if (!d) return res.status(404).json({ ok: false, error: "Diese Datei gibt es nicht." });
+    // Im Browser öffnen nur, was am INHALT als PDF oder Bild erkannt ist. Alles andere wird heruntergeladen, nie angezeigt.
+    const ansehbar = /^(application\/pdf|image\/(jpeg|png))$/.test(d.mime);
+    const art = ansehbar && req.query.laden !== "1" ? "inline" : "attachment";
+    res.setHeader("Content-Type", ansehbar ? d.mime : "application/octet-stream");
+    res.setHeader("Content-Disposition", `${art}; filename="${globalDateinameKopf(d.name)}"; filename*=UTF-8''${encodeURIComponent(d.name.replace(/[\r\n"\\/]/g, "_"))}`);
+    res.setHeader("Cache-Control", "private, no-store");
+    res.setHeader("X-Content-Type-Options", "nosniff");
+    res.end(d.inhalt);
+  } catch (e) { fehler(res, "post datei", e); }
 });
 
 router.get("/chef/partner-crm/adresse", wache, async (req, res) => {

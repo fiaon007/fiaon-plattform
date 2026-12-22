@@ -227,7 +227,7 @@ export interface PartnerKarte {
 }
 export interface KoopOhneAkte { angebotId: number; ref: string; status: string; name: string; email: string; telefon: string; ort: string }
 
-export async function partnerListe(ein: { q?: unknown; art?: unknown; status?: unknown; archiv?: boolean }, lauf: Lauf = sqlPool): Promise<{
+export async function partnerListe(ein: { q?: unknown; art?: unknown; status?: unknown; archiv?: boolean; postTreffer?: Map<number, string> }, lauf: Lauf = sqlPool): Promise<{
   firmen: PartnerKarte[]; kontakte: KontaktSicht[]; koopOhneAkte: KoopOhneAkte[]; zaehler: { gesamt: number; aktiv: number; ueberfaellig: number };
 }> {
   await ensurePartnerTabellen();
@@ -261,7 +261,7 @@ export async function partnerListe(ein: { q?: unknown; art?: unknown; status?: u
      WHERE ${ein.archiv ? lauf`f.archiviert_am IS NOT NULL` : lauf`f.archiviert_am IS NULL`}
        AND ${art ? lauf`f.art = ${art}` : lauf`TRUE`}
        AND ${status ? lauf`f.status = ${status}` : lauf`TRUE`}
-       AND ${bed}
+       AND (${bed} OR f.id = ANY(${Array.from(ein.postTreffer?.keys() ?? [])}))
      ORDER BY (f.status = 'beendet') ASC, GREATEST(COALESCE(lv.am, f.created_at::date), f.created_at::date) DESC, f.id DESC
      LIMIT 300`) as any[];
 
@@ -277,6 +277,7 @@ export async function partnerListe(ein: { q?: unknown; art?: unknown; status?: u
       const v = (await lauf`SELECT DISTINCT ON (firma_id) firma_id, titel, am FROM fiaon_partner_verlauf
                               WHERE firma_id = ANY(${idsOhneNamenstreffer}) AND entfernt_am IS NULL AND suchtext LIKE ${m} ORDER BY firma_id, am DESC`) as any[];
       for (const r of v) if (!fundstellen.has(Number(r.firma_id))) fundstellen.set(Number(r.firma_id), `Verlauf: ${r.titel}`);
+      for (const id of idsOhneNamenstreffer) { const b = ein.postTreffer?.get(id); if (b && !fundstellen.has(id)) fundstellen.set(id, `E-Mail: ${b}`); }
     }
   }
 

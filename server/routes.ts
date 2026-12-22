@@ -639,6 +639,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
     // E-337 (12.10.2026): Mara übernimmt den Faden — Antworten und Rückläufer rund um die Uhr (alle 10 Minuten);
     // Nachfassen nur im Fenster des Mail-Motors (E-458) und nur mit Schalter im Chefbüro.
     tageslauf('radar_post', async () => await (await import('./lib/fiaon-radar-faden')).radarPostLauf(), 10 * 60 * 1000, { beimStartNach: 420_000 });
+    // E-627 (22.12.2026): Partner-Post — Mails und Anhänge der Geschäftspartner an ihre Akten hängen (nur lesen im Postfach).
+    tageslauf('partner_post', async () => await (await import('./lib/fiaon-partner-post')).partnerPostLauf(), 15 * 60 * 1000, { beimStartNach: 120_000 });
     tageslauf('radar_versand', async () => await (await import('./lib/fiaon-radar-faden')).radarVersandLauf(), 10 * 60 * 1000, { beimStartNach: 600_000 });
     // E-458 (29.10.2026): der Mail-Motor — Mara bereitet rund um die Uhr vor (suchen, Chef finden, schreiben, Prüf-KI) und
     // legt fertige Mails in die Warteschlange; gesendet wird nur im Fenster, je Strom höchstens eine je Takt (Minutentakt,

@@ -102,6 +102,17 @@ export async function nachrichtenMitFaden(postfach: string, q: string, max = 100
   };
 }
 
+/** Die rohe Gmail-Antwort (format=full) — für Leser mit eigener Aufbereitung (E-627 Partner-Post: Cc, HTML, eingebettete Bilder). */
+export async function nachrichtRoh(postfach: string, id: string): Promise<any> {
+  return api(postfach, `/messages/${id}?format=full`);
+}
+
+/** Die Kennungen aller Nachrichten eines Fadens, älteste zuerst. */
+export async function fadenNachrichten(postfach: string, faden: string): Promise<string[]> {
+  const j = await api(postfach, `/threads/${faden}?format=minimal`);
+  return (j?.messages || []).map((m: any) => String(m.id));
+}
+
 /** Nur der Absender einer Nachricht (Kopfzeile From) — ohne Inhalt. Für den Abgleich mit Radar-Domänen. */
 export async function nachrichtAbsender(postfach: string, id: string): Promise<{ adresse: string; threadId: string }> {
   const j = await api(postfach, `/messages/${id}?format=metadata&metadataHeaders=From`);

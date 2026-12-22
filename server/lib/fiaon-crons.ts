@@ -568,6 +568,12 @@ export const LAUF_FOLGEN: Record<string, { zweck: string; folge: string; fenster
     folge: "Antworten von Firmen bleiben ungelesen im Postfach, Absagen landen nicht auf der Sperrliste, Interessenten warten auf eine Antwort — der B2B-Vertrieb verliert seine Leads.",
     fenster: 2,
   },
+  // E-627 (22.12.2026): Partner-Post — der Mailwechsel mit Anhängen an der Partner-Akte.
+  partner_post: {
+    zweck: "Partner-Post: Mails und Anhänge der Geschäftspartner aus unseren Postfächern an ihre Akte hängen (Chefbüro › Geschäftspartner › E-Mails); neue Partner werden einmal ganz abgesucht",
+    folge: "In den Partner-Akten fehlen neue Mails und Anhänge — wer dort nachsieht, kennt den letzten Stand nicht.",
+    fenster: 2,
+  },
   radar_versand: {
     zweck: "Firmen-Radar: zweimal kurz nachfassen (Tag 3, Tag 8) und Wiedervorlagen schreiben — im Fenster des Mail-Motors; erste Mails sendet seit E-458 allein der Mail-Motor",
     folge: "Angeschriebene Firmen bekommen kein Nachfassen, Wiedervorlagen bleiben liegen — und der Wächter der Verkaufsläufe sieht nicht mehr, ob erste Mails hinausgehen.",

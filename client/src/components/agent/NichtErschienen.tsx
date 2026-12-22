@@ -27,7 +27,7 @@
 // server/routes/fiaon-onboarding-bereich.ts). Er prüft sie; diese Datei
 // beschriftet sie.
 // ═══════════════════════════════════════════════════════════════════════════
-import { useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { api } from "@/pages/agent/shared";
 import "@/styles/office-onboarding.css";
 
@@ -110,14 +110,33 @@ export function NichtErschienenWahl({
   const [fehler, setFehler] = useState<string | null>(null);
 
   const zuKurz = !!gewaehlt?.notizPflicht && notiz.trim().length < NOTIZ_MINDEST;
+  // E-567: Was weiter unten aufgeht (der gewählte Grund) oder schiefgeht (Fehler), wird ins Bild geholt.
+  const id = useId();
+  const schrittRef = useRef<HTMLDivElement>(null);
+  const fehlerRef = useRef<HTMLParagraphElement>(null);
+  const ruhig = () => typeof window !== "undefined" && !!window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+  useEffect(() => {
+    if (!gewaehlt) return;
+    const raf = window.requestAnimationFrame(() => schrittRef.current?.scrollIntoView({ block: "nearest", behavior: ruhig() ? "auto" : "smooth" }));
+    return () => window.cancelAnimationFrame(raf);
+  }, [gewaehlt?.key]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { if (fehler) fehlerRef.current?.scrollIntoView({ block: "nearest", behavior: ruhig() ? "auto" : "smooth" }); }, [fehler]);
 
   const senden = async () => {
     if (!gewaehlt || zuKurz) return;
     setBusy(true); setFehler(null);
-    const r = await api(`/agent/onboarding/termine/${termin.id}/nicht-erschienen`, {
-      method: "POST",
-      body: JSON.stringify({ grund: gewaehlt.key, notiz: notiz.trim() || undefined }),
-    });
+    let r: any;
+    try {
+      r = await api(`/agent/onboarding/termine/${termin.id}/nicht-erschienen`, {
+        method: "POST",
+        body: JSON.stringify({ grund: gewaehlt.key, notiz: notiz.trim() || undefined }),
+      });
+    } catch {
+      // E-567: Netz weg — vorher hing der Knopf auf „Läuft …“. Jetzt steht der Grund da, und nichts ist gespeichert.
+      setBusy(false);
+      setFehler("Keine Verbindung zum Server – nichts gespeichert. Bitte noch einmal versuchen.");
+      return;
+    }
     setBusy(false);
     if (!r.ok) {
       // Der Grund WÖRTLICH — „hat nicht geklappt“ erzeugt genau die Rückfrage,
@@ -132,7 +151,7 @@ export function NichtErschienenWahl({
     <div className="ob-ne">
       <span className="ob-ne-frage">Warum ist das Gespräch nicht zustande gekommen?</span>
 
-      <div className="ob-ne-wege">
+      <div className="ob-ne-wege" role="group" aria-label="Grund wählen">
         {GRUENDE.map((g) => (
           <button key={g.key} type="button" aria-pressed={gewaehlt?.key === g.key}
                   className={`ob-ne-weg${gewaehlt?.key === g.key ? " an" : ""}${g.ohneMail ? " still" : ""}`}
@@ -144,16 +163,17 @@ export function NichtErschienenWahl({
       </div>
 
       {gewaehlt && (
-        <div className="ob-ne-schritt">
-          <p className="ob-ne-satz">{gewaehlt.satz(termin.name)}</p>
+        <div className="ob-ne-schritt" ref={schrittRef}>
+          <p className="ob-ne-satz" id={`${id}-satz`}>{gewaehlt.satz(termin.name)}</p>
           <textarea className="ob-feld" rows={2} value={notiz}
                     onChange={(e) => { setNotiz(e.target.value); setFehler(null); }}
                     aria-label="Notiz zum Vorgang"
+                    aria-describedby={gewaehlt.notizPflicht ? `${id}-satz ${id}-zaehler` : `${id}-satz`}
                     placeholder={gewaehlt.notizPflicht
                       ? "Was hat der Kunde gesagt? (nötig)"
                       : "Notiz für die Akte (freiwillig)"} />
           {gewaehlt.notizPflicht && (
-            <small className="ob-ne-zaehler" data-fehlt={zuKurz ? "ja" : undefined}>
+            <small className="ob-ne-zaehler" id={`${id}-zaehler`} data-fehlt={zuKurz ? "ja" : undefined} aria-live="polite">
               {zuKurz ? `Noch ${NOTIZ_MINDEST - notiz.trim().length} Zeichen` : "Steht danach in der Akte."}
             </small>
           )}
@@ -165,7 +185,7 @@ export function NichtErschienenWahl({
               anderer Grund
             </button>
           </div>
-          {fehler && <p className="ob-ne-fehler" role="alert">{fehler}</p>}
+          {fehler && <p className="ob-ne-fehler" role="alert" ref={fehlerRef}>{fehler}</p>}
         </div>
       )}
 

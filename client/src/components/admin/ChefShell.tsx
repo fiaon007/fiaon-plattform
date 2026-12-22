@@ -1,32 +1,34 @@
 // ═══════════════════════════════════════════════════════════════════════════
-// ChefShell — die dunkle AdminShell des Chefbüros (24.08.2026)
-// Bezug: CHEFBUERO_PLAN_2026-08-24.md §2.3 (E-053), Scheibe 2 — Parallelbetrieb.
+// ChefShell — der Rahmen des EINEN Chefbüros (E-568, 21.12.2026)
 //
-// Das Chefbüro ist das Spiegelbild des Office in Chef-Perspektive: dieselbe
-// Formensprache (dunkles Glas, Inter, Blau, Bühne), aber EIGENE Klassen (.cb-,
-// chefbuero.css) und EIGENE Routen /chef und /chef/<raum>. Die bestehende
-// helle AdminShell bleibt unangetastet; jeder der 8 Räume zeigt ZUNÄCHST eine
-// Glas-Kachelliste seiner Unterpunkte und verlinkt auf die BESTEHENDEN
-// /admin/*-Seiten — nichts wird nachgebaut. Bühnenbild vorerst
-// /office/schreibtisch.jpg als Platzhalter; eigene Szenen (Tresor, Kundenhalle,
-// Teamdeck, Funkraum, Hörsaal, Redaktion, Maschinenraum) kommen später.
+// Justin: „Das gesamte Chef- und Admin-Büro ist 100 % ausgelegt auf Global … es muss wirklich geil sein, darin zu
+// arbeiten“ und „ich will nicht, dass alles so kompliziert und unbrauchbar ist“.
 //
-// Rechte (Plan §2.2): 'leitung' sieht die Räume Geld und System ausgegraut
-// mit Schloss — die UI blendet aus, der Server erzwingt (spätere Scheibe).
-// Justin wird geduzt, wie Mitarbeiter untereinander.
+// · Leiste links wie im neuen Office (gleiche Klassen .on-…, office-neu.css): sechs Bereiche, darin die Räume; nur der
+//   offene Bereich ist aufgeklappt. Ganz unten, klein und grau, EIN Eintrag „Privatkunden“.
+// · Privatkunden sind abgeschirmt: Wer dort ist, sieht ihre eigene Leiste und „Zurück zum Chefbüro“ — sonst nichts davon.
+// · Kopf je Raum: Name, ein einfacher Satz, die Reiter. Jeder Reiter hat seine gewohnte Adresse (chefbuero-raeume.ts).
+// · Handy: Kopf mit Marke, Suche, Menü; das Menü kommt als Blatt von unten.
+// Alles, was der alte Rahmen konnte, ist da: Suche ⌘K, Justin-Chat (nur Inhaber), Telefon, KI- und WhatsApp-Band,
+// Zahl „Neues vom Kunden“, Kurzmodus, Rollrahmen, Vollfläche für WhatsApp, Stufe, Abmelden.
+//
+// Rechte: Die Oberfläche blendet aus, der Server erzwingt. CHEF_RAEUME bleibt die Liste der Adressen /chef/<raum>.
 // ═══════════════════════════════════════════════════════════════════════════
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
-import { Link } from "wouter";
+import { Link, useLocation } from "wouter";
 import {
-  Gem,
+  Gem, ArrowLeft, PanelLeftClose, PanelLeftOpen, Sun, UserRound,
   LayoutDashboard, Landmark, Users, Handshake, Send, GraduationCap, FileText,
-  Settings, Lock, Menu, X, LogOut, Search, ChevronRight, ListChecks, CreditCard,
-  Receipt, Banknote, Copy, Wallet, TrendingUp, CalendarClock, Target, Map,
-  PiggyBank, ScrollText, UserPlus, BookOpen, Sparkles, Activity, History, Scale,
-  MailCheck, MessageSquare,
+  Settings, Lock, Menu, X, LogOut, Search, ChevronRight, Sparkles, MessageSquare, Target, ArrowUpRight, ListChecks, Mail,
+  CalendarClock, PhoneCall, TrendingUp, Banknote, PiggyBank, UserPlus, Megaphone, Copy,
   Wrench, Table2, Receipt as ReceiptIcon, LibraryBig, Eye, RotateCcw, Globe2, Bot, Building2, Compass,
 } from "lucide-react";
 import { seitenFuerRaum, chefPfad, type ChefSeite } from "./chef-seiten";
+import {
+  BEREICHE, PRIVAT_LABEL, PRIVAT_PFAD, raeumeVon, raumVon, stufeReicht, tabKey, tabPfad, tabsFuer,
+  type BereichKey, type ChefStufe, type ChefTab, type ChefbueroRaum, type Ort,
+} from "./chefbuero-raeume";
+import { MeldungAnbieter } from "@/pages/agent/OfficeNeuRahmen";
 import { KiPauseBand } from "./ChefKiPause";
 import { agentSitzung } from "@/lib/office-zustand";
 import { WaPauseBand } from "./ChefWaPause";
@@ -34,24 +36,13 @@ import { WaPauseBand } from "./ChefWaPause";
 import { ChefSuche } from "./ChefSuche";
 import { justinChatOeffnen } from "@/lib/justin-chat";
 import "@/styles/chefbuero.css";
-import "@/styles/chefbuero-seiten.css";
-// 08.10.2026 (Justin): Glas-Design — eine Schicht über allen Raum-Stilen, aktiv über .cb-glas (chefbuero-glas.css).
-import "@/styles/chefbuero-glas.css";
-// E-345: Apple-Bühne (Milchglas, Systemschrift, Sperrbildschirm-Startseite) — nur aktiv mit .cb-apple.
-import "@/styles/chefbuero-apple.css";
-// 22.10.2026 (Justin: „es passt auf keiner Seite") — die Handy-Schicht zuletzt: Raster mit Untergrenze, 16 px Rand, Muster ≤ 640 px.
+// E-568: dieselben Farben und Leisten-Teile wie das Office; danach die neutrale Schicht über allen übernommenen Seiten.
+import "@/styles/office-neu.css";
+import "@/styles/office-bausteine.css";
 import "@/styles/chefbuero-handy.css";
-import { FiaonWortmarke } from "@/components/marke/FiaonWortmarke";
-
-/** Glaskarten mit Zeiger-Licht — dieselbe Liste wie die Glaskarten-Regel in chefbuero-glas.css. */
-const GLAS_LICHT_KARTEN = [
-  ".lm-kopf", ".lm-alarm", ".lm-zeile", ".lm-vorlage", ".cm-takt", ".mara-glas", ".pm-tafel", ".pv-meldung", ".cr-stapel",
-  ".cr-segment", ".so-insel", ".so-schalter", ".tk-suche", ".tk-email", ".tk-nb-fall", ".tk-ki-wunsch", ".tk-ki-text",
-  ".tk-mail-text", ".tk-mail-anhang", ".tk-mail-fertig", ".tk-rueckrufe", ".tk-deine", ".tk-akte", ".tk-blatt", ".tk-meldung",
-  ".cz-hero", ".cz-block", ".cz-karte", ".cb-kachel", ".cb-hinweis", ".cl-karte", ".cl-klemmer", ".cl-verlauf", ".cl-team",
-  ".cl-tab-huelle", ".cl-fehler", ".cw-werkzeug", ".cw-meldung", ".cw-tabelle-rahmen", ".cw-pruefung", ".ck-suche", ".cw-stapel",
-  ".cbes-aergerkarte", ".cb-rang", ".cb-gratulation", ".kip-karte", ".sv-gruppe",
-].join(", ");
+import "@/styles/chefbuero-neutral.css";
+import "@/styles/chef-geteilt-hell.css";
+import "@/styles/chefbuero-neu.css";
 
 /** E-342 Kurzmodus: welche Elemente als ERKLÄRUNG gelten (nicht als Inhalt) — und wo nie gekürzt wird. */
 const KURZ_ZIELE = [
@@ -61,8 +52,7 @@ const KURZ_ZIELE = [
 const KURZ_NIE = "[data-volltext], [role='dialog'], table, textarea, pre, blockquote, [contenteditable='true'], .cb-hinweis, .cbk-schleier, .cge-hilfe";
 const KURZ_AB_ZEICHEN = 150;
 
-export type ChefStufe = "inhaber" | "geschaeftsfuehrung" | "leitung";
-const RANG: Record<ChefStufe, number> = { inhaber: 3, geschaeftsfuehrung: 2, leitung: 1 };
+export type { ChefStufe } from "./chefbuero-raeume";
 export const STUFEN_NAME: Record<ChefStufe, string> = {
   inhaber: "Inhaber",
   geschaeftsfuehrung: "Geschäftsführung",
@@ -121,6 +111,26 @@ export const CHEF_GRUPPEN: { key: ChefGruppe; label: string }[] = [
 
 /** Die Räume des Chefbüros, in der Reihenfolge des Menüs. */
 export const CHEF_RAEUME: ChefRaum[] = [
+  // ── E-568 (21.12.2026) ──────────────────────────────────────────────────
+  // /chef öffnet „Heute“ (ChefHeute): der EINE nächste Schritt, wer wartet, wenige Zahlen. Die Global-Lage mit allen
+  // Zahlen, Feed, News und Steuerung steht als zweiter Reiter daneben (/chef/cockpit).
+  {
+    key: "heute", label: "Heute", Icon: Sun, mindest: "leitung", gruppe: "heute",
+    satz: "Was als Nächstes dran ist — ein Klick, und du bist dabei.",
+    punkte: [],
+  },
+  // /chef/global-regeln: der Global-Block, der bisher mitten auf der Privat-Seite „Rückholung“ stand (dieselbe Stufe).
+  {
+    key: "global-regeln", label: "Regeln FIAON Global", Icon: Settings, mindest: "geschaeftsfuehrung", gruppe: "system",
+    satz: "Wer die Gespräche führt, wie viele am Tag, Provision und Steuer.",
+    punkte: [],
+  },
+  // /chef/privat: die Übersicht des abgeschirmten Privatkunden-Bereichs (ChefPrivat).
+  {
+    key: "privat", label: "Privatkunden", Icon: UserRound, mindest: "leitung", gruppe: "kunden",
+    satz: "Alles aus dem Privatgeschäft — hier nachsehen, wenn du es brauchst.",
+    punkte: [],
+  },
   // ── Heute ───────────────────────────────────────────────────────────────
   // E-508 (12.11.2026): die Global-Lage ist der ERSTE Raum — /chef öffnet sie. Auftragswert draußen, Fixkosten-Deckung,
   // „Wir warten auf“, der nächste Schritt je Mandant und der Feed der Woche. Justin hat neue Räume für Global
@@ -260,65 +270,7 @@ export const CHEF_RAEUME: ChefRaum[] = [
 
 /** Darf diese Stufe den Raum betreten? */
 export function raumErlaubt(raum: ChefRaum, stufe: ChefStufe): boolean {
-  return RANG[stufe] >= RANG[raum.mindest];
-}
-
-/** E-342: die Seiten eines Raums, die diese Stufe öffnen darf — ohne reine Suchziele (Kundenakte). */
-function raumSeitenFuer(raumKey: string, darf: (m?: ChefStufe) => boolean): ChefSeite[] {
-  return seitenFuerRaum(raumKey).filter((s) => !s.ohneKachel && darf(s.mindest));
-}
-
-// ═══════════════════════════════════════════════════════════════════════════
-// DIE WEGELEISTE (E-342, 12.10.2026)
-//
-// Justin: „wie finde ich zu /chef/s/firmen-radar? … ich brauche für alles eine
-//          Verlinkung, dass wirklich jede Seite auch genutzt wird — man muss so
-//          ‚geführt werden'."
-// Über jeder Seite stehen alle Seiten ihres Raums als Reiter (der Raum selbst
-// zuerst), unter jeder Seite „Weiter: …" zur nächsten. Das Menü ist meist
-// eingeklappt — die Leiste ist der Weg, der immer sichtbar ist.
-// ═══════════════════════════════════════════════════════════════════════════
-export function RaumWege({ raum, stufe, aktivSlug }: { raum: ChefRaum; stufe: ChefStufe; aktivSlug: string | null }) {
-  const seiten = raumSeitenFuer(raum.key, (m) => !m || RANG[stufe] >= RANG[m]);
-  if (!seiten.length) return null;
-  return (
-    <nav className="cb-wege" aria-label={`Seiten im Raum ${raum.label}`}>
-      <Link href={`/chef/${raum.key}`} className={`cb-weg raum${aktivSlug ? "" : " an"}`} aria-current={aktivSlug ? undefined : "page"}>
-        <raum.Icon size={14} strokeWidth={1.75} />{raum.label}
-      </Link>
-      {seiten.map((x) => (
-        <Link key={x.slug} href={chefPfad(x)} className={`cb-weg${aktivSlug === x.slug ? " an" : ""}`} aria-current={aktivSlug === x.slug ? "page" : undefined}>
-          {x.kurz ?? x.label}
-        </Link>
-      ))}
-    </nav>
-  );
-}
-
-// ═══════════════════════════════════════════════════════════════════════════
-// DIE APPLE-BÜHNE (E-345, 13.10.2026) — Vorschau
-//
-// Justin: „schau dir das Apple-Design an (Sperrbildschirm) — genau so will ich es vom Glaseffekt,
-//          und finde ein besseres Hintergrundvideo, das im Loop läuft und transparent hinten liegt."
-// Drei Bühnen (Higgsfield, Archiv 08_Medien_Higgsfield/2026-10-13_Chefbuero_Apple_Hintergrund):
-// alpen · erde · glas. Wählbar über ?buehne=<name> (gemerkt im Browser), ?buehne=aus = bisheriges Kristall.
-// Mit Bühne trägt die Hülle die Klasse .cb-apple (chefbuero-apple.css): Milchglas, Systemschrift, Startseite
-// wie der Sperrbildschirm. Der Film pausiert im Hintergrund-Tab; ruhige Seiten und „Bewegung reduzieren“
-// bekommen das Standbild (E-252: kein Dauerfilm unter dem Glas der Steuerpulte).
-// ═══════════════════════════════════════════════════════════════════════════
-export const CHEF_BUEHNEN = ["alpen", "erde", "glas"] as const;
-export type ChefBuehne = typeof CHEF_BUEHNEN[number];
-/** E-346 (13.10.2026): Justin hat gewählt — „Die Alpen gefallen mir am besten". Alpen ist die Bühne für alle. */
-export const STANDARD_BUEHNE: ChefBuehne = "alpen";
-function buehneWaehlen(): ChefBuehne | null {
-  try {
-    const q = new URLSearchParams(window.location.search).get("buehne");
-    if (q === "aus") { window.localStorage.setItem("chef-buehne-2", "aus"); return null; }
-    if (q && (CHEF_BUEHNEN as readonly string[]).includes(q)) { window.localStorage.setItem("chef-buehne-2", q); return q as ChefBuehne; }
-    const m = window.localStorage.getItem("chef-buehne-2");
-    if (m === "aus") return null;
-    return m && (CHEF_BUEHNEN as readonly string[]).includes(m) ? (m as ChefBuehne) : STANDARD_BUEHNE;
-  } catch { return STANDARD_BUEHNE; }
+  return stufeReicht(stufe, raum.mindest);
 }
 
 /** Office-Sitzung derselben Person sicherstellen und melden — das Telefon (SoftphoneHost) hängt daran. */
@@ -346,54 +298,146 @@ async function telefonImChefbuero(): Promise<void> {
   } catch { /* ohne Telefon weiter — das Chefbüro selbst bleibt bedienbar */ }
 }
 
-export function ChefShell({ stufe, name, titel, raumKey, onAbmelden, children, ruhigeHuelle = false, vollflaeche = false, stillerGrund = false, seiteSlug = null, volltext = false }: {
-  stufe: ChefStufe; name: string | null; raumKey: string;
-  /** E-342: die offene Seite (/chef/s/<slug>) — markiert ihren Unterpunkt im Menü. */
-  seiteSlug?: string | null;
+/** Das Zeichen je Raum — nur Anzeige, der Plan selbst bleibt reine Daten. */
+const RAUM_ICON: Record<string, any> = {
+  heute: Sun, aufgaben: ListChecks, post: Mail, termine: CalendarClock, assistent: Sparkles,
+  leads: PhoneCall, angebote: FileText, kunden: Building2, partner: Handshake, akquise: Target, website: Globe2,
+  eingang: Landmark, zahlungen: ReceiptIcon, ueberblick: TrendingUp, auszahlungen: Banknote, banking: Lock, investoren: PiggyBank,
+  "ki-team": Bot, mara: MessageSquare, aras: PhoneCall, automatik: Send,
+  mitarbeiter: Users, "neue-leute": UserPlus, austausch: Megaphone, academy: GraduationCap,
+  einstellungen: Settings, werkstatt: Wrench, verzeichnis: LibraryBig,
+  "p-start": LayoutDashboard, "p-kunden": Users, "p-lage": TrendingUp, "p-anrufen": PhoneCall, "p-nachfass": RotateCcw, "p-mail": Mail, "p-auskunft": FileText, "p-pflege": Copy,
+};
+const BEREICH_ICON: Record<string, any> = { heute: Sun, global: Globe2, geld: Landmark, ki: Bot, team: Users, system: Settings };
+/** Diese Bereiche stehen immer offen — dort wird gearbeitet. Die übrigen klappen auf, wenn man sie braucht. */
+const IMMER_OFFEN: BereichKey[] = ["heute", "global"];
+
+/** Erster Reiter eines Raums, den diese Stufe öffnen darf. */
+const ersterTab = (r: ChefbueroRaum, stufe: ChefStufe): ChefTab | undefined => tabsFuer(r, stufe)[0];
+
+/**
+ * Zwei leise Zahlen aus den vorhandenen Zählern (/admin/hub/badges): deine offene Liste — und was privat wartet
+ * (gemeldete, noch nicht geprüfte Zahlungen). Kein Fehler, kein Ladebalken: Klappt es nicht, bleibt die alte Zahl.
+ */
+function useZaehler(): { privat: number; liste: number } {
+  const [z, setZ] = useState({ privat: 0, liste: 0 });
+  useEffect(() => {
+    let weg = false;
+    const holen = () => {
+      if (document.visibilityState !== "visible") return;
+      fetch("/api/fiaon/admin/hub/badges", { credentials: "include" })
+        .then((r) => (r.ok ? r.json() : null))
+        .then((j) => { if (!weg && j?.ok) setZ({ privat: Math.max(0, Number(j.badges?.zahlungen) || 0), liste: Math.max(0, Number(j.badges?.todoOffen) || 0) }); })
+        .catch(() => { /* leise */ });
+    };
+    const erst = window.setTimeout(holen, 1500); // nach dem ersten Bild — die Seite geht vor
+    const uhr = window.setInterval(holen, 5 * 60_000);
+    return () => { weg = true; window.clearTimeout(erst); window.clearInterval(uhr); };
+  }, []);
+  return z;
+}
+
+/**
+ * Neuer Ort → oben anfangen; mit „Zurück“/„Vor“ dorthin, wo man war. Gerollt wird #root, nicht das Fenster.
+ * Die Stelle steht je Adresse im sessionStorage (dieser Tab): /chef/<raum> und /chef/s/<seite> sind verschiedene Routen, die
+ * Hülle entsteht dabei neu — ein Merker in React wäre weg. Wiederhergestellt wird erst, wenn der Inhalt hoch genug ist
+ * (kurz nachprüfen, höchstens 1,5 s; wer selbst rollt, beendet das Warten).
+ */
+const ROLL = "cbn-roll:";
+const adresse = () => `${window.location.pathname}${window.location.search}`;
+const bildlauf = { zurueckZu: null as string | null, an: false, uhr: 0, gezeigt: { hier: "", am: 0 } };
+function rollMerken(wurzel: HTMLElement) {
+  if (bildlauf.zurueckZu || !document.querySelector(".cbn .cb-szene > *") || document.querySelector(".cbn .on-blatt")) return; // während des Wiederherstellens und ohne Inhalt nichts merken
+  try { window.sessionStorage.setItem(ROLL + adresse(), String(Math.round(wurzel.scrollTop))); } catch { /* privates Fenster */ }
+}
+/** Die gemerkte Stelle dieser Adresse wiederherstellen — sobald der Inhalt hoch genug ist, höchstens 1,5 s lang. */
+function wiederherstellen(wurzel: HTMLElement, hier: string) {
+  window.clearInterval(bildlauf.uhr);
+  let ziel = 0;
+  try { ziel = Number(window.sessionStorage.getItem(ROLL + hier) || 0); } catch { /* egal */ }
+  if (!ziel) { bildlauf.zurueckZu = null; wurzel.scrollTop = 0; return; }
+  const start = Date.now();
+  let aus = false;
+  const halt = () => { aus = true; };
+  wurzel.addEventListener("wheel", halt, { passive: true, once: true });
+  wurzel.addEventListener("touchstart", halt, { passive: true, once: true });
+  window.addEventListener("keydown", halt, { once: true });
+  wurzel.addEventListener("pointerdown", halt, { passive: true, once: true });
+  const versuch = () => {
+    const fertig = aus || Date.now() - start > 1600 || adresse() !== hier;
+    if (!fertig && wurzel.scrollHeight - wurzel.clientHeight >= ziel - 2) {
+      // Bis zum Ende der 1,5 s festhalten: Lädt die Seite ihre Daten nach, wird sie kurz kürzer, und der Browser schöbe die Stelle nach oben.
+      if (Math.abs(wurzel.scrollTop - ziel) > 2) wurzel.scrollTop = ziel;
+    }
+  };
+  versuch();
+  bildlauf.uhr = window.setInterval(versuch, 80);
+}
+function useBildlauf(pfad: string) {
+  useEffect(() => {
+    const wurzel = document.getElementById("root");
+    if (!wurzel || bildlauf.an) return;
+    bildlauf.an = true;
+    let takt = 0;
+    const rollt = () => { if (!takt) takt = window.setTimeout(() => { takt = 0; rollMerken(wurzel); }, 120); };
+    // „Zurück“/„Vor“: Der Router zeichnet die Seite manchmal schon, bevor dieses Ereignis hier ankommt — dann gleich wiederherstellen.
+    const pop = () => {
+      const hier = adresse();
+      bildlauf.zurueckZu = hier;
+      if (bildlauf.gezeigt.hier === hier && Date.now() - bildlauf.gezeigt.am < 600) wiederherstellen(wurzel, hier);
+    };
+    wurzel.addEventListener("scroll", rollt, { passive: true });
+    window.addEventListener("popstate", pop, true);
+    return () => { bildlauf.an = false; if (takt) window.clearTimeout(takt); wurzel.removeEventListener("scroll", rollt); window.removeEventListener("popstate", pop, true); };
+  }, []);
+  useLayoutEffect(() => {
+    const wurzel = document.getElementById("root");
+    if (!wurzel) return;
+    const hier = adresse();
+    bildlauf.gezeigt = { hier, am: Date.now() };
+    if (bildlauf.zurueckZu === hier) { wiederherstellen(wurzel, hier); return; }
+    window.clearInterval(bildlauf.uhr); bildlauf.zurueckZu = null;
+    wurzel.scrollTop = 0; // neuer Ort: oben anfangen
+  }, [pfad]);
+}
+
+export function ChefShell({ stufe, name, titel, ort, raumKey, onAbmelden, children, vollflaeche = false, seiteSlug = null, volltext = false }: {
+  stufe: ChefStufe; name: string | null;
+  /** Wo man ist: Raum, Reiter, Bereich (chefbuero-raeume.ts › ortFinden). */
+  ort: Ort;
+  /** Schlüssel des alten Raums und der offenen Seite — Schlüssel für Seitenwechsel, Kurzmodus und Rollrahmen. */
+  raumKey: string; seiteSlug?: string | null;
   /** E-342: Auf dieser Seite ist langer Text Inhalt (Chats, Mails) — der Kurzmodus kürzt nichts. */
   volltext?: boolean;
   onAbmelden: () => void; children: ReactNode;
-  /** Anzeigetitel der Person (admin_titel) — ersetzt im Kopf den Stufennamen. */
+  /** Anzeigetitel der Person (admin_titel) — ersetzt den Stufennamen. */
   titel?: string | null;
-  /**
-   * E-252 (28.09.2026): Die offene Seite trägt `ruhig` (chef-seiten.tsx) —
-   * Kopf und Raumleiste kleben nicht und sind matt (Klasse `cb-ruhig`,
-   * chefbuero.css), und der Grund ist ein stehender Navy-Verlauf statt des
-   * Films. Justin: „Der Grund hinter dem Glas ist statisch" — eine
-   * Dauer-Animation unter backdrop-filter lässt den Lüfter laufen.
-   * Alle anderen Seiten bleiben, wie sie sind.
-   */
-  ruhigeHuelle?: boolean;
-  /** E-IT-H (08.10.2026): Die offene Seite füllt das Fenster (Klasse `cb-voll`, chefbuero.css) — heute nur /chef/s/whatsapp. */
+  /** E-IT-H (08.10.2026): Die offene Seite füllt das Fenster (Klasse `cb-voll`) — heute nur /chef/s/whatsapp. */
   vollflaeche?: boolean;
-  /**
-   * Aras-Cockpit (20.10.2026, Justin: „UI VIEL übersichtlicher, cleaner“): Hinter dieser Seite liegt KEIN Bild (kein
-   * Alpen-Foto, kein Film), nur ein ruhiger Navy-Verlauf (Klasse `cb-still`, Ende von chefbuero-apple.css) — Daten
-   * vor einem großen Foto lesen sich schlecht. Gilt nur für Seiten mit `stillerGrund` (chef-seiten.tsx), heute /chef/s/aras.
-   */
-  stillerGrund?: boolean;
 }) {
+  const [pfad] = useLocation();
+  useBildlauf(pfad);
   const [menueOffen, setMenueOffen] = useState(false);
-  useEffect(() => { setMenueOffen(false); }, [raumKey]);
+  useEffect(() => { setMenueOffen(false); }, [pfad]);
+  // Das Blatt am Handy: der Hintergrund rollt nicht mit, Esc schließt.
+  useEffect(() => {
+    if (!menueOffen) return;
+    // Kein overflow:hidden an #root — das setzte die Stelle der Seite darunter zurück. Das Blatt rollt für sich (overscroll-behavior).
+    const taste = (e: KeyboardEvent) => { if (e.key === "Escape") setMenueOffen(false); };
+    window.addEventListener("keydown", taste);
+    return () => window.removeEventListener("keydown", taste);
+  }, [menueOffen]);
+  // Teile außerhalb des Rahmens (Fenster, Telefonknopf, Rundgang) bekommen ihren neutralen Stil über diese Klassen am body.
+  useEffect(() => {
+    document.body.classList.add("on-koerper", "cbn-koerper");
+    return () => document.body.classList.remove("on-koerper", "cbn-koerper");
+  }, []);
   // ── DAS TELEFON IM CHEFBÜRO (E-585 Nachtrag 4, 18.12.2026) ─────────────────
   // Justin: „Im Chefbüro hab ich kein Telefon, da brauch ich eines.“ Dieselbe EINE Anmeldung wie in der Akte
   // (E-352): Hat die Chefbüro-Person noch keine Office-Sitzung, bekommt sie sie still dazu. Dann meldet der
   // Rahmen die Sitzung, und SoftphoneHost zeigt das Telefon auch unter /chef — mit Hotline, Anrufliste, Rückruf.
   useEffect(() => { void telefonImChefbuero(); }, []);
-  // E-345: die gewählte Bühne (Vorschau) — und der Film ruht, solange der Tab nicht sichtbar ist.
-  const [buehne] = useState<ChefBuehne | null>(() => buehneWaehlen());
-  useEffect(() => {
-    if (!buehne) return;
-    const umschalten = () => {
-      const v = document.querySelector<HTMLVideoElement>(".cb-buehne video");
-      if (!v) return;
-      if (document.hidden) v.pause(); else void v.play().catch(() => {});
-    };
-    document.addEventListener("visibilitychange", umschalten);
-    return () => document.removeEventListener("visibilitychange", umschalten);
-  }, [buehne]);
-  // ── ⌘K / Strg+K (E-336) ─────────────────────────────────────────────────
-  // Öffnet die Suche von jeder Chefbüro-Seite aus; ein zweites ⌘K schließt sie.
+  // ── ⌘K / Strg+K (E-336): öffnet die Suche von jeder Seite aus; ein zweites ⌘K schließt sie. ──
   const [sucheOffen, setSucheOffen] = useState(false);
   useEffect(() => {
     const taste = (e: KeyboardEvent) => {
@@ -406,69 +450,12 @@ export function ChefShell({ stufe, name, titel, raumKey, onAbmelden, children, r
     return () => window.removeEventListener("keydown", taste);
   }, []);
   const istMac = typeof navigator !== "undefined" && /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent);
-  const darf = useCallback((mindest?: ChefStufe) => !mindest || RANG[stufe] >= RANG[mindest], [stufe]);
-  // ── DAS MENÜ IST EINGEKLAPPT, WENN MAN DIE SEITE ÖFFNET (04.09.2026) ─────
-  // Justin: „das Menü soll sich einklappen wenn man die Seite öffnet — mehr
-  // Platz, cleaner." Schmal heißt: 60 Pixel, nur die Icons, Name als Tooltip.
-  // Wer es aufklappt, behält das für seine Sitzung (localStorage); die Vorgabe
-  // beim ersten Öffnen ist eingeklappt.
-  const [schmal, setSchmal] = useState<boolean>(() => {
-    try { const v = window.localStorage.getItem("chef-menue-schmal"); return v === null ? true : v === "1"; }
-    catch { return true; }
-  });
-  const schmalSetzen = (v: boolean) => {
-    setSchmal(v);
-    try { window.localStorage.setItem("chef-menue-schmal", v ? "1" : "0"); } catch { /* egal */ }
-  };
-  // E-346: Die Markierung des offenen Raums ist EINE Glaspille, die zum aktiven Punkt gleitet (Apple-Stil).
-  const leisteRef = useRef<HTMLElement | null>(null);
-  useLayoutEffect(() => {
-    const l = leisteRef.current;
-    if (!l) return;
-    const setzen = () => {
-      const an = l.querySelector<HTMLElement>(".cb-unterpunkt.an") ?? l.querySelector<HTMLElement>(".cb-punkt.an");
-      if (!an || an.offsetParent === null) { l.style.setProperty("--an-sicht", "0"); return; }
-      const lr = l.getBoundingClientRect(), ar = an.getBoundingClientRect();
-      l.style.setProperty("--an-top", `${Math.round(ar.top - lr.top + l.scrollTop)}px`);
-      l.style.setProperty("--an-left", `${Math.round(ar.left - lr.left + l.scrollLeft)}px`);
-      l.style.setProperty("--an-w", `${Math.round(ar.width)}px`);
-      l.style.setProperty("--an-h", `${Math.round(ar.height)}px`);
-      l.style.setProperty("--an-sicht", "1");
-    };
-    setzen();
-    const ro = typeof ResizeObserver !== "undefined" ? new ResizeObserver(setzen) : null;
-    ro?.observe(l);
-    const t = window.setTimeout(setzen, 520); // nach dem Ein-/Ausklappen des Menüs
-    return () => { ro?.disconnect(); window.clearTimeout(t); };
-  }, [raumKey, seiteSlug, schmal]);
-  // Wer Bewegung abgestellt hat, bekommt ein Standbild statt des Films.
-  const ruhig = typeof window !== "undefined"
-    && !!window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
-  // 08.10.2026 Glas-Design: Ein leiser Lichtfleck folgt dem Zeiger über die Glaskarte darunter (--mx/--my, chefbuero-glas.css).
-  // Nur mit Maus und nur, wenn Bewegung erlaubt ist; ein Hörer, höchstens einmal je Bild.
-  useEffect(() => {
-    if (ruhig || !window.matchMedia?.("(hover: hover) and (pointer: fine)").matches) return;
-    let karte: HTMLElement | null = null;
-    let ziel: Element | null = null;
-    let bild = 0, x = 0, y = 0;
-    const loesen = () => { karte?.style.removeProperty("--mx"); karte?.style.removeProperty("--my"); };
-    const zeichnen = () => {
-      bild = 0;
-      const neu = (ziel?.closest?.(GLAS_LICHT_KARTEN) as HTMLElement | null) ?? null;
-      if (karte !== neu) loesen();
-      karte = neu;
-      if (!karte) return;
-      const r = karte.getBoundingClientRect();
-      karte.style.setProperty("--mx", `${Math.round(x - r.left)}px`);
-      karte.style.setProperty("--my", `${Math.round(y - r.top)}px`);
-    };
-    const bewegt = (e: PointerEvent) => {
-      x = e.clientX; y = e.clientY; ziel = e.target as Element;
-      if (!bild) bild = requestAnimationFrame(zeichnen);
-    };
-    document.addEventListener("pointermove", bewegt, { passive: true });
-    return () => { document.removeEventListener("pointermove", bewegt); if (bild) cancelAnimationFrame(bild); loesen(); };
-  }, [ruhig]);
+  const darf = useCallback((mindest?: ChefStufe) => stufeReicht(stufe, mindest), [stufe]);
+  // Die Leiste: offen wie im Office; wer sie einklappt, behält das in diesem Browser.
+  const [eng, setEng] = useState<boolean>(() => { try { return window.localStorage.getItem("chef-leiste") === "eng"; } catch { return false; } });
+  const schmalSetzen = (v: boolean) => { setEng(v); try { window.localStorage.setItem("chef-leiste", v ? "eng" : "breit"); } catch { /* egal */ } };
+  const [auf, setAuf] = useState<BereichKey | null>(null);
+  useEffect(() => { setAuf(ort.bereich); }, [ort.bereich]);
   // ── DER KURZMODUS (E-342, 12.10.2026) ────────────────────────────────────
   // Justin: „überall viel zu viel Text — mach das besser, auf jeder Seite, in jeder Ansicht."
   // Lange ERKLÄRUNGEN (Absätze unter Überschriften, Hinweise unter Feldern, leise Grautexte der alten
@@ -575,216 +562,236 @@ export function ChefShell({ stufe, name, titel, raumKey, onAbmelden, children, r
       window.removeEventListener("chef-global-geaendert", holen);
     };
   }, []);
+  const { privat: privatWartet, liste: listeOffen } = useZaehler();
+  const privat = ort.bereich === "privat";
+  const offenKey = ort.tab ? tabKey(ort.tab) : null;
   const vorname = String(name || "").split(" ")[0];
   const stunde = new Date().getHours();
   const gruss = stunde < 11 ? "Guten Morgen" : stunde < 18 ? "Guten Tag" : "Guten Abend";
-  const aktiv = CHEF_RAEUME.find((r) => r.key === raumKey) ?? CHEF_RAEUME[0];
+  const amt = titel || STUFEN_NAME[stufe];
+  const initialen = String(name || amt).split(/\s+/).map((t) => t[0]).join("").slice(0, 2).toUpperCase();
 
-  const Punkt = ({ r, inSchublade = false }: { r: ChefRaum; inSchublade?: boolean }) => {
-    const erlaubt = raumErlaubt(r, stufe);
-    if (!erlaubt) {
+  // ── Die Leiste ──
+  const punkt = (r: ChefbueroRaum) => {
+    const ziel = ersterTab(r, stufe);
+    const Icon = RAUM_ICON[r.key] ?? Compass;
+    if (!ziel) {
       return (
-        <div className="cb-punkt gesperrt" title={`${r.label} — nur ab Stufe ${STUFEN_NAME[r.mindest]}`} aria-disabled="true">
-          <i><r.Icon size={18} strokeWidth={1.75} /></i>
-          <span>{r.label}</span>
-          <em className="schloss"><Lock size={14} strokeWidth={1.75} /></em>
+        <div key={r.key} className="on-punkt cbn-zu" title={`${r.label} — ab Stufe ${STUFEN_NAME[niedrigste(r)]}`} aria-disabled="true">
+          <Icon size={18} strokeWidth={1.75} aria-hidden="true" /><span>{r.label}</span><Lock size={13} strokeWidth={1.75} aria-hidden="true" />
         </div>
       );
     }
-    // E-342: Die Seiten des offenen Raums stehen darunter — im aufgeklappten Menü und in der Schublade.
-    // Ein Raum, der allein unter seiner Überschrift steht (FIAON Global), zeigt sie immer.
-    const unter = raumSeitenFuer(r.key, darf);
-    // E-455: Ein Nebenraum (Global-Kunden) zählt nicht mit — sonst verlöre Global-Mandate seine offene Liste. Alle anderen
-    // Gruppen zählen wie vor E-455 (Gegenprüfung: die Zählung „nur Räume mit Seiten“ klappte Heute, Kunden, Geld, System auf).
-    const allein = CHEF_RAEUME.filter((x) => x.gruppe === r.gruppe && !x.nebenraum).length === 1;
-    const offen = unter.length > 0 && (inSchublade || !schmal) && (aktiv.key === r.key || allein);
-    return (
+    const an = ort.raum?.key === r.key;
+    // E-451: Wie viele Akten haben Neues vom Kunden? Die Zahl steht am Raum „Kunden“ (FIAON Global).
+    const n = r.key === "kunden" ? globalNeu : r.key === "aufgaben" ? listeOffen : 0;
+    const inhalt = (
       <>
-        <Link href={`/chef/${r.key}`} className={`cb-punkt${aktiv.key === r.key && (!seiteSlug || !offen) ? " an" : ""}${aktiv.key === r.key ? " offen" : ""}`} title={r.label} onClick={() => inSchublade && setMenueOffen(false)}>
-          <i><r.Icon size={18} strokeWidth={1.75} /></i>
-          <span>{r.label}</span>
-          {r.key === "global" && globalNeu > 0 && (
-            <em className="cb-zahl" title={`${globalNeu} ${globalNeu === 1 ? "Akte" : "Akten"} mit Neuem vom Kunden`} aria-label={`${globalNeu} neu`}>{globalNeu > 99 ? "99+" : globalNeu}</em>
-          )}
-          {/* E-455: dieselbe Zahl am neuen Raum „Global-Kunden“. */}
-          {r.key === "global-kunden" && globalNeu > 0 && (
-            <em className="cb-zahl" title={`${globalNeu} ${globalNeu === 1 ? "Akte" : "Akten"} mit Neuem vom Kunden`} aria-label={`${globalNeu} neu`}>{globalNeu > 99 ? "99+" : globalNeu}</em>
-          )}
-        </Link>
-        {offen && (
-          <div className="cb-unter">
-            {unter.map((x, i) => (
-              <Link key={x.slug} href={chefPfad(x)} className={`cb-unterpunkt${seiteSlug === x.slug ? " an" : ""}`} style={{ ["--i" as any]: i }} onClick={() => inSchublade && setMenueOffen(false)}>
-                {x.kurz ?? x.label}
-              </Link>
-            ))}
-          </div>
-        )}
+        <Icon size={18} strokeWidth={1.75} aria-hidden="true" /><span>{r.label}</span>
+        {ziel.adresse && <ArrowUpRight className="cbn-raus" size={14} strokeWidth={1.75} aria-hidden="true" />}
+        {n > 0 && <em className="cb-zahl" title={r.key === "aufgaben" ? `${n} offen auf deiner Liste` : `${n} ${n === 1 ? "Akte" : "Akten"} mit Neuem vom Kunden`} aria-label={r.key === "aufgaben" ? `${n} offen` : `${n} neu`}>{n > 99 ? "99+" : n}</em>}
       </>
     );
+    return <Link key={r.key} href={tabPfad(ziel)} className={`on-punkt${an ? " an" : ""}`} aria-current={an ? "page" : undefined} title={r.satz}>{inhalt}</Link>;
   };
-  // E-336: Das Menü steht in Gruppen (CHEF_GRUPPEN) — eingeklappt trennt eine feine Linie statt der Überschrift.
-  const Liste = ({ inSchublade = false }: { inSchublade?: boolean }) => (
+  const liste = (blatt: boolean) => privat ? (
     <>
-      {CHEF_GRUPPEN.map((g) => {
-        const raeume = CHEF_RAEUME.filter((r) => r.gruppe === g.key);
-        if (!raeume.length) return null;
+      <Link href="/chef" className="on-punkt cbn-zurueck" title="Zurück zum Chefbüro"><ArrowLeft size={18} strokeWidth={1.75} aria-hidden="true" /><span>Zurück zum Chefbüro</span></Link>
+      <div className="on-gruppe-titel">{PRIVAT_LABEL}</div>
+      {raeumeVon("privat").map(punkt)}
+    </>
+  ) : (
+    <>
+      {BEREICHE.map((b) => {
+        const fest = IMMER_OFFEN.includes(b.key);
+        const offen = fest || auf === b.key;
+        const Zeichen = BEREICH_ICON[b.key] ?? Compass;
         return (
-          <div key={g.key} className="cb-leiste-gruppe" role="group" aria-label={g.label}>
-            <div className="cb-leiste-titel">{g.label}</div>
-            {raeume.map((r) => <Punkt key={r.key} r={r} inSchublade={inSchublade} />)}
+          <div key={b.key} className={`cbn-bereich${offen ? " offen" : ""}`} role="group" aria-label={b.label}>
+            {fest ? <div className="on-gruppe-titel">{b.label}</div> : (
+              <button type="button" className={`cbn-bereich-knopf${ort.bereich === b.key ? " hier" : ""}`} aria-expanded={offen} title={b.label}
+                      onClick={() => { if (eng && !blatt) { schmalSetzen(false); setAuf(b.key); return; } setAuf(offen ? null : b.key); }}>
+                <Zeichen className="cbn-nur-eng" size={18} strokeWidth={1.75} aria-hidden="true" /><span>{b.label}</span><ChevronRight className="cbn-pfeil" size={14} strokeWidth={2} aria-hidden="true" />
+              </button>
+            )}
+            {offen && <div className="cbn-bereich-liste">{raeumeVon(b.key).map(punkt)}</div>}
           </div>
         );
       })}
     </>
   );
+  /** Der EINE leise Eintrag der Privatkunden — ganz unten, klein und grau, mit höchstens einem Punkt. */
+  const privatEintrag = !privat && (
+    <Link href={PRIVAT_PFAD} className="cbn-privat" title="Privatkunden — der eigene Bereich zum Nachsehen">
+      <UserRound size={15} strokeWidth={1.75} aria-hidden="true" /><span>{PRIVAT_LABEL}</span>
+      {privatWartet > 0 && <em title={`${privatWartet} gemeldete ${privatWartet === 1 ? "Zahlung wartet" : "Zahlungen warten"} auf Prüfung`}><i aria-hidden="true" />{privatWartet > 99 ? "99+" : privatWartet}</em>}
+    </Link>
+  );
+  const ich = (
+    <div className="on-ich">
+      <span className="on-gesicht" aria-hidden="true">{initialen}</span>
+      <div style={{ minWidth: 0, flex: 1 }}>
+        <b>{name || "Chefbüro"}</b>
+        <span className="cb-stufe" title={`Angemeldet als ${amt} (Stufe ${STUFEN_NAME[stufe]})`}><i className="punkt" aria-hidden="true" />{amt}</span>
+      </div>
+      <button type="button" className="on-rund" title="Abmelden" aria-label="Abmelden" onClick={onAbmelden}><LogOut size={15} /></button>
+    </div>
+  );
+  const marke = <Link href="/chef" className="on-marke" aria-label="FIAON Chefbüro – Heute"><b>FIAON</b><span>CHEFBÜRO</span></Link>;
+
+  // ── Kopf des Raums ──
+  const istHeute = ort.tab?.raum === "heute";
+  const tabs = ort.raum ? tabsFuer(ort.raum, stufe, offenKey) : [];
+  const alterRaum = !ort.raum ? CHEF_RAEUME.find((r) => r.key === raumKey) : null;
+  const kopfTitel = istHeute ? (vorname ? `${gruss}, ${vorname}.` : `${gruss}.`) : ort.tab?.raum === "privat" ? PRIVAT_LABEL : ort.raum?.label ?? alterRaum?.label ?? "Chefbüro";
+  const kopfSatz = istHeute ? new Date().toLocaleDateString("de-DE", { timeZone: "Europe/Berlin", weekday: "long", day: "numeric", month: "long" }) : ort.tab?.satz ?? ort.raum?.satz ?? alterRaum?.satz ?? "";
+  // Der offene Raum ist in der Leiste immer zu sehen, auch wenn darüber viel aufgeklappt ist.
+  const leisteRef = useRef<HTMLElement | null>(null);
+  // Nur die Liste selbst rollen (kein scrollIntoView: das zöge auch #root mit und machte „Zurück an dieselbe Stelle“ zunichte).
+  useEffect(() => {
+    const t = window.setTimeout(() => {
+      const liste = leisteRef.current; const an = liste?.querySelector<HTMLElement>(".on-punkt.an");
+      if (!liste || !an) return;
+      const o = an.offsetTop - liste.offsetTop;
+      if (o < liste.scrollTop) liste.scrollTop = o - 8; else if (o + an.offsetHeight > liste.scrollTop + liste.clientHeight) liste.scrollTop = o + an.offsetHeight - liste.clientHeight + 8;
+    }, 60);
+    return () => window.clearTimeout(t);
+  }, [ort.raum?.key, auf]);
+  const reiterRef = useRef<HTMLElement | null>(null);
+  useEffect(() => {
+    // Der offene Reiter steht in seiner Leiste im Bild — seitlich gerollt wird nur die Leiste.
+    const leiste = reiterRef.current; const an = leiste?.querySelector<HTMLElement>("[aria-current]");
+    if (leiste && an && leiste.scrollWidth > leiste.clientWidth) leiste.scrollLeft = Math.max(0, an.offsetLeft - (leiste.clientWidth - an.offsetWidth) / 2);
+  }, [offenKey]);
 
   return (
-    <div className={`cb cb-glas${buehne ? ` cb-apple cb-buehne-${buehne}${raumKey === "lage" && !seiteSlug ? " cb-start" : ""}` : ""}${schmal ? " cb-schmal" : ""}${ruhigeHuelle ? " cb-ruhig" : ""}${vollflaeche ? " cb-voll" : ""}${stillerGrund ? " cb-still" : ""}`}>
-      {/* ══════════════════════════════════════════════════════════════════
-          DIE BÜHNE (26.08.2026)
-          Eigener Film statt des Schreibtisch-Platzhalters: ein dunkler Raum
-          mit einem weichen blauen Schein, kaum merklicher Bewegung. 152 KB —
-          leicht genug für jeden Seitenaufruf.
-
-          `poster` zeigt sofort ein Standbild, während der Film lädt; wer
-          Bewegung abgestellt hat (prefers-reduced-motion), sieht NUR das
-          Standbild. Ein Hintergrund darf niemandem schaden.
-          ══════════════════════════════════════════════════════════════════ */}
-      <div className="cb-buehne" aria-hidden="true">
-        {/* E-345: Apple-Bühne — Film im Loop; ruhige Seiten und „Bewegung reduzieren“ sehen das Standbild. */}
-        {stillerGrund ? null : buehne ? (
-          (ruhigeHuelle || vollflaeche || ruhig)
-            ? <img src={`/film/chef-${buehne}.jpg`} alt="" decoding="async" />
-            : <video key={buehne} src={`/film/chef-${buehne}.mp4`} poster={`/film/chef-${buehne}.jpg`}
-                     autoPlay muted loop playsInline preload="auto" />
-        ) : /* E-252: Auf einer ruhigen Seite gibt es weder Film noch Standbild — der Navy-Verlauf kommt aus chefbuero.css. */
-        ruhigeHuelle ? null : ruhig ? (
-          <img src="/film/chef-buehne.jpg" alt="" decoding="async" />
-        ) : (
-          <video src="/film/chef-buehne.mp4" poster="/film/chef-buehne.jpg"
-                 autoPlay muted loop playsInline preload="metadata" />
-        )}
-        <div className="cb-schleier" />
-      </div>
-
-      <header className="cb-kopf">
-        <button type="button" className="cb-burger" aria-label="Räume öffnen" onClick={() => setMenueOffen(true)}><Menu size={20} /></button>
-        <Link href="/chef" className="cb-wort"><FiaonWortmarke /></Link>
-        <span className="cb-marke">Chefbüro</span>
-        <div className="cb-kopf-titel">
-          <b>{aktiv.label}</b>
-          <small>{vorname ? `${gruss}, ${vorname}.` : `${gruss}.`}</small>
+    <MeldungAnbieter>
+    <div className={`cb cbn on${eng ? " eng" : ""}${privat ? " cbn-ist-privat" : ""}${vollflaeche ? " cb-voll" : ""}`} data-fiaon="chefbuero">
+      <aside className="on-leiste cb-leiste" aria-label="Räume">
+        <div className="on-leiste-kopf">
+          {marke}
+          <button type="button" className="on-klapp" onClick={() => schmalSetzen(!eng)} aria-expanded={!eng}
+                  aria-label={eng ? "Leiste ausklappen" : "Leiste einklappen"} title={eng ? "Leiste ausklappen" : "Leiste einklappen"}>
+            {eng ? <PanelLeftOpen size={16} strokeWidth={1.75} aria-hidden="true" /> : <PanelLeftClose size={16} strokeWidth={1.75} aria-hidden="true" />}
+          </button>
         </div>
-        <div className="cb-kopf-rechts">
-          <button type="button" className="cb-suche" onClick={() => setSucheOffen(true)}
-                  title={`Seiten, Räume und Kunden suchen (${istMac ? "⌘K" : "Strg+K"})`} aria-keyshortcuts="Meta+K Control+K">
-            <Search size={14} strokeWidth={1.75} />
-            <span>Suchen …</span>
-            <kbd>{istMac ? "⌘K" : "Strg K"}</kbd>
-          </button>
-          <button type="button" className="cb-rund cb-suche-rund" onClick={() => setSucheOffen(true)} aria-label="Suchen">
-            <Search size={16} strokeWidth={1.75} />
-          </button>
-          {/* E-608 (19.12.2026): der echte Claude-Chat als eigenes Fenster — nur für den Inhaber (Justins Zugang). */}
-          {stufe === "inhaber" && (
-            <button type="button" className="cb-justin-chat" onClick={justinChatOeffnen}
-                    title="Justin-Chat öffnen — derselbe Claude-Chat wie am Mac, als eigenes Fenster" aria-label="Justin-Chat öffnen">
-              <MessageSquare size={15} strokeWidth={1.75} />
-              <span>Justin-Chat</span>
-            </button>
+        <button type="button" className="on-suche-knopf cb-suche" onClick={() => setSucheOffen(true)} aria-keyshortcuts="Meta+K Control+K"
+                aria-label="Suchen" title={`Kunden, Firmen und Räume suchen (${istMac ? "⌘K" : "Strg+K"})`}>
+          <Search size={15} aria-hidden="true" />Suchen<kbd>{istMac ? "⌘K" : "Strg K"}</kbd>
+        </button>
+        <nav className="on-leiste-liste" aria-label="Räume" ref={leisteRef}>{liste(false)}</nav>
+        <div className="on-fuss">{privatEintrag}{ich}</div>
+      </aside>
+
+      <div className="cbn-spalte">
+        <header className="on-kopf">
+          {marke}
+          <button type="button" className="on-rund cb-suche-rund" onClick={() => setSucheOffen(true)} aria-label="Suchen"><Search size={18} /></button>
+          <button type="button" className="on-rund cb-burger" onClick={() => setMenueOffen(true)} aria-label="Menü öffnen" aria-expanded={menueOffen}><Menu size={19} /></button>
+        </header>
+        <main className="on-inhalt cb-inhalt" id="inhalt">
+          {privat && <p className="cbn-ort"><Link href="/chef"><ArrowLeft size={14} strokeWidth={1.75} aria-hidden="true" />Zurück zum Chefbüro</Link><span>Du bist im Bereich Privatkunden.</span></p>}
+          <div className={`cbn-kopf${istHeute ? " heute" : ""}`}>
+            <div className="cbn-kopf-text" key={ort.raum?.key ?? raumKey}>
+              <div className="cbn-titel" role="heading" aria-level={1}>{kopfTitel}</div>
+              {kopfSatz && <p>{kopfSatz}</p>}
+            </div>
+            <div className="cbn-kopf-tun">
+              {darf("geschaeftsfuehrung") && !privat && ort.tab?.slug !== "assistent" && (
+                <Link href="/chef/s/assistent" className="on-leise-knopf klein" title="Sag dem Assistenten, was zu tun ist — du bestätigst jeden Schritt"><Sparkles size={15} strokeWidth={1.75} aria-hidden="true" /><span>Assistent</span></Link>
+              )}
+              {/* E-608 (19.12.2026): der echte Claude-Chat als eigenes Fenster — nur für den Inhaber (Justins Zugang). */}
+              {stufe === "inhaber" && (
+                <button type="button" className="cb-justin-chat" onClick={justinChatOeffnen}
+                        title="Justin-Chat öffnen — derselbe Claude-Chat wie am Mac, als eigenes Fenster" aria-label="Justin-Chat öffnen">
+                  <MessageSquare size={15} strokeWidth={1.75} />
+                  <span>Justin-Chat</span>
+                </button>
+              )}
+            </div>
+          </div>
+          {(tabs.length > 1 || !!ort.raum?.verweise?.length) && (
+            <div className="cbn-reiterzeile">
+              {tabs.length > 1 && (
+                <nav className="cbn-reiter" aria-label={`Reiter in ${ort.raum?.label}`} ref={reiterRef}>
+                  {tabs.map((t) => {
+                    const an = tabKey(t) === offenKey;
+                    return <Link key={tabKey(t)} href={t.nurOffen ? pfad : tabPfad(t)} className={an ? "an" : undefined} aria-current={an ? "page" : undefined}>{t.label}</Link>;
+                  })}
+                </nav>
+              )}
+              {ort.raum?.verweise?.filter((v) => darf(v.mindest)).map((v) => (
+                <Link key={v.pfad} href={v.pfad} className="cbn-verweis" title="Steht im Bereich Privatkunden — der Link führt direkt dorthin">{v.label}<ArrowUpRight size={14} strokeWidth={1.75} aria-hidden="true" /></Link>
+              ))}
+            </div>
           )}
-          <span className="cb-stufe" title={`Angemeldet als ${titel || STUFEN_NAME[stufe]} (Stufe ${STUFEN_NAME[stufe]})`}>
-            <span className="punkt" />{titel || STUFEN_NAME[stufe]}
-          </span>
-          <button type="button" className="cb-rund" title="Abmelden" onClick={onAbmelden}><LogOut size={15} /></button>
-        </div>
-      </header>
-
-      <div className="cb-grund">
-        <aside className="cb-leiste" aria-label="Räume" ref={leisteRef}>
-          <span className="cb-leiste-licht" aria-hidden="true" />
-          <Liste />
-          <button type="button" className="cb-klapp" onClick={() => schmalSetzen(!schmal)}
-                  title={schmal ? "Menü ausklappen" : "Menü einklappen"} aria-expanded={!schmal}>
-            <i><ChevronRight size={16} strokeWidth={2} style={{ transform: schmal ? "none" : "rotate(180deg)" }} /></i>
-            <span>{schmal ? "Ausklappen" : "Einklappen"}</span>
-          </button>
-        </aside>
-        <main className="cb-inhalt">
           {/* E-246: Die KI-Pause steht auf JEDER Chefbüro-Seite oben — nur solange sie gilt. */}
           <KiPauseBand inhaber={stufe === "inhaber"} />
           {/* E-261: Die WhatsApp-Pause ebenso (z. B. Meta kann nicht abbuchen, #131042) — nur solange sie gilt. */}
           <WaPauseBand inhaber={stufe === "inhaber"} />
-          {/* E-346: Jeder Seitenwechsel blendet weich ein (Apple-Stil) — die Szene trägt die Adresse als Schlüssel. */}
+          {/* E-346: Jeder Seitenwechsel blendet weich ein — die Szene trägt den Ort als Schlüssel. */}
           <div className="cb-szene" key={`${raumKey}/${seiteSlug ?? ""}`}>{children}</div>
         </main>
       </div>
 
-      <div className={`cb-schublade-hintergrund${menueOffen ? " offen" : ""}`} onClick={() => setMenueOffen(false)} aria-hidden="true" />
-      <aside className={`cb-schublade${menueOffen ? " offen" : ""}`} aria-label="Räume" aria-hidden={!menueOffen}>
-        <div className="cb-schublade-kopf">
-          <span className="cb-wort"><FiaonWortmarke /></span>
-          <span className="cb-marke">Chefbüro</span>
-          <button type="button" className="cb-rund" onClick={() => setMenueOffen(false)} aria-label="Schließen"><X size={18} /></button>
-        </div>
-        <nav className="cb-schublade-liste"><Liste inSchublade /></nav>
-        <div className="cb-schublade-fuss">
-          {stufe === "inhaber" && (
-            <button type="button" className="cb-schublade-chat" onClick={() => { setMenueOffen(false); justinChatOeffnen(); }}>
-              <MessageSquare size={17} /><span>Justin-Chat</span>
-            </button>
-          )}
-          <button type="button" onClick={onAbmelden}><LogOut size={17} /><span>Abmelden</span></button>
-        </div>
-      </aside>
+      {menueOffen && (
+        <>
+          <div className="on-schleier" onClick={() => setMenueOffen(false)} aria-hidden="true" />
+          <div className="on-blatt cb-schublade offen" role="dialog" aria-modal="true" aria-label="Menü">
+            <div className="on-blatt-griff" aria-hidden="true" />
+            <div className="cbn-blatt-kopf">
+              {ich}
+              <button type="button" className="on-rund" onClick={() => setMenueOffen(false)} aria-label="Menü schließen"><X size={18} /></button>
+            </div>
+            <nav className="cbn-blatt-liste" aria-label="Räume">{liste(true)}</nav>
+            <div className="cbn-blatt-fuss">
+              {stufe === "inhaber" && (
+                <button type="button" className="cb-schublade-chat" onClick={() => { setMenueOffen(false); justinChatOeffnen(); }}>
+                  <MessageSquare size={17} /><span>Justin-Chat</span>
+                </button>
+              )}
+              {privatEintrag}
+            </div>
+          </div>
+        </>
+      )}
 
-      <ChefSuche offen={sucheOffen} schliessen={() => setSucheOffen(false)} raeume={CHEF_RAEUME} darf={darf} />
+      <ChefSuche offen={sucheOffen} schliessen={() => setSucheOffen(false)} raeume={CHEF_RAEUME} zeichen={RAUM_ICON} darf={darf} />
     </div>
+    </MeldungAnbieter>
   );
 }
 
-/** Glas-Kachelliste eines Raums — verlinkt auf die BESTEHENDEN /admin-Seiten. */
+/** Die niedrigste Stufe, die in diesem Raum irgendeinen Reiter öffnen darf — für den Hinweis am Schloss. */
+function niedrigste(r: ChefbueroRaum): ChefStufe {
+  return (["leitung", "geschaeftsfuehrung", "inhaber"] as ChefStufe[]).find((x) => r.tabs.some((t) => t.mindest === x)) ?? "inhaber";
+}
+
 // ═══════════════════════════════════════════════════════════════════════════
-// EIN RAUM (27.08.2026 neu gefasst)
+// DIE ALTEN KACHEL-ADRESSEN (/chef/geld, /chef/team, /chef/system …)
 //
-// Justin: „JEDE Seite soll dort laufen, nicht aufs alte Admin Dashboard
-//          verlinken!"
-//
-// Die Kacheln führten bisher nach `/admin/...` — wer im Chefbüro klickte,
-// landete in der alten hellen Oberfläche. Jetzt führen sie nach
-// `/chef/s/<slug>`, und dieselbe Seite läuft im Chefbüro, in dessen Sprache.
-//
-// Die Liste kommt aus `chef-seiten.tsx`, damit Kachel und Seite dieselbe
-// Quelle haben. Eine Kachel, deren Ziel es nicht gibt, kann so nicht
-// entstehen.
+// Diese acht Räume hatten nie eine eigene Seite, nur Kacheln. Wer noch einen Link darauf hat, sieht weiter genau diese
+// Seiten — geordnet wie im neuen Plan. Was privat ist, steht leise darunter und führt in den Bereich Privatkunden.
 // ═══════════════════════════════════════════════════════════════════════════
 export function ChefRaumSeite({ raum, stufe }: { raum: ChefRaum; stufe: ChefStufe }) {
-  const seiten = seitenFuerRaum(raum.key)
-    .filter((s) => !s.mindest || RANG[stufe] >= RANG[s.mindest]);
+  const seiten = seitenFuerRaum(raum.key).filter((s) => stufeReicht(stufe, s.mindest));
+  const imPrivaten = raumVon("slug", seiten[0]?.slug ?? "")?.bereich === "privat";
+  const haupt = seiten.filter((s) => (raumVon("slug", s.slug)?.bereich === "privat") === imPrivaten);
+  const rest = seiten.filter((s) => !haupt.includes(s));
   return (
     <div>
-      <div className="cb-raum-kopf">
-        <span className="cb-pille">Chefbüro · {raum.label}</span>
-        <h1><span className="cb-verlauf">{raum.label}</span></h1>
-        <p>{raum.satz}</p>
-      </div>
-      <div className="cb-kacheln">
-        {seiten.map((s, i) => (
-          <Link key={s.slug} href={chefPfad(s)} className="cb-kachel"
-                style={{ animationDelay: `${i * 45}ms` }}>
-            <i><raum.Icon size={19} strokeWidth={1.75} /></i>
-            <span style={{ minWidth: 0, flex: 1 }}>
-              <b>{s.label}</b>
-              <small>{s.satz}</small>
-            </span>
-            <ChevronRight className="pfeil" size={16} strokeWidth={1.75} />
+      <div className="cbn-kacheln">
+        {haupt.map((s, i) => (
+          <Link key={s.slug} href={chefPfad(s)} className="cbn-kachel" style={{ ["--i" as any]: i }}>
+            <span><b>{s.label}</b><small>{s.satz}</small></span>
+            <ChevronRight size={16} strokeWidth={1.75} aria-hidden="true" />
           </Link>
         ))}
       </div>
-      {seiten.length === 0 && (
-        <p className="cb-fehler">Für diesen Raum ist noch keine Seite hinterlegt.</p>
+      {rest.length > 0 && (
+        <p className="cbn-leise">{imPrivaten ? "Im Chefbüro" : PRIVAT_LABEL}: {rest.map((s, i) => <span key={s.slug}>{i > 0 && " · "}<Link href={chefPfad(s)}>{s.label}</Link></span>)}</p>
       )}
+      {seiten.length === 0 && <p className="cbn-leise">Für diese Adresse gibt es bei deiner Stufe keine Seite.</p>}
     </div>
   );
 }
@@ -792,58 +799,29 @@ export function ChefRaumSeite({ raum, stufe }: { raum: ChefRaum; stufe: ChefStuf
 // ═══════════════════════════════════════════════════════════════════════════
 // EINE SEITE IM CHEFBÜRO
 //
-// Der Rahmen um eine übernommene Admin-Seite: Kopfzeile mit Raum und Namen,
-// ein Weg zurück, und die Klasse `cbs`, an der die dunkle Schicht hängt
-// (chefbuero-seiten.css). Ohne diese Klasse wäre die Seite weiß auf schwarz —
-// mit ihr sieht sie aus, als wäre sie für das Chefbüro gebaut worden.
+// Die Hülle um eine übernommene Seite. `.cbs` = Admin-Seite (hell gebaut, chefbuero-neutral.css nimmt das Blau heraus),
+// `.cbs-eigen` = fürs Chefbüro gebaut. Unten steht der Weg zum nächsten Reiter desselben Raums (E-342: „geführt werden“).
 // ═══════════════════════════════════════════════════════════════════════════
-export function ChefSeitenRahmen({ seite, raum, stufe, children }: {
+export function ChefSeitenRahmen({ seite, ort, stufe, children }: {
   seite: { slug?: string; label: string; satz: string; raum: string; eigenesDesign?: boolean };
-  raum: ChefRaum | undefined;
-  stufe: ChefStufe;
-  children: ReactNode;
+  ort: Ort; stufe: ChefStufe; children: ReactNode;
 }) {
-  // ── WARUM HIER KEINE GROSSE ÜBERSCHRIFT STEHT ───────────────────────────
-  // Der erste Entwurf setzte Name und Satz der Seite als Titel darüber. Im
-  // Browser stand daraufhin „Kunden-Zentrale" zweimal untereinander: einmal
-  // von mir, einmal von der Seite selbst. Fast jede übernommene Seite bringt
-  // ihre eigene Überschrift mit — also bleibt hier nur der Weg zurück und
-  // eine leise Zeile, die sagt, wo man ist.
-  // E-342: Statt „zurück + Ort" die Wegeleiste des Raums; unten „Weiter" zur nächsten Seite des Raums.
-  const geschwister = raum ? raumSeitenFuer(raum.key, (m) => !m || RANG[stufe] >= RANG[m]) : [];
-  const i = geschwister.findIndex((x) => x.slug === seite.slug);
-  const weiter = i >= 0 ? geschwister[i + 1] : undefined;
   return (
     <div className="cbs-huelle">
-      <div className="cbs-kopf schlank">
-        {raum && geschwister.length ? <RaumWege raum={raum} stufe={stufe} aktivSlug={seite.slug ?? null} /> : raum && (
-          <Link href={`/chef/${raum.key}`} className="cbs-zurueck">
-            <ChevronRight size={15} strokeWidth={2} style={{ transform: "rotate(180deg)" }} />
-            {raum.label}
-          </Link>
-        )}
-      </div>
-      {/* E-201: Seiten mit eigenem Chefbüro-Design laufen ohne die Hell→Dunkel-Übersetzung. */}
       <div className={seite.eigenesDesign ? "cbs-eigen" : "cbs"}>{children}</div>
-      {raum && i >= 0 && (
-        <nav className="cb-weiter" aria-label="Nächste Seite">
-          {weiter ? (
-            <Link href={chefPfad(weiter)} className="cb-weiter-link">
-              <small>Weiter in {raum.label}</small>
-              <b>{weiter.kurz ?? weiter.label}</b>
-              <span>{weiter.satz}</span>
-              <ChevronRight size={18} strokeWidth={1.75} />
-            </Link>
-          ) : (
-            <Link href={`/chef/${raum.key}`} className="cb-weiter-link">
-              <small>Alles gesehen</small>
-              <b>Zurück zu {raum.label}</b>
-              <span>{raum.satz}</span>
-              <ChevronRight size={18} strokeWidth={1.75} />
-            </Link>
-          )}
-        </nav>
-      )}
+      <WeiterImRaum ort={ort} stufe={stufe} />
     </div>
+  );
+}
+/** „Weiter: …“ zum nächsten Reiter — nur, wenn es einen gibt. */
+export function WeiterImRaum({ ort, stufe }: { ort: Ort; stufe: ChefStufe }) {
+  if (!ort.raum || !ort.tab || ort.tab.nurOffen) return null;
+  const tabs = tabsFuer(ort.raum, stufe);
+  const weiter = tabs[tabs.findIndex((t) => tabKey(t) === tabKey(ort.tab!)) + 1];
+  if (!weiter || weiter.adresse) return null;
+  return (
+    <nav className="cbn-weiter" aria-label="Nächster Reiter">
+      <Link href={tabPfad(weiter)}>Weiter: <b>{weiter.label}</b><ChevronRight size={15} strokeWidth={1.75} aria-hidden="true" /></Link>
+    </nav>
   );
 }

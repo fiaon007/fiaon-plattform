@@ -1,0 +1,616 @@
+/* ═══════════════════════════════════════════════════════════════════════════
+   RAUM „CALENDAR“ IM NEUEN OFFICE (E-567, 09.12.2026) — Präfix .r-kalender-
+   C oben: ein Satz, „Als Nächstes“ (die EINE dunkle Stelle) und vier Kacheln mit dünner Zahl.
+   B darunter: Liste links, Akte rechts mit allen Knöpfen und Formularen (Handy: Liste → Akte mit „Zurück“).
+   Woche: Raster über die volle Breite, Termin im Blatt rechts. Team: Spalten/Zeilen je Person, Blatt rechts.
+   Kein Blau: Weiß, Grau, Graphit — Farbe nur als kleiner Punkt (Art des Termins, Person, Zustand).
+   Bausteine (.on-…) aus office-neu.css / office-bausteine.css. Gilt in beiden Ansichten.
+   Ersetzt office-calendar.css (.ca-/.tk- — .tk- war dasselbe Präfix wie die Telefonkartei im Chefbüro).
+   ═══════════════════════════════════════════════════════════════════════════ */
+.r-kalender{color:var(--on-tinte);font-family:var(--on-schrift);-webkit-font-smoothing:antialiased}
+.r-kalender,.r-kalender *,.r-kalender *::before,.r-kalender *::after,.r-kalender-portal,.r-kalender-portal *{box-sizing:border-box}
+.r-kalender button,.r-kalender-portal button{font-family:inherit}
+/* Fett gibt es nicht (Inter 200–500): ohne Gewicht der Klasse wird b/h zu 500 — die Bausteine behalten ihr eigenes. */
+:where(.r-kalender,.r-kalender-portal) :where(b,strong,h1,h2,h3,h4,dt,th){font-weight:500}
+.r-kalender :focus-visible,.r-kalender-portal :focus-visible{outline:2px solid var(--on-tinte);outline-offset:2px}
+.r-kalender [tabindex="-1"]:focus,.r-kalender-portal [tabindex="-1"]:focus{outline:none}
+/* E-567 Fix-Runde 1: Felder behalten den weichen Ring der Bausteine (.on-eingabe:focus) — die Regel oben gab ihnen sonst einen
+   harten schwarzen Doppelrand, anders als in allen anderen Räumen. Knöpfe behalten ihren Ring. */
+.r-kalender .on-eingabe:focus-visible,.r-kalender-portal .on-eingabe:focus-visible,
+.r-kalender .on-suchfeld input:focus-visible,.r-kalender-portal .on-suchfeld input:focus-visible{outline:none}
+.r-kalender a.on-kennzahl,.r-kalender a.on-knopf,.r-kalender a.on-leise-knopf,.r-kalender-portal a.on-knopf,.r-kalender-portal a.on-leise-knopf{text-decoration:none}
+
+/* ── C · Kacheln ─────────────────────────────────────────────────────────── */
+.r-kalender-kacheln{display:grid;grid-template-columns:minmax(0,1.7fr) repeat(4,minmax(0,1fr));gap:12px}
+.r-kalender-kachel{position:relative;min-height:142px;justify-content:space-between;-webkit-backdrop-filter:blur(26px) saturate(170%);backdrop-filter:blur(26px) saturate(170%);
+  transition:transform .35s var(--on-kurve),box-shadow .35s var(--on-kurve),background .25s}
+.r-kalender-kachel>i.on-punkt-farbe{position:absolute;top:19px;right:18px}
+.r-kalender-kachel.mit-punkt>span{padding-right:16px}
+.r-kalender-kachel b{margin-top:8px}
+.r-kalender-kachel small{margin-top:auto;min-height:17px}
+@media (hover:hover){
+  .r-kalender :is(button,a).r-kalender-kachel:not(:disabled):hover{background:rgba(255,255,255,.88);box-shadow:inset 0 1px 0 #fff,0 1px 2px rgba(0,0,0,.04),0 28px 56px -34px rgba(0,0,0,.36)}
+  /* E-567 Fix-Runde 1: Die Kachel „Verfügbarkeit“ ist ein Link — sie hebt sich jetzt wie die Knopf-Kacheln. */
+  .r-kalender a.r-kalender-kachel:hover{transform:translateY(-2px)}
+}
+.r-kalender :is(button,a).r-kalender-kachel:not(:disabled):active{transform:scale(.985)}
+.r-kalender button.r-kalender-kachel:disabled{cursor:default;transform:none}
+
+/* „Als Nächstes“ — die eine dunkle Stelle der Seite (wie auf der Startseite) */
+.r-kalender-naechst{position:relative;overflow:hidden;display:flex;flex-direction:column;min-height:142px;padding:18px 20px;border-radius:24px;color:#fff;
+  background:radial-gradient(90% 80% at 92% 0%,rgba(255,255,255,.14),rgba(255,255,255,0) 62%),linear-gradient(160deg,#2c2c2e 0%,#1d1d1f 55%,#0f0f11 100%);
+  box-shadow:0 30px 60px -40px rgba(0,0,0,.64);animation:on-hoch .8s var(--on-kurve) backwards;animation-delay:calc(var(--i,0) * 60ms)}
+.r-kalender-naechst::after{content:"";position:absolute;right:-28%;top:-46%;width:78%;height:90%;border-radius:50%;background:radial-gradient(closest-side,rgba(255,255,255,.10),rgba(255,255,255,0));pointer-events:none}
+.r-kalender-naechst-auge{font:500 11px/1.3 var(--on-schrift);letter-spacing:.14em;text-transform:uppercase;color:rgba(255,255,255,.86)}
+.r-kalender-naechst-zeit{margin-top:10px;font:200 40px/1 var(--on-schrift);letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.r-kalender-naechst-titel{margin-top:8px;font:400 16px/1.3 var(--on-schrift);overflow-wrap:anywhere}
+.r-kalender-naechst-titel.gross{margin-top:12px;font:300 21px/1.25 var(--on-schrift)}
+/* E-567 Fix-Runde 1: eine Zeile (vorher zwei) — „Als Nächstes“ wird flacher, die Kacheln daneben haben keine Lücke von 110 px mehr. */
+.r-kalender-naechst-text{margin-top:4px;font:400 13px/1.45 var(--on-schrift);color:rgba(255,255,255,.86);display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
+.r-kalender-naechst-knoepfe{position:relative;z-index:1;margin-top:auto;padding-top:12px;display:flex;gap:8px}
+.r-kalender-weiss,.r-kalender-glas{display:inline-flex;align-items:center;justify-content:center;min-height:40px;padding:0 16px;border-radius:999px;font:500 13.5px/1 var(--on-schrift);cursor:pointer;transition:transform .2s var(--on-kurve),background .2s}
+.r-kalender-weiss{flex:1;border:0;background:#fff;color:#1d1d1f;box-shadow:0 12px 24px -14px rgba(0,0,0,.6)}
+.r-kalender-glas{border:1px solid rgba(255,255,255,.4);background:rgba(255,255,255,.16);color:#fff}
+.r-kalender-weiss:active,.r-kalender-glas:active{transform:scale(.97)}
+.r-kalender-weiss[aria-disabled="true"]{opacity:.7;cursor:default}
+.r-kalender-naechst :focus-visible{outline-color:#fff}
+
+/* ── Werkzeugzeile ───────────────────────────────────────────────────────── */
+/* E-567 Fix-Runde 1: eine Höhe für alle (38 px: Segmente, Pfeile, „Heute“, rechte Knöpfe — vorher 34/38/40) und bündig mit der Kartenkante. */
+.r-kalender-leiste{display:flex;align-items:center;justify-content:space-between;gap:12px 16px;flex-wrap:wrap;padding:2px 0 0;animation:on-ein .6s .14s var(--on-kurve) backwards}
+.r-kalender-leiste-links,.r-kalender-leiste-rechts{display:flex;align-items:center;gap:10px;flex-wrap:wrap;min-width:0}
+.r-kalender-leiste-rechts{margin-left:auto}
+.r-kalender-segment{min-width:132px}
+.r-kalender-segment button{min-height:34px;font-size:13px}
+.r-kalender-nav{display:flex;align-items:center;gap:6px}
+.r-kalender-nav .on-rund{width:38px;height:38px;flex-basis:38px;color:var(--on-tinte);background:#fff;border-color:#d2d2d7;transition:background .2s,border-color .2s,transform .2s var(--on-kurve)}
+.r-kalender-nav .on-rund:active{transform:scale(.94)}
+/* Das Datum — darunter „Lädt …“, solange geladen wird (auch am Handy; die Zeile behält ihre Höhe). */
+.r-kalender-datum{position:relative;display:inline-flex;align-items:center;justify-content:center;min-width:118px;min-height:38px;padding:0 6px;text-align:center;font:400 14px/1 var(--on-schrift);font-variant-numeric:tabular-nums;color:var(--on-tinte)}
+.r-kalender-laedt{position:absolute;left:0;right:0;top:calc(50% + 9px);text-align:center;font:400 11px/1 var(--on-schrift);color:var(--on-leise);white-space:nowrap;animation:on-blende .3s .35s ease backwards}
+.r-kalender-heute{margin-left:4px}
+.r-kalender .r-kalender-heute{min-height:38px}
+.r-kalender-leiste-rechts .on-knopf,.r-kalender-leiste-rechts .on-leise-knopf{min-height:38px}
+.r-kalender-leiste-rechts svg{flex:0 0 auto}
+/* Wie viele Zeiten gesperrt sind — eine kleine graue Zahl (wie die Zähler in der Leiste) */
+.r-kalender-zaehler{display:inline-grid;place-items:center;min-width:20px;height:20px;padding:0 6px;border-radius:999px;background:rgba(0,0,0,.07);color:var(--on-tinte);font:500 11px/1 var(--on-schrift);font-style:normal;font-variant-numeric:tabular-nums}
+.r-kalender-ladefehler{align-items:center;flex-wrap:wrap}
+.r-kalender-ladefehler>span{flex:1 1 220px;min-width:0}
+.r-kalender-ladefehler .on-text-knopf{margin-left:auto;min-height:36px}
+
+/* Wechsel zwischen Tag, Woche und Team: der Inhalt kommt sanft herein. Die Hülle hält dabei kurz die Höhe (Fix-Runde 1). */
+.r-kalender-halt{min-width:0}
+.r-kalender-buehne{display:flex;flex-direction:column;gap:14px;min-width:0;animation:on-ein .45s var(--on-kurve) backwards}
+/* E-567 Fix-Runde 1: Das erste Laden ist gescheitert — ein ruhiger Platzhalter mit „Nochmal laden“ statt „alles frei“. */
+.r-kalender-nichtgeladen{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;min-height:320px;padding:40px 24px;text-align:center}
+.r-kalender-nichtgeladen-zeichen{width:48px;height:48px;border-radius:50%;display:grid;place-items:center;background:rgba(0,0,0,.05)}
+.r-kalender-nichtgeladen-zeichen .on-punkt-farbe{width:10px;height:10px;flex-basis:10px}
+.r-kalender-nichtgeladen b{font:400 17px/1.3 var(--on-schrift);color:var(--on-tinte)}
+.r-kalender-nichtgeladen p{margin:0;max-width:460px;font:400 13.5px/1.5 var(--on-schrift);color:var(--on-leise)}
+.r-kalender-nichtgeladen .on-knopf{margin-top:6px}
+.r-kalender [aria-disabled="true"].on-knopf,.r-kalender [aria-disabled="true"].on-leise-knopf{opacity:.6;cursor:default}
+.r-kalender-laden{display:grid;grid-template-columns:minmax(300px,400px) minmax(0,1fr);gap:14px}
+.r-kalender-laden .on-skelett{min-height:420px;border-radius:28px}
+.r-kalender-laden .on-skelett.gross:only-child{grid-column:1/-1}
+
+/* ── B · Liste links, Akte rechts ────────────────────────────────────────── */
+.r-kalender-flaeche{display:grid;grid-template-columns:minmax(310px,410px) minmax(0,1fr);min-height:60vh;border-radius:28px;overflow:clip;
+  background:var(--on-glas);border:1px solid var(--on-kante);box-shadow:var(--on-schatten);-webkit-backdrop-filter:blur(26px) saturate(170%);backdrop-filter:blur(26px) saturate(170%);
+  animation:on-hoch .7s var(--on-kurve) backwards}
+.r-kalender-liste{min-width:0;padding:18px 10px 16px;border-right:1px solid var(--on-linie)}
+.r-kalender-liste-kopf{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding:4px 10px 12px}
+.r-kalender-liste-kopf h2{margin:0;font:300 22px/1.2 var(--on-schrift);letter-spacing:-.01em}
+.r-kalender-liste-kopf p{margin:5px 0 0;font:400 13px/1.45 var(--on-schrift);color:var(--on-leise)}
+.r-kalender-liste-zahl{font:200 34px/1 var(--on-schrift);font-variant-numeric:tabular-nums}
+.r-kalender-zeilen{display:flex;flex-direction:column;gap:2px}
+.r-kalender-zeile{position:relative;display:grid;grid-template-columns:56px minmax(0,1fr) auto;gap:10px;align-items:start;width:100%;min-height:56px;padding:11px 10px;border:0;border-radius:14px;background:transparent;
+  color:var(--on-tinte);text-align:left;font:inherit;cursor:pointer;transition:background .22s var(--on-kurve);animation:on-ein .45s var(--on-kurve) backwards;animation-delay:calc(var(--i,0) * 32ms)}
+.r-kalender-zeile+.r-kalender-zeile::before{content:"";position:absolute;left:12px;right:12px;top:-1px;height:1px;background:var(--on-linie);transition:opacity .2s}
+.r-kalender-zeile.an::before,.r-kalender-zeile.an+.r-kalender-zeile::before{opacity:0}
+@media (hover:hover){.r-kalender-zeile:hover{background:rgba(0,0,0,.03)}}
+.r-kalender-zeile.an{background:rgba(0,0,0,.06)}
+.r-kalender-zeile.abgesagt .r-kalender-zeile-text>b{text-decoration:line-through;text-decoration-color:rgba(0,0,0,.35);color:var(--on-leise)}
+.r-kalender-zeit{display:flex;flex-direction:column;gap:2px;padding-top:1px}
+.r-kalender-zeit b{font:500 14.5px/1.15 var(--on-schrift);font-variant-numeric:tabular-nums}
+/* E-567 Fix-Runde 1: „seit 12 Std“ bricht nicht mehr in zwei Zeilen. */
+.r-kalender-zeit small{font:400 11.5px/1.25 var(--on-schrift);color:var(--on-zart);white-space:nowrap}
+.r-kalender-zeit.ausser b{color:var(--on-leise)}
+.r-kalender-zeile-text{display:flex;flex-direction:column;gap:2px;min-width:0}
+.r-kalender-zeile-text>b{display:flex;align-items:center;gap:8px;font:500 14px/1.3 var(--on-schrift);overflow-wrap:anywhere}
+.r-kalender-zeile-text>b .r-kalender-art{transition:transform .3s var(--on-feder)}
+.r-kalender-zeile.an .r-kalender-zeile-text>b .r-kalender-art{transform:scale(1.3)}
+.r-kalender-zeile-text small{font:400 12.5px/1.4 var(--on-schrift);color:var(--on-leise)}
+.r-kalender-zeile-hinweis{display:flex;align-items:center;gap:7px;color:var(--on-text)!important}
+.r-kalender-zeile-notiz{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--on-text)!important}
+.r-kalender-zeile-marke{display:inline-flex;align-items:center;gap:6px;padding-top:2px;font:400 11.5px/1.3 var(--on-schrift);color:var(--on-zart);white-space:nowrap}
+.r-kalender-tag-gruppe{padding:4px 0 8px}
+.r-kalender-tag-gruppe+.r-kalender-tag-gruppe{border-top:1px solid var(--on-linie);padding-top:10px}
+.r-kalender-tag-gruppe h3{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin:0;padding:4px 10px 6px;font:500 13.5px/1.3 var(--on-schrift)}
+.r-kalender-tag-gruppe h3 small{font:400 12px/1.3 var(--on-schrift);color:var(--on-zart);font-variant-numeric:tabular-nums;text-align:right}
+.r-kalender-tag-gruppe.heute h3>span::after{content:"";display:inline-block;width:6px;height:6px;margin:0 0 2px 7px;border-radius:50%;background:var(--on-tinte)}
+.r-kalender-nichts{margin:2px 10px 6px;font:400 13px/1.5 var(--on-schrift);color:var(--on-leise)}
+/* Der leere Tag links: eine ruhige Zeile — den leeren Zustand mit den Knöpfen trägt die Akte rechts (Fix-Runde 1). */
+.r-kalender-nichts.tag{margin:4px 10px 10px;padding:12px 0 4px;border-top:1px solid var(--on-linie);font-size:13.5px;animation:on-ein .4s var(--on-kurve) backwards}
+/* Die Bestätigung an der Stelle, darunter die Warnung (z. B. „Mail ging NICHT raus“) */
+.r-kalender-bestaetigung{display:flex;flex-direction:column;gap:8px}
+.r-kalender-akte>.r-kalender-bestaetigung{margin-bottom:14px}
+.r-kalender-liste>.r-kalender-bestaetigung{margin:0 6px 12px}
+.r-kalender-warnung{align-items:flex-start;animation:on-ein .4s .1s var(--on-kurve) backwards}
+.r-kalender-warnung>i{margin-top:6px}
+.r-kalender-ueber{margin-top:14px;padding-top:12px;border-top:1px solid var(--on-linie);scroll-margin-top:16px}
+.r-kalender-ueber h3{display:flex;align-items:center;gap:8px;margin:0;padding:2px 10px;font:500 14px/1.3 var(--on-schrift)}
+.r-kalender-ueber>p{margin:4px 10px 8px;font:400 12.5px/1.45 var(--on-schrift);color:var(--on-leise)}
+
+/* Die Akte rechts — bleibt in ihrer Spalte stehen (Bauanleitung §4), rollt für sich. Unten Platz für die Meldung im Bild
+   (Fix-Runde 1: sie lag sonst über dem Hinweis unter den Knöpfen eines Formulars). */
+.r-kalender-akte{position:sticky;top:16px;align-self:start;max-height:calc(100vh - 32px);overflow-y:auto;min-width:0;padding:24px 30px 88px;scroll-margin-top:16px;overscroll-behavior:contain}
+.r-kalender-akte-innen{display:flex;flex-direction:column;animation:r-kalender-rein .42s var(--on-kurve) backwards}
+/* Nichts in der Liste: die Akte sagt, was man jetzt tun kann */
+.r-kalender-frei{align-items:center;padding-top:24px}
+.r-kalender-frei-knoepfe{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin-top:6px}
+.r-kalender-frei-hinweis{max-width:440px;margin-top:8px}
+.r-kalender-frei-hinweis>span{min-width:0}
+.r-kalender-frei-link{padding:2px 0;text-decoration:underline;text-decoration-color:rgba(0,0,0,.25);text-underline-offset:3px;white-space:nowrap}
+.r-kalender-auge{font:500 11px/1.3 var(--on-schrift);letter-spacing:.14em;text-transform:uppercase;color:var(--on-leise)}
+.r-kalender-titel{margin:8px 0 0;font:300 30px/1.15 var(--on-schrift)!important;letter-spacing:-.015em;overflow-wrap:anywhere}
+.r-kalender-wann{margin:10px 0 0;font:400 14.5px/1.5 var(--on-schrift);color:var(--on-text)}
+.r-kalender-wann b{font-weight:500;color:var(--on-tinte);font-variant-numeric:tabular-nums}
+.r-kalender-chips{display:flex;flex-wrap:wrap;gap:6px 8px;margin-top:12px}
+.r-kalender-chip-leise{display:inline-flex;align-items:center;padding:4px 10px;border-radius:999px;background:#f2f2f4;font:400 12px/1.3 var(--on-schrift);color:var(--on-text);white-space:nowrap}
+.r-kalender-achtung{display:flex;align-items:center;gap:8px;margin:12px 0 0;font:400 13.5px/1.45 var(--on-schrift);color:var(--on-tinte)}
+.r-kalender-notiz{display:flex;gap:10px;align-items:flex-start;margin:14px 0 0;padding:12px 14px;border-radius:16px;background:#fff;border:1px solid #ececf0;font:400 14px/1.55 var(--on-schrift);color:var(--on-text)}
+.r-kalender-notiz svg{flex:0 0 14px;margin-top:4px;color:var(--on-leise)}
+.r-kalender-notiz-text{flex:1;min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:4px}
+.r-kalender-notiz-text>span{white-space:pre-wrap;overflow-wrap:anywhere}
+/* Eine lange Notiz steht erst gekürzt da (vier Zeilen) — „Ganze Notiz zeigen“ klappt sie auf (Fix-Runde 1). */
+.r-kalender-notiz.zu .r-kalender-notiz-text>span{display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
+.r-kalender-notiz-mehr{min-height:30px;padding:2px 0;font-size:13px;text-decoration:underline;text-decoration-color:rgba(0,0,0,.25);text-underline-offset:3px}
+.r-kalender-satz{margin:12px 0 0;font:400 13.5px/1.55 var(--on-schrift);color:var(--on-leise)}
+.r-kalender-knoepfe{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
+.r-kalender-knoepfe .on-knopf,.r-kalender-knoepfe .on-leise-knopf{min-height:42px;padding:0 18px;font-size:14px}
+.r-kalender-gruppe{margin-top:18px;padding-top:16px;border-top:1px solid var(--on-linie)}
+.r-kalender-gruppe h3{display:flex;align-items:center;gap:8px;margin:0 0 10px;font:500 11px/1.3 var(--on-schrift);letter-spacing:.14em;text-transform:uppercase;color:var(--on-leise)}
+.r-kalender-gruppe.ausgang{margin-top:18px;padding:16px;border:0;border-radius:20px;background:#fff;box-shadow:0 0 0 1px rgba(0,0,0,.06),0 18px 34px -28px rgba(0,0,0,.4);animation:on-ein .5s .08s var(--on-kurve) backwards}
+.r-kalender-gruppe.ausgang h3{font:500 14.5px/1.35 var(--on-schrift);letter-spacing:0;text-transform:none;color:var(--on-tinte)}
+.r-kalender-wahl{display:flex;flex-wrap:wrap;gap:8px}
+.r-kalender-wahl .on-leise-knopf{min-height:40px}
+.r-kalender-wahl .on-leise-knopf[aria-expanded="true"]{background:var(--on-tinte);border-color:var(--on-tinte);color:#fff}
+.r-kalender-klein{margin:8px 0 0;font:400 12.5px/1.5 var(--on-schrift);color:var(--on-leise)}
+.r-kalender-fehler-huelle{margin-top:14px;scroll-margin:24px 24px 96px}
+.r-kalender-formular>.r-kalender-fehler-huelle{margin-top:0}
+/* overflow-wrap: eine lange Adresse (Abo-Link) läuft nicht mehr über den Kartenrand (Fix-Runde 1). */
+.r-kalender-fehler{margin:0;font:400 13px/1.45 var(--on-schrift);color:#c03a3f;overflow-wrap:anywhere;animation:on-ein .3s var(--on-kurve) backwards}
+.r-kalender-gut{overflow-wrap:anywhere}
+.r-kalender-fehler-zeile{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.r-kalender-gut{animation:on-meldung-ein .5s var(--on-feder) backwards}
+.r-kalender-haken{flex:0 0 16px;color:#1f7a50}
+.r-kalender-haken path{stroke-dasharray:24;stroke-dashoffset:24;animation:on-haken-zeichnen .45s .15s var(--on-kurve) forwards}
+
+/* Formulare in der Akte: öffnen direkt unter den Knöpfen. Unten Abstand zum Bildrand (Fix-Runde 1): dort steht am Rechner
+   die Meldung, am Handy schweben Telefon- und Rundgang-Knopf — der letzte Knopf („Abbrechen“) lag sonst darunter. */
+.r-kalender-form-platz{scroll-margin:24px 24px 96px}
+.r-kalender-form{display:flex;flex-direction:column;gap:12px;margin-top:16px;padding:18px;border-radius:20px;background:rgba(246,246,248,.96);border:1px solid rgba(0,0,0,.05);scroll-margin:24px 24px 96px;animation:r-kalender-auf .38s var(--on-kurve) backwards}
+.r-kalender-form h3{margin:0;font:500 15px/1.3 var(--on-schrift)}
+.r-kalender-form .r-kalender-fehler-huelle{margin-top:0}
+.r-kalender-form-hinweis{margin:0;font:400 13px/1.55 var(--on-schrift);color:var(--on-leise)}
+.r-kalender-form-hinweis.warn{display:flex;align-items:center;gap:8px;color:var(--on-tinte)}
+.r-kalender-form-reihe{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.r-kalender-form-reihe .on-knopf,.r-kalender-form-reihe .on-leise-knopf{min-height:42px}
+.r-kalender-form-kopf{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:6px}
+.r-kalender-form-kopf .on-rund{color:var(--on-leise)}
+.r-kalender-haken-zeile{align-items:flex-start;padding:8px 0}
+.r-kalender-haken-zeile input{flex:0 0 20px;margin:1px 0 0}
+.r-kalender-gruende{display:flex;flex-direction:column;gap:8px}
+.r-kalender-grund{display:flex;flex-direction:column;align-items:flex-start;gap:3px;width:100%;min-height:52px;padding:11px 14px;border-radius:14px;border:1px solid #e3e3e8;background:#fff;color:var(--on-tinte);text-align:left;font:inherit;cursor:pointer;
+  transition:border-color .2s,box-shadow .25s var(--on-kurve),transform .2s var(--on-kurve)}
+.r-kalender-grund b{font:500 14px/1.3 var(--on-schrift)}
+.r-kalender-grund small{font:400 12.5px/1.45 var(--on-schrift);color:var(--on-leise)}
+.r-kalender-grund:active:not(:disabled){transform:scale(.99)}
+.r-kalender-grund:disabled{opacity:.5;cursor:default}
+.r-kalender-grund.vorsicht b::before{content:"";display:inline-block;width:7px;height:7px;margin:0 8px 1px 0;border-radius:50%;background:#e5484d}
+.r-kalender-folge{margin:0}
+
+/* Termin abschließen */
+.r-kalender-abschluss .on-wahl button{min-height:40px}
+.r-kalender-wege{display:flex;flex-direction:column;gap:8px}
+.r-kalender-weg{display:flex;flex-direction:column;align-items:flex-start;gap:3px;width:100%;min-height:50px;padding:11px 14px 11px 38px;position:relative;border-radius:14px;border:1px solid #e3e3e8;background:#fff;color:var(--on-tinte);text-align:left;font:inherit;cursor:pointer;
+  transition:border-color .2s,background .2s,box-shadow .25s var(--on-kurve),transform .2s var(--on-kurve)}
+.r-kalender-weg::before{content:"";position:absolute;left:14px;top:15px;width:14px;height:14px;border-radius:50%;border:1.5px solid #c7c7cc;background:#fff;transition:border-color .2s,box-shadow .2s}
+.r-kalender-weg[data-ton="gut"]::after,.r-kalender-weg[data-ton="warn"]::after{content:"";position:absolute;right:14px;top:16px;width:7px;height:7px;border-radius:50%;background:#30a46c}
+.r-kalender-weg[data-ton="warn"]::after{background:#f5a524}
+.r-kalender-weg b{font:500 14px/1.3 var(--on-schrift);padding-right:16px}
+.r-kalender-weg small{font:400 12.5px/1.45 var(--on-schrift);color:var(--on-leise)}
+.r-kalender-weg[aria-checked="true"]{border-color:var(--on-tinte);box-shadow:0 0 0 1px var(--on-tinte),0 14px 26px -22px rgba(0,0,0,.5)}
+.r-kalender-weg[aria-checked="true"]::before{border-color:var(--on-tinte);box-shadow:inset 0 0 0 3px #fff;background:var(--on-tinte)}
+.r-kalender-weg:disabled{opacity:.5;cursor:default}
+.r-kalender-wege[aria-invalid="true"] .r-kalender-weg{border-color:#e5484d}
+.r-kalender-ohne{display:flex;flex-direction:column;gap:2px;padding-top:4px;border-top:1px solid rgba(0,0,0,.06)}
+.r-kalender-ohne .on-text-knopf{align-self:flex-start;min-height:36px;text-decoration:underline;text-decoration-color:rgba(0,0,0,.25);text-underline-offset:3px}
+
+/* Formulare (Anlegen, Zeit blockieren, Handy-Kalender) */
+.r-kalender-formular{display:flex;flex-direction:column;gap:14px;margin-top:4px}
+.r-kalender-formular>.on-feld>span,.r-kalender-formular .on-formular-raster .on-feld>span{color:var(--on-text)}
+.r-kalender-treffer{display:flex;flex-direction:column;gap:4px;max-height:260px;overflow:auto;padding:2px}
+.r-kalender-treffer button{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:46px;padding:10px 14px;border-radius:14px;border:1px solid #e3e3e8;background:#fff;color:var(--on-tinte);font:400 14px/1.3 var(--on-schrift);cursor:pointer;text-align:left;transition:border-color .2s,background .2s}
+.r-kalender-treffer button small{color:var(--on-leise);font:400 12.5px/1.3 var(--on-schrift);font-variant-numeric:tabular-nums;white-space:nowrap}
+.r-kalender-treffer button.an{background:var(--on-tinte);border-color:var(--on-tinte);color:#fff}
+.r-kalender-treffer button.an small{color:rgba(255,255,255,.75);text-decoration:underline;text-underline-offset:3px}
+.r-kalender .on-wahl button[aria-checked="true"],.r-kalender-portal .on-wahl button[aria-checked="true"]{background:var(--on-tinte);border-color:var(--on-tinte);color:#fff}
+.r-kalender-arten[aria-invalid="true"] button{border-color:#e5484d}
+.r-kalender-schon{display:flex;flex-direction:column;gap:6px;padding-top:12px;border-top:1px solid var(--on-linie)}
+.r-kalender-schon h3{margin:0;font:500 11px/1.3 var(--on-schrift);letter-spacing:.14em;text-transform:uppercase;color:var(--on-leise)}
+.r-kalender-formular .on-suchfeld svg{left:14px}
+
+/* Handy-Kalender (Abo) */
+.r-kalender-abo>.on-segment{align-self:flex-start;min-width:280px}
+/* Fix-Runde 1: Punkt und Satz bleiben in einer Zeile (vorher stand der Punkt am Handy allein oben). */
+.r-kalender-abo-zustand{display:flex;flex-wrap:nowrap;align-items:baseline;gap:10px;margin:0;padding:12px 14px;border-radius:16px;background:#fff;border:1px solid #ececf0;font:400 13.5px/1.5 var(--on-schrift);color:var(--on-tinte)}
+.r-kalender-abo-zustand>span{min-width:0}
+.r-kalender-abo-zustand>i{transform:translateY(-1px)}
+.r-kalender-abo-zustand.beendet{flex-wrap:wrap;align-items:center}
+.r-kalender-abo-wege{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.r-kalender-abo-wege .on-knopf,.r-kalender-abo-wege .on-leise-knopf{white-space:normal;text-align:center;line-height:1.25;padding:10px 12px;min-height:44px}
+.r-kalender-abo-adresse input{font-size:13px;font-variant-numeric:tabular-nums;color:var(--on-text)}
+/* Die Hinweise mit eigenen Punkten — wie „Was bedeuten die Arten?“ (vorher eingerückt ohne Punkte, das sah verrutscht aus). */
+.r-kalender-abo-hinweise{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:6px;font:400 12.5px/1.55 var(--on-schrift);color:var(--on-leise)}
+.r-kalender-abo-hinweise li{position:relative;padding-left:16px}
+.r-kalender-abo-hinweise li::before{content:"";position:absolute;left:2px;top:.62em;width:5px;height:5px;border-radius:50%;background:#aeaeb2}
+.r-kalender-abo-leise{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding-top:12px;border-top:1px solid var(--on-linie)}
+.r-kalender-abo-leise small{flex:1 1 100%;font:400 12px/1.5 var(--on-schrift);color:var(--on-leise)}
+
+/* Gesperrte Zeit (Zeit blockieren) — grau schraffiert, nie Bernstein-Fläche */
+.r-kalender-sperre{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:4px 0;padding:10px 12px;border-radius:14px;border:1px dashed rgba(0,0,0,.18);background:rgba(255,255,255,.6);font:400 13.5px/1.45 var(--on-schrift);color:var(--on-text);animation:on-ein .4s var(--on-kurve) backwards}
+.r-kalender-sperre-muster{flex:0 0 16px;width:16px;height:16px;border-radius:5px;background:repeating-linear-gradient(135deg,rgba(0,0,0,.28) 0 2px,rgba(0,0,0,.06) 2px 5px)}
+.r-kalender-sperre-text{flex:1 1 180px;min-width:0}
+.r-kalender-sperre-text b{color:var(--on-tinte)}
+.r-kalender-sperre-text em{font-style:normal;color:var(--on-leise)}
+.r-kalender-sperre .r-kalender-fehler{flex:1 1 100%}
+
+/* Tagesband: Verfügbarkeit des Tages, 6–22 Uhr */
+.r-kalender-tagband-huelle{padding:0 10px 10px}
+/* E-567 Fix-Runde 1: dieselbe Bildsprache wie die Woche — schraffiert = außerhalb deiner Zeiten, weiß = deine Zeiten,
+   dunkler schraffiert = gesperrt. (Vorher war im Band GRAU deine Zeit — und der Satz oben sagte „grau = außerhalb“.) */
+.r-kalender-tagband{position:relative;height:10px;border-radius:999px;overflow:hidden;background:repeating-linear-gradient(135deg,rgba(0,0,0,.09) 0 2px,rgba(0,0,0,.02) 2px 5px);box-shadow:inset 0 0 0 1px rgba(0,0,0,.04)}
+.r-kalender-tagband i{position:absolute;top:0;bottom:0;background:#fff;box-shadow:inset 0 0 0 1px rgba(0,0,0,.14);animation:r-kalender-wachsen .7s var(--on-kurve) backwards;transform-origin:left}
+.r-kalender-tagband b{position:absolute;top:0;bottom:0;background:repeating-linear-gradient(135deg,rgba(0,0,0,.34) 0 2px,rgba(0,0,0,.1) 2px 5px);animation:on-blende .5s .2s ease backwards}
+.r-kalender-tagband em{position:absolute;top:-2px;bottom:-2px;width:2px;margin-left:-1px;border-radius:2px;background:var(--on-tinte)}
+.r-kalender-tagband-uhr{position:relative;height:16px;margin-top:4px}
+.r-kalender-tagband-uhr span{position:absolute;top:0;transform:translateX(-50%);font:400 11px/1.3 var(--on-schrift);color:var(--on-zart);font-variant-numeric:tabular-nums}
+.r-kalender-tagband-uhr span:first-child{transform:none}
+.r-kalender-tagband-legende{display:flex;flex-wrap:wrap;gap:4px 14px;margin-top:2px;font:400 11.5px/1.3 var(--on-schrift);color:var(--on-zart)}
+.r-kalender-tagband-legende span,.r-kalender-legende span,.r-kalender-t-legende span{display:inline-flex;align-items:center;gap:7px}
+
+/* Muster der Legende (Raster, Tagband, Team) */
+.r-kalender-muster{display:inline-block;flex:0 0 14px;width:14px;height:10px;border-radius:3px}
+.r-kalender-muster.dienst{background:#fff;box-shadow:inset 0 0 0 1px rgba(0,0,0,.14)}
+.r-kalender-muster.ausser{background:repeating-linear-gradient(135deg,rgba(0,0,0,.09) 0 2px,rgba(0,0,0,.02) 2px 5px)}
+.r-kalender-muster.sperre{background:repeating-linear-gradient(135deg,rgba(0,0,0,.32) 0 2px,rgba(0,0,0,.08) 2px 5px)}
+.r-kalender-muster.jetzt{width:14px;height:2px;border-radius:2px;background:var(--on-tinte)}
+.r-kalender-muster.vertretung{background:#fff;border:1px dashed rgba(0,0,0,.45)}
+
+/* Art des Termins — nur als Punkt, ohne Blau (Global zuerst: Graphit). E-567 Fix-Runde 1: ohne die Zustands-Farben — Grün heißt
+   „frei/online“, Bernstein „überfällig/belegt“; Startgespräch (onboarding) jetzt Oliv, offene Rate (forderung) Altrosa. */
+.r-kalender-art{display:inline-block;flex:0 0 8px;width:8px;height:8px;border-radius:50%;background:#aeaeb2}
+.r-kalender-art[data-art="global"]{background:#1d1d1f}
+.r-kalender-art[data-art="vertrieb"]{background:#8e8e93}
+.r-kalender-art[data-art="onboarding"]{background:#6b8e23}
+.r-kalender-art[data-art="rueckruf"]{background:#a2845e}
+.r-kalender-art[data-art="forderung"]{background:#b5838d}
+.r-kalender-art[data-art="support"]{background:#d1d1d6;box-shadow:inset 0 0 0 1px rgba(0,0,0,.22)}
+.r-kalender-art[data-art="limit"]{background:#9b4d96}
+.r-kalender-art[data-art="gruender"]{background:#d97757}
+/* „von Mara“ — ein Ring statt eines Punkts */
+.r-kalender-mara{display:inline-block;flex:0 0 8px;width:8px;height:8px;border-radius:50%;background:#fff;box-shadow:0 0 0 1.5px var(--on-tinte)}
+.r-kalender-neu{margin-left:6px;padding-left:6px;border-left:1px solid rgba(0,0,0,.15);font:500 11px/1 var(--on-schrift);font-style:normal;letter-spacing:.1em;text-transform:uppercase;color:var(--on-tinte)}
+
+/* ── Woche (Rechner) ─────────────────────────────────────────────────────── */
+.r-kalender-woche{display:grid;grid-template-columns:48px repeat(7,minmax(0,1fr));gap:4px;padding:6px 14px 14px;border-radius:28px;overflow:auto;overscroll-behavior:contain;
+  background:var(--on-glas);border:1px solid var(--on-kante);box-shadow:var(--on-schatten);-webkit-backdrop-filter:blur(26px) saturate(170%);backdrop-filter:blur(26px) saturate(170%);animation:on-hoch .7s var(--on-kurve) backwards}
+.r-kalender-w-zeiten{min-width:0}
+.r-kalender-w-ecke{height:62px}
+.r-kalender-w-zeitspalte{position:relative}
+.r-kalender-w-zeitspalte span{position:absolute;right:8px;transform:translateY(-7px);font:400 11px/1 var(--on-schrift);color:var(--on-zart);font-variant-numeric:tabular-nums}
+.r-kalender-w-tag{min-width:0;animation:on-ein .5s var(--on-kurve) backwards;animation-delay:calc(var(--i,0) * 40ms)}
+.r-kalender-w-kopf{width:100%;height:56px;margin-bottom:6px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;border:0;border-radius:14px;background:transparent;color:var(--on-tinte);cursor:pointer;transition:background .2s}
+.r-kalender-w-kopf b{font:500 13px/1 var(--on-schrift)}
+.r-kalender-w-kopf small{padding:3px 8px;border-radius:999px;font:400 11.5px/1 var(--on-schrift);color:var(--on-leise);font-variant-numeric:tabular-nums;transition:background .2s,color .2s}
+.r-kalender-w-tag.heute .r-kalender-w-kopf small{background:var(--on-tinte);color:#fff}
+.r-kalender-w-spalte{position:relative;border-radius:12px;overflow:hidden;background:#f7f7f9;box-shadow:inset 0 0 0 1px rgba(0,0,0,.04)}
+.r-kalender-w-tag.heute .r-kalender-w-spalte{box-shadow:inset 0 0 0 1px rgba(0,0,0,.14)}
+.r-kalender-w-ausser{position:absolute;inset:0;background:repeating-linear-gradient(135deg,rgba(0,0,0,.028) 0 6px,transparent 6px 12px)}
+.r-kalender-w-frei{position:absolute;left:0;right:0;background:#fff}
+.r-kalender-w-linie{position:absolute;left:0;right:0;height:1px;background:rgba(0,0,0,.05)}
+.r-kalender-w-sperre{position:absolute;left:2px;right:2px;border-radius:8px;border:1px dashed rgba(0,0,0,.22);background:repeating-linear-gradient(135deg,rgba(0,0,0,.12) 0 4px,rgba(0,0,0,.03) 4px 8px);pointer-events:none}
+.r-kalender-w-jetzt{position:absolute;left:0;right:0;height:2px;background:var(--on-tinte);z-index:3}
+.r-kalender-w-jetzt::before{content:"";position:absolute;left:-1px;top:-3px;width:8px;height:8px;border-radius:50%;background:var(--on-tinte)}
+/* Terminblock: weiße Karte, Art als Punkt, Mindesthöhe 34 px (E-051) */
+.r-kalender-w-termin{position:absolute;min-height:34px;padding:5px 8px;border-radius:10px;background:#fff;color:var(--on-tinte);border:1px solid rgba(0,0,0,.09);text-align:left;cursor:pointer;overflow:hidden;z-index:1;
+  box-shadow:0 1px 2px rgba(0,0,0,.05),0 8px 16px -12px rgba(0,0,0,.3);display:flex;flex-direction:column;gap:1px;align-content:start;font:inherit;
+  transition:transform .2s var(--on-kurve),box-shadow .25s var(--on-kurve),border-color .2s;animation:r-kalender-block .45s var(--on-kurve) backwards;animation-delay:calc(var(--i,0) * 40ms + 120ms)}
+.r-kalender-w-termin.an{border-color:var(--on-tinte);box-shadow:0 0 0 1px var(--on-tinte),0 14px 24px -14px rgba(0,0,0,.4)}
+.r-kalender-w-termin .zeit{display:flex;align-items:center;gap:6px;min-width:0}
+.r-kalender-w-termin b{font:500 11.5px/1.15 var(--on-schrift);font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.r-kalender-w-termin .name{font:400 11.5px/1.2 var(--on-schrift);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--on-text)}
+/* E-567 Fix-Runde 1: Kompakt (kurzer Termin) darf der Name in die zweite Zeile — mit „…“, wenn er nicht passt.
+   Vorher standen zwei Termine nebeneinander nur als „• 10:00“ da, ohne Namen. */
+.r-kalender-w-termin.kompakt{justify-content:center;padding:3px 7px}
+.r-kalender-w-termin .eins{display:flex;align-items:center;flex-wrap:wrap;column-gap:6px;row-gap:0;min-width:0;font:400 11px/1.12 var(--on-schrift);overflow:hidden;color:var(--on-text)}
+.r-kalender-w-termin .eins b{font-weight:500;color:var(--on-tinte);overflow:visible;line-height:1.12}
+/* Ein Name, der nicht passt, endet mit „…“ (Woche, Team-Termin, Team-Woche) — vorher hart abgeschnitten („Weber & Söl“). */
+.r-kalender-kurz{min-width:0;flex:1 1 auto;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.r-kalender-w-termin.verlauf{background:#fbfbfc;border-style:dashed}
+.r-kalender-w-termin.ausser{border-style:dashed;border-color:rgba(0,0,0,.28)}
+.r-kalender-w-termin.abgesagt{background:#f2f2f4;box-shadow:none;color:var(--on-leise)}
+.r-kalender-w-termin.abgesagt :is(b,.name,.eins){text-decoration:line-through;color:var(--on-leise)}
+.r-kalender-w-termin.vorbei{opacity:.62}
+.r-kalender-w-termin.verpasst::after{content:"";position:absolute;right:6px;top:6px;width:6px;height:6px;border-radius:50%;background:#e5484d}
+.r-kalender-w-termin.mara::before{content:"";position:absolute;right:6px;bottom:6px;width:6px;height:6px;border-radius:50%;background:#fff;box-shadow:0 0 0 1.5px var(--on-tinte)}
+.r-kalender-w-mara{font:500 11px/1.25 var(--on-schrift);letter-spacing:.06em;text-transform:uppercase;color:var(--on-leise);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.r-kalender-ueber-karte{scroll-margin-top:16px}
+.r-kalender-ueber-karte h2{display:flex;align-items:center;gap:8px}
+
+/* ── Fuß: Legende, Erklärung, Stand ──────────────────────────────────────── */
+.r-kalender-fuss{display:flex;flex-direction:column;gap:10px;padding:6px 6px 0;animation:on-ein .6s .3s var(--on-kurve) backwards}
+.r-kalender-legende{display:flex;flex-wrap:wrap;gap:8px 16px;font:400 12px/1.3 var(--on-schrift);color:var(--on-leise)}
+.r-kalender-erklaerung{max-width:880px}
+.r-kalender-erklaerung>summary{display:inline-flex;align-items:center;gap:6px;min-height:36px;list-style:none;cursor:pointer;font:400 13px/1.3 var(--on-schrift);color:var(--on-tinte)}
+.r-kalender-erklaerung>summary::-webkit-details-marker{display:none}
+.r-kalender-erklaerung>summary::after{content:"›";display:inline-block;font-size:16px;line-height:1;color:var(--on-leise);transition:transform .25s var(--on-kurve)}
+.r-kalender-erklaerung[open]>summary::after{transform:rotate(90deg)}
+.r-kalender-erklaerung p{margin:4px 0 6px;font:400 13px/1.6 var(--on-schrift);color:var(--on-text);animation:on-ein .3s var(--on-kurve) backwards}
+.r-kalender-erklaerung-liste{margin:6px 0 8px;padding:0;list-style:none;display:flex;flex-direction:column;gap:6px;animation:on-ein .3s var(--on-kurve) backwards;scroll-margin-bottom:24px}
+.r-kalender-erklaerung-liste li{position:relative;padding-left:16px;font:400 13px/1.55 var(--on-schrift);color:var(--on-text)}
+.r-kalender-erklaerung-liste li::before{content:"";position:absolute;left:2px;top:.62em;width:5px;height:5px;border-radius:50%;background:#aeaeb2}
+/* Aufgeklappt rückt die Erklärung ins Bild — mit Abstand nach unten (Meldung am Rechner, Telefon-Knopf am Handy). */
+.r-kalender-erklaerung{scroll-margin-bottom:96px}
+.r-kalender-wegweiser{display:inline-flex;align-items:center;min-height:36px;padding-left:0;text-decoration:underline;text-decoration-color:rgba(0,0,0,.25);text-underline-offset:3px}
+.r-kalender-stand{display:flex;align-items:center;justify-content:flex-start;flex-wrap:wrap;gap:12px;font:400 12px/1.3 var(--on-schrift);color:var(--on-zart)}
+.r-kalender-stand>span{display:inline-flex;align-items:center;gap:7px}
+.r-kalender-stand.fehlt>span{color:var(--on-tinte)}
+
+/* ── Das Blatt rechts ────────────────────────────────────────────────────── */
+.r-kalender-blatt-schleier{position:fixed;inset:0;z-index:109;background:rgba(0,0,0,.14);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);animation:on-blende .25s ease backwards}
+/* E-567 Fix-Runde 1: Milchglas mit Weichzeichner (vorher 97 % deckend ohne — Kacheln und Knöpfe dahinter schienen als graue
+   Schatten durch). Solange es offen ist, tritt der Rundgang-Knopf zurück (Klasse am body, gesetzt vom Seitenblatt). */
+.r-kalender-blatt{position:fixed;top:12px;right:12px;bottom:12px;z-index:110;width:min(560px,calc(100vw - 24px));overflow-y:auto;overscroll-behavior:contain;padding:20px 26px 112px;border-radius:28px;
+  background:rgba(255,255,255,.9);-webkit-backdrop-filter:blur(30px) saturate(170%);backdrop-filter:blur(30px) saturate(170%);
+  border:1px solid var(--on-kante);box-shadow:0 40px 90px -40px rgba(0,0,0,.45),0 0 0 1px rgba(0,0,0,.03);color:var(--on-tinte);font-family:var(--on-schrift);
+  animation:r-kalender-blatt-ein .45s var(--on-kurve) backwards}
+body.r-kalender-blatt-offen .ru-knopf{opacity:0;pointer-events:none;transition:opacity .2s}
+.r-kalender-blatt-kopf{display:flex;align-items:flex-start;gap:12px;margin-bottom:6px}
+.r-kalender-blatt-titel{flex:1;min-width:0}
+.r-kalender-blatt-titel h2{margin:6px 0 0;font:300 26px/1.2 var(--on-schrift);letter-spacing:-.01em;overflow-wrap:anywhere}
+.r-kalender-blatt-zurueck{display:none!important}
+.r-kalender-blatt-x{flex:0 0 36px}
+.r-kalender-blatt-inhalt{display:flex;flex-direction:column;gap:0}
+.r-kalender-blatt-inhalt>.r-kalender-akte-innen>.r-kalender-wann{margin-top:4px}
+.r-kalender-zurueck{display:inline-flex;align-items:center;gap:6px;align-self:flex-start;min-height:44px;margin-bottom:14px;padding:0 16px 0 10px;border-radius:999px;border:1px solid #d2d2d7;background:#fff;color:var(--on-tinte);font:400 14px/1 var(--on-schrift);cursor:pointer;transition:transform .2s var(--on-kurve),border-color .2s}
+
+/* ── Vorschau am Wochenblock (Maus drauf) ────────────────────────────────── */
+.r-kalender-vorschau-schleier{position:fixed;inset:0;z-index:104;background:transparent}
+.r-kalender-vorschau{position:fixed;z-index:105;width:300px;max-width:calc(100vw - 16px);padding:16px 18px;border-radius:20px;background:rgba(255,255,255,.96);border:1px solid var(--on-kante);
+  box-shadow:0 30px 60px -30px rgba(0,0,0,.42),0 0 0 1px rgba(0,0,0,.04);-webkit-backdrop-filter:blur(24px) saturate(170%);backdrop-filter:blur(24px) saturate(170%);color:var(--on-tinte);font-family:var(--on-schrift);
+  animation:r-kalender-vorschau-ein .22s var(--on-kurve) backwards}
+.r-kalender-vorschau-kopf{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+.r-kalender-vorschau-kopf b{font:500 15px/1.3 var(--on-schrift);overflow-wrap:anywhere}
+.r-kalender-vorschau-zeit{margin:6px 0 0;font:400 13px/1.45 var(--on-schrift);color:var(--on-text)}
+.r-kalender-vorschau-zeit b{font-weight:500;color:var(--on-tinte);font-variant-numeric:tabular-nums}
+.r-kalender-vorschau .r-kalender-chips{margin-top:8px}
+.r-kalender-vorschau-notiz{margin:10px 0 0;font:400 12.5px/1.5 var(--on-schrift);color:var(--on-text);display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.r-kalender-vorschau-knoepfe{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px}
+
+/* ═══ TEAM ═══════════════════════════════════════════════════════════════ */
+.r-kalender-t-still{display:flex;flex-direction:column;align-items:flex-start;gap:10px}
+.r-kalender-t-still b{font:400 17px/1.3 var(--on-schrift)}
+.r-kalender-t-still p{margin:0;font:400 13.5px/1.5 var(--on-schrift);color:var(--on-text)}
+.r-kalender-t-hinweis{align-items:center;flex-wrap:wrap}
+.r-kalender-t-hinweis .on-text-knopf{margin-left:auto;min-height:36px}
+.r-kalender-t-jetzt{animation-delay:.05s}
+.r-kalender-t-chips{display:flex;flex-wrap:wrap;gap:8px}
+.r-kalender-t-chip{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:9px;row-gap:2px;align-items:center;min-height:50px;padding:8px 14px 8px 12px;border-radius:16px;border:1px solid #e3e3e8;background:#fff;color:var(--on-tinte);text-align:left;cursor:pointer;font:inherit;
+  transition:opacity .25s,transform .2s var(--on-kurve),border-color .2s,box-shadow .25s;animation:on-ein .45s var(--on-kurve) backwards;animation-delay:calc(var(--i,0) * 40ms)}
+.r-kalender-t-chip>.r-kalender-t-punkt{grid-row:1/3}
+.r-kalender-t-chip b{display:inline-flex;align-items:center;gap:6px;font:500 13.5px/1.2 var(--on-schrift)}
+.r-kalender-t-chip span{display:inline-flex;align-items:center;gap:6px;font:400 12px/1.25 var(--on-schrift);color:var(--on-leise)}
+.r-kalender-t-chip:active{transform:scale(.98)}
+.r-kalender-t-chip.aus{opacity:.45;background:transparent}
+.r-kalender-t-punkt{display:inline-block;flex:0 0 9px;width:9px;height:9px;border-radius:50%;background:var(--r-person,#8e8e93)}
+.r-kalender-t-online{display:inline-block;width:7px;height:7px;border-radius:50%;background:#30a46c;box-shadow:0 0 0 2px rgba(48,164,108,.2)}
+.r-kalender-t-fuss{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:14px}
+.r-kalender-t-legende{display:inline-flex;align-items:center;gap:6px 14px;flex-wrap:wrap;font:400 12px/1.3 var(--on-schrift);color:var(--on-leise)}
+.r-kalender-t-knoepfe{display:inline-flex;gap:8px;flex-wrap:wrap}
+.r-kalender-t-tipp{margin:0 0 10px}
+.r-kalender-t-rolle{overflow-x:auto;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch;border-radius:16px}
+/* Tag: Zeitspalte + eine Spalte je Person */
+.r-kalender-t-tag{display:grid;grid-template-columns:52px repeat(var(--tk-spalten,1),minmax(150px,1fr));min-width:min-content}
+.r-kalender-t-kopf-leer{height:54px}
+.r-kalender-t-zeitspalte{position:relative}
+.r-kalender-t-zeitspalte span{position:absolute;right:8px;transform:translateY(-50%);font:400 11px/1 var(--on-schrift);color:var(--on-zart);font-variant-numeric:tabular-nums}
+.r-kalender-t-zeitspalte span:first-child{transform:none}
+.r-kalender-t-spalte-huelle{min-width:0;border-left:1px solid var(--on-linie);animation:on-ein .45s var(--on-kurve) backwards;animation-delay:calc(var(--i,0) * 40ms)}
+.r-kalender-t-person{height:54px;display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:8px;align-content:center;padding:0 10px;border-bottom:1px solid var(--on-linie)}
+.r-kalender-t-person>.r-kalender-t-punkt{grid-row:1/3;align-self:center}
+.r-kalender-t-person b{font:500 13.5px/1.2 var(--on-schrift);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.r-kalender-t-person small{font:400 11.5px/1.3 var(--on-schrift);color:var(--on-leise)}
+.r-kalender-t-spalte{position:relative;cursor:copy;background:repeating-linear-gradient(135deg,rgba(0,0,0,.025) 0 6px,transparent 6px 12px)}
+.r-kalender-t-linie{position:absolute;left:0;right:0;border-top:1px solid rgba(0,0,0,.05)}
+.r-kalender-t-dienst{position:absolute;left:0;right:0;background:#fff}
+.r-kalender-t-belegt{position:absolute;left:2px;right:2px;z-index:1;border-radius:8px;border:1px dashed rgba(0,0,0,.22);background:repeating-linear-gradient(135deg,rgba(0,0,0,.12) 0 5px,rgba(0,0,0,.03) 5px 10px);overflow:hidden}
+.r-kalender-t-belegt span{display:block;padding:3px 7px;font:400 11px/1.3 var(--on-schrift);color:var(--on-text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.r-kalender-t-jetzt-linie{position:absolute;left:0;right:0;z-index:4;height:2px;background:var(--on-tinte)}
+.r-kalender-t-termin{position:absolute;z-index:2;display:flex;flex-direction:column;gap:2px;padding:5px 8px;border-radius:10px;border:1px solid rgba(0,0,0,.09);background:#fff;color:var(--on-tinte);text-align:left;cursor:pointer;overflow:hidden;font:inherit;
+  box-shadow:0 1px 2px rgba(0,0,0,.05),0 8px 16px -12px rgba(0,0,0,.3);transition:transform .2s var(--on-kurve),box-shadow .25s}
+.r-kalender-t-termin b{display:flex;align-items:center;gap:6px;min-width:0;font:500 11.5px/1.2 var(--on-schrift);white-space:nowrap;overflow:hidden;font-variant-numeric:tabular-nums}
+.r-kalender-t-termin b .r-kalender-kurz{font-weight:400;color:var(--on-text)}
+.r-kalender-t-termin span{font:400 11.5px/1.25 var(--on-schrift);color:var(--on-leise);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.r-kalender-t-termin.abgesagt{opacity:.5}
+.r-kalender-t-termin.abgesagt b{text-decoration:line-through}
+.r-kalender-t-termin.vertretung,.r-kalender-t-w-chip.vertretung{border-style:dashed;border-color:rgba(0,0,0,.45)}
+.r-kalender-t-leer-spalte{position:absolute;inset:12px 8px auto;font:400 11.5px/1.4 var(--on-schrift);color:var(--on-zart);text-align:center}
+/* Woche: je Person eine Zeile */
+.r-kalender-t-woche{display:grid;grid-template-columns:128px repeat(var(--tk-spalten,7),minmax(118px,1fr));min-width:min-content}
+.r-kalender-t-w-kopf{display:flex;flex-direction:column;gap:3px;align-items:flex-start;min-height:48px;padding:8px 10px;border:0;border-bottom:1px solid var(--on-linie);background:transparent;color:var(--on-tinte);cursor:pointer;text-align:left;border-radius:10px 10px 0 0;transition:background .2s}
+.r-kalender-t-w-kopf b{font:500 13px/1 var(--on-schrift)}
+.r-kalender-t-w-kopf small{font:400 11.5px/1 var(--on-schrift);color:var(--on-leise)}
+.r-kalender-t-w-kopf.heute b::after{content:"";display:inline-block;width:6px;height:6px;margin:0 0 1px 6px;border-radius:50%;background:var(--on-tinte)}
+.r-kalender-t-w-name{display:flex;align-items:center;gap:8px;min-width:0;padding:10px;border-bottom:1px solid var(--on-linie)}
+.r-kalender-t-w-name b{font:500 13px/1.2 var(--on-schrift);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.r-kalender-t-w-zelle{display:flex;flex-direction:column;gap:4px;padding:8px 6px;min-height:60px;border-bottom:1px solid var(--on-linie);border-left:1px solid rgba(0,0,0,.035)}
+.r-kalender-t-w-zelle.heute{background:rgba(0,0,0,.025)}
+.r-kalender-t-w-chip{display:flex;align-items:center;gap:6px;width:100%;min-width:0;min-height:30px;padding:5px 8px;border-radius:9px;border:1px solid rgba(0,0,0,.08);background:#fff;color:var(--on-text);font:400 11.5px/1.25 var(--on-schrift);text-align:left;cursor:pointer;white-space:nowrap;overflow:hidden;transition:border-color .2s,box-shadow .2s}
+.r-kalender-t-w-chip b{flex:0 0 auto;font-weight:500;color:var(--on-tinte);font-variant-numeric:tabular-nums}
+.r-kalender-t-w-chip.abgesagt{opacity:.5;text-decoration:line-through}
+.r-kalender-t-mehr{align-self:flex-start;min-height:30px;padding:4px 2px;font-size:12px!important}
+/* Blatt zum Termin, Für Kollegen eintragen */
+.r-kalender-fakten{display:flex;flex-direction:column;gap:10px;margin:8px 0 16px}
+.r-kalender-fakten div{display:grid;grid-template-columns:84px minmax(0,1fr);gap:10px;font:400 14px/1.45 var(--on-schrift)}
+.r-kalender-fakten dt{font:400 13px/1.45 var(--on-schrift);color:var(--on-leise)}
+.r-kalender-fakten dd{margin:0;display:flex;align-items:center;gap:8px;flex-wrap:wrap;color:var(--on-tinte)}
+.r-kalender-t-blatt .r-kalender-form-reihe{margin-bottom:4px}
+.r-kalender-t-wahl button{display:inline-flex;align-items:center;gap:8px}
+.r-kalender-t-wahl button[aria-checked="true"] .r-kalender-t-punkt{box-shadow:0 0 0 2px #fff}
+.r-kalender-t-tage{display:flex;gap:6px;overflow-x:auto;padding:2px 2px 6px;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+.r-kalender-t-tage::-webkit-scrollbar{display:none}
+.r-kalender-t-tage button{flex:none;display:flex;flex-direction:column;align-items:center;gap:3px;min-width:60px;min-height:52px;padding:8px 10px;border-radius:14px;border:1px solid #e3e3e8;background:#fff;color:var(--on-tinte);cursor:pointer;font:inherit;transition:background .2s,border-color .2s,color .2s}
+.r-kalender-t-tage button b{font:500 13px/1 var(--on-schrift)}
+.r-kalender-t-tage button small{font:400 11.5px/1 var(--on-schrift);color:var(--on-leise)}
+.r-kalender-t-tage button[aria-selected="true"]{background:var(--on-tinte);border-color:var(--on-tinte);color:#fff}
+.r-kalender-t-tage button[aria-selected="true"] small{color:rgba(255,255,255,.75)}
+.r-kalender-t-uhrzeiten{display:grid;grid-template-columns:repeat(auto-fill,minmax(76px,1fr));gap:6px;max-height:200px;overflow-y:auto;padding:2px}
+.r-kalender-t-uhrzeiten button{min-height:40px;border-radius:12px;border:1px solid #e3e3e8;background:#fff;color:var(--on-tinte);font:500 13px/1 var(--on-schrift);font-variant-numeric:tabular-nums;cursor:pointer;transition:background .2s,border-color .2s,color .2s,transform .2s var(--on-kurve)}
+.r-kalender-t-uhrzeiten button:active{transform:scale(.96)}
+.r-kalender-t-uhrzeiten button[aria-checked="true"]{background:var(--on-tinte);border-color:var(--on-tinte);color:#fff}
+.r-kalender-t-uhrzeiten[aria-invalid="true"] button{border-color:#e5484d}
+.r-kalender-t-skelett{min-height:96px}
+
+/* ── Überfahren mit der Maus — nur an Geräten mit Maus (E-567 Fix-Runde 1) ─────────────────────────────────
+   Am Handy blieb ein Hover-Zustand nach dem automatischen Scrollen hängen (z. B. „Absagen“ rot umrandet, obwohl niemand
+   getippt hatte — das sah aus wie ein Fehler). „Absagen“ wird beim Überfahren graphit, nicht mehr rot (Farbe nur als Punkt). */
+@media (hover:hover){
+  .r-kalender-weiss:hover{background:#f2f2f4;transform:translateY(-1px)}
+  .r-kalender-glas:hover{background:rgba(255,255,255,.26)}
+  .r-kalender-nav .on-rund:hover{border-color:#b9b9be}
+  .r-kalender-vorsicht:not([aria-expanded="true"]):hover{border-color:var(--on-tinte);color:var(--on-tinte)}
+  .r-kalender-grund:hover:not(:disabled){border-color:#b9b9be;box-shadow:0 10px 22px -18px rgba(0,0,0,.4);transform:translateY(-1px)}
+  .r-kalender-weg:hover:not(:disabled){border-color:#b9b9be}
+  .r-kalender-treffer button:hover{border-color:#b9b9be}
+  .r-kalender-w-kopf:hover{background:rgba(0,0,0,.04)}
+  .r-kalender-w-termin:hover{transform:translateY(-1px);box-shadow:0 2px 4px rgba(0,0,0,.06),0 14px 24px -14px rgba(0,0,0,.4);z-index:2}
+  .r-kalender-erklaerung>summary:hover{text-decoration:underline;text-underline-offset:3px}
+  .r-kalender-zurueck:hover{border-color:#b9b9be;transform:translateX(-2px)}
+  .r-kalender-t-chip:hover{border-color:#b9b9be;box-shadow:0 10px 20px -16px rgba(0,0,0,.4)}
+  .r-kalender-t-termin:hover{transform:translateY(-1px);box-shadow:0 2px 4px rgba(0,0,0,.06),0 14px 24px -14px rgba(0,0,0,.4)}
+  .r-kalender-t-w-kopf:hover{background:rgba(0,0,0,.035)}
+  .r-kalender-t-w-chip:hover{border-color:#b9b9be;box-shadow:0 8px 16px -14px rgba(0,0,0,.4)}
+  .r-kalender-t-uhrzeiten button:hover{border-color:#b9b9be}
+}
+
+/* ── Bewegung (eigene; die Bausteine liefern on-ein/on-hoch) ─────────────── */
+@keyframes r-kalender-rein{from{opacity:0;transform:translateX(14px)}to{opacity:1;transform:none}}
+@keyframes r-kalender-auf{from{opacity:0;transform:translateY(-6px) scale(.99)}to{opacity:1;transform:none}}
+@keyframes r-kalender-blatt-ein{from{opacity:0;transform:translateX(40px)}to{opacity:1;transform:none}}
+@keyframes r-kalender-vorschau-ein{from{opacity:0;transform:translateY(4px) scale(.98)}to{opacity:1;transform:none}}
+@keyframes r-kalender-block{from{opacity:0;transform:translateY(6px) scale(.97)}to{opacity:1;transform:none}}
+@keyframes r-kalender-wachsen{from{transform:scaleX(0)}to{transform:none}}
+
+/* ── Rechner mit wenig Breite ────────────────────────────────────────────── */
+@media (max-width:1279px){
+  .r-kalender-kacheln{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .r-kalender-naechst{grid-column:1/-1;min-height:0}
+  .r-kalender-flaeche,.r-kalender-laden{grid-template-columns:minmax(270px,340px) minmax(0,1fr)}
+  .r-kalender-akte{padding:22px 22px 28px}
+  .r-kalender-woche{grid-template-columns:44px repeat(7,minmax(96px,1fr))}
+}
+/* ── TELEFON ─────────────────────────────────────────────────────────────── */
+@media (max-width:899px){
+  .r-kalender-kacheln{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .r-kalender-naechst{padding:16px 16px 14px;border-radius:22px}
+  .r-kalender-naechst-zeit{font-size:34px;margin-top:8px}
+  .r-kalender-weiss,.r-kalender-glas{min-height:46px}
+  /* Fix-Runde 1: Kacheln flacher (die Liste rückt höher — vorher stand am Handy auf dem ersten Bild kein Termin) */
+  .r-kalender-kachel{min-height:0;padding:13px 15px;gap:4px;border-radius:20px}
+  .r-kalender-kachel b{font-size:28px;margin-top:4px}
+  .r-kalender-kachel small{margin-top:6px;font-size:12px}
+  .r-kalender-kachel>i.on-punkt-farbe{top:17px;right:16px}
+  .r-kalender-leiste{flex-direction:column;align-items:stretch;gap:10px}
+  .r-kalender-leiste-links{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  .r-kalender-segment{min-width:0}
+  .r-kalender-segment button{min-height:44px;font-size:13.5px}
+  .r-kalender-nav{grid-column:1/-1;display:flex}
+  .r-kalender-nav .on-rund{width:44px;height:44px;flex:0 0 44px}
+  .r-kalender-datum{flex:1;min-width:0;min-height:44px}
+  .r-kalender .r-kalender-heute{min-height:44px}
+  /* Fix-Runde 1: „Termin anlegen“, „Zeit blockieren“ und „Im Handy-Kalender“ in EINER Reihe (vorher zwei) — die Zeile mit ‹ ›
+     rückt so aus der Ecke, in der Telefon- und Rundgang-Knopf schweben. Die zwei leisen Knöpfe brechen in zwei Zeilen um. */
+  .r-kalender-leiste-rechts{display:grid;grid-template-columns:auto minmax(0,1fr) minmax(0,1fr);gap:8px}
+  .r-kalender-leiste-rechts .on-knopf,.r-kalender-leiste-rechts .on-leise-knopf{min-height:48px;padding:0 12px;font-size:13px;line-height:1.15}
+  .r-kalender-leiste-rechts .on-knopf{white-space:nowrap}
+  .r-kalender-leiste-rechts .on-leise-knopf{position:relative;padding:0 8px;white-space:normal;text-align:center;border-radius:16px}
+  .r-kalender-leiste-rechts .on-leise-knopf svg{display:none}
+  .r-kalender-zaehler{position:absolute;top:-7px;right:-4px;background:var(--on-tinte);color:#fff;box-shadow:0 0 0 2px #f5f5f7}
+  .r-kalender-ladefehler .on-text-knopf,.r-kalender-t-hinweis .on-text-knopf{min-height:44px}
+  .r-kalender-laden{grid-template-columns:minmax(0,1fr)}
+  .r-kalender-laden .on-skelett{min-height:220px}
+  .r-kalender-flaeche{grid-template-columns:minmax(0,1fr);border-radius:24px;min-height:0}
+  .r-kalender-liste{border-right:0;padding:12px 6px}
+  .r-kalender-flaeche .r-kalender-akte{display:none}
+  .r-kalender-flaeche.akte-offen .r-kalender-liste{display:none}
+  .r-kalender-flaeche.akte-offen .r-kalender-akte{display:block}
+  .r-kalender-akte{position:static;max-height:none;overflow:visible;padding:16px 16px 24px}
+  .r-kalender-zeile{min-height:64px;padding:12px 10px;grid-template-columns:60px minmax(0,1fr) auto}
+  .r-kalender-zeile-notiz{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+  .r-kalender-titel{font-size:25px!important}
+  /* Fix-Runde 1: unten mehr Abstand zum Bildrand — Telefon-Knopf (58 px) + Rundgang-Knopf + Luft */
+  .r-kalender-form-platz,.r-kalender-form,.r-kalender-erklaerung,.r-kalender-fehler-huelle{scroll-margin-bottom:104px}
+  .r-kalender-notiz-mehr{min-height:44px}
+  .r-kalender-abschluss .on-wahl button{min-height:44px}
+  .r-kalender-abo-zustand.beendet .on-leise-knopf{min-height:44px;flex:1 1 100%}
+  .r-kalender-t-still .on-knopf{min-height:46px;align-self:stretch}
+  .r-kalender-nichtgeladen{min-height:0;padding:30px 18px}
+  .r-kalender-nichtgeladen .on-knopf{min-height:48px;align-self:stretch}
+  .r-kalender-knoepfe>*,.r-kalender-wahl>*{flex:1 1 100%}
+  .r-kalender-knoepfe .on-knopf,.r-kalender-knoepfe .on-leise-knopf,.r-kalender-wahl .on-leise-knopf{min-height:48px;font-size:15px}
+  .r-kalender-form{padding:14px}
+  .r-kalender-form-reihe>*{flex:1 1 100%}
+  .r-kalender-form-reihe .on-knopf,.r-kalender-form-reihe .on-leise-knopf{min-height:48px}
+  .r-kalender-form-kopf .on-rund{display:none}
+  .r-kalender-sperre .on-leise-knopf{min-height:44px;flex:1 1 100%}
+  .r-kalender-abo>.on-segment{min-width:0;align-self:stretch}
+  .r-kalender-abo-wege{grid-template-columns:minmax(0,1fr)}
+  .r-kalender-abo-wege .on-knopf,.r-kalender-abo-wege .on-leise-knopf,.r-kalender-abo-leise .on-leise-knopf,.r-kalender-fehler-zeile .on-leise-knopf{min-height:46px}
+  .r-kalender-abo-leise .on-leise-knopf{flex:1 1 100%}
+  .r-kalender-treffer button{min-height:48px}
+  .r-kalender-ohne .on-text-knopf,.r-kalender-erklaerung>summary,.r-kalender-wegweiser{min-height:44px}
+  .r-kalender-frei{padding-top:8px}
+  .r-kalender-frei-knoepfe{align-self:stretch;width:100%}
+  .r-kalender-frei-knoepfe>*{flex:1 1 100%;min-height:48px}
+  .r-kalender-frei-link{display:inline-flex;align-items:center;min-height:44px}
+  .r-kalender-stand .on-leise-knopf{min-height:44px}
+  .r-kalender-fuss{padding:4px 2px 0}
+  /* Das Blatt rechts wird am Handy zur ganzen Fläche, mit „Zurück“ oben */
+  .r-kalender-blatt{top:0;right:0;bottom:0;left:0;width:100%;border-radius:0;border:0;padding:12px 14px calc(110px + env(safe-area-inset-bottom));background:#fbfbfd;animation-name:r-kalender-blatt-hoch}
+  .r-kalender-blatt-kopf{flex-direction:column;gap:6px}
+  .r-kalender-blatt-zurueck{display:inline-flex!important;margin-bottom:6px}
+  .r-kalender-blatt-x{display:none}
+  .r-kalender-blatt-titel h2{font-size:24px}
+  .r-kalender-t-chip{min-height:52px}
+  /* Fix-Runde 1: Personen-Chips gleich breit untereinander (vorher ungleich breite Stapel) */
+  .r-kalender-t-chips{display:grid;grid-template-columns:minmax(0,1fr)}
+  /* Spalten rollen seitlich: ein Verlauf am rechten Rand zeigt, dass es weitergeht (weg, sobald ganz rechts) */
+  .r-kalender-t-rolle{-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent)}
+  .r-kalender-t-rolle.am-ende{-webkit-mask-image:none;mask-image:none}
+  .r-kalender-t-knoepfe{width:100%}
+  .r-kalender-t-knoepfe .on-leise-knopf{flex:1 1 100%;min-height:46px}
+  .r-kalender-t-tag{grid-template-columns:44px repeat(var(--tk-spalten,1),minmax(140px,1fr))}
+  .r-kalender-t-woche{grid-template-columns:96px repeat(var(--tk-spalten,7),minmax(112px,1fr))}
+  .r-kalender-t-w-kopf{min-height:48px}
+  .r-kalender-t-w-chip,.r-kalender-t-mehr{min-height:44px}
+  .r-kalender-t-termin{min-height:44px}
+  .r-kalender-t-uhrzeiten button,.r-kalender-t-tage button{min-height:48px}
+}
+@keyframes r-kalender-blatt-hoch{from{opacity:0;transform:translateY(28px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){
+  .r-kalender *,.r-kalender *::before,.r-kalender *::after,.r-kalender-portal *,.r-kalender-blatt,.r-kalender-blatt *,.r-kalender-vorschau{animation:none!important;transition:none!important}
+  /* Ohne Bewegung wird der Haken nicht gezeichnet — er steht gleich ganz da (sonst bliebe er unsichtbar). */
+  .r-kalender-haken path{stroke-dashoffset:0!important}
+}

@@ -1,0 +1,471 @@
+/* ═══════════════════════════════════════════════════════════════════════════
+   DER RAUM „FIRMEN“ IM NEUEN OFFICE (E-567, 09.12.2026) — /agent/firmen · Präfix .r-firmen-
+   C oben: vier Kacheln mit je EINER dünnen Zahl (die dunkle Kachel mit dem Tagesring ist die einzige dunkle Stelle).
+   B darunter: links die Liste ODER der Leitfaden (Schalter), rechts die Anruf-Karte in festen Abschnitten — sie bleibt in
+   ihrer Spalte stehen, während die Liste rollt (erlaubt: „Seitliche Bereiche dürfen in ihrer Spalte bleiben“).
+   Handy (< 900 px): Kacheln 2×2, nur die Liste; Antippen öffnet die Karte als eigene Seite mit „Zur Liste“.
+   Kein Blau: Weiß, Milchglas, Grau, Graphit. Farbe nur als kleiner Punkt (.on-punkt-farbe). Schrift 200–500.
+   Die alten Klassen (fk-…) bleiben am Element, wo Rundgang oder Prüfstände sie lesen — gestaltet werden sie nur hier,
+   unter .r-firmen (office-firmen.css ist nicht mehr eingebunden). Fenster hängt der Baustein Dialog an <body>: ihr Inhalt steckt
+   in .r-firmen-fenster, die Hülle trifft .on-dialog:has(> .r-firmen-fenster).
+   Gegenstück: client/src/pages/agent/firmen.tsx. Bausteine: office-neu.css + office-bausteine.css.
+   ═══════════════════════════════════════════════════════════════════════════ */
+.r-firmen{font-family:var(--on-schrift);color:var(--on-tinte);-webkit-font-smoothing:antialiased;padding-bottom:104px}
+.r-firmen.im-alten-rahmen{padding:0 0 64px}
+.r-firmen *,.on-dialog:has(> .r-firmen-fenster),.on-dialog:has(> .r-firmen-fenster) *{box-sizing:border-box}
+:where(.r-firmen,.r-firmen-fenster) :is(b,strong,h2,h3,h4,summary){font-weight:500}
+.r-firmen a{color:inherit}
+.r-firmen button,.on-dialog:has(> .r-firmen-fenster) button{font-family:inherit}
+.r-firmen :focus-visible:not(input):not(textarea),.on-dialog:has(> .r-firmen-fenster) :focus-visible:not(input):not(textarea){outline:2px solid #1d1d1f;outline-offset:2px}
+.on-dialog:has(> .r-firmen-fenster){font-family:var(--on-schrift);color:var(--on-tinte);-webkit-font-smoothing:antialiased;scrollbar-width:thin}
+.r-firmen .nur-handy{display:none}
+@media (min-width:900px){.r-firmen .on-kopf-tun .on-leise-knopf{min-height:40px}}
+.r-firmen .on-kopf-tun .on-leise-knopf[aria-pressed="true"]{border-color:var(--on-tinte)}
+.r-firmen-leise{margin:0;font:400 13.5px/1.5 var(--on-schrift);color:var(--on-leise)}
+.r-firmen-satz{margin:0;font:400 13.5px/1.5 var(--on-schrift);color:var(--on-leise);max-width:620px}
+
+/* ── C · Kacheln ── */
+.r-firmen-kacheln{grid-template-columns:repeat(4,minmax(0,1fr))}
+.r-firmen-kacheln .on-kennzahl{min-height:128px}
+.r-firmen-kacheln .on-kennzahl small{margin-top:auto}
+button.r-firmen-kachel{position:relative}
+button.r-firmen-kachel small{color:var(--on-text)}
+button.r-firmen-kachel:active{transform:scale(.985)}
+.r-firmen-ring{position:relative;overflow:hidden;padding-right:100px}
+.r-firmen-ring svg{position:absolute;right:20px;top:50%;width:68px;height:68px;margin-top:-34px;transform:rotate(-90deg)}
+.r-firmen-ring-grund{fill:none;stroke:rgba(255,255,255,.16);stroke-width:4}
+/* Bei 0 Anrufen kein einzelner Punkt auf dem Ring (runde Linienenden). */
+.r-firmen-ring-wert[stroke-dasharray^="0.0 "]{opacity:0}
+/* Kleiner Zusatz neben der Zahl (Handy: „von 50“, „im Team“) und „alle zeigen“ ohne die Großschrift der Kachel-Überschrift. */
+.r-firmen-zusatz{margin-left:6px;font:400 13px/1.2 var(--on-schrift);font-style:normal;letter-spacing:0;color:inherit;opacity:.74;white-space:nowrap}
+.r-firmen-kacheln .on-kennzahl small .r-firmen-nowrap{font:inherit;letter-spacing:0;text-transform:none;color:var(--on-tinte);white-space:nowrap}
+.r-firmen-ring-wert{fill:none;stroke:#fff;stroke-width:4;stroke-linecap:round;transition:stroke-dasharray .9s var(--on-kurve)}
+
+/* ── B · der Arbeitsplatz ── */
+.r-firmen-flaeche{display:grid;grid-template-columns:minmax(300px,380px) minmax(0,1fr);min-height:62vh;border-radius:28px;overflow:clip;
+  background:var(--on-glas);border:1px solid var(--on-kante);box-shadow:var(--on-schatten);
+  -webkit-backdrop-filter:blur(26px) saturate(170%);backdrop-filter:blur(26px) saturate(170%);
+  animation:on-hoch .7s var(--on-kurve) backwards;animation-delay:.18s}
+
+/* Linke Spalte: Schalter, Reiter, Suche, Liste (ohne eigene Scrollfläche — die Seite rollt) */
+.r-firmen-spalte{min-width:0;display:flex;flex-direction:column;gap:12px;padding:18px 12px 20px;border-right:1px solid var(--on-linie);scroll-margin-top:16px}
+.r-firmen-schalter{margin:0 4px}
+.r-firmen-reiter{padding:2px 4px}
+.r-firmen-reiter button[aria-pressed="false"]{background:rgba(255,255,255,.66);border-color:rgba(0,0,0,.05)}
+.r-firmen-suche{margin:0 4px}
+.r-firmen-suche input::-webkit-search-cancel-button{filter:grayscale(1)}
+.r-firmen-treffer{display:flex;align-items:center;gap:8px;min-height:18px;margin:0;padding:0 10px;font:400 12.5px/1.4 var(--on-schrift);color:var(--on-leise)}
+.r-firmen-laedt{flex:0 0 12px;width:12px;height:12px;border-radius:50%;border:1.5px solid rgba(0,0,0,.14);border-top-color:var(--on-tinte);animation:r-firmen-drehen .8s linear infinite}
+@keyframes r-firmen-drehen{to{transform:rotate(360deg)}}
+.r-firmen-listenfehler{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;padding:0 10px}
+.r-firmen-liste{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;transition:opacity .25s ease}
+.r-firmen-liste[aria-busy="true"]{opacity:.55}
+/* Trennlinie gerade zwischen den Zeilen (nicht als Rand der runden Zeile); neben der gewählten Zeile fällt sie weg. */
+.r-firmen-liste>li+li::before{content:"";display:block;height:1px;margin:0 14px;background:var(--on-linie);transition:opacity .2s}
+.r-firmen-liste>li:has(>.an)::before,.r-firmen-liste>li:has(>.an)+li::before{opacity:0}
+.r-firmen-liste .r-firmen-zeile{box-shadow:none}
+.r-firmen-zeile{position:relative;align-items:start;padding:12px 12px 12px 14px;animation:on-ein .4s var(--on-kurve) backwards;animation-delay:calc(var(--i,0) * 22ms + 60ms)}
+.r-firmen-zeile>i{margin-top:6px}
+.r-firmen-zeile::before{content:"";position:absolute;left:3px;top:13px;bottom:13px;width:3px;border-radius:3px;background:var(--on-tinte);transform:scaleY(0);transition:transform .38s var(--on-kurve)}
+.r-firmen-zeile.an::before{transform:scaleY(1)}
+.r-firmen-zeile:active{background:rgba(0,0,0,.07)}
+.r-firmen-zeile .on-zeile-text small{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.r-firmen-zeile .on-zeile-text small i{font-style:normal;color:var(--on-text)}
+.r-firmen-zeile .on-zeile-meta{padding-top:2px;transition:color .2s}
+.r-firmen-zeile.an .on-zeile-meta{color:var(--on-tinte);font-weight:500}
+.r-firmen-rr{display:flex;flex-direction:column;align-items:flex-end;gap:2px;line-height:1.25}
+.r-firmen-rr>span:first-child{font-size:11.5px;color:var(--on-zart);font-weight:400}
+.r-firmen-skelett{min-height:58px;margin:3px 2px;border-radius:14px}
+.r-firmen-liste-leer{display:flex;flex-direction:column;align-items:flex-start;gap:10px;padding:14px 10px}
+.r-firmen-liste-leer .on-leer{align-self:stretch;padding:26px 12px}
+.r-firmen-leer-knoepfe{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:6px}
+
+/* Der Leitfaden in der linken Spalte (und im Blatt am Handy) */
+.r-firmen-leitfaden{display:flex;flex-direction:column;gap:8px;padding:2px 4px;animation:on-ein .4s var(--on-kurve) backwards}
+.r-firmen-lf-satz{margin:0 4px 4px;font:400 12.5px/1.45 var(--on-schrift);color:var(--on-leise)}
+.r-firmen-lf-block{border-radius:16px;background:#fff;border:1px solid #ececf0;box-shadow:0 12px 26px -24px rgba(0,0,0,.35);overflow:clip;
+  animation:on-ein .45s var(--on-kurve) backwards;animation-delay:calc(var(--i,0) * 35ms)}
+.r-firmen-lf-block>summary{list-style:none;display:flex;align-items:center;gap:10px;min-height:48px;padding:10px 14px;cursor:pointer;font:500 14px/1.3 var(--on-schrift);color:var(--on-tinte);transition:background .2s}
+.r-firmen-lf-block>summary::-webkit-details-marker{display:none}
+.r-firmen-lf-block>summary:hover{background:rgba(0,0,0,.025)}
+.r-firmen-lf-block>summary em{flex:0 0 24px;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;background:#f2f2f4;font:400 12px/1 var(--on-schrift);font-style:normal;color:var(--on-text)}
+.r-firmen-lf-block>summary span{flex:1;min-width:0}
+.r-firmen-lf-block>summary i{font-style:normal;font-size:17px;color:var(--on-zart);transition:transform .3s var(--on-kurve)}
+.r-firmen-lf-block[open]>summary i{transform:rotate(90deg)}
+.r-firmen-lf-block>div{display:flex;flex-direction:column;gap:8px;padding:2px 14px 14px 48px;animation:on-ein .35s var(--on-kurve) backwards}
+.r-firmen-lf-block p{margin:0;font:400 14px/1.55 var(--on-schrift);color:var(--on-text)}
+
+/* Rechte Spalte: die Anruf-Karte (bleibt in ihrer Spalte stehen; unten Luft für Telefon- und Rundgang-Knopf) */
+.r-firmen-akte{position:sticky;top:calc(16px + var(--fi-erin-hoehe, 0px));align-self:start;max-height:calc(100vh - 32px - var(--fi-erin-hoehe, 0px));overflow-y:auto;min-width:0;
+  padding:26px 30px 112px;scroll-margin-top:16px;scrollbar-width:thin;scrollbar-color:rgba(0,0,0,.16) transparent}
+.r-firmen.im-alten-rahmen .r-firmen-akte{top:calc(92px + var(--fi-erin-hoehe, 0px));max-height:calc(100vh - 108px - var(--fi-erin-hoehe, 0px))}
+
+/* Ohne gewählte Firma: was gleich kommt, in drei Schritten (die Ziele des Rundgangs) */
+.r-firmen-leer-karte{display:flex;flex-direction:column;align-items:flex-start;gap:10px;padding:22px 4px 8px;animation:on-ein .5s var(--on-kurve) backwards}
+.r-firmen-leer-karte.nur-handy-liste{display:none}
+.r-firmen-anleitung li.ak-kopf{margin:0}
+.r-firmen-leer-zeichen{width:52px;height:52px;border-radius:50%;display:grid;place-items:center;background:rgba(0,0,0,.05);color:var(--on-tinte)}
+.r-firmen-leer-titel{margin:6px 0 0;font:300 28px/1.2 var(--on-schrift);letter-spacing:-.01em;color:var(--on-tinte)}
+.r-firmen-leer-text{margin:0;max-width:540px;font:400 15px/1.55 var(--on-schrift);color:var(--on-text)}
+.r-firmen-anleitung{list-style:none;margin:12px 0 0;padding:0;display:flex;flex-direction:column;gap:10px;width:100%;max-width:580px}
+.r-firmen-anleitung li{display:grid;grid-template-columns:32px minmax(0,1fr);gap:14px;align-items:start;padding:14px 16px;border-radius:18px;background:#fff;border:1px solid #ececf0;
+  box-shadow:0 16px 34px -30px rgba(0,0,0,.35);animation:on-ein .5s var(--on-kurve) backwards;animation-delay:calc(var(--i,0) * 70ms + 120ms)}
+.r-firmen-anleitung em{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;background:#f2f2f4;font:400 14px/1 var(--on-schrift);font-style:normal;color:var(--on-tinte)}
+.r-firmen-anleitung b{display:block;font:500 14.5px/1.3 var(--on-schrift)}
+.r-firmen-anleitung small{display:block;margin-top:3px;font:400 13px/1.5 var(--on-schrift);color:var(--on-leise)}
+
+/* Die Karte: kommt bei jeder Firma neu herein, die Abschnitte gestaffelt */
+.r-firmen-karte{display:flex;flex-direction:column;gap:18px;animation:r-firmen-rein .5s var(--on-kurve) backwards}
+@keyframes r-firmen-rein{from{opacity:0;transform:translateX(16px)}to{opacity:1;transform:none}}
+.r-firmen-handy-leiste{display:none}
+.r-firmen-karte>.r-firmen-rueck{margin-bottom:2px}
+.r-firmen-kartenfehler{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;padding:11px 14px;border-radius:14px;background:#fff;border:1px solid rgba(229,72,77,.22)}
+.r-firmen-karte-kopf{display:flex;flex-direction:column;gap:4px;animation:on-ein .5s var(--on-kurve) backwards;animation-delay:.04s}
+.r-firmen-karte-kopf:focus{outline:none}
+.r-firmen .r-firmen-karte-kopf:focus-visible,.r-firmen .fk-pa:focus-visible,.r-firmen .fk-vorbereitung:focus-visible{outline:none}
+/* Was aufklappt, rollt ins Bild — mit Abstand zum Rand (am Handy unten für Telefon- und Rundgang-Knopf). */
+.r-firmen-karte :is(.fk-pa,.fk-angebot,.ks-form,.fk-felder-klapp,.r-firmen-felder-klapp,.fk-vorbereitung,.r-firmen-rueck){scroll-margin:24px}
+.r-firmen-auge{font:500 11px/1.3 var(--on-schrift);letter-spacing:.14em;text-transform:uppercase;color:var(--on-blau)}
+.r-firmen-karte-kopf h2{margin:6px 0 0;font:300 30px/1.15 var(--on-schrift);letter-spacing:-.015em;color:var(--on-tinte);overflow-wrap:anywhere}
+.r-firmen-unterzeile{margin:4px 0 0;font:400 14.5px/1.5 var(--on-schrift);color:var(--on-text);overflow-wrap:anywhere}
+.r-firmen-chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.r-firmen-teil{display:flex;flex-direction:column;align-items:stretch;gap:12px;animation:on-ein .5s var(--on-kurve) backwards;animation-delay:calc(var(--i,0) * 45ms + 60ms)}
+.r-firmen-karte>section.r-firmen-teil{padding-top:20px;border-top:1px solid var(--on-linie)}
+.r-firmen-teil-titel{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin:0;font:500 11px/1.3 var(--on-schrift);letter-spacing:.14em;text-transform:uppercase;color:var(--on-zart)}
+.r-firmen-teil-titel small{font:400 12px/1.3 var(--on-schrift);letter-spacing:0;text-transform:none;color:var(--on-zart)}
+
+/* „Auf einen Blick“ (AkteKopf, E-579) — der Baustein ist für die dunkle Fläche gestaltet und dient auch anderen Räumen; hier hell. */
+.r-firmen-karte .ak-kopf{margin:0;padding:4px 16px;border-radius:18px;background:#fff;border:1px solid #ececf0;box-shadow:0 16px 34px -30px rgba(0,0,0,.35);animation:on-ein .5s var(--on-kurve) backwards;animation-delay:.06s}
+.r-firmen-karte .ak-zeile{padding:12px 0}
+@media (min-width:561px){.r-firmen-karte .ak-zeile{grid-template-columns:154px minmax(0,1fr)}}
+.r-firmen-karte .ak-zeile+.ak-zeile{border-top-color:var(--on-linie)}
+.r-firmen-karte .ak-label{color:var(--on-zart);font-size:11px}
+.r-firmen-karte .ak-text{color:var(--on-tinte);font:400 14px/1.45 var(--on-schrift)}
+.r-firmen-karte .ak-text.rot{color:#c03a3f}
+.r-firmen-karte .ak-text i{width:8px;height:8px;background:#c7c7cc}
+.r-firmen-karte .ak-text.gut i{background:#30a46c}
+.r-firmen-karte .ak-text.warn i{background:#f5a524}
+.r-firmen-karte .ak-text.rot i{background:#e5484d}
+.r-firmen-karte :is(.ak-neben,.ak-leer){color:var(--on-leise)}
+.r-firmen-karte .ak-notiz{color:var(--on-text);font-size:13px}
+.r-firmen-karte .ak-link{color:var(--on-tinte);text-decoration-color:rgba(0,0,0,.25)}
+.r-firmen-karte .ak-link:hover{text-decoration-color:var(--on-tinte)}
+.r-firmen-karte .ak-link:focus-visible{outline-color:#1d1d1f}
+.r-firmen-karte .ak-luecke{color:#8a5a00;font-size:12px}
+
+/* „Nicht mehr kontaktieren“ (KontaktSperreLeiste, E-580) — hell, Knöpfe als Pillen, Rot nur als Punkt und für „Sperre setzen“. */
+.r-firmen-karte .ks{margin:0;gap:10px}
+.r-firmen-karte .ks-marke{position:relative;padding:12px 14px 12px 34px;border-radius:14px;background:#fff;border:1px solid rgba(229,72,77,.26);color:var(--on-text)}
+.r-firmen-karte .ks-marke::before{content:"";position:absolute;left:15px;top:18px;width:8px;height:8px;border-radius:50%;background:#e5484d}
+.r-firmen-karte .ks-marke b{font-weight:500;color:#c03a3f}
+.r-firmen-karte .ks-knopf{min-height:40px;padding:0 16px;border-radius:999px;border:1px solid #d2d2d7;background:#fff;color:var(--on-tinte);font:500 13.5px/1.1 var(--on-schrift);transition:border-color .2s,transform .2s var(--on-kurve)}
+.r-firmen-karte .ks-knopf:hover:not(:disabled){border-color:#b9b9be}
+.r-firmen-karte .ks-knopf:active:not(:disabled){transform:scale(.97)}
+.r-firmen-karte .ks-knopf.rot,.r-firmen-karte .ks-knopf.rot:hover:not(:disabled){background:#c03a3f;border-color:#c03a3f;color:#fff}
+.r-firmen-karte .ks-knopf.rot:disabled{background:#f2f2f4;border-color:#e5e5ea;color:var(--on-leise);opacity:1}
+.r-firmen-karte .ks-form{gap:12px;padding:16px;border-radius:18px;background:#fff;border:1px solid #ececf0;box-shadow:0 16px 34px -30px rgba(0,0,0,.35);animation:on-ein .4s var(--on-kurve) backwards}
+.r-firmen-karte .ks-form>b{font:500 15px/1.3 var(--on-schrift)}
+.r-firmen-karte .ks-form label{gap:6px;font:500 12px/1.3 var(--on-schrift);color:var(--on-leise)}
+.r-firmen-karte .ks-form :is(select,textarea){min-height:44px;padding:10px 14px;border-radius:14px;border:1px solid #d2d2d7;background:#fff;color:var(--on-tinte);font:400 14.5px/1.45 var(--on-schrift);transition:border-color .2s,box-shadow .2s}
+.r-firmen-karte .ks-form textarea{min-height:96px;resize:vertical}
+.r-firmen-karte .ks-fein{opacity:1;font:400 12.5px/1.5 var(--on-schrift);color:var(--on-leise)}
+.r-firmen-karte .ks-meldung{position:relative;padding:12px 14px 12px 34px;border-radius:14px;background:#fff;border:1px solid #ececf0;font:400 13.5px/1.5 var(--on-schrift);color:var(--on-tinte);animation:on-ein .4s var(--on-kurve) backwards}
+.r-firmen-karte .ks-meldung::before{content:"";position:absolute;left:15px;top:18px;width:8px;height:8px;border-radius:50%;background:#30a46c}
+.r-firmen-karte .ks-meldung.fehler{background:#fff;border-color:rgba(229,72,77,.26);color:#c03a3f}
+.r-firmen-karte .ks-meldung.fehler::before{background:#e5484d}
+
+/* Stand-Leiste eines Business-Leads (Punkte statt farbiger Pillen) */
+.r-firmen .fk-stand{display:flex;flex-direction:column;gap:10px;padding:14px 16px;border-radius:18px;background:#fff;border:1px solid #ececf0;box-shadow:0 16px 34px -30px rgba(0,0,0,.35);animation:on-ein .5s var(--on-kurve) backwards;animation-delay:.08s}
+.r-firmen .fk-stand-schritte{list-style:none;display:flex;flex-wrap:wrap;gap:6px 16px;margin:0;padding:0}
+.r-firmen .fk-stand-schritt{display:inline-flex;align-items:center;gap:7px;font:400 12.5px/1.4 var(--on-schrift);color:var(--on-text)}
+.r-firmen .fk-stand-schritt.still{color:var(--on-leise)}
+.r-firmen .fk-stand-jetzt{display:flex;align-items:baseline;gap:8px;margin:0;font:500 13.5px/1.45 var(--on-schrift);color:var(--on-tinte)}
+.r-firmen .fk-stand-jetzt.warte::before{content:"";flex:0 0 8px;width:8px;height:8px;border-radius:50%;background:#f5a524;transform:translateY(-1px)}
+
+/* Österreich: keine Kaltakquise — Warnpunkt, dunkle Schrift (vorher hellgelb, auf Weiß unlesbar) */
+.r-firmen .fk-at-kalt{position:relative;margin:0;padding:12px 14px 12px 34px;border-radius:14px;background:#fff;border:1px solid #ececf0;font:400 13.5px/1.5 var(--on-schrift);color:var(--on-tinte)}
+.r-firmen .fk-at-kalt::before{content:"";position:absolute;left:15px;top:19px;width:8px;height:8px;border-radius:50%;background:#f5a524}
+.r-firmen .fk-at-kalt b{font-weight:500}
+
+/* Anrufen */
+.r-firmen .fk-kontakt{display:flex;flex-wrap:wrap;align-items:center;gap:12px 20px}
+.r-firmen-tel{display:inline-flex;align-items:center;gap:12px;min-height:56px;padding:0 26px 0 22px;border-radius:999px;background:var(--on-knopf);color:#fff!important;text-decoration:none;
+  font:300 22px/1 var(--on-schrift);letter-spacing:.01em;font-variant-numeric:tabular-nums;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.25),0 16px 30px -16px rgba(0,0,0,.55);transition:transform .25s var(--on-kurve),box-shadow .3s}
+.r-firmen-tel:hover{transform:translateY(-2px);box-shadow:inset 0 1px 0 rgba(255,255,255,.25),0 22px 36px -16px rgba(0,0,0,.6)}
+.r-firmen-tel:active{transform:scale(.98)}
+.r-firmen-tel svg{flex:0 0 auto;opacity:.92}
+.r-firmen .fk-kontakt-neben{display:flex;flex-direction:column;gap:4px;min-width:0;font:400 13.5px/1.45 var(--on-schrift);color:var(--on-text)}
+.r-firmen-mail,.r-firmen-web{display:inline-flex;align-items:center;gap:7px;overflow-wrap:anywhere}
+.r-firmen-mail svg,.r-firmen-web svg{flex:0 0 auto;color:var(--on-zart)}
+.r-firmen-web{text-decoration:underline;text-decoration-color:rgba(0,0,0,.2);text-underline-offset:3px;transition:text-decoration-color .2s}
+.r-firmen-web:hover{text-decoration-color:rgba(0,0,0,.55)}
+.r-firmen .fk-notizen{margin:0;padding:12px 14px;border-radius:14px;background:rgba(246,246,248,.92);border:1px solid rgba(0,0,0,.04);white-space:pre-wrap;overflow-wrap:anywhere;font:400 13.5px/1.55 var(--on-schrift);color:var(--on-text)}
+.r-firmen .fk-notizen b{color:var(--on-tinte)}
+.r-firmen .fk-notizen small{display:block;margin-bottom:4px;font:500 11px/1.3 var(--on-schrift);letter-spacing:.12em;text-transform:uppercase;color:var(--on-zart);white-space:normal}
+
+/* Wie lief der Anruf? — Notiz, Felder, Rückruf, WhatsApp, Ergebnis */
+.r-firmen .fk-pflicht,.r-firmen-fenster .fk-pflicht{margin:0;font:400 13px/1.5 var(--on-schrift);color:var(--on-leise)}
+.r-firmen .fk-pflicht b{font-weight:500;color:var(--on-tinte)}
+.r-firmen-feld{display:flex;flex-direction:column;gap:6px;min-width:0}
+.r-firmen-feld>label,.r-firmen-feld>span{font:500 12px/1.3 var(--on-schrift);color:var(--on-leise)}
+.r-firmen-feld>small{font:400 12px/1.4 var(--on-schrift);color:var(--on-zart)}
+.r-firmen-zaehler{display:inline-flex!important;align-items:center;gap:6px;align-self:flex-end;font:400 12px/1.3 var(--on-schrift);color:var(--on-zart);font-variant-numeric:tabular-nums}
+.r-firmen .fk-felder-klapp{display:flex;flex-direction:column;align-items:flex-start;gap:8px}
+.r-firmen-klapp{display:inline-grid;grid-template-columns:minmax(0,auto) 12px;justify-content:start;align-items:center;column-gap:8px;min-height:36px;padding:6px 2px;text-align:left;color:var(--on-tinte)}
+.r-firmen-klapp i{font-style:normal;font-size:17px;line-height:1;color:var(--on-zart);transition:transform .3s var(--on-kurve)}
+.r-firmen-klapp[aria-expanded="true"] i{transform:rotate(90deg)}
+.r-firmen-felder{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-self:stretch}
+.r-firmen-felder.drei{grid-template-columns:repeat(3,minmax(0,1fr))}
+.r-firmen-auf{animation:on-ein .35s var(--on-kurve) backwards}
+.r-firmen-kasten{display:flex;flex-direction:column;gap:12px;align-self:stretch;padding:16px;border-radius:18px;background:#fff;border:1px solid #ececf0;box-shadow:0 16px 34px -30px rgba(0,0,0,.35);animation:on-ein .4s var(--on-kurve) backwards}
+.r-firmen-kasten-satz{margin:0;font:400 13px/1.5 var(--on-schrift);color:var(--on-leise)}
+.r-firmen-mini-titel{font:500 11px/1.3 var(--on-schrift);letter-spacing:.12em;text-transform:uppercase;color:var(--on-zart)}
+.r-firmen-tage{gap:6px}
+.r-firmen-tage button{min-height:36px;padding:0 13px;font-size:13px}
+.r-firmen .on-wahl.r-firmen-zeiten{display:grid;grid-template-columns:repeat(auto-fill,minmax(74px,1fr));gap:6px}
+.r-firmen-zeiten button{min-height:34px;padding:0 6px;font-size:13px;font-variant-numeric:tabular-nums}
+.r-firmen-zeiten button:first-child{grid-column:span 2}
+.r-firmen-status{margin:0;font:400 13px/1.45 var(--on-schrift);color:var(--on-text)}
+
+.r-firmen-wa{display:flex;flex-direction:column;gap:4px}
+.r-firmen-haken{position:relative;display:flex;align-items:flex-start;gap:12px;min-height:44px;padding:13px 14px;border-radius:16px;background:#fff;border:1px solid #ececf0;cursor:pointer;transition:border-color .2s,box-shadow .25s}
+.r-firmen-haken:hover{border-color:#d2d2d7}
+.r-firmen-haken:has(input:checked){border-color:rgba(0,0,0,.22);box-shadow:0 12px 26px -22px rgba(0,0,0,.45)}
+.r-firmen-haken input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+.r-firmen-haken-box{flex:0 0 22px;width:22px;height:22px;margin-top:1px;border-radius:7px;border:1.5px solid #c7c7cc;background:#fff;display:grid;place-items:center;color:#fff;transition:background .2s,border-color .2s}
+.r-firmen-haken-box svg{opacity:0;transform:scale(.5);transition:opacity .2s,transform .35s var(--on-feder)}
+.r-firmen-haken input:checked+.r-firmen-haken-box{background:var(--on-tinte);border-color:var(--on-tinte)}
+.r-firmen-haken input:checked+.r-firmen-haken-box svg{opacity:1;transform:none}
+.r-firmen-haken input:focus-visible+.r-firmen-haken-box{outline:2px solid #1d1d1f;outline-offset:2px}
+.r-firmen-haken-text{display:flex;flex-direction:column;gap:3px;min-width:0}
+.r-firmen-haken-text b{font:500 14px/1.35 var(--on-schrift);color:var(--on-tinte)}
+.r-firmen-haken-text small{font:400 12.5px/1.5 var(--on-schrift);color:var(--on-leise)}
+.r-firmen-vorlesen{display:block;margin:1px 0 3px;font:500 13.5px/1.5 var(--on-schrift);color:var(--on-tinte)}
+.r-firmen-mehr{align-self:stretch}
+.r-firmen-mehr>summary{display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:4px 2px;cursor:pointer;list-style:none;font:400 13px/1.3 var(--on-schrift);color:var(--on-tinte)}
+.r-firmen-mehr>summary::-webkit-details-marker{display:none}
+.r-firmen-mehr>summary::after{content:"›";font-size:16px;line-height:1;color:var(--on-zart);transition:transform .3s var(--on-kurve)}
+.r-firmen-mehr[open]>summary::after{transform:rotate(90deg)}
+.r-firmen-mehr>summary:hover{text-decoration:underline;text-underline-offset:3px}
+.r-firmen-mehr>p{margin:4px 0 2px;padding:12px 14px;border-radius:14px;background:rgba(246,246,248,.92);font:400 13px/1.55 var(--on-schrift);color:var(--on-text);animation:on-ein .3s var(--on-kurve) backwards}
+.r-firmen-mehr>.r-firmen-felder{margin-top:8px;animation:on-ein .3s var(--on-kurve) backwards}
+
+.r-firmen-karte .fk-ergebnisse{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.r-firmen-erg{display:flex;align-items:center;gap:11px;min-height:50px;padding:10px 14px;border-radius:16px;border:1px solid #e5e5ea;background:#fff;color:var(--on-tinte);text-align:left;
+  font:400 14px/1.3 var(--on-schrift);cursor:pointer;box-shadow:0 1px 1px rgba(0,0,0,.02);transition:transform .2s var(--on-kurve),border-color .2s,box-shadow .25s,opacity .2s}
+.r-firmen-erg:hover:not(:disabled){transform:translateY(-1px);border-color:#c7c7cc;box-shadow:0 12px 24px -18px rgba(0,0,0,.4)}
+.r-firmen-erg:active:not(:disabled){transform:scale(.98)}
+.r-firmen-erg:disabled{opacity:.5;cursor:default}
+.r-firmen-erg[aria-busy="true"]{opacity:1;border-color:var(--on-tinte)}
+.r-firmen-erg[aria-busy="true"] .on-punkt-farbe{animation:r-firmen-puls 1s ease-in-out infinite}
+@keyframes r-firmen-puls{50%{transform:scale(1.6);opacity:.5}}
+.r-firmen-erg>span{display:flex;flex-direction:column;gap:2px;min-width:0}
+.r-firmen-erg small{font:400 12px/1.3 var(--on-schrift);color:var(--on-leise)}
+
+/* Die Rückmeldung an der Stelle des Klicks (grün mit Haken oder rot), bleibt stehen bis „×“ oder zur nächsten Aktion */
+.r-firmen-rueck{display:flex;align-items:flex-start;gap:10px;margin:0;padding:12px 10px 12px 14px;border-radius:16px;font:400 14px/1.5 var(--on-schrift);color:var(--on-tinte);scroll-margin:24px}
+.r-firmen-rueck.fehler{background:#fff;border:1px solid rgba(229,72,77,.26);box-shadow:0 10px 24px -18px rgba(192,58,63,.35);animation:r-firmen-ruetteln .45s var(--on-kurve) backwards}
+@keyframes r-firmen-ruetteln{0%{opacity:0;transform:translateX(-6px)}35%{opacity:1;transform:translateX(5px)}65%{transform:translateX(-3px)}100%{transform:none}}
+.r-firmen-rueck-zeichen{flex:0 0 24px;width:24px;height:24px;margin-top:-1px;border-radius:50%;display:grid;place-items:center;background:rgba(48,164,108,.14);color:#1f7a50;font:500 13px/1 var(--on-schrift)}
+.r-firmen-rueck.fehler .r-firmen-rueck-zeichen{background:rgba(229,72,77,.12);color:#c03a3f}
+.r-firmen-rueck-zeichen path{stroke-dasharray:24;stroke-dashoffset:24;animation:on-haken-zeichnen .45s .15s var(--on-kurve) forwards}
+/* Hinweis (weder Erfolg noch Fehler, z. B. warum sich das Termin-Fenster geöffnet hat): ruhig, Graphit-„i“ statt grünem Haken */
+.r-firmen-rueck.hinweis{background:#fff;border:1px solid #ececf0;box-shadow:0 10px 24px -20px rgba(0,0,0,.3);animation:on-ein .4s var(--on-kurve) backwards}
+.r-firmen-rueck.hinweis .r-firmen-rueck-zeichen{background:#f2f2f4;color:var(--on-tinte);font:500 13px/1 var(--on-schrift)}
+.r-firmen-rueck-text{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:10px;overflow-wrap:anywhere}
+.r-firmen-rueck-text.on-fehlertext{font-size:14px}
+.r-firmen-rueck-zu{flex:0 0 32px;width:32px;height:32px;margin:-4px -2px -4px 0;border:0;border-radius:50%;background:none;color:var(--on-zart);font-size:19px;line-height:1;cursor:pointer;transition:background .2s,color .2s}
+.r-firmen-rueck-zu:hover{background:rgba(0,0,0,.05);color:var(--on-tinte)}
+.r-firmen-weiter{max-width:100%;white-space:normal;text-align:left}
+.r-firmen-weiter svg{flex:0 0 auto;transition:transform .25s var(--on-kurve)}
+.r-firmen-weiter:hover svg{transform:translateX(3px)}
+
+/* Erstgespräch, Vorbereitung */
+.r-firmen-termin-knopf,.r-firmen-ki-knopf{align-self:flex-start;min-height:44px;padding:0 20px}
+.r-firmen .fk-vorbereitung{transition:opacity .3s}
+.r-firmen .fk-vorbereitung.laedt{opacity:.55}
+.r-firmen .fk-vorbereitung>header{display:flex;align-items:center;flex-wrap:wrap;gap:8px 12px}
+.r-firmen .fk-vorbereitung>header b{flex:1 1 auto;font:500 15px/1.3 var(--on-schrift)}
+.r-firmen .fk-vorbereitung>header small{font:400 12.5px/1.3 var(--on-schrift);color:var(--on-leise)}
+.r-firmen .fk-vb-lage{margin:0;font:400 14.5px/1.55 var(--on-schrift);color:var(--on-text)}
+.r-firmen .fk-vb-einstieg{padding:12px 14px;border-radius:14px;background:rgba(246,246,248,.95);font:400 14.5px/1.55 var(--on-schrift);color:var(--on-tinte)}
+.r-firmen .fk-vb-spalten{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.r-firmen .fk-vb-spalten b{display:block;margin-bottom:6px;font:500 11px/1.3 var(--on-schrift);letter-spacing:.12em;text-transform:uppercase;color:var(--on-zart)}
+.r-firmen .fk-vb-spalten ul{display:flex;flex-direction:column;gap:5px;margin:0;padding-left:18px;font:400 13.5px/1.5 var(--on-schrift);color:var(--on-text)}
+.r-firmen .fk-vb-einwand,.r-firmen .fk-vb-weg{margin:0;font:400 13.5px/1.55 var(--on-schrift);color:var(--on-text)}
+.r-firmen .fk-vb-einwand b,.r-firmen .fk-vb-weg b{color:var(--on-tinte)}
+
+/* Nach dem Gespräch */
+.r-firmen .fk-aktionen{display:flex;flex-wrap:wrap;gap:8px}
+.r-firmen .fk-aktionen .on-leise-knopf{min-height:42px;padding:0 16px}
+.r-firmen .fk-angebot>header{display:flex;flex-direction:column;gap:4px}
+.r-firmen .fk-angebot>header b{font:500 15px/1.3 var(--on-schrift)}
+.r-firmen .fk-angebot>header small{font:400 13px/1.45 var(--on-schrift);color:var(--on-leise)}
+.r-firmen .fk-angebot p{margin:0;font:400 14px/1.55 var(--on-schrift);color:var(--on-text)}
+.r-firmen .fk-angebot .fk-angebot-land{position:relative;padding:10px 12px 10px 32px;border-radius:12px;background:rgba(246,246,248,.95);color:var(--on-tinte);font-style:normal}
+.r-firmen .fk-angebot .fk-angebot-land::before{content:"";position:absolute;left:14px;top:17px;width:8px;height:8px;border-radius:50%;background:#f5a524}
+.r-firmen .fk-angebot>.on-leise-knopf{align-self:flex-start}
+
+/* „Persönliches Angebot“ / „Prüfungsseite“ (FirmenAngebot, E-578/E-597) — die Klassen .fk-pa… bleiben, der Stil steht hier. */
+.r-firmen .fk-aktionen .on-knopf{min-height:42px}
+.r-firmen .fk-pa{display:grid;gap:14px;padding:18px;border-radius:18px;background:#fff;border:1px solid #ececf0;box-shadow:0 16px 34px -30px rgba(0,0,0,.35);color:var(--on-tinte);animation:on-ein .4s var(--on-kurve) backwards}
+.r-firmen .fk-pa>header{display:grid;gap:4px}
+.r-firmen .fk-pa>header b{font:500 15px/1.3 var(--on-schrift)}
+.r-firmen .fk-pa>header small{font:400 13px/1.5 var(--on-schrift);color:var(--on-leise)}
+.r-firmen :is(.fk-pa-rahmen,.fk-pa-felder){display:grid;gap:12px;grid-template-columns:minmax(0,1fr)}
+@media (min-width:640px){.r-firmen .fk-pa-rahmen{grid-template-columns:repeat(3,minmax(0,1fr))}.r-firmen .fk-pa-felder{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.r-firmen :is(.fk-pa-rahmen,.fk-pa-felder) label{display:grid;gap:6px;min-width:0;font:500 12px/1.3 var(--on-schrift);color:var(--on-leise)}
+.r-firmen .fk-pa :is(select,input){width:100%;min-height:44px;padding:0 14px;border-radius:14px;border:1px solid #d2d2d7;background-color:#fff;color:var(--on-tinte);font:400 14.5px/1.3 var(--on-schrift);transition:border-color .2s,box-shadow .2s}
+.r-firmen :is(.fk-pa,.ks-form) :is(select,input,textarea):focus{outline:none;border-color:var(--on-licht);box-shadow:0 0 0 4px rgba(0,0,0,.08)}
+.r-firmen .fk-pa :is(select,input)[aria-invalid="true"]{border-color:#e5484d;box-shadow:0 0 0 4px rgba(229,72,77,.1)}
+.r-firmen .fk-pa-wahl{display:flex;flex-wrap:wrap;gap:6px}
+.r-firmen .fk-pa-wahl button{min-height:40px;padding:0 15px;border-radius:999px;border:1px solid #e5e5ea;background:#fff;color:var(--on-text);font:400 13.5px/1.1 var(--on-schrift);cursor:pointer;transition:background .2s,color .2s,border-color .2s,transform .2s var(--on-kurve)}
+.r-firmen .fk-pa-wahl button:hover{border-color:#b9b9be}
+.r-firmen .fk-pa-wahl button:active{transform:scale(.97)}
+.r-firmen .fk-pa-wahl button[aria-pressed="true"]{background:var(--on-tinte);border-color:var(--on-tinte);color:#fff}
+.r-firmen .fk-pa-wahl button[aria-invalid="true"]{border-color:#e5484d}
+.r-firmen .fk-pa-leise{margin:0;font:400 13px/1.55 var(--on-schrift);color:var(--on-leise)}
+.r-firmen .fk-pa-fehler{position:relative;margin:0;padding:12px 14px 12px 34px;border-radius:14px;background:#fff;border:1px solid rgba(229,72,77,.26);font:400 13.5px/1.5 var(--on-schrift);color:#c03a3f}
+.r-firmen .fk-pa-fehler::before{content:"";position:absolute;left:15px;top:19px;width:8px;height:8px;border-radius:50%;background:#e5484d}
+.r-firmen .fk-pa-stand{margin:0;font:400 14px/1.55 var(--on-schrift);color:var(--on-tinte)}
+.r-firmen .fk-pa-stand.gut{position:relative;padding-left:20px}
+.r-firmen .fk-pa-stand.gut::before{content:"";position:absolute;left:2px;top:7px;width:8px;height:8px;border-radius:50%;background:#30a46c}
+.r-firmen .fk-pa-stand p{margin:0 0 8px}
+.r-firmen :is(.fk-pa-los,.fk-pa-zweit){justify-self:start;display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:10px 18px;border-radius:999px;font:500 13.5px/1.2 var(--on-schrift);text-align:center;text-decoration:none;cursor:pointer;transition:transform .2s var(--on-kurve),box-shadow .25s,border-color .2s}
+.r-firmen .fk-pa-los{border:0;color:#fff;background:var(--on-knopf);box-shadow:inset 0 1px 0 rgba(255,255,255,.3),0 10px 22px -12px rgba(0,0,0,.45)}
+.r-firmen .fk-pa-los:hover:not(:disabled){transform:translateY(-1px)}
+.r-firmen .fk-pa-zweit{border:1px solid #d2d2d7;background:#fff;color:var(--on-tinte)}
+.r-firmen .fk-pa-zweit:hover:not(:disabled){border-color:#b9b9be}
+.r-firmen :is(.fk-pa-los,.fk-pa-zweit):disabled{opacity:.55;cursor:default}
+.r-firmen :is(.fk-pa-los,.fk-pa-zweit):active:not(:disabled){transform:scale(.97)}
+.r-firmen .fk-pa-schritt{display:grid;gap:12px;padding:16px;border-radius:16px;background:rgba(246,246,248,.92);border:1px solid rgba(0,0,0,.04)}
+.r-firmen .fk-pa-schritt>b{display:flex;align-items:center;gap:10px;font:500 14px/1.35 var(--on-schrift)}
+.r-firmen .fk-pa-nr{flex:0 0 26px;width:26px;height:26px;display:grid;place-items:center;border-radius:50%;background:#fff;border:1px solid #ececf0;color:var(--on-tinte);font:400 13px/1 var(--on-schrift)}
+.r-firmen .fk-pa-zweitweg{display:grid;gap:10px;padding-top:6px;border-top:1px solid var(--on-linie)}
+.r-firmen .fk-pa-zweitweg>summary{display:flex;align-items:center;min-height:44px;cursor:pointer;font:400 13.5px/1.4 var(--on-schrift);color:var(--on-tinte)}
+.r-firmen .fk-pa-zweitweg>summary::after{content:"›";margin-left:8px;font-size:17px;line-height:1;color:var(--on-zart);transition:transform .3s var(--on-kurve)}
+.r-firmen .fk-pa-zweitweg[open]>summary::after{transform:rotate(90deg)}
+.r-firmen .fk-pa-link{display:block;padding:12px 14px;border-radius:14px;background:rgba(246,246,248,.95);font:400 12.5px/1.5 ui-monospace,SFMono-Regular,Menlo,monospace;overflow-wrap:anywhere;color:var(--on-tinte)}
+.r-firmen .fk-pa-knoepfe{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.r-firmen .fk-pa-text{margin:0;padding:14px;border-radius:14px;background:rgba(246,246,248,.95);white-space:pre-wrap;overflow-wrap:anywhere;font:400 13px/1.55 var(--on-schrift);color:var(--on-text)}
+
+/* Verlauf als Zeitleiste — ohne eigene Scrollfläche */
+.r-firmen-verlauf{list-style:none;display:flex;flex-direction:column;margin:0;padding:0}
+.r-firmen-verlauf li{display:grid;grid-template-columns:10px minmax(0,1fr);gap:12px;padding:11px 0;border-top:1px solid var(--on-linie);animation:on-ein .4s var(--on-kurve) backwards;animation-delay:calc(var(--i,0) * 25ms + 120ms)}
+.r-firmen-verlauf li:first-child{border-top:0;padding-top:2px}
+.r-firmen-verlauf li>i{margin-top:6px}
+.r-firmen-verlauf b{display:block;font:500 13.5px/1.35 var(--on-schrift)}
+.r-firmen-verlauf small{display:block;margin-top:2px;font:400 12px/1.35 var(--on-schrift);color:var(--on-zart)}
+.r-firmen-verlauf p{margin:6px 0 0;white-space:pre-wrap;overflow-wrap:anywhere;font:400 13.5px/1.5 var(--on-schrift);color:var(--on-text)}
+.r-firmen-verlauf-laedt{display:flex;flex-direction:column;gap:8px}
+.r-firmen-verlauf-laedt .on-skelett{min-height:40px;border-radius:12px}
+.r-firmen-alle{align-self:flex-start}
+
+/* ── Fenster (an <body>): Firmen einfügen · Erstgespräch eintragen · Leitfaden am Handy ── */
+.on-dialog:has(> .r-firmen-fenster) .on-dialog-kopf p{max-width:640px}
+.r-firmen-fenster .on-fehlertext{margin:0}
+.r-firmen-import{display:flex;flex-direction:column;gap:14px}
+.r-firmen-import-feld{font:400 13.5px/1.5 ui-monospace,SFMono-Regular,Menlo,monospace!important;min-height:180px!important}
+.r-firmen-import-fuss{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+.r-firmen-import-zahl{font:400 12.5px/1.4 var(--on-schrift);color:var(--on-leise)}
+.r-firmen-termin{display:flex;flex-direction:column;gap:18px}
+.r-firmen-termin-teil{display:flex;flex-direction:column;gap:8px;border-radius:14px;outline:none}
+.r-firmen-termin .on-wahl{gap:6px}
+.r-firmen-termin .on-wahl button{min-height:38px;padding:0 14px}
+.r-firmen-termin-fuss{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+.r-firmen-hinweis{display:flex;align-items:baseline;gap:10px;margin:0;padding:12px 14px;border-radius:14px;background:rgba(246,246,248,.95);font:400 13.5px/1.5 var(--on-schrift);color:var(--on-tinte)}
+.r-firmen-hinweis i{flex:0 0 8px;transform:translateY(-1px)}
+.r-firmen-terminlink{display:flex;flex-direction:column;align-items:flex-start;gap:8px;padding:14px;border-radius:16px;background:rgba(246,246,248,.95);font:400 13px/1.45 var(--on-schrift);color:var(--on-text)}
+.r-firmen-terminlink code{max-width:100%;font:400 12.5px/1.45 ui-monospace,SFMono-Regular,Menlo,monospace;overflow-wrap:anywhere;color:var(--on-tinte)}
+.r-firmen-terminlink .r-firmen-rueck{align-self:stretch}
+.r-firmen-feldfehler{margin:0}
+.r-firmen-fenster .r-firmen-leitfaden{padding:0}
+.r-firmen-fenster .r-firmen-lf-satz{margin:0 0 4px}
+
+/* ── Rechner mit wenig Breite ── */
+@media (max-width:1279px){
+  .r-firmen-kacheln{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .r-firmen-flaeche{grid-template-columns:minmax(270px,330px) minmax(0,1fr)}
+  .r-firmen-akte{padding:22px 22px 112px}
+  .r-firmen-felder.drei{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media (max-width:1099px) and (min-width:900px){
+  .r-firmen-karte .fk-ergebnisse{grid-template-columns:minmax(0,1fr)}
+  .r-firmen .fk-vb-spalten{grid-template-columns:minmax(0,1fr)}
+}
+
+/* ── TELEFON ── */
+@media (max-width:899px){
+  .r-firmen{padding-bottom:112px}
+  .r-firmen .nur-handy{display:inline}
+  .r-firmen .nur-rechner{display:none}
+  .r-firmen-kacheln{gap:10px}
+  .r-firmen-kacheln .on-kennzahl{min-height:0;gap:4px;padding:13px 15px 14px;border-radius:20px}
+  .r-firmen-kacheln .on-kennzahl span{letter-spacing:.08em}
+  .r-firmen-kacheln .on-kennzahl b{font-size:28px}
+  .r-firmen-kacheln .on-kennzahl small{font-size:12px;line-height:1.3}
+  .r-firmen-kacheln .on-kennzahl small{display:none}
+  .r-firmen-kacheln .on-kennzahl b{display:flex;align-items:baseline;flex-wrap:wrap}
+  .r-firmen-ring{padding-right:60px}
+  .r-firmen-ring svg{top:12px;right:12px;width:40px;height:40px;margin-top:0}
+  /* Karte offen: sie ist die ganze Seite — Kopf und Kacheln treten zurück, oben steht „Zur Liste“. */
+  .r-firmen.akte-auf>.on-seitenkopf,.r-firmen.akte-auf>.r-firmen-kacheln{display:none}
+  .r-firmen-flaeche{grid-template-columns:minmax(0,1fr);border-radius:24px;min-height:0}
+  .r-firmen-spalte{border-right:0;padding:14px 8px 16px}
+  .r-firmen-flaeche.akte-offen .r-firmen-spalte{display:none}
+  .r-firmen-akte{position:static;max-height:none;overflow:visible;padding:18px 16px 24px}
+  /* Ohne gewählte Firma steht unter der Liste, was die Karte gleich zeigt; nach „Zur Liste“ steht dort wieder die Anleitung (die Firma bleibt gemerkt). */
+  .r-firmen-flaeche:not(.akte-offen) .r-firmen-akte{border-top:1px solid var(--on-linie)}
+  .r-firmen-flaeche.mit-karte:not(.akte-offen) .r-firmen-karte{display:none}
+  .r-firmen-leer-karte.nur-handy-liste{display:flex}
+  .r-firmen-leer-karte{padding-top:8px}
+  .r-firmen-leer-titel{font-size:24px}
+  .r-firmen-handy-leiste{display:flex;gap:8px;margin-bottom:2px}
+  .r-firmen-handy-leiste .on-leise-knopf{min-height:44px;padding:0 16px 0 12px}
+  .r-firmen-handy-leiste .r-firmen-zurueck{margin-right:auto}
+  .r-firmen-karte-kopf h2{font-size:26px}
+  .r-firmen .fk-kontakt{flex-direction:column;align-items:stretch}
+  .r-firmen-tel{width:100%;justify-content:center;min-height:58px}
+  .r-firmen-web,.r-firmen-mail{min-height:44px}
+  .r-firmen-karte .fk-ergebnisse{grid-template-columns:minmax(0,1fr)}
+  .r-firmen-erg{min-height:52px}
+  .r-firmen .fk-aktionen{flex-direction:column}
+  .r-firmen .fk-aktionen>*{width:100%}
+  .r-firmen .fk-aktionen :is(.on-knopf,.on-leise-knopf){min-height:46px}
+  .r-firmen :is(.on-knopf,.on-leise-knopf),.r-firmen-fenster :is(.on-knopf,.on-leise-knopf){min-height:46px}
+  .r-firmen-termin-knopf,.r-firmen-ki-knopf{align-self:stretch}
+  .r-firmen-karte :is(.fk-pa,.fk-angebot,.ks-form,.fk-felder-klapp,.r-firmen-felder-klapp,.fk-vorbereitung,.r-firmen-rueck){scroll-margin:16px 0 104px}
+  .r-firmen-karte .ak-link{display:inline-flex;align-items:center;min-height:44px}
+  .r-firmen-karte .ks-knopf{min-height:44px}
+  .r-firmen-karte .ks-knoepfe .ks-knopf{flex:1 1 100%}
+  .r-firmen .fk-pa{padding:16px 14px}
+  .r-firmen .fk-pa-wahl button{min-height:44px}
+  .r-firmen :is(.fk-pa-los,.fk-pa-zweit){justify-self:stretch;min-height:46px}
+  .r-firmen .fk-pa-knoepfe>*{flex:1 1 100%}
+  .r-firmen .on-wahl.r-firmen-tage{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+  .r-firmen-import-zahl{order:-1;flex:1 1 100%}
+  .r-firmen .on-text-knopf,.r-firmen-fenster .on-text-knopf,.r-firmen-klapp,.r-firmen-mehr>summary{min-height:44px}
+  .r-firmen-tage button,.r-firmen-zeiten button,.r-firmen-fenster .on-wahl button{min-height:44px}
+  .r-firmen .on-segment.r-firmen-schalter button{min-height:44px}
+  .r-firmen .on-wahl.r-firmen-zeiten{grid-template-columns:repeat(auto-fill,minmax(70px,1fr))}
+  .r-firmen-felder,.r-firmen-felder.drei,.r-firmen .fk-vb-spalten{grid-template-columns:minmax(0,1fr)}
+  .r-firmen-rueck-zu{flex-basis:44px;width:44px;height:44px;margin:-10px -6px -10px 0}
+  .r-firmen-lf-block>summary{min-height:52px}
+  .r-firmen-lf-block>div{padding-left:14px}
+  .on-dialog:has(> .r-firmen-fenster) .on-rund{width:44px;height:44px;flex-basis:44px}
+  .on-dialog.breit:has(> .r-firmen-fenster){width:100%}
+  .r-firmen-import-fuss>.on-knopf,.r-firmen-import-fuss>.on-leise-knopf,.r-firmen-termin-fuss>*{flex:1 1 100%}
+}
+
+/* Touch-Geräte: kein „hängenbleibendes“ Hover nach dem Antippen */
+@media (hover:none){
+  .r-firmen-zeile:hover:not(.an){background:transparent}
+  .r-firmen-erg:hover:not(:disabled),.r-firmen-tel:hover{transform:none}
+}
+
+/* ── Weniger Bewegung: auch in der alten Ansicht und in den Fenstern (die liegen außerhalb von .on) ── */
+@media (prefers-reduced-motion:reduce){
+  .r-firmen *,.r-firmen *::before,.r-firmen *::after,.r-firmen-fenster *,.r-firmen-fenster *::before,.r-firmen-fenster *::after{animation:none!important;transition:none!important}
+  .r-firmen-rueck-zeichen path{stroke-dashoffset:0}
+}

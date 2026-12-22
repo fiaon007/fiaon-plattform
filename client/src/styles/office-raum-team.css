@@ -138,7 +138,7 @@ a.r-team-kachel:active{transform:scale(.985)}
 .r-team-schreiben-fuss{display:flex;flex-direction:column;gap:12px;margin-top:12px;padding-top:12px;border-top:1px solid var(--on-linie);animation:on-ein .35s var(--on-kurve) backwards}
 .r-team-hinweis{display:flex;align-items:baseline;gap:9px;margin:0;font:400 12.5px/1.5 var(--on-schrift);color:var(--on-leise)}
 .r-team-hinweis i{transform:translateY(-1px)}
-.r-team-fehler{padding:10px 12px;border-radius:14px;background:rgba(229,72,77,.06)}
+.r-team-fehler{padding:10px 12px;border-radius:14px;background:rgba(229,72,77,.06);scroll-margin:16px 16px 190px}   /* darunter stehen noch „Bild“, „Akte“, „Teilen“ — auch sie bleiben frei */
 .r-team-werkzeuge{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .r-team-werkzeuge-rechts{display:flex;gap:8px;margin-left:auto}
 /* „Akte“ bei offener Suche: Graphit-Fläche (wie aktive Auswahl-Knöpfe) — man sieht, dass die Suche offen ist */

@@ -1,0 +1,339 @@
+/* ═══════════════════════════════════════════════════════════════════════════
+   RAUM „BACK OFFICE“ IM NEUEN OFFICE (E-567, 09.12.2026) — Präfix .r-backoffice-
+   C: drei Kacheln mit dünner Zahl (zugleich der Filter) · B: Liste links, Akte rechts (am Handy Liste → Akte mit „Zurück“).
+   Bausteine (.on-…) aus office-neu.css / office-bausteine.css. Kein Blau: Weiß, Grau, Graphit — Farbe nur als kleiner Punkt.
+   Gilt in beiden Ansichten (in der alten steht der Raum in der hellen Fläche des alten Rahmens).
+   Nichts klebt: Die Akte rechts steht oben in ihrer Spalte, die Liste links rollt in sich (am Handy rollt die Seite).
+   Die alten Klassen .bo-* (office-backoffice.css) gehören auch dem Raum „Offene Angebote“ — hier nur als Rundgang-Ziele
+   (bo-filterleiste, bo-tafel), ohne eigenes Aussehen.
+   Prüfrunde 1 (10.12.2026): dünne Kachel-Zahlen (200), Zeilen werden nicht mehr gequetscht, gerade Trenner, Stationen-Knopf
+   am Handy wirklich 44 px, Legende zum Balken, ruhigere Auswahl-Kachel, Radien wie das Vorbild, Rundgang ohne Blau.
+   ═══════════════════════════════════════════════════════════════════════════ */
+.r-backoffice{color:var(--on-tinte);font-family:var(--on-schrift);-webkit-font-smoothing:antialiased;padding-bottom:96px}
+.r-backoffice,.r-backoffice *,.r-backoffice *::before,.r-backoffice *::after{box-sizing:border-box}
+.r-backoffice button{font-family:inherit}
+/* Fett nie über 500 — nur dort, wo kein Baustein ein eigenes Gewicht setzt (in der Akte). Vorher galt „.r-backoffice b“
+   für alles und machte die dünnen Kachel-Zahlen (200) und Leer-Titel (400) zu 500. Tailwind setzt b sonst auf „bolder“ (700). */
+.r-backoffice-akte-innen b,.r-backoffice-akte-innen strong{font-weight:500}
+.r-backoffice ::selection{background:rgba(29,29,31,.16);color:inherit}
+.r-backoffice button:focus-visible,.r-backoffice a:focus-visible,.r-backoffice input:focus-visible{outline:2px solid var(--on-tinte);outline-offset:2px}
+.r-backoffice .r-backoffice-titel:focus,.r-backoffice .r-backoffice-titel:focus-visible{outline:none}
+/* Während des Ladens bleibt der Knopf fokussierbar (aria-disabled statt disabled) — der Fokus springt nicht weg. */
+.r-backoffice .on-knopf[aria-disabled="true"],.r-backoffice .on-leise-knopf[aria-disabled="true"]{opacity:.6;cursor:progress;transform:none}
+
+/* ── Kopf rechts: Aktualisieren + Stand (ein Fehler steht IN der Stand-Zeile — der Kopf springt nicht) ── */
+.r-backoffice .on-seitenkopf>.on-kopf-tun{margin-left:auto}
+.r-backoffice-tun{display:flex;flex-direction:column;align-items:flex-end;gap:7px;min-width:0}
+.r-backoffice-aktualisieren{gap:8px}
+.r-backoffice-dreh{flex:0 0 15px}
+.r-backoffice-dreh.an{animation:r-backoffice-drehen .9s linear infinite}
+/* Stand-Zeile: Platzhalter (unsichtbar, längster Satz) und Text liegen übereinander — die Breite bleibt in jedem Zustand gleich */
+.r-backoffice-stand{display:inline-grid;min-height:17px;font:400 12px/1.35 var(--on-schrift);color:var(--on-zart);text-align:right}
+.r-backoffice-stand>*{grid-area:1/1}
+.r-backoffice-stand-mass{visibility:hidden;white-space:nowrap;pointer-events:none}
+.r-backoffice-stand-text{display:inline-flex;align-items:center;justify-content:flex-end;gap:6px;justify-self:end}
+.r-backoffice-stand.gut{color:var(--on-tinte)}
+.r-backoffice-stand.gut .r-backoffice-stand-text,.r-backoffice-stand.fehler .r-backoffice-stand-text{animation:on-ein .35s var(--on-kurve) backwards}
+.r-backoffice-stand .on-fehlertext{display:inline-flex;align-items:center;gap:7px;font:inherit;color:#c03a3f}
+.r-backoffice-haken{flex:0 0 14px;color:#1f7a50}
+.r-backoffice-haken path{stroke-dasharray:24;stroke-dashoffset:24;animation:on-haken-zeichnen .45s .1s var(--on-kurve) forwards}
+
+/* ── Kacheln (C): je eine dünne Zahl — antippen setzt den Filter der Liste ── */
+.r-backoffice .r-backoffice-kacheln{grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.r-backoffice-kachel.on-kennzahl{position:relative;min-height:156px;padding:18px 20px 16px;border-radius:28px;gap:4px;
+  -webkit-backdrop-filter:blur(26px) saturate(170%);backdrop-filter:blur(26px) saturate(170%);
+  transition:transform .35s var(--on-kurve),box-shadow .35s var(--on-kurve),background .25s}
+.r-backoffice-kachel.on-kennzahl>span{padding-right:22px}
+.r-backoffice-kachel>i{position:absolute;top:21px;right:20px;transition:transform .35s var(--on-feder)}
+.r-backoffice-kachel.on-kennzahl b{margin-top:8px;font-weight:200;font-size:44px;line-height:1}
+.r-backoffice-kachel.on-kennzahl small{min-height:1.35em;text-wrap:pretty}
+.r-backoffice-kachel-fuss{display:inline-flex;align-items:center;gap:6px;margin-top:auto;padding-top:10px;font:500 12.5px/1.2 var(--on-schrift);font-style:normal;color:var(--on-text);transition:color .2s}
+.r-backoffice-kachel-fuss .r-backoffice-pfeil{width:14px;height:14px;flex:0 0 14px;transition:transform .3s var(--on-kurve)}
+@media (hover:hover){
+  button.r-backoffice-kachel:hover{transform:translateY(-3px);background:rgba(255,255,255,.84);box-shadow:inset 0 1px 0 #fff,0 1px 2px rgba(0,0,0,.038),0 30px 60px -34px rgba(0,0,0,.375)}
+  button.r-backoffice-kachel:hover .r-backoffice-kachel-fuss{color:var(--on-tinte)}
+  button.r-backoffice-kachel:hover .r-backoffice-pfeil{transform:translateX(3px)}
+  button.r-backoffice-kachel:hover>i{transform:scale(1.35)}
+}
+button.r-backoffice-kachel:active{transform:scale(.985)}
+/* Gewählt: weiß und ein zarter Ring (vorher 1,5 px Graphit — das lauteste Teil der Seite) */
+button.r-backoffice-kachel[aria-pressed="true"],button.r-backoffice-kachel[aria-pressed="true"]:hover{background:#fff;box-shadow:inset 0 1px 0 #fff,0 0 0 1px rgba(0,0,0,.22),0 24px 48px -30px rgba(0,0,0,.42)}
+button.r-backoffice-kachel[aria-pressed="true"] .r-backoffice-kachel-fuss{color:var(--on-tinte)}
+
+/* ── Arbeitsplatz (B): Liste links, Akte rechts ── */
+.r-backoffice .r-backoffice-platz{grid-template-columns:minmax(320px,410px) minmax(0,1fr);min-height:58vh}
+/* Einspaltig nur, wenn es gar keinen Auftrag gibt (bei „Nichts gefunden“ bleiben beide Spalten — nichts springt) */
+.r-backoffice .r-backoffice-platz.leer{grid-template-columns:minmax(0,1fr);min-height:0}
+.r-backoffice .r-backoffice-platz.leer>.r-backoffice-akte{display:none}
+.r-backoffice .r-backoffice-platz.leer>.r-backoffice-liste{border-right:0}
+/* Die Akte steht oben in ihrer Spalte und rollt mit der Seite — nichts klebt (Bauanleitung §4). */
+.r-backoffice .r-backoffice-akte{position:static;top:auto;max-height:none;overflow:visible;padding:26px 30px 30px}
+.r-backoffice-akte-leer{min-height:100%;justify-content:center;padding:64px 24px;animation:on-ein .45s var(--on-kurve) backwards}
+
+.r-backoffice-liste{display:flex;flex-direction:column;min-width:0;padding:16px 10px 12px}
+.r-backoffice-liste-kopf{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;align-items:start;padding:4px 10px 12px}
+.r-backoffice-liste-kopf h2{margin:0;font:300 22px/1.2 var(--on-schrift);letter-spacing:-.01em;color:var(--on-tinte)}
+/* Immer zwei Zeilen hoch: Beim Wechsel der Kachel springen Suche und Liste nicht (ein Hinweis ist kürzer als die anderen). */
+.r-backoffice-liste-kopf p{margin:5px 0 0;min-height:2.9em;font:400 13px/1.45 var(--on-schrift);color:var(--on-leise);text-wrap:pretty}
+.r-backoffice-liste-zahl{font:200 34px/1 var(--on-schrift);font-variant-numeric:tabular-nums;color:var(--on-tinte)}
+.r-backoffice-suche{margin:0 8px 8px}
+.r-backoffice .r-backoffice-suche input{text-overflow:ellipsis}
+.r-backoffice .r-backoffice-suche input:focus-visible{outline:none}
+.r-backoffice-suche input::placeholder{color:#8e8e93;opacity:1}
+/* Das Leeren-Kreuz im Suchfeld: grau statt Systemblau */
+.r-backoffice-suche input::-webkit-search-cancel-button{-webkit-appearance:none;appearance:none;width:18px;height:18px;margin-left:8px;border-radius:50%;cursor:pointer;
+  background:#aeaeb2 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M5.2 5.2l5.6 5.6M10.8 5.2l-5.6 5.6' stroke='white' stroke-width='1.7' stroke-linecap='round'/%3E%3C/svg%3E") center/12px 12px no-repeat}
+.r-backoffice-suche input::-webkit-search-cancel-button:hover{background-color:#8e8e93}
+.r-backoffice .r-backoffice-akte,.r-backoffice .r-backoffice-platz{scroll-margin-top:16px}
+.r-backoffice-treffer{display:flex;align-items:center;flex-wrap:wrap;gap:2px 8px;margin:0 12px 6px;font:400 12.5px/1.4 var(--on-schrift);color:var(--on-leise)}
+.r-backoffice-treffer .on-text-knopf{font-size:12.5px;color:var(--on-tinte);text-decoration:underline;text-decoration-color:rgba(0,0,0,.25);text-underline-offset:3px}
+/* Der Hinweis „steht nicht mehr in dieser Liste“ / „läuft nicht mehr“ — in der Liste oder (Rechner) oben in der Akte */
+.r-backoffice-weg{margin:0 8px 10px;align-items:flex-start;animation:on-meldung-ein .5s var(--on-feder) backwards;scroll-margin:90px 0}
+.r-backoffice-weg.in-akte{margin:0 0 18px}
+.r-backoffice-weg>i{margin-top:7px;transform:none}
+.r-backoffice-weg .on-text-knopf{display:inline;padding:2px 0;color:var(--on-tinte);text-decoration:underline;text-decoration-color:rgba(0,0,0,.25);text-underline-offset:3px}
+.r-backoffice-zeilen{display:flex;flex-direction:column;gap:2px;max-height:max(380px,calc(100vh - 230px));overflow-y:auto;padding:2px;
+  scrollbar-width:thin;scrollbar-color:rgba(0,0,0,.18) transparent}
+
+/* Zeilen: Punkt · Firma, Kunde, was jetzt dran ist · ein Wort rechts. Gewählt: grau hinterlegt, mit Strich links. */
+.r-backoffice-zeile.on-zeile{position:relative;grid-template-columns:10px minmax(0,1fr) auto;align-items:start;gap:10px;min-height:64px;padding:12px 12px 12px 14px;transition:background .22s var(--on-kurve)}
+/* Nie zusammendrücken: Ist die Liste länger als ihr Platz, rollt sie in sich (vorher schrumpften die Zeilen, Text lief unter die Auswahl). */
+.r-backoffice-zeilen>.r-backoffice-zeile{flex:none}
+/* Trenner: eine gerade Haarlinie mit Abstand zu den Rändern (vorher ein Schatten an runden Zeilen — die Enden bogen sich).
+   Neben der gewählten und der überfahrenen Zeile verschwindet sie. */
+.r-backoffice-zeilen>.on-zeile+.on-zeile{box-shadow:none}
+.r-backoffice-zeilen>.r-backoffice-zeile+.r-backoffice-zeile::after{content:"";position:absolute;left:14px;right:14px;top:-1.5px;height:1px;background:var(--on-linie);pointer-events:none;transition:opacity .2s}
+.r-backoffice-zeilen>.r-backoffice-zeile.an::after,.r-backoffice-zeilen>.r-backoffice-zeile.an+.r-backoffice-zeile::after{opacity:0}
+@media (hover:hover){
+  .r-backoffice-zeilen>.r-backoffice-zeile:hover::after,.r-backoffice-zeilen>.r-backoffice-zeile:hover+.r-backoffice-zeile::after{opacity:0}
+}
+.r-backoffice-zeile.on-zeile>i{margin-top:6px;transition:transform .3s var(--on-feder)}
+.r-backoffice-zeile::before{content:"";position:absolute;left:3px;top:14px;bottom:14px;width:3px;border-radius:3px;background:var(--on-tinte);transform:scaleY(0);opacity:0;transition:transform .35s var(--on-kurve),opacity .2s}
+.r-backoffice-zeile.an::before{transform:none;opacity:1}
+.r-backoffice-zeile.an>i{transform:scale(1.2)}
+.r-backoffice .r-backoffice-zeile:focus-visible{outline:2px solid var(--on-tinte);outline-offset:-2px}
+.r-backoffice-zeile .r-backoffice-zeile-tun{margin-top:3px;color:var(--on-text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.r-backoffice-zeile-marke{padding-top:2px;font:400 11.5px/1.3 var(--on-schrift);color:var(--on-zart);white-space:nowrap;transition:color .2s}
+.r-backoffice-zeile.an .r-backoffice-zeile-marke{color:var(--on-tinte);font-weight:500}
+.r-backoffice-nichts{padding:30px 16px}
+
+/* ── Die Akte ── */
+.r-backoffice-akte-innen{display:flex;flex-direction:column;min-width:0;animation:r-backoffice-rein .45s var(--on-kurve) backwards}
+.r-backoffice-auge{font:500 11px/1.3 var(--on-schrift);letter-spacing:.14em;text-transform:uppercase;color:var(--on-leise);overflow-wrap:anywhere}
+.r-backoffice-nummer{font:500 11.5px/1.3 ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.02em;text-transform:none;color:var(--on-zart)}
+.r-backoffice-titel{margin:8px 0 0;font:300 30px/1.15 var(--on-schrift);letter-spacing:-.015em;color:var(--on-tinte);overflow-wrap:anywhere}
+.r-backoffice-text{margin:8px 0 0;font:400 15px/1.5 var(--on-schrift);color:var(--on-text)}
+.r-backoffice-chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.r-backoffice-chips .on-marke-chip{white-space:normal;text-align:left}
+.r-backoffice-chip-leise{display:inline-flex;align-items:center;padding:4px 10px;border-radius:999px;border:1px solid rgba(0,0,0,.08);background:rgba(255,255,255,.7);font:400 11.5px/1.3 var(--on-schrift);color:var(--on-text)}
+.r-backoffice-hinweise{display:flex;flex-direction:column;gap:8px;margin-top:14px}
+.r-backoffice-hinweise .on-hinweis{align-items:flex-start}
+.r-backoffice-hinweise .on-hinweis>i{margin-top:7px;transform:none}
+
+/* „Das machst du jetzt“ — der eine Kasten mit dem nächsten Handgriff */
+.r-backoffice-jetzt{margin-top:18px;padding:16px 18px 12px;border-radius:20px;background:rgba(246,246,248,.94);border:1px solid rgba(0,0,0,.045);animation:on-ein .45s .05s var(--on-kurve) backwards}
+.r-backoffice-jetzt h3,.r-backoffice-fakt h3,.r-backoffice-stationen h3{margin:0;font:500 11px/1.3 var(--on-schrift);letter-spacing:.14em;text-transform:uppercase;color:var(--on-zart)}
+.r-backoffice-punkte{list-style:none;margin:8px 0 0;padding:0}
+.r-backoffice-punkte li{text-wrap:pretty;display:grid;grid-template-columns:10px minmax(0,1fr);gap:10px;align-items:start;padding:10px 0;border-top:1px solid var(--on-linie);font:400 14px/1.5 var(--on-schrift);color:var(--on-tinte);
+  animation:on-ein .4s var(--on-kurve) backwards;animation-delay:calc(var(--j,0) * 50ms + 80ms)}
+.r-backoffice-punkte li:first-child{border-top:0}
+.r-backoffice-jetzt-satz+.r-backoffice-punkte li:first-child{border-top:1px solid var(--on-linie);margin-top:4px}
+.r-backoffice-punkte li>i{margin-top:7px}
+.r-backoffice-punkte small{display:block;margin-bottom:2px;font:400 12px/1.35 var(--on-schrift);color:var(--on-leise)}
+/* Der Aufgaben-Link: Der Pfeil folgt dem letzten Wort (vorher hing er bei langem Titel allein am rechten Rand). */
+.r-backoffice-aufgabe-link{color:var(--on-tinte);text-decoration:underline;text-decoration-color:rgba(0,0,0,.22);text-underline-offset:3px;transition:text-decoration-color .2s}
+.r-backoffice-aufgabe-link:hover{text-decoration-color:var(--on-tinte)}
+.r-backoffice-aufgabe-link .r-backoffice-pfeil{display:inline-block;width:14px;height:14px;margin-left:4px;vertical-align:-2px;transition:transform .25s var(--on-kurve)}
+.r-backoffice-aufgabe-link:hover .r-backoffice-pfeil{transform:translateX(2px)}
+.r-backoffice-jetzt-satz{margin:8px 0 0;font:400 14.5px/1.5 var(--on-schrift);color:var(--on-tinte)}
+.r-backoffice-jetzt-leise{margin:6px 0 0;font:400 13px/1.5 var(--on-schrift);color:var(--on-leise)}
+.r-backoffice-mehr{display:inline-flex;align-items:center;gap:4px;margin-top:6px;font-size:13px;color:var(--on-text)}
+.r-backoffice-mehr .r-backoffice-pfeil{width:14px;height:14px;flex:0 0 14px}
+
+.r-backoffice-knoepfe{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
+.r-backoffice-knoepfe .on-knopf,.r-backoffice-knoepfe .on-leise-knopf{min-height:42px;padding:0 20px;font-size:14px}
+.r-backoffice-tipp{display:flex;align-items:baseline;gap:9px;margin:12px 0 0;font:400 13px/1.5 var(--on-schrift);color:var(--on-leise);text-wrap:pretty}
+.r-backoffice-tipp>i{transform:translateY(-1px)}
+
+.r-backoffice-fakten{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 26px;margin-top:22px}
+.r-backoffice-fakt{min-width:0;padding-top:12px;border-top:1px solid var(--on-linie)}
+.r-backoffice-fakt p{margin:6px 0 0;font:400 14.5px/1.45 var(--on-schrift);color:var(--on-tinte);overflow-wrap:anywhere}
+.r-backoffice-fakt p small{display:block;margin-top:2px;font:400 12.5px/1.4 var(--on-schrift);color:var(--on-leise)}
+.r-backoffice-fakt p.leise{font-size:13.5px;color:var(--on-leise)}
+.r-backoffice-fakt-zeile{display:inline-flex;align-items:baseline;gap:8px}
+.r-backoffice-fakt-zeile>i{transform:translateY(-1px)}
+
+/* Stationen: Fortschritt als Balken aus Strichen (graphit = erledigt, grau = in Arbeit/beantragt, Ring = wartet auf dich) */
+.r-backoffice-stationen{margin-top:22px;padding-top:12px;border-top:1px solid var(--on-linie)}
+.r-backoffice-stationen>p{margin:6px 0 0;font:400 13.5px/1.5 var(--on-schrift);color:var(--on-text);text-wrap:pretty}
+.r-backoffice-stationen>p b{color:var(--on-tinte)}
+.r-backoffice-balken{display:grid;grid-template-columns:repeat(var(--n,13),minmax(0,1fr));gap:3px;margin:12px 0 10px}
+.r-backoffice-balken i{display:block;height:6px;border-radius:3px;background:#e5e5ea;transform-origin:left center;
+  animation:r-backoffice-balken .5s var(--on-kurve) backwards;animation-delay:calc(var(--j,0) * 28ms + 100ms)}
+.r-backoffice-balken i.s-erledigt{background:var(--on-tinte)}
+.r-backoffice-balken i.s-in_arbeit,.r-backoffice-balken i.s-beantragt{background:#a1a1a6}
+.r-backoffice-balken i.s-entfaellt{background:#f2f2f4}
+.r-backoffice-balken i.bei-dir{background:#fff;box-shadow:inset 0 0 0 1.5px var(--on-tinte)}
+/* Die Legende zum Balken: dieselben Striche im Kleinen, mit Wort */
+.r-backoffice-balken-legende{display:flex;flex-wrap:wrap;gap:4px 14px;margin:0 0 12px;padding:0;list-style:none;font:400 12px/1.5 var(--on-schrift);color:var(--on-leise)}
+.r-backoffice-balken-legende li{display:inline-flex;align-items:center;gap:6px}
+.r-backoffice-balken-legende i{display:inline-block;flex:0 0 16px;width:16px;height:6px;border-radius:3px;background:#e5e5ea}
+.r-backoffice-balken-legende i.s-erledigt{background:var(--on-tinte)}
+.r-backoffice-balken-legende i.s-in_arbeit{background:#a1a1a6}
+.r-backoffice-balken-legende i.bei-dir{background:#fff;box-shadow:inset 0 0 0 1.5px var(--on-tinte)}
+.r-backoffice-stationen-knopf{gap:6px}
+.r-backoffice-klapp{flex:0 0 14px;transition:transform .3s var(--on-kurve)}
+.r-backoffice-klapp.auf{transform:rotate(180deg)}
+/* Aufgeklappt rollt die Seite so weit, dass Liste UND Legende über Rundgang- und Telefon-Knopf stehen */
+.r-backoffice-stationen-auf{scroll-margin-bottom:110px}
+.r-backoffice-stationsliste{list-style:none;margin:12px 0 0;padding:0}
+.r-backoffice-stationsliste li{display:grid;grid-template-columns:10px minmax(0,1fr) auto;gap:10px;align-items:baseline;padding:9px 0;border-top:1px solid var(--on-linie);
+  font:400 13.5px/1.45 var(--on-schrift);color:var(--on-tinte);animation:on-ein .35s var(--on-kurve) backwards;animation-delay:calc(var(--j,0) * 22ms)}
+.r-backoffice-stationsliste li:first-child{border-top:0}
+.r-backoffice-stationsliste li>i{transform:translateY(-1px)}
+/* Offen/entfällt: heller als „in Arbeit“ — dieselben Töne wie im Balken darüber */
+.r-backoffice-stationsliste .r-backoffice-hell{background:#d6d6db}
+/* Bricht die Marke „Back Office“ um, steht sie bündig unter dem Namen (vorher mit 8 px Einzug) */
+.r-backoffice-station-name{min-width:0;display:flex;flex-wrap:wrap;align-items:baseline;gap:3px 8px;overflow-wrap:anywhere}
+.r-backoffice-bo{display:inline-block;margin:0;padding:1px 7px;border-radius:999px;background:#f2f2f4;font:500 11px/1.4 var(--on-schrift);font-style:normal;color:var(--on-text)}
+.r-backoffice-station-stand{font:400 12.5px/1.4 var(--on-schrift);color:var(--on-leise);text-align:right}
+.r-backoffice-stationen-legende{margin:10px 0 0;font:400 12px/1.5 var(--on-schrift);color:var(--on-zart)}
+
+/* ── Ruhige Kästen (kein Zugriff, Ladefehler) — Radius wie Karte und Startseite (24 px) ── */
+.r-backoffice-still{display:flex;flex-direction:column;align-items:flex-start;gap:10px;max-width:640px;padding:26px 26px 24px;border-radius:24px;
+  background:var(--on-glas);border:1px solid var(--on-kante);box-shadow:var(--on-schatten);-webkit-backdrop-filter:blur(26px) saturate(170%);backdrop-filter:blur(26px) saturate(170%);
+  animation:on-hoch .6s var(--on-kurve) backwards}
+.r-backoffice-still-zeichen{width:48px;height:48px;border-radius:50%;display:grid;place-items:center;background:rgba(0,0,0,.05);color:var(--on-tinte)}
+.r-backoffice-still>b{font:400 19px/1.3 var(--on-schrift);color:var(--on-tinte)}
+.r-backoffice-still>p{margin:0;font:400 14px/1.55 var(--on-schrift);color:var(--on-text)}
+.r-backoffice-still>p.on-fehlertext{font-size:13.5px;color:#c03a3f;animation:on-ein .35s var(--on-kurve) backwards}
+.r-backoffice-still .on-knopf{margin-top:4px}
+
+/* ── Laden ── */
+.r-backoffice-laedt{display:flex;flex-direction:column;gap:14px}
+.r-backoffice-laedt-kacheln{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.r-backoffice-skelett-kachel{height:156px;border-radius:28px}
+.r-backoffice-skelett-platz{height:58vh;min-height:360px;border-radius:28px}
+
+/* ── „Zurück zur Liste“ (nur schmal, mit offener Akte): über der Karte wie auf der Startseite ── */
+.r-backoffice-oben{display:flex;align-items:center;gap:8px}
+.r-backoffice-zurueck{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 16px 0 10px;border-radius:999px;
+  border:1px solid #d2d2d7;background:#fff;color:var(--on-tinte);font:400 14px/1 var(--on-schrift);cursor:pointer;
+  transition:border-color .2s,transform .2s var(--on-kurve);animation:on-ein .4s var(--on-kurve) backwards}
+.r-backoffice-zurueck:hover{border-color:#b9b9be;transform:translateX(-2px)}
+.r-backoffice-zurueck:active{transform:scale(.97)}
+
+.r-backoffice-zurueck.unten{align-self:flex-start;margin-top:22px}
+.r-backoffice-still:focus{outline:none}
+.r-backoffice-kachel.on-kennzahl .r-backoffice-kachel-fuss>span{font:inherit;letter-spacing:0;text-transform:none;color:inherit}
+.r-backoffice-kachel.on-kennzahl .r-backoffice-kachel-fuss>.kurz{display:none}
+
+/* ── Alte Ansicht: der Rahmen ist dort verkleinert (zoom .875) — die Liste rechnet mit seiner Höhe ── */
+@media (min-width:1024px){.of:not(.on-alt) .r-backoffice-zeilen{max-height:max(340px,calc(var(--of-hoehe, 100vh) - 300px))}}
+/* Dort klebt oben der Kopf des alten Rahmens (76 px, mit Terminleiste tiefer): Ins-Bild-Holen hält so viel Abstand. */
+.of:not(.on-alt) .r-backoffice-akte,.of:not(.on-alt) .r-backoffice-platz{scroll-margin-top:calc(var(--fi-erin-hoehe, 0px) + 92px)}
+
+/* ── Der Rundgang in diesem Raum: Leuchtrahmen, Schleier und Tipp ohne Blau ──
+   office-rundgang.css (für alle Räume, nicht diese Datei) malt den Rahmen blau, den Schleier navy und erzwingt im Tipp
+   hellgraue Schrift (!important) — auf der hellen Karte kaum lesbar. Solange dieser Raum im neuen Rahmen offen ist: Graphit
+   und Grau wie in den anderen umgebauten Räumen. (Gehört für alle Räume in office-neu.css — im Bericht gemeldet.) */
+body.on-koerper:has(.r-backoffice) .ru-fokus{box-shadow:0 0 0 2px rgba(255,255,255,.95),0 0 0 5px rgba(29,29,31,.5),0 0 44px 6px rgba(0,0,0,.16);animation-name:r-backoffice-ru-puls}
+body.on-koerper:has(.r-backoffice) .ru-tipp{background:rgba(0,0,0,.04);border-color:rgba(0,0,0,.06);color:var(--on-text)!important}
+body.on-koerper:has(.r-backoffice) .ru-scheibe{background:rgba(0,0,0,.42)}
+body.on-koerper:has(.r-backoffice) .ru-raum{font-size:11px}
+@keyframes r-backoffice-ru-puls{
+  0%,100%{box-shadow:0 0 0 2px rgba(255,255,255,.95),0 0 0 5px rgba(29,29,31,.5),0 0 44px 6px rgba(0,0,0,.16)}
+  50%{box-shadow:0 0 0 2px #fff,0 0 0 7px rgba(29,29,31,.38),0 0 56px 10px rgba(0,0,0,.2)}
+}
+
+@keyframes r-backoffice-rein{from{opacity:0;transform:translateX(18px)}to{opacity:1;transform:none}}
+@keyframes r-backoffice-balken{from{transform:scaleX(0)}to{transform:none}}
+@keyframes r-backoffice-drehen{to{transform:rotate(360deg)}}
+
+/* ── Rechner mit wenig Platz: Liste etwas schmaler, Schritt und Frist untereinander ── */
+@media (max-width:1279px){
+  .r-backoffice .r-backoffice-platz{grid-template-columns:minmax(280px,340px) minmax(0,1fr)}
+  .r-backoffice-fakten{grid-template-columns:minmax(0,1fr);gap:10px}
+}
+/* 900–1023 px: „GRÜNDUNG BESTELLEN“ bricht als einziger Titel um — alle Titel zwei Zeilen hoch, Zahlen auf einer Linie */
+@media (min-width:900px) and (max-width:1023px){
+  .r-backoffice-kachel.on-kennzahl>span{min-height:2.6em}
+}
+
+/* ── SCHMAL (unter 1024 px: Tablet, halbes Fenster, Handy): Liste voll breit, Tipp auf eine Zeile → die Akte statt der Liste ── */
+@media (max-width:1023px){
+  .r-backoffice .on-seitenkopf .on-kopf-tun{flex:1 1 100%;margin-left:0}
+  .r-backoffice-tun{width:100%;flex-direction:row;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 12px}
+  .r-backoffice-stand{order:-1;flex:1 1 150px;text-align:left}
+  .r-backoffice-stand-mass{display:none}
+  .r-backoffice-stand-text{justify-self:start;justify-content:flex-start}
+  .r-backoffice.akte-offen>.on-seitenkopf,.r-backoffice.akte-offen>.r-backoffice-kacheln{display:none}
+  .r-backoffice .r-backoffice-platz{grid-template-columns:minmax(0,1fr);min-height:0}
+  .r-backoffice .r-backoffice-platz>.r-backoffice-liste{border-right:0}
+  .r-backoffice .r-backoffice-platz:not(.akte-offen)>.r-backoffice-akte{display:none}
+  .r-backoffice .r-backoffice-platz.akte-offen>.r-backoffice-liste{display:none}
+  .r-backoffice .r-backoffice-platz.akte-offen>.r-backoffice-akte{display:block}
+  .r-backoffice-zeilen{max-height:none;overflow:visible}
+  /* Keine Akte daneben → kein Auswahl-Strich (der graue Grund zeigt, wo man zuletzt war) */
+  .r-backoffice-zeile::before{display:none}
+}
+
+/* ── TELEFON (unter 900 px): Kacheln klein in einer Reihe, alles zum Antippen ≥ 44 px ── */
+@media (max-width:899px){
+  .r-backoffice{padding-bottom:150px}
+  .r-backoffice-aktualisieren{min-height:44px}
+  .r-backoffice .r-backoffice-kacheln{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+  .r-backoffice-kachel.on-kennzahl{min-height:100px;padding:12px 11px;border-radius:22px;gap:2px}
+  .r-backoffice-kachel.on-kennzahl>span{padding-right:12px;font-size:11px;letter-spacing:.05em;line-height:1.25}
+  .r-backoffice-kachel>i{top:13px;right:10px}
+  .r-backoffice-kachel.on-kennzahl b{margin-top:auto;padding-top:6px;font-size:30px}
+  .r-backoffice-kachel.on-kennzahl small{display:none}
+  /* Kurz, aber da: Man sieht, dass die Kachel ein Knopf ist („Zeigen ›“ / „Gezeigt“). */
+  .r-backoffice-kachel-fuss{padding-top:6px;gap:4px;font-size:12px}
+  .r-backoffice-kachel.on-kennzahl .r-backoffice-kachel-fuss>.lang{display:none}
+  .r-backoffice-kachel.on-kennzahl .r-backoffice-kachel-fuss>.kurz{display:inline}
+  .r-backoffice-kachel-fuss svg{width:12px;height:12px}
+  .r-backoffice-liste{padding:12px 6px 8px}
+  .r-backoffice-liste-kopf{padding:4px 8px 10px}
+  .r-backoffice-suche{margin:0 4px 8px}
+  /* Das Leeren-Kreuz größer (der 44-px-Knopf „Suche leeren“ steht zusätzlich unter dem Feld bzw. im Leer-Kasten) */
+  .r-backoffice-suche input::-webkit-search-cancel-button{width:28px;height:28px;background-size:14px 14px}
+  .r-backoffice-zeile.on-zeile{min-height:68px}
+  .r-backoffice-treffer{margin:0 8px 6px}
+  .r-backoffice-treffer .on-text-knopf,.r-backoffice-weg .on-text-knopf{display:inline-flex;align-items:center;min-height:44px}
+  .r-backoffice .on-leer .on-leise-knopf{min-height:46px}
+  .r-backoffice .r-backoffice-akte{padding:16px 16px 22px}
+  .r-backoffice-titel{font-size:26px}
+  .r-backoffice-jetzt{padding:14px 14px 10px}
+  /* Ganze Zeile tippbar (≥ 44 px), der Pfeil folgt dem letzten Wort */
+  .r-backoffice-aufgabe-link{display:block;padding:12px 0;margin:-8px 0 -10px}
+  .r-backoffice-mehr{min-height:44px}
+  .r-backoffice-knoepfe>*{flex:1 1 100%}
+  /* Die Knöpfe stehen direkt unter Titel und Marken, vor dem langen Kasten (nur die Reihenfolge im Bild) */
+  .r-backoffice-akte-innen>*{order:3}
+  .r-backoffice-akte-innen>:is(.r-backoffice-auge,.r-backoffice-titel,.r-backoffice-text,.r-backoffice-chips,.r-backoffice-hinweise){order:0}
+  .r-backoffice-akte-innen>.r-backoffice-knoepfe{order:1;margin-top:16px}
+  .r-backoffice-akte-innen>.r-backoffice-tipp{order:2}
+  .r-backoffice-akte-innen>.r-backoffice-zurueck.unten{order:4}
+  .r-backoffice-zeile.on-zeile{scroll-margin-bottom:120px}
+  .r-backoffice-knoepfe .on-knopf,.r-backoffice-knoepfe .on-leise-knopf{min-height:48px;font-size:15px}
+  /* Zwei Klassen schlagen „.on-leise-knopf.klein“ (34 px) aus office-neu.css — vorher verlor die Regel, der Knopf blieb 34 px */
+  .r-backoffice .r-backoffice-stationen-knopf.klein{width:100%;min-height:44px}
+  .r-backoffice-stationen-auf{scroll-margin-bottom:160px}
+  /* Ein langer Stand („beantragt – wartet auf die Behörde“) bricht um, statt den Namen der Station zu quetschen */
+  .r-backoffice-station-stand{max-width:9.5em}
+  .r-backoffice-still{padding:20px 18px}
+  .r-backoffice-still .on-knopf{width:100%;min-height:48px}
+  .r-backoffice-laedt-kacheln{gap:8px}
+  .r-backoffice-skelett-kachel{height:100px;border-radius:22px}
+}
+/* Tablet hochkant: in den Kacheln ist Platz für den kurzen Satz */
+@media (min-width:600px) and (max-width:899px){
+  .r-backoffice-kachel.on-kennzahl small{display:block;margin-top:2px;min-height:0}
+  .r-backoffice-kachel.on-kennzahl b{margin-top:10px}
+}
+@media (prefers-reduced-motion:reduce){
+  .r-backoffice *,.r-backoffice *::before,.r-backoffice *::after{animation:none!important;transition:none!important}
+  .r-backoffice-haken path{stroke-dashoffset:0}
+  body.on-koerper:has(.r-backoffice) .ru-fokus{animation:none}
+}

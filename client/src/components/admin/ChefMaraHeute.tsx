@@ -53,7 +53,7 @@ export default function ChefMaraHeute() {
       </a>
       <style>{`
         .mh-block .cl-block-kopf h2 { display: flex; align-items: center; gap: 10px; }
-        .mh-block .cl-klemmzeile em { color: #94a3b8; white-space: nowrap; font-style: normal; }
+        .mh-block .cl-klemmzeile em { color: #6e6e73; white-space: nowrap; font-style: normal; }
         .mh-block .cl-klemmzeile span { min-width: 0; }
         .mh-zahl { font-variant-numeric: tabular-nums; }
         .mh-link { background: none; border: 0; padding: 0; color: inherit; text-decoration: underline; cursor: pointer; font: inherit; }

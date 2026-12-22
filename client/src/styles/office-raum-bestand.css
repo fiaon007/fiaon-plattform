@@ -1,0 +1,101 @@
+/* ═══════════════════════════════════════════════════════════════════════════
+   RAUM „BESTAND“ (/agent/bestand) IM NEUEN OFFICE (E-567, 21.12.2026) — Präfix .r-bestand-
+   C: Titel + ein Satz + Kacheln mit dünner Zahl · B: der Akte-Platz (office-raum-akteplatz.css): Liste links, Akte rechts.
+   Kein Blau: Weiß, Grau, Graphit — Farbe nur als kleiner Punkt. Gilt in beiden Ansichten.
+   ═══════════════════════════════════════════════════════════════════════════ */
+.r-bestand{color:var(--on-tinte);font-family:var(--on-schrift);-webkit-font-smoothing:antialiased}
+.r-bestand,.r-bestand *,.r-bestand *::before,.r-bestand *::after{box-sizing:border-box}
+.r-bestand button{font-family:inherit}
+.r-bestand :is(button,a,summary):focus-visible{outline:2px solid var(--on-tinte);outline-offset:2px}
+/* Unten rechts liegen Rundgang- und Telefonknopf (fest) — das Ende der Seite darf darüber hinaus rollen. */
+.r-bestand-seite{padding-bottom:84px}
+.r-bestand .on-seitenkopf{padding-top:10px}
+.r-bestand-stand{font:400 12.5px/1.3 var(--on-schrift);color:var(--on-zart);font-variant-numeric:tabular-nums}
+.r-bestand-dreh{transition:transform .45s var(--on-kurve)}
+.r-bestand-dreh.an{animation:r-bestand-drehen .9s linear infinite}
+@keyframes r-bestand-drehen{to{transform:rotate(360deg)}}
+
+/* ── Kacheln ── */
+.r-bestand-zahlen{grid-template-columns:repeat(6,minmax(0,1fr))}
+.r-bestand-kachel{position:relative;min-height:138px;justify-content:flex-start}
+.r-bestand-kachel>span{display:flex;align-items:center;gap:8px}
+.r-bestand-kachel b{margin-top:6px}
+.r-bestand-kachel b em{font:300 16px/1 var(--on-schrift);font-style:normal;color:var(--on-zart);letter-spacing:0}
+.r-bestand-kachel small{margin-top:auto;text-wrap:pretty}
+.r-bestand-geld small{font-size:12px}
+.r-bestand-ring-zahl{display:flex;align-items:center;gap:10px}
+.r-bestand-ring{width:34px;height:34px;flex:0 0 34px}
+.r-bestand-ring circle:last-child{transition:stroke-dasharray .9s var(--on-kurve)}
+button.r-bestand-kachel{transition:transform .35s var(--on-kurve),box-shadow .35s var(--on-kurve),background .25s,color .25s}
+@media (hover:hover){button.r-bestand-kachel:hover{background:rgba(255,255,255,.86)}}
+button.r-bestand-kachel:active{transform:scale(.985)}
+/* Der gewählte Filter: die Kachel wird Graphit (die eine dunkle Stelle — und nur, solange sie gewählt ist). */
+button.r-bestand-kachel[aria-pressed="true"]{color:#fff;border-color:transparent;background:radial-gradient(90% 80% at 90% 0%,rgba(255,255,255,.14),rgba(255,255,255,0) 62%),linear-gradient(160deg,#2c2c2e 0%,#1d1d1f 55%,#0f0f11 100%)}
+button.r-bestand-kachel[aria-pressed="true"] span,button.r-bestand-kachel[aria-pressed="true"] small{color:rgba(255,255,255,.82)}
+
+.r-bestand-hinweis{align-items:center;flex-wrap:wrap}
+.r-bestand-hinweis>span{flex:1 1 260px}
+.r-bestand-fehler{display:flex;flex-direction:column;align-items:flex-start;gap:10px}
+.r-bestand-fehler b{font:300 24px/1.25 var(--on-schrift)}
+.r-bestand-skelett{min-height:min(60vh,520px);border-radius:28px}
+
+/* ── Die Liste links ── */
+.r-bestand-liste{display:flex;flex-direction:column;min-width:0}
+.r-bestand-reiter{margin:0 10px 10px}
+.r-bestand-reiter button{white-space:normal;line-height:1.2;padding:4px 8px}
+.r-bestand-chips{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:0 10px 10px}
+.r-bestand-chips .on-chip{min-height:32px;padding:0 12px;font-size:12.5px}
+.r-bestand-mehr{padding:4px 4px;font-size:12.5px;color:var(--on-leise)}
+.r-bestand-steuer{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:8px;margin:0 10px 12px}
+.r-bestand-steuer .on-feld>span{font-size:11px}
+.r-bestand-steuer .on-eingabe{min-height:38px;padding:7px 10px;font-size:13px;border-radius:12px}
+.r-bestand-satz{margin:0 12px 10px;font:400 12.5px/1.45 var(--on-schrift);color:var(--on-leise)}
+.r-bestand-still{color:#9a6700}
+.r-bestand-still::before{content:"";display:inline-block;width:7px;height:7px;margin-right:6px;border-radius:50%;background:#f5a524;transform:translateY(-1px)}
+.r-bestand-leer{display:flex;flex-direction:column;align-items:flex-start;gap:8px;color:var(--on-text)}
+.r-bestand-leer b{font:300 20px/1.3 var(--on-schrift);color:var(--on-tinte)}
+.r-bestand-leer p{margin:0}
+
+/* ── Ansicht „Strom“: die Bahn hell (die Klassen bleiben, das Kleid ist neu) ── */
+.r-bestand-strom{display:flex;flex-direction:column;gap:10px;padding:16px 18px 18px;border-radius:28px;background:rgba(255,255,255,.88);border:1px solid var(--on-kante);box-shadow:var(--on-schatten);animation:on-hoch .6s var(--on-kurve) backwards}
+.r-bestand-strom-kopf{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.r-bestand-strom-kopf small{flex:1 1 260px;font:400 13px/1.45 var(--on-schrift);color:var(--on-leise)}
+.r-bestand .pi-strom-kopf b{color:var(--on-tinte);font-weight:400}
+.r-bestand .pi-strom-kopf small{color:var(--on-leise);font-size:12.5px}
+.r-bestand .pi-strom{background:linear-gradient(180deg,#f7f7f9,#ececf0);border-color:rgba(0,0,0,.06)}
+.r-bestand .pi-strom::after{background:linear-gradient(90deg,rgba(245,245,247,.92),transparent 18%,transparent 82%,rgba(245,245,247,.92))}
+.r-bestand .pi-strom-boden{background:radial-gradient(ellipse at 50% 18%,rgba(0,0,0,.07),transparent 62%)!important}
+.r-bestand .pi-sk{--hitze:#8e8e93!important;background:rgba(255,255,255,.96)!important;border:1px solid rgba(0,0,0,.08)!important;color:var(--on-tinte)!important;
+  box-shadow:0 18px 40px -26px rgba(0,0,0,.4)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+.r-bestand .pi-sk.an{border-color:var(--on-tinte)!important}
+.r-bestand .pi-sk[style*="#f87171"]{--hitze:#e5484d!important}
+.r-bestand .pi-sk b{color:var(--on-tinte)!important;font-weight:400!important}
+.r-bestand .pi-sk :is(small,span,em){color:var(--on-leise)!important}
+.r-bestand .pi-sk .pi-glut{background:var(--hitze)!important;box-shadow:none!important}
+.r-bestand .pi-strom-pfeile .pi-lade-zu{background:#fff;border:1px solid #d2d2d7;color:var(--on-tinte)}
+.r-bestand .pi-strom-rahmen .pi-knopf.still{background:#fff;border:1px solid #d2d2d7;color:var(--on-tinte);min-height:40px;border-radius:999px}
+
+@media (max-width:1279px){ .r-bestand-zahlen{grid-template-columns:repeat(3,minmax(0,1fr))} }
+@media (max-width:899px){
+  .r-bestand-seite{padding-bottom:120px}
+  .r-bestand-zahlen{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .r-bestand-kachel{min-height:0;padding:13px 14px 12px}
+  .r-bestand-kachel b{font-size:30px}
+  .r-bestand-kachel small{font-size:12px}
+  .r-bestand-geld small{display:none}
+  .r-bestand-reiter{margin:0 6px 10px}
+  .r-bestand-reiter button{min-height:44px}
+  .r-bestand-chips{margin:0 6px 10px}
+  .r-bestand-chips .on-chip{min-height:44px;font-size:13.5px}
+  .r-bestand-mehr{min-height:44px}
+  .r-bestand-steuer{margin:0 6px 12px}
+  .r-bestand-steuer .on-eingabe{min-height:44px;font-size:16px}
+  .r-bestand-hinweis .on-text-knopf{min-height:44px}
+  .r-bestand-strom{padding:12px 10px 14px;border-radius:24px}
+  .r-bestand-strom-kopf .on-leise-knopf{min-height:44px}
+  .r-bestand-fehler .on-knopf{min-height:46px;width:100%}
+  .r-bestand .on-seitenkopf .r-bestand-stand{flex:1 1 100%}
+}
+@media (prefers-reduced-motion:reduce){
+  .r-bestand *,.r-bestand *::before,.r-bestand *::after{animation:none!important;transition:none!important}
+}

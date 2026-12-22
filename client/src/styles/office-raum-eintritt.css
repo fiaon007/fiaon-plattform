@@ -1,0 +1,371 @@
+/* ═══════════════════════════════════════════════════════════════════════════
+   DIE PFLICHT-SCHRANKE FÜR NEUE MITARBEITER („Eintritt“) IM NEUEN OFFICE-STIL (E-567, 09.12.2026) — Präfix .r-eintritt-
+   Gehört zu client/src/pages/agent/onboarding.tsx (OnboardingGate). Liegt AUSSERHALB des Office-Rahmens (ersetzt jede
+   /agent-Seite, bis Zustimmung + Vertrag erledigt sind) — darum eigene Bühne, eigene Meldungen, eigene Ruhe-Regeln.
+   C: großer dünner Titel + zwei Kacheln mit je einer dünnen Zahl (der aktuelle Schritt ist die EINE dunkle Stelle).
+   B: Schritt 1 = Liste der Hinweise links, gewählter Hinweis rechts (Handy: Liste → Hinweis mit „Alle Hinweise“);
+      Schritt 2 = Vertrag links (Lese-Fortschritt), Unterschrift rechts (Handy untereinander).
+   Kein Blau: Weiß, Milchglas, Grau, Graphit — Farbe nur als kleiner Punkt. Inter 200/300/400/500, nie fett.
+   Die Leinwand (components/agent/SignaturPad.tsx) teilen Kundenseiten — sie wird NUR hier unter .r-eintritt-pad umgefärbt.
+   Achtung Leinwand: Sie misst sich beim Einhängen (getBoundingClientRect). Darum hat KEIN Vorfahr der Leinwand eine
+   Eintritts-Animation mit scale() — nur translate/opacity (sonst wäre die Zeichenfläche ein paar Prozent zu schmal).
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+/* ── Die Bühne (rollt selbst; der Seitenkörper ist gesperrt) ── */
+.r-eintritt{position:fixed;inset:0;z-index:100;overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;
+  font-family:var(--on-schrift);color:var(--on-tinte);-webkit-font-smoothing:antialiased;
+  background:radial-gradient(70vmax 46vmax at 100% -8%,rgba(255,255,255,.95),rgba(255,255,255,0) 60%),
+             radial-gradient(60vmax 44vmax at -10% 62%,rgba(0,0,0,.028),rgba(0,0,0,0) 62%),
+             linear-gradient(180deg,#f7f7f9 0%,#ededf0 100%)}
+/* Der Raum-Hintergrund der Website (blaue Verläufe, Video) läuft hinter jeder Seite mit — hinter der Schranke ist er aus (wie bei .r-login). */
+body:has(.r-eintritt) .fi-raum{display:none}
+.r-eintritt,.r-eintritt *,.r-eintritt *::before,.r-eintritt *::after{box-sizing:border-box}
+.r-eintritt button,.r-eintritt input{font-family:inherit}
+/* Fokus: Knöpfe, Links und Bereiche bekommen den Graphit-Ring; Textfelder haben ihren eigenen (.on-eingabe), Haken zeigen ihn am Kästchen */
+.r-eintritt :is(button,a,[tabindex]:not([tabindex="-1"])):focus-visible{outline:2px solid var(--on-tinte);outline-offset:2px}
+.r-eintritt [tabindex="-1"]:focus{outline:none}
+.r-eintritt button[aria-disabled="true"]{opacity:.72;cursor:progress}
+.r-eintritt-buehne{width:100%;max-width:1200px;min-height:100%;margin:0 auto;padding:18px 28px 72px;display:flex;flex-direction:column;gap:18px}
+.r-eintritt-inhalt{display:flex;flex-direction:column;gap:18px;min-width:0}
+.r-eintritt-schritt{display:flex;flex-direction:column;gap:18px;min-width:0}
+
+/* ── Kopf (klebt nicht) ── */
+.r-eintritt-kopf{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:52px;animation:r-eintritt-blende .6s var(--on-kurve) backwards}
+.r-eintritt .r-eintritt-marke{padding:0 4px;min-height:44px}
+.r-eintritt .r-eintritt-marke span{padding:5px 9px;font-size:11px;letter-spacing:.14em}
+.r-eintritt-kopf-rechts{display:flex;align-items:center;gap:10px;min-width:0}
+.r-eintritt-schloss{display:inline-flex;align-items:center;gap:8px;min-height:36px;padding:0 14px;border-radius:999px;background:rgba(255,255,255,.66);border:1px solid var(--on-kante);
+  box-shadow:0 1px 2px rgba(0,0,0,.03);font:400 12.5px/1.2 var(--on-schrift);color:var(--on-leise);white-space:nowrap}
+.r-eintritt-schloss svg{flex:0 0 auto;color:var(--on-tinte)}
+.r-eintritt .r-eintritt-abmelden{gap:7px}
+.r-eintritt .r-eintritt-abmelden svg{color:var(--on-leise)}
+
+/* ── Der Auftakt (C: großer dünner Titel, ein Satz) ── */
+.r-eintritt-held{padding:14px 4px 0;min-width:0}
+.r-eintritt-auge{display:block;font:500 12px/1.2 var(--on-schrift);letter-spacing:.16em;text-transform:uppercase;color:var(--on-tinte);animation:r-eintritt-blende .7s var(--on-kurve) backwards}
+.r-eintritt-titel{margin:10px 0 0;font:200 clamp(38px,4.4vw,58px)/1.02 var(--on-schrift);letter-spacing:-.03em;color:var(--on-tinte);animation:r-eintritt-hoch .8s var(--on-kurve) backwards}
+.r-eintritt-titel:focus{outline:none}
+.r-eintritt-satz{margin:12px 0 0;max-width:800px;font:300 19px/1.45 var(--on-schrift);color:var(--on-text);text-wrap:pretty;animation:r-eintritt-hoch .8s .08s var(--on-kurve) backwards}
+
+/* ── Die zwei Kacheln (je Schritt eine; der aktuelle Schritt ist die EINE dunkle Stelle) ── */
+.r-eintritt-kacheln{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:14px}
+.r-eintritt-kacheln.zwei-jetzt{grid-template-columns:minmax(0,1fr) minmax(0,1.5fr)}
+.r-eintritt-kachel{position:relative;display:flex;flex-direction:column;min-width:0;min-height:186px;padding:20px 22px 18px;border-radius:28px;overflow:hidden;
+  background:var(--on-glas);border:1px solid var(--on-kante);box-shadow:var(--on-schatten);-webkit-backdrop-filter:blur(26px) saturate(170%);backdrop-filter:blur(26px) saturate(170%);
+  animation:r-eintritt-hoch .8s var(--on-kurve) backwards;animation-delay:calc(var(--i,0) * 70ms + 80ms)}
+.r-eintritt-kachel.jetzt{color:#fff;border:0;-webkit-backdrop-filter:none;backdrop-filter:none;
+  background:radial-gradient(90% 70% at 90% 0%,rgba(255,255,255,.14),rgba(255,255,255,0) 62%),linear-gradient(160deg,#2c2c2e 0%,#1d1d1f 55%,#0f0f11 100%);
+  box-shadow:0 30px 60px -40px rgba(0,0,0,.64)}
+.r-eintritt-kachel.jetzt::after{content:"";position:absolute;right:-28%;top:-46%;width:80%;height:84%;border-radius:50%;background:radial-gradient(closest-side,rgba(255,255,255,.10),rgba(255,255,255,0));pointer-events:none}
+.r-eintritt-kachel-kopf{position:relative;z-index:1;display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.r-eintritt-kachel-auge{padding-top:4px;font:500 11px/1.35 var(--on-schrift);letter-spacing:.14em;text-transform:uppercase;color:var(--on-zart)}
+.r-eintritt-kachel.jetzt .r-eintritt-kachel-auge{color:rgba(255,255,255,.86)}
+.r-eintritt-kachel-zahl{flex:0 0 auto;display:inline-flex;align-items:baseline;gap:2px;font:200 50px/.86 var(--on-schrift);letter-spacing:-.025em;font-variant-numeric:tabular-nums;white-space:nowrap}
+.r-eintritt-kachel-zahl small{font:200 24px/1 var(--on-schrift);letter-spacing:-.01em;color:var(--on-leise)}
+.r-eintritt-kachel.jetzt .r-eintritt-kachel-zahl small{color:rgba(255,255,255,.72)}
+.r-eintritt-kachel-zahl-block{flex:0 0 auto;display:flex;flex-direction:column;align-items:flex-end;gap:6px}
+.r-eintritt-kachel-zahl-satz{font:500 11px/1.2 var(--on-schrift);letter-spacing:.14em;text-transform:uppercase;color:var(--on-zart)}
+.r-eintritt-kachel.jetzt .r-eintritt-kachel-zahl-satz{color:rgba(255,255,255,.72)}
+.r-eintritt-kachel-zeichen{flex:0 0 auto;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:rgba(0,0,0,.05);color:var(--on-tinte)}
+.r-eintritt-kachel.jetzt .r-eintritt-kachel-zeichen{background:rgba(255,255,255,.12);color:#fff}
+.r-eintritt-kachel-unten{position:relative;z-index:1;margin-top:auto;padding-top:16px;display:flex;align-items:flex-end;justify-content:space-between;gap:14px;min-width:0}
+.r-eintritt-kachel-text{min-width:0}
+.r-eintritt-kachel-titel{display:flex;align-items:center;gap:9px;font:400 19px/1.3 var(--on-schrift);letter-spacing:-.005em}
+.r-eintritt-kachel-satz{margin:6px 0 0;font:400 13.5px/1.45 var(--on-schrift);color:var(--on-leise);text-wrap:pretty}
+.r-eintritt-kachel.jetzt .r-eintritt-kachel-satz{color:rgba(255,255,255,.86)}
+.r-eintritt-kachel.fertig .r-eintritt-kachel-zahl{color:var(--on-tinte)}
+/* Der weiße Knopf auf der dunklen Kachel (wie „Öffnen“ auf der Startseite) */
+.r-eintritt-weiss{flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:42px;padding:0 18px;border:0;border-radius:999px;background:#fff;color:#1d1d1f;
+  font:500 13.5px/1 var(--on-schrift);white-space:nowrap;cursor:pointer;box-shadow:0 12px 24px -14px rgba(0,0,0,.6);transition:transform .2s var(--on-kurve),background .2s}
+.r-eintritt-weiss svg{transition:transform .3s var(--on-kurve)}
+.r-eintritt-weiss:hover{background:#f2f2f4;transform:translateY(-1px)}
+.r-eintritt-weiss:hover svg{transform:translateX(3px)}
+.r-eintritt-weiss:active{transform:scale(.97)}
+.r-eintritt-weiss:disabled{opacity:.6;cursor:default;transform:none}
+.r-eintritt .r-eintritt-kachel.jetzt .r-eintritt-weiss:focus-visible{outline-color:#fff}
+
+/* ── B · Schritt 1: Liste links, Hinweis rechts ── */
+.r-eintritt-flaeche{display:grid;grid-template-columns:minmax(300px,380px) minmax(0,1fr);min-height:480px;border-radius:28px;overflow:clip;scroll-margin-top:16px;
+  background:var(--on-glas);border:1px solid var(--on-kante);box-shadow:var(--on-schatten);-webkit-backdrop-filter:blur(26px) saturate(170%);backdrop-filter:blur(26px) saturate(170%);
+  animation:r-eintritt-rauf .7s .16s var(--on-kurve) backwards}
+.r-eintritt-liste{min-width:0;display:flex;flex-direction:column;padding:18px 10px 14px;border-right:1px solid var(--on-linie)}
+.r-eintritt-liste-kopf{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding:4px 12px 12px}
+.r-eintritt-liste-kopf h2{margin:0;font:300 22px/1.2 var(--on-schrift);letter-spacing:-.01em}
+.r-eintritt-liste-kopf p{margin:5px 0 0;font:400 13px/1.45 var(--on-schrift);color:var(--on-leise)}
+.r-eintritt-liste-zahl{font:200 34px/1 var(--on-schrift);font-variant-numeric:tabular-nums;white-space:nowrap}
+.r-eintritt-liste-zahl small{font-size:18px;color:var(--on-leise)}
+.r-eintritt-zeilen{display:flex;flex-direction:column;margin:0;padding:0;list-style:none}
+.r-eintritt-zeilen>li{position:relative}
+.r-eintritt-zeilen>li+li::before{content:"";position:absolute;left:12px;right:12px;top:0;height:1px;background:var(--on-linie);transition:opacity .2s}
+.r-eintritt-zeilen>li.an::before,.r-eintritt-zeilen>li.an+li::before{opacity:0}
+.r-eintritt-zeile{display:grid;grid-template-columns:38px minmax(0,1fr) auto;gap:12px;align-items:start;width:100%;min-height:68px;padding:12px;border:0;border-radius:16px;background:transparent;
+  color:var(--on-tinte);text-align:left;font:inherit;cursor:pointer;transition:background .22s var(--on-kurve),transform .2s var(--on-kurve);
+  animation:r-eintritt-ein .5s var(--on-kurve) backwards;animation-delay:calc(var(--i,0) * 45ms + 220ms)}
+@media (hover:hover){.r-eintritt-zeile:hover{background:rgba(0,0,0,.03)}}
+.r-eintritt-zeile:active{transform:scale(.99)}
+.r-eintritt-zeilen>li.an .r-eintritt-zeile{background:rgba(0,0,0,.06)}
+.r-eintritt-zeile-zeichen{position:relative;width:38px;height:38px;border-radius:13px;display:grid;place-items:center;background:rgba(255,255,255,.92);border:1px solid rgba(0,0,0,.05);
+  box-shadow:0 1px 2px rgba(0,0,0,.04);color:var(--on-tinte);transition:background .25s,color .25s}
+.r-eintritt-zeile-zeichen>i{position:absolute;right:-3px;top:-3px;width:11px;height:11px;flex-basis:11px;border:2px solid #fff;box-sizing:content-box;animation:r-eintritt-pop .45s var(--on-feder) backwards}
+.r-eintritt-zeile-text{min-width:0;padding-top:1px}
+.r-eintritt-zeile-text b{display:block;font:500 14px/1.3 var(--on-schrift);overflow-wrap:anywhere}
+.r-eintritt-zeile-text small{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;margin-top:3px;font:400 12.5px/1.4 var(--on-schrift);color:var(--on-leise)}
+.r-eintritt-zeile-stand{display:inline-flex;align-items:center;gap:6px;padding-top:3px;font:400 11.5px/1.3 var(--on-schrift);color:var(--on-zart);white-space:nowrap}
+.r-eintritt-zeilen>li.an .r-eintritt-zeile-stand{color:var(--on-tinte);font-weight:500}
+.r-eintritt-liste-fuss{margin:0 12px;padding-top:12px;font:400 12.5px/1.45 var(--on-schrift);color:var(--on-leise)}
+
+/* Rechts: der gewählte Hinweis */
+.r-eintritt-akte{min-width:0;padding:26px 30px 30px;scroll-margin-top:16px;border-radius:0 28px 28px 0;transition:box-shadow .5s var(--on-kurve)}
+.r-eintritt-akte.ruf{animation:r-eintritt-ruf 1s var(--on-kurve)}
+.r-eintritt-akte-innen{display:flex;flex-direction:column;min-width:0;animation:r-eintritt-rein .42s var(--on-kurve) backwards}
+.r-eintritt-akte-kopf{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:34px}
+.r-eintritt-akte-auge{font:500 11px/1.3 var(--on-schrift);letter-spacing:.14em;text-transform:uppercase;color:var(--on-tinte)}
+.r-eintritt-akte-titel{margin:8px 0 0;font:300 30px/1.15 var(--on-schrift);letter-spacing:-.015em;overflow-wrap:anywhere}
+.r-eintritt-akte-titel:focus{outline:none}
+.r-eintritt-akte-satz{margin:10px 0 0;max-width:720px;font:400 15.5px/1.55 var(--on-schrift);color:var(--on-text)}
+.r-eintritt-zu{flex:0 0 34px;width:34px;height:34px;margin:-4px -8px 0 0;padding:0;border:1px solid rgba(0,0,0,.06);border-radius:50%;background:rgba(255,255,255,.7);color:var(--on-leise);
+  display:grid;place-items:center;cursor:pointer;transition:background .2s,color .2s,transform .3s var(--on-kurve)}
+.r-eintritt-zu:hover{background:#fff;color:var(--on-tinte);transform:rotate(90deg)}
+.r-eintritt-zurueck{display:none;align-items:center;gap:6px;min-height:44px;padding:0 16px 0 10px;border:1px solid #d2d2d7;border-radius:999px;background:#fff;color:var(--on-tinte);
+  font:400 14px/1 var(--on-schrift);cursor:pointer;transition:transform .2s var(--on-kurve),border-color .2s}
+.r-eintritt-zurueck:hover{border-color:#b9b9be;transform:translateX(-2px)}
+
+/* Der Volltext (vom Server: p, ul/li, strong) */
+.r-eintritt-text{margin-top:18px;max-height:min(58vh,600px);overflow-y:auto;padding:18px 22px;border-radius:20px;background:rgba(255,255,255,.86);border:1px solid rgba(0,0,0,.05);
+  font:400 14.5px/1.65 var(--on-schrift);color:var(--on-text);overflow-wrap:anywhere}
+.r-eintritt-text>:first-child{margin-top:0}
+.r-eintritt-text>:last-child{margin-bottom:0}
+.r-eintritt-text p{margin:0 0 12px}
+.r-eintritt-text ul,.r-eintritt-text ol{margin:0 0 12px;padding:0;list-style:none;display:flex;flex-direction:column;gap:10px}
+.r-eintritt-text li{position:relative;padding-left:20px}
+.r-eintritt-text li::before{content:"";position:absolute;left:3px;top:.66em;width:6px;height:6px;border-radius:50%;background:#aeaeb2}
+.r-eintritt-text strong,.r-eintritt-text b{font-weight:500;color:var(--on-tinte)}
+.r-eintritt-text a{color:var(--on-tinte);text-decoration:underline;text-underline-offset:3px}
+
+/* Der Haken „gelesen und stimme zu“ — das echte Kästchen liegt unsichtbar über der ganzen Zeile (ganze Zeile tippbar, ≥ 44 px) */
+.r-eintritt-zustimmen{position:relative;display:flex;align-items:center;gap:14px;min-height:62px;margin-top:16px;padding:14px 16px;border-radius:18px;background:#fff;border:1px solid #d2d2d7;
+  cursor:pointer;transition:border-color .2s,box-shadow .25s,background .25s}
+@media (hover:hover){.r-eintritt-zustimmen:hover{border-color:#b9b9be;box-shadow:0 10px 24px -18px rgba(0,0,0,.35)}}
+.r-eintritt-zustimmen>input{position:absolute;inset:0;z-index:1;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+.r-eintritt-zustimmen>input:disabled{cursor:default}
+.r-eintritt-zustimmen.an{border-color:rgba(0,0,0,.08);background:rgba(255,255,255,.7);cursor:default}
+.r-eintritt-zustimmen.ungueltig{border-color:#e5484d;box-shadow:0 0 0 4px rgba(229,72,77,.12)}
+.r-eintritt-kasten{flex:0 0 26px;width:26px;height:26px;border-radius:9px;border:1.5px solid #c7c7cc;background:#fff;display:grid;place-items:center;color:#fff;
+  transition:background .25s var(--on-kurve),border-color .2s,transform .3s var(--on-feder)}
+.r-eintritt-kasten path{stroke-dasharray:24;stroke-dashoffset:24;transition:stroke-dashoffset .38s var(--on-kurve) .05s}
+.r-eintritt-zustimmen>input:checked+.r-eintritt-kasten{background:var(--on-tinte);border-color:var(--on-tinte);animation:r-eintritt-pop .45s var(--on-feder)}
+.r-eintritt-zustimmen>input:checked+.r-eintritt-kasten path{stroke-dashoffset:0}
+.r-eintritt-zustimmen>input:focus-visible+.r-eintritt-kasten{outline:2px solid var(--on-tinte);outline-offset:3px}
+.r-eintritt-zustimmen:active .r-eintritt-kasten{transform:scale(.9)}
+.r-eintritt-zustimmen-text{flex:1;min-width:0;font:400 14.5px/1.45 var(--on-schrift);color:var(--on-tinte)}
+.r-eintritt-zustimmen-stand{flex:0 0 auto;font:400 12px/1.2 var(--on-schrift);color:var(--on-leise)}
+.r-eintritt-protokoll{display:flex;align-items:center;gap:8px;margin:10px 4px 0;font:400 12.5px/1.45 var(--on-schrift);color:var(--on-leise)}
+.r-eintritt-fehler{margin:10px 4px 0}
+.r-eintritt-weiter{align-self:flex-start;margin-top:16px}
+
+/* Überblick rechts (kein Hinweis gewählt) */
+.r-eintritt-ueberblick{display:flex;flex-direction:column;align-items:flex-start;gap:10px;padding:30px 4px 10px;animation:r-eintritt-rein .42s var(--on-kurve) backwards}
+.r-eintritt-ueberblick b{font:300 24px/1.25 var(--on-schrift);letter-spacing:-.01em}
+.r-eintritt-ueberblick p{margin:0;max-width:520px;font:400 15px/1.55 var(--on-schrift);color:var(--on-text)}
+.r-eintritt-ueberblick .on-knopf{margin-top:8px}
+
+/* ── B · Schritt 2: Vertrag links, Unterschrift rechts ── */
+.r-eintritt-vertrag{display:grid;grid-template-columns:minmax(0,1fr) minmax(340px,420px);gap:16px;align-items:start;min-width:0}
+.r-eintritt-karte{position:relative;min-width:0;padding:22px 24px 20px;border-radius:28px;scroll-margin-top:16px;
+  background:var(--on-glas);border:1px solid var(--on-kante);box-shadow:var(--on-schatten);-webkit-backdrop-filter:blur(26px) saturate(170%);backdrop-filter:blur(26px) saturate(170%);
+  animation:r-eintritt-rauf .7s var(--on-kurve) backwards;animation-delay:calc(var(--i,0) * 70ms + 160ms)}
+/* Aufleuchten auf einer eigenen Schicht: Liefe es über die Karte selbst, startete ihr Eintritt danach neu (sie blinkte weg). */
+.r-eintritt-karte.ruf::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;animation:r-eintritt-ruf-karte 1s var(--on-kurve)}
+.r-eintritt-vertrag-box.ruf{animation:r-eintritt-ruf-karte 1s var(--on-kurve)}
+.r-eintritt-karte-kopf{display:flex;align-items:flex-start;justify-content:space-between;gap:14px}
+.r-eintritt-karte-kopf h2{margin:6px 0 0;font:300 24px/1.2 var(--on-schrift);letter-spacing:-.01em;overflow-wrap:anywhere}
+.r-eintritt-karte-kopf p{margin:6px 0 0;font:400 13.5px/1.5 var(--on-schrift);color:var(--on-leise)}
+.r-eintritt .r-eintritt-fehlt{margin-top:14px;background:rgba(0,0,0,.035);border-color:transparent}
+.r-eintritt-lesen{position:relative;height:4px;margin-top:16px;border-radius:999px;background:rgba(0,0,0,.07);overflow:hidden}
+.r-eintritt-lesen>i{position:absolute;inset:0 auto 0 0;width:var(--p,0%);border-radius:inherit;background:var(--on-tinte);transition:width .25s var(--on-kurve)}
+.r-eintritt-vertrag-box{position:relative;margin-top:10px;max-height:min(60vh,640px);overflow-y:auto;padding:24px 28px;border-radius:20px;background:#fff;border:1px solid rgba(0,0,0,.06);
+  font:400 14px/1.68 var(--on-schrift);color:var(--on-text);overflow-wrap:anywhere;scroll-margin-top:24px}
+.r-eintritt-vertrag-box:focus-visible{outline:2px solid var(--on-tinte);outline-offset:2px}
+/* Vertrags-HTML vom Server: p (.clause, .muted), h2, strong, Signatur-Panel (.sig-grid … mit Inline-Stilen) */
+.r-eintritt-vertrag-box>:first-child{margin-top:0}
+.r-eintritt-vertrag-box p{margin:0 0 11px}
+.r-eintritt-vertrag-box h1,.r-eintritt-vertrag-box h2,.r-eintritt-vertrag-box h3{margin:26px 0 9px;font:500 15px/1.35 var(--on-schrift);letter-spacing:-.003em;color:var(--on-tinte)}
+.r-eintritt-vertrag-box strong,.r-eintritt-vertrag-box b,.r-eintritt-vertrag-box th{font-weight:500;color:var(--on-tinte)}
+.r-eintritt-vertrag-box [style*="font-weight"]{font-weight:500!important}
+.r-eintritt-vertrag-box .muted{color:var(--on-leise);font-size:12.5px}
+.r-eintritt-vertrag-box ul,.r-eintritt-vertrag-box ol{margin:0 0 11px;padding-left:20px}
+.r-eintritt-vertrag-box table{width:100%;border-collapse:collapse;margin:0 0 12px}
+.r-eintritt-vertrag-box td,.r-eintritt-vertrag-box th{padding:6px 8px;border-bottom:1px solid var(--on-linie);text-align:left;vertical-align:top}
+.r-eintritt-vertrag-box .sig-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:20px;margin-top:24px;padding-top:18px;border-top:1px solid var(--on-linie)}
+.r-eintritt-vertrag-box .sig-col{min-width:0}
+.r-eintritt-vertrag-box .sig-line{padding:8px 0;border-bottom:1px solid var(--on-linie);font-size:13px}
+.r-eintritt-vertrag-box .meta{margin-top:10px;font-size:12px;line-height:1.5;color:var(--on-leise)}
+.r-eintritt-vertrag-box img{max-width:100%;height:auto}
+.r-eintritt-lese-stand{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px 14px;margin-top:12px;min-height:30px;font:400 13px/1.4 var(--on-schrift);color:var(--on-leise)}
+.r-eintritt-lese-stand>span{display:inline-flex;align-items:center;gap:8px}
+.r-eintritt-lese-stand.gelesen>span{color:var(--on-tinte)}
+.r-eintritt-haken-zeichen{flex:0 0 18px;color:#1f7a50}
+.r-eintritt-haken-zeichen path{stroke-dasharray:24;stroke-dashoffset:24;animation:on-haken-zeichnen .45s .1s var(--on-kurve) forwards}
+.r-eintritt-zur-unterschrift{display:none;gap:6px}
+
+/* Die Unterschrift */
+.r-eintritt-unterschrift{display:flex;flex-direction:column;gap:16px}
+.r-eintritt-sperre{display:flex;align-items:center;gap:10px;margin:0;padding:11px 14px;border-radius:16px;background:rgba(0,0,0,.035);font:400 13px/1.45 var(--on-schrift);color:var(--on-text)}
+.r-eintritt-sperre svg{flex:0 0 auto;color:var(--on-tinte)}
+.r-eintritt-frei{animation:r-eintritt-frei 1.1s var(--on-kurve) 1}
+.r-eintritt-feldsatz{display:flex;flex-direction:column;gap:16px;min-width:0;margin:0;padding:0;border:0;transition:opacity .5s var(--on-kurve)}
+.r-eintritt-feldsatz:disabled{opacity:.42;pointer-events:none}
+/* gesperrt: nur der Feldsatz wird blass — nicht noch einmal jedes Feld darin */
+.r-eintritt-feldsatz:disabled .on-segment button{opacity:1}
+.r-eintritt-feldsatz:disabled .on-eingabe{background:#fff;color:var(--on-tinte);-webkit-text-fill-color:var(--on-tinte)}
+.r-eintritt-feldsatz legend{padding:0}
+.r-eintritt-feld{display:flex;flex-direction:column;gap:7px;min-width:0}
+.r-eintritt-feld>span:first-child,.r-eintritt-feld-titel{font:500 12px/1.2 var(--on-schrift);color:var(--on-leise)}
+.r-eintritt-feld small{font:400 12px/1.4 var(--on-schrift);color:var(--on-zart)}
+.r-eintritt-feld small.on-fehlertext{color:#c03a3f;font-size:12.5px}
+.r-eintritt-fehler-eng{margin:-8px 4px 0}
+.r-eintritt .r-eintritt-name{min-height:48px;font-size:15.5px}
+.r-eintritt .r-eintritt-name::placeholder{color:#aeaeb2}
+.r-eintritt .r-eintritt-art{width:100%}
+.r-eintritt .r-eintritt-art button{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:40px}
+
+/* Die Leinwand (SignaturPad, geteilt mit Kundenseiten) — nur hier umgefärbt */
+.r-eintritt-pad{min-width:0;animation:r-eintritt-ein .4s var(--on-kurve) backwards}
+.r-eintritt-pad>div{margin-top:0}
+.r-eintritt-pad.ruf>div>div:first-child{animation:r-eintritt-ruf-karte 1s var(--on-kurve)}
+.r-eintritt-pad>div>div:first-child{position:relative;isolation:isolate;border-radius:18px;border:1px solid #d2d2d7;background:#fff;box-shadow:inset 0 1px 2px rgba(0,0,0,.03);transition:border-color .2s,box-shadow .25s}
+.r-eintritt-pad>div>div:first-child::before{content:"";position:absolute;left:22px;right:22px;bottom:40px;z-index:-1;height:1px;background:rgba(0,0,0,.14);pointer-events:none}
+.r-eintritt-pad>div>div:first-child::after{content:"×";position:absolute;left:22px;bottom:44px;z-index:-1;font:300 18px/1 var(--on-schrift);color:#aeaeb2;pointer-events:none}
+.r-eintritt-pad>div>div:first-child:hover{border-color:#b9b9be}
+.r-eintritt-pad.ungueltig>div>div:first-child{border-color:#e5484d;box-shadow:0 0 0 4px rgba(229,72,77,.12)}
+.r-eintritt-pad canvas{height:176px!important;cursor:crosshair;filter:grayscale(1)}   /* nur Anzeige: Strich in Graphit, das gesendete Bild bleibt gleich */
+.r-eintritt-pad>div>div:first-child>span{bottom:12px;font:400 12px/1.2 var(--on-schrift);color:#aeaeb2}
+.r-eintritt-pad>div>button{display:inline-flex;align-items:center;min-height:36px;margin:8px 0 0 -12px;padding:0 12px;border-radius:999px;border:1px solid transparent;background:transparent;
+  font:500 13px/1 var(--on-schrift);color:var(--on-leise);transition:background .2s,color .2s}
+.r-eintritt-pad>div>button:hover{background:rgba(0,0,0,.05);color:var(--on-tinte)}
+.r-eintritt-getippt{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-height:150px;padding:18px;border-radius:18px;background:#fff;border:1px solid #d2d2d7;text-align:center;animation:r-eintritt-ein .4s var(--on-kurve) backwards}
+.r-eintritt-getippt-name{font-family:"Brush Script MT",cursive;font-size:34px;line-height:1.2;color:var(--on-tinte);overflow-wrap:anywhere}
+.r-eintritt-getippt-name.leer{color:#c7c7cc}
+.r-eintritt-getippt small{font:400 12px/1.4 var(--on-schrift);color:var(--on-leise)}
+
+/* Was noch fehlt (Liste mit Punkten) */
+.r-eintritt-feldsatz .r-eintritt-zustimmen{margin-top:0}
+.r-eintritt-pruef{display:flex;flex-direction:column;gap:8px}
+.r-eintritt-lese-zahl{font-variant-numeric:tabular-nums;white-space:nowrap}
+.r-eintritt-pruefliste{list-style:none;margin:0;padding:12px 14px;border-radius:16px;background:rgba(0,0,0,.035);display:grid;gap:9px}
+.r-eintritt-pruefliste li{display:flex;align-items:center;gap:10px;font:400 13px/1.35 var(--on-schrift);color:var(--on-leise);transition:color .25s}
+.r-eintritt-pruefliste li.ok{color:var(--on-tinte)}
+.r-eintritt-pruefliste li>i{transition:background .3s,transform .3s var(--on-feder)}
+.r-eintritt-pruefliste li.ok>i{transform:scale(1.15)}
+.r-eintritt-pruefliste-titel{font:500 11px/1.3 var(--on-schrift);letter-spacing:.14em;text-transform:uppercase;color:var(--on-zart)}
+.r-eintritt .r-eintritt-unterschreiben{width:100%;min-height:54px;font-size:15px}
+.r-eintritt-knopf-satz{margin:-6px 4px 0;font:400 12.5px/1.45 var(--on-schrift);color:var(--on-leise);text-align:center}
+
+/* Warten / Ladefehler / Laden */
+.r-eintritt-still{display:flex;flex-direction:column;align-items:center;gap:12px;padding:44px 24px 40px;border-radius:28px;text-align:center;
+  background:var(--on-glas);border:1px solid var(--on-kante);box-shadow:var(--on-schatten);-webkit-backdrop-filter:blur(26px) saturate(170%);backdrop-filter:blur(26px) saturate(170%);
+  animation:r-eintritt-hoch .7s .12s var(--on-kurve) backwards}
+.r-eintritt-still-zeichen{width:56px;height:56px;border-radius:50%;display:grid;place-items:center;background:rgba(0,0,0,.05);color:var(--on-tinte)}
+.r-eintritt-still h2{margin:4px 0 0;font:300 26px/1.2 var(--on-schrift);letter-spacing:-.01em}
+.r-eintritt-still p{margin:0;max-width:520px;font:400 15px/1.55 var(--on-schrift);color:var(--on-text)}
+.r-eintritt-still-tun{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin-top:8px}
+.r-eintritt-laden{display:flex;flex-direction:column;gap:14px;padding-top:14px}
+.r-eintritt-laden-kacheln{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:14px}
+.r-eintritt-laden .on-skelett{min-height:0}
+.r-eintritt-dreh{animation:r-eintritt-dreh .9s linear infinite}
+
+/* Meldungen der Schranke: die Bausteine (.on-meldungen) — hier innerhalb der Bühne, über allem */
+.r-eintritt .on-meldungen{z-index:130}
+.r-eintritt .on-meldung.info .on-meldung-zeichen{background:rgba(0,0,0,.06);color:var(--on-tinte)}
+/* Am Rechner oben: Unten liegen Haken, „Das fehlt noch“ und der Knopf zum Unterschreiben — die deckt keine Meldung zu. */
+@media (min-width:900px){.r-eintritt .on-meldungen{top:16px;bottom:auto;width:min(460px,calc(100vw - 48px))}}
+
+/* ── Bewegung ── */
+@keyframes r-eintritt-hoch{from{opacity:0;transform:translateY(24px) scale(.985)}to{opacity:1;transform:none}}
+@keyframes r-eintritt-rauf{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:none}}
+@keyframes r-eintritt-ein{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@keyframes r-eintritt-rein{from{opacity:0;transform:translateX(16px)}to{opacity:1;transform:none}}
+@keyframes r-eintritt-blende{from{opacity:0}to{opacity:1}}
+@keyframes r-eintritt-pop{0%{transform:scale(.55)}60%{transform:scale(1.18)}100%{transform:scale(1)}}
+@keyframes r-eintritt-ruf{0%{box-shadow:inset 0 0 0 0 rgba(29,29,31,0)}30%{box-shadow:inset 0 0 0 2px rgba(29,29,31,.22)}100%{box-shadow:inset 0 0 0 0 rgba(29,29,31,0)}}
+@keyframes r-eintritt-ruf-karte{0%{box-shadow:0 0 0 0 rgba(29,29,31,0)}30%{box-shadow:0 0 0 3px rgba(29,29,31,.2)}100%{box-shadow:0 0 0 0 rgba(29,29,31,0)}}
+@keyframes r-eintritt-frei{0%{box-shadow:var(--on-schatten),0 0 0 0 rgba(29,29,31,.16)}100%{box-shadow:var(--on-schatten),0 0 0 16px rgba(29,29,31,0)}}
+@keyframes r-eintritt-dreh{to{transform:rotate(360deg)}}
+
+/* ── Mittlere Breite ── */
+@media (max-width:1180px){
+  .r-eintritt-vertrag{grid-template-columns:minmax(0,1fr) minmax(320px,380px)}
+}
+@media (max-width:1023px) and (min-width:900px){
+  .r-eintritt-vertrag{grid-template-columns:minmax(0,1fr)}
+}
+/* Vertrag und Unterschrift untereinander: der Weg nach unten steht am Vertrag */
+@media (max-width:1023px){
+  .r-eintritt-zur-unterschrift.on-text-knopf{display:inline-flex;align-items:center;min-height:44px}
+}
+
+/* ── TELEFON ── */
+@media (max-width:899px){
+  .r-eintritt-buehne{padding:10px 14px calc(44px + env(safe-area-inset-bottom));gap:14px}
+  .r-eintritt-inhalt,.r-eintritt-schritt{gap:14px}
+  .r-eintritt-kopf{min-height:48px;gap:10px}
+  .r-eintritt .r-eintritt-marke b{font-size:16px}
+  .r-eintritt-schloss{display:none}
+  .r-eintritt .r-eintritt-abmelden{min-height:44px}
+  .r-eintritt-held{padding:6px 2px 0}
+  .r-eintritt-titel{font-size:38px}
+  .r-eintritt-satz{font-size:16px;margin-top:10px}
+  .r-eintritt-kacheln,.r-eintritt-kacheln.zwei-jetzt{grid-template-columns:minmax(0,1fr);gap:10px}
+  .r-eintritt-kachel.jetzt{order:-1;min-height:0;padding:18px 18px 16px;border-radius:24px}
+  /* Helle Kachel: links Schritt, Titel, Satz — rechts die Zahl bzw. das Schloss */
+  .r-eintritt-kachel:not(.jetzt){min-height:0;padding:14px 16px;border-radius:22px;display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"auge zahl" "unten zahl";align-items:center;gap:2px 14px}
+  .r-eintritt-kachel:not(.jetzt) .r-eintritt-kachel-kopf{display:contents}
+  .r-eintritt-kachel:not(.jetzt) .r-eintritt-kachel-auge{grid-area:auge;padding-top:0}
+  .r-eintritt-kachel:not(.jetzt) :is(.r-eintritt-kachel-zahl-block,.r-eintritt-kachel-zeichen){grid-area:zahl}
+  .r-eintritt-kachel:not(.jetzt) .r-eintritt-kachel-zahl{font-size:34px}
+  .r-eintritt-kachel:not(.jetzt) .r-eintritt-kachel-zahl small{font-size:17px}
+  .r-eintritt-kachel:not(.jetzt) .r-eintritt-kachel-zeichen{width:40px;height:40px}
+  .r-eintritt-kachel:not(.jetzt) .r-eintritt-kachel-unten{grid-area:unten;margin-top:0;padding-top:0}
+  .r-eintritt-kachel:not(.jetzt) .r-eintritt-kachel-titel{font-size:15.5px}
+  .r-eintritt-kachel:not(.jetzt) .r-eintritt-kachel-satz{margin-top:2px;font-size:12.5px}
+  .r-eintritt-kachel-zahl{font-size:42px}
+  .r-eintritt-kachel-zahl small{font-size:20px}
+  .r-eintritt-kachel.jetzt .r-eintritt-kachel-unten{flex-direction:column;align-items:stretch;gap:12px;padding-top:14px}
+  .r-eintritt-kachel.jetzt .r-eintritt-weiss{min-height:46px;width:100%}
+  /* Sprünge landen unter der Meldung (die am Handy oben steht) */
+  .r-eintritt-flaeche,.r-eintritt-akte,.r-eintritt-karte,.r-eintritt-vertrag-box{scroll-margin-top:92px}
+  /* Glas ohne Unschärfe: dahinter liegt nur ein ruhiger Verlauf — beim Rollen spart das dem Handy viel Arbeit */
+  .r-eintritt-flaeche,.r-eintritt-karte,.r-eintritt-kachel:not(.jetzt),.r-eintritt-still{-webkit-backdrop-filter:none;backdrop-filter:none;background:rgba(255,255,255,.82)}
+  .r-eintritt-flaeche{grid-template-columns:minmax(0,1fr);min-height:0;border-radius:24px}
+  .r-eintritt-liste{border-right:0;padding:12px 6px 10px}
+  .r-eintritt-flaeche>.r-eintritt-akte{display:none}
+  .r-eintritt-flaeche.akte-offen>.r-eintritt-liste{display:none}
+  .r-eintritt-flaeche.akte-offen>.r-eintritt-akte{display:block}
+  .r-eintritt-akte{padding:14px 14px 20px;border-radius:24px}
+  .r-eintritt-akte-kopf{flex-wrap:wrap}
+  .r-eintritt-zurueck{display:inline-flex}
+  .r-eintritt-zu{display:none}
+  .r-eintritt-akte-titel{font-size:26px}
+  .r-eintritt-akte-satz{font-size:15px}
+  .r-eintritt-text{max-height:none;padding:14px 16px;font-size:15px}
+  .r-eintritt-zeile{min-height:72px}
+  .r-eintritt-weiter{align-self:stretch;min-height:48px}
+  .r-eintritt-ueberblick{display:none}
+  .r-eintritt-vertrag{grid-template-columns:minmax(0,1fr);gap:14px}
+  .r-eintritt-karte{padding:16px 14px 16px;border-radius:24px}
+  .r-eintritt-karte-kopf h2{font-size:21px}
+  .r-eintritt-vertrag-box{max-height:64vh;padding:16px 16px;font-size:14.5px}
+  .r-eintritt-pad>div>button{min-height:44px}
+  .r-eintritt .r-eintritt-art button{min-height:44px}
+  .r-eintritt-pad canvas{height:180px!important}
+  .r-eintritt-still{padding:32px 18px 28px;border-radius:24px}
+  .r-eintritt-still-tun{flex-direction:column;align-self:stretch}
+  .r-eintritt-still-tun>*{min-height:48px}
+  .r-eintritt-laden-kacheln{grid-template-columns:minmax(0,1fr)}
+}
+
+/* ── Ohne Bewegung (Systemeinstellung): alles steht sofort; gezeichnete Haken stehen fertig da ── */
+@media (prefers-reduced-motion:reduce){
+  .r-eintritt *,.r-eintritt *::before,.r-eintritt *::after{animation:none!important;transition:none!important}
+  .r-eintritt [class*="zeichen"] path{stroke-dashoffset:0!important}
+}

@@ -179,7 +179,7 @@ const kopfLib = datei("server/lib/fiaon-akte-kopf.ts");
 ok(!/\b(INSERT|UPDATE|DELETE)\b/.test(kopfLib.replace(/\/\/.*$/gm, "")), "Kopf-Server: nur Lesen (kein INSERT/UPDATE/DELETE)");
 ok(/a\.fassung NOT LIKE 'IA-KOOP%'/.test(kopfLib), "Kopf-Server: keine Kooperationen");
 const firmen = datei("client/src/pages/agent/firmen.tsx");
-ok(/<AkteKopf kopf=\{kopf\} \/>/.test(firmen) && (firmen.match(/setKopf\((r|neu)\.json\.kopf \?\? null\)/g) ?? []).length === 4 && /setLead\(null\); setKopf\(null\);/.test(firmen), "Karte: Kopf oben, nach jedem Laden frisch, beim Wechsel geleert");
+ok(/<AkteKopf kopf=\{kopf\} \/>/.test(firmen) && (firmen.match(/setKopf\((r|neu)\.json\.kopf \?\? null\)/g) ?? []).length >= 4 && /setLead\(null\); setKopf\(null\);/.test(firmen), "Karte: Kopf oben, nach jedem Laden frisch, beim Wechsel geleert");
 const kopfTsx = datei("client/src/components/agent/AkteKopf.tsx");
 ok(/const sicher = \(l: string \| null \| undefined\)/.test(kopfTsx) && /Kein Rückruf vereinbart/.test(kopfTsx) && /Noch kein Gespräch eingetragen/.test(kopfTsx), "Kopf: nur geprüfte Office-Links, ehrliche Leer-Sätze");
 const logik = datei("client/src/pages/agent/global-logik.ts");
@@ -189,6 +189,9 @@ ok(/g\.ansprechpartner,/.test(bereich) && /\.\.\.\(kunde \? \{ kunde \} : \{\}\)
 ok(/suchePasst\(\[z\.m\.llc, z\.m\.firma, z\.m\.kunde, z\.m\.ref, z\.m\.email\], q\)/.test(datei("client/src/components/admin/ChefGlobalKunden.tsx")), "Chefbüro-Kundenraum: tolerante Suche");
 const rg = datei("client/src/pages/agent/rundgaenge.ts");
 ok(/ziel: "\.bo-reiter"/.test(rg) && /ziel: "\.ak-kopf"/.test(rg) && /den Namen des Kunden \(auch „Nachname Vorname“\)/.test(rg), "Rundgänge mitgezogen: Offene Angebote, Firmen, Global");
+// E-567: Der Raum hat einen eigenen Rundgang — auch der muss die Reiter und die tolerante Suche erklären.
+const rgAng = datei("client/src/pages/agent/rundgang-global-angebote.ts");
+ok(/ziel: '\[data-fiaon="ga-reiter"\]'/.test(rgAng) && /data-fiaon="ga-reiter"/.test(office) && /„Muller“ findet „Müller“/.test(rgAng), "Eigener Rundgang der Angebotsliste: Schritt zu den Reitern, Ziel steht auf der Seite");
 const ohneBlau = (t: string) => !/#2563eb|#3b82f6|#1d4ed8|#93c5fd|#60a5fa|#9fc4ff|rgba\(40,\s*141,\s*250|rgba\(37,\s*99,\s*235|rgba\(126,\s*180,\s*255|rgba\(96,\s*165,\s*250/i.test(t);
 const boCss = datei("client/src/styles/office-backoffice.css");
 ok(ohneBlau(datei("client/src/styles/office-akte-kopf.css")) && ohneBlau(boCss.slice(boCss.indexOf("E-579"))), "neuer Office-Teil ohne Blau (E-567)");

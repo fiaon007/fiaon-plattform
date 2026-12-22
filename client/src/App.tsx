@@ -104,6 +104,8 @@ import "@/styles/agent-anmeldung.css";
 import "@/styles/office-rundgang.css";
 import "@/styles/whatsapp-raum.css";
 const AdminShell = lazy(() => import("@/components/admin/AdminShell"));
+// E-568 (21.12.2026): /admin-Seiten, die im Chefbüro als dieselbe Seite laufen, öffnen dort — nur für dort Angemeldete.
+const AdminUmzug = lazy(() => import("@/components/admin/AdminUmzug"));
 const AgentPortalPage = lazy(() => import("@/pages/agent"));
 const AkteTuerPage = lazy(() => import("@/pages/akte-tuer"));
 const AgentSetupPage = lazy(() => import("@/pages/agent/setup"));
@@ -365,9 +367,11 @@ function BesuchMesser() {
 }
 function admin(Component: ComponentType) {
   return () => (
-    <AdminShell>
-      <Component />
-    </AdminShell>
+    <AdminUmzug>
+      <AdminShell>
+        <Component />
+      </AdminShell>
+    </AdminUmzug>
   );
 }
 

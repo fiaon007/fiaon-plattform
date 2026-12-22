@@ -742,12 +742,27 @@ export function TeamRaum({ start }: { start: Ansicht }) {
     if (Math.max(neue, neuSeitLaden) > 0) { void neueZeigen(); return; }
     window.requestAnimationFrame(() => zeigeOben(feedKopf.current));
   };
+  // Jede Ansicht merkt sich ihre Stelle: Wer im Feed liest, kurz „Wer ist da“ antippt und zurückkommt, steht wieder dort.
+  const stelle = useRef<Partial<Record<Ansicht, number>>>({});
   const wechseln = (a: Ansicht) => (e: React.MouseEvent) => {
     e.preventDefault();               // kein Seitenwechsel: die Hülle bleibt stehen, nichts lädt neu
-    setAnsicht(a);
     const s = segment.current;
-    if (s && s.getBoundingClientRect().top < 0) s.scrollIntoView({ block: "start", behavior: sanft() });
+    if (a === ansicht) { if (s && s.getBoundingClientRect().top < 0) s.scrollIntoView({ block: "start", behavior: sanft() }); return; }
+    if (s) stelle.current[ansicht] = rollBehaelter(s).scrollTop;
+    flushSync(() => setAnsicht(a));
+    if (!s) return;
+    const gemerkt = stelle.current[a];
+    if (gemerkt !== undefined) rollBehaelter(s).scrollTop = gemerkt;
+    else if (s.getBoundingClientRect().top < 0) s.scrollIntoView({ block: "start", behavior: sanft() });
   };
+  /** Fehler beim Teilen: Fokus auf das Feld bzw. den Knopf, um den es geht — und die Fehlerzeile samt „Teilen“ frei ins Bild.
+   *  Vorher stand der ganze (hohe) Kasten mittig, und „Teilen“ lag unter dem Telefonknopf. */
+  const fehlerZeigen = () => window.setTimeout(() => {
+    const k = komposer.current;
+    if (!k) return;
+    k.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus({ preventScroll: true });
+    insBild(k.querySelector(".r-team-fehler") ?? k);
+  }, 60);
 
   const senden = async () => {
     if (busy) return;
@@ -761,8 +776,8 @@ export function TeamRaum({ start }: { start: Ansicht }) {
         const t = fehlerText(r, "Der Beitrag ließ sich gerade nicht teilen. Dein Text ist noch da – bitte gleich noch einmal.");
         // Geht es um das Bild („zu groß“, „Nur JPEG, PNG oder WebP“), steht der Fehler am Knopf „Bild“, nicht am Text.
         const amBild = !!bild && !netzText(r) && /Bild|JPEG|PNG|WebP/i.test(t);
-        setFehlerOrt(amBild ? "bild" : "text"); setFehler(t); zeigeFehler(komposer.current);
-        if (netzText(r)) melden(t, "fehler");
+        setFehlerOrt(amBild ? "bild" : "text"); setFehler(t); fehlerZeigen();
+        melden(t, "fehler");
         return;
       }
       setText(""); setGross(false); setBild(null); setAkte(null); setAkteSuche(""); setAkteOffen(false);
@@ -774,11 +789,18 @@ export function TeamRaum({ start }: { start: Ansicht }) {
         const id = Number(r.json.id);
         setFrisch(id);
         // Der Knopf „Teilen“ ist weg (das Feld klappt zu) — der Fokus geht auf den neuen Beitrag, nicht ins Leere.
-        window.setTimeout(() => document.getElementById(`r-team-post-${id}`)?.focus({ preventScroll: true }), 60);
+        // Mit Bild und langem Text war das Feld bis zu 970 px hoch. Klappt es zu, lag die Bestätigung oben außer Sicht —
+        // darum erst den neuen Beitrag, dann das Feld mit „Geteilt.“ ins Bild holen (das Feld gewinnt, der Beitrag folgt direkt).
+        window.setTimeout(() => {
+          const post = document.getElementById(`r-team-post-${id}`);
+          post?.focus({ preventScroll: true });
+          const k = komposer.current;
+          if (k && k.getBoundingClientRect().top < 8) k.scrollIntoView({ block: "start", behavior: sanft() }); else insBild(k);
+        }, 60);
       }
     } catch {
       const t = "Keine Verbindung zum Server – dein Text ist noch da. Bitte noch einmal.";
-      setFehlerOrt("text"); setFehler(t); zeigeFehler(komposer.current); melden(t, "fehler");
+      setFehlerOrt("text"); setFehler(t); fehlerZeigen(); melden(t, "fehler");
     } finally { setBusy(false); }
   };
 
@@ -786,10 +808,10 @@ export function TeamRaum({ start }: { start: Ansicht }) {
   const bildWaehlen = async (datei: File) => {
     setFehler(null);
     if (!/^image\/(jpeg|png|webp)$/.test(datei.type)) {
-      setFehlerOrt("bild"); setFehler("Nur JPEG, PNG oder WebP."); zeigeFehler(komposer.current); return;
+      setFehlerOrt("bild"); setFehler("Nur JPEG, PNG oder WebP."); fehlerZeigen(); return;
     }
     const bitmap = await createImageBitmap(datei).catch(() => null);
-    if (!bitmap) { setFehlerOrt("bild"); setFehler("Das Bild konnte nicht gelesen werden."); zeigeFehler(komposer.current); return; }
+    if (!bitmap) { setFehlerOrt("bild"); setFehler("Das Bild konnte nicht gelesen werden."); fehlerZeigen(); return; }
     const max = 1400;
     const faktor = Math.min(1, max / Math.max(bitmap.width, bitmap.height));
     const leinwand = document.createElement("canvas");

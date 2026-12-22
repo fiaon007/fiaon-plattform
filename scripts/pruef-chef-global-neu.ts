@@ -216,30 +216,25 @@ const chef = datei("client/src/pages/chef.tsx");
 const iKunden = shell.indexOf('key: "global-kunden"'); const iMandate = shell.indexOf('key: "global", label: "Global-Mandate"');
 ok(iKunden > 0 && iMandate > iKunden, "Raum „Global-Kunden“ steht in FIAON Global VOR „Global-Mandate“ (oben in der Gruppe)");
 ok(/key: "global-kunden", label: "Global-Kunden", Icon: \w+, mindest: "leitung", gruppe: "global"/.test(shell), "Stufe Leitung wie Global-Mandate");
-ok(/r\.key === "global-kunden" && globalNeu > 0 && \(\s*<em className="cb-zahl"/.test(shell), "Menü-Zahl (E-451) auch am neuen Punkt");
-ok(/r\.key === "global" && globalNeu > 0 && \(\s*<em className="cb-zahl"/.test(shell), "Menü-Zahl am alten Punkt bleibt");
-ok(/const allein = CHEF_RAEUME\.filter\(\(x\) => x\.gruppe === r\.gruppe && !x\.nebenraum\)\.length === 1;/.test(shell) && /gruppe: "global", nebenraum: true,/.test(shell),
-  "Gegenprüfung 1: „allein“ zählt nur den Nebenraum Global-Kunden nicht mit");
-// Für jede Gruppe außer „global“: „allein“ je Raum wie auf origin/main (Räume aus dem Quelltext gelesen).
-function raeumeAus(src: string): { key: string; gruppe: string; neben: boolean }[] {
-  const block = src.slice(src.indexOf("export const CHEF_RAEUME"), src.indexOf("];", src.indexOf("export const CHEF_RAEUME")));
-  return Array.from(block.matchAll(/key: "([^"]+)", label: "[^"]*", Icon: \w+, mindest: "\w+", gruppe: "(\w+)"(, nebenraum: true)?/g)).map((x) => ({ key: x[1], gruppe: x[2], neben: !!x[3] }));
-}
-const alleinJe = (rs: { key: string; gruppe: string; neben: boolean }[], mitNeben: boolean) =>
-  Object.fromEntries(rs.map((r) => [r.key, rs.filter((x) => x.gruppe === r.gruppe && (mitNeben || !x.neben)).length === 1]));
-const shellMain = (() => { try { return execSync("git show origin/main:client/src/components/admin/ChefShell.tsx", { cwd: WURZEL, encoding: "utf8", maxBuffer: 1 << 24 }); } catch { return ""; } })();
-const raeumeJetzt = raeumeAus(shell); const raeumeMain = raeumeAus(shellMain);
-ok(raeumeJetzt.length >= 15 && raeumeMain.length >= 14, `Räume aus dem Quelltext gelesen (jetzt ${raeumeJetzt.length}, main ${raeumeMain.length})`);
-const jetzt = alleinJe(raeumeJetzt, false); const vorher = alleinJe(raeumeMain, true);
-const abweichung = raeumeMain.filter((r) => r.gruppe !== "global" && jetzt[r.key] !== vorher[r.key]).map((r) => r.key);
-ok(abweichung.length === 0, "Gegenprüfung 1: jede Gruppe außer „FIAON Global“ klappt auf wie auf origin/main", abweichung.join(", "));
-ok(jetzt["global"] === true && vorher["global"] === true, "Global-Mandate bleibt „allein“ — seine Unterseiten bleiben im Menü offen");
+ok(/r\.key === "kunden" \? globalNeu/.test(shell), "Menü-Zahl (E-451) am Raum „Kunden“ (E-568: ein Raum mit beiden Reitern)");
+
+// E-568 (21.12.2026): Das Menü kommt aus chefbuero-raeume.ts — „allein/Nebenraum“ gibt es nicht mehr; geprüft in pruef-e568-chefbuero.ts.
 ok(/"global-kunden": \(\) => <Suspense[^\n]*<ChefGlobalKunden \/>/.test(chef), "/chef/global-kunden zeigt den neuen Raum (lazy)");
-ok(/\(!istSeite && raum\.key === "global-kunden"\)/.test(chef), "ruhige Hülle: Standbild statt Film unter der Tafel");
+ok(!/<video/.test(shell), "E-568: kein Film unter der Tafel (im ganzen Chefbüro nicht mehr)");
 ok(/global: \(\) => <Suspense[^\n]*<ChefGlobal \/>/.test(chef), "/chef/global zeigt weiter den alten Raum");
 gleich(globalChefMandatPfad("AB-1"), "/chef/global?mandat=AB-1", "Aufgaben-Links bleiben auf dem alten Raum");
-const diffAlt = (() => { try { return execSync("git diff --stat origin/main -- client/src/components/admin/ChefGlobal.tsx client/src/styles/chef-global-raum.css server/routes/", { cwd: WURZEL, encoding: "utf8" }).trim(); } catch { return "?"; } })();
-gleich(diffAlt, "", "alter Raum und Server-Routen unverändert gegenüber origin/main");
+const diffAlt = (() => { try { return execSync("git diff --stat origin/main -- client/src/components/admin/ChefGlobal.tsx server/routes/", { cwd: WURZEL, encoding: "utf8" }).trim(); } catch { return "?"; } })();
+gleich(diffAlt, "", "alter Raum (ChefGlobal.tsx) und Server-Routen unverändert gegenüber origin/main");
+// E-568 (21.12.2026): chef-global-raum.css wurde hell und ohne Blau (Justin 09.12.: „nichts mehr Blaues“). Erlaubt sind dort nur
+// Farben und Hintergründe, Schriftgewicht (nie über 500) und die abgeschaltete Glas-Unschärfe — kein Aufbau, keine Größe, kein Selektor. Geprüft Zeile für Zeile ohne die Farbwerte.
+{
+  const ohneFarbe = (t: string) => t.replace(/\/\*[\s\S]*?\*\//g, "").replace(/background(-color|-image)?:[^;}]+/g, "BG").replace(/#[0-9a-fA-F]{3,8}\b|rgba?\([^()]*\)|\b(white|black|transparent)\b/g, "F")
+    .replace(/(-webkit-)?backdrop-filter:[^;}]+/g, "BF").replace(/text-shadow:[^;}]+/g, "TS").replace(/color-scheme:[^;}]+/g, "CS").replace(/(font: |font-weight: ?)\d00\b/g, "$1W").split("\n").map((z) => z.trim()).filter(Boolean);
+  const vorher = (() => { try { return execSync("git show origin/main:client/src/styles/chef-global-raum.css", { cwd: WURZEL, encoding: "utf8", maxBuffer: 1 << 24 }); } catch { return ""; } })();
+  const a = ohneFarbe(vorher), b = ohneFarbe(datei("client/src/styles/chef-global-raum.css"));
+  const anders = a.filter((z, i) => z !== b[i]);
+  ok(vorher !== "" && a.length === b.length && anders.length === 0, "E-568: chef-global-raum.css — nur Farben geändert, Aufbau wie auf origin/main", anders.slice(0, 2).join(" | "));
+}
 // 17.11.2026 („Kundenakte öffnen“ je Gespräch): Die Aufgaben-Wege dürfen Geschwister bekommen (globalChefKundenAktePfad),
 // aber kein bestehender Weg ändert sich — im Vergleich zu origin/main nur Zeilen dazu, keine weg.
 const diffWege = (() => { try { return execSync("git diff -U0 origin/main -- shared/fiaon-global-wege.ts", { cwd: WURZEL, encoding: "utf8" }); } catch { return "?"; } })();
@@ -247,8 +242,10 @@ ok(diffWege !== "?" && !diffWege.split("\n").some((z) => /^-(?!--)/.test(z)), "A
 const diffLib = (() => { try { return execSync("git diff -U0 origin/main -- server/", { cwd: WURZEL, encoding: "utf8" }); } catch { return "?"; } })();
 const libDateien = Array.from(diffLib.matchAll(/^\+\+\+ b\/(.+)$/gm)).map((x) => x[1]);
 const libWeg = diffLib.split("\n").filter((z) => /^-(?!--)/.test(z));
-ok(JSON.stringify(libDateien) === JSON.stringify(["server/lib/fiaon-global-mandat.ts"]) && libWeg.length === 1 && /schritte_bedarf$/.test(libWeg[0]),
-  "Server: nur globalMandateListe ergänzt (ein Feld mehr, keine Zeile anders außer dem Komma)", `${libDateien.join(",")} · ${libWeg.join(" | ")}`);
+// E-568 (21.12.2026): Die Ergänzung von globalMandateListe ist inzwischen auf main — gegenüber origin/main ist der Server jetzt
+// unverändert. Erlaubt bleibt genau das Alte: nichts, oder nur diese eine Datei mit dem einen Komma.
+ok((libDateien.length === 0 && libWeg.length === 0) || (JSON.stringify(libDateien) === JSON.stringify(["server/lib/fiaon-global-mandat.ts"]) && libWeg.length === 1 && /schritte_bedarf$/.test(libWeg[0])),
+  "Server: unverändert oder nur globalMandateListe ergänzt (ein Feld mehr, keine Zeile anders außer dem Komma)", `${libDateien.join(",")} · ${libWeg.join(" | ")}`);
 const rund = datei("client/src/pages/agent/rundgaenge.ts");
 ok(/chefGlobalKunden: \{ titel: "Global-Kunden", schritte: RUNDGANG_CHEF_GLOBAL_KUNDEN \}/.test(rund), "eigener Rundgang eingetragen");
 const ziele = Array.from(rund.slice(rund.indexOf("RUNDGANG_CHEF_GLOBAL_KUNDEN: RundgangSchritt[]"), rund.indexOf("// ── /agent/global (17.09.2026")).matchAll(/ziel: "([^"]+)"/g)).map((x) => x[1]);
@@ -302,7 +299,8 @@ const klassen = klassenAus(beide);
 const fremd = Array.from(new Set(klassen.filter((k) => !/^cgn-/.test(k) && !["cgn", "an", "test", "neu", "leer", "haupt", "klein", "gefahr", "leise", "kunde", "uns", "ruhe", "amt", "fiaon", "zwischen", "intern", "auf", "naechste", "gewaehlt", "zieht", "schlecht", "blau", "gruen", "rot", "mit-akte", "cl-geruest", "offen", "jetzt", "fertig", "breit", "entfaellt"].includes(k) && !/^st-/.test(k))));
 ok(fremd.length === 0, "alle Klassen tragen das Präfix .cgn- (plus Zustände)", fremd.join(", "));
 const cssKlassen = Array.from(css.matchAll(/\.([a-z][a-z0-9-]*)/g)).map((x) => x[1]).filter((k) => k.startsWith("cg"));
-ok(cssKlassen.every((k) => k.startsWith("cgn")), "CSS: nur .cgn-Klassen");
+// E-568 (21.12.2026): In derselben Datei stehen seit E-458 auch die Global-Gespräche (.cgg-, ChefGlobalGespraeche.tsx). Sonst kein fremdes .cg…
+ok(cssKlassen.every((k) => k.startsWith("cgn") || k.startsWith("cgg")), "CSS: nur .cgn- und .cgg-Klassen (Global-Kunden und Global-Gespräche)", Array.from(new Set(cssKlassen.filter((k) => !/^cg[ng]/.test(k)))).join(", "));
 ok(!/\.cgn[a-z-]*[^{]*\{[^}]*position:\s*(sticky|fixed)/.test(css), "nichts klebt (kein sticky/fixed)");
 const gewichte = Array.from(css.matchAll(/font:\s*(\d{3})/g)).map((x) => Number(x[1]));
 ok(gewichte.length > 20 && gewichte.every((g) => g <= 500), "Schrift dünn: Gewichte ≤ 500 (Augenzeilen 500, sonst 300/400)", String(Array.from(new Set(gewichte))));
@@ -310,9 +308,11 @@ ok(!/font-weight:\s*[6-9]00/.test(css) && !/fontWeight: [6-9]00/.test(beide), "k
 ok(/@media \(prefers-reduced-motion: reduce\)/.test(css), "reduzierte Bewegung beachtet");
 ok(/@media \(max-width: 640px\)[\s\S]*min-height: 44px/.test(css), "Handy: Knöpfe ≥ 44 px");
 ok(/\.cgn\.mit-akte \.cgn-liste \{ display: none; \}/.test(css) && /cgn-zurueck/.test(neuRaum), "Handy: Liste → Akte mit „‹ Alle Kunden“");
-ok((css.match(/linear-gradient\(150deg, #12284a 0%, #0b1c36 100%\)/g) ?? []).length === 1, "Navy-Glas an genau EINER Stelle (Als Nächstes)");
+// E-568 (21.12.2026): Die eine dunkle Fläche ist Graphit statt Navy (Justin 09.12.: „nichts mehr Blaues“) — weiter genau EINE.
+ok((css.match(/linear-gradient\(150deg, #1d1d1f 0%, #1d1d1f 100%\)/g) ?? []).length === 1 && (css.match(/linear-gradient\(150deg/g) ?? []).length === 1, "die EINE dunkle Fläche (Als Nächstes) — Graphit, genau einmal");
 ok(!/#(d4a|c9a|b8860b|ffd700|f59e0b|fbbf24|f97316)/i.test(css), "kein Gold/Orange");
-ok(/#288dfa/i.test(css) && /#1d4ed8/i.test(css) && /#0b1c36/i.test(css) && /#12284a/i.test(css), "Glasblau-Paar und Navy aus dem CI");
+// E-568 (21.12.2026): Die CI-Farben des Raums sind jetzt Graphit und Grau — Glasblau und Navy dürfen nicht mehr vorkommen.
+ok(!/#288dfa|#1d4ed8|#0b1c36|#12284a|#2563eb/i.test(css) && /#1d1d1f/i.test(css) && /#6e6e73/i.test(css), "CI des Raums: Graphit und Grau, kein Glasblau und kein Navy mehr");
 ok(!/backdrop-filter/.test(css), "kein backdrop-filter über dem Bild (ruhig für Lüfter und Telefon)");
 
 console.log(`\n${gut} grün, ${rot.length} rot.`);

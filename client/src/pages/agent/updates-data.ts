@@ -84,6 +84,27 @@ export interface AgentUpdate {
 // Neueste zuerst.
 export const AGENT_UPDATES: AgentUpdate[] = [
   {
+    // E-567/E-607 (21.12.2026): Schlussrunde Office-Neubau. Nur was das Team merkt.
+    id: "2026-12-21-e567-office-fertig",
+    date: "2026-12-21",
+    category: "Neu",
+    important: true,
+    title: "Das ganze Office im neuen, ruhigen Look – und die Kundenakte als Cockpit",
+    summary:
+      "Fast alle Räume sehen jetzt gleich aus: hell, klar, ohne Blau. Bedient wird alles wie vorher. Die Kundenakte zeigt dir zuerst den einen nächsten Schritt.",
+    changes: [
+      "Kundenakte: Oben stehen Name, Stand und Anrufen, WhatsApp, E-Mail, Termin. Die dunkle Karte „Als Nächstes“ sagt dir den einen nächsten Schritt.",
+      "Darunter vier Zahlen – Stufe, Bezahlt, Bonität, Unterlagen – und fünf Reiter: Überblick, Antrag & Daten, Geld, Gespräche & Mails, Dokumente. Halb Getipptes bleibt beim Wechseln stehen.",
+      "Neu im hellen Look: Aufgaben, Back Office, Offene Angebote, Firmen, Kalender, WhatsApp, Academy, Wallet, Tagesbericht, More, Copilot, Mails, Startgespräche, Anmeldung.",
+      "Rückmeldungen stehen immer im Bild, auch wenn der Knopf weit unten ist. Am Handy führt „Zurück“ an dieselbe Stelle.",
+      "Telefon: „Ohne Aufzeichnung fortsetzen“ zeigt „beendet“ nur noch, wenn es wirklich bestätigt ist. Klappt es nicht, steht dort, was du tun sollst.",
+      "„Bist du noch da?“ kommt nicht mehr mitten in einem Gespräch.",
+    ],
+    howto: [
+      "Office › Kunden: Öffne eine Kundenakte und starte dort den Rundgang. Er zeigt dir die neuen Teile.",
+    ],
+  },
+  {
     // E-611 (21.12.2026): Justins Anrufseite für die Global-Leads. Hier steht nur, was das Team davon merkt.
     id: "2026-12-21-e611-gespraechsprotokoll-lead",
     date: "2026-12-21",

@@ -194,7 +194,7 @@ export default function ChefKiEinstellungen() {
             )}
           </div>
           <div>
-            <span className="ki-etikett">14 Tage · KI in $ (blau) und Telefon in € (grau)</span>
+            <span className="ki-etikett">14 Tage · KI in $ (dunkel) und Telefon in € (hell)</span>
             <div className="ki-verlauf ki-abstand" aria-hidden="true">
               {(kosten.daten?.verlauf ?? []).map((v) => (
                 <div key={v.tag} title={`${v.tag}: KI ${usd(v.ki)} · Telefon ${euro(v.telefon)}`}>

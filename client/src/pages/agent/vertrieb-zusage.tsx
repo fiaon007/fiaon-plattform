@@ -1,4 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
+// E-567 (21.12.2026): ton="dunkel" ist die Fassung der umgebauten Office-Räume (Leitung, Collections) — seit dem Umbau
+// ein helles Blatt im neuen Stil (Weiß, Graphit, kein Blau). Wortlaut, Lesesperre, Unterschrift und POST bleiben gleich.
 import { useReduzierteBewegung } from "@/lib/fiaon-ui";
 
 // ═══════════════════════════════════════════════════════════════════════════
@@ -137,7 +139,7 @@ export function VertriebZusage({ daten, onAngenommen, basis = "/agent/vertrieb/z
   return (
     <>
       <div className="fixed inset-0 z-[200]"
-           style={{ background: "rgba(7,11,22,.62)", backdropFilter: "blur(10px)", WebkitBackdropFilter: "blur(10px)" }}
+           style={{ background: d ? "rgba(0,0,0,.18)" : "rgba(7,11,22,.62)", backdropFilter: "blur(10px)", WebkitBackdropFilter: "blur(10px)" }}
            aria-hidden="true" />
       <div className="fixed inset-0 z-[201] flex items-center justify-center p-3 sm:p-6 fi-buehne">
         <div role="dialog" aria-modal="true" aria-labelledby="zusage-titel"
@@ -146,11 +148,11 @@ export function VertriebZusage({ daten, onAngenommen, basis = "/agent/vertrieb/z
                maxWidth: 780,
                // `dvh` gegen das Abschneiden am Handy (Browserleisten zählen mit).
                maxHeight: "min(92vh, 92dvh)",
-               background: d ? "linear-gradient(180deg, rgba(21,31,54,.96), rgba(11,20,38,.97))" : "var(--fi-karte, #fff)",
+               background: d ? "#fff" : "var(--fi-karte, #fff)",
                borderRadius: 24,
-               border: d ? "1px solid rgba(255,255,255,.12)" : undefined,
+               border: d ? "1px solid rgba(0,0,0,.06)" : undefined,
                boxShadow: d
-                 ? "0 40px 120px rgba(2,6,23,.7), 0 0 60px rgba(37,99,235,.18), inset 0 1px 0 rgba(255,255,255,.1)"
+                 ? "0 40px 90px -40px rgba(0,0,0,.45)"
                  : "0 40px 120px -24px rgba(13,26,63,.55), inset 0 1px 0 rgba(255,255,255,.7)",
                animation: reduziert ? "none" : "zusageAuf 620ms cubic-bezier(.32,.72,0,1) both",
                transformStyle: "preserve-3d",
@@ -174,7 +176,7 @@ export function VertriebZusage({ daten, onAngenommen, basis = "/agent/vertrieb/z
               <span className={d ? "zt-verlauf" : "fi-gradient-text"}>{daten.text.gratulation}</span>
             </h1>
             {/* Haarlinie statt Trennbalken: Die Ebene endet, sie wird nicht zerschnitten. */}
-            <div className="mt-4 sm:mt-5" style={{ height: 1, background: d ? "linear-gradient(90deg, rgba(147,197,253,.4), rgba(147,197,253,.08) 40%, transparent)" : "linear-gradient(90deg, rgba(29,78,216,.28), rgba(15,23,42,.06) 40%, transparent)" }} />
+            <div className="mt-4 sm:mt-5" style={{ height: 1, background: d ? "rgba(0,0,0,.08)" : "linear-gradient(90deg, rgba(29,78,216,.28), rgba(15,23,42,.06) 40%, transparent)" }} />
           </div>
 
           {/* ── Körper: massiv, scrollend ──────────────────────────────────── */}
@@ -190,7 +192,7 @@ export function VertriebZusage({ daten, onAngenommen, basis = "/agent/vertrieb/z
                   <div key={k.titel} className="p-4 rounded-2xl zt-kachel"
                        style={{
                          border: "1px solid var(--fi-linie)",
-                         background: d ? "rgba(255,255,255,.05)" : "linear-gradient(180deg, rgba(29,78,216,.026), transparent 60%)",
+                         background: d ? "#f7f7f9" : "linear-gradient(180deg, rgba(29,78,216,.026), transparent 60%)",
                          animation: reduziert ? "none" : `fiKarteAuf 420ms cubic-bezier(.32,.72,0,1) both`,
                          animationDelay: reduziert ? undefined : `${120 + i * 70}ms`,
                        }}>
@@ -248,12 +250,12 @@ export function VertriebZusage({ daten, onAngenommen, basis = "/agent/vertrieb/z
 
           {/* ── Fuß: schwebende Ebene, also Glas ───────────────────────────── */}
           <div className={`${d ? "zt-fuss" : "fi-glas"} px-6 sm:px-9 py-5 shrink-0`}
-               style={{ transform: "translateZ(24px)", boxShadow: d ? "inset 0 1px 0 rgba(255,255,255,.1)" : "inset 0 1px 0 var(--fi-glas-linie), inset 0 2px 0 rgba(255,255,255,.7)" }}>
+               style={{ transform: "translateZ(24px)", boxShadow: d ? "none" : "inset 0 1px 0 var(--fi-glas-linie), inset 0 2px 0 rgba(255,255,255,.7)" }}>
             {fertig ? (
               <div className="fi-puls-erfolg rounded-xl px-1 py-1">
                 <p className="text-[14.5px] font-bold">Angenommen.</p>
                 <p className="mt-1 text-[12.5px]" style={{ color: "var(--fi-text-leise)" }}>
-                  {new Date(fertig).toLocaleString("de-DE", { dateStyle: "long", timeStyle: "short" })} — der Bereich Vertrieb ist jetzt offen.
+                  {new Date(fertig).toLocaleString("de-DE", { dateStyle: "long", timeStyle: "short" })} — {bereichName(basis)} ist jetzt offen.
                 </p>
               </div>
             ) : (
@@ -284,8 +286,8 @@ export function VertriebZusage({ daten, onAngenommen, basis = "/agent/vertrieb/z
                            className={`w-full h-[44px] px-3 rounded-xl text-[14px] outline-none ${d ? "" : "bg-white"} ${fehler ? "fi-shake" : ""}`}
                            style={{
                              border: `1px solid ${fehler ? "var(--fi-tier1)" : "var(--fi-linie)"}`,
-                             background: d ? "rgba(255,255,255,.06)" : undefined,
-                             color: d ? "#fff" : undefined,
+                             background: d ? "#fff" : undefined,
+                             color: d ? "#1d1d1f" : undefined,
                            }} />
                   </label>
                   <button type="button" disabled={!bereit} onClick={() => void annehmen()}
@@ -305,10 +307,15 @@ export function VertriebZusage({ daten, onAngenommen, basis = "/agent/vertrieb/z
                       freiwillige — und eine unfreiwillige ist als Nachweis wertlos.
                       Deshalb steht hier ein leiser, aber echter Weg hinaus. Wer nicht
                       annimmt, verliert nichts außer diesem Bereich. */}
-                  <a href="/agent/kunden" className="text-[12px] font-semibold whitespace-nowrap"
+                  {basis.startsWith("/inkasso")
+                    ? <a href="/agent/start" className="text-[12px] font-semibold whitespace-nowrap"
                      style={{ color: "var(--fi-text-leise)", textDecoration: "underline", textUnderlineOffset: 3 }}>
                     Später entscheiden
                   </a>
+                    : <a href="/agent/kunden" className="text-[12px] font-semibold whitespace-nowrap"
+                     style={{ color: "var(--fi-text-leise)", textDecoration: "underline", textUnderlineOffset: 3 }}>
+                    Später entscheiden
+                  </a>}
                 </div>
               </>
             )}
@@ -329,46 +336,52 @@ export function VertriebZusage({ daten, onAngenommen, basis = "/agent/vertrieb/z
            Die Tafel schreibt ihre Farben über die fi-Variablen — im Dunkeln
            werden sie HIER umgeschaltet, der Aufbau bleibt EINER. */
         .zt-dunkel {
-          --fi-text: #f1f5f9;
-          --fi-text-leise: #cbd5e1;
-          --fi-text-still: #94a3b8;
-          --fi-linie: rgba(255,255,255,.12);
-          --fi-seite: rgba(255,255,255,.05);
-          --fi-karte: rgba(255,255,255,.05);
-          --fi-primaer: #93c5fd;
-          color: #e5e7eb;
+          --fi-text: #1d1d1f;
+          --fi-text-leise: #3a3a3c;
+          --fi-text-still: #6e6e73;
+          --fi-linie: rgba(0,0,0,.08);
+          --fi-seite: #f7f7f9;
+          --fi-karte: #fff;
+          --fi-primaer: #1d1d1f;
+          --fi-tier1: #c03a3f;
+          --fi-tier2: #9a6700;
+          color: #1d1d1f;
           font-family: 'Inter', -apple-system, sans-serif;
         }
-        .zt-dunkel .zt-koerper { scrollbar-width: thin; scrollbar-color: rgba(147,197,253,.3) transparent; }
-        .zt-kopf, .zt-fuss {
-          background: rgba(10,18,36,.72);
-          backdrop-filter: blur(20px) saturate(160%);
-          -webkit-backdrop-filter: blur(20px) saturate(160%);
-        }
-        .zt-kopf { border-bottom: 1px solid rgba(255,255,255,.08); }
-        .zt-fuss { border-top: 1px solid rgba(255,255,255,.08); }
+        .zt-dunkel .font-bold, .zt-dunkel .font-semibold { font-weight: 500 !important; }
+        .zt-dunkel .zt-koerper { scrollbar-width: thin; scrollbar-color: rgba(0,0,0,.2) transparent; }
+        .zt-kopf, .zt-fuss { background: rgba(255,255,255,.96); }
+        .zt-kopf { border-bottom: 1px solid rgba(0,0,0,.06); }
+        .zt-fuss { border-top: 1px solid rgba(0,0,0,.06); }
         .zt-pille {
-          display: inline-block; font: 500 10.5px/1 'Inter', sans-serif;
-          letter-spacing: .16em; text-transform: uppercase; color: #93c5fd;
-          padding: 8px 12px; border: 1px solid rgba(147,197,253,.35); border-radius: 999px;
+          display: inline-block; font: 500 11px/1 'Inter', sans-serif;
+          letter-spacing: .16em; text-transform: uppercase; color: #6e6e73;
+          padding: 0; border: 0;
         }
-        .zt-titel { font: 300 clamp(24px,4vw,34px)/1.12 'Inter', sans-serif; letter-spacing: -.02em; color: #fff; }
-        .zt-verlauf {
-          background: linear-gradient(90deg, #93c5fd, #3b82f6);
-          -webkit-background-clip: text; background-clip: text; color: transparent;
-        }
-        .zt-dunkel .zt-kachel { box-shadow: inset 0 1px 0 rgba(255,255,255,.06); }
-        .zt-dunkel .zt-kachel p:first-child { color: #fff; font-weight: 500; }
-        .zt-dunkel h2 { color: #fff; font-weight: 500; }
-        .zt-dunkel input[type="checkbox"] { accent-color: #3b82f6; width: 17px; height: 17px; }
-        .zt-dunkel input::placeholder { color: #64748b; }
+        .zt-titel { font: 200 clamp(26px,4vw,36px)/1.12 'Inter', sans-serif; letter-spacing: -.02em; color: #1d1d1f; }
+        .zt-verlauf { color: #1d1d1f; }
+        .zt-dunkel .zt-kachel { box-shadow: none; }
+        .zt-dunkel .zt-kachel p:first-child { color: #1d1d1f; font-weight: 500; }
+        .zt-dunkel h2 { color: #1d1d1f; font-weight: 400; }
+        .zt-dunkel input[type="checkbox"] { accent-color: #1d1d1f; width: 20px; height: 20px; }
+        .zt-dunkel label:has(input[type="checkbox"]) { min-height: 44px; align-items: center; }
+        .zt-dunkel input::placeholder { color: #8e8e93; }
+        .zt-dunkel input:not([type="checkbox"]):focus { border-color: #636366 !important; box-shadow: 0 0 0 4px rgba(0,0,0,.08); }
         .zt-dunkel .fi-primaerknopf {
-          background: linear-gradient(135deg, #2563eb, #3b82f6);
-          border-radius: 999px; box-shadow: 0 12px 28px rgba(37,99,235,.35); min-height: 44px;
+          background: linear-gradient(180deg, #2c2c2e, #1d1d1f);
+          border-radius: 999px; box-shadow: 0 10px 22px -12px rgba(0,0,0,.45); min-height: 44px; font-weight: 500;
         }
+        .zt-dunkel a { min-height: 44px; display: inline-flex; align-items: center; }
       `}</style>
     </>
   );
+}
+
+/** Wie der Bereich heißt, den die Erklärung öffnet — für den Satz nach dem Annehmen. */
+function bereichName(basis: string): string {
+  if (basis.startsWith("/inkasso")) return "der Bereich Collections";
+  if (basis.includes("onboarding")) return "der Bereich Onboarding";
+  return "der Bereich Vertrieb";
 }
 
 /** Abschnitt mit Ziffernmarke — die Ordnung kommt aus der Schrift, nicht aus Bildchen. */
@@ -391,6 +404,9 @@ function Abschnitt({ nummer, titel, children }: { nummer: string; titel: string;
 export function useZusage(basis = "/agent/vertrieb/zusage") {
   const [daten, setDaten] = useState<ZusageDaten | null>(null);
   const [geprueft, setGeprueft] = useState(false);
+  // E-567: Ging die Abfrage schief (Netz weg, Serverfehler), sagt die Tafel das — statt „nichts offen“ zu melden und damit
+  // eine Schleife zwischen Seite und Tafel auszulösen.
+  const [fehler, setFehler] = useState<string | null>(null);
 
   // ══════════════════════════════════════════════════════════════════════════
   // `geprueft` WIRD IMMER GESETZT (19.08.2026)
@@ -411,17 +427,20 @@ export function useZusage(basis = "/agent/vertrieb/zusage") {
   // ══════════════════════════════════════════════════════════════════════════
   const laden = useCallback(async () => {
     try {
+      setFehler(null);
       const r = await api(basis);
       if (r.ok) setDaten(r.json.offen ? (r.json as ZusageDaten) : null);
+      else if (r.status >= 500) setFehler(r.json?.error || "Die Erklärung ließ sich gerade nicht laden.");
     } catch (e) {
       console.error(`[ZUSAGE] ${basis} konnte nicht geladen werden:`, e);
+      setFehler("Keine Verbindung zum Server.");
     } finally {
       setGeprueft(true);
     }
   }, [basis]);
 
   useEffect(() => { void laden(); }, [laden]);
-  return { zusage: daten, geprueft, erneutPruefen: laden, schliessen: () => setDaten(null) };
+  return { zusage: daten, geprueft, fehler, erneutPruefen: laden, schliessen: () => setDaten(null) };
 }
 
 /**
@@ -431,9 +450,25 @@ export function useZusage(basis = "/agent/vertrieb/zusage") {
  * ohnehin für andere Zwecke). Für neue Bereiche genügt diese eine Zeile.
  */
 export function ZusageTafel({ basis, onAngenommen, ton = "hell" }: { basis: string; onAngenommen: () => void; ton?: "hell" | "dunkel" }) {
-  const { zusage, geprueft, erneutPruefen } = useZusage(basis);
+  const { zusage, geprueft, fehler, erneutPruefen } = useZusage(basis);
+  // E-567: VORHER rief die Tafel onAngenommen() mitten im Zeichnen auf (React-Warnung, bei einem Fehler eine Lade-Schleife).
+  const weiter = geprueft && !zusage && !fehler;
+  useEffect(() => { if (weiter) onAngenommen(); }, [weiter]); // eslint-disable-line react-hooks/exhaustive-deps
   if (!geprueft) return null;
-  if (!zusage) { onAngenommen(); return null; }
+  if (fehler) {
+    return (
+      <div role="alert" style={{ maxWidth: 520, margin: "40px auto", padding: "22px 24px", borderRadius: 24, background: "#fff", border: "1px solid rgba(0,0,0,.06)",
+        boxShadow: "0 24px 52px -34px rgba(0,0,0,.32)", fontFamily: "Inter, -apple-system, sans-serif", color: "#1d1d1f" }}>
+        <p style={{ margin: 0, font: "300 22px/1.25 Inter, sans-serif" }}>Die Erklärung ließ sich nicht laden.</p>
+        <p style={{ margin: "8px 0 14px", font: "400 14px/1.5 Inter, sans-serif", color: "#c03a3f" }}>{fehler}</p>
+        <button type="button" onClick={() => void erneutPruefen()}
+          style={{ minHeight: 44, padding: "0 20px", border: 0, borderRadius: 999, background: "linear-gradient(180deg,#2c2c2e,#1d1d1f)", color: "#fff", font: "500 14px/1 Inter, sans-serif", cursor: "pointer" }}>
+          Nochmal laden
+        </button>
+      </div>
+    );
+  }
+  if (!zusage) return null;
   return (
     <VertriebZusage
       daten={zusage}

@@ -1,6 +1,8 @@
 import { useEffect, useState } from "react";
 import { FiaonEbene, FiaonKlappe } from "./FiaonEbene";
 import { MarkeFunke } from "./Softphone";
+// E-567: „kopiert“ nur, wenn es wirklich geklappt hat (vorher stand es auch bei einem Fehler da).
+import { kopieren } from "@/pages/agent/kundenakte-teile";
 
 // ═══════════════════════════════════════════════════════════════════════════
 // GESPRÄCHSBLATT — ein Briefing, kein Textexport
@@ -42,7 +44,7 @@ function Ziffer({ n }: { n: number }) {
 function Abschnitt({
   n, titel, text, kinder,
 }: { n: number; titel: string; text?: string; kinder: React.ReactNode }) {
-  const [kopiert, setKopiert] = useState(false);
+  const [kopiert, setKopiert] = useState<null | "ja" | "nein">(null);
   return (
     <section className="fi-gb-abschnitt">
       <div className="fi-gb-kopfzeile">
@@ -51,12 +53,14 @@ function Abschnitt({
         {text && (
           <button type="button"
                   onClick={() => {
-                    void navigator.clipboard?.writeText(text);
-                    setKopiert(true);
-                    setTimeout(() => setKopiert(false), 1600);
+                    void kopieren(text).then((ok) => {
+                      setKopiert(ok ? "ja" : "nein");
+                      setTimeout(() => setKopiert(null), ok ? 1600 : 3200);
+                    });
                   }}
-                  className="fi-gb-kopieren" style={kopiert ? { color: "#047857" } : undefined}>
-            {kopiert ? "kopiert" : "kopieren"}
+                  aria-live="polite"
+                  className={`fi-gb-kopieren${kopiert === "ja" ? " ok" : kopiert === "nein" ? " nein" : ""}`} style={kopiert === "ja" ? { color: "#047857" } : kopiert === "nein" ? { color: "#b45309" } : undefined}>
+            {kopiert === "ja" ? "kopiert" : kopiert === "nein" ? "nicht kopiert – bitte markieren" : "kopieren"}
           </button>
         )}
       </div>
@@ -101,7 +105,7 @@ export function Gespraechsblatt({
         <p className="fi-gb-fuss">{blatt.fussSatz}</p>
       ) : undefined}
       kinder={
-        <>
+        <div className="r-kundenakte-ebene">
           <style>{GB_CSS}</style>
 
           {fehler && <p className="fi-gb-fehler">{fehler}</p>}
@@ -189,13 +193,7 @@ export function Gespraechsblatt({
                         // sieht sonst aus wie eine Liste ohne Inhalt.
                         offenVorgabe={i === 0}
                         kinder={<p className="fi-gb-text">{e.antwort}</p>}
-                        aktion={
-                          <button type="button"
-                                  onClick={() => void navigator.clipboard?.writeText(e.antwort)}
-                                  className="fi-gb-kopieren">
-                            kopieren
-                          </button>
-                        }
+                        aktion={<EinwandKopieren text={e.antwort} />}
                       />
                     ))}
                   </div>
@@ -203,9 +201,21 @@ export function Gespraechsblatt({
               )}
             </>
           )}
-        </>
+        </div>
       }
     />
+  );
+}
+
+/** E-567: Einwand-Antwort kopieren — mit ehrlicher Rückmeldung am Knopf. */
+function EinwandKopieren({ text }: { text: string }) {
+  const [stand, setStand] = useState<null | "ja" | "nein">(null);
+  return (
+    <button type="button" aria-live="polite"
+            onClick={() => { void kopieren(text).then((ok) => { setStand(ok ? "ja" : "nein"); setTimeout(() => setStand(null), ok ? 1600 : 3200); }); }}
+            className={`fi-gb-kopieren${stand === "ja" ? " ok" : stand === "nein" ? " nein" : ""}`} style={stand === "ja" ? { color: "#047857" } : stand === "nein" ? { color: "#b45309" } : undefined}>
+      {stand === "ja" ? "kopiert" : stand === "nein" ? "nicht kopiert" : "kopieren"}
+    </button>
   );
 }
 

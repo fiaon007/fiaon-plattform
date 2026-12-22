@@ -11,16 +11,16 @@
 .cgl {
   --cgl-schrift: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", system-ui, sans-serif;
   --cgl-serife: "Newsreader", "Iowan Old Style", "Palatino Linotype", Georgia, serif;
-  --cgl-tinte: #0b1c36;
-  --cgl-navy: #12284a;
-  --cgl-blau: #1d4ed8;
-  --cgl-licht: #288dfa;
-  --cgl-leise: #55637b;
-  --cgl-still: #8491a6;
-  --cgl-linie: rgba(18, 40, 74, .1);
-  --cgl-linie-2: rgba(18, 40, 74, .2);
+  --cgl-tinte: #1d1d1f;
+  --cgl-navy: #1d1d1f;
+  --cgl-blau: #1d1d1f;
+  --cgl-licht: #1d1d1f;
+  --cgl-leise: #6e6e73;
+  --cgl-still: #6e6e73;
+  --cgl-linie: rgba(0, 0, 0, .08);
+  --cgl-linie-2: rgba(0, 0, 0, .16);
   --cgl-papier: #fbfcfe;
-  --cgl-feld: #f3f6fb;
+  --cgl-feld: #f5f5f7;
   --cgl-rot: #b42318;
   --cgl-gruen: #16803c;
   --cgl-rand: 40px;
@@ -39,14 +39,14 @@
 .cgl-blatt {
   position: relative; border-radius: 28px; overflow: hidden; padding-bottom: 8px;
   background:
-    radial-gradient(70% 34% at 100% 0%, rgba(40, 141, 250, .1), rgba(40, 141, 250, 0) 72%),
-    linear-gradient(180deg, #fdfdfe 0%, var(--cgl-papier) 30%, #f4f7fc 100%);
+    radial-gradient(70% 34% at 100% 0%, rgba(0, 0, 0, .05), rgba(0, 0, 0, 0) 72%),
+    linear-gradient(180deg, #fdfdfe 0%, var(--cgl-papier) 30%, #f5f5f7 100%);
   border: 1px solid rgba(255, 255, 255, .8);
-  box-shadow: 0 44px 96px -44px rgba(2, 8, 23, .7), inset 0 1px 0 rgba(255, 255, 255, .95);
+  box-shadow: 0 44px 96px -44px rgba(0, 0, 0, .56), inset 0 1px 0 rgba(255, 255, 255, .95);
 }
 .cgl-kopf { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px 28px; flex-wrap: wrap; padding: 36px var(--cgl-rand) 20px; }
 .cgl-auge { display: block; font: 500 10.5px/1.3 var(--cgl-schrift); letter-spacing: .16em; text-transform: uppercase; color: var(--cgl-still); }
-.cgl-auge.hell { color: rgba(226, 236, 255, .66); }
+.cgl-auge.hell { color: rgba(255, 255, 255, .66); }
 .cgl-kopf h1 { margin-top: 8px; font: 300 52px/1 var(--cgl-serife); letter-spacing: -.022em; color: var(--cgl-tinte); }
 .cgl-kopf p { margin-top: 10px; font: 400 14px/1.4 var(--cgl-schrift); color: var(--cgl-leise); }
 .cgl-kopf-rechts { display: flex; align-items: center; gap: 18px; flex-wrap: wrap; padding-bottom: 4px; }
@@ -54,9 +54,9 @@
 .cgl-stand i { width: 7px; height: 7px; border-radius: 50%; background: var(--cgl-gruen); box-shadow: 0 0 0 0 rgba(22, 128, 60, .45); animation: cglPuls 3.2s ease-out infinite; }
 .cgl-link {
   appearance: none; border: 0; background: none; padding: 0; cursor: pointer; font: 400 13px/1.3 var(--cgl-schrift); color: var(--cgl-blau);
-  text-decoration: underline; text-decoration-color: rgba(29, 78, 216, .28); text-underline-offset: 4px; transition: text-decoration-color .2s;
+  text-decoration: underline; text-decoration-color: rgba(0, 0, 0, .14); text-underline-offset: 4px; transition: text-decoration-color .2s;
 }
-.cgl a.cgl-link { color: var(--cgl-blau); text-decoration: underline; text-decoration-color: rgba(29, 78, 216, .28); }
+.cgl a.cgl-link { color: var(--cgl-blau); text-decoration: underline; text-decoration-color: rgba(0, 0, 0, .14); }
 .cgl-link:hover, .cgl a.cgl-link:hover { text-decoration-color: currentColor; }
 .cgl-laedt { padding: 12px var(--cgl-rand) 40px; }
 .cgl-luecke { margin: 0 var(--cgl-rand) 14px; padding: 12px 16px; border-left: 2px solid var(--cgl-rot); background: rgba(180, 35, 24, .05); font-size: 13px; color: var(--cgl-tinte); }
@@ -77,14 +77,14 @@
 .cgl-wert {
   position: relative; overflow: hidden; border-radius: 22px; padding: 32px 34px 28px; color: #fff;
   background:
-    radial-gradient(60% 80% at 100% 0%, rgba(40, 141, 250, .34), rgba(40, 141, 250, 0) 62%),
-    radial-gradient(50% 70% at 0% 110%, rgba(29, 78, 216, .32), rgba(29, 78, 216, 0) 66%),
-    linear-gradient(140deg, #0a1930 0%, var(--cgl-navy) 58%, #183866 100%);
-  box-shadow: 0 28px 60px -34px rgba(11, 28, 54, .85), inset 0 1px 0 rgba(255, 255, 255, .12);
+    radial-gradient(60% 80% at 100% 0%, rgba(0, 0, 0, .17), rgba(0, 0, 0, 0) 62%),
+    radial-gradient(50% 70% at 0% 110%, rgba(0, 0, 0, .16), rgba(0, 0, 0, 0) 66%),
+    linear-gradient(140deg, #1d1d1f 0%, var(--cgl-navy) 58%, #1d1d1f 100%);
+  box-shadow: 0 28px 60px -34px #1d1d1f, inset 0 1px 0 rgba(255, 255, 255, .12);
 }
 .cgl-wert::after { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .07); }
 .cgl-wert-zahl { margin-top: 10px; font: 300 clamp(44px, 5.4vw, 72px)/1.02 var(--cgl-serife); letter-spacing: -.028em; font-variant-numeric: lining-nums tabular-nums; }
-.cgl-wert-satz { margin-top: 12px; max-width: 54ch; font: 400 13.5px/1.55 var(--cgl-schrift); color: rgba(226, 236, 255, .78); }
+.cgl-wert-satz { margin-top: 12px; max-width: 54ch; font: 400 13.5px/1.55 var(--cgl-schrift); color: rgba(255, 255, 255, .78); }
 .cgl-wert-satz b { font-weight: 500; color: #fff; }
 .cgl-wert-spalten { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin-top: 26px; border-top: 1px solid rgba(255, 255, 255, .14); }
 .cgl-wert-spalte { padding: 18px 20px 2px 0; }
@@ -92,20 +92,20 @@
 .cgl-wert-spalte > b { display: block; margin-top: 8px; font: 400 21px/1.2 var(--cgl-serife); letter-spacing: -.01em; }
 .cgl-wert-spalte dl { margin-top: 12px; display: grid; gap: 6px; }
 .cgl-wert-spalte dl div { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
-.cgl-wert-spalte dt { font: 400 12.5px/1.35 var(--cgl-schrift); color: rgba(226, 236, 255, .66); }
+.cgl-wert-spalte dt { font: 400 12.5px/1.35 var(--cgl-schrift); color: rgba(255, 255, 255, .66); }
 .cgl-wert-spalte dd { font: 400 14px/1.35 var(--cgl-schrift); color: #fff; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .cgl-wert-spalte dl div.summe { margin-top: 4px; padding-top: 8px; border-top: 1px solid rgba(255, 255, 255, .14); }
 .cgl-wert-spalte dl div.summe dd { font: 400 17px/1.2 var(--cgl-serife); font-variant-numeric: lining-nums tabular-nums; }
-.cgl-wert-spalte small { display: block; margin-top: 8px; font: 400 11.5px/1.4 var(--cgl-schrift); color: rgba(226, 236, 255, .58); }
+.cgl-wert-spalte small { display: block; margin-top: 8px; font: 400 11.5px/1.4 var(--cgl-schrift); color: rgba(255, 255, 255, .58); }
 
 .cgl-fix { border: 1px solid var(--cgl-linie); border-radius: 22px; padding: 28px 28px 22px; background: rgba(255, 255, 255, .78); display: flex; flex-direction: column; }
 .cgl-fix > header { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
 .cgl-fix-zahl { margin-top: 12px; display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 12px; }
 .cgl-fix-zahl b { font: 300 52px/1 var(--cgl-serife); letter-spacing: -.025em; color: var(--cgl-tinte); font-variant-numeric: lining-nums tabular-nums; }
 .cgl-fix-zahl span { font: 400 13.5px/1.4 var(--cgl-schrift); color: var(--cgl-leise); }
-.cgl-balken { position: relative; height: 6px; margin-top: 20px; border-radius: 3px; background: rgba(18, 40, 74, .08); }
+.cgl-balken { position: relative; height: 6px; margin-top: 20px; border-radius: 3px; background: rgba(0, 0, 0, .064); }
 .cgl-balken i { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 3px; transition: width 1.4s cubic-bezier(.2, .7, .2, 1); }
-.cgl-balken i.zugesagt { background: repeating-linear-gradient(120deg, rgba(29, 78, 216, .3) 0 4px, rgba(29, 78, 216, .14) 4px 8px); }
+.cgl-balken i.zugesagt { background: repeating-linear-gradient(120deg, rgba(0, 0, 0, .15) 0 4px, rgba(0, 0, 0, .07) 4px 8px); }
 .cgl-balken i.gedeckt { background: linear-gradient(90deg, var(--cgl-blau), var(--cgl-licht)); }
 .cgl-balken u { position: absolute; top: -5px; bottom: -5px; width: 1px; background: var(--cgl-tinte); text-decoration: none; }
 .cgl-fix-stand { margin-top: 16px; font: 400 14px/1.5 var(--cgl-schrift); color: var(--cgl-tinte); }
@@ -133,7 +133,7 @@
 
 /* ── Punkte (die einzige Farbe) ────────────────────────────────────────────── */
 .cgl-punkt { flex: none; width: 8px; height: 8px; border-radius: 50%; background: transparent; box-shadow: inset 0 0 0 1.5px var(--cgl-still); }
-.cgl-punkt.uns { background: var(--cgl-blau); box-shadow: 0 0 0 4px rgba(29, 78, 216, .13); }
+.cgl-punkt.uns { background: var(--cgl-blau); box-shadow: 0 0 0 4px rgba(0, 0, 0, .065); }
 .cgl-punkt.kunde, .cgl-punkt.amt, .cgl-punkt.partner { box-shadow: inset 0 0 0 1.5px var(--cgl-leise); }
 .cgl-punkt.wiedervorlage { background: var(--cgl-navy); box-shadow: none; }
 .cgl-punkt.ruhe { background: var(--cgl-gruen); box-shadow: none; }
@@ -171,9 +171,9 @@
 .cgl-feed-zahlen li { font-size: 12.5px; color: var(--cgl-leise); white-space: nowrap; }
 .cgl-feed-zahlen b { margin-right: 6px; font: 400 19px/1 var(--cgl-serife); color: var(--cgl-tinte); font-variant-numeric: lining-nums tabular-nums; }
 .cgl-feed-wahl { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
-.cgl-schalter { display: inline-flex; padding: 2px; border-radius: 9px; background: rgba(18, 40, 74, .06); }
+.cgl-schalter { display: inline-flex; padding: 2px; border-radius: 9px; background: rgba(0, 0, 0, .048); }
 .cgl-schalter button { appearance: none; border: 0; background: transparent; height: 28px; padding: 0 12px; border-radius: 7px; cursor: pointer; font: 400 12.5px/1 var(--cgl-schrift); color: var(--cgl-leise); transition: background .2s, color .2s; }
-.cgl-schalter button.an { background: #fff; color: var(--cgl-tinte); box-shadow: 0 1px 2px rgba(18, 40, 74, .14); }
+.cgl-schalter button.an { background: #fff; color: var(--cgl-tinte); box-shadow: 0 1px 2px rgba(0, 0, 0, .112); }
 .cgl-feed-tag { padding-top: 22px; }
 .cgl-feed-tag > header { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding-bottom: 8px; }
 .cgl-feed-tag h3 { font: 400 20px/1.2 var(--cgl-serife); letter-spacing: -.01em; color: var(--cgl-tinte); }
@@ -200,7 +200,7 @@
 .cgl-feed-zeile.leise .cgl-feed-text { color: var(--cgl-leise); }
 .cgl a.cgl-feed-ziel { align-self: center; font: 400 12px/1 var(--cgl-schrift); color: var(--cgl-blau); padding: 8px 2px 8px 8px; opacity: 0; transition: opacity .2s; white-space: nowrap; }
 .cgl-feed-zeile:hover .cgl-feed-ziel, .cgl a.cgl-feed-ziel:focus-visible { opacity: 1; }
-.cgl-feed-zeile:hover { background: rgba(18, 40, 74, .028); }
+.cgl-feed-zeile:hover { background: rgba(0, 0, 0, .022); }
 .cgl-feed-zeile.neu { animation: cglNeu 6s ease-out backwards; }
 .cgl-link.mehr { display: inline-block; margin: 6px 0 0 59px; }
 
@@ -214,10 +214,10 @@
 .cgl-karten { display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 16px; }
 .cgl-karte {
   display: flex; flex-direction: column; min-width: 0; padding: 22px 24px 20px; border-radius: 18px; background: #fff; border: 1px solid var(--cgl-linie);
-  box-shadow: 0 1px 2px rgba(18, 40, 74, .04), 0 18px 40px -32px rgba(18, 40, 74, .4); transition: box-shadow .35s, border-color .35s, transform .35s;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, .032), 0 18px 40px -32px rgba(0, 0, 0, .32); transition: box-shadow .35s, border-color .35s, transform .35s;
 }
-.cgl-karte:hover { border-color: var(--cgl-linie-2); box-shadow: 0 1px 2px rgba(18, 40, 74, .05), 0 26px 50px -30px rgba(18, 40, 74, .5); }
-.cgl-karte.markiert { border-color: var(--cgl-blau); box-shadow: 0 0 0 4px rgba(29, 78, 216, .12), 0 26px 50px -30px rgba(18, 40, 74, .5); }
+.cgl-karte:hover { border-color: var(--cgl-linie-2); box-shadow: 0 1px 2px rgba(0, 0, 0, .04), 0 26px 50px -30px rgba(0, 0, 0, .4); }
+.cgl-karte.markiert { border-color: var(--cgl-blau); box-shadow: 0 0 0 4px rgba(0, 0, 0, .06), 0 26px 50px -30px rgba(0, 0, 0, .4); }
 .cgl-karte > header { display: grid; grid-template-columns: 8px minmax(0, 1fr); gap: 2px 12px; align-items: start; }
 .cgl-karte > header .cgl-punkt { margin-top: 9px; }
 .cgl-karte h3 { font: 400 21px/1.2 var(--cgl-serife); letter-spacing: -.012em; color: var(--cgl-tinte); overflow-wrap: anywhere; }
@@ -238,19 +238,19 @@
   border: 1px solid var(--cgl-linie-2); background: transparent; color: var(--cgl-tinte); font: 400 13px/1 var(--cgl-schrift); white-space: nowrap;
   transition: border-color .2s, background .2s, color .2s;
 }
-.cgl-knopf:hover, .cgl a.cgl-knopf:hover { border-color: var(--cgl-navy); background: rgba(18, 40, 74, .03); }
-.cgl-knopf[aria-expanded="true"] { border-color: var(--cgl-navy); background: rgba(18, 40, 74, .05); }
+.cgl-knopf:hover, .cgl a.cgl-knopf:hover { border-color: var(--cgl-navy); background: rgba(0, 0, 0, .024); }
+.cgl-knopf[aria-expanded="true"] { border-color: var(--cgl-navy); background: rgba(0, 0, 0, .04); }
 /* Auch als Link (E-615): „.cgl a.cgl-knopf“ oben wiegt schwerer als „.voll“ allein. */
 .cgl-knopf.voll, .cgl a.cgl-knopf.voll { background: var(--cgl-navy); border-color: var(--cgl-navy); color: #fff; }
 .cgl-knopf.voll:hover, .cgl a.cgl-knopf.voll:hover { background: var(--cgl-tinte); }
 .cgl-knopf.klein { height: 30px; padding: 0 11px; font-size: 12.5px; border-radius: 8px; }
 /* Der eine Hauptknopf der Karte (Nachfassen): blau umrandet, ohne Fläche. */
 .cgl-knopf.haupt { border-color: var(--cgl-blau); color: var(--cgl-blau); }
-.cgl-knopf.haupt:hover, .cgl-knopf.haupt[aria-expanded="true"] { border-color: var(--cgl-blau); background: rgba(29, 78, 216, .06); }
+.cgl-knopf.haupt:hover, .cgl-knopf.haupt[aria-expanded="true"] { border-color: var(--cgl-blau); background: rgba(0, 0, 0, .03); }
 .cgl-knopf:disabled { opacity: .5; cursor: default; }
 .cgl-meilenstein { margin-top: 16px; padding-top: 12px; border-top: 1px solid var(--cgl-linie); font-size: 12.5px; line-height: 1.5; color: var(--cgl-leise); }
 .cgl-meilenstein b { font-weight: 500; color: var(--cgl-tinte); }
-.cgl .cgl-meilenstein a { color: var(--cgl-blau); text-decoration: underline; text-decoration-color: rgba(29, 78, 216, .28); text-underline-offset: 3px; white-space: nowrap; }
+.cgl .cgl-meilenstein a { color: var(--cgl-blau); text-decoration: underline; text-decoration-color: rgba(0, 0, 0, .14); text-underline-offset: 3px; white-space: nowrap; }
 
 /* ── News: Kurs links, Meldungen rechts ────────────────────────────────────── */
 .cgl-news { display: grid; grid-template-columns: minmax(260px, 330px) minmax(0, 1fr); gap: 40px; padding-top: 24px; align-items: start; }
@@ -260,7 +260,7 @@
 .cgl-kurs-satz { margin-top: 8px; font-size: 13px; color: var(--cgl-leise); font-variant-numeric: tabular-nums; }
 .cgl-kurs-linie { display: block; width: 100%; height: 64px; margin-top: 18px; overflow: visible; }
 .cgl-kurs-linie .strich { fill: none; stroke: var(--cgl-blau); stroke-width: 1.5; vector-effect: non-scaling-stroke; stroke-linejoin: round; stroke-linecap: round; }
-.cgl-kurs-linie .flaeche { fill: rgba(29, 78, 216, .07); stroke: none; }
+.cgl-kurs-linie .flaeche { fill: rgba(0, 0, 0, .035); stroke: none; }
 .cgl-kurs-linie .punkt { fill: var(--cgl-blau); }
 .cgl-kurs dl { margin-top: 14px; border-top: 1px solid var(--cgl-linie); }
 .cgl-kurs dl div { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding: 8px 0; border-bottom: 1px solid var(--cgl-linie); }
@@ -272,7 +272,7 @@
 .cgl-news-filter button { appearance: none; height: 30px; padding: 0 12px; border-radius: 8px; border: 1px solid var(--cgl-linie); background: transparent; cursor: pointer; font: 400 12.5px/1 var(--cgl-schrift); color: var(--cgl-leise); transition: border-color .2s, color .2s, background .2s; }
 .cgl-news-filter button em { margin-left: 7px; font-style: normal; color: var(--cgl-still); font-variant-numeric: tabular-nums; }
 .cgl-news-filter button:hover { border-color: var(--cgl-linie-2); color: var(--cgl-tinte); }
-.cgl-news-filter button.an { border-color: var(--cgl-navy); color: var(--cgl-tinte); background: rgba(18, 40, 74, .04); }
+.cgl-news-filter button.an { border-color: var(--cgl-navy); color: var(--cgl-tinte); background: rgba(0, 0, 0, .032); }
 .cgl-news-zeile { padding: 20px 0; border-bottom: 1px solid var(--cgl-linie); }
 .cgl-news-kopf { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; font-size: 12px; color: var(--cgl-still); }
 .cgl-news-kopf time { color: var(--cgl-tinte); font-variant-numeric: tabular-nums; }
@@ -301,7 +301,7 @@
 .cgl .cgl-steuer-form input { width: 84px; height: 32px; text-align: right; }
 .cgl-steuer-wege ul { margin-top: 8px; border-top: 1px solid var(--cgl-linie); }
 .cgl .cgl-steuer-wege li a { display: grid; grid-template-columns: minmax(150px, 220px) minmax(0, 1fr) 18px; gap: 4px 18px; align-items: baseline; padding: 14px 4px 14px 0; border-bottom: 1px solid var(--cgl-linie); transition: background .2s, padding .25s; }
-.cgl .cgl-steuer-wege li a:hover { background: rgba(18, 40, 74, .028); padding-left: 8px; }
+.cgl .cgl-steuer-wege li a:hover { background: rgba(0, 0, 0, .022); padding-left: 8px; }
 .cgl-steuer-wege li b { font: 400 17px/1.3 var(--cgl-serife); color: var(--cgl-tinte); }
 .cgl-steuer-wege li span { font-size: 13px; color: var(--cgl-leise); }
 .cgl-steuer-wege li i { font-style: normal; color: var(--cgl-blau); text-align: right; }
@@ -319,7 +319,7 @@
 }
 .cgl input { height: 40px; padding: 0 12px; }
 .cgl textarea { resize: vertical; min-height: 84px; }
-.cgl input:focus, .cgl textarea:focus { outline: none; border-color: var(--cgl-blau); box-shadow: 0 0 0 3px rgba(29, 78, 216, .12); }
+.cgl input:focus, .cgl textarea:focus { outline: none; border-color: var(--cgl-blau); box-shadow: 0 0 0 3px rgba(0, 0, 0, .06); }
 .cgl input:disabled { background: transparent; color: var(--cgl-still); }
 .cgl input::placeholder, .cgl textarea::placeholder { color: var(--cgl-still); }
 /* Vorschau einer Mail (Nachfassen): Kopfzeilen als Liste, der Text wie getippt. */
@@ -337,14 +337,14 @@
 .cgl-form-hinweis { margin-top: 10px; font-size: 12.5px; color: var(--cgl-leise); }
 .cgl-form-fuss { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
 .cgl-schnell { display: flex; flex-wrap: wrap; gap: 4px 12px; margin-right: auto; }
-.cgl-schnell button { appearance: none; border: 0; background: none; padding: 6px 0; cursor: pointer; font: 400 12.5px/1 var(--cgl-schrift); color: var(--cgl-blau); text-decoration: underline; text-decoration-color: rgba(29, 78, 216, .28); text-underline-offset: 4px; }
+.cgl-schnell button { appearance: none; border: 0; background: none; padding: 6px 0; cursor: pointer; font: 400 12.5px/1 var(--cgl-schrift); color: var(--cgl-blau); text-decoration: underline; text-decoration-color: rgba(0, 0, 0, .14); text-underline-offset: 4px; }
 
 .cgl-fuss { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 24px; margin: 44px var(--cgl-rand) 0; padding: 18px 0 22px; border-top: 1px solid var(--cgl-linie); font-size: 12.5px; color: var(--cgl-still); }
 .cgl .cgl-fuss a { color: var(--cgl-leise); text-decoration: underline; text-decoration-color: var(--cgl-linie-2); text-underline-offset: 4px; }
 
 /* ── Bewegung: einmal einblenden, nur „backwards“ (sonst steht der Endzustand als Stil) ───────────── */
 @keyframes cglAuf { from { opacity: 0; transform: translateY(14px); } }
-@keyframes cglNeu { from { background: rgba(40, 141, 250, .16); } to { background: rgba(40, 141, 250, 0); } }
+@keyframes cglNeu { from { background: rgba(0, 0, 0, .08); } to { background: rgba(0, 0, 0, 0); } }
 @keyframes cglPuls { 0% { box-shadow: 0 0 0 0 rgba(22, 128, 60, .45); } 70%, 100% { box-shadow: 0 0 0 7px rgba(22, 128, 60, 0); } }
 .cgl-kopf, .cgl-wege, .cgl-wert, .cgl-fix, .cgl-mitte > *, .cgl > .cgl-blatt > .cgl-abschnitt { animation: cglAuf .8s cubic-bezier(.2, .7, .2, 1) backwards; }
 .cgl-wege { animation-delay: .06s; }
@@ -397,7 +397,7 @@
   .cgl-wege button { height: 48px; }
   .cgl-feed-zeile { grid-template-columns: 38px 9px minmax(0, 1fr); padding-right: 0; }
   .cgl-feed-liste::before { left: 51.5px; }
-  .cgl a.cgl-feed-ziel { grid-column: 3; opacity: 1; padding: 6px 0 2px 4px; justify-self: start; text-decoration: underline; text-decoration-color: rgba(29, 78, 216, .28); text-underline-offset: 4px; }
+  .cgl a.cgl-feed-ziel { grid-column: 3; opacity: 1; padding: 6px 0 2px 4px; justify-self: start; text-decoration: underline; text-decoration-color: rgba(0, 0, 0, .14); text-underline-offset: 4px; }
   .cgl-link.mehr { margin-left: 57px; padding: 8px 0; }
   .cgl-wartet-zeile { grid-template-columns: 8px minmax(0, 1fr); }
   .cgl-wartet-zeile > .cgl-knopf { grid-column: 2; grid-row: auto; justify-self: start; margin-top: 8px; }

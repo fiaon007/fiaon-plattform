@@ -57,8 +57,20 @@
 //      was fehlt.
 //   3. VORHER stand erst NACH dem Anlegen da, dass ohne Paket keine Bestellung
 //      entsteht. NACHHER steht es VOR dem Klick — mit dem Ausweg dazu.
+//
+// ═══ E-567 (09.12.2026): RÜCKMELDUNGEN IM BILD ══════════════════════════════
+// Justin: „jeder Knopf, jedes Eingabefeld … 100 % funktionieren … achte auch auf Scrollfehler“.
+// VORHER: Der Knopf „Kunde anlegen“ stand unten; nach dem Anlegen wurde der ganze Kasten zur Erfolgsansicht mit
+//   dem Kopf OBEN — kein Scrollen, keine Meldung. Die Meldungen der Schritte (z. B. „Terminlink senden“ in
+//   Schritt 2) standen über Schritt 1. „Kopiert“ erschien auch, wenn das Kopieren scheiterte.
+// NACHHER: Nach dem Anlegen rollt die Erfolgsansicht an ihren Anfang und eine Meldung steht im Bild (useMeldung).
+//   Jede Rückmeldung steht DIREKT unter dem Knopf ihres Schritts. Kopieren meldet ehrlich, ob es geklappt hat.
+//   Ein Fehler beim Anlegen steht über dem Knopf, die Stelle rollt ins Bild. Felder mit Lücke tragen aria-invalid.
+//   Neu: `hell` (die Pipeline im neuen Office) färbt die Zeile unter dem Geburtsdatum für hellen Grund.
+//   Klassen, Texte, Aufrufe (Pfad, Körper) und Prüfungen sind unverändert — /agent/kunden-alt sieht aus wie bisher.
 // ═══════════════════════════════════════════════════════════════════════════
-import { useEffect, useState, type MouseEvent } from "react";
+import { useEffect, useRef, useState, type MouseEvent } from "react";
+import { useMeldung } from "@/pages/agent/OfficeNeuRahmen";
 import { LABEL_VERTRIEB } from "@shared/fiaon-zustaendigkeit-text";
 import { AUSKUNFT_PREISE_CENTS, istAuskunftSchluessel } from "@shared/fiaon-auskunft";
 import { GeburtsdatumFeld, useGeburtsdatum } from "@/components/GeburtsdatumFeld";
@@ -104,6 +116,20 @@ function akteWeg(personId: number | null | undefined, ref: string | null | undef
   return `/agent/kunden${ref ? `?ref=${encodeURIComponent(String(ref))}` : ""}`;
 }
 
+/** In die Zwischenablage — mit Rückfall für ältere Browser. true = es hat geklappt (E-567: ehrlich melden). */
+async function inZwischenablage(text: string): Promise<boolean> {
+  try { await navigator.clipboard.writeText(text); return true; } catch { /* Rückfall */ }
+  try {
+    const feld = document.createElement("textarea");
+    feld.value = text; feld.style.position = "fixed"; feld.style.opacity = "0";
+    document.body.appendChild(feld); feld.select();
+    const ok = document.execCommand("copy");
+    document.body.removeChild(feld);
+    return ok;
+  } catch { return false; }
+}
+const ohneBewegung = () => typeof window !== "undefined" && !!window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+
 async function ruf(pfad: string, koerper?: unknown): Promise<any> {
   const r = await fetch(`/api/fiaon${pfad}`, {
     method: "POST", credentials: "include",
@@ -113,7 +139,7 @@ async function ruf(pfad: string, koerper?: unknown): Promise<any> {
   return (await r?.json().catch(() => null)) ?? { ok: false, error: "Nicht erreichbar." };
 }
 
-export function KundeAnlegen({ offen, aufKlappen, fertig, aufAkte }: {
+export function KundeAnlegen({ offen, aufKlappen, fertig, aufAkte, hell = false }: {
   offen: boolean;
   aufKlappen: (v: boolean) => void;
   /** Wird nach erfolgreicher Anlage gerufen, damit die Liste neu lädt. */
@@ -124,7 +150,12 @@ export function KundeAnlegen({ offen, aufKlappen, fertig, aufAkte }: {
    * ist „Zur Akte“ weiterhin ein echtes a-Element mit href.
    */
   aufAkte?: (personId: number) => void;
+  /** E-567: steht auf hellem Grund (Pipeline im neuen Office) — nur die Farben der Geburtsdatum-Zeile ändern sich. */
+  hell?: boolean;
 }) {
+  const melden = useMeldung();
+  const tafel = useRef<HTMLDivElement>(null);
+  const fehlerRef = useRef<HTMLParagraphElement>(null);
   const [pakete, setPakete] = useState<Paket[]>([]);
   const [f, setF] = useState({
     firstName: "", lastName: "", email: "", phone: "",
@@ -141,7 +172,12 @@ export function KundeAnlegen({ offen, aufKlappen, fertig, aufAkte }: {
   const [erfolg, setErfolg] = useState<any>(null);
   const [kopiert, setKopiert] = useState<string | null>(null);
   const [terminLink, setTerminLink] = useState<string | null>(null);
-  const [meldung, setMeldung] = useState<string | null>(null);
+  // E-567: die Rückmeldung gehört zu ihrem Schritt (1 = Zahlungsdaten, 2 = Termin) — sie steht unter dessen Knöpfen.
+  const [meldung, setMeldungRoh] = useState<{ schritt: 1 | 2; text: string; art: "gut" | "fehler" } | null>(null);
+  const setMeldung = (m: { schritt: 1 | 2; text: string; art: "gut" | "fehler" } | null) => {
+    setMeldungRoh(m);
+    if (m) melden(m.text, m.art);
+  };
 
   // ── DER KATALOG ─────────────────────────────────────────────────────────
   useEffect(() => {
@@ -179,16 +215,32 @@ export function KundeAnlegen({ offen, aufKlappen, fertig, aufAkte }: {
       // Bei 409 kommen Kandidaten mit — sie gehören in die Anzeige.
       if (j?.vorschlag) setTreffer([j.vorschlag]);
       if (Array.isArray(j?.kandidaten)) setTreffer(j.kandidaten);
+      // E-567: Der Fehler steht über dem Knopf — die Stelle rollt ins Bild, dazu die Meldung im Bild.
+      melden(`Nicht angelegt: ${String(j?.error ?? "Unbekannter Fehler")}`, "fehler");
+      window.setTimeout(() => { fehlerRef.current?.scrollIntoView({ block: "center", behavior: ohneBewegung() ? "auto" : "smooth" }); fehlerRef.current?.focus({ preventScroll: true }); }, 30);
       return;
     }
     setErfolg(j);
     fertig?.(String(j.ref), j.personId != null ? Number(j.personId) : null);
   };
+  // E-567: Nach dem Anlegen rollt die Tafel an ihren Anfang (dort steht „ist angelegt“ und Schritt 1) — und die Meldung steht im Bild.
+  useEffect(() => {
+    if (!erfolg) return;
+    melden(`${erfolg.name ?? "Der Kunde"} ist angelegt. Jetzt die drei Schritte.`);
+    // Der Knopf „Kunde anlegen“ ist mit dem Formular weg — der Fokus geht auf die Tafel (sonst stünde er im Nichts).
+    window.requestAnimationFrame(() => { tafel.current?.scrollIntoView({ block: "start", behavior: ohneBewegung() ? "auto" : "smooth" }); tafel.current?.focus({ preventScroll: true }); });
+  }, [erfolg]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  const kopieren = async (text: string, was: string) => {
-    await navigator.clipboard.writeText(text).catch(() => {});
+  const kopieren = async (text: string, was: string): Promise<boolean> => {
+    const ok = await inZwischenablage(text);
+    if (!ok) {
+      // E-567: VORHER stand „Kopiert“ auch, wenn es scheiterte.
+      setMeldung({ schritt: was === "termin" ? 2 : 1, art: "fehler", text: "Kopieren ging nicht – dein Browser hat es nicht erlaubt. Markier den Text bitte von Hand." });
+      return false;
+    }
     setKopiert(was);
     setTimeout(() => setKopiert((k) => (k === was ? null : k)), 1600);
+    return true;
   };
 
   const zuruecksetzen = () => {
@@ -253,7 +305,7 @@ export function KundeAnlegen({ offen, aufKlappen, fertig, aufAkte }: {
        Sortier-Auswahl der Seite und getByPlaceholder("E-Mail") zusätzlich das
        Suchfeld — zwei Fehlalarme, die wie Fehler aussahen. (Dieselbe Lehre wie
        am 20.08.2026: Wer eine Tafel prüft, misst IN der Tafel.) */
-    <div data-fiaon="kunde-anlegen" className="pi-anl">
+    <div data-fiaon="kunde-anlegen" className="pi-anl" ref={tafel} tabIndex={-1}>
       <div className="pi-anl-kopf">
         <div>
           <span className="pi-pille">{erfolg ? "Angelegt" : "Neuer Kunde"}</span>
@@ -308,7 +360,6 @@ export function KundeAnlegen({ offen, aufKlappen, fertig, aufAkte }: {
             </div>
           )}
 
-          {meldung && <p className="pi-meldung">{meldung}</p>}
 
           {/* ── 1. ZAHLUNGSDATEN ──────────────────────────────────────────── */}
           {erfolg.zahlungsreferenz && (
@@ -331,8 +382,8 @@ export function KundeAnlegen({ offen, aufKlappen, fertig, aufAkte }: {
                           const j = await ruf(`/agent/customers/${encodeURIComponent(erfolg.ref)}/send-payment-email`);
                           setLaeuft(false);
                           setMeldung(j?.ok
-                            ? "Zahlungsdaten sind unterwegs."
-                            : `Die Mail ging nicht raus: ${j?.error ?? "unbekannt"}`);
+                            ? { schritt: 1, art: "gut", text: "Zahlungsdaten sind unterwegs." }
+                            : { schritt: 1, art: "fehler", text: `Die Mail ging nicht raus: ${j?.error ?? "unbekannt"}` });
                         }}
                         className={erfolg.zahlungsseite ? "pi-knopf still gross" : "pi-knopf gross"}>
                   {erfolg.zahlungsseite ? "Zahlungsdaten erneut senden" : "Zahlungsdaten senden"}
@@ -342,14 +393,14 @@ export function KundeAnlegen({ offen, aufKlappen, fertig, aufAkte }: {
                     Telefon mitschreiben wollen. Ohne diesen Knopf tippt der
                     Agent den Verwendungszweck ab — und vertippt sich. */}
                 <button type="button"
-                        onClick={() => kopieren(
+                        onClick={() => void kopieren(
                           // Vom Server, mit IBAN — der frühere Text hier hatte keine,
                           // und ein Kunde konnte damit nicht überweisen.
                           (erfolg.zahlungsKlartext
                             ?? `FIAON — Zahlungsdaten\nVerwendungszweck: ${erfolg.zahlungsreferenz}\n`
                               + (erfolg.paket ? `Betrag: ${euro(erfolg.paket.preisEuro)}\n` : ""))
                           + `\nRechnung: ${window.location.origin}${erfolg.weiter?.rechnung ?? ""}`,
-                          "zahlung")}
+                          "zahlung").then((ok) => { if (ok) setMeldung({ schritt: 1, art: "gut", text: "Zahlungsdaten kopiert – mit IBAN und Verwendungszweck, bereit für WhatsApp." }); })}
                         className="pi-knopf still gross">
                   {kopiert === "zahlung" ? "Kopiert" : "Zahlungsdaten kopieren"}
                 </button>
@@ -360,6 +411,9 @@ export function KundeAnlegen({ offen, aufKlappen, fertig, aufAkte }: {
                   </a>
                 )}
               </div>
+              {meldung?.schritt === 1 && (
+                <p className={`pi-meldung pi-anl-rueck${meldung.art === "gut" ? " gut" : " schlecht"}`} role={meldung.art === "gut" ? "status" : "alert"}>{meldung.text}</p>
+              )}
             </div>
           )}
 
@@ -379,8 +433,8 @@ export function KundeAnlegen({ offen, aufKlappen, fertig, aufAkte }: {
                         setLaeuft(false);
                         if (j?.link) setTerminLink(String(j.link));
                         setMeldung(j?.ok
-                          ? `Terminlink ist unterwegs${j.an ? ` an ${j.an}` : ""}.`
-                          : `${j?.error ?? "Der Versand ging nicht."}`);
+                          ? { schritt: 2, art: "gut", text: `Terminlink ist unterwegs${j.an ? ` an ${j.an}` : ""}.` }
+                          : { schritt: 2, art: "fehler", text: `${j?.error ?? "Der Versand ging nicht."}` });
                       }}
                       className="pi-knopf gross">
                 Terminlink senden
@@ -391,9 +445,9 @@ export function KundeAnlegen({ offen, aufKlappen, fertig, aufAkte }: {
                           { senden: false });
                         if (j?.link) {
                           setTerminLink(String(j.link));
-                          await kopieren(String(j.link), "termin");
+                          if (await kopieren(String(j.link), "termin")) setMeldung({ schritt: 2, art: "gut", text: "Terminlink kopiert – du kannst ihn jetzt einfügen." });
                         } else {
-                          setMeldung(String(j?.error ?? "Kein Link verfügbar."));
+                          setMeldung({ schritt: 2, art: "fehler", text: String(j?.error ?? "Kein Link verfügbar.") });
                         }
                       }}
                       className="pi-knopf still gross">
@@ -401,6 +455,9 @@ export function KundeAnlegen({ offen, aufKlappen, fertig, aufAkte }: {
               </button>
             </div>
             {terminLink && <p className="pi-anl-link">{terminLink}</p>}
+            {meldung?.schritt === 2 && (
+              <p className={`pi-meldung pi-anl-rueck${meldung.art === "gut" ? " gut" : " schlecht"}`} role={meldung.art === "gut" ? "status" : "alert"}>{meldung.text}</p>
+            )}
           </div>
 
           {/* ── 3. WEITER ─────────────────────────────────────────────────── */}
@@ -439,7 +496,7 @@ export function KundeAnlegen({ offen, aufKlappen, fertig, aufAkte }: {
               <label className={`pi-anl-feld${mailKlemmt ? " klemmt" : ""}`}>
                 <span>E-Mail</span>
                 <input value={f.email} onChange={(e) => setF({ ...f, email: e.target.value })}
-                       placeholder="E-Mail" type="email" inputMode="email" className="pi-eingabe" />
+                       placeholder="E-Mail" type="email" inputMode="email" className="pi-eingabe" aria-invalid={mailKlemmt || undefined} />
                 {mailKlemmt && (
                   <em>Noch keine vollständige Adresse — es fehlt das @ oder die Endung.</em>
                 )}
@@ -447,7 +504,7 @@ export function KundeAnlegen({ offen, aufKlappen, fertig, aufAkte }: {
               <label className={`pi-anl-feld${nummerKlemmt ? " klemmt" : ""}`}>
                 <span>Telefon</span>
                 <input value={f.phone} onChange={(e) => setF({ ...f, phone: e.target.value })}
-                       placeholder="Telefon" type="tel" inputMode="tel" className="pi-eingabe" />
+                       placeholder="Telefon" type="tel" inputMode="tel" className="pi-eingabe" aria-invalid={nummerKlemmt || undefined} />
                 {nummerKlemmt && (
                   <em>
                     Zu kurz: {nummerZiffern} von mindestens {NUMMER_MINDEST} Ziffern. Mit 0
@@ -586,13 +643,14 @@ export function KundeAnlegen({ offen, aufKlappen, fertig, aufAkte }: {
                 <div className="pi-anl-feld">
                   <span>Geburtsdatum</span>
                   <GeburtsdatumFeld teile={geb.teile} onTeile={geb.setTeile} kontext="akte" ergebnis={geb.erg}
-                                    bestaetigt={geb.bestaetigt} onBestaetigen={geb.bestaetigen} variante="office" />
+                                    bestaetigt={geb.bestaetigt} onBestaetigen={geb.bestaetigen} variante="office"
+                                    zeilenFarben={hell ? { gut: "#6e6e73", warn: "#c03a3f" } : undefined} />
                 </div>
               </div>
             </div>
           </details>
 
-          {fehler && <p className="pi-fehler">{fehler}</p>}
+          {fehler && <p className="pi-fehler" role="alert" ref={fehlerRef} tabIndex={-1}>{fehler}</p>}
 
           <div className="pi-anl-fuss">
             <button type="button" onClick={() => void anlegen()} disabled={!kannAnlegen}

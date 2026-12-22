@@ -8,10 +8,12 @@
 // Global-Kunden sehen den Grund statt der Maske. FIAON empfiehlt nichts: Die Maske fragt nur das Thema.
 // Regeln: shared/fiaon-koop-lieferung.ts · Server: server/lib/fiaon-koop-lieferung.ts.
 // ═══════════════════════════════════════════════════════════════════════════
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { api } from "@/pages/agent/shared";
 import { koopEinwilligungText, koopTerminArtText, type KoopLieferStand } from "@shared/fiaon-koop-lieferung";
 import "@/styles/office-koop.css";
+// E-567: im neuen Office rollt die Maske ins Bild, wenn sie aufgeht (die Teile der Kundenakte).
+import { useInsBild } from "@/pages/agent/kundenakte-teile";
 
 type Melden = (art: "gut" | "schlecht" | "info", titel: string, text?: string) => void;
 interface Slot { iso: string; tag: string; zeit: string; text: string }
@@ -43,6 +45,8 @@ export function PartnerTerminKarte({ personId, melden }: { personId: number; mel
   const [slot, setSlot] = useState("");
   const [art, setArt] = useState("");
   const [notiz, setNotiz] = useState("");
+  const maskeRef = useRef<HTMLDivElement | null>(null);
+  useInsBild(offen, maskeRef);
 
   const laden = useCallback(async () => {
     const r = await api(`/agent/kunden/${personId}/koop`);
@@ -115,7 +119,7 @@ export function PartnerTerminKarte({ personId, melden }: { personId: number; mel
       )}
 
       {offen && !k.sperren.length && (
-        <div className="kp-maske">
+        <div className="kp-maske" ref={maskeRef}>
           {lage.partner.length > 1 && (
             <label className="kp-feld">Partner
               <select className="pi-eingabe" value={angebotId ?? ""} onChange={(e) => setAngebotId(Number(e.target.value))}>

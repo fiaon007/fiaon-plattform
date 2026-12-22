@@ -41,7 +41,7 @@ export function MeldungAnbieter({ children }: { children: ReactNode }) {
   }, []);
   const melden = useCallback((text: string, art: MeldungArt = "gut") => {
     const id = naechste.current++;
-    setMeldungen((l) => [...l.slice(-2), { id, text, art, geht: false }]);
+    setMeldungen((l) => [...(art === "gut" ? l.filter((m) => m.art !== "fehler") : l).slice(-2), { id, text, art, geht: false }]);
     window.setTimeout(() => schliessen(id), art === "fehler" ? 7000 : 4200);
   }, [schliessen]);
   return <MeldungCtx.Provider value={melden}>{children}<Meldungen liste={meldungen} schliessen={schliessen} /></MeldungCtx.Provider>;
@@ -152,7 +152,7 @@ export function NeuRahmen(p: NeuRahmenProps) {
   }, []);
   const melden = useCallback((text: string, art: MeldungArt = "gut") => {
     const id = naechste.current++;
-    setMeldungen((l) => [...l.slice(-2), { id, text, art, geht: false }]);
+    setMeldungen((l) => [...(art === "gut" ? l.filter((m) => m.art !== "fehler") : l).slice(-2), { id, text, art, geht: false }]);
     window.setTimeout(() => schliessen(id), art === "fehler" ? 7000 : 4200);
   }, [schliessen]);
 

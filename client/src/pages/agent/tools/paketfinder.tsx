@@ -38,17 +38,23 @@
 // links unter den Fragen (so bleibt der Vorschlag rechts wirklich stehen; einspaltig bleibt die Reihenfolge Fragen →
 // Vorschlag → Sätze), „ändern“ rollt nur so weit wie nötig, und jedes neue Paket wird gezeigt, wenn es außer Sicht ist —
 // nie während du den Regler ziehst.
+//
+// E-567 Prüfung 2 (19.12.2026): VORHER rollte „Budget · ändern“ am Handy den Regler genau unter die Meldung oben (die
+// Zahl „80 €“ war verdeckt); die Budget-Zeile stand ganz unten im Vorschlag (am Rechner unter der Meldung, am Handy sah
+// man nie, dass die Vorgabe 80 € das Paket senken kann); die Tab-Taste sprang einspaltig vom Regler über den ganzen
+// Vorschlag zu den Sätzen. NACHHER: Sprung unter die Meldung; „Budget … (Vorgabe) · ändern“ steht oben im Vorschlag;
+// die drei Sätze stehen im Code HINTER dem Vorschlag (am Rechner stellt das Grid sie links unter die Fragen).
 // ═══════════════════════════════════════════════════════════════════════════
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "wouter";
 import { ChevronLeft, Copy, Check, ArrowUpRight } from "lucide-react";
 import { AgentShell, api } from "../shared";
-import { useNeueSeite, useMeldung, Seite, Seitenkopf, Karte, ohneBewegung } from "../office-neu/bausteine";
+import { useNeueSeite, useMeldung, Seite, Seitenkopf, Karte } from "../office-neu/bausteine";
 import { PAKETE, type Paket } from "@shared/fiaon-pakete";
 import { AUSKUNFT_PREISE_CENTS, auskunftSchluessel, euroText } from "@shared/fiaon-auskunft";
 import { FESTE_SAETZE, SAETZE_BETRAEGE, WEITERE_SAETZE } from "@shared/fiaon-global-saetze";
 import { globalStartUrl } from "@shared/fiaon-global-wege";
-import { ToolsReiter, WahlKarte, Frage, Betrag, Haken, Leerstand, markieren, useErgebnisZeigen, useObenBeiWechsel, KOPIER_FEHLER } from "./tools-teile";
+import { ToolsReiter, WahlKarte, Frage, Betrag, Haken, Leerstand, markieren, useErgebnisZeigen, useObenBeiWechsel, rollenUnterMeldungen, KOPIER_FEHLER } from "./tools-teile";
 
 // E-556: das eine Produkt von FIAON Global — Beträge aus der Preisquelle, Sätze aus dem Sprachleitfaden.
 const GL_BETRAG = SAETZE_BETRAEGE.de;
@@ -171,8 +177,9 @@ function PaketfinderInnen() {
   useObenBeiWechsel(ergebnisRef, `${art}-${e?.paket.key ?? ""}`);
   // Prüfrunde: VORHER block "center" — der Regler kam in die Mitte, Paket und Rate rutschten oben aus dem Bild.
   // NACHHER nur so weit wie nötig (steht er schon im Bild, rollt nichts).
+  // Prüfung 2: unter offene Meldungen (am Handy oben) — sonst lag die Meldung über der Zahl, die du gerade einstellst.
   const budgetAendern = () => {
-    budgetRef.current?.scrollIntoView({ block: "nearest", behavior: ohneBewegung() ? "auto" : "smooth" });
+    rollenUnterMeldungen(budgetRef.current, "nearest");
     window.setTimeout(() => reglerRef.current?.focus({ preventScroll: true }), 250);
   };
   const offen = [!ziel && "Ziel des Kunden", !negativ && "Negativeinträge", !dringlich && "Dringlichkeit"].filter(Boolean) as string[];
@@ -186,7 +193,7 @@ function PaketfinderInnen() {
         <ToolsReiter aktiv="/agent/tools/paketfinder" />
 
         {/* Prüfrunde: Am Rechner stehen links die Fragen UND die drei Sätze — so ist die linke Spalte länger als der Vorschlag,
-            und der Vorschlag bleibt rechts wirklich stehen. Einspaltig ordnet das CSS: Fragen → Vorschlag → Sätze. */}
+            und der Vorschlag bleibt rechts wirklich stehen. Einspaltig: Fragen → Vorschlag → Sätze (so steht es auch im Code). */}
         <div className="r-tools-spalten r-tools-spalten-paket">
           <div className="r-tools-spalte r-tools-spalte-links">
           <Karte titel="Deine Fragen" hinweis={art === "privat" ? "Tipp an, was der Kunde sagt. Der Vorschlag rechnet sofort mit." : "Für Unternehmen gibt es ein Produkt – du siehst es im Vorschlag."} i={0} className="r-tools-karte-fragen">
@@ -243,26 +250,6 @@ function PaketfinderInnen() {
               </>)}
             </div>
           </Karte>
-
-          {e && (
-            <Karte titel="Drei Sätze fürs Gespräch" hinweis="Kunde wird gesiezt · zum Vorlesen oder Kopieren" i={2} className="r-tools-karte-saetze">
-              <div className="r-tools-saetze">
-                {saetze.map((x, i) => (
-                  <div key={x.t} className="r-tools-satz" style={{ ["--i" as any]: i }}>
-                    <div className="r-tools-satz-kopf"><small>{x.t}</small><span>{i + 1} von 3</span></div>
-                    <p ref={(el) => { satzRefs.current[i] = el; }}>{x.s}</p>
-                    <div className="r-tools-satz-fuss">
-                      {kopierFehler === i && <span className="on-fehlertext" role="alert">{KOPIER_FEHLER}</span>}
-                      <button type="button" className={`r-tools-kopier${kopiert === i ? " kopiert" : ""}`} onClick={() => void kopieren(i, x.s)} aria-label={`Satz „${x.t}“ kopieren`}>
-                        {kopiert === i ? <><Check size={14} aria-hidden="true" /> Kopiert</> : <><Copy size={14} strokeWidth={1.75} aria-hidden="true" /> Kopieren</>}
-                      </button>
-                    </div>
-                  </div>
-                ))}
-              </div>
-              <p className="r-tools-fussnote r-tools-fussnote-abstand">Preise kommen aus dem FIAON-Katalog, dein Provisionssatz aus deinen Einstellungen. Über Konto, Karte und Rahmen entscheidet immer die Bank – das sagst du dem Kunden auch so.</p>
-            </Karte>
-          )}
           </div>
 
           {/* Die Seitenspalte heißt wie im Arbeitsplatz „…-akte“: Sie bleibt am Rechner in ihrer Spalte stehen (Bauanleitung §4). */}
@@ -324,6 +311,9 @@ function PaketfinderInnen() {
                   </div>
                 </div>
                 <div className="r-tools-details">
+                  {/* Prüfung 2: VORHER ganz unten (am Rechner unter der Meldung; am Handy sah man nie, dass die Vorgabe 80 € das
+                      Paket senken kann). NACHHER direkt unter dem Vorschlag, mit „(Vorgabe)“, solange niemand es verstellt hat. */}
+                  <button type="button" className="r-tools-textknopf r-tools-budget-knopf" onClick={budgetAendern} title="Springt zum Regler „Budget im Monat“ unter den Fragen">Budget {budget} € im Monat{budget === 80 ? " (Vorgabe)" : ""} · ändern</button>
                   {satzFehlt && <p className="r-tools-tipp"><i className="on-punkt-farbe warn" aria-hidden="true" />Provision mit der Vorgabe {Math.round(satz * 100)}&nbsp;% gerechnet – dein persönlicher Satz war gerade nicht abrufbar. Lad die Seite neu, dann versucht das Werkzeug es noch einmal.</p>}
                   {e.budgetHinweis && <p className="r-tools-hinweiszeile"><i className="on-punkt-farbe warn" aria-hidden="true" /><span>{e.budgetHinweis}</span></p>}
                   <section className="r-tools-abschnitt">
@@ -346,11 +336,32 @@ function PaketfinderInnen() {
                       <em>{euro(e.alternative.preisCents)}</em>
                     </div>
                   )}
-                  <button type="button" className="r-tools-textknopf" onClick={budgetAendern}>Budget {budget} € im Monat · ändern</button>
                 </div>
               </>
             )}
           </Karte>
+
+          {/* Prüfung 2: Die drei Sätze stehen im Code HINTER dem Vorschlag (Tab-Reihenfolge = Bild, auch einspaltig). Am Rechner
+              stellt das Grid sie links unter die Fragen — so bleibt der Vorschlag rechts in seiner Spalte stehen. */}
+          {e && (
+            <Karte titel="Drei Sätze fürs Gespräch" hinweis="Kunde wird gesiezt · zum Vorlesen oder Kopieren" i={2} className="r-tools-karte-saetze">
+              <div className="r-tools-saetze">
+                {saetze.map((x, i) => (
+                  <div key={x.t} className="r-tools-satz" style={{ ["--i" as any]: i }}>
+                    <div className="r-tools-satz-kopf"><small>{x.t}</small><span>{i + 1} von 3</span></div>
+                    <p ref={(el) => { satzRefs.current[i] = el; }}>{x.s}</p>
+                    <div className="r-tools-satz-fuss">
+                      {kopierFehler === i && <span className="on-fehlertext" role="alert">{KOPIER_FEHLER}</span>}
+                      <button type="button" className={`r-tools-kopier${kopiert === i ? " kopiert" : ""}`} onClick={() => void kopieren(i, x.s)} aria-label={`Satz „${x.t}“ kopieren`}>
+                        {kopiert === i ? <><Check size={14} aria-hidden="true" /> Kopiert</> : <><Copy size={14} strokeWidth={1.75} aria-hidden="true" /> Kopieren</>}
+                      </button>
+                    </div>
+                  </div>
+                ))}
+              </div>
+              <p className="r-tools-fussnote r-tools-fussnote-abstand">Preise kommen aus dem FIAON-Katalog, dein Provisionssatz aus deinen Einstellungen. Über Konto, Karte und Rahmen entscheidet immer die Bank – das sagst du dem Kunden auch so.</p>
+            </Karte>
+          )}
         </div>
       </Seite>
     </div>

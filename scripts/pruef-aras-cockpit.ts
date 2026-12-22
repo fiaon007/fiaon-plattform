@@ -144,9 +144,9 @@ async function main() {
     const seiten = datei("client/src/components/admin/chef-seiten.tsx");
     ok((seiten.split("\n").find((z) => /slug: "aras",/.test(z)) ?? "").includes("stillerGrund: true"), "chef-seiten: /chef/s/aras hat einen ruhigen Grund (stillerGrund)");
     const shell = datei("client/src/components/admin/ChefShell.tsx");
-    ok(/\{stillerGrund \? null : buehne \?/.test(shell) && /stillerGrund \? " cb-still" : ""/.test(shell), "ChefShell: mit stillerGrund kein Foto/Film, Klasse cb-still");
+    ok(!/<video|film\/chef-/.test(shell), "ChefShell (E-568): kein Foto und kein Film mehr hinter irgendeiner Seite");
     ok(/\.cb\.cb-glas\.cb-apple\.cb-still \.cb-buehne \{ display: none; \}/.test(datei("client/src/styles/chefbuero-apple.css")), "CSS: cb-still blendet die Bühne aus (auch mit Apple-Bühne)");
-    ok(/stillerGrund=\{!!seite\?\.stillerGrund/.test(datei("client/src/pages/chef.tsx")), "chef.tsx reicht stillerGrund an die Hülle");
+    ok(!/chefbuero-apple\.css/.test(shell), "ChefShell (E-568): die Bild-Bühne wird nicht mehr geladen");
     const ki = datei("server/routes/fiaon-chef-ki.ts");
     ok(/router\.get\("\/chef\/aras\/live\/stand", lesen/.test(ki) && /c\.status IN \('gewaehlt', 'laeuft'\)/.test(ki), "Server: GET /chef/aras/live/stand (Brücke + klingelt aus der DB)");
     ok(/pruefMara/.test(ki) && /bezug_art = 'aras_anruf'/.test(ki), "Server: Anruf-Detail mit Prüf-Mara in Klartext");

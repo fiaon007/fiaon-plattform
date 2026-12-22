@@ -155,16 +155,16 @@ function Verlauf({ daten }: { daten: Lage["verlauf"] }) {
            aria-label={`Zahlungseingang der letzten ${daten.length} Monate`}>
         <defs>
           <linearGradient id="clFlaeche" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stopColor="#3b82f6" stopOpacity=".28" />
-            <stop offset="100%" stopColor="#3b82f6" stopOpacity="0" />
+            <stop offset="0%" stopColor="#1d1d1f" stopOpacity=".12" />
+            <stop offset="100%" stopColor="#1d1d1f" stopOpacity="0" />
           </linearGradient>
         </defs>
         <polygon points={flaeche} fill="url(#clFlaeche)" />
-        <polyline points={linie} fill="none" stroke="#60a5fa" strokeWidth="0.8"
+        <polyline points={linie} fill="none" stroke="#1d1d1f" strokeWidth="0.8"
                   vectorEffect="non-scaling-stroke" strokeLinejoin="round" strokeLinecap="round" />
         {punkte.map((p, i) => (
           <circle key={i} cx={p.x} cy={p.y} r={i === punkte.length - 1 ? 1.6 : 0.9}
-                  fill={i === punkte.length - 1 ? "#fff" : "#60a5fa"} vectorEffect="non-scaling-stroke" />
+                  fill={i === punkte.length - 1 ? "#1d1d1f" : "#8e8e93"} vectorEffect="non-scaling-stroke" />
         ))}
       </svg>
       <div className="cl-verlauf-achse">
@@ -454,18 +454,18 @@ function PostmeisterKlein() {
       <style>{`
         .pm-klein-innen { display: flex; align-items: center; gap: 18px; padding: 4px 2px;
           text-decoration: none; color: inherit; flex-wrap: wrap; }
-        .pm-klein-puls { width: 10px; height: 10px; border-radius: 6px; background: #34d399;
-          box-shadow: 0 0 14px rgba(52,211,153,.9); animation: pmKleinPuls 2.2s ease-in-out infinite; }
-        .pm-klein-puls.rot { background: #f87171; box-shadow: 0 0 14px rgba(248,113,113,.9); }
-        .pm-klein-puls.grau { background: #64748b; box-shadow: none; animation: none; }
+        .pm-klein-puls { width: 10px; height: 10px; border-radius: 6px; background: #30a46c;
+          box-shadow: 0 0 14px rgba(48, 164, 108, .25); animation: pmKleinPuls 2.2s ease-in-out infinite; }
+        .pm-klein-puls.rot { background: #e5484d; box-shadow: 0 0 14px rgba(229, 72, 77, .25); }
+        .pm-klein-puls.grau { background: #aeaeb2; box-shadow: none; animation: none; }
         @keyframes pmKleinPuls { 0%,100% { transform: scale(1) } 50% { transform: scale(1.5); opacity: .6 } }
         .pm-klein-wer { flex: 1; min-width: 220px; }
-        .pm-klein-wer b { display: block; font: 600 15px/1.2 'Inter', sans-serif; }
+        .pm-klein-wer b { display: block; font: 500 15px/1.2 'Inter', sans-serif; }
         .pm-klein-wer small { font: 400 12px/1.3 'Inter', sans-serif; opacity: .6; }
         .pm-klein-zahl { text-align: right; }
-        .pm-klein-zahl b { display: block; font: 650 20px/1 'Inter', sans-serif; font-variant-numeric: tabular-nums; }
+        .pm-klein-zahl b { display: block; font: 500 20px/1 'Inter', sans-serif; font-variant-numeric: tabular-nums; }
         .pm-klein-zahl em { font: 400 10.5px/1.3 'Inter', sans-serif; font-style: normal; opacity: .55; }
-        .pm-klein-zahl.warte b { color: #fcd34d; }
+        .pm-klein-zahl.warte b { color: #8a5a00; }
         .pm-klein-pfeil { font-size: 20px; opacity: .5; transition: transform .2s ease, opacity .2s ease; }
         .pm-klein-innen:hover .pm-klein-pfeil { transform: translateX(4px); opacity: 1; }
         @media (prefers-reduced-motion: reduce) { .pm-klein-puls { animation: none } .pm-klein-pfeil { transition: none } }

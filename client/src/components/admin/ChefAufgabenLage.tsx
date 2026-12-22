@@ -168,21 +168,21 @@ export default function ChefAufgabenLage() {
         </div>
       )}
       <style>{`
-        .al-ampel { display: inline-block; width: 10px; height: 10px; border-radius: 6px; background: #34d399; box-shadow: 0 0 12px rgba(52,211,153,.8); vertical-align: middle; }
-        .al-ampel.gelb { background: #fbbf24; box-shadow: 0 0 12px rgba(251,191,36,.8); }
-        .al-ampel.rot { background: #f87171; box-shadow: 0 0 12px rgba(248,113,113,.9); }
+        .al-ampel { display: inline-block; width: 10px; height: 10px; border-radius: 6px; background: #30a46c; box-shadow: 0 0 12px rgba(48, 164, 108, .25); vertical-align: middle; }
+        .al-ampel.gelb { background: #f5a524; box-shadow: 0 0 12px rgba(245, 165, 36, .25); }
+        .al-ampel.rot { background: #e5484d; box-shadow: 0 0 12px rgba(229, 72, 77, .25); }
         .al-block .cl-block-kopf h2 { display: flex; align-items: center; gap: 10px; }
-        .al-warn { color: #fcd34d; }
-        .al-gut { color: #6ee7b7; }
+        .al-warn { color: #8a5a00; }
+        .al-gut { color: #1f7a50; }
         .al-ruhig, .al-vorbei, .al-meldung { margin: 6px 2px 0; font-size: 12.5px; opacity: .75; display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
         .al-woche, .al-hausputz { margin-top: 18px; }
-        .al-woche h3, .al-hausputz h3 { font: 600 13px/1.3 'Inter', sans-serif; margin: 0 0 8px; opacity: .85; }
+        .al-woche h3, .al-hausputz h3 { font: 500 13px/1.3 'Inter', sans-serif; margin: 0 0 8px; opacity: .85; }
         .al-hausputz p { font-size: 13px; line-height: 1.5; margin: 0 0 6px; }
         .al-regeln summary { cursor: pointer; font-size: 12.5px; opacity: .8; }
         .al-regeln ul { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 4px; }
         .al-regeln li { display: flex; gap: 10px; align-items: baseline; font-size: 12.5px; }
         .al-regeln li b { min-width: 42px; text-align: right; font-variant-numeric: tabular-nums; }
-        .al-zurueck { margin-left: auto; font-size: 11.5px; padding: 3px 9px; border-radius: 999px; border: 1px solid rgba(255,255,255,.25); background: transparent; color: inherit; cursor: pointer; }
+        .al-zurueck { margin-left: auto; font-size: 11.5px; padding: 3px 9px; border-radius: 999px; border: 1px solid rgba(0, 0, 0, .13); background: transparent; color: inherit; cursor: pointer; }
       `}</style>
     </section>
   );

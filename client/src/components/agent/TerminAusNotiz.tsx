@@ -9,7 +9,10 @@
 // Liste (onWeg) — die Frage muss stehen bleiben. Kundenkarte, Akte und Telefon rufen nur
 // `terminVorschlagZeigen(antwort.terminVorschlag, name)`; der Host steht in SoftphoneHost (nur im Office).
 // ═══════════════════════════════════════════════════════════════════════════
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
+import { useLocation } from "wouter";
+import GemeinsamMeldungen from "./GemeinsamMeldungen";
 
 export interface TerminVorschlagDaten {
   personId: number;
@@ -30,7 +33,17 @@ export function terminVorschlagZeigen(v: unknown, kundeName?: string | null): vo
   window.dispatchEvent(new CustomEvent(EREIGNIS, { detail: { ...(v as TerminVorschlagDaten), kundeName: kundeName ?? null } }));
 }
 
+/**
+ * Der Host neben dem Telefon (SoftphoneHost). Er trägt im Office auch die Meldungs-Ebene der gemeinsamen Teile
+ * (GemeinsamMeldungen: „Ausgeblendet. Neue Termine …“ und der Platz für die Karte) — sonst sähe sie niemand.
+ * Nur unter /agent: In der Akte (/akte) und im Chefbüro bleibt alles, wie es war.
+ */
 export function TerminAusNotizHost() {
+  const [pfad] = useLocation();
+  return <>{/^\/agent(\/|$)/.test(pfad) && <GemeinsamMeldungen />}<TerminAusNotizKarte /></>;
+}
+
+function TerminAusNotizKarte() {
   const [v, setV] = useState<TerminVorschlagDaten | null>(null);
   const [stand, setStand] = useState<"frage" | "laeuft" | "ok" | "fehler">("frage");
   const [text, setText] = useState<string | null>(null);
@@ -49,6 +62,40 @@ export function TerminAusNotizHost() {
     const t = setTimeout(() => setV(null), 6000);
     return () => clearTimeout(t);
   }, [stand]);
+
+  // ── E-567 (21.12.2026): TASTATUR ────────────────────────────────────────────────────────────────────────────────
+  // Die Karte nimmt den Fokus nur, wenn gerade NICHT getippt wird, und nie direkt auf „Ja, eintragen“ (ein Enter zu viel
+  // trüge sonst einen Termin beim Kunden ein). Nach dem Klick geht er auf den nächsten sinnvollen Knopf, Esc heißt „Nein, danke“.
+  const karteRef = useRef<HTMLElement | null>(null);
+  const offen = !!v;
+  const kannWeg = stand !== "laeuft";
+  useEffect(() => {
+    if (!offen) return;
+    const aktiv = document.activeElement as HTMLElement | null;
+    const tippt = !!aktiv?.matches?.("input, textarea, select, [contenteditable='true']");
+    if (!tippt) karteRef.current?.focus({ preventScroll: true });
+    return () => {
+      // Geht die Karte, während sie den Fokus hält, kehrt er dorthin zurück, wo du warst.
+      window.setTimeout(() => {
+        if ((document.activeElement === document.body || !document.activeElement) && aktiv && document.contains(aktiv)) aktiv.focus?.({ preventScroll: true });
+      }, 0);
+    };
+  }, [offen]);
+  useEffect(() => {
+    if (stand === "ok") karteRef.current?.querySelector<HTMLElement>(".r-gemeinsam-tan-zu")?.focus({ preventScroll: true });
+    if (stand === "fehler") karteRef.current?.querySelector<HTMLElement>(".r-gemeinsam-tan-nein")?.focus({ preventScroll: true });
+  }, [stand]);
+  useEffect(() => {
+    if (!offen || !kannWeg) return;
+    const taste = (e: KeyboardEvent) => {
+      if (e.key !== "Escape" || e.defaultPrevented || !karteRef.current) return;
+      if (document.querySelector(".on-dialog, .agent-scope[role='dialog'][aria-modal='true'], .fi-ebene, .ru-karte, .ef, .on-suche, .on-blatt, .tt-hintergrund, .of-modal-hintergrund")) return;
+      e.preventDefault();
+      setV(null);
+    };
+    window.addEventListener("keydown", taste);
+    return () => window.removeEventListener("keydown", taste);
+  }, [offen, kannWeg]);
 
   if (!v) return null;
 
@@ -70,6 +117,57 @@ export function TerminAusNotizHost() {
   };
 
   const mitWem = v.genannt ? `mit ${v.teilnehmerName}` : "bei dir";
+  // ── E-567 (10.12.2026): IM NEUEN OFFICE EINE HELLE KARTE IN DER MELDUNGS-EBENE ──────────────────────────────────
+  // VORHER stand die Karte fest unten in der Mitte (z-index 70) — HINTER der wieder offenen Wählansicht des Telefons und
+  // am Handy unter Aufgaben-Karte und Telefonknopf: Man sah die Frage erst, wenn man das Telefon schloss.
+  // NACHHER hängt sie sich in den Platz über den Meldungen (#r-gemeinsam-karten, GemeinsamMeldungen.tsx): immer im Bild,
+  // über dem Telefon, gestapelt mit den Meldungen statt übereinander. Alte Ansicht und /akte: unverändert (unten).
+  const neu = typeof document !== "undefined" && document.body.classList.contains("on-koerper");
+  const platz = neu ? document.getElementById("r-gemeinsam-karten") : null;
+  if (neu) {
+    const karte = (
+      <section role="dialog" aria-live="polite" aria-label="Daraus einen Termin machen?" data-fiaon="termin-aus-notiz" className="r-gemeinsam-tan" ref={karteRef} tabIndex={-1}>
+        <p className="r-gemeinsam-tan-auge">Aus deiner Notiz</p>
+        <h3>Daraus einen Termin machen?</h3>
+        <p className="r-gemeinsam-tan-wann" data-fiaon="termin-aus-notiz-wann">
+          {v.wannText} · {mitWem}{v.kundeName ? ` · ${v.kundeName}` : ""}
+        </p>
+        {stand === "frage" || stand === "laeuft" ? (
+          <>
+            <p className="r-gemeinsam-tan-satz">
+              In deiner Notiz steht ein Tag mit Uhrzeit. Ein Klick trägt den Termin in den Kalender ein. Der Kunde bekommt eine Bestätigung.
+            </p>
+            <div className="r-gemeinsam-tan-knoepfe">
+              <button type="button" className="r-gemeinsam-tan-ja" disabled={stand === "laeuft"} onClick={() => void eintragen()} data-fiaon="termin-aus-notiz-ja">
+                {stand === "laeuft" ? "Trägt ein …" : "Ja, eintragen"}
+              </button>
+              <button type="button" className="r-gemeinsam-tan-nein" disabled={stand === "laeuft"} onClick={() => setV(null)} data-fiaon="termin-aus-notiz-nein">
+                Nein, danke
+              </button>
+            </div>
+          </>
+        ) : (
+          <>
+            <div className="r-gemeinsam-tan-ausgang">
+              <p role={stand === "fehler" ? "alert" : undefined} data-fiaon="termin-aus-notiz-ausgang" className={stand === "fehler" ? "fehler" : undefined}>{text}</p>
+              <button type="button" className="r-gemeinsam-tan-zu" onClick={() => setV(null)} aria-label="Schließen" title="Schließen">×</button>
+            </div>
+            {/* Hat es nicht geklappt: noch einmal derselbe Weg — oder schließen. */}
+            {stand === "fehler" && (
+              <div className="r-gemeinsam-tan-knoepfe">
+                <button type="button" className="r-gemeinsam-tan-nein" onClick={() => void eintragen()}>Noch einmal versuchen</button>
+              </div>
+            )}
+          </>
+        )}
+      </section>
+    );
+    // Lädt die Meldungs-Ebene noch (nachgeladen), steht die Karte in einer eigenen Ebene an derselben Stelle.
+    return createPortal(
+      platz ? karte : <div className="r-gemeinsam-ebene"><div className="r-gemeinsam-karten">{karte}</div></div>,
+      platz ?? document.body,
+    );
+  }
   return (
     <div role="dialog" aria-live="polite" aria-label="Daraus einen Termin machen?" data-fiaon="termin-aus-notiz"
          style={{

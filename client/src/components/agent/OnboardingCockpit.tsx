@@ -34,6 +34,8 @@ import {
 import { FRAGEN, REGELN, type Frage } from "@shared/fiaon-ansprueche";
 import { geburtsdatumMitAlter } from "@shared/fiaon-geburtsdatum";
 import "@/styles/office-ansprueche.css";
+// E-567: die helle Fassung (neues Office) — alle Regeln hängen am Marker .r-onboarding-ck, die dunkle bleibt unberührt.
+import "@/styles/office-raum-onboarding.css";
 
 /** Haken — 20×20, 1,5 px, currentColor (AGENTS.md: keine Icon-Bibliotheken). */
 function Haken({ size = 14 }: { size?: number }) {
@@ -85,6 +87,8 @@ export interface CockpitTermin {
   status: string;
   paket?: string | null;
   zahlungsstand?: string | null;
+  /** E-120 / E-567: der gespeicherte Agenda-Stand vom Server — damit „Doku nachtragen“ nicht leer beginnt. */
+  agendaStand?: { erledigt?: string[]; notizen?: Record<string, string> } | null;
 }
 
 interface Lage {
@@ -110,7 +114,7 @@ interface Lage {
 }
 
 export function OnboardingCockpit({
-  termin, onZu, onFertig, onAnrufen,
+  termin, onZu, onFertig, onAnrufen, hell: hellWunsch,
 }: {
   termin: CockpitTermin;
   onZu: () => void;
@@ -126,7 +130,13 @@ export function OnboardingCockpit({
   onFertig: (meldung: string, warn?: boolean) => void;
   /** Öffnet das Softphone MIT Kundenkontext — nicht ein zweites Telefon. */
   onAnrufen?: (nummer: string, personId: number, name: string) => void;
+  /**
+   * E-567 (09.12.2026): das Cockpit in Hell — Weiß und Graphit wie das neue Office. Ohne Angabe hell, sobald der neue
+   * Rahmen steht (body.on-koerper); sonst die dunkle Fassung wie bisher (alte Ansicht, Telefon im alten Rahmen).
+   */
+  hell?: boolean;
 }) {
+  const [hell] = useState(() => !!hellWunsch || (typeof document !== "undefined" && document.body.classList.contains("on-koerper")));
   // ── ZWISCHENSPEICHER (22.08.2026, P-09) ─────────────────────────────────
   // Fünfzehn Minuten Notizen lagen nur im Arbeitsspeicher: Ein Reload, ein
   // versehentliches Schließen, ein 502 beim Abschluss — und alles war weg.
@@ -225,9 +235,83 @@ export function OnboardingCockpit({
   // 24.08.2026: Die Grund-Wahl. Sie ERSETZT die beiden Fußknöpfe, solange sie
   // offen ist — am Handy wäre die Fußleiste sonst höher als das halbe Bild.
   const [noshowOffen, setNoshowOffen] = useState(false);
+  // E-567: Die Grund-Wahl steht im ROLLENDEN Teil (oben), nicht mehr in der festen Fußleiste — am kleinen Handy war
+  // der Senden-Knopf dort abgeschnitten. Beim Öffnen rollt der Körper zu ihr.
+  const neRef = useRef<HTMLDivElement>(null);
+  // E-567 (Nachprüfung): Der Fußknopf „Kunde nicht erschienen“ wird beim Öffnen durch „Zurück zum Gespräch“ ersetzt —
+  // vorher fiel der Tastatur-Fokus dabei ins Leere. Jetzt steht er auf dem ersten Grund, und beim Zurück wieder auf
+  // „Kunde nicht erschienen“.
+  const neKnopfRef = useRef<HTMLButtonElement>(null);
+  const neWarOffen = useRef(false);
+  useEffect(() => {
+    if (!noshowOffen) {
+      if (neWarOffen.current) {
+        neWarOffen.current = false;
+        const raf0 = window.requestAnimationFrame(() => { if (!document.activeElement || document.activeElement === document.body) neKnopfRef.current?.focus({ preventScroll: true }); });
+        return () => window.cancelAnimationFrame(raf0);
+      }
+      return;
+    }
+    neWarOffen.current = true;
+    const ruhig = typeof window !== "undefined" && !!window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+    const raf = window.requestAnimationFrame(() => {
+      neRef.current?.scrollIntoView({ block: "start", behavior: ruhig ? "auto" : "smooth" });
+      neRef.current?.querySelector<HTMLElement>(".ob-ne-weg")?.focus({ preventScroll: true });
+    });
+    return () => window.cancelAnimationFrame(raf);
+  }, [noshowOffen]);
   const [fehler, setFehler] = useState<string | null>(null);
   const [sekunden, setSekunden] = useState(0);
   const gestartet = useRef(Date.now());
+
+  // ── E-567 (10.12.2026): DER TASTATUR-FOKUS GEHÖRT IN DIE EBENE ───────────
+  // VORHER blieb der Fokus nach „Gespräch führen“ hinter der Ebene: Tab sprang auf Knöpfe der Seite darunter.
+  // NACHHER springt er beim Öffnen auf „Schließen“, Tab überspringt alles, was HINTER der Ebene verdeckt liegt, und
+  // beim Schließen kehrt er dorthin zurück, wo er vorher war (wenn es die Stelle noch gibt). Was sichtbar ÜBER der
+  // Ebene liegt (das Telefon-Gerät, Stapelhöhe 420), bleibt mit Tab erreichbar; steht der Fokus dort, arbeitet die
+  // Tastatur dort frei. Nur Bedienung — keine Fachlogik.
+  const zuRef = useRef<HTMLButtonElement>(null);
+  const agendaRef = useRef<HTMLOListElement>(null);
+  useEffect(() => {
+    const vorher = document.activeElement instanceof HTMLElement && document.activeElement !== document.body ? document.activeElement : null;
+    const t = window.setTimeout(() => zuRef.current?.focus({ preventScroll: true }), 60);
+    /** Liegt ein Element sichtbar obenauf (nicht unter dem Schleier der Ebene)? */
+    const obenauf = (el: HTMLElement) => {
+      const r = el.getBoundingClientRect();
+      if (r.width < 1 || r.height < 1 || r.bottom <= 0 || r.right <= 0 || r.top >= window.innerHeight || r.left >= window.innerWidth) return false;
+      const x = Math.min(Math.max(r.left + r.width / 2, 0), window.innerWidth - 1);
+      const y = Math.min(Math.max(r.top + r.height / 2, 0), window.innerHeight - 1);
+      const oben = document.elementFromPoint(x, y);
+      return !!oben && (oben === el || el.contains(oben) || oben.contains(el));
+    };
+    const taste = (e: KeyboardEvent) => {
+      if (e.key !== "Tab") return;
+      const ebene = zuRef.current?.closest<HTMLElement>('[role="dialog"]');
+      if (!ebene) return;
+      const akt = document.activeElement as HTMLElement | null;
+      if (akt && akt !== document.body && !ebene.contains(akt)) return;
+      const alle = Array.from(document.querySelectorAll<HTMLElement>("a[href], button, input, select, textarea, summary, [tabindex]"))
+        .filter((el) => el.tabIndex >= 0 && !(el as HTMLButtonElement).disabled && el.getClientRects().length > 0 && (ebene.contains(el) || obenauf(el)));
+      if (!alle.length) return;
+      e.preventDefault();
+      const i = akt ? alle.indexOf(akt) : -1;
+      let n: HTMLElement | undefined;
+      if (i >= 0) n = alle[(i + (e.shiftKey ? -1 : 1) + alle.length) % alle.length];
+      else if (akt && akt !== document.body) {
+        // Der Fokus steht auf etwas, das selbst nicht in der Reihe ist (z. B. ein Kasten): das nächste danach bzw. davor.
+        const lage = (el: HTMLElement) => akt.compareDocumentPosition(el);
+        n = e.shiftKey ? alle.filter((el) => lage(el) & Node.DOCUMENT_POSITION_PRECEDING).pop() ?? alle[alle.length - 1]
+          : alle.find((el) => lage(el) & Node.DOCUMENT_POSITION_FOLLOWING) ?? alle[0];
+      } else n = e.shiftKey ? alle[alle.length - 1] : alle[0];
+      n?.focus();
+    };
+    window.addEventListener("keydown", taste);
+    return () => {
+      window.clearTimeout(t);
+      window.removeEventListener("keydown", taste);
+      if (vorher && vorher.isConnected) vorher.focus({ preventScroll: true });
+    };
+  }, []);
 
   // ── DIE UHR LÄUFT MIT ───────────────────────────────────────────────────
   // Nicht als Druckmittel, sondern als Auskunft: Fünfzehn Minuten sind
@@ -284,6 +368,16 @@ export function OnboardingCockpit({
   const abschliessen = async () => {
     if (!pruefung.ok) {
       setFehler(`Es fehlt noch: ${pruefung.fehlt.join(" · ")}`);
+      // E-567: Der erste fehlende Schritt klappt auf, und der rollende Teil fährt zu ihm — am Handy standen vorher nur
+      // Uhr und Balken im Bild. Die Namen in `fehlt` sind die Schritt-Titel (darfAbschliessen), ggf. „(Notiz fehlt)“.
+      const erster = pruefung.fehlt[0] ?? "";
+      const schritt = schritte.find((a) => erster === a.titel || erster.startsWith(`${a.titel} (`));
+      if (schritt) {
+        setOffen(schritt.key);
+        const ruhig = !!window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+        window.requestAnimationFrame(() => agendaRef.current?.querySelector<HTMLElement>(`[data-schritt="${schritt.key}"]`)
+          ?.scrollIntoView({ block: "start", behavior: ruhig ? "auto" : "smooth" }));
+      }
       return;
     }
     setBusy("fertig");
@@ -346,12 +440,18 @@ export function OnboardingCockpit({
     <FiaonEbene
       offen
       onZu={onZu}
-      ton="dunkel"
+      ton={hell ? "hell" : "dunkel"}
       titel={`Startgespräch mit ${termin.name}`}
       breite={720}
       marke={<span style={{ color: "#93c5fd" }}><Hoerer size={16} /></span>}
       kopf={
-        <div className="min-w-0 flex-1">
+        <div className={`min-w-0 flex-1 fi-ob-kopf${hell ? " r-onboarding-ck r-onboarding-ck-kopf" : ""}`}>
+          {/* E-567: ein SICHTBARER Weg hinaus — vorher ging das Cockpit nur mit Esc, Klick daneben oder Wischen zu.
+              Die Notizen bleiben im Browser gespeichert (Zwischenspeicher oben). */}
+          <button type="button" ref={zuRef} className="fi-ob-schliessen" onClick={onZu} title="Schließen – deine Notizen bleiben gespeichert">
+            <svg width="14" height="14" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth={1.7} strokeLinecap="round" aria-hidden="true" focusable="false"><path d="m5 5 10 10M15 5 5 15" /></svg>
+            <span>Schließen</span>
+          </button>
           <p className="fi-ob-ueber">Startgespräch · {termin.datumText}, {termin.uhrzeit} Uhr</p>
           <h2 className="fi-ob-titel">{termin.name}</h2>
           <p className="fi-ob-unter">
@@ -402,24 +502,21 @@ export function OnboardingCockpit({
         </div>
       }
       fuss={
-        <div className="fi-ob-fuss">
-          {fehler && <p className="fi-ob-fehler">{fehler}</p>}
+        <div className={`fi-ob-fuss${hell ? " r-onboarding-ck" : ""}`}>
+          {/* E-567: Solange die Grund-Wahl offen ist, gehört der Abschluss-Fehler nicht dazu — er kommt mit
+              „Zurück zum Gespräch“ wieder (der Zustand bleibt). */}
+          {fehler && !noshowOffen && <p className="fi-ob-fehler" role="alert">{fehler}</p>}
           {noshowOffen ? (
-            <NichtErschienenWahl
-              termin={{ id: termin.id, name: termin.name }}
-              onAbbruch={() => setNoshowOffen(false)}
-              onFertig={(hinweis, warn) => {
-                // Die Notizen dieses Gesprächs braucht niemand mehr — der
-                // Vorgang ist dokumentiert, das Cockpit schließt.
-                try { window.localStorage.removeItem(speicherKey); window.localStorage.removeItem(freiKey); } catch { /* egal */ }
-                setNoshowOffen(false);
-                onFertig(hinweis, warn);
-              }}
-            />
+            <div className="fi-ob-fuss-zeile">
+              <button type="button" onClick={() => setNoshowOffen(false)} aria-expanded={true} className="fi-ob-knopf-still">
+                Zurück zum Gespräch
+              </button>
+              <p className="fi-ob-fuss-hinweis fi-ob-fuss-ne">Wähle oben den Grund. Danach schließt das Cockpit von selbst.</p>
+            </div>
           ) : (
             <>
               <div className="fi-ob-fuss-zeile">
-                <button type="button" onClick={() => setNoshowOffen(true)} disabled={busy !== ""}
+                <button type="button" ref={neKnopfRef} onClick={() => setNoshowOffen(true)} disabled={busy !== ""}
                         aria-expanded={false} className="fi-ob-knopf-still">
                   Kunde nicht erschienen
                 </button>
@@ -428,7 +525,9 @@ export function OnboardingCockpit({
                   {busy === "fertig" ? "Wird abgeschlossen …" : "Gespräch abschließen & freischalten"}
                 </button>
               </div>
-              {!pruefung.ok && (
+              {/* E-567: Steht oben schon der rote Satz „Es fehlt noch …“ (dieselbe Liste), entfällt die graue Zeile —
+                  am Handy stand die Liste sonst zweimal in der festen Fußleiste. */}
+              {!pruefung.ok && !fehler && (
                 <p className="fi-ob-fuss-hinweis">
                   Noch offen: {pruefung.fehlt.join(" · ")}
                 </p>
@@ -448,7 +547,24 @@ export function OnboardingCockpit({
               ungleich und der Inhalt wirkte gedrängt („viel zu wuchtig").
               NACHHER trägt EIN Grid mit festem Abstand alle Blöcke; die
               Abstände sind damit überall gleich. Reine Darstellung. */}
-          <div className="fi-ob-koerper">
+          <div className={`fi-ob-koerper${hell ? " r-onboarding-ck" : ""}`}>
+
+          {/* ── „KUNDE NICHT ERSCHIENEN“ — oben im rollenden Teil (E-567) ── */}
+          {noshowOffen && (
+            <div ref={neRef} className="fi-ob-ne-platz">
+              <NichtErschienenWahl
+                termin={{ id: termin.id, name: termin.name }}
+                onAbbruch={() => setNoshowOffen(false)}
+                onFertig={(hinweis, warn) => {
+                  // Die Notizen dieses Gesprächs braucht niemand mehr — der
+                  // Vorgang ist dokumentiert, das Cockpit schließt.
+                  try { window.localStorage.removeItem(speicherKey); window.localStorage.removeItem(freiKey); } catch { /* egal */ }
+                  setNoshowOffen(false);
+                  onFertig(hinweis, warn);
+                }}
+              />
+            </div>
+          )}
 
           {/* ── KOPFLEISTE: ANRUFEN, UHR, FORTSCHRITT ────────────────── */}
           {/* 24.08.2026: VORHER stand hier ein ZWEITER „Anrufen"-Knopf, direkt
@@ -487,9 +603,7 @@ export function OnboardingCockpit({
               Raten, Unterlagen — alles, wonach ein Kunde im Gespräch fragt,
               ohne die Bühne zu verlassen. */}
           {lage?.stammdaten && (
-            <div style={{ margin: "12px 0 2px", padding: "12px 16px", borderRadius: 14,
-                          background: "rgba(2,6,23,.45)", border: "1px solid rgba(148,163,184,.18)",
-                          display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(170px, 1fr))", gap: "8px 18px" }}>
+            <div className="fi-ob-stamm">
               {[
                 ["Geburtsdatum", lage.stammdaten.geburtsdatum ? geburtsdatumMitAlter(lage.stammdaten.geburtsdatum) : "—"],
                 ["Adresse", lage.stammdaten.adresse || "—"],
@@ -498,7 +612,7 @@ export function OnboardingCockpit({
                 ["Bonitätsauswertung", auswertungKurz(lage.auswertung) || "—"],
                 ["Bonitätsauskunft", lage.bonitaet || "—"],
                 ["Raten", lage.raten
-                  ? `${lage.raten.bezahlt} bezahlt · ${lage.raten.offen} offen${lage.raten.ueberfaellig ? ` · ${lage.raten.ueberfaellig} überfällig` : ""}${lage.raten.rateCents != null ? ` · ${(lage.raten.rateCents / 100).toLocaleString("de-DE", { minimumFractionDigits: 2 })} €/Monat` : ""}`
+                  ? `${lage.raten.bezahlt} bezahlt · ${lage.raten.offen} offen${lage.raten.ueberfaellig ? ` · ${lage.raten.ueberfaellig} überfällig` : ""}${lage.raten.rateCents != null ? ` · ${(lage.raten.rateCents / 100).toLocaleString("de-DE", { minimumFractionDigits: 2 })} €/Monat` : ""}`
                   : "—"],
                 ["Nächste Rate", lage.raten?.naechsteAm
                   ? new Date(String(lage.raten.naechsteAm).slice(0, 10) + "T12:00:00Z").toLocaleDateString("de-DE")
@@ -509,9 +623,9 @@ export function OnboardingCockpit({
                       : "vollständig")
                   : "—"],
               ].map(([t, w]) => (
-                <div key={t as string} style={{ minWidth: 0 }}>
-                  <p style={{ margin: 0, fontSize: 10, fontWeight: 600, letterSpacing: ".1em", textTransform: "uppercase", color: "rgba(148,163,184,.85)" }}>{t}</p>
-                  <p style={{ margin: "1px 0 0", fontSize: 12.5, lineHeight: 1.45, color: "#e2e8f0", overflowWrap: "anywhere" }}>{w}</p>
+                <div key={t as string} className="fi-ob-stamm-feld">
+                  <p className="fi-ob-stamm-t">{t}</p>
+                  <p className="fi-ob-stamm-w">{w}</p>
                 </div>
               ))}
             </div>
@@ -520,49 +634,40 @@ export function OnboardingCockpit({
           {/* ══ GESPRÄCHSNOTIZ MIT PRÜFUNG (P1, 28.08.2026) ═══════════════
               Eine Notiz statt sechs Kästchen: tippen, prüfen lassen, die
               belegten Schritte werden abgehakt. Nur was fehlt, wird gemeldet. */}
-          <div className="fi-ob-notizpruefung" style={{ margin: "14px 0 4px", display: "grid", gap: 8 }}>
-            <label style={{ fontSize: 10.5, fontWeight: 500, letterSpacing: ".14em", textTransform: "uppercase", color: "#93c5fd" }}>
+          <div className="fi-ob-notizpruefung">
+            <label htmlFor={`fi-ob-np-${termin.id}`} className="fi-ob-np-titel">
               Gesprächsnotiz — hier tippst du mit, die Prüfung hakt ab
             </label>
-            <textarea value={freiNotiz} onChange={(e) => setFreiNotiz(e.target.value)}
+            <textarea id={`fi-ob-np-${termin.id}`} className="fi-ob-np-feld" value={freiNotiz} onChange={(e) => setFreiNotiz(e.target.value)}
                       rows={4}
-                      placeholder={"Schreib mit, was besprochen wird — in ganzen Sätzen.\nBeispiel: Kunde wurde begrüßt, Ziel ist eine eigene Karte. Fahrplan erklärt. Laufende Kosten (12 Monatsraten) bestätigt. Nächste Schritte und Erreichbarkeit erklärt."}
-                      style={{ width: "100%", resize: "vertical", borderRadius: 12, padding: "10px 12px",
-                               fontSize: 13.5, lineHeight: 1.55, outline: "none",
-                               background: "rgba(2,6,23,.45)", border: "1px solid rgba(148,163,184,.25)", color: "#e2e8f0" }} />
-            <div style={{ display: "flex", flexWrap: "wrap", gap: 8, alignItems: "center" }}>
-              <button type="button" onClick={() => void notizPruefen()} disabled={analyse.laeuft}
-                      style={{ padding: "9px 18px", borderRadius: 10, fontSize: 13, fontWeight: 600, cursor: "pointer",
-                               background: "rgba(37,99,235,.25)", border: "1px solid rgba(96,165,250,.45)", color: "#dbeafe" }}>
+                      placeholder={"Schreib mit, was besprochen wird — in ganzen Sätzen.\nBeispiel: Kunde wurde begrüßt, Ziel ist eine eigene Karte. Fahrplan erklärt. Laufende Kosten (12 Monatsraten) bestätigt. Nächste Schritte und Erreichbarkeit erklärt."} />
+            <div className="fi-ob-np-reihe">
+              <button type="button" className="fi-ob-np-knopf" onClick={() => void notizPruefen()} disabled={analyse.laeuft}>
                 {analyse.laeuft ? "Prüft …" : "Notiz prüfen & abhaken"}
               </button>
               {analyse.meldung && (
-                <span style={{ fontSize: 12.5, color: analyse.fehlt && analyse.fehlt.length === 0 ? "#86efac" : "#fbbf24" }}>
+                <span className="fi-ob-np-meldung" role="status" data-gut={analyse.fehlt && analyse.fehlt.length === 0 ? "ja" : undefined}>
                   {analyse.meldung}
                 </span>
               )}
             </div>
             {analyse.fehlt && analyse.fehlt.length > 0 && (
-              <div role="alert" style={{ display: "grid", gap: 5, padding: "10px 14px", borderRadius: 12,
-                                         background: "rgba(217,119,6,.12)", border: "1px solid rgba(251,191,36,.35)" }}>
+              <div role="alert" className="fi-ob-np-fehlt">
                 {analyse.fehlt.map((f) => (
-                  <p key={f.key} style={{ margin: 0, fontSize: 12.5, lineHeight: 1.5, color: "#fcd34d" }}>{f.hinweis}</p>
+                  <p key={f.key} className="fi-ob-np-fehlt-satz">{f.hinweis}</p>
                 ))}
-                <p style={{ margin: "3px 0 0", fontSize: 11.5, color: "rgba(203,213,225,.75)" }}>
+                <p className="fi-ob-np-fehlt-fuss">
                   Kläre die Punkte im Gespräch, ergänze die Notiz und prüfe erneut — oder hake unten von Hand ab.
                 </p>
               </div>
             )}
             {analyse.verbesserung && (
-              <div style={{ display: "grid", gap: 6, padding: "10px 14px", borderRadius: 12,
-                            background: "rgba(37,99,235,.10)", border: "1px solid rgba(96,165,250,.3)" }}>
-                <p style={{ margin: 0, fontSize: 11.5, fontWeight: 600, color: "#93c5fd" }}>Vorschlag für eine sauberere Fassung:</p>
-                <p style={{ margin: 0, fontSize: 12.5, lineHeight: 1.55, color: "#e2e8f0", whiteSpace: "pre-wrap" }}>{analyse.verbesserung}</p>
+              <div className="fi-ob-np-vorschlag">
+                <p className="fi-ob-np-vorschlag-titel">Vorschlag für eine sauberere Fassung:</p>
+                <p className="fi-ob-np-vorschlag-text">{analyse.verbesserung}</p>
                 <div>
-                  <button type="button"
-                          onClick={() => { setFreiNotiz(analyse.verbesserung!); setAnalyse((v) => ({ ...v, verbesserung: null })); }}
-                          style={{ padding: "6px 14px", borderRadius: 8, fontSize: 12, fontWeight: 600, cursor: "pointer",
-                                   background: "transparent", border: "1px solid rgba(96,165,250,.45)", color: "#93c5fd" }}>
+                  <button type="button" className="fi-ob-np-uebernehmen"
+                          onClick={() => { setFreiNotiz(analyse.verbesserung!); setAnalyse((v) => ({ ...v, verbesserung: null })); }}>
                     Übernehmen
                   </button>
                 </div>
@@ -571,7 +676,7 @@ export function OnboardingCockpit({
           </div>
 
           {/* ── DIE AGENDA ───────────────────────────────────────────── */}
-          <ol className="fi-ob-agenda">
+          <ol className="fi-ob-agenda" ref={agendaRef}>
             {schritte.map((a, i) => {
               const getan = stand.erledigt.includes(a.key);
               const auf = offen === a.key;
@@ -579,7 +684,7 @@ export function OnboardingCockpit({
               const notizFehlt = a.notizPflicht && getan && notiz.trim().length < 10;
               return (
                 <li key={a.key} className="fi-ob-schritt" data-getan={getan ? "ja" : undefined}
-                    data-auf={auf ? "ja" : undefined}>
+                    data-auf={auf ? "ja" : undefined} data-schritt={a.key}>
                   <div className="fi-ob-schritt-kopf">
                     <button type="button" onClick={() => abhaken(a.key)}
                             aria-label={getan ? `${a.titel} wieder öffnen` : `${a.titel} abhaken`}
@@ -643,7 +748,7 @@ export function OnboardingCockpit({
                           <p className="fi-ob-kern-titel">
                             Das sagst du dem Kunden — wörtlich
                           </p>
-                          <KernbotschaftKarte dunkel />
+                          <KernbotschaftKarte dunkel={!hell} />
                         </div>
                       )}
                       <textarea
@@ -1104,9 +1209,10 @@ function AnspruchsCheck({ personId, terminId, onStand }: {
 
       {offen > 0 && (
         <p className="fi-ac-hinweis">
+          {/* E-567: vorher „… erst bei zehn von zehn“ neben „0 von 17“ — der Schritt hakt sich ab, wenn ALLE Fragen stehen. */}
           {daten.beantwortet} von {FRAGEN.length} Fragen beantwortet. Die Liste wird
           {offen === 1 ? " mit der letzten Antwort" : ` mit den ${offen} offenen Antworten`} genauer —
-          und der Schritt gilt erst bei zehn von zehn als erledigt.
+          und der Schritt gilt erst als erledigt, wenn alle {FRAGEN.length} Fragen beantwortet sind.
         </p>
       )}
 
@@ -1253,7 +1359,7 @@ const COCKPIT_CSS = `
 .fi-ob-nummer-zeile{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:14px}
 .fi-ob-nummer{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;
   border-radius:14px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.12);
-  font:400 19px/1 'Inter',sans-serif;letter-spacing:.01em;font-variant-numeric:tabular-nums;
+  font-family:'Inter',sans-serif;font-weight:400;font-size:19px;line-height:1;letter-spacing:.01em;font-variant-numeric:tabular-nums;
   color:#fff;text-decoration:none;transition:border-color 200ms}
 .fi-ob-nummer:hover{border-color:rgba(96,165,250,.5)}
 .fi-ob-nummer-knopf{display:inline-flex;align-items:center;justify-content:center;gap:7px;
@@ -1266,6 +1372,44 @@ const COCKPIT_CSS = `
 .fi-ob-nummer-fehlt{margin:14px 0 0;padding:10px 14px;border-radius:12px;
   background:rgba(245,158,11,.12);border:1px solid rgba(251,191,36,.35);
   font:400 12.5px/1.5 'Inter',sans-serif;color:#fde68a}
+
+/* ── E-567: DER SICHTBARE SCHLIESSEN-KNOPF (oben rechts im Kopf) ─────────
+   Vorher ging das Cockpit nur mit Esc, Klick daneben oder Wischen zu — das wusste kaum jemand. */
+.fi-ob-kopf{padding-right:118px}
+.fi-ob-schliessen{position:absolute;top:16px;right:18px;z-index:3;display:inline-flex;align-items:center;gap:6px;
+  min-height:36px;padding:0 14px 0 11px;border-radius:999px;cursor:pointer;border:1px solid rgba(255,255,255,.14);
+  background:rgba(255,255,255,.06);color:#e5e7eb;font:500 12.5px/1 'Inter',sans-serif;
+  transition:background 160ms,border-color 160ms,transform 160ms;touch-action:manipulation}
+.fi-ob-schliessen:hover{background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.24)}
+.fi-ob-schliessen:active{transform:scale(.96)}
+
+/* ── E-567: Stammdaten und Notiz-Prüfung als Klassen (vorher Inline-Stile) — Werte der dunklen Fassung unverändert ── */
+.fi-ob-stamm{margin:12px 0 2px;padding:12px 16px;border-radius:14px;background:rgba(2,6,23,.45);
+  border:1px solid rgba(148,163,184,.18);display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px 18px}
+.fi-ob-stamm-feld{min-width:0}
+.fi-ob-stamm-t{margin:0;font:500 10px/1.4 'Inter',sans-serif;letter-spacing:.1em;text-transform:uppercase;color:rgba(148,163,184,.85)}
+.fi-ob-stamm-w{margin:1px 0 0;font:400 12.5px/1.45 'Inter',sans-serif;color:#e2e8f0;overflow-wrap:anywhere}
+.fi-ob-notizpruefung{margin:14px 0 4px;display:grid;gap:8px}
+.fi-ob-np-titel{font:500 10.5px/1.4 'Inter',sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#93c5fd}
+.fi-ob-np-feld{width:100%;resize:vertical;border-radius:12px;padding:10px 12px;font:400 13.5px/1.55 'Inter',sans-serif;outline:none;
+  background:rgba(2,6,23,.45);border:1px solid rgba(148,163,184,.25);color:#e2e8f0}
+.fi-ob-np-reihe{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.fi-ob-np-knopf{padding:9px 18px;border-radius:10px;font:500 13px/1.2 'Inter',sans-serif;cursor:pointer;
+  background:rgba(37,99,235,.25);border:1px solid rgba(96,165,250,.45);color:#dbeafe}
+.fi-ob-np-knopf:disabled{opacity:.6;cursor:default}
+.fi-ob-np-meldung{font-size:12.5px;color:#fbbf24}
+.fi-ob-np-meldung[data-gut="ja"]{color:#86efac}
+.fi-ob-np-fehlt{display:grid;gap:5px;padding:10px 14px;border-radius:12px;background:rgba(217,119,6,.12);border:1px solid rgba(251,191,36,.35)}
+.fi-ob-np-fehlt-satz{margin:0;font-size:12.5px;line-height:1.5;color:#fcd34d}
+.fi-ob-np-fehlt-fuss{margin:3px 0 0;font-size:11.5px;color:rgba(203,213,225,.75)}
+.fi-ob-np-vorschlag{display:grid;gap:6px;padding:10px 14px;border-radius:12px;background:rgba(37,99,235,.10);border:1px solid rgba(96,165,250,.3)}
+.fi-ob-np-vorschlag-titel{margin:0;font:500 11.5px/1.4 'Inter',sans-serif;color:#93c5fd}
+.fi-ob-np-vorschlag-text{margin:0;font-size:12.5px;line-height:1.55;color:#e2e8f0;white-space:pre-wrap}
+.fi-ob-np-uebernehmen{padding:6px 14px;border-radius:8px;font:500 12px/1.2 'Inter',sans-serif;cursor:pointer;
+  background:transparent;border:1px solid rgba(96,165,250,.45);color:#93c5fd}
+.fi-ob-ne-platz{scroll-margin:12px}
+.fi-ob-ne-platz .ob-ne{margin-top:0}
+.fi-ob-fuss-ne{flex:1 1 220px}
 
 /* ── DER KÖRPER: EIN RASTER ───────────────────────────────────────────────
    24.08.2026: VORHER trug jeder Block seinen eigenen margin — die Abstände
@@ -1305,7 +1449,7 @@ const COCKPIT_CSS = `
 .fi-ob-agenda{list-style:none;margin:0;padding:0;display:grid;gap:10px}
 .fi-ob-schritt{border-radius:20px;background:rgba(15,23,42,.6);
   border:1px solid rgba(255,255,255,.12);backdrop-filter:blur(14px);
-  -webkit-backdrop-filter:blur(14px);transition:border-color 200ms}
+  -webkit-backdrop-filter:blur(14px);transition:border-color 200ms;scroll-margin-top:12px}
 .fi-ob-schritt[data-auf="ja"]{border-color:rgba(96,165,250,.35)}
 .fi-ob-schritt[data-getan="ja"]{border-color:rgba(52,211,153,.32)}
 .fi-ob-schritt-kopf{display:grid;grid-template-columns:auto minmax(0,1fr);gap:13px;
@@ -1384,7 +1528,8 @@ const COCKPIT_CSS = `
 /* Sichtbarer Tastatur-Fokus — auf dunklem Glas ist der Browser-Standard weg. */
 .fi-ob-haken:focus-visible,.fi-ob-schritt-titel:focus-visible,.fi-ob-anrufen:focus-visible,
 .fi-ob-nummer:focus-visible,.fi-ob-nummer-knopf:focus-visible,.fi-ob-blatt:focus-visible,
-.fi-ob-knopf-still:focus-visible,.fi-ob-knopf-haupt:focus-visible{
+.fi-ob-knopf-still:focus-visible,.fi-ob-knopf-haupt:focus-visible,.fi-ob-schliessen:focus-visible,
+.fi-ob-np-knopf:focus-visible,.fi-ob-np-uebernehmen:focus-visible,.fi-ob-np-feld:focus-visible{
   outline:2px solid rgba(96,165,250,.75);outline-offset:2px}
 
 /* ── DAS HANDY ────────────────────────────────────────────────────────────
@@ -1411,6 +1556,18 @@ const COCKPIT_CSS = `
   .fi-ob-knopf-still{width:100%}
   .fi-ob-nummer{width:100%;justify-content:center}
   .fi-ob-nummer-knopf{flex:1 1 auto}
+  .fi-ob-kopf{padding-right:56px}
+  .fi-ob-schliessen{top:8px;right:12px;width:44px;height:44px;min-height:44px;padding:0;justify-content:center}
+  .fi-ob-schliessen span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+  .fi-ob-np-feld{font-size:16px}
+  .fi-ob-np-knopf{min-height:44px}
+  /* Die Fußzeile steht hier als Spalte — die Breiten-Vorgabe des Hinweises (220 px) wäre sonst seine HÖHE. */
+  .fi-ob-fuss-ne{flex:0 0 auto}
+}
+/* Sehr schmale Telefone (bis 460 px): Name und Uhr etwas kleiner, damit nichts umbricht. */
+@media (max-width: 460px) {
+  .fi-ob-titel{font-size:21px}
+  .fi-ob-uhr{font-size:18px}
 }
 @media (prefers-reduced-motion: reduce) {
   .fi-ob-balken,.fi-ob-schritt,.fi-ob-haken,.fi-ob-knopf-haupt{transition:none}

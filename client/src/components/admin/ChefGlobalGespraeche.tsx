@@ -218,7 +218,7 @@ export default function ChefGlobalGespraeche() {
 
           <p className="cgg-fuss">
             Erinnerungen am Vortag und eine Stunde vorher gehen von selbst. Fehlt ein Ergebnis am nächsten Werktag um 9 Uhr, erinnert dich das System.
-            {" "}Vertretung: <b>{daten?.vertretung?.name ?? "keine"}</b> · <a href="/chef/rueckholung">festlegen</a>
+            {" "}Vertretung: <b>{daten?.vertretung?.name ?? "keine"}</b> · <a href="/chef/global-regeln">festlegen</a>
           </p>
         </div>
       )}

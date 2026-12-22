@@ -1,0 +1,72 @@
+/* ═══ CHEFBÜRO › HEUTE (E-568) — .ch- · eine dunkle Kachel, ruhige Listen, wenige dünne Zahlen. Kein Blau. ═══ */
+.ch{display:grid;grid-template-columns:minmax(0,1fr);gap:18px}
+.ch-next{position:relative;overflow:hidden;padding:30px 34px 32px;border-radius:28px;color:#fff;background:radial-gradient(80% 90% at 92% -10%,rgba(255,255,255,.17),rgba(255,255,255,0) 60%),linear-gradient(160deg,#2c2c2e 0%,#1d1d1f 55%,#0f0f11 100%);
+  box-shadow:0 34px 70px -42px rgba(0,0,0,.7);animation:ch-hoch .6s cubic-bezier(.16,1,.3,1) backwards}
+.ch-next.leer{min-height:200px;background:#e9e9ec;box-shadow:none}
+.ch-next-auge{font:500 11.5px/1.2 var(--on-schrift);letter-spacing:.14em;text-transform:uppercase;color:rgba(255,255,255,.66)}
+.ch-next h2{margin:12px 0 0;font:200 clamp(28px,3.4vw,44px)/1.08 var(--on-schrift);letter-spacing:-.025em;color:#fff;overflow-wrap:anywhere}
+.ch-next p{margin:10px 0 0;max-width:760px;font:300 17px/1.5 var(--on-schrift);color:rgba(255,255,255,.84);text-wrap:pretty}
+.ch-next p em{margin-left:10px;padding:3px 10px;border-radius:999px;background:rgba(255,255,255,.13);font:400 13px/1.4 var(--on-schrift);font-style:normal;color:#fff;white-space:nowrap}
+.ch-next-tun{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}
+.ch-haupt,.ch-neben{display:inline-flex;align-items:center;justify-content:center;gap:9px;min-height:46px;padding:0 22px;border-radius:999px;font:500 14.5px/1 var(--on-schrift);text-decoration:none;cursor:pointer;transition:transform .2s cubic-bezier(.16,1,.3,1),background .2s,border-color .2s}
+.ch-haupt{border:0;background:#fff;color:#1d1d1f}
+.ch-haupt:hover{transform:translateY(-1px);background:#f5f5f7}
+.ch-neben{border:1px solid rgba(255,255,255,.26);background:transparent;color:#fff}
+.ch-neben:hover{background:rgba(255,255,255,.1)}
+.ch-haupt:active,.ch-neben:active,.ch-ruf:active{transform:scale(.97)}
+.ch-next :focus-visible{outline:2px solid #fff!important;outline-offset:3px}
+.ch-satz{display:block;margin-top:16px;max-width:760px;font:400 12.5px/1.5 var(--on-schrift);color:rgba(255,255,255,.6)}
+.ch-luecke{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin:0 4px;font:400 13px/1.5 var(--on-schrift);color:var(--on-leise)}
+.ch-raster{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-items:start}
+.ch-raster>:only-child{grid-column:1/-1}
+.ch-skelett{min-height:220px;border-radius:24px}
+.ch-gruppe{min-width:0;padding:18px 12px 10px;border-radius:24px;background:#fff;border:1px solid rgba(0,0,0,.05);box-shadow:0 1px 2px rgba(0,0,0,.03),0 22px 48px -40px rgba(0,0,0,.4);animation:ch-hoch .6s cubic-bezier(.16,1,.3,1) backwards;animation-delay:calc(var(--i,0) * 55ms + 80ms)}
+.ch-gruppe:has(li.auf){grid-column:1/-1}
+.ch-gruppe>header{display:flex;align-items:baseline;gap:9px;padding:0 10px 8px}
+.ch-gruppe h3{margin:0;font:400 17px/1.3 var(--on-schrift);color:var(--on-tinte)}
+.ch-gruppe>header em{font:300 17px/1.3 var(--on-schrift);font-style:normal;color:#86868b;font-variant-numeric:tabular-nums}
+.ch-gruppe>header a{margin-left:auto;font:400 13px/1.3 var(--on-schrift);color:var(--on-leise);text-decoration:none}
+.ch-gruppe>header a:hover{color:var(--on-tinte);text-decoration:underline;text-underline-offset:3px}
+.ch-gruppe ul{list-style:none;margin:0;padding:0}
+.ch-gruppe li+li .ch-zeile{box-shadow:0 -1px 0 rgba(0,0,0,.05)}
+.ch-zeile{display:flex;align-items:center;gap:4px;border-radius:14px;transition:background .2s}
+.ch-zeile:hover,.ch-gruppe li.auf .ch-zeile{background:#f5f5f7}
+.ch-weg{flex:1;min-width:0;display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;align-items:center;gap:12px;min-height:58px;padding:9px 10px;border:0;border-radius:14px;background:none;color:var(--on-tinte);text-align:left;text-decoration:none;font:inherit;cursor:pointer}
+.ch-weg.still{cursor:default}
+.ch-text{min-width:0}
+.ch-text b{display:block;font:500 14.5px/1.3 var(--on-schrift);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ch-text small{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;margin-top:2px;font:400 13px/1.4 var(--on-schrift);color:var(--on-leise)}
+.ch-weg time{font:400 12.5px/1.2 var(--on-schrift);color:var(--on-leise);white-space:nowrap;font-variant-numeric:tabular-nums}
+.ch-pfeil{color:#c7c7cc;transition:transform .25s cubic-bezier(.16,1,.3,1),color .2s}
+.ch-weg:hover .ch-pfeil{color:#6e6e73;transform:translateX(2px)}
+.ch-weg[aria-expanded="true"] .ch-pfeil{transform:rotate(90deg)}
+.ch-ruf{flex:0 0 40px;width:40px;height:40px;margin-right:8px;border-radius:50%;border:1px solid #d2d2d7;background:#fff;color:#1d1d1f;display:grid;place-items:center;cursor:pointer;transition:background .2s,color .2s,border-color .2s,transform .2s}
+.ch-ruf:hover{background:#1d1d1f;border-color:#1d1d1f;color:#fff}
+.ch-mehr{width:100%;min-height:44px;margin-top:4px;border:0;border-radius:12px;background:none;color:var(--on-leise);font:400 13.5px/1 var(--on-schrift);cursor:pointer}
+.ch-mehr:hover{background:#f5f5f7;color:var(--on-tinte)}
+.ch-karte{padding:6px 6px 12px;animation:ch-auf .35s cubic-bezier(.16,1,.3,1) backwards}
+.ch-karte .cgl-karte{box-shadow:none}
+.ch-zahlen{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:4px;margin-top:4px}
+.ch-zahl{display:block;min-width:0;padding:16px 14px;border-radius:20px;color:var(--on-tinte);text-decoration:none;transition:background .2s;animation:ch-hoch .6s cubic-bezier(.16,1,.3,1) backwards;animation-delay:calc(var(--i,0) * 55ms + 260ms)}
+.ch-zahl:hover{background:#fff}
+.ch-zahl span{display:block;font:400 13px/1.3 var(--on-schrift);color:var(--on-leise)}
+.ch-zahl b{display:block;margin-top:8px;font:200 34px/1.05 var(--on-schrift);letter-spacing:-.025em;font-variant-numeric:tabular-nums}
+.ch-zahl small{display:block;margin-top:7px;font:400 12.5px/1.4 var(--on-schrift);color:var(--on-leise)}
+@keyframes ch-hoch{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+@keyframes ch-auf{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:none}}
+@media (max-width:1099px){.ch-raster{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:899px){
+  .ch{gap:14px}
+  .ch-next{padding:22px 20px 22px;border-radius:24px}
+  .ch-next p{font-size:16px}
+  .ch-next p em{display:inline-block;margin:6px 0 0}
+  .ch-next-tun>*{flex:1 1 auto}
+  .ch-gruppe{border-radius:22px;padding:16px 6px 8px}
+  .ch-weg{min-height:62px;gap:10px}
+  .ch-weg .ch-pfeil{display:none}
+  .ch-ruf{flex-basis:46px;width:46px;height:46px}
+  .ch-gruppe>header a{min-height:44px;margin-block:-12px;display:inline-flex;align-items:center}
+  .ch-zahlen{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .ch-zahl{padding:12px 8px}.ch-zahl b{font-size:28px}
+}
+@media (prefers-reduced-motion:reduce){.ch-next,.ch-gruppe,.ch-zahl,.ch-karte{animation:none}}

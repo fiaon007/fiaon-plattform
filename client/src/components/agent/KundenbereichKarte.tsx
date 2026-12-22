@@ -20,10 +20,12 @@
 // Die Karte lädt selbst (GET /agent/app/kunde/:personId/uebersicht) und
 // braucht ausser `personId` nichts. Stil: dunkle Bühne, Glas — Präfix .kbk-.
 // ═══════════════════════════════════════════════════════════════════════════
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { Link } from "wouter";
 import { api, fmtCents } from "@/pages/agent/shared";
 import "@/styles/office-kundenbereich.css";
+// E-567: im neuen Office rollt die Eingabe ins Bild; die Rückmeldung steht am Knopf (die Teile der Kundenakte).
+import { useInsBild } from "@/pages/agent/kundenakte-teile";
 
 interface Vorgang {
   id: number; art: string; artTitel: string; stand: string; standText: string;
@@ -72,7 +74,11 @@ function heuteFeld(): string {
   return `${w("year")}-${w("month")}-${w("day")}`;
 }
 
-export function KundenbereichKarte({ personId, kundeRef }: { personId: number; kundeRef?: string }) {
+export function KundenbereichKarte({ personId, kundeRef, melden }: {
+  personId: number; kundeRef?: string;
+  /** E-567: Rückmeldung zusätzlich über die Akte (im neuen Office: die Meldung, die immer im Bild steht). */
+  melden?: (art: "gut" | "schlecht" | "info", titel: string, text?: string) => void;
+}) {
   const [u, setU] = useState<Uebersicht | null>(null);
   const [fehler, setFehler] = useState<string | null>(null);
   const [meldung, setMeldung] = useState<string | null>(null);
@@ -80,6 +86,8 @@ export function KundenbereichKarte({ personId, kundeRef }: { personId: number; k
   const [busy, setBusy] = useState(false);
   const [frage, setFrage] = useState(false);
   const [am, setAm] = useState(heuteFeld());
+  const frageRef = useRef<HTMLDivElement | null>(null);
+  useInsBild(frage, frageRef);
 
   const laden = useCallback(() => {
     if (!Number.isFinite(personId) || personId <= 0) { setLaedt(false); setFehler("Zu diesem Eintrag gibt es noch keinen Menschen in der Datenbank."); return; }
@@ -98,12 +106,20 @@ export function KundenbereichKarte({ personId, kundeRef }: { personId: number; k
     setBusy(true); setMeldung(null); setFehler(null);
     const r = await api(`/agent/app/kunde/${personId}/konto-eroeffnet`, { method: "POST", body: JSON.stringify({ am }) });
     setBusy(false); setFrage(false);
-    if (r.ok && r.json?.ok) { setMeldung(r.json.meldung || "Eingetragen."); laden(); }
-    else setFehler(r.json?.error || "Das hat gerade nicht geklappt. Bitte noch einmal.");
+    if (r.ok && r.json?.ok) { setMeldung(r.json.meldung || "Eingetragen."); melden?.("gut", "Kontoeröffnung eingetragen", r.json.meldung || undefined); laden(); }
+    else { setFehler(r.json?.error || "Das hat gerade nicht geklappt. Bitte noch einmal."); melden?.("schlecht", "Nicht eingetragen", r.json?.error || "Das hat gerade nicht geklappt. Bitte noch einmal."); }
   };
 
-  if (laedt && !u) return <div className="kbk"><p className="kbk-lade">Lädt …</p></div>;
-  if (!u) return <div className="kbk"><p className="kbk-fehler">{fehler ?? "Der Kundenbereich lässt sich gerade nicht lesen."}</p></div>;
+  // E-567: im neuen Office tragen auch „Lädt …“ und der Fehler die Überschrift der Karte, dazu „Neu laden“ (im Chefbüro unsichtbar).
+  const kopfNeu = <div className="kbk-kopf r-kundenakte-kbk-kopf"><span className="kbk-pille">Was dein Kunde sieht</span></div>;
+  if (laedt && !u) return <div className="kbk">{kopfNeu}<p className="kbk-lade">Lädt …</p></div>;
+  if (!u) return (
+    <div className="kbk">
+      {kopfNeu}
+      <p className="kbk-fehler">{fehler ?? "Der Kundenbereich lässt sich gerade nicht lesen."}</p>
+      <button type="button" className="kbk-knopf r-kundenakte-kbk-neu" onClick={() => laden()} title="Den Kundenbereich noch einmal abfragen">Neu laden</button>
+    </div>
+  );
 
   const ref = u.kundeRef || kundeRef || null;
   const anteil = u.weg.gesamt > 0 ? Math.round((u.weg.erledigt / u.weg.gesamt) * 100) : 0;
@@ -118,8 +134,8 @@ export function KundenbereichKarte({ personId, kundeRef }: { personId: number; k
         {ref && <span className="kbk-mono kbk-ref">{ref}</span>}
       </div>
 
-      {meldung && <p className="kbk-meldung">{meldung}</p>}
-      {fehler && <p className="kbk-fehler">{fehler}</p>}
+      {meldung && <p className="kbk-meldung kbk-oben" role="status">{meldung}</p>}
+      {fehler && <p className="kbk-fehler kbk-oben" role="alert">{fehler}</p>}
 
       {/* ── Sein Weg ─────────────────────────────────────────────────────── */}
       <section className="kbk-block">
@@ -230,6 +246,9 @@ export function KundenbereichKarte({ personId, kundeRef }: { personId: number; k
       {/* ── Girokonto: der eine Handgriff ────────────────────────────────── */}
       <section className="kbk-block">
         <small>Girokonto</small>
+        {/* E-567: die Rückmeldung zu „Ja, eintragen“ steht hier, am Knopf — im neuen Office (oben in der Karte nur im Chefbüro). */}
+        {meldung && <p className="kbk-meldung kbk-ort" role="status">{meldung}</p>}
+        {fehler && <p className="kbk-fehler kbk-ort" role="alert">{fehler}</p>}
         {u.konto.eroeffnet
           ? <p className="kbk-satz">Eröffnung gemeldet{u.konto.am ? ` für den ${u.konto.am}` : ""}{u.konto.gemeldetVon ? ` von ${u.konto.gemeldetVon}` : ""}. Der Schritt steht in seinem Weg.</p>
           : !frage
@@ -240,7 +259,7 @@ export function KundenbereichKarte({ personId, kundeRef }: { personId: number; k
               </>
             )
             : (
-              <>
+              <div ref={frageRef} className="kbk-frage">
                 <p className="kbk-fuss">Nur eintragen, wenn er es dir gesagt hat. Die Meldung steht danach in seiner Akte und in seinem Weg.</p>
                 <label className="kbk-feldzeile">Eröffnet am
                   <input className="kbk-feld" type="date" value={am} max={heuteFeld()} onChange={(e) => setAm(e.target.value)} />
@@ -249,7 +268,7 @@ export function KundenbereichKarte({ personId, kundeRef }: { personId: number; k
                   <button type="button" className="kbk-knopf haupt" disabled={busy || !am} onClick={() => void kontoMelden()}>{busy ? "…" : "Ja, eintragen"}</button>
                   <button type="button" className="kbk-knopf" disabled={busy} onClick={() => setFrage(false)}>Abbrechen</button>
                 </div>
-              </>
+              </div>
             )}
       </section>
     </div>

@@ -97,12 +97,36 @@ export const RUNDGANG_PIPELINE: RundgangSchritt[] = [
       + "Tippst du selbst eine Karte an, bleibt sie oben; während eines Anrufs und bei offener Akte wechselt die große Karte nicht.",
   },
   {
+    // E-567 (21.12.2026): Vorher Knopf „Starten“ → nachher „Akte öffnen“ (so heißt er jetzt).
     ziel: ".pi-starten",
-    titel: "„Starten“ öffnet die Akte — dort passiert alles.",
-    text: "Früher standen hier sieben Knöpfe nebeneinander. Jetzt gibt es einen: Er öffnet die "
+    titel: "„Akte öffnen“ — dort passiert alles.",
+    text: "Früher standen hier sieben Knöpfe nebeneinander. Jetzt gibt es einen: „Akte öffnen“. Er öffnet die "
       + "Kundenakte. Darin findest du anrufen, die Unterlagen, den Termin, den Versand und am Ende "
       + "das Ergebnis — alles an einer Stelle, in der richtigen Reihenfolge für genau diese Lage.",
     tipp: "Die Akte bleibt während des Telefonats offen — und das Telefon bleibt dran, auch wenn du im Office die Seite wechselst. Ändert sich etwas — Adresse, E-Mail, Paket — trägst du es sofort ein.",
+  },
+  {
+    // E-567 (21.12.2026): die neue Akte (Cockpit) — Kopf mit allen Wegen und „Als Nächstes“. Ohne `ziel`: steht nur in der offenen Akte.
+    titel: "Die Akte zeigt dir zuerst den einen nächsten Schritt.",
+    text: "Oben stehen Name, Stand und alle Wege zum Kunden: Anrufen, WhatsApp, E-Mail, Termin. In der dunklen Karte "
+      + "„Als Nächstes“ steht genau ein Schritt – mit dem passenden Knopf.",
+  },
+  {
+    // E-567 (21.12.2026): die vier Zahlen im Kopf der Akte. Ohne `ziel`.
+    titel: "Vier Zahlen, ein Blick.",
+    text: "Stufe, Bezahlt, Bonität, Unterlagen. Tipp eine Zahl an: Stufe öffnet den Leitfaden, Bezahlt das Geld, Bonität die Ampel, "
+      + "Unterlagen die Dokumente. A heißt Zahlung gemeldet, B Antrag ohne Zahlung, C noch kein Antrag.",
+  },
+  {
+    // E-567 (21.12.2026): die fünf Reiter der Akte. Ohne `ziel`.
+    titel: "Fünf Reiter – alles hat seinen Platz.",
+    text: "Überblick, Antrag & Daten, Geld, Gespräche & Mails, Dokumente. Wechsle ruhig hin und her: Was du halb getippt hast, "
+      + "bleibt stehen. Der Zurück-Knopf im Browser führt zum vorigen Reiter.",
+  },
+  {
+    // E-567 (21.12.2026): „Ergebnis eintragen“ im Überblick. Ohne `ziel`.
+    titel: "Nach dem Gespräch: Ergebnis eintragen.",
+    text: "Im Überblick unter „Ergebnis eintragen“. Unter den meisten Knöpfen steht, wann der Mensch wieder dran ist. Ein Tipp – fertig.",
   },
   {
     // E-580 (17.12.2026, Meeting 14.12.): „Nicht mehr kontaktieren“ in der Akte (ohne `ziel`: sie steht erst in einer offenen Akte).
@@ -154,8 +178,9 @@ export const RUNDGANG_PIPELINE: RundgangSchritt[] = [
     // 25.08.2026, mit den Gesprächsangaben zusammen angelegt (AGENTS.md: keine
     // sichtbare Änderung ohne Abgleich mit den Rundgängen). Rückmeldung von
     // Daniel und Florentine aus dem Plattformtest.
+    // E-567 (21.12.2026): Reiter „Sein Antrag“ → „Antrag & Daten“.
     titel: "Was du im Gespräch erfährst, gehört in die Akte.",
-    text: "Im Reiter „Sein Antrag“ steht oben rechts „Angaben nachtragen“. Dort trägst du ein, was "
+    text: "Im Reiter „Antrag & Daten“ steht oben rechts „Angaben nachtragen“. Dort trägst du ein, was "
       + "der Mensch dir am Telefon erzählt: Beruf, Einkommen, Miete, feste Ausgaben, offene "
       + "Verpflichtungen und wofür er den Rahmen braucht. Was im Monat übrig bleibt, rechnet das "
       + "System selbst aus — du siehst es schon beim Tippen.",
@@ -164,8 +189,9 @@ export const RUNDGANG_PIPELINE: RundgangSchritt[] = [
   {
     // 08.10.2026 (E-IT-G, Punkt 14) mitgezogen: Geburtsdatum in drei Feldern, Speichern nur geänderter Felder,
     // Hinweis bei zwei Geburtsdaten. Ohne `ziel` — das Formular steht nur in der geöffneten Akte.
+    // E-567 (21.12.2026): Reiter „Daten“ → „Antrag & Daten“.
     titel: "Stammdaten: Geburtsdatum in drei Feldern, gespeichert wird nur, was du änderst.",
-    text: "Im Reiter „Daten“ öffnet „Kunde bearbeiten“ das Formular — auch über jedes „… fehlt – jetzt nachtragen“ und über die "
+    text: "Im Reiter „Antrag & Daten“ öffnet „Kunde bearbeiten“ das Formular — auch über jedes „… fehlt – jetzt nachtragen“ und über die "
       + "Vertragslücke. Das Geburtsdatum hat drei Felder: Tag · Monat · Jahr. Tipp einfach 17 11 63 — die Felder springen von selbst "
       + "weiter, „63“ wird sichtbar zu 1963, und darunter steht zum Gegenlesen „17. November 1963 · 62 Jahre“. Du kannst auch "
       + "„17.11.1963“ am Stück eintippen oder einfügen. Wäre der Kunde danach unter 18 oder über 94, fragt die Akte „stimmt das?“ — "
@@ -188,8 +214,9 @@ export const RUNDGANG_PIPELINE: RundgangSchritt[] = [
   {
     // 21.09.2026 (E-202): die Boni-Ampel im Kopf der Akte. Ohne `ziel` — sie
     // steht nur in der geöffneten Akte, nicht auf der Pipeline selbst.
-    titel: "Oben in der Akte: die Boni-Ampel.",
-    text: "Jeder Kunde hat jetzt eine Ampel neben Stufe und Mandat — FIAONs eigene Einschätzung seiner Lage aus fünf Teilen: "
+    // E-567 (21.12.2026): Vorher „oben in der Akte … neben Stufe und Mandat“ → nachher die Zahl „Bonität“ im Kopf der Akte.
+    titel: "Die Zahl „Bonität“: die Boni-Ampel.",
+    text: "Jeder Kunde hat die Zahl „Bonität“ — FIAONs eigene Einschätzung seiner Lage aus fünf Teilen: "
       + "Adresse, Einkommen, Ausgaben, Schulden und SCHUFA, je bis 20 Punkte. Grün heißt „Gute Lage“, Gelb „Machbar“, "
       + "Rot „Erst aufräumen“ — vor dem Antrag gibt es Arbeit, genau dafür ist FIAON da. Tippst du sie an, siehst du jeden Teil "
       + "mit seiner Herkunft: aus dem Kontoauszug, aus der SCHUFA, aus dem Antrag oder „Annahme“, wenn noch nichts vorliegt. "
@@ -246,15 +273,16 @@ export const RUNDGANG_PIPELINE: RundgangSchritt[] = [
   },
   {
     // E-386 (16.10.2026): Partner-Termin im Überblick — erscheint nur mit aktivem Partner, deshalb ohne Scheinwerfer.
+    // E-567 (21.12.2026): Die Karte steht jetzt im Reiter „Gespräche & Mails“.
     titel: "Partner-Termin: Gespräch zu Vorsorge und Absicherung festhalten.",
-    text: "Wünscht der Kunde ein kostenloses Gespräch mit einem Partner von FIAON, wählst du in der Karte „Partner-Termin“ "
-      + "das Thema, liest den blauen Einwilligungstext wörtlich vor, hakst sein Ja ab und wählst einen freien Termin. "
+    text: "Wünscht der Kunde ein kostenloses Gespräch mit einem Partner von FIAON, wählst du im Reiter „Gespräche & Mails“ in der Karte „Partner-Termin“ "
+      + "das Thema, liest den Einwilligungstext wörtlich vor, hakst sein Ja ab und wählst einen freien Termin. "
       + "Speichern übermittelt sofort an den Partner, der Kunde bekommt eine Bestätigung.",
     tipp: "Wir fragen nur, worüber er sprechen möchte — wir empfehlen nichts. In die Notiz gehört nichts zu Schulden, Einkommen oder Gesundheit.",
   },
   {
     // 07.09.2026 mitgezogen (E-154): die Karte „Mein FIAON“ im Überblick der Akte.
-    ziel: ".kbk",
+    // E-567 (21.12.2026): ziel „.kbk“ entfernt (zeigte ins Leere); Reiter „Antrag“ → „Antrag & Daten“.
     titel: "Was dein Kunde in seinem Bereich sieht, siehst du hier.",
     text: "Die Karte „Mein FIAON“ zeigt seinen Weg (Schritt x von 11), seine Vorgänge, Ansprüche, "
       + "die Vollmacht und den letzten Monatsbericht — dieselben Daten wie auf seinem Bildschirm. "
@@ -265,13 +293,14 @@ export const RUNDGANG_PIPELINE: RundgangSchritt[] = [
     // die sieht ein Betreuer gar nicht (LeitungsZeile rendert nur mit
     // darfVerschieben). Der Knopf, den JEDER Mitarbeiter hat, steht im Reiter
     // „Antrag“ und heißt „Portal ansehen als <Vorname>“.
-    tipp: "Im Reiter „Antrag“ steht „Portal ansehen als …“ — damit liest du in seinem Portal mit. Nur bei deinen eigenen Kunden, nur lesend, 30 Minuten.",
+    tipp: "Im Reiter „Antrag & Daten“ steht „Portal ansehen als …“ — damit liest du in seinem Portal mit. Nur bei deinen eigenen Kunden, nur lesend, 30 Minuten.",
   },
   {
     // E-408 Scheibe 2 (20.10.2026): die Karte „ARAS“ im Überblick der Akte. Ohne `ziel` — sie steht nur in der geöffneten Akte.
     // Akte-Steuerung (20.10.2026 abends): „ARAS anrufen lassen“ öffnet einen kurzen Chat statt der Maske.
+    // E-567 (21.12.2026): Vorher „Unten im Überblick“ → nachher Reiter „Gespräche & Mails“.
     titel: "ARAS ruft für dich an.",
-    text: "Unten im Überblick steht die Karte „ARAS“ — unsere KI-Kollegin am Telefon. „ARAS anrufen lassen“ öffnet einen kurzen Chat: "
+    text: "Im Reiter „Gespräche & Mails“ steht die Karte „ARAS“ — unsere KI-Kollegin am Telefon. „ARAS anrufen lassen“ öffnet einen kurzen Chat: "
       + "ARAS schlägt aus der Akte vor, worum es geht, fragt höchstens dreimal nach und zeigt dir den Auftrag als Karte (Ziel · Sagen · "
       + "Fragen · Nicht versprechen · Achten auf · Wann). „Passt“ plant den Anruf ein. Geht es gerade nicht, sagt der Chat in einem Satz "
       + "warum und bietet an, dass Mara schreibt. „Offenes an ARAS abgeben“: alles Offene in einem Anruf.",
@@ -367,15 +396,16 @@ export const RUNDGANG_PIPELINE: RundgangSchritt[] = [
   {
     // E-IT-B (08.10.2026): Konto & Karte erneut senden — der Kasten steht nur, wenn eine Einladung
     // existiert, deshalb ohne `ziel` (Rundgang-Pflegepflicht: kein Scheinwerfer auf ein fehlendes Element).
+    // E-567 (21.12.2026): Reiter „Sein Antrag“ / „Daten“ → „Antrag & Daten“.
     titel: "Hat der Kunde den Link zur Karte nicht? Schick ihn erneut — mit einem Klick.",
-    text: "Im Überblick und im Reiter „Sein Antrag“ steht der Kasten „Konto & Karte“: wann die Einladung zuerst ging "
+    text: "Im Überblick und im Reiter „Antrag & Daten“ steht der Kasten „Konto & Karte“: wann die Einladung zuerst ging "
       + "(meist automatisch nach der ersten Zahlung), wann zuletzt erneut und von wem, an welche Adresse und was daraus "
       + "wurde — zugestellt, geöffnet, Link geklickt oder nicht angekommen. „E-Mail erneut senden“ schickt DIESELBE "
       + "Einladung mit demselben Link noch einmal — es entsteht keine neue, und die 10 € bleiben, wem sie gehören. "
       + "Bevor es rausgeht, fragt die Seite nach: Adresse mit dem Kunden abgeglichen? Höchstens drei am Tag, mindestens "
       + "15 Minuten Abstand. Jeder Versand steht mit deinem Namen im Verlauf.",
     tipp: "Steht dort rot „An diese Adresse kommt nichts an“, bringt ein erneuter Versand nichts: Frag nach der richtigen "
-      + "Adresse, ändere sie unter „Daten“ und sende dann erneut. Hat er sich nur abgemeldet und will die Post an DIESE "
+      + "Adresse, ändere sie unter „Antrag & Daten“ und sende dann erneut. Hat er sich nur abgemeldet und will die Post an DIESE "
       + "Adresse, drück „An die Leitung: Sperre prüfen“ und schreib seinen Wunsch dazu — die Leitung hebt die Sperre von "
       + "Hand auf, danach geht „erneut senden“. Automatisch heben wir nie etwas auf. Ein „vorübergehend abgewiesen“ "
       + "(Postfach voll) ist kein Hindernis. Gekündigt mit laufendem Vertrag, Einstufung −1 oder Storno: nur auf "
@@ -384,7 +414,8 @@ export const RUNDGANG_PIPELINE: RundgangSchritt[] = [
   {
     // 07.09.2026 (Justin): Kündigung in der Akte.
     // 27.09.2026 (E-245): Unbezahlte Bestellung — ihre offenen Raten fallen mit weg und kommen nicht zurück.
-    titel: "Kündigen und reaktivieren kannst du selbst — im Reiter „Antrag“.",
+    // E-567 (21.12.2026): Reiter „Antrag“ → „Antrag & Daten“.
+    titel: "Kündigen und reaktivieren kannst du selbst — im Reiter „Antrag & Daten“.",
     text: "Sagt ein Kunde am Telefon, er will raus, drückst du „Kündigung durchsetzen“ und schreibst seinen Satz dazu. "
       + "Ab da kommen keine Zahlungsmails mehr, nur die Bestätigung; die letzte Rate bleibt fällig, spätere entfallen "
       + "(Kulanz-Haken: sofort Schluss, offene Raten entfallen). "
@@ -445,12 +476,16 @@ export const RUNDGANG_BESTAND: RundgangSchritt[] = [
     text: "„Überfällig“ zeigt dir, wo Geld fehlt. „Termin fällig“ zeigt, mit wem du heute sprichst. "
       + "„Konto & Karte nachfassen“ zeigt die, bei denen die Einladung unserer Partnerbank nicht ankam oder "
       + "nach fünf Tagen nicht geklickt ist — der Anruf, auf den die ganze Betreuung hinausläuft. Gekündigte und "
-      + "Gesperrte stehen dort nicht. „Alle“ ist dein ganzer Bestand.",
+      // E-567 (21.12.2026): Die übrigen Filter liegen hinter „Mehr Filter“ (bestand.tsx, FILTER mit mehr: true).
+      + "Gesperrte stehen dort nicht. „Alle“ ist dein ganzer Bestand. Die übrigen Filter liegen hinter „Mehr Filter“: "
+      + "Bezahlt mit offenem oder erledigtem Startgespräch, Nicht bezahlt, Girokonto beantragt, Girokonto möglich.",
   },
   {
+    // E-567 (21.12.2026): Vorher „Eine Karte je Mensch“ → nachher eine Zeile; antippen öffnet rechts die Akte, Hörer und Umschlag in der Zeile.
     ziel: ".be-karte",
-    titel: "Eine Karte je Mensch.",
-    text: "Name, Monatsrate, wie viele Raten schon bezahlt sind, wann du zuletzt gesprochen hast. "
+    titel: "Eine Zeile je Mensch.",
+    text: "Zeile antippen öffnet rechts die Akte; Hörer und Umschlag stehen direkt in der Zeile — anrufen oder eine E-Mail schreiben. "
+      + "Name, Monatsrate, wie viele Raten schon bezahlt sind, wann du zuletzt gesprochen hast. "
       + "Jede Rate zahlt der Kunde per Überweisung — die Zahlungsdaten bekommt er mit jeder "
       + "Zahlungsmail, und sie stehen in seinem Kundenbereich.",
     tipp: "Seit 19.09.2026 gibt es keine Lastschrift mehr: Jede Rate zahlt der Kunde per Überweisung (Daten in der Zahlungsmail und im Kundenbereich). "
@@ -538,14 +573,8 @@ export const RUNDGANG_BESTAND: RundgangSchritt[] = [
       + "und übergeben“ bei dir, die sich mit Freigabe oder Verwerfen von selbst erledigt; der Kunde bekommt sofort Mail und PDF.",
     tipp: "Die Auskunft-Kachel sagt jetzt, wo eine bezahlte Auskunft steht („wartet auf die Auftragsbestätigung“) — im Gespräch um den Klick in der Mail bitten. Der Haken im Antrag heißt „Einwilligung Datenübermittlung“: Das ist keine Bestellung.",
   },
-  {
-    // 09.09.2026 (E-168): Der Menüpunkt ist weg — der Filter bleibt als Nachschlagewerk.
-    titel: "Der Filter „Nicht erreicht“ ist dein Nachschlagewerk.",
-    text: "Der Filter zeigt alle Menschen, die du (oder ein Kollege) nicht erreicht habt — mit Versuchen "
-      + "und Wiedervorlage. Anrufen tust du sie aus der Pipeline: Sobald die Wiedervorlage fällig ist, "
-      + "stehen sie rechts unter „Wieder dran“. Hier schaust du nur nach, wenn du jemanden suchst.",
-    tipp: "Der Menüpunkt „Nicht erreicht“ im Office öffnet genau diesen Filter.",
-  },
+  // E-567 (21.12.2026): Schritt „Der Filter „Nicht erreicht“ ist dein Nachschlagewerk.“ gestrichen — den Filter gibt es im
+  // Bestand nicht (bestand.tsx, FILTER: Alle, Überfällig, Termin fällig, Konto & Karte nachfassen + „Mehr Filter“).
 ];
 
 export const RUNDGANG_CALENDAR: RundgangSchritt[] = [
@@ -558,16 +587,18 @@ export const RUNDGANG_CALENDAR: RundgangSchritt[] = [
   {
     ziel: ".ca-arten",
     titel: "Die Farbe sagt dir, welche Art es ist.",
-    text: "Blau ist ein Vertriebsgespräch — der Mensch hat noch nicht bezahlt. Grün ist ein "
-      + "Startgespräch nach der Zahlung. Braun ist ein Rückruf, den du selbst notiert hast. "
-      + "Bernstein geht um eine offene Rate. Wer das vorher weiß, geht anders ins Gespräch. "
+    // E-567 (21.12.2026): Vorher Blau/Grün/Braun/Bernstein → nachher die Punktfarben des neuen Kalenders.
+    text: "Der Punkt am Termin sagt dir die Art: Graphit ist FIAON Global, Grau ein Vertriebsgespräch — der Mensch hat noch "
+      + "nicht bezahlt. Grün-Oliv ist ein Startgespräch (Onboarding) nach der Zahlung, Braun ein Rückruf, Rosé geht um eine "
+      + "Zahlung, Violett ist ein Limit-Gespräch. Wer das vorher weiß, geht anders ins Gespräch. "
       // 17.09.2026 (E-188) mitgezogen: die Marke „FIAON Global" und ihr Sprung ins Firmen-Cockpit.
       + "Steht auf einer Karte „FIAON Global“, hat ein Unternehmen über fiaon.com/business ein "
       // E-556 (08.12.2026): Vorher „wo Firma, Paketwunsch und Verlauf liegen“ → nachher seine Angaben aus der Anfrage.
       + "Erstgespräch gebucht: 30 Minuten, du rufst an — und „Zur Akte“ führt dich ins "
       + "Firmen-Cockpit, wo Firma, seine Angaben aus der Anfrage und der Verlauf liegen. "
       // 29.10.2026 (E-458 Nr. 11) mitgezogen: Erinnerungen und Ergebnis-Pflicht beim Global-Gespräch.
-      + "Das Unternehmen bekommt am Vortag und eine Stunde vorher eine Erinnerung. Ist das Gespräch vorbei, fragt die Karte "
+      // E-567 (21.12.2026): „fragt die Karte“ → „fragt die Akte rechts“.
+      + "Das Unternehmen bekommt am Vortag und eine Stunde vorher eine Erinnerung. Ist das Gespräch vorbei, fragt die Akte rechts "
       + "nach dem Ergebnis: „Stattgefunden“, „Nicht erreicht“ (das Unternehmen bekommt einmal eine Mail mit dem Link für eine "
       + "neue Zeit) oder „Verschoben“. "
       // 17.12.2026 (E-580) mitgezogen: Verschieben öffnet gleich das Feld mit der alten Zeit, Fehler stehen im Fenster.
@@ -581,13 +612,14 @@ export const RUNDGANG_CALENDAR: RundgangSchritt[] = [
       + "keine Mail und keine WhatsApp“: Dann geht keine zweite Nachricht raus (auch nicht auf WhatsApp), und im Verlauf steht, dass es "
       + "schon persönlich angeschrieben wurde. "
       // 05.10.2026 (E-283) mitgezogen: Support heißt jetzt auch im Kalender so, dazu das Limit-Gespräch.
-      + "„Support“ ist ein Hilfegespräch mit einem Bestandskunden nach dem Startgespräch. Violett ist ein "
-      + "Limit-Gespräch: Kunden mit Pro, Ultra oder High-End buchen es alle drei Monate selbst in ihrem Bereich — "
+      + "„Support“ ist ein Hilfegespräch mit einem Bestandskunden nach dem Startgespräch. Das "
+      + "Limit-Gespräch (Violett): Kunden mit Pro, Ultra oder High-End buchen es alle drei Monate selbst in ihrem Bereich — "
       + "Raten, Stand der Akte, ein konkreter nächster Schritt, nie ein Limit zusagen. Danach als erledigt abhaken, "
       + "nur dann zählt es; „kam nicht zustande“ zählt nicht.",
     // 24.09.2026 (E-236) mitgezogen: Mara trägt Rückrufe selbst ein.
+    // E-567 (21.12.2026): „blauer Punkt“ → „ein Ring“.
     tipp: "Auf jeder Terminkarte steht außerdem, ob der Kunde selbst gebucht hat oder ob du den Termin eingetragen hast. "
-      + "„von Mara“ (im Wochenraster ein blauer Punkt) heißt: Mara hat den Rückruf per WhatsApp oder E-Mail mit dem Kunden "
+      + "„von Mara“ (im Wochenraster ein Ring) heißt: Mara hat den Rückruf per WhatsApp oder E-Mail mit dem Kunden "
       + "vereinbart — die Notiz darunter sagt, worum es geht. „über Maras Link“: der Kunde hat selbst über Maras Terminlink gebucht. "
       // E-395 (19.10.2026) mitgezogen: Mara trägt auch Termine ein, die der Kunde in einer Mail nennt.
       // E-401 (2/6, 19.10.2026) mitgezogen: ebenso auf WhatsApp.
@@ -618,9 +650,10 @@ export const RUNDGANG_CALENDAR: RundgangSchritt[] = [
   },
   {
     // 29.09.2026 (E-263): Justin — „mit 1 Klick in mein Google oder Apple Kalender".
+    // E-567 (21.12.2026): Knopf „In meinen Kalender“ → „Im Handy-Kalender“ mit Schalter Meine/Team.
     ziel: ".ca-abo",
     titel: "Deine Termine im Handy-Kalender.",
-    text: "„In meinen Kalender“ richtet ein Abo ein: iPhone/Mac mit einem Tipp, Google über „per URL hinzufügen“, "
+    text: "„Im Handy-Kalender“ richtet ein Abo ein — mit dem Schalter „Meine | Team“ wählst du deine Termine oder die des Teams. iPhone/Mac mit einem Tipp, Google über „per URL hinzufügen“, "
       + "Outlook über „Link kopieren“. Danach kommen neue Termine von selbst, verschobene ändern sich, abgesagte "
       + "verschwinden — nichts steht doppelt. Ein zweiter Klick zeigt, wann dein Kalender zuletzt abgerufen hat.",
     // Gegenprüfung 29.09.2026: Abo ODER Mail-Knopf — beides zusammen ergibt denselben Termin zweimal.
@@ -633,9 +666,11 @@ export const RUNDGANG_CALENDAR: RundgangSchritt[] = [
     ziel: ".ca-reiter",
     titel: "Tag oder Woche.",
     // 25.08.2026 mitgezogen: Der Kalender öffnet jetzt auf HEUTE (Florentine).
+    // E-567 (21.12.2026): Vorher „Karte mit Anrufen-Knopf“ → nachher antippen öffnet den Termin; Klick rechts, Enter/Doppelklick Akte.
     text: "Der Kalender öffnet auf dem heutigen Tag — zuerst deine Termine, darunter das Überfällige "
       + "zum Aufräumen. Die Wochenansicht ist zum Planen da; am Handy siehst du sie als Liste, "
-      + "Tag für Tag, jeder Termin eine eigene Karte mit Anrufen-Knopf.",
+      + "Tag für Tag — antippen öffnet den Termin mit allen Knöpfen. Am Rechner öffnet ein Klick den Termin rechts, "
+      + "Enter oder ein Doppelklick öffnet die Akte des Kunden.",
   },
   {
     // 25.08.2026 mitgezogen: Terminart beim Anlegen (Florentine Punkt 6).
@@ -647,15 +682,16 @@ export const RUNDGANG_CALENDAR: RundgangSchritt[] = [
   },
   {
     // 16.11.2026 (E-516, Florentine + Justin): der Teamkalender.
+    // E-567 (21.12.2026): Vorher „Hell … gelb schraffiert … Klick öffnet die Akte“ → nachher weiß/grau schraffiert, Blatt rechts.
     ziel: ".ca-bereich",
     titel: "„Team\u201c zeigt die Termine aller Kollegen.",
     text: "Mit „Ich | Team\u201c schaltest du um. Im Team siehst du oben, wer gerade frei ist (und bis wann), wer im Termin sitzt und "
       + "wer seine Zeit geblockt hat. Darunter am Tag eine Spalte je Person, in der Woche eine Zeile je Person — mit Uhrzeit, Kunde "
-      + "und Art. Hell ist Arbeitszeit, gelb schraffiert eine geblockte Zeit. Ein Klick auf einen Termin öffnet die Akte bzw. das "
-      + "Firmen-Cockpit. Fällt ein Kollege aus, drückst du „Übernehmen\u201c: Der Termin liegt dann bei dir — still, der Kunde bekommt "
+      + "und Art. Weiß ist Arbeitszeit, grau schraffiert ist geblockt. Ein Klick auf einen Termin öffnet rechts ein Blatt mit "
+      + "„Akte öffnen“ und „Übernehmen“. Fällt ein Kollege aus, drückst du „Übernehmen\u201c: Der Termin liegt dann bei dir — still, der Kunde bekommt "
       + "keine Mail, die Uhrzeit bleibt, und der Kunde bleibt bei seinem Betreuer. Im Verlauf steht, wer von wem übernommen hat.",
     tipp: "Kurzfristige Anfrage? Erst oben schauen, wer „frei bis …\u201c hat — dann gibt es keine Doppelbuchung. "
-      + "„Team im Handy-Kalender\u201c legt dir die Termine der Kollegen als eigenen Kalender aufs Handy. "
+      + "„Im Handy-Kalender\u201c mit dem Schalter auf „Team\u201c legt dir die Termine der Kollegen als eigenen Kalender aufs Handy. "
       // 16.11.2026 (E-517): Für Kollegen eintragen.
       + "Einen Termin für eine Kollegin trägst du mit „Termin für Kollegen eintragen\u201c ein — oder du klickst in ihrer Spalte auf eine "
       + "freie Stelle: Person, Kunde, Art, dann eine ihrer FREIEN Zeiten. Der Kunde bekommt die Bestätigung mit ihrem Namen "
@@ -666,11 +702,12 @@ export const RUNDGANG_CALENDAR: RundgangSchritt[] = [
 export const RUNDGANG_ONBOARDING: RundgangSchritt[] = [
   {
     // 28.08.2026, mit der Notiz-Prüfung (P1) zusammen angelegt.
+    // E-567 (21.12.2026): Vorher „FEHLT NOCH“ → nachher rot unten im Cockpit, der erste offene Schritt klappt auf (befunde/onboarding.json).
     titel: "Eine Notiz statt sechs Kästchen.",
     text: "Im Gesprächs-Cockpit gibt es oben EIN Notizfeld: Du tippst während des Telefonats mit, "
       + "klickst \u201eNotiz prüfen & abhaken\u201c — und die Prüfung erkennt, welche Gesprächspunkte "
-      + "deine Notiz belegt, hakt sie ab und füllt ihre Pflichtnotizen. Nur was fehlt, wird dir "
-      + "als \u201eFEHLT NOCH\u201c angezeigt: Dann klärst du es im Gespräch, ergänzt die Notiz und "
+      + "deine Notiz belegt, hakt sie ab und füllt ihre Pflichtnotizen. Was fehlt, steht rot unten im "
+      + "Cockpit – und der erste offene Schritt klappt von selbst auf. Dann klärst du es im Gespräch, ergänzt die Notiz und "
       + "prüfst erneut. Sind alle Punkte belegt, schließt EIN Klick ab.",
     tipp: "Schreib ganze Sätze, keine Stichwort-Fetzen — die Prüfung (und der nächste Kollege) versteht dann beides.",
   },
@@ -682,24 +719,29 @@ export const RUNDGANG_ONBOARDING: RundgangSchritt[] = [
     tipp: "Pünktlichkeit wird gemessen. Ruf lieber zwei Minuten zu früh an als eine Minute zu spät.",
   },
   {
-    ziel: ".ob-fokus-innen",
+    // E-567 (21.12.2026): Ziel als Wähler-Liste (am Handy mit offener Akte ist die Karte versteckt); Text mit
+    // „Gespräch führen“ und der Grund-Wahl bei „Kunde nicht erschienen“ (befunde/onboarding.json).
+    ziel: ".ob-fokus-innen, .r-onboarding-akte-innen",
     titel: "Dein nächstes Startgespräch.",
-    text: "Oben steht, wer als Nächstes dran ist, mit einem Countdown bis zum vereinbarten "
-      + "Zeitpunkt. Der große Knopf öffnet das Gesprächs-Cockpit — dort läuft eine Uhr mit, du "
-      + "hakst die Agenda ab und schreibst deine Notizen, während ihr sprecht.",
+    text: "Die dunkle Karte zeigt, wer als Nächstes dran ist – mit Countdown. „Gespräch führen“ öffnet das Cockpit, "
+      + "„Kunde nicht erschienen“ fragt erst nach dem Grund.",
   },
   {
+    // E-567 (21.12.2026): Kacheln als Filter, Liste links / Akte rechts, Handy-Klappe „Sammelversand & Betreuer“,
+    // „nicht erschienen“ hängt am gewählten Grund (befunde/onboarding.json).
     ziel: ".ob-block",
     titel: "Wartende, Termine, Erledigte.",
-    text: "Wer bezahlt hat und noch keinen Termin hat, steht bei den Wartenden — dort schickst du "
+    text: "Die Kacheln oben sind Filter. Links die Liste, rechts alles zum gewählten Termin. "
+      + "Wer bezahlt hat und noch keinen Termin hat, steht bei den Wartenden — dort schickst du "
       + "mit einem Klick die Einladung, und der Kunde wählt seine Zeit selbst. Erscheint jemand "
-      + "nicht, meldest du das; er bekommt sofort eine E-Mail mit dem Link auf einen neuen Termin. "
+      + "nicht, meldest du das; was er bekommt, hängt am gewählten Grund. "
       // 11.09.2026 (E-184, Team-Feedback 4): Leitung sieht alle, Sammelversand mit Vorschau.
       + "Als Vertriebsleitung siehst du hier die Wartenden aller Mitarbeiter: Der Filter „Kein Startgespräch "
       + "gebucht“ steht voreingestellt, ein Auswahlfeld zeigt jeden Betreuer mit Anzahl. Setze Haken oder nimm "
       + "„Alle offenen einladen“ — erst zeigt dir eine Vorschau, wer die Einladung bekommt und wer warum "
       + "übersprungen wird (zum Beispiel, weil er in den letzten 7 Tagen schon eine bekam), dann sendest du. "
-      + "Jede Einladung steht danach in der Akte des Kunden.",
+      + "Jede Einladung steht danach in der Akte des Kunden. Am Handy liegen Sammelversand und Betreuer hinter "
+      + "„Sammelversand & Betreuer“.",
   },
   {
     // P10 (01.09.2026): Termin-Haken ≠ Onboarding-Abschluss.
@@ -726,8 +768,9 @@ export const RUNDGANG_ONBOARDING: RundgangSchritt[] = [
 export const RUNDGANG_COLLECTIONS: RundgangSchritt[] = [
   {
     // P15/P16 (01.09.2026): Suche + sichtbare Zusagen.
+    // E-567 (21.12.2026): Vorher „Oben gibt es jetzt eine Kundensuche“ → nachher steht sie über der Liste.
     titel: "Suchen statt scrollen — und Zusagen im Blick.",
-    text: "Oben gibt es jetzt eine Kundensuche (Name, Telefon in jedem Format, E-Mail oder "
+    text: "Über der Liste steht die Kundensuche (Name, Telefon in jedem Format, E-Mail oder "
       + "Referenz) — sie findet auch Kunden, die gerade eine Zusage gegeben haben. Und das "
       + "vierte Fenster „Zusagen offen“ zeigt jeden, der ein Zahlungsdatum genannt hat: "
       + "Eine Zusage ist eine Stufe (Zahlung ausstehend), kein Verschwinden.",
@@ -753,18 +796,20 @@ export const RUNDGANG_COLLECTIONS: RundgangSchritt[] = [
       + "Schreibt er Mara, wann er zahlt, steht seine Rate unter „Zusagen offen“.",
   },
   {
+    // E-567 (21.12.2026): jetzt vier Kacheln mit Zahl — dazu „Zusagen offen“ (Namen aus collections.tsx).
     ziel: ".co-fenster",
-    titel: "Überfällig, heute, nächste sieben Tage.",
-    text: "Fang immer bei „Überfällig“ an — dort liegt das Geld, das schon fehlt. „Nächste 7 Tage“ "
+    titel: "Überfällig, heute, nächste sieben Tage, Zusagen.",
+    text: "Oben stehen vier Kacheln mit Zahl: „Überfällig“, „Heute fällig“, „Nächste 7 Tage“ und „Zusagen offen“. Ein Klick "
+      + "filtert die Liste. Fang immer bei „Überfällig“ an — dort liegt das Geld, das schon fehlt. „Nächste 7 Tage“ "
       + "ist für den ruhigen Nachmittag: ein kurzer Anruf vorher verhindert die Hälfte der "
-      + "Rückstände.",
+      + "Rückstände. „Zusagen offen“ zeigt jeden, der ein Zahlungsdatum genannt hat.",
   },
   {
+    // E-567 (21.12.2026): Vorher „Die Bänder oben …“ → nachher Zeile antippen, rechts Fall mit Hinweisen und Akte.
     ziel: ".co-karte",
-    titel: "Eine Karte je Mensch, nicht je Rate.",
-    text: "Hat jemand mehrere Raten offen, siehst du trotzdem nur eine Karte — sonst rufst du "
-      + "denselben Menschen dreimal an. Die Bänder oben sagen dir, was los ist: Anruf-Pflicht, "
-      + "gebrochene Zusage, eine Zusage mit Datum oder ein zweites Abo.",
+    titel: "Eine Zeile je Mensch, nicht je Rate.",
+    text: "Hat jemand mehrere Raten offen, siehst du trotzdem nur eine Zeile — sonst rufst du "
+      + "denselben Menschen dreimal an. Antippen zeigt rechts den Fall mit den Hinweisen und darunter die Akte.",
   },
 ];
 
@@ -775,10 +820,12 @@ export const RUNDGANG_DASHBOARD: RundgangSchritt[] = [
       + "stehst — gearbeitet wird in der Pipeline, im Bestand und im Kalender.",
   },
   {
+    // E-567 (21.12.2026): Vorher „Die drei Zahlen, die zählen“ → nachher die Karte „Als Nächstes“ und darunter die Kacheln.
     ziel: ".st-kachel",
-    titel: "Die drei Zahlen, die zählen.",
-    text: "Termine heute, offene Aufgaben und die Größe deines Bestands. Jede Kachel führt dich "
-      + "mit einem Klick dorthin, wo du etwas damit machen kannst.",
+    titel: "Als Nächstes und die Kacheln.",
+    text: "Oben steht die dunkle Karte „Als Nächstes“: dein nächster Termin oder das Wichtigste, das jetzt dran ist — mit dem "
+      + "passenden Knopf. Darunter die Kacheln: Termine heute, Aufgaben fällig, Anliegen offen und dein Bestand. Jede Kachel "
+      + "führt dich mit einem Klick dorthin, wo du etwas damit machen kannst.",
   },
   {
     // E-406 A (19.10.2026): „Heute dran“ — eine Liste aus allen Orten mit Arbeit, vom Server gerechnet (ohne KI).
@@ -794,10 +841,12 @@ export const RUNDGANG_DASHBOARD: RundgangSchritt[] = [
       + "„in Vertretung für …“ heißt: Der Kollege arbeitet heute nicht – seinen Termin oder Fall mit Frist machst du.",
   },
   {
+    // E-567 (21.12.2026): „Jetzt dran“ ist jetzt ein Reiter — links die Liste, rechts die Einzelheiten mit Anrufen und Akte.
     ziel: ".st-block",
     titel: "„Jetzt dran“ ist deine Startliste.",
-    text: "Zuerst die Termine von heute in ihrer Reihenfolge, danach die Rückrufe, die du zugesagt "
-      + "hast. Wer diese Liste von oben nach unten abarbeitet, hat am Abend nichts vergessen.",
+    text: "„Jetzt dran“ ist ein Reiter: links die Liste, rechts die Einzelheiten mit Anrufen und Akte. Zuerst die Termine von "
+      + "heute in ihrer Reihenfolge, danach die Rückrufe, die du zugesagt hast, dann die Zahlungszusagen. Wer diese Liste von "
+      + "oben nach unten abarbeitet, hat am Abend nichts vergessen.",
     tipp: "Zugesagte Rückrufe sind Versprechen. Sie stehen deshalb bewusst vor allem anderen, was du dir selbst vorgenommen hast.",
   },
   {
@@ -811,6 +860,8 @@ export const RUNDGANG_DASHBOARD: RundgangSchritt[] = [
   },
   {
     // 24.09.2026 (E-236): Mara handelt selbst — der Block zeigt, was neu von ihr kommt.
+    // E-567 (21.12.2026): Ziel bleibt „.st-mara-block“ — ohne neue Mara-Termine trägt die Kachel „Termine heute“ diese Klasse
+    // (schreibtisch.tsx), der Schritt zeigt dann dorthin. Eine Wähler-Liste wäre falsch: die Kachel steht im Dokument vor Maras Block.
     ziel: ".st-mara-block",
     titel: "Neu von Mara.",
     text: "Hier stehen die Rückrufe, die Mara in den letzten 72 Stunden per WhatsApp oder E-Mail für dich vereinbart hat, "
@@ -821,7 +872,8 @@ export const RUNDGANG_DASHBOARD: RundgangSchritt[] = [
       // E-401 Nachbesserung (19.10.2026): kein zweiter Termin, keine Zeit außerhalb deiner Arbeitszeit ohne Beleg.
       + "Steht schon ein Termin, trägt Mara keinen zweiten ein — sie nennt dem Kunden den, der steht. "
       + "Du bekommst dazu auch eine Mail. „Gesehen“ blendet den "
-      + "Eintrag auf diesem Gerät aus; der Termin selbst bleibt im Kalender.",
+      + "Eintrag auf diesem Gerät aus; der Termin selbst bleibt im Kalender. "
+      + "Gibt es gerade nichts Neues von Mara, zeigt dieser Schritt auf die Kachel „Termine heute“ — dort landen ihre Termine.",
     tipp: "Ruf pünktlich an: Mara hat dem Kunden genau diese Uhrzeit bestätigt.",
   },
   {
@@ -836,7 +888,7 @@ export const RUNDGANG_DASHBOARD: RundgangSchritt[] = [
       + "Oben steht die neueste mit Kunde und Maras Zusammenfassung, darunter bis zu vier weitere. „Öffnen“ bringt dich "
       + "in die Akte und zählt diese eine Aufgabe als gesehen. „Später“ blendet die Karte aus, ohne etwas als gesehen "
       + "zu zählen. Danach ruht die Karte, bis die nächste neue kommt — alle ungelesenen stehen weiter unter Tasks. "
-      + "Ein roter Rand heißt: dringend."
+      + "Ein roter Punkt heißt: dringend. Rollst du nach unten, wird die Karte am Rechner zu einer kleinen Kapsel. Ein Klick öffnet sie wieder."
       // E-244 (26.09.2026): „Kunde hat geschrieben" schließt sich, sobald die Antwort draußen ist.
       + " Hat Mara für einen Kunden einen Mail-Entwurf vorbereitet („Kunde hat geschrieben — bitte antworten“), schließt sich die "
       + "Aufgabe von selbst, sobald die Antwort auf genau diese Mail draußen ist: wenn du sendest oder „Übernommen“ wählst, wenn die "
@@ -874,27 +926,32 @@ export const RUNDGANG_TASKS: RundgangSchritt[] = [
     titel: "Aufträge: nur, was wirklich offen ist.",
     text: "Hier steht jeder offene Auftrag in einer Zeile: Kunde, Art, Eingang und Status. Dringende stehen oben, "
       + "darin die ältesten zuerst — so kommt auch der Rückstand dran. „Dringend“ (rot) heißt seit dem 19.10.: echte Frist — "
-      + "Kündigung und Widerruf, Beschwerde, Löschantrag, Eskalation, WhatsApp heikel. Oben rechts schaltest du auf „Neueste zuerst“ um; "
-      + "die Wahl merkt sich dein Gerät.",
+      // E-567 (21.12.2026): Vorher „Oben rechts … „Neueste zuerst““ → nachher der Schalter oben in der Liste.
+      + "Kündigung und Widerruf, Beschwerde, Löschantrag, Eskalation, WhatsApp heikel. Oben in der Liste schaltest du zwischen "
+      + "„Älteste zuerst“ und „Neueste zuerst“ um; die Wahl merkt sich dein Gerät.",
     tipp: "Der Eingang steht immer dabei („Eingang: 08.10. 14:32“). Steht daneben „neue Nachricht …“, hat der Kunde inzwischen noch einmal geschrieben.",
   },
   {
-    titel: "Ein Klick auf die Zeile klappt den Auftrag auf.",
-    text: "Dann siehst du den ganzen Text, die Schritte („Strecke“), eine Frage von Justin und die Zeitleiste. "
-      + "Dort stellst du auch eine Rückfrage, schreibst eine Notiz oder gibst den Auftrag zurück. „Akte“ öffnet den Kunden "
-      + "direkt — ohne dass ein laufendes Gespräch abbricht.",
+    // E-567 (21.12.2026): Vorher „klappt den Auftrag auf“ → nachher öffnet er rechts (Handy: ganzer Bildschirm) mit allen Knöpfen.
+    titel: "Ein Klick auf die Zeile öffnet den Auftrag.",
+    text: "Ein Klick auf die Zeile öffnet den Auftrag rechts (am Handy ganzer Bildschirm, „‹ Aufträge“ führt zurück) – mit Erledigt, "
+      + "Erledigt mit Satz, Rückfrage an Justin, Notiz schreiben, An Justin zurückgeben, Akte öffnen. Dort siehst du auch den ganzen "
+      + "Text, die Schritte („Strecke“), eine Frage von Justin und die Zeitleiste. „Akte öffnen“ öffnet den Kunden direkt — ohne dass "
+      + "ein laufendes Gespräch abbricht.",
   },
   {
     // E-553 (08.12.2026): Team-PDF an der Aufgabe. Ohne `ziel`: der Knopf steht nur an Aufträgen mit PDF.
+    // E-567 (21.12.2026): Vorher „im aufgeklappten Auftrag“ → nachher im geöffneten Auftrag.
     titel: "Neu: „PDF öffnen“ — dein persönlicher Plan direkt am Auftrag.",
-    text: "Hängt Justin dir einen Tagesplan oder eine Anleitung als PDF an, steht im aufgeklappten Auftrag „PDF öffnen“. "
+    text: "Hängt Justin dir einen Tagesplan oder eine Anleitung als PDF an, öffnest du es im geöffneten Auftrag mit „PDF öffnen“. "
       + "Das PDF öffnet im neuen Tab, die Aufgabe bleibt offen — so arbeitest du Punkt für Punkt ab und meldest danach „Erledigt“.",
     tipp: "Das PDF siehst nur du. Kommt „Nicht gefunden“, hat Justin es zurückgezogen oder ersetzt, oder der Auftrag kam von jemand anderem zu dir — dann hängt Justin dein PDF neu an.",
   },
   {
+    // E-567 (21.12.2026): Vorher „der nächste klappt auf … in der aufgeklappten Zeile“ → nachher „gewählt“ und „Erledigt mit Satz“.
     titel: "„Erledigt“ — ein Klick, dann der nächste.",
-    text: "„Erledigt“ in der Zeile schließt den Auftrag sofort; die Zeile verschwindet, und der nächste offene Auftrag "
-      + "klappt auf. Einen Satz zum Ergebnis kannst du in der aufgeklappten Zeile mitschicken. Pflicht ist er nur, wenn es "
+    text: "„Erledigt“ schließt den Auftrag sofort; die Zeile verschwindet, danach ist der nächste offene Auftrag "
+      + "gewählt. Einen Satz schickst du mit „Erledigt mit Satz“ mit. Pflicht ist er nur, wenn es "
       + "eine Frage gab, bei Kündigung, Widerruf, Beschwerde oder Löschantrag und bei Lage-Aufträgen wie „E-Mail unzustellbar“ "
       + "— dann öffnet sich das Feld von selbst.",
     tipp: "Statt selbst zu tippen: die Schnell-Gründe über dem Feld antippen („Kunde informiert“, „Kündigung gebucht und bestätigt“, "
@@ -945,10 +1002,11 @@ export const RUNDGANG_TASKS: RundgangSchritt[] = [
   },
   {
     // E-406 B2 (19.10.2026): „Unterlagen eingegangen“ geht an die Person, die Unterlagen prüft — nicht mehr an Justin.
+    // E-567 (21.12.2026): Knopf „Kunde öffnen“ → „Akte öffnen“.
     titel: "„Unterlagen eingegangen“ kommt zu der Person, die prüft.",
     text: "Lädt ein Kunde etwas hoch (im Kundenbereich oder über den Link aus Maras Mail), landet die Aufgabe unter „Zu tun“ bei der Person "
       + "aus der Leitung, die Unterlagen prüft — eine Aufgabe je Kunde und Tag, mit Maras "
-      + "Vorprüfung im Text (Art, lesbar, Name). „Kunde öffnen“, ansehen, in der Akte „Geprüft“ setzen: Dann ist die Aufgabe von selbst erledigt.",
+      + "Vorprüfung im Text (Art, lesbar, Name). „Akte öffnen“, ansehen, in der Akte „Geprüft“ setzen: Dann ist die Aufgabe von selbst erledigt.",
     tipp: "Fehlen Ausweis oder Kontoauszug, erinnert Mara den Kunden selbst (höchstens zweimal). Du musst nicht extra anfordern.",
   },
   {
@@ -1022,7 +1080,8 @@ export const RUNDGANG_WALLET_PLAN: RundgangSchritt = {
     + "noch offen ist. Die Buchhaltung überweist jeden Teilbetrag einzeln; die Gutschrift dauert je Überweisung 1–3 "
     + "Bankarbeitstage. Alle zehn ausgeführten Teilbeträge kommt eine Sammelmail mit den Abrechnungen — einzelne Mails je "
     + "Teilbetrag gibt es nicht. Die Teilbeträge stehen nicht im Verlauf darunter, sondern gesammelt in der Karte — und sie "
-    + "zählen nicht als Verdienst: nicht in den Kacheln unter „Guthaben & Provisionen“, nicht in „Provisionen je Rate“, "
+    // E-567 (21.12.2026): Vorher „Guthaben & Provisionen“ / „Provisionen je Rate“ → nachher „Guthaben“ / Liste „Provisionen“.
+    + "zählen nicht als Verdienst: nicht in den Kacheln unter „Guthaben“, nicht in der Liste „Provisionen“, "
     + "nicht im Monatsziel.",
   tipp: "Neue Provisionen laufen daneben ganz normal über dein Guthaben — der Plan ändert daran nichts.",
 };
@@ -1180,8 +1239,9 @@ export const RUNDGANG_MORE: RundgangSchritt[] = [
   // E-585 (17.12.2026): Die Handynummer im Profil wird wieder gebraucht — für die Hotline und „Über mein Handy anrufen".
   {
     ziel: '[data-rundgang="handy"]',
+    // E-567 (21.12.2026): Vorher „Trag hier deine Handynummer ein“ → nachher der Hinweis aufs Profil.
     titel: "Dein Handy für Hotline und Anrufe.",
-    text: "Trag hier deine Handynummer ein. Bist du laut Arbeitszeit im Dienst, aber nicht am Rechner, klingelt die Hotline "
+    text: "Deine Handynummer für Hotline und Anrufe findest du im Profil. Bist du laut Arbeitszeit im Dienst, aber nicht am Rechner, klingelt die Hotline "
       + "auf deinem Handy — du hörst, wer anruft, und nimmst mit der Taste 1 an. Kunden sehen deine Nummer nie.",
     tipp: "Mit „Über mein Handy anrufen“ im Telefon telefonierst du in bester Tonqualität — auch unterwegs oder bei schwachem WLAN.",
   },
@@ -1197,9 +1257,10 @@ export const RUNDGANG_MORE: RundgangSchritt[] = [
 // „Startgespräch“, die die Leitfäden vom Juli 2026 ablösen.
 export const RUNDGANG_SKRIPTE: RundgangSchritt[] = [
   {
+    // E-567 (21.12.2026): Vorher „Aufklappen, dann öffnet ein Klick das PDF“ → nachher Liste links, Text rechts, „PDF öffnen“.
     titel: "Deine Leitfäden fürs Telefon.",
     text: "Hier liegen deine Leitfäden: „Verkauf“ für Lead, fertigen Antrag oder gemeldete Zahlung, „Onboarding“ für das "
-      + "Startgespräch nach der ersten Rate. Aufklappen, dann öffnet ein Klick das PDF.",
+      + "Startgespräch nach der ersten Rate. Links wählst du ein Skript, rechts steht der ganze Text – mit dem Knopf „PDF öffnen“.",
     tipp: "Vor dem ersten Anruf einmal ganz lesen. Danach brauchst du meist nur noch die Seite mit den Einwänden.",
   },
   {
@@ -1232,7 +1293,7 @@ export const RUNDGANG_AVAILABILITY: RundgangSchritt[] = [
   {
     ziel: '[data-fiaon="az-raster"]',
     titel: "Deine Woche malen.",
-    text: "Über die Felder ziehen — mit Maus oder Finger. Ein Feld = 30 Minuten, dunkel = Arbeitszeit. Am Handy wählst du erst den Tag "
+    text: "Über die Felder ziehen — mit Maus oder Finger. Ein Feld = 30 Minuten, markiert = Arbeitszeit. Am Handy wählst du erst den Tag "
       + "und tippst dann die halben Stunden einzeln an.",
     tipp: "Ohne Maus: Pfeiltasten wandern, Leertaste schaltet ein oder aus.",
   },
@@ -1281,31 +1342,36 @@ export const RUNDGANG_VERTRIEB: RundgangSchritt[] = [
     tipp: "Die fünf Bereiche folgen dem Arbeitstag, nicht der Technik: Lage · Kunden · Team · Geld · Ordnung.",
   },
   {
+    // E-567 (21.12.2026): Vorher „Ist die Seite leer, ist wirklich nichts offen“ → nachher immer sechs Kacheln, bei 0 grau.
     ziel: ".lt-punkte",
     titel: "Die Lage zeigt nur, was eine Entscheidung braucht.",
     text: "Keine Kachelwand mit allen Zahlen, die es gibt — nur die, zu denen du etwas TUN musst: "
-      + "Menschen ohne Betreuer, gebrochene Zusagen, bezahlte Kunden ohne Startgespräch. Ist die "
-      + "Seite leer, ist wirklich nichts offen.",
+      + "Menschen ohne Betreuer, gebrochene Zusagen, bezahlte Kunden ohne Startgespräch. Es stehen immer "
+      + "sechs Kacheln da; steht eine auf 0, ist sie grau. Jede öffnet die passende Liste.",
     tipp: "Jeder Punkt ist anklickbar und führt genau dorthin, wo man ihn abarbeitet.",
   },
   {
+    // E-567 (21.12.2026): „verzeiht Tippfehler“ gestrichen (der Server sucht nach Wortteilen); „auch bezahlte Kunden“
+    // richtiggestellt — unter „Alle“ nur Stufe 1–3, Bezahlte unter „Bezahlt“ (vertrieb.tsx, KUNDEN_FILTER).
     ziel: ".lt-such-feld",
     titel: "Die Suche geht über die GANZE Kartei.",
-    text: "Name, E-Mail, Telefon, Vorgangsnummer oder Verwendungszweck — und sie verzeiht "
-      + "Tippfehler im Namen. Anders als in deiner eigenen Arbeitsliste ist hier niemand "
-      + "ausgeblendet: auch bezahlte Kunden, auch gesperrte, auch die ohne Betreuer.",
+    text: "Name, E-Mail, Telefon, Vorgangsnummer oder Verwendungszweck — ein Teil des Wortes reicht. "
+      + "Anders als in deiner eigenen Arbeitsliste findest du hier jeden Kunden: Unter „Alle“ stehen alle in "
+      + "Arbeit (Stufe 1 bis 3), Bezahlte unter „Bezahlt“, dazu eigene Filter für Gesperrte, die ohne Betreuer und das Archiv.",
     tipp: "Jede Zeile öffnet DIESELBE Akte wie in Pipeline und Bestand. Es gibt nur eine Akte im ganzen Haus.",
   },
   {
+    // E-567 (21.12.2026): Reiter der Akte „Zahlungen & Raten“ → „Geld“.
     titel: "Zahlungen buchst du in der Akte, nicht in einer Liste.",
-    text: "Im Bereich „Geld“ siehst du, wo Geld fehlt — buchen tust du es in der Akte unter "
-      + "„Zahlungen & Raten“. Dort liegt der Beleg dabei, das Abo startet und die Provision "
+    text: "Im Bereich „Geld“ siehst du, wo Geld fehlt — buchen tust du es in der Akte im Reiter "
+      + "„Geld“. Dort liegt der Beleg dabei, das Abo startet und die Provision "
       + "entsteht. Ein zweiter Weg von der Liste aus wäre ein zweiter Ort, an dem dasselbe "
       + "passiert, und beide liefen mit der Zeit auseinander.",
   },
   {
+    // E-567 (21.12.2026): „Testeinträge“ gestrichen — der Bereich zeigt Dubletten und die Befunde der Bestandswache.
     titel: "Ordnung ist die Arbeit, die sonst liegen bleibt.",
-    text: "Dubletten, Testeinträge und die Befunde der Bestandswache. Ein Mensch, der zweimal in "
+    text: "Dubletten und die Befunde der Bestandswache. Ein Mensch, der zweimal in "
       + "der Kartei steht, bekommt zwei Rechnungen und zwei Anrufe. „Jetzt suchen“ zeigt die Paare "
       + "mit Grund und Betreuung beider Seiten. Zusammenführen ist NICHT umkehrbar — deshalb steht "
       + "der Knopf dafür in der Akte, wo du beide Seiten vollständig siehst, und nicht in der Trefferliste. "
@@ -1369,11 +1435,11 @@ export const RUNDGANG_ASSISTENT: RundgangSchritt[] = [
   },
   {
     ziel: "[data-fiaon='assistent-sitzungen']",
+    // E-567 (21.12.2026): Vorher „links … / Bühne / drei Striche“ → nachher Rechner links, Handy „Sitzungen“, „Neue Sitzung“ oben rechts.
     titel: "Deine Sitzungen bleiben da.",
-    text: "Links liegen deine letzten Unterhaltungen — umbenennen und archivieren geht über die kleinen "
-      + "Zeichen. Ein Klick öffnet den Verlauf samt aller Aktionskarten, auch die noch offenen "
-      + "Bestätigungen. Über das Zeichen mit den drei Strichen oben links klappst du die Leiste ein "
-      + "und aus — eingeklappt gehört die ganze Bühne dem Copilot.",
+    text: "Deine Sitzungen findest du am Rechner links, am Handy über „Sitzungen“. „Neue Sitzung“ steht oben rechts. "
+      + "Umbenennen und archivieren geht über die kleinen Zeichen. Ein Klick öffnet den Verlauf samt aller Aktionskarten, "
+      + "auch die noch offenen Bestätigungen.",
   },
   {
     ziel: "[data-fiaon='assistent-legende']",
@@ -1408,18 +1474,21 @@ export const RUNDGANG_FIRMEN: RundgangSchritt[] = [
   },
   {
     ziel: ".fk-ring",
+    // E-567 (21.12.2026): Vorher „Darunter stehen deine Treffer“ → nachher „Daneben“ (neue Anordnung).
     titel: "Der Ring ist dein Tag.",
-    text: "Er zählt jeden festgehaltenen Anruf aufs 50er-Ziel. Darunter stehen deine Treffer der "
+    text: "Er zählt jeden festgehaltenen Anruf aufs 50er-Ziel. Daneben stehen deine Treffer der "
       + "Woche — Termine und Abschlüsse. Der Ring füllt sich nur, wenn du nach jedem Gespräch "
       + "ein Ergebnis klickst. Kein Klick, kein Zähler, kein Nachweis.",
     tipp: "",
   },
   {
+    // E-567 (21.12.2026): Vorher „Liste einkleben“ und „Klick öffnet rechts die Anruf-Karte“ → nachher „Firmen einfügen“
+    // (Knopf oben rechts) und Rechner rechts / Handy eigene Seite mit „Zur Liste“.
     ziel: ".fk-liste",
     titel: "Die Liste sagt dir, wer dran ist.",
     text: "„Jetzt dran\u201c zeigt zuerst fällige Wiedervorlagen (Menschen, denen du einen Anruf "
-      + "versprochen hast), dann Neues. Ein Klick öffnet rechts die Anruf-Karte. Nachschub holst "
-      + "du dir über „Liste einkleben\u201c — eine Excel-Kopie reicht, Doppelte sortiert das System aus. "
+      + "versprochen hast), dann Neues. Ein Klick öffnet am Rechner rechts die Anruf-Karte, am Handy eine eigene Seite "
+      + "mit „Zur Liste\u201c. Nachschub holst du dir über „Firmen einfügen\u201c (Knopf oben rechts) — eine Excel-Kopie reicht, Doppelte sortiert das System aus. "
       // 17.09.2026 (E-188) mitgezogen: der Eingang von fiaon.com/business.
       // E-556 (08.12.2026): Vorher „mit Paketwunsch auf der Karte“ und „steht zusätzlich in deinem Kalender“ → nachher seine
       // Angaben aus der Anfrage (Pakete gibt es nicht mehr) und der Kalender der Gesprächsperson (globalTerminBuchen).
@@ -1661,7 +1730,8 @@ export const RUNDGANG_FIRMEN: RundgangSchritt[] = [
       + `„Beratung“ („Erstgespräch“), „kostenlos“ („kostenfrei“), „Express“ („Fast-Track“) und „Team vor Ort“ („${GL_EINREICHUNG}“). `
       // E-597 (18.12.2026, Team-Meeting): „Es ist kein Angebot, sondern die Prüfung seines Vorhabens.“
       + "Und zum Kunden nie „Angebot“ — sag „Prüfung“, „Prüfungsseite“ oder „Ihr Vorhaben“.",
-    tipp: "Der Leitfaden über der Liste hat für jeden Einwand eine Antwort — einmal am Tag durchlesen, bis er sitzt.",
+    // E-567 (21.12.2026): Vorher „Der Leitfaden über der Liste“ → nachher Knopf „Leitfaden“ oder Schalter „Liste | Leitfaden“.
+    tipp: "Der Leitfaden (Knopf „Leitfaden“ oben oder Schalter „Liste | Leitfaden“) hat für jeden Einwand eine Antwort — einmal am Tag durchlesen, bis er sitzt.",
   },
 ];
 
@@ -1883,7 +1953,7 @@ export const RUNDGANG_GLOBAL_AUFTRAEGE: RundgangSchritt[] = [
     ziel: ".cg-knopf-zustaendig",
     titel: "Zuständig ändern.",
     text: "Die offene Aufgabe wandert mit, die neue Person bekommt eine Mail und steht ab dann als Ansprechpartner in den Kundenmails. "
-      + "Wer NEUE Aufträge bekommt, steht bei den Schaltern im Raum Rückholung (FIAON Global) — dort auch Provisionssatz und "
+      + "Wer NEUE Aufträge bekommt, steht bei den Schaltern im Chefbüro unter Einstellungen › Regeln Global — dort auch Provisionssatz und "
       + "Umsatzsteuer-Modus der Rechnung.",
   },
   {
@@ -2157,7 +2227,7 @@ export const RUNDGANG_CHEF_GLOBAL_KUNDEN: RundgangSchritt[] = [
       + "„Nicht erreicht“ fragt in einer Zeile nach: Wurde das Unternehmen schon persönlich angeschrieben, setz den Haken „Kunde schon "
       + "persönlich angeschrieben — keine Mail und keine WhatsApp“ — dann geht keine zweite Nachricht raus, und der Verlauf vermerkt es.",
     tipp: "Eine halbe Stunde nach dem Gespräch bekommt die zuständige Person die Aufgabe „Ergebnis fehlt“ — ist sie nicht da, die Vertretung. "
-      + "Steht am nächsten Werktag um 9 Uhr noch nichts da, erinnert dich das System. Die Vertretung legst du unter Rückholung › FIAON Global fest.",
+      + "Steht am nächsten Werktag um 9 Uhr noch nichts da, erinnert dich das System. Die Vertretung legst du unter Chefbüro › Einstellungen › Regeln Global fest.",
   },
   // 17.11.2026 (Wunsch Florentine) mitgezogen: „Kundenakte öffnen“ neben jedem Gespräch.
   {
@@ -2184,7 +2254,7 @@ export const RUNDGANG_CHEF_GLOBAL_KUNDEN: RundgangSchritt[] = [
       + "Das Ergebnis trägt ein, wer das Gespräch geführt hat — hier oder im Kalender. Die Gesprächsperson bekommt dazu eine halbe "
       + "Stunde nach dem Gespräch die Aufgabe „Ergebnis fehlt“; bei deinen eigenen Lead-Gesprächen fragt am nächsten Werktag um 9 Uhr "
       + "die zuständige Person bei dir nach. Kein ARAS-Anruf für Leads — die Erinnerungen an den Lead kommen per Mail.",
-    tipp: "Wer die Gespräche führt und wie viele es am Tag sein dürfen (Lead-Gespräche und gesamt), steht unter Rückholung › FIAON Global. "
+    tipp: "Wer die Gespräche führt und wie viele es am Tag sein dürfen (Lead-Gespräche und gesamt), steht unter Chefbüro › Einstellungen › Regeln Global. "
       // E-476 Scheibe 5 (05.11.2026, Entscheidung 3A) mitgezogen: die Adresse für Daniels Lead-Meldungen und die Übersicht.
       // E-556 (08.12.2026): Vorher mit dem Vornamen des Erstkontakts → nachher ohne Mitarbeiter-Namen (öffentliches Repo, Bauplan Regel 4).
       + "Dort steht auch „Lead-Meldungen an“: Die Meldungen zu jedem Lead (und die Erinnerung, wenn ein Lead wartet) gehen an diese "
@@ -2349,24 +2419,35 @@ export const RUNDGANG_BACKOFFICE: RundgangSchritt[] = [
     tipp: "Beträge stehen hier nie, Kontaktdaten nur in der Akte. Hier geht es um den nächsten Handgriff.",
   },
   {
+    // E-567 (21.12.2026): Vorher „Wartet auf mich“, „Alle“, „nachhalten“ → nachher die drei Kacheln „Wartet auf dich“,
+    // „Alle laufenden“, „Gründung bestellen“, „prüfen“ und rot = Aufgabe überfällig (befunde/backoffice.json fix1).
     ziel: ".bo-filterleiste",
-    titel: "„Wartet auf mich“ ist dein Startpunkt.",
-    text: "Hier steht ein Auftrag, wenn du eine Aufgabe dazu hast oder eine Back-Office-Station auf dich wartet: Name, Gründung, "
-      + "Registered Agent, US-Adresse und Telefon, Löschung einer früheren Gesellschaft. Eintragung und EIN erst, wenn sie zu lange "
-      + "dauern (14 Tage bzw. 13 Wochen) — dann steht „nachhalten“. „Beantragt“ zählt nie, da wartet die Behörde.",
-    tipp: "Steht „Start ab …“ oder „Übernahme – nichts gründen“, bestellst du nichts. „Alle“ zeigt jeden laufenden Auftrag.",
+    titel: "Oben drei Kacheln – sie filtern die Liste.",
+    text: "„Wartet auf dich“ ist dein Start: Hier liegt eine Aufgabe oder ein Back-Office-Schritt bei dir (Name, Gründung, "
+      + "Registered Agent, US-Adresse und Telefon, Löschung einer früheren Gesellschaft). „Alle laufenden“ zeigt jeden bezahlten "
+      + "Auftrag. „Gründung bestellen“ zeigt, wo die Gründung noch nicht beim US-Partner bestellt ist. Dauern Eintragung oder EIN "
+      + "zu lange (14 Tage bzw. 13 Wochen), steht „prüfen“ – das heißt: dauert zu lange, beim US-Partner nachfragen. Rot heißt "
+      + "dringend, zum Beispiel: Aufgabe überfällig. „Beantragt“ heißt: Die Behörde arbeitet.",
+    tipp: "Steht „Start …“ oder „Übernahme – nichts gründen“, bestellst du nichts. Deine Aufgaben stehen trotzdem in der Akte.",
   },
   {
+    // E-567 (21.12.2026): Vorher Punkte grün/lila/gelb, „Tipp auf die Punkte“ → nachher Liste links, Akte rechts,
+    // Balken mit Legende, „Alle N Stationen zeigen“, Handy „Zurück zur Liste“ (befunde/backoffice.json fix1).
     ziel: ".bo-tafel",
-    titel: "Eine Zeile je Auftrag.",
-    text: "Links Firma, Kunde und Zahltag. In der Mitte die Stationen als Punkte: grün erledigt, lila beantragt, blau in Arbeit, gelb "
-      + "umrandet offen für dich. Tipp auf die Punkte, dann stehen die Namen da. Rechts Schritt, Frist und deine Aufgaben.",
-    tipp: "Fang oben an. Die Liste stellt zuerst, was auf dich wartet, dann den Auftrag, der am längsten bezahlt ist.",
+    titel: "Links die Liste, rechts die Akte.",
+    text: "Tipp auf eine Zeile. Rechts steht, was du jetzt tust: deine Aufgaben, Schritt, Frist und die Stationen. Der Punkt zeigt "
+      + "den Stand: rot = dringend (etwa eine Aufgabe überfällig), gelb = wartet auf dich, grün = läuft. Der Balken zeigt die "
+      + "Stationen (die Legende steht darunter), „Alle … Stationen zeigen“ klappt jede Station mit ihrem Stand auf. Die Suche "
+      + "findet Firma, Kunde, Nummer, Schritt oder Aufgabe. Am Handy öffnet der Tipp die Akte, „Zurück zur Liste“ (oben und "
+      + "unten) bringt dich zurück.",
+    tipp: "Fang oben an. Die Liste stellt zuerst, was auf dich wartet, dann den Auftrag, der am längsten bezahlt ist. Sie frischt "
+      + "sich alle 2 Minuten von selbst auf.",
   },
   {
-    titel: "Zwei Knöpfe je Zeile.",
-    text: "„Akte“ öffnet den Auftrag: Stationen setzen (die US-Nummer an der Station „US-Adresse und Telefonnummer“), Dokumente in den "
-      + "Tresor legen, Fristen, Notiz. „Gründung bestellen“ "
+    // E-567 (21.12.2026): Die Knöpfe stehen nicht mehr in jeder Zeile, sondern in der Akte; „Akte“ → „Akte öffnen“.
+    titel: "Zwei Knöpfe in der Akte: Gründung bestellen und Akte öffnen.",
+    text: "„Akte öffnen“ öffnet den Auftrag: Stationen setzen (die US-Nummer an der Station „US-Adresse und Telefonnummer“), Dokumente in den "
+      + "Tresor legen, Fristen, Notiz. „Gründung bestellen“ (nur, wenn sie noch offen ist) "
       + "öffnet die Bestell-Anleitung mit jedem Wert zum Kopieren. Fertig ist die Bestellung mit der Bestellnummer — dann steht "
       + "„Gründung eingereicht“, und der Kunde sieht es im Portal.",
     tipp: "Etappe, Abschluss, Kapital, Stichtag, Konto, ITIN und Karten bleiben bei der zuständigen Person und der Leitung — auch ihre Dokumente "
@@ -2412,10 +2493,12 @@ export const RUNDGANG_GLOBAL_ANGEBOTE: RundgangSchritt[] = [
 // ── /agent/global/:ref (17.09.2026, E-188) — die Akte eines Global-Auftrags ──
 export const RUNDGANG_GLOBAL_AKTE: RundgangSchritt[] = [
   {
-    titel: "Eine Akte, zwei Spalten: links arbeitest du, rechts liest du nach.",
-    text: "Links liegen die Reiter — Stand, Gründung bestellen, Fahrplan & Werte, Gesellschaft & Pflichten, Dokumente, Unterschriften, Verlauf. Rechts stehen Kontakt, Firmendaten, "
-      + "Vertrag und Rechnung. Alles, was du hier für den Kunden sichtbar speicherst, steht Sekunden später auf seiner Seite "
-      + "„Mein Auftrag“ — wörtlich.",
+    // E-567 (21.12.2026): Vorher „zwei Spalten, sieben Reiter links, Kontakt rechts“ → nachher Kopf mit Zahlen und fünf Reiter.
+    titel: "Oben der Kopf, darunter fünf Reiter.",
+    text: "Oben stehen der Kunde, ein Satz zum Stand, die Knöpfe und rechts die Zahlen: Etappe, Unterlagen, Fristen, Konten. Ein Klick "
+      + "auf eine Zahl führt hin. „Als Nächstes“ sagt den einen nächsten Schritt. Darunter die Reiter Überblick · Gründung & Fahrplan · "
+      + "Dokumente · Verlauf · Kontakt & Vertrag. In „Gründung & Fahrplan“ und „Dokumente“ stecken Unter-Reiter. Alles, was du hier "
+      + "für den Kunden sichtbar speicherst, steht Sekunden später auf seiner Seite „Mein Auftrag“ — wörtlich.",
     tipp: "Schreibst du an den Kunden, liest das Werkzeug mit: Steht unter dem Feld ein gelber Hinweis, prüf den Satz, bevor du speicherst.",
   },
   {
@@ -2424,7 +2507,8 @@ export const RUNDGANG_GLOBAL_AKTE: RundgangSchritt[] = [
     text: "„Kundenansicht öffnen“ zeigt dir in einem neuen Fenster genau das, was der Kunde sieht. „Zugang senden“ schickt ihm "
       + "einen frischen Link per E-Mail — dafür ist der Knopf da, wenn er seinen Link nicht mehr findet oder der alte abgelaufen ist.",
     // E-487 (09.11.2026) mitgezogen: das Telefon-Feld in der Kontakt-Karte.
-    tipp: "Ist „Anrufen“ blass, fehlt die Nummer: rechts in der Karte „Kontakt“ bei Telefon auf „Eintragen“ — speichern, fertig. "
+    // E-567 (21.12.2026): Vorher „rechts in der Karte „Kontakt““ → nachher Knopf „Telefon eintragen“ und Reiter „Kontakt & Vertrag“.
+    tipp: "Fehlt die Nummer, heißt der Knopf „Telefon eintragen“: Er öffnet das Feld im Reiter „Kontakt & Vertrag“ — speichern, fertig. "
       + "Die Nummer gilt dann auch für die Anruf-Erkennung.",
   },
   // E-520 (17.11.2026): der Reiter „Gründung bestellen“ — Auftrag vom Zahlungstag, Anleitung mit Kopieren-Knöpfen, Beleg.
@@ -2509,10 +2593,12 @@ export const RUNDGANG_GLOBAL_AKTE: RundgangSchritt[] = [
   },
   // E-606 (19.12.2026): oben im Reiter „Fahrplan & Werte“ die beiden Antrags-Mails.
   {
-    ziel: '[data-reiter="fahrplan"]',
+    // E-567 (21.12.2026): Ziel als Wähler-Liste (neuer Block „Konten & Karten“ zuerst, sonst der Reiter wie live); „(navy)“ und
+    // „(graphit)“ gestrichen — beide Karten sind jetzt gleich hell; Tipp um die Zahl „Konten“ ergänzt.
+    ziel: '[data-fiaon="akte-konten"], [data-reiter="fahrplan"]',
     titel: "Konto eröffnen und Kreditkarte beantragen: zwei Knöpfe, je eine fertige Mail.",
-    text: "Oben im Reiter „Fahrplan & Werte“ stehen zwei Karten. KONTO (navy) = „Konto eröffnen · Airwallex“, das US-Geschäftskonto der "
-      + "Gesellschaft. KREDITKARTE (graphit) = „Kreditkarte beantragen · Mercury“, die Firmenkreditkarte Mercury IO — das Mercury-Konto "
+    text: "Ganz oben im Reiter „Gründung & Fahrplan“ steht „Konten & Karten“ mit zwei Karten. KONTO = „Konto eröffnen · Airwallex“, das US-Geschäftskonto der "
+      + "Gesellschaft. KREDITKARTE = „Kreditkarte beantragen · Mercury“, die Firmenkreditkarte Mercury IO — das Mercury-Konto "
       + "eröffnet der Klient nur, weil die Karte darauf läuft. Ein Klick zeigt dir die fertige Mail, wie der Klient sie sieht (PC und Handy), "
       + "dazu die Firmendaten, die Anhänge aus dem Tresor (gefunden oder fehlt) und die englische Beschreibung der Tätigkeit mit Zähler. "
       + "Die Beschreibung schreibt die KI von selbst — du tippst nichts. „Senden“ fragt noch einmal nach und schickt die Mail von "
@@ -2520,7 +2606,8 @@ export const RUNDGANG_GLOBAL_AKTE: RundgangSchritt[] = [
       + "Firmenkarte steht auf „In Arbeit“.",
     tipp: "Ist „Senden“ grau, steht rot darüber, was fehlt — meist ein PDF im Tresor (Dokumentart „Gründungsurkunde“, „EIN-Bestätigung“ "
       + "oder „Operating Agreement“) oder ein Wert wie die Registernummer an der Station. Mercury bleibt grau, bis Mercury unsere Texte "
-      + "freigegeben hat. Reisepass und Ausweis hängen nie an — die lädt der Klient selbst hoch.",
+      + "freigegeben hat. Reisepass und Ausweis hängen nie an — die lädt der Klient selbst hoch. "
+      + "Die Zahl „Konten“ oben zeigt, wie viele der zwei Mails schon gesendet sind.",
   },
   {
     // Ohne `ziel`: Karten und Rahmen stehen nur in den Stationen „Erste Firmenkarte“, „Weitere Karten“, „Kreditrahmen“.
@@ -2553,9 +2640,10 @@ export const RUNDGANG_GLOBAL_AKTE: RundgangSchritt[] = [
     tipp: "Ob eine Frist für diesen Kunden gilt, ist eine Steuerfrage: Notier sie und gib sie an Justin. Du erinnerst an Fristen — Steuerfragen beantwortest du nicht.",
   },
   {
+    // E-567 (21.12.2026): Der Unter-Reiter heißt jetzt „Unterlagen & Dateien“ (im Reiter „Dokumente“).
     ziel: '[data-reiter="dokumente"]',
     titel: "Dokumente: was fehlt, was da ist, was du dazulegst.",
-    text: "Oben die Liste der Unterlagen, die der Kunde liefern muss — mit „fehlt noch“ oder „liegt vor“. Darunter lädst du selbst "
+    text: "Reiter „Dokumente“ › „Unterlagen & Dateien“: oben die Liste der Unterlagen, die der Kunde liefern muss — mit „fehlt noch“ oder „liegt vor“. Darunter lädst du selbst "
       + "hoch: Art wählen, Datei wählen (PDF, JPG, PNG, HEIC bis 15 MB), entscheiden, ob der Kunde es sieht. Im Dokumentenraum "
       + "liegen beide Richtungen; „Ansehen“ öffnet, „Löschen“ blendet aus und steht im Verlauf. "
       // E-443 (28.10.2026): „bitte neu“ aus dem Chefbüro.
@@ -2586,14 +2674,24 @@ export const RUNDGANG_GLOBAL_AKTE: RundgangSchritt[] = [
   },
   {
     // 19.09.2026 (E-196) mitgezogen — ohne `ziel`: Marke und Zeile stehen nur bei gebuchter Jahresbetreuung.
-    titel: "Jahresbetreuung gebucht? Dann steht es oben — und rechts, wann die Rechnung kommt.",
+    // E-567 (21.12.2026): Vorher „rechts unter „Vertrag und Rechnung““ → nachher Reiter „Kontakt & Vertrag“.
+    titel: "Jahresbetreuung gebucht? Dann steht es oben — und unter Kontakt & Vertrag, wann die Rechnung kommt.",
     text: "Hat der Kunde im Auftrag die Jahresbetreuung angekreuzt, trägt der Kopf die grüne Marke „Jahresbetreuung gebucht (ab Jahr 2)“. "
-      + "Rechts unter „Vertrag und Rechnung“ steht der Preis je Betreuungsjahr, wann das zweite Jahr beginnt und ab wann du die Rechnung "
+      + "Im Reiter „Kontakt & Vertrag“ unter „Vertrag und Rechnung“ steht der Preis je Betreuungsjahr, wann das zweite Jahr beginnt und ab wann du die Rechnung "
       + "dafür stellst — an diesem Tag kommt die Aufgabe „Jahresbetreuung: Rechnung für das zweite Betreuungsjahr stellen“. Gerechnet "
       + "wird ab dem Gründungstag; solange er fehlt, ab dem Start.",
     tipp: "Die Jahresbetreuung verlängert sich nicht von selbst. Mit der Zahlung der Jahresrechnung beginnt das Betreuungsjahr — bleibt sie aus, endet sie.",
   },
   {
+    // E-567 (21.12.2026): der neue Reiter „Kontakt & Vertrag“ (Person, Telefon, Firmendaten, Vertrag und Rechnung).
+    // Ziel über data-reiter (derselbe Reiter-Knopf wie data-fiaon="akte-reiter-kontakt", das nur als Vorlage `akte-reiter-${h}`
+    // im Quelltext steht und von pruef-global-office.ts nicht gefunden wird); bereichVomZiel öffnet damit auch gleich den Reiter.
+    ziel: '[data-reiter="kontakt"]',
+    titel: "Kontakt & Vertrag: wer der Kunde ist.",
+    text: "Person, E-Mail, Telefon (mit „Eintragen/Ändern“), Sprache, Zuständig, Firmendaten — und Vertrag und Rechnung als PDF.",
+  },
+  {
+    // E-567 (21.12.2026): Der Kasten steht jetzt im Überblick rechts.
     ziel: ".gl-nicht",
     titel: "Was du dem Kunden NICHT zusagst.",
     // E-556 (08.12.2026): Vorher „Steuer- und Rechtsfragen beantworten Steuerberater und Anwälte auf eigenes Mandat“ → nachher
@@ -2601,7 +2699,7 @@ export const RUNDGANG_GLOBAL_AKTE: RundgangSchritt[] = [
     // E-556 Runde 2 (Fund K1/K2/K18, Teil N2): Vorher ohne die Klappe „Wer was tut“ (bis dahin „… — FIAON und die Partner“) und ohne
     // die Weiche je Vertrag → nachher so, wie der Kasten es zeigt (nichtZusagen und angebotArt in global-logik.ts); dazu ausdrücklich,
     // was du nicht mehr sagst.
-    text: "Keine Karte, kein Konto, kein Rahmen, kein Zinssatz, keine Frist, keine Steuerersparnis, kein Darlehen — und keine "
+    text: "Im Überblick rechts: keine Karte, kein Konto, kein Rahmen, kein Zinssatz, keine Frist, keine Steuerersparnis, kein Darlehen — und keine "
       + `Banknamen als Versprechen. Für Konto, Karte und Finanzierung sagst du: „${GL_ANTRAG}“ „Das Institut entscheidet“ oder „Die Bank `
       + `entscheidet“ sagst du nicht mehr. Zu Steuern: „${GL_STEUER}“ Jede weitere Steuer- oder Rechtsfrage notierst du und gibst sie an Justin; `
       + "Partner-Steuerberater oder Partner-Anwälte nennst du nicht, bis Justin bestätigt, welche Partner unter Vertrag sind. Der Kasten "
@@ -3434,7 +3532,7 @@ export const RUNDGANG_LEAD_MOTOR: RundgangSchritt[] = [
       + "Schluss ist bei Termin, Antwort, „keine Mails\u201c, einem Anruf-Ergebnis im Cockpit oder wenn er Kunde wird. Antworten "
       + "landen bei Justin; das Cockpit bekommt eine Zeile, die zuständige Person EINEN Rückruf-Auftrag (keinen bei Termin oder wenn "
       + "Justin selbst im Faden schreibt). „kein Interesse\u201c heißt auch: kein Anruf mehr. Führt gerade jemand anderes die Erstgespräche "
-      + "(Rückholung › FIAON Global), gehen die Mails trotzdem aus js@ und nennen diese Person; nur ohne mailtauglichen Namen wartet "
+      + "(Chefbüro › Einstellungen › Regeln Global), gehen die Mails trotzdem aus js@ und nennen diese Person; nur ohne mailtauglichen Namen wartet "
       + "die Willkommens-Mail. Höchstens 20 Willkommens-Mails am Tag (einstellbar) — darüber schlägt der Lead-Wächter an.",
     tipp: "Zwei Schalter, Vorgabe aus (dazu der Not-Aus „Antworten in js@ lesen“). Erst den Prüfversand lesen, dann einschalten: Das Einschalten setzt den Zählbeginn — "
       + "Leads von vorher bekommen nie eine automatische Mail (für sie gibt es Entwürfe in js@ per Skript). „Vorschau“ zeigt jede "
@@ -3478,7 +3576,7 @@ export const RUNDGANG_LEAD_MOTOR: RundgangSchritt[] = [
   {
     ziel: ".lm-takt",
     titel: "Der Takt des Erstkontakts: kein Lead wartet mehr unbemerkt.",
-    text: "Jeder neue Business-Lead geht als kurze Lead-Meldung an die Adresse „Lead-Meldungen an“ (Rückholung › FIAON Global, heute "
+    text: "Jeder neue Business-Lead geht als kurze Lead-Meldung an die Adresse „Lead-Meldungen an“ (Chefbüro › Einstellungen › Regeln Global, heute "
       + "die Firmenadresse des Erstkontakts) — nie an eine private; ein zweiter Eingang desselben Leads bekommt keine zweite. Reagiert niemand "
       + "(Auftrag nicht geöffnet, kein Anruf), erinnert das System diese Adresse nach 15 Minuten in der Dienstzeit (Mo–Fr 9–18 Uhr; mehrere "
       + "Leads in EINER Mail), schreibt dir nach 60 Minuten eine Zeile und gibt der Vertretung den Rückruf; nach 120 Minuten ohne "
@@ -4331,7 +4429,8 @@ export const RUNDGAENGE: Record<string, { titel: string; schritte: RundgangSchri
   firmen:      { titel: "Firmenkunden", schritte: RUNDGANG_FIRMEN },
   pipeline:    { titel: "Pipeline",     schritte: RUNDGANG_PIPELINE },
   vertrieb:    { titel: "Leitung",      schritte: RUNDGANG_VERTRIEB },
-  bestand:     { titel: "Mein Bestand", schritte: RUNDGANG_BESTAND },
+  // E-567 (21.12.2026): Titel „Mein Bestand“ → „Bestand“.
+  bestand:     { titel: "Bestand",      schritte: RUNDGANG_BESTAND },
   calendar:    { titel: "Calendar",     schritte: RUNDGANG_CALENDAR },
   onboarding:  { titel: "Onboarding",   schritte: RUNDGANG_ONBOARDING },
   collections: { titel: "Collections",  schritte: RUNDGANG_COLLECTIONS },

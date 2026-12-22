@@ -9,12 +9,12 @@
    ═══════════════════════════════════════════════════════════════════════════ */
 
 .pf {
-  --p-linie: rgba(255, 255, 255, .07);
-  --p-kante: rgba(255, 255, 255, .13);
-  --p-flaeche: rgba(12, 20, 36, .55);
-  --p-text: #e7edf8; --p-leise: #8695ab; --p-leiser: #5b697d;
-  --p-blau: #3b82f6; --p-blau-hell: #89b8fd;
-  --p-bernstein: #f0a92b; --p-rot: #f2726f; --p-gruen: #42c98a;
+  --p-linie: rgba(0, 0, 0, .08);
+  --p-kante: rgba(0, 0, 0, .08);
+  --p-flaeche: #fff;
+  --p-text: #1d1d1f; --p-leise: #6e6e73; --p-leiser: #6e6e73;
+  --p-blau: #1d1d1f; --p-blau-hell: #1d1d1f;
+  --p-bernstein: #8a5a00; --p-rot: #b3363b; --p-gruen: #1f7a50;
   color: var(--p-text);
   font-size: 12.5px;
   font-variant-numeric: tabular-nums;
@@ -29,16 +29,16 @@
 .pf-band { display: flex; align-items: baseline; gap: 20px; padding: 2px 0 12px; flex-wrap: wrap; }
 .pf-band h1 { margin: 0 4px 0 0; font: 300 20px/1 inherit; letter-spacing: -.02em; }
 .pf-kz { display: flex; flex-direction: column; gap: 2px; }
-.pf-kz b { font: 600 14.5px/1 inherit; }
+.pf-kz b { font: 500 14.5px/1 inherit; }
 .pf-kz span { font-size: 10px; color: var(--p-leiser); }
 .pf-kz.warn b { color: var(--p-bernstein); }
 .pf-band-rechts { margin-left: auto; display: flex; gap: 7px; align-items: center; }
 
 .pf-knopf {
   padding: 7px 13px; border-radius: 7px; border: 1px solid transparent;
-  font: 600 11.5px/1 inherit; color: #fff; cursor: pointer;
-  background: linear-gradient(180deg, #4c8dfa, #2563eb);
-  box-shadow: 0 1px 0 rgba(255, 255, 255, .14) inset, 0 2px 8px -2px rgba(37, 99, 235, .55);
+  font: 500 11.5px/1 inherit; color: #fff; cursor: pointer;
+  background: linear-gradient(180deg, #6e6e73, #1d1d1f);
+  box-shadow: 0 1px 0 rgba(255, 255, 255, .14) inset, 0 2px 8px -2px rgba(0, 0, 0, .22);
   transition: transform .1s ease, opacity .12s ease;
 }
 .pf-knopf:active { transform: translateY(1px); }
@@ -47,15 +47,15 @@
 .pf-knopf.still:hover:not(:disabled) { color: var(--p-text); }
 
 .pf-meldung { padding: 8px 12px; border-radius: 7px; font-size: 11.5px; margin-bottom: 10px; }
-.pf-meldung.gut { background: rgba(66, 201, 138, .1); color: var(--p-gruen); border-left: 2px solid var(--p-gruen); }
-.pf-meldung.warn { background: rgba(240, 169, 43, .1); color: #f5c877; border-left: 2px solid var(--p-bernstein); }
+.pf-meldung.gut { background: rgba(48, 164, 108, .07); color: var(--p-gruen); border-left: 2px solid var(--p-gruen); }
+.pf-meldung.warn { background: rgba(245, 165, 36, .07); color: #8a5a00; border-left: 2px solid var(--p-bernstein); }
 
 /* ── Zwei Spalten, zwei Scrollbereiche ───────────────────────────────── */
 .pf-koerper {
   display: grid; grid-template-columns: 330px 1fr; min-height: 0;
   border: 1px solid var(--p-linie); border-radius: 12px; overflow: hidden;
 }
-.pf-liste { display: flex; flex-direction: column; min-width: 0; min-height: 0; border-right: 1px solid var(--p-linie); background: rgba(10, 17, 30, .4); }
+.pf-liste { display: flex; flex-direction: column; min-width: 0; min-height: 0; border-right: 1px solid var(--p-linie); background: #fff; }
 .pf-reiter { display: flex; gap: 2px; padding: 8px 9px 6px; border-bottom: 1px solid var(--p-linie); overflow-x: auto; scrollbar-width: none; }
 .pf-reiter::-webkit-scrollbar { display: none; }
 .pf-reiter button {
@@ -63,12 +63,12 @@
   font: 500 11px/1 inherit; color: var(--p-leiser); white-space: nowrap; flex: 0 0 auto; cursor: pointer;
 }
 .pf-reiter button:hover { color: var(--p-leise); }
-.pf-reiter button.an { background: rgba(255, 255, 255, .07); color: var(--p-text); }
+.pf-reiter button.an { background: rgba(0, 0, 0, .07); color: var(--p-text); }
 .pf-reiter button .n { opacity: .6; margin-left: 5px; }
 .pf-filter { display: flex; gap: 6px; padding: 6px 9px 8px; border-bottom: 1px solid var(--p-linie); }
 .pf-filter input, .pf-filter select {
   flex: 1; min-width: 0; padding: 6px 9px; border-radius: 6px; font: 400 11.5px/1.3 inherit;
-  border: 1px solid var(--p-linie); background: rgba(2, 6, 18, .45); color: var(--p-text);
+  border: 1px solid var(--p-linie); background: #fff; color: var(--p-text);
 }
 .pf-filter select { flex: 0 0 auto; max-width: 130px; color: var(--p-leise); }
 .pf-filter input::placeholder { color: var(--p-leiser); }
@@ -76,34 +76,34 @@
 .pf-rollen { flex: 1; overflow-y: auto; overscroll-behavior: contain; min-height: 0; }
 .pf-zeile { position: relative; border-bottom: 1px solid var(--p-linie); transition: background-color .12s ease; }
 .pf-zeile::after { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 2px; background: transparent; }
-.pf-zeile:hover { background: rgba(255, 255, 255, .028); }
-.pf-zeile.an { background: linear-gradient(180deg, rgba(59, 130, 246, .15), rgba(59, 130, 246, .05)); }
+.pf-zeile:hover { background: rgba(0, 0, 0, .045); }
+.pf-zeile.an { background: linear-gradient(180deg, rgba(0, 0, 0, .08), rgba(0, 0, 0, .08)); }
 .pf-zeile.an::after { background: var(--p-blau); }
 .pf-haken { position: absolute; right: 10px; top: 32px; width: 13px; height: 13px; accent-color: var(--p-blau); cursor: pointer; z-index: 1; }
 .pf-zeile-knopf { display: block; width: 100%; text-align: left; padding: 9px 30px 10px 13px; border: 0; background: transparent; color: inherit; cursor: pointer; }
 .pf-zeile-knopf:focus-visible { outline: 2px solid var(--p-blau-hell); outline-offset: -2px; }
 .z1 { display: flex; align-items: baseline; gap: 8px; margin-bottom: 2px; }
-.z1 .nm { font: 600 12px/1.3 inherit; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.z1 .nm { font: 500 12px/1.3 inherit; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .z1 .zt { margin-left: auto; font-size: 10px; color: var(--p-leiser); white-space: nowrap; }
-.bt { font-size: 11.5px; line-height: 1.35; margin-bottom: 3px; color: #c9d5e6; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.bt { font-size: 11.5px; line-height: 1.35; margin-bottom: 3px; color: #3a3a3c; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .vs { font-size: 11px; line-height: 1.42; color: var(--p-leiser); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 .mk { display: flex; gap: 4px; margin-top: 6px; flex-wrap: wrap; }
-.m { font: 600 8.5px/1 inherit; letter-spacing: .06em; text-transform: uppercase; padding: 3px 5px; border-radius: 3px; }
-.m.warn { background: rgba(240, 169, 43, .15); color: var(--p-bernstein); }
-.m.rot { background: rgba(242, 114, 111, .14); color: var(--p-rot); }
-.m.gruen { background: rgba(66, 201, 138, .13); color: var(--p-gruen); }
-.m.grau { background: rgba(255, 255, 255, .055); color: var(--p-leiser); text-transform: none; letter-spacing: 0; font-weight: 500; }
+.m { font: 500 8.5px/1 inherit; letter-spacing: .06em; text-transform: uppercase; padding: 3px 5px; border-radius: 3px; }
+.m.warn { background: rgba(245, 165, 36, .105); color: var(--p-bernstein); }
+.m.rot { background: rgba(229, 72, 77, .098); color: var(--p-rot); }
+.m.gruen { background: rgba(48, 164, 108, .091); color: var(--p-gruen); }
+.m.grau { background: rgba(0, 0, 0, .035); color: var(--p-leiser); text-transform: none; letter-spacing: 0; font-weight: 500; }
 
 /* ── Die eine Glasscheibe ─────────────────────────────────────────────── */
 .pf-brief {
   overflow-y: auto; overscroll-behavior: contain; min-height: 0;
-  background: rgba(13, 22, 38, .5);
-  backdrop-filter: blur(22px) saturate(150%); -webkit-backdrop-filter: blur(22px) saturate(150%);
-  box-shadow: 0 1px 2px rgba(0, 0, 0, .3), 0 8px 24px -6px rgba(0, 0, 0, .5), inset 0 1px 0 rgba(255, 255, 255, .07);
+  background: #fff;
+  backdrop-filter: none; -webkit-backdrop-filter: none;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, .108), 0 8px 24px -6px rgba(0, 0, 0, .18), inset 0 1px 0 rgba(255, 255, 255, .7);
 }
 .pf-bkopf {
   padding: 13px 22px 11px; border-bottom: 1px solid var(--p-linie); position: sticky; top: 0; z-index: 2;
-  background: linear-gradient(180deg, rgba(13, 22, 38, .97), rgba(13, 22, 38, .88));
+  background: #fff;
 }
 .pf-bkopf h2 { margin: 0 0 4px; font: 500 14px/1.35 inherit; }
 .pf-bkopf .meta { font-size: 10.5px; color: var(--p-leiser); display: flex; gap: 7px; align-items: center; flex-wrap: wrap; }
@@ -114,28 +114,28 @@
 
 .pf-warnband {
   padding: 9px 12px; border-radius: 8px; font-size: 11.5px; line-height: 1.5;
-  background: rgba(240, 169, 43, .08); border-left: 2px solid var(--p-bernstein); color: #f3ce93;
+  background: rgba(245, 165, 36, .06); border-left: 2px solid var(--p-bernstein); color: #8a5a00;
 }
-.pf-warnband b { color: #f7dfae; font-weight: 600; }
-.pf-warnband.rot { background: rgba(242, 114, 111, .08); border-left-color: var(--p-rot); color: #f6b0ae; }
-.pf-warnband.rot b { color: #fbc7c5; }
+.pf-warnband b { color: #8a5a00; font-weight: 500; }
+.pf-warnband.rot { background: rgba(229, 72, 77, .06); border-left-color: var(--p-rot); color: #b3363b; }
+.pf-warnband.rot b { color: #b3363b; }
 
 .pf-abs { display: grid; gap: 7px; }
 .pf-abs > h3 {
-  margin: 0; font: 600 8.5px/1 inherit; letter-spacing: .13em; text-transform: uppercase; color: var(--p-leiser);
+  margin: 0; font: 500 8.5px/1 inherit; letter-spacing: .13em; text-transform: uppercase; color: var(--p-leiser);
   padding-bottom: 7px; border-bottom: 1px solid var(--p-linie);
 }
-.pf-zitat { white-space: pre-wrap; font-size: 12.5px; line-height: 1.62; color: #dbe4f1; padding-left: 11px; border-left: 1px solid var(--p-kante); }
+.pf-zitat { white-space: pre-wrap; font-size: 12.5px; line-height: 1.62; color: #1d1d1f; padding-left: 11px; border-left: 1px solid var(--p-kante); }
 .pf-zitat.uns { border-left-color: var(--p-blau); }
 
 .pf-verlauf { display: grid; gap: 9px; }
 .pf-v .k { font-size: 10.5px; color: var(--p-leiser); margin-bottom: 3px; }
-.pf-v .t { font-size: 12px; line-height: 1.55; white-space: pre-wrap; padding: 8px 10px; border-radius: 7px; background: rgba(2, 6, 18, .35); max-height: 200px; overflow: hidden; }
-.pf-v .t.uns { background: rgba(59, 130, 246, .1); margin-top: 6px; }
+.pf-v .t { font-size: 12px; line-height: 1.55; white-space: pre-wrap; padding: 8px 10px; border-radius: 7px; background: #fff; max-height: 200px; overflow: hidden; }
+.pf-v .t.uns { background: rgba(0, 0, 0, .035); margin-top: 6px; }
 
 table.pf-akte { width: 100%; border-collapse: collapse; font-size: 11.5px; }
-table.pf-akte th { text-align: left; font: 600 9px/1 inherit; letter-spacing: .09em; text-transform: uppercase; color: var(--p-leiser); padding: 5px 0; width: 96px; vertical-align: top; }
-table.pf-akte td { padding: 5px 0; border-bottom: 1px solid rgba(255, 255, 255, .04); vertical-align: top; }
+table.pf-akte th { text-align: left; font: 500 9px/1 inherit; letter-spacing: .09em; text-transform: uppercase; color: var(--p-leiser); padding: 5px 0; width: 96px; vertical-align: top; }
+table.pf-akte td { padding: 5px 0; border-bottom: 1px solid rgba(0, 0, 0, .05); vertical-align: top; }
 table.pf-akte td.b { text-align: right; white-space: nowrap; padding-left: 14px; width: 1%; }
 table.pf-akte td.b.offen { color: var(--p-bernstein); }
 table.pf-akte tr:last-child td { border-bottom: 0; }
@@ -144,12 +144,12 @@ table.pf-akte tr:last-child td { border-bottom: 0; }
 .pf-getan .t { display: flex; gap: 9px; align-items: flex-start; }
 .pf-getan .t .h { color: var(--p-gruen); flex: 0 0 auto; font-size: 10px; margin-top: 2px; }
 .pf-getan .t.nicht .h { color: var(--p-rot); }
-.pf-getan .w { color: var(--p-blau-hell); font-weight: 600; text-transform: capitalize; }
+.pf-getan .w { color: var(--p-blau-hell); font-weight: 500; text-transform: capitalize; }
 
 /* Der Entwurf: kein Kasten, nur eine Linie links, die beim Tippen blau wird. */
 .pf-entwurf {
   width: 100%; padding: 2px 0 2px 11px; border: 0; border-left: 1px solid var(--p-linie); border-radius: 0;
-  background: transparent !important; color: #e2eaf6 !important; resize: vertical;
+  background: transparent !important; color: #1d1d1f !important; resize: vertical;
   font: 400 12.5px/1.62 inherit; outline: 0; transition: border-left-color .14s ease;
 }
 .pf-entwurf:focus { border-left-color: var(--p-blau); }
@@ -160,7 +160,7 @@ table.pf-akte tr:last-child td { border-bottom: 0; }
 .pf-hint { margin-left: auto; font-size: 10.5px; color: var(--p-leiser); }
 .pf-leer { padding: 28px 16px; text-align: center; color: var(--p-leiser); font-size: 12px; }
 .pf-leer.gross { padding: 80px 24px; font-size: 13px; line-height: 1.7; }
-.pf-leer kbd { font: 600 11px/1 inherit; padding: 2px 6px; border-radius: 4px; border: 1px solid var(--p-kante); color: var(--p-leise); }
+.pf-leer kbd { font: 500 11px/1 inherit; padding: 2px 6px; border-radius: 4px; border: 1px solid var(--p-kante); color: var(--p-leise); }
 
 @media (max-width: 960px) {
   .pf { height: auto; min-height: 0; grid-template-rows: auto auto auto; }
@@ -176,28 +176,28 @@ table.pf-akte tr:last-child td { border-bottom: 0; }
 
 /* Warnzeile im Kopf: ein Postfach ist bei Google nicht erreichbar. */
 .pf-kopfwarn { margin: 0 0 8px; font-size: 11.5px; }
-.pf-kopfwarn b { font-weight: 600; }
+.pf-kopfwarn b { font-weight: 500; }
 .pf-kopfwarn-roh { color: var(--p-leiser); font-size: 10.5px; }
 
 /* 04.09.2026 (E-115): Anhänge des Kunden + die drei Schalter vor dem Senden. */
 .pf-anhaenge { display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: center; margin-top: 8px; font-size: 11px; }
 .pf-anhaenge > span { color: var(--p-leiser); }
-.pf-anhaenge a { color: var(--p-blau-hell); text-decoration: none; border: 1px solid rgba(255,255,255,.12); border-radius: 6px; padding: 3px 8px; }
+.pf-anhaenge a { color: var(--p-blau-hell); text-decoration: none; border: 1px solid rgba(0, 0, 0, .08); border-radius: 6px; padding: 3px 8px; }
 .pf-anhaenge a small { color: var(--p-leiser); margin-left: 4px; }
-.pf-schalter { display: flex; flex-direction: column; gap: 6px; margin: 6px 0 4px; padding: 8px 10px; border-radius: 8px; background: rgba(255,255,255,.035); border: 1px solid rgba(255,255,255,.07); font-size: 11.5px; }
+.pf-schalter { display: flex; flex-direction: column; gap: 6px; margin: 6px 0 4px; padding: 8px 10px; border-radius: 8px; background: rgba(0, 0, 0, .08); border: 1px solid rgba(0, 0, 0, .08); font-size: 11.5px; }
 .pf-schalter label { display: flex; gap: 8px; align-items: flex-start; cursor: pointer; color: var(--p-leiser); }
 .pf-schalter label.an { color: inherit; }
 .pf-schalter label input[type="checkbox"] { margin-top: 2px; accent-color: var(--p-blau); }
-.pf-schalter label b { font-weight: 600; }
+.pf-schalter label b { font-weight: 500; }
 .pf-schalter label small { color: var(--p-leiser); font-size: 10.5px; }
 .pf-schalter label.klein { font-size: 11px; margin-left: 22px; }
 .pf-schalter-innen { display: flex; flex-direction: column; gap: 5px; margin-left: 22px; }
-.pf-schalter-innen input, .pf-schalter-innen textarea, .pf-schalter-zeile select { font: inherit; font-size: 11.5px; color: inherit; background: rgba(0,0,0,.25); border: 1px solid rgba(255,255,255,.12); border-radius: 6px; padding: 5px 8px; }
+.pf-schalter-innen input, .pf-schalter-innen textarea, .pf-schalter-zeile select { font: inherit; font-size: 11.5px; color: inherit; background: #fff; border: 1px solid rgba(0, 0, 0, .08); border-radius: 6px; padding: 5px 8px; }
 .pf-schalter-innen textarea { resize: vertical; }
 .pf-schalter-zeile { display: flex; gap: 8px; align-items: center; color: var(--p-leiser); font-size: 11px; }
 .pf-schalter-zeile label.klein { margin-left: 4px; }
-.pf-schalter-stand { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; justify-content: space-between; padding: 6px 8px; border-left: 2px solid var(--p-bernstein); background: rgba(240,169,43,.07); border-radius: 0 6px 6px 0; }
-.pf-schalter-stand b { color: #f5c877; font-weight: 600; }
+.pf-schalter-stand { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; justify-content: space-between; padding: 6px 8px; border-left: 2px solid var(--p-bernstein); background: rgba(245, 165, 36, .06); border-radius: 0 6px 6px 0; }
+.pf-schalter-stand b { color: #8a5a00; font-weight: 500; }
 .pf-agentin { opacity: .8; }
 .pf-agentin:hover { opacity: 1; }
 .pf-neulauf { display: inline-flex; gap: 8px; align-items: center; font-size: 11px; color: var(--p-leiser); }
@@ -206,5 +206,5 @@ table.pf-akte tr:last-child td { border-bottom: 0; }
 
 /* E-401 (6/6, 19.10.2026): die 24-Stunden-Regel — eine Zeile unter dem Zahlenband. */
 .pf-frist { display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: center; margin: 0 0 10px; font-size: 11px; color: var(--p-leiser); }
-.pf-frist b { color: var(--p-text); font-weight: 600; }
+.pf-frist b { color: var(--p-text); font-weight: 500; }
 .pf-frist .pf-knopf { margin-left: auto; }

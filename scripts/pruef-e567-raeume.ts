@@ -115,7 +115,7 @@ const merkmaleAusWaehler = (w: string) => {
   return m;
 };
 const zeichen = Array.from(new Set(zielTexte.filter((z) => !z.includes("${")).flatMap(merkmaleAusWaehler)));
-const sucheMuster = (z: string) => z.startsWith(".") ? `[\\s"'\`{]${z.slice(1)}([\\s"'\`}]|$)` : z.startsWith("#") ? `id=["'{\`]+${z.slice(1)}["'}\`]` : z.replace(/"/g, '["\'`]');
+const sucheMuster = (z: string) => z.startsWith(".") ? `[[:space:]"'\`{]${z.slice(1)}([[:space:]"'\`}$]|$)` : z.startsWith("#") ? `id=["'{\`]+${z.slice(1)}["'}\`]` : z.replace(/"/g, '["\'`]');
 const gibtEs = (z: string, rev: string | null) => {
   const args = rev ? ["grep", "-q", "-E", "-e", sucheMuster(z), rev, "--", "client/src"] : ["grep", "-q", "-E", "--untracked", "-e", sucheMuster(z), "--", "client/src"];
   try { execFileSync("git", args, { cwd: WURZEL, stdio: "ignore" }); return true; } catch { return false; }

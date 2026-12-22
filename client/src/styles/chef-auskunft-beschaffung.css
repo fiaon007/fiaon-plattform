@@ -20,13 +20,13 @@
 /* ── Status: der Lieferweg ───────────────────────────────────────────── */
 .akb-modus {
   display: inline-flex; flex-wrap: wrap; gap: 2px; padding: 3px; max-width: 100%;
-  border: 1px solid var(--m-linie-2); border-radius: 10px; background: rgba(255, 255, 255, .02);
+  border: 1px solid var(--m-linie-2); border-radius: 10px; background: #fff;
 }
 .akb-modus button {
   min-height: 32px; padding: 4px 12px; border: 0; border-radius: 7px; background: none; cursor: pointer;
   font-size: 13px; color: var(--m-text-2); white-space: nowrap;
 }
-.akb-modus button.an { background: rgba(40, 141, 250, .18); color: #fff; }
+.akb-modus button.an { background: rgba(0, 0, 0, .08); color: #1d1d1f; }
 .akb-modus button:disabled { opacity: .55; cursor: default; }
 .akb-status .st .mara-pille + .mara-pille { margin-left: 6px; }
 
@@ -38,7 +38,7 @@
   padding: 9px 12px; border: 1px solid var(--m-linie); border-radius: 11px; background: none; color: var(--m-text); text-align: left; cursor: pointer;
   font-size: 13.5px;
 }
-.akb-zahlen button.an { border-color: rgba(40, 141, 250, .6); background: rgba(40, 141, 250, .08); }
+.akb-zahlen button.an { border-color: rgba(0, 0, 0, .34); background: rgba(0, 0, 0, .08); }
 .akb-zahlen button small { grid-column: 1 / -1; font-size: 12px; color: var(--m-text-3); }
 .akb-n { font-weight: 300; font-size: 20px; line-height: 1; color: var(--m-text); font-variant-numeric: tabular-nums; }
 .akb-n.mara-akz-t { color: var(--m-licht-text); }
@@ -53,7 +53,7 @@
   display: grid; gap: 2px; width: 100%; min-height: 44px; padding: 10px 2px 10px 10px; border: 0; border-top: 1px solid var(--m-linie);
   box-shadow: inset 2px 0 0 transparent; background: none; color: var(--m-text); text-align: left; cursor: pointer; font-size: 13.5px;
 }
-.akb-auftraege button.an { color: #9CC8FF; box-shadow: inset 2px 0 0 var(--m-licht); background: rgba(40, 141, 250, .05); }
+.akb-auftraege button.an { color: #1d1d1f; box-shadow: inset 2px 0 0 var(--m-licht); background: rgba(0, 0, 0, .08); }
 .akb-auftraege button small { font-size: 12px; line-height: 1.4; color: var(--m-text-3); }
 .akb-mehr { margin-top: 10px; }
 .akb-regeln ul { margin: 0; padding-left: 18px; display: grid; gap: 6px; font-size: 12.5px; line-height: 1.6; color: var(--m-text-2); }
@@ -93,21 +93,21 @@
 .akb-stellen li { display: grid; gap: 2px; padding: 9px 12px; border-radius: 10px; border: 1px solid var(--m-linie); }
 .akb-stellen li b { font-weight: 500; font-size: 13.5px; color: var(--m-text); }
 .akb-stellen li span { font-size: 12px; line-height: 1.45; color: var(--m-text-3); }
-.akb-stellen li.da { border-color: rgba(61, 214, 140, .4); }
+.akb-stellen li.da { border-color: rgba(48, 164, 108, .4); }
 .akb-stellen li.da b { color: var(--m-gut); }
-.akb-notiz { margin: 0; padding: 8px 10px; border-radius: 10px; background: rgba(6, 12, 24, .25); white-space: pre-wrap; font: inherit; font-size: 12.5px; line-height: 1.55; color: var(--m-text-2); }
+.akb-notiz { margin: 0; padding: 8px 10px; border-radius: 10px; background: #fff; white-space: pre-wrap; font: inherit; font-size: 12.5px; line-height: 1.55; color: var(--m-text-2); }
 
 /* Hochladen */
 .akb-hochladen { padding: 14px; border-radius: 12px; border: 1px dashed var(--m-linie-2); }
 .akb-upload { display: grid; gap: 10px; }
 .akb-datei {
   position: relative; display: flex; align-items: center; gap: 10px; min-height: 48px; padding: 12px 14px; cursor: pointer;
-  border-radius: 12px; border: 1px solid var(--m-linie-2); background: rgba(6, 12, 24, .35); font-size: 13px; color: var(--m-text);
+  border-radius: 12px; border: 1px solid var(--m-linie-2); background: #fff; font-size: 13px; color: var(--m-text);
 }
-.akb-datei::before { content: "PDF"; flex: none; padding: 2px 6px; border-radius: 6px; border: 1px solid rgba(125, 184, 255, .4); font-size: 11.5px; letter-spacing: .06em; color: #9CC8FF; }
+.akb-datei::before { content: "PDF"; flex: none; padding: 2px 6px; border-radius: 6px; border: 1px solid rgba(0, 0, 0, .15); font-size: 11.5px; letter-spacing: .06em; color: #1d1d1f; }
 /* Das Dateifeld selbst unsichtbar (der Browser beschriftet es sonst in seiner Sprache) — die Beschriftung ist die Fläche. */
 .akb-datei input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
-.akb-datei:focus-within { border-color: rgba(125, 184, 255, .6); }
+.akb-datei:focus-within { border-color: rgba(0, 0, 0, .15); }
 .akb-datei span { overflow-wrap: anywhere; }
 .akb-wahl { display: flex; flex-wrap: wrap; gap: 4px 16px; margin: 0; padding: 0; border: 0; font-size: 13.5px; color: var(--m-text); }
 .akb-wahl legend { margin-bottom: 4px; padding: 0; font-size: 12px; color: var(--m-text-3); }
@@ -120,8 +120,8 @@
 
 @media (hover: hover) {
   .akb-zahlen button:not(.an):hover { border-color: var(--m-linie-2); }
-  .akb-auftraege button:not(.an):hover { background: rgba(255, 255, 255, .02); }
-  .akb-modus button:not(.an):not(:disabled):hover { color: var(--m-text); background: rgba(255, 255, 255, .04); }
+  .akb-auftraege button:not(.an):hover { background: rgba(0, 0, 0, .07); }
+  .akb-modus button:not(.an):not(:disabled):hover { color: var(--m-text); background: rgba(0, 0, 0, .07); }
 }
 @media (max-width: 760px) {
   .akb-titel { font-size: 24px !important; }

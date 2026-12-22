@@ -47,7 +47,7 @@
 // ein gesperrter Speicher darf die Karte nie umwerfen.
 // ═══════════════════════════════════════════════════════════════════════════
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { Link, useLocation } from "wouter";
 import { maraMarke } from "@shared/fiaon-mara-marke";
 import { agentSitzung, telefon } from "@/lib/office-zustand";
@@ -219,6 +219,53 @@ function AufgabenKarte() {
   // Stand die Karte schon auf der vorigen Seite, erscheint sie ohne Einflug.
   const [ruhig, setRuhig] = useState<boolean>(() => zuletztGezeigt);
   const [location] = useLocation();
+  // ── E-567: AM HANDY IM NEUEN OFFICE ERST EINE KLEINE KAPSEL ─────────────────────────────────────────────────────
+  // Die volle Karte deckte am Handy den halben Bildschirm (und am kleinen Handy „Ich bin da“). Jetzt steht links unten
+  // eine Kapsel „3 neue Aufgaben“; ein Tipp klappt die Karte auf, „Einklappen“ wieder zu. Rechner und alte Ansicht: wie bisher.
+  const [neuerRahmen, setNeuerRahmen] = useState<boolean>(() => typeof document !== "undefined" && document.body.classList.contains("on-koerper"));
+  const [handy, setHandy] = useState<boolean>(() => typeof window !== "undefined" && !!window.matchMedia?.("(max-width: 899px)").matches);
+  const [klein, setKlein] = useState(true);
+  // AM RECHNER (21.12.2026): Die Karte steht groß da, wenn du einen Raum öffnest. Sobald du nach unten rollst, wird sie zur
+  // selben Kapsel — vorher deckte sie die unteren Karten und Knöpfe zu, auch ganz am Ende der Seite. Ein Klick klappt sie
+  // auf; dann bleibt sie auf dieser Seite offen, bis du sie selbst zuklappst.
+  const [rechnerKlein, setRechnerKlein] = useState(false);
+  const vonHand = useRef(false);
+  const fokusNach = useRef<string | null>(null);
+  const zugeklappt = neuerRahmen && (handy ? klein : rechnerKlein);
+  useEffect(() => {
+    if (!neuerRahmen || handy || rechnerKlein) return;
+    const rollt = (e: Event) => {
+      if (vonHand.current) return;
+      const el = e.target === document ? document.documentElement : (e.target as HTMLElement | null);
+      // Nur der Lauf der ganzen Seite zählt (er liegt auf #root), nicht der einer Liste. Im Rundgang bleibt die Karte stehen.
+      if (!el || (el !== document.documentElement && el.id !== "root") || document.querySelector(".ru-karte")) return;
+      const amEnde = el.scrollTop > 0 && el.scrollTop + el.clientHeight >= el.scrollHeight - 8;
+      if (el.scrollTop > 120 || amEnde) setRechnerKlein(true);
+    };
+    document.addEventListener("scroll", rollt, { capture: true, passive: true });
+    return () => document.removeEventListener("scroll", rollt, { capture: true });
+  }, [neuerRahmen, handy, rechnerKlein]);
+  const klappen = (zu: boolean) => {
+    vonHand.current = !zu;
+    fokusNach.current = zu ? ".r-gemeinsam-auf-kapsel" : ".r-gemeinsam-auf-zu";
+    if (handy) setKlein(zu); else setRechnerKlein(zu);
+  };
+  // Der getippte Knopf verschwindet beim Klappen — der Fokus geht auf sein Gegenstück statt an den Anfang der Seite.
+  useEffect(() => {
+    if (!fokusNach.current) return;
+    document.querySelector<HTMLElement>(`.fi-auf ${fokusNach.current}`)?.focus({ preventScroll: true });
+    fokusNach.current = null;
+  }, [zugeklappt]);
+  useEffect(() => {
+    const pruefen = () => setNeuerRahmen(document.body.classList.contains("on-koerper"));
+    pruefen();
+    const beobachter = new MutationObserver(pruefen);
+    beobachter.observe(document.body, { attributes: true, attributeFilter: ["class"] });
+    const mq = window.matchMedia?.("(max-width: 899px)");
+    const breite = () => setHandy(!!mq?.matches);
+    mq?.addEventListener?.("change", breite);
+    return () => { beobachter.disconnect(); mq?.removeEventListener?.("change", breite); };
+  }, []);
 
   const holen = useCallback(async () => {
     // Nur sichtbare Seiten fragen — ein Tab im Hintergrund braucht keinen Stand.
@@ -311,20 +358,56 @@ function AufgabenKarte() {
     schreiben(TON_SCHLUESSEL, neu ? "aus" : "an");
   };
 
+  // E-567: „Später“ sagt schon AUF dem Knopf, was passiert („bleibt unter Tasks“); die Karte geht danach sichtbar weg.
+  // Bewusst keine zusätzliche Meldung unten am Bildschirm: Die Karte ist das, worauf man gerade schaut.
+  // Der Fokus geht danach in den Raum (die Karte mit dem Knopf ist weg), nicht an den Anfang der Seite.
+  const spaeterTippen = () => {
+    standMerken();
+    if (!neuerRahmen) return;
+    const raum = document.getElementById("inhalt");
+    if (raum) { raum.tabIndex = -1; raum.style.outline = "none"; raum.focus({ preventScroll: true }); }
+  };
+
   if (!sichtbar) return null;
 
   const erste = aufgaben[0];
   const weitere = aufgaben.slice(1);
   const rest = Math.max(0, (lage?.gesamt ?? aufgaben.length) - aufgaben.length);
   const kopf = erste.vonMara ? "Neu von Mara" : aufgaben.length > 1 ? "Neue Aufgaben" : "Neue Aufgabe";
+  const anzahl = lage?.gesamt ?? aufgaben.length;
+
+  // Neues Office, zugeklappt: nur die Kapsel (gleiche Klasse .fi-auf — der Rundgang zeigt weiter auf sie).
+  if (zugeklappt) {
+    return (
+      <aside className="fi-auf r-gemeinsam-auf-klein" role="status" aria-live="polite" aria-label={`${kopf}: ${anzahl} ungelesen`}
+             data-dringend={erste.dringend ? "1" : "0"} data-ruhig={ruhig ? "1" : undefined}>
+        <button type="button" className="r-gemeinsam-auf-kapsel" onClick={() => klappen(false)} aria-expanded={false}
+                title="Karte aufklappen" aria-label={`${kopf}: ${anzahl} ungelesen — Karte aufklappen`}>
+          <span className="fi-auf-punkt" aria-hidden="true" />
+          <b>{anzahl}</b>
+          <span>{anzahl === 1 ? "neue Aufgabe" : "neue Aufgaben"}</span>
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m6 15 6-6 6 6" /></svg>
+        </button>
+        <button type="button" className="r-gemeinsam-auf-weg" onClick={spaeterTippen} title="Später — die Aufgaben bleiben unter Tasks"
+                aria-label="Karte ausblenden, bis eine neue Aufgabe kommt — die Aufgaben bleiben ungelesen">×</button>
+      </aside>
+    );
+  }
 
   return (
-    <aside className="fi-auf" role="status" aria-live="polite" aria-label={`${kopf}: ${lage?.gesamt ?? aufgaben.length} ungelesen`}
+    <aside className="fi-auf" role="status" aria-live="polite" aria-label={`${kopf}: ${anzahl} ungelesen`}
            data-dringend={erste.dringend ? "1" : "0"} data-ruhig={ruhig ? "1" : undefined}>
       <div className="fi-auf-kopf">
         <span className="fi-auf-punkt" aria-hidden="true" />
         <span className="fi-auf-pille">{kopf}</span>
-        <span className="fi-auf-zahl">{lage?.gesamt ?? aufgaben.length} ungelesen</span>
+        {/* E-567: die Zahl dünn und groß (C), das Wort klein daneben */}
+        <span className="fi-auf-zahl"><b>{anzahl}</b> ungelesen</span>
+        {neuerRahmen && (
+          <button type="button" className="r-gemeinsam-auf-zu" onClick={() => klappen(true)} aria-expanded={true}
+                  aria-label="Karte einklappen" title="Einklappen">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
+          </button>
+        )}
       </div>
 
       <div className="fi-auf-haupt">
@@ -341,9 +424,10 @@ function AufgabenKarte() {
                 aria-label={`${erste.ziel.text}: ${erste.kunde || erste.titel}`}>
             Öffnen
           </Link>
-          <button type="button" className="fi-auf-knopf still" onClick={standMerken}
+          <button type="button" className="fi-auf-knopf still" onClick={spaeterTippen}
                   aria-label="Karte ausblenden, bis eine neue Aufgabe kommt — die Aufgaben bleiben ungelesen">
-            Später
+            <span>Später</span>
+            <span className="r-gemeinsam-auf-unter" aria-hidden="true">bleibt unter Tasks</span>
           </button>
         </div>
       </div>
@@ -372,6 +456,8 @@ function AufgabenKarte() {
         </Link>
         <button type="button" className="fi-auf-ton" aria-pressed={!tonAus} onClick={tonUmschalten}
                 title={tonAus ? "Kein Ton bei neuen Aufgaben" : "Leiser Ton bei neuen Aufgaben"}>
+          {/* E-567: ein sichtbarer Schalter neben dem Wort (im neuen Office) — das Wort bleibt „Ton an“/„Ton aus“ (Rundgang). */}
+          <span className="r-gemeinsam-schalter" aria-hidden="true" />
           {tonAus ? "Ton aus" : "Ton an"}
         </button>
       </div>

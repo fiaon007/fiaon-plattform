@@ -17,12 +17,39 @@
 // Fortschrittsleiste unten, Ken-Burns auf den Bühnenbildern aus
 // client/public/office/*.jpg, prefers-reduced-motion schaltet Bewegung ab.
 //
-// KEINE OfficeShell — eigene dunkle Bühne (position:fixed, deckt alles).
+// KEINE OfficeShell — eigene Bühne (position:fixed, deckt alles).
 // Kein Server-Aufruf, keine Kundendaten: reine Erklärungs-Inhalte.
+//
+// ── E-567 (09.12.2026): im neuen Office-Stil ───────────────────────────────
+// Justin: „es soll nichts mehr Blaues geben – nur noch hochwertigstes Design … jeder Knopf … 100 % funktionieren“.
+// VORHER: dunkle Bühne mit Blau-Verläufen und blauen Leucht-Ampeln. Kein Ausgang (nur der Zurück-Knopf des Browsers,
+//   ⌘+← wurde von den Tasten geschluckt). Am Handy keine Pfeile (zurück nur über „Kapitel“), kein Wischen, der
+//   Notizen-Knopf leuchtete, zeigte aber nichts. Verweigerte der Browser das Vollbild, hieß der Knopf trotzdem
+//   „Vollbild aus“. Die Kapitelübersicht hatte kein „Schließen“.
+// NACHHER: helle Bühne wie Keynote (Weiß, Grau, Graphit; das Bühnenbild nur noch als stille Textur), Titel dünn,
+//   Mini-Karten als weiße Glas-Karten. Oben rechts Kapitel · Notizen · Vollbild · Beenden. Am Handy unten
+//   „‹ 3 / 50 ›“, Wischen blättert, Notizen als Karte über der Leiste. Übersicht mit „Schließen“. Verweigertes
+//   Vollbild sagt Bescheid. Tasten mit ⌘/Strg/Alt gehören dem Browser.
+//   Inhalt unverändert (den fasst Justin neu — Stand Privat-Zeit, siehe Bericht E-567).
 // ═══════════════════════════════════════════════════════════════════════════
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
-import { ChevronLeft, ChevronRight, LayoutGrid, Maximize2, Minimize2, NotebookPen, Phone } from "lucide-react";
-import "@/styles/office-praesentation.css";
+import { useLocation } from "wouter";
+import { ZeichenTelefon } from "@/lib/fiaon-zeichen";
+// Die Farben, Schrift und Kurven des neuen Office (--on-…) — die Bühne liegt außerhalb des Rahmens, darum hier selbst laden.
+import "@/styles/office-neu.css";
+import "@/styles/office-raum-sonstige.css";
+
+/** Selbst gezeichnete Zeichen (AGENTS.md: keine Icon-Bibliothek) — 1,5-px-Strich, currentColor. */
+function Zeichen({ d, groesse = 16 }: { d: string; groesse?: number }) {
+  return <svg width={groesse} height={groesse} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.5} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false"><path d={d} /></svg>;
+}
+const Z_LINKS = "M15 18l-6-6 6-6";
+const Z_RECHTS = "M9 6l6 6-6 6";
+const Z_KAPITEL = "M4.5 4.5h6v6h-6zM13.5 4.5h6v6h-6zM4.5 13.5h6v6h-6zM13.5 13.5h6v6h-6z";
+const Z_NOTIZEN = "M6.5 3.5h11a1 1 0 0 1 1 1v15a1 1 0 0 1-1 1h-11a1 1 0 0 1-1-1v-15a1 1 0 0 1 1-1zM9 8.5h6M9 12h6M9 15.5h3.5";
+const Z_VOLL = "M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5";
+const Z_KLEIN = "M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5";
+const Z_ENDE = "M7 7l10 10M17 7L7 17";
 
 /** Läuft der Nutzer mit abgeschalteter Bewegung? (Muster admin-schulung.tsx) */
 function nutztRuhe(): boolean {
@@ -106,7 +133,7 @@ const MiniSlots = (
       <span className="pr-slot">11:00</span>
       <span className="pr-slot" data-weg="1">11:30</span>
     </div>
-    <p style={{ margin: "12px 0 0", fontSize: 12, color: "#9ca3af" }}>
+    <p className="pr-mini-satz">
       Freie Zeiten aus deiner Availability. Ein gebuchter Slot ist echt blockiert — auch für die Online-Buchung des Kunden.
     </p>
   </Mini>
@@ -120,7 +147,7 @@ const MiniAkte = (
       ))}
     </div>
     <div className="pr-mk" data-heiss="1"><b>Situation: Bezahlt gemeldet – Termin fehlt</b></div>
-    <div className="pr-mk"><span className="pr-knopf"><Phone size={13} strokeWidth={1.75} /> Jetzt anrufen</span><span className="pr-knopf" data-still="1">Mehr</span></div>
+    <div className="pr-mk"><span className="pr-knopf"><ZeichenTelefon size={13} /> Jetzt anrufen</span><span className="pr-knopf" data-still="1">Mehr</span></div>
     <div className="pr-mk"><span>Kartenstatus</span><small>In Bearbeitung</small></div>
   </Mini>
 );
@@ -131,11 +158,11 @@ function MiniRing() {
     <Mini kopf="Bestand · dein Portfolio">
       <div className="pr-ring">
         <svg width="84" height="84" viewBox="0 0 84 84" aria-hidden="true">
-          <circle cx="42" cy="42" r={r} fill="none" stroke="rgba(255,255,255,.1)" strokeWidth="7" />
-          <circle cx="42" cy="42" r={r} fill="none" stroke="#3b82f6" strokeWidth="7" strokeLinecap="round"
+          <circle cx="42" cy="42" r={r} fill="none" stroke="rgba(0,0,0,.08)" strokeWidth="7" />
+          <circle cx="42" cy="42" r={r} fill="none" stroke="#1d1d1f" strokeWidth="7" strokeLinecap="round"
             strokeDasharray={`${u * 0.26} ${u}`} transform="rotate(-90 42 42)" />
         </svg>
-        <div><b>132<span style={{ color: "#64748b", fontSize: 18 }}> / 500</span></b><small>Mandate — erst ab 500 wird abgegeben</small></div>
+        <div><b>132<span className="pr-ring-von"> / 500</span></b><small>Mandate — erst ab 500 wird abgegeben</small></div>
       </div>
       <div className="pr-mk" style={{ marginTop: 14 }}><span>Dein Bestand zahlt dir</span><b>je Monat, solange Raten kommen</b></div>
     </Mini>
@@ -159,7 +186,7 @@ const MiniKacheln = (
       <span className="pr-slot">Nicht erschienen · 0</span>
       <span className="pr-slot">Wartet auf Gespräch · 4</span>
     </div>
-    <p style={{ margin: "12px 0 0", fontSize: 12, color: "#9ca3af" }}>
+    <p className="pr-mini-satz">
       Klick auf eine Kachel filtert die Liste darunter. Die Zahlen rechnet der Server auf DEINE Kunden — nicht global.
     </p>
   </Mini>
@@ -171,7 +198,7 @@ const MiniTermintreue = (
       <b>Termin in 5 Minuten</b>
       <small>Startgespräch · direkt zum Kunden</small>
       <div className="pr-knopfzeile">
-        <span className="pr-knopf"><Phone size={13} strokeWidth={1.75} /> Anrufen</span>
+        <span className="pr-knopf"><ZeichenTelefon size={13} /> Anrufen</span>
         <span className="pr-knopf" data-still="1">Zur Akte</span>
       </div>
     </div>
@@ -267,8 +294,8 @@ const MiniStatus = (
 
 const MiniPille = (
   <Mini kopf="Gesprächs-Pille · telefonieren und arbeiten">
-    <div className="pr-mk" data-heiss="1"><span style={{ display: "flex", alignItems: "center", gap: 8 }}><Phone size={14} strokeWidth={1.75} /> Gespräch läuft · 02:41</span><small>Aufnahme ●</small></div>
-    <p style={{ margin: "10px 0 0", fontSize: 12, color: "#9ca3af", lineHeight: 1.55 }}>
+    <div className="pr-mk" data-heiss="1"><span style={{ display: "flex", alignItems: "center", gap: 8 }}><ZeichenTelefon size={14} /> Gespräch läuft · 02:41</span><small>Aufnahme ●</small></div>
+    <p className="pr-mini-satz">
       Minimiert schwebt das Gespräch als Pille — darunter bleibt die Akte bedienbar:
       freie Termine buchen, Zahlungsdaten senden, Notiz schreiben. Auflegen bringt dich immer zum Ergebnis.
     </p>
@@ -838,13 +865,19 @@ export default function AgentPraesentationPage() {
   const [uebersicht, setUebersicht] = useState(false);
   const [notizen, setNotizen] = useState(false);
   const [vollbild, setVollbild] = useState(false);
+  // E-567: sagt Bescheid, wenn der Browser kein Vollbild erlaubt (iPhone, eingebettete Seite).
+  const [hinweis, setHinweis] = useState<string | null>(null);
   const wurzel = useRef<HTMLDivElement | null>(null);
+  const wisch = useRef<{ x: number; y: number } | null>(null);
+  const schliessenRef = useRef<HTMLButtonElement | null>(null);
+  const [, navigate] = useLocation();
 
   const { kapitel: ki, folie: fi } = ALLE[pos];
   const kap = KAPITEL[ki];
   const folie = kap.folien[fi];
 
   const springe = useCallback((i: number) => {
+    if (i >= ALLE.length) setHinweis("Das war die letzte Folie. Mit „Beenden“ geht es zurück ins Office.");
     setPos(Math.max(0, Math.min(ALLE.length - 1, i)));
   }, []);
 
@@ -855,12 +888,14 @@ export default function AgentPraesentationPage() {
   }, []);
 
   // ── Vollbild über die Fullscreen-API (Muster admin-schulung.tsx) ─────────
+  // E-567: Verweigert der Browser (iPhone, eingebettete Seite), springt der Knopf zurück und es steht ein Satz da —
+  // vorher hieß er trotzdem „Vollbild aus“. Die Bühne deckt das Fenster ohnehin ganz ab.
   useEffect(() => {
     if (vollbild) {
-      void document.documentElement.requestFullscreen?.().catch(() => {
-        // Kein Vollbild erlaubt (manche Einstellungen)? Die Bühne deckt
-        // ohnehin das ganze Fenster — der Nutzer merkt keinen Fehler.
-      });
+      const bitte = document.documentElement.requestFullscreen?.();
+      const nein = () => { setVollbild(false); setHinweis("Dein Browser erlaubt hier kein Vollbild. Die Präsentation füllt trotzdem das ganze Fenster."); };
+      if (!bitte) { nein(); return; }
+      void bitte.catch(nein);
     } else if (document.fullscreenElement) {
       void document.exitFullscreen?.().catch(() => {});
     }
@@ -871,10 +906,19 @@ export default function AgentPraesentationPage() {
     document.addEventListener("fullscreenchange", auf);
     return () => document.removeEventListener("fullscreenchange", auf);
   }, []);
+  useEffect(() => {
+    if (!hinweis) return;
+    const t = window.setTimeout(() => setHinweis(null), 4600);
+    return () => window.clearTimeout(t);
+  }, [hinweis]);
 
   // ── Tasten: ←/→, Leertaste, Escape = Übersicht, N = Notizen ──────────────
   useEffect(() => {
     const auf = (e: KeyboardEvent) => {
+      // E-567: Mit ⌘, Strg oder Alt gehört die Taste dem Browser (⌘+← = zurück) — vorher wurde sie geschluckt.
+      if (e.metaKey || e.ctrlKey || e.altKey) return;
+      // Steht der Fokus auf einem Knopf, gehört ihm die Leertaste (vorher blätterte sie weiter, statt zu drücken).
+      if (e.key === " " && (e.target as HTMLElement | null)?.closest?.("button, a, input, textarea, select")) return;
       if (e.key === "ArrowRight" || e.key === " " || e.key === "PageDown") {
         e.preventDefault(); setUebersicht(false); springe(pos + 1);
       } else if (e.key === "ArrowLeft" || e.key === "PageUp") {
@@ -891,48 +935,86 @@ export default function AgentPraesentationPage() {
     return () => window.removeEventListener("keydown", auf);
   }, [pos, springe]);
 
+  // Die Übersicht ist ein Blatt über der Bühne: der Fokus geht auf „Schließen“.
+  // Geht es zu, kommt der Fokus zurück auf „Kapitel“ — sonst stünde er im Leeren.
+  const kapitelRef = useRef<HTMLButtonElement | null>(null);
+  const warOffen = useRef(false);
+  useEffect(() => {
+    if (!uebersicht && !warOffen.current) return;
+    const raf = window.requestAnimationFrame(() => (uebersicht ? schliessenRef : kapitelRef).current?.focus({ preventScroll: true }));
+    warOffen.current = uebersicht;
+    return () => window.cancelAnimationFrame(raf);
+  }, [uebersicht]);
+  /** Solange das Blatt offen ist, wandert Tab nur darin (dahinter liegen Leiste und Pfeile). */
+  const imBlatt = (e: React.KeyboardEvent<HTMLDivElement>) => {
+    if (e.key !== "Tab") return;
+    const alle = Array.from(e.currentTarget.querySelectorAll<HTMLElement>("button"));
+    const erstes = alle[0]; const letztes = alle[alle.length - 1];
+    if (e.shiftKey && document.activeElement === erstes) { e.preventDefault(); letztes?.focus(); }
+    else if (!e.shiftKey && document.activeElement === letztes) { e.preventDefault(); erstes?.focus(); }
+  };
+
+  /** E-567: der Ausgang — zurück dorthin, wo man herkam (sonst ins Office). Vorher gab es keinen. */
+  const beenden = () => {
+    if (document.fullscreenElement) void document.exitFullscreen?.().catch(() => {});
+    if (window.history.length > 1) window.history.back(); else navigate("/agent/start");
+  };
+
   const ruhe = nutztRuhe();
+  const halt = (e: { stopPropagation: () => void }) => e.stopPropagation();
 
   return (
     <div
-      className="pr" ref={wurzel} role="application" aria-label="FIAON Office Präsentation"
+      className="pr r-sonstige-pr" ref={wurzel} role="application" aria-label="FIAON Office Präsentation"
       onClick={() => { if (!uebersicht) springe(pos + 1); }}
+      onTouchStart={(e) => { const t = e.touches[0]; wisch.current = t ? { x: t.clientX, y: t.clientY } : null; }}
+      onTouchEnd={(e) => {
+        // E-567: Wischen blättert (links = weiter, rechts = zurück). Ein Tipp bleibt „weiter“.
+        const s = wisch.current; wisch.current = null;
+        const t = e.changedTouches[0];
+        if (!s || !t || uebersicht) return;
+        const dx = t.clientX - s.x; const dy = t.clientY - s.y;
+        if (Math.abs(dx) > 56 && Math.abs(dx) > Math.abs(dy) * 1.4) springe(pos + (dx < 0 ? 1 : -1));
+      }}
     >
-      {/* Bühnenbild des Kapitels mit Ken-Burns (key erzwingt den Wechsel) */}
+      {/* Bühnenbild des Kapitels mit Ken-Burns (key erzwingt den Wechsel) — im neuen Stil nur noch als stille Textur */}
       <div className="pr-buehne" aria-hidden="true">
         <img key={kap.szene} src={`/office/${kap.szene}.jpg`} alt=""
           style={ruhe ? { animation: "none" } : undefined} />
       </div>
 
-      <div className="pr-marke">FIA<span>ON</span> · OFFICE</div>
+      <div className="pr-marke"><b>FIAON</b><span>OFFICE</span></div>
 
       {/* Bedienleiste */}
-      <div className="pr-leiste" onClick={(e) => e.stopPropagation()}>
-        <button type="button" onClick={() => setNotizen((v) => !v)} data-an={notizen ? "1" : undefined} title="Sprecher-Notizen (N)">
-          <NotebookPen size={15} strokeWidth={1.75} /><span>Notizen</span>
+      <div className="pr-leiste" onClick={halt}>
+        <button type="button" ref={kapitelRef} aria-label="Kapitel" onClick={() => setUebersicht((v) => !v)} data-an={uebersicht ? "1" : undefined} aria-pressed={uebersicht} title="Kapitelübersicht (Esc)">
+          <Zeichen d={Z_KAPITEL} /><span>Kapitel</span>
         </button>
-        <button type="button" onClick={() => setUebersicht((v) => !v)} data-an={uebersicht ? "1" : undefined} title="Kapitelübersicht (Esc)">
-          <LayoutGrid size={15} strokeWidth={1.75} /><span>Kapitel</span>
+        <button type="button" aria-label="Notizen" onClick={() => setNotizen((v) => !v)} data-an={notizen ? "1" : undefined} aria-pressed={notizen} title="Sprecher-Notizen (N)">
+          <Zeichen d={Z_NOTIZEN} /><span>Notizen</span>
         </button>
-        <button type="button" onClick={() => setVollbild((v) => !v)} data-an={vollbild ? "1" : undefined} title="Vollbild">
-          {vollbild ? <Minimize2 size={15} strokeWidth={1.75} /> : <Maximize2 size={15} strokeWidth={1.75} />}
+        <button type="button" aria-label={vollbild ? "Vollbild aus" : "Vollbild"} onClick={() => setVollbild((v) => !v)} data-an={vollbild ? "1" : undefined} aria-pressed={vollbild} title={vollbild ? "Vollbild beenden" : "Vollbild (der ganze Bildschirm)"}>
+          <Zeichen d={vollbild ? Z_KLEIN : Z_VOLL} />
           <span>{vollbild ? "Vollbild aus" : "Vollbild"}</span>
+        </button>
+        <button type="button" className="pr-beenden" onClick={beenden} title="Präsentation beenden – zurück, wo du herkamst" aria-label="Präsentation beenden">
+          <Zeichen d={Z_ENDE} /><span>Beenden</span>
         </button>
       </div>
 
       {/* Pfeile für Maus-Bedienung */}
       <button type="button" className="pr-pfeil" data-seite="l" disabled={pos === 0}
-        onClick={(e) => { e.stopPropagation(); springe(pos - 1); }} aria-label="Zurück">
-        <ChevronLeft size={20} strokeWidth={1.75} />
+        onClick={(e) => { e.stopPropagation(); springe(pos - 1); }} aria-label="Zurück" title="Vorige Folie (←)">
+        <Zeichen d={Z_LINKS} groesse={20} />
       </button>
       <button type="button" className="pr-pfeil" data-seite="r" disabled={pos === ALLE.length - 1}
-        onClick={(e) => { e.stopPropagation(); springe(pos + 1); }} aria-label="Weiter">
-        <ChevronRight size={20} strokeWidth={1.75} />
+        onClick={(e) => { e.stopPropagation(); springe(pos + 1); }} aria-label="Weiter" title="Nächste Folie (→)">
+        <Zeichen d={Z_RECHTS} groesse={20} />
       </button>
 
       {/* Die Folie — key erzwingt die Erschein-Animation je Wechsel */}
       <div className="pr-folie" key={pos} data-ohne-mini={folie.mini ? undefined : "1"}>
-        <div>
+        <div className="pr-folie-text">
           <span className="pr-pille">{folie.kicker}</span>
           <h1>{folie.titel}</h1>
           <div className="pr-text">{folie.text}</div>
@@ -943,29 +1025,45 @@ export default function AgentPraesentationPage() {
               ))}
             </div>
           )}
+          {pos === ALLE.length - 1 && (
+            <button type="button" className="on-knopf pr-knopf-ende" onClick={(e) => { e.stopPropagation(); beenden(); }}>Präsentation beenden</button>
+          )}
         </div>
         {folie.mini}
       </div>
 
-      {/* Sprecher-Notizen (Taste N, nur Desktop — CSS blendet sie am Handy aus) */}
+      {/* Sprecher-Notizen (Taste N; E-567: am Handy als Karte über der Leiste — vorher dort unsichtbar) */}
       {notizen && (
-        <div className="pr-notizen" onClick={(e) => e.stopPropagation()}>
-          <b>Sprecher-Notizen</b>
+        <div className="pr-notizen" onClick={halt}>
+          <div className="pr-notizen-kopf">
+            <b>Sprecher-Notizen</b>
+            <button type="button" onClick={() => setNotizen(false)} aria-label="Notizen schließen" title="Notizen schließen (N)"><Zeichen d={Z_ENDE} groesse={14} /></button>
+          </div>
           <ul>{folie.notizen.map((n) => <li key={n}>{n}</li>)}</ul>
         </div>
       )}
 
       {/* Kapitelübersicht (Escape / Knopf) */}
       {uebersicht && (
-        <div className="pr-uebersicht" onClick={(e) => e.stopPropagation()}>
-          <h2>Kapitel</h2>
+        <div className="pr-uebersicht" onClick={halt} onKeyDown={imBlatt} role="dialog" aria-modal="true" aria-label="Kapitelübersicht">
+          <div className="pr-uebersicht-kopf">
+            <div>
+              <span className="pr-pille">Übersicht · {KAPITEL.length} Kapitel · {ALLE.length} Folien</span>
+              <h2>Kapitel</h2>
+              <p>Tipp auf ein Kapitel – die Präsentation springt zu seiner ersten Folie.</p>
+            </div>
+            <button type="button" ref={schliessenRef} className="pr-schliessen" onClick={() => setUebersicht(false)} title="Übersicht schließen (Esc)">
+              <Zeichen d={Z_ENDE} groesse={15} /><span>Schließen</span>
+            </button>
+          </div>
           <div className="pr-uebersicht-raster">
             {KAPITEL.map((k, i) => {
               const start = ALLE.findIndex((a) => a.kapitel === i);
               return (
                 <button type="button" key={k.key} className="pr-kapitelkarte" data-an={i === ki ? "1" : undefined}
+                  aria-current={i === ki ? "true" : undefined} style={{ ["--i" as any]: i }}
                   onClick={() => { springe(start); setUebersicht(false); }}>
-                  <i>Kapitel {i + 1} · {k.folien.length} Folien</i>
+                  <i>Kapitel {i + 1} · {k.folien.length} Folien{i === ki ? " · hier bist du" : ""}</i>
                   <b>{k.name}</b>
                   <small>{k.kurz}</small>
                 </button>
@@ -974,6 +1072,15 @@ export default function AgentPraesentationPage() {
           </div>
         </div>
       )}
+
+      {hinweis && <div className="pr-hinweis" role="status" onClick={halt}>{hinweis}</div>}
+
+      {/* Handy: blättern unten in der Mitte (am Rechner die Pfeile links und rechts) */}
+      <div className="pr-handy-nav" onClick={halt}>
+        <button type="button" disabled={pos === 0} onClick={() => springe(pos - 1)} aria-label="Vorige Folie"><Zeichen d={Z_LINKS} groesse={20} /></button>
+        <span className="pr-handy-mitte" aria-live="polite"><span className="pr-handy-zahl"><b>{pos + 1}</b> / {ALLE.length}</span><small>{kap.name}</small></span>
+        <button type="button" disabled={pos === ALLE.length - 1} onClick={() => springe(pos + 1)} aria-label="Nächste Folie"><Zeichen d={Z_RECHTS} groesse={20} /></button>
+      </div>
 
       {/* Fortschritt */}
       <span className="pr-stand">{kap.name} · Folie {pos + 1} / {ALLE.length}</span>

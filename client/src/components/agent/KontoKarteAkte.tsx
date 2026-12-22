@@ -26,11 +26,13 @@
 // Wortwahl bindend: KOOPERATIONSPARTNER, nie „Affiliate". Die Bank darf beim
 // Namen genannt werden (DKB) — ihre Vorteile sind das Argument.
 // ═══════════════════════════════════════════════════════════════════════════
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { Check, CreditCard, Mail } from "lucide-react";
 import { api } from "@/pages/agent/shared";
 import { KARTE_ERNEUT, KARTE_ADRESSE_HINWEIS } from "@shared/fiaon-karten-weg";
 import "@/styles/office-konto-karte.css";
+// E-567: im neuen Office rollt die Rückfrage „erneut senden“ ins Bild (die Teile der Kundenakte).
+import { useInsBild } from "@/pages/agent/kundenakte-teile";
 
 type Melden = (art: "gut" | "schlecht" | "info", titel: string, text?: string) => void;
 
@@ -152,6 +154,8 @@ function EinladungKasten({ personId, einladung, melden, onNeu, onDaten, kurz, bo
   const [frage, setFrage] = useState(false);
   const [abgeglichen, setAbgeglichen] = useState(false);
   const [sendet, setSendet] = useState(false);
+  const frageRef = useRef<HTMLDivElement | null>(null);
+  useInsBild(frage, frageRef);
   const e = einladung;
   const z = e.zustellung;
   const problem = !!e.adresseLage?.problem || !!z?.problem;
@@ -219,7 +223,7 @@ function EinladungKasten({ personId, einladung, melden, onNeu, onDaten, kurz, bo
             : e.sperre && !e.adresseLage?.problem && <span className="kk2-grund">{e.sperre}</span>}
         </div>
       ) : (
-        <div className="kk2-frage">
+        <div className="kk2-frage" ref={frageRef}>
           <p>Die Einladung geht noch einmal an <b className="kk2-adresse">{e.empfaenger}</b> — derselbe Link wie beim ersten Mal, es entsteht keine neue Einladung.</p>
           <p>Bitte den Kunden auch im <b>Spam-Ordner</b> nachsehen lassen. Heute noch {e.heuteNoch} von {KARTE_ERNEUT.maxProTag} möglich, danach frühestens in {KARTE_ERNEUT.mindestAbstandMin} Minuten.</p>
           <label className="kk2-haken">
@@ -256,8 +260,10 @@ function EinladungKasten({ personId, einladung, melden, onNeu, onDaten, kurz, bo
 // ═══════════════════════════════════════════════════════════════════════════
 // DER GANZE ABSCHNITT — Reiter „Sein Antrag“
 // ═══════════════════════════════════════════════════════════════════════════
-export function KontoKarteAkte({ personId, name, melden, onProdukt, onDaten }: {
+export function KontoKarteAkte({ personId, name, melden, onProdukt, onDaten, onRaten }: {
   personId: number; name: string; melden: Melden; onProdukt: () => void; onDaten?: () => void;
+  /** E-567: „Raten ansehen“ führt zu den Raten (Reiter „Zahlungen & Raten“) — ohne diesen Weg wie bisher onProdukt. */
+  onRaten?: () => void;
 }) {
   const [stand, setStand] = useState<any | null>(null);
   const [laedt, setLaedt] = useState(true);
@@ -422,7 +428,7 @@ export function KontoKarteAkte({ personId, name, melden, onProdukt, onDaten }: {
                 : " eine Ratenkette ist noch nicht angelegt."}
             </span>
           )}
-          <button type="button" className="pi-knopf klein" onClick={onProdukt}>
+          <button type="button" className="pi-knopf klein" onClick={stand.zahlen.paketBezahlt && onRaten ? onRaten : onProdukt}>
             {stand.zahlen.paketBezahlt ? "Raten ansehen" : "Produkt ansehen"}
           </button>
         </div>

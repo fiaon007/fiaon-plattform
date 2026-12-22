@@ -72,7 +72,7 @@ const SEGMENT_TEXT: Record<SegmentKey, { titel: string; satz: string; beleg: str
 
 const REIHENFOLGE: SegmentKey[] = ["s1_frisch", "s2_behauptet", "s4_nie_gemahnt", "s3_preis_fehlt", "s5_altbestand"];
 
-export default function ChefRueckholung() {
+export default function ChefRueckholung({ nur }: { nur?: "global" } = {}) {
   const { daten, fehler, neu } = useDaten<Antwort>("/chef/rueckholung");
   const [meldung, setMeldung] = useState<string | null>(null);
   const [offen, setOffen] = useState<SegmentKey | null>(null);
@@ -130,6 +130,104 @@ export default function ChefRueckholung() {
       </button>
     );
   };
+
+  // ── FIAON Global (17.09.2026, E-188) ──────────────────────────────────────
+  // Die Einstellungen des Bestellwegs für Unternehmen. E-568 (21.12.2026): Sie standen mitten auf dieser Privat-Seite;
+  // jetzt zeigt sie /chef/global-regeln (nur="global") — dieselben Felder, derselbe Speicherweg, dieselbe Stufe.
+  const globalRegeln = (
+      <section className="cz-block">
+        <header className="cz-block-kopf"><h3>FIAON Global — Bestellweg Firmen</h3>
+          <p>Wer die Erstgespräche führt, Zuständigkeit, Provision, Umsatzsteuer. Wirkt sofort. Aufträge: <a href="/chef/s/global-auftraege">Global-Aufträge</a>.</p>
+        </header>
+        <div className="cr-schalter">
+          {/* E-476 Scheibe 3 (05.11.2026, Entscheidung 1A): das Erstgespräch mit einem Business-Lead führt Justin. */}
+          <label className="cr-schalter-feld">
+            <span className="cr-schalter-label">Gespräche führt (Business-Leads)</span>
+            <select value={daten.schalter.global_kalender_agent_id ?? ""}
+              onChange={(e) => speichern("global_kalender_agent_id", e.target.value, e.target.value === "zustaendig"
+                ? "Erstgespräche wieder bei der zuständigen Person (wie vor E-476)." : "Gespräche führt: gespeichert — der Kalender auf fiaon.com zeigt ab sofort diese Zeiten.")}>
+              <option value="">{daten.kalender?.gruender?.name ?? "Justin"} (Vorgabe)</option>
+              <option value="zustaendig">Die zuständige Person (wie vor dem 05.11.)</option>
+              {(daten.mitarbeiter ?? []).map((m) => <option key={m.id} value={String(m.id)}>{m.name}{m.rolle === "vertriebsleiter" ? " · Vertriebsleitung" : ""}</option>)}
+            </select>
+            <small title="Der Kalender auf fiaon.com, der persönliche Terminlink der Leads, /justin für Business-Leads und Daniels Cockpit-Knopf buchen in den Zeiten dieser Person. Die Firma im Cockpit bleibt bei der zuständigen Person. Führt Justin die Gespräche, bekommt er keine Aufgabe, sondern „Termin steht“ und 60 Minuten vorher die Anruf-Karte.">
+              Jetzt: {daten.kalender?.person?.name ?? "niemand"}{daten.kalender ? ` · ${daten.kalender.freieZeiten} Zeiten im Kalender sichtbar` : ""}.
+              {/* E-476 Nachbesserung: eine Vorgabe aus der Umgebung gilt, solange hier nichts gewählt ist (nach dem Prüfversand umstellen). */}
+              {!daten.schalter.global_kalender_agent_id && daten.kalender?.vorgabeUmgebung ? ` Vorgabe aus der Umgebung: „${daten.kalender.vorgabeUmgebung}“ — nach dem Prüfversand hier Justin wählen.` : ""}
+            </small>
+          </label>
+          <label className="cr-schalter-feld">
+            <span className="cr-schalter-label">Lead-Gespräche je Tag</span>
+            <input type="number" min={1} max={12} defaultValue={daten.schalter.global_lead_pro_tag ?? ""} placeholder="3"
+              onBlur={(e) => { const v = e.target.value.trim(); if (v !== (daten.schalter.global_lead_pro_tag ?? "")) speichern("global_lead_pro_tag", v, `Höchstens ${v || "3"} Lead-Gespräche je Tag.`); }} />
+            <small title="Zählt nur Erstgespräche mit Business-Leads (Kalender, persönlicher Link, Cockpit). Startgespräche zahlender Kunden zählen nie mit — sie sind immer buchbar.">Vorgabe 3. Startgespräche zahlender Kunden zählen nicht mit.</small>
+          </label>
+          <label className="cr-schalter-feld">
+            <span className="cr-schalter-label">Gespräche je Tag gesamt (/justin + Leads)</span>
+            <input type="number" min={1} max={12} defaultValue={daten.schalter.global_kalender_gesamt_pro_tag ?? ""} placeholder="5"
+              onBlur={(e) => { const v = e.target.value.trim(); if (v !== (daten.schalter.global_kalender_gesamt_pro_tag ?? "")) speichern("global_kalender_gesamt_pro_tag", v, `Höchstens ${v || "5"} Gespräche je Tag zusammen.`); }} />
+            <small title="Damit ein Tag mit /justin-Gesprächen und Lead-Gesprächen nicht überläuft — dein Kalender kennt deine privaten Termine noch nicht (Google-Abgleich).">Vorgabe 5. Schützt deinen Tag.</small>
+          </label>
+          <div className="cr-schalter-feld">
+            <span className="cr-schalter-label">Prüfversand Global-Gesprächsmails</span>
+            <button type="button" className="cr-knopf" disabled={pruefLaeuft} onClick={() => void globalPruefversand()}>
+              {pruefLaeuft ? "Sende …" : "Die 4 Mails (DE + EN) an mich"}
+            </button>
+            <small title="Bestätigung, Erinnerung am Vortag, eine Stunde vorher und „nicht erreicht“ — je deutsch und englisch, mit Beispieldaten, an js@. Einmal lesen, dann die Absage-Seite im Mail-Knopf durchklicken.">Acht Beispiel-Mails an dich — einmal lesen.</small>
+          </div>
+          <label className="cr-schalter-feld">
+            <span className="cr-schalter-label">Zuständige Person</span>
+            <select value={daten.schalter.global_zustaendig_agent_id && daten.schalter.global_zustaendig_agent_id !== "0" ? daten.schalter.global_zustaendig_agent_id : ""}
+              onChange={(e) => speichern("global_zustaendig_agent_id", e.target.value, e.target.value ? "Zuständige Person für FIAON Global gespeichert." : "Keine feste Person — neue Aufträge gehen an die Vertriebsleitung.")}>
+              <option value="">Vertriebsleitung (wer am wenigsten offen hat)</option>
+              {(daten.mitarbeiter ?? []).map((m) => <option key={m.id} value={String(m.id)}>{m.name}{m.rolle === "vertriebsleiter" ? " · Vertriebsleitung" : ""}</option>)}
+            </select>
+            <small title="Wird Betreuer (falls keiner da), steht als Ansprechpartner in Kundenmails, bekommt nach Zahlung „US-Struktur starten“.">Bekommt jeden neuen Auftrag als Aufgabe mit Mail.</small>
+          </label>
+          {/* E-476 Scheibe 5 (05.11.2026, Entscheidung 3A): Daniels Lead-Meldungen an seine Firmenadresse — nie an ein privates Postfach. */}
+          <label className="cr-schalter-feld cr-lead-meldung">
+            <span className="cr-schalter-label">Lead-Meldungen an</span>
+            <input type="email" inputMode="email" autoComplete="off" defaultValue={daten.schalter.global_lead_meldung_an ?? ""}
+              placeholder={daten.leadMeldung?.an ?? "vorname@fiaon.com"}
+              onBlur={(e) => {
+                const v = e.target.value.trim().toLowerCase();
+                if (v === (daten.schalter.global_lead_meldung_an ?? "")) return;
+                if (v && !/^[a-z0-9._%+-]+@fiaon\.com$/.test(v)) { setMeldung("Nur eine Adresse @fiaon.com — Kundendaten gehören nie in ein privates Postfach."); return; }
+                speichern("global_lead_meldung_an", v, v ? `Lead-Meldungen gehen jetzt an ${v}.` : "Lead-Meldungen an die Vorgabe (Visitenkarte der zuständigen Person).");
+              }} />
+            <small title="Jeder neue Business-Lead kommt als kurze Lead-Meldung an diese Adresse (Antworten im Klartext, wann anrufen, Link ins Cockpit) — dazu die Erinnerung nach 15 Minuten, die Übersicht um 18:30 und die Meldungen „hat Justin geantwortet“ und „Ergebnis bei Justin erfragen“. Die Anmeldung des Kontos bleibt, wie sie ist. Leer = die Adresse auf der öffentlichen Visitenkarte der zuständigen Person.">
+              Jetzt: {daten.leadMeldung?.an ?? "—"}{daten.leadMeldung ? (daten.leadMeldung.quelle === "einstellung" ? " (eingetragen)" : daten.leadMeldung.quelle === "visitenkarte" ? ` (Vorgabe: Visitenkarte ${daten.leadMeldung.karte ?? ""})` : ` (Vorgabe — ${daten.leadMeldung.fuer ?? "die zuständige Person"} hat keine Visitenkarte: bitte Adresse eintragen)`) : ""}. Nur @fiaon.com.
+            </small>
+          </label>
+          {/* E-458 Nr. 11 (29.10.2026): die Vertretung für die Global-Gespräche — den Namen entscheidet Justin. */}
+          <label className="cr-schalter-feld">
+            <span className="cr-schalter-label">Vertretung für die Gespräche</span>
+            <select value={daten.schalter.global_vertretung_agent_id && daten.schalter.global_vertretung_agent_id !== "0" ? daten.schalter.global_vertretung_agent_id : ""}
+              onChange={(e) => speichern("global_vertretung_agent_id", e.target.value, e.target.value ? "Vertretung für die Global-Gespräche gespeichert." : "Keine Vertretung — fehlt die zuständige Person, geht die Ergebnis-Aufgabe an die Leitung.")}>
+              <option value="">Keine Vertretung (dann die Leitung)</option>
+              {(daten.mitarbeiter ?? []).map((m) => <option key={m.id} value={String(m.id)}>{m.name}{m.rolle === "vertriebsleiter" ? " · Vertriebsleitung" : ""}</option>)}
+            </select>
+            <small title="Ist die Person der Gespräche abwesend, inaktiv oder gesperrt, bekommt die Vertretung die Aufgabe „Ergebnis fehlt“ und sieht das Gespräch in ihrem Kalender. Fehlt das Ergebnis am nächsten Werktag um 9 Uhr noch, erinnert das System die Leitung. Seit E-476 bekommt sie auch den Rückruf, wenn ein Business-Lead 60 Minuten (Dienstzeit) wartet.">Springt ein, wenn die Person der Gespräche nicht da ist.{!daten.kalender?.vertretung ? " Ohne Vertretung bekommt bei einem wartenden Lead (60/120 Min.) niemand den Rückruf — bitte einmal wählen." : ""}</small>
+          </label>
+          <label className="cr-schalter-feld">
+            <span className="cr-schalter-label">Provision bei Global-Abschlüssen, in Prozent</span>
+            <input type="number" min={0} max={50} defaultValue={daten.schalter.global_provision_prozent ?? ""} placeholder="25"
+              onBlur={(e) => { const v = e.target.value.trim(); if (v !== (daten.schalter.global_provision_prozent ?? "")) speichern("global_provision_prozent", v || "25", `Provision FIAON Global: ${v || "25"} %.`); }} />
+            <small title="Auf den Einmalpreis, ohne Partnerzuschlag: 2.499 € → 624,75 €, 35.999 € → 8.999,75 €. Werber-Beteiligung kommt wie üblich dazu.">Vorgabe 25, bei Zahlungseingang. Nur mit dokumentiertem Gespräch — Web-Kauf ohne Provision. 0 = keine.</small>
+          </label>
+          <label className="cr-schalter-feld">
+            <span className="cr-schalter-label">Umsatzsteuer auf der Firmenrechnung</span>
+            <select value={daten.schalter.rechnung_b2b_ust_modus === "reverse_charge" ? "reverse_charge" : "none"}
+              onChange={(e) => speichern("rechnung_b2b_ust_modus", e.target.value, e.target.value === "reverse_charge" ? "Neue Firmenrechnungen: Reverse Charge." : "Neue Firmenrechnungen: ohne Steuerausweis.")}>
+              <option value="none">Ohne gesonderten Steuerausweis (Vorgabe)</option>
+              <option value="reverse_charge">Reverse Charge — netto, Steuerschuld beim Kunden</option>
+            </select>
+            <small title="Reverse Charge braucht die USt-IdNr.; fehlt sie, geht die Rechnung ohne Steuerausweis raus. 19 % weist das System nie aus.">Nur nach Steuerberater-Entscheid umstellen. Gilt nur für NEUE Aufträge.</small>
+          </label>
+        </div>
+      </section>
+  );
+  if (nur === "global") return <div className="cr">{meldung && <div className="cm-meldung" role="status">{meldung}</div>}{globalRegeln}</div>;
 
   return (
     <div className="cr">
@@ -247,101 +345,8 @@ export default function ChefRueckholung() {
         </div>
       </section>
 
-      {/* ── 4b. FIAON Global (17.09.2026, E-188) ─────────────────────────────
-          Drei Einstellungen des Bestellwegs für Unternehmen. Sie stehen hier,
-          weil dies die Seite der Schalter ist — die Aufträge selbst zeigt
-          /chef/s/global-auftraege. */}
-      <section className="cz-block">
-        <header className="cz-block-kopf"><h3>FIAON Global — Bestellweg Firmen</h3>
-          <p>Wer die Erstgespräche führt, Zuständigkeit, Provision, Umsatzsteuer. Wirkt sofort. Aufträge: <a href="/chef/s/global-auftraege">Global-Aufträge</a>.</p>
-        </header>
-        <div className="cr-schalter">
-          {/* E-476 Scheibe 3 (05.11.2026, Entscheidung 1A): das Erstgespräch mit einem Business-Lead führt Justin. */}
-          <label className="cr-schalter-feld">
-            <span className="cr-schalter-label">Gespräche führt (Business-Leads)</span>
-            <select value={daten.schalter.global_kalender_agent_id ?? ""}
-              onChange={(e) => speichern("global_kalender_agent_id", e.target.value, e.target.value === "zustaendig"
-                ? "Erstgespräche wieder bei der zuständigen Person (wie vor E-476)." : "Gespräche führt: gespeichert — der Kalender auf fiaon.com zeigt ab sofort diese Zeiten.")}>
-              <option value="">{daten.kalender?.gruender?.name ?? "Justin"} (Vorgabe)</option>
-              <option value="zustaendig">Die zuständige Person (wie vor dem 05.11.)</option>
-              {(daten.mitarbeiter ?? []).map((m) => <option key={m.id} value={String(m.id)}>{m.name}{m.rolle === "vertriebsleiter" ? " · Vertriebsleitung" : ""}</option>)}
-            </select>
-            <small title="Der Kalender auf fiaon.com, der persönliche Terminlink der Leads, /justin für Business-Leads und Daniels Cockpit-Knopf buchen in den Zeiten dieser Person. Die Firma im Cockpit bleibt bei der zuständigen Person. Führt Justin die Gespräche, bekommt er keine Aufgabe, sondern „Termin steht“ und 60 Minuten vorher die Anruf-Karte.">
-              Jetzt: {daten.kalender?.person?.name ?? "niemand"}{daten.kalender ? ` · ${daten.kalender.freieZeiten} Zeiten im Kalender sichtbar` : ""}.
-              {/* E-476 Nachbesserung: eine Vorgabe aus der Umgebung gilt, solange hier nichts gewählt ist (nach dem Prüfversand umstellen). */}
-              {!daten.schalter.global_kalender_agent_id && daten.kalender?.vorgabeUmgebung ? ` Vorgabe aus der Umgebung: „${daten.kalender.vorgabeUmgebung}“ — nach dem Prüfversand hier Justin wählen.` : ""}
-            </small>
-          </label>
-          <label className="cr-schalter-feld">
-            <span className="cr-schalter-label">Lead-Gespräche je Tag</span>
-            <input type="number" min={1} max={12} defaultValue={daten.schalter.global_lead_pro_tag ?? ""} placeholder="3"
-              onBlur={(e) => { const v = e.target.value.trim(); if (v !== (daten.schalter.global_lead_pro_tag ?? "")) speichern("global_lead_pro_tag", v, `Höchstens ${v || "3"} Lead-Gespräche je Tag.`); }} />
-            <small title="Zählt nur Erstgespräche mit Business-Leads (Kalender, persönlicher Link, Cockpit). Startgespräche zahlender Kunden zählen nie mit — sie sind immer buchbar.">Vorgabe 3. Startgespräche zahlender Kunden zählen nicht mit.</small>
-          </label>
-          <label className="cr-schalter-feld">
-            <span className="cr-schalter-label">Gespräche je Tag gesamt (/justin + Leads)</span>
-            <input type="number" min={1} max={12} defaultValue={daten.schalter.global_kalender_gesamt_pro_tag ?? ""} placeholder="5"
-              onBlur={(e) => { const v = e.target.value.trim(); if (v !== (daten.schalter.global_kalender_gesamt_pro_tag ?? "")) speichern("global_kalender_gesamt_pro_tag", v, `Höchstens ${v || "5"} Gespräche je Tag zusammen.`); }} />
-            <small title="Damit ein Tag mit /justin-Gesprächen und Lead-Gesprächen nicht überläuft — dein Kalender kennt deine privaten Termine noch nicht (Google-Abgleich).">Vorgabe 5. Schützt deinen Tag.</small>
-          </label>
-          <div className="cr-schalter-feld">
-            <span className="cr-schalter-label">Prüfversand Global-Gesprächsmails</span>
-            <button type="button" className="cr-knopf" disabled={pruefLaeuft} onClick={() => void globalPruefversand()}>
-              {pruefLaeuft ? "Sende …" : "Die 4 Mails (DE + EN) an mich"}
-            </button>
-            <small title="Bestätigung, Erinnerung am Vortag, eine Stunde vorher und „nicht erreicht“ — je deutsch und englisch, mit Beispieldaten, an js@. Einmal lesen, dann die Absage-Seite im Mail-Knopf durchklicken.">Acht Beispiel-Mails an dich — einmal lesen.</small>
-          </div>
-          <label className="cr-schalter-feld">
-            <span className="cr-schalter-label">Zuständige Person</span>
-            <select value={daten.schalter.global_zustaendig_agent_id && daten.schalter.global_zustaendig_agent_id !== "0" ? daten.schalter.global_zustaendig_agent_id : ""}
-              onChange={(e) => speichern("global_zustaendig_agent_id", e.target.value, e.target.value ? "Zuständige Person für FIAON Global gespeichert." : "Keine feste Person — neue Aufträge gehen an die Vertriebsleitung.")}>
-              <option value="">Vertriebsleitung (wer am wenigsten offen hat)</option>
-              {(daten.mitarbeiter ?? []).map((m) => <option key={m.id} value={String(m.id)}>{m.name}{m.rolle === "vertriebsleiter" ? " · Vertriebsleitung" : ""}</option>)}
-            </select>
-            <small title="Wird Betreuer (falls keiner da), steht als Ansprechpartner in Kundenmails, bekommt nach Zahlung „US-Struktur starten“.">Bekommt jeden neuen Auftrag als Aufgabe mit Mail.</small>
-          </label>
-          {/* E-476 Scheibe 5 (05.11.2026, Entscheidung 3A): Daniels Lead-Meldungen an seine Firmenadresse — nie an ein privates Postfach. */}
-          <label className="cr-schalter-feld cr-lead-meldung">
-            <span className="cr-schalter-label">Lead-Meldungen an</span>
-            <input type="email" inputMode="email" autoComplete="off" defaultValue={daten.schalter.global_lead_meldung_an ?? ""}
-              placeholder={daten.leadMeldung?.an ?? "vorname@fiaon.com"}
-              onBlur={(e) => {
-                const v = e.target.value.trim().toLowerCase();
-                if (v === (daten.schalter.global_lead_meldung_an ?? "")) return;
-                if (v && !/^[a-z0-9._%+-]+@fiaon\.com$/.test(v)) { setMeldung("Nur eine Adresse @fiaon.com — Kundendaten gehören nie in ein privates Postfach."); return; }
-                speichern("global_lead_meldung_an", v, v ? `Lead-Meldungen gehen jetzt an ${v}.` : "Lead-Meldungen an die Vorgabe (Visitenkarte der zuständigen Person).");
-              }} />
-            <small title="Jeder neue Business-Lead kommt als kurze Lead-Meldung an diese Adresse (Antworten im Klartext, wann anrufen, Link ins Cockpit) — dazu die Erinnerung nach 15 Minuten, die Übersicht um 18:30 und die Meldungen „hat Justin geantwortet“ und „Ergebnis bei Justin erfragen“. Die Anmeldung des Kontos bleibt, wie sie ist. Leer = die Adresse auf der öffentlichen Visitenkarte der zuständigen Person.">
-              Jetzt: {daten.leadMeldung?.an ?? "—"}{daten.leadMeldung ? (daten.leadMeldung.quelle === "einstellung" ? " (eingetragen)" : daten.leadMeldung.quelle === "visitenkarte" ? ` (Vorgabe: Visitenkarte ${daten.leadMeldung.karte ?? ""})` : ` (Vorgabe — ${daten.leadMeldung.fuer ?? "die zuständige Person"} hat keine Visitenkarte: bitte Adresse eintragen)`) : ""}. Nur @fiaon.com.
-            </small>
-          </label>
-          {/* E-458 Nr. 11 (29.10.2026): die Vertretung für die Global-Gespräche — den Namen entscheidet Justin. */}
-          <label className="cr-schalter-feld">
-            <span className="cr-schalter-label">Vertretung für die Gespräche</span>
-            <select value={daten.schalter.global_vertretung_agent_id && daten.schalter.global_vertretung_agent_id !== "0" ? daten.schalter.global_vertretung_agent_id : ""}
-              onChange={(e) => speichern("global_vertretung_agent_id", e.target.value, e.target.value ? "Vertretung für die Global-Gespräche gespeichert." : "Keine Vertretung — fehlt die zuständige Person, geht die Ergebnis-Aufgabe an die Leitung.")}>
-              <option value="">Keine Vertretung (dann die Leitung)</option>
-              {(daten.mitarbeiter ?? []).map((m) => <option key={m.id} value={String(m.id)}>{m.name}{m.rolle === "vertriebsleiter" ? " · Vertriebsleitung" : ""}</option>)}
-            </select>
-            <small title="Ist die Person der Gespräche abwesend, inaktiv oder gesperrt, bekommt die Vertretung die Aufgabe „Ergebnis fehlt“ und sieht das Gespräch in ihrem Kalender. Fehlt das Ergebnis am nächsten Werktag um 9 Uhr noch, erinnert das System die Leitung. Seit E-476 bekommt sie auch den Rückruf, wenn ein Business-Lead 60 Minuten (Dienstzeit) wartet.">Springt ein, wenn die Person der Gespräche nicht da ist.{!daten.kalender?.vertretung ? " Ohne Vertretung bekommt bei einem wartenden Lead (60/120 Min.) niemand den Rückruf — bitte einmal wählen." : ""}</small>
-          </label>
-          <label className="cr-schalter-feld">
-            <span className="cr-schalter-label">Provision bei Global-Abschlüssen, in Prozent</span>
-            <input type="number" min={0} max={50} defaultValue={daten.schalter.global_provision_prozent ?? ""} placeholder="25"
-              onBlur={(e) => { const v = e.target.value.trim(); if (v !== (daten.schalter.global_provision_prozent ?? "")) speichern("global_provision_prozent", v || "25", `Provision FIAON Global: ${v || "25"} %.`); }} />
-            <small title="Auf den Einmalpreis, ohne Partnerzuschlag: 2.499 € → 624,75 €, 35.999 € → 8.999,75 €. Werber-Beteiligung kommt wie üblich dazu.">Vorgabe 25, bei Zahlungseingang. Nur mit dokumentiertem Gespräch — Web-Kauf ohne Provision. 0 = keine.</small>
-          </label>
-          <label className="cr-schalter-feld">
-            <span className="cr-schalter-label">Umsatzsteuer auf der Firmenrechnung</span>
-            <select value={daten.schalter.rechnung_b2b_ust_modus === "reverse_charge" ? "reverse_charge" : "none"}
-              onChange={(e) => speichern("rechnung_b2b_ust_modus", e.target.value, e.target.value === "reverse_charge" ? "Neue Firmenrechnungen: Reverse Charge." : "Neue Firmenrechnungen: ohne Steuerausweis.")}>
-              <option value="none">Ohne gesonderten Steuerausweis (Vorgabe)</option>
-              <option value="reverse_charge">Reverse Charge — netto, Steuerschuld beim Kunden</option>
-            </select>
-            <small title="Reverse Charge braucht die USt-IdNr.; fehlt sie, geht die Rechnung ohne Steuerausweis raus. 19 % weist das System nie aus.">Nur nach Steuerberater-Entscheid umstellen. Gilt nur für NEUE Aufträge.</small>
-          </label>
-        </div>
-      </section>
+      {/* ── 4b. FIAON Global: seit E-568 im Chefbüro unter Einstellungen › Regeln Global (/chef/global-regeln) ── */}
+      <p className="cr-global-weg">Regeln für FIAON Global (Gespräche, Zuständigkeit, Provision, Steuer): <a href="/chef/global-regeln">Chefbüro › Einstellungen</a></p>
 
       {/* ── 5. Die Wirkung ───────────────────────────────────────────────── */}
       <section className="cz-block">

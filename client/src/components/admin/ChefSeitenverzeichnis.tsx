@@ -223,19 +223,19 @@ export default function ChefSeitenverzeichnis() {
       <style>{`
         .sv-suche { width: 100%; margin: 2px 0 14px; padding: 11px 14px; border-radius: 12px;
           font: 400 13.5px/1 'Inter', sans-serif; color: inherit; outline: none;
-          background: rgba(8,14,32,.5); border: 1px solid rgba(126,180,255,.18); }
-        .sv-suche:focus { border-color: rgba(126,180,255,.5); }
+          background: #fff; border: 1px solid rgba(0, 0, 0, .15); }
+        .sv-suche:focus { border-color: rgba(0, 0, 0, .15); }
         .sv-gruppen { display: grid; gap: 8px; }
-        .sv-gruppe { border-radius: 12px; background: rgba(8,14,32,.4); border: 1px solid rgba(126,180,255,.08); overflow: hidden; }
-        .sv-gruppe.auf { border-color: rgba(126,180,255,.2); }
+        .sv-gruppe { border-radius: 12px; background: #fff; border: 1px solid rgba(0, 0, 0, .15); overflow: hidden; }
+        .sv-gruppe.auf { border-color: rgba(0, 0, 0, .15); }
         .sv-gruppe-kopf { display: flex; align-items: center; gap: 10px; width: 100%;
           padding: 12px 14px; background: none; border: 0; cursor: pointer; text-align: left; color: inherit; }
         .sv-gruppe-kopf b { flex: 1; font: 550 14px/1.2 'Inter', sans-serif; }
-        .sv-gruppe-kopf > span { font: 500 11.5px/1 'Inter', sans-serif; color: #9fc4ff;
-          padding: 3px 9px; border-radius: 999px; background: rgba(40,141,250,.12); }
+        .sv-gruppe-kopf > span { font: 500 11.5px/1 'Inter', sans-serif; color: #1d1d1f;
+          padding: 3px 9px; border-radius: 999px; background: rgba(0, 0, 0, .035); }
         .sv-pfeil { transition: transform .3s ease; opacity: .7; }
         .sv-pfeil.auf { transform: rotate(180deg); }
-        .sv-hinweis { margin: 0 0 8px; font: 400 12px/1.5 'Inter', sans-serif; color: rgba(159,196,255,.6); }
+        .sv-hinweis { margin: 0 0 8px; font: 400 12px/1.5 'Inter', sans-serif; color: #1d1d1f; }
         .sv-liste { padding: 2px 14px 14px; }
         .sv-liste ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px;
           grid-template-columns: minmax(0, 1fr); }
@@ -243,9 +243,9 @@ export default function ChefSeitenverzeichnis() {
         @media (min-width: 1180px) { .sv-liste ul { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
         .sv-liste a, .sv-liste li > span { display: flex; align-items: baseline; gap: 8px;
           padding: 7px 10px; border-radius: 9px; text-decoration: none; color: inherit; min-width: 0; }
-        .sv-liste a:hover { background: rgba(40,141,250,.1); }
+        .sv-liste a:hover { background: rgba(0, 0, 0, .035); }
         .sv-liste b { font: 450 13px/1.3 'Inter', sans-serif; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-        .sv-liste small { font: 400 11px/1.3 'Inter', sans-serif; color: rgba(159,196,255,.45);
+        .sv-liste small { font: 400 11px/1.3 'Inter', sans-serif; color: #1d1d1f;
           white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
         @media (prefers-reduced-motion: reduce) { .sv-pfeil { transition: none; } }
       `}</style>

@@ -46,10 +46,13 @@
 //      (/agent/termine/faellig, fiaon-agent-start.ts) seit demselben Tag.
 // ═══════════════════════════════════════════════════════════════════════════
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { Link } from "wouter";
 import { telefon } from "@/lib/office-zustand";
 import { maraMarke } from "@shared/fiaon-mara-marke";
+// E-567: Meldung, die immer im Bild steht (auch außerhalb des Rahmens) — GemeinsamMeldungen.tsx zeichnet sie.
+import { gemeinsamMelden } from "./agent/GemeinsamMeldungSpeicher";
 import "@/styles/office-termintreue.css";
 
 interface Faellig {
@@ -201,7 +204,34 @@ export function TerminErinnerung() {
       try { sessionStorage.setItem(wegMerker(t), "1"); } catch { /* dann eben wieder */ }
     }
     setWegTick((n) => n + 1);
+    // E-567: sichtbar sagen, was „Später“ bewirkt — die Leiste ist weg, Neues kommt wieder.
+    gemeinsamMelden("Ausgeblendet. Neue Termine und Rückrufe erscheinen hier wieder.", "gut");
+    // Der Knopf „Später“ verschwindet mit der Leiste — der Fokus geht in den Raum, nicht an den Anfang der Seite.
+    const raum = platz ? document.getElementById("inhalt") : null;
+    if (raum) { raum.tabIndex = -1; raum.style.outline = "none"; raum.focus({ preventScroll: true }); }
   };
+
+  // ── E-567 (21.12.2026): IM NEUEN OFFICE ROLLT DIE LEISTE MIT ────────────────────────────────────────────────────
+  // VORHER klebte sie oben über dem Inhalt; Karten und Knöpfe rutschten beim Rollen darunter durch. NACHHER bekommt sie
+  // einen eigenen Platz direkt über dem Raum (vor main.on-inhalt). Alte Ansicht: unverändert oben fest.
+  const [platz, setPlatz] = useState<HTMLElement | null>(null);
+  const leisteDa = sortiert.length > 0;
+  useLayoutEffect(() => {
+    if (!leisteDa) return;
+    const suchen = () => {
+      const inhalt = document.querySelector<HTMLElement>('[data-fiaon="office-neu"] main.on-inhalt');
+      const huelle = inhalt?.parentElement;
+      if (!inhalt || !huelle) { setPlatz(null); return; }
+      let p = huelle.querySelector<HTMLElement>(":scope > .r-gemeinsam-erin-platz");
+      if (!p) { p = document.createElement("div"); p.className = "r-gemeinsam-erin-platz"; huelle.insertBefore(p, inhalt); }
+      setPlatz(p);
+    };
+    suchen();
+    // Der neue Rahmen setzt eine Klasse am body — wechselt die Ansicht, sucht sich die Leiste ihren Platz neu.
+    const beobachter = new MutationObserver(suchen);
+    beobachter.observe(document.body, { attributes: true, attributeFilter: ["class"] });
+    return () => beobachter.disconnect();
+  }, [leisteDa]);
 
   // ── DAS LAUFBAND ───────────────────────────────────────────────────────
   // Passt alles in die Zeile: statisch. Sonst: eine ruhige Runde in 30–40 s,
@@ -288,9 +318,34 @@ export function TerminErinnerung() {
 
   const popupMara = popup ? maraMarke(popup.herkunft) : null;
 
-  return (
-    <>
-      {erste && (
+  // ── E-567: DAS POPUP IST EIN FENSTER — Fokus hinein, Esc schließt, Tab bleibt drin, danach zurück ───────────────
+  // Vorher blieb der Fokus hinten auf der Seite (role=dialog aria-modal, aber ohne Fokus-Führung und ohne Esc).
+  const popupRef = useRef<HTMLDivElement | null>(null);
+  const popupOffen = popup !== null;
+  useEffect(() => {
+    if (!popupOffen) return;
+    const vorher = document.activeElement as HTMLElement | null;
+    const t = window.setTimeout(() => {
+      popupRef.current?.querySelector<HTMLElement>("button:not([disabled]), a[href]")?.focus({ preventScroll: true });
+    }, 40);
+    const taste = (e: KeyboardEvent) => {
+      if (e.key === "Escape") { e.preventDefault(); setPopup(null); return; }
+      if (e.key !== "Tab" || !popupRef.current) return;
+      const f = Array.from(popupRef.current.querySelectorAll<HTMLElement>("button:not([disabled]), a[href]"));
+      if (!f.length) return;
+      const erstes = f[0], letztes = f[f.length - 1];
+      if (e.shiftKey && document.activeElement === erstes) { e.preventDefault(); letztes.focus(); }
+      else if (!e.shiftKey && document.activeElement === letztes) { e.preventDefault(); erstes.focus(); }
+    };
+    window.addEventListener("keydown", taste);
+    return () => {
+      window.clearTimeout(t);
+      window.removeEventListener("keydown", taste);
+      if (vorher && document.contains(vorher)) vorher.focus?.({ preventScroll: true });
+    };
+  }, [popupOffen]);
+
+  const leiste = erste ? (
         <>
           <style>{ERINNERUNG_CSS}</style>
           <div className="fi-erin" role="status" aria-live="polite"
@@ -309,12 +364,17 @@ export function TerminErinnerung() {
             {weitere > 0 && <span className="fi-erin-mehr">+{weitere}</span>}
             <button type="button" className="fi-erin-zu"
                     aria-label="Diese Erinnerungen ausblenden — neue erscheinen wieder"
+                    title="Ausblenden — neue Termine und Rückrufe erscheinen wieder"
                     onClick={ausblenden}>
               Später
             </button>
           </div>
         </>
-      )}
+      ) : null;
+
+  return (
+    <>
+      {leiste && (platz ? createPortal(leiste, platz) : leiste)}
 
       {/* ── DAS POPUP (E-044) ──────────────────────────────────────────────
           Zentriertes Glas im Office-Stil: .of-modal aus office.css, eigene
@@ -322,21 +382,23 @@ export function TerminErinnerung() {
       {popup && (
         <div className="of-modal-hintergrund tt-hintergrund" role="dialog" aria-modal="true"
              aria-label={`Terminerinnerung: ${popup.name}`}>
-          <div className="of-modal tt-popup">
+          <div className="of-modal tt-popup" ref={popupRef}>
             <span className="of-modal-pille blau">{popupMara ? `Dein Termin · ${popupMara.text}` : "Dein Termin"}</span>
-            <h2>{popup.name}</h2>
+            <h2>{popup.name.replace(/ · /g, "\u00a0· ")}</h2>
             <p>Das Gespräch beginnt um <span className="tt-uhrzeit">{popup.uhrzeit} Uhr</span>.
               {" "}Ruf pünktlich an — der Kunde wartet.</p>
             {/* 24.09.2026 (E-236): wer den Termin vereinbart hat und worum es
                 geht — zwei Minuten vor dem Anruf ist das die wichtigste Zeile. */}
             {popupMara && <p className="tt-mara">{popupMara.satz}</p>}
             {popup.notiz && <p className="tt-notiz" title={popup.notiz}>{popup.notiz}</p>}
-            <div className={`tt-countdown${restSek <= 60 ? " knapp" : ""}`} aria-live="polite">
+            {/* E-567: role=timer statt aria-live — vorher sagte das Vorleseprogramm JEDE Sekunde die Zahl an. */}
+            <div className={`tt-countdown${restSek <= 60 ? " knapp" : ""}`} role="timer" aria-live="off">
               {countdown}
               <small>{restSek > 0 ? "bis zum Beginn" : "es geht los"}</small>
             </div>
             <div className="of-modal-knoepfe">
-              <button type="button" className="of-modal-knopf" onClick={anrufen} disabled={!popup.telefon}>
+              <button type="button" className="of-modal-knopf" onClick={anrufen} disabled={!popup.telefon}
+                      title={popup.telefon ? undefined : "Für diesen Termin ist keine Nummer hinterlegt — „Zur Akte“ zeigt den Kunden."}>
                 Jetzt anrufen
               </button>
               <Link href={akteZiel(popup, "/agent/pipeline")} className="of-modal-knopf still"

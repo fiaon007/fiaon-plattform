@@ -16,21 +16,21 @@
    Inline-Farben sitzen am Element. */
 
 .akte-dunkel.cbs {
-  --akd-grund: #0b1322;
-  --akd-karte: #0f1a2d;
-  --akd-einlage: rgba(148, 163, 184, .055);
-  --akd-linie: rgba(148, 163, 184, .14);
-  --akd-linie-leise: rgba(148, 163, 184, .08);
-  --akd-text: #e7ecf4;
-  --akd-text-2: #b9c4d5;
-  --akd-leise: #8292a8;
-  --akd-still: #5d6c83;
-  --akd-blau: #288dfa;
-  --akd-blau-tief: #1d4ed8;
-  --akd-blau-hell: #93c5fd;
-  --akd-gruen: #6ee7b7;
-  --akd-gelb: #fcd34d;
-  --akd-rot: #fda4af;
+  --akd-grund: #fff;
+  --akd-karte: #fff;
+  --akd-einlage: #6e6e73;
+  --akd-linie: rgba(0, 0, 0, .08);
+  --akd-linie-leise: rgba(0, 0, 0, .08);
+  --akd-text: #1d1d1f;
+  --akd-text-2: #3a3a3c;
+  --akd-leise: #6e6e73;
+  --akd-still: #6e6e73;
+  --akd-blau: #1d1d1f;
+  --akd-blau-tief: #1d1d1f;
+  --akd-blau-hell: #1d1d1f;
+  --akd-gruen: #1f7a50;
+  --akd-gelb: #8a5a00;
+  --akd-rot: #b3363b;
   background: var(--akd-grund);
   color: var(--akd-text-2);
   font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
@@ -68,7 +68,7 @@
 .akte-dunkel.cbs .text-rose-500, .akte-dunkel.cbs .text-rose-600, .akte-dunkel.cbs .text-rose-700,
 .akte-dunkel.cbs .text-red-600, .akte-dunkel.cbs .text-red-700 { color: var(--akd-rot) !important; }
 .akte-dunkel.cbs .text-blue-600, .akte-dunkel.cbs .text-blue-700, .akte-dunkel.cbs .text-blue-800,
-.akte-dunkel.cbs .text-\[\#2563eb\], .akte-dunkel.cbs .text-\[\#1d4ed8\] { color: #7cb8ff !important; }
+.akte-dunkel.cbs .text-\[\#2563eb\], .akte-dunkel.cbs .text-\[\#1d4ed8\] { color: #1d1d1f !important; }
 
 /* ── Flächen: matte Karten, Einlagen statt heller Inseln ──────────────── */
 .akte-dunkel.cbs .bg-white { background-color: var(--akd-karte) !important; box-shadow: none !important; }
@@ -76,19 +76,19 @@
 .akte-dunkel.cbs .bg-slate-100, .akte-dunkel.cbs .bg-gray-100,
 .akte-dunkel.cbs [class*="bg-slate-50/"], .akte-dunkel.cbs [class*="bg-slate-100/"],
 .akte-dunkel.cbs [class*="bg-white/"] { background-color: var(--akd-einlage) !important; }
-.akte-dunkel.cbs .bg-emerald-50, .akte-dunkel.cbs .bg-emerald-100 { background-color: rgba(16, 185, 129, .11) !important; }
-.akte-dunkel.cbs .bg-amber-50, .akte-dunkel.cbs .bg-amber-100, .akte-dunkel.cbs .bg-yellow-50 { background-color: rgba(251, 191, 36, .1) !important; }
-.akte-dunkel.cbs .bg-rose-50, .akte-dunkel.cbs .bg-red-50, .akte-dunkel.cbs .bg-rose-100 { background-color: rgba(251, 113, 133, .1) !important; }
-.akte-dunkel.cbs .bg-blue-50, .akte-dunkel.cbs .bg-blue-100, .akte-dunkel.cbs .bg-sky-50 { background-color: rgba(40, 141, 250, .1) !important; }
+.akte-dunkel.cbs .bg-emerald-50, .akte-dunkel.cbs .bg-emerald-100 { background-color: rgba(48, 164, 108, .077) !important; }
+.akte-dunkel.cbs .bg-amber-50, .akte-dunkel.cbs .bg-amber-100, .akte-dunkel.cbs .bg-yellow-50 { background-color: rgba(245, 165, 36, .07) !important; }
+.akte-dunkel.cbs .bg-rose-50, .akte-dunkel.cbs .bg-red-50, .akte-dunkel.cbs .bg-rose-100 { background-color: rgba(229, 72, 77, .07) !important; }
+.akte-dunkel.cbs .bg-blue-50, .akte-dunkel.cbs .bg-blue-100, .akte-dunkel.cbs .bg-sky-50 { background-color: rgba(0, 0, 0, .035) !important; }
 
 .akte-dunkel.cbs .border-slate-50, .akte-dunkel.cbs .border-slate-100,
 .akte-dunkel.cbs .border-gray-50, .akte-dunkel.cbs .border-gray-100 { border-color: var(--akd-linie-leise) !important; }
 .akte-dunkel.cbs .border-slate-200, .akte-dunkel.cbs .border-slate-300,
 .akte-dunkel.cbs .border-gray-200, .akte-dunkel.cbs .border-gray-300 { border-color: var(--akd-linie) !important; }
-.akte-dunkel.cbs .border-amber-200, .akte-dunkel.cbs .border-amber-300 { border-color: rgba(251, 191, 36, .28) !important; }
-.akte-dunkel.cbs .border-emerald-200 { border-color: rgba(52, 211, 153, .28) !important; }
-.akte-dunkel.cbs .border-rose-200, .akte-dunkel.cbs .border-red-200 { border-color: rgba(251, 113, 133, .3) !important; }
-.akte-dunkel.cbs .border-blue-200 { border-color: rgba(96, 165, 250, .28) !important; }
+.akte-dunkel.cbs .border-amber-200, .akte-dunkel.cbs .border-amber-300 { border-color: rgba(245, 165, 36, .28) !important; }
+.akte-dunkel.cbs .border-emerald-200 { border-color: rgba(48, 164, 108, .28) !important; }
+.akte-dunkel.cbs .border-rose-200, .akte-dunkel.cbs .border-red-200 { border-color: rgba(229, 72, 77, .3) !important; }
+.akte-dunkel.cbs .border-blue-200 { border-color: rgba(0, 0, 0, .15) !important; }
 
 /* ── Karten ───────────────────────────────────────────────────────────── */
 .akte-dunkel.cbs .ak-karte, .akte-dunkel.cbs .ak-kopf, .akte-dunkel.cbs .ak-abo {
@@ -100,7 +100,7 @@
 .akte-dunkel.cbs .ak-karte { padding: 22px 22px 18px !important; }
 .akte-dunkel.cbs .ak-kopf { padding: 20px 22px !important; }
 .akte-dunkel.cbs .ak-abo { padding: 14px 18px !important; }
-.akte-dunkel.cbs .ak-warn { border-color: rgba(251, 191, 36, .26) !important; }
+.akte-dunkel.cbs .ak-warn { border-color: rgba(245, 165, 36, .26) !important; }
 .akte-dunkel.cbs .ak-warnzeile { color: var(--akd-gelb) !important; }
 .akte-dunkel.cbs .grid.gap-4 { gap: 18px !important; }
 
@@ -128,7 +128,7 @@
 @media (hover: hover) {
   .akte-dunkel.cbs .ak-feld .ak-stift { opacity: 0; }
   .akte-dunkel.cbs .ak-feld:hover .ak-stift, .akte-dunkel.cbs .ak-stift:focus-visible { opacity: 1; color: var(--akd-text-2) !important; }
-  .akte-dunkel.cbs .ak-stift:hover { background: rgba(255, 255, 255, .06) !important; }
+  .akte-dunkel.cbs .ak-stift:hover { background: rgba(0, 0, 0, .045) !important; }
 }
 .akte-dunkel.cbs .ak-konditionen { margin-top: 18px !important; padding-top: 16px !important; border-top: 1px solid var(--akd-linie-leise) !important; }
 .akte-dunkel.cbs .ak-zwischen { margin-bottom: 2px !important; font: 500 13px/1.3 'Inter', sans-serif !important; color: var(--akd-text) !important; }
@@ -138,7 +138,7 @@
 .akte-dunkel.cbs input:not([type="checkbox"]):not([type="radio"]),
 .akte-dunkel.cbs select, .akte-dunkel.cbs textarea {
   min-height: 38px;
-  background-color: rgba(2, 8, 23, .5) !important;
+  background-color: #fff !important;
   border: 1px solid var(--akd-linie) !important;
   border-radius: 11px !important;
   color: var(--akd-text) !important;
@@ -146,7 +146,7 @@
   box-shadow: none !important;
 }
 .akte-dunkel.cbs input:focus, .akte-dunkel.cbs select:focus, .akte-dunkel.cbs textarea:focus {
-  outline: none; border-color: rgba(40, 141, 250, .55) !important; box-shadow: 0 0 0 3px rgba(40, 141, 250, .15) !important;
+  outline: none; border-color: rgba(0, 0, 0, .15) !important; box-shadow: 0 0 0 3px rgba(0, 0, 0, .045) !important;
 }
 .akte-dunkel.cbs select {
   -webkit-appearance: none !important; appearance: none !important;
@@ -163,27 +163,27 @@
 /* ── Knöpfe: Glas-Umriss, Blau für die Haupthandlung, Signalfarben getönt ─ */
 .akte-dunkel.cbs button, .akte-dunkel.cbs a { transition: background-color .15s ease, border-color .15s ease, color .15s ease; }
 .akte-dunkel.cbs button.bg-white, .akte-dunkel.cbs a.bg-white {
-  background: rgba(255, 255, 255, .04) !important; border: 1px solid var(--akd-linie) !important;
+  background: #fff !important; border: 1px solid var(--akd-linie) !important;
   color: var(--akd-text) !important; border-radius: 12px !important; font-weight: 500 !important;
 }
 .akte-dunkel.cbs .bg-emerald-600 {
-  background: rgba(16, 185, 129, .14) !important; color: #a7f3d0 !important;
-  border: 1px solid rgba(52, 211, 153, .34) !important; border-radius: 12px !important; box-shadow: none !important;
+  background: rgba(48, 164, 108, .098) !important; color: #1f7a50 !important;
+  border: 1px solid rgba(48, 164, 108, .34) !important; border-radius: 12px !important; box-shadow: none !important;
 }
 .akte-dunkel.cbs .bg-\[\#2563eb\], .akte-dunkel.cbs .bg-blue-600 {
   background: linear-gradient(135deg, var(--akd-blau-tief), var(--akd-blau)) !important; color: #fff !important;
-  border-radius: 12px !important; box-shadow: 0 10px 24px -14px rgba(40, 141, 250, .8) !important;
+  border-radius: 12px !important; box-shadow: 0 10px 24px -14px rgba(0, 0, 0, .22) !important;
 }
 .akte-dunkel.cbs .bg-red-600, .akte-dunkel.cbs .bg-\[\#b91c1c\] {
-  background: rgba(244, 63, 94, .14) !important; color: #fecdd3 !important;
-  border: 1px solid rgba(251, 113, 133, .34) !important; border-radius: 12px !important;
+  background: rgba(229, 72, 77, .098) !important; color: #b3363b !important;
+  border: 1px solid rgba(229, 72, 77, .34) !important; border-radius: 12px !important;
 }
 .akte-dunkel.cbs button.border-rose-200 { color: var(--akd-rot) !important; }
 .akte-dunkel.cbs button.border-amber-200 { color: var(--akd-gelb) !important; }
 .akte-dunkel.cbs .ak-kopf button, .akte-dunkel.cbs .ak-kopf a[href] { padding: 9px 15px !important; font-size: 12.5px !important; }
 @media (hover: hover) {
-  .akte-dunkel.cbs button.bg-white:hover, .akte-dunkel.cbs a.bg-white:hover { background: rgba(255, 255, 255, .08) !important; border-color: rgba(148, 163, 184, .26) !important; }
-  .akte-dunkel.cbs .bg-emerald-600:hover { background: rgba(16, 185, 129, .22) !important; }
+  .akte-dunkel.cbs button.bg-white:hover, .akte-dunkel.cbs a.bg-white:hover { background: rgba(0, 0, 0, .045) !important; border-color: rgba(0, 0, 0, .13) !important; }
+  .akte-dunkel.cbs .bg-emerald-600:hover { background: rgba(48, 164, 108, .12) !important; }
   .akte-dunkel.cbs .bg-\[\#2563eb\]:hover, .akte-dunkel.cbs .bg-blue-600:hover { filter: brightness(1.08); }
 }
 
@@ -191,39 +191,39 @@
 .akte-dunkel.cbs .kk-name { display: none !important; }
 .akte-dunkel.cbs .kk-marke {
   padding: 4px 11px !important; border-radius: 999px !important; font-weight: 500 !important;
-  background: rgba(148, 163, 184, .12) !important; color: var(--akd-text) !important;
+  background: #fff !important; color: var(--akd-text) !important;
   box-shadow: inset 0 0 0 1px var(--akd-linie) !important;
 }
 @supports (color: color-mix(in srgb, red 50%, white)) {
   .akte-dunkel.cbs .kk-marke {
     background: color-mix(in srgb, var(--kk-farbe) 17%, transparent) !important;
-    color: color-mix(in srgb, var(--kk-farbe) 42%, #ffffff) !important;
+    color: color-mix(in srgb, var(--kk-farbe) 42%, #1d1d1f) !important;
     box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--kk-farbe) 40%, transparent) !important;
   }
 }
 .akte-dunkel.cbs .kk-zusatz {
   border-radius: 999px !important; font-weight: 400 !important;
-  background: rgba(148, 163, 184, .08) !important; border-color: var(--akd-linie) !important; color: var(--akd-text-2) !important;
+  background: #fff !important; border-color: var(--akd-linie) !important; color: var(--akd-text-2) !important;
 }
 .akte-dunkel.cbs .al-station {
   font-weight: 400 !important; color: var(--akd-leise) !important;
-  background: rgba(148, 163, 184, .07) !important; box-shadow: inset 0 0 0 1px rgba(148, 163, 184, .14) !important;
+  background: rgba(0, 0, 0, .035) !important; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .7) !important;
 }
 .akte-dunkel.cbs .al-station[data-fertig="1"] {
   color: var(--akd-gruen) !important;
-  background: rgba(16, 185, 129, .12) !important; box-shadow: inset 0 0 0 1px rgba(52, 211, 153, .3) !important;
+  background: rgba(48, 164, 108, .084) !important; box-shadow: inset 0 0 0 1px rgba(48, 164, 108, .25) !important;
 }
-.akte-dunkel.cbs .al-strich { background: rgba(148, 163, 184, .22) !important; }
+.akte-dunkel.cbs .al-strich { background: rgba(0, 0, 0, .07) !important; }
 .akte-dunkel.cbs .ns-box {
   border-radius: 14px !important; padding: 12px 14px !important;
-  background: linear-gradient(135deg, rgba(40, 141, 250, .11), rgba(29, 78, 216, .06)) !important;
-  box-shadow: inset 0 0 0 1px rgba(96, 165, 250, .24) !important;
+  background: linear-gradient(135deg, rgba(0, 0, 0, .035), rgba(0, 0, 0, .035)) !important;
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .072) !important;
 }
 .akte-dunkel.cbs .ns-label { font: 500 12px/1.3 'Inter', sans-serif !important; color: var(--akd-blau-hell) !important; }
-.akte-dunkel.cbs .ns-text { font: 400 13px/1.45 'Inter', sans-serif !important; color: #dbeafe !important; }
+.akte-dunkel.cbs .ns-text { font: 400 13px/1.45 'Inter', sans-serif !important; color: #1d1d1f !important; }
 .akte-dunkel.cbs .ns-knopf { background: linear-gradient(135deg, var(--akd-blau-tief), var(--akd-blau)) !important; border-radius: 11px !important; font-weight: 500 !important; }
 .akte-dunkel.cbs .kk-ausnahme {
-  background: rgba(251, 191, 36, .1) !important; color: #fde68a !important; box-shadow: inset 0 0 0 1px rgba(251, 191, 36, .25) !important;
+  background: rgba(245, 165, 36, .07) !important; color: #8a5a00 !important; box-shadow: inset 0 0 0 1px rgba(245, 165, 36, .25) !important;
 }
 
 /* ── Betreuung: Provisionen als Liste, Leads als Einlage ─────────────────── */
@@ -231,21 +231,21 @@
 .akte-dunkel.cbs .ak-prov:last-child { border-bottom-color: transparent !important; }
 .akte-dunkel.cbs .ak-prov-betrag { color: var(--akd-text) !important; font-weight: 500 !important; }
 .akte-dunkel.cbs .ak-prov-betrag.minus { color: var(--akd-rot) !important; }
-.akte-dunkel.cbs .ak-prov-stand { background: rgba(148, 163, 184, .1) !important; color: var(--akd-text-2) !important; }
-.akte-dunkel.cbs .ak-prov-stand.ausgezahlt { background: rgba(16, 185, 129, .12) !important; color: var(--akd-gruen) !important; }
-.akte-dunkel.cbs .ak-prov-stand.vorgemerkt { background: rgba(40, 141, 250, .12) !important; color: var(--akd-blau-hell) !important; }
+.akte-dunkel.cbs .ak-prov-stand { background: rgba(0, 0, 0, .035) !important; color: var(--akd-text-2) !important; }
+.akte-dunkel.cbs .ak-prov-stand.ausgezahlt { background: rgba(48, 164, 108, .084) !important; color: var(--akd-gruen) !important; }
+.akte-dunkel.cbs .ak-prov-stand.vorgemerkt { background: rgba(0, 0, 0, .035) !important; color: var(--akd-blau-hell) !important; }
 .akte-dunkel.cbs .ak-prov-stand.storniert { color: var(--akd-still) !important; }
 .akte-dunkel.cbs .ak-lead { padding: 11px 13px !important; border-radius: 13px !important; background: var(--akd-einlage) !important; border: 1px solid var(--akd-linie-leise) !important; }
 
 /* ── Zahlungen ────────────────────────────────────────────────────────── */
 .akte-dunkel.cbs .ak-bestellung { padding: 12px 14px !important; border-radius: 14px !important; background: var(--akd-einlage) !important; border: 1px solid var(--akd-linie-leise) !important; }
-.akte-dunkel.cbs .ak-bestellung.haupt { background: rgba(40, 141, 250, .06) !important; border-color: rgba(96, 165, 250, .2) !important; }
+.akte-dunkel.cbs .ak-bestellung.haupt { background: rgba(0, 0, 0, .035) !important; border-color: rgba(0, 0, 0, .15) !important; }
 
 /* ── E-Mails: die Vorlagen hinter einer Zeile ──────────────────────────── */
 .akte-dunkel.cbs .ak-mails > summary {
   display: flex; align-items: center; gap: 8px; list-style: none; cursor: pointer;
   padding: 12px 14px; border-radius: 13px; border: 1px solid var(--akd-linie);
-  background: rgba(255, 255, 255, .035);
+  background: #fff;
   font: 500 13px/1.3 'Inter', sans-serif; color: var(--akd-text);
 }
 .akte-dunkel.cbs .ak-mails > summary::-webkit-details-marker { display: none; }
@@ -255,29 +255,29 @@
   background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4 6l4 4 4-4' fill='none' stroke='%238292a8' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / 14px no-repeat;
 }
 .akte-dunkel.cbs .ak-mails[open] > summary::after { transform: rotate(180deg); }
-@media (hover: hover) { .akte-dunkel.cbs .ak-mails > summary:hover { background: rgba(255, 255, 255, .06); } }
+@media (hover: hover) { .akte-dunkel.cbs .ak-mails > summary:hover { background: rgba(0, 0, 0, .045); } }
 .akte-dunkel.cbs .ak-mailknoepfe { gap: 6px !important; }
 .akte-dunkel.cbs .ak-mailknoepfe button { padding: 7px 12px !important; border-radius: 999px !important; font-size: 12px !important; font-weight: 400 !important; }
 
 /* ── Dokumente ────────────────────────────────────────────────────────── */
-.akte-dunkel.cbs .dk-kachel { border-radius: 14px !important; background: var(--akd-einlage) !important; border: 1px dashed rgba(148, 163, 184, .24) !important; }
-.akte-dunkel.cbs .dk-kachel[data-vorhanden="1"] { background: rgba(40, 141, 250, .06) !important; border: 1px solid rgba(96, 165, 250, .2) !important; }
+.akte-dunkel.cbs .dk-kachel { border-radius: 14px !important; background: var(--akd-einlage) !important; border: 1px dashed rgba(0, 0, 0, .13) !important; }
+.akte-dunkel.cbs .dk-kachel[data-vorhanden="1"] { background: rgba(0, 0, 0, .035) !important; border: 1px solid rgba(0, 0, 0, .15) !important; }
 .akte-dunkel.cbs .dk-titel { color: var(--akd-text) !important; font-weight: 500 !important; }
-.akte-dunkel.cbs .dk-zeichen { color: #7cb8ff !important; }
+.akte-dunkel.cbs .dk-zeichen { color: #1d1d1f !important; }
 .akte-dunkel.cbs .dk-kachel[data-vorhanden="0"] .dk-zeichen { color: var(--akd-still) !important; }
 .akte-dunkel.cbs .dk-fehlt { color: var(--akd-leise) !important; font-weight: 400 !important; }
 .akte-dunkel.cbs .dk-fehlt[data-benoetigt="1"] { color: var(--akd-gelb) !important; }
 .akte-dunkel.cbs .dk-knopf {
   min-height: 0 !important; padding: 6px 12px !important; font-size: 12px !important; line-height: 1.3 !important;
-  background: rgba(255, 255, 255, .05) !important; border: 1px solid var(--akd-linie) !important; color: var(--akd-text) !important;
+  background: #fff !important; border: 1px solid var(--akd-linie) !important; color: var(--akd-text) !important;
   border-radius: 10px !important; font-weight: 500 !important;
 }
 .akte-dunkel.cbs .dk-knopf.haupt { background: linear-gradient(135deg, var(--akd-blau-tief), var(--akd-blau)) !important; border-color: transparent !important; color: #fff !important; }
 .akte-dunkel.cbs .dk-pruef { font-weight: 500 !important; }
 @supports (color: color-mix(in srgb, red 50%, white)) {
-  .akte-dunkel.cbs .dk-pruef { color: color-mix(in srgb, var(--dk-farbe) 50%, #ffffff) !important; }
+  .akte-dunkel.cbs .dk-pruef { color: color-mix(in srgb, var(--dk-farbe) 50%, #1d1d1f) !important; }
 }
-.akte-dunkel.cbs .dk-meldung { background: rgba(40, 141, 250, .1) !important; color: #bfdbfe !important; }
+.akte-dunkel.cbs .dk-meldung { background: rgba(0, 0, 0, .035) !important; color: #1d1d1f !important; }
 
 @media (max-width: 640px) {
   .akte-dunkel.cbs .max-w-6xl { padding-left: 14px !important; padding-right: 14px !important; padding-top: 14px !important; }

@@ -1,0 +1,100 @@
+/* ═══════════════════════════════════════════════════════════════════════════
+   RAUM „COLLECTIONS“ (/agent/collections, /agent/inkasso) IM NEUEN OFFICE (E-567, 21.12.2026) — Präfix .r-collections-
+   C: ein Satz als Titel + vier Fristfenster als Kacheln · „Diesen Monat“ einen Klick weiter ·
+   B: der Akte-Platz (office-raum-akteplatz.css) — links ein Mensch je Zeile, rechts Fall + Akte.
+   Kein Blau: Weiß, Grau, Graphit — Farbe nur als kleiner Punkt.
+   ═══════════════════════════════════════════════════════════════════════════ */
+.r-collections{color:var(--on-tinte);font-family:var(--on-schrift);-webkit-font-smoothing:antialiased}
+.r-collections,.r-collections *,.r-collections *::before,.r-collections *::after{box-sizing:border-box}
+.r-collections button{font-family:inherit}
+.r-collections :is(button,a,summary):focus-visible{outline:2px solid var(--on-tinte);outline-offset:2px}
+.r-collections-seite{padding-bottom:84px}
+.r-collections .on-seitenkopf{padding-top:10px}
+.r-collections .on-titel{font-size:clamp(28px,3vw,42px)}
+.r-collections-skelett{min-height:min(70vh,620px);border-radius:28px;margin-top:20px}
+.r-collections-still{display:flex;flex-direction:column;align-items:flex-start;gap:10px;margin-top:20px}
+.r-collections-still b{font:300 24px/1.25 var(--on-schrift)}
+.r-collections-still p{margin:0;font:400 14.5px/1.55 var(--on-schrift);color:var(--on-text)}
+.r-collections-schalter{min-width:280px}
+
+/* ── Die vier Fristfenster ── */
+.r-collections-fenster{grid-template-columns:repeat(4,minmax(0,1fr))}
+.r-collections-kachel{min-height:124px;transition:transform .35s var(--on-kurve),box-shadow .35s var(--on-kurve),background .25s,color .25s}
+.r-collections-kachel>span{display:flex;align-items:center;gap:8px}
+.r-collections-kachel small{margin-top:auto}
+@media (hover:hover){.r-collections-kachel:hover{background:rgba(255,255,255,.86)}}
+.r-collections-kachel:active{transform:scale(.985)}
+.r-collections-kachel[aria-pressed="true"]{color:#fff;border-color:transparent;background:radial-gradient(90% 80% at 90% 0%,rgba(255,255,255,.14),rgba(255,255,255,0) 62%),linear-gradient(160deg,#2c2c2e 0%,#1d1d1f 55%,#0f0f11 100%)}
+.r-collections-kachel[aria-pressed="true"] span,.r-collections-kachel[aria-pressed="true"] small{color:rgba(255,255,255,.82)}
+
+/* ── Diesen Monat ── */
+.r-collections-monat{padding:0}
+.r-collections-monat>summary{list-style:none;display:flex;align-items:center;gap:14px;min-height:56px;padding:12px 20px;cursor:pointer}
+.r-collections-monat>summary::-webkit-details-marker{display:none}
+.r-collections-monat-titel{font:500 11px/1.3 var(--on-schrift);letter-spacing:.14em;text-transform:uppercase;color:var(--on-zart)}
+.r-collections-monat-kurz{flex:1 1 auto;min-width:0;font:400 14px/1.4 var(--on-schrift);color:var(--on-text)}
+.r-collections-monat>summary>i{font-style:normal;font-size:18px;color:var(--on-leise);transition:transform .25s var(--on-kurve)}
+.r-collections-monat[open]>summary>i{transform:rotate(90deg)}
+.r-collections-monat-raster{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;padding:0 20px 14px;animation:on-ein .35s var(--on-kurve) backwards}
+.r-collections-zahl{display:flex;flex-direction:column;gap:4px;padding:12px 14px;border-radius:16px;background:#f7f7f9}
+.r-collections-zahl small{display:flex;align-items:center;gap:6px;font:500 11px/1.3 var(--on-schrift);letter-spacing:.06em;color:var(--on-zart)}
+.r-collections-zahl b{font:200 26px/1.1 var(--on-schrift);font-variant-numeric:tabular-nums}
+.r-collections-zahl span{font:400 12px/1.35 var(--on-schrift);color:var(--on-leise)}
+.r-collections-verdienst{display:flex;flex-direction:column;gap:4px;margin:0 20px 18px;padding:14px 16px;border-radius:16px;border:1px solid var(--on-linie);background:#fff}
+.r-collections-verdienst small{font:500 11px/1.3 var(--on-schrift);letter-spacing:.14em;text-transform:uppercase;color:var(--on-zart)}
+.r-collections-verdienst b{font:200 30px/1.1 var(--on-schrift);font-variant-numeric:tabular-nums}
+.r-collections-verdienst span{font:400 13px/1.45 var(--on-schrift);color:var(--on-text)}
+.r-collections-verdienst span.warn{color:#9a6700}
+
+/* ── Die Liste ── */
+.r-collections-liste{display:flex;flex-direction:column;min-width:0}
+.r-collections-zaehler{margin:0 12px 8px;font:400 12.5px/1.45 var(--on-schrift);color:var(--on-leise)}
+.r-collections-meldung{margin:0 8px 10px;align-items:center;flex-wrap:wrap}
+.r-collections-meldung>span{flex:1 1 180px}
+
+/* ── Der Fall über der Akte ── */
+.r-collections-fall{display:flex;flex-direction:column;gap:10px;padding:18px 20px;border-radius:20px;border:1px solid var(--on-linie);background:#fbfbfd;animation:on-ein .4s var(--on-kurve) backwards}
+.r-collections-fall-auge{display:block;font:400 13px/1.4 var(--on-schrift);color:var(--on-leise)}
+.r-collections-fall-summe{display:block;margin-top:4px;font:200 34px/1.05 var(--on-schrift);letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.r-collections-fall-kopf small{font:400 13px/1.4 var(--on-schrift);color:var(--on-text)}
+.r-collections-band{display:flex;align-items:baseline;gap:9px;margin:0;font:400 14px/1.5 var(--on-schrift);color:var(--on-tinte)}
+.r-collections-band>i{transform:translateY(-1px)}
+.r-collections-fakten{display:flex;flex-wrap:wrap;gap:6px}
+.r-collections .co-mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11.5px;letter-spacing:0}
+.r-collections-zyklus{margin:0;font:400 13px/1.5 var(--on-schrift);color:var(--on-text)}
+.r-collections-klapp{align-self:flex-start;padding:4px 0}
+.r-collections-raten tr.jetzt td{background:rgba(0,0,0,.035)}
+.r-collections-fall-fuss{margin:0;font:400 12.5px/1.4 var(--on-schrift);color:var(--on-leise)}
+
+/* ── Meine Zeiten ── */
+.r-collections-zeiten{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;align-items:start}
+.r-collections-zeit-form{display:flex;flex-direction:column;gap:14px}
+.r-collections-leise{margin:0;font:400 13px/1.5 var(--on-schrift);color:var(--on-leise)}
+.r-collections-zeit-zeilen{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}
+.r-collections-zeit-zeilen li{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;padding:11px 2px;border-top:1px solid var(--on-linie);font:400 13.5px/1.4 var(--on-schrift)}
+.r-collections-zeit-zeilen li:first-child{border-top:0}
+.r-collections-zeit-zeilen b{font-weight:500;font-variant-numeric:tabular-nums}
+.r-collections-zeit-zeilen .notiz{flex:1 1 100%;color:var(--on-leise);font-size:12.5px;order:9}
+.r-collections-zeit-zeilen .stand{display:inline-flex;align-items:center;gap:6px;margin-left:auto;color:var(--on-text);font-size:12.5px}
+.r-collections-erklaerung p{margin:0 0 10px;font:400 14.5px/1.6 var(--on-schrift);color:var(--on-text)}
+
+@media (max-width:1279px){ .r-collections-zeiten{grid-template-columns:minmax(0,1fr)} }
+@media (max-width:899px){
+  .r-collections-seite{padding-bottom:120px}
+  .r-collections-schalter{min-width:0;flex:1 1 100%}
+  .r-collections-schalter button{min-height:44px}
+  .r-collections-fenster{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .r-collections-kachel{min-height:0;padding:13px 14px 12px}
+  .r-collections-kachel b{font-size:30px}
+  .r-collections-monat>summary{padding:12px 16px;align-items:flex-start;flex-wrap:wrap}
+  .r-collections-monat-kurz{flex:1 1 100%;order:3}
+  .r-collections-monat-raster{grid-template-columns:repeat(2,minmax(0,1fr));padding:0 14px 12px}
+  .r-collections-verdienst{margin:0 14px 14px}
+  .r-collections-meldung .on-text-knopf,.r-collections-klapp,.r-collections-zeit-zeilen .on-text-knopf{min-height:44px}
+  .r-collections-fall{padding:14px 14px;border-radius:18px}
+  .r-collections-zeit-zeilen .stand{margin-left:0}
+  .r-collections-still .on-knopf{width:100%;min-height:46px}
+}
+@media (prefers-reduced-motion:reduce){
+  .r-collections *,.r-collections *::before,.r-collections *::after{animation:none!important;transition:none!important}
+}

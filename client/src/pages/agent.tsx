@@ -4,6 +4,7 @@ import { ArrowRight, Wallet, Users, CheckCircle2, ChevronRight } from "lucide-re
 import { AgentShell, api, fmtCents, isToday, inputCls, ACCENT } from "./agent/shared";
 import { Reveal, LiveCount } from "./agent/motion";
 import Anmeldung from "./agent/Anmeldung";
+import { TuerWarten } from "./agent/anmeldung-teile";
 import { gruss, monatName } from "./agent/zeit";
 import { KUNDENSTATUS, zahlungsstatusText } from "@shared/fiaon-kundenstatus";
 
@@ -80,8 +81,10 @@ export default function AgentPortalPage() {
   // eingeloggten Cockpit. Nicht angemeldet → Anmeldung (pages/agent/Anmeldung.tsx).
   const [agent, setAgent] = useState<{ name: string; email: string } | null>(null);
   const [authChecked, setAuthChecked] = useState(false);
-  useEffect(() => { api("/agent/me").then((r) => { setAgent(r.ok ? r.json.agent : null); setAuthChecked(true); }); }, []);
-  if (!authChecked) return <div style={{ minHeight: "100vh", background: "#0a1628" }} />;
+  // E-567 (10.12.2026): ohne Netz nicht ewig warten — dann die Anmeldung zeigen (sie meldet „Keine Verbindung“ am Knopf).
+  useEffect(() => { api("/agent/me").then((r) => { setAgent(r.ok ? r.json.agent : null); setAuthChecked(true); }).catch(() => { setAgent(null); setAuthChecked(true); }); }, []);
+  // E-567: die Wartefläche ist hell wie die Tür (vorher dunkel #0a1628 → Dunkel-Hell-Blitz bei jedem Start).
+  if (!authChecked) return <TuerWarten />;
   if (!agent) return <Anmeldung onLogin={setAgent} />;
   return (
     <AgentShell>
@@ -90,7 +93,7 @@ export default function AgentPortalPage() {
   );
 }
 
-// Login: siehe pages/agent/Anmeldung.tsx (Neubau 23.08.2026).
+// Login: siehe pages/agent/Anmeldung.tsx (Neubau 23.08.2026; neuer heller Stil E-567, Teile in anmeldung-teile.tsx).
 
 // ═══════════════ Startseite: Begrüßung · Kontostand · Handlung · Bestand ═══════════════
 

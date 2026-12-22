@@ -213,7 +213,7 @@ ok(/const aktion = nurLesen \? null : z\.aktion/.test(seite), "in der Ansichts-S
 ok(/startZielSicher\(ziel\)/.test(seite) && !/dangerouslySetInnerHTML/.test(seite), "Ziele aus der Antwort nur über startZielSicher, kein rohes HTML");
 // Die alte Startseite hat einen eigenen Zustand „start“ (ihre Zahlen). Die Ansicht aus der Hülle darf ihn nie überdecken —
 // sonst bliebe die alte Ansicht leer.
-ok(/const \{ dunkel, titel, start: ansicht \} = useOffice\(\);/.test(tisch) && /const \[start, setStart\] = useState/.test(tisch), "alte Startseite: ihr Zustand „start“ bleibt, die Ansicht heißt dort „ansicht“");
+ok(/const \{[^}]*\bstart: ansicht\b[^}]*\} = useOffice\(\);/.test(tisch) && /const \[start, setStart\] = useState/.test(tisch), "alte Startseite: ihr Zustand „start“ bleibt, die Ansicht heißt dort „ansicht“");
 // Kein stilles Schlucken: Lässt sich ein Teil der Leads nicht lesen, steht er in „luecken“ und im Protokoll.
 const leadsTeil = lib.slice(lib.indexOf("export async function leadsLesen"), lib.indexOf("function karteLesend"));
 ok(leadsTeil.length > 500 && !/\.catch\(\(\) => \[\]\)/.test(leadsTeil) && (leadsTeil.match(/\.catch\(fehlt\("/g) ?? []).length >= 7, "Leads: jeder Teil, der sich nicht lesen lässt, wird beim Namen gemeldet (kein stilles „leer“)");

@@ -20,19 +20,19 @@
 
 /* ── Farben und Schrift (Wurzel .mara; .mp/.mbz behalten ihre Namen) ──── */
 .mara, .mp, .mbz {
-  --m-text: #E6EDF7;
-  --m-text-2: #A7B4CA;
-  --m-text-3: #74839E;
-  --m-linie: rgba(148, 170, 210, .11);
-  --m-linie-2: rgba(148, 170, 210, .2);
-  --m-matt: rgba(255, 255, 255, .022);
-  --m-matt-2: rgba(255, 255, 255, .045);
-  --m-licht: #288DFA;
-  --m-tiefe: #1D4ED8;
-  --m-licht-text: #8CC2FF;
-  --m-gut: #3DD68C;
-  --m-warn: #F2B64C;
-  --m-krit: #F07178;
+  --m-text: #1d1d1f;
+  --m-text-2: #3a3a3c;
+  --m-text-3: #6e6e73;
+  --m-linie: rgba(0, 0, 0, .08);
+  --m-linie-2: rgba(0, 0, 0, .13);
+  --m-matt: #fff;
+  --m-matt-2: #fff;
+  --m-licht: #1d1d1f;
+  --m-tiefe: #1d1d1f;
+  --m-licht-text: #1d1d1f;
+  --m-gut: #1f7a50;
+  --m-warn: #8a5a00;
+  --m-krit: #b3363b;
   --m-r: 14px;
   /* die bisherigen Namen der Mail-Aktion und der Bilanz zeigen auf dieselben Werte */
   --mp-text: var(--m-text);
@@ -61,7 +61,7 @@
   font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
   font-weight: 400; font-size: 14px; line-height: 1.55;
   -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale;
-  color-scheme: dark; min-width: 0;
+  color-scheme: light; min-width: 0;
 }
 .mara h1, .mara h2, .mara h3 { margin: 0; font-weight: 400; color: var(--m-text); letter-spacing: -.005em; }
 .mara h2 { font-size: 17px; line-height: 1.3; }
@@ -86,47 +86,47 @@
 /* ── Knöpfe, Pillen, Punkte, Schalter ────────────────────────────────── */
 .mara-knopf {
   display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 36px; padding: 8px 14px;
-  border: 1px solid var(--m-linie-2); border-radius: 10px; background: rgba(255, 255, 255, .03); color: var(--m-text);
+  border: 1px solid var(--m-linie-2); border-radius: 10px; background: #fff; color: var(--m-text);
   font-size: 13.5px; line-height: 1.3; white-space: nowrap; cursor: pointer; text-decoration: none;
 }
 .mara-knopf.haupt { background: var(--m-licht); border-color: var(--m-licht); color: #fff; }
 .mara-knopf.klein { min-height: 32px; padding: 5px 11px; font-size: 12.5px; border-radius: 8px; }
 .mara-knopf.text { min-height: 0; padding: 4px 0; border: 0; background: none; color: var(--m-licht-text); white-space: normal; text-align: left; line-height: 1.45; }
-.mara-knopf.warn { color: var(--m-warn); border-color: rgba(242, 182, 76, .45); }
-.mara-knopf.an { border-color: rgba(40, 141, 250, .55); background: rgba(40, 141, 250, .14); color: #fff; }
+.mara-knopf.warn { color: var(--m-warn); border-color: rgba(245, 165, 36, .42); }
+.mara-knopf.an { border-color: rgba(0, 0, 0, .34); background: rgba(0, 0, 0, .08); color: #1d1d1f; }
 .mara-knopf:disabled { opacity: .5; cursor: not-allowed; }
 a.mara-knopf:hover { text-decoration: none; }
 @media (hover: hover) {
-  .mara-knopf:not(:disabled):not(.text):hover { border-color: rgba(125, 184, 255, .45); }
-  .mara-knopf.haupt:not(:disabled):hover { background: #1f7ee8; }
+  .mara-knopf:not(:disabled):not(.text):hover { border-color: rgba(0, 0, 0, .15); }
+  .mara-knopf.haupt:not(:disabled):hover { background: #000; }
   .mara-knopf.text:hover { text-decoration: underline; }
 }
 .mara-pille {
   display: inline-flex; align-items: center; gap: 6px; padding: 2px 9px; border-radius: 999px; border: 1px solid var(--m-linie-2);
   font-size: 12px; line-height: 1.35; color: var(--m-text-2); white-space: nowrap; font-weight: 400;
 }
-.mara-pille.gut { color: var(--m-gut); border-color: rgba(61, 214, 140, .35); background: rgba(61, 214, 140, .07); }
-.mara-pille.warn { color: var(--m-warn); border-color: rgba(242, 182, 76, .38); background: rgba(242, 182, 76, .07); }
-.mara-pille.krit { color: var(--m-krit); border-color: rgba(240, 113, 120, .4); background: rgba(240, 113, 120, .07); }
-.mara-pille.akz { color: #9CC8FF; border-color: rgba(40, 141, 250, .45); background: rgba(40, 141, 250, .08); }
+.mara-pille.gut { color: var(--m-gut); border-color: rgba(48, 164, 108, .35); background: rgba(48, 164, 108, .06); }
+.mara-pille.warn { color: var(--m-warn); border-color: rgba(245, 165, 36, .38); background: rgba(245, 165, 36, .06); }
+.mara-pille.krit { color: var(--m-krit); border-color: rgba(229, 72, 77, .4); background: rgba(229, 72, 77, .06); }
+.mara-pille.akz { color: #1d1d1f; border-color: rgba(0, 0, 0, .15); background: rgba(0, 0, 0, .035); }
 .mara-pille.umbruch { white-space: normal; }
 .mara-punkt { width: 8px; height: 8px; border-radius: 50%; background: var(--m-text-3); display: inline-block; flex: none; }
-.mara-punkt.gut { background: var(--m-gut); box-shadow: 0 0 0 3px rgba(61, 214, 140, .14); }
-.mara-punkt.warn { background: var(--m-warn); box-shadow: 0 0 0 3px rgba(242, 182, 76, .14); }
-.mara-punkt.krit { background: var(--m-krit); box-shadow: 0 0 0 3px rgba(240, 113, 120, .15); }
+.mara-punkt.gut { background: var(--m-gut); box-shadow: 0 0 0 3px rgba(48, 164, 108, .14); }
+.mara-punkt.warn { background: var(--m-warn); box-shadow: 0 0 0 3px rgba(245, 165, 36, .14); }
+.mara-punkt.krit { background: var(--m-krit); box-shadow: 0 0 0 3px rgba(229, 72, 77, .15); }
 /* Schalter: <button class="mara-schalter an" aria-pressed><span class="bahn"/><span>Text</span></button> */
 .mara-schalter {
   display: inline-flex; align-items: center; gap: 9px; min-height: 32px; padding: 4px 12px 4px 4px; border-radius: 999px;
-  border: 1px solid var(--m-linie-2); background: rgba(255, 255, 255, .03); color: var(--m-text); font-size: 13px; white-space: nowrap; cursor: pointer;
+  border: 1px solid var(--m-linie-2); background: rgba(0, 0, 0, .08); color: var(--m-text); font-size: 13px; white-space: nowrap; cursor: pointer;
 }
-.mara-schalter .bahn { position: relative; flex: none; width: 34px; height: 20px; border-radius: 999px; background: rgba(148, 170, 210, .25); transition: background .15s; }
+.mara-schalter .bahn { position: relative; flex: none; width: 34px; height: 20px; border-radius: 999px; background: rgba(0, 0, 0, .08); transition: background .15s; }
 .mara-schalter .bahn::after { content: ""; position: absolute; left: 2px; top: 2px; width: 16px; height: 16px; border-radius: 50%; background: #fff; transition: left .15s; }
 .mara-schalter.an .bahn { background: var(--m-gut); }
 .mara-schalter.an .bahn::after { left: 16px; }
 .mara-schalter.klein { font-size: 12.5px; }
 .mara-schalter:disabled { opacity: .5; cursor: not-allowed; }
 /* Sprung aus der Verkaufsleiste: der Schalter leuchtet kurz auf (ohne Animation) */
-.mara .hervor { outline: 3px solid rgba(40, 141, 250, .6); outline-offset: 3px; }
+.mara .hervor { outline: 3px solid rgba(0, 0, 0, .15); outline-offset: 3px; }
 
 /* Info-Knopf (i): sichtbar 18 px, Tippfläche 32 px; Inter, gerade */
 .mara-i {
@@ -135,10 +135,10 @@ a.mara-knopf:hover { text-decoration: none; }
   color: var(--m-text-3); font-size: 11.5px; font-weight: 500; font-style: normal; line-height: 1;
 }
 .mara-i::before { content: ""; position: absolute; left: 50%; top: 50%; width: 18px; height: 18px; margin: -9px 0 0 -9px; border-radius: 50%; border: 1px solid var(--m-linie-2); }
-.mara-i:hover, .mara-i[aria-expanded="true"] { color: #9CC8FF; }
-.mara-i:hover::before, .mara-i[aria-expanded="true"]::before { border-color: rgba(125, 184, 255, .5); }
+.mara-i:hover, .mara-i[aria-expanded="true"] { color: #1d1d1f; }
+.mara-i:hover::before, .mara-i[aria-expanded="true"]::before { border-color: rgba(0, 0, 0, .15); }
 .mara-info {
-  margin-top: 8px; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--m-linie); background: rgba(255, 255, 255, .03);
+  margin-top: 8px; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--m-linie); background: #fff;
   font-size: 12.5px; line-height: 1.55; color: var(--m-text-2);
 }
 .mara-info b { font-weight: 500; color: var(--m-text); }
@@ -146,18 +146,18 @@ a.mara-knopf:hover { text-decoration: none; }
 /* Meldung am Auslöser (im Fluss, nie fest) */
 .mara-meldung {
   display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; margin-top: 10px; padding: 9px 12px; border-radius: 10px;
-  border: 1px solid rgba(40, 141, 250, .4); background: rgba(40, 141, 250, .08); color: #CFE4FF; font-size: 13px;
+  border: 1px solid rgba(0, 0, 0, .15); background: rgba(0, 0, 0, .035); color: #1d1d1f; font-size: 13px;
 }
-.mara-meldung.fehler { border-color: rgba(240, 113, 120, .4); background: rgba(240, 113, 120, .07); color: #F7C5C9; }
+.mara-meldung.fehler { border-color: rgba(229, 72, 77, .4); background: rgba(229, 72, 77, .06); color: #b3363b; }
 .mara-meldung .mara-knopf.text { color: inherit; opacity: .85; }
 /* Hinweiszeilen */
 .mara-hinweise { display: flex; flex-direction: column; gap: 6px; margin-top: 10px; }
 .mara-hinweis { display: flex; gap: 10px; align-items: baseline; padding: 8px 12px; border-radius: 10px; border: 1px solid var(--m-linie-2); color: var(--m-text-2); font-size: 13px; }
-.mara-hinweis.warn { border-color: rgba(242, 182, 76, .35); background: rgba(242, 182, 76, .06); color: #F7DCA6; }
-.mara-hinweis.krit { border-color: rgba(240, 113, 120, .4); background: rgba(240, 113, 120, .07); color: #F7C5C9; }
+.mara-hinweis.warn { border-color: rgba(245, 165, 36, .35); background: rgba(245, 165, 36, .06); color: #8a5a00; }
+.mara-hinweis.krit { border-color: rgba(229, 72, 77, .4); background: rgba(229, 72, 77, .06); color: #b3363b; }
 .mara-hinweis .mara-punkt { transform: translateY(-1px); }
 /* Rückfrage im Fluss (statt window.confirm), Text bleibt wortgleich */
-.mara-rueckfrage { margin-top: 10px; padding: 12px 14px; border-radius: 12px; border: 1px solid rgba(242, 182, 76, .35); background: rgba(242, 182, 76, .05); color: #F7E3BD; font-size: 13px; white-space: pre-line; }
+.mara-rueckfrage { margin-top: 10px; padding: 12px 14px; border-radius: 12px; border: 1px solid rgba(245, 165, 36, .35); background: rgba(245, 165, 36, .06); color: #8a5a00; font-size: 13px; white-space: pre-line; }
 .mara-rueckfrage .mara-knoepfe { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; white-space: normal; }
 
 /* Aufklapper (details) */
@@ -186,7 +186,7 @@ a.mara-knopf:hover { text-decoration: none; }
 .mara-reihe { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 .mara-eingabe {
   min-height: 40px; min-width: 0; padding: 8px 12px; border-radius: 10px; border: 1px solid var(--m-linie-2);
-  background: rgba(6, 12, 24, .55); color: var(--m-text); font-size: 14px;
+  background: #fff; color: var(--m-text); font-size: 14px;
 }
 .mara-eingabe-zahl { width: 110px; font-variant-numeric: tabular-nums; }
 select.mara-eingabe { max-width: 100%; }
@@ -204,14 +204,14 @@ select.mara-eingabe { max-width: 100%; }
 .mara-chips { display: flex; gap: 8px; flex-wrap: wrap; }
 .mara-chip {
   display: inline-flex; align-items: center; gap: 8px; min-height: 36px; padding: 6px 14px; border-radius: 999px;
-  border: 1px solid var(--m-linie-2); background: rgba(255, 255, 255, .025); color: var(--m-text); font-size: 13px; white-space: nowrap; cursor: pointer;
+  border: 1px solid var(--m-linie-2); background: #fff; color: var(--m-text); font-size: 13px; white-space: nowrap; cursor: pointer;
 }
-.mara-chip[aria-expanded="true"] { border-color: rgba(125, 184, 255, .55); background: rgba(40, 141, 250, .1); }
-.mara-chip.krit { border-color: rgba(240, 113, 120, .5); color: #F7C5C9; }
-@media (hover: hover) { .mara-chip:hover { border-color: rgba(125, 184, 255, .45); } }
+.mara-chip[aria-expanded="true"] { border-color: rgba(0, 0, 0, .15); background: rgba(0, 0, 0, .035); }
+.mara-chip.krit { border-color: rgba(229, 72, 77, .42); color: #b3363b; }
+@media (hover: hover) { .mara-chip:hover { border-color: rgba(0, 0, 0, .15); } }
 .mara-zahlmarke {
   display: inline-grid; place-items: center; min-width: 20px; height: 20px; padding: 0 6px; border-radius: 10px;
-  background: rgba(242, 182, 76, .18); color: var(--m-warn); font-size: 11.5px; font-variant-numeric: tabular-nums;
+  background: rgba(245, 165, 36, .12); color: var(--m-warn); font-size: 11.5px; font-variant-numeric: tabular-nums;
 }
 
 /* ── Verkaufsleiste: Geld und Zustand je Weg, ohne Klick ─────────────── */
@@ -243,7 +243,7 @@ select.mara-eingabe { max-width: 100%; }
   font-size: 12.5px; line-height: 1.4; color: var(--m-licht-text);
 }
 @media (hover: hover) {
-  .mara-leiste .l-sprung:hover { background: rgba(255, 255, 255, .025); }
+  .mara-leiste .l-sprung:hover { background: rgba(0, 0, 0, .045); }
   .mara-leiste .l-weiter:hover { text-decoration: underline; }
 }
 
@@ -251,7 +251,7 @@ select.mara-eingabe { max-width: 100%; }
 .mara-aufklapper { margin-top: 14px; padding: 20px 22px; border-radius: var(--m-r); border: 1px solid var(--m-linie); background: var(--m-matt); min-width: 0; }
 .mara-kopfzeile { display: flex; justify-content: space-between; align-items: flex-start; gap: 14px; flex-wrap: wrap; }
 .mara-kopfzeile > div { min-width: 0; }
-.mara-ki.aus { border-color: rgba(240, 113, 120, .4); background: rgba(240, 113, 120, .05); }
+.mara-ki.aus { border-color: rgba(229, 72, 77, .4); background: rgba(229, 72, 77, .06); }
 
 /* ── Reiter (Grundregeln in chef-wa-zentrale.css; hier: keine Querrolle) ─ */
 .mara .mara-reiter { overflow: visible; margin: 22px 0 18px; }
@@ -287,10 +287,10 @@ select.mara-eingabe { max-width: 100%; }
 .mara-wen-kopf p { margin-top: 2px; }
 /* DIE EINE Glasfläche je Ansicht — die einzige backdrop-filter-Regel dieser Datei. */
 .mara-glas {
-  position: relative; min-width: 0; padding: 22px 24px; border-radius: 18px; border: 1px solid rgba(120, 170, 255, .24);
-  background: linear-gradient(180deg, rgba(40, 141, 250, .12) 0%, rgba(29, 78, 216, .06) 55%, rgba(29, 78, 216, .035) 100%);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .09), 0 24px 60px -28px rgba(0, 0, 0, .75);
-  -webkit-backdrop-filter: blur(18px) saturate(120%); backdrop-filter: blur(18px) saturate(120%);
+  position: relative; min-width: 0; padding: 22px 24px; border-radius: 18px; border: 1px solid rgba(0, 0, 0, .15);
+  background: linear-gradient(180deg, rgba(0, 0, 0, .035) 0%, rgba(0, 0, 0, .035) 55%, rgba(0, 0, 0, .035) 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .7), 0 24px 60px -28px rgba(0, 0, 0, .27);
+  -webkit-backdrop-filter: none; backdrop-filter: none;
 }
 /* Der Lichtschein liegt hinter dem Inhalt: backdrop-filter bildet einen eigenen Stapel, z-index -1 bleibt darin. */
 .mara-glas::before { content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit; pointer-events: none; background: radial-gradient(120% 60% at 15% -10%, rgba(255, 255, 255, .07), transparent 55%); }
@@ -311,15 +311,15 @@ select.mara-eingabe { max-width: 100%; }
   display: flex; align-items: center; gap: 12px; width: 100%; min-height: 44px; padding: 10px 14px; border-radius: 12px;
   border: 1px solid var(--m-linie); background: none; color: var(--m-text); text-align: left; cursor: pointer;
 }
-.mp-stufe-zeile.an { background: rgba(40, 141, 250, .06); }
+.mp-stufe-zeile.an { background: rgba(0, 0, 0, .08); }
 .mp-stufe-zeile.gesperrt { cursor: not-allowed; color: var(--m-text-3); border-style: dashed; }
 .mp-stufe-zeile .was { flex: 1; min-width: 0; font-size: 14px; }
 .mp-stufe-zeile .was small { display: block; font-size: 12px; color: var(--m-text-3); }
 @media (hover: hover) { button.mp-stufe-zeile:hover { border-color: var(--m-linie-2); } }
 .mp-stufe { display: inline-grid; place-items: center; flex: none; width: 26px; height: 26px; border-radius: 7px; font-size: 12.5px; font-weight: 500; }
-.mp-stufe.A { background: rgba(242, 182, 76, .14); color: var(--m-warn); }
-.mp-stufe.B { background: rgba(40, 141, 250, .16); color: #9CC8FF; }
-.mp-stufe.C { background: rgba(148, 170, 210, .1); color: var(--m-text-3); }
+.mp-stufe.A { background: rgba(245, 165, 36, .098); color: var(--m-warn); }
+.mp-stufe.B { background: rgba(0, 0, 0, .045); color: #1d1d1f; }
+.mp-stufe.C { background: rgba(0, 0, 0, .035); color: var(--m-text-3); }
 .mp-schlange { list-style: none; margin: 0; padding: 0; }
 .mp-schlange > li { display: grid; grid-template-columns: 26px minmax(0, 1fr) auto; gap: 10px; align-items: center; padding: 10px 0; border-top: 1px solid var(--m-linie); }
 .mp-schlange-wer { min-width: 0; font-size: 13.5px; }
@@ -337,7 +337,7 @@ a.mp-name:hover { text-decoration: underline; }
   display: inline-flex; align-items: center; min-height: 34px; padding: 6px 13px; border-radius: 999px; border: 1px solid transparent;
   background: none; color: var(--mp-leise); font-size: 13.5px; cursor: pointer; text-decoration: none; font-variant-numeric: tabular-nums;
 }
-.mp-reiter-knopf.an { border-color: var(--m-linie-2); background: rgba(255, 255, 255, .04); color: #fff; }
+.mp-reiter-knopf.an { border-color: var(--m-linie-2); background: rgba(0, 0, 0, .07); color: #1d1d1f; }
 .mp-reiter-link { margin-left: auto; font-size: 13.5px; }
 .mp-liste { list-style: none; margin: 0; padding: 0; }
 .mp-zeile { border-top: 1px solid var(--m-linie); }
@@ -350,14 +350,14 @@ a.mp-name:hover { text-decoration: underline; }
 .mp-betreff { font-size: 13.5px; color: var(--mp-text-2); }
 .mp-grund { font-size: 12.5px; color: var(--m-warn); }
 .mp-chip { font-size: 12px; padding: 1px 8px; border-radius: 999px; border: 1px solid var(--m-linie-2); color: var(--m-text-2); white-space: nowrap; }
-.mp-chip.blau { color: #9CC8FF; border-color: rgba(40, 141, 250, .45); }
-.mp-chip.gelb { color: var(--m-warn); border-color: rgba(242, 182, 76, .38); }
-.mp-chip.gruen { color: var(--m-gut); border-color: rgba(61, 214, 140, .35); }
-@media (hover: hover) { .mp-zeile-knopf:hover { background: rgba(255, 255, 255, .02); } }
+.mp-chip.blau { color: #1d1d1f; border-color: rgba(0, 0, 0, .15); }
+.mp-chip.gelb { color: var(--m-warn); border-color: rgba(245, 165, 36, .38); }
+.mp-chip.gruen { color: var(--m-gut); border-color: rgba(48, 164, 108, .35); }
+@media (hover: hover) { .mp-zeile-knopf:hover { background: rgba(0, 0, 0, .045); } }
 
 /* Aufgeklappte Mail — der Text ohne eigene Höhe: kein zweiter Scrollbereich */
 .mp-detail { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 22px; margin: 4px 0 14px 38px; }
-.mp-mail { overflow: hidden; border-radius: 10px; border: 1px solid var(--m-linie); background: rgba(6, 12, 24, .35); }
+.mp-mail { overflow: hidden; border-radius: 10px; border: 1px solid var(--m-linie); background: #fff; }
 .mp-mail-kopf { display: flex; justify-content: space-between; gap: 10px; padding: 8px 12px; border-bottom: 1px solid var(--m-linie); font-size: 12px; color: var(--m-text-3); }
 .mp-mail-text { margin: 0; padding: 14px 16px; white-space: pre-wrap; word-break: break-word; font: inherit; font-size: 13.5px; line-height: 1.6; color: var(--m-text); }
 .mp-seite { display: grid; gap: 10px; align-content: start; min-width: 0; }
@@ -373,14 +373,14 @@ a.mp-name:hover { text-decoration: underline; }
 .mp-wissen h3 { font-size: 13px; }
 
 /* Probe-Fenster: der einzige Dialog und der einzige zweite Scrollbereich */
-.mp-schleier { position: fixed; inset: 0; z-index: 90; display: grid; place-items: center; padding: 16px; background: rgba(3, 7, 15, .72); }
+.mp-schleier { position: fixed; inset: 0; z-index: 90; display: grid; place-items: center; padding: 16px; background: rgba(0, 0, 0, .26); }
 .mp-fenster {
   display: grid; gap: 12px; width: min(760px, 100%); max-height: calc(100vh - 32px); overflow-y: auto; padding: 22px;
-  border-radius: 16px; border: 1px solid var(--m-linie-2); background: #101A2E; color: var(--m-text-2);
+  border-radius: 16px; border: 1px solid var(--m-linie-2); background: #fff; color: var(--m-text-2);
 }
 .mp-fenster-kopf { display: flex; justify-content: space-between; gap: 12px; align-items: flex-start; }
 .mp-fenster h2 { margin-top: 2px; font-size: 18px; }
-.mp-fenster .mp-mail-text { padding: 12px 14px; border-radius: 10px; border: 1px solid var(--m-linie); background: rgba(6, 12, 24, .35); }
+.mp-fenster .mp-mail-text { padding: 12px 14px; border-radius: 10px; border: 1px solid var(--m-linie); background: #fff; }
 
 /* ═══ Mara anweisen (23.09.2026, E-219) — seit E-252 ein Aufklapper der Wurzel ═══
    Ein Feld, ein Plan, ein Klick. Endgültige Schritte sind rot umrandet —
@@ -389,13 +389,13 @@ a.mp-name:hover { text-decoration: underline; }
 .mp-befehl-eingabe { display: flex; gap: 8px; align-items: flex-start; flex-wrap: wrap; margin-top: 12px; }
 .mp-befehl-eingabe textarea, .mp-befehl-eingabe input[type="text"], .mp-befehl-eingabe input:not([type]) {
   flex: 1 1 320px; min-width: 0; min-height: 44px; padding: 10px 12px; border-radius: 10px; resize: vertical;
-  border: 1px solid var(--m-linie-2); background: rgba(6, 12, 24, .55); color: var(--m-text); font-size: 14px; line-height: 1.5;
+  border: 1px solid var(--m-linie-2); background: #fff; color: var(--m-text); font-size: 14px; line-height: 1.5;
 }
 .mp-befehl-eingabe select, .mp-befehl-eingabe input[type="time"] {
-  min-height: 44px; padding: 0 11px; border-radius: 10px; border: 1px solid var(--m-linie-2); background: rgba(6, 12, 24, .55); color: var(--m-text); font-size: 13.5px;
+  min-height: 44px; padding: 0 11px; border-radius: 10px; border: 1px solid var(--m-linie-2); background: #fff; color: var(--m-text); font-size: 13.5px;
 }
 .mp-befehl-eingabe .mara-knopf { min-height: 44px; }
-.mp-befehl-eingabe textarea:focus, .mp-befehl-eingabe input:focus, .mp-befehl-eingabe select:focus { outline: none; border-color: rgba(125, 184, 255, .5); }
+.mp-befehl-eingabe textarea:focus, .mp-befehl-eingabe input:focus, .mp-befehl-eingabe select:focus { outline: none; border-color: rgba(0, 0, 0, .15); }
 
 .mp-anw-kopf { display: flex; justify-content: space-between; align-items: baseline; gap: 6px 12px; flex-wrap: wrap; }
 .mp-anw-kopf h3 { font-size: 16px; }
@@ -404,9 +404,9 @@ a.mp-name:hover { text-decoration: underline; }
 .mp-anweisungen .mp-anweisung:first-of-type { margin-top: 10px; }
 .mp-feld-gross {
   width: 100%; min-height: 72px; padding: 10px 12px; border-radius: 10px; resize: vertical;
-  border: 1px solid var(--m-linie-2); background: rgba(6, 12, 24, .55); color: var(--m-text); font-size: 13.5px; line-height: 1.55;
+  border: 1px solid var(--m-linie-2); background: #fff; color: var(--m-text); font-size: 13.5px; line-height: 1.55;
 }
-.mp-feld-gross:focus { outline: none; border-color: rgba(125, 184, 255, .5); }
+.mp-feld-gross:focus { outline: none; border-color: rgba(0, 0, 0, .15); }
 .mp-feld-gross::placeholder { color: var(--m-text-3); }
 .mp-anw-fuss { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; font-size: 12.5px; }
 .mp-fruehere { margin-top: 6px; }
@@ -414,7 +414,7 @@ a.mp-name:hover { text-decoration: underline; }
 
 .mp-auftraege { display: grid; gap: 10px; }
 .mp-auftrag { display: grid; gap: 8px; padding: 12px 14px; border-radius: 12px; border: 1px solid var(--m-linie); background: var(--m-matt); }
-.mp-auftrag.frage { border-color: rgba(242, 182, 76, .35); background: rgba(242, 182, 76, .05); }
+.mp-auftrag.frage { border-color: rgba(245, 165, 36, .35); background: rgba(245, 165, 36, .06); }
 .mp-auftrag.erledigt { margin-top: 8px; background: transparent; }
 .mp-auftrag-befehl { font-size: 13.5px; line-height: 1.5; color: var(--m-text); }
 .mp-auftrag-frage { font-size: 13px; line-height: 1.55; color: var(--m-warn); }
@@ -422,18 +422,18 @@ a.mp-name:hover { text-decoration: underline; }
 .mp-plan { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; counter-reset: p; }
 .mp-plan li {
   counter-increment: p; position: relative; display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px;
-  padding: 8px 12px 8px 38px; border-radius: 10px; border: 1px solid var(--m-linie); background: rgba(6, 12, 24, .35); font-size: 13px;
+  padding: 8px 12px 8px 38px; border-radius: 10px; border: 1px solid var(--m-linie); background: #fff; font-size: 13px;
 }
 .mp-plan li::before {
   content: counter(p); position: absolute; left: 11px; top: 8px; width: 20px; height: 20px; border-radius: 50%;
   border: 1px solid var(--m-linie-2); color: var(--m-text-3); font-size: 11.5px; line-height: 18px; text-align: center; font-variant-numeric: tabular-nums;
 }
-.mp-plan li.endgueltig { border-color: rgba(240, 113, 120, .4); background: rgba(240, 113, 120, .06); }
+.mp-plan li.endgueltig { border-color: rgba(229, 72, 77, .4); background: rgba(229, 72, 77, .06); }
 .mp-plan li b { font-weight: 500; font-size: 13px; color: var(--m-text); }
 .mp-plan-wen { font-size: 12.5px; color: var(--m-licht-text); }
 .mp-klasse { padding: 2px 8px; border-radius: 999px; border: 1px solid var(--m-linie-2); font-size: 11.5px; line-height: 1.35; color: var(--m-text-3); white-space: nowrap; }
-.mp-klasse.umkehrbar { color: #9CC8FF; border-color: rgba(40, 141, 250, .45); }
-.mp-klasse.endgueltig { color: var(--m-warn); border-color: rgba(242, 182, 76, .38); }
+.mp-klasse.umkehrbar { color: #1d1d1f; border-color: rgba(0, 0, 0, .15); }
+.mp-klasse.endgueltig { color: var(--m-warn); border-color: rgba(245, 165, 36, .38); }
 .mp-dauer p { margin-bottom: 8px; }
 .mp-dauer-zeile {
   display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; align-items: center; margin-top: 8px;
@@ -450,7 +450,7 @@ a.mp-name:hover { text-decoration: underline; }
 .mp-ergebnis { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
 .mp-ergebnis li { position: relative; padding-left: 16px; font-size: 12.5px; line-height: 1.5; color: var(--m-text-2); }
 .mp-ergebnis li::before { content: ""; position: absolute; left: 2px; top: .55em; width: 6px; height: 6px; border-radius: 50%; background: var(--m-gut); }
-.mp-ergebnis li.fehler { color: #F7C5C9; }
+.mp-ergebnis li.fehler { color: #b3363b; }
 .mp-ergebnis li.fehler::before { background: var(--m-krit); }
 
 /* ═══ Maras Bilanz (26.09.2026, E-244) — Präfix .mbz- (nicht .mb-: das gehört dem Kundenbereich, mein-bereich.css) ═══
@@ -461,12 +461,12 @@ a.mp-name:hover { text-decoration: underline; }
 .mbz-kopf { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px 24px; flex-wrap: wrap; }
 .mbz-kopf h2 { font-size: 20px; }
 .mbz-kopf p { margin-top: 4px; font-size: 12.5px; line-height: 1.5; color: var(--mbz-leise); max-width: 72ch; }
-.mbz-umschalter { display: inline-flex; gap: 2px; padding: 3px; border-radius: 10px; border: 1px solid var(--m-linie-2); background: rgba(255, 255, 255, .02); }
+.mbz-umschalter { display: inline-flex; gap: 2px; padding: 3px; border-radius: 10px; border: 1px solid var(--m-linie-2); background: rgba(0, 0, 0, .08); }
 .mbz-umschalter button {
   min-height: 32px; padding: 5px 12px; border: none; border-radius: 7px; background: none; font-size: 13px;
   color: var(--mbz-leise); cursor: pointer; white-space: nowrap; font-variant-numeric: tabular-nums;
 }
-.mbz-umschalter button[aria-pressed="true"] { background: rgba(40, 141, 250, .18); color: #fff; }
+.mbz-umschalter button[aria-pressed="true"] { background: rgba(0, 0, 0, .08); color: #1d1d1f; }
 @media (hover: hover) { .mbz-umschalter button:not([aria-pressed="true"]):hover { color: var(--mbz-text); } }
 .mbz-hinweis { margin: 0; max-width: 120ch; }
 
@@ -477,7 +477,7 @@ a.mp-name:hover { text-decoration: underline; }
 .mbz-ab { margin-top: -2px; font-size: 12px; color: var(--mbz-still); }
 .mbz-held { display: grid; gap: 2px; padding: 4px 0 6px; cursor: help; }
 .mbz-held b {
-  font-weight: 300; font-size: 26px; line-height: 1.1; letter-spacing: -.01em; color: #BFDBFF;
+  font-weight: 300; font-size: 26px; line-height: 1.1; letter-spacing: -.01em; color: #1d1d1f;
   font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
 }
 .mbz-held b.mbz-held-pille { overflow: visible; white-space: normal; line-height: 1.6; }
@@ -495,8 +495,8 @@ a.mp-name:hover { text-decoration: underline; }
 .mbz-rahmen > div:first-child { border-left: 0; padding-left: 0; }
 .mbz-rahmen span { font-size: 11.5px; letter-spacing: .09em; text-transform: uppercase; color: var(--mbz-still); }
 .mbz-rahmen b { font-weight: 300; font-size: 22px; color: var(--mbz-text); font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.mbz-rahmen .blau b { color: #9CC8FF; }
-.mbz-rahmen .gegen b { color: #F4A4AA; }
+.mbz-rahmen .blau b { color: #1d1d1f; }
+.mbz-rahmen .gegen b { color: #b3363b; }
 .mbz-rahmen em { font-style: normal; font-size: 12px; line-height: 1.4; color: var(--mbz-still); }
 /* Tippen statt Maus: die Quelle klappt unter der Zahl auf (Handy hat kein title). */
 .mbz-held[role="button"], .mbz-zeile[role="button"], .mbz-rahmen > div[role="button"] { outline: none; }
@@ -504,7 +504,7 @@ a.mp-name:hover { text-decoration: underline; }
   box-shadow: 0 0 0 2px var(--mbz-blau-hell); border-radius: 6px;
 }
 .mbz-info {
-  flex: 1 0 100%; margin: 4px 0 2px; padding: 6px 8px; border-radius: 6px; background: rgba(40, 141, 250, .08);
+  flex: 1 0 100%; margin: 4px 0 2px; padding: 6px 8px; border-radius: 6px; background: rgba(0, 0, 0, .035);
   font-size: 12px; line-height: 1.45; color: var(--mbz-text-2); white-space: normal; text-transform: none; letter-spacing: 0;
 }
 .mbz-info i { display: block; margin-top: 2px; font-style: normal; color: var(--mbz-still); }
@@ -548,7 +548,7 @@ a.mp-name:hover { text-decoration: underline; }
 }
 .mt-wahl .breit, .mt-wahl .mara-startreihe { grid-column: 1 / -1; }
 .mt-wahl .mara-startreihe { margin-top: 0; }
-.mt-wahl input[type="datetime-local"] { color-scheme: dark; }
+.mt-wahl input[type="datetime-local"] { color-scheme: light; }
 .mt-team { margin-top: 8px; }
 .mt-kette { padding-top: 16px; }
 .mt-stand { margin-left: auto; }
@@ -578,7 +578,7 @@ a.mp-name:hover { text-decoration: underline; }
 .mt-geld { font-weight: 400; color: var(--m-text); font-variant-numeric: tabular-nums; }
 .mt-punkt { color: var(--m-text-3); }
 .mt-zusage {
-  margin: 0; padding: 4px 0 4px 12px; border-left: 2px solid rgba(40, 141, 250, .45); font-size: 13px; line-height: 1.5; color: #CFE4FF;
+  margin: 0; padding: 4px 0 4px 12px; border-left: 2px solid rgba(0, 0, 0, .15); font-size: 13px; line-height: 1.5; color: #1d1d1f;
   overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
 }
 .mt-termin.gross .mt-zusage { -webkit-line-clamp: 4; }
@@ -593,7 +593,7 @@ a.mp-name:hover { text-decoration: underline; }
 .mt-gruppe { margin-top: 24px; }
 .mt-gruppe > h2 { font-size: 15px; margin-bottom: 2px; }
 .mt-gruppe > h2 .mara-still { font-size: 12.5px; }
-.mt-gruppe.wartet { padding: 14px 16px 4px; border-radius: var(--m-r); border: 1px solid rgba(240, 113, 120, .4); background: rgba(240, 113, 120, .035); }
+.mt-gruppe.wartet { padding: 14px 16px 4px; border-radius: var(--m-r); border: 1px solid rgba(229, 72, 77, .4); background: rgba(229, 72, 77, .06); }
 .mt-klappe { margin-top: 20px; }
 .mt-rr { display: grid; grid-template-columns: 56px minmax(0, 1fr) auto; gap: 10px; align-items: center; }
 .mt-rr-inhalt { display: grid; gap: 2px; min-width: 0; font-size: 13px; }
@@ -729,9 +729,9 @@ a.mp-name:hover { text-decoration: underline; }
    E-261 (29.09.2026): WHATSAPP-BREMSE — Chip „WhatsApp" und sein Aufklapper
    (ChefWaPause.tsx). Rot bei Pause oder Meta ROT, gelb bei Meta GELB.
    ═══════════════════════════════════════════════════════════════════════════ */
-.mara-chip.warn { border-color: rgba(242, 182, 76, .5); color: #F6D9A4; }
-.mara-wa.aus { border-color: rgba(240, 113, 120, .4); background: rgba(240, 113, 120, .05); }
-.mara-wa.warn { border-color: rgba(242, 182, 76, .4); background: rgba(242, 182, 76, .05); }
+.mara-chip.warn { border-color: rgba(245, 165, 36, .42); color: #8a5a00; }
+.mara-wa.aus { border-color: rgba(229, 72, 77, .4); background: rgba(229, 72, 77, .06); }
+.mara-wa.warn { border-color: rgba(245, 165, 36, .4); background: rgba(245, 165, 36, .06); }
 .mara-wa-knoepfe { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
 .mara-wa-knoepfe .kip-frage { color: var(--m-text-2); }
 .mara-wa-zahlen { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px 18px; margin: 14px 0 8px; }
@@ -753,7 +753,7 @@ a.mp-name:hover { text-decoration: underline; }
 .me-text { color: var(--m-text-2); line-height: 1.55; max-width: 78ch; }
 .me-belege { display: flex; flex-wrap: wrap; gap: 6px; }
 .me-belege .mp-chip { white-space: normal; }
-.mp-chip.rot { color: var(--m-krit); border-color: rgba(240, 113, 120, .4); }
+.mp-chip.rot { color: var(--m-krit); border-color: rgba(229, 72, 77, .4); }
 .me-zitat { margin: 0; padding: 7px 12px; border-left: 2px solid var(--m-linie-2); color: var(--m-text-2); font-size: 13px; line-height: 1.5; max-width: 78ch; }
 .me-zitat-wo { display: block; font-size: 11.5px; letter-spacing: .06em; text-transform: uppercase; color: var(--m-text-3); margin-bottom: 1px; }
 .me-liste { margin-top: 2px; padding-top: 6px; }
@@ -765,7 +765,7 @@ a.mp-name:hover { text-decoration: underline; }
 .me-knoepfe a.mara-knopf { display: inline-flex; align-items: center; text-decoration: none; }
 .me-spaeter { margin-left: 4px; }
 .me-ergebnis { display: flex; align-items: baseline; gap: 9px; margin: 2px 0 0; padding: 9px 12px; border-radius: 10px;
-  border: 1px solid rgba(61, 214, 140, .32); background: rgba(61, 214, 140, .06); color: var(--m-text); font-size: 13.5px; line-height: 1.5; }
+  border: 1px solid rgba(48, 164, 108, .32); background: rgba(48, 164, 108, .06); color: var(--m-text); font-size: 13.5px; line-height: 1.5; }
 .me-ergebnis.leise { border-color: var(--m-linie-2); background: var(--m-matt); color: var(--m-text-2); }
 .me-ergebnis .mara-punkt { transform: translateY(-1px); }
 .me-leer { padding: 22px 2px; font-size: 15px; color: var(--m-text-2); }
@@ -777,15 +777,15 @@ a.mp-name:hover { text-decoration: underline; }
 .me-verlauf-was b { font-weight: 400; color: var(--m-text); }
 .me-verlauf-ergebnis { color: var(--m-text-2); }
 /* E-397: Sammelkarte (gleiche Fälle, Häkchen zum Abwählen) und die Zeile „Heute N Entscheidungen, etwa M Minuten“. */
-.me-sammel { border-color: rgba(96, 165, 250, .38); }
+.me-sammel { border-color: rgba(0, 0, 0, .15); }
 .me-sammel-liste { list-style: none; margin: 0; padding: 0; max-height: 340px; overflow-y: auto; }
 .me-sammel-liste li { display: flex; flex-direction: column; gap: 1px; padding: 7px 0; border-top: 1px solid var(--m-linie); font-size: 13px; }
 .me-sammel-liste li:first-child { border-top: 0; }
 .me-sammel-liste label { display: inline-flex; align-items: center; gap: 9px; cursor: pointer; color: var(--m-text); }
-.me-sammel-liste label input { width: 16px; height: 16px; accent-color: #3b82f6; }
+.me-sammel-liste label input { width: 16px; height: 16px; accent-color: #1d1d1f; }
 .me-sammel-liste .mara-still { padding-left: 25px; line-height: 1.45; }
 .me-last .st-text > div { color: var(--m-text); }
-.me-last .me-warn { color: var(--m-warn, #fcd34d); }
+.me-last .me-warn { color: var(--m-warn, #8a5a00); }
 @media (max-width: 760px) {
   .me-knoepfe .mara-knopf:not(.text) { flex: 1 1 auto; justify-content: center; text-align: center; }
   .me-verlauf li { grid-template-columns: minmax(0, 1fr); }

@@ -1,37 +1,37 @@
 /* ═══ Bonitätsauswertung · Arbeitsliste (E-352, 14.10.2026) — Präfix .awl- ═══
    Ruhig wie die übrigen Chefbüro-Listen: Haarlinien, eine Akzentfarbe, Zahlen tabellarisch. */
-.awl { display: grid; gap: 12px; margin: 0 0 22px; padding: 16px 18px; border: 1px solid rgba(148, 163, 184, .16); border-radius: 16px; background: rgba(15, 23, 42, .28); color: #c9d4e5; }
-.awl h2 { margin: 0; font-size: 18px; font-weight: 500; color: #eef2f8; letter-spacing: -.01em; }
-.awl-still { margin: 2px 0 0; font-size: 12.5px; color: #8a9ab2; }
+.awl { display: grid; gap: 12px; margin: 0 0 22px; padding: 16px 18px; border: 1px solid rgba(0, 0, 0, .13); border-radius: 16px; background: #fff; color: #3a3a3c; }
+.awl h2 { margin: 0; font-size: 18px; font-weight: 500; color: #1d1d1f; letter-spacing: -.01em; }
+.awl-still { margin: 2px 0 0; font-size: 12.5px; color: #6e6e73; }
 .awl-leer { padding: 8px 0; }
 .awl-kopf { display: flex; justify-content: space-between; align-items: flex-end; gap: 12px; flex-wrap: wrap; }
 .awl-filter { display: flex; gap: 6px; flex-wrap: wrap; }
-.awl-filter button { min-height: 34px; padding: 6px 12px; border-radius: 99px; border: 1px solid rgba(148, 163, 184, .2); background: transparent; color: #a9b7cc; font: inherit; font-size: 12.5px; cursor: pointer; }
-.awl-filter button b { margin-left: 4px; font-weight: 600; color: #eef2f8; font-variant-numeric: tabular-nums; }
-.awl-filter button.an { background: rgba(40, 141, 250, .18); border-color: rgba(147, 197, 253, .45); color: #dbeafe; }
-.awl-filter button:focus-visible, .awl-auf:focus-visible { outline: 2px solid #93c5fd; outline-offset: 2px; }
+.awl-filter button { min-height: 34px; padding: 6px 12px; border-radius: 99px; border: 1px solid rgba(0, 0, 0, .13); background: transparent; color: #3a3a3c; font: inherit; font-size: 12.5px; cursor: pointer; }
+.awl-filter button b { margin-left: 4px; font-weight: 500; color: #1d1d1f; font-variant-numeric: tabular-nums; }
+.awl-filter button.an { background: rgba(0, 0, 0, .08); border-color: rgba(0, 0, 0, .34); color: #1d1d1f; }
+.awl-filter button:focus-visible, .awl-auf:focus-visible { outline: 2px solid #1d1d1f; outline-offset: 2px; }
 .awl-liste { list-style: none; margin: 0; padding: 0; display: grid; }
-.awl-liste li { display: grid; grid-template-columns: minmax(0, 1.4fr) auto auto auto; align-items: center; gap: 14px; padding: 10px 2px; border-top: 1px solid rgba(148, 163, 184, .12); }
+.awl-liste li { display: grid; grid-template-columns: minmax(0, 1.4fr) auto auto auto; align-items: center; gap: 14px; padding: 10px 2px; border-top: 1px solid rgba(0, 0, 0, .08); }
 .awl-wer { display: grid; gap: 1px; min-width: 0; }
-.awl-wer b { font-weight: 500; color: #eef2f8; font-size: 14px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.awl-wer b { font-weight: 500; color: #1d1d1f; font-size: 14px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .awl-haken { display: flex; gap: 10px; font-size: 12px; white-space: nowrap; }
-.awl-haken .ja { color: #a7f3d0; }
-.awl-haken .nein { color: #8a9ab2; }
-.awl-stand { font-size: 12px; padding: 3px 9px; border-radius: 99px; border: 1px solid rgba(148, 163, 184, .2); white-space: nowrap; }
-.awl-stand.s-bereit { border-color: rgba(147, 197, 253, .45); color: #dbeafe; }
-.awl-stand.s-beim_kunden { color: #a7f3d0; border-color: rgba(167, 243, 208, .35); }
+.awl-haken .ja { color: #1f7a50; }
+.awl-haken .nein { color: #6e6e73; }
+.awl-stand { font-size: 12px; padding: 3px 9px; border-radius: 99px; border: 1px solid rgba(0, 0, 0, .13); white-space: nowrap; }
+.awl-stand.s-bereit { border-color: rgba(0, 0, 0, .15); color: #1d1d1f; }
+.awl-stand.s-beim_kunden { color: #1f7a50; border-color: rgba(48, 164, 108, .35); }
 /* E-364: „wartet auf den Kartenlink“ — dieselbe Pille, hellblau gefüllt, damit sie in der Zeile zuerst ins Auge fällt. */
 .awl-marken { display: flex; gap: 6px; align-items: center; justify-content: flex-end; flex-wrap: wrap; }
-.awl-karte { font-size: 12px; padding: 3px 9px; border-radius: 99px; border: 1px solid rgba(125, 211, 252, .45); background: rgba(56, 189, 248, .14); color: #e0f2fe; white-space: nowrap; }
+.awl-karte { font-size: 12px; padding: 3px 9px; border-radius: 99px; border: 1px solid rgba(0, 0, 0, .15); background: rgba(0, 0, 0, .039); color: #1d1d1f; white-space: nowrap; }
 /* E-365: worauf die Auswertung beruht — bezahlt, im Paket (inklusive), nicht gekauft */
-.awl-grund { font-size: 12px; padding: 3px 9px; border-radius: 99px; border: 1px solid rgba(148, 163, 184, .35); color: #cbd5e1; white-space: nowrap; }
-.awl-grund.g-bezahlt { border-color: rgba(52, 211, 153, .45); color: #a7f3d0; background: rgba(16, 185, 129, .1); }
-.awl-grund.g-inklusive { border-color: rgba(147, 197, 253, .5); color: #dbeafe; background: rgba(40, 141, 250, .12); }
-.awl-alt { margin-top: 8px; font-size: 13px; color: #dbeafe; }
-.awl-mehr { justify-self: start; min-height: 34px; padding: 6px 14px; border-radius: 99px; border: 1px solid rgba(148, 163, 184, .2); background: transparent; color: #93c5fd; font: inherit; font-size: 12.5px; cursor: pointer; }
-.awl-mehr:focus-visible { outline: 2px solid #93c5fd; outline-offset: 2px; }
-.awl-auf { font-size: 13px; color: #93c5fd; text-decoration: none; white-space: nowrap; }
-@media (hover: hover) { .awl-auf:hover { text-decoration: underline; } .awl-filter button:hover, .awl-mehr:hover { border-color: rgba(147, 197, 253, .4); } }
+.awl-grund { font-size: 12px; padding: 3px 9px; border-radius: 99px; border: 1px solid rgba(0, 0, 0, .13); color: #3a3a3c; white-space: nowrap; }
+.awl-grund.g-bezahlt { border-color: rgba(48, 164, 108, .42); color: #1f7a50; background: rgba(48, 164, 108, .07); }
+.awl-grund.g-inklusive { border-color: rgba(0, 0, 0, .15); color: #1d1d1f; background: rgba(0, 0, 0, .035); }
+.awl-alt { margin-top: 8px; font-size: 13px; color: #1d1d1f; }
+.awl-mehr { justify-self: start; min-height: 34px; padding: 6px 14px; border-radius: 99px; border: 1px solid rgba(0, 0, 0, .13); background: transparent; color: #1d1d1f; font: inherit; font-size: 12.5px; cursor: pointer; }
+.awl-mehr:focus-visible { outline: 2px solid #1d1d1f; outline-offset: 2px; }
+.awl-auf { font-size: 13px; color: #1d1d1f; text-decoration: none; white-space: nowrap; }
+@media (hover: hover) { .awl-auf:hover { text-decoration: underline; } .awl-filter button:hover, .awl-mehr:hover { border-color: rgba(0, 0, 0, .15); } }
 @media (max-width: 760px) {
   .awl-liste li { grid-template-columns: minmax(0, 1fr) auto; }
   .awl-haken { grid-column: 1 / -1; order: 3; }

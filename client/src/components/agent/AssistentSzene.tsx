@@ -32,11 +32,20 @@
 // · Verdeckter Reiter: beide Schleifen pausieren (visibilitychange).
 // · Handy: ein Drittel der Partikel, Pixeldichte gedeckelt.
 // · Beim Abbau wird alles entsorgt (Geometrie, Materialien, Texturen, Renderer).
+//
+// ── E-567 (09.12.2026): DAS WESEN IM NEUEN OFFICE ──────────────────────────
+// Justin: „es soll nichts mehr Blaues geben – nur noch hochwertigstes Design“. Im neuen Office steht das Wesen in
+// EINER dunklen Graphit-Kachel fester Größe (die eine dunkle Stelle der Seite) — `ton="graphit"`: silbernes Licht
+// statt Blau, Kamera näher (Brustbild in der Kachel), weniger Partikel. Ohne `ton` bleibt alles wie bisher (Chefbüro).
+// Dazu für beide: Die Schleife pausiert auch, wenn die Szene aus dem Bild gerollt ist; bei „weniger Bewegung“ wird
+// nach jeder Größenänderung ein Bild nachgemalt (vorher war die Figur danach weg).
 // ═══════════════════════════════════════════════════════════════════════════
 import { useEffect, useRef } from "react";
 import * as THREE from "three";
 
 export type SzenenZustand = "idle" | "denkt" | "fuehrt_aus" | "fertig" | "fehler";
+/** „blau“ = die Bühne wie bisher (Chefbüro) · „graphit“ = silbernes Licht in der dunklen Kachel des neuen Office. */
+export type SzenenTon = "blau" | "graphit";
 
 /** Zielwerte je Zustand — die Schleife gleitet dorthin, nichts springt. */
 const ZIELE: Record<SzenenZustand, { tempo: number; zug: number; puls: number; glut: number; rot: number }> = {
@@ -71,7 +80,7 @@ const SKELETT: Kapsel[] = [
 /** Der Zeichenregen: FIAON-Vokabeln, nichts Fremdes. */
 const REGEN_ZEICHEN = "§0123456789DSGVOBDSGKSVCRIF€%";
 
-export default function AssistentSzene({ zustand }: { zustand: SzenenZustand }) {
+export default function AssistentSzene({ zustand, ton = "blau" }: { zustand: SzenenZustand; ton?: SzenenTon }) {
   const halter = useRef<HTMLDivElement | null>(null);
   const regenRef = useRef<HTMLCanvasElement | null>(null);
   const zustandRef = useRef<SzenenZustand>(zustand);
@@ -90,17 +99,27 @@ export default function AssistentSzene({ zustand }: { zustand: SzenenZustand }) 
 
     const ruhig = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const schmal = wurzel.clientWidth < 640;
-    const anzahl = schmal ? 9000 : 26000;
+    // E-567: In der Graphit-Kachel ist die Leinwand klein und die Kamera nah — weniger Partikel reichen (und sparen Kraft).
+    const graphit = ton === "graphit";
+    const anzahl = graphit ? (wurzel.clientWidth < 380 ? 6000 : 8000) : schmal ? 9000 : 26000;
 
     // ── Die 3D-Bühne ────────────────────────────────────────────────────────
     const szene = new THREE.Scene();
     const kamera = new THREE.PerspectiveCamera(38, 1, 0.1, 100);
     // Brustbild: Kopf oben, Brust in der Mitte, die Beine laufen unter dem Schleier aus.
-    kamera.position.set(0, 1.05, schmal ? 6.4 : 5.2);
-    kamera.lookAt(0, 0.95, 0);
+    // E-567: In der Kachel näher dran — Kopf und Oberkörper füllen sie, die Beine laufen unter dem Kachel-Schleier aus.
+    if (graphit) {
+      // E-567 Runde 1: Die Kamera steht etwas links — die Figur rückt nach rechts, die Schrift unten links liegt frei.
+      kamera.position.set(-0.6, 1.0, 5.0);
+      kamera.lookAt(-0.6, 0.86, 0);
+    } else {
+      kamera.position.set(0, 1.05, schmal ? 6.4 : 5.2);
+      kamera.lookAt(0, 0.95, 0);
+    }
 
     const renderer = new THREE.WebGLRenderer({ antialias: false, alpha: true, powerPreference: "high-performance" });
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, schmal ? 1.25 : 1.6));
+    // E-567: Die Kachel ist klein — dort darf die volle Schärfe (bis Pixeldichte 2) sein, ohne dass es teuer wird.
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, graphit ? 2 : schmal ? 1.25 : 1.6));
     renderer.setClearColor(0x000000, 0);
     wurzel.appendChild(renderer.domElement);
 
@@ -155,9 +174,11 @@ export default function AssistentSzene({ zustand }: { zustand: SzenenZustand }) 
     }
     const geometrie = new THREE.BufferGeometry();
     geometrie.setAttribute("position", new THREE.BufferAttribute(positionen, 3));
+    // E-567: „graphit“ = silbernes Licht (kein Blau); sonst die bisherige Farbe.
+    const grundFarbe = graphit ? "#ececf1" : "#5aa0ff";
     const punktMaterial = new THREE.PointsMaterial({
-      color: new THREE.Color("#5aa0ff"),
-      size: schmal ? 0.022 : 0.016,
+      color: new THREE.Color(grundFarbe),
+      size: graphit ? 0.021 : schmal ? 0.022 : 0.016,
       transparent: true,
       opacity: 0.85,
       depthWrite: false,
@@ -174,8 +195,8 @@ export default function AssistentSzene({ zustand }: { zustand: SzenenZustand }) 
     if (gl2d) {
       const verlauf = gl2d.createRadialGradient(64, 64, 0, 64, 64, 64);
       verlauf.addColorStop(0, "rgba(255,255,255,.95)");
-      verlauf.addColorStop(0.18, "rgba(160,205,255,.7)");
-      verlauf.addColorStop(0.5, "rgba(60,120,255,.18)");
+      verlauf.addColorStop(0.18, graphit ? "rgba(236,236,242,.62)" : "rgba(160,205,255,.7)");
+      verlauf.addColorStop(0.5, graphit ? "rgba(200,200,208,.14)" : "rgba(60,120,255,.18)");
       verlauf.addColorStop(1, "rgba(0,0,0,0)");
       gl2d.fillStyle = verlauf;
       gl2d.fillRect(0, 0, 128, 128);
@@ -187,8 +208,8 @@ export default function AssistentSzene({ zustand }: { zustand: SzenenZustand }) 
     glut.scale.setScalar(0.6);
     szene.add(glut);
 
-    const blau = new THREE.Color("#5aa0ff");
-    const rotTon = new THREE.Color("#ff5a6a");
+    const blau = new THREE.Color(grundFarbe);
+    const rotTon = new THREE.Color(graphit ? "#ff6b6b" : "#ff5a6a");
     const farbe = new THREE.Color();
 
     // ── Der Matrix-Grund (2D) ───────────────────────────────────────────────
@@ -203,9 +224,9 @@ export default function AssistentSzene({ zustand }: { zustand: SzenenZustand }) 
     const regenBild = () => {
       if (!regen) return;
       const b = regenLeinwand.width, h = regenLeinwand.height;
-      regen.fillStyle = "rgba(3,8,22,.12)";
+      regen.fillStyle = graphit ? "rgba(18,18,20,.12)" : "rgba(3,8,22,.12)";
       regen.fillRect(0, 0, b, h);
-      regen.fillStyle = "#5b9bff";
+      regen.fillStyle = graphit ? "#d1d1d6" : "#5b9bff";
       regen.font = `${schrift}px ui-monospace, Menlo, monospace`;
       for (let i = 0; i < spalten.length; i += 1) {
         const z = REGEN_ZEICHEN[Math.floor(Math.random() * REGEN_ZEICHEN.length)];
@@ -222,6 +243,9 @@ export default function AssistentSzene({ zustand }: { zustand: SzenenZustand }) 
       kamera.aspect = b / h;
       kamera.updateProjectionMatrix();
       regenMessen();
+      // E-567: Bei „weniger Bewegung“ läuft keine Schleife — nach einer Größenänderung sofort ein Bild nachmalen,
+      // sonst bleibt die Leinwand leer (vorher war die Figur nach Leiste auf/zu weg).
+      if (ruhig) renderer.render(szene, kamera);
     };
     messen();
 
@@ -285,18 +309,28 @@ export default function AssistentSzene({ zustand }: { zustand: SzenenZustand }) 
     // Reduzierte Bewegung: genau EIN Bild, dann Stille.
     raf = requestAnimationFrame(bild);
 
-    const sichtbarkeit = () => {
+    // Die Schleife läuft nur, wenn man sie sehen kann: Reiter sichtbar UND die Szene im Bild (E-567: auch aus dem Bild
+    // gerollt → Pause; vorher rechnete sie beim Lesen weiter).
+    let reiterSichtbar = document.visibilityState !== "hidden";
+    let imBild = true;
+    const weiter = () => {
       if (ruhig) return;
-      if (document.visibilityState === "hidden") {
+      const soll = reiterSichtbar && imBild;
+      if (!soll && laeuft) {
         laeuft = false;
         cancelAnimationFrame(raf);
-      } else if (!laeuft) {
+      } else if (soll && !laeuft) {
         laeuft = true;
         letztes = performance.now();
         raf = requestAnimationFrame(bild);
       }
     };
+    const sichtbarkeit = () => { reiterSichtbar = document.visibilityState !== "hidden"; weiter(); };
     document.addEventListener("visibilitychange", sichtbarkeit);
+    const imBildBeobachter = typeof IntersectionObserver !== "undefined"
+      ? new IntersectionObserver((eintraege) => { imBild = eintraege.some((e) => e.isIntersecting); weiter(); })
+      : null;
+    imBildBeobachter?.observe(wurzel);
 
     const beobachter = new ResizeObserver(messen);
     beobachter.observe(wurzel);
@@ -305,6 +339,7 @@ export default function AssistentSzene({ zustand }: { zustand: SzenenZustand }) 
       laeuft = false;
       cancelAnimationFrame(raf);
       document.removeEventListener("visibilitychange", sichtbarkeit);
+      imBildBeobachter?.disconnect();
       beobachter.disconnect();
       geometrie.dispose();
       punktMaterial.dispose();

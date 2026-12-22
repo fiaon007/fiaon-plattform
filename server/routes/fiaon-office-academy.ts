@@ -298,6 +298,35 @@ router.post("/agent/academy/simulator", requireAgent, async (req: AgentRequest, 
 // ═══════════════════════════════════════════════════════════════════════════
 interface SitzungsFrage { id: string; reihenfolge: number[] }
 
+// ── JSONB-FALLE (E-238, hier offen seit 24.09.2026, behoben 22.12.2026 mit E-620) ─────────────────────────────
+// `${JSON.stringify(x)}::jsonb` speicherte die Fragen als JSON-TEXT (jsonb_typeof = 'string'). Gelesen kam ein String
+// zurück → `fragen.find is not a function` → jede Antwort und jeder Abschluss 500: niemand konnte die Prüfung bestehen
+// (in Produktion blieben Versuche auf „läuft“ hängen). Jetzt: schreiben mit sqlPool.json, lesen tolerant (alte Zeilen).
+function jsonbWert(wert: unknown): unknown {
+  if (typeof wert !== "string") return wert;
+  try { return JSON.parse(wert); } catch { return null; }
+}
+function sitzungsFragen(wert: unknown): SitzungsFrage[] {
+  const w = jsonbWert(wert);
+  return Array.isArray(w) ? (w as SitzungsFrage[]) : [];
+}
+function sitzungsAntworten(wert: unknown): Record<string, { a: number | null; t: number }> {
+  const w = jsonbWert(wert);
+  return w && typeof w === "object" && !Array.isArray(w) ? { ...(w as Record<string, { a: number | null; t: number }>) } : {};
+}
+
+/**
+ * Die gewählte Antwort aus dem Aufruf lesen. `null`, `undefined`, leer, keine ganze Zahl oder negativ
+ * heißt: keine Antwort. (Number(null) und Number("") sind 0 — genau das war der Fehler.)
+ */
+export function pruefungsAntwortLesen(roh: unknown): number | null {
+  if (roh == null || typeof roh === "boolean") return null;
+  const text = typeof roh === "number" ? null : String(roh).trim();
+  if (text === "") return null;
+  const n = typeof roh === "number" ? roh : Number(text);
+  return Number.isInteger(n) && n >= 0 ? n : null;
+}
+
 router.post("/agent/academy/pruefung/start", requireAgent, async (req: AgentRequest, res: Response) => {
   try {
     await ensureAcademyLehrgang();
@@ -308,8 +337,8 @@ router.post("/agent/academy/pruefung/start", requireAgent, async (req: AgentRequ
     if (lage.laufend) {
       // laufende Sitzung fortsetzen
       const [s] = (await sqlPool`SELECT id, fragen, antworten, gestartet_am FROM fiaon_academy_pruefungen WHERE id = ${lage.laufend.id}`) as any[];
-      const fragen = (s.fragen as SitzungsFrage[]).map((f) => { const q = PRUEFUNGS_POOL.find((p) => p.id === f.id)!; return { id: q.id, frage: q.frage, antworten: f.reihenfolge.map((i) => q.antworten[i]) }; });
-      const beantwortet = Object.keys(s.antworten || {});
+      const fragen = sitzungsFragen(s.fragen).map((f) => { const q = PRUEFUNGS_POOL.find((p) => p.id === f.id)!; return { id: q.id, frage: q.frage, antworten: f.reihenfolge.map((i) => q.antworten[i]) }; });
+      const beantwortet = Object.keys(sitzungsAntworten(s.antworten));
       await sqlPool`UPDATE fiaon_academy_pruefungen SET gestellt_am = NOW() WHERE id = ${s.id}`;
       return res.json({ ok: true, sitzung: Number(s.id), fragen, beantwortet, gestartetAm: new Date(s.gestartet_am).toISOString(), regeln: lage.regeln, fortgesetzt: true });
     }
@@ -317,7 +346,7 @@ router.post("/agent/academy/pruefung/start", requireAgent, async (req: AgentRequ
     if (lage.versucheFrei <= 0) return res.status(429).json({ ok: false, error: `Höchstens ${PRUEFUNG_VERSUCHE_JE_WOCHE} Versuche je Woche.` });
     const gezogen = pruefungZiehen(PRUEFUNG_FRAGEN);
     const sitzung: SitzungsFrage[] = gezogen.map((q) => ({ id: q.id, reihenfolge: mischen(q.antworten.map((_, i) => i)) }));
-    const [s] = (await sqlPool`INSERT INTO fiaon_academy_pruefungen (agent_id, fragen, gestellt_am) VALUES (${me}, ${JSON.stringify(sitzung)}::jsonb, NOW()) RETURNING id, gestartet_am`) as any[];
+    const [s] = (await sqlPool`INSERT INTO fiaon_academy_pruefungen (agent_id, fragen, gestellt_am) VALUES (${me}, ${sqlPool.json(sitzung as any)}, NOW()) RETURNING id, gestartet_am`) as any[];
     const fragen = sitzung.map((f) => { const q = PRUEFUNGS_POOL.find((p) => p.id === f.id)!; return { id: q.id, frage: q.frage, antworten: f.reihenfolge.map((i) => q.antworten[i]) }; });
     res.json({ ok: true, sitzung: Number(s.id), fragen, beantwortet: [], gestartetAm: new Date(s.gestartet_am).toISOString(), regeln: lage.regeln, fortgesetzt: false });
   } catch (err) { console.error("[ACADEMY] pruefung start:", err); res.status(500).json({ ok: false, error: "Serverfehler" }); }
@@ -327,18 +356,21 @@ router.post("/agent/academy/pruefung/antwort", requireAgent, async (req: AgentRe
   try {
     await ensureAcademyLehrgang();
     const me = req.agent!.id;
-    const id = Number(req.body?.sitzung), frageId = String(req.body?.frageId || ""), antwort = Number(req.body?.antwort), tabwechsel = Math.max(0, Math.min(999, Number(req.body?.tabwechsel) || 0));
+    // Unbeantwortet bleibt unbeantwortet (22.12.2026): Läuft die Zeit einer Frage ab, schickt das Office
+    // `antwort: null`. Vorher machte Number(null) daraus 0 = „Antwort 1 gewählt“ — und war sie zufällig
+    // richtig, gab es einen Punkt. Jetzt zählt nur eine echte ganze Zahl im Bereich der Antworten.
+    const id = Number(req.body?.sitzung), frageId = String(req.body?.frageId || ""), antwort = pruefungsAntwortLesen(req.body?.antwort), tabwechsel = Math.max(0, Math.min(999, Number(req.body?.tabwechsel) || 0));
     const [s] = (await sqlPool`SELECT id, fragen, antworten, gestellt_am, gestartet_am, status FROM fiaon_academy_pruefungen WHERE id = ${id} AND agent_id = ${me}`) as any[];
     if (!s || s.status !== "laeuft") return res.status(404).json({ ok: false, error: "Keine laufende Prüfung." });
     if (sekundenSeit(s.gestartet_am) > PRUEFUNG_SEKUNDEN_GESAMT + 5) { await sqlPool`UPDATE fiaon_academy_pruefungen SET status = 'zeit' WHERE id = ${id}`; return res.status(410).json({ ok: false, error: "Die Gesamtzeit ist abgelaufen.", abgelaufen: true }); }
-    const fragen = s.fragen as SitzungsFrage[]; const f = fragen.find((x) => x.id === frageId);
+    const fragen = sitzungsFragen(s.fragen); const f = fragen.find((x) => x.id === frageId);
     if (!f) return res.status(400).json({ ok: false, error: "Unbekannte Frage." });
-    const antworten = (s.antworten || {}) as Record<string, { a: number | null; t: number }>;
+    const antworten = sitzungsAntworten(s.antworten);
     if (antworten[frageId]) return res.json({ ok: true, bereits: true });
     const vergangen = s.gestellt_am ? sekundenSeit(s.gestellt_am) : 0;
     const zuSpaet = vergangen > PRUEFUNG_SEKUNDEN_JE_FRAGE + 5;
-    antworten[frageId] = { a: zuSpaet || !Number.isInteger(antwort) ? null : antwort, t: vergangen };
-    await sqlPool`UPDATE fiaon_academy_pruefungen SET antworten = ${JSON.stringify(antworten)}::jsonb, gestellt_am = NOW(), tabwechsel = GREATEST(tabwechsel, ${tabwechsel}) WHERE id = ${id}`;
+    antworten[frageId] = { a: zuSpaet || antwort == null || antwort >= f.reihenfolge.length ? null : antwort, t: vergangen };
+    await sqlPool`UPDATE fiaon_academy_pruefungen SET antworten = ${sqlPool.json(antworten as any)}, gestellt_am = NOW(), tabwechsel = GREATEST(tabwechsel, ${tabwechsel}) WHERE id = ${id}`;
     res.json({ ok: true, zuSpaet, beantwortet: Object.keys(antworten).length, gesamt: fragen.length });
   } catch (err) { console.error("[ACADEMY] pruefung antwort:", err); res.status(500).json({ ok: false, error: "Serverfehler" }); }
 });
@@ -351,7 +383,8 @@ router.post("/agent/academy/pruefung/abschluss", requireAgent, async (req: Agent
     const [s] = (await sqlPool`SELECT id, fragen, antworten, gestartet_am, status, tabwechsel FROM fiaon_academy_pruefungen WHERE id = ${id} AND agent_id = ${me}`) as any[];
     if (!s) return res.status(404).json({ ok: false, error: "Prüfung nicht gefunden." });
     if (s.status !== "laeuft") return res.status(409).json({ ok: false, error: "Diese Prüfung ist bereits abgeschlossen." });
-    const fragen = s.fragen as SitzungsFrage[]; const antworten = (s.antworten || {}) as Record<string, { a: number | null; t: number }>;
+    const fragen = sitzungsFragen(s.fragen); const antworten = sitzungsAntworten(s.antworten);
+    if (!fragen.length) return res.status(409).json({ ok: false, error: "Diese Prüfung hat keine lesbaren Fragen. Bitte neu starten." });
     let punkte = 0;
     const details = fragen.map((f) => { const q = PRUEFUNGS_POOL.find((p) => p.id === f.id)!; const a = antworten[f.id]?.a; const richtig = a != null && f.reihenfolge[a] === q.richtig; if (richtig) punkte++; return { id: f.id, kapitel: q.kapitel, richtig, beantwortet: a != null }; });
     const gesamt = fragen.length; const bestanden = punkte / gesamt >= PRUEFUNG_SCHWELLE;

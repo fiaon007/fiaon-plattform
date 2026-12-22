@@ -10,8 +10,8 @@
 //          da was tippen“ (englische Tätigkeitsbeschreibung, 19.12.2026, 17:05).
 //
 // EINE Stelle für beide Seiten (Server und Office/Chefbüro):
-//   · die festen Partner-Links (Airwallex: der US-Link — der Standard-Link
-//     …/fyhj2po6ysq8 führt auf die UK-Anmeldung und ist für US-LLCs falsch);
+//   · die festen Partner-Links (Airwallex: seit 22.12.2026 nur noch der Standard-Link
+//     …/fyhj2po6ysq8; der frühere US-Link ist entfernt);
 //   · was im Office auf den Knöpfen steht (Airwallex = KONTO, Mercury = KREDITKARTE);
 //   · die reinen Regeln, die der Server vor dem Senden prüft und der Prüfstand
 //     scripts/pruef-e606-konto-mail.ts festhält:
@@ -27,8 +27,8 @@
 export type KontoAnbieter = "airwallex" | "mercury";
 export const KONTO_ANBIETER: readonly KontoAnbieter[] = ["airwallex", "mercury"];
 
-/** Airwallex: eigener PartnerStack-Link → airwallex.com/us/50k-FX-free (US-Anmeldung). */
-export const AIRWALLEX_PARTNER_LINK = "https://partners.airwallex.com/fiaon-us";
+/** Airwallex: der Standard-Partnerlink. Er öffnet die britische Seite; „United States“ wählt der Klient bei der Anmeldung. */
+export const AIRWALLEX_PARTNER_LINK = "https://partners.airwallex.com/fyhj2po6ysq8";
 /** Mercury: Partnerseite für die Mercury IO (die Karte läuft auf einem Mercury-Konto). */
 export const MERCURY_PARTNER_LINK = "https://mercury.com/partner/fiaonglobal";
 
@@ -84,7 +84,7 @@ export const KONTO_PARTNER: Readonly<Record<KontoAnbieter, KontoPartner>> = {
     anbieter: "airwallex", name: "Airwallex", art: "KONTO",
     knopf: "Konto eröffnen · Airwallex",
     wasIstEs: "US-Geschäftskonto der Gesellschaft (Airwallex)",
-    link: AIRWALLEX_PARTNER_LINK, linkText: "partners.airwallex.com/fiaon-us",
+    link: AIRWALLEX_PARTNER_LINK, linkText: "partners.airwallex.com/fyhj2po6ysq8",
     station: "konto", stationTitel: "US-Geschäftskonto",
     offenlegung: "Für Sie ist der Zugang kostenfrei; FIAON kann von Airwallex für die Eröffnung eine einmalige Vergütung erhalten, an unserem Honorar ändert das nichts.",
     verlaufArt: "konto_mail_airwallex",

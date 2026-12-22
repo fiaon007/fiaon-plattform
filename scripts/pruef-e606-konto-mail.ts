@@ -44,8 +44,11 @@ const mail = (a: "airwallex" | "mercury", extra: Partial<Parameters<typeof K.kon
 
 // ── A ───────────────────────────────────────────────────────────────────────
 abschnitt("A  Feste Werte");
-ok(S.AIRWALLEX_PARTNER_LINK === "https://partners.airwallex.com/fiaon-us", "Airwallex-Link ist der US-Link (…/fiaon-us)");
-ok(!/fyhj2po6ysq8/.test(datei("shared/fiaon-konto-partner.ts").replace(/^\/\/.*$/gm, "").replace(/\/\*[\s\S]*?\*\//g, "")) && !/fyhj2po6ysq8/.test(datei("server/lib/fiaon-global-konto-mail.ts")), "der UK-Standardlink kommt im Code nicht vor (nur im Kommentar als Warnung)");
+ok(S.AIRWALLEX_PARTNER_LINK === "https://partners.airwallex.com/fyhj2po6ysq8", "Airwallex-Link ist der Standard-Partnerlink (seit 22.12.2026)");
+{ const m = mail("airwallex"); const quelle = datei("shared/fiaon-konto-partner.ts") + datei("server/lib/fiaon-global-konto-mail.ts");
+  ok(!/partners\.airwallex\.com\/fiaon-us/.test(quelle), "der entfernte US-Link steht nirgends mehr");
+  ok(!/50\.000 US-Dollar|gebührenfrei wechseln/i.test(m.html + m.text), "die Airwallex-Mail nennt die Wechsel-Aktion nicht mehr");
+  ok(/„United States“/.test(m.text), "die Airwallex-Mail sagt, dass „United States“ zu wählen ist"); }
 ok(S.MERCURY_PARTNER_LINK === "https://mercury.com/partner/fiaonglobal", "Mercury-Link fest abgelegt");
 ok(S.KONTO_PARTNER.airwallex.art === "KONTO" && S.KONTO_PARTNER.mercury.art === "KREDITKARTE", "Airwallex = KONTO, Mercury = KREDITKARTE");
 ok(S.KONTO_PARTNER.airwallex.knopf === "Konto eröffnen · Airwallex" && S.KONTO_PARTNER.mercury.knopf === "Kreditkarte beantragen · Mercury", "Knopftexte wie bestellt");

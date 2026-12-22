@@ -71,13 +71,12 @@ const TEXTE: Record<KontoAnbieter, MailTexte> = {
     vorteile: [
       ["Ein echtes US-Konto", "Eigene amerikanische Kontonummer mit Routing-Nummer – Ihre LLC empfängt Zahlungen per ACH und Überweisung wie jedes Unternehmen in den USA."],
       ["Weltweit überweisen", "Von Ihrem US-Konto überweisen Sie auch nach Europa und in über 130 Länder – etwa für Investitionen und Zahlungen an Ihre Partner."],
-      ["50.000 US-Dollar gebührenfrei wechseln", "Ihre ersten 50.000 US-Dollar beim Währungswechsel kosten keine Gebühr – im ersten Monat nach der Freischaltung, eine Aktion von Airwallex."],
       ["Firmenkarten mit Kreditrahmen", "Virtuelle und physische Firmenkarten für Ihre Ausgaben; nach Prüfung durch Airwallex ist ein Kreditrahmen für Ihre Karten möglich."],
     ],
-    bonus: "Ihre ersten 50.000 US-Dollar beim Währungswechsel kosten keine Gebühr – im ersten Monat nach der Freischaltung, eine Aktion von Airwallex.",
+    bonus: "", // keine Aktion; den Kasten zeigt nur die Mercury-Mail
     schritte: [
-      ["Link öffnen und auf „Sign-up“ tippen", "Erscheint oben der Hinweis „Switch to the EU site“, bleiben Sie bitte auf der US-Seite."],
-      ["Mit Ihrer E-Mail registrieren", "Bei der Frage, wo Ihre Gesellschaft registriert ist, wählen Sie „United States“."],
+      ["Link öffnen und auf „Sign-up“ tippen", "Es öffnet sich die britische Seite von Airwallex. Das Land Ihrer Gesellschaft wählen Sie im nächsten Schritt."],
+      ["Mit Ihrer E-Mail registrieren", "Bei der Frage, wo Ihre Gesellschaft registriert ist, wählen Sie „United States“. Fehlt diese Auswahl, antworten Sie uns bitte kurz, bevor Sie weitermachen."],
       ["Firmendaten eintragen", "Genau so, wie sie unten stehen – die Beschreibung der Tätigkeit einfach kopieren. Als private Anschrift Ihre heutige Wohnadresse."],
       ["Unterlagen hochladen", "Die Firmenunterlagen hängen an dieser Mail. Dazu Ihr Reisepass oder Ihre Identitätskarte."],
       ["Selfie-Check und absenden", "Ein kurzer Abgleich am Handy, dann ist der Antrag unterwegs."],

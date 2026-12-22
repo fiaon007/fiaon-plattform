@@ -521,7 +521,8 @@ export async function academyUebersicht() {
     const p = pruefungen.find((x) => Number(x.agent_id) === Number(a.id));
     const z = zertifikate.find((x) => Number(x.agent_id) === Number(a.id));
     const zeitMin = Math.round(meine.reduce((n, s) => n + s.zeit, 0) / 60);
-    return { id: Number(a.id), name: a.name, rolle: a.rolle, prozent: u.prozent, kapitelBestanden: u.kapitel.filter((k) => k.testBestanden).length, kapitelGesamt: LEHRPLAN.length, zeitMinuten: zeitMin,
+    // angefangen (22.12.2026, für die Schulungsseite im Office): mindestens einen Schritt der Ausbildung geöffnet.
+    return { id: Number(a.id), name: a.name, rolle: a.rolle, angefangen: meine.length > 0, prozent: u.prozent, kapitelBestanden: u.kapitel.filter((k) => k.testBestanden).length, kapitelGesamt: LEHRPLAN.length, zeitMinuten: zeitMin,
       pruefung: p ? { punkte: Number(p.punkte ?? 0), gesamt: Number(p.gesamt ?? 0), bestanden: !!p.bestanden, am: p.beendet_am, tabwechsel: Number(p.tabwechsel || 0) } : null,
       zertifikat: z ? { nummer: z.nummer, am: z.bestanden_am, punkte: Number(z.punkte), gesamt: Number(z.gesamt) } : null };
   });

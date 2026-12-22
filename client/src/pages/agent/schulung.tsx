@@ -42,6 +42,24 @@ const pruefText = (m: any) => m.pruefungBestanden
   ? `Prüfung bestanden${m.zertifikatAm ? ` (${tag(m.zertifikatAm)})` : ""}`
   : m.pruefungsVersuche ? `Prüfung: ${m.pruefungsVersuche} Versuch(e), noch nicht bestanden` : "Prüfung noch nicht begonnen";
 
+/** Die Office-Übersicht der Ausbildung in die Form der Team-Karte bringen (Satz je Mensch, „angefangen“, Hinweis). */
+function teamStandAusUebersicht(j: any): { mitarbeiter: any[]; hinweis: string } | null {
+  if (!Array.isArray(j?.mitarbeiter)) return null;
+  const mitarbeiter = j.mitarbeiter.map((m: any) => {
+    const angefangen = !!m.angefangen || Number(m.prozent) > 0 || Number(m.kapitelBestanden) > 0;
+    const gesamt = Number(m.kapitelGesamt) || 10;
+    return {
+      ...m,
+      angefangen,
+      kurz: m.zertifikat
+        ? `Ausbildung: ${gesamt}/${gesamt} Kapitel · Prüfung bestanden`
+        : `Ausbildung: ${Number(m.kapitelBestanden) || 0}/${gesamt} Kapitel · ${Number(m.prozent) || 0} %`,
+    };
+  });
+  const dabei = mitarbeiter.filter((m: any) => m.angefangen).length;
+  return { mitarbeiter, hinweis: `${dabei} von ${mitarbeiter.length} haben die Ausbildung geöffnet.` };
+}
+
 export default function AgentSchulungPage() {
   return <AgentShell><SchulungInnen /></AgentShell>;
 }
@@ -105,10 +123,13 @@ function SchulungInnen() {
   useEffect(() => {
     document.title = "Schulung — FIAON Team";
     void academyLaden();
-    // Der Team-Stand — dieselbe Route wie die Team-Zentrale.
-    void fetch("/api/fiaon/admin/academy/stand", { credentials: "include" })
+    // Der Team-Stand aus der Office-Quelle (22.12.2026). VORHER /admin/academy/stand — die Verwaltungs-Route
+    // antwortet mit Office-Anmeldung 403, die Kachel zeigte „–“. Und sie zählte die alten Reisen; das Team lernt
+    // heute in den 10 Kapiteln der Ausbildung. /agent/academy/uebersicht liefert genau das (dieselben aktiven
+    // Mitarbeiter ohne Testkonten), für Vertriebsleitung und Admin — dieselben Rechte wie vorher.
+    void fetch("/api/fiaon/agent/academy/uebersicht", { credentials: "include" })
       .then((r) => r.json())
-      .then((j) => setStand(j?.ok ? j : null))
+      .then((j) => setStand(j?.ok ? teamStandAusUebersicht(j) : null))
       .catch(() => {})
       .finally(() => setStandGeladen(true));
     void freigabenLaden();

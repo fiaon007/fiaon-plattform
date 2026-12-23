@@ -42,7 +42,7 @@ import { GLOBAL_PAKETE, GLOBAL_PFLICHTHINWEIS, GLOBAL_ROLLEN, GLOBAL_GELD_ZURUEC
 import { GLOBAL_SCHLAGZEILEN } from "../shared/fiaon-global-schlagzeilen";
 import { SEO_SEITEN } from "../shared/fiaon-seo-seiten";
 // 19.09.2026 (E-191): die Unterseiten, Landingpages, das Business-Menü und die Standorte.
-import { GLOBAL_SEITEN, LANDINGPAGES } from "../shared/fiaon-global-seiten";
+import { GLOBAL_SEITEN, LANDINGPAGES } from "../shared/fiaon-global-seiten/alle";
 import { GLOBAL_MENUE } from "../shared/fiaon-global-menue";
 import { GLOBAL_STANDORTE, GLOBAL_VERBUNDEN } from "../shared/fiaon-global-partner";
 // E-273 (02.10.2026): was der Kunde über das Startgespräch liest, das das System nach der Annahme bucht.

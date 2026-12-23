@@ -35,12 +35,12 @@ import { EIN_PRODUKT } from "@shared/fiaon-global-seiten/ein-produkt";
 import { VERKAUF_TEXTE } from "@shared/fiaon-global-verkauf";
 // E-510: Definitionssatz, Österreich-Fassung, die sechs Schritte, die festen Sätze und die Beträge — geholt, nie getippt.
 import { SAETZE_BETRAEGE, SCHRITTE_KOPF, satz, sechsSchritte, weitererSatz } from "@shared/fiaon-global-saetze";
-import { GLOBAL_SEITEN, GLOBAL_SEITEN_EN, type GlobalSeite } from "@shared/fiaon-global-seiten";
+import { GLOBAL_SEITEN, GLOBAL_SEITEN_EN, type GlobalSeite } from "@shared/fiaon-global-seiten/alle";
 import { SERIOES_SEITE } from "@shared/fiaon-serioes-seite";
 import { STAATEN_STAND_TEXT, STAATEN_ZUR_WAHL } from "@shared/fiaon-global-bundesstaaten";
 import { FIAON_FIRMA, FIAON_HOTLINES, fiaonVerwechslungSatz } from "@shared/fiaon-firma";
 import { SEO_BASIS, seoSeite } from "@shared/fiaon-seo-seiten";
-import { blockAlsText, GLOBAL_SEITE_WORTE } from "@shared/fiaon-global-seiten";
+import { blockAlsText, GLOBAL_SEITE_WORTE } from "@shared/fiaon-global-seiten/alle";
 import { businessArtikelPfad } from "@shared/fiaon-business-artikel";
 import { businessArtikel } from "./fiaon-business-artikel-liste";
 

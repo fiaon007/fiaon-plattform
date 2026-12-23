@@ -13,7 +13,7 @@
 import { pathToFileURL } from "node:url";
 import { resolve } from "node:path";
 import type { GlobalBlock, GlobalSeite } from "../shared/fiaon-global-seiten/typen";
-import { GLOBAL_SEITEN, GLOBAL_SEITEN_EN } from "../shared/fiaon-global-seiten";
+import { GLOBAL_SEITEN, GLOBAL_SEITEN_EN } from "../shared/fiaon-global-seiten/alle";
 import { globalWortPruefen, globalWortPruefenEn } from "../shared/fiaon-global-wortregeln";
 import { titelPixel, beschreibungPixel, TITEL_MAX_PX, BESCHREIBUNG_MAX_PX } from "../shared/fiaon-pixel";
 

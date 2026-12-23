@@ -1,0 +1,212 @@
+{
+ "code": "AR",
+ "name_de": "Arkansas",
+ "name_en": "Arkansas",
+ "slug": "arkansas",
+ "gruendung": {
+  "usd": 45,
+  "detail_de": "Certificate of Organization online. Auf Papier kostet es 50 $.",
+  "detail_en": "Certificate of Organization filed online. On paper it costs $50.",
+  "url": "https://www.sos.arkansas.gov/business-commercial-services-bcs/forms-fees/llc"
+ },
+ "laufend": {
+  "usd": 150,
+  "turnus": "jaehrlich",
+  "name": "Annual Franchise Tax Report",
+  "frist_de": "1. Mai",
+  "frist_en": "1 May",
+  "verzug_de": "25 $ Strafe plus tägliche Zinsen. Eine Verlängerung gibt es nicht, und solange etwas offen ist, nimmt der Staat keine anderen Anträge an.",
+  "verzug_en": "$25 penalty plus daily interest. Extensions are not available, and while anything is outstanding the state accepts no other filings.",
+  "url": "https://www.sos.arkansas.gov/uploads/bcs/LLC1_FT_2026.pdf"
+ },
+ "ausland": {
+  "usd": 300,
+  "name": "Application for Statement of Authority (Foreign LLC)",
+  "url": "https://www.sos.arkansas.gov/uploads/bcs/LLC_Fees1_1.pdf"
+ },
+ "express": {
+  "ja": false,
+  "de": "Die Gebührenordnung für LLCs enthält keine Eilbearbeitung.",
+  "en": "The LLC fee schedule contains no expedited service.",
+  "url": "https://www.sos.arkansas.gov/uploads/bcs/LLC_Fees1_1.pdf"
+ },
+ "veroeffentlichung": {
+  "pflicht": false,
+  "de": "",
+  "en": "",
+  "url": ""
+ },
+ "register": {
+  "inhaber": "teilweise",
+  "de": "Das Gründungsformular verlangt für die Franchise Tax mindestens eine Person mit Namen und Funktion (Mitglied oder Manager), nicht aber alle Eigentümer.",
+  "en": "For franchise tax purposes the formation document requires at least one person with name and title (member or manager), but not every owner.",
+  "url": "https://www.sos.arkansas.gov/uploads/bcs/LL-01_1.pdf"
+ },
+ "steuer": {
+  "koerperschaft": {
+   "kurz_de": "1 % bis 4,3 %",
+   "kurz_en": "1% to 4.3%",
+   "de": "Der höchste Satz gilt schon ab 11.000 $ Gewinn. Ab 1. Januar 2027 sinkt er auf 4,1 %.",
+   "en": "The top rate already applies above $11,000 of profit. From 1 January 2027 it falls to 4.1%.",
+   "url": "https://taxfoundation.org/data/all/state/state-corporate-income-tax-rates-brackets/"
+  },
+  "eigene": {
+   "ja": true,
+   "de": "Franchise Tax von 150 $ im Jahr, für jede LLC gleich, ohne Freibetrag und ohne Bezug zum Umsatz.",
+   "en": "Franchise tax of $150 a year, the same for every LLC, with no allowance and no link to turnover.",
+   "url": "https://www.sos.arkansas.gov/uploads/bcs/LLC1_FT_2026.pdf"
+  },
+  "einkommen": {
+   "kurz_de": "höchster Satz 3,7 %",
+   "kurz_en": "top rate 3.7%",
+   "url": "https://www.arkansashouse.org/news/post/35262/tax-cuts-passed-in-special-session/"
+  },
+  "umsatz": {
+   "kurz_de": "6,5 %",
+   "kurz_en": "6.5%",
+   "schnitt_de": "rund 9,48 % mit Gemeinden",
+   "schnitt_en": "around 9.48% including local taxes",
+   "url": "https://taxfoundation.org/data/all/state/2026-sales-tax-rates-midyear/"
+  }
+ },
+ "wirtschaft": [
+  {
+   "de": "Walmart, Tyson Foods, J.B. Hunt, Murphy USA und Dillard’s haben ihren Hauptsitz in Arkansas.",
+   "en": "Walmart, Tyson Foods, J.B. Hunt, Murphy USA and Dillard’s have their headquarters in Arkansas.",
+   "url": "https://www.arkansasedc.com/news-events/media-center/podcast/active-blogs/2022/06/08/five-arkansas-companies-make-2022-fortune-500-list"
+  },
+  {
+   "de": "Mississippi County im Nordosten ist laut Wirtschaftsförderung der größte Stahlstandort der USA.",
+   "en": "According to the state development agency, Mississippi County in the north-east is the largest steel-producing county in the US.",
+   "url": "https://www.arkansasedc.com/why-arkansas/key-industries"
+  },
+  {
+   "de": "Rund 52.900 Menschen arbeiten in Arkansas bei Firmen in ausländischem Mehrheitsbesitz. Deutschland zählt zu den wichtigsten Herkunftsländern neuer Projekte.",
+   "en": "Around 52,900 people in Arkansas work for majority foreign-owned companies. Germany is among the main countries of origin for new projects.",
+   "url": "https://www.trade.gov/sites/default/files/2026-08/Arkansas-508.pdf"
+  }
+ ],
+ "vorteile": {
+  "de": [
+   "Die Gründung kostet online nur 45 $.",
+   "Der höchste Satz der Einkommensteuer ist rückwirkend zum 1. Januar 2026 auf 3,7 % gesunken.",
+   "Der höchste Satz der Körperschaftsteuer sinkt zum 1. Januar 2027 von 4,3 % auf 4,1 %.",
+   "Die Franchise Tax ist ein fester Betrag von 150 $. Sie wächst nicht mit Umsatz oder Vermögen.",
+   "Seit dem 1. Januar 2026 erhebt der Staat auf Lebensmittel keine Umsatzsteuer mehr.",
+   "Walmart sitzt in Bentonville. Wer dort Lieferant werden will, ist mit einem Büro in Nordwest-Arkansas nah am Einkauf."
+  ],
+  "en": [
+   "Formation costs only $45 online.",
+   "The top personal income tax rate fell to 3.7%, backdated to 1 January 2026.",
+   "The top corporate income tax rate falls from 4.3% to 4.1% on 1 January 2027.",
+   "The franchise tax is a fixed $150. It does not rise with turnover or assets.",
+   "Since 1 January 2026 the state has charged no sales tax on food.",
+   "Walmart is based in Bentonville. Anyone hoping to become a supplier is close to its buyers with an office in north-west Arkansas."
+  ]
+ },
+ "nachteile": {
+  "de": [
+   "Die 150 $ Franchise Tax fallen jedes Jahr an, auch ohne Umsatz. Sie laufen sogar weiter, wenn die LLC schon gestrichen wurde.",
+   "Im Schnitt kommen 9,48 % Umsatzsteuer zusammen, der vierthöchste Wert der USA.",
+   "Eine LLC aus einem anderen Staat zahlt für die Registrierung 300 $, also mehr als das Sechsfache der Online-Gründung.",
+   "Für den 1. Mai gibt es keine Verlängerung. Schon danach fallen 25 $ und Zinsen an.",
+   "Eine Eilbearbeitung steht nicht in der Gebührenordnung."
+  ],
+  "en": [
+   "The $150 franchise tax is due every year, even without turnover. It even continues after the LLC has been revoked.",
+   "Sales tax averages 9.48%, the fourth-highest figure in the US.",
+   "An LLC from another state pays $300 to register, more than six times the online formation fee.",
+   "There is no extension for the 1 May deadline. After that, $25 and interest are charged.",
+   "The fee schedule does not include an expedited service."
+  ]
+ },
+ "passt": {
+  "de": [
+   "Lieferanten von Walmart mit Büro in Bentonville",
+   "Lebensmittel, Verpackung oder Agrartechnik",
+   "Stahl- und Metallverarbeitung im Nordosten",
+   "Lager und Spedition entlang der großen Fernstraßen in Arkansas"
+  ],
+  "en": [
+   "Walmart suppliers with an office in Bentonville",
+   "Food, packaging or agricultural technology",
+   "Steel and metal processing in the north-east",
+   "Warehousing and haulage along the major roads in Arkansas"
+  ]
+ },
+ "passt_weniger": {
+  "de": [
+   "Ruhende Gesellschaften ohne Umsatz, weil die 150 $ trotzdem jedes Jahr fällig sind",
+   "Eine Delaware LLC, die nur kurz in Arkansas tätig ist, weil die Registrierung 300 $ kostet",
+   "Einzelhandel mit knapper Marge, weil im Schnitt 9,48 % Umsatzsteuer dazukommen"
+  ],
+  "en": [
+   "Dormant companies without turnover, because the $150 is still due every year",
+   "A Delaware LLC active in Arkansas only briefly, because registration costs $300",
+   "Low-margin retail, because sales tax adds an average of 9.48%"
+  ]
+ },
+ "besonderheit": {
+  "titel_de": "Die Franchise Tax läuft weiter, auch wenn die LLC gestrichen ist",
+  "titel_en": "The franchise tax continues even after revocation",
+  "de": "In Arkansas endet die Franchise Tax nicht von selbst. Wer seine LLC einfach liegen lässt, sammelt jedes Jahr 150 $ plus Strafe und Zinsen an. Beenden Sie die LLC deshalb sauber: mit dem Statement of Dissolution und dem letzten Franchise-Tax-Bericht.",
+  "en": "In Arkansas the franchise tax does not stop by itself. Anyone who simply abandons an LLC builds up $150 a year plus penalty and interest. So close the LLC properly, with the Statement of Dissolution and the final franchise tax report."
+ },
+ "fragen": [
+  {
+   "f_de": "Was kostet eine LLC in Arkansas?",
+   "a_de": "Die Gründung kostet online 45 $, auf Papier 50 $. Danach zahlen Sie jedes Jahr 150 $ Franchise Tax, fällig am 1. Mai. Bei Kartenzahlung online kommen dafür 5 $ dazu.",
+   "f_en": "How much does an LLC cost in Arkansas?",
+   "a_en": "Formation costs $45 online and $50 on paper. After that you pay $150 franchise tax every year, due on 1 May. Paying it online by card adds $5."
+  },
+  {
+   "f_de": "Wann ist die Franchise Tax in Arkansas fällig?",
+   "a_de": "Am 1. Mai, erstmals im Jahr nach der Gründung. Für LLCs sind es immer 150 $. Wer zu spät zahlt, zahlt 25 $ Strafe und tägliche Zinsen. Eine Verlängerung sieht das Gesetz nicht vor.",
+   "f_en": "When is the Arkansas franchise tax due?",
+   "a_en": "On 1 May, for the first time in the year after formation. For LLCs it is always $150. Late payers owe a $25 penalty and daily interest. The law does not provide for an extension."
+  },
+  {
+   "f_de": "Wie hoch ist die Einkommensteuer in Arkansas ab 2026?",
+   "a_de": "Der höchste Satz liegt seit dem 1. Januar 2026 bei 3,7 %. Das wurde im Mai 2026 beschlossen und gilt rückwirkend. Für Corporations sinkt der höchste Satz ab dem 1. Januar 2027 auf 4,1 %.",
+   "f_en": "What is the Arkansas income tax rate from 2026?",
+   "a_en": "The top rate has been 3.7% since 1 January 2026. It was passed in May 2026 and applies retroactively. For corporations the top rate falls to 4.1% from 1 January 2027."
+  }
+ ],
+ "quellen": [
+  {
+   "titel": "Arkansas Secretary of State — Formulare und Gebühren für LLCs",
+   "titel_en": "Arkansas Secretary of State — LLC forms and fees",
+   "url": "https://www.sos.arkansas.gov/business-commercial-services-bcs/forms-fees/llc"
+  },
+  {
+   "titel": "Arkansas Secretary of State — Gebührenordnung LLC (PDF)",
+   "titel_en": "Arkansas Secretary of State — LLC fee schedule (PDF)",
+   "url": "https://www.sos.arkansas.gov/uploads/bcs/LLC_Fees1_1.pdf"
+  },
+  {
+   "titel": "Arkansas Secretary of State — Franchise-Tax-Bericht 2026 für LLCs",
+   "titel_en": "Arkansas Secretary of State — 2026 LLC franchise tax report",
+   "url": "https://www.sos.arkansas.gov/uploads/bcs/LLC1_FT_2026.pdf"
+  },
+  {
+   "titel": "Arkansas Secretary of State — Franchise Tax",
+   "titel_en": "Arkansas Secretary of State — franchise tax",
+   "url": "https://www.sos.arkansas.gov/business-commercial-services-bcs/franchise-tax-report-forms"
+  },
+  {
+   "titel": "Arkansas House of Representatives — Steuersenkungen 2026",
+   "titel_en": "Arkansas House of Representatives — 2026 tax cuts",
+   "url": "https://www.arkansashouse.org/news/post/35262/tax-cuts-passed-in-special-session/"
+  },
+  {
+   "titel": "Arkansas DFA — Umsatzsteuersätze des Staats",
+   "titel_en": "Arkansas DFA — state sales tax rates",
+   "url": "https://www.dfa.arkansas.gov/office/taxes/excise-tax-administration/sales-use-tax/sales-use-tax-rates/state-sales-use-tax-rates/"
+  },
+  {
+   "titel": "Tax Foundation — Umsatzsteuersätze der US-Staaten, Stand 1. Juli 2026",
+   "titel_en": "Tax Foundation — state and local sales tax rates, as of 1 July 2026",
+   "url": "https://taxfoundation.org/data/all/state/2026-sales-tax-rates-midyear/"
+  }
+ ]
+}

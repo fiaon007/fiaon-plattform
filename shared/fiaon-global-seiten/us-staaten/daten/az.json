@@ -1,0 +1,203 @@
+{
+ "code": "AZ",
+ "name_de": "Arizona",
+ "name_en": "Arizona",
+ "slug": "arizona",
+ "gruendung": {
+  "usd": 50,
+  "detail_de": "Articles of Organization, normale Bearbeitung. Mit bevorzugter Bearbeitung sind es 85 $. Liegt der Statutory Agent außerhalb der zwei großen Landkreise, kommt eine Zeitungsanzeige dazu.",
+  "detail_en": "Articles of Organization, regular processing. Expedited processing brings it to $85. If the statutory agent is outside the two large counties, a newspaper notice is added.",
+  "url": "https://azcc.gov/docs/default-source/corps-files/fee-schedules/fee-schedule-llcs.pdf"
+ },
+ "laufend": {
+  "usd": 0,
+  "turnus": "keine",
+  "name": "",
+  "frist_de": "keine",
+  "frist_en": "none",
+  "verzug_de": "entfällt, weil es für LLCs keinen Jahresbericht gibt",
+  "verzug_en": "not applicable, as LLCs have no annual report",
+  "url": "https://azcc.gov/faqs/BusinessServicesFAQs"
+ },
+ "ausland": {
+  "usd": 150,
+  "name": "Foreign Registration Statement",
+  "url": "https://azcc.gov/docs/default-source/corps-files/fee-schedules/fee-schedule-llcs.pdf"
+ },
+ "express": {
+  "ja": true,
+  "de": "Bevorzugte Bearbeitung kostet 35 $ mehr. Dazu gibt es feste Zeiten: nächster Werktag 100 $, gleicher Tag 200 $, zwei Stunden 400 $.",
+  "en": "Expedited processing costs $35 more. There are also fixed turnaround times: next business day $100, same day $200, two hours $400.",
+  "url": "https://azcc.gov/corporations/accelerated-services"
+ },
+ "veroeffentlichung": {
+  "pflicht": true,
+  "de": "Innerhalb von sechzig Tagen nach der Eintragung muss eine Anzeige in drei aufeinanderfolgenden Ausgaben einer Zeitung im Landkreis des Statutory Agent erscheinen. Das entfällt, wenn der Agent in einem Landkreis mit mehr als 800.000 Einwohnern sitzt, also in Maricopa (Phoenix) oder Pima (Tucson). Dort trägt die Behörde die Gründung selbst in ihre Datenbank ein.",
+  "en": "Within sixty days of filing, a notice must appear in three consecutive issues of a newspaper in the statutory agent's county. This is not needed if the agent is in a county with more than 800,000 people, meaning Maricopa (Phoenix) or Pima (Tucson). There the Commission enters the formation in its own database.",
+  "url": "https://www.azleg.gov/ars/29/03201.htm"
+ },
+ "register": {
+  "inhaber": "ja",
+  "de": "Die Gründungsurkunde nennt bei Leitung durch Mitglieder alle Mitglieder mit Adresse, sonst die Manager und alle Mitglieder ab 20 %. Die Unterlagen sind online einsehbar.",
+  "en": "The articles list all members with addresses if the LLC is member-managed, otherwise the managers and every member holding 20% or more. Filings can be viewed online.",
+  "url": "https://www.azleg.gov/ars/29/03201.htm"
+ },
+ "steuer": {
+  "koerperschaft": {
+   "kurz_de": "4,9 %",
+   "kurz_en": "4.9%",
+   "de": "Ein fester Satz auf den in Arizona erzielten Gewinn. Er gilt für Corporations und LLCs, die sich so besteuern lassen.",
+   "en": "A flat rate on profit earned in Arizona. It applies to corporations and to LLCs that elect to be taxed as one.",
+   "url": "https://taxfoundation.org/data/all/state/state-corporate-income-tax-rates-brackets/"
+  },
+  "eigene": {
+   "ja": false,
+   "de": "Das Gebührenverzeichnis der Corporation Commission enthält keinen Jahresbetrag für LLCs.",
+   "en": "The Corporation Commission's fee schedule contains no yearly charge for LLCs.",
+   "url": "https://azcc.gov/docs/default-source/corps-files/fee-schedules/fee-schedule-llcs.pdf"
+  },
+  "einkommen": {
+   "kurz_de": "2,5 %",
+   "kurz_en": "2.5%",
+   "url": "https://taxfoundation.org/data/all/state/state-income-tax-rates-2026/"
+  },
+  "umsatz": {
+   "kurz_de": "5,6 %",
+   "kurz_en": "5.6%",
+   "schnitt_de": "rund 8,54 % mit Landkreisen und Städten",
+   "schnitt_en": "around 8.54% including county and city taxes",
+   "url": "https://taxfoundation.org/data/all/state/2026-sales-tax-rates-midyear/"
+  }
+ },
+ "wirtschaft": [
+  {
+   "de": "Der Chiphersteller TSMC investiert in Phoenix insgesamt 265 Mrd. $ in zwölf Anlagen.",
+   "en": "Chipmaker TSMC is investing a total of $265 billion in twelve facilities in Phoenix.",
+   "url": "https://www.phoenix.gov/newsroom/ced-news/tsmc-announces-additional--100-billion-investment-in-arizona.html"
+  },
+  {
+   "de": "Mexiko ist der größte Exportmarkt von Arizona. Deutschland steht mit 1,6 Mrd. $ auf Platz fünf.",
+   "en": "Mexico is Arizona's largest export market. Germany ranks fifth with $1.6 billion.",
+   "url": "https://ustr.gov/map/state-benefits/az"
+  },
+  {
+   "de": "Rund 145.100 Menschen arbeiten in Arizona bei Firmen in ausländischem Mehrheitsbesitz. Deutschland und die Schweiz zählen zu den wichtigsten Herkunftsländern neuer Projekte.",
+   "en": "Around 145,100 people in Arizona work for majority foreign-owned companies. Germany and Switzerland are among the main countries of origin for new projects.",
+   "url": "https://www.trade.gov/sites/default/files/2026-08/Arizona-508.pdf"
+  }
+ ],
+ "vorteile": {
+  "de": [
+   "Die Gründung kostet 50 $, und danach fällt für LLCs weder ein Jahresbericht noch eine Jahresgebühr an.",
+   "Die Einkommensteuer des Staats liegt für alle bei 2,5 %, ohne Stufen.",
+   "Die Körperschaftsteuer von 4,9 % ist ebenfalls ein einziger fester Satz.",
+   "Sitzt der Statutory Agent in Phoenix oder Tucson, entfällt die Zeitungsanzeige.",
+   "Gegen 400 $ Aufschlag bearbeitet die Behörde den Antrag in zwei Stunden.",
+   "Rund um Phoenix entsteht mit der Investition von TSMC über 265 Mrd. $ ein großer Markt für Zulieferer der Chipindustrie."
+  ],
+  "en": [
+   "Formation costs $50, and after that LLCs face neither an annual report nor a yearly fee.",
+   "The state's personal income tax is 2.5% for everyone, without brackets.",
+   "The corporate income tax of 4.9% is likewise a single flat rate.",
+   "If the statutory agent is based in Phoenix or Tucson, the newspaper notice is not needed.",
+   "For an extra $400 the Commission processes the filing within two hours.",
+   "TSMC's $265 billion investment is creating a large market around Phoenix for suppliers to the chip industry."
+  ]
+ },
+ "nachteile": {
+  "de": [
+   "Außerhalb der Landkreise Maricopa und Pima muss die Gründung in drei aufeinanderfolgenden Zeitungsausgaben erscheinen, und das innerhalb von sechzig Tagen.",
+   "Namen und Adressen der Mitglieder stehen in der Gründungsurkunde und sind öffentlich einsehbar.",
+   "An der Kasse kommen im Schnitt 8,54 % Umsatzsteuer dazu.",
+   "Eine LLC aus einem anderen Staat zahlt für die Registrierung 150 $, das Dreifache der Gründung."
+  ],
+  "en": [
+   "Outside Maricopa and Pima counties, the formation must appear in three consecutive newspaper issues, all within sixty days.",
+   "Members' names and addresses appear in the articles and are open to the public.",
+   "Sales tax adds an average of 8.54% at the till.",
+   "An LLC from another state pays $150 to register, three times the formation fee."
+  ]
+ },
+ "passt": {
+  "de": [
+   "Zulieferer und Dienstleister für die Chipwerke in Phoenix",
+   "Lager oder Versand im Großraum Phoenix",
+   "Handel mit Mexiko, dem größten Exportmarkt des Staats",
+   "Vermieter mit einer Immobilie in Scottsdale, Phoenix oder Tucson"
+  ],
+  "en": [
+   "Suppliers and service providers for the chip plants in Phoenix",
+   "Warehousing or shipping in the Phoenix area",
+   "Trade with Mexico, the state's largest export market",
+   "Landlords with property in Scottsdale, Phoenix or Tucson"
+  ]
+ },
+ "passt_weniger": {
+  "de": [
+   "Wer nicht möchte, dass Name und Adresse im Netz stehen",
+   "Gründer mit einem Statutory Agent in einem kleinen Landkreis, weil dann die Zeitungsanzeige dazukommt"
+  ],
+  "en": [
+   "Anyone who does not want their name and address online",
+   "Founders whose statutory agent is in a small county, because the newspaper notice is then required"
+  ]
+ },
+ "besonderheit": {
+  "titel_de": "Der Ort des Agents spart die Zeitungsanzeige",
+  "titel_en": "The agent's location removes the newspaper notice",
+  "de": "Arizona verlangt die Veröffentlichung jeder neuen LLC. Es kommt aber darauf an, wo der Statutory Agent sitzt. In Landkreisen mit mehr als 800.000 Einwohnern übernimmt die Behörde die Bekanntmachung in ihrer Datenbank. In allen anderen Landkreisen müssen Sie selbst eine Zeitung beauftragen.",
+  "en": "Arizona requires every new LLC to be made public. What matters is where the statutory agent is based. In counties with more than 800,000 people the Commission publishes the formation in its database. In all other counties you have to instruct a newspaper yourself."
+ },
+ "fragen": [
+  {
+   "f_de": "Was kostet eine LLC in Arizona?",
+   "a_de": "Die Gründung kostet 50 $, mit bevorzugter Bearbeitung 85 $. Einen Jahresbericht oder eine Jahresgebühr gibt es für LLCs nicht. Eine Zeitungsanzeige kommt nur dazu, wenn der Statutory Agent außerhalb von Maricopa oder Pima sitzt.",
+   "f_en": "How much does an LLC cost in Arizona?",
+   "a_en": "Formation costs $50, or $85 with expedited processing. LLCs have no annual report and no yearly fee. A newspaper notice is only added if the statutory agent is outside Maricopa or Pima county."
+  },
+  {
+   "f_de": "Muss man eine LLC in Arizona in der Zeitung veröffentlichen?",
+   "a_de": "Nur wenn der Statutory Agent in einem Landkreis mit höchstens 800.000 Einwohnern sitzt. Dann muss die Anzeige innerhalb von sechzig Tagen in drei aufeinanderfolgenden Ausgaben erscheinen. In Phoenix und Tucson übernimmt die Arizona Corporation Commission die Bekanntmachung in ihrer Datenbank.",
+   "f_en": "Do you have to publish an Arizona LLC in a newspaper?",
+   "a_en": "Only if the statutory agent is in a county with 800,000 people or fewer. The notice must then appear in three consecutive issues within sixty days. In Phoenix and Tucson the Arizona Corporation Commission publishes the formation in its database."
+  },
+  {
+   "f_de": "Braucht eine Arizona LLC einen Jahresbericht?",
+   "a_de": "Nein. Die Arizona Corporation Commission verlangt Jahresberichte nur von Corporations. Ändern sich Adresse, Agent, Manager oder Mitglieder, melden Sie das mit einer eigenen Änderung.",
+   "f_en": "Does an Arizona LLC need an annual report?",
+   "a_en": "No. The Arizona Corporation Commission requires annual reports from corporations only. If the address, agent, managers or members change, you report that in a separate filing."
+  }
+ ],
+ "quellen": [
+  {
+   "titel": "Arizona Corporation Commission — Gebührenordnung für LLCs (Stand 3/2026)",
+   "titel_en": "Arizona Corporation Commission — LLC fee schedule (rev. 3/2026)",
+   "url": "https://azcc.gov/docs/default-source/corps-files/fee-schedules/fee-schedule-llcs.pdf"
+  },
+  {
+   "titel": "Arizona Revised Statutes § 29-3201 — Gründung und Veröffentlichung",
+   "titel_en": "Arizona Revised Statutes § 29-3201 — formation and publication",
+   "url": "https://www.azleg.gov/ars/29/03201.htm"
+  },
+  {
+   "titel": "Arizona Corporation Commission — Fragen und Antworten",
+   "titel_en": "Arizona Corporation Commission — frequently asked questions",
+   "url": "https://azcc.gov/faqs/BusinessServicesFAQs"
+  },
+  {
+   "titel": "Arizona Corporation Commission — Eilbearbeitung",
+   "titel_en": "Arizona Corporation Commission — accelerated services",
+   "url": "https://azcc.gov/corporations/accelerated-services"
+  },
+  {
+   "titel": "Tax Foundation — Einkommensteuer der US-Staaten 2026",
+   "titel_en": "Tax Foundation — state individual income tax rates 2026",
+   "url": "https://taxfoundation.org/data/all/state/state-income-tax-rates-2026/"
+  },
+  {
+   "titel": "Tax Foundation — Umsatzsteuersätze der US-Staaten, Stand 1. Juli 2026",
+   "titel_en": "Tax Foundation — state and local sales tax rates, as of 1 July 2026",
+   "url": "https://taxfoundation.org/data/all/state/2026-sales-tax-rates-midyear/"
+  }
+ ]
+}

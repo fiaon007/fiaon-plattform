@@ -72,6 +72,11 @@ import { useAuftakt } from "@/components/site/global/auftakt/useAuftakt";
 import { auftaktPlan } from "@/components/site/global/auftakt/plan";
 import { AuftaktGegenstandBild } from "@/components/site/global/auftakt/register";
 import BlickPlatte from "@/components/site/global-seite/BlickPlatte";
+import FuerWider from "@/components/site/global-seite/FuerWider";
+import ChecklisteKarte from "@/components/site/global-seite/ChecklisteKarte";
+import StaatenKarte from "@/components/site/global-seite/StaatenKarte";
+import { staatSeiteLaden } from "@/lib/us-staat-laden";
+import { staatAusPfad } from "@shared/fiaon-global-seiten/us-staaten/liste";
 import GlobalVertrauen from "@/components/site/global/GlobalVertrauen";
 import SeitenWeg from "@/components/site/global-seite/SeitenWeg";
 import GespraechKarte from "@/components/site/global-seite/GespraechKarte";
@@ -81,7 +86,7 @@ import NotFound from "@/pages/not-found";
 import { GLOBAL_WOERTER } from "@/i18n/global";
 import { GLOBAL_SEITE_WOERTER } from "@/i18n/global-seite";
 import {
-  globalSeite, globalKrumen, globalInhalt, globalSprache, GLOBAL_SEITE_WORTE, type GlobalBlock, type GlobalSeite,
+  globalSeite, globalVerweis, globalKrumen, globalInhalt, globalSprache, GLOBAL_SEITE_WORTE, type GlobalBlock, type GlobalSeite,
 } from "@shared/fiaon-global-seiten";
 import { globalMenuePunkt } from "@shared/fiaon-global-menue";
 import type { GlobalSchluessel } from "@shared/fiaon-global";
@@ -120,9 +125,32 @@ export default function GlobalSeitePage() {
   const pfad = typeof window !== "undefined" ? window.location.pathname : "";
   const s = globalSeite(pfad);
   if (s) return <Seite s={s} />;
+  // E-629 (23.12.2026): eine der 48 Staatsseiten — ihr Text kommt als eigene kleine Datei (lib/us-staat-laden.ts).
+  if (staatAusPfad(pfad)) return <StaatsSeite pfad={pfad} />;
   // E-439 (27.10.2026): Kein Registereintrag? Dann vielleicht ein Artikel der Business-Redaktion.
   const artikel = businessArtikelAusPfad(pfad);
   return artikel ? <RedaktionsArtikel slug={artikel.slug} sp={artikel.sprache} /> : <NotFound />;
+}
+
+/** E-629: Während der Datensatz des Staats lädt, steht die ruhige Bühne — wie beim Redaktionsartikel. */
+function StaatsSeite({ pfad }: { pfad: string }) {
+  const [s, setS] = useState<GlobalSeite | null>(null);
+  const [fehlt, setFehlt] = useState(false);
+  useEffect(() => {
+    let vorbei = false;
+    staatSeiteLaden(pfad)?.then((x) => { if (!vorbei) setS(x); }).catch(() => { if (!vorbei) setFehlt(true); });
+    return () => { vorbei = true; };
+  }, [pfad]);
+  if (s) return <Seite s={s} />;
+  const sp: Sp = pfad.startsWith("/en/") ? "en" : "de";
+  // Ein Ladefehler heißt nicht „gibt es nicht“: Dann führt ein Knopf zum neuen Versuch.
+  return (
+    <Dunkel seite="business" sprache={sp} titel="FIAON Global" beschreibung="">
+      <div style={{ minHeight: "70vh", display: "grid", placeItems: "center" }}>
+        {fehlt && <button type="button" className="fg-knopf" onClick={() => window.location.reload()}>{sp === "en" ? "Load the page again" : "Seite neu laden"}</button>}
+      </div>
+    </Dunkel>
+  );
 }
 
 // ── Ein Artikel der Business-Redaktion im Kleid der Unterseiten (E-439, 27.10.2026) ──
@@ -478,13 +506,13 @@ function Seite({ s, redaktionLand }: { s: GlobalSeite; redaktionLand?: string })
             <h2 className="fg-auge" id="fd-weiter-titel">{u.weiterlesen}</h2>
             <div className="fd-weiter-raster">
               {s.weiter.map((p) => {
-                const z = p === globalSeitePfad(sp) ? null : globalSeite(p);
+                const z = p === globalSeitePfad(sp) ? null : globalVerweis(p);
                 const titel = z ? `${z.h1.replace(/[.]$/, "")}` : u.uebersichtTitel;
                 return (
                   <a key={p} href={p}>
                     <span className="tag">{z ? z.auge.split(" · ").pop() : "FIAON Global"}</span>
                     <span className="titel">{titel}</span>
-                    <span className="text">{z ? globalMenuePunkt(z.pfad)?.text ?? z.seo.beschreibung.slice(0, 90) + "…" : u.uebersichtText}</span>
+                    <span className="text">{z ? globalMenuePunkt(z.pfad)?.text ?? z.beschreibung.slice(0, 90) + "…" : u.uebersichtText}</span>
                     <span className="pfeil"><Pfeil /></span>
                   </a>
                 );
@@ -745,16 +773,40 @@ function Baustein({ b, nr, seite, sp, land, begriffe, onGespraech, randUnten = f
           <Kopf nr={nr} h2={b.h2} lead={b.lead} />
           <ul className="fd-verzeichnis">
             {b.eintraege.map((e) => {
-              const z = globalSeite(e.pfad);
+              const z = globalVerweis(e.pfad);
               if (!z) return null;
               return (
                 <li key={e.pfad}><a href={e.pfad}>
-                  <span><span className="tag">{e.tag ?? z.auge}</span><span className="titel">{z.h1}{z.h1b ? ` ${z.h1b}` : ""}</span><span className="text">{z.seo.beschreibung}</span></span>
+                  <span><span className="tag">{e.tag ?? z.auge}</span><span className="titel">{z.h1}{z.h1b ? ` ${z.h1b}` : ""}</span><span className="text">{z.beschreibung}</span></span>
                   <span className="pfeil"><Pfeil groesse={18} /></span>
                 </a></li>
               );
             })}
           </ul>
+        </Abschnitt>
+      );
+    // E-629: Vorteile und Nachteile — zwei Glasplatten nebeneinander.
+    case "fuerwider":
+      return (
+        <Abschnitt id={b.id}>
+          <Kopf nr={nr} h2={b.h2} lead={b.lead} />
+          <FuerWider plus={b.plus} minus={b.minus} />
+        </Abschnitt>
+      );
+    // E-629: Karte, Filter und Tabelle aller 51 US-Staaten.
+    case "staaten":
+      return (
+        <Abschnitt id={b.id} className="breit">
+          <Kopf nr={nr} h2={b.h2} lead={b.lead} />
+          <StaatenKarte sp={sp} />
+        </Abschnitt>
+      );
+    // E-629: Checkliste zum Mitnehmen (PDF, ohne Anmeldung).
+    case "checkliste":
+      return (
+        <Abschnitt id={b.id}>
+          <Kopf nr={nr} h2={b.h2} lead={b.lead} />
+          <ChecklisteKarte welche={b.welche} sprache={sp} />
         </Abschnitt>
       );
     case "fragen":

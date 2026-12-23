@@ -1,0 +1,210 @@
+{
+ "code": "CA",
+ "name_de": "Kalifornien",
+ "name_en": "California",
+ "slug": "kalifornien",
+ "gruendung": {
+  "usd": 70,
+  "detail_de": "Articles of Organization (Formular LLC-1). Dazu kommt innerhalb von neunzig Tagen das Statement of Information für 20 $.",
+  "detail_en": "Articles of Organization (Form LLC-1). The Statement of Information for $20 follows within ninety days.",
+  "url": "https://www.sos.ca.gov/business-programs/business-entities/forms/limited-liability-companies-california-domestic"
+ },
+ "laufend": {
+  "usd": 800,
+  "turnus": "jaehrlich",
+  "name": "LLC Annual Tax",
+  "frist_de": "15. April; im ersten Jahr am 15. Tag des vierten Monats nach der Eintragung. Dazu alle zwei Jahre das Statement of Information für 20 $.",
+  "frist_en": "15 April; in the first year on the 15th day of the fourth month after filing. In addition, the Statement of Information for $20 every two years.",
+  "verzug_de": "Fehlt das Statement of Information, kostet das 250 $ Strafe. Die 800 $ laufen weiter, bis die LLC gelöscht ist.",
+  "verzug_en": "A missing Statement of Information costs a $250 penalty. The $800 continues until the LLC is cancelled.",
+  "url": "https://www.ftb.ca.gov/file/business/types/limited-liability-company/index.html"
+ },
+ "ausland": {
+  "usd": 70,
+  "name": "Registration – Out-of-State LLC (LLC-5)",
+  "url": "https://www.sos.ca.gov/business-programs/business-entities/forms/limited-liability-companies-foreign-out-state-or-out-country"
+ },
+ "express": {
+  "ja": true,
+  "de": "Online innerhalb von vierundzwanzig Stunden für 350 $ oder am selben Tag für 750 $.",
+  "en": "Online within twenty-four hours for $350 or on the same day for $750.",
+  "url": "https://www.sos.ca.gov/business-programs/business-entities/service-options"
+ },
+ "veroeffentlichung": {
+  "pflicht": false,
+  "de": "",
+  "en": "",
+  "url": ""
+ },
+ "register": {
+  "inhaber": "ja",
+  "de": "Im Online-Register bizfile stehen Manager oder Mitglieder und der Agent aus dem Statement of Information.",
+  "en": "The bizfile online register shows the managers or members and the agent from the Statement of Information.",
+  "url": "https://www.sos.ca.gov/business-programs/business-entities/faqs"
+ },
+ "steuer": {
+  "koerperschaft": {
+   "kurz_de": "8,84 %",
+   "kurz_en": "8.84%",
+   "de": "Der Satz ist fest und gilt für Corporations und für LLCs, die sich so besteuern lassen.",
+   "en": "The rate is flat and applies to corporations and to LLCs that elect to be taxed as one.",
+   "url": "https://taxfoundation.org/data/all/state/state-corporate-income-tax-rates-brackets/"
+  },
+  "eigene": {
+   "ja": true,
+   "de": "800 $ Jahressteuer für jede LLC, dazu ab 250.000 $ Umsatz in Kalifornien eine LLC-Fee: 900 $, ab 500.000 $ dann 2.500 $, ab 1 Mio. $ 6.000 $ und ab 5 Mio. $ 11.790 $. Für LLCs, deren erstes Steuerjahr 2027, 2028 oder 2029 beginnt, sinkt die Jahressteuer im ersten Jahr auf 400 $.",
+   "en": "An $800 annual tax for every LLC, plus an LLC fee from $250,000 of California income: $900, then $2,500 from $500,000, $6,000 from $1 million and $11,790 from $5 million. For LLCs whose first tax year begins in 2027, 2028 or 2029, the annual tax falls to $400 in the first year.",
+   "url": "https://www.ftb.ca.gov/file/business/types/limited-liability-company/index.html"
+  },
+  "einkommen": {
+   "kurz_de": "1 % bis 13,3 %",
+   "kurz_en": "1% to 13.3%",
+   "url": "https://taxfoundation.org/data/all/state/state-income-tax-rates-2026/"
+  },
+  "umsatz": {
+   "kurz_de": "7,25 %",
+   "kurz_en": "7.25%",
+   "schnitt_de": "rund 9,03 % mit Bezirken",
+   "schnitt_en": "around 9.03% including district taxes",
+   "url": "https://taxfoundation.org/data/all/state/2026-sales-tax-rates-midyear/"
+  }
+ },
+ "wirtschaft": [
+  {
+   "de": "Kalifornien erwirtschaftet mehr als 4,5 Billionen $ im Jahr. Wäre der Staat ein Land, stünde er weltweit auf Platz vier.",
+   "en": "California generates more than $4.5 trillion a year. If the state were a country, it would rank fourth in the world.",
+   "url": "https://www.gov.ca.gov/2026/10/05/californias-economy-continues-to-dominate-topping-4-5-t-in-economic-output-and-remains-the-worlds-fourth-largest-economy/"
+  },
+  {
+   "de": "2025 gingen Waren für 188,4 Mrd. $ in die Welt, davon 54,3 Mrd. $ Computer und Elektronik.",
+   "en": "Goods worth $188.4 billion were exported in 2025, including $54.3 billion of computers and electronics.",
+   "url": "https://ustr.gov/map/state-benefits/ca"
+  },
+  {
+   "de": "Rund 885.200 Menschen arbeiten bei Firmen in ausländischem Mehrheitsbesitz. Deutschland und die Schweiz zählen zu den wichtigsten Herkunftsländern neuer Projekte.",
+   "en": "Around 885,200 people work for majority foreign-owned companies. Germany and Switzerland are among the main countries of origin for new projects.",
+   "url": "https://www.trade.gov/sites/default/files/2026-08/California-508.pdf"
+  }
+ ],
+ "vorteile": {
+  "de": [
+   "Kalifornien ist der größte Markt der USA: mehr als 4,5 Billionen $ Wirtschaftsleistung im Jahr.",
+   "Die Eintragung selbst kostet nur 70 $, auch für eine LLC aus einem anderen Staat.",
+   "Beginnt das erste Steuerjahr ab dem 1. Januar 2027, beträgt die Jahressteuer im ersten Jahr 400 $ statt 800 $.",
+   "Wer die LLC im ersten Jahr mit dem Kurzformular wieder löscht, schuldet für dieses Jahr keine 800 $.",
+   "Software und IT ist die stärkste einzelne Branche bei neuen Projekten ausländischer Firmen: 525 seit Mitte 2016."
+  ],
+  "en": [
+   "California is the largest market in the US, with more than $4.5 trillion of output a year.",
+   "Registration itself costs only $70, even for an LLC from another state.",
+   "If the first tax year begins on or after 1 January 2027, the annual tax is $400 instead of $800 in the first year.",
+   "Anyone who cancels the LLC in its first year using the short form does not owe the $800 for that year.",
+   "Software and IT is the strongest single sector for new projects by foreign companies: 525 since mid-2016."
+  ]
+ },
+ "nachteile": {
+  "de": [
+   "Jede LLC zahlt 800 $ im Jahr, auch ohne Umsatz und auch bei Verlust.",
+   "Ab 250.000 $ Umsatz kommt die LLC-Fee dazu, von 900 $ bis 11.790 $. Sie hängt am Umsatz, nicht am Gewinn.",
+   "Die Einkommensteuer reicht bis 13,3 %, und die Körperschaftsteuer liegt bei 8,84 %.",
+   "Der Umsatzsteuersatz des Staats ist mit 7,25 % der höchste der USA.",
+   "Manager oder Mitglieder stehen öffentlich im Online-Register."
+  ],
+  "en": [
+   "Every LLC pays $800 a year, even without turnover and even when making a loss.",
+   "From $250,000 of turnover the LLC fee is added, from $900 to $11,790. It depends on turnover, not profit.",
+   "Personal income tax reaches 13.3%, and corporate income tax is 8.84%.",
+   "The state sales tax rate of 7.25% is the highest in the US.",
+   "Managers or members are shown publicly in the online register."
+  ]
+ },
+ "passt": {
+  "de": [
+   "Büro, Studio oder Mitarbeiter in Los Angeles, San Diego oder im Silicon Valley",
+   "Technologiefirmen, deren Kunden und Partner in Kalifornien sitzen",
+   "Film, Musik und Mode in Los Angeles",
+   "Vermieter mit einer Immobilie in Kalifornien"
+  ],
+  "en": [
+   "An office, studio or staff in Los Angeles, San Diego or Silicon Valley",
+   "Technology companies whose customers and partners are in California",
+   "Film, music and fashion in Los Angeles",
+   "Landlords with property in California"
+  ]
+ },
+ "passt_weniger": {
+  "de": [
+   "Kleine Online-Geschäfte ohne Bezug zu Kalifornien, weil 800 $ im Jahr fällig werden",
+   "Ruhende Gesellschaften oder reine Vorratsgesellschaften",
+   "Handel mit hohem Umsatz und wenig Gewinn, weil die LLC-Fee am Umsatz hängt"
+  ],
+  "en": [
+   "Small online businesses with no link to California, because $800 a year is due",
+   "Dormant companies or shelf companies",
+   "High-turnover, low-profit trading, because the LLC fee depends on turnover"
+  ]
+ },
+ "besonderheit": {
+  "titel_de": "Eine Delaware LLC umgeht die 800 $ nicht",
+  "titel_en": "A Delaware LLC does not avoid the $800",
+  "de": "Die 800 $ zahlt jede LLC, die in Kalifornien tätig ist, egal in welchem Staat sie gegründet wurde. Als tätig gilt sie zum Beispiel, wenn ihr Umsatz in Kalifornien über 757.070 $ liegt oder ein Viertel ihres Gesamtumsatzes ausmacht (Werte für 2025). Auch Löhne oder Vermögen vor Ort über 75.707 $ reichen. Wer sich dann nicht registriert, riskiert 2.000 $ Strafe.",
+  "en": "The $800 is due from every LLC doing business in California, no matter where it was formed. It counts as doing business there if, for example, its California sales exceed $757,070 or a quarter of its total sales (figures for 2025). Payroll or property in the state above $75,707 is also enough. An LLC that then fails to register risks a $2,000 penalty."
+ },
+ "fragen": [
+  {
+   "f_de": "Was kostet eine LLC in Kalifornien?",
+   "a_de": "Im ersten Jahr sind es in der Regel 890 $: 70 $ Gründung, 20 $ Statement of Information und 800 $ Jahressteuer. Beginnt das erste Steuerjahr ab dem 1. Januar 2027, sind es 490 $, weil die Jahressteuer dann einmalig 400 $ beträgt. Danach zahlen Sie jedes Jahr 800 $ und alle zwei Jahre 20 $.",
+   "f_en": "How much does an LLC cost in California?",
+   "a_en": "The first year usually comes to $890: $70 formation, $20 Statement of Information and $800 annual tax. If the first tax year begins on or after 1 January 2027, it is $490, because the annual tax is then $400 for that one year. After that you pay $800 every year and $20 every two years."
+  },
+  {
+   "f_de": "Muss eine LLC ohne Umsatz in Kalifornien 800 $ zahlen?",
+   "a_de": "Ja. Die Jahressteuer fällt an, solange die LLC in Kalifornien eingetragen ist, auch ohne Umsatz. Sie endet erst mit der Löschung beim Secretary of State. Wer die LLC innerhalb des ersten Jahres mit dem Kurzformular löscht, schuldet die 800 $ für dieses Jahr nicht.",
+   "f_en": "Does an LLC without turnover have to pay $800 in California?",
+   "a_en": "Yes. The annual tax is due for as long as the LLC is registered in California, even without turnover. It only ends when the LLC is cancelled with the Secretary of State. Anyone who cancels within the first year using the short form does not owe the $800 for that year."
+  },
+  {
+   "f_de": "Wie hoch ist die LLC-Fee in Kalifornien?",
+   "a_de": "Sie beginnt bei 900 $ und richtet sich nach dem Umsatz in Kalifornien. Von 250.000 $ an sind es 900 $, von 500.000 $ an 2.500 $, von 1 Mio. $ an 6.000 $ und von 5 Mio. $ an 11.790 $. Sie kommt zu den 800 $ Jahressteuer dazu und wird im laufenden Jahr vorab geschätzt und gezahlt.",
+   "f_en": "How high is the LLC fee in California?",
+   "a_en": "It starts at $900 and depends on turnover in California. From $250,000 it is $900, from $500,000 $2,500, from $1 million $6,000 and from $5 million $11,790. It comes on top of the $800 annual tax and is estimated and paid in advance during the current year."
+  }
+ ],
+ "quellen": [
+  {
+   "titel": "California Franchise Tax Board — LLC: Jahressteuer und LLC-Fee",
+   "titel_en": "California Franchise Tax Board — LLC annual tax and fee",
+   "url": "https://www.ftb.ca.gov/file/business/types/limited-liability-company/index.html"
+  },
+  {
+   "titel": "California Franchise Tax Board — Tax News August 2026 (400 $ im ersten Jahr)",
+   "titel_en": "California Franchise Tax Board — Tax News August 2026 ($400 first-year tax)",
+   "url": "https://www.ftb.ca.gov/about-ftb/newsroom/tax-news/2026/08.html"
+  },
+  {
+   "titel": "California Franchise Tax Board — Anleitung Form 568 (2025)",
+   "titel_en": "California Franchise Tax Board — Form 568 booklet (2025)",
+   "url": "https://www.ftb.ca.gov/forms/2025/2025-568-booklet.html"
+  },
+  {
+   "titel": "California Secretary of State — Formulare und Gebühren für LLCs",
+   "titel_en": "California Secretary of State — LLC forms and fees",
+   "url": "https://www.sos.ca.gov/business-programs/business-entities/forms/limited-liability-companies-california-domestic"
+  },
+  {
+   "titel": "California Secretary of State — LLCs aus anderen Staaten",
+   "titel_en": "California Secretary of State — out-of-state LLCs",
+   "url": "https://www.sos.ca.gov/business-programs/business-entities/forms/limited-liability-companies-foreign-out-state-or-out-country"
+  },
+  {
+   "titel": "California Secretary of State — Eilbearbeitung",
+   "titel_en": "California Secretary of State — service options",
+   "url": "https://www.sos.ca.gov/business-programs/business-entities/service-options"
+  },
+  {
+   "titel": "Tax Foundation — Umsatzsteuersätze der US-Staaten, Stand 1. Juli 2026",
+   "titel_en": "Tax Foundation — state and local sales tax rates, as of 1 July 2026",
+   "url": "https://taxfoundation.org/data/all/state/2026-sales-tax-rates-midyear/"
+  }
+ ]
+}

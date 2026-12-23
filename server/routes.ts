@@ -1212,7 +1212,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // zum Artikel, 301 auf die richtige.
   app.get(['/business/wissen/:slug', '/en/business/knowledge/:slug'], async (req, res, next) => {
     try {
-      const { globalSeite } = await import('@shared/fiaon-global-seiten');
+      const { globalSeite } = await import('@shared/fiaon-global-seiten/alle');
       if (globalSeite(req.path)) return next();
       const slug = String(req.params.slug || '').toLowerCase();
       if (!/^[a-z0-9][a-z0-9-]*$/.test(slug)) return next();

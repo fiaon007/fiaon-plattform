@@ -121,7 +121,7 @@ ok(!/garant/i.test(alleKunde) && !/\bbis zu\b|\bup to\b/i.test(alleKunde), "kein
 ok(!/(Briefkasten|bank-?tauglich)/i.test(alleKunde), "keine Interna („Briefkasten-Staat“, „bank-tauglich“)");
 
 // ═══ 3 WEBSITE ═══════════════════════════════════════════════════════════════
-const GS = await import("../shared/fiaon-global-seiten");
+const GS = await import("../shared/fiaon-global-seiten/alle");
 const I18N = await import("../client/src/i18n/global");
 abschnitt("3 Website");
 const alle = [...GS.GLOBAL_SEITEN, ...GS.GLOBAL_SEITEN_EN];

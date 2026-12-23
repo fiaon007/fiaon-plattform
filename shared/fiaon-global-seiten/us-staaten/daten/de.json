@@ -1,0 +1,212 @@
+{
+ "code": "DE",
+ "name_de": "Delaware",
+ "name_en": "Delaware",
+ "slug": "delaware",
+ "gruendung": {
+  "usd": 110,
+  "detail_de": "Certificate of Formation. Eine beglaubigte Kopie kostet 50 $ extra.",
+  "detail_en": "Certificate of Formation. A certified copy costs an extra $50.",
+  "url": "https://corpfiles.delaware.gov/Fee_Schedule/AugustFee2026.pdf"
+ },
+ "laufend": {
+  "usd": 400,
+  "turnus": "jaehrlich",
+  "name": "LLC Annual Tax",
+  "frist_de": "1. Juni für das Vorjahr; für 2026 also am 1. Juni 2027",
+  "frist_en": "1 June for the previous year; for 2026 that means 1 June 2027",
+  "verzug_de": "200 $ Strafe plus 1,5 % Zinsen im Monat. Nach drei Jahren ohne Zahlung wird die LLC gestrichen.",
+  "verzug_en": "$200 penalty plus 1.5% interest per month. After three years without payment the LLC is cancelled.",
+  "url": "https://corp.delaware.gov/alt-entitytaxinstructions/"
+ },
+ "ausland": {
+  "usd": 200,
+  "name": "Foreign Certificate of Registration",
+  "url": "https://corpfiles.delaware.gov/Fee_Schedule/AugustFee2026.pdf"
+ },
+ "express": {
+  "ja": true,
+  "de": "Innerhalb von vierundzwanzig Stunden 50 $, am selben Tag 100 $, in zwei Stunden 500 $, in einer Stunde 1.000 $.",
+  "en": "Within twenty-four hours $50, same day $100, two hours $500, one hour $1,000.",
+  "url": "https://corpfiles.delaware.gov/Fee_Schedule/AugustFee2026.pdf"
+ },
+ "veroeffentlichung": {
+  "pflicht": false,
+  "de": "",
+  "en": "",
+  "url": ""
+ },
+ "register": {
+  "inhaber": "nein",
+  "de": "Die Gründungsurkunde braucht nur Firmenname, Registered Office und Registered Agent. Mitglieder und Manager müssen dort nicht stehen.",
+  "en": "The certificate only needs the company name, registered office and registered agent. Members and managers do not have to be listed.",
+  "url": "https://delcode.delaware.gov/title6/c018/sc02/index.html"
+ },
+ "steuer": {
+  "koerperschaft": {
+   "kurz_de": "8,7 %",
+   "kurz_en": "8.7%",
+   "de": "Der Satz trifft Gewinn, der auf Delaware entfällt, bei Corporations und bei LLCs, die sich so besteuern lassen.",
+   "en": "The rate applies to profit attributable to Delaware, for corporations and for LLCs that elect to be taxed as one.",
+   "url": "https://revenue.delaware.gov/frequently-asked-questions/corporate-income-tax-faqs/"
+  },
+  "eigene": {
+   "ja": true,
+   "de": "Feste Jahressteuer von 400 $ für jede LLC. Wer in Delaware selbst verkauft oder arbeitet, zahlt dazu die Gross Receipts Tax: 0,0945 % bis 1,9914 % vom Umsatz, meist erst ab 100.000 $ im Monat.",
+   "en": "A flat annual tax of $400 for every LLC. Anyone selling or working in Delaware itself also pays the gross receipts tax: 0.0945% to 1.9914% of turnover, usually only above $100,000 a month.",
+   "url": "https://revenue.delaware.gov/frequently-asked-questions/gross-receipts-tax-faqs/"
+  },
+  "einkommen": {
+   "kurz_de": "2,2 % bis 6,6 %",
+   "kurz_en": "2.2% to 6.6%",
+   "url": "https://taxfoundation.org/data/all/state/state-income-tax-rates-2026/"
+  },
+  "umsatz": {
+   "kurz_de": "keine",
+   "kurz_en": "none",
+   "schnitt_de": "keine, auch nicht in Gemeinden",
+   "schnitt_en": "none, including at local level",
+   "url": "https://taxfoundation.org/data/all/state/2026-sales-tax-rates-midyear/"
+  }
+ },
+ "wirtschaft": [
+  {
+   "de": "Über 2,28 Millionen Gesellschaften sind in Delaware eingetragen, darunter mehr als zwei Drittel der Fortune 500.",
+   "en": "More than 2.28 million entities are registered in Delaware, including over two-thirds of the Fortune 500.",
+   "url": "https://corp.delaware.gov/stats/"
+  },
+  {
+   "de": "2025 kamen 334.461 neue Gesellschaften dazu.",
+   "en": "In 2025, 334,461 new entities were added.",
+   "url": "https://corp.delaware.gov/stats/"
+  },
+  {
+   "de": "Über den Hafen Wilmington kommen jedes Jahr mehr als eine Million Tonnen Bananen ins Land.",
+   "en": "More than one million tons of bananas enter the country through Port Wilmington every year.",
+   "url": "https://www.choosedelaware.com/success-stories/chiquita-deal-a-boon-for-port-wilmington/"
+  }
+ ],
+ "vorteile": {
+  "de": [
+   "Mitglieder und Manager stehen nicht in der Gründungsurkunde.",
+   "Einen Jahresbericht gibt es für LLCs nicht. Fällig ist nur die feste Jahressteuer.",
+   "Mit dem Court of Chancery hat Delaware ein eigenes Gericht für Firmenstreitigkeiten.",
+   "Investoren kennen den Staat: Über zwei Drittel der Fortune 500 sind hier eingetragen.",
+   "Delaware erhebt keine Umsatzsteuer.",
+   "Wer es eilig hat, bekommt die Eintragung gegen Aufschlag in einer Stunde."
+  ],
+  "en": [
+   "Members and managers do not appear in the certificate of formation.",
+   "LLCs have no annual report. Only the flat annual tax is due.",
+   "Delaware has a dedicated court for company disputes, the Court of Chancery.",
+   "Investors know the state: over two-thirds of the Fortune 500 are registered here.",
+   "Delaware levies no sales tax.",
+   "Anyone in a hurry can have the filing completed within one hour for an extra fee."
+  ]
+ },
+ "nachteile": {
+  "de": [
+   "Die Jahressteuer beträgt seit dem Steuerjahr 2026 400 $. Sie fällt auch ohne Umsatz an, und für ein angefangenes Jahr gibt es keinen Abschlag.",
+   "Wer die Frist am 1. Juni verpasst, zahlt 200 $ Strafe plus 1,5 % Zinsen im Monat.",
+   "Arbeitet die LLC in einem anderen Staat, muss sie sich dort zusätzlich registrieren und auch dort zahlen.",
+   "Auch das Ende kostet: 220 $ für die Löschung plus die offene Jahressteuer.",
+   "Bei Geschäft in Delaware fällt die Gross Receipts Tax auf den Umsatz an. Kosten dürfen nicht abgezogen werden."
+  ],
+  "en": [
+   "Since tax year 2026 the annual tax has been $400. It is due even without turnover, and there is no reduction for a part year.",
+   "Missing the 1 June deadline costs a $200 penalty plus 1.5% interest per month.",
+   "If the LLC operates in another state, it must also register there and pay there as well.",
+   "Closing costs money too: $220 for cancellation plus any outstanding annual tax.",
+   "Business in Delaware is subject to the gross receipts tax on turnover. Costs cannot be deducted."
+  ]
+ },
+ "passt": {
+  "de": [
+   "Holding für Beteiligungen an mehreren US-Gesellschaften",
+   "Start-ups, die amerikanische Investoren suchen",
+   "Mehrere Gesellschafter, die ihren Vertrag frei gestalten möchten",
+   "Online-Geschäft ohne Büro und ohne Lager in einem anderen US-Staat"
+  ],
+  "en": [
+   "A holding company for stakes in several US companies",
+   "Start-ups looking for American investors",
+   "Several members who want freedom in drafting their agreement",
+   "An online business with no office and no warehouse in another US state"
+  ]
+ },
+ "passt_weniger": {
+  "de": [
+   "Büro, Lager oder Laden in einem anderen Staat, weil dann zwei Staaten Gebühren verlangen",
+   "Kleine LLC mit wenig Umsatz, weil 400 $ im Jahr dann ins Gewicht fallen",
+   "Vermieter mit einer einzigen Immobilie in einem anderen US-Staat"
+  ],
+  "en": [
+   "An office, warehouse or shop in another state, because two states then charge fees",
+   "A small LLC with little turnover, because $400 a year then weighs heavily",
+   "Landlords with a single property in another US state"
+  ]
+ },
+ "besonderheit": {
+  "titel_de": "400 $ statt der alten Zahl im Netz",
+  "titel_en": "$400, not the old figure found online",
+  "de": "Viele Ratgeber nennen noch einen niedrigeren Betrag. Das Gesetz HB 400 vom 21. Mai 2026 hat die Jahressteuer für LLCs auf 400 $ angehoben, rückwirkend zum 1. Januar 2026. Bezahlt wird immer im Nachhinein: Die 400 $ für 2026 sind am 1. Juni 2027 fällig. Auch die übrigen Gebühren sind seit dem 1. August 2026 neu.",
+  "en": "Many guides still quote a lower figure. House Bill 400 of 21 May 2026 raised the annual tax for LLCs to $400, backdated to 1 January 2026. It is always paid in arrears: the $400 for 2026 is due on 1 June 2027. The other fees have also been new since 1 August 2026."
+ },
+ "fragen": [
+  {
+   "f_de": "Was kostet eine LLC in Delaware?",
+   "a_de": "Die Gründung kostet 110 $ an den Staat. Danach fallen jedes Jahr 400 $ Jahressteuer an, fällig am 1. Juni für das Vorjahr. Dazu kommt der Registered Agent, den jede Delaware LLC braucht; sein Preis ist je nach Anbieter verschieden.",
+   "f_en": "How much does an LLC cost in Delaware?",
+   "a_en": "Formation costs $110 in state fees. After that, $400 annual tax is due every year on 1 June for the previous year. On top comes the registered agent that every Delaware LLC needs; the price varies by provider."
+  },
+  {
+   "f_de": "Wie hoch ist die Delaware Franchise Tax für LLCs?",
+   "a_de": "Eine LLC zahlt eine feste Jahressteuer von 400 $, unabhängig von Umsatz und Gewinn. Die berechnete Franchise Tax nach Aktien betrifft nur Corporations. Wer zu spät zahlt, zahlt 200 $ Strafe und 1,5 % Zinsen im Monat.",
+   "f_en": "How high is the Delaware franchise tax for LLCs?",
+   "a_en": "An LLC pays a flat annual tax of $400, regardless of turnover and profit. The franchise tax calculated on shares applies to corporations only. Late payers owe a $200 penalty and 1.5% interest per month."
+  },
+  {
+   "f_de": "Stehen die Inhaber einer Delaware LLC im Register?",
+   "a_de": "Nein, die Gründungsurkunde verlangt nur den Firmennamen, das Registered Office und den Registered Agent. Einen Jahresbericht mit Namen gibt es für LLCs nicht. An Ihren steuerlichen Pflichten in den USA und im Wohnsitzland ändert das nichts.",
+   "f_en": "Are the owners of a Delaware LLC on the public register?",
+   "a_en": "No, the certificate of formation only requires the company name, the registered office and the registered agent. LLCs file no annual report with names. This does not change your tax duties in the US or in your country of residence."
+  }
+ ],
+ "quellen": [
+  {
+   "titel": "Delaware Division of Corporations — Gebührenordnung ab 1. August 2026",
+   "titel_en": "Delaware Division of Corporations — fee schedule from 1 August 2026",
+   "url": "https://corpfiles.delaware.gov/Fee_Schedule/AugustFee2026.pdf"
+  },
+  {
+   "titel": "Delaware Division of Corporations — Jahressteuer für LLCs",
+   "titel_en": "Delaware Division of Corporations — LLC annual tax",
+   "url": "https://corp.delaware.gov/alt-entitytaxinstructions/"
+  },
+  {
+   "titel": "Delaware Code, Title 6, § 18-1107 — Jahressteuer",
+   "titel_en": "Delaware Code, title 6, § 18-1107 — annual tax",
+   "url": "https://delcode.delaware.gov/title6/c018/sc11/index.html"
+  },
+  {
+   "titel": "Delaware Code, Title 6, § 18-201 — Gründungsurkunde",
+   "titel_en": "Delaware Code, title 6, § 18-201 — certificate of formation",
+   "url": "https://delcode.delaware.gov/title6/c018/sc02/index.html"
+  },
+  {
+   "titel": "Delaware General Assembly — House Bill 400",
+   "titel_en": "Delaware General Assembly — House Bill 400",
+   "url": "https://legis.delaware.gov/BillDetail/143069"
+  },
+  {
+   "titel": "Delaware Division of Revenue — Gross Receipts Tax",
+   "titel_en": "Delaware Division of Revenue — gross receipts tax",
+   "url": "https://revenue.delaware.gov/frequently-asked-questions/gross-receipts-tax-faqs/"
+  },
+  {
+   "titel": "Tax Foundation — Umsatzsteuersätze der US-Staaten, Stand 1. Juli 2026",
+   "titel_en": "Tax Foundation — state and local sales tax rates, as of 1 July 2026",
+   "url": "https://taxfoundation.org/data/all/state/2026-sales-tax-rates-midyear/"
+  }
+ ]
+}

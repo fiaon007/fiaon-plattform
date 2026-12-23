@@ -59,7 +59,7 @@ import { businessArtikel } from "./fiaon-business-artikel-liste";
 import { begriffStand, begriffeVerlinken } from "@shared/fiaon-global-begriffe";
 // Trägt die Unterseiten von FIAON Global in die SEO-Tabelle ein — VOR jeder Abfrage.
 import "./fiaon-global-seo";
-import { globalSeite, globalLandingpage } from "@shared/fiaon-global-seiten";
+import { globalSeite, globalLandingpage } from "@shared/fiaon-global-seiten/alle";
 
 export const BASIS = SEO_BASIS;
 

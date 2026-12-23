@@ -13,7 +13,7 @@ import { seoZusatzEintragen, GLOBAL_BILD, GLOBAL_BILD_EN, type SeoArt, type SeoS
 import {
   GLOBAL_SEITEN, GLOBAL_SEITEN_EN, LANDINGPAGES, blockAlsText, globalKrumen, globalSeite, globalSprache, GLOBAL_SEITE_WORTE,
   type GlobalSeite, type GlobalSeitenArt,
-} from "@shared/fiaon-global-seiten";
+} from "@shared/fiaon-global-seiten/alle";
 import { SERIOES_SEITE } from "@shared/fiaon-serioes-seite";
 import { SERIOES_KOPF } from "@shared/fiaon-serioes";
 

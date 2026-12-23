@@ -14,7 +14,7 @@ process.env.DATABASE_URL ||= "postgres://pruefstand:ohne@127.0.0.1:1/keine-daten
 import { readFileSync, existsSync, readdirSync, statSync } from "node:fs";
 import { join } from "node:path";
 
-const { GLOBAL_SEITEN, GLOBAL_SEITEN_EN } = await import("../shared/fiaon-global-seiten");
+const { GLOBAL_SEITEN, GLOBAL_SEITEN_EN } = await import("../shared/fiaon-global-seiten/alle");
 const { LANDINGPAGES } = await import("../shared/fiaon-global-seiten/landingpages");
 const { OG_BUSINESS } = await import("../shared/fiaon-og-business");
 const { ogBusinessBild, ogDateiName, OG_BUSINESS_REDAKTION } = await import("../shared/fiaon-og-business-regeln");

@@ -28,6 +28,7 @@
 // Karte, Rahmen und Darlehen entscheidet immer das Institut. Zahlen Dritter
 // (Gebühren, Fristen, Strafen) nur mit Quelle und Stand.
 // ═══════════════════════════════════════════════════════════════════════════
+import type { ChecklistenId } from "../fiaon-global-checklisten-karte";
 import type { GlobalSchluessel } from "../fiaon-global";
 
 /** Welche Art Seite — steuert Vorlage, Brotkrumen und strukturierte Daten. */
@@ -73,6 +74,12 @@ export type GlobalBlock =
   | { typ: "finder"; id: string; h2: string; lead?: string }
   /** Verzeichnis von Seiten (Wissen, Fragen). */
   | { typ: "verzeichnis"; id: string; h2: string; lead?: string; eintraege: { pfad: string; tag?: string }[] }
+  /** E-629 (23.12.2026): Vorteile und Nachteile nebeneinander — zwei Listen mit eigener Überschrift. */
+  | { typ: "fuerwider"; id: string; h2: string; lead?: string; plus: { titel: string; punkte: string[] }; minus: { titel: string; punkte: string[] } }
+  /** E-629: Karte, Filter und Tabelle aller 51 US-Staaten (Daten aus us-staaten/liste.ts). */
+  | { typ: "staaten"; id: string; h2: string; lead?: string }
+  /** E-629: Checkliste zum Mitnehmen (PDF) — Karte aus fiaon-global-checklisten-karte.ts. */
+  | { typ: "checkliste"; id: string; h2: string; lead?: string; welche: ChecklistenId }
   /** Fragen einer Gruppe — für die Seite „Fragen & Antworten“. */
   | { typ: "fragen"; id: string; h2: string; lead?: string; fragen: { f: string; a: string }[] }
   /**

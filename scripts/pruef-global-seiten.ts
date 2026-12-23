@@ -40,7 +40,7 @@
 // ═══════════════════════════════════════════════════════════════════════════
 import fs from "fs";
 import path from "path";
-import { GLOBAL_SEITEN, GLOBAL_SEITEN_EN, LANDINGPAGES, globalInhalt, type GlobalBlock, type GlobalSeite } from "../shared/fiaon-global-seiten";
+import { GLOBAL_SEITEN, GLOBAL_SEITEN_EN, LANDINGPAGES, globalInhalt, type GlobalBlock, type GlobalSeite } from "../shared/fiaon-global-seiten/alle";
 import { seiteUnbekannt, nichtGefundenHtml } from "../server/lib/fiaon-seiten-seo";
 import { GLOBAL_MENUE } from "../shared/fiaon-global-menue";
 import { GLOBAL_PFLICHTHINWEIS, globalPaket } from "../shared/fiaon-global";
@@ -559,7 +559,7 @@ abschnitt("Kapital auch in Europa (GLOBAL_KAPITAL_FREI)");
 // Zusammenspiel sichtbar wird: Paare in beide Richtungen, SEO-Tabelle, hreflang, Vorab-HTML, Menü, Wege.
 abschnitt("Englische Unterseiten");
 {
-  const { GLOBAL_SEITEN_EN } = await import("../shared/fiaon-global-seiten");
+  const { GLOBAL_SEITEN_EN } = await import("../shared/fiaon-global-seiten/alle");
   const { GLOBAL_EN_PFADE, globalSchwester, globalEnPfad } = await import("../shared/fiaon-global-pfade");
   const { globalMenue } = await import("../shared/fiaon-global-menue");
   const { seitenHtml } = await import("../server/lib/fiaon-seiten-seo");
@@ -643,7 +643,7 @@ abschnitt("Englische Unterseiten");
 abschnitt("Österreich-Seite und Verwechslungs-Schutz (E-454)");
 {
   const { seitenHtml } = await import("../server/lib/fiaon-seiten-seo");
-  const { GLOBAL_SEITEN_EN } = await import("../shared/fiaon-global-seiten");
+  const { GLOBAL_SEITEN_EN } = await import("../shared/fiaon-global-seiten/alle");
   const { OESTERREICH_SEITEN, OESTERREICH_REGEL, istOesterreichSeite } = await import("../shared/fiaon-global-wortregeln");
   const { fiaonVerwechslung } = await import("../shared/fiaon-firma");
   const { llmsTxt } = await import("../server/lib/fiaon-llms");
@@ -685,7 +685,7 @@ abschnitt("Österreich-Seite und Verwechslungs-Schutz (E-454)");
 // Konfigurator; seine alten Adressen leiten dauerhaft dorthin.
 abschnitt("E-509: ein Produkt, keine Pakete");
 {
-  const { GLOBAL_SEITEN_EN } = await import("../shared/fiaon-global-seiten");
+  const { GLOBAL_SEITEN_EN } = await import("../shared/fiaon-global-seiten/alle");
   const { GLOBAL_UMGEZOGEN, GLOBAL_EN_PFADE } = await import("../shared/fiaon-global-pfade");
   const { seitenHtml } = await import("../server/lib/fiaon-seiten-seo");
   const { llmsTxt } = await import("../server/lib/fiaon-llms");
@@ -776,7 +776,7 @@ abschnitt("E-509: ein Produkt, keine Pakete");
 // Startseite und Konfigurator liest außerdem scripts/pruef-verkaufsmotor.ts Satz für Satz aus der Quelle (Abschnitt 10).
 abschnitt("Leitplanke: keine Bürgschaft von FIAON auf öffentlichen Seiten");
 {
-  const { GLOBAL_SEITEN_EN } = await import("../shared/fiaon-global-seiten");
+  const { GLOBAL_SEITEN_EN } = await import("../shared/fiaon-global-seiten/alle");
   const { seitenHtml } = await import("../server/lib/fiaon-seiten-seo");
   const WORT = /b(ü|ue)rgschaft|b(ü|ue)rgin|\bb(ü|ue)rg(t|en|e)\b|\bB(ü|ue)rgen\b|verb(ü|ue)rg|guarantor|surety|guaranty/i;
   const UNSERE = /FIAON|\bwir\b|\buns\b|\bunser\w*|Partnergesellschaft|Erfolgshonorar|\benthalten\b|inklusive|eingeschlossen|schließt[^.]*\bein\b|\bwe\b|\bour\b|partner company|success fee|\bincluded?\b|\bincludes\b/i;

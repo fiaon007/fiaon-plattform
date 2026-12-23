@@ -22,7 +22,7 @@
 import { chromium } from "playwright";
 import { mkdirSync, writeFileSync, readFileSync, existsSync } from "node:fs";
 import { join } from "node:path";
-import { GLOBAL_SEITEN, GLOBAL_SEITEN_EN, type GlobalSeite } from "../shared/fiaon-global-seiten";
+import { GLOBAL_SEITEN, GLOBAL_SEITEN_EN, type GlobalSeite } from "../shared/fiaon-global-seiten/alle";
 import { LANDINGPAGES } from "../shared/fiaon-global-seiten/landingpages";
 // E-509 (12.11.2026): EIN Produkt statt vier Pakete — die Überschrift der Startseite aus der einen Quelle
 // (vorher: „Festpreis ab <Global Struktur>, alles inklusive“ und der Hero-Wortlaut vor E-509 von Hand).

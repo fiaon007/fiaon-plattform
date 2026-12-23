@@ -1,0 +1,200 @@
+{
+ "code": "AK",
+ "name_de": "Alaska",
+ "name_en": "Alaska",
+ "slug": "alaska",
+ "gruendung": {
+  "usd": 150,
+  "detail_de": "Articles of Organization, 150 $ laut Gebührenverordnung. Dazu kommen 100 $ für den Zweijahresbericht. Planen Sie für den Start 250 $ ein.",
+  "detail_en": "Articles of Organization, $150 under the fee regulation. The biennial report adds $100. Plan for $250 at the start.",
+  "url": "https://www.akleg.gov/basis/aac.asp?media=print&secStart=3.16.010&secEnd=3.16.990"
+ },
+ "laufend": {
+  "usd": 100,
+  "turnus": "alle_zwei_jahre",
+  "name": "Biennial Report",
+  "frist_de": "1. Januar, alle zwei Jahre; der erste Bericht schon innerhalb von sechs Monaten nach der Gründung",
+  "frist_en": "1 January, every two years; the first report is due within six months of formation",
+  "verzug_de": "Nach dem 1. Februar kommen 25 $ und weitere 10 % dazu. Aus 100 $ werden so 137,50 $.",
+  "verzug_en": "After 1 February, $25 plus a further 10% is added. That turns $100 into $137.50.",
+  "url": "https://www.akleg.gov/basis/aac.asp?media=print&secStart=3.16.010&secEnd=3.16.990"
+ },
+ "ausland": {
+  "usd": 150,
+  "name": "Registration of a Foreign Limited Liability Company",
+  "url": "https://www.akleg.gov/basis/aac.asp?media=print&secStart=3.16.010&secEnd=3.16.990"
+ },
+ "express": {
+  "ja": true,
+  "de": "Eilbearbeitung gegen 150 $ Aufschlag.",
+  "en": "Expedited processing for an additional $150.",
+  "url": "https://www.akleg.gov/basis/aac.asp?media=print&secStart=3.16.010&secEnd=3.16.990"
+ },
+ "veroeffentlichung": {
+  "pflicht": false,
+  "de": "",
+  "en": "",
+  "url": ""
+ },
+ "register": {
+  "inhaber": "ja",
+  "de": "Der Zweijahresbericht nennt jede Person mit mindestens 5 % Anteil samt Adresse und Prozentzahl, dazu die Manager oder Mitglieder.",
+  "en": "The biennial report names every person holding at least 5%, with address and percentage, plus the managers or members.",
+  "url": "https://www.akleg.gov/basis/statutes.asp?media=print&secStart=10.50.750&secEnd=10.50.870"
+ },
+ "steuer": {
+  "koerperschaft": {
+   "kurz_de": "0 % bis 9,4 %",
+   "kurz_en": "0% to 9.4%",
+   "de": "Die ersten 25.000 $ Gewinn liegen bei 0 %, der höchste Satz von 9,4 % gilt ab 222.000 $. Betroffen sind Corporations und LLCs, die sich so besteuern lassen.",
+   "en": "The first $25,000 of profit is taxed at 0%, and the top rate of 9.4% applies above $222,000. This concerns corporations and LLCs that elect to be taxed as one.",
+   "url": "https://taxfoundation.org/data/all/state/state-corporate-income-tax-rates-brackets/"
+  },
+  "eigene": {
+   "ja": false,
+   "de": "Kein jährlicher Betrag für die LLC selbst. Wer in Alaska tätig ist, braucht aber eine Geschäftslizenz für 50 $ im Jahr.",
+   "en": "There is no yearly charge on the LLC itself. Anyone doing business in Alaska does need a business licence at $50 a year.",
+   "url": "https://www.akleg.gov/basis/statutes.asp?media=print&secStart=43.70.020&secEnd=43.70.030"
+  },
+  "einkommen": {
+   "kurz_de": "keine",
+   "kurz_en": "none",
+   "url": "https://taxfoundation.org/data/all/state/state-income-tax-rates-2026/"
+  },
+  "umsatz": {
+   "kurz_de": "keine",
+   "kurz_en": "none",
+   "schnitt_de": "rund 1,82 %, nur von Gemeinden",
+   "schnitt_en": "around 1.82%, levied by local authorities only",
+   "url": "https://taxfoundation.org/data/all/state/2026-sales-tax-rates-midyear/"
+  }
+ },
+ "wirtschaft": [
+  {
+   "de": "Der Flughafen Anchorage ist der größte Frachtflughafen der USA und die Nummer drei der Welt.",
+   "en": "Anchorage airport is the largest cargo airport in the US and number three worldwide.",
+   "url": "https://dot.alaska.gov/aias/assets/PR-ANC-2026%20Rankings-ACI.pdf"
+  },
+  {
+   "de": "Alaska hat 2025 Waren für 6,7 Mrd. $ ausgeführt, so viel wie nie zuvor. Größter Abnehmer war Südkorea mit 1,1 Mrd. $.",
+   "en": "Alaska exported goods worth $6.7 billion in 2025, a record. South Korea was the largest customer with $1.1 billion.",
+   "url": "https://ustr.gov/map/state-benefits/ak"
+  }
+ ],
+ "vorteile": {
+  "de": [
+   "Alaska erhebt keine Einkommensteuer auf Personen. Das betrifft nur die Ebene des Staats, nicht die Bundessteuer oder Ihr Wohnsitzland.",
+   "Es gibt keine Umsatzsteuer des Staats. Einzelne Gemeinden erheben eine eigene, im Schnitt 1,82 %.",
+   "Bei der Körperschaftsteuer liegen die ersten 25.000 $ Gewinn bei 0 %.",
+   "Der Bericht ist nur alle zwei Jahre fällig und kostet 100 $, also 50 $ je Jahr.",
+   "Vom Frachtflughafen Anchorage sind fast 90 % der industrialisierten Welt in höchstens neuneinhalb Flugstunden erreichbar."
+  ],
+  "en": [
+   "Alaska levies no personal income tax. That concerns the state level only, not federal tax or your country of residence.",
+   "There is no state sales tax. Some local authorities levy their own, averaging 1.82%.",
+   "For corporate income tax, the first $25,000 of profit is taxed at 0%.",
+   "The report is only due every two years and costs $100, which is $50 per year.",
+   "Nearly 90% of the industrialised world can be reached from Anchorage cargo airport within nine and a half hours of flying."
+  ]
+ },
+ "nachteile": {
+  "de": [
+   "Jeder Eigentümer ab 5 % steht mit Namen, Adresse und Anteil im Zweijahresbericht.",
+   "Zum Start kommen 150 $ Eintragung und 100 $ für den Zweijahresbericht zusammen.",
+   "Wer in Alaska tätig ist, braucht zusätzlich eine Geschäftslizenz für 50 $ im Jahr.",
+   "Ab 222.000 $ Gewinn liegt die Körperschaftsteuer bei 9,4 %.",
+   "Eine LLC aus einem anderen Staat zahlt für den Zweijahresbericht das Doppelte: 200 $."
+  ],
+  "en": [
+   "Every owner holding 5% or more appears in the biennial report with name, address and percentage.",
+   "The start combines $150 for registration and $100 for the biennial report.",
+   "Anyone doing business in Alaska also needs a business licence at $50 a year.",
+   "Above $222,000 of profit, corporate income tax is 9.4%.",
+   "An LLC from another state pays double for the biennial report: $200."
+  ]
+ },
+ "passt": {
+  "de": [
+   "Luftfracht und Logistik mit Umschlag in Anchorage",
+   "Tourismus, Jagd- und Angelreisen oder Unterkünfte in Alaska",
+   "Fischerei, Bergbau oder Energieprojekte vor Ort",
+   "Vermieter, die eine Immobilie in Alaska besitzen"
+  ],
+  "en": [
+   "Air cargo and logistics with a hub in Anchorage",
+   "Tourism, hunting and fishing trips or accommodation in Alaska",
+   "Fishing, mining or energy projects on the ground",
+   "Landlords who own property in Alaska"
+  ]
+ },
+ "passt_weniger": {
+  "de": [
+   "Wer nicht möchte, dass sein Anteil in einem Bericht an den Staat genannt wird",
+   "Online-Händler mit Lager und Kunden in anderen Teilen der USA",
+   "Gesellschaften, die als Corporation besteuert werden und mehr als 222.000 $ Gewinn machen"
+  ],
+  "en": [
+   "Anyone who does not want their share named in a report to the state",
+   "Online sellers whose warehouse and customers are elsewhere in the US",
+   "Companies taxed as a corporation with more than $222,000 in profit"
+  ]
+ },
+ "besonderheit": {
+  "titel_de": "Eigentümer ab 5 % werden genannt",
+  "titel_en": "Owners of 5% or more are named",
+  "de": "Alaska verlangt im Zweijahresbericht Namen, Adresse und Prozentzahl jeder Person, der mindestens 5 % der LLC gehören. Der erste Bericht ist schon innerhalb von sechs Monaten nach der Gründung fällig. Danach richtet sich das Jahr nach der Gründung: gerades Gründungsjahr, gerades Berichtsjahr.",
+  "en": "In the biennial report Alaska requires the name, address and percentage of every person owning at least 5% of the LLC. The first report is due within six months of formation. After that the year follows the formation year: even formation year, even reporting year."
+ },
+ "fragen": [
+  {
+   "f_de": "Was kostet eine LLC in Alaska?",
+   "a_de": "Planen Sie zum Start 250 $ ein: 150 $ für die Eintragung und 100 $ für den Zweijahresbericht. Danach fallen alle zwei Jahre 100 $ an. Wer in Alaska tätig ist, zahlt zusätzlich 50 $ im Jahr für die Geschäftslizenz.",
+   "f_en": "How much does an LLC cost in Alaska?",
+   "a_en": "Plan for $250 at the start: $150 for registration and $100 for the biennial report. After that, $100 is due every two years. Anyone doing business in Alaska also pays $50 a year for the business licence."
+  },
+  {
+   "f_de": "Hat Alaska eine Umsatzsteuer?",
+   "a_de": "Nein, der Staat selbst erhebt keine. Gemeinden dürfen eine eigene Umsatzsteuer erheben, im Schnitt sind es 1,82 %. Ein Gesetzentwurf des Gouverneurs für eine landesweite Umsatzsteuer (SB 227) liegt laut Parlament seit Februar 2026 im Finanzausschuss.",
+   "f_en": "Does Alaska have a sales tax?",
+   "a_en": "No, the state itself does not levy one. Local authorities may charge their own sales tax, averaging 1.82%. According to the legislature, the governor's bill for a statewide sales tax (SB 227) has been with the finance committee since February 2026."
+  },
+  {
+   "f_de": "Stehen die Eigentümer einer Alaska LLC im Bericht an den Staat?",
+   "a_de": "Ja, wenn ihnen mindestens 5 % gehören. Der Zweijahresbericht verlangt Namen, Adresse und Prozentzahl. Dazu kommen die Manager oder, wenn es keine gibt, alle Mitglieder.",
+   "f_en": "Are the owners of an Alaska LLC named in the report to the state?",
+   "a_en": "Yes, if they own at least 5%. The biennial report requires name, address and percentage. It also lists the managers or, if there are none, all members."
+  }
+ ],
+ "quellen": [
+  {
+   "titel": "Alaska Administrative Code — Gebühren für LLCs (3 AAC 16.065)",
+   "titel_en": "Alaska Administrative Code — fees for LLCs (3 AAC 16.065)",
+   "url": "https://www.akleg.gov/basis/aac.asp?media=print&secStart=3.16.010&secEnd=3.16.990"
+  },
+  {
+   "titel": "Alaska Statutes — Zweijahresbericht der LLC (AS 10.50.750 ff.)",
+   "titel_en": "Alaska Statutes — biennial report of LLCs (AS 10.50.750 et seq.)",
+   "url": "https://www.akleg.gov/basis/statutes.asp?media=print&secStart=10.50.750&secEnd=10.50.870"
+  },
+  {
+   "titel": "Alaska Statutes — Geschäftslizenz (AS 43.70.020 und 43.70.030)",
+   "titel_en": "Alaska Statutes — business licence (AS 43.70.020 and 43.70.030)",
+   "url": "https://www.akleg.gov/basis/statutes.asp?media=print&secStart=43.70.020&secEnd=43.70.030"
+  },
+  {
+   "titel": "Parlament von Alaska — Gesetzentwurf SB 227",
+   "titel_en": "Alaska State Legislature — bill SB 227",
+   "url": "https://www.akleg.gov/basis/Bill/Detail/34?Root=SB227"
+  },
+  {
+   "titel": "Tax Foundation — Körperschaftsteuer der US-Staaten 2026",
+   "titel_en": "Tax Foundation — state corporate income tax rates 2026",
+   "url": "https://taxfoundation.org/data/all/state/state-corporate-income-tax-rates-brackets/"
+  },
+  {
+   "titel": "Tax Foundation — Umsatzsteuersätze der US-Staaten, Stand 1. Juli 2026",
+   "titel_en": "Tax Foundation — state and local sales tax rates, as of 1 July 2026",
+   "url": "https://taxfoundation.org/data/all/state/2026-sales-tax-rates-midyear/"
+  }
+ ]
+}

@@ -25,6 +25,14 @@ export const GLOBAL_UMGEZOGEN: Record<string, string> = {
   "/en/business/package-finder": "/en/business/start",
 };
 
+/**
+ * E-629 (23.12.2026): die 48 Staatsseiten — dieselbe Adresse in beiden Sprachen, nur Kalifornien heißt englisch anders.
+ * Delaware, Florida und Wyoming stehen unten mit eigenem Eintrag. scripts/pruef-us-staaten.ts gleicht die Liste mit den Daten ab.
+ */
+const STAAT_ADRESSEN = ("alabama alaska arizona arkansas kalifornien:california colorado connecticut georgia hawaii idaho illinois indiana iowa kansas kentucky louisiana maine "
+  + "maryland massachusetts michigan minnesota mississippi missouri montana nebraska nevada new-hampshire new-jersey new-mexico new-york north-carolina north-dakota ohio oklahoma "
+  + "oregon pennsylvania rhode-island south-carolina south-dakota tennessee texas utah vermont virginia washington washington-dc west-virginia wisconsin").split(" ").map((x) => x.split(":"));
+
 /** Deutscher Pfad → englischer Pfad. */
 export const GLOBAL_EN_PFADE: Record<string, string> = {
   // 29.10.2026 (E-461): Die Startseite von fiaon.com ist FIAON Global. /business ↔ /en/business bleibt als Paar
@@ -59,6 +67,8 @@ export const GLOBAL_EN_PFADE: Record<string, string> = {
   "/business/florida": "/en/business/florida",
   "/business/delaware": "/en/business/delaware",
   "/business/wyoming": "/en/business/wyoming",
+  "/business/bundesstaaten": "/en/business/us-states",
+  ...Object.fromEntries(STAAT_ADRESSEN.map(([de, en]) => [`/business/${de}`, `/en/business/${en ?? de}`])),
   // Wissen → Knowledge (nicht „Guides“ — so heißt der Ratgeber der Privatkunden)
   "/business/wissen": "/en/business/knowledge",
   "/business/wissen/us-llc-steuern": "/en/business/knowledge/us-llc-tax",

@@ -1,0 +1,208 @@
+{
+ "code": "CT",
+ "name_de": "Connecticut",
+ "name_en": "Connecticut",
+ "slug": "connecticut",
+ "gruendung": {
+  "usd": 120,
+  "detail_de": "Certificate of Organization, einschließlich der Bestellung des Agents.",
+  "detail_en": "Certificate of Organization, including the appointment of the statutory agent.",
+  "url": "https://business.ct.gov/knowledge-base/articles/domestic-limited-liability-companies-forms-and-fees"
+ },
+ "laufend": {
+  "usd": 80,
+  "turnus": "jaehrlich",
+  "name": "Annual Report",
+  "frist_de": "1. Januar bis 31. März, erstmals im Jahr nach der Gründung, nur online",
+  "frist_en": "1 January to 31 March, for the first time in the year after formation, online only",
+  "verzug_de": "Kein Zuschlag. Aber der Staat stellt kein Certificate of Legal Existence aus, und nach mehr als einem Jahr Rückstand kann er die LLC auflösen.",
+  "verzug_en": "No late charge. However, the state will not issue a Certificate of Legal Existence, and after more than one year in default it may dissolve the LLC.",
+  "url": "https://business.ct.gov/knowledge-base/articles/domestic-limited-liability-companies-forms-and-fees"
+ },
+ "ausland": {
+  "usd": 120,
+  "name": "Foreign Registration Statement",
+  "url": "https://business.ct.gov/knowledge-base/articles/foreign-limited-liability-companies-forms-and-fees"
+ },
+ "express": {
+  "ja": true,
+  "de": "50 $ Aufschlag je Online-Vorgang. Die meisten Online-Anträge nimmt das System ohnehin automatisch an.",
+  "en": "An extra $50 per online transaction. Most online filings are accepted automatically in any case.",
+  "url": "https://business.ct.gov/knowledge-base/articles/expedited-services"
+ },
+ "veroeffentlichung": {
+  "pflicht": false,
+  "de": "",
+  "en": "",
+  "url": ""
+ },
+ "register": {
+  "inhaber": "teilweise",
+  "de": "Mindestens ein Mitglied oder Manager steht mit Namen, Geschäfts- und Wohnadresse in Gründungsurkunde und Jahresbericht.",
+  "en": "At least one member or manager appears in the certificate and the annual report with name, business address and residence address.",
+  "url": "https://www.cga.ct.gov/current/pub/chap_613a.htm"
+ },
+ "steuer": {
+  "koerperschaft": {
+   "kurz_de": "7,5 %",
+   "kurz_en": "7.5%",
+   "de": "Mindestens 250 $ im Jahr. Für große Corporations ab 100 Mio. $ Einnahmen und für Konzerne kommt ein Zuschlag von 10 % auf die Steuer dazu, verlängert bis zum Jahr 2028.",
+   "en": "At least $250 a year. Large corporations with $100 million or more in gross income and combined groups pay a 10% surcharge on the tax, extended to 2028.",
+   "url": "https://portal.ct.gov/drs/corporation-tax/tax-information"
+  },
+  "eigene": {
+   "ja": false,
+   "de": "Für die LLC selbst nennt das Gebührenverzeichnis nur den Jahresbericht für 80 $. Wird sie als Corporation besteuert, gilt die Mindeststeuer von 250 $.",
+   "en": "For the LLC itself the fee list only shows the annual report at $80. If it is taxed as a corporation, the $250 minimum tax applies.",
+   "url": "https://portal.ct.gov/drs/corporation-tax/tax-information"
+  },
+  "einkommen": {
+   "kurz_de": "2 % bis 6,99 %",
+   "kurz_en": "2% to 6.99%",
+   "url": "https://taxfoundation.org/data/all/state/state-income-tax-rates-2026/"
+  },
+  "umsatz": {
+   "kurz_de": "6,35 %",
+   "kurz_en": "6.35%",
+   "schnitt_de": "6,35 %, keine Aufschläge von Gemeinden",
+   "schnitt_en": "6.35%, no local add-ons",
+   "url": "https://taxfoundation.org/data/all/state/2026-sales-tax-rates-midyear/"
+  }
+ },
+ "wirtschaft": [
+  {
+   "de": "Connecticut hat 2025 Waren für 17,7 Mrd. $ ausgeführt. Deutschland war mit 2,0 Mrd. $ der zweitgrößte Abnehmer.",
+   "en": "Connecticut exported goods worth $17.7 billion in 2025. Germany was the second-largest customer with $2.0 billion.",
+   "url": "https://ustr.gov/map/state-benefits/ct"
+  },
+  {
+   "de": "Mehr als 100 deutsche Unternehmen haben Standorte in Connecticut. Sie stehen für über 12.400 Arbeitsplätze (Stand 2024).",
+   "en": "More than 100 German companies have operations in Connecticut. They account for over 12,400 jobs (as of 2024).",
+   "url": "https://portal.ct.gov/governor/news/press-releases/2024/07-2024/governor-lamont-leads-delegation-on-economic-development-mission-in-germany"
+  },
+  {
+   "de": "Die Schweiz und Deutschland zählen zu den wichtigsten Herkunftsländern neuer Projekte ausländischer Firmen.",
+   "en": "Switzerland and Germany are among the main countries of origin for new projects by foreign companies.",
+   "url": "https://www.trade.gov/sites/default/files/2026-08/Connecticut-508.pdf"
+  }
+ ],
+ "vorteile": {
+  "de": [
+   "Mehr als 100 deutsche Unternehmen sind schon vor Ort, und Deutschland ist der zweitgrößte Exportmarkt.",
+   "Die Umsatzsteuer beträgt überall 6,35 %. Städte und Landkreise schlagen nichts auf.",
+   "Der Jahresbericht hat ein festes Fenster von drei Monaten: 1. Januar bis 31. März.",
+   "Ein verspäteter Jahresbericht kostet keinen Zuschlag.",
+   "Die Auflösung der LLC ist beim Secretary of the State gebührenfrei."
+  ],
+  "en": [
+   "More than 100 German companies are already there, and Germany is the second-largest export market.",
+   "Sales tax is 6.35% everywhere. Towns and counties add nothing.",
+   "The annual report has a fixed three-month window: 1 January to 31 March.",
+   "A late annual report carries no surcharge.",
+   "The Secretary of the State charges no fee for dissolving the LLC."
+  ]
+ },
+ "nachteile": {
+  "de": [
+   "120 $ zum Start und 80 $ jedes Jahr sind mehr als in vielen anderen Staaten.",
+   "Mindestens ein Mitglied oder Manager muss seine Wohnadresse angeben. Nur mit gutem Grund reicht die Geschäftsadresse.",
+   "Wird die LLC als Corporation besteuert, fallen 7,5 % an, mindestens aber 250 $ im Jahr.",
+   "Die Einkommensteuer reicht bis 6,99 %.",
+   "Fast jede Änderung kostet extra: 120 $ für eine Änderung der Gründungsurkunde, 50 $ für eine neue Adresse, 20 $ für ein neues Mitglied."
+  ],
+  "en": [
+   "At $120 to start and $80 every year, it costs more than many other states.",
+   "At least one member or manager must state a residence address. A business address alone is accepted only for good cause.",
+   "If the LLC is taxed as a corporation, 7.5% applies, with a minimum of $250 a year.",
+   "Personal income tax reaches 6.99%.",
+   "Almost every change costs extra: $120 for an amendment, $50 for a new address, $20 for a new member."
+  ]
+ },
+ "passt": {
+  "de": [
+   "Maschinenbau, Luftfahrt und Medizintechnik mit Kunden im Nordosten der USA",
+   "Deutsche und Schweizer Firmen, die nah an New York und Boston sitzen möchten",
+   "Vertriebsbüro in Stamford oder Hartford",
+   "Händler, die einen einzigen Umsatzsteuersatz für den ganzen Staat schätzen"
+  ],
+  "en": [
+   "Mechanical engineering, aviation and medical technology with customers in the north-eastern US",
+   "German and Swiss companies that want to be close to New York and Boston",
+   "A sales office in Stamford or Hartford",
+   "Retailers who value a single sales tax rate for the whole state"
+  ]
+ },
+ "passt_weniger": {
+  "de": [
+   "Wer seine Wohnadresse nicht in einem Antrag an den Staat sehen möchte",
+   "Reine Online-Geschäfte ohne Bezug zu Connecticut, weil 80 $ im Jahr anfallen"
+  ],
+  "en": [
+   "Anyone who does not want their residence address in a state filing",
+   "Purely online businesses with no link to Connecticut, because $80 a year is due"
+  ]
+ },
+ "besonderheit": {
+  "titel_de": "Die Wohnadresse gehört in den Antrag",
+  "titel_en": "The residence address goes into the filing",
+  "de": "Connecticut fragt bei der Gründung und in jedem Jahresbericht nach Namen, Geschäftsadresse und Wohnadresse von mindestens einem Mitglied oder Manager. Wer einen guten Grund nachweist, darf nur die Geschäftsadresse nennen. Bei mehreren Beteiligten reicht eine Person. Überlegen Sie deshalb vorher, wer genannt wird.",
+  "en": "At formation and in every annual report Connecticut asks for the name, business address and residence address of at least one member or manager. Anyone who shows good cause may give the business address only. Where several people are involved, one is enough. So consider beforehand who will be named."
+ },
+ "fragen": [
+  {
+   "f_de": "Was kostet eine LLC in Connecticut?",
+   "a_de": "Die Gründung kostet 120 $. Danach zahlen Sie jedes Jahr 80 $ für den Jahresbericht, erstmals im Jahr nach der Gründung. Eilbearbeitung kostet 50 $ je Online-Vorgang.",
+   "f_en": "How much does an LLC cost in Connecticut?",
+   "a_en": "Formation costs $120. After that you pay $80 every year for the annual report, for the first time in the year after formation. Expedited processing costs $50 per online transaction."
+  },
+  {
+   "f_de": "Wann ist der Jahresbericht in Connecticut fällig?",
+   "a_de": "Zwischen dem 1. Januar und dem 31. März, jedes Jahr und nur online. Einen Zuschlag für Verspätung gibt es nicht. Ist die LLC aber mehr als ein Jahr im Rückstand, kann der Staat sie nach einer Mitteilung und weiteren drei Monaten auflösen.",
+   "f_en": "When is the Connecticut annual report due?",
+   "a_en": "Between 1 January and 31 March, every year and online only. There is no late charge. However, if the LLC is more than one year in default, the state can dissolve it after a notice and a further three months."
+  },
+  {
+   "f_de": "Gibt es in Connecticut örtliche Umsatzsteuern?",
+   "a_de": "Nein. In ganz Connecticut gilt derselbe allgemeine Satz von 6,35 %. Das macht die Abrechnung für Händler einfacher als in Staaten mit vielen Gemeindesätzen.",
+   "f_en": "Are there local sales taxes in Connecticut?",
+   "a_en": "No. The same general rate of 6.35% applies throughout Connecticut. That makes accounting simpler for retailers than in states with many local rates."
+  }
+ ],
+ "quellen": [
+  {
+   "titel": "Business.CT.gov — Formulare und Gebühren für LLCs",
+   "titel_en": "Business.CT.gov — domestic LLC forms and fees",
+   "url": "https://business.ct.gov/knowledge-base/articles/domestic-limited-liability-companies-forms-and-fees"
+  },
+  {
+   "titel": "Business.CT.gov — LLCs aus anderen Staaten",
+   "titel_en": "Business.CT.gov — foreign LLC forms and fees",
+   "url": "https://business.ct.gov/knowledge-base/articles/foreign-limited-liability-companies-forms-and-fees"
+  },
+  {
+   "titel": "Business.CT.gov — Eilbearbeitung",
+   "titel_en": "Business.CT.gov — expedited services",
+   "url": "https://business.ct.gov/knowledge-base/articles/expedited-services"
+  },
+  {
+   "titel": "Connecticut General Statutes, Kapitel 613a — LLC-Gesetz",
+   "titel_en": "Connecticut General Statutes, chapter 613a — LLC Act",
+   "url": "https://www.cga.ct.gov/current/pub/chap_613a.htm"
+  },
+  {
+   "titel": "Connecticut Secretary of the State — Fragen zum Jahresbericht",
+   "titel_en": "Connecticut Secretary of the State — annual report FAQ",
+   "url": "https://portal.ct.gov/-/media/sots/business-services/bsd-forms/llc-2017/annual-report-frequently-asked-questions.pdf"
+  },
+  {
+   "titel": "Connecticut Department of Revenue Services — Körperschaftsteuer",
+   "titel_en": "Connecticut Department of Revenue Services — corporation tax",
+   "url": "https://portal.ct.gov/drs/corporation-tax/tax-information"
+  },
+  {
+   "titel": "Tax Foundation — Umsatzsteuersätze der US-Staaten, Stand 1. Juli 2026",
+   "titel_en": "Tax Foundation — state and local sales tax rates, as of 1 July 2026",
+   "url": "https://taxfoundation.org/data/all/state/2026-sales-tax-rates-midyear/"
+  }
+ ]
+}

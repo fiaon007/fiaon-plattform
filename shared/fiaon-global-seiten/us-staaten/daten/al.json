@@ -1,0 +1,208 @@
+{
+ "code": "AL",
+ "name_de": "Alabama",
+ "name_en": "Alabama",
+ "slug": "alabama",
+ "gruendung": {
+  "usd": 200,
+  "detail_de": "Certificate of Formation. Davor ist eine Namensreservierung Pflicht: 28 $ online, 25 $ per Post. Zusammen also 228 $ online. Bei Kartenzahlung nennt das Formular einen Aufschlag von 3 % plus 2 $.",
+  "detail_en": "Certificate of Formation. A name reservation is compulsory beforehand: $28 online, $25 by post. That makes $228 online in total. For card payments the form states a surcharge of 3% plus $2.",
+  "url": "https://www.sos.alabama.gov/business-entities/llcs"
+ },
+ "laufend": {
+  "usd": 0,
+  "turnus": "keine",
+  "name": "Business Privilege Tax",
+  "frist_de": "Kein Jahresbericht. Eine Steuererklärung ist nur nötig, wenn die Business Privilege Tax über 100 $ liegt; sie ist dann zusammen mit der Bundeserklärung fällig.",
+  "frist_en": "No annual report. A return is only needed if the business privilege tax exceeds $100; it is then due together with the federal return.",
+  "verzug_de": "Nur wenn Steuer anfällt: 10 % der Steuer, mindestens 50 $, für die verspätete Erklärung, dazu Zuschläge und Zinsen für die späte Zahlung.",
+  "verzug_en": "Only if tax is due: 10% of the tax, at least $50, for a late return, plus surcharges and interest for late payment.",
+  "url": "https://www.revenue.alabama.gov/wp-content/uploads/2026/01/26fpptinstr.pdf"
+ },
+ "ausland": {
+  "usd": 150,
+  "name": "Foreign Entity Registration (Application for Registration)",
+  "url": "https://www.sos.alabama.gov/sites/default/files/form-files/FeeSchedule.pdf"
+ },
+ "express": {
+  "ja": false,
+  "de": "Die Gebührenordnung kennt keinen Eilzuschlag. Online geht der Antrag laut Formular in der Zeit ein, die Sie zum Ausfüllen brauchen.",
+  "en": "The fee schedule contains no expedite charge. According to the form, an online filing takes only as long as completing it.",
+  "url": "https://www.sos.alabama.gov/sites/default/files/2022-09/DomesticLLCFormation.pdf"
+ },
+ "veroeffentlichung": {
+  "pflicht": false,
+  "de": "",
+  "en": "",
+  "url": ""
+ },
+ "register": {
+  "inhaber": "nein",
+  "de": "Im Gründungsformular stehen Firmenname, Registered Agent und Organizer; zu den Mitgliedern steht dort nur, dass es mindestens eines gibt.",
+  "en": "The formation document shows the company name, registered agent and organiser; as to members, it only states that there is at least one.",
+  "url": "https://www.sos.alabama.gov/sites/default/files/2022-09/DomesticLLCFormation.pdf"
+ },
+ "steuer": {
+  "koerperschaft": {
+   "kurz_de": "6,5 %",
+   "kurz_en": "6.5%",
+   "de": "Der Satz ist fest, und die gezahlte Bundeseinkommensteuer darf vorher abgezogen werden. Er gilt für Corporations und für LLCs, die sich so besteuern lassen.",
+   "en": "The rate is flat, and federal income tax paid may be deducted first. It applies to corporations and to LLCs that elect to be taxed as one.",
+   "url": "https://www.revenue.alabama.gov/tax-types/corporate-income-tax/"
+  },
+  "eigene": {
+   "ja": true,
+   "de": "Business Privilege Tax auf das Reinvermögen in Alabama: 0,25 $ bis 1,75 $ je 1.000 $, höchstens 15.000 $. Liegt die Steuer bei 100 $ oder darunter, entfallen Steuer und Erklärung.",
+   "en": "Business privilege tax on net worth in Alabama: $0.25 to $1.75 per $1,000, capped at $15,000. If the tax is $100 or less, neither tax nor return is due.",
+   "url": "https://www.revenue.alabama.gov/tax-types/business-privilege-tax/"
+  },
+  "einkommen": {
+   "kurz_de": "2 % bis 5 %",
+   "kurz_en": "2% to 5%",
+   "url": "https://taxfoundation.org/data/all/state/state-income-tax-rates-2026/"
+  },
+  "umsatz": {
+   "kurz_de": "4 %",
+   "kurz_en": "4%",
+   "schnitt_de": "rund 9,46 % mit Landkreisen und Städten",
+   "schnitt_en": "around 9.46% including county and city taxes",
+   "url": "https://taxfoundation.org/data/all/state/2026-sales-tax-rates-midyear/"
+  }
+ },
+ "wirtschaft": [
+  {
+   "de": "Mercedes-Benz, Honda, Hyundai und Mazda-Toyota können in Alabama zusammen 1,3 Millionen Fahrzeuge im Jahr bauen.",
+   "en": "Mercedes-Benz, Honda, Hyundai and Mazda-Toyota together have capacity to build 1.3 million vehicles a year in Alabama.",
+   "url": "https://www.madeinalabama.com/sectors/automotive/"
+  },
+  {
+   "de": "Alabama hat 2025 Waren für 23,7 Mrd. $ ausgeführt. Deutschland war mit 3,4 Mrd. $ der drittgrößte Abnehmer.",
+   "en": "Alabama exported goods worth $23.7 billion in 2025. Germany was the third-largest customer with $3.4 billion.",
+   "url": "https://www.madeinalabama.com/2026/05/alabama-exports-reach-23-7-billion-in-2025-with-shipments-to-190-countries/"
+  },
+  {
+   "de": "Über 300 Luft- und Raumfahrtfirmen sitzen in Alabama, und Airbus baut in Mobile Flugzeuge der A320- und A220-Familie.",
+   "en": "More than 300 aerospace companies are based in Alabama, and Airbus builds A320 and A220 family aircraft in Mobile.",
+   "url": "https://www.madeinalabama.com/sectors/aerospace-aviation/"
+  }
+ ],
+ "vorteile": {
+  "de": [
+   "LLCs geben beim Secretary of State keinen Jahresbericht ab. Diese Pflicht trifft in Alabama nur Corporations.",
+   "Seit dem Steuerjahr 2024 entfällt die Business Privilege Tax, wenn sie 100 $ oder weniger beträgt. Bei einem Satz von 1 $ je 1.000 $ reicht das für rund 100.000 $ Reinvermögen in Alabama.",
+   "Die Namen der Eigentümer stehen nicht im Gründungsformular.",
+   "Bei der Körperschaftsteuer von 6,5 % darf die gezahlte Bundessteuer vorher abgezogen werden.",
+   "Vier große Autohersteller und ihre Zulieferer sitzen im Staat. Deutschland ist mit 3,4 Mrd. $ der drittgrößte Exportmarkt."
+  ],
+  "en": [
+   "LLCs do not file an annual report with the Secretary of State. In Alabama that duty applies to corporations only.",
+   "Since tax year 2024 the business privilege tax falls away if it is $100 or less. At a rate of $1 per $1,000, that covers around $100,000 of net worth in Alabama.",
+   "Owners' names do not appear in the formation document.",
+   "Federal tax paid may be deducted before the 6.5% corporate income tax is calculated.",
+   "Four large carmakers and their suppliers are based in the state. Germany is the third-largest export market with $3.4 billion."
+  ]
+ },
+ "nachteile": {
+  "de": [
+   "Der Start kostet online 228 $: 200 $ Gründung plus 28 $ Namensreservierung, die vorher vorliegen muss.",
+   "Im Schnitt fallen 9,46 % Umsatzsteuer an, der fünfthöchste Wert der USA. Der Anteil der Landkreise und Städte ist mit 5,46 % der höchste im Land.",
+   "Die Business Privilege Tax läuft für jedes Jahr weiter, in dem die LLC eingetragen ist, auch ohne Geschäft, bis zur Löschung.",
+   "Wer mit einer LLC aus einem anderen Staat in Alabama tätig ist und sich zu spät registriert, zahlt 150 $ Strafe für jedes Jahr."
+  ],
+  "en": [
+   "Starting online costs $228: $200 for formation plus $28 for the name reservation, which must be in place first.",
+   "Sales tax averages 9.46%, the fifth-highest figure in the US. The county and city share of 5.46% is the highest in the country.",
+   "The business privilege tax applies for every year the LLC is registered, even without trading, until it is dissolved.",
+   "An out-of-state LLC that does business in Alabama and registers late pays a $150 penalty for each year."
+  ]
+ },
+ "passt": {
+  "de": [
+   "Zulieferer für die Autowerke von Mercedes-Benz, Honda, Hyundai oder Mazda-Toyota",
+   "Luft- und Raumfahrt rund um Huntsville oder das Airbus-Werk in Mobile",
+   "Lager, Werkstatt oder Büro mit Mitarbeitern in Alabama",
+   "Kleine LLC vor Ort mit weniger als rund 100.000 $ Reinvermögen"
+  ],
+  "en": [
+   "Suppliers to the Mercedes-Benz, Honda, Hyundai or Mazda-Toyota plants",
+   "Aerospace work around Huntsville or the Airbus plant in Mobile",
+   "A warehouse, workshop or office with staff in Alabama",
+   "A small local LLC with less than around $100,000 in net worth"
+  ]
+ },
+ "passt_weniger": {
+  "de": [
+   "Reines Online-Geschäft ohne Bezug zu Alabama: Der Start ist mit 228 $ vergleichsweise teuer",
+   "Gesellschaften mit hohem Vermögen in Alabama, weil die Business Privilege Tax am Reinvermögen hängt",
+   "Einzelhandel mit knapper Marge, weil an der Kasse im Schnitt 9,46 % dazukommen"
+  ],
+  "en": [
+   "A purely online business with no link to Alabama: at $228 the start is comparatively expensive",
+   "Companies holding large assets in Alabama, because the business privilege tax is based on net worth",
+   "Low-margin retail, because an average of 9.46% is added at the till"
+  ]
+ },
+ "besonderheit": {
+  "titel_de": "Erst der Name, dann die Gründung",
+  "titel_en": "The name first, then the formation",
+  "de": "In Alabama müssen Sie den Firmennamen zuerst reservieren. Ohne das Certificate of Name Reservation nimmt der Secretary of State die Gründung nicht an. Online kostet die Reservierung 28 $ und lässt sich sofort ausdrucken.",
+  "en": "In Alabama you must reserve the company name first. Without the Certificate of Name Reservation the Secretary of State will not accept the formation. Online the reservation costs $28 and can be printed immediately."
+ },
+ "fragen": [
+  {
+   "f_de": "Was kostet eine LLC in Alabama?",
+   "a_de": "Online zahlen Sie 228 $ an den Staat: 200 $ für das Certificate of Formation und 28 $ für die Namensreservierung. Ein Jahresbericht für LLCs fällt nicht an. Die Business Privilege Tax kommt nur dazu, wenn sie über 100 $ liegt.",
+   "f_en": "How much does an LLC cost in Alabama?",
+   "a_en": "Online you pay the state $228: $200 for the Certificate of Formation and $28 for the name reservation. There is no annual report for LLCs. The business privilege tax is only added if it exceeds $100."
+  },
+  {
+   "f_de": "Muss jede LLC in Alabama die Business Privilege Tax zahlen?",
+   "a_de": "Nein. Liegt die errechnete Steuer bei 100 $ oder darunter, ist nichts zu zahlen und auch keine Erklärung abzugeben. Die Steuer richtet sich nach dem Reinvermögen in Alabama und beträgt 0,25 $ bis 1,75 $ je 1.000 $. Bei LLCs ist sie auf 15.000 $ gedeckelt.",
+   "f_en": "Does every LLC in Alabama have to pay the business privilege tax?",
+   "a_en": "No. If the calculated tax is $100 or less, nothing is payable and no return is required. The tax is based on net worth in Alabama and runs from $0.25 to $1.75 per $1,000. For LLCs it is capped at $15,000."
+  },
+  {
+   "f_de": "Braucht man in Alabama eine Namensreservierung für die LLC?",
+   "a_de": "Ja, sie ist vor der Gründung Pflicht. Online kostet sie 28 $, per Post 25 $. Das gilt auch, wenn Sie eine LLC aus einem anderen Staat in Alabama registrieren.",
+   "f_en": "Do you need a name reservation for an LLC in Alabama?",
+   "a_en": "Yes, it is compulsory before formation. It costs $28 online and $25 by post. The same applies if you register an LLC from another state in Alabama."
+  }
+ ],
+ "quellen": [
+  {
+   "titel": "Alabama Secretary of State — LLCs",
+   "titel_en": "Alabama Secretary of State — LLCs",
+   "url": "https://www.sos.alabama.gov/business-entities/llcs"
+  },
+  {
+   "titel": "Alabama Secretary of State — Gebührenordnung",
+   "titel_en": "Alabama Secretary of State — fee schedule",
+   "url": "https://www.sos.alabama.gov/sites/default/files/form-files/FeeSchedule.pdf"
+  },
+  {
+   "titel": "Alabama Secretary of State — Gebühren der Namensreservierung",
+   "titel_en": "Alabama Secretary of State — name reservation fees",
+   "url": "https://www.sos.alabama.gov/sites/default/files/2022-01/2021FeeSchedule.pdf"
+  },
+  {
+   "titel": "Alabama Department of Revenue — Anleitung Business Privilege Tax 2026",
+   "titel_en": "Alabama Department of Revenue — 2026 business privilege tax instructions",
+   "url": "https://www.revenue.alabama.gov/wp-content/uploads/2026/01/26fpptinstr.pdf"
+  },
+  {
+   "titel": "Alabama Department of Revenue — Hinweis zum Wegfall der Jahresberichte",
+   "titel_en": "Alabama Department of Revenue — notice on annual reports",
+   "url": "https://www.revenue.alabama.gov/notice-important-changes-to-the-2024-business-privilege-tax-filing-requirements/"
+  },
+  {
+   "titel": "Alabama Department of Revenue — Körperschaftsteuer",
+   "titel_en": "Alabama Department of Revenue — corporate income tax",
+   "url": "https://www.revenue.alabama.gov/tax-types/corporate-income-tax/"
+  },
+  {
+   "titel": "Tax Foundation — Umsatzsteuersätze der US-Staaten, Stand 1. Juli 2026",
+   "titel_en": "Tax Foundation — state and local sales tax rates, as of 1 July 2026",
+   "url": "https://taxfoundation.org/data/all/state/2026-sales-tax-rates-midyear/"
+  }
+ ]
+}

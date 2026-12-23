@@ -1,0 +1,210 @@
+{
+ "code": "DC",
+ "name_de": "Washington, D.C.",
+ "name_en": "Washington, D.C.",
+ "slug": "washington-dc",
+ "gruendung": {
+  "usd": 99,
+  "detail_de": "Certificate of Organization. Für die Tätigkeit im Bezirk kommt eine Geschäftslizenz dazu, 99 $ für zwei Jahre.",
+  "detail_en": "Certificate of Organization. For doing business in the District a business licence is added, $99 for two years.",
+  "url": "https://dlcp.dc.gov/page/corporations-division-fees-limited-liability-company"
+ },
+ "laufend": {
+  "usd": 300,
+  "turnus": "alle_zwei_jahre",
+  "name": "Biennial Report",
+  "frist_de": "1. April im Jahr nach der Gründung, danach alle zwei Jahre",
+  "frist_en": "1 April in the year after formation, then every two years",
+  "verzug_de": "100 $ Zuschlag nach dem 1. April. Wird die LLC gelöscht, kostet die Wiedereintragung 300 $.",
+  "verzug_en": "$100 late charge after 1 April. If the LLC is dissolved by the authority, reinstatement costs $300.",
+  "url": "https://dlcp.dc.gov/page/dlcp-license-corporate-filing-fees"
+ },
+ "ausland": {
+  "usd": 220,
+  "name": "Foreign Registration Statement",
+  "url": "https://dlcp.dc.gov/page/corporations-division-fees-limited-liability-company"
+ },
+ "express": {
+  "ja": true,
+  "de": "Am selben Tag für 100 $, in drei Tagen für 50 $ Aufschlag.",
+  "en": "Same day for an extra $100, or within three days for an extra $50.",
+  "url": "https://dlcp.dc.gov/page/fees-corporate-registration-services-0"
+ },
+ "veroeffentlichung": {
+  "pflicht": false,
+  "de": "",
+  "en": "",
+  "url": ""
+ },
+ "register": {
+  "inhaber": "ja",
+  "de": "Jede Person mit mehr als 10 % Anteil oder mit Kontrolle muss genannt werden; die Stadt führt dazu einen offenen Datensatz mit Name und Adresse.",
+  "en": "Every person holding more than 10% or exercising control must be named; the city publishes an open data set with names and addresses.",
+  "url": "https://catalog.data.gov/dataset/beneficial-owners"
+ },
+ "steuer": {
+  "koerperschaft": {
+   "kurz_de": "8,25 %",
+   "kurz_en": "8.25%",
+   "de": "Mindestens 250 $ im Jahr, ab mehr als 1 Mio. $ Einnahmen im Bezirk mindestens 1.000 $.",
+   "en": "At least $250 a year, or at least $1,000 where District receipts exceed $1 million.",
+   "url": "https://otr.cfo.dc.gov/page/dc-business-franchise-tax-rates"
+  },
+  "eigene": {
+   "ja": true,
+   "de": "Unincorporated Business Franchise Tax: Auch die LLC selbst zahlt 8,25 % auf ihren Gewinn, sobald sie mehr als 12.000 $ einnimmt, mindestens 250 $. Abziehbar sind 30 % für die Arbeit der Inhaber und 5.000 $ Freibetrag.",
+   "en": "Unincorporated business franchise tax: the LLC itself also pays 8.25% on its profit once receipts exceed $12,000, with a $250 minimum. A 30% allowance for owners' work and a $5,000 exemption are deductible.",
+   "url": "https://otr.cfo.dc.gov/page/dc-business-franchise-tax-rates"
+  },
+  "einkommen": {
+   "kurz_de": "4 % bis 10,75 %",
+   "kurz_en": "4% to 10.75%",
+   "url": "https://taxfoundation.org/data/all/state/state-income-tax-rates-2026/"
+  },
+  "umsatz": {
+   "kurz_de": "6 % (7 % ab Oktober 2027)",
+   "kurz_en": "6% (7% from October 2027)",
+   "schnitt_de": "6 %, keine Aufschläge",
+   "schnitt_en": "6%, no add-ons",
+   "url": "https://otr.cfo.dc.gov/release/notice-oct-1-2026-tax-changes"
+  }
+ },
+ "wirtschaft": [
+  {
+   "de": "Rund 185 Länder haben eine Vertretung in Washington, D.C.",
+   "en": "Around 185 countries have a mission in Washington, D.C.",
+   "url": "https://www.ncpc.gov/topics/embassies/"
+  },
+  {
+   "de": "Die Bundesregierung und Organisationen wie der Internationale Währungsfonds und die Organisation Amerikanischer Staaten sitzen in der Stadt.",
+   "en": "The federal government and organisations such as the International Monetary Fund and the Organization of American States are based in the city.",
+   "url": "https://dmped.dc.gov/page/international-business"
+  },
+  {
+   "de": "Rund 25.300 Menschen arbeiten dort bei Firmen in ausländischem Mehrheitsbesitz. Die Schweiz zählt zu den wichtigsten Herkunftsländern neuer Projekte.",
+   "en": "Around 25,300 people there work for majority foreign-owned companies. Switzerland is among the main countries of origin for new projects.",
+   "url": "https://www.trade.gov/sites/default/files/2026-08/Washington%20DC-508.pdf"
+  }
+ ],
+ "vorteile": {
+  "de": [
+   "Die Bundesregierung und rund 185 ausländische Vertretungen sitzen in derselben Stadt.",
+   "Die Gründung kostet 99 $, und der Bericht ist nur alle zwei Jahre fällig.",
+   "Es gibt einen einzigen allgemeinen Umsatzsteuersatz von 6 %. Er gilt bis zum 30. September 2027.",
+   "Büros von Freiberuflern sind von der Franchise Tax befreit, wenn mehr als 80 % der Einnahmen aus der eigenen Arbeit der Mitglieder stammen und Kapital keine wesentliche Rolle spielt.",
+   "Eine Bearbeitung am selben Tag kostet nur 100 $ Aufschlag."
+  ],
+  "en": [
+   "The federal government and around 185 foreign missions are based in the same city.",
+   "Formation costs $99, and the report is only due every two years.",
+   "There is a single general sales tax rate of 6%. It applies until 30 September 2027.",
+   "Professional practices are exempt from the franchise tax if more than 80% of income comes from the members' own work and capital plays no material part.",
+   "Same-day processing costs only an extra $100."
+  ]
+ },
+ "nachteile": {
+  "de": [
+   "Eigentümer mit mehr als 10 % müssen Namen, Wohn- und Geschäftsadresse angeben. Ohne diese Angaben wird die LLC nicht eingetragen.",
+   "Die LLC zahlt selbst 8,25 % Franchise Tax auf ihren Gewinn, mindestens 250 $, sobald sie mehr als 12.000 $ einnimmt.",
+   "Der Bericht kostet 300 $, das Dreifache der Gründung, und wer zu spät ist, zahlt 100 $ mehr.",
+   "Die Umsatzsteuer steigt am 1. Oktober 2027 von 6 % auf 7 %.",
+   "Die Einkommensteuer reicht bis 10,75 %."
+  ],
+  "en": [
+   "Owners with more than 10% must state their name, residence address and business address. Without these details the LLC is not registered.",
+   "The LLC itself pays 8.25% franchise tax on its profit, at least $250, once receipts exceed $12,000.",
+   "The report costs $300, three times the formation fee, and late filers pay $100 more.",
+   "Sales tax rises from 6% to 7% on 1 October 2027.",
+   "Personal income tax reaches 10.75%."
+  ]
+ },
+ "passt": {
+  "de": [
+   "Dienstleister für Behörden, Botschaften und Verbände",
+   "Büro oder Repräsentanz in der Hauptstadt",
+   "Freiberufliche Büros, deren Einnahmen fast ganz aus eigener Arbeit stammen",
+   "Vermieter mit einer Wohnung in Washington, D.C."
+  ],
+  "en": [
+   "Service providers to public authorities, embassies and associations",
+   "An office or representation in the capital",
+   "Professional practices whose income comes almost entirely from their own work",
+   "Landlords with a flat in Washington, D.C."
+  ]
+ },
+ "passt_weniger": {
+  "de": [
+   "Wer nicht möchte, dass Name und Adresse in einem öffentlichen Datensatz stehen",
+   "Online-Handel ohne Büro im Bezirk, weil Franchise Tax und Lizenz dazukommen",
+   "Holding ohne Bezug zur Hauptstadt"
+  ],
+  "en": [
+   "Anyone who does not want their name and address in a public data set",
+   "Online trading without an office in the District, because franchise tax and licence are added",
+   "A holding company with no link to the capital"
+  ]
+ },
+ "besonderheit": {
+  "titel_de": "Die LLC zahlt hier selbst Steuern auf den Gewinn",
+  "titel_en": "Here the LLC itself pays tax on profit",
+  "de": "Normalerweise geht der Gewinn einer LLC direkt an die Inhaber und wird bei ihnen besteuert. Washington, D.C. besteuert zusätzlich die LLC selbst, mit 8,25 % und mindestens 250 $. Das gilt ab mehr als 12.000 $ Einnahmen. Eine Ausnahme gibt es, wenn über 80 % der Einnahmen aus der eigenen Arbeit der Mitglieder kommen.",
+  "en": "Normally an LLC's profit passes straight to the owners and is taxed in their hands. Washington, D.C. also taxes the LLC itself, at 8.25% with a $250 minimum. This applies once receipts exceed $12,000. There is an exemption where over 80% of income comes from the members' own work."
+ },
+ "fragen": [
+  {
+   "f_de": "Was kostet eine LLC in Washington, D.C.?",
+   "a_de": "Die Gründung kostet 99 $. Alle zwei Jahre kommen 300 $ für den Bericht dazu, erstmals am 1. April im Jahr nach der Gründung. Wer im Bezirk tätig ist, braucht außerdem eine Geschäftslizenz für 99 $ und zahlt bei mehr als 12.000 $ Einnahmen mindestens 250 $ Franchise Tax im Jahr.",
+   "f_en": "How much does an LLC cost in Washington, D.C.?",
+   "a_en": "Formation costs $99. Every two years $300 for the report is added, for the first time on 1 April in the year after formation. Anyone doing business in the District also needs a business licence at $99 and, above $12,000 in receipts, pays at least $250 franchise tax a year."
+  },
+  {
+   "f_de": "Muss man in Washington, D.C. die Eigentümer der LLC angeben?",
+   "a_de": "Ja. Jede Person mit mehr als 10 % Anteil muss Namen, Wohnadresse und Geschäftsadresse nennen. Das gilt auch für Personen mit weniger Anteil, wenn sie die LLC kontrollieren. Die Pflicht besteht seit dem 1. Januar 2020 und gilt auch für jeden späteren Bericht.",
+   "f_en": "Do you have to name the owners of an LLC in Washington, D.C.?",
+   "a_en": "Yes. Every person holding more than 10% must give their name, residence address and business address. This also applies to people with a smaller share if they control the LLC. The duty has existed since 1 January 2020 and also applies to every later report."
+  },
+  {
+   "f_de": "Ist Washington, D.C. ein eigener Bundesstaat?",
+   "a_de": "Nein. Washington, D.C. ist ein Bundesbezirk mit eigenem Firmenregister, eigenem LLC-Gesetz und eigenen Steuern. Für die Gründung einer LLC macht das kaum einen Unterschied: Zuständig ist das Department of Licensing and Consumer Protection.",
+   "f_en": "Is Washington, D.C. a state?",
+   "a_en": "No. Washington, D.C. is a federal district with its own company register, its own LLC act and its own taxes. For forming an LLC this makes little difference: the Department of Licensing and Consumer Protection is responsible."
+  }
+ ],
+ "quellen": [
+  {
+   "titel": "DC Department of Licensing and Consumer Protection — Gebühren für LLCs",
+   "titel_en": "DC Department of Licensing and Consumer Protection — LLC fees",
+   "url": "https://dlcp.dc.gov/page/corporations-division-fees-limited-liability-company"
+  },
+  {
+   "titel": "DC Department of Licensing and Consumer Protection — Lizenzen und Berichte",
+   "titel_en": "DC Department of Licensing and Consumer Protection — licence and filing fees",
+   "url": "https://dlcp.dc.gov/page/dlcp-license-corporate-filing-fees"
+  },
+  {
+   "titel": "DC Code § 29-102.01 — Angaben zu den Eigentümern",
+   "titel_en": "DC Code § 29-102.01 — ownership details",
+   "url": "https://code.dccouncil.gov/us/dc/council/code/sections/29-102.01"
+  },
+  {
+   "titel": "DC Code § 29-102.11 — Bericht alle zwei Jahre",
+   "titel_en": "DC Code § 29-102.11 — biennial report",
+   "url": "https://code.dccouncil.gov/us/dc/council/code/sections/29-102.11"
+  },
+  {
+   "titel": "DC Office of Tax and Revenue — Franchise Tax",
+   "titel_en": "DC Office of Tax and Revenue — franchise tax",
+   "url": "https://otr.cfo.dc.gov/page/dc-business-franchise-tax-rates"
+  },
+  {
+   "titel": "DC Office of Tax and Revenue — Steueränderungen ab Oktober 2026",
+   "titel_en": "DC Office of Tax and Revenue — tax changes from October 2026",
+   "url": "https://otr.cfo.dc.gov/release/notice-oct-1-2026-tax-changes"
+  },
+  {
+   "titel": "Tax Foundation — Umsatzsteuersätze der US-Staaten, Stand 1. Juli 2026",
+   "titel_en": "Tax Foundation — state and local sales tax rates, as of 1 July 2026",
+   "url": "https://taxfoundation.org/data/all/state/2026-sales-tax-rates-midyear/"
+  }
+ ]
+}

@@ -22,6 +22,7 @@
 //   Die Karte färbt Österreich nur auf der Österreich-Seite (start „at“).
 // ═══════════════════════════════════════════════════════════════════════════
 import type { GlobalBlock, GlobalSeite } from "@shared/fiaon-global-seiten";
+import { STAATEN_MIT_SEITE, staatAusPfad, staatKurzname } from "@shared/fiaon-global-seiten/us-staaten/liste";
 import { GLOBAL_MENUE_GRUPPEN } from "@shared/fiaon-global-menue";
 import { satzLand, type SatzLand } from "@shared/fiaon-global-saetze";
 import { STAATEN_ANGEBOTEN, type AngebotenerStaat } from "@shared/fiaon-global-bundesstaaten";
@@ -127,6 +128,8 @@ const JE_PFAD: Readonly<Record<string, Eintrag>> = {
   "/business/delaware": { szene: sz("nah", "dach", "delaware"), ding: () => urkunde("delaware") },
   "/business/florida": { szene: sz("fahrt", "dach", "florida"), ding: () => urkunde("florida") },
   "/business/wyoming": { szene: sz("totale", "dach", "wyoming"), ding: () => urkunde("wyoming") },
+  /** E-629: Alle 51 Staaten — die vier Fragen der Seite, die zum passenden Staat führen, zum Abhaken; die Karte zeigt die drei Standard-Staaten. */
+  "/business/bundesstaaten": { szene: sz("atlas", "dach", "usa", "staaten"), ding: bahn("pruefliste") },
 
   // ── Wissen (Menü): Atlas · Horizont zur Urkunde · zwei Länder · Treppe zur Wahl · Ebenen · Ring · Horizont · Karte · Prüfliste · Siegel ──
   /** Das Atlasblatt mit der Linse darüber: die acht Gruppen der Übersicht als Stationen (Abweichung: Tabelle 3.3 ohne Gegenstand — im Foto
@@ -213,6 +216,21 @@ const JE_PFAD: Readonly<Record<string, Eintrag>> = {
   "/ist-fiaon-serioes": { szene: sz("atlas", "dach", "usa"), ding: () => ({ art: "register" }) },
 };
 
+/**
+ * E-629: die 48 Staatsseiten — überall dieselbe Aussage wie im Abschnitt „Zwei Wege“: die LLC direkt im Staat neben der Delaware-LLC, die sich
+ * dort zusätzlich registriert. Der Name des Staats steht auf dem linken Blatt; die Kamera wechselt von Staat zu Staat (alphabetisch).
+ */
+const STAAT_KAMERAS = ["totale", "atlas", "fahrt"] as const;
+function staatPlan(dePfad: string, sp: AuftaktSprache): AuftaktPlan | null {
+  const t = staatAusPfad(dePfad);
+  if (!t) return null;
+  const w = AUFTAKT_PLAN_WOERTER[sp].staat;
+  return {
+    szene: sz(STAAT_KAMERAS[STAATEN_MIT_SEITE.indexOf(t.staat) % STAAT_KAMERAS.length], "dach", "usa"),
+    gegenstand: { art: "paar", links: { kopf: staatKurzname(t.staat, sp), titel: "LLC", zeile: w.vorOrt }, rechts: { kopf: "Delaware", titel: "LLC", zeile: w.registriert } },
+  };
+}
+
 /** Seiten, die über die Startseite laufen — sie bekommen kein Unterseiten-Motiv. */
 const OHNE_MOTIV = new Set(["/business/privatpersonen"]);
 
@@ -275,6 +293,8 @@ export function auftaktPlan(s: GlobalSeite, land?: string | null): AuftaktPlan |
     const l = (land ?? "").trim().toUpperCase();
     return grenzen({ szene: sz("atlas", l === "CH" ? "ch" : l === "DE" ? "de" : "dach", "usa"), gegenstand: null }, seitenLand, dePfad);
   }
+  const st = staatPlan(dePfad, sp);
+  if (st) return grenzen(st, seitenLand, dePfad);
   const e = JE_PFAD[dePfad];
   return grenzen(e ? { szene: e.szene, gegenstand: e.ding(k) } : rueckfall(s, k), seitenLand, dePfad);
 }

@@ -8,6 +8,7 @@ import { LEISTUNGEN } from "./leistungen";
 import { PREISE_UND_ABLAUF } from "./preise";
 import { KOSTEN } from "./kosten";
 import { ZIELGRUPPEN } from "./zielgruppen";
+import { CHECKLISTEN_KARTEN } from "../fiaon-global-checklisten-karte";
 import { STAATEN } from "./staaten";
 import { WISSEN } from "./wissen";
 import { WISSEN_GRUENDUNG } from "./wissen-gruendung";
@@ -20,6 +21,9 @@ import { VERTRAUEN_E532 } from "./vertrauen-e532";
 import { PRIVAT_SEITE } from "./privat";
 import { LANDINGPAGES } from "./landingpages";
 import { fragenSeite, fragenSeiteEn } from "./fragen";
+// 23.12.2026 (E-629): alle 51 US-Staaten — hier nur die Übersicht und die kurze Liste; die 48 Staatsseiten kommen über ./alle dazu.
+import { staatenUebersicht } from "./us-staaten/uebersicht";
+import { STAATEN_KURZ, fuenfJahre, laufendText, staatKurzname, staatPfad, staatVerweis, usd, type SeitenVerweis } from "./us-staaten/liste";
 // 24.09.2026 (E-234): die englischen Schwestern — eine Datei je deutscher Datei, Adressen aus shared/fiaon-global-pfade.ts.
 import { LEISTUNGEN_EN } from "./en/leistungen";
 import { KOSTEN_EN } from "./en/kosten";
@@ -38,7 +42,7 @@ import { PRIVAT_SEITE_EN } from "./en/privat";
 export * from "./typen";
 
 /** Alle Unterseiten ohne die Fragen-Seite (die sammelt aus allen anderen). */
-const OHNE_FRAGEN: GlobalSeite[] = [...LEISTUNGEN, WAS_IST_FIAON_GLOBAL_SEITE, ...KOSTEN, ...PREISE_UND_ABLAUF, ...ZIELGRUPPEN, AUS_OESTERREICH_SEITE, PRIVAT_SEITE, ...STAATEN, ...WISSEN, ...WISSEN_GRUENDUNG, ...WISSEN_KONTO_KARTEN, ...WISSEN_FINANZIERUNG, ...WISSEN_E439, PARTNER_SEITE, ...VERTRAUEN_E532];
+const OHNE_FRAGEN: GlobalSeite[] = [...LEISTUNGEN, WAS_IST_FIAON_GLOBAL_SEITE, ...KOSTEN, ...PREISE_UND_ABLAUF, ...ZIELGRUPPEN, AUS_OESTERREICH_SEITE, PRIVAT_SEITE, staatenUebersicht("de"), ...STAATEN, ...WISSEN, ...WISSEN_GRUENDUNG, ...WISSEN_KONTO_KARTEN, ...WISSEN_FINANZIERUNG, ...WISSEN_E439, PARTNER_SEITE, ...VERTRAUEN_E532];
 
 export const GLOBAL_SEITEN: GlobalSeite[] = [...OHNE_FRAGEN, fragenSeite(OHNE_FRAGEN)];
 export { LANDINGPAGES };
@@ -48,7 +52,7 @@ export { LANDINGPAGES };
  * deutsche. GLOBAL_SEITEN bleibt deutsch: die deutsche Wortwand, das Menü, der Firmen-Radar und die
  * deutsche Fragen-Seite lesen es. Nur die Adresssuche (globalSeite) und der Server kennen beide.
  */
-const OHNE_FRAGEN_EN: GlobalSeite[] = [...LEISTUNGEN_EN, WAS_IST_FIAON_GLOBAL_SEITE_EN, ...KOSTEN_EN, ...PREISE_UND_ABLAUF_EN, ...ZIELGRUPPEN_EN, AUS_OESTERREICH_SEITE_EN, PRIVAT_SEITE_EN, ...STAATEN_EN, ...WISSEN_EN, ...WISSEN_GRUENDUNG_EN, ...WISSEN_KONTO_KARTEN_EN, ...WISSEN_FINANZIERUNG_EN, ...WISSEN_E439_EN, PARTNER_SEITE_EN, ...VERTRAUEN_E532_EN]
+const OHNE_FRAGEN_EN: GlobalSeite[] = [...LEISTUNGEN_EN, WAS_IST_FIAON_GLOBAL_SEITE_EN, ...KOSTEN_EN, ...PREISE_UND_ABLAUF_EN, ...ZIELGRUPPEN_EN, AUS_OESTERREICH_SEITE_EN, PRIVAT_SEITE_EN, staatenUebersicht("en"), ...STAATEN_EN, ...WISSEN_EN, ...WISSEN_GRUENDUNG_EN, ...WISSEN_KONTO_KARTEN_EN, ...WISSEN_FINANZIERUNG_EN, ...WISSEN_E439_EN, PARTNER_SEITE_EN, ...VERTRAUEN_E532_EN]
   .filter((s): s is GlobalSeite => !!s);
 export const GLOBAL_SEITEN_EN: GlobalSeite[] = OHNE_FRAGEN_EN.length ? [...OHNE_FRAGEN_EN, fragenSeiteEn(OHNE_FRAGEN_EN)] : [];
 
@@ -60,6 +64,23 @@ const norm = (pfad: string) => (pfad.split("?")[0].split("#")[0].replace(/\/+$/,
 export function globalSeite(pfad: string): GlobalSeite | null {
   return NACH_PFAD.get(norm(pfad)) ?? null;
 }
+/**
+ * E-629: Die 48 Staatsseiten kommen erst auf dem Server dazu (shared/fiaon-global-seiten/alle.ts) — dieselben Listen, dieselbe Suche.
+ * Die Fragen-Seite steht immer am Ende; doppelte Aufrufe fügen nichts doppelt ein.
+ */
+export function globalSeitenErgaenzen(de: GlobalSeite[], en: GlobalSeite[]): void {
+  for (const [liste, neu] of [[GLOBAL_SEITEN, de], [GLOBAL_SEITEN_EN, en]] as const) {
+    const fehlt = neu.filter((s) => !NACH_PFAD.has(s.pfad));
+    liste.splice(Math.max(0, liste.length - 1), 0, ...fehlt);
+    for (const s of fehlt) NACH_PFAD.set(s.pfad, s);
+  }
+}
+/** Was Kacheln und Verzeichnisse von einer Seite brauchen — auch für Staatsseiten, deren Text der Browser nicht geladen hat. */
+export function globalVerweis(pfad: string): SeitenVerweis | null {
+  const s = globalSeite(pfad);
+  return s ? { pfad: s.pfad, auge: s.auge, h1: s.h1, h1b: s.h1b, beschreibung: s.seo.beschreibung } : staatVerweis(pfad);
+}
+export type { SeitenVerweis } from "./us-staaten/liste";
 export function globalLandingpage(pfad: string): GlobalLandingpage | null {
   return LP_NACH_PFAD.get(norm(pfad)) ?? null;
 }
@@ -115,6 +136,22 @@ export function blockAlsText(b: GlobalBlock, seitenTitel: (pfad: string) => stri
     case "hinweis": return { h2: b.h2, text: b.lead ?? "", punkte: b.punkte };
     case "fragen": return { h2: b.h2, text: b.lead ?? "", punkte: b.fragen.map((f) => `${f.f} ${f.a}`) };
     case "verzeichnis": return { h2: b.h2, text: b.lead ?? "", punkte: b.eintraege.map((e) => seitenTitel(e.pfad)), links: b.eintraege.map((e) => ({ pfad: e.pfad, text: seitenTitel(e.pfad) })) };
+    // E-629: Vor- und Nachteile — zwei Listen, im Korpus mit ihrer Marke davor.
+    case "fuerwider": return { h2: b.h2, text: b.lead ?? "", punkte: [...b.plus.punkte.map((x) => `${b.plus.titel}: ${x}`), ...b.minus.punkte.map((x) => `${b.minus.titel}: ${x}`)] };
+    // E-629: Karte, Filter und Tabelle aller 51 Staaten — im Korpus die ganze Tabelle, jeder Staat mit seinem Link.
+    case "staaten": {
+      const en = sprache === "en"; const alle = [...STAATEN_KURZ].sort((x, y) => x[sprache].localeCompare(y[sprache], sprache));
+      return {
+        h2: b.h2, text: b.lead ?? "",
+        tabelle: {
+          kopf: en ? ["State", "Formation", "To the state each year", "Formation plus five years", "Corporate income tax", "Personal income tax", "Sales tax", "Advantage", "Disadvantage"] : ["Bundesstaat", "Gründung", "Laufend an den Staat", "Gründung und fünf Jahre", "Körperschaftsteuer", "Einkommensteuer", "Sales Tax", "Vorteil", "Nachteil"],
+          zeilen: alle.map((x) => [x[sprache], usd(x.gruendung, sprache), laufendText(x, sprache), usd(fuenfJahre(x), sprache), ...[x.kst, x.est, x.ust].map((t) => (t ? t[sprache] : en ? "none" : "keine")), x.plus[sprache], x.minus[sprache]]),
+        },
+        links: alle.map((x) => ({ pfad: staatPfad(x, sprache), text: `LLC ${en ? "in" : "in"} ${staatKurzname(x, sprache)}` })),
+      };
+    }
+    // E-629: die PDF-Checkliste — Text, Inhalt und der Link zur Datei.
+    case "checkliste": { const k = CHECKLISTEN_KARTEN[sprache][b.welche]; return { h2: b.h2, text: [b.lead, k.text].filter(Boolean).join(" "), punkte: k.vorschau, links: [{ pfad: k.pfad, text: `${k.titel} (PDF)` }] }; }
     case "zitat": return null;
     case "html": return { h2: b.h2, text: b.html.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim() };
     case "paket": case "pakete": case "standorte": case "finder": return b.h2 ? { h2: b.h2, text: b.lead ?? "" } : null;

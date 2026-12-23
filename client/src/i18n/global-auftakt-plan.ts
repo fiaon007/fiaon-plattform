@@ -21,6 +21,8 @@ const de = {
   /** Jede Unterlage unterschriftsreif (/business/aus-der-schweiz). */
   unterlagen: ["Operating Agreement", "Gründungsdokument", "EIN-Bestätigung"],
   /** Die Paare: links die US-Seite, rechts Deutschland — so liegen die beiden Länder auch auf der Karte. */
+  /** E-629: das Paar der 48 Staatsseiten (Abschnitt „Zwei Wege“). */
+  staat: { vorOrt: "Direkt vor Ort gegründet", registriert: "Vor Ort zusätzlich registriert" },
   paar: {
     tochter: { links: { kopf: "USA", titel: "LLC", zeile: "Tochtergesellschaft" }, rechts: { kopf: "Deutschland", titel: "GmbH", zeile: "Muttergesellschaft" } },
     gmbh: { links: { kopf: "USA", titel: "LLC", zeile: "Für das Geschäft in den USA" }, rechts: { kopf: "Deutschland", titel: "GmbH", zeile: "Für das Geschäft in Deutschland" } },
@@ -40,6 +42,7 @@ const en: typeof de = {
   institut: ["Formation document", "EIN confirmation", "Operating agreement", "Business description"],
   mandat: ["Formation document", "Operating agreement", "EIN confirmation", "Compliance calendar"],
   unterlagen: ["Operating agreement", "Formation document", "EIN confirmation"],
+  staat: { vorOrt: "Formed in the state itself", registriert: "Also registered in the state" },
   paar: {
     tochter: { links: { kopf: "USA", titel: "LLC", zeile: "Subsidiary" }, rechts: { kopf: "Germany", titel: "GmbH", zeile: "Parent company" } },
     gmbh: { links: { kopf: "USA", titel: "LLC", zeile: "For business in the US" }, rechts: { kopf: "Germany", titel: "GmbH", zeile: "For business in Germany" } },

@@ -21,7 +21,7 @@ import { businessArtikelPfad } from "@shared/fiaon-business-artikel";
 import { titelPixel, TITEL_MAX_PX } from "@shared/fiaon-pixel";
 import { ogBusinessArtikelBild } from "@shared/fiaon-og-business-regeln";
 import { SEO_SEITEN } from "@shared/fiaon-seo-seiten";
-import { globalSeite } from "@shared/fiaon-global-seiten";
+import { globalSeite } from "@shared/fiaon-global-seiten/alle";
 import { ensureRatgeberTabelle, zeile, artikelOeffentlich } from "./fiaon-ratgeber-redaktion";
 
 // Titel für die Trefferliste: höchstens 60 Zeichen. Der Report vom 02.09.

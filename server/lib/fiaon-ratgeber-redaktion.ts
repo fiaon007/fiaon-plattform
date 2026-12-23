@@ -54,7 +54,7 @@ import {
   slugify, lesezeitVon, type Artikel, type Bereich, type Kategorie, type Land, type Pruefung, type Quelle,
 } from "@shared/fiaon-ratgeber";
 import { SEO_SEITEN } from "@shared/fiaon-seo-seiten";
-import { GLOBAL_SEITEN } from "@shared/fiaon-global-seiten";
+import { GLOBAL_SEITEN } from "@shared/fiaon-global-seiten/alle";
 // E-509 (12.11.2026): EIN Produkt statt vier Pakete — die Redaktion schreibt über das eine Mandat (Name, Preis, Leistungen aus einer Quelle).
 import { EIN_PRODUKT } from "@shared/fiaon-global-seiten/ein-produkt";
 import { START_ARTIKEL } from "./fiaon-ratgeber-start";

@@ -1,0 +1,210 @@
+{
+ "code": "CO",
+ "name_de": "Colorado",
+ "name_en": "Colorado",
+ "slug": "colorado",
+ "gruendung": {
+  "usd": 50,
+  "detail_de": "Articles of Organization, nur online möglich.",
+  "detail_en": "Articles of Organization, online filing only.",
+  "url": "https://www.coloradosos.gov/pubs/info_center/fees/business.html"
+ },
+ "laufend": {
+  "usd": 25,
+  "turnus": "jaehrlich",
+  "name": "Periodic Report",
+  "frist_de": "Im Berichtsmonat Ihrer LLC, mit Spielraum von zwei Monaten davor und zwei Monaten danach",
+  "frist_en": "In your LLC's reporting month, with a margin of two months before and two months after",
+  "verzug_de": "50 $ Zuschlag. Ohne Bericht wird die LLC als „Delinquent“ geführt; die Heilung kostet 100 $.",
+  "verzug_en": "$50 late charge. Without a report the LLC is listed as “Delinquent”; curing this costs $100.",
+  "url": "https://www.coloradosos.gov/pubs/info_center/fees/business.html"
+ },
+ "ausland": {
+  "usd": 100,
+  "name": "Statement of Foreign Entity Authority",
+  "url": "https://www.coloradosos.gov/pubs/info_center/fees/business.html"
+ },
+ "express": {
+  "ja": false,
+  "de": "Online gibt es keine Eilbearbeitung. Der Zuschlag von 150 $ gilt nur für Anträge auf Papier, und die LLC-Gründung läuft allein online.",
+  "en": "There is no expedited service online. The $150 surcharge applies to paper filings only, and LLC formation is online only.",
+  "url": "https://www.coloradosos.gov/pubs/info_center/fees/business.html"
+ },
+ "veroeffentlichung": {
+  "pflicht": false,
+  "de": "",
+  "en": "",
+  "url": ""
+ },
+ "register": {
+  "inhaber": "nein",
+  "de": "Das Formular fragt nach Büroadresse, Registered Agent und der gründenden Person, aber nicht nach den Namen der Mitglieder.",
+  "en": "The form asks for the office address, registered agent and the person forming the LLC, but not for members' names.",
+  "url": "https://www.coloradosos.gov/pubs/business/helpFiles/ARTORG_LLC_HELP.html"
+ },
+ "steuer": {
+  "koerperschaft": {
+   "kurz_de": "4,4 % (ab 2027 gestaffelt)",
+   "kurz_en": "4.4% (graduated from 2027)",
+   "de": "Für 2026 gilt ein fester Satz von 4,4 %. Ab 2027 gelten sechs Stufen von 3,7 % bis 8,4 %.",
+   "en": "A flat rate of 4.4% applies for 2026. From 2027 there are six brackets from 3.7% to 8.4%.",
+   "url": "https://tax.colorado.gov/sites/default/files/2026-11/DR_1098_2027.pdf"
+  },
+  "eigene": {
+   "ja": false,
+   "de": "Das Gebührenverzeichnis nennt für LLCs nur den Periodic Report für 25 $. Händler zahlen zusätzlich eine Retail Delivery Fee von 0,31 $ je Lieferung in Colorado (Juli 2026 bis Juni 2027).",
+   "en": "For LLCs the fee schedule only lists the periodic report at $25. Retailers also pay a retail delivery fee of $0.31 per delivery in Colorado (July 2026 to June 2027).",
+   "url": "https://tax.colorado.gov/retail-delivery-fee-rates"
+  },
+  "einkommen": {
+   "kurz_de": "4,4 % (ab 2027: 3,7 % bis 8,4 %)",
+   "kurz_en": "4.4% (from 2027: 3.7% to 8.4%)",
+   "url": "https://taxfoundation.org/data/all/state/state-income-tax-rates-2026/"
+  },
+  "umsatz": {
+   "kurz_de": "2,9 %",
+   "kurz_en": "2.9%",
+   "schnitt_de": "rund 7,89 % mit Gemeinden",
+   "schnitt_en": "around 7.89% including local taxes",
+   "url": "https://taxfoundation.org/data/all/state/2026-sales-tax-rates-midyear/"
+  }
+ },
+ "wirtschaft": [
+  {
+   "de": "Über 2.000 Luft- und Raumfahrtfirmen mit mehr als 55.000 Beschäftigten sitzen in Colorado. Pro Einwohner ist das der höchste Wert der USA.",
+   "en": "More than 2,000 aerospace businesses with over 55,000 employees are based in Colorado, the highest figure per head in the US.",
+   "url": "https://choosecolorado.com/key-industries/aerospace/"
+  },
+  {
+   "de": "Colorado hat 2025 Waren für 11,0 Mrd. $ ausgeführt, 39 % mehr als 2015.",
+   "en": "Colorado exported goods worth $11.0 billion in 2025, 39% more than in 2015.",
+   "url": "https://ustr.gov/map/state-benefits/co"
+  },
+  {
+   "de": "Rund 130.200 Menschen arbeiten bei Firmen in ausländischem Mehrheitsbesitz. Die Schweiz und Deutschland zählen zu den wichtigsten Herkunftsländern neuer Projekte.",
+   "en": "Around 130,200 people work for majority foreign-owned companies. Switzerland and Germany are among the main countries of origin for new projects.",
+   "url": "https://www.trade.gov/sites/default/files/2026-08/Colorado-508.pdf"
+  }
+ ],
+ "vorteile": {
+  "de": [
+   "Mit 50 $ zum Start und 25 $ im Jahr bleibt der Aufwand an den Staat klein.",
+   "Die Namen der Mitglieder tauchen weder im Gründungsformular noch im Periodic Report auf.",
+   "Für den Periodic Report haben Sie rund um den Berichtsmonat ein Fenster von zwei Monaten davor und zwei Monaten danach.",
+   "Das Certificate of Good Standing ist kostenlos.",
+   "Die Umsatzsteuer des Staats liegt bei nur 2,9 %.",
+   "Kleine Gewinne zahlen ab 2027 weniger: 3,7 % auf die ersten 25.000 $ und 4,2 % bis 100.000 $."
+  ],
+  "en": [
+   "At $50 to start and $25 a year, state charges stay small.",
+   "Members' names appear neither in the formation document nor in the periodic report.",
+   "For the periodic report you have a window around the reporting month: two months before and two months after.",
+   "The Certificate of Good Standing is free of charge.",
+   "The state sales tax is only 2.9%.",
+   "Small profits are taxed less from 2027: 3.7% on the first $25,000 and 4.2% to $100,000."
+  ]
+ },
+ "nachteile": {
+  "de": [
+   "Ab 2027 steigen die Steuersätze für hohe Gewinne deutlich: 7,4 % über 500.000 $, 7,9 % über 750.000 $ und 8,4 % über 1 Mio. $.",
+   "Zur Umsatzsteuer des Staats kommen Städte und Landkreise. Im Schnitt sind es 7,89 %.",
+   "Einige Städte mit eigener Satzung verwalten ihre Umsatzsteuer selbst. Händler müssen sich dort direkt an die Stadt wenden.",
+   "Für jede Lieferung mit einem Fahrzeug an Kunden in Colorado fallen 0,31 $ Retail Delivery Fee an.",
+   "Name und Postadresse der gründenden Person stehen im öffentlichen Formular."
+  ],
+  "en": [
+   "From 2027 tax rates rise markedly for high profits: 7.4% above $500,000, 7.9% above $750,000 and 8.4% above $1 million.",
+   "Cities and counties add to the state sales tax. The average is 7.89%.",
+   "Some home-rule cities administer their own sales tax. Retailers have to deal with the city directly.",
+   "Every delivery by vehicle to customers in Colorado carries a $0.31 retail delivery fee.",
+   "The name and postal address of the person forming the LLC appear in the public document."
+  ]
+ },
+ "passt": {
+  "de": [
+   "Luft- und Raumfahrt rund um Denver, Boulder und Colorado Springs",
+   "Sportartikel, Outdoor und Tourismus in den Rocky Mountains",
+   "Kleine Dienstleister, die mit wenig laufenden Gebühren starten wollen",
+   "Vermieter mit einer Immobilie in Denver oder in einem Skiort"
+  ],
+  "en": [
+   "Aerospace around Denver, Boulder and Colorado Springs",
+   "Sports equipment, outdoor and tourism in the Rocky Mountains",
+   "Small service businesses that want to start with low running fees",
+   "Landlords with property in Denver or a ski resort"
+  ]
+ },
+ "passt_weniger": {
+  "de": [
+   "Online-Händler mit vielen Lieferungen nach Colorado, wegen der Gebühr je Lieferung und der vielen örtlichen Steuern",
+   "Unternehmen mit mehr als 500.000 $ Gewinn, weil die Sätze ab 2027 steigen"
+  ],
+  "en": [
+   "Online sellers with many deliveries to Colorado, because of the fee per delivery and the many local taxes",
+   "Businesses with more than $500,000 in profit, because the rates rise from 2027"
+  ]
+ },
+ "besonderheit": {
+  "titel_de": "Neue Steuerstufen ab 2027",
+  "titel_en": "New tax brackets from 2027",
+  "de": "Die Wähler haben am 3. November 2026 Amendment 87 angenommen. Aus dem festen Satz von 4,4 % werden ab dem Steuerjahr 2027 sechs Stufen, für Personen und für Corporations. Die Stufen reichen von 3,7 % auf die ersten 25.000 $ bis 8,4 % auf den Teil über 1 Mio. $. Für das Steuerjahr 2026 bleibt es bei 4,4 %.",
+  "en": "Voters approved Amendment 87 on 3 November 2026. From tax year 2027 the flat 4.4% rate becomes six brackets, for individuals and for corporations. They run from 3.7% on the first $25,000 to 8.4% on the part above $1 million. For tax year 2026 the rate remains 4.4%."
+ },
+ "fragen": [
+  {
+   "f_de": "Was kostet eine LLC in Colorado?",
+   "a_de": "Die Gründung kostet 50 $ und läuft nur online. Danach zahlen Sie jedes Jahr 25 $ für den Periodic Report. Kommt der Bericht zu spät, sind es 50 $ mehr.",
+   "f_en": "How much does an LLC cost in Colorado?",
+   "a_en": "Formation costs $50 and is online only. After that you pay $25 every year for the periodic report. If the report is late, it is $50 more."
+  },
+  {
+   "f_de": "Wie ändert sich die Einkommensteuer in Colorado 2027?",
+   "a_de": "Aus 4,4 % für alle werden sechs Stufen von 3,7 % bis 8,4 %. Bis 500.000 $ Einkommen liegt der höchste Satz weiter bei 4,4 %. Darüber gelten 7,4 %, 7,9 % und ab 1 Mio. $ dann 8,4 %. Jeder Satz trifft nur den Teil des Einkommens in seiner Stufe.",
+   "f_en": "How does Colorado income tax change in 2027?",
+   "a_en": "The single 4.4% rate becomes six brackets from 3.7% to 8.4%. For income of $500,000 or less, the top rate remains 4.4%. Above that, 7.4% and 7.9% apply, then 8.4% over $1 million. Each rate only affects the part of income within its bracket."
+  },
+  {
+   "f_de": "Was ist die Retail Delivery Fee in Colorado?",
+   "a_de": "Das ist eine Gebühr von 0,31 $ auf jede Lieferung steuerpflichtiger Ware, die mit einem Fahrzeug nach Colorado kommt. Der Betrag gilt von Juli 2026 bis Juni 2027 und wird jedes Jahr neu festgelegt. Abführen muss sie der Händler oder der Marktplatz, der auch die Umsatzsteuer einzieht.",
+   "f_en": "What is the Colorado retail delivery fee?",
+   "a_en": "It is a charge of $0.31 on every delivery of taxable goods brought into Colorado by motor vehicle. The amount applies from July 2026 to June 2027 and is reset every year. It is paid by the retailer or marketplace that also collects the sales tax."
+  }
+ ],
+ "quellen": [
+  {
+   "titel": "Colorado Secretary of State — Gebührenordnung",
+   "titel_en": "Colorado Secretary of State — fee schedule",
+   "url": "https://www.coloradosos.gov/pubs/info_center/fees/business.html"
+  },
+  {
+   "titel": "Colorado Secretary of State — Periodic Report",
+   "titel_en": "Colorado Secretary of State — periodic reports",
+   "url": "https://www.coloradosos.gov/pubs/business/FAQs/reports.html"
+  },
+  {
+   "titel": "Colorado Secretary of State — Anleitung Articles of Organization",
+   "titel_en": "Colorado Secretary of State — articles of organization instructions",
+   "url": "https://www.coloradosos.gov/pubs/business/helpFiles/ARTORG_LLC_HELP.html"
+  },
+  {
+   "titel": "Colorado Department of Revenue — Lohnsteuertabelle 2027 mit neuen Stufen",
+   "titel_en": "Colorado Department of Revenue — 2027 withholding table with new brackets",
+   "url": "https://tax.colorado.gov/sites/default/files/2026-11/DR_1098_2027.pdf"
+  },
+  {
+   "titel": "Colorado Department of Revenue — Retail Delivery Fee",
+   "titel_en": "Colorado Department of Revenue — retail delivery fee rates",
+   "url": "https://tax.colorado.gov/retail-delivery-fee-rates"
+  },
+  {
+   "titel": "Colorado Department of Revenue — örtliche Umsatzsteuern",
+   "titel_en": "Colorado Department of Revenue — local sales taxes",
+   "url": "https://tax.colorado.gov/local-government-sales-tax"
+  },
+  {
+   "titel": "Tax Foundation — Umsatzsteuersätze der US-Staaten, Stand 1. Juli 2026",
+   "titel_en": "Tax Foundation — state and local sales tax rates, as of 1 July 2026",
+   "url": "https://taxfoundation.org/data/all/state/2026-sales-tax-rates-midyear/"
+  }
+ ]
+}

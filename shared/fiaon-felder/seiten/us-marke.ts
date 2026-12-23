@@ -1,5 +1,4 @@
 import type { FeldSeite } from "../typen";
-import { hon } from "../honorare";
 
 const s: FeldSeite = {
   slug: "us-marke",
@@ -86,8 +85,8 @@ const s: FeldSeite = {
       aufgaben: [["Namen, Logo und Angebot beschreiben", "sie"], ["Register auf ähnliche Zeichen durchsehen", "fiaon"], ["Funde rechtlich bewerten", "partner"], ["Waren und Dienste den Klassen zuordnen", "fiaon"], ["Klassen und Grundlage bestätigen", "partner"], ["Anmeldung freigeben und Gebühr bezahlen", "sie"], ["Beim USPTO einreichen und vertreten", "partner"], ["Einwände des Prüfers beantworten", "partner"], ["Nachweise der Benutzung sammeln", "fiaon"], ["Termine für Erhalt und Verlängerung führen", "fiaon"]],
     },
     {
-      art: "honorar", h2: "Honorar je Marke.", betrag: hon("marke"), einheit: "einmalig, zuzüglich Amt und Anwalt",
-      satz: "Vor der Anmeldung erhalten Sie eine Aufstellung aller drei Positionen: unser Honorar, das des Anwalts und die Gebühr des USPTO.",
+      art: "umfang", h2: "Was zur Anmeldung gehört.",
+      text: "Vor der Anmeldung erhalten Sie eine Aufstellung aller drei Positionen: unser Honorar, das des Anwalts und die Gebühr des USPTO.",
       enthalten: ["Durchsicht des Registers auf ähnliche Zeichen", "Zuordnung der Waren und Dienste zu Klassen", "Unterlagen für den Partner-Anwalt", "Begleitung während der Prüfung", "Termine für Benutzung und Verlängerung im Kalender"],
       nicht: ["Amtsgebühren des USPTO", "Honorar des Partner-Anwalts", "Streit mit Inhabern älterer Rechte", "Gestaltung des Logos"],
     },

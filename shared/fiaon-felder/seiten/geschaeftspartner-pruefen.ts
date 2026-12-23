@@ -1,5 +1,4 @@
 import type { FeldSeite } from "../typen";
-import { hon } from "../honorare";
 
 const s: FeldSeite = {
   slug: "geschaeftspartner-pruefen",
@@ -64,9 +63,9 @@ const s: FeldSeite = {
       aufgaben: [["Firma, Geschäft und Betrag nennen", "sie"], ["Berechtigten Anlass dokumentieren", "fiaon"], ["Register in Deutschland, der Schweiz und Großbritannien abrufen", "fiaon"], ["Abschlüsse im Verlauf auswerten", "fiaon"], ["Sanktionslisten der EU, der USA und Großbritanniens abgleichen", "fiaon"], ["Frühere Gesellschaften der handelnden Personen nachzeichnen", "fiaon"], ["Bericht mit Ampel, Quellen und Bedingungen schreiben", "fiaon"], ["Ergebnis mit Ihnen besprechen", "fiaon"], ["Bedingungen in den Vertrag aufnehmen", "partner"], ["Unterzeichnen, nachverhandeln oder ablehnen", "sie"]],
     },
     {
-      art: "honorar", h2: "Ein festes Honorar je Prüfung.", betrag: hon("pruefungKurz"), einheit: "für die Kurzprüfung einer Firma",
-      satz: "Das Honorar steht vor Beginn fest. Es hängt nicht vom Ergebnis ab, damit der Bericht es auch nicht tut.",
-      stufen: [{ name: "Kurzprüfung", betrag: hon("pruefungKurz"), text: "Eine Firma, ein Sitzland, Bericht auf vier bis sechs Seiten." }, { name: "Ausführliche Prüfung", betrag: hon("pruefungLang"), text: "Mehrere Länder, Eigentümerkette, Personen, Rückfragen, Besprechung." }],
+      art: "umfang", h2: "Zwei Umfänge, je nach Anlass.",
+      text: "Der Umfang steht vor Beginn fest. Unser Honorar hängt nicht vom Ergebnis ab, damit der Bericht es auch nicht tut.",
+      stufen: [{ name: "Kurzprüfung", text: "Eine Firma, ein Sitzland, Bericht auf vier bis sechs Seiten." }, { name: "Ausführliche Prüfung", text: "Mehrere Länder, Eigentümerkette, Personen, Rückfragen, Besprechung." }],
       enthalten: ["Registerauszüge der beteiligten Länder", "Bericht mit Ampel, Quellen und Abrufdatum", "Fragenliste für Ihr nächstes Gespräch", "Besprechung des Ergebnisses"],
       nicht: ["Prüfung des Vertragstextes, dafür Ihr Anwalt", "Bewertung eines Kaufpreises", "Laufende Überwachung nach dem Bericht"],
     },

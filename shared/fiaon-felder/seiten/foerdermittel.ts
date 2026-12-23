@@ -1,5 +1,4 @@
 import type { FeldSeite } from "../typen";
-import { hon } from "../honorare";
 
 const GRW = "https://www.bundeswirtschaftsministerium.de/Redaktion/DE/Downloads/G/koordinierungsrahmen-der-grw-ab-januar-2026.pdf?__blob=publicationFile&v=1";
 const s: FeldSeite = {
@@ -89,12 +88,9 @@ const s: FeldSeite = {
       aufgaben: [["Vorhaben und Zeitwunsch beschreiben", "sie"], ["Programme suchen und Bedingungen prüfen", "fiaon"], ["Unternehmensgröße mit Beteiligungen ermitteln", "fiaon"], ["Bestätigungen zu Zahlen und Personalkosten", "partner"], ["Kostenplan und Beschreibung verfassen", "fiaon"], ["Angaben prüfen und Antrag unterzeichnen", "sie"], ["Rückfragen der Förderstelle vorbereiten", "fiaon"], ["Forschungszulage in der Steuererklärung ansetzen", "partner"], ["Fristen und Nachweise überwachen", "fiaon"]],
     },
     {
-      art: "honorar", h2: "Erst prüfen, dann beantragen.", betrag: hon("foerderCheck"), einheit: "für die Prüfung eines Vorhabens",
-      satz: "Beide Honorare stehen vorher fest und hängen nicht vom Bescheid ab. Passt kein Programm, endet die Arbeit nach der Prüfung.",
-      stufen: [
-        { name: "Prüfung", betrag: hon("foerderCheck"), text: "Passende Programme mit Bedingungen, Fristen, rechnerischer Höhe und einer klaren Reihenfolge." },
-        { name: "Antrag", betrag: hon("foerderAntrag"), text: "Je Programm: Kostenplan, Beschreibung, Unterlagen, Rückfragen der Stelle und die Liste für den Nachweis." },
-      ],
+      art: "umfang", h2: "Erst prüfen, dann beantragen.",
+      text: "Der Umfang steht vorher fest und hängt nicht vom Bescheid ab. Passt kein Programm, endet die Arbeit nach der Prüfung.",
+      stufen: [{ name: "Prüfung", text: "Passende Programme mit Bedingungen, Fristen, rechnerischer Höhe und einer klaren Reihenfolge." }, { name: "Antrag", text: "Je Programm: Kostenplan, Beschreibung, Unterlagen, Rückfragen der Stelle und die Liste für den Nachweis." }],
       enthalten: ["Prüfung von Bund, Land und Region", "Schriftliches Ergebnis mit Quellen", "Zeitplan mit Sperrzeit", "Abgleich mit bereits erhaltenen Förderungen", "Ein Gespräch zum Ergebnis"],
       nicht: ["Entscheidung über den Antrag, sie liegt bei der Förderstelle", "Steuererklärung und Bilanz, dafür Ihr Steuerberater", "Technische Gutachten und Energieaudits", "Förderprogramme außerhalb Deutschlands"],
     },

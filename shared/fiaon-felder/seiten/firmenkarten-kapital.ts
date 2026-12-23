@@ -1,5 +1,4 @@
 import type { FeldSeite } from "../typen";
-import { hon } from "../honorare";
 
 const s: FeldSeite = {
   slug: "firmenkarten-kapital",
@@ -12,11 +11,11 @@ const s: FeldSeite = {
     form: "mitte", bild: "stadt", film: "stadt", alt: "Blick durch eine Straßenschlucht mit Hochhäusern auf das Meer, Morgenlicht.",
     h1: "Kapital für Ihre", h1b: "US-Gesellschaft.",
     lead: "Sie wählen den Rahmen, von 50.000 bis 1.000.000 US-Dollar. Wir bereiten jeden Antrag vollständig vor und begleiten Ihre Gesellschaft auf dem Weg zur Finanzierung.",
-    werkzeug: { titel: "Honorar berechnen", zeile: "Kapitalrahmen wählen, Betrag sehen" },
+    werkzeug: { titel: "Verwendung planen", zeile: "Kapitalrahmen wählen, Posten sehen" },
   },
   abschnitte: [
     { art: "satz", ton: "nacht", text: "Ein Institut liest keine Absichten. Es liest Unterlagen: ob sie vollständig sind, ob sie zusammenpassen und ob jemand Rückfragen beantwortet.", dazu: "Genau diese drei Dinge sind unser Teil der Arbeit." },
-    { art: "werkzeug", ton: "tiefe", h2: "Ihr Rahmen, Ihr Honorar.", lead: "Der Kapitalrahmen ist das Ziel Ihres Mandats. Von ihm hängt das Erfolgshonorar ab; der Satz sinkt, je größer der Rahmen ist.", hinweis: "Umrechnung zum Kurs von 1,1165 US-Dollar je Euro. Ihr Angebot nennt den Betrag zum Tageskurs, auf volle zehn Euro gerundet.", klartext: "Das Erfolgshonorar staffelt sich nach dem gewählten Kapitalrahmen: 5 % auf die ersten 100.000 US-Dollar, 3 % auf den Teil darüber bis 250.000, 2 % bis 500.000 und 1,5 % darüber, mindestens 2.990 €. Fällig wird es mit der Eintragung Ihrer Gesellschaft." },
+    { art: "werkzeug", ton: "tiefe", h2: "Ihr Rahmen, Ihre Verwendung.", lead: "Der Kapitalrahmen ist das Ziel Ihres Mandats. Ein Institut fragt zuerst, wofür er gedacht ist. Wählen Sie Rahmen und Schwerpunkt, dann sehen Sie die erste Seite Ihrer Mappe.", hinweis: "Die Aufteilung ist ein Ausgangspunkt für das Gespräch. In Ihrer Mappe steht die Verwendung, die zu Ihrem Vorhaben gehört, mit einem Nachweis je Posten.", klartext: "Sie wählen einen Kapitalrahmen zwischen 50.000 und 1.000.000 US-Dollar und einen Schwerpunkt: Ware, Personal, Vertrieb oder ausgewogen. Das Werkzeug teilt den Rahmen auf vier Posten auf, nämlich Ware und Lager, Personal, Vertrieb und Reserve, und nennt zu jedem Posten den Nachweis, den ein Institut dazu lesen will." },
     {
       art: "weg", ton: "nacht", form: "leiter", h2: "Vier Stufen bis zum Angebot des Instituts.",
       schritte: [
@@ -53,7 +52,7 @@ const s: FeldSeite = {
       seite: { titel: "Kurz gefasst", punkte: ["Frist: acht Wochen ab Vertragsschluss", "Erstattung: alles, was Sie an uns gezahlt haben", "Die Gesellschaft bleibt Ihnen", "Gilt für die Finanzierung, nicht für Konto und Karten"] },
     },
     {
-      art: "vergleich", ton: "tiefe", h2: "Finanzierung und Firmenkreditkarte.", lead: "Zwei Werkzeuge für verschiedene Aufgaben. Kreditkartenanträge bereiten wir auf Wunsch ohne zusätzliches Honorar vor.",
+      art: "vergleich", ton: "tiefe", h2: "Finanzierung und Firmenkreditkarte.", lead: "Zwei Werkzeuge für verschiedene Aufgaben. Kreditkartenanträge bereiten wir auf Wunsch gleich mit vor.",
       kopf: ["", "Finanzierung", "Firmenkreditkarte"], betont: 1,
       zeilen: [
         ["Wofür", "Lager, Maschinen, Personal, Wachstum", "Laufende Ausgaben, Reisen, Werbung"],
@@ -70,15 +69,8 @@ const s: FeldSeite = {
       aufgaben: [["Kapitalrahmen wählen", "sie"], ["Verwendung des Geldes beschreiben", "sie"], ["Unterlagen der Gesellschaft zusammenführen", "fiaon"], ["Zahlen und Planung aufbereiten", "fiaon"], ["Steuerliche Nachweise bestätigen", "partner"], ["Anträge vollständig vorbereiten", "fiaon"], ["Antrag im Namen der Gesellschaft stellen", "sie"], ["Rückfragen des Instituts beantworten", "fiaon"], ["Darlehensvertrag schließen", "sie"], ["Ab dem achtzehnten Monat Umschuldung oder Aufstockung prüfen", "fiaon"]],
     },
     {
-      art: "honorar", h2: "Der Satz sinkt mit dem Rahmen.", betrag: hon("erfolgMin"), einheit: "mindestens, als Erfolgshonorar mit der Eintragung Ihrer Gesellschaft",
-      satz: "Das Erfolgshonorar steht als Betrag in Ihrem Angebot, bevor Sie unterzeichnen. Karten kosten bei uns kein zusätzliches Honorar.",
-      stufen: [
-        { name: "Gründung und erstes Jahr", betrag: hon("gruendung"), text: "Fällig mit Vertragsschluss." },
-        { name: "Die ersten 100.000 US-Dollar", betrag: "5 %", text: "des gewählten Kapitalrahmens" },
-        { name: "Der Teil von 100.000 bis 250.000", betrag: "3 %", text: "des gewählten Kapitalrahmens" },
-        { name: "Der Teil von 250.000 bis 500.000", betrag: "2 %", text: "des gewählten Kapitalrahmens" },
-        { name: "Der Teil über 500.000", betrag: "1,5 %", text: "des gewählten Kapitalrahmens" },
-      ],
+      art: "umfang", h2: "Was zur Begleitung gehört.",
+      text: "Umfang und Honorar stehen in Ihrem persönlichen Angebot, bevor Sie unterzeichnen. Kreditkartenanträge bereiten wir auf Wunsch mit vor.",
       enthalten: ["Vollständig vorbereitete Finanzierungsanträge", "Auf Wunsch vorbereitete Kreditkartenanträge", "Antworten auf Rückfragen des Instituts", "Persönliche Begleitung in Miami ab einer Million US-Dollar"],
       nicht: ["Kosten und Zinsen des Darlehens", "Gebühren der Herausgeber", "Steuern"],
     },

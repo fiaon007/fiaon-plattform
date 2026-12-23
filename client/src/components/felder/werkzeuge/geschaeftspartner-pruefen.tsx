@@ -1,6 +1,5 @@
 import { useState } from "react";
 import { Haken, Regler, Wahl, Werk, euro } from "./teile";
-import { hon } from "@shared/fiaon-felder/honorare";
 import "./geschaeftspartner-pruefen.css";
 
 type Art = "vorkasse" | "rechnung" | "anteil" | "bindung";
@@ -26,7 +25,7 @@ export default function PartnerPruefung() {
       <Wahl label="Sitz des Gegenübers" wert={land} onChange={setLand} optionen={[{ w: "de", t: "Deutschland" }, { w: "nah", t: "Schweiz oder UK" }, { w: "us", t: "USA" }, { w: "x", t: "Anderes Land" }]} />
       <div><p className="wz-frage">Ist Ihnen etwas aufgefallen?</p>{["Drängt auf eine Unterschrift in dieser Woche", "Firma oder Name erst seit Kurzem eingetragen", "Kontoinhaber und Vertragspartner stimmen nicht überein"].map((z) => <Haken key={z} label={z} an={zeichen.includes(z)} onChange={um(z)} />)}</div>
     </>} rechts={<>
-      <div className="gp-kopf"><span>Passender Umfang</span><b key={String(lang)}>{lang ? "Ausführliche Prüfung" : "Kurzprüfung"}</b><em>Honorar {hon(lang ? "pruefungLang" : "pruefungKurz")}, vor Beginn fest</em></div>
+      <div className="gp-kopf"><span>Passender Umfang</span><b key={String(lang)}>{lang ? "Ausführliche Prüfung" : "Kurzprüfung"}</b><em>{lang ? "Mehrere Länder, Eigentümerkette, Personen" : "Eine Firma, ein Sitzland, ein Bericht"}</em></div>
       <ul className="gp-quellen">{an.map(([n, x]) => <li key={n} className={x ? "an" : ""}><i aria-hidden="true" />{n}<span className="fl-nur">{x ? "wird gelesen" : "nicht nötig"}</span></li>)}</ul>
       <div className="wz-hinweis"><p>Diese Frage können Sie schon heute stellen:</p><p className="gp-frage" key={art}>{FRAGEN[art]}</p></div>
     </>} />

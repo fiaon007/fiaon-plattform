@@ -1,5 +1,4 @@
 import type { FeldSeite } from "../typen";
-import { HONORAR, euro, hon } from "../honorare";
 
 const s: FeldSeite = {
   slug: "website-us-nummer",
@@ -17,7 +16,7 @@ const s: FeldSeite = {
     { art: "satz", ton: "tiefe", text: "Bevor ein amerikanischer Einkäufer antwortet, sieht er nach: Website, Nummer, Adresse. Findet er eine deutsche Vorwahl und ein leeres Impressum, bleibt die Mail liegen.", dazu: "Der Auftritt ersetzt kein Geschäft. Er sorgt dafür, dass Ihres ernst genommen wird." },
     {
       art: "werkzeug", ton: "nacht", h2: "So könnte es aussehen.", lead: "Tragen Sie Ihren Namen ein und wählen Sie, was dazugehört. Die Vorschau ändert sich mit jeder Angabe.",
-      hinweis: "Die Vorschau ist eine Skizze. Domain und Rufnummer sind Platzhalter: Ob die gewünschte Domain frei ist, prüfen wir vorab. Alle Beträge stehen weiter unten im Abschnitt Honorar.",
+      hinweis: "Die Vorschau ist eine Skizze. Domain und Rufnummer sind Platzhalter: Ob die gewünschte Domain frei ist, prüfen wir vorab.",
       klartext: "Die Zusammenstellung zeigt den Auftritt einer US-Gesellschaft als Vorschau: Website mit Titelbild, Domain und E-Mail, US-Mobilnummer, digitale oder persönliche Telefonassistenz und private US-Adresse. Zu jedem Baustein steht, ob er einmalig, monatlich oder jährlich berechnet wird und was Sie dafür liefern.",
     },
     {
@@ -74,24 +73,17 @@ const s: FeldSeite = {
     },
     {
       art: "beispiel", ton: "tiefe", h2: "Ein Werkzeugmacher beantwortet Anrufe aus Ohio.", lead: "Zwei Personen in Solingen, eine LLC in Delaware, ein Lager bei einem Dienstleister. Der Auftritt soll Händler gewinnen und abends nicht am Telefon hängen.",
-      zahlen: [{ wert: euro(HONORAR.website + HONORAR.usMobil + HONORAR.domainJahr), label: "für Website, US-Mobilnummer und das erste Jahr Domain mit Postfächern" }, { wert: hon("kiTelefonMonat"), label: "im Monat für die digitale Telefonassistenz, rund um die Uhr" }, { wert: hon("domainJahr"), label: "ab dem zweiten Jahr für Domain und Postfächer" }],
-      vermerk: "Rechenbeispiel mit erfundener Firma, nach den Honoraren dieser Seite.",
+      zahlen: [{ wert: "Eine", label: "Website auf Englisch, mit Maßen in Zoll und Beträgen in US-Dollar" }, { wert: "Nachts", label: "nimmt die digitale Telefonassistenz Anrufe aus Ohio an und schreibt zu jedem eine Notiz" }, { wert: "Morgens", label: "lesen zwei Personen in Solingen, wer angerufen hat und worum es ging" }],
+      vermerk: "Beispiel mit erfundener Firma.",
     },
     {
       art: "rollen", ton: "nacht", h2: "Sie kennen Ihr Angebot. Den Rest übernehmen wir.", partner: "Technische Partner",
       aufgaben: [["Angebot, Bilder und Ansprechpartner nennen", "sie"], ["Aufbau und englische Texte schreiben", "fiaon"], ["Website gestalten und bauen", "fiaon"], ["Entwurf und Texte freigeben", "sie"], ["Domain prüfen und auf die Gesellschaft eintragen", "fiaon"], ["Mobilnummer auf Ihren Namen bereitstellen", "partner"], ["eSIM auf dem eigenen Telefon aktivieren", "sie"], ["Ansage und Ablauf der Telefonassistenz einrichten", "fiaon"], ["Persönliche Assistenz während der US-Geschäftszeiten", "partner"], ["Verlängerungen überwachen", "fiaon"]],
     },
     {
-      art: "honorar", h2: "Jeder Baustein einzeln.", betrag: hon("website"), einheit: "einmalig für die Website",
-      satz: "Sie wählen, was Sie brauchen. Alles Weitere lässt sich später ergänzen, ohne dass die Website neu entsteht.",
-      stufen: [
-        { name: "US-Mobilnummer", betrag: hon("usMobil"), text: "Einmalig. Als eSIM auf Ihren Namen, für Codes und Anrufe." },
-        { name: "Digitale Telefonassistenz", betrag: hon("kiTelefonMonat"), text: "Im Monat. Rund um die Uhr, mit Notiz zu jedem Gespräch." },
-        { name: "Persönliche Telefonassistenz", betrag: hon("telefonMonat"), text: "Im Monat. Zu US-Geschäftszeiten, mit Terminen und Weiterleitung." },
-        { name: "Private US-Adresse", betrag: hon("privatAdresse"), text: "Einmalig. Laufende Kosten besprechen wir vorab." },
-        { name: "Domain und E-Mail", betrag: hon("domainJahr"), text: "Im Jahr. Wunschdomain und Postfächer der Gesellschaft." },
-        { name: "Pflege der Website", betrag: hon("betreuungMonat"), text: "Im Monat, auf Wunsch. Kleine Änderungen, Sicherungen und Aktualisierungen." },
-      ],
+      art: "umfang", h2: "Jeder Baustein einzeln.",
+      text: "Sie wählen, was Sie brauchen. Alles Weitere lässt sich später ergänzen, ohne dass die Website neu entsteht.",
+      stufen: [{ name: "US-Mobilnummer", text: "Als eSIM auf Ihren Namen, für Codes und Anrufe." }, { name: "Digitale Telefonassistenz", text: "Rund um die Uhr, mit Notiz zu jedem Gespräch." }, { name: "Persönliche Telefonassistenz", text: "Zu US-Geschäftszeiten, mit Terminen und Weiterleitung." }, { name: "Private US-Adresse", text: "Laufende Kosten besprechen wir vorab." }, { name: "Domain und E-Mail", text: "Wunschdomain und Postfächer der Gesellschaft." }, { name: "Pflege der Website", text: "Kleine Änderungen, Sicherungen und Aktualisierungen." }],
       enthalten: ["Auftaktgespräch und Aufbau", "Englische Texte für alle Seiten", "Gestaltung für Telefon und Rechner", "Kontaktformular und Einrichtung der Domain", "Übergabe der Zugänge"],
       nicht: ["Onlineshop mit Zahlung und Lager", "Fotoaufnahmen vor Ort", "Rechtstexte, sie kommen vom Partner-Anwalt", "Werbung und laufende Inhalte"],
     },

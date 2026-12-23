@@ -1,5 +1,4 @@
 import type { FeldSeite } from "../typen";
-import { hon } from "../honorare";
 
 const s: FeldSeite = {
   slug: "standortbestimmung",
@@ -56,8 +55,8 @@ const s: FeldSeite = {
       aufgaben: [["Zwei Gespräche mit uns führen", "sie"], ["Vollmacht für Auskünfte erteilen", "sie"], ["Jahresabschlüsse und offene Posten bereitstellen", "partner"], ["Unterlagen ordnen und auswerten", "fiaon"], ["Kunden, Verträge und Risiken bewerten", "fiaon"], ["Liquidität für zwölf Monate rechnen", "fiaon"], ["Bericht schreiben und belegen", "fiaon"], ["Drei Schritte mit Terminen vorschlagen", "fiaon"], ["Reihenfolge festlegen", "sie"]],
     },
     {
-      art: "honorar", h2: "Ein Betrag für die ganze Standortbestimmung.", betrag: hon("standort"), einheit: "einmalig, für Unternehmen mit drei bis hundert Mitarbeitern",
-      satz: "Das Honorar steht vor Beginn fest. Beauftragen Sie danach ein Strategie-Mandat, beginnt dieses mit dem fertigen Bericht statt mit einer neuen Aufnahme.",
+      art: "umfang", h2: "Die ganze Standortbestimmung in einem Mandat.",
+      text: "Der Umfang steht vor Beginn fest. Beauftragen Sie danach ein Strategie-Mandat, beginnt dieses mit dem fertigen Bericht statt mit einer neuen Aufnahme.",
       enthalten: ["Auswertung von zwei Jahresabschlüssen", "Bis dahin offene Fragen, schriftlich geklärt", "Bericht mit acht Bereichen, Risiken und drei Schritten", "Ergebnisgespräch mit allen, die Sie dabeihaben möchten"],
       nicht: ["Prüfung nach den Regeln eines Wirtschaftsprüfers", "Steuerliche oder rechtliche Beurteilung, dafür Ihr Steuerberater und Ihr Anwalt", "Umsetzung der Schritte"],
     },

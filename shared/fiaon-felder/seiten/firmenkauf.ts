@@ -1,5 +1,4 @@
 import type { FeldSeite } from "../typen";
-import { HONORAR, hon } from "../honorare";
 
 const s: FeldSeite = {
   slug: "firmenkauf",
@@ -82,9 +81,9 @@ const s: FeldSeite = {
       ],
     },
     {
-      art: "honorar", h2: "Begleitung bis zur Unterschrift.", betrag: hon("kaufStart"), einheit: "zu Beginn, für Suchprofil, Auswahl und Prüfung",
-      satz: "Lassen Sie ein Unternehmen nach der Prüfung liegen, entsteht kein weiteres Honorar. Ein Nein zur rechten Zeit gehört zur Leistung.",
-      stufen: [{ name: "Suche und Prüfung", betrag: hon("kaufStart"), text: "Suchprofil, Auswahl, Prüfbericht für die engere Wahl, Kaufpreis-Struktur." }, { name: "Abschluss", betrag: `${HONORAR.kaufSatz} %`, text: `Vom Kaufpreis bei Übernahme, mindestens ${hon("kaufMin")}.` }],
+      art: "umfang", h2: "Begleitung bis zur Unterschrift.",
+      text: "Lassen Sie ein Unternehmen nach der Prüfung liegen, endet unsere Arbeit an dieser Stelle. Ein Nein zur rechten Zeit gehört zur Leistung.",
+      stufen: [{ name: "Suche und Prüfung", text: "Suchprofil, Auswahl, Prüfbericht für die engere Wahl, Kaufpreis-Struktur." }, { name: "Abschluss", text: "Verhandlung, Bankgespräch und die Übergabe bis zum ersten Tag als Inhaber." }],
       enthalten: ["Suche über Börsen und direkte Ansprache", "Prüfbericht mit Ampel und Wirkung auf den Kaufpreis", "Unterlagen für das Gespräch mit Ihrer Bank", "Begleitung der Verhandlung", "Plan für die ersten hundert Tage"],
       nicht: ["Kaufvertrag, dafür Ihr Anwalt", "Steuerliche Gestaltung, dafür Ihr Steuerberater", "Technische Gutachten zu Maschinen und Gebäuden", "Notar- und Registerkosten"],
     },

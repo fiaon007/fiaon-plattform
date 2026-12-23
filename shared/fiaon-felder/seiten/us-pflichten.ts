@@ -1,5 +1,4 @@
 import type { FeldSeite } from "../typen";
-import { hon } from "../honorare";
 
 const s: FeldSeite = {
   slug: "us-pflichten",
@@ -73,8 +72,8 @@ const s: FeldSeite = {
       aufgaben: [["Fristenkalender führen und vor jedem Termin melden", "fiaon"], ["Zahlen des Jahres zusammenstellen", "sie"], ["Unterlagen auf Vollständigkeit prüfen", "fiaon"], ["Form 5472 mit Form 1120 erstellen", "partner"], ["Verlängerung mit Form 7004 beantragen, falls nötig", "partner"], ["Meldung unterzeichnen", "sie"], ["Einreichen und Nachweis ablegen", "fiaon"], ["Jahresbericht oder Jahressteuer an den Bundesstaat", "fiaon"], ["Registered Agent verlängern, Post einordnen", "fiaon"], ["Beteiligung im Wohnsitzland melden, mit Ihrem Steuerberater", "sie"]],
     },
     {
-      art: "honorar", h2: "Ein Betrag für das ganze Jahr.", betrag: hon("jahr"), einheit: "je Jahr, für eine LLC mit einem Eigentümer",
-      satz: "Die Staatsgebühr ist enthalten. Die Betreuung endet nach zwölf Monaten und läuft nur weiter, wenn Sie das möchten.",
+      art: "umfang", h2: "Ein Mandat für das ganze Jahr.",
+      text: "Die Staatsgebühr ist enthalten. Die Betreuung endet nach zwölf Monaten und läuft nur weiter, wenn Sie das möchten.",
       enthalten: ["Fristenkalender mit Meldung vor jedem Termin", "Jahresbericht oder Jahressteuer samt Staatsgebühr", "Registered Agent für ein Jahr", "Form 5472 mit Form 1120 durch den US-Steuerberater", "Digitale Akte mit allen Nachweisen"],
       nicht: ["Laufende Buchhaltung der Gesellschaft", "Einkommensteuer in den USA, falls die LLC dort Gewinne erzielt", "Steuererklärung und Meldung im Wohnsitzland", "Nachholen früherer Jahre"],
     },

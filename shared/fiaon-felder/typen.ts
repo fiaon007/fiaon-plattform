@@ -4,7 +4,7 @@
 // Eine Seite ist eine Liste von Abschnitten. Reihenfolge, Ton und Form wählt jede Seite selbst —
 // so sehen die Seiten verwandt aus, aber nie gleich (Justin: „Unterseiten dürfen nicht alle gleich aussehen“).
 // Text steht nur hier (reines TypeScript, vom Server lesbar), das Aussehen in client/src/components/felder.
-// Jeder Betrag kommt aus shared/fiaon-felder/honorare.ts.
+// Honorare stehen auf diesen Seiten nicht (Justin, 23.12.2026); sie nennt das persönliche Angebot.
 // ═══════════════════════════════════════════════════════════════════════════
 
 export type Ton = "nacht" | "tiefe" | "papier";
@@ -70,7 +70,8 @@ export type Abschnitt =
   /** Fakten Dritter, je mit Quelle. */
   | { art: "fakten"; ton: Ton; h2: string; punkte: { wert: string; label: string; quelle: string; url: string }[] }
   | { art: "text"; ton: Ton; h2: string; absaetze: string[]; seite?: { titel: string; punkte: string[] } }
-  | { art: "honorar"; h2: string; betrag: string; einheit: string; stufen?: { name: string; betrag: string; text: string }[]; enthalten: string[]; nicht: string[]; satz: string }
+  /** Was zur Leistung gehört und was nicht — ohne Beträge (Justin, 23.12.2026: „Keine Honorare“). */
+  | { art: "umfang"; h2: string; text: string; stufen?: { name: string; text: string }[]; enthalten: string[]; nicht: string[] }
   | { art: "grenzen"; ton: Ton; h2: string; punkte: { titel: string; text: string }[] }
   | { art: "fragen"; ton: Ton; h2: string; fragen: { f: string; a: string }[] };
 

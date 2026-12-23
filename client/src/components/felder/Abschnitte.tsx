@@ -130,13 +130,13 @@ function Text({ a }: { a: A<"text"> }) {
   const da = useDa<HTMLDivElement>();
   return <Rahmen ton={a.ton} art="text"><Kopf h2={a.h2} /><div className="tx auf" ref={da}><div>{a.absaetze.map((t) => <p key={t}>{t}</p>)}</div>{a.seite && <aside><h3>{a.seite.titel}</h3><ul>{a.seite.punkte.map((p) => <li key={p}>{p}</li>)}</ul></aside>}</div></Rahmen>;
 }
-function Honorar({ a }: { a: A<"honorar"> }) {
-  const w = useWelt(); const da = useDa<HTMLDivElement>(); if (!w.honorare) return null;
+function Umfang({ a }: { a: A<"umfang"> }) {
+  const da = useDa<HTMLDivElement>();
   return (
-    <Rahmen ton="papier" art="honorar" id="honorar">
-      <div className="ho auf" ref={da}><div className="ho-links"><h2>{a.h2}</h2><p className={`ho-betrag ${a.betrag.length > 9 ? "lang" : ""}`}>{a.betrag}</p><p className="ho-einheit">{a.einheit}</p><p className="ho-satz">{a.satz}</p></div>
-        <div className="ho-rechts">{a.stufen && <ul className="ho-stufen">{a.stufen.map((s) => <li key={s.name}><b>{s.name}</b><em>{s.betrag}</em><span>{s.text}</span></li>)}</ul>}
-          <div className="ho-listen"><div><h3>Im Honorar enthalten</h3><ul className="ja">{a.enthalten.map((x) => <li key={x}>{x}</li>)}</ul></div><div><h3>Nicht enthalten</h3><ul className="nein">{a.nicht.map((x) => <li key={x}>{x}</li>)}</ul></div></div></div></div>
+    <Rahmen ton="papier" art="umfang" id="umfang">
+      <div className="ho auf" ref={da}><div className="ho-links"><h2>{a.h2}</h2><p className="ho-satz">{a.text}</p></div>
+        <div className="ho-rechts">{a.stufen && <ul className="ho-stufen">{a.stufen.map((s) => <li key={s.name}><b>{s.name}</b><span>{s.text}</span></li>)}</ul>}
+          <div className="ho-listen"><div><h3>Enthalten</h3><ul className="ja">{a.enthalten.map((x) => <li key={x}>{x}</li>)}</ul></div><div><h3>Nicht enthalten</h3><ul className="nein">{a.nicht.map((x) => <li key={x}>{x}</li>)}</ul></div></div></div></div>
     </Rahmen>
   );
 }
@@ -161,7 +161,7 @@ export function AbschnittAnsicht({ a, slug }: { a: Abschnitt; slug: string }) {
     case "bildband": return <Bildband a={a} />;
     case "fakten": return <Fakten a={a} />;
     case "text": return <Text a={a} />;
-    case "honorar": return <Honorar a={a} />;
+    case "umfang": return <Umfang a={a} />;
     case "grenzen": return <Grenzen a={a} />;
     case "fragen": return <Fragen a={a} />;
   }

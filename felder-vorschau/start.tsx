@@ -2,15 +2,15 @@
 import { FELDER, GRUPPEN, GRUPPEN_WEITERE, WEITERE } from "@shared/fiaon-felder/register";
 import "./start.css";
 const BANNER = [
-  ["banner-1", "wahl-1", "Banner 1: Das Haus", "Alle 23 Leistungen als Fenster. US-Gesellschaft und US-Finanzierung sind am größten. Mein Vorschlag."],
+  ["banner-1", "wahl-1", "Banner 1: Das Haus", "Alle 23 Leistungen als Fenster aus Glas. US-Gesellschaft und US-Finanzierung sind am größten. Mein Vorschlag."],
   ["banner-2", "wahl-2", "Banner 2: Das Panorama", "Sieben Felder nebeneinander. Das offene Feld zeigt seine Leistungen."],
-  ["banner-3", "wahl-3", "Banner 3: Ein Satz", "Alles in einem Satz. Beim Scrollen wandert das Licht hindurch."],
+  ["banner-3", "wahl-3", "Banner 3: Ein Satz", "Alles in einem Satz. Beim Scrollen leuchtet immer eine Leistung auf."],
 ] as const;
 const STAND = { vertrag: "wartet auf den Vertrag dafür", hmrc: "wartet auf die Antwort der britischen Steuerbehörde", partnerverguetung: "wartet auf eine Änderung im Kundenvertrag" } as const;
 export default function Start() {
   return (
     <main className="vst">
-      <header><h1>Drei Banner und 31 Seiten zum Durchklicken</h1><p>Nichts davon ist live. Die heutige Startseite bleibt, wie sie ist. Dazu kommen nur der Banner, eine Zeile über der Überschrift und der Menüpunkt „Leistungen“.</p></header>
+      <header><h1>Drei Banner und 31 Seiten zum Durchklicken</h1><p>Nichts davon ist live. Die heutige Startseite bleibt, wie sie ist. Dazu kommen nur der Banner, eine Zeile über der Überschrift und der Menüpunkt „Leistungen“. Die Banner tragen das Design der Startseite. Honorare stehen auf keiner der neuen Seiten.</p></header>
       <section aria-labelledby="st-b"><h2 id="st-b">Such dir einen Banner aus</h2>
         <ul className="vst-banner">{BANNER.map(([z, b, n, t]) => <li key={z}><a href={`#${z}`}><img src={`./b/${b}.webp`} alt="" /><b>{n}</b><span>{t}</span></a></li>)}</ul></section>
       <section aria-labelledby="st-u"><h2 id="st-u">Die neue Übersicht</h2>

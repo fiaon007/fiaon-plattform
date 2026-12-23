@@ -1,5 +1,4 @@
 import type { FeldSeite } from "../typen";
-import { hon } from "../honorare";
 
 const BITKOM = "https://www.bitkom.org/Presse/Presseinformation/Erstmals-nutzt-Mehrheit-Unternehmen-KI";
 const KIVO = "https://eur-lex.europa.eu/legal-content/DE/TXT/?uri=CELEX:02024R1689-20260727";
@@ -80,9 +79,9 @@ const s: FeldSeite = {
     },
     { art: "bildband", bild: "etage", film: "etage", alt: "Hochhaus am Abend, in einem Stockwerk brennt Licht.", satz: "Der letzte Anruf des Tages kommt oft, wenn alle gegangen sind.", zeile: "Genau dort beginnt die Probe: bei den Gesprächen, die heute niemand führt." },
     {
-      art: "honorar", h2: "Erst der Check, dann die Einrichtung.", betrag: hon("kiCheck"), einheit: "für den Check, einmalig",
-      satz: "Zeigt der Check, dass sich eine KI bei Ihnen noch nicht trägt, endet die Zusammenarbeit dort. Den Bericht behalten Sie.",
-      stufen: [{ name: "Check", betrag: hon("kiCheck"), text: "Eine Woche mitzählen, Auswertung, Vorschlag für die erste Aufgabe." }, { name: "Einrichtung", betrag: hon("kiEinrichtung"), text: "Leitfaden, Anbindung, Datenschutzunterlagen, Probe mit Ihrem Team." }, { name: "Betrieb", betrag: hon("kiMonat"), text: "Im Monat, mit Auswertung, Pflege der Regeln und Ansprechpartner." }],
+      art: "umfang", h2: "Erst der Check, dann die Einrichtung.",
+      text: "Zeigt der Check, dass sich eine KI bei Ihnen noch nicht trägt, endet die Zusammenarbeit dort. Den Bericht behalten Sie.",
+      stufen: [{ name: "Check", text: "Eine Woche mitzählen, Auswertung, Vorschlag für die erste Aufgabe." }, { name: "Einrichtung", text: "Leitfaden, Anbindung, Datenschutzunterlagen, Probe mit Ihrem Team." }, { name: "Betrieb", text: "Laufend, mit Auswertung, Pflege der Regeln und Ansprechpartner." }],
       enthalten: ["Aufnahme der wiederkehrenden Arbeit", "Gesprächsleitfaden in Ihrem Ton", "Übergabe an Ihre Mitarbeiter", "Vertrag zur Auftragsverarbeitung", "Einweisung Ihres Teams"],
       nicht: ["Gesprächsminuten und Gebühren der Telefonanbieter", "Neue Telefonanlage oder Warenwirtschaft", "Rechtliche Prüfung, dafür Ihr Anwalt oder Datenschutzbeauftragter"],
     },

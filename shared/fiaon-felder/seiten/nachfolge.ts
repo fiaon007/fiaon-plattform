@@ -1,5 +1,4 @@
 import type { FeldSeite } from "../typen";
-import { HONORAR, hon } from "../honorare";
 
 const KFW = "https://www.kfw.de/%C3%9Cber-die-KfW/Newsroom/Aktuelles/Pressemitteilungen-Details_876352.html";
 const s: FeldSeite = {
@@ -77,9 +76,9 @@ const s: FeldSeite = {
       aufgaben: [["Sagen, was Ihnen bei der Übergabe wichtig ist", "sie"], ["Drei Jahresabschlüsse, Verträge und Mietvertrag bereitstellen", "sie"], ["Ergebnis bereinigen und Wertspanne begründen", "fiaon"], ["Kurzprofil und ausführliche Mappe schreiben", "fiaon"], ["Interessenten ansprechen und Kapitalnachweise einholen", "fiaon"], ["Verschwiegenheitserklärungen einholen und ablegen", "fiaon"], ["Steuerliche Folgen berechnen", "partner"], ["Kaufvertrag entwerfen und verhandeln", "partner"], ["Übergabeplan aufstellen und begleiten", "fiaon"], ["Nachfolger auswählen", "sie"]],
     },
     {
-      art: "honorar", h2: "Ein Honorar, das mit Ihrem Vorhaben geht.", betrag: hon("nachfolgeStart"), einheit: "für die Vorbereitung, einmalig",
-      satz: "Nach der Vorbereitung halten Sie eine vollständige Mappe in der Hand. Sie gehört Ihnen, auch wenn Sie danach allein weitergehen oder noch warten.",
-      stufen: [{ name: "Vorbereitung", betrag: hon("nachfolgeStart"), text: "Bereinigtes Ergebnis, Wertspanne, Kurzprofil, ausführliche Mappe." }, { name: "Suche und Gespräche", betrag: hon("nachfolgeMonat"), text: "Im Monat, solange gesucht und verhandelt wird. Zum Monatsende beendbar." }, { name: "Abschluss", betrag: `${HONORAR.nachfolgeSatz} %`, text: `Vom Kaufpreis bei Verkauf, mindestens ${hon("nachfolgeMin")}.` }],
+      art: "umfang", h2: "Drei Abschnitte, jeder für sich.",
+      text: "Nach der Vorbereitung halten Sie eine vollständige Mappe in der Hand. Sie gehört Ihnen, auch wenn Sie danach allein weitergehen oder noch warten.",
+      stufen: [{ name: "Vorbereitung", text: "Bereinigtes Ergebnis, Wertspanne, Kurzprofil, ausführliche Mappe." }, { name: "Suche und Gespräche", text: "Solange gesucht und verhandelt wird. Zum Monatsende beendbar." }, { name: "Abschluss", text: "Verhandlung, Abstimmung mit Anwalt und Steuerberater, Übergabeplan." }],
       enthalten: ["Wertspanne mit Begründung", "Anonymes Kurzprofil und Verkaufsmappe", "Ansprache und Prüfung der Interessenten", "Begleitung jedes Gesprächs", "Übergabeplan für das erste Jahr"],
       nicht: ["Kaufvertrag und Gesellschaftsrecht, dafür Ihr Anwalt", "Berechnung der Steuern, dafür Ihr Steuerberater", "Verkauf von Grundstücken, dafür Notar und Makler", "Förmliches Wertgutachten"],
     },

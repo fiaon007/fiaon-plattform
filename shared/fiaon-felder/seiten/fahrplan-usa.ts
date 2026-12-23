@@ -1,5 +1,4 @@
 import type { FeldSeite } from "../typen";
-import { hon } from "../honorare";
 
 const s: FeldSeite = {
   slug: "fahrplan-usa",
@@ -74,8 +73,8 @@ const s: FeldSeite = {
       aufgaben: [["Produktliste und Zahlen von zwei Jahren bereitstellen", "sie"], ["Zielregion und Kundengruppe auswählen", "sie"], ["Markt eingrenzen und mögliche Kunden auflisten", "fiaon"], ["Ware einreihen und Zollsätze bestätigen", "partner"], ["Verkaufspreise vom Regal zurückrechnen", "fiaon"], ["Haftungsfragen und Verträge prüfen", "partner"], ["Versicherungsbedarf beschreiben und Angebote einholen", "fiaon"], ["Policen vermitteln", "partner"], ["Budget und Zeitachse aufstellen", "fiaon"], ["Fahrplan im Haus vorstellen", "fiaon"], ["Budget freigeben und Beginn festlegen", "sie"]],
     },
     {
-      art: "honorar", h2: "Ein Betrag für den fertigen Plan.", betrag: hon("fahrplanUsa"), einheit: "einmalig, für eine Produktgruppe und eine Zielregion",
-      satz: "Gründen Sie danach mit uns Ihre US-Gesellschaft, übernehmen wir alle Angaben aus dem Fahrplan. Sie erzählen nichts zweimal.",
+      art: "umfang", h2: "Ein Plan, vollständig übergeben.",
+      text: "Gründen Sie danach mit uns Ihre US-Gesellschaft, übernehmen wir alle Angaben aus dem Fahrplan. Sie erzählen nichts zweimal.",
       enthalten: ["Zeitachse mit Aufgaben, Vorgängern und Zuständigen", "Kalkulation für drei Produkte", "Budget für zwölf Monate in zwei Annahmen", "Liste mit dreißig möglichen Kunden oder Händlern", "Besprechung mit Ihrem Team"],
       nicht: ["Zollgebühren und verbindliche Auskünfte der Behörden", "Verträge und Rechtsfragen, dafür ein US-Anwalt", "Prüfungen und Abnahmen durch Normstellen", "Umsetzung der Aufgaben"],
     },

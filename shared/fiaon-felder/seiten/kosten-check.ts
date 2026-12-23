@@ -1,5 +1,4 @@
 import type { FeldSeite } from "../typen";
-import { hon } from "../honorare";
 
 const s: FeldSeite = {
   slug: "kosten-check",
@@ -82,8 +81,8 @@ const s: FeldSeite = {
       aufgaben: [["Rechnungen der letzten zwölf Monate übergeben", "sie"], ["Rechnungen den Verträgen zuordnen", "fiaon"], ["Vertragsliste mit Laufzeiten anlegen", "fiaon"], ["Vergleichsangebote für Energie, Telefon und Kartenzahlung einholen", "fiaon"], ["Policen auf Lücken und Doppelungen durchsehen", "partner"], ["Beurteilung je Vertrag begründen", "fiaon"], ["Schreiben an die Anbieter vorbereiten", "fiaon"], ["Zu jedem Vertrag Ja oder Nein sagen", "sie"], ["Fristen für die nächsten zwölf Monate eintragen", "fiaon"]],
     },
     {
-      art: "honorar", h2: "Ein Honorar, unabhängig vom Fund.", betrag: hon("kosten"), einheit: "einmalig, für alle fünf Kostenblöcke",
-      satz: "Wir arbeiten ohne Anteil an der Ersparnis. So können wir einen guten Vertrag gut nennen und müssen nichts finden, was nicht da ist.",
+      art: "umfang", h2: "Fünf Kostenblöcke, ein Bericht.",
+      text: "Wir arbeiten ohne Anteil an der Ersparnis. So können wir einen guten Vertrag gut nennen und müssen nichts finden, was nicht da ist.",
       enthalten: ["Durchsicht der Rechnungen aus zwölf Monaten", "Vertragsliste, Beurteilung und Fristenkalender", "Vorlagen für die Schreiben an Ihre Anbieter", "Ein Gespräch, in dem wir jeden Punkt durchgehen"],
       nicht: ["Vermittlung von Versicherungen, dafür ein zugelassener Makler", "Technische Umbauten, etwa an Heizung oder Zählern", "Verhandlungen über Löhne, Miete oder Wareneinkauf"],
     },

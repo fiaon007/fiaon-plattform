@@ -1,5 +1,4 @@
 import type { FeldSeite } from "../typen";
-import { hon } from "../honorare";
 
 const s: FeldSeite = {
   slug: "us-gesellschaft-uebernehmen",
@@ -79,9 +78,9 @@ const s: FeldSeite = {
       vermerk: "Rechenbeispiel mit erfundener Gesellschaft. Gebühren nach Florida Statutes 2026, §§ 605.0213 und 605.0715: 100 $ für die Wiederherstellung, dreimal 138,75 $ für Jahresberichte. Über mögliche Strafen der IRS sagt das Beispiel nichts aus.",
     },
     {
-      art: "honorar", h2: "Übernahme und Betreuung.", betrag: hon("uebernahme"), einheit: "einmalig, für eine LLC mit einem Eigentümer",
-      satz: "Sie erhalten den Betrag im Angebot, nachdem wir den Stand der Gesellschaft kennen. Reicht eine reine Übergabe, steht das ebenfalls darin.",
-      stufen: [{ name: "Übernahme", betrag: hon("uebernahme"), text: "Zustandsbericht, Anträge beim Bundesstaat, Änderungen bei der IRS, vollständige Akte." }, { name: "Jahresbetreuung danach", betrag: hon("jahr"), text: "Je Jahr: Staatsgebühr, Registered Agent und die jährliche US-Meldung. Verlängert sich nicht von selbst." }],
+      art: "umfang", h2: "Übernahme und Betreuung.",
+      text: "Ihr Angebot erhalten Sie, nachdem wir den Stand der Gesellschaft kennen. Reicht eine reine Übergabe, steht das ebenfalls darin.",
+      stufen: [{ name: "Übernahme", text: "Zustandsbericht, Anträge beim Bundesstaat, Änderungen bei der IRS, vollständige Akte." }, { name: "Jahresbetreuung danach", text: "Staatsgebühr, Registered Agent und die jährliche US-Meldung. Verlängert sich nicht von selbst." }],
       enthalten: ["Zustandsbericht mit Ampel und Reihenfolge", "Wechsel des Registered Agent", "Wiederherstellung oder fehlende Jahresberichte", "Form 8822-B an die IRS", "Digitale Akte und Fristenkalender"],
       nicht: ["Rückständige Gebühren und Steuern des Bundesstaats", "Meldungen des US-Steuerberaters für frühere Jahre, mit eigenem Angebot", "Strafen der Behörden", "Steuererklärung im Wohnsitzland"],
     },

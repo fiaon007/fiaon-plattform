@@ -1,5 +1,4 @@
 import type { FeldSeite } from "../typen";
-import { hon } from "../honorare";
 
 const s: FeldSeite = {
   slug: "us-firmengruendung",
@@ -77,13 +76,9 @@ const s: FeldSeite = {
       ],
     },
     {
-      art: "honorar", h2: "Gründung und erstes Jahr in einem Betrag.", betrag: hon("gruendung"), einheit: "mit Vertragsschluss",
-      satz: "Ihr persönliches Angebot nennt jeden Betrag, bevor Sie unterzeichnen. Alle Beträge sind Endpreise.",
-      stufen: [
-        { name: "Gründung und erstes Jahr", betrag: hon("gruendung"), text: "Fällig mit Vertragsschluss. Staatsgebühr, Registered Agent, Adresse und Telefon enthalten." },
-        { name: "Erfolgshonorar", betrag: `mindestens ${hon("erfolgMin")}`, text: "Fällig mit der Eintragung. Es richtet sich nach dem Kapitalrahmen, den Sie wählen." },
-        { name: "Jahresbetreuung", betrag: `${hon("jahr")} im Jahr`, text: "Ab dem zweiten Jahr auf Wunsch. Sie verlängert sich nicht von selbst." },
-      ],
+      art: "umfang", h2: "Gründung und erstes Jahr in einem Mandat.",
+      text: "Ihr persönliches Angebot nennt Leistungen, Honorar und den vollständigen Vertrag, bevor Sie unterzeichnen.",
+      stufen: [{ name: "Gründung und erstes Jahr", text: "Staatsgebühr, Registered Agent, Adresse und Telefon sind enthalten." }, { name: "Jahresbetreuung", text: "Ab dem zweiten Jahr auf Wunsch. Sie verlängert sich nicht von selbst." }],
       enthalten: ["Anmeldung beim Bundesstaat mit Staatsgebühr", "Operating Agreement und Gründungsunterlagen", "Anträge für EIN und, nach dem ITIN-Check, ITIN", "Registered Agent, US-Geschäftsadresse und US-Telefonnummer", "Erste jährliche US-Meldung durch einen US-Steuerberater (CPA)", "Pflichtenkalender und erste Jahresmeldung beim Staat"],
       nicht: ["Gebühren und Zinsen der Herausgeber und Institute", "Steuern in den USA und im Wohnsitzland", "Fast-Track, auf Wunsch", "Eine zweite Registrierung in einem weiteren Bundesstaat"],
     },

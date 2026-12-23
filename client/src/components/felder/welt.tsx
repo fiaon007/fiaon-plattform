@@ -9,11 +9,9 @@ export interface FeldWeltWerte {
   angebot: string;
   /** Pfad zu Bildern und Filmen. */
   bilder: string;
-  /** Honorar-Abschnitte sichtbar? (Justins Entscheidung offen, E-633) */
-  honorare: boolean;
   extern?: boolean;
 }
-export const FeldWelt = createContext<FeldWeltWerte>({ zu: (s) => `/business/${s}`, uebersicht: "/business/leistungen", gespraech: "/#gespraech", angebot: "/business/angebot", bilder: "/felder", honorare: true });
+export const FeldWelt = createContext<FeldWeltWerte>({ zu: (s) => `/business/${s}`, uebersicht: "/business/leistungen", gespraech: "/#gespraech", angebot: "/business/angebot", bilder: "/felder" });
 export const useWelt = () => useContext(FeldWelt);
 export const useBild = () => { const { bilder } = useWelt(); return (n: string, klein = false) => `${bilder}/${n}${klein ? "-s" : ""}.webp`; };
 

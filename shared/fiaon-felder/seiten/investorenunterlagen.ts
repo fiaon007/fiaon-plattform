@@ -1,5 +1,4 @@
 import type { FeldSeite } from "../typen";
-import { hon } from "../honorare";
 
 const s: FeldSeite = {
   slug: "investorenunterlagen",
@@ -78,8 +77,8 @@ const s: FeldSeite = {
       aufgaben: [["Geschäft, Ziel und bisherige Zahlen offenlegen", "sie"], ["Aussagen und Belege ordnen", "fiaon"], ["Zahlenmodell mit Annahmen bauen", "fiaon"], ["Präsentation in zwei Fassungen schreiben", "fiaon"], ["Datenraum gliedern und Lücken benennen", "fiaon"], ["Beteiligungsliste vor und nach der Runde rechnen", "fiaon"], ["Rückfragen vorbereiten und Vortrag proben", "fiaon"], ["Beteiligungsvertrag entwerfen und verhandeln", "partner"], ["Rechte und Gesellschaftsvertrag prüfen", "partner"], ["Investoren ansprechen und auswählen", "sie"]],
     },
     {
-      art: "honorar", h2: "Alle drei Dokumente, ein Honorar.", betrag: hon("investoren"), einheit: "einmalig, für eine Runde",
-      satz: "Sie zahlen für die Arbeit an den Unterlagen. Wir erhalten keinen Anteil an der Runde und keine Beteiligung an Ihrem Unternehmen, deshalb können wir auch für eine kleinere Runde sprechen.",
+      art: "umfang", h2: "Alle drei Dokumente in einem Mandat.",
+      text: "Sie beauftragen die Arbeit an den Unterlagen. Wir erhalten keinen Anteil an der Runde und keine Beteiligung an Ihrem Unternehmen, deshalb können wir auch für eine kleinere Runde sprechen.",
       enthalten: ["Präsentation zum Vortragen und zum Verschicken", "Zahlenmodell über drei Jahre, für Sie bearbeitbar", "Gliederung und Verzeichnis des Datenraums", "Beteiligungsliste vor und nach der Runde", "Dreißig Rückfragen mit Antworten", "Eine Probe des Vortrags"],
       nicht: ["Suche nach Investoren und Ansprache", "Verträge und rechtliche Prüfung, dafür Ihr Anwalt", "Festlegung des Unternehmenswerts", "Wertpapierprospekt oder öffentliche Angebote"],
     },

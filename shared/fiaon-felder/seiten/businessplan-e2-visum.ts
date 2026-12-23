@@ -1,5 +1,4 @@
 import type { FeldSeite } from "../typen";
-import { hon } from "../honorare";
 
 const s: FeldSeite = {
   slug: "businessplan-e2-visum",
@@ -72,8 +71,8 @@ const s: FeldSeite = {
       aufgaben: [["Eignung für das Visum prüfen", "partner"], ["Pass, Lebenslauf und Zeugnisse bereitstellen", "sie"], ["Herkunft der Mittel belegen", "sie"], ["US-Gesellschaft gründen, als eigener Auftrag", "fiaon"], ["Liste der Investitionen mit Belegen führen", "fiaon"], ["Markt und Standort auswerten", "fiaon"], ["Fünf-Jahres-Zahlen rechnen und begründen", "fiaon"], ["Geschäftsplan auf Englisch schreiben", "fiaon"], ["Antrag ausfüllen und einreichen", "partner"], ["Auf das Konsulat vorbereiten", "partner"], ["Zahlen im Gespräch erklären", "sie"]],
     },
     {
-      art: "honorar", h2: "Der Geschäftsplan zum festen Betrag.", betrag: hon("planE2"), einheit: "einmalig, für einen Betrieb und einen Antragsteller",
-      satz: "Rückfragen des Anwalts zum Plan beantworten wir ohne zusätzliches Honorar, auch nach der Abgabe.",
+      art: "umfang", h2: "Was zum Geschäftsplan gehört.",
+      text: "Rückfragen des Anwalts zum Plan beantworten wir auch nach der Abgabe. Den genauen Umfang nennt Ihr Angebot, bevor Sie zusagen.",
       enthalten: ["Geschäftsplan auf Englisch", "Umsatz, Kosten und Ergebnis für fünf Jahre", "Personalplan mit Stellenbeschreibungen", "Verzeichnis der Anlagen", "Zwei Überarbeitungen nach dem Lesen durch den Anwalt", "Durchgang der Zahlen vor Ihrem Termin"],
       nicht: ["Honorar des US-Einwanderungsanwalts", "Visumgebühren des Konsulats", "Gründung der US-Gesellschaft", "Beglaubigte Übersetzungen"],
     },

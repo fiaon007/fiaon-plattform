@@ -1,5 +1,4 @@
 import type { FeldSeite } from "../typen";
-import { hon } from "../honorare";
 
 const s: FeldSeite = {
   slug: "finanzleitung-auf-zeit",
@@ -82,8 +81,8 @@ const s: FeldSeite = {
       aufgaben: [["Laufende Buchführung und Auswertung", "partner"], ["Kontostände und offene Posten bereitstellen", "sie"], ["Monatsblatt und Vorschau erstellen", "fiaon"], ["Abweichungen erklären, Vorschläge rechnen", "fiaon"], ["Entscheiden", "sie"], ["Beschlüsse nachhalten", "fiaon"], ["Gespräche mit Bank und Lieferanten vorbereiten", "fiaon"], ["Gespräche führen und Verträge unterzeichnen", "sie"], ["Jahresabschluss und Steuererklärung", "partner"], ["Büro einarbeiten und Mappe übergeben", "fiaon"]],
     },
     {
-      art: "honorar", h2: "Ein Betrag im Monat, für ein halbes Jahr.", betrag: hon("leitungMonat"), einheit: "im Monat, für sechs Monate",
-      satz: "Derselbe Betrag gilt für Finanzleitung und Beirat. Nach sechs Monaten endet das Mandat von selbst, es sei denn, Sie möchten es ausdrücklich fortsetzen.",
+      art: "umfang", h2: "Sechs Monate, klar umrissen.",
+      text: "Finanzleitung und Beirat haben denselben Umfang. Nach sechs Monaten endet das Mandat von selbst, es sei denn, Sie möchten es ausdrücklich fortsetzen.",
       enthalten: ["Monatsmappe mit fünf Blättern", "Vorschau über dreizehn Wochen, jeden Monat neu", "Zwei Termine im Monat", "Entscheidungsvorlagen mit Rechnung", "Vorbereitung auf Gespräche mit Bank und Lieferanten", "Einarbeitung und Übergabe an Ihr Büro"],
       nicht: ["Buchführung, Lohnabrechnung und Steuererklärung", "Zeichnungsberechtigung und Kontozugriff", "Organstellung als Geschäftsführer", "Unterlagen für eine Finanzierung, dafür die Bankmappe"],
     },

@@ -1,7 +1,6 @@
-// DIE ÜBERSICHT „BERATUNGSFELDER“ (E-633): Haus der 23 Leistungen — Wegweiser, zwei Hauptthemen, sieben Felder, alle Honorare.
+// DIE ÜBERSICHT „BERATUNGSFELDER“ (E-633): Haus der 23 Leistungen — Wegweiser, zwei Hauptthemen, sieben Felder. Ohne Honorare (Justin, 23.12.2026).
 import { useState } from "react";
 import { FELDER, GRUPPEN, feld, felderVon } from "@shared/fiaon-felder/register";
-import { HONORAR_ZEILE } from "@shared/fiaon-felder/honorare";
 import { Schluss } from "./FeldSeite";
 import { Fuss, Kopf } from "./Rahmen";
 import { Pfeil, Szene, ruhig, useBild, useDa, useFahrt, useMitte, useWelt } from "./welt";
@@ -39,14 +38,6 @@ function Felder() {
     </section>
   );
 }
-function Honorare() {
-  const w = useWelt(); const da = useDa<HTMLDivElement>(); if (!w.honorare) return null;
-  return (
-    <section className="fl-ab ub-honorare t-papier" data-ton="papier" id="honorare"><div className="fl-kopf"><h2>Jedes Honorar, bevor wir beginnen.</h2><p>Der Betrag steht in Ihrem Angebot, ebenso, was enthalten ist und was nicht. Leistungen von Anwälten, Steuerberatern und Behörden weisen wir getrennt aus.</p></div>
-      <div className="ub-tafel auf" ref={da}>{GRUPPEN.map((g) => <div key={g.id}><h3>{g.name}</h3><ul>{felderVon(g.id).map((x) => <li key={x.slug}><a href={`${w.zu(x.slug)}`}><span>{x.name}</span><em>{HONORAR_ZEILE[x.slug]}</em></a></li>)}</ul></div>)}</div>
-    </section>
-  );
-}
 const GRUNDSAETZE: [string, string][] = [
   ["Eine Person", "Ihr Ansprechpartner kennt Ihr Vorhaben von Anfang an und bleibt, auch wenn mehrere Leistungen zusammenkommen."],
   ["Etwas in der Hand", "Jede Leistung endet mit einem Ergebnis, das Sie ansehen, weitergeben und prüfen können: Bericht, Mappe, Plan, Gesellschaft."],
@@ -65,7 +56,6 @@ export default function Uebersicht() {
         </header>
         <Haupt /><Wegweiser /><Felder />
         <section className="fl-ab a-grenzen t-tiefe" data-ton="tiefe"><div className="fl-kopf"><h2>Was für alle dreiundzwanzig gilt.</h2></div><ul className="auf ub-vier" ref={da}>{GRUNDSAETZE.map(([t, s]) => <li key={t}><h3>{t}</h3><p>{s}</p></li>)}</ul></section>
-        <Honorare />
         <Schluss h2="Erzählen Sie uns, was Sie vorhaben." text="Sie müssen die passende Leistung nicht kennen. Dafür ist das erste Gespräch da." bild="fassade" />
       </main><Fuss />
     </div>

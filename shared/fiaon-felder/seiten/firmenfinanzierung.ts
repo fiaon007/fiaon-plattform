@@ -1,5 +1,4 @@
 import type { FeldSeite } from "../typen";
-import { hon } from "../honorare";
 
 const s: FeldSeite = {
   slug: "firmenfinanzierung",
@@ -82,8 +81,8 @@ const s: FeldSeite = {
       aufgaben: [["Vorhaben, Betrag und Zeitpunkt nennen", "sie"], ["Zwei Jahresabschlüsse bereitstellen", "partner"], ["Aktuelle Auswertung erstellen", "partner"], ["Laufende Verträge und Raten auflisten", "sie"], ["Unterlagen abgleichen, Widersprüche klären", "fiaon"], ["Finanzplan in zwei Verläufen rechnen", "fiaon"], ["Kapitaldienst belegen", "fiaon"], ["Geschäftsplan und Übersichtsseite schreiben", "fiaon"], ["Zwölf Fragen mit Antworten vorbereiten", "fiaon"], ["Gespräch mit Ihnen üben", "fiaon"], ["Das Gespräch bei Ihrer Hausbank führen", "sie"]],
     },
     {
-      art: "honorar", h2: "Eine Mappe, ein fester Betrag.", betrag: hon("bankmappe"), einheit: "einmalig, für ein Vorhaben",
-      satz: "Das Honorar gilt der Arbeit an der Mappe und hängt nicht davon ab, wie das Gespräch ausgeht. Dieselbe Mappe können Sie bei mehreren Instituten vorlegen.",
+      art: "umfang", h2: "Eine Mappe für ein Vorhaben.",
+      text: "Unsere Arbeit gilt der Mappe und hängt nicht davon ab, wie das Gespräch ausgeht. Dieselbe Mappe können Sie bei mehreren Instituten vorlegen.",
       enthalten: ["Geschäftsplan mit Übersichtsseite", "Finanzplan über sechsunddreißig Monate, zwei Verläufe", "Rechnung zum Kapitaldienst", "Verzeichnis und Prüfung aller Anlagen", "Gesprächsvorbereitung mit zwölf Fragen", "Eine Überarbeitung nach dem ersten Termin"],
       nicht: ["Vergabe oder Beschaffung von Krediten", "Jahresabschluss und laufende Buchführung, dafür Ihr Steuerberater", "Gutachten für Immobilien oder Maschinen", "Anträge auf Zuschüsse, dafür die Leistung Fördermittel"],
     },

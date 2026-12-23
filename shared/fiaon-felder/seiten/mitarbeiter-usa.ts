@@ -1,5 +1,4 @@
 import type { FeldSeite } from "../typen";
-import { hon } from "../honorare";
 
 const s: FeldSeite = {
   slug: "mitarbeiter-usa",
@@ -80,8 +79,8 @@ const s: FeldSeite = {
       aufgaben: [["Stelle, Gehaltsrahmen und Bundesstaat nennen", "sie"], ["Bewerbungsgespräche führen und auswählen", "sie"], ["Stellenprofil für den US-Markt schreiben", "fiaon"], ["Angebote der Personaldienste vergleichen", "fiaon"], ["Arbeitgeberkosten für das erste Jahr rechnen", "fiaon"], ["Angebotsschreiben prüfen", "partner"], ["Beim Bundesstaat als Arbeitgeber anmelden", "partner"], ["Unfall- und Krankenversicherung einrichten", "partner"], ["Lohn berechnen und Abgaben abführen", "partner"], ["Fristenkalender führen, die ersten drei Monate", "fiaon"], ["Arbeit anweisen und Ziele setzen", "sie"]],
     },
     {
-      art: "honorar", h2: "Die Koordination je Einstellung.", betrag: hon("mitarbeiterUsa"), einheit: "einmalig, für eine Stelle in einem Bundesstaat",
-      satz: "Weitere Stellen im selben Bundesstaat verursachen weniger Arbeit. Das berücksichtigen wir im Angebot.",
+      art: "umfang", h2: "Die Koordination je Einstellung.",
+      text: "Weitere Stellen im selben Bundesstaat verursachen weniger Arbeit. Das berücksichtigen wir im Angebot.",
       enthalten: ["Stellenprofil auf Englisch", "Kostenrechnung für das erste Jahr", "Vergleich zugelassener Personaldienste", "Fristenkalender für drei Monate", "Durchsicht der ersten Lohnabrechnung"],
       nicht: ["Gehalt, Abgaben und Versicherungen", "Gebühren des Personaldienstes", "Honorar des US-Anwalts", "Suche nach Bewerbern", "Visum für entsandte Mitarbeiter"],
     },

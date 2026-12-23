@@ -1,5 +1,4 @@
 import type { FeldSeite } from "../typen";
-import { hon } from "../honorare";
 
 const s: FeldSeite = {
   slug: "gesellschaften-international",
@@ -74,9 +73,9 @@ const s: FeldSeite = {
       aufgaben: [["Vorhaben, Kundschaft und Kapital beschreiben", "sie"], ["Länder vergleichen und Ausschlüsse begründen", "fiaon"], ["Sachverhalt für die Steuerberater aufbereiten", "fiaon"], ["Steuerliche Folgen beurteilen", "partner"], ["Land festlegen", "sie"], ["Satzung und Gründungsdokumente entwerfen", "partner"], ["Unterlagen einsammeln, prüfen und übersetzen lassen", "fiaon"], ["Identitätsprüfung ablegen, Kapital einzahlen", "sie"], ["Eintragung einreichen", "partner"], ["Kontounterlagen vorbereiten", "fiaon"], ["Fristenkalender für alle Länder führen", "fiaon"]],
     },
     {
-      art: "honorar", h2: "Honorar je Land.", betrag: hon("laenderUkEe"), einheit: "einmalig, für Großbritannien oder Estland",
-      satz: "Der Standortvergleich gehört zum Mandat. Welche Kosten im Land hinzukommen, steht im Angebot, bevor etwas eingereicht wird.",
-      stufen: [{ name: "Großbritannien oder Estland", betrag: hon("laenderUkEe"), text: "Vergleich, Unterlagen, Eintragung mit dem Partner, Fristenkalender." }, { name: "Schweiz", betrag: hon("laenderCh"), text: "Zusätzlich Abstimmung mit Notar und Handelsregister sowie die Suche nach einer Vertretung mit Wohnsitz im Land." }, { name: "Emirate", betrag: "nach Angebot", text: "Abhängig von Zone, Lizenz und Zahl der Aufenthaltsbewilligungen." }],
+      art: "umfang", h2: "Je Land ein klarer Umfang.",
+      text: "Der Standortvergleich gehört zum Mandat. Welche Kosten im Land hinzukommen, steht im Angebot, bevor etwas eingereicht wird.",
+      stufen: [{ name: "Großbritannien oder Estland", text: "Vergleich, Unterlagen, Eintragung mit dem Partner, Fristenkalender." }, { name: "Schweiz", text: "Zusätzlich Abstimmung mit Notar und Handelsregister sowie die Suche nach einer Vertretung mit Wohnsitz im Land." }, { name: "Emirate", text: "Abhängig von Zone, Lizenz und Zahl der Aufenthaltsbewilligungen." }],
       enthalten: ["Standortvergleich mit Begründung", "Sachverhalt für die Steuerberater", "Koordination der Partner im Land", "Vorbereitete Unterlagen für das Konto", "Fristenkalender für das erste Jahr"],
       nicht: ["Staatsgebühren, Notar und Übersetzungen", "Stammkapital", "Honorar der Steuerberater", "Kontaktperson, Adresse und Vertretung im Land"],
     },

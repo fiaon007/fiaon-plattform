@@ -1,5 +1,4 @@
 import type { FeldSeite } from "../typen";
-import { hon } from "../honorare";
 
 const s: FeldSeite = {
   slug: "markteintritt-deutschland-schweiz",
@@ -69,8 +68,8 @@ const s: FeldSeite = {
       aufgaben: [["Ziel, Budget und Zeitrahmen festlegen", "sie"], ["Unterlagen der Muttergesellschaft beschaffen", "sie"], ["Rechtsformen kaufmännisch vergleichen", "fiaon"], ["Rechtsform rechtlich und steuerlich prüfen", "partner"], ["Apostillen und Übersetzungen anstoßen", "fiaon"], ["Gesellschaftsvertrag entwerfen und beurkunden", "partner"], ["Kontounterlagen vorbereiten", "fiaon"], ["Fragebogen des Finanzamts einreichen", "partner"], ["Zielkunden auswählen und Gespräche anbahnen", "fiaon"], ["Geschäftsführung ernennen", "sie"], ["Wöchentlicher Stand auf Deutsch und Englisch", "fiaon"]],
     },
     {
-      art: "honorar", h2: "Der Eintrittsplan zum festen Betrag.", betrag: hon("eintrittDach"), einheit: "einmalig, für ein Land und eine Geschäftsidee",
-      satz: "Planen Sie Deutschland und die Schweiz zugleich, vereinbaren wir den zweiten Teil vor Beginn schriftlich.",
+      art: "umfang", h2: "Der Eintrittsplan für ein Land.",
+      text: "Planen Sie Deutschland und die Schweiz zugleich, vereinbaren wir den zweiten Teil vor Beginn schriftlich.",
       enthalten: ["Vergleich der Rechtsformen mit Begründung", "Zeitplan mit allen Stellen und Unterlagen", "Budget für zwölf Monate", "Auswahl von zwanzig Zielkunden", "Begleitung der Gründung bis zur Eintragung", "Berichte auf Deutsch und Englisch"],
       nicht: ["Gebühren von Notar, Register und Ämtern", "Honorare von Anwalt und Steuerberater", "Stammkapital", "Personalsuche und laufende Lohnabrechnung"],
     },

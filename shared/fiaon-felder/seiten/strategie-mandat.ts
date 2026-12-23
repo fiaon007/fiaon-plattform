@@ -1,5 +1,4 @@
 import type { FeldSeite } from "../typen";
-import { hon } from "../honorare";
 
 const s: FeldSeite = {
   slug: "strategie-mandat",
@@ -69,8 +68,8 @@ const s: FeldSeite = {
       aufgaben: [["Alle offenen Ideen auf den Tisch legen", "sie"], ["Vorhaben nach Wirkung und Aufwand ordnen", "fiaon"], ["Drei Vorhaben auswählen", "sie"], ["Schritte, Stunden und Messwerte festlegen", "fiaon"], ["Zwei Gespräche im Monat vorbereiten und führen", "fiaon"], ["Monatliche Zahlen bereitstellen", "sie"], ["Aufgaben im Betrieb umsetzen", "sie"], ["Vorlagen, Rechnungen und Vergleiche ausarbeiten", "fiaon"], ["Steuerliche und rechtliche Folgen prüfen", "partner"], ["Offenes nachhalten und benennen", "fiaon"], ["Bilanz ziehen und Übergabe aufschreiben", "fiaon"]],
     },
     {
-      art: "honorar", h2: "Drei Monate, ein Betrag.", betrag: hon("strategie"), einheit: "für das gesamte Mandat über zwölf Wochen",
-      satz: "Das Mandat endet nach zwölf Wochen von selbst. Eine Fortsetzung vereinbaren wir neu, wenn beide Seiten sie für sinnvoll halten.",
+      art: "umfang", h2: "Drei Monate, ein Mandat.",
+      text: "Das Mandat endet nach zwölf Wochen von selbst. Eine Fortsetzung vereinbaren wir neu, wenn beide Seiten sie für sinnvoll halten.",
       enthalten: ["Auswahl der Vorhaben mit Streichliste", "Zwölf-Wochen-Plan mit Stunden und Zuständigen", "Sechs Gespräche mit Protokoll", "Ausarbeitungen zwischen den Terminen", "Messwerte und Bilanz zum Abschluss", "Alle Unterlagen in Ihrem Kundenbereich"],
       nicht: ["Vorhaben, die über drei hinausgehen", "Arbeiten Ihres Teams", "Steuer- und Rechtsfragen, dafür Ihre Partner", "Reisekosten bei Terminen in Ihrem Haus"],
     },

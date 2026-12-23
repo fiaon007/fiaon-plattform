@@ -77,8 +77,8 @@ const s: FeldSeite = {
     },
     { art: "bildband", bild: "hafen", film: "hafen", alt: "Containerhafen aus der Luft, ein Schiff liegt an der Kaimauer.", satz: "Die Ware fährt einmal über den Atlantik. Das Geld oft dreimal.", zeile: "Verkauf, Rücktausch, Einkauf: Jeder Wechsel kostet, auch wenn ihn niemand verbucht." },
     {
-      art: "honorar", h2: "Nach Zahl der Konten und Länder.", betrag: "Nach Umfang", einheit: "schriftlich vereinbart, bevor wir beginnen",
-      satz: "Drei Angaben genügen für ein Angebot: Jahresumsatz in fremder Währung, Länder und Zahl der Konten. Zeigt schon das Erstgespräch, dass sich eine Umstellung nicht rechnet, sagen wir das.",
+      art: "umfang", h2: "Nach Zahl der Konten und Ländern.",
+      text: "Drei Angaben genügen für ein Angebot: Jahresumsatz in fremder Währung, Länder und Zahl der Konten. Zeigt schon das Erstgespräch, dass sich eine Umstellung nicht rechnet, sagen wir das.",
       enthalten: ["Auswertung der Auszüge eines Jahres", "Kursvergleich für jede Zahlung mit Tausch", "Kontenplan und Tauschregel", "Zahlungsregeln mit Kontrollanruf und Freigabe", "Begleitung der Umstellung", "Nachmessung nach einem Quartal"],
       nicht: ["Ausführung von Zahlungen oder Verwahrung von Geld", "Prognosen zu Wechselkursen", "Laufende Buchhaltung und Meldungen", "Gebühren Ihres Instituts"],
     },

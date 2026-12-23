@@ -75,6 +75,9 @@ export async function setupVite(app: Express, server: Server) {
 
       // always reload the index.html file from disk incase it changes
       let template = await fs.promises.readFile(clientTemplate, "utf-8");
+      // E-631: derselbe Kopf für die Link-Vorschau wie im Betrieb (serveStatic) — nur, wenn die Hülle aus dem Quelltext kommt.
+      const huelle = await import("./lib/fiaon-seiten-seo").then((m) => m.huelleHtml(url)).catch(() => null);
+      if (huelle?.includes('src="/src/main.tsx"')) template = huelle;
       template = template.replace(
         `src="/src/main.tsx"`,
         `src="/src/main.tsx?v=${nanoid()}"`,
@@ -168,14 +171,14 @@ export function serveStatic(app: Express) {
       // (SEO-Tabelle, Register, Ratgeber) kommen hier nur bei HEAD vorbei und bleiben unverändert.
       // Ein strengerer Kopf, den server/routes.ts vorher gesetzt hat („noindex, nofollow“ für /akte, /partner, /business/login,
       // die internen Bereiche …), bleibt stehen — die Hülle setzt „noindex“ nur, wo noch keiner steht, und das meta sagt dasselbe.
-      const html = seo.indexHtml();
+      // E-631 (23.12.2026): … und mit dem Kopf der Seite: Titel, Satz und Bild für die Link-Vorschau (huelleHtml) statt des
+      // neutralen „FIAON“. Jede Adresse, die bis hierher kommt (Terminseite, Zahlung, Office …), hieß vorher „Das Betriebssystem für Bonität“.
+      const html = seo.hatEigenenKopf(pfadOhneQuery) ? seo.indexHtml() : await seo.huelleHtml(req.originalUrl);
       if (html) {
         if (seo.hatEigenenKopf(pfadOhneQuery)) return res.type("html").send(html);
         if (!res.getHeader("X-Robots-Tag")) res.setHeader("X-Robots-Tag", "noindex");
         const robots = String(res.getHeader("X-Robots-Tag")).replace(/[^a-z, -]/gi, "");
-        return res.type("html").send(html
-          .replace(/<title>[^<]*<\/title>/, "<title>FIAON</title>")
-          .replace(/<meta name="robots" content="[^"]*"\s*\/?>/, () => `<meta name="robots" content="${robots}" />`));
+        return res.type("html").send(html.replace(/<meta name="robots" content="[^"]*"\s*\/?>/, () => `<meta name="robots" content="${robots}" />`));
       }
     } catch (e) { console.error("[STATIC] index.html:", String(e).slice(0, 160)); }
     if (!res.getHeader("Cache-Control")) res.setHeader("Cache-Control", "no-cache, must-revalidate");

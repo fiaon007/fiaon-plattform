@@ -55,8 +55,9 @@ export function useMitte(ref: RefObject<HTMLElement>, auswahl: string, waagerech
       setN(beste);
     };
     const los = () => { if (!r) r = requestAnimationFrame(messen); };
-    quelle.addEventListener("scroll", los, { passive: true }); messen();
-    return () => { cancelAnimationFrame(r); quelle.removeEventListener("scroll", los); };
+    // capture: Auf der Plattform scrollt der body, nicht das Fenster; sein Ereignis steigt nicht auf, wird aber auf dem Weg hinab gesehen.
+    quelle.addEventListener("scroll", los, { passive: true, capture: true }); messen();
+    return () => { cancelAnimationFrame(r); quelle.removeEventListener("scroll", los, { capture: true }); };
   }, [ref, auswahl, waagerecht, wechsel]);
   return n;
 }

@@ -31,6 +31,13 @@ Jede Änderung am System bekommt hier einen Eintrag im selben Commit:
 - **Sicherheit Telefon:** „Ohne Aufzeichnung fortsetzen“ meldet „beendet“ nur noch, wenn Twilio den Stopp bestätigt; der Server stoppt die Aufnahme jetzt über die richtige Adresse (Anruf › Aufnahme). Vorher kam „beendet“ auch bei einem Fehler. Gespeichert ist keine solche Aufnahme mehr (alle nach Frist gelöscht).
 - **Kleinere Fehler:** Mail-Galerie im Office lud nie (Route wurde abgefangen), „Bist du noch da?“ unterbricht kein laufendes Gespräch mehr, eine gute Meldung räumt alte Fehlermeldungen weg.
 - **Wo:** `client/src/pages/agent/*` (Räume), `akte-cockpit.tsx`, `client/src/styles/office-raum-*.css`, `server/routes/fiaon-telefonie.ts` (ohne-aufzeichnung), `server/routes/fiaon-mail.ts` (Galerie), Rundgänge in `rundgaenge.ts`. Prüfstände: `pruef-e567-raeume.ts`, `pruef-e561-startansicht.ts`, `pruef-angebotsliste-e579.ts`.
+## 23.12.2026 — E-631: Jeder FIAON-Link zeigt beim Teilen sein eigenes Thema
+
+- **Warum:** Justin schickte den Link der Terminseite per WhatsApp, und in der Vorschau stand „FIAON – Das Betriebssystem für Bonität“. Gemessen: 148 von 354 Adressen trugen diesen Titel, 306 das Bild dazu.
+- **Was jetzt gilt:** Jede Adresse hat eigenen Titel, eigenen Satz und ein eigenes Bild. Der Server malt das Bild aus Titel und Zeichen der Seite (`/og/bild/<Inhalt>.<Unterschrift>.jpg`, unterschrieben, rund 40 KB, einmal gemalt und gemerkt). Terminseite: Foto und Name des Gesprächspartners aus der Partner-Akte; Partnerbereich Vorsorge: „Ihr Terminbuch“. Kunden werden in keiner Vorschau genannt. Office, Chefbüro und Verwaltung heißen nach ihrer Seite; der Browser-Tab trägt dort den Bereich. Titel und Sätze der öffentlichen Seiten sind unverändert, `/start` bleibt als Seite unberührt. Vertrauliche Seiten (`/vereinbarung`, `/scp-datenraum`) bleiben ohne Bild.
+- **Neue Seite?** Öffentliche in die SEO-Tabelle, persönliche in `server/lib/fiaon-link-vorschau.ts`. Vergessen macht `scripts/pruef-link-vorschau.ts` rot.
+- **Dateien:** `server/lib/{fiaon-link-bild,fiaon-link-vorschau,fiaon-seiten-seo,fiaon-ratgeber-seo}.ts`, `server/{routes,vite}.ts`, `shared/{fiaon-link-namen,fiaon-striche-figuren}.ts`, `server/assets/schrift/` (Inter, OFL), `client/index.html`, `client/public/og-fiaon.jpg` neu.
+
 ## 23.12.2026 — E-617 Nachtrag: Terminseite in neuer Gestaltung, die Stunde als Motiv
 
 - **Warum:** Justin: „viel hochwertiger vom Design, viel mehr Animationen, mehr Sektionen“, bevor der Partner die Seite bekommt.

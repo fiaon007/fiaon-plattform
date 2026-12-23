@@ -19,10 +19,11 @@ const esc = (s: string) => String(s ?? "").replace(/&/g, "&amp;").replace(/</g, 
 import { BASIS, beschreibungKuerzen, organisationLd, globalOrganisationLd, websiteLd, indexHtml, kopfEinsetzen, seoRahmen, seoRahmenBusiness, businessKopf, vorabErsatzschrift } from "./fiaon-seiten-seo";
 import { businessArtikelPfad } from "@shared/fiaon-business-artikel";
 import { titelPixel, TITEL_MAX_PX } from "@shared/fiaon-pixel";
-import { ogBusinessArtikelBild } from "@shared/fiaon-og-business-regeln";
+import { ogArtikelSchluessel, ogBusinessBild } from "@shared/fiaon-og-business-regeln";
 // E-530 Korb A2: Thema, verwandte Beiträge, Weiterlesen, Kasten „Verantwortlich“ — und die Liste der Redaktion aus dem Speicher.
 import { verwandteBeitraege, weiterlesenFuer, verantwortlichTeile, redaktionDatum, redaktionQuellen, schlagworteLesen, REDAKTION_WORTE, type RedaktionsEintrag } from "@shared/fiaon-business-artikel";
 import { businessArtikel, businessArtikelGeladen, businessArtikelLaden, type BusinessArtikel } from "./fiaon-business-artikel-liste";
+import { bildFuerSeite } from "./fiaon-link-vorschau";
 import { SEO_SEITEN } from "@shared/fiaon-seo-seiten";
 import { globalSeite } from "@shared/fiaon-global-seiten/alle";
 import { gruenderVerweis } from "@shared/fiaon-gruender";
@@ -82,8 +83,9 @@ export async function ratgeberSeitenHtml(slug: string | null): Promise<string | 
   ].filter(Boolean);
   // 27.10.2026 (E-439): Business-Artikel tragen ein Bild der Business-Welt (eigenes oder das Redaktionsbild) —
   // vorher erbten sie das Bonitäts-Bild aus index.html, auch wenn man sie auf LinkedIn teilte.
-  const bild = business ? ogBusinessArtikelBild(a.slug, a.sprache === "en" ? "en" : "de") : null;
-  return kopfEinsetzen(html, { titel: ratgeberTitel(a.meta_titel || a.titel), beschreibung: beschreibungKuerzen(a.meta_beschreibung || a.teaser), url, ld, og: { type: "article" }, ...(bild ? { bild: bild.url, bildAlt: bild.alt } : {}) })
+  // E-631 (23.12.2026): Jeder Artikel trägt ein Bild mit seiner eigenen Überschrift; ein von Hand gebautes Business-Bild geht vor.
+  const bild = (business ? ogBusinessBild(ogArtikelSchluessel(a.slug)) : null) ?? { url: bildFuerSeite(url, a.titel, { global: business }), alt: String(a.titel) };
+  return kopfEinsetzen(html, { titel: ratgeberTitel(a.meta_titel || a.titel), beschreibung: beschreibungKuerzen(a.meta_beschreibung || a.teaser), url, ld, og: { type: "article" }, bild: bild.url, bildAlt: bild.alt })
     .replace('<div id="root"></div>', `<div id="root"><div class="vorab">${seoRahmen().kopf}${inhalt}${seoRahmen().fuss}</div></div>`);
 }
 
@@ -209,13 +211,13 @@ export function businessArtikelVorab(html: string, a: any, liste: readonly Busin
   const alternativen = schwesterUrl ? { de: en ? schwesterUrl : url, en: en ? url : schwesterUrl } : undefined;
   const faqHtml = faq.length ? `<section><h2>${en ? "Frequently asked questions" : "Häufige Fragen"}</h2>${faq.map((f: any) => `<h3>${esc(f.frage)}</h3><p>${esc(f.antwort)}</p>`).join("")}</section>` : "";
   const inhalt = `<main><nav aria-label="${en ? "Breadcrumbs" : "Brotkrumen"}"><ol><li><a href="${wurzel}">FIAON Global</a></li><li><a href="${hub}">${en ? "Knowledge" : "Wissen"}</a></li></ol></nav><article><h1>${esc(a.titel)}</h1>${a.untertitel ? `<p>${esc(a.untertitel)}</p>` : ""}<p>${esc(byline)}</p><p>${esc(w.aktualisiert(redaktionDatum(stand, sp)))}</p>${markdownZuHtml(a.inhalt)}${faqHtml}${verwandtHtml}${verantwortlichHtml}<nav aria-label="${en ? "Read on" : "Weiterlesen"}"><h2>${en ? "Read on" : "Weiterlesen"}</h2><ul>${weiter}</ul></nav></article></main>`;
-  const bild = ogBusinessArtikelBild(slug, sp);
+  const bild = ogBusinessBild(ogArtikelSchluessel(slug)) ?? { url: bildFuerSeite(url, a.titel, { global: true }), alt: String(a.titel) }; // E-631
   const ld = [
     // E-530 (25.11.2026, Prüfung A2): die Business-Fassung des Firmenblocks — vorher trugen alle Global-Beiträge die Privat-Fassung
     // („Betriebssystem für Bonität … Konto- und Kartenanträge … Deutschland, Österreich und die Schweiz“), auf EN-Seiten deutsch.
     organisationLd("business", { sprache: sp }), globalOrganisationLd(sp), websiteLd(),
     { "@context": "https://schema.org", "@type": "Article", "@id": `${url}#seite`, headline: a.titel, description: a.teaser, inLanguage: sp, datePublished: a.published_at, dateModified: a.updated_at,
-      author: { "@id": `${BASIS}/#fiaon-global` }, publisher: { "@id": `${BASIS}/#fiaon-global` }, mainEntityOfPage: url, image: bild?.url,
+      author: { "@id": `${BASIS}/#fiaon-global` }, publisher: { "@id": `${BASIS}/#fiaon-global` }, mainEntityOfPage: url, image: bild.url,
       // E-530 (25.11.2026): verantwortlich ist der Director (die Person auf /justin-schwarzott); Verfasser bleibt die Redaktion.
       accountablePerson: gruenderVerweis(),
       // E-530 Korb A2 (A6 e): das Sprachpaar auch im Datenblock — die deutsche Fassung ist das Original, die englische die Übersetzung.
@@ -231,7 +233,7 @@ export function businessArtikelVorab(html: string, a: any, liste: readonly Busin
   const out = vorabErsatzschrift(businessKopf(kopfEinsetzen(html, {
     titel: businessTitel(a.meta_titel || a.titel), beschreibung: beschreibungKuerzen(a.meta_beschreibung || a.teaser), url, ld,
     og: { type: "article", erschienen, geaendert: new Date(a.updated_at).toISOString() }, sprache: sp, alternativen,
-    ...(bild ? { bild: bild.url, bildAlt: bild.alt } : {}),
+    bild: bild.url, bildAlt: bild.alt,
   })));
   // E-530 (25.11.2026, Prüfung A1): Die Artikeldaten reisen im Vorab-HTML mit (außerhalb von #root, React ersetzt nur #root).
   // So zeichnet der Browser — und Googlebot beim Darstellen — den Beitrag ohne Abruf von /api/. Dieselbe Auswahl wie die API.

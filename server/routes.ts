@@ -1167,6 +1167,18 @@ export async function registerRoutes(app: Express): Promise<Server> {
     next();
   });
 
+  // E-631 (23.12.2026): Das Vorschaubild zu jedem geteilten Link — der Server malt es aus Titel und Zeichen der Seite. Die Adresse ist
+  // unterschrieben (niemand kann fremde Sätze unter unserer Marke malen lassen) und ändert sich mit dem Inhalt → darf lange liegen.
+  app.get('/og/bild/:datei', async (req, res) => {
+    try {
+      const { linkBildHolen } = await import('./lib/fiaon-link-bild');
+      const bild = await linkBildHolen(String(req.params.datei));
+      if (!bild) { res.setHeader('Cache-Control', 'no-store'); return res.status(404).type('text/plain').send('Nicht gefunden'); }
+      res.setHeader('Content-Type', 'image/jpeg');
+      res.setHeader('Cache-Control', 'public, max-age=2592000');
+      res.send(bild);
+    } catch (e) { console.error('[LINK-BILD]', String(e).slice(0, 200)); res.setHeader('Cache-Control', 'no-store'); res.redirect(302, '/og-fiaon.jpg?v=3'); }
+  });
   // 19.09.2026 (E-192): Gemeinsame Seiten, aus der Business-Welt geöffnet (?bereich=business — Impressum,
   // Datenschutz, Cookie-Einstellungen), tragen schon im Vorab-HTML den Rahmen von FIAON Global. Vorher stand
   // dort bis zum Start von React der Rahmen der Privatkunden. Ohne ?bereich=business geht alles unverändert weiter.
@@ -1286,7 +1298,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     // E-530 A4: ohne Rücksicht auf Groß/klein — /API/fiaon/… gehört den Schnittstellen, die erst weiter unten hängen.
     if (/^\/api/i.test(req.path)) return next();
     try {
-      const { seitenHtml, seiteUnbekannt, wegUnbekannt, istDateiWeg, nichtGefundenHtml, vorrendernErlaubt } = await import('./lib/fiaon-seiten-seo');
+      const { seitenHtml, seiteUnbekannt, wegUnbekannt, istDateiWeg, nichtGefundenHtml, vorrendernErlaubt, persoenlicheHtml } = await import('./lib/fiaon-seiten-seo');
       // 19.09.2026: Kein Soft-404 unter /business. Eine unbekannte Adresse dort bekommt 404
       // mit noindex statt 200 mit dem Kopf der Startseite — auch mit Punkt im Pfad (Bot-Proben
       // wie /business/wp-login.php; Dateien gibt es dort keine) und auch für HEAD, sonst
@@ -1299,7 +1311,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
       // 08.12.2026 (E-557, Gegenprüfung): Persönliche Token-Seiten (Angebot, Partnerbereich) tragen zwei Punkte im Pfad —
       // sie bekommen hier ihren Kopf von FIAON Global; jeder andere Pfad mit Punkt geht weiter wie bisher (vorrendernErlaubt).
       if (!vorrendernErlaubt(req.path, req.method, unbekannt)) return next();
-      let html = unbekannt ? nichtGefundenHtml(req.path) : seitenHtml(req.path);
+      // E-631: Der Partnerbereich eines Vorsorge-Partners heißt in der Link-Vorschau „Ihr Terminbuch“ (aus dem Vertrag, nicht geraten).
+      let html = unbekannt ? nichtGefundenHtml(req.path) : (/^\/partner\/./i.test(req.path) ? await persoenlicheHtml(req.path) : null) ?? seitenHtml(req.path);
       if (!html) return next();
       // Entwicklungsbetrieb: durch Vite schicken, sonst fehlt der React-Refresh-
       // Vorspann und die Seite bleibt weiß (Befund 05.09.2026, /app/demo).

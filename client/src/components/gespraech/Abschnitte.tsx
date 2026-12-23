@@ -10,7 +10,7 @@ import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 
 import { gespraechDauerWort, gespraechMitKredit, gespraechTag, gespraechTelefonLink, gespraechThemaDarum, gespraechUhr, GESPRAECH_KREDIT_HINWEIS, GESPRAECH_THEMEN_HOECHSTENS, type GespraechProfil } from "@shared/fiaon-partner-gespraech";
 import { VORSORGE_TEXTE, type VorsorgePartner, type VorsorgeTermin } from "@shared/fiaon-vorsorge";
 import { Striche } from "./Striche";
-import { figurFuer, type Figur } from "./figuren";
+import { figurFuer, type Figur } from "@shared/fiaon-striche-figuren";
 import { useAb, useBlitz, useMitte, useZeigerLicht, Worte } from "./bewegung";
 
 const n = (i: number) => ({ "--n": i }) as CSSProperties;

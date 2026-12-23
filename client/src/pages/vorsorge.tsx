@@ -111,7 +111,8 @@ function Terminseite({ basis, lage, setLage }: { basis: string; lage: VorsorgeLa
   const erste = p && lage.buchbar && !lage.termin ? p.termine[0] : null;
   const themenText = p ? p.themen.slice(0, 3).map((t) => t.titel) : [];
   const nimm = () => { if (erste) setWunsch({ iso: erste.iso }); hin(buchung.current); };
-  const oben = () => window.scrollTo({ top: 0, behavior: "auto" });
+  // Auf der Plattform scrollt nicht das Fenster, sondern der body (index.css) — window.scrollTo ginge ins Leere. „instant“, weil dort auch alles weich scrollt.
+  const oben = () => wurzel.current?.scrollIntoView({ behavior: "instant" as ScrollBehavior, block: "start" });
 
   /** Buchen mit Vorhang: Die Uhr läuft, solange der Server arbeitet, und geht erst auf, wenn der Termin wirklich steht. */
   async function buchenMitVorhang(body: BuchungBody): Promise<boolean> {
@@ -120,7 +121,7 @@ function Terminseite({ basis, lage, setLage }: { basis: string; lage: VorsorgeLa
     const r = await Promise.all([lage.vorschau ? warte(1500).then(() => handlung("buchen", body)) : handlung("buchen", body), warte(1300)]).then((x) => x[0], () => false);
     if (!r) { setVorhang({ stand: null, wann: "" }); return false; }
     oben(); setVorhang((v) => ({ ...v, stand: "steht" })); await warte(1900);
-    setVorhang((v) => ({ ...v, stand: "auf" })); window.setTimeout(() => setVorhang({ stand: null, wann: "" }), 1000);
+    oben(); setVorhang((v) => ({ ...v, stand: "auf" })); window.setTimeout(() => setVorhang({ stand: null, wann: "" }), 1000);
     return true;
   }
   async function handlung(pfad: string, body: unknown): Promise<boolean> {

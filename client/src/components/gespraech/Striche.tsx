@@ -6,7 +6,7 @@
 // Bild. Reiner Schmuck, deshalb aria-hidden — was gemeint ist, steht immer als Text daneben.
 // ═══════════════════════════════════════════════════════════════════════════
 import { useEffect, useRef } from "react";
-import { ANZAHL, FIGUREN, type Figur, type Lage } from "./figuren";
+import { ANZAHL, FIGUREN, type Figur, type Lage } from "@shared/fiaon-striche-figuren";
 
 export const bewegungAus = () => typeof window === "undefined" || !!window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
 type RGB = [number, number, number];

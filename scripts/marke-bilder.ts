@@ -121,7 +121,8 @@ async function main() {
   await bild(nurSvg(markeSvg("global", "#ffffff", "63px"), gb, 63), gb, 63, "mail/fiaon-global-wortmarke-weiss.png", "png", true);
 
   // OG-Bilder 1200×630
-  await bild(og("fiaon"), 1200, 630, "og-fiaon.jpg", "jpeg");
+  // E-631 (23.12.2026): og-fiaon.jpg trägt den alten Werbesatz nicht mehr — es kommt aus server/lib/fiaon-link-bild.ts
+  // („Willkommen bei FIAON“). Hier nicht wieder erzeugen, sonst steht der Satz in jeder alten Link-Vorschau.
   await bild(og("global"), 1200, 630, "og-global.jpg", "jpeg");
   await bild(og("global-en"), 1200, 630, "og-global-en.jpg", "jpeg");
 

@@ -75,11 +75,11 @@ async function teilA() {
   console.log("\nA6 — Quelltext");
   const seite = lies("client/src/pages/vorsorge.tsx");
   ok(/useState\(false\)/.test(seite) && /setJa\(false\); \}, \[wortlaut\]/.test(seite) && !/defaultChecked/.test(seite), "das Kästchen ist nie vorangekreuzt und wird leer, wenn sich der Wortlaut ändert");
-  const dateien = ["shared/fiaon-partner-gespraech.ts", "server/lib/fiaon-partner-gespraech.ts", "client/src/pages/vorsorge.tsx", "client/src/pages/partner-raum.tsx", "client/src/lib/koop-partner-demo.ts", "client/src/components/gespraech/Terminkarte.tsx", "client/src/components/gespraech/Zeitwahl.tsx", "client/src/components/gespraech/Abschnitte.tsx", "client/src/components/gespraech/figuren.ts", "client/src/components/gespraech/Striche.tsx", "client/src/components/gespraech/bewegung.tsx", "client/src/styles/terminseite.css", "client/src/styles/gespraech.css", "client/src/styles/partner-raum.css", "db/migrations/147_partner_gespraech.sql"];
+  const dateien = ["shared/fiaon-partner-gespraech.ts", "server/lib/fiaon-partner-gespraech.ts", "client/src/pages/vorsorge.tsx", "client/src/pages/partner-raum.tsx", "client/src/lib/koop-partner-demo.ts", "client/src/components/gespraech/Terminkarte.tsx", "client/src/components/gespraech/Zeitwahl.tsx", "client/src/components/gespraech/Abschnitte.tsx", "shared/fiaon-striche-figuren.ts", "client/src/components/gespraech/Striche.tsx", "client/src/components/gespraech/bewegung.tsx", "client/src/styles/terminseite.css", "client/src/styles/gespraech.css", "client/src/styles/partner-raum.css", "db/migrations/147_partner_gespraech.sql"];
   ok(dateien.every((d) => !/allfinanz|dvag|langenfeld|4076\d|80581/i.test(lies(d))), "keine echten Partnerdaten im Code", dateien.filter((d) => /allfinanz|dvag|langenfeld|4076\d|80581/i.test(lies(d))));
   ok(/kunde->|partner\.strasse/.test(lies("server/lib/fiaon-partner-gespraech.ts")) === false, "die Vertragsanschrift wird für die Kundenseite nicht gelesen");
   console.log("\nA7 — Die Striche und die Abschnitte (23.12.2026)");
-  const F = await import("../client/src/components/gespraech/figuren");
+  const F = await import("../shared/fiaon-striche-figuren");
   const krumm: string[] = [];
   for (const [name, f] of Object.entries(F.FIGUREN)) for (const t of [0, 0.7, 3.4, 11.3, 97.6]) for (const anteil of [0, 0.33, 1]) for (const breit of [1, 7]) for (let i = 0; i < F.ANZAHL; i++) {
     const s = f(i, { t, anteil, breit, zx: null, zy: null });
@@ -91,6 +91,7 @@ async function teilA() {
   const absch = lies("client/src/components/gespraech/Abschnitte.tsx"), stil = lies("client/src/styles/terminseite.css");
   ok((absch.match(/gespraechMitKredit\(\[/g) ?? []).length >= 2 && /gespraechMitKredit\(themen\)/.test(seite), "der Kredit-Hinweis steht an jeder Themenkarte und unter der Auswahl");
   ok(/prefers-reduced-motion: reduce/.test(stil) && /bewegungAus\(\)/.test(seite) && /\[data-auf\][^}]*opacity: 1 !important/.test(stil), "„Bewegung reduzieren“: alles steht sofort da, kein Vorhang");
+  ok(!/window\.scroll(To|Y)|scrollTop/.test(seite.replace(/\/\/.*$/gm, "")) && /capture: true/.test(lies("client/src/components/gespraech/bewegung.tsx")), "auf der Plattform scrollt der body, nicht das Fenster: kein window.scrollTo, Scroll-Ereignis mit capture");
   ok(/if \(!r\) \{ setVorhang\(\{ stand: null/.test(seite), "der Vorhang feiert nur eine Buchung, die der Server bestätigt hat");
 }
 

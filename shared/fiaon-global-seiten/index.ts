@@ -31,6 +31,7 @@ import { fragenSeite, fragenSeiteEn } from "./fragen";
 // 23.12.2026 (E-629): alle 51 US-Staaten — hier nur die Übersicht und die kurze Liste; die 48 Staatsseiten kommen über ./alle dazu.
 import { staatenUebersicht } from "./us-staaten/uebersicht";
 import { STAATEN_KURZ, fuenfJahre, laufendText, staatKurzname, staatPfad, staatVerweis, usd, type SeitenVerweis } from "./us-staaten/liste";
+import { EINBETTEN_BILD, EINBETTEN_CSV, EINBETTEN_WORTE, einbettenZitat } from "./us-staaten/einbetten";
 // E-530 (25.11.2026): der Baustein „werkzeug“ — Klartext des Beispiel-Ergebnisses für Vorrenderer und /llms-full.txt.
 import { werkzeugAlsText } from "./werkzeuge";
 // 24.09.2026 (E-234): die englischen Schwestern — eine Datei je deutscher Datei, Adressen aus shared/fiaon-global-pfade.ts.
@@ -135,6 +136,11 @@ export function blockAlsText(b: GlobalBlock, seitenTitel: (pfad: string) => stri
     }
     // E-629: die PDF-Checkliste — Text, Inhalt und der Link zur Datei.
     case "checkliste": { const k = CHECKLISTEN_KARTEN[sprache][b.welche]; return { h2: b.h2, text: [b.lead, k.text].filter(Boolean).join(" "), punkte: k.vorschau, links: [{ pfad: k.pfad, text: `${k.titel} (PDF)` }] }; }
+    // E-634: Karte und Tabelle zum Verwenden — Inhalt, Zitat und die beiden Dateien.
+    case "einbetten": {
+      const w = EINBETTEN_WORTE[sprache];
+      return { h2: b.h2, text: [b.lead, w.text, `${w.zitat}: ${einbettenZitat(sprache)}`].filter(Boolean).join(" "), punkte: [...w.inhalt], links: [{ pfad: EINBETTEN_BILD[sprache], text: `${w.name} (PNG)` }, { pfad: EINBETTEN_CSV, text: `${w.name} (CSV)` }] };
+    }
     case "zitat": return null;
     case "html": return { h2: b.h2, text: b.html.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim() };
     case "paket": case "pakete": case "standorte": case "finder": return b.h2 ? { h2: b.h2, text: b.lead ?? "" } : null;

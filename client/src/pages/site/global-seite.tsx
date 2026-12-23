@@ -75,6 +75,7 @@ import BlickPlatte from "@/components/site/global-seite/BlickPlatte";
 import FuerWider from "@/components/site/global-seite/FuerWider";
 import ChecklisteKarte from "@/components/site/global-seite/ChecklisteKarte";
 import StaatenKarte from "@/components/site/global-seite/StaatenKarte";
+import EinbettenKarte from "@/components/site/global-seite/EinbettenKarte";
 import { staatAusPfad } from "@shared/fiaon-global-seiten/us-staaten/liste";
 import GlobalVertrauen from "@/components/site/global/GlobalVertrauen";
 import SeitenWeg from "@/components/site/global-seite/SeitenWeg";
@@ -804,7 +805,7 @@ function Kopf({ nr, h2, lead }: { nr?: string; h2: string; lead?: string }) {
  */
 /** E-629: Tabellen mit fünf Spalten oder mit vier Spalten und ganzen Sätzen stehen über beide Spalten — sonst fehlte rechts die letzte Spalte. */
 const tabelleBreit = (b: Extract<GlobalBlock, { typ: "tabelle" }>) => b.kopf.length >= 5 || (b.kopf.length === 4 && b.zeilen.some((z) => z.slice(1).some((x) => x.length > 34)));
-const randDaneben = (naechster?: GlobalBlock) => !!naechster && naechster.typ !== "pakete" && naechster.typ !== "hinweis" && naechster.typ !== "staaten" && !(naechster.typ === "tabelle" && tabelleBreit(naechster));
+const randDaneben = (naechster?: GlobalBlock) => !!naechster && naechster.typ !== "pakete" && naechster.typ !== "hinweis" && naechster.typ !== "staaten" && naechster.typ !== "einbetten" && !(naechster.typ === "tabelle" && tabelleBreit(naechster));
 
 function Baustein({ b, nr, seite, sp, land, begriffe, onGespraech, randUnten = false }: { b: GlobalBlock; nr?: string; seite: GlobalSeite; sp: Sp; land: SatzLand; begriffe?: Map<string, Textteil[]>; onGespraech: (paket?: GlobalSchluessel) => void; randUnten?: boolean }): ReactNode {
   const u = GLOBAL_SEITE_WOERTER[sp];
@@ -960,6 +961,14 @@ function Baustein({ b, nr, seite, sp, land, begriffe, onGespraech, randUnten = f
         <Abschnitt id={b.id} className="breit">
           <Kopf nr={nr} h2={b.h2} lead={b.lead} />
           <StaatenKarte sp={sp} />
+        </Abschnitt>
+      );
+    // E-634: Karte und Tabelle der Staaten zum Verwenden mit Quelle.
+    case "einbetten":
+      return (
+        <Abschnitt id={b.id} className="breit">
+          <Kopf nr={nr} h2={b.h2} lead={b.lead} />
+          <EinbettenKarte sprache={sp} />
         </Abschnitt>
       );
     // E-629: Checkliste zum Mitnehmen (PDF, ohne Anmeldung).

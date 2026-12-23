@@ -170,3 +170,24 @@ html .fg.fg.fd.kino .cl-text small { display: block; margin-top: 13px; font-size
   html .fg.fg.fd.kino .fd-tabelle.neu.kompakt tbody td:first-child { grid-column: 1 / -1; padding-bottom: 7px !important; font-size: 1rem; }
   html .fg.fg.fd.kino .fd-tabelle.neu.kompakt td[data-label]::before { display: block; margin: 0 0 3px; font-size: .64rem; letter-spacing: .04em; line-height: 1.25; }
 }
+
+/* ── 7 · Karte und Daten verwenden (E-634) ──────────────────────────────── */
+html .fg.fg.fd.kino .eb { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: clamp(22px, 3vw, 44px); align-items: start; margin-top: 26px; }
+html .fg.fg.fd.kino .eb-bild { display: block; overflow: hidden; border: 1px solid var(--kn-kante); border-radius: var(--kn-r); box-shadow: var(--kn-licht), var(--kn-schatten); transition: transform .6s var(--kn-feder), box-shadow .4s ease; }
+html .fg.fg.fd.kino .eb-bild:hover { transform: translateY(-4px); box-shadow: var(--kn-licht), var(--kn-schatten-hoch); }
+html .fg.fg.fd.kino .eb-bild:focus-visible { outline: 2px solid var(--kn-blau); outline-offset: 3px; }
+html .fg.fg.fd.kino .eb-bild img { display: block; width: 100%; height: auto; }
+html .fg.fg.fd.kino .eb-text p { margin: 0 0 14px; max-width: 48ch; color: var(--g-text, #33445f); line-height: 1.6; }
+html .fg.fg.fd.kino .eb-text ul { margin: 0 0 18px; padding: 0; list-style: none; }
+html .fg.fg.fd.kino .eb-text li { padding: 9px 0; border-top: 1px solid rgba(18, 40, 74, .09); font-size: .95rem; color: var(--g-tinte); }
+html .fg.fg.fd.kino .eb-text label span { display: block; margin-bottom: 6px; font-size: .84rem; color: #52627c; }
+html .fg.fg.fd.kino .eb-text textarea { display: block; width: 100%; padding: 12px 14px; border: 1px solid rgba(18, 40, 74, .14); border-radius: 14px; background: rgba(255, 255, 255, .8); color: #33445f; font: 400 .8rem/1.5 ui-monospace, SFMono-Regular, Menlo, monospace; resize: vertical; }
+html .fg.fg.fd.kino .eb-text textarea:focus-visible { outline: 2px solid var(--kn-blau); outline-offset: 2px; }
+html .fg.fg.fd.kino .eb-knoepfe { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 20px; margin: 14px 0 18px; }
+html .fg.fg.fd.kino .eb-knoepfe button { border: 0; cursor: pointer; font-family: inherit; }
+html .fg.fg.fd.kino .eb-knoepfe a { display: inline-flex; align-items: center; min-height: 44px; color: var(--kn-blau); text-decoration: underline; text-decoration-color: rgba(29, 78, 216, .35); text-underline-offset: 4px; }
+html .fg.fg.fd.kino .eb .eb-zitat { margin: 18px 0 6px; max-width: none; font-size: .88rem; line-height: 1.55; color: #52627c; overflow-wrap: anywhere; }
+html .fg.fg.fd.kino .eb-zitat b { display: block; font-weight: 500; color: var(--g-tinte); }
+html .fg.fg.fd.kino .eb small { font-size: .84rem; color: #52627c; }
+@media (max-width: 900px) { html .fg.fg.fd.kino .eb { grid-template-columns: minmax(0, 1fr); } }
+@media (prefers-reduced-motion: reduce) { html .fg.fg.fd.kino .eb-bild, html .fg.fg.fd.kino .eb-bild:hover { transform: none; transition: none; } }

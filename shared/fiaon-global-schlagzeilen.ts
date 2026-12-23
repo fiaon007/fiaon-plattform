@@ -31,22 +31,56 @@ export interface GlobalSchlagzeile {
   url: string;
 }
 
-// Stand 19.09.2026: jede Zahl an der verlinkten Seite nachgeprüft; die Summen
-// Januar–August aus den amtlichen Monatswerten (Census, bfs_monthly.csv, Reihe
-// BA_BA, nicht saisonbereinigt) selbst nachgerechnet. Bewusst NICHT aufgenommen:
-// „Fed senkt Zinsen" (falsch — sie hob am 16.09. an), SBA-Kredite (seit 01.03.2026
-// nur für US-Eigentümer), Floridas Steuer auf Gewerbemieten (klingt nach
-// „Steuern sparen"), die Zollentscheidung des Supreme Court (überholt).
+// Stand 23.12.2026 (E-629): Meldungen vom Dezember aufgenommen, jede Zahl an der verlinkten Seite nachgelesen (BEA und
+// Federal Reserve im Wortlaut, Census als Seite CB26-200, Produktivität laut BLS-Meldung vom 08.12.). Raus, weil überholt: die
+// Fed-Erklärung vom 16.09., der Arbeitsmarkt im August, die Firmengewinne und die Produktivität des zweiten Quartals.
+// Raus, weil der Stand offen ist: der EU-US-Handelsrahmen (15-Prozent-Deckel, laufende Prüfung nach Section 301).
+// Die Summen Januar–August stammen aus den amtlichen Monatswerten (Census, bfs_monthly.csv, Reihe BA_BA, nicht
+// saisonbereinigt, 19.09. selbst nachgerechnet). Bewusst NICHT aufgenommen: „Fed senkt Zinsen“ (falsch — sie hob am 16.09. und
+// am 09.12. an), der Arbeitsmarkt im November (−6.000 Stellen, keine positive Meldung), SBA-Kredite (seit 01.03.2026 nur für
+// US-Eigentümer), Floridas Steuer auf Gewerbemieten (klingt nach „Steuern sparen“).
 export const GLOBAL_SCHLAGZEILEN: { stand: string; meldungen: GlobalSchlagzeile[] } = {
-  stand: "2026-09-19",
+  stand: "2026-12-23",
   meldungen: [
   {
-    datum: "2026-09-16", quelle: "Federal Reserve",
-    de: "Fed: US-Wirtschaft wächst in solidem Tempo, Investitionen robust",
-    en: "Fed: US economy expanding at a solid pace, investment robust",
-    kurzDe: "In ihrer Erklärung vom 16. September nennt die US-Notenbank das Produktivitätswachstum „stark“ und die Investitionen „robust“. Zugleich hob sie den Leitzins um 0,25 Prozentpunkte auf 3,75 bis 4 Prozent an.",
-    kurzEn: "In its statement of 16 September the Federal Reserve called productivity growth strong and capital investment robust. It also raised its policy rate by 0.25 percentage points to 3.75–4%.",
-    url: "https://www.federalreserve.gov/newsevents/pressreleases/monetary20260916a.htm",
+    datum: "2026-12-23", quelle: "U.S. Bureau of Economic Analysis",
+    de: "US-Wirtschaft wächst im dritten Quartal um 4,3 Prozent",
+    en: "US economy grows 4.3% in the third quarter",
+    kurzDe: "Die reale Wirtschaftsleistung der USA stieg im dritten Quartal 2026 um 4,3 Prozent, aufs Jahr hochgerechnet (dritte Schätzung). Im zweiten Quartal waren es 2,2 Prozent.",
+    kurzEn: "US real GDP rose at an annual rate of 4.3% in the third quarter of 2026 (third estimate), after 2.2% in the second quarter.",
+    url: "https://www.bea.gov/news/2026/gdp-third-estimate-industries-corporate-profits-state-gdp-and-state-personal-income-3rd",
+  },
+  {
+    datum: "2026-12-23", quelle: "U.S. Bureau of Economic Analysis",
+    de: "Wirtschaftsleistung steigt in allen 50 US-Bundesstaaten",
+    en: "Real GDP rises in all 50 US states",
+    kurzDe: "Im dritten Quartal 2026 wuchs die reale Wirtschaftsleistung in jedem Bundesstaat und in Washington, D.C. Die Spanne reicht von 1,3 Prozent in Kansas bis 8,8 Prozent in North Dakota, aufs Jahr hochgerechnet.",
+    kurzEn: "In the third quarter of 2026 real GDP grew in every state and in Washington, D.C. Annual rates ranged from 1.3% in Kansas to 8.8% in North Dakota.",
+    url: "https://www.bea.gov/news/2026/gdp-third-estimate-industries-corporate-profits-state-gdp-and-state-personal-income-3rd",
+  },
+  {
+    datum: "2026-12-11", quelle: "U.S. Census Bureau",
+    de: "USA: 513.508 neue Gründungsanträge im November",
+    en: "US records 513,508 new business applications in November",
+    kurzDe: "Im November 2026 gingen in den USA saisonbereinigt 513.508 Anträge für neue Unternehmen ein, 2,5 Prozent mehr als im Oktober.",
+    kurzEn: "In November 2026, 513,508 applications for new businesses were filed in the US (seasonally adjusted), 2.5% more than in October.",
+    url: "https://www.census.gov/econ/bfs/current/index.html",
+  },
+  {
+    datum: "2026-12-09", quelle: "Federal Reserve",
+    de: "Fed: US-Wirtschaft wächst kräftig, Investitionen robust",
+    en: "Fed: US economy expanding strongly, investment robust",
+    kurzDe: "In ihrer Erklärung vom 9. Dezember nennt die US-Notenbank das Produktivitätswachstum „stark“ und die Investitionen „robust“. Zugleich hob sie den Leitzins um 0,25 Prozentpunkte auf 4 bis 4,25 Prozent an.",
+    kurzEn: "In its statement of 9 December the Federal Reserve called productivity growth strong and capital investment robust. It also raised its policy rate by 0.25 percentage points to 4–4.25%.",
+    url: "https://www.federalreserve.gov/newsevents/pressreleases/monetary20261209a.htm",
+  },
+  {
+    datum: "2026-12-08", quelle: "U.S. Bureau of Labor Statistics",
+    de: "US-Produktivität liegt 2,4 Prozent über dem Vorjahr",
+    en: "US labour productivity up 2.4% on a year earlier",
+    kurzDe: "Die Arbeitsproduktivität der Unternehmen außerhalb der Landwirtschaft lag im dritten Quartal 2026 um 2,4 Prozent über dem Vorjahresquartal (revidierte Daten).",
+    kurzEn: "Labour productivity in the non-farm business sector was 2.4% higher in the third quarter of 2026 than a year earlier (revised data).",
+    url: "https://www.bls.gov/news.release/archives/prod2_12082026.htm",
   },
   {
     datum: "2026-09-11", quelle: "U.S. Census Bureau",
@@ -65,30 +99,6 @@ export const GLOBAL_SCHLAGZEILEN: { stand: string; meldungen: GlobalSchlagzeile[
     url: "https://www.census.gov/econ/bfs/current/index.html",
   },
   {
-    datum: "2026-09-04", quelle: "U.S. Bureau of Labor Statistics",
-    de: "US-Arbeitsmarkt: 162.000 neue Stellen im August",
-    en: "US economy adds 162,000 jobs in August",
-    kurzDe: "Die Beschäftigung außerhalb der Landwirtschaft stieg im August um 162.000 Stellen, mehr als im Monatsschnitt der vorangegangenen zwölf Monate (31.000). Die Arbeitslosenquote blieb bei 4,1 Prozent.",
-    kurzEn: "Non-farm payrolls rose by 162,000 in August, more than the average monthly gain of 31,000 over the prior twelve months. The unemployment rate held at 4.1%.",
-    url: "https://www.bls.gov/news.release/archives/empsit_09042026.htm",
-  },
-  {
-    datum: "2026-09-03", quelle: "U.S. Bureau of Labor Statistics",
-    de: "US-Produktivität liegt 2,2 Prozent über dem Vorjahr",
-    en: "US labour productivity up 2.2% on a year earlier",
-    kurzDe: "Die Arbeitsproduktivität der Unternehmen außerhalb der Landwirtschaft lag im zweiten Quartal 2026 um 2,2 Prozent über dem Vorjahresquartal (revidierte Daten).",
-    kurzEn: "Labour productivity in the non-farm business sector was 2.2% higher in the second quarter of 2026 than a year earlier (revised data).",
-    url: "https://www.bls.gov/news.release/archives/prod2_09032026.htm",
-  },
-  {
-    datum: "2026-08-26", quelle: "U.S. Bureau of Economic Analysis",
-    de: "US-Firmengewinne steigen im zweiten Quartal um 400,9 Mrd. Dollar",
-    en: "US corporate profits rise by $400.9bn in the second quarter",
-    kurzDe: "Die Gewinne aus laufender Produktion stiegen im zweiten Quartal 2026 um 400,9 Mrd. Dollar, nach einem Plus von 74,4 Mrd. Dollar im ersten Quartal (zweite Schätzung).",
-    kurzEn: "Profits from current production rose by $400.9bn in the second quarter of 2026, after a $74.4bn increase in the first quarter (second estimate).",
-    url: "https://www.bea.gov/news/2026/gdp-second-estimate-and-corporate-profits-2nd-quarter-2026",
-  },
-  {
     datum: "2026-08-11", quelle: "FinCEN",
     de: "FinCEN: US-Firmen dauerhaft von Eigentümer-Meldepflicht befreit",
     en: "FinCEN permanently ends ownership reporting for US companies",
@@ -103,14 +113,6 @@ export const GLOBAL_SCHLAGZEILEN: { stand: string; meldungen: GlobalSchlagzeile[
     kurzDe: "Der Bestand ausländischer Direktinvestitionen in den USA wuchs 2025 um 266,0 Mrd. auf 5,86 Billionen Dollar. Den größten Zuwachs verbuchten deutsche Unternehmen mit 49,0 Mrd. Dollar.",
     kurzEn: "The stock of foreign direct investment in the US grew by $266.0bn to $5.86tn in 2025. German multinationals recorded the largest increase, at $49.0bn.",
     url: "https://www.bea.gov/news/2026/direct-investment-country-and-industry-2025",
-  },
-  {
-    datum: "2026-07-01", quelle: "Europäische Kommission", quelleEn: "European Commission",
-    de: "EU-US-Handelsrahmen in Kraft: EU streicht Zölle auf US-Industriegüter",
-    en: "EU-US framework in force: EU scraps tariffs on US industrial goods",
-    kurzDe: "Seit dem 1. Juli 2026 gilt der Handelsrahmen zwischen EU und USA: Die EU erhebt keine Zölle mehr auf US-Industriegüter, die US-Zölle auf die meisten EU-Ausfuhren sind bei 15 Prozent gedeckelt.",
-    kurzEn: "The EU-US framework has applied since 1 July 2026: the EU no longer levies tariffs on US industrial goods, and US tariffs on most EU exports are capped at 15%.",
-    url: "https://commission.europa.eu/topics/trade/eu-us-trade-deal_en",
   },
   {
     datum: "2026-06-10", quelle: "U.S. Bureau of Economic Analysis",

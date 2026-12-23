@@ -20,7 +20,9 @@ export const ALLTAGSWORTE = ("zaehlt zaehlen einplanen einplant planen plant bei
   + "nachweis nachweise richtig stellen stellt sichern belegen trennen trennt statt zwischen ersten erste erster startet start neuer "
   + "bringt brauchen braucht zeigt eigene eigener eigenes zahlen zahlung zahlungen vorschlag "
   + "inhaber eigentuemer importe exporte dollar grenze schwelle lohnt wechsel ablauf "
-  + "unterlagen antrag antraege pflicht pflichten steuer steuern").split(/\s+/);
+  + "unterlagen antrag antraege pflicht pflichten steuer steuern "
+  // 23.12.2026: „Corporation“ ist wie „LLC“ das Feld, nicht der Anlass; „Schedule“ und „Section“ sagen ohne ihre Nummer nichts.
+  + "corporation corporations schedule section gebuehr gebuehren status aktiver niederlassung").split(/\s+/);
 
 /**
  * Monate: Bei Privatkunden bezeichnen sie den Anlass („Regeln ab November“, E-385) und sperren weiter. Bei FIAON Global sind sie nur

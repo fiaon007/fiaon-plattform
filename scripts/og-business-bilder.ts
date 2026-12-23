@@ -14,6 +14,9 @@
  *   npx tsx scripts/og-business-bilder.ts --ziel /tmp/og         → woanders hin (zum Ansehen)
  *   npx tsx scripts/og-business-bilder.ts --artikel datei.json   → auch die Redaktionsartikel
  *        (datei.json = [{ slug, titel, sprache }] aus fiaon_ratgeber, bereich business, nur lesend geholt)
+ *   npx tsx scripts/og-business-bilder.ts --ergaenzen /business/a,/en/business/b
+ *        → nur diese Seiten (neu oder geändert) — ihre Bilder und ihre Einträge in der Liste; alle anderen Einträge und
+ *          Bilder bleiben bytegleich (E-530 Korb A2, 25.11.2026: neue Seiten ohne vollen Lauf samt Redaktionsartikeln)
  *
  * Nur lokal; braucht das Playwright-Chromium (PLAYWRIGHT_BROWSERS_PATH=~/Developer/fiaon-plattform/.playwright)
  * und Netz für Google Fonts (Inter, Newsreader). Neue Seite im Register → Skript laufen lassen,
@@ -24,6 +27,7 @@ import { mkdirSync, writeFileSync, readFileSync, existsSync } from "node:fs";
 import { join } from "node:path";
 import { GLOBAL_SEITEN, GLOBAL_SEITEN_EN, type GlobalSeite } from "../shared/fiaon-global-seiten/alle";
 import { LANDINGPAGES } from "../shared/fiaon-global-seiten/landingpages";
+import { GRUENDER_SEITE } from "../shared/fiaon-gruender-seite";
 // E-509 (12.11.2026): EIN Produkt statt vier Pakete — die Überschrift der Startseite aus der einen Quelle
 // (vorher: „Festpreis ab <Global Struktur>, alles inklusive“ und der Hero-Wortlaut vor E-509 von Hand).
 // E-510 (13.11.2026, Sprachleitfaden 7.9): Im Vorschaubild steht KEIN Betrag mehr (vorher „2.799 € mit Ihrem Auftrag“ —
@@ -38,6 +42,7 @@ const ROOT = process.cwd();
 const ZIEL = arg("--ziel") || join(ROOT, "client/public/og/business");
 const NUR = arg("--nur");
 const ARTIKEL = arg("--artikel");
+const ERGAENZEN = arg("--ergaenzen")?.split(",").map((p) => p.trim()).filter(Boolean);
 mkdirSync(ZIEL, { recursive: true });
 
 const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
@@ -171,6 +176,10 @@ h1 i{display:block;font-style:italic;font-weight:300;color:#12284a}
 function alleBilder(): Bild[] {
   const liste: Bild[] = [];
   for (const s of [...GLOBAL_SEITEN, ...GLOBAL_SEITEN_EN]) liste.push(ausRegister(s));
+  // E-530 (25.11.2026): die Personenseite des Gründers (außerhalb des Registers, Rahmen FIAON Global) — dieselbe Bauart:
+  // Augenzeile, Name und Funktion, die ersten drei Zeilen des Faktenkastens (Funktion, Gesellschaft, Register).
+  // Alternativtext mit Komma zwischen Name und Funktion: Die H1 der Registerseiten endet mit einem Satzzeichen, der Name nicht.
+  for (const s of [GRUENDER_SEITE.de, GRUENDER_SEITE.en]) liste.push({ ...ausRegister(s), alt: `${s.h1}, ${s.h1b} — FIAON Global` });
   // Die beiden Übersichten (Startseite / und /en, Schlüssel /business und /en/business) — Wortlaut wie im Hero der Startseite:
   // seit E-509 aus VERKAUF_TEXTE.buehne (vorher von Hand: „US-Gesellschaft gründen. Den Weg zum Kapital planen.“).
   // E-542 (01.12.2026, Hero „Die Überfahrt“): oben klein der erste Teil der Überschrift mit dem Suchwort (h1a), groß die zwei
@@ -204,7 +213,27 @@ function alleBilder(): Bild[] {
         kennung: "FIAON GLOBAL", kartenTitel: WORT[sp].konzeptKarte, zeilen: WORT[sp].konzeptZeilen.slice(0, 3), alt: `${a.titel} — FIAON Global` });
     }
   }
+  if (ERGAENZEN) {
+    const fehlt = ERGAENZEN.filter((p) => !liste.some((b) => b.pfad === p));
+    if (fehlt.length) throw new Error(`--ergaenzen: keine Seite für ${fehlt.join(", ")}`);
+    return liste.filter((b) => ERGAENZEN.includes(b.pfad));
+  }
   return NUR ? liste.filter((b) => b.pfad === NUR) : liste;
+}
+
+/** Die Liste aller Bilder schreiben (GENERIERT) — sortiert nach Pfad. */
+function listeSchreiben(liste: Record<string, { datei: string; alt: string }>): number {
+  const pfade = Object.keys(liste).sort();
+  writeFileSync(join(ROOT, "shared/fiaon-og-business.ts"), `// ═══════════════════════════════════════════════════════════════════════════
+// GENERIERT von scripts/og-business-bilder.ts (E-439) — NIE von Hand ändern.
+// Eigenes Vorschaubild je Business-Adresse: client/public/og/business/<datei>.jpg
+// Neue Seite im Register → Skript laufen lassen; scripts/pruef-og-business.ts prüft die Abdeckung.
+// ═══════════════════════════════════════════════════════════════════════════
+export const OG_BUSINESS: Record<string, { datei: string; alt: string }> = {
+${pfade.map((p) => `  ${JSON.stringify(p)}: ${JSON.stringify(liste[p])},`).join("\n")}
+};
+`);
+  return pfade.length;
 }
 
 async function main() {
@@ -233,17 +262,9 @@ async function main() {
   await browser.close();
   console.log(`\n${bilder.length} Bilder nach ${ZIEL}`);
   if (NUR || arg("--ziel")) return; // Proben schreiben die Liste nicht.
-  const pfade = Object.keys(liste).sort();
-  writeFileSync(join(ROOT, "shared/fiaon-og-business.ts"), `// ═══════════════════════════════════════════════════════════════════════════
-// GENERIERT von scripts/og-business-bilder.ts (E-439) — NIE von Hand ändern.
-// Eigenes Vorschaubild je Business-Adresse: client/public/og/business/<datei>.jpg
-// Neue Seite im Register → Skript laufen lassen; scripts/pruef-og-business.ts prüft die Abdeckung.
-// ═══════════════════════════════════════════════════════════════════════════
-export const OG_BUSINESS: Record<string, { datei: string; alt: string }> = {
-${pfade.map((p) => `  ${JSON.stringify(p)}: ${JSON.stringify(liste[p])},`).join("\n")}
-};
-`);
-  console.log(`shared/fiaon-og-business.ts: ${pfade.length} Einträge`);
+  // --ergaenzen: die bisherige Liste bleibt, nur die genannten Seiten kommen dazu oder werden ersetzt.
+  const bisher = ERGAENZEN ? (await import("../shared/fiaon-og-business")).OG_BUSINESS : {};
+  console.log(`shared/fiaon-og-business.ts: ${listeSchreiben({ ...bisher, ...liste })} Einträge`);
 }
 
 main().catch((e) => { console.error(e); process.exit(1); });

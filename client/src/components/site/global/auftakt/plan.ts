@@ -21,7 +21,7 @@
 //   Schweiz (CH): kein Konto, keine Karte (E-488).   „mandat“ (alle Honorarzeilen) nur auf /business/kosten.
 //   Die Karte färbt Österreich nur auf der Österreich-Seite (start „at“).
 // ═══════════════════════════════════════════════════════════════════════════
-import type { GlobalBlock, GlobalSeite } from "@shared/fiaon-global-seiten";
+import type { GlobalBlock, GlobalSeite } from "@shared/fiaon-global-seiten/typen";
 import { STAATEN_MIT_SEITE, staatAusPfad, staatKurzname } from "@shared/fiaon-global-seiten/us-staaten/liste";
 import { GLOBAL_MENUE_GRUPPEN } from "@shared/fiaon-global-menue";
 import { satzLand, type SatzLand } from "@shared/fiaon-global-saetze";
@@ -76,6 +76,10 @@ function tabellenSpalte(s: GlobalSeite, id: string, spalte: number): string[] {
 function tabellenKopf(s: GlobalSeite, id: string): string[] {
   const b = s.bloecke.find((x): x is Extract<GlobalBlock, { typ: "tabelle" }> => x.typ === "tabelle" && x.id === id);
   return b ? b.kopf.filter((k) => k.trim()) : [];
+}
+/** Die Namen vor dem Doppelpunkt in den Überschriften der Tabellen („Delaware: Gebühren und Fristen 2027“ → „Delaware“). */
+function tabellenNamen(s: GlobalSeite): string[] {
+  return s.bloecke.flatMap((b) => (b.typ === "tabelle" && b.h2.includes(":") ? [b.h2.split(":")[0].trim()] : []));
 }
 /** h2 und Lead eines Karten-Bausteins. */
 function kartenKopf(s: GlobalSeite, id: string): { h2: string; lead: string } {
@@ -212,6 +216,32 @@ const JE_PFAD: Readonly<Record<string, Eintrag>> = {
   "/business/wissen/llc-name-pruefen": { szene: sz("atlas", "dach", "usa"), ding: bahn("pruefliste") },
   /** Schritt für Schritt bis zur geprüften Urkunde (acht Stationen — für eine Treppe zu viele). */
   "/business/wissen/bestehende-llc-pruefen": { szene: sz("totale", "dach", "florida"), ding: bahn("bogen", "urkunde") },
+  // ── Ratgeber mit Werkzeug, Übersicht und Datenseite (E-530, 23.12.2026) — jeder Gegenstand kommt aus dem Inhalt seiner Seite ──
+  /** Alle Termine eines Jahres: der Pflichtenring, diesmal in der Totale (auf /business/us-pflichten fährt die Kamera). */
+  "/business/wissen/us-llc-fristen": { szene: sz("totale", "dach", "wyoming"), ding: () => ({ art: "ring", staat: "alle" }) },
+  /** Nur Delawares Termine leuchten — 1. März und 1. Juni sind das Thema der Seite. */
+  "/business/wissen/delaware-franchise-tax": { szene: sz("nah", "dach", "delaware"), ding: () => ({ art: "ring", staat: "delaware" }) },
+  /** Die eine Frage der Seite: in den USA gegründet oder dort als ausländische Gesellschaft registriert. */
+  "/business/wissen/boi-meldung": { szene: sz("fahrt", "dach", "usa"), ding: ({ w }) => ({ art: "paar", ...w.paar.boi }) },
+  /** EIN, ITIN, SSN — die drei Spalten der Vergleichstabelle als drei Wege. */
+  "/business/wissen/us-steuernummer": { szene: sz("atlas", "dach", "usa"), ding: ({ s }) => { const [a, b, c] = tabellenKopf(s, "vergleich"); return { art: "dreiwege", wege: [a, b, c] }; } },
+  "/business/wissen/w-8ben-e-formular": { szene: sz("nah", "de", "usa"), ding: ({ w }) => ({ art: "stapel", blaetter: w.formulare }) },
+  /** Punkte über den USA = Kunden in vielen Staaten; davor der Ablauf der Anmeldung zum Abhaken. */
+  "/business/wissen/sales-tax-usa": { szene: sz("atlas", "dach", "usa", "punkte"), ding: bahn("pruefliste") },
+  /** ESTA, B-1, E-2 — die ersten drei Reisewege der Vergleichstabelle. */
+  "/business/wissen/esta-geschaeftsreise-usa": { szene: sz("fahrt", "dach", "miami"), ding: ({ s }) => { const [, a, b, c] = tabellenKopf(s, "vergleich"); return { art: "dreiwege", wege: [a, b, c] }; } },
+  /** Die Kostenblöcke der Seite als Reiter eines Kastens. */
+  "/business/wissen/markteintritt-usa-kosten": {
+    szene: sz("fahrt", "de", "usa"),
+    ding: ({ s, w }) => { const b = tabellenSpalte(s, "kostenbloecke", 0); return { art: "kasten", reiter: [b[0], b[3], b[4], b[7], b[9]].filter(Boolean), karte: w.budget.karte, schild: w.budget.schild }; },
+  },
+  /** Gründung, erstes, zweites, drittes Jahr — vier Stufen. */
+  "/business/wissen/us-llc-laufende-kosten": { szene: sz("fahrt", "dach", "wyoming"), ding: bahn("treppe") },
+  "/business/wissen/e2-visum-investitionssumme": { szene: sz("nah", "dach", "miami"), ding: bahn("pruefliste") },
+  /** Der Werkzeugkasten: ein gläserner Kasten mit den Themen der Werkzeuge. */
+  "/business/werkzeuge": { szene: sz("totale", "dach", "delaware", "staaten"), ding: ({ w }) => ({ art: "kasten", reiter: w.werkzeuge.reiter, karte: w.werkzeuge.karte, schild: w.werkzeuge.schild }) },
+  /** Die vier Tabellen der Datenseite (Delaware, Florida, Wyoming, Bund) als vier Glasplatten. */
+  "/business/wissen/us-gebuehren-fristen-2027": { szene: sz("atlas", "dach", "usa", "staaten"), ding: ({ s }) => ({ art: "ebenen", titel: tabellenNamen(s) }) },
 
   // ── Vertrauen ──
   "/business/erfahrungen": { szene: sz("fahrt", "dach", "delaware"), ding: ({ etappen }) => ({ art: "team", personen: ["justin", "florentine", "daniel"], stationen: etappen }) },
@@ -224,6 +254,9 @@ const JE_PFAD: Readonly<Record<string, Eintrag>> = {
   "/business/presse": { szene: sz("totale", "dach", "london"), ding: () => ({ art: "presse" }) },
   /** Die Fakten-Seite „Ist FIAON seriös?“ (nicht im Register, dieselbe Vorlage): das Registersiegel auf dem Atlasblatt. */
   "/ist-fiaon-serioes": { szene: sz("atlas", "dach", "usa"), ding: () => ({ art: "register" }) },
+  /** Die Personenseite des Gründers (E-530, nicht im Register): sein Porträt unter Glas, KI-Hinweis direkt am Bild, darunter die Stationen der
+   *  Seite. Die Karte fährt nach London, zum Sitz der Gesellschaft. */
+  "/justin-schwarzott": { szene: sz("fahrt", "dach", "london"), ding: ({ etappen }) => ({ art: "team", personen: ["justin"], stationen: etappen }) },
 };
 
 /**

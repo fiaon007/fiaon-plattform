@@ -110,7 +110,7 @@ export const ITIN_BLOECKE: GlobalBlock[] = [
     absaetze: [
       "Sie müssen für den Antrag nicht in die USA reisen. Form W-7 geht mit allen Anlagen per Post an: Internal Revenue Service, ITIN Operation, P.O. Box 149342, Austin, TX 78714-9342. Für Kurierdienste nennt die IRS eine eigene Anschrift: ITIN Operation, Mail Stop 6090-AUSC, 3651 S. Interregional, Hwy 35, Austin, TX 78741-0000.",
       "Die beglaubigte Kopie des Reisepasses stammt von der Behörde, die ihn ausgestellt hat, und trägt deren Stempel. Nach Angabe der IRS kann auch eine Botschaft oder ein Konsulat eine solche Kopie ausstellen; das Angebot unterscheidet sich je Land. Certifying Acceptance Agents arbeiten auch außerhalb der USA.",
-      "Wer ohnehin in die USA reist, kann den Reisepass in ausgewählten IRS-Büros prüfen lassen, den Taxpayer Assistance Centers. Der Termin ist vorab telefonisch zu vereinbaren, der Pass geht sofort zurück.",
+      "Wer ohnehin in die USA reist, kann den Reisepass in ausgewählten IRS-Büros prüfen lassen, den Taxpayer Assistance Centers. Der Termin ist vorab telefonisch zu vereinbaren, den Pass bekommen Sie im Termin zurück.",
     ],
     nach: "Eine Fristverlängerung für die Steuererklärung können Sie auch ohne ITIN beantragen.",
   },
@@ -238,5 +238,5 @@ export const AUFLOESEN_BLOECKE: GlobalBlock[] = [
 
 export const AUFLOESEN_FRAGEN: Frage[] = [
   { f: "Kann ich meine LLC aus dem Ausland auflösen?", a: "Ja. Die Unterlagen gehen an den Bundesstaat und an die IRS, eine Reise in die USA ist dafür nicht nötig. Halten Sie die LLC so lange mit Registered Agent und Anschrift aktiv, wie Post eintreffen kann." },
-  { f: "Was passiert, wenn ich meine LLC einfach nicht weiterführe?", a: "Der Bundesstaat löst sie nach einiger Zeit von Amts wegen auf. Die Meldungen an die IRS bleiben trotzdem offen, und für jede fehlende Form 5472 kann die IRS 25.000 $ festsetzen. Eine geordnete Auflösung schließt beide Stellen ab." },
+  { f: "Was passiert, wenn ich meine LLC nicht weiterführe?", a: "Der Bundesstaat löst sie nach einiger Zeit von Amts wegen auf. Die Meldungen an die IRS bleiben trotzdem offen, und für jede fehlende Form 5472 kann die IRS 25.000 $ festsetzen. Eine geordnete Auflösung schließt beide Stellen ab." },
 ];

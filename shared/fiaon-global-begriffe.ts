@@ -10,12 +10,20 @@
 //   · nie auf die eigene Seite, nie in Überschriften,
 //   · Groß-/Kleinschreibung wie in der Liste (EIN ist nicht „ein“).
 // Neue Seite mit eigenem Fachbegriff → Zeile hier ergänzen (deutsch und englisch).
+// 25.11.2026 (E-530): fünf Begriffe der Ratgeber mit Werkzeug (Franchise Tax, Sales Tax, W-8BEN-E, ESTA, BOI) — so führen
+// die bestehenden Beiträge im Fließtext auf die neuen Seiten.
+// Nachbesserung nach der Schlussprüfung E-530: Ein Begriff darf ein drittes Feld tragen — ein Muster für den Satz, in dem er
+// NICHT verlinkt wird. „Franchise Tax“ führt zur Delaware-Seite; im Satz „Texas erhebt eine Franchise Tax“ (laufende Kosten)
+// und bei „Franchise Tax Board“ (Kalifornien) wäre der Link falsch. Dort springt er zur nächsten passenden Stelle oder entfällt.
 // 13.11.2026 (E-510, Sprachleitfaden Abschnitt 10 Zeile 32): Der Eintrag für das Wort mit der Leiter (Karten) ist
 // entfernt, deutsch und englisch — das Wort steht auf keiner Seite mehr und soll auch nie wieder verlinkt werden.
 // ═══════════════════════════════════════════════════════════════════════════
 
-/** Begriff → Zielseite. Längere Begriffe zuerst (sie gewinnen gegen enthaltene kürzere). */
-const BEGRIFFE: Record<"de" | "en", [string, string][]> = {
+/** Die Franchise Tax eines anderen Staats (Texas, Kalifornien mit dem Franchise Tax Board) ist nicht die aus Delaware. */
+const ANDERER_STAAT = /Texas|Kaliforni|Californ|Tennessee|Board/;
+
+/** Begriff → Zielseite (→ optional: Muster für den Satz, in dem er nicht verlinkt wird). Längere Begriffe zuerst. */
+const BEGRIFFE: Record<"de" | "en", ([string, string] | [string, string, RegExp])[]> = {
   de: [
     ["Registered Agent", "/business/wissen/registered-agent-adresse"],
     ["Form 5472", "/business/wissen/form-5472"],
@@ -25,6 +33,11 @@ const BEGRIFFE: Record<"de" | "en", [string, string][]> = {
     ["Credit Score", "/business/wissen/us-bonitaet-aufbauen"],
     ["US-Funding", "/business/wissen/us-funding"],
     ["E-2-Visum", "/business/wissen/e2-visum"],
+    ["Franchise Tax", "/business/wissen/delaware-franchise-tax", ANDERER_STAAT],
+    ["Sales Tax", "/business/wissen/sales-tax-usa"],
+    ["W-8BEN-E", "/business/wissen/w-8ben-e-formular"],
+    ["ESTA", "/business/wissen/esta-geschaeftsreise-usa"],
+    ["BOI", "/business/wissen/boi-meldung"],
     ["Tochtergesellschaft", "/business/tochtergesellschaft-usa"],
     ["Corporation", "/business/wissen/llc-oder-corporation"],
     ["Wyoming", "/business/wyoming"],
@@ -41,6 +54,11 @@ const BEGRIFFE: Record<"de" | "en", [string, string][]> = {
     ["D-U-N-S", "/en/business/knowledge/us-business-credit"],
     ["credit score", "/en/business/knowledge/building-us-credit"],
     ["E-2 visa", "/en/business/knowledge/e2-visa-own-us-company"],
+    ["franchise tax", "/en/business/knowledge/delaware-franchise-tax", ANDERER_STAAT],
+    ["sales tax", "/en/business/knowledge/us-sales-tax"],
+    ["W-8BEN-E", "/en/business/knowledge/w-8ben-e-form"],
+    ["ESTA", "/en/business/knowledge/esta-business-travel-usa"],
+    ["BOI", "/en/business/knowledge/boi-report"],
     ["subsidiary", "/en/business/us-subsidiary"],
     ["corporation", "/en/business/knowledge/llc-vs-corporation"],
     ["Wyoming", "/en/business/wyoming"],
@@ -67,16 +85,27 @@ const esc = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 /** Zerlegt einen Absatz in Text und Links — nach den Regeln oben. Ändert `stand`. */
 export function begriffeVerlinken(text: string, stand: BegriffStand): Textteil[] {
   let teile: Textteil[] = [text];
-  for (const [wort, pfad] of BEGRIFFE[stand.sprache]) {
+  for (const [wort, pfad, ausser] of BEGRIFFE[stand.sprache]) {
     if (stand.anzahl >= BEGRIFFE_JE_SEITE) break;
     if (stand.vergeben.has(pfad) || pfad === stand.eigenePfad || !stand.gibtEs(pfad)) continue;
     // Ganzes Wort, kein Bindestrich-Anschluss („EIN-Antrag“ zählt, „VEREIN“ nicht); englische Begriffe ohne Rücksicht auf den ersten Großbuchstaben.
-    const muster = new RegExp(`(?<![\\p{L}\\p{N}-])${stand.sprache === "en" && /^[a-z]/.test(wort) ? `[${wort[0]}${wort[0].toUpperCase()}]${esc(wort.slice(1))}` : esc(wort)}(?![\\p{L}\\p{N}])`, "u");
+    const muster = new RegExp(`(?<![\\p{L}\\p{N}-])${stand.sprache === "en" && /^[a-z]/.test(wort) ? `[${wort[0]}${wort[0].toUpperCase()}]${esc(wort.slice(1))}` : esc(wort)}(?![\\p{L}\\p{N}])`, "gu");
+    // Der erste Treffer, dessen Satz nicht unter „ausser“ fällt (Satz = vom letzten Punkt davor bis zum nächsten danach).
+    const treffer = (t: string): RegExpExecArray | null => {
+      muster.lastIndex = 0;
+      for (let m = muster.exec(t); m; m = muster.exec(t)) {
+        if (!ausser) return m;
+        const von = t.lastIndexOf(". ", m.index) + 1;
+        const bis = t.indexOf(". ", m.index + m[0].length);
+        if (!ausser.test(t.slice(von, bis < 0 ? t.length : bis))) return m;
+      }
+      return null;
+    };
     const neu: Textteil[] = [];
     let gefunden = false;
     for (const t of teile) {
       if (gefunden || typeof t !== "string") { neu.push(t); continue; }
-      const m = muster.exec(t);
+      const m = treffer(t);
       if (!m) { neu.push(t); continue; }
       gefunden = true;
       if (m.index > 0) neu.push(t.slice(0, m.index));

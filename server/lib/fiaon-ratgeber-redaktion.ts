@@ -130,6 +130,9 @@ export async function ensureRatgeberTabelle(): Promise<void> {
   await sqlPool`ALTER TABLE fiaon_ratgeber ADD COLUMN IF NOT EXISTS recherche JSONB`;
   await sqlPool`ALTER TABLE fiaon_ratgeber ADD COLUMN IF NOT EXISTS anlass TEXT`;
   await sqlPool`ALTER TABLE fiaon_ratgeber ADD COLUMN IF NOT EXISTS versuche INTEGER NOT NULL DEFAULT 0`;
+  // E-530 Korb A2 (25.11.2026): der Beitrag in der anderen Sprache (Sprachpaar, hreflang) — auf der Produktion schon da und
+  // gefüllt, im Code legte sie bisher keiner an. Gelesen in fiaon-business-artikel-liste.ts und fiaon-ratgeber-seo.ts.
+  await sqlPool`ALTER TABLE fiaon_ratgeber ADD COLUMN IF NOT EXISTS schwester_slug TEXT`;
   await sqlPool`UPDATE fiaon_ratgeber SET bereich = 'business' WHERE kategorie = 'firmen' AND bereich <> 'business'`;
   await sqlPool`CREATE UNIQUE INDEX IF NOT EXISTS fiaon_ratgeber_tagesartikel_uq ON fiaon_ratgeber (bereich, tagesartikel) WHERE tagesartikel IS NOT NULL`;
   await sqlPool`CREATE INDEX IF NOT EXISTS fiaon_ratgeber_bereich_idx ON fiaon_ratgeber (bereich, status, published_at DESC)`;

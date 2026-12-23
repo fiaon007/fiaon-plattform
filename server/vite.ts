@@ -62,6 +62,8 @@ export async function setupVite(app: Express, server: Server) {
         path: url,
       });
     }
+    // E-530 A4: wie im Betrieb — ein Weg mit Dateiendung ohne Datei ist 404, nicht die App-Hülle (siehe serveStatic).
+    if (await dateiFehlt(url)) return res.status(404).type("text/plain").set("Cache-Control", "no-store").send("Nicht gefunden");
 
     try {
       const clientTemplate = path.resolve(
@@ -86,6 +88,21 @@ export async function setupVite(app: Express, server: Server) {
   });
 }
 
+/**
+ * E-530 A4 (25.11.2026): Ist das ein Weg zu einer Datei (Punkt im letzten Teil, versteckter Ordner), den der Server nicht kennt? Dann gibt es
+ * die Datei nicht (express.static hätte sie geliefert) → 404. Routen der App mit Platzhalter zählen als bekannt — ihr Token
+ * darf Punkte tragen (/unterlagen/<Token>). Wege ohne Punkt entscheidet der Vorrenderer in server/routes.ts.
+ */
+export async function dateiFehlt(originalUrl: string): Promise<boolean> {
+  const pfad = String(originalUrl || "").split("?")[0];
+  // Im Entwicklungsbetrieb gehören diese Wege dem Vite-Server (Quelltext, Module).
+  if (pfad.startsWith("/api") || /^\/(@|__|src\/|node_modules\/)/.test(pfad)) return false;
+  try {
+    const { adresseUnbekannt, istDateiWeg } = await import("./lib/fiaon-seiten-seo");
+    return istDateiWeg(pfad) && adresseUnbekannt(pfad);
+  } catch { return false; }
+}
+
 export function serveStatic(app: Express) {
   const distPath = path.resolve(import.meta.dirname, "public");
 
@@ -101,6 +118,9 @@ export function serveStatic(app: Express) {
     maxAge: "30d",
     setHeaders: (res, filePath) => {
       if (filePath.endsWith(".html")) res.setHeader("Cache-Control", "no-cache, must-revalidate");
+      // E-530 A2: Datentabellen (/daten/*.csv) ohne Stand-Zusatz in der Adresse — sonst sähen Redaktionen
+      // nach einer Zahlenänderung bis zu 30 Tage die alte Datei.
+      else if (/[\\/]daten[\\/]/.test(filePath)) res.setHeader("Cache-Control", "no-cache, must-revalidate");
       else if (/\/assets\//.test(filePath)) res.setHeader("Cache-Control", "public, max-age=31536000, immutable");
     },
   }));
@@ -119,21 +139,46 @@ export function serveStatic(app: Express) {
       res.setHeader("Cache-Control", "no-store");
       return res.status(404).type("text/plain").send("Nicht gefunden");
     }
-    if (req.originalUrl.startsWith("/api")) {
+    // Zusammenführung E-530 A2 (25.11.2026): ohne Rücksicht auf Groß/klein wie die Schnittstellen selbst (Express) und die
+    // Ausnahme vor dem Vorrenderer (server/routes.ts) — vorher bekam /API/fiaon/gibt-es-nicht die App-Hülle mit 200.
+    if (/^\/api/i.test(req.originalUrl)) {
       return res.status(404).json({
         ok: false,
         error: "API endpoint not found",
         path: req.originalUrl,
       });
     }
-    res.setHeader("Cache-Control", "no-cache, must-revalidate");
-    // E-530 (25.11.2026, Prüfung A15): die App-Hülle ohne die Notizen aus dem Quelltext (Entwicklungsgeschichte, E-Nummern,
-    // Konten) — dieselbe bereinigte Fassung, die auch die vorgerenderten Seiten nutzen. Die rohe Datei nur als Rückfall.
+    // E-530 A4 (25.11.2026): Jeder andere Weg mit Dateiendung, den es als Datei nicht gibt (/wp-login.php, /ai.txt,
+    // /sitemap_index.php …), ist 404 mit noindex — vorher kam die App-Hülle mit 200 („index, follow“, Soft-404). Ausnahme:
+    // Routen der App mit Platzhalter, deren Token Punkte trägt (z. B. /unterlagen/<Token>) — die bekommen die App wie bisher.
     try {
-      const { indexHtml } = await import("./lib/fiaon-seiten-seo");
-      const html = indexHtml();
-      if (html) return res.type("html").send(html);
+      const seo = await import("./lib/fiaon-seiten-seo");
+      if (await dateiFehlt(req.originalUrl)) {
+        res.setHeader("Cache-Control", "no-store");
+        if (!res.getHeader("X-Robots-Tag")) res.setHeader("X-Robots-Tag", "noindex");
+        const nf = seo.nichtGefundenHtml(pfadOhneQuery);
+        return nf ? res.status(404).type("html").send(nf) : res.status(404).type("text/plain").send("Nicht gefunden");
+      }
+      // Ebenso der Zwischenspeicher: „private, no-store“ aus server/routes.ts (Links mit Token) bleibt stehen.
+      if (!res.getHeader("Cache-Control")) res.setHeader("Cache-Control", "no-cache, must-revalidate");
+      // E-530 (25.11.2026, Prüfung A15): die App-Hülle ohne die Notizen aus dem Quelltext (Entwicklungsgeschichte, E-Nummern,
+      // Konten) — dieselbe bereinigte Fassung, die auch die vorgerenderten Seiten nutzen. Die rohe Datei nur als Rückfall.
+      // E-530 A4: Ein Weg OHNE eigenen Kopf (Konto, Formular, Link mit Token) ist intern oder persönlich — die Hülle trägt
+      // dort „noindex“ (Kopfzeile und meta) und den neutralen Titel „FIAON“ statt des Werbesatzes. Seiten mit eigenem Kopf
+      // (SEO-Tabelle, Register, Ratgeber) kommen hier nur bei HEAD vorbei und bleiben unverändert.
+      // Ein strengerer Kopf, den server/routes.ts vorher gesetzt hat („noindex, nofollow“ für /akte, /partner, /business/login,
+      // die internen Bereiche …), bleibt stehen — die Hülle setzt „noindex“ nur, wo noch keiner steht, und das meta sagt dasselbe.
+      const html = seo.indexHtml();
+      if (html) {
+        if (seo.hatEigenenKopf(pfadOhneQuery)) return res.type("html").send(html);
+        if (!res.getHeader("X-Robots-Tag")) res.setHeader("X-Robots-Tag", "noindex");
+        const robots = String(res.getHeader("X-Robots-Tag")).replace(/[^a-z, -]/gi, "");
+        return res.type("html").send(html
+          .replace(/<title>[^<]*<\/title>/, "<title>FIAON</title>")
+          .replace(/<meta name="robots" content="[^"]*"\s*\/?>/, () => `<meta name="robots" content="${robots}" />`));
+      }
     } catch (e) { console.error("[STATIC] index.html:", String(e).slice(0, 160)); }
+    if (!res.getHeader("Cache-Control")) res.setHeader("Cache-Control", "no-cache, must-revalidate");
     res.sendFile(path.resolve(distPath, "index.html"));
   });
 }

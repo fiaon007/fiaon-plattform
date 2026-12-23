@@ -88,7 +88,7 @@ export const SEITE: GlobalSeite = {
         ["Operating agreement", "Members, interests, authority and rules on transfer", "All signatures; whether other members must consent to a sale"],
         ["CP 575, Letter 147C or entity transcript", "EIN, name and address held by the IRS", "The entity transcript also states whether the IRS records one or several members"],
         ["Form SS-4", "Details in the EIN application: activity and responsible party", "The IRS does not permit a nominee"],
-        ["Form 5472 with Form 1120", "Report of dealings with the foreign owner, for each year", "Every year since formation, completed in full, with proof of dispatch"],
+        ["Form 5472 with Form 1120", "Report of transactions with the foreign owner, for each year", "Every year since formation, completed in full, with proof of dispatch"],
         ["Form 8821 and Form 2848", "Who receives information from the IRS or represents the LLC there", "Authorisations held by former service providers"],
         ["Account statements and agreements", "Current business, receivables and debts", "Change-of-owner clauses, personal liability, unpaid invoices"],
       ],
@@ -97,7 +97,7 @@ export const SEITE: GlobalSeite = {
       typ: "text", id: "irs", h2: "Open points with the IRS",
       absaetze: [
         "The EIN is the company’s tax number; the first letter about it is called CP 575. If it is missing, the IRS names three routes: the entity transcript, a digital CP 575 in the business tax account, and Letter 147C, requested by telephone. A complete entity transcript also shows which returns the IRS expects from the company.",
-        "If the LLC belongs solely to one foreign person, it reports its dealings with that person every year on Form 5472 with a pro forma Form 1120. According to the IRS instructions, this includes payments for the formation, acquisition and disposition of the company. A purchase may therefore be reportable as well.",
+        "If the LLC belongs solely to one foreign person, it reports its transactions with that person every year on Form 5472 with a pro forma Form 1120. According to the IRS instructions, this includes payments for the formation, acquisition and disposition of the company. A purchase may therefore be reportable as well.",
         "If the report or the records behind it are missing, the IRS states a penalty of $25,000. A substantially incomplete form counts as not filed. If the failure continues for more than ninety days after a notice from the IRS, a further $25,000 is added for each thirty days begun. The guide “Reinstate or dissolve a US LLC” explains how missing years are filed late.",
         "The tax account transcript shows whether something has been received. It lists the filing and processing of a return, payments, penalties and outstanding amounts. The company may request it free of charge, as may a person with a power of attorney. As a buyer, you ask the seller to present these transcripts.",
         "Beneficial ownership (BOI) reporting to the US authority FinCEN no longer applies to companies formed in the United States. A provisional exemption applied from 26 March 2025; since 14 August 2026 it has been permanent. Only companies under foreign law that have registered in a state must report. FinCEN warns of letters demanding a “Form 4022” or “Form 5102”: neither exists.",
@@ -150,7 +150,7 @@ export const SEITE: GlobalSeite = {
     },
     {
       typ: "etappen", id: "ablauf", h2: "Reviewing an existing LLC: eight steps",
-      lead: "The first seven steps establish the position. Only the eighth changes anything. As a buyer, you go through every step before signing.",
+      lead: "The first seven steps establish the position. Only the eighth changes anything. As a buyer, you complete all steps before signing.",
       etappen: [
         { titel: "Search the register", text: "Find the LLC in the register of its state. Record the name, number, date of formation, status, registered agent and latest annual filing, as far as the register shows them." },
         { titel: "Request a certificate", text: "Order a current certificate from the state. In Delaware, it is the proof of status, because the free search does not state it. If it is not issued, the reason is the next point to review." },

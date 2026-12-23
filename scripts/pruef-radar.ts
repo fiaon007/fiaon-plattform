@@ -18,7 +18,7 @@ import {
   radarDomain, alsRadarLand, radarBereich, radarAdressePruefen, radarAutomatikLesen, radarSendefenster, RADAR_LAENDER_AKTIV, radarLandAktiv,
 } from "../shared/fiaon-radar";
 import { globalWortPruefen } from "../shared/fiaon-global-wortregeln";
-import { GLOBAL_SEITEN } from "../shared/fiaon-global-seiten";
+import { GLOBAL_SEITEN } from "../shared/fiaon-global-seiten/alle";
 import { FIAON_FIRMA } from "../shared/fiaon-firma";
 import { RADAR_SCHLUSSSAETZE as RADAR_SCHLUSSSAETZE_P } from "../shared/fiaon-radar";
 

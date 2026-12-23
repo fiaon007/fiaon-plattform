@@ -17,6 +17,10 @@
 // kein Baustein hat die Wörter mehr gelesen — der Baustein „finder“ zeigt den Honorarrechner mit eigenen Texten.
 // ═══════════════════════════════════════════════════════════════════════════
 import { handlung } from "@shared/fiaon-global-saetze";
+// E-530 Korb A2 (25.11.2026): die Wörter der Redaktions-Blöcke („Aktuell zum Thema“, „Verwandte Beiträge“, „Verantwortlich“,
+// „Zuletzt geprüft am“) — eine Quelle mit dem Vorrenderer (shared/fiaon-business-artikel.ts), hier eingehängt, damit die
+// Wortprüfungen sie mitlesen.
+import { REDAKTION_WORTE } from "@shared/fiaon-business-artikel";
 
 const de = {
   krumen: "Brotkrumen",
@@ -36,6 +40,7 @@ const de = {
   uebersichtText: "Leistung, Honorar, Vertragspartner",
   rollen: { fiaon: "FIAON übernimmt", partner: "Partner übernehmen", sie: "Sie übernehmen" },
   vermerk: "Vermerk",
+  redaktion: REDAKTION_WORTE.de,
   alleImVergleich: "Alle Leistungen auf einen Blick",
   kapitalrahmen: "Kapitalrahmen",
   festpreisEinmalig: "Honorar · einmalig",
@@ -48,6 +53,20 @@ const de = {
   gespraechKarte: "Erstgespräch: dreißig Minuten, kostenfrei",
   zeitWaehlen: "Zeit wählen",
   quellenZahl: (n: number) => `Quellen (${n})`,
+  // E-530 (25.11.2026): die Rahmenwörter des Bausteins „werkzeug“, die nur der Browser zeigt. Was auch im Vorab-HTML steht
+  // („Ihre Angaben“, „Ergebnis“, Ja/Nein, Einschätzung), kommt aus WERKZEUG_WORTE (shared/fiaon-global-seiten/werkzeuge/kern.ts).
+  // Bewusst NICHT „werkzeug“ genannt: Unter diesem Schlüssel stehen anderswo Maschinenwerte, die die Wortwand des Leitfadens
+  // überspringt — „rechnerRahmen“ liest sie (Gegenprobe in pruef-global-leitfaden, Abschnitt 11).
+  rechnerRahmen: {
+    marke: "Werkzeug",
+    zuruecksetzen: "Auf das Beispiel zurücksetzen",
+    kalender: "Termine als Kalender-Datei",
+    kalenderHinweis: "Ganztägige Termine mit Erinnerung eine Woche vorher, für jeden gängigen Kalender.",
+    bereich: (min: string, max: string) => `Erlaubt: ${min} bis ${max}`,
+    ungueltig: (min: string, max: string) => `Bitte eine Zahl von ${min} bis ${max} eingeben. Gerechnet wird mit dem letzten gültigen Wert.`,
+    ansage: (einschaetzung: string, text: string) => `Ergebnis aktualisiert. ${einschaetzung}: ${text}`,
+    lokal: "Die Rechnung läuft in Ihrem Browser. Ihre Angaben werden nicht gesendet.",
+  },
 };
 
 const en: typeof de = {
@@ -67,6 +86,7 @@ const en: typeof de = {
   uebersichtText: "Services, fees, contracting party",
   rollen: { fiaon: "What FIAON does", partner: "What partners do", sie: "What you do" },
   vermerk: "Note",
+  redaktion: REDAKTION_WORTE.en,
   alleImVergleich: "All services at a glance",
   kapitalrahmen: "Funding target",
   festpreisEinmalig: "Fee · one-off",
@@ -77,6 +97,16 @@ const en: typeof de = {
   gespraechKarte: "Initial call: thirty minutes, free of charge",
   zeitWaehlen: "Choose a time",
   quellenZahl: (n: number) => `Sources (${n})`,
+  rechnerRahmen: {
+    marke: "Tool",
+    zuruecksetzen: "Reset to the example",
+    kalender: "Dates as a calendar file",
+    kalenderHinweis: "All-day entries with a reminder one week before, for any common calendar.",
+    bereich: (min: string, max: string) => `Allowed: ${min} to ${max}`,
+    ungueltig: (min: string, max: string) => `Please enter a number from ${min} to ${max}. The calculation uses the last valid value.`,
+    ansage: (einschaetzung: string, text: string) => `Result updated. ${einschaetzung}: ${text}`,
+    lokal: "The calculation runs in your browser. Your details are not sent anywhere.",
+  },
 };
 
 export const GLOBAL_SEITE_WOERTER = { de, en };

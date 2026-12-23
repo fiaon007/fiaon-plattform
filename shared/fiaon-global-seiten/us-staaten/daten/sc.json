@@ -27,7 +27,7 @@
  "express": {
   "ja": false,
   "de": "Die gesetzliche Gebührenliste für LLCs kennt keinen Eilzuschlag.",
-  "en": "The statutory fee list for LLCs has no charge for faster processing.",
+  "en": "The statutory fee list for LLCs has no expedite fee.",
   "url": "https://www.scstatehouse.gov/code/t33c044.php"
  },
  "veroeffentlichung": {
@@ -38,7 +38,7 @@
  },
  "register": {
   "inhaber": "nein",
-  "de": "In der Gründungsurkunde stehen die gründende Person und, falls bestellt, die ersten Manager mit Adresse; einfache Inhaber verlangt das Gesetz dort nicht.",
+  "de": "In der Gründungsurkunde stehen die gründende Person und, falls benannt, die ersten Manager mit Adresse; einfache Inhaber verlangt das Gesetz dort nicht.",
   "en": "The articles list the organiser and, if appointed, the initial managers with address; the law does not require ordinary owners to be named there.",
   "url": "https://www.scstatehouse.gov/code/t33c044.php"
  },
@@ -108,14 +108,14 @@
   "de": [
    "Die Sales Tax liegt mit Gemeinden im Schnitt bei rund 7,5 %, obwohl der Staat selbst nur 6 % nimmt.",
    "Wählt die LLC die Besteuerung als Kapitalgesellschaft, kommen Jahresbericht und License Fee von mindestens 25 $ dazu.",
-   "Der Satz von 5,21 % gilt schon ab 30.000 $ Einkommen.",
+   "Der Satz von 5,21 % beginnt bei 30.000 $ Einkommen.",
    "Einen bezahlten Eilweg für LLCs nennt die gesetzliche Gebührenliste nicht."
   ],
   "en": [
    "Including local taxes, sales tax averages around 7.5%, although the state itself charges only 6%.",
    "If the LLC elects to be taxed as a corporation, an annual report and a licence fee of at least $25 are added.",
    "The 5.21% rate already applies from $30,000 of income.",
-   "The statutory fee list shows no paid fast track for LLCs."
+   "The statutory fee list shows no expedite fee for LLCs."
   ]
  },
  "passt": {

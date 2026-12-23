@@ -86,7 +86,7 @@ export const SEITE: GlobalSeite = {
         ["Registersuche", "icis.corp.delaware.gov", "search.sunbiz.org", "wyobiz.wyo.gov"],
       ],
       fuss: [
-        "Die Suche in Delaware ist kostenlos und zeigt aktive und inaktive Gesellschaften. Ein Treffer sagt dort nichts über den aktuellen Status.",
+        "Die Suche in Delaware ist kostenlos und zeigt laufende und gelöschte Gesellschaften. Ein Treffer sagt dort nichts über den aktuellen Status.",
         "In Wyoming fällt eine Reservierung des LLC-Namens unter „Any Other Filing“; die Zeile „Trade Name Reservation“ (30 $) gilt für zweite Namen.",
       ],
     },

@@ -25,6 +25,7 @@ import { STAAT_SEITENTEXT, staatEintragung } from "./bundesstaat-wahl";
 import type { GlobalBlock, GlobalSeite } from "./typen";
 import { FLORIDA_BLOECKE, FLORIDA_FRAGEN } from "./e629/ausbau";
 import { staatAbwaegung } from "./us-staaten/abwaegung";
+import { STAND_A2 } from "./e530-a2";
 
 /** Tag der letzten inhaltlichen Änderung (E-510: Wortlaut nach dem Sprachleitfaden). */
 const STAND_SEITE = "2026-12-02";
@@ -70,7 +71,7 @@ export const STAATEN: GlobalSeite[] = [
     pfad: "/business/florida",
     art: "staat",
     seo: {
-      titel: "Florida LLC gründen: Kosten, Vorteile, Schritte — FIAON Global",
+      titel: "Florida LLC gründen: Kosten und Schritte — FIAON Global",
       beschreibung: `Florida LLC: ${STAAT.florida.gruendung} Gründungsgebühr, ${STAAT.florida.jahr} Annual Report bis 1. Mai, Registered Agent mit Anschrift in Florida. Mit Quellen und Stand.`,
     },
     stand: "2026-12-23",
@@ -152,7 +153,9 @@ export const STAATEN: GlobalSeite[] = [
     art: "staat",
     seo: {
       titel: "Delaware LLC gründen: Kosten und Pflichten — FIAON Global",
-      beschreibung: `Delaware LLC: ${STAAT.delaware.gruendung} Gründungsgebühr, ${STAAT.delaware.jahr} Jahressteuer zum 1. Juni, Express des Staats gegen Eilgebühr. Wann Delaware passt — mit Quellen und Stand.`,
+      // E-530 Korb A Teil 2 (25.11.2026): so genau wie der Kasten auf der Seite (Steuerjahr 2026, erstmals fällig 1. Juni 2027, bis
+      // Steuerjahr 2025 300 $) — gegengeprüft an der Delaware-Seite FG · 58 (House Bill 400, 6 Del. C. § 18-1107). Von hier liest /llms.txt.
+      beschreibung: `Delaware LLC: ${STAAT.delaware.gruendung} Gründung, ${STAAT.delaware.jahr} Jahressteuer ab Steuerjahr 2026 (erstmals fällig 1. Juni 2027), Registered Agent Pflicht — mit Quellen und Stand.`,
     },
     stand: "2026-12-23",
     kennung: "FG · 20",
@@ -174,7 +177,7 @@ export const STAATEN: GlobalSeite[] = [
       ["Registered Agent", STAAT.delaware.agent],
       ["Corporation", "Annual Report 50 $, Franchise Tax mindestens 175 $, fällig 1. März"],
     ],
-    kurz: `Eine LLC in Delaware kostet bei der Gründung ${STAAT.delaware.gruendung}. Jedes Jahr ist am 1. Juni eine Jahressteuer von ${STAAT.delaware.jahr} fällig. Ein Registered Agent mit Büro in Delaware ist Pflicht. Mit dem Express des Staats dauert die Eintragung in der Regel ein bis zwei Werktage (Stand ${ZEIT}). Delaware ist unser Standard für neue Mandate.`,
+    kurz: `Eine LLC in Delaware kostet bei der Gründung ${STAAT.delaware.gruendung}. Die Jahressteuer beträgt ab dem Steuerjahr 2026 ${STAAT.delaware.jahr}, fällig jeweils am 1. Juni des Folgejahres, erstmals am 1. Juni 2027; bis zum Steuerjahr 2025 waren es 300 $. Ein Registered Agent mit Büro in Delaware ist Pflicht. Mit dem Express des Staats dauert die Eintragung in der Regel ein bis zwei Werktage (Stand ${ZEIT}). Delaware ist unser Standard für neue Mandate.`,
     bloecke: [
       {
         typ: "tabelle", id: "fakten", h2: "Delaware in Zahlen",

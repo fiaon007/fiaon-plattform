@@ -27,7 +27,7 @@
  "express": {
   "ja": false,
   "de": "Die Gebührenliste kennt keinen bezahlten Eilweg. Für Online-Anträge nennt das Amt ein bis drei Werktage.",
-  "en": "The fee schedule has no paid fast track. For online filings the office states one to three business days.",
+  "en": "The fee schedule has no expedite fee. For online filings the office states one to three business days.",
   "url": "https://sos.oregon.gov/business/Pages/delivery-options.aspx"
  },
  "veroeffentlichung": {
@@ -96,7 +96,7 @@
   ],
   "en": [
    "Oregon has no sales tax, neither at state nor local level; nothing has to be added at an Oregon till.",
-   "Formation and the yearly fee cost $100 each, which makes planning simple.",
+   "Formation and the yearly fee cost $100 each, so the yearly bill is known in advance.",
    "A new registered agent or a new business address costs $0 at the registry.",
    "Portland is home to Daimler Truck North America, and German companies are the second-largest foreign employer in the state.",
    "If an LLC with several owners is merely registered and has no business activity in Oregon, the $150 minimum tax does not apply."

@@ -350,8 +350,8 @@ export function bundesstaatWahlSeite(s: Sprache): GlobalSeite {
           { f: "Beeinflusst der Bundesstaat meine Steuern zu Hause?", a: "Nein. Die Steuerpflicht im Wohnsitzland hängt vom Ort der Geschäftsleitung ab, nicht vom Sitz der Gesellschaft." },
         ],
     weiter: en
-      ? ["/en/business/delaware", "/en/business/florida", "/en/business/wyoming", "/en/business/us-states", "/en/business/knowledge/form-a-us-llc", "/en/business/knowledge/check-an-llc-name"]
-      : ["/business/delaware", "/business/florida", "/business/wyoming", "/business/bundesstaaten", "/business/wissen/llc-gruenden", "/business/wissen/llc-name-pruefen"],
+      ? ["/en/business/delaware", "/en/business/florida", "/en/business/wyoming", "/en/business/us-states", "/en/business/knowledge/form-a-us-llc", "/en/business/knowledge/check-an-llc-name", "/en/business/knowledge/us-llc-annual-costs"]
+      : ["/business/delaware", "/business/florida", "/business/wyoming", "/business/bundesstaaten", "/business/wissen/llc-gruenden", "/business/wissen/llc-name-pruefen", "/business/wissen/us-llc-laufende-kosten"],
     quellen: [q.delaware[2], q.delaware[0], q.florida[0], q.florida[1], q.wyoming[0], irs[0]],
   };
 }

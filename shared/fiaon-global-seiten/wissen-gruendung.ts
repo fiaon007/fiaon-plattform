@@ -35,6 +35,9 @@ import { EIN_PRODUKT } from "./ein-produkt";
 import { EIN_WEG, FAKTEN_STAND, FRISTEN, IRS, MARKT, QUELLEN_STAATEN, QUELLEN_WISSEN as Q, SCHWELLEN, STAAT } from "./fakten";
 import type { GlobalSeite } from "./typen";
 import { ITIN_BLOECKE, ITIN_FRAGEN } from "./e629/ausbau";
+// E-530 Korb A Teil 2 (25.11.2026): Titel für „llc registration“ und „usa gmbh gründen“, Link-Satz auf die eine Seite
+// „US-Steuernummer“, die Anleitung verlinkt die Leistung, Abschnitt Betriebsstätte mit amtlichen Quellen.
+import { STAND_A2, quelleA2, verweis } from "./e530-a2";
 
 /** Tag der Erstveröffentlichung (E-232). */
 const ERSCHIENEN = "2026-09-23";
@@ -72,9 +75,9 @@ export const WISSEN_GRUENDUNG: GlobalSeite[] = [
     art: "wissen",
     seo: {
       titel: "LLC gründen aus Deutschland: die Anleitung — FIAON Global",
-      beschreibung: "LLC gründen aus Deutschland: zehn Schritte von der steuerlichen Einordnung bis zur Form 5472 — Gebühren, Unterlagen und Pflichten, mit Quellen und Stand.",
+      beschreibung: "Anleitung zum Selbermachen: zehn Schritte von der steuerlichen Einordnung bis zur Form 5472 — Gebühren, Unterlagen, Pflichten, mit Quellen und Stand.",
     },
-    stand: S,
+    stand: STAND_A2,
     erschienen: ERSCHIENEN,
     kennung: "FG · 30",
     auge: "Wissen · Gründung",
@@ -164,6 +167,7 @@ export const WISSEN_GRUENDUNG: GlobalSeite[] = [
           `${TEIL.bedingung}: ${UNTERLAGEN.bedingung}`,
         ],
       },
+      verweis("leistung", "de", "leistung"),
       { typ: "paket", id: "mandat", h2: P.karteH2, lead: P.karteLead, paket: "global_struktur" },
       {
         typ: "hinweis", id: "wissen", h2: "Was Sie wissen müssen",
@@ -196,10 +200,10 @@ export const WISSEN_GRUENDUNG: GlobalSeite[] = [
       titel: "EIN beantragen aus dem Ausland: Form SS-4 — FIAON Global",
       beschreibung: "EIN für Ihre LLC ohne SSN beantragen: Form SS-4 Zeile für Zeile, die Wege per Fax, Post oder Telefon und typische Fehler — mit Quellen und Stand.",
     },
-    stand: S,
+    stand: STAND_A2,
     erschienen: ERSCHIENEN,
     kennung: "FG · 31",
-    auge: "Wissen · Steuernummer",
+    auge: "Wissen · EIN",
     h1: "Die EIN beantragen.",
     h1b: "Ohne Sozialversicherungsnummer.",
     lead: "Die EIN ist die Steuernummer Ihrer US-Gesellschaft. Sie ist Voraussetzung für Kontoantrag, Kartenantrag und jede Meldung an die US-Steuerbehörde IRS. Der Online-Antrag setzt eine US-Sozialversicherungsnummer (SSN) oder eine ITIN voraus, die persönliche US-Steuernummer. Ohne beide beantragen Sie die EIN mit Form SS-4 per Fax oder Post; per Telefon nur, wenn die Gesellschaft in den USA weder Sitz noch Geschäftsstelle hat.",
@@ -283,6 +287,7 @@ export const WISSEN_GRUENDUNG: GlobalSeite[] = [
           `${TEIL.bedingung}: Die EIN vergibt die US-Steuerbehörde IRS.`,
         ],
       },
+      verweis("steuernummer", "de", "welche-nummer"),
       { typ: "paket", id: "mandat", h2: "Die EIN in Ihrem Mandat", lead: P.karteLead, paket: "global_struktur" },
       {
         typ: "hinweis", id: "wissen", h2: "Was Sie wissen müssen",
@@ -301,7 +306,7 @@ export const WISSEN_GRUENDUNG: GlobalSeite[] = [
       { f: "Was mache ich, wenn das EIN-Schreiben verloren ist?", a: "Die IRS bestätigt die Nummer auf Anfrage erneut (Letter 147C). Viele Institute akzeptieren diese Bestätigung anstelle des ursprünglichen Schreibens (CP 575)." },
     ],
     paket: "global_struktur",
-    weiter: ["/business/ein-itin", "/business/wissen/itin-beantragen", "/business/wissen/llc-gruenden", "/business/wissen/us-bankkonto-unterlagen", "/business/wissen/llc-name-pruefen"],
+    weiter: ["/business/ein-itin", "/business/wissen/itin-beantragen", "/business/wissen/llc-gruenden", "/business/wissen/us-steuernummer", "/business/wissen/llc-name-pruefen"],
     quellen: [Q.ss4, Q.ein, Q.smllc, Q.f8822b],
   },
 
@@ -317,7 +322,7 @@ export const WISSEN_GRUENDUNG: GlobalSeite[] = [
     stand: "2026-12-23",
     erschienen: ERSCHIENEN,
     kennung: "FG · 32",
-    auge: "Wissen · Steuernummer",
+    auge: "Wissen · ITIN",
     h1: "Die ITIN beantragen.",
     h1b: "Nur mit steuerlichem Grund.",
     lead: "Die ITIN ist Ihre persönliche Steuernummer in den USA. Die US-Steuerbehörde IRS vergibt sie nur für steuerliche Zwecke und nur mit Begründung. Die Kreditwürdigkeit allein ist kein Grund. Ein Antrag mit tragfähigem Grund und vollständigen Nachweisen vermeidet Rückfragen.",
@@ -405,6 +410,7 @@ export const WISSEN_GRUENDUNG: GlobalSeite[] = [
           `${TEIL.bedingung}: ${UNTERLAGEN.bedingung}`,
         ],
       },
+      verweis("steuernummer", "de", "welche-nummer"),
       { typ: "paket", id: "mandat", h2: "Die ITIN in Ihrem Mandat", lead: P.karteLead, paket: "global_struktur" },
       {
         typ: "hinweis", id: "wissen", h2: "Was Sie wissen müssen",
@@ -434,10 +440,10 @@ export const WISSEN_GRUENDUNG: GlobalSeite[] = [
     pfad: "/business/wissen/registered-agent-adresse",
     art: "wissen",
     seo: {
-      titel: "Registered Agent und US-Adresse der LLC — FIAON Global",
-      beschreibung: "Registered Agent, Geschäftsadresse, Telefonnummer: was die LLC gesetzlich braucht, was Institute verlangen und warum ein Postfach nicht reicht.",
+      titel: "Registered Agent der LLC: Pflicht und Adresse — FIAON Global",
+      beschreibung: "Registered Agent, Adresse, Telefon: was die LLC bei der Registrierung im Bundesstaat braucht, was Institute verlangen und warum ein Postfach nicht reicht.",
     },
-    stand: S,
+    stand: STAND_A2,
     erschienen: ERSCHIENEN,
     kennung: "FG · 33",
     auge: "Wissen · US-Präsenz",
@@ -466,6 +472,7 @@ export const WISSEN_GRUENDUNG: GlobalSeite[] = [
           "In den USA wird eine Klage persönlich übergeben („service of process“), nicht per Post zugestellt. Jeder Bundesstaat verlangt deshalb einen Registered Agent, auch für Gesellschaften ohne Büro im Staat. Der Agent ist eine Person oder ein Unternehmen mit Anschrift im Staat. Er nimmt Klagen und Schreiben der Behörden entgegen und gibt sie unverzüglich weiter.",
           "Florida verlangt ihn in § 605.0113 der Florida Statutes, Delaware im Limited Liability Company Act, Wyoming mit physischer Anschrift im Staat. Der Agent steht mit Name und Anschrift im öffentlichen Register.",
           "Selbst Agent sein kann nur, wer im Staat wohnt oder dort ein Büro hat, das zu Geschäftszeiten besetzt ist. Für Gründer aus Europa ist ein gewerblicher Agent der Regelfall.",
+          "Schon bei der Registrierung der LLC im Bundesstaat steht der Registered Agent mit Name und Anschrift in der Gründungsurkunde, in Delaware im Certificate of Formation (§ 18-201 Delaware Code). Der Agent steht also fest, bevor die Urkunde eingereicht wird.",
         ],
       },
       {
@@ -537,7 +544,7 @@ export const WISSEN_GRUENDUNG: GlobalSeite[] = [
     ],
     paket: "global_struktur",
     weiter: ["/business/us-firmengruendung", "/business/wissen/llc-gruenden", "/business/wissen/us-bankkonto-unterlagen", "/business/florida", "/business/wissen/bestehende-llc-pruefen"],
-    quellen: [QUELLEN_STAATEN.florida[3], Q.floridaAufloesung, Q.delawareAgent, QUELLEN_STAATEN.wyoming[1], Q.cip],
+    quellen: [QUELLEN_STAATEN.florida[3], Q.floridaAufloesung, Q.delawareAgent, QUELLEN_STAATEN.wyoming[1], Q.cip, quelleA2("delawareLlcGesetz", "de")],
   },
 
   // ─────────────────────────────────────────────────────────────────────────
@@ -655,7 +662,7 @@ export const WISSEN_GRUENDUNG: GlobalSeite[] = [
       { f: "Brauche ich für die US-Steuererklärung eine ITIN?", a: "Wer als Person eine eigene US-Erklärung abgibt, etwa Form 1040-NR, braucht eine ITIN oder SSN. Für Form 5472 genügt die EIN der Gesellschaft; für den Gesellschafter lässt die IRS eine Referenznummer zu." },
     ],
     paket: "global_struktur",
-    weiter: ["/business/us-pflichten", "/business/wissen/form-5472", "/business/wissen/us-llc-steuern", "/business/wissen/tochter-oder-zweigniederlassung", "/business/wissen/bestehende-llc-pruefen"],
+    weiter: ["/business/us-pflichten", "/business/wissen/form-5472", "/business/wissen/us-llc-steuern", "/business/wissen/us-llc-fristen", "/business/wissen/bestehende-llc-pruefen"],
     quellen: [Q.i5472, Q.i1120, Q.i1040nr, Q.i1065, Q.i1120f, Q.abzug1446, Q.fbar, Q.dba],
   },
 
@@ -665,10 +672,10 @@ export const WISSEN_GRUENDUNG: GlobalSeite[] = [
     pfad: "/business/wissen/tochter-oder-zweigniederlassung",
     art: "wissen",
     seo: {
-      titel: "Tochter oder Zweigniederlassung in den USA — FIAON Global",
-      beschreibung: "Mit der GmbH in die USA: Zweigniederlassung, LLC oder Corporation als Tochter — Haftung, Steuern, Quellensteuer und Meldungen im Vergleich.",
+      titel: "GmbH in den USA: Tochter oder Niederlassung — FIAON Global",
+      beschreibung: "Mit der GmbH in die USA: Zweigniederlassung oder Tochter als LLC bzw. Corporation — Haftung, Steuern, Quellensteuer, Meldungen im Vergleich, mit Quellen.",
     },
-    stand: S,
+    stand: STAND_A2,
     erschienen: ERSCHIENEN,
     kennung: "FG · 39",
     auge: "Wissen · Struktur",
@@ -691,6 +698,12 @@ export const WISSEN_GRUENDUNG: GlobalSeite[] = [
     ],
     kurz: `Eine GmbH kann in den USA als Zweigniederlassung tätig werden oder eine Tochter gründen. Die Zweigniederlassung ist rechtlich die GmbH selbst; die GmbH haftet voll. Eine LLC als Tochter trennt die Haftung, ist ohne Wahl nach Form 8832 aber steuerlich transparent. Eine Corporation als Tochter ist ein eigenes Steuersubjekt (${IRS.koerperschaftsteuer} Bundessteuer). Auf Dividenden begrenzt das Doppelbesteuerungsabkommen die Quellensteuer.`,
     bloecke: [
+      {
+        typ: "text", id: "us-gmbh", h2: "Eine GmbH in den USA: welche Formen es gibt",
+        absaetze: [
+          "Eine GmbH nach US-Recht gibt es nicht. Die übliche Form ist die LLC oder die Corporation. Die LLC kommt der GmbH am nächsten: Die Haftung ist auf die Gesellschaft beschränkt, ein Mindestkapital gibt es nicht. Ihre GmbH kann Gesellschafterin einer solchen US-Gesellschaft werden oder selbst als Zweigniederlassung in einem Bundesstaat tätig sein.",
+        ],
+      },
       {
         typ: "tabelle", id: "vergleich", h2: "Die drei Wege im Vergleich",
         kopf: ["", "Zweigniederlassung", "LLC als Tochter", "Corporation als Tochter"],
@@ -728,9 +741,18 @@ export const WISSEN_GRUENDUNG: GlobalSeite[] = [
         ],
       },
       {
+        typ: "text", id: "betriebsstaette", h2: "Betriebsstätte: wann die GmbH selbst in den USA steuerpflichtig wird",
+        absaetze: [
+          "Auch ohne eigene Gesellschaft kann die GmbH in den USA steuerpflichtig werden, und zwar über eine Betriebsstätte. Das Abkommen versteht darunter eine feste Geschäftseinrichtung, durch die die GmbH ihre Tätigkeit ganz oder teilweise ausübt, etwa den Ort der Leitung, eine Zweigniederlassung, ein Büro oder eine Werkstätte (Art. 5 Abs. 1 und 2). Eine Bau- oder Montagestelle zählt erst, wenn sie länger als zwölf Monate besteht (Art. 5 Abs. 3). Ein Lager allein zur Lagerung, Ausstellung oder Auslieferung eigener Ware begründet für sich keine Betriebsstätte (Art. 5 Abs. 4).",
+          "Auch ein Vertreter kann eine Betriebsstätte begründen: wer in den USA für die GmbH Verträge in ihrem Namen abschließen darf und das gewöhnlich tut (Art. 5 Abs. 5). Ein unabhängiger Makler oder ein anderer unabhängiger Vertreter, der im Rahmen seiner gewöhnlichen Tätigkeit handelt, begründet keine (Art. 5 Abs. 6). Eine Tochtergesellschaft ist für sich keine Betriebsstätte der GmbH (Art. 5 Abs. 7).",
+          "Liegt eine Betriebsstätte vor, dürfen die USA die Gewinne besteuern, die ihr zuzurechnen sind (Art. 7 Abs. 1). Das deutsche Recht beschreibt den Begriff in § 12 AO. Ob in Ihrem Fall eine Betriebsstätte entsteht, hängt von den Umständen ab. Das klären Ihr Steuerberater und ein US-Steuerberater (CPA) vor dem Start.",
+        ],
+      },
+      {
         typ: "text", id: "verrechnung", h2: "Verrechnungspreise zwischen GmbH und Tochter",
         absaetze: [
           "Liefert die GmbH Waren, Software oder Leistungen an die Tochter, müssen die Verrechnungspreise dem entsprechen, was fremde Dritte vereinbaren würden. Beide Länder prüfen das: die USA nach eigenen Regeln, Deutschland nach dem Fremdvergleichsgrundsatz (§ 1 AStG). Das Protokoll zum Abkommen verweist auf die Leitlinien der OECD. Jede dieser Zahlungen meldet die Tochter zudem auf Form 5472.",
+          "In den USA erlaubt Section 482 des Internal Revenue Code der IRS, Einkünfte zwischen verbundenen Unternehmen zu berichtigen. Maßstab ist das Ergebnis, das unabhängige Steuerpflichtige im selben Geschäft unter denselben Umständen erzielt hätten. Das Abkommen erlaubt, Gewinne zu berichtigen, die wegen nicht fremdüblicher Bedingungen zwischen verbundenen Unternehmen nicht angefallen sind (Art. 9 Abs. 1).",
           "Eine Dokumentation von Anfang an beugt Auseinandersetzungen in beiden Ländern vor.",
         ],
       },
@@ -773,7 +795,7 @@ export const WISSEN_GRUENDUNG: GlobalSeite[] = [
       { f: "Muss ich die US-Tochter dem Finanzamt melden?", a: "Ja. In Deutschland ist die Gründung oder der Erwerb einer Beteiligung an einer ausländischen Gesellschaft nach § 138 AO anzuzeigen, zusammen mit der Steuererklärung." },
     ],
     paket: "global_kapital",
-    weiter: ["/business/tochtergesellschaft-usa", "/business/wissen/llc-oder-corporation", "/business/wissen/llc-steuererklaerung", "/business/aus-deutschland"],
-    quellen: [Q.dba, Q.i1120f, Q.i5472, Q.f8832, Q.boi, Q.ao138, Q.astg1, Q.kstg8b],
+    weiter: ["/business/tochtergesellschaft-usa", "/business/wissen/llc-oder-corporation", "/business/wissen/boi-meldung", "/business/aus-deutschland"],
+    quellen: [Q.dba, Q.i1120f, Q.i5472, Q.f8832, Q.boi, Q.ao138, Q.astg1, Q.kstg8b, quelleA2("abkommenIrs", "de"), quelleA2("ao12", "de"), quelleA2("verrechnungIrs", "de")],
   },
 ];

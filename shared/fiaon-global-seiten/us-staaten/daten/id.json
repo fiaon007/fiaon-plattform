@@ -13,7 +13,7 @@
   "usd": 0,
   "turnus": "jaehrlich",
   "name": "Annual Report",
-  "frist_de": "einmal im Jahr, kostenlos; der Staat schickt eine Erinnerung",
+  "frist_de": "einmal im Jahr, gebührenfrei; der Staat schickt eine Erinnerung",
   "frist_en": "once a year, free of charge; the state sends a reminder",
   "verzug_de": "Bleibt der Bericht sechzig Tage aus, folgt eine Warnung. Danach löst der Staat die LLC auf.",
   "verzug_en": "If the report is sixty days overdue, a warning follows. After that the state dissolves the LLC.",
@@ -86,15 +86,15 @@
    "Der jährliche Bericht kostet nichts. Nach der Gründung verlangt der Staat keine laufende Gebühr.",
    "Für 40 $ extra ist die Gründung meist innerhalb von acht Arbeitsstunden bearbeitet.",
    "Personen und Corporations zahlen denselben Satz von 5,3 %.",
-   "Die Sales Tax liegt fast überall bei 6 %. Das macht die Abrechnung im Handel einfach.",
+   "Die Sales Tax liegt fast überall bei 6 %. Ein Händler rechnet dadurch selten mit einem zweiten Satz.",
    "Platz 13 von 50 im Steuervergleich der Tax Foundation für 2027.",
    "Auf dem Formular von 2026 darf die Adresse des Commercial Registered Agent als Hauptsitz stehen, wenn er zustimmt."
   ],
   "en": [
-   "The annual report is free. After formation the state charges no recurring fee.",
+   "The annual report is free of charge. After formation the state charges no recurring fee.",
    "For an extra $40 the formation is typically processed within eight business hours.",
    "Individuals and corporations pay the same rate of 5.3%.",
-   "Sales tax is 6% almost everywhere, which keeps retail accounting simple.",
+   "Sales tax is 6% almost everywhere, so a retailer rarely needs a second rate.",
    "Ranked 13th out of 50 in the Tax Foundation's 2027 tax comparison.",
    "The 2026 form allows the commercial registered agent's address to serve as the principal office if the agent agrees."
   ]
@@ -136,23 +136,23 @@
   ]
  },
  "besonderheit": {
-  "titel_de": "Der Jahresbericht ist kostenlos",
-  "titel_en": "The annual report is free",
+  "titel_de": "Der Jahresbericht ist gebührenfrei",
+  "titel_en": "The annual report is free of charge",
   "de": "Idaho verlangt für den Annual Report kein Geld. Einreichen müssen Sie ihn trotzdem jedes Jahr, sonst löst der Staat die LLC auf. Das Wirtschaftsportal des Staats warnt ausdrücklich vor Briefen, die dafür eine Zahlung fordern. Solche Schreiben kommen nicht vom Staat.",
   "en": "Idaho charges nothing for the annual report. You still have to file it every year, otherwise the state dissolves the LLC. The state's business portal expressly warns about letters demanding payment for it. Such letters do not come from the state."
  },
  "fragen": [
   {
    "f_de": "Was kostet eine LLC in Idaho?",
-   "a_de": "Die Gründung kostet online 100 $, auf Papier 120 $. Der jährliche Bericht ist kostenlos. Eine laufende Gebühr des Staats gibt es nicht.",
+   "a_de": "Die Gründung kostet online 100 $, auf Papier 120 $. Der jährliche Bericht ist gebührenfrei. Eine laufende Gebühr des Staats gibt es nicht.",
    "f_en": "How much does an LLC in Idaho cost?",
-   "a_en": "Formation costs $100 online and $120 on paper. The annual report is free. There is no recurring state fee."
+   "a_en": "Formation costs $100 online and $120 on paper. The annual report is free of charge. There is no recurring state fee."
   },
   {
    "f_de": "Muss ich in Idaho für den Annual Report bezahlen?",
    "a_de": "Nein, der Staat nimmt dafür nichts. Kommt ein Brief mit einer Rechnung für den Annual Report, ist Vorsicht geboten. Idaho selbst nennt diese Schreiben Betrug.",
    "f_en": "Do I have to pay for the annual report in Idaho?",
-   "a_en": "No, the state charges nothing for it. If a letter arrives with an invoice for the annual report, be careful. Idaho itself calls these letters a scam."
+   "a_en": "No, the state charges nothing for it. If a letter arrives with an invoice for the annual report, be careful. Idaho itself describes these letters as a scam."
   },
   {
    "f_de": "Steht mein Name in Idaho im öffentlichen Register?",

@@ -15,6 +15,8 @@
 import type { GlobalSeite } from "../typen";
 import { GELD_ZURUECK, beleg, satz, weitererSatz } from "../../fiaon-global-saetze";
 import { FIAON_FIRMA as F } from "../../fiaon-firma";
+// E-530 Korb A Teil 2 (25.11.2026): wer das Mandat verantwortet — der Gründer als Link auf seine Personenseite (A3).
+import { gruenderKarte } from "../e530-a2";
 
 const STAND = "2026-11-25";
 /** Satz S8, in seinen drei Sätzen — hier nur der zweite: keine Kredite. */
@@ -86,6 +88,7 @@ export const SEITE: GlobalSeite = {
         { tag: "Zahlung", titel: "Nur per Rechnung", text: `${beleg("zahlung")} Kein Abo, keine Abbuchung.` },
         { tag: "Eigentum", titel: "Ihre Gesellschaft gehört Ihnen", text: beleg("eigentum") },
         { tag: "Erstattung", titel: GELD_ZURUECK.de.auge, text: satz("S7") },
+        gruenderKarte("de", "verantwortlich"),
       ],
     },
     {

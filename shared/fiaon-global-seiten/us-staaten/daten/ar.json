@@ -46,7 +46,7 @@
   "koerperschaft": {
    "kurz_de": "1 % bis 4,3 %",
    "kurz_en": "1% to 4.3%",
-   "de": "Der höchste Satz gilt schon ab 11.000 $ Gewinn. Ab 1. Januar 2027 sinkt er auf 4,1 %.",
+   "de": "Der höchste Satz beginnt bei 11.000 $ Gewinn. Ab 1. Januar 2027 sinkt er auf 4,1 %.",
    "en": "The top rate already applies above $11,000 of profit. From 1 January 2027 it falls to 4.1%.",
    "url": "https://taxfoundation.org/data/all/state/state-corporate-income-tax-rates-brackets/"
   },
@@ -96,7 +96,7 @@
    "Walmart sitzt in Bentonville. Wer dort Lieferant werden will, ist mit einem Büro in Nordwest-Arkansas nah am Einkauf."
   ],
   "en": [
-   "Formation costs only $45 online.",
+   "Formation costs $45 online.",
    "The top personal income tax rate fell to 3.7%, backdated to 1 January 2026.",
    "The top corporate income tax rate falls from 4.3% to 4.1% on 1 January 2027.",
    "The franchise tax is a fixed $150. It does not rise with turnover or assets.",
@@ -149,7 +149,7 @@
  "besonderheit": {
   "titel_de": "Die Franchise Tax läuft weiter, auch wenn die LLC gestrichen ist",
   "titel_en": "The franchise tax continues even after revocation",
-  "de": "In Arkansas endet die Franchise Tax nicht von selbst. Wer seine LLC einfach liegen lässt, sammelt jedes Jahr 150 $ plus Strafe und Zinsen an. Beenden Sie die LLC deshalb sauber: mit dem Statement of Dissolution und dem letzten Franchise-Tax-Bericht.",
+  "de": "In Arkansas endet die Franchise Tax nicht von selbst. Wer seine LLC liegen lässt, sammelt jedes Jahr 150 $ plus Strafe und Zinsen an. Beenden Sie die LLC deshalb sauber: mit dem Statement of Dissolution und dem letzten Franchise-Tax-Bericht.",
   "en": "In Arkansas the franchise tax does not stop by itself. Anyone who simply abandons an LLC builds up $150 a year plus penalty and interest. So close the LLC properly, with the Statement of Dissolution and the final franchise tax report."
  },
  "fragen": [

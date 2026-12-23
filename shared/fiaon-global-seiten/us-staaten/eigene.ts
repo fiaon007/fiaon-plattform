@@ -79,7 +79,7 @@ export const EIGENE_ABWAEGUNG = {
     "Wyoming erhebt weder Körperschaftsteuer noch Einkommensteuer noch eine Steuer auf Bruttoeinnahmen.",
     "Inhaber und Manager stehen nicht in der Gründungsurkunde.",
     "Das Gesetz schützt auch LLCs mit nur einem Inhaber: Private Gläubiger des Inhabers kommen nur an Ausschüttungen, nicht an die LLC selbst.",
-    "Eine Bescheinigung über den guten Stand der LLC gibt es online kostenlos. In Utah kostet sie 12 $.",
+    "Eine Bescheinigung über den guten Stand der LLC gibt es online gebührenfrei. In Utah kostet sie 12 $.",
     "Mit Gemeinden liegt die Umsatzsteuer im Schnitt bei nur rund 5,4 %."
    ],
    "en": [
@@ -96,14 +96,14 @@ export const EIGENE_ABWAEGUNG = {
     "Wer in einem anderen Staat ein Büro, Lager oder Personal hat, registriert die LLC dort zusätzlich. In Texas kostet das 750 $.",
     "Die Frist ist knapp: Sechzig Tage nach dem Fälligkeitstag wird die LLC aufgelöst.",
     "Nach zwei Jahren ist keine Wiedereintragung mehr möglich. Virginia lässt dafür fünf Jahre Zeit.",
-    "Der Markt vor Ort ist klein: 2024 gingen Waren für nur 4 Mio. $ nach Deutschland.",
+    "Der Markt vor Ort ist klein: 2024 gingen Waren für 4 Mio. $ nach Deutschland.",
     "Ganz ohne Namen geht es nicht: Der Registered Agent muss Namen und Adressen der Manager führen."
    ],
    "en": [
     "Anyone with an office, warehouse or staff in another state has to register the LLC there as well. In Texas that costs $750.",
     "The deadline is tight: the LLC is dissolved sixty days after the due date.",
     "After two years reinstatement is no longer possible. Virginia allows five years.",
-    "The local market is small: in 2024 only $4 million of goods went to Germany.",
+    "The local market is small: in 2024, goods worth $4 million went to Germany.",
     "It is not entirely nameless: the registered agent must keep the names and addresses of the managers."
    ]
   }

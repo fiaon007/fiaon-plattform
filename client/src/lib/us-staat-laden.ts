@@ -1,5 +1,5 @@
 // E-629 (23.12.2026): Eine Staatsseite holt nur den Datensatz IHRES Staats (eigene kleine Datei je Staat), nie alle 51.
-import type { GlobalSeite } from "@shared/fiaon-global-seiten";
+import type { GlobalSeite } from "@shared/fiaon-global-seiten/typen";
 import { staatAusPfad } from "@shared/fiaon-global-seiten/us-staaten/liste";
 import type { StaatDaten } from "@shared/fiaon-global-seiten/us-staaten/typen";
 

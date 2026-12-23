@@ -46,11 +46,14 @@ import { GLOBAL_KAPITAL_FREI, GLOBAL_PFLICHTHINWEIS } from "../../fiaon-global";
 import { SCHRITTE_KOPF, SECHS_SCHRITTE, satz, weitererSatz } from "../../fiaon-global-saetze";
 import { EIN_PRODUKT } from "../ein-produkt";
 import { FAKTEN_STAND, IRS, MARKT, QUELLEN_IRS, QUELLEN_STAATEN, QUELLEN_WISSEN as Q, SCHWELLEN, STAAT } from "../fakten";
+// E-530 Korb A Teil 2 (25.11.2026): Recht und Anforderungen hier, Kosten auf markteintritt-usa-kosten — beide verlinken sich.
+import { STAND_A2, verweis } from "../e530-a2";
 
 /** Tag der Erstveröffentlichung (E-439). */
 const S = "2026-10-27";
 /** Tag der letzten inhaltlichen Änderung (E-510, Sprachleitfaden). */
-const STAND = "2026-12-02";
+// 25.11.2026 (E-530 Korb A Teil 2): Titel, H1 und die Übersicht der rechtlichen Anforderungen.
+const STAND = STAND_A2;
 const KAPITAL_FREI = `${GLOBAL_KAPITAL_FREI.de.satz} ${GLOBAL_KAPITAL_FREI.de.steuer}`;
 const P = EIN_PRODUKT.de;
 /** Schritt 2 der festen Erzählung (Leitfaden 2.2) — Satz und „Ihr Teil“ wortgleich aus der einen Quelle. */
@@ -74,6 +77,8 @@ const QUELLEN: Record<string, GlobalQuelle> = {
   fl2120596: { titel: "Florida Statutes 2026, § 212.0596 — Sales Tax bei Fernverkäufen", url: "https://www.flsenate.gov/Laws/Statutes/2026/212.0596" },
   marke211: { titel: "37 CFR 2.11 — Vertretungspflicht für Markenanmelder mit Sitz außerhalb der USA", url: "https://www.law.cornell.edu/cfr/text/37/2.11" },
   marke26: { titel: "37 CFR 2.6 — Gebühren des USPTO für Markenanmeldungen", url: "https://www.law.cornell.edu/cfr/text/37/2.6" },
+  // E-530 Korb A Teil 2 (25.11.2026, abgerufen am selben Tag): Rechte durch Benutzung nur örtlich, bundesweit erst mit der Eintragung.
+  markeUspto: { titel: "USPTO — Why register your trademark (Rechte durch Benutzung und Eintragung)", url: "https://www.uspto.gov/trademarks/basics/why-register-your-trademark" },
   i9: { titel: "USCIS — Form I-9, Employment Eligibility Verification", url: "https://www.uscis.gov/i-9" },
   p15: { titel: "IRS — Publication 15, Employer’s Tax Guide", url: "https://www.irs.gov/publications/p15" },
   vwp: { titel: "U.S. Customs and Border Protection — Visa Waiver Program", url: "https://www.cbp.gov/travel/international-visitors/visa-waiver-program" },
@@ -87,16 +92,16 @@ export const SEITE: GlobalSeite = {
   pfad: "/business/wissen/markteintritt-usa",
   art: "wissen",
   seo: {
-    titel: "Markteintritt USA: Schritt für Schritt — FIAON Global",
-    beschreibung: "Markteintritt USA für den Mittelstand: Struktur, Bundesstaat, Konto, Steuern in beiden Ländern, Personal, Finanzierung — Schritte, Kosten, Quellen.",
+    titel: "Markteintritt USA: rechtliche Anforderungen — FIAON Global",
+    beschreibung: "Markteintritt USA: die rechtlichen Anforderungen — Gesellschaft, Bundesstaat, Steuernummern, Meldungen, Personal, Visum. Schritt für Schritt, mit Quellen.",
   },
   stand: "2026-12-08", // E-553: „mit/ab Vertragsschluss“
   erschienen: S,
   kennung: "FG · 48",
   auge: "Wissen · Unternehmensberatung USA",
   h1: "Markteintritt USA.",
-  h1b: "Zehn Schritte, mit Kosten und Quellen.",
-  lead: "Ein Markteintritt USA verläuft in zehn Schritten, vom Vorhaben bis zur Finanzierung. Jeder Schritt steht hier mit seinen Pflichten, Kosten und Quellen. Am Ende steht, was FIAON Global als Unternehmensberatung für Ihre US-Expansion übernimmt.",
+  h1b: "Die rechtlichen Anforderungen in zehn Schritten.",
+  lead: "Ein Markteintritt USA verläuft in zehn Schritten, vom Vorhaben bis zur Finanzierung. Jeder Schritt steht hier mit seinen Pflichten und Quellen. Am Ende steht, was FIAON Global als Unternehmensberatung für Ihre US-Expansion übernimmt.",
   ziffern: [
     { wert: IRS.koerperschaftsteuer, label: "Bundessteuer auf den Gewinn einer US-Corporation" },
     { wert: "45 Tage", label: "Frist der BE-13-Meldung nach der Gründung" },
@@ -131,11 +136,35 @@ export const SEITE: GlobalSeite = {
         { titel: "Gründung", dauer: "Start", text: "Sie reichen die Gründung beim Bundesstaat ein und benennen einen Registered Agent mit Anschrift im Staat; er nimmt amtliche Post entgegen. Den Gesellschaftsvertrag entwirft ein Anwalt: das Operating Agreement der LLC oder die Satzung. Der Bundesstaat trägt die Gesellschaft ein." },
         { titel: "Steuernummern", dauer: "mit der Gründung", text: "Die EIN ist die Steuernummer der Gesellschaft; Konto und Meldungen setzen sie voraus. Bei Bedarf kommt die ITIN hinzu, Ihre persönliche US-Steuernummer (Form W-7). Beide vergibt die US-Steuerbehörde IRS." },
         { titel: "Konto und Zahlungswege", dauer: "nach der EIN", text: "Die Gesellschaft beantragt ein Geschäftskonto bei einem US-Institut und richtet die Zahlungswege für ihre US-Kunden ein." },
-        { titel: "Verträge und Marke", dauer: "vor dem ersten Verkauf", text: "Verträge folgen US-Recht, auch die mit der eigenen GmbH. Ihre Marke schützt die Eintragung beim US-Markenamt USPTO." },
+        { titel: "Verträge und Marke", dauer: "vor dem ersten Verkauf", text: "Verträge folgen US-Recht, auch die mit der eigenen GmbH. Bundesweit schützt Ihre Marke die Eintragung beim US-Markenamt USPTO." },
         { titel: "Personal", dauer: "mit der ersten Einstellung", text: "Der Arbeitgeber prüft die Arbeitserlaubnis, führt Lohnsteuer ab und meldet in der Regel vierteljährlich an die IRS." },
         { titel: "Steuern und Meldungen", dauer: "jedes Jahr", text: "In den USA: Form 5472, Steuererklärung und Staatsgebühr, einmalig die BE-13-Meldung. In Deutschland: die Mitteilung nach § 138 AO und Ihre Steuererklärung." },
         { titel: "Finanzierung", dauer: "laufend", text: "Zuerst Konto und Firmenkarten, dann Lieferantenkonten und Umsatz, später der Bankkredit mit Sicherheiten." },
       ],
+    },
+    {
+      // E-530 Korb A Teil 2 (25.11.2026): Diese Seite ist die Zielseite für „Markteintritt USA rechtliche Anforderungen“ (die
+      // größte Suche ohne Marke); die Kosten stehen auf markteintritt-usa-kosten. Jede Zeile fasst zusammen, was unten mit
+      // Quelle steht — keine neue Zahl.
+      typ: "tabelle", id: "recht", h2: "Die rechtlichen Anforderungen im Überblick",
+      lead: "Welche Regeln beim Markteintritt in den USA gelten, auf einen Blick — jede mit ihrer Grundlage. Ob eine Regel in Ihrem Fall greift, ist eine Rechtsfrage für einen Anwalt oder eine Steuerfrage für Ihren Steuerberater.",
+      kopf: ["Anforderung", "Was gilt", "Grundlage"],
+      zeilen: [
+        ["Gesellschaft", "LLC oder Corporation; Gründung und Eintragung beim Bundesstaat", "Gesellschaftsrecht des Bundesstaats"],
+        ["Registered Agent", "Pflicht in jedem Bundesstaat, mit Anschrift im Staat", "Recht des Bundesstaats (Delaware: Title 6, Chapter 18)"],
+        ["Zweiter Bundesstaat", "Zulassung, bevor die Gesellschaft dort Geschäfte macht (Certificate of Authority)", "§ 605.0902 Florida Statutes (Beispiel Florida)"],
+        ["Steuernummern", "EIN der Gesellschaft ohne Gebühr; bei Bedarf die ITIN für Personen (Form W-7)", "IRS"],
+        ["Geschäftskonto", `Das Institut stellt die wirtschaftlich Berechtigten fest: jeden Inhaber ab ${SCHWELLEN.eigentuemer} und eine Person, die die Gesellschaft lenkt`, "31 CFR 1010.230"],
+        ["Jährliche US-Meldung", "Form 5472 mit Pro-forma-Form 1120, auch im Jahr ohne Umsatz", "IRS, Instructions for Form 5472"],
+        ["Meldung an die BEA", "BE-13 bei einer Beteiligung ab 10 Prozent der Stimmrechte, binnen fünfundvierzig Kalendertagen", "15 CFR 801.7"],
+        ["Sales Tax", "Jeder Bundesstaat mit Sales Tax setzt eigene Schwellen; die Erhebung kann auch ohne Präsenz im Staat Pflicht sein", "South Dakota v. Wayfair (2018)"],
+        ["Marke", "Bundesweiter Schutz mit der Eintragung beim USPTO; ohne Eintragung nur örtliche Rechte durch Benutzung. Anmelder aus dem Ausland lassen sich von einem dort zugelassenen US-Anwalt vertreten", "USPTO; 37 CFR 2.11"],
+        ["Personal", "Arbeitserlaubnis jedes Mitarbeiters feststellen (Form I-9), Lohnsteuer abführen, in der Regel vierteljährlich melden", "USCIS; IRS Publication 15"],
+        ["Einreise", "Geschäftsbesuche mit ESTA; wer die Gesellschaft dauerhaft vor Ort führt, braucht ein Visum, etwa E-2", "CBP; USCIS"],
+        ["Investitionskontrolle", "Bestimmte Beteiligungen ausländischer Personen untersucht der Ausschuss CFIUS", "U.S. Department of the Treasury"],
+        ["Meldung in Deutschland", "Mitteilung über die ausländische Beteiligung mit der Steuererklärung", "§ 138 Abs. 2 und 5 AO"],
+      ],
+      fuss: ["Die Einzelheiten stehen in den Abschnitten unten, die Quellen am Ende der Seite. Stand 25. November 2026."],
     },
     {
       typ: "text", id: "struktur", h2: "Struktur und Bundesstaat: zwei Entscheidungen",
@@ -154,7 +183,7 @@ export const SEITE: GlobalSeite = {
       ],
     },
     {
-      typ: "tabelle", id: "kosten", h2: "Kostenblöcke beim Markteintritt USA",
+      typ: "tabelle", id: "kosten", h2: "Gebühren bei Staat, IRS, Markenamt und Dienstleistern",
       lead: "Die Tabelle zeigt, was beim Staat, bei der IRS, beim Markenamt und am Markt anfällt. Ihre Betriebskosten wie Personal, Miete und Versicherung kommen hinzu.",
       kopf: ["Kostenblock", "Betrag", "Grundlage"],
       zeilen: [
@@ -171,12 +200,13 @@ export const SEITE: GlobalSeite = {
         "In der Tabelle nicht enthalten: Betriebskosten Ihrer US-Gesellschaft wie Lohnbuchhaltung, Versicherungen, Miete und Registrierungen für die Sales Tax.",
       ],
     },
+    verweis("markteintrittKosten", "de", "budget"),
     {
       typ: "text", id: "steuern", h2: "Steuern und Meldungen in beiden Ländern",
       absaetze: [
         `In den USA: Auf Form 5472 melden zwei Arten von Gesellschaften jährlich ihre Geschäfte mit nahestehenden Personen. Die erste ist die LLC, die ganz einer ausländischen Person gehört. Die zweite ist jede US-Corporation, an der eine ausländische Person mindestens 25 Prozent hält. Die LLC reicht die Meldung mit einer Pro-forma-Form 1120 ein, auch im Jahr ohne Umsatz. Schon Zahlungen des Inhabers zur Gründung zählen dazu. Fällig ist die Meldung bei Kalenderjahr am ${IRS.frist5472}. Die Strafe für eine versäumte Meldung beträgt ${IRS.strafe5472} (IRS, Stand ${FAKTEN_STAND}).`,
         "Hinzu kommt die Meldung BE-13 an die US-Statistikbehörde BEA (Bureau of Economic Analysis). Sie ist Pflicht, wenn eine ausländische Person ein US-Unternehmen gründet oder erwirbt und daran mindestens 10 Prozent der Stimmrechte hält. Die Frist endet 45 Kalendertage nach Gründung oder Erwerb; die Pflicht besteht auch ohne Aufforderung der Behörde (15 CFR 801.7). Die ausführliche Meldung verlangt die BEA erst bei Kosten von mehr als 40 Mio. $. Bei höchstens 40 Mio. $ genügt die kurze Freistellungserklärung (BE-13 Claim for Exemption). Die Meldung der wirtschaftlich Berechtigten an die Behörde FinCEN (BOI-Meldung) entfällt dagegen seit August 2026 endgültig für Gesellschaften, die in den USA gegründet sind. Manche Checklisten nennen sie noch als Pflicht.",
-        "Verkaufen Sie an US-Kunden, kommt die Sales Tax hinzu, die Umsatzsteuer der Bundesstaaten. Grundlage ist die Entscheidung South Dakota v. Wayfair des Supreme Court vom 21. Juni 2018. Seither dürfen Staaten die Steuer auch von Händlern ohne Präsenz im Staat verlangen. Florida verpflichtet Händler zur Erhebung, wenn ihre steuerpflichtigen Fernverkäufe nach Florida im vorigen Kalenderjahr zusammen 100.000 $ überschritten haben (§ 212.0596 Florida Statutes). Jeder Staat setzt eigene Schwellen.",
+        "Verkaufen Sie an US-Kunden, kommt die Sales Tax hinzu, die Umsatzsteuer der Bundesstaaten. Grundlage ist die Entscheidung South Dakota v. Wayfair des Supreme Court vom 21. Juni 2018. Seither dürfen Staaten die Steuer auch von Händlern ohne Präsenz im Staat verlangen. Florida verpflichtet Händler zur Erhebung, wenn ihre steuerpflichtigen Fernverkäufe nach Florida im vorigen Kalenderjahr zusammen 100.000 $ überschritten haben (§ 212.0596 Florida Statutes). Jeder Staat mit Sales Tax setzt eigene Schwellen.",
         "In Deutschland: Wer eine ausländische Gesellschaft gründet oder eine Beteiligung an einer solchen erwirbt, muss das dem Finanzamt mitteilen (§ 138 Abs. 2 AO). Die Mitteilung reichen Sie mit der Steuererklärung für das Jahr der Gründung ein, spätestens 14 Monate nach dessen Ablauf (§ 138 Abs. 5 AO). Bei einer Kapitalgesellschaft mit Sitz und Geschäftsleitung außerhalb Deutschlands gilt das ab 10 Prozent Beteiligung oder ab Anschaffungskosten von mehr als 150.000 €; wer erstmals beherrschenden Einfluss erlangt, meldet unabhängig davon (§ 138 Abs. 2 Nr. 4 AO). Wird die US-Gesellschaft als Personengesellschaft eingeordnet, gilt keine Schwelle. Welcher Staat welche Gewinne besteuert, regelt das Doppelbesteuerungsabkommen zwischen Deutschland und den USA. Liefert die eigene GmbH Waren, Software oder Leistungen an die Tochter, müssen die Preise einem Fremdvergleich standhalten (§ 1 AStG). Österreich und die Schweiz haben eigene Regeln. Welche Regel in Ihrem Fall gilt, ist eine Steuerfrage für Ihren Steuerberater im Wohnsitzland.",
       ],
     },
@@ -184,7 +214,7 @@ export const SEITE: GlobalSeite = {
       typ: "text", id: "personal", h2: "Verträge, Marke und Personal: die Grundzüge",
       absaetze: [
         "Die US-Gesellschaft schließt ihre Verträge nach US-Recht: mit Kunden, Lieferanten, Vermietern und Vertriebspartnern. Liefert die eigene GmbH an die Tochter, schließen beide ebenfalls einen Vertrag. Die Geschäfte zwischen Mutter und Tochter gehören zudem auf Form 5472. Verträge nach US-Recht sind Sache eines US-Anwalts.",
-        "Ihre Marke schützt erst die Eintragung beim US-Patent- und Markenamt (USPTO). Der eingetragene Name einer Gesellschaft ist noch keine Marke. Anmelder mit Wohnsitz oder Sitz außerhalb der USA müssen sich von einem Anwalt vertreten lassen, der vor dem USPTO zugelassen ist (37 CFR 2.11). Die Grundgebühr beträgt 350 $ je Klasse bei elektronischer Anmeldung (37 CFR 2.6). Den Namen prüfen Sie deshalb vor der Gründung.",
+        "Bundesweiten Schutz für Ihre Marke bringt erst die Eintragung beim US-Patent- und Markenamt (USPTO). Ohne Eintragung entstehen Rechte nur durch Benutzung und nur dort, wo die Marke benutzt wird (USPTO). Der eingetragene Name einer Gesellschaft ist noch keine Marke. Anmelder mit Wohnsitz oder Sitz außerhalb der USA müssen sich von einem Anwalt vertreten lassen, der vor dem USPTO zugelassen ist (37 CFR 2.11). Die Grundgebühr beträgt 350 $ je Klasse bei elektronischer Anmeldung (37 CFR 2.6). Den Namen prüfen Sie deshalb vor der Gründung.",
         "Wer in den USA Mitarbeiter einstellt, wird dort Arbeitgeber. Bei jeder Einstellung prüft der Arbeitgeber Identität und Arbeitserlaubnis mit Form I-9 (USCIS). Die Gesellschaft behält Lohnsteuer ein und führt sie mit den Beiträgen zu Social Security und Medicare ab. Sie meldet in der Regel vierteljährlich mit Form 941 und stellt jedem Mitarbeiter Form W-2 aus (IRS Publication 15). Lohnbuchhaltung und Arbeitsrecht sind Sache eines Lohnbüros und eines Anwalts für Arbeitsrecht in den USA.",
         "Für Gespräche, Messen und Termine reisen Staatsangehörige der Teilnehmerländer im Visa Waiver Program ohne Visum ein. Das gilt für geschäftliche Aufenthalte von höchstens 90 Tagen. Ob sie so reisen dürfen, prüft vorab das elektronische System ESTA (CBP). Wer die US-Gesellschaft dauerhaft in den USA führen will, braucht ein Visum. Für Investoren aus Vertragsstaaten kommt das E-2-Visum in Betracht. Es setzt eine erhebliche Investition in ein echtes Unternehmen voraus, getätigt oder im Gange, das der Investor aufbaut und lenkt (USCIS). Ob das E-2-Visum in Ihrem Fall in Betracht kommt, ist eine Rechtsfrage für einen Anwalt für Einwanderungsrecht.",
       ],
@@ -262,7 +292,7 @@ export const SEITE: GlobalSeite = {
       typ: "verzeichnis", id: "weiterlesen-etappen", h2: "Zum Nachlesen je Schritt",
       eintraege: [
         { pfad: "/business/wissen/llc-oder-corporation", tag: "Struktur" },
-        { pfad: "/business/ein-itin", tag: "Steuernummern" },
+        { pfad: "/business/ein-itin", tag: "EIN und ITIN" },
         { pfad: "/business/wissen/us-bankkonto-unterlagen", tag: "Konto" },
         { pfad: "/business/wissen/form-5472", tag: "Meldungen" },
         { pfad: "/business/wissen/finanzierungswege-usa", tag: "Finanzierung" },
@@ -292,7 +322,7 @@ export const SEITE: GlobalSeite = {
     { f: GLOBAL_KAPITAL_FREI.de.frage, a: GLOBAL_KAPITAL_FREI.de.antwort },
   ],
   paket: "global_banking",
-  weiter: ["/business/wissen/tochter-oder-zweigniederlassung", "/business/wissen/us-llc-wohnsitz-deutschland", "/business/wissen/e2-visum", "/business/wissen/us-funding", "/business/wissen/mitarbeiter-usa-entsenden", "/business/bundesstaaten"],
+  weiter: ["/business/wissen/tochter-oder-zweigniederlassung", "/business/wissen/markteintritt-usa-kosten", "/business/wissen/e2-visum", "/business/wissen/us-funding", "/business/wissen/mitarbeiter-usa-entsenden", "/business/bundesstaaten"],
   quellen: [
     QUELLEN.selectusa,
     QUELLEN.cfius,
@@ -328,6 +358,7 @@ export const SEITE: GlobalSeite = {
     QUELLEN.fl2120596,
     QUELLEN.marke211,
     QUELLEN.marke26,
+    QUELLEN.markeUspto,
     QUELLEN.i9,
     QUELLEN.p15,
     QUELLEN.vwp,

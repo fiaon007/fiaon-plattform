@@ -189,7 +189,7 @@ export const KOSTEN_EN: GlobalSeite[] = [
       { f: "What do I pay, and when?", a: S12 },
       { f: "Why is the fee higher than the state fee?", a: "Because it covers more than the state filing: your company’s documents, its US office in the first year and the EIN and ITIN applications. It also covers the first US filing and fully prepared account and card applications. FIAON bears the partners’ fees for the services in your agreement." },
     ],
-    weiter: ["/business/delaware", "/business/florida", "/business/wyoming", "/business/wissen/bundesstaat-waehlen", "/business/vergleich", "/business/ablauf", "/business/privatpersonen", "/business/us-pflichten", "/en/business/us-states"].map(globalEnPfad),
+    weiter: ["/business/delaware", "/business/florida", "/business/wyoming", "/business/wissen/bundesstaat-waehlen", "/business/vergleich", "/business/ablauf", "/business/privatpersonen", "/business/wissen/us-llc-laufende-kosten", "/en/business/us-states"].map(globalEnPfad),
     quellen: [...QUELLEN_STAATEN_EN.florida.slice(0, 2), QUELLEN_STAATEN_EN.delaware[0], QUELLEN_STAATEN_EN.delaware[1], QUELLEN_STAATEN_EN.wyoming[0], QUELLEN_STAATEN_EN.wyoming[1], QUELLEN_IRS_EN[0], QUELLEN_IRS_EN[2], QUELLEN_IRS_EN[4]],
   },
 ];

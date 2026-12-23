@@ -37,9 +37,9 @@
   "url": ""
  },
  "register": {
-  "inhaber": null,
-  "de": "Das Firmenregister ist öffentlich, der Abruf aus anderen Ländern wird aber meist gesperrt.",
-  "en": "The business register is public, but access from other countries is generally blocked.",
+  "inhaber": "nein",
+  "de": "Die Gründungsurkunde muss keine Mitglieder oder Manager nennen. Das Register ist öffentlich, der Abruf aus anderen Ländern wird aber meist gesperrt.",
+  "en": "The articles do not have to name members or managers. The register is public, but access from other countries is generally blocked.",
   "url": "https://www.sos.nm.gov/business-services/resources/how-we-protect-nm-businesses/"
  },
  "steuer": {

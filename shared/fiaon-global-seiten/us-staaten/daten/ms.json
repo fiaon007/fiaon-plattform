@@ -113,7 +113,7 @@
   "en": [
    "An LLC from another state pays far more: $250 to register and $250 a year.",
    "The state's sales tax is high at 7%.",
-   "The report due on 15 April is compulsory even though it is free. Without it the state can dissolve the LLC.",
+   "The report due on 15 April is compulsory even though it is free of charge. Without it the state can dissolve the LLC.",
    "LLCs taxed as a corporation still pay franchise tax in 2026 and 2027, at least $25.",
    "The market is small: goods exports were $14.1 billion in 2025, compared with $92.7 billion in neighbouring Louisiana."
   ]
@@ -145,8 +145,8 @@
  "besonderheit": {
   "titel_de": "Einheimisch 0 $, auswärtig 250 $",
   "titel_en": "$0 for locals, $250 for outsiders",
-  "de": "In Mississippi hängt der Preis davon ab, wo die LLC zu Hause ist. Der Jahresbericht einer Mississippi LLC kostet 0 $. Dieselbe Meldung kostet für eine LLC aus Delaware oder Wyoming 250 $. Wer hier wirklich arbeitet, zahlt mit einer eigenen Mississippi LLC meist weniger an den Staat.",
-  "en": "In Mississippi the price depends on where the LLC is based. The annual report of a Mississippi LLC costs $0. The same filing costs an LLC from Delaware or Wyoming $250. If you really operate here, your own Mississippi LLC usually means paying less to the state."
+  "de": "In Mississippi hängt die Gebühr davon ab, wo die LLC zu Hause ist. Der Jahresbericht einer Mississippi LLC kostet 0 $. Dieselbe Meldung kostet für eine LLC aus Delaware oder Wyoming 250 $. Wer hier wirklich arbeitet, zahlt mit einer eigenen Mississippi LLC meist weniger an den Staat.",
+  "en": "In Mississippi the fee depends on where the LLC is based. The annual report of a Mississippi LLC costs $0. The same filing costs an LLC from Delaware or Wyoming $250. If you really operate here, your own Mississippi LLC usually means paying less to the state."
  },
  "fragen": [
   {
@@ -159,7 +159,7 @@
    "f_de": "Muss eine LLC in Mississippi einen Annual Report abgeben?",
    "a_de": "Ja, jedes Jahr spätestens am 15. April. Er kostet für eine Mississippi LLC nichts. Darin stehen zum Beispiel Registered Agent, Hauptbüro, Manager oder ein Mitglied und die Art des Geschäfts.",
    "f_en": "Does an LLC in Mississippi have to file an annual report?",
-   "a_en": "Yes, by 15 April every year. It is free for a Mississippi LLC. It covers details such as the registered agent, principal office, managers or one member, and the type of business."
+   "a_en": "Yes, by 15 April every year. It is free of charge for a Mississippi LLC. It covers details such as the registered agent, principal office, managers or one member, and the type of business."
   },
   {
    "f_de": "Wann endet die Franchise Tax in Mississippi?",

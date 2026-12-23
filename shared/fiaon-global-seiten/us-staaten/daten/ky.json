@@ -26,8 +26,8 @@
  },
  "express": {
   "ja": false,
-  "de": "Die gesetzlichen Gebührenlisten nennen keinen Aufpreis für eine schnellere Bearbeitung.",
-  "en": "The statutory fee lists show no surcharge for faster processing.",
+  "de": "Die gesetzlichen Gebührenlisten nennen keinen Eilzuschlag.",
+  "en": "The statutory fee lists show no expedite fee.",
   "url": "https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=50475"
  },
  "veroeffentlichung": {
@@ -142,7 +142,7 @@
   "titel_de": "Die LLET: 175 $ auch ohne Umsatz",
   "titel_en": "The LLET: $175 even with no turnover",
   "de": "Kentucky wirbt mit 40 $ Gründungsgebühr, die eigentliche Rechnung kommt danach. Die Limited Liability Entity Tax trifft jede LLC, die im Staat geschäftlich tätig ist. Laut Gesetz genügt dafür schon, dass sie nach dem Recht von Kentucky gegründet wurde. Der Mindestbetrag ist 175 $ im Jahr, und dazu gehört eine eigene Erklärung.",
-  "en": "Kentucky's formation fee is only $40, but the real bill comes later. The limited liability entity tax applies to every LLC doing business in the state. Under the statute, being formed under Kentucky law is enough. The minimum is $175 a year, and it comes with its own return."
+  "en": "Kentucky's formation fee is $40, but the real bill comes later. The limited liability entity tax applies to every LLC doing business in the state. Under the statute, being formed under Kentucky law is enough. The minimum is $175 a year, and it comes with its own return."
  },
  "fragen": [
   {

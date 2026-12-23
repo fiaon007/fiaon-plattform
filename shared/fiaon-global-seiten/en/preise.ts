@@ -17,6 +17,9 @@ import { SAETZE_BETRAEGE, SCHRITTE_KOPF, satz, sechsSchritte, weitererSatz } fro
 import { STAATEN_STAND_TEXT } from "../../fiaon-global-bundesstaaten";
 import type { GlobalSeite } from "../typen";
 import { EIN_PRODUKT } from "../ein-produkt";
+// E-530 Korb A Teil 2 (25.11.2026): process and comparison no longer carry the head term in the title; fixed anchor to the service.
+import { QUELLEN_WISSEN_EN as Q } from "../fakten-en";
+import { STAND_A2, quelleA2, verweis } from "../e530-a2";
 
 const S = "2026-12-02";
 const ERSCHIENEN = "2026-09-24";
@@ -51,14 +54,14 @@ export const PREISE_UND_ABLAUF_EN: GlobalSeite[] = [
     schwester: "/business/ablauf",
     art: "preise",
     seo: {
-      titel: "How to form a US company: the six steps — FIAON Global",
-      beschreibung: "Forming a US company in six steps: what we do, what you choose and what you receive at each step — with the usual timings.",
+      titel: "Six steps to your own US LLC — FIAON Global",
+      beschreibung: "Six steps to your own US LLC: what we do, what you choose and what you receive at each step — with the usual timing of each step.",
     },
-    stand: S,
+    stand: STAND_A2,
     erschienen: ERSCHIENEN,
     kennung: "FG · 08",
     auge: "Fees and process · Process",
-    h1: "How a US company is formed.",
+    h1: "The route to your own US LLC.",
     h1b: "Six steps, one sequence.",
     lead: "Six steps, one dedicated contact: at every point you can see what we do and what follows next. Your portal shows the current status.",
     ziffern: [
@@ -113,6 +116,7 @@ export const PREISE_UND_ABLAUF_EN: GlobalSeite[] = [
         typ: "hinweis", id: "wissen", h2: "What you need to know",
         punkte: [...GLOBAL_PFLICHTHINWEIS.en, satz("S7", "en")],
       },
+      verweis("leistung", "en", "leistung"),
       { typ: "pakete", id: "mandat", h2: KARTE.h2, lead: KARTE.lead },
     ],
     fragen: [
@@ -122,6 +126,7 @@ export const PREISE_UND_ABLAUF_EN: GlobalSeite[] = [
       { f: "What do I have to do myself?", a: `You choose the name, upload your passport and sign the documents we present. ${satz("S2", "en")}` },
     ],
     weiter: ["/business/kosten", "/business/vergleich", "/business/us-firmengruendung", "/business/privatpersonen"].map(globalEnPfad),
+    quellen: [Q.ss4, Q.w7, quelleA2("delawareLlcGesetz", "en")],
   },
 
   // E-509 (12.11.2026): /en/business/package-finder is gone — the fee calculator /en/business/start is the new finder;
@@ -134,15 +139,15 @@ export const PREISE_UND_ABLAUF_EN: GlobalSeite[] = [
     schwester: "/business/vergleich",
     art: "preise",
     seo: {
-      titel: "Form a US company yourself or use a service? — FIAON Global",
+      titel: "Three routes to a US LLC compared — FIAON Global",
       beschreibung: "Form it yourself, use a formation service or choose FIAON Global: what each includes, who coordinates and who takes care of taxes and filings.",
     },
-    stand: S,
+    stand: STAND_A2,
     erschienen: ERSCHIENEN,
     kennung: "FG · 10",
     auge: "Fees and process · Comparison",
-    h1: "US LLC formation: yourself or a service.",
-    h1b: "Three routes compared.",
+    h1: "Three routes to a US LLC.",
+    h1b: "What each includes, who coordinates.",
     lead: "You can form a US company yourself, through a formation service or with FIAON Global. The difference lies not in the formation itself but in everything that follows: taxes, filings, accounts, cards — and who coordinates it all.",
     ziffern: [
       { wert: "3 routes", label: "yourself, formation service, FIAON Global" },
@@ -196,6 +201,7 @@ export const PREISE_UND_ABLAUF_EN: GlobalSeite[] = [
         // On every page that mentions financing: the sentence on what applies if it does not arrive (S7, with the start of the period, clause 4 and the lender).
         nach: `On financing: ${satz("S7", "en")}`,
       },
+      verweis("leistung", "en", "leistung"),
       { typ: "pakete", id: "mandat", h2: KARTE.h2, lead: KARTE.lead },
     ],
     fragen: [
@@ -204,5 +210,6 @@ export const PREISE_UND_ABLAUF_EN: GlobalSeite[] = [
       { f: "Does FIAON name its competitors?", a: "No. The comparison describes the usual offering on the market, not individual providers." },
     ],
     weiter: ["/business/kosten", "/business/ablauf", "/business/wissen/anbieter-pruefen", "/business/us-firmengruendung"].map(globalEnPfad),
+    quellen: [Q.i5472, Q.delawareAgent, quelleA2("ao10", "en")],
   },
 ];

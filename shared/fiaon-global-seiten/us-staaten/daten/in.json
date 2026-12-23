@@ -26,8 +26,8 @@
  },
  "express": {
   "ja": false,
-  "de": "Indiana verlangt keinen Aufpreis für Tempo, weil die meisten Anträge ohnehin zügig bearbeitet werden.",
-  "en": "Indiana charges no expedite fee because most filings are processed quickly anyway.",
+  "de": "Indiana verlangt keinen Eilzuschlag, weil die meisten Anträge ohnehin ohne Verzögerung bearbeitet werden.",
+  "en": "Indiana charges no expedite fee because most filings are processed without delay anyway.",
   "url": "https://www.in.gov/sos/business/files/Regulatory-Analysis-Business-Entity-LSA-25-155-OMB-2024-73R.pdf"
  },
  "veroeffentlichung": {
@@ -135,7 +135,7 @@
   ],
   "en": [
    "Imports through an ocean port, as Indiana is inland on Lake Michigan",
-   "Retail with very price-sensitive customers, given the 7% sales tax"
+   "Retail with narrow margins, given the 7% sales tax"
   ]
  },
  "besonderheit": {

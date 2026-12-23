@@ -13,7 +13,7 @@
   "usd": 800,
   "turnus": "jaehrlich",
   "name": "LLC Annual Tax",
-  "frist_de": "15. April; im ersten Jahr am 15. Tag des vierten Monats nach der Eintragung. Dazu alle zwei Jahre das Statement of Information für 20 $.",
+  "frist_de": "15. April; im ersten Jahr in der Mitte des vierten Monats nach der Eintragung. Dazu alle zwei Jahre das Statement of Information für 20 $.",
   "frist_en": "15 April; in the first year on the 15th day of the fourth month after filing. In addition, the Statement of Information for $20 every two years.",
   "verzug_de": "Fehlt das Statement of Information, kostet das 250 $ Strafe. Die 800 $ laufen weiter, bis die LLC gelöscht ist.",
   "verzug_en": "A missing Statement of Information costs a $250 penalty. The $800 continues until the LLC is cancelled.",
@@ -96,7 +96,7 @@
   ],
   "en": [
    "California is the largest market in the US, with more than $4.5 trillion of output a year.",
-   "Registration itself costs only $70, even for an LLC from another state.",
+   "Registration itself costs $70, even for an LLC from another state.",
    "If the first tax year begins on or after 1 January 2027, the annual tax is $400 instead of $800 in the first year.",
    "Anyone who cancels the LLC in its first year using the short form does not owe the $800 for that year.",
    "Software and IT is the strongest single sector for new projects by foreign companies: 525 since mid-2016."

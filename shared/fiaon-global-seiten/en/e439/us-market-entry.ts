@@ -42,11 +42,14 @@ import { EIN_PRODUKT } from "../../ein-produkt";
 import {
   FAKTEN_STAND_EN, IRS_EN, MARKT_EN, QUELLEN_IRS_EN, QUELLEN_RECHT_EN as R, QUELLEN_STAATEN_EN, QUELLEN_WISSEN_EN as Q, SCHWELLEN_EN, STAAT_EN,
 } from "../../fakten-en";
+// E-530 Korb A Teil 2 (25.11.2026): legal requirements here, costs on us-market-entry-costs — the two link to each other.
+import { STAND_A2, verweis } from "../../e530-a2";
 
 /** Date of first publication (E-439). */
 const S = "2026-10-27";
 /** Date of the last change in substance (E-510, language guide). */
-const STAND = "2026-12-02";
+// 25.11.2026 (E-530 Korb A Teil 2): title, H1 and the overview of the legal requirements.
+const STAND = STAND_A2;
 const KAPITAL_FREI = `${GLOBAL_KAPITAL_FREI.en.satz} ${GLOBAL_KAPITAL_FREI.en.steuer}`;
 const P = EIN_PRODUKT.en;
 /** Step 2 of the fixed narrative (language guide 2.3) — sentence and “your part” from the one source. */
@@ -72,6 +75,8 @@ const QUELLEN: Record<string, GlobalQuelle> = {
   fl2120596: { titel: "Florida Statutes 2026, § 212.0596 — taxation of remote sales", url: "https://www.flsenate.gov/Laws/Statutes/2026/212.0596" },
   marke211: { titel: "37 CFR 2.11 — requirement for representation of trademark applicants domiciled outside the US", url: "https://www.law.cornell.edu/cfr/text/37/2.11" },
   marke26: { titel: "37 CFR 2.6 — USPTO fees for trademark applications", url: "https://www.law.cornell.edu/cfr/text/37/2.6" },
+  // E-530 Korb A Teil 2 (25.11.2026, retrieved the same day): rights through use are local; nationwide rights come with registration.
+  markeUspto: { titel: "USPTO — Why register your trademark (common law rights and registration)", url: "https://www.uspto.gov/trademarks/basics/why-register-your-trademark" },
   i9: { titel: "USCIS — Form I-9, Employment Eligibility Verification", url: "https://www.uscis.gov/i-9" },
   p15: { titel: "IRS — Publication 15, Employer’s Tax Guide", url: "https://www.irs.gov/publications/p15" },
   vwp: { titel: "U.S. Customs and Border Protection — Visa Waiver Program", url: "https://www.cbp.gov/travel/international-visitors/visa-waiver-program" },
@@ -87,16 +92,16 @@ export const SEITE: GlobalSeite = {
   schwester: "/business/wissen/markteintritt-usa",
   art: "wissen",
   seo: {
-    titel: "US market entry: step by step — FIAON Global",
-    beschreibung: "US market entry for mid-sized companies: structure, state, account, tax in both countries, staff and financing — steps, costs and sources.",
+    titel: "US market entry: legal requirements — FIAON Global",
+    beschreibung: "US market entry: the legal requirements — company, state, tax IDs, filings, staff, visa. Step by step, with sources and the date they were checked.",
   },
   stand: STAND,
   erschienen: S,
   kennung: "FG · 48",
   auge: "Knowledge · US business consultancy",
   h1: "US market entry.",
-  h1b: "Ten steps, with costs and sources.",
-  lead: "A US market entry runs in ten steps, from the plan to financing. Each step is set out here with its duties, costs and sources. The closing section states what FIAON Global handles as a business consultancy for your US expansion.",
+  h1b: "The legal requirements in ten steps.",
+  lead: "A US market entry runs in ten steps, from the plan to financing. Each step is set out here with its duties and sources. The closing section states what FIAON Global handles as a business consultancy for your US expansion.",
   ziffern: [
     { wert: IRS_EN.koerperschaftsteuer, label: "federal tax on the profit of a US corporation" },
     { wert: "45 days", label: "deadline for the BE-13 filing after formation" },
@@ -131,11 +136,33 @@ export const SEITE: GlobalSeite = {
         { titel: "Formation", dauer: "start", text: "You file the formation with the state and appoint a registered agent with an address in the state; the agent receives official post. A lawyer drafts the company agreement: the LLC’s operating agreement or the bylaws. The state registers the company." },
         { titel: "Tax numbers", dauer: "with formation", text: "The EIN is the company’s tax number; the account and the filings require it. Where needed, the ITIN is added, your personal US tax number (Form W-7). Both are issued by the US tax authority, the IRS." },
         { titel: "Account and payment routes", dauer: "after the EIN", text: "The company applies for a business account with a US institution and sets up the payment routes for its US customers." },
-        { titel: "Contracts and trademark", dauer: "before the first sale", text: "Contracts follow US law, including those with your own GmbH. Your trademark is protected by registration with the US trademark office, the USPTO." },
+        { titel: "Contracts and trademark", dauer: "before the first sale", text: "Contracts follow US law, including those with your own GmbH. Registration with the US trademark office, the USPTO, protects your trademark nationwide." },
         { titel: "Staff", dauer: "with the first hire", text: "The employer verifies work authorisation, withholds and pays over payroll tax, and generally reports to the IRS every quarter." },
         { titel: "Tax and filings", dauer: "every year", text: "In the US: Form 5472, tax return and state fee, plus the one-off BE-13 filing. In Germany: the notification under section 138 AO and your tax return." },
         { titel: "Financing", dauer: "ongoing", text: "First the account and business credit cards, then supplier accounts and revenue, later a bank loan with collateral." },
       ],
+    },
+    {
+      // E-530 Korb A Teil 2 (25.11.2026): the target page for “US market entry legal requirements”; costs are on us-market-entry-costs.
+      typ: "tabelle", id: "recht", h2: "The legal requirements at a glance",
+      lead: "Which rules apply to a US market entry, at a glance — each with its legal basis. Whether a rule applies in your case is a legal question for a lawyer or a tax question for your tax adviser.",
+      kopf: ["Requirement", "What applies", "Legal basis"],
+      zeilen: [
+        ["Company", "LLC or corporation; formation and registration with the state", "Company law of the state"],
+        ["Registered agent", "Required in every state, with an address in the state", "State law (Delaware: Title 6, Chapter 18)"],
+        ["Second state", "Authority to do business before the company trades there (certificate of authority)", "Florida Statutes § 605.0902 (Florida as an example)"],
+        ["Tax IDs", "EIN for the company, with no IRS fee; an ITIN for individuals where needed (Form W-7)", "IRS"],
+        ["Business account", `The institution identifies the beneficial owners: every owner of ${SCHWELLEN_EN.eigentuemer} or more and one person who controls the company`, "31 CFR 1010.230"],
+        ["Annual US filing", "Form 5472 with a pro forma Form 1120, even in a year without revenue", "IRS, Instructions for Form 5472"],
+        ["Filing with the BEA", "BE-13 for a holding of 10 per cent or more of the voting rights, within forty-five calendar days", "15 CFR 801.7"],
+        ["Sales tax", "Each state with a sales tax sets its own thresholds; collection can be required without a presence in the state", "South Dakota v. Wayfair (2018)"],
+        ["Trademark", "Nationwide protection with registration at the USPTO; without it, only local rights through use. Applicants from abroad are represented by a US attorney admitted to practise before it", "USPTO; 37 CFR 2.11"],
+        ["Staff", "Establish each employee’s work authorisation (Form I-9), withhold payroll tax, generally report every quarter", "USCIS; IRS Publication 15"],
+        ["Entry", "Business visits with ESTA; anyone who manages the company on the ground long term needs a visa, such as the E-2", "CBP; USCIS"],
+        ["Investment review", "CFIUS reviews certain investments by foreign persons", "U.S. Department of the Treasury"],
+        ["Notification in Germany", "Notification of the foreign holding with the tax return", "Section 138(2) and (5) AO"],
+      ],
+      fuss: ["Details are in the sections below, sources at the end of the page. As of 25 November 2026."],
     },
     {
       typ: "text", id: "struktur", h2: "Structure and state: two decisions",
@@ -154,7 +181,7 @@ export const SEITE: GlobalSeite = {
       ],
     },
     {
-      typ: "tabelle", id: "kosten", h2: "Costs of a US market entry",
+      typ: "tabelle", id: "kosten", h2: "Fees: state, IRS, trademark office and providers",
       lead: "The table shows what the state, the IRS, the trademark office and the market charge. Your operating costs such as staff, rent and insurance come on top.",
       kopf: ["Cost item", "Amount", "Basis"],
       zeilen: [
@@ -171,12 +198,13 @@ export const SEITE: GlobalSeite = {
         "Not shown in the table: operating costs of your US company such as payroll, insurance, rent and sales tax registrations.",
       ],
     },
+    verweis("markteintrittKosten", "en", "budget"),
     {
       typ: "text", id: "steuern", h2: "Tax and filings in both countries",
       absaetze: [
         `In the US: two kinds of company report their transactions with related parties on Form 5472 every year. The first is an LLC wholly owned by a foreign person. The second is every US corporation in which a foreign person holds at least 25 per cent. The LLC files the form with a pro forma Form 1120, even in a year without revenue. Even payments by the owner to fund the formation count. With the calendar year as the tax year, the filing is due on ${IRS_EN.frist5472}. The penalty for a missed filing is ${IRS_EN.strafe5472} (IRS, as at ${FAKTEN_STAND_EN}).`,
         "A further filing, the BE-13, goes to the BEA (Bureau of Economic Analysis), the US statistics agency. It is mandatory where a foreign person forms or acquires a US business and holds at least 10 per cent of the voting rights in it. The deadline is 45 calendar days after formation or acquisition; the duty applies even without a request from the agency (15 CFR 801.7). The BEA requires the full report only where the costs exceed $40 million. At $40 million or less, the short claim for exemption is sufficient (BE-13 Claim for Exemption). By contrast, beneficial ownership (BOI) reporting to FinCEN ended permanently in August 2026 for companies formed in the US. Some checklists still list it as a duty.",
-        "If you sell to US customers, state sales tax is added. The basis is the Supreme Court’s decision in South Dakota v. Wayfair of 21 June 2018. Since then, states may also require the tax from sellers without a physical presence in the state. Florida obliges sellers to collect it if their taxable remote sales into Florida exceeded a total of $100,000 in the previous calendar year (section 212.0596 of the Florida Statutes). Each state sets its own thresholds.",
+        "If you sell to US customers, state sales tax is added. The basis is the Supreme Court’s decision in South Dakota v. Wayfair of 21 June 2018. Since then, states may also require the tax from sellers without a physical presence in the state. Florida obliges sellers to collect it if their taxable remote sales into Florida exceeded a total of $100,000 in the previous calendar year (section 212.0596 of the Florida Statutes). Each state with a sales tax sets its own thresholds.",
         "In Germany: anyone who forms a foreign company, or acquires an interest in one, must notify the tax office (section 138(2) of the German Fiscal Code, AO). You submit the notification with the tax return for the year of formation, no later than 14 months after the end of that year (section 138(5) AO). If the US company is a corporation whose registered office and place of management are outside Germany, this applies from a shareholding of 10 per cent or from acquisition costs of more than €150,000; anyone who first obtains a controlling influence reports regardless (section 138(2) no. 4 AO). If it is classified as a partnership, no threshold applies. Which country taxes which profits is governed by the double taxation agreement between Germany and the US. If your own GmbH supplies goods, software or services to the subsidiary, the prices must meet the arm’s length standard (section 1 of the German Foreign Tax Act, AStG). Austria and Switzerland have their own rules. Which rule applies in your case is a tax question for your tax adviser in your country of residence.",
       ],
     },
@@ -184,7 +212,7 @@ export const SEITE: GlobalSeite = {
       typ: "text", id: "personal", h2: "Contracts, trademark and staff: the essentials",
       absaetze: [
         "The US company concludes its contracts under US law: with customers, suppliers, landlords and sales partners. If your own GmbH supplies the subsidiary, the two also conclude a contract. The transactions between parent and subsidiary also belong on Form 5472. Contracts under US law are a matter for a US lawyer.",
-        "Your trademark is only protected once it is registered with the US Patent and Trademark Office (USPTO). A registered company name is not in itself a trademark. Applicants whose domicile or registered office is outside the US must be represented by an attorney admitted to practise before the USPTO (37 CFR 2.11). The basic fee is $350 per class for an electronic application (37 CFR 2.6). You therefore check the name before formation.",
+        "Nationwide protection for your trademark only comes with registration at the US Patent and Trademark Office (USPTO). Without registration, rights arise only through use and only where the mark is used (USPTO). A registered company name is not in itself a trademark. Applicants whose domicile or registered office is outside the US must be represented by an attorney admitted to practise before the USPTO (37 CFR 2.11). The basic fee is $350 per class for an electronic application (37 CFR 2.6). You therefore check the name before formation.",
         "Anyone who hires staff in the US becomes an employer there. For every hire, the employer verifies identity and work authorisation with Form I-9 (USCIS). The company withholds income tax and pays it over together with the Social Security and Medicare contributions. It generally reports quarterly on Form 941 and issues every employee a Form W-2 (IRS Publication 15). Payroll and employment law are matters for a payroll provider and an employment lawyer in the United States.",
         "For meetings, trade fairs and appointments, nationals of participating countries travel without a visa under the Visa Waiver Program. This applies to business stays of no more than 90 days. Whether they may travel this way is checked in advance through the electronic system ESTA (CBP). Anyone who wants to run the US company permanently from within the US needs a visa. For investors from treaty countries, the E-2 visa may be an option. It requires a substantial investment in a real and operating enterprise, made or in the process of being made, which the investor develops and directs (USCIS). Whether the E-2 visa is an option in your case is a legal question for an immigration lawyer.",
       ],
@@ -262,7 +290,7 @@ export const SEITE: GlobalSeite = {
       typ: "verzeichnis", id: "weiterlesen-etappen", h2: "Further reading by step",
       eintraege: [
         { pfad: "/en/business/knowledge/llc-vs-corporation", tag: "Structure" },
-        { pfad: "/en/business/ein-itin", tag: "Tax numbers" },
+        { pfad: "/en/business/ein-itin", tag: "EIN and ITIN" },
         { pfad: "/en/business/knowledge/us-bank-account-documents", tag: "Account" },
         { pfad: "/en/business/knowledge/form-5472", tag: "Filings" },
         { pfad: "/en/business/knowledge/us-financing-routes", tag: "Financing" },
@@ -292,7 +320,7 @@ export const SEITE: GlobalSeite = {
     { f: GLOBAL_KAPITAL_FREI.en.frage, a: GLOBAL_KAPITAL_FREI.en.antwort },
   ],
   paket: "global_banking",
-  weiter: ["/en/business/knowledge/subsidiary-or-branch", "/en/business/knowledge/us-llc-german-resident", "/en/business/knowledge/e2-visa-own-us-company", "/en/business/knowledge/us-funding-for-foreign-owned-companies", "/en/business/knowledge/posting-employees-to-the-us", "/en/business/us-states"],
+  weiter: ["/en/business/knowledge/subsidiary-or-branch", "/en/business/knowledge/us-market-entry-costs", "/en/business/knowledge/e2-visa-own-us-company", "/en/business/knowledge/us-funding-for-foreign-owned-companies", "/en/business/knowledge/posting-employees-to-the-us", "/en/business/us-states"],
   quellen: [
     QUELLEN.selectusa,
     QUELLEN.cfius,
@@ -328,6 +356,7 @@ export const SEITE: GlobalSeite = {
     QUELLEN.fl2120596,
     QUELLEN.marke211,
     QUELLEN.marke26,
+    QUELLEN.markeUspto,
     QUELLEN.i9,
     QUELLEN.p15,
     QUELLEN.vwp,

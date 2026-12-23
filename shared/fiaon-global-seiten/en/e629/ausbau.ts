@@ -47,10 +47,10 @@ export const GRUENDUNG_BLOECKE_EN: GlobalBlock[] = [
     ],
     fuss: [
       "State fees according to the official fee schedules. Registered agent and US accountant are customary market ranges, not official figures.",
-      "Under your engagement, the state fee, the registered agent and the first annual US filing are included in the first year.",
+      "With FIAON Global, the state fee, the registered agent and the first annual US filing are included in the first year.",
     ],
   },
-  { typ: "checkliste", id: "checkliste", h2: "Checklist to take away: US formation 2027", lead: "Every step, document and deadline on two pages, to print and tick off.", welche: "us-gruendung" },
+  { typ: "checkliste", id: "checkliste", h2: "Checklist to take away: US formation 2027", lead: "All steps, documents and deadlines on two pages, to print and tick off.", welche: "us-gruendung" },
   {
     typ: "text", id: "us-gmbh", h2: "A “US GmbH”: what the term means",
     absaetze: [
@@ -78,7 +78,7 @@ export const ITIN_BLOECKE_EN: GlobalBlock[] = [
       ["Line 1a", "The name exactly as in the passport and as it will appear on the US tax return"],
       ["Line 2", "The mailing address. The notice and your originals are returned there."],
       ["Line 3", "The residential address abroad, even if it is the same as line 2"],
-      ["Line 4", "The date of birth in the order month, day, year, together with the place of birth"],
+      ["Line 4", "The date of birth as month, day, year, together with the place of birth"],
       ["Lines 6a and 6b", "Citizenship written out in full and the tax number of your country of residence"],
       ["Line 6d", "Passport with number, issuing country, expiry date and date of entry. Without any previous entry, write “Never entered the United States”."],
       ["Signature", "Original, by the applicant in person"],

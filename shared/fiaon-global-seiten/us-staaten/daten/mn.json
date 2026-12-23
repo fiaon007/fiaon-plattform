@@ -26,7 +26,7 @@
  },
  "express": {
   "ja": true,
-  "de": "Der Online-Weg gilt schon als Eilbearbeitung und dauert meist zwei bis fünf Werktage. Vor Ort mit Termin bekommen Sie die Unterlagen sofort mit.",
+  "de": "Der Online-Weg gilt schon als Eilbearbeitung und dauert meist zwei bis fünf Werktage. Vor Ort mit Termin nehmen Sie die Unterlagen gleich mit.",
   "en": "Online filing already counts as expedited and usually takes two to five business days. In person, by appointment, you take the documents with you.",
   "url": "https://www.sos.mn.gov/business-liens/business-filing-and-certification-fee-schedule/"
  },
@@ -99,7 +99,7 @@
    "Online filings are usually completed in two to five business days, with no separate expedite fee.",
    "The minimum fee only applies from $1,280,000 of business in Minnesota.",
    "Medical technology and food are strong: Medtronic, the Mayo Clinic and Cargill are based there.",
-   "The deadline is the same for everyone: 31 December."
+   "The deadline is the same for every LLC: 31 December."
   ]
  },
  "nachteile": {
@@ -147,8 +147,8 @@
  "besonderheit": {
   "titel_de": "0 $ im Jahr, aber vergessen darf man es nicht",
   "titel_en": "$0 a year, but it must not be forgotten",
-  "de": "Die jährliche Meldung ist in Minnesota kostenlos und online schnell erledigt. Gerade deshalb wird sie leicht übersehen. Wer den 31. Dezember verpasst, dessen LLC wird vom Staat beendet. Die Rückkehr kostet online 85 $.",
-  "en": "The annual renewal in Minnesota is free and quickly done online. That is exactly why it is easily overlooked. If you miss 31 December, the state terminates the LLC. Bringing it back costs $85 online."
+  "de": "Die jährliche Meldung ist in Minnesota gebührenfrei und online erledigt. Gerade deshalb wird sie leicht übersehen. Wer den 31. Dezember verpasst, dessen LLC wird vom Staat beendet. Die Rückkehr kostet online 85 $.",
+  "en": "The annual renewal in Minnesota is free of charge and done online. That is exactly why it is easily overlooked. If you miss 31 December, the state terminates the LLC. Bringing it back costs $85 online."
  },
  "fragen": [
   {

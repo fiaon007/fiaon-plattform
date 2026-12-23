@@ -25,7 +25,7 @@ import { GLOBAL_WOERTER, GLOBAL_FUSS_WOERTER } from "@/i18n/global";
 import { GLOBAL_PAKETE, globalKapital, globalPaket, globalPreisText, type GlobalSchluessel } from "@shared/fiaon-global";
 import { globalStartPfad } from "@shared/fiaon-global-wege";
 import { GLOBAL_STANDORTE, GLOBAL_VERBUNDEN, GLOBAL_VERBUNDEN_EN, standortNachweis } from "@shared/fiaon-global-partner";
-import { GLOBAL_SEITE_WORTE } from "@shared/fiaon-global-seiten";
+import { GLOBAL_SEITE_WORTE } from "@shared/fiaon-global-seiten/kern";
 import { werbeEreignis } from "@/lib/werbung";
 
 type Sp = "de" | "en";

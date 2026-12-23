@@ -78,7 +78,7 @@ export const SEITE: GlobalSeite = {
         ["Register search", "icis.corp.delaware.gov", "search.sunbiz.org", "wyobiz.wyo.gov"],
       ],
       fuss: [
-        "The search in Delaware is free of charge and shows active and inactive entities. A result there says nothing about the current status.",
+        "The search in Delaware is free of charge and shows current and former entities. A result there says nothing about the current status.",
         "In Wyoming, reserving an LLC name falls under “Any Other Filing”; the line “Trade Name Reservation” ($30) applies to second names.",
       ],
     },

@@ -8,7 +8,7 @@
 // ═══════════════════════════════════════════════════════════════════════════
 import { readFileSync } from "node:fs";
 import path from "node:path";
-import { PDFDocument, PDFCheckBox, PDFTextField, StandardFonts } from "pdf-lib";
+import { PDFDocument, PDFCheckBox, PDFTextField, StandardFonts, type PDFFont } from "pdf-lib";
 import { IRS_FORMULARE, irsBelegung, type IrsBelegung } from "@shared/fiaon-global-irs";
 import type { FormularKontext } from "@shared/fiaon-global-us-dokumente";
 import { metadaten } from "./fiaon-global-pdf-satz";
@@ -21,6 +21,19 @@ export function irsVorlage(art: "irs_ss4" | "irs_8821"): Buffer {
 export async function irsFeldnamen(art: "irs_ss4" | "irs_8821"): Promise<Set<string>> {
   const pdf = await PDFDocument.load(irsVorlage(art));
   return new Set(pdf.getForm().getFields().map((f) => f.getName()));
+}
+
+/**
+ * Lange Werte kleiner, damit nichts abgeschnitten wird: mehrzeilig oder über 60 Zeichen 7 pt, sonst 9 pt —
+ * und einzeilig in halben Schritten herunter, bis der Text in die gemessene Feldbreite passt (nie unter 5 pt).
+ * Seit dem SS-4 12/2026 sind mehrere Felder nur noch halb so breit; pdf-lib schneidet Überstand stumm ab.
+ */
+function schriftgroesse(schrift: PDFFont, text: string, feld: PDFTextField): number {
+  if (text.includes("\n")) return 7;
+  let pt = text.length > 60 ? 7 : 9;
+  const platz = (feld.acroField.getWidgets()[0]?.getRectangle().width ?? Infinity) - 4;
+  while (pt > 5 && schrift.widthOfTextAtSize(text, pt) > platz) pt -= 0.5;
+  return pt;
 }
 
 /** Füllt das Formular. `flach`: Felder in die Seite einbrennen (Vorgabe ja). */
@@ -37,10 +50,9 @@ export async function irsFuellen(art: "irs_ss4" | "irs_8821", k: FormularKontext
       const text = String(f.wert);
       const max = feld.getMaxLength();
       feld.setText(max ? text.slice(0, max) : text);
-      // Lange Werte (Name und Anschrift) kleiner, damit nichts abgeschnitten wird.
       if (text.includes("\n")) feld.enableMultiline();
       // Schwarz statt der Vorgabefarbe der Vorlage — das Formular wird ausgedruckt und gefaxt.
-      feld.acroField.setDefaultAppearance(`/Helv ${text.length > 60 || text.includes("\n") ? 7 : 9} Tf 0 g`);
+      feld.acroField.setDefaultAppearance(`/Helv ${schriftgroesse(helv, text, feld)} Tf 0 g`);
     }
   }
   form.updateFieldAppearances(helv);

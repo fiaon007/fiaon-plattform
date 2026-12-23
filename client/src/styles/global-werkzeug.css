@@ -1,0 +1,187 @@
+/* ═══════════════════════════════════════════════════════════════════════════
+   DAS WERKZEUG IM KINO-GLAS (23.12.2026, E-530 auf dem Stand von E-533/E-542)
+   Baustein: components/site/global-seite/Werkzeug.tsx · Grundform: global-seiten.css (.fd-werkzeug)
+
+   Die Werkzeuge entstanden vor dem Kino-Glas und standen als flacher Kasten in der Kapitelplatte. Diese Schicht macht sie
+   zu einem Gegenstand aus Glas wie die Karteikarten: heller Kern, Lichtkante, weicher blauer Schatten; Name und Hauptzahl in
+   Newsreader, alles andere in der dünnen Schrift der Seite. Felder sind Kacheln, das Ergebnis ist eine eigene Platte.
+
+   Regeln der Kino-Schicht gelten hier mit (Kopf von global-kino.css):
+     1. Bewegt werden nur transform und opacity.
+     2. Kein eigenes backdrop-filter: Das Werkzeug liegt IN einer Glasplatte, eine zweite Unschärfe sähe man nicht,
+        bezahlte sie aber beim Scrollen.
+     3. Am Telefon untereinander, jede Tippfläche mindestens 44 px, nichts breiter als der Bildschirm.
+     4. „Weniger Bewegung“, Druck und Kontrastmodus: Endbild sofort.
+   Greift nur unter „kino“; ohne diese Klasse bleibt die Grundform.
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+/* ── 1 · Der Körper ─────────────────────────────────────────────────────── */
+html .fg.fg.fd.kino .fd-werkzeug {
+  --wz-serif: "Newsreader", "Iowan Old Style", "Palatino Linotype", Georgia, serif;
+  --wz-rand: clamp(18px, 2.6vw, 32px);
+  margin-top: clamp(24px, 2.6vw, 34px);
+  border: 1px solid #fff; border-radius: 28px;
+  background:
+    radial-gradient(90% 420px at 100% 0%, rgba(40, 141, 250, .17), rgba(40, 141, 250, 0) 70%),
+    linear-gradient(168deg, rgba(255, 255, 255, .95) 0%, rgba(247, 250, 255, .8) 100%);
+  box-shadow: var(--kn-licht), 0 2px 4px rgba(18, 40, 74, .04), 0 28px 56px -32px rgba(18, 40, 74, .32), 0 64px 110px -64px rgba(29, 78, 216, .52);
+  -webkit-backdrop-filter: none; backdrop-filter: none;
+}
+/* Lichtkante oben, wie an den Platten. */
+html .fg.fg.fd.kino .fd-werkzeug::before {
+  content: ""; position: absolute; z-index: 1; left: 10%; right: 10%; top: 0; height: 1px; pointer-events: none; transform-origin: center;
+  background: linear-gradient(90deg, rgba(111, 176, 255, 0), rgba(111, 176, 255, .95) 50%, rgba(111, 176, 255, 0));
+}
+
+/* ── 2 · Der Kopf: Marke, Name in Newsreader, die Linse ─────────────────── */
+html .fg.fg.fd.kino .fd-werkzeug-kopf {
+  position: relative; display: grid; justify-content: stretch; gap: 8px; overflow: hidden;
+  padding: clamp(22px, 2.6vw, 32px) calc(var(--wz-rand) + 92px) clamp(20px, 2.4vw, 28px) var(--wz-rand);
+  border-bottom-color: rgba(18, 40, 74, .08);
+}
+html .fg.fg.fd.kino .fd-werkzeug-kopf .marke { font-size: 11px; font-weight: 500; letter-spacing: .18em; color: var(--kn-blau); }
+html .fg.fg.fd.kino .fd-werkzeug-kopf b {
+  font: 300 clamp(24px, 2.5vw, 32px)/1.16 var(--wz-serif); letter-spacing: -.014em; color: var(--g-tinte); text-wrap: balance;
+}
+html .fg.fg.fd.kino .fd-werkzeug-linse {
+  position: absolute; right: calc(var(--wz-rand) - 26px); top: 50%; width: 118px; height: 118px; margin-top: -59px; overflow: visible; pointer-events: none;
+}
+html .fg.fg.fd.kino .fd-werkzeug-linse circle { fill: none; stroke: rgba(40, 141, 250, .34); stroke-width: 1; vector-effect: non-scaling-stroke; }
+html .fg.fg.fd.kino .fd-werkzeug-linse circle:nth-child(2) { fill: rgba(255, 255, 255, .5); stroke: rgba(255, 255, 255, .95); }
+html .fg.fg.fd.kino .fd-werkzeug-linse .punkt { fill: var(--kn-hell); stroke: none; }
+
+/* ── 3 · Die Teile ──────────────────────────────────────────────────────── */
+html .fg.fg.fd.kino .fd-werkzeug-teil { padding: clamp(22px, 2.6vw, 32px) var(--wz-rand); }
+html .fg.fg.fd.kino .fd-werkzeug-teil + .fd-werkzeug-teil { border-top-color: rgba(18, 40, 74, .08); }
+html .fg.fg.fd.kino .fd-werkzeug h3 {
+  margin: 0 0 18px; font: 300 21px/1.25 var(--wz-serif); letter-spacing: -.01em; text-transform: none; color: var(--g-tinte);
+}
+
+/* ── 4 · Die Felder ─────────────────────────────────────────────────────── */
+html .fg.fg.fd.kino .fd-werkzeug-felder { gap: 24px 20px; }
+html .fg.fg.fd.kino .fd-werkzeug-feld > label, html .fg.fg.fd.kino .fd-werkzeug-feld > legend { margin-bottom: 9px; font-size: 14.5px; font-weight: 400; letter-spacing: -.004em; color: var(--g-tinte); }
+html .fg.fg.fd.kino .fd-werkzeug-eingabe, html .fg.fg.fd.kino .fd-werkzeug-liste {
+  min-height: 54px; border: 1px solid rgba(18, 40, 74, .13); border-radius: 16px;
+  background: linear-gradient(180deg, #fff 0%, rgba(250, 252, 255, .92) 100%);
+  box-shadow: inset 0 1px 0 #fff, 0 1px 2px rgba(18, 40, 74, .05), 0 14px 26px -24px rgba(18, 40, 74, .42);
+}
+html .fg.fg.fd.kino .fd-werkzeug-eingabe input { height: 52px; border-radius: 16px; padding: 0 16px; font-size: 18px; font-weight: 300; letter-spacing: -.012em; }
+html .fg.fg.fd.kino .fd-werkzeug-eingabe .vor { padding-left: 16px; }
+html .fg.fg.fd.kino .fd-werkzeug-eingabe .nach { padding-right: 16px; }
+html .fg.fg.fd.kino .fd-werkzeug-liste {
+  padding: 0 44px 0 16px; font-size: 16px; -webkit-appearance: none; appearance: none;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4 6.2l4 4 4-4' fill='none' stroke='%231d4ed8' stroke-width='1.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat right 15px center / 16px 16px, linear-gradient(180deg, #fff 0%, rgba(250, 252, 255, .92) 100%);
+}
+html .fg.fg.fd.kino .fd-werkzeug-eingabe:focus-within, html .fg.fg.fd.kino .fd-werkzeug-liste:focus-visible {
+  border-color: var(--kn-blau); box-shadow: 0 0 0 4px rgba(40, 141, 250, .16), 0 18px 34px -24px rgba(29, 78, 216, .6);
+}
+html .fg.fg.fd.kino .fd-werkzeug-feld[data-fehler] .fd-werkzeug-eingabe { border-color: #b42318; box-shadow: 0 0 0 4px rgba(180, 35, 24, .1); }
+@media (hover: hover) {
+  html .fg.fg.fd.kino .fd-werkzeug-eingabe:hover:not(:focus-within), html .fg.fg.fd.kino .fd-werkzeug-liste:hover:not(:focus-visible), html .fg.fg.fd.kino .fd-werkzeug-haken > span:hover label { border-color: rgba(29, 78, 216, .34); }
+}
+/* Schalter: eine Glasrinne, die gewählte Fläche hebt sich mit Licht darunter. */
+html .fg.fg.fd.kino .fd-werkzeug-schalter {
+  gap: 4px; padding: 5px; border: 1px solid rgba(18, 40, 74, .07); border-radius: 18px;
+  background: linear-gradient(180deg, rgba(18, 40, 74, .065), rgba(18, 40, 74, .03));
+}
+html .fg.fg.fd.kino .fd-werkzeug-schalter label { min-height: 44px; padding: 0 20px; border-radius: 14px; font-size: 14.5px; }
+html .fg.fg.fd.kino .fd-werkzeug-schalter input:checked + label {
+  background: linear-gradient(180deg, #fff, #f6faff); color: var(--kn-blau);
+  box-shadow: inset 0 1px 0 #fff, 0 1px 2px rgba(18, 40, 74, .1), 0 14px 24px -14px rgba(29, 78, 216, .62);
+}
+html .fg.fg.fd.kino .fd-werkzeug-haken label { min-height: 46px; border-color: rgba(18, 40, 74, .13); border-radius: 14px; background: linear-gradient(180deg, #fff, rgba(250, 252, 255, .92)); box-shadow: inset 0 1px 0 #fff, 0 12px 22px -22px rgba(18, 40, 74, .42); }
+html .fg.fg.fd.kino .fd-werkzeug-haken input:checked + label { border-color: rgba(29, 78, 216, .42); background: linear-gradient(180deg, rgba(40, 141, 250, .13), rgba(40, 141, 250, .06)); }
+
+/* Ankreuzfelder untereinander auf gleicher Breite: lange Sätze lesen sich als Liste, nicht als ausgefranste Marken. */
+html .fg.fg.fd.kino .fd-werkzeug-haken > span { flex: 1 1 100%; }
+html .fg.fg.fd.kino .fd-werkzeug-haken label { width: 100%; gap: 12px; padding: 10px 16px 10px 14px; line-height: 1.45; }
+html .fg.fg.fd.kino .fd-werkzeug-haken label::before { flex: none; width: 18px; height: 18px; border-radius: 6px; }
+
+/* ── 5 · Das Ergebnis: eine eigene Platte im Körper ─────────────────────── */
+html .fg.fg.fd.kino .fd-werkzeug-ergebnis {
+  position: relative;
+  background: radial-gradient(120% 340px at 0% 0%, rgba(40, 141, 250, .11), rgba(40, 141, 250, 0) 62%), linear-gradient(180deg, rgba(255, 255, 255, .55), rgba(255, 255, 255, .1));
+}
+html .fg.fg.fd.kino .fd-werkzeug-ampel {
+  gap: 16px; margin-bottom: 8px; padding: 18px 20px; border: 1px solid #fff; border-radius: 20px;
+  background: var(--kn-kachel); box-shadow: var(--kn-kachel-schatten); font-size: 15px; line-height: 1.6;
+}
+html .fg.fg.fd.kino .fd-werkzeug-ampel > span > b { display: block; margin: 0 0 3px; font-size: 13px; font-weight: 500; letter-spacing: .01em; }
+/* Die Einschätzung als Ring mit Kern — die Farbe steht nur hier, das Wort steht immer daneben. */
+html .fg.fg.fd.kino .fd-werkzeug-ampel i {
+  --wz-ton: 31, 157, 107;
+  position: relative; width: 26px; height: 26px; margin-top: 1px; background: none; box-shadow: inset 0 0 0 1px rgba(var(--wz-ton), .5), 0 0 22px rgba(var(--wz-ton), .26);
+}
+html .fg.fg.fd.kino .fd-werkzeug-ampel.gelb i { --wz-ton: 217, 119, 6; }
+html .fg.fg.fd.kino .fd-werkzeug-ampel.rot i { --wz-ton: 194, 65, 12; }
+html .fg.fg.fd.kino .fd-werkzeug-ampel i::after { content: ""; position: absolute; inset: 8px; border-radius: 50%; background: rgb(var(--wz-ton)); }
+
+/* Die erste Zeile ist die Antwort: groß, in Newsreader. Kurze Werte als Zahl, lange als Satz. */
+html .fg.fg.fd.kino .fd-werkzeug-zeilen > div { padding: 14px 0; border-top-color: rgba(18, 40, 74, .08); }
+html .fg.fg.fd.kino .fd-werkzeug-zeilen > div.haupt { grid-template-columns: minmax(0, 1fr); gap: 8px; padding: 20px 0 22px; border-top: 0; }
+html .fg.fg.fd.kino .fd-werkzeug-zeilen > div.haupt dt { font-size: 13.5px; color: var(--g-leise); }
+html .fg.fg.fd.kino .fd-werkzeug-zeilen > div.haupt dd b { display: block; font: 300 clamp(22px, 2.3vw, 27px)/1.26 var(--wz-serif); letter-spacing: -.012em; font-variant-numeric: lining-nums; text-wrap: balance; }
+html .fg.fg.fd.kino .fd-werkzeug-zeilen > div.haupt.zahl dd b { font-size: clamp(40px, 5.4vw, 60px); line-height: 1.04; letter-spacing: -.03em; color: var(--kn-blau); }
+html .fg.fg.fd.kino .fd-werkzeug-zeilen > div.haupt dd b small { font-size: .46em; letter-spacing: -.01em; white-space: nowrap; color: var(--g-leise); }
+html .fg.fg.fd.kino .fd-werkzeug-zeilen > div.haupt dd span { margin-top: 8px; font-size: 13.5px; line-height: 1.5; }
+html .fg.fg.fd.kino .fd-werkzeug-zeilen dt { font-size: 14.5px; }
+html .fg.fg.fd.kino .fd-werkzeug-zeilen dd { font-size: 15px; }
+html .fg.fg.fd.kino .fd-werkzeug-zeilen dd b { font-weight: 400; }
+html .fg.fg.fd.kino .fd-werkzeug-zeilen dd span { font-size: 13px; }
+/* Kleine Tabellen (höchstens vier Spalten) passen ganz in die Platte: Die letzte Spalte ist oft die Aussage („maßgeblich“). */
+@media (min-width: 561px) {
+  html .fg.fg.fd.kino .fd-werkzeug .fd-werkzeug-tabelle table:not(:has(th:nth-child(5))) { min-width: 0; font-size: 13.5px; }
+  html .fg.fg.fd.kino .fd-werkzeug .fd-werkzeug-tabelle table:not(:has(th:nth-child(5))) :is(th, td) { padding-left: 11px; padding-right: 11px; hyphens: manual; }
+  html .fg.fg.fd.kino .fd-werkzeug .fd-werkzeug-tabelle table:not(:has(th:nth-child(5))) th { font-size: 11px; letter-spacing: .02em; }
+}
+/* „15. April 2027“, „Zeile 14b“: Die erste Spalte bricht nie nach jedem Wort. */
+@media (min-width: 561px) { html .fg.fg.fd.kino .fd-werkzeug .fd-werkzeug-tabelle tbody td:first-child { min-width: 104px; } }
+html .fg.fg.fd.kino .fd-werkzeug-hinweise { gap: 8px; margin-top: 22px; }
+
+/* Termine als kleine Glaszeilen: das Datum in Newsreader. */
+html .fg.fg.fd.kino .fd-werkzeug-termine { margin-top: 30px; }
+html .fg.fg.fd.kino .fd-werkzeug-termine ol { gap: 8px; }
+html .fg.fg.fd.kino .fd-werkzeug-termine li {
+  align-items: baseline; padding: 14px 18px; border: 1px solid #fff; border-radius: 16px; background: var(--kn-kachel);
+  box-shadow: inset 0 1px 0 #fff, 0 1px 2px rgba(18, 40, 74, .05), 0 16px 28px -26px rgba(18, 40, 74, .4); font-size: 14.5px;
+}
+html .fg.fg.fd.kino .fd-werkzeug-termine time { font: 400 16.5px/1.35 var(--wz-serif); font-variant-numeric: lining-nums; color: var(--kn-blau); }
+html .fg.fg.fd.kino .fd-werkzeug-kalender { margin-top: 20px; }
+html .fg.fg.fd.kino .fd-werkzeug-kalender .fg-knopf { min-height: 48px; }
+html .fg.fg.fd.kino .fd-werkzeug-fuss { padding: 16px var(--wz-rand); border-top-color: rgba(18, 40, 74, .08); background: rgba(236, 244, 255, .5); }
+
+/* ── 6 · Auftritt: Die Teile folgen ihrer Kapitelplatte (data-an am Abschnitt), einmal ─────────── */
+html .fg.fg.fd.kino .fd-abschnitt[data-an="1"] .fd-werkzeug { animation: wz-auf 1.1s var(--kn-aus) .3s backwards; }
+html .fg.fg.fd.kino .fd-abschnitt[data-an="1"] .fd-werkzeug::before { animation: wz-licht 1.5s var(--kn-aus) .62s backwards; }
+html .fg.fg.fd.kino .fd-abschnitt[data-an="1"] .fd-werkzeug-linse { animation: wz-linse 1.9s var(--kn-aus) .42s backwards; transform-origin: 50% 50%; }
+html .fg.fg.fd.kino .fd-abschnitt[data-an="1"] .fd-werkzeug-ampel i { animation: wz-ring .9s var(--kn-feder) .9s backwards; }
+@keyframes wz-auf { from { opacity: 0; transform: translate3d(0, 34px, 0); } }
+@keyframes wz-licht { from { transform: scaleX(0); } }
+@keyframes wz-linse { from { opacity: 0; transform: rotate(-150deg) scale(.72); } }
+@keyframes wz-ring { from { opacity: 0; transform: scale(.4); } }
+
+/* ── 7 · Telefon ────────────────────────────────────────────────────────── */
+@media (max-width: 720px) {
+  html .fg.fg.fd.kino .fd-werkzeug { margin-left: -8px; margin-right: -8px; border-radius: 24px; background: linear-gradient(168deg, #fff 0%, #f7faff 100%); }
+  html .fg.fg.fd.kino .fd-werkzeug-kopf { padding-right: calc(var(--wz-rand) + 54px); }
+  html .fg.fg.fd.kino .fd-werkzeug-linse { width: 84px; height: 84px; margin-top: -42px; right: -24px; }
+  html .fg.fg.fd.kino .fd-werkzeug-schalter { border-radius: 16px; }
+  html .fg.fg.fd.kino .fd-werkzeug-schalter label { padding: 8px 12px; border-radius: 12px; text-align: center; }
+  html .fg.fg.fd.kino .fd-werkzeug-ampel { gap: 13px; padding: 16px; }
+}
+
+/* ── 8 · Weniger Bewegung, Kontrast, Druck ──────────────────────────────── */
+@media (prefers-reduced-motion: reduce) {
+  html .fg.fg.fd.kino .fd-abschnitt[data-an="1"] :is(.fd-werkzeug, .fd-werkzeug-linse, .fd-werkzeug-ampel i),
+  html .fg.fg.fd.kino .fd-abschnitt[data-an="1"] .fd-werkzeug::before { animation: none; }
+}
+@media (forced-colors: active) {
+  html .fg.fg.fd.kino .fd-werkzeug-liste { -webkit-appearance: auto; appearance: auto; }
+  html .fg.fg.fd.kino .fd-werkzeug-ampel i::after { background: CanvasText; }
+  html .fg.fg.fd.kino .fd-werkzeug-schalter input:checked + label { outline: 2px solid Highlight; }
+}
+@media print {
+  html .fg.fg.fd.kino .fd-werkzeug { margin-left: 0; margin-right: 0; background: #fff; box-shadow: none; border: 1px solid #cdd5e0; animation: none; break-inside: auto; }
+  html .fg.fg.fd.kino .fd-werkzeug-linse { display: none; }
+  html .fg.fg.fd.kino :is(.fd-werkzeug-ampel, .fd-werkzeug-termine li) { box-shadow: none; border-color: #e3e7ee; break-inside: avoid; }
+}

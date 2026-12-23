@@ -36,13 +36,16 @@ import type { GlobalSeite, GlobalQuelle } from "../../typen";
 import { GLOBAL_PFLICHTHINWEIS, GLOBAL_KAPITAL_FREI } from "../../../fiaon-global";
 import { GELD_ZURUECK, SAETZE_BETRAEGE, SCHRITTE_KOPF, beleg, satz, sechsSchritte, weitererSatz } from "../../../fiaon-global-saetze";
 import { EIN_PRODUKT } from "../../ein-produkt";
-import { FIAON_FIRMA as F, hotlinesText } from "../../../fiaon-firma";
+import { FIAON_FIRMA as F, fiaonVerwechslung, hotlinesText } from "../../../fiaon-firma";
+// E-530 Korb A Teil 2 (25.11.2026): the disambiguation sentence visible in the facts box — word for word as in the structured data
+// (disambiguatingDescription), the same names as in /llms.txt; one source: shared/fiaon-firma.ts and the founder’s name as a link to his page.
+import { GRUENDER_BLOCK_H2, STAND_A2, gruenderKarte } from "../../e530-a2";
 import { QUELLEN_WISSEN_EN as Q, QUELLEN_STAATEN_EN, QUELLEN_RECHT_EN as R, IRS_EN } from "../../fakten-en";
 
 /** Day of first publication (E-439). */
 const S = "2026-10-27";
 /** Day of the last change in substance (E-510, style guide) — first published remains 27 October. */
-const STAND = "2026-12-02";
+const STAND = STAND_A2;
 const P = EIN_PRODUKT.en;
 /** The amounts from the price source — never typed. */
 const B = SAETZE_BETRAEGE.en;
@@ -136,6 +139,7 @@ export const SEITE: GlobalSeite = {
         ["Engagement", `One engagement: ${P.name}`],
         ["Fees", HONORAR],
         ["Contact", `${F.email} · ${hotlinesText("en")}`],
+        ["Similar names", fiaonVerwechslung("en")],
       ],
       fuss: [`Register details as shown at Companies House, retrieved on 27 October 2026. ${beleg("honorarVorab", "en")}`],
     },
@@ -239,6 +243,12 @@ export const SEITE: GlobalSeite = {
         "the responsibilities: this page and your agreement state who does what",
       ],
       nach: "You can check the same points with any provider.",
+    },
+    {
+      // E-530 Korb A Teil 2 (25.11.2026): the director’s name (in the facts box and the “management” point above) links to the founder
+      // page (A3). The template sets no links inside table cells or lists — hence a card, right here.
+      typ: "karten", id: "geschaeftsfuehrung", h2: GRUENDER_BLOCK_H2.en, spalten: 2,
+      karten: [gruenderKarte("en")],
     },
     {
       typ: "zitat", id: "kurzprofil",

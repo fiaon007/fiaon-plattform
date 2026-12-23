@@ -125,7 +125,7 @@ export function staatenUebersicht(sp: StaatSprache): GlobalSeite {
       ? [
           { f: "Which US state is cheapest for an LLC?", a: `Measured by state fees over five years, ${staatKurzname(billig[0], sp)} comes first: ${usd(billig[0].gruendung, sp)} to form and ${laufendText(billig[0], sp)}. If you work in another state, its registration and fees are added.` },
           { f: "Which US states have no income tax?", a: `${reihe(namen(ohneEst, sp), sp)} levy no personal income tax on wages. For an owner who lives abroad this rarely changes anything, because tax liability in the country of residence remains.` },
-          { f: "Which US states have no sales tax?", a: `${reihe(namen(ohneUst, sp), sp)} levy no statewide sales tax. In Alaska, local authorities may charge their own.` },
+          { f: "In which US states can you sell without a statewide sales tax?", a: `${reihe(namen(ohneUst, sp), sp)} levy no statewide sales tax. In Alaska, local authorities may charge their own.` },
           { f: "Do I have to form the LLC where my customers are?", a: "No. An online business with no office, warehouse or staff in a state can usually sell there without forming a company there. Sales tax is a separate matter: it follows the customer." },
           { f: "Can I form an LLC in any state without living there?", a: "Yes. Residence in the state is not a requirement. Each state does ask for a registered agent with a physical address there." },
         ]

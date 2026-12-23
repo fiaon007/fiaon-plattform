@@ -30,6 +30,7 @@
 // ═══════════════════════════════════════════════════════════════════════════
 import type { ChecklistenId } from "../fiaon-global-checklisten-karte";
 import type { GlobalSchluessel } from "../fiaon-global";
+import type { WerkzeugKey } from "./werkzeuge";
 
 /** Welche Art Seite — steuert Vorlage, Brotkrumen und strukturierte Daten. */
 export type GlobalSeitenArt =
@@ -47,6 +48,21 @@ export type GlobalSeitenArt =
 export type { MenueGruppe } from "../fiaon-global-menue";
 
 export interface GlobalQuelle { titel: string; url: string }
+
+/**
+ * Ein Eintrag im Baustein „verzeichnis“. Ohne eigene Angaben zeigt er die der Zielseite: Kopfzeile = auge, Titel = h1 + h1b,
+ * Text = seo.beschreibung (verzeichnisEintragSicht in ./index.ts — dieselbe Ansicht für Browser und Vorab-HTML).
+ * E-530 (25.11.2026): Eine Seite mit freigegebenem Wortlaut (die Personenseite /justin-schwarzott) setzt `titel` und
+ * `text: null` (keine Textzeile) — sonst stünden fremde Sätze der Zielseiten auf ihr, die nie freigegeben wurden.
+ */
+export interface VerzeichnisEintrag {
+  pfad: string;
+  tag?: string;
+  /** Eigener Titel statt h1 + h1b der Zielseite. */
+  titel?: string;
+  /** Eigener Text statt seo.beschreibung der Zielseite; null = keine Textzeile. */
+  text?: string | null;
+}
 
 /** Die Bausteine einer Seite — jeder mit eigener Gestaltung in global-seite.tsx. */
 export type GlobalBlock =
@@ -74,7 +90,7 @@ export type GlobalBlock =
   /** Der Paket-Finder (Werkzeug). */
   | { typ: "finder"; id: string; h2: string; lead?: string }
   /** Verzeichnis von Seiten (Wissen, Fragen). */
-  | { typ: "verzeichnis"; id: string; h2: string; lead?: string; eintraege: { pfad: string; tag?: string }[] }
+  | { typ: "verzeichnis"; id: string; h2: string; lead?: string; eintraege: VerzeichnisEintrag[] }
   /** E-629 (23.12.2026): Vorteile und Nachteile nebeneinander — zwei Listen mit eigener Überschrift. */
   | { typ: "fuerwider"; id: string; h2: string; lead?: string; plus: { titel: string; punkte: string[] }; minus: { titel: string; punkte: string[] } }
   /** E-629: Karte, Filter und Tabelle aller 51 US-Staaten (Daten aus us-staaten/liste.ts). */
@@ -88,7 +104,14 @@ export type GlobalBlock =
    * NUR zur Laufzeit im Browser (global-seite.tsx → RedaktionsArtikel), nie im Register — dort gilt jeder Satz
    * einzeln geprüft und zweisprachig gleich gebaut.
    */
-  | { typ: "html"; id: string; h2: string; html: string };
+  | { typ: "html"; id: string; h2: string; html: string }
+  /**
+   * E-530 (25.11.2026): ein interaktives Werkzeug (Rechner, Prüfer) auf einer Ratgeberseite. Felder, Rechnung und
+   * Ergebnistexte stehen im Modul shared/fiaon-global-seiten/werkzeuge/<rechner>.ts (DE und EN) — hier nur Überschrift,
+   * Einleitung und Name/Beschreibung für den Datenblock (WebApplication). Beim Laden zeigt die Seite das Ergebnis der
+   * festen Beispiel-Eingabe; dasselbe steht im Vorab-HTML (werkzeugAlsText).
+   */
+  | { typ: "werkzeug"; id: string; h2: string; lead?: string; rechner: WerkzeugKey; name: string; beschreibung: string };
 
 export interface GlobalSeite {
   /** Adresse, z. B. /business/us-firmengruendung (englisch: /en/business/us-company-formation). */

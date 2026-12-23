@@ -27,7 +27,7 @@
  "express": {
   "ja": true,
   "de": "Zusätzlich zur Gebühr: 100 $ für denselben Tag, 300 $ für drei Stunden, 1.000 $ für eine Stunde. Per Post ist der Eilweg nicht möglich.",
-  "en": "On top of the filing fee: $100 for the same day, $300 for three hours, $1,000 for one hour. The fast track is not available by post.",
+  "en": "On top of the filing fee: $100 for the same day, $300 for three hours, $1,000 for one hour. Expedited handling is not available by post.",
   "url": "https://www.pa.gov/agencies/dos/programs/business/fees-and-payments"
  },
  "veroeffentlichung": {
@@ -96,7 +96,7 @@
    "180 deutsche Firmen mit 747 Standorten sind schon im Staat."
   ],
   "en": [
-   "Only $7 a year for the annual report, which you can file online yourself.",
+   "$7 a year for the annual report, which you can file online yourself.",
    "The rate for corporations falls every year: 7.49% in 2026, 6.99% in 2027, 4.99% from 2031.",
    "Income tax has a single flat rate of 3.07%.",
    "An LLC needs no newspaper notice, unlike a corporation.",

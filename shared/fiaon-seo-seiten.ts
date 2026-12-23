@@ -78,6 +78,10 @@ const HOTLINES_EN = hotlinesSatz("en");
 const START_BILD = ogBusinessBild("/"), START_BILD_EN = ogBusinessBild("/en");
 const START_BILD_DE: Pick<SeoSeite, "bild" | "bildAlt"> = START_BILD ? { bild: START_BILD.url, bildAlt: START_BILD.alt } : {};
 const START_BILD_ENG: Pick<SeoSeite, "bild" | "bildAlt"> = START_BILD_EN ? { bild: START_BILD_EN.url, bildAlt: START_BILD_EN.alt } : {};
+// E-530 (25.11.2026): die Personenseite des Gründers — hier nur der Kopf; Korpus, FAQ und Datenblock trägt der Server ein.
+import { GRUENDER_KOPF, GRUENDER_PFAD, GRUENDER_STAND, GRUENDER_ERSCHIENEN } from "./fiaon-gruender";
+// E-530 Korb A Teil 2 (25.11.2026): der Abschnitt „Nach Thema“ der Startseite — kleine Datei ohne Importe (lädt jeder Browser).
+import { START_THEMEN, START_THEMEN_SICHTBAR, startThemenLinks, startThemenZeile } from "./fiaon-global-seiten/startseite-themen";
 
 const AUSK_EINZELN = euroText(AUSKUNFT_PREISE_CENTS.privat.einzeln);
 const AUSK_MIT_PAKET = euroText(AUSKUNFT_PREISE_CENTS.privat.mitAbo);
@@ -109,8 +113,15 @@ export interface SeoAbschnitt {
    * kein JavaScript aus und zitieren Tabellen am liebsten. Gibt es sie, rendert der Korpus sie statt `punkte`.
    */
   tabelle?: { kopf: string[]; zeilen: string[][]; fuss?: string[] };
-  /** 27.10.2026 (E-439): Verlinkte Einträge (Verzeichnisse) — im Vorab-HTML als <a href>, nicht nur als Text. */
-  links?: { pfad: string; text: string }[];
+  /**
+   * 27.10.2026 (E-439): Verlinkte Einträge (Verzeichnisse) — im Vorab-HTML als <a href>, nicht nur als Text.
+   * E-530 Korb A2 (A8): `zusatz` = die Zeile, die der Besucher unter dem Link sieht; der Vorrenderer schreibt sie hinter den
+   * Link („Name – Zusatz“), der Linktext bleibt der Name. Neben einer Tabelle stehen die Links unter ihr (Werkzeug: Wege aus
+   * dem Zitier-Kasten).
+   */
+  links?: { pfad: string; text: string; zusatz?: string }[];
+  /** E-530 Korb A2 (A8): fester Anker des Abschnitts (<section id>) — beim Werkzeug #werkzeug / #tool, wie im Browser. */
+  anker?: string;
 }
 
 export interface SeoSeite {
@@ -141,12 +152,22 @@ export interface SeoSeite {
   prio: number;
   /** Name des Werkzeugs → WebApplication-Markup. */
   werkzeug?: string;
+  /**
+   * E-530 (25.11.2026): Werkzeuge IN einer Seite (Baustein „werkzeug“ der Global-Ratgeber) — je eines ein
+   * WebApplication-Knoten mit @id <url>#<id>, den der Article über hasPart nennt (server/lib/fiaon-seiten-seo.ts).
+   */
+  werkzeuge?: { id: string; name: string; beschreibung: string }[];
   /** Bild für Open Graph, falls die Seite ein eigenes hat. */
   bild?: string;
   /** 27.10.2026 (E-439): Quellen Dritter — im Vorab-HTML als verlinkte Liste (sonst nur per JavaScript sichtbar). */
   quellen?: { titel: string; url: string }[];
   /** Alternativtext zum Vorschaubild (E-439) — fehlt = Titel der Seite, nie der Werbesatz aus index.html. */
   bildAlt?: string;
+  /**
+   * E-530 (25.11.2026): Ein Porträt, das die Seite sichtbar zeigt (Personenseite) — im Vorab-HTML als <figure> mit dem
+   * Hinweis am Bild (KI-Kennzeichnung), derselbe wie auf der gerenderten Seite.
+   */
+  portraet?: { src: string; alt: string; hinweis: string; breite: number; hoehe: number };
   /** Die Seite hat einen eigenen Vorrenderer (Ratgeber) — Tabelle liefert nur Titel/Beschreibung für den Client. */
   eigenerVorrenderer?: boolean;
   // ── Zweisprachigkeit (02.09.2026, shared/fiaon-sprache.ts) ──────────────
@@ -478,6 +499,11 @@ function startAbschnitte(sp: SatzSprache): SeoAbschnitt[] {
         `${W.rolleTitel[3]}: ${weitererSatz("ROLLEN", sp)}`,
       ],
     },
+    // E-530 Korb A Teil 2 (25.11.2026, A7a): „Nach Thema“ — zwölf Fachseiten mit eigenem Ankertext, wortgleich mit der Seite
+    // (dieselbe Quelle wie client/src/components/site/global/GlobalThemen.tsx; steht dort vor dem Erstgespräch). Der Text nennt
+    // Augenzeile und die beiden Gruppentitel, die der Besucher über den Links sieht (Regel 1: der Korpus zeigt, was die Seite zeigt).
+    // 23.12.2026: ausgeschaltet, solange die Startseite neu gewählt wird (START_THEMEN_SICHTBAR) — dann fehlt er auch hier.
+    ...(START_THEMEN_SICHTBAR ? [{ h2: START_THEMEN[sp].h2, text: startThemenZeile(sp), links: startThemenLinks(sp) }] : []),
     { h2: W.gespraechH2, text: W.gespraech },
     // Die Fragen selbst hängt der Vorrenderer aus shared/fiaon-seo-fragen.ts an (Regel 2) — hier Überschrift und Verweis der Seite.
     { h2: W.fragenH2, text: "", links: [{ pfad: "/business/fragen", text: W.fragenAlle }] },
@@ -605,6 +631,8 @@ export const SEO_SEITEN: Record<string, SeoSeite> = {
   // Abschnitte, die die Seite nicht mehr zeigt („Ein Mandat. Alles darin.“, „Stellen Sie es selbst zusammen.“,
   // „Ein Ansprechpartner statt acht Anlaufstellen.“, „Was Sie vor dem Auftrag wissen müssen“, „Erst sprechen, dann
   // entscheiden.“). Die Hinweise vom 06.10. oben beschreiben diesen früheren Stand.
+  // 25.11.2026 (E-530 Korb A Teil 2): Stand hoch — der neue Abschnitt „Nach Thema“ (zwölf Fachseiten) ist neuer Inhalt; lastmod
+  // der Sitemap und IndexNow lesen diesen Wert (vorher 2026-11-13).
   "/": {
     pfad: "/", art: "start", stand: "2026-12-02", prio: 1.0,
     // 23.09.2026 (E-232): eigenes Vorschaubild — bis heute zeigte jede geteilte Business-Seite „Das Betriebssystem für Bonität“.
@@ -1038,6 +1066,28 @@ export const SEO_SEITEN: Record<string, SeoSeite> = {
       lead: SERIOES_KOPF.en.lead,
       weiter: ["/en/business/what-is-fiaon-global", "/en/business/costs", "/en/business/process", "/en/business/faq"],
       krumen: [{ name: SERIOES_KOPF.en.krume, pfad: SERIOES_PFAD.en }],
+    },
+  },
+  // 25.11.2026 (E-530): die Personenseite des Gründers — für die Suche nach seinem Namen und für KI-Suchen die eine Heimat
+  // der Person (Entity Home). Ganz im Rahmen von FIAON Global (istBusinessPfad). Hier stehen Kopf, Sprachpaar und Sitemap;
+  // Abschnitte, FAQ, Porträt und den Datenblock (ProfilePage + Person) trägt der Server aus shared/fiaon-gruender-seite.ts ein.
+  [GRUENDER_PFAD.de]: {
+    pfad: GRUENDER_PFAD.de, art: "unternehmen", stand: GRUENDER_STAND, erschienen: GRUENDER_ERSCHIENEN, prio: 0.7, bild: GLOBAL_BILD,
+    titel: GRUENDER_KOPF.de.titel,
+    beschreibung: GRUENDER_KOPF.de.beschreibung,
+    h1: `${GRUENDER_KOPF.de.h1} — ${GRUENDER_KOPF.de.h1b}`,
+    lead: GRUENDER_KOPF.de.lead,
+    quellen: [{ titel: "Companies House (England and Wales): FIAON LTD, Nr. 17318250", url: COMPANIES_HOUSE_URL }],
+    weiter: ["/", "/business/was-ist-fiaon-global", "/business/wissen", "/business/us-firmengruendung"],
+    krumen: [{ name: GRUENDER_KOPF.de.krume, pfad: GRUENDER_PFAD.de }],
+    en: {
+      pfad: GRUENDER_PFAD.en, bild: GLOBAL_BILD_EN,
+      titel: GRUENDER_KOPF.en.titel,
+      beschreibung: GRUENDER_KOPF.en.beschreibung,
+      h1: `${GRUENDER_KOPF.en.h1} — ${GRUENDER_KOPF.en.h1b}`,
+      lead: GRUENDER_KOPF.en.lead,
+      weiter: ["/en", "/en/business/what-is-fiaon-global", "/en/business/knowledge", "/en/business/us-company-formation"],
+      krumen: [{ name: GRUENDER_KOPF.en.krume, pfad: GRUENDER_PFAD.en }],
     },
   },
 

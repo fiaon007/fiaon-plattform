@@ -24,7 +24,9 @@ import {
   beleg, satz, weitererSatz, type Schritt, type SchrittNr,
 } from "../../fiaon-global-saetze";
 import { EIN_PRODUKT } from "../ein-produkt";
-import { IRS_EN, QUELLEN_RECHT_EN } from "../fakten-en";
+import { IRS_EN, QUELLEN_RECHT_EN, QUELLEN_WISSEN_EN as Q } from "../fakten-en";
+// E-530 Korb A Teil 2 (25.11.2026): fixed anchor text to the tax ID page, official sources for account, cards and Miami.
+import { STAND_A2, quelleA2, verweis } from "../e530-a2";
 import type { GlobalSeite } from "../typen";
 import { GRUENDUNG_BLOECKE_EN, GRUENDUNG_FRAGEN_EN } from "./e629/ausbau";
 
@@ -200,10 +202,10 @@ export const LEISTUNGEN_EN: GlobalSeite[] = [
       titel: "Apply for an EIN and ITIN as a non-resident — FIAON Global",
       beschreibung: "EIN for your US company, ITIN for you personally: we prepare both applications in full and file them on your behalf.",
     },
-    stand: S,
+    stand: STAND_A2,
     erschienen: ERSCHIENEN,
     kennung: "FG · 02",
-    auge: "Service · US tax identification numbers",
+    auge: "Service · EIN and ITIN",
     h1: "EIN and ITIN.",
     h1b: "Prepared and filed.",
     lead: "The EIN is the tax identification number of your US company, the ITIN your personal US tax identification number. We prepare both applications and file them; the ITIN following our ITIN check. We follow both applications through until the IRS issues its notice.",
@@ -274,6 +276,7 @@ export const LEISTUNGEN_EN: GlobalSeite[] = [
           "The ITIN is a tax number — generally the prerequisite for a card issuer to assess your card application.",
         ],
       },
+      verweis("steuernummer", "en", "welche-nummer"),
       { typ: "paket", id: "mandat", h2: KARTE_H2, lead: "The EIN and ITIN applications are part of your engagement.", paket: "global_struktur" },
     ],
     fragen: [
@@ -285,7 +288,7 @@ export const LEISTUNGEN_EN: GlobalSeite[] = [
       { f: "How long does it take to get an ITIN?", a: "According to the IRS, about seven weeks; between mid-January and the end of April and for applications from abroad, nine to eleven weeks. We file a complete application, because incomplete applications delay processing." },
     ],
     paket: "global_struktur",
-    weiter: ["/en/business/knowledge/applying-for-an-ein", "/en/business/knowledge/applying-for-an-itin", "/en/business/us-company-formation", "/en/business/us-compliance"],
+    weiter: ["/en/business/knowledge/applying-for-an-ein", "/en/business/knowledge/applying-for-an-itin", "/en/business/us-company-formation", "/en/business/knowledge/us-tax-id-number"],
     quellen: [
       { titel: "IRS — Employer Identification Number", url: "https://www.irs.gov/businesses/small-businesses-self-employed/employer-identification-number" },
       { titel: "IRS — Form SS-4", url: "https://www.irs.gov/forms-pubs/about-form-ss-4" },
@@ -304,7 +307,7 @@ export const LEISTUNGEN_EN: GlobalSeite[] = [
       titel: "US business bank account from Germany — FIAON Global",
       beschreibung: "US business bank account for your LLC: we assemble the documents in full and prepare the application with you.",
     },
-    stand: S,
+    stand: STAND_A2,
     erschienen: ERSCHIENEN,
     kennung: "FG · 03",
     auge: "Service · US business bank account",
@@ -377,6 +380,7 @@ export const LEISTUNGEN_EN: GlobalSeite[] = [
     ],
     paket: "global_banking",
     weiter: ["/en/business/knowledge/us-bank-account-documents", "/en/business/us-business-credit-cards", "/en/business/ein-itin", "/en/business/knowledge/registered-agent-address"],
+    quellen: [Q.cip, Q.cdd, Q.ein],
   },
 
   // ─────────────────────────────────────────────────────────────────────────
@@ -392,7 +396,7 @@ export const LEISTUNGEN_EN: GlobalSeite[] = [
       titel: "US financing and business credit cards — FIAON Global",
       beschreibung: "Financing for your US company: fully prepared applications and support on the way to financing. Business credit cards on request.",
     },
-    stand: S,
+    stand: STAND_A2,
     erschienen: ERSCHIENEN,
     kennung: "FG · 04",
     auge: "Service · Financing and business credit cards",
@@ -484,6 +488,7 @@ export const LEISTUNGEN_EN: GlobalSeite[] = [
     ],
     paket: "global_kapital",
     weiter: ["/en/business/knowledge/us-business-credit-card", "/en/business/knowledge/us-business-credit", "/en/business/knowledge/building-us-credit", "/en/business/knowledge/us-funding-for-foreign-owned-companies"],
+    quellen: [Q.regZ3, Q.regZ12],
   },
 
   // ─────────────────────────────────────────────────────────────────────────
@@ -563,7 +568,7 @@ export const LEISTUNGEN_EN: GlobalSeite[] = [
       { f: "What does a US company cost from the second year onwards?", a: `The state fee, the registered agent and the annual US filing. With annual administration we handle these on request for ${B.jahresbetreuung} a year, state fee included; annual administration does not renew automatically. The individual amounts per state are on the “Costs” page.` },
     ],
     paket: "global_banking",
-    weiter: ["/en/business/knowledge/llc-tax-returns", "/en/business/knowledge/form-5472", "/en/business/knowledge/registered-agent-address", "/en/business/from-germany", "/en/business/knowledge/posting-employees-to-the-us"],
+    weiter: ["/en/business/knowledge/llc-tax-returns", "/en/business/knowledge/form-5472", "/en/business/knowledge/registered-agent-address", "/en/business/knowledge/us-llc-deadlines", "/en/business/knowledge/posting-employees-to-the-us"],
     quellen: [
       { titel: "IRS — Instructions for Form 5472", url: "https://www.irs.gov/instructions/i5472" },
       { titel: "IRS — About Form 7004", url: "https://www.irs.gov/forms-pubs/about-form-7004" },
@@ -581,7 +586,7 @@ export const LEISTUNGEN_EN: GlobalSeite[] = [
       titel: "In person in Miami: from US$1 million — FIAON Global",
       beschreibung: "From a funding target of US$1 million, we work with you in person in Miami — under the same engagement, with the same dedicated contact.",
     },
-    stand: S,
+    stand: STAND_A2,
     erschienen: ERSCHIENEN,
     kennung: "FG · 06",
     auge: "Service · Miami",
@@ -624,6 +629,8 @@ export const LEISTUNGEN_EN: GlobalSeite[] = [
         punkte: [
           "We agree the date, the trip and the arrangements in Miami with you beforehand.",
           "You arrange your own travel; FIAON does not sell travel.",
+          // E-530 Korb A Teil 2 (review 25.11.): the sentence behind the sources ESTA, Visa Waiver Program and 9 FAM 402.2 — no day count, no country list.
+          "For a business appointment, nationals of Visa Waiver Program countries usually travel with ESTA, others with a visitor visa (B-1).",
         ],
       },
       { typ: "paket", id: "mandat", h2: KARTE_H2, lead: `${EIN_MANDAT} ${beleg("honorarVorab", "en")}`, paket: "global_vip" },
@@ -637,5 +644,6 @@ export const LEISTUNGEN_EN: GlobalSeite[] = [
     ],
     paket: "global_vip",
     weiter: ["/en/business/us-business-credit-cards", "/en/business/partners", "/en/business/florida", "/en/business/costs"],
+    quellen: [quelleA2("esta", "en"), quelleA2("vwp", "en"), quelleA2("famB", "en")],
   },
 ];

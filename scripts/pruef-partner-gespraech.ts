@@ -75,9 +75,23 @@ async function teilA() {
   console.log("\nA6 — Quelltext");
   const seite = lies("client/src/pages/vorsorge.tsx");
   ok(/useState\(false\)/.test(seite) && /setJa\(false\); \}, \[wortlaut\]/.test(seite) && !/defaultChecked/.test(seite), "das Kästchen ist nie vorangekreuzt und wird leer, wenn sich der Wortlaut ändert");
-  const dateien = ["shared/fiaon-partner-gespraech.ts", "server/lib/fiaon-partner-gespraech.ts", "client/src/pages/vorsorge.tsx", "client/src/pages/partner-raum.tsx", "client/src/lib/koop-partner-demo.ts", "client/src/components/gespraech/Terminkarte.tsx", "client/src/components/gespraech/Zeitwahl.tsx", "client/src/styles/gespraech.css", "client/src/styles/partner-raum.css", "db/migrations/147_partner_gespraech.sql"];
+  const dateien = ["shared/fiaon-partner-gespraech.ts", "server/lib/fiaon-partner-gespraech.ts", "client/src/pages/vorsorge.tsx", "client/src/pages/partner-raum.tsx", "client/src/lib/koop-partner-demo.ts", "client/src/components/gespraech/Terminkarte.tsx", "client/src/components/gespraech/Zeitwahl.tsx", "client/src/components/gespraech/Abschnitte.tsx", "client/src/components/gespraech/figuren.ts", "client/src/components/gespraech/Striche.tsx", "client/src/components/gespraech/bewegung.tsx", "client/src/styles/terminseite.css", "client/src/styles/gespraech.css", "client/src/styles/partner-raum.css", "db/migrations/147_partner_gespraech.sql"];
   ok(dateien.every((d) => !/allfinanz|dvag|langenfeld|4076\d|80581/i.test(lies(d))), "keine echten Partnerdaten im Code", dateien.filter((d) => /allfinanz|dvag|langenfeld|4076\d|80581/i.test(lies(d))));
   ok(/kunde->|partner\.strasse/.test(lies("server/lib/fiaon-partner-gespraech.ts")) === false, "die Vertragsanschrift wird für die Kundenseite nicht gelesen");
+  console.log("\nA7 — Die Striche und die Abschnitte (23.12.2026)");
+  const F = await import("../client/src/components/gespraech/figuren");
+  const krumm: string[] = [];
+  for (const [name, f] of Object.entries(F.FIGUREN)) for (const t of [0, 0.7, 3.4, 11.3, 97.6]) for (const anteil of [0, 0.33, 1]) for (const breit of [1, 7]) for (let i = 0; i < F.ANZAHL; i++) {
+    const s = f(i, { t, anteil, breit, zx: null, zy: null });
+    if (s.length !== 6 || !s.every(Number.isFinite) || s[3] < -0.001 || s[4] > 1.01 || (s[4] > 0.05 && (Math.abs(s[1]) > 1.15 || Math.abs(s[0]) > breit + 0.15))) krumm.push(`${name}/${i}@${t}: ${s.map((x) => x.toFixed(2)).join(" ")}`);
+  }
+  ok(!krumm.length, "jede Figur liefert zu jeder Zeit gültige Striche, und was man sieht, liegt im Bild", krumm.slice(0, 4));
+  ok(G.GESPRAECH_THEMEN.every((t) => F.figurFuer(t.key) === t.key) && F.figurFuer("gibtsnicht") === "uhr", "jedes Thema hat sein eigenes Bild, ein unbekanntes das Zifferblatt");
+  ok(G.GESPRAECH_THEMEN.every((t) => t.darum.length >= 40 && t.darum.length <= 130 && !/unabhängig|garantier|beste|günstig|bis zu|unverbindlich|Versicherung|Rendite|Prozent|%|€/i.test(t.darum)), "die Sätze zu den Themen: kurz, ohne Produkt und ohne Versprechen", G.GESPRAECH_THEMEN.filter((t) => t.darum.length > 130).map((t) => t.key));
+  const absch = lies("client/src/components/gespraech/Abschnitte.tsx"), stil = lies("client/src/styles/terminseite.css");
+  ok((absch.match(/gespraechMitKredit\(\[/g) ?? []).length >= 2 && /gespraechMitKredit\(themen\)/.test(seite), "der Kredit-Hinweis steht an jeder Themenkarte und unter der Auswahl");
+  ok(/prefers-reduced-motion: reduce/.test(stil) && /bewegungAus\(\)/.test(seite) && /\[data-auf\][^}]*opacity: 1 !important/.test(stil), "„Bewegung reduzieren“: alles steht sofort da, kein Vorhang");
+  ok(/if \(!r\) \{ setVorhang\(\{ stand: null/.test(seite), "der Vorhang feiert nur eine Buchung, die der Server bestätigt hat");
 }
 
 async function teilB() {
@@ -85,7 +99,7 @@ async function teilB() {
   const L = await import("../server/lib/fiaon-koop-lieferung"); const V = await import("../server/lib/fiaon-vorsorge"); const P = await import("../server/lib/fiaon-partner-gespraech"); const C = await import("../server/lib/fiaon-partner-crm");
   const S = await import("../shared/fiaon-vorsorge"); const warte = (ms: number) => new Promise((r) => setTimeout(r, ms));
   await A.ensureAngebotTabellen(); await L.ensureKoopTabellen(); await V.ensureVorsorgeTabellen(); await C.ensurePartnerTabellen();
-  const st = Date.now().toString(36); const adr = (v: string) => `${v}.${st}@pruefstand.test`; const ids: number[] = []; let angebotId = 0; let firmaId = 0;
+  const st = Date.now().toString(36); const adr = (v: string) => `${v}.${st}@pruefstand.test`; const ids: number[] = []; let angebotId = 0; let firmaId = 0; let tuerVorher: { value: string } | undefined;
   const person = async (vor: string, nach: string) => { const [p] = (await sqlPool`INSERT INTO fiaon_persons (person_ref, first_name, last_name, primary_email, primary_phone, country, birthdate, created_at, updated_at) VALUES (${`PG-${st}-${vor}`.toUpperCase()}, ${vor}, ${nach}, ${adr(vor.toLowerCase())}, ${`+49176${String(Date.now()).slice(-7)}${ids.length}`}, 'DE', '1985-04-02', NOW(), NOW()) RETURNING id`) as any[]; ids.push(Number(p.id)); return Number(p.id); };
   const an = (v: string) => brevo.filter((m) => m.an === adr(v)); const vertrag = async () => (await A.angebotLesen({ id: angebotId }))!;
   const ics = (m?: Mail) => (m?.anhang[0] ? Buffer.from(m.anhang[0].content, "base64").toString("utf8").replace(/\r\n /g, "") : "");
@@ -103,10 +117,11 @@ async function teilB() {
     const fo = await P.fotoSetzen(await vertrag(), jpg.toString("base64"), "Paul"); ok(fo.ok, "Foto hochgeladen", fo);
     const pr = (await P.gespraechProfil(await vertrag())).profil;
     ok(pr.buero?.strasse === "Büroallee 12" && pr.telefon === "0157 00000001" && pr.email === adr("buero") && !JSON.stringify(pr).includes("Privat"), "Kunde sieht Büro, Büro-Mail und Telefon — nie die Privatanschrift", pr);
-    ok(!!pr.foto && !!(await P.gespraechFotoLesen(pr.foto.split("/").pop()!)) && !(await P.gespraechFotoLesen(pr.foto.split("/").pop()!.replace(/\.[0-9a-f]/, ".0"))), "Foto nur mit gültiger Signatur");
+    ok(!!pr.foto && !!(await P.gespraechFotoLesen(pr.foto.split("/").pop()!)) && !(await P.gespraechFotoLesen(pr.foto.split("/").pop()!.replace(/\.([0-9a-f])/, (_, z) => `.${z === "0" ? "1" : "0"}`))), "Foto nur mit gültiger Signatur");
     const zs = await L.koopZeitenSetzen(await vertrag(), { dauerMin: 60, arten: ["telefon", "video", "vor_ort"], woche: Object.fromEntries([1, 2, 3, 4, 5, 6, 7].map((t) => [t, [{ von: "09:00", bis: "12:00" }, { von: "13:00", bis: "18:00" }]])) }, "Paul"); ok(zs.ok, "Zeiten mit Mittagspause gespeichert", zs);
 
     console.log("\nB1b — Seite für Kunden zu (Vorgabe)");
+    [tuerVorher] = (await sqlPool`SELECT value FROM fiaon_settings WHERE key = 'gespraech_kunden_an'`) as any[];
     await sqlPool`DELETE FROM fiaon_settings WHERE key = 'gespraech_kunden_an'`;
     const zu = await V.vorsorgeLage(klara, { kontext: "karte" }); ok(!zu.zeigen && !zu.buchbar, "solange die Seite zu ist: keine Karte im Kundenbereich");
     const zuB = await V.vorsorgeBuchen(klara, { angebotId, themen: ["sparen"], termin: "x", art: "telefon", einwilligung: true }, { quelle: "link", ip: null, userAgent: null }); ok(!zuB.ok, "… und keine Buchung über einen Link");
@@ -179,6 +194,7 @@ async function teilB() {
     const [vl] = (await sqlPool`SELECT note FROM fiaon_contact_log WHERE person_id = ${karl} ORDER BY id DESC LIMIT 1`) as any[]; ok(/Gespräch geführt \(Meldung des Partners, ohne Inhalte\)/.test(vl?.note ?? ""), "steht in der Akte, ohne Inhalte", vl?.note);
   } finally {
     await sqlPool`DELETE FROM fiaon_settings WHERE key = 'gespraech_kunden_an'`.catch(() => null);
+    if (tuerVorher) await sqlPool`INSERT INTO fiaon_settings (key, value, updated_at) VALUES ('gespraech_kunden_an', ${tuerVorher.value}, NOW())`.catch(() => null); // Schalter wie vorher
     if (angebotId) for (const t of ["fiaon_koop_kontakte", "fiaon_koop_einwilligungen"]) await sqlPool.unsafe(`DELETE FROM ${t} WHERE angebot_id = ${angebotId}`);
     if (firmaId) { await sqlPool`DELETE FROM fiaon_partner_verlauf WHERE firma_id = ${firmaId}`; await sqlPool`DELETE FROM fiaon_partner_dokumente WHERE firma_id = ${firmaId}`; await sqlPool`DELETE FROM fiaon_partner_firmen WHERE id = ${firmaId}`; }
     if (ids.length) { for (const t of ["fiaon_vorsorge_ueberblick", "fiaon_koop_einwilligungen", "fiaon_contact_log", "fiaon_applications"]) await sqlPool.unsafe(`DELETE FROM ${t} WHERE person_id = ANY('{${ids.join()}}'::int[])`); }

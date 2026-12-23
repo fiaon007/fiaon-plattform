@@ -38,8 +38,8 @@
  },
  "register": {
   "inhaber": "teilweise",
-  "de": "Der Jahresbericht fragt nach Namen und Adressen der Geschäftspartner; Statusauskünfte über jede Firma kann jeder online kaufen.",
-  "en": "The annual report asks for the names and addresses of the business partners; anyone can buy status reports on any company online.",
+  "de": "Der Jahresbericht fragt nach Namen und Adressen der Geschäftspartner; Statusauskünfte über jede Firma kann jeder online abrufen (gegen Gebühr).",
+  "en": "The annual report asks for the names and addresses of the business partners; anyone can retrieve status reports on any company online for a fee.",
   "url": "https://account.business.nj.gov/filings/annual-report"
  },
  "steuer": {

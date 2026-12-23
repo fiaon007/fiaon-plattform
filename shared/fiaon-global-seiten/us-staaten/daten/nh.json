@@ -37,10 +37,10 @@
   "url": ""
  },
  "register": {
-  "inhaber": null,
-  "de": "",
-  "en": "",
-  "url": ""
+  "inhaber": "teilweise",
+  "de": "Die Gründungsurkunde muss keine Inhaber nennen. Im Annual Report stehen die Manager oder, ohne Manager, mindestens ein Mitglied.",
+  "en": "The certificate of formation does not have to name the owners. The annual report lists the managers or, without managers, at least one member.",
+  "url": "https://gc.nh.gov/rsa/html/XXVIII/304-C/304-C-194.htm"
  },
  "steuer": {
   "koerperschaft": {
@@ -64,8 +64,8 @@
   "umsatz": {
    "kurz_de": "keine",
    "kurz_en": "none",
-   "schnitt_de": "auch mit Gemeinden im Schnitt 0 %",
-   "schnitt_en": "0% on average, even including local taxes",
+   "schnitt_de": "auch in den Gemeinden fällt im Schnitt keine an",
+   "schnitt_en": "on average none at local level either",
    "url": "https://taxfoundation.org/data/all/state/2026-sales-tax-rates-midyear/"
   }
  },

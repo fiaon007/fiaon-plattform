@@ -23,6 +23,8 @@ export interface GespraechThema {
   titel: string;
   /** Die Frage, mit der ein Mensch kommt — in seinen Worten. */
   frage: string;
+  /** Worum es dann im Gespräch geht (Terminseite, neben der Zeichnung): eine Frage und was man danach weiß. Kein Produkt, kein Versprechen. */
+  darum: string;
   /**
    * Themen, zu denen nur sprechen darf, wer die passende Erlaubnis hat: Konsumkredit § 34k GewO, Immobilienkredit § 34i GewO
    * (Rechtslage seit 20.11.2026). Sie erscheinen erst, wenn der Partner das in seinem Profil bestätigt (profil.finanzierungOk) —
@@ -31,14 +33,14 @@ export interface GespraechThema {
   erlaubnis?: boolean;
 }
 export const GESPRAECH_THEMEN: readonly GespraechThema[] = [
-  { key: "finanzierung", titel: "Finanzierung", frage: "Ich habe etwas vor. Wie finanziere ich das klug?", erlaubnis: true },
-  { key: "absicherung", titel: "Absicherung", frage: "Was ist, wenn ich einmal länger ausfalle?" },
-  { key: "sparen", titel: "Sparen", frage: "Wie bleibt am Monatsende mehr für mich übrig?" },
-  { key: "altersvorsorge", titel: "Altersvorsorge", frage: "Reicht das später für das Leben, das ich will?" },
-  { key: "familie", titel: "Familie und Kinder", frage: "Ist für meine Liebsten gut gesorgt?" },
-  { key: "immobilie", titel: "Eigene vier Wände", frage: "Kaufen statt mieten: Ist das für mich drin?", erlaubnis: true },
-  { key: "zusatz", titel: "Krankenzusatz", frage: "Zähne, Brille, Klinik: Was zahlt die Kasse nicht?" },
-  { key: "ueberblick", titel: "Alles einmal ansehen", frage: "Ich möchte Ordnung in meine Verträge bringen." },
+  { key: "finanzierung", titel: "Finanzierung", frage: "Ich habe etwas vor. Wie finanziere ich das klug?", darum: "Was haben Sie vor, und was passt gut in Ihren Monat? Sie gehen Wege und Kosten in Ruhe durch.", erlaubnis: true },
+  { key: "absicherung", titel: "Absicherung", frage: "Was ist, wenn ich einmal länger ausfalle?", darum: "Krankheit oder Unfall: Was läuft dann weiter, und was nicht? Sie sehen, was heute schon greift und wo etwas fehlt." },
+  { key: "sparen", titel: "Sparen", frage: "Wie bleibt am Monatsende mehr für mich übrig?", darum: "Wohin fließt Ihr Geld im Monat, und was soll davon für später bleiben? Auch kleine Beträge sind ein Thema." },
+  { key: "altersvorsorge", titel: "Altersvorsorge", frage: "Reicht das später für das Leben, das ich will?", darum: "Was kommt später herein, und wie möchten Sie dann leben? Daraus entsteht Ihr Plan, Schritt für Schritt." },
+  { key: "familie", titel: "Familie und Kinder", frage: "Ist für meine Liebsten gut gesorgt?", darum: "Wer verlässt sich auf Sie? Sie gehen durch, was für Kinder und Partner schon geregelt ist und was noch offen ist." },
+  { key: "immobilie", titel: "Eigene vier Wände", frage: "Kaufen statt mieten: Ist das für mich drin?", darum: "Mieten oder kaufen? Sie schauen gemeinsam, was heute passt und was später dran ist.", erlaubnis: true },
+  { key: "zusatz", titel: "Krankenzusatz", frage: "Zähne, Brille, Klinik: Was zahlt die Kasse nicht?", darum: "Was übernimmt Ihre Kasse, und was zahlen Sie selbst? Danach wissen Sie, ob sich ein Zusatz für Sie lohnt." },
+  { key: "ueberblick", titel: "Alles einmal ansehen", frage: "Ich möchte Ordnung in meine Verträge bringen.", darum: "Legen Sie einfach alles auf den Tisch. Danach wissen Sie, was Sie haben, was doppelt ist und was fehlt." },
 ];
 const THEMA_JE_KEY = new Map(GESPRAECH_THEMEN.map((t) => [t.key, t] as const));
 export const GESPRAECH_THEMEN_HOECHSTENS = 4;
@@ -63,6 +65,7 @@ export function gespraechThemenAus(roh: unknown, erlaubt: readonly GespraechThem
   return erlaubt.filter((t) => gewaehlt.has(t.key)).map((t) => t.key).slice(0, GESPRAECH_THEMEN_HOECHSTENS);
 }
 export function gespraechThemaTitel(key: string): string { return THEMA_JE_KEY.get(key)?.titel ?? key; }
+export function gespraechThemaDarum(key: string): string { return THEMA_JE_KEY.get(key)?.darum ?? ""; }
 /** „Finanzierung, Absicherung“ — für Listen, Betreffzeilen und die Spalte `thema`. */
 export function gespraechThemenText(keys: readonly string[]): string { return keys.map(gespraechThemaTitel).join(", "); }
 /** „Finanzierung“, „Finanzierung und Sparen“, „Finanzierung, Sparen und Familie und Kinder“ → sauber mit Anführungszeichen. */

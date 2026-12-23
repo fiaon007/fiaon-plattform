@@ -2,8 +2,8 @@
 // FIAON GLOBAL — DAS REGISTER DER UNTERSEITEN (19.09.2026, E-191)
 // Eine Liste, aus der Seite, Menü, SEO-Tabelle, FAQ und Prüfstände lesen.
 // ═══════════════════════════════════════════════════════════════════════════
-import type { GlobalBlock, GlobalLandingpage, GlobalSeite } from "./typen";
-import { globalMenuePunkt } from "../fiaon-global-menue";
+import type { GlobalBlock, GlobalSeite, VerzeichnisEintrag } from "./typen";
+import { GLOBAL_SEITE_WORTE, alsVerweis, eintragSicht, normPfad } from "./kern";
 import { LEISTUNGEN } from "./leistungen";
 import { PREISE_UND_ABLAUF } from "./preise";
 import { KOSTEN } from "./kosten";
@@ -18,15 +18,21 @@ import { WISSEN_E439, AUS_OESTERREICH_SEITE, WAS_IST_FIAON_GLOBAL_SEITE } from "
 // 23.12.2026 (E-629): vier neue Ratgeber.
 import { WISSEN_E629 } from "./wissen-e629";
 import { WISSEN_E629_EN } from "./en/wissen-e629";
+// 25.11.2026 (E-530): zehn Ratgeber mit Werkzeug (FG · 57 bis FG · 66; FG · 54–56 sind die Vertrauens-Seiten aus E-532).
+import { WISSEN_E530 } from "./wissen-e530";
+// 25.11.2026 (E-530 Korb A2, A8): Übersicht aller Werkzeuge (FG · 67) und die Datenseite Gebühren und Fristen 2027 (FG · 68).
+import { E530_A2_WERKZEUGE } from "./e530-a2-werkzeuge";
 import { PARTNER_SEITE } from "./partner";
 // 25.11.2026 (E-532): Erfahrungen, Mandate und Referenzen, Presse — die Vertrauens-Seiten neben /ist-fiaon-serioes.
 import { VERTRAUEN_E532 } from "./vertrauen-e532";
 import { PRIVAT_SEITE } from "./privat";
-import { LANDINGPAGES } from "./landingpages";
+import { LANDINGPAGES, globalLandingpage } from "./landingpages";
 import { fragenSeite, fragenSeiteEn } from "./fragen";
 // 23.12.2026 (E-629): alle 51 US-Staaten — hier nur die Übersicht und die kurze Liste; die 48 Staatsseiten kommen über ./alle dazu.
 import { staatenUebersicht } from "./us-staaten/uebersicht";
 import { STAATEN_KURZ, fuenfJahre, laufendText, staatKurzname, staatPfad, staatVerweis, usd, type SeitenVerweis } from "./us-staaten/liste";
+// E-530 (25.11.2026): der Baustein „werkzeug“ — Klartext des Beispiel-Ergebnisses für Vorrenderer und /llms-full.txt.
+import { werkzeugAlsText } from "./werkzeuge";
 // 24.09.2026 (E-234): die englischen Schwestern — eine Datei je deutscher Datei, Adressen aus shared/fiaon-global-pfade.ts.
 import { LEISTUNGEN_EN } from "./en/leistungen";
 import { KOSTEN_EN } from "./en/kosten";
@@ -38,6 +44,8 @@ import { WISSEN_GRUENDUNG_EN } from "./en/wissen-gruendung";
 import { WISSEN_KONTO_KARTEN_EN } from "./en/wissen-konto-karten";
 import { WISSEN_FINANZIERUNG_EN } from "./en/wissen-finanzierung";
 import { WISSEN_E439_EN, AUS_OESTERREICH_SEITE_EN, WAS_IST_FIAON_GLOBAL_SEITE_EN } from "./en/wissen-e439";
+import { WISSEN_E530_EN } from "./en/wissen-e530";
+import { E530_A2_WERKZEUGE_EN } from "./en/e530-a2-werkzeuge";
 import { PARTNER_SEITE_EN } from "./en/partner";
 import { VERTRAUEN_E532_EN } from "./en/vertrauen-e532";
 import { PRIVAT_SEITE_EN } from "./en/privat";
@@ -45,27 +53,24 @@ import { PRIVAT_SEITE_EN } from "./en/privat";
 export * from "./typen";
 
 /** Alle Unterseiten ohne die Fragen-Seite (die sammelt aus allen anderen). */
-const OHNE_FRAGEN: GlobalSeite[] = [...LEISTUNGEN, WAS_IST_FIAON_GLOBAL_SEITE, ...KOSTEN, ...PREISE_UND_ABLAUF, ...ZIELGRUPPEN, AUS_OESTERREICH_SEITE, PRIVAT_SEITE, staatenUebersicht("de"), ...STAATEN, ...WISSEN, ...WISSEN_GRUENDUNG, ...WISSEN_KONTO_KARTEN, ...WISSEN_FINANZIERUNG, ...WISSEN_E439, ...WISSEN_E629, PARTNER_SEITE, ...VERTRAUEN_E532];
+const OHNE_FRAGEN: GlobalSeite[] = [...LEISTUNGEN, WAS_IST_FIAON_GLOBAL_SEITE, ...KOSTEN, ...PREISE_UND_ABLAUF, ...ZIELGRUPPEN, AUS_OESTERREICH_SEITE, PRIVAT_SEITE, staatenUebersicht("de"), ...STAATEN, ...WISSEN, ...WISSEN_GRUENDUNG, ...WISSEN_KONTO_KARTEN, ...WISSEN_FINANZIERUNG, ...WISSEN_E439, ...WISSEN_E530, ...E530_A2_WERKZEUGE, ...WISSEN_E629, PARTNER_SEITE, ...VERTRAUEN_E532];
 
 export const GLOBAL_SEITEN: GlobalSeite[] = [...OHNE_FRAGEN, fragenSeite(OHNE_FRAGEN)];
-export { LANDINGPAGES };
+export { LANDINGPAGES, globalLandingpage };
 
 /**
  * Die englischen Unterseiten (24.09.2026, E-234) — eine EIGENE Liste, in derselben Reihenfolge wie die
  * deutsche. GLOBAL_SEITEN bleibt deutsch: die deutsche Wortwand, das Menü, der Firmen-Radar und die
  * deutsche Fragen-Seite lesen es. Nur die Adresssuche (globalSeite) und der Server kennen beide.
  */
-const OHNE_FRAGEN_EN: GlobalSeite[] = [...LEISTUNGEN_EN, WAS_IST_FIAON_GLOBAL_SEITE_EN, ...KOSTEN_EN, ...PREISE_UND_ABLAUF_EN, ...ZIELGRUPPEN_EN, AUS_OESTERREICH_SEITE_EN, PRIVAT_SEITE_EN, staatenUebersicht("en"), ...STAATEN_EN, ...WISSEN_EN, ...WISSEN_GRUENDUNG_EN, ...WISSEN_KONTO_KARTEN_EN, ...WISSEN_FINANZIERUNG_EN, ...WISSEN_E439_EN, ...WISSEN_E629_EN, PARTNER_SEITE_EN, ...VERTRAUEN_E532_EN]
+const OHNE_FRAGEN_EN: GlobalSeite[] = [...LEISTUNGEN_EN, WAS_IST_FIAON_GLOBAL_SEITE_EN, ...KOSTEN_EN, ...PREISE_UND_ABLAUF_EN, ...ZIELGRUPPEN_EN, AUS_OESTERREICH_SEITE_EN, PRIVAT_SEITE_EN, staatenUebersicht("en"), ...STAATEN_EN, ...WISSEN_EN, ...WISSEN_GRUENDUNG_EN, ...WISSEN_KONTO_KARTEN_EN, ...WISSEN_FINANZIERUNG_EN, ...WISSEN_E439_EN, ...WISSEN_E530_EN, ...E530_A2_WERKZEUGE_EN, ...WISSEN_E629_EN, PARTNER_SEITE_EN, ...VERTRAUEN_E532_EN]
   .filter((s): s is GlobalSeite => !!s);
 export const GLOBAL_SEITEN_EN: GlobalSeite[] = OHNE_FRAGEN_EN.length ? [...OHNE_FRAGEN_EN, fragenSeiteEn(OHNE_FRAGEN_EN)] : [];
 
 const NACH_PFAD = new Map([...GLOBAL_SEITEN, ...GLOBAL_SEITEN_EN].map((s) => [s.pfad, s]));
-const LP_NACH_PFAD = new Map(LANDINGPAGES.map((s) => [s.pfad, s]));
-
-const norm = (pfad: string) => (pfad.split("?")[0].split("#")[0].replace(/\/+$/, "") || "/").toLowerCase();
 
 export function globalSeite(pfad: string): GlobalSeite | null {
-  return NACH_PFAD.get(norm(pfad)) ?? null;
+  return NACH_PFAD.get(normPfad(pfad)) ?? null;
 }
 /**
  * E-629: Die 48 Staatsseiten kommen erst auf dem Server dazu (shared/fiaon-global-seiten/alle.ts) — dieselben Listen, dieselbe Suche.
@@ -81,52 +86,26 @@ export function globalSeitenErgaenzen(de: GlobalSeite[], en: GlobalSeite[]): voi
 /** Was Kacheln und Verzeichnisse von einer Seite brauchen — auch für Staatsseiten, deren Text der Browser nicht geladen hat. */
 export function globalVerweis(pfad: string): SeitenVerweis | null {
   const s = globalSeite(pfad);
-  return s ? { pfad: s.pfad, auge: s.auge, h1: s.h1, h1b: s.h1b, beschreibung: s.seo.beschreibung } : staatVerweis(pfad);
+  return s ? alsVerweis(s) : staatVerweis(pfad);
 }
 export type { SeitenVerweis } from "./us-staaten/liste";
-export function globalLandingpage(pfad: string): GlobalLandingpage | null {
-  return LP_NACH_PFAD.get(norm(pfad)) ?? null;
-}
 
 export { globalMenue, GLOBAL_MENUE_GRUPPEN, globalMenuePunkt } from "../fiaon-global-menue";
 
-/** Die Sprache einer Registerseite — aus dem Feld, zur Sicherheit auch aus der Adresse. */
-export const globalSprache = (s: GlobalSeite): "de" | "en" => (s.sprache === "en" || s.pfad.startsWith("/en/") ? "en" : "de");
+/** Ein Eintrag des Bausteins „verzeichnis“, wie der Besucher ihn sieht (Regel in ./kern). */
+export const verzeichnisEintragSicht = (e: VerzeichnisEintrag) => eintragSicht(e, globalVerweis);
 
-/**
- * Die festen Wörter der Vorlage, die auch im Korpus für Suchmaschinen stehen — EINE Quelle für
- * Seite (global-seite.tsx), Inhaltsverzeichnis und Server (fiaon-global-seo.ts). Regel 1 der SEO-Tabelle:
- * Der Korpus sagt, was der Besucher sieht.
- */
-// 29.10.2026 (E-461): Die Wurzel von FIAON Global ist die Startseite von fiaon.com (/ und /en) — vorher /business.
-export const GLOBAL_SEITE_WORTE = {
-  de: { kurz: "Kurz beantwortet", fragen: "Häufige Fragen", wurzel: "/", wissen: "Wissen", wissenPfad: "/business/wissen", rollen: ["FIAON", "Partner", "Sie"] },
-  en: { kurz: "In brief", fragen: "Frequently asked questions", wurzel: "/en", wissen: "Knowledge", wissenPfad: "/en/business/knowledge", rollen: ["FIAON", "Partners", "You"] },
-} as const;
-
-/** Die Brotkrumen unterhalb der Startseite: Business → Gruppe → Seite (deutsch oder englisch). */
-export function globalKrumen(s: GlobalSeite): { name: string; pfad: string }[] {
-  const w = GLOBAL_SEITE_WORTE[globalSprache(s)];
-  const k: { name: string; pfad: string }[] = [{ name: "FIAON Global", pfad: w.wurzel }];
-  if (s.pfad.startsWith(`${w.wissenPfad}/`)) k.push({ name: w.wissen, pfad: w.wissenPfad });
-  // E-439: auch der Doppelpunkt am Ende (Redaktionsartikel „Frist für Form 941: …“) gehört nicht in die Brotkrumen.
-  k.push({ name: globalMenuePunkt(s.pfad)?.titel ?? s.h1.replace(/[.?!:]$/, ""), pfad: s.pfad });
-  return k;
-}
-
-/** Das Inhaltsverzeichnis einer Seite: jeder Baustein mit Überschrift. */
-export function globalInhalt(s: GlobalSeite): { id: string; titel: string }[] {
-  const w = GLOBAL_SEITE_WORTE[globalSprache(s)];
-  const mitTitel = s.bloecke.filter((b): b is Extract<GlobalBlock, { h2: string }> => "h2" in b && !!b.h2);
-  const liste: { id: string; titel: string }[] = [{ id: "kurz", titel: w.kurz }, ...mitTitel.map((b) => ({ id: b.id, titel: b.h2 }))];
-  if (s.fragen.length) liste.push({ id: "fragen", titel: w.fragen });
-  return liste;
-}
+// Sprache, feste Wörter, Brotkrumen, Inhaltsverzeichnis: ./kern (auch der Browser liest sie dort).
+export { globalSprache, GLOBAL_SEITE_WORTE, globalKrumen, globalInhalt } from "./kern";
 
 /** Ein Baustein als Klartext — für den Korpus der Suchmaschinen (derselbe Inhalt wie sichtbar). */
 export function blockAlsText(b: GlobalBlock, seitenTitel: (pfad: string) => string, sprache: "de" | "en" = "de"): {
   h2: string; text: string; punkte?: string[];
-  tabelle?: { kopf: string[]; zeilen: string[][]; fuss?: string[] }; links?: { pfad: string; text: string }[];
+  // E-530 Korb A2 (A8): `zusatz` = die Textzeile, die der Besucher unter dem Link sieht (verzeichnisEintragSicht) — der
+  // Vorrenderer kann sie hinter den Link schreiben (<li><a>Name</a> – Zusatz</li>), der Linktext bleibt der Name.
+  tabelle?: { kopf: string[]; zeilen: string[][]; fuss?: string[] }; links?: { pfad: string; text: string; zusatz?: string }[];
+  /** Fester Anker des Abschnitts (Werkzeug: #werkzeug / #tool, aus werkzeugAlsText). */
+  anker?: string;
 } | null {
   const [rFiaon, rPartner, rSie] = GLOBAL_SEITE_WORTE[sprache].rollen;
   switch (b.typ) {
@@ -138,7 +117,8 @@ export function blockAlsText(b: GlobalBlock, seitenTitel: (pfad: string) => stri
     case "karten": return { h2: b.h2, text: b.lead ?? "", punkte: b.karten.map((k) => `${k.tag ? `${k.tag} — ` : ""}${k.titel}: ${k.text}`), ...(b.karten.some((k) => k.pfad) ? { links: b.karten.filter((k) => k.pfad).map((k) => ({ pfad: k.pfad!, text: k.titel })) } : {}) };
     case "hinweis": return { h2: b.h2, text: b.lead ?? "", punkte: b.punkte };
     case "fragen": return { h2: b.h2, text: b.lead ?? "", punkte: b.fragen.map((f) => `${f.f} ${f.a}`) };
-    case "verzeichnis": return { h2: b.h2, text: b.lead ?? "", punkte: b.eintraege.map((e) => seitenTitel(e.pfad)), links: b.eintraege.map((e) => ({ pfad: e.pfad, text: seitenTitel(e.pfad) })) };
+    // E-530: Ein eigener Titel des Eintrags (Personenseite) gilt auch hier — der Korpus sagt, was der Besucher sieht.
+    case "verzeichnis": return { h2: b.h2, text: b.lead ?? "", punkte: b.eintraege.map((e) => e.titel ?? seitenTitel(e.pfad)), links: b.eintraege.map((e) => { const zusatz = verzeichnisEintragSicht(e)?.text; return { pfad: e.pfad, text: e.titel ?? seitenTitel(e.pfad), ...(zusatz ? { zusatz } : {}) }; }) };
     // E-629: Vor- und Nachteile — zwei Listen, im Korpus mit ihrer Marke davor.
     case "fuerwider": return { h2: b.h2, text: b.lead ?? "", punkte: [...b.plus.punkte.map((x) => `${b.plus.titel}: ${x}`), ...b.minus.punkte.map((x) => `${b.minus.titel}: ${x}`)] };
     // E-629: Karte, Filter und Tabelle aller 51 Staaten — im Korpus die ganze Tabelle, jeder Staat mit seinem Link.
@@ -158,5 +138,7 @@ export function blockAlsText(b: GlobalBlock, seitenTitel: (pfad: string) => stri
     case "zitat": return null;
     case "html": return { h2: b.h2, text: b.html.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim() };
     case "paket": case "pakete": case "standorte": case "finder": return b.h2 ? { h2: b.h2, text: b.lead ?? "" } : null;
+    // E-530: Überschrift, Lead, die Angaben des Beispiels und sein Ergebnis als Tabelle — genau das, was der Browser beim Laden zeigt.
+    case "werkzeug": return werkzeugAlsText(b, sprache);
   }
 }

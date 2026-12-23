@@ -13,7 +13,7 @@
   "usd": 0,
   "turnus": "jaehrlich",
   "name": "Annual Report",
-  "frist_de": "15. April (kostenlos ab 1. Januar)",
+  "frist_de": "15. April (gebührenfrei ab 1. Januar)",
   "frist_en": "15 April (free of charge from 1 January)",
   "verzug_de": "Nach dem 15. April kostet der Bericht 35 $. Fehlt er einhundertvierzig Tage lang, darf der Staat die LLC auflösen.",
   "verzug_en": "After 15 April the report costs $35. If it is missing for one hundred and forty days, the state may dissolve the LLC.",
@@ -64,8 +64,8 @@
   "umsatz": {
    "kurz_de": "keine",
    "kurz_en": "none",
-   "schnitt_de": "auch mit Gemeinden im Schnitt 0 %",
-   "schnitt_en": "0% on average, even including local taxes",
+   "schnitt_de": "auch in den Gemeinden fällt im Schnitt keine an",
+   "schnitt_en": "on average none at local level either",
    "url": "https://taxfoundation.org/data/all/state/2026-sales-tax-rates-midyear/"
   }
  },
@@ -89,13 +89,13 @@
  "vorteile": {
   "de": [
    "Die Gründung kostet nur 35 $.",
-   "Der Jahresbericht ist kostenlos, wenn er zwischen 1. Januar und 15. April eingeht. Das gilt auch 2027.",
+   "Der Jahresbericht ist gebührenfrei, wenn er zwischen 1. Januar und 15. April eingeht. Das gilt auch 2027.",
    "Montana erhebt keine allgemeine Umsatzsteuer.",
    "Eilbearbeitung kostet wenig: 20 $ für vierundzwanzig Stunden.",
    "Der obere Satz der Einkommensteuer sinkt 2027 von 5,65 % auf 5,4 %."
   ],
   "en": [
-   "Formation costs only $35.",
+   "Formation costs $35.",
    "The annual report is free of charge if it arrives between 1 January and 15 April. This also applies in 2027.",
    "Montana has no general sales tax.",
    "Priority handling costs little: $20 for twenty-four hours.",
@@ -142,16 +142,16 @@
  },
  "besonderheit": {
   "titel_de": "Der Jahresbericht kostet nichts, wenn Sie pünktlich sind",
-  "titel_en": "The annual report is free if you are on time",
+  "titel_en": "The annual report is free of charge if you are on time",
   "de": "Die Verordnung nennt 20 $ für den Jahresbericht. Der Secretary of State hat diese Gebühr für 2026 und 2027 erlassen, wenn der Bericht zwischen 1. Januar und 15. April eingeht. Danach sind 35 $ fällig. Der Staat warnt vor privaten Briefen, die für den Bericht 2027 ganze 150 $ verlangen.",
   "en": "The rules set $20 for the annual report. The Secretary of State has waived this fee for 2026 and 2027 if the report arrives between 1 January and 15 April. After that, $35 is due. The state warns of private letters asking for $150 for the 2027 report."
  },
  "fragen": [
   {
    "f_de": "Was kostet eine LLC in Montana?",
-   "a_de": "Die Gründung kostet 35 $. Der Jahresbericht ist kostenlos, wenn er zwischen 1. Januar und 15. April eingeht, danach kostet er 35 $. Dazu kommt Ihr Registered Agent mit Adresse in Montana.",
+   "a_de": "Die Gründung kostet 35 $. Der Jahresbericht ist gebührenfrei, wenn er zwischen 1. Januar und 15. April eingeht, danach kostet er 35 $. Dazu kommt Ihr Registered Agent mit Adresse in Montana.",
    "f_en": "How much does an LLC cost in Montana?",
-   "a_en": "Formation costs $35. The annual report is free if it arrives between 1 January and 15 April, and costs $35 after that. You also need a registered agent with an address in Montana."
+   "a_en": "Formation costs $35. The annual report is free of charge if it arrives between 1 January and 15 April, and costs $35 after that. You also need a registered agent with an address in Montana."
   },
   {
    "f_de": "Muss ich 2027 in Montana für den Annual Report zahlen?",

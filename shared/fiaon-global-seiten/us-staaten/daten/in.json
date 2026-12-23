@@ -5,8 +5,8 @@
  "slug": "indiana",
  "gruendung": {
   "usd": 95,
-  "detail_de": "Online: 75 $ gesetzliche Gebühr plus 20 $ für den Online-Zugang. Auf Papier 100 $.",
-  "detail_en": "Online: $75 statutory fee plus $20 for online access. On paper $100.",
+  "detail_de": "Online: 75 $ gesetzliche Gebühr plus 20 $ für den Online-Zugang; die Vergleichstabelle der Behörde nennt 96 $. Auf Papier 100 $.",
+  "detail_en": "Online: $75 statutory fee plus $20 for online access; the state’s own comparison table shows $96. On paper $100.",
   "url": "https://iga.in.gov/ic/2026/Title_23.html"
  },
  "laufend": {

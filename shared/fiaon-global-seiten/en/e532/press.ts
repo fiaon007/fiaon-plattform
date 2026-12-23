@@ -97,7 +97,7 @@ export const SEITE: GlobalSeite = {
   fragen: [
     { f: "What is FIAON Global?", a: DEFINITION },
     { f: "Who is behind FIAON?", a: `${F.name}, registered office ${F.strasse}, ${F.ortZeile}, registered with Companies House (England and Wales) under No. ${F.companyNo}. The Director is the founder, ${F.director}.` },
-    { f: "How do I reach FIAON with a press enquiry?", a: `By e-mail to ${F.email} with the subject “Press”, or by phone on weekdays on ${hotlinesSatz("en")}. We reply in writing, in German or English.` },
+    { f: "How do I reach FIAON with a press enquiry?", a: `By email to ${F.email} with the subject “Press”, or by phone on weekdays on ${hotlinesSatz("en")}. We reply in writing, in German or English.` },
     { f: "Is FIAON a bank?", a: `No. ${satz("S8", "en")}` },
   ],
   weiter: ["/business/was-ist-fiaon-global", "/business/erfahrungen", "/business/referenzen", "/business/partner"].map(globalEnPfad),

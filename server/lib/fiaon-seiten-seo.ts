@@ -31,7 +31,7 @@
 import fs from "fs";
 import path from "path";
 import {
-  SEO_BASIS, SEO_NAV, SEO_FUSS, SEO_WERKZEUGE, SEO_WERKZEUGE_EN, SEO_GLOSSAR, SEO_GLOSSAR_EN, GLOBAL_BILD, GLOBAL_BILD_EN,
+  SEO_BASIS, SEO_NAV, SEO_FUSS, SEO_WERKZEUGE, SEO_WERKZEUGE_EN, SEO_GLOSSAR, SEO_GLOSSAR_EN,
   seoSeite, seoFragen, seoIndexierbar, type SeoSeite, type SeoAbschnitt, schwesterPfad } from "@shared/fiaon-seo-seiten";
 import { EN_NAV, EN_FUSS, type Sprache } from "../../shared/fiaon-sprache";
 import { globalMenue } from "@shared/fiaon-global-menue";
@@ -60,6 +60,8 @@ import { begriffStand, begriffeVerlinken } from "@shared/fiaon-global-begriffe";
 // Trägt die Unterseiten von FIAON Global in die SEO-Tabelle ein — VOR jeder Abfrage.
 import "./fiaon-global-seo";
 import { globalSeite, globalLandingpage } from "@shared/fiaon-global-seiten";
+// E-631 (23.12.2026): jede Adresse trägt in der Link-Vorschau ihren eigenen Titel und ihr eigenes Bild.
+import { bildFuerSeite, globalLinkKopf, linkKopf, persoenlicherKopf } from "./fiaon-link-vorschau";
 
 export const BASIS = SEO_BASIS;
 
@@ -97,6 +99,8 @@ export function beschreibungKuerzen(text: string, max = 155): string {
 
 export function kopfEinsetzen(html: string, kopf: {
   titel: string; beschreibung: string; url: string; ld?: unknown[];
+  /** E-631: Titel im Browser-Tab, wenn er allgemeiner sein soll als der in der Link-Vorschau (Office, Chefbüro). */
+  tabTitel?: string;
   og?: Record<string, string>; robots?: string; bild?: string;
   /** Alternativtext zum Vorschaubild (23.09.2026) — sonst bliebe der aus index.html („Betriebssystem für Bonität“). */
   bildAlt?: string;
@@ -109,7 +113,7 @@ export function kopfEinsetzen(html: string, kopf: {
 }): string {
   const sprache: Sprache = kopf.sprache ?? "de";
   // 08.12.2026 (E-557, Gegenprüfung): Ersetzer als Funktion — „$&“ oder „$'“ in einer Adresse werden nie als Ersatzmuster gelesen.
-  let out = html.replace(/<title>[^<]*<\/title>/, () => `<title>${esc(kopf.titel)}</title>`);
+  let out = html.replace(/<title>[^<]*<\/title>/, () => `<title>${esc(kopf.tabTitel ?? kopf.titel)}</title>`);
   out = out.replace(/<html lang="[a-z-]+">/, () => `<html lang="${sprache}">`);
   const setz = (name: string, attr: "name" | "property", wert: string) => {
     const re = new RegExp(`<meta ${attr}="${name}" content="[^"]*"\\s*/?>`);
@@ -127,10 +131,12 @@ export function kopfEinsetzen(html: string, kopf: {
   // 23.09.2026 (E-232): Beiträge tragen Erscheinungs- und Änderungsdatum auch im Open-Graph-Kopf.
   if (kopf.og?.erschienen) setz("article:published_time", "property", kopf.og.erschienen);
   if (kopf.og?.geaendert) setz("article:modified_time", "property", kopf.og.geaendert);
-  if (kopf.bild) {
-    setz("og:image", "property", kopf.bild);
-    setz("og:image:secure_url", "property", kopf.bild);
-    setz("twitter:image", "name", kopf.bild);
+  // E-631 (23.12.2026): Ohne Angabe malt der Server das Bild aus Titel und Adresse — nie mehr das Bild aus index.html.
+  const bild = kopf.bild ?? bildFuerSeite(kopf.url, kopf.titel);
+  if (bild) {
+    setz("og:image", "property", bild);
+    setz("og:image:secure_url", "property", bild);
+    setz("twitter:image", "name", bild);
     // 27.10.2026 (E-439): Alle Vorschaubilder des Hauses sind 1200×630-JPEGs; Maße und Typ stehen
     // ausdrücklich da, damit LinkedIn/WhatsApp die große Karte zeigen, ohne das Bild erst zu laden.
     setz("og:image:type", "property", "image/jpeg");
@@ -140,7 +146,7 @@ export function kopfEinsetzen(html: string, kopf: {
     const alt = kopf.bildAlt || kopf.titel;
     setz("og:image:alt", "property", alt); setz("twitter:image:alt", "name", alt);
     setz("twitter:card", "name", "summary_large_image");
-  } else if (kopf.bild === "") {
+  } else {
     // 04.09.2026: Ein leeres `bild` heisst ausdruecklich „kein Vorschaubild".
     // Ohne das erbt jede Seite das Werbebild aus index.html — auch der
     // Datenraum fuer den Anteilskaufvertrag. Wer dort den Link per Mail oder
@@ -250,7 +256,7 @@ export function organisationLd(bereich?: "business", optionen: OrganisationOptio
     // 08.12.2026 (E-557): in der Business-Fassung das Bild der Startseite von FIAON Global, nie das Privatkunden-Bild.
     // Gegenprüfung 2: das Logo (länderneutral; das Startbild nennt „Konten und Karten“, dieser Block nennt Österreich und die Schweiz);
     // das Kundenportal „Mein Auftrag“ behält Zeichen für Zeichen seinen bisherigen Kopf (E-510).
-    image: business && !optionen.portal ? `${BASIS}/icon-512.png?v=3` : `${BASIS}/og-fiaon.jpg?v=2`,
+    image: business && !optionen.portal ? `${BASIS}/icon-512.png?v=3` : `${BASIS}/og-fiaon.jpg?v=3`,
     // Der zweite Satz gilt für die Privat-Seiten und den Ratgeber — er ist nicht Teil des Umbaus (Leitplanke 10) und steht unverändert.
     description: business ? (optionen.portal ? ORGANISATION_BUSINESS_BIS_E510 : businessText)
       : "Das Betriebssystem für Bonität: Einsicht, Aktion, Zugang – in Deutschland, Österreich und der Schweiz. Mit FIAON Global die US-Gesellschaft aus einer Hand: Gründung, EIN und ITIN, Registered Agent, Vorbereitung von Konto- und Kartenanträgen, US-Pflichten.",
@@ -377,7 +383,7 @@ function strukturierteDaten(s: SeoSeite, url: string): unknown[] {
     dateModified: s.stand, isPartOf: { "@id": `${BASIS}/#website` },
     ...(s.art === "pfeiler" ? {
       author: herausgeber, publisher: herausgeber, mainEntityOfPage: url,
-      datePublished: s.erschienen ?? s.stand, image: s.bild || `${BASIS}/og-fiaon.jpg?v=2`,
+      datePublished: s.erschienen ?? s.stand, image: ogBusinessBild(s.pfad)?.url ?? bildFuerSeite(s.pfad, s.titel, { global: weltGlobal(s) }),
     } : {}),
   });
   if (s.global === "hub") {
@@ -615,6 +621,8 @@ const LINK_ALLGEMEIN_EN: LinkKopf = {
   titel: "FIAON Global", sprache: "en",
   beschreibung: "FIAON Global: formation and ongoing administration of your US company — one engagement, one dedicated contact.",
   h1: "FIAON Global", lead: "Formation and ongoing administration of your US company." };
+/** Gehört eine Seite der Tabelle in die helle Welt von FIAON Global? Eigene Business-Seiten und die, die bisher ein Global-Bild trugen (Kontakt, Recht). */
+const weltGlobal = (s: Pick<SeoSeite, "pfad" | "bild">): boolean => istBusinessPfad(s.pfad) || /\/og\/business\/|og-global/.test(s.bild ?? "");
 /** Das Vorschaubild der Startseite von FIAON Global (DE/EN) — für persönliche Links und die 404 unter /business. */
 export function globalStartBild(en: boolean): { url: string; alt: string } | null {
   return ogBusinessBild(en ? "/en" : "/");
@@ -633,12 +641,15 @@ export function businessLinkSeite(pfad: string, optionen: { bereich?: "business"
   const eintrag = LINK_SEITEN.find((l) => l.muster.test(p) && (!l.nurBereich || optionen.bereich === "business"));
   if (!business && !eintrag) return null;
   const en = /^\/en\//i.test(p);
-  const treffer = eintrag?.seite ?? (en ? LINK_ALLGEMEIN_EN : LINK_ALLGEMEIN_DE);
-  const bild = eintrag?.neutral ? { url: `${BASIS}/icon-512.png?v=3`, alt: "FIAON" } : globalStartBild(en);
+  // E-631 (23.12.2026): Anmeldung, Portal, Zugang … heißen, wie sie sind, und jedes Bild trägt sein eigenes Thema — vorher stand auf
+  // jedem Angebot und jeder Anmeldung das Bild der Startseite („Ihre Firma in den USA“).
+  const eigen = eintrag ? null : globalLinkKopf(p);
+  const treffer: LinkKopf = eintrag?.seite ?? { ...(en ? LINK_ALLGEMEIN_EN : LINK_ALLGEMEIN_DE), ...(eigen ?? {}) };
+  const bild = { url: bildFuerSeite(p, treffer.titel, { global: !eintrag?.neutral }), alt: treffer.titel };
   return { ...treffer, pfad: p, art: "intern", robots: "noindex,nofollow", stand: "2026-12-08", prio: 0.1,
     // Gegenprüfung 2: Die Zahlungsseite trägt ihren Kopf nur mit ?bereich=business — canonical und og:url zeigen genau dorthin.
     ...(eintrag?.nurBereich ? { canonical: `${p}?bereich=business` } : {}),
-    ...(bild ? { bild: bild.url, bildAlt: bild.alt } : { bild: en ? GLOBAL_BILD_EN : GLOBAL_BILD }) };
+    bild: bild.url, bildAlt: bild.alt };
 }
 
 // Persönliche Token-Seiten mit Punkt im Pfad (ref.ablauf.signatur): Angebot (auch /bestehende-gesellschaft) und Partnerbereich.
@@ -682,14 +693,14 @@ export function seitenHtml(pfad: string, optionen: { bereich?: "business" } = {}
   // 27.10.2026 (E-439): Jede Business-Adresse zeigt ihr eigenes Vorschaubild (scripts/og-business-bilder.ts);
   // fehlt es, bleibt das der Tabelle (GLOBAL_BILD). Eine Regel für Register, Übersichten und Landingpages.
   const eigenesBild = istBusinessPfad(s.pfad) ? ogBusinessBild(s.pfad) : null;
-  const bild = s.bild === "" ? "" : eigenesBild?.url ?? s.bild;
-  // E-510: der Rückfall-Alternativtext sagt „in einem Mandat“ (vorher „aus einer Hand“ / “from one source”, Sprachleitfaden Abschnitt 14);
-  // im Kundenportal bleibt der frühere Wortlaut stehen.
-  const bildAlt = eigenesBild?.alt ?? s.bildAlt ?? (s.bild === GLOBAL_BILD ? (portal ? "FIAON Global – Ihre US-Gesellschaft aus einer Hand" : "FIAON Global – Ihre US-Gesellschaft in einem Mandat")
-    : s.bild === GLOBAL_BILD_EN ? (portal ? "FIAON Global – your US company from one source" : "FIAON Global – your US company under one engagement") : undefined);
+  // E-631: Ohne eigenes Bild malt der Server eins aus Titel und Adresse. „“ heißt weiter ausdrücklich „kein Bild“ (vertrauliche Seiten).
+  const bild = s.bild === "" ? "" : eigenesBild?.url ?? link?.bild ?? bildFuerSeite(s.pfad, s.pfad === "/start" ? s.h1 : s.titel, { global: weltGlobal(s) });
+  const bildAlt = eigenesBild?.alt ?? link?.bildAlt ?? s.titel;
   const og: Record<string, string> = { type: s.art === "pfeiler" ? "article" : "website" };
   if (s.art === "pfeiler") { og.erschienen = s.erschienen ?? s.stand; og.geaendert = s.stand; }
-  let out = kopfEinsetzen(html, { titel: s.titel, beschreibung, url, ld, robots: s.robots, bild, bildAlt, og, sprache, alternativen });
+  // E-631: /start behält seinen Titel im Tab („Start — FIAON“, Seite unverändert); nur die Link-Vorschau sagt, worum es geht.
+  const linkTitel = s.pfad === "/start" ? s.h1 : s.titel;
+  let out = kopfEinsetzen(html, { titel: linkTitel, tabTitel: s.titel, beschreibung, url, ld, robots: s.robots, bild, bildAlt, og, sprache, alternativen });
   if (globalKopf) out = businessKopf(out);
   // Der Korpus nur für indexierbare Seiten — ein Login-Formular braucht
   // keinen Vorab-Text, und interne Wege sollen nichts preisgeben.
@@ -698,6 +709,22 @@ export function seitenHtml(pfad: string, optionen: { bereich?: "business" } = {}
     if (istBusinessPfad(s.pfad)) out = vorabErsatzschrift(out);
   }
   return out;
+}
+
+// ── DIE HÜLLE FÜR ALLE ÜBRIGEN ADRESSEN (E-631, 23.12.2026) ─────────────────────────────────────────────
+// Vorher ging jede Adresse ohne Eintrag — Terminseite, Zahlung, Unterlagen, Office, Chefbüro — mit dem Kopf aus index.html hinaus
+// („FIAON – Das Betriebssystem für Bonität“). Jetzt steht dort, was die Seite ist. Kein Vorab-Text, keine Daten über den Empfänger.
+/** Persönliche Links mit eigenem Inhalt (Terminseite, Terminbuch) — null, wenn die Adresse keiner ist oder der Link nicht stimmt. */
+export async function persoenlicheHtml(pfad: string): Promise<string | null> {
+  const html = indexHtml(); const k = html ? await persoenlicherKopf(pfad) : null; if (!html || !k) return null;
+  return kopfEinsetzen(html, { titel: k.titel, beschreibung: beschreibungKuerzen(k.beschreibung), url: `${BASIS}${pfad}`, robots: "noindex,nofollow", canonical: false, bild: k.bild, bildAlt: k.titel });
+}
+/** Die App-Hülle mit richtigem Kopf für JEDE Adresse, die sonst niemand beantwortet (server/vite.ts, letzter Weg). */
+export async function huelleHtml(pfad: string): Promise<string | null> {
+  const p = pfad.split("?")[0]; const eigen = await persoenlicheHtml(p); if (eigen) return eigen;
+  const html = indexHtml(); if (!html) return null; const k = linkKopf(p); const bekannt = k.titel !== "FIAON";
+  const out = kopfEinsetzen(html, { titel: k.titel, tabTitel: k.tab, beschreibung: k.beschreibung, url: `${BASIS}${p}`, canonical: false, bild: k.bild, bildAlt: k.titel, robots: bekannt ? "noindex,nofollow" : undefined });
+  return k.global ? businessKopf(out) : out;
 }
 
 // ── Unbekannte Adressen unter /business: echtes 404 statt Soft-404 ───────────
@@ -771,8 +798,6 @@ export function nichtGefundenHtml(pfad: string): string | null {
     titel: en ? "Page not found — FIAON Global" : "Seite nicht gefunden — FIAON Global",
     beschreibung: en ? "This address does not exist at FIAON Global — perhaps a typo or an outdated link." : "Diese Adresse gibt es bei FIAON Global nicht – vielleicht ein Tippfehler oder ein veralteter Link.",
     url: `${BASIS}${pfad}`, robots: "noindex", canonical: false, sprache: en ? "en" : "de",
-    // 08.12.2026 (E-557): nie das Privatkunden-Bild — Bild und Alternativtext der Startseite von FIAON Global.
-    ...(globalStartBild(en) ? { bild: globalStartBild(en)!.url, bildAlt: globalStartBild(en)!.alt } : {}),
   });
 }
 

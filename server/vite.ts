@@ -73,6 +73,9 @@ export async function setupVite(app: Express, server: Server) {
 
       // always reload the index.html file from disk incase it changes
       let template = await fs.promises.readFile(clientTemplate, "utf-8");
+      // E-631: derselbe Kopf für die Link-Vorschau wie im Betrieb (serveStatic) — nur, wenn die Hülle aus dem Quelltext kommt.
+      const huelle = await import("./lib/fiaon-seiten-seo").then((m) => m.huelleHtml(url)).catch(() => null);
+      if (huelle?.includes('src="/src/main.tsx"')) template = huelle;
       template = template.replace(
         `src="/src/main.tsx"`,
         `src="/src/main.tsx?v=${nanoid()}"`,
@@ -130,8 +133,10 @@ export function serveStatic(app: Express) {
     // E-530 (25.11.2026, Prüfung A15): die App-Hülle ohne die Notizen aus dem Quelltext (Entwicklungsgeschichte, E-Nummern,
     // Konten) — dieselbe bereinigte Fassung, die auch die vorgerenderten Seiten nutzen. Die rohe Datei nur als Rückfall.
     try {
-      const { indexHtml } = await import("./lib/fiaon-seiten-seo");
-      const html = indexHtml();
+      // E-631 (23.12.2026): … und mit dem Kopf der Seite: Titel, Satz und Bild für die Link-Vorschau. Jede Adresse, die bis hierher
+      // kommt (Terminseite, Zahlung, Unterlagen, Office, Chefbüro …), hieß vorher „FIAON – Das Betriebssystem für Bonität“.
+      const { huelleHtml } = await import("./lib/fiaon-seiten-seo");
+      const html = await huelleHtml(req.originalUrl);
       if (html) return res.type("html").send(html);
     } catch (e) { console.error("[STATIC] index.html:", String(e).slice(0, 160)); }
     res.sendFile(path.resolve(distPath, "index.html"));

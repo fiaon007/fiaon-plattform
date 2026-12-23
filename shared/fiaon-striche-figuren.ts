@@ -4,10 +4,12 @@
 // Die Terminseite hat genau ein Motiv: die Stunde. 60 Hauptstriche (einer je Minute) und je drei feine dazwischen liegen als
 // Zifferblatt da und ordnen sich um, sobald es um etwas anderes geht: eine Sonne über dem Horizont, eine Brille, eine Stimme.
 // Jede Figur ist eine reine Funktion: Strich i zur Zeit t → Mitte, Winkel, Länge, Deckkraft, Blauanteil. Gezeichnet wird in
-// Striche.tsx. Koordinaten: Bildmitte 0/0, die kürzere Seite reicht von −1 bis 1. Keine Zahlen, kein Versprechen: Die Bilder
+// Striche.tsx (Browser) und in server/lib/fiaon-link-bild.ts (Vorschaubilder für geteilte Links, E-631). Koordinaten: Bildmitte 0/0, die kürzere Seite reicht von −1 bis 1. Keine Zahlen, kein Versprechen: Die Bilder
 // zeigen, worum es geht, keine Ergebnisse.
 // ═══════════════════════════════════════════════════════════════════════════
-export type Figur = "uhr" | "haken" | "band" | "absicherung" | "sparen" | "altersvorsorge" | "familie" | "immobilie" | "finanzierung" | "zusatz" | "ueberblick" | "stimme" | "buero" | "video";
+export type Figur = "uhr" | "haken" | "band" | "absicherung" | "sparen" | "altersvorsorge" | "familie" | "immobilie" | "finanzierung" | "zusatz" | "ueberblick" | "stimme" | "buero" | "video"
+  // E-631 (23.12.2026): für die Vorschaubilder geteilter Links — was eine Seite tut, auf einen Blick
+  | "schloss" | "lupe" | "brief" | "karte" | "tacho" | "kalender" | "unterschrift" | "buch" | "wachstum";
 export const ANZAHL = 240;
 const PI = Math.PI, ZWEI = PI * 2;
 /** Ein Strich: x, y, Winkel, Länge, Deckkraft 0–1, Blauanteil 0–1. */
@@ -170,6 +172,56 @@ function video(i: number, l: Lage): Strich {
   const k = i - 218, w = (k / 22) * ZWEI, n = 0.008 * sin(l.t * 2.1 + 1); return [0.65 + cos(w) * 0.075, 0.3 + n + sin(w) * 0.08, w, 0.035, 0.9, 0];
 }
 
-export const FIGUREN: Record<Figur, (i: number, l: Lage) => Strich> = { uhr, haken, band, absicherung, sparen, altersvorsorge, familie, immobilie, finanzierung, zusatz, ueberblick, stimme, buero, video };
+// ── Für geteilte Links (E-631) ──────────────────────────────────────────────
+/** Strich quer zu einem Linienzug, abwechselnd lang und kurz — die gemeinsame Handschrift aller Umrisse. */
+const quer = (z: (u: number) => [number, number, number], k: number, n: number, blau = 0, lang = 0.085): Strich => { const [x, y, w] = z(k / n); const h = k % 2 === 0; return [x, y, w + PI / 2, h ? lang : lang * 0.5, h ? 1 : 0.5, blau]; };
+const kreis = (cx: number, cy: number, r: number, k: number, n: number, blau: number, lang: number): Strich => { const w = (k / n) * ZWEI, h = k % 2 === 0, l = h ? lang : lang * 0.5; return [cx + cos(w) * (r - l / 2), cy + sin(w) * (r - l / 2), w, l, h ? 1 : 0.55, blau]; };
+const linie = (x0: number, y: number, breit: number, k: number, n: number, blau = 0, a = 0.75): Strich => [x0 + ((k + 0.5) / n) * breit, y, 0, (breit / n) * 0.72, a, blau];
+const SCHLOSS = zug(rundeck(-0.56, -0.12, 1.12, 0.86, 0.12));
+const BUEGEL = zug([[-0.34, -0.14], [-0.34, -0.42], ...Array.from({ length: 17 }, (_, i) => [cos(PI + (i / 16) * PI) * 0.34, -0.42 + sin(PI + (i / 16) * PI) * 0.34] as Punkt), [0.34, -0.42], [0.34, -0.14]]);
+function schloss(i: number): Strich {
+  if (i < 124) return quer(SCHLOSS, i, 124); if (i < 196) return quer(BUEGEL, i - 124, 71.5, 0, 0.1);
+  if (i < 226) return kreis(0, 0.22, 0.15, i - 196, 30, 1, 0.1); return [0, 0.36 + (i - 226) * 0.012, 0, 0.05, 1, 1];
+}
+const GRIFF = zug([[0.27, 0.25], [0.74, 0.72]]);
+function lupe(i: number): Strich {
+  if (i < 128) return kreis(-0.14, -0.16, 0.6, i, 128, 0, 0.12); if (i < 160) return quer(GRIFF, i - 128, 31.5, 0, 0.17);
+  const k = i - 160, z = floor(k / 20); return linie([-0.46, -0.46, -0.46, -0.46][z], [-0.36, -0.22, -0.08, 0.06][z], [0.6, 0.44, 0.64, 0.34][z], k % 20, 20, z === 1 ? 1 : 0, z === 1 ? 1 : 0.55);
+}
+const BRIEF = zug(rundeck(-0.88, -0.56, 1.76, 1.14, 0.09)), KLAPPE = zug([[-0.85, -0.5], [0, 0.14], [0.85, -0.5]]);
+function brief(i: number): Strich { if (i < 140) return quer(BRIEF, i, 140); if (i < 212) return quer(KLAPPE, i - 140, 71.5, 1, 0.1); const k = i - 212; return linie(-0.64, 0.34, 0.5, k % 28, 28, 0, 0.5); }
+const KARTE = zug(rundeck(-0.92, -0.58, 1.84, 1.16, 0.13)), CHIP = zug(rundeck(-0.66, -0.2, 0.32, 0.25, 0.05));
+function karte(i: number): Strich {
+  if (i < 142) return quer(KARTE, i, 142); if (i < 174) return quer(CHIP, i - 142, 32, 1, 0.05);
+  if (i < 206) { const k = i - 174; return [-0.63 + floor(k / 8) * 0.35 + (k % 8) * 0.034, 0.22, PI / 2, 0.1, 0.9, 0]; }
+  if (i < 222) return linie(-0.65, 0.42, 0.5, i - 206, 16, 0, 0.55); return kreis(0.62, -0.32, 0.13, i - 222, 18, 1, 0.09);
+}
+function tacho(i: number): Strich {
+  if (i < 196) { const f = i / 195, w = PI * 0.86 + f * PI * 1.28, h = i % 3 === 0, l = (h ? 0.2 : 0.1) * (0.75 + f * 0.6), an = f < 0.72; return [cos(w) * (0.9 - l / 2), 0.2 + sin(w) * (0.9 - l / 2), w, l, an ? (h ? 1 : 0.6) : h ? 0.42 : 0.2, an ? 1 : 0]; }
+  const w = PI * 0.86 + 0.72 * PI * 1.28; if (i < 222) { const r = 0.1 + ((i - 196) / 26) * 0.42; return [cos(w) * r, 0.2 + sin(w) * r, w, 0.02, 1, 0]; } return kreis(0, 0.2, 0.09, i - 222, 18, 0, 0.07);
+}
+const BLATT_GROSS = zug(rundeck(-0.78, -0.66, 1.56, 1.4, 0.1));
+function kalender(i: number): Strich {
+  if (i < 138) return quer(BLATT_GROSS, i, 138); if (i < 166) return linie(-0.74, -0.34, 1.48, i - 138, 28, 0, 0.8);
+  if (i < 218) { const k = i - 166, z = floor(k / 3), sp = z % 6, r = floor(z / 6), an = z === 9; return [-0.5 + sp * 0.2, -0.1 + r * 0.24 + ((k % 3) - 1) * 0.032, 0, 0.085, an ? 1 : 0.5, an ? 1 : 0]; }
+  return kreis(0.1, 0.14, 0.13, i - 218, 22, 1, 0.045);
+}
+const DOKUMENT = zug([[-0.6, -0.84], [0.34, -0.84], [0.62, -0.56], [0.62, 0.84], [-0.6, 0.84], [-0.6, -0.84]]);
+const SCHRIFTZUG = zug(Array.from({ length: 60 }, (_, k) => { const f = k / 59; return [-0.36 + f * 0.78, 0.42 - sin(f * 21) * 0.13 * (1 - f * 0.72) - sin(f * 6) * 0.06] as Punkt; }));
+function unterschrift(i: number): Strich {
+  if (i < 118) return quer(DOKUMENT, i, 118); if (i < 166) { const k = i - 118, z = floor(k / 12); return linie(-0.38, -0.48 + z * 0.17, [0.5, 0.76, 0.76, 0.46][z], k % 12, 12, 0, 0.5); }
+  if (i < 226) { const [x, y, w] = SCHRIFTZUG((i - 166) / 59.5); return [x, y, w, 0.05, 1, 1]; } return linie(-0.38, 0.62, 0.8, i - 226, 14, 0, 0.7);
+}
+const SEITE_L = zug([[0, -0.44], [-0.24, -0.56], [-0.6, -0.58], [-0.9, -0.5], [-0.9, 0.5], [-0.6, 0.42], [-0.24, 0.44], [0, 0.58]]);
+function buch(i: number): Strich {
+  if (i < 164) { const re = i >= 82, s = quer(SEITE_L, i % 82, 81.5); return re ? [-s[0], s[1], PI - s[2], s[3], s[4], s[5]] : s; } if (i < 180) return [0, -0.4 + (i - 164) * 0.062, PI / 2, 0.045, 0.8, 0];
+  const k = i - 180, re = k >= 30, z = floor((k % 30) / 10); return linie(re ? 0.18 : -0.72, -0.28 + z * 0.2 + (re ? 0.02 : 0), re && z === 1 ? 0.54 : 0.5, k % 10, 10, re && z === 1 ? 1 : 0, re && z === 1 ? 1 : 0.55);
+}
+function wachstum(i: number): Strich {
+  if (i < 210) { const s = floor(i / 30), k = i % 30, h = 0.34 + s * 0.17, x = -0.84 + s * 0.28; const sp = k % 5, r = floor(k / 5), y = 0.7 - ((r + 0.5) / 6) * h; return [x + (sp - 2) * 0.034, y, PI / 2, (h / 6) * 0.8, s > 4 ? 1 : 0.8 - (sp % 2) * 0.35, s > 4 ? 1 : 0]; }
+  return linie(-0.96, 0.8, 1.92, i - 210, 30, 0, 0.6);
+}
+
+export const FIGUREN: Record<Figur, (i: number, l: Lage) => Strich> = { uhr, haken, band, absicherung, sparen, altersvorsorge, familie, immobilie, finanzierung, zusatz, ueberblick, stimme, buero, video, schloss, lupe, brief, karte, tacho, kalender, unterschrift, buch, wachstum };
 /** Jedes Thema hat sein Bild; ein unbekanntes Thema bekommt das Zifferblatt. */
 export const figurFuer = (key: string | null | undefined): Figur => (key && key in FIGUREN ? (key as Figur) : "uhr");
